@@ -575,11 +575,10 @@ void fn_3_18614(void) {
 /* fzgx:begin fn_3_18960 noprologue */
 typedef signed char s8;
 typedef signed short s16;
-typedef signed long s32;
+#include "types.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef unsigned long u32;
 
 typedef float f32;
 #pragma section code_type ".fzgxpool"

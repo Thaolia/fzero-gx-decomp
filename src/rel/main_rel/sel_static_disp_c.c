@@ -8,7 +8,6 @@
 #include "rel/main_rel/car_test.h"
 
 
-typedef unsigned long u32;
 
 typedef struct {
     u32 v[8];
@@ -16,7 +15,6 @@ typedef struct {
 
 typedef float f32;
 
-typedef signed long s32;
 
 typedef unsigned char u8;
 
@@ -5278,12 +5276,11 @@ void fn_1_14DEA4(void *arg0, void *arg1, void *arg2, void *arg3) {
 
 /* fzgx:begin fn_1_14DEC8 noprologue */
 typedef signed short s16;
-typedef signed long s32;
+#include "types.h"
 
 
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef unsigned long u32;
 
 
 typedef float f32;
@@ -6296,7 +6293,6 @@ s16 fn_1_14F090(s16 value, s16 occurrence) {
 #include "rel/main_rel/car_test.h"
 
 
-typedef unsigned long u32;
 
 typedef struct {
     u32 v[8];
@@ -6304,7 +6300,6 @@ typedef struct {
 
 typedef float f32;
 
-typedef signed long s32;
 
 typedef unsigned char u8;
 
@@ -7033,7 +7028,6 @@ s16 fn_1_14F19C(s16 wanted, s16 arg, u32 mask) {
 #include "rel/main_rel/car_test.h"
 
 
-typedef unsigned long u32;
 
 typedef struct {
     u32 v[8];
@@ -7041,7 +7035,6 @@ typedef struct {
 
 typedef float f32;
 
-typedef signed long s32;
 
 typedef unsigned char u8;
 
@@ -7888,7 +7881,6 @@ void fn_1_14F46C(DisplayState *state) {
 #include "rel/main_rel/car_test.h"
 
 
-typedef unsigned long u32;
 
 typedef struct {
     u32 v[8];
@@ -7896,7 +7888,6 @@ typedef struct {
 
 typedef float f32;
 
-typedef signed long s32;
 
 typedef unsigned char u8;
 

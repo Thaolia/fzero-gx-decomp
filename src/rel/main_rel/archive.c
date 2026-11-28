@@ -12,9 +12,7 @@
 
 typedef unsigned char u8;
 
-typedef unsigned long u32;
 
-typedef signed long s32;
 
 typedef signed short s16;
 

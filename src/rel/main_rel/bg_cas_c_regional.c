@@ -1492,13 +1492,12 @@ void fn_1_FDEC8(fn_1_FDEC8_Racer **arg0, fn_1_FDEC8_Scene *scene) {
 
 /* fzgx:begin fn_1_FE014 noprologue */
 typedef signed short s16;
-typedef signed long s32;
+#include "types.h"
 
 
 typedef unsigned char u8;
 
 
-typedef unsigned long u32;
 
 
 typedef float f32;

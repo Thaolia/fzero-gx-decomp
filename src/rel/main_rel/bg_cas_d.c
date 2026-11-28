@@ -1929,12 +1929,10 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
 /* fzgx:end fn_1_1014B4 */
 
 /* fzgx:begin fn_1_10161C */
-typedef signed long s32;
 
 
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef unsigned long u32;
 
 
 typedef float f32;

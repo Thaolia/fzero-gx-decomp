@@ -163,7 +163,6 @@ typedef union PPCWGPipe {
 typedef PPCWGPipe WGPipe;
 
 /* fn_4_18B8 */
-typedef signed long s32;
 
 /* fn_4_18B8 */
 typedef unsigned char u8;
@@ -172,7 +171,6 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 /* fn_4_18B8 */
-typedef unsigned long u32;
 
 /* fn_4_18B8 */
 typedef float f32;

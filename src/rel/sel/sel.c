@@ -560,7 +560,6 @@ struct SelTile {
 typedef signed short s16;
 
 /* fn_10_3350 */
-typedef signed long s32;
 
 /* fn_10_3350 */
 typedef unsigned char u8;
@@ -569,7 +568,6 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 /* fn_10_3350 */
-typedef unsigned long u32;
 
 /* fn_10_3350 */
 typedef struct {
