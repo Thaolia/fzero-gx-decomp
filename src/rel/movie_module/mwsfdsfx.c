@@ -592,7 +592,7 @@ extern int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2
 extern const char lbl_12_rodata_17C0[8];
 extern const char lbl_12_rodata_17C8[8];
 extern void mwsftag_GetAinfFromSj(MwsPlayer *player);
-extern void fn_12_818(void *resource, u32 value0, u32 value1);
+extern void fn_12_818(void *resource, uptr value0, u32 value1);
 extern const f64 lbl_12_rodata_1778;
 extern u8 lbl_12_rodata_1780[64];
 extern u8 lbl_12_rodata_17D0[252];
@@ -610,7 +610,7 @@ extern u32 lbl_12_rodata_1934;
 extern void fn_12_8DC();
 extern u8 lbl_12_rodata_15D0[];
 extern void fn_12_35B08(MovieContext*, MovieData*, void*);
-extern void fn_12_D38(u32 arg0, u32 arg1, u32 arg2);
+extern void fn_12_D38(uptr arg0, uptr arg1, uptr arg2);
 extern char lbl_12_rodata_1A30[47];
 extern char lbl_12_rodata_1A60[46];
 extern char lbl_12_rodata_1A90[47];
@@ -639,7 +639,7 @@ extern char lbl_12_rodata_1E40[41];
 extern void * memset(void *, int, u32);
 extern void fn_12_23E0C(void *, void *, Sig_fn_12_23E0C_MovieState *);
 extern void fn_12_336CC(const void *data, u32 size, void *out);
-void fn_12_35E84(u32 arg0, s32 arg1, void *arg2);
+void fn_12_35E84(uptr arg0, sptr arg1, void *arg2);
 
 /* fzgx:begin fn_12_35060 */
 #pragma dont_inline on
@@ -988,7 +988,7 @@ extern u32 fn_12_3A36C(u32);
 extern u32 fn_12_8D4(u32);
 extern u32 lbl_12_rodata_1934;
 
-u32 fn_12_35694(u32 arg0) {
+u32 fn_12_35694(uptr arg0) {
     uptr v0;
     u32 t0, t1, t2;
     t0 = fn_12_3A36C(arg0);
@@ -1427,5 +1427,5 @@ extern void * memset(void *, int, u32);
 extern void fn_12_23E0C(void *, void *, Sig_fn_12_23E0C_MovieState *);
 extern void fn_12_336CC(const void *, u32, void *);
 
-void fn_12_35E84(u32 arg0, s32 arg1, void *arg2);
+void fn_12_35E84(uptr arg0, sptr arg1, void *arg2);
 /* fzgx:end fn_12_35E04 */

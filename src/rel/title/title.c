@@ -57,7 +57,7 @@ extern void fn_1_3F02C(void *);
 extern void fn_1_F47A0(u32);
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_80008BEC(void *, int, u32);
-extern void fn_8_6594(u32 arg0);
+extern void fn_8_6594(uptr arg0);
 extern void fn_8_67B0(void);
 extern void fn_1_F4794(u16);
 extern u32 fn_1_D0790(void);
@@ -10314,7 +10314,7 @@ extern u32 fn_1_3F8C0(void);
 extern u32 fn_80008E84(u32);
 extern u32 lbl_8_bss_2B4;
 
-void fn_8_6594(u32 arg0) {
+void fn_8_6594(uptr arg0) {
     u32 v0;
     u32 t1, t2;
     *(u32 *)((u8 *)arg0 + 168) = (uptr)fn_8_6558;

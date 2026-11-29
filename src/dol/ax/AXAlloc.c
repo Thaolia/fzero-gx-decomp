@@ -141,7 +141,7 @@ void fn_800209FC(AXVPBNode *arg0) {
 }
 
 u32 fn_80020A0C(u32 arg0) {
-    u32 ptr;
+    uptr ptr;
 
     ptr = lbl_801A6AB8;
     if (ptr == 0) {

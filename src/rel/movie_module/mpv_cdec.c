@@ -49,7 +49,7 @@ s16 unk_E;
 };
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-void fn_12_7870(u32 arg0, u32 arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3) {
+void fn_12_7870(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3) {
 u8 *entry;
 s16 y;
 s8 a;
@@ -554,7 +554,7 @@ void fn_12_847C(void *obj, u32 arg1, s32 *arg2, u8 *arg3, s32 *arg4) {
 /* fzgx:begin fn_12_86B8 */
 
 void fn_12_86B8(void *arg0) {
-    u32 temp_r3;
+    uptr temp_r3;
     s32 sp8;
     void *temp_r31;
     void *temp_r30;
@@ -601,7 +601,7 @@ void fn_12_873C(fn_12_873C_MovieModule *module) {
 
     fn_12_847C(module, module->field_118, (s32 *)(void *)(&value), (u8 *)(void *)(&module->field_244), (s32 *)(void *)(&module->field_2e4));
     {
-        u32 old_value = module->field_254;
+        uptr old_value = module->field_254;
         module->field_254 = old_value + 0x180;
         fn_12_8344( (f64 *)(u32)(old_value), (MovieDecodeContext_u1 *)(u32 *)(field110), module->field_314);
     }
@@ -634,7 +634,7 @@ void fn_12_879C(MovieModule_u2 *module) {
 
     fn_12_847C(module, module->field_118, (s32 *)(void *)(&value), (u8 *)(void *)(&module->field_234), (s32 *)(void *)(&module->field_2c0));
     {
-        u32 old_value = module->field_254;
+        uptr old_value = module->field_254;
         module->field_254 = old_value + 0x180;
         fn_12_8344( (f64 *)(u32)(old_value), (MovieDecodeContext_u1 *)(u32 *)(field110), module->field_314);
     }
@@ -667,7 +667,7 @@ void fn_12_87FC(fn_12_87FC_MovieModule *module) {
     lab_t2 = local;
     fn_12_847C(module, module->field_118, (s32 *)(void *)(lab_t2), (u8 *)(void *)(field_234), (s32 *)(void *)((u8 *)module + 0x2c0));
     {
-        u32 value = module->field_254;
+        uptr value = module->field_254;
         module->field_254 = value + 0x180;
         fn_12_8344( (f64 *)(u32)(value), (MovieDecodeContext_u1 *)(void *)(field_110), module->field_314);
     }
@@ -735,7 +735,7 @@ typedef struct fn_12_89D4_MovieModule {
 
 
 void fn_12_89D4(fn_12_89D4_MovieModule *module) {
-    u32 value = module->field_254;
+    uptr value = module->field_254;
 
     module->field_254 = value + 0x180;
     fn_12_8878( (s16 *)(void *)(&module->field_340), (f64 *)(u32)(value), (u32 *)(void *)(&module->field_154), (const u8 *)(void *)(module->field_40));
@@ -757,7 +757,7 @@ struct fn_12_8A10_Arg0 {
 void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0) {
     uptr v0;
     uptr v1;
-    u32 v2;
+    uptr v2;
     s16 v3;
     u32 v4;
     struct { u32 a[2]; } loc_8;

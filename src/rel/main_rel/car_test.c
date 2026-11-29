@@ -704,7 +704,7 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
     s32 temp_r3_4;
     s32 temp_r4;
     s32 shift_idx;
-    s32 temp_r5;
+    sptr temp_r5;
     s32 temp_r8;
     s8 temp_r10;
     struct { s32 value; } var_r0;

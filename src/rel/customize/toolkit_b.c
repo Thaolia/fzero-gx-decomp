@@ -766,7 +766,7 @@ extern f32 lbl_3_rodata_768[38];
 extern u32 lbl_801A66A0;
 extern uptr lbl_801A6D00;
 extern u32 fn_1_56018(s32 enable);
-extern void fn_1_7B558(s32 arg0, s32 arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
+extern void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
 extern void lbl_8006D784(void *);
 extern void fn_1_55210(void *value);
 extern void fn_1_553C4(void *value, void *arg);

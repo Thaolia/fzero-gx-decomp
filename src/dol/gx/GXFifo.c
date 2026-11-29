@@ -176,7 +176,7 @@ void __GXSaveCPUFifoAux(GXFifoObj *fifo) {
     fifo->write_ptr = (void *)((__piReg[5] & ~0x4000000) + 0x80000000);
     if (lbl_801A6BFC != 0) {
         do {
-            u32 temp = __cpReg[29] << 16;
+            uptr temp = __cpReg[29] << 16;
             temp |= __cpReg[28];
             fifo->read_ptr = (void *)(temp + 0x80000000);
         } while (0);

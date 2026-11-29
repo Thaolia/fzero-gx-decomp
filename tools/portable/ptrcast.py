@@ -18,7 +18,7 @@ from pathlib import Path
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, PTRISH, generated_header, rel, source_files, strip
+from _clang import ARGS, K, PTRISH, declares_alone, generated_header, rel, source_files, strip
 
 UNSIGNED = {"u32": "uptr", "unsigned long": "uptr", "unsigned long int": "uptr"}
 SIGNED = {"s32": "sptr", "long": "sptr", "signed long": "sptr", "long int": "sptr",
@@ -160,8 +160,7 @@ def walk(tu, edits, phases, stats):
         head = toks[:names[0]]
         if len(head) == 1 and head[0].spelling in ("u32", "s32"):
             # `u32 a, b;` shares the type token: only rewrite when this is its only declarator
-            rest = [t.spelling for t in toks[names[0] + 1:]]
-            if "," in rest and rest.index(",") < (rest.index(";") if ";" in rest else len(rest)):
+            if not declares_alone(d):
                 stats["local-multi-skipped"] += 1
                 continue
             if edits.add(head, REPL[head[0].spelling], why):

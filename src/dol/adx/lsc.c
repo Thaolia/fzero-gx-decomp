@@ -89,7 +89,7 @@ typedef struct {
     Entry entries[16];
 } Table;
 
-u32 fn_80056850(u32 arg0, u32 arg1) {
+u32 fn_80056850(uptr arg0, u32 arg1) {
     uptr v0;
     s32 v3;
     Table *tbl;

@@ -17,7 +17,7 @@ extern s32 InitializeUART(u32 arg);
 extern s32 WriteUARTN(void *arg0, u32 arg1);
 extern void fn_8008DC10(void *arg0, void *arg1, u32 *arg2, void *arg3);
 
-int fn_80085814(u32 arg0, u8 *arg1, size_t *arg2, void (*arg3)(void)) {
+int fn_80085814(uptr arg0, u8 *arg1, size_t *arg2, void (*arg3)(void)) {
     u32 flags = OSGetConsoleType((void *)arg0);
     if ((flags & 0x20000000) == 0) {
         s32 result = 0;

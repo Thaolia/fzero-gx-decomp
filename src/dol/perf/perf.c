@@ -111,7 +111,7 @@ extern void *memcpy(void *, const void *, u32);
 extern u64 OSGetTime(void);
 extern void OSSetPeriodicAlarm(void *, u64, u32, u32, void (*)(void));
 extern void OSCancelAlarm(void *);
-extern void fn_8003E9EC(u32 arg0);
+extern void fn_8003E9EC(uptr arg0);
 
 void fn_8003D588(void *arg0, u32 arg1);
 void fn_8003D698(u32 arg0);
@@ -143,7 +143,7 @@ void fn_8003D4E0(void) {
 
 #pragma opt_propagation off
 void fn_8003D588(void *arg0, u32 arg1) {
-    u32 v0 = (uptr)arg0 + (arg1 << 2);
+    uptr v0 = (uptr)arg0 + (arg1 << 2);
     u16 *s;
 
     GXReadXfRasMetric((u32 *)(v0 + 0x90), (u32 *)(v0 + 0x98), (u32 *)(v0 + 0xA0), (u32 *)(v0 + 0xA8));

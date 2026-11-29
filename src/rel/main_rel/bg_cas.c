@@ -79,7 +79,7 @@ Obj_1_data_3EF30 lbl_1_data_3EF30 = {
 };
 
 /* fzgx:begin fn_1_FA6C0 */
-extern u32 fn_1_76504(s32, void *, s32);
+extern u32 fn_1_76504(sptr, void *, s32);
 extern uptr lbl_801A63D0;
 extern void fn_1_7269C(u32, u32, void *);
 extern void fn_1_72768(u32, u32);

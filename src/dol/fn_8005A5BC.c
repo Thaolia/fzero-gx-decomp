@@ -4,7 +4,7 @@
 extern u32 lbl_80190178[];
 extern u32 lbl_8019017C[];
 
-void fn_8005A588(u32 arg0, u32 arg1);
+void fn_8005A588(uptr arg0, uptr arg1);
 
 /* --- dol/fn_8005A59C.c --- */
 void fn_8005A59C(void);

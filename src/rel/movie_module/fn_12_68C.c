@@ -205,7 +205,7 @@ typedef struct Sig_SJ_SearchTag_SJCK {
 extern unsigned char *SJ_SearchTag(const Sig_SJ_SearchTag_SJCK *needle, const char *name, const char *tag, Sig_SJ_SearchTag_SJCK *out);
 extern void fn_12_47C8(void *value, u32 arg1, u32 arg2);
 
-void fn_12_818(MovieModule_u4 *self, u32 arg1, u32 arg2) {
+void fn_12_818(MovieModule_u4 *self, uptr arg1, u32 arg2) {
     void *value = self->value;
     Sig_SJ_SearchTag_SJCK tag;
     Sig_SJ_SearchTag_SJCK out;

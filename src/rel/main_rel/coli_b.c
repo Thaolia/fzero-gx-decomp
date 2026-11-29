@@ -4224,11 +4224,11 @@ void fn_1_14DE8(u32 index);
 u8 * fn_1_14F04(void);
 s32 fn_1_14F18(Vec3 *pos, void *arg1, Vec3 *dir, f32 *outT, fn_1_14F18_Poly *poly, s32 count, u32 flags, f32 radius);
 s32 fn_1_15248(Vec3 *pos, Vec3 *arg1, fn_1_15248_Poly *poly, s32 n, f32 radius);
-s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *arg5, s32 arg6, s32 arg7, s32 arg8, Racer *racer);
+s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *arg5, s32 arg6, sptr arg7, sptr arg8, Racer *racer);
 s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3);
 s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict);
 f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub);
-u32 fn_1_17098(void *arg0, u32 arg1, u32 v1, u32 arg3, u32 arg4, ColiContext *ctx, void *arg6);
+u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *ctx, void *arg6);
 void fn_1_17920(s32 index, void *arg1, f32 t);
 s32 fn_1_17A9C(const f32 *arg0);
 int fn_1_17B5C(int a, int b, int count, f32 threshold);
@@ -4268,7 +4268,7 @@ void *fn_1_21644(void *arg0, f32 *arg1, void *arg2);
 void fn_1_216C0(void *arg0, void *arg1, void *arg2);
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub);
 void fn_1_2192C(void *self, void *arg);
-void fn_1_21950(u32 arg0, f32 arg1, f32 arg2);
+void fn_1_21950(uptr arg0, f32 arg1, f32 arg2);
 void fn_1_21BE4(Fn_1_21BE4 *self, void *arg);
 void fn_1_21C5C(void *self, void *arg);
 void fn_1_21CA0(Fn_1_21BE4 *self, void *arg);
@@ -4298,7 +4298,7 @@ void fn_1_25480(Fn_1_25480_Obj *p, void *vel, f32 speed);
 void fn_1_25870(Fn_1_25870 *self);
 s32 fn_1_25A14(fn_1_25A14_Machine *m);
 void fn_1_266A8(CollisionObject *obj);
-f32 fn_1_26F34(u32 arg0, f32 arg1, f32 arg2, f32 arg3);
+f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3);
 f32 fn_1_278B8(u8 *arg0, void *arg1, f32 arg2);
 void fn_1_27DE4(CollisionObject_278B8 *obj);
 s32 fn_1_27E34(Object *arg0);
@@ -4331,7 +4331,7 @@ void fn_1_2B684(Fn2B684Obj *obj);
 void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
-s32 fn_1_2BF8C(u32 arg0);
+s32 fn_1_2BF8C(uptr arg0);
 u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2);
 
 /* fzgx:begin fn_1_2277C */
@@ -4414,7 +4414,7 @@ void fn_1_2277C(StcoliObj *obj, StcoliDesc *desc)
 /* fzgx:end fn_1_2277C */
 
 /* fzgx:begin fn_1_229EC */
-static void stcoli_restart(u32 obj)
+static void stcoli_restart(uptr obj)
 {
     u16 timer;
     f32 boost;
@@ -6405,7 +6405,7 @@ void fn_1_266A8(CollisionObject *obj)
 
 static inline f32 sq_f32(f32 x) { return x * x; }
 
-f32 fn_1_26F34(u32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
  u32 v0=U(0), v1; s32 v9;
  f32 v5, v16, v36, v41, v2, v45, v49, v52, v54, v60, v66;
  f32 v6, v7, v28, v30, v31, v32;
@@ -9007,7 +9007,7 @@ f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src) {
 
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_dead_assignments off
-s32 fn_1_2BF8C(u32 arg0) {
+s32 fn_1_2BF8C(uptr arg0) {
     f32 v0;
     f32 zero;
     u32 v1;
@@ -9209,7 +9209,7 @@ s32 fn_1_2BF8C(u32 arg0) {
 
 /* fzgx:begin fn_1_2C688 */
 u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2) {
-    u32 v1;
+    uptr v1;
     s32 v0;
     uptr v2;
     uptr v3;

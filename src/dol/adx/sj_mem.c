@@ -10,7 +10,7 @@ extern u8 lbl_8018AE1C[1156];
 typedef u32 (*fn_80057774_Fn0)(s32, s32);
 
 
-u32 fn_80057774(u32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
+u32 fn_80057774(uptr arg0, s32 arg1, s32 arg2, s32 *arg3) {
     s32 var_r0;
     s32 temp_r3;
     fn_80057774_Fn0 temp_r12;
@@ -132,7 +132,7 @@ struct fn_8005795C_Arg2 {
 };
 
 
-u32 fn_8005795C(u32 arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2) {
+u32 fn_8005795C(uptr arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2) {
     u32 t1, t2;
     if ((s32)arg2->unk_4 > 0) {
     if (*(u32 *)(arg2) == 0) {
@@ -241,7 +241,7 @@ u32 fn_80057B54(struct fn_80057B54_Arg0 *arg0) {
     return arg0->unk_8;
 }
 
-void fn_80057B5C(u32 arg0) {
+void fn_80057B5C(uptr arg0) {
     if (arg0 != 0) {
     memset((void *)arg0, 0, 36);
     *(u32 *)((u8 *)arg0 + 4) = 0;

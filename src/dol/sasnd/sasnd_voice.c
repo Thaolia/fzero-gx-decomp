@@ -376,12 +376,12 @@ void fn_8005CBF4(u32 arg0) {
     u32 v4;
     u32 v5;
     s32 v7;
-    u32 v8;
+    uptr v8;
     u32 v9;
     u32 v10;
     uptr v11;
     s32 v14;
-    u32 v15;
+    uptr v15;
     u32 v16;
     u32 v17;
     uptr v18;
@@ -392,7 +392,7 @@ void fn_8005CBF4(u32 arg0) {
     u32 v24;
     uptr v25;
     s32 v28;
-    u32 v29;
+    uptr v29;
     u32 v30;
     u32 v31;
     uptr v32;

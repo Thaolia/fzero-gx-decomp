@@ -278,7 +278,7 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
     const u32 *words;
     const u8 *end;
     u32 *out;
-    u32 address;
+    uptr address;
 
     out = (u32 *)output;
     address = (uptr)data + 4;

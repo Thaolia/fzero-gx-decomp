@@ -961,7 +961,7 @@ typedef u32 (*fn_12_975C_Fn8)(struct fn_12_975C_Arg1 *,u32,void *);
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 static inline u32 fn_12_975C_call_fn_800589BC(s32 a0, u32 a1, struct Sig_fn_800589BC_fn_800589BC_Arg2 *a2, struct Sig_fn_800589BC_fn_800589BC_Arg3 *a3) { return fn_800589BC(a0,a1,a2,a3); }
-void fn_12_975C(u32 arg0, struct fn_12_975C_Arg1 *arg1) {
+void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  s32 v11;
  u32 v12;
  u32 v13;

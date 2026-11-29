@@ -846,7 +846,7 @@ void fn_1_FCA10(void) {
     CasColor color = {0xFF, 0xFF, 0xFF, 0xFF};
     u16 j;
     s32 i;
-    u32 obj;
+    uptr obj;
 
     fn_800736C0(0, &color);
 
@@ -1512,7 +1512,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_keep4(void) { const u32 *v
 
 int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
     u8 i;
-    u32 table;
+    uptr table;
     u8 j;
     FD844_Obj *obj;
     u32 off;

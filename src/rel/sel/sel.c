@@ -7056,7 +7056,7 @@ static inline s16 countControllers(void) {
 void fn_10_9788(void *argInput) {
     u32 v0;
     s16 v1;
-    u32 v3;
+    uptr v3;
     static const struct NavigationTable nav = {{
         {-1, 4, 1, 2, -1, 3, -1, 7},
         {-1, 3, -1, 0, -1, -1, -1, 4},

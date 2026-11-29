@@ -766,7 +766,7 @@ static void fzgx_shared_pool_primer(void) {
 
 extern f32 __fmadds(f32, f32, f32);
 void fn_1_103FCC(void *arg0) {
-    u32 v2;
+    uptr v2;
     f32 v4;
     f32 v5;
     f32 v7;
@@ -777,7 +777,7 @@ void fn_1_103FCC(void *arg0) {
     u32 v16;
     s32 v19;
     uptr v20;
-    u32 v21;
+    uptr v21;
     f32 v22;
     f32 v23;
     f32 v24;
@@ -814,10 +814,10 @@ void fn_1_103FCC(void *arg0) {
     uptr v64;
     s32 v54;
     s32 v51;
-    u32 v1;
+    uptr v1;
     s32 v65;
     uptr v49;
-    u32 v3;
+    uptr v3;
     s32 v50;
     f32 v57;
     f32 v14;
@@ -1815,14 +1815,14 @@ void fn_1_10576C(void) {
     Obj_1_bss_854B8_At4 *v1;
     s32 v0;
     void *v7;
-    u32 v8;
-    u32 v9;
-    s32 v5;
-    u32 v10;
+    uptr v8;
+    uptr v9;
+    sptr v5;
+    uptr v10;
     s32 i;
     u32 v4;
-    u32 v12;
-    u32 v13;
+    uptr v12;
+    uptr v13;
     s32 v11;
     u32 v21;
     struct Table10576C loc_8;
@@ -2745,7 +2745,7 @@ work:
 /* fzgx:end fn_1_106D30 */
 
 /* fzgx:begin fn_1_106DB4 */
-s32 fn_1_106DB4(u32 arg0, u32 arg1) {
+s32 fn_1_106DB4(u32 arg0, uptr arg1) {
     u32 *counter;
     u8 *entry;
 

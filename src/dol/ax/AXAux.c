@@ -279,12 +279,12 @@ void fn_80020FA4(void) {
 }
 #pragma opt_propagation reset
 
-void fn_800211E0(u32 arg0, u32 arg1) {
+void fn_800211E0(uptr arg0, u32 arg1) {
     lbl_801A6AC0 = (void (*)(void *, u32))arg0;
     lbl_801A6AC8 = arg1;
 }
 
-void fn_800211EC(u32 arg0, u32 arg1) {
+void fn_800211EC(uptr arg0, u32 arg1) {
     lbl_801A6AC4 = (void (*)(void *, u32))arg0;
     lbl_801A6ACC = arg1;
 }

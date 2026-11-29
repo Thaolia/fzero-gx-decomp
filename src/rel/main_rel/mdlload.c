@@ -112,9 +112,9 @@ s32 fn_1_D3E90(void);
 void fn_1_D4174(void *base, void *arg);
 void fn_1_D47D8(void *state, s32 index);
 void fn_1_D4360(void *state);
-void fn_1_D4964(u32 arg0);
+void fn_1_D4964(uptr arg0);
 void fn_1_D5958(void *state);
-void fn_1_D42A8(u32, int);
+void fn_1_D42A8(uptr, int);
 void fn_1_D4FFC(u8 *base, u32 index);
 void fn_1_D47F0(void *base, u32 index);
 struct fn_1_D59A8_obj;
@@ -605,7 +605,7 @@ static inline f32 d42dist(D42Vec *a, D42Vec *b) {
 
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
-void fn_1_D42A8(u32 arg0, int arg1) {
+void fn_1_D42A8(uptr arg0, int arg1) {
     D42Vec a;
     D42Vec b;
     fn_1_681C(arg1, &a);
@@ -811,7 +811,7 @@ static inline int random15(void) {
     return (lbl_801A63C0 >> 16) & 0x7FFF;
 }
 
-void fn_1_D4964(u32 arg0) {
+void fn_1_D4964(uptr arg0) {
     u8 *v0 = (u8 *)(arg0 + 0xC140);
     s32 loc_C8[16] = {0, 0, 14, 14, 0, 0, 14, 14, 12, 12, 9, 9, 12, 12, 9, 9};
     s32 loc_88[16] = {0, 0, -180, -180, 0, 0, -180, -180, -30, -30, 0, 0, -30, -30, 0, 0};

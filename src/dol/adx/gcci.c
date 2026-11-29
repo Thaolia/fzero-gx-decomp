@@ -349,7 +349,7 @@ u32 fn_80055708(u32 arg0) {
 }
 
 typedef u32 (*fn_80055768_Fn0)(u32, u32, u32);
-s32 fn_80055768(u32 arg0) {
+s32 fn_80055768(uptr arg0) {
     if (arg0 == 0) {
         if (((uptr)lbl_801878C8) != 0) {
             ((fn_80055768_Fn0)((uptr)lbl_801878C8))(
@@ -624,7 +624,7 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
 }
 
 /* --- dol/fn_800563F8.c --- */
-void fn_800563F8(u32 arg0, u32 arg1) {
+void fn_800563F8(uptr arg0, uptr arg1) {
     lbl_801878C8 = (GcCiErrorCallback)arg0;
     lbl_801878C4 = (void *)arg1;
 }

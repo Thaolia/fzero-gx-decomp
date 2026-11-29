@@ -3358,7 +3358,7 @@ extern s16 camera_get_entry_field_0xa4(u32);
 extern s16 camera_get_mode(void);
 extern void fn5C058PoolD(f64);
 extern void fn5C058PoolF(f32);
-extern s32 fn_1_15578(Vec648DC *from, Vec648DC *to, u32 *arg2, Vec648DC *normal, u32 mask, s32 *arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
+extern s32 fn_1_15578(Vec648DC *from, Vec648DC *to, u32 *arg2, Vec648DC *normal, u32 mask, s32 *arg5, s32 arg6, sptr arg7, sptr arg8, s32 arg9);
 extern void fn_1_3BDC(u32);
 extern u32 fn_1_3C18(s32 arg0);
 extern s16 fn_1_3F0C8(void);
@@ -5308,7 +5308,7 @@ void fn_1_5B188(struct fx_5b188 *p)
 
 /* fzgx:begin fn_1_5B30C */
 void fn_1_5B30C(struct fn_1_5B30C_Arg0 *arg0) {
-    u32 v0;
+    uptr v0;
     uptr v1;
     f32 v2;
     u32 t3;
@@ -6717,7 +6717,7 @@ f64 v31;
 f32 v33,v40,v41,v42,v50,v49,v48,v43,v55,v60,v61,v20,v62,v63;
 f32 t2,t4,t5,t6,t33,t41,lz;
 u32 v52;
-uptr v54,v76;
+uptr v54; uptr v76;
 Fn5EB98Vertex verts[16];
 struct { u32 a[12]; } loc_DC;
 struct { u32 a[12]; } loc_AC;
@@ -6728,7 +6728,7 @@ Fn5EB98Vec loc_3C, loc_30;
 f32 loc_24[3];
 Fn5EB98Color loc_20;
 Fn5EB98Vec origin;
-uptr v30,v29,v23;
+uptr v30; u32 v29,v23;
 v0 = arg0->unk_8;
 
 fn_1_8636C((*(s16 *)((v0)+(24))) , &loc_DC);
@@ -8772,7 +8772,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
     u8 *v0;
     u32 v35;
     u32 v1;
-    u32 v42;
+    uptr v42;
     f64 v18;
     uptr v19;
     f32 v20, v21, v24;
@@ -8780,7 +8780,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
     f32 v47, v46, v45, v44, v43;
     f32 v31;
     f32 v30;
-    u32 v37;
+    uptr v37;
     u32 v41;
     u32 v49;
     f32 v48, v50, v51, v53;

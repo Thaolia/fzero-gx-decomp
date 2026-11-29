@@ -5,7 +5,7 @@
  * negated, to out[32..17]; rows 33-47 go to out[33..47] and out[63..49]; out[16] = 0 and
  * out[48] = -(sum of the 32 inputs). m is walked as a parameter: a local copy for the second
  * loop gets a different register. */
-void fn_80051F38(u32 arg0, f32 *m, void *arg2) {
+void fn_80051F38(uptr arg0, f32 *m, void *arg2) {
     s32 i;
     f32 *in = (f32 *)arg0;
     f32 *base;

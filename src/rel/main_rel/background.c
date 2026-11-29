@@ -4655,7 +4655,7 @@ extern void lbl_8006E13C(void *);
 extern void mathutil_mtxA_rotate_x(u32);
 extern void mathutil_mtxA_rotate_y(u32);
 extern void lbl_8006DFE8(Fn183D28Vec3 *);
-extern s32 fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, u32, u32, u32);
+extern s32 fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);
 extern u32 fn_1_D7758(void *, f32);
 extern void fn_1_D76F0(const f32 *, s32);
 extern s32 fn_1_54F5C(void *, f32, f32);
@@ -4735,7 +4735,7 @@ static void fzgx_data_layout_lbl_1_rodata_41F0(void) {
 #define STATE (*state)
 #define BURNER_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
+void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     s32 v0;
     u32 v16;
     BurnerState *state;
@@ -4759,7 +4759,7 @@ void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     void *v30;
 #define v28 v31
 #define v34 arg1
-    uptr v35, v36;
+    uptr v35; uptr v36;
     void *v37;
     u32 *light_table;
     u8 *color;

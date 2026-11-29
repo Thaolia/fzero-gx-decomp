@@ -529,7 +529,7 @@ void fn_80064D4C(u8 channel, u8 kind) {
     }
 }
 
-static inline u8 *SndOffset(s32 offset, u8 *base) {
+static inline u8 *SndOffset(sptr offset, u8 *base) {
     u8 *result;
 
     result = (u8 *)offset;

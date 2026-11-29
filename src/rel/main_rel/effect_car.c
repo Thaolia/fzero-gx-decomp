@@ -487,7 +487,7 @@ extern void fn_1_862D4(int value, void *result);
 extern void fn_1_8636C(int index, void *arg);
 extern void fn_1_A2D84(u32 arg0);
 extern void fn_1_A3C78(s32 arg0, s32 arg1);
-extern void fn_1_6BFB8(u32 arg0);
+extern void fn_1_6BFB8(uptr arg0);
 extern u32 fn_1_8627C(s32 index);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
 extern void fn_1_6DD68(Fn1_6DD68Car *car, void *unused, u32 count);
@@ -499,8 +499,8 @@ extern u16 fn_1_584AC(void);
 extern void fn_1_A2E5C(s32 arg0, s32 arg1);
 extern s32 fn_1_6EC0(u8);
 extern s16 fn_1_6E320(void *, void *, u8, f32);
-extern void fn_1_6A7A4(u32 arg0, void *arg1);
-extern void fn_1_6AF70(u32 arg0, void * arg1);
+extern void fn_1_6A7A4(uptr arg0, void *arg1);
+extern void fn_1_6AF70(uptr arg0, void * arg1);
 extern void fn_1_6B8A4();
 extern void fn_1_6F288(struct EffectCar *arg0);
 extern void fn_1_106EA4(f32 arg0);
@@ -545,7 +545,7 @@ extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern u32 fn_1_4630();
 extern s16 fn_1_58E3C(void *source);
 extern void fn_1_71024(Fn1_71024Car *car, Fn1_71024Vec *vel, u32 count, f32 scale);
-extern void fn_1_71768(u32 arg0, u32 arg1);
+extern void fn_1_71768(uptr arg0, uptr arg1);
 extern void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3);
 extern u32 fn_80008C20(void *, void *, void *);
 extern void fn_1_6FD58(Struct_1_6FD58 *arg0, Sig_fn_80008C20_fn_80008C20_Vec *arg1, f32 arg2, f32 arg3);
@@ -664,7 +664,7 @@ static inline void fn_1_68284_cross(const Vec3f *a, const Vec3f *b, f32 *out) {
     out[1] = y;
     out[2] = z;
 }
-void fn_1_68284(u32 arg0) {
+void fn_1_68284(uptr arg0) {
     u32 flags;
     void *state;
     s16 id;
@@ -1584,7 +1584,7 @@ typedef struct EffectA7 {
 #define CARF(o) (*(f32 *)((u8 *)arg0 + (o)))
 
 #include "mathutil_mtxA_set_translate.h"
-void fn_1_6A7A4(u32 arg0, void *arg1) {
+void fn_1_6A7A4(uptr arg0, void *arg1) {
     u8 *p_lbl_1_rodata_2D70;
     uptr v0;
     s32 v1;
@@ -1857,10 +1857,10 @@ static inline f32 fn_1_6AF70_distance(const fn_1_6AF70_Vec *a, const fn_1_6AF70_
     return lbl_8006D0B4(result);
 }
 
-void fn_1_6AF70(u32 arg0, void * arg1) {
+void fn_1_6AF70(uptr arg0, void * arg1) {
     s32 v7;
     const struct fn_1_6AF70_lbl_1_rodata_2D70 *p_lbl_1_rodata_2D70;
-    u32 v0;
+    uptr v0;
     uptr v1;
     s32 v75;
     s32 v11;
@@ -2197,11 +2197,11 @@ __declspec(section ".fzgxpool") static void fn_1_6B8A4_fzgx_pool_prime7(void) {
 /* WARNING: compiler-diff device, not original code: opt_loop_invariants off; removal changes 366 disassembly lines (effect_car/fn_1_6B8A4.c) */
 #pragma opt_loop_invariants off
 void fn_1_6B8A4(arg0, arg1, arg2)
-u32 arg0;
+uptr arg0;
 void * arg1;
 f32 arg2;
 {
-    u32 v0;
+    uptr v0;
     sptr v1;
     uptr v2;
     s32 v3;
@@ -2539,7 +2539,7 @@ static inline f32 fn_1_6BFB8_length3(f32 x, f32 z, f32 y, f32 *v) {
     x = z*z + x;
     return lbl_8006D0B4(x);
 }
-static inline f32 fn_1_6BFB8_length(u32 p, f32 *v) {
+static inline f32 fn_1_6BFB8_length(uptr p, f32 *v) {
     return fn_1_6BFB8_length3(FIELD(f32,p,0x7c), FIELD(f32,p,0x84), FIELD(f32,p,0x80), v);
 }
 static inline f32 fn_1_6BFB8_mag(Vec3 *v) {
@@ -2559,7 +2559,7 @@ static inline f32 fn_1_6BFB8_min(f32 distance, u32 p, f32 *v) {
 #define fn_1_6BFB8_nearest(d,p,v) (*(d) = fn_1_6BFB8_min(*(d),p,v))
 #define LENGTH() fn_1_6BFB8_length(v0,loc_8)
 
-void fn_1_6BFB8(u32 arg0) {
+void fn_1_6BFB8(uptr arg0) {
     uptr v0;
     u32 v9;
     u32 v2;
@@ -4366,7 +4366,7 @@ __declspec(section ".fzgxpool") static void fn_1_6E62C_fzgx_pool_prime43(void) {
 /* WARNING: compiler-diff device, not original code: opt_loop_invariants off; removal changes 366 disassembly lines (effect_car/fn_1_6E62C.c) */
 #pragma opt_loop_invariants off
 void fn_1_6E62C(arg0, arg1, arg2)
-u32 arg0;
+uptr arg0;
 void * arg1;
 f32 arg2;
 {
@@ -6025,7 +6025,7 @@ struct fn_1_7099C_ResourceSlot { Obj_1_bss_38458_Target *value; };
 #include "mathutil_mtxA_set_translate.h"
 void fn_1_7099C(struct fn_1_7099C_Arg0 *arg0, Fn183D28Vec3 *arg1, u32 arg2, f32 arg3, f32 arg4) {
  u8 count;
- u32 v0;
+ uptr v0;
  f32 speed, scale, spread;
  EffectParticle loc_14;
  Fn183D28Vec3 loc_8;
@@ -6513,7 +6513,7 @@ static void fzgx_fn_1_71768_pool_primer_398(volatile f32 *p) { /* Volatile store
 
 /* WARNING: compiler-diff device, not original code: opt_lifetimes off; removal changes 14 disassembly lines (effect_car/fn_1_71768.c) */
 #pragma opt_lifetimes off
-static inline f32 fn_1_71768_distance(u32 arg0, const f32 *loc_8) {
+static inline f32 fn_1_71768_distance(uptr arg0, const f32 *loc_8) {
     f32 y, z, x;
     x = *(f32 *)(arg0 + 60) - loc_8[0];
     y = *(f32 *)(arg0 + 64);
@@ -6528,9 +6528,9 @@ static inline f32 fn_1_71768_distance(u32 arg0, const f32 *loc_8) {
 
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 32 disassembly lines (effect_car/fn_1_71768.c) */
 #pragma opt_propagation off
-void fn_1_71768(u32 arg0, u32 arg1) {
+void fn_1_71768(uptr arg0, uptr arg1) {
     struct fn_1_71768_lbl_1_rodata_2D70 *p_lbl_1_rodata_2D70;
-    u32 v0;
+    uptr v0;
     u8 v22;
     f32 v14;
     s16 v1;

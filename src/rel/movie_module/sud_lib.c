@@ -52,7 +52,7 @@ s32 fn_12_59C(void *movie, s32 index) {
 /* --- rel/movie_module/fn_12_5EC.c --- */
 
 u32 fn_12_5EC(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0 || (s32)arg1 < 0) {

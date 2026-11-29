@@ -219,7 +219,7 @@ extern void fn_1_556B8(void *value);
 extern f64 fabs(f64);
 extern s32 fn_1_E1408(E1408Object *a, E1408Object *b);
 extern void fn_1_E57F4(void *base, f32 value);
-extern void fn_1_DCFA4(u32);
+extern void fn_1_DCFA4(uptr);
 extern void fn_1_55FF0(f32 scale);
 extern void lbl_8006E0A4(void *);
 extern void lbl_8006E14C(f32);
@@ -231,7 +231,7 @@ extern s8 fn_1_84644(Fn183D28Body *);
 extern f32 fn_1_E5734(Sig_fn_1_E5734_E5734Obj *);
 extern u32 lbl_801A66A0;
 extern void lbl_8006DB74(void *);
-extern void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3);
+extern void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3);
 extern s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2);
 extern void fn_1_553C4(void *value, void *arg);
 extern void fn_1_A8DD4(const char *format, ...);
@@ -272,7 +272,7 @@ extern void fn_1_DF6AC(Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32, f32, f32, f3
 extern void fn_1_24F10(DFBBCCar *, f32);
 extern u8 * fn_1_14F04(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, s32, s32 *, u32, s32, s32, s32);
+extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, s32, s32 *, u32, sptr, sptr, s32);
 extern s16 fn_1_DF2A4(Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32);
 extern void fn_1_E57FC(void *object, void *source);
 extern void fn_1_E5884(void *base, void *value);
@@ -395,7 +395,7 @@ typedef Vec3 DCFA4Vec;
 typedef struct DCFA4Mtx { f32 m[3][4]; } DCFA4Mtx;
 static inline void matrix_translation(DCFA4Mtx *m) {
     f32 x, y, z;
-    u32 locked_cache_base = LC_BASE;
+    uptr locked_cache_base = LC_BASE;
     /* WARNING: compiler-diff device, not original code: volatile locked-cache translation read; plain loads change 24 disassembly lines (no get-translate kernel) */
     x = *(volatile f32 *)(locked_cache_base + 0xC); /* volatile: locked-cache current matrix */
     /* WARNING: compiler-diff device, not original code: volatile locked-cache translation read; plain loads change 24 disassembly lines (no get-translate kernel) */
@@ -449,10 +449,10 @@ static inline void draw_vec(DCFA4Vec *v, s16 *angles, u8 *pool) {
     }
 }
 
-void fn_1_DCFA4(u32 arg0) {
+void fn_1_DCFA4(uptr arg0) {
     u8 *p_lbl_1_rodata_6780;
     u64 flags;
-    u32 v0;
+    uptr v0;
     DCFA4Mtx m1;
     DCFA4Mtx m2;
     DCFA4Vec screen2;
@@ -780,7 +780,7 @@ extern struct fn_1_DD890_lbl_801A66A0 lbl_801A66A0[1];
 extern void lbl_8006DFE8(const void *);
 extern void lbl_8006DBAC(void *);
 extern void lbl_8006DB74(void *);
-extern u32 fn_1_9BBE4(void *, u32, u32, Fn183D28Vec3 *);
+extern u32 fn_1_9BBE4(void *, uptr, u32, Fn183D28Vec3 *);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void mathutil_mtxA_rotate_x(s32);
 extern void mathutil_mtxA_rotate_z(s32);

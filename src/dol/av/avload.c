@@ -354,7 +354,7 @@ void *fn_800715A0(u32 arg0, u32 arg1) {
     uptr v2;
     uptr v3;
     uptr v4;
-    uptr t0, t3, t5;
+    uptr t0; u32 t3, t5;
     v0 = (arg1 + 31);
     v1 = (v0 & ~0x1F);
     t0 = ((fn_800715A0_Fn0)lbl_801A6D0C)((v1 + 32), arg1);

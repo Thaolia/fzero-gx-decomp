@@ -569,7 +569,7 @@ s32 fn_8_754(void) {
 /* fzgx:begin fn_8_784 */
 
 
-void fn_8_784(u32 arg0) {
+void fn_8_784(uptr arg0) {
     *(u32 *)((u8 *)arg0 + 168) = (uptr)fn_8_4D8;
     *(u32 *)((u8 *)arg0 + 196) = (uptr)fn_8_704;
     *(u32 *)((u8 *)arg0 + 204) = (uptr)fn_8_6FC;

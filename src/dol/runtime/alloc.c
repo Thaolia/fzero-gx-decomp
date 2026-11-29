@@ -193,7 +193,7 @@ extern u32 fn_80079FA8(u32);
 
 Block *fn_8007AB58(MemPoolObj *pool, u32 arg1);
 SubBlock *fn_8007AC0C(Block *ths, unsigned long size);
-void fn_8007ADF0(u32 arg0, u32 arg1);
+void fn_8007ADF0(uptr arg0, u32 arg1);
 
 extern void __begin_critical_region(s32);
 extern void __end_critical_region(s32);
@@ -556,7 +556,7 @@ SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
 }
 
 #pragma opt_propagation off
-void fn_8007ADF0(u32 arg0, u32 arg1) {
+void fn_8007ADF0(uptr arg0, u32 arg1) {
     u32 total;
     uptr next;
     u32 size;
@@ -564,8 +564,8 @@ void fn_8007ADF0(u32 arg0, u32 arg1) {
     u32 size_2;
     uptr current;
     u32 off;
-    u32 end;
-    u32 block;
+    uptr end;
+    uptr block;
     block = arg0 + 0x10;
     *(u32 *)(arg0 + 0xc) = arg1 | 3;
     *(u32 *)(arg0 + arg1 - 8) = *(u32 *)(arg0 + 0xc);

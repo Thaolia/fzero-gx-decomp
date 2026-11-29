@@ -4,7 +4,7 @@
 #include "rel/main_rel/bg_san.h"
 
 extern void fn_1_DC6FC(void *context);
-extern void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *, s32);
+extern void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *, sptr);
 extern void fn_1_9AD54(void);
 extern void fn_1_103F58(void *arg);
 extern void fn_1_9AD88(void);
@@ -231,7 +231,7 @@ typedef struct fn_1_DC5E8_Container {
 } fn_1_DC5E8_Container;
 
 // Apply the supplied argument to each active entry in the container.
-void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *container, s32 arg) {
+void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *container, sptr arg) {
     s32 count;
     fn_1_DC5E8_Entry *entry;
     fn_1_DC5E8_Container *data;

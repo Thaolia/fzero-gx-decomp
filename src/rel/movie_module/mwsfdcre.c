@@ -1444,7 +1444,7 @@ extern void fn_12_336CC(const void *data, u32 size, void *out);
 extern const char lbl_12_rodata_1E6C[0x20];
 extern const char lbl_12_rodata_1E8C[];
 extern char lbl_12_rodata_1D88[];
-extern s32 fn_12_2B358(u32 arg0);
+extern s32 fn_12_2B358(uptr arg0);
 extern const char lbl_12_rodata_2184[];
 
 /* fzgx:begin fn_12_35E34 */
@@ -1478,7 +1478,7 @@ typedef struct OutBlock {
 } OutBlock;
 
 
-void fn_12_35E84(u32 arg0, s32 arg1, void *arg2) {
+void fn_12_35E84(uptr arg0, sptr arg1, void *arg2) {
     u32 x;
     OutBlock loc_8;
     u8 loc_28[0x48];

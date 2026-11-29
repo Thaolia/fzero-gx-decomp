@@ -129618,7 +129618,7 @@ void fn_17_67C4(void *arg) {
     fn_17_67C4_InterviewState *state = (fn_17_67C4_InterviewState *)&lbl_17_bss_0;
     fn_17_67C4_InterviewObject *object;
     fn_17_67C4_InterviewData *data;
-    u32 ref;
+    uptr ref;
 
     ref = (uptr)state + 0xd8;
     object = *(fn_17_67C4_InterviewObject **)(ref + 4);
@@ -129758,7 +129758,7 @@ extern s32 fn_1_12CB04(s16);
 extern void fn_1_935E4(Sig_fn_1_935E4_Fn935E4Car *, void *, void *, f32);
 
 void fn_17_69EC(void *arg0, f32 farg0) {
-    u32 base;
+    uptr base;
     uptr temp_r31;
     void *temp_r4;
 

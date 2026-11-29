@@ -58,8 +58,8 @@ extern int sprintf(char *, const char *, ...);
 extern double floor(double);
 extern void *fn_80008E34(u32, u32);
 extern void fn_80008E5C(u32, void *);
-extern void fn_800211E0(u32, u32);
-extern void fn_800211EC(u32, u32);
+extern void fn_800211E0(uptr, u32);
+extern void fn_800211EC(uptr, u32);
 extern u32 fn_80024378(void *);
 extern u32 fn_80024DF0(void *);
 extern s32 fn_800253F0(void *);
@@ -117,7 +117,7 @@ const char *const lbl_801A7328 = lbl_80092BD8;
 extern u8 lbl_801A6608[8];
 
 void fn_80065AC4(u32 request);
-void fn_80065AD0(u32 request);
+void fn_80065AD0(uptr request);
 s32 fn_80065B08(u32 arg0);
 void fn_80068EB4(void);
 void fn_800692A4(u32 arg0);
@@ -198,7 +198,7 @@ void fn_80065AC4(u32 request) {
     lbl_801A6C7C = 0;
 }
 
-void fn_80065AD0(u32 request) {
+void fn_80065AD0(uptr request) {
     uptr source = ((ARQRequest *)request)->source;
 
     if (source != 0) {

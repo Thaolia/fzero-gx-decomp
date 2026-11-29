@@ -495,7 +495,7 @@ extern char lbl_80091E98[184];
 
 
 extern char lbl_80091CEC[], lbl_80091D08[], lbl_80091D20[], lbl_80091D3C[];
-void fn_8005466C(u32 arg0, u32 arg1) {
+void fn_8005466C(u32 arg0, uptr arg1) {
     if (arg0 == 0) {
         cvfs_errfn = 0;
         cvfs_errobj = 0;

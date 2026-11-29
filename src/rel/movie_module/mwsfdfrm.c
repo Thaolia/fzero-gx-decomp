@@ -116,7 +116,7 @@ extern void fn_12_2A674(u32, u32, u32, void *);
 extern u32 fn_12_35670(u32, u32);
 extern char lbl_12_rodata_1208[37];
 extern u8 lbl_12_rodata_1230[80];
-extern s32 fn_12_2DF28(u32, struct Sig_fn_12_2DF28_fn_12_2DF28_Arg1 *);
+extern s32 fn_12_2DF28(uptr, struct Sig_fn_12_2DF28_fn_12_2DF28_Arg1 *);
 extern u32 fn_12_38AE0(void);
 extern s64 __div2i(s64, s64);
 extern void fn_12_2B25C(Sig_fn_12_2B25C_MovieModule *, void *);
@@ -210,7 +210,7 @@ typedef struct MovieState {
 } MovieState;
 
 void fn_12_3391C(MovieState *self) {
-    s32 field_78;
+    sptr field_78;
     s32 field_7C;
     s32 field_80;
     int result;

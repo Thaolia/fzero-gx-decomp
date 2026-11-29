@@ -1020,7 +1020,7 @@ void fn_1_78EBC(void) {
                     v6=*(f32 *)(v18+24)>*(f32 *)(v18+28)?*(f32 *)(v18+24):*(f32 *)(v18+28);
                     v20=*(f32 *)(v18+32)>v6?*(f32 *)(v18+32):v6;
                     fn_1_55FC4(v20);
-                    {u32 v8=fn_1_79C88(*(Sig_fn_1_79C88_EffectManager **)v18,0,0,v20);
+                    {uptr v8=fn_1_79C88(*(Sig_fn_1_79C88_EffectManager **)v18,0,0,v20);
                     if(v8) fn_1_5575C((Sig_fn_1_5575C_Fn1_5575CObject *)v8);}
                     v19.value++; v18+=36;
                 }
@@ -3716,7 +3716,7 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer_6(void) {
 
 #pragma section ".text"
 
-void fn_1_7B558(s32 arg0, s32 arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
+void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     f32 mtx[3][4];
     f32 viewport[6];
     fn_1_7B558_Vec3 at;

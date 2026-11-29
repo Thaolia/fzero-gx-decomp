@@ -64,7 +64,7 @@ s32 fn_12_AB00(MovieObject *movie, u32 *out) {
 
 struct fn_12_AB60_Copy80 { u32 a[20]; };
 
-s32 fn_12_AB60(u32 arg0, u32 arg1) {
+s32 fn_12_AB60(uptr arg0, uptr arg1) {
     u32 v0;
     u32 t0, t1;
     t0 = ((u32)fn_12_CAB4( (MovieObject *)(u32)(arg0), (u32 *)(u32)(arg1)));

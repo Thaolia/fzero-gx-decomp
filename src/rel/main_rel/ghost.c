@@ -7052,7 +7052,7 @@ void fn_1_EE530(void) {
  uptr v2;
  f32 **v5;
  u32 *v6;
- uptr v7, v8, v10, v4, v3, v1;
+ uptr v7; u32 v8, v10, v4, v3, v1;
  u32 v0;
  s32 v9;
  uptr v11;

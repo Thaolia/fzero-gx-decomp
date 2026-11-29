@@ -3378,7 +3378,7 @@ extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 extern void fn_1_1502BC(void *, void *, s16);
 extern void fn_1_150464(u32);
 extern void fn_1_151BDC(BurnerBig *);
-extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, Vec3 *, u32, s32 *, s32, s32, s32, CarBody *);
+extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, Vec3 *, u32, s32 *, s32, sptr, sptr, CarBody *);
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern s32 fn_1_17A9C(Vec3 *);
 extern s32 fn_1_17C6C(s32, s32, s32);
@@ -4573,9 +4573,9 @@ void fn_1_8E1E8(void);
 void fn_1_8E244(void *arg0);
 void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 void fn_1_8E448(Car *obj, u32 value);
-void fn_1_8E450(u32 value);
+void fn_1_8E450(uptr value);
 void fn_1_8E480(void);
-void fn_1_8E4A4(s32 id, u32 flags, void *arg);
+void fn_1_8E4A4(sptr id, uptr flags, void *arg);
 void fn_1_8E728(struct Unk_1_8E728 *p, u8 arg1);
 void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2);
 void fn_1_8F198(Fn1_8F198_Object *obj, s32 idx, u32 mask, u32 mask2);
@@ -4601,11 +4601,11 @@ s32 fn_1_950E8(Fn1950E8Data *data);
 s32 fn_1_95120(Fn195120Owner *owner);
 void fn_1_95158(Fn195158Car *car);
 void fn_1_95210(void *arg0);
-void fn_1_95238(u32 arg0, EventList_95158 *arg1);
+void fn_1_95238(uptr arg0, EventList_95158 *arg1);
 void fn_1_9550C(Owner *owner, Config *config);
 void fn_1_956B8(Fn1956B8Data *data);
 void fn_1_956EC(s32 id, u32 mask);
-void fn_1_95950(u32 arg0);
+void fn_1_95950(uptr arg0);
 void fn_1_95EF0(void *arg0, s32 arg_sp0);
 void fn_1_96130(void *arg0);
 void fn_1_9617C(CarResourceState *car, void *resource);
@@ -10574,7 +10574,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     f32 n2x;
     f32 n2y;
     f32 n2z;
-    u32 tb;
+    uptr tb;
     s32 i;
     f32 dist;
     f32 x;
@@ -13185,7 +13185,7 @@ void fn_1_8E448(Car *obj, u32 value) {
 /* fzgx:end fn_1_8E448 */
 
 /* fzgx:begin fn_1_8E450 */
-void fn_1_8E450(u32 value) {
+void fn_1_8E450(uptr value) {
     lbl_1_bss_6D824 = (Car *)value;
     fn_80074A7C((uptr)fn_1_8E3A4);
 }

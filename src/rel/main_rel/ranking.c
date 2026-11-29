@@ -62,7 +62,7 @@ s32 fn_1_1555B0(s32 value) {
     uptr state = (uptr)&lbl_1_bss_8EF20;
     s16 index_0;
     s16 index_1;
-    u32 table;
+    uptr table;
     u32 i;
     s32 j;
     u8 *dst;
@@ -175,7 +175,7 @@ static void fzgx_bss_layout(void) {
 static inline s32 fn_1_1555B0_local(s32 value) {
     s16 index_0;
     s16 index_1;
-    u32 table;
+    uptr table;
     u32 i;
     s32 j;
 

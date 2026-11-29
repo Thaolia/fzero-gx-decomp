@@ -1438,7 +1438,7 @@ extern void fn_1_55FF0();
 extern void fn_1_5621C(f32 value0, f32 value1, f32 value2, f32 value3);
 extern u32 fn_1_58C4(void);
 extern int fn_1_5910(void);
-extern u32 fn_1_7B558(u32, u32, u32, u32, u32, u32, f32);
+extern u32 fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
 extern void fn_1_7F3AC(void* object);
 extern void *fn_1_7F49C(s16,void *,void *);
 extern void fn_1_8019C(void *arg0);

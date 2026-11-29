@@ -761,10 +761,10 @@ extern u32 fn_1_8E728(void *, u32);
 extern void fn_1_9250C(void *arg0);
 extern void lbl_8006D7DC(void *);
 extern f32 lbl_16_bss_154[50];
-extern s32 fn_16_607C(u32);
+extern s32 fn_16_607C(uptr);
 extern void fn_1_8D3F8(void *, void *, void *, void *);
 extern s16 lbl_1_rodata_8558[];
-extern s32 fn_16_5F18(u32);
+extern s32 fn_16_5F18(uptr);
 extern void fn_16_61D4(void);
 extern void fn_16_2560(s16 input);
 extern void fn_16_2EEC(s16, s16, s16);
@@ -774,7 +774,7 @@ extern f32 fn_16_6834();
 extern void lbl_8006E0A4(void *);
 extern char lbl_16_data_83500[33];
 extern void fn_16_3BCC(s16 arg0, s16 x, s16 y);
-extern s32 fn_16_69B8(u32 arg0);
+extern s32 fn_16_69B8(uptr arg0);
 extern u32 lbl_16_data_83524;
 
 /* fzgx:begin _prolog noprologue */
@@ -37741,7 +37741,7 @@ void fn_16_18CC(void) {
     /* one-member carriers: a constant address in a plain pointer is rematerialised */
     struct { struct fn_16_18CC_Entry *value; } ent;
     s32 *handles;
-    u32 tb;
+    uptr tb;
     Sig_fn_1_8F494_Fn1_8F494_Object * lab_t0;
 
     d = (struct fn_16_18CC_ProfileHandles *)((u8 *)&lbl_16_data_0 + 0x80000);
@@ -40067,7 +40067,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime14(void) {
     s = 47.0f;
 }
 #pragma section code_type ".text"
-s32 fn_16_5F18(u32 arg0) {
+s32 fn_16_5F18(uptr arg0) {
     void * v6;
 
     fn_8006F038((void *)(arg0 + 16), (void *)(arg0 + 28), 0);
@@ -40089,7 +40089,7 @@ s32 fn_16_5F18(u32 arg0) {
 /* fzgx:begin fn_16_607C */
 
 
-s32 fn_16_607C(u32 arg0) {
+s32 fn_16_607C(uptr arg0) {
     struct fn_16_607C_lbl_1_bss_8B614 *p_lbl_1_bss_8B614;
     struct fn_16_607C_lbl_16_rodata_1DC loc_8;
     uptr elem;
@@ -40833,7 +40833,7 @@ extern void lbl_8006DFE8(void *);
 extern void lbl_8006E0A4(void *);
 extern void lbl_8006E14C(f32);
 
-s32 fn_16_69B8(u32 arg0) {
+s32 fn_16_69B8(uptr arg0) {
     struct fn_16_69B8_vec3 loc_8 = { 0.0f, 0.0f, 0.0f };
     void *v5;
     loc_8.y = (-fn_16_6834(*(s16 *)(arg0 + 12)));

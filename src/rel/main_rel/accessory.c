@@ -4113,12 +4113,12 @@ void fn_1_108128(Fn108128Context *context, u32 stride);
 void fn_1_10846C(Obj10846C *obj);
 Sig_fn_1_108870_fn_1_108870_AccessoryEntry *fn_1_108870(void);
 void fn_1_1088B8(void *arg);
-void fn_1_108920(u32 accessory);
+void fn_1_108920(uptr accessory);
 void fn_1_108A90(fn_1_108A90_Self *self, s32 idx, f32 radius, f32 cx, f32 cy, f32 cz);
 void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f32 y, f32 z);
 void fn_1_108EEC(fn_1_108EEC_Arg *arg0, s32 arg5, s32 arg6, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 void fn_1_109114(fn_1_109114_AccessoryObject *self);
-void fn_1_1091D4(u32 arg0);
+void fn_1_1091D4(uptr arg0);
 void fn_1_10976C(RopeWork *arg0);
 void fn_1_10A43C(AccessoryObject *self);
 void fn_1_10A6A0(fn_1_10A6A0_Object *self);
@@ -4160,7 +4160,7 @@ void fn_1_1177C4(Rope_1177C4 *rope);
 void fn_1_117D5C(Rope_117D5C *rope);
 void fn_1_1185B4(Obj1185B4 *obj);
 void fn_1_1188CC(Rope_1188CC *rope);
-void fn_1_118D90(u32 arg0, f32 arg1);
+void fn_1_118D90(uptr arg0, f32 arg1);
 void fn_1_1192D0(Work_1192D0 *arg0);
 void fn_1_11A158(fn_1_10D2F0_Obj *obj);
 void fn_1_11A774(Work_11A774 *arg0);
@@ -4999,7 +4999,7 @@ void fn_1_1088B8(void *arg) {
 /* fzgx:begin fn_1_108920 */
 /* VIEWS */
 #define lbl_801A6410 (*(struct fn_1_108920_lbl_801A6410 *)&lbl_801A6410)
-void fn_1_108920(u32 accessory) {
+void fn_1_108920(uptr accessory) {
     uptr resource;
     sptr matrix_address;
     s32 source_offset;
@@ -5299,7 +5299,7 @@ static void accessory_node_fall(Vec3 *pos, Vec3 *vel) {
 
 /* end game/main_rel/accessory_types.h */
 
-void fn_1_1091D4(u32 arg0) {
+void fn_1_1091D4(uptr arg0) {
     uptr v1;
     u32 v5;
     u32 v34;
@@ -10491,7 +10491,7 @@ void fn_1_11677C(void *arg0) {
     struct fn_1_11677C_Part { u8 pad_0[0x88]; Vec3 matrix; u8 pad_94[0xF8]; };
     Vec3 * lab_t0;
     u32 v16;
-    uptr v2, v3, v4, v5, v6;
+    uptr v2; u32 v3, v4, v5, v6;
     u32 v7, v8, v9;
     f32 v1, v10, v11;
     u32 v13, v14, v15;
@@ -11633,7 +11633,7 @@ void fn_1_1188CC(Rope_1188CC *rope) {
 
 /* end game/main_rel/accessory_types.h */
 
-void fn_1_118D90(u32 arg0, f32 arg1) {
+void fn_1_118D90(uptr arg0, f32 arg1) {
     f32 v8;
     f32 v0;
     uptr v1;

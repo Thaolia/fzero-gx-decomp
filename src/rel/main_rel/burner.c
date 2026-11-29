@@ -473,7 +473,7 @@ struct fn_1_9885C_Arg0 {
 };
 
 void fn_1_9885C(struct fn_1_9885C_Arg0 *arg0) {
-    u32 v0 = arg0->unk_48;
+    uptr v0 = arg0->unk_48;
     arg0->unk_40 = 0;
     arg0->unk_468 = arg0->unk_28;
     arg0->unk_44 = fn_1_584AC() & 1;

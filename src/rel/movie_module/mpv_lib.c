@@ -53,7 +53,7 @@ extern u32 lbl_12_bss_68FC;
 extern u32 lbl_12_bss_6914;
 extern u32 lbl_12_bss_6918;
 extern void fn_12_5548(void *dst);
-extern u32 fn_12_CCC4(u32 arg0);
+extern u32 fn_12_CCC4(uptr arg0);
 extern int fn_12_2017C(void);
 extern void fn_12_20184(void);
 
@@ -189,7 +189,7 @@ void fn_12_CCB0(const MovieData *movie, u32 *first, u32 *second) {
 
 
 
-u32 fn_12_CCC4(u32 arg0) {
+u32 fn_12_CCC4(uptr arg0) {
     struct fn_12_CCC4_lbl_12_bss_6900 *p_lbl_12_bss_6900;
     struct fn_12_CCC4_lbl_12_bss_6904 *p_lbl_12_bss_6904;
     struct fn_12_CCC4_lbl_12_bss_6908 *p_lbl_12_bss_6908;

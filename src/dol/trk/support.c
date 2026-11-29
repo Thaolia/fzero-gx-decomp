@@ -224,7 +224,7 @@ u32 fn_8008A754(void) {
     return lbl_801A50B0[0];
 }
 
-void fn_8008A764(u32 arg0, u32 arg1) {
+void fn_8008A764(uptr arg0, u32 arg1) {
     s32 v0;
     u8 *v1;
     v0 = 0;

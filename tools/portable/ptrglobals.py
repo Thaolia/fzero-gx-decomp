@@ -20,7 +20,8 @@ from pathlib import Path
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, PTRISH, ROOT, generated_header as generated, rel, source_files, strip
+from _clang import (ARGS, K, PTRISH, ROOT, declares_alone, generated_header as generated, rel,
+                    source_files, strip)
 
 REPL = {"u32": "uptr", "s32": "sptr"}
 QUALS = {"extern", "static", "volatile", "const"}
@@ -66,8 +67,7 @@ def main():
                 if not idx:
                     continue
                 head = toks[:idx[0]]
-                rest = [t.spelling for t in toks[idx[0] + 1:]]
-                multi = "," in rest[:rest.index(";")] if ";" in rest else "," in rest
+                multi = not declares_alone(c)
                 decls[c.get_usr()][(r, c.location.line, c.location.column)] = (head, c.spelling, multi)
                 names[c.get_usr()] = c.spelling
                 kids = list(c.get_children())

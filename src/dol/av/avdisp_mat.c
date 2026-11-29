@@ -90,7 +90,7 @@ struct fn_80075908_State { u32 a[11]; };
 struct fn_80075908_Callback { u32 a[3]; struct fn_80075908_State state; };
 typedef void (*fn_80075908_Fn0)(void *);
 extern u32 fn_80072168(u32);
-extern u32 fn_80074D88(u32, void *, void *);
+extern u32 fn_80074D88(uptr, void *, void *);
 extern fn_80075908_Fn0 lbl_801A6D40;
 extern u32 lbl_801A6D58;
 extern u32 lbl_801A6D84;
@@ -103,7 +103,7 @@ extern void fn_80075080(void *);
 
 /* WARNING: compiler-diff device, not original code: without opt_common_subs off fn_80075908 differs by 16 instructions (lbl_801A3220 base and loc_8 load swap registers); the real AvDispMatState type does not change it */
 #pragma opt_common_subs off
-void fn_80075908(u32 arg0, u32 arg1) {
+void fn_80075908(uptr arg0, u32 arg1) {
     s32 v0;
     s32 v1;
     u32 v2;
@@ -699,7 +699,7 @@ extern u32 lbl_801A6D44;
 extern void fn_800729B0(s32, s32, s32, s32, s32);
 
 
-s32 fn_80076CD4(void *arg0, void *arg1, s32 arg2, void *arg3, s32 arg_sp0) {
+s32 fn_80076CD4(void *arg0, void *arg1, sptr arg2, void *arg3, s32 arg_sp0) {
     s32 var_r5;
     void *temp_r3;
     u32 temp_r30;
@@ -839,7 +839,7 @@ block_5:
 
 
 
-void fn_80077240(u32 arg0, u32 arg1, u32 arg2) {
+void fn_80077240(u32 arg0, uptr arg1, uptr arg2) {
     u32 v0;
     if ((s8)lbl_801A3220.unk_1 != 0 || (s32)*(u32 *)(arg2) != 0 || (s32)*(u32 *)(arg2 + 4) != 0) {
     fn_800734A8(*(u32 *)(arg1), 255, 255, 4);
@@ -1150,7 +1150,7 @@ extern void OSReport(const char *, ...);
 s32 fn_80077B14(struct fn_80077B14_Arg0 *arg0) {
     u32 v0;
     u32 v1;
-    u32 v2;
+    uptr v2;
     v0 = arg0->unk_20;
     v1 = ((uptr)arg0 + v0);
     v2 = v1;
@@ -1206,8 +1206,8 @@ void fn_80077BBC(s32 arg0) {
 /* --- dol/fn_80077BD4.c --- */
 extern u32 fn_80072404(u32, s32);
 
-static inline u32 fn_80077BD4_entry(u32 entry) {
-    u32 node;
+static inline u32 fn_80077BD4_entry(uptr entry) {
+    uptr node;
     u32 j;
     u32 sum;
     node = entry + *(u32 *)(entry + 32);
@@ -1225,7 +1225,7 @@ static inline u32 fn_80077BD4_entry(u32 entry) {
             }
             node += 96;
         } else {
-            u32 p;
+            uptr p;
             u32 k;
             u32 a;
             u32 b;

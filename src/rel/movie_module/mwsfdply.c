@@ -78,7 +78,7 @@ extern s32 fn_12_38A0C(s32 arg);
 extern int fn_12_2AF5C(SfdHandle *handle, int paused);
 extern void fn_12_3A888(MwsPlayer *player);
 extern char lbl_12_rodata_2558[39];
-extern s32 fn_12_2B358(u32 arg0);
+extern s32 fn_12_2B358(uptr arg0);
 extern u8 lbl_12_rodata_2580[240];
 extern void fn_12_3B540(void *);
 extern void fn_12_34EB0(void *arg);
@@ -91,7 +91,7 @@ extern void fn_12_33A14(void *);
 extern void fn_12_353C4(void *);
 extern s32 fn_12_35418(void *);
 extern void fn_12_353FC(void *);
-extern s32 fn_12_2AD88(u32 arg0);
+extern s32 fn_12_2AD88(uptr arg0);
 extern void fn_12_3858C(void *);
 extern MovieEntry *fn_80057B9C(void *arg0, void *arg1);
 

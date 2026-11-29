@@ -4916,7 +4916,7 @@ extern void fn_1_1902C(StcoliNode *root, StcoliVec *vec, void *arg3, f32 value);
 extern u32 fn_1_1FB80(void *arg0, s32 arg1);
 extern u32 fn_1_203E4(void *, u32, void *, f32, f32, f32);
 extern int fn_1_210A8(void *, f32 *, int, int, int);
-extern void fn_1_21950(u32 arg0, f32 arg1, f32 arg2);
+extern void fn_1_21950(uptr arg0, f32 arg1, f32 arg2);
 extern void fn_1_22B10(void *, f32);
 extern void fn_1_22E8C(Racer*,Input*);
 extern void fn_1_22F90(void *self, int value);
@@ -5018,7 +5018,7 @@ extern void fn_1_627C(u32);
 extern void fn_1_6400(void);
 extern void fn_1_6BC0(void);
 extern void fn_1_7269C(u32, u32, void *);
-extern u32 fn_1_76504(u32, void *, void *);
+extern u32 fn_1_76504(uptr, void *, void *);
 extern void fn_1_76BF8(void);
 extern void fn_1_789AC(void);
 extern void fn_1_789E8(void);
@@ -8255,7 +8255,7 @@ void fn_1_3129C(s32 arg)
 /* Obj3C30: see Obj3C30 */
 /* RaceBuf: see RaceBuf */
 
-static void game_restart(s32 mode)
+static void game_restart(sptr mode)
 {
     s32 heap;
     GameCar *car;

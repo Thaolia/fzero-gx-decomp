@@ -94,7 +94,7 @@ int fn_12_2AD78(struct fn_12_2AD78_MovieModule *module) {
 /* fzgx:begin fn_12_2AD88 */
 /* --- rel/movie_module/fn_12_2AD88.c --- */
 
-s32 fn_12_2AD88(u32 arg0) {
+s32 fn_12_2AD88(uptr arg0) {
     u32 v0;
     u32 t0, t1;
     t0 = ((u32)fn_12_24990(arg0));
@@ -114,7 +114,7 @@ s32 fn_12_2AD88(u32 arg0) {
 /* fzgx:begin fn_12_2ADDC */
 /* --- rel/movie_module/fn_12_2ADDC.c --- */
 
-static inline u32 movie_action(u32 arg0, s32 action) {
+static inline u32 movie_action(uptr arg0, s32 action) {
     u32 result;
     u32 t;
     if ((s32)*(u32 *)((u8 *)arg0 + 76) != 3 && (s32)*(u32 *)((u8 *)arg0 + 76) != 4) {

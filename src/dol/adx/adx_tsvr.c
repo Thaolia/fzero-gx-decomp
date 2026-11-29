@@ -205,7 +205,7 @@ void fn_8004D220(u32 arg0) {
             if (fn_800421C0((void *)*(u32 *)(arg0 + 4)) == 3) {
                 s32 n = fn_80041660((void *)*(u32 *)(arg0 + 4));
                 s32 i;
-                u32 q = arg0;
+                uptr q = arg0;
 
                 *(u32 *)(g + 8) = n;
                 for (i = 0; i < n; i++) {
@@ -254,7 +254,7 @@ void fn_8004D220(u32 arg0) {
                 s32 i;
                 uptr v;
                 u32 sz;
-                u32 q;
+                uptr q;
 
                 q = arg0;
                 i = 0;

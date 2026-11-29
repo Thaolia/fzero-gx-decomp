@@ -1,7 +1,7 @@
 #include "sasnd/sasnd.h"
 
-extern void fn_800211E0(u32, u32);
-extern void fn_800211EC(u32, u32);
+extern void fn_800211E0(uptr, u32);
+extern void fn_800211EC(uptr, u32);
 extern u32 fn_800090A4(u32);
 extern u32 lbl_801A6410;
 extern u32 fn_80024DF0(void *);

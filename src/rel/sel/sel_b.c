@@ -2714,7 +2714,7 @@ extern void fn_1_12F358(s16);
 extern s32 fn_1_1310E0(void);
 extern void fn_1_131084(u32, s32);
 extern void fn_10_1B660(void);
-extern void fn_1_7B558(u32, u32, u32, u32, u32, u32, f32);
+extern void fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
 extern void fzgx_pool_sink_f32(f32);
 extern void fzgx_pool_sink_f64(f64);
 extern void fn_80074188(s16, s16, s16, s16);
@@ -3668,7 +3668,7 @@ extern void fn_10_266AC(void);
 extern u32 *fn_1_156198(u32 arg0);
 extern u64 fn_1_15AC10(void);
 extern s16 fn_1_14F118(s16 value, void *table);
-extern void fn_1_1598C4(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u32 arg7, u64 arg8, u8 arg10);
+extern void fn_1_1598C4(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, uptr arg7, u64 arg8, u8 arg10);
 extern void fn_1_159AE0(void);
 extern void fn_10_22998(u32 * arg0);
 extern u32 fn_1_4060(void);
@@ -3748,7 +3748,7 @@ extern void fn_1_494CC(u8);
 extern s32 fn_1_156218(u32,void *,void *,void *);
 extern void fn_1_128E8C(u32, fn_10_17E44_Sig_fn_1_128E8C_FnData *);
 extern void fn_10_1772C(void);
-extern void fn_10_17814(s32 arg0);
+extern void fn_10_17814(sptr arg0);
 extern void fn_10_17E44(const struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1, s32 arg2);
 extern u16 fn_1_A5D88(void);
 extern u16 lbl_10_bss_51750__fzgx_offset_2[27];
@@ -7812,7 +7812,7 @@ const char *const lbl_10_rodata_880[5][6] = {
 
 #define PF(i) (((f32 *)&packet)[i])
 
-void fn_10_17814(s32 arg0) {
+void fn_10_17814(sptr arg0) {
     struct fn_10_17814_lbl_1_bss_8B3A0 *state;
     f32 *pool;
     s32 i;

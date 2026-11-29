@@ -367,7 +367,7 @@ static const char fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_1A0[52] = "E1
 static const char fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_1D4[48] = "E1122631: mwPlyReleaseLp: handle is invalid.";
 
 
-void fn_12_346BC(u32 arg0) {
+void fn_12_346BC(uptr arg0) {
     
     uptr v0;
     u32 t0;

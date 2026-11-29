@@ -405,12 +405,12 @@ static f32 name_entry_glyph_size(s32 index) {
 /* WARNING: compiler-diff device, not original code (opt_lifetimes and opt_loop_invariants off, carried from main) */
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
-void fn_4_B528(u32 arg0) {
+void fn_4_B528(uptr arg0) {
 u8 *p_lbl_1_rodata_26F8;
 uptr v0;
 sptr v1;
 sptr v2;
-s32 state_value;
+sptr state_value;
 s32 cursor_next;
 sptr v3;
 u32 v4;

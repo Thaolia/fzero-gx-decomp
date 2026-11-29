@@ -39,7 +39,7 @@ extern u32 lbl_801A6704;
 extern uptr lbl_801A6708;
 
 void fn_80006BDC(const char *fmt, ...);
-u32 fn_80006C4C(s32 arg0, u32 arg1);
+u32 fn_80006C4C(s32 arg0, uptr arg1);
 
 void fn_80006B4C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     DVDReadPrio(arg0, arg1, arg2, arg3, 2);
@@ -59,7 +59,7 @@ u32 fn_80006C2C(s32 arg0, u32 arg1) {
     return fn_80006C4C(arg0, arg1);
 }
 
-u32 fn_80006C4C(s32 arg0, u32 arg1) {
+u32 fn_80006C4C(s32 arg0, uptr arg1) {
     u32 result = 0;
 
     if (arg0 < 0) {

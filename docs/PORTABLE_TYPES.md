@@ -32,6 +32,17 @@ ext4 copy of the tree when you can.
   as it is. The symbol gets `"type": "uptr"` in its module's `typedefs.json`, and `fzgx headers`
   emits that type on its next run. Arrays are never retyped: a cast of an array says nothing about
   what its elements hold.
+- **`ptrbases.py`** retypes `u32`/`s32` parameters and locals that serve as the base of an
+  address, as in `(T *)(arg0 + 0x88)`. A parameter is changed in its definition and in every
+  prototype of the function. The function is left alone if any of its prototypes is in a
+  generated header, comes from a macro, or does not spell that parameter as a single
+  `u32`/`s32`. Most of the skipped ones are prototypes that already declare a pointer, and those
+  are counted under `conflicting_decl`.
+- **Lists of declarators.** All three codemods leave a `u32 a, b;` list alone. libclang ends the
+  first declarator at `a`, so `a` looks like a declaration on its own, but rewriting its type
+  token would also retype `b`. `_clang.declares_alone` reads the file instead. Before this fix,
+  7 locals on the branch were wrongly retyped this way. The commit that adds `ptrbases.py` splits
+  those lines, keeping declaration order and the same line: `uptr t0; u32 t3, t5;`.
 - **`i2p_census.py`** sorts every remaining integer-to-pointer cast by where the integer comes
   from: a field, parameter, local, global, return value, array element or constant. Use it to
   choose the next codemod.

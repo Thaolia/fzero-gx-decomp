@@ -140,7 +140,7 @@ typedef struct Fn12_39CF8_Object {
 
 s32 fn_12_39CF8(Fn12_39CF8_Object *object, s32 mode) {
     s32 state;
-    u32 resource;
+    uptr resource;
 
     if (object == 0) {
         state = 0;
@@ -448,7 +448,7 @@ typedef struct Fn12_3A1A4_Object {
 
 void fn_12_3A1A4(Fn12_3A1A4_Object *object, s32 mode) {
     s32 state;
-    u32 resource;
+    uptr resource;
 
     if (object == 0) {
         state = 0;
@@ -537,7 +537,7 @@ typedef struct Fn12_3A300_Object {
 void fn_12_3A300(Fn12_3A300_Object *object, u32 value) {
     int state;
     u32 duration;
-    u32 resource;
+    uptr resource;
 
     if (object == 0) {
         state = 0;
@@ -732,7 +732,7 @@ typedef struct Fn12_3A598_Object {
 #pragma opt_propagation off
 void fn_12_3A598(Fn12_3A598_Object *object, s32 value) {
     int status;
-    u32 resource;
+    uptr resource;
 
     if (object == 0) {
         status = 0;

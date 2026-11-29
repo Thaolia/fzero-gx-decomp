@@ -7,6 +7,8 @@ AArch64, classify E by the leftmost leaf of its address arithmetic:
   param     a function parameter          local   a function-scope variable
   global    a file-scope variable          call    a function's return value
   subscript an array element               literal an integer constant (hardware/absolute address)
+  null      a literal 0, which is portable as it is
+  layout-check  `&((T *)0)->field` in an offset-check macro, portable as it is
   other     anything else
 `top` says whether E itself is that leaf or arithmetic on it (`(T *)(base + off)`).
 Prints a table, and with --json PATH writes every site, for choosing the next codemod.
@@ -14,6 +16,7 @@ Run from the decomp root with the system python3:  python3 tools/portable/i2p_ce
 """
 import collections
 import json
+import re
 import sys
 
 import clang.cindex as ci
@@ -60,8 +63,21 @@ def origin(e):
     if e.kind == K.ARRAY_SUBSCRIPT_EXPR:
         return "subscript", "", None
     if e.kind == K.INTEGER_LITERAL:
-        return "literal", "", None
+        toks = [t.spelling for t in e.get_tokens()]
+        if toks and (toks[0] == "NULL" or toks[0].rstrip("uUlL") in ("0", "0x0")):
+            return "null", "", None            # NULL: portable as it is
+        return "literal", toks[0] if toks else "", None
     return "other", e.kind.name, None
+
+
+def spelled(c, _cache={}):
+    """The source text of a one-line cursor extent (a macro use such as `NULL`)."""
+    s, e = c.extent.start, c.extent.end
+    if s.file is None or s.line != e.line:
+        return None
+    if s.file.name not in _cache:
+        _cache[s.file.name] = open(s.file.name, "rb").read().split(b"\n")
+    return _cache[s.file.name][s.line - 1][s.column - 1:e.column - 1].decode("latin-1")
 
 
 def main():
@@ -84,7 +100,15 @@ def main():
                 continue
             seen.add(loc)
             lf = leaf(op)
-            kind, name, where = origin(lf) if lf is not None else ("other", "", None)
+            if not list(c.get_tokens()) and spelled(c) == "NULL":
+                kind, name, where = "null", "", None   # a macro expansion has no tokens of its own
+            else:
+                kind, name, where = origin(lf) if lf is not None else ("other", "", None)
+                if kind == "literal" and not name:     # spelled by a macro: name the macro
+                    m = re.match(r"[A-Za-z_]\w*", spelled(c) or "")
+                    name = m[0] if m else "?"
+                    if "offset" in name.lower():
+                        kind = "layout-check"          # `&((T *)0)->field`: portable as it is
             sites.append({"file": loc[0], "line": loc[1], "kind": kind, "name": name, "decl": where,
                           "top": lf is op})
         if n % 500 == 0:

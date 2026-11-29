@@ -246,7 +246,7 @@ typedef struct MovieDst {
 } MovieDst;
 
 /* WARNING: compiler-diff device, not original code: region helper whose locals get their own allocation; written inline at its one call site 56 diff lines */
-static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, s32 top) {
+static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top) {
     u32 a;
     u32 b;
 
@@ -268,7 +268,7 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     s32 row;
     sptr src;
     sptr top;
-    s32 bottom;
+    sptr bottom;
     /* WARNING: compiler-diff device, not original code: one-field carriers skip/stride/stride4; plain s32 skip 56 diff lines, stride 68, stride4 78 (dropping the dead zero initialisers as well 56/72/74; dropping only the initialisers 18) */
     struct { s32 value; } skip;
     struct { s32 value; } stride;
@@ -362,7 +362,7 @@ u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destinat
     s32 block_x;
     s32 width_in_blocks = destination->width / 4;
     s32 height_in_blocks = destination->height / 4;
-    s32 y_stride = source->y_stride;
+    sptr y_stride = source->y_stride;
     u32 *output = (u32 *)destination->data;
     const u8 *row2;
     s32 y_skip;

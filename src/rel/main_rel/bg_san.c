@@ -21,7 +21,7 @@ extern void fn_1_103264(void *, void *);
 
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
-extern u32 fn_1_76504(s32, void *, s32);
+extern u32 fn_1_76504(sptr, void *, s32);
 extern void fn_1_7269C(u32, s32, u32);
 extern void fn_1_5948(s32 index);
 extern void fn_1_D8388(void *obj);
@@ -42,7 +42,7 @@ extern void fn_1_E87FC(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 lbl_801A66A0;
 extern void fn_1_4404(void);
-extern void fn_1_DA6A8(void *, u32);
+extern void fn_1_DA6A8(void *, uptr);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_446C(void);
 extern void fn_1_76BF8(void);
@@ -66,7 +66,7 @@ extern void fn_1_77B80(u32);
 extern void fn_1_76BF8(void);
 
 extern void fn_1_4404(void);
-extern void fn_1_DA6A8(void *, u32);
+extern void fn_1_DA6A8(void *, uptr);
 extern void fn_1_D9224();
 extern void fn_1_446C(void);
 extern void fn_1_D9D8C();
@@ -142,7 +142,7 @@ void fn_1_D7274(void) {
 /* fzgx:begin fn_1_D744C */
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
-extern u32 fn_1_76504(s32, void *, s32);
+extern u32 fn_1_76504(sptr, void *, s32);
 extern void fn_1_7269C(u32, s32, u32);
 extern void fn_1_5948(s32 index);
 extern void fn_1_D8388(void *obj);
@@ -1812,7 +1812,7 @@ struct fn_1_DA6A8_lbl_801A6410 {
 };
 
 struct FzgxCopy_12 { u32 words[3]; };
-void fn_1_DA6A8(void *arg0, u32 arg1) {
+void fn_1_DA6A8(void *arg0, uptr arg1) {
     sptr temp_r5;
     sptr var_r3;
     s32 var_r6;

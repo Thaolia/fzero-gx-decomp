@@ -31,7 +31,7 @@ struct fn_12_39678_Arg0 {
 };
 extern char lbl_12_rodata_2480[];
 extern void fn_12_3A888(void *);
-extern s32 fn_12_2B358(u32);
+extern s32 fn_12_2B358(uptr);
 extern s32 fn_12_38A0C(s32);
 extern void MWSFSVM_Error(const char *, ...);
 extern void fn_12_3B540(void *);
@@ -43,7 +43,7 @@ extern void fn_12_33A14(void *);
 extern void fn_12_353C4(void *);
 extern s32 fn_12_35418(void *);
 extern void fn_12_353FC(void *);
-extern s32 fn_12_2AD88(u32);
+extern s32 fn_12_2AD88(uptr);
 extern s32 fn_12_3A36C(void *);
 extern s32 fn_12_38AD0(void);
 extern s32 fn_12_2D74C(u32, s32, u32 *);
@@ -163,7 +163,7 @@ typedef struct Fn12_399B4_Object {
     u32 value;
 } Fn12_399B4_Object;
 
-extern s32 fn_12_2B138(u32 value);
+extern s32 fn_12_2B138(uptr value);
 extern char lbl_12_rodata_26CC[46];
 
 s32 fn_12_399B4(Fn12_399B4_Object *object) {

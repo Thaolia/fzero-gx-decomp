@@ -392,7 +392,7 @@ void __OSReschedule(void) {
 BOOL OSCreateThread(OSThread *thread, OSThreadStartFunction func, void *param, void *stack,
                  u32 stackSize, OSPriority priority, u16 attr) {
     BOOL enable;
-    u32 stackThing;
+    uptr stackThing;
     int i;
     u32 tmp[2];
     if (priority < 0 || priority > 31) {
@@ -748,7 +748,7 @@ OSPriority fn_80011358(OSThread *thread) {
 }
 
 void OSClearStack(u8 val) {
-    register u32 sp;
+    register uptr sp;
     register u32 *p;
     register u32 pattern;
     pattern = ((u32)val << 24) | ((u32)val << 16) | ((u32)val << 8) | (u32)val;

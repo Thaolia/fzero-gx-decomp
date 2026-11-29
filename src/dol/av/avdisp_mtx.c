@@ -386,7 +386,7 @@ extern void fn_800745A4(u32, s32, s32, u32, u32, u32);
 extern void lbl_8006D758(void);
 extern void lbl_8006DB30(void);
 
-void fn_80074D88(u32 arg0, u32 arg1) {
+void fn_80074D88(uptr arg0, u32 arg1) {
     u32 v0;
     f32 *matrix;
     f32 v2;
@@ -609,7 +609,7 @@ void fn_80075240(void) {
                     x = tx * 4 + col;
                     n = row * 4 + col;
                     {
-                        s32 address;
+                        sptr address;
                         address = (tile * 64 + n * 2);
                         address += dst.value;
                         *(u8 *)(address + 0) = 0;

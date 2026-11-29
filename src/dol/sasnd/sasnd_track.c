@@ -872,7 +872,7 @@ void fn_80062654(void) {
 extern s32 fn_80067898(u32);
 
 s32 fn_80063094(s32 arg0, s32 arg1, s32 arg2) {
-    u32 v0 = (arg0 & 0xF) << 16;
+    uptr v0 = (arg0 & 0xF) << 16;
     u8 *p = (u8 *)(v0 + arg1);
     s32 r;
 

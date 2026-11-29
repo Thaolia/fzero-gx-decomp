@@ -61,3 +61,20 @@ def rel(path):
         return str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
         return None
+
+
+def declares_alone(decl, _cache={}):
+    """True when a variable declaration ends with its own `;`.
+
+    libclang ends the first declarator of `u32 a, b;` at `a`, so its tokens look like a lone
+    declaration, while rewriting its type token would retype `b` too. Read the file instead.
+    """
+    f = decl.extent.end.file
+    if f is None:
+        return False
+    if f.name not in _cache:
+        _cache[f.name] = Path(f.name).read_bytes()
+    data, i = _cache[f.name], decl.extent.end.offset
+    while i < len(data) and data[i:i + 1] in b" \t\r\n":
+        i += 1
+    return data[i:i + 1] == b";"

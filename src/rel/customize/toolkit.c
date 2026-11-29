@@ -1694,7 +1694,7 @@ void fn_3_1A648(void) {
     u32 t3;
     uptr t4;
     struct fn_3_1A648_lbl_1_bss_9F8_8_E20 *entries_2;
-    u32 t5;
+    uptr t5;
 
     entries = (struct fn_3_1A648_lbl_1_bss_9F8_8_E20 *)((u8 *)&(*(struct fn_3_1A648_lbl_1_bss_9F8 *)&(*((struct fn_3_1A1D8_lbl_1_bss_9F8 *)&lbl_1_bss_9F8))) + 0x10);
 

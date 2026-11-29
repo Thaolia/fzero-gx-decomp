@@ -1390,7 +1390,7 @@ typedef struct {
 
 static inline f32 fn_1_E2AE8_read_pointer(PoolType * owner) { return owner->f0; }
 #pragma opt_dead_assignments off
-static inline void fn_1_E2AE8_call_fn_1_17920(u32 a0, u32 a1, f32 a2) { fn_1_17920(a0, a2, (void *)(u32)(a1)); }
+static inline void fn_1_E2AE8_call_fn_1_17920(u32 a0, uptr a1, f32 a2) { fn_1_17920(a0, a2, (void *)(u32)(a1)); }
 void fn_1_E2AE8(void) {
     PoolType *pool;
     s16 n;

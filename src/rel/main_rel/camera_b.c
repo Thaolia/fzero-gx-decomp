@@ -298,7 +298,7 @@ extern s16 lbl_8006D24C(f32,f32);
 extern void fn_8006F1F0(void *,void *,void *);
 extern void fn_8006F4E0(s16 *arg0);
 extern int fn_1_20A5C(void *, void *);
-extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, u32, u32, u32);
+extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, uptr, uptr, u32);
 extern f64 lbl_1_rodata_360;
 extern struct fn_1_AA54_lbl_1_rodata_388 lbl_1_rodata_388;
 extern s16 camera_get_entry_field_0xa8(u32 index);
@@ -1740,7 +1740,7 @@ extern void fn_1_8636C(s32, void *);
 extern void *lbl_8006DC6C(void *);
 extern void lbl_8006E1B0(void *, void *);
 extern int fn_1_20A5C(void *, void *);
-extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, u32, u32, u32);
+extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, uptr, uptr, u32);
 extern u32 fn_8006E250(void *, void *);
 extern void lbl_8006DB30(void);
 

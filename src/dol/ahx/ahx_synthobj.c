@@ -29,7 +29,7 @@ extern u8 lbl_8012B938[];
 extern AhxSynthFn lbl_80130BC0[16];
 
 extern void *memset(void *, int, u32);
-extern void fn_80051F38(u32, f32 *, f32 *);
+extern void fn_80051F38(uptr, f32 *, f32 *);
 extern int fn_80053A30(void);
 
 void fn_80053A38(AhxSynth *synth) {

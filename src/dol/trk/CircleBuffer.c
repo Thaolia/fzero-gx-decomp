@@ -15,7 +15,7 @@ extern void fn_8008E73C(void *);
 extern void fn_8008E718(void *);
 extern u32 fn_8008E76C(u32, u32, u32);
 
-s32 fn_8008E114(CircleBuffer *arg0, u32 arg1, u32 arg2) {
+s32 fn_8008E114(CircleBuffer *arg0, uptr arg1, u32 arg2) {
     u32 v2;
 
     if (arg2 > arg0->bytes_to_read) {

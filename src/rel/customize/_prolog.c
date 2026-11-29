@@ -733,7 +733,7 @@ void fn_3_CB4(char *name) {
     u32 color;
     char buffer[0x400];
     char **names;
-    u32 paths;
+    uptr paths;
     s32 row;
     s32 offset;
 
@@ -754,7 +754,7 @@ void fn_3_CB4(char *name) {
     paths = (uptr)data + 0xe80;
     fn_3_BFC(buffer, name, data->suffix, *(char **)(paths + offset));
     {
-        u32 paths;
+        uptr paths;
         s32 row;
         s32 offset;
         row = lbl_3_bss_2437C[0] * 0x18;
@@ -763,7 +763,7 @@ void fn_3_CB4(char *name) {
         fn_3_BFC(buffer, buffer, data->suffix, *(char **)(paths + offset));
     }
     {
-        u32 paths;
+        uptr paths;
         s32 row;
         s32 offset;
         row = lbl_3_bss_2437C[0] * 0x18;

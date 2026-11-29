@@ -666,7 +666,7 @@ Sig_fn_12_ABDC_MPVContext *arg0;
 Sig_fn_12_ABDC_SJ *arg1;
 u32 arg2;
 {
- u32 v0;
+ uptr v0;
  u32 v8;
  u32 v9;
  u32 v2;

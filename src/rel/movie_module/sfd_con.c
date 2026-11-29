@@ -265,7 +265,7 @@ s32 fn_12_231A0(u32 arg0) {
 
 /* fzgx:begin fn_12_231F8 */
 /* --- rel/movie_module/fn_12_231F8.c --- */
-s32 fn_12_231F8(u32 arg0) {
+s32 fn_12_231F8(uptr arg0) {
     u32 v0;
     if ((s32)fn_12_2D73C( (u8 *)(u32)(arg0), 49) != 0 || (s32)fn_12_2D73C( (u8 *)(u32)(arg0), 56) != 0) {
     v0 = 1;

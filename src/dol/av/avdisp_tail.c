@@ -78,7 +78,7 @@ extern uptr lbl_801A6DB0;
 extern s32 lbl_801A6DB8;
 extern u8 lbl_801A6DB4;
 
-extern u32 fn_80075908(u32, u32);
+extern u32 fn_80075908(uptr, u32);
 extern u32 fn_80078344(u32, u32);
 extern void fn_8003458C(void);
 extern void fn_8007245C(u32);
@@ -107,9 +107,9 @@ void fn_800794F0(u8 *dst, u8 *src, s32 len);
 u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u32 arg2) {
     uptr v0;
     u32 v1;
-    u32 v2;
+    uptr v2;
     u8 v3;
-    u32 v9;
+    uptr v9;
     s32 v10;
     s32 v5;
     s32 v4;
@@ -280,7 +280,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
     u32 total = 0;
     void *p2 = arg2;
     u32 i;
-    u32 base;
+    uptr base;
 
     out->unk_0 = in->unk_0;
     out->unk_4 = (uptr)in + in->unk_4;
@@ -309,7 +309,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
     fn_80078DA8_load(out, p2, total);
 }
 
-static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_fn_80071C04_Entry *entries, u32 id, u32 diagnosticsBase) {
+static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_fn_80071C04_Entry *entries, u32 id, uptr diagnosticsBase) {
     s32 i;
     Sig_fn_80071C04_Object *child;
     u32 off;
@@ -334,7 +334,7 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3) {
     uptr v15;
     u32 v11;
     uptr v16;
-    u32 v18;
+    uptr v18;
     s32 j;
     child = (Sig_fn_80071C04_Object *)((u8 *)arg0 + 0x40);
     /* The original code addresses both adjacent diagnostic objects from one

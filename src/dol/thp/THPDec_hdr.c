@@ -276,7 +276,7 @@ u8 fn_8003A4E8(ThpDec *d, u8 idx, u8 *counts) {
     s32 k;
     s32 i;
     s32 n = 0;
-    s32 base;
+    sptr base;
 
     for (j = 1; j <= 16; j++) {
         n += ((j - 1)[counts]);

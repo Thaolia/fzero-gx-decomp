@@ -183,7 +183,7 @@ volatile PerfWGPipe __GXWGFifo : FZGX_ADDR_GXFIFO;
 
 /* WARNING: compiler-diff device, not original code: opt_propagation off around fn_8003E9EC; without it the object differs over 5944 dump lines (frame 40 -> 56, scheduling of the clock divisions) */
 #pragma opt_propagation off
-void fn_8003E9EC(u32 arg0) {
+void fn_8003E9EC(uptr arg0) {
     /* WARNING: compiler-diff device, not original code: store carrier for p->unk_2C; a direct member store 28 diff lines */
     f32 *fzgx_value;
     f32 v;

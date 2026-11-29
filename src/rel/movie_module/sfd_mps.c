@@ -423,7 +423,7 @@ extern s32 fn_12_2F1F0(void *, u32);
 extern void fn_12_21D60(void *, int, int);
 extern void fn_12_2D7DC(u8 *base, int index, int value);
 extern int fn_12_21F28(struct Sig_fn_12_21F28_MovieModule *, int);
-extern s32 fn_12_231F8(u32 arg0);
+extern s32 fn_12_231F8(uptr arg0);
 extern int fn_12_21D30(struct Movie *, int);
 extern u32 fn_12_23250(u32 arg0);
 extern u32 fn_12_67A4(const u8 *data);
@@ -440,8 +440,8 @@ extern int fn_12_2CF20(fn_12_25DA8_MovieModule *, void *, int *);
 extern int fn_12_683C(void *arg0, MovieValues *arg1);
 extern void *lbl_12_rodata_BC8[4];
 extern int fn_12_68D4(Sig_fn_12_68D4_MovieModule *, Sig_fn_12_68D4_MovieValues *);
-extern s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3);
-extern s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4);
+extern s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, uptr arg1, u32 arg2, u32 arg3);
+extern s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s32 *arg4);
 extern int fn_12_22390(u8 *module, int index, u32 *out);
 extern u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct fn_12_26218_Arg3 *arg3, u32 arg4);
 extern int fn_12_22008(struct Movie *, int, int);
@@ -857,12 +857,12 @@ struct fn_12_2559C_Arg0 {
     u32 unk_1AF4;
 };
 extern int fn_12_21F28(struct Sig_fn_12_21F28_MovieModule *, int);
-extern s32 fn_12_231F8(u32);
+extern s32 fn_12_231F8(uptr);
 extern u32 fn_12_21D30(struct Sig_fn_12_21D30_fn_12_21D30_Arg0 *, u32);
 extern u32 fn_12_23250(u32);
 extern u32 fn_12_67A4(const u8 *);
 extern void fn_12_21D40(void *, int, int);
-s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
+s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, uptr arg1, u32 arg2, u32 arg3) {
     u32 v2;
     uptr v0;
     u32 v1;
@@ -1577,7 +1577,7 @@ extern s32 fn_12_2F1F0(void *, u32);
 extern void fn_12_21D60(void *, int, int);
 extern void fn_12_2D7DC(u8 *base, int index, int value);
 extern int fn_12_21F28(struct Sig_fn_12_21F28_MovieModule *, int);
-extern s32 fn_12_231F8(u32 arg0);
+extern s32 fn_12_231F8(uptr arg0);
 extern int fn_12_21D30(struct Movie *, int);
 extern s32 fn_12_23250(u32);
 extern u32 fn_12_67A4(const u8 *data);
@@ -1594,8 +1594,8 @@ extern int fn_12_2CF20(fn_12_25DA8_MovieModule *, void *, int *);
 extern int fn_12_683C(void *arg0, MovieValues *arg1);
 extern void *lbl_12_rodata_BC8[4];
 extern int fn_12_68D4(Sig_fn_12_68D4_MovieModule *, Sig_fn_12_68D4_MovieValues *);
-extern s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3);
-extern s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4);
+extern s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, uptr arg1, u32 arg2, u32 arg3);
+extern s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s32 *arg4);
 extern int fn_12_22390(u8 *module, int index, u32 *out);
 extern u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct fn_12_26218_Arg3 *arg3, u32 arg4);
 extern int fn_12_22008(struct Movie *, int, int);
@@ -1901,7 +1901,7 @@ typedef struct MovieSlots {
 typedef s32 (*MovieTableFn)(fn_12_25FA8_MovieModule *, u32, s32, s32, u32);
 
 
-s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4) {
+s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s32 *arg4) {
     void * fzgx_live;
     s32 rem;
     s32 tmp_call2;
@@ -2093,7 +2093,7 @@ static inline int get_block(struct Movie *movie, u32 *address, int *size, int *e
 }
 static inline int process_blocks(struct Movie *arg0, int limit) {
     int size;
-    u32 address;
+    uptr address;
     int total;
     int end;
     struct Movie *movie = arg0;

@@ -1085,7 +1085,7 @@ typedef struct {
 
 
 /* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
-static inline void fn_1_A0680_send(s32 channel, u32 command, s32 value) {
+static inline void fn_1_A0680_send(s32 channel, uptr command, s32 value) {
     fn_1_A2DF4(channel, (void *)command, value);
 }
 
@@ -1418,7 +1418,7 @@ void fn_1_A0978(void) {
 
 
 /* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
-static inline void fn_1_A0AA4_send(s32 channel, u32 command, s32 value) {
+static inline void fn_1_A0AA4_send(s32 channel, uptr command, s32 value) {
     fn_1_A2DF4(channel, (void *)command, value);
 }
 
@@ -1986,7 +1986,7 @@ __declspec(section ".fzgxpool") static void fn_1_A11EC_fzgx_bss_prime(void) {
 
 
 /* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
-static inline void sound_send_command(s32 channel, u32 command, s32 value) {
+static inline void sound_send_command(s32 channel, uptr command, s32 value) {
     fn_1_A2DF4(channel, (void *)command, value);
 }
 
@@ -2487,7 +2487,7 @@ static void fn_1_A1964_fzgx_bss_layout(void) {
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 299 disassembly lines (sound/fn_1_A1964.c) */
 #pragma opt_propagation off
 
-static inline void setup(s32 h, u32 *handles, u8 id) {
+static inline void setup(sptr h, u32 *handles, u8 id) {
  u32 flags;
  if (h == handles[0]) {
   flags = S_FLAGS; S_FLAGS = flags & ~4;
@@ -4351,7 +4351,7 @@ void fn_1_A31E4(void) {
     s32 n;
     s32 count = 0;
     u8 count2;
-    s32 id;
+    sptr id;
     u32 flags;
     f32 f;
     s32 i;

@@ -188,7 +188,7 @@ extern u32 fn_80045594(void *);
 extern s32 fn_8004559C(void *);
 extern s16 *fn_800455A4(void *);
 extern void fn_800455AC(AdxBasicDecoderExt *decoder, AdxGetWriteInfo function, void *object);
-extern s32 fn_800455B8(void *adxb, u8 *data, s32 len);
+extern s32 fn_800455B8(void *adxb, u8 *data, sptr len);
 extern s32 fn_80045414(void *);
 extern void fn_80044E7C(void *);
 extern u32 fn_80045304(void *);

@@ -638,7 +638,7 @@ struct fn_12_2DF28_Arg1 {
     u32 unk_0;
 };
 
-s32 fn_12_2DF28(u32 arg0, struct fn_12_2DF28_Arg1 *arg1) {
+s32 fn_12_2DF28(uptr arg0, struct fn_12_2DF28_Arg1 *arg1) {
     u32 v0;
     u32 v1;
     u32 t0, t1;

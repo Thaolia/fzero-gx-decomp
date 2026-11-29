@@ -406,7 +406,7 @@ long fn_80009CAC(void *ptr, u32 size) {
     return fn_80009CD4(ptr, size, "", 0);
 }
 
-static inline u32 find_block(u32 link, u32 address) {
+static inline u32 find_block(uptr link, u32 address) {
     while (link) {
         if (link == address) return link;
         link = *(u32 *)(link + 4);

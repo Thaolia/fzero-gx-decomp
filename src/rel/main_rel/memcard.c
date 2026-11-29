@@ -7215,7 +7215,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 case 0:
                     if (lbl_1_bss_7730C == 0) {
-                        u32 p = (uptr)fn_1_45D0((uptr)lbl_801A6410, card->unk_E4, "memcard.c", 4000);
+                        uptr p = (uptr)fn_1_45D0((uptr)lbl_801A6410, card->unk_E4, "memcard.c", 4000);
                         lbl_1_bss_7730C = p;
                         fn_80008BA8((void *)p, (void *)(arg0->unk_24->unk_94 + 0x2060), arg0->unk_24->unk_E4);
                     }
@@ -9419,7 +9419,7 @@ void fn_1_B38F4(int unused, void *ptr) {
 void fn_1_B3900(u8 *arg0) {
     Obj_1_bss_9F8 *global;
     u8 *state;
-    u32 f;
+    uptr f;
 
     if (((arg0)[4]) == 0xFF) {
         return;

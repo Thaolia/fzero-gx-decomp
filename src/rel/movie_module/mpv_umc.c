@@ -707,7 +707,7 @@ struct MovieModule_u0 {
 
 void fn_12_12270(MovieModule_u0 *module) {
     uptr local[2];
-    u32 lab_t1;
+    uptr lab_t1;
     u8 *base;
 
     base = (u8 *)module + 0x110;

@@ -374,7 +374,7 @@ extern void fn_12_2EBAC(void);
 
 /* fzgx:begin fn_12_2B138 */
 
-u32 fn_12_2B138(u32 arg0) {
+u32 fn_12_2B138(uptr arg0) {
     u32 v0;
     u32 t0, t1;
     t0 = ((u32)fn_12_24990(arg0));
@@ -476,7 +476,7 @@ extern void fn_12_22888(u32);
 extern void *fn_12_57F0(void *, const void *, u32);
 extern s32 fn_12_2BAE0(void *, s32);
 extern void fn_12_21D40(void *, int, int);
-static inline s32 reset_state(u32 arg0) {
+static inline s32 reset_state(uptr arg0) {
  s32 result;
  if (*(s32 *)(arg0+0x48)==4) {
   result=fn_12_2F210((void *)arg0,7,7,0,0);
@@ -486,7 +486,7 @@ static inline s32 reset_state(u32 arg0) {
  *(s32 *)(arg0+0x4c)=1;
  return 0;
 }
-static inline s32 reset_body(u32 arg0) {
+static inline s32 reset_body(uptr arg0) {
  u32 *p_lbl_12_bss_7C64;
  s32 v0;
  sptr v6;
@@ -546,7 +546,7 @@ cleanup:
  if(v4) return v4;
  return 0;
 }
-s32 fn_12_2B358(u32 arg0) {
+s32 fn_12_2B358(uptr arg0) {
  s32 result;
  if(fn_12_24990(arg0)) return fn_12_24A88(0,0xff000133);
  result=reset_body(arg0);
@@ -582,7 +582,7 @@ int fn_12_2B634(struct fn_12_2B634_MovieModule *module) {
 struct fn_12_2B6B0_Copy64 { u32 a[17]; };
 
 static inline void setFlag(int value) { lbl_12_bss_7C64[127]=value; }
-static inline int prepare(u32 arg0) {
+static inline int prepare(uptr arg0) {
  if (*(int *)(arg0+0x48)==4) {
   int result=fn_12_2F210((void *)arg0,7,7,0,0);
   if (result!=0) return result;
@@ -716,7 +716,7 @@ struct Sig_fn_12_2F264_Movie;
 struct FzgxCopy_68 { u32 words[17]; };
 s32 fn_12_22954(s32, s32, void *);                  /* extern */
 s32 fn_12_2EE7C(s32, s32);                      /* extern */
-s32 fn_12_2F63C(s32, s32, void *, s32);         /* extern */
+s32 fn_12_2F63C(sptr, s32, void *, s32);         /* extern */
 
 s32 fn_12_2BAE0(void *arg0, s32 arg1) {
     sptr temp_r31;

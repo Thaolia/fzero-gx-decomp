@@ -15,7 +15,7 @@ static const u32 fzgx_pool_rodata_lbl_80091198_44[1] = {  /* fzgx-allow: A1 reta
     0x47434400
 };
 
-extern void fn_8005466C(void (*)(u32, u32), u32);
+extern void fn_8005466C(void (*)(u32, u32), uptr);
 extern u8 *fn_8005A5A8(void);
 extern u32 fn_80056584(void);
 extern void fn_80055304(u32 *, void *, u32);

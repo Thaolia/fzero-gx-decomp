@@ -332,7 +332,7 @@ extern u32 fn_12_68C(u32, u32);
 extern u32 fn_12_6B8(u32, u32);
 extern void fn_12_8B4(void *, void *, void *);
 extern u32 fn_12_307C(void);
-extern void fn_12_13D0(u32 arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2);
+extern void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2);
 extern int fn_12_34DC(void *alpha);
 extern void fn_12_34E4(void *arg0, void *arg1, void *arg2);
 extern void fn_12_3508(void *alpha, s32 adjustment, void *table);
@@ -528,7 +528,7 @@ void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3) {
 /* fzgx:end fn_12_C60 */
 
 /* fzgx:begin fn_12_D38 */
-void fn_12_D38(u32 arg0, u32 arg1, u32 arg2) {
+void fn_12_D38(uptr arg0, uptr arg1, uptr arg2) {
     fn_12_C60( (MovieModule *)(u32)(arg0), (MovieArg *)(u32)(arg1), 0x20, (void *)(u32)(arg2));
 }
 /* fzgx:end fn_12_D38 */
@@ -840,7 +840,7 @@ void fn_12_132C(void *arg0, void *arg1, void *arg2) {
 /* fzgx:end fn_12_132C */
 
 /* fzgx:begin fn_12_13D0 */
-void fn_12_13D0(u32 arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2) {
+void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2) {
     u32 v0;
     u32 v1;
     s32 v2;
@@ -900,7 +900,7 @@ extern int fn_12_740(Sig_fn_12_740_MovieModule *);
 extern int fn_12_49D8(Sig_fn_12_49D8_MovieState *);
 extern s32 fn_12_49AC(struct Sig_fn_12_49AC_fn_12_49AC_Arg0 *);
 extern int fn_12_738(struct Sig_fn_12_738_MovieData *);
-extern void fn_12_13D0(u32, struct Sig_fn_12_13D0_fn_12_13D0_Arg1 *, void *);
+extern void fn_12_13D0(uptr, struct Sig_fn_12_13D0_fn_12_13D0_Arg1 *, void *);
 extern u32 fn_12_132C(u32, u32, void *);
 
 

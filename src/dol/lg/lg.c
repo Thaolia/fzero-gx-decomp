@@ -246,7 +246,7 @@ s32 fn_8006B3F0(Fn8006B048Entry *data);
 void fn_8006B92C(LGFFData *arg0);
 void fn_8006B99C(void);
 s32 fn_8006BA74(LGFFData *arg0, u32 *out, u8 *status);
-s32 fn_8006BB30(LGFFData *data, u32 index, u32 arg);
+s32 fn_8006BB30(LGFFData *data, u32 index, uptr arg);
 s32 fn_8006BB74(LGFFData *data, u32 index);
 s32 fn_8006BB9C(LGFFData *data, u32 index);
 s32 fn_8006BBDC(LGFFData *data, u32 index);
@@ -828,7 +828,7 @@ s32 fn_8006BA74(LGFFData *arg0, u32 *out, u8 *status) {
     return result;
 }
 
-s32 fn_8006BB30(LGFFData *data, u32 index, u32 arg) {
+s32 fn_8006BB30(LGFFData *data, u32 index, uptr arg) {
     s32 result;
 
     result = -2;

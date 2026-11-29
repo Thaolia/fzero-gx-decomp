@@ -325,7 +325,7 @@ u32 fn_8005A060(u32 arg0) {
 typedef u32 (*fn_8005A0C0_Fn0)(u32, u32, u32);
 
 #pragma opt_common_subs off
-u32 fn_8005A0C0(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
     u32 v0;
     uptr v1;
     uptr v2;
@@ -442,7 +442,7 @@ int mfCiGetFileSize(const char *filename) {
 
 #pragma opt_propagation off
 
-void fn_8005A588(u32 arg0, u32 arg1) {
+void fn_8005A588(uptr arg0, uptr arg1) {
     lbl_80190178 = (MfCiErrorCallback)arg0;
     lbl_8019017C = (void *)arg1;
 }

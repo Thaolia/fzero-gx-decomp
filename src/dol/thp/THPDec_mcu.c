@@ -128,7 +128,7 @@ u32 fn_8003B798(u32 arg0, u32 arg1) {
 
 s32 fn_8003B8A8(struct ThpRoot *self, u8 index) {
     struct ThpTable *table;
-    s32 value;
+    sptr value;
     u32 i;
 
     table = &self->table[index];

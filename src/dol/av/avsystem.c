@@ -383,7 +383,7 @@ void fn_80070158(s32 useLC) {
     /* WARNING: compiler-diff device, not original code: one-field carriers offset/first: plain u32 offset and first give 43 instructions of diff in fn_80070158 (zero propagated into r0, register order); plain first alone gives 24 */
     struct { u32 value; } offset;
     struct { u32 value; } first;
-    u32 base;
+    uptr base;
     u32 second;
     s32 i;
     if (useLC) {

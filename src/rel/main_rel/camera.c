@@ -448,7 +448,7 @@ struct fn_1_681C_Globals {
 #pragma peephole off
 void fn_1_681C(u32 index, u32 *output) {
     struct fn_1_681C_Globals *globals = &(*(struct fn_1_681C_Globals *)&lbl_1_bss_F68);
-    u32 state = globals->state;
+    uptr state = globals->state;
     s8 mode;
 
     if (state == 0) {
@@ -501,7 +501,7 @@ struct fn_1_6898_Globals {
 #pragma peephole off
 void fn_1_6898(u32 index, u32 *output) {
     struct fn_1_6898_Globals *globals = &(*(struct fn_1_6898_Globals *)&lbl_1_bss_F68);
-    u32 state = globals->state;
+    uptr state = globals->state;
     s8 mode;
 
     if (state == 0) {
@@ -554,7 +554,7 @@ struct fn_1_6914_Globals {
 #pragma peephole off
 void fn_1_6914(u32 index, u32 *output) {
     struct fn_1_6914_Globals *globals = &(*(struct fn_1_6914_Globals *)&lbl_1_bss_F68);
-    u32 state = globals->state;
+    uptr state = globals->state;
     s8 mode;
 
     if (state == 0) {
@@ -607,7 +607,7 @@ struct fn_1_6990_Globals {
 #pragma peephole off
 void fn_1_6990(u32 index, u32 *output) {
     struct fn_1_6990_Globals *globals = &(*(struct fn_1_6990_Globals *)&lbl_1_bss_F68);
-    u32 state = globals->state;
+    uptr state = globals->state;
     s8 mode;
 
     if (state == 0) {

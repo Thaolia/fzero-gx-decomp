@@ -12,7 +12,7 @@ typedef struct CircleBuffer {
 
 extern void MWTRACE(s32 level, const char *format, ...);
 
-extern s32 fn_8008E114(CircleBuffer *cb, u32 data, u32 size);
+extern s32 fn_8008E114(CircleBuffer *cb, uptr data, u32 size);
 extern s32 fn_8008E21C(CircleBuffer *cb, void *data, u32 size);
 extern void fn_8008E324(CircleBuffer *cb, u32 buffer, u32 size);
 extern u32 fn_8008E374(CircleBuffer *cb);

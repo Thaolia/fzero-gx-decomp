@@ -4476,7 +4476,7 @@ extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 extern void fn_1_1502BC(void *, void *, void *);
 extern void fn_1_150464(u32);
 extern void fn_1_151BDC(BurnerBig *);
-extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, Vec3 *, u32, s32 *, s32, s32, s32, Car892FC *);
+extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, Vec3 *, u32, s32 *, s32, sptr, sptr, Car892FC *);
 extern void fn_1_17920(s32, s32, f32);
 extern s32 fn_1_17A9C(Vec3 *);
 extern s32 fn_1_17C6C(s32, s32, s32);
@@ -5039,9 +5039,9 @@ void fn_1_8E1E8(void);
 void fn_1_8E244(void *arg0);
 void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 void fn_1_8E448(GlobalObject *obj, u32 value);
-void fn_1_8E450(u32 value);
+void fn_1_8E450(uptr value);
 void fn_1_8E480(void);
-void fn_1_8E4A4(s32 id, u32 flags, void *arg);
+void fn_1_8E4A4(sptr id, uptr flags, void *arg);
 void fn_1_8E728(struct Unk_1_8E728 *p, u8 arg1);
 void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2);
 void fn_1_8F198(Fn1_8F198_Object *obj, s32 idx, u32 mask, u32 mask2);
@@ -5067,11 +5067,11 @@ s32 fn_1_950E8(Fn1950E8Data *data);
 s32 fn_1_95120(Fn195120Owner *owner);
 void fn_1_95158(Fn195158Car *car);
 void fn_1_95210(void *arg0);
-void fn_1_95238(u32 arg0, EventList_95158 *arg1);
+void fn_1_95238(uptr arg0, EventList_95158 *arg1);
 void fn_1_9550C(Owner *owner, Config *config);
 void fn_1_956B8(Fn1956B8Data *data);
 void fn_1_956EC(s32 id, u32 mask);
-void fn_1_95950(u32 arg0);
+void fn_1_95950(uptr arg0);
 void fn_1_95EF0(void *arg0);
 void fn_1_96130(void *arg0);
 void fn_1_9617C(CarResourceState *car, void *resource);
@@ -6002,7 +6002,7 @@ static inline int isSpecial(s32 id) {
     return id == 0x15 || id == 0x29 || id == 0x21 || id == 0x2a || id == 0x2b;
 }
 
-void fn_1_8E4A4(s32 id, u32 flags, void *arg) {
+void fn_1_8E4A4(sptr id, uptr flags, void *arg) {
     char buf[64];
 
     char *name = lbl_1_data_20D1C[id];
@@ -8315,7 +8315,7 @@ void fn_1_95210(void *arg0) {
 /* fzgx:end fn_1_95210 */
 
 /* fzgx:begin fn_1_95238 */
-static inline void fn_1_95238_setPart(u32 arg0, u16 id) {
+static inline void fn_1_95238_setPart(uptr arg0, u16 id) {
     s32 v7;
     void *v9;
     uptr mtx;
@@ -8356,7 +8356,7 @@ static inline void fn_1_95238_setPart(u32 arg0, u16 id) {
     *(u16 *)((u8 *)arg0 + 0x148) = id;
 }
 
-void fn_1_95238(u32 arg0, EventList_95158 *arg1) {
+void fn_1_95238(uptr arg0, EventList_95158 *arg1) {
     u8 *v2;
     u8 *v1;
     u32 v0;
@@ -8513,7 +8513,7 @@ void fn_1_956EC(s32 id, u32 mask) {
 /* fzgx:end fn_1_956EC */
 
 /* fzgx:begin fn_1_95950 */
-void fn_1_95950(u32 arg0) {
+void fn_1_95950(uptr arg0) {
     Obj_1_bss_8B3A0 *p_lbl_1_bss_8B3A0;
     u32 *v0;
     u32 v2;

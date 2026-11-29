@@ -5,7 +5,7 @@
 extern u32 lbl_80190178[];
 extern u32 lbl_8019017C[];
 
-void fn_8005A588(u32 arg0, u32 arg1);
+void fn_8005A588(uptr arg0, uptr arg1);
 
 void fn_8005A59C(void);
 
@@ -1052,7 +1052,7 @@ extern void fn_80026D70(void *);
 extern void fn_8005A628(void);
 extern void fn_8005A648(void);
 
-void AXRNA_Destroy(u32 arg0) {
+void AXRNA_Destroy(uptr arg0) {
     fn_8005B464_Obj *p;
     s32 i;
 

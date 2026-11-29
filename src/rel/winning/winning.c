@@ -362,7 +362,7 @@ extern void fn_1_861B4(void);
 extern void *fn_1_86254(u32);
 extern RaceCar *fn_1_868C0(s8);
 extern s32 fn_1_8DB94(void);
-extern void fn_1_8E4A4(s32, u32, u32);
+extern void fn_1_8E4A4(sptr, uptr, u32);
 extern void fn_1_8E728(WinRob *, u8);
 extern void fn_1_8F198(WinRob *, s32, u32, u32);
 extern void fn_1_8F45C(WinRob *, s32, u32, u32);

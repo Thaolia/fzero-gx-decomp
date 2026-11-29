@@ -2775,7 +2775,7 @@ void fn_1_F9F2C(u8 a, u8 b, u8 c, u8 d) {
 
 /* fzgx:begin fn_1_F9FB4 */
 void fn_1_F9FB4(void) {
-    u32 ptr = lbl_1_bss_84420;
+    uptr ptr = lbl_1_bss_84420;
 
     if ((*(u8 *)(ptr + 0x1) & 1) == 0) {
         *(u8 *)(ptr + 0x1) |= 2;
@@ -2789,7 +2789,7 @@ void fn_1_F9FB4(void) {
 /* fzgx:begin fn_1_F9FEC */
 // Returns the low flag bit stored in the spline state.
 u32 fn_1_F9FEC(void) {
-    u32 ptr = lbl_1_bss_84420;
+    uptr ptr = lbl_1_bss_84420;
     return (*(u8 *)(ptr + 0x1)) & 1;
 }
 /* fzgx:end fn_1_F9FEC */
@@ -2797,7 +2797,7 @@ u32 fn_1_F9FEC(void) {
 /* fzgx:begin fn_1_FA004 */
 // Reads the second status byte and returns its bit-mask value.
 u32 fn_1_FA004(void) {
-    u32 ptr = lbl_1_bss_84420;
+    uptr ptr = lbl_1_bss_84420;
     return (*(u8 *)(ptr + 0x1)) & 2;
 }
 /* fzgx:end fn_1_FA004 */
@@ -2817,7 +2817,7 @@ u32 fn_1_FA01C(void) {
 
 /* fzgx:begin fn_1_FA038 */
 void fn_1_FA038(void) {
-    u32 ptr = lbl_1_bss_84420;
+    uptr ptr = lbl_1_bss_84420;
 
     if ((*(u8 *)(ptr + 2) & 1) == 0) {
         *(u8 *)(ptr + 2) |= 2;
@@ -2830,7 +2830,7 @@ void fn_1_FA038(void) {
 
 /* fzgx:begin fn_1_FA070 */
 u32 fn_1_FA070(void) {
-    u32 ptr = lbl_1_bss_84420;
+    uptr ptr = lbl_1_bss_84420;
     // Test the object's low flag bit.
     return (*(u8 *)(ptr + 2)) & 1;
 }
@@ -2838,7 +2838,7 @@ u32 fn_1_FA070(void) {
 
 /* fzgx:begin fn_1_FA088 */
 u32 fn_1_FA088(void) {
-    u32 ptr = lbl_1_bss_84420;
+    uptr ptr = lbl_1_bss_84420;
     return (*(u8 *)(ptr + 2)) & 2;
 }
 /* fzgx:end fn_1_FA088 */
@@ -3249,7 +3249,7 @@ extern uptr lbl_1_bss_84420;
 
 u32 fn_1_FA5E0(u32 arg0, u32 arg1) {
     s16 v0;
-    u32 v1;
+    uptr v1;
     u32 v2;
     v0 = arg0;
     v1 = arg0;

@@ -311,7 +311,7 @@ int fn_80058380(Fn80058380Object *object, int mode) {
     return 0;
 }
 
-void fn_800583DC(u32 arg0) {
+void fn_800583DC(uptr arg0) {
     fn_80057728();
     *(u32 *)((u8 *)arg0 + 12) = 0;
     *(u32 *)((u8 *)arg0 + 16) = *(u32 *)((u8 *)arg0 + 32);
@@ -344,7 +344,7 @@ u32 fn_80058440(struct fn_80058440_Arg0 *arg0) {
     return arg0->unk_8;
 }
 
-u32 fn_80058448(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
     u32 v2;

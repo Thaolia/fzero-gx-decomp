@@ -97,7 +97,7 @@ extern const f32 lbl_1_rodata_78D0;
 extern const f32 lbl_1_rodata_78D4;
 extern f32 fn_1_9E14C(u32, u32, f32);
 extern void fn_1_105744(void);
-extern s32 fn_1_106DB4(u32 arg0, u32 arg1);
+extern s32 fn_1_106DB4(u32 arg0, uptr arg1);
 extern void fn_1_9D0EC(u32, u32, void*, void*);
 extern void fn_1_103AA8(void);
 extern u32 lbl_1_bss_85288[2];
@@ -197,7 +197,7 @@ static inline void fn_1_101BC4_copy12(volatile struct fn_1_101BC4_Copy12 *dst, c
     *dst = *src;
 }
 
-void fn_1_101BC4(u32 arg0) {
+void fn_1_101BC4(uptr arg0) {
     const struct fn_1_101BC4_lbl_1_rodata_77F8 *p_lbl_1_rodata_77F8;
     Obj_1_bss_85250 *p_lbl_1_bss_85250;
     uptr v0;
@@ -214,7 +214,7 @@ void fn_1_101BC4(u32 arg0) {
     u32 v11;
     s32 v14;
     u32 v12;
-    u32 v13;
+    uptr v13;
     uptr v10;
     f32 v15;
     f32 v16;
