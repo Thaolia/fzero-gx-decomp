@@ -47,17 +47,17 @@ typedef struct {
     u32 unk780;
     u32 unk784;
     u32 unk788;
-    u32 unk78c;
+    uptr unk78c;
     u32 unk790;
     u32 unk794;
-    u32 unk798;
+    uptr unk798;
     u32 unk79c;
     u32 unk7a0;
     u16 unk7a4;
     u16 unk7a6;
-    u32 unk7a8;
-    u32 unk7ac;
-    u32 unk7b0;
+    uptr unk7a8;
+    uptr unk7ac;
+    uptr unk7b0;
     u32 unk7b4;
 } State;
 

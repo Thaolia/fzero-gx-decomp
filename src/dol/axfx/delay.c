@@ -24,9 +24,9 @@ typedef struct AXFXDelay {
     s32 unk_24;
     s32 unk_28;
     s32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
+    uptr unk_30;
+    uptr unk_34;
+    uptr unk_38;
     u32 unk_3C;
     u32 unk_40;
     u32 unk_44;

@@ -668,7 +668,7 @@ typedef struct {
     u8 field_7;
     u8 field_8;
     u8 pad_9[3];
-    s32 field_c;
+    sptr field_c;
     u8 pad_10[0x8];
     void *unk_18;
     u8 **unk_1c;

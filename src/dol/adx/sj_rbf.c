@@ -367,22 +367,22 @@ u32 fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
 }
 
 struct SjRingObj {
-    u32 unk0;
+    uptr unk0;
     s32 used;
-    u32 unk8;
+    uptr unk8;
     u32 unkC;
     u32 unk10;
     u32 unk14;
     u32 unk18;
-    u32 unk1C;
+    uptr unk1C;
     u32 unk20;
     u32 unk24;
     u32 unk28;
     u32 unk2C;
     u32 unk30;
     u32 unk34;
-    u32 unk38;
-    u32 unk3C;
+    uptr unk38;
+    uptr unk3C;
 };
 
 void fn_800586E4(void);

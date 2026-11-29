@@ -6,7 +6,7 @@ struct fn_8_784_lbl_8_bss_22C {
 };
 
 struct fn_8_784_lbl_1_bss_6EAD0 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 struct fn_8_0_lbl_801A6D00 {

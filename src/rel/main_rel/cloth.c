@@ -206,7 +206,7 @@ void fn_1_101BC4(uptr arg0) {
     f64 v3;
     f64 v5;
     uptr v6;
-    struct { u32 value; } v1;
+    struct { uptr value; } v1;
     u32 v6_2;
 #define v1 v1.value
     uptr v7;

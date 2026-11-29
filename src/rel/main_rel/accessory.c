@@ -21,7 +21,7 @@
 /* fn_1_107900 */
 typedef struct {
     u8 pad_0[0xc];
-    u32 unk_c;
+    uptr unk_c;
     u8 pad_10[0x58];
 } Sig_fn_1_108870_fn_1_108870_AccessoryEntry;
 
@@ -132,7 +132,7 @@ typedef struct {
     u8 pad_0[0x8];
     u32 unk_8;  // 7 loads, 0 stores
     u32 unk_C;  // 4 loads, 0 stores
-    u32 unk_10;  // 3 loads, 0 stores
+    uptr unk_10;  // 3 loads, 0 stores
     u8 pad_14[0x1C5C];
 } Obj_1_bss_86ED0_L;
 
@@ -1003,8 +1003,8 @@ typedef struct {
 
 /* fn_1_10D2F0 */
 typedef struct {
-    u32 a;
-    u32 b;
+    uptr a;
+    uptr b;
     f32 d;
 } Link_10D2F0;
 
@@ -11787,7 +11787,7 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
         t9 = ((uptr)fn_1_4630(v1, *(u32 *)(arg0 + 28) * 12, "accessory.c", 0x1c51));
         *(u32 *)((u8 *)arg0 + 40) = t9;
         {
-            struct { u32 value; } val26;
+            struct { uptr value; } val26;
             struct { u32 value; } val25;
             struct { u32 value; } val24;
             struct { u32 value; } index;

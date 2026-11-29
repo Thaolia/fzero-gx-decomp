@@ -23,7 +23,7 @@ typedef struct EmblemEditor {
     s16 unk_1A;
     u8 unk_1C;
     u8 pad_1D[3];
-    u32 unk_20;
+    uptr unk_20;
     u8 pad_24[4];
     u8 unk_28;
     u8 pad_29[3];
@@ -42,7 +42,7 @@ typedef struct EmblemEntry {
     };
     u32 unk_C;
     u32 unk_10;
-    u32 unk_14;
+    uptr unk_14;
 } EmblemEntry;
 
 /* controller records of 0x14 bytes */

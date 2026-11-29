@@ -253,7 +253,7 @@ typedef struct {
     u8  f39;
     u8  f3A;
     u8  f3B[0x15];
-    u32 f50;
+    uptr f50;
     u32 f54;
 } fn_1_141360_Pkt;
 
@@ -532,7 +532,7 @@ typedef struct {
 typedef struct {
     u16 unk_00;
     u8 unk_02[0x1E];
-    u32 unk_20;
+    uptr unk_20;
     u8 unk_24[0x14];
     f32 unk_38;
     f32 unk_3C;
@@ -4901,7 +4901,7 @@ void fn_1_13A21C(fn_1_13A21C_Obj *obj) {
 struct fn_1_13A460_Arg0 {
     u16 unk_0;
     u8 pad_2[0x22];
-    u32 unk_24;
+    uptr unk_24;
     u8 pad_28[0x10];
     f32 unk_38;
     f32 unk_3C;

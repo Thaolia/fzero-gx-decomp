@@ -491,7 +491,7 @@ static inline s32 reset_body(uptr arg0) {
  s32 v0;
  sptr v6;
  s32 v3;
- struct { s32 value; } saved;
+ struct { sptr value; } saved;
  s32 final_result;
 #define v4 saved.value
  struct { u32 a[100]; } loc_6C;

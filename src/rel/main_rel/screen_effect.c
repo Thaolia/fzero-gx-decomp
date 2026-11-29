@@ -414,7 +414,7 @@ void fn_1_72648(void) {
 /* fzgx:begin fn_1_7269C noprologue */
 typedef struct {
     u8 pad_0[0xa0];
-    u32 unk_A0;
+    uptr unk_A0;
     u8 pad_A4[0x24];
     u32 unk_C8;
 } fn_1_7269C_ScreenEffectEntry;
@@ -626,7 +626,7 @@ struct fn_1_729F8_Arg0 {
 
 struct fn_1_729F8_Bss {
     u8 pad_0[0x8D0];
-    u32 unk_8D0;
+    uptr unk_8D0;
     u16 unk_8D4;
     u16 unk_8D6;
     u16 unk_8D8;

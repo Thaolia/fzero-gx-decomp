@@ -1937,7 +1937,7 @@ void fn_3_113AC(void) {
 /* fzgx:begin fn_3_1180C */
 struct fn_3_1180C_Fn3State {
     u8 pad0[4];
-    u32 value;
+    uptr value;
     u8 pad8[2];
     s16 field_a;
     u8 pad_c[0x18];

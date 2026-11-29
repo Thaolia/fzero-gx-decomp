@@ -552,7 +552,7 @@ void fn_80075240(void) {
     s32 x;
     s32 n;
     /* WARNING: compiler-diff device, not original code: one-field carrier: plain u32 dst changes fn_80075240's code (MWCC renumbers its literals and the function no longer matches) */
-    struct { u32 value; } dst;
+    struct { uptr value; } dst;
 
     lbl_8019F130[2] = 1.0f;
     lbl_8019F130[1] = 1.0f;

@@ -24,7 +24,7 @@ u32 fn_80056730(u32 arg0, u32 arg1) {
 
 typedef u32 (*fn_8005676C_Fn0)(u32, u32);
 struct fn_8005676C_lbl_80188A78 {
-    u32 unk_0;
+    uptr unk_0;
     u32 unk_4;
     u32 unk_8;
 };
@@ -262,7 +262,7 @@ typedef struct Fn80056CD0 {
     u32 field1c;
     u32 field20;
     u32 field24;
-    u32 resource;
+    uptr resource;
     u32 field2c;
     u8 pad30[4];
     u32 field34;

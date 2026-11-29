@@ -470,7 +470,7 @@ typedef struct Vec3 {
 
 /* end game/vec3.h */
 
-struct fn_1_F5D94_lbl_801A6D00 { u32 unk_0; };
+struct fn_1_F5D94_lbl_801A6D00 { uptr unk_0; };
 extern u32 lbl_801A63C0;
 extern struct fn_1_F5D94_lbl_801A6D00 lbl_801A6D00;
 extern uptr lbl_801A66CC;

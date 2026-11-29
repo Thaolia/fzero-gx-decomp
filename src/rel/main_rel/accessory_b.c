@@ -3899,7 +3899,7 @@ typedef struct {
 /* fn_1_12907C */
 struct Obj_t {
  u32 unk_0; u8 pad_4[0x148]; u8 unk_14C[4]; u8 pad_150[0x325];
- s8 unk_475; u8 pad_476[0x26]; u32 unk_49C;
+ s8 unk_475; u8 pad_476[0x26]; uptr unk_49C;
 };
 
 /* fn_1_12907C */
@@ -3920,9 +3920,9 @@ struct Pool_12907C {
 /* fn_1_12907C */
 struct fn_1_129D9C_chain {
     u8 pad_0[0x38];
-    u32 unk_38;
+    uptr unk_38;
     u8 pad_3C[0xC];
-    u32 unk_48;
+    uptr unk_48;
 };
 
 /* fn_1_12907C */

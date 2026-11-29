@@ -531,7 +531,7 @@ struct fn_12_269E4_Arg1 {
 };
 
 struct fn_12_269E4_Arg2 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 typedef struct MovieInfo {
@@ -2323,7 +2323,7 @@ struct fn_12_27884_Arg0 {
     u8 pad_0[0xCC0];
     MovieDecodeTimer timer;
     u8 pad_dcc[0x1B30 - 0xDCC];
-    u32 unk_1B30;
+    uptr unk_1B30;
 };
 typedef struct fn_12_27884_Arg0 MovieModule;
 #define I(p, o) (*(int *)((u8 *)(p) + (o)))
@@ -2986,7 +2986,7 @@ struct fn_12_269E4_Arg1 {
 };
 
 struct fn_12_269E4_Arg2 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 typedef struct MovieInfo {
@@ -3948,7 +3948,7 @@ typedef struct SfdMpvParameters {
         } view_height;
         struct {
             unsigned char padding_reference_buffer[16];
-            s32 reference_buffer;
+            sptr reference_buffer;
         } view_reference_buffer;
         struct {
             unsigned char padding_frame_count[28];
@@ -3956,7 +3956,7 @@ typedef struct SfdMpvParameters {
         } view_frame_count;
         struct {
             unsigned char padding_frame_buffer[32];
-            s32 frame_buffer;
+            sptr frame_buffer;
         } view_frame_buffer;
     } fields;
 } SfdMpvParameters;

@@ -23,8 +23,8 @@ typedef struct {
 
 typedef struct {
     u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
+    uptr unk_4;
+    uptr unk_8;
 } ProgDisplay;
 
 typedef struct {

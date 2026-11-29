@@ -1080,7 +1080,7 @@ typedef struct Body {
 typedef struct { f32 x, y, z, w; } Quat;
 
 /* fn_1_17098 */
-typedef struct Sig_fn_1_2A694_N { u8 p[0x98]; u32 v98; u32 v9c; } Sig_fn_1_2A694_N;
+typedef struct Sig_fn_1_2A694_N { u8 p[0x98]; uptr v98; u32 v9c; } Sig_fn_1_2A694_N;
 
 /* fn_1_17098 */
 typedef struct Sig_fn_1_2A694_O {
@@ -3226,7 +3226,7 @@ typedef struct {
     f32 f_114;
     u32 f_118;
     u8 pad_11c[0x5e4];
-    u32 f_700;
+    uptr f_700;
 } Mgr_27E34;
 
 /* fn_1_27E34 */
@@ -3712,7 +3712,7 @@ typedef struct fn_1_2ABD4_Wheel {
 /* fn_1_2ABD4 */
 typedef struct fn_1_2ABD4_Node {
     u8 pad_0[0x98];
-    u32 v98;
+    uptr v98;
     u32 v9c;
 } fn_1_2ABD4_Node;
 

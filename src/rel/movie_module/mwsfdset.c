@@ -31,7 +31,7 @@ typedef struct Fn12_39E00_Object {
 
 typedef struct Fn12_3A384_Object {
     u8 _pad[0x44];
-    u32 value;
+    uptr value;
 } Fn12_3A384_Object;
 
 typedef struct Fn12_3A400_Result {
@@ -50,7 +50,7 @@ typedef struct Fn12_39A68_Object {
     u8 _pad0[4];
     s32 unk4;
     u8 _pad8[0x38];
-    u32 unk40;
+    uptr unk40;
 } Fn12_39A68_Object;
 extern char lbl_12_rodata_28B0[46];
 extern void MWSFSVM_Error(const char *format, ...);
@@ -370,7 +370,7 @@ typedef struct Fn12_3A078_Object {
     u32 unk0;
     s32 unk4;
     u8 _pad[0x38];
-    u32 unk40;
+    uptr unk40;
 } Fn12_3A078_Object;
 
 
@@ -401,7 +401,7 @@ typedef struct Fn12_3A0F0_Object {
     u32 unk0;
     s32 unk4;
     u8 _pad[0x38];
-    u32 unk40;
+    uptr unk40;
 } Fn12_3A0F0_Object;
 
 
@@ -803,7 +803,7 @@ typedef struct Fn12_39A68_Object {
     u8 _pad0[4];
     s32 unk4;
     u8 _pad8[0x38];
-    u32 unk40;
+    uptr unk40;
 } Fn12_39A68_Object;
 
 typedef struct Fn12_39A68_Result {

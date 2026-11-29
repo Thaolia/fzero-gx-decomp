@@ -279,7 +279,7 @@ typedef struct Sig_fn_1_8D168_Fn1_8D168State {
 
 struct fn_16_910_lbl_16_data_82C1C_0_E44 {
     u8 pad_0[0x20];
-    u32 unk_20;
+    uptr unk_20;
     u32 unk_24;
     u32 unk_28;
 };
@@ -451,7 +451,7 @@ typedef struct {
 } fn_16_3BCC_lbl_16_bss_A8_entry;
 
 struct fn_16_607C_lbl_801A6D00 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 struct fn_16_69B8_lbl_801A6D00 {
@@ -3119,7 +3119,7 @@ void _epilog(void) {
 typedef u32 (*fn_16_910_Fn0)(void);
 struct fn_16_910_lbl_16_data_82C1C_0_E44 {
     u8 pad_0[0x20];
-    u32 unk_20;
+    uptr unk_20;
     u32 unk_24;
     u32 unk_28;
 };

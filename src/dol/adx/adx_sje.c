@@ -478,7 +478,7 @@ struct fn_80048340_block {
 };
 
 struct fn_80048340_stream {
-    u32 vtable;
+    uptr vtable;
 };
 
 struct fn_80048340_data {

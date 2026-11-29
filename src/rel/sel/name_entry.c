@@ -29,7 +29,7 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A;
     u8 unk_3B;
-    u32 unk_3C;
+    uptr unk_3C;
 } Obj_4_bss_5680_Target;
 typedef Obj_4_bss_5680_Target Obj_10_bss_55CD8_Target;
 

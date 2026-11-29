@@ -1202,7 +1202,7 @@ v->y = y;
 v->z = z;
 }
 static inline void trans90(V90 *v) {
-struct { u32 value; } fzgx_lc;
+struct { uptr value; } fzgx_lc;
 f32 x = *(volatile f32 *)&v->x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
 f32 y = v->y;
 f32 z = v->z;

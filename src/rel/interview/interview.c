@@ -140,7 +140,7 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[0x10];
-    u32 unk_10;
+    uptr unk_10;
     u32 unk_14;
     u32 unk_18;
     u32 unk_1C;

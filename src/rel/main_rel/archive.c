@@ -5327,7 +5327,7 @@ typedef struct {
     u8 unk_0;
     u8 pad_1[3];
     u32 unk_4;
-    u32 unk_8;
+    uptr unk_8;
     u32 unk_C;
     u8 pad_10[0x14];
 } MemcardRequest;

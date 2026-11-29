@@ -72,7 +72,7 @@ typedef struct {
     u8 pad_0C[4];
     u32 unk_10;
     u8 pad_14[4];
-    u32 unk_18;
+    uptr unk_18;
 } Fn131390MemcardState;
 
 extern u32 lbl_801A6410;
@@ -473,8 +473,8 @@ typedef struct Obj Obj;
 struct Obj {
     s16 index;
     u8 pad_2[2];
-    u32 field_4;
-    u32 field_8;
+    uptr field_4;
+    uptr field_8;
     u8 pad_c[0x2c];
     Vec3 field_38;
     Vec3 field_44;

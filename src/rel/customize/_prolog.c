@@ -4045,14 +4045,14 @@ typedef struct {
     u32 unk_390;
     u8 pad_394[0x3a0 - 0x394];
     void *unk_3a0;
-    u32 unk_3a4;
+    uptr unk_3a4;
     u8 pad_3a8[0x3ba - 0x3a8];
     u16 unk_3ba;
     u8 pad_3bc[0x440 - 0x3bc];
 } fn_3_4C58_Entry;
 
 typedef struct {
-    u32 unk_0;
+    uptr unk_0;
     u8 unk_4;
     u8 pad_5[7];
     u32 unk_c;
@@ -5077,7 +5077,7 @@ struct fn_3_60C8_fn_3_60C8_lbl_3_data_11D4 {
     u32 unk_0;
 };
 struct fn_3_60C8_fn_3_60C8_lbl_3_bss_20854 {
-    u32 unk_0;
+    uptr unk_0;
 };
 struct fn_3_60C8_fn_3_60C8_lbl_1_bss_6D82C {
     u32 unk_0;
@@ -5148,7 +5148,7 @@ struct fn_3_61B8_fn_3_61B8_lbl_3_bss_120 {
     u32 unk_0;
 };
 struct fn_3_61B8_fn_3_61B8_lbl_1_bss_6EAD0 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 

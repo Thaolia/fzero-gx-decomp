@@ -3765,7 +3765,7 @@ typedef struct {
 } BurnerState;
 typedef struct { u32 a, b, c; } BurnerResourceData;
 typedef struct { u32 a, b; BurnerResourceData *data; u32 d; } BurnerSavedResource;
-typedef struct { u32 unk_0; u32 unk_4; u32 unk_8; } BurnerTypeEntry;
+typedef struct { u32 unk_0; u32 unk_4; uptr unk_8; } BurnerTypeEntry;
 typedef struct { u8 pad_0[0x88]; u8 unk_88[0x18C - 0x88]; } BurnerModelEntry;
 
 extern u8 fn_1_101348__fzgx_offset_0[];

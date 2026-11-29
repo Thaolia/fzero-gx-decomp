@@ -113,7 +113,7 @@ typedef struct MovieModule {
     u8 unk0[4];
     s32 field4;
     u8 unk8[0x18];
-    u32 field20;
+    uptr field20;
 } MovieModule;
 
 typedef struct MovieArg {
@@ -245,7 +245,7 @@ typedef struct MovieArg0 {
     s32 format;
     s32 count;
     s32 pad_0c[11];
-    u32 field_38;
+    uptr field_38;
 } MovieArg0;
 
 typedef struct MovieArg1 {
@@ -275,7 +275,7 @@ typedef struct SFXFrameInfo {
     u8 reserved_34[0x10];
     s32 field_44;
     s32 field_48;
-    s32 color_adjustment;
+    sptr color_adjustment;
     u8 reserved_50[0x24];
     s32 field_74;
 } SFXFrameInfo;

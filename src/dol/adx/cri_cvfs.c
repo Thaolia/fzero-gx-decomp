@@ -509,7 +509,7 @@ typedef u32 (*fn_800546A0_Fn0)(u32, u32, u32);
 typedef u32 (*fn_800546A0_Fn1)(u32);
 
 struct fn_800546A0_Object {
-    u32 vtable;
+    uptr vtable;
     u32 value;
 };
 

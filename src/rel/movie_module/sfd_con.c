@@ -100,7 +100,7 @@ typedef struct MovieInfo {
 typedef struct Sig_fn_12_2396C_MovieState {
     u8 unk_00;
     u8 unk_01;
-    s32 unk_04;
+    sptr unk_04;
     void *unk_08;
     void *unk_0c;
     s32 unk_10;

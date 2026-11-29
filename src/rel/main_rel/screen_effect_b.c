@@ -336,9 +336,9 @@ typedef struct fn_1_7AA50_Fx {
 } fn_1_7AA50_Fx;
 
 typedef struct {
-    s32 a;
-    u32 b;
-    u32 c;
+    sptr a;
+    uptr b;
+    uptr c;
     u32 d;
 } LoadArgs;
 
@@ -2915,9 +2915,9 @@ extern u8 jumptable_1_data_1DCC8[0x28];
 
 
 typedef struct {
-    s32 a;
-    u32 b;
-    u32 c;
+    sptr a;
+    uptr b;
+    uptr c;
     u32 d;
 } LoadArgs;
 typedef struct {

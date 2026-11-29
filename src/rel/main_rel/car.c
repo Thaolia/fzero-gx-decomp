@@ -656,8 +656,8 @@ typedef struct Fn80294Entry {
 
 /* fn_1_80294 */
 typedef struct Fn80294Item {
-    u32 unk_0;
-    u32 unk_4;
+    uptr unk_0;
+    uptr unk_4;
 } Fn80294Item;
 
 /* fn_1_80294 */
@@ -1764,7 +1764,7 @@ typedef struct {
     u8 pad_30[4];
     u32 arg34;
     u8 pad_38[0x28];
-    u32 result;
+    uptr result;
 } Fn1_8D0A4State;
 
 /* fn_1_8CC04 */
@@ -4665,7 +4665,7 @@ static s8 lbl_1_bss_6DA5C[0x1E];
 static f32 lbl_1_bss_6DA80[440];
 static f32 lbl_1_bss_6E160[435];
 static u16 lbl_1_bss_6E82C[30][5];
-static struct { CarList *list; u32 texture; } lbl_1_bss_6E958;
+static struct { CarList *list; uptr texture; } lbl_1_bss_6E958;
 
 /* TU A .data (1F1D8..209C0), retail order */
 static char lbl_1_data_1F1D8[8] = "RGAZE";

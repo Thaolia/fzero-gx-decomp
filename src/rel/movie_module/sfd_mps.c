@@ -5,7 +5,7 @@ typedef struct fn_12_24E94_MovieState fn_12_24E94_MovieState;
 typedef struct fn_12_24EA0_MovieState fn_12_24EA0_MovieState;
 
 struct fn_12_24EA0_MovieState {
-    u32 base;
+    uptr base;
     u8 pad_0004[0x08];
     u32 field_000c;
     u8 pad_0010[0x04];
@@ -370,7 +370,7 @@ typedef struct fn_12_25FA8_MovieModule {
 
 struct Block { u32 address; int size; u32 unused; int extra; u32 reserved[4]; };
 
-struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; u32 unk_1AEC; };
+struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; uptr unk_1AEC; };
 
 struct fn_12_26218_Arg3 { u32 unk_0; };
 
@@ -594,7 +594,7 @@ int fn_12_25074(void) {
 /* fzgx:begin fn_12_2507C */
 struct fn_12_2507C_Arg0 {
     u8 pad_0[0x1AEC];
-    u32 unk_1AEC;
+    uptr unk_1AEC;
 };
 
 s32 fn_12_2507C(struct fn_12_2507C_Arg0 *arg0) {
@@ -1159,7 +1159,7 @@ typedef struct fn_12_24E94_MovieState fn_12_24E94_MovieState;
 typedef struct fn_12_24EA0_MovieState fn_12_24EA0_MovieState;
 
 struct fn_12_24EA0_MovieState {
-    u32 base;
+    uptr base;
     u8 pad_0004[0x08];
     u32 field_000c;
     u8 pad_0010[0x04];
@@ -1524,7 +1524,7 @@ typedef struct fn_12_25FA8_MovieModule {
 
 struct Block { u32 address; int size; u32 unused; int extra; u32 reserved[4]; };
 
-struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; u32 unk_1AEC; };
+struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; uptr unk_1AEC; };
 
 struct fn_12_26218_Arg3 { u32 unk_0; };
 

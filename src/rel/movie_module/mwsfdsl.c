@@ -82,7 +82,7 @@ struct fn_12_349CC_MovieModule {
     s8 field_70;
     u8 pad_71[0xb7];
     struct VObj *field_128;
-    u32 field_12c;
+    uptr field_12c;
 };
 
 typedef struct Sig_fn_12_3A36C_Fn12_3A36C_Object {

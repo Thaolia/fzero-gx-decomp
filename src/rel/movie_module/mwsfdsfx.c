@@ -848,7 +848,7 @@ typedef struct MovieModuleState_u3 {
     u8 pad_0c[0x0c];
     s32 status;
     u8 pad_10[0x30];
-    s32 value_40;
+    sptr value_40;
     u8 pad_44[0xa4];
     void *movie;
 } MovieModuleState_u3;

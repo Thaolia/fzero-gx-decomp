@@ -1190,7 +1190,7 @@ struct fn_1_FFE7C_lbl_1_rodata_76A8 {
     f32 unk_120;
 };
 struct fn_1_FFE7C_lbl_801A6D00 {
-    u32 unk_0;
+    uptr unk_0;
 };
 #define lbl_801A6D00 (*(struct fn_1_FFE7C_lbl_801A6D00 *)&lbl_801A6D00)
 #define lbl_801A66CC (*(u32 *)&lbl_801A66CC)

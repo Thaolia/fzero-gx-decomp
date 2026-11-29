@@ -52,17 +52,17 @@ struct _prolog_lbl_1_bss_970 {
 
 /* _prolog */
 struct _prolog_lbl_1_bss_71684 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 /* _prolog */
 struct _prolog_lbl_1_bss_6EAD0 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 /* _epilog */
 struct OptHandle {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 /* _epilog */

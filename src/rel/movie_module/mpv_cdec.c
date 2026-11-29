@@ -11,9 +11,9 @@ struct fn_12_7E58_b {
 };
 
 struct fn_12_7E58_c_u0 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
+    uptr unk_0;
+    uptr unk_4;
+    uptr unk_8;
     s16 unk_C;
     s16 unk_E;
 };
@@ -749,7 +749,7 @@ struct fn_12_8A10_Arg0 {
     u8 pad_0[0x254];
     u32 unk_254;
     u8 pad_258[0x38];
-    u32 unk_290;
+    uptr unk_290;
     u8 pad_294[0x74];
     u32 unk_308;
 };

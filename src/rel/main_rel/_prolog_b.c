@@ -2198,7 +2198,7 @@ u32 fn_1_4010(u32 arg0, u32 arg1) {
 
 /* fzgx:begin fn_1_4030 */
 struct fn_1_4030_lbl_1_bss_DA8 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 u32 fn_1_4030(u32 arg0) {

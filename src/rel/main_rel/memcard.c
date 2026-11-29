@@ -811,7 +811,7 @@ struct fn_1_AAEB0_Arg0 {
     u8 pad_1[0x4];
     u8 unk_5;
     u8 pad_6[0x1E];
-    u32 unk_24;
+    uptr unk_24;
 };
 
 /* fn_1_AAB98 */
@@ -870,7 +870,7 @@ typedef struct {
     u8 pad_1[6];
     u8 unk_7;
     u8 pad_8[4];
-    u32 unk_C;
+    uptr unk_C;
     u8 pad_10[0x14];
     Fn1AB478Sub *unk_24;
 } Fn1AB478Obj;
@@ -1754,7 +1754,7 @@ typedef struct MemcardCard {
     u8 pad_5C[0x30];
     MemcardHeader *unk_8C;
     u8 pad_90[4];
-    u32 unk_94;
+    uptr unk_94;
     u8 pad_98[0x48];
     u32 unk_E0;
     u32 unk_E4;
@@ -1772,7 +1772,7 @@ typedef struct MemcardObj {
     u8 unk_7;
     s16 unk_8;
     s16 unk_A;
-    u32 unk_C;
+    uptr unk_C;
     u8 pad_10[0x14];
     MemcardCard *unk_24;
     s8 unk_28;
@@ -1858,12 +1858,12 @@ typedef struct B03CC_Work {
     s32 unk_44;
     u8 pad_48[0x44];
     B03CC_File *unk_8C;
-    u32 unk_90;
+    uptr unk_90;
     u8 *unk_94;
     u8 pad_98[0x20];
     u32 unk_B8;
     u8 pad_BC[0x20];
-    u32 unk_DC;
+    uptr unk_DC;
     u32 unk_E0;
     u32 unk_E4;
 } B03CC_Work;
@@ -1880,7 +1880,7 @@ typedef struct B03CC_State {
     u8 unk_7;
     s16 unk_8;
     s16 unk_a;
-    u32 unk_C;
+    uptr unk_C;
     u8 pad_10[0x14];
     B03CC_Work *unk_24;
     s8 unk_28;
@@ -2138,7 +2138,7 @@ typedef struct {
     s16 unk_8, unk_A;
     u32 unk_C;
     u8 pad_10[0x14];
-    u32 unk_24;
+    uptr unk_24;
     u8 pad_28[2];
     u8 unk_2A;
     s8 unk_2B;
@@ -2704,7 +2704,7 @@ typedef struct { u8 unk_0; u8 unk_1; char text[0x2E]; } Slot_C062C;
 typedef struct {
     u32 unk_0;
     u32 unk_4;
-    u32 unk_8;
+    uptr unk_8;
     u32 unk_C;
     u8 pad_10[0xA];
     s16 unk_1A;
@@ -2716,7 +2716,7 @@ typedef struct {
     u8 unk_0;
     u8 state;
     u8 text[0x2A];
-    u32 unk_2C;
+    uptr unk_2C;
 } MemcardEntry_C0B0C;
 
 /* fn_1_C0E00 */
@@ -2730,7 +2730,7 @@ typedef struct McEntry {
     u8 pad_3[0x21];
     u32 unk_24;
     u32 unk_28;
-    u32 unk_2C;
+    uptr unk_2C;
 } McEntry;
 
 /* fn_1_C1394 */

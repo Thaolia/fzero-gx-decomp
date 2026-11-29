@@ -89,7 +89,7 @@ typedef struct {
 } CasParticle;
 
 struct fn_1_FD3A8_lbl_801A6D00 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 typedef struct {
@@ -569,7 +569,7 @@ struct fn_1_FD3A8_lbl_1_rodata_7600 {
 };
 
 struct fn_1_FD3A8_lbl_801A6D00 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 typedef struct Sig_GXInitTexObj__GXTexObj {
@@ -977,7 +977,7 @@ typedef struct {
 } Sub;
 
 typedef struct {
-    s32 unk_0;
+    sptr unk_0;
     u8 unk_4;
     u8 pad_5[7];
     u32 unk_C;
@@ -1206,7 +1206,7 @@ extern u32 GXLoadTexMtxImm(u32,u32,u32);
 struct fn_1_FD3A8_lbl_1_rodata_7600 {
  u8 pad_0[0xC]; f32 unk_C; u8 pad_10[4]; f32 unk_14; u8 pad_18[4]; f32 unk_1C; u8 pad_20[0x28]; u32 unk_48; f32 unk_4C;
 };
-struct fn_1_FD3A8_lbl_801A6D00 { u32 unk_0; };
+struct fn_1_FD3A8_lbl_801A6D00 { uptr unk_0; };
 extern struct fn_1_FD3A8_lbl_1_rodata_7600 lbl_1_rodata_7600;
 extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
 extern u32 fn_800371F8(u32,void *);

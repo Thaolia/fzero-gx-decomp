@@ -157,9 +157,9 @@ s32 fn_1_9F9A4(u32 arg0) {
 /* end game/main_rel/ptclput_types.h */
 
 typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
+    uptr unk_0;
+    uptr unk_4;
+    uptr unk_8;
     u16 unk_C;
     u16 unk_E;
 } fn_1_9FA18_Mgr;

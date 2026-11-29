@@ -42,7 +42,15 @@ ext4 copy of the tree when you can.
   result to a pointer, or when the function returns `(uptr)p`. The change goes into every
   integer-returning declaration. Prototypes that already return a pointer are left alone, and so
   are `asm` functions, because lint A3 hashes their reviewed signature.
-- **Lists of declarators.** All three codemods leave a `u32 a, b;` list alone. libclang ends the
+- **`ptrfields.py`** retypes `u32`/`s32` struct and union fields that hold an address: the field
+  is the base of an integer cast to a pointer, or a pointer is assigned to it. The field is changed
+  where it is declared, in `src/` or a hand-written header. When a block repeats a struct definition
+  that another block of the same file already has, the repeat gets the same edit. clang drops the
+  repeat and binds every reference to the first definition, so the tool finds repeats in the file
+  text. Fields in generated headers are reported and left alone. So is `OSModule.h`: its offsets
+  describe the REL file format, which `OSLink` rewrites in place, and a port links statically.
+  Running the tool again changes nothing.
+- **Lists of declarators.** The codemods leave a `u32 a, b;` list alone. libclang ends the
   first declarator at `a`, so `a` looks like a declaration on its own, but rewriting its type
   token would also retype `b`. `_clang.declares_alone` reads the file instead. Before this fix,
   7 locals on the branch were wrongly retyped this way. The commit that adds `ptrbases.py` splits
@@ -67,7 +75,9 @@ You can verify without a USA disc image:
 5. `uv run tools/fzgx.py lint` must report 0 findings.
 
 These checks do not cover three things: units built only for JP, a USA link against retail,
-and regenerating the headers. All three need the GFZE01 or GFZJ01 image.
+and regenerating the headers. With the GFZE01 image in `orig/` (`tools/prepare_orig.py`), also run
+`configure.py --version GFZE01 && ninja`, which must end with `16 files OK`. The `ptrfields` commit
+is the first one checked that way. Units built only for JP still need the GFZJ01 image.
 
 ## Status (`port/portable-types`)
 
@@ -79,7 +89,8 @@ and regenerating the headers. All three need the GFZE01 or GFZJ01 image.
 | `457c35b` | 157 globals: 405 declarations moved, plus 15 `typedefs.json` entries (`ptrglobals.py`) |
 | `4b52f33` | the tools above, without `ptrbases`/`ptrreturns` |
 | `51668cf` | 118 parameters and 99 locals: 367 declarations (`ptrbases.py`), plus the declarator-list fix |
-| `ptrreturns` commit | 35 functions' return types: 293 declarations (`ptrreturns.py`) |
+| `0fe5904` | 35 functions' return types: 293 declarations (`ptrreturns.py`) |
+| `ptrfields` commit | 246 struct and union fields (`ptrfields.py`) |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
 5,231 casts; the counts before `ptrbases.py` were 6,474):

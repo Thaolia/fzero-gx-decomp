@@ -110,7 +110,7 @@ typedef struct HorVer_s {
     u8 wordPerLine;
     u8 std;
     u8 wpl;
-    u32 bufAddr;
+    uptr bufAddr;
     u32 tfbb;
     u32 bfbb;
     u8 xof;

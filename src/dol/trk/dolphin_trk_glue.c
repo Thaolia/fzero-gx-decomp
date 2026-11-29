@@ -5,16 +5,16 @@ typedef u32 (*DBCommVoidFn)(void);
 typedef u32 (*DBCommIOFn)(u32, u32);
 
 typedef struct DBCommTable {
-    u32 initialize;
-    u32 initialize_interrupts;
-    u32 shutdown;
-    u32 peek;
-    u32 read;
-    u32 write;
-    u32 open;
-    u32 close;
-    u32 pre_continue;
-    u32 post_stop;
+    uptr initialize;
+    uptr initialize_interrupts;
+    uptr shutdown;
+    uptr peek;
+    uptr read;
+    uptr write;
+    uptr open;
+    uptr close;
+    uptr pre_continue;
+    uptr post_stop;
 } DBCommTable;
 
 extern DBCommTable gDBCommTable[];

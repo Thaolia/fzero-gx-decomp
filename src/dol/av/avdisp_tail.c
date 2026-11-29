@@ -18,7 +18,7 @@ AvDispDiagnostics lbl_8015AD48 __attribute__((aligned(8))) = {
 
 typedef u32 (*fn_800789D8_Fn0)(void *);
 struct fn_800789D8_Arg0 { u8 pad_0[4]; u32 unk_4; };
-struct fn_800789D8_Arg1 { u32 unk_0; };
+struct fn_800789D8_Arg1 { uptr unk_0; };
 
 typedef struct {
     u8 pad_00[0x1e];
@@ -37,7 +37,7 @@ struct fn_80078D60_gx_T {
     u32 unk_204;
 };
 
-struct fn_80078DA8_entry { u32 unk_0; u32 unk_4; };
+struct fn_80078DA8_entry { uptr unk_0; u32 unk_4; };
 struct fn_80078DA8_in { u32 unk_0; u32 unk_4; };
 struct fn_80078DA8_out {
     u32 unk_0;
@@ -45,7 +45,7 @@ struct fn_80078DA8_out {
     struct fn_80078DA8_entry *unk_8;
     u32 unk_C;
     u32 unk_10;
-    u32 unk_14;
+    uptr unk_14;
 };
 
 typedef struct Sig_fn_80071C04_Entry { u32 pad00; u32 data; } Sig_fn_80071C04_Entry;

@@ -26,10 +26,10 @@ typedef struct StoryCourse {
 typedef struct StoryTrigger {
     u16 type;
     u16 opcode;
-    s32 unk_4;
-    s32 unk_8;
+    sptr unk_4;
+    sptr unk_8;
     s32 unk_C;
-    s32 unk_10;
+    sptr unk_10;
     f32 unk_14;
 } StoryTrigger;
 

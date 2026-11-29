@@ -20,7 +20,7 @@ u8 *fn_8005A5A8(void);
 /* --- dol/fn_8005A5BC.c --- */
 typedef void (*fn_8005A5BC_Fn0)(u32, u32);
 struct fn_8005A5BC_lbl_80190B70 {
-    u32 unk_0;
+    uptr unk_0;
     u32 unk_4;
     char buffer[1];
 };

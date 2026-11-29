@@ -1,9 +1,9 @@
 #include "types.h"
 
 typedef struct CircleBuffer {
-    u32 read_ptr;
-    u32 write_ptr;
-    u32 start_ptr;
+    uptr read_ptr;
+    uptr write_ptr;
+    uptr start_ptr;
     u32 size;
     u32 bytes_to_read;
     u32 bytes_to_write;

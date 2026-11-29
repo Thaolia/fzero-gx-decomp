@@ -5103,7 +5103,7 @@ s32 fn_1_9818C(u32 arg0);
 /* lbl_1_bss_6EAD0 (sound/stcoli object, rel/main_rel/stcoli.h layout) */
 typedef struct {
     u32 unk_0;
-    u32 unk_4;
+    uptr unk_4;
 } Obj_1_bss_6EAD0_At0;
 typedef struct {
     Obj_1_bss_6EAD0_At0 *unk_0;

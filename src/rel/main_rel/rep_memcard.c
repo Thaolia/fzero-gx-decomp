@@ -5,7 +5,7 @@ typedef struct {
     u32 unk_0;
     u8 unk_4;
     u8 pad_5[0x3];
-    u32 unk_8;
+    uptr unk_8;
     u32 unk_C;
     u32 unk_10;
     s8 unk_14;
@@ -22,7 +22,7 @@ typedef struct {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_C;
+    uptr unk_C;
     RepMemcardChar *unk_10;
     u32 unk_14;
     u32 unk_18;

@@ -412,7 +412,7 @@ struct fn_12_33C78_Self {
     u8 pad_20[0x4];
     s32 unk_24;
     u8 pad_28[0x18];
-    s32 unk_40;
+    sptr unk_40;
     u8 pad_44[0x10];
     s32 unk_54;
     u8 pad_58[0x20];

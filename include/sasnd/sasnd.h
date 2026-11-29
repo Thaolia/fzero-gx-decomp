@@ -17,9 +17,9 @@ typedef struct SndBank {
     u32 levelOffset;
 #else
     u8 pad_0[0x20];
-    u32 levelOffset;
+    uptr levelOffset;
     u8 pad_24[0x38 - 0x24];
-    u32 waveOffset;
+    uptr waveOffset;
 #endif
 } SndBank;
 
@@ -34,8 +34,8 @@ typedef struct SndChan {
 } SndChan;
 
 typedef struct SndMix {
-    u32 unk_0;
-    u32 unk_4;
+    uptr unk_0;
+    uptr unk_4;
     u8 unk_8;
     u8 unk_9;
     u8 unk_A;
@@ -300,7 +300,7 @@ typedef struct SndSeq {
     u32 cmd;
     s32 wait;
     u8 *base;
-    u32 loop;
+    uptr loop;
     u8 *cur;
     s32 vol;
     s32 prevVol;
@@ -309,7 +309,7 @@ typedef struct SndSeq {
 
 typedef struct SndState {
     SndChan chan[16];
-    u32 unk_100;
+    uptr unk_100;
     u32 unk_104[16];
     u32 unk_144[16];
     u8 unk_184[16];

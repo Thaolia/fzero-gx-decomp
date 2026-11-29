@@ -18,7 +18,7 @@ extern u8 lbl_8_bss_555;
 
 /* fzgx:begin fn_8_FF9C */
 struct fn_8_FF9C_lbl_8_bss_550 {
-    u32 unk_0;
+    uptr unk_0;
 };
 struct fn_8_FF9C_lbl_801A6410 {
     u32 unk_0;

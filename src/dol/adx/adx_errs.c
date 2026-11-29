@@ -198,7 +198,7 @@ void fn_80046F88(int value1, int value2, signed char* string, int length)
 typedef void (*AdxErrCallback)(u32, void *);
 
 struct AdxErrState {
-    u32 unk_0;
+    uptr unk_0;
     u32 unk_4;
     u8 unk_8[32];
     u8 unk_28[256];

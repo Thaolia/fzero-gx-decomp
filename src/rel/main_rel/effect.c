@@ -778,13 +778,13 @@ typedef struct {
 /* fn_1_5B578 */
 typedef struct {
     u8 pad_0[8];
-    u32 unk_8;
+    uptr unk_8;
 } Obj_1_5B578_Scene_T;
 
 /* fn_1_5B578 */
 typedef struct {
     u8 pad_0[0x70];
-    u32 unk_70;
+    uptr unk_70;
 } Obj_1_5B578_World_T;
 
 /* fn_1_5B578 */
@@ -2690,7 +2690,7 @@ struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0_638E8 {
 struct fn_1_638E8_row { Fn183D28Vec3 a[8]; };
 
 /* fn_1_638E8 */
-struct fn_1_638E8_Arg0 { u8 pad_0[8]; u32 unk_8; };
+struct fn_1_638E8_Arg0 { u8 pad_0[8]; uptr unk_8; };
 
 /* fn_1_638E8 */
 struct fn_1_638E8_lbl_1_rodata_2950 {
@@ -2703,7 +2703,7 @@ struct fn_1_638E8_lbl_1_rodata_2950 {
 };
 
 /* fn_1_638E8 */
-struct fn_1_638E8_lbl_801A66CC { u32 unk_0; };
+struct fn_1_638E8_lbl_801A66CC { uptr unk_0; };
 
 /* fn_1_638E8 */
 struct fn_1_638E8_lbl_801A6D00_T {

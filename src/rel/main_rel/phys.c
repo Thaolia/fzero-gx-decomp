@@ -51,7 +51,7 @@ typedef struct Sig_fn_1_E86FC_StringValueTable {
 } Sig_fn_1_E86FC_StringValueTable;
 
 struct fn_1_E252C_lbl_1_bss_384B4 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 struct fn_1_E252C_lbl_801A63C0 {
@@ -524,22 +524,22 @@ typedef struct {
 } Elem1A8;
 
 typedef struct {
-    u32 unk_0;
+    uptr unk_0;
     s16 unk_4;
     u8 pad_6[0x2];
-    u32 unk_8;
+    uptr unk_8;
     s16 unk_C;
     u8 pad_E[0x2];
-    u32 unk_10;
+    uptr unk_10;
     s16 unk_14;
     u8 pad_16[0x2];
-    u32 unk_18;
+    uptr unk_18;
     s16 unk_1C;
     u8 pad_1E[0x2];
-    u32 unk_20;
+    uptr unk_20;
     s16 unk_24;
     u8 pad_26[0x2];
-    u32 unk_28;
+    uptr unk_28;
     s16 unk_2C;
     u8 pad_2E[0x2];
 } State7AE88;
@@ -886,7 +886,7 @@ u32 unk_44;
 u32 unk_48;
 u32 unk_4C;
 u32 unk_50;
-u32 unk_54;
+uptr unk_54;
 u8 pad_58[0x4];
 u32 unk_5C;
 u32 unk_60;
@@ -5782,7 +5782,7 @@ u32 unk_44; /* 1 loads, 1 stores */
 u32 unk_48; /* 22 loads, 0 stores */
 u32 unk_4C; /* 1 loads, 0 stores */
 u32 unk_50; /* 1 loads, 0 stores */
-u32 unk_54; /* 40 loads, 1 stores */
+uptr unk_54; /* 40 loads, 1 stores */
 u8 pad_58[0x4];
 u32 unk_5C; /* 1 loads, 0 stores */
 u32 unk_60; /* 1 loads, 1 stores */
@@ -5850,22 +5850,22 @@ u8 pad_77C8[0x6C];
 f32 unk_7834; /* 2 loads, 0 stores */
 } fn_1_E8938_Obj_1_bss_7AE88_At10;
 typedef struct {
-u32 unk_0; /* 13 loads, 3 stores */
+uptr unk_0; /* 13 loads, 3 stores */
 s16 unk_4; /* 12 loads, 3 stores */
 u8 pad_6[0x2];
-u32 unk_8; /* 12 loads, 3 stores */
+uptr unk_8; /* 12 loads, 3 stores */
 s16 unk_C; /* 11 loads, 5 stores */
 u8 pad_E[0x2];
 fn_1_E8938_Obj_1_bss_7AE88_At10 *unk_10; /* 20 loads, 3 stores */
 s16 unk_14; /* 11 loads, 5 stores */
 u8 pad_16[0x2];
-u32 unk_18; /* 12 loads, 3 stores */
+uptr unk_18; /* 12 loads, 3 stores */
 s16 unk_1C; /* 11 loads, 3 stores */
 u8 pad_1E[0x2];
-u32 unk_20; /* 12 loads, 3 stores */
+uptr unk_20; /* 12 loads, 3 stores */
 s16 unk_24; /* 11 loads, 4 stores */
 u8 pad_26[0x2];
-u32 unk_28; /* 12 loads, 3 stores */
+uptr unk_28; /* 12 loads, 3 stores */
 s16 unk_2C; /* 12 loads, 5 stores */
 u8 pad_2E[0x2];
 } fn_1_E8938_Obj_1_bss_7AE88;

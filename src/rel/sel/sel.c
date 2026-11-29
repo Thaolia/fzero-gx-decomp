@@ -896,7 +896,7 @@ typedef struct {
     u32 unk_0;
     u8 *unk_4;
     u8 *unk_8;
-    u32 unk_C;
+    uptr unk_C;
     u8 *unk_10;
     s16 unk_14;
     s16 unk_16;
@@ -8601,7 +8601,7 @@ void fn_10_C9F8(void) {
         u8 pad[3];
         u32 value;
         u8 pad2[4];
-        u32 buffer;
+        uptr buffer;
         u8 tail[0x18];
     } local;
 

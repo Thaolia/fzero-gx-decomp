@@ -52,7 +52,7 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A; /* 2 loads, 2 stores */
     u8 unk_3B; /* 5 loads, 2 stores */
-    u32 unk_3C; /* 4 loads, 2 stores */
+    uptr unk_3C; /* 4 loads, 2 stores */
 } Obj_4_bss_5680_Target;
 
 /* One page of the character table: the cursor, the character count, up to three character rows and the page name. */

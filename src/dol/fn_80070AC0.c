@@ -5,7 +5,7 @@
 /* view of the structure lbl_801A6D00 points to */
 typedef struct fn_80070AC0_State {
     u8 unk_0[0x90];
-    u32 unk_90;
+    uptr unk_90;
     u32 unk_94;
 } fn_80070AC0_State;
 

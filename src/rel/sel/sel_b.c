@@ -1431,7 +1431,7 @@ struct fn_10_13ECC_lbl_1_bss_962 { s16 unk_0; };
 struct fn_10_13ECC_lbl_1_bss_8B3A0 {
     s16 unk_0;
     u8 pad_2[0xA2];
-    u32 unk_A4;
+    uptr unk_A4;
     u8 pad_A8[0x98];
     u32 unk_140;
     u8 pad_144[2];
@@ -1729,7 +1729,7 @@ typedef struct {
     f32 field_2c;
     u32 field_30;
     u32 pad_34[7];
-    u32 field_50;
+    uptr field_50;
     f32 field_54;
 } Car;
 /* fn_10_1973C */
@@ -2041,18 +2041,18 @@ struct fn_10_1E67C_fn_10_1E67C_lbl_10_rodata_158 {
 /* fn_10_1E6F4 */
 typedef struct {
     u32 f0;
-    u32 f4;
+    uptr f4;
     u8 pad8[8];
     u32 f10;
-    u32 f14;
-    u32 f18;
+    uptr f14;
+    uptr f18;
     u32 f1C;
     u32 f20;
     u32 f24;
     u32 f28;
     u8 pad2C[0xC];
-    u32 f38;
-    u32 f3C;
+    uptr f38;
+    uptr f3C;
     u32 f40;
     u8 pad44[8];
     u32 f4C;

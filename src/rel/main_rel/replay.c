@@ -354,7 +354,7 @@ extern u32 OSGetTick(void);
 
 struct fn_1_F2E50_rec {
     u8 pad_0[0x40];
-    u32 unk_40;
+    uptr unk_40;
 };
 
 struct fn_1_F2E50_lbl_1_bss_7EFD0 {

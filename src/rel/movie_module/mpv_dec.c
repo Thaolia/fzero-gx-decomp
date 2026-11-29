@@ -131,7 +131,7 @@ struct fn_12_8BD8_ctx {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_c;
+    uptr unk_c;
     u32 pad1[103];
     u32 unk_1ac;
     fn0_t unk_1b0;
@@ -942,7 +942,7 @@ typedef struct Sig_fn_12_9594_MPVMotionInfo {
 } Sig_fn_12_9594_MPVMotionInfo;
 struct Sig_fn_800589BC_fn_800589BC_Arg2 { u8 lab_pad[8]; u32 unk_0, unk_4; };
 struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
-struct fn_12_975C_Arg1 { u32 unk_0; };
+struct fn_12_975C_Arg1 { uptr unk_0; };
 extern u32 lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C, lbl_12_bss_691C;
 extern int fn_12_9594(Sig_fn_12_9594_MPVBitReader *, Sig_fn_12_9594_MPVMotionInfo *, s32 *, s32 *);
 extern u32 fn_800589BC(u32, u32, struct Sig_fn_800589BC_fn_800589BC_Arg2 *, struct Sig_fn_800589BC_fn_800589BC_Arg3 *);
@@ -1093,7 +1093,7 @@ struct fn_12_9D08_ctx {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_c;
+    uptr unk_c;
     u32 pad1[103];
     u32 unk_1ac;
     fn0_t unk_1b0;

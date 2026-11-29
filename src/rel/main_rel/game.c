@@ -879,7 +879,7 @@ typedef int (*GameModeFn)(struct Obj3C30 *gs);
 
 /* fn_1_2DE00 */
 typedef struct GamePlayer {
-    u32 unk_0;
+    uptr unk_0;
     u16 unk_4;
     u16 unk_6;
     u8 unk_8;
@@ -2203,7 +2203,7 @@ struct fn_1_327F8_lbl_1_bss_3C30 {
 
 /* fn_1_327F8 */
 struct fn_1_327F8_lbl_1_bss_25B88 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 /* fn_1_32A40 */

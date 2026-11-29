@@ -110,9 +110,9 @@ typedef struct ReplayScene {
 
 typedef struct ReplayCallbacks {
     u8 pad_0[0xAC];
-    u32 unk_AC;
+    uptr unk_AC;
     u8 pad_B0[0x1C];
-    u32 unk_CC;
+    uptr unk_CC;
 } ReplayCallbacks;
 
 extern ReplayState lbl_1_bss_7EFD8;

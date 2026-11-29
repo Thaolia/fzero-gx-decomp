@@ -523,13 +523,13 @@ typedef struct Fn41F58Entry {
 
 typedef struct Fn41F58Data {
     u8 pad0[0x14];
-    u32 first_base;
+    uptr first_base;
     u8 pad18[8];
-    u32 first_data;
+    uptr first_data;
     u16 first_count;
     u8 pad26[0x16];
-    u32 second_data;
-    u32 second_base;
+    uptr second_data;
+    uptr second_base;
     u8 pad44[6];
     u16 second_count;
 } Fn41F58Data;

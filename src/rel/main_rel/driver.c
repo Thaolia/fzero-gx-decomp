@@ -15,7 +15,7 @@
 
 
 struct fn_1_A7F84_lbl_801A6D00 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 struct fn_1_A7F84_lbl_1_rodata_4A28 {
@@ -210,8 +210,8 @@ typedef struct {
 
 struct fn_1_A8270_Entry {
 	u32 unk_0;
-	u32 unk_4;
-	u32 unk_8;
+	uptr unk_4;
+	uptr unk_8;
 	u8 pad_C[0x18];
 };
 
@@ -685,7 +685,7 @@ typedef struct {
     u8 pad_329[0x67];
     u32 unk_390;
     void *unk_394[3];
-    u32 unk_3a0;
+    uptr unk_3a0;
     u8 pad_3a4[0x9C];
 } A7294Elem;
 

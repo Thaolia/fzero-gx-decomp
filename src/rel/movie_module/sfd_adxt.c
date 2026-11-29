@@ -2242,7 +2242,7 @@ typedef struct MovieData {
 
 typedef struct Movie {
     u8 pad_0000[0xc];
-    u32 field_000c;
+    uptr field_000c;
 } Movie;
 
 typedef struct MovieModule {

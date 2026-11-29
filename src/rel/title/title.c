@@ -192,7 +192,7 @@ struct fn_8_954_lbl_8_bss_0 {
     u8 unk_1;
     u8 unk_2;
     u8 pad_3[0x235];
-    u32 unk_238;
+    uptr unk_238;
     u8 pad_23C[1];
     u8 unk_23D;
 };
@@ -317,7 +317,7 @@ void _epilog(void) {
 typedef u32 (*fn_8_B7C_Fn0)(void);
 struct fn_8_B7C_lbl_8_data_318_0_E16 {
     u8 pad_0[0x4];
-    u32 unk_4;
+    uptr unk_4;
     u32 unk_8;
     u32 unk_C;
 };
@@ -8364,7 +8364,7 @@ struct fn_8_1C18_lbl_8_bss_0 {
     u8 pad_3[0x221];
     s16 unk_224;
     u8 pad_226[0x12];
-    u32 unk_238;
+    uptr unk_238;
 };
 
 
@@ -8409,7 +8409,7 @@ struct fn_8_1C90_lbl_8_bss_0 {
     u8 pad_3[0x21D];
     f32 unk_220;
     u8 pad_224[0x14];
-    u32 unk_238;
+    uptr unk_238;
 };
 struct fn_8_1C90_lbl_1_bss_970 {
     s32 unk_0;
@@ -10338,11 +10338,11 @@ struct fn_8_663C_Arg0 {
     u32 unk_0;
     u8 pad_4[0xA4];
     u32 unk_A8;
-    u32 unk_AC;
+    uptr unk_AC;
     u8 pad_B0[0x14];
-    u32 unk_C4;
+    uptr unk_C4;
     u8 pad_C8[0x4];
-    u32 unk_CC;
+    uptr unk_CC;
 };
 struct fn_8_663C_lbl_8_bss_2A8 {
     u8 pad_0[0xC];

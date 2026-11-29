@@ -1793,7 +1793,7 @@ typedef struct {
     u32 unk_1c;
     u8 pad_20[0x1b];
     u8 unk_3b;
-    u32 unk_3c;
+    uptr unk_3c;
 } Obj;
 
 typedef struct {

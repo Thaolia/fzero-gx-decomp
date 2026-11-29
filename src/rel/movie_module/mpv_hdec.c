@@ -22,7 +22,7 @@ typedef struct Sig_fn_12_9730_MovieModule {
 
 typedef void (*MovieFn)();
 
-typedef struct MovieBits { u32 address; s32 limit; s32 bit; } MovieBits;
+typedef struct MovieBits { uptr address; s32 limit; s32 bit; } MovieBits;
 
 typedef struct MovieState {
     u8 pad0[0x1a0];
@@ -806,7 +806,7 @@ typedef struct Sig_fn_12_9730_MovieModule {
 
 typedef void (*MovieFn)();
 
-typedef struct MovieBits { u32 address; s32 limit; s32 bit; } MovieBits;
+typedef struct MovieBits { uptr address; s32 limit; s32 bit; } MovieBits;
 
 typedef struct MovieState {
     u8 pad0[0x1a0];

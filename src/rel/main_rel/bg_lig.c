@@ -155,7 +155,7 @@ extern u32 lbl_801A66C8;
 typedef struct HeapBlock {
 struct HeapBlock *prev;
 struct HeapBlock *next;
-u32 size;
+uptr size;
 } HeapBlock;
 typedef struct HeapView { f32 x, y, z; } HeapView;
 typedef struct HeapColor { u8 r, g, b, a; } HeapColor;

@@ -8061,7 +8061,7 @@ extern u32 lbl_801A6410[];
 
 typedef struct {
     u8 pad_0[8];
-    u32 unk_8;
+    uptr unk_8;
     u32 unk_c;
     u32 unk_10;
 } Obj_3B34;

@@ -6,7 +6,7 @@
 typedef struct OSContext {
     u32 gpr[32];
     u32 cr;
-    u32 lr;
+    uptr lr;
     u32 ctr;
     u32 xer;
     f64 fpr[32];

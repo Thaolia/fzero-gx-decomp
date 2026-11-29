@@ -28,7 +28,7 @@ typedef struct CarModel {
 } CarModel;
 
 typedef struct CarModelEntry {
-    u32 unk_0;
+    uptr unk_0;
     char *name;
 } CarModelEntry;
 
@@ -201,7 +201,7 @@ typedef struct CarBody {
     u8 pad_476[0xB];
     u8 unk_481;
     u8 pad_482[0x2];
-    u32 unk_484;
+    uptr unk_484;
     void *unk_488[4];
     void *unk_498;
     CarProgress *unk_49C;

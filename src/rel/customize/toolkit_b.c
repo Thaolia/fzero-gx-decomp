@@ -483,7 +483,7 @@ typedef struct {
 
 struct fn_3_1EFE4_lbl_1_bss_38460 {
     u8 pad_0[0xC];
-    u32 unk_C;
+    uptr unk_C;
 };
 
 struct fn_3_1EFE4_lbl_1_data_1E5C0 {
@@ -564,7 +564,7 @@ typedef struct {
 } fn_3_20B3C_Mtx;
 
 struct fn_3_1EFE4_lbl_801A6D00 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 typedef struct {
@@ -3370,7 +3370,7 @@ struct fn_3_1F958_lbl_1_data_1E5C0 {
  u32 unk_18,unk_1C,unk_20,unk_24,unk_28,unk_2C,unk_30;
 };
 struct fn_3_1F958_lbl_801A66A0 {u32 unk_0;};
-struct fn_3_1F958_lbl_1_bss_38460 {u8 pad_0[12]; u32 unk_C;};
+struct fn_3_1F958_lbl_1_bss_38460 {u8 pad_0[12]; uptr unk_C;};
 
 
 

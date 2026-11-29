@@ -929,7 +929,7 @@ struct fn_3_B6E4_lbl_3_data_11D4 {
     u32 unk_0;
 };
 struct fn_3_B6E4_lbl_3_bss_20854 {
-    u32 unk_0;
+    uptr unk_0;
 };
 struct fn_3_B6E4_lbl_1_bss_6D82C {
     u32 unk_0;

@@ -1039,9 +1039,9 @@ typedef struct fn_8005B464_Obj {
     s8 count;
     u8 unk3;
     u32 unk4;
-    u32 field8;
+    uptr field8;
     u32 unkC;
-    u32 field10;
+    uptr field10;
     u32 unk14[9];
     fn_8005B464_Node *field38;
 } fn_8005B464_Obj;

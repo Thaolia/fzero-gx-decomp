@@ -6,7 +6,7 @@ struct AXVPBNode {
     AXVPBNode *prev;
     u32 unk_8;
     u32 index;
-    u32 unk_10;
+    uptr unk_10;
     u32 unk_14;
     u8 pad_18[0x8];
     u32 unk_20;

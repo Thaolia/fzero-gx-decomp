@@ -203,7 +203,7 @@ typedef struct Fn12_39A68_Object {
     u8 _pad0[4];
     s32 unk4;
     u8 _pad8[0x38];
-    u32 unk40;
+    uptr unk40;
 } Fn12_39A68_Object;
 
 typedef struct Fn12_39A68_Result {

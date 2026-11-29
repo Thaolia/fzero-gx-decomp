@@ -198,7 +198,7 @@ extern void lbl_8006E13C(void *);
 extern void lbl_8006DB74(void *);
 
 typedef struct {
-    u32 unk_0;
+    uptr unk_0;
     f32 unk_4;
     f32 unk_8;
     f32 unk_C;

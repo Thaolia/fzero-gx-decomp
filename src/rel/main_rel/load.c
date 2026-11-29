@@ -234,14 +234,14 @@ CHECK_SIZE(ARQRequest, 0x20);
 
 typedef struct LoadCommand {
     u32 type;
-    u32 arg0;
+    uptr arg0;
     u32 arg1;
 } LoadCommand;
 
 typedef struct LoadBlock {
     u32 flags;
     u32 id;
-    u32 data;
+    uptr data;
 } LoadBlock;
 
 typedef struct LoadWork {
@@ -251,7 +251,7 @@ typedef struct LoadWork {
     u32 index;
     u32 chunk;
     u32 remaining;
-    u32 total;
+    uptr total;
 } LoadWork;
 
 extern s32 fn_1_45E84(s32);

@@ -1167,7 +1167,7 @@ typedef struct Root {
 /* fn_1_17B5C */
 typedef struct {
     u8 pad_0[0x8];
-    u32 unk_8;
+    uptr unk_8;
 } fn_1_17FCC_StcoliEntry;
 
 /* fn_1_17B5C */

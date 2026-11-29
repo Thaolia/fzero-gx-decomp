@@ -7176,7 +7176,7 @@ f32 unk_B8; f32 unk_BC; f32 unk_C0; f32 unk_C4;
 u8 pad_C8[0xE8]; f32 unk_1B0; u8 pad_1B4[0x38];
 f32 unk_1EC; f32 unk_1F0; f32 unk_1F4; f32 unk_1F8; f32 unk_1FC; f64 unk_200;
 };
-struct fn_8_CC4C_lbl_1_bss_38460 { u8 pad_0[0x10]; u32 unk_10; u32 unk_14; };
+struct fn_8_CC4C_lbl_1_bss_38460 { u8 pad_0[0x10]; uptr unk_10; uptr unk_14; };
 struct fn_8_CC4C_lbl_801A66C8 { u32 unk_0; };
 extern f32 fn_1_A6FE8(void);
 extern f32 lbl_8006D21C(u32);
@@ -7313,12 +7313,12 @@ extern u32 fn_1_5370(u32, u32);
 struct fn_8_CF94_Arg0 {
     u32 unk_0;
     u8 pad_4[0xA4];
-    u32 unk_A8;
-    u32 unk_AC;
+    uptr unk_A8;
+    uptr unk_AC;
     u8 pad_B0[0x14];
-    u32 unk_C4;
+    uptr unk_C4;
     u8 pad_C8[0x4];
-    u32 unk_CC;
+    uptr unk_CC;
 };
 
 void fn_8_CF94(struct fn_8_CF94_Arg0 *arg0) {
