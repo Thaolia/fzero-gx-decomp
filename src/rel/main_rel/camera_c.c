@@ -1936,7 +1936,7 @@ u8* camera_get_extended_state_storage(void) {
 
 /* fzgx:begin camera_get_state_flag */
 // Returns the current camera state flag.
-u8 camera_get_state_flag(void) {
+int camera_get_state_flag(void) {
     return lbl_1_bss_1014;
 }
 /* fzgx:end camera_get_state_flag */
