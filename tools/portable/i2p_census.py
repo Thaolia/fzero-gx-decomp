@@ -21,7 +21,7 @@ import sys
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, generated_header, rel, source_files, strip
+from _clang import K, generated_header, rel, scan, source_files, strip
 
 NARROW = {ci.TypeKind.UINT, ci.TypeKind.INT, ci.TypeKind.USHORT, ci.TypeKind.SHORT,
           ci.TypeKind.UCHAR, ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.SCHAR,
@@ -80,39 +80,44 @@ def spelled(c, _cache={}):
     return _cache[s.file.name][s.line - 1][s.column - 1:e.column - 1].decode("latin-1")
 
 
+def walk_file(tu, path):
+    """Every int-to-pointer cast of one file (header sites included), as plain records."""
+    sites = []
+    for c in tu.cursor.walk_preorder():
+        if c.kind != K.CSTYLE_CAST_EXPR or c.location.file is None:
+            continue
+        if c.type.get_canonical().kind != ci.TypeKind.POINTER:
+            continue
+        kids = list(c.get_children())
+        op = strip(kids[-1]) if kids else None
+        if op is None or op.type.get_canonical().kind not in NARROW:
+            continue
+        loc = (rel(c.location.file.name), c.location.line, c.location.column)
+        if loc[0] is None:
+            continue
+        lf = leaf(op)
+        if not list(c.get_tokens()) and spelled(c) == "NULL":
+            kind, name, where = "null", "", None   # a macro expansion has no tokens of its own
+        else:
+            kind, name, where = origin(lf) if lf is not None else ("other", "", None)
+            if kind == "literal" and not name:     # spelled by a macro: name the macro
+                m = re.match(r"[A-Za-z_]\w*", spelled(c) or "")
+                name = m[0] if m else "?"
+                if "offset" in name.lower():
+                    kind = "layout-check"          # `&((T *)0)->field`: portable as it is
+        sites.append((loc, {"file": loc[0], "line": loc[1], "kind": kind, "name": name, "decl": where,
+                            "top": lf is op}))
+    return sites
+
+
 def main():
     files = source_files(sys.argv)
-    index = ci.Index.create()
     sites, seen = [], set()
-    for n, f in enumerate(files, 1):
-        tu = index.parse(f, args=ARGS)
-        for c in tu.cursor.walk_preorder():
-            if c.kind != K.CSTYLE_CAST_EXPR or c.location.file is None:
-                continue
-            if c.type.get_canonical().kind != ci.TypeKind.POINTER:
-                continue
-            kids = list(c.get_children())
-            op = strip(kids[-1]) if kids else None
-            if op is None or op.type.get_canonical().kind not in NARROW:
-                continue
-            loc = (rel(c.location.file.name), c.location.line, c.location.column)
-            if loc[0] is None or loc in seen:     # a header site is counted once
-                continue
-            seen.add(loc)
-            lf = leaf(op)
-            if not list(c.get_tokens()) and spelled(c) == "NULL":
-                kind, name, where = "null", "", None   # a macro expansion has no tokens of its own
-            else:
-                kind, name, where = origin(lf) if lf is not None else ("other", "", None)
-                if kind == "literal" and not name:     # spelled by a macro: name the macro
-                    m = re.match(r"[A-Za-z_]\w*", spelled(c) or "")
-                    name = m[0] if m else "?"
-                    if "offset" in name.lower():
-                        kind = "layout-check"          # `&((T *)0)->field`: portable as it is
-            sites.append({"file": loc[0], "line": loc[1], "kind": kind, "name": name, "decl": where,
-                          "top": lf is op})
-        if n % 500 == 0:
-            print(f"{n}/{len(files)} {len(sites)} sites", file=sys.stderr)
+    for found in scan(files, walk_file, label="files (census)"):
+        for loc, site in found:
+            if loc not in seen:                    # a header site is counted once
+                seen.add(loc)
+                sites.append(site)
     by = collections.Counter(s["kind"] for s in sites)
     top = collections.Counter(s["kind"] for s in sites if s["top"])
     print(f"{len(sites)} int->pointer casts in {len(files)} files")

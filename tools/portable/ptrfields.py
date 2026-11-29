@@ -19,10 +19,11 @@ change. Run from the decomp root with the system python3:
 import collections
 import re
 import sys
+from types import SimpleNamespace
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, PTRISH, ROOT, declares_alone, generated_header, rel, source_files, strip
+from _clang import K, PTRISH, ROOT, declares_alone, generated_header, rel, scan, source_files, strip
 
 REPL = {"u32": "uptr", "s32": "sptr"}
 QUALS = {"const", "volatile"}
@@ -90,7 +91,7 @@ def type_token(decl):
 class _Tok:
     def __init__(self, spelling, line, column):
         self.spelling = spelling
-        self.location = type("L", (), {"line": line, "column": column})()
+        self.location = SimpleNamespace(line=line, column=column)
 
 
 def _bodies(text, parent):
@@ -153,52 +154,60 @@ def macro_line(r, line, cache={}):
     return text.lstrip().startswith(b"#") or text.rstrip().endswith(b"\\")
 
 
+def walk_file(tu, path):
+    """One file's field evidence and plan, as plain data."""
+    evidence = collections.Counter()           # field location -> sites
+    plan = {}                                  # field location -> (token, reason, name)
+    for c in tu.cursor.walk_preorder():
+        if c.location.file is None:
+            continue
+        d = None
+        if c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
+            kids = list(c.get_children())
+            op = strip(kids[-1]) if kids else None
+            if op is not None and op.type.get_canonical().kind in NARROW | WIDE:
+                d = narrow_field(leaf(op))
+        elif c.kind == K.BINARY_OPERATOR and c.binary_operator == ci.BinaryOperator.Assign:
+            kids = list(c.get_children())
+            if len(kids) == 2 and holds_pointer(kids[1]):
+                d = narrow_field(strip(kids[0]))
+        if d is None or d.location.file is None:
+            continue
+        r = rel(d.location.file.name)
+        key = (r, d.location.line, d.location.column)
+        evidence[key] += 1
+        if key in plan:
+            continue
+        name = f"{d.semantic_parent.spelling if d.semantic_parent else '?'}.{d.spelling}"
+        if d.type.spelling in ("uptr", "sptr"):
+            plan[key] = (None, "already", name)    # an earlier run; its copies still count
+        elif r is None or not (r.startswith("src/") or r.startswith("include/")):
+            plan[key] = (None, "outside-tree", name)
+        elif r.startswith("include/") and generated_header(r):
+            plan[key] = (None, "generated-header", name)
+        elif r in FILE_FORMATS:
+            plan[key] = (None, "file-format", name)
+        elif not declares_alone(d):
+            plan[key] = (None, "declarator-list", name)
+        else:
+            tok, why = type_token(d)
+            if tok is not None and macro_line(r, tok.location.line):
+                tok, why = None, "macro"
+            if tok is not None:
+                tok = _Tok(tok.spelling, tok.location.line, tok.location.column)
+            plan[key] = (tok, why, name)
+    return evidence, plan
+
+
 def main():
     apply_ = "--apply" in sys.argv
     files = source_files(sys.argv)
-    index = ci.Index.create()
-    evidence = collections.Counter()           # field location -> sites
-    plan = {}                                  # field location -> (token, reason, name)
-    for n, f in enumerate(files, 1):
-        tu = index.parse(f, args=ARGS)
-        for c in tu.cursor.walk_preorder():
-            if c.location.file is None:
-                continue
-            d = None
-            if c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
-                kids = list(c.get_children())
-                op = strip(kids[-1]) if kids else None
-                if op is not None and op.type.get_canonical().kind in NARROW | WIDE:
-                    d = narrow_field(leaf(op))
-            elif c.kind == K.BINARY_OPERATOR and c.binary_operator == ci.BinaryOperator.Assign:
-                kids = list(c.get_children())
-                if len(kids) == 2 and holds_pointer(kids[1]):
-                    d = narrow_field(strip(kids[0]))
-            if d is None or d.location.file is None:
-                continue
-            r = rel(d.location.file.name)
-            key = (r, d.location.line, d.location.column)
-            evidence[key] += 1
-            if key in plan:
-                continue
-            name = f"{d.semantic_parent.spelling if d.semantic_parent else '?'}.{d.spelling}"
-            if d.type.spelling in ("uptr", "sptr"):
-                plan[key] = (None, "already", name)    # an earlier run; its copies still count
-            elif r is None or not (r.startswith("src/") or r.startswith("include/")):
-                plan[key] = (None, "outside-tree", name)
-            elif r.startswith("include/") and generated_header(r):
-                plan[key] = (None, "generated-header", name)
-            elif r in FILE_FORMATS:
-                plan[key] = (None, "file-format", name)
-            elif not declares_alone(d):
-                plan[key] = (None, "declarator-list", name)
-            else:
-                tok, why = type_token(d)
-                if tok is not None and macro_line(r, tok.location.line):
-                    tok, why = None, "macro"
-                plan[key] = (tok, why, name)
-        if n % 500 == 0:
-            print(f"{n}/{len(files)} evidence for {len(evidence)} fields", file=sys.stderr)
+    evidence = collections.Counter()
+    plan = {}
+    for ev, pl in scan(files, walk_file, label="files (fields)"):
+        evidence.update(ev)
+        for key, v in pl.items():
+            plan.setdefault(key, v)
 
     # A block may repeat a struct definition another block of the same file has (each block also
     # compiles alone). clang drops the redefinition and binds every reference to the first one, so

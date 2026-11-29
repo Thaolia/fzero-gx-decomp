@@ -21,8 +21,11 @@ prologue includes `types.h` instead.
 All of them run with the system `python3`, which needs the `clang` bindings (python3-clang). Set
 `FZGX_LIBCLANG` if libclang is not under `/usr/lib/llvm-{21,22,19}`. Each one parses the sources
 as LP64 AArch64, from the decomp root. Each prints what it would do; `--apply` writes the change.
-`--only SUBSTRING` limits it to some files. libclang is slow on `/mnt/c` under WSL2, so run on an
-ext4 copy of the tree when you can.
+`--only SUBSTRING` limits it to some files. Files are parsed in a pool of processes, one per core;
+`--jobs N` sets the pool size, and `--jobs 1` parses in a single process. Under WSL2, work in a
+clone on the Linux filesystem (ext4), not on `/mnt/c`. Measured on 8 cores: a full USA `ninja`
+takes 1 min 51 s there against 61 min on `/mnt/c`, `mwcc_objs.py compile` 30 s against 21 min,
+and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min).
 
 - **`ptrcast.py`** changes a cast of a pointer, array or function to `u32`/`long`/`s32` into
   `uptr`/`sptr`. It also retypes a `u32`/`s32` local that is cast to a pointer or assigned from

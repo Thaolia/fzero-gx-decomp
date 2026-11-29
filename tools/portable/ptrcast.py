@@ -18,7 +18,7 @@ from pathlib import Path
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, PTRISH, declares_alone, generated_header, rel, source_files, strip
+from _clang import K, PTRISH, declares_alone, generated_header, rel, scan, source_files, strip
 
 UNSIGNED = {"u32": "uptr", "unsigned long": "uptr", "unsigned long int": "uptr"}
 SIGNED = {"s32": "sptr", "long": "sptr", "signed long": "sptr", "long int": "sptr",
@@ -167,22 +167,29 @@ def walk(tu, edits, phases, stats):
                 stats["local"] += 1
 
 
+PHASES = {"casts", "locals"}
+
+
+def walk_file(tu, path):
+    edits, stats = Edits(), collections.Counter()
+    walk(tu, edits, PHASES, stats)
+    return dict(edits.by_file), stats
+
+
 def main():
+    global PHASES
     apply_ = "--apply" in sys.argv
     phase = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else "both"
-    phases = {"casts", "locals"} if phase == "both" else {phase}
+    PHASES = {"casts", "locals"} if phase == "both" else {phase}
     files = source_files(sys.argv)
-    index = ci.Index.create()
     edits, stats = Edits(), collections.Counter()
-    for n, f in enumerate(files, 1):
-        tu = index.parse(f, args=ARGS, options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
-        walk(tu, edits, phases, stats)
-        if n % 200 == 0:
-            print(f"{n}/{len(files)} {dict(stats)}", file=sys.stderr)
+    for by_file, st in scan(files, walk_file, ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD):
+        for f, items in by_file.items():
+            edits.by_file[f].update(items)
+        stats.update(st)
     done = edits.apply(apply_)
     print(f"{len(files)} files parsed; candidates {dict(stats)}; "
           f"{'applied' if apply_ else 'would apply'} {done} edits in {len(edits.by_file)} files")
-
 
 if __name__ == "__main__":
     main()

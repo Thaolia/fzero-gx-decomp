@@ -78,3 +78,42 @@ def declares_alone(decl, _cache={}):
     while i < len(data) and data[i:i + 1] in b" \t\r\n":
         i += 1
     return data[i:i + 1] == b";"
+
+
+_worker = {}
+
+
+def _scan_one(job):
+    fn, path, options = job
+    if "index" not in _worker:
+        _worker["index"] = ci.Index.create()
+    tu = _worker["index"].parse(path, args=ARGS, options=options)
+    return fn(tu, path)
+
+
+def scan(files, per_file, options=0, label="files"):
+    """Parse every file in a pool of processes and yield `per_file(tu, path)` in file order.
+
+    libclang parses one file per core; `per_file` runs in the worker and must return plain
+    picklable data (no cursors or tokens). `--jobs N` on the command line sets the pool size
+    (default: every core); `--jobs 1` parses in this process.
+    """
+    import multiprocessing
+    import sys
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else os.cpu_count() or 1
+    work = [(per_file, f, options) for f in files]
+    if jobs <= 1:
+        results = map(_scan_one, work)
+        pool = None
+    else:
+        pool = multiprocessing.get_context("fork").Pool(jobs)
+        results = pool.imap(_scan_one, work, chunksize=4)
+    try:
+        for n, r in enumerate(results, 1):
+            if n % 500 == 0:
+                print(f"{n}/{len(files)} {label}", file=sys.stderr)
+            yield r
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()

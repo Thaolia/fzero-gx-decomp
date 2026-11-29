@@ -20,7 +20,7 @@ from pathlib import Path
 
 import clang.cindex as ci
 
-from _clang import (ARGS, K, PTRISH, ROOT, declares_alone, generated_header as generated, rel,
+from _clang import (K, PTRISH, ROOT, declares_alone, generated_header as generated, rel, scan,
                     source_files, strip)
 
 REPL = {"u32": "uptr", "s32": "sptr"}
@@ -46,50 +46,54 @@ def p2i_cast(c):
     return op is not None and op.type.get_canonical().kind in PTRISH
 
 
+def walk_file(tu, path):
+    """Evidence and declarations of one file, as plain data (head tokens: (spelling, line, col))."""
+    evidence = collections.Counter()
+    decls = collections.defaultdict(dict)
+    for c in tu.cursor.walk_preorder():
+        if c.location.file is None:
+            continue
+        if c.kind == K.VAR_DECL and is_global(c):
+            r = rel(c.location.file.name)
+            if r is None:
+                continue
+            toks = list(c.get_tokens())
+            idx = [i for i, t in enumerate(toks) if t.spelling == c.spelling]
+            if not idx:
+                continue
+            head = [(t.spelling, t.location.line, t.location.column) for t in toks[:idx[0]]]
+            multi = not declares_alone(c)
+            decls[c.get_usr()][(r, c.location.line, c.location.column)] = (head, c.spelling, multi)
+            kids = list(c.get_children())
+            if kids and p2i_cast(strip(kids[-1])):
+                evidence[c.get_usr()] += 1
+        elif c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
+            kids = list(c.get_children())
+            op = strip(kids[-1]) if kids else None
+            if op is not None and op.kind == K.DECL_REF_EXPR and is_global(op.referenced):
+                evidence[op.referenced.get_usr()] += 1
+        elif c.kind == K.BINARY_OPERATOR:
+            kids = list(c.get_children())
+            if len(kids) != 2:
+                continue
+            lhs = strip(kids[0])
+            if lhs is None or lhs.kind != K.DECL_REF_EXPR or not is_global(lhs.referenced):
+                continue
+            after = [t for t in c.get_tokens() if t.location.offset >= lhs.extent.end.offset]
+            if after and after[0].spelling == "=" and p2i_cast(strip(kids[1])):
+                evidence[lhs.referenced.get_usr()] += 1
+    return evidence, dict(decls)
+
+
 def main():
     apply_ = "--apply" in sys.argv
     files = source_files(sys.argv)
     evidence = collections.Counter()
-    decls = collections.defaultdict(dict)       # usr -> {(file, line, col): (head tokens, name, decl text)}
-    names = {}
-    index = ci.Index.create()
-    for n, f in enumerate(files, 1):
-        tu = index.parse(f, args=ARGS)
-        for c in tu.cursor.walk_preorder():
-            if c.location.file is None:
-                continue
-            if c.kind == K.VAR_DECL and is_global(c):
-                r = rel(c.location.file.name)
-                if r is None:
-                    continue
-                toks = list(c.get_tokens())
-                idx = [i for i, t in enumerate(toks) if t.spelling == c.spelling]
-                if not idx:
-                    continue
-                head = toks[:idx[0]]
-                multi = not declares_alone(c)
-                decls[c.get_usr()][(r, c.location.line, c.location.column)] = (head, c.spelling, multi)
-                names[c.get_usr()] = c.spelling
-                kids = list(c.get_children())
-                if kids and p2i_cast(strip(kids[-1])):
-                    evidence[c.get_usr()] += 1
-            elif c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
-                kids = list(c.get_children())
-                op = strip(kids[-1]) if kids else None
-                if op is not None and op.kind == K.DECL_REF_EXPR and is_global(op.referenced):
-                    evidence[op.referenced.get_usr()] += 1
-            elif c.kind == K.BINARY_OPERATOR:
-                kids = list(c.get_children())
-                if len(kids) != 2:
-                    continue
-                lhs = strip(kids[0])
-                if lhs is None or lhs.kind != K.DECL_REF_EXPR or not is_global(lhs.referenced):
-                    continue
-                after = [t for t in c.get_tokens() if t.location.offset >= lhs.extent.end.offset]
-                if after and after[0].spelling == "=" and p2i_cast(strip(kids[1])):
-                    evidence[lhs.referenced.get_usr()] += 1
-        if n % 100 == 0:
-            print(f"{n}/{len(files)} evidence for {len(evidence)} globals", file=sys.stderr)
+    decls = collections.defaultdict(dict)       # usr -> {(file, line, col): (head tokens, name, multi)}
+    for ev, dc in scan(files, walk_file, label="files (globals)"):
+        evidence.update(ev)
+        for usr, places in dc.items():
+            decls[usr].update(places)
 
     edits = collections.defaultdict(list)      # file -> [(line, col, old, new)]
     typedefs = collections.defaultdict(dict)   # module -> {symbol: type}
@@ -98,14 +102,14 @@ def main():
         places = decls.get(usr, {})
         plan, ok = [], True
         for (r, line, col), (head, name, multi) in places.items():
-            words = [t.spelling for t in head]
+            words = [t[0] for t in head]
             types = [w for w in words if w not in QUALS]
             if multi or len(types) != 1 or types[0] not in REPL:
                 ok = False          # not a plain u32/s32 declarator everywhere: leave it whole
                 break
-            tok = next(t for t in head if t.spelling == types[0])
+            tok = next(t for t in head if t[0] == types[0])
             if r.startswith("src/") or (r.startswith("include/") and not generated(r)):
-                plan.append(("edit", r, tok.location.line, tok.location.column, types[0]))
+                plan.append(("edit", r, tok[1], tok[2], types[0]))
             elif r.startswith("include/") and generated(r):
                 text = (ROOT / r).read_text(errors="replace")
                 if not re.search(rf"^extern {types[0]} {re.escape(name)};", text, re.M):

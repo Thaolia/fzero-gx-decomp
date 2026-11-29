@@ -19,7 +19,7 @@ import sys
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, ROOT, declares_alone, generated_header, rel, source_files, strip
+from _clang import K, ROOT, declares_alone, generated_header, rel, scan, source_files, strip
 
 REPL = {"u32": "uptr", "s32": "sptr"}
 QUALS = {"const", "volatile", "register"}
@@ -70,63 +70,81 @@ def macro_line(f, line, cache={}):
     return text.lstrip().startswith(b"#") or text.rstrip().endswith(b"\\")
 
 
+PHASES = {"params", "locals"}
+EVIDENCE_FILES = set()
+
+
+def plain(tok):
+    return None if tok is None else (tok.spelling, tok.location.line, tok.location.column)
+
+
+def walk_file(tu, f):
+    """One file's declarations and evidence, as plain data."""
+    param_evidence = set()                 # (function usr, parameter index)
+    local_evidence = {}                    # (file, line, col) of a local's type token -> spelling
+    decls = collections.defaultdict(dict)  # usr -> {(file, line, col): [(type token, type spelling)]}
+    stats = collections.Counter()
+    for c in tu.cursor.walk_preorder():
+        if c.location.file is None:
+            continue
+        if c.kind == K.FUNCTION_DECL and "params" in PHASES:
+            r = rel(c.location.file.name)
+            decls[c.get_usr()][(r, c.location.line, c.location.column)] = [
+                (plain(type_token(a)), a.type.spelling) for a in c.get_arguments()]
+            continue
+        if c.kind != K.CSTYLE_CAST_EXPR or f not in EVIDENCE_FILES:
+            continue
+        if c.type.get_canonical().kind != ci.TypeKind.POINTER:
+            continue
+        kids = list(c.get_children())
+        op = strip(kids[-1]) if kids else None
+        if op is None or op.type.get_canonical().kind not in NARROW:
+            continue
+        lf = leaf(op)
+        if lf is None or lf.kind != K.DECL_REF_EXPR or lf.referenced is None:
+            continue
+        d = lf.referenced
+        if lf.type.get_canonical().kind not in NARROW:
+            continue
+        if d.kind == K.PARM_DECL and "params" in PHASES:
+            fn = d.semantic_parent
+            if fn is None or fn.kind != K.FUNCTION_DECL:
+                continue
+            args = [a.hash for a in fn.get_arguments()]
+            if d.hash in args:
+                param_evidence.add((fn.get_usr(), args.index(d.hash)))
+        elif (d.kind == K.VAR_DECL and "locals" in PHASES and d.semantic_parent is not None
+              and d.semantic_parent.kind == K.FUNCTION_DECL):
+            r = rel(d.location.file.name) if d.location.file else None
+            if not editable(r):
+                continue
+            if not declares_alone(d):
+                stats["local-multi-skipped"] += 1
+                continue
+            tok = type_token(d)
+            if tok is None:
+                stats["local-unspelled-skipped"] += 1
+                continue
+            local_evidence[(r, tok.location.line, tok.location.column)] = tok.spelling
+    return param_evidence, local_evidence, dict(decls), stats
+
+
 def main():
+    global PHASES, EVIDENCE_FILES
     apply_ = "--apply" in sys.argv
     phase = sys.argv[sys.argv.index("--phase") + 1] if "--phase" in sys.argv else "both"
-    phases = {"params", "locals"} if phase == "both" else {phase}
-    evidence_files = set(source_files(sys.argv))
+    PHASES = {"params", "locals"} if phase == "both" else {phase}
+    EVIDENCE_FILES = set(source_files(sys.argv))
     files = source_files([])
-    index = ci.Index.create()
-    param_evidence = set()                 # (function usr, parameter index)
-    local_evidence = {}                    # local decl location -> decl cursor's type token
-    decls = collections.defaultdict(dict)  # function usr -> {(file, line, col): [param cursors]}
+    param_evidence, local_evidence = set(), {}
+    decls = collections.defaultdict(dict)
     stats = collections.Counter()
-    for n, f in enumerate(files, 1):
-        tu = index.parse(f, args=ARGS)
-        for c in tu.cursor.walk_preorder():
-            if c.location.file is None:
-                continue
-            if c.kind == K.FUNCTION_DECL and "params" in phases:
-                r = rel(c.location.file.name)
-                decls[c.get_usr()][(r, c.location.line, c.location.column)] = list(c.get_arguments())
-                continue
-            if c.kind != K.CSTYLE_CAST_EXPR or f not in evidence_files:
-                continue
-            if c.type.get_canonical().kind != ci.TypeKind.POINTER:
-                continue
-            kids = list(c.get_children())
-            op = strip(kids[-1]) if kids else None
-            if op is None or op.type.get_canonical().kind not in NARROW:
-                continue
-            lf = leaf(op)
-            if lf is None or lf.kind != K.DECL_REF_EXPR or lf.referenced is None:
-                continue
-            d = lf.referenced
-            if lf.type.get_canonical().kind not in NARROW:
-                continue
-            if d.kind == K.PARM_DECL and "params" in phases:
-                fn = d.semantic_parent
-                if fn is None or fn.kind != K.FUNCTION_DECL:
-                    continue
-                args = [a.hash for a in fn.get_arguments()]
-                if d.hash in args:
-                    param_evidence.add((fn.get_usr(), args.index(d.hash)))
-            elif (d.kind == K.VAR_DECL and "locals" in phases and d.semantic_parent is not None
-                  and d.semantic_parent.kind == K.FUNCTION_DECL):
-                r = rel(d.location.file.name) if d.location.file else None
-                if not editable(r):
-                    continue
-                if not declares_alone(d):
-                    stats["local-multi-skipped"] += 1
-                    continue
-                tok = type_token(d)
-                if tok is None:
-                    stats["local-unspelled-skipped"] += 1
-                    continue
-                local_evidence[(r, tok.location.line, tok.location.column)] = tok.spelling
-        if n % 500 == 0:
-            print(f"{n}/{len(files)} params {len(param_evidence)} locals {len(local_evidence)}",
-                  file=sys.stderr)
+    for pe, le, dc, st in scan(files, walk_file, label="files (bases)"):
+        param_evidence |= pe
+        local_evidence.update(le)
+        for usr, places in dc.items():
+            decls[usr].update(places)
+        stats.update(st)
 
     edits = {}                               # (file, line, col) -> old spelling
     for usr, i in sorted(param_evidence):
@@ -137,11 +155,11 @@ def main():
             if i >= len(args) or not editable(r):
                 plan, why = None, "param-skipped-generated-or-arity"
                 break
-            tok = type_token(args[i])
-            if tok is None or macro_line(r, tok.location.line):
-                plan, why = None, f"param-skipped-spelled:{args[i].type.spelling}"
+            tok, spelled = args[i]
+            if tok is None or macro_line(r, tok[1]):
+                plan, why = None, f"param-skipped-spelled:{spelled}"
                 break
-            plan.append((r, tok.location.line, tok.location.column, tok.spelling))
+            plan.append((r, tok[1], tok[2], tok[0]))
         if not plan:
             stats[why] += 1
             continue

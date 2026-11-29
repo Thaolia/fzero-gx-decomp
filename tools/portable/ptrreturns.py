@@ -19,7 +19,7 @@ import sys
 
 import clang.cindex as ci
 
-from _clang import ARGS, K, PTRISH, ROOT, generated_header, rel, source_files, strip
+from _clang import K, PTRISH, ROOT, generated_header, rel, scan, source_files, strip
 
 REPL = {"u32": "uptr", "s32": "sptr"}
 SKIP = {"extern", "static", "inline", "__inline", "__inline__", "const", "volatile"}
@@ -67,58 +67,70 @@ def return_token(tu, fn):
     return words[0], None
 
 
-def main():
-    apply_ = "--apply" in sys.argv
-    evidence_files = set(source_files(sys.argv))
-    files = source_files([])
-    index = ci.Index.create()
+EVIDENCE_FILES = set()
+
+
+def walk_file(tu, f):
+    """One file's integer-returning declarations and evidence, as plain data."""
     evidence = collections.Counter()
-    decls = collections.defaultdict(dict)    # usr -> {(file, line, col): (token, reason)}
-    for n, f in enumerate(files, 1):
-        tu = index.parse(f, args=ARGS)
-        for c in tu.cursor.walk_preorder():
-            if c.location.file is None:
+    decls = collections.defaultdict(dict)    # usr -> {(file, line, col): ((spelling, line, col) | None, reason)}
+    for c in tu.cursor.walk_preorder():
+        if c.location.file is None:
+            continue
+        if c.kind == K.FUNCTION_DECL:
+            if c.result_type.get_canonical().kind not in NARROW:
                 continue
-            if c.kind == K.FUNCTION_DECL:
-                if c.result_type.get_canonical().kind not in NARROW:
-                    continue
-                r = rel(c.location.file.name)
-                key = (r, c.location.line, c.location.column)
-                if key in decls[c.get_usr()]:
-                    continue
-                tok, why = return_token(tu, c)
-                if tok is not None and (not editable(r) or macro_line(r, tok.location.line)):
-                    tok, why = None, "not-editable"
-                decls[c.get_usr()][key] = (tok, why)
+            r = rel(c.location.file.name)
+            key = (r, c.location.line, c.location.column)
+            if key in decls[c.get_usr()]:
                 continue
-            if f not in evidence_files:
+            tok, why = return_token(tu, c)
+            if tok is not None and (not editable(r) or macro_line(r, tok.location.line)):
+                tok, why = None, "not-editable"
+            decls[c.get_usr()][key] = (
+                None if tok is None else (tok.spelling, tok.location.line, tok.location.column), why)
+            continue
+        if f not in EVIDENCE_FILES:
+            continue
+        if c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
+            kids = list(c.get_children())
+            op = strip(kids[-1]) if kids else None
+            if op is None or op.type.get_canonical().kind not in NARROW:
                 continue
-            if c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
-                kids = list(c.get_children())
-                op = strip(kids[-1]) if kids else None
-                if op is None or op.type.get_canonical().kind not in NARROW:
-                    continue
-                lf = leaf(op)
-                if lf is not None and lf.kind == K.CALL_EXPR and lf.referenced is not None \
-                        and lf.referenced.kind == K.FUNCTION_DECL \
-                        and lf.type.get_canonical().kind in NARROW:
-                    evidence[lf.referenced.get_usr()] += 1
-            elif c.kind == K.RETURN_STMT:
-                kids = list(c.get_children())
-                e = strip(kids[0]) if kids else None
-                if e is None or e.kind != K.CSTYLE_CAST_EXPR:
-                    continue
-                inner = list(e.get_children())
-                op = strip(inner[-1]) if inner else None
-                if op is None or op.type.get_canonical().kind not in PTRISH:
-                    continue
-                fn = c.semantic_parent
-                while fn is not None and fn.kind != K.FUNCTION_DECL:
-                    fn = fn.semantic_parent
-                if fn is not None:
-                    evidence[fn.get_usr()] += 1
-        if n % 500 == 0:
-            print(f"{n}/{len(files)} evidence for {len(evidence)} functions", file=sys.stderr)
+            lf = leaf(op)
+            if lf is not None and lf.kind == K.CALL_EXPR and lf.referenced is not None \
+                    and lf.referenced.kind == K.FUNCTION_DECL \
+                    and lf.type.get_canonical().kind in NARROW:
+                evidence[lf.referenced.get_usr()] += 1
+        elif c.kind == K.RETURN_STMT:
+            kids = list(c.get_children())
+            e = strip(kids[0]) if kids else None
+            if e is None or e.kind != K.CSTYLE_CAST_EXPR:
+                continue
+            inner = list(e.get_children())
+            op = strip(inner[-1]) if inner else None
+            if op is None or op.type.get_canonical().kind not in PTRISH:
+                continue
+            fn = c.semantic_parent
+            while fn is not None and fn.kind != K.FUNCTION_DECL:
+                fn = fn.semantic_parent
+            if fn is not None:
+                evidence[fn.get_usr()] += 1
+    return evidence, dict(decls)
+
+
+def main():
+    global EVIDENCE_FILES
+    apply_ = "--apply" in sys.argv
+    EVIDENCE_FILES = set(source_files(sys.argv))
+    files = source_files([])
+    evidence = collections.Counter()
+    decls = collections.defaultdict(dict)
+    for ev, dc in scan(files, walk_file, label="files (returns)"):
+        evidence.update(ev)
+        for usr, places in dc.items():
+            for key, v in places.items():
+                decls[usr].setdefault(key, v)      # the first file to see a declaration decides
 
     stats = collections.Counter()
     edits = {}
@@ -132,7 +144,7 @@ def main():
         stats["functions"] += 1
         stats["sites"] += sites
         for (r, _line, _col), (tok, _) in places.items():
-            edits[(r, tok.location.line, tok.location.column)] = tok.spelling
+            edits[(r, tok[1], tok[2])] = tok[0]
 
     by_file = collections.defaultdict(list)
     for (r, line, col), old in edits.items():
