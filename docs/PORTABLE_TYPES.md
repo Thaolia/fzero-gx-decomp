@@ -100,24 +100,29 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `6912e2e` | 246 struct and union fields (`ptrfields.py`) |
 | `0af448d` | `OFFSET_TO_PTR` in `stcoli.c`, by hand: its 42 uses all add pointers |
 | `69495fe` | 37 locals declared in lists, split in place (`ptrbases.py`) |
-| `ptrbases` prototypes commit | 72 parameters whose other prototypes already say pointer: 195 declarations |
+| `145f621` | 72 parameters whose other prototypes already say pointer: 195 declarations |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-5,231 casts; the counts before `ptrbases.py` were 6,474):
+4,404 casts, down from 6,474 before `ptrbases.py` and 5,231 before `ptrfields.py`):
 
 | Origin | Sites | What it needs |
 |---|---|---|
 | `NULL`, offset checks | 1,716 | nothing, already portable |
-| constants | 1,680 | R4: about 400 are the GX FIFO (`0xCC010000`), 185 the locked cache (`mathutilData`) |
-| struct fields | 691 | 227 are in generated headers (typedefs.json `"fields"`), the rest a field codemod |
-| parameters | 311 | prototypes that already disagree on the type (`void *` against `u32`) |
-| memory views | 304 | `*(u32 *)(p + off)` loads a pointer from memory: data ownership (R2) |
-| locals | 216 | not spelled `u32`/`s32`, or part of a declarator list |
-| array elements | 183 | arrays of addresses, typed with their data |
+| constants | 1,678 | R4: about 400 are the GX FIFO (`0xCC010000`), 185 the locked cache (`mathutilData`) |
+| memory views | 300 | `*(u32 *)(p + off)` loads a pointer from memory: data ownership (R2) |
+| struct fields, generated headers | 227 | typedefs.json `"fields"`, once the headers can be regenerated (below) |
+| array elements | 181 | arrays of addresses, typed with their data |
 | globals | 101 | arrays, or globals declared with other spellings |
-| calls | 29 | prototypes that disagree, or `asm` |
+| struct fields, hand-written | 62 | 27 are the REL file format (`OSModule.h`), left on purpose |
+| locals | 58 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
+| parameters | 51 | prototypes that spell the parameter as another integer or a float |
+| calls | 30 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
 
-**Pending:** the 15 globals declared in generated headers keep `extern u32` until
-`fzgx headers` runs again, which needs the GFZE01 disassembly. Until then, clang reports 16
-redeclarations with a different type. MWCC is unaffected, because both declarations name the
-same type for it.
+**Pending:** the 15 globals declared in generated headers keep `extern u32`, and so do the 70
+fields counted above. `typedefs.json` already holds the globals' types. The GFZE01 image is no
+longer the obstacle: on 2026-11-29, `fzgx headers --write`, run with the image and a synced ledger,
+produced headers that no longer declare symbols the code uses (`camera.h`: 123 lines against 297,
+without `CameraState`). 311 units then failed to compile. The generator and the committed headers
+have diverged since the data-ownership work, and reconciling them is a librarian task. Until then,
+clang reports 16 redeclarations with a different type. MWCC is unaffected, because both
+declarations name the same type for it.
