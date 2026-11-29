@@ -241,32 +241,25 @@ typedef struct {
     u8 pad_188[0x2FC];
     CpuBlock *ai;
 } Machine;
+
+typedef struct {
+    u8 data[0x4E0];
+} fn_1_12DAEC_2_Object;
+
+typedef struct {
+    s16 values[6];
+} fn_1_12F028_2_Entry;
+
+typedef struct {
+    fn_1_12F028_2_Entry entries[11];
+} fn_1_12F028_EntryTable;
 extern s32 lbl_1_bss_897A4;
 extern u32 lbl_1_bss_897A8;
 extern void OSPanic(char *arg0, s32 arg1, ...);
-extern s32 fn_1_45730(void *arg0, void *arg1);
-extern uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
-extern s32 fn_8006A3DC(void *, void *);
-extern size_t strlen(const char *str);
-extern s32 strncmp(const char *s1, const char *s2, size_t n);
-extern void *lbl_801A6410;
-extern void fn_1_458A0(void *arg0, void *arg1, u32 arg2, u32 arg3);
-extern s32 fn_1_45D0();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_45850(void *arg0);
-extern s32 fn_1_45B2C(void *arg0);
-extern u32 fn_1_12FD4();
-extern void DCFlushRange(void *arg0, u32 arg1);
+extern u32 fn_1_12A350(char *name, u32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
 extern sptr fn_8006A998(void *arg0);
-extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_8006A9AC(void *arg0);
-extern uptr fn_1_4630();
-extern void *fn_1_D38A4(void *data, void *base);
-extern void *fn_1_D3884(void *name);
-extern void fn_1_D35B0();
-extern void fn_1_D358C();
-extern u32 fn_1_12A350(char *name, u32 arg1);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
 extern s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, fn_1_12BB18_Data *data, fn_1_12BB18_State *states, s32 force);
@@ -284,78 +277,101 @@ extern void fn_1_7B4C0(void);
 extern void fn_1_C2454(void);
 extern s32 fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
+extern void *lbl_801A6410;
+extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern s32 lbl_1_bss_8CA44[10];
 extern uptr fn_1_435C();
+extern s32 fn_1_45730(void *arg0, void *arg1);
+extern s32 fn_1_45B2C(void *arg0);
+extern s32 fn_1_45D0();
+extern void fn_1_458A0(void *arg0, void *arg1, u32 arg2, u32 arg3);
+extern void fn_1_45850(void *arg0);
 extern void fn_8006A9B4(void *arg0, void *arg1);
 extern void fn_80006E10(const char *path);
-extern void fn_1_12DAEC(fn_1_12DAEC_Object *objs, fn_1_12DAEC_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked);
+extern void fn_1_12DAEC(fn_1_12DAEC_2_Object *objs, fn_1_12DAEC_2_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked);
 extern void fn_1_12C524(void *arg);
 extern void fn_1_12C000(void *arg, s16 count);
 extern void fn_1_8CED0(void *arg, u16 a, u16 b);
 extern void fn_1_8D0A4(void *arg);
-extern s16 fn_1_12C930(s16 arg0);
+extern s16 fn_1_12C930(s16);
 extern u8 lbl_1_data_20D1C[180];
 extern u8 lbl_1_bss_8B4EC[128];
 extern char *strcpy(char *dst, const char *src);
 extern char *strcat(char *dest, const char *src);
 extern u32 fn_1_F89E4(u8 value);
-extern u32 lbl_1_rodata_8160[4];
-extern void *fn_1_36AD0(void);
-extern f32 lbl_1_rodata_8170;
-extern struct fn_1_12B120_lbl_1_rodata_8178 lbl_1_rodata_8178;
-extern void fn_1_12C0EC(fn_1_12C0EC_FnData *arg);
-extern u32 __cvt_fp2unsigned(f64);
-extern u16 fn_1_A5D88(void);
-extern void fn_1_12BF7C(void *, s16, u32, u32);
-extern void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2);
-extern void * fn_1_12F118(void);
-extern void fn_1_12C47C(void *, void *, s32);
-extern u32 fn_1_12D404(u32, u32, u32, void *, u32, u32, void *, u32, u32, u32 *, u32);
-extern void fn_1_12F1E8(s32);
-extern s32 fn_1_132488;
-extern u32 fn_1_151BE8(s16 row, s16 col);
+extern u32 fn_1_12FD4();
+extern void DCFlushRange(void *arg0, u32 arg1);
+extern uptr fn_1_4630();
+extern void fn_80008BA8(void *dst, void *src, u32 size);
+extern void *fn_1_D38A4(void *data, void *base);
+extern void *fn_1_D3884(void *name);
+extern void fn_1_D35B0();
+extern void fn_1_D358C();
 extern void fn_1_A2D84(u32 arg0);
 extern int fn_1_8623C(void);
+extern void *fn_1_36AD0(void);
+extern u32 fn_1_151BE8(s16 row, s16 col);
+extern void fn_1_12C0EC(fn_1_12C0EC_FnData *arg);
 extern u8 lbl_1_bss_A48[64];
 extern int fn_1_4C10(void);
-extern void fn_1_12E0B8(s16, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
-extern void fn_1_12F150(s16, u32, u32);
+extern void fn_1_12E0B8(s16 slot, s16 id, Fn12E0B8_Car *car, Fn12E0B8_Car *others, s32 check, const char **names, u32 index);
+extern void fn_1_12F150(s16 index, u32 value_100, u32 value_110);
 extern u32 fn_1_467F4(void);
 extern void fn_1_A5344(u8 value, s16 index);
 extern void fn_1_12B664(s16 idx, Menu_12B664 *obj, Slot_12B664 *slots);
 extern u32 fn_1_12F228(void);
-extern void fn_1_12ECA8(s16, s16, void *, void *, void *);
+extern void fn_1_12F1E8(s32 value);
+extern void fn_1_12ECA8(s16 arg0, s16 arg1, void *arg2, void *arg3, void *arg4);
 extern int fn_1_D6698(void);
 extern int fn_1_D6690(void);
 extern void fn_1_12F17C(void);
+extern uptr fn_1_12F118(void);
+extern void fn_1_12D354(void *arg0, void *arg1, void *arg2);
+extern u32 fn_1_8F198(u32, u32, void *, u32);
+extern void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, u32 mask, u32 mask2);
+extern Tbl lbl_1_rodata_8180;
+extern void fn_1_8F62C(void);
+extern void fn_1_12CEA8(u32 arg0, u32 arg1, void *arg2, u32 arg3, s32 arg4);
+extern void fn_1_8F494(void *);
+extern EntryTable lbl_1_rodata_8338;
+extern u8 lbl_1_data_2B0D4[112];
+extern u8 fn_1_F8CF0(s32 shift);
+extern uptr fn_1_8627C(s32 index);
+extern void fn_1_130F98(void);
+extern void fn_1_131000(void);
+extern void fn_80008BEC(void *dest, int value, u32 size);
+extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
+extern int sprintf(char *s, const char *format, ...);
+extern uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
+extern s32 fn_8006A3DC(void *, void *);
+extern size_t strlen(const char *str);
+extern s32 strncmp(const char *s1, const char *s2, size_t n);
+extern u32 lbl_1_rodata_8160[4];
+extern f32 lbl_1_rodata_8170;
+extern struct fn_1_12B120_lbl_1_rodata_8178 lbl_1_rodata_8178;
+extern u32 __cvt_fp2unsigned(f64);
+extern u16 fn_1_A5D88(void);
+extern void fn_1_12BF7C(void *arg, s16 count, u32 a, u32 b);
+extern void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2);
+extern void fn_1_12C47C(void *arg0, void *arg1, s32 arg2);
+extern u32 fn_1_12D404(u32, u32, u32, void *, u32, u32, void *, u32, u32, u32 *, u32);
+extern s32 fn_1_132488;
 extern void fn_1_80058(s8 arg0, u8 *arg1);
 extern void fn_1_80270(void *arg0, void *arg1);
 extern void fn_1_12A2D0(s32 value);
-extern void fn_1_12A2B8(u32);
+extern void fn_1_12A2B8(u32 value);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_12AC00(void *arg0);
 extern void *lbl_1_bss_6D82C;
 extern void fn_80071718(void *arg);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern Tbl lbl_1_rodata_8180;
-extern void fn_1_12D354(void *, void *, void *);
-extern u32 fn_1_8F198(u32, u32, void *, u32);
-extern void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, u32 mask, u32 mask2);
-extern void fn_1_8F62C(void);
-extern void fn_1_12CEA8(u32 arg0, u32 arg1, void *arg2, u32 arg3, s32 arg4);
-extern void fn_1_8F494(void *);
 extern int fn_1_41488(Sig_fn_1_41488_Fn41488Data *, const char *);
 extern void fn_1_933D8(Fn12E0B8_Car *, void *, u16);
 extern void fn_1_934CC(void *arg0, void *arg1, void *arg2);
 extern u8 lbl_1_bss_8B5CC[32];
 extern u8 fn_1_12E424(void *arg0, u8 *arg1);
-extern int fn_1_12E468(struct fn_1_12E468_Arg0 *, void *);
-extern EntryTable lbl_1_rodata_8338;
-extern u8 lbl_1_data_2B0D4[112];
-extern u8 fn_1_F8CF0(s32 shift);
+extern int fn_1_12E468(struct fn_1_12E468_Arg0 *arg0, void *arg1);
 extern s8 lbl_1_bss_9C[8];
 extern u32 lbl_801A63C0;
-extern uptr fn_1_8627C(s32 index);
 extern void *fn_1_86254(int index);
 extern void fn_1_130B8C(struct fn_1_130B8C_p0 *p0, struct fn_1_130B8C_p1 *p1);
 extern void fn_1_C4ABC(Machine *car);
@@ -371,10 +387,6 @@ extern f32 lbl_8006D534(Vec *, Vec *);
 extern f32 lbl_8006D0B4(f32);
 extern f64 __fabs(f64);
 extern int __abs(int);
-extern void fn_1_130F98(void);
-extern void fn_1_131000(void);
-extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
-extern int sprintf(char *s, const char *format, ...);
 
 /* fzgx:begin fn_1_12A290 noprologue */
 #include "types.h"
@@ -410,7 +422,6 @@ void fn_1_12A2C4(u32 value) {
 /* fzgx:end fn_1_12A2C4 */
 
 /* fzgx:begin fn_1_12A2D0 */
-
 // Store the selected entry when it is valid; otherwise report an invalid entry.
 void fn_1_12A2D0(s32 value) {
     Obj_1_bss_897AC *entry;
@@ -432,7 +443,6 @@ void fn_1_12A32C(void *arg0) {
 /* fzgx:end fn_1_12A32C */
 
 /* fzgx:begin fn_1_12A350 */
-
 u32 fn_1_12A350(char *name, u32 arg1)
 {
     int i;
@@ -653,16 +663,6 @@ s32 fn_1_12A6D8(void *arg0) {
 /* fzgx:end fn_1_12A6D8 */
 
 /* fzgx:begin fn_1_12A734 */
-
-
-
-
-
-
-
-
-
-
 typedef struct fzgx_elem_lbl_1_bss_897AC {
 s32 state;
 u8 pad_4[0x64];
@@ -1162,11 +1162,6 @@ u32 fn_1_12AF64(void) {
 /* fzgx:end fn_1_12AF64 */
 
 /* fzgx:begin fn_1_12AF7C */
-
-
-
-
-
 typedef struct {
     u8 pad_0[0x81A8];
     u32 unk_81A8[3][2];
@@ -1272,7 +1267,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
             fn_1_12BF7C((*(void **)((arg0) + 36)), var_r31_2, 0x280U, 0x18CU);
         }
         fn_1_12C110( (Car_12C110 *)(u32)(*(u32 *)((arg0) + 12)), (*(s16 *)((arg0) + 22)), (*(s16 *)((u8 *)(arg0) + 20)));
-        fn_1_12C47C((*(void **)((arg0) + 16)), (fn_1_12F118()), (*(s16 *)((u8 *)(arg0) + 20)));
+        fn_1_12C47C((*(void **)((arg0) + 16)), (((void *)fn_1_12F118())), (*(s16 *)((u8 *)(arg0) + 20)));
         fn_1_12D404(*(u32 *)((arg0) + 4), *(u32 *)((arg0) + 8), *(u32 *)((arg0) + 24), arg1, (uptr)(arg3), (uptr)(arg4), (*(void **)((arg0) + 40)), *(u32 *)((arg0) + 48), *(u32 *)((arg0) + 52), &(*((u32 *)&lbl_1_data_407BC)), 3U);
     }
     fn_1_435C( (uptr)(void *)(arg2));
@@ -1315,7 +1310,7 @@ void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, uptr arg3, uptr arg4, s32 *
     }
     if (!(((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x80000000)) {
         var_r30 = 4;
-        fn_1_12DAEC( (fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 4)), (fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 8)), *(u32 *)((u8 *)(arg0) + 24), arg1, (s32 *)(u32)(arg3), (s32 *)(u32)(arg4), *(u32 *)((u8 *)(arg0) + 52));
+        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), arg1, (s32 *)(u32)(arg3), (s32 *)(u32)(arg4), *(u32 *)((u8 *)(arg0) + 52));
         fn_1_12C524( (void *)(u32)(*(u32 *)((u8 *)(arg0) + 12)));
         if (((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x20000000) {
             var_r30 = 1;
@@ -1363,12 +1358,6 @@ p->e[i].v[j] = fn_1_151BE8(p->e[i].b, k + j);
 /* fzgx:end fn_1_12B4EC */
 
 /* fzgx:begin fn_1_12B5B4 */
-
-
-
-
-
-
 typedef struct {
     u32 unk_0;
     u32 pad_4;
@@ -2056,7 +2045,6 @@ s32 fn_1_12C060(fn_1_12C060_FnData *arg) {
 /* fzgx:end fn_1_12C060 */
 
 /* fzgx:begin fn_1_12C0EC */
-
 void fn_1_12C0EC(fn_1_12C0EC_FnData *arg) {
     arg->unk18 = 0;
     arg->unk14 = 0;
@@ -2214,7 +2202,6 @@ void fn_1_12C47C(void *arg0, void *arg1, s32 arg2) {
 /* fzgx:end fn_1_12C47C */
 
 /* fzgx:begin fn_1_12C524 */
-
 void fn_1_12C524(void *arg) {
     struct { s16 value; } j;
     u8 *q;
@@ -2346,7 +2333,7 @@ s16 fn_1_12C7B8(s16 arg) {
         return arg;
     }
 
-    table = fn_1_12F118();
+    table = ((void *)fn_1_12F118());
     if (table == 0) {
         return 6;
     }
@@ -2391,7 +2378,7 @@ s16 fn_1_12C930(s16 arg0) {
     if (arg0 < 41) {
         index = arg0;
     } else {
-        records = fn_1_12F118();
+        records = ((void *)fn_1_12F118());
         if (!records) {
             index = 6;
             goto done; /* Common table lookup. */
@@ -2448,7 +2435,7 @@ static inline s16 fn_1_12CB04_inline(s16 arg) {
         return arg;
     }
 
-    table = fn_1_12F118();
+    table = ((void *)fn_1_12F118());
     if (table == 0) {
         return 6;
     }
@@ -3568,11 +3555,6 @@ u8 fn_1_12E424(void *arg0, u8 *arg1) {
 /* fzgx:end fn_1_12E424 */
 
 /* fzgx:begin fn_1_12E468 */
-
-
-
-
-
 struct fn_1_12E468_Copy160 { u32 a[40]; };
 struct fn_1_12E468_Table { s32 a[41]; };
 typedef struct CarData { u8 pad0[0x24]; void *unk_24; } CarData;
@@ -3593,7 +3575,7 @@ static inline s16 resolve(s16 id) {
     TypeRecord *data;
     s16 i;
     if (id < 41) return id;
-    data = fn_1_12F118();
+    data = ((void *)fn_1_12F118());
     if (!data) return 6;
     if (data != (TypeRecord *)fn_1_36AD0()) {
         for (i=0; i<9; i++) {
@@ -3691,7 +3673,7 @@ static inline s16 fn_1_12ECA8_lookup(s16 arg) {
         return arg;
     }
 
-    table = fn_1_12F118();
+    table = ((void *)fn_1_12F118());
     if (table == 0) {
         return 6;
     }
@@ -3770,7 +3752,6 @@ void fn_1_12ECA8(s16 arg0, s16 arg1, void *arg2, void *arg3, void *arg4) {
 /* fzgx:end fn_1_12ECA8 */
 
 /* fzgx:begin fn_1_12EF24 */
-
 s16 fn_1_12EF24(s16 row, s16 column) {
     struct Table table = lbl_1_rodata_8230;
     return *(s16 *)((u8 *)table.values + row * 12 + column * 2);
