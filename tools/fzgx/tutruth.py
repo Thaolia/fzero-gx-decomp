@@ -256,12 +256,55 @@ def split_args(text: str, start: int) -> Optional[Tuple[List[Tuple[int, int]], i
 
 
 INTS = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'BOOL', 'size_t'}
+_FLOAT_LITERAL = re.compile(r'(?<![\w.])(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?[fF]?(?![\w.])|(?<![\w.])\d+[eE][+-]?\d+[fF]?\b')
+_FLOAT_DECL = re.compile(r'\b(?:f32|f64|float|double)\s+([^;(){}]*)')
+_INT_CAST = re.compile(r'\(\s*(?:(?:unsigned|signed)\s+)?(?:' + '|'.join(sorted(INTS)) + r')\s*\)\s*')
+
+
+def _float_names(body: str) -> set:
+    """Names a block declares as non-pointer float/double (locals, parameters, file scope)."""
+    names = set()
+    for m in _FLOAT_DECL.finditer(body):
+        for part in m.group(1).split(','):
+            d = re.fullmatch(r'\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*', part.split('=')[0])
+            if not d:
+                break  # `f32 a, s32 n` in a parameter list: the next parameter's type
+            names.add(d.group(1))
+    return names
+
+
+def _maybe_float(arg: str, floats: set) -> bool:
+    """Whether a call argument can have floating type: it holds a float literal or a
+    float-declared name, and no cast to an integer type covers the whole argument."""
+    m = _INT_CAST.match(arg)
+    if m:
+        rest = arg[m.end():]
+        if re.fullmatch(r'[\w.\->\[\]]+', rest):
+            return False
+        if rest.startswith('('):
+            depth = 0
+            for i, c in enumerate(rest):
+                depth += (c == '(') - (c == ')')
+                if depth == 0:
+                    if i == len(rest) - 1:
+                        return False
+                    break
+    if _FLOAT_LITERAL.search(arg):
+        return True
+    return any(w in floats for w in re.findall(r'(?<![.>])\b[A-Za-z_]\w*', arg))
 
 
 def cast_calls(body: str, name: str, old: List[str], new: List[str], force: bool = False) -> str:
     """Wrap every argument whose old declared type differs from the truth's in a cast to the
     old type, so the conversion the block's prototype implied stays in the code."""
     out = body
+    float_names: List[set] = []
+
+    def floats() -> set:
+        if not float_names:
+            float_names.append(_float_names(body))
+        return float_names[0]
+
     for m in reversed(list(re.finditer(r'\b' + re.escape(name) + r'\s*\(', body))):
         line_start = body.rfind('\n', 0, m.start()) + 1
         line_end = body.find('\n', m.start())
@@ -281,9 +324,11 @@ def cast_calls(body: str, name: str, old: List[str], new: List[str], force: bool
                 continue
             if not t_old.split() or not t_new.split():
                 continue  # an unparsed (empty) parameter type: nothing to cast to (winning.c crashed here)
-            if not force and t_old.split()[-1] in INTS and t_new.split()[-1] in INTS:
-                continue  # integer widening/sign at the call is the parameter's own conversion
             arg = text[a:b].strip()
+            if not force and t_old.split()[-1] in INTS and t_new.split()[-1] in INTS:
+                if not _maybe_float(arg, floats()):
+                    continue  # integer widening/sign at the call is the parameter's own conversion
+                # a float argument: float->u32 (__cvt_fp2unsigned) and float->s32 (fctiwz) differ
             castable = '*' in t_old or t_old.split()[-1] in SCALAR
             if not castable:
                 if t_new.split()[-1] in SCALAR and '*' not in t_new:
