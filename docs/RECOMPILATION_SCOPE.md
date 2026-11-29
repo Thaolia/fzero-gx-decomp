@@ -63,7 +63,9 @@ distributing assets or binaries, changing retail behaviour, or completing other 
 3. **Data ownership.** Define each TU's data in its file with real types (`fzgx data-import`,
    section-layout objects), replacing scaffolding names and byte views with typed members.
 4. **Platform boundary and portable C** (R4, R5): route hardware and intrinsic use through
-   named SDK interfaces and headers; replace punning with typed pointers.
+   named SDK interfaces and headers; replace punning with typed pointers. Integers that hold
+   addresses use `uptr`/`sptr`, the same types as `u32`/`s32` under MWCC: see
+   `docs/PORTABLE_TYPES.md` and `tools/portable/`.
 5. **Devices, natural C and naming** (R6, R7) continue alongside, using the measured tools.
 
 Every step keeps the 16-target hash gate, lint and the region builds green.

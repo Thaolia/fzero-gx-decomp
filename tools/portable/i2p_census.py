@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Census: where do the 32-bit integers that C code casts to pointers come from?
+
+For every `(T *)E` in the GFZE01 C sources where E is an integer narrower than a pointer on LP64
+AArch64, classify E by the leftmost leaf of its address arithmetic:
+  field     a struct/union member (`p->unk_8`), with the struct's declaring header
+  param     a function parameter          local   a function-scope variable
+  global    a file-scope variable          call    a function's return value
+  subscript an array element               literal an integer constant (hardware/absolute address)
+  other     anything else
+`top` says whether E itself is that leaf or arithmetic on it (`(T *)(base + off)`).
+Prints a table, and with --json PATH writes every site, for choosing the next codemod.
+Run from the decomp root with the system python3:  python3 tools/portable/i2p_census.py [--only S]
+"""
+import collections
+import json
+import sys
+
+import clang.cindex as ci
+
+from _clang import ARGS, K, generated_header, rel, source_files, strip
+
+NARROW = {ci.TypeKind.UINT, ci.TypeKind.INT, ci.TypeKind.USHORT, ci.TypeKind.SHORT,
+          ci.TypeKind.UCHAR, ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.SCHAR,
+          ci.TypeKind.ENUM, ci.TypeKind.BOOL}
+
+
+def leaf(e):
+    """Leftmost operand through +, -, |, & and casts: the value the address is built from."""
+    e = strip(e)
+    while e is not None:
+        if e.kind == K.BINARY_OPERATOR or e.kind == K.CSTYLE_CAST_EXPR:
+            kids = list(e.get_children())
+            if not kids:
+                return e
+            e = strip(kids[0] if e.kind == K.BINARY_OPERATOR else kids[-1])
+        else:
+            return e
+    return e
+
+
+def origin(e):
+    if e.kind == K.MEMBER_REF_EXPR:
+        d = e.referenced
+        parent = d.semantic_parent if d is not None else None
+        where = rel(parent.location.file.name) if parent is not None and parent.location.file else None
+        kind = "field-generated" if where and where.startswith("include/") and generated_header(where) else "field"
+        return kind, f"{parent.spelling if parent else '?'}.{e.spelling}", where
+    if e.kind == K.DECL_REF_EXPR and e.referenced is not None:
+        d = e.referenced
+        if d.kind == K.PARM_DECL:
+            return "param", d.spelling, None
+        if d.kind == K.VAR_DECL:
+            scope = d.semantic_parent.kind if d.semantic_parent is not None else None
+            return ("global" if scope == K.TRANSLATION_UNIT else "local"), d.spelling, None
+        if d.kind == K.ENUM_CONSTANT_DECL:
+            return "literal", d.spelling, None
+    if e.kind == K.CALL_EXPR:
+        return "call", e.spelling, None
+    if e.kind == K.ARRAY_SUBSCRIPT_EXPR:
+        return "subscript", "", None
+    if e.kind == K.INTEGER_LITERAL:
+        return "literal", "", None
+    return "other", e.kind.name, None
+
+
+def main():
+    files = source_files(sys.argv)
+    index = ci.Index.create()
+    sites, seen = [], set()
+    for n, f in enumerate(files, 1):
+        tu = index.parse(f, args=ARGS)
+        for c in tu.cursor.walk_preorder():
+            if c.kind != K.CSTYLE_CAST_EXPR or c.location.file is None:
+                continue
+            if c.type.get_canonical().kind != ci.TypeKind.POINTER:
+                continue
+            kids = list(c.get_children())
+            op = strip(kids[-1]) if kids else None
+            if op is None or op.type.get_canonical().kind not in NARROW:
+                continue
+            loc = (rel(c.location.file.name), c.location.line, c.location.column)
+            if loc[0] is None or loc in seen:     # a header site is counted once
+                continue
+            seen.add(loc)
+            lf = leaf(op)
+            kind, name, where = origin(lf) if lf is not None else ("other", "", None)
+            sites.append({"file": loc[0], "line": loc[1], "kind": kind, "name": name, "decl": where,
+                          "top": lf is op})
+        if n % 500 == 0:
+            print(f"{n}/{len(files)} {len(sites)} sites", file=sys.stderr)
+    by = collections.Counter(s["kind"] for s in sites)
+    top = collections.Counter(s["kind"] for s in sites if s["top"])
+    print(f"{len(sites)} int->pointer casts in {len(files)} files")
+    print(f"{'origin':16} {'sites':>6} {'direct':>6}  most frequent")
+    for k, v in by.most_common():
+        names = collections.Counter(s["name"] for s in sites if s["kind"] == k).most_common(4)
+        print(f"{k:16} {v:6} {top[k]:6}  " + ", ".join(f"{a} {b}" for a, b in names))
+    decls = collections.Counter(s["decl"] for s in sites if s["kind"].startswith("field"))
+    print("struct declared in:", ", ".join(f"{a} {b}" for a, b in decls.most_common(8)))
+    if "--json" in sys.argv:
+        with open(sys.argv[sys.argv.index("--json") + 1], "w") as fh:
+            json.dump(sites, fh, indent=0)
+
+
+if __name__ == "__main__":
+    main()

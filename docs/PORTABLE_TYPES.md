@@ -1,0 +1,69 @@
+# Portable integer types (R5)
+
+Branch `port/portable-types`. This work is part of R5 in `docs/RECOMPILATION_SCOPE.md`: game C
+must not depend on a pointer fitting in 32 bits. It does not change retail codegen.
+
+## The types (`include/types.h`)
+
+| Type | Under MWCC | Every other compiler | Use |
+|---|---|---|---|
+| `s32` / `u32` | `signed long` / `unsigned long` | `int` / `unsigned int` | 32-bit integers |
+| `sptr` / `uptr` | `signed long` / `unsigned long` | `__INTPTR_TYPE__` / `__UINTPTR_TYPE__` | integers that hold an address |
+
+Under MWCC, `uptr` and `sptr` are the same types as `u32` and `s32`. A rename from one to the
+other therefore cannot change an object file. `u32` stays `long` under MWCC because a plain
+`int` changed register allocation in 117 objects (measured 2026-11-28). Private
+`typedef long u32;` copies in TU files were removed; a block that compiles without its file
+prologue includes `types.h` instead.
+
+## Tools (`tools/portable/`)
+
+All of them run with the system `python3`, which needs the `clang` bindings (python3-clang). Set
+`FZGX_LIBCLANG` if libclang is not under `/usr/lib/llvm-{21,22,19}`. Each one parses the sources
+as LP64 AArch64, from the decomp root. Each prints what it would do; `--apply` writes the change.
+`--only SUBSTRING` limits it to some files. libclang is slow on `/mnt/c` under WSL2, so run on an
+ext4 copy of the tree when you can.
+
+- **`ptrcast.py`** changes a cast of a pointer, array or function to `u32`/`long`/`s32` into
+  `uptr`/`sptr`. It also retypes a `u32`/`s32` local that is cast to a pointer or assigned from
+  such a cast. It never edits macro text or generated headers.
+- **`ptrglobals.py`** retypes file-scope integer scalars that hold an address, at every
+  declaration in `src/` and in hand-written headers. A declaration in a generated header is left
+  as it is. The symbol gets `"type": "uptr"` in its module's `typedefs.json`, and `fzgx headers`
+  emits that type on its next run. Arrays are never retyped: a cast of an array says nothing about
+  what its elements hold.
+- **`i2p_census.py`** sorts every remaining integer-to-pointer cast by where the integer comes
+  from: a field, parameter, local, global, return value, array element or constant. Use it to
+  choose the next codemod.
+- **`mwcc_objs.py`** proves that a change leaves codegen alone:
+  `compile OUT` builds every matching GFZE01 C unit with the unit's own MWCC flags, and
+  `compare BEFORE AFTER` byte-compares two such trees.
+
+## Verifying a change
+
+You can verify without a USA disc image:
+
+1. Run `python3 configure.py --version GFZE01`, then
+   `python3 tools/portable/mwcc_objs.py compile /tmp/before`.
+2. Apply the change and regenerate with `configure.py`, then compile into `/tmp/after`.
+3. `mwcc_objs.py compare /tmp/before /tmp/after` must report 0 differing objects. The one
+   failing unit, `main/dol/data/lbl_80095EC0.c`, already failed before this work.
+4. A full PAL build, `configure.py --version GFZP01 && ninja`, must end with `16 files OK`.
+5. `uv run tools/fzgx.py lint` must report 0 findings.
+
+These checks do not cover three things: units built only for JP, a USA link against retail,
+and regenerating the headers. All three need the GFZE01 or GFZJ01 image.
+
+## Status (`port/portable-types`)
+
+| Commit | Change |
+|---|---|
+| `1d1fc98` | `s32`/`u32` are `int` outside MWCC |
+| `a5e669f` | 70 private `long` typedefs removed from 27 TU files |
+| `5ee1d17` | 15,478 casts and 515 locals moved to `uptr`/`sptr` (`ptrcast.py`) |
+| `457c35b` | 157 globals: 405 declarations moved, plus 15 `typedefs.json` entries (`ptrglobals.py`) |
+
+**Pending:** the 15 globals declared in generated headers keep `extern u32` until
+`fzgx headers` runs again, which needs the GFZE01 disassembly. Until then, clang reports 16
+redeclarations with a different type. MWCC is unaffected, because both declarations name the
+same type for it.
