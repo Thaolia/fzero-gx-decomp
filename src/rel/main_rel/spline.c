@@ -3275,7 +3275,7 @@ void fn_1_FA61C(void) {
 
 /* fzgx:begin fn_1_FA638 */
 // Returns whether the spline state flag is enabled.
-u8 fn_1_FA638(void) {
+int fn_1_FA638(void) {
     return ((u8*)lbl_1_bss_84420)[0x85] & 1;
 }
 /* fzgx:end fn_1_FA638 */
