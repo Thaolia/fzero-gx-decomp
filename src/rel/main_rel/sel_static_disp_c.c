@@ -8735,7 +8735,7 @@ void *fn_1_14F6F8(void *arg0, void *arg1, void *arg2, DispEntry *out) {
 /* fzgx:end fn_1_14F6F8 */
 
 /* fzgx:begin fn_1_14FC80 noprologue */
-void fn_1_14FC80(s16 arg0, u32 arg1) {
+void fn_1_14FC80(s16 arg0, uptr arg1) {
     u8 *data;
 
     data = (u8 *)fn_1_36AD0(arg0, arg1) + arg0 * 0x81C0;
@@ -8748,7 +8748,7 @@ typedef struct {
     u32 words[77];
 } Data;
 
-void fn_1_14FCE4(u32 arg0, s16 arg1) {
+void fn_1_14FCE4(uptr arg0, s16 arg1) {
     Data data;
 
     data = *(Data *)lbl_1_rodata_CCDC;

@@ -83,7 +83,7 @@ typedef struct AdxBasicDecoder {
 
 extern int ADXPD_GetStat(AdxXpnd *decoder);
 extern short lbl_8012B6F8[256];
-extern u32 memcmp(u32, u32, u32);
+extern u32 memcmp(uptr, uptr, u32);
 extern u32 lbl_80090090[];
 extern u32 lbl_80090098[];
 

@@ -324,7 +324,7 @@ SfdConditionValue fn_12_2D73C(fn_12_2D008_SfdHandle *handle, int condition);
 int fn_12_2F1B4(fn_12_2D008_SfdHandle *handle, int transport_index);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern int fn_12_23F34(fn_12_2D008_SfdHandle *handle);
-extern u32 fn_12_23250(u32 arg0);
+extern u32 fn_12_23250(uptr arg0);
 extern void fn_12_2D008(fn_12_2D008_SfdHandle *handle);
 extern s32 fn_12_24990(u32 arg0);
 extern s32 fn_12_24A88(s32 arg0, u32 arg1);

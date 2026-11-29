@@ -4,7 +4,7 @@ struct fn_12_330E0_lbl_12_bss_1B75C {
     u8 pad_0[0x4];
     u32 unk_4;
 };
-extern s32 memcmp(u32 arg0, u32 arg1, u32 arg2);
+extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern char lbl_12_rodata_10DC[5];
 extern char lbl_12_rodata_10E4[25];
 extern u8 *strstr(u8 *str, const u8 *needle);

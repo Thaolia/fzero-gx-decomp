@@ -24,7 +24,7 @@ struct fn_8005A5BC_lbl_80190B70 {
 extern u32 lbl_80190B70[];
 extern void strncpy(void *, void *, int);
 
-void fn_8005A5BC(u32 arg0);
+void fn_8005A5BC(uptr arg0);
 
 extern u32 lbl_80190B74[];
 

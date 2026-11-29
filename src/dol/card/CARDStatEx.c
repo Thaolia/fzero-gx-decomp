@@ -20,7 +20,7 @@ typedef struct CARDStatExEntry {
 
 extern CARDDir *fn_8002C4BC(CARDControl *card);
 extern void *memcpy(void *, const void *, u32);
-extern s32 memcmp(u32, u32, u32);
+extern s32 memcmp(uptr, uptr, u32);
 
 s32 fn_80030380(s32 chan, s32 fileNo, void *out) {
     CARDControl *card;

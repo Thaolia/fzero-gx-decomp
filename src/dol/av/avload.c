@@ -107,7 +107,7 @@ void *fn_80071044(u32 arg0, u32 size, u32 arg2) {
     return buffer;
 }
 
-u32 fn_80071100(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_80071100(u32 arg0, uptr arg1, u32 arg2) {
     s32 flag;
     u32 arg2_local;
     uptr arg0_local;

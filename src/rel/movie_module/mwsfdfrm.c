@@ -170,7 +170,7 @@ s32 fn_12_3379C(void *arg0) {
 
 /* fzgx:begin fn_12_33874 */
 /* --- rel/movie_module/fn_12_33874.c --- */
-u32 fn_12_33874(u32 arg0) {
+u32 fn_12_33874(uptr arg0) {
     uptr v0;
     u32 t0;
     t0 = fn_12_3A36C(arg0);

@@ -130,7 +130,7 @@ static inline u32 movie_action(uptr arg0, s32 action) {
     return result;
 }
 
-u32 fn_12_2ADDC(u32 arg0, u32 arg1) {
+u32 fn_12_2ADDC(uptr arg0, u32 arg1) {
     s32 v0;
     u32 v1;
     v0 = 0;

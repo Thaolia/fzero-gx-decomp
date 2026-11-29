@@ -223,7 +223,7 @@ extern u32 lbl_801A6CFC;
 extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
 extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
 extern u8 lbl_1_bss_8E6B0[308];
-extern void fn_1_14FCE4(u32 arg0, s16 arg1);
+extern void fn_1_14FCE4(uptr arg0, s16 arg1);
 extern u8 lbl_1_bss_AA0[336];
 extern u8 lbl_1_rodata_108[88];
 extern void fn_1_3BDC(u32 arg0);

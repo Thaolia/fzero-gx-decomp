@@ -194,7 +194,7 @@ void adxt_eos_entry(void *object);
 void fn_8004DE70(void *object);
 void fn_8004DFF0(void *object);
 
-void fn_8004D220(u32 arg0) {
+void fn_8004D220(uptr arg0) {
     struct Vec loc;
     uptr g = (uptr)&lbl_8017E5A8;
 

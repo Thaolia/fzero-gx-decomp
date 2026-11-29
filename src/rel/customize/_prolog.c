@@ -57,7 +57,7 @@ extern void fn_1_8D168(void *);
 extern void fn_1_412A0(u32);
 extern void fn_1_56298(f32, f32, f32, f32);
 extern void fn_1_A0AA4(void);
-extern s32 fn_1_46DC4(s32);
+extern s32 fn_1_46DC4(sptr);
 extern void fn_1_53C9C(void *color, char *text, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
 extern void fn_3_968C();
 extern void fn_3_60C8(void);
@@ -1058,7 +1058,7 @@ extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_D3884(void *);
 extern void fn_1_12A2C4(u32 value);
 extern void fn_1_14D994(void *, u32, u32);
-extern s32 memcmp(u32 arg0, u32 arg1, u32 arg2);
+extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern void fn_3_7B94(void);
 extern void fn_1_151BDC(u32 value);
 extern void fn_1_FE5C4(u8 arg0, u32 arg1, u32 arg2, u8 arg3);
@@ -7069,7 +7069,7 @@ void fn_3_7E5C(void) {
 /* fzgx:end fn_3_7E5C */
 
 /* fzgx:begin fn_3_837C */
-extern s32 memcmp(u32, u32, u32);
+extern s32 memcmp(uptr, uptr, u32);
 
 s32 fn_3_837C(s16 arg0) {
     return memcmp((uptr)(&lbl_3_bss_243C0), (uptr)(((u8 *)(&lbl_3_bss_140) + (arg0 * 0x81C0))), 0x81C0U) != 0;
@@ -9065,7 +9065,7 @@ extern void fn_1_A2D84(u32);
 extern u32 fn_1_151E20(u32, s16);
 extern void fn_1_151E74(u32 *, s16, int);
 extern void fn_80008BA8(u32, u32, u32);
-extern s32 memcmp(u32, u32, u32);
+extern s32 memcmp(uptr, uptr, u32);
 
 /* Layout primer: touches the .bss objects in retail order (dropped at integration). */
 #pragma section RX ".fzgxpool" ".fzgxpool"

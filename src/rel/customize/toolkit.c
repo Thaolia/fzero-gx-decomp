@@ -277,7 +277,7 @@ extern void fn_3_BEF0(void);
 extern void fn_3_BE88(void);
 extern void fn_3_BE10(void);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern s32 memcmp(u32 arg0, u32 arg1, u32 arg2);
+extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern void fn_3_141A8(u32 flags);
 extern u8 fn_3_1441C(void);
 extern u8 fn_3_1443C(void);
@@ -1412,7 +1412,7 @@ extern void fn_3_BEF0(void);
 extern void fn_3_1445C(void);
 extern void fn_3_BE88(void);
 extern void fn_80008BA8(u32, u32, u32);
-extern s32 memcmp(u32, u32, u32);
+extern s32 memcmp(uptr, uptr, u32);
 
 void fn_3_1A0F4(u8 *arg0) {
     if (fzgx_obj_lbl_3_bss_A2458 != 0) {

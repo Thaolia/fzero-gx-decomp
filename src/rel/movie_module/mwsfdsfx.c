@@ -1279,7 +1279,7 @@ static inline s32 movie_chroma_position(s32 value) {
     return result;
 }
 
-void fn_12_35B08(u32 input0, u32 arg1, u32 input2) {
+void fn_12_35B08(u32 input0, uptr arg1, u32 input2) {
     uptr arg2 = input2;
     uptr arg0 = input0;
     u32 v0;

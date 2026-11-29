@@ -624,7 +624,7 @@ void fn_80042170(AdxSjdHandle *arg0, u32 arg1) {
     fn_800433D0(arg0->decoder, arg1);
 }
 
-void fn_80042198(AdxSjdHandle *arg0, u32 arg1) {
+void fn_80042198(AdxSjdHandle *arg0, uptr arg1) {
     arg0->input = (SJ *)arg1;
     fn_800433F4(arg0->decoder, arg1);
 }

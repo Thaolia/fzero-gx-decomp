@@ -3989,7 +3989,7 @@ void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
 s32 fn_1_2BF8C(uptr arg0, f32 arg1);
-u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2);
+u32 fn_1_2C688(uptr arg0, u32 arg1, u32 arg2);
 
 /* ---- coli.c file-scope data */
 typedef void (*ColiTestFn)(void *, void *, u32, void *, void *, void *, void *, s32, f32);

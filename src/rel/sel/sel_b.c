@@ -2727,7 +2727,7 @@ extern uptr fn_1_435C(u32 value);
 extern void fn_1_41A8(void);
 extern void fn_1_6400(void);
 extern void fn_1_46BFC(void);
-extern s32 fn_1_46DC4(s32 value);
+extern s32 fn_1_46DC4(sptr value);
 extern u32 fn_8004BF0C(u32 arg0, u32 arg1);
 extern void fn_1_A0AA4(void);
 extern void fn_1_1596DC(int index);

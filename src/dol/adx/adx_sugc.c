@@ -21,7 +21,7 @@ extern u32 fn_80056584(void);
 extern void fn_80055304(u32 *, void *, u32);
 extern void fn_800551D0(u32 *);
 extern void fn_800565F0(u32, u32, u32, u32);
-extern u32 fn_800474E4(u32, u32);
+extern u32 fn_800474E4(uptr, u32);
 
 void fn_8004ECF4(u32 arg0, u32 arg1);
 

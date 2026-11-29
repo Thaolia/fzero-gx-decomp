@@ -211,7 +211,7 @@ extern void strncpy(void *, void *, int);
 extern u32 fn_80058EF4(u32, u32);
 extern u32 memset(u32, u32, u32);
 
-void fn_80047464(u32 arg0, u32 arg1) {
+void fn_80047464(uptr arg0, uptr arg1) {
     struct AdxErrState *p_lbl_8017B030;
     p_lbl_8017B030 = (struct AdxErrState *)&lbl_8017B030;
     strncpy(&p_lbl_8017B030->unk_28, (void *)arg0, 255);
@@ -224,7 +224,7 @@ void fn_80047464(u32 arg0, u32 arg1) {
     SVM_CallErr((uptr)((u8 *)p_lbl_8017B030 + 40));
 }
 
-void fn_800474E4(u32 arg0) {
+void fn_800474E4(uptr arg0) {
     struct AdxErrState *p_lbl_8017B030;
     p_lbl_8017B030 = (struct AdxErrState *)&lbl_8017B030;
     strncpy(p_lbl_8017B030->unk_28, (void *)arg0, 255);

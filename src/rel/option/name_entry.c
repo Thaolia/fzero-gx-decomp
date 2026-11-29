@@ -1467,7 +1467,7 @@ void fn_4_D760(void) {
 
 /* fzgx:begin fn_4_D848 */
 // Copies the name-entry data into the active name-entry buffer.
-void fn_4_D848(u32 arg0) {
+void fn_4_D848(uptr arg0) {
     strcpy((void *)arg0, lbl_4_bss_5680->name);
 }
 /* fzgx:end fn_4_D848 */

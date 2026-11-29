@@ -306,7 +306,7 @@ extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern void lbl_8006DCA4();
 extern f32 fn_1_A71AC(void);
 extern void fn_8006F828();
-extern void fn_1_E4A38(u32 arg0, u16 arg1, u16 arg2, Cb arg3);
+extern void fn_1_E4A38(uptr arg0, u16 arg1, u16 arg2, Cb arg3);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern f32 lbl_1_rodata_67A8;
@@ -2989,7 +2989,7 @@ struct D {
 #pragma opt_propagation off
 static inline u32 fn_1_E4A38_array_read_(u32 *array, s32 index) { return array[index]; }
 static inline u32 * fn_1_E4A38_read_pointer(struct D * owner) { return owner->unk_30; }
-void fn_1_E4A38(u32 arg0, u16 arg1, u16 arg2, Cb arg3) {
+void fn_1_E4A38(uptr arg0, u16 arg1, u16 arg2, Cb arg3) {
     struct D *p_lbl_1_data_3DC98;
     u32 v0;
     u32 v1;

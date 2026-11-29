@@ -344,7 +344,7 @@ typedef struct Sig_fn_1_41488_Fn41488Data {
 extern int fn_1_41488(Sig_fn_1_41488_Fn41488Data *, const char *);
 extern void fn_1_41328(Sig_fn_1_41328_RelocData *);
 
-void fn_1_41C18(MotaList *arg0, u32 arg1) {
+void fn_1_41C18(MotaList *arg0, uptr arg1) {
     s32 i;
     MotaEntry *entry;
     s32 index;

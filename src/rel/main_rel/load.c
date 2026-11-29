@@ -109,7 +109,7 @@ extern u32 fn_80006CE4(u32);
 extern u32 fn_80006DAC(void *, void *, u32, u32, void *, void *, u32);
 extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_45E98(u32 arg0, void *arg1);
+extern void fn_1_45E98(uptr arg0, void *arg1);
 extern s32 fn_8000700C();
 extern void DCInvalidateRange(void *, u32);
 extern void fn_1_45890(void);
@@ -1076,7 +1076,7 @@ static union {u32 words[34]; char view[0x88];} fzgx_pool_native_lbl_1_data_6730_
 static char fzgx_pool_native_lbl_1_data_6730_message[0x14] = {0x6E, 0x6F, 0x74, 0x20, 0x61, 0x72, 0x63, 0x68, 0x69, 0x76, 0x65, 0x20, 0x66, 0x69, 0x6C, 0x65, 0x00, 0x00, 0x00, 0x00}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static s8 fzgx_pool_native_lbl_1_data_6730_path[0x10] = {0x2F, 0x00, 0x00, 0x00, 0x4E, 0x6F, 0x74, 0x20, 0x41, 0x52, 0x41, 0x4D, 0x20, 0x41, 0x72, 0x63}; /* fzgx-allow: A1 measured pool bytes and bindings */
 
-void fn_1_45E98(u32 arg0, void *arg1) {
+void fn_1_45E98(uptr arg0, void *arg1) {
     u8 *base;
     s32 n;
     s32 i;
@@ -1922,7 +1922,7 @@ s32 fn_1_46C70(void) {
 
 /* fzgx:begin fn_1_46DC4 */
 
-s32 fn_1_46DC4(s32 value) {
+s32 fn_1_46DC4(sptr value) {
     u8 *entry;
     s32 count;
     s32 i;

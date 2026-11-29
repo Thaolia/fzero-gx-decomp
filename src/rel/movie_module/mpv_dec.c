@@ -945,7 +945,7 @@ struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
 struct fn_12_975C_Arg1 { uptr unk_0; };
 extern u32 lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C, lbl_12_bss_691C;
 extern int fn_12_9594(Sig_fn_12_9594_MPVBitReader *, Sig_fn_12_9594_MPVMotionInfo *, s32 *, s32 *);
-extern u32 fn_800589BC(u32, u32, struct Sig_fn_800589BC_fn_800589BC_Arg2 *, struct Sig_fn_800589BC_fn_800589BC_Arg3 *);
+extern u32 fn_800589BC(uptr, u32, struct Sig_fn_800589BC_fn_800589BC_Arg2 *, struct Sig_fn_800589BC_fn_800589BC_Arg3 *);
 extern int MPV_GoNextDelimSj(SJ *);
 typedef u32 (*fn_12_975C_Fn0)(struct fn_12_975C_Arg1 *,u32,u32,u32);
 typedef u32 (*fn_12_975C_Fn1)(u32);

@@ -58,7 +58,7 @@ extern char lbl_12_rodata_28E0[52];
 extern char lbl_12_rodata_2718[304];
 extern int fn_12_2D888();
 extern char lbl_12_rodata_287C[52];
-extern s32 fn_12_2D58C(u32 arg0, u32 arg1);
+extern s32 fn_12_2D58C(uptr arg0, uptr arg1);
 extern char lbl_12_rodata_2914[44];
 extern s32 fn_12_3412C(Fn12_39E00_Object *object);
 extern char lbl_12_rodata_2940[44];
@@ -95,7 +95,7 @@ extern int fn_12_2AD10();
 extern char lbl_12_rodata_2C6C[40];
 extern char lbl_12_rodata_2C94[47];
 extern char lbl_12_rodata_2848[49];
-extern u32 fn_12_33874(u32 arg0);
+extern u32 fn_12_33874(uptr arg0);
 extern char lbl_12_rodata_2CC4[45];
 extern char lbl_12_rodata_2CF4[45];
 

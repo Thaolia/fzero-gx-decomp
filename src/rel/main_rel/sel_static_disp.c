@@ -857,7 +857,7 @@ extern u8 lbl_1_data_418A4__fzgx_offset_0[];
 extern u8 lbl_1_data_418BC__fzgx_offset_0[];
 extern const f32 lbl_1_rodata_88B8;
 extern const f32 lbl_1_rodata_8B98;
-extern void fn_1_14FC80(s16 arg0, u32 arg1);
+extern void fn_1_14FC80(s16 arg0, uptr arg1);
 extern void fn_1_22B10(MachineParameterRecord *, f32);
 extern void fn_1_229EC(MachineParameterRecord *, f32 *, f32 *);
 extern u32 fn_1_539CC(void *, void *, f32);
@@ -1134,7 +1134,7 @@ extern void fn_1_13ABA8(u32 arg0);
 extern u16 fn_1_A5DB0(void);
 extern u16 fn_1_A5D88(void);
 extern void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
-extern void fn_1_138144(s32 arg0, s32 arg1);
+extern void fn_1_138144(sptr arg0, s32 arg1);
 extern void fn_1_13C5EC(u8 arg0);
 extern const f32 lbl_1_rodata_8DBC;
 extern const f32 lbl_1_rodata_8DCC;
@@ -3464,7 +3464,7 @@ void fn_1_138120(void* arg0) {
 /* fzgx:begin fn_1_138144 */
 
 
-void fn_1_138144(s32 arg0, s32 arg1) {
+void fn_1_138144(sptr arg0, s32 arg1) {
     FontPkt p;
     s32 v0;
     f32 f31;

@@ -209,7 +209,7 @@ typedef struct ARQRequest {
 extern void lbl_8006DCA4();
 extern f32 fn_1_A71AC(void);
 extern void fn_8006F828(void *base, f32 *out);
-extern void fn_1_E4A38(u32 arg0, u16 arg1, u16 arg2, Cb arg3);
+extern void fn_1_E4A38(uptr arg0, u16 arg1, u16 arg2, Cb arg3);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern f32 lbl_1_rodata_67A8;
@@ -3665,7 +3665,7 @@ typedef struct {
 
 typedef void (*Cb)(void *, ...);
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
-extern void fn_1_E4A38(u32 arg0, u16 arg1, u16 arg2, Cb arg3);
+extern void fn_1_E4A38(uptr arg0, u16 arg1, u16 arg2, Cb arg3);
 extern const LocalStruct lbl_1_rodata_26F8;
 extern void fn_1_4E92C(LocalStruct *, u32, u16, u16, u32);
 extern s16 fn_1_E573C(E573CObj *self);

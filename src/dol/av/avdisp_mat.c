@@ -1256,7 +1256,7 @@ static inline u32 fn_80077BD4_entry(uptr entry) {
     return sum;
 }
 
-u32 fn_80077BD4(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_80077BD4(uptr arg0, u32 arg1, u32 arg2) {
     u32 off;
     u32 i;
     u32 total;

@@ -312,7 +312,7 @@ void ADXSJE_Start(AdxSjeHandle *encoder) {
     encoder->status = 1;
 }
 
-u32 fn_80047C08(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_80047C08(uptr arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
     u32 v2;

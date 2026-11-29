@@ -37,10 +37,10 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   what its elements hold.
 - **`ptrbases.py`** retypes `u32`/`s32` parameters and locals that serve as the base of an
   address, as in `(T *)(arg0 + 0x88)`. A parameter is changed in its definition and in every
-  prototype of the function. The function is left alone if any of its prototypes is in a
-  generated header, comes from a macro, or does not spell that parameter as a single
-  `u32`/`s32`. Most of the skipped ones are prototypes that already declare a pointer, and those
-  are counted under `conflicting_decl`.
+  prototype of the function. A prototype that already declares a pointer there is left as it
+  is, since that is the right type for a port. The function is left alone if another of its
+  prototypes is in a generated header, comes from a macro, or spells that parameter as another
+  integer or a float.
 - **`ptrreturns.py`** retypes functions declared to return `u32`/`s32` when callers cast the
   result to a pointer, or when the function returns `(uptr)p`. The change goes into every
   integer-returning declaration. Prototypes that already return a pointer are left alone, and so
@@ -99,7 +99,8 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `0fe5904` | 35 functions' return types: 293 declarations (`ptrreturns.py`) |
 | `6912e2e` | 246 struct and union fields (`ptrfields.py`) |
 | `0af448d` | `OFFSET_TO_PTR` in `stcoli.c`, by hand: its 42 uses all add pointers |
-| `ptrbases` lists commit | 37 locals declared in lists, split in place (`ptrbases.py`) |
+| `69495fe` | 37 locals declared in lists, split in place (`ptrbases.py`) |
+| `ptrbases` prototypes commit | 72 parameters whose other prototypes already say pointer: 195 declarations |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
 5,231 casts; the counts before `ptrbases.py` were 6,474):

@@ -481,7 +481,7 @@ void fn_8004AD84(Fn8004AD84 *self) {
 extern void fn_80046718(void);
 extern void fn_80046738(void);
 
-s32 fn_8004ADF4(u32 arg0) {
+s32 fn_8004ADF4(uptr arg0) {
     fn_80046738();
     *(u32 *)((u8 *)arg0 + 48) = 0;
     *(u8 *)((u8 *)arg0 + 3) = 0;
@@ -650,7 +650,7 @@ void fn_8004B0EC(Fn8004B0EC *self) {
     fn_80059AB4();
 }
 
-void fn_8004B180(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+void fn_8004B180(uptr arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     u32 v0;
     fn_80059B44();
     *(u32 *)((u8 *)arg0 + 12) = arg3;

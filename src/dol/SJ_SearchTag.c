@@ -72,7 +72,7 @@ struct fn_800589BC_Arg3 {
 };
 struct fn_800589BC_Copy8 { u32 a[2]; };
 
-u32 fn_800589BC(u32 arg0, u32 arg1, struct fn_800589BC_Arg2 *arg2, struct fn_800589BC_Arg3 *arg3) {
+u32 fn_800589BC(uptr arg0, u32 arg1, struct fn_800589BC_Arg2 *arg2, struct fn_800589BC_Arg3 *arg3) {
     u32 v0;
     u32 v1;
     *(struct fn_800589BC_Copy8 *)(uptr)arg2 = *(struct fn_800589BC_Copy8 *)arg0;

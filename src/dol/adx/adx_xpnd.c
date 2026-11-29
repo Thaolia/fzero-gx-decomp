@@ -234,7 +234,7 @@ void fn_8004E300(struct Fn8004E300 *dst, s16 *value_1, s16 *value_2) {
     dst->field_2E = value_2[1];
 }
 
-void fn_8004E324(u32 arg0, u32 arg1, u32 arg2) {
+void fn_8004E324(uptr arg0, u32 arg1, u32 arg2) {
     fn_80046D94(arg2, arg1, (short *)(arg0 + 48), (short *)(arg0 + 50));
 }
 

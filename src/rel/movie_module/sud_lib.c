@@ -1,7 +1,7 @@
 #include "types.h"
 extern char lbl_12_rodata_3C[2];
 extern char lbl_12_rodata_40[9];
-extern s32 memcmp(u32, const char *, s32);
+extern s32 memcmp(uptr, const char *, s32);
 extern char lbl_12_rodata_38[2];
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
 extern u32 lbl_12_rodata_34;

@@ -817,7 +817,7 @@ typedef struct ArchiveState {
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 
 #pragma opt_propagation off
-s32 fn_1_12A8A4(u32 arg0, void *arg1) {
+s32 fn_1_12A8A4(uptr arg0, void *arg1) {
     u8 *entries;
     sptr result;
     u8 work[12];
@@ -1305,7 +1305,7 @@ struct fn_1_12B3F8_lbl_1_bss_8B3A0 {
 };
 
 
-void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, u32 arg3, u32 arg4, s32 *arg5, s32 arg_sp0) {
+void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, uptr arg3, uptr arg4, s32 *arg5, s32 arg_sp0) {
     s16 var_r30;
 
     if ((*arg5) != -1) {

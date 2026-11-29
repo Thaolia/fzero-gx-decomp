@@ -495,7 +495,7 @@ extern char lbl_80091E98[184];
 
 
 extern char lbl_80091CEC[], lbl_80091D08[], lbl_80091D20[], lbl_80091D3C[];
-void fn_8005466C(u32 arg0, uptr arg1) {
+void fn_8005466C(uptr arg0, uptr arg1) {
     if (arg0 == 0) {
         cvfs_errfn = 0;
         cvfs_errobj = 0;
@@ -549,7 +549,7 @@ void cvFsExecServer(void) {
 typedef u32 (*fn_800547C8_Fn0)(u32, u32, u32);
 typedef u32 (*fn_800547C8_Fn1)(u32);
 
-void fn_800547C8(u32 arg0) {
+void fn_800547C8(uptr arg0) {
     if (arg0 == 0) {
         if (((uptr)cvfs_errfn) != 0) {
             ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C80, 0);

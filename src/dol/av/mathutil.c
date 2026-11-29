@@ -2367,7 +2367,7 @@ void fn_8006F900(void *arg0, Vec3 *arg1, f32 arg2) {
     }
 }
 
-void fn_8006F9A4(f32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+void fn_8006F9A4(f32 arg0, uptr arg1, uptr arg2, u32 arg3) {
     Vec4 loc_28;
     Vec4 loc_18;
     Vec4 loc_8;

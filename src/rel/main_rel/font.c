@@ -376,7 +376,7 @@ f32 fn_1_4B090(const char *text);
 s32 fn_1_4B16C(const char *text);
 s32 fn_1_4B1A0(const char *text);
 f32 fn_1_4B1D4(s32 mode, const char *str);
-void fn_1_4B83C(void *arg0, void *arg1, u32 arg2, const char *arg3);
+void fn_1_4B83C(void *arg0, void *arg1, uptr arg2, const char *arg3);
 void fn_1_4B8BC(void);
 void fn_1_4B8CC(void);
 void fn_1_4B8DC(void);
@@ -2462,7 +2462,7 @@ void fn_1_4B788(const FontPacket *pkt, const FontState *state, const FontInfo *f
 /* fzgx:end fn_1_4B788 */
 
 /* fzgx:begin fn_1_4B83C */
-void fn_1_4B83C(void *arg0, void *arg1, u32 arg2, const char *arg3) {
+void fn_1_4B83C(void *arg0, void *arg1, uptr arg2, const char *arg3) {
     u32 length;
     s32 converted;
 

@@ -206,7 +206,7 @@ void fn_800074C4(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
     }
 }
 
-void fn_800075AC(u32 arg0, u32 arg1, u32 arg2) {
+void fn_800075AC(uptr arg0, u32 arg1, u32 arg2) {
     u8 flags;
     uptr addr;
     u32 i;

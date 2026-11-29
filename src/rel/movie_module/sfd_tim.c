@@ -846,7 +846,7 @@ void fn_12_2E334(s32 value, MovieTime *time, s32 *result, s32 *out_value) {
 typedef u32 (*fn_12_2E374_Fn0)(u32, u32, u32, u32);
 
 
-void fn_12_2E374(u32 arg0, u32 arg1, u32 arg2) {
+void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
     u32 v0;
     u32 v1;
     u32 v2;

@@ -303,7 +303,7 @@ s32 ADXT_IsEndcode(u32 arg0, u32 arg1, u32 *arg2) {
     return v0;
 }
 
-s32 ADXT_IsHeader(u32 arg0, s32 arg1, s32 *arg2) {
+s32 ADXT_IsHeader(uptr arg0, s32 arg1, s32 *arg2) {
     u32 local_20;
     u32 local_1c;
     u32 local_18;

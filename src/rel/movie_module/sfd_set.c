@@ -11,7 +11,7 @@ extern int fn_12_2F1B4(u8 *base, int index);
 
 /* fzgx:begin fn_12_2D500 */
 
-s32 fn_12_2D500(u32 arg0, u32 arg1, u32 arg2) {
+s32 fn_12_2D500(u32 arg0, u32 arg1, uptr arg2) {
     uptr v0;
     u32 t0, t1;
     t0 = ((u32)fn_12_24990(arg0, arg1, arg2));
@@ -38,7 +38,7 @@ s32 fn_12_2D500(u32 arg0, u32 arg1, u32 arg2) {
 struct fn_12_2D58C_Copy64 { u32 a[16]; };
 
 
-s32 fn_12_2D58C(u32 arg0, u32 arg1) {
+s32 fn_12_2D58C(uptr arg0, uptr arg1) {
     s32 t0;
     t0 = fn_12_24990(arg0);
     if (t0 != 0) {

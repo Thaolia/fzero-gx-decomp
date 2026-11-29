@@ -742,7 +742,7 @@ extern u8 lbl_1_data_2C890__fzgx_offset_0[];
 extern u8 lbl_1_data_2C8B0__fzgx_offset_0[];
 extern u8 lbl_1_data_2C8D0__fzgx_offset_0[];
 extern int sprintf(char *s, const char *format, ...);
-extern s32 fn_1_46DC4(s32 value);
+extern s32 fn_1_46DC4(sptr value);
 extern u32 lbl_1_bss_6EA50;
 extern u32 lbl_1_bss_6EA54;
 extern s32 fn_1_45D0();

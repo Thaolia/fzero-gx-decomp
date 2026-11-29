@@ -4,7 +4,7 @@ extern void fn_8004AD84(void);
 extern void fn_8004B0EC(void *);
 extern s32 fn_8004ADF4();
 extern u32 fn_8004AC04(u32, u32);
-extern void fn_8004B180(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
+extern void fn_8004B180(uptr arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern void fn_8004B1DC(void);
 extern void fn_8004B4E0(int, int);
 extern void fn_8004A550(void *);
@@ -37,7 +37,7 @@ void fn_12_34EE4(void) {
 /* fzgx:begin fn_12_34F04 */
 /* --- rel/movie_module/fn_12_34F04.c --- */
 
-void fn_12_34F04(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+void fn_12_34F04(uptr arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     fn_8004B0EC((void *)arg0);
     fn_8004B180(arg0, arg1, arg2, arg3, arg4);
     fn_8004AC04(arg0, arg4);

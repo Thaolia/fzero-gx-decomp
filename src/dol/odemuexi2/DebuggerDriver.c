@@ -106,7 +106,7 @@ uptr lbl_801A6E28 __attribute__((aligned(8)));
 
 BOOL fn_8008FAB4(u32 count, u32 *buffer, s32 size);
 
-u32 fn_8008F6BC(u32 arg0, u32 arg1) {
+u32 fn_8008F6BC(uptr arg0, u32 arg1) {
     u32 interrupt_state;
     u32 base;
     interrupt_state = OSDisableInterrupts();

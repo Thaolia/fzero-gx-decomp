@@ -2018,8 +2018,8 @@ void fn_3_11974(void) {
 void fn_3_11994(arg0, arg1, arg2, arg3, arg_sp0)
 s16 arg0;
 s16 arg1;
-s32 arg2;
-s32 arg3;
+sptr arg2;
+sptr arg3;
 s32 arg_sp0;
 {
     s32 temp_r5;

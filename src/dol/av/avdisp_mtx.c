@@ -386,7 +386,7 @@ extern void fn_800745A4(u32, s32, s32, u32, u32, u32);
 extern void lbl_8006D758(void);
 extern void lbl_8006DB30(void);
 
-void fn_80074D88(uptr arg0, u32 arg1) {
+void fn_80074D88(uptr arg0, uptr arg1) {
     u32 v0;
     f32 *matrix;
     f32 v2;

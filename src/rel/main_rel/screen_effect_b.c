@@ -425,7 +425,7 @@ extern s32 fn_1_465D0(char *path, s32 arg1);
 extern void fn_1_14D5C(char *arg0, int arg1);
 extern void fn_1_46EA8(u32 value);
 extern void fn_1_12620(s32 arg0);
-extern s32 fn_1_46DC4(s32 value);
+extern s32 fn_1_46DC4(sptr value);
 extern u32 fn_8003526C(u32, u32);
 extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3, u32 lab_unused0);
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);

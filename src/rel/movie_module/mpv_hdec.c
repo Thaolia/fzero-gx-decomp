@@ -606,7 +606,7 @@ extern u32 fn_12_A2C4(const u8 *data);
 extern int fn_12_20170();
 extern int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length);
 extern s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie);
-extern s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, u32 arg1);
+extern s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1);
 extern int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream);
 extern void fn_12_9730(Sig_fn_12_9730_MovieModule *);
 extern void fn_12_9744(MovieState *movie);
@@ -1335,7 +1335,7 @@ extern s32 fn_12_CAB4(u32 arg0);
 extern int fn_12_20170();
 extern int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length);
 extern s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie);
-extern s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, u32 arg1);
+extern s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1);
 extern int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream);
 
 typedef struct fn_12_AE70_SJ fn_12_AE70_SJ;
@@ -1832,7 +1832,7 @@ typedef struct MovieHdrView {
 
 
 #pragma opt_lifetimes off
-s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, u32 arg1) {
+s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1) {
     u32 v5;
     uptr v0;
     u32 v2;

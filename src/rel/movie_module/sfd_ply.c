@@ -357,7 +357,7 @@ extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern void fn_12_2E42C();
 int fn_12_2E7C8(fn_12_2C0F8_SfdHandle *handle, int *seconds, int *subsecond);
 int fn_12_2EAC4(fn_12_2C0F8_SfdHandle *handle);
-extern u32 fn_12_2ADDC(u32 arg0, u32 arg1);
+extern u32 fn_12_2ADDC(uptr arg0, u32 arg1);
 extern int fn_12_332DC(int a, int b, int c, int d);
 extern int fn_12_2BE3C(MovieModule_u1 *module);
 extern int fn_12_21E94(MovieModule_u1 *module, int index);
@@ -591,7 +591,7 @@ static inline int prepare(uptr arg0) {
  *(int *)(arg0+0x4c)=1;
  return 0;
 }
-int fn_12_2B6B0(u32 arg0) {
+int fn_12_2B6B0(uptr arg0) {
  u8 loc_6C[400];
  struct fn_12_2B6B0_Copy64 loc_28;
  u32 loc_C[7];

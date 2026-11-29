@@ -2928,7 +2928,7 @@ extern void fn_1_12A2B8(u32 value);
 extern void fn_1_12A2C4(u32 value);
 extern void fn_1_12A2D0(s32 value);
 extern void fn_1_12A734(s32 idx);
-extern s32 fn_1_12A8A4(u32 arg0, void *arg1);
+extern s32 fn_1_12A8A4(uptr arg0, void *arg1);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_12AC00(void *arg0);
 extern sptr fn_1_12ADA0(void *arg0, void *arg1);

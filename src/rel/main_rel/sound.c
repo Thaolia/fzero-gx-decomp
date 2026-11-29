@@ -304,7 +304,7 @@ extern void fn_1_A116C(void);
 extern BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo);
 extern s32 DVDClose();
 extern s32 fn_800658B4(s32 arg0, u32 arg1);
-extern u32 fn_80006354(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+extern u32 fn_80006354(uptr arg0, u32 arg1, u32 arg2, u32 arg3);
 extern u32 fn_80066C14(void *, u32);
 extern char lbl_1_data_33E9C[];
 extern char lbl_1_data_33EB8[];

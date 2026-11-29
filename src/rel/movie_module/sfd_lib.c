@@ -42,7 +42,7 @@ extern const int lbl_12_rodata_C78[100];
 extern int fn_12_24D78(void);
 extern s32 fn_12_24A88(fn_12_24A88_MovieObject *object, s32 value);
 extern void fn_12_24D80(int arg0);
-extern int fn_12_2B6B0(u32 arg0);
+extern int fn_12_2B6B0(uptr arg0);
 extern void fn_12_2F19C();
 extern void fn_12_22FB4();
 extern int fn_12_2F730(void *);

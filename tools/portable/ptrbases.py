@@ -5,8 +5,9 @@ Evidence: the variable is the leftmost operand of an integer expression cast to 
 directly or through + - | & and casts: `(T *)arg0`, `(T *)(arg0 + 0x88)`, `*(u32 *)(v0 + 8)`.
   params  retyped in the definition and in every prototype of the function, in every parsed file
           and hand-written header. A function is left whole when one of its declarations is in a
-          generated header, inside a macro, or does not spell that parameter as a single
-          `u32`/`s32` (an unprototyped `f()` declaration has no parameter and is fine).
+          generated header, inside a macro, or spells that parameter as another integer or
+          float type. A prototype that already declares a pointer there is left as it is, as
+          ptrreturns.py does (an unprototyped `f()` declaration has no parameter and is fine).
   locals  function-scope variables. In a one-line list the declaration is split in place, in
           order: `u32 a, b, c;` with evidence for b becomes `u32 a; uptr b; u32 c;`.
 Under MWCC uptr/sptr are the very types u32/s32 are (include/types.h), so retail codegen cannot
@@ -26,6 +27,7 @@ from _clang import K, ROOT, declares_alone, generated_header, rel, scan, source_
 REPL = {"u32": "uptr", "s32": "sptr"}
 QUALS = {"const", "volatile", "register"}
 NARROW = {ci.TypeKind.UINT, ci.TypeKind.INT}      # 32-bit on LP64; long is already uptr/sptr
+POINTERS = {ci.TypeKind.POINTER, ci.TypeKind.BLOCKPOINTER}
 
 
 def leaf(e):
@@ -122,7 +124,8 @@ def walk_file(tu, f):
         if c.kind == K.FUNCTION_DECL and "params" in PHASES:
             r = rel(c.location.file.name)
             decls[c.get_usr()][(r, c.location.line, c.location.column)] = [
-                (plain(type_token(a)), a.type.spelling) for a in c.get_arguments()]
+                (plain(type_token(a)), a.type.spelling, a.type.get_canonical().kind in POINTERS)
+                for a in c.get_arguments()]
             continue
         if c.kind != K.CSTYLE_CAST_EXPR or f not in EVIDENCE_FILES:
             continue
@@ -187,10 +190,15 @@ def main():
         for (r, line, col), args in decls.get(usr, {}).items():
             if not args:
                 continue                     # `f()` / `f(void)`: no parameter to change
-            if i >= len(args) or not editable(r):
-                plan, why = None, "param-skipped-generated-or-arity"
+            if i >= len(args):
+                plan, why = None, "param-skipped-arity"
                 break
-            tok, spelled = args[i]
+            tok, spelled, pointer = args[i]
+            if pointer:
+                continue                     # a prototype that already says pointer is right
+            if not editable(r):
+                plan, why = None, "param-skipped-generated"
+                break
             if tok is None or macro_line(r, tok[1]):
                 plan, why = None, f"param-skipped-spelled:{spelled}"
                 break

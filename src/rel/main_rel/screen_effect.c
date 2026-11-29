@@ -1917,7 +1917,7 @@ extern void fn_1_769FC(u32 *, u8);
 extern void fn_1_76A94(struct fn_1_76A94_Obj *, u8);
 extern void fn_1_76DBC(void);
 
-u8 fn_1_76504(sptr kind, s32 arg1, s32 flag) {
+u8 fn_1_76504(sptr kind, sptr arg1, s32 flag) {
     u8 *data = (u8 *)&lbl_1_data_1D960;
     fn_1_76504_Effect *effect;
     u8 i;

@@ -4361,7 +4361,7 @@ void fn_1_80F80(u32 *p, s16 idx, s16 mask);
 void fn_1_810E4(u32 arg0);
 void fn_1_81164(Car *car, s16 from, s16 to);
 void fn_1_81408(Car *car, u8 fromMask, u8 toMask);
-s8 fn_1_816E8(u32 base, s8 index);
+s8 fn_1_816E8(uptr base, s8 index);
 s32 fn_1_8171C(s32 value);
 void fn_1_8176C(u32 value);
 void fn_1_81778(void);
@@ -4443,7 +4443,7 @@ f32 fn_1_86A2C(CarBody *car);
 f32 fn_1_86A2C_old(void * arg0);
 void fn_1_86E08(CarBody *car);
 void fn_1_87074(void);
-void fn_1_870BC(Car *car, s8 a, s32 b, s16 c, u8 d, f32 x);
+void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x);
 void fn_1_87238(Car *car, s8 index, f32 f1);
 void fn_1_87448(Car *self, Fn1_87448_Arg1 *arg1, s8 arg2, int flag, f32 f);
 void fn_1_875B4(Car *self, Fn1_87448_Arg1 *arg1, s8 arg2, f32 value);
@@ -6510,7 +6510,7 @@ static s8 lbl_1_bss_6D84A = 0;
 static u8 lbl_1_bss_6D84B = 0;
 static u8 lbl_1_bss_6D84C = 0;
 
-s8 fn_1_816E8(u32 base, s8 index) {
+s8 fn_1_816E8(uptr base, s8 index) {
     if (base == 0) {
         /* shared failure block is required by the retail control flow */
         goto fail;
@@ -9180,7 +9180,7 @@ void fn_1_87074(void) {
 /* fzgx:end fn_1_87074 */
 
 /* fzgx:begin fn_1_870BC */
-void fn_1_870BC(Car *car, s8 a, s32 b, s16 c, u8 d, f32 x)
+void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x)
 {
     s32 i;
     s8 signed_a = a;

@@ -332,7 +332,7 @@ extern u32 fn_12_68C(u32, u32);
 extern u32 fn_12_6B8(u32, u32);
 extern void fn_12_8B4(void *, void *, void *);
 extern u32 fn_12_307C(void);
-extern void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2);
+extern void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2);
 extern int fn_12_34DC(void *alpha);
 extern void fn_12_34E4(void *arg0, void *arg1, void *arg2);
 extern void fn_12_3508(void *alpha, s32 adjustment, void *table);
@@ -840,7 +840,7 @@ void fn_12_132C(void *arg0, void *arg1, void *arg2) {
 /* fzgx:end fn_12_132C */
 
 /* fzgx:begin fn_12_13D0 */
-void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, u32 arg2) {
+void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
     u32 v0;
     u32 v1;
     s32 v2;

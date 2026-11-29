@@ -710,7 +710,7 @@ void fn_80023284(fn_80023284_Work *work, u8 *src) {
     OSRestoreInterrupts(old);
 }
 
-void fn_80023394(u32 arg0, u32 arg1) {
+void fn_80023394(uptr arg0, uptr arg1) {
     BOOL level;
     u32 *v0;
     u32 *v1;

@@ -4332,7 +4332,7 @@ void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
 s32 fn_1_2BF8C(uptr arg0);
-u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2);
+u32 fn_1_2C688(uptr arg0, u32 arg1, u32 arg2);
 
 /* fzgx:begin fn_1_2277C */
 /* 0x5c */
@@ -9208,7 +9208,7 @@ s32 fn_1_2BF8C(uptr arg0) {
 /* fzgx:end fn_1_2BF8C */
 
 /* fzgx:begin fn_1_2C688 */
-u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_1_2C688(uptr arg0, u32 arg1, u32 arg2) {
     uptr v1;
     s32 v0;
     uptr v2;

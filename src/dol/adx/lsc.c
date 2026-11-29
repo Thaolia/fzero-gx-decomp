@@ -484,7 +484,7 @@ s32 fn_80056E9C(LSCObject_u1 *lsc, const char *filename, void *directory, s32 of
     return stream_id;
 }
 
-void fn_800570DC(u32 arg0, u32 arg1) {
+void fn_800570DC(uptr arg0, uptr arg1) {
     fn_80056E9C((void *)arg0, (void *)arg1, 0, 0, (0x100000 - 1));
 }
 
@@ -499,7 +499,7 @@ void fn_8005710C(Fn8005710CObject *object, int value) {
 
 extern u32 memset(u32, u32, u32);
 
-u32 fn_80057114(u32 arg0) {
+u32 fn_80057114(uptr arg0) {
     uptr v0;
     u32 t0, t1, t2, t3;
     v0 = arg0;

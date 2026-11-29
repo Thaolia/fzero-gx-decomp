@@ -177,7 +177,7 @@ extern void fn_1_A266C(void);
 extern void fn_1_A2D84(u32);
 extern void fn_1_41A8(void);
 extern void fn_1_6400(void);
-extern void fn_1_46DC4(s32);
+extern void fn_1_46DC4(sptr);
 extern void fn_8004BF0C(void *, u32);
 extern void ADXT_Stop(void *);
 extern void fn_1_A0AA4(void);

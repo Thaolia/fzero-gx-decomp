@@ -744,7 +744,7 @@ extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern u32 lbl_801A66A0[];
 extern u32 lbl_801A6D00[];
-extern void fn_1_870BC(Car *car, s8 a, s32 b, s16 c, u8 d, f32 x);
+extern void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x);
 extern u32 lbl_1_data_1E5C0;
 extern u32 mathutil_mtxA_rotate_x(u32);
 extern u32 mathutil_mtxA_rotate_y(u32);
@@ -40818,7 +40818,7 @@ struct fn_16_69B8_lbl_1_bss_8B614 {
 extern struct fn_16_69B8_lbl_1_bss_8B614 lbl_1_bss_8B614;
 extern struct fn_16_69B8_lbl_801A6D00 lbl_801A6D00;
 extern f32 fn_16_6834(s16);
-extern u32 fn_1_870BC(u32, u32, u32, u32, u32, f32);
+extern u32 fn_1_870BC(u32, u32, uptr, u32, u32, f32);
 extern u8 lbl_16_bss_220[];
 extern u32 lbl_1_data_1E5C0;
 extern u32 mathutil_mtxA_rotate_x(u32);

@@ -380,7 +380,7 @@ extern void MWSST_Pause(MwsStHandle *handle, int paused);
 extern void fn_12_34E90();
 extern u32 fn_12_34FD0();
 extern void fn_12_34EE4();
-extern void fn_12_34F04(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
+extern void fn_12_34F04(uptr arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern int fn_12_23280(void *arg0);
 extern void fn_12_39A18(fn_12_3AE84_MwsPlayer *player);
 extern void mwSfdPause(MwsPlayer *player, int paused);

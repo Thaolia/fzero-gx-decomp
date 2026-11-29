@@ -252,7 +252,7 @@ void fn_12_23120(void *arg0, int arg1) {
 /* fzgx:begin fn_12_231A0 */
 /* --- rel/movie_module/fn_12_231A0.c --- */
 
-s32 fn_12_231A0(u32 arg0) {
+s32 fn_12_231A0(uptr arg0) {
     u32 v0;
     if ((s32)fn_12_2D73C( (u8 *)(u32)(arg0), 49) != 0 || (s32)fn_12_2D73C( (u8 *)(u32)(arg0), 57) != 0) {
     v0 = 1;
@@ -278,7 +278,7 @@ s32 fn_12_231F8(uptr arg0) {
 
 /* fzgx:begin fn_12_23250 */
 /* --- rel/movie_module/fn_12_23250.c --- */
-u32 fn_12_23250(u32 arg0) {
+u32 fn_12_23250(uptr arg0) {
     u32 t0;
     t0 = fn_12_2D73C( (u8 *)(u32)(arg0), 49);
     return ((u32)((-t0) | t0) >> 31);
