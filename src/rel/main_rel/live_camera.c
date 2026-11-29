@@ -830,6 +830,439 @@ typedef struct {
     u8 pad_5E[0x6];
     u16 unk_64;
 } fn_1_103B0_LiveCamState;
+
+typedef struct {
+    u8 unk_0;
+    u8 pad_1;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    u16 unk_8;
+    u8 pad_A[0x2];
+    u32 unk_C;
+    u16 unk_10;
+    s16 unk_12;
+    s16 unk_14;
+    u8 pad_16[0x2];
+    u32 unk_18;
+    u8 pad_1C[0x48];
+    u16 unk_64;
+} Sig_fn_1_101D0_Fn_1_101D0_State;
+
+typedef struct fn_1_E174_2_Sig_ADXT_Stop_SJ fn_1_E174_2_Sig_ADXT_Stop_SJ;
+
+typedef struct fn_1_E174_2_Sig_ADXT_Stop_SJCK {
+    unsigned char *data;
+    int len;
+} fn_1_E174_2_Sig_ADXT_Stop_SJCK;
+
+typedef struct fn_1_E174_2_Sig_ADXT_Stop_SJInterface fn_1_E174_2_Sig_ADXT_Stop_SJInterface;
+
+struct fn_1_E174_2_Sig_ADXT_Stop_SJInterface {
+    void *reserved[3];
+    void (*destroy)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj);
+    const void *(*get_uuid)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj);
+    void (*reset)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj);
+    void (*get_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_E174_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*unget_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_E174_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*put_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_E174_2_Sig_ADXT_Stop_SJCK *chunk);
+    int (*get_num_data)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel);
+    int (*is_get_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
+    void (*entry_error_func)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
+};
+
+struct fn_1_E174_2_Sig_ADXT_Stop_SJ {
+    const fn_1_E174_2_Sig_ADXT_Stop_SJInterface *interface;
+};
+
+typedef struct fn_1_E174_2_Sig_ADXT_Stop_ADXTHandle {
+    s8 used;
+    s8 status;
+    s8 stream_type;
+    s8 maximum_channels;
+    Sig_ADXT_Stop_AdxSjdHandle *decoder;
+    Sig_ADXT_Stop_ADXStream *stream;
+    Sig_ADXT_Stop_AXRNAHandle *rna;
+    fn_1_E174_2_Sig_ADXT_Stop_SJ *stream_sj;
+    fn_1_E174_2_Sig_ADXT_Stop_SJ *input_sj;
+    fn_1_E174_2_Sig_ADXT_Stop_SJ *output_sj[2];
+    u8 *input_buffer;
+    s32 input_buffer_size;
+    s32 input_extra_size;
+    u8 *output_buffer;
+    s32 output_buffer_size;
+    s32 output_buffer_distance;
+    s32 server_frequency;
+    s16 stream_buffer_sectors;
+    s16 minimum_buffer_sectors;
+    s16 output_volume;
+    s16 output_pan[2];
+    s16 field_46;
+    s32 maximum_decode_samples;
+    s32 loop_count;
+    s32 link_data_length;
+    s32 field_54;
+    s32 field_58;
+    s32 field_5C;
+    s16 error_code;
+    u8 reserved_62[2];
+    s32 field_64;
+    s16 field_68;
+    s16 field_6A;
+    s8 stream_loop_enabled;
+    s8 auto_receiver;
+    u8 reserved_6E[2];
+    s8 suppress_playback;
+    s8 decoder_ready;
+    s8 paused;
+    u8 reserved_73;
+    Sig_ADXT_Stop_ADX_AMP *amplifier;
+    fn_1_E174_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
+    fn_1_E174_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
+    s32 time_offset;
+    s32 eos_sector;
+    s32 loop_sample_count;
+    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
+    s8 link_enabled;
+    u8 reserved_99[3];
+    u32 playback_time;
+    s32 playback_start_vsync;
+    s32 linked_decoded_samples;
+    s8 pending_stream_start;
+    u8 reserved_A9[3];
+    u8 *work_end;
+    const char *pending_filename;
+    void *pending_directory;
+    s32 pending_file_offset;
+    s32 pending_file_sectors;
+} fn_1_E174_2_Sig_ADXT_Stop_ADXTHandle;
+
+typedef struct fn_1_EBE4_2_Sig_ADXT_Stop_SJ fn_1_EBE4_2_Sig_ADXT_Stop_SJ;
+
+typedef struct {
+    unsigned char *data;
+    int len;
+} fn_1_EBE4_2_Sig_ADXT_Stop_SJCK;
+
+typedef struct fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface;
+
+struct fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface {
+    void *reserved[3];
+    void (*destroy)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj);
+    const void *(*get_uuid)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj);
+    void (*reset)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj);
+    void (*get_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_EBE4_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*unget_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EBE4_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*put_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EBE4_2_Sig_ADXT_Stop_SJCK *chunk);
+    int (*get_num_data)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel);
+    int (*is_get_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
+    void (*entry_error_func)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
+};
+
+struct fn_1_EBE4_2_Sig_ADXT_Stop_SJ {
+    const fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface *interface;
+};
+
+typedef struct fn_1_EBE4_2_Sig_ADXT_Stop_ADXTHandle {
+    s8 used;
+    s8 status;
+    s8 stream_type;
+    s8 maximum_channels;
+    Sig_ADXT_Stop_AdxSjdHandle *decoder;
+    Sig_ADXT_Stop_ADXStream *stream;
+    Sig_ADXT_Stop_AXRNAHandle *rna;
+    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *stream_sj;
+    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *input_sj;
+    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *output_sj[2];
+    u8 *input_buffer;
+    s32 input_buffer_size;
+    s32 input_extra_size;
+    u8 *output_buffer;
+    s32 output_buffer_size;
+    s32 output_buffer_distance;
+    s32 server_frequency;
+    s16 stream_buffer_sectors;
+    s16 minimum_buffer_sectors;
+    s16 output_volume;
+    s16 output_pan[2];
+    s16 field_46;
+    s32 maximum_decode_samples;
+    s32 loop_count;
+    s32 link_data_length;
+    s32 field_54;
+    s32 field_58;
+    s32 field_5C;
+    s16 error_code;
+    u8 reserved_62[2];
+    s32 field_64;
+    s16 field_68;
+    s16 field_6A;
+    s8 stream_loop_enabled;
+    s8 auto_receiver;
+    u8 reserved_6E[2];
+    s8 suppress_playback;
+    s8 decoder_ready;
+    s8 paused;
+    u8 reserved_73;
+    Sig_ADXT_Stop_ADX_AMP *amplifier;
+    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
+    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
+    s32 time_offset;
+    s32 eos_sector;
+    s32 loop_sample_count;
+    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
+    s8 link_enabled;
+    u8 reserved_99[3];
+    u32 playback_time;
+    s32 playback_start_vsync;
+    s32 linked_decoded_samples;
+    s8 pending_stream_start;
+    u8 reserved_A9[3];
+    u8 *work_end;
+    const char *pending_filename;
+    void *pending_directory;
+    s32 pending_file_offset;
+    s32 pending_file_sectors;
+} fn_1_EBE4_2_Sig_ADXT_Stop_ADXTHandle;
+
+typedef struct fn_1_103B0_2_Sig_ADXT_Stop_SJ fn_1_103B0_2_Sig_ADXT_Stop_SJ;
+
+typedef struct fn_1_103B0_2_Sig_ADXT_Stop_SJCK {
+    unsigned char *data;
+    int len;
+} fn_1_103B0_2_Sig_ADXT_Stop_SJCK;
+
+typedef struct fn_1_103B0_2_Sig_ADXT_Stop_SJInterface fn_1_103B0_2_Sig_ADXT_Stop_SJInterface;
+
+struct fn_1_103B0_2_Sig_ADXT_Stop_SJInterface {
+    void *reserved[3];
+    void (*destroy)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj);
+    const void *(*get_uuid)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj);
+    void (*reset)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj);
+    void (*get_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_103B0_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*unget_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_103B0_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*put_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_103B0_2_Sig_ADXT_Stop_SJCK *chunk);
+    int (*get_num_data)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel);
+    int (*is_get_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
+    void (*entry_error_func)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
+};
+
+struct fn_1_103B0_2_Sig_ADXT_Stop_SJ {
+    const fn_1_103B0_2_Sig_ADXT_Stop_SJInterface *interface;
+};
+
+typedef struct fn_1_103B0_2_Sig_ADXT_Stop_ADXTHandle {
+    s8 used;
+    s8 status;
+    s8 stream_type;
+    s8 maximum_channels;
+    Sig_ADXT_Stop_AdxSjdHandle *decoder;
+    Sig_ADXT_Stop_ADXStream *stream;
+    Sig_ADXT_Stop_AXRNAHandle *rna;
+    fn_1_103B0_2_Sig_ADXT_Stop_SJ *stream_sj;
+    fn_1_103B0_2_Sig_ADXT_Stop_SJ *input_sj;
+    fn_1_103B0_2_Sig_ADXT_Stop_SJ *output_sj[2];
+    u8 *input_buffer;
+    s32 input_buffer_size;
+    s32 input_extra_size;
+    u8 *output_buffer;
+    s32 output_buffer_size;
+    s32 output_buffer_distance;
+    s32 server_frequency;
+    s16 stream_buffer_sectors;
+    s16 minimum_buffer_sectors;
+    s16 output_volume;
+    s16 output_pan[2];
+    s16 field_46;
+    s32 maximum_decode_samples;
+    s32 loop_count;
+    s32 link_data_length;
+    s32 field_54;
+    s32 field_58;
+    s32 field_5C;
+    s16 error_code;
+    u8 reserved_62[2];
+    s32 field_64;
+    s16 field_68;
+    s16 field_6A;
+    s8 stream_loop_enabled;
+    s8 auto_receiver;
+    u8 reserved_6E[2];
+    s8 suppress_playback;
+    s8 decoder_ready;
+    s8 paused;
+    u8 reserved_73;
+    Sig_ADXT_Stop_ADX_AMP *amplifier;
+    fn_1_103B0_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
+    fn_1_103B0_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
+    s32 time_offset;
+    s32 eos_sector;
+    s32 loop_sample_count;
+    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
+    s8 link_enabled;
+    u8 reserved_99[3];
+    u32 playback_time;
+    s32 playback_start_vsync;
+    s32 linked_decoded_samples;
+    s8 pending_stream_start;
+    u8 reserved_A9[3];
+    u8 *work_end;
+    const char *pending_filename;
+    void *pending_directory;
+    s32 pending_file_offset;
+    s32 pending_file_sectors;
+} fn_1_103B0_2_Sig_ADXT_Stop_ADXTHandle;
+
+typedef struct fn_1_12B88_2_Sig_ADXT_Stop_SJ fn_1_12B88_2_Sig_ADXT_Stop_SJ;
+
+typedef struct fn_1_12B88_2_Sig_ADXT_Stop_SJCK {
+    unsigned char *data;
+    int len;
+} fn_1_12B88_2_Sig_ADXT_Stop_SJCK;
+
+typedef struct fn_1_12B88_2_Sig_ADXT_Stop_SJInterface fn_1_12B88_2_Sig_ADXT_Stop_SJInterface;
+
+struct fn_1_12B88_2_Sig_ADXT_Stop_SJInterface {
+    void *reserved[3];
+    void (*destroy)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj);
+    const void *(*get_uuid)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj);
+    void (*reset)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj);
+    void (*get_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_12B88_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*unget_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_12B88_2_Sig_ADXT_Stop_SJCK *chunk);
+    void (*put_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_12B88_2_Sig_ADXT_Stop_SJCK *chunk);
+    int (*get_num_data)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel);
+    int (*is_get_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
+    void (*entry_error_func)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
+};
+
+struct fn_1_12B88_2_Sig_ADXT_Stop_SJ {
+    const fn_1_12B88_2_Sig_ADXT_Stop_SJInterface *interface;
+};
+
+typedef struct fn_1_12B88_2_Sig_ADXT_Stop_ADXTHandle {
+    s8 used;
+    s8 status;
+    s8 stream_type;
+    s8 maximum_channels;
+    Sig_ADXT_Stop_AdxSjdHandle *decoder;
+    Sig_ADXT_Stop_ADXStream *stream;
+    Sig_ADXT_Stop_AXRNAHandle *rna;
+    fn_1_12B88_2_Sig_ADXT_Stop_SJ *stream_sj;
+    fn_1_12B88_2_Sig_ADXT_Stop_SJ *input_sj;
+    fn_1_12B88_2_Sig_ADXT_Stop_SJ *output_sj[2];
+    u8 *input_buffer;
+    s32 input_buffer_size;
+    s32 input_extra_size;
+    u8 *output_buffer;
+    s32 output_buffer_size;
+    s32 output_buffer_distance;
+    s32 server_frequency;
+    s16 stream_buffer_sectors;
+    s16 minimum_buffer_sectors;
+    s16 output_volume;
+    s16 output_pan[2];
+    s16 field_46;
+    s32 maximum_decode_samples;
+    s32 loop_count;
+    s32 link_data_length;
+    s32 field_54;
+    s32 field_58;
+    s32 field_5C;
+    s16 error_code;
+    u8 reserved_62[2];
+    s32 field_64;
+    s16 field_68;
+    s16 field_6A;
+    s8 stream_loop_enabled;
+    s8 auto_receiver;
+    u8 reserved_6E[2];
+    s8 suppress_playback;
+    s8 decoder_ready;
+    s8 paused;
+    u8 reserved_73;
+    Sig_ADXT_Stop_ADX_AMP *amplifier;
+    fn_1_12B88_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
+    fn_1_12B88_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
+    s32 time_offset;
+    s32 eos_sector;
+    s32 loop_sample_count;
+    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
+    s8 link_enabled;
+    u8 reserved_99[3];
+    u32 playback_time;
+    s32 playback_start_vsync;
+    s32 linked_decoded_samples;
+    s8 pending_stream_start;
+    u8 reserved_A9[3];
+    u8 *work_end;
+    const char *pending_filename;
+    void *pending_directory;
+    s32 pending_file_offset;
+    s32 pending_file_sectors;
+} fn_1_12B88_2_Sig_ADXT_Stop_ADXTHandle;
+
+typedef struct {
+    u8 unk_0;
+    u8 pad_1[3];
+    s16 unk_4;
+    s16 unk_6;
+    u8 pad_8[0xC];
+    s16 unk_14;
+    u8 pad_16[6];
+    u8 unk_1C[0x18];
+    V3 unk_34;
+    u8 pad_40[0x18];
+    f32 unk_58;
+    u8 pad_5C[0xC];
+    s16 unk_68;
+    u8 pad_6A[4];
+    s16 unk_6E;
+    V3 unk_70;
+    u8 unk_7C[0x40];
+} Cam;
+
+typedef struct {
+    u8 unk_0;
+    u8 pad_1[0x3];
+    s16 unk_4;
+    u8 pad_6[0xE];
+    s16 unk_14;
+    u8 pad_16[0x6];
+    fn_1_103B0_LiveCamVec pos;
+    u8 pad_28[0x24];
+    fn_1_103B0_LiveCamVec target;
+    f32 fov;
+    s16 roll;
+    u8 pad_5E[0x6];
+    u16 unk_64;
+} LiveCamState;
+extern void OSPanic(const char *file, int line, const char *msg, ...);
+extern u32 fn_80008E30(u32);
+extern u8 lbl_1_bss_17B4[12];
+extern char *strcpy(char *dst, const char *src);
+extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
+extern u8 lbl_1_bss_1810[8984];
+extern void fn_8000659C(void);
+extern u32 OSIsThreadTerminated(u8 *);
+extern void fn_1_6DD0(u8 index);
+extern u32 * fn_1_1289C(u32 *);
+extern int fn_1_4C10(void);
+extern s32 fn_1_40BB4(void);
+extern u32 fn_1_F2F34(void);
+extern u32 fn_1_F45A4(void);
+extern u32 fn_1_F4594(void);
+extern const struct fn_1_107B8_lbl_1_rodata_4E0 lbl_1_rodata_4E0;
+extern f32 lbl_1_bss_1160[403];
+extern s8 fn_1_5370(s8 arg0, s32 arg1);
+extern f32 lbl_1_rodata_4F4[19];
+extern const f64 lbl_1_rodata_548[2];
+extern u32 lbl_801A63C0;
+extern void fn_1_8636C(int index, void *arg);
+extern void fn_1_862A8(int, V3 *);
+extern void lbl_8006DC6C(void *);
+extern void lbl_8006E1B0(void *, void *);
+extern s32 lbl_8006D24C(f32, f32);
+extern int sprintf(char *s, const char *format, ...);
 extern void *fn_1_86254(int index);
 extern s8 fn_1_86624(void);
 extern void fn_1_8A0C(s16 index);
@@ -838,17 +1271,13 @@ extern u32 fn_1_864E8(int index);
 extern void camera_set_selected_value(u8 value);
 extern void camera_set_result(s16 value);
 extern void *memset(void *, int, u32);
-extern int sprintf(char *s, const char *format, ...);
 extern s8 fn_1_A5DC4(void);
 extern s32 fn_1_F7BE4(s16 arg0);
 extern u8 fn_1_F8CF0(s32 shift);
-extern const struct fn_1_107B8_lbl_1_rodata_4E0 lbl_1_rodata_4E0;
 extern char *lbl_1_data_212A8[45];
 extern void fn_1_A1588(void *h, u8 track);
 extern void fn_1_A1964(u8 arg);
 extern void fn_1_A1CE8(u32 arg0);
-extern u32 fn_1_F2F34(void);
-extern s32 fn_1_40BB4(void);
 extern void fn_1_A2D84(u32 arg0);
 extern void fn_1_49410(void);
 extern void fn_1_4954C(f32 value);
@@ -864,34 +1293,9 @@ extern u16 fn_1_48690(u32 unused);
 extern u16 fn_1_486C4(u32 value);
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
 extern const FontDrawPacket lbl_1_rodata_26F8;
-extern f32 lbl_1_rodata_4F4[19];
 extern s16 fn_1_7B054(void);
 extern void fn_1_10138();
 extern void fn_1_8840(void);
-extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_107B8(fn_1_107B8_Sig_fn_1_101D0_Fn_1_101D0_State *cam);
-extern void fn_1_862D4(int index, Vec3 *out);
-extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);
-extern void fn_8006E2B0(void *, Vec3 *);
-extern u8 fn_1_A5848(void);
-extern u8 lbl_1_bss_17C0;
-extern void fn_1_101D0(Fn_1_101D0_State *self);
-extern void fn_1_FCB0();
-extern void fn_1_A5858(u8 value);
-extern s32 camera_get_state(void);
-extern uptr fn_1_8627C(s32 index);
-extern u32 fn_1_584AC(void);
-extern void fn_1_FB50(fn_1_FB50_LiveCamera *camera);
-extern void lbl_8006DD14(void *, void *);
-extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2);
-extern void lbl_8006DB74(void *);
-extern void fn_8006F4E0(s16 *arg0);
-extern void fn_1_549F4(void *, void *, f32, f32, f32, f32);
-extern void fn_1_54DCC(u8 *data);
 extern void fn_1_E688(f32 alpha);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_A8F40(u8 arg0);
@@ -901,9 +1305,10 @@ extern void fn_1_52070(u32 value);
 extern void fn_1_4966C(f32 value1, f32 value2);
 extern void fn_1_520CC(void);
 extern void fn_1_1138C(fn_1_1138C_Cam *c);
-extern void fn_1_11748(fn_1_11748_Cam *c);
+extern void fn_1_11748(Cam *c);
 extern void fn_1_11ABC(fn_1_11ABC_LiveCamera *camera);
 extern void fn_1_11E98(Cam11E98 *cam);
+extern void fn_1_107B8(fn_1_107B8_Sig_fn_1_101D0_Fn_1_101D0_State *cam);
 extern void fn_1_10268(Camera_1_10268 *arg);
 extern void fn_1_DA34(void);
 extern void fn_1_11544(LiveCam *cam);
@@ -911,60 +1316,61 @@ extern void fn_1_1189C(LcState *state);
 extern void fn_1_11C08(fn_1_11C08_Camera *cam);
 extern void fn_1_1212C(Lc1212C *cam);
 extern void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam);
-extern void fn_1_103B0(fn_1_103B0_LiveCamState *cam);
+extern void fn_1_103B0(LiveCamState *cam);
+extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
+extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
+extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
+extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
 extern u8 fn_1_3F1F8(void);
 extern uptr fn_1_4630();
 extern void fn_80006E10(const char *path);
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern u32 lbl_1_bss_F5C;
+extern void fn_1_862D4(int index, Vec3 *out);
+extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);
+extern void fn_8006E2B0(void *, Vec3 *);
 extern const f64 lbl_1_rodata_580;
 extern const f64 lbl_1_rodata_588;
-extern const f64 lbl_1_rodata_558[5];
-extern u32 fn_80008E30(u32);
-extern u32 lbl_801A63C0;
-extern s8 fn_1_5370(s8 arg0, s32 arg1);
+extern u32 lbl_1_bss_F5C;
+extern s32 camera_get_state(void);
 extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);
-extern void fn_1_8636C(int index, void *arg);
-extern void fn_1_862A8(int, V3 *);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern int fn_1_4C10(void);
-extern u32 fn_1_F45A4(void);
-extern u32 fn_1_F4594(void);
-extern void fn_1_6DD0(u8 index);
-extern f32 lbl_1_bss_1160[403];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u8 lbl_1_bss_17B4[12];
-extern char *strcpy(char *dst, const char *src);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
-extern u8 lbl_1_bss_1810[8984];
-extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
-extern u32 *fn_1_1289C(u32 *raw_args);
-extern const f64 lbl_1_rodata_548[2];
-extern s32 lbl_8006D24C(f32, f32);
+extern f32 lbl_1_bss_17F0;
+extern f32 lbl_1_bss_17F4;
+extern void fn_1_8645C(int index, void *arg);
+extern void lbl_8006DBAC(void *);
+extern void lbl_8006DB74(void *);
+extern void fn_8006FA24(void *, void *, void *, f32);
+extern void lbl_8006E1F0(f32 *, f32, f32, f32);
+extern u8 fn_1_1350C(void *arg0, u8 *arg1);
+extern u8 fn_1_A5848(void);
+extern u8 lbl_1_bss_17C0;
+extern void fn_1_101D0(Fn_1_101D0_State *self);
+extern void fn_1_FCB0();
+extern void fn_1_A5858(u8 value);
+extern uptr fn_1_8627C(s32 index);
+extern u32 fn_1_584AC(void);
+extern void fn_1_FB50(fn_1_FB50_LiveCamera *camera);
+extern void lbl_8006DD14(void *, void *);
+extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
+extern void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2);
+extern void fn_8006F4E0(s16 *arg0);
+extern void fn_1_549F4(void *, void *, f32, f32, f32, f32);
+extern void fn_1_54DCC(u8 *data);
+extern const f64 lbl_1_rodata_558[5];
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006D5F0(Vec3 *, Vec3 *, f32);
 extern void live_camera_set_shake(s32 value, const f32 *delta);
 extern const f64 lbl_1_rodata_540;
 extern const f32 lbl_1_rodata_608[13];
 extern const f32 lbl_1_rodata_604;
-extern f32 lbl_1_bss_17F0;
-extern f32 lbl_1_bss_17F4;
-extern void fn_1_8645C(int index, void *arg);
-extern void lbl_8006DBAC(void *);
-extern void fn_8006FA24(void *, void *, void *, f32);
-extern void lbl_8006E1F0(f32 *, f32, f32, f32);
 extern Cam11E98Vec lbl_1_rodata_63C;
 extern void fn_8006ED0C(Vec3 *arg0, Vec3 *arg1, s16 *arg2);
 extern void mathutil_mtxA_rotate_y(s16);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void lbl_8006D7DC(Lc1212CVec *);
-extern u8 fn_1_1350C(void *arg0, u8 *arg1);
 
 /* fzgx:begin fn_1_DA34 noprologue */
 #include "types.h"
@@ -3028,9 +3434,6 @@ void fn_1_FA84(void) {
 /* fzgx:end fn_1_FA84 */
 
 /* fzgx:begin fn_1_FB50 */
-
-
-
 void fn_1_FB50(fn_1_FB50_LiveCamera *camera) {
     f64 product;
     f64 damping;
@@ -3067,8 +3470,6 @@ void fn_1_FB50(fn_1_FB50_LiveCamera *camera) {
 /* fzgx:end fn_1_FB50 */
 
 /* fzgx:begin fn_1_FCB0 */
-
-
 void fn_1_FCB0(arg0, arg1)
 fn_1_FCB0_Sig_fn_1_101D0_Fn_1_101D0_State * arg0;
 f32 arg1;
@@ -3215,8 +3616,6 @@ u32 fn_1_101C0(void) {
 /* fzgx:end fn_1_101C0 */
 
 /* fzgx:begin fn_1_101D0 */
-
-
 void fn_1_101D0(Fn_1_101D0_State *self) {
     Obj_1_bss_17C4_At0 *base;
     u32 count;
@@ -3242,7 +3641,6 @@ void fn_1_101D0(Fn_1_101D0_State *self) {
 /* fzgx:end fn_1_101D0 */
 
 /* fzgx:begin fn_1_10268 */
-
 typedef struct {
     f32 unk_0;
     f32 unk_4;
@@ -4290,8 +4688,6 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
 /* fzgx:end fn_1_10AF0 */
 
 /* fzgx:begin fn_1_1138C */
-
-
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 22 disassembly lines (live_camera/fn_1_1138C.c) */
 #pragma opt_propagation off
 static inline void fn_1_1138C_read_pointer(fn_1_1138C_Cam *c, Obj_1_data_4754 *base, s32 index)
@@ -4699,7 +5095,6 @@ void fn_1_11ABC(fn_1_11ABC_LiveCamera *camera) {
 /* fzgx:end fn_1_11ABC */
 
 /* fzgx:begin fn_1_11C08 */
-
 /* local view of the live camera record, fields as this function uses them */
 
 

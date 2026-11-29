@@ -26,37 +26,6 @@ typedef struct { u8 pad_0[0x4]; f32 unk_4; u32 unk_8; f32 unk_C; } Bss_104C;
 
 typedef struct { u8 r, g, b, a; } fn_1_CC5C_Color;
 extern f32 lbl_8006D0B4(f32);
-extern void fn_1_C770(void);
-extern void fn_8006EDBC(Vec3f *, Vec3f *, s16 *, s16 *);
-extern void lbl_8006D7DC(Vec3f *);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s16);
-extern void mathutil_mtxA_rotate_z(s16);
-extern void lbl_8006E1B0(Vec3f *, Vec3f *);
-extern void fn_8006E250(Vec3f *, Vec3f *);
-extern f32 lbl_8006D0E8(f32);
-extern void fzgx_touch_f(f32);
-extern void fzgx_touch(void *);
-extern void fn_1_10780C(void *arg0, void *arg1, u32 *arg2, void *arg3);
-extern u32 fn_80008C20(void *, void *, void *);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void fn_8006FB20(void *, f32);
-extern void lbl_8006DB74(void *);
-extern void fn_8006F3E4(s16 *arg0, s16 *arg1, s16 *arg2);
-extern void lbl_8006DF44(void);
-extern void fn_1_CC5C(void);
-extern void lbl_8006D9D8(void *);
-extern void lbl_8006E14C(f32);
-extern void fn_1_55FC4(f32 scale);
-extern void fn_80072558(void);
-extern void fn_1_55FF0(f32 scale);
-extern u32 lbl_801A6CE0;
-extern uptr lbl_1_bss_38454;
-extern void fn_1_55210(void *value);
-extern Bss_104C lbl_1_bss_104C;
-extern f64 lbl_1_rodata_4A8[7];
-extern void OSReport(const char *msg, ...);
-extern void lbl_8006D5A4(CamVec *a, CamVec *b, CamVec *out, f32 t);
 extern void fn_1_BD54(void);
 extern void fn_1_B870(void);
 extern u8* camera_get_extended_state_storage(void);
@@ -79,6 +48,7 @@ extern f32 fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value);
 extern f32 lbl_1_bss_1040;
 extern f32 lbl_1_bss_1044;
+extern void OSReport(const char *msg, ...);
 extern u8 lbl_1_bss_103C[4];
 extern u8 lbl_1_bss_108C[52];
 extern u8 lbl_1_bss_1014;
@@ -89,14 +59,34 @@ extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern f64 lbl_1_rodata_478;
 extern f32 lbl_1_rodata_49C;
 extern f32 lbl_1_bss_10C0[6];
+extern void fn_1_C770(void);
+extern void fn_8006EDBC(Vec3f *, Vec3f *, s16 *, s16 *);
+extern void lbl_8006D7DC(Vec3f *);
+extern void mathutil_mtxA_rotate_x(s16);
+extern void mathutil_mtxA_rotate_y(s16);
+extern void mathutil_mtxA_rotate_z(s16);
+extern void lbl_8006E1B0(Vec3f *, Vec3f *);
+extern void fn_8006E250(Vec3f *, Vec3f *);
+extern f32 lbl_8006D0E8(f32);
+extern void fzgx_touch_f(f32);
+extern void fzgx_touch(void *);
+extern u32 fn_1_10780C(BD54Vec *, BD54Vec *, BD54Vec *, f32 *);
+extern u32 fn_80008C20(void *, void *, void *);
+extern void lbl_8006E0B4(f32, f32, f32);
+extern void fn_8006FB20(f32 arg0, u32 arg1);
+extern void lbl_8006DB74(void *);
+extern void fn_8006F3E4(s16 *arg0, s16 *arg1, s16 *arg2);
+extern void lbl_8006DF44(void);
+extern Bss_104C lbl_1_bss_104C;
+extern void lbl_8006D5A4(CamVec *a, CamVec *b, CamVec *out, f32 t);
 extern f32 lbl_1_bss_BF0[32];
-extern void camera_save_slot(u8);
+extern void camera_save_slot(u8 index);
 extern void camera_snapshot(void);
-extern void fn_1_C10C(u8);
-extern void fn_1_C178(void *);
+extern void fn_1_C10C(u8 idx);
+extern void fn_1_C178(void *self);
 extern void camera_report_position(void);
-extern void fn_1_C268(s32);
-extern void fn_1_C304(s32);
+extern void fn_1_C268(s32 arg);
+extern void fn_1_C304(s32 arg);
 extern void fn_1_C3B8(void);
 extern u16 fzgx_pool_lbl_1_data_4068;
 extern void fn_1_49410(void);
@@ -107,6 +97,16 @@ extern void fn_1_495FC(void);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_4A0D8(const char *s);
 extern void fn_1_4AE0C(const char* format, ...);
+extern void fn_1_CC5C(void);
+extern void lbl_8006D9D8(void *);
+extern void lbl_8006E14C(f32);
+extern void fn_1_55FC4(f32 scale);
+extern void fn_80072558(void);
+extern void fn_1_55FF0(f32 scale);
+extern u32 lbl_801A6CE0;
+extern uptr lbl_1_bss_38454;
+extern void fn_1_55210(void *value);
+extern f64 lbl_1_rodata_4A8[7];
 
 /* fzgx:begin fn_1_B724 noprologue */
 #include "types.h"
@@ -441,55 +441,11 @@ void fn_1_B870(void) {
 #pragma opt_lifetimes reset
 /* fzgx:end fn_1_B870 */
 
-/* fzgx:begin fn_1_BD54 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/camera.h"
+/* fzgx:begin fn_1_BD54 */
 
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
-extern s32 lbl_1_bss_F78;
-extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
-extern f32 lbl_1_rodata_188;
-extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
-extern void fn_1_8A0C(s16 index);
-extern void fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
 
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
-
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern u32 fn_1_46B4(u32, u32, void *, u32);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 
-#include "dolphin/hw_regs.h"
-#include "psvec.h"
 
 /* the camera TU's .rodata pool in retail order, ahead of this function's constants */
 #pragma section code_type ".fzgxpool"
@@ -526,11 +482,6 @@ __declspec(section ".fzgxpool") static void fn_1_BD54_fzgx_pool_prime3(void) {
 
 #define MTXA ((f32(*)[4])LC_BASE)
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} BD54Vec;
 
 typedef struct {
     u32 unk_0;
@@ -540,14 +491,6 @@ typedef struct {
     s16 unk_20;
 } BD54Camera;
 
-extern u32 fn_1_10780C(BD54Vec *, BD54Vec *, BD54Vec *, f32 *);
-extern u32 fn_80008C20(void *, void *, void *);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void fn_8006FB20(void *, f32);
-extern void lbl_8006DB74(void *);
-extern void fn_8006F3E4(s16 *, s16 *, s16 *);
-extern void lbl_8006DF44(void);
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
@@ -618,7 +561,7 @@ void fn_1_BD54(void) {
     }
     mathutil_mtxA_rotate_x(lbl_1_data_4068);
     track_follow(&t, &a);
-    fn_8006FB20(lbl_1_bss_104C__fzgx_offset_10, 0.9f);
+    fn_8006FB20(0.9f, (u32)(lbl_1_bss_104C__fzgx_offset_10));
     lbl_8006DB74(lbl_1_bss_104C__fzgx_offset_10);
     fn_8006F3E4(&rotX, &rotY, &fzgx_obj_camera_state.unk_20);
     lbl_8006DF44();
@@ -628,7 +571,6 @@ void fn_1_BD54(void) {
 /* fzgx:end fn_1_BD54 */
 
 /* fzgx:begin fn_1_BFA0 */
-
 typedef struct CameraUpdateState {
     u8 unk_00[4];
     u8 unk_04;
@@ -933,7 +875,6 @@ void camera_report_position(void) {
 /* fzgx:end camera_report_position */
 
 /* fzgx:begin fn_1_C268 */
-
 void fn_1_C268(s32 arg) {
     if ((55.0) == lbl_1_bss_10D8.unk_1C) {
         OSReport((char *)lbl_1_data_4144, lbl_1_bss_10D8.unk_4,
@@ -1987,7 +1928,6 @@ u8* camera_get_state_storage(void) {
 /* fzgx:end camera_get_state_storage */
 
 /* fzgx:begin camera_get_extended_state_storage */
-
 // Returns the storage reserved for the camera's extended state.
 u8* camera_get_extended_state_storage(void) {
     return lbl_1_bss_108C;

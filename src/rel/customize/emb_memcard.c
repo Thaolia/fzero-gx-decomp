@@ -1,7 +1,258 @@
 #include "types.h"
+#include "rel/customize/globals.h"
 #include "dolphin/gx.h"
+#include "rel/customize/emb_memcard.h"
+#include "font.h"
 
-/* fzgx:begin fn_3_BD98 */
+typedef struct MemcardWork {
+    u32 flags;
+    u8 mode;
+    u8 pad_5[3];
+    u32 buffer;
+    u32 size;
+    u32 unk_10;
+    s8 status;
+    u8 pad_15[0x33];
+} MemcardWork;
+
+typedef struct EmbColor {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} EmbColor;
+
+struct Vec3 {
+    f32 x;
+    f32 y;
+    f32 z;
+};
+
+struct GXLightObj {
+    u32 dummy[16];
+};
+
+typedef struct { void **parts; u32 unk4, unk8; } PartSlot;
+
+typedef struct { u8 pad0[0x328]; s8 type; u8 pad329[0xb]; PartSlot slots[7]; u8 pad388[8]; u32 flags; u8 pad394[0xc]; void *model; u8 pad3a4[0x16]; s16 field3ba; } Car;
+
+typedef struct MemCardSlot {
+    u32 unk0;
+    u32 flags;
+    u8 pad[0x2058];
+} MemCardSlot;
+
+typedef struct { f32 x, y, z; } Vec;
+
+typedef struct { u32 unk0; Vec eye, target; f32 unk1c; s16 roll; u16 unk22; } Cam;
+
+typedef struct { s16 x, y, z; } Rot;
+extern u32 lbl_801A6410;
+extern u32 *lbl_3_bss_A1784;
+extern s32 lbl_3_bss_A1798;
+extern u32 lbl_3_bss_A179C;
+extern int fn_1_4C10(void);
+extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_4FD64();
+extern u8 fn_1_B7C00(void);
+extern u32 fn_1_B7C5C(void);
+extern u8 fn_1_B7CD4(void);
+extern void fn_1_B9BE0(void);
+extern void fn_1_B9C0C(void);
+extern void fn_1_B9DE8(MemcardWork *);
+extern s8 fn_1_BA144(MemcardWork *);
+extern void fn_1_BC29C();
+extern void fn_1_BC310(MemcardWork *);
+extern void fn_1_C0510(MemcardWork *);
+extern void fn_1_C1394(u32 *arg0);
+extern u8 fn_3_1307C(void);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
+extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
+extern void fn_800371F8(s32, EmbColor);
+extern void fn_8007245C(u32 value);
+extern void fn_80072864(u32 arg0);
+extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void fn_80072AB0(s32 arg0, s32 arg1, s32 arg2);
+extern void fn_80072C24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void fn_80072CC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void fn_80072D64(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
+extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
+extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void fn_80073678(u32 arg0);
+extern void fn_80073C6C(s32 index);
+extern void fn_80074660(u32 arg0);
+extern void fn_80074788(u32 arg0);
+extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
+extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
+extern void OSReport(const char *msg, ...);
+extern void fn_3_C128(void);
+extern void fn_3_C188(void);
+extern void fn_3_C234(void);
+extern void fn_3_C28C(void);
+extern void fn_3_C328(void);
+extern void fn_3_C3B4(void);
+extern u32 lbl_3_bss_7ED58[18];
+extern u32 lbl_3_data_1A18;
+extern u32 lbl_3_rodata_288[60];
+extern void lbl_8006DCA4(void);
+extern void lbl_8006E1D8(struct Vec3 *, f32, f32, f32);
+extern void fn_1_7BCCC(struct Vec3 *);
+extern void fn_80035680(struct GXLightObj *, f32, f32, f32);
+extern void fn_80035690(struct GXLightObj *, f32, f32, f32);
+extern void fn_80035420(struct GXLightObj *, f32, int);
+extern void fn_800356AC(struct GXLightObj *, u32 *);
+extern void GXInitLightDistAttn(struct GXLightObj *, f32, f32, int);
+extern void fn_1_7BB80(struct GXLightObj *, int);
+extern u32 fn_1_7BD6C(s32 mask);
+extern void fn_80074CF4(f32 arg0, f32 arg1, f32 arg2);
+extern s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, void *pixels);
+extern s8 fn_1_A5DC4(void);
+extern u8 lbl_1_rodata_26F8[];
+extern u16 fn_1_48690(u32 unused);
+extern void fzgx_pool_sink(f32);
+extern s32 lbl_3_bss_120;
+extern s16 fn_3_B270(void);
+extern u16 lbl_1_bss_96A;
+extern u32 lbl_3_bss_243A8[6];
+extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
+extern u16 lbl_3_bss_20[104];
+extern u32 lbl_3_bss_2C7C0[66624];
+extern void fn_80008BEC(void *dest, int value, u32 size);
+extern void fn_1_FDFF4(void);
+extern void fn_1_FC4E0(void *arg0, int arg1);
+extern u32 lbl_3_bss_7EBA4;
+extern uptr lbl_3_bss_7EBA8;
+extern u8 lbl_3_data_11DC[84];
+extern void fn_1_7F3AC(Car *car, u32 lab_unused0, u32 lab_unused1, u32 lab_unused2);
+extern char lbl_3_data_1A1C[17];
+extern u32 lbl_3_data_1A14;
+extern u32 lbl_3_bss_87000[16];
+extern void fn_3_D9A0_primer_f(f32);
+extern void fn_3_D9A0_primer_d(f64);
+extern f32 lbl_3_rodata_378[84];
+extern void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x);
+extern void fn_1_151BDC(void *arg0);
+extern void fn_1_14E2DC(void *parts, s16 index, f32 alpha);
+extern u8 lbl_3_bss_87040[33216];
+extern u32 fn_1_4AEC0(u32 value);
+extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
+extern f32 lbl_8006D188(u32);
+extern void fn_1_50164();
+extern void fn_1_49410(void);
+extern void fn_1_49514(u32 *);
+extern void fn_1_495C8(u8 value);
+extern void fn_1_4954C(f32 value);
+extern void fn_1_49590(f32 value);
+extern void fn_1_495B0(u32 value);
+extern void fn_1_4955C(f32 value1, f32 value2);
+extern void fn_1_496FC(f32 value1, f32 value2);
+extern char * fn_1_14EA74(s16 arg0, char *arg1, s16 arg2);
+extern u32 lbl_801A66A0;
+extern s32 lbl_801A66B4;
+extern u8 fn_3_10260__fzgx_offset_0[];
+extern u8 fn_3_104C4__fzgx_offset_0[];
+extern u8 fn_3_106FC__fzgx_offset_0[];
+extern u8 fn_3_10B68__fzgx_offset_0[];
+extern u8 fn_3_10CB8__fzgx_offset_0[];
+extern u8 fn_3_113AC__fzgx_offset_0[];
+extern u8 fn_3_1180C__fzgx_offset_0[];
+extern u8 fn_3_118BC__fzgx_offset_0[];
+extern u8 fn_3_F984__fzgx_offset_0[];
+extern u8 fn_3_FD30__fzgx_offset_0[];
+extern u8 lbl_3_data_1A44__fzgx_offset_0[];
+extern u8 lbl_3_data_1A6C__fzgx_offset_0[];
+extern u8 lbl_3_data_1A70__fzgx_offset_0[];
+extern u8 lbl_3_data_1ACC__fzgx_offset_0[];
+extern u8 lbl_3_data_1B24__fzgx_offset_0[];
+extern u8 lbl_3_data_1BB4__fzgx_offset_0[];
+extern u8 lbl_3_data_1C04__fzgx_offset_0[];
+extern u8 lbl_3_data_1C64__fzgx_offset_0[];
+extern u8 lbl_3_data_1C70__fzgx_offset_0[];
+extern u8 lbl_3_data_1C98__fzgx_offset_0[];
+extern u8 lbl_3_data_1CA8__fzgx_offset_0[];
+extern u8 lbl_3_data_1CD4__fzgx_offset_0[];
+extern u8 lbl_3_data_1CE4__fzgx_offset_0[];
+extern u8 lbl_3_data_1D10__fzgx_offset_0[];
+extern u8 lbl_3_data_1D24__fzgx_offset_0[];
+extern u8 lbl_3_data_1D5C__fzgx_offset_0[];
+extern u8 lbl_3_data_1D74__fzgx_offset_0[];
+extern u8 lbl_3_data_1DAC__fzgx_offset_0[];
+extern u8 lbl_3_data_1DC4__fzgx_offset_0[];
+extern u8 lbl_3_data_1DFC__fzgx_offset_0[];
+extern u8 lbl_3_data_1E14__fzgx_offset_0[];
+extern u8 lbl_3_data_1E50__fzgx_offset_0[];
+extern u8 lbl_3_data_1E68__fzgx_offset_0[];
+extern u8 lbl_3_data_1EA4__fzgx_offset_0[];
+extern u8 lbl_3_data_1EA8__fzgx_offset_0[];
+extern u8 lbl_3_data_1EB0__fzgx_offset_0[];
+extern u8 lbl_3_data_1EB4__fzgx_offset_0[];
+extern u8 lbl_3_data_2DCC__fzgx_offset_0[];
+extern u8 lbl_3_data_2DE0__fzgx_offset_0[];
+extern u8 lbl_3_data_2DFC__fzgx_offset_0[];
+extern u8 lbl_3_data_2E24__fzgx_offset_0[];
+extern u8 lbl_3_data_2E54__fzgx_offset_0[];
+extern u8 lbl_3_data_2E64__fzgx_offset_0[];
+extern u8 lbl_3_data_2E80__fzgx_offset_0[];
+extern u8 lbl_3_data_2E90__fzgx_offset_0[];
+extern u8 lbl_3_data_2EAC__fzgx_offset_0[];
+extern u8 lbl_3_data_2EC0__fzgx_offset_0[];
+extern u8 lbl_3_data_2EE0__fzgx_offset_0[];
+extern u8 lbl_3_data_2EF4__fzgx_offset_0[];
+extern u8 lbl_3_data_2F04__fzgx_offset_0[];
+extern u8 lbl_3_data_2F20__fzgx_offset_0[];
+extern u8 lbl_3_data_2F3C__fzgx_offset_0[];
+extern u8 lbl_3_data_2F50__fzgx_offset_0[];
+extern u8 lbl_3_data_2F64__fzgx_offset_0[];
+extern u8 lbl_3_data_3068__fzgx_offset_0[];
+extern u8 lbl_3_data_307C__fzgx_offset_0[];
+extern u8 lbl_3_data_309C__fzgx_offset_0[];
+extern u8 lbl_3_data_30AC__fzgx_offset_0[];
+extern u8 lbl_3_data_30C8__fzgx_offset_0[];
+extern u8 lbl_3_data_30D4__fzgx_offset_0[];
+extern u8 lbl_3_data_30E0__fzgx_offset_0[];
+extern u8 lbl_3_data_30EC__fzgx_offset_0[];
+extern u8 lbl_3_data_30FC__fzgx_offset_0[];
+extern u8 lbl_3_data_3120__fzgx_offset_0[];
+extern u8 lbl_3_data_315C__fzgx_offset_0[];
+extern u8 lbl_3_data_3168__fzgx_offset_0[];
+extern u8 lbl_3_data_3174__fzgx_offset_0[];
+extern u8 lbl_3_data_3180__fzgx_offset_0[];
+extern s16 fn_3_F948(MemCardSlot *slot);
+extern void fn_1_87238(Car *car, s8 index, f32 f1);
+extern Cam lbl_3_bss_9F640;
+extern f32 fn_1_A6FE8(void);
+extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
+extern void fn_800737E4(void *, s32);
+extern void fn_3_F878(void);
+extern void fn_1_FD844(void *, void *);
+extern void fn_1_FD1D4(void);
+extern void fn_1_FD27C(void);
+extern void fn_1_133DBC(void* arg0);
+extern void fn_1_134AD4(void);
+extern int fn_3_11930(void);
+extern void fn_1_13ABA8(u32 arg0);
+extern u32 fn_3_11FD0(u32 index, u32 value);
+extern void fn_1_138120(void* arg0);
+extern void camera_update_state(void *);
+extern void mathutil_mtxA_rotate_x(s16);
+extern void mathutil_mtxA_rotate_y(s16);
+extern void fn_80072558(void);
+extern void lbl_8006DB74(void *);
+extern void lbl_8006DBAC(void *);
+extern void fn_1_14DE80();
+extern void fn_1_14E054();
+extern void fn_1_14E198();
+extern void fn_1_55210(void *value);
+extern void fn_1_FCFA4(void *arg0);
+extern void fn_1_FD388();
+extern void fn_3_2C73C(void *, void *, Vec *, Vec *, Rot *, f32, f32);
+extern void fn_3_D9A0(void);
+extern void fn_3_F044(void);
+extern void fn_1_50A90(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
+
+/* fzgx:begin fn_3_BD98 noprologue */
+#include "types.h"
+#include "dolphin/gx.h"
 
 /* the memory card request of the emblem save and load menu, passed to the main_rel card routines */
 typedef struct MemcardWork {
@@ -98,7 +349,7 @@ void fn_3_BD98(void) {
 }
 /* fzgx:end fn_3_BD98 */
 
-/* fzgx:begin fn_3_BE10 */
+/* fzgx:begin fn_3_BE10 noprologue */
 void fn_3_BE10(void) {
     fn_1_B9BE0();
     fn_1_B9DE8(&lbl_3_bss_7ED58);
@@ -110,7 +361,7 @@ void fn_3_BE10(void) {
 }
 /* fzgx:end fn_3_BE10 */
 
-/* fzgx:begin fn_3_BE88 */
+/* fzgx:begin fn_3_BE88 noprologue */
 void fn_3_BE88(void) {
     if (fn_1_4C10() == 0) {
         if (lbl_3_data_1A18 >= 0) {
@@ -122,14 +373,14 @@ void fn_3_BE88(void) {
 }
 /* fzgx:end fn_3_BE88 */
 
-/* fzgx:begin fn_3_BEF0 */
+/* fzgx:begin fn_3_BEF0 noprologue */
 void fn_3_BEF0(void) {
     fn_1_BC29C(&lbl_3_bss_7ED58);
     fn_1_B9C0C();
 }
 /* fzgx:end fn_3_BEF0 */
 
-/* fzgx:begin fn_3_BF1C */
+/* fzgx:begin fn_3_BF1C noprologue */
 void fn_3_BF1C(void) {
     s32 mode;
 
@@ -181,7 +432,7 @@ void fn_3_BF1C(void) {
 }
 /* fzgx:end fn_3_BF1C */
 
-/* fzgx:begin fn_3_C128 */
+/* fzgx:begin fn_3_C128 noprologue */
 void fn_3_C128(void) {
     s16 result;
 
@@ -195,7 +446,7 @@ void fn_3_C128(void) {
 }
 /* fzgx:end fn_3_C128 */
 
-/* fzgx:begin fn_3_C188 */
+/* fzgx:begin fn_3_C188 noprologue */
 void fn_3_C188(void) {
     s8 status;
 
@@ -214,7 +465,7 @@ void fn_3_C188(void) {
 }
 /* fzgx:end fn_3_C188 */
 
-/* fzgx:begin fn_3_C234 */
+/* fzgx:begin fn_3_C234 noprologue */
 void fn_3_C234(void) {
     if (!fn_1_B7C00()) {
         if (fn_1_B7CD4() == 0) {
@@ -225,7 +476,7 @@ void fn_3_C234(void) {
 }
 /* fzgx:end fn_3_C234 */
 
-/* fzgx:begin fn_3_C28C */
+/* fzgx:begin fn_3_C28C noprologue */
 void fn_3_C28C(void) {
     MemcardWork *work = &lbl_3_bss_7ED58;
 
@@ -239,7 +490,7 @@ void fn_3_C28C(void) {
 }
 /* fzgx:end fn_3_C28C */
 
-/* fzgx:begin fn_3_C328 */
+/* fzgx:begin fn_3_C328 noprologue */
 void fn_3_C328(void) {
     MemcardWork *work;
 
@@ -256,7 +507,7 @@ void fn_3_C328(void) {
 }
 /* fzgx:end fn_3_C328 */
 
-/* fzgx:begin fn_3_C3B4 */
+/* fzgx:begin fn_3_C3B4 noprologue */
 void fn_3_C3B4(void) {
     fn_1_BC29C(&lbl_3_bss_7ED58);
     fn_1_B9C0C();
@@ -266,7 +517,10 @@ void fn_3_C3B4(void) {
 }
 /* fzgx:end fn_3_C3B4 */
 
-/* fzgx:begin fn_3_C400 */
+/* fzgx:begin fn_3_C400 noprologue */
+#include "types.h"
+#include "dolphin/gx.h"
+
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
@@ -555,7 +809,7 @@ void fn_3_C400() {
 #pragma opt_propagation reset
 /* fzgx:end fn_3_C400 */
 
-/* fzgx:begin fn_3_CE94 */
+/* fzgx:begin fn_3_CE94 noprologue */
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
@@ -1212,7 +1466,7 @@ void fn_3_CE94(s16 arg3) {
 #pragma opt_lifetimes reset
 /* fzgx:end fn_3_CE94 */
 
-/* fzgx:begin fn_3_D9A0 */
+/* fzgx:begin fn_3_D9A0 noprologue */
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
@@ -1629,7 +1883,7 @@ void fn_3_D9A0(void) {
 }
 /* fzgx:end fn_3_D9A0 */
 
-/* fzgx:begin fn_3_E5D4 */
+/* fzgx:begin fn_3_E5D4 noprologue */
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
@@ -1761,7 +2015,7 @@ void fn_3_E5D4() {
 }
 /* fzgx:end fn_3_E5D4 */
 
-/* fzgx:begin fn_3_E6F8 */
+/* fzgx:begin fn_3_E6F8 noprologue */
 #include "types.h"
 #include "font.h"
 typedef struct {
@@ -2122,7 +2376,7 @@ void fn_3_E6F8(void) {
 #pragma opt_propagation reset
 /* fzgx:end fn_3_E6F8 */
 
-/* fzgx:begin fn_3_F044 */
+/* fzgx:begin fn_3_F044 noprologue */
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
@@ -2375,7 +2629,7 @@ void fn_3_F044(void) {
 #undef SLOT
 /* fzgx:end fn_3_F044 */
 
-/* fzgx:begin fn_3_F878 */
+/* fzgx:begin fn_3_F878 noprologue */
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
@@ -2480,7 +2734,7 @@ void fn_3_F878(void) {
 }
 /* fzgx:end fn_3_F878 */
 
-/* fzgx:begin fn_3_F948 */
+/* fzgx:begin fn_3_F948 noprologue */
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40

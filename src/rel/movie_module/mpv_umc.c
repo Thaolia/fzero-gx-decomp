@@ -28,6 +28,7 @@ typedef struct MPVMCContext MPVMCContext;
 
 typedef void (*MPVMCFunction)(MPVMCContext *context);
 
+typedef void (*MPVMCFunction)(MPVMCContext *context);
 struct MPVMCContext {
     MPVMCFunction functions08[4];
     u8 field_10[8];
@@ -92,14 +93,15 @@ typedef struct McSrc {
     s16 *coef;
     u8 *pred;
 } McSrc;
+
 extern void fn_12_112D4(Stride *stride, Src *src, Dst *dst);
 extern const f32 lbl_12_rodata_9E8[2];
 extern u32 lbl_12_bss_6968[8];
 extern u32 lbl_12_bss_6948[8];
+extern void fn_12_12324(u8 *src, u32 *table, void *unused);
 extern void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets, const MPVPlaneSet *planes, const MPVMotionInfo *motion);
 extern void fn_12_118E8(McBiSrc *src, McDst *out, s32 cbp);
 extern u32 fn_12_11CE0(McSrc *src, McDst *out, s32 cbp);
-extern void fn_12_12324(u8 *src, u32 *table, void *unused);
 extern void fn_12_DC78(MPVMCContext *context);
 extern void fn_12_1FADC(MPVMCContext *context);
 extern void fn_12_D55C(MPVMCContext *context);

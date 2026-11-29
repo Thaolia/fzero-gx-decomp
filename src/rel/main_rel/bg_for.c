@@ -5,6 +5,8 @@
 #include "rel/main_rel/car_test.h"
 #include "game/vec3.h"
 #include "mathutil_vec_dot_prod.h"
+#include "mathutil_lc.h"
+
 
 
 typedef struct {
@@ -172,6 +174,7 @@ typedef struct {
     s32 *lap;
 } DFBBCLapInfo;
 
+typedef Vec3 Vec;
 typedef struct {
     u32 flags;
     s16 index;
@@ -195,86 +198,76 @@ typedef struct {
     f32 y;
     f32 z;
 } HitPoint;
-extern struct fn_1_DCE60_lbl_1_rodata_6750 lbl_1_rodata_6750;
-extern const f32 lbl_1_rodata_6780[];
-extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void fn_1_57714(u8 zMode);
-extern void lbl_8006D758(void);
-extern void lbl_8006E1B0(void *, void *);
-extern void lbl_8006DCA4(void);
-extern void fn_80072558(void);
-extern void fn_1_57810(u32, void *, void *);
-extern void lbl_8006D784(void *);
-extern void lbl_8006DBAC(void *);
-extern void lbl_8006DFE8(const void *);
-extern void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side_scale);
-extern void fn_1_56298(f32 r, f32 g, f32 b, f32 a);
-extern f32 lbl_8006D0B4(f32);
-extern void fn_8006EE70(const Vec3 *input, s16 *output);
-extern void mathutil_mtxA_rotate_z(s32);
-extern void mathutil_mtxA_rotate_y(s32);
-extern void mathutil_mtxA_rotate_x(s32);
-extern void lbl_8006E15C(f32, f32, f32);
-extern void fn_1_556B8(void *value);
-extern f64 fabs(f64);
-extern s32 fn_1_E1408(E1408Object *a, E1408Object *b);
-extern void fn_1_E57F4(void *base, f32 value);
-extern void fn_1_DCFA4(uptr);
-extern void fn_1_55FF0(f32 scale);
-extern void lbl_8006E0A4(void *);
-extern void lbl_8006E14C(f32);
-extern void lbl_8006D7DC(const void *);
+
+typedef struct fn_1_DD890_2_Vec3 {
+    f32 x;
+    f32 y;
+    f32 z;
+} fn_1_DD890_2_Vec3;
+
 extern s8 fn_1_84408(CarTestCar *);
 extern void fn_1_8E084(CarTestCar *, u32 *, s32);
 extern s8 fn_1_84124(Fn183D28Car *, s8, s8, u8 *);
 extern s8 fn_1_84644(Fn183D28Body *);
+extern void fn_1_56298(f32 r, f32 g, f32 b, f32 a);
 extern f32 fn_1_E5734(Sig_fn_1_E5734_E5734Obj *);
 extern u32 lbl_801A66A0;
+extern void lbl_8006DFE8(const void *);
+extern void lbl_8006DBAC(void *);
 extern void lbl_8006DB74(void *);
 extern void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3);
+extern void mathutil_mtxA_rotate_y(s32);
+extern void mathutil_mtxA_rotate_x(s32);
+extern void mathutil_mtxA_rotate_z(s32);
 extern s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2);
+extern void fn_80072558(void);
+extern void fn_1_55FF0(f32 scale);
 extern void fn_1_553C4(void *value, void *arg);
+extern void fn_1_556B8(void *value);
+extern void lbl_8006E15C(f32, f32, f32);
+extern void lbl_8006E14C(f32);
+extern void lbl_8006D784(void *);
+extern f32 lbl_8006D0B4(f32);
+extern void fn_8006EE70(const Vec3 *input, s16 *output);
 extern void fn_1_A8DD4(const char *format, ...);
 extern void fn_1_E50F0(void *base, void *arg);
 extern void fn_1_E5164(void *arg0, void *arg1);
 extern void fn_1_E52F8(void *, void (*)(const char *, ...));
-extern f32 lbl_8006D534(Vec *, Vec *);
-extern void lbl_8006D5F0(Vec *, Vec *, f32);
-extern f32 lbl_8006D668(Vec *);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DD14(void *, void *);
-extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
-extern void lbl_8006DCDC(void);
-extern void lbl_8006DB30(void);
-extern u32 lbl_801A63C0;
-extern void fn_1_E5840(void *base, const void *value);
-extern void lbl_8006E1C0(void *, void *);
-extern void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void mathutil_mtxA_from_quat(DE4B0Quat *);
-extern void fzgx_pool_sink(const void *, f32);
 extern f32 fn_1_9E14C(u32, void *, f32);
 extern f32 fn_1_9E194(u32, void *, f32);
 extern void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos);
+extern void lbl_8006D7DC(const void *);
 extern void *fn_1_86254(int index);
+extern void lbl_8006DAEC(void);
+extern void lbl_8006DB30(void);
 extern void lbl_8006E0B4(f32, f32, f32);
+extern void OSPanic(const char *file, int line, const char *msg, ...);
+extern struct fn_1_DCE60_lbl_1_rodata_6750 lbl_1_rodata_6750;
+extern void lbl_8006DD14(void *, void *);
+extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
+extern void lbl_8006DCDC(void);
+extern s32 fn_1_E1408(E1408Object *a, E1408Object *b);
+extern const f32 lbl_1_rodata_6780[];
+extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_8006E2B0(Vec3 *, Vec3 *);
+extern f32 lbl_8006D534(Vec *, Vec *);
+extern void lbl_8006D5F0(Vec *, Vec *, f32);
 extern void fn_8006E250(Vec *, Vec *);
-extern f32 lbl_8006D0E8(f32);
+extern void lbl_8006E0A4(void *);
 extern void lbl_8006DC34(void *);
 extern void lbl_8006DFC4(void *);
+extern void lbl_8006D758(void);
 extern s16 fn_1_DEDC4(Vec3 *a, Vec3 *b, void *mtx, Vec3 *point, Vec3 *normal, Vec3 *hit, Vec3 *out, f32 radius);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
+extern f32 lbl_8006D668(Vec *);
 extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);
 extern void fn_1_A2D84(u32 arg0);
 extern void fn_1_A3BD8(s32 index, u32 value);
-extern void fn_1_DF6AC(Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32, f32, f32, f32, f32);
+extern void fn_1_DF6AC(Vec *a, Vec *b, Vec *c, Vec *out_b, Vec *out_c, f32 scale_b, f32 scale_c, f32 k0, f32 k1, f32 k2, f32 unused);
 extern void fn_1_24F10(DFBBCCar *, f32);
-extern u8 * fn_1_14F04(void);
-extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, s32, s32 *, u32, sptr, sptr, s32);
-extern s16 fn_1_DF2A4(Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32);
+extern void fn_1_E57F4(void *base, f32 value);
 extern void fn_1_E57FC(void *object, void *source);
+extern void fn_1_E5840(void *base, const void *value);
 extern void fn_1_E5884(void *base, void *value);
 extern void fn_1_E58CC(void *base, const void *value);
 extern void fn_1_E5970(void *base, f32 value);
@@ -284,7 +277,24 @@ extern void fn_1_E5988(void *base, void *value);
 extern void fn_1_E5A0C(void *base, void *value);
 extern void fn_1_E5A50(void *base, void *value);
 extern void fn_1_E5A94(void *base, void *value);
-extern void fn_1_E5AD8(void *, f32);
+extern void fn_1_E5AD8(void *base, f32 value);
+extern void fn_1_57714(u8 zMode);
+extern void lbl_8006E1B0(void *, void *);
+extern void lbl_8006DCA4(void);
+extern void fn_1_57810(u32, void *, void *);
+extern void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side_scale);
+extern f64 fabs(f64);
+extern void fn_1_DCFA4(uptr arg0);
+extern u32 lbl_801A63C0;
+extern void lbl_8006E1C0(void *, void *);
+extern void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2);
+extern void mathutil_mtxA_from_quat(DE4B0Quat *);
+extern void fzgx_pool_sink(const void *, f32);
+extern f32 lbl_8006D0E8(f32);
+extern u8 * fn_1_14F04(void);
+extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
+extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, s32, s32 *, u32, sptr, sptr, s32);
+extern s16 fn_1_DF2A4(Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32);
 extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern BgForCamera lbl_1_bss_7ADE8;
 
@@ -374,7 +384,6 @@ void fn_1_DCF54(BgForVec *pos, BgForVec *target, BgForVec *up) {
 /* fzgx:end fn_1_DCF54 */
 
 /* fzgx:begin fn_1_DCFA4 */
-#include "mathutil_lc.h"
 /* begin game/main_rel/bg_for_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_BG_FOR_TYPES_H
 #define GAME_MAIN_REL_BG_FOR_TYPES_H
@@ -523,7 +532,6 @@ void fn_1_DCFA4(uptr arg0) {
 /* fzgx:end fn_1_DCFA4 */
 
 /* fzgx:begin fn_1_DD4DC */
-#include "mathutil_lc.h"
 typedef struct {
     u8 pad0[0x20];
     void *p20;
@@ -1595,7 +1603,7 @@ void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
 /* bg_for.c's literal pool up to the first half of the 0x98 table, so this function's literals and its
  * {0, 1, 0} initializer land at retail's offsets (0xA4-0xBC) */
 #pragma section code_type ".fzgxpool"
-__declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_prime1(void) {
     volatile f32 s;  /* fzgx-allow: S2 pool primer sink */
     s = -1.0f;
     s = 0.9999998807907104f;
@@ -1603,18 +1611,18 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
     s = -1.0000001192092896f;
     s = -0.9999998807907104f;
 }
-static const u32 fzgx_pool_table2[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime3(void) {
+static const u32 fn_1_DEDC4_fzgx_pool_table2[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fn_1_DEDC4_fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_prime3(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     d = 1.1920928955078125e-07;
     s = 0.0f;
     s = 5.0f;
     s = 1.0f;
 }
-static const u32 fzgx_pool_table4[1] = {0x00FF00FF};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep4(void) { const u32 *volatile cp; cp = fzgx_pool_table4; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime5(void) {
+static const u32 fn_1_DEDC4_fzgx_pool_table4[1] = {0x00FF00FF};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_keep4(void) { const u32 *volatile cp; cp = fn_1_DEDC4_fzgx_pool_table4; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_prime5(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     s = 0.10000000149011612f;
     s = 0.5f;
@@ -1623,9 +1631,9 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime5(void) {
     d = 4503599627370496.0;
     s = -0.0027222223579883575f;
 }
-static const u32 fzgx_pool_table6[9] = {0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep6(void) { const u32 *volatile cp; cp = fzgx_pool_table6; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime7(void) {
+static const u32 fn_1_DEDC4_fzgx_pool_table6[9] = {0x00000000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_keep6(void) { const u32 *volatile cp; cp = fn_1_DEDC4_fzgx_pool_table6; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_prime7(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     s = 9.58738019107841e-05f;
     s = 1.5f;
@@ -1637,8 +1645,8 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime7(void) {
     s = 250000.0f;
     s = 20.0f;
 }
-static const u32 fzgx_pool_table8[3] = {0x00000000, 0x3F800000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep8(void) { const u32 *volatile cp; cp = fzgx_pool_table8; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_1_DEDC4_fzgx_pool_table8[3] = {0x00000000, 0x3F800000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_DEDC4_fzgx_pool_keep8(void) { const u32 *volatile cp; cp = fn_1_DEDC4_fzgx_pool_table8; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 
 

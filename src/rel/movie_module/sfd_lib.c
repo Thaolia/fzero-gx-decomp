@@ -25,10 +25,6 @@ typedef struct fn_12_24A88_MovieObject {
     void *callback_context;
     s32 callback_data;
 } fn_12_24A88_MovieObject;
-extern void fn_8004EBB4(void);
-extern void fn_8004EBD4(void);
-extern u32 lbl_12_bss_7C5C;
-extern u32 lbl_12_bss_7C64[137];
 extern void fn_80058680(void);
 extern void fn_12_24924(void);
 extern void fn_12_2F1A0(SfdTimerLibraryWork *work, int source);
@@ -36,12 +32,16 @@ extern void fn_12_22FB8();
 extern int fn_12_2F7AC(SfdTransportRegistry *registry, const SfdTransportRegistry *source);
 extern void fn_12_2CD8C(void);
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
-extern void *fn_12_57F0(void *destination, const void *source, unsigned long size);
+extern void *fn_12_57F0(void *dst, const void *src, u32 size);
 extern const char lbl_12_rodata_B00[];
 extern const int lbl_12_rodata_C78[100];
 extern int fn_12_24D78(void);
 extern s32 fn_12_24A88(fn_12_24A88_MovieObject *object, s32 value);
 extern void fn_12_24D80(int arg0);
+extern void fn_8004EBB4(void);
+extern void fn_8004EBD4(void);
+extern u32 lbl_12_bss_7C5C;
+extern u32 lbl_12_bss_7C64[137];
 extern int fn_12_2B6B0(uptr arg0);
 extern void fn_12_2F19C();
 extern void fn_12_22FB4();
@@ -50,7 +50,6 @@ extern void fn_12_24904(void);
 extern void fn_80058630(void);
 
 /* fzgx:begin fn_12_24950 */
-
 /* --- rel/movie_module/fn_12_24950.c --- */
 
 void fn_12_24950(void) {
@@ -59,7 +58,6 @@ void fn_12_24950(void) {
 /* fzgx:end fn_12_24950 */
 
 /* fzgx:begin fn_12_24970 */
-
 /* --- rel/movie_module/fn_12_24970.c --- */
 
 void fn_12_24970(void) {
@@ -68,7 +66,6 @@ void fn_12_24970(void) {
 /* fzgx:end fn_12_24970 */
 
 /* fzgx:begin fn_12_24990 */
-
 /* --- rel/movie_module/fn_12_24990.c --- */
 
 s32 fn_12_24990(u32 arg0) {

@@ -62,7 +62,6 @@ struct fn_1_15EC40_Arg0 {
     u8 pad_A[2];
     u32 unk_C;
 };
-extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern u32 lbl_1_bss_8FD60[2];
 extern s32 fn_1_15BCDC(u32 *commands);
@@ -76,11 +75,6 @@ extern u8 lbl_1_bss_8FE7C;
 extern size_t strlen(const char *str);
 extern s32 fn_8006FC1C(const char *a, const char *b);
 extern void fn_1_15E1E8(u8 *value);
-extern void fn_1_15C0AC(void);
-extern void fn_1_15BEBC(u16 mask, Obj_1_bss_8F8E0 *state);
-extern u32 fn_1_15BE38(void);
-extern u16 lbl_1_bss_8F980[16];
-extern u16 lbl_1_bss_8F9A0[480];
 extern u8 lbl_1_bss_26B18__fzgx_offset_6;
 extern u8 lbl_1_bss_26B18__fzgx_offset_2;
 extern u8 lbl_1_bss_26B18__fzgx_offset_1;
@@ -93,9 +87,6 @@ extern void fn_1_49410(void);
 extern void fn_1_49728(u8 value);
 extern void fn_1_1420A4(void);
 extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern f32 lbl_1_rodata_DD58;
-extern f64 lbl_1_rodata_DD60;
-extern u32 __cvt_fp2unsigned(f32);
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern void *fn_1_86254(int index);
 extern u16 fn_1_486C4(u32 value);
@@ -105,7 +96,7 @@ extern f32 fn_1_51B84(f32 value);
 extern f32 fn_1_51BFC(f32 value);
 extern f32 fn_1_519FC(f32 value);
 extern f32 fn_1_51AC0(f32 value);
-extern f32 fn_1_15C5A4(void *, void *);
+extern f32 fn_1_15C5A4(void *arg0, void *arg1);
 extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
 extern void fn_1_128E8C(u32, Time *);
 extern s32 fn_1_3F864(void);
@@ -117,16 +108,25 @@ extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, 
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern f32 lbl_8006D21C(s32);
 extern f32 lbl_8006D188(s32);
-extern u32 fn_1_58C4(void);
 extern f32 lbl_1_rodata_DD6C[11];
 extern f32 lbl_1_rodata_DE50[39];
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_495FC(void);
 extern void fn_1_495C8(u8 value);
 extern void fn_1_15DD7C(int arg0);
-extern void fn_1_15C6C0(s32, s32);
+extern void fn_1_15C6C0(s32 arg0, s32 arg1);
 extern void fn_1_49614(void);
 extern void fn_1_A4C9C(s32 index, u8 value);
+extern void OSPanic(const char *file, int line, const char *msg, ...);
+extern void fn_1_15C0AC(void);
+extern void fn_1_15BEBC(u16 mask, Obj_1_bss_8F8E0 *state);
+extern u32 fn_1_15BE38(void);
+extern u16 lbl_1_bss_8F980[16];
+extern u16 lbl_1_bss_8F9A0[480];
+extern f32 lbl_1_rodata_DD58;
+extern f64 lbl_1_rodata_DD60;
+extern u32 __cvt_fp2unsigned(f32);
+extern u32 fn_1_58C4(void);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_49514(u32 *);
 extern void fn_1_4955C(f32 value1, f32 value2);
@@ -384,11 +384,6 @@ void fn_1_15BB34(void *value) {
 /* fzgx:end fn_1_15BB34 */
 
 /* fzgx:begin fn_1_15BBC4 */
-
-
-
-
-
 /* the retail TU's .bss objects this function uses, in retail order, so MWCC addresses them off one section base */
 u8 fzgx_obj_lbl_1_bss_8F8E0[0x20];
 WinEntry lbl_1_bss_8F8E0__fzgx_offset_20[16];
@@ -445,7 +440,6 @@ u16 fn_1_15BBC4(void) {
 /* fzgx:end fn_1_15BBC4 */
 
 /* fzgx:begin fn_1_15BCDC */
-
 s32 fn_1_15BCDC(u32 *commands) {
     s32 command_index;
     s32 history_index;
@@ -858,7 +852,6 @@ void fn_1_15C4EC(fn_1_15C4EC_Arg *__restrict arg0) {
 /* fzgx:end fn_1_15C4EC */
 
 /* fzgx:begin fn_1_15C5A4 */
-
 #pragma opt_common_subs off
 #pragma opt_dead_assignments off
 f32 fn_1_15C5A4(void *arg0, void *arg1) {
@@ -1640,7 +1633,6 @@ void fn_1_15E27C(void) {
 /* fzgx:end fn_1_15E27C */
 
 /* fzgx:begin fn_1_15E330 */
-
 void fn_1_15E330(s32 index, u32 value, void *arg) {
     if (lbl_1_bss_3C30.unk_13F4 - (&lbl_1_bss_8FDA8.unk_8)[index * 0x34] < 4) {
         void *result;
@@ -1756,7 +1748,6 @@ void fn_1_15E540(s32 index, void *arg) {
 /* fzgx:end fn_1_15E540 */
 
 /* fzgx:begin fn_1_15E5E4 */
-
 // Initializes a background-window entry once, then marks it ready for reuse.
 void fn_1_15E5E4(s32 index, void *arg) {
     Obj_1_bss_8FDA8 *obj;
@@ -1776,7 +1767,6 @@ void fn_1_15E5E4(s32 index, void *arg) {
 /* fzgx:end fn_1_15E5E4 */
 
 /* fzgx:begin fn_1_15E688 */
-
 void fn_1_15E688(s32 index, u32 value, u8 state, void *arg) {
     void *obj;
     Obj_1_bss_8FDA8 *entry;
@@ -1793,7 +1783,6 @@ void fn_1_15E688(s32 index, u32 value, u8 state, void *arg) {
 /* fzgx:end fn_1_15E688 */
 
 /* fzgx:begin fn_1_15E764 */
-
 // Initializes the entry's 13-byte block, then marks it ready for reuse.
 void fn_1_15E764(s32 index, void *arg) {
     void *value = ((void *)fn_1_435C( (uptr)(void *)(arg)));
@@ -2057,12 +2046,6 @@ void fn_1_15E7F4(void *arg0, s32 arg1) {
 /* fzgx:end fn_1_15E7F4 */
 
 /* fzgx:begin fn_1_15EC40 */
-
-
-
-
-
-
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_15EC40_fzgx_pool_prime1(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
@@ -2299,10 +2282,6 @@ void fn_1_15EC40(struct fn_1_15EC40_Arg0 *arg0) {
 /* fzgx:end fn_1_15EC40 */
 
 /* fzgx:begin fn_1_15EFEC */
-
-
-
-
 struct fn_1_15EFEC_lbl_1_rodata_DD58 {
  u8 pad_0[8]; f64 unk_8; u8 pad_10[4]; f32 unk_14; u8 pad_18[4]; f32 unk_1C; f32 unk_20;
  u8 pad_24[12]; f32 unk_30; u8 pad_34[8]; f32 unk_3C; u8 pad_40[24]; f32 unk_58; f32 unk_5C;

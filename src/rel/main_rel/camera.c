@@ -78,16 +78,7 @@ extern f64 lbl_1_rodata_478;
 extern f32 lbl_1_rodata_49C;
 extern f32 lbl_1_bss_10C0[6];
 extern u32 lbl_8006DD14(u32, void *);
-extern fn_1_6BC0_2_CameraObject *fn_1_86254(s32 index);
-extern CameraState* camera_get_state_object(void);
-extern u32 *lbl_801A6D00;
-extern void *lbl_801A66CC;
-extern u8 lbl_1_bss_6F244[128];
-extern u8 lbl_1_bss_6EAB4__fzgx_offset_12[10];
-extern s32 fn_1_3F864(void);
-extern int fn_1_4C10(void);
 extern s16 fn_1_3F0C8(void);
-extern void fn_1_739C(Vec *pos, u8 count, u8 max);
 extern void fn_1_862D4(s32, Vec *);
 extern s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index);
 extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
@@ -102,6 +93,7 @@ extern void fn_1_A358C(s32 arg0);
 extern u32 fn_1_86514(int index);
 extern f32 fn_1_8652C(int index);
 extern void fn_1_A2D84(u32 arg0);
+extern fn_1_6BC0_2_CameraObject *fn_1_86254(s32 index);
 extern void fn_1_A4BC8(u32, u8, SoundTarget *);
 extern void fn_1_3EF14(void *arg1);
 extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
@@ -124,6 +116,14 @@ extern void fn_1_DCE60(void *);
 extern uptr fn_1_435C(u32 value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_DCED0(void);
+extern CameraState* camera_get_state_object(void);
+extern u32 *lbl_801A6D00;
+extern void *lbl_801A66CC;
+extern u8 lbl_1_bss_6F244[128];
+extern u8 lbl_1_bss_6EAB4__fzgx_offset_12[10];
+extern s32 fn_1_3F864(void);
+extern int fn_1_4C10(void);
+extern void fn_1_739C(Vec *pos, u8 count, u8 max);
 extern void fn_1_550A8(void);
 extern void fn_1_550E0(void);
 extern void fn_1_54E00(void *value);
@@ -798,11 +798,6 @@ s16 fn_1_6B48(s32 index) {
 /* fzgx:end fn_1_6B48 */
 
 /* fzgx:begin fn_1_6BC0 */
-
-
-
-
-
 static inline void change_camera(u32 flags, GameCameraEntry *entries) {
     s16 *fzgx_value;
     s16 old_index;
@@ -872,7 +867,6 @@ void camera_forward_status(void) {
 /* fzgx:end camera_forward_status */
 
 /* fzgx:begin fn_1_6D2C */
-
 typedef struct {
     Obj_1_bss_F68_Target *unk_0;
     u32 unk_4;
@@ -937,14 +931,6 @@ default: {
 /* fzgx:end fn_1_6D2C */
 
 /* fzgx:begin fn_1_6DD0 */
-
-
-
-
-
-
-
-
 typedef struct {
     u32 unk_0;
     u8 unk_4;
@@ -1779,9 +1765,6 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
 /* fzgx:end fn_1_739C */
 
 /* fzgx:begin camera_compare_values */
-
-
-
 s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index) {
     f32 *camera_values = &lbl_1_bss_6F524.unk_0;
     f32 lhs_value = camera_values[*lhs_index];
@@ -2104,9 +2087,6 @@ s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
 /* fzgx:end fn_1_8708 */
 
 /* fzgx:begin live_camera_set_shake */
-
-
-
 // Marks the camera state active, accumulates a position delta, and tracks the highest value.
 void live_camera_set_shake(s32 value, const f32 *delta) {
     LiveCamera *state;
@@ -2130,7 +2110,6 @@ void live_camera_set_shake(s32 value, const f32 *delta) {
 /* fzgx:end live_camera_set_shake */
 
 /* fzgx:begin fn_1_8840 */
-
 void fn_1_8840(void) {
     LiveCamera *state;
     f32 value;
@@ -2159,9 +2138,6 @@ void fn_1_8840(void) {
 /* fzgx:end fn_1_8840 */
 
 /* fzgx:begin game_camera_set_shake */
-
-
-
 extern GameCameraEntry *game_camera_entries;  // array of 0x1FC-byte records
 
 // Updates the selected camera state with a movement delta and tracks its highest value.
@@ -2199,7 +2175,6 @@ void game_camera_set_shake(s16 index, s16 mode, s32 value, const f32 *delta) {
 /* fzgx:end game_camera_set_shake */
 
 /* fzgx:begin fn_1_8A0C */
-
 void fn_1_8A0C(s16 index) {
     GameCameraEntry *entry;
     f32 value;

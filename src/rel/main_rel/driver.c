@@ -6,6 +6,8 @@
 #include "psvec.h"
 #include "rel/main_rel/car.h"
 #include "dolphin/hw_regs.h"
+#include "mathutil_lc.h"
+
 
 
 
@@ -578,15 +580,15 @@ typedef struct {
     f32 y;
     f32 z;
 } Vec3;
-extern VIRetraceCallback fn_8001A78C(VIRetraceCallback callback);
-extern VIRetraceCallback fn_8001A7D0(VIRetraceCallback callback);
-extern void fn_1_3920(void);
 extern char *strcpy(char *dst, const char *src);
 extern size_t strlen(const char *str);
 extern u32 fn_1_451C(void);
-extern int sprintf(char *buffer, const char *format, ...);
+extern int sprintf(char *s, const char *format, ...);
 extern void fn_1_A5AA0(const char *path, RelModule *rel);
 extern void fn_1_A5C98(RelModule *rel);
+extern VIRetraceCallback fn_8001A78C(VIRetraceCallback callback);
+extern VIRetraceCallback fn_8001A7D0(VIRetraceCallback callback);
+extern void fn_1_3920(void);
 extern s16 fn_1_12C930(s16 arg0);
 extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void *fn_1_14DD68(void *arg0);
@@ -1864,7 +1866,6 @@ void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh) {
 /* fzgx:end fn_1_A8834 */
 
 /* fzgx:begin fn_1_A89B0 */
-#include "mathutil_lc.h"
 /* primes the shared literal pool lbl_1_rodata_4A28 in retail order */
 
 #define MTXA (mathutilData->mtxA)

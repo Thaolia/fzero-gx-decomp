@@ -10,22 +10,22 @@ typedef struct MovieInner {
     u32 pad8[3];
     u32 unk14;
 } MovieInner;
+extern u8 lbl_12_rodata_448[160];
+extern void fn_12_3D624();
+extern void fn_12_4A18(void);
+extern void fn_12_4938(void);
+extern void fn_12_35F0(void);
+extern void *memset(void *, int, u32);
 extern u32 lbl_12_bss_C;
 extern u32 lbl_12_bss_10[300];
 extern void fn_12_48A0(u32 *value);
 extern void fn_12_354C(void *arg);
-extern u8 lbl_12_rodata_448[160];
 extern Sig_fn_12_48C4_MovieEntry *fn_12_48C4(void);
 extern void *fn_12_3570(void *);
-extern void *memset(void *, int, u32);
 extern s32 lbl_12_bss_8;
 extern void fn_12_4934(void);
 extern void fn_12_35EC(void);
 extern void fn_12_49F8(void);
-extern void fn_12_3D624(MovieInner *);
-extern void fn_12_4A18(void);
-extern void fn_12_4938(void);
-extern void fn_12_35F0(void);
 
 /* fzgx:begin fn_12_307C */
 /* --- rel/movie_module/fn_12_307C.c --- */

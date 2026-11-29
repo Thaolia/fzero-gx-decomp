@@ -176,9 +176,14 @@ extern void PADRead(void *);
 extern u32 SIProbe(s32 chan);
 extern s32 fn_8006B294(s32 index, u32 *out);
 extern void fn_8006B470(void *);
-extern void fn_80008BEC(void *dest, int value, u32 size);
+extern u32 fn_80008BEC(void *, u32, u32);
 extern BOOL PADRecalibrate(u32 mask);
 extern int PADReset(u32 mask);
+extern s32 fn_1_3EFA8(void);
+extern u8 fn_1_3BB0(u32 arg0);
+extern u32 fn_1_1DF0(u16 *state, s8 *values, u32 flags);
+extern s8 fn_1_1FE8(u16 *arg0, struct fn_1_1FE8_Arg1 *arg1, u32 arg2, s8 arg3);
+extern u32 lbl_1_data_2B78;
 extern void *OSGetArenaLo(void);
 extern void *OSGetArenaHi(void);
 extern void OSSetArenaLo(void *addr);
@@ -204,7 +209,6 @@ extern u32 lbl_1_data_2A20;
 extern u32 lbl_1_data_7C0;
 extern void fn_1_15659C();
 extern u8 lbl_1_bss_978[];
-extern u32 lbl_1_data_2B78;
 extern u32 OSGetTick();
 extern u32 lbl_1_bss_D7C;
 extern u8 lbl_1_bss_DA4;
@@ -228,11 +232,6 @@ extern u8 lbl_1_bss_AA0[336];
 extern u8 lbl_1_rodata_108[88];
 extern void fn_1_3BDC(u32 arg0);
 extern u32 fn_1_3C18(s32);
-extern u8 lbl_1_rodata_C4[60];
-extern s32 fn_1_3EFA8(void);
-extern u8 fn_1_3BB0(u32);
-extern u32 fn_1_1DF0(u16 *, s8 *, u32);
-extern s8 fn_1_1FE8(u16 *, struct fn_1_1FE8_Arg1 *, u32, s8);
 extern void fn_1_1304(Sig_fn_8001CF80_PADStatus *pads);
 extern void PADClamp(InputPad *pads);
 extern void fn_1_1C00(const u8 *values, u32 flags, u16 *result);
@@ -243,22 +242,23 @@ extern void fn_1_2F04(void);
 extern u32 lbl_1_data_2B68[4];
 extern u8 lbl_1_data_2B64;
 extern u8 fn_1_D357C(void);
-extern struct fn_1_3CF0_lbl_1_data_2B80 lbl_1_data_2B80;
-extern void OSReport(const char *msg, ...);
-extern void fn_1_4370(void);
-extern void fn_1_4374(fn_1_4374_Node **list, fn_1_4374_Node *node);
-extern struct fn_1_4404_lbl_1_bss_DC0 lbl_1_bss_DC0;
-extern int fn_80008F60(void *start, void *end);
 extern void fn_1_481E8(int arg0);
 extern u32 fn_1_566DC(void);
+extern int fn_80008F60(void *start, void *end);
 extern void fn_80009064(int heap);
 extern long fn_80009FA4(int heap);
 extern void fn_80077848(void);
 extern u32 fn_8007785C(u32 count, s32 useArena);
+extern void OSReport(const char *msg, ...);
 extern long fn_800090A4(int heap);
 extern void * fn_80009830();
 extern u32 lbl_1_data_2C74;
 extern Fn1_4730Entry lbl_1_bss_DCC[32];
+extern u8 lbl_1_rodata_C4[60];
+extern struct fn_1_3CF0_lbl_1_data_2B80 lbl_1_data_2B80;
+extern void fn_1_4370(void);
+extern void fn_1_4374(fn_1_4374_Node **list, fn_1_4374_Node *node);
+extern struct fn_1_4404_lbl_1_bss_DC0 lbl_1_bss_DC0;
 
 /* fzgx:begin fn_1_1304 noprologue */
 #include "types.h"
@@ -1503,67 +1503,13 @@ axes += 16;
 }
 /* fzgx:end fn_1_2F04 */
 
-/* fzgx:begin fn_1_3238 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-
+/* fzgx:begin fn_1_3238 */
 extern struct ArenaData lbl_1_data_8;
-extern u32 OSGetArenaLo(void);
-extern u32 OSGetArenaHi(void);
-extern void OSSetArenaLo(u32 arena_lo);
-extern u16 lbl_1_bss_990[28];
-extern u8 lbl_1_bss_D78;
-extern u8 lbl_1_bss_DA6;
-extern u32 lbl_1_bss_DB0[2];
-extern uptr lbl_1_bss_DA8;
-extern void fn_1_43A4(void);
-extern u32 lbl_1_data_2C70;
-extern void fn_80008E84(u32 value);
-extern uptr lbl_1_bss_DAC;
 extern struct fn_1_634_lbl_1_bss_54 lbl_1_bss_54;
-extern u32 fn_8006FFC4(u32);
-extern u32 fn_1_48780(void);
-extern u32 lbl_801A66B4;
-extern u32 lbl_801A66BC;
 extern struct fn_1_904_lbl_1_bss_4 lbl_1_bss_4;
 extern struct fn_1_914_lbl_1_bss_0 lbl_1_bss_0;
-extern u16 lbl_1_bss_96A;
-extern u32 fn_1_37E98(void);
-extern u32 lbl_1_bss_96C;
-extern u32 camera_set_state_flag(u32);
-extern u32 fn_1_D31E0(u32);
 extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
-extern u32 lbl_1_data_2A20;
-extern u32 lbl_1_data_7C0;
-extern u32 fn_1_15659C(u32);
-extern u32 fn_80008BEC(void *, u32, u32);
-extern u8 lbl_1_bss_978[];
-extern u32 lbl_1_data_2B78;
-extern u32 OSGetTick(u32);
-extern u32 lbl_1_bss_D7C;
-extern u8 lbl_1_bss_DA4;
-extern char lbl_1_data_2C9C[20];
-extern char lbl_1_data_2CB0[31];
-extern void OSPanic(const char *message, int line, const char *file, ...);
-extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
-extern u32 fn_1_156754(u32);
-extern u32 fn_1_A5864(void);
-extern u32 fn_1_F7578(void);
-extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
-extern u32 fn_80008EC8(u32, u32, u32);
-extern u32 fn_800793D4(u32, u32, u32);
-extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
-extern u32 lbl_801A6CFC;
-extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
-extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
-extern u8 lbl_1_bss_8E6B0[308];
-extern void fn_1_14FCE4(void *data, s32 value);
 extern struct fn_1_798_slot lbl_1_bss_8E7E4[];
-extern u8 lbl_1_bss_AA0[336];
-extern u8 lbl_1_rodata_108[88];
-extern u32 fn_80008BA8(void *, void *, u32);
-extern void fn_1_3BDC(u32 arg0);
-extern u32 fn_1_3C18(s32);
 
 void fn_1_3238(void) {
     u8 *p_lbl_1_bss_978;
@@ -1989,7 +1935,6 @@ void fn_1_3920(void) {
 /* fzgx:end fn_1_3920 */
 
 /* fzgx:begin fn_1_3B34 */
-
 void fn_1_3B34(void) {
     u32 i;
 
@@ -2026,7 +1971,6 @@ void fn_1_3BDC(u32 arg0) {
 /* fzgx:end fn_1_3BDC */
 
 /* fzgx:begin fn_1_3C18 */
-
 /* Milliseconds elapsed since the tick stored in slot arg0. */
 u32 fn_1_3C18(volatile s32 arg0) /* volatile: retail spills the slot index to the frame across OSGetTick */
 {
@@ -2035,7 +1979,6 @@ u32 fn_1_3C18(volatile s32 arg0) /* volatile: retail spills the slot index to th
 /* fzgx:end fn_1_3C18 */
 
 /* fzgx:begin fn_1_3C78 */
-
 void fn_1_3C78(void) {
     if (lbl_1_bss_D78 == 0) { return; }
     lbl_1_bss_DA4 = 0;
@@ -2043,8 +1986,6 @@ void fn_1_3C78(void) {
 /* fzgx:end fn_1_3C78 */
 
 /* fzgx:begin fn_1_3C98 */
-
-
 void fn_1_3C98(void) {
     if (lbl_1_bss_D78 == 0) { return; }
     if (lbl_1_bss_DA5.unk_0 != 0) { return; }
@@ -2355,10 +2296,6 @@ void fn_1_41A8(void) {
 /* fzgx:end fn_1_41A8 */
 
 /* fzgx:begin fn_1_426C */
-
-
-
-
 void fn_1_426C(u32 arg0) {
     fn_1_426C_Manager *mgr = (*((fn_1_426C_Manager * *)&lbl_1_bss_DAC));
     fn_1_426C_Node *node = &mgr->nodes[arg0];
@@ -2413,7 +2350,6 @@ u32 fn_1_4338(void) {
 /* fzgx:end fn_1_4338 */
 
 /* fzgx:begin fn_1_434C */
-
 // fn_1_434C returns the current main-rel state value.
 u32 fn_1_434C(void) {
     return lbl_1_bss_DAC;
@@ -2497,7 +2433,6 @@ void fn_1_43A4(void) {
 /* fzgx:end fn_1_43A4 */
 
 /* fzgx:begin fn_1_43E8 */
-
 // Store the incoming value in the shared startup state.
 void fn_1_43E8(u32 arg0) {
     lbl_1_bss_DB0[0] = arg0;
@@ -2505,7 +2440,6 @@ void fn_1_43E8(u32 arg0) {
 /* fzgx:end fn_1_43E8 */
 
 /* fzgx:begin fn_1_43F4 */
-
 // Clear the first startup word used by the main REL state.
 void fn_1_43F4(void) {
     lbl_1_bss_DB0[0] = 0;
@@ -2513,8 +2447,6 @@ void fn_1_43F4(void) {
 /* fzgx:end fn_1_43F4 */
 
 /* fzgx:begin fn_1_4404 */
-
-
 void fn_1_4404(void) {
     u32 t0;
     t0 = ((u32)fn_80008E84(lbl_1_bss_DC0.unk_0));
@@ -2523,8 +2455,6 @@ void fn_1_4404(void) {
 /* fzgx:end fn_1_4404 */
 
 /* fzgx:begin fn_1_4438 */
-
-
 void fn_1_4438(void) {
     u32 t0;
     t0 = ((u32)fn_80008E84(lbl_1_bss_DC4.unk_0));
@@ -2550,8 +2480,6 @@ u32 fn_1_44A4(void) {
 /* fzgx:end fn_1_44A4 */
 
 /* fzgx:begin fn_1_44B4 */
-
-
 void fn_1_44B4(void) {
     struct fn_1_44B4_lbl_1_bss_DB8 *p_lbl_1_bss_DB8;
     uptr t0; uptr t1, t2; u32 t3;

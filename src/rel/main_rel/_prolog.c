@@ -1,10 +1,203 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "dolphin/hw_regs.h"
 
+struct fn_1_6D4_Data {
+    s16 unk_0;
+    s16 unk_2;
+    u16 unk_4;
+    u16 unk_6;
+    u16 unk_8;
+    s16 unk_A;
+    u8 unk_C[2];
+    s16 unk_E;
+    u8 pad_10[0x1e];
+    s16 unk_2E;
+    u8 pad_30[0x1e];
+    s16 unk_4E;
+    u8 pad_50[0x1e];
+    s16 unk_6E;
+    u8 pad_70[0x22];
+    u16 unk_92;
+    u8 pad_94[0xb];
+    u8 unk_9F;
+    u8 unk_A0;
+    u8 unk_A1;
+    u8 unk_A2;
+    u8 pad_A3;
+    u32 unk_A4;
+    u8 pad_A8[0x84];
+    u16 unk_12C;
+    u16 unk_12E;
+    u16 unk_130;
+    u16 unk_132;
+    u16 unk_134;
+    u16 unk_136;
+    u16 unk_138;
+    u16 unk_13A;
+    u16 unk_13C;
+};
+
+typedef struct CardSlot {
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5;
+    u8 pad_6[0x1A];
+} CardSlot;
+
+struct fn_1_814_Arg0 {
+    u8 unk_0;
+    u8 unk_1;
+};
+
+struct ArenaData {
+    u32 *arena_lo;
+    u32 arena_lo_size;
+    u32 *aligned_lo;
+    u32 aligned_lo_size;
+};
+
+struct fn_1_634_lbl_1_bss_54 {
+    u32 unk_0;
+};
+
+struct fn_1_904_lbl_1_bss_4 {
+    u32 unk_0;
+};
+
+struct fn_1_914_lbl_1_bss_0 {
+    u32 unk_0;
+};
+
+struct fn_1_12B4_lbl_1_bss_962 {
+    s16 unk_0;
+};
+
+typedef void (*Fn)(void);
+
+typedef struct { u8 pad[0x20]; Fn f20; Fn f24; Fn f28; } T28;
+
+struct fn_1_798_slot {
+    u8 unk_0[8];
+    s32 value_8;
+    u8 unk_C[0x3C];
+};
+
+typedef struct { u8 pad[0x20]; Fn f20; Fn f24; Fn f28; Fn f2c; } T30;
+extern u8 lbl_1_bss_64710[];
+extern s32 lbl_1_bss_7180C;
+extern s32 lbl_1_bss_6F600;
+extern s16 lbl_1_bss_968;
+extern u16 lbl_1_bss_96A;
+extern u32 lbl_801A63C0;
+extern u32 lbl_801A66A0;
+extern u32 lbl_801A66A4;
+extern u32 lbl_801A66A8;
+extern u32 lbl_801A66B4;
+extern u8 lbl_801A66B8;
+extern u8 lbl_801A66B9;
+extern u8 lbl_801A66BA;
+extern u8 lbl_801A66BB;
+extern u32 lbl_801A66C0;
+extern u32 lbl_801A66C4;
+extern u32 lbl_801A66C8;
+extern f32 fn_1_A6FE8(void);
+extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
+extern f32 fn_8006F774(f32 arg0, f32 arg1);
+extern void fn_1_668(void);
+extern void fn_1_A8D84(void);
+extern void fn_80006914(void (*)(void));
+extern void fn_80006AEC(void (*)(void));
+extern void fn_800068F4(void (*)(void));
+extern void fn_80006904(void (*)(void));
+extern void fn_1_D3214(void);
+extern int fn_1_B7E48(void);
+extern void fn_1_E34(void);
+extern void fn_1_E78(void);
+extern void fn_1_AA590(void);
+extern u32 OSGetTick();
+extern void fn_1_9FF9C(void);
+extern void fn_1_3238(void);
+extern void fn_1_4B8DC(void);
+extern void fn_1_487EC(void);
+extern void fn_1_479B0(void);
+extern void fn_1_4DDC0(void);
+extern void fn_1_72848(void);
+extern void fn_1_D2FC0(void);
+extern void fn_1_A8F40(u8 arg0);
+extern void fn_1_A5DEC(void);
+extern void fn_1_E9C(void);
+extern void fn_1_6D4(struct fn_1_6D4_Data *data);
+extern void fn_1_798(void);
+extern void fn_1_54868(u32 arg0, u32 arg1);
+extern void fn_1_542C4(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4);
+extern void fn_1_55118(void);
+extern void fn_80074CF4(f32 arg0, f32 arg1, f32 arg2);
+extern void fn_1_4502C(void);
+extern void fn_1_9E1B8(void);
+extern void fn_1_40F78(void);
+extern void fn_1_95C(void);
+extern void CARDInit(void);
+extern void *fn_8002A7AC(s32);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
+extern s32 fn_8002A7C4(s32, CardSlot);
+extern void fn_8006FEFC(void);
+extern u32 fn_1_A8DC4(void);
+extern void fn_8006FFC4(u32 arg0);
+extern void fn_1_814(struct fn_1_814_Arg0 *arg0);
+extern void fn_80008BEC(void *dest, int value, u32 size);
+extern void fn_1_44B4(void);
+extern void fn_1_9FFD8(void);
+extern u32 fn_1_3FCF8(void);
+extern void fn_1_E9680(void);
+extern void fn_1_107900(void);
+extern void GXClearGPMetric(void);
+extern void fn_8006FD1C(void);
+extern void fn_1_D31AC(void);
+extern void fn_1_A8FA0(void);
+extern void fn_1_4F724(void);
+extern u32 fn_1_54320(void);
+extern void fn_8000659C(void);
+extern void fn_1_3308(void);
+extern void fn_1_B4AC0(void);
+extern void fn_1_4FFC(void);
+extern void fn_1_451E4(void);
+extern void fn_1_ECC(void);
+extern void fn_1_545B8(void);
+extern u16 fn_8006FFDC(void);
+extern void fn_1_A0214(void);
+extern void fn_1_76218(s32 arg0);
+extern void fn_1_728B0(void);
+extern void fn_1_B6B28(void);
+extern u8 *fn_1_FB870(void);
+extern void fn_1_FC40C(void);
+extern void fn_1_FC410(void);
+extern void fn_1_79654(void);
+extern void fn_1_4DE44(void);
+extern void fn_1_4DEC0(void);
+extern void fn_1_4FD64();
+extern void fn_8006CD50(void);
+extern void fn_8006CDA8(void);
+extern void fn_1_A9250(int arg);
+extern void fn_1_D3144(void);
+extern void fn_1_D3178(void);
+extern void fn_1_A6E68(void);
+extern u32 fn_1_D0D88(void);
+extern s32 fn_8006FDEC(void);
+extern void fn_1_D0E74(void);
+extern void fn_1_D0F60(void);
+extern void fn_80007C60(s32 force);
+extern void OSReport(const char *msg, ...);
+extern void fn_1_D3474(void);
+extern void fn_1_4928(void);
+extern void fn_1_9E1D0(void);
+extern void fn_80039954(u32 *cnt0, u32 *cnt1);
+extern u32 fn_8006FFBC(void);
+extern s32 fn_1_3F164(void);
 extern struct ArenaData lbl_1_data_8;
-extern u32 OSGetArenaLo(void);
-extern u32 OSGetArenaHi(void);
-extern void OSSetArenaLo(u32 arena_lo);
+extern void *OSGetArenaLo(void);
+extern void *OSGetArenaHi(void);
+extern void OSSetArenaLo(void *addr);
 extern u16 lbl_1_bss_990[28];
 extern u8 lbl_1_bss_D78;
 extern u8 lbl_1_bss_DA6;
@@ -12,52 +205,64 @@ extern u32 lbl_1_bss_DB0[2];
 extern uptr lbl_1_bss_DA8;
 extern void fn_1_43A4(void);
 extern u32 lbl_1_data_2C70;
-extern void fn_80008E84(u32 value);
+extern int fn_80008E84(int heap);
 extern uptr lbl_1_bss_DAC;
 extern struct fn_1_634_lbl_1_bss_54 lbl_1_bss_54;
-extern u32 fn_8006FFC4(u32);
-extern u32 fn_1_48780(void);
-extern u32 lbl_801A66B4;
+extern void fn_1_48780(void);
 extern u32 lbl_801A66BC;
 extern struct fn_1_904_lbl_1_bss_4 lbl_1_bss_4;
 extern struct fn_1_914_lbl_1_bss_0 lbl_1_bss_0;
-extern u16 lbl_1_bss_96A;
-extern u32 fn_1_37E98(void);
+extern void fn_1_37E98(void);
 extern u32 lbl_1_bss_96C;
-extern u32 camera_set_state_flag(u32);
-extern u32 fn_1_D31E0(u32);
+extern void camera_set_state_flag(u8 value);
+extern void fn_1_D31E0();
 extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
 extern u32 lbl_1_data_2A20;
 extern u32 lbl_1_data_7C0;
-extern u32 fn_1_15659C(u32);
-extern u32 fn_80008BEC(void *, u32, u32);
+extern void fn_1_15659C(void);
 extern u8 lbl_1_bss_978[];
 extern u32 lbl_1_data_2B78;
-extern u32 OSGetTick(u32);
 extern u32 lbl_1_bss_D7C;
 extern u8 lbl_1_bss_DA4;
 extern char lbl_1_data_2C9C[20];
 extern char lbl_1_data_2CB0[31];
-extern void OSPanic(const char *message, int line, const char *file, ...);
-extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
-extern u32 fn_1_156754(u32);
-extern u32 fn_1_A5864(void);
-extern u32 fn_1_F7578(void);
-extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
-extern u32 fn_80008EC8(u32, u32, u32);
-extern u32 fn_800793D4(u32, u32, u32);
-extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
+extern void OSPanic(const char *file, int line, const char *msg, ...);
+extern void fn_80009AA8(int heap, void *ptr, const char *file, int line);
+extern void fn_1_156754(s32 index);
+extern void fn_1_A5864(void);
+extern void fn_1_F7578(void);
+extern void *fn_80008EC8(void *arenaStart, void *arenaEnd, int maxHeaps);
+extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern u32 lbl_801A6CFC;
-extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
-extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
 extern u8 lbl_1_bss_8E6B0[308];
-extern void fn_1_14FCE4(void *data, s32 value);
+extern void fn_1_14FCE4(uptr arg0, s16 arg1);
 extern struct fn_1_798_slot lbl_1_bss_8E7E4[];
 extern u8 lbl_1_bss_AA0[336];
 extern u8 lbl_1_rodata_108[88];
-extern u32 fn_80008BA8(void *, void *, u32);
 extern void fn_1_3BDC(u32 arg0);
 extern u32 fn_1_3C18(s32);
+extern u32 fn_1_15B970(u32);
+extern void fn_80006E10(const char *path);
+extern u8 lbl_1_data_0[];
+extern void OSSetArenaHi(void *addr);
+extern s32 fn_1_45730(void *, void *);
+extern u32 fn_1_45850(void *);
+extern void fn_1_458A0(void *, u32, u32, u32);
+extern u32 fn_1_45B2C(void *);
+extern u32 fn_1_12B88(char *path, u8 *out, u8 *ctx);
+extern void fn_800074C4(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
+extern void fn_800075AC(uptr arg0, u32 arg1, u32 arg2);
+extern void DCFlushRange(void *addr, u32 size);
+extern size_t strlen(const char *str);
+extern sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d);
+extern char lbl_1_data_45C[3];
+extern void fn_1_3BC0();
+extern void fn_1_A59AC(void);
+extern T30 lbl_1_data_460[];
+extern u32 fn_1_128C(void);
+extern void fn_1_12F194(void);
+extern void fn_1_3C98(void);
+extern void fn_1_3CC4(void);
 
 /* fzgx:begin _prolog noprologue */
 #include "types.h"
@@ -444,7 +649,68 @@ void _prolog(void) {
 }
 /* fzgx:end _prolog */
 
-/* fzgx:begin fn_1_634 */
+/* fzgx:begin fn_1_634 noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+
+extern struct ArenaData lbl_1_data_8;
+extern u32 OSGetArenaLo(void);
+extern u32 OSGetArenaHi(void);
+extern void OSSetArenaLo(u32 arena_lo);
+extern u16 lbl_1_bss_990[28];
+extern u8 lbl_1_bss_D78;
+extern u8 lbl_1_bss_DA6;
+extern u32 lbl_1_bss_DB0[2];
+extern uptr lbl_1_bss_DA8;
+extern void fn_1_43A4(void);
+extern u32 lbl_1_data_2C70;
+extern void fn_80008E84(u32 value);
+extern uptr lbl_1_bss_DAC;
+extern struct fn_1_634_lbl_1_bss_54 lbl_1_bss_54;
+extern u32 fn_8006FFC4(u32);
+extern u32 fn_1_48780(void);
+extern u32 lbl_801A66B4;
+extern u32 lbl_801A66BC;
+extern struct fn_1_904_lbl_1_bss_4 lbl_1_bss_4;
+extern struct fn_1_914_lbl_1_bss_0 lbl_1_bss_0;
+extern u16 lbl_1_bss_96A;
+extern u32 fn_1_37E98(void);
+extern u32 lbl_1_bss_96C;
+extern u32 camera_set_state_flag(u32);
+extern u32 fn_1_D31E0(u32);
+extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
+extern u32 lbl_1_data_2A20;
+extern u32 lbl_1_data_7C0;
+extern u32 fn_1_15659C(u32);
+extern u32 fn_80008BEC(void *, u32, u32);
+extern u8 lbl_1_bss_978[];
+extern u32 lbl_1_data_2B78;
+extern u32 OSGetTick(u32);
+extern u32 lbl_1_bss_D7C;
+extern u8 lbl_1_bss_DA4;
+extern char lbl_1_data_2C9C[20];
+extern char lbl_1_data_2CB0[31];
+extern void OSPanic(const char *message, int line, const char *file, ...);
+extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
+extern u32 fn_1_156754(u32);
+extern u32 fn_1_A5864(void);
+extern u32 fn_1_F7578(void);
+extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
+extern u32 fn_80008EC8(u32, u32, u32);
+extern u32 fn_800793D4(u32, u32, u32);
+extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
+extern u32 lbl_801A6CFC;
+extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
+extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
+extern u8 lbl_1_bss_8E6B0[308];
+extern void fn_1_14FCE4(void *data, s32 value);
+extern struct fn_1_798_slot lbl_1_bss_8E7E4[];
+extern u8 lbl_1_bss_AA0[336];
+extern u8 lbl_1_rodata_108[88];
+extern u32 fn_80008BA8(void *, void *, u32);
+extern void fn_1_3BDC(u32 arg0);
+extern u32 fn_1_3C18(s32);
+
 struct fn_1_634_lbl_1_bss_54 {
     u32 unk_0;
 };
@@ -455,7 +721,7 @@ void * fn_1_634(void) {
 }
 /* fzgx:end fn_1_634 */
 
-/* fzgx:begin fn_1_668 */
+/* fzgx:begin fn_1_668 noprologue */
 struct ArenaData {
     u32 *arena_lo;
     u32 arena_lo_size;
@@ -477,7 +743,7 @@ void fn_1_668(void) {
 }
 /* fzgx:end fn_1_668 */
 
-/* fzgx:begin fn_1_6D4 */
+/* fzgx:begin fn_1_6D4 noprologue */
 extern u32 fn_80008BEC(void *, u32, u32);
 
 struct fn_1_6D4_Data {
@@ -547,7 +813,7 @@ void fn_1_6D4(struct fn_1_6D4_Data *data) {
 }
 /* fzgx:end fn_1_6D4 */
 
-/* fzgx:begin fn_1_798 */
+/* fzgx:begin fn_1_798 noprologue */
 struct fn_1_798_slot {
     u8 unk_0[8];
     s32 value_8;
@@ -568,7 +834,7 @@ void fn_1_798(void) {
 }
 /* fzgx:end fn_1_798 */
 
-/* fzgx:begin fn_1_814 */
+/* fzgx:begin fn_1_814 noprologue */
 extern struct ArenaData lbl_1_data_8;
 extern u32 OSGetArenaLo(void);
 extern u32 OSGetArenaHi(void);
@@ -722,14 +988,14 @@ void fn_1_814(struct fn_1_814_Arg0 *arg0) {
 }
 /* fzgx:end fn_1_814 */
 
-/* fzgx:begin fn_1_8D4 */
+/* fzgx:begin fn_1_8D4 noprologue */
 void fn_1_8D4(void) {
     lbl_801A66B4 = lbl_801A66BC;
     fn_1_48780();
 }
 /* fzgx:end fn_1_8D4 */
 
-/* fzgx:begin fn_1_904 */
+/* fzgx:begin fn_1_904 noprologue */
 struct fn_1_904_lbl_1_bss_4 {
     u32 unk_0;
 };
@@ -739,7 +1005,7 @@ u32 fn_1_904(void) {
 }
 /* fzgx:end fn_1_904 */
 
-/* fzgx:begin fn_1_914 */
+/* fzgx:begin fn_1_914 noprologue */
 struct fn_1_914_lbl_1_bss_0 {
     u32 unk_0;
 };
@@ -749,32 +1015,32 @@ u32 fn_1_914(void) {
 }
 /* fzgx:end fn_1_914 */
 
-/* fzgx:begin fn_1_924 */
+/* fzgx:begin fn_1_924 noprologue */
 u32 fn_1_924(void) {
     lbl_1_bss_96A = 36;
     return fn_1_37E98();
 }
 /* fzgx:end fn_1_924 */
 
-/* fzgx:begin fn_1_950 */
+/* fzgx:begin fn_1_950 noprologue */
 // fn_1_950: empty in retail (single blr).
 void fn_1_950(void) {
 }
 /* fzgx:end fn_1_950 */
 
-/* fzgx:begin fn_1_954 */
+/* fzgx:begin fn_1_954 noprologue */
 // fn_1_954: empty in retail (single blr).
 void fn_1_954(void) {
 }
 /* fzgx:end fn_1_954 */
 
-/* fzgx:begin fn_1_958 */
+/* fzgx:begin fn_1_958 noprologue */
 // fn_1_958: empty in retail (single blr).
 void fn_1_958(void) {
 }
 /* fzgx:end fn_1_958 */
 
-/* fzgx:begin fn_1_95C */
+/* fzgx:begin fn_1_95C noprologue */
 extern u32 OSGetArenaHi(void);
 extern void OSSetArenaHi(u32 arena_hi);
 extern u32 fn_80008BEC(void *, u32, u32);
@@ -866,7 +1132,7 @@ void fn_1_95C(void) {
 }
 /* fzgx:end fn_1_95C */
 
-/* fzgx:begin fn_1_E34 */
+/* fzgx:begin fn_1_E34 noprologue */
 void fn_1_E34(void) {
     s32 v0;
     fn_1_A5864();
@@ -879,7 +1145,7 @@ void fn_1_E34(void) {
 }
 /* fzgx:end fn_1_E34 */
 
-/* fzgx:begin fn_1_E78 */
+/* fzgx:begin fn_1_E78 noprologue */
 extern u32 fn_1_3BC0(u32);
 extern u32 fn_1_A59AC(void);
 
@@ -890,7 +1156,7 @@ void fn_1_E78(void) {
 }
 /* fzgx:end fn_1_E78 */
 
-/* fzgx:begin fn_1_E9C */
+/* fzgx:begin fn_1_E9C noprologue */
 struct fn_1_E9C_lbl_1_bss_960 {
     u16 unk_0;
     u16 unk_2;
@@ -1060,13 +1326,74 @@ void fn_1_ECC(void) {
 }
 /* fzgx:end fn_1_ECC */
 
-/* fzgx:begin fn_1_1280 */
+/* fzgx:begin fn_1_1280 noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+
+extern struct ArenaData lbl_1_data_8;
+extern u32 OSGetArenaLo(void);
+extern u32 OSGetArenaHi(void);
+extern void OSSetArenaLo(u32 arena_lo);
+extern u16 lbl_1_bss_990[28];
+extern u8 lbl_1_bss_D78;
+extern u8 lbl_1_bss_DA6;
+extern u32 lbl_1_bss_DB0[2];
+extern uptr lbl_1_bss_DA8;
+extern void fn_1_43A4(void);
+extern u32 lbl_1_data_2C70;
+extern void fn_80008E84(u32 value);
+extern uptr lbl_1_bss_DAC;
+extern struct fn_1_634_lbl_1_bss_54 lbl_1_bss_54;
+extern u32 fn_8006FFC4(u32);
+extern u32 fn_1_48780(void);
+extern u32 lbl_801A66B4;
+extern u32 lbl_801A66BC;
+extern struct fn_1_904_lbl_1_bss_4 lbl_1_bss_4;
+extern struct fn_1_914_lbl_1_bss_0 lbl_1_bss_0;
+extern u16 lbl_1_bss_96A;
+extern u32 fn_1_37E98(void);
+extern u32 lbl_1_bss_96C;
+extern u32 camera_set_state_flag(u32);
+extern u32 fn_1_D31E0(u32);
+extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
+extern u32 lbl_1_data_2A20;
+extern u32 lbl_1_data_7C0;
+extern u32 fn_1_15659C(u32);
+extern u32 fn_80008BEC(void *, u32, u32);
+extern u8 lbl_1_bss_978[];
+extern u32 lbl_1_data_2B78;
+extern u32 OSGetTick(u32);
+extern u32 lbl_1_bss_D7C;
+extern u8 lbl_1_bss_DA4;
+extern char lbl_1_data_2C9C[20];
+extern char lbl_1_data_2CB0[31];
+extern void OSPanic(const char *message, int line, const char *file, ...);
+extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
+extern u32 fn_1_156754(u32);
+extern u32 fn_1_A5864(void);
+extern u32 fn_1_F7578(void);
+extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
+extern u32 fn_80008EC8(u32, u32, u32);
+extern u32 fn_800793D4(u32, u32, u32);
+extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
+extern u32 lbl_801A6CFC;
+extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
+extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
+extern u8 lbl_1_bss_8E6B0[308];
+extern void fn_1_14FCE4(void *data, s32 value);
+extern struct fn_1_798_slot lbl_1_bss_8E7E4[];
+extern u8 lbl_1_bss_AA0[336];
+extern u8 lbl_1_rodata_108[88];
+extern u32 fn_80008BA8(void *, void *, u32);
+extern void fn_1_3BDC(u32 arg0);
+extern u32 fn_1_3C18(s32);
+
 void fn_1_1280(u32 arg0) {
     lbl_1_bss_96C = arg0;
 }
 /* fzgx:end fn_1_1280 */
 
-/* fzgx:begin fn_1_128C */
+/* fzgx:begin fn_1_128C noprologue */
 u32 fn_1_128C(void) {
     u32 t0;
     t0 = camera_set_state_flag(0);
@@ -1074,7 +1401,7 @@ u32 fn_1_128C(void) {
 }
 /* fzgx:end fn_1_128C */
 
-/* fzgx:begin fn_1_12B4 */
+/* fzgx:begin fn_1_12B4 noprologue */
 extern u32 OSReport(void *, ...);
 
 struct fn_1_12B4_lbl_1_bss_962 {
@@ -1088,13 +1415,13 @@ void fn_1_12B4(void) {
 }
 /* fzgx:end fn_1_12B4 */
 
-/* fzgx:begin fn_1_12FC */
+/* fzgx:begin fn_1_12FC noprologue */
 // fn_1_12FC: empty in retail (single blr).
 void fn_1_12FC(void) {
 }
 /* fzgx:end fn_1_12FC */
 
-/* fzgx:begin fn_1_1300 */
+/* fzgx:begin fn_1_1300 noprologue */
 // fn_1_1300: empty in retail (single blr).
 void fn_1_1300(void) {
 }

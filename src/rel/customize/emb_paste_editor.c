@@ -104,6 +104,39 @@ typedef struct {
     u8 pad_394[0xC];
     void *disp;
 } Car;
+
+typedef struct { s16 v[3]; } PasteTri;
+
+typedef struct { f32 v[6]; } PasteSix;
+
+typedef struct {
+    s16 unk_0;
+    u8 pad_2[0x2];
+    u32 flags;
+    PasteTri unk_8;
+    u8 pad_E[0x2];
+    f32 unk_10;
+    f32 unk_14;
+    u8 pad_18[0x10];
+    PasteSix unk_28;
+    u8 pad_40[0x2020];
+} fn_3_FD30_PasteEntry;
+
+typedef struct Vec3 { f32 x, y, z; } Vec3;
+
+typedef struct {
+    u8 pad_0[0x4];
+    u32 unk_4;
+    u8 pad_8[0x2058];
+} fn_3_113AC_3_PasteEntry;
+
+typedef struct {
+    u8 pad_0[0x7];
+    u8 unk_7;
+    u8 pad_8[0x18];
+    fn_3_113AC_3_PasteEntry unk_20[4];
+    u8 pad_81A0[0x20];
+} fn_3_113AC_2_PasteSlot;
 extern Entry_1_bss_77380 lbl_1_bss_77380[2][128];
 extern u8 lbl_3_bss_9F664;
 extern u8 lbl_3_bss_9F664__fzgx_offset_1[43];
@@ -124,7 +157,7 @@ extern void fn_1_FC414(void *arg0, void *arg1);
 extern void fn_3_11994();
 extern void fn_3_12FD4(u32 arg0, u32 arg1, u32 arg2, struct fn_3_12FD4_Arg3 *arg3, struct fn_3_12FD4_Arg4 *arg4);
 extern int fn_3_11930(void);
-extern void lbl_8006D5A4(Vec *a, Vec *b, Vec *out, f32 t);
+extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);
 extern u32 camera_update_state(void *);
 extern void fn_3_11A38(void);
 extern void fzgx_touch(void *);
@@ -155,15 +188,6 @@ extern void fn_80072558(void);
 extern void lbl_8006E1B0(void *, void *);
 extern void fn_8006E250(void *, void *);
 extern f64 __fabs(f64);
-extern u32 lbl_3_bss_7ED58[18];
-extern u32 lbl_3_data_1A18;
-extern void fn_1_C1394(u32 *arg0);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void lbl_8006DCA4(void);
-extern void lbl_8006E1D8(struct fn_3_12E4C_Vec3 *, f32, f32, f32);
-extern void fn_1_7BCCC(struct fn_3_12E4C_Vec3 *);
-extern u32 fn_1_7BD6C(s32 mask);
-extern void fn_80074CF4(f32 arg0, f32 arg1, f32 arg2);
 extern void fn_3_E6F8(void);
 extern int fn_1_FD324(void *arg0);
 extern void fn_1_FDC00(void);
@@ -243,6 +267,15 @@ extern u8 lbl_3_data_3174__fzgx_offset_0[];
 extern u8 lbl_3_data_3180__fzgx_offset_0[];
 extern u8 lbl_3_data_32F4__fzgx_offset_0[];
 extern u8 lbl_3_data_3320__fzgx_offset_0[];
+extern u32 lbl_3_bss_7ED58[18];
+extern u32 lbl_3_data_1A18;
+extern void fn_1_C1394(u32 *arg0);
+extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void lbl_8006DCA4(void);
+extern void lbl_8006E1D8(struct fn_3_12E4C_Vec3 *, f32, f32, f32);
+extern void fn_1_7BCCC(struct fn_3_12E4C_Vec3 *);
+extern u32 fn_1_7BD6C(s32 mask);
+extern void fn_80074CF4(f32 arg0, f32 arg1, f32 arg2);
 extern u8 lbl_3_rodata_4C8[0xc];
 extern u8 lbl_3_rodata_4D4[0xc];
 extern void fn_1_14DC68(void *, s16);
@@ -1963,9 +1996,6 @@ void fn_3_1180C(void) {
 /* fzgx:end fn_3_1180C */
 
 /* fzgx:begin fn_3_118BC */
-
-
-
 #pragma opt_propagation off
 void fn_3_118BC(void) {
     u16 *p;
@@ -2014,7 +2044,6 @@ void fn_3_11974(void) {
 /* fzgx:end fn_3_11974 */
 
 /* fzgx:begin fn_3_11994 */
-
 void fn_3_11994(arg0, arg1, arg2, arg3, arg_sp0)
 s16 arg0;
 s16 arg1;

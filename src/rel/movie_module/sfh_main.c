@@ -4,6 +4,7 @@ struct fn_12_330E0_lbl_12_bss_1B75C {
     u8 pad_0[0x4];
     u32 unk_4;
 };
+extern const char lbl_12_rodata_10A8[49];
 extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern char lbl_12_rodata_10DC[5];
 extern char lbl_12_rodata_10E4[25];
@@ -12,7 +13,6 @@ extern void *memcpy(void *, const void *, u32);
 extern void *memset(void *, int, u32);
 extern u32 lbl_12_bss_1B75C[5];
 extern s32 lbl_12_bss_1B758;
-extern const char lbl_12_rodata_10A8[49];
 
 /* fzgx:begin fn_12_32EAC */
 /* --- rel/movie_module/fn_12_32EAC.c --- */

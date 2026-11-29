@@ -1,36 +1,249 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/motasglist.h"
+#include "dolphin/hw_regs.h"
+#include "mathutil_lc.h"
+#include "psvec.h"
+#include "rel/main_rel/car_test.h"
 
+
+
+typedef struct Fn142E74Pair {
+    u32 a;
+    u32 b;
+} Fn142E74Pair;
+
+typedef struct Fn142E74Entry {
+    u8 pad0[0xB8];
+    Fn142E74Pair sourceB8;
+    u32 sourceC0;
+    Fn142E74Pair sourceC4;
+    u32 sourceCC;
+    u8 padD0[0xA4];
+    Fn142E74Pair value174;
+    u32 value17C;
+    Fn142E74Pair value180;
+    u32 value188;
+} Fn142E74Entry;
+
+typedef struct Fn142E74Object {
+    u16 count;
+    u16 flags;
+    u8 pad4[4];
+    Fn142E74Entry *entries;
+    u8 padC[0x0C];
+    f32 value0;
+    f32 value1;
+    f32 value2;
+    u8 pad24[0x1C];
+    u16 flags40;
+} Fn142E74Object;
+
+typedef struct Fn14300CObject {
+    u8 pad0[2];
+    u16 flags;
+    f32 value;
+    u8 pad1[0x38];
+} Fn14300CObject;
+
+typedef struct Fn143058Object {
+    u16 count;
+    u16 flags;
+    u8 pad4[4];
+    u8 *entries;
+    u8 padC[0xC];
+    f32 value0;
+    f32 value1;
+    f32 value2;
+} Fn143058Object;
+
+typedef struct Fn1433A4Object {
+    u16 value0;
+    u16 value1;
+    u16 value2;
+    u16 value3;
+    f32 value4;
+    f32 value5;
+    f32 value6;
+} Fn1433A4Object;
+
+struct fn_1_4322C_Arg0 {
+    u16 unk_0;
+    u16 unk_2;
+    u16 unk_4;
+    u16 unk_6;
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+};
+
+struct Fn143264Object {
+    u16 flags;
+    u16 start;
+    u16 end;
+    u16 restart;
+    f32 speed;
+    f32 position;
+    f32 unk10;
+    u16 count;
+};
+
+struct fn_1_4270C_Arg1 {
+    u8 pad_0[0x2];
+    u16 unk_2;
+    u16 unk_4;
+    u16 unk_6;
+};
+
+typedef struct fn_1_43E08_Obj {
+    u16 count;
+    u16 flags;
+    u8 pad4[4];
+    u8 *entries;
+} fn_1_43E08_Obj;
+
+typedef struct Vec { f32 x, y, z; } Vec;
+
+typedef struct Entry {
+    u8 pad0[4];
+    u16 flags;
+    u16 parent;
+    Vec pos;
+    u8 pad14[0x14];
+    u8 rot28[0x30];
+    u8 rot58[0x30];
+    u8 mtx[0x30];
+    Vec scale;
+    Vec offsetC4;
+} Entry;
+
+typedef struct Sig_fn_1_41488_Fn41488Data {
+    u32 count;
+    char *strings;
+} Sig_fn_1_41488_Fn41488Data;
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} Vec4;
+
+typedef struct Fn1433E0Quat {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} Fn1433E0Quat;
+
+typedef struct fn_1_41BDC_MotasglistData {
+    u8 pad_00[0x26];
+    u8 count;
+    u8 pad_27;
+    void *entries;
+    u8 pad_2c[0x08];
+    void *fallback;
+    u8 pad_38[0x14];
+    u8 fallback_base;
+} fn_1_41BDC_MotasglistData;
+
+struct fn_1_442D8_Arg0 { f32 unk_0, unk_4, unk_8; };
+
+typedef struct fn_1_442D8_Key {
+    u16 flags;
+    u16 frame;
+    f32 value;
+    f32 tanIn;
+    f32 tanOut;
+} fn_1_442D8_Key;
+
+struct fn_1_442D8_Arg1 { u8 pad_0[0xD4]; u16 unk_D4[36]; fn_1_442D8_Key *unk_11C[1]; };
+
+typedef struct Node {
+    u8 pad_0[4];
+    u16 unk_4;
+    u16 unk_6;
+    u8 pad_8[0xC];
+    f32 unk_14;
+    u8 pad_18[0x70];
+    f32 unk_88[3][4];
+    u8 pad_B8[0x18C - 0xB8];
+} Node;
+
+typedef struct {
+    u8 pad_0[8];
+    Node *unk_8;
+} fn_1_44A74_Obj;
+
+typedef struct Vec3f {
+    f32 x, y, z;
+} Vec3f;
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3;
+extern const f32 lbl_1_rodata_F50;
+extern const f32 lbl_1_rodata_F54;
+extern void fn_1_4322C(struct fn_1_4322C_Arg0 *arg0);
+extern void mathutil_mtxA_from_quat(void *);
+extern void lbl_8006DB74(void *value);
+extern f32 lbl_8006D0B4(f32);
+extern void lbl_8006D784(void *);
+extern size_t strlen(const char *str);
+extern const f64 lbl_1_rodata_F58;
+extern s32 fn_1_431B8(void *, void *);
 extern void fn_1_41328(void *arg0);
-extern void fn_1_43264(void *arg0, f32 arg1);
+extern void fn_1_43264(struct Fn143264Object *arg0, f32 arg1);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 extern void lbl_8006D668(void *vector);
 extern void lbl_8006DBAC(void *value);
 extern void fn_1_449A8(void *vector);
-extern void lbl_8006DB74(void *value);
 extern u32 lbl_1_bss_384CC;
-extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(u32, void *, const char *, int);
+extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern const f64 lbl_1_rodata_F40;
 extern const f32 lbl_1_rodata_F34;
 extern const f32 lbl_1_rodata_F30;
 extern const f64 lbl_1_rodata_F48;
 extern const f32 lbl_1_rodata_F38;
-extern void fn_8006E5FC(void *);
-extern const f32 lbl_1_rodata_F50;
-extern const f32 lbl_1_rodata_F54;
+extern void fn_8006E5FC(f32 *arg0);
+extern void fn_1_4270C(void *, struct fn_1_4270C_Arg1 *, u32);
+extern void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src);
+extern void fn_1_438AC(Fn142E74Object *, Fn142E74Entry *, s32);
+extern void fn_1_433E0(void *);
+extern void fn_1_4300C(void *);
+extern void fn_1_43E08(fn_1_43E08_Obj *object, Entry *entry, u16 frameA, u16 frameB, f32 value);
+extern int fn_1_41488(Sig_fn_1_41488_Fn41488Data *, const char *);
+extern void fn_8006E8DC(Vec4 *arg0);
+extern void fn_8006EB4C(Vec4 *arg0, const Vec4 *arg1, const Vec4 *arg2, f32 arg3);
+extern void *fn_1_41BDC(fn_1_41BDC_MotasglistData *data, s32 index);
+extern const f32 lbl_1_rodata_F68;
+extern const f32 lbl_1_rodata_F6C;
+extern f32 lbl_8006D188(s32);
+extern void lbl_8006D758(void);
+extern void lbl_8006DD7C(void);
+extern void lbl_8006DFC4(void *);
+extern void lbl_8006E1B0(void *, void *);
+extern void lbl_8006E15C(f32, f32, f32);
+extern s32 fn_1_442D8();
+extern void fn_1_44A74(fn_1_44A74_Obj *object, Node *entry);
+extern void fn_8006E250(Vec3f *, Vec3f *);
+extern void lbl_8006D7B0(void);
+extern void mathutil_mtxA_rotate_x(s32);
+extern void mathutil_mtxA_rotate_y(s32);
+extern void mathutil_mtxA_rotate_z(s32);
+extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);
+extern f32 *lbl_801A6D00;
+extern void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2);
+extern void lbl_8006E1F0(void *, f32, f32, f32);
+extern const f32 lbl_1_rodata_F74;
+extern const f32 lbl_1_rodata_F80;
+extern void fn_1_46EB4(u32 value, u32 value2);
+extern u32 lbl_1_bss_958[2];
 
 /* fzgx:begin fn_1_4247C */
-extern const f32 lbl_1_rodata_F50;
-extern const f32 lbl_1_rodata_F54;
-extern void fn_1_4322C(void *);
-extern void mathutil_mtxA_from_quat(void *);
-extern void lbl_8006DB74(void *);
-extern f32 lbl_8006D0B4(f32);
-extern void lbl_8006D784(void *);
-extern u32 strlen(const char *);
 
 typedef struct Vec4247C { f32 x, y, z; } Vec4247C;
 typedef struct Object4247C {
@@ -81,8 +294,8 @@ void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
     object->value30 = lbl_1_rodata_F54;
     object->value34 = lbl_1_rodata_F54;
     object->value38 = lbl_1_rodata_F54;
-    fn_1_4322C(object->value40);
-    fn_1_4322C(object->value58);
+    fn_1_4322C( (struct fn_1_4322C_Arg0 *)(void *)(object->value40));
+    fn_1_4322C( (struct fn_1_4322C_Arg0 *)(void *)(object->value58));
 
     p = data + 4;
     i = 0;
@@ -117,7 +330,7 @@ void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
         *(u32 *)(object->entries + offset + 0xd0) = 0;
         fn_1_4247C_set((Vec4247C *)(object->entries + offset + 0xb8));
         lbl_8006D784(object->entries + offset + 0x88);
-        length = strlen((char *)p);
+        length = ((u32)strlen((char *)p));
         adv = length + (3 - (length & 3));
         next = adv + 1;
         p += next;
@@ -163,7 +376,31 @@ void fn_1_426E4(Fn1426E4Object *object, void *value) {
 }
 /* fzgx:end fn_1_426E4 */
 
-/* fzgx:begin fn_1_4270C */
+/* fzgx:begin fn_1_4270C noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/motasglist.h"
+
+extern void fn_1_41328(void *arg0);
+extern void fn_1_43264(void *arg0, f32 arg1);
+extern void lbl_8006DAEC(void);
+extern void lbl_8006DB30(void);
+extern void lbl_8006D668(void *vector);
+extern void lbl_8006DBAC(void *value);
+extern void fn_1_449A8(void *vector);
+extern void lbl_8006DB74(void *value);
+extern u32 lbl_1_bss_384CC;
+extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
+extern void fn_1_46B4(u32, void *, const char *, int);
+extern const f64 lbl_1_rodata_F40;
+extern const f32 lbl_1_rodata_F34;
+extern const f32 lbl_1_rodata_F30;
+extern const f64 lbl_1_rodata_F48;
+extern const f32 lbl_1_rodata_F38;
+extern void fn_8006E5FC(void *);
+extern const f32 lbl_1_rodata_F50;
+extern const f32 lbl_1_rodata_F54;
+
 typedef struct Sig_fn_1_431B8_Fn1431B8Object {
     u8 pad0[4];
     u16 flags;
@@ -347,7 +584,7 @@ for (fzgx_loop_v22_4540 = 3; fzgx_loop_v22_4540 != 0; fzgx_loop_v22_4540--) {
 }
 /* fzgx:end fn_1_4270C */
 
-/* fzgx:begin fn_1_42AD0 */
+/* fzgx:begin fn_1_42AD0 noprologue */
 extern void fn_1_41328(void *arg0);
 extern void fn_1_43264(void *arg0, f32 arg1);
 extern void lbl_8006DAEC(void);
@@ -524,7 +761,7 @@ void fn_1_42AD0(Fn1_42AD0_Skel *skel, void *data, u32 arg2, u16 blend, u32 flags
 }
 /* fzgx:end fn_1_42AD0 */
 
-/* fzgx:begin fn_1_42E74 */
+/* fzgx:begin fn_1_42E74 noprologue */
 typedef struct Fn142E74Pair {
     u32 a;
     u32 b;
@@ -601,7 +838,7 @@ void fn_1_42E74(Fn142E74Object *object) {
 }
 /* fzgx:end fn_1_42E74 */
 
-/* fzgx:begin fn_1_4300C */
+/* fzgx:begin fn_1_4300C noprologue */
 typedef struct Fn14300CObject {
     u8 pad0[2];
     u16 flags;
@@ -618,7 +855,7 @@ void fn_1_4300C(void *arg) {
 }
 /* fzgx:end fn_1_4300C */
 
-/* fzgx:begin fn_1_43058 */
+/* fzgx:begin fn_1_43058 noprologue */
 typedef struct Fn143058Entry {
     u8 pad0[0x94];
     f32 value0;
@@ -662,7 +899,7 @@ void fn_1_43058(Fn143058Object *object, void *arg2, void *arg3, f32 value) {
 }
 /* fzgx:end fn_1_43058 */
 
-/* fzgx:begin fn_1_43120 */
+/* fzgx:begin fn_1_43120 noprologue */
 typedef struct Fn143120Entry {
     u8 pad0[0x88];
     u8 value0[8];
@@ -695,7 +932,7 @@ void fn_1_43120(Fn143120Object *object, u32 index, f32 *vector) {
 }
 /* fzgx:end fn_1_43120 */
 
-/* fzgx:begin fn_1_431B8 */
+/* fzgx:begin fn_1_431B8 noprologue */
 typedef enum Fn1431B8Index {
     FN1431B8_INVALID = -1
 } Fn1431B8Index;
@@ -738,7 +975,7 @@ done:
 }
 /* fzgx:end fn_1_431B8 */
 
-/* fzgx:begin fn_1_4322C */
+/* fzgx:begin fn_1_4322C noprologue */
 struct fn_1_4322C_Arg0 {
     u16 unk_0;
     u16 unk_2;
@@ -767,22 +1004,7 @@ void fn_1_4322C(struct fn_1_4322C_Arg0 *arg0) {
 }
 /* fzgx:end fn_1_4322C */
 
-/* fzgx:begin fn_1_43264 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/motasglist.h"
-
-extern const f64 lbl_1_rodata_F58;
-struct Fn143264Object {
-    u16 flags;
-    u16 start;
-    u16 end;
-    u16 restart;
-    f32 speed;
-    f32 position;
-    f32 unk10;
-    u16 count;
-};
+/* fzgx:begin fn_1_43264 */
 void fn_1_43264(struct Fn143264Object *arg0, f32 arg1) {
     f32 restart;
     f32 start;
@@ -819,15 +1041,6 @@ void fn_1_43264(struct Fn143264Object *arg0, f32 arg1) {
 /* fzgx:end fn_1_43264 */
 
 /* fzgx:begin fn_1_433A4 */
-typedef struct Fn1433A4Object {
-    u16 value0;
-    u16 value1;
-    u16 value2;
-    u16 value3;
-    f32 value4;
-    f32 value5;
-    f32 value6;
-} Fn1433A4Object;
 
 void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src) {
     dst->value0 = src->value0;
@@ -840,7 +1053,31 @@ void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src) {
 }
 /* fzgx:end fn_1_433A4 */
 
-/* fzgx:begin fn_1_433E0 */
+/* fzgx:begin fn_1_433E0 noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/motasglist.h"
+
+extern void fn_1_41328(void *arg0);
+extern void fn_1_43264(void *arg0, f32 arg1);
+extern void lbl_8006DAEC(void);
+extern void lbl_8006DB30(void);
+extern void lbl_8006D668(void *vector);
+extern void lbl_8006DBAC(void *value);
+extern void fn_1_449A8(void *vector);
+extern void lbl_8006DB74(void *value);
+extern u32 lbl_1_bss_384CC;
+extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
+extern void fn_1_46B4(u32, void *, const char *, int);
+extern const f64 lbl_1_rodata_F40;
+extern const f32 lbl_1_rodata_F34;
+extern const f32 lbl_1_rodata_F30;
+extern const f64 lbl_1_rodata_F48;
+extern const f32 lbl_1_rodata_F38;
+extern void fn_8006E5FC(void *);
+extern const f32 lbl_1_rodata_F50;
+extern const f32 lbl_1_rodata_F54;
+
 #include "dolphin/hw_regs.h"
 #include "dolphin/hw_regs.h"
 
@@ -1254,7 +1491,7 @@ void fn_1_433E0(void *arg) {
 #pragma opt_propagation reset
 /* fzgx:end fn_1_433E0 */
 
-/* fzgx:begin fn_1_438AC */
+/* fzgx:begin fn_1_438AC noprologue */
 #include "mathutil_lc.h"
 #include "psvec.h"
 #include "rel/main_rel/car_test.h"
@@ -1600,7 +1837,31 @@ void fn_1_43E08(Obj *object, Entry *entry, u16 frameA, u16 frameB, f32 value) {
 #pragma opt_propagation reset
 /* fzgx:end fn_1_43E08 */
 
-/* fzgx:begin fn_1_442D8 */
+/* fzgx:begin fn_1_442D8 noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/motasglist.h"
+
+extern void fn_1_41328(void *arg0);
+extern void fn_1_43264(void *arg0, f32 arg1);
+extern void lbl_8006DAEC(void);
+extern void lbl_8006DB30(void);
+extern void lbl_8006D668(void *vector);
+extern void lbl_8006DBAC(void *value);
+extern void fn_1_449A8(void *vector);
+extern void lbl_8006DB74(void *value);
+extern u32 lbl_1_bss_384CC;
+extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
+extern void fn_1_46B4(u32, void *, const char *, int);
+extern const f64 lbl_1_rodata_F40;
+extern const f32 lbl_1_rodata_F34;
+extern const f32 lbl_1_rodata_F30;
+extern const f64 lbl_1_rodata_F48;
+extern const f32 lbl_1_rodata_F38;
+extern void fn_8006E5FC(void *);
+extern const f32 lbl_1_rodata_F50;
+extern const f32 lbl_1_rodata_F54;
+
 typedef struct fn_1_442D8_Key {
     u16 flags;
     u16 frame;
@@ -1675,7 +1936,7 @@ s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, struct fn_1_442D8_Arg1 *arg1, u32 a
 }
 /* fzgx:end fn_1_442D8 */
 
-/* fzgx:begin fn_1_44884 */
+/* fzgx:begin fn_1_44884 noprologue */
 extern void lbl_8006D668(void *vector);
 extern f32 *lbl_801A6D00;
 
@@ -1739,7 +2000,7 @@ void fn_1_44884(Vec3 *dir) {
 #pragma opt_propagation reset
 /* fzgx:end fn_1_44884 */
 
-/* fzgx:begin fn_1_449A8 */
+/* fzgx:begin fn_1_449A8 noprologue */
 #include "mathutil_lc.h"
 #include "psvec.h"
 
@@ -1799,7 +2060,7 @@ void fn_1_449A8(void *vector) {
 }
 /* fzgx:end fn_1_449A8 */
 
-/* fzgx:begin fn_1_44A74 */
+/* fzgx:begin fn_1_44A74 noprologue */
 #include "dolphin/hw_regs.h"
 
 extern void lbl_8006D668(void *vector);
@@ -2005,7 +2266,7 @@ void fn_1_44A74(Obj *object, Node *entry) {
 #pragma opt_lifetimes reset
 /* fzgx:end fn_1_44A74 */
 
-/* fzgx:begin fn_1_4502C */
+/* fzgx:begin fn_1_4502C noprologue */
 extern void fn_1_46EB4(u32, u32);
 extern u32 lbl_1_bss_958[2];
 
@@ -2092,7 +2353,7 @@ void fn_1_4502C(void) {
 }
 /* fzgx:end fn_1_4502C */
 
-/* fzgx:begin fn_1_451D4 */
+/* fzgx:begin fn_1_451D4 noprologue */
 void fn_1_451D4(void) {
     lbl_1_bss_384CC = 0;
 }

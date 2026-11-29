@@ -4,6 +4,11 @@ typedef struct DivResult {
     s32 quot;
     s32 rem;
 } DivResult;
+extern void mpvvlc_InitMbTypeBpic(void);
+extern signed short *mpvvlc_InitCbpSub2(signed short *output);
+extern void mpvvlc2_InitDcSizY(void);
+extern void mpvvlc2_InitDcSizC(void);
+extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
 extern unsigned int lbl_12_bss_52F0[128];
 extern unsigned char lbl_12_bss_54F0[1024];
 extern unsigned char lbl_12_bss_58F0[1024];
@@ -19,15 +24,9 @@ extern s16 lbl_12_bss_6570[0x80];
 extern s16 lbl_12_bss_6530[0x20];
 extern s16 lbl_12_bss_66F0[0x100];
 extern s16 lbl_12_bss_6670[0x40];
-extern void mpvvlc_InitMbTypeBpic(void);
-extern signed short *mpvvlc_InitCbpSub2(signed short *output);
-extern void mpvvlc2_InitDcSizY(void);
-extern void mpvvlc2_InitDcSizC(void);
-extern void fn_12_33364(unsigned int *destination, unsigned int *source, unsigned int count);
 extern DivResult fn_8007E914(s32 numer, s32 denom);
 
 /* fzgx:begin fn_12_E0F4 */
-
 static inline void mpvvlc_fill_u32(unsigned int **output, long count, unsigned int value) {
     int i;
     for (i = 0; i < count; i++) {
@@ -142,7 +141,6 @@ void mpvvlc2_InitDcSizY(void) {
 /* fzgx:end mpvvlc2_InitDcSizY */
 
 /* fzgx:begin fn_12_ED30 */
-
 static inline void mpvvlc_fill_u8(signed char **output, long count, signed char value) {
     int i;
     for (i = 0; i < count; i++) {
@@ -165,7 +163,6 @@ void fn_12_ED30(void) {
 /* fzgx:end fn_12_ED30 */
 
 /* fzgx:begin fn_12_EFA4 */
-
 void fn_12_EFA4(void) {
     signed char *output = (signed char *)lbl_12_bss_5D70;
     mpvvlc_fill_u8(&output, 32, 0x12);
@@ -309,8 +306,6 @@ signed short *fn_12_FA5C(signed short *output) {
 /* fzgx:end fn_12_FA5C */
 
 /* fzgx:begin fn_12_FC04 */
-
-
 void fn_12_FC04(void) {
     s16 *p;
     s32 i;
@@ -500,8 +495,6 @@ void fn_12_1014C(void) {
 /* fzgx:end fn_12_1014C */
 
 /* fzgx:begin fn_12_10200 */
-
-
 void fn_12_10200(void) {
     s16 *p;
     s32 i;
@@ -609,8 +602,6 @@ void fn_12_10200(void) {
 /* fzgx:end fn_12_10200 */
 
 /* fzgx:begin fn_12_105BC */
-
-
 void fn_12_105BC(void) {
     s16 *p;
     s32 i;
@@ -706,8 +697,6 @@ void fn_12_105BC(void) {
 /* fzgx:end fn_12_105BC */
 
 /* fzgx:begin fn_12_10980 */
-
-
 void fn_12_10980(void) {
     s16 *p;
     s32 i;

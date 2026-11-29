@@ -262,6 +262,24 @@ typedef struct Node {
     u32 count;
     Elem *elems;
 } Node;
+
+typedef u8 Sig_GXGetTexBufferSize_GXBool;
+
+typedef u8 Sig_GXInitTexObjLOD_GXBool;
+extern u32 lbl_1_bss_6C8DC[2];
+extern u32 lbl_801A6410;
+extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_727BC();
+extern void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1);
+extern void fn_1_76DBC(void);
+extern void fn_80072864(u32 arg0);
+extern s32 fn_8006FDEC(void);
+extern void fn_8006FEFC(void);
+extern void fn_8006FD1C(void);
+extern void fn_1_79810(void);
+extern void fn_1_79948(void);
+extern void fn_1_791B0(void);
+extern void fn_1_9A1E8(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_76650(fn_1_76650_ScreenEffect *effect);
 extern void fn_1_4E500(void);
@@ -273,7 +291,7 @@ extern void fn_80073778(void *obj, s32 index);
 extern f32 *lbl_801A6D00;
 extern u32 lbl_801A66A0;
 extern void fn_1_75D84(const f32 *pos, const fn_1_75D84_Rect *rect, fn_1_75D84_Size *size);
-extern void fn_1_761B8(struct fn_1_761B8_Arg0 *, u32);
+extern void fn_1_761B8(struct fn_1_761B8_Arg0 *arg0, u32 arg1);
 extern void fn_1_76C60();
 extern void fn_1_76EB8(void);
 extern void fn_1_77200();
@@ -289,7 +307,6 @@ extern void fn_800720B0(s32 arg0);
 extern void fn_8007245C(u32 value);
 extern void fn_800724C8(void);
 extern void fn_80072808(void);
-extern void fn_80072864(u32 arg0);
 extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_800729B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_80072AB0(s32 arg0, s32 arg1, s32 arg2);
@@ -321,30 +338,26 @@ extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 extern const f32 lbl_1_rodata_31A8;
 extern const f64 lbl_1_rodata_31D8[2];
 extern void DCInvalidateRange(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, u32);
-extern void fn_1_76448(struct fn_1_76448_Arg0 *, u32);
+extern void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1);
 extern void fn_1_7880C(void);
 extern void fn_1_788B0();
 extern void GXInvalidateTexAll(void);
 extern u32 fn_8003526C(u32, u32);
 extern void fn_80074300();
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_76DC0(s32);
-extern f32 fn_1_76704(void *, void *);
+extern void fn_1_76DC0(s32 arg0);
+extern f32 fn_1_76704(void * arg0, void * arg1);
 extern void fn_1_76964(Fn1_76964Obj *obj);
-extern void fn_1_769FC(u32 *, u8);
-extern void fn_1_76A94(struct fn_1_76A94_Obj *, u8);
-extern void fn_1_76DBC(void);
+extern void fn_1_769FC(u32 *arg0, u8 index);
 extern u16 fn_1_A5D9C(void);
 extern const f32 lbl_1_rodata_31AC;
 extern const f32 lbl_1_rodata_31E8;
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
-extern u32 lbl_801A6410;
 extern int fn_80008E84(int heap);
 extern s32 fn_1_45D0();
 extern void GXInitTexObj(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, int arg5, int arg6, int arg7);
 extern void GXInitTexObjLOD(u32 arg0, int arg1, int arg2, int arg3, int arg4, int arg5, f32 arg6, f32 arg7, f32 arg8);
 extern const f32 lbl_1_rodata_31A0;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern u32 lbl_801A63C0;
 extern void fn_80038EEC(f32 left, f32 top, f32 width, f32 height, f32 near_z, f32 far_z);
 extern void fn_80038F10(f32* out);
@@ -357,28 +370,19 @@ extern f32 lbl_8006D188(s32);
 extern s16 lbl_8006D3D0(f32 x);
 extern f32 lbl_8006D21C(s32);
 extern void DCFlushRange(void *, u32);
+extern void fn_1_9E598(Node *node);
+extern u8 fn_1_7879C(u32 arg0);
 extern u32 lbl_1_bss_6D1A8[278];
 extern u32 fn_80036104(void);
 extern u32 GXGetTexObjHeight(u32 arg0);
 extern u32 GXGetTexObjWidth(u32 arg0);
 extern u32 fn_800360D8(u32 arg0);
-extern void fn_1_9E598(Node *node);
-extern u8 fn_1_7879C(u32);
 extern const f32 lbl_1_rodata_323C;
 extern void fn_80072558(void);
 extern u32 lbl_8006DCA4(void);
 extern void lbl_8006E0A4(void *);
 extern void lbl_8006E13C(void *);
 extern void fn_800384FC(u8 numMajor, u8 numMinor);
-extern u32 lbl_1_bss_6C8DC[2];
-extern void fn_1_727BC();
-extern s32 fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
 
 /* fzgx:begin fn_1_72648 noprologue */
 #include "types.h"
@@ -2814,8 +2818,6 @@ void fn_1_77384(fn_1_77384_Work *work) {
 /* fzgx:end fn_1_77384 */
 
 /* fzgx:begin fn_1_77B80 */
-
-
 void fn_1_77B80(u32 arg0) {
     struct { u32 value; } value0;
 
@@ -3076,7 +3078,6 @@ void fn_1_77C5C(const f32 *pos, const fn_1_77C5C_Rect *rect, const fn_1_77C5C_Si
 /* fzgx:end fn_1_77C5C */
 
 /* fzgx:begin fn_1_7879C */
-
 u8 fn_1_7879C(u32 arg0) {
     s32 v0;
 

@@ -7,6 +7,1150 @@
 struct fn_4_250_Copy88 { u32 a[22]; };
 
 /* fn_4_250 */
+typedef float f32;
+
+struct fn_4_250_lbl_4_rodata_0 {
+    f32 unk_0;
+    f32 unk_4;
+    f32 unk_8;
+};
+
+/* fn_4_2D4 */
+typedef unsigned char u8;
+
+typedef struct fn_4_2D4_Color4 {
+    u8 c[4];
+} fn_4_2D4_Color4;
+
+/* fn_4_2D4 */
+typedef struct fn_4_2D4_OptionRow {
+    u32 unk_0;
+    char *text[6];
+} fn_4_2D4_OptionRow;
+
+/* _prolog */
+struct _prolog_lbl_4_bss_0 {
+    u8 pad_0[0x4];
+    u32 unk_4;
+    u32 unk_8;
+    u8 unk_C;
+    u8 unk_D;
+    u8 unk_E;
+};
+
+/* _prolog */
+struct _prolog_data {
+    u8 pad_0[0x1250];
+};
+
+/* _prolog */
+struct _prolog_lbl_801A6410 {
+    u32 unk_0;
+};
+
+/* _prolog */
+struct _prolog_lbl_1_bss_970 {
+    u32 unk_0;
+    u8 unk_4;
+};
+
+/* _prolog */
+struct _prolog_lbl_1_bss_71684 {
+    uptr unk_0;
+};
+
+/* _prolog */
+struct _prolog_lbl_1_bss_6EAD0 {
+    uptr unk_0;
+};
+
+/* _epilog */
+struct OptHandle {
+    uptr unk_0;
+};
+
+/* _epilog */
+struct OptSoundBank {
+    u32 unk_0;
+    u32 unk_4;
+};
+
+/* fn_4_9B0 */
+struct fn_4_9B0_lbl_4_data_1260_0_E44 {
+    u8 pad_0[0x20];
+    u32 unk_20;
+    u32 unk_24;
+    u32 unk_28;
+};
+
+/* fn_4_9B0 */
+struct fn_4_9B0_lbl_4_data_1260 {
+    struct fn_4_9B0_lbl_4_data_1260_0_E44 unk_0[1];
+};
+
+/* fn_4_A0C */
+typedef struct Color4 {
+    u8 c[4];
+} Color4;
+
+/* fn_4_A0C */
+typedef struct OptionRow {
+    u32 unk_0;
+    char *text[6];
+} OptionRow;
+
+/* fn_4_A0C */
+struct fn_4_A0C_bss_970 {
+    u32 unk_0;
+    u8 unk_4;
+};
+
+/* fn_4_A0C */
+typedef struct RowCounter { u32 value; } RowCounter;
+
+/* fn_4_D10 */
+typedef unsigned short u16;
+
+struct fn_4_D10_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+};
+
+/* fn_4_D7C */
+struct fn_4_D7C_lbl_1_bss_970 {
+    s32 unk_0;
+    u8 unk_4;
+};
+
+/* fn_4_D7C */
+struct fn_4_D7C_lbl_1_bss_6EAB4 {
+    u32 unk_0;
+};
+
+/* fn_4_D7C */
+struct fn_4_D7C_lbl_1_bss_9F8 {
+    u8 pad_0[0x8];
+    u16 unk_8;
+};
+
+/* fn_4_D7C */
+typedef signed short s16;
+
+struct fn_4_D7C_lbl_4_data_144C {
+    s16 unk_0;
+    u8 pad_2[0x1A];
+};
+
+/* fn_4_EF8 */
+typedef struct { s8 x, y; } StickPoint;
+
+/* fn_4_EF8 */
+typedef struct { u8 x, y; } CalPair;
+
+/* fn_4_EF8 */
+typedef struct { u16 button; s8 stickX; s8 stickY; u8 rest[8]; } CalPad;
+
+
+
+/* fn_4_18B8 */
+typedef double f64;
+
+
+typedef union PPCWGPipe {
+    u8 u8;
+    u16 u16;
+    u32 u32;
+    s8 s8;
+    s16 s16;
+    s32 s32;
+    f32 f32;
+    f64 f64;
+} PPCWGPipe;
+
+/* fn_4_18B8 */
+typedef PPCWGPipe WGPipe;
+
+/* fn_4_18B8 */
+
+/* fn_4_18B8 */
+/* fn_4_18B8 */
+/* fn_4_18B8 */
+
+/* fn_4_18B8 */
+/* fn_4_18B8 */
+typedef struct {
+u8 r, g, b, a;
+} GXColor;
+
+/* fn_4_18B8 */
+typedef struct {
+    u8 x;
+    u8 y;
+} StickMax;
+
+
+
+
+/* fn_4_3128 */
+struct fn_4_3128_Rodata {
+    u8 pad_0[0x8];
+    f32 unk_8;
+    u8 pad_C[0x3C];
+    f32 unk_48;
+    u8 pad_4C[0x4];
+    f32 unk_50;
+    u8 pad_54[0x4];
+    f32 unk_58;
+    u8 pad_5C[0x60];
+    f32 unk_BC;
+    f32 unk_C0;
+    f32 unk_C4;
+    u8 pad_C8[0x4];
+    f32 unk_CC;
+    u8 pad_D0[0x1D4 - 0xD0];
+    f32 unk_1D4;
+    f32 unk_1D8;
+    f32 unk_1DC;
+    f32 unk_1E0;
+};
+
+/* fn_4_347C */
+struct fn_4_347C_lbl_1_bss_9C8_0_E12 {
+    u8 pad_0[0x2];
+    u8 unk_2;
+    u8 unk_3;
+    u8 pad_4[0x8];
+};
+
+/* fn_4_347C */
+struct fn_4_347C_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u8 pad_12[0x46];
+    u8 unk_58;
+    u8 unk_59;
+    u8 unk_5A;
+    u8 unk_5B;
+    u8 unk_5C;
+    u8 unk_5D;
+};
+
+/* fn_4_347C */
+struct fn_4_347C_lbl_1_bss_9C8 {
+    struct fn_4_347C_lbl_1_bss_9C8_0_E12 unk_0[1];
+};
+
+/* fn_4_3568 */
+typedef volatile u16 vu16;
+
+/* fn_4_3568 */
+typedef struct { u32 unk_0; u32 unk_4; } Sig_fn_1_B7F58_Result;
+
+/* fn_4_3568 */
+typedef struct { u8 r, g, b, a; } Sig_fn_800081C8_Color;
+
+/* fn_4_3568 */
+typedef Sig_fn_800081C8_Color Sig_fn_1_4D4C8_Color4_4D4C8;
+
+/* fn_4_3568 */
+struct fn_4_9C14_lbl_4_rodata_0 {
+    u8 pad_0[0x8]; f32 unk_8;
+    u8 pad_C[0x40]; f32 unk_4C; f32 unk_50;
+    u8 pad_54[0x4]; f32 unk_58; u8 pad_5C[0x70]; f32 unk_CC;
+    u8 pad_D0[0x58]; f32 unk_128;
+    u8 pad_12C[0x10]; f32 unk_13C;
+    u8 pad_140[0xD0]; f32 unk_210; u8 pad_214[0x188]; f32 unk_39C; f32 unk_3A0; f32 unk_3A4; f32 unk_3A8;
+    u32 unk_3AC; u32 unk_3B0; u32 unk_3B4; u32 unk_3B8; u32 unk_3BC;
+    u32 unk_3C0; u32 unk_3C4; u32 unk_3C8; f32 unk_3CC; f32 unk_3D0;
+    u8 pad_3D4[8]; f32 unk_3DC; f32 unk_3E0;
+    u8 pad_3E4[0xC]; u32 unk_3F0; u32 unk_3F4; f32 unk_3F8;
+    f32 unk_3FC; u32 unk_400; u32 unk_404; u32 unk_408; u32 unk_40C;
+};
+
+/* fn_4_3568 */
+struct fn_4_9C14_Save { u32 words[0x14D8]; };
+
+/* fn_4_3568 */
+struct fn_4_9C14_lbl_1_bss_9F8 {
+    u8 pad_0[8]; u16 unk_8; u8 pad_A[6]; u16 unk_10; u16 unk_12;
+};
+
+/* fn_4_3568 */
+struct fn_4_9C14_Request { u8 unk_0; u8 pad_1[3]; u32 unk_4; void *unk_8; void *unk_C; u8 pad_10[0x14]; };
+
+/* fn_4_3568 */
+typedef struct { u8 pad_0[8]; u16 unk_8; } CalD58;
+
+/* fn_4_3568 */
+typedef struct { u8 pad_0[0xD4]; CalPair d4; u8 p_d6[2]; CalPair d8; u8 p_da[2]; CalPair dc; u8 p_de[2]; struct { CalPair v; u8 p[2]; } oct[8]; } CalRodata;
+
+/* fn_4_3568 */
+typedef struct { u16 trig; u8 p_2[6]; u16 rep; u16 unk_A; u8 p_c[8]; } CalPadEnt;
+
+/* fn_4_3568 */
+typedef struct { u8 hdr[8]; CalPadEnt e[4]; } CalPads;
+
+/* fn_4_40C4 */
+/* fn_4_40C4 */
+/* fn_4_40C4 */
+struct fn_4_40C4_Copy88 { u32 a[22]; };
+
+/* fn_4_40C4 */
+struct fn_4_40C4_lbl_4_rodata_0 {
+u8 pad_0[8]; f32 unk_8; u32 color_C; f64 unk_10; f64 unk_18; u8 pad20[8]; f64 unk_28; f64 unk_30; u32 color_38; f32 unk_3C; u32 color_40; f32 unk_44; f32 unk_48; f32 unk_4C; f32 unk_50; f32 unk_54; u8 pad58[8]; f64 unk_60; f64 unk_68; f32 unk_70; u32 pad74; f64 unk_78; u8 pad80[16]; f64 unk_90; u8 pad98[0x2c]; f32 unk_C4; f32 unk_C8; u8 padCC[0x74]; f32 unk_140; u8 pad144[0x54]; f32 unk_198; u32 pad19C; f32 unk_1A0; u8 pad1A4[0x44]; f64 unk_1E8; f32 unk_1F0; f32 unk_1F4; f32 unk_1F8; f32 unk_1FC; f64 unk_200; f64 unk_208; f32 unk_210; f32 unk_214;
+};
+
+/* fn_4_40C4 */
+struct D { u8 pad[0x20]; char *t20[6]; u8 pad38[0x8e0-0x38]; char *t8E0[8]; char *t900[8]; };
+
+/* fn_4_467C */
+struct fn_4_467C_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x2];
+    s32 unk_4;
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u8 pad_12[0xA8];
+    u8 unk_BA;
+    u8 unk_BB;
+    u8 unk_BC;
+    u8 unk_BD;
+    s8 unk_BE;
+    u8 unk_BF;
+    u16 unk_C0;
+};
+
+/* fn_4_4784 */
+struct fn_4_4784_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x2];
+    u32 unk_4;
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u8 pad_12[0xA8];
+    u8 unk_BA;
+    u8 unk_BB;
+    u8 pad_BC[0x1];
+    u8 unk_BD;
+    u8 unk_BE;
+    u8 pad_BF[0x1];
+    u16 unk_C0;
+};
+
+/* fn_4_4834 */
+struct fn_4_4834_lbl_4_bss_0 {
+    u8 pad_0[0x8];
+    u32 unk_8;
+    u8 pad_C[0x2];
+    u8 unk_E;
+    u8 pad_F[0x1];
+    u16 unk_10;
+    u8 pad_12[0xA6];
+    u16 unk_B8;
+    u8 unk_BA;
+    u8 unk_BB;
+    u8 unk_BC;
+    u8 unk_BD;
+    u8 unk_BE;
+};
+
+/* fn_4_4834 */
+struct fn_4_4834_lbl_1_bss_9F8 {
+    u8 pad_0[0x8];
+    u16 unk_8;
+    u8 pad_A[0x6];
+    u16 unk_10;
+    u16 unk_12;
+};
+
+/* fn_4_4834 */
+struct fn_4_4834_lbl_1_bss_718E0 {
+    u8 pad_0[0x2];
+    u8 unk_2;
+};
+
+/* fn_4_4B10 */
+struct fn_4_4B10_state {
+    u16 unk_0;
+    u8 pad_2[0x2];
+    u32 unk_4;
+    u32 unk_8;
+    u8 pad_C[0xB4];
+    u16 unk_C0;
+};
+
+/* fn_4_4B74 */
+typedef struct OptionScene {
+    char name[32];
+    void (*func[3])(void);
+} OptionScene;
+
+/* fn_4_4B74 */
+typedef struct OptionMenuItem {
+    s16 id;
+    char *name[6];
+} OptionMenuItem;
+
+/* fn_4_4B74 */
+typedef struct OptionLabel {
+    s16 x, y;
+    char *text;
+} OptionLabel;
+
+/* fn_4_4B74 */
+struct fn_4_4B74_obj {
+    u16 unk_0;
+    u16 unk_2;
+    u16 unk_4;
+    u16 unk_6;
+    u32 unk_8;
+    u32 unk_C;
+    u32 unk_10;
+    u32 unk_14;
+    u32 unk_18;
+};
+
+/* fn_4_4DF8 */
+
+/* fn_4_4DF8 */
+typedef struct fn_4_4DF8_Packet {
+    u32 image;
+    f32 x, y, z;
+    f32 scale_x, scale_y;
+    f32 u0, v0, u1, v1;
+    s16 rotation_z, rotation_y;
+    f32 alpha;
+    u32 flags;
+    f32 depth;
+    GXColor color, color_add;
+    u32 format;
+    u16 width, height;
+    void *pixels;
+    void *secondary;
+    void *vertex_callback;
+    u32 unk_54;
+} fn_4_4DF8_Packet;
+
+/* fn_4_4DF8 */
+typedef struct fn_4_4DF8_Bind {
+    u16 button[4];
+    u32 stick[5];
+} fn_4_4DF8_Bind;
+
+/* fn_4_63D4 */
+struct fn_4_63D4_bss {
+u8 pad_0[0x118];
+u8 unk_118;
+u8 pad_119[0x2];
+u8 unk_11B;
+u8 unk_11C;
+u8 pad_11D;
+u8 unk_11E;
+};
+
+/* fn_4_63D4 */
+struct fn_4_63D4_rodata {
+u8 pad_0[0x8];
+f32 unk_8;
+u8 pad_C[0x3C];
+f32 unk_48;
+u8 pad_4C[0x4];
+f32 unk_50;
+u8 pad_54[0x4];
+f32 unk_58;
+u8 pad_5C[0x60];
+f32 unk_BC;
+f32 unk_C0;
+f32 unk_C4;
+};
+
+/* fn_4_6678 */
+struct fn_4_6678_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u8 pad_12[0x106];
+    u8 unk_118;
+    u8 pad_119[0x2];
+    u8 unk_11B;
+    u8 pad_11C[0x2];
+    u8 unk_11E;
+    u8 pad_11F[0x155];
+    u8 unk_274;
+};
+
+/* fn_4_6720 */
+/* One controller kind's button bindings: four buttons, then five stick/trigger masks. */
+typedef struct {
+    u16 button[4];
+    u32 stick[5];
+} PadCfg;
+
+/* fn_4_6720 */
+typedef struct {
+    u16 unk_0;
+    u16 unk_2;
+    u8 pad_4[0x4];
+    u16 trig;    /* 0x08: buttons newly pressed */
+    u8 pad_A[0x6];
+    u16 rep;     /* 0x10: buttons with auto-repeat */
+    u16 unk_12;  /* 0x12: stick directions with auto-repeat */
+} PadInput;
+
+/* fn_4_6720 */
+typedef struct {
+    u8 pad_0[0x8];
+    u16 unk_8;
+} PadD58;
+
+/* fn_4_7C38 */
+struct fn_4_7C38_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+};
+
+/* fn_4_7CA4 */
+struct fn_4_7CA4_lbl_4_bss_0 {
+    u8 pad_0[0x8];
+    u32 unk_8;
+    u8 unk_C;
+    u8 pad_D[0x3];
+    u16 unk_10;
+};
+
+/* fn_4_80EC */
+struct fn_4_80EC_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+};
+
+/* fn_4_8158 */
+struct fn_4_8158_lbl_4_bss_0 {
+    u8 pad_0[0x8];
+    u32 unk_8;
+    u8 pad_C[0x1];
+    u8 unk_D;
+    u8 pad_E[0x2];
+    u16 unk_10;
+};
+
+/* fn_4_82A0 */
+struct fn_4_82A0_Bss {
+    u8 pad_0[0x2];
+    u8 unk_2;
+    u8 pad_3[0x27D];
+    u8 unk_280;
+    u8 unk_281;
+    u8 unk_282;
+};
+
+/* fn_4_82A0 */
+struct fn_4_82A0_Data {
+    u8 pad_0[0x2D72];
+    u8 unk_2D72;
+    u8 pad_2D73;
+    s16 unk_2D74;
+};
+
+/* fn_4_82A0 */
+struct fn_4_82A0_Rodata {
+    u8 pad_0[0x8];
+    f32 unk_8;
+    u32 unk_C;
+    f64 unk_10;
+    f64 unk_18;
+    u8 pad_20[0x8];
+    f64 unk_28;
+    f64 unk_30;
+    u8 pad_38[0xC];
+    f32 unk_44;
+    f32 unk_48;
+    u8 pad_4C[0x4];
+    f32 unk_50;
+    u8 pad_54[0x4];
+    f32 unk_58;
+    u8 pad_5C[0x4];
+    f64 unk_60;
+    f64 unk_68;
+    u8 pad_70[0x14];
+    f32 unk_84;
+    f64 unk_88;
+    f64 unk_90;
+    f64 unk_98;
+    f32 unk_A0;
+    u8 pad_A4[0x4];
+    f64 unk_A8;
+    u8 pad_B0[0x4];
+    f32 unk_B4;
+    u8 pad_B8[0x4];
+    f32 unk_BC;
+    f32 unk_C0;
+    u8 pad_C4[0x4];
+    f32 unk_C8;
+    f32 unk_CC;
+    u8 pad_D0[0x394 - 0xD0];
+    f32 unk_394;
+    f32 unk_398;
+};
+
+/* fn_4_869C */
+struct fn_4_869C_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u8 pad_12[0x26E];
+    u8 unk_280;
+    u8 pad_281[0x1];
+    u8 unk_282;
+    u8 unk_283;
+};
+
+/* fn_4_869C */
+struct fn_4_869C_lbl_1_bss_718E0 {
+    u8 pad_0[0x3];
+    u8 unk_3;
+};
+
+/* fn_4_8720 */
+struct fn_4_8720_lbl_4_bss_0 {
+    u8 pad_0[0x8];
+    u32 unk_8;
+    u8 pad_C[0x2];
+    u8 unk_E;
+    u8 pad_F[0x1];
+    u16 unk_10;
+    u8 pad_12[0xA6];
+    u16 unk_B8;
+    u8 pad_BA[0x1C6];
+    u8 unk_280;
+    u8 unk_281;
+    u8 unk_282;
+    u8 unk_283;
+};
+
+/* fn_4_8720 */
+struct fn_4_8720_lbl_1_bss_9F8 {
+    u8 pad_0[0x8];
+    u16 unk_8;
+    u8 pad_A[0x6];
+    u16 unk_10;
+    u16 unk_12;
+};
+
+/* fn_4_8720 */
+struct fn_4_8720_lbl_1_bss_718E0 {
+    u8 pad_0[0x3];
+    u8 unk_3;
+};
+
+/* fn_4_89E4 */
+struct fn_4_89E4_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+};
+
+/* fn_4_8DC0 */
+struct fn_4_8DC0_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u8 pad_12[0x273];
+    u8 unk_285;
+    u8 unk_286;
+};
+
+/* fn_4_9B20 */
+struct fn_4_9B20_lbl_4_bss_0 {
+    u16 unk_0;
+    u8 pad_2[0x6];
+    u32 unk_8;
+    u8 pad_C[0x285];
+    u8 unk_291;
+    u8 pad_292[0x2];
+    u8 unk_294;
+    u8 pad_295[0x5383];
+    u8 unk_5618;
+    u8 unk_5619;
+    u8 unk_561A;
+    u8 unk_561B;
+    u32 unk_561C;
+    u8 unk_5620;
+    u8 unk_5621;
+    u8 unk_5622;
+};
+
+
+/* main.rel's save block (0x59E8 bytes): the option settings it keeps. */
+typedef struct {
+    u16 unk_0;
+    u8 unk_2;
+    u8 unk_3;
+    u8 pad_4[4];
+    StickPoint cal_gate[4][8];
+    CalPair cal_center[4];
+    PadCfg pad_cfg[4][3];
+    u8 pad_1A0[0x5382];
+    char unk_5522[0x20];
+    StickMax cal_max[4];
+    StickMax cal_dead[4];
+    u8 pad_5552[4];
+    u8 rumble[4];
+    u8 pad_555A[0x48E];
+} OptionSave;
+
+
+/* name_entry.c (the next translation unit of the module) */
+/* .bss, in address order. Zero-initialized definitions keep their source order. */
+
+/* option .data 0x0-0x2974: the message tables (English, four empty languages,
+   Japanese), the scene table and the strings and statics of the functions
+   before this one. The retail TU defines them above these functions. */
+
+/* Where a binding row's prompt is printed, and its text. */
+
+typedef struct {
+    u16 unk_0;
+    u16 unk_2;
+    u8 pad_4[0x4];
+    u16 unk_8;
+    u16 unk_A;
+    u8 pad_C[0x4];
+    u16 unk_10;
+    u16 unk_12;
+} fn_4_0_Pad;
+extern fn_4_0_Pad lbl_1_bss_9F8[4];
+extern void fn_1_A2D84(u32 arg0);
+extern void fn_1_B9BE0(void);
+extern void fn_1_B9DE8(void *);
+extern void fn_1_B9C0C(void);
+extern void fn_1_1380F0(void* arg0);
+extern void fn_1_13ABA8(u32 arg0);
+extern u8 fn_1_B7C00(void);
+extern s8 fn_1_BA144(u32 *);
+extern u32 fn_1_BC310(void *);
+extern u32 fn_1_C0510(void *);
+extern u32 fn_1_C1394(void *);
+extern s32 lbl_801A66B4;
+extern void fn_4_ACF0(void);
+extern void fn_4_AD78(void);
+extern void fn_4_ADB0(void);
+extern void fn_4_AD44(void);
+extern void fn_4_ADAC(void);
+extern void fn_4_ADF0(void);
+extern void ADXT_Stop(u32);
+extern int __cntlzw(unsigned int value);
+extern void fn_1_1280(u32 arg0);
+extern void fn_1_133DBC(void* arg0);
+extern void fn_1_134AD4(void);
+extern void fn_1_156884(s32 index);
+extern void fn_1_159440(int index, int flag);
+extern void fn_1_1596DC(int index);
+extern void fn_1_17C8(s8 *outX, s8 *outY, StickPoint *gate, u8 *dz);
+extern s8 fn_1_1ACC(s8 arg0, u8 *arg1, u8 *arg2);
+extern u8 fn_1_3BB0(u32 arg0);
+extern void fn_1_3C78(void);
+extern void fn_1_3CC4();
+extern u32 fn_1_3CF0(u32, u32);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern void fn_1_407C(s32 arg_sp0);
+extern void fn_1_411A4(u32 index);
+extern void fn_1_412A0(u32 index);
+extern void fn_1_41A8(void);
+extern void fn_1_426C(u32 arg0);
+extern uptr fn_1_435C(u32 value);
+extern s32 fn_1_45D0(u32 arg0, u32 arg1);
+extern void fn_1_479F0(s16 index);
+extern void fn_1_47A60(s16 index);
+extern void fn_1_48418(int index);
+extern void fn_1_484CC(s32 index);
+extern void fn_1_49410(void);
+extern void fn_1_49514(GXColor);
+extern void fn_1_49528(GXColor);
+extern void fn_1_4954C(f32 value);
+extern void fn_1_4955C(f32 value1, f32 value2);
+extern void fn_1_49590(f32 value);
+extern void fn_1_495B0(u32 value);
+extern void fn_1_495C8(u8 value);
+extern void fn_1_4966C(f32 value1, f32 value2);
+extern void fn_1_496FC(f32 value1, f32 value2);
+extern void fn_1_49738(u32 value);
+extern void fn_1_49748(f32 value);
+extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
+extern void fn_1_4AEB4(f32 value);
+extern u32 fn_1_4AEC0(u32 value);
+extern f32 fn_1_4B040(const char *text);
+extern f32 fn_1_4B068(const char *text);
+extern f32 fn_1_4B090(const char *text);
+extern int fn_1_4C10(void);
+extern void fn_1_4D0A0(void);
+extern void fn_1_4D274(GXColor *, f32);
+extern void fn_1_4D2AC(void *, f32, f32);
+extern void fn_1_4D494(void);
+extern void fn_1_4D4C8(GXColor, f32, f32);
+extern void fn_1_4DC20(void);
+extern void fn_1_4DC6C(void);
+extern void fn_1_4FD64();
+extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
+extern void fn_1_5233C(void *arg0, void *arg1);
+extern void fn_1_53BD8(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
+extern void fn_1_53E40(u8 *color, const char *name, f32 x, f32 y, f32 z, f32 w, f32 h);
+extern void fn_1_A176C(void *h, s32 track);
+extern s8 fn_1_A5DC4(void);
+extern void fn_1_A6840(u32 value);
+extern void fn_1_AA6D8(u32, u32, void *);
+extern u32 fn_1_B7C5C(void);
+extern u8 fn_1_B7CD4(void);
+extern void fn_1_B7CE4(s32 arg0, char *arg1);
+extern void fn_1_B7E14(void *memory_card_state);
+extern int fn_1_B7E98(int index);
+extern int fn_1_B7F58(s64 *time);
+extern int fn_1_B800C(s32 index);
+extern void fn_1_B80F0(s32 index);
+extern u32 fn_1_B8170(s32 card);
+extern void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3);
+extern void fn_1_C34F0(void);
+extern u32 fn_1_C3688(void);
+extern void fn_1_F70D0();
+extern void fn_1_F7128(void);
+extern void fn_1_F7308(void);
+extern void fn_1_F73A8(s32 idx, s32 kind, s32 val);
+extern void fn_1_F755C(u8 value);
+extern u8 fn_1_F7568(void);
+extern s32 fn_1_F7954(void);
+extern void fn_1_F7A20(void);
+extern u32 fn_80007F70(u8 *arg0, u8 *arg1, s32 arg2, f32 arg3);
+extern u32 fn_800081C8(GXColor arg0, GXColor arg1, f32 arg2);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
+extern void fn_80008BEC(void *dest, int value, u32 size);
+extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
+extern void fn_800371F8(s32 id, GXColor color);
+extern void fn_8004BF0C(u32, s32);
+extern u32 fn_8004CD70(u32, u32, u32);
+extern void fn_8006CD20(f32 width, f32 height);
+extern void fn_8006CD2C(f32 *width, f32 *height);
+extern void fn_8006CD50(void);
+extern void fn_8006CE1C(f32 alpha);
+extern void fn_80072344(void);
+extern void fn_80072378(void);
+extern void fn_8007245C(u32 value);
+extern void fn_80072558(void);
+extern void fn_80072864(u32 arg0);
+extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void fn_80072AB0(s32 arg0, s32 arg1, s32 arg2);
+extern void fn_80072C24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void fn_80072CC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void fn_80072D64(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
+extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
+extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void fn_80073678(u32 arg0);
+extern void fn_80073C6C(s32 index);
+extern void fn_80074660(u32 arg0);
+extern void fn_800746A8();
+extern void fn_80074788(u32 arg0);
+extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
+extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
+extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
+extern char *strcpy(char *dst, const char *src);
+extern struct fn_4_D7C_lbl_1_bss_6EAB4 lbl_1_bss_6EAB4;
+extern struct _prolog_lbl_1_bss_6EAD0 lbl_1_bss_6EAD0;
+extern uptr lbl_1_bss_7167C;
+extern uptr lbl_1_bss_71680;
+extern struct _prolog_lbl_1_bss_71684 lbl_1_bss_71684;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
+extern u32 *lbl_1_bss_718C0;
+extern OptionSave lbl_1_bss_718E0;
+extern u32 lbl_1_bss_7F0C0[0x14D8];
+extern u8 lbl_1_bss_8B3A0[];
+extern s16 lbl_1_bss_960;
+extern s16 lbl_1_bss_962;
+extern u16 lbl_1_bss_968;
+extern u16 lbl_1_bss_96A;
+extern struct fn_4_D7C_lbl_1_bss_970 lbl_1_bss_970;
+extern u32 lbl_1_bss_980[4];
+extern CalPad lbl_1_bss_9C8[4];
+extern PadCfg lbl_1_bss_AA0[4][3];
+extern PadInput lbl_1_bss_D58;
+extern StickPoint lbl_1_data_2AC0[4][8];
+extern CalPair lbl_1_data_2B40[4];
+extern StickMax lbl_1_data_2B50[4];
+extern StickMax lbl_1_data_2B58[4];
+extern u8 lbl_1_data_2B60[4];
+extern PadCfg lbl_1_rodata_108[3];
+extern FontDrawPacket lbl_1_rodata_26F8;
+extern f32 lbl_8006D188(s16);
+extern s32 lbl_8006D24C(f32, f32);
+extern void lbl_8006D758(void);
+extern void lbl_8006E0B4(f32, f32, f32);
+extern u32 lbl_801A6410;
+extern void *memcpy(void *, const void *, u32);
+extern int sprintf(char *s, const char *format, ...);
+extern char *strcat(char *dest, const char *src);
+extern void fn_4_250(void);
+extern void fn_4_2D4(u32 arg0, char *arg1);
+extern void _prolog(void);
+extern void fn_4_800(void);
+extern void fn_4_894(void);
+extern void _epilog(void);
+extern void fn_4_9B0(void);
+extern void fn_4_A0C(void);
+extern void fn_4_D10(void);
+extern void fn_4_D7C(void);
+extern void fn_4_EA0(void);
+extern void fn_4_EF8(s32 port);
+extern void fn_4_1444(u16 depth, s32 left, GXColor border, GXColor fill, const char *text);
+extern void fn_4_18B8(void);
+extern void fn_4_2394(char *label, s32 right, u16 depth, GXColor outline, GXColor fill, s32 value);
+extern void fn_4_2700(u16 depth, GXColor outline, GXColor fill, f32 width, f32 height);
+extern void fn_4_28FC(void);
+extern void fn_4_3128(void);
+extern void fn_4_347C(void);
+extern void fn_4_3568(void);
+extern void fn_4_406C(void);
+extern void fn_4_40C4(u32 arg0, char *arg1);
+extern void fn_4_467C(void);
+extern void fn_4_4784(void);
+extern void fn_4_4834(void);
+extern void fn_4_4B10(void);
+extern s32 fn_4_4B74(u32 arg0, u32 arg1);
+extern void fn_4_4CB8(s32 arg0, u32 arg1, u32 arg2);
+extern void fn_4_4DF8(void);
+extern void fn_4_63D4(void);
+extern void fn_4_6678(void);
+extern void fn_4_6720(void);
+extern void fn_4_78E0(void);
+extern void fn_4_7938(void);
+extern void fn_4_7C38(void);
+extern void fn_4_7CA4(void);
+extern void fn_4_7D94(void);
+extern void fn_4_7DEC(void);
+extern void fn_4_80EC(void);
+extern void fn_4_8158(void);
+extern void fn_4_8248(void);
+extern void fn_4_82A0(void);
+extern void fn_4_869C(void);
+extern void fn_4_8720(void);
+extern void fn_4_898C(void);
+extern void fn_4_89E4(void);
+extern void fn_4_8A54(void);
+extern void fn_4_8AE0(void);
+extern void fn_4_8B3C(void);
+extern void fn_4_8DC0(void);
+extern void fn_4_8E38(void);
+extern void fn_4_9A78(void);
+extern void fn_4_9AD0(void);
+extern void fn_4_9B20(void);
+extern void fn_4_9C14(void);
+extern void fn_4_A734(void);
+extern void fn_4_A78C(u8 *arg0);
+extern u8 *fn_4_A82C(u8 *s);
+extern void fn_4_AB30(void);
+extern void fn_4_AB90(void);
+extern u32 fn_4_ABB0(void);
+extern void fn_4_AC58(void);
+extern void fn_4_D1A8(u32 arg0, u32 arg1, u8 arg2);
+extern s32 fn_4_D420(void);
+extern void fn_4_D760(void);
+extern void fn_4_D848(uptr arg0);
+extern void fn_4_D878(void);
+extern u16 lbl_4_bss_0;
+extern u8 lbl_4_bss_2;
+extern u32 lbl_4_bss_4;
+extern u32 lbl_4_bss_8;
+extern u8 lbl_4_bss_C;
+extern u8 lbl_4_bss_D;
+extern u8 lbl_4_bss_E;
+extern u16 lbl_4_bss_10;
+extern u8 lbl_4_bss_12;
+extern u8 lbl_4_bss_13;
+extern CalPair lbl_4_bss_14;
+extern StickMax lbl_4_bss_18;
+extern StickMax lbl_4_bss_1C;
+extern u8 lbl_4_bss_1E;
+extern StickPoint lbl_4_bss_20[8];
+extern StickPoint lbl_4_bss_30[8];
+extern StickPoint lbl_4_bss_40[8];
+extern f32 lbl_4_bss_50;
+extern f32 lbl_4_bss_54;
+extern s8 lbl_4_bss_58;
+extern s8 lbl_4_bss_59;
+extern u8 lbl_4_bss_5A;
+extern u8 lbl_4_bss_5B;
+extern u8 lbl_4_bss_5C;
+extern u8 lbl_4_bss_5D;
+extern StickPoint lbl_4_bss_60[4][8];
+extern CalPair lbl_4_bss_A0[4];
+extern StickMax lbl_4_bss_A8[4];
+extern StickMax lbl_4_bss_B0[4];
+extern u16 lbl_4_bss_B8;
+extern u8 lbl_4_bss_BA;
+extern u8 lbl_4_bss_BB;
+extern u8 lbl_4_bss_BC;
+extern u8 lbl_4_bss_BD;
+extern u8 lbl_4_bss_BE;
+extern u16 lbl_4_bss_C0;
+extern PadCfg lbl_4_bss_C4[3];
+extern u8 lbl_4_bss_118;
+extern u8 lbl_4_bss_119;
+extern u8 lbl_4_bss_11A;
+extern u8 lbl_4_bss_11B;
+extern u8 lbl_4_bss_11C;
+extern u8 lbl_4_bss_11D;
+extern u8 lbl_4_bss_11E;
+extern PadCfg lbl_4_bss_120[4][3];
+extern u8 lbl_4_bss_270[4];
+extern u8 lbl_4_bss_274;
+extern s32 lbl_4_bss_278;
+extern u32 lbl_4_bss_27C;
+extern u8 lbl_4_bss_280;
+extern u8 lbl_4_bss_281;
+extern u8 lbl_4_bss_282;
+extern u8 lbl_4_bss_283;
+extern u8 lbl_4_bss_284;
+extern u8 lbl_4_bss_285;
+extern u8 lbl_4_bss_286;
+extern s32 lbl_4_bss_288;
+extern s32 lbl_4_bss_28C;
+extern u8 lbl_4_bss_290;
+extern u8 lbl_4_bss_291;
+extern u8 lbl_4_bss_294[0x21];
+extern u32 lbl_4_bss_2B8[0x14D8];
+extern u8 lbl_4_bss_5618;
+extern u8 lbl_4_bss_5619;
+extern u8 lbl_4_bss_561A;
+extern u8 lbl_4_bss_561B;
+extern u32 lbl_4_bss_561C;
+extern u8 lbl_4_bss_5620;
+extern u8 lbl_4_bss_5621;
+extern u8 lbl_4_bss_5622;
+extern u32 lbl_4_bss_5624;
+extern char *lbl_4_data_20[6];
+extern char *lbl_4_data_60[6];
+extern char *lbl_4_data_80[2][6];
+extern char *lbl_4_data_E8[6];
+extern char *lbl_4_data_158[6];
+extern char *lbl_4_data_1A4[6];
+extern char *lbl_4_data_23C[6];
+extern char *lbl_4_data_2B4[6];
+extern char *lbl_4_data_314[6];
+extern char *lbl_4_data_364[6];
+extern char *lbl_4_data_3E8[6];
+extern char *lbl_4_data_468[6];
+extern char *lbl_4_data_560[6];
+extern char *lbl_4_data_584[6];
+extern char *lbl_4_data_5A8[6];
+extern char *lbl_4_data_5F8[6];
+extern char *lbl_4_data_6BC[6];
+extern char *lbl_4_data_778[6];
+extern char *lbl_4_data_82C[6];
+extern char *lbl_4_data_844[6];
+extern char *lbl_4_data_884[6];
+extern char *lbl_4_data_8C0[6];
+extern char *lbl_4_data_8E0[6];
+extern char *lbl_4_data_900[6];
+extern char *lbl_4_data_958[6];
+extern char *lbl_4_data_9A8[6];
+extern char *lbl_4_data_9F8[6];
+extern char *lbl_4_data_A58[6];
+extern char *lbl_4_data_A88[6];
+extern char *lbl_4_data_ABC[6];
+extern char *lbl_4_data_C00[6];
+extern char *lbl_4_data_D38[6];
+extern char *lbl_4_data_D6C[6];
+extern char *lbl_4_data_DA0[6];
+extern char *lbl_4_data_E30[6];
+extern char *lbl_4_data_E70[6];
+extern char *lbl_4_data_EB0[6];
+extern char *lbl_4_data_F4C[6];
+extern char *lbl_4_data_1064[6];
+extern char *lbl_4_data_10D0[6];
+extern char *lbl_4_data_1154[6];
+extern char *lbl_4_data_11F4[6];
+extern u8 lbl_4_data_120C;
+extern s16 lbl_4_data_120E;
+extern char lbl_4_data_1210[3];
+extern u8 lbl_4_data_1213;
+extern s16 lbl_4_data_1214;
+
+/* fzgx:begin fn_4_0 */
+/* A pad state (0x14 bytes); lbl_1_bss_9F8 holds one per port. */
+
+
+
+s32 fn_4_0(u32 out0, u32 a, u32 b, s32 index, u32 select)
+{
+    u32 x, y;
+    s32 n;
+    u32 res, mid;
+
+    n = 0;
+    res = out0;
+    if (index == -1) {
+        if (select == 0) {
+            x = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3);
+            y = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 2);
+        } else {
+            x = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 0) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 0);
+            y = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1);
+        }
+    } else {
+        if (select == 0) {
+            x = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 3);
+            y = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 2);
+        } else {
+            x = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 0) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 0);
+            y = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 1);
+        }
+    }
+    if (x) n = -1;
+    if (y) n++;
+    if ((b - a) == 1) {
+        if (n == -1) res = a;
+        else if (n == 1) res = b;
+    } else {
+        mid = out0 + n;
+        if ((s32)mid < (s32)a) res = b;
+        else if (mid > b) res = a;
+        else res = mid;
+    }
+    if (out0 != res) fn_1_A2D84(0xA9010000);
+    return res;
+}
+/* fzgx:end fn_4_0 */
+
+/* fzgx:begin fn_4_250 noprologue */
+#include "types.h"
+#include "font.h"
+#include "game/pad.h"
+#include "dolphin/hw_regs.h"
+
+/* fn_4_250 */
+struct fn_4_250_Copy88 { u32 a[22]; };
+
+/* fn_4_250 */
 struct fn_4_250_lbl_4_rodata_0 {
     f32 unk_0;
     f32 unk_4;
@@ -1213,68 +2357,6 @@ u8 lbl_4_data_1213 = 0xFFU;
 
 s16 lbl_4_data_1214 = -1;
 
-/* fzgx:begin fn_4_0 noprologue */
-#include "types.h"
-#include "game/pad.h"
-
-/* A pad state (0x14 bytes); lbl_1_bss_9F8 holds one per port. */
-typedef struct {
-    u16 unk_0;
-    u16 unk_2;
-    u8 pad_4[0x4];
-    u16 unk_8;
-    u16 unk_A;
-    u8 pad_C[0x4];
-    u16 unk_10;
-    u16 unk_12;
-} fn_4_0_Pad;
-
-extern fn_4_0_Pad lbl_1_bss_9F8[4];
-
-extern void fn_1_A2D84(u32);
-
-s32 fn_4_0(u32 out0, u32 a, u32 b, s32 index, u32 select)
-{
-    u32 x, y;
-    s32 n;
-    u32 res, mid;
-
-    n = 0;
-    res = out0;
-    if (index == -1) {
-        if (select == 0) {
-            x = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3);
-            y = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 2);
-        } else {
-            x = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 0) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 0);
-            y = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1);
-        }
-    } else {
-        if (select == 0) {
-            x = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 3);
-            y = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 2);
-        } else {
-            x = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 0) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 0);
-            y = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 1);
-        }
-    }
-    if (x) n = -1;
-    if (y) n++;
-    if ((b - a) == 1) {
-        if (n == -1) res = a;
-        else if (n == 1) res = b;
-    } else {
-        mid = out0 + n;
-        if ((s32)mid < (s32)a) res = b;
-        else if (mid > b) res = a;
-        else res = mid;
-    }
-    if (out0 != res) fn_1_A2D84(0xA9010000);
-    return res;
-}
-/* fzgx:end fn_4_0 */
-
-/* fzgx:begin fn_4_250 */
 void fn_4_250(void) {
     f32 v0;
     f32 v1;
@@ -1292,7 +2374,7 @@ void fn_4_250(void) {
 }
 /* fzgx:end fn_4_250 */
 
-/* fzgx:begin fn_4_2D4 */
+/* fzgx:begin fn_4_2D4 noprologue */
 static inline f64 fn_4_2D4_operand(f64 right, f64 left) { return left + right; }
 
 static void option_draw_cursor(f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale) {
@@ -1427,7 +2509,7 @@ void fn_4_2D4(u32 arg0, char *arg1) {
 }
 /* fzgx:end fn_4_2D4 */
 
-/* fzgx:begin _prolog */
+/* fzgx:begin _prolog noprologue */
 void _prolog(void) {
     lbl_4_bss_4 = fn_1_45D0(lbl_801A6410, 0xE3C, (uptr)"option.c", 0x320);
     lbl_4_bss_8 = fn_1_45D0(lbl_801A6410, 0xE3C, (uptr)"option.c", 0x321);
@@ -1476,7 +2558,7 @@ OptionScene lbl_4_data_1260[10] = {
 };
 /* fzgx:end _prolog */
 
-/* fzgx:begin fn_4_800 */
+/* fzgx:begin fn_4_800 noprologue */
 void fn_4_800(void) {
     u8 value;
 
@@ -1501,7 +2583,7 @@ void fn_4_800(void) {
 }
 /* fzgx:end fn_4_800 */
 
-/* fzgx:begin fn_4_894 */
+/* fzgx:begin fn_4_894 noprologue */
 // Initializes both option subsystems in sequence.
 
 void fn_4_894(void) {
@@ -1517,7 +2599,7 @@ void fn_4_894(void) {
 }
 /* fzgx:end fn_4_894 */
 
-/* fzgx:begin _epilog */
+/* fzgx:begin _epilog noprologue */
 // Module teardown: fades the overlay, resets the option camera and font state,
 
 // frees both cached fonts, then stops the two sound-bank entries.
@@ -1542,7 +2624,7 @@ void _epilog(void) {
 }
 /* fzgx:end _epilog */
 
-/* fzgx:begin fn_4_9B0 */
+/* fzgx:begin fn_4_9B0 noprologue */
 void fn_4_9B0(void) {
     OptionScene *p;
     s16 idx;
@@ -1556,7 +2638,7 @@ void fn_4_9B0(void) {
 }
 /* fzgx:end fn_4_9B0 */
 
-/* fzgx:begin fn_4_A0C */
+/* fzgx:begin fn_4_A0C noprologue */
 OptionMenuItem lbl_4_data_144C[3] = {
     {0x4D, {"Controller", "", "", "", "", "\203R\203\223\203g\203\215\201[\203\211"}},
     {0x4E, {"Memory Card", "", "", "", "", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
@@ -1592,7 +2674,7 @@ void fn_4_A0C(void) {
 }
 /* fzgx:end fn_4_A0C */
 
-/* fzgx:begin fn_4_D10 */
+/* fzgx:begin fn_4_D10 noprologue */
 void fn_4_D10(void) {
     fn_1_435C(lbl_4_bss_8);
     lbl_4_bss_0 = fn_1_3F8C((uptr)"option_menu_disp", (uptr)fn_4_A0C, 0, 5);
@@ -1601,7 +2683,7 @@ void fn_4_D10(void) {
 }
 /* fzgx:end fn_4_D10 */
 
-/* fzgx:begin fn_4_D7C */
+/* fzgx:begin fn_4_D7C noprologue */
 void fn_4_D7C(void) {
     struct fn_4_D7C_lbl_1_bss_970 *p;
     u32 v;
@@ -1633,7 +2715,7 @@ void fn_4_D7C(void) {
 }
 /* fzgx:end fn_4_D7C */
 
-/* fzgx:begin fn_4_EA0 */
+/* fzgx:begin fn_4_EA0 noprologue */
 // Clear the pending option selection after applying its associated value.
 
 void fn_4_EA0(void) {
@@ -1645,7 +2727,7 @@ void fn_4_EA0(void) {
 }
 /* fzgx:end fn_4_EA0 */
 
-/* fzgx:begin fn_4_EF8 */
+/* fzgx:begin fn_4_EF8 noprologue */
 static void option_cal_kind(s32 port) {
     switch (fn_1_3BB0(port)) {
     default:
@@ -1833,7 +2915,7 @@ void fn_4_EF8(s32 port) {
 }
 /* fzgx:end fn_4_EF8 */
 
-/* fzgx:begin fn_4_1444 */
+/* fzgx:begin fn_4_1444 noprologue */
 /* GX write-gather FIFO: every store is a hardware write */
 #define GX_FIFO_F32 (*(volatile f32 *)GX_FIFO_BASE)
 
@@ -1996,7 +3078,7 @@ static void option_print_stick(s32 left, s32 vx, s32 vy) {
 }
 /* fzgx:end fn_4_1444 */
 
-/* fzgx:begin fn_4_18B8 */
+/* fzgx:begin fn_4_18B8 noprologue */
 /* begin dolphin/gx.h (deltawave784/fzgx, CC0) */
 
 #define DOLPHIN_GX_H
@@ -2160,7 +3242,7 @@ void fn_4_18B8(void) {
 }
 /* fzgx:end fn_4_18B8 */
 
-/* fzgx:begin fn_4_2394 */
+/* fzgx:begin fn_4_2394 noprologue */
 /* begin dolphin/gx.h (deltawave784/fzgx, CC0) */
 
 #define DOLPHIN_GX_H
@@ -2309,7 +3391,7 @@ fn_1_4AE0C("%4d", value);
 #pragma opt_lifetimes reset
 /* fzgx:end fn_4_2394 */
 
-/* fzgx:begin fn_4_2700 */
+/* fzgx:begin fn_4_2700 noprologue */
 /* GX write-gather pipe: every store is a FIFO push, so it must stay volatile. */
 #define GX_FIFO_F32 (*(volatile f32 *)GX_FIFO_BASE)
 
@@ -2388,7 +3470,7 @@ void fn_4_2700(u16 depth, GXColor outline, GXColor fill, f32 width, f32 height) 
 }
 /* fzgx:end fn_4_2700 */
 
-/* fzgx:begin fn_4_28FC */
+/* fzgx:begin fn_4_28FC noprologue */
 /* Tip of a bar marker: above or below the bar at 300, pointing at the bar. */
 static void option_marker_pos(f32 pos, s32 below, f32 *x, f32 *y, f32 *d) {
     /* WARNING: compiler-diff device, not original code (carried from main). `pos = pos;` makes MWCC
@@ -2584,7 +3666,7 @@ void fn_4_28FC(void) {
 }
 /* fzgx:end fn_4_28FC */
 
-/* fzgx:begin fn_4_3128 */
+/* fzgx:begin fn_4_3128 noprologue */
 /* Draws the controller calibration screen. The .bss byte at 0x5A picks the step (retail English texts):
  * 0 "Adjust the Calibration. Press the A Button on the Controller you want adjusted.", 1 "Save changes?",
  * 2 the Control Stick (fn_4_18B8) or steering wheel (fn_4_28FC) adjustment, 3 "Is this OK?",
@@ -2685,7 +3767,7 @@ void fn_4_3128(void) {
 }
 /* fzgx:end fn_4_3128 */
 
-/* fzgx:begin fn_4_347C */
+/* fzgx:begin fn_4_347C noprologue */
 void fn_4_347C(void) {
     fn_1_435C(lbl_4_bss_8);
     lbl_4_bss_0 = fn_1_3F8C((uptr)"option_calib_disp", (uptr)fn_4_3128, 0, 20);
@@ -2703,7 +3785,7 @@ void fn_4_347C(void) {
 }
 /* fzgx:end fn_4_347C */
 
-/* fzgx:begin fn_4_3568 */
+/* fzgx:begin fn_4_3568 noprologue */
 #define CAL_PADS lbl_1_bss_9F8
 
 void fn_4_3568(void) {
@@ -2907,7 +3989,7 @@ void fn_4_3568(void) {
 }
 /* fzgx:end fn_4_3568 */
 
-/* fzgx:begin fn_4_406C */
+/* fzgx:begin fn_4_406C noprologue */
 // Finalizes the pending option callback and clears its handle.
 
 void fn_4_406C(void) {
@@ -2919,7 +4001,7 @@ void fn_4_406C(void) {
 }
 /* fzgx:end fn_4_406C */
 
-/* fzgx:begin fn_4_40C4 */
+/* fzgx:begin fn_4_40C4 noprologue */
 u8 lbl_4_data_14E2 = 0xFFU;
 
 s16 lbl_4_data_14E4 = -1;
@@ -3004,7 +4086,7 @@ void fn_4_40C4(u32 arg0, char *arg1) {
 }
 /* fzgx:end fn_4_40C4 */
 
-/* fzgx:begin fn_4_467C */
+/* fzgx:begin fn_4_467C noprologue */
 void fn_4_467C(void) {
     char *t0;
     char *t1;
@@ -3037,7 +4119,7 @@ void fn_4_467C(void) {
 }
 /* fzgx:end fn_4_467C */
 
-/* fzgx:begin fn_4_4784 */
+/* fzgx:begin fn_4_4784 noprologue */
 void fn_4_4784(void) {
     u32 t0, t1, t3, t5;
     t0 = fn_1_F7568();
@@ -3057,7 +4139,7 @@ void fn_4_4784(void) {
 }
 /* fzgx:end fn_4_4784 */
 
-/* fzgx:begin fn_4_4834 */
+/* fzgx:begin fn_4_4834 noprologue */
 void fn_4_4834(void) {
     int flag = 0;
     u16 state;
@@ -3139,7 +4221,7 @@ void fn_4_4834(void) {
 }
 /* fzgx:end fn_4_4834 */
 
-/* fzgx:begin fn_4_4B10 */
+/* fzgx:begin fn_4_4B10 noprologue */
 /* Stop active option sounds and clear the pending sound handle. */
 
 void fn_4_4B10(void) {
@@ -3157,7 +4239,7 @@ void fn_4_4B10(void) {
 }
 /* fzgx:end fn_4_4B10 */
 
-/* fzgx:begin fn_4_4B74 */
+/* fzgx:begin fn_4_4B74 noprologue */
 u16 lbl_4_data_1520[4] = {
     0x81FFU, 0x811FU, 0x831FU, 0x0000U
 };
@@ -3381,7 +4463,7 @@ s32 fn_4_4B74(u32 arg0, u32 arg1) {
 }
 /* fzgx:end fn_4_4B74 */
 
-/* fzgx:begin fn_4_4CB8 */
+/* fzgx:begin fn_4_4CB8 noprologue */
 void fn_4_4CB8(s32 arg0, u32 arg1, u32 arg2) {
     u32 mask;
     s32 slot;
@@ -3421,7 +4503,7 @@ void fn_4_4CB8(s32 arg0, u32 arg1, u32 arg2) {
 }
 /* fzgx:end fn_4_4CB8 */
 
-/* fzgx:begin fn_4_4DF8 */
+/* fzgx:begin fn_4_4DF8 noprologue */
 static inline u32 fn_4_4DF8_get(s32 kind, s32 field) {
     s32 slot = option_pad_slot(kind);
     u32 value;
@@ -3999,7 +5081,7 @@ void fn_4_4DF8(void) {
 }
 /* fzgx:end fn_4_4DF8 */
 
-/* fzgx:begin fn_4_63D4 */
+/* fzgx:begin fn_4_63D4 noprologue */
 void fn_4_63D4(void) {
 char *str;
 u32 flags;
@@ -4074,7 +5156,7 @@ fn_1_13ABA8(flags);
 }
 /* fzgx:end fn_4_63D4 */
 
-/* fzgx:begin fn_4_6678 */
+/* fzgx:begin fn_4_6678 noprologue */
 void fn_4_6678(void) {
     u32 t1;
     fn_1_435C(lbl_4_bss_8);
@@ -4091,7 +5173,7 @@ void fn_4_6678(void) {
 }
 /* fzgx:end fn_4_6678 */
 
-/* fzgx:begin fn_4_6720 */
+/* fzgx:begin fn_4_6720 noprologue */
 static inline u32 opt_type_index(s32 type) {
     u32 idx;
     switch (type) {
@@ -4416,7 +5498,7 @@ void fn_4_6720(void) {
 }
 /* fzgx:end fn_4_6720 */
 
-/* fzgx:begin fn_4_78E0 */
+/* fzgx:begin fn_4_78E0 noprologue */
 /* Clears the pending option state after notifying the option handlers. */
 
 void fn_4_78E0(void) {
@@ -4428,7 +5510,7 @@ void fn_4_78E0(void) {
 }
 /* fzgx:end fn_4_78E0 */
 
-/* fzgx:begin fn_4_7938 */
+/* fzgx:begin fn_4_7938 noprologue */
 /* The controller settings menu: Calibration, Customize, Controller Rumble. */
 
 OptionMenuItem lbl_4_data_2C58[3] = {
@@ -4452,7 +5534,7 @@ void fn_4_7938(void) {
 }
 /* fzgx:end fn_4_7938 */
 
-/* fzgx:begin fn_4_7C38 */
+/* fzgx:begin fn_4_7C38 noprologue */
 void fn_4_7C38(void) {
     fn_1_435C(lbl_4_bss_8);
     lbl_4_bss_0 = fn_1_3F8C((uptr)"option_ctrl_menu_disp", (uptr)fn_4_7938, 0, 5);
@@ -4461,7 +5543,7 @@ void fn_4_7C38(void) {
 }
 /* fzgx:end fn_4_7C38 */
 
-/* fzgx:begin fn_4_7CA4 */
+/* fzgx:begin fn_4_7CA4 noprologue */
 void fn_4_7CA4(void) {
     if (lbl_4_bss_10 != 0) {
         if (fn_1_4C10() == 0) {
@@ -4485,7 +5567,7 @@ void fn_4_7CA4(void) {
 }
 /* fzgx:end fn_4_7CA4 */
 
-/* fzgx:begin fn_4_7D94 */
+/* fzgx:begin fn_4_7D94 noprologue */
 // Reset the option subsystem after releasing its active resource.
 
 void fn_4_7D94(void) {
@@ -4497,7 +5579,7 @@ void fn_4_7D94(void) {
 }
 /* fzgx:end fn_4_7D94 */
 
-/* fzgx:begin fn_4_7DEC */
+/* fzgx:begin fn_4_7DEC noprologue */
 /* The memory card menu: Manage All Forms of Game Data, Manage Game Data. */
 
 OptionMenuItem lbl_4_data_2D24[2] = {
@@ -4520,7 +5602,7 @@ void fn_4_7DEC(void) {
 }
 /* fzgx:end fn_4_7DEC */
 
-/* fzgx:begin fn_4_80EC */
+/* fzgx:begin fn_4_80EC noprologue */
 void fn_4_80EC(void) {
     fn_1_435C(lbl_4_bss_8);
     lbl_4_bss_0 = fn_1_3F8C((uptr)"option_card_menu_disp", (uptr)fn_4_7DEC, 0, 5);
@@ -4529,7 +5611,7 @@ void fn_4_80EC(void) {
 }
 /* fzgx:end fn_4_80EC */
 
-/* fzgx:begin fn_4_8158 */
+/* fzgx:begin fn_4_8158 noprologue */
 void fn_4_8158(void) {
     u32 v0;
     u32 t0, t2, t5;
@@ -4559,7 +5641,7 @@ void fn_4_8158(void) {
 }
 /* fzgx:end fn_4_8158 */
 
-/* fzgx:begin fn_4_8248 */
+/* fzgx:begin fn_4_8248 noprologue */
 /* Finalize the pending option state and clear its completion flag. */
 
 void fn_4_8248(void) {
@@ -4571,7 +5653,7 @@ void fn_4_8248(void) {
 }
 /* fzgx:end fn_4_8248 */
 
-/* fzgx:begin fn_4_82A0 */
+/* fzgx:begin fn_4_82A0 noprologue */
 u8 lbl_4_data_2D72 = 0xFFU;
 
 s16 lbl_4_data_2D74 = -1;
@@ -4638,7 +5720,7 @@ void fn_4_82A0(void) {
 }
 /* fzgx:end fn_4_82A0 */
 
-/* fzgx:begin fn_4_869C */
+/* fzgx:begin fn_4_869C noprologue */
 void fn_4_869C(void) {
     u32 t1;
     lbl_4_bss_283 = lbl_1_bss_718E0.unk_3;
@@ -4652,7 +5734,7 @@ void fn_4_869C(void) {
 }
 /* fzgx:end fn_4_869C */
 
-/* fzgx:begin fn_4_8720 */
+/* fzgx:begin fn_4_8720 noprologue */
 void fn_4_8720(void) {
     if (lbl_4_bss_10 != 0) {
         if (fn_1_4C10() == 0) {
@@ -4708,7 +5790,7 @@ void fn_4_8720(void) {
 }
 /* fzgx:end fn_4_8720 */
 
-/* fzgx:begin fn_4_898C */
+/* fzgx:begin fn_4_898C noprologue */
 /* Reset the option state after releasing its active resource. */
 
 void fn_4_898C(void) {
@@ -4720,7 +5802,7 @@ void fn_4_898C(void) {
 }
 /* fzgx:end fn_4_898C */
 
-/* fzgx:begin fn_4_89E4 */
+/* fzgx:begin fn_4_89E4 noprologue */
 void fn_4_89E4(void) {
     u32 t2;
     fn_4_AB30();
@@ -4732,7 +5814,7 @@ void fn_4_89E4(void) {
 }
 /* fzgx:end fn_4_89E4 */
 
-/* fzgx:begin fn_4_8A54 */
+/* fzgx:begin fn_4_8A54 noprologue */
 /* Advance the option resource state and clear a completed selection. */
 
 void fn_4_8A54(void) {
@@ -4755,7 +5837,7 @@ void fn_4_8A54(void) {
 }
 /* fzgx:end fn_4_8A54 */
 
-/* fzgx:begin fn_4_8AE0 */
+/* fzgx:begin fn_4_8AE0 noprologue */
 // Completes the pending option callback and clears its handle.
 
 void fn_4_8AE0(void) {
@@ -4769,7 +5851,7 @@ void fn_4_8AE0(void) {
 }
 /* fzgx:end fn_4_8AE0 */
 
-/* fzgx:begin fn_4_8B3C */
+/* fzgx:begin fn_4_8B3C noprologue */
 /* Draws the heading of a memory-card prompt. */
 static void option_draw_card_heading(char *text, f32 y) {
     f32 scale;
@@ -4888,7 +5970,7 @@ void fn_4_8B3C(void) {
 }
 /* fzgx:end fn_4_8B3C */
 
-/* fzgx:begin fn_4_8DC0 */
+/* fzgx:begin fn_4_8DC0 noprologue */
 void fn_4_8DC0(void) {
     u32 t1;
     lbl_4_bss_286 = 0;
@@ -4901,7 +5983,7 @@ void fn_4_8DC0(void) {
 }
 /* fzgx:end fn_4_8DC0 */
 
-/* fzgx:begin fn_4_8E38 */
+/* fzgx:begin fn_4_8E38 noprologue */
 /* Reads the yes / no choice of a memory-card prompt from the first pad. */
 static void option_card_yes_no_input(u8 *no) {
     if ((lbl_1_bss_9F8[0].rep & 1) || (lbl_1_bss_9F8[0].unk_12 & 1)) {
@@ -5113,7 +6195,7 @@ void fn_4_8E38(void) {
 }
 /* fzgx:end fn_4_8E38 */
 
-/* fzgx:begin fn_4_9A78 */
+/* fzgx:begin fn_4_9A78 noprologue */
 // Finalizes the pending option callback and clears its handle.
 
 void fn_4_9A78(void) {
@@ -5125,7 +6207,7 @@ void fn_4_9A78(void) {
 }
 /* fzgx:end fn_4_9A78 */
 
-/* fzgx:begin fn_4_9AD0 */
+/* fzgx:begin fn_4_9AD0 noprologue */
 /* Shows the "saving" message while the option data is written to the memory card. */
 void fn_4_9AD0(void) {
     if (lbl_4_bss_5618 != 0) {
@@ -5135,7 +6217,7 @@ void fn_4_9AD0(void) {
 }
 /* fzgx:end fn_4_9AD0 */
 
-/* fzgx:begin fn_4_9B20 */
+/* fzgx:begin fn_4_9B20 noprologue */
 /* Opens the save screen and checks whether the memory card can take the option data. */
 void fn_4_9B20(void) {
     fn_1_435C(lbl_4_bss_8);
@@ -5166,7 +6248,7 @@ void fn_4_9B20(void) {
 }
 /* fzgx:end fn_4_9B20 */
 
-/* fzgx:begin fn_4_9C14 */
+/* fzgx:begin fn_4_9C14 noprologue */
 /* Runs the save-wait screen: asks to overwrite or create the save file, then writes the option data. */
 void fn_4_9C14(void) {
     struct fn_4_9C14_Request request;
@@ -5307,7 +6389,7 @@ void fn_4_9C14(void) {
 }
 /* fzgx:end fn_4_9C14 */
 
-/* fzgx:begin fn_4_A734 */
+/* fzgx:begin fn_4_A734 noprologue */
 // Finalizes the pending option callback and clears its handle.
 
 void fn_4_A734(void) {
@@ -5319,7 +6401,7 @@ void fn_4_A734(void) {
 }
 /* fzgx:end fn_4_A734 */
 
-/* fzgx:begin fn_4_A78C */
+/* fzgx:begin fn_4_A78C noprologue */
 void fn_4_A78C(u8 *arg0) {
     u8 loc_8[32];
     u8 *p;
@@ -5348,7 +6430,7 @@ void fn_4_A78C(u8 *arg0) {
 }
 /* fzgx:end fn_4_A78C */
 
-/* fzgx:begin fn_4_A82C */
+/* fzgx:begin fn_4_A82C noprologue */
 /* Maps a two-byte (SJIS) character to its one-byte equivalent. */
 u8 *fn_4_A82C(u8 *s) {
     static u8 wide_upper[] = "\x82\x60\x82\x61\x82\x62\x82\x63\x82\x64\x82\x65\x82\x66\x82\x67\x82\x68\x82\x69\x82\x6A\x82\x6B\x82\x6C\x82\x6D\x82\x6E\x82\x6F\x82\x70\x82\x71\x82\x72\x82\x73\x82\x74\x82\x75\x82\x76\x82\x77\x82\x78\x82\x79";
@@ -5385,9 +6467,7 @@ u8 *fn_4_A82C(u8 *s) {
 }
 /* fzgx:end fn_4_A82C */
 
-/* fzgx:begin fn_4_AB30 noprologue */
-#include "types.h"
-
+/* fzgx:begin fn_4_AB30 */
 typedef struct {
     u32 unk_0;
     u8 unk_4;
@@ -5396,24 +6476,7 @@ typedef struct {
     u8 pad_23[0x25];
 } Obj_4_bss_5630;
 
-extern void fn_1_B9BE0(void);
-extern void fn_1_B9DE8(void *);
-extern u32 fn_1_B9C0C(void);
-extern u32 fn_1_1380F0(char *);
-extern u32 fn_1_13ABA8(u32);
-extern u32 fn_1_B7C00(void);
-extern s8 fn_1_BA144(u32 *);
-extern u32 fn_1_BC310(void *);
-extern u32 fn_1_C0510(void *);
-extern u32 fn_1_C1394(void *);
-extern s32 lbl_801A66B4;
 
-void fn_4_ACF0(void);
-void fn_4_AD78(void);
-void fn_4_ADB0(void);
-void fn_4_AD44(void);
-void fn_4_ADAC(void);
-void fn_4_ADF0(void);
 
 /* per state: the update handlers (fn_4_ABB0) and the draw handlers (fn_4_AC58) */
 void (*lbl_4_data_2F00[3])(void) = {fn_4_ACF0, fn_4_AD78, fn_4_ADB0};
@@ -5442,13 +6505,13 @@ void fn_4_AB30(void) {
 }
 /* fzgx:end fn_4_AB30 */
 
-/* fzgx:begin fn_4_AB90 noprologue */
+/* fzgx:begin fn_4_AB90 */
 void fn_4_AB90(void) {
     fn_1_B9C0C();
 }
 /* fzgx:end fn_4_AB90 */
 
-/* fzgx:begin fn_4_ABB0 noprologue */
+/* fzgx:begin fn_4_ABB0 */
 u32 fn_4_ABB0(void) {
     lbl_4_bss_5678 = 0;
     if (lbl_4_data_2F1C >= 0 && lbl_4_bss_5628 == 0) {
@@ -5467,9 +6530,9 @@ u32 fn_4_ABB0(void) {
 }
 /* fzgx:end fn_4_ABB0 */
 
-/* fzgx:begin fn_4_AC58 noprologue */
+/* fzgx:begin fn_4_AC58 */
 void fn_4_AC58(void) {
-    fn_1_1380F0(lbl_4_data_2F60[lbl_801A66B4]);
+    fn_1_1380F0( (void*)(char *)(lbl_4_data_2F60[lbl_801A66B4]));
     if ((u8)fn_1_B7C00() || (s32)lbl_4_bss_5630.unk_22 == 2) {
         fn_1_13ABA8(0);
     } else {
@@ -5481,7 +6544,7 @@ void fn_4_AC58(void) {
 }
 /* fzgx:end fn_4_AC58 */
 
-/* fzgx:begin fn_4_ACF0 noprologue */
+/* fzgx:begin fn_4_ACF0 */
 void fn_4_ACF0(void) {
     u32 v0;
     u32 t0;
@@ -5497,33 +6560,33 @@ void fn_4_ACF0(void) {
 }
 /* fzgx:end fn_4_ACF0 */
 
-/* fzgx:begin fn_4_AD44 noprologue */
+/* fzgx:begin fn_4_AD44 */
 void fn_4_AD44(void) {
     u32 t0;
-    t0 = fn_1_B7C00();
+    t0 = ((u32)fn_1_B7C00());
     if ((t0 & 0xFF) == 0) {
     fn_1_BC310(&lbl_4_bss_5630);
     }
 }
 /* fzgx:end fn_4_AD44 */
 
-/* fzgx:begin fn_4_AD78 noprologue */
+/* fzgx:begin fn_4_AD78 */
 void fn_4_AD78(void) {
     fn_1_C0510(&lbl_4_bss_5630);
     lbl_4_data_2F1C = 2;
 }
 /* fzgx:end fn_4_AD78 */
 
-/* fzgx:begin fn_4_ADAC noprologue */
+/* fzgx:begin fn_4_ADAC */
 // fn_4_ADAC: empty in retail (single blr).
 void fn_4_ADAC(void) {
 }
 /* fzgx:end fn_4_ADAC */
 
-/* fzgx:begin fn_4_ADB0 noprologue */
+/* fzgx:begin fn_4_ADB0 */
 void fn_4_ADB0(void) {
     u32 t0;
-    t0 = fn_1_B7C00();
+    t0 = ((u32)fn_1_B7C00());
     if ((t0 & 0xFF) == 0) {
     lbl_4_data_2F1C = 0;
     fn_1_C1394(&lbl_4_bss_5630);
@@ -5531,7 +6594,7 @@ void fn_4_ADB0(void) {
 }
 /* fzgx:end fn_4_ADB0 */
 
-/* fzgx:begin fn_4_ADF0 noprologue */
+/* fzgx:begin fn_4_ADF0 */
 // fn_4_ADF0: empty in retail (single blr).
 void fn_4_ADF0(void) {
 }
