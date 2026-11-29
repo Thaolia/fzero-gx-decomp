@@ -561,7 +561,7 @@ def prologue_storage(p: Project, module: str, tf: tufile.TuFile, units: dict) ->
 
 def resolve(p: Project, tu_source: str, apply: bool = True,
             extra_blocks: Optional[Dict[str, str]] = None, *,
-            repair_budget: Optional[int] = None) -> Dict[str, object]:
+            repair_budget: Optional[int] = None, skip_regions: tuple = ()) -> Dict[str, object]:
     """`extra_blocks` ({name: body}) join the TU as unverified members (unmatched functions'
     best bodies): their declarations are reconciled and adapted like everyone else's, they
     are never restored, and the result is only reported, never written."""
@@ -976,7 +976,8 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
     scratch = STATE_DIR / 'work' / 'tutruth' / module / Path(tu_source).stem
     scratch.mkdir(parents=True, exist_ok=True)
     regional = RegionalVerifier(units, scratch, {n: tufile.units_gen_text(pristine, u['symbols'])
-                                                for n, u in units.items()})
+                                                for n, u in units.items()}, frozenset(skip_regions))
+    report['unverified_regions'] = sorted(skip_regions)
     errors: Dict[str, str] = {}
     roots = {s: n for n, u in units.items() for s in u['symbols']}
 

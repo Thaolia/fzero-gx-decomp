@@ -57,7 +57,8 @@ def renumber(pool, before, after):
 class RegionalVerifier:
     """Check every matching region against the unit built by the hash gate."""
 
-    def __init__(self, units: dict, scratch: Path, original: dict):
+    def __init__(self, units: dict, scratch: Path, original: dict, skip: frozenset = frozenset()):
+        """`skip` names regions to leave unverified (no build of them here); the caller reports it."""
         self.scratch = scratch
         self.profiles = {}
         self.errors = {}
@@ -67,6 +68,8 @@ class RegionalVerifier:
         self.raw_baselines = {}
         self.maps = {}
         for version in VERSIONS:
+            if version in skip:
+                continue
             selected = {n: u for n, u in units.items() if unit_matches(u, version)}
             if not selected:
                 continue
