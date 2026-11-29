@@ -1,341 +1,4 @@
 #include "types.h"
-#include "dolphin/types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_common.h"
-#include "mathutil_lc.h"
-#include "psvec.h"
-#include "rel/main_rel/bg_lig.h"
-#include "rel/main_rel/camera.h"
-#include "dolphin/hw_regs.h"
-#include "rel/main_rel/cloth.h"
-#include "psvec_madd.h"
-
-
-
-typedef struct Sig_fn_1_9E598_Node Sig_fn_1_9E598_Node;
-
-struct Sig_fn_1_9E598_Node { Sig_fn_1_9E598_Node *next; };
-
-typedef struct {
-    u8 unk_0[0xac];
-} fn_1_D8EEC_LigEntry;
-
-typedef struct {
-    u8 data[0x10];
-} CamEntry;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_104730_Vec;
-
-typedef struct {
-    fn_1_104730_Vec dir;
-    fn_1_104730_Vec up;
-} fn_1_104730_Basis;
-
-typedef struct {
-    u8 pad_0[0x18];
-    f32 zero;
-    u8 pad_1C[0x9C];
-    fn_1_104730_Vec default_pos;
-    fn_1_104730_Basis default_basis;
-    f32 near_dir;
-    f32 mid_up;
-    f32 mid_dir;
-    f32 near_up;
-    f32 far_dir;
-    f32 far_up;
-} fn_1_104730_Consts;
-
-struct fn_1_103264_lbl_1_rodata_78D0 {
-    u8 pad_0[0x10];
-    f32 unk_10, unk_14, unk_18, unk_1C, unk_20, unk_24, unk_28, unk_2C;
-    f32 unk_30, unk_34, unk_38, unk_3C, unk_40, unk_44, unk_48, unk_4C;
-    f32 unk_50, unk_54, unk_58, unk_5C, unk_60;
-};
-
-struct fn_1_1050D0_lbl_1_rodata_78D0 {
-    u8 pad_0[0x4];
-    f32 unk_4;
-    u8 pad_8[0x8];
-    f32 unk_10;
-    u8 pad_14[0x4];
-    f32 unk_18;
-    u8 pad_1C[0x8];
-    f32 unk_24;
-    u8 pad_28[0xE4];
-    f32 unk_10C;
-};
-
-struct Table10576C { u32 a[10]; };
-
-struct fn_1_10576C_lbl_1_rodata_78D0 {
-    u8 pad_0[0x38];
-    f32 unk_38;
-    u8 pad_3C[0xD4];
-    struct Table10576C table;
-    f32 unk_138;
-};
-
-struct fn_1_103FCC_lbl_1_rodata_78D0 {
-    u8 pad_0[0x8];
-    f64 unk_8;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    u8 pad_1C[0x4];
-    f32 unk_20;
-    u8 pad_24[0xC];
-    f32 unk_30;
-    u8 pad_34[0x10];
-    f32 unk_44;
-    u8 pad_48[0x48];
-    f32 unk_90;
-    u8 pad_94[0x8];
-    f32 unk_9C;
-    f32 unk_A0;
-    f32 unk_A4;
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-};
-
-typedef struct fn_1_103264_Vec3f {
-    f32 x, y, z;
-} fn_1_103264_Vec3f;
-
-typedef struct {
-    s32 unk_0;
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-} BgTexState;
-
-typedef struct {
-    u8 pad_0[0xC];
-    BgTexState state;
-} BgTexObj;
-
-typedef void (*Fn103FCC)(void);
-
-typedef struct Fn1_103F58_Object {
-    u8 pad0[4];
-    Fn103FCC callback;
-    void *context;
-} Fn1_103F58_Object;
-
-typedef struct {
-    u8 pad_0[0xC];
-    fn_1_104730_Vec near_;
-    fn_1_104730_Vec mid;
-    fn_1_104730_Vec far_;
-    fn_1_104730_Basis basis;
-    u8 unk_48[0x40];
-} fn_1_104730_Entry;
-
-struct fn_1_1049E0_lbl_801A63C0 { u32 unk_0; };
-
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_105CC8_Vec3;
-
-typedef struct {
-    fn_1_105CC8_Vec3 unk_0;
-    u8 unk_C;
-    u8 pad_D[3];
-} fn_1_105CC8_Fn106084Entry;
-
-typedef struct {
-    fn_1_105CC8_Vec3 unk_0;
-    u8 unk_C[4];
-    fn_1_105CC8_Vec3 unk_10;
-    u8 unk_1C[4];
-} fn_1_105CC8_Fn106084Slot;
-
-typedef struct {
-    u8 r, g, b, a;
-} Color;
-extern void fn_1_103264(fn_1_D8EEC_LigEntry *, void *);
-extern void lbl_8006D9D8(CamEntry *);
-extern fn_1_104730_Consts lbl_1_rodata_78D0;
-extern f32 lbl_8006D0B4(f32);
-extern s32 fn_1_54E34(void *arg0, f32 arg1);
-extern s32 fn_1_9E514(f32 arg0);
-extern u32 fn_1_9E29C(u32, u32, u32);
-extern u32 lbl_8006D7B0(void);
-extern void lbl_8006DFC4(void *);
-extern u32 mathutil_mtxA_rotate_x(u32);
-extern u32 mathutil_mtxA_rotate_y(u32);
-extern u32 mathutil_mtxA_rotate_z(u32);
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_557C4(void *value);
-extern void fn_1_56000(u8 compareEnable, u8 compareFunc, u8 updateEnable);
-extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
-extern void fn_1_56298(f32 r, f32 g, f32 b, f32 a);
-extern void fn_1_9E598(Sig_fn_1_9E598_Node *);
-extern void GXGetProjectionv(f32* out);
-extern void lbl_8006D758(void);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void lbl_8006E14C(f32);
-extern void lbl_8006E1F0(fn_1_103264_Vec3f *, f32, f32, f32);
-extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00(BgTexObj *obj);
-extern f32 lbl_1_rodata_7934[11];
-extern void fn_1_9E5B8(void *);
-extern void **fn_1_54448(s32 arg0);
-extern void fn_1_103FCC(void *arg0);
-extern void fn_1_10688C(void);
-extern void fn_1_106B68(void);
-extern u32 fn_1_5910(void);
-extern f32 lbl_1_rodata_7960[43];
-extern f32 lbl_1_rodata_7A40[2];
-extern s32 fn_1_58C4(void);
-extern void lbl_8006DCA4(void);
-extern void fn_1_57714(u8 zMode);
-extern void fn_1_57720(u32 type, u32 src, u32 dst, u32 op);
-extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
-extern u32 lbl_801A6410;
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_469BC(void);
-extern u32 fn_1_466B0(u32 arg0, s32 arg1);
-extern u32 lbl_1_bss_85288[2];
-extern u32 fn_1_584AC(void);
-extern void fn_80073778(void *obj, s32 index);
-extern void fn_80073A58(int index, void *arg, s8 value);
-extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_800738E0(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_800739E0(s32 index, s32 arg1, s32 arg2);
-extern void fn_80073D60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void *memset(void *dst, int c, u32 n);
-extern u32 __cvt_fp2unsigned(f32 x);
-extern void lbl_8006D91C(s32 arg0);
-extern void * fn_1_548AC(u32 amount);
-extern void fn_1_5489C(void **arg0, void **arg1);
-extern u32 lbl_8006E0A4(u32);
-extern void fn_1_556B8(void *value);
-extern void fn_1_A714C(f32 *fovy, f32 *aspect, f32 *near, f32 *far);
-extern void fn_80072558(void);
-extern void fn_80072B7C(u32 arg0);
-extern void lbl_8006E13C(void *);
-extern f32 __fmadds(f32, f32, f32);
-extern u16 lbl_1_bss_85298[272];
-extern s32 lbl_1_bss_85294;
-extern void fn_1_5948(u32 arg0);
-extern void fn_1_627C();
-extern s16 camera_get_mode(void);
-extern void lbl_8006D784(void *);
-extern void fn_1_862D4(int index, Vec3 *out);
-extern void fn_1_8636C(int index, void *arg);
-extern u32 lbl_801A63C0;
-extern s16 fn_1_3F0C8(void);
-extern s32 fn_1_6514(s32 value);
-extern u32 fn_1_864E8(int index);
-extern u32 fn_1_F2F34(void);
-extern u8 lbl_1_bss_6F239;
-extern void fn_1_104730(int, int);
-extern void fn_1_A2D84(u32 arg0);
-extern void fn_1_106D30(void);
-extern void DCInvalidateRange(void *, u32);
-extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback);
-extern u32 lbl_801A66A0;
-extern void *lbl_801A6D00;
-extern u32 camera_get_status(void);
-extern void fn_1_7BEAC(u16 index);
-extern void lbl_8006D7F4(f32, f32, f32);
-extern void lbl_8006DBE4(void);
-extern void fn_1_560F0(s32 index, void *mtx);
-extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
-extern void fn_8007245C(u32 value);
-extern void fn_800724C8(void);
-extern void fn_80072864(u32 arg0);
-extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80072EDC(s32 arg0, s32 arg1);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80073678(u32 arg0);
-extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
-extern void fn_80077BBC(s32 arg0);
-extern void lbl_8006E15C(f32, f32, f32);
-extern u32 fn_1_86244(void);
-extern u8 fn_1_3F114(void);
-extern uptr fn_1_8627C(s32 index);
-extern u32 lbl_1_rodata_7A0C[1];
-extern u32 lbl_1_rodata_7A10;
-extern void fn_1_105BD8(u32, u32 *, u32 *, u32 *, u32 *);
-extern void fn_1_105CC8(fn_1_105CC8_Fn106084Entry *entry, fn_1_105CC8_Fn106084Slot *p, Color col, Color col2, fn_1_105CC8_Vec3 *pos, fn_1_105CC8_Vec3 *up, fn_1_105CC8_Vec3 *dir, fn_1_105CC8_Vec3 *side);
-extern void fn_1_681C();
-extern void fn_1_6914(u32 index, u32 *output);
-extern void fn_1_6990(u32 index, u32 *output);
-extern s32 camera_get_state(void);
-extern f32 lbl_1_rodata_78E0[2];
-extern f32 lbl_8006D668(u32 *);
-extern void fn_1_6898(u32 index, u32 *output);
-extern void lbl_8006D5F0(void *, void *, f32);
-extern u32 fn_1_6EC0(u8 index);
-extern f32 fn_1_A71AC(void);
-extern s32 fn_1_465D0(char *path, s32 arg1);
-extern u32 fn_1_467F4(void);
-extern void fn_1_451E4(void);
-extern void fn_1_D3214(void);
-extern s32 fn_1_46C70();
-extern s32 fn_1_45730(char *, void *);
-extern u32 fn_1_45B2C(void *);
-extern u32 fn_1_45B68(void *);
-extern void fn_1_45850(void *);
-extern s32 fn_1_45D0();
-extern uptr fn_1_4630();
-extern int sprintf(char *s, const char *format, ...);
-extern void OSReport(const char *msg, ...);
-extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
-extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-extern void fn_1_105744(void);
-extern s32 fn_1_106DB4(u32 arg0, uptr arg1);
-extern void fn_1_9D0EC(u32, u32, void*, void*);
-extern void fn_1_103AA8(void);
-extern void fn_1_103AD4(void);
-extern void fn_1_105768(void);
-extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern int fn_1_151AF0(void *arg0, int mode, void *arg2, void *arg3, void *arg4, void *arg5);
-extern s32 fn_1_106CAC(void);
-extern u32 OSCreateThread(void *arg0, void *arg1, void *arg2, void *arg3, u32 arg4, u32 arg5, u32 arg6);
-extern long OSResumeThread(void *arg0);
-
-/* fzgx:begin fn_1_103264 noprologue */
-#include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
 
@@ -370,6 +33,7 @@ extern void fn_1_469BC(void);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
 extern u32 lbl_1_bss_85288[2];
 
+/* fzgx:begin fn_1_103264 */
 #include "mathutil_lc.h"
 #include "psvec.h"
 #include "rel/main_rel/bg_lig.h"
@@ -651,7 +315,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_103264 */
 
-/* fzgx:begin fn_1_103AA8 noprologue */
+/* fzgx:begin fn_1_103AA8 */
 // Initializes the background-common state and its update callback.
 void fn_1_103AA8(void) {
     lbl_1_bss_85290 = lbl_1_rodata_78E8[0];
@@ -659,7 +323,7 @@ void fn_1_103AA8(void) {
 }
 /* fzgx:end fn_1_103AA8 */
 
-/* fzgx:begin fn_1_103AD4 noprologue */
+/* fzgx:begin fn_1_103AD4 */
 void fn_1_103AD4(void) {
     f32 current = lbl_1_bss_85290;
 
@@ -669,7 +333,7 @@ void fn_1_103AD4(void) {
 }
 /* fzgx:end fn_1_103AD4 */
 
-/* fzgx:begin fn_1_103B00 noprologue */
+/* fzgx:begin fn_1_103B00 */
 extern f32 lbl_1_rodata_78E8[19];
 extern void fn_1_103B00();
 extern f32 lbl_1_rodata_7934[11];
@@ -804,42 +468,7 @@ void fn_1_103B00(BgTexObj *obj) {
 }
 /* fzgx:end fn_1_103B00 */
 
-/* fzgx:begin fn_1_103D28 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_common.h"
-
-extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00();
-extern f32 lbl_1_rodata_7934[11];
-extern void fn_1_9E5B8(void *);
-extern void *fn_1_54448(s32 arg0);
-extern void fn_1_103FCC(void);
-extern void fn_1_10688C(void);
-extern void fn_1_106B68(void);
-extern s32 fn_1_5910(void);
-extern f32 lbl_1_rodata_7960[43];
-extern f32 lbl_1_rodata_7A40[2];
-extern s32 fn_1_58C4(void);
-extern void lbl_8006DCA4(void);
-extern void fn_1_57714(s32 arg0);
-extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
-extern u32 lbl_801A6410;
-extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
-extern void fn_1_469BC(void);
-extern void fn_1_466B0(s32 arg0, s32 arg1);
-extern u32 lbl_1_bss_85288[2];
-
+/* fzgx:begin fn_1_103D28 */
 #pragma section code_type ".fzgxpool"
 static const u32 fn_1_103D28_fzgx_pool_table1[1] = {0x42700000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_1_103D28_fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fn_1_103D28_fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -979,7 +608,7 @@ void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
 }
 /* fzgx:end fn_1_103D28 */
 
-/* fzgx:begin fn_1_103F10 noprologue */
+/* fzgx:begin fn_1_103F10 */
 void fn_1_103F10(void *arg) {
     int count;
     u8 *entry;
@@ -994,7 +623,7 @@ void fn_1_103F10(void *arg) {
 }
 /* fzgx:end fn_1_103F10 */
 
-/* fzgx:begin fn_1_103F58 noprologue */
+/* fzgx:begin fn_1_103F58 */
 typedef void (*Fn103FCC)(void);
 
 typedef struct Fn1_103F58_Object {
@@ -1372,48 +1001,13 @@ void fn_1_103FCC(void *arg0) {
 }
 /* fzgx:end fn_1_103FCC */
 
-/* fzgx:begin fn_1_104710 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_common.h"
-
-extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00();
-extern f32 lbl_1_rodata_7934[11];
-extern void fn_1_9E5B8(void *);
-extern void *fn_1_54448(s32 arg0);
-extern void fn_1_103FCC(void);
-extern void fn_1_10688C(void);
-extern void fn_1_106B68(void);
-extern s32 fn_1_5910(void);
-extern f32 lbl_1_rodata_7960[43];
-extern f32 lbl_1_rodata_7A40[2];
-extern s32 fn_1_58C4(void);
-extern void lbl_8006DCA4(void);
-extern void fn_1_57714(s32 arg0);
-extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
-extern u32 lbl_801A6410;
-extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
-extern void fn_1_469BC(void);
-extern void fn_1_466B0(s32 arg0, s32 arg1);
-extern u32 lbl_1_bss_85288[2];
-
+/* fzgx:begin fn_1_104710 */
 void fn_1_104710(void) {
     fn_1_10688C();
 }
 /* fzgx:end fn_1_104710 */
 
-/* fzgx:begin fn_1_104730 noprologue */
+/* fzgx:begin fn_1_104730 */
 #include "mathutil_lc.h"
 extern f32 lbl_1_rodata_78E8[19];
 extern void fn_1_103B00();
@@ -1560,7 +1154,7 @@ void fn_1_104730(int index, int use_matrix) {
 #pragma opt_propagation reset
 /* fzgx:end fn_1_104730 */
 
-/* fzgx:begin fn_1_1049E0 noprologue */
+/* fzgx:begin fn_1_1049E0 */
 extern f32 lbl_1_rodata_78E8[19];
 extern void fn_1_103B00();
 extern f32 lbl_1_rodata_7934[11];
@@ -2166,7 +1760,53 @@ void fn_1_105768(void) {
 /* fzgx:end fn_1_105768 */
 
 /* fzgx:begin fn_1_10576C */
+extern f32 lbl_1_rodata_78E8[19];
+extern void fn_1_103B00();
+extern f32 lbl_1_rodata_7934[11];
+extern void fn_1_9E5B8(void *);
+extern void *fn_1_54448(s32 arg0);
+extern void fn_1_103FCC(void);
+extern void fn_1_10688C(void);
+extern void fn_1_106B68(void);
+extern s32 fn_1_5910(void);
+extern f32 lbl_1_rodata_7960[43];
+extern f32 lbl_1_rodata_7A40[2];
+extern s32 fn_1_58C4(void);
+extern void lbl_8006DCA4(void);
+extern void fn_1_57714(s32 arg0);
+extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void fn_1_57CD0(s32 arg0, void *arg1);
+extern u8 lbl_1_bss_86EC4;
+extern void fn_80008BEC(void *arg0, int arg1, int arg2);
+extern void fn_1_1088B8(void *arg);
+extern void lbl_8006DBAC(void *arg);
+extern void lbl_8006E1B0(void *arg0, void *arg1);
+extern void fn_1_107F74(void *arg0, int arg1);
+extern u32 lbl_801A6410;
+extern u32 lbl_1_data_3F284[2];
+extern s32 OSIsThreadTerminated(void *arg0);
+extern void OSCancelThread(void *arg0);
+extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
+extern void fn_1_469BC(void);
+extern void fn_1_466B0(s32 arg0, s32 arg1);
+extern u32 lbl_1_bss_85288[2];
 
+struct Table10576C { u32 a[10]; };
+struct fn_1_10576C_lbl_1_rodata_78D0 {
+    u8 pad_0[0x38];
+    f32 unk_38;
+    u8 pad_3C[0xD4];
+    struct Table10576C table;
+    f32 unk_138;
+};
+extern s16 camera_get_mode(void);
+extern s16 fn_1_3F0C8(void);
+extern s32 fn_1_58C4(void);
+extern struct fn_1_10576C_lbl_1_rodata_78D0 lbl_1_rodata_78D0;
+extern u32 fn_1_86244(void);
+extern u32 lbl_1_bss_38460[21];
+extern u8 fn_1_3F114(void);
+extern void *fn_1_8627C(s32);
 
 void fn_1_10576C(void) {
     Obj_1_bss_854B8_At8 *v22;
@@ -2189,7 +1829,7 @@ void fn_1_10576C(void) {
     f32 v2;
     f32 v3;
 
-    p_lbl_1_rodata_78D0 = (struct fn_1_10576C_lbl_1_rodata_78D0 *)&(*((struct fn_1_10576C_lbl_1_rodata_78D0 *)&lbl_1_rodata_78D0));
+    p_lbl_1_rodata_78D0 = (struct fn_1_10576C_lbl_1_rodata_78D0 *)&lbl_1_rodata_78D0;
     v0 = camera_get_mode();
     p_lbl_1_bss_854B8 = (Obj_1_bss_854B8 *)&lbl_1_bss_854B8;
     v1 = p_lbl_1_bss_854B8->unk_4;
@@ -2206,16 +1846,16 @@ void fn_1_10576C(void) {
     }
     if (fn_1_86244() != 0) {
         if (v0 == -1 || v0 < 0) v0 = 0;
-        v7 = ((void *)fn_1_8627C(v0));
+        v7 = fn_1_8627C(v0);
         if (v7 != 0) {
             v1 = p_lbl_1_bss_854B8->unk_4;
             if (v1 != 0) {
                 v8 = *(u32 *)((u8 *)*(u32 *)(v1->unk_8 + 8) + 8);
                 v9 = v8 + 64;
                 if (fn_1_3F114() - 1 <= *(s32 *)((u8 *)v7 + 284) && fn_1_3F114() != 0)
-                    v10 = *(u32 *)((u8 *)*(u32 *)((((u32 *)&lbl_1_bss_38460))[2] + 8) + 96);
+                    v10 = *(u32 *)((u8 *)*(u32 *)(lbl_1_bss_38460[2] + 8) + 96);
                 else
-                    v10 = *(u32 *)((u8 *)*(u32 *)((((u32 *)&lbl_1_bss_38460))[2] + 8) + 88);
+                    v10 = *(u32 *)((u8 *)*(u32 *)(lbl_1_bss_38460[2] + 8) + 88);
                 v4 = *(u32 *)(v10 + 36);
                 i = 0;
                 while (i < *(u16 *)(v8 + 24)) {
@@ -2235,7 +1875,7 @@ void fn_1_10576C(void) {
                     else v21 = fn_1_3F114() - *(s32 *)((u8 *)v7 + 284) - 1;
                     v21 = loc_8.a[v21];
                 } else v21 = loc_8.a[9];
-                v10 = *(u32 *)((u8 *)*(u32 *)((((u32 *)&lbl_1_bss_38460))[2] + 8) + (v21 << 3));
+                v10 = *(u32 *)((u8 *)*(u32 *)(lbl_1_bss_38460[2] + 8) + (v21 << 3));
                 v10 = *(u32 *)(v10 + 36);
                 v11 = 0;
                 while (v11 < *(u16 *)(v12 + 24)) {
@@ -2309,42 +1949,7 @@ void fn_1_105AB8(u8 *base, s32 value) {
 }
 /* fzgx:end fn_1_105AB8 */
 
-/* fzgx:begin fn_1_105BD8 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_common.h"
-
-extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00();
-extern f32 lbl_1_rodata_7934[11];
-extern void fn_1_9E5B8(void *);
-extern void *fn_1_54448(s32 arg0);
-extern void fn_1_103FCC(void);
-extern void fn_1_10688C(void);
-extern void fn_1_106B68(void);
-extern s32 fn_1_5910(void);
-extern f32 lbl_1_rodata_7960[43];
-extern f32 lbl_1_rodata_7A40[2];
-extern s32 fn_1_58C4(void);
-extern void lbl_8006DCA4(void);
-extern void fn_1_57714(s32 arg0);
-extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
-extern u32 lbl_801A6410;
-extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
-extern void fn_1_469BC(void);
-extern void fn_1_466B0(s32 arg0, s32 arg1);
-extern u32 lbl_1_bss_85288[2];
-
+/* fzgx:begin fn_1_105BD8 */
 #include "psvec.h"
 
 typedef struct {
@@ -2405,7 +2010,7 @@ void fn_1_105BD8(u32 id, u32 *a, u32 *b, u32 *c, u32 *d) {
 #pragma opt_propagation reset
 /* fzgx:end fn_1_105BD8 */
 
-/* fzgx:begin fn_1_105CC8 noprologue */
+/* fzgx:begin fn_1_105CC8 */
 #include "psvec_madd.h"
 
 typedef struct {
@@ -2546,42 +2151,7 @@ void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, f
 }
 /* fzgx:end fn_1_105CC8 */
 
-/* fzgx:begin fn_1_106084 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_common.h"
-
-extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00();
-extern f32 lbl_1_rodata_7934[11];
-extern void fn_1_9E5B8(void *);
-extern void *fn_1_54448(s32 arg0);
-extern void fn_1_103FCC(void);
-extern void fn_1_10688C(void);
-extern void fn_1_106B68(void);
-extern s32 fn_1_5910(void);
-extern f32 lbl_1_rodata_7960[43];
-extern f32 lbl_1_rodata_7A40[2];
-extern s32 fn_1_58C4(void);
-extern void lbl_8006DCA4(void);
-extern void fn_1_57714(s32 arg0);
-extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
-extern u32 lbl_801A6410;
-extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
-extern void fn_1_469BC(void);
-extern void fn_1_466B0(s32 arg0, s32 arg1);
-extern u32 lbl_1_bss_85288[2];
-
+/* fzgx:begin fn_1_106084 */
 #include "psvec.h"
 
 typedef struct {
@@ -2848,7 +2418,7 @@ void fn_1_106084(u8 *base, s32 index, f32 t, f32 num, f32 den) {
 }
 /* fzgx:end fn_1_106084 */
 
-/* fzgx:begin fn_1_1067A8 noprologue */
+/* fzgx:begin fn_1_1067A8 */
 void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
     s32 result;
     s32 value;
@@ -2876,7 +2446,7 @@ void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
 }
 /* fzgx:end fn_1_1067A8 */
 
-/* fzgx:begin fn_1_10688C noprologue */
+/* fzgx:begin fn_1_10688C */
 extern s32 fn_1_465D0(char *, s32);
 extern s32 fn_1_467F4(void);
 extern void fn_1_451E4(void);
@@ -3039,7 +2609,7 @@ void fn_1_10688C(void) {
 }
 /* fzgx:end fn_1_10688C */
 
-/* fzgx:begin fn_1_106B68 noprologue */
+/* fzgx:begin fn_1_106B68 */
 void fn_1_106B68(void) {
     u32 *data;
     Obj_1_bss_85280 *base;
@@ -3074,8 +2644,25 @@ void fn_1_106B68(void) {
 }
 /* fzgx:end fn_1_106B68 */
 
-/* fzgx:begin fn_1_106CAC */
+/* fzgx:begin fn_1_106CAC noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/cloth.h"
 
+extern void fn_1_105744(void);
+extern void fn_1_106DB4(void);
+extern void fn_1_9D0EC(u32, u32, void*, void*);
+extern void fn_1_103AA8(void);
+extern u32 lbl_1_bss_85288[2];
+extern void fn_1_103AD4(void);
+extern void fn_1_105768(void);
+extern void fn_1_9E5B8(void *);
+extern struct fn_1_10240C_lbl_801A6410 lbl_801A6410;
+extern u32 fn_1_45D0(u32, u32, void *, u32);
+extern u32 fn_1_46B4(u32, u32, void *, u32);
+extern u32 fn_80008BA8(u32, u32, u32);
+
+extern s32 fn_1_151AF0(void *arg0, int arg1, void *arg2, void *arg3, void *arg4, void *arg5);
 
 s32 fn_1_106CAC(void) {
     Obj_1_bss_85280 *base = &lbl_1_bss_85280;
@@ -3084,49 +2671,14 @@ s32 fn_1_106CAC(void) {
         return 0;
     }
 
-    fn_1_151AF0((void *)base->unk_4, 0, (void *)((u32 *)((u32 *)&lbl_1_data_3F284))[*((u8 *)base + 0x908)], 0, 0, (void *)base->unk_0);
+    fn_1_151AF0((void *)base->unk_4, 0, (void *)((u32 *)&lbl_1_data_3F284)[*((u8 *)base + 0x908)], 0, 0, (void *)base->unk_0);
     *(u8 *)((u8 *)base + 0x908) = 1 - *(u8 *)((u8 *)base + 0x908);
     *(s32 *)((u8 *)base + 0x248) = 1;
     return 0;
 }
 /* fzgx:end fn_1_106CAC */
 
-/* fzgx:begin fn_1_106D30 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_common.h"
-
-extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00();
-extern f32 lbl_1_rodata_7934[11];
-extern void fn_1_9E5B8(void *);
-extern void *fn_1_54448(s32 arg0);
-extern void fn_1_103FCC(void);
-extern void fn_1_10688C(void);
-extern void fn_1_106B68(void);
-extern s32 fn_1_5910(void);
-extern f32 lbl_1_rodata_7960[43];
-extern f32 lbl_1_rodata_7A40[2];
-extern s32 fn_1_58C4(void);
-extern void lbl_8006DCA4(void);
-extern void fn_1_57714(s32 arg0);
-extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
-extern u32 lbl_801A6410;
-extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
-extern void fn_1_469BC(void);
-extern void fn_1_466B0(s32 arg0, s32 arg1);
-extern u32 lbl_1_bss_85288[2];
-
+/* fzgx:begin fn_1_106D30 */
 extern s32 fn_1_106CAC(void);
 extern s32 OSIsThreadTerminated(void *arg0);
 extern u32 OSCreateThread(void *arg0, void *arg1, void *arg2, void *arg3, u32 arg4, u32 arg5, u32 arg6);

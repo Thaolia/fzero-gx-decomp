@@ -4,164 +4,6 @@
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "rel/main_rel/bg_cas.h"
-#include "game/vec3.h"
-
-
-
-
-
-
-typedef struct SplineEntry {
-    u8 pad0[0x104];
-    u32 f104;
-    u8 pad1[0xC];
-    u32 f114;
-    u8 pad2[0xC];
-    u32 f124;
-    u8 pad3[0xC];
-    u32 f134;
-    u8 pad4[0xC];
-    u32 f144;
-    u8 pad5[0xC];
-    u32 f154;
-    u8 pad6[0xC];
-    f32 f164;
-} SplineEntry;
-
-typedef struct SplineMain {
-    u8 pad0[4];
-    u8 unk_4;
-    u8 pad5[0x163];
-    f32 unk_168;
-} SplineMain;
-
-
-Obj_1_bss_84428 lbl_1_bss_84428;
-
-Obj_1_data_3EED0 lbl_1_data_3EED0 = {
-    0x00U,
-    0x01U,
-    0x03U,
-    0x02U,
-    {0x3FU, 0x80U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x04U, 0x05U, 0x01U, 0x00U, 0x00U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x02U, 0x06U, 0x04U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x04U, 0x06U, 0x07U, 0x05U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x02U, 0x03U, 0x07U, 0x06U, 0x00U, 0x00U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x01U, 0x05U, 0x07U, 0x03U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U}
-};
-
-Obj_1_data_3EF30 lbl_1_data_3EF30 = {
-    0x3F800000U,
-    0x3F800000U,
-    0x3F800000U,
-    {0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U}
-};
-
-typedef struct {
-    f32 value0, value4, value8;
-} Sig_fn_8006F900_Fn8006F900Data;
-
-typedef struct {
-    u8 pad_0[0x8];
-    s16 unk_8;
-    u8 pad_A[0xE];
-    f32 unk_18;
-    u8 pad_1C[0x3C];
-    f32 unk_58;
-    u8 pad_5C[0x28];
-    f32 unk_84;
-    u8 pad_88[0x6C];
-    f32 unk_F4;
-    u8 pad_F8[0x5C];
-    u32 unk_154;
-} SplineObj;
-
-typedef struct {
-    f32 x, y, z;
-} SplineVec;
-extern u8 fn_1_76504(sptr kind, sptr arg1, s32 flag);
-extern uptr lbl_801A63D0;
-extern void fn_1_7269C(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_72768(u32 arg0, u32 arg1);
-extern void fn_1_FAB40(void);
-extern void fn_1_76BF8(void);
-extern void fn_1_72648(void);
-extern void fn_1_9A508(void);
-extern void fn_1_FB0B4(Obj_1_bss_84428 *data);
-extern void fn_1_FB180(int *value);
-extern u32 __cvt_fp2unsigned(f64);
-extern void fn_1_A714C(f32 *fovy, f32 *aspect, f32 *near, f32 *far);
-extern void C_MTXLightPerspective(f32 *out, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
-extern void GXGetScissor(u32 *left, u32 *top, u32 *width, u32 *height);
-extern uptr lbl_801A6D00;
-extern u32 fn_1_5910(void);
-extern s16 fn_1_3F0C8(void);
-extern void fn_1_681C(u32 index, u32 *output);
-extern s32 fn_1_54E34(void *arg0, f32 arg1);
-extern void fn_1_76BD0(u8 index, u8 value);
-extern void *fn_1_72714(u8 slot, u32 subregion);
-extern f32 fn_1_A71AC(void);
-extern void fn_1_55FF0(f32 scale);
-extern void fn_1_556B8(void *value);
-extern void lbl_8006DCA4(void);
-extern void lbl_8006E0A4(void *);
-extern void mathutil_mtxA_rotate_z(s32);
-extern void mathutil_mtxA_rotate_y(s32);
-extern void mathutil_mtxA_rotate_x(s32);
-extern void lbl_8006E14C(f32);
-extern void lbl_8006E13C(void *);
-extern void fn_80072558(void);
-extern void fn_800724C8(void);
-extern void fn_80073778(void *obj, s32 index);
-extern void fn_80072EDC(s32 arg0, s32 arg1);
-extern void fn_80073898(u32 arg0);
-extern void fn_8007245C(u32 value);
-extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DBE4(void);
-extern void fn_8006F900(void *arg0, Vec3 *arg1, f32 arg2);
-extern void lbl_8006D7F4(f32, f32, f32);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006DB30(void);
-extern void lbl_8006DFD8(void *);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
-extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
-extern void lbl_8006DC20(void);
-extern u32 lbl_801A63C0;
-extern u32 lbl_801A66A0;
-extern s16 fn_1_E5430(s16 index);
-extern void * fn_1_E54A8(s16 type, s16 index);
-extern s32 fn_1_E5770(SplineObj *, u64);
-extern void fn_1_E5930(SplineObj *, u64);
-extern void fn_1_E594C(SplineObj *, u64);
-extern s16 fn_1_E5568(s16 id);
-extern u32 fn_1_DE180(SplineObj *, SplineVec *, f32);
-extern void fn_1_E57F4(f32, SplineObj *);
-extern void fn_1_E5988(void *base, void *value);
-extern void fn_1_E5A94(void *base, void *value);
-extern void fn_1_E57FC(void *object, void *source);
-extern u8 fn_1_58C4(void);
-extern void fn_1_5948(u32 arg0);
-extern void fn_1_627C();
-extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_80072864(u32 arg0);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80073678(u32 arg0);
-extern void fn_80073C6C(s32 index);
-extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_80074660(u32 arg0);
-extern void fn_80074788(u32 arg0);
-extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
-extern void fn_1_9AD88(void);
-extern void fn_1_9AD54(void);
-extern void fn_1_FB18C(void);
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_FA89C(SplineMain *arg0);
-
-/* fzgx:begin fn_1_FA6C0 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/spline.h"
-#include "dolphin/hw_regs.h"
-#include "psvec.h"
-#include "rel/main_rel/bg_cas.h"
 
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(s32);
@@ -236,6 +78,7 @@ Obj_1_data_3EF30 lbl_1_data_3EF30 = {
     {0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U, 0xBFU, 0x80U, 0x00U, 0x00U}
 };
 
+/* fzgx:begin fn_1_FA6C0 */
 extern u32 fn_1_76504(sptr, void *, s32);
 extern uptr lbl_801A63D0;
 extern void fn_1_7269C(u32, u32, void *);
@@ -252,7 +95,7 @@ void fn_1_FA6C0(void) {
 }
 /* fzgx:end fn_1_FA6C0 */
 
-/* fzgx:begin fn_1_FA75C noprologue */
+/* fzgx:begin fn_1_FA75C */
 extern void fn_1_76BF8(void);
 extern void fn_1_72648(void);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
@@ -297,39 +140,39 @@ void fn_1_FA75C(void) {
 }
 /* fzgx:end fn_1_FA75C */
 
-/* fzgx:begin fn_1_FA82C noprologue */
+/* fzgx:begin fn_1_FA82C */
 // fn_1_FA82C: empty in retail (single blr).
 void fn_1_FA82C(void) {
 }
 /* fzgx:end fn_1_FA82C */
 
-/* fzgx:begin fn_1_FA830 noprologue */
+/* fzgx:begin fn_1_FA830 */
 void fn_1_FA830(void) {
     fn_1_9AD54();
     fn_1_FB18C();
 }
 /* fzgx:end fn_1_FA830 */
 
-/* fzgx:begin fn_1_FA854 noprologue */
+/* fzgx:begin fn_1_FA854 */
 void fn_1_FA854(void) {
     fn_1_76BF8();
     fn_1_72648();
 }
 /* fzgx:end fn_1_FA854 */
 
-/* fzgx:begin fn_1_FA878 noprologue */
+/* fzgx:begin fn_1_FA878 */
 void fn_1_FA878(void) {
     fn_1_9AD88();
 }
 /* fzgx:end fn_1_FA878 */
 
-/* fzgx:begin fn_1_FA898 noprologue */
+/* fzgx:begin fn_1_FA898 */
 // fn_1_FA898: empty in retail (single blr).
 void fn_1_FA898(void) {
 }
 /* fzgx:end fn_1_FA898 */
 
-/* fzgx:begin fn_1_FA89C noprologue */
+/* fzgx:begin fn_1_FA89C */
 extern u32 __cvt_fp2unsigned(f64);
 extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern void C_MTXLightPerspective(f32 *, f32, f32, f32, f32, f32, f32);
@@ -399,7 +242,7 @@ void fn_1_FA89C(SplineMain *arg0) {
 }
 /* fzgx:end fn_1_FA89C */
 
-/* fzgx:begin fn_1_FAB40 noprologue */
+/* fzgx:begin fn_1_FAB40 */
 #include "game/vec3.h"
 
 typedef struct {
@@ -622,7 +465,7 @@ void fn_1_FAB40(void) {
 }
 /* fzgx:end fn_1_FAB40 */
 
-/* fzgx:begin fn_1_FB0A8 noprologue */
+/* fzgx:begin fn_1_FB0A8 */
 Obj_1_bss_84428 *fn_1_FB0A8(void) {
     return &lbl_1_bss_84428;
 }
@@ -632,7 +475,7 @@ typedef struct {
 } SplineVec;
 /* fzgx:end fn_1_FB0A8 */
 
-/* fzgx:begin fn_1_FB0B4 noprologue */
+/* fzgx:begin fn_1_FB0B4 */
 void fn_1_FB0B4(Obj_1_bss_84428 *data) {
     SplineVec first = {0.0f, 20.0f, 0.0f};
     SplineVec second = {20.0f, 0.0f, 0.0f};
@@ -649,14 +492,14 @@ void fn_1_FB0B4(Obj_1_bss_84428 *data) {
 }
 /* fzgx:end fn_1_FB0B4 */
 
-/* fzgx:begin fn_1_FB180 noprologue */
+/* fzgx:begin fn_1_FB180 */
 // Set the destination value to one.
 void fn_1_FB180(int *value) {
     *value = 1;
 }
 /* fzgx:end fn_1_FB180 */
 
-/* fzgx:begin fn_1_FB18C noprologue */
+/* fzgx:begin fn_1_FB18C */
 typedef struct {
     u8 pad_0[0x8];
     s16 unk_8;
@@ -830,7 +673,7 @@ void fn_1_FB18C(void) {
 }
 /* fzgx:end fn_1_FB18C */
 
-/* fzgx:begin fn_1_FB770 noprologue */
+/* fzgx:begin fn_1_FB770 */
 int fn_1_FB770(int flag, u32 *value) {
     Obj_1_data_2A7E0_At3C *object = lbl_1_data_2A7E0.unk_3C;
 
@@ -847,7 +690,7 @@ int fn_1_FB770(int flag, u32 *value) {
 }
 /* fzgx:end fn_1_FB770 */
 
-/* fzgx:begin fn_1_FB798 noprologue */
+/* fzgx:begin fn_1_FB798 */
 int fn_1_FB798(int mode, u32 *value) {
     Obj_1_data_2A7E0_At3C *entry = lbl_1_data_2A7E0.unk_3C;
 

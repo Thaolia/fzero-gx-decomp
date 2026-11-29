@@ -2,34 +2,6 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_aur.h"
 
-typedef struct GXColor {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} GXColor;
-
-typedef struct {
-    u8 pad_0[4];
-    GXColor color4; /* 0x4 */
-    GXColor color8; /* 0x8 */
-    u8 pad_C[9];
-    u8 id; /* 0x15 */
-} MenuMaterial;
-
-typedef struct {
-    u8 pad_0[4];
-    MenuMaterial *mat; /* 0x4 */
-} MenuModel;
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 fn_80074A7C(u32 arg0);
-extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern u32 fn_1_8D5F0(s16 index);
-extern u32 fn_1_8D690(s16 arg0);
-extern u32 fn_1_8D72C(s16 index);
-extern s32 fn_1_F7BE4(s16 arg0);
-extern s32 fn_1_F7EDC(s16 value);
-extern void fn_1_151C9C(MenuModel *);
 extern int fn_8003BE1C(void *arg0, void *arg1);
 extern int fn_8003C1A4(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 extern void fn_8003CE74(void *arg0, void *arg1, int arg2);
@@ -37,23 +9,32 @@ extern void fn_8003CBB0(void *arg0, void *arg1, void *arg2, void *arg3);
 extern void fn_8003C6D0(void *arg0, void *arg1, void *arg2, void *arg3);
 extern u16 lbl_1_bss_8ED8C;
 extern u16 lbl_1_bss_8ED8E;
+extern void fn_1_151C9C(void);
+extern void fn_80074A7C(void (*callback)(void));
 extern void fn_1_153AF8(u32 *entries);
 extern void fn_1_153D48(void *background);
 extern void fn_1_9A508(void);
-extern u8 fn_1_58C4(void);
-extern void fn_1_5948(u32 arg0);
-extern void fn_1_627C(void);
-extern u32 fn_1_9D260(void);
+extern int fn_1_58C4(void);
+extern void fn_1_5948(int);
+extern void fn_1_627C(int);
+extern void fn_1_9D260(void);
 extern void fn_1_9AD54(void);
 extern void fn_1_153D74(void *);
 extern void fn_1_153B24(void *);
 extern void fn_1_153C60(Obj_1_data_2A7E0_At3C *value);
 extern void fn_1_1540B0(Obj_1_data_2A7E0_At3C *value);
 extern void fn_1_9AD88(void);
-extern void fn_80008BEC(void *dest, int value, u32 size);
+extern void fn_80008BEC(void *arg0, u32 arg1, u32 arg2);
+
+extern void fn_1_153AF8(u32 *entries);
+extern void fn_1_153D48(void *background);
+extern void fn_1_9A508(void);
 extern u8 lbl_1_rodata_D048[1200];
+extern int fn_1_8D690(s16 value);
+extern int fn_1_8D72C(s16 value);
 
 /* fzgx:begin fn_1_15176C */
+extern void OSPanic(const char *, int, const char *, ...);
 
 typedef struct {
     u8 pad_0[0x4];

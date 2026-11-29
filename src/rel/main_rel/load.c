@@ -96,23 +96,10 @@ typedef struct Sig_fn_8006A3DC_Fn8006A3DCResult {
     u32 unk_14;
     u32 unk_18;
 } Sig_fn_8006A3DC_Fn8006A3DCResult;
-
-typedef void (*Sig_ARQPostRequest_ARQCallback)(u32);
-
-typedef struct Sig_ARQPostRequest_ARQRequest {
-    struct Sig_ARQPostRequest_ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    Sig_ARQPostRequest_ARQCallback callback;
-} Sig_ARQPostRequest_ARQRequest;
-extern s32 fn_1_45E84(s32 value);
+extern s32 fn_1_45E84(s32);
 extern fn_1_45BF0_LoadEntry *fn_1_45BF0(u32 size);
 extern void fn_1_45BE0(void);
-extern void fn_1_45BA4(s32 value);
+extern void fn_1_45BA4(s32);
 extern void fn_1_451D4(void);
 extern int fn_1_46144(LoadArchive *archive, s32 locked, s32 named);
 extern void *memset(void *, int, u32);
@@ -124,13 +111,37 @@ extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priorit
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_45E98(uptr arg0, void *arg1);
 extern s32 fn_8000700C();
-extern void fn_1_45A58(u32 arg0);
 extern void DCInvalidateRange(void *, u32);
-extern void fn_1_D3214(void);
 extern void fn_1_45890(void);
+extern void fn_1_D3214(void);
+extern int fn_1_45AD4(void);
+extern u32 fn_80006D1C(void *arg0);
+extern void fn_1_45A58(u32 arg0);
+extern u32 lbl_1_bss_3DCE4[17];
+extern void *fn_80006DFC(void *arg);
+extern void fn_1_3BDC(u32 arg0);
+extern void fn_8000659C(void);
+extern u32 lbl_1_bss_384C4;
+extern u32 fn_1_46A8C(u32 value);
+extern u32 lbl_1_bss_3DCD8;
+extern u32 lbl_1_bss_3DD28[179];
+extern void fn_1_47EE4(s32 index);
+extern void fn_1_485C8(u32 arg0);
+extern void fn_1_48140(int index);
+extern void fn_1_4DDC0(void);
+extern void fn_1_4F724(void);
+extern u8 lbl_1_bss_3E024[52];
+extern char lbl_1_data_1A3AC[5];
+extern char *strcpy(char *dst, const char *src);
+extern u32 lbl_801A6410;
+extern uptr fn_1_4630();
+extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern char *strcat(char *dest, const char *src);
+extern void fn_1_48004(s32 index, s32 image);
+extern int fn_1_45D78(u32 start, u32 size, u32 *out_end, s32 mode);
+extern int fn_1_45CD8(int);
 extern s32 fn_8006A3DC(void *header, Fn8006A3DCResult *result);
 extern void fn_80006FE0(u32 arg0, u32 arg1);
-extern char *strcat(char *dest, const char *src);
 extern s32 fn_8006A554(void *, void *);
 extern u8 fn_1_451E4__fzgx_offset_104[];
 extern u8 fn_1_451E4__fzgx_offset_110[];
@@ -147,34 +158,10 @@ extern u8 fn_1_451E4__fzgx_offset_A0[];
 extern u8 fn_1_451E4__fzgx_offset_C0[];
 extern u8 fn_1_451E4__fzgx_offset_EC[];
 extern u8 fn_1_451E4__fzgx_offset_F8[];
-extern char *strcpy(char *dst, const char *src);
 extern u32 fn_1_46EC8(void);
 extern u32 fn_1_46ED8(void);
-extern u32 lbl_1_bss_3DCE4[17];
-extern void *fn_80006DFC(void *arg);
-extern void fn_1_3BDC(u32 arg0);
-extern void fn_8000659C(void);
-extern u32 lbl_1_bss_384C4;
-extern u32 fn_1_46A8C(u32 value);
-extern u32 lbl_1_bss_3DCD8;
-extern u32 lbl_1_bss_3DD28[179];
-extern void fn_1_47EE4(s32 index);
-extern void fn_1_485C8(u32 arg0);
-extern void fn_1_48140(int index);
-extern void fn_1_4DDC0(void);
-extern void fn_1_4F724(void);
-extern u8 lbl_1_bss_3E024[52];
-extern char lbl_1_data_1A3AC[5];
-extern u32 lbl_801A6410;
-extern uptr fn_1_4630();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_48004(s32 index, s32 image);
 extern void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, void *arg3);
 extern void OSReport(const char *msg, ...);
-extern int fn_1_45AD4(void);
-extern u32 fn_80006D1C(void *arg0);
-extern int fn_1_45D78(u32 start, u32 size, u32 *out_end, s32 mode);
-extern int fn_1_45CD8(int index);
 extern u32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern u32 lbl_1_bss_958[2];
@@ -855,6 +842,10 @@ void fn_1_45BE0(void) {
 /* fzgx:end fn_1_45BE0 */
 
 /* fzgx:begin fn_1_45BF0 */
+
+
+
+
 typedef struct LoadManager {
     u8 pad0[0x18];
     fn_1_45BF0_LoadEntry entries[1408];
@@ -1394,6 +1385,9 @@ int fn_1_46144(LoadArchive *archive, s32 locked, s32 named) {
 /* fzgx:end fn_1_46144 */
 
 /* fzgx:begin fn_1_464BC */
+
+
+
 void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, void *arg3) {
     void *result;
     Fn464BCEntry *base;
@@ -1474,6 +1468,7 @@ s32 fn_1_465D0(char *path, s32 arg1) {
 /* fzgx:end fn_1_465D0 */
 
 /* fzgx:begin fn_1_466B0 */
+
 typedef struct {
     u32 unk_0;
     u32 unk_4;
@@ -1710,6 +1705,8 @@ u32 fn_1_46A8C(u32 value) {
 /* fzgx:end fn_1_46A8C */
 
 /* fzgx:begin fn_1_46B44 */
+
+
 struct fn_1_46B44_entry {
     u32 type;
     u32 value;
@@ -1775,6 +1772,8 @@ u32 fn_1_46B44(u32 arg0, u32 arg1) {
 /* fzgx:end fn_1_46B44 */
 
 /* fzgx:begin fn_1_46BA0 */
+
+
 struct fn_1_46BA0_lbl_1_bss_384C0 {
     u32 unk_0;
     u32 unk_4;
@@ -1833,6 +1832,8 @@ u32 fn_1_46BA0(u32 arg0, u32 arg1) {
 /* fzgx:end fn_1_46BA0 */
 
 /* fzgx:begin fn_1_46BFC */
+
+
 struct fn_1_46BFC_state {
     u32 unk_0;
     u32 unk_4;
@@ -1896,6 +1897,7 @@ u32 fn_1_46C60(void) {
 /* fzgx:end fn_1_46C60 */
 
 /* fzgx:begin fn_1_46C70 */
+
 s32 fn_1_46C70(void) {
     s32 value;
     s32 i;
@@ -1919,6 +1921,7 @@ s32 fn_1_46C70(void) {
 /* fzgx:end fn_1_46C70 */
 
 /* fzgx:begin fn_1_46DC4 */
+
 s32 fn_1_46DC4(sptr value) {
     u8 *entry;
     s32 count;
