@@ -23,6 +23,101 @@ from .tutruth_build import RegionalVerifier
 SCALAR = {'void', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'float', 'double',
           's8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'BOOL', 'size_t'}
 PROTO_RE = re.compile(r'^\s*(?:extern\s+)?(.*?)\b([A-Za-z_]\w*)\s*\(((?:[^()]|\([^()]*\))*)\)\s*(?:,|;)')
+# Blocks reach 96,000 lines (interview.c's camera tables): every helper below that runs once per
+# symbol must not copy or re-split the whole body, or one TU takes hours (measured 2026-11-29).
+_BRACE_NEXT = re.compile(r'\s*\{')  # == body[i:].lstrip().startswith('{'): \s is str.isspace
+_OTHER_LINE_BREAKS = re.compile('[\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029]')
+
+
+def _brace_next(body: str, i: int) -> bool:
+    return _BRACE_NEXT.match(body, i) is not None
+
+
+_NEWLINE_ONLY: Dict[int, Tuple[str, bool]] = {}
+
+
+def _splits_on_newline_only(body: str) -> bool:
+    """splitlines() of the body breaks only at '\\n' (memoised per string object: a scan of a
+    6 MB block per call was itself the hot spot)."""
+    if len(body) < 65536:
+        return _newline_only(body)
+    hit = _NEWLINE_ONLY.get(id(body))
+    if hit is not None and hit[0] is body:
+        return hit[1]
+    if len(_NEWLINE_ONLY) > 32:  # holds the strings alive: only large ones, and few
+        _NEWLINE_ONLY.clear()
+    flag = _newline_only(body)
+    _NEWLINE_ONLY[id(body)] = (body, flag)
+    return flag
+
+
+def _newline_only(body: str) -> bool:
+    if body.isascii():  # O(1) in CPython; then six memchr scans instead of a regex scan
+        return not any(c in body for c in '\r\x0b\x0c\x1c\x1d\x1e')
+    return _OTHER_LINE_BREAKS.search(body) is None
+
+
+_FORWARD_TYPEDEF = re.compile(r'^typedef\s+struct\s+([A-Za-z_]\w*)\s+\1\s*;', re.M)
+
+
+def _forward_typedefs(body: str) -> Optional[set]:
+    """Every X with a `typedef struct X X;` line: one scan instead of one per identifier. A
+    name the pattern itself spells (`typedef struct typedef typedef;`) could hide an overlapping
+    match, so it answers None (search each name)."""
+    names = set(_FORWARD_TYPEDEF.findall(body))
+    return None if names & {'typedef', 'struct'} else names
+
+
+def _map_lines(body: str, needle: str, fn) -> str:
+    """'\\n'.join(lines) + final newline, where each line containing `needle` becomes fn(line)
+    (None drops it) and the others are unchanged: the splitlines() rewrite, touching only the
+    lines that contain the needle."""
+    nl = '\n' if body.endswith('\n') else ''
+    if needle not in body:
+        return body if _splits_on_newline_only(body) else '\n'.join(body.splitlines()) + nl
+    if not _splits_on_newline_only(body):
+        out = []
+        for ln in body.splitlines():
+            if needle in ln:
+                ln = fn(ln)
+                if ln is None:
+                    continue
+            out.append(ln)
+        return '\n'.join(out) + nl
+    core = body[:-1] if nl else body
+    pieces, pos, dropped_last, changed = [], 0, False, False
+    i = core.find(needle)
+    while i >= 0:
+        s = core.rfind('\n', 0, i) + 1
+        e = core.find('\n', i)
+        if e < 0:
+            e = len(core)
+        old = core[s:e]
+        new = fn(old)
+        if new == old:
+            i = core.find(needle, e) if e < len(core) else -1
+            continue
+        changed = True
+        pieces.append(core[pos:s])
+        if new is None:
+            pos = e + 1 if e < len(core) else e
+            dropped_last = e == len(core)
+        else:
+            pieces.append(new)
+            pos = e
+        i = core.find(needle, e) if e < len(core) else -1
+    if not changed:
+        return body  # the same object: callers chain on it and the line-break check stays cached
+    pieces.append(core[pos:])
+    out = ''.join(pieces)
+    if dropped_last and out.endswith('\n'):
+        out = out[:-1]  # the last line went: so does the separator before it
+    return out + nl
+
+
+def _drop_declarations(body: str, n: str) -> str:
+    """The body without its declaration lines of n (the adapt() filter)."""
+    return _map_lines(body, n, lambda x: None if tutidy.DECL_LINE_RE.match(x) and tutidy._decl_name(x) == n else x)
 
 
 def _split_top_commas(s: str) -> List[str]:
@@ -123,7 +218,7 @@ def cast_calls(body: str, name: str, old: List[str], new: List[str], force: bool
         if not res:
             continue
         spans, end = res
-        if body[end + 1:].lstrip().startswith('{'):
+        if _brace_next(body, end + 1):
             continue  # the definition
         if len(spans) != len(old) or len(old) != len(new):
             continue
@@ -362,7 +457,7 @@ def cast_results(body: str, name: str, old_ret: str) -> str:
         if tutidy.DECL_LINE_RE.match(body[line_start:line_end if line_end >= 0 else len(body)]):
             continue
         res = split_args(body, m.end() - 1)
-        if not res or body[res[1] + 1:].lstrip().startswith('{'):
+        if not res or _brace_next(body, res[1] + 1):
             continue
         before = body[line_start:m.start()]
         if not re.search(r'(=|return|\(|,|\?|:)\s*$', before):
@@ -386,7 +481,7 @@ def min_call_args(body: str, name: str) -> Optional[int]:
         if tutidy.DECL_LINE_RE.match(body[line_start:line_end if line_end >= 0 else len(body)]):
             continue
         res = split_args(body, m.end() - 1)
-        if not res or body[res[1] + 1:].lstrip().startswith('{'):
+        if not res or _brace_next(body, res[1] + 1):
             continue
         least = len(res[0]) if least is None else min(least, len(res[0]))
     return least
@@ -410,24 +505,20 @@ def view_rewrite(body: str, name: str, decl: str, truth_is_pointer: bool = False
     # an array view is an rvalue: `&name` stays the symbol's address, typed as the block's
     # element pointer (effect_car.c fn_1_6A7A4 wrote `(u8 *)&lbl_1_rodata_2D70` -> not an lvalue)
     addr = re.compile(r'(?<![&\w])&\s*' + re.escape(name) + r'\b(?!\s*\[)')
-    out_lines = []
-    for ln in body.splitlines():
+    def line(ln: str) -> Optional[str]:
         if tutidy.DECL_LINE_RE.match(ln) and tutidy._decl_name(ln) == name:
-            continue
+            return None
         if m.group(2):
-            parts = addr.split(ln)
-            out_lines.append(f'(({t} *)&{name})'.join(ident.sub(view, x) for x in parts))
-            continue
-        out_lines.append(ident.sub(view, ln))
-    return '\n'.join(out_lines) + ('\n' if body.endswith('\n') else '')
+            return f'(({t} *)&{name})'.join(ident.sub(view, x) for x in addr.split(ln))
+        return ident.sub(view, ln)
+    return _map_lines(body, name, line)  # a line without the name is left as it is
 
 
 def adapt(body: str, n: str, old_decl: Optional[str], truth: str, report_bad: List[str], force: bool = False) -> Optional[str]:
     """The block's body under `truth` for symbol n, given the declaration it was written
     against (`old_decl`: its private line, or the old prologue line, or None). Returns None
     when no mechanical adaptation exists (a data view whose declaration cannot be parsed)."""
-    lines = [x for x in body.splitlines() if not (n in x and tutidy.DECL_LINE_RE.match(x) and tutidy._decl_name(x) == n)]
-    body = '\n'.join(lines) + ('\n' if body.endswith('\n') else '')
+    body = _drop_declarations(body, n)
     if old_decl is None or old_decl.strip() == truth.strip():
         return body
     sv, st = _sig(old_decl), _sig(truth)
@@ -477,7 +568,7 @@ def permute_args(body: str, name: str, old: List[str], new: List[str]) -> Option
         if tutidy.DECL_LINE_RE.match(body[line_start:line_end if line_end >= 0 else len(body)]):
             continue
         res = split_args(body, m.end() - 1)
-        if not res or body[res[1] + 1:].lstrip().startswith('{') or len(res[0]) != len(old):
+        if not res or _brace_next(body, res[1] + 1) or len(res[0]) != len(old):
             continue
         args = [body[a:b].strip() for a, b in res[0]]
         new_args = [f'({new[i]})({args[order[i]]})' if not _same(old[order[i]], new[i]) else args[order[i]] for i in range(len(new))]
@@ -511,7 +602,7 @@ def drop_leading_args(body: str, name: str, k: int) -> str:
         if tutidy.DECL_LINE_RE.match(body[line_start:line_end if line_end >= 0 else len(body)]):
             continue
         res = split_args(body, m.end() - 1)
-        if not res or body[res[1] + 1:].lstrip().startswith('{') or len(res[0]) <= k:
+        if not res or _brace_next(body, res[1] + 1) or len(res[0]) <= k:
             continue
         spans = res[0]
         out = out[:spans[0][0]] + out[spans[k][0]:]
@@ -722,8 +813,9 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
                 if first:
                     def_text = b.body[span[0]:span[1]]
                     # Hoist any forward typedef (`typedef struct X X;`) that this definition uses.
+                    declared = _forward_typedefs(b.body)
                     for inner in dict.fromkeys(re.findall(r'[A-Za-z_]\w*', def_text)):
-                        if inner == t:
+                        if inner == t or (declared is not None and inner not in declared):
                             continue
                         ifwd_re = re.compile(r'^typedef\s+struct\s+' + re.escape(inner) + r'\s+' + re.escape(inner) + r'\s*;\s*\n?', re.M)
                         if ifwd_re.search(b.body) and not ifwd_re.search(tf.prologue):
@@ -872,7 +964,13 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
         candidates[n] = c
     # users of a symbol: blocks that declared it privately, called it, or defined it
     users: Dict[str, List[str]] = {}
+    # `\bn\b` in a body <=> n is one of its maximal \w runs, for a name made of \w only: one
+    # tokenisation per block instead of one regex scan per (symbol, block) (interview.c: 150,000)
+    words = {b.name: set(re.findall(r'\w+', b.body)) for b in tf.blocks}
     for n in symbols:
+        if re.fullmatch(r'\w+', n):
+            users[n] = [b.name for b in tf.blocks if b.name in where.get(n, {}) or n in words[b.name]]
+            continue
         pat = re.compile(r'\b' + re.escape(n) + r'\b')
         users[n] = [b.name for b in tf.blocks if b.name in where.get(n, {}) or pat.search(b.body)]
     original = {b.name: b.body for b in tf.blocks}
@@ -919,30 +1017,63 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
     block_symbols = {b.name: tuple(n for n in symbols if b.name in users[n]) for b in tf.blocks}
     derived = {}
 
+    chains: Dict[str, List[Tuple[Tuple[int, bool], Optional[str]]]] = {}
+
     def derive(bname: str) -> Optional[str]:
+        """The block under the current choices. Each step depends only on its input body,
+        its symbol's choice and the block's forced flag, so the longest unchanged prefix of the
+        previous chain is reused: a repair trial changes one choice, and re-adapting every
+        symbol of a 96,000-line block for it dominated interview.c."""
+        prev = chains.get(bname, [])
+        steps: List[Tuple[Tuple[int, bool], Optional[str]]] = []
+        chains[bname] = steps
         body = original[bname]
-        for n in block_symbols[bname]:
-            truth = candidates[n][choice[n]][1]
-            if n in definitions and bname == definer_of.get(n):
-                # the definer: its own private declaration goes, its signature is the truth
-                body = '\n'.join(x for x in body.splitlines() if not (n in x and tutidy.DECL_LINE_RE.match(x) and tutidy._decl_name(x) == n)) + '\n'
-                if n in knr_defs:
-                    body = knr_definition(body, n)
-                if candidates[n][choice[n]][0] == 'definition-retyped':
-                    st_ = _sig(truth)
-                    dm = re.search(r'^([A-Za-z_][\w \*]*?)\b' + re.escape(n) + r'\s*\(([^;{}()]*)\)\s*\{', body, re.M)
-                    if dm:
-                        params = [x.strip() for x in dm.group(2).split(',')] if dm.group(2).strip() not in ('', 'void') else []
-                        names_ = [re.search(r'([A-Za-z_]\w*)\s*$', x).group(1) if re.search(r'([A-Za-z_]\w*)\s*$', x) else '' for x in params]
-                        new_params = ', '.join(f'{t} {nm}'.replace('* ', '*') for t, nm in zip(st_[2], names_)) if params else 'void'
-                        body = body[:dm.start()] + f'{st_[0]} {n}({new_params}) {{' + body[dm.end():]
-                    if not _same(st_[0], dr_ret := _sig(d_full := definitions[n])[0]):
-                        body = re.sub(r'\breturn\s+([^;]+);', lambda mm: f'return ({st_[0]})({mm.group(1)});' if not mm.group(1).strip().startswith('(' + st_[0]) else mm.group(0), body)
+        reusing = True  # only an unbroken prefix: after one recomputed step every input differs
+        for i, n in enumerate(block_symbols[bname]):
+            key = (choice[n], bname in forced)
+            reusing = reusing and i < len(prev) and prev[i][0] == key
+            if reusing:
+                steps.append(prev[i])
+                body = prev[i][1]
+                if body is None:
+                    return None
                 continue
-            body = adapt(body, n, old_decl_for(bname, n), truth, [], force=bname in forced)
+            body = derive_step(bname, n, body)
+            steps.append((key, body))
             if body is None:
                 return None
         return body
+
+    def derive_step(bname: str, n: str, body: str) -> Optional[str]:
+        truth = candidates[n][choice[n]][1]
+        if n in definitions and bname == definer_of.get(n):
+            # the definer: its own private declaration goes, its signature is the truth
+            body = _drop_declarations(body, n) + ('' if body.endswith('\n') else '\n')
+            if n in knr_defs:
+                body = knr_definition(body, n)
+            if candidates[n][choice[n]][0] == 'definition-retyped':
+                st_ = _sig(truth)
+                dm = re.search(r'^([A-Za-z_][\w \*]*?)\b' + re.escape(n) + r'\s*\(([^;{}()]*)\)\s*\{', body, re.M)
+                if dm:
+                    params = [x.strip() for x in dm.group(2).split(',')] if dm.group(2).strip() not in ('', 'void') else []
+                    names_ = [re.search(r'([A-Za-z_]\w*)\s*$', x).group(1) if re.search(r'([A-Za-z_]\w*)\s*$', x) else '' for x in params]
+                    new_params = ', '.join(f'{t} {nm}'.replace('* ', '*') for t, nm in zip(st_[2], names_)) if params else 'void'
+                    body = body[:dm.start()] + f'{st_[0]} {n}({new_params}) {{' + body[dm.end():]
+                if not _same(st_[0], dr_ret := _sig(d_full := definitions[n])[0]):
+                    body = re.sub(r'\breturn\s+([^;]+);', lambda mm: f'return ({st_[0]})({mm.group(1)});' if not mm.group(1).strip().startswith('(' + st_[0]) else mm.group(0), body)
+            return body
+        return adapt(body, n, old_decl_for(bname, n), truth, [], force=bname in forced)
+
+    least_calls: Dict[Tuple[str, str], Tuple[str, Optional[int]]] = {}
+
+    def least_args(bname: str, n: str) -> Optional[int]:
+        """min_call_args, recomputed only when that block's body changed since the last rebuild."""
+        body = tf.get(bname).body
+        hit = least_calls.get((bname, n))
+        if hit is None or hit[0] != body:
+            hit = body, min_call_args(body, n)
+            least_calls[(bname, n)] = hit
+        return hit[1]
 
     def render_prologue() -> str:
         lines = []
@@ -952,7 +1083,7 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
             st = _sig(truth)
             if st and '...' not in st[2]:
                 for bname in users[n]:
-                    least = min_call_args(tf.get(bname).body, n)
+                    least = least_args(bname, n)
                     if least is not None and least != len(st[2]):
                         knr.add(n)
             if n in hdecl and candidates[n][choice[n]][0] == 'header':
