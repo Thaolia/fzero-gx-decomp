@@ -68,6 +68,59 @@ def _forward_typedefs(body: str) -> Optional[set]:
     return None if names & {'typedef', 'struct'} else names
 
 
+def _header_decls(includes: List[str]) -> Dict[str, str]:
+    """name -> first declaration line, over the headers and everything they include (the
+    same scan as resolve()'s header truths)."""
+    out: Dict[str, str] = {}
+    seen: set = set()
+    queue = list(includes)
+    while queue:
+        inc = queue.pop(0)
+        if inc in seen:
+            continue
+        seen.add(inc)
+        path = ROOT / 'include' / inc
+        if not path.exists():
+            continue
+        for hl in path.read_text().splitlines():
+            im = re.search(r'#include\s+"([^"]+)"', hl)
+            if im and im.group(1) not in seen:
+                queue.append(im.group(1))
+            hl = re.sub(r'\s*//.*$', '', hl)
+            if tutidy.DECL_LINE_RE.match(hl):
+                n = tutidy._decl_name(hl)
+                if n:
+                    out.setdefault(n, hl.strip())
+    return out
+
+
+_DATA_DECL = re.compile(r'^\s*extern\s+(.*?)\b([A-Za-z_]\w*)\s*((?:\[[^\]]*\]\s*)*);\s*$')
+
+
+def _compatible_decls(a: str, b: str) -> bool:
+    """Whether two header declarations of one symbol can share a file: the same function type
+    (parameter names aside), or the same data type with equal array bounds (0xA40 == 2624).
+    Anything not understood counts as compatible: only a proven clash keeps a header out."""
+    sa, sb = _sig(a), _sig(b)
+    if sa and sb:
+        return _same(sa[0], sb[0]) and len(sa[2]) == len(sb[2]) and all(_same(x, y) for x, y in zip(sa[2], sb[2]))
+    ma, mb = _DATA_DECL.match(a), _DATA_DECL.match(b)
+    if (sa and mb) or (sb and ma):
+        return False  # a function in one header, an object in the other
+    if not (ma and mb):
+        return True
+
+    def dims(x: str) -> List[object]:
+        out = []
+        for d in re.findall(r'\[([^\]]*)\]', x):
+            try:
+                out.append(int(d.strip(), 0) if d.strip() else '')
+            except ValueError:
+                out.append(re.sub(r'\s+', '', d))
+        return out
+    return _same(ma.group(1), mb.group(1)) and dims(ma.group(3)) == dims(mb.group(3))
+
+
 def _map_lines(body: str, needle: str, fn) -> str:
     """'\\n'.join(lines) + final newline, where each line containing `needle` becomes fn(line)
     (None drops it) and the others are unchanged: the splitlines() rewrite, touching only the
@@ -695,6 +748,25 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
             if ln.strip() and ln.strip() not in {x.strip() for x in tf.prologue.splitlines()} and ln.strip() not in block_includes:
                 block_includes.append(ln.strip())
         b.body = rest.lstrip('\n')
+    if block_includes:
+        # a header that declares a symbol otherwise than the prologue's headers cannot join:
+        # two headers in one file are an error no block rewrite can fix (interview.c: the
+        # generated interview.h has `u8 lbl_17_data_63190[0xA40]`, its data header a struct).
+        # The blocks that need it stay self-contained.
+        seen_decls = _header_decls([m.group(1) for ln in tf.prologue.splitlines()
+                                    if (m := re.search(r'#include\s+"([^"]+)"', ln))])
+        promoted = []
+        for ln in block_includes:
+            m = re.search(r'#include\s+"([^"]+)"', ln)
+            decls = _header_decls([m.group(1)]) if m else {}
+            clash = sorted(n for n, d in decls.items() if n in seen_decls and not _compatible_decls(seen_decls[n], d))
+            if clash:
+                report.setdefault('conflicting_includes', {})[ln] = clash
+                continue
+            promoted.append(ln)
+            for n, d in decls.items():
+                seen_decls.setdefault(n, d)
+        block_includes = promoted
     if block_includes:
         tf.prologue = tufile.merge_prologue(tf.prologue, block_includes)
         report['promoted_includes'] = block_includes
