@@ -17,9 +17,9 @@ typedef struct SndBank {
     u32 levelOffset;
 #else
     u8 pad_0[0x20];
-    uptr levelOffset;
+    u32 levelOffset;
     u8 pad_24[0x38 - 0x24];
-    uptr waveOffset;
+    u32 waveOffset;
 #endif
 } SndBank;
 

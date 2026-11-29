@@ -3,7 +3,9 @@
 
 Evidence, in any parsed file:
   cast     the field is the leftmost operand of an integer expression cast to a pointer type,
-           directly or through + - | & and casts: `(T *)p->unk_8`, `(T *)(s.unk_0 + 0x10)`
+           directly or through + - | & and casts: `(T *)p->unk_8`, `(T *)(s.unk_0 + 0x10)`.
+           Not when another term is a pointer cast to an integer: in
+           `(T *)(bank->levelOffset + (uptr)bank)` the field is an offset and `bank` the base.
   store    a pointer is assigned to the field, cast or not: `p->unk_8 = (uptr)q;`, `p->unk_8 = q;`
 The field is retyped where it is declared, in `src/` or a hand-written header, only when it is
 declared alone (`u32 a, b;` is left whole), is neither an array nor a bit-field, and is not spelled
@@ -41,6 +43,30 @@ def leaf(e):
             break
         e = strip(kids[0] if e.kind == K.BINARY_OPERATOR else kids[-1])
     return e
+
+
+def terms(e, out=None):
+    """The operands of a chain of + and -: `a + b - c` gives [a, b, c]."""
+    out = [] if out is None else out
+    e = strip(e)
+    if e is not None and e.kind == K.BINARY_OPERATOR and \
+            e.binary_operator in (ci.BinaryOperator.Add, ci.BinaryOperator.Sub):
+        left, right = list(e.get_children())
+        terms(left, out)
+        terms(right, out)
+    else:
+        out.append(e)
+    return out
+
+
+def pointer_cast(e):
+    """A pointer cast to an integer, `(uptr)p`: in `(T *)(off + (uptr)p)` that, not off, is the base."""
+    e = strip(e)
+    if e is None or e.kind != K.CSTYLE_CAST_EXPR:
+        return False
+    kids = list(e.get_children())
+    op = strip(kids[-1]) if kids else None
+    return op is not None and op.type.get_canonical().kind in PTRISH
 
 
 def narrow_field(e):
@@ -165,7 +191,8 @@ def walk_file(tu, path):
         if c.kind == K.CSTYLE_CAST_EXPR and c.type.get_canonical().kind == ci.TypeKind.POINTER:
             kids = list(c.get_children())
             op = strip(kids[-1]) if kids else None
-            if op is not None and op.type.get_canonical().kind in NARROW | WIDE:
+            if op is not None and op.type.get_canonical().kind in NARROW | WIDE \
+                    and not any(pointer_cast(t) for t in terms(op)[1:]):
                 d = narrow_field(leaf(op))
         elif c.kind == K.BINARY_OPERATOR and c.binary_operator == ci.BinaryOperator.Assign:
             kids = list(c.get_children())
