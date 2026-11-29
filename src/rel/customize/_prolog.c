@@ -42,7 +42,7 @@ extern void *memset(void *, int, u32);
 extern u16 fn_1_A5DB0(void);
 extern u16 fn_1_A5D88(void);
 extern void fn_1_411A4(u32);
-extern u32 fn_1_7BA08(u16, u16, u16);
+extern uptr fn_1_7BA08(u16, u16, u16);
 extern void fn_1_7BA48(u32);
 extern s32 fn_1_465D0(const char *, s32);
 extern void fn_1_545B8(void);
@@ -277,8 +277,8 @@ extern void fn_3_844(void);
 extern void fn_3_5CE4(PrologVec *, PrologVec *);
 extern void fn_80008BEC(void *, int, u32);
 extern u32 fn_1_45D0(u32, u32, const char *, int);
-extern u32 fn_1_435C(u32);
-extern s32 fn_1_3F8C(const char *, void (*)(void), u32, u32);
+extern uptr fn_1_435C(u32);
+extern sptr fn_1_3F8C(const char *, void (*)(void), u32, u32);
 extern void fn_1_8CED0(PrologSlot *, u16, u16);
 extern void fn_1_8D0A4(PrologSlot *);
 extern void fn_1_47F74(s32);
@@ -512,7 +512,7 @@ void fn_3_8F8(void) {
 #include "rel/customize/globals.h"
 
 extern void fn_8006CE1C(f32);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern void fn_1_48140(int);
 extern void fn_80008BEC(void *, int, u32);
@@ -902,7 +902,7 @@ extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_968;
 extern u32 lbl_1_bss_6EAB4;
 extern u32 lbl_3_bss_2084C;
-extern u32 fn_1_435C(u32 value);
+extern uptr fn_1_435C(u32 value);
 extern void fn_1_407C();
 extern void fn_1_3CC4(void);
 extern void camera_update(void);
@@ -936,7 +936,7 @@ extern u32 lbl_3_data_BC[2];
 extern void fn_3_4A84(void);
 extern void fn_1_48140(int index);
 extern void fn_1_130EE8(u32 arg0, u32 arg1);
-extern s32 fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
+extern sptr fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
 extern void fn_3_4218(void);
 extern void fn_3_4C58(void);
 extern void fn_3_7CF8(void);
@@ -1544,8 +1544,8 @@ void fn_3_14C4(void) {
 /* fzgx:begin fn_3_14E4 */
 extern void fn_1_4A00(s32, u8, u32);
 extern void fn_1_130EE8(u32, u32);
-extern u32 fn_1_435C(u32);
-extern s32 fn_1_3F8C(void *, void *, u32, u32);
+extern uptr fn_1_435C(u32);
+extern sptr fn_1_3F8C(void *, void *, u32, u32);
 extern void fn_1_47F74(s32);
 extern void fn_1_A176C(u32, s32);
 extern u32 lbl_3_data_BC[2];
@@ -2589,7 +2589,7 @@ struct fn_3_3438_lbl_3_bss_20850 {
     u32 unk_0;
 };
 
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern void fn_3_4A84(void);
 extern void fn_1_48140(int);
 
@@ -2661,7 +2661,7 @@ struct fn_3_368C_lbl_3_bss_0 {
 extern struct fn_3_368C_lbl_3_bss_0 lbl_3_bss_0;
 extern struct fn_3_368C_lbl_3_data_0 lbl_3_data_0;
 extern u32 fn_1_130EE8(u32, u32);
-extern u32 fn_1_3F8C(u32, u32, u32, u32);
+extern uptr fn_1_3F8C(u32, u32, u32, u32);
 extern u32 fn_1_47F74(u32);
 extern u32 fn_3_4218(void);
 extern u32 fn_3_4C58(void);
@@ -3341,8 +3341,8 @@ void fn_3_3AE8(s16 arg0, MenuEntry *arg1, s16 arg2) {
 
 extern struct fn_3_3E58_lbl_3_bss_20850 lbl_3_bss_20850;
 extern struct fn_3_3E58_lbl_3_data_0 lbl_3_data_0;
-extern u32 fn_1_3F8C(u32, u32, u32, u32);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_3F8C(u32, u32, u32, u32);
+extern uptr fn_1_435C(u32);
 extern u32 fn_1_47F74(u32);
 extern u32 fn_1_4A00(u32, u32, u32);
 extern u32 fn_1_A176C(u32, u32);
@@ -3595,7 +3595,7 @@ typedef struct {
     u32 mask;
 } Sig_fn_1_152970_Fn152970Entry;
 extern s16 lbl_1_bss_966;
-extern s32 fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern s32 fn_8006FDEC(void);
 extern struct fn_3_4380_lbl_1_bss_8B3A0 lbl_1_bss_8B3A0;
 extern u32 fn_1_152208(void *, u32, void *, u32, u32);
@@ -4010,7 +4010,7 @@ struct fn_3_4BEC_fn_3_4BEC_lbl_3_data_B8 {
 
 
 extern u32 fn_1_426C(u32);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern u32 fn_3_4A84(void);
 
 
@@ -4172,7 +4172,7 @@ extern void fn_1_14E9E4(int, void *);
 extern int fn_1_14F014(void);
 extern void fn_1_4A00(s32, u8, u32);
 extern s32 fn_8006FDEC(void);
-extern s32 fn_1_3F8C(void *, void *, u32, u32);
+extern sptr fn_1_3F8C(void *, void *, u32, u32);
 extern void fn_1_A176C(u32, u32);
 extern void fn_1_FE004(void);
 
@@ -4503,7 +4503,7 @@ extern u8 lbl_3_bss_6DD74;
 extern u32 lbl_3_bss_6DD70;
 
 extern int fn_1_4C10(void);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern void fn_1_426C(u32);
 extern void fn_3_5A50(void);
 extern void fn_1_53BD8(void *, f32, f32, f32, f32, f32);
@@ -5161,7 +5161,7 @@ struct fn_3_61B8_fn_3_61B8_lbl_1_bss_6EAD0 {
 
 
 extern u32 fn_1_15BB34(u32);
-extern u32 fn_1_3F8C(u32, u32, u32, u32);
+extern uptr fn_1_3F8C(u32, u32, u32, u32);
 extern u32 fn_1_47F74(u32);
 extern u32 fn_1_4A00(u32, u32, u32);
 extern u32 fn_1_A176C(u32, u32);
@@ -5613,7 +5613,7 @@ extern u32 fn_1_12A32C(void *);
 extern void fn_1_12A2B8(u32);
 extern void fn_1_80C18(void *, void *, s8);
 extern s32 fn_8006FDEC(void);
-extern s32 fn_1_3F8C(char *, void (*)(void), u32, u32);
+extern sptr fn_1_3F8C(char *, void (*)(void), u32, u32);
 extern void fn_1_4A00(s32, u8, u32);
 extern s32 fn_1_F9244(s16);
 extern void fn_1_F8D5C(s16, fn_3_680C_Entry_3_bss_7E084 *);
@@ -5925,7 +5925,7 @@ extern void fn_1_12A734(s32);
 extern void fn_1_7F934(void *);
 extern void fn_80071718(void *);
 extern u32 fn_1_F9A80(void);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern u32 fn_1_426C(u32);
 extern void fn_1_48140(int);
 
@@ -6170,7 +6170,7 @@ __declspec(section ".fzgxpool") static void fn_3_7038_fzgx_layout(void) {
 extern void fn_3_7A08(s16 *, s16 *, int);
 extern void fn_1_4A00(s32, u8, u32);
 extern s32 fn_8006FDEC(void);
-extern s32 fn_1_3F8C(char *, void (*)(void), u32, u32);
+extern sptr fn_1_3F8C(char *, void (*)(void), u32, u32);
 extern void fn_1_14E9E4(s16, void *);
 extern s16 fn_1_14F014(void);
 extern void fn_80008BEC(void *, int, u32);
@@ -6921,7 +6921,7 @@ extern void fn_3_255DC(void);
 extern void fn_3_0(u32, s32);
 extern void fn_1_4A00(s32, u8, u32);
 extern s32 fn_8006FDEC(void);
-extern s32 fn_1_3F8C(char *, void (*)(void), u32, u32);
+extern sptr fn_1_3F8C(char *, void (*)(void), u32, u32);
 extern void fn_1_14E9E4(s16, void *);
 extern s16 fn_1_14F014(void);
 extern u32 fn_1_12A32C(void *);
@@ -8257,7 +8257,7 @@ struct fn_3_9710_fn_3_9710_lbl_3_data_B8 {
 
 extern u32 fn_1_12A734(u32);
 extern u32 fn_1_426C(u32);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 
 
 
@@ -8890,7 +8890,7 @@ extern void fn_1_12AB38(void *);
 extern u32 fn_1_D3884(void *);
 extern void fn_1_14DB48(CustomizePlayer *, void *, u32);
 extern void fn_8006FDEC(void);
-extern s32 fn_1_3F8C(void *, void *, s32, s32);
+extern sptr fn_1_3F8C(void *, void *, s32, s32);
 extern void fn_1_4A00(s32, s32, u32);
 extern void fn_1_151BDC(CustomizePlayer *);
 extern void *fn_1_45D0(u32, u32, void *, u32);

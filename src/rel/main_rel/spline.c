@@ -73,7 +73,7 @@ extern u32 lbl_801A6410[];
 extern u8 lbl_1_data_3E8E0[];
 extern const f32 lbl_1_rodata_6D6C;
 extern const f32 lbl_1_rodata_6D70;
-extern u32 fn_1_4630(u32, u32, u8 *, u32);
+extern uptr fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_46B4(u32, u32, u8 *, u32);
 
 void fn_1_F4F08(u32 count, f32 *x, f32 *z, f32 *y) {

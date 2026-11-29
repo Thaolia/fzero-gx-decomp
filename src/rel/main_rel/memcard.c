@@ -2899,7 +2899,7 @@ typedef struct CARDFileInfo_L_C3378 {
 extern void fn_1_50164(f32, f32, f32, f32, void *);
 extern void fn_1_49514(); /* font.c: callers pass a GXColor by value or a u32 pointer */
 extern void fn_1_46B4(); /* alloc.c heap free (heap, ptr, file, line) */
-extern u32 fn_1_4630(); /* alloc.c heap alloc (heap, size, file, line) */
+extern uptr fn_1_4630(); /* alloc.c heap alloc (heap, size, file, line) */
 extern void *fn_1_45D0(); /* alloc.c heap alloc (heap, size, file, line); callers disagree on pointer/int classes */
 extern void CARDFormatAsync(u8 byte, int value);
 extern f32 C_MTXOrtho(Sig_fn_80015EE8_Fn80015EE8Out *, f32, f32, f32, f32, f32, f32);
@@ -2931,7 +2931,7 @@ extern void fn_1_12A734(s32 idx);
 extern s32 fn_1_12A8A4(u32 arg0, void *arg1);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_12AC00(void *arg0);
-extern s32 fn_1_12ADA0(void *arg0, void *arg1);
+extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern s16 fn_1_12C930(s16 arg0);
 extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void fn_1_1358BC(s32, s32, s32, s32, s16, s32, s32, s32, f32, f32, f32);
@@ -2952,9 +2952,9 @@ extern u8* fn_1_36AD0(void);
 extern void fn_1_3920(void);
 extern void fn_1_3B34(void);
 extern u8 fn_1_3F854(void);
-extern s32 fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
+extern sptr fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
 extern void fn_1_41328(void *arg0);
-extern s32 fn_1_41418(void *resource, u16 id);
+extern sptr fn_1_41418(void *resource, u16 id);
 extern s32 fn_1_41488(void *arg0, void *arg1);
 extern Fn1967A8Resource *fn_1_41518(void *arg0);
 extern void fn_1_41C18(Fn1967A8Resource *arg0, void *arg1);
@@ -2962,7 +2962,7 @@ extern void fn_1_426C(u32 arg0);
 extern void fn_1_426E4(void *arg0, void *arg1);
 extern void fn_1_4270C(void *arg0, s32 arg1, u32 arg2);
 extern void fn_1_42AD0(void *, s32, u16, s32, u16);
-extern u32 fn_1_435C(u32 value);
+extern uptr fn_1_435C(u32 value);
 extern void fn_1_43E8(u32 arg0);
 extern void fn_1_43F4(void);
 extern u32 fn_1_44884(void *);
@@ -3130,7 +3130,7 @@ extern void fn_8001A78C(void (*func)(void));
 extern void fn_8001A7D0(void (*func)(void));
 extern int fn_8002A744(void);
 extern void fn_8002A74C(u16 value);
-extern s32 fn_8002C0A0(s32);
+extern sptr fn_8002C0A0(s32);
 extern s32 fn_8002DFE0(s32, void *, CARDCallback);
 extern s32 fn_8002FC14(s32 chan, void *fileName);
 extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
@@ -3148,7 +3148,7 @@ extern void fn_800711A8(void *value);
 extern CarR29 *fn_80071268(void *, void *);
 extern void fn_800712E4(void *arg0, u32 arg1, void *arg2);
 extern void fn_800713E0(struct Sig_fn_800713E0_fn_800713E0_Arg0 *, u32);
-extern u32 fn_80071470(u32, u32);
+extern uptr fn_80071470(u32, u32);
 extern void fn_80071718(void *value);
 extern void fn_800720B0(s32 arg0);
 extern void fn_80072270(void *);
@@ -3171,9 +3171,9 @@ extern void fn_80074788(u32 arg0);
 extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
 extern u32 fn_80074918(u32, u32, u32);
 extern u32 fn_80074A7C(u32 arg0);
-extern u32 fn_80077A18(void);
+extern uptr fn_80077A18(void);
 extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
-extern u32 fn_80077D40();
+extern uptr fn_80077D40();
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern s32 fn_8008077C(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_bss_6D828;

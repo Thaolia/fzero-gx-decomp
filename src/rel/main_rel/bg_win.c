@@ -68,9 +68,9 @@ extern u32 lbl_1_bss_8FD60[2];
 extern s32 fn_1_15BCDC(u32 *commands);
 extern u32 fn_1_4060(void);
 extern u32 lbl_1_bss_8FE80[8];
-extern u32 fn_1_435C(u32 value);
+extern uptr fn_1_435C(u32 value);
 extern void fn_1_15E220(u8 *value);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern u32 lbl_1_bss_8FEA0;
 extern u8 lbl_1_bss_8FE7C;
 extern size_t strlen(const char *str);
@@ -754,7 +754,7 @@ void fn_1_15C0AC(void) {
 /* fzgx:end fn_1_15C0AC */
 
 /* fzgx:begin fn_1_15C35C noprologue */
-s32 fn_1_15C35C(s32 a, s32 b, s32 c, s32 d) {
+sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d) {
     return a * b - c + d;
 }
 /* fzgx:end fn_1_15C35C */
@@ -1680,8 +1680,8 @@ void fn_1_15E434(u32 value) {
 #include "rel/main_rel/bg_win.h"
 #include "font.h"
 
-extern u32 fn_1_435C(u32 value);
-extern s32 fn_1_3F8C(u32, u32, u32, u32);
+extern uptr fn_1_435C(u32 value);
+extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern void fn_1_15E1E8(u8 *value);
 
 typedef struct {

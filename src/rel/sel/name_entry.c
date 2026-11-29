@@ -64,7 +64,7 @@ extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, u32);
 extern int __abs(int);
 extern void *fn_1_45D0(u32, u32, const char *, u32);
-extern s32 fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern void fn_1_435C(u32);
 extern void fn_1_A2D84(u32);
 extern void fn_1_46B4(u32, u32, const char *, int);
@@ -1329,7 +1329,7 @@ static void name_entry_set_default_name(void) {
 }
 extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_435C(u32);
-extern s32 fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern void fn_1_47F74(s32);
 extern void fn_1_411A4(u32);
 extern void fn_10_23990();

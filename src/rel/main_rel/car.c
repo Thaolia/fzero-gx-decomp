@@ -3363,14 +3363,14 @@ extern s32 fn_1_12A9BC(void *, void *);
 extern u32 fn_1_12AAC8(char *);
 extern void fn_1_12AB38(void *);
 extern void fn_1_12ABB4(void *);
-extern u32 fn_1_12AC00(unsigned char *value);
+extern uptr fn_1_12AC00(unsigned char *value);
 extern void *fn_1_12AC28(const char *path, u32 *arg1, u32 *arg2);
 extern CarModelInfo *fn_1_12ADA0(const char *path, void *texture);
 extern CarModelInfo *fn_1_12ADC8(const char *path, void *texture, u32 *arg2, u32 *arg3);
 extern void fn_1_14D728(s16 *ids, CarPart *parts);
 extern void fn_1_14DBCC(CarPart *);
 extern void * fn_1_14DD68(u32);
-extern u32 fn_1_14DDF4(u32);
+extern uptr fn_1_14DDF4(u32);
 extern void fn_1_14E2DC(u32, s32, f32);
 extern void *fn_1_14F04(void);
 extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
@@ -3410,10 +3410,10 @@ extern void fn_1_3EF14(void *);
 extern s32 fn_1_3EFA8(void);
 extern s16 fn_1_3F0C8(void);
 extern u32 fn_1_3F854(void);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern s32 fn_1_3FC18(void);
 extern void fn_1_41328(void *arg0);
-extern s32 fn_1_41418(void *resource, u16 id);
+extern sptr fn_1_41418(void *resource, u16 id);
 extern s32 fn_1_41488(void *arg0, void *arg1);
 extern Fn1967A8Resource *fn_1_41518(void *arg0);
 extern void fn_1_41850(void *arg0);
@@ -3562,7 +3562,7 @@ extern void fn_800711A8(u32);
 extern void *fn_80071268(void *, void *);
 extern void fn_800712E4(void *arg0, u32 arg1, void *arg2);
 extern void fn_800713E0(u32, u32);
-extern u32 fn_80071470(u32, u32);
+extern uptr fn_80071470(u32, u32);
 extern u32 fn_80071718(u32);
 extern void fn_80071ED4(s32, f32, f32);
 extern void fn_80072014(void *);
@@ -3594,7 +3594,7 @@ extern void fn_80074D78(u32);
 extern u32 *fn_80077A18(void);
 extern void fn_80077A20(Node92554 *, s32);
 extern u32 fn_80077BD4(void *);
-extern u32 fn_80077D40(void *);
+extern uptr fn_80077D40(void *);
 extern void fn_80077F8C(void *);
 extern u32 fn_800793D4(void *, u32, u32);
 extern void *strstr(void *, void *);
@@ -4407,7 +4407,7 @@ void fn_1_861B4(void);
 int fn_1_8623C(void);
 u32 fn_1_86244(void);
 void *fn_1_86254(int index);
-u32 fn_1_8627C(s32 index);
+uptr fn_1_8627C(s32 index);
 u32 fn_1_862A8(u32 arg0, struct fn_1_862A8_Arg1 *arg1);
 void fn_1_862D4(int index, Vec3 *out);
 void fn_1_8636C(int index, void *arg);
@@ -8672,7 +8672,7 @@ void *fn_1_86254(int index) {
 /* fzgx:end fn_1_86254 */
 
 /* fzgx:begin fn_1_8627C */
-u32 fn_1_8627C(s32 index) {
+uptr fn_1_8627C(s32 index) {
     CarBody *cars;
 
     cars = lbl_1_bss_6D838;

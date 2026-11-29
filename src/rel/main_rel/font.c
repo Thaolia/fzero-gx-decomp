@@ -280,7 +280,7 @@ extern void ARQPostRequest(ARQRequest *, u32, u32, u32, void *, u32, u32, ARQCal
 extern void DCFlushRange(void *, u32);
 extern void DCInvalidateRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-extern u32 OSAllocFromArenaHi(u32, u32);
+extern uptr OSAllocFromArenaHi(u32, u32);
 extern u32 OSAllocFromArenaLo(u32, u32);
 extern u32 OSGetArenaHi(void);
 extern void OSPanic(const char *, int, const char *, ...);

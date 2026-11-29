@@ -1183,7 +1183,7 @@ extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(void *);
 extern u32 fn_1_412A0(u32);
 extern u32 fn_1_426C(u32);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern u32 fn_1_46B4(u32, u32, u32, u32);
 extern u32 fn_1_48140(u32);
 extern u32 fn_1_A8F78(void);
@@ -1836,7 +1836,7 @@ const u8 lbl_8_rodata_B00__fzgx_offset_14[76] = {0xFF,0xFF,0xFF,0x00,0x00,0xFF,0
 extern s32 fn_1_45D0(u32, u32, u32, u32);
 extern u32 fn_800793D4(u32, s32, u32);
 extern void fn_1_435C(u32);
-extern s32 fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern void fn_1_47F74(s32);
 extern void fn_1_411A4(u32);
 extern void fn_1_A2D84(u32);
@@ -1997,9 +1997,9 @@ void fn_8_F9E4(u32 arg0, u32 arg1, u8 arg2) {
 /* fzgx:begin fn_8_FC5C */
 #include "rel/title/operation.h"
 
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern s32 fn_1_45D0(u32, u32, u8 *, u32);
-extern s32 fn_1_3F8C(u8 *, u32, u32, u32);
+extern sptr fn_1_3F8C(u8 *, u32, u32, u32);
 extern void fn_1_A2D84(u32);
 extern void strcpy(u8 *, u32);
 extern void fn_8_D630(void);

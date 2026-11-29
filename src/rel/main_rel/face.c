@@ -59,7 +59,7 @@ void fn_1_D17E8(void) {
 /* fzgx:end fn_1_D17E8 */
 
 /* fzgx:begin fn_1_D1848 */
-extern u32 fn_1_4630(u32, u32, u8 *, u32);
+extern uptr fn_1_4630(u32, u32, u8 *, u32);
 extern u8 fn_1_86624(void);
 extern void *memset(void *, int, u32);
 typedef u8 Sig_GXGetTexBufferSize_GXBool;

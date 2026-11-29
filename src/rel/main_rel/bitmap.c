@@ -30,7 +30,7 @@ extern s32 strncmp(const char *, const char *, size_t);
 extern u32 OSGetArenaHi(void);
 extern void OSSetArenaHi(u32);
 extern u32 OSAllocFromArenaLo(u32, u32);
-extern u32 OSAllocFromArenaHi(u32, u32);
+extern uptr OSAllocFromArenaHi(u32, u32);
 extern s32 fn_1_45B2C(void *);
 extern s32 fn_1_458A0(void *, void *, u32, u32);
 extern s32 fn_1_45850(void *);

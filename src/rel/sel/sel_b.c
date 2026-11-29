@@ -2723,7 +2723,7 @@ extern void fn_10_95A0(SelBlock *data);
 extern void fn_10_96F8(void *, void *);
 extern void fn_10_D2C(void);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern u32 fn_1_435C(u32 value);
+extern uptr fn_1_435C(u32 value);
 extern void fn_1_41A8(void);
 extern void fn_1_6400(void);
 extern void fn_1_46BFC(void);
@@ -2737,7 +2737,7 @@ extern void fn_1_48140(int index);
 extern void fn_1_412A0(u32 index);
 extern s16 lbl_1_bss_964;
 extern void fn_10_E294(void);
-extern s32 fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
+extern sptr fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
 extern void fn_1_4A00(s32 fadeIn, u8 steps, u32 arg);
 extern ADXTHandle *fn_8004CD70(s32 arg0, void *arg1, s32 arg2);
 extern u32 fn_1_A176C(ADXTHandle *, u32);
@@ -2781,7 +2781,7 @@ extern void fn_1_152970(s16 *, s16 *, s32, s32, fn_10_3A98_SelSlot *, s16, s16);
 extern int fn_1_B7E98(int index);
 extern void fn_1_13F848(u32 arg0);
 extern u32 fn_1_13F974(u32 slot_arg);
-extern u32 fn_1_13F8B0(u8 key);
+extern uptr fn_1_13F8B0(u8 key);
 extern u32 fn_1_13F9DC(u32 slot);
 extern void *fn_1_7F254(void *arg0, void *arg1);
 extern void fn_1_FD324(void);
@@ -2842,7 +2842,7 @@ extern u32 fn_1_FA070(void);
 extern u32 fn_1_FA0BC(s32 mode);
 extern s16 fn_1_12EF24(s16 row, s16 column);
 extern s32 fn_1_F89E4(u8);
-extern u32 fn_1_4630();
+extern uptr fn_1_4630();
 extern void fn_1_130EE8(u32 arg0, u32 arg1);
 extern u32 fn_1_1317B4(void);
 extern int fn_1_B7C5C(void);
@@ -2882,7 +2882,7 @@ extern u32 lbl_80000000;
 extern void fn_1_134AD4(void);
 extern void fn_10_13ECC(void);
 extern void fn_10_10C24(void);
-extern u32 fn_10_21C20(s16 row, s16 column);
+extern uptr fn_10_21C20(s16 row, s16 column);
 extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(s32);
 extern void fn_1_13ABA8(u32);
@@ -10967,7 +10967,7 @@ void fn_10_21978(void) {
 /* fzgx:end fn_10_21978 */
 
 /* fzgx:begin fn_10_21C20 */
-u32 fn_10_21C20(s16 row, s16 column) {
+uptr fn_10_21C20(s16 row, s16 column) {
     return ((u32 (*)[6])(*(u8 (*)[816])&lbl_10_data_1E80))[row][column];
 }
 /* fzgx:end fn_10_21C20 */

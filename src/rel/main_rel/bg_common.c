@@ -2457,7 +2457,7 @@ extern u32 fn_1_45B2C(void *);
 extern u32 fn_1_45B68(void *);
 extern void fn_1_45850(void *);
 extern u32 fn_1_45D0(u32, u32, char *, s32);
-extern u32 fn_1_4630(u32, u32, char *, s32);
+extern uptr fn_1_4630(u32, u32, char *, s32);
 extern int sprintf(char *, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void OSPanic(const char *, int, const char *, ...);

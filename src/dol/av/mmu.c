@@ -22,8 +22,8 @@ void fn_80007664(PTE *pte, u32 ea, u32 pa);
 extern u32 OSGetArenaHi(void);
 extern void OSSetArenaHi(u32);
 extern void *memset(void *, int, u32);
-extern u32 fn_80007730(u32);
-extern u32 fn_800077E0(u32);
+extern uptr fn_80007730(u32);
+extern uptr fn_800077E0(u32);
 extern void OSPanic(u8 *, s32, u8 *, ...);
 
 extern uptr lbl_801A6710;
@@ -288,7 +288,7 @@ extern u32 fn_800079C4(u32);
 extern u32 fn_80007A00(u32);
 extern u8 *fn_800079A0(u32);
 
-u32 fn_80007730(u32 arg0) {
+uptr fn_80007730(u32 arg0) {
     u32 values[2];
     u32 i;
     u8 *p;
@@ -312,7 +312,7 @@ u32 fn_80007730(u32 arg0) {
 }
 
 
-u32 fn_800077E0(u32 key) {
+uptr fn_800077E0(u32 key) {
     u32 tab[2];
     u32 h;
     u32 hi;

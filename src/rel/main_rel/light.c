@@ -146,7 +146,7 @@ static inline s32 light_highest_bit(u32 mask) {
 }
 
 /* fzgx:begin fn_1_7BA08 */
-u32 fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets) {
+uptr fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets) {
     lbl_1_bss_6D7A8 = maxLights;
     lbl_1_bss_6D7AA = maxSpecs;
     lbl_1_bss_6D7AC = maxSets;

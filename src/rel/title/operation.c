@@ -142,7 +142,7 @@ void fn_8_68D8(void) {
 
 /* fzgx:begin fn_8_68F4 */
 extern u32 fn_1_411A4(u32);
-extern u32 fn_1_4630(u32, u32, u32, u32);
+extern uptr fn_1_4630(u32, u32, u32, u32);
 extern u32 fn_1_46B4(u32, u32, u32, u32);
 extern u32 fn_8_8C48(void);
 extern u32 fn_8_8E00(void);
@@ -3420,7 +3420,7 @@ extern const f32 lbl_8_rodata_194;
 
 extern s32 fn_1_45730(const char *, void *);
 extern u32 fn_1_45B2C(void *);
-extern u32 fn_1_4630(u32, u32, const char *, int);
+extern uptr fn_1_4630(u32, u32, const char *, int);
 extern void DCFlushRange(void *, u32);
 extern void fn_1_458A0(void *, u32, u32, u32);
 extern void fn_1_45850(void *);

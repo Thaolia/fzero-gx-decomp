@@ -2153,7 +2153,7 @@ typedef struct Fn1_3F8C_Table {
 } Fn1_3F8C_Table;
 
 // Retrieves an entry from the free list and links it into the indexed list.
-s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
+sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
     Fn1_3F8C_Table *table = (Fn1_3F8C_Table *)lbl_1_bss_DAC;
     Fn1_3F8C_Entry *entry = table->head;
     u8 *slot;
@@ -2421,7 +2421,7 @@ u32 fn_1_434C(void) {
 /* fzgx:end fn_1_434C */
 
 /* fzgx:begin fn_1_435C */
-u32 fn_1_435C(u32 value) {
+uptr fn_1_435C(u32 value) {
     u32 old;
 
     old = lbl_1_bss_DAC;
@@ -2793,7 +2793,7 @@ extern u32 fn_800090A4(u32);
 extern u32 fn_80009830(void);
 extern u32 lbl_1_data_2C74;
 
-u32 fn_1_4630(u32 arg0, u32 arg1) {
+uptr fn_1_4630(u32 arg0, u32 arg1) {
     uptr v0;
     u32 v1;
     u32 t0, t1, t2, t3;

@@ -144,7 +144,7 @@ extern void GXInitFifoPtrs(void *, u32, u32);
 extern void GXSetDispCopyGamma(u32);
 extern u32 fn_80034444(u32);
 extern u32 fn_80032368(void);
-extern u32 fn_80032360(void);
+extern uptr fn_80032360(void);
 extern void fn_80031FF4(void);
 extern void fn_80072B28(u32);
 extern void fn_80035110(void *, u8);

@@ -38,6 +38,10 @@ ext4 copy of the tree when you can.
   generated header, comes from a macro, or does not spell that parameter as a single
   `u32`/`s32`. Most of the skipped ones are prototypes that already declare a pointer, and those
   are counted under `conflicting_decl`.
+- **`ptrreturns.py`** retypes functions declared to return `u32`/`s32` when callers cast the
+  result to a pointer, or when the function returns `(uptr)p`. The change goes into every
+  integer-returning declaration. Prototypes that already return a pointer are left alone, and so
+  are `asm` functions, because lint A3 hashes their reviewed signature.
 - **Lists of declarators.** All three codemods leave a `u32 a, b;` list alone. libclang ends the
   first declarator at `a`, so `a` looks like a declaration on its own, but rewriting its type
   token would also retype `b`. `_clang.declares_alone` reads the file instead. Before this fix,
@@ -73,6 +77,24 @@ and regenerating the headers. All three need the GFZE01 or GFZJ01 image.
 | `a5e669f` | 70 private `long` typedefs removed from 27 TU files |
 | `5ee1d17` | 15,478 casts and 515 locals moved to `uptr`/`sptr` (`ptrcast.py`) |
 | `457c35b` | 157 globals: 405 declarations moved, plus 15 `typedefs.json` entries (`ptrglobals.py`) |
+| `4b52f33` | the tools above, without `ptrbases`/`ptrreturns` |
+| `51668cf` | 118 parameters and 99 locals: 367 declarations (`ptrbases.py`), plus the declarator-list fix |
+| `ptrreturns` commit | 35 functions' return types: 293 declarations (`ptrreturns.py`) |
+
+Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
+5,231 casts; the counts before `ptrbases.py` were 6,474):
+
+| Origin | Sites | What it needs |
+|---|---|---|
+| `NULL`, offset checks | 1,716 | nothing, already portable |
+| constants | 1,680 | R4: about 400 are the GX FIFO (`0xCC010000`), 185 the locked cache (`mathutilData`) |
+| struct fields | 691 | 227 are in generated headers (typedefs.json `"fields"`), the rest a field codemod |
+| parameters | 311 | prototypes that already disagree on the type (`void *` against `u32`) |
+| memory views | 304 | `*(u32 *)(p + off)` loads a pointer from memory: data ownership (R2) |
+| locals | 216 | not spelled `u32`/`s32`, or part of a declarator list |
+| array elements | 183 | arrays of addresses, typed with their data |
+| globals | 101 | arrays, or globals declared with other spellings |
+| calls | 29 | prototypes that disagree, or `asm` |
 
 **Pending:** the 15 globals declared in generated headers keep `extern u32` until
 `fzgx headers` runs again, which needs the GFZE01 disassembly. Until then, clang reports 16

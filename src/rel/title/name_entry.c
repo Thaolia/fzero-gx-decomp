@@ -8,7 +8,7 @@ extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(void *);
 extern u32 fn_1_412A0(u32);
 extern u32 fn_1_426C(u32);
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern u32 fn_1_46B4(u32, u32, u32, u32);
 extern u32 fn_1_48140(u32);
 extern u32 fn_1_A8F78(void);

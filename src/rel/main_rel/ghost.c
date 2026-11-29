@@ -242,9 +242,9 @@ extern void fn_1_9C724(void);
 extern void fn_1_DD890(void *);
 extern void fn_1_9CC40(void);
 extern u32 lbl_801A6410[];
-extern u32 fn_1_4630();
-extern u32 fn_1_435C(u32 value);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern uptr fn_1_4630();
+extern uptr fn_1_435C(u32 value);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_E9BA8(void);
 extern void fn_1_E9C68(void);
 extern int sprintf(char *s, const char *format, ...);
@@ -481,7 +481,7 @@ extern void fn_1_EF488(void);
 extern void fn_1_EF4F8(void);
 extern void fn_1_EFA8C(void);
 extern void fn_1_F1960(u32, void *, u32);
-extern u32 fn_1_8627C(s32 index);
+extern uptr fn_1_8627C(s32 index);
 extern const f32 lbl_1_rodata_6C90;
 extern u32 fn_1_F2F34(void);
 extern void fn_1_ECF88(void);
@@ -714,7 +714,7 @@ extern void *fn_1_4630(u32, u32, const char *, int);
 extern u32 fn_1_3F8C0(void);
 extern u32 fn_80008E84(u32 value);
 extern void fn_1_435C(u32);
-extern s32 fn_1_3F8C(const char *, void (*)(void), u32, u32);
+extern sptr fn_1_3F8C(const char *, void (*)(void), u32, u32);
 extern void fn_1_E9BA8(void);
 extern void fn_1_E9C68(void);
 extern int sprintf(char *, const char *, ...);
@@ -3749,7 +3749,7 @@ extern void fn_1_BC29C();
 extern void fn_1_B9C0C(void);
 extern void fn_1_1596DC(int index);
 extern void fn_1_484CC(s32 index);
-extern u32 fn_1_4630();
+extern uptr fn_1_4630();
 extern u8 lbl_1_bss_7C85C__fzgx_offset_72;
 
 #pragma opt_propagation off
@@ -8053,7 +8053,7 @@ void fn_1_EF764(void) {
 #include "rel/main_rel/ghost.h"
 
 extern void fn_1_EE530(void);
-extern u32 fn_1_4630(u32, u32, const void *, u32);
+extern uptr fn_1_4630(u32, u32, const void *, u32);
 extern void fn_80008BA8(void *, const void *, u32);
 extern void fn_1_C0510(void *);
 extern void fn_1_46B4(u32, u32, void *, u32);
@@ -9962,7 +9962,7 @@ extern u32 lbl_801A6410;
 extern u8 lbl_1_data_3E358[];
 extern void fn_1_F1950(void);
 extern void fn_1_46B4(u32, u32, u8 *, u32);
-extern u32 fn_1_4630(u32, u32, u8 *, u32);
+extern uptr fn_1_4630(u32, u32, u8 *, u32);
 extern u32 fn_8002071C(void);
 extern void fn_800206FC(u32);
 extern u32 ARGetDMAStatus(void);

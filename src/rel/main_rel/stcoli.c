@@ -775,7 +775,7 @@ void fn_1_14D5C(char *arg0, int arg1) {
 /* fzgx:end fn_1_14D5C */
 
 /* fzgx:begin fn_1_14DC4 */
-u32 fn_1_14DC4(void) {
+uptr fn_1_14DC4(void) {
     if (lbl_1_bss_3BE0 != 0) {
         return (uptr)lbl_1_bss_3BE0->unk_14;
     }

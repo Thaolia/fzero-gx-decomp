@@ -828,7 +828,7 @@ void fn_1_98F28();
 extern void fn_1_5489C(void **arg0, void **arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern s32 fn_1_46DC4(s32 value);
-extern u32 fn_80077A18();
+extern uptr fn_80077A18();
 extern char *strcpy(char *, const char *);
 extern u8 lbl_1_rodata_EB4[124];
 extern void *lbl_801A6410;

@@ -245,7 +245,7 @@ extern s32 lbl_1_bss_897A4;
 extern u32 lbl_1_bss_897A8;
 extern void OSPanic(char *arg0, s32 arg1, ...);
 extern s32 fn_1_45730(void *arg0, void *arg1);
-extern u32 fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
+extern uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
 extern s32 fn_8006A3DC(void *, void *);
 extern size_t strlen(const char *str);
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
@@ -258,10 +258,10 @@ extern s32 fn_1_45B2C(void *arg0);
 extern u32 fn_1_12FD4();
 extern void DCFlushRange(void *arg0, u32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_8006A9AC(void *arg0);
-extern u32 fn_1_4630();
+extern uptr fn_1_4630();
 extern void *fn_1_D38A4(void *data, void *base);
 extern void *fn_1_D3884(void *name);
 extern void fn_1_D35B0();
@@ -278,14 +278,14 @@ extern const struct Table lbl_1_rodata_8230;
 extern u32 lbl_801A66A0;
 extern void fn_1_7B2E8(u32 course);
 extern void fn_1_13C1A0(u8 *arg0);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_426C(u32 arg0);
 extern void fn_1_7B4C0(void);
 extern void fn_1_C2454(void);
 extern s32 fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
 extern s32 lbl_1_bss_8CA44[10];
-extern u32 fn_1_435C();
+extern uptr fn_1_435C();
 extern void fn_8006A9B4(void *arg0, void *arg1);
 extern void fn_80006E10(const char *path);
 extern void fn_1_12DAEC(fn_1_12DAEC_Object *objs, fn_1_12DAEC_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked);
@@ -355,7 +355,7 @@ extern u8 lbl_1_data_2B0D4[112];
 extern u8 fn_1_F8CF0(s32 shift);
 extern s8 lbl_1_bss_9C[8];
 extern u32 lbl_801A63C0;
-extern u32 fn_1_8627C(s32 index);
+extern uptr fn_1_8627C(s32 index);
 extern void *fn_1_86254(int index);
 extern void fn_1_130B8C(struct fn_1_130B8C_p0 *p0, struct fn_1_130B8C_p1 *p1);
 extern void fn_1_C4ABC(Machine *car);
@@ -479,7 +479,7 @@ found:
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern void fn_1_12A350(void *arg0, s32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -566,7 +566,7 @@ static void fn_1_12A4B0_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 #pragma opt_common_subs off
-u32 fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
+uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
     extern s32 fn_1_458A0(void *arg0, void *arg1, u32 arg2, u32 arg3);
     extern void *fn_1_45D0(void *arg0, u32 arg1, void *arg2, u32 arg3);
     extern void fn_1_46B4(void *arg0, void *arg1, u8 *arg2, s32 arg3);
@@ -758,7 +758,7 @@ s32 fn_1_12A7C4(void *arg0, void *arg1, void *arg2) {
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern void fn_1_12A350(void *arg0, s32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -1063,7 +1063,7 @@ void *fn_1_12AC28(void *arg0, void **arg1, void **arg2) {
 /* fzgx:end fn_1_12AC28 */
 
 /* fzgx:begin fn_1_12ADA0 */
-s32 fn_1_12ADA0(void *arg0, void *arg1) {
+sptr fn_1_12ADA0(void *arg0, void *arg1) {
     return fn_1_12ADC8(arg0, arg1, 0, 0);
 }
 /* fzgx:end fn_1_12ADA0 */
@@ -1075,9 +1075,9 @@ s32 fn_1_12ADA0(void *arg0, void *arg1) {
 
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern u32 fn_8006A998(void *arg0);
+extern uptr fn_8006A998(void *arg0);
 extern u32 fn_8006A9AC(void *arg0);
-extern u32 fn_1_4630(u32 arg0, u32 arg1, u8 *arg2, u32 arg3);
+extern uptr fn_1_4630(u32 arg0, u32 arg1, u8 *arg2, u32 arg3);
 extern s32 fn_1_D35B0(void *arg0, u32 arg1, void *arg2);
 extern s32 fn_1_D358C(void *arg0, void *arg1);
 extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
@@ -1400,7 +1400,7 @@ void fn_1_12B5B4(s16 arg0, s16 arg1)
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern void fn_1_12A350(void *arg0, s32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -2494,7 +2494,7 @@ s32 fn_1_12CB04(s16 arg) {
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern void fn_1_12A350(void *arg0, s32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -3058,7 +3058,7 @@ extern void fn_1_8F198(void *, s32, void *, u32);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, void *, u32);
 extern void *fn_1_435C(void *);
 extern void fn_1_8F62C(void);
-extern s32 fn_1_3F8C(const char *, void (*)(void), void *, void *);
+extern sptr fn_1_3F8C(const char *, void (*)(void), void *, void *);
 extern void fn_1_12CEA8(s16, u8 *, void *, u32, s32);
 extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -3818,7 +3818,7 @@ void fn_1_12EF80(s16 value, s16 *row, s16 *column)
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern void fn_1_12A350(void *arg0, s32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -3912,7 +3912,7 @@ void fn_1_12F10C(u32 value) {
 /* fzgx:end fn_1_12F10C */
 
 /* fzgx:begin fn_1_12F118 noprologue */
-u32 fn_1_12F118(void) {
+uptr fn_1_12F118(void) {
     return lbl_1_bss_8B5EC;
 }
 /* fzgx:end fn_1_12F118 */
@@ -4839,7 +4839,7 @@ void fn_1_12F4A8(Machine *m) {
 extern void OSPanic(u8 *arg0, s32 arg1, u8 *arg2, ...);
 extern void fn_1_12A350(void *arg0, s32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
-extern s32 fn_8006A998(void *arg0);
+extern sptr fn_8006A998(void *arg0);
 extern void fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -5128,9 +5128,9 @@ struct fn_1_130EE8_lbl_1_bss_8CA40 {
     u32 unk_28;
 };
 
-extern s32 fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern struct fn_1_130EE8_lbl_1_bss_8CA40 lbl_1_bss_8CA40;
-extern u32 fn_1_435C(u32);
+extern uptr fn_1_435C(u32);
 extern u32 lbl_1_data_40E7C;
 extern u32 lbl_1_data_40E90;
 extern void fn_1_130F98(void);
@@ -5349,7 +5349,7 @@ extern u8 lbl_1_data_40D50[0x20];
 extern u32 lbl_801A6410;
 
 extern void OSPanic(const char *arg0, s32 arg1, const char *arg2, ...);
-extern u32 fn_1_4630(u32 arg0, u32 arg1, u8 *arg2, u32 arg3);
+extern uptr fn_1_4630(u32 arg0, u32 arg1, u8 *arg2, u32 arg3);
 extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
 extern void fn_80008BEC(void *dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);

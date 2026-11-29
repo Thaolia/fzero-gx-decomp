@@ -250,7 +250,7 @@ extern void lbl_8006DBAC(fn_1_90E0_Vec3 *a);
 extern u8 fn_1_86678(int index);
 extern u8 fn_1_3BB0(u32 arg0);
 extern void *fn_1_86254(int index);
-extern u32 fn_1_8627C(s32 index);
+extern uptr fn_1_8627C(s32 index);
 extern f32 fn_1_8652C(int index);
 extern u32 fn_1_864E8(int index);
 extern void fn_1_AA54(void *);

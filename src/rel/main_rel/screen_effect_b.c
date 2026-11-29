@@ -518,7 +518,7 @@ extern u32 lbl_1_bss_38460[21];
 extern u8 lbl_1_bss_384B4;
 extern void *fn_1_D3A4C(void *name);
 extern void *fn_1_D3768(void *name, void *user);
-extern u32 fn_80077D40(void);
+extern uptr fn_80077D40(void);
 extern u32 fn_80077BD4();
 extern void fn_1_13B98(s32 course, s32 initModels);
 extern void fn_1_F6A8(void);
@@ -2983,7 +2983,7 @@ extern void fn_1_FA84(void);
 extern int sprintf(char *, const char *, ...);
 extern void *fn_1_D3A4C(void *);
 extern MapList *fn_1_D3768(void *, void *);
-extern u32 fn_80077D40(void);
+extern uptr fn_80077D40(void);
 extern u32 fn_80077BD4(void);
 extern void fn_1_13B98(u32, u32);
 extern void fn_1_F6A8(void);
@@ -3244,7 +3244,7 @@ s16 fn_1_7B054(void) {
 /* fzgx:end fn_1_7B054 */
 
 /* fzgx:begin fn_1_7B064 noprologue */
-u32 fn_1_7B064(void) {
+uptr fn_1_7B064(void) {
     return lbl_1_bss_6D774;
 }
 /* fzgx:end fn_1_7B064 */

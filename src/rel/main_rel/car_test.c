@@ -103,7 +103,7 @@ extern void fn_1_49514(GXColor *);
 extern void fn_1_4AE0C(const char *, ...);
 extern void fn_1_8CB78(CarTexList *);
 extern void fn_1_8CC04(CarModel *, u8, s16, s16, u32, f32);
-extern u32 fn_80077D40(CarTexList *);
+extern uptr fn_80077D40(CarTexList *);
 extern u32 fn_80077BD4(CarModelInfo *);
 
 extern void fn_1_7F954(void *, s32);

@@ -688,7 +688,7 @@ typedef struct {
     fn_3_2C290_Racer *racer;
 } fn_3_2C290_Arg;
 extern void fn_3_1C8D0(s16 id, void *color, f32 alpha);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_1_49410(void);
 extern void fn_1_495FC(void);
 extern void fn_1_495B0(u32 value);
@@ -2010,7 +2010,7 @@ extern void fn_1_4966C(f32, f32);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_49738(void (*)(void *, void *));
 extern void fn_1_4AE0C(const char *, ...);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_2406C(void *, void *);
 extern void fn_3_240DC(void *, void *);
 extern void fn_1_5233C(void *, void *);
@@ -4208,7 +4208,7 @@ extern void fn_1_495C8(u8 value);
 extern void fn_1_4966C(f32 value1, f32 value2);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_49738(u32 value);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_2406C(void);
 extern void fn_3_240DC(void *, void *);
 extern void fn_1_5233C(void *arg0, void *arg1);
@@ -4871,7 +4871,7 @@ extern void fn_1_495C8(u8 value);
 extern void fn_1_4966C(f32 value1, f32 value2);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_49738(u32 value);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_2406C(void);
 extern void fn_3_240DC(void *, void *);
 extern void fn_1_5233C(void *arg0, void *arg1);
@@ -5814,7 +5814,7 @@ extern uptr lbl_1_rodata_26F8;
 
 extern f32 lbl_8006D188(u32);
 extern u16 fn_1_A5DB0(void);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_7A08(s16 *, s16 *, int);
 extern void fn_3_2406C(void);
 extern void fn_3_240DC(void *, void *);
@@ -6493,7 +6493,7 @@ struct fn_3_225F8_lbl_3_rodata_768 {
 extern f32 lbl_8006D188(u32);
 extern int fn_1_4F734(FontDrawPacket *);
 extern u16 fn_1_A5DB0(void);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern uptr lbl_1_rodata_26F8;
 
 extern void fn_1_49410(void);
@@ -7413,7 +7413,7 @@ extern void fn_1_495C8(u8 value);
 extern void fn_1_4966C(f32 value1, f32 value2);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_49738(u32 value);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_2406C(void);
 extern void fn_3_240DC(void *, void *);
 extern void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2);
@@ -8536,7 +8536,7 @@ extern void fn_1_4965C(u8);
 extern void fn_1_49748(f32);
 extern s16 fn_1_12C930(s16);
 extern char *fn_1_14EA74(s16,char *,s16);
-extern u32 fn_3_2B750(s16,s16);
+extern uptr fn_3_2B750(s16,s16);
 
 void fn_3_23A1C(s16 arg0,u32 arg1,u32 arg2,s16 arg3,s32 arg4) {
  struct fn_3_23A1C_lbl_3_rodata_768 *p_lbl_3_rodata_768 = &(*(struct fn_3_23A1C_lbl_3_rodata_768 *)&lbl_3_rodata_768);
@@ -8858,7 +8858,7 @@ extern void fn_1_4AE0C(const char *, ...);
 extern f32 lbl_8006D188(u32);
 extern char *fn_1_14EA74(s16, void *, s16);
 extern char *fn_1_14EE00(s16, void *, s16);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_7A08(s16 *, s16 *, int);
 extern void fn_3_240DC(void *, void *);
 
@@ -9497,7 +9497,7 @@ extern void fn_3_24138(u32, u32, u32);
 extern void fn_3_7A08(s16 *, s16 *, int);
 extern void fn_1_50190(fn_3_255DC_Packet *, f32, f32, f32, f32, f32, f32);
 extern void fn_1_50164(f32, f32, f32, f32, fn_3_255DC_Packet *);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_1_138120(void *);
 extern u16 fn_1_A5DB0(void);
 extern s8 fn_1_A5DC4(void);
@@ -10192,7 +10192,7 @@ typedef struct fn_3_26A34_Rgba {
 extern u32 fn_1_151E20(u32, s16);
 extern void fn_1_151E74(u32 *, s16, int);
 extern f32 lbl_8006D188(s32);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_1_49410(void);
 extern void fn_1_49514(u32 *);
 extern void fn_1_4954C(f32);
@@ -10526,7 +10526,7 @@ extern void fn_1_4955C(f32 value1, f32 value2);
 
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_49738(u32 value);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 
 
 extern void fn_1_5233C(void *arg0, void *arg1);
@@ -12799,7 +12799,7 @@ extern s32 fn_3_20B3C(u32);
 extern void fn_1_134AD4(void);
 extern u32 fn_1_13ABA8(u32);
 extern void fn_1_138120(void *);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_3_1D338(s16);
 extern void fn_1_49410(void);
 extern void fn_1_495C8(u8);
@@ -13220,7 +13220,7 @@ struct fn_3_2AAF4_lbl_1_bss_7F0C0 {
 };
 
 extern void fn_3_2A2F8(s16, s16, s16, s16, s32);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern f32 lbl_8006D188(u32);
 extern u32 fn_1_50A90(void *, u32, u32, u32, u32);
 extern void fn_1_50164(f32, f32, f32, f32, void *);
@@ -14089,7 +14089,7 @@ extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
 extern void fn_1_495A0(f32);
 extern void fn_1_4955C(f32, f32);
-extern u32 fn_3_2B750(s16, s16);
+extern uptr fn_3_2B750(s16, s16);
 extern void fn_1_4AE0C(const char *, ...);
 #define clamp(value, min, max) ((value) < (min) ? (min) : (value) > (max) ? (max) : (value))
 void fn_3_2B268(void) {
@@ -14197,7 +14197,7 @@ void fn_3_2B268(void) {
 
 
 
-u32 fn_3_2B750(s16 arg0, s16 arg1) {
+uptr fn_3_2B750(s16 arg0, s16 arg1) {
     return *(u32 *)((*(u8 (*)[1320])&lbl_3_data_4648) + arg0 * 0x18 + arg1 * 4);
 }
 /* fzgx:end fn_3_2B750 */

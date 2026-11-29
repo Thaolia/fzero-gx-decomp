@@ -59,14 +59,14 @@ void fn_80077714();
 void fn_800777D4();
 void fn_80077848();
 u32 fn_8007785C();
-u32 fn_80077A18();
+uptr fn_80077A18();
 u32 fn_80077AD0();
-s32 fn_80077B14();
+sptr fn_80077B14();
 s32 fn_80077B64();
 u32 fn_80077BAC();
 void fn_80077BBC();
 u32 fn_80077BD4();
-u32 fn_80077D40();
+uptr fn_80077D40();
 void fn_80077E0C();
 void fn_80077E7C();
 void fn_80077F8C();
@@ -1057,7 +1057,7 @@ u32 fn_8007785C(u32 count, s32 useArena) {
 /* --- dol/fn_80077A18.c --- */
 /* --- dol/fn_80077A18.c --- */
 
-u32 fn_80077A18(void) {
+uptr fn_80077A18(void) {
     return lbl_801A6DA4;
 }
 
@@ -1147,7 +1147,7 @@ struct fn_80077B14_Arg0 {
 
 extern void OSReport(const char *, ...);
 
-s32 fn_80077B14(struct fn_80077B14_Arg0 *arg0) {
+sptr fn_80077B14(struct fn_80077B14_Arg0 *arg0) {
     u32 v0;
     u32 v1;
     uptr v2;
@@ -1296,7 +1296,7 @@ typedef u8 Sig_GXGetTexBufferSize_GXBool;
 extern u32 fn_800717BC(u32, u32);
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 
-u32 fn_80077D40(struct TextureList *arg0) {
+uptr fn_80077D40(struct TextureList *arg0) {
     u32 i;
     u32 total;
     u32 max_lod;

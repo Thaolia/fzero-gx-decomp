@@ -783,7 +783,7 @@ extern void fn_800074C4(u32 mapped, u8 *data, u32 size, u32 arg3, u32 arg4, u32 
 extern void fn_800075AC(u8 *data, u32 size, u32 arg2);
 extern void DCFlushRange(void *addr, u32 size);
 extern size_t strlen(const char *s);
-extern s32 fn_1_15C35C(s32 a, s32 b, s32 c, s32 d);
+extern sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d);
 extern char lbl_1_data_45C[3];
 
 /*

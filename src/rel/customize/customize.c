@@ -200,7 +200,7 @@ extern u8 lbl_3_data_FF4__fzgx_offset_0[];
 extern void fn_3_286BC(void);
 extern u32 fn_1_12A32C(void *);
 extern s32 fn_8006FDEC(void);
-extern s32 fn_1_3F8C(void *, void (*)(void), s32, s32);
+extern sptr fn_1_3F8C(void *, void (*)(void), s32, s32);
 extern void fn_1_152510(void *, s32, void *, s32, s32);
 extern void fn_1_47F74(s32);
 extern void fn_3_C128(void);

@@ -8,7 +8,7 @@ extern u32 lbl_801A6B74;
 extern u32 lbl_801A6B78;
 extern u32 lbl_801A6B7C;
 
-u32 fn_800235D4(void) {
+uptr fn_800235D4(void) {
     u32 result;
 
     if (lbl_801A6B7C != 0) {

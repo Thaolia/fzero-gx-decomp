@@ -96,7 +96,7 @@ extern void fn_80020800(void);
 extern u32 fn_80020FA4(void);
 extern u32 fn_8002123C(u32, u32);
 extern u32 fn_800224E4(void);
-extern u32 fn_800235D4(void);
+extern uptr fn_800235D4(void);
 extern void fn_80028E88(void *);
 extern u32 OSWakeupThread(u32);
 extern void OSInitThreadQueue(void *);

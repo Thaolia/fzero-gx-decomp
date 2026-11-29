@@ -318,7 +318,7 @@ struct fn_80071470_Arg0 {
     struct fn_80071470_E16_u32 unk_8[1];
 };
 
-u32 fn_80071470(struct fn_80071470_Arg0 *arg0, u32 arg1) {
+uptr fn_80071470(struct fn_80071470_Arg0 *arg0, u32 arg1) {
     return ((uptr)arg0 + arg0->unk_8[arg1].unk_0);
 }
 

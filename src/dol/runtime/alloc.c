@@ -205,8 +205,8 @@ extern const unsigned long lbl_80094EC0[];
 void deallocate_from_fixed_pools(MemPoolObj *pool, void *ptr, unsigned long size);
 void *fn_8007A440(MemPoolObj *pool, unsigned long size);
 void fn_8007A710(MemPoolObj *pool, void *ptr);
-u32 fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining);
-u32 fn_8007AA7C(MemPoolObj *pool, unsigned long size);
+uptr fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining);
+uptr fn_8007AA7C(MemPoolObj *pool, unsigned long size);
 void fn_8007A23C(MemPoolObj *pool, void *ptr);
 void *fn_8007A294(MemPoolObj *pool, unsigned long size);
 
@@ -419,7 +419,7 @@ void fn_8007A710(MemPoolObj *pool, void *ptr) {
     }
 }
 
-u32 fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining) {
+uptr fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining) {
     Block *node;
     uptr result;
 
@@ -451,7 +451,7 @@ found:
     return result + 8;
 }
 
-u32 fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
+uptr fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
     Block *block;
     u32 size;
     uptr result;
