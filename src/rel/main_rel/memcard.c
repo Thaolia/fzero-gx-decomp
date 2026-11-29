@@ -4486,7 +4486,7 @@ void fn_1_AA6D8(u8 kind, u8 slot, DriverParam *param) {
 /* VIEWS */
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
 static inline int fn_1_AAB98_confirm(void) {
-    if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+    if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
         fn_1_A2DC4(0xA9011100);
         return 1;
     }
@@ -4586,11 +4586,11 @@ void fn_1_AAB98(void) {
         lbl_1_bss_77308 = 1;
         lbl_1_bss_718B2 = 0;
     } else if (lbl_1_bss_77308 == 0) {
-        input = &lbl_1_bss_9F8;
+        input = lbl_1_bss_9F8;
         if (((input->unk_10 & 1) || (input->unk_12 & 1)) && lbl_1_bss_718B2 == 1) {
             fn_1_A2DC4(0xA9011300);
             lbl_1_bss_718B2 = 0;
-        } else if ((((input->unk_10 >> 1) & 1) || ((lbl_1_bss_9F8.unk_12 >> 1) & 1)) &&
+        } else if ((((input->unk_10 >> 1) & 1) || ((lbl_1_bss_9F8[0].unk_12 >> 1) & 1)) &&
                    lbl_1_bss_718B2 == 0) {
             fn_1_A2DC4(0xA9011300);
             lbl_1_bss_718B2 = 1;
@@ -4946,20 +4946,20 @@ void fn_1_AB64C(MemcardArg *arg) {
 
     if ((arg->unk_2A & 1) == 0) {
         state = (MemcardState *)arg->unk_24;
-        if ((PAD_BIT(lbl_1_bss_9F8.unk_10, 0) != 0 ||
-             PAD_BIT(lbl_1_bss_9F8.unk_12, 0) != 0) &&
+        if ((PAD_BIT(lbl_1_bss_9F8[0].unk_10, 0) != 0 ||
+             PAD_BIT(lbl_1_bss_9F8[0].unk_12, 0) != 0) &&
             state->unk_1 == 1) {
             fn_1_A2DC4(DATA_A9011300);
             state->unk_1 = 0;
         /* Volatile prevents the compiler from reusing the first status read. */
-        } else if ((PAD_BIT(lbl_1_bss_9F8.unk_10, 1) != 0 ||
-                    PAD_BIT(lbl_1_bss_9F8.unk_12, 1) != 0) &&
+        } else if ((PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) != 0 ||
+                    PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1) != 0) &&
                    state->unk_1 == 0) {
             fn_1_A2DC4(DATA_A9011300);
             state->unk_1 = 1;
         }
 
-        if (PAD_BIT(lbl_1_bss_9F8.unk_8, 8) != 0) {
+        if (PAD_BIT(lbl_1_bss_9F8[0].unk_8, 8) != 0) {
             fn_1_A2DC4(DATA_A9011100);
             value = 1;
         } else {
@@ -8453,7 +8453,7 @@ void fn_1_B171C(void *arg0) {
  flags = p->unk_24->unk_8;
  if (flags & 0x8000) p->unk_3 = 27;
  else {
- input = &lbl_1_bss_9F8;
+ input = lbl_1_bss_9F8;
  if ((input->unk_8 >> 8) & 1) p->unk_3 = 27;
  else if (((input->unk_8 >> 11) & 1) && !(flags & 2)) {
  if (p->unk_5 == 3 && p->unk_C != 0) {
@@ -8479,7 +8479,7 @@ void fn_1_B171C(void *arg0) {
  }
  case 27:
  if (p->unk_24->unk_8 & 0x8000) p->unk_2 = 254;
- else if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) p->unk_2 = 254;
+ else if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) p->unk_2 = 254;
  break;
  case 3:
  if (p->unk_1 == -127) {
@@ -8539,7 +8539,7 @@ void fn_1_B171C(void *arg0) {
  }
  break;
  case 22:
- if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) { p->unk_3 = 27; p->unk_24->unk_4 = -121; }
+ if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) { p->unk_3 = 27; p->unk_24->unk_4 = -121; }
  break;
  case 7:
  switch (p->unk_24->unk_4) {
@@ -8644,7 +8644,7 @@ void fn_1_B171C(void *arg0) {
  fn_1_46B4(lbl_801A6410, (uptr)p->unk_24, "memcard.c", 0x3EC);
  reset_context(p);
  }
- } else if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+ } else if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
  lbl_1_bss_718B4 = p->unk_24->unk_4;
  fn_1_46B4(lbl_801A6410, (uptr)p->unk_24, "memcard.c", 0x3EC);
  reset_context(p);
@@ -8776,7 +8776,7 @@ void fn_1_B277C(UnkCtx_1_B277C *ctx) {
             if ((w->unk_08 & 0x8000) != 0) {
                 ctx->unk_03 = 0x1b;
             } else {
-                Obj_1_bss_9F8 *s9 = &lbl_1_bss_9F8;
+                Obj_1_bss_9F8 *s9 = lbl_1_bss_9F8;
                 u32 t9 = (u16)(s9->unk_8);
                 if ((PAD_BIT(t9, 8)) != 0) {
                 ctx->unk_03 = 0x1b;
@@ -8979,7 +8979,7 @@ void fn_1_B277C(UnkCtx_1_B277C *ctx) {
                 if (flag != 0) {
                     ctx->unk_03 = 0x1b;
                 }
-            } else if (((lbl_1_bss_9F8.unk_8 >> 8) & 1) != 0) {
+            } else if (((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) != 0) {
                 ctx->unk_03 = 0x1b;
             }
             ctx->unk_24->unk_04 = -0x79;
@@ -9374,7 +9374,7 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
                     lbl_1_bss_772C8[0] = 0;
                     lbl_1_bss_718B8 = 1;
                 }
-            } else if (((lbl_1_bss_9F8.unk_8 >> 8) & 1) != 0) {
+            } else if (((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) != 0) {
                 lbl_1_bss_718B4 = ctx->unk_24->unk_04;
                 fn_1_46B4(lbl_801A6410, (uptr)(*(UnkWork_1_B277C * *)&ctx->unk_24), "memcard.c", 0x3ec);
                 ctx->unk_24 = 0;
@@ -9485,7 +9485,7 @@ void fn_1_B3900(u8 *arg0) {
     case 0x1E:
         if (*(u32 *)(*(u8 **)(arg0 + 0x24) + 8) & 0x8000) {
             arg0[2] = 0xFE;
-        } else if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+        } else if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
             arg0[2] = 0xFE;
         }
         break;
@@ -9681,7 +9681,7 @@ void fn_1_B3900(u8 *arg0) {
         break;
 
     case 0x1D:
-        if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+        if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
             lbl_1_bss_718B4 = *(u32 *)(*(u8 **)(arg0 + 0x24) + 4);
             fn_1_46B4(lbl_801A6410, *(u32 *)(arg0 + 0x24), "memcard.c", 0x3EC);
             *(u32 *)(arg0 + 0x24) = 0;
@@ -9743,9 +9743,9 @@ void fn_1_B40C0(void *arg0)
             if ((done = s->unk_24->unk_8) & 0x8000) {
                 s->unk_3 = 27;
             /* Sample controller input independently of work-state writes. */
-            } else if (((((B40InputBits *)&lbl_1_bss_9F8.unk_8)->a.value >> 8) & 1)) {
+            } else if (((((B40InputBits *)&lbl_1_bss_9F8[0].unk_8)->a.value >> 8) & 1)) {
                 s->unk_3 = 27;
-            } else if (((((B40InputBits *)&lbl_1_bss_9F8.unk_8)->b.value >> 11) & 1) && !(done & 2)) {
+            } else if (((((B40InputBits *)&lbl_1_bss_9F8[0].unk_8)->b.value >> 11) & 1) && !(done & 2)) {
                 if (s->unk_5 == 3 && s->unk_C != 0) {
                     while (CARDUnmount(s->unk_0) == -1) {}
                     fn_1_46B4(lbl_801A6410, s->unk_C, "memcard.c", 0x1bd0);
@@ -9763,7 +9763,7 @@ void fn_1_B40C0(void *arg0)
                 s->unk_A = -1;
                 s->unk_2A &= ~4;
             /* Sample the input and work pointer again for the format action. */
-            } else if ((((((B40InputBits *)&lbl_1_bss_9F8.unk_8)->c.value >> 10) & 1)) && ((*(B40Work **)&s->unk_24)->unk_8 & 0x400)) {
+            } else if ((((((B40InputBits *)&lbl_1_bss_9F8[0].unk_8)->c.value >> 10) & 1)) && ((*(B40Work **)&s->unk_24)->unk_8 & 0x400)) {
                 s->unk_3 = 5;
                 s->unk_24->unk_8 &= ~0x400;
                 s->unk_24->unk_8 |= 0x200;
@@ -9775,7 +9775,7 @@ void fn_1_B40C0(void *arg0)
         case 27:
             if (s->unk_24->unk_8 & 0x8000) {
                 s->unk_2 = 254;
-            } else if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+            } else if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
                 s->unk_2 = 254;
             }
             break;
@@ -9880,7 +9880,7 @@ void fn_1_B40C0(void *arg0)
             }
             break;
         case 22:
-            if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+            if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
                 s->unk_3 = 27;
                 s->unk_24->unk_4 = -121;
             }
@@ -9976,7 +9976,7 @@ void fn_1_B40C0(void *arg0)
                     lbl_1_bss_772C8[0] = 0;
                     lbl_1_bss_718B8 = 1;
                 }
-            } else if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+            } else if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
                 lbl_1_bss_718B4 = s->unk_24->unk_4;
                 fn_1_46B4(lbl_801A6410, (uptr)s->unk_24, "memcard.c", 0x3ec);
                 s->unk_24 = 0;
@@ -12205,7 +12205,7 @@ if (lbl_1_bss_77338) {
 old = (*(s32 *)(&lbl_1_bss_77334)) ;
 (*(s32 *)(&lbl_1_bss_77334)) = old + 1;
 if (old >= 15) (*(s32 *)(&lbl_1_bss_77334)) = 15;
-if (((lbl_1_bss_9F8.unk_8 >> 8) & 1) && (*(s32 *)(&lbl_1_bss_77334)) >= 15)
+if (((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) && (*(s32 *)(&lbl_1_bss_77334)) >= 15)
 lbl_1_bss_77338 = 0;
 } else {
 old = (*(s32 *)(&lbl_1_bss_77334)) ;

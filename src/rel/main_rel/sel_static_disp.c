@@ -10443,7 +10443,7 @@ void fn_1_141C10(u8 arg0) {
 
     flag = 0;
     blink = 0;
-    if ((*(&lbl_1_bss_9F8.unk_8 + lbl_1_bss_8B3A0.unk_9E * 10) >> 4) & 1) {
+    if ((*(&lbl_1_bss_9F8[0].unk_8 + lbl_1_bss_8B3A0.unk_9E * 10) >> 4) & 1) {
         lbl_1_bss_8E424 = lbl_801A66A0;
     }
     table = (u8 *)&lbl_1_data_2B0D4;

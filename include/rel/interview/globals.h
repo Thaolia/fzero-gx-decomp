@@ -7,8 +7,8 @@
 // module's disassembly (matched or not). Field names are offsets until the librarian names them;
 // offsets and widths are facts, names are not. Regenerate rather than hand-edit padding.
 
-// lbl_17_bss_0: .bss size 0x1, referenced by 33 functions, shape {'object': 643}
-extern u8 lbl_17_bss_0;
+// lbl_17_bss_0: .bss size 0x1, referenced by 33 functions, shape {'object': 645}
+extern u8 lbl_17_bss_0[0x100];
 
 // lbl_17_data_0: .data size 0x1A4, referenced by 25 functions, shape {'object': 6}
 typedef struct {

@@ -1451,7 +1451,7 @@ void fn_1_DA6C(DA6CArg *arg0) {
     }
 
     var_r30 = 1;
-    if ((lbl_1_bss_9F8.unk_A >> 6) & 1) {
+    if ((lbl_1_bss_9F8[0].unk_A >> 6) & 1) {
         var_r30 = 1;
         (*(s8 *)((u8 *)(fn_1_86254(arg0->unk_6)) + 1141)) = -1;
         arg0->unk_6++;
@@ -1476,7 +1476,7 @@ void fn_1_DA6C(DA6CArg *arg0) {
     }
     arg0->unk_8 = arg0->unk_6;
 
-    if ((lbl_1_bss_9F8.unk_A >> 7) & 1) {
+    if ((lbl_1_bss_9F8[0].unk_A >> 7) & 1) {
         var_r30 = -1;
         (*(s8 *)((u8 *)(fn_1_86254(arg0->unk_6)) + 1141)) = -1;
         arg0->unk_6--;
@@ -1584,7 +1584,7 @@ void fn_1_DE14(Fn1DE14State *state) {
     }
 
     enabled = 0;
-    if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
+    if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
         enabled = 1;
     }
     if (enabled == 0) {
@@ -2784,11 +2784,11 @@ void fn_1_EE44(struct fn_1_EE44_Arg0 *arg0, f32 arg1) {
     switch (v2) {
     case 3:
         if (fn_1_40BB4() == 0) {
-            if ((lbl_1_bss_9F8.unk_A >> 2) & 1) {
+            if ((lbl_1_bss_9F8[0].unk_A >> 2) & 1) {
                 arg0->unk_12++;
                 arg0->unk_14 = 0;
             }
-            if ((lbl_1_bss_9F8.unk_A >> 3) & 1) {
+            if ((lbl_1_bss_9F8[0].unk_A >> 3) & 1) {
                 arg0->unk_12--;
                 arg0->unk_14 = 0;
             }
@@ -4055,10 +4055,10 @@ void fn_1_103B0(LiveCamState *cam) {
     if (cam->unk_0 == 3) {
         count = (s16)raw;
         if (fn_1_40BB4() == 0) {
-            if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+            if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
                 cam->unk_14++;
             }
-            if (lbl_1_bss_9F8.unk_A & 1) {
+            if (lbl_1_bss_9F8[0].unk_A & 1) {
                 cam->unk_14--;
             }
             last = count - 1;
@@ -4507,10 +4507,10 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
     case 3:
         count = (s16)raw;
         if (fn_1_40BB4() == 0) {
-            if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+            if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
                 cam->unk_14++;
             }
-            if (lbl_1_bss_9F8.unk_A & 1) {
+            if (lbl_1_bss_9F8[0].unk_A & 1) {
                 cam->unk_14--;
             }
             last = count - 1;
@@ -4779,10 +4779,10 @@ void fn_1_11544(LiveCam *cam) {
     f32 *const lc = &mathutilData->mtxA[0][0];
 
     if (cam->unk_0 == 3 && fn_1_40BB4() == 0) {
-        if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+        if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
             cam->unk_14++;
         }
-        if (lbl_1_bss_9F8.unk_A & 1) {
+        if (lbl_1_bss_9F8[0].unk_A & 1) {
             cam->unk_14--;
         }
         if (cam->unk_14 > 5) {
@@ -5120,10 +5120,10 @@ void fn_1_11C08(fn_1_11C08_Camera *cam) {
     u32 buf;
 
     if (cam->unk_0 == 3 && fn_1_40BB4() == 0) {
-        if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+        if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
             cam->unk_14++;
         }
-        if (lbl_1_bss_9F8.unk_A & 1) {
+        if (lbl_1_bss_9F8[0].unk_A & 1) {
             cam->unk_14--;
         }
         if (cam->unk_14 > 8) {
@@ -5380,10 +5380,10 @@ void fn_1_1212C(Lc1212C *cam) {
     switch (cam->state) {
     case 3:
         if (cam->state == 3 && fn_1_40BB4() == 0) {
-            if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+            if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
                 cam->unk_14++;
             }
-            if (lbl_1_bss_9F8.unk_A & 1) {
+            if (lbl_1_bss_9F8[0].unk_A & 1) {
                 cam->unk_14--;
             }
             if (cam->unk_14 > 1) {

@@ -2,8 +2,8 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 
-extern Obj_1_bss_9F8 lbl_1_bss_9F8;
+extern Obj_1_bss_9F8 lbl_1_bss_9F8[4];
 
 
 
-__declspec(section ".data") Obj_1_bss_9F8 lbl_1_bss_9F8 __attribute__((aligned(8)));
+__declspec(section ".data") Obj_1_bss_9F8 lbl_1_bss_9F8[4] __attribute__((aligned(8)));

@@ -214,9 +214,9 @@ typedef struct {
 } Obj_1_data_2A7E0;
 extern Obj_1_data_2A7E0 lbl_1_data_2A7E0;
 
-// lbl_1_bss_3C30: .bss size 0x14BC, referenced by 95 functions, shape {'object': 407}
+// lbl_1_bss_3C30: .bss size 0x14B8, referenced by 95 functions, shape {'object': 411}
 typedef struct {
-    u32 unk_0;  // 31 loads, 5 stores
+    u32 unk_0;  // 35 loads, 5 stores
     u8 unk_4;  // 3 loads, 0 stores
     u8 unk_5;  // 34 loads, 2 stores
     u8 unk_6;  // 12 loads, 0 stores
@@ -343,7 +343,7 @@ typedef struct {
     u32 unk_14A0;  // 0 loads, 1 stores
     u32 unk_14A4;  // 0 loads, 1 stores
     u32 unk_14A8;  // 1 loads, 1 stores
-    u8 pad_14AC[0x10];
+    u8 pad_14AC[0xC];
 } Obj_1_bss_3C30;
 extern Obj_1_bss_3C30 lbl_1_bss_3C30;
 
@@ -421,7 +421,7 @@ typedef struct {
 } Obj_1_bss_8B3A0;
 extern Obj_1_bss_8B3A0 lbl_1_bss_8B3A0;
 
-// lbl_1_bss_3BE0: .bss size 0x4, referenced by 77 functions, shape {'object': 255, 'pointer': 56}
+// lbl_1_bss_3BE0: .bss size 0x4, referenced by 77 functions, shape {'object': 259, 'pointer': 61}
 typedef struct {
     u32 unk_0;  // 7 loads, 0 stores
     f32 unk_4;  // 1 loads, 0 stores
@@ -430,7 +430,7 @@ typedef struct {
     u8 pad_10[0x4];
     u32 unk_14;  // 2 loads, 1 stores
     u32 unk_18;  // 9 loads, 0 stores
-    u32 unk_1C;  // 10 loads, 0 stores
+    u32 unk_1C;  // 11 loads, 1 stores
     u8 pad_20[0x4];
     u32 unk_24;  // 2 loads, 1 stores
     u8 pad_28[0x4];
@@ -442,12 +442,12 @@ typedef struct {
     u32 unk_48;  // 22 loads, 0 stores
     u32 unk_4C;  // 1 loads, 0 stores
     u32 unk_50;  // 1 loads, 0 stores
-    u32 unk_54;  // 39 loads, 0 stores
+    u32 unk_54;  // 40 loads, 1 stores
     u8 pad_58[0x4];
     u32 unk_5C;  // 1 loads, 0 stores
     u32 unk_60;  // 1 loads, 1 stores
     u32 unk_64;  // 3 loads, 0 stores
-    u32 unk_68;  // 5 loads, 1 stores
+    u32 unk_68;  // 6 loads, 1 stores
     u32 unk_6C;  // 1 loads, 0 stores
     u32 unk_70;  // 2 loads, 1 stores
     u32 unk_74;  // 1 loads, 0 stores
@@ -480,9 +480,9 @@ typedef struct {
 } Obj_1_bss_3BE0_Target;
 extern Obj_1_bss_3BE0_Target *lbl_1_bss_3BE0;
 
-// lbl_1_bss_9F8: .bss size 0x50, referenced by 67 functions, shape {'object': 301}
+// lbl_1_bss_9F8: .bss size 0x50, referenced by 67 functions, shape {'object': 305}
 typedef struct {
-    u16 unk_0;  // 22 loads, 0 stores
+    u16 unk_0;  // 25 loads, 0 stores
     u16 unk_2;  // 35 loads, 0 stores
     u8 pad_4[0x4];
     u16 unk_8;  // 108 loads, 0 stores
@@ -490,49 +490,8 @@ typedef struct {
     u8 pad_C[0x4];
     u16 unk_10;  // 56 loads, 0 stores
     u16 unk_12;  // 53 loads, 0 stores
-    u8 pad_14[0x3C];
 } Obj_1_bss_9F8;
-extern Obj_1_bss_9F8 lbl_1_bss_9F8;
-
-// lbl_1_bss_7F0C0: .bss size 0x5360, referenced by 66 functions, shape {'object': 191}
-typedef struct {
-    u64 unk_0;  // 4 loads, 1 stores
-    u64 unk_8;  // 2 loads, 1 stores
-    u64 unk_10;  // 2 loads, 1 stores
-    u64 unk_18;  // 3 loads, 1 stores
-    u64 unk_20;  // 3 loads, 1 stores
-    u64 unk_28;  // 3 loads, 1 stores
-    u8 pad_30[0x18];
-    u64 unk_48;  // 3 loads, 3 stores
-    u64 unk_50;  // 3 loads, 3 stores
-    u64 unk_58;  // 3 loads, 3 stores
-    u8 pad_60[0x4];
-    u16 unk_64;  // 2 loads, 2 stores
-    u16 unk_66;  // 2 loads, 2 stores
-    u16 unk_68;  // 2 loads, 2 stores
-    u16 unk_6A;  // 3 loads, 3 stores
-    u8 pad_6C[0x8C];
-    u32 unk_F8;  // 4 loads, 2 stores
-    u32 unk_FC;  // 2 loads, 0 stores
-    u32 unk_100;  // 12 loads, 12 stores
-    u32 unk_104;  // 5 loads, 2 stores
-    u32 unk_108;  // 2 loads, 0 stores
-    u32 unk_10C;  // 2 loads, 0 stores
-    u32 unk_110;  // 12 loads, 9 stores
-    u32 unk_114;  // 6 loads, 3 stores
-    u8 pad_118[0x120];
-    u32 unk_238;  // 2 loads, 0 stores
-    u32 unk_23C;  // 2 loads, 0 stores
-    u32 unk_240;  // 2 loads, 0 stores
-    u32 unk_244;  // 2 loads, 0 stores
-    u32 unk_248;  // 2 loads, 0 stores
-    u32 unk_24C;  // 2 loads, 0 stores
-    u32 unk_250;  // 2 loads, 0 stores
-    u32 unk_254;  // 2 loads, 0 stores
-    u16 unk_258;  // 2 loads, 0 stores
-    u8 pad_25A[0x5106];
-} Obj_1_bss_7F0C0;
-extern Obj_1_bss_7F0C0 lbl_1_bss_7F0C0;
+extern Obj_1_bss_9F8 lbl_1_bss_9F8[4];
 
 // lbl_1_bss_6D838: .bss size 0x4, referenced by 66 functions, shape {'object': 72, 'pointer': 33}
 typedef struct {
@@ -586,7 +545,47 @@ typedef struct {
 } Obj_1_bss_6D838_Target;
 extern Obj_1_bss_6D838_Target *lbl_1_bss_6D838;  // array of 0x620-byte records
 
-// lbl_1_bss_3C00: .bss size 0x4, referenced by 58 functions, shape {'object': 2442}
+// lbl_1_bss_7F0C0: .bss size 0x5360, referenced by 66 functions, shape {'object': 191}
+typedef struct {
+    u64 unk_0;  // 4 loads, 1 stores
+    u64 unk_8;  // 2 loads, 1 stores
+    u64 unk_10;  // 2 loads, 1 stores
+    u64 unk_18;  // 3 loads, 1 stores
+    u64 unk_20;  // 3 loads, 1 stores
+    u64 unk_28;  // 3 loads, 1 stores
+    u8 pad_30[0x18];
+    u64 unk_48;  // 3 loads, 3 stores
+    u64 unk_50;  // 3 loads, 3 stores
+    u64 unk_58;  // 3 loads, 3 stores
+    u8 pad_60[0x4];
+    u16 unk_64;  // 2 loads, 2 stores
+    u16 unk_66;  // 2 loads, 2 stores
+    u16 unk_68;  // 2 loads, 2 stores
+    u16 unk_6A;  // 3 loads, 3 stores
+    u8 pad_6C[0x8C];
+    u32 unk_F8;  // 4 loads, 2 stores
+    u32 unk_FC;  // 2 loads, 0 stores
+    u32 unk_100;  // 12 loads, 12 stores
+    u32 unk_104;  // 5 loads, 2 stores
+    u32 unk_108;  // 2 loads, 0 stores
+    u32 unk_10C;  // 2 loads, 0 stores
+    u32 unk_110;  // 12 loads, 9 stores
+    u32 unk_114;  // 6 loads, 3 stores
+    u8 pad_118[0x120];
+    u32 unk_238;  // 2 loads, 0 stores
+    u32 unk_23C;  // 2 loads, 0 stores
+    u32 unk_240;  // 2 loads, 0 stores
+    u32 unk_244;  // 2 loads, 0 stores
+    u32 unk_248;  // 2 loads, 0 stores
+    u32 unk_24C;  // 2 loads, 0 stores
+    u32 unk_250;  // 2 loads, 0 stores
+    u32 unk_254;  // 2 loads, 0 stores
+    u16 unk_258;  // 2 loads, 0 stores
+    u8 pad_25A[0x5106];
+} Obj_1_bss_7F0C0;
+extern Obj_1_bss_7F0C0 lbl_1_bss_7F0C0;
+
+// lbl_1_bss_3C00: .bss size 0x1, referenced by 58 functions, shape {'object': 2443}
 extern u8 lbl_1_bss_3C00;
 
 // lbl_1_bss_38458: .bss size 0x4, referenced by 43 functions, shape {'object': 62, 'pointer': 9}
@@ -620,12 +619,12 @@ typedef struct {
 } Obj_1_bss_F68_Target;
 extern Obj_1_bss_F68_Target *lbl_1_bss_F68;
 
-// lbl_1_data_1D628: .data size 0x4, referenced by 41 functions, shape {'object': 185}
+// lbl_1_data_1D628: .data size 0x4, referenced by 41 functions, shape {'object': 189}
 extern u32 lbl_1_data_1D628;
 
-// lbl_1_bss_4B9CC: .bss size 0x5C, referenced by 38 functions, shape {'object': 236}
+// lbl_1_bss_4B9CC: .bss size 0x5C, referenced by 38 functions, shape {'object': 237}
 typedef struct {
-    f32 unk_0;  // 2 loads, 9 stores
+    f32 unk_0;  // 2 loads, 10 stores
     f32 unk_4;  // 3 loads, 8 stores
     f32 unk_8;  // 2 loads, 7 stores
     s16 unk_C;  // 9 loads, 7 stores
@@ -663,7 +662,7 @@ extern Obj_1_bss_4B9CC lbl_1_bss_4B9CC;
 // lbl_1_bss_6EA98: .bss size 0x4, referenced by 33 functions, shape {'object': 584}
 extern u32 lbl_1_bss_6EA98;
 
-// lbl_1_bss_716C0: .bss size 0x8, referenced by 32 functions, shape {'object': 780}
+// lbl_1_bss_716C0: .bss size 0x1, referenced by 32 functions, shape {'object': 780}
 extern u8 lbl_1_bss_716C0;
 
 // lbl_1_data_3FFBC: .data size 0x188, referenced by 31 functions, shape {'object': 114}
@@ -676,28 +675,34 @@ typedef struct {
 } Obj_1_bss_7B180;
 extern Obj_1_bss_7B180 lbl_1_bss_7B180;
 
-// lbl_1_data_3D544: .data size 0x10, referenced by 26 functions, shape {'object': 9}
+// lbl_1_data_40530: .data size 0xC, referenced by 26 functions, shape {}
+extern char lbl_1_data_40530[0xC];  // 'accessory.c'
+
+// lbl_1_data_3D544: .data size 0x10, referenced by 26 functions, shape {'object': 42}
 typedef struct {
-    u32 unk_0;  // 4 loads, 2 stores
+    u32 unk_0;  // 4 loads, 4 stores
     u8 pad_4[0x4];
     u8 unk_8;  // 1 loads, 0 stores
     u8 pad_9[0x7];
 } Obj_1_data_3D544;
 extern Obj_1_data_3D544 lbl_1_data_3D544;
 
-// lbl_1_data_40530: .data size 0x6C, referenced by 26 functions, shape {}
-typedef struct {
-    u8 unk_0;  // no field accesses recovered
-    u8 pad_0[0x6C];
-} Obj_1_data_40530;
-extern Obj_1_data_40530 lbl_1_data_40530;
-
 // lbl_1_data_35AC8: .data size 0x4, referenced by 25 functions, shape {'object': 108}
 extern u32 lbl_1_data_35AC8;
 
-// lbl_1_bss_6C7A4: .bss size 0x28, referenced by 23 functions, shape {'object': 83}
+// lbl_1_bss_6EAB4: .bss size 0x1C, referenced by 24 functions, shape {'object': 69}
 typedef struct {
-    u32 unk_0;  // 5 loads, 0 stores
+    u32 unk_0;  // 43 loads, 26 stores
+    u8 pad_4[0x18];
+} Obj_1_bss_6EAB4;
+extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
+
+// lbl_1_bss_6D820: .bss size 0x1, referenced by 23 functions, shape {'object': 283}
+extern u8 lbl_1_bss_6D820;
+
+// lbl_1_bss_6C7A4: .bss size 0x28, referenced by 23 functions, shape {'object': 84}
+typedef struct {
+    u32 unk_0;  // 5 loads, 1 stores
     u8 unk_4;  // 5 loads, 2 stores
     u8 unk_5;  // 0 loads, 1 stores
     u8 unk_6;  // 0 loads, 1 stores
@@ -721,9 +726,6 @@ typedef struct {
     u32 unk_24;  // 6 loads, 1 stores
 } Obj_1_bss_6C7A4;
 extern Obj_1_bss_6C7A4 lbl_1_bss_6C7A4;
-
-// lbl_1_bss_6D820: .bss size 0x4, referenced by 23 functions, shape {'object': 283}
-extern u8 lbl_1_bss_6D820;
 
 // lbl_1_bss_7EFD8: .bss size 0x44, referenced by 22 functions, shape {'object': 121}
 // object reached through lbl_1_bss_7EFD8.unk_40
@@ -768,19 +770,14 @@ typedef struct {
 } Obj_1_bss_7EFD8;
 extern Obj_1_bss_7EFD8 lbl_1_bss_7EFD8;
 
-// lbl_1_bss_6EAB4: .bss size 0x12, referenced by 21 functions, shape {'object': 53}
-typedef struct {
-    u32 unk_0;  // 27 loads, 26 stores
-    u8 pad_4[0xE];
-} Obj_1_bss_6EAB4;
-extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
+// lbl_1_data_5730: .data size 0x9, referenced by 21 functions, shape {'object': 98}
+extern char lbl_1_data_5730[0x9];  // 'OVERTAKE'
 
-// lbl_1_data_5730: .data size 0xC, referenced by 21 functions, shape {'object': 98}
-typedef struct {
-    u8 unk_0;  // no field accesses recovered
-    u8 pad_0[0xC];
-} Obj_1_data_5730;
-extern Obj_1_data_5730 lbl_1_data_5730;
+// lbl_1_data_3C7B8: .data size 0xA, referenced by 21 functions, shape {'object': 52}
+extern char lbl_1_data_3C7B8[0xA];  // 'memcard.c'
+
+// lbl_1_bss_84420: .bss size 0x8, referenced by 21 functions, shape {'object': 32, 'pointer': 10}
+extern uptr lbl_1_bss_84420;
 
 // lbl_1_bss_4C688: .bss size 0x2000, referenced by 21 functions, shape {'object': 39}
 typedef struct {
@@ -807,15 +804,5 @@ typedef struct {
     u8 pad_384[0x1C7C];
 } Obj_1_bss_4C688;
 extern Obj_1_bss_4C688 lbl_1_bss_4C688;
-
-// lbl_1_data_3C7B8: .data size 0xA, referenced by 21 functions, shape {'object': 52}
-typedef struct {
-    u8 unk_0;  // no field accesses recovered
-    u8 pad_0[0xA];
-} Obj_1_data_3C7B8;
-extern Obj_1_data_3C7B8 lbl_1_data_3C7B8;
-
-// lbl_1_bss_84420: .bss size 0x8, referenced by 21 functions, shape {'object': 32, 'pointer': 10}
-extern u32 lbl_1_bss_84420;
 
 #endif  // REL_MAIN_REL_GLOBALS_H

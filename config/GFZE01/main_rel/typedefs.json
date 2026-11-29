@@ -11,6 +11,14 @@
  "lbl_1_bss_10D8": {
   "self": "CameraParameters"
  },
+ "lbl_1_bss_9F8": {
+  "array": {
+   "dims": [
+    4
+   ],
+   "size": 20
+  }
+ },
  "lbl_1_bss_8B3A0": {
   "arrays": {
    "100": {

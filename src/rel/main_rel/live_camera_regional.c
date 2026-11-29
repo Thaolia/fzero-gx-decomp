@@ -166,10 +166,10 @@ void fn_1_11C08(fn_1_11C08_Camera *cam) {
     u32 buf;
 
     if (cam->unk_0 == 3 && fn_1_40BB4() == 0) {
-        if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+        if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
             cam->unk_14++;
         }
-        if (lbl_1_bss_9F8.unk_A & 1) {
+        if (lbl_1_bss_9F8[0].unk_A & 1) {
             cam->unk_14--;
         }
         if (cam->unk_14 > 8) {
@@ -264,10 +264,10 @@ void fn_1_11544(LiveCam *cam) {
     f32 *const lc = &mathutilData->mtxA[0][0];
 
     if (cam->unk_0 == 3 && fn_1_40BB4() == 0) {
-        if ((lbl_1_bss_9F8.unk_A >> 1) & 1) {
+        if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
             cam->unk_14++;
         }
-        if (lbl_1_bss_9F8.unk_A & 1) {
+        if (lbl_1_bss_9F8[0].unk_A & 1) {
             cam->unk_14--;
         }
         if (cam->unk_14 > 5) {

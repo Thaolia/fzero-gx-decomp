@@ -101,7 +101,7 @@ void fn_1_157820(void) {
         }
 
         index = lbl_1_bss_8B3A0.unk_9E;
-        if (((*(&lbl_1_bss_9F8.unk_8 + index * 10) >> 8) & 1) ||
+        if (((*(&lbl_1_bss_9F8[0].unk_8 + index * 10) >> 8) & 1) ||
             lbl_1_bss_8F580 == 0) {
             lbl_1_bss_8F578 = 0;
         }
