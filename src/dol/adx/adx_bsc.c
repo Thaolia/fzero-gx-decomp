@@ -289,15 +289,15 @@ void fn_80044E7C(AdxBasicDecoder *arg0) {
     if (v0 == 0) {
         fn_80044EF8(arg0);
     } else if (v0 == 10) {
-        fn_800433A4((u32)arg0);
+        fn_800433A4((uptr)arg0);
     } else if (v0 == 2) {
-        ADXB_ExecOneSpsd((u32)arg0);
+        ADXB_ExecOneSpsd((uptr)arg0);
     } else if (v0 == 3) {
-        fn_8004342C((u32)arg0);
+        fn_8004342C((uptr)arg0);
     } else if (v0 == 4) {
-        fn_80043FA4((u32)arg0);
+        fn_80043FA4((uptr)arg0);
     } else if (v0 == 1) {
-        fn_8004251C((u32)arg0);
+        fn_8004251C((uptr)arg0);
     }
 }
 

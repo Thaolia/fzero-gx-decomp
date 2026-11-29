@@ -260,7 +260,7 @@ void fn_3_1338C(void) {
             fn_1_46B4(lbl_801A6410, v, "emblem.c", 0xd6);
         }
     }
-    fn_1_46B4(lbl_801A6410, (u32)lbl_3_bss_A176C, "emblem.c", 0xd8);
+    fn_1_46B4(lbl_801A6410, (uptr)lbl_3_bss_A176C, "emblem.c", 0xd8);
     fn_1_48140(0x86);
 }
 /* fzgx:end fn_3_1338C */
@@ -659,12 +659,12 @@ void fn_3_142C4(void) {
     }
 
     if (lbl_3_bss_A1774 != 0) {
-        fn_1_46B4(lbl_801A6410, (u32)lbl_3_bss_A1774, "emblem.c", 0x32e);
+        fn_1_46B4(lbl_801A6410, (uptr)lbl_3_bss_A1774, "emblem.c", 0x32e);
         lbl_3_bss_A1774 = 0;
     }
 
     if (lbl_3_bss_A1770 != 0) {
-        fn_1_46B4(lbl_801A6410, (u32)lbl_3_bss_A1770, "emblem.c", 0x334);
+        fn_1_46B4(lbl_801A6410, (uptr)lbl_3_bss_A1770, "emblem.c", 0x334);
         lbl_3_bss_A1770 = 0;
     }
 }

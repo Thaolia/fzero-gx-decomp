@@ -249,7 +249,7 @@ u32 n2;
 s32 e;
 p = arg0;
 if (lbl_4_bss_5684 != 0) {
-fn_1_46B4(lbl_801A6410, (u32)p, "name_entry.c", 0xFB);
+fn_1_46B4(lbl_801A6410, (uptr)p, "name_entry.c", 0xFB);
 fn_1_4060();
 return;
 }
@@ -362,7 +362,7 @@ fn_1_4955C(1.6666666f, 1.6666666f);
 break;
 case 4:
 if (p->unk_1 == 0) {
-fn_1_46B4(lbl_801A6410, (u32)p, "name_entry.c", 0x169);
+fn_1_46B4(lbl_801A6410, (uptr)p, "name_entry.c", 0x169);
 fn_1_4060();
 return;
 }
@@ -407,12 +407,12 @@ static f32 name_entry_glyph_size(s32 index) {
 #pragma opt_loop_invariants off
 void fn_4_B528(u32 arg0) {
 u8 *p_lbl_1_rodata_26F8;
-u32 v0;
-s32 v1;
-s32 v2;
+uptr v0;
+sptr v1;
+sptr v2;
 s32 state_value;
 s32 cursor_next;
-s32 v3;
+sptr v3;
 u32 v4;
 f32 v5;
 f64 v6;
@@ -442,14 +442,14 @@ Sig_fn_800081C8_Color loc_10;
 Sig_fn_800081C8_Color loc_C;
 u32 loc_8;
 
-u32 lab_t0;
-u32 lab_t1;
+uptr lab_t0;
+uptr lab_t1;
 fn_800793D4((void *)lbl_801A63D0, 0, 1024);
 v0 = lbl_801A63D0;
 if (lbl_4_bss_5684 != 0) {
 v2 = arg0;
-v1 = (u32)&lbl_801A6410;
-v3 = (s32)"name_entry.c";
+v1 = (uptr)&lbl_801A6410;
+v3 = (sptr)"name_entry.c";
 v1 = *(u32 *)(v1);
 v4 = 465;
 fn_1_46B4(v1, v2, (const char *)v3, v4);
@@ -467,31 +467,31 @@ v19 = v8->cursor;
 v3 = (v19 - 10);
 v1 = (v19 + 11);
 if (v3 >= 0 && (s32)(v19 + 11) <= v8->length) {
-v2 = ((u32)v8->chars);
+v2 = ((uptr)v8->chars);
 v1 = v0;
 v9 = (v3 << 1);
 v3 = 42;
 { s32 __reg_value_v2 = (v2 + v9); v2 = __reg_value_v2; }
-v1 = (u32)strncpy((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 } else if (v19 < 10) {
 v10 = v19 - 10;
 v10 = v8->length + v10;
 if (v10 < 0) {
-v2 = ((u32)v8->chars);
+v2 = ((uptr)v8->chars);
 v1 = v0;
 { s32 __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = strcpy((void *)lab_t0, (const void *)lab_t1);
-{ s32 __reg_value_v2 = (u32)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
 v1 = v0;
-v1 = (u32)strcat((char *)v1, (const char *)v2);
-{ s32 __reg_value_v2 = (u32)v8->chars; v2 = __reg_value_v2; }
+v1 = (uptr)strcat((char *)v1, (const char *)v2);
+{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
 v1 = v0;
 v3 = ((v10 + 10) << 1);
-v1 = (u32)strncat((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = ((u32)v8->chars);
+v2 = ((uptr)v8->chars);
 v1 = v0;
 { s32 __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
@@ -500,22 +500,22 @@ v1 = strcpy((void *)lab_t0, (const void *)lab_t1);
 v1 = v8->cursor;
 v10 = (v1 + 11);
 if (v10 > v8->length) {
-v2 = ((u32)v8->chars);
+v2 = ((uptr)v8->chars);
 v1 = v0;
-v1 = (u32)strcat((char *)v1, (const char *)v2);
+v1 = (uptr)strcat((char *)v1, (const char *)v2);
 v1 = v0;
-{ s32 __reg_value_v2 = (u32)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
 v3 = ((v10 - v8->length) << 1);
-v1 = (u32)strncat((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = ((u32)v8->chars);
+v2 = ((uptr)v8->chars);
 v1 = v0;
 v3 = (v10 << 1);
-v1 = (u32)strncat((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
 }
 } else {
-v2 = ((u32)v8->chars);
+v2 = ((uptr)v8->chars);
 v1 = v0;
 { s32 __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
@@ -525,33 +525,33 @@ v1 = strcpy((void *)lab_t0, (const void *)lab_t1);
 v1 = v0;
 v3 = v8->length;
 v12 = (v2 + 11);
-{ s32 __reg_value_v2 = (u32)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
 v3 = ((v12 - v3) << 1);
-v1 = (u32)strncat((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
 v2 = (*(u8 *)(arg0));
-v1 = (u32)lbl_4_bss_5680;
+v1 = (uptr)lbl_4_bss_5680;
 if ((u32)v2 == *(u8 *)(v1 + 13)) {
 u32 b14;
 v2 = ((v0 + 6));
-v1 = (u32)&lbl_801A63D0;
+v1 = (uptr)&lbl_801A63D0;
 v3 = 14;
 v1 = *(u32 *)(v1);
 v10 = (v1 + 44);
 b14 = (v1 + 88);
 v1 = v10;
-v1 = (u32)strncpy((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 v1 = b14;
 { s32 __reg_value_v2 = (v0 + 22); v2 = __reg_value_v2; }
 v3 = 14;
-v1 = (u32)strncpy((char *)v1, (const char *)v2, v3);
+v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 v1 = v0;
 v3 = v10;
 v4 = b14;
-{ s32 __reg_value_v2 = (s32)"%s\201@\201@\201@%s"; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (sptr)"%s\201@\201@\201@%s"; v2 = __reg_value_v2; }
 v1 = sprintf((char *)v1, (const char *)v2, v3, v4);
 }
-v1 = (u32)lbl_4_bss_5680;
+v1 = (uptr)lbl_4_bss_5680;
 v1 = *(u8 *)(v1 + 13);
 v1 = (*(u8 *)(arg0) - v1);
 if (v1 < 0) {
@@ -616,9 +616,9 @@ v1 = v3 > 0;
 *(u8 *)((u8 *)arg0 + 1) += v1;
 }
 v1 = v0;
-v2 = (s32)"\201\350";
+v2 = (sptr)"\201\350";
 *(u8 *)((u8 *)arg0 + 2) = v8->cursor;
-v1 = (u32)strstr((u8 *)v1, (const u8 *)v2);
+v1 = (uptr)strstr((u8 *)v1, (const u8 *)v2);
 p_lbl_1_rodata_26F8 = lbl_1_rodata_26F8;
 v15 = 0x10000 - 28914;
 v20 = (u8 *)v1;
@@ -632,9 +632,9 @@ v1 = (u32)state_value >> 31;
 v1 = v1 + state_value;
 state_value = (u32)v3 >> 2;
 v1 >>= 1;
-v3 = (u32)&loc_14;
+v3 = (uptr)&loc_14;
 v2 = v1 - state_value;
-state_value = (u32)p_lbl_1_rodata_26F8 - 4;
+state_value = (uptr)p_lbl_1_rodata_26F8 - 4;
 for (v21 = 11; v21 != 0; v21--) {
 v1 = *(u32 *)(state_value + 4);
 v22 = *(u32 *)(state_value + 8);
@@ -958,7 +958,7 @@ rp = fn_1_45D0 (lbl_801A6410, 0x12, "name_entry.c", 0xd4);
 *(MenuColor *)((u8 *)rp + 0xd) = v68;
 *(u8 *)((u8 *)rp + 0xc) = cnt;
 fn_1_435C(lbl_4_bss_5680->unk_8);
-fn_1_3F8C("name_entry_fixed_letter", (u32)fn_4_ADF4, (u32)rp, 0xb);
+fn_1_3F8C("name_entry_fixed_letter", (uptr)fn_4_ADF4, (uptr)rp, 0xb);
 }
 if (flB != 0) {
 lbl_4_bss_5680->unk_20 |= ((u32)0x80000000 >> cnt);
@@ -1292,7 +1292,7 @@ static inline void name_entry_add_letter(u8 index, const u8 *ch, MenuColor color
     e->unk_3 = ch[1];
     *(MenuColor *)&e->unk_D = color;
     e->unk_C = index;
-    fn_1_3F8C("name_entry_fixed_letter", (u32)fn_4_ADF4, (u32)e, 0xB);
+    fn_1_3F8C("name_entry_fixed_letter", (uptr)fn_4_ADF4, (uptr)e, 0xB);
 }
 
 /* Gives an empty name the default name and creates its letter objects. */
@@ -1333,7 +1333,7 @@ fn_800793D4(lbl_4_bss_5680, 0, 0x40);
 lbl_4_bss_5680->unk_4 = arg0;
 lbl_4_bss_5680->unk_8 = arg1;
 fn_1_435C(arg0);
-lbl_4_bss_5680->unk_18 = fn_1_3F8C("name_entry_main", (u32)fn_4_BC04, 0, 0xa);
+lbl_4_bss_5680->unk_18 = fn_1_3F8C("name_entry_main", (uptr)fn_4_BC04, 0, 0xa);
 fn_1_47F74(0x8f);
 if (lbl_1_bss_960 != 1) {
 fn_1_47F74(0x9a);
@@ -1341,12 +1341,12 @@ fn_1_47F74(0x9e);
 fn_1_411A4(1);
 }
 fn_1_435C(arg1);
-lbl_4_bss_5680->unk_1C = fn_1_3F8C("name_entry_disp_main", (u32)fn_4_C768, 0, 0xa);
+lbl_4_bss_5680->unk_1C = fn_1_3F8C("name_entry_disp_main", (uptr)fn_4_C768, 0, 0xa);
 if (lbl_801A66B4 == 5) {
-lbl_4_bss_5680->unk_3C = (u32)lbl_4_data_2F78;
+lbl_4_bss_5680->unk_3C = (uptr)lbl_4_data_2F78;
 lbl_4_bss_5680->unk_3B = 4;
 } else {
-lbl_4_bss_5680->unk_3C = (u32)lbl_4_data_2FC8;
+lbl_4_bss_5680->unk_3C = (uptr)lbl_4_data_2FC8;
 lbl_4_bss_5680->unk_3B = 4;
 }
 i = 0;
@@ -1372,7 +1372,7 @@ n->unk_4 = 0x54;
 n->unk_8.f = name_entry_glyph_size(1);
 break;
 }
-fn_1_3F8C("name_entry_line", (u32)fn_4_B528, (u32)n, 0xb);
+fn_1_3F8C("name_entry_line", (uptr)fn_4_B528, (uptr)n, 0xb);
 i++;
 }
 lbl_4_bss_5680->unk_C = arg2;
@@ -1425,7 +1425,7 @@ s32 fn_4_D420(void) {
         lbl_4_bss_5680->unk_0 &= ~0x20000000;
         lbl_4_bss_5680->unk_0 &= ~0x10000000;
         lbl_4_bss_5680->unk_0 |= 0x80000000;
-        if (fn_1_14CEB8((u32)lbl_4_bss_5680->name) != 0) {
+        if (fn_1_14CEB8((uptr)lbl_4_bss_5680->name) != 0) {
             bit = 0;
             lbl_4_bss_5680->unk_0 |= 0x40000000;
             while (lbl_4_bss_5680->name[bit * 2] != 0) {
@@ -1460,7 +1460,7 @@ void fn_4_D760(void) {
 
     fn_1_435C(lbl_4_bss_5680->unk_8);
     fn_1_426C(lbl_4_bss_5680->unk_1C);
-    fn_1_46B4(lbl_801A6410, (u32)lbl_4_bss_5680, "name_entry.c", 1378);
+    fn_1_46B4(lbl_801A6410, (uptr)lbl_4_bss_5680, "name_entry.c", 1378);
     lbl_4_bss_5680 = 0;
 }
 /* fzgx:end fn_4_D760 */

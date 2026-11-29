@@ -36,7 +36,7 @@ struct fn_80046804_Arg2 {
 
 
 s32 fn_80046804(u32 arg0, u32 arg1, struct fn_80046804_Arg2 *arg2) {
-    u32 v0;
+    uptr v0;
     s16 v1;
     v0 = arg0;
     if ((s32)arg1 < 16) {
@@ -130,7 +130,7 @@ int fn_8004683C(u8 *buffer, int buffer_len, int *ainf_len, u8 ainf[16],
     }
     ainf_offset = version == 4 ? 0x20 : 0x14;
     {
-        u8 *q = (u8 *)(ainf_offset + (u32)base);
+        u8 *q = (u8 *)(ainf_offset + (uptr)base);
         tag = (((q)[4]) << 24) | (((q)[5]) << 16) | (((q)[6]) << 8) | ((q)[7]);
     }
     if (tag != 0x41494E46) {
@@ -261,7 +261,7 @@ struct fn_80046B90_Arg3 {
 
 
 s32 fn_80046B90(u32 arg0, u32 arg1, struct fn_80046B90_Arg2 *arg2, struct fn_80046B90_Arg3 *arg3) {
-    u32 v0;
+    uptr v0;
     u8 v1;
     v0 = arg0;
     if ((s32)arg1 < 20) {
@@ -290,7 +290,7 @@ struct fn_80046BE0_Arg2 {
 
 
 s32 fn_80046BE0(u32 arg0, u32 arg1, struct fn_80046BE0_Arg2 *arg2) {
-    u32 v0;
+    uptr v0;
     u16 v1;
     v0 = arg0;
     if ((s32)arg1 < 18) {

@@ -51,7 +51,7 @@ void fn_1_412A0(u32 index);
 /* fzgx:begin fn_1_40F54 */
 // Initializes the related game state with the standard allocation size.
 void fn_1_40F54(void *arg0) {
-    fn_1_48B0((u32)arg0, 0x20);
+    fn_1_48B0((uptr)arg0, 0x20);
 }
 /* fzgx:end fn_1_40F54 */
 
@@ -65,10 +65,10 @@ void fn_1_40F78(void) {
         lbl_1_bss_38454 = 0;
         return;
     }
-    previous = fn_80070DE0((u32)fn_1_40F54);
+    previous = fn_80070DE0((uptr)fn_1_40F54);
     decoded_data = fn_1_D3884("init/common.tpl");
-    lbl_1_bss_38450 = (u32)decoded_data;
-    lbl_1_bss_38454 = (u32)fn_1_D358C("init/common.gma", decoded_data);
+    lbl_1_bss_38450 = (uptr)decoded_data;
+    lbl_1_bss_38454 = (uptr)fn_1_D358C("init/common.gma", decoded_data);
     fn_80070DE0(previous);
 }
 /* fzgx:end fn_1_40F78 */
@@ -86,7 +86,7 @@ void fn_1_41048(void) {
     void *value;
     if (lbl_1_bss_38458 == 0) {
         value = fn_1_D3884("init/efcmdl.tpl");
-        lbl_1_bss_3845C = (u32)value;
+        lbl_1_bss_3845C = (uptr)value;
         lbl_1_bss_38458 = (Obj_1_bss_38458_Target *)fn_1_D358C("init/efcmdl.gma", value);
     }
 }
@@ -142,7 +142,7 @@ void fn_1_411D4(u32 index, char *name) {
         lbl_1_bss_3847C[index] = entry;
         sprintf(tpl_path, "%s.tpl", name);
         lbl_1_bss_38498[index] = fn_1_D3884(tpl_path);
-        lbl_1_bss_38460[index] = (u32)fn_1_D358C(gma_path, lbl_1_bss_38498[index]);
+        lbl_1_bss_38460[index] = (uptr)fn_1_D358C(gma_path, lbl_1_bss_38498[index]);
     }
 }
 /* fzgx:end fn_1_411D4 */
@@ -172,7 +172,7 @@ void fn_1_41328(RelocData *data) {
     }
 
     for (i = 0; i <= count; i++) {
-        values[i] += (u32)data;
+        values[i] += (uptr)data;
     }
 
     data->count |= ((u32)1 << 31);

@@ -2260,8 +2260,8 @@ s32 fn_14_4008(void) {
     f32 y;
     f32 x;
     f32 scale;
-    s32 sel0;
-    s32 sel1;
+    sptr sel0;
+    sptr sel1;
     /* WARNING: compiler-diff device, not original code (one-member carriers: retail copies the loop index from the zero count) */
     struct { s16 value; } selected;
     struct { s16 value; } i;
@@ -3592,11 +3592,11 @@ void fn_14_80B4(void) {
     fn_1_12C000(lbl_14_bss_834C, lbl_14_bss_162);
     fn_1_12C000(lbl_14_bss_91F4, 1);
     fn_1_12C000(lbl_14_bss_9258, 1);
-    fn_1_46B4(lbl_801A6410.unk_0, (s32)lbl_14_bss_8350, "pilotpoint.c", 0x90C);
-    fn_1_46B4(lbl_801A6410.unk_0, (s32)lbl_14_bss_834C, "pilotpoint.c", 0x90E);
-    fn_1_46B4(lbl_801A6410.unk_0, (s32)lbl_14_bss_8348, "pilotpoint.c", 0x90F);
-    fn_1_46B4(lbl_801A6410.unk_0, (s32)lbl_14_bss_8340, "pilotpoint.c", 0x910);
-    fn_1_46B4(lbl_801A6410.unk_0, (s32)lbl_14_bss_8344, "pilotpoint.c", 0x911);
+    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8350, "pilotpoint.c", 0x90C);
+    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_834C, "pilotpoint.c", 0x90E);
+    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8348, "pilotpoint.c", 0x90F);
+    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8340, "pilotpoint.c", 0x910);
+    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8344, "pilotpoint.c", 0x911);
     fn_14_2AFC();
 }
 /* fzgx:end fn_14_80B4 */

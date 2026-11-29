@@ -91,14 +91,14 @@ void ADXAMP_Start(ADXAMP amp) {
 }
 
 u32 fn_800466D4(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1, t2;
     v0 = arg0;
     if (arg0 != 0) {
         t0 = fn_80046738();
         v0 = t0;
         v0 = arg0;
-        t1 = (u32)memset((void *)v0, 0, 48);
+        t1 = (uptr)memset((void *)v0, 0, 48);
         v0 = t1;
         t2 = fn_80046718(v0);
         v0 = t2;

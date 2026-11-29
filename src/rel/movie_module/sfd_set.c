@@ -12,7 +12,7 @@ extern int fn_12_2F1B4(u8 *base, int index);
 /* fzgx:begin fn_12_2D500 */
 
 s32 fn_12_2D500(u32 arg0, u32 arg1, u32 arg2) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1;
     t0 = ((u32)fn_12_24990(arg0, arg1, arg2));
     v0 = t0;
@@ -42,7 +42,7 @@ s32 fn_12_2D58C(u32 arg0, u32 arg1) {
     s32 t0;
     t0 = fn_12_24990(arg0);
     if (t0 != 0) {
-    return ((s32)fn_12_24A88( (u32)(void *)(0), 0xFF000000 + 281));
+    return ((s32)fn_12_24A88( (uptr)(void *)(0), 0xFF000000 + 281));
     }
     *(struct fn_12_2D58C_Copy64 *)((u8 *)arg1 + 0) = *(struct fn_12_2D58C_Copy64 *)((u8 *)arg0 + 2380);
     return 0;
@@ -121,7 +121,7 @@ int fn_12_2D888(u8 *base, int index, int value) {
     int allowed;
 
     if (base == 0) {
-        u32 entry;
+        uptr entry;
         int i;
         u8 **p;
         int offset;
@@ -129,7 +129,7 @@ int fn_12_2D888(u8 *base, int index, int value) {
         offset = index << 2;
         p = (u8 **)((u8 *)&lbl_12_bss_7C64 + 0x204);
         for (i = 0; i < 8; i++, p++) {
-            entry = (u32)*p;
+            entry = (uptr)*p;
             if (entry != 0) {
                 if (((6) == (index)) && value == 1 &&
                     fn_12_2F1B4((u8 *)entry, 3) == 0) {

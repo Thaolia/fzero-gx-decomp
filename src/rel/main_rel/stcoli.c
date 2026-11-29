@@ -471,10 +471,10 @@ static inline void adjust_sub54_anim(ColiSub54Anim **pAnim, ColiHeader *base) {
 
 static inline void adjust_sub54_ptrs(ColiSub54Ptrs **pPtrs, ColiHeader *base) {
     *pPtrs = OFFSET_TO_PTR(base, *pPtrs);
-    if ((*pPtrs)->unk_0 != NULL) (*pPtrs)->unk_0 = (void *)((u32)base + (u32)(*pPtrs)->unk_0);
-    if ((*pPtrs)->unk_4 != NULL) (*pPtrs)->unk_4 = (void *)((u32)base + (u32)(*pPtrs)->unk_4);
-    if ((*pPtrs)->unk_8 != NULL) (*pPtrs)->unk_8 = (void *)((u32)base + (u32)(*pPtrs)->unk_8);
-    if ((*pPtrs)->unk_C != NULL) (*pPtrs)->unk_C = (void *)((u32)base + (u32)(*pPtrs)->unk_C);
+    if ((*pPtrs)->unk_0 != NULL) (*pPtrs)->unk_0 = (void *)((uptr)base + (uptr)(*pPtrs)->unk_0);
+    if ((*pPtrs)->unk_4 != NULL) (*pPtrs)->unk_4 = (void *)((uptr)base + (uptr)(*pPtrs)->unk_4);
+    if ((*pPtrs)->unk_8 != NULL) (*pPtrs)->unk_8 = (void *)((uptr)base + (uptr)(*pPtrs)->unk_8);
+    if ((*pPtrs)->unk_C != NULL) (*pPtrs)->unk_C = (void *)((uptr)base + (uptr)(*pPtrs)->unk_C);
 }
 
 static inline void adjust_sub54_c(ColiSub54C **pC, ColiHeader *base) {
@@ -558,7 +558,7 @@ void fn_1_13B98(s32 course, s32 initModels) {
             RELOC(model->base);
             RELOC(model->unk_8);
             if (prev != model->unk_8) {
-                fn_1_13A28((struct Fn1_13A28 *)model->unk_8, (s32)lbl_1_bss_3BE0);
+                fn_1_13A28((struct Fn1_13A28 *)model->unk_8, (sptr)lbl_1_bss_3BE0);
             }
             prev = model->unk_8;
         }
@@ -623,11 +623,11 @@ void fn_1_13B98(s32 course, s32 initModels) {
     RELOC(lbl_1_bss_3BE0->unk_44);
     RELOC(lbl_1_bss_3BE0->rec24);
     for (i = 0; i < lbl_1_bss_3BE0->rec24Count; i++) {
-        lbl_1_bss_3BE0->rec24[i].unk_0 = (void *)((u32)lbl_1_bss_3BE0 + (u32)lbl_1_bss_3BE0->rec24[i].unk_0);
+        lbl_1_bss_3BE0->rec24[i].unk_0 = (void *)((uptr)lbl_1_bss_3BE0 + (uptr)lbl_1_bss_3BE0->rec24[i].unk_0);
     }
     RELOC(lbl_1_bss_3BE0->words);
     for (i = 0; i < lbl_1_bss_3BE0->wordCount; i++) {
-        lbl_1_bss_3BE0->words[i] = (void *)((u32)lbl_1_bss_3BE0 + (u32)lbl_1_bss_3BE0->words[i]);
+        lbl_1_bss_3BE0->words[i] = (void *)((uptr)lbl_1_bss_3BE0 + (uptr)lbl_1_bss_3BE0->words[i]);
     }
     if (lbl_1_bss_3BE0->unk_80 != NULL) {
         ColiAnim *anim;
@@ -777,7 +777,7 @@ void fn_1_14D5C(char *arg0, int arg1) {
 /* fzgx:begin fn_1_14DC4 */
 u32 fn_1_14DC4(void) {
     if (lbl_1_bss_3BE0 != 0) {
-        return (u32)lbl_1_bss_3BE0->unk_14;
+        return (uptr)lbl_1_bss_3BE0->unk_14;
     }
     return 0;
 }

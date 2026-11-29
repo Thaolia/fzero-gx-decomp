@@ -177,7 +177,7 @@ u32 fn_12_7E8(struct fn_12_7E8_Arg0 *arg0, struct fn_12_7E8_Arg1 *arg1, struct f
     if ((s32)arg0->unk_10 != 1) {
     arg1->unk_0 = 0;
     arg2->unk_0 = 0;
-    return (u32)arg0;
+    return (uptr)arg0;
     }
     arg1->unk_0 = arg0->unk_14;
     arg2->unk_0 = arg0->unk_18;
@@ -217,7 +217,7 @@ void fn_12_818(MovieModule_u4 *self, u32 arg1, u32 arg2) {
     if (SJ_SearchTag(&tag, lbl_12_rodata_50, lbl_12_rodata_58, &out) == 0) {
         fn_12_47C8(value, 0, 0);
     } else {
-        fn_12_47C8(value, (u32)out.data, (u32)out.len);
+        fn_12_47C8(value, (uptr)out.data, (u32)out.len);
     }
     self->state = 1;
 }

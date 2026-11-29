@@ -691,7 +691,7 @@ u32 arg2;
  arg1->fields.view_interface.interface->fields.view_get_chunk.get_chunk(arg1, 1, 0x7fffffff, &arg0->fields.view_chunk.chunk);
  v0 = *(u32 *)((u8 *)arg0 + 4808);
  v1 = (u8 *)(v0 & ~3);
- v2 = (v0 - (u32)v1) << 3;
+ v2 = (v0 - (uptr)v1) << 3;
  v5 = *(u32 *)v1;
  v6 = *(u32 *)(v1 + 4);
  v1 += 8;
@@ -752,14 +752,14 @@ u32 arg2;
   } else {
    v8 <<= 9;
   }
-  v0 = (u32)v1 + (((s32)v2 + 7) >> 3);
+  v0 = (uptr)v1 + (((s32)v2 + 7) >> 3);
   v19 = *(u32 *)((u8 *)arg0 + 4812);
   v18 = *(u32 *)((u8 *)arg0 + 4808);
   v20 = v0 - 8 - v18;
   if ((s32)v19 <= (s32)v20) return;
  }
  *(u32 *)((u8 *)arg0 + 4816) = v2 & 7;
- v20 = (u32)v1 + (((s32)(v2 - *(u32 *)((u8 *)arg0 + 4816)) + 7) >> 3);
+ v20 = (uptr)v1 + (((s32)(v2 - *(u32 *)((u8 *)arg0 + 4816)) + 7) >> 3);
  v18 = *(u32 *)((u8 *)arg0 + 4808);
  fn_800589BC( (MovieBits *)(Sig_fn_12_ABDC_SJCK *)(&arg0->fields.view_chunk.chunk),
  (s32)(v20 - 8 - v18), (MovieBits *)(Sig_fn_12_ABDC_SJCK *)(&arg0->fields.view_chunk.chunk), (void *)(Sig_fn_12_ABDC_SJCK *)(&chunk));
@@ -1660,34 +1660,34 @@ int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length) {
 /* picture-type dispatch tables, indexed [non-intra?][picture type]; the
  * whole cluster is addressed off one section base in retail */
 static const union { u32 w[5]; MovieFn const v[5]; } fzgx_pool_init_lbl_12_rodata_768 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, (u32)fn_12_9D08__fzgx_offset_0, (u32)fn_12_975C__fzgx_offset_0, (u32)fn_12_8F80__fzgx_offset_0, (u32)fn_12_8BD8__fzgx_offset_0
+    0x0, (uptr)fn_12_9D08__fzgx_offset_0, (uptr)fn_12_975C__fzgx_offset_0, (uptr)fn_12_8F80__fzgx_offset_0, (uptr)fn_12_8BD8__fzgx_offset_0
 }};
 static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_77C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, (u32)fn_12_11860__fzgx_offset_0, (u32)fn_12_11254__fzgx_offset_0, 0x0, 0x0, 0x0, (u32)fn_12_7940__fzgx_offset_0,
-    (u32)fn_12_78C0__fzgx_offset_0, 0x0
+    0x0, 0x0, (uptr)fn_12_11860__fzgx_offset_0, (uptr)fn_12_11254__fzgx_offset_0, 0x0, 0x0, 0x0, (uptr)fn_12_7940__fzgx_offset_0,
+    (uptr)fn_12_78C0__fzgx_offset_0, 0x0
 }};
 static const union { u32 w[2]; MovieFn const v[2]; } fzgx_pool_init_lbl_12_rodata_7A4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    (u32)fn_12_11204__fzgx_offset_0, (u32)fn_12_7870__fzgx_offset_0
+    (uptr)fn_12_11204__fzgx_offset_0, (uptr)fn_12_7870__fzgx_offset_0
 }};
 static const union { u32 w[2]; MovieFn const v[2]; } fzgx_pool_init_lbl_12_rodata_7AC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    (u32)fn_12_11188__fzgx_offset_0, (u32)fn_12_77F4__fzgx_offset_0
+    (uptr)fn_12_11188__fzgx_offset_0, (uptr)fn_12_77F4__fzgx_offset_0
 }};
 static const union { u32 w[20]; MovieFn const v[2][2][5]; } fzgx_pool_init_fzgx_tbl_7B4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, (u32)fn_12_124A0__fzgx_offset_0, (u32)fn_12_124A0__fzgx_offset_0, (u32)fn_12_124A0__fzgx_offset_0, (u32)fn_12_124A0__fzgx_offset_0, 0x0, (u32)fn_12_8A10__fzgx_offset_0, (u32)fn_12_8A10__fzgx_offset_0,
-    (u32)fn_12_89D4__fzgx_offset_0, (u32)fn_12_8A10__fzgx_offset_0, 0x0, (u32)fn_12_124A0__fzgx_offset_0, (u32)fn_12_124A0__fzgx_offset_0, (u32)fn_12_124A0__fzgx_offset_0, (u32)fn_12_124A0__fzgx_offset_0, 0x0,
-    (u32)fn_12_89D4__fzgx_offset_0, (u32)fn_12_89D4__fzgx_offset_0, (u32)fn_12_89D4__fzgx_offset_0, (u32)fn_12_89D4__fzgx_offset_0
+    0x0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, 0x0, (uptr)fn_12_8A10__fzgx_offset_0, (uptr)fn_12_8A10__fzgx_offset_0,
+    (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_8A10__fzgx_offset_0, 0x0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, 0x0,
+    (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_89D4__fzgx_offset_0
 }};
 static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_804 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, (u32)fn_12_12270__fzgx_offset_0, (u32)fn_12_12270__fzgx_offset_0, 0x0, 0x0, 0x0, (u32)fn_12_87FC__fzgx_offset_0,
-    (u32)fn_12_879C__fzgx_offset_0, 0x0
+    0x0, 0x0, (uptr)fn_12_12270__fzgx_offset_0, (uptr)fn_12_12270__fzgx_offset_0, 0x0, 0x0, 0x0, (uptr)fn_12_87FC__fzgx_offset_0,
+    (uptr)fn_12_879C__fzgx_offset_0, 0x0
 }};
 static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_82C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, 0x0, (u32)fn_12_121BC__fzgx_offset_0, 0x0, 0x0, 0x0, 0x0,
-    (u32)fn_12_873C__fzgx_offset_0, 0x0
+    0x0, 0x0, 0x0, (uptr)fn_12_121BC__fzgx_offset_0, 0x0, 0x0, 0x0, 0x0,
+    (uptr)fn_12_873C__fzgx_offset_0, 0x0
 }};
 static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_854 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, 0x0, (u32)fn_12_120E4__fzgx_offset_0, 0x0, 0x0, 0x0, 0x0,
-    (u32)fn_12_86B8__fzgx_offset_0, 0x0
+    0x0, 0x0, 0x0, (uptr)fn_12_120E4__fzgx_offset_0, 0x0, 0x0, 0x0, 0x0,
+    (uptr)fn_12_86B8__fzgx_offset_0, 0x0
 }};
 
 /* read N bits (N < 32) from the cached big-endian bit window */
@@ -1732,14 +1732,14 @@ s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie) {
     s32 type;
     s32 ne;
     s32 mode;
-    u32 base;
+    uptr base;
     s32 whole;
     u8 *end;
 
     ctx->state = 3;
     movie->vtable->method_0018(movie, 1, 0x7fffffff, &ctx->bits);
     p = (u32 *)(ctx->bits.address & ~3);
-    shift = (ctx->bits.address - (u32)p) * 8;
+    shift = (ctx->bits.address - (uptr)p) * 8;
     word = p[1];
     p += 2;
     if (shift >= 32) { word = *p++; shift -= 32; }
@@ -1814,7 +1814,7 @@ s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie) {
     whole = shift - ctx->bits.bit;
     p = (u32 *)((u8 *)p + ((whole + 7) >> 3));
     p = (u32 *)((u8 *)p - 8 - (u8 *)base);
-    fn_800589BC(&ctx->bits, (s32)p, &ctx->bits, &result);
+    fn_800589BC(&ctx->bits, (sptr)p, &ctx->bits, &result);
     movie->vtable->method_0020(movie, 0, &ctx->bits);
     movie->vtable->method_001c(movie, 1, &result);
     return 0;
@@ -1834,22 +1834,22 @@ typedef struct MovieHdrView {
 #pragma opt_lifetimes off
 s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, u32 arg1) {
     u32 v5;
-    u32 v0;
+    uptr v0;
     u32 v2;
     struct { u32 value; } v4;
     s32 v3;
     u32 v8;
     u32 v6;
-    u32 v1;
+    uptr v1;
     u32 v9;
-    u32 v10;
-    u32 v11;
+    uptr v10;
+    uptr v11;
     struct Sig_fn_800589BC_fn_800589BC_Arg3 loc_8;
     /* frame */
     arg0->unk_1304 = 2;
-    *(u32 *)((u8 *)(u32)arg0 + 512) = (arg0->unk_200 + 1);
+    *(u32 *)((u8 *)(uptr)arg0 + 512) = (arg0->unk_200 + 1);
     v0 = *(u32 *)((u8 *)arg1 + 0);
-    ((fn_12_B9E8_Fn0)*(u32 *)((u8 *)v0 + 24))(arg1, 1, (0x80000000 - 1), (u32)&arg0->unk_12c8);
+    ((fn_12_B9E8_Fn0)*(u32 *)((u8 *)v0 + 24))(arg1, 1, (0x80000000 - 1), (uptr)&arg0->unk_12c8);
     v1 = (((~0x3) & (arg0->unk_12c8)));
     v2 = *(u32 *)((u8 *)v1 + 4);
     v3 = (s32)((arg0->unk_12c8 - v1) << 3);
@@ -1881,12 +1881,12 @@ s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, u32 arg1) {
     v5 = (v2 << 25);
     v3 += 25;
     }
-    *(u32 *)((u8 *)(u32)arg0 + 508) = (v6 & 0x3F);
-    *(u32 *)((u8 *)(u32)arg0 + 504) = ((v6 >> 6) & 0x3F);
-    *(u32 *)((u8 *)(u32)arg0 + 500) = ((v6 >> 13) & 0x3F);
-    *(u32 *)((u8 *)(u32)arg0 + 496) = ((v6 >> 19) & 0x1F);
-    *(u32 *)((u8 *)(u32)arg0 + 492) = ((u32)v6 >> 24);
-    *(u32 *)((u8 *)(u32)arg0 + 644) = ((u32)v5 >> 31);
+    *(u32 *)((u8 *)(uptr)arg0 + 508) = (v6 & 0x3F);
+    *(u32 *)((u8 *)(uptr)arg0 + 504) = ((v6 >> 6) & 0x3F);
+    *(u32 *)((u8 *)(uptr)arg0 + 500) = ((v6 >> 13) & 0x3F);
+    *(u32 *)((u8 *)(uptr)arg0 + 496) = ((v6 >> 19) & 0x1F);
+    *(u32 *)((u8 *)(uptr)arg0 + 492) = ((u32)v6 >> 24);
+    *(u32 *)((u8 *)(uptr)arg0 + 644) = ((u32)v5 >> 31);
     if (v3 == 31) {
     v5 = v4.value;
     v3 = 0;
@@ -1896,21 +1896,21 @@ s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, u32 arg1) {
     v5 = v6;
     v3++;
     }
-    *(u32 *)((u8 *)(u32)arg0 + 648) = ((u32)v5 >> 31);
+    *(u32 *)((u8 *)(uptr)arg0 + 648) = ((u32)v5 >> 31);
     if (v3 == 31) {
     v3 = 0;
     v1 = ((4) + (v1));
     } else {
     v3++;
     }
-    *(u32 *)((u8 *)(u32)arg0 + 4816) = (v3 & 0x7);
+    *(u32 *)((u8 *)(uptr)arg0 + 4816) = (v3 & 0x7);
     v8 = *(u32 *)((u8 *)arg0 + 4808);
     v9 = (v3 - *(u32 *)((u8 *)arg0 + 4816));
     v1 = (v1 + ((s32)(v9 + 7) >> 3));
-    fn_800589BC( (MovieBits *)(u32)(((u32)arg0 + 4808)), ((v1 - 8) - v8), (MovieBits *)((struct Sig_fn_800589BC_fn_800589BC_Arg2 *)((u32)arg0 + 4808)), (void *)((struct Sig_fn_800589BC_fn_800589BC_Arg3 *)&loc_8));
+    fn_800589BC( (MovieBits *)(u32)(((uptr)arg0 + 4808)), ((v1 - 8) - v8), (MovieBits *)((struct Sig_fn_800589BC_fn_800589BC_Arg2 *)((uptr)arg0 + 4808)), (void *)((struct Sig_fn_800589BC_fn_800589BC_Arg3 *)&loc_8));
     v8 = *(u32 *)((u8 *)arg1 + 0);
     v10 = v8;
-    ((fn_12_B9E8_Fn1)*(u32 *)((u8 *)v10 + 32))(arg1, 0, (u32)&((MovieHdrView *)(u32)arg0)->f_12c8);
+    ((fn_12_B9E8_Fn1)*(u32 *)((u8 *)v10 + 32))(arg1, 0, (uptr)&((MovieHdrView *)(uptr)arg0)->f_12c8);
     v11 = *(u32 *)((u8 *)arg1 + 0);
     ((fn_12_B9E8_Fn2)*(u32 *)((u8 *)v11 + 28))(arg1, 1, &loc_8);
     return 0;
@@ -1975,15 +1975,15 @@ int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
     u32 flag;
     u32 next;
     s32 shift;
-    u32 current;
+    uptr current;
     u32 *p;
     u32 value;
     u32 word;
 
     context->unk_1304 = 1;
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->unk_12c8);
-    p = (u32 *)((u32)context->unk_12c8.data & ~3);
-    shift = ((u32)context->unk_12c8.data - (u32)p) * 8;
+    p = (u32 *)((uptr)context->unk_12c8.data & ~3);
+    shift = ((uptr)context->unk_12c8.data - (uptr)p) * 8;
     word = p[1];
     p += 2;
     if (shift >= 32) {
@@ -2033,7 +2033,7 @@ int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
     width = context->unk_1d8;
     next = context->unk_1a8 != 3;
     if (width * context->unk_1dc < 0x654) {
-        current = (u32)context->unk_1344[0];
+        current = (uptr)context->unk_1344[0];
         word = current + 0xca8;
         j = 0;
         i = 0;
@@ -2055,8 +2055,8 @@ int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
     context->unk_12d0 = shift & 7;
     data = context->unk_12c8.data;
     whole = shift - context->unk_12d0;
-    p = (u32 *)((u32)p + ((whole + 7) >> 3));
-    fn_800589BC( (MovieBits *)(const SJCK *)(&context->unk_12c8), ((u32)p - 8) - (u32)data, (MovieBits *)(SJCK *)(&context->unk_12c8), (void *)(SJCK *)(&remainder));
+    p = (u32 *)((uptr)p + ((whole + 7) >> 3));
+    fn_800589BC( (MovieBits *)(const SJCK *)(&context->unk_12c8), ((uptr)p - 8) - (uptr)data, (MovieBits *)(SJCK *)(&context->unk_12c8), (void *)(SJCK *)(&remainder));
     stream->interface->put_chunk(stream, 0, &context->unk_12c8);
     stream->interface->unget_chunk(stream, 1, &remainder);
     return 0;
@@ -2370,7 +2370,7 @@ static inline void mpvhdec_ConsumeDelim(MPVContext_u0 *context, SJ_u0 *stream) {
         stream, 1, 0x7FFFFFFF, &context->fields.view_header_chunk.header_chunk);
     p = (u32 *)((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data & ~3);
     initial = p[1];
-    bits = ((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data - (u32)p) * 8;
+    bits = ((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data - (uptr)p) * 8;
     p += 2;
     if (bits >= 32) {
         bits -= 32;
@@ -2401,7 +2401,7 @@ static inline void mpvhdec_ConsumeUserData(MPVContext_u0 *context, SJ_u0 *stream
         stream, 1, 0x7FFFFFFF, &context->fields.view_header_chunk.header_chunk);
     p = (u32 *)((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data & ~3);
     initial = p[1];
-    bits = ((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data - (u32)p) * 8;
+    bits = ((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data - (uptr)p) * 8;
     p += 2;
     if (bits >= 32) {
         bits -= 32;

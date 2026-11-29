@@ -91,9 +91,9 @@ void *fn_80008EC8(void *arenaStart, void *arenaEnd, int maxHeaps) {
         hd->free = hd->allocated = NULL;
     }
     end = (u8 *)HeapArray + arraySize;
-    ArenaEnd = (void *)((u32)arenaEnd & ~(ALIGNMENT - 1));
+    ArenaEnd = (void *)((uptr)arenaEnd & ~(ALIGNMENT - 1));
     CurrHeap = -1;
-    start = (void *)(((u32)end + ALIGNMENT - 1) & ~(ALIGNMENT - 1));
+    start = (void *)(((uptr)end + ALIGNMENT - 1) & ~(ALIGNMENT - 1));
     ArenaStart = start;
     fn_80009468(end);
     return start;
@@ -115,8 +115,8 @@ int fn_80008FB0(void *start, void *end) {
     Cell *cell;
 
     fn_8000951C((int)start);
-    start = (void *)(((u32)start + ALIGNMENT - 1) & ~(ALIGNMENT - 1));
-    end = (void *)((u32)end & ~(ALIGNMENT - 1));
+    start = (void *)(((uptr)start + ALIGNMENT - 1) & ~(ALIGNMENT - 1));
+    end = (void *)((uptr)end & ~(ALIGNMENT - 1));
     hd = HeapArray;
     heap = 0;
     while (heap < NumHeaps) {
@@ -415,7 +415,7 @@ static inline u32 find_block(u32 link, u32 address) {
 }
 
 long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line) {
-    u32 arg0 = (u32)ptr;
+    uptr arg0 = (uptr)ptr;
     u32 v0;
     u32 v7, v11, v14, v16, v13, v15, v20, v21, v23, v24, v28, v29, v30, v31;
     u32 v19, v17, v9, v18, v25, v26, v12, v8, v27, v22, v10;
@@ -426,7 +426,7 @@ long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line) {
     v7 = v0 * 12;
     v8 = arg0 - 32;
     v9 = *(u32 *)(v8 + 8);
-    v12 = (u32)lbl_801A6744 + v7;
+    v12 = (uptr)lbl_801A6744 + v7;
     v10 = v8 + v9;
     v11 = find_block(*(u32 *)(v12 + 4), v10);
     if (!v11 && v9 <= arg1 + 64) return 0;

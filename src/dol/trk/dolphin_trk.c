@@ -129,12 +129,12 @@ s32 TRKInitializeTarget(void) {
 #pragma opt_dead_assignments off
 #pragma opt_common_subs off
 void fn_8008D028(void) {
-    u32 addr;
+    uptr addr;
     u32 *pCPU;
     s32 i;
     u32 mask;
     u32 *tbl;
-    u32 v2;
+    uptr v2;
     u32 v0;
 
     v0 = lbl_801A5638[0].unk_0;
@@ -169,12 +169,12 @@ void fn_8008D028(void) {
 
 u32 fn_8008D154(u32 arg0) {
     u32 v0;
-    u32 v1;
+    uptr v1;
     v0 = lbl_801A5638[0].unk_0;
     v1 = v0;
     if (arg0 >= v0) {
         if (arg0 < (v1 + 16384)) {
-            v1 = (u32)&gTRKCPUState;
+            v1 = (uptr)&gTRKCPUState;
             if ((*(u32 *)(v1 + 568) & 0x3) != 0) {
                 return arg0;
             }

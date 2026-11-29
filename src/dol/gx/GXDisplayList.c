@@ -78,6 +78,6 @@ void GXCallDisplayList(void *list, u32 nbytes) {
         __GXSendFlushPrim();
     }
     GXWGFifo.u8 = 0x40;
-    GXWGFifo.u32 = (u32)list;
+    GXWGFifo.u32 = (uptr)list;
     GXWGFifo.u32 = nbytes;
 }

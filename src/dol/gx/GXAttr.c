@@ -927,7 +927,7 @@ void GXSetArray(GXAttr attr, void *base_ptr, u8 stride) {
         attr = GX_VA_NRM;
     }
     cpAttr = attr - GX_VA_POS;
-    phyAddr = (u32)base_ptr & 0x3FFFFFFF;
+    phyAddr = (uptr)base_ptr & 0x3FFFFFFF;
     do {
         long regAddr;
         GXWGFifo.u8 = (u8)(8);

@@ -171,9 +171,9 @@ void _prolog(void) {
     fn_1_3CF0(p_lbl_8_bss_0->unk_234, 0x80);
     fn_1_3CF0(p_lbl_8_bss_0->unk_238, 0x80);
     fn_1_479F0((*(struct _prolog_lbl_1_bss_960 *)&lbl_1_bss_960).unk_0);
-    lbl_1_bss_7167C = (u32)fn_8_954;
-    lbl_1_bss_71680 = (u32)fn_8_AA8;
-    lbl_1_bss_71684 = (u32)fn_8_B7C;
+    lbl_1_bss_7167C = (uptr)fn_8_954;
+    lbl_1_bss_71680 = (uptr)fn_8_AA8;
+    lbl_1_bss_71684 = (uptr)fn_8_B7C;
     p_lbl_8_bss_0->unk_23C = 0;
     if (lbl_1_bss_964 == 8 && (s32)(*(struct _prolog_lbl_1_bss_58 *)&lbl_1_bss_58).unk_1C != 0) {
     (*(struct _prolog_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0).unk_9E = 0;
@@ -7870,7 +7870,7 @@ void fn_8_EC4(void) {
                 fn_1_3EF8C(6);
                 fn_1_3ED8C(0, 3, 1, (u8)fzgx_obj_lbl_8_bss_224, 10, 30, 0);
                 fn_1_3EB78(0, 0, 0, 0);
-                fn_1_3EFF0((u32)fn_8_784, 1);
+                fn_1_3EFF0((uptr)fn_8_784, 1);
                 fn_8006CE1C(1.0f);
                 fn_1_3EF08(1);
             }
@@ -8575,7 +8575,7 @@ f32 fn_8_1FB0(f32 arg0) {
                 fn_1_3EF8C(6);
                 fn_1_3ED8C(0, 3, 1, lbl_8_bss_224.unk_0 & 0xff, 10, 30, 0);
                 fn_1_3EB78(0, 0, 0, 0);
-                fn_1_3EFF0((u32)fn_8_784, 1);
+                fn_1_3EFF0((uptr)fn_8_784, 1);
                 fn_8006CE1C(lbl_8_rodata_8);
                 fn_1_3EF08(1);
             }
@@ -9699,13 +9699,13 @@ void fn_8_516C(void) {
     p_lbl_8_bss_0->unk_288 = 0;
     }
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_516C_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (u32)&lbl_8_data_434, 3405);
+    fn_1_46B4((*(struct fn_8_516C_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (uptr)&lbl_8_data_434, 3405);
     p_lbl_8_bss_0->unk_8 = 0;
     }
     v0 = (*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
     (*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0 = (v0 + 1);
     if (p_lbl_8_bss_0->unk_23D == 0) {
-    fn_8_69D8(v0, (u32)&(*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850));
+    fn_8_69D8(v0, (uptr)&(*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850));
     }
 }
 /* fzgx:end fn_8_516C */
@@ -9861,13 +9861,13 @@ void fn_8_5514(void) {
     p_lbl_8_bss_0->unk_288 = 0;
     }
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_5514_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (u32)&lbl_8_data_434, 3560);
+    fn_1_46B4((*(struct fn_8_5514_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (uptr)&lbl_8_data_434, 3560);
     p_lbl_8_bss_0->unk_8 = 0;
     }
     v0 = (*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
     (*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0 = (v0 + 1);
     if (p_lbl_8_bss_0->unk_23D == 0) {
-    fn_8_6C50(v0, (u32)&(*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850));
+    fn_8_6C50(v0, (uptr)&(*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850));
     }
 }
 /* fzgx:end fn_8_5514 */
@@ -10169,7 +10169,7 @@ void fn_8_5C54(s32 arg0) {
         fn_1_3ED8C(0, 3, 1, (u8)a, 10, (u8)count, 0);
         fn_1_3EB78(n, locC, loc8, 0);
         fn_1_3EC88(n, info);
-        fn_1_3EFF0((u32)fn_8_6594, 1);
+        fn_1_3EFF0((uptr)fn_8_6594, 1);
         fn_1_3F02C(fn_8_67B0);
     }
 }
@@ -10317,10 +10317,10 @@ extern u32 lbl_8_bss_2B4;
 void fn_8_6594(u32 arg0) {
     u32 v0;
     u32 t1, t2;
-    *(u32 *)((u8 *)arg0 + 168) = (u32)fn_8_6558;
-    *(u32 *)((u8 *)arg0 + 196) = (u32)fn_8_6568;
-    *(u32 *)((u8 *)arg0 + 204) = (u32)fn_8_6560;
-    *(u32 *)((u8 *)arg0 + 172) = (u32)fn_8_6570;
+    *(u32 *)((u8 *)arg0 + 168) = (uptr)fn_8_6558;
+    *(u32 *)((u8 *)arg0 + 196) = (uptr)fn_8_6568;
+    *(u32 *)((u8 *)arg0 + 204) = (uptr)fn_8_6560;
+    *(u32 *)((u8 *)arg0 + 172) = (uptr)fn_8_6570;
     fn_1_5370(0, 0);
     *(u32 *)((u8 *)arg0 + 0) = (*(u32 *)((u8 *)arg0 + 0) | 513);
     v0 = (*(u32 *)(arg0) | 0x800000);
@@ -10357,7 +10357,7 @@ struct fn_8_663C_lbl_801A6410 {
 
 void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
     u32 fzgx_value_;
-    u32 fzgx_value;
+    uptr fzgx_value;
     u8 *p_lbl_8_data_7E50;
     struct fn_8_663C_lbl_8_bss_2A8 *p_lbl_8_bss_2A8;
     u32 v0;
@@ -10368,11 +10368,11 @@ void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
 
     p_lbl_8_data_7E50 = (u8 *)&lbl_8_data_7E50;
     p_lbl_8_bss_2A8 = (struct fn_8_663C_lbl_8_bss_2A8 *)&lbl_8_bss_2A8;
-    fzgx_value = (u32)(fn_8_6558);
+    fzgx_value = (uptr)(fn_8_6558);
     arg0->unk_A8 = fzgx_value;
-    arg0->unk_C4 = (u32)(fn_8_6568);
-    arg0->unk_CC = (u32)(fn_8_6560);
-    arg0->unk_AC = (u32)(fn_8_6570);
+    arg0->unk_C4 = (uptr)(fn_8_6568);
+    arg0->unk_CC = (uptr)(fn_8_6560);
+    arg0->unk_AC = (uptr)(fn_8_6570);
     arg0->unk_0 = (arg0->unk_0 | 513);
     fzgx_value_ = ((arg0->unk_0 | 0x200000) | 256);
     arg0->unk_0 = fzgx_value_;
@@ -10383,8 +10383,8 @@ void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
     fn_1_5370(1, 0);
     t1 = fn_1_3F8C0();
     t2 = fn_80008E84(t1);
-    p_lbl_8_bss_2A8->unk_10 = fn_1_4630((u32)lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 985);
-    p_lbl_8_bss_2A8->unk_14 = fn_1_4630((u32)lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 986);
+    p_lbl_8_bss_2A8->unk_10 = fn_1_4630((uptr)lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 985);
+    p_lbl_8_bss_2A8->unk_14 = fn_1_4630((uptr)lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 986);
     loc_18.a[2] = 2;
     *(u16 *)((u8 *)&loc_18 + 0) = 7;
     *(u16 *)((u8 *)&loc_18 + 2) = 31;
@@ -10393,10 +10393,10 @@ void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
     *(u16 *)((u8 *)&loc_8 + 0) = 7;
     *(u16 *)((u8 *)&loc_8 + 2) = 27;
     *(u16 *)((u8 *)&loc_8 + 4) = 59;
-    fn_80006E10((u32)(p_lbl_8_data_7E50 + 3216));
+    fn_80006E10((uptr)(p_lbl_8_data_7E50 + 3216));
     fn_1_14D728(&loc_18, p_lbl_8_bss_2A8->unk_10);
     fn_1_14D728(&loc_8, p_lbl_8_bss_2A8->unk_14);
-    fn_80006E10((u32)(p_lbl_8_data_7E50 + 3232));
+    fn_80006E10((uptr)(p_lbl_8_data_7E50 + 3232));
     fn_80008E84(t2);
 }
 /* fzgx:end fn_8_663C */

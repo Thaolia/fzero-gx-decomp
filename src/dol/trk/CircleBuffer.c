@@ -79,7 +79,7 @@ void fn_8008E324(CircleBuffer *arg0, u32 arg1, u32 arg2) {
     arg0->write_ptr = v0;
     arg0->bytes_to_read = 0;
     arg0->bytes_to_write = arg0->size;
-    fn_8008E76C((u32)&arg0->cs, v0, arg2);
+    fn_8008E76C((uptr)&arg0->cs, v0, arg2);
 }
 
 u32 fn_8008E374(CircleBuffer *arg0) {

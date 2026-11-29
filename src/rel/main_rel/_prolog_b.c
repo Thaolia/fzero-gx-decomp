@@ -2192,7 +2192,7 @@ u32 fn_1_4010(u32 arg0, u32 arg1) {
     u8 *entry = (u8 *)table[1] + arg0 * 36;
 
     *(u32 *)(entry + 24) = arg1;
-    return (u32)entry;
+    return (uptr)entry;
 }
 /* fzgx:end fn_1_4010 */
 
@@ -2202,7 +2202,7 @@ struct fn_1_4030_lbl_1_bss_DA8 {
 };
 
 u32 fn_1_4030(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     v0 = *(u32 *)((*(struct fn_1_4030_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 + 8);
@@ -2226,7 +2226,7 @@ u32 fn_1_4060(void) {
     base = (u32 *)lbl_1_bss_DA8;
     slot = *(u32 **)((u8 *)base + 8);
     *slot = 0;
-    return (u32)slot;
+    return (uptr)slot;
 }
 /* fzgx:end fn_1_4060 */
 
@@ -2334,13 +2334,13 @@ void fn_1_41A8(void) {
             while (node != 0) {
                 callback = node->callback;
                 manager->head = node;
-                *dac = (u32)manager;
-                *da8 = (u32)manager;
+                *dac = (uptr)manager;
+                *da8 = (uptr)manager;
                 if (callback != 0) {
                     callback(node->field_4, 1);
                 }
-                *dac = (u32)manager;
-                *da8 = (u32)manager;
+                *dac = (uptr)manager;
+                *da8 = (uptr)manager;
                 node = node->next;
                 fn_1_43A4();
             }
@@ -2348,7 +2348,7 @@ void fn_1_41A8(void) {
             entry = (fn_1_41A8_Manager *)((u8 *)entry + 4);
         }
         manager->head = 0;
-        lbl_1_bss_DAC = (u32)manager;
+        lbl_1_bss_DAC = (uptr)manager;
         lbl_1_bss_DA8 = 0;
     }
 }
@@ -2554,11 +2554,11 @@ u32 fn_1_44A4(void) {
 
 void fn_1_44B4(void) {
     struct fn_1_44B4_lbl_1_bss_DB8 *p_lbl_1_bss_DB8;
-    u32 t0, t1, t2, t3;
+    uptr t0, t1, t2, t3;
     p_lbl_1_bss_DB8 = (struct fn_1_44B4_lbl_1_bss_DB8 *)&lbl_1_bss_DB8;
-    t0 = ((u32)OSGetArenaHi());
-    t1 = ((u32)OSGetArenaLo());
-    t2 = ((u32)fn_80008EC8( (void *)(u32)(t1), (void *)(u32)(t0), 8));
+    t0 = ((uptr)OSGetArenaHi());
+    t1 = ((uptr)OSGetArenaLo());
+    t2 = ((uptr)fn_80008EC8( (void *)(u32)(t1), (void *)(u32)(t0), 8));
     p_lbl_1_bss_DB8->unk_10 = t2;
     t3 = ((u32)fn_80008F60( (void *)(u32)(t2), (void *)(u32)(((t2 + 0xE0000) - 2848))));
     p_lbl_1_bss_DB8->unk_C = t3;
@@ -2704,11 +2704,11 @@ extern u32 fn_80009830(u32);
 extern u32 lbl_1_data_2C74;
 
 s32 fn_1_45D0(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1, t2;
     v0 = arg0;
     if ((s32)arg1 == 0) {
-    v0 = (u32)&lbl_1_data_2C74;
+    v0 = (uptr)&lbl_1_data_2C74;
     t0 = OSReport(v0, arg1);
     v0 = t0;
     v0 = 0;
@@ -2794,13 +2794,13 @@ extern u32 fn_80009830(void);
 extern u32 lbl_1_data_2C74;
 
 u32 fn_1_4630(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 t0, t1, t2, t3;
     v0 = arg0;
     v1 = arg0;
     if (arg1 == 0) {
-    v0 = (u32)&lbl_1_data_2C74;
+    v0 = (uptr)&lbl_1_data_2C74;
     t0 = OSReport(v0, arg1);
     v0 = t0;
     v1 = 0;

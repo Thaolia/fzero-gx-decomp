@@ -550,15 +550,15 @@ struct fn_80026DB8_Arg0 {
 };
 
 u32 fn_80026D70(struct fn_80026D70_Arg0 *arg0) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 0) = 0;
     return v0;
 }
 
 u32 fn_80026D90(struct fn_80026D90_Arg0 *arg0, u32 arg1) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 8) = arg1;
     *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x10000000);
     return v0;
@@ -574,8 +574,8 @@ struct fn_80026DD4_Arg0 {
 };
 
 u32 fn_80026DD4(struct fn_80026DD4_Arg0 *arg0) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 4) = (lbl_80176160[arg0->unk_18].mode & ~0x1);
     *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
     return v0;
@@ -587,8 +587,8 @@ struct fn_80026E04_Arg0 {
 };
 
 u32 fn_80026E04(struct fn_80026E04_Arg0 *arg0) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 4) = ((lbl_80176160[arg0->unk_18].mode | 0x40000000) | 1);
     return v0;
 }
@@ -599,8 +599,8 @@ struct fn_80026E2C_Arg0 {
 };
 
 u32 fn_80026E2C(struct fn_80026E2C_Arg0 *arg0, u32 arg1) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 12) = arg1;
     *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
     return v0;
@@ -618,8 +618,8 @@ struct fn_80026E84_Arg0 {
 };
 
 u32 fn_80026E84(struct fn_80026E84_Arg0 *arg0) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 4) = ((lbl_80176160[arg0->unk_18].mode | 0x40000000) | 2);
     return v0;
 }
@@ -630,9 +630,9 @@ struct fn_80026EAC_Arg0 {
 };
 
 u32 fn_80026EAC(struct fn_80026EAC_Arg0 *arg0, u32 arg1) {
-    u32 v0;
-    if (lbl_801A6B88 == 3) { return (u32)arg0; }
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    if (lbl_801A6B88 == 3) { return (uptr)arg0; }
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 16) = arg1;
     *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
     return v0;
@@ -654,8 +654,8 @@ struct fn_80026FB8_Arg0 {
 };
 
 void fn_80026EE0(struct fn_80026EE0_Arg0 *arg0, s32 arg1) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     if (arg1 < 0) {
         arg1 = 0;
     } else if (arg1 > 127) {
@@ -667,9 +667,9 @@ void fn_80026EE0(struct fn_80026EE0_Arg0 *arg0, s32 arg1) {
 }
 
 void fn_80026F4C(struct fn_80026F4C_Arg0 *arg0, s32 arg1) {
-    u32 v0;
+    uptr v0;
 
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     if (arg1 < 0) {
         arg1 = 0;
     } else if (arg1 > 0x7f) {
@@ -681,8 +681,8 @@ void fn_80026F4C(struct fn_80026F4C_Arg0 *arg0, s32 arg1) {
 }
 
 u32 fn_80026FB8(struct fn_80026FB8_Arg0 *arg0, u32 arg1) {
-    u32 v0;
-    v0 = (u32)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    uptr v0;
+    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
     *(u32 *)((u8 *)v0 + 28) = arg1;
     *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
     return v0;

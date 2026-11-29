@@ -114,7 +114,7 @@ static inline void report(u8 *text) {
  count = lbl_12_bss_10[4];
  value = lbl_12_bss_10[3];
  lbl_12_bss_10[4] = count + 1;
- if (callback != 0) callback(value, (u32)text);
+ if (callback != 0) callback(value, (uptr)text);
 }
 static inline void destroy(MovieModule_u1 *movie) {
  if (movie != 0) {

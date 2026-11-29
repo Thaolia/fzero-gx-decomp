@@ -119,11 +119,11 @@ void fn_1_4A00(s32 enabled, u8 mode, void *value) {
     lbl_1_data_2CDC.unk_1 = 0;
     lbl_1_data_2CDC.unk_2 = 1;
     lbl_1_data_2CDC.unk_0 = mode;
-    lbl_1_data_2CDC.unk_C = (u32)value;
-    allocated = (void *)fn_1_435C((u32)value);
-    data->unk_6 = fn_1_3F8C(lbl_1_data_2CEC, (void (*)(void))fn_1_4E60, (u32)&lbl_1_data_2CDC, 0);
+    lbl_1_data_2CDC.unk_C = (uptr)value;
+    allocated = (void *)fn_1_435C((uptr)value);
+    data->unk_6 = fn_1_3F8C(lbl_1_data_2CEC, (void (*)(void))fn_1_4E60, (uptr)&lbl_1_data_2CDC, 0);
     fn_1_4010(data->unk_6, fn_1_4DE0);
-    fn_1_435C((u32)allocated);
+    fn_1_435C((uptr)allocated);
 }
 /* fzgx:end fn_1_4A00 */
 

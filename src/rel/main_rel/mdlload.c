@@ -245,7 +245,7 @@ void *fn_1_D38C4(void *name) {
     size2 = (__lwbrx(lbl_1_bss_3BC0, 4) + 0x1f) & ~0x1f;
 
     data = fn_1_45D0(lbl_801A6410, ((size2 + 0x1f) & ~0x1f) + 0x20, "mdlload.c", 0x1d6);
-    aligned = (void *)(((u32)data + 0x3f) & ~0x1f);
+    aligned = (void *)(((uptr)data + 0x3f) & ~0x1f);
     if (aligned == 0) {
         return 0;
     }
@@ -273,9 +273,9 @@ void *fn_1_D38C4(void *name) {
 /* fzgx:begin fn_1_D3A4C */
 void *fn_1_D3A4C(void *name) {
     u8 buffer[96];
-    u32 result;
+    uptr result;
     u32 size;
-    u32 ptr;
+    uptr ptr;
     u32 value0;
     u32 value1;
 
@@ -289,7 +289,7 @@ void *fn_1_D3A4C(void *name) {
     value0 = __lwbrx(lbl_1_bss_3BC0, 0);
     value1 = __lwbrx(lbl_1_bss_3BC0, 4);
     size = (value1 + 31) & ~31;
-    ptr = (u32)fn_1_45D0(lbl_801A6410, (((size + 31) & ~31) + 32), "mdlload.c", 470);
+    ptr = (uptr)fn_1_45D0(lbl_801A6410, (((size + 31) & ~31) + 32), "mdlload.c", 470);
     result = (ptr + 63) & ~31;
     if (result == 0) {
         return 0;
@@ -300,7 +300,7 @@ void *fn_1_D3A4C(void *name) {
 
     fn_1_12F78(name, (void *)result);
     DCFlushRange((void *)result, size);
-    ptr = (u32)fn_80071678((void *)result, (void *)ptr);
+    ptr = (uptr)fn_80071678((void *)result, (void *)ptr);
     ((MdlModel *)ptr)->unk_0C = 0;
     return (void *)ptr;
 }
@@ -363,7 +363,7 @@ void fn_1_D3C58(void) {
     }
     fn_1_D5958(state);
     fn_1_D4360(state);
-    fn_1_D4964((u32)state);
+    fn_1_D4964((uptr)state);
 }
 /* fzgx:end fn_1_D3C58 */
 
@@ -371,10 +371,10 @@ void fn_1_D3C58(void) {
 void fn_1_D3CF4(void) {
     int count;
     int i;
-    u32 obj;
+    uptr obj;
     void *t1;
 
-    obj = (u32)lbl_1_data_2A7E0.unk_3C;
+    obj = (uptr)lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD54();
     t1 = fn_1_9D260();
     count = fn_1_58C4();
@@ -870,7 +870,7 @@ void fn_1_D4964(u32 arg0) {
     }
     }
     GXInvalidateTexAll();
-    lbl_1_data_2A7E0.unk_2C=(u32)fn_1_D523C;
+    lbl_1_data_2A7E0.unk_2C=(uptr)fn_1_D523C;
 }
 /* fzgx:end fn_1_D4964 */
 

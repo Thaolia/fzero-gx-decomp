@@ -659,13 +659,13 @@ void fn_800243C4(struct ReverbHiBuf *arg0, struct ReverbHiParam *arg1) {
                     f32 t = (0.5f) * arg1->rv.width;
                     fn_80023B70(v5, v4, t, (1.0f) - t);
                 }
-                fn_80023D00(v5, (u32)arg1, 0);
+                fn_80023D00(v5, (uptr)arg1, 0);
                 break;
             case 1:
-                fn_80023D00(v4, (u32)arg1, 1);
+                fn_80023D00(v4, (uptr)arg1, 1);
                 break;
             case 2:
-                fn_80023D00(v3, (u32)arg1, 2);
+                fn_80023D00(v3, (uptr)arg1, 2);
                 break;
             }
             i++;

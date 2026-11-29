@@ -595,7 +595,7 @@ void fn_1_DD4DC(DDObj *obj) {
         fn_1_556B8(((DDModels *)lbl_1_bss_38454->unk_8)->p38);
     }
     fn_1_56298(pool[8], pool[8], pool[8], pool[8]);
-    fn_1_DCFA4((u32)obj);
+    fn_1_DCFA4((uptr)obj);
     lbl_8006D784(&matrix);
     lbl_8006DBAC(&obj->mC4);
     {
@@ -833,14 +833,14 @@ static inline f32 fn_1_DD890_clamp(f32 value, f32 lower, f32 upper) {
 }
 
 void fn_1_DD890(DDObj *arg0, f32 arg1) {
-    u32 v0;
+    uptr v0;
     f32 v1;
     f32 v7;
     f32 v11;
     f32 v14;
     u32 v17;
     s16 i;
-    u32 v18;
+    uptr v18;
     s32 v19;
     f32 v20;
     f32 t6;
@@ -853,7 +853,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
     f32 y;
     f32 x;
     f32 length;
-    v0 = (u32)arg0;
+    v0 = (uptr)arg0;
     v1 = arg1;
     if (arg0 != 0) {
     if ((FLAGS & 1ULL) == 0) {

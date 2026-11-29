@@ -70,7 +70,7 @@ static inline s32 fn_12_6A90_report_error(s32 unused, s32 error) {
 
 s32 fn_12_6A90(fn_12_6A90_MovieModule_u1 *module) {
     s32 invalid;
-    lbl_12_bss_4DB0 = (u32)module;
+    lbl_12_bss_4DB0 = (uptr)module;
     if (module == 0) {
         invalid = -1;
     } else if (module->state == 1) {
@@ -228,7 +228,7 @@ MovieEntry *fn_12_6B28(void) {
 /* --- rel/movie_module/fn_12_6C78.c --- */
 
 s32 fn_12_6C78(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     lbl_12_bss_4DB0 = arg0;
     v0 = arg0;
@@ -290,7 +290,7 @@ s32 fn_12_6CA8(fn_12_6CA8_MovieModule_u1 *module, fn_12_6CA8_MovieCallback callb
         handler->callback = callback;
         handler->argument = argument;
     } else {
-        lbl_12_bss_4DB0 = (u32)module;
+        lbl_12_bss_4DB0 = (uptr)module;
 
         invalid = check_module(module);
         if (invalid != 0) {
@@ -335,7 +335,7 @@ typedef struct fn_12_6DE8_MovieError {
 
 
 static inline s32 fn_12_6DE8_check_item(MovieItem *item) {
-    lbl_12_bss_4DB0 = (u32)item;
+    lbl_12_bss_4DB0 = (uptr)item;
     if (item == NULL) {
         return -1;
     }

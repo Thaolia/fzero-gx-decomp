@@ -597,7 +597,7 @@ s32 fn_8008B6CC(u32 arg0, u32 arg1, u32 arg2) {
         p->unk_10 = arg1;
         p->unk_4 = 1;
         p->unk_0 = 1;
-        t0 = MWTRACE(v0, (u32)&lbl_80095BA8);
+        t0 = MWTRACE(v0, (uptr)&lbl_80095BA8);
         v0 = t0;
         v1 = p->unk_4;
         gTRKCPUState.Extended1.MSR = gTRKCPUState.Extended1.MSR | 1024;
@@ -627,7 +627,7 @@ s32 fn_8008B784(u32 arg0, u32 arg1) {
         v0 = 1;
         p->type = 0;
         p->active = 1;
-        t0 = MWTRACE(v0, (u32)&lbl_80095BA8);
+        t0 = MWTRACE(v0, (uptr)&lbl_80095BA8);
         v0 = t0;
         v1 = p->type;
         gTRKCPUState.Extended1.MSR = gTRKCPUState.Extended1.MSR | 1024;
@@ -722,7 +722,7 @@ s32 TRKTargetInterrupt(TRKEvent *arg0) {
                 lbl_8015B884.active = 0;
             } else {
                 lbl_8015B884.active = 1;
-                MWTRACE(1, (u32)&lbl_80095BA8);
+                MWTRACE(1, (uptr)&lbl_80095BA8);
                 v3 = lbl_8015B884.type;
                 p_cpu->Extended1.MSR = p_cpu->Extended1.MSR | 0x400;
                 if (v3 == 0 || v3 == 16) {
@@ -769,7 +769,7 @@ void TRKPostInterruptEvent(void) {
 s32 fn_8008BB7C(u32 firstRegister, u32 lastRegister, TRKBuffer *buffer, u32 *bytesReadOrWritten, BOOL readRegisters) {
     TRKExceptionStatus *status;
     u32 sprVal;
-    u32 val[2];
+    uptr val[2];
     TRKExceptionStatus save;
     ASMTemplate buf1;
     ASMTemplate buf2;
@@ -791,7 +791,7 @@ s32 fn_8008BB7C(u32 firstRegister, u32 lastRegister, TRKBuffer *buffer, u32 *byt
     buf1.code[0] = 0x7C98E2A6;
     buf1.code[1] = 0x90830000;
     buf1.code[9] = 0x4E800020;
-    fn_8008AFF0((u32)&buf1, 0x28);
+    fn_8008AFF0((uptr)&buf1, 0x28);
     ((void (*)(void *, void *))&buf1)(&sprVal, lbl_801A5624);
 
     sprVal |= 0xA0000000;
@@ -800,7 +800,7 @@ s32 fn_8008BB7C(u32 firstRegister, u32 lastRegister, TRKBuffer *buffer, u32 *byt
     buf2.code[0] = (0x8083U << 16);
     buf2.code[1] = 0x7C98E3A6;
     buf2.code[9] = 0x4E800020;
-    fn_8008AFF0((u32)&buf2, 0x28);
+    fn_8008AFF0((uptr)&buf2, 0x28);
     ((void (*)(void *, void *))&buf2)(&sprVal, lbl_801A5624);
 
     sprVal = 0;
@@ -809,7 +809,7 @@ s32 fn_8008BB7C(u32 firstRegister, u32 lastRegister, TRKBuffer *buffer, u32 *byt
     buf3.code[0] = (0x8083U << 16);
     buf3.code[1] = 0x7C90E3A6;
     buf3.code[9] = 0x4E800020;
-    fn_8008AFF0((u32)&buf3, 0x28);
+    fn_8008AFF0((uptr)&buf3, 0x28);
     ((void (*)(void *, void *))&buf3)(&sprVal, lbl_801A5624);
 
     *bytesReadOrWritten = 0;
@@ -819,7 +819,7 @@ s32 fn_8008BB7C(u32 firstRegister, u32 lastRegister, TRKBuffer *buffer, u32 *byt
             buf_write = lbl_80095B58;
             buf_write.code[0] = readRegisters ? ((reg << 21) | 0xF0030000) : ((reg << 21) | 0xE0030000);
             buf_write.code[9] = 0x4E800020;
-            fn_8008AFF0((u32)&buf_write, 0x28);
+            fn_8008AFF0((uptr)&buf_write, 0x28);
             ((void (*)(void *, void *))&buf_write)(val, lbl_801A5624);
             err = TRKAppendBuffer1_ui64(buffer, *(u64 *)val);
         } else {
@@ -827,7 +827,7 @@ s32 fn_8008BB7C(u32 firstRegister, u32 lastRegister, TRKBuffer *buffer, u32 *byt
             buf_read = lbl_80095B58;
             buf_read.code[0] = readRegisters ? ((reg << 21) | 0xF0030000) : ((reg << 21) | 0xE0030000);
             buf_read.code[9] = 0x4E800020;
-            fn_8008AFF0((u32)&buf_read, 0x28);
+            fn_8008AFF0((uptr)&buf_read, 0x28);
             ((void (*)(void *, void *))&buf_read)(val, lbl_801A5624);
             err = 0;
         }
@@ -882,7 +882,7 @@ DSError fn_8008BFB4(u32 firstRegister, u32 lastRegister, TRKBuffer *b, size_t *r
 
 static inline s32 ExecuteInstructions(u64 *value, ASMTemplate *instructions) {
     instructions->code[9] = 0x4E800020;
-    fn_8008AFF0((u32)instructions, 40);
+    fn_8008AFF0((uptr)instructions, 40);
     ((void (*)(u64 *, void *))instructions)(value, lbl_801A5624);
     return 0;
 }
@@ -982,7 +982,7 @@ DSError fn_8008C6E4(void *data, u32 start) {
     u32 loc_8[2];
     u32 t0;
     loc_8[0] = 4;
-    t0 = fn_8008C730((u32)data, start, loc_8, 0, 1);
+    t0 = fn_8008C730((uptr)data, start, loc_8, 0, 1);
     v0 = t0;
     if ((s32)t0 == 0) {
         if (loc_8[0] != 4) {
@@ -995,7 +995,7 @@ DSError fn_8008C6E4(void *data, u32 start) {
 s32 fn_8008C730(u32 arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4) {
     TRKExceptionStatus *status;
     TRKExceptionStatus save;
-    u32 v0;
+    uptr v0;
     u32 v1;
 
     status = &gTRKExceptionStatus;

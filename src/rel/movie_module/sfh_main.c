@@ -57,7 +57,7 @@ static inline s32 parse(u8 *buf, u32 *major, u32 *minor) {
     return 1;
 }
 static inline s32 copy(struct fn_12_32EAC_Arg0 *arg0, void *buf) {
-    u32 v1 = arg0->unk_4 + 96;
+    uptr v1 = arg0->unk_4 + 96;
     s32 ok;
     switch ((s32)arg0->unk_0) {
     case -1: case 0: case 1: ok = 0; break;
@@ -85,7 +85,7 @@ s32 fn_12_32EAC(struct fn_12_32EAC_Arg0 *arg0, struct fn_12_32EAC_Arg1 *arg1) {
         arg0->unk_0 = -1;
         return 0;
     }
-    if (memcmp(v0, (u32)lbl_12_rodata_10E4, 24) != 0) {
+    if (memcmp(v0, (uptr)lbl_12_rodata_10E4, 24) != 0) {
         arg0->unk_0 = -1;
         return 0;
     }
@@ -219,7 +219,7 @@ void fn_12_331A8(int capacity, SFHHandle *objects) {
         return;
     }
     lbl_12_bss_1B758++;
-    lbl_12_bss_1B75C__fzgx_offset_C = (u32)lbl_12_rodata_10A8;
+    lbl_12_bss_1B75C__fzgx_offset_C = (uptr)lbl_12_rodata_10A8;
     sfh_ClearHn(objects, capacity);
     lbl_12_bss_1B75C.capacity = capacity;
     lbl_12_bss_1B75C.active_count = 0;

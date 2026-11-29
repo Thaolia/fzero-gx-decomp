@@ -598,12 +598,12 @@ struct fn_12_2507C_Arg0 {
 };
 
 s32 fn_12_2507C(struct fn_12_2507C_Arg0 *arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1;
     t0 = fn_12_6A90(*(u32 *)((u8 *)arg0->unk_1AEC + 0));
     v0 = t0;
     if ((s32)t0 != 0) {
-    v0 = (u32)arg0;
+    v0 = (uptr)arg0;
     t1 = ((u32)fn_12_24A88( (void *)(u32)(v0), (0xFF000000 + 3338)));
     v0 = t1;
     } else {
@@ -864,7 +864,7 @@ extern u32 fn_12_67A4(const u8 *);
 extern void fn_12_21D40(void *, int, int);
 s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
     u32 v2;
-    u32 v0;
+    uptr v0;
     u32 v1;
     s32 v4;
     u32 v3;
@@ -890,7 +890,7 @@ s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
     }
     if (v3 != 0x80000) {
         v4 = 0;
-    } else if ((s32)fn_12_23250((u32)arg0) != 0 || fn_12_231F8((u32)arg0) != 0) {
+    } else if ((s32)fn_12_23250((uptr)arg0) != 0 || fn_12_231F8((uptr)arg0) != 0) {
         v4 = 0;
     } else {
         v4 = 1;
@@ -1995,10 +1995,10 @@ s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, s32 arg1, s32 arg2, s32 *arg3, s3
 /* fzgx:begin fn_12_26218 noprologue */
 u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct fn_12_26218_Arg3 *arg3, u32 arg4) {
     s32 arg2_local = arg2;
-    u32 base;
+    uptr base;
     s32 result = 0;
-    u32 entry;
-    u32 data;
+    uptr entry;
+    uptr data;
     s32 amount;
     s32 count;
     s32 zero;
@@ -2013,7 +2013,7 @@ u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct 
     u32 loc_8;
     arg3->unk_0 = 0;
     base = *(u32 *)arg0->unk_1AEC;
-    if (fn_12_2559C( (struct fn_12_2559C_Arg0 *)(struct fn_12_26218_Arg0 *)(arg0), (u32)(const u8 *)(arg1), arg2_local, arg4) == 0) return 0;
+    if (fn_12_2559C( (struct fn_12_2559C_Arg0 *)(struct fn_12_26218_Arg0 *)(arg0), (uptr)(const u8 *)(arg1), arg2_local, arg4) == 0) return 0;
     if (fn_12_654C((Sig_fn_12_654C_MovieModule *)base, arg1, arg2_local, (int *)&loc_10, (int *)&loc_14) != 0)
         result = fn_12_24A88( (void *)((Sig_fn_12_24A88_MovieObject *)arg0), 0xff000d03);
     if (loc_14 & 0x20000) {
@@ -2036,10 +2036,10 @@ u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct 
         }
     }
 copy_done:
-    if (loc_14 == 0x80000 && fn_12_23250((u32)arg0) != 0) {
+    if (loc_14 == 0x80000 && fn_12_23250((uptr)arg0) != 0) {
         (*(s32 *)(arg0->unk_1AEC + 0x14))++;
         arg3->unk_0 = 4;
-    } else if (loc_14 == 0x80000 && fn_12_231F8((u32)arg0) != 0) {
+    } else if (loc_14 == 0x80000 && fn_12_231F8((uptr)arg0) != 0) {
         arg3->unk_0 = 4;
     } else if ((s32)loc_14 == 0) {
         count = *(s32 *)((u8 *)arg0 + 0x28);
@@ -2074,7 +2074,7 @@ scan_done:
         result = fn_12_24A88( (void *)((Sig_fn_12_24A88_MovieObject *)arg0), 0xff000d05);
     } else {
         arg1 += loc_10; arg2_local -= loc_10;
-        result = ((u32)fn_12_25FA8( (fn_12_25FA8_MovieModule *)(struct fn_12_26218_Arg0 *)(arg0), (s32)(const u8 *)(arg1), arg2_local, (s32 *)(void *)(&loc_C), (s32 *)(void *)(&loc_8)));
+        result = ((u32)fn_12_25FA8( (fn_12_25FA8_MovieModule *)(struct fn_12_26218_Arg0 *)(arg0), (sptr)(const u8 *)(arg1), arg2_local, (s32 *)(void *)(&loc_C), (s32 *)(void *)(&loc_8)));
         if ((s32)loc_8 == 1) arg3->unk_0 = loc_10 + loc_C;
     }
     return result;
@@ -2191,7 +2191,7 @@ int fn_12_26734(fn_12_26734_MovieModule *module, int index, int value, int arg3,
     MovieTable *table;
     int *entry;
 
-    if (fn_12_24990( (u32)(void *)(module)) != 0) {
+    if (fn_12_24990( (uptr)(void *)(module)) != 0) {
         return fn_12_24A88( (void *)(int)(0), 0xff000171);
     }
 

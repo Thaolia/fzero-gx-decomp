@@ -174,7 +174,7 @@ void __DSPHandler(__OSInterrupt, OSContext *context) {
 
 void __DSP_exec_task(DSPTaskInfo *task, DSPTaskInfo *next) {
     if (task != 0) {
-        DSPSendMailToDSP((u32)task->dram_mmem_addr);
+        DSPSendMailToDSP((uptr)task->dram_mmem_addr);
         while (DSPCheckMailToDSP() != 0) {
         }
         DSPSendMailToDSP(task->dram_length);
@@ -195,7 +195,7 @@ void __DSP_exec_task(DSPTaskInfo *task, DSPTaskInfo *next) {
         }
     }
 
-    DSPSendMailToDSP((u32)next->iram_mmem_addr);
+    DSPSendMailToDSP((uptr)next->iram_mmem_addr);
     while (DSPCheckMailToDSP() != 0) {
     }
     DSPSendMailToDSP(next->iram_length);
@@ -222,7 +222,7 @@ void __DSP_exec_task(DSPTaskInfo *task, DSPTaskInfo *next) {
         DSPSendMailToDSP(next->dsp_resume_vector);
         while (DSPCheckMailToDSP() != 0) {
         }
-        DSPSendMailToDSP((u32)next->dram_mmem_addr);
+        DSPSendMailToDSP((uptr)next->dram_mmem_addr);
         while (DSPCheckMailToDSP() != 0) {
         }
         DSPSendMailToDSP(next->dram_length);
@@ -282,7 +282,7 @@ void __DSP_boot_task(DSPTaskInfo_u1 *task) {
     DSPSendMailToDSP(0x80F30000 | 0xA001); // fzgx-allow: A1 DSP mailbox command, not an address
     while (DSPCheckMailToDSP()) {
     }
-    DSPSendMailToDSP((u32)(task->iram_mmem_addr));
+    DSPSendMailToDSP((uptr)(task->iram_mmem_addr));
     while (DSPCheckMailToDSP()) {
     }
     DSPSendMailToDSP(0x80F30000 | 0xC002); // fzgx-allow: A1 DSP mailbox command, not an address
@@ -310,7 +310,7 @@ void __DSP_boot_task(DSPTaskInfo_u1 *task) {
     while (DSPCheckMailToDSP()) {
     }
     fn_80028F50("DSP is booting task: 0x%08X\n", task);
-    fn_80028F50("__DSP_boot_task()  : IRAM MMEM ADDR: 0x%08X\n", (u32)(task->iram_mmem_addr));
+    fn_80028F50("__DSP_boot_task()  : IRAM MMEM ADDR: 0x%08X\n", (uptr)(task->iram_mmem_addr));
     fn_80028F50("__DSP_boot_task()  : IRAM DSP ADDR : 0x%08X\n", (u32)(task->iram_addr));
     fn_80028F50("__DSP_boot_task()  : IRAM LENGTH   : 0x%08X\n", (u32)(task->iram_length));
     fn_80028F50("__DSP_boot_task()  : DRAM MMEM ADDR: 0x%08X\n", (u32)(task->dram_length));

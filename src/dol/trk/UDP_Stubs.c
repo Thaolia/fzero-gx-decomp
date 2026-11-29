@@ -89,7 +89,7 @@ int fn_8008D7CC(u32 arg0, u32 *arg1, int arg2, void (*idle)(void)) {
         mode = 2;
     }
 
-    value = fn_8008CB38(0xD4, arg0, (u32)arg1, mode);
+    value = fn_8008CB38(0xD4, arg0, (uptr)arg1, mode);
     switch (value) {
     case 0:
         return 0;
@@ -181,7 +181,7 @@ s32 fn_8008D92C(const char *arg0, FileMode *arg1, FILE *arg2) {
             v5 |= 8;
         }
         v0 = 210;
-        t1 = fn_8008CB28(v0, (u32)arg0, v5, (u32)arg2);
+        t1 = fn_8008CB28(v0, (uptr)arg0, v5, (uptr)arg2);
         v0 = t1;
         v7 = (v0 & 0xFF);
         switch (v7) {
@@ -207,7 +207,7 @@ int fn_8008DAA8(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
         return 1;
     }
     v0 = *arg2;
-    v1 = fn_8008CB20(0xd0, arg0, &v0, (u32)arg1);
+    v1 = fn_8008CB20(0xd0, arg0, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
     case 0:
@@ -227,7 +227,7 @@ int fn_8008DB5C(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
         return 1;
     }
     v0 = *arg2;
-    v1 = fn_8008CB20(0xd1, arg0, &v0, (u32)arg1);
+    v1 = fn_8008CB20(0xd1, arg0, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
     case 0:
@@ -250,7 +250,7 @@ s32 fn_8008DC10(void *arg0, void *arg1, u32 *arg2) {
         return 1;
     }
     v0 = *arg2;
-    v1 = fn_8008CB20(0xd0, 1, &v0, (u32)arg1);
+    v1 = fn_8008CB20(0xd0, 1, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
     case 0:
@@ -278,7 +278,7 @@ int fn_8008DCCC(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
         return 1;
     }
     v0 = *arg2;
-    v1 = fn_8008CB20(0xd1, 0, &v0, (u32)arg1);
+    v1 = fn_8008CB20(0xd1, 0, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
     case 0:

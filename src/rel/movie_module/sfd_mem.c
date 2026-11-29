@@ -37,7 +37,7 @@ struct fn_12_24DD0_Arg0 {
 };
 
 void fn_12_24DD0(struct fn_12_24DD0_Arg0 *arg0, u32 arg1, u32 arg2) {
-    fn_12_22254((u32)arg0, arg0->unk_1AB4, arg1, arg2);
+    fn_12_22254((uptr)arg0, arg0->unk_1AB4, arg1, arg2);
 }
 /* fzgx:end fn_12_24DD0 */
 
@@ -111,7 +111,7 @@ struct fn_12_24E58_Arg0 {
 };
 
 s32 fn_12_24E58(struct fn_12_24E58_Arg0 *arg0) {
-    fn_12_21D60((u32)arg0, arg0->unk_1AB4, 1);
+    fn_12_21D60((uptr)arg0, arg0->unk_1AB4, 1);
     return 0;
 }
 /* fzgx:end fn_12_24E58 */

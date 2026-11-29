@@ -9,11 +9,11 @@ extern u32 lbl_800921D0[];
 
 
 u32 fn_80056730(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     t0 = fn_800565FC((const char *)v0);
     v0 = t0;
     } else {
@@ -42,11 +42,11 @@ void fn_8005676C(void) {
 }
 
 u32 fn_800567AC(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     t0 = fn_800565FC((const char *)v0);
     v0 = t0;
     v0 = -1;
@@ -59,16 +59,16 @@ u32 fn_800567AC(u32 arg0) {
 extern u32 lbl_800921AC[];
 
 u32 fn_800567EC(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1;
     v0 = arg0;
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     t0 = fn_800565FC((const char *)v0);
     v0 = t0;
     } else {
     if ((s32)arg1 < 0 || (s32)arg1 > (s32)*(u32 *)(v0 + 24)) {
-    v0 = (u32)&lbl_800921AC;
+    v0 = (uptr)&lbl_800921AC;
     t1 = fn_800565FC((const char *)v0, arg1);
     v0 = t1;
     } else {
@@ -90,13 +90,13 @@ typedef struct {
 } Table;
 
 u32 fn_80056850(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     s32 v3;
     Table *tbl;
 
     v0 = arg0;
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     fn_800565FC((const char *)v0);
     v0 = 0;
     } else {
@@ -107,7 +107,7 @@ u32 fn_80056850(u32 arg0, u32 arg1) {
     }
     }
     if (v3 == 16) {
-    v0 = (u32)&lbl_800921D0;
+    v0 = (uptr)&lbl_800921D0;
     fn_800565FC((const char *)v0, arg1);
     v0 = 0;
     } else {
@@ -199,11 +199,11 @@ s32 fn_80056B50(Fn80056B50Data *arg0, s32 arg1) {
 }
 
 u32 fn_80056BE0(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     t0 = fn_800565FC((const char *)v0);
     v0 = t0;
     v0 = -1;
@@ -214,12 +214,12 @@ u32 fn_80056BE0(u32 arg0) {
 }
 
 u32 fn_80056C20(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
 
     v0 = arg0;
     if (arg0 == 0) {
-        v0 = (u32)&lbl_80092188;
+        v0 = (uptr)&lbl_80092188;
         t0 = fn_800565FC((const char *)v0);
         v0 = t0;
         v0 = -1;
@@ -500,12 +500,12 @@ void fn_8005710C(Fn8005710CObject *object, int value) {
 extern u32 memset(u32, u32, u32);
 
 u32 fn_80057114(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1, t2, t3;
     v0 = arg0;
     if (arg0 != 0) {
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     t0 = fn_800565FC((const char *)v0);
     v0 = t0;
     } else {
@@ -520,7 +520,7 @@ u32 fn_80057114(u32 arg0) {
     v0 = 0;
     *(u32 *)((u8 *)arg0 + 44) = v0;
     if (arg0 == 0) {
-    v0 = (u32)&lbl_80092188;
+    v0 = (uptr)&lbl_80092188;
     t2 = fn_800565FC((const char *)v0);
     v0 = t2;
     } else {

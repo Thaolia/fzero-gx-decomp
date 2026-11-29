@@ -57,7 +57,7 @@ u32 fn_80007654(u32 ea);
 void fn_8000740C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 static inline u8 *page_span(void *base) {
-    return (u8 *)((u32)base & 0xFFF) + 0xFFF;
+    return (u8 *)((uptr)base & 0xFFF) + 0xFFF;
 }
 
 /* Original VM initialization routine: C arena/page-table setup wrapping SDR1/SR/DBAT asm. */
@@ -150,16 +150,16 @@ void fn_800071B8(void) {
 
 void fn_8000740C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     u32 v0;
-    u32 v1;
-    u32 v2;
+    uptr v1;
+    uptr v2;
     Entry *t0;
     u32 t2;
 
     t0 = (Entry *)fn_80007730(arg0);
-    v1 = (u32)t0;
+    v1 = (uptr)t0;
     if (t0 == 0) {
-        v1 = (u32)&lbl_801A6400;
-        v2 = (u32)&lbl_801221A0;
+        v1 = (uptr)&lbl_801A6400;
+        v2 = (uptr)&lbl_801221A0;
         v0 = 461;
         OSPanic((u8 *)v1, v0, (u8 *)v2);
     }
@@ -208,7 +208,7 @@ void fn_800074C4(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
 
 void fn_800075AC(u32 arg0, u32 arg1, u32 arg2) {
     u8 flags;
-    u32 addr;
+    uptr addr;
     u32 i;
     u32 n;
     Entry *entry;
@@ -217,10 +217,10 @@ void fn_800075AC(u32 arg0, u32 arg1, u32 arg2) {
 
     base = (void *)(arg0 & ~0xFFF);
     offset = page_span(base);
-    arg1 += (u32)offset;
+    arg1 += (uptr)offset;
     flags = arg2 ? 3 : 0;
     n = arg1 >> 12;
-    addr = (u32)base;
+    addr = (uptr)base;
     for (i = 0; i < n; i++) {
         entry = (Entry *)fn_800077E0(addr);
         if (entry != 0) {
@@ -303,7 +303,7 @@ u32 fn_80007730(u32 arg0) {
         for (j = 0; j < 8; j++) {
             if (((p[0] >> 7) & 1) == 0) {
                 entry[j * 8 + 3] = (entry[j * 8 + 3] & ~0x40) | ((i << 6) & 0x40);
-                return (u32)(entry + j * 8);
+                return (uptr)(entry + j * 8);
             }
             p += 8;
         }
@@ -330,7 +330,7 @@ u32 fn_800077E0(u32 key) {
         p = base;
         for (j = 0; j < 8; j++) {
             if (((p[0] >> 7) & 1) && i == ((p[3] >> 6) & 1) && hi == (p[3] & 0x3F) && h == ((*(u32 *)p >> 7) & 0xFFFFFF)) {
-                return (u32)(base + j * 8);
+                return (uptr)(base + j * 8);
             }
             p += 8;
         }

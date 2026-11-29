@@ -521,13 +521,13 @@ s32 fn_800546A0(struct fn_800546A0_Object *arg0) {
 
     if (arg0 == 0) {
         if (cvfs_errfn != 0) {
-            ((fn_800546A0_Fn0)cvfs_errfn)(((u32)cvfs_errobj), (u32)&lbl_80091C48, 0);
+            ((fn_800546A0_Fn0)cvfs_errfn)(((uptr)cvfs_errobj), (uptr)&lbl_80091C48, 0);
         }
         return 3;
     } else if (*(u32 *)((u8 *)arg0->vtable + 44) != 0) {
         result = ((fn_800546A0_Fn1)*(u32 *)((u8 *)arg0->vtable + 44))(arg0->value);
     } else if (cvfs_errfn != 0) {
-        ((fn_800546A0_Fn0)cvfs_errfn)(((u32)cvfs_errobj), (u32)&lbl_80091C64, 0);
+        ((fn_800546A0_Fn0)cvfs_errfn)(((uptr)cvfs_errobj), (uptr)&lbl_80091C64, 0);
     }
 
     return result;
@@ -551,15 +551,15 @@ typedef u32 (*fn_800547C8_Fn1)(u32);
 
 void fn_800547C8(u32 arg0) {
     if (arg0 == 0) {
-        if (((u32)cvfs_errfn) != 0) {
-            ((fn_800547C8_Fn0)((u32)cvfs_errfn))(((u32)cvfs_errobj), (u32)&lbl_80091C80, 0);
+        if (((uptr)cvfs_errfn) != 0) {
+            ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C80, 0);
         }
     } else {
         if (*(u32 *)((u8 *)*(u32 *)(arg0) + 40) != 0) {
             ((fn_800547C8_Fn1)*(u32 *)((u8 *)*(u32 *)(arg0) + 40))(*(u32 *)(arg0 + 4));
         } else {
-            if (((u32)cvfs_errfn) != 0) {
-                ((fn_800547C8_Fn0)((u32)cvfs_errfn))(((u32)cvfs_errobj), (u32)&lbl_80091C9C, 0);
+            if (((uptr)cvfs_errfn) != 0) {
+                ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C9C, 0);
             }
         }
     }
@@ -600,21 +600,21 @@ typedef u32 (*fn_800549F0_Fn0)(u32, u32, u32);
 typedef u32 (*fn_800549F0_Fn1)(u32);
 typedef u32 (*fn_800549F0_Fn2)(u32, u32, u32);
 s32 fn_800549F0(u32 arg0, u32 arg1, u32 arg2) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
+    uptr v0;
+    uptr v1;
+    uptr v2;
     u32 v3;
     u32 t0, t1, t2;
     v0 = arg0;
     if (arg0 == 0) {
     v1 = arg1;
     v2 = arg2;
-    if (((u32)cvfs_errfn) != 0) {
-    v2 = (u32)&lbl_80187434;
-    v1 = (u32)&lbl_80091D54;
+    if (((uptr)cvfs_errfn) != 0) {
+    v2 = (uptr)&lbl_80187434;
+    v1 = (uptr)&lbl_80091D54;
     v0 = *(u32 *)(v2);
     v2 = 0;
-    t0 = ((fn_800549F0_Fn0)((u32)cvfs_errfn))(v0, v1, v2);
+    t0 = ((fn_800549F0_Fn0)((uptr)cvfs_errfn))(v0, v1, v2);
     v0 = t0;
     }
     v0 = 0;
@@ -628,9 +628,9 @@ s32 fn_800549F0(u32 arg0, u32 arg1, u32 arg2) {
     v3 = v0;
     } else {
     v3 = 0;
-    if (((u32)cvfs_errfn) != 0) {
-    v0 = ((u32)cvfs_errobj);
-    t2 = ((fn_800549F0_Fn2)((u32)cvfs_errfn))(v0, (u32)&lbl_80091D70, 0);
+    if (((uptr)cvfs_errfn) != 0) {
+    v0 = ((uptr)cvfs_errobj);
+    t2 = ((fn_800549F0_Fn2)((uptr)cvfs_errfn))(v0, (uptr)&lbl_80091D70, 0);
     v0 = t2;
     }
     }
@@ -646,8 +646,8 @@ void fn_80054AB0(void *arg0) {
     s32 (*temp_r12)(s32);
 
     if (arg0 == NULL) {
-        if (((u32)cvfs_errfn) != 0) {
-            ((s32 (*)(u32, u32 *, s32))(((u32)cvfs_errfn)))(((u32)cvfs_errobj), lbl_80091D88, 0);
+        if (((uptr)cvfs_errfn) != 0) {
+            ((s32 (*)(u32, u32 *, s32))(((uptr)cvfs_errfn)))(((uptr)cvfs_errobj), lbl_80091D88, 0);
         }
     } else {
         temp_r12 = (s32 (*)(s32))(*(s32 (**)(s32))((u8 *)((*(void **)((u8 *)(arg0)))) + 20));
@@ -657,8 +657,8 @@ void fn_80054AB0(void *arg0) {
             (*(void **)((u8 *)(arg0))) = NULL;
             return;
         }
-        if (((u32)cvfs_errfn) != 0) {
-            ((s32 (*)(u32, u32 *, s32))(((u32)cvfs_errfn)))(((u32)cvfs_errobj), lbl_80091DA4, 0);
+        if (((uptr)cvfs_errfn) != 0) {
+            ((s32 (*)(u32, u32 *, s32))(((uptr)cvfs_errfn)))(((uptr)cvfs_errobj), lbl_80091DA4, 0);
         }
     }
 }
@@ -748,7 +748,7 @@ void fn_800551D0(char *arg0) {
     state = ((struct fn_800551D0_state *)&lbl_80187430);
     if (arg0 == 0) {
         if (state->callback != 0) {
-            state->callback(state->callback_arg, (u32)&lbl_80091E70, 0);
+            state->callback(state->callback_arg, (uptr)&lbl_80091E70, 0);
         }
         return;
     }
@@ -768,7 +768,7 @@ void fn_800551D0(char *arg0) {
         return;
     }
     if (state->callback != 0) {
-        state->callback(state->callback_arg, (u32)&lbl_80091E98, 0);
+        state->callback(state->callback_arg, (uptr)&lbl_80091E98, 0);
     }
 }
 

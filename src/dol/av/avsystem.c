@@ -214,7 +214,7 @@ char lbl_8015AA10[] = "\t[warning]\tGP WAIT Timeout... (sending object %d/%d)\n"
 
 void fn_8006FCB4(void) {
     VISetBlack(0);
-    fn_80034444((u32)fn_800700F4);
+    fn_80034444((uptr)fn_800700F4);
     lbl_801A6CB4 = 0;
     GXDrawDone();
     lbl_801A6CD0 = 1;
@@ -391,7 +391,7 @@ void fn_80070158(s32 useLC) {
         lbl_801A6CF0 = 0xE0000000;
         lbl_801A6CE0 |= 2;
     } else {
-        lbl_801A6CF0 = (u32)fn_80070CF8(0x4000);
+        lbl_801A6CF0 = (uptr)fn_80070CF8(0x4000);
     }
     base = lbl_801A6CF0;
     first.value = base + 0x1C0;
@@ -496,7 +496,7 @@ void fn_80070538(void) {
         }
     }
     lbl_801A6621 = 0;
-    OSSetArenaLo((u32)temp_r30);
+    OSSetArenaLo((uptr)temp_r30);
     OSSetArenaHi(var_r29);
     fn_80070A58();
 }
@@ -572,29 +572,29 @@ void fn_8007075C(u32 arg0) {
 
 void fn_80070774(u32 arg0, u32 arg1, u32 arg2) {
     void *t5;
-    u32 t4;
-    u32 t0;
-    u32 v2;
+    uptr t4;
+    uptr t0;
+    uptr v2;
     s32 v1;
     u32 v0;
     u32 loc_8;
 
     v0 = (((((lbl_801A6CF4->unk_4 + 15) & 0xFFF0) * 528) << 1));
-    t0 = (u32)fn_80070CF8(v0);
+    t0 = (uptr)fn_80070CF8(v0);
     v1 = ((v0 + 31) & ~0x1F);
     DCFlushRange((void *)t0, v1);
     if ((lbl_801A6CE0 & 0x10) == 0) {
-        v2 = (u32)fn_80070CF8(v0);
+        v2 = (uptr)fn_80070CF8(v0);
         DCFlushRange((void *)v2, v1);
     }
-    t4 = (u32)fn_80070CF8(arg1);
+    t4 = (uptr)fn_80070CF8(arg1);
     lbl_801A6CE4 = arg1;
     t5 = GXInit(t4, arg1);
-    lbl_801A6D30[5] = (u32)t5;
+    lbl_801A6D30[5] = (uptr)t5;
     if ((s32)arg0 != 0) {
         lbl_801A6CE0 = (lbl_801A6CE0 | 4);
-        lbl_801A6D30[6] = (u32)lbl_8019E18C;
-        t4 = (u32)fn_80070CF8(arg1);
+        lbl_801A6D30[6] = (uptr)lbl_8019E18C;
+        t4 = (uptr)fn_80070CF8(arg1);
         GXInitFifoBase(lbl_8019E18C, t4, arg1);
         GXInitFifoPtrs(lbl_8019E18C, t4, t4);
     }

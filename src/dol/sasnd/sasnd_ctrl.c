@@ -281,7 +281,7 @@ void fn_800643F4(u16 cmd) {
                 }
                 v = *p;
                 if (v != 0) {
-                    chan->slot[0].seq = (u8 *)(v + (u32)hdr);
+                    chan->slot[0].seq = (u8 *)(v + (uptr)hdr);
                 } else {
                     chan->slot[0].seq = NULL;
                 }
@@ -533,7 +533,7 @@ static inline u8 *SndOffset(s32 offset, u8 *base) {
     u8 *result;
 
     result = (u8 *)offset;
-    result = base + (s32)result;
+    result = base + (sptr)result;
     return result;
 }
 
@@ -567,7 +567,7 @@ void fn_80064E84(u8 channel, u8 index) {
         v = *(u16 *)b;
     }
     if (v != 0) {
-        lbl_801A6C80->slot[index].seq = (u8 *)(v + (u32)a);
+        lbl_801A6C80->slot[index].seq = (u8 *)(v + (uptr)a);
     } else {
         lbl_801A6C80->slot[index].seq = 0;
     }
@@ -585,7 +585,7 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
     s8 adjustment;
     /* WARNING: compiler-diff device, not original code: one-field carrier; plain u8 volume 28 diff lines (r18/r19/r12 permutation), s8 1050 */
     struct { u8 value; } volume;
-    s32 v11_2;
+    sptr v11_2;
     s16 v15;
     u8 *v18;
     u32 v19;
@@ -613,38 +613,38 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
         v5 = 255;
         if (((rec)[0]) & 0x80) {
             for (v6 = 0; v6 < 64; v6++) {
-                if (*(u8 *)(((u32)lbl_801A6C80) + (v6 << 5) + 0x588) == 0) {
+                if (*(u8 *)(((uptr)lbl_801A6C80) + (v6 << 5) + 0x588) == 0) {
                     v5 = v6;
                     break;
                 }
             }
             v7 = v6 << 5;
             v8 = v5 << 5;
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x588) = 1;
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x589) = ((rec)[0]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x58c) = ((rec)[2]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x58d) = ((rec)[3]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x58e) = ((rec)[10]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x58f) = ((rec)[9]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x590) = ((rec)[11]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x591) = ((rec)[12]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x588) = 1;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x589) = ((rec)[0]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58c) = ((rec)[2]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58d) = ((rec)[3]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58e) = ((rec)[10]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58f) = ((rec)[9]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x590) = ((rec)[11]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x591) = ((rec)[12]);
             tmp_call9 = ((rec)[6]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x592) = tmp_call9;
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x593) = ((rec)[7]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x594) = ((rec)[8]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x595) = ((rec)[13]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x596) = ((rec)[13]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x597) = ((rec)[14]);
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x58b) = ((rec)[1]);
-            *(u32 *)(((u32)lbl_801A6C80) + v7 + 0x5a0) = (u32)rec;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x592) = tmp_call9;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x593) = ((rec)[7]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x594) = ((rec)[8]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x595) = ((rec)[13]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x596) = ((rec)[13]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x597) = ((rec)[14]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58b) = ((rec)[1]);
+            *(u32 *)(((uptr)lbl_801A6C80) + v7 + 0x5a0) = (uptr)rec;
             adjustment = 0;
-            if (*(u8 *)(((u32)lbl_801A6C80) + v8 + 0x589) & 2) {
-                v11 = v1 + ((u32)lbl_801A6C80);
+            if (*(u8 *)(((uptr)lbl_801A6C80) + v8 + 0x589) & 2) {
+                v11 = v1 + ((uptr)lbl_801A6C80);
                 v12 = *(v11 + 0x495);
                 volume.value = *(v11 + 0x493);
                 if (v12 != 64) adjustment = ((s8)v12 - 64) << 1;
             } else {
-                v11 = v1 + ((u32)lbl_801A6C80);
+                v11 = v1 + ((uptr)lbl_801A6C80);
                 v12 = *(v11 + 0x494);
                 volume.value = *(v11 + 0x492);
                 if (v12 != 64) adjustment = ((s8)v12 - 64) << 1;
@@ -652,9 +652,9 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
             v15 = (s8)volume.value + adjustment;
             if (v15 < 0) v15 = 0;
             else if (v15 > 127) v15 = 127;
-            *(u8 *)(((u32)lbl_801A6C80) + v7 + 0x598) = v15;
-            v17 = (u8 *)(((u32)lbl_801A6C80) + v8);
-            v18 = *(u8 **)(v1 + ((u32)lbl_801A6C80) + 8);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x598) = v15;
+            v17 = (u8 *)(((uptr)lbl_801A6C80) + v8);
+            v18 = *(u8 **)(v1 + ((uptr)lbl_801A6C80) + 8);
             if (((v17)[0x589]) & 2) {
                 v19 = *(u32 *)(v18 + 40);
                 if (v19 != 0) *(u8 **)(v17 + 0x5a4) = v18 + v19;
@@ -667,12 +667,12 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
                 v31 = (u16 *)v30;
                 for (v32 = 0; v32 <= v29; v32++) v31++;
                 v36 = *v31;
-                if (v36 != 0) *(u8 **)(v17 + 0x5a4) = (u8 *)(v36 + (u32)v30);
+                if (v36 != 0) *(u8 **)(v17 + 0x5a4) = (u8 *)(v36 + (uptr)v30);
                 else *(u8 **)(v17 + 0x5a4) = 0;
             }
         }
         if (v5 != 255) {
-            v11_2 = ((u32)lbl_801A6C80);
+            v11_2 = ((uptr)lbl_801A6C80);
             {
     u8 k;
 for (k = 0; k < 4; k++) {
@@ -734,7 +734,7 @@ void fn_80065390(void) {
     data = bank + *(u32 *)(bank + 0x18);
     if (*(u16 *)(bank + 0x3E) != 0) {
         SndStopHeldVoices(idx);
-        lbl_801A6C80->mix[idx].unk_4 = (u32)(data + *(u16 *)(bank + 0x3E));
+        lbl_801A6C80->mix[idx].unk_4 = (uptr)(data + *(u16 *)(bank + 0x3E));
         ptr = (u8 *)lbl_801A6C80->mix[idx].unk_4;
         if (ptr[1] != 0x80) {
             lbl_801A6C80->mix[idx].unk_B = ptr[1];
@@ -818,7 +818,7 @@ void fn_80065528(u32 force) {
         if (!*table) {
             return;
         }
-        command = (u8 *)(state->mix[slot].unk_0 = (u32)(data + *table));
+        command = (u8 *)(state->mix[slot].unk_0 = (uptr)(data + *table));
         lbl_801A6C80->mix[slot].unk_8 = selected;
         if (command[1] != 0x80) {
             lbl_801A6C80->mix[slot].unk_A = command[1];
@@ -856,7 +856,7 @@ void fn_800657F4(u8 channel) {
     if (entry != 0) {
         u8 *list;
 
-        lbl_801A6C80->mix[channel].unk_4 = (u32)(data + entry);
+        lbl_801A6C80->mix[channel].unk_4 = (uptr)(data + entry);
         list = (u8 *)lbl_801A6C80->mix[channel].unk_4;
         if (list[1] != 0x80) {
             lbl_801A6C80->mix[channel].unk_B = list[1];

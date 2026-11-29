@@ -85,13 +85,13 @@ void fn_80053F38(AhxPlayer *player) {
     SJ **list;
     s32 size;
     s32 n;
-    u32 second;
+    uptr second;
     SJ *obj;
     SJ *obj2;
     s32 i;
     struct { s32 value; } j;
     s32 total;
-    u32 lo;
+    uptr lo;
     s32 t;
     s32 lim;
 
@@ -131,9 +131,9 @@ void fn_80053F38(AhxPlayer *player) {
     for (i = 0; i < n; i++) {
         list[i]->interface->get_chunk(list[i], 0, total, &items[i]);
     }
-    lo = (u32)items[0].data;
+    lo = (uptr)items[0].data;
     if (n == 2) {
-        second = (u32)items[1].data;
+        second = (uptr)items[1].data;
     }
     if ((s32)((u32)items[0].len >> 1) != count.value) {
         while (1) {
@@ -144,7 +144,7 @@ void fn_80053F38(AhxPlayer *player) {
     lbl_801873DC[1] = fn_80053A30();
     total = count.value * size;
     for (j.value = 0; j.value < n; j.value++) {
-        fn_800589BC((u32)&items[j.value], total, &items[j.value], &temps[j.value]);
+        fn_800589BC((uptr)&items[j.value], total, &items[j.value], &temps[j.value]);
         list[j.value]->interface->put_chunk(list[j.value], 1, &items[j.value]);
         list[j.value]->interface->unget_chunk(list[j.value], 0, &temps[j.value]);
     }

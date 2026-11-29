@@ -93,7 +93,7 @@ u32 fn_8005782C(SJ *sj, int channel, SJCK *chunk) {
     memory = (SJMemory *)sj;
     if (chunk->len > 0) {
         if (chunk->data == 0) {
-            return (u32)memory;
+            return (uptr)memory;
         }
         fn_80057728();
         if (channel == 0) {
@@ -121,7 +121,7 @@ u32 fn_8005782C(SJ *sj, int channel, SJCK *chunk) {
         }
         return fn_800576DC();
     }
-    return (u32)memory;
+    return (uptr)memory;
 }
 #pragma opt_dead_assignments reset
 
@@ -140,8 +140,8 @@ u32 fn_8005795C(u32 arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2) {
     }
     fn_80057728();
     if (arg1 > 1) {
-    *(u32 *)((u8 *)(u32)arg2 + 4) = 0;
-    *(u32 *)((u8 *)(u32)arg2 + 0) = 0;
+    *(u32 *)((u8 *)(uptr)arg2 + 4) = 0;
+    *(u32 *)((u8 *)(uptr)arg2 + 0) = 0;
     if (*(u32 *)(arg0 + 28) != 0) {
     t1 = ((fn_8005795C_Fn0)*(u32 *)(arg0 + 28))(*(u32 *)(arg0 + 32), -3);
     }
@@ -296,18 +296,18 @@ void fn_80057CC4(void) {
 }
 
 u32 fn_80057D0C(u32 arg0, u32 arg1) {
-    u32 v0;
-    u32 v1;
-    u32 t0;
+    uptr v0;
+    uptr v1;
+    uptr t0;
     v0 = arg0;
     v1 = arg1;
     if ((s32)lbl_8018AE18[0] == 0) {
     v1 = 0;
-    v0 = (u32)&lbl_8018AE1C;
-    t0 = (u32)memset((void *)v0, v1, 1152);
+    v0 = (uptr)&lbl_8018AE1C;
+    t0 = (uptr)memset((void *)v0, v1, 1152);
     v0 = t0;
     }
-    v1 = (u32)&lbl_8018AE18;
+    v1 = (uptr)&lbl_8018AE18;
     v0 = *(u32 *)(v1);
     *(u32 *)((u8 *)v1 + 0) = (v0 + 1);
     return v0;
@@ -317,5 +317,5 @@ extern u32 fn_80058A20(u32);
 extern u32 lbl_800922F0[];
 
 void fn_80057D60(void) {
-    fn_80058A20((u32)&lbl_800922F0);
+    fn_80058A20((uptr)&lbl_800922F0);
 }

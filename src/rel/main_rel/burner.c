@@ -310,7 +310,7 @@ void fn_1_984F0(void *object) {
     while (node != 0) {
         BurnerNode_984F0 *next = node->next;
 
-        if (node->key == (u32)object) {
+        if (node->key == (uptr)object) {
             BurnerCallback_984F0 callback = *(BurnerCallback_984F0 *)(table + node->index * 0x14 + 0x4);
             callback(node, table + node->index * 0x14);
             fn_1_98840((BurnerObj *)node);
@@ -425,7 +425,7 @@ void *fn_1_986A4(void) {
 
 /* fzgx:begin fn_1_987D0 */
 void fn_1_987D0(BurnerObj *obj) {
-    lbl_1_bss_6EA04->used[((u32)obj - (u32)lbl_1_bss_6EA04->objs) / sizeof(BurnerObj)] = 0;
+    lbl_1_bss_6EA04->used[((uptr)obj - (uptr)lbl_1_bss_6EA04->objs) / sizeof(BurnerObj)] = 0;
 }
 /* fzgx:end fn_1_987D0 */
 
@@ -479,7 +479,7 @@ void fn_1_9885C(struct fn_1_9885C_Arg0 *arg0) {
     arg0->unk_44 = fn_1_584AC() & 1;
     lbl_8006D7DC((void *)(v0 + 124));
     lbl_8006DFC4((void *)(v0 + 236));
-    lbl_8006E1B0((void *)((u32)arg0 + 12), (void *)((u32)arg0 + 88));
+    lbl_8006E1B0((void *)((uptr)arg0 + 12), (void *)((uptr)arg0 + 88));
 }
 /* fzgx:end fn_1_9885C */
 

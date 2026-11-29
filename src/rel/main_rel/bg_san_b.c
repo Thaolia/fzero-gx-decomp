@@ -64,7 +64,7 @@ void fn_1_DA7E4(void) {
         fn_1_FB96C(2);
         fn_1_FB96C(4);
     }
-    lbl_1_data_2A7E0.unk_2C = (u32)fn_1_FBFE4;
+    lbl_1_data_2A7E0.unk_2C = (uptr)fn_1_FBFE4;
     fn_1_103D28(&obj->unk_BD8, 10, 0.6f);
 }
 /* fzgx:end fn_1_DA7E4 */
@@ -175,7 +175,7 @@ s32 fn_1_DAB5C(s32 mode, Fn1DAB5C_Obj **arg) {
         dest->unk_AF0 = obj->unk_14;
         break;
     case 4:
-        dest->unk_18AC = (u32)obj;
+        dest->unk_18AC = (uptr)obj;
         break;
     }
     return 1;
@@ -250,7 +250,7 @@ u32 fn_1_DABB4(s32 mode, Fn1DABB4_Obj *arg1) {
         if ((s32)manager->unk_10 < 0x1e) {
             Fn1DABB4_Entry *entry = &((Fn1DABB4_Mgr *)manager)->e[((Fn1DABB4_Mgr *)manager)->count];
             Fn1DABB4_Vec values = {0.0f, 1.0f, 0.0f};
-            entry->unk_0 = (u32)arg1;
+            entry->unk_0 = (uptr)arg1;
             entry->unk_4 = arg1->unk_C;
             entry->unk_8 = arg1->unk_10;
             entry->unk_C = arg1->unk_14;
@@ -269,7 +269,7 @@ u32 fn_1_DABB4(s32 mode, Fn1DABB4_Obj *arg1) {
         }
         break;
     case 8:
-        manager->unk_BD8 = (u32)arg1;
+        manager->unk_BD8 = (uptr)arg1;
         break;
     }
     return 1;

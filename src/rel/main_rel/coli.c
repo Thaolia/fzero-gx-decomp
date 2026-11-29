@@ -4465,7 +4465,7 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
     p0 = *arg0;
     cell = ((ColiCourse *)lbl_1_bss_3BE0)->cells;
     if (flags & 5) {
-        fn_1_17098((void *)arg0, (u32)arg1, flags, (u32)arg5, arg6, (void *)arg7, (void *)arg8);
+        fn_1_17098((void *)arg0, (uptr)arg1, flags, (uptr)arg5, arg6, (void *)arg7, (void *)arg8);
     }
     if ((flags & 0x4000000) && fn_1_7B054() == 15) {
         flags &= ~4;
@@ -5279,7 +5279,7 @@ u32 fn_1_17098(void *arg0, u32 arg1, u32 v1, u32 arg3, u32 arg4, ColiContext *ct
     s32 last;
     s32 first;
     s32 missed = 0;
-    s32 index;
+    sptr index;
     void *point;
     struct Sig_fn_1_18B40_fn_1_18B40_Obj *obj;
     s32 *list = (s32 *)arg3;
@@ -5337,16 +5337,16 @@ u32 fn_1_17098(void *arg0, u32 arg1, u32 v1, u32 arg3, u32 arg4, ColiContext *ct
         }
         if (v1 & 0x20000) {
             tmpItem = item;
-            result = ((int)fn_1_16BA0((void *)point, (void *)&tmpTime, (s32)((void *)index), (void *)&tmpItem, 1));
+            result = ((int)fn_1_16BA0((void *)point, (void *)&tmpTime, (sptr)((void *)index), (void *)&tmpItem, 1));
             if (result < 0) {
-                time = fn_1_16E68((void *)point, (s32)((void *)index), item);
+                time = fn_1_16E68((void *)point, (sptr)((void *)index), item);
             } else {
                 index = result;
                 time = tmpTime;
                 item = tmpItem;
             }
         } else {
-            index = ((int)fn_1_16BA0((void *)point, (void *)&time, (s32)((void *)index), (void *)&item, 0));
+            index = ((int)fn_1_16BA0((void *)point, (void *)&time, (sptr)((void *)index), (void *)&item, 0));
         }
         if (index < 0) {
             if (ctx) coli_skip(ctx);
@@ -5922,8 +5922,8 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
 
     if (arg2 != 0) {
         slot = (u8 *)arg2 + arg2->count * 36 + 44;
-        if (arg2->entries[arg2->count] != (u32)arg0) {
-            fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (u32)((void *)36));
+        if (arg2->entries[arg2->count] != (uptr)arg0) {
+            fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (uptr)((void *)36));
         }
         if (v0->f3c != 0) {
             a = fn_1_9E170(v0->f18, v0->f3c, slot, t);
@@ -6060,7 +6060,7 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
         arg1[2] = arg1[2] * r;
     }
     if (arg2 != 0) {
-        arg2->entries[arg2->count] = (u32)arg0;
+        arg2->entries[arg2->count] = (uptr)arg0;
         if ((s32)arg2->count < 9) {
             arg2->count = arg2->count + 1;
         }
@@ -7246,7 +7246,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
             } else {
                 place = p0.x;
             }
-            h = fn_1_9E14C(child->unk_1C, (u32)keys, first + (f32)((0.5f + place) * span));
+            h = fn_1_9E14C(child->unk_1C, (uptr)keys, first + (f32)((0.5f + place) * span));
         } else {
             h = seg->unk_30;
         }
@@ -7702,7 +7702,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         if (end < at) {
             h = keys[cfg->unk_1C - 1].unk_8 + (f32)(keys[cfg->unk_1C - 1].unk_C * (at - end));
         } else {
-            h = fn_1_9E14C(cfg->unk_1C, (u32)keys, at);
+            h = fn_1_9E14C(cfg->unk_1C, (uptr)keys, at);
         }
     } else {
         h = wall->unk_30;
@@ -8390,7 +8390,7 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
     if (flat) {
         radius = 0.5f + (10.0f * (lbl_801A66CC->unk_1B4 / arg4->x)) * (0.1f - arg4->y / arg4->x);
         if (arg2 & 0x80000) {
-            lbl_8006D5A4(&v0_world, (u32)&v1_world, &q, 0.5f);
+            lbl_8006D5A4(&v0_world, (uptr)&v1_world, &q, 0.5f);
         } else if (arg2 & 0x40000) {
             q = v1_world;
         } else {
@@ -9846,10 +9846,10 @@ void *fn_1_21644(void *arg0, f32 *arg1, void *arg2) {
     int status;
 
     local = 0;
-    status = ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)&local, 0));
+    status = ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (sptr)arg2, (void *)&local, 0));
     if (status < 0) {
         local = 0;
-        *arg1 = fn_1_16E68((void *)arg0, (s32)arg2, 0);
+        *arg1 = fn_1_16E68((void *)arg0, (sptr)arg2, 0);
         return arg2;
     }
     return (void *)status;
@@ -9861,7 +9861,7 @@ void fn_1_216C0(void *arg0, void *arg1, void *arg2) {
     int local;
 
     local = 0;
-    ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0));
+    ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (sptr)arg2, (void *)((int *)(&local)), 0));
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_1_216C0 */
@@ -10095,14 +10095,14 @@ void fn_1_21BE4(Fn_1_21BE4 *self, void *arg, f32 t) {
     } else {
         value1 = 0.0f;
     }
-    fn_1_21950( (u32)(arg), value1, value2);
+    fn_1_21950( (uptr)(arg), value1, value2);
 }
 /* fzgx:end fn_1_21BE4 */
 
 /* fzgx:begin fn_1_21C5C */
 void fn_1_21C5C(void *self, void *arg, f32 t) {
     fn_1_18214((void *)self, (void *)arg, (void *)0, t);
-    fn_1_21950( (u32)(arg), 1.0f, 1.0f);
+    fn_1_21950( (uptr)(arg), 1.0f, 1.0f);
 }
 /* fzgx:end fn_1_21C5C */
 
@@ -10121,7 +10121,7 @@ void fn_1_21CA0(Fn_1_21BE4 *self, void *arg) {
     } else {
         value1 = 0.0f;
     }
-    fn_1_21950( (u32)(arg), value1, value2);
+    fn_1_21950( (uptr)(arg), value1, value2);
 }
 /* fzgx:end fn_1_21CA0 */
 
@@ -10253,7 +10253,7 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
         owner = entity->owner;
         src = owner->src;
         if (src->curve != NULL) {
-            t = fn_1_9E14C(src->key, (u32)src->curve, time);
+            t = fn_1_9E14C(src->key, (uptr)src->curve, time);
         } else {
             t = owner->value;
         }
@@ -10348,13 +10348,13 @@ void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t) {
 
     anim = obj->anim;
     if (anim->unk_3C != 0) {
-        value = fn_1_9E14C(anim->unk_18, (u32)anim->unk_3C, t);
+        value = fn_1_9E14C(anim->unk_18, (uptr)anim->unk_3C, t);
     } else {
         value = obj->unk_2C;
     }
     width = __fabs(value * (2.0f * scale->x));
     if (anim->unk_28 != 0) {
-        value = fn_1_9E14C(anim->unk_4, (u32)anim->unk_28, t);
+        value = fn_1_9E14C(anim->unk_4, (uptr)anim->unk_28, t);
     } else {
         value = obj->unk_18;
     }

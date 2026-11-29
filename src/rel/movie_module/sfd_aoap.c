@@ -283,7 +283,7 @@ int fn_12_219E8(MovieModule_u2 *self) {
 /* fzgx:begin fn_12_21A64 */
 
 void fn_12_21A64(fn_12_21A64_MovieModule *module, void *arg) {
-    if (fn_12_24990( (u32)(fn_12_21A64_MovieModule *)(module)) != 0) {
+    if (fn_12_24990( (uptr)(fn_12_21A64_MovieModule *)(module)) != 0) {
         fn_12_24A88(0, 0xff0001a3);
     } else if (fn_12_2D73C( (void *)(fn_12_21A64_MovieModule *)(module), 6) != 0) {
         module->ops->callback(module, arg);
@@ -312,7 +312,7 @@ int fn_12_21AE4(Movie *movie, void *arg) {
 /* --- rel/movie_module/fn_12_21B70.c --- */
 
 void fn_12_21B70(MovieModule_u0 *module, void *arg0, void *arg1) {
-    if (fn_12_24990( (u32)(MovieModule_u0 *)(module)) != 0) {
+    if (fn_12_24990( (uptr)(MovieModule_u0 *)(module)) != 0) {
         fn_12_24A88(0, 0xff0001a1);
     } else if (fn_12_2D73C( (void *)(MovieModule_u0 *)(module), 6) != 0) {
         module->ops->callback(module, arg0, arg1);

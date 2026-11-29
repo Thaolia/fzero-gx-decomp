@@ -1429,24 +1429,24 @@ void fn_4_2D4(u32 arg0, char *arg1) {
 
 /* fzgx:begin _prolog */
 void _prolog(void) {
-    lbl_4_bss_4 = fn_1_45D0(lbl_801A6410, 0xE3C, (u32)"option.c", 0x320);
-    lbl_4_bss_8 = fn_1_45D0(lbl_801A6410, 0xE3C, (u32)"option.c", 0x321);
+    lbl_4_bss_4 = fn_1_45D0(lbl_801A6410, 0xE3C, (uptr)"option.c", 0x320);
+    lbl_4_bss_8 = fn_1_45D0(lbl_801A6410, 0xE3C, (uptr)"option.c", 0x321);
     fn_1_3CF0(lbl_4_bss_4, 0x40);
     fn_1_3CF0(lbl_4_bss_8, 0x40);
     fn_1_435C(lbl_4_bss_4);
     fn_1_435C(lbl_4_bss_8);
-    fn_1_3F8C((u32)"SelS_DispPolygonBG", (u32)fn_1_133DBC, 0, 0x11);
-    fn_1_3F8C((u32)"SelS_DispSpriteBG", (u32)fn_1_134AD4, 0, 0x11);
-    fn_1_3F8C((u32)"option_common_disp", (u32)fn_4_250, 0, 0x11);
+    fn_1_3F8C((uptr)"SelS_DispPolygonBG", (uptr)fn_1_133DBC, 0, 0x11);
+    fn_1_3F8C((uptr)"SelS_DispSpriteBG", (uptr)fn_1_134AD4, 0, 0x11);
+    fn_1_3F8C((uptr)"option_common_disp", (uptr)fn_4_250, 0, 0x11);
     lbl_1_bss_970.unk_0 = 0;
     lbl_1_bss_970.unk_4 = 0;
     lbl_4_bss_C = 0;
     lbl_4_bss_D = 0;
     lbl_1_bss_96A = 0x4B;
     lbl_4_bss_E = 0;
-    lbl_1_bss_7167C = (u32)fn_4_800;
-    lbl_1_bss_71680 = (u32)fn_4_894;
-    lbl_1_bss_71684.unk_0 = (u32)fn_4_9B0;
+    lbl_1_bss_7167C = (uptr)fn_4_800;
+    lbl_1_bss_71680 = (uptr)fn_4_894;
+    lbl_1_bss_71684.unk_0 = (uptr)fn_4_9B0;
     fn_1_411A4(1);
     fn_1_479F0(3);
     fn_1_48418(2);
@@ -1550,8 +1550,8 @@ void fn_4_9B0(void) {
     p = lbl_4_data_1260;
     idx = lbl_1_bss_962;
     p += idx - 75;
-    lbl_1_bss_71688 = (u32)p->func[1];
-    lbl_1_bss_7168C = (u32)p->func[2];
+    lbl_1_bss_71688 = (uptr)p->func[1];
+    lbl_1_bss_7168C = (uptr)p->func[2];
     p->func[0]();
 }
 /* fzgx:end fn_4_9B0 */
@@ -1595,7 +1595,7 @@ void fn_4_A0C(void) {
 /* fzgx:begin fn_4_D10 */
 void fn_4_D10(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_menu_disp", (u32)fn_4_A0C, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uptr)"option_menu_disp", (uptr)fn_4_A0C, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -2688,7 +2688,7 @@ void fn_4_3128(void) {
 /* fzgx:begin fn_4_347C */
 void fn_4_347C(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_calib_disp", (u32)fn_4_3128, 0, 20);
+    lbl_4_bss_0 = fn_1_3F8C((uptr)"option_calib_disp", (uptr)fn_4_3128, 0, 20);
     fn_80008BA8(lbl_4_bss_60, lbl_1_data_2AC0, sizeof(lbl_4_bss_60));
     fn_80008BA8(lbl_4_bss_A0, lbl_1_data_2B40, sizeof(lbl_4_bss_A0));
     fn_80008BA8(lbl_4_bss_A8, lbl_1_data_2B50, sizeof(lbl_4_bss_A8));
@@ -3047,10 +3047,10 @@ void fn_4_4784(void) {
     lbl_4_bss_BB = 0;
     t1 = fn_1_435C(lbl_4_bss_4);
     fn_1_F70D0(t1);
-    t3 = fn_1_3F8C((u32)"RumbleMain", (u32)fn_1_F7128, 0, 10);
+    t3 = fn_1_3F8C((uptr)"RumbleMain", (uptr)fn_1_F7128, 0, 10);
     lbl_4_bss_C0 = t3;
     fn_1_435C(lbl_4_bss_8);
-    t5 = fn_1_3F8C((u32)"option_rumble_disp", (u32)fn_4_467C, 0, 5);
+    t5 = fn_1_3F8C((uptr)"option_rumble_disp", (uptr)fn_4_467C, 0, 5);
     lbl_4_bss_0 = t5;
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
@@ -4078,7 +4078,7 @@ fn_1_13ABA8(flags);
 void fn_4_6678(void) {
     u32 t1;
     fn_1_435C(lbl_4_bss_8);
-    t1 = fn_1_3F8C((u32)"option_pcust_disp", (u32)fn_4_63D4, 0, 5);
+    t1 = fn_1_3F8C((uptr)"option_pcust_disp", (uptr)fn_4_63D4, 0, 5);
     lbl_4_bss_0 = t1;
     fn_80008BA8(lbl_4_bss_120, lbl_1_bss_AA0, sizeof(lbl_4_bss_120));
     memcpy(lbl_4_bss_270, lbl_1_data_2B60, sizeof(lbl_4_bss_270));
@@ -4455,7 +4455,7 @@ void fn_4_7938(void) {
 /* fzgx:begin fn_4_7C38 */
 void fn_4_7C38(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_ctrl_menu_disp", (u32)fn_4_7938, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uptr)"option_ctrl_menu_disp", (uptr)fn_4_7938, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -4523,7 +4523,7 @@ void fn_4_7DEC(void) {
 /* fzgx:begin fn_4_80EC */
 void fn_4_80EC(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_card_menu_disp", (u32)fn_4_7DEC, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uptr)"option_card_menu_disp", (uptr)fn_4_7DEC, 0, 5);
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -4644,7 +4644,7 @@ void fn_4_869C(void) {
     lbl_4_bss_283 = lbl_1_bss_718E0.unk_3;
     lbl_4_bss_282 = lbl_1_bss_718E0.unk_3;
     fn_1_435C(lbl_4_bss_8);
-    t1 = fn_1_3F8C((u32)"option_wide_disp", (u32)fn_4_82A0, 0, 5);
+    t1 = fn_1_3F8C((uptr)"option_wide_disp", (uptr)fn_4_82A0, 0, 5);
     lbl_4_bss_0 = t1;
     lbl_4_bss_280 = 0;
     lbl_4_bss_10 = 0;
@@ -4726,7 +4726,7 @@ void fn_4_89E4(void) {
     fn_4_AB30();
     lbl_4_bss_10 = 0;
     fn_1_435C(lbl_4_bss_8);
-    t2 = fn_1_3F8C((u32)"OptionGhostDisp", (u32)fn_4_AC58, 0, 5);
+    t2 = fn_1_3F8C((uptr)"OptionGhostDisp", (uptr)fn_4_AC58, 0, 5);
     lbl_4_bss_0 = t2;
     fn_1_4A00(1, 15, lbl_4_bss_8);
 }
@@ -4894,7 +4894,7 @@ void fn_4_8DC0(void) {
     lbl_4_bss_286 = 0;
     lbl_4_bss_285 = 0;
     fn_1_435C(lbl_4_bss_8);
-    t1 = fn_1_3F8C((u32)"option_card_gdata_disp", (u32)fn_4_8B3C, 0, 5);
+    t1 = fn_1_3F8C((uptr)"option_card_gdata_disp", (uptr)fn_4_8B3C, 0, 5);
     lbl_4_bss_0 = t1;
     lbl_4_bss_10 = 0;
     fn_1_4A00(1, 15, lbl_4_bss_8);
@@ -5139,7 +5139,7 @@ void fn_4_9AD0(void) {
 /* Opens the save screen and checks whether the memory card can take the option data. */
 void fn_4_9B20(void) {
     fn_1_435C(lbl_4_bss_8);
-    lbl_4_bss_0 = fn_1_3F8C((u32)"option_save_wait_disp", (u32)fn_4_9AD0, 0, 5);
+    lbl_4_bss_0 = fn_1_3F8C((uptr)"option_save_wait_disp", (uptr)fn_4_9AD0, 0, 5);
     lbl_4_bss_5618 = 1;
     lbl_4_bss_5619 = 0;
     lbl_4_bss_561A = 0;

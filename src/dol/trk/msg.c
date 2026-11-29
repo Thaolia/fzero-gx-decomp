@@ -44,7 +44,7 @@ DSError TRKAppendBuffer(TRKBuffer *msg, const void *data, size_t length);
 
 s32 fn_80088B00(TRKBuffer *arg0) {
     u32 t0;
-    t0 = fn_8008D398((u32)arg0->data, arg0->length);
-    MWTRACE(1, (u32)&lbl_80095678, t0);
+    t0 = fn_8008D398((uptr)arg0->data, arg0->length);
+    MWTRACE(1, (uptr)&lbl_80095678, t0);
     return 0;
 }

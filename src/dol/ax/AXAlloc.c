@@ -137,7 +137,7 @@ void fn_800209DC(AXVPBNode *arg0) {
 
 void fn_800209FC(AXVPBNode *arg0) {
     arg0->unk_8 = lbl_801A6AB8;
-    lbl_801A6AB8 = (u32)arg0;
+    lbl_801A6AB8 = (uptr)arg0;
 }
 
 u32 fn_80020A0C(u32 arg0) {
@@ -155,8 +155,8 @@ u32 fn_80020A28(AXVPBNode *arg0) {
     u32 v0;
     u32 v1;
     u32 v2;
-    u32 v3;
-    u32 v4;
+    uptr v3;
+    uptr v4;
 
     v0 = arg0->index;
     v1 = *(u32 *)(((u8 *)&lbl_8015D100 + (v0 << 2)));
@@ -164,16 +164,16 @@ u32 fn_80020A28(AXVPBNode *arg0) {
     if (v1 == v2) {
         *(u32 *)((u8 *)((u8 *)&lbl_8015D180 + (v0 << 2)) + 0) = 0;
         *(u32 *)((u8 *)((u8 *)&lbl_8015D100 + (v0 << 2)) + 0) = 0;
-        return (u32)arg0;
+        return (uptr)arg0;
     }
-    if ((u32)arg0 == v1) {
+    if ((uptr)arg0 == v1) {
         v3 = *(u32 *)(arg0);
         *(u32 *)((u8 *)((u8 *)&lbl_8015D100 + (v0 << 2)) + 0) = v3;
         v3 = *(u32 *)(((u8 *)&lbl_8015D100 + (v0 << 2)));
         *(u32 *)((u8 *)v3 + 4) = 0;
         return v3;
     }
-    if ((u32)arg0 == v2) {
+    if ((uptr)arg0 == v2) {
         v3 = *(u32 *)((u8 *)arg0 + 4);
         *(u32 *)((u8 *)((u8 *)&lbl_8015D180 + (v0 << 2)) + 0) = v3;
         v3 = *(u32 *)(((u8 *)&lbl_8015D180 + (v0 << 2)));
@@ -182,9 +182,9 @@ u32 fn_80020A28(AXVPBNode *arg0) {
     }
     v4 = *(u32 *)((u8 *)arg0 + 4);
     arg0 = (AXVPBNode *)*(u32 *)(arg0);
-    *(u32 *)((u8 *)v4 + 0) = (u32)arg0;
+    *(u32 *)((u8 *)v4 + 0) = (uptr)arg0;
     *(u32 *)((u8 *)arg0 + 4) = v4;
-    return (u32)arg0;
+    return (uptr)arg0;
 }
 
 void fn_80020ABC(AXVPBNode *arg0) {
@@ -276,7 +276,7 @@ u32 fn_80020B3C(u32 arg0, u32 arg1, u32 arg2) {
         fn_80022E68(node);
     }
     OSRestoreInterrupts(irq);
-    return (u32)node;
+    return (uptr)node;
 }
 #pragma opt_common_subs reset
 

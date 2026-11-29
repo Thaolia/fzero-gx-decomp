@@ -6,7 +6,7 @@ static const u32 fzgx_pool_rodata_lbl_80091198[15] = {  /* fzgx-allow: A1 retail
     0x696C643A, 0x4D617920, 0x20392032, 0x30303320, 0x31373A31, 0x313A3138, 0xA000000
 };
 static const u32 fzgx_pool_rodata_lbl_80091198_3C[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    (u32)lbl_80091198__fzgx_offset_0
+    (uptr)lbl_80091198__fzgx_offset_0
 };
 static const u32 fzgx_pool_rodata_lbl_80091198_40[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4D465300

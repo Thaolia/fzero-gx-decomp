@@ -100,9 +100,9 @@ u32 PADSetSamplingCallback(u32 arg0) {
     v0 = lbl_801A6830;
     lbl_801A6830 = arg0;
     if (arg0 != 0) {
-    SIRegisterPollingHandler((u32)SamplingHandler);
+    SIRegisterPollingHandler((uptr)SamplingHandler);
     } else {
-    SIUnregisterPollingHandler((u32)SamplingHandler);
+    SIUnregisterPollingHandler((uptr)SamplingHandler);
     }
     return v0;
 }

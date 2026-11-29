@@ -1561,14 +1561,14 @@ void mwSfdDestroy(mwSfdDestroy_MwsPlayer *player) {
         if (player->sfx != 0)
             fn_12_35D74(player->sfx);
         if (player->loader != 0)
-            fn_80057114( (u32)(LSC *)(player->loader));
+            fn_80057114( (uptr)(LSC *)(player->loader));
         if (player->stream != 0)
             fn_12_34F64(player->stream);
         if (player->input_sj != 0)
             player->input_sj->interface->destroy(player->input_sj);
         if (player->memory_sj != 0)
             player->memory_sj->interface->destroy(player->memory_sj);
-        if (player->sfd != 0 && fn_12_2B6B0( (u32)(mwSfdDestroy_SfdHandle *)(player->sfd)) != 0) {
+        if (player->sfd != 0 && fn_12_2B6B0( (uptr)(mwSfdDestroy_SfdHandle *)(player->sfd)) != 0) {
             fn_12_38A0C(-0x132);
             MWSFSVM_Error(lbl_12_rodata_1E6C);
         }
@@ -2301,7 +2301,7 @@ int MWSFCRE_ResetSfdHn(MWSFCRE_ResetSfdHn_MwsPlayer *player) {
     void *buffer;
     MWSFCRE_ResetSfdHn_SfdHandle *sfd;
     sfd = player->sfd;
-    if (fn_12_2B358( (u32)(MWSFCRE_ResetSfdHn_SfdHandle *)(sfd)) != 0) {
+    if (fn_12_2B358( (uptr)(MWSFCRE_ResetSfdHn_SfdHandle *)(sfd)) != 0) {
         MWSFSVM_Error((data->reset_stop_failed));
         return -1;
     }

@@ -259,7 +259,7 @@ void _epilog(void) {
     fn_1_41A8();
     fn_1_46B4(lbl_801A6410, lbl_9_bss_0, "car_colchg.c", 0xDA);
     fn_1_6400();
-    fn_1_46B4(lbl_801A6410, (u32)lbl_9_bss_8, "car_colchg.c", 0xDC);
+    fn_1_46B4(lbl_801A6410, (uptr)lbl_9_bss_8, "car_colchg.c", 0xDC);
 }
 /* fzgx:end _epilog */
 
@@ -309,7 +309,7 @@ void fn_9_534(void) {
 void colchg_selcar_init(void) {
     fn_9_1BCC();
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_selcar_disp", (void (*)(void))colchg_selcar_disp, (u32)lbl_9_bss_4, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_selcar_disp", (void (*)(void))colchg_selcar_disp, (uptr)lbl_9_bss_4, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
 }
 /* fzgx:end colchg_selcar_init */
@@ -356,7 +356,7 @@ void colchg_selmate_init(void) {
     ColorEntry *entries = lbl_1_data_1FB6C[lbl_9_bss_8->car];
 
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_selmate_disp", (void (*)(void))colchg_selmate_disp, (u32)lbl_9_bss_4, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_selmate_disp", (void (*)(void))colchg_selmate_disp, (uptr)lbl_9_bss_4, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
     lbl_9_bss_8->color_id = entries[lbl_9_bss_8->color].id;
     lbl_9_bss_E0[0] = entries[lbl_9_bss_8->color].color;
@@ -434,7 +434,7 @@ void fn_9_A18(void) {
 /* fzgx:begin colchg_chgcol_init */
 void colchg_chgcol_init(void) {
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_chgcol_disp", (void (*)(void))colchg_chgcol_disp, (u32)lbl_9_bss_4, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_chgcol_disp", (void (*)(void))colchg_chgcol_disp, (uptr)lbl_9_bss_4, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
 }
 /* fzgx:end colchg_chgcol_init */

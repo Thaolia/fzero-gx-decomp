@@ -475,8 +475,8 @@ void fn_12_3A968(fn_12_3A968_MovieObject *self, s32 value) {
 /* --- rel/movie_module/fn_12_3A970.c --- */
 
 void fn_12_3A970(u32 arg0) {
-    u32 t0;
-    t0 = ((u32)fn_12_38DBC(arg0));
+    uptr t0;
+    t0 = ((uptr)fn_12_38DBC(arg0));
     *(u32 *)((u8 *)t0 + 84) = arg0;
 }
 /* fzgx:end fn_12_3A970 */
@@ -489,19 +489,19 @@ void fn_12_3A970(u32 arg0) {
 #pragma opt_lifetimes off
 u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
     u32 v0;
-    u32 v1;
+    uptr v1;
     int t0;
     u32 t1;
     u32 t2;
     v0 = *(u32 *)((u8 *)arg0 + 64);
     ((Sig_fn_12_3A9A0_MovieObject *)(arg0))->value = 1;
-    v1 = (u32)(arg0);
+    v1 = (uptr)(arg0);
     if (((Sig_fn_12_3A9A0_MovieObject *)(arg0))->state != 1) {
     v1 = 0;
     ((Sig_fn_12_3A9A0_MovieObject *)(arg0))->value = 0;
     } else {
     v1 = v0;
-    lbl_12_bss_1CC60 = (u32)(arg0);
+    lbl_12_bss_1CC60 = (uptr)(arg0);
     *(u32 *)((u8 *)arg0 + 100) = 1;
     t0 = fn_12_2CC24((Sig_fn_12_2CC24_MovieModuleState *)v1);
     v1 = t0;
@@ -510,7 +510,7 @@ u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
     if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
     *(u32 *)((u8 *)arg0 + 104) = v1;
     } else {
-    v1 = (u32)(arg0);
+    v1 = (uptr)(arg0);
     *(u32 *)((u8 *)arg0 + 104) = 1;
     t1 = ((u32)fn_12_3AE84( (MwsPlayer *)((fn_12_3AE84_MwsPlayer *)(u32)(v1))));
     v1 = t1;
@@ -658,7 +658,7 @@ s32 fn_12_3ACD0(fn_12_3ACD0_2_MovieObject *self) {
         }
     } else {
         fn_12_3ACD0_2_MovieObject *movie;
-        result = (s32)fn_12_34CC8();
+        result = (sptr)fn_12_34CC8();
         lbl_12_bss_1CC58++;
         lbl_12_bss_1CC5C++;
 

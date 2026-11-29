@@ -18,7 +18,7 @@ __declspec(section ".init") void __fill_mem(void *dst, int val, size_t n) {
     cpd = ((unsigned char *)dst) - 1;
 
     if (n >= 32) {
-        i = (~(unsigned long)dst) & 3;
+        i = (~(uptr)dst) & 3;
 
         if (i) {
             n -= i;

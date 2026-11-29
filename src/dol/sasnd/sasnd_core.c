@@ -199,7 +199,7 @@ void fn_80065AC4(u32 request) {
 }
 
 void fn_80065AD0(u32 request) {
-    u32 source = ((ARQRequest *)request)->source;
+    uptr source = ((ARQRequest *)request)->source;
 
     if (source != 0) {
         fn_80008E5C(lbl_801A6410, (void *)source);
@@ -209,18 +209,18 @@ void fn_80065AD0(u32 request) {
 
 #pragma opt_dead_assignments off
 s32 fn_80065B08(u32 arg0) {
- u32 v0; s32 v1; u32 v2; s32 v3; s32 v4;
- u32 v5; u32 v6; u32 v7; s32 v8; u32 v9; u32 v10; u32 v11; u32 v12;
+ u32 v0; s32 v1; uptr v2; s32 v3; s32 v4;
+ u32 v5; uptr v6; u32 v7; s32 v8; u32 v9; u32 v10; u32 v11; u32 v12;
  u32 v13; u32 v14; u32 v15; u32 v16; u32 v17; u32 v18;
  u32 v19; u32 v20; s32 v21; s32 v22;
- u32 v23; u32 v24; u32 v25; u32 v26; u32 v27; u32 v28; u32 v29; u32 v30;
+ u32 v23; uptr v24; u32 v25; u32 v26; u32 v27; u32 v28; u32 v29; u32 v30;
  s32 result;
  u32 v31; u32 v32; u32 v33; u32 v34;
  result = 0; v1 = 0; v2 = arg0; v4 = 1;
  for(v4=1;v4<16;v4++) {
  v5 = *(u32 *)v2;
  v1 += v5;
- v6 = (u32)lbl_801A6C80 + v4 * 4;
+ v6 = (uptr)lbl_801A6C80 + v4 * 4;
  v7 = *(u32 *)(v6 + 256);
  v8 = v7;
  *(u32 *)((u8 *)v6 + 320) = v5;
@@ -239,7 +239,7 @@ s32 fn_80065B08(u32 arg0) {
  lbl_801A6C80->unk_19C=lbl_801A6C80->unk_194-v1;
  for(v22=1;v22<16;v22++) {
  v23=*(u32 *)v2;
- v24=(u32)lbl_801A6C80+v22*4;
+ v24=(uptr)lbl_801A6C80+v22*4;
  v25=*(u32 *)(v24+424);
  v26=v25;
  *(u32 *)((u8 *)v24+488)=v23;
@@ -275,7 +275,7 @@ s32 fn_80065D70(u32 arg0) {
         lbl_801A6C80->chan[arg0].id = 0xFF;
         lbl_801A6C80->chan[arg0].unk_C = 0;
         for (i = 0; i < 16; i++) {
-            if (lbl_801A6C80->unk_104[i] == (u32)lbl_801A6C80->chan[arg0].bank) {
+            if (lbl_801A6C80->unk_104[i] == (uptr)lbl_801A6C80->chan[arg0].bank) {
                 lbl_801A6C80->unk_184[i] = 0;
                 lbl_801A6C80->chan[arg0].bank = NULL;
             }
@@ -304,7 +304,7 @@ static inline void fn_80065F34_unload(u32 arg0) {
         lbl_801A6C80->chan[arg0].id = 0xFF;
         lbl_801A6C80->chan[arg0].unk_C = 0;
         for (i = 0; i < 16; i++) {
-            if (lbl_801A6C80->unk_104[i] == (u32)lbl_801A6C80->chan[arg0].bank) {
+            if (lbl_801A6C80->unk_104[i] == (uptr)lbl_801A6C80->chan[arg0].bank) {
                 lbl_801A6C80->unk_184[i] = 0;
                 lbl_801A6C80->chan[arg0].bank = NULL;
             }
@@ -367,7 +367,7 @@ s32 fn_80065F34(char *name, u32 slot) {
                         n.value = DVDReadPrio(&fi, hdr, 0x80, off, 2);
                         off += n.value;
                         DCInvalidateRange(hdr, n.value);
-                        if (fn_80065B08((u32)hdr) != 0) {
+                        if (fn_80065B08((uptr)hdr) != 0) {
                             ret = -4;
                         }
                     } else {
@@ -448,7 +448,7 @@ s32 fn_80065F34(char *name, u32 slot) {
                                 n.value = DVDReadPrio(&fi, buf, psize, off, 2);
                                 DCInvalidateRange(buf, n.value);
                                 lbl_801A6C7C = 1;
-                                ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, lbl_801A6C80->unk_1AC[pidx], psize, fn_80065AD0);
+                                ARQPostRequest(&lbl_80193B08, 0, 0, 1, (uptr)buf, lbl_801A6C80->unk_1AC[pidx], psize, fn_80065AD0);
                                 while (1) {
                                     if (lbl_801A6C7C == 0) {
                                         break;
@@ -478,7 +478,7 @@ s32 fn_80065F34(char *name, u32 slot) {
                                         rem -= n.value;
                                         DCInvalidateRange(buf, n.value);
                                         lbl_801A6C7C = 1;
-                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, psize, fn_80065AC4);
+                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (uptr)buf, dst.value, psize, fn_80065AC4);
                                         while (lbl_801A6C7C != 0) {
                                         }
                                         dst.value += n.value;
@@ -487,7 +487,7 @@ s32 fn_80065F34(char *name, u32 slot) {
                                         n.value = DVDReadPrio(&fi, buf, rem, off, 2);
                                         DCInvalidateRange(buf, n.value);
                                         lbl_801A6C7C = 1;
-                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, rem, fn_80065AD0);
+                                        ARQPostRequest(&lbl_80193B08, 0, 0, 1, (uptr)buf, dst.value, rem, fn_80065AD0);
                                         while (1) {
                                             if (lbl_801A6C7C == 0) {
                                                 break;
@@ -504,7 +504,7 @@ s32 fn_80065F34(char *name, u32 slot) {
                                             rem -= n.value;
                                             DCInvalidateRange(buf, n.value);
                                             lbl_801A6C7C = 1;
-                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, psize, fn_80065AC4);
+                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (uptr)buf, dst.value, psize, fn_80065AC4);
                                             while (lbl_801A6C7C != 0) {
                                             }
                                             dst.value += n.value;
@@ -513,7 +513,7 @@ s32 fn_80065F34(char *name, u32 slot) {
                                             n.value = DVDReadPrio(&fi, buf, rem, off, 2);
                                             DCInvalidateRange(buf, n.value);
                                             lbl_801A6C7C = 1;
-                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (u32)buf, dst.value, rem, fn_80065AC4);
+                                            ARQPostRequest(&lbl_80193B08, 0, 0, 1, (uptr)buf, dst.value, rem, fn_80065AC4);
                                             while (1) {
                                                 if (lbl_801A6C7C == 0) {
                                                     break;
@@ -564,7 +564,7 @@ static inline s32 inline_fn_80065D70(u32 arg0) {
         lbl_801A6C80->chan[arg0].id = 0xFF;
         lbl_801A6C80->chan[arg0].unk_C = 0;
         for (i = 0; i < 16; i++) {
-            if (lbl_801A6C80->unk_104[i] == (u32)lbl_801A6C80->chan[arg0].bank) {
+            if (lbl_801A6C80->unk_104[i] == (uptr)lbl_801A6C80->chan[arg0].bank) {
                 lbl_801A6C80->unk_184[i] = 0;
                 lbl_801A6C80->chan[arg0].bank = NULL;
             }
@@ -589,7 +589,7 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
     s32 slot;
     u32 key;
     u8 count;
-    u32 dst;
+    uptr dst;
     SndFileChunk *chunk;
     u32 length;
     u32 src;
@@ -605,7 +605,7 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
                 if (data->unk_8 >= 0x2280000) {
                     if (lbl_801A6C80->unk_45F == 0) {
                         off = 0xA0;
-                        if (fn_80065B08((u32)data + 0x20) != 0) {
+                        if (fn_80065B08((uptr)data + 0x20) != 0) {
                             ret = -4;
                         }
                     } else {
@@ -654,7 +654,7 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
             }
             slot2 = -1;
             if (ret == 0) {
-                chunk = (SndFileChunk *)((u32)data + off);
+                chunk = (SndFileChunk *)((uptr)data + off);
                 if (chunk->unk_4 == 'PCMD') {
                     length = chunk->unk_C;
                     key = chunk->unk_20;
@@ -666,7 +666,7 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
                     }
                     if (slot2 >= 0) {
                         lbl_801A6C80->unk_22C[slot2] = 1;
-                        src = (u32)data + (off + 0x20);
+                        src = (uptr)data + (off + 0x20);
                         lbl_801A6C80->chan[arg1].base = lbl_801A6C80->unk_1AC[slot2];
                         if (length != 0) {
                             lbl_801A6C7C = 1;
@@ -1168,7 +1168,7 @@ s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,u32 arg3,u32 arg4,u32 arg5) {
     BOOL enabled;
     u32 *buffer;
     u32 i;
-    arg5 = (u32)lbl_801A7328;
+    arg5 = (uptr)lbl_801A7328;
     lbl_801A6C78 = 0;
     lbl_801A6C7C = 0;
     lbl_801A6C80 = &lbl_80193B48;
@@ -1189,7 +1189,7 @@ s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,u32 arg3,u32 arg4,u32 arg5) {
         lbl_801A6C80->unk_1A0 = ARAlloc(arg2);
         lbl_801A6C80->unk_1A4 = lbl_801A6C80->unk_1A0;
         enabled = OSDisableInterrupts();
-        lbl_801A6C80->unk_100 = (u32)fn_80008E34(lbl_801A6410,arg1);
+        lbl_801A6C80->unk_100 = (uptr)fn_80008E34(lbl_801A6410,arg1);
         OSRestoreInterrupts(enabled);
     }
     arg4 = OSDisableInterrupts();
@@ -1197,10 +1197,10 @@ s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,u32 arg3,u32 arg4,u32 arg5) {
     OSRestoreInterrupts(arg4);
     for (i = 0; i < 64; i++) buffer[i] = 0;
     lbl_801A6C7C = 1;
-    ARQPostRequest(&lbl_80193B28,0,0,1,(u32)buffer,lbl_801A6C80->unk_1A4,0x100,fn_80065AD0);
+    ARQPostRequest(&lbl_80193B28,0,0,1,(uptr)buffer,lbl_801A6C80->unk_1A4,0x100,fn_80065AD0);
     while (lbl_801A6C7C != 0) {}
     lbl_801A6C7C = 1;
-    ARQPostRequest(&lbl_80193B28,0,0,1,(u32)lbl_801A7348,lbl_801A6C80->unk_1A4 + 0x100,0x20e0,fn_80065AC4);
+    ARQPostRequest(&lbl_80193B28,0,0,1,(uptr)lbl_801A7348,lbl_801A6C80->unk_1A4 + 0x100,0x20e0,fn_80065AC4);
     while (lbl_801A6C7C != 0) {}
     lbl_801A6C80->unk_1AC[0] = lbl_801A6C80->unk_1A4 + 0x21e0;
     lbl_801A6C80->unk_1A8 = lbl_801A6C80->unk_1A4 + 0x100;
@@ -1268,7 +1268,7 @@ void fn_80068EB4(void) {
         c = *p;
         if (c == 0xFF) {
             p = (u8 *)((i)[lbl_801A6C80->seq]).loop;
-            if ((u32)p == SEQ_NO_LOOP) {
+            if ((uptr)p == SEQ_NO_LOOP) {
                 ((i)[lbl_801A6C80->seq]).flags = 0;
                 continue;
             }
@@ -1306,7 +1306,7 @@ void fn_80068EB4(void) {
                 }
             }
             /* command 0: call, the return address goes to loop */
-            ((i)[lbl_801A6C80->seq]).loop = (u32)p;
+            ((i)[lbl_801A6C80->seq]).loop = (uptr)p;
             p = ((i)[lbl_801A6C80->seq]).base + arg;
             goto top; /* resume parsing at p */
         }
@@ -1516,7 +1516,7 @@ void fn_8006953C(u32 cmd) {
         }
         p = (u32 *)(d + 0x24);
         ofs = 4;
-        tbl = (u8 *)(*p + (u32)d);
+        tbl = (u8 *)(*p + (uptr)d);
         for (j = 0; j <= tbl[0]; ofs += 4, j++) {
             p = (u32 *)(tbl + ofs);
             if ((*p >> 16) == (cmd >> 16)) {
@@ -1536,7 +1536,7 @@ void fn_8006953C(u32 cmd) {
     if (sub > rec[0]) {
         return;
     }
-    rec = (u8 *)((sub << 2) + (u32)rec); off = *(u32 *)(rec + 4);
+    rec = (u8 *)((sub << 2) + (uptr)rec); off = *(u32 *)(rec + 4);
     if (off == 0) {
         return;
     }
@@ -1584,7 +1584,7 @@ void fn_8006953C(u32 cmd) {
     if (!(lbl_801A6C80->seq[idx].flags2 & 0x80)) {
         lbl_801A6C80->seq[idx].flags = 0x90;
         lbl_801A6C80->seq[idx].base = rec_2;
-        lbl_801A6C80->seq[idx].loop = (u32)(rec_2 + 4);
+        lbl_801A6C80->seq[idx].loop = (uptr)(rec_2 + 4);
         lbl_801A6C80->seq[idx].cur = lbl_801A6608;
         if (lbl_801A6C80->unk_448 == 0) {
             lbl_801A6C80->seq[idx].vol = 0x7F0000;

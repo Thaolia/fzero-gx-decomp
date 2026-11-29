@@ -194,7 +194,7 @@ u32 fn_12_39DA0(Fn12_39DA0_Object *object) {
         MWSFSVM_Error(lbl_12_rodata_287C);
         return 0;
     }
-    fn_12_2D58C( (u32)(void *)(object->unk40), (u32)(Fn12_39DA0_Result *)(&result));
+    fn_12_2D58C( (uptr)(void *)(object->unk40), (uptr)(Fn12_39DA0_Result *)(&result));
     return result.value;
 }
 /* fzgx:end fn_12_39DA0 */
@@ -358,7 +358,7 @@ u32 fn_12_3A018(Fn12_3A018_Object *object) {
         MWSFSVM_Error(lbl_12_rodata_2A14);
         return 0;
     }
-    fn_12_2D58C(object->unk40, (u32)((u32 *)local));
+    fn_12_2D58C(object->unk40, (uptr)((u32 *)local));
     return *(u32 *)local;
 }
 /* fzgx:end fn_12_3A018 */
@@ -790,7 +790,7 @@ s32 fn_12_3A600(Fn12_3A600_Object *object) {
         data = object->data;
     }
 
-    fn_12_2D58C( (u32)(void *)(data), (u32)(Fn12_3A600_Result *)(&result));
+    fn_12_2D58C( (uptr)(void *)(data), (uptr)(Fn12_3A600_Result *)(&result));
     return result.start - result.end;
 }
 /* fzgx:end fn_12_3A600 */

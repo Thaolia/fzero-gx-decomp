@@ -99,7 +99,7 @@ void fn_1_131390(void) {
         state->unk_00 = -1;
     } else {
         buf = (u8*)fn_1_4630(lbl_801A6410, 0x20700, lbl_1_data_40EA4, 0x154);
-        state->unk_18 = (u32)buf;
+        state->unk_18 = (uptr)buf;
         fn_80008BEC(buf, 0, 0x20700);
         OSTicksToCalendarTime(OSGetTime(), &cal);
         fn_80008BEC(&request, 0, 0x24);
@@ -1323,8 +1323,8 @@ extern void fn_1_4CE48(Obj_1_bss_4B9CC *, f32);
 void fn_1_132FB4(void) {
     FontDrawPacket packet;
     char buf[17];
-    u32 tblA[4];
-    u32 tblB[4];
+    uptr tblA[4];
+    uptr tblB[4];
     s32 var_r31;
     s32 var_r30;
     s32 var_r29;

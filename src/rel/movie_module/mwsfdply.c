@@ -140,7 +140,7 @@ void fn_12_38E24(Movie *movie, void *arg1, void *arg2) {
         MWSFSVM_Error(lbl_12_rodata_24D8);
     } else {
         movie->vtable->update(movie, fn_12_39CA4(movie));
-        if (fn_8004F818( (s32)(void *)(arg1), (s32)(void *)(arg2), (char *)(void *)(movie->resource), &value0, &value1, &value2) == 0) {
+        if (fn_8004F818( (sptr)(void *)(arg1), (sptr)(void *)(arg2), (char *)(void *)(movie->resource), &value0, &value1, &value2) == 0) {
             movie->value0 = value0;
             movie->value1 = value1;
             movie->value2 = value2;
@@ -229,7 +229,7 @@ void fn_12_3901C(fn_12_3901C_MovieModule *module) {
         if (movie != 0) {
             fn_12_3A888( (MwsPlayer *)(void *)(module));
             module->field8 = 0;
-            if (fn_12_2B358( (u32)(void *)(movie)) != 0) {
+            if (fn_12_2B358( (uptr)(void *)(movie)) != 0) {
                 fn_12_38A0C(-0x134);
                 MWSFSVM_Error(lbl_12_rodata_2580);
             }
@@ -265,7 +265,7 @@ void fn_12_390E4(MovieModule_u1 *module) {
     if (movie != 0) {
         fn_12_3A888( (MwsPlayer *)(void *)(module));
         module->field8 = 0;
-        if (fn_12_2B358( (u32)(void *)(movie)) != 0) {
+        if (fn_12_2B358( (uptr)(void *)(movie)) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error(lbl_12_rodata_2580);
         }
@@ -322,7 +322,7 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, u32 arg1) {
     if (sfd != 0) {
         fn_12_3A888( (MwsPlayer *)(void *)(player));
         player->field08 = 0;
-        if (fn_12_2B358( (u32)(void *)(sfd)) != 0) {
+        if (fn_12_2B358( (uptr)(void *)(sfd)) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error((const char *)(messages + 0x100));
         }
@@ -353,7 +353,7 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, u32 arg1) {
     }
     player->field7c = 0;
     player->field80 = 0;
-    if (fn_12_2AD88((u32)player->sfd) != 0) {
+    if (fn_12_2AD88((uptr)player->sfd) != 0) {
         fn_12_38A0C(-0x137);
         MWSFSVM_Error((const char *)(messages + 0x1a4));
     }
@@ -414,7 +414,7 @@ void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, void *arg1) {
     if (sfd != 0) {
         fn_12_3A888( (MwsPlayer *)(void *)(module));
         module->field_08 = 0;
-        if (fn_12_2B358( (u32)(void *)(sfd)) != 0) {
+        if (fn_12_2B358( (uptr)(void *)(sfd)) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error(messages->finalize_failed);
         }
@@ -445,7 +445,7 @@ void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, void *arg1) {
     }
     module->field_7C = 0;
     module->field_80 = 0;
-    if (fn_12_2AD88( (u32)(void *)(module->sfd)) != 0) {
+    if (fn_12_2AD88( (uptr)(void *)(module->sfd)) != 0) {
         fn_12_38A0C(-0x137);
         MWSFSVM_Error(messages->state_failed);
     }

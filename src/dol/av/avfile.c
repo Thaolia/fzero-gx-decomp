@@ -79,10 +79,10 @@ u32 fn_80006C4C(s32 arg0, u32 arg1) {
 }
 
 u32 fn_80006CE4(struct AvFileHandle *arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 t0;
-    v0 = (u32)arg0;
+    v0 = (uptr)arg0;
     v1 = arg1;
     if ((s32)arg0->unk_0 != 1) {
         v0 += 4;
@@ -95,23 +95,23 @@ u32 fn_80006CE4(struct AvFileHandle *arg0, u32 arg1) {
 }
 
 u32 fn_80006D1C(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     u32 v3;
     u32 v4;
     u32 t1;
-    v0 = (u32)arg0;
+    v0 = (uptr)arg0;
     v1 = arg1;
     v2 = arg2;
     v3 = arg3;
     if ((s32)arg0->unk_0 != 1) {
-        v0 = (u32)&lbl_801220F0;
+        v0 = (uptr)&lbl_801220F0;
         fn_80006BDC((const char *)v0, v1);
         v1 = arg1;
         v2 = arg2;
         v3 = arg3;
-        v0 = ((u32)arg0 + 4);
+        v0 = ((uptr)arg0 + 4);
         t1 = ((fn_80006D1C_Fn0)lbl_801A6708)(v0, v1, v2, v3);
         v0 = t1;
         v4 = v0;
@@ -121,10 +121,10 @@ u32 fn_80006D1C(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3) {
 }
 
 u32 fn_80006DAC(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 t0;
-    v0 = (u32)arg0;
+    v0 = (uptr)arg0;
     v1 = arg5;
     if ((s32)arg0->unk_0 != 1) {
         v0 += 4;
@@ -139,7 +139,7 @@ u32 fn_80006DAC(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg
 
 u32 fn_80006DE8(struct AvFileHandle *arg0) {
     if ((s32)arg0->unk_0 == 1) {
-        return (u32)arg0;
+        return (uptr)arg0;
     }
     return arg0->unk_38;
 }
@@ -196,7 +196,7 @@ void fn_80006E10(const char *path) {
 }
 
 void fn_80006FE0(u32 arg0, u32 arg1) {
-    strncpy(arg0, (u32)&lbl_8015BD40, arg1);
+    strncpy(arg0, (uptr)&lbl_8015BD40, arg1);
 }
 
 s32 fn_8000700C(const char *path) {

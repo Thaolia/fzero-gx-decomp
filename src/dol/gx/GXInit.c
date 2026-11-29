@@ -139,8 +139,8 @@ s32 fn_8003086C(s32 arg0) {
         GX_FIFO_U32 = 0;
         GX_FIFO_U32 = 0;
         PPCSync();
-        *(volatile u16 *)((u32)__cpReg + 2) = 0; /* hardware register */  /* fzgx-allow: S2 memory-mapped register */
-        *(volatile u16 *)((u32)__cpReg + 4) = 3; /* hardware register */  /* fzgx-allow: S2 memory-mapped register */
+        *(volatile u16 *)((uptr)__cpReg + 2) = 0; /* hardware register */  /* fzgx-allow: S2 memory-mapped register */
+        *(volatile u16 *)((uptr)__cpReg + 4) = 3; /* hardware register */  /* fzgx-allow: S2 memory-mapped register */
         gx->abtWaitPECopy = 1;
         fn_80033EB0();
     }
@@ -157,22 +157,22 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     u32 v0;
     u32 v1;
     u32 v2;
-    u32 v4;
+    uptr v4;
     s32 v11;
-    u32 v5;
-    u32 v6;
+    uptr v5;
+    uptr v6;
     u32 v12;
-    u32 v30;
+    uptr v30;
     s32 v34;
     s32 v66;
-    u32 v63;
+    uptr v63;
     u32 v65;
     s32 v88;
     s32 v94;
     s32 v101;
     s32 v106;
     u32 v109;
-    u32 v110;
+    uptr v110;
     u32 v111;
     u32 t8;
     p_gxData_80177BA0 = (u8 *)&gxData;
@@ -190,8 +190,8 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     __memReg = 0xCC004000; /* fzgx-allow: A1,A2 OSPhysicalToUncached(0x0C004000) */
     __GXFifoInit();
     GXInitFifoBase((struct __GXFifoObj *)(p_gxData_80177BA0 + 1272), arg0, arg1);
-    GXSetCPUFifo((u32)p_gxData_80177BA0 + 1272);
-    GXSetGPFifo((struct __GXFifoObj *)((u32)&gxData + 1272));
+    GXSetCPUFifo((uptr)p_gxData_80177BA0 + 1272);
+    GXSetGPFifo((struct __GXFifoObj *)((uptr)&gxData + 1272));
     if (resetFuncRegistered == 0) {
         OSRegisterResetFunction((OSResetFunctionInfo *)&GXResetFuncInfo);
         resetFuncRegistered = 1;
@@ -201,9 +201,9 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     PPCMtwpar((0xC010000 + -32768));
     PPCMthid2((t8 | 0x40000000));
     gx->genMode = 0;
-    v4 = ((u32)gx + 516);
-    v5 = ((u32)gx + 292);
-    v6 = ((u32)gx + 124);
+    v4 = ((uptr)gx + 516);
+    v5 = ((uptr)gx + 292);
+    v6 = ((uptr)gx + 124);
     *(u32 *)v4 = (*(u32 *)v4 & 0xFFFFFF);
     gx->bpMask = 255;
     *(u32 *)v5 = ((*(u32 *)v5 & 0xFFFFFF) | 0xF000000);
@@ -220,7 +220,7 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
         gx->tref[(u32)v11 >> 1] = (gx->tref[(u32)v11 >> 1] & 0xFFFFFF) | ((((u32)v11 >> 1) + 0x28) << 24);
     }
     gx->iref = 0;
-    v30 = ((u32)gx + 288);
+    v30 = ((uptr)gx + 288);
     *(u32 *)v30 = ((*(u32 *)v30 & 0xFFFFFF) | 0x27000000);
     for (v34 = 0; (u32)v34 < 8; v34++) {
         gx->suTs0[v34] = 0;
@@ -234,7 +234,7 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     gx->cmode1 = (gx->cmode1 & 0xFFFFFF) | 0x42000000;
     gx->zmode = (gx->zmode & 0xFFFFFF) | 0x40000000;
     gx->peCtrl = (gx->peCtrl & 0xFFFFFF) | 0x43000000;
-    v63 = (u32)gx + 508;
+    v63 = (uptr)gx + 508;
     *(u32 *)v63 = *(u32 *)v63 & 0xFFFFFE7F;
     gx->dirtyState = 0;
     gx->dirtyVAT = 0;
@@ -273,7 +273,7 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
         GXInitTlutRegion(&gx->TlutRegions[v106 + 16], (v106 << 15) + 0xE0000, 64);
     }
     __cpReg[3] = 0;
-    v110 = (u32)gx + 1260;
+    v110 = (uptr)gx + 1260;
     *(u32 *)v110 = *(u32 *)v110 & 0xFFFFFF0F;
     GX_FIFO_U8 = 8;
     GX_FIFO_U8 = 32;
@@ -289,7 +289,7 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     GX_FIFO_U32 = 0x67000000;
     __GXSetTmemConfig(0);
     __GXInitGX();
-    return ((u8 *)(u32)p_gxData_80177BA0 + 1272);
+    return ((u8 *)(uptr)p_gxData_80177BA0 + 1272);
 }
 
 

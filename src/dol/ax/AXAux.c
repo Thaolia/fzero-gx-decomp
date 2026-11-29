@@ -117,15 +117,15 @@ struct fn_80020E4C_Arg0 {
 
 u32 fn_80020E4C(struct fn_80020E4C_Arg0 *arg0) {
     if (lbl_801A6AC0 != 0) {
-    arg0->unk_0 = (u32)((u8 *)&lbl_8015D200 + (lbl_801A6AE0 * 1920));
-    return (u32)arg0;
+    arg0->unk_0 = (uptr)((u8 *)&lbl_8015D200 + (lbl_801A6AE0 * 1920));
+    return (uptr)arg0;
     }
     arg0->unk_0 = 0;
 }
 
 
 void fn_80020E80(u32 *out) {
-    *out = (u32)((u8 *)lbl_8015E880 + lbl_801A6AE0 * 0x780 + 0x500);
+    *out = (uptr)((u8 *)lbl_8015E880 + lbl_801A6AE0 * 0x780 + 0x500);
 }
 
 struct fn_80020EA0_Arg0 {
@@ -135,7 +135,7 @@ struct fn_80020EA0_Arg0 {
 extern u32 lbl_801A6AE4;
 
 void fn_80020EA0(struct fn_80020EA0_Arg0 *arg0) {
-    arg0->unk_0 = (u32)((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920));
+    arg0->unk_0 = (uptr)((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920));
 }
 
 struct fn_80020EBC_Arg0 {
@@ -144,7 +144,7 @@ struct fn_80020EBC_Arg0 {
 
 
 void fn_80020EBC(struct fn_80020EBC_Arg0 *arg0) {
-    arg0->unk_0 = (u32)(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 640);
+    arg0->unk_0 = (uptr)(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 640);
 }
 
 struct fn_80020EDC_Arg0 {
@@ -153,7 +153,7 @@ struct fn_80020EDC_Arg0 {
 
 
 void fn_80020EDC(struct fn_80020EDC_Arg0 *arg0) {
-    arg0->unk_0 = (u32)(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 1280);
+    arg0->unk_0 = (uptr)(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 1280);
 }
 
 struct fn_80020EFC_Arg0 {
@@ -162,7 +162,7 @@ struct fn_80020EFC_Arg0 {
 
 
 void fn_80020EFC(struct fn_80020EFC_Arg0 *arg0) {
-    arg0->unk_0 = (u32)(((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920)) + 1280);
+    arg0->unk_0 = (uptr)(((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920)) + 1280);
 }
 
 struct fn_80020F1C_Arg0 {
@@ -171,8 +171,8 @@ struct fn_80020F1C_Arg0 {
 
 u32 fn_80020F1C(struct fn_80020F1C_Arg0 *arg0) {
     if (lbl_801A6AC4 != 0) {
-    arg0->unk_0 = (u32)((u8 *)&lbl_8015E880 + (lbl_801A6AE0 * 1920));
-    return (u32)arg0;
+    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AE0 * 1920));
+    return (uptr)arg0;
     }
     arg0->unk_0 = 0;
 }
@@ -183,7 +183,7 @@ struct fn_80020F50_Arg0 {
 
 
 void fn_80020F50(struct fn_80020F50_Arg0 *arg0) {
-    arg0->unk_0 = (u32)((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920));
+    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920));
 }
 
 struct fn_80020F6C_Arg0 {
@@ -193,7 +193,7 @@ struct fn_80020F6C_Arg0 {
 extern u32 lbl_801A6AE8;
 
 void fn_80020F6C(struct fn_80020F6C_Arg0 *arg0) {
-    arg0->unk_0 = (u32)((u8 *)&lbl_8015E880 + (lbl_801A6AE8 * 1920));
+    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AE8 * 1920));
 }
 
 struct fn_80020F88_Arg0 {
@@ -203,7 +203,7 @@ struct fn_80020F88_Arg0 {
 extern u32 lbl_801A6AEC;
 
 void fn_80020F88(struct fn_80020F88_Arg0 *arg0) {
-    arg0->unk_0 = (u32)((u8 *)&lbl_8015E880 + (lbl_801A6AEC * 1920));
+    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AEC * 1920));
 }
 
 extern u8 *lbl_801A6AD0;
@@ -232,7 +232,7 @@ void fn_80020FA4(void) {
     lbl_801A6AD0 = v0;
     lbl_801A6AD4 = v1;
     lbl_801A6AD4__fzgx_offset_4 = v0 + 5760;
-    lbl_801A6ADC = (u32)(v1 + 5760);
+    lbl_801A6ADC = (uptr)(v1 + 5760);
 
     if (lbl_801A6AC0 != 0) {
         if (lbl_801A6B08 == 2) {
@@ -307,6 +307,6 @@ u8 *fn_80021200(void) {
     lbl_801A6AF8 = index + 1;
     old += index * 0x300;
     lbl_801A6AF8 &= 1;
-    lbl_801A6AFC = (u32)(base + lbl_801A6AF8 * 0x300);
+    lbl_801A6AFC = (uptr)(base + lbl_801A6AF8 * 0x300);
     return old;
 }

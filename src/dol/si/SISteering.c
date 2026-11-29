@@ -40,11 +40,11 @@ void fn_800133E0(s32 chan) {
 s32 fn_80013428(u32 channel, void (*callback)(s32, s32)) {
     BOOL interrupts;
     u32 unused[2];
-    s32 result;
+    sptr result;
     SISteeringControl *entry;
 
     entry = &lbl_8015CC10[channel];
-    result = callback != 0 ? (s32)callback : (s32)(u32)fn_800133DC;
+    result = callback != 0 ? (sptr)callback : (s32)(uptr)fn_800133DC;
     interrupts = OSDisableInterrupts();
     if (entry->callback != 0) {
         result = -2;

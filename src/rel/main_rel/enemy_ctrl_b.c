@@ -1606,7 +1606,7 @@ s32 row;
 s32 i;
 f32 x;
 f32 y;
-s32 mode;
+sptr mode;
 mode = camera_get_mode();
 idx = ((s32)fn_1_5910());
 if (mode == -1 || mode < 0) {
@@ -2659,7 +2659,7 @@ void fn_1_CADC4(int arg0) {
         loc_8.words[0] = 0x9401;
         (*(f32 *)((u8 *)(&loc_8) + 4)) = 588.0f;
         (*(f32 *)((u8 *)(&loc_8) + 8)) = 443.0f;
-        fn_1_51E60( (FontDrawPacket *)((u32)(&loc_8)));
+        fn_1_51E60( (FontDrawPacket *)((uptr)(&loc_8)));
     }
 }
 /* fzgx:end fn_1_CADC4 */
@@ -3312,7 +3312,7 @@ void fn_1_CD6C0(fn_1_CD6C0_object *object) {
     }
     if (object->state == 0x1e) {
         controller = object->controller;
-        target = ((void *)fn_1_8627C( (s32)(void *)(controller)));
+        target = ((void *)fn_1_8627C( (sptr)(void *)(controller)));
         if (target != 0) {
             if (target->flags == 0) {
                 object->flags = 0;

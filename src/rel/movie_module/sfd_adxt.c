@@ -1656,14 +1656,14 @@ void fn_12_20284(u32 value) {
 /* --- rel/movie_module/fn_12_202AC.c --- */
 
 void fn_12_202AC(void *arg0) {
-    fn_12_24A88( (u32)(void *)(arg0), 0xff000c03);
+    fn_12_24A88( (uptr)(void *)(arg0), 0xff000c03);
 }
 /* fzgx:end fn_12_202AC */
 
 /* fzgx:begin fn_12_202D4 noprologue */
 /* --- rel/movie_module/fn_12_202D4.c --- */
 void fn_12_202D4(void *arg) {
-    fn_12_24A88( (u32)(void *)(arg), 0xFF000C03);
+    fn_12_24A88( (uptr)(void *)(arg), 0xFF000C03);
 }
 /* fzgx:end fn_12_202D4 */
 
@@ -1870,7 +1870,7 @@ int fn_12_204DC(MovieModule_u2 *arg0) {
         result = 0;
     } else {
         ADXT_Stop( (ADXTHandle *)(void *)(*(void **)arg0->movie_data));
-        lbl_12_bss_7C64[128] = (u32)movie;
+        lbl_12_bss_7C64[128] = (uptr)movie;
         result = 0;
     }
 
@@ -2366,14 +2366,14 @@ void fn_12_20A7C(MovieModule_u1 *arg0, u8 *arg1, s32 arg2, s32 *arg3) {
 
     *arg3 = 0;
     movie = arg0->field_1b74;
-    if (fn_12_23F34((u32)arg0, (u32)arg1, (u32)arg2, (u32)arg3) >= 0x6c) {
+    if (fn_12_23F34((uptr)arg0, (uptr)arg1, (u32)arg2, (uptr)arg3) >= 0x6c) {
         movie->field_003c = fn_12_20B90;
         return;
     } else {
         buf = arg1;
         i = 0;
         while (i < arg2 - 0x12) {
-            if (memcmp((u32)buf, (u32)lbl_12_rodata_A50, 0x12) != 0) {
+            if (memcmp((uptr)buf, (uptr)lbl_12_rodata_A50, 0x12) != 0) {
                 movie->field_003c = fn_12_20B90;
                 break;
             }
@@ -2556,8 +2556,8 @@ static inline int sfadxt_SearchFrmTop(SfdHandle *handle, const unsigned char *da
                 int end_size;
                 found_end = 1;
                 if (ADXT_IsEndcode(position, 0x12, &end_size) != 0 &&
-                    latest_end_address < (unsigned long)position) {
-                    latest_end_address = (unsigned long)position;
+                    latest_end_address < (uptr)position) {
+                    latest_end_address = (uptr)position;
                     latest_offset = offset;
                 }
                 break;
@@ -3821,15 +3821,15 @@ static inline void step3(fn_12_2105C_MovieModule_u1 *m, int flag) {
     }
     switch (err) {
     case -1:
-        fn_12_24A88( (u32)(fn_12_2105C_MovieModule_u1 *)(m), 0xff000c08);
+        fn_12_24A88( (uptr)(fn_12_2105C_MovieModule_u1 *)(m), 0xff000c08);
         break;
     case -2:
-        fn_12_24A88( (u32)(fn_12_2105C_MovieModule_u1 *)(m), 0xff000c09);
+        fn_12_24A88( (uptr)(fn_12_2105C_MovieModule_u1 *)(m), 0xff000c09);
         break;
     case 0:
         break;
     default:
-        fn_12_24A88( (u32)(fn_12_2105C_MovieModule_u1 *)(m), 0xff000c07);
+        fn_12_24A88( (uptr)(fn_12_2105C_MovieModule_u1 *)(m), 0xff000c07);
         break;
     }
     if (st == 4 || st == 5) {
@@ -4770,7 +4770,7 @@ struct fn_12_215F4_Arg2 {
 };
 
 u32 fn_12_215F4(u32 arg0, u32 arg1, struct fn_12_215F4_Arg2 *arg2) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     arg2->unk_0 = 288;
     v0 = arg0;

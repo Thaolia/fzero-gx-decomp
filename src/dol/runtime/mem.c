@@ -54,7 +54,7 @@ s32 memchr(u32 arg0, u32 arg1, u32 arg2) {
     arg0 -= 1;
     arg2 += 1;
     while (((arg2) -= 1) != 0) {
-        arg0 = (u32)((u8 *)arg0 + 1);
+        arg0 = (uptr)((u8 *)arg0 + 1);
         if (*(u8 *)arg0 == arg1) {
             return arg0;
         }

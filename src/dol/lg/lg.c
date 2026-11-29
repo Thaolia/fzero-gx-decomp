@@ -503,7 +503,7 @@ void fn_8006B188(void) {
             i++;
             off += 0x1248;
         } while (i < 4);
-        PADSetSamplingCallback((u32)fn_8006AF94);
+        PADSetSamplingCallback((uptr)fn_8006AF94);
         lbl_801A6C88 = 1;
     }
 }
@@ -559,7 +559,7 @@ s32 fn_8006B294(s32 index, u32 *out) {
             break;
         }
         ((u8 *)lbl_80199670)[offset + 0x4d] = 0;
-        *out = (u32)entry;
+        *out = (uptr)entry;
         entry->index = index;
         entry->value = *out;
         fn_8006BC1C((LGFFData *)entry->data_50, entry);
@@ -570,7 +570,7 @@ s32 fn_8006B294(s32 index, u32 *out) {
 }
 
 s32 fn_8006B3F0(Fn8006B048Entry *data) {
-    if (data == 0 || (u32)data + 0x10000 == 0xffff) {
+    if (data == 0 || (uptr)data + 0x10000 == 0xffff) {
         return -2;
     }
     if (data->flags.flag7 == 0) {
@@ -585,7 +585,7 @@ s32 fn_8006B3F0(Fn8006B048Entry *data) {
 
 /* fn_8006B3F0, defined earlier in this TU; MWCC inlines it here. */
 static inline s32 Fn8006B470Close(Fn8006B048Entry *data) {
-    if (data == 0 || (u32)data + 0x10000 == 0xffff) {
+    if (data == 0 || (uptr)data + 0x10000 == 0xffff) {
         return -2;
     }
     if (data->flags.flag7 == 0) {
@@ -622,7 +622,7 @@ s32 fn_8006B470(PadStatus *out) {
 static inline s32 Fn8006B55CClose(void *handle) {
     Fn8006B048Entry *data = handle;
 
-    if (data == 0 || (u32)data + 0x10000 == 0xffff) {
+    if (data == 0 || (uptr)data + 0x10000 == 0xffff) {
         return -2;
     }
     if (data->flags.flag7 == 0) {
@@ -636,7 +636,7 @@ static inline s32 Fn8006B55CClose(void *handle) {
 }
 
 s32 fn_8006B55C(Fn8006B048Entry *data, u32 *arg1, u8 *arg2) {
-    if (data == 0 || (u32)data + 0x10000 == 0xffff) {
+    if (data == 0 || (uptr)data + 0x10000 == 0xffff) {
         return -2;
     }
     if (data->flags.flag7 == 0) {
@@ -673,7 +673,7 @@ s32 fn_8006B628(u32 value, u32 param) {
         return -2;
     }
     if (entry->flags.flag6) {
-        if (entry != 0 && (u32)entry + 0x10000 != 0xffff && enabled != 0) {
+        if (entry != 0 && (uptr)entry + 0x10000 != 0xffff && enabled != 0) {
             entry->flags.flag7 = 0;
             entry->flags.flag6 = 0;
             fn_8006BC50((LGFFData *)entry->data_50);
@@ -699,7 +699,7 @@ s32 fn_8006B6F8(u32 value) {
         return -2;
     }
     if (entry->flags.flag6) {
-        if (entry != 0 && (u32)entry + 0x10000 != 0xffff && enabled != 0) {
+        if (entry != 0 && (uptr)entry + 0x10000 != 0xffff && enabled != 0) {
             entry->flags.flag7 = 0;
             entry->flags.flag6 = 0;
             fn_8006BC50((LGFFData *)entry->data_50);
@@ -725,7 +725,7 @@ s32 fn_8006B7B4(u32 value) {
         return -2;
     }
     if (entry->flags.flag6) {
-        if (entry != 0 && (u32)entry + 0x10000 != 0xffff && enabled != 0) {
+        if (entry != 0 && (uptr)entry + 0x10000 != 0xffff && enabled != 0) {
             entry->flags.flag7 = 0;
             entry->flags.flag6 = 0;
             fn_8006BC50((LGFFData *)entry->data_50);
@@ -1299,7 +1299,7 @@ static inline void fn_8006C7E8_copy(LGFFData *arg0, s32 *src) {
 }
 
 void fn_8006C7E8(LGFFData *arg0, void *arg1) {
-    u32 local[2];
+    uptr local[2];
     s32 i;
 
     local[0] = lbl_801A7390;

@@ -180,7 +180,7 @@ void fn_80005660(void) {
     OSInit();
     DVDInit();
     fn_80006AFC();
-    fn_80006B30((u32)fn_80006354);
+    fn_80006B30((uptr)fn_80006354);
     VIInit();
     mathutil_init();
     fn_80070158(1);
@@ -315,7 +315,7 @@ void fn_80005A08(void) {
 
     temp_r29 = OSGetArenaLo();
     temp_r28 = OSGetArenaHi();
-    fn_80005AD0((u32)(lbl_8015B920));
+    fn_80005AD0((uptr)(lbl_8015B920));
     var_r30 = 0;
     do {
         fn_80005E0C();
@@ -336,7 +336,7 @@ void fn_80005A08(void) {
         fn_80005E0C();
         var_r31 += 1;
     } while (var_r31 < 0x14);
-    OSSetArenaLo((u32)(temp_r29));
+    OSSetArenaLo((uptr)(temp_r29));
     OSSetArenaHi(temp_r28);
 }
 

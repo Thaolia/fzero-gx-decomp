@@ -61,7 +61,7 @@ void fn_8003B63C(u8 *self, u8 idx, s16 *out) {
     __dcbz(out, 0x60);
     d = (struct ThpTable *)(self + (u8)((tab[0x6c5] << 1) + 1) * 0xa8 + 0x420);
     if (n != 0) {
-        v = fn_8003B798((u32)self, n & 0xFF);
+        v = fn_8003B798((uptr)self, n & 0xFF);
         if (__cntlzw(v) > (32 - n)) {
             v = (-1 << n) + v;
             v++;
@@ -80,7 +80,7 @@ void fn_8003B63C(u8 *self, u8 idx, s16 *out) {
         t = r >> 4;
         if (m != 0) {
             i += t;
-            w = fn_8003B798((u32)self, m);
+            w = fn_8003B798((uptr)self, m);
             if (__cntlzw(w) > (32 - m)) {
                 w = (-1 << m) + w;
                 w++;

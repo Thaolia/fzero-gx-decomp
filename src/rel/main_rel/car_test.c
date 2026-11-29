@@ -806,7 +806,7 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                 if (PAD_BIT(INPUT_26, 2)) {
                     var_r6 += 1;
                 }
-                block_entry2 = &((Fn1_7D6B8Block *)(((u32)arg0->base)))[*(s8 *)((u8 *)arg0 + 7)];
+                block_entry2 = &((Fn1_7D6B8Block *)(((uptr)arg0->base)))[*(s8 *)((u8 *)arg0 + 7)];
                 temp_r10 = *(s8 *)((u8 *)(arg0) + 36);
                 temp_r8 = (s8) (*(Fn1_7D6B8Info **)block_entry2->slots[temp_r10].info)->unk_18;
                 if (var_r6 != 0) {
@@ -896,7 +896,7 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                     mask = 1;
                     temp_r4 = mask << temp_r4_2;
                     mask = temp_r4;
-                    temp_r3_3 = (void *)((((s32)arg0->base)) + ((s8) (*((u8 *)(arg0) + 7)) * 0x440));
+                    temp_r3_3 = (void *)((((sptr)arg0->base)) + ((s8) (*((u8 *)(arg0) + 7)) * 0x440));
                 } while (!(temp_r4 & (*((u8 *)(temp_r3_3) + 908))));
                 (*((u8 *)(arg0) + 8)) = fn_1_816E8(temp_r3_3, temp_r4_2);
                 return;

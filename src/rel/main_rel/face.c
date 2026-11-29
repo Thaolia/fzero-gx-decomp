@@ -41,7 +41,7 @@ extern void strcat(void *, const void *);
 
 /* fzgx:begin fn_1_D1780 */
 void fn_1_D1780(void) {
-    u32 result;
+    uptr result;
 
     lbl_1_bss_7ACEC = 0x40000;
     result = fn_1_45D0(lbl_801A6410, 0x40000, lbl_1_data_3DA2C, 0x14a);
@@ -190,7 +190,7 @@ void fn_1_D19B8(u8 *arg0) {
 
     /* WARNING: compiler-diff device, not original code. Base-pointer carrier for the retail data section base. */
     p_lbl_1_data_3D670 = (u8 *)&lbl_1_data_3D670;
-    fn_80006E10((u32)(p_lbl_1_data_3D670 + 0x2bc));
+    fn_80006E10((uptr)(p_lbl_1_data_3D670 + 0x2bc));
 
     fn_1_465D0((char *)(p_lbl_1_data_3D670 + 0x470), 3);
     fn_1_465D0((char *)(p_lbl_1_data_3D670 + 0x480), 3);
@@ -249,7 +249,7 @@ void fn_1_D19B8(u8 *arg0) {
         }
     }
 
-    fn_80006E10((u32)(p_lbl_1_data_3D670 + 0x3b8));
+    fn_80006E10((uptr)(p_lbl_1_data_3D670 + 0x3b8));
 }
 /* fzgx:end fn_1_D19B8 */
 
@@ -324,11 +324,11 @@ void fn_1_D1C94(void) {
             if (obj->unk_4 != 0xff) {
                 u32 off = obj->unk_4 & 0xFF;
                 if (p->list8[off] != NULL) {
-                    fn_80071718((u32)p->list8[off]);
+                    fn_80071718((uptr)p->list8[off]);
                     p->list8[off] = NULL;
                 }
                 if (p->list4[off] != NULL) {
-                    fn_800711A8((u32)p->list4[off]);
+                    fn_800711A8((uptr)p->list4[off]);
                     p->list4[off] = NULL;
                 }
             }
@@ -423,25 +423,25 @@ void fn_1_D1F88(void) {
             if (i < state->countD) {
                 index = obj->unk_4 & 0xFF;
                 if (state->list8[index] != NULL) {
-                    fn_80071718((u32)state->list8[index]);
+                    fn_80071718((uptr)state->list8[index]);
                     state->list8[index] = NULL;
                 }
                 if (state->list4[index] != NULL) {
-                    fn_800711A8((u32)state->list4[index]);
+                    fn_800711A8((uptr)state->list4[index]);
                     state->list4[index] = NULL;
                 }
             }
         }
         if (state->list4 != 0) {
-            fn_1_46B4(lbl_801A6410, (u32)state->list4, lbl_1_data_3DA2C, 0x277);
+            fn_1_46B4(lbl_801A6410, (uptr)state->list4, lbl_1_data_3DA2C, 0x277);
             state->list4 = 0;
         }
         if (state->list8 != 0) {
-            fn_1_46B4(lbl_801A6410, (u32)state->list8, lbl_1_data_3DA2C, 0x278);
+            fn_1_46B4(lbl_801A6410, (uptr)state->list8, lbl_1_data_3DA2C, 0x278);
             state->list8 = 0;
         }
         if (state->entries != 0) {
-            fn_1_46B4(lbl_801A6410, (u32)state->entries, lbl_1_data_3DA2C, 0x27B);
+            fn_1_46B4(lbl_801A6410, (uptr)state->entries, lbl_1_data_3DA2C, 0x27B);
             state->entries = 0;
         }
         fn_1_D2F84();
@@ -624,11 +624,11 @@ void fn_1_D2404(void) {
                 if (mgr->unk10 == 0 && f->unk10 < 6 && f->unk14 >= 6) {
                     idx = (u8)f->id;
                     if (mgr->list8[idx] != NULL) {
-                        fn_80071718((u32)mgr->list8[idx]);
+                        fn_80071718((uptr)mgr->list8[idx]);
                         mgr->list8[idx] = NULL;
                     }
                     if (mgr->list4[idx] != NULL) {
-                        fn_800711A8((u32)mgr->list4[idx]);
+                        fn_800711A8((uptr)mgr->list4[idx]);
                         mgr->list4[idx] = NULL;
                     }
                 }
@@ -971,7 +971,7 @@ Obj_1_bss_7ACD8_Target *fn_1_D2D58(void *obj) {
     s32 i;
 
     for (i = 0; i < lbl_1_bss_7ACE5; i++) {
-        if ((u32)obj == lbl_1_bss_7ACD8.entries[i].unk_10) {
+        if ((uptr)obj == lbl_1_bss_7ACD8.entries[i].unk_10) {
             if (fn_1_3F0C8(obj) == 0x29 &&
                 (fn_1_864E8(lbl_1_bss_7ACD8.entries[i].unk_4) & 0x20000880) != 0) {
                 return 0;
@@ -1122,7 +1122,7 @@ void fn_1_D3020(void* unused, Output* output) {
 /* fzgx:begin fn_1_D3144 */
 // fn_1_D3144: Conditionally call function pointer from BSS
 void fn_1_D3144(void) {
-    u32 fn_ptr = lbl_1_bss_7AD00;
+    uptr fn_ptr = lbl_1_bss_7AD00;
     if (fn_ptr != 0) {
         ((void (*)(void))fn_ptr)();
     }
@@ -1131,7 +1131,7 @@ void fn_1_D3144(void) {
 
 /* fzgx:begin fn_1_D3178 */
 void fn_1_D3178(void) {
-    u32 fn_ptr = lbl_1_bss_7AD04;
+    uptr fn_ptr = lbl_1_bss_7AD04;
     if (fn_ptr != 0) {
         ((void (*)(void))fn_ptr)();
     }
@@ -1140,7 +1140,7 @@ void fn_1_D3178(void) {
 
 /* fzgx:begin fn_1_D31AC */
 void fn_1_D31AC(void) {
-    u32 fn_ptr = lbl_1_bss_7AD08[0];
+    uptr fn_ptr = lbl_1_bss_7AD08[0];
     if (fn_ptr != 0) {
         ((void (*)(void))fn_ptr)();
     }
@@ -1149,7 +1149,7 @@ void fn_1_D31AC(void) {
 
 /* fzgx:begin fn_1_D31E0 */
 void fn_1_D31E0(void) {
-    u32 fn_ptr = lbl_1_bss_7AD24[0];
+    uptr fn_ptr = lbl_1_bss_7AD24[0];
     if (fn_ptr != 0) {
         ((void (*)(void))fn_ptr)();
     }

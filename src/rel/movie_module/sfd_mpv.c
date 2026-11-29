@@ -1359,7 +1359,7 @@ extern u32 fn_12_2A85C(u32);
 #pragma opt_propagation off
 int fn_12_267C0(fn_12_267C0_2_MovieObject *self) {
     MovieData * fzgx_live;
-    u32 fzgx_value;
+    uptr fzgx_value;
     MovieData *movie;
     fn_12_267C0_2_MovieState *state;
     MovieData *data;
@@ -1387,7 +1387,7 @@ int fn_12_267C0(fn_12_267C0_2_MovieObject *self) {
     } else {
         ctx = state->field_0000;
         self->blob = data->blob;
-        fzgx_value = (u32)((u8 *)data + 0x34);
+        fzgx_value = (uptr)((u8 *)data + 0x34);
         args.field_0000 = fzgx_value;
         args.field_0004 = (u32)data->field_0234;
         if (fn_12_C218(ctx, &args, &out) != 0) {
@@ -1447,14 +1447,14 @@ int fn_12_2692C(void *arg0, void *arg1) {
 
 
 void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, struct fn_12_269E4_Arg1 *arg1, struct fn_12_269E4_Arg2 *arg2) {
-    u32 v1;
-    u32 v0;
-    u32 v2;
+    uptr v1;
+    uptr v0;
+    uptr v2;
     v0 = arg0->unk_1138[arg0->unk_1B3C].unk_28;
     v1 = arg0->unk_1B30;
     arg2->unk_0 = (v0 + 4);
     *(u32 *)((u8 *)v0 + 0) = 1;
-    *(u32 *)((u8 *)v1 + 112) = (u32)arg1;
+    *(u32 *)((u8 *)v1 + 112) = (uptr)arg1;
     *(u32 *)((u8 *)arg2->unk_0 + 0) = arg1->unk_28;
     *(u32 *)((u8 *)arg2->unk_0 + 4) = arg1->unk_2C;
     *(u32 *)((u8 *)arg2->unk_0 + 8) = arg1->unk_30;
@@ -1622,7 +1622,7 @@ int fn_12_26C2C(fn_12_26C2C_MovieModule *module) {
     memcpy(&globals[17], &entry->field28, 8);
     memcpy(&globals[1], entry->payload, 0x40);
 
-    if (fn_12_CBC8( (u32)(void *)(movie)) != 0) {
+    if (fn_12_CBC8( (uptr)(void *)(movie)) != 0) {
         return fn_12_24A88( (int)(fn_12_26C2C_MovieModule *)(module), 0xff000f0c);
     } else {
         entry->data = 0;
@@ -1937,11 +1937,11 @@ extern u32 fn_12_2AAD4(struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *);
 #pragma opt_common_subs off
 static inline u32 fn_12_27224_operand(u32 right, u32 left) { return left * right; }
 s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    u32 list_bits;
+    uptr list_bits;
     u32 entry_130;
-    u32 self_bits;
+    uptr self_bits;
     void *copy_dst;
-    u32 row_half;
+    uptr row_half;
     s32 w_in;
     s32 h_in;
     s32 w_tiles;
@@ -1952,22 +1952,22 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
     s32 offset_cur;
     s32 offset_half;
     u32 table;
-    u32 row_cur;
+    uptr row_cur;
     Sig_fn_12_2AB68_MovieEntry * t0;
 
     list_bits = arg0->list_1b30;
     entry_130 = *(u32 *)((u8 *)list_bits + 304);
-    self_bits = (u32)arg0;
+    self_bits = (uptr)arg0;
 
     if (0 != entry_130) {
         *(u32 *)((u8 *)arg3 + 0) = entry_130;
     } else {
         t0 = (Sig_fn_12_2AB68_MovieEntry *)(fn_12_2AB68((Sig_fn_12_2AB68_MovieObject *)self_bits));
-        self_bits = (u32)(t0);
+        self_bits = (uptr)(t0);
         *(u32 *)((u8 *)arg3 + 0) = (u32)(self_bits);
 
         if (*(u32 *)((u8 *)arg3 + 0) == 0) {
-            *(u32 *)((u8 *)(u32)arg0 + 2416) = 1;
+            *(u32 *)((u8 *)(uptr)arg0 + 2416) = 1;
             return -1;
         }
     }
@@ -1975,7 +1975,7 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
     copy_dst = (void *)(((u8 *)*(u32 *)((u8 *)arg3 + 0) + 40));
     *(struct fn_12_27224_Copy80 *)copy_dst = *(struct fn_12_27224_Copy80 *)arg1;
 
-    if (*(s32 *)((u8 *)(u32)arg0 + 56) == 3) {
+    if (*(s32 *)((u8 *)(uptr)arg0 + 56) == 3) {
         if ((s32)*(u32 *)((u8 *)arg1 + 24) == 1 || (s32)*(u32 *)((u8 *)arg1 + 24) == 2) {
             if (*(u32 *)((u8 *)list_bits + 304) == 0) {
                 fn_12_2AAD4((struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *)*(u32 *)((u8 *)list_bits + 296));
@@ -2025,7 +2025,7 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
     *(u32 *)((u8 *)arg2 + 36) = (*(u32 *)((u8 *)arg3 + 0) + 40);
     *(u32 *)((u8 *)arg2 + 40) = 0;
     *(u32 *)((u8 *)arg2 + 44) = 0;
-    *(u32 *)((u8 *)(u32)arg0 + 2416) = 0;
+    *(u32 *)((u8 *)(uptr)arg0 + 2416) = 0;
     return 0;
 }
 
@@ -4380,7 +4380,7 @@ static inline void calc_pts(fn_12_284F8_2_SfdHandle *handle, fn_12_284F8_2_MPVPi
     }
     span = entry->unk_0 - handle->unk_DD4;
     *pts = span > 0 ? span : 0;
-    if (memcmp( (u32)(const void *)(&work->unk_F4), (u32)(const void *)(entry), 4) != 0) {
+    if (memcmp( (uptr)(const void *)(&work->unk_F4), (uptr)(const void *)(entry), 4) != 0) {
         work->unk_F4 = *entry;
         work->unk_EC = 0;
         work->unk_E8 = count;
@@ -4568,16 +4568,16 @@ int fn_12_284F8(fn_12_284F8_2_SfdHandle *handle, SJCK *chunk, SJ *stream, int fl
     decoder = work->decoder;
     picture = &work->picture_info;
     fn_12_CA84(decoder, work->picture_buffer_size, work->picture_buffer);
-    before = ((int)fn_80057D88( (u32)(SJ *)(stream), 0, 1));
+    before = ((int)fn_80057D88( (uptr)(SJ *)(stream), 0, 1));
     error = fn_12_C2C8(decoder, stream);
-    consumed = ((int)fn_80057D88( (u32)(SJ *)(stream), 0, 1)) - before;
+    consumed = ((int)fn_80057D88( (uptr)(SJ *)(stream), 0, 1)) - before;
     error = check_result(handle, error, consumed, 0xFF000F04);
     fn_12_21E20( (fn_12_28CC4_SfdHandle *)(fn_12_284F8_2_SfdHandle *)(handle), handle->video_parameter, consumed);
     if (error != 0) {
         return error;
     }
     fn_12_CA60(decoder, 0, &work->unk_8C8);
-    if (fn_12_AB60( (u32)(void *)(decoder), (u32)(fn_12_284F8_2_MPVPictureInfo *)(picture)) != 0) {
+    if (fn_12_AB60( (uptr)(void *)(decoder), (uptr)(fn_12_284F8_2_MPVPictureInfo *)(picture)) != 0) {
         return fn_12_24A88( (int)(fn_12_284F8_2_SfdHandle *)(handle), 0xFF000F05);
     }
     if (work->unk_DC != picture->unk_30) {
@@ -5066,11 +5066,11 @@ int fn_12_29524(fn_12_29524_SfdBufferTransfer *transfer, int current_type, const
     if (delimiter == transfer->chunks[0].data) {
         return 1;
     }
-    if ((unsigned long)delimiter >= (unsigned long)transfer->chunks[0].data &&
-        (unsigned long)delimiter <
-            (unsigned long)transfer->chunks[0].data + transfer->chunks[0].len) {
-        int overflow = (unsigned long)delimiter + 4 -
-                       ((unsigned long)transfer->chunks[0].data + transfer->chunks[0].len);
+    if ((uptr)delimiter >= (uptr)transfer->chunks[0].data &&
+        (uptr)delimiter <
+            (uptr)transfer->chunks[0].data + transfer->chunks[0].len) {
+        int overflow = (uptr)delimiter + 4 -
+                       ((uptr)transfer->chunks[0].data + transfer->chunks[0].len);
         if (overflow > 0) {
             if (overflow > transfer->chunks[1].len) {
                 return 1;
@@ -5080,11 +5080,11 @@ int fn_12_29524(fn_12_29524_SfdBufferTransfer *transfer, int current_type, const
         } else {
             memcpy(delimiter_bytes, delimiter, 4);
         }
-    } else if ((unsigned long)delimiter >= (unsigned long)transfer->chunks[1].data &&
-               (unsigned long)delimiter <
-                   (unsigned long)transfer->chunks[1].data + transfer->chunks[1].len) {
-        int overflow = (unsigned long)delimiter + 4 -
-                       ((unsigned long)transfer->chunks[1].data + transfer->chunks[1].len);
+    } else if ((uptr)delimiter >= (uptr)transfer->chunks[1].data &&
+               (uptr)delimiter <
+                   (uptr)transfer->chunks[1].data + transfer->chunks[1].len) {
+        int overflow = (uptr)delimiter + 4 -
+                       ((uptr)transfer->chunks[1].data + transfer->chunks[1].len);
         if (overflow > 0) {
             return 1;
         }
@@ -5299,7 +5299,7 @@ fn_12_29FF8_2_MovieModule *module;
             if (module == 0) {
                 v = 0;
             } else {
-                if (fn_12_24990( (u32)(fn_12_29FF8_2_MovieModule *)(module)) != 0) {
+                if (fn_12_24990( (uptr)(fn_12_29FF8_2_MovieModule *)(module)) != 0) {
                     fn_12_24A88( (int)(void *)(0), (0xff00 << 16) | 0x181);
                     break;
                 }

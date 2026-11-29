@@ -802,7 +802,7 @@ void fn_1_95C(void) {
     u32 j;
     char *name;
     u32 i;
-    u32 size;
+    uptr size;
     u8 *group;
 
     /* "game" (the directory), then "cardata.lz" */
@@ -825,7 +825,7 @@ void fn_1_95C(void) {
     size = fn_1_15C35C(60, 400, 0, 576); /* 0x6000 */
     data = (u8 *)((OSGetArenaHi() - size) & ~0xFFF);
     if (fn_1_12B88(path, data, data - 0x2000) != 0) {
-        OSSetArenaHi((u32)data);
+        OSSetArenaHi((uptr)data);
         fn_80008BEC(path, 0, 12);
         /* 0x23800000, 0x6000 */
         fn_800074C4(fn_1_15C35C(224, 0x280000, 0xFF953892, 0x153892), data, fn_1_15C35C(60, 400, 0, 576), 0, 0, 3);
@@ -839,13 +839,13 @@ void fn_1_95C(void) {
                     *dst = __lwbrx(machine, w * 4);
                 }
             }
-            machine[0] = (u32)name;
+            machine[0] = (uptr)name;
             name += strlen(name) + 1;
         }
 
         /* the custom parts from 0x1F04: 25 bodies, 25 cockpits, 25 boosters, all named 0x238053C0 */
         name = (char *)(fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x53C0);
-        size = (u32)data + 0x1F04; /* size is free again: it holds the parts base (retail register order) */
+        size = (uptr)data + 0x1F04; /* size is free again: it holds the parts base (retail register order) */
         for (j = 0; j < 3; j++) {
             group = (u8 *)size + j * fn_1_15C35C(6, 2, j + 7, j + 20) * 0xB4;
             for (i = 0; i < fn_1_15C35C(2, 6, 7, 20); i++) {
@@ -855,7 +855,7 @@ void fn_1_95C(void) {
                         *dst = __lwbrx(part, w * 4);
                     }
                 }
-                part[0] = (u32)name;
+                part[0] = (uptr)name;
             }
         }
 

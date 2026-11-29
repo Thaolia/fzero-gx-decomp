@@ -1075,7 +1075,7 @@ void fn_1_FFC60(void *arg0) {
     void *v2;
     f32 v3;
     f32 v4;
-    u32 v5;
+    uptr v5;
     f32 v6;
     f32 v7;
     f32 v8;
@@ -1245,7 +1245,7 @@ void fn_1_FFE7C(void *arg0) {
     f32 v81;
     struct { f32 a[3]; } loc_20;
     fn_1_9CCE8_Vec3 loc_14;
-    u32 loc_8[3];
+    uptr loc_8[3];
     /* frame */
     f32 t4;
     u32 t6;
@@ -1523,7 +1523,7 @@ void fn_1_10069C(void *obj_raw) {
     fn_800724C8();
     fn_8007245C(0x2200);
     lbl_8006D758();
-    GXLoadPosMtxImm((u32)lbl_801A6D00, 0);
+    GXLoadPosMtxImm((uptr)lbl_801A6D00, 0);
 
     CUR(0) = 216;
     CUR(1) = 122;
@@ -1867,7 +1867,7 @@ static u32 fzgx_pool_data_lbl_1_data_3EFB8_4[65] = {  /* fzgx-allow: A1 retail d
 static u32 fzgx_pool_data_lbl_1_data_3F0C0[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x82A482CB, 0x82A482CB, 0x8382815B, 0x83682882, 0xBB82A482, 0xB382C882, 0xB5290000, 0x82D482E7,
     0x82F182D4, 0x82E782F1, 0x8382815B, 0x83682850, 0x41443029, 0x0, 0x82AE82E9, 0x82AE82E9,
-    0x8382815B, 0x83682850, 0x41443129, 0x0, (u32)lbl_1_data_3F0C0__fzgx_offset_0, (u32)lbl_1_data_3F0DC__fzgx_offset_0, (u32)lbl_1_data_3F0F8__fzgx_offset_0
+    0x8382815B, 0x83682850, 0x41443129, 0x0, (uptr)lbl_1_data_3F0C0__fzgx_offset_0, (uptr)lbl_1_data_3F0DC__fzgx_offset_0, (uptr)lbl_1_data_3F0F8__fzgx_offset_0
 };
 static u32 fzgx_pool_data_lbl_1_data_3EFB8_164[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x74657374, 0x5F6D6F64, 0x656C2F25, 0x732F2573, 0x2E74706C, 0x0
@@ -1908,7 +1908,7 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
     p->unk_C = 0;
     p->unk_10 = 0;
     sprintf(buf, (const char *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8_164)), ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + 4, ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + 4);
-    p->unk_C = (u32)fn_80071484((u32)buf);
+    p->unk_C = (uptr)fn_80071484((uptr)buf);
     sprintf(buf, (const char *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8_17C)), ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4, ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4);
     p->unk_10 = fn_80070F44(buf, (void *)p->unk_C);
     GXInvalidateTexAll();
@@ -1923,7 +1923,7 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
     obj = *(u32 **)(((u8 *)p->unk_10) + 8) ;
     obj = *(u32 **)((u8 *)obj + idx * 8);
     if (obj != 0 && (obj[1] & 0x10)) {
-        fn_1_101BC4( (u32)(void *)(obj));
+        fn_1_101BC4( (uptr)(void *)(obj));
     }
 }
 /* fzgx:end fn_1_1014B4 */

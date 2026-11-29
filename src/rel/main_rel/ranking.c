@@ -59,7 +59,7 @@ void fn_1_15555C(void) {
 
 /* fzgx:begin fn_1_1555B0 */
 s32 fn_1_1555B0(s32 value) {
-    u32 state = (u32)&lbl_1_bss_8EF20;
+    uptr state = (uptr)&lbl_1_bss_8EF20;
     s16 index_0;
     s16 index_1;
     u32 table;
@@ -73,7 +73,7 @@ s32 fn_1_1555B0(s32 value) {
 
     *(u32 *)(state + 0x40) = value;
     fn_1_12EF80(value, &index_0, &index_1);
-    table = (u32)&lbl_1_bss_7F0C0 + (index_1 + index_0 * 6) * 0x180;
+    table = (uptr)&lbl_1_bss_7F0C0 + (index_1 + index_0 * 6) * 0x180;
 
     for (i = 0; i < 10; i++) {
         fn_80008BA8((void *)(*(u32 *)state + i * 0x38), (void *)(table + i * 0x20 + 0xf8), 0x20);
@@ -185,15 +185,15 @@ static inline s32 fn_1_1555B0_local(s32 value) {
 
     lbl_1_bss_8EF20__fzgx_offset_40 = value;
     fn_1_12EF80(value, &index_0, &index_1);
-    table = (u32)&lbl_1_bss_7F0C0 + (index_1 + index_0 * 6) * 0x180;
+    table = (uptr)&lbl_1_bss_7F0C0 + (index_1 + index_0 * 6) * 0x180;
 
     for (i = 0; i < 10; i++) {
-        fn_80008BA8((void *)((u32)fzgx_obj_lbl_1_bss_8EF20 + i * 0x38), (void *)(table + i * 0x20 + 0xf8), 0x20);
+        fn_80008BA8((void *)((uptr)fzgx_obj_lbl_1_bss_8EF20 + i * 0x38), (void *)(table + i * 0x20 + 0xf8), 0x20);
     }
 
     fn_80008BEC(fzgx_obj_lbl_1_bss_8EF68, 0, 0x230);
     for (j = 0; j < 10; j++) {
-        fn_80008BA8(&fzgx_obj_lbl_1_bss_8EF68[j], (void *)((u32)fzgx_obj_lbl_1_bss_8EF20 + j * 0x38), 0x38);
+        fn_80008BA8(&fzgx_obj_lbl_1_bss_8EF68[j], (void *)((uptr)fzgx_obj_lbl_1_bss_8EF20 + j * 0x38), 0x38);
     }
 
     return 112;
@@ -530,7 +530,7 @@ break;
 
 /* fzgx:begin fn_1_156198 */
 u32 *fn_1_156198(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     u32 v3;
@@ -561,7 +561,7 @@ u32 *fn_1_156198(u32 arg0) {
         lbl_1_bss_8F3FC[5] = v4;
         lbl_1_bss_8F3FC[6] = v5;
         lbl_1_bss_8F3FC[7] = v6;
-        v0 = (u32)&lbl_1_bss_8F3FC;
+        v0 = (uptr)&lbl_1_bss_8F3FC;
     }
     return (u32 *)v0;
 }
@@ -835,7 +835,7 @@ void fn_1_15665C(void *owner, s32 index) {
     entry = (RankingEntry *)((u8 *)&lbl_1_bss_8F428 + index * 0x50);
     fn_80008BEC(entry, 0, 0x50);
     entry->unk_0 = 0;
-    entry->unk_4 = (u32)owner;
+    entry->unk_4 = (uptr)owner;
     entry->unk_8 = -1;
     entry->unk_C = -1;
     entry->unk_10 = -1;
@@ -1177,7 +1177,7 @@ void fn_1_156C08(void *arg0_p) {
     handle = arg0->handle; data = arg0->data;
     if (handle == (u32)-1) {
         ph = &arg0->handle;
-        if (fn_8006B55C((u32)data, ph, &loc_8) < 0) {
+        if (fn_8006B55C((uptr)data, ph, &loc_8) < 0) {
         } else { v13 = 1; }
     } else {
         if (fn_8006B628(handle, &loc_8) < 0) {
@@ -1871,7 +1871,7 @@ void fn_1_1576B4(RankingState_76B4 *state) {
         if (!(((0x100) & state->flags))) {
             field04 = state->field04;
             data = state->data;
-            if ((u32)data == 0xffffffffU) {
+            if ((uptr)data == 0xffffffffU) {
                 if (fn_8006B55C(field04, &state->data, &config) >= 0) {
                     success = 1;
                 }

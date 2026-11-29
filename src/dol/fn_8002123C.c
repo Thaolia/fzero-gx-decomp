@@ -132,20 +132,20 @@ void fn_8002123C(void *sbuffer, void *buffer) {
     switch (lbl_801A6B08) {
     case 0:
         __AXWriteToCommandList(7);
-        __AXWriteToCommandList((unsigned short)((unsigned long)sbuffer >> 16));
-        __AXWriteToCommandList((unsigned long)sbuffer);
+        __AXWriteToCommandList((unsigned short)((uptr)sbuffer >> 16));
+        __AXWriteToCommandList((uptr)sbuffer);
         lbl_801A6B00 += 0x546;
         break;
     case 1:
         __AXWriteToCommandList(0x11);
-        __AXWriteToCommandList((unsigned short)((unsigned long)sbuffer >> 16));
-        __AXWriteToCommandList((unsigned long)sbuffer);
+        __AXWriteToCommandList((unsigned short)((uptr)sbuffer >> 16));
+        __AXWriteToCommandList((uptr)sbuffer);
         lbl_801A6B00 += 0x5E6;
         break;
     case 2:
         break;
     }
-    data = (unsigned long)fn_80022E5C();
+    data = (uptr)fn_80022E5C();
     __AXWriteToCommandList(2);
     __AXWriteToCommandList((unsigned short)(data >> 16));
     __AXWriteToCommandList((unsigned short)data);
@@ -207,15 +207,15 @@ void fn_8002123C(void *sbuffer, void *buffer) {
         __AXWriteToCommandList(0x12);
         __AXWriteToCommandList(0x8000);
         __AXWriteToCommandList(0xA);
-        __AXWriteToCommandList((unsigned long)lbl_80124800 >> 16);
-        __AXWriteToCommandList((unsigned long)lbl_80124800);
+        __AXWriteToCommandList((uptr)lbl_80124800 >> 16);
+        __AXWriteToCommandList((uptr)lbl_80124800);
         lbl_801A6B00 += 0xBB8;
     }
     __AXWriteToCommandList(0xE);
-    __AXWriteToCommandList((unsigned short)((unsigned long)sbuffer >> 16));
-    __AXWriteToCommandList((unsigned long)sbuffer);
-    __AXWriteToCommandList((unsigned short)((unsigned long)buffer >> 16));
-    __AXWriteToCommandList((unsigned long)buffer);
+    __AXWriteToCommandList((unsigned short)((uptr)sbuffer >> 16));
+    __AXWriteToCommandList((uptr)sbuffer);
+    __AXWriteToCommandList((unsigned short)((uptr)buffer >> 16));
+    __AXWriteToCommandList((uptr)buffer);
     lbl_801A6B00 += 0x2710;
     __AXWriteToCommandList(0xF);
     lbl_801A6B00 += 2;

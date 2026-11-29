@@ -190,7 +190,7 @@ int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2) {
     int count;
     MovieEntry *entries;
 
-    if (fn_12_24990( (u32)(MovieModule_u1 *)(module)) != 0) {
+    if (fn_12_24990( (uptr)(MovieModule_u1 *)(module)) != 0) {
         fn_12_24A88(0, 0xff000191);
     } else {
         count = module->count;

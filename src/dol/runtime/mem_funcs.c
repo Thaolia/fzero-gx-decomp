@@ -20,7 +20,7 @@ void __copy_longs_aligned(void *arg0, const void *arg1, size_t arg2) {
     v0 = (const u8 *)arg1 - 1;
 {
     u32 v1;
-    v1 = (-(u32)arg0) & 3;
+    v1 = (-(uptr)arg0) & 3;
     v2 = arg0;
     v2 = v2 - 1;
     v3 = arg2;
@@ -86,7 +86,7 @@ void __copy_longs_aligned(void *arg0, const void *arg1, size_t arg2) {
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
 void __copy_longs_rev_aligned(void *dst, const void *src, size_t n) {
-    u32 i;
+    uptr i;
     u32 b;
     u32 blocks;
     const u8 *s;
@@ -95,7 +95,7 @@ void __copy_longs_rev_aligned(void *dst, const void *src, size_t n) {
     u8 *d = (u8 *)dst + n;
 
     s = (const u8 *)src + n;
-    i = (u32)d;
+    i = (uptr)d;
 
     i &= 3;
     if (i) {
@@ -153,7 +153,7 @@ void __copy_longs_rev_aligned(void *dst, const void *src, size_t n) {
 void __copy_longs_unaligned(void *dst, const void *src, size_t n) {
     unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
-    i = (-(unsigned long)dst) & 3;
+    i = (-(uptr)dst) & 3;
     ((unsigned char *)src) = ((unsigned char *)src) - 1;
     ((unsigned char *)dst) = ((unsigned char *)dst) - 1;
     if (i) {
@@ -197,7 +197,7 @@ void __copy_longs_rev_unaligned(void *dst, const void *src, size_t n) {
     unsigned int src_offset, left_shift, right_shift;
     ((unsigned char *)src) = ((unsigned char *)src) + n;
     ((unsigned char *)dst) = ((unsigned char *)dst) + n;
-    i = ((unsigned long)((unsigned char *)dst)) & 3;
+    i = ((uptr)((unsigned char *)dst)) & 3;
     if (i) {
         n -= i;
         do

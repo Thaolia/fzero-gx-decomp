@@ -2531,7 +2531,7 @@ void fn_1_4B8DC(void)
 void fn_1_4BA24(u8 arg0, s32 arg1, void *arg2)
 {
     u32 saved;
-    u32 dest;
+    uptr dest;
     u16 len;
 
     if (arg0 >= 0x2C) {
@@ -2551,7 +2551,7 @@ void fn_1_4BA24(u8 arg0, s32 arg1, void *arg2)
     }
 
     DCInvalidateRange(arg2, len);
-    ARQPostRequest((ARQRequest *)lbl_1_bss_4BA60, 1, 1, 1, (void *)dest, (u32)arg2,
+    ARQPostRequest((ARQRequest *)lbl_1_bss_4BA60, 1, 1, 1, (void *)dest, (uptr)arg2,
         len, (ARQCallback)fn_1_4B8CC);
 
     while (lbl_1_bss_4BA5C != 0) {

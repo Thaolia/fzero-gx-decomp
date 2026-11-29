@@ -35,7 +35,7 @@ void fn_8005A5BC(u32 arg0) {
     strncpy(((u8 *)p_lbl_80190B70 + 8), (void *)arg0, 255);
     if (p_lbl_80190B70->unk_0 != 0) {
         ((fn_8005A5BC_Fn0)p_lbl_80190B70->unk_0)(
-            p_lbl_80190B70->unk_4, (u32)((u32)p_lbl_80190B70 + 8));
+            p_lbl_80190B70->unk_4, (u32)((uptr)p_lbl_80190B70 + 8));
     }
 }
 

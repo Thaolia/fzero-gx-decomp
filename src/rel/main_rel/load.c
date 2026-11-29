@@ -206,7 +206,7 @@ extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
     typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[(sizeof(T) == size) ? 1 : -1]
 #define CHECK_OFFSET(T, field, offset) \
     typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__) \
-        [((unsigned long)&((T *)0)->field == offset) ? 1 : -1]
+        [((uptr)&((T *)0)->field == offset) ? 1 : -1]
 
 #endif
 
@@ -287,9 +287,9 @@ static s32 fzgx_obj_lbl_1_bss_384C0; /* 0x0000: queue head */
 
 #pragma section code_type ".fzgxpool"
 u32 fzgx_bss_order_451E4(void) {
-    return (u32)&lbl_1_bss_3DD28__fzgx_offset_C + (u32)&lbl_1_bss_3DD28__fzgx_offset_6C + (u32)&lbl_1_bss_3DD28__fzgx_offset_8 + (u32)&lbl_1_bss_3DD28__fzgx_offset_4 + (u32)&lbl_1_bss_3DD28__fzgx_offset_0 + (u32)&lbl_1_bss_3DCE4__fzgx_offset_40 +
-           (u32)fzgx_pool_sPad581C + (u32)&lbl_1_bss_3DCD8__fzgx_offset_0 + (u32)lbl_1_bss_384D8__fzgx_offset_4000 + (u32)fzgx_pool_sPad10 + (u32)&lbl_1_bss_384CC__fzgx_offset_0 +
-           (u32)&lbl_1_bss_384C8__fzgx_offset_0 + (u32)&lbl_1_bss_384C4__fzgx_offset_0 + (u32)&sHead;
+    return (uptr)&lbl_1_bss_3DD28__fzgx_offset_C + (uptr)&lbl_1_bss_3DD28__fzgx_offset_6C + (uptr)&lbl_1_bss_3DD28__fzgx_offset_8 + (uptr)&lbl_1_bss_3DD28__fzgx_offset_4 + (uptr)&lbl_1_bss_3DD28__fzgx_offset_0 + (uptr)&lbl_1_bss_3DCE4__fzgx_offset_40 +
+           (uptr)fzgx_pool_sPad581C + (uptr)&lbl_1_bss_3DCD8__fzgx_offset_0 + (uptr)lbl_1_bss_384D8__fzgx_offset_4000 + (uptr)fzgx_pool_sPad10 + (uptr)&lbl_1_bss_384CC__fzgx_offset_0 +
+           (uptr)&lbl_1_bss_384C8__fzgx_offset_0 + (uptr)&lbl_1_bss_384C4__fzgx_offset_0 + (uptr)&sHead;
 }
 #pragma section code_type ".text"
 
@@ -381,7 +381,7 @@ void fn_1_451E4(void) {
         file = (void *)(lbl_1_bss_3DD28__fzgx_offset_4 + HALF * (lbl_1_bss_3DD28__fzgx_offset_C.index & 1));
         block = (LoadBlock *)(lbl_1_bss_3DD28__fzgx_offset_C.block->data + lbl_1_bss_3DD28__fzgx_offset_C.index * HALF);
         lbl_1_bss_384CC__fzgx_offset_0 = 1;
-        ARQPostRequest(&lbl_1_bss_3DD28__fzgx_offset_6C, 0, 0, 1, (u32)file, (u32)block, lbl_1_bss_3DD28__fzgx_offset_C.chunk, fn_1_451D4);
+        ARQPostRequest(&lbl_1_bss_3DD28__fzgx_offset_6C, 0, 0, 1, (uptr)file, (uptr)block, lbl_1_bss_3DD28__fzgx_offset_C.chunk, fn_1_451D4);
         lbl_1_bss_3DD28__fzgx_offset_C.index++;
         lbl_1_bss_3DD28__fzgx_offset_C.remaining -= lbl_1_bss_3DD28__fzgx_offset_C.chunk;
         if (lbl_1_bss_3DD28__fzgx_offset_C.remaining == 0) {
@@ -508,10 +508,10 @@ struct fn_1_45850_Arg0 {
 };
 
 u32 fn_1_45850(struct fn_1_45850_Arg0 *arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
 
-    v0 = (u32)arg0;
+    v0 = (uptr)arg0;
     switch (arg0->unk_0) {
     case 1:
         v0 = 1;
@@ -556,7 +556,7 @@ u32 fn_1_458A0(struct fn_1_458A0_Arg0 *arg0, void *arg1, u32 arg2, u32 arg3) {
         set_load_flag();
         lab_t1.value = len.value;
         DCInvalidateRange(arg1, lab_t1.value);
-        ARQPostRequest( (ARQRequest *)((fn_1_458A0_Sig_ARQPostRequest_ARQRequest *)&req), 0, 1, 1, arg0->unk_54 + arg3, (u32)(void *)(arg1), len.value, (fn_1_458A0_Sig_ARQPostRequest_ARQCallback)fn_1_45890);
+        ARQPostRequest( (ARQRequest *)((fn_1_458A0_Sig_ARQPostRequest_ARQRequest *)&req), 0, 1, 1, arg0->unk_54 + arg3, (uptr)(void *)(arg1), len.value, (fn_1_458A0_Sig_ARQPostRequest_ARQCallback)fn_1_45890);
         while (fn_1_45AD4() != 0) {
             fn_1_D3214();
         }
@@ -1072,7 +1072,7 @@ extern u8 fn_1_451E4__fzgx_offset_A0[];
 extern u8 fn_1_451E4__fzgx_offset_C0[];
 extern u8 fn_1_451E4__fzgx_offset_EC[];
 extern u8 fn_1_451E4__fzgx_offset_F8[];
-static union {u32 words[34]; char view[0x88];} fzgx_pool_native_lbl_1_data_6730_filename = {{0x6C6F6164, 0x2E630000, 0x63616E6E, 0x6F74206F, 0x70656E20, 0x66696C65, 0x0A000000, 0x63616E6E, 0x6F742072, 0x65616420, 0x66696C65, 0x0A000000, 0x4152414D, 0x20617263, 0x68697665, 0x20657874, 0x656E6420, 0x6572726F, 0x72000000, (u32)fn_1_451E4__fzgx_offset_534, (u32)fn_1_451E4__fzgx_offset_EC, (u32)fn_1_451E4__fzgx_offset_F8, (u32)fn_1_451E4__fzgx_offset_104, (u32)fn_1_451E4__fzgx_offset_110, (u32)fn_1_451E4__fzgx_offset_11C, (u32)fn_1_451E4__fzgx_offset_128, (u32)fn_1_451E4__fzgx_offset_26C, (u32)fn_1_451E4__fzgx_offset_298, (u32)fn_1_451E4__fzgx_offset_39C, (u32)fn_1_451E4__fzgx_offset_3D8, (u32)fn_1_451E4__fzgx_offset_A0, (u32)fn_1_451E4__fzgx_offset_78, (u32)fn_1_451E4__fzgx_offset_C0, (u32)fn_1_451E4__fzgx_offset_64}}; /* fzgx-allow: A1 measured pool bytes and bindings */
+static union {u32 words[34]; char view[0x88];} fzgx_pool_native_lbl_1_data_6730_filename = {{0x6C6F6164, 0x2E630000, 0x63616E6E, 0x6F74206F, 0x70656E20, 0x66696C65, 0x0A000000, 0x63616E6E, 0x6F742072, 0x65616420, 0x66696C65, 0x0A000000, 0x4152414D, 0x20617263, 0x68697665, 0x20657874, 0x656E6420, 0x6572726F, 0x72000000, (uptr)fn_1_451E4__fzgx_offset_534, (uptr)fn_1_451E4__fzgx_offset_EC, (uptr)fn_1_451E4__fzgx_offset_F8, (uptr)fn_1_451E4__fzgx_offset_104, (uptr)fn_1_451E4__fzgx_offset_110, (uptr)fn_1_451E4__fzgx_offset_11C, (uptr)fn_1_451E4__fzgx_offset_128, (uptr)fn_1_451E4__fzgx_offset_26C, (uptr)fn_1_451E4__fzgx_offset_298, (uptr)fn_1_451E4__fzgx_offset_39C, (uptr)fn_1_451E4__fzgx_offset_3D8, (uptr)fn_1_451E4__fzgx_offset_A0, (uptr)fn_1_451E4__fzgx_offset_78, (uptr)fn_1_451E4__fzgx_offset_C0, (uptr)fn_1_451E4__fzgx_offset_64}}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static char fzgx_pool_native_lbl_1_data_6730_message[0x14] = {0x6E, 0x6F, 0x74, 0x20, 0x61, 0x72, 0x63, 0x68, 0x69, 0x76, 0x65, 0x20, 0x66, 0x69, 0x6C, 0x65, 0x00, 0x00, 0x00, 0x00}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static s8 fzgx_pool_native_lbl_1_data_6730_path[0x10] = {0x2F, 0x00, 0x00, 0x00, 0x4E, 0x6F, 0x74, 0x20, 0x41, 0x52, 0x41, 0x4D, 0x20, 0x41, 0x72, 0x63}; /* fzgx-allow: A1 measured pool bytes and bindings */
 
@@ -1397,7 +1397,7 @@ void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, void *arg3) {
 
     base = object->unk_04;
     entry = &base[index];
-    result = ((void *)fn_1_4630(lbl_801A6410, (u32)arg3, (*(u8 (*)[76])&lbl_1_data_6730), 0x3f4));
+    result = ((void *)fn_1_4630(lbl_801A6410, (uptr)arg3, (*(u8 (*)[76])&lbl_1_data_6730), 0x3f4));
     value = entry->unk_00;
     strcpy( (char *)(void *)(arg2), (const char *)(void *)(object->unk_10 + (value & 0x00ffffff)));
 
@@ -1415,7 +1415,7 @@ void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, void *arg3) {
         }
     }
 
-    fn_1_46B4(lbl_801A6410, (u32)(void *)(result), (const char *)(u8 *)((*(u8 (*)[76])&lbl_1_data_6730)), 0x402);
+    fn_1_46B4(lbl_801A6410, (uptr)(void *)(result), (const char *)(u8 *)((*(u8 (*)[76])&lbl_1_data_6730)), 0x402);
 }
 /* fzgx:end fn_1_464BC */
 
@@ -1439,7 +1439,7 @@ s32 fn_1_465D0(char *path, s32 arg1) {
     }
 
     /* Shortcut: the file-scope declaration of fn_8000700C in load.c takes s32 until load.c is one unit. */
-    result = fn_8000700C( (const char *)((s32)path));
+    result = fn_8000700C( (const char *)((sptr)path));
     if (result < 0) {
         return -1;
     }

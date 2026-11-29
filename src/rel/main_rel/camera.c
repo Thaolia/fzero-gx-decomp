@@ -667,11 +667,11 @@ void fn_1_6A0C(u32 value, void *output) {
         case 9:
         case 10:
             ptr = fzgx_obj_live_camera + 0x7c;
-            lbl_8006DD14((u32)ptr, output);
+            lbl_8006DD14((uptr)ptr, output);
             break;
         default:
             ptr = fzgx_obj_game_camera_entries + (value & 0xff) * 0x1fc + 0x34;
-            lbl_8006DD14((u32)ptr, output);
+            lbl_8006DD14((uptr)ptr, output);
             break;
         }
     }
@@ -971,7 +971,7 @@ void fn_1_6DD0(u8 index) {
     F6DD0Bss *bss = (F6DD0Bss *)&lbl_1_bss_F68;
     s8 mode;
 
-    lbl_8006DD14((u32)((u8 *)lbl_801A6D00 + 0x30), lbl_801A66CC);
+    lbl_8006DD14((uptr)((u8 *)lbl_801A6D00 + 0x30), lbl_801A66CC);
     if (bss->state == 0) {
         OSPanic(lbl_1_data_3318, 0x564, (u8 *)&lbl_1_data_35B0);
     }

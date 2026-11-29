@@ -109,7 +109,7 @@ extern s32 fn_8001DF00(u32);
 void fn_800218EC(void) {
     lbl_801A6B08 = 0;
     lbl_801A6AF8 = 0;
-    lbl_801A6AFC = (u32)&lbl_8015FF00;
+    lbl_801A6AFC = (uptr)&lbl_8015FF00;
     lbl_801A6B04 = 1;
 }
 
@@ -143,7 +143,7 @@ void fn_80021930(u32 arg0) {
     DSPSendMailToDSP(0xBABE0180);
     while (DSPCheckMailToDSP())
         ;
-    DSPSendMailToDSP((u32)ptr);
+    DSPSendMailToDSP((uptr)ptr);
     while (DSPCheckMailToDSP())
         ;
     fn_80020800();
@@ -155,11 +155,11 @@ void fn_80021930(u32 arg0) {
         ((fn_80021930_Fn0)lbl_801A6B20)();
     }
     p->unk_47F0 = OSGetTime();
-    fn_8002123C((u32)((u8 *)p + 0x500), (u32)((u8 *)p + lbl_801A6B10 * 640));
+    fn_8002123C((uptr)((u8 *)p + 0x500), (uptr)((u8 *)p + lbl_801A6B10 * 640));
     v = lbl_801A6B10;
     lbl_801A6B10 = v + 1;
     lbl_801A6B10 &= 1;
-    AIInitDMA((u32)((u8 *)p + lbl_801A6B10 * 640), 640);
+    AIInitDMA((uptr)((u8 *)p + lbl_801A6B10 * 640), 640);
     p->unk_47F8 = OSGetTime();
     p->unk_4800 = fn_800224E4();
     dst = (u8 *)fn_800235D4();
@@ -200,23 +200,23 @@ void fn_80021B2C(DSPTaskInfo *task) {
 
 void cbForCancelAllSync(void) {
     lbl_801A6B28 = 1;
-    OSWakeupThread((u32)&lbl_801A6B30);
+    OSWakeupThread((uptr)&lbl_801A6B30);
 }
 
 void fn_80021BB0(void) {
     State *state = (State *)lbl_80160500;
 
-    state->unk78c = (u32)lbl_80126240;
+    state->unk78c = (uptr)lbl_80126240;
     state->unk790 = lbl_801A64F0[0];
     state->unk794 = 0;
-    state->unk798 = (u32)(lbl_80160500 + 0x1f4);
+    state->unk798 = (uptr)(lbl_80160500 + 0x1f4);
     state->unk79c = 0x2000;
     state->unk7a0 = 0;
     state->unk7a4 = 0x10;
     state->unk7a6 = 0x30;
-    state->unk7a8 = (u32)fn_80021B20;
-    state->unk7ac = (u32)fn_80021B2C;
-    state->unk7b0 = (u32)cbForCancelAllSync;
+    state->unk7a8 = (uptr)fn_80021B20;
+    state->unk7ac = (uptr)fn_80021B2C;
+    state->unk7b0 = (uptr)cbForCancelAllSync;
     state->unk7b4 = 0;
     state->unk784 = 0;
 
@@ -255,11 +255,11 @@ void fn_80021C7C(void) {
     }
     DCFlushRange(lbl_80160500__fzgx_offset_500, sizeof(lbl_80160500__fzgx_offset_500));
     fn_80021BB0();
-    fn_8001DF00((u32)fn_80021AB8);
-    fn_8002123C((u32)lbl_80160500__fzgx_offset_500, (u32)&fzgx_obj_lbl_80160500[1][0]);
+    fn_8001DF00((uptr)fn_80021AB8);
+    fn_8002123C((uptr)lbl_80160500__fzgx_offset_500, (uptr)&fzgx_obj_lbl_80160500[1][0]);
     lbl_801A6B14 = 1;
     lbl_801A6B20 = 0;
-    AIInitDMA((u32)&fzgx_obj_lbl_80160500[lbl_801A6B10][0], sizeof(fzgx_obj_lbl_80160500[0]));
+    AIInitDMA((uptr)&fzgx_obj_lbl_80160500[lbl_801A6B10][0], sizeof(fzgx_obj_lbl_80160500[0]));
     AIStartDMA();
 }
 #pragma opt_dead_assignments reset

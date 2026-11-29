@@ -643,7 +643,7 @@ s32 fn_12_2DF28(u32 arg0, struct fn_12_2DF28_Arg1 *arg1) {
     u32 v1;
     u32 t0, t1;
     arg1->unk_0 = -1;
-    t0 = fn_12_24990(arg0, (u32)arg1);
+    t0 = fn_12_24990(arg0, (uptr)arg1);
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
@@ -655,7 +655,7 @@ s32 fn_12_2DF28(u32 arg0, struct fn_12_2DF28_Arg1 *arg1) {
     v0 = 0;
     } else {
     v0 = 0;
-    *(u32 *)((u8 *)(u32)arg1 + 0) = *(u32 *)((u8 *)&(*((u32 *)&lbl_12_rodata_E10)) + (v1 << 2));
+    *(u32 *)((u8 *)(uptr)arg1 + 0) = *(u32 *)((u8 *)&(*((u32 *)&lbl_12_rodata_E10)) + (v1 << 2));
     }
     }
     return v0;
@@ -850,7 +850,7 @@ void fn_12_2E374(u32 arg0, u32 arg1, u32 arg2) {
     u32 v0;
     u32 v1;
     u32 v2;
-    u32 v3;
+    uptr v3;
     u32 t1;
     v0 = *(u32 *)((u8 *)arg0 + 0);
     v1 = (v0 << 3);
@@ -858,7 +858,7 @@ void fn_12_2E374(u32 arg0, u32 arg1, u32 arg2) {
     v3 = *(u32 *)((u8 *)&(*((u32 *)&lbl_12_rodata_E10)) + v2);
     if (*(u32 *)((u8 *)((u8 *)&lbl_12_rodata_E34 + v1) + (*(u32 *)((u8 *)arg0 + 4) << 2)) == 0) {
     v3 = 0;
-    fn_12_24A88( (u32)((void *)v3), (0xFF000000 + 545));
+    fn_12_24A88( (uptr)((void *)v3), (0xFF000000 + 545));
     v3 = 0;
     *(u32 *)((u8 *)arg1 + 0) = v3;
     *(u32 *)((u8 *)arg2 + 0) = 1;
@@ -905,9 +905,9 @@ struct fn_12_2E44C_Arg2 {
 
 s32 fn_12_2E44C(struct fn_12_2E44C_Arg0 *arg0, struct fn_12_2E44C_Arg1 *arg1, struct fn_12_2E44C_Arg2 *arg2) {
     u32 v0;
-    u32 v1;
+    uptr v1;
     v0 = arg0->unk_48;
-    v1 = (u32)arg0;
+    v1 = (uptr)arg0;
     if ((s32)v0 != 4) {
     if ((s32)v0 != -4) {
     if ((s32)v0 != 6) {
@@ -981,9 +981,9 @@ s32 fn_12_2E490(MovieModuleEntry_u1 *arg0, struct fn_12_2E490_Arg1 *arg1, struct
 
 s32 fn_12_2E5E4(struct fn_12_2E5E4_Arg0 *arg0, struct fn_12_2E5E4_Arg1 *arg1, struct fn_12_2E5E4_Arg2 *arg2) {
     u32 v0;
-    s32 v1;
+    sptr v1;
     v0 = arg0->unk_48;
-    v1 = (u32)arg0;
+    v1 = (uptr)arg0;
     if ((s32)v0 != 4 && (s32)v0 != -4 && (s32)v0 != 6 && (s32)v0 != -6) {
     v1 = -1;
     arg1->unk_0 = v1;
@@ -1008,7 +1008,7 @@ s32 fn_12_2E5E4(struct fn_12_2E5E4_Arg0 *arg0, struct fn_12_2E5E4_Arg1 *arg1, st
 s32 fn_12_2E63C(struct fn_12_2E63C_Arg0 *arg0, struct fn_12_2E63C_Arg1 *arg1, struct fn_12_2E63C_Arg2 *arg2, u32 arg3) {
     u32 v0;
     s32 v1;
-    u32 v2;
+    uptr v2;
     v0 = arg0->unk_48;
     v1 = arg3;
     if ((s32)v0 != 4 && (s32)v0 != -4 && (s32)v0 != 6 && (s32)v0 != -6) {
@@ -1019,7 +1019,7 @@ s32 fn_12_2E63C(struct fn_12_2E63C_Arg0 *arg0, struct fn_12_2E63C_Arg1 *arg1, st
     } else {
     v1 = 1;
     }
-    v2 = (u32)arg0;
+    v2 = (uptr)arg0;
     if (v1 == 0) {
     v2 = 0;
     return v2;
@@ -1293,13 +1293,13 @@ struct fn_12_2E9F0_Arg2 {
 
 u32 fn_12_2E9F0(struct fn_12_2E9F0_Arg0 *arg0, u32 arg1, struct fn_12_2E9F0_Arg2 *arg2) {
     u32 v0;
-    u32 v1;
-    u32 v2;
+    uptr v1;
+    uptr v2;
     u32 v3;
     u32 t0;
     arg2->unk_0 = arg0->unk_E4;
-    v1 = (u32)arg2;
-    v2 = (u32)arg0;
+    v1 = (uptr)arg2;
+    v2 = (uptr)arg0;
     if ((s32)arg2->unk_0 != 0) {
     v0 = *(u32 *)((u8 *)v2 + 260);
     v1 = *(u32 *)((u8 *)v2 + 264);
@@ -1386,7 +1386,7 @@ int fn_12_2EAC4(fn_12_2EAC4_2_MovieObject *obj) {
     }
 
     if (flag) {
-        fn_12_24A88( (u32)(fn_12_2EAC4_2_MovieObject *)(obj), 0xff000222);
+        fn_12_24A88( (uptr)(fn_12_2EAC4_2_MovieObject *)(obj), 0xff000222);
         return 1;
     }
 
@@ -1721,12 +1721,12 @@ u32 unk_29C;
 };
 void fn_12_2EE7C(struct fn_12_2EE7C_Arg0 *arg0, struct fn_12_2EE7C_Arg1 *arg1) {
 int i;
-arg0->unk_CC0 = (u32)fn_12_2E6AC;
-arg0->unk_CC4 = (u32)fn_12_2E63C;
+arg0->unk_CC0 = (uptr)fn_12_2E6AC;
+arg0->unk_CC4 = (uptr)fn_12_2E63C;
 arg0->unk_CC8 = 0;
-arg0->unk_CCC = (u32)fn_12_2E5E4;
+arg0->unk_CCC = (uptr)fn_12_2E5E4;
 arg0->unk_CD0 = 0;
-arg0->unk_CD4 = (u32)fn_12_2E490;
+arg0->unk_CD4 = (uptr)fn_12_2E490;
 arg1->unk_18 = 0;
 arg1->unk_94 = 0;
 arg1->unk_98 = 0;

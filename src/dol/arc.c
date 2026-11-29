@@ -156,7 +156,7 @@ s32 fn_8006A554(ARCHandle *arg0, u8 *p) {
             return i;
         }
         idx = i;
-        p = (u8 *)(len + (u32)p);
+        p = (u8 *)(len + (uptr)p);
         p = p + 1;
     }
 }

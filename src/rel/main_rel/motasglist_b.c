@@ -199,7 +199,7 @@ void fn_1_4270C(void *arg0, struct fn_1_4270C_Arg1 *arg1, u32 arg2) {
     u32 v26_2;
     u32 v2;
     s32 v4;
-    u32 v5;
+    uptr v5;
     s32 v6;
     u16 v7;
     u32 v8;
@@ -219,8 +219,8 @@ void fn_1_4270C(void *arg0, struct fn_1_4270C_Arg1 *arg1, u32 arg2) {
     s32 v24;
     u32 v26;
     u16 v27;
-    u32 v32;
-    u32 v33;
+    uptr v32;
+    uptr v33;
     v5 = *(u32 *)((((*(u32 *)((u8 *)arg0 + 36)) + (8)) + (((arg2 & 0xFFFF) << 2))));
     *(f32 *)((u8 *)arg0 + 40) = lbl_1_rodata_F54;
     *(f32 *)((u8 *)arg0 + 44) = lbl_1_rodata_F54;

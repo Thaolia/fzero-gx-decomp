@@ -38,7 +38,7 @@ f32 fn_1_9E194(s32 count, BackgroundCurveKey *keys, f32 t) {
 /* fzgx:begin fn_1_9E1B8 */
 void fn_1_9E1B8(void) {
     lbl_1_bss_6EA80 = 0;
-    lbl_1_bss_6EA84 = (u32)&lbl_1_bss_6EA80;
+    lbl_1_bss_6EA84 = (uptr)&lbl_1_bss_6EA80;
 }
 /* fzgx:end fn_1_9E1B8 */
 
@@ -79,7 +79,7 @@ void fn_1_9E1D0(void) {
         node = node->unk_0;
     }
     lbl_1_bss_6EA80 = 0;
-    lbl_1_bss_6EA84 = (u32)&lbl_1_bss_6EA80;
+    lbl_1_bss_6EA84 = (uptr)&lbl_1_bss_6EA80;
 }
 /* fzgx:end fn_1_9E1D0 */
 
@@ -200,7 +200,7 @@ void fn_1_9E598(Node *node) {
     tail = *(Node **)&lbl_1_bss_6EA84;
     tail->next = node;
     node->next = 0;
-    lbl_1_bss_6EA84 = (u32)node;
+    lbl_1_bss_6EA84 = (uptr)node;
 }
 /* fzgx:end fn_1_9E598 */
 
@@ -210,15 +210,15 @@ void fn_1_9E5B8(Obj_1_bss_6EA80_Target *node) {
     u32 *link;
 
     link = (u32 *)&lbl_1_bss_6EA80;
-    while (*link != 0 && *link != (u32)node) {
+    while (*link != 0 && *link != (uptr)node) {
         link = (u32 *)*link;
     }
     if (*link == 0) {
         return;
     }
     *link = node->unk_0;
-    if (lbl_1_bss_6EA84 == (u32)node) {
-        lbl_1_bss_6EA84 = (u32)link;
+    if (lbl_1_bss_6EA84 == (uptr)node) {
+        lbl_1_bss_6EA84 = (uptr)link;
     }
 }
 /* fzgx:end fn_1_9E5B8 */

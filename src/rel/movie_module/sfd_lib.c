@@ -72,7 +72,7 @@ void fn_12_24970(void) {
 /* --- rel/movie_module/fn_12_24990.c --- */
 
 s32 fn_12_24990(u32 arg0) {
-    u32 v0;
+    uptr v0;
     lbl_12_bss_7C5C = arg0;
     v0 = arg0;
     if (arg0 == 0) {
@@ -99,10 +99,10 @@ s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
     s32 result;
 
     if (obj == 0) {
-        lbl_12_bss_7C64[0x19c / 4] = (u32)arg0;
-        lbl_12_bss_7C64[0x1a0 / 4] = (u32)arg1;
+        lbl_12_bss_7C64[0x19c / 4] = (uptr)arg0;
+        lbl_12_bss_7C64[0x1a0 / 4] = (uptr)arg1;
     } else {
-        (((u32 *)&lbl_12_bss_7C5C))[0] = (u32)obj;
+        (((u32 *)&lbl_12_bss_7C5C))[0] = (uptr)obj;
         if (obj == 0) {
             result = -1;
         } else if (obj->field48 == 0) {
@@ -186,7 +186,7 @@ int fn_12_24B80(void) {
     i = 0;
     for (; i < 8; i++) {
         if (*entry != 0) {
-            result = fn_12_2B6B0( (u32)((void *)*entry));
+            result = fn_12_2B6B0( (uptr)((void *)*entry));
         }
         entry++;
     }

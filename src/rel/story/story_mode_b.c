@@ -381,11 +381,11 @@ s32 fn_7_4648(StoryContext *context, StoryTrigger *arg1) {
     case 0: {
         u32 *flags = (u32 *)trigger->unk_4;
         s32 truth;
-        switch ((s32)flags) {
+        switch ((sptr)flags) {
         case 0: flags = &context->flags244; break;
         case 1: flags = &context->flags240; break;
         }
-        if ((u32)flags + 0x10000 == 0xFFFF) {
+        if ((uptr)flags + 0x10000 == 0xFFFF) {
             v1 = 1;
             break;
         }
@@ -522,7 +522,7 @@ s32 fn_7_4648(StoryContext *context, StoryTrigger *arg1) {
         s32 op = trigger->unk_C;
         f32 radius = trigger->unk_14;
         StoryVehicle *vehicle;
-        if ((s32)pos == 0) pos = &fn_1_86254(lbl_7_bss_1994)->pos;
+        if ((sptr)pos == 0) pos = &fn_1_86254(lbl_7_bss_1994)->pos;
         vehicle = fn_1_86254(id);
         v1 = fn_7_4EF8(op, storyDistanceSquared(pos, &vehicle->pos), radius*radius);
         break;
@@ -735,7 +735,7 @@ void fn_7_4FD0(StoryContext *arg0,StoryTrigger *arg1) {
     s32 end;
     s32 first;
     s32 op;
-    s32 index;
+    sptr index;
     s32 value;
     s32 extra;
     if ((fn_1_4C10()!=0 && fn_1_4CAC()==0) || fn_1_40F44()!=0)
@@ -1128,7 +1128,7 @@ for(i=first;i<=end;i++) {
         u32 *flags;
         s32 op,value;
         flags=(u32 *)arg1->unk_8; op=arg1->unk_4; value=arg1->unk_C;
-        switch((s32)flags) {
+        switch((sptr)flags) {
         case 0: flags=&arg0->flags244;break;
         case 1: flags=&arg0->flags240;break;
         case 2: flags=(u32 *)lbl_7_bss_1964;break;
@@ -1144,7 +1144,7 @@ for(i=first;i<=end;i++) {
         break;
     }
     case 22: {
-        u32 handle;
+        uptr handle;
         s32 op, extra, value;
         extra=arg1->unk_C;op=arg1->unk_4;value=arg1->unk_8;
         if(extra==0) handle=lbl_1_bss_6EAD0->unk_0;

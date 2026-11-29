@@ -162,7 +162,7 @@ typedef struct HeapColor { u8 r, g, b, a; } HeapColor;
 static inline void VERT(f32 x, f32 y, f32 z) { (GXWGFifo.f32 = (f32)(x)) ; (GXWGFifo.f32 = (f32)(y)) ; (GXWGFifo.f32 = (f32)(z)) ; }
 void fn_1_D5FA8(s32 heap, HeapView *pos, f32 width, f32 height) {
 HeapBlock *head;
-u32 lo;
+uptr lo;
 u32 hi;
 HeapBlock *block;
 u32 index;
@@ -171,7 +171,7 @@ u32 count;
 f32 start, end;
 f32 depth;
 head = (HeapBlock *)fn_8000961C(heap);
-lo = (u32)OSGetArenaLo();
+lo = (uptr)OSGetArenaLo();
 hi = OSGetArenaHi();
 fn_80074918(0, 7, 0);
 fn_80074788(1);
@@ -226,10 +226,10 @@ while (block) {
 HeapColor color = { 0xFF, 0x00, 0x00, 0xFF };
 fn_800371F8(1, &color);
 fn_8003462C(128, 7, 4);
-VERT(pos->x+(((u32)(block) + 0x80000000)) *width/25165824.0f , pos->y, pos->z-depth);
-VERT(pos->x+width*((((u32)block+block->size) + 0x80000000)) /25165824.0f , pos->y, pos->z-depth);
-VERT(pos->x+width*((((u32)block+block->size) + 0x80000000)) /25165824.0f , pos->y+height, pos->z-depth);
-VERT(pos->x+(((u32)(block) + 0x80000000)) *width/25165824.0f , pos->y+height, pos->z-depth);
+VERT(pos->x+(((uptr)(block) + 0x80000000)) *width/25165824.0f , pos->y, pos->z-depth);
+VERT(pos->x+width*((((uptr)block+block->size) + 0x80000000)) /25165824.0f , pos->y, pos->z-depth);
+VERT(pos->x+width*((((uptr)block+block->size) + 0x80000000)) /25165824.0f , pos->y+height, pos->z-depth);
+VERT(pos->x+(((uptr)(block) + 0x80000000)) *width/25165824.0f , pos->y+height, pos->z-depth);
 block = block->next;
 }
 head = head->next;
@@ -253,10 +253,10 @@ fn_800371F8(1, &blink);
 index++;
 }
 fn_8003462C(128, 7, 4);
-VERT(pos->x+(((u32)(head) + 0x80000000)) *width/25165824.0f , pos->y, pos->z-depth);
-VERT(pos->x+width*((((u32)head+head->size) + 0x80000000)) /25165824.0f , pos->y, pos->z-depth);
-VERT(pos->x+width*((((u32)head+head->size) + 0x80000000)) /25165824.0f , pos->y+height, pos->z-depth);
-VERT(pos->x+(((u32)(head) + 0x80000000)) *width/25165824.0f , pos->y+height, pos->z-depth);
+VERT(pos->x+(((uptr)(head) + 0x80000000)) *width/25165824.0f , pos->y, pos->z-depth);
+VERT(pos->x+width*((((uptr)head+head->size) + 0x80000000)) /25165824.0f , pos->y, pos->z-depth);
+VERT(pos->x+width*((((uptr)head+head->size) + 0x80000000)) /25165824.0f , pos->y+height, pos->z-depth);
+VERT(pos->x+(((uptr)(head) + 0x80000000)) *width/25165824.0f , pos->y+height, pos->z-depth);
 head = head->next;
 }
 }

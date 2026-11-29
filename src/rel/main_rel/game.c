@@ -6809,7 +6809,7 @@ s32 fn_1_2DF98(void)
         if (lbl_1_data_5B7C == 1) {
             saved = (void *)fn_1_435C( (u32)(lbl_1_bss_25B88));
             fn_1_40E08(0x12C);
-            fn_1_435C( (u32)(saved));
+            fn_1_435C( (uptr)(saved));
         }
     }
 
@@ -8365,7 +8365,7 @@ void fn_1_3181C(void)
     fn_80008E84(heap);
     for (i = 0; i < lbl_1_bss_3C30.unk_9; i++) {
         pl = &lbl_1_bss_3C30.unk_D4[i];
-        pl->unk_0 = (u32)res[i].unk_3C;
+        pl->unk_0 = (uptr)res[i].unk_3C;
         t = res[i].unk_475;
         if (t != -1) {
             lbl_1_bss_262FC[t] = res[i].unk_474;
@@ -8763,7 +8763,7 @@ void fn_1_327F8(Racer *arg0, u32 arg1) {
             fn_1_15E540(v1, lbl_1_bss_25B88);
         }
         if (v5 == ((*((struct fn_1_327F8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30)).unk_4 - 1) && (*((struct fn_1_327F8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30)).unk_5 != 3) {
-            u32 a = (*((struct fn_1_327F8_lbl_1_bss_25B88 *)&lbl_1_bss_25B88)).unk_0;
+            uptr a = (*((struct fn_1_327F8_lbl_1_bss_25B88 *)&lbl_1_bss_25B88)).unk_0;
             fn_1_15E5E4(arg0->unk_475, (void *)a);
         }
         fn_1_D07C4((u8)arg0->unk_475,
@@ -10646,7 +10646,7 @@ void fn_1_37E98(void) {
         fn_1_4DE04();
         fn_1_A7024(lbl_1_bss_26C48, lbl_1_bss_26C4C, lbl_1_bss_26C50, lbl_1_bss_26C54);
         if (lbl_1_bss_3C1C != 0) {
-            fn_1_46B4(lbl_801A6410, (u32)lbl_1_bss_3C1C, "game.c", 7380);
+            fn_1_46B4(lbl_801A6410, (uptr)lbl_1_bss_3C1C, "game.c", 7380);
             lbl_1_bss_3C1C = 0;
         }
         fn_1_410A0();
@@ -13108,7 +13108,7 @@ void fn_1_3F8EC(f32 arg0) {
                             fn_1_55FF0(cnt / (20.0f));
                         }
                         fn_1_56018(1);
-                        fn_1_560F0(0, (u32)(lbl_801A6D00 + 0x60));
+                        fn_1_560F0(0, (uptr)(lbl_801A6D00 + 0x60));
                         fn_1_556B8(*(void **)((u8 *)(*(u32 **)((*(u32 *)((u8 *)lbl_1_bss_38460 + 8)) + 8)) + 0x108));
                         fn_1_56018(0);
                     }
@@ -13211,7 +13211,7 @@ void fn_1_3FCD4(u32 mask) {
 /* fzgx:begin fn_1_3FCF8 */
 u32 fn_1_3FCF8(void) {
     u32 v0;
-    u32 v1;
+    uptr v1;
     u32 t0;
     (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_1480 = 0;
     (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_1478 = 0;
@@ -13221,7 +13221,7 @@ u32 fn_1_3FCF8(void) {
     (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_147C = 0;
     (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_148C = 0;
     (*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30).unk_147E = 0;
-    v1 = (u32)&(*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30);
+    v1 = (uptr)&(*(struct fn_1_3FCF8_lbl_1_bss_3C30 *)&lbl_1_bss_3C30);
     for (v0 = 5; v0 != 0; v0--) {
     *(u8 *)((u8 *)v1 + 343) = 0;
     *(u8 *)((u8 *)v1 + 220) = 0;
@@ -13817,7 +13817,7 @@ void fn_1_40D44(void) {
         arg = state;
     }
 
-    ARQPostRequest(lbl_1_bss_38218, 0, 0, 1, (u32)arg, result,
+    ARQPostRequest(lbl_1_bss_38218, 0, 0, 1, (uptr)arg, result,
                 lbl_1_bss_26C34, 0);
 
     lbl_1_bss_3820C = lbl_1_bss_3820C + 1;

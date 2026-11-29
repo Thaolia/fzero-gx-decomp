@@ -72,8 +72,8 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  Obj_1_47AD4_Arg0 *arg0 = (Obj_1_47AD4_Arg0 *)arg0_bmp;
  Tex_1_47AD4_Entry *entry;
  Sig_1_47AD4_Info info;
- u32 dst;
- u32 hdr;
+ uptr dst;
+ uptr hdr;
  u32 arena;
  const char *name;
  u32 sizeA;
@@ -81,8 +81,8 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  u32 sizeC;
  u32 handle;
  u32 i;
- u32 tmp;
- s32 len;
+ uptr tmp;
+ sptr len;
  s32 tmp_fn_1_45850;
  fn_8006FDEC();
  name=(const char *)(*((lbl_801A66B4) + arg0->unk_4));
@@ -90,7 +90,7 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  if(arg1==0) *(&lbl_1_data_6CA0.unk_0+arg1*3)=lbl_801A6410;
  handle=*(&lbl_1_data_6CA0.unk_0+arg1*3);
  len=strlen(name);
- if(len>=3 && (len += (u32)name, strncmp((const char *)len-3,lbl_1_data_1A364,3)==0)) {
+ if(len>=3 && (len += (uptr)name, strncmp((const char *)len-3,lbl_1_data_1A364,3)==0)) {
   if(fn_1_458A0(&info,lbl_1_bss_3E000,0x20,0)<0) return 0;
   sizeA=(__lwbrx(lbl_1_bss_3E000,0)+0x27)&~0x1F;
   sizeB=(__lwbrx(lbl_1_bss_3E000,4)+0x1F)&~0x1F;
@@ -310,9 +310,9 @@ void fn_1_48214(s32 index, s32 enabled) {
     while (i < end) {
         if (record->loaded != 0) {
             if (record->heap == 0) {
-                fn_1_46B4(lbl_801A6410, (u32)record->images->textures,
+                fn_1_46B4(lbl_801A6410, (uptr)record->images->textures,
                           (char *)lbl_1_data_1A368, 0x21e);
-                fn_1_46B4(lbl_801A6410, (u32)record->images,
+                fn_1_46B4(lbl_801A6410, (uptr)record->images,
                           (char *)lbl_1_data_1A368, 0x21f);
                 record->loaded = 0;
             } else {
@@ -320,9 +320,9 @@ void fn_1_48214(s32 index, s32 enabled) {
                     (BitmapEntry *)((u8 *)&lbl_1_data_6CA0 +
                                     record->heap * 12);
 
-                fn_1_46B4(bitmap->unk_0, (u32)record->images->textures,
+                fn_1_46B4(bitmap->unk_0, (uptr)record->images->textures,
                           (char *)lbl_1_data_1A368, 0x223);
-                fn_1_46B4(bitmap->unk_0, (u32)record->images,
+                fn_1_46B4(bitmap->unk_0, (uptr)record->images,
                           (char *)lbl_1_data_1A368, 0x224);
                 record->loaded = 0;
                 if (enabled == 0) {
@@ -416,7 +416,7 @@ u32 fn_1_485A8(s32 index) {
 
 /* fzgx:begin fn_1_485C8 */
 void fn_1_485C8(u32 arg0) {
-    lbl_1_bss_3E020 = (u32)lbl_1_data_FCD4[arg0].images;
+    lbl_1_bss_3E020 = (uptr)lbl_1_data_FCD4[arg0].images;
 }
 /* fzgx:end fn_1_485C8 */
 

@@ -141,6 +141,6 @@ s32 ddh_cc_initialize(u32 arg0, u32 arg1) {
     MWTRACE(1, "CALLING EXI2_Init\n");
     fn_8008EDF0(arg0, arg1);
     MWTRACE(1, "DONE CALLING EXI2_Init\n");
-    fn_8008E324(&lbl_801A5E58, (u32)lbl_801A5658, 2048);
+    fn_8008E324(&lbl_801A5E58, (uptr)lbl_801A5658, 2048);
     return 0;
 }

@@ -573,7 +573,7 @@ static inline void sfsee_ExecEstimate(fn_12_2D288_SfdHandle *handle, fn_12_2D288
     SfdTimerStreamTimeUnit *timer;
     source = seek->fields.view_work.work;
     request = &seek->fields.view_request.request;
-    if (((int)fn_12_23250( (u32)(fn_12_2D288_SfdHandle *)(handle))) != 0) {
+    if (((int)fn_12_23250( (uptr)(fn_12_2D288_SfdHandle *)(handle))) != 0) {
         return;
     }
     changed = 0;
@@ -672,7 +672,7 @@ void fn_12_2D450(MovieModuleState_u1 *state) {
 
 
 s32 fn_12_2D470(MovieModuleState_u2 *state, void **out0, u32 *out1) {
-    if (fn_12_24990( (u32)(MovieModuleState_u2 *)(state))) {
+    if (fn_12_24990( (uptr)(MovieModuleState_u2 *)(state))) {
         return fn_12_24A88(0, 0xff00011c);
     }
     if (state->field_78) {

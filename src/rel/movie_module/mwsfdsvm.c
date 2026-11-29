@@ -155,7 +155,7 @@ void fn_12_34DB4(void) {
 
 void fn_12_34DE4(void *arg0, void *arg1, void *arg2) {
     fn_8005912C(2, arg0, arg1, arg2);
-    lbl_12_bss_1B9A8[0] = (u32)arg0;
+    lbl_12_bss_1B9A8[0] = (uptr)arg0;
 }
 /* fzgx:end fn_12_34DE4 */
 

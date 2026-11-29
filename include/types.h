@@ -13,6 +13,15 @@ typedef unsigned long u32;
 typedef signed int s32;
 typedef unsigned int u32;
 #endif
+/* Integers that hold an address. Under MWCC they are the same types as s32/u32,
+ * so retail codegen cannot change; elsewhere they are pointer-sized. */
+#ifdef __MWERKS__
+typedef signed long sptr;
+typedef unsigned long uptr;
+#else
+typedef __INTPTR_TYPE__ sptr;
+typedef __UINTPTR_TYPE__ uptr;
+#endif
 typedef signed long long s64;
 typedef unsigned char u8;
 typedef unsigned short u16;

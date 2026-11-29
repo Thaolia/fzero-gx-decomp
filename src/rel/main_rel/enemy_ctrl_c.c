@@ -1498,12 +1498,12 @@ s32 fn_1_D123C(u32 arg0) {
     u8 v5;
     u32 *entry;
     u32 *aligned;
-    u32 size;
+    uptr size;
     u32 *aligned2;
-    u32 size2;
+    uptr size2;
     u32 *entry2;
 
-    fn_80006E10((u32)(base + 0x2BC));
+    fn_80006E10((uptr)(base + 0x2BC));
     sid = (s8)arg0;
     v1 = fn_1_12C7B8(fn_1_86690(sid));
     ptr = fn_1_868C0(sid);
@@ -1543,7 +1543,7 @@ s32 fn_1_D123C(u32 arg0) {
         }
     }
     if (fn_1_45730(buf, &res) == 0) {
-        fn_80006E10((u32)(base + 0x3B8));
+        fn_80006E10((uptr)(base + 0x3B8));
         return 0;
     }
     size = fn_1_45B2C(&res);
@@ -1554,14 +1554,14 @@ s32 fn_1_D123C(u32 arg0) {
                              (((size + 0x1F) & ~0x1F) + 0x20),
                              base + 0x3BC, 0xD2);
     }
-    aligned = (u32 *)(((u32)entry + 0x3F) & ~0x1F);
+    aligned = (u32 *)(((uptr)entry + 0x3F) & ~0x1F);
     DCInvalidateRange(aligned, (void *)size);
     fn_1_458A0(&res, aligned, (void *)size, 0);
     entry[0] = aligned[0];
-    entry[1] = (u32)&aligned[1];
-    entry[2] = (u32)aligned;
+    entry[1] = (uptr)&aligned[1];
+    entry[2] = (uptr)aligned;
     entry[3] = 0;
-    (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0] = (u32)entry;
+    (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0] = (uptr)entry;
     sprintf(buf, (const char *)(base + 0x3C4), v4);
     if (lbl_1_bss_960 == 9) {
         switch ((s8)lbl_1_bss_9C) {
@@ -1585,7 +1585,7 @@ s32 fn_1_D123C(u32 arg0) {
         }
     }
     if (fn_1_45730(buf, &res) == 0) {
-        fn_80006E10((u32)(base + 0x3B8));
+        fn_80006E10((uptr)(base + 0x3B8));
         return 0;
     }
     size2 = fn_1_45B2C(&res);
@@ -1599,10 +1599,10 @@ s32 fn_1_D123C(u32 arg0) {
     aligned2 = (u32 *)((u8 *)entry2 + 0x20);
     DCInvalidateRange(aligned2, (void *)size2);
     fn_1_458A0(&res, aligned2, (void *)size2, 0);
-    fn_80071100((u32)aligned2, (u32)entry2, (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
+    fn_80071100((uptr)aligned2, (uptr)entry2, (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
     entry2[4] &= ~1;
-    (*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] = (u32)entry2;
-    fn_80006E10((u32)(base + 0x3B8));
+    (*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] = (uptr)entry2;
+    fn_80006E10((uptr)(base + 0x3B8));
     return 1;
 }
 /* fzgx:end fn_1_D123C */

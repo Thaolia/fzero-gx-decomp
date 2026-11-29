@@ -3916,8 +3916,8 @@ void fn_1_584D4(void) {
     s32 count;
     AvlineEntry *entry;
 
-    lbl_1_bss_6C848 = fn_1_4630((u32)lbl_801A6410, sizeof(AvlineEntry) * 0xbe, "effect.c", 0xc1);
-    lbl_1_bss_6C84C = fn_1_4630((u32)lbl_801A6410, sizeof(AvlineEntry) * 0xc8, "effect.c", 0xc2);
+    lbl_1_bss_6C848 = fn_1_4630((uptr)lbl_801A6410, sizeof(AvlineEntry) * 0xbe, "effect.c", 0xc1);
+    lbl_1_bss_6C84C = fn_1_4630((uptr)lbl_801A6410, sizeof(AvlineEntry) * 0xc8, "effect.c", 0xc2);
     entry = (AvlineEntry *)lbl_1_bss_6C848;
     lbl_1_bss_6C850 = 0;
     id = 0;
@@ -4021,9 +4021,9 @@ void fn_1_58854(void) {
         obj = (AvlineObj *)((u8 *)obj + 0xe8);
     }
 
-    fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_6C848,
+    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_6C848,
               "effect.c", 0x156);
-    fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_6C84C,
+    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_6C84C,
               "effect.c", 0x157);
 
     lbl_1_bss_6C848 = 0;
@@ -4785,7 +4785,7 @@ void fn_1_59B90(SelfObj *arg0) {
         lbl_8006D848(t);
         lbl_8006DFC4(&pos);
         fn_1_56000(1, 3, 0);
-        u_gxutil_upload_some_mtx((u32)lbl_801A6D00, 0);
+        u_gxutil_upload_some_mtx((uptr)lbl_801A6D00, 0);
         fn_1_556B8(r);
         fn_1_56000(1, 3, 1);
     }
@@ -5309,11 +5309,11 @@ void fn_1_5B188(struct fx_5b188 *p)
 /* fzgx:begin fn_1_5B30C */
 void fn_1_5B30C(struct fn_1_5B30C_Arg0 *arg0) {
     u32 v0;
-    u32 v1;
+    uptr v1;
     f32 v2;
     u32 t3;
     v0 = arg0->unk_34;
-    lbl_8006D9D8((void *)((u32)arg0 + 60));
+    lbl_8006D9D8((void *)((uptr)arg0 + 60));
     lbl_8006D7B0();
     lbl_8006E14C((*(f32 *)((u8 *)arg0 + 40) / *(f32 *)(v0 + 20)));
     t3 = fn_1_54E34((void *)(v0 + 8), *(f32 *)((u8 *)arg0 + 40));
@@ -5923,7 +5923,7 @@ static inline void init_draw_metadata(struct Draw5CA *d) { *(volatile u8 *)&d->a
 #pragma opt_propagation off
 
 void fn_1_5CA00(struct fn_1_5CA00_Arg0 *arg0) {
- u32 model;
+ uptr model;
  u8 mode;
  u32 *draw_mtx;
  u8 i;
@@ -6185,7 +6185,7 @@ void fn_1_5D500(EffectUpdate *arg0)
 void fn_1_5D718(struct Fn15D718 *self) {
 struct Fn15D718Work work;
 struct Fn15D718Tmp tmp;
-u32 object;
+uptr object;
 f32 radius;
 f32 distance;
 f32 alpha;
@@ -6706,7 +6706,7 @@ static inline f32 Fn5EB98Rand(void) {
 }
 
 void fn_1_5EB98(struct fn_1_5EB98_Arg0 *arg0, u32 arg1, u32 arg2) {
-u32 v0;
+uptr v0;
 s32 v44;
 Fn5EB98Vertex *vout;
 u32 v6;
@@ -6717,7 +6717,7 @@ f64 v31;
 f32 v33,v40,v41,v42,v50,v49,v48,v43,v55,v60,v61,v20,v62,v63;
 f32 t2,t4,t5,t6,t33,t41,lz;
 u32 v52;
-u32 v54,v76;
+uptr v54,v76;
 Fn5EB98Vertex verts[16];
 struct { u32 a[12]; } loc_DC;
 struct { u32 a[12]; } loc_AC;
@@ -6728,7 +6728,7 @@ Fn5EB98Vec loc_3C, loc_30;
 f32 loc_24[3];
 Fn5EB98Color loc_20;
 Fn5EB98Vec origin;
-u32 v30,v29,v23;
+uptr v30,v29,v23;
 v0 = arg0->unk_8;
 
 fn_1_8636C((*(s16 *)((v0)+(24))) , &loc_DC);
@@ -6761,9 +6761,9 @@ loc_24[2]=(*(f32 *)((v0)+(156))) -loc_3C.z;
 lbl_8006D668(loc_24);
 v24=loc_24[0]*v20; v25=loc_24[1]*v20; v26=loc_24[2]*v20;
 loc_24[0]=v24; loc_24[1]=v25; loc_24[2]=v26;
-v23=(u32)(((u8 *)lbl_1_data_1D7A8));
-v29=(u32)(((u8 *)lbl_1_data_1D7D0));
-v30=(u32)(((u8 *)lbl_1_data_1D7F8));
+v23=(uptr)(((u8 *)lbl_1_data_1D7A8));
+v29=(uptr)(((u8 *)lbl_1_data_1D7D0));
+v30=(uptr)(((u8 *)lbl_1_data_1D7F8));
 (*(f32 *)((v23)+(8))) =loc_3C.x; (*(f32 *)((v23)+(12))) =v24; (*(f32 *)((v23)+(16))) =loc_24[0]; (*(f32 *)((v23)+(28))) =loc_30.x;
 v33=(*(f32 *)((v0)+(112))) *v19;
 (*(f32 *)((v29)+(8))) =loc_3C.y; (*(f32 *)((v29)+(12))) =v25;
@@ -6805,7 +6805,7 @@ v52=lbl_1_data_1D628;
 v52*=0x41C64E6D;
 v52+=12345;
 v60=((v52>>16)&0x7FFF)/32767.0f;
-v54=(u32)((void **)(lbl_1_bss_38458->unk_8))[40];
+v54=(uptr)((void **)(lbl_1_bss_38458->unk_8))[40];
 v55=0.25f*(*(f32 *)((v0)+(180))) ;
 lbl_1_data_1D628 =v52;
 v61=1.0f+v55;
@@ -7182,7 +7182,7 @@ void fn_1_5FFB0(struct fn_1_5FFB0_p *p) {
 
 void fn_1_60170(fn_1_60170_FZeroObject *object) {
     if (object->field38 != 0) {
-        fn_1_46B4((u32)lbl_801A6410, (u32)(object->field38), "effect.c", 0x1261);
+        fn_1_46B4((uptr)lbl_801A6410, (uptr)(object->field38), "effect.c", 0x1261);
     }
 }
 /* fzgx:end fn_1_60170 */
@@ -7865,7 +7865,7 @@ void fn_1_61640(struct Fn1_61640Object *object) {
 
 void fn_1_61760(struct Fn1_61760Object *object) {
     if (object->effect_resource != 0) {
-        fn_1_46B4((u32)lbl_801A6410, (u32)(object->effect_resource), "effect.c", 0x16c1);
+        fn_1_46B4((uptr)lbl_801A6410, (uptr)(object->effect_resource), "effect.c", 0x16c1);
     }
 }
 /* fzgx:end fn_1_61760 */
@@ -8067,9 +8067,9 @@ int fn_1_61E60(Fn1_61E60Object *object) {
     Fn1_61E60Node *node = object->unk_38;
 
     if (node != 0) {
-        fn_1_4730( (u32)(lbl_801A6410), (u32)(node->unk_20), 1, "effect.c", 0x17D5);
+        fn_1_4730( (uptr)(lbl_801A6410), (uptr)(node->unk_20), 1, "effect.c", 0x17D5);
         node->unk_20 = 0;
-        fn_1_46B4((u32)lbl_801A6410, (u32)(object->unk_38), "effect.c", 0x17D8);
+        fn_1_46B4((uptr)lbl_801A6410, (uptr)(object->unk_38), "effect.c", 0x17D8);
         object->unk_38 = 0;
     }
 
@@ -8774,7 +8774,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
     u32 v1;
     u32 v42;
     f64 v18;
-    u32 v19;
+    uptr v19;
     f32 v20, v21, v24;
     u32 v25;
     f32 v47, v46, v45, v44, v43;
@@ -8841,7 +8841,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         v20 = v18 * (((struct fn_1_638E8_lbl_801A6D00_T *)lbl_801A6D00)->unk_3C + *(f32 *)(v19 + 12));
         v21 = v18 * (((struct fn_1_638E8_lbl_801A6D00_T *)lbl_801A6D00)->unk_4C + *(f32 *)(v19 + 28));
         v24 = v18 * (((struct fn_1_638E8_lbl_801A6D00_T *)lbl_801A6D00)->unk_5C + *(f32 *)(v19 + 44));
-        fn_8006F9A4(0.5f, (Vec3 *)v19, (Vec3 *)((u32)lbl_801A6D00 + 48), &loc_80);
+        fn_8006F9A4(0.5f, (Vec3 *)v19, (Vec3 *)((uptr)lbl_801A6D00 + 48), &loc_80);
         loc_80.a[3] = v20;
         loc_80.a[7] = v21;
         loc_80.a[11] = v24;
@@ -9147,7 +9147,7 @@ void fn_1_645D4(struct A *arg0) {
 void fn_1_64760(struct Fn15D718 *self) {
 struct Fn15D718Work work;
 struct Fn15D718Tmp tmp;
-u32 object;
+uptr object;
 f32 radius;
 f32 distance;
 f32 alpha;
@@ -9334,7 +9334,7 @@ void fn_1_648DC(Effect648DC *effect) {
 /* fzgx:begin fn_1_64E1C */
 void fn_1_64E1C(void * arg0) {
     f32 v0;
-    u32 v1;
+    uptr v1;
     f32 v2;
     f32 v3;
     u32 v4;
@@ -9745,7 +9745,7 @@ void fn_1_65B5C(EffP *p) {
 void fn_1_65CDC(struct Fn1_65CDC *self) {
 	struct Fn1_65CDCWork work;
 	struct Fn1_65CDCTmp tmp;
-	u32 object;
+	uptr object;
 	f32 radius;
 	f32 distance;
 	f32 alpha;
@@ -9865,7 +9865,7 @@ void fn_1_660EC(ObjFx_T *this)
 {
     u8 *sub = this->unk_38;
     f32 scale;
-    u32 g;
+    uptr g;
     u32 buf[12];
 
     scale = (this->unk_10 < 0x14) ? 0.05f * this->unk_10 : 1.0f;
@@ -10236,7 +10236,7 @@ void fn_1_67294(Obj_67294 *arg0)
 	f32 a;
 	f32 d;
 	f32 s;
-	u32 g;
+	uptr g;
 	Obj_67294 *t = arg0;
 
 	ctx = *(Ctx **)&lbl_1_bss_38458->unk_8;
@@ -10315,7 +10315,7 @@ void fn_1_6755C(FnObj_6755C *obj) {
     u8 temp[0x30];
     Buf buf;
     f32 s;
-    u32 manager;
+    uptr manager;
 
     manager = ((Root_6755C *)lbl_1_bss_38458->unk_8)->unk_120;
     fn_1_8636C(obj->unk_18, temp);
@@ -10470,7 +10470,7 @@ void fn_1_67D0C(Obj_67D0C *arg0)
 	f32 a;
 	f32 d;
 	f32 s;
-	u32 g;
+	uptr g;
 	Obj_67D0C *t = arg0;
 
 	ctx = (*(Mid **)&lbl_1_bss_38458)->unk_8;

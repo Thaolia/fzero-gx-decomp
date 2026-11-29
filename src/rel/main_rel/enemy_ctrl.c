@@ -1630,7 +1630,7 @@ __declspec(section ".fzgxpool") static void fzgx_bss_prime(void) {
     volatile u32 s;  /* fzgx-allow: S2 primer sink */
     s = lbl_1_bss_7AC64.unk_0;
     s = lbl_1_bss_7AC88;
-    s = (u32)lbl_1_bss_7AC8C;
+    s = (uptr)lbl_1_bss_7AC8C;
     s = lbl_1_bss_7AC90;
     s = lbl_1_bss_7AC91;
     s = lbl_1_bss_7AC92;
@@ -1905,17 +1905,17 @@ extern u8 lbl_1_rodata_5724__fzgx_offset_0[];
 extern u8 lbl_1_rodata_5754__fzgx_offset_0[];
 extern u8 lbl_1_rodata_579C__fzgx_offset_0[];
 static union { u32 w[2]; u8 v[8]; } fzgx_pool_init_lbl_1_data_3D17C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x4C415000, (u32)lbl_1_data_3D138__fzgx_offset_0
+    0x4C415000, (uptr)lbl_1_data_3D138__fzgx_offset_0
 }};
 static union { u32 w[7]; u8 v[0x1C]; } fzgx_pool_init_fn_1_C3A0C_data_gap = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    (u32)lbl_1_data_3D144__fzgx_offset_0, (u32)lbl_1_data_3D14C__fzgx_offset_0, (u32)lbl_1_data_3D158__fzgx_offset_0, (u32)lbl_1_data_3D160__fzgx_offset_0, (u32)lbl_1_data_3D16C__fzgx_offset_0, (u32)lbl_1_data_3D174__fzgx_offset_0, (u32)lbl_1_data_3D17C__fzgx_offset_0
+    (uptr)lbl_1_data_3D144__fzgx_offset_0, (uptr)lbl_1_data_3D14C__fzgx_offset_0, (uptr)lbl_1_data_3D158__fzgx_offset_0, (uptr)lbl_1_data_3D160__fzgx_offset_0, (uptr)lbl_1_data_3D16C__fzgx_offset_0, (uptr)lbl_1_data_3D174__fzgx_offset_0, (uptr)lbl_1_data_3D17C__fzgx_offset_0
 }};
 static union { u32 w[36]; u32 v[36]; } fzgx_pool_init_fn_1_C3A0C_data_table = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, 0x0, (u32)lbl_1_rodata_5394__fzgx_offset_0, 0x0, (u32)lbl_1_rodata_53CC__fzgx_offset_0, 0x0, (u32)lbl_1_rodata_540C__fzgx_offset_0,
-    (u32)lbl_1_rodata_5424__fzgx_offset_0, (u32)lbl_1_rodata_543C__fzgx_offset_0, (u32)lbl_1_rodata_5474__fzgx_offset_0, 0x0, 0x0, (u32)lbl_1_rodata_5494__fzgx_offset_0, (u32)lbl_1_rodata_54CC__fzgx_offset_0, (u32)lbl_1_rodata_54F4__fzgx_offset_0,
-    (u32)lbl_1_rodata_550C__fzgx_offset_0, (u32)lbl_1_rodata_551C__fzgx_offset_0, 0x0, 0x0, 0x0, (u32)lbl_1_rodata_552C__fzgx_offset_0, 0x0, 0x0,
-    (u32)lbl_1_rodata_556C__fzgx_offset_0, (u32)lbl_1_rodata_55A4__fzgx_offset_0, (u32)lbl_1_rodata_5624__fzgx_offset_0, (u32)lbl_1_rodata_5634__fzgx_offset_0, (u32)lbl_1_rodata_5684__fzgx_offset_0, (u32)lbl_1_rodata_56DC__fzgx_offset_0, 0x0, 0x0,
-    (u32)lbl_1_rodata_570C__fzgx_offset_0, (u32)lbl_1_rodata_5724__fzgx_offset_0, (u32)lbl_1_rodata_5754__fzgx_offset_0, (u32)lbl_1_rodata_579C__fzgx_offset_0
+    0x0, 0x0, 0x0, (uptr)lbl_1_rodata_5394__fzgx_offset_0, 0x0, (uptr)lbl_1_rodata_53CC__fzgx_offset_0, 0x0, (uptr)lbl_1_rodata_540C__fzgx_offset_0,
+    (uptr)lbl_1_rodata_5424__fzgx_offset_0, (uptr)lbl_1_rodata_543C__fzgx_offset_0, (uptr)lbl_1_rodata_5474__fzgx_offset_0, 0x0, 0x0, (uptr)lbl_1_rodata_5494__fzgx_offset_0, (uptr)lbl_1_rodata_54CC__fzgx_offset_0, (uptr)lbl_1_rodata_54F4__fzgx_offset_0,
+    (uptr)lbl_1_rodata_550C__fzgx_offset_0, (uptr)lbl_1_rodata_551C__fzgx_offset_0, 0x0, 0x0, 0x0, (uptr)lbl_1_rodata_552C__fzgx_offset_0, 0x0, 0x0,
+    (uptr)lbl_1_rodata_556C__fzgx_offset_0, (uptr)lbl_1_rodata_55A4__fzgx_offset_0, (uptr)lbl_1_rodata_5624__fzgx_offset_0, (uptr)lbl_1_rodata_5634__fzgx_offset_0, (uptr)lbl_1_rodata_5684__fzgx_offset_0, (uptr)lbl_1_rodata_56DC__fzgx_offset_0, 0x0, 0x0,
+    (uptr)lbl_1_rodata_570C__fzgx_offset_0, (uptr)lbl_1_rodata_5724__fzgx_offset_0, (uptr)lbl_1_rodata_5754__fzgx_offset_0, (uptr)lbl_1_rodata_579C__fzgx_offset_0
 }};
 u32 lbl_1_data_3D230 = 1;
 u8 lbl_1_data_3D234[0x10] = "enemy_ctrl.c";
@@ -2004,7 +2004,7 @@ static inline void *CourseData(u8 course) {
 }
 
 static inline void SetFlags(EnemyParams *p, void *v) {
-    lbl_1_bss_7AC60 = (u32)v;
+    lbl_1_bss_7AC60 = (uptr)v;
     p->unk_2 = 0;
     p->unk_3 = 0;
     switch (p->course) {
@@ -2109,7 +2109,7 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
         loaded = 1;
     }
     if (loaded == 0) {
-        fn_80006E10((u32)fzgx_pool_init_lbl_1_data_3D258.v);
+        fn_80006E10((uptr)fzgx_pool_init_lbl_1_data_3D258.v);
         if (fn_1_45730(name, &res)) {
             fn_1_458A0(&res, lbl_1_bss_7AC54, 0x800, 0);
             fn_1_45850(&res);
@@ -2124,7 +2124,7 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
                 }
             }
         }
-        fn_80006E10((u32)fzgx_pool_init_lbl_1_data_3D264.v);
+        fn_80006E10((uptr)fzgx_pool_init_lbl_1_data_3D264.v);
     }
 
     track = (EnemyTrack *)fn_1_14F04();
@@ -2708,8 +2708,8 @@ static void fzgx_pool_primer(volatile f64 *d, volatile f32 *f) { /* retail liter
 __declspec(section ".fzgxpool") static void fzgx_bss_prime(void) {
     volatile u32 s;  /* fzgx-allow: S2 primer sink */
     s = fzgx_obj_lbl_1_bss_7AC48[0];
-    s = (u32)fzgx_obj_lbl_1_bss_7AC50;
-    s = (u32)fzgx_obj_lbl_1_bss_7AC54[0];
+    s = (uptr)fzgx_obj_lbl_1_bss_7AC50;
+    s = (uptr)fzgx_obj_lbl_1_bss_7AC54[0];
     s = fzgx_obj_lbl_1_bss_7AC64.unk_0;
     s = fzgx_pool_gap_7AC88[0];
     s = fzgx_obj_lbl_1_bss_7AC90;
@@ -2857,11 +2857,11 @@ void fn_1_C42F4(Machine *cars)
 /* fzgx:begin fn_1_C47B4 */
 void fn_1_C47B4(void) {
     if (lbl_1_bss_7AC48 != NULL) {
-        fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_7AC48, (const char *)lbl_1_data_3D234, 0x4af);
+        fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC48, (const char *)lbl_1_data_3D234, 0x4af);
     }
-    fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_7AC58, (const char *)lbl_1_data_3D234, 0x4b0);
-    fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_7AC54, (const char *)lbl_1_data_3D234, 0x4b1);
-    fn_1_46B4((u32)lbl_801A6410, (u32)lbl_1_bss_7AC50, (const char *)lbl_1_data_3D234, 0x4b2);
+    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC58, (const char *)lbl_1_data_3D234, 0x4b0);
+    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC54, (const char *)lbl_1_data_3D234, 0x4b1);
+    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC50, (const char *)lbl_1_data_3D234, 0x4b2);
     lbl_1_bss_7AC48 = NULL;
     lbl_1_bss_7AC58 = NULL;
     lbl_1_bss_7AC54 = NULL;
@@ -2883,7 +2883,7 @@ static inline f64 clamp_value(f32 x) {
 }
 
 void fn_1_C489C(void *arg0) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     s16 v2;
     f64 v5;
@@ -3977,7 +3977,7 @@ void fn_1_C6ED4(Fn1C6ED4Enemy *self) {
 
 /* fzgx:begin fn_1_C6F70 */
 u32 fn_1_C6F70(void) {
-    return (u32)lbl_1_bss_7AC54;
+    return (uptr)lbl_1_bss_7AC54;
 }
 /* fzgx:end fn_1_C6F70 */
 

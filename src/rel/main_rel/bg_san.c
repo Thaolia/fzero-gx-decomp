@@ -205,7 +205,7 @@ void fn_1_D74C4(void) {
         fn_1_D9D8C(tmp, obj->unk_1C5C, 1);
         fn_1_DA3A0(tmp);
     }
-    lbl_1_data_2A7E0.unk_2C = (u32)fn_1_E87FC;
+    lbl_1_data_2A7E0.unk_2C = (uptr)fn_1_E87FC;
 }
 /* fzgx:end fn_1_D74C4 */
 
@@ -217,7 +217,7 @@ struct fn_1_D75CC_lbl_1_data_2A7E0 {
 
 void fn_1_D75CC(void) {
     u32 *temp_r31;
-    u32 temp_r30;
+    uptr temp_r30;
     u32 temp_r4;
     u32 temp_r4_2;
 
@@ -531,7 +531,7 @@ void fn_1_D7C44(LigEvt *arg0) {
 	u32 stackbuf[3];
 	LigSrc *src;
 	u32 *unk;
-	u32 handle;
+	uptr handle;
 
 	src = arg0->unk_8;
 	unk = *(u32 **)(lbl_1_bss_38458->unk_8 + 0x170);
@@ -1195,12 +1195,12 @@ u32 fn_1_D8F4C(s32 index, FnInput *input) {
         break;
     case 2:
         if (state->unk_1C58 == 0) {
-            state->unk_1C58 = (u32)data;
+            state->unk_1C58 = (uptr)data;
         }
         break;
     case 3:
         if (state->unk_1C5C == 0) {
-            state->unk_1C5C = (u32)data;
+            state->unk_1C5C = (uptr)data;
         }
         break;
     }
@@ -1740,8 +1740,8 @@ static inline void cross(const struct VecLocal *a, const struct VecLocal *b, str
  out->a[2] = z;
 }
 void fn_1_DA3A0(void *arg0) {
- u32 v0;
- s32 v1;
+ uptr v0;
+ sptr v1;
  u32 v2;
  u8 *v3;
  u8 *v16;
@@ -1754,7 +1754,7 @@ void fn_1_DA3A0(void *arg0) {
  if (arg0 != 0) {
   v0 = *(u32 *)((u8 *)arg0 + 4);
   if (v0 != 0) {
-   v1 = (s32)fn_80077B14((void *)v0);
+   v1 = (sptr)fn_80077B14((void *)v0);
    v2 = 0;
    v3 = (u8 *)(*(u32 *)((u8 *)arg0 + 20) + 2108);
    while (v2 < (*(u32 *)((u8 *)arg0 + 12) - 31)) {
@@ -1813,8 +1813,8 @@ struct fn_1_DA6A8_lbl_801A6410 {
 
 struct FzgxCopy_12 { u32 words[3]; };
 void fn_1_DA6A8(void *arg0, u32 arg1) {
-    s32 temp_r5;
-    s32 var_r3;
+    sptr temp_r5;
+    sptr var_r3;
     s32 var_r6;
     u32 *temp_r30;
     u32 temp_r4;
@@ -1824,7 +1824,7 @@ void fn_1_DA6A8(void *arg0, u32 arg1) {
 
     if (arg0 != NULL) {
         temp_r30 = (fn_80077B64((void *)arg1));
-        var_r3 = (s32)fn_80077B14((void *)arg1);
+        var_r3 = (sptr)fn_80077B14((void *)arg1);
         var_r7 = 0U;
         var_r6 = 0;
         while (var_r7 < (*temp_r30)) {

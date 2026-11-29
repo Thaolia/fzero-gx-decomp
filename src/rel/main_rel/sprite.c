@@ -793,7 +793,7 @@ void fn_1_4E220(FontDrawPacket *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     v1 = arg2 & 0xFF;
     v2 = arg4 & 0xFF;
     fn_800745A4(v1, 1, 4, v2, 0, 125);
-    GXLoadTexMtxImm((u32)&mtx, v2, 1);
+    GXLoadTexMtxImm((uptr)&mtx, v2, 1);
     if (arg0->flags & 0x800000) {
         size = fn_1_519AC(arg0->format);
         width = arg0->width;
@@ -979,7 +979,7 @@ static inline u8 draw_min255(s32 value) {
 }
 
 void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
-    u32 v0;
+    uptr v0;
     f32 v1;
     Vec3 *v2;
     u8 perspective;
@@ -988,21 +988,21 @@ void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
     u32 flags;
     DrawFields *packet = (DrawFields *)arg0;
     perspective = draw_perspective(arg0);
-    v0 = (u32)lbl_801A6D00;
+    v0 = (uptr)lbl_801A6D00;
     v1 = 0.0f;
     v2 = (Vec3 *)(v0 + 152);
     psvec_fill4(v2, v1);
     if (perspective) {
-        C_MTXPerspective((void *)((u32)lbl_801A6D00 + 0xc8), 55.0f, fn_1_A6FE8(),
+        C_MTXPerspective((void *)((uptr)lbl_801A6D00 + 0xc8), 55.0f, fn_1_A6FE8(),
             0.1f, 90000.0f);
-        fn_800737E4((void *)((u32)lbl_801A6D00 + 0xc8), 0);
+        fn_800737E4((void *)((uptr)lbl_801A6D00 + 0xc8), 0);
     } else {
-        C_MTXOrtho((void *)((u32)lbl_801A6D00 + 0xc8), v1, 480.0f,
+        C_MTXOrtho((void *)((uptr)lbl_801A6D00 + 0xc8), v1, 480.0f,
             v1, 640.0f, v1, 90000.0f);
-        fn_800737E4((void *)((u32)lbl_801A6D00 + 0xc8), 1);
+        fn_800737E4((void *)((uptr)lbl_801A6D00 + 0xc8), 1);
     }
     flags = arg0->flags;
-    *(u8 *)((u32)lbl_801A6D00 + 0x197) = perspective;
+    *(u8 *)((uptr)lbl_801A6D00 + 0x197) = perspective;
     if ((flags & 0x1000000) && packet->texture) {
         fn_80074660(2);
         fn_80073678(2);
@@ -2101,7 +2101,7 @@ void fn_1_527B4(void) {
         lbl_8006DD7C();
         lbl_8006DB74((void *)&scratch[0]);
         fn_800745A4(1, 1, 4, 0x21, 0, 0x7d);
-        GXLoadTexMtxImm( (u32)(&scratch[0]), 0x21, 1);
+        GXLoadTexMtxImm( (uptr)(&scratch[0]), 0x21, 1);
         value = state->unk_0;
         index = (value >> 8) & 0xffff;
         entry = lbl_1_data_FCD4;
@@ -2143,7 +2143,7 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
 
     for (i = 0; i < 4; i++) {
         fn_1_496FC(x, y);
-        fn_1_49738((u32)callbacks[i]);
+        fn_1_49738((uptr)callbacks[i]);
         step = 0.1f * (s32)i;
         fn_1_4954C(depth + step);
         fn_1_4A0D8(buffer);
@@ -2151,7 +2151,7 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
 
     if ((s32)(lbl_801A66B4) != 5) {
         fn_1_496FC(x, (y + 3));
-        fn_1_49738((u32)fn_1_530C8);
+        fn_1_49738((uptr)fn_1_530C8);
         fn_1_4954C(0.5f + depth);
         fn_1_4A0D8(buffer);
     }
@@ -2160,25 +2160,25 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
 
 /* fzgx:begin fn_1_52B68 */
 void fn_1_52B68(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (u32)(arg1), 0);
+    fn_1_52BF8(arg0, (uptr)(arg1), 0);
 }
 /* fzgx:end fn_1_52B68 */
 
 /* fzgx:begin fn_1_52B8C */
 void fn_1_52B8C(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (u32)(arg1), 0x1000);
+    fn_1_52BF8(arg0, (uptr)(arg1), 0x1000);
 }
 /* fzgx:end fn_1_52B8C */
 
 /* fzgx:begin fn_1_52BB0 */
 void fn_1_52BB0(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (u32)(arg1), 0x2000);
+    fn_1_52BF8(arg0, (uptr)(arg1), 0x2000);
 }
 /* fzgx:end fn_1_52BB0 */
 
 /* fzgx:begin fn_1_52BD4 */
 void fn_1_52BD4(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (u32)(arg1), 0x3000);
+    fn_1_52BF8(arg0, (uptr)(arg1), 0x3000);
 }
 /* fzgx:end fn_1_52BD4 */
 
@@ -2191,20 +2191,20 @@ void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2) {
     (void)arg1;
     lbl_8006D758();
     t1 = s + 0x4000;
-    (*(f32 *)(((u32)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
-    (*(f32 *)(((u32)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(arg2));
-    GXLoadTexMtxImm(((u32)lbl_801A6D00), (0x1EU), (1U));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(arg2));
+    GXLoadTexMtxImm(((uptr)lbl_801A6D00), (0x1EU), (1U));
     t2 = s + 0x8000;
-    (*(f32 *)(((u32)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t2));
-    (*(f32 *)(((u32)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
-    GXLoadTexMtxImm(((u32)lbl_801A6D00), (0x21U), (1U));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t2));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
+    GXLoadTexMtxImm(((uptr)lbl_801A6D00), (0x21U), (1U));
     t1 = s + 0xC000;
-    (*(f32 *)(((u32)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
-    (*(f32 *)(((u32)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t2));
-    GXLoadTexMtxImm(((u32)lbl_801A6D00), (0x24U), (1U));
-    (*(f32 *)(((u32)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188((s + 0x10000)));
-    (*(f32 *)(((u32)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
-    GXLoadTexMtxImm(((u32)lbl_801A6D00), (0x27U), (1U));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t2));
+    GXLoadTexMtxImm(((uptr)lbl_801A6D00), (0x24U), (1U));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188((s + 0x10000)));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
+    GXLoadTexMtxImm(((uptr)lbl_801A6D00), (0x27U), (1U));
     fn_8007245C((0x2200U));
     fn_80073678((5U));
     fn_80074660((4U));
@@ -2251,16 +2251,16 @@ void fn_1_530C8(void *arg0) {
     lbl_8006D758();
     *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-6144);
     *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-22528);
-    GXLoadTexMtxImm((u32)lbl_801A6D00, 30, 1);
+    GXLoadTexMtxImm((uptr)lbl_801A6D00, 30, 1);
     *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-2048);
     *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-18432);
-    GXLoadTexMtxImm((u32)lbl_801A6D00, 33, 1);
+    GXLoadTexMtxImm((uptr)lbl_801A6D00, 33, 1);
     *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(2048);
     *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-14336);
-    GXLoadTexMtxImm((u32)lbl_801A6D00, 36, 1);
+    GXLoadTexMtxImm((uptr)lbl_801A6D00, 36, 1);
     *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(6144);
     *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-10240);
-    GXLoadTexMtxImm((u32)lbl_801A6D00, 39, 1);
+    GXLoadTexMtxImm((uptr)lbl_801A6D00, 39, 1);
     fn_8007245C(8704);
     fn_80073678(5);
     fn_80074660(4);

@@ -288,7 +288,7 @@ s32 ADXT_InsertSilence(ADXTHandle *handle, s32 channels, s32 samples) {
 }
 
 s32 ADXT_IsEndcode(u32 arg0, u32 arg1, u32 *arg2) {
-    u32 v0;
+    uptr v0;
     v0 = arg0;
     if ((s32)arg1 < 2) {
         v0 = 0;
@@ -765,7 +765,7 @@ void fn_8004CAC8(ADXTHandle *arg0) {
     if (arg0 == 0) {
         fn_800474E4(lbl_80091014);
     } else {
-        u32 v1 = lbl_8017E58C;
+        uptr v1 = lbl_8017E58C;
         if (v1) {
             ((u32 (*)(ADXTHandle *))v1)(arg0);
         }
@@ -833,7 +833,7 @@ void fn_8004CAC8(ADXTHandle *arg0) {
 
 ADXTHandle *fn_8004CD70(s32 arg0, void *arg1, s32 arg2) {
     ADXTHandle *v2;
-    u8 *v0 = (u8 *)(((u32)arg1 + 63) & ~0x3F);
+    u8 *v0 = (u8 *)(((uptr)arg1 + 63) & ~0x3F);
     s32 v1 = arg2 - (v0 - (u8 *)arg1);
     s32 channels = arg0;
     s32 v5;

@@ -43,7 +43,7 @@ u32 _prolog(void) {
     v0 = t0 * (((OSGetTick()) & (t0 - 1)) + 1);
     t2 = fn_18_3FC((0x2CA0000 - 7570), (0x10000 - 12838), 24859, (0x680000 + 17194));
     v1 = -t2;
-    name = (u8 *)(((u32)&loc_47.a[3] & ~0x3));
+    name = (u8 *)(((uptr)&loc_47.a[3] & ~0x3));
     lab_t0 = name;
     t3 = memset(lab_t0, 98, 40);
     __stwbrx(*(u32 *)magic ^ 11566, name, 0);
@@ -76,10 +76,10 @@ u32 _prolog(void) {
     }
 {
     struct PrologModule *module;
-    module = (struct PrologModule *)(v0 + (u32)OSGetArenaLo());
+    module = (struct PrologModule *)(v0 + (uptr)OSGetArenaLo());
     sample_lz_decode(data,module);
-    bss = (void *)((((((u32)module) + (31)) + module->offset)) & ~31);
-    moduleSize = (u32)bss + module->size - (u32)module;
+    bss = (void *)((((((uptr)module) + (31)) + module->offset)) & ~31);
+    moduleSize = (uptr)bss + module->size - (uptr)module;
     OSSetArenaLo(module);
     module = OSAllocFromArenaLo(moduleSize,32);
     OSLinkFixed(module,bss);

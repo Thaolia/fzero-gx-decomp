@@ -398,7 +398,7 @@ BOOL OSCreateThread(OSThread *thread, OSThreadStartFunction func, void *param, v
     if (priority < 0 || priority > 31) {
         return 0;
     }
-    stackThing = ((u32)stack & 0xFFFFFFF8);
+    stackThing = ((uptr)stack & 0xFFFFFFF8);
     thread->state = OS_THREAD_STATE_READY;
     thread->attr = attr & 0x0001u;
     thread->base = priority;
@@ -410,11 +410,11 @@ BOOL OSCreateThread(OSThread *thread, OSThreadStartFunction func, void *param, v
     OSInitMutexQueue(&thread->queueMutex);
     *(u32 *)(stackThing - 8) = 0;
     *(u32 *)(stackThing - 4) = 0;
-    OSInitContext(&thread->context, (u32)func, (u32)(stackThing - 8));
-    thread->context.lr = (u32)&OSExitThread;
-    thread->context.gpr[3] = (u32)param;
+    OSInitContext(&thread->context, (uptr)func, (u32)(stackThing - 8));
+    thread->context.lr = (uptr)&OSExitThread;
+    thread->context.gpr[3] = (uptr)param;
     thread->stackBase = stack;
-    thread->stackEnd = (u32 *)((u32)stack - stackSize);
+    thread->stackEnd = (u32 *)((uptr)stack - stackSize);
     *(thread->stackEnd) = 0xDEADBABE;
     thread->error = 0;
     thread->specific[0] = 0;

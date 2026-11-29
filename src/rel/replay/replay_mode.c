@@ -398,8 +398,8 @@ s32 fn_13_A48(void) {
 
 /* fzgx:begin fn_13_A6C */
 void fn_13_A6C(ReplayCallbacks *callbacks) {
-    callbacks->unk_CC = (u32)fn_13_A40;
-    callbacks->unk_AC = (u32)fn_13_A48;
+    callbacks->unk_CC = (uptr)fn_13_A40;
+    callbacks->unk_AC = (uptr)fn_13_A48;
     lbl_13_bss_38 = 0;
 }
 /* fzgx:end fn_13_A6C */

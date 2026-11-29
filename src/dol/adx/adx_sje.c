@@ -313,7 +313,7 @@ void ADXSJE_Start(AdxSjeHandle *encoder) {
 }
 
 u32 fn_80047C08(u32 arg0, u32 arg1, u32 arg2) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     u32 t0, t1, t2, t3, t4;
@@ -329,7 +329,7 @@ u32 fn_80047C08(u32 arg0, u32 arg1, u32 arg2) {
     v1 = 0;
     *(u8 *)((u8 *)v0 + 0) = 0;
     v2 = 144;
-    t1 = (u32)memset((void *)v0, v1, v2);
+    t1 = (uptr)memset((void *)v0, v1, v2);
     v0 = t1;
     }
     }
@@ -339,14 +339,14 @@ u32 fn_80047C08(u32 arg0, u32 arg1, u32 arg2) {
     v1 = 0;
     *(u8 *)((u8 *)v0 + 0) = 0;
     v2 = 144;
-    t2 = (u32)memset((void *)v0, v1, v2);
+    t2 = (uptr)memset((void *)v0, v1, v2);
     v0 = t2;
     }
     }
     v0 = arg0;
     v1 = 0;
     v2 = 4;
-    t3 = (u32)memset((void *)v0, v1, v2);
+    t3 = (uptr)memset((void *)v0, v1, v2);
     v0 = t3;
     t4 = fn_80046718();
     v0 = t4;

@@ -359,7 +359,7 @@ void fn_1_FC414(void *arg0, void *arg1) {
     fzgx_obj_lbl_1_bss_850D4 = v14;
     fzgx_obj_lbl_1_bss_850D8 = v18;
     buffer = GXGetTexBufferSize(0x10, 0x10, 1, 0, 0);
-    fn_80008BEC(lbl_1_bss_850E0, 0, (u32)buffer);
+    fn_80008BEC(lbl_1_bss_850E0, 0, (uptr)buffer);
     fn_80008BEC(lbl_1_bss_851E0, 0, 0x20);
     lbl_1_bss_851E0__fzgx_offset_20 = (u32)GXGetTexBufferSize(0x80, 0x80, 1, 0, 0);
     fn_1_FC4E0(arg0, arg1);
@@ -1073,7 +1073,7 @@ allowed:
     fn_80072864(2);
     for (i = 0; (s16)i < m->unk_4; i++) {
         if (m->part[i].unk_40F0 != 0) {
-            lbl_1_data_3EFA8 = (u32)&m->part[i];
+            lbl_1_data_3EFA8 = (uptr)&m->part[i];
             m->sub.unk_42C(m, &m->part[i]);
         }
     }
@@ -1550,7 +1550,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
 
     for (i = 0; i < ctx->count; i++) {
         if (!(src[i].tex.flags & 0x80000000)) {
-            *(u32 *)((u32)ctx + i * 0x4100 + 0x4110) = 0;
+            *(u32 *)((uptr)ctx + i * 0x4100 + 0x4110) = 0;
         } else {
             FD844_Vec up;
             FD844_SLOT(ctx, i)->obj = ctx->obj;
@@ -1563,7 +1563,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
             lbl_1_bss_850D4 = 2.0f;
             lbl_1_bss_850D8 = 8.0f;
             FD844_SLOT(ctx, i)->tex = &src[i].tex;
-            FD844_SLOT(ctx, i)->sel = (void *)((u32)src + (src[i].tex.unk_0 << 3) + 0x81A4);
+            FD844_SLOT(ctx, i)->sel = (void *)((uptr)src + (src[i].tex.unk_0 << 3) + 0x81A4);
             FD844_SLOT(ctx, i)->unk_4104 = FD844_SLOT(ctx, i)->tex->unk_40;
             FD844_SLOT(ctx, i)->unk_4108 = FD844_SLOT(ctx, i)->tex->unk_44;
             fn_8006F1F0(&eye, &up, &target);

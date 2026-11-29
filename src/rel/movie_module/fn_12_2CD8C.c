@@ -59,9 +59,9 @@ s32 fn_12_2CDD0(void *arg0, s32 arg1, u32 arg2, struct fn_12_2CDD0_Arg3 *arg3) {
     s32 v15;
     s32 v16;
     s32 v17;
-    u32 v18;
+    uptr v18;
     arg3->unk_0 = -1;
-    v0 = (u32)((u8 *)arg0 + arg1 * 116);
+    v0 = (uptr)((u8 *)arg0 + arg1 * 116);
     v1 = *(u32 *)((u8 *)v0 + 4472);
     v2 = *(u32 *)((u8 *)v0 + 4440);
     v3 = *(u32 *)((u8 *)v0 + 4444);

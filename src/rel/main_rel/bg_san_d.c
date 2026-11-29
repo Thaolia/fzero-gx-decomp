@@ -62,11 +62,11 @@ void fn_1_627C(s32);
 void fn_1_DC268(void) {
     Obj_1_data_2A7E0_At3C *scene_data;
     s32 entry_index;
-    s32 entry_count;
+    sptr entry_count;
 
     scene_data = lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD54();
-    entry_count = (s32)fn_1_9D260();
+    entry_count = (sptr)fn_1_9D260();
     fn_1_DCB10();
     fn_1_DC454(scene_data, entry_count);
 
@@ -98,10 +98,10 @@ void fn_1_DC2F8(void) {
 // Builds the active background scene and publishes it to the renderer.
 void fn_1_DC33C(void) {
     Obj_1_data_2A7E0_At3C *background;
-    s32 scene_data;
+    sptr scene_data;
 
     background = lbl_1_data_2A7E0.unk_3C;
-    scene_data = (s32)fn_1_9D260(&lbl_1_data_2A7E0);
+    scene_data = (sptr)fn_1_9D260(&lbl_1_data_2A7E0);
     fn_1_103F58(&background->unk_1588);
     fn_1_DC6FC(background);
     fn_1_DC5E8(background, scene_data);

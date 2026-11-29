@@ -91,7 +91,7 @@ void fn_1_FA6C0(void) {
 
     obj->unk_16C = (u8)fn_1_76504(35, local, 0);
     fn_1_7269C((u8)obj->unk_16C, 0, (void *)lbl_801A63D0);
-    fn_1_72768((u8)obj->unk_16C, (u32)fn_1_FAB40);
+    fn_1_72768((u8)obj->unk_16C, (uptr)fn_1_FAB40);
 }
 /* fzgx:end fn_1_FA6C0 */
 
@@ -709,7 +709,7 @@ int fn_1_FB798(int mode, u32 *value) {
 
     case 1: {
         u8 *p = (u8 *)entry + 4;
-        ((u32 *)(p + 4))[*p] = (u32)value;
+        ((u32 *)(p + 4))[*p] = (uptr)value;
         *(u8 *)p = *(u8 *)p + 1;
         *value |= 0x80000000;
         if (*p >= 0x10) {

@@ -251,7 +251,7 @@ static inline u32 swap32(u32 value) {
 void fn_1_15B970(BgWinStringTable *obj) {
     u32 count;
 
-    lbl_1_bss_8F8D0.unk_0 = (u32)obj;
+    lbl_1_bss_8F8D0.unk_0 = (uptr)obj;
     if (obj != 0) {
         obj->count = swap32(obj->count);
         obj->entries_offset = swap32(obj->entries_offset);
@@ -377,7 +377,7 @@ void fn_1_15BB34(void *value) {
 
     unk_484 = 0xffff;
     unk_486 = 0;
-    lbl_1_bss_8FD60 = (u32)value;
+    lbl_1_bss_8FD60 = (uptr)value;
     lbl_1_bss_8FD60__fzgx_offset_4 = unk_484;
     lbl_1_bss_8FD60__fzgx_offset_6 = unk_486;
 }
@@ -1647,10 +1647,10 @@ void fn_1_15E330(s32 index, u32 value, void *arg) {
 
         (&lbl_1_bss_8FDA8.unk_0)[index * 0x34] |= 8;
         (&lbl_1_bss_8FDA8.unk_C)[index * 13] = value;
-        result = ((void *)fn_1_435C( (u32)(void *)(arg)));
+        result = ((void *)fn_1_435C( (uptr)(void *)(arg)));
         fn_1_3F8C( (char *)(void *)(lbl_1_data_4C980), fn_1_15E1E8, (void *)(u8 *)(&(&lbl_1_bss_8FDA8.unk_9)[index * 0x34]), 13);
         (&lbl_1_bss_8FDA8.unk_9)[index * 0x34] = 0x3c;
-        fn_1_435C( (u32)(void *)(result));
+        fn_1_435C( (uptr)(void *)(result));
     }
 }
 /* fzgx:end fn_1_15E330 */
@@ -1721,7 +1721,7 @@ static void fzgx_bss_layout(void) {
 void fn_1_15E44C(void) {
     
     u8 state = lbl_1_bss_3C30.unk_13F5;
-    s32 index = *(s32 *)((u32)&lbl_1_bss_8FE80 + ((state - 1) % 4) * 4);
+    s32 index = *(s32 *)((uptr)&lbl_1_bss_8FE80 + ((state - 1) % 4) * 4);
     u32 value = lbl_1_bss_8FEA0;
     void *result;
 
@@ -1730,12 +1730,12 @@ void fn_1_15E44C(void) {
         lbl_1_bss_8FE7C = 0;
         if (count - state < 4 && index != -1) {
             s32 offset = index * 0x34;
-            Obj_1_bss_8FDA8 *entry = (Obj_1_bss_8FDA8 *)((u32)&fzgx_obj_lbl_1_bss_8FDA8 + offset);
+            Obj_1_bss_8FDA8 *entry = (Obj_1_bss_8FDA8 *)((uptr)&fzgx_obj_lbl_1_bss_8FDA8 + offset);
             entry->unk_0 |= 0x10;
             result = (void *)fn_1_435C(value);
-            fn_1_3F8C((u32)lbl_1_data_4C980, (u32)fn_1_15E1E8, (u32)&entry->unk_9, 13);
+            fn_1_3F8C((uptr)lbl_1_data_4C980, (uptr)fn_1_15E1E8, (uptr)&entry->unk_9, 13);
             (&fzgx_obj_lbl_1_bss_8FDA8.unk_9)[offset] = 0x3c;
-            fn_1_435C((u32)result);
+            fn_1_435C((uptr)result);
         }
     }
 }
@@ -1745,11 +1745,11 @@ void fn_1_15E44C(void) {
 // Initializes a background-window entry once, then marks it ready for reuse.
 void fn_1_15E540(s32 index, void *arg) {
     if (!((&lbl_1_bss_8FDA8.unk_0)[index * 0x34] & 1)) {
-        void *value = ((void *)fn_1_435C( (u32)(void *)(arg)));
+        void *value = ((void *)fn_1_435C( (uptr)(void *)(arg)));
 
         fn_1_3F8C( (char *)(void *)(lbl_1_data_4C994), fn_1_15E220, (void *)(u8 *)(&lbl_1_bss_8FDA8.unk_1 + index * 0x34), 13);
         (&lbl_1_bss_8FDA8.unk_1)[index * 0x34] = 0xff;
-        fn_1_435C( (u32)(void *)(value));
+        fn_1_435C( (uptr)(void *)(value));
         (&lbl_1_bss_8FDA8.unk_0)[index * 0x34] |= 1;
     }
 }
@@ -1765,11 +1765,11 @@ void fn_1_15E5E4(s32 index, void *arg) {
     obj = (Obj_1_bss_8FDA8 *)((u8 *)&lbl_1_bss_8FDA8 + offset);
 
     if (!(obj->unk_0 & 2)) {
-        void *value = ((void *)fn_1_435C( (u32)(void *)(arg)));
+        void *value = ((void *)fn_1_435C( (uptr)(void *)(arg)));
 
         fn_1_3F8C( (char *)(void *)(lbl_1_data_4C994), fn_1_15E220, (void *)(u8 *)(&obj->unk_2), 13);
         (&lbl_1_bss_8FDA8.unk_2)[offset] = 0xff;
-        fn_1_435C( (u32)(void *)(value));
+        fn_1_435C( (uptr)(void *)(value));
         obj->unk_0 |= 2;
     }
 }
@@ -1781,10 +1781,10 @@ void fn_1_15E688(s32 index, u32 value, u8 state, void *arg) {
     void *obj;
     Obj_1_bss_8FDA8 *entry;
 
-    obj = ((void *)fn_1_435C( (u32)(void *)(arg)));
+    obj = ((void *)fn_1_435C( (uptr)(void *)(arg)));
     fn_1_3F8C( (char *)(void *)(lbl_1_data_4C980), fn_1_15E1E8, (void *)(u8 *)(&(&lbl_1_bss_8FDA8.unk_0)[index * 0x34] + 3), 13);
     (&lbl_1_bss_8FDA8.unk_0)[index * 0x34 + 3] = 0x5a;
-    fn_1_435C( (u32)(void *)(obj));
+    fn_1_435C( (uptr)(void *)(obj));
     entry = (Obj_1_bss_8FDA8 *)((u8 *)&lbl_1_bss_8FDA8 + index * 0x34);
     (&entry->unk_10)[(state - 1) % 8] = value;
     entry->unk_4 = value;
@@ -1796,11 +1796,11 @@ void fn_1_15E688(s32 index, u32 value, u8 state, void *arg) {
 
 // Initializes the entry's 13-byte block, then marks it ready for reuse.
 void fn_1_15E764(s32 index, void *arg) {
-    void *value = ((void *)fn_1_435C( (u32)(void *)(arg)));
+    void *value = ((void *)fn_1_435C( (uptr)(void *)(arg)));
 
     fn_1_3F8C( (char *)(void *)(lbl_1_data_4C994), fn_1_15E220, (void *)(u8 *)(&lbl_1_bss_8FDA8.unk_A + index * 0x34), 13);
     (&lbl_1_bss_8FDA8.unk_A)[index * 0x34] = 0xff;
-    fn_1_435C( (u32)(void *)(value));
+    fn_1_435C( (uptr)(void *)(value));
     (&lbl_1_bss_8FDA8.unk_A)[index * 0x34] = 0xff;
 }
 /* fzgx:end fn_1_15E764 */
@@ -1967,7 +1967,7 @@ void fn_1_15E7F4(void *arg0, s32 arg1) {
     (loc_58.a)[12] = 0x400000A;
     *(f32 *)((u8 *)&loc_58 + 20) = v3;
     *(f32 *)((u8 *)&loc_58 + 84) = (f32)arg1;
-    (loc_58.a)[20] = (u32)fn_1_15C4EC;
+    (loc_58.a)[20] = (uptr)fn_1_15C4EC;
     if (*((u8 *)arg0 + 2) > 110) {
         v4 = (0.5f);
         v6 = v3 * v4;

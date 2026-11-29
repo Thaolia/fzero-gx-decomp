@@ -247,23 +247,23 @@ void ClearArena(void) {
     if ((u32)(OSGetResetCode() + 0x80000000) != 0U) {
         __OSSavedRegionStart = 0U;
         __OSSavedRegionEnd = 0U;
-        memset(OSGetArenaLo(), 0U, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+        memset(OSGetArenaLo(), 0U, (uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
         return;
     }
     __OSSavedRegionStart = (void *)BOOT_REGION_START;
     __OSSavedRegionEnd = (void *)BOOT_REGION_END;
     if (BOOT_REGION_START == 0U) {
-        memset(OSGetArenaLo(), 0U, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+        memset(OSGetArenaLo(), 0U, (uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
         return;
     }
-    if ((u32)OSGetArenaLo() < (u32)__OSSavedRegionStart) {
-        if ((u32)OSGetArenaHi() <= (u32)__OSSavedRegionStart) {
-            memset((u32)OSGetArenaLo(), 0U, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+    if ((uptr)OSGetArenaLo() < (uptr)__OSSavedRegionStart) {
+        if ((uptr)OSGetArenaHi() <= (uptr)__OSSavedRegionStart) {
+            memset((uptr)OSGetArenaLo(), 0U, (uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
             return;
         }
-        memset(OSGetArenaLo(), 0U, (u32)__OSSavedRegionStart - (u32)OSGetArenaLo());
-        if ((u32)OSGetArenaHi() > (u32)__OSSavedRegionEnd) {
-            memset((u32)__OSSavedRegionEnd, 0, (u32)OSGetArenaHi() - (u32)__OSSavedRegionEnd);
+        memset(OSGetArenaLo(), 0U, (uptr)__OSSavedRegionStart - (uptr)OSGetArenaLo());
+        if ((uptr)OSGetArenaHi() > (uptr)__OSSavedRegionEnd) {
+            memset((uptr)__OSSavedRegionEnd, 0, (uptr)OSGetArenaHi() - (uptr)__OSSavedRegionEnd);
         }
     }
 }
@@ -315,7 +315,7 @@ void OSInit(void) {
                                                                  : BootInfo_801A6748->arenaLo);
         if ((BootInfo_801A6748->arenaLo == ((void *)0)) && (BI2DebugFlag != 0) &&
             (*BI2DebugFlag < 2)) {
-            debugArenaLo = (char *)(((u32)_stack_addr + 0x1f) & ~0x1f);
+            debugArenaLo = (char *)(((uptr)_stack_addr + 0x1f) & ~0x1f);
             OSSetArenaLo(debugArenaLo);
         }
         OSSetArenaHi((BootInfo_801A6748->arenaHi == ((void *)0)) ? __ArenaHi
@@ -414,10 +414,10 @@ void OSExceptionInit(void) {
     destAddr = (void *)((void *)((u32)(0x60) + (0x8000 << 16)));
     if (*(u32 *)destAddr == 0) {
         DBPrintf("Installing OSDBIntegrator\n");
-        memcpy(destAddr, (void *)__OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
-        DCFlushRangeNoSync(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        memcpy(destAddr, (void *)__OSDBINTSTART, (uptr)__OSDBINTEND - (uptr)__OSDBINTSTART);
+        DCFlushRangeNoSync(destAddr, (uptr)__OSDBINTEND - (uptr)__OSDBINTSTART);
         __sync();
-        ICInvalidateRange(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        ICInvalidateRange(destAddr, (uptr)__OSDBINTEND - (uptr)__OSDBINTSTART);
     }
     for (exception = 0; exception < (14 + 1); exception++) {
         if (BI2DebugFlag && (*BI2DebugFlag >= 2) &&
@@ -429,11 +429,11 @@ void OSExceptionInit(void) {
         if (__DBIsExceptionMarked(exception)) {
             DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", exception);
             memcpy((void *)__DBVECTOR, (void *)__OSDBINTEND,
-                   (u32)__OSDBJUMPEND - (u32)__OSDBINTEND);
+                   (uptr)__OSDBJUMPEND - (uptr)__OSDBINTEND);
         } else {
             u32 *ops = (u32 *)__DBVECTOR;
             int cb;
-            for (cb = 0; cb < (u32)__OSDBJUMPEND - (u32)__OSDBINTEND; cb += sizeof(u32)) {
+            for (cb = 0; cb < (uptr)__OSDBJUMPEND - (uptr)__OSDBINTEND; cb += sizeof(u32)) {
                 *ops++ = 0x60000000;
             }
         }

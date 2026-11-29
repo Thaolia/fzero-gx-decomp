@@ -3,7 +3,7 @@
 /* --- dol/fn_8005BE68.c --- */
 /* --- dol/fn_8005BE68.c --- */
 u32 fn_8005BE68(u32 arg0) {
-    u32 v0;
+    uptr v0;
     v0 = arg0;
     if (arg0 == 0) {
     v0 = 0;

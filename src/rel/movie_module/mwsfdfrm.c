@@ -150,7 +150,7 @@ s32 fn_12_3379C(void *arg0) {
     if ((sp14 < 0x800U) || (sp10 == NULL)) {
         return -1;
     }
-    temp_r3 = (Sig_fn_12_3310C_MovieEntry *)(fn_12_3310C((u32)(sp10), sp14));
+    temp_r3 = (Sig_fn_12_3310C_MovieEntry *)(fn_12_3310C((uptr)(sp10), sp14));
     if (temp_r3 == NULL) {
         return -1;
     }
@@ -171,12 +171,12 @@ s32 fn_12_3379C(void *arg0) {
 /* fzgx:begin fn_12_33874 */
 /* --- rel/movie_module/fn_12_33874.c --- */
 u32 fn_12_33874(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     t0 = fn_12_3A36C(arg0);
     v0 = t0;
     if ((s32)t0 == 0) {
-    v0 = (u32)&lbl_12_rodata_1118;
+    v0 = (uptr)&lbl_12_rodata_1118;
     MWSFSVM_Error((const char *)v0);
     v0 = 0;
     } else {
@@ -276,7 +276,7 @@ struct fn_12_33A14_Arg0 {
 void fn_12_33A14(struct fn_12_33A14_Arg0 *arg0) {
     arg0->unk_B4 = 0;
     arg0->unk_B8 = 0;
-    fn_12_35670((u32)arg0, 0);
+    fn_12_35670((uptr)arg0, 0);
 }
 /* fzgx:end fn_12_33A14 */
 
@@ -468,7 +468,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
     s32 n;
     struct fn_12_33C78_Movie *m;
     s32 sp18;
-    u32 sp14;
+    uptr sp14;
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -506,16 +506,16 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
             self_local->unk_b4 = 1;
             if ((fn_12_2D470((Sig_fn_12_2D470_MovieModuleState *)self_local->unk_40, &sp20, &sp1c) == 0)
                 && (sp1c >= 0x800) && (sp20 != 0)) {
-                entry = fn_12_3310C((u32)sp20, sp1c);
+                entry = fn_12_3310C((uptr)sp20, sp1c);
                 if (entry != 0) {
                     if ((fn_12_32EAC((void *)entry, (u32 *)&sp8) != 0) && (sp8 != 0)
                         && (fn_12_32DBC((void *)entry, 0xE0, &spC) != 0) && (spC != 0)
                         && (fn_12_31528((void *)entry, 0xE0, &sp10) != 0)) {
                         if (sp10 == 3) {
                             self_local->unk_b8 = 1;
-                            fn_12_35670((u32)self_local, 1);
+                            fn_12_35670((uptr)self_local, 1);
                         } else {
-                            fn_12_35670((u32)self_local, 0);
+                            fn_12_35670((uptr)self_local, 0);
                         }
                     }
                     fn_12_330E0((void *)entry);
@@ -539,7 +539,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
         size = (s32)((1)[hdr]);
         if ((((s32)fn_12_38AE0()) == 1) && (self_local->unk_d8 != 0)) {
             if ((data != 0) && (size > 4)) {
-                fn_12_4D4((u32)data + 4, size - 4, &sp14, (u32 *)&sp18);
+                fn_12_4D4((uptr)data + 4, size - 4, &sp14, (u32 *)&sp18);
             } else {
                 sp14 = 0;
                 sp18 = 0;

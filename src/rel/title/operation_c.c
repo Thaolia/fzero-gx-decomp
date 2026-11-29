@@ -1934,12 +1934,12 @@ void fn_8_F9E4(u32 arg0, u32 arg1, u8 arg2) {
     Node *n;
     u32 i;
 
-    fzgx_obj_lbl_8_bss_550 = (Obj *)fn_1_45D0(lbl_801A6410, 0x40, (u32)fzgx_obj_lbl_8_data_A288, 0x4ef);
-    fn_800793D4((u32)fzgx_obj_lbl_8_bss_550, 0, 0x40);
+    fzgx_obj_lbl_8_bss_550 = (Obj *)fn_1_45D0(lbl_801A6410, 0x40, (uptr)fzgx_obj_lbl_8_data_A288, 0x4ef);
+    fn_800793D4((uptr)fzgx_obj_lbl_8_bss_550, 0, 0x40);
     fzgx_obj_lbl_8_bss_550->unk_4 = arg0;
     fzgx_obj_lbl_8_bss_550->unk_8 = arg1;
     fn_1_435C(arg0);
-    fzgx_obj_lbl_8_bss_550->unk_18 = fn_1_3F8C((u32)lbl_8_data_A2E0__fzgx_offset_38, (u32)fn_8_E440, 0, 0xa);
+    fzgx_obj_lbl_8_bss_550->unk_18 = fn_1_3F8C((uptr)lbl_8_data_A2E0__fzgx_offset_38, (uptr)fn_8_E440, 0, 0xa);
     fn_1_47F74(0x8f);
     if (lbl_1_bss_960 != 1) {
         fn_1_47F74(0x9a);
@@ -1947,17 +1947,17 @@ void fn_8_F9E4(u32 arg0, u32 arg1, u8 arg2) {
         fn_1_411A4(1);
     }
     fn_1_435C(arg1);
-    fzgx_obj_lbl_8_bss_550->unk_1c = fn_1_3F8C((u32)lbl_8_data_A2E0__fzgx_offset_48, (u32)fn_8_EFA4, 0, 0xa);
+    fzgx_obj_lbl_8_bss_550->unk_1c = fn_1_3F8C((uptr)lbl_8_data_A2E0__fzgx_offset_48, (uptr)fn_8_EFA4, 0, 0xa);
     if (lbl_801A66B4 == 5) {
-        fzgx_obj_lbl_8_bss_550->unk_3c = (u32)fzgx_obj_lbl_8_data_A1E8;
+        fzgx_obj_lbl_8_bss_550->unk_3c = (uptr)fzgx_obj_lbl_8_data_A1E8;
         fzgx_obj_lbl_8_bss_550->unk_3b = 4;
     } else {
-        fzgx_obj_lbl_8_bss_550->unk_3c = (u32)lbl_8_data_A1E8__fzgx_offset_50;
+        fzgx_obj_lbl_8_bss_550->unk_3c = (uptr)lbl_8_data_A1E8__fzgx_offset_50;
         fzgx_obj_lbl_8_bss_550->unk_3b = 4;
     }
     for (i = 0; i < fzgx_obj_lbl_8_bss_550->unk_3b; i++) {
-        n = (Node *)fn_1_45D0(lbl_801A6410, 0xc, (u32)fzgx_obj_lbl_8_data_A288, 0x1a5);
-        fn_800793D4((u32)n, 0, 0xc);
+        n = (Node *)fn_1_45D0(lbl_801A6410, 0xc, (uptr)fzgx_obj_lbl_8_data_A288, 0x1a5);
+        fn_800793D4((uptr)n, 0, 0xc);
         n->unk_0 = i;
         switch ((u8)i) {
         case 0:
@@ -1977,7 +1977,7 @@ void fn_8_F9E4(u32 arg0, u32 arg1, u8 arg2) {
             n->unk_8 = lbl_8_rodata_B00__fzgx_offset_C[0];
             break;
         }
-        fn_1_3F8C((u32)lbl_8_data_A2E0__fzgx_offset_60, (u32)fn_8_DD64, (u32)n, 0xb);
+        fn_1_3F8C((uptr)lbl_8_data_A2E0__fzgx_offset_60, (uptr)fn_8_DD64, (uptr)n, 0xb);
     }
     fzgx_obj_lbl_8_bss_550->unk_c = arg2;
     clear_name_entry_flag();
@@ -2055,7 +2055,7 @@ s32 fn_8_FC5C(void) {
             t->unk_3 = src[1];
             *(u32 *)((u8 *)t + 0xD) = c.v;
             t->unk_C = n.value;
-            fn_1_3F8C(data + 0xC8, (u32)fn_8_D630, (u32)t, 0xB);
+            fn_1_3F8C(data + 0xC8, (uptr)fn_8_D630, (uptr)t, 0xB);
             i += 2;
             n.value += 1;
         }
@@ -2071,7 +2071,7 @@ s32 fn_8_FC5C(void) {
         lbl_8_bss_550->unk_0 &= ~0x20000000;
         lbl_8_bss_550->unk_0 &= ~0x10000000;
         lbl_8_bss_550->unk_0 |= 0x80000000;
-        if (fn_1_14CEB8((u32)lbl_8_bss_550 + 0x28) != 0) {
+        if (fn_1_14CEB8((uptr)lbl_8_bss_550 + 0x28) != 0) {
             bit = 0;
             lbl_8_bss_550->unk_0 |= 0x40000000;
             while (((u8 *)lbl_8_bss_550)[0x28 + bit * 2] != 0) {
@@ -2081,9 +2081,9 @@ s32 fn_8_FC5C(void) {
         }
         if (((u8 *)lbl_8_bss_550)[0x28] == 0) {
             if (lbl_801A66B4 == 5) {
-                strcpy((u8 *)lbl_8_bss_550 + 0x28, (u32)(data + 0x114));
+                strcpy((u8 *)lbl_8_bss_550 + 0x28, (uptr)(data + 0x114));
             } else {
-                strcpy((u8 *)lbl_8_bss_550 + 0x28, (u32)(data + 0x120));
+                strcpy((u8 *)lbl_8_bss_550 + 0x28, (uptr)(data + 0x120));
             }
             c2 = *(Word *)&lbl_8_rodata_C24;
             fn_1_435C(lbl_8_bss_550->unk_8);
@@ -2101,7 +2101,7 @@ s32 fn_8_FC5C(void) {
                 t->unk_3 = src2[1];
                 *(u32 *)((u8 *)t + 0xD) = c2.v;
                 t->unk_C = k.value;
-                fn_1_3F8C(data + 0xC8, (u32)fn_8_D630, (u32)t, 0xB);
+                fn_1_3F8C(data + 0xC8, (uptr)fn_8_D630, (uptr)t, 0xB);
                 n.value += 1;
             }
             lbl_8_bss_550->unk_E = n.value;

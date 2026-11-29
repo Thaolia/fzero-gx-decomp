@@ -80,14 +80,14 @@ s32 fn_8003043C(s32 chan, s32 fileNo, CARDStatExEntry *src, CARDCallback callbac
             p++;
         }
     }
-    if (memcmp((u32)ent->fileName, (u32)src->fileName, 0x20) != 0 ||
-        memcmp((u32)ent->name, (u32)src->name, 4) != 0 ||
-        memcmp((u32)ent->company, (u32)src->company, 2) != 0) {
+    if (memcmp((uptr)ent->fileName, (uptr)src->fileName, 0x20) != 0 ||
+        memcmp((uptr)ent->name, (uptr)src->name, 4) != 0 ||
+        memcmp((uptr)ent->company, (uptr)src->company, 2) != 0) {
         for (i = 0; i < 0x7f; i++) {
             if (i != fileNo && base->name[0] != 0xff &&
-                memcmp((u32)base->name, (u32)src->name, 4) == 0 &&
-                memcmp((u32)base->company, (u32)src->company, 2) == 0 &&
-                memcmp((u32)base->fileName, (u32)src->fileName, 0x20) == 0) {
+                memcmp((uptr)base->name, (uptr)src->name, 4) == 0 &&
+                memcmp((uptr)base->company, (uptr)src->company, 2) == 0 &&
+                memcmp((uptr)base->fileName, (uptr)src->fileName, 0x20) == 0) {
                 return __CARDPutControlBlock(card, -7);
             }
             base++;

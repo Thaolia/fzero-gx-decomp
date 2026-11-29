@@ -1121,7 +1121,7 @@ void fn_12_11204(u32 arg0, u32 arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_
     y = arg3->unk_E;
     arg1 <<= 1;
     entry = (u8 *)arg1 + 0x1344;
-    entry = (u8 *)arg0 + (u32)entry;
+    entry = (u8 *)arg0 + (uptr)entry;
     a = (s8)entry[0];
     b = (s8)entry[1];
     a8 = a << 3;

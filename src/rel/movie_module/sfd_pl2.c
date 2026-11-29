@@ -70,7 +70,7 @@ int fn_12_2ACA8(MovieModule_u5 *module, const char *name) {
 /* --- rel/movie_module/fn_12_2AD10.c --- */
 
 int fn_12_2AD10(void *module, int argument) {
-    if (fn_12_24990( (u32)(void *)(module))) {
+    if (fn_12_24990( (uptr)(void *)(module))) {
         return ((int)fn_12_24A88(0, 0xff000145));
     }
     fn_12_2D7DC( (u8 *)(void *)(module), 0x1e, argument);
@@ -166,7 +166,7 @@ int fn_12_2AF5C(struct fn_12_2AF5C_MovieModule *module, int flag) {
     int v;
     int cur;
 
-    if (fn_12_24990( (u32)(struct fn_12_2AF5C_MovieModule *)(module))) {
+    if (fn_12_24990( (uptr)(struct fn_12_2AF5C_MovieModule *)(module))) {
         return ((int)fn_12_24A88(0, 0xff000142));
     }
 

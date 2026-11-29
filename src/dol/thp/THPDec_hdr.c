@@ -282,7 +282,7 @@ u8 fn_8003A4E8(ThpDec *d, u8 idx, u8 *counts) {
         n += ((j - 1)[counts]);
     }
     ((idx & 0xFF)[d->huff]).huffsize = (s8 *)d->heap;
-    base = n + (u32)d->heap;
+    base = n + (uptr)d->heap;
     d->heap = (u8 *)(base + 1);
     t = 0;
     for (i = 1; i <= 16; i++) {

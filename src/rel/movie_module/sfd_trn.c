@@ -240,7 +240,7 @@ u32 fn_12_2F210(struct fn_12_2F210_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3, u32
     if (callbacks == 0) {
         return 0;
     }
-    return callbacks[arg2]((u32)arg0, arg3, arg4, 0);
+    return callbacks[arg2]((uptr)arg0, arg3, arg4, 0);
 }
 /* fzgx:end fn_12_2F210 */
 
@@ -481,10 +481,10 @@ s32 fn_12_2F63C(s32 arg0, s32 arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
     int v7;
     u32 v5;
     u32 v4;
-    s32 v2;
-    u32 v3;
+    sptr v2;
+    uptr v3;
     u32 v1;
-    u32 v0;
+    uptr v0;
     eight = 8;
     v0 = arg2->unk_0;
     v3 = v0;

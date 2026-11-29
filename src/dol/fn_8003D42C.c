@@ -13,7 +13,7 @@ struct fn_8003D42C_Arg0 {
 u32 fn_8003D42C(struct fn_8003D42C_Arg0 *arg0, u32 arg1, u32 arg2) {
     u32 v0;
     u32 v1_2;
-    u32 v1;
+    uptr v1;
     u32 v2;
     v0 = arg2;
     if ((s32)arg0->unk_414 == 33) {

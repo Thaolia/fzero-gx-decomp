@@ -4729,14 +4729,14 @@ void fn_1_22F90(u8 *arg0, int arg1) {
     *(u32 *)((u8 *)arg0+1300)=-1; *(u8 *)((u8 *)arg0+1496)=0;
     lbl_8006DAEC(); v10=(0.0f);
     mathutilData->mtxA[0][3]=v10; mathutilData->mtxA[1][3]=v10; mathutilData->mtxA[2][3]=v10;
-    lbl_8006DB74((void *)((u32)(arg0+236))); lbl_8006DB74((void *)((u32)(arg0+284))); fn_1_29968((void *)((Sig_fn_1_29968_Owner *)arg0));
+    lbl_8006DB74((void *)((uptr)(arg0+236))); lbl_8006DB74((void *)((uptr)(arg0+284))); fn_1_29968((void *)((Sig_fn_1_29968_Owner *)arg0));
     lbl_8006DC34((arg0+1312));
     *(f32 *)((u8 *)arg0+1324)=*(f32 *)((u8 *)arg0+124);
     *(f32 *)((u8 *)arg0+1340)=*(f32 *)((u8 *)arg0+128);
     *(f32 *)((u8 *)arg0+1356)=*(f32 *)((u8 *)arg0+132);
-    lbl_8006DD14((u32)(arg0+1312),(arg0+1428)); lbl_8006DB30(); lbl_8006DAEC();
+    lbl_8006DD14((uptr)(arg0+1312),(arg0+1428)); lbl_8006DB30(); lbl_8006DAEC();
     if (*(s16 *)(arg0+6)>40) { v11=(0.0f); lbl_8006E0B4(v11,(0.5f),v11); }
-    lbl_8006DB74((void *)((u32)(arg0+332))); lbl_8006DB74((void *)((u32)(arg0+1360))); lbl_8006DB30();
+    lbl_8006DB74((void *)((uptr)(arg0+332))); lbl_8006DB74((void *)((uptr)(arg0+1360))); lbl_8006DB30();
     v12=(0.0f); *(f32 *)(arg0+548)=0.0f; *(f32 *)(arg0+552)=0.0f;
     *(u8 *)((u8 *)arg0+576)=0; *(u8 *)((u8 *)arg0+577)=0;
     *(f32 *)((u8 *)arg0+1184)=0.0f; *(f32 *)((u8 *)arg0+1188)=0.0f; *(f32 *)((u8 *)arg0+1192)=0.0f;
@@ -4760,7 +4760,7 @@ void fn_1_22F90(u8 *arg0, int arg1) {
         *(f32 *)(a+0x294)=v13; *(f32 *)(a+0x298)=v13;
         lbl_8006E1F0(a+0x27c,v13,1.0f,v13);
         lbl_8006E1F0(a+0x270,0.0f,1.0f,0.0f);
-        lbl_8006E1D8((void *)((u32)(c+0xc)), 0.0f, 0.100000001f, 0.0f);
+        lbl_8006E1D8((void *)((uptr)(c+0xc)), 0.0f, 0.100000001f, 0.0f);
         lbl_8006E1B0(c,c+0x18);
         *(f32 *)(c+0x24)=v13; *(f32 *)(c+0x28)=v13; *(f32 *)(c+0x2c)=v13;
       }
@@ -4880,7 +4880,7 @@ void fn_1_236CC(Body *b) {
     f32 z, y, x;
     f32 zero;
 
-    if (fn_1_2BF8C((u32)b) != 0) {
+    if (fn_1_2BF8C((uptr)b) != 0) {
         b->f58C &= ~0x8;
         return;
     }
@@ -5655,7 +5655,7 @@ void fn_1_25480(Fn_1_25480_Obj *p, void *vel, f32 rate)
     } else {
         slip = 0.0f;
     }
-    drive = fn_1_26F34((u32)p, drive, yaw, slip);
+    drive = fn_1_26F34((uptr)p, drive, yaw, slip);
     grip = fn_1_2B478((void *)p);
     grip = 0.6f + (f64)(0.55f * __fabs(grip));
     if (grip > 1.0f) {
@@ -6767,7 +6767,7 @@ s32 fn_1_27E34(Object *arg0)
     Vec3 cur;
     f32 dist;
     Mgr_27E34 *mgr;
-    u32 mode;
+    uptr mode;
     Object *obj = arg0;
     s32 ret;
     s32 a;
@@ -6808,7 +6808,7 @@ s32 fn_1_27E34(Object *arg0)
         k = obj->g_494;
         ctx.b->m_3c &= k->b->m_3c;
         ctx.a->m_3c &= k->a->m_3c;
-        ((Mgr_27E34 *)fn_1_14F04())->f_700 = (u32)&ctx;
+        ((Mgr_27E34 *)fn_1_14F04())->f_700 = (uptr)&ctx;
     }
 
     if (fn_1_2A500((void *)obj, (void *)&obj->v_1d4, (void *)&cur, (void *)&out, (void *)mode, (void *)&dist)) {
@@ -7183,7 +7183,7 @@ void fn_1_289B4(Body *p, u32 *out, void *arg2) {
 
     lbl_8006DBAC(p->mtx11C);
     mathutil_mtxA_set_translate(&p->prevPos);
-    lbl_8006DD14((u32)p->mtxEC, p->mtx11C);
+    lbl_8006DD14((uptr)p->mtxEC, p->mtx11C);
     p->pos4C8 = p->pos;
     p->prevPos = p->pos4C8;
 
@@ -8137,7 +8137,7 @@ s32 fn_1_2A500(void *self, Vec3 *out, Vec3 *pos, void *a, void *b, f32 *outF)
     lbl_8006DAEC();
 
     v = *out;
-    found = fn_1_15578(&v, pos, &scale, a, (u32)b, (s32 *)((u8 *)mgr + 0x9C), *(s32 *)((u8 *)mgr + 0x98), 0,
+    found = fn_1_15578(&v, pos, &scale, a, (uptr)b, (s32 *)((u8 *)mgr + 0x9C), *(s32 *)((u8 *)mgr + 0x98), 0,
                        *(s32 *)((u8 *)self + 0x498), self);
 
     if (found != 0) {
@@ -8186,7 +8186,7 @@ int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1
  Vec3 local; f32 work[4]; R *result; int status; int actor;
  if ((self->flags&2)==0) mask&=0xfffff8ff;
  { psvec_set(&local.x, *(const f32 *)(LC_BASE + 0x2C), *(const f32 *)(LC_BASE + 0x1C), *(const f32 *)(LC_BASE + 0xC)); } lbl_8006DAEC();
- status=((int)fn_1_15578((void *)&local,(void *)arg1,(void *)&work[0],(void *)&work[1],mask,(void *)&self->field49c->v9c,(s32)((void *)self->field49c->v98),(s32)swap,self->field498,(void *)self)); lbl_8006DB30();
+ status=((int)fn_1_15578((void *)&local,(void *)arg1,(void *)&work[0],(void *)&work[1],mask,(void *)&self->field49c->v9c,(sptr)((void *)self->field49c->v98),(sptr)swap,self->field498,(void *)self)); lbl_8006DB30();
  if(((0) != swap)){u32 t=*(u32 *)swap;*(u32 *)swap=*(((1) + ((u32 *)swap)));*(((1) + ((u32 *)swap)))=t;}
  if(status!=0){result=(R *)((void *)fn_1_14F04()); if(result->flags160==0x100){self->flags|=0x800;status=0;}else{
   *(P *)out0=*(P *)&result->v180;*(u32 *)((u8 *)out0+8)=result->v188; *(P *)out1=*(P *)&local;*(u32 *)((u8 *)out1+8)=*(u32 *)&local.z;
@@ -8201,7 +8201,7 @@ int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1
 
 /* fzgx:begin fn_1_2A8D0 */
 int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 * arg5, u32 * arg6, u32 arg7) {
-    u32 loc_20[3];
+    uptr loc_20[3];
     struct fn_1_2A8D0_Copy12 loc_14;
     u32 loc_10;
     u32 v1;
@@ -8215,7 +8215,7 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
     lbl_8006DAEC();
     loc_14 = *(struct fn_1_2A8D0_Copy12 *)(arg1 + 24);
     v0 = arg0->field49c;
-    v2 = ((int)fn_1_15578((void *)&loc_14, (void *)(arg1 + 12), (void *)&loc_10, (void *)loc_20, (u32)arg3, (void *)&v0->v9c, (s32)v0->v98, (s32)arg2, (s32)arg0->field498, (void *)arg0));
+    v2 = ((int)fn_1_15578((void *)&loc_14, (void *)(arg1 + 12), (void *)&loc_10, (void *)loc_20, (u32)arg3, (void *)&v0->v9c, (s32)v0->v98, (sptr)arg2, (s32)arg0->field498, (void *)arg0));
     lbl_8006DB30();
     if (arg2 != 0) {
         v1 = arg2[0];
@@ -8357,7 +8357,7 @@ void fn_1_2ABD4(fn_1_2ABD4_Body *body, fn_1_2ABD4_Wheel *wheel) {
         lbl_8006DAEC();
         start = wheel->contact;
         if (((int)fn_1_15578((void *)&start, (void *)&end, (void *)&frac, (void *)&wheel->hitNormal, 0x60005, (void *)&node->v9c,
-                       (s32)((void *)node->v98), (s32)0, body->f498, (void *)body)) != 0) {
+                       (sptr)((void *)node->v98), (s32)0, body->f498, (void *)body)) != 0) {
             dist = fn_1_2ABD4_distance(&wheel->contact, &end);
             dist = ((1.0f) - frac) * dist;
             hit = 1;
@@ -8786,7 +8786,7 @@ void fn_1_2BA48(St *p) {
 		v = 0xf0;
 	}
 	if (!(p->unk_0 & 0x2)) {
-		fn_1_2B684((void *)((u32)p));
+		fn_1_2B684((void *)((uptr)p));
 	}
 	if (p->unk_4e0 < 0x3c) {
 		psvec_add(&p->unk_4f0, &p->unk_4e4, &p->unk_4e4);
@@ -9017,7 +9017,7 @@ s32 fn_1_2BF8C(u32 arg0) {
     u32 v5;
     u32 v6;
     u32 v7;
-    u32 v8;
+    uptr v8;
     u32 v10;
     f32 v14;
     f32 v15;
@@ -9119,7 +9119,7 @@ s32 fn_1_2BF8C(u32 arg0) {
     lbl_801A66CC->delta.y = *(f32 *)((u8 *)arg0 + 1340);
     lbl_801A66CC->delta.z = *(f32 *)((u8 *)arg0 + 1356);
     loc_8.x = *(f32 *)(arg0 + 1440);
-    v8 = (u32)&lbl_801A66CC->delta;
+    v8 = (uptr)&lbl_801A66CC->delta;
     loc_8.y = *(f32 *)(arg0 + 1456);
     loc_8.z = *(f32 *)(arg0 + 1472);
     v0 = (*(f32 *)(arg0 + 1304));
@@ -9211,14 +9211,14 @@ s32 fn_1_2BF8C(u32 arg0) {
 u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2) {
     u32 v1;
     s32 v0;
-    u32 v2;
-    u32 v3;
+    uptr v2;
+    uptr v3;
     u32 v4;
     u32 v5;
-    u32 v6;
-    u32 t0;
-    u32 t1;
-    u32 t2;
+    uptr v6;
+    uptr t0;
+    uptr t1;
+    uptr t2;
     v0 = 0;
     v1 = arg0;
     do {
@@ -9230,7 +9230,7 @@ u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2) {
     v3 = v2;
     v4 = 0;
     v5 = 192;
-    t0 = (u32)memset( (void *)(v3), v4, v5);
+    t0 = (uptr)memset( (void *)(v3), v4, v5);
     v3 = t0;
     v3 = (v2 + 8);
     *(u32 *)((u8 *)v2 + 0) = v3;
@@ -9243,7 +9243,7 @@ u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2) {
     if (v3 != 0) {
     v4 = 0;
     v5 = 404;
-    t1 = (u32)memset( (void *)(v3), v4, v5);
+    t1 = (uptr)memset( (void *)(v3), v4, v5);
     v3 = t1;
     }
     v6 = *(u32 *)(arg0 + 1180);
@@ -9251,7 +9251,7 @@ u32 fn_1_2C688(u32 arg0, u32 arg1, u32 arg2) {
     v3 = v6;
     v4 = 0;
     v5 = 279;
-    t2 = (u32)memset( (void *)(v3), v4, v5);
+    t2 = (uptr)memset( (void *)(v3), v4, v5);
     v3 = t2;
     v4 = (v6 + 184);
     *(u32 *)((u8 *)v6 + 128) = 0;

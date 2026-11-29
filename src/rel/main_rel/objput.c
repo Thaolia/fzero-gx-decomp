@@ -171,8 +171,8 @@ void fn_1_55118(void) {
     fn_800777D4();
     fn_1_565F8();
     fn_80072808();
-    fn_80070DE0((u32)fn_1_56664);
-    fn_80070DF0((u32)fn_1_566A0);
+    fn_80070DE0((uptr)fn_1_56664);
+    fn_80070DF0((uptr)fn_1_566A0);
     lbl_1_bss_6C79C = 0x60;
     lbl_1_bss_6C7A0 = 1.0f;
     init_state(&lbl_1_bss_6C7A4);

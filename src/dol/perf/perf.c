@@ -143,7 +143,7 @@ void fn_8003D4E0(void) {
 
 #pragma opt_propagation off
 void fn_8003D588(void *arg0, u32 arg1) {
-    u32 v0 = (u32)arg0 + (arg1 << 2);
+    u32 v0 = (uptr)arg0 + (arg1 << 2);
     u16 *s;
 
     GXReadXfRasMetric((u32 *)(v0 + 0x90), (u32 *)(v0 + 0x98), (u32 *)(v0 + 0xA0), (u32 *)(v0 + 0xA8));

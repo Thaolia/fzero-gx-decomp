@@ -196,7 +196,7 @@ void fn_8004DFF0(void *object);
 
 void fn_8004D220(u32 arg0) {
     struct Vec loc;
-    u32 g = (u32)&lbl_8017E5A8;
+    uptr g = (uptr)&lbl_8017E5A8;
 
     if (arg0 == 0) {
         fn_800474E4(lbl_80091098);
@@ -209,7 +209,7 @@ void fn_8004D220(u32 arg0) {
 
                 *(u32 *)(g + 8) = n;
                 for (i = 0; i < n; i++) {
-                    u32 v = *(u32 *)(q + 0x18);
+                    uptr v = *(u32 *)(q + 0x18);
                     s32 res = ((Fn1)*(u32 *)((u8 *)*(u32 *)v + 0x24))(v, 1);
 
                     *(u32 *)(g + 4) = res;
@@ -226,8 +226,8 @@ void fn_8004D220(u32 arg0) {
         } else if (*(s8 *)(arg0 + 1) == 1) {
             fn_8004D528((ADXTHandle *)arg0);
         } else if (*(s8 *)(arg0 + 1) == 2) {
-            u32 b;
-            u32 a = *(u32 *)(arg0 + 0xc);
+            uptr b;
+            uptr a = *(u32 *)(arg0 + 0xc);
             s32 n1;
             s32 n2;
 
@@ -252,7 +252,7 @@ void fn_8004D220(u32 arg0) {
             if (fn_800421C0((void *)*(u32 *)(arg0 + 4)) == 3) {
                 s32 cnt = fn_8004C05C((void *)arg0);
                 s32 i;
-                u32 v;
+                uptr v;
                 u32 sz;
                 u32 q;
 

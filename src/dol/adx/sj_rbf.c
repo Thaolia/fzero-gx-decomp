@@ -113,7 +113,7 @@ u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2) {
 
     if ((s32)arg2->unk_4 > 0) {
         if (*(u32 *)(arg2) == 0) {
-            return (u32)arg0;
+            return (uptr)arg0;
         }
         fn_80057728();
         if (arg1 == 0) {
@@ -154,7 +154,7 @@ u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2) {
         }
         return fn_800576DC();
     }
-    return (u32)arg0;
+    return (uptr)arg0;
 }
 
 typedef struct SjRing {
@@ -345,7 +345,7 @@ u32 fn_80058440(struct fn_80058440_Arg0 *arg0) {
 }
 
 u32 fn_80058448(u32 arg0, u32 arg1, u32 arg2) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     u32 t0, t1, t2;
@@ -357,7 +357,7 @@ u32 fn_80058448(u32 arg0, u32 arg1, u32 arg2) {
     v0 = arg0;
     v1 = 0;
     v2 = 64;
-    t1 = (u32)memset((void *)v0, v1, v2);
+    t1 = (uptr)memset((void *)v0, v1, v2);
     v0 = t1;
     *(u32 *)((u8 *)arg0 + 4) = 0;
     }
@@ -403,13 +403,13 @@ struct SjRingObj *fn_80058498(void *a0, u32 a1, u32 a2) {
     } else {
         entry = &((struct SjRingObj *)lbl_8018B2A4)[i];
         entry->used = 1;
-        entry->unk0 = (u32)lbl_80132300;
-        entry->unk1C = (u32)a0;
+        entry->unk0 = (uptr)lbl_80132300;
+        entry->unk1C = (uptr)a0;
         entry->unk20 = a1;
         entry->unk24 = a2;
-        entry->unk8 = (u32)lbl_80092330;
-        entry->unk38 = (u32)fn_800586E4;
-        entry->unk3C = (u32)entry;
+        entry->unk8 = (uptr)lbl_80092330;
+        entry->unk38 = (uptr)fn_800586E4;
+        entry->unk3C = (uptr)entry;
 
         fn_80057728();
         entry->unkC = 0;
@@ -442,11 +442,11 @@ void fn_80058630(void) {
 }
 
 void fn_80058680(void) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     u32 v3;
-    u32 t1;
+    uptr t1;
     /* Preserve the retail literal-pool read before initialization. */
     (void)*(volatile u32 *)&lbl_8009232C;
     fn_80057728();
@@ -454,9 +454,9 @@ void fn_80058680(void) {
     v2 = 0;
     if ((s32)lbl_8018B2A0[0] == 0) {
         v1 = 0;
-        v0 = (u32)&lbl_8018B2A4;
+        v0 = (uptr)&lbl_8018B2A4;
         v2 = 16384;
-        t1 = (u32)memset((void *)v0, v1, v2);
+        t1 = (uptr)memset((void *)v0, v1, v2);
         v0 = t1;
     }
     v3 = lbl_8018B2A0[0];
@@ -468,5 +468,5 @@ extern u32 fn_80058A20(u32);
 extern u32 lbl_80092340[];
 
 void fn_800586E4(void) {
-    fn_80058A20((u32)&lbl_80092340);
+    fn_80058A20((uptr)&lbl_80092340);
 }

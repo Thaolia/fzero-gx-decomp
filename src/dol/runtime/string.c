@@ -35,8 +35,8 @@ char *strcpy(char *dst, const char *src) {
     u32 w;
     u32 n;
 
-    if (((u32)dst & 3) == ((u32)src & 3)) {
-        n = (u32)src & 3;
+    if (((uptr)dst & 3) == ((uptr)src & 3)) {
+        n = (uptr)src & 3;
         if (n != 0) {
             if ((*d = *s) == 0) {
                 return dst;
@@ -131,7 +131,7 @@ int strcmp(const char *s1, const char *s2) {
     if (diff != 0)
         return diff;
 
-    if (((u32)right & 3) != (align = (u32)left & 3))
+    if (((uptr)right & 3) != (align = (uptr)left & 3))
         goto byte_loop; /* Keep the verified branch to byte_loop. */
 
     if (align != 0) {

@@ -362,14 +362,14 @@ u16 lbl_5_data_0[10] = { 0x2E4, 0x19A, 0x1F4, 0x1FE, 0x2DA, 0x140, 0x280, 0x3CA,
 
 /* fzgx:begin _prolog */
 void _prolog(void) {
-    u32 heap;
+    uptr heap;
 
-    sHeap0 = (u32)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF4);
-    sHeap1 = (u32)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF5);
+    sHeap0 = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF4);
+    sHeap1 = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF5);
     fn_1_3CF0(sHeap0, 2);
     fn_1_3CF0(sHeap1, 2);
-    sHeap2 = (u32)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF8);
-    heap = (u32)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF9);
+    sHeap2 = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF8);
+    heap = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF9);
     sHeap3 = heap;
     fn_1_3CF0(sHeap2, 2);
     fn_1_3CF0(sHeap3, 2);
@@ -380,9 +380,9 @@ void _prolog(void) {
     lbl_1_bss_970.unk_0 = 0;
     lbl_1_bss_970.unk_4 = 0;
     if (strcmp(lbl_1_bss_198[0], "TESTMODE") != 0) { lbl_1_bss_96A = 0x83; } else { lbl_1_bss_96A = 0x82; }
-    lbl_1_bss_7167C = (u32)fn_5_200;
-    lbl_1_bss_71680 = (u32)fn_5_220;
-    lbl_1_bss_71684 = (u32)fn_5_320;
+    lbl_1_bss_7167C = (uptr)fn_5_200;
+    lbl_1_bss_71680 = (uptr)fn_5_220;
+    lbl_1_bss_71684 = (uptr)fn_5_320;
     fn_1_A5AA0("fze.movie_module.rel", sRelInfo);
     if (lbl_1_bss_964 != 0xF) {
         fn_8006CE1C(0.0f);
@@ -512,8 +512,8 @@ void fn_5_320(void) {
 
     task = lbl_5_data_40;
     task += lbl_1_bss_962 - 129;
-    lbl_1_bss_71688 = (u32)task->main;
-    lbl_1_bss_7168C = (u32)task->disp;
+    lbl_1_bss_71688 = (uptr)task->main;
+    lbl_1_bss_7168C = (uptr)task->disp;
     task->init();
 }
 /* fzgx:end fn_5_320 */

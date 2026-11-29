@@ -267,7 +267,7 @@ void fn_12_118E8(McBiSrc *src, McDst *out, s32 cbp) {
         stride = blk->stride;
         blk++;
         if (cbp >= 0) {
-            if (((u32)d & 0x1F) == 0) {
+            if (((uptr)d & 0x1F) == 0) {
                 coef += 64;
                 for (j = 4; j != 0; j--) {
                     __dcbz(d, 0);
@@ -290,7 +290,7 @@ void fn_12_118E8(McBiSrc *src, McDst *out, s32 cbp) {
                     pred1 += 0x10;
                 }
             }
-        } else if (((u32)d & 0x1F) == 0) {
+        } else if (((uptr)d & 0x1F) == 0) {
             for (j = 4; j != 0; j--) {
                 __dcbz(d, 0);
                 sfxmc_avg_add_row0(coef, pred0, pred1, d);
@@ -360,7 +360,7 @@ u32 fn_12_11CE0(McSrc *src, McDst *out, s32 cbp) {
         if (cbp >= 0) {
             next_coef = coef + 64;
             n = stride / 8;
-            if (((u32)d & 0x1F) == 0) {
+            if (((uptr)d & 0x1F) == 0) {
                 __dcbz(d, 0);
                 f8 = ((f64 *)pred)[0];
                 f9 = ((f64 *)pred)[1];
@@ -417,7 +417,7 @@ u32 fn_12_11CE0(McSrc *src, McDst *out, s32 cbp) {
                 *(f64 *)(q2 + n * 8) = f11;
             }
             pred += 0x40;
-        } else if (((u32)d & 0x1F) == 0) {
+        } else if (((uptr)d & 0x1F) == 0) {
             for (j = 4; j != 0; j--) {
                 __dcbz(d, 0);
                 sfxmc_add_row0(coef, pred, d);
@@ -443,7 +443,7 @@ u32 fn_12_11CE0(McSrc *src, McDst *out, s32 cbp) {
         coef = next_coef;
         cbp <<= 1;
     }
-    return (u32)pred;
+    return (uptr)pred;
 }
 /* fzgx:end fn_12_11CE0 */
 
@@ -599,7 +599,7 @@ struct fn_12_120E4_MovieModule {
 
 #pragma opt_propagation off
 void fn_12_120E4(fn_12_120E4_MovieModule *module) {
-    u32 local[2];
+    uptr local[2];
     void *data = (u8 *)module + 0x234;
     MovieHeader *header = (MovieHeader *)((u8 *)module + 0x110);
     void *end = (u8 *)module + 0x2c0;
@@ -616,7 +616,7 @@ void fn_12_120E4(fn_12_120E4_MovieModule *module) {
 
     {
         u8 *p120 = (u8 *)module + 0x120;
-        fn_12_118E8( (McBiSrc *)(void *)(header), (McDst *)(void *)(p120), (s32)(void *)(module->unk_314));
+        fn_12_118E8( (McBiSrc *)(void *)(header), (McDst *)(void *)(p120), (sptr)(void *)(module->unk_314));
     }
 }
 #pragma opt_propagation reset
@@ -656,7 +656,7 @@ struct fn_12_121BC_MovieModule {
 
 #pragma opt_propagation off
 void fn_12_121BC(fn_12_121BC_MovieModule *module) {
-    u32 local[2];
+    uptr local[2];
     u8 *base = (u8 *)module + 0x110;
 
     u8 *p120;
@@ -706,7 +706,7 @@ struct MovieModule_u0 {
 
 
 void fn_12_12270(MovieModule_u0 *module) {
-    u32 local[2];
+    uptr local[2];
     u32 lab_t1;
     u8 *base;
 
@@ -743,7 +743,7 @@ void fn_12_12324(u8 *src, u32 *table, void *unused) {
         p = (u8 *)q[0];
         stride = q[1];
         q += 2;
-        if (((u32)p & 0x1F) == 0) {
+        if (((uptr)p & 0x1F) == 0) {
             for (i = 2; i != 0; i--) {
                 __dcbz(p, 0);
                 psq3_row(src, p);
@@ -910,21 +910,21 @@ void fn_12_12590(MovieCtx *m, u32 lab_unused0) {
 /* --- rel/movie_module/fn_12_12624.c --- */
 
 void fn_12_12624(void) {
-    lbl_12_bss_6968[0] = (u32)fn_12_DC78;
-    lbl_12_bss_6968[1] = (u32)fn_12_D55C;
-    lbl_12_bss_6968[2] = (u32)fn_12_D948;
-    lbl_12_bss_6968[3] = (u32)fn_12_D42C;
-    lbl_12_bss_6968[4] = (u32)fn_12_DC78;
-    lbl_12_bss_6968[5] = (u32)fn_12_D55C;
-    lbl_12_bss_6968[6] = (u32)fn_12_D948;
-    lbl_12_bss_6968[7] = (u32)fn_12_D948;
-    lbl_12_bss_6948[0] = (u32)fn_12_1FADC;
-    lbl_12_bss_6948[1] = (u32)fn_12_1F1AC;
-    lbl_12_bss_6948[2] = (u32)fn_12_1F61C;
-    lbl_12_bss_6948[3] = (u32)fn_12_1EF80;
-    lbl_12_bss_6948[4] = (u32)fn_12_1FADC;
-    lbl_12_bss_6948[5] = (u32)fn_12_1F1AC;
-    lbl_12_bss_6948[6] = (u32)fn_12_1F61C;
-    lbl_12_bss_6948[7] = (u32)fn_12_1F61C;
+    lbl_12_bss_6968[0] = (uptr)fn_12_DC78;
+    lbl_12_bss_6968[1] = (uptr)fn_12_D55C;
+    lbl_12_bss_6968[2] = (uptr)fn_12_D948;
+    lbl_12_bss_6968[3] = (uptr)fn_12_D42C;
+    lbl_12_bss_6968[4] = (uptr)fn_12_DC78;
+    lbl_12_bss_6968[5] = (uptr)fn_12_D55C;
+    lbl_12_bss_6968[6] = (uptr)fn_12_D948;
+    lbl_12_bss_6968[7] = (uptr)fn_12_D948;
+    lbl_12_bss_6948[0] = (uptr)fn_12_1FADC;
+    lbl_12_bss_6948[1] = (uptr)fn_12_1F1AC;
+    lbl_12_bss_6948[2] = (uptr)fn_12_1F61C;
+    lbl_12_bss_6948[3] = (uptr)fn_12_1EF80;
+    lbl_12_bss_6948[4] = (uptr)fn_12_1FADC;
+    lbl_12_bss_6948[5] = (uptr)fn_12_1F1AC;
+    lbl_12_bss_6948[6] = (uptr)fn_12_1F61C;
+    lbl_12_bss_6948[7] = (uptr)fn_12_1F61C;
 }
 /* fzgx:end fn_12_12624 */

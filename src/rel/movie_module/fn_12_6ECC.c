@@ -181,7 +181,7 @@ s32 fn_12_72F4(Obj *o) {
     u8 *flags;
     Obj * base;
 
-    flags = (u8 *)((u32)o + 0x78);
+    flags = (u8 *)((uptr)o + 0x78);
     req = &o->req;
     base = o;
     i = 0;

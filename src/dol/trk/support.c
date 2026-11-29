@@ -355,7 +355,7 @@ DSError fn_8008AB20(MessageBuffer *arg0, MessageBufferID *arg1, int arg2, int ar
     v4 = 1;
     *arg1 = -1;
     while (v1 != 0 && *arg1 == -1 && v2 == 0) {
-        MWTRACE(1, (u32)(((u8 *)fzgx_pool_strings_lbl_80095A78_0)));
+        MWTRACE(1, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_0)));
         v2 = fn_80088B00(arg0);
         if (v2 == 0) {
             if (arg4 != 0) v3 = 0;
@@ -372,9 +372,9 @@ receive:
                 v4 = 0;
                 v5 = TRKGetBuffer(v10);
                 fn_80089144(v5, 0);
-                fn_8008A764((u32)v5 + 16, v5->length);
+                fn_8008A764((uptr)v5 + 16, v5->length);
                 v6 = *(u8 *)((u8 *)v5 + 20);
-                MWTRACE(1, (u32)(((u8 *)fzgx_pool_strings_lbl_80095A78_18)), v6, v6);
+                MWTRACE(1, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_18)), v6, v6);
                 if (v6 < 128) {
                     fn_8008944C((u32)*arg1);
                     *arg1 = -1;
@@ -385,10 +385,10 @@ receive:
                 if (v5->length < 64) v4 = 1;
                 if (v2 == 0 && v4 == 0) {
                     v9 = *(u8 *)((u8 *)v5 + 24);
-                    MWTRACE(1, (u32)(((u8 *)fzgx_pool_strings_lbl_80095A78_40)), v9);
+                    MWTRACE(1, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_40)), v9);
                 }
                 if (v2 == 0 && v4 == 0 && ((s32)v6 != 128 || (s32)v9 != 0)) {
-                    MWTRACE(8, (u32)(((u8 *)fzgx_pool_strings_lbl_80095A78_54)), v6, v9);
+                    MWTRACE(8, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_54)), v6, v9);
                     v4 = 1;
                 }
                 if (v2 != 0 || v4 != 0) {

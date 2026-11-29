@@ -322,7 +322,7 @@ int fn_12_232DC(u8 *data, int size, MovieInfo *info) {
 {
     int offset;
         offset = entry - data;
-        data = (u8 *)(offset + (u32)data);
+        data = (u8 *)(offset + (uptr)data);
         b4 = entry[4];
         b6 = entry[6];
         offset++;
@@ -368,7 +368,7 @@ static inline int find_entry(u8 *data, s32 size, fn_12_23410_MovieState *st) {
     memcpy(lbl_12_bss_7250, data, (u32)n);
     p = lbl_12_bss_7250;
     while (n > 0) {
-        if (fn_12_215F4((u32)p, (u32)n, &arg)) {
+        if (fn_12_215F4((uptr)p, (u32)n, &arg)) {
             st->unk_0c = lbl_12_rodata_A18;
             st->unk_28 = p[7];
             st->unk_2c = (p[8] << 24) | (p[9] << 16) | (p[10] << 8) | p[11];
@@ -478,7 +478,7 @@ void fn_12_23700(u8 *data, s32 size, fn_12_23700_MovieState *state) {
         }
         {
             s32 skipped = packet - data;
-            data = (u8 *)(skipped + (u32)data);
+            data = (u8 *)(skipped + (uptr)data);
             size -= skipped + 1;
             data++;
         }
@@ -506,7 +506,7 @@ static inline void probe_buffer(u8 *data, int length, Sig_fn_12_2396C_MovieState
     u8 *cursor;
     int step;
     int tries;
-    state->unk_04 = (s32)lbl_12_rodata_B90;
+    state->unk_04 = (sptr)lbl_12_rodata_B90;
     size = length;
     cursor = data;
     tries = 0;
@@ -678,7 +678,7 @@ void fn_12_23E0C(void *arg0, void *arg1, fn_12_23E0C_MovieState *movie) {
     u8 state[8];
 
     fn_12_24970(state);
-    fn_12_23BFC( (u8 *)(void *)(arg0), (s32)(void *)(arg1), (fn_12_23BFC_MovieState *)(fn_12_23E0C_MovieState *)(movie));
+    fn_12_23BFC( (u8 *)(void *)(arg0), (sptr)(void *)(arg1), (fn_12_23BFC_MovieState *)(fn_12_23E0C_MovieState *)(movie));
     if (movie->unk_08 != 0 || movie->unk_0c != 0 || movie->unk_10 == -1) {
         movie->unk_00 = 1;
     }

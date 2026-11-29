@@ -385,7 +385,7 @@ void fn_80035110(void *dest, GXBool doClear) {
     GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
     GXWGFifo.s32 = (gx->cpDispStride);
     ;
-    newDest = (u32)dest & 0x3FFFFFFF;
+    newDest = (uptr)dest & 0x3FFFFFFF;
     {
         u32 reg;
         reg = 0;
@@ -471,7 +471,7 @@ void fn_8003526C(void *dest, GXBool doClear) {
     GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
     GXWGFifo.s32 = (gx->cpTexStride);
     ;
-    newDest = (u32)dest & 0x3FFFFFFF;
+    newDest = (uptr)dest & 0x3FFFFFFF;
     reg = 0;
     reg = (reg & ~(((1 << ((31 - 11 + 1))) - 1) << (31 - (11) - ((31 - 11 + 1)) + 1))) |
             ((newDest >> 5) << (31 - (11) - ((31 - 11 + 1)) + 1));

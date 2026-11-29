@@ -61,7 +61,7 @@ extern void fn_12_20184(void);
 /* --- rel/movie_module/fn_12_CAB4.c --- */
 
 s32 fn_12_CAB4(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     lbl_12_bss_5280 = arg0;
     v0 = arg0;
@@ -97,7 +97,7 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
 
     value = callback;
     if (index == 8 && callback == 0) {
-        value = (s32)fn_12_CBC4;
+        value = (sptr)fn_12_CBC4;
     }
     if (movie == 0) {
         manager = (MovieManager *)lbl_12_bss_528C;
@@ -111,7 +111,7 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
         }
         callbacks = (MovieCallback *)lbl_12_bss_528C;
     } else {
-        (((u32 *)&lbl_12_bss_5280))[0] = (u32)movie;
+        (((u32 *)&lbl_12_bss_5280))[0] = (uptr)movie;
         if (movie == 0) {
             result = -1;
         } else if (movie->state != 2) {
@@ -143,7 +143,7 @@ s32 fn_12_CBC8(u32 arg0) {
     u32 v0;
     s32 v1;
     s32 t0;
-    u32 movie;
+    uptr movie;
 
     movie = arg0;
     (((u32 *)&lbl_12_bss_5280))[0] = movie;
@@ -196,7 +196,7 @@ u32 fn_12_CCC4(u32 arg0) {
     struct fn_12_CCC4_lbl_12_bss_527C *p_lbl_12_bss_527C;
     u32 v3;
     u32 v6;
-    u32 v7;
+    uptr v7;
     s32 v8;
     v3 = (*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C)).unk_50;
     p_lbl_12_bss_6900 = (struct fn_12_CCC4_lbl_12_bss_6900 *)&lbl_12_bss_6900;
@@ -229,7 +229,7 @@ u32 fn_12_CCC4(u32 arg0) {
     *(u32 *)((u8 *)arg0 + 824) = (arg0 + 960);
     *(u32 *)((u8 *)arg0 + 696) = 0;
     *(u32 *)((u8 *)arg0 + 396) = 0;
-    fn_12_33364( (u32 *)(u32)((arg0 + 400)), (u32 *)((u32)&(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C))), 16);
+    fn_12_33364( (u32 *)(u32)((arg0 + 400)), (u32 *)((uptr)&(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C))), 16);
     fn_12_A774((arg0 + 544));
     fn_12_8B4C(arg0);
     v7 = (arg0 + 120);
@@ -266,8 +266,8 @@ u32 fn_12_CCC4(u32 arg0) {
     *(u32 *)((u8 *)arg0 + 4828) = 0;
     *(u32 *)((u8 *)arg0 + 4832) = 0;
     *(u32 *)((u8 *)arg0 + 4836) = 0;
-    *(u32 *)((u8 *)arg0 + 4840) = (u32)MPVABDEC_IntraBlock;
-    *(u32 *)((u8 *)arg0 + 4844) = (u32)MPVABDEC_NintraBlock;
+    *(u32 *)((u8 *)arg0 + 4840) = (uptr)MPVABDEC_IntraBlock;
+    *(u32 *)((u8 *)arg0 + 4844) = (uptr)MPVABDEC_NintraBlock;
     *(u32 *)((u8 *)arg0 + 4852) = *(u32 *)((u8 *)arg0 + 428);
     v8 = 0;
     do {
@@ -349,7 +349,7 @@ void *fn_12_CF2C(void) {
         return NULL;
     }
     movie_lc_clear(slot);
-    slot = (MovieSlot *)fn_12_CCC4((u32)slot);
+    slot = (MovieSlot *)fn_12_CCC4((uptr)slot);
     slot->unk_1300 = ((u32)fn_12_2017C());
     return slot;
 }

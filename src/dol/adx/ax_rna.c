@@ -468,7 +468,7 @@ static inline void axrna_transfer(AXRNAHandle *handle) {
         DCFlushRange(handle->input_chunks[channel].data, handle->input_chunks[channel].len);
         handle->transfer_pending[channel] = 1;
         ARQPostRequest(&handle->requests[channel], handle->request_owners[channel], 0, 1,
-                       (unsigned long)input_chunk.data, (unsigned long)buffer_chunk.data,
+                       (uptr)input_chunk.data, (uptr)buffer_chunk.data,
                        transfer_size, axrna_end_trans);
     }
 }
@@ -497,7 +497,7 @@ static inline void axrna_flash(AXRNAHandle *handle) {
         DCFlushRange(lbl_80190C7C, 0x1000);
         handle->flash_pending[channel] = 1;
         ARQPostRequest(&handle->requests[channel], handle->request_owners[channel], 0, 1,
-                       (unsigned long)lbl_80190C7C, (unsigned long)flash_chunk.data,
+                       (uptr)lbl_80190C7C, (uptr)flash_chunk.data,
                        transfer_size, axrna_end_flash);
     }
 }
@@ -592,7 +592,7 @@ void axrna_end_trans(unsigned long request_address) {
     entry = &((struct fn_8005ADBC_Entry *)(void *)axrna_obj)[(s32)(sign + index_bits) >> 1];
     slot = (((value & 1) ^ sign) - sign);
     slot4 = slot << 2;
-    state = (s32 *)(slot4 + (u32)((u8 *)entry + 0x60));
+    state = (s32 *)(slot4 + (uptr)((u8 *)entry + 0x60));
     if (*state == 1) {
         pair = (u8 *)entry + (slot << 3);
         entry->obj_30[slot]->vtable->fn(entry->obj_30[slot], 0, pair + 0x40);
@@ -672,7 +672,7 @@ void axrna_update_play(AXRNAHandle *handle) {
 typedef u32 (*fn_8005B010_Fn0)(u32, u32);
 
 u32 AXRNA_GetNumRoom(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
@@ -691,7 +691,7 @@ u32 AXRNA_GetNumRoom(u32 arg0) {
 typedef u32 (*fn_8005B068_Fn0)(u32, u32);
 
 s32 AXRNA_GetNumData(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
@@ -1371,7 +1371,7 @@ void AXRNA_Init(void) {
     if (axrna_init_cnt == 0) {
         fn_8005C120();
         memset(axrna_obj, 0, sizeof(axrna_obj));
-        lbl_80190C7C = (u8 *)(((unsigned long)lbl_80190C8C__fzgx_offset_80 + 31) & ~31UL);
+        lbl_80190C7C = (u8 *)(((uptr)lbl_80190C8C__fzgx_offset_80 + 31) & ~31UL);
     }
     axrna_init_cnt++;
 }

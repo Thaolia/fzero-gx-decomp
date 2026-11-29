@@ -927,7 +927,7 @@ void VISetNextFrameBuffer(void *fb) {
     BOOL enabled;
 
     enabled = OSDisableInterrupts();
-    HorVer.bufAddr = (u32)fb;
+    HorVer.bufAddr = (uptr)fb;
     FBSet = 1;
     setFbbRegs(&HorVer, &HorVer.tfbb, &HorVer.bfbb, &HorVer.rtfbb, &HorVer.rbfbb);
     OSRestoreInterrupts(enabled);

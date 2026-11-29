@@ -239,7 +239,7 @@ void Read(void *addr, u32 length, u32 offset, DVDLowCallback callback) {
     __DIRegs[2] = 0xa8000000;
     __DIRegs[3] = offset / 4;
     __DIRegs[4] = length;
-    __DIRegs[5] = (u32)addr;
+    __DIRegs[5] = (uptr)addr;
     __DIRegs[6] = length;
     lbl_801A685C = length;
     __DIRegs[7] = 3;
@@ -332,7 +332,7 @@ BOOL DVDLowReadDiskID(DVDDiskID *diskID, DVDLowCallback callback) {
     __DIRegs[2] = 0xa8000040;
     __DIRegs[3] = 0;
     __DIRegs[4] = sizeof(DVDDiskID);
-    __DIRegs[5] = (u32)diskID;
+    __DIRegs[5] = (uptr)diskID;
     __DIRegs[6] = sizeof(DVDDiskID);
     __DIRegs[7] = 3;
     SetTimeoutAlarm(((10) * ((u32)__OSBusClock / 4)));
@@ -362,7 +362,7 @@ BOOL DVDLowInquiry(DVDDriveInfo *info, DVDLowCallback callback) {
     Callback = callback;
     __DIRegs[2] = 0x12000000;
     __DIRegs[4] = sizeof(DVDDriveInfo);
-    __DIRegs[5] = (u32)info;
+    __DIRegs[5] = (uptr)info;
     __DIRegs[6] = sizeof(DVDDriveInfo);
     __DIRegs[7] = 3;
     SetTimeoutAlarm(((10) * ((u32)__OSBusClock / 4)));

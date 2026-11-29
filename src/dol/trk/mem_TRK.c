@@ -23,7 +23,7 @@ void TRK_fill_mem(void *dst, int val, size_t n) {
     v = (u8)val;
     ((u8 *)dst) = ((u8 *)dst) - 1;
     if (n >= 32) {
-        i = (~(u32)dst) & 3;
+        i = (~(uptr)dst) & 3;
         if (i) {
             n -= i;
             do {

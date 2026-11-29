@@ -501,7 +501,7 @@ void fn_1_F2F84(void) {
         *((u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 5 + 4) = loc_8.a[v3 + 14];
         result = fn_1_86810(v3);
         {
-            u32 v10 = (u32)p_lbl_1_bss_7EFD8->unk_40;
+            uptr v10 = (uptr)p_lbl_1_bss_7EFD8->unk_40;
             u32 v11 = (v3 + 0x10000) - 270;
             *(u8 *)(v10 + v11) = result;
         }
@@ -1049,8 +1049,8 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     u32 v2;
     u32 v3;
     u8 v8;
-    u32 v9;
-    u32 v28;
+    uptr v9;
+    uptr v28;
     u32 v12;
     u64 ghostOffset;
     struct { u8 a[0x14ac]; } loc_10;
@@ -1077,7 +1077,7 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     v3 = 0;
     v2 = 0;
     while (v2 < loc_10.a[9]) {
-    v9 = (u32)&((ReplayDriver_F3BC0 *)lbl_1_bss_7EFD8.unk_40)[v2];
+    v9 = (uptr)&((ReplayDriver_F3BC0 *)lbl_1_bss_7EFD8.unk_40)[v2];
     fn_1_F43F0(v0, loc_8, *(u8 *)(v9), 1, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, *(u8 *)(v9 + 1), 6, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, *(u8 *)(v9 + 4), 5, (0x90000 - 16384));
@@ -1117,7 +1117,7 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     fn_1_F43F0(v0, loc_8, lbl_1_bss_7EFD8.unk_8, 20, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, *(u16 *)((u8 *)lbl_1_bss_7EFD8.unk_40 + 0xFEF0), 8, (0x90000 - 16384));
     v2 = 0;
-    while (v2 < *(u16 *)((v28 = (u32)lbl_1_bss_7EFD8.unk_40) + 0xFEF0)) {
+    while (v2 < *(u16 *)((v28 = (uptr)lbl_1_bss_7EFD8.unk_40) + 0xFEF0)) {
     fn_1_F43F0(v0, loc_8, ((ReplayData_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->entries[v2].a, 14, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, ((ReplayData_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->entries[v2].e, 14, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, ((ReplayData_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->entries[v2].b, 4, (0x90000 - 16384));
@@ -1147,7 +1147,7 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     ((Obj_1_bss_7EFD8_At40 *)v28)->unk_A0 = ((Obj_1_bss_7EFD8_At40 *)v28)->unk_A2;
     fn_1_F43F0(v0, loc_8, lbl_1_bss_7EFD8.unk_40->unk_A0, 14, (0x90000 - 16384));
     v2 = 0;
-    while (v2 <= ((Obj_1_bss_7EFD8_At40 *)(v28 = (u32)lbl_1_bss_7EFD8.unk_40))->unk_A0) {
+    while (v2 <= ((Obj_1_bss_7EFD8_At40 *)(v28 = (uptr)lbl_1_bss_7EFD8.unk_40))->unk_A0) {
     fn_1_F43F0(v0, loc_8, ((ReplaySamples_F3BC0 *)v28)->samples[v2].a, 8, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, ((ReplaySamples_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->samples[v2].d, 8, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, ((ReplaySamples_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->samples[v2].e, 7, (0x90000 - 16384));
@@ -1157,7 +1157,7 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     fn_1_F43F0(v0, loc_8, ((ReplaySamples_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->samples[v2].c, 8, (0x90000 - 16384));
     v2++;
     }
-    fn_1_154CD0((u32)v0, ((((loc_8[0] + 7) >> 3) + 31) & ~0x1F));
+    fn_1_154CD0((uptr)v0, ((((loc_8[0] + 7) >> 3) + 31) & ~0x1F));
     fn_1_7899C();
 }
 /* fzgx:end fn_1_F3BC0 */

@@ -6062,10 +6062,10 @@ void fn_1_8E728(struct Unk_1_8E728 *p, u8 idx) {
               register; `(m >> (31 - i)) & 1` gives subfic/srw/clrlwi. No natural spelling is known (lanes FT, DVcar). */
         if ((__rlwnm(p->field_9c, ((idx + 1) & 31), 31, 31) != 0)) {
             for (i = 0; i < 5; i++) {
-                u32 v0 = p->field_e4[i];
+                uptr v0 = p->field_e4[i];
                 u32 v1 = p->field_f8[i][idx];
                 if (v0 != 0 && v1 != 0) {
-                    fn_800713E0((u32)((struct Sig_fn_800713E0_fn_800713E0_Arg0 *)v0), v1);
+                    fn_800713E0((uptr)((struct Sig_fn_800713E0_fn_800713E0_Arg0 *)v0), v1);
                 }
             }
             p->field_98 = idx;
@@ -6235,7 +6235,7 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
 
         car->unk_208[k] = part;
     }
-    fn_1_95950((u32)car);
+    fn_1_95950((uptr)car);
     if (lbl_1_bss_960 == 14 && mask == 0x10000000) {
         sprintf(buf, "%s_win.mta", name);
     } else {
@@ -6318,8 +6318,8 @@ void fn_1_8F198(Fn1_8F198_Object *obj, s32 idx, u32 mask, u32 mask2) {
     s32 j;
     u32 size;
     char *name;
-    u32 src;
-    u32 dst;
+    uptr src;
+    uptr dst;
     u32 orig;
     u32 total;
 
@@ -7465,7 +7465,7 @@ void fn_1_913FC(Fn1913FCCar *car) {
     fn_1_A8EB0(1, 0xA);
     if (keep) {
         if (0.0f == lbl_1_data_27920->unk_6C) {
-            fn_1_95238((u32)car, (void *)lbl_1_data_27920);
+            fn_1_95238((uptr)car, (void *)lbl_1_data_27920);
         } else {
             fn_1_9550C((void *)car, (void *)lbl_1_data_27920);
         }
@@ -7715,7 +7715,7 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
                 } else {
                     p = model->unk_8 + part->unk_8[k] * 0x18C;
                 }
-                *o = (u32)(p + 0x88);
+                *o = (uptr)(p + 0x88);
             }
         } else if (node->unk_4 & 0xC) {
             fn_80077A20(node, 0);
@@ -7907,7 +7907,7 @@ void fn_1_934CC(CarObject *arg0, EventObject *arg1, char *name) {
             }
             *(u16 *)((u8 *)target + 0xa) = (u16)value;
         }
-        fn_1_93734( (void *)((u32)(CarObject *)(arg0)), (void *)((fn_1_41418(arg1->field_c, result & 0xffff))));
+        fn_1_93734( (void *)((uptr)(CarObject *)(arg0)), (void *)((fn_1_41418(arg1->field_c, result & 0xffff))));
     }
     fn_1_4270C(arg1->field_8, 0, result & 0xffff);
     *(u16 *)arg1 = (u16)result;
@@ -8318,10 +8318,10 @@ void fn_1_95210(void *arg0) {
 static inline void fn_1_95238_setPart(u32 arg0, u16 id) {
     s32 v7;
     void *v9;
-    u32 mtx;
+    uptr mtx;
     f32 z;
     f32 x;
-    u32 node;
+    uptr node;
 
     node = *(u32 *)((u8 *)arg0 + 0x1c);
     lbl_8006DAEC();
@@ -8332,7 +8332,7 @@ static inline void fn_1_95238_setPart(u32 arg0, u16 id) {
     mathutil_mtxA_rotate_x(*(s16 *)((u8 *)arg0 + 0xa2));
     lbl_8006E14C(*(f32 *)((u8 *)arg0 + 0xb8));
     lbl_8006DFC4((void *)((*(u32 *)((u8 *)*(u32 *)(arg0 + 0x150) + 8) + 0x88)));
-    mtx = (u32)lbl_801A6D00;
+    mtx = (uptr)lbl_801A6D00;
     x = *(f32 *)(mtx + 12);
     z = *(f32 *)(mtx + 44);
     lbl_8006DB30();
@@ -8518,14 +8518,14 @@ void fn_1_95950(u32 arg0) {
     u32 *v0;
     u32 v2;
     u32 v9;
-    u32 v16;
+    uptr v16;
     u32 v1;
     u32 v18;
-    u32 v3;
+    uptr v3;
     s32 special;
     s32 v4;
     u32 mask;
-    u32 name;
+    uptr name;
     struct { u32 a[16]; } loc_8;
     v0 = (u32 *)(lbl_1_data_20D1C);
     v1 = *(u32 *)(arg0 + 0x94);
@@ -8533,7 +8533,7 @@ void fn_1_95950(u32 arg0) {
     fn_1_12AB38("motion");
     sprintf((char *)&loc_8, "%s.skl", v2);
     fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x14c));
-    *(u32 *)((u8 *)arg0 + 0x150) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x14c) * 0x18c + 0x70, "rob.c", 0xae0));
+    *(u32 *)((u8 *)arg0 + 0x150) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x14c) * 0x18c + 0x70, "rob.c", 0xae0));
     v3 = *(u32 *)(arg0 + 0x150);
     fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(arg0 + 0x14c));
     v4 = *(s32 *)(arg0 + 0x88);
@@ -8542,13 +8542,13 @@ void fn_1_95950(u32 arg0) {
     if ((v1 & mask) && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x40000000)) {
         sprintf((char *)&loc_8, "%s_handr.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x16c))) {
-            *(u32 *)((u8 *)arg0 + 0x170) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x16c) * 0x18c + 0x70, "rob.c", 0xaef));
+            *(u32 *)((u8 *)arg0 + 0x170) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x16c) * 0x18c + 0x70, "rob.c", 0xaef));
             v3 = *(u32 *)(arg0 + 0x170);
             fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(arg0 + 0x16c));
         }
         sprintf((char *)&loc_8, "%s_handl.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x18c))) {
-            *(u32 *)((u8 *)arg0 + 0x190) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x18c) * 0x18c + 0x70, "rob.c", 0xaf6));
+            *(u32 *)((u8 *)arg0 + 0x190) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x18c) * 0x18c + 0x70, "rob.c", 0xaf6));
             v3 = *(u32 *)(arg0 + 0x190);
             fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(arg0 + 0x18c));
             fn_1_426AC((Sig_fn_1_426AC_Fn1426ACObject *)*(u32 *)(arg0 + 0x190), lbl_1_data_26CC8);
@@ -8560,7 +8560,7 @@ void fn_1_95950(u32 arg0) {
     if (v9 && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x20000000)) {
         sprintf((char *)&loc_8, "%s_face.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x1ac))) {
-            *(u32 *)((u8 *)arg0 + 0x1b0) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x1ac) * 0x18c + 0x70, "rob.c", 0xb03));
+            *(u32 *)((u8 *)arg0 + 0x1b0) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x1ac) * 0x18c + 0x70, "rob.c", 0xb03));
             v3 = *(u32 *)(arg0 + 0x1b0);
             fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(arg0 + 0x1ac));
         }
@@ -8568,7 +8568,7 @@ void fn_1_95950(u32 arg0) {
     if (v9 && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x10000000)) {
         sprintf((char *)&loc_8, "%s_lip.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x1cc))) {
-            *(u32 *)((u8 *)arg0 + 0x1d0) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x1cc) * 0x18c + 0x70, "rob.c", 0xb0d));
+            *(u32 *)((u8 *)arg0 + 0x1d0) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x1cc) * 0x18c + 0x70, "rob.c", 0xb0d));
             v3 = *(u32 *)(arg0 + 0x1d0);
             fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(arg0 + 0x1cc));
         }
@@ -8576,7 +8576,7 @@ void fn_1_95950(u32 arg0) {
     if (v9 && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x8000000)) {
         sprintf((char *)&loc_8, "%s_eye.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x1ec))) {
-            *(u32 *)((u8 *)arg0 + 0x1f0) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x1ec) * 0x18c + 0x70, "rob.c", 0xb17));
+            *(u32 *)((u8 *)arg0 + 0x1f0) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)arg0 + 0x1ec) * 0x18c + 0x70, "rob.c", 0xb17));
             v3 = *(u32 *)(arg0 + 0x1f0);
             fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(arg0 + 0x1ec));
         }
@@ -8591,12 +8591,12 @@ void fn_1_95950(u32 arg0) {
             } else if (v4 == 34 && *(s32 *)(arg0 + 0x8c) == 1 && lbl_1_bss_960 == 14) {
                 if (v18 - 1 > 3 && fn_15_5864() == 4) continue;
             } else if (v4 == 19 && *(s32 *)(arg0 + 0x8c) == 2 && lbl_1_bss_960 == 1 && p_lbl_1_bss_8B3A0->unk_4 == 4) continue;
-            name = (u32)findPart(*(u32 *)(arg0 + 0x88), v18);
+            name = (uptr)findPart(*(u32 *)(arg0 + 0x88), v18);
             sprintf((char *)&loc_8, "%s.skl", name);
             if (strcmp((char *)&loc_8, "san_board.skl") == 0 || strcmp((char *)&loc_8, "gen_board.skl") == 0 || strcmp((char *)&loc_8, "goma_board.skl") == 0) {
                 *(u32 *)((u8 *)v16 + 0x210) = 0;
             } else if (strcmp((char *)&loc_8, ".skl") != 0 && fn_1_12A9BC(&loc_8, (void *)(v16 + 0x20c))) {
-                *(u32 *)((u8 *)v16 + 0x210) = ((u32)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)v16 + 0x20c) * 0x18c + 0x70, "rob.c", 0xb30));
+                *(u32 *)((u8 *)v16 + 0x210) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(u32 *)((u8 *)v16 + 0x20c) * 0x18c + 0x70, "rob.c", 0xb30));
                 v3 = *(u32 *)(v16 + 0x210);
                 fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(u32 *)(v16 + 0x20c));
             }
@@ -8718,7 +8718,7 @@ void fn_1_96130(void *arg0) {
 
 void fn_1_9617C(CarResourceState *car, void *resource) {
     fn_1_12AB38((void *)"motion");
-    if (fn_1_12A8A4( (void *)((u32)(resource)), (void *)&car->unk_0C) != 0) {
+    if (fn_1_12A8A4( (void *)((uptr)(resource)), (void *)&car->unk_0C) != 0) {
         fn_1_41328(car->unk_0C);
         fn_1_426E4(car->unk_08, car->unk_0C);
     }
@@ -8785,7 +8785,7 @@ void fn_1_96230(Fn196230Obj *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
                 fn_1_12AB38("chara");
                 file = ((void *)fn_1_12AC00((void *)buf));
                 obj->files[i][j] = file;
-                ok[i][j] = ((u32)file | -(u32)file) >> 31;
+                ok[i][j] = ((uptr)file | -(uptr)file) >> 31;
                 fn_1_12AB38("..");
             }
             if (ok[i][j] == 0) {
@@ -8805,7 +8805,7 @@ void fn_1_96230(Fn196230Obj *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
                     fn_1_12AB38("chara");
                     file = ((void *)fn_1_12AC00((void *)buf));
                     obj->files[i][j] = file;
-                    ok[i][j] = ((u32)file | -(u32)file) >> 31;
+                    ok[i][j] = ((uptr)file | -(uptr)file) >> 31;
                     fn_1_12AB38("..");
                 }
             }
@@ -8825,7 +8825,7 @@ void fn_1_96230(Fn196230Obj *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
                         fn_1_12A2B8(0);
                     }
                     fn_1_12AB38("chara");
-                    obj->handles[i] = ((u32)fn_1_12ADA0((void *)buf, (void *)obj->files[i][j]));
+                    obj->handles[i] = ((uptr)fn_1_12ADA0((void *)buf, (void *)obj->files[i][j]));
                     fn_1_12AB38("..");
                 }
                 break;
@@ -8864,13 +8864,13 @@ static void rob_load_coin_models(char *buf, char *name) {
     sprintf(buf, "%s.gma", name);
 }
 void fn_1_96630(Fn196630Object *object, void *arg1, void *arg2) {
-    fn_1_96230((void *)object, (s32)object->value_88, (u32)arg1, (u32)arg2, 0);
+    fn_1_96230((void *)object, (sptr)object->value_88, (uptr)arg1, (uptr)arg2, 0);
 }
 /* fzgx:end fn_1_96630 */
 
 /* fzgx:begin fn_1_96664 */
 void fn_1_96664(void *arg0, void *arg1, void *arg2) {
-    fn_1_96230((void *)0, (s32)arg0, (u32)arg1, (u32)arg2, 1);
+    fn_1_96230((void *)0, (sptr)arg0, (uptr)arg1, (uptr)arg2, 1);
 }
 /* fzgx:end fn_1_96664 */
 
@@ -9310,7 +9310,7 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
         } else {
             sprintf(path, "snd/ahx/%s.ahx", arg0->name);
         }
-        fn_8004D18C((ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_4, (u32)path);
+        fn_8004D18C((ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_4, (uptr)path);
         arg0->start = 0;
         arg0->kind = arg0->prevKind = arg0->track[arg0->index].kind;
         arg0->count = 0;
@@ -9351,7 +9351,7 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
             blendIn.a[2] = 0xFFFF;
             blendIn.a[3] = rate;
             blendIn.a[1] = rate;
-            fn_1_4270C(arg0->obj, (s32)&blendIn, arg0->motion = id);
+            fn_1_4270C(arg0->obj, (sptr)&blendIn, arg0->motion = id);
             fn_1_42E74(arg0->obj);
         }
         id = fn_1_41488(arg0->obj->names, lbl_1_data_26DC0[arg0->kind]);
@@ -9363,16 +9363,16 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
         current.a[3] = rate;
         current.a[1] = rate;
         if (arg0->blend <= 0.0f) {
-            fn_1_4270C(arg0->obj, (s32)&current, arg0->motion = id);
+            fn_1_4270C(arg0->obj, (sptr)&current, arg0->motion = id);
         } else {
-            fn_1_42AD0(arg0->obj, (s32)&current, arg0->motion = id, 100, 84);
+            fn_1_42AD0(arg0->obj, (sptr)&current, arg0->motion = id, 100, 84);
         }
         if (arg0->unk_1B0 != NULL && arg0->unk_1B4 != NULL) {
             rate = 100.0f * arg0->volume;
             sub.a[2] = 0xFFFF;
             sub.a[3] = rate;
             sub.a[1] = rate;
-            fn_1_4270C(arg0->unk_1B0, (s32)&sub, arg0->unk_1A8);
+            fn_1_4270C(arg0->unk_1B0, (sptr)&sub, arg0->unk_1A8);
         }
     }
 }
@@ -9548,7 +9548,7 @@ u8 fn_1_97F80(Fn197F80Object *rob, const char *name) {
         return 1;
     }
 
-    fn_1_12A2D0((s32)rob->unk_4A4);
+    fn_1_12A2D0((sptr)rob->unk_4A4);
     fn_1_12A2B8(1);
     fn_1_12AB38((void *)((const char *)("lip/")));
     if (((int)fn_1_12A8A4((void *)path, (void *)&resource)) == 0) {

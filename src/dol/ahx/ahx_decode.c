@@ -117,7 +117,7 @@ void fn_80050698(AhxBits *arg0, AhxStreamInfo *arg1, void *arg2, void *arg3, s32
     u32 v0;
     void *v4;
     s32 v14;
-    u32 v16;
+    uptr v16;
     f32 v17, v18, v19;
     u32 v22;
     s32 v26;
@@ -599,8 +599,8 @@ AhxDecoder *fn_800517C0(AhxDecoder *obj, u32 size) {
         return 0;
     }
 
-    entry->samples = (f32 *)(((u32)entry + 0x23) & ~31);
-    if ((u32)entry->samples & 0x1f) {
+    entry->samples = (f32 *)(((uptr)entry + 0x23) & ~31);
+    if ((uptr)entry->samples & 0x1f) {
         for (;;) {
         }
     }

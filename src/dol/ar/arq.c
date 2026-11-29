@@ -95,11 +95,11 @@ static inline void __ARQPopTaskQueueHi(void) {
 
 void __ARQInterruptServiceRoutine(void) {
     if (lbl_801A6A18) {
-        (*lbl_801A6A18)((u32)lbl_801A6A10);
+        (*lbl_801A6A18)((uptr)lbl_801A6A10);
         lbl_801A6A10 = 0;
         lbl_801A6A18 = 0;
     } else if (lbl_801A6A1C) {
-        (*lbl_801A6A1C)((u32)lbl_801A6A14);
+        (*lbl_801A6A1C)((uptr)lbl_801A6A14);
         lbl_801A6A14 = 0;
         lbl_801A6A1C = 0;
     }

@@ -260,14 +260,14 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     s32 width;
     u32 i2;
     s32 x;
-    s32 rawHeight;
+    sptr rawHeight;
     u32 a;
     u32 b;
     s32 y;
-    s32 height;
+    sptr height;
     s32 row;
-    s32 src;
-    s32 top;
+    sptr src;
+    sptr top;
     s32 bottom;
     /* WARNING: compiler-diff device, not original code: one-field carriers skip/stride/stride4; plain s32 skip 56 diff lines, stride 68, stride4 78 (dropping the dead zero initialisers as well 56/72/74; dropping only the initialisers 18) */
     struct { s32 value; } skip;
@@ -290,12 +290,12 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     height = rawWidth / 4;
     width = height;
     rawSkip = dest->pitch - rawWidth;
-    top = (u32)dest->data;
+    top = (uptr)dest->data;
     rawHeight = dest->height;
-    src = (u32)source->data;
+    src = (uptr)source->data;
     rawHeight /= 4;
     dest = (MovieDst *)rawHeight;
-    height = (s32)dest;
+    height = (sptr)dest;
     bottom = top + 32;
     stride.value = b & ~3;
     stride4.value = (b << 2) & ~15;
@@ -382,21 +382,21 @@ u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destinat
             v1 |= (u32)(table)[((y) += 4)[-1] & 0xFF] << 8;
             (output)[0] &= v0 | 0x00FF00FF;
             (output)[1] &= v1 | 0x00FF00FF;
-            row2 += (u32)(y + 4) - 4;
+            row2 += (uptr)(y + 4) - 4;
             v0 = (((u32)(table)[(row2)[0] & 0xFF] & 0xFF) << 24);
             v0 |= (u32)(table)[(row2)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(row2)[2] & 0xFF] & 0xFF) << 24);
             v1 |= (u32)(table)[((row2) += 4)[-1] & 0xFF] << 8;
             (output + 2)[0] &= v0 | 0x00FF00FF;
             (output + 2)[1] &= v1 | 0x00FF00FF;
-            row3 += (u32)(row2 + 4) - 4;
+            row3 += (uptr)(row2 + 4) - 4;
             v0 = (((u32)(table)[(row3)[0] & 0xFF] & 0xFF) << 24);
             v0 |= (u32)(table)[(row3)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(row3)[2] & 0xFF] & 0xFF) << 24);
             v1 |= (u32)(table)[((row3) += 4)[-1] & 0xFF] << 8;
             (output + 4)[0] &= v0 | 0x00FF00FF;
             (output + 4)[1] &= v1 | 0x00FF00FF;
-            row4 += (u32)(row3 + 4) - 4;
+            row4 += (uptr)(row3 + 4) - 4;
             v0 = (((u32)(table)[(row4)[0] & 0xFF] & 0xFF) << 24);
             v0 |= (u32)(table)[(row4)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(row4)[2] & 0xFF] & 0xFF) << 24);
@@ -404,7 +404,7 @@ u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destinat
             (output + 6)[0] &= v0 | 0x00FF00FF;
             (output + 6)[1] &= v1 | 0x00FF00FF;
             row3 = (u8 *)(y_stride - 4);
-            row3 += (u32)(row4 + 4) - 4;
+            row3 += (uptr)(row4 + 4) - 4;
             y = row3 - rewind + 4;
             output += 16;
         }
@@ -430,7 +430,7 @@ void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destina
     u32 *output = (u32 *)destination->data;
     u32 *y = (u32 *)source->y;
     u32 pixels;
-    u32 low = 0;
+    uptr low = 0;
     for (block_y = 0; block_y < height_in_blocks; block_y++) {
         for (block_x = 0; block_x < width_in_blocks; block_x++) {
             pixels = *y;
@@ -457,9 +457,9 @@ void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destina
                 (((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF;
             (output + 6)[1] &= (low) | 0x00FF00FF;
             y -= y_step * 4;
-            low = (u32)y + 4;
+            low = (uptr)y + 4;
             y = (u32 *)low;
-            low = (u32)output + 64;
+            low = (uptr)output + 64;
             output = (u32 *)low;
         }
         y += y_step * 3;
@@ -510,7 +510,7 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
     blocks_across = width / 4;
     y0 = planes.y;
     chroma_base = planes.cb;
-    y1 = (u8 *)planes.y + ((((unsigned long)chroma_base - (unsigned long)planes.y) >> 1) & ~3UL);
+    y1 = (u8 *)planes.y + ((((uptr)chroma_base - (uptr)planes.y) >> 1) & ~3UL);
     cb = chroma_base;
     cr = planes.cr;
     output0 = destination;
@@ -520,9 +520,9 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
     c_step = planes.cb_pitch & ~1;
     y_rewind = y_step * 2;
     for (block_y = 0; block_y < blocks_down; block_y++) {
-        u16 *cr_next = (u16 *)(c_step + (u32)cr);
+        u16 *cr_next = (u16 *)(c_step + (uptr)cr);
         s32 block_x;
-        cb_next = (u16 *)(c_step + (u32)cb);
+        cb_next = (u16 *)(c_step + (uptr)cb);
         for (block_x = 0; block_x < blocks_across; block_x++) {
             if (block_x >= 0 && block_x < blocks_across) {
                 u32 first_luma = *(u32 *)y1;

@@ -774,8 +774,8 @@ typedef struct fn_12_3530C_MovieModuleState {
 
 
 void fn_12_3530C(fn_12_3530C_MovieModuleState *self) {
-    u32 output[2];
-    u32 input[2];
+    uptr output[2];
+    uptr input[2];
     void *resource;
 
     if (self->movie_data != 0) {
@@ -989,12 +989,12 @@ extern u32 fn_12_8D4(u32);
 extern u32 lbl_12_rodata_1934;
 
 u32 fn_12_35694(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0, t1, t2;
     t0 = fn_12_3A36C(arg0);
     v0 = t0;
     if ((s32)t0 == 0) {
-    v0 = (u32)&lbl_12_rodata_1934;
+    v0 = (uptr)&lbl_12_rodata_1934;
     t1 = MWSFSVM_Error((u32)v0);
     v0 = t1;
     v0 = 0;
@@ -1059,7 +1059,7 @@ void fn_12_357BC(fn_12_357BC_MovieModuleState *self, void *arg, void *value) {
     } else {
         movie = self->value_a8;
         fn_12_35B08( (MovieContext*)(fn_12_357BC_MovieModuleState *)(self), (MovieData*)(void *)(arg), local);
-        fn_12_D38( (u32)(void *)(movie), (u32)(void *)(local), (u32)(void *)(value));
+        fn_12_D38( (uptr)(void *)(movie), (uptr)(void *)(local), (uptr)(void *)(value));
     }
 }
 /* fzgx:end fn_12_357BC */
@@ -1280,8 +1280,8 @@ static inline s32 movie_chroma_position(s32 value) {
 }
 
 void fn_12_35B08(u32 input0, u32 arg1, u32 input2) {
-    u32 arg2 = input2;
-    u32 arg0 = input0;
+    uptr arg2 = input2;
+    uptr arg0 = input0;
     u32 v0;
     u32 width;
     u32 height;
@@ -1390,7 +1390,7 @@ extern u32 fn_12_341C(void);
 
 u32 fn_12_35E04(void) {
     fn_12_341C();
-    return fn_12_33BC((u32)fn_12_35DDC, 0);
+    return fn_12_33BC((uptr)fn_12_35DDC, 0);
 }
 
 /* --- rel/movie_module/fn_12_35E34.c --- */

@@ -105,8 +105,8 @@ void __OSReboot(u16 resetCode, u32 bootDol) {
     UNK_817FFFFC = 0;
     UNK_817FFFF8 = 0;
     OS_REBOOT_BOOL = 1;
-    BOOT_REGION_START = (u32)lbl_801A67C0;
-    BOOT_REGION_END = (u32)lbl_801A67C4;
+    BOOT_REGION_START = (uptr)lbl_801A67C0;
+    BOOT_REGION_END = (uptr)lbl_801A67C4;
     OSClearContext(&exceptionContext);
     OSSetCurrentContext(&exceptionContext);
     DVDInit();

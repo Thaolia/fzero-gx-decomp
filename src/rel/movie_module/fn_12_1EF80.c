@@ -107,7 +107,7 @@ void fn_12_1F1AC(MPVMCContext *context) {
     u32 a3, w0, a0, w1, a1, w2, a2, w3, v0, v1, v2, v3, v4;
     u32 m1 = 0xFEFEFEFE;
     u32 m2 = 0x01010101;
-    switch ((u32)s & 3) {
+    switch ((uptr)s & 3) {
     case 0:
         for (i = 0; i < 16; i++) {
             __dcbt((void *)s, stride);
@@ -229,7 +229,7 @@ void fn_12_1F61C(MPVMCContext *context) {
     output = (u32 *)context->destination;
     stride = context->reference_stride;
     __dcbt((void *)reference1, 0);
-    switch ((unsigned long)reference0 & 3) {
+    switch ((uptr)reference0 & 3) {
     case 0:
         for (row = 0; row < 16; row++) {
             __dcbt((void *)reference1, stride);
@@ -380,7 +380,7 @@ void fn_12_1F61C(MPVMCContext *context) {
 void fn_12_1FADC(MPVMCContext *context) {
     const u8 *s = context->reference0;
     __dcbt((void *)s, 0);
-    switch ((u32)s & 7) {
+    switch ((uptr)s & 7) {
     case 0: {
         s32 stride = context->reference_stride;
         double *d = (double *)context->destination;

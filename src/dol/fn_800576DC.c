@@ -156,14 +156,14 @@ void fn_800576DC(void) {
 }
 
 u32 fn_80057728(void) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 t0;
     if ((s32)lbl_8018AE10[0] == 0) {
         t0 = OSDisableInterrupts();
         lbl_8018AE14[0] = t0;
     }
-    v0 = (u32)&lbl_8018AE10;
+    v0 = (uptr)&lbl_8018AE10;
     v1 = *(u32 *)(v0);
     *(u32 *)((u8 *)v0 + 0) = (v1 + 1);
     return v1;

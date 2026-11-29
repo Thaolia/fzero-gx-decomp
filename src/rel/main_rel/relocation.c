@@ -29,14 +29,14 @@ typedef struct Fn1A5C98Object {
 } Fn1A5C98Object;
 
 void fn_1_A5C98(Fn1A5C98Object *self) {
-    u32 v1;
+    uptr v1;
     if (self->unk0 != 0) {
         ((Fn1A5C98Object *)self->unk0)->unk38(self->unk0);
         OSUnlink(self->unk0);
 
-        v1 = (u32)lbl_1_bss_6F5C4;
+        v1 = (uptr)lbl_1_bss_6F5C4;
         v1 = (v1 + (lbl_1_bss_6F5C0 << 2));
-        if (*(u32 *)(v1 - 4) != (u32)self) {
+        if (*(u32 *)(v1 - 4) != (uptr)self) {
             OSPanic((*(u8 (*)[84])&lbl_1_data_34140), 0x78, (*(char (*)[31])&lbl_1_data_34194));
         }
 

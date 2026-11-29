@@ -162,7 +162,7 @@ static inline void gcci_update_transfer(GcCiObject *handle) {
         handle->sector_position += handle->request_sectors;
         if (handle->sector_position * handle->sector_length > handle->file_size) {
             nbyte = handle->sector_position * handle->sector_length - handle->file_size;
-            fill = (unsigned char *)((u32)handle->transfer_buffer + handle->transfer_length - nbyte);
+            fill = (unsigned char *)((uptr)handle->transfer_buffer + handle->transfer_length - nbyte);
             memset(fill, 0, nbyte);
             DCStoreRange(fill, nbyte);
         }
@@ -279,13 +279,13 @@ void fn_800555C0(s32 result, DVDFileInfo *file_info) {
 
 typedef u32 (*fn_800555C4_Fn0)(u32, u32, u32);
 u32 fn_800555C4(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-    if (((u32)lbl_801878C8) != 0) {
-    v0 = ((u32)lbl_801878C4);
-    t0 = ((fn_800555C4_Fn0)((u32)lbl_801878C8))(v0, (u32)&lbl_80091F7C, 0);
+    if (((uptr)lbl_801878C8) != 0) {
+    v0 = ((uptr)lbl_801878C4);
+    t0 = ((fn_800555C4_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091F7C, 0);
     v0 = t0;
     }
     v0 = 0;
@@ -298,7 +298,7 @@ u32 fn_800555C4(u32 arg0) {
 typedef u32 (*fn_80055624_Fn0)(u32, u32, u32);
 typedef u32 (*fn_80055624_Fn1)(u32, u32, u32);
 void fn_80055624(u32 arg0, u32 arg1) {
-    u32 v0;
+    uptr v0;
     s32 v1;
     u32 v4;
     u32 v5;
@@ -306,17 +306,17 @@ void fn_80055624(u32 arg0, u32 arg1) {
 
     v0 = arg0;
     if (arg0 == 0) {
-        if (((u32)lbl_801878C8) != 0) {
-            v0 = ((u32)lbl_801878C4);
-            t0 = ((fn_80055624_Fn0)((u32)lbl_801878C8))(v0, (u32)&lbl_80091F94, 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            v0 = ((uptr)lbl_801878C4);
+            t0 = ((fn_80055624_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091F94, 0);
             v0 = t0;
         }
     } else {
         v1 = *(s32 *)(v0 + 16);
         if ((v1 % 32) != 0) {
-            if (((u32)lbl_801878C8) != 0) {
-                v0 = ((u32)lbl_801878C4);
-                t0 = ((fn_80055624_Fn1)((u32)lbl_801878C8))(v0, (u32)&lbl_80091FAC, 0);
+            if (((uptr)lbl_801878C8) != 0) {
+                v0 = ((uptr)lbl_801878C4);
+                t0 = ((fn_80055624_Fn1)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091FAC, 0);
                 v0 = t0;
             }
         } else {
@@ -332,13 +332,13 @@ void fn_80055624(u32 arg0, u32 arg1) {
 
 typedef u32 (*fn_80055708_Fn0)(u32, u32, u32);
 u32 fn_80055708(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-        if (((u32)lbl_801878C8) != 0) {
-            v0 = ((u32)lbl_801878C4);
-            t0 = ((fn_80055708_Fn0)((u32)lbl_801878C8))(v0, (u32)&lbl_80091FC8, 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            v0 = ((uptr)lbl_801878C4);
+            t0 = ((fn_80055708_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091FC8, 0);
             v0 = t0;
         }
         v0 = 0;
@@ -351,9 +351,9 @@ u32 fn_80055708(u32 arg0) {
 typedef u32 (*fn_80055768_Fn0)(u32, u32, u32);
 s32 fn_80055768(u32 arg0) {
     if (arg0 == 0) {
-        if (((u32)lbl_801878C8) != 0) {
-            ((fn_80055768_Fn0)((u32)lbl_801878C8))(
-                ((u32)lbl_801878C4), (u32)&lbl_80091F7C, 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            ((fn_80055768_Fn0)((uptr)lbl_801878C8))(
+                ((uptr)lbl_801878C4), (uptr)&lbl_80091F7C, 0);
         }
         return 0;
     }
@@ -471,13 +471,13 @@ int fn_8005596C(void *object, int sectors, void *buffer) {
 
 typedef u32 (*fn_80055D94_Fn0)(u32, u32, u32);
 u32 fn_80055D94(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-        if (((u32)lbl_801878C8) != 0) {
-            v0 = ((u32)lbl_801878C4);
-            t0 = ((fn_80055D94_Fn0)((u32)lbl_801878C8))(v0, (u32)&lbl_80091F7C, 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            v0 = ((uptr)lbl_801878C4);
+            t0 = ((fn_80055D94_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091F7C, 0);
             v0 = t0;
         }
         v0 = 0;
@@ -500,8 +500,8 @@ u32 fn_80055DF4(Fn80055DF4_Obj *arg0, s32 arg1, s32 arg2) {
     s32 max_value;
 
     if (arg0 == 0) {
-        if (((u32)lbl_801878C8) != 0) {
-            ((fn_80055DF4_Fn0)((u32)lbl_801878C8))(((u32)lbl_801878C4), (u32)&lbl_80091F7C, 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            ((fn_80055DF4_Fn0)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)&lbl_80091F7C, 0);
         }
         return 0;
     }
@@ -590,8 +590,8 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
 
     base = (u8 *)lbl_80091F50;
     if (arg0 == 0) {
-        if (((u32)lbl_801878C8) != 0) {
-            ((fn_80056294_Fn)((u32)lbl_801878C8))(((u32)lbl_801878C4), (u32)(base + 0x1ac), 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)(base + 0x1ac), 0);
         }
         return 0;
     }
@@ -605,8 +605,8 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
         }
     }
     if (!DVDOpen((char *)&buf, &info)) {
-        if (((u32)lbl_801878C8) != 0) {
-            ((fn_80056294_Fn)((u32)lbl_801878C8))(((u32)lbl_801878C4), (u32)(base + 0x1d8), 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)(base + 0x1d8), 0);
         }
         return 0;
     }
@@ -615,8 +615,8 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
         size = 0x7fffffff;
     }
     if (!DVDClose(&info)) {
-        if (((u32)lbl_801878C8) != 0) {
-            ((fn_80056294_Fn)((u32)lbl_801878C8))(((u32)lbl_801878C4), (u32)(base + 0x208), 0);
+        if (((uptr)lbl_801878C8) != 0) {
+            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)(base + 0x208), 0);
         }
         return 0;
     }

@@ -269,13 +269,13 @@ u32 fn_80089174(TRKBuffer *arg0, u32 arg1) {
     arg0->length = 0;
     arg0->position = 0;
     if ((s32)arg1 == 0) {
-        return (u32)fn_80003590(arg0->data, 0, sizeof(arg0->data));
+        return (uptr)fn_80003590(arg0->data, 0, sizeof(arg0->data));
     }
-    return (u32)arg0;
+    return (uptr)arg0;
 }
 
 u32 fn_800891B4(u32 arg0) {
-    u32 v0;
+    uptr v0;
     s32 v1;
     u32 t0, t1;
     v0 = arg0;
@@ -283,10 +283,10 @@ u32 fn_800891B4(u32 arg0) {
         if ((s32)v0 >= 0) {
             if ((s32)v0 < 3) {
                 v1 = (v0 * 2192);
-                v0 = (u32)((u8 *)&lbl_801A36E8 + v1);
+                v0 = (uptr)((u8 *)&lbl_801A36E8 + v1);
                 t0 = fn_8008AF48((u32)v0);
                 v0 = t0;
-                v0 = (u32)((u8 *)&lbl_801A36E8 + v1);
+                v0 = (uptr)((u8 *)&lbl_801A36E8 + v1);
                 *(u32 *)((u8 *)((u8 *)&lbl_801A36E8 + v1) + 4) = 0;
                 t1 = fn_8008AF40((u32)v0);
                 v0 = t1;
@@ -297,11 +297,11 @@ u32 fn_800891B4(u32 arg0) {
 }
 
 u32 TRKGetBuffer(s32 arg0) {
-    u32 v0;
+    uptr v0;
 
     v0 = 0;
     if (arg0 >= 0 && arg0 < 3) {
-        v0 = (u32)((u8 *)&lbl_801A36E8 + arg0 * 0x890);
+        v0 = (uptr)((u8 *)&lbl_801A36E8 + arg0 * 0x890);
     }
     return v0;
 }
@@ -319,17 +319,17 @@ u32 fn_80089244(u32 *arg0, u32 *arg1) {
         if (v1 >= 0 && v1 < 3) {
             v2 = (TRKBuffer *)((u8 *)&lbl_801A36E8 + v1 * 0x890);
         }
-        fn_8008AF48((u32)v2);
+        fn_8008AF48((uptr)v2);
         if (v2->isInUse == 0) {
             v2->length = 0;
             v0 = 0;
             v2->position = 0;
             v2->isInUse = 1;
-            *arg1 = (u32)v2;
+            *arg1 = (uptr)v2;
             *arg0 = v1;
             v1 = 3;
         }
-        fn_8008AF40((u32)v2);
+        fn_8008AF40((uptr)v2);
         v1++;
     }
     if (v0 == 0x300) {
@@ -346,9 +346,9 @@ DSError TRKInitializeMessageBuffers(void) {
     int i;
     for (i = 0; i < 3; i++) {
         fn_8008AF50(&lbl_801A36E8[i]);
-        fn_8008AF48((u32)&lbl_801A36E8[i]);
+        fn_8008AF48((uptr)&lbl_801A36E8[i]);
         TRKSetBufferUsed(&lbl_801A36E8[i], 0);
-        fn_8008AF40((u32)&lbl_801A36E8[i]);
+        fn_8008AF40((uptr)&lbl_801A36E8[i]);
     }
     return 0;
 }

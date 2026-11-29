@@ -615,7 +615,7 @@ typedef struct Fn1_68248Arg {
 
 // Register the effect resource with the shared effect manager.
 void fn_1_68248(Fn1_68248Arg *arg) {
-    fn_1_46B4((u32)lbl_801A6410, (u32)(arg->unk_34), lbl_1_data_1D8A8, 0xe2);
+    fn_1_46B4((uptr)lbl_801A6410, (uptr)(arg->unk_34), lbl_1_data_1D8A8, 0xe2);
 }
 /* fzgx:end fn_1_68248 */
 
@@ -668,7 +668,7 @@ void fn_1_68284(u32 arg0) {
     u32 flags;
     void *state;
     s16 id;
-    u32 data;
+    uptr data;
     s16 level;
     s32 active;
     u32 i;
@@ -1163,7 +1163,7 @@ void fn_1_694A4(s32 id, Vec694A4 *pos, Vec694A4 *up, f32 scale) {
     fn_1_6D7BC((Source_6D7BC *)&effect, &normal, 100.0f);
     fn_1_6D7BC((Source_6D7BC *)&effect, &normal, 100.0f);
     effect.tangent = zero;
-    fn_1_6FFA0((Fn6FFA0Car *)&effect, (u32)&normal, 38);
+    fn_1_6FFA0((Fn6FFA0Car *)&effect, (uptr)&normal, 38);
     fn_1_714A8((struct Fn1_714A8Car *)&effect, (f32 *)&normal, 22, 3.5f);
     fn_1_714A8((struct Fn1_714A8Car *)&effect, (f32 *)&normal, 22, 3.5f);
     fn_1_7099C((struct fn_1_7099C_Arg0 *)&effect, (Fn183D28Vec3 *)&normal, 0, 0.1f, 30.0f);
@@ -1586,7 +1586,7 @@ typedef struct EffectA7 {
 #include "mathutil_mtxA_set_translate.h"
 void fn_1_6A7A4(u32 arg0, void *arg1) {
     u8 *p_lbl_1_rodata_2D70;
-    u32 v0;
+    uptr v0;
     s32 v1;
     u8 *v2;
     s32 v5;
@@ -1861,7 +1861,7 @@ void fn_1_6AF70(u32 arg0, void * arg1) {
     s32 v7;
     const struct fn_1_6AF70_lbl_1_rodata_2D70 *p_lbl_1_rodata_2D70;
     u32 v0;
-    u32 v1;
+    uptr v1;
     s32 v75;
     s32 v11;
     s32 v10;
@@ -1881,7 +1881,7 @@ void fn_1_6AF70(u32 arg0, void * arg1) {
     f32 ny;
     f32 v32;
     s16 v33;
-    u32 v34;
+    uptr v34;
     f32 v41;
     u32 v43;
     f32 v44;
@@ -2202,8 +2202,8 @@ void * arg1;
 f32 arg2;
 {
     u32 v0;
-    s32 v1;
-    u32 v2;
+    sptr v1;
+    uptr v2;
     s32 v3;
     f32 v4;
     f32 v5;
@@ -2291,9 +2291,9 @@ f32 arg2;
     v5 = v25;
     }
     if (loc_50.owner == 0) {
-    v1 = (u32)&loc_50;
+    v1 = (uptr)&loc_50;
     t3 = (memset( (void *)(v1), 0, 232));
-    v1 = (s32)(t3);
+    v1 = (sptr)(t3);
     v26 = *(s16 *)(arg0 + 24);
     loc_50.id = v26;
     loc_50.kind = 24;
@@ -2453,7 +2453,7 @@ f32 arg2;
     t15 = fn_1_584AC();
     v1 = t15;
     v59 = (v1 & 0xFFFF);
-    v1 = (u32)&loc_50;
+    v1 = (uptr)&loc_50;
     v47 = v59;
     v47 = ((v47 / 32767.0f));
     v47 = ((0.5f * v47));
@@ -2560,7 +2560,7 @@ static inline f32 fn_1_6BFB8_min(f32 distance, u32 p, f32 *v) {
 #define LENGTH() fn_1_6BFB8_length(v0,loc_8)
 
 void fn_1_6BFB8(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 v9;
     u32 v2;
     u32 player_count;
@@ -4371,8 +4371,8 @@ void * arg1;
 f32 arg2;
 {
     u32 v0;
-    s32 v1;
-    u32 v2;
+    sptr v1;
+    uptr v2;
     s32 v3;
     f32 v4;
     f32 v5;
@@ -4467,9 +4467,9 @@ f32 arg2;
     v5 = v25;
     }
     if (loc_50.owner == 0) {
-    v1 = (u32)&loc_50;
+    v1 = (uptr)&loc_50;
     t3 = (memset( (void *)(v1), 0, 232));
-    v1 = (s32)(t3);
+    v1 = (sptr)(t3);
     v26 = *(s16 *)((u8 *)arg0 + 24);
     loc_50.id = v26;
     loc_50.kind = 24;
@@ -4629,7 +4629,7 @@ f32 arg2;
     t15 = fn_1_584AC();
     v1 = t15;
     v59 = (v1 & 0xFFFF);
-    v1 = (u32)&loc_50;
+    v1 = (uptr)&loc_50;
     v47 = v59;
     v47 = (f32)((v47 / 32767.0f));
     v47 = ((0.5f * v47));
@@ -4811,7 +4811,7 @@ void fn_1_6F288(struct EffectCar *arg0) {
 /* fzgx:begin fn_1_6F404 */
 void fn_1_6F404(void *arg0, void *arg1) {
     struct fn_1_6F404_lbl_1_rodata_2D70 *tbl;
-    u32 sp[3];
+    uptr sp[3];
     u16 rnd;
     f32 var_f31;
     f32 temp_f0;
@@ -4831,7 +4831,7 @@ void fn_1_6F404(void *arg0, void *arg1) {
     if ((*(s16 *)((u8 *)(arg0) + 92)) == 5) {
         fn_1_71024( (Fn1_71024Car *)(arg0), (Fn1_71024Vec *)(arg1), (0x37U), tbl->unk_31C);
         fn_1_7099C( (struct fn_1_7099C_Arg0 *)(arg0), (Fn183D28Vec3 *)(arg1), (0U), tbl->unk_18, tbl->unk_320);
-        fn_1_71768( (u32)(arg0), (u32)(arg1));
+        fn_1_71768( (uptr)(arg0), (uptr)(arg1));
         fn_1_702A0(arg0, arg1, (0x14U), (1U));
     }
     if (!((*(s32 *)((u8 *)(temp_r27) + 912)) & 0x01000000) && !((*(s32 *)((u8 *)(temp_r30) + 1420)) & 0x10)) {
@@ -5105,7 +5105,7 @@ void fn_1_6F90C(struct fn_1_6F90C_EffectCar *self, void *arg1) {
     if (data->flags & 0x40000000) {
         fn_1_71024( (Fn1_71024Car *)(self), (Fn1_71024Vec *)(arg1), 0x37, 2.7f);
         fn_1_7099C( (struct fn_1_7099C_Arg0 *)(self), (Fn183D28Vec3 *)(arg1), 0, 10.0f, 50.0f);
-        fn_1_71768( (u32)(self), (u32)(arg1));
+        fn_1_71768( (uptr)(self), (uptr)(arg1));
         fn_1_702A0(self, arg1, (0x14), (1));
     }
     a = 5.0f * scale;
@@ -5990,7 +5990,7 @@ const u32 fzgx_pool_table_394[1] = {0x3FC00000};
 static Obj_1_bss_38458_Target *fzgx_obj_lbl_1_bss_38458[1];
 static u32 fzgx_pool_bss_next[1];
 #pragma section code_type ".fzgxpool"
-void fzgx_bss_primer(volatile u32 *p) { *p = (u32)fzgx_obj_lbl_1_bss_38458[0]; *p = fzgx_pool_bss_next[0]; }  /* fzgx-allow: S2 volatile keeps the verified access order */
+void fzgx_bss_primer(volatile u32 *p) { *p = (uptr)fzgx_obj_lbl_1_bss_38458[0]; *p = fzgx_pool_bss_next[0]; }  /* fzgx-allow: S2 volatile keeps the verified access order */
 #pragma section code_type ".text"
 #define F(o) F_##o
 #define D(o) D_##o

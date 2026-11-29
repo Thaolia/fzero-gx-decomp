@@ -140,7 +140,7 @@ static inline int Block_empty(Block *bp) {
 }
 
 static inline void SubBlock_construct(SubBlock *ths, unsigned long size_, Block *bp_, int prev_alloc, int this_alloc) {
-    ths->block = (Block *)((unsigned long)bp_ | 0x1);
+    ths->block = (Block *)((uptr)bp_ | 0x1);
     ths->size = size_;
     if (prev_alloc) ths->size |= 0x4;
     if (this_alloc) {
@@ -421,7 +421,7 @@ void fn_8007A710(MemPoolObj *pool, void *ptr) {
 
 u32 fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining) {
     Block *node;
-    u32 result;
+    uptr result;
 
     size = (size + 15) & ~7;
     if (size < 0x50) {
@@ -434,7 +434,7 @@ u32 fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining) {
     }
     do {
         if (size <= node->max_size) {
-            result = (u32)fn_8007AC0C(node, size);
+            result = (uptr)fn_8007AC0C(node, size);
             if (result != 0) {
                 *head = node;
                 /* both exits leave through the single return below */
@@ -454,7 +454,7 @@ found:
 u32 fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
     Block *block;
     u32 size;
-    u32 result;
+    uptr result;
 
     size = (arg1 + 15) & ~7;
     if (size < 80) {
@@ -470,7 +470,7 @@ u32 fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
     }
     do {
         if (size <= block->max_size) {
-            result = (u32)fn_8007AC0C(block, size);
+            result = (uptr)fn_8007AC0C(block, size);
             if (result != 0) {
                 pool->start = block;
                 /* both search paths leave through the single return below */
@@ -483,15 +483,15 @@ u32 fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
     if (block == 0) {
         return 0;
     }
-    result = (u32)fn_8007AC0C(block, size);
+    result = (uptr)fn_8007AC0C(block, size);
 found:
     return result + 8;
 }
 
 Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
-    u32 arg0 = (u32)pool;
-    u32 v2;
-    u32 t0;
+    uptr arg0 = (uptr)pool;
+    uptr v2;
+    uptr t0;
     u32 v1;
     v1 = (arg1 + 0x1f) & ~0x7;
     if (v1 < 0x10000) {
@@ -558,11 +558,11 @@ SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
 #pragma opt_propagation off
 void fn_8007ADF0(u32 arg0, u32 arg1) {
     u32 total;
-    u32 next;
+    uptr next;
     u32 size;
-    u32 previous;
+    uptr previous;
     u32 size_2;
-    u32 current;
+    uptr current;
     u32 off;
     u32 end;
     u32 block;
@@ -578,7 +578,7 @@ void fn_8007ADF0(u32 arg0, u32 arg1) {
     size = *(u32 *)(0x10 + arg0) & ~7;
     *(u32 *)(arg0 + 0x10) &= ~2;
     {
-        u32 end_2;
+        uptr end_2;
         end_2 = block + size;
         *(u32 *)end_2 &= ~4;
         *(u32 *)(end_2 - 4) = size;
@@ -653,7 +653,7 @@ void fn_8007ADF0(u32 arg0, u32 arg1) {
         *(u32 *)(block + 0xc) = block;
     }
     {
-        u32 head = *(u32 *)(arg0 + off);
+        uptr head = *(u32 *)(arg0 + off);
         u32 maximum = *(u32 *)(arg0 + 8);
         u32 available = *(u32 *)head & ~7;
         if (maximum < available) {

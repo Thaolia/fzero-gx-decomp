@@ -452,7 +452,7 @@ void fn_80008A4C(RenderRect *rect) {
 }
 
 void fn_80008BA8(void *dst, void *src, u32 size) {
-    u32 bits = (u32)src | (u32)dst;
+    u32 bits = (uptr)src | (uptr)dst;
 
     if (bits & 3) {
         memcpy(dst, src, size);
@@ -464,7 +464,7 @@ void fn_80008BA8(void *dst, void *src, u32 size) {
 }
 
 void fn_80008BEC(void *dest, int value, u32 size) {
-    if (((u32)dest & 0x1F) == 0) {
+    if (((uptr)dest & 0x1F) == 0) {
         fn_800793D4(dest, value, size);
     } else {
         memset(dest, (u8)value, size);

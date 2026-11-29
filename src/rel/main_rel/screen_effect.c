@@ -424,7 +424,7 @@ void fn_1_7269C(u32 arg0, u32 arg1, void *arg2) {
 
     object = (fn_1_7269C_ScreenEffectEntry *)((u8 *)&lbl_1_bss_6C8EC + (arg0 & 0xff) * 0x10c);
     fn_1_727BC(arg0, arg1, arg2);
-    ((fn_1_7269C_ScreenEffectEntry *)((u8 *)object + (arg1 & 0xff) * 4))->unk_A0 = (u32)arg2;
+    ((fn_1_7269C_ScreenEffectEntry *)((u8 *)object + (arg1 & 0xff) * 4))->unk_A0 = (uptr)arg2;
     ((fn_1_7269C_ScreenEffectEntry *)((u8 *)object + (arg1 & 0xff) * 4))->unk_C8 = 1;
     fn_1_76A94(object, arg1);
     fn_1_76DBC();
@@ -1877,12 +1877,12 @@ void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1) {
     u32 v0;
     s32 v1;
     u8 v2;
-    u32 v3;
+    uptr v3;
     v0 = (arg1 & 0xFF);
     v1 = (arg0->unk_DC * 6);
     v2 = *(((u8 *)&lbl_1_data_1D9B8 + v1) + v0);
-    v3 = (u32)((u8 *)&lbl_1_data_1D960 + (v2 << 3));
-    fn_80074300((arg0->unk_F8 & 0xFFFF), (*(s16 *)((u32)arg0 + 250) & 0xFFFF), (*(s16 *)((u32)arg0 + 252) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 254) & 0xFFFF));
+    v3 = (uptr)((u8 *)&lbl_1_data_1D960 + (v2 << 3));
+    fn_80074300((arg0->unk_F8 & 0xFFFF), (*(s16 *)((uptr)arg0 + 250) & 0xFFFF), (*(s16 *)((uptr)arg0 + 252) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 254) & 0xFFFF));
     fn_80074438((*(s16 *)((u8 *)arg0 + 256) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 258) & 0xFFFF), *(u32 *)(v3 + 4), (*(u32 *)((u8 *)arg0 + 244) & 0xFF));
     fn_8003526C(arg0->unk_A0[v0], 0);
 }
@@ -1942,7 +1942,7 @@ found:
     fn_1_76DC0(effect->unk_DC);
     fn_1_76704(effect, (void *)arg1);
     fn_1_76964((struct Fn1_76964Obj *)effect);
-    kind = (s32)(data + 0x58);
+    kind = (sptr)(data + 0x58);
     for (j = 0; j < ((u8 *)kind)[effect->unk_DC * 6 + 5]; j++) {
         if (flag != 0) {
             fn_1_769FC((u32 *)effect, j);

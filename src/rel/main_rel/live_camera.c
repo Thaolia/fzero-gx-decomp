@@ -1522,7 +1522,7 @@ void fn_1_E174(f32 arg0) {
     struct fn_1_E174_lbl_1_bss_9F8 *p_lbl_1_bss_9F8;
     s16 v0;
     u32 v1;
-    s32 v2;
+    sptr v2;
     f32 v3;
     u32 v5;
     s16 v4;
@@ -1677,7 +1677,7 @@ void fn_1_E174(f32 arg0) {
     if (p_lbl_1_bss_1148->unk_2E > (v2 - 1)) {
     p_lbl_1_bss_1148->unk_2E = 0;
     }
-    v2 = (u32)((u8 *)p_lbl_1_bss_1148 + 1548);
+    v2 = (uptr)((u8 *)p_lbl_1_bss_1148 + 1548);
     v10 = (*(s16 *)(v2 + (p_lbl_1_bss_1148->unk_2E << 1)));
     p_lbl_1_data_43B8->unk_14A = v10;
     if (v10 < 0) {
@@ -1744,7 +1744,7 @@ void fn_1_E174(f32 arg0) {
     p_lbl_1_bss_1148->unk_2C = 0;
     }
     v4 = p_lbl_1_bss_1148->unk_2C;
-    v2 = (u32)((u8 *)p_lbl_1_bss_1148 + 24);
+    v2 = (uptr)((u8 *)p_lbl_1_bss_1148 + 24);
     v14 = p_lbl_1_rodata_4E0->unk_14;
     fzgx_live = p_lbl_1_rodata_4E0->unk_0;
     v15 = fzgx_live;
@@ -2130,9 +2130,9 @@ u32 fn_1_EBE4(struct fn_1_EBE4_Arg0 *arg0, s32 arg1, u32 arg2, f32 arg3) {
     struct fn_1_EBE4_lbl_1_bss_1148 *p_lbl_1_bss_1148;
     void * v0;
     struct fn_1_EBE4_lbl_1_data_43B8 *p_lbl_1_data_43B8;
-    u32 v3;
+    uptr v3;
     u32 v1;
-    u32 v6;
+    uptr v6;
     s16 t0;
     u32 t3;
     u32 t4;
@@ -2150,13 +2150,13 @@ u32 fn_1_EBE4(struct fn_1_EBE4_Arg0 *arg0, s32 arg1, u32 arg2, f32 arg3) {
     arg0->unk_C = (arg0->unk_C & 0xFFF7FFFF);
     v1 = 0;
     v2 = v0;
-    v3 = (u32)arg0;
+    v3 = (uptr)arg0;
     do {
     t0 = fn_1_7B054();
     v3 = t0;
     v3 = (s16)v3;
     if (*(s32 *)(v2) == (s32)v3) {
-    *(u32 *)((u8 *)(u32)arg0 + 12) = (*(u32 *)((u8 *)(u32)arg0 + 12) | 0x80000);
+    *(u32 *)((u8 *)(uptr)arg0 + 12) = (*(u32 *)((u8 *)(uptr)arg0 + 12) | 0x80000);
     }
     v1++;
     v2 = (((u8 *)v2 + 4));
@@ -2873,7 +2873,7 @@ void fn_1_F6A8(void) {
         return;
     }
 
-    fn_80006E10( (u32)((const char *)dat + 0x280));
+    fn_80006E10( (uptr)((const char *)dat + 0x280));
     dat->unk_13C = 0;
     st->unk_67C = 0;
     dat->unk_140 = 0;
@@ -2924,7 +2924,7 @@ void fn_1_F6A8(void) {
     fn_1_45850(&file);
 
     if (fn_1_7B054() == 50) {
-        fn_80006E10( (u32)((const char *)dat + 0x350));
+        fn_80006E10( (uptr)((const char *)dat + 0x350));
         return;
     }
 
@@ -2952,7 +2952,7 @@ void fn_1_F6A8(void) {
     fn_1_458A0(&file, (void *)st->unk_684, size, 0);
     fn_1_45850(&file);
 
-    fn_80006E10( (u32)((const char *)dat + 0x350));
+    fn_80006E10( (uptr)((const char *)dat + 0x350));
 }
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_F6A8 */
@@ -2982,11 +2982,11 @@ void fn_1_FA84(void) {
     struct fn_1_FA84_lbl_1_data_43B8 *p_lbl_1_data_43B8;
     struct fn_1_FA84_lbl_1_bss_1148 *p_lbl_1_bss_1148;
     u32 v0;
-    u32 v1;
+    uptr v1;
     u32 v2;
     u32 v3;
     u32 v4;
-    u32 v5;
+    uptr v5;
     u32 v6;
     s32 v7;
     u32 v8;
@@ -2998,7 +2998,7 @@ void fn_1_FA84(void) {
     if ((s32)p_lbl_1_data_43B8->unk_13C > 0) {
     p_lbl_1_data_43B8->unk_13C = -1;
     v0 = *(u32 *)&lbl_801A6410;
-    v1 = (u32)((u8 *)p_lbl_1_data_43B8 + 104);
+    v1 = (uptr)((u8 *)p_lbl_1_data_43B8 + 104);
     v2 = p_lbl_1_bss_1148->unk_67C;
     v3 = 1472;
     t0 = fn_1_46B4(v0, v2, v1, v3);
@@ -3011,7 +3011,7 @@ void fn_1_FA84(void) {
     if ((s32)p_lbl_1_data_43B8->unk_140 > 0) {
     p_lbl_1_data_43B8->unk_140 = -1;
     v4 = *(u32 *)&lbl_801A6410;
-    v5 = (u32)((u8 *)p_lbl_1_data_43B8 + 104);
+    v5 = (uptr)((u8 *)p_lbl_1_data_43B8 + 104);
     v6 = p_lbl_1_bss_1148->unk_680;
     v7 = 1473;
     t1 = fn_1_46B4(v4, v6, v5, v7);
@@ -3021,7 +3021,7 @@ void fn_1_FA84(void) {
     if ((s32)p_lbl_1_data_43B8->unk_144 > 0) {
     p_lbl_1_data_43B8->unk_144 = -1;
     v8 = *(u32 *)&lbl_801A6410;
-    t2 = fn_1_46B4(v8, p_lbl_1_bss_1148->unk_684, (u32)((u8 *)p_lbl_1_data_43B8 + 104), 1474);
+    t2 = fn_1_46B4(v8, p_lbl_1_bss_1148->unk_684, (uptr)((u8 *)p_lbl_1_data_43B8 + 104), 1474);
     v8 = t2;
     }
 }

@@ -105,9 +105,9 @@ int fn_1_9F914(const void *src0, const void *src1) {
         return 0;
     }
     fn_80008BA8( (obj->unk_0 +
-                    ((*(u16 *)((u8 *)obj + 0xc) & 0xffff) << 6)), (u32)(src0), 0x40);
+                    ((*(u16 *)((u8 *)obj + 0xc) & 0xffff) << 6)), (uptr)(src0), 0x40);
     fn_80008BA8( (obj->unk_4 +
-                    (*(u16 *)((u8 *)obj + 0xc) << 6)), (u32)(src1), 0x40);
+                    (*(u16 *)((u8 *)obj + 0xc) << 6)), (uptr)(src1), 0x40);
     *(u16 *)((u8 *)obj + 0xc) = *(u16 *)((u8 *)obj + 0xc) + 1;
     return 1;
 }
@@ -125,8 +125,8 @@ struct fn_1_9F9A4_Blk {
 
 s32 fn_1_9F9A4(u32 arg0) {
     u16 v0;
-    u32 v1;
-    u32 v2;
+    uptr v1;
+    uptr v2;
 
     v0 = lbl_1_bss_6EA96;
     v1 = arg0;

@@ -52,7 +52,7 @@ void fn_10_26554(void) {
         fn_80008BA8(p, lbl_1_bss_8B3A0 + 0x9f, 4);
         fn_80008BA8(p + 4, lbl_1_bss_8B3A0 + 0x8c, 6);
         fn_80008BA8(p + 0xa, lbl_1_bss_8B3A0 + 0xc, 0x80);
-        if ((u32)((p + 0x8a) - (lbl_1_bss_718C0 + 4)) != 0x8a) {
+        if ((uptr)((p + 0x8a) - (lbl_1_bss_718C0 + 4)) != 0x8a) {
             OSPanic(lbl_10_data_6BD0, 0x184, lbl_10_data_6BDC);
         }
         fn_1_B7CE4(1, work);
@@ -151,7 +151,7 @@ void fn_10_266AC(void) {
     FontDrawPacket packet;
     u32 color;
     struct fn_10_266AC_pool *p = &lbl_10_rodata_1D70;
-    u32 str;
+    uptr str;
     if (fn_1_B7C00() != 0 || lbl_10_bss_55CE1 != 0) {
     fn_1_4FD64();
     fn_80074918(0, 7, 0);

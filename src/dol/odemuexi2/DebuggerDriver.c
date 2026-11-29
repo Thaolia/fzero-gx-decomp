@@ -158,8 +158,8 @@ void fn_8008F8F0(void);
 u32 fn_8008F7E4(void) {
     __OSMaskInterrupts((0x20000 + -32768));
     __OSMaskInterrupts(64);
-    lbl_801A6E2C = (u32)fn_8008F8F0;
-    __OSSetInterruptHandler(25, (u32)fn_8008F8B0);
+    lbl_801A6E2C = (uptr)fn_8008F8F0;
+    __OSSetInterruptHandler(25, (uptr)fn_8008F8B0);
     return __OSUnmaskInterrupts(64);
 }
 
@@ -168,7 +168,7 @@ vu32 __EXIRegs[16] : FZGX_ADDR___EXIRegs;
 
 void fn_8008F838(u32 *arg0, u32 arg1) {
     BOOL enabled = OSDisableInterrupts();
-    lbl_801A6E38 = (u32)&lbl_801A6E3C;
+    lbl_801A6E38 = (uptr)&lbl_801A6E3C;
     *arg0 = lbl_801A6E38;
     lbl_801A6E28 = arg1;
     __OSMaskInterrupts(0x18000);

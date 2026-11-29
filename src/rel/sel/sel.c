@@ -2738,7 +2738,7 @@ void _prolog(void) {
     if (fn_1_45730("vehicle/vehicle_sel.arc.lz", &info) == 0) {
         OSPanic(lbl_10_data_57C, 0x298, "vehicle archive file is nothing");
     }
-    lbl_10_bss_10 = ((u32)fn_1_45B2C(&info) + 0x1F) & ~0x1F;
+    lbl_10_bss_10 = ((uptr)fn_1_45B2C(&info) + 0x1F) & ~0x1F;
     fn_1_45850(&info);
     lbl_1_bss_8B5F4[0] = 0;
     lbl_1_bss_8B5F4[1] = 0;
@@ -3009,7 +3009,7 @@ void _epilog(void) {
     fn_1_41A8();
     fn_1_6400();
     fn_1_46BFC();
-    fn_1_46DC4((s32)"vehicle/vehicle_sel.arc.lz");
+    fn_1_46DC4((sptr)"vehicle/vehicle_sel.arc.lz");
 
     if (lbl_1_bss_960 != 1 || lbl_1_bss_962 != 0x10) {
         if (lbl_1_bss_6EAD0 != 0) {
@@ -3236,7 +3236,7 @@ void fn_10_12D8(void) {
     s16 value;
     s16 finalValue;
     u8 *audio;
-    u32 finalAddress;
+    uptr finalAddress;
     fn_1_435C(lbl_10_bss_49388);
     lbl_10_bss_51740 = (fn_1_3F8C("SelModeDisp", fn_10_E294, 0, 8));
     fn_1_4A00(1, lbl_10_bss_4938C, lbl_10_bss_49388);
@@ -3289,7 +3289,7 @@ void fn_10_12D8(void) {
     state->flags &= 0xFFFFFFFB;
     if (finalValue != -1) {
         fzgx_live = (*((struct State *)&lbl_1_bss_8B3A0)).entries;
-        finalAddress = (u32)fzgx_live + lbl_1_bss_962 * 148;
+        finalAddress = (uptr)fzgx_live + lbl_1_bss_962 * 148;
         *(s16 *)((u8 *)finalAddress - 0x818) = finalValue;
     }
 }
@@ -4440,7 +4440,7 @@ void fn_10_3DE0(u8 index, fn_10_3DE0_SelEntry *entries, s16 slot) {
         } else {
             entry->value5 = value;
             *(CopyData *)object =
-                *(CopyData *)((u8 *)((u32)lbl_10_bss_49380) + value * 0x440);
+                *(CopyData *)((u8 *)((uptr)lbl_10_bss_49380) + value * 0x440);
         }
 
         object->slot3ba = slot;
@@ -5101,7 +5101,7 @@ void fn_10_5230(void) {
     desc = &lbl_10_bss_51B14;
     desc->unk_4 = lbl_10_bss_51B7C;
     desc->unk_8 = lbl_10_bss_52EFC;
-    desc->unk_C = ((u32)lbl_10_bss_49380);
+    desc->unk_C = ((uptr)lbl_10_bss_49380);
     desc->unk_10 = lbl_10_bss_493A0;
     desc->unk_1C = (u8 *)gs2->unk_A4 + (lbl_1_bss_962 - 14) * 0x94 + 0x24;
     desc->unk_14 = lbl_10_data_454;
@@ -5848,15 +5848,15 @@ void fn_10_7130(void) {
         off = value * 0x440;
         if ((lbl_10_data_45A) !=
             (s16)((lbl_10_data_45A) +
-                  *(s16 *)((u8 *)((u32)lbl_10_bss_49380) + off + 0x3b8) % 4)) {
+                  *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + 0x3b8) % 4)) {
             fn_800713E0(
-                *(u32 *)((u8 *)((u32)lbl_10_bss_49380) + off +
+                *(u32 *)((u8 *)((uptr)lbl_10_bss_49380) + off +
                          (lbl_10_data_454) * 0xc + 0x338),
-                *(u32 *)((u8 *)((u32)lbl_10_bss_49380) + off +
+                *(u32 *)((u8 *)((uptr)lbl_10_bss_49380) + off +
                          lbl_10_data_45A % 4 * 4 + 0x37c));
             fn_1_8019C(*(u32 *)((u8 *)(lbl_10_bss_49380) + off +
                                 (lbl_10_data_454) * 0xc + 0x338));
-            *(s16 *)((u8 *)((u32)lbl_10_bss_49380) + off + 0x3b8) =
+            *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + 0x3b8) =
                 lbl_10_data_45A;
         }
 skip:
@@ -6871,7 +6871,7 @@ void fn_10_924C(u8 *arg0) {
         if (lbl_10_data_564[0] == -1) {
             char out[0x20];
             u8 str[0x20];
-            u32 buf[8];
+            uptr buf[8];
             u32 one = 1;
 
             fn_80008BEC(buf, 0, 0x20);
@@ -7581,7 +7581,7 @@ void fn_10_A90C(SelState *state) {
         } else {
             v2 = (void *)delta;
             do {
-                s32 value = state->unk_8C + (s32)v2;
+                s32 value = state->unk_8C + (sptr)v2;
                 state->unk_8C = value > 10 ? 0 : value < 0 ? 10 : value;
             } while (!fn_10_A7DC(state->unk_8C));
         }
@@ -8336,9 +8336,9 @@ void fn_10_C298(fn_10_C298_SelObject *self, int index) {
 
 /* fzgx:begin fn_10_C2BC */
 void fn_10_C2BC(void) {
-    u32 value;
+    uptr value;
 
-    value = ((u32)fn_1_4630(lbl_801A6410, 0x20700, lbl_10_data_57C, 0x1766));
+    value = ((uptr)fn_1_4630(lbl_801A6410, 0x20700, lbl_10_data_57C, 0x1766));
     (*(u32 (*)[2])&lbl_10_bss_5565C)[0] = value;
     fn_1_130EE8(lbl_10_bss_49384, lbl_10_bss_49388);
     lbl_10_bss_14 = (-1);
@@ -8608,7 +8608,7 @@ void fn_10_C9F8(void) {
     fn_80008BEC(&local, 0, 0x24);
     local.kind = 3;
     local.value = 0x2004;
-    local.buffer = (u32)((u8 *)(*(u32 (*)[74736])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0))) + 0x20700);
+    local.buffer = (uptr)((u8 *)(*(u32 (*)[74736])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0))) + 0x20700);
     fn_1_AA6D8(2, 1, &local);
 }
 /* fzgx:end fn_10_C9F8 */

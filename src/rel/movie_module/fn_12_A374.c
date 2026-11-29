@@ -28,7 +28,7 @@ s32 fn_12_A374(s32 arg0, s32 length, s32 count) {
     s32 bits;
     u32 *p;
     p = (u32 *)(arg0 & ~3);
-    bits = (arg0 - (u32)p) * 8;
+    bits = (arg0 - (uptr)p) * 8;
     next = p[1];
     first = *p++;
     p++;
@@ -96,5 +96,5 @@ s32 fn_12_A374(s32 arg0, s32 length, s32 count) {
     default: return 0;
     }
     p = (u32 *)((u8 *)p + ((bits + 7) >> 3));
-    return length >= (s32)((u32)p - 8 - arg0);
+    return length >= (s32)((uptr)p - 8 - arg0);
 }

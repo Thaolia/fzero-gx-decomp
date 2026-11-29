@@ -151,7 +151,7 @@ u32 n2;
 s32 e;
 p = arg0;
 if (lbl_10_bss_55CDC != 0) {
-fn_1_46B4(lbl_801A6410, (u32)p, "name_entry.c", 0xFB);
+fn_1_46B4(lbl_801A6410, (uptr)p, "name_entry.c", 0xFB);
 fn_1_4060();
 return;
 }
@@ -258,7 +258,7 @@ fn_1_4955C(1.6666666f, 1.6666666f);
 break;
 case 4:
 if (p->unk_1 == 0) {
-fn_1_46B4(lbl_801A6410, (u32)p, "name_entry.c", 0x169);
+fn_1_46B4(lbl_801A6410, (uptr)p, "name_entry.c", 0x169);
 fn_1_4060();
 return;
 }
@@ -939,7 +939,7 @@ rp = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", 0xd4);
 *(MenuColor *)((u8 *)rp + 0xd) = v68;
 *(u8 *)((u8 *)rp + 0xc) = cnt;
 fn_1_435C(lbl_10_bss_55CD8->unk_8);
-fn_1_3F8C((u32)"name_entry_fixed_letter", (u32)fn_10_2325C, (u32)rp, 0xb);
+fn_1_3F8C((uptr)"name_entry_fixed_letter", (uptr)fn_10_2325C, (uptr)rp, 0xb);
 }
 if (flB != 0) {
 lbl_10_bss_55CD8->unk_20 |= ((u32)0x80000000 >> cnt);
@@ -1299,7 +1299,7 @@ static void name_entry_add_letter(u8 index, const u8 *ch, NameEntryRGBA color) {
     e->name[1] = ch[1];
     e->color = color;
     e->unk_C = index;
-    fn_1_3F8C((u32)"name_entry_fixed_letter", (u32)fn_10_2325C, (u32)e, 0xB);
+    fn_1_3F8C((uptr)"name_entry_fixed_letter", (uptr)fn_10_2325C, (uptr)e, 0xB);
 }
 
 /* Gives an empty name the default name and creates its letter objects. */
@@ -1373,7 +1373,7 @@ fn_800793D4(lbl_10_bss_55CD8, 0, 0x40);
 lbl_10_bss_55CD8->unk_4 = arg0;
 lbl_10_bss_55CD8->unk_8 = arg1;
 fn_1_435C(arg0);
-lbl_10_bss_55CD8->unk_18 = fn_1_3F8C((u32)"name_entry_main", (u32)fn_10_2406C, 0, 0xa);
+lbl_10_bss_55CD8->unk_18 = fn_1_3F8C((uptr)"name_entry_main", (uptr)fn_10_2406C, 0, 0xa);
 fn_1_47F74(0x8f);
 if (lbl_1_bss_960 != 1) {
 fn_1_47F74(0x9a);
@@ -1381,12 +1381,12 @@ fn_1_47F74(0x9e);
 fn_1_411A4(1);
 }
 fn_1_435C(arg1);
-lbl_10_bss_55CD8->unk_1C = fn_1_3F8C((u32)"name_entry_disp_main", (u32)fn_10_24BD0, 0, 0xa);
+lbl_10_bss_55CD8->unk_1C = fn_1_3F8C((uptr)"name_entry_disp_main", (uptr)fn_10_24BD0, 0, 0xa);
 if (lbl_801A66B4 == 5) {
-lbl_10_bss_55CD8->unk_3C = (u32)lbl_10_data_68E0;
+lbl_10_bss_55CD8->unk_3C = (uptr)lbl_10_data_68E0;
 lbl_10_bss_55CD8->unk_3B = 4;
 } else {
-lbl_10_bss_55CD8->unk_3C = (u32)lbl_10_data_6930;
+lbl_10_bss_55CD8->unk_3C = (uptr)lbl_10_data_6930;
 lbl_10_bss_55CD8->unk_3B = 4;
 }
 i = 0;
@@ -1412,7 +1412,7 @@ n->unk_4 = 0x54;
 n->unk_8.f = (24.0f);
 break;
 }
-fn_1_3F8C((u32)"name_entry_line", (u32)fn_10_23990, (u32)n, 0xb);
+fn_1_3F8C((uptr)"name_entry_line", (uptr)fn_10_23990, (uptr)n, 0xb);
 i++;
 }
 lbl_10_bss_55CD8->unk_C = arg2;
@@ -1572,7 +1572,7 @@ void fn_10_25BC8(void) {
 
     fn_1_435C(lbl_10_bss_55CD8->unk_8);
     fn_1_426C(lbl_10_bss_55CD8->unk_1C);
-    fn_1_46B4(lbl_801A6410, (u32)lbl_10_bss_55CD8, "name_entry.c", 0x562);
+    fn_1_46B4(lbl_801A6410, (uptr)lbl_10_bss_55CD8, "name_entry.c", 0x562);
     lbl_10_bss_55CD8 = 0;
 }
 /* fzgx:end fn_10_25BC8 */

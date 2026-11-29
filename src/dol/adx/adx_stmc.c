@@ -505,8 +505,8 @@ struct fn_8004AE78_Arg0 {
 };
 
 s32 fn_8004AE78(struct fn_8004AE78_Arg0 *arg0) {
-    u32 v0;
-    v0 = (u32)arg0;
+    uptr v0;
+    v0 = (uptr)arg0;
     if (arg0->unk_8 != 0) {
     v0 = *(u32 *)(v0 + 84);
     return v0;

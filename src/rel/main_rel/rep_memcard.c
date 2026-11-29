@@ -201,10 +201,10 @@ void fn_1_154930(void) {
 /* fzgx:begin fn_1_1549B8 */
 // Copy the tow state into the active settings and advance the tow mode.
 void fn_1_1549B8(void) {
-    lbl_1_bss_8EDA4.unk_8 = (u32)lbl_1_bss_8ED90;
+    lbl_1_bss_8EDA4.unk_8 = (uptr)lbl_1_bss_8ED90;
     lbl_1_bss_8EDA4.unk_C = lbl_1_bss_8ED94;
     lbl_1_bss_8EDA4.unk_10 = 5;
-    fn_1_C0510(&lbl_1_bss_8EDA4, lbl_1_bss_8ED94, (u32)lbl_1_bss_8ED90);
+    fn_1_C0510(&lbl_1_bss_8EDA4, lbl_1_bss_8ED94, (uptr)lbl_1_bss_8ED90);
     lbl_1_data_49AB4 = 3;
 }
 /* fzgx:end fn_1_1549B8 */
@@ -348,7 +348,7 @@ void fn_1_154E4C(void) {
 /* fzgx:begin fn_1_154ED0 */
 void fn_1_154ED0(RepMemcardSource *src) {
     fn_1_154F1C();
-    lbl_1_bss_8EDF0.unk_C = (u32)src;
+    lbl_1_bss_8EDF0.unk_C = (uptr)src;
     lbl_1_bss_8EDF0.unk_10 = src->unk_134;
     lbl_1_bss_8EDF0.unk_0 = 0;
     lbl_1_bss_8EDF0.unk_4 = 0;

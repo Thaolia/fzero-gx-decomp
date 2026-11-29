@@ -786,7 +786,7 @@ void fn_1_A744C(Entry *entries, u32 count) {
     u32 i;
     Entry *entry;
     char * lab_t0_;
-    fn_80006E10( (const char *)((u32)"chara/"));
+    fn_80006E10( (const char *)((uptr)"chara/"));
     for (i = 0, entry = entries; i < count; i++, entry = (Entry *)((char *)entry + 0x440)) {
         variant = entry->unk_3B8 % 4;
         if (variant != 0) {
@@ -813,14 +813,14 @@ void fn_1_A744C(Entry *entries, u32 count) {
                             sprintf(lab_t0_, driver_texture_variant_format, ((char **)lbl_1_data_20D1C)[index], variantArg);
                         }
                         resource = fn_1_D3884(buffer);
-                        fn_80008BA8( (void *)(u32)(fn_80071470((u32)slot->unk_108->unk_8, 0)), (void *)(u32)((fn_80071470((u32)resource->unk_8, 0))), (fn_80077D40()));
+                        fn_80008BA8( (void *)(u32)(fn_80071470((uptr)slot->unk_108->unk_8, 0)), (void *)(u32)((fn_80071470((uptr)resource->unk_8, 0))), (fn_80077D40()));
                         fn_80071718(resource);
                     }
                 }
             }
         }
     }
-    fn_80006E10( (const char *)((u32)".."));
+    fn_80006E10( (const char *)((uptr)".."));
 }
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_A744C */
@@ -860,7 +860,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, void *arg) {
     void *first_value;
     char buffer[0x80];
 
-    fn_80006E10( (const char *)((u32)"chara/"));
+    fn_80006E10( (const char *)((uptr)"chara/"));
     index = obj->unk_328;
     entry = obj;
     i = 0;
@@ -875,7 +875,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, void *arg) {
                 slot = fn_1_12CCB0(index, lab_t1);
             }
             if (slot >= 0) {
-                if ((s32)arg == 0) {
+                if ((sptr)arg == 0) {
                     sprintf(buffer, driver_texture_format,
                         ((char **)lbl_1_data_20D1C)[slot]);
                 } else {
@@ -884,15 +884,15 @@ void fn_1_A75DC(Fn1A75dcObject *obj, void *arg) {
                 }
                 result = fn_1_D3884(buffer);
                 other.value = (void *)fn_80077D40(result);
-                first_value = (void *)fn_80071470((u32)result->unk_8, 0);
-                fn_80008BA8( (void *)(u32)(fn_80071470((u32)(item->unk_108)->unk_8, 0)), (void *)((u32)first_value), (u32)other.value);
+                first_value = (void *)fn_80071470((uptr)result->unk_8, 0);
+                fn_80008BA8( (void *)(u32)(fn_80071470((uptr)(item->unk_108)->unk_8, 0)), (void *)((uptr)first_value), (uptr)other.value);
                 fn_80071718(result);
             }
         }
         i++;
         entry = (Fn1A75dcObject *)((u8 *)entry + 4);
     }
-    fn_80006E10( (const char *)((u32)".."));
+    fn_80006E10( (const char *)((uptr)".."));
 }
 
 #pragma opt_propagation reset
@@ -926,7 +926,7 @@ void fn_1_A7728(FnA7728Object *objects) {
                 fn_800711A8(((FnA7728Object *)object)->field_394->field_104);
                 ((FnA7728Object *)object)->field_394->field_104 = 0;
             }
-            fn_1_46B4( (u32)(lbl_801A6410), (u32)(((FnA7728Object *)object)->field_394), "driver.c", 0x115);
+            fn_1_46B4( (uptr)(lbl_801A6410), (uptr)(((FnA7728Object *)object)->field_394), "driver.c", 0x115);
             ((FnA7728Object *)object)->field_394 = 0;
         }
         index++;
@@ -1056,14 +1056,14 @@ void fn_1_A7A70(void) {
     for (index = 0; index < 0x2c; index++) {
         entries = (u32 *)lbl_1_bss_6F638;
         if (entries[index] != 0) {
-            fn_1_46B4( (u32)(lbl_801A6410), (entries[index]), "driver.c", 0x168);
+            fn_1_46B4( (uptr)(lbl_801A6410), (entries[index]), "driver.c", 0x168);
             entries = (u32 *)lbl_1_bss_6F638;
             entries[index] = 0;
         }
     }
 
     if (lbl_1_bss_6F638 != 0) {
-        fn_1_46B4( (u32)(lbl_801A6410), (lbl_1_bss_6F638), "driver.c", 0x169);
+        fn_1_46B4( (uptr)(lbl_801A6410), (lbl_1_bss_6F638), "driver.c", 0x169);
         lbl_1_bss_6F638 = 0;
     }
 }
@@ -1207,7 +1207,7 @@ A7B5C_Mtx *defaultParts;
 s32 j;
 defaultParts = obj->parts;
 for (j = 0; j < 10; j++, defaultParts++) {
-fn_1_A7F84((void *)((u32)&(*((fn_1_A7B5C_Obj_1_data_345D4 *)&lbl_1_data_345D4)) + type * 0x5c), j);
+fn_1_A7F84((void *)((uptr)&(*((fn_1_A7B5C_Obj_1_data_345D4 *)&lbl_1_data_345D4)) + type * 0x5c), j);
 lbl_8006DB74(defaultParts);
 }
 entry = (fn_1_A7B5C_Obj_1_data_345D4 *)((u8 *)&(*((fn_1_A7B5C_Obj_1_data_345D4 *)&lbl_1_data_345D4)) + type * 0x5c);
@@ -1550,7 +1550,7 @@ static inline s8 tab_index(s8 c) {
 void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 	s32 i;
 	u32 *out;
-	u32 unk_104;
+	uptr unk_104;
 	struct fn_1_A8270_Entry *ent;
 	struct fn_1_A8270_Rec *rec;
 	s32 ok;
@@ -1569,7 +1569,7 @@ void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 			mathutil_mtxA_rotate_y(lab_t0);
 			mathutil_mtxA_rotate_x(self->unk_EC);
 			if (self->unk_E9 != 0) {
-				lbl_8006E0A4( (void *)((u32)&lbl_1_data_35654[self->unk_E8 * 12]));
+				lbl_8006E0A4( (void *)((uptr)&lbl_1_data_35654[self->unk_E8 * 12]));
 			}
 			if (self->unk_E9 != 0) {
 				lbl_8006E14C(((const f32 *)lbl_1_data_355A4)[self->unk_E8]);
@@ -1581,7 +1581,7 @@ void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 					const s8 *str = (const s8 *)ent->unk_8;
 					u8 c = str[j];
 					s8 idx = tab_index(c);
-					out[j] = (u32)&self->unk_12C[idx * 12];
+					out[j] = (uptr)&self->unk_12C[idx * 12];
 				}
 			} else if ((rec->unk_4 & 0xC) != 0) {
 				fn_80077A20(rec, 0);
@@ -2054,7 +2054,7 @@ void fn_1_A8DD4(const char *format, ...) {
 
     fn_1_A9420(0);
     __builtin_va_info(&args);
-    fn_8008077C((u32)buffer, (u32)(format), (u32)(Sig_parse_format_va_list *)(&args));
+    fn_8008077C((uptr)buffer, (uptr)(format), (uptr)(Sig_parse_format_va_list *)(&args));
     fn_1_A948C(buffer);
 }
 /* fzgx:end fn_1_A8DD4 */
@@ -2340,7 +2340,7 @@ int fn_1_A948C(const char *str) {
     s32 lines;
     fn_1_A948C_Header *p;
 
-    end = dst + (u32)end;
+    end = dst + (uptr)end;
 
     if (fzgx_obj_lbl_1_data_3599C == 0) {
         return 0;

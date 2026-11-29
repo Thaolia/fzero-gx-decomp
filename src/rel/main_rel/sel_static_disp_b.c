@@ -1820,11 +1820,11 @@ void fn_1_1420E0(void) {
 
 /* fzgx:begin fn_1_1421D8 */
 void fn_1_1421D8(u32 arg0, u32 arg1, u32 arg2) {
-    u32 v8;
+    uptr v8;
     Obj_1_bss_3C30 *p_lbl_1_bss_3C30;
     f32 v0;
     s32 v3;
-    u32 v2;
+    uptr v2;
     f32 v4;
     s32 v7;
     f32 v10;
@@ -1932,7 +1932,7 @@ static const f32 lbl_1_rodata_93F4[1] = { 528.0f };
 #pragma opt_common_subs off
 
 void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
- u32 v2;
+ uptr v2;
  s32 v3;
  s32 v5;
  s16 t3;
@@ -2145,7 +2145,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
             fn_1_496FC((s32)arg0_local, (s32)arg1);
             sprintf((char *)&loc_8, "%d", (t0 + 1));
             fn_1_4A0D8((const char *)&loc_8);
-            t27 = fn_1_4B068((s32)&loc_8);
+            t27 = fn_1_4B068((sptr)&loc_8);
             v9 = t0 + 1;
             v12 = v9 % 100;
             v13 = 0;
@@ -2313,9 +2313,9 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     loc_6C.a[3] = 222;
     loc_6C.a[4] = 340;
     loc_6C.a[5] = 208;
-    loc_6C.a[6] = (u32)&loc_44;
+    loc_6C.a[6] = (uptr)&loc_44;
     loc_6C.a[7] = 4;
-    loc_6C.a[8] = (u32)&loc_54;
+    loc_6C.a[8] = (uptr)&loc_54;
     loc_6C.a[9] = 6;
     fn_1_144A5C((void *)&loc_6C);
     loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
@@ -2376,7 +2376,7 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
         fn_1_4F734(&loc_94);
         draw_color(arg0 + 332, arg1 + 18, arg2, cur->unk_8, cur->unk_9, cur->unk_A, loc_24);
     }
-    e = (struct fn_1_143780_entry *)((u32)obj + 0x1d8);
+    e = (struct fn_1_143780_entry *)((uptr)obj + 0x1d8);
     draw_color(arg0 + 332, arg1 + 179, arg2, e->unk_8, e->unk_9, e->unk_A, loc_2C);
     loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
     loc_94.image = 18;
@@ -3100,7 +3100,7 @@ void fn_1_145C6C(s32 mode, Row_145C6C *row) {
                 center_src = 320.0f;
                 fn_1_4A0D8(name);
             }
-            width += fn_1_4B068((s32)name);
+            width += fn_1_4B068((sptr)name);
             fn_1_494DC(8);
             fn_1_4955C(0.5f, 0.5f);
             if (pass) {
@@ -3115,7 +3115,7 @@ void fn_1_145C6C(s32 mode, Row_145C6C *row) {
                 fn_1_496FC((left + width), 70.0f);
                 fn_1_4A0D8(text);
             }
-            width += fn_1_4B068((s32)text);
+            width += fn_1_4B068((sptr)text);
         }
         fn_1_12EF80(row->unk_34, (void *)&grid_row, (void *)&grid_col);
         packet = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
@@ -3228,7 +3228,7 @@ void fn_1_1461C8(s32 mode, u32 index) {
             fn_1_496FC(left, 72.0f);
             fn_1_4A0D8(text);
         }
-        width += fn_1_4B068((s32)text);
+        width += fn_1_4B068((sptr)text);
         width += 10;
 
         text = (const char *)((u32 *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
@@ -3246,7 +3246,7 @@ void fn_1_1461C8(s32 mode, u32 index) {
             fn_1_496FC((left + width), 72.0f);
             fn_1_4A0D8(text);
         }
-        width += fn_1_4B068((s32)text);
+        width += fn_1_4B068((sptr)text);
         total = width;
     }
 }
@@ -3865,11 +3865,11 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
                     fn_1_4955C(0.6666667f, 0.6666667f);
                     fn_1_495C8((void *)8);
                     fn_1_4A0D8(v16);
-                    v7 = 13.333334f + fn_1_4B090((s32)v16);
+                    v7 = 13.333334f + fn_1_4B090((sptr)v16);
                     fn_1_53B14(0, 166.0f + v23, v24, 348.33334f, v7, 0.01f);
                 }
             } else {
-                fn_1_53C9C(0, (u32)loc_A8, (arg1->unk_68 + 290), (arg1->unk_64 + 46), 0.01f, 20.0f,
+                fn_1_53C9C(0, (uptr)loc_A8, (arg1->unk_68 + 290), (arg1->unk_64 + 46), 0.01f, 20.0f,
                            (9.0f + 7.0f * MIN(1.0f, (arg1->unk_78 - 40.0f) / 5.0f)) / 24.0f);
             }
         }
@@ -3987,7 +3987,7 @@ void fn_1_148444(s32 mode, fn_1_148444_Obj *obj) {
         sprintf(buf, "%03d", value < 0 ? 0 : (value > 999 ? 999 : value));
     }
     fn_1_4A0D8(buf);
-    width = fn_1_4B068((s32)buf);
+    width = fn_1_4B068((sptr)buf);
     packet = lbl_1_rodata_9318;
     packet.image = 0x9905;
     fn_1_51678(&packet, 0x9905, 100, 0, 10, 16);

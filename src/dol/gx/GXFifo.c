@@ -76,7 +76,7 @@ void GXCPInterruptHandler(s16 interrupt, OSContext *context) {
 
 void GXInitFifoBase(GXFifoObj *fifo, void *base, u32 size) {
     fifo->base = base;
-    fifo->end = (void *)((u32)base + size - 4);
+    fifo->end = (void *)((uptr)base + size - 4);
     fifo->size = size;
     fifo->rw_dst = 0;
     fn_80031D60(fifo, size - 0x4000, (size >> 1) & ~0x1F);
@@ -105,9 +105,9 @@ void GXSetCPUFifo(GXFifoObj *fifo) {
 
     lbl_801A6BF0 = fifo;
     if (fifo == lbl_801A6BF4) {
-        __piReg[3] = (u32)fifo->base & 0x3FFFFFFF;
-        __piReg[4] = (u32)fifo->end & 0x3FFFFFFF;
-        __piReg[5] = (s32)fifo->write_ptr & 0x3FFFFFE0 & 0xFBFFFFFF;
+        __piReg[3] = (uptr)fifo->base & 0x3FFFFFFF;
+        __piReg[4] = (uptr)fifo->end & 0x3FFFFFFF;
+        __piReg[5] = (sptr)fifo->write_ptr & 0x3FFFFFE0 & 0xFBFFFFFF;
         lbl_801A6BFC = 1;
         __GXWriteFifoIntReset(1, 1);
         __GXWriteFifoIntEnable(1, 0);
@@ -118,9 +118,9 @@ void GXSetCPUFifo(GXFifoObj *fifo) {
             lbl_801A6BFC = 0;
         }
         __GXWriteFifoIntEnable(0, 0);
-        __piReg[3] = (u32)fifo->base & 0x3FFFFFFF;
-        __piReg[4] = (u32)fifo->end & 0x3FFFFFFF;
-        __piReg[5] = (s32)fifo->write_ptr & 0x3FFFFFE0 & 0xFBFFFFFF;
+        __piReg[3] = (uptr)fifo->base & 0x3FFFFFFF;
+        __piReg[4] = (uptr)fifo->end & 0x3FFFFFFF;
+        __piReg[5] = (sptr)fifo->write_ptr & 0x3FFFFFE0 & 0xFBFFFFFF;
     }
     PPCSync();
     OSRestoreInterrupts(enabled);
@@ -140,11 +140,11 @@ void GXSetGPFifo(GXFifoObj *fifo) {
     __cpReg[28] = (u16)fifo->read_ptr;
     __cpReg[20] = (u16)fifo->high_wtrmark;
     __cpReg[22] = (u16)fifo->low_wtrmark;
-    __cpReg[17] = ((u32)fifo->base & 0x3FFFFFFF) >> 16;
-    __cpReg[19] = ((u32)fifo->end & 0x3FFFFFFF) >> 16;
+    __cpReg[17] = ((uptr)fifo->base & 0x3FFFFFFF) >> 16;
+    __cpReg[19] = ((uptr)fifo->end & 0x3FFFFFFF) >> 16;
     __cpReg[25] = fifo->rw_dst >> 16;
-    __cpReg[27] = ((u32)fifo->write_ptr & 0x3FFFFFFF) >> 16;
-    __cpReg[29] = ((u32)fifo->read_ptr & 0x3FFFFFFF) >> 16;
+    __cpReg[27] = ((uptr)fifo->write_ptr & 0x3FFFFFFF) >> 16;
+    __cpReg[29] = ((uptr)fifo->read_ptr & 0x3FFFFFFF) >> 16;
     __cpReg[21] = fifo->high_wtrmark >> 16;
     __cpReg[23] = fifo->low_wtrmark >> 16;
     PPCSync();
@@ -186,7 +186,7 @@ void __GXSaveCPUFifoAux(GXFifoObj *fifo) {
             fifo->rw_dst = temp;
         } while (0);
     } else {
-        fifo->rw_dst = (u32)fifo->write_ptr - (u32)fifo->read_ptr;
+        fifo->rw_dst = (uptr)fifo->write_ptr - (uptr)fifo->read_ptr;
         if (fifo->rw_dst < 0) {
             fifo->rw_dst += fifo->size;
         }

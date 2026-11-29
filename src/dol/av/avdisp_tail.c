@@ -105,7 +105,7 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3);
 void fn_800794F0(u8 *dst, u8 *src, s32 len);
 
 u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u32 arg2) {
-    u32 v0;
+    uptr v0;
     u32 v1;
     u32 v2;
     u8 v3;
@@ -113,7 +113,7 @@ u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u
     s32 v10;
     s32 v5;
     s32 v4;
-    u32 v7;
+    uptr v7;
     struct fn_800789D8_Arg1 *arg1 = entry;
     u32 v8;
     u32 v13;
@@ -122,20 +122,20 @@ u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u
     v8 = arg2;
     arg2 = lbl_801A6D98 ^ 2;
     entry = (struct fn_800789D8_Arg1 *)entry->unk_0;
-    v0 = (u32)entry;
+    v0 = (uptr)entry;
     v1 = arg2;
     if (v0 & 2) v1 = 0;
     v4 = v1;
     if (arg0->unk_4 & 4) fn_80078BC4((u8 *)arg1 + 32);
     fn_8007245C(*(u32 *)((u8 *)arg1 + 28));
-    v7 = (u32)arg1;
+    v7 = (uptr)arg1;
     v7 += 96;
     if (lbl_801A6D90 != 0) {
-        loc_8[1] = (u32)arg1;
+        loc_8[1] = (uptr)arg1;
         loc_8[2] = v8;
         v3 = ((fn_800789D8_Fn0)lbl_801A6D90)(&loc_8);
     } else {
-        if ((s32)lbl_801A6D94 == 0) fn_80075908((u32)arg1, v8);
+        if ((s32)lbl_801A6D94 == 0) fn_80075908((uptr)arg1, v8);
         v3 = 1;
     }
     if (v3) {
@@ -161,7 +161,7 @@ u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u
             }
         }
     } else {
-        v2 = (u32)arg1 + 96;
+        v2 = (uptr)arg1 + 96;
         for (v5 = 0; v5 < 2; v5++) {
             if (*((u8 *)arg1 + 19) & (1 << v5))
                 v2 += *(u32 *)((u8 *)arg1 + 40 + v5 * 4);
@@ -269,7 +269,7 @@ static inline void fn_80078DA8_load(struct fn_80078DA8_out *out, void *p2, u32 t
         if (e->unk_0 == 0) {
             continue;
         }
-        fn_80078F0C((Model *)e->unk_0, (Sig_fn_80071C04_Entry *)p2, (u32)cur, e->unk_4);
+        fn_80078F0C((Model *)e->unk_0, (Sig_fn_80071C04_Entry *)p2, (uptr)cur, e->unk_4);
         if (total != 0) {
             cur += *(u16 *)(e->unk_0 + 0x18) * 32;
         }
@@ -283,9 +283,9 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
     u32 base;
 
     out->unk_0 = in->unk_0;
-    out->unk_4 = (u32)in + in->unk_4;
+    out->unk_4 = (uptr)in + in->unk_4;
     out->unk_8 = (struct fn_80078DA8_entry *)((u8 *)in + 8);
-    out->unk_C = ((in->unk_0 * 8) + ((u32)out->unk_8));
+    out->unk_C = ((in->unk_0 * 8) + ((uptr)out->unk_8));
     out->unk_10 = 0;
     out->unk_14 = 0;
     for (i = 0; i < out->unk_0; i++) {
@@ -324,22 +324,22 @@ static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_f
 
 u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3) {
     Sig_fn_80071C04_Object *child;
-    u32 diagnosticsBase;
+    uptr diagnosticsBase;
     s32 reset;
     Sig_fn_80071C04_Object *v4;
     s32 v3;
     s32 v5;
     s32 v1;
     s32 v14;
-    u32 v15;
+    uptr v15;
     u32 v11;
-    u32 v16;
+    uptr v16;
     u32 v18;
     s32 j;
     child = (Sig_fn_80071C04_Object *)((u8 *)arg0 + 0x40);
     /* The original code addresses both adjacent diagnostic objects from one
      * DOL address. Keep address arithmetic out of the short string's bounds. */
-    diagnosticsBase = (u32)lbl_8015AD38;
+    diagnosticsBase = (uptr)lbl_8015AD38;
     reset = 0;
     if (arg1 == 0) {
         v5 = arg0->count;
@@ -370,7 +370,7 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3) {
     }
     fn_80078F0C_bind(arg0, child, arg1, arg3, diagnosticsBase);
     v11 = arg0->flags;
-    v15 = (u32)arg0 + arg0->meshOfs;
+    v15 = (uptr)arg0 + arg0->meshOfs;
     if (v11 & 0x18) {
         *(u32 *)(v15 + 28) = v11;
         v15 += 32;
@@ -492,7 +492,7 @@ u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2) {
 
     did = 0;
     if (lbl_801A6DB8 == 0) {
-        return (u32)memset(arg0, arg1 & 0xFF, arg2);
+        return (uptr)memset(arg0, arg1 & 0xFF, arg2);
     }
     tail = arg2 & 0x1F;
     blocks = arg2 >> 10;

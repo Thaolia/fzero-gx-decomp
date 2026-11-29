@@ -600,7 +600,7 @@ void fn_80075240(void) {
     GXInitTexObjLOD(&lbl_8019F200, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 
     /* 64x64 RGBA8 texture in 4x4 texel tiles: AR block then GB block */
-    dst.value = (u32)lbl_8019F200_20;
+    dst.value = (uptr)lbl_8019F200_20;
     for (ty = 0; ty < 16; ty++) {
         for (tx = 0; tx < 16; tx++) {
             tile = ty * 16 + tx;

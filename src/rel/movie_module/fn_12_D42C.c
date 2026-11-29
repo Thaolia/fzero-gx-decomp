@@ -93,7 +93,7 @@ void fn_12_D55C(MPVMCContext *context) {
     m2 = 0x01010101;
     d = (u32 *)context->destination;
     stride = context->reference_stride;
-    switch ((u32)s & 3) {
+    switch ((uptr)s & 3) {
     case 0:
         for (i = 0; i < 4; i++) {
             MPVMC08_H2_ROWS_AL0(s, stride, d, m1, m2, A, B, C, D, x, y);
@@ -138,7 +138,7 @@ void fn_12_D948(MPVMCContext *context) {
     reference1 = context->reference1;
     destination = (u32 *)context->destination;
     stride = context->reference_stride;
-    switch ((u32)reference0 & 3) {
+    switch ((uptr)reference0 & 3) {
     case 0:
         for (row = 0; row < 8; row++) {
             w0 = ((const u32 *)reference0)[0];
@@ -224,7 +224,7 @@ void fn_12_D948(MPVMCContext *context) {
 void fn_12_DC78(MPVMCContext *context) {
     register const u8 *s = context->reference0;
     __dcbt((void *)s, 0);
-    switch ((u32)s & 7) {
+    switch ((uptr)s & 7) {
     case 0: {
         MPVMC08_COPY_AL0(context, s);
         break;

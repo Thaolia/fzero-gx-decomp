@@ -56,7 +56,7 @@ typedef struct MovieModule {
 
 
 void fn_12_4F18(MovieModule *module) {
-    fn_12_4F3C( (MPVBlockCtx *)(MovieModule *)(module), (s32)(void *)(module->field_28));
+    fn_12_4F3C( (MPVBlockCtx *)(MovieModule *)(module), (sptr)(void *)(module->field_28));
 }
 /* fzgx:end fn_12_4F18 */
 

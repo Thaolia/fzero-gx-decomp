@@ -79,7 +79,7 @@ void fn_80070AC0(u32 count, s32 locked) {
     if (locked != 0) {
         lbl_801A6D00->unk_90 = alloc_blocks(count * 0x30);
     } else {
-        lbl_801A6D00->unk_90 = (u32)fn_80070CF8(count * 0x30);
+        lbl_801A6D00->unk_90 = (uptr)fn_80070CF8(count * 0x30);
     }
     lbl_801A6D00->unk_94 = lbl_801A6D00->unk_90 + count * 0x30;
 }
@@ -140,12 +140,12 @@ extern void fn_80071D0C(void);
 extern void fn_80071D2C(void);
 
 void fn_80070D94(void) {
-    lbl_801A6D24 = (u32)fn_80071CB4;
-    lbl_801A6D20 = (u32)fn_80071CC0;
-    lbl_801A6D1C = (u32)fn_80071CE0;
-    lbl_801A6D18 = (u32)fn_80071CE8;
-    lbl_801A6D14 = (u32)fn_80071D0C;
-    lbl_801A6D10 = (u32)fn_80071D2C;
+    lbl_801A6D24 = (uptr)fn_80071CB4;
+    lbl_801A6D20 = (uptr)fn_80071CC0;
+    lbl_801A6D1C = (uptr)fn_80071CE0;
+    lbl_801A6D18 = (uptr)fn_80071CE8;
+    lbl_801A6D14 = (uptr)fn_80071D0C;
+    lbl_801A6D10 = (uptr)fn_80071D2C;
 }
 
 /* --- dol/fn_80070DE0.c --- */
@@ -174,6 +174,6 @@ extern void fn_80071C64(void);
 extern void fn_80071C8C(void);
 
 void fn_80070E00(void) {
-    lbl_801A6D0C = (u32)fn_80071C64;
-    lbl_801A6D08 = (u32)fn_80071C8C;
+    lbl_801A6D0C = (uptr)fn_80071C64;
+    lbl_801A6D08 = (uptr)fn_80071C8C;
 }

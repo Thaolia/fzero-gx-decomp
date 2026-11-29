@@ -92,14 +92,14 @@ u32 arg6;
 u32 arg7;
 {
     void *v0;
-    u32 v1;
+    uptr v1;
     u32 v2;
     u32 v3;
     u32 v4;
     s32 v5;
     u32 v10;
     u32 v7;
-    u32 v8;
+    uptr v8;
     u32 v6;
     u32 v12;
     u32 v11;
@@ -117,8 +117,8 @@ u32 arg7;
     u32 v23;
     u32 v24;
     v0 = (u8 *)arg1 + 3;
-    v1 = (u32)v0 & ~3;
-    v2 = ((u32)v0 - v1) << 3;
+    v1 = (uptr)v0 & ~3;
+    v2 = ((uptr)v0 - v1) << 3;
     v10 = *(u32 *)v1;
     v5 = v2;
     v7 = *(u32 *)(v1 + 4);
@@ -223,7 +223,7 @@ u32 arg7;
             *(u32 *)&arg0->pad_10[8] = -1;
         }
         v5 = v8 + ((v5 + 7) >> 3);
-        *arg2 = (v5 - 8) - (u32)arg1;
+        *arg2 = (v5 - 8) - (uptr)arg1;
         arg0->unk_1C = arg0->unk_C + v14 - *arg2;
     }
 }
@@ -281,9 +281,9 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
     u32 address;
 
     out = (u32 *)output;
-    address = (u32)data + 4;
+    address = (uptr)data + 4;
     words = (const u32 *)(address & ~3);
-    bits = (address - (u32)words) * 8;
+    bits = (address - (uptr)words) * 8;
     current = *words++;
     next = *words++;
     current <<= bits;
@@ -347,8 +347,8 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
 void fn_12_62F8(movie_bitstream_out *out, const u8 *data, u32 *kind)
 {
     const u8 *start = data + 4;
-    const u32 *p = (const u32 *)((u32)start & ~3);
-    int bits = ((u32)start - (u32)p) * 8;
+    const u32 *p = (const u32 *)((uptr)start & ~3);
+    int bits = ((uptr)start - (uptr)p) * 8;
     u32 word = *p++;
     u32 next = *p++;
     u32 a, c, e, g, j;
@@ -397,7 +397,7 @@ int fn_12_654C(MovieModule *movie, const u8 *data, int size, int *offset, int *f
 
     *offset = 0;
     *flags = 0;
-    if (fn_12_6C78( (u32)(MovieModule *)(movie))) {
+    if (fn_12_6C78( (uptr)(MovieModule *)(movie))) {
         return fn_12_6D5C(0, 0xff020301);
     }
 

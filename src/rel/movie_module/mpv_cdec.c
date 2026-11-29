@@ -58,7 +58,7 @@ s32 a8;
 y = arg3->unk_E;
 arg1 <<= 1;
 entry = (u8 *)arg1 + 0x1344;
-entry = (u8 *)arg0 + (u32)entry;
+entry = (u8 *)arg0 + (uptr)entry;
 a = (s8)entry[0];
 b = (s8)entry[1];
 a8 = a << 3;
@@ -755,18 +755,18 @@ struct fn_12_8A10_Arg0 {
 };
 
 void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0) {
-    u32 v0;
-    u32 v1;
+    uptr v0;
+    uptr v1;
     u32 v2;
     s16 v3;
     u32 v4;
     struct { u32 a[2]; } loc_8;
     /* frame */
-    v0 = ((u32)arg0 + 288);
-    v1 = ((u32)arg0 + 580);
+    v0 = ((uptr)arg0 + 288);
+    v1 = ((uptr)arg0 + 580);
     v2 = arg0->unk_254;
     arg0->unk_254 = (v2 + 384);
-    ((fn_12_8A10_Fn0)arg0->unk_290)((u32)arg0, arg0->unk_308, &loc_8, v1);
+    ((fn_12_8A10_Fn0)arg0->unk_290)((uptr)arg0, arg0->unk_308, &loc_8, v1);
     v3 = *(s16 *)((u8 *)v1 + 14);
     *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v1 + 0) + loc_8.a[0]);
     *(u32 *)((u8 *)v0 + 12) = (*(u32 *)((u8 *)v1 + 4) + loc_8.a[0]);
@@ -775,6 +775,6 @@ void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0) {
     *(u32 *)((u8 *)v0 + 28) = (*(u32 *)((u8 *)v0 + 20) + 8);
     *(u32 *)((u8 *)v0 + 36) = (*(u32 *)((u8 *)v0 + 20) + (v3 << 3));
     *(u32 *)((u8 *)v0 + 44) = (*(u32 *)((u8 *)v0 + 36) + 8);
-    fn_12_8878( (s16 *)((void *)((u32)arg0 + 832)), (f64 *)(u32)(v2), (u32 *)((void *)v0), (const u8 *)((void *)*(u32 *)((u8 *)(u32)arg0 + 64)));
+    fn_12_8878( (s16 *)((void *)((uptr)arg0 + 832)), (f64 *)(u32)(v2), (u32 *)((void *)v0), (const u8 *)((void *)*(u32 *)((u8 *)(uptr)arg0 + 64)));
 }
 /* fzgx:end fn_12_8A10 */

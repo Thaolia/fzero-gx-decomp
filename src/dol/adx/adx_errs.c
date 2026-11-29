@@ -221,7 +221,7 @@ void fn_80047464(u32 arg0, u32 arg1) {
             p_lbl_8017B030->unk_4,
             ((u8 *)p_lbl_8017B030 + 40));
     }
-    SVM_CallErr((u32)((u8 *)p_lbl_8017B030 + 40));
+    SVM_CallErr((uptr)((u8 *)p_lbl_8017B030 + 40));
 }
 
 void fn_800474E4(u32 arg0) {
@@ -233,7 +233,7 @@ void fn_800474E4(u32 arg0) {
             p_lbl_8017B030->unk_4,
             &p_lbl_8017B030->unk_28[0]);
     }
-    SVM_CallErr((u32)((u8 *)p_lbl_8017B030 + 40));
+    SVM_CallErr((uptr)((u8 *)p_lbl_8017B030 + 40));
 }
 
 void fn_80047548(u32 arg0, u32 arg1) {
@@ -245,7 +245,7 @@ void fn_80047548(u32 arg0, u32 arg1) {
 void fn_80047578(void) {
     struct AdxErrState *p_lbl_8017B030;
     p_lbl_8017B030 = (struct AdxErrState *)&lbl_8017B030;
-    memset((u32)((u8 *)p_lbl_8017B030 + 40), 0, 256);
+    memset((uptr)((u8 *)p_lbl_8017B030 + 40), 0, 256);
     p_lbl_8017B030->unk_0 = 0;
     p_lbl_8017B030->unk_4 = 0;
 }
@@ -253,7 +253,7 @@ void fn_80047578(void) {
 void fn_800475C0(void) {
     struct AdxErrState *p_lbl_8017B030;
     p_lbl_8017B030 = (struct AdxErrState *)&lbl_8017B030;
-    memset((u32)((u8 *)(u32)p_lbl_8017B030 + 40), 0, 256);
+    memset((uptr)((u8 *)(uptr)p_lbl_8017B030 + 40), 0, 256);
     p_lbl_8017B030->unk_0 = 0;
     p_lbl_8017B030->unk_4 = 0;
 }

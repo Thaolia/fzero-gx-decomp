@@ -172,7 +172,7 @@ void GXInitTexObj(GXTexObj *obj, void *image_ptr, u16 width, u16 height, GXTexFm
         (t->image0) =
             ((u32)(t->image0) & ~(((1 << (4)) - 1) << (20))) | ((u32)(format & 0xF) << (20));
     } while (0);
-    imageBase = (u32)((u32)image_ptr >> 5) & 0x01FFFFFF;
+    imageBase = (u32)((uptr)image_ptr >> 5) & 0x01FFFFFF;
     do {
         (t->image3) = ((u32)(t->image3) & ~(((1 << (21)) - 1) << (0))) | ((u32)(imageBase) << (0));
     } while (0);

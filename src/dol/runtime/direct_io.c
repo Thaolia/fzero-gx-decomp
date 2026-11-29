@@ -178,7 +178,7 @@ int fn_8007F13C(void *dst, unsigned long size, unsigned long count, FILE *file) 
     }
 
     if (total != 0 && flag == 0) {
-        savedbase = (unsigned long)file->buffer;
+        savedbase = (uptr)file->buffer;
         savedsize = file->buffer_size;
         file->buffer = (u8 *)cursor;
         file->buffer_size = total;

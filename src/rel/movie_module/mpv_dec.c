@@ -171,13 +171,13 @@ void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, SJ *arg1) {
     s32 len;
     u8 run_code;
     s32 old;
-    s32 n;
-    u32 lab_t1;
+    sptr n;
+    uptr lab_t1;
 
     arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->chunk);
 
-    ptr = (u32 *)((u32)arg0->chunk.data & ~3);
-    sh = ((u32)arg0->chunk.data - (u32)ptr) * 8;
+    ptr = (u32 *)((uptr)arg0->chunk.data & ~3);
+    sh = ((uptr)arg0->chunk.data - (uptr)ptr) * 8;
     w0 = ptr[0] << sh;
     w1 = ptr[1];
     ptr += 2;
@@ -250,7 +250,7 @@ void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, SJ *arg1) {
         arg0->unk_0 = w0;
         arg0->unk_4 = w1;
         arg0->unk_8 = sh;
-        arg0->unk_c = (u32)ptr;
+        arg0->unk_c = (uptr)ptr;
         arg0->unk_29c(arg0);
         arg0->unk_2a4(arg0);
         if (--arg0->unk_12f4 <= 0) {
@@ -275,10 +275,10 @@ void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, SJ *arg1) {
             break;
         }
         sh8 = sh & 7;
-        n = (u32)ptr;
+        n = (uptr)ptr;
         n += ((sh - sh8 + 7) >> 3);
         n -= 8;
-        n -= (u32)arg0->chunk.data;
+        n -= (uptr)arg0->chunk.data;
         /* Split off the consumed prefix when fewer than 2 KiB remain. */
         if (arg0->chunk.len - n > 0x800) {
             continue;
@@ -287,8 +287,8 @@ void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, SJ *arg1) {
         arg1->interface->put_chunk(arg1, 0, &arg0->chunk);
         arg1->interface->unget_chunk(arg1, 1, &localA);
         arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->chunk);
-        ptr = (u32 *)((u32)arg0->chunk.data & ~3);
-        sh = ((u32)arg0->chunk.data - (u32)ptr) * 8;
+        ptr = (u32 *)((uptr)arg0->chunk.data & ~3);
+        sh = ((uptr)arg0->chunk.data - (uptr)ptr) * 8;
         w0 = ptr[0] << sh;
         w1 = ptr[1];
         ptr += 2;
@@ -306,8 +306,8 @@ void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, SJ *arg1) {
     arg0->unk_12d0 = sh & 7;
     ptr = (u32 *)((u8 *)ptr + ((sh - arg0->unk_12d0 + 7) >> 3));
     ptr = (u32 *)((u8 *)ptr - 8);
-    lab_t1 = (u32)arg0->chunk.data;
-    fn_800589BC(&arg0->chunk, ((u32)ptr - lab_t1), &arg0->chunk, &localB);
+    lab_t1 = (uptr)arg0->chunk.data;
+    fn_800589BC(&arg0->chunk, ((uptr)ptr - lab_t1), &arg0->chunk, &localB);
     arg1->interface->put_chunk(arg1, 0, &arg0->chunk);
     arg1->interface->unget_chunk(arg1, 1, &localB);
     MPV_GoNextDelimSj( (SJ *)((fn_12_8F80_SJ *)(SJ *)(arg1)));
@@ -508,7 +508,7 @@ struct MPVContext {
 
 
 
-static inline void mpvdec_InitMacroblockReader(const u8 *data, int extra_offset, const u32 **words, u32 *bits, u32 *next_bits, int *bit_offset) { *words = (const u32 *)((unsigned long)data & ~3UL);
+static inline void mpvdec_InitMacroblockReader(const u8 *data, int extra_offset, const u32 **words, u32 *bits, u32 *next_bits, int *bit_offset) { *words = (const u32 *)((uptr)data & ~3UL);
     *bit_offset = (int)(data - (const u8 *)*words) * 8;
     *bits = (*words)[0];
     *next_bits = (*words)[1];
@@ -966,7 +966,7 @@ void fn_12_975C(u32 arg0, struct fn_12_975C_Arg1 *arg1) {
  u32 v12;
  u32 v13;
  u32 v35_2;
- u32 v14;
+ uptr v14;
  s32 v15=1;
  u32 lab_t0, v0, v2, v10, v16, v18, v19, v22, v23, v25, v28, v32, v34, v35, v40;
  s32 v20;
@@ -1133,13 +1133,13 @@ void fn_12_9D08(struct fn_12_9D08_ctx *arg0, SJ *arg1) {
     s32 len;
     u8 run_code;
     s32 old;
-    s32 n;
-    u32 lab_t1;
+    sptr n;
+    uptr lab_t1;
 
     arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->chunk);
 
-    ptr = (u32 *)((u32)arg0->chunk.data & ~3);
-    sh = ((u32)arg0->chunk.data - (u32)ptr) * 8;
+    ptr = (u32 *)((uptr)arg0->chunk.data & ~3);
+    sh = ((uptr)arg0->chunk.data - (uptr)ptr) * 8;
     w0 = ptr[0] << sh;
     w1 = ptr[1];
     ptr += 2;
@@ -1232,7 +1232,7 @@ void fn_12_9D08(struct fn_12_9D08_ctx *arg0, SJ *arg1) {
         arg0->unk_0 = w0;
         arg0->unk_4 = w1;
         arg0->unk_8 = sh;
-        arg0->unk_c = (u32)ptr;
+        arg0->unk_c = (uptr)ptr;
         arg0->unk_29c(arg0);
         arg0->unk_2a4(arg0);
         if (--arg0->unk_12f4 <= 0) {
@@ -1244,10 +1244,10 @@ void fn_12_9D08(struct fn_12_9D08_ctx *arg0, SJ *arg1) {
         sh = arg0->unk_8;
         ptr = (u32 *)arg0->unk_c;
         sh8 = sh & 7;
-        n = (u32)ptr;
+        n = (uptr)ptr;
         n += ((sh - sh8 + 7) >> 3);
         n -= 8;
-        n -= (u32)arg0->chunk.data;
+        n -= (uptr)arg0->chunk.data;
         /* Split off the consumed prefix when fewer than 2 KiB remain. */
         if (arg0->chunk.len - n > 0x800) {
             continue;
@@ -1256,8 +1256,8 @@ void fn_12_9D08(struct fn_12_9D08_ctx *arg0, SJ *arg1) {
         arg1->interface->put_chunk(arg1, 0, &arg0->chunk);
         arg1->interface->unget_chunk(arg1, 1, &localA);
         arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->chunk);
-        ptr = (u32 *)((u32)arg0->chunk.data & ~3);
-        sh = ((u32)arg0->chunk.data - (u32)ptr) * 8;
+        ptr = (u32 *)((uptr)arg0->chunk.data & ~3);
+        sh = ((uptr)arg0->chunk.data - (uptr)ptr) * 8;
         w0 = ptr[0] << sh;
         w1 = ptr[1];
         ptr += 2;
@@ -1275,8 +1275,8 @@ void fn_12_9D08(struct fn_12_9D08_ctx *arg0, SJ *arg1) {
     arg0->unk_12d0 = sh & 7;
     ptr = (u32 *)((u8 *)ptr + ((sh - arg0->unk_12d0 + 7) >> 3));
     ptr = (u32 *)((u8 *)ptr - 8);
-    lab_t1 = (u32)arg0->chunk.data;
-    fn_800589BC(&arg0->chunk, ((u32)ptr - lab_t1), &arg0->chunk, &localB);
+    lab_t1 = (uptr)arg0->chunk.data;
+    fn_800589BC(&arg0->chunk, ((uptr)ptr - lab_t1), &arg0->chunk, &localB);
     arg1->interface->put_chunk(arg1, 0, &arg0->chunk);
     arg1->interface->unget_chunk(arg1, 1, &localB);
     MPV_GoNextDelimSj( (SJ *)((fn_12_8F80_SJ *)(SJ *)(arg1)));

@@ -238,17 +238,17 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 }
                 v43 += 12;
             }
-            if (*(f32 *)((u32)p_lbl_1_rodata_78D0 + 0x18) == v42) {
+            if (*(f32 *)((uptr)p_lbl_1_rodata_78D0 + 0x18) == v42) {
                 v42 = p_lbl_1_rodata_78D0->unk_44;
             }
             v45 = *(f32 *)((u8 *)arg0 + 108);
             *(f32 *)((u8 *)arg0 + 108) = v45 + (f32)(p_lbl_1_rodata_78D0->unk_38 * (f32)(v42 - v45));
             v47 = *(s32 *)((u8 *)arg0 + 104);
-            v48 = (Vec3f *)((u32)arg0 + 56);
+            v48 = (Vec3f *)((uptr)arg0 + 56);
             for (; v47 > 0; v47--) {
                 *v48++ = loc_8;
             }
-            fn_1_9E29C(*(u32 *)((u8 *)arg0 + 104), (u32)((u8 *)arg0 + 56), *(u32 *)((u8 *)arg0 + 120));
+            fn_1_9E29C(*(u32 *)((u8 *)arg0 + 104), (uptr)((u8 *)arg0 + 56), *(u32 *)((u8 *)arg0 + 120));
             fn_1_9E598((Sig_fn_1_9E598_Node *)((u8 *)arg0 + 112));
         }
         if (*(f32 *)((u8 *)arg0 + 108) > p_lbl_1_rodata_78D0->unk_18) {
@@ -319,7 +319,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
 // Initializes the background-common state and its update callback.
 void fn_1_103AA8(void) {
     lbl_1_bss_85290 = lbl_1_rodata_78E8[0];
-    lbl_1_data_2A7E0.unk_34 = (u32)fn_1_103B00;
+    lbl_1_data_2A7E0.unk_34 = (uptr)fn_1_103B00;
 }
 /* fzgx:end fn_1_103AA8 */
 
@@ -776,13 +776,13 @@ void fn_1_103FCC(void *arg0) {
     f32 v12;
     u32 v16;
     s32 v19;
-    u32 v20;
+    uptr v20;
     u32 v21;
     f32 v22;
     f32 v23;
     f32 v24;
-    u32 v25;
-    u32 v26;
+    uptr v25;
+    uptr v26;
     s32 v27;
     Fn1_103FCC_Vec *v28;
     Fn1_103FCC_Vec *v29;
@@ -790,7 +790,7 @@ void fn_1_103FCC(void *arg0) {
     f32 v37;
     f32 v38;
     s32 v39;
-    u32 v41;
+    uptr v41;
     f32 v42;
     f32 v46;
     f32 v45;
@@ -811,12 +811,12 @@ void fn_1_103FCC(void *arg0) {
     f32 loc_C;
     f32 loc_8;
     s32 t11;
-    u32 v64;
+    uptr v64;
     s32 v54;
     s32 v51;
     u32 v1;
     s32 v65;
-    u32 v49;
+    uptr v49;
     u32 v3;
     s32 v50;
     f32 v57;
@@ -829,8 +829,8 @@ void fn_1_103FCC(void *arg0) {
     f32 v44;
     f32 *v18;
     s32 t0;
-    u32 v0;
-    u32 v13;
+    uptr v0;
+    uptr v13;
 
     t0 = fn_1_5910();
     fn_1_A714C(&loc_14, &loc_10, &loc_C, &loc_8);
@@ -862,7 +862,7 @@ void fn_1_103FCC(void *arg0) {
         t11 = fn_1_9E514(v7 + *(f32 *)(v3 + 20));
         v16 = *(u32 *)(v13 + 8);
         v18 = (f32 *)(v0 + t0 * 80 + 964);
-        v20 = (u32)v18;
+        v20 = (uptr)v18;
         v21 = v16;
         for (v19 = ((f32 *)((u8 *)v0 + 1300))[t0]; v19 > 0; v19--) {
             if (*(u32 *)(v21 + 4) > t11) {
@@ -903,7 +903,7 @@ void fn_1_103FCC(void *arg0) {
         lbl_8006E14C(v36);
         lbl_8006DFC4(&loc_40);
         v40 = 0.0f;
-        v41 = (u32)v18;
+        v41 = (uptr)v18;
         psvec_set(&loc_18, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
         lbl_8006DAEC();
         v38 = ((f32 *)((u8 *)v0 + 1300))[t0];
@@ -1213,7 +1213,7 @@ extern void lbl_8006DCA4(void);
     typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[(sizeof(T) == size) ? 1 : -1]
 #define CHECK_OFFSET(T, field, offset) \
     typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__) \
-        [((unsigned long)&((T *)0)->field == offset) ? 1 : -1]
+        [((uptr)&((T *)0)->field == offset) ? 1 : -1]
 
 #endif
 
@@ -2599,7 +2599,7 @@ void fn_1_10688C(void) {
         tex = model->unk_40;
         for (k = 0; k < model->unk_18; k++) {
             if (tex->unk_D == 1) {
-                lbl_1_bss_854B8__fzgx_offset_6D4[lbl_1_bss_854B8__fzgx_offset_6D1++] = (u32)tex->unk_8;
+                lbl_1_bss_854B8__fzgx_offset_6D4[lbl_1_bss_854B8__fzgx_offset_6D1++] = (uptr)tex->unk_8;
                 GXInitTexObj(tex->unk_8, (void *)fzgx_obj_lbl_1_data_3F284[lbl_1_bss_854B8__fzgx_offset_6D0], 0x80,
                              0x80, 6, 0, 0, 0);
             }
@@ -2768,7 +2768,7 @@ s32 fn_1_106DB4(u32 arg0, u32 arg1) {
         counter = &lbl_1_bss_85288[0];
         entry = (u8 *)lbl_1_bss_3BE0->unk_54;
         *counter = 0;
-        while ((u32)entry != arg1) {
+        while ((uptr)entry != arg1) {
             entry += 0x40;
             *counter = *counter + 1;
         }
@@ -2777,7 +2777,7 @@ s32 fn_1_106DB4(u32 arg0, u32 arg1) {
         counter = &lbl_1_bss_85288[1];
         entry = (u8 *)lbl_1_bss_3BE0->unk_54;
         *counter = 0;
-        while ((u32)entry != arg1) {
+        while ((uptr)entry != arg1) {
             entry += 0x40;
             *counter = *counter + 1;
         }

@@ -142,13 +142,13 @@ extern u8 lbl_801324F0[104];
 
 typedef u32 (*fn_80059BAC_Fn0)(u32, u32, u32);
 u32 fn_80059BAC(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-    if (((u32)lbl_80190178) != 0) {
-    v0 = ((u32)lbl_8019017C);
-    t0 = ((fn_80059BAC_Fn0)((u32)lbl_80190178))(v0, (u32)&lbl_80092634, 0);
+    if (((uptr)lbl_80190178) != 0) {
+    v0 = ((uptr)lbl_8019017C);
+    t0 = ((fn_80059BAC_Fn0)((uptr)lbl_80190178))(v0, (uptr)&lbl_80092634, 0);
     v0 = t0;
     }
     v0 = 0;
@@ -179,7 +179,7 @@ void fn_80059C0C(struct fn_80059C0C_Data *arg0, s32 arg1) {
     if (arg0 == 0) {
         callback = ((fn_80059C0C_Fn0)lbl_80190178);
         if (callback != 0) {
-            callback(((u32)lbl_8019017C), &lbl_8009264C, 0);
+            callback(((uptr)lbl_8019017C), &lbl_8009264C, 0);
         }
     } else {
         t = arg0->unk_10 * arg0->unk_4;
@@ -194,13 +194,13 @@ void fn_80059C0C(struct fn_80059C0C_Data *arg0, s32 arg1) {
 
 typedef u32 (*fn_80059CA4_Fn0)(u32, u32, u32);
 u32 fn_80059CA4(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-        if (((u32)lbl_80190178) != 0) {
-            v0 = ((u32)lbl_8019017C);
-            t0 = ((fn_80059CA4_Fn0)((u32)lbl_80190178))(v0, (u32)&lbl_80092664, 0);
+        if (((uptr)lbl_80190178) != 0) {
+            v0 = ((uptr)lbl_8019017C);
+            t0 = ((fn_80059CA4_Fn0)((uptr)lbl_80190178))(v0, (uptr)&lbl_80092664, 0);
             v0 = t0;
         }
         v0 = 0;
@@ -212,12 +212,12 @@ u32 fn_80059CA4(u32 arg0) {
 
 typedef u32 (*fn_80059D04_Fn0)(u32, u32, u32);
 s32 fn_80059D04(s8 *arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     if (arg0 == 0) {
-        if (((u32)lbl_80190178) != 0) {
-            v0 = ((u32)lbl_8019017C);
-            t0 = ((fn_80059D04_Fn0)((u32)lbl_80190178))(v0, (u32)&lbl_80092634, 0);
+        if (((uptr)lbl_80190178) != 0) {
+            v0 = ((uptr)lbl_8019017C);
+            t0 = ((fn_80059D04_Fn0)((uptr)lbl_80190178))(v0, (uptr)&lbl_80092634, 0);
             v0 = t0;
         }
         return 0;
@@ -234,9 +234,9 @@ typedef struct Fn80059D68 {
 
 void fn_80059D68(Fn80059D68 *self) {
     if (self == 0) {
-        if (((u32)lbl_80190178) != 0) {
-            ((fn_80059D68_Fn0)((u32)lbl_80190178))(
-                ((u32)lbl_8019017C), &lbl_80092634, 0);
+        if (((uptr)lbl_80190178) != 0) {
+            ((fn_80059D68_Fn0)((uptr)lbl_80190178))(
+                ((uptr)lbl_8019017C), &lbl_80092634, 0);
         }
     } else {
         fn_80059B44();
@@ -306,13 +306,13 @@ long fn_80059DD8(void *mfci, long nsct, void *buf) {
 
 typedef u32 (*fn_8005A060_Fn0)(u32, u32, u32);
 u32 fn_8005A060(u32 arg0) {
-    u32 v0;
+    uptr v0;
     u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
-        if (((u32)lbl_80190178) != 0) {
-            v0 = ((u32)lbl_8019017C);
-            t0 = ((fn_8005A060_Fn0)((u32)lbl_80190178))(v0, (u32)&lbl_800926DC, 0);
+        if (((uptr)lbl_80190178) != 0) {
+            v0 = ((uptr)lbl_8019017C);
+            t0 = ((fn_8005A060_Fn0)((uptr)lbl_80190178))(v0, (uptr)&lbl_800926DC, 0);
             v0 = t0;
         }
         v0 = 0;
@@ -327,20 +327,20 @@ typedef u32 (*fn_8005A0C0_Fn0)(u32, u32, u32);
 #pragma opt_common_subs off
 u32 fn_8005A0C0(u32 arg0, u32 arg1, u32 arg2) {
     u32 v0;
-    u32 v1;
-    u32 v2;
+    uptr v1;
+    uptr v2;
     u32 v3;
     u32 t0, t1, t2;
     v0 = arg0;
     if (arg0 == 0) {
         v1 = arg1;
         v2 = arg2;
-        if (((u32)lbl_80190178) != 0) {
-            v2 = (u32)&lbl_8019017C;
-            v1 = (u32)&lbl_800926F8;
+        if (((uptr)lbl_80190178) != 0) {
+            v2 = (uptr)&lbl_8019017C;
+            v1 = (uptr)&lbl_800926F8;
             v0 = *(u32 *)(v2);
             v2 = 0;
-            t0 = ((fn_8005A0C0_Fn0)((u32)lbl_80190178))(v0, v1, v2);
+            t0 = ((fn_8005A0C0_Fn0)((uptr)lbl_80190178))(v0, v1, v2);
             v0 = t0;
         }
         v0 = 0;

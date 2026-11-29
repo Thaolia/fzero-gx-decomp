@@ -86,7 +86,7 @@ void EraseCallback_CARDDir(s32 chan, s32 result) {
         goto error; // fzgx-allow: S1 SDK error cleanup path
     }
     dir = __CARDGetDirBlock(card);
-    addr = ((u32)dir - (u32)card->workArea) / 0x2000 * card->sectorSize;
+    addr = ((uptr)dir - (uptr)card->workArea) / 0x2000 * card->sectorSize;
     result = __CARDWrite(chan, addr, 0x2000, dir, WriteCallback_CARDDir);
     if (result < 0) {
         goto error; // fzgx-allow: S1 SDK error cleanup path
@@ -126,6 +126,6 @@ s32 __CARDUpdateDir(s32 chan, CARDCallback callback) {
     __CARDCheckSum(dir, 0x2000 - sizeof(u32), &check->checkSum, &check->checkSumInv);
     DCStoreRange(dir, 0x2000);
     card->eraseCallback = callback;
-    addr = ((u32)dir - (u32)card->workArea) / 0x2000 * card->sectorSize;
+    addr = ((uptr)dir - (uptr)card->workArea) / 0x2000 * card->sectorSize;
     return __CARDEraseSector(chan, addr, EraseCallback_CARDDir);
 }

@@ -23,8 +23,8 @@ void fn_80021FBC(void) {
     t0 = OSDisableInterrupts();
     lbl_801A6B20 = 0;
     v0 = t0;
-    fn_80028E48((u32)&lbl_80160C80);
-    OSSleepThread((u32)&lbl_801A6B30);
+    fn_80028E48((uptr)&lbl_80160C80);
+    OSSleepThread((uptr)&lbl_801A6B30);
     AIStopDMA();
     OSRestoreInterrupts(v0);
 }
@@ -39,7 +39,7 @@ void fn_80022014(u32 arg0) {
 /* --- dol/fn_8002201C.c --- */
 
 u32 fn_8002201C(void) {
-    return (u32)&lbl_80164D20;
+    return (uptr)&lbl_80164D20;
 }
 
 

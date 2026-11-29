@@ -34,7 +34,7 @@ struct fn_800224EC_Copy208 { u32 a[52]; };
 void fn_800224EC(struct fn_800224EC_Arg0 *arg0) {
     void *v2;
     u32 v1;
-    u32 v0;
+    uptr v0;
     u8 *base;
     u32 v4;
     u32 *v5;
@@ -47,7 +47,7 @@ void fn_800224EC(struct fn_800224EC_Arg0 *arg0) {
 
     base = (u8 *)lbl_80164D60;
     lbl_801A6B68++;
-    v0 = (u32)arg0 + 312;
+    v0 = (uptr)arg0 + 312;
     v2 = base + arg0->unk_18 * 236;
     v1 = arg0->unk_1C;
     if (v1 == 0) {
@@ -297,11 +297,11 @@ extern void fn_800209FC(struct Sig_fn_800209FC_fn_800209FC_Arg0 *);
 #pragma opt_lifetimes off
 void fn_80022BF4(u32 arg0) {
     struct { u8 *value; } base;
-    u32 node2;
+    uptr node2;
     u8 *tbl;
     u32 acc;
     s32 i;
-    u32 node;
+    uptr node;
     u32 v6;
     u32 v9;
     u32 z;
@@ -385,7 +385,7 @@ void fn_80022BF4(u32 arg0) {
 #pragma opt_lifetimes reset
 
 u32 fn_80022E5C(void) {
-    return (u32)&lbl_80164D60;
+    return (uptr)&lbl_80164D60;
 }
 
 struct fn_80022E68_Arg0 {
@@ -414,7 +414,7 @@ void fn_80022E68(struct fn_80022E68_Arg0 *arg0) {
     arg0->unk_1C = 164;
     arg0->unk_28 = 0;
     arg0->unk_24 = 0;
-    arg0->unk_30 = ((u32)arg0 + 52);
+    arg0->unk_30 = ((uptr)arg0 + 52);
     arg0->unk_184 = 0;
     arg0->unk_182 = 0;
     arg0->unk_180 = 0;
@@ -542,23 +542,23 @@ void fn_80022EA4(void) {
         if (i == 0x3F) {
             entry->unk_138 = entry->unk_13A = block->unk_0 = block->unk_2 = 0;
         } else {
-            entry->unk_138 = (u32)(block + 1) >> 16;
-            entry->unk_13A = (u32)(block + 1);
-            block->unk_0 = (u32)(block + 1) >> 16;
-            block->unk_2 = (u32)(block + 1);
+            entry->unk_138 = (uptr)(block + 1) >> 16;
+            entry->unk_13A = (uptr)(block + 1);
+            block->unk_0 = (uptr)(block + 1) >> 16;
+            block->unk_2 = (uptr)(block + 1);
         }
-        entry->unk_13C = (u32)block >> 16;
-        entry->unk_13E = (u32)block;
-        block->unk_4 = (u32)block >> 16;
-        block->unk_6 = (u32)block;
-        entry->unk_170 = (u32)buf40 >> 16;
-        entry->unk_172 = (u32)buf40;
-        block->unk_38 = (u32)buf40 >> 16;
-        block->unk_3A = (u32)buf40;
-        entry->unk_186 = (u32)buf100 >> 16;
-        entry->unk_188 = (u32)buf100;
-        block->unk_4E = (u32)buf100 >> 16;
-        block->unk_50 = (u32)buf100;
+        entry->unk_13C = (uptr)block >> 16;
+        entry->unk_13E = (uptr)block;
+        block->unk_4 = (uptr)block >> 16;
+        block->unk_6 = (uptr)block;
+        entry->unk_170 = (uptr)buf40 >> 16;
+        entry->unk_172 = (uptr)buf40;
+        block->unk_38 = (uptr)buf40 >> 16;
+        block->unk_3A = (uptr)buf40;
+        entry->unk_186 = (uptr)buf100 >> 16;
+        entry->unk_188 = (uptr)buf100;
+        block->unk_4E = (uptr)buf100 >> 16;
+        block->unk_50 = (uptr)buf100;
         entry->unk_C = 1;
         fn_800209DC(entry);
     }
@@ -734,9 +734,9 @@ void fn_80023394(u32 arg0, u32 arg1) {
 
 void fn_80023438(u32 arg0, u32 arg1) {
     BOOL level;
-    s32 v0;
-    u32 v2;
-    s32 v1;
+    sptr v0;
+    uptr v2;
+    sptr v1;
     v0 = arg1;
     v1 = arg0;
     v2 = (v1 + 478);
@@ -784,9 +784,9 @@ void fn_800234D0(Fn800234D0State *state, f32 value) {
 
 void fn_80023568(u32 arg0, u32 arg1) {
     BOOL level;
-    s32 v0;
-    u32 v2;
-    s32 v1;
+    sptr v0;
+    uptr v2;
+    sptr v1;
     v0 = arg1;
     v1 = arg0;
     v2 = (v1 + 492);
