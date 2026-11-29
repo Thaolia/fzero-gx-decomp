@@ -436,7 +436,7 @@ void fn_1_13A28(Fn1_13A28 *arg0, s32 arg1) {
 /* fzgx:end fn_1_13A28 */
 
 /* fzgx:begin fn_1_13B98 */
-#define OFFSET_TO_PTR(base, offset) (void *)((u32)(offset) + (u32)(base))
+#define OFFSET_TO_PTR(base, offset) (void *)((uptr)(offset) + (uptr)(base))
 
 static inline void adjust_anim_ptrs(ColiAnim **pAnim, ColiHeader *base) {
     *pAnim = OFFSET_TO_PTR(base, *pAnim);
