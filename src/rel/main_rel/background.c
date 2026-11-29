@@ -4755,7 +4755,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     u32 v17;
     f32 v20;
     u32 v21;
-    u32 v26, v27, v29;
+    u32 v26; uptr v27; u32 v29;
     void *v30;
 #define v28 v31
 #define v34 arg1

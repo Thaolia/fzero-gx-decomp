@@ -2554,7 +2554,7 @@ u32 fn_1_44A4(void) {
 
 void fn_1_44B4(void) {
     struct fn_1_44B4_lbl_1_bss_DB8 *p_lbl_1_bss_DB8;
-    uptr t0; u32 t1, t2, t3;
+    uptr t0; uptr t1, t2; u32 t3;
     p_lbl_1_bss_DB8 = (struct fn_1_44B4_lbl_1_bss_DB8 *)&lbl_1_bss_DB8;
     t0 = ((uptr)OSGetArenaHi());
     t1 = ((uptr)OSGetArenaLo());

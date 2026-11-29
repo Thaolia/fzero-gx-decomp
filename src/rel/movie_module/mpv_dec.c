@@ -968,7 +968,7 @@ void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  u32 v35_2;
  uptr v14;
  s32 v15=1;
- u32 lab_t0, v0, v2, v10, v16, v18, v19, v22, v23, v25, v28, v32, v34, v35, v40;
+ u32 lab_t0, v0, v2, v10, v16, v18, v19, v22, v23, v25, v28, v32, v34, v35; uptr v40;
  s32 v20;
  u32 v21;
  s32 v24, v33;

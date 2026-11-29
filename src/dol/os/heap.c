@@ -417,8 +417,8 @@ static inline u32 find_block(uptr link, u32 address) {
 long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line) {
     uptr arg0 = (uptr)ptr;
     u32 v0;
-    u32 v7, v11, v14, v16, v13, v15, v20, v21, v23, v24, v28, v29, v30, v31;
-    u32 v19, v17, v9, v18, v25, v26, v12, v8, v27, v22, v10;
+    u32 v7, v11, v14, v16; uptr v13, v15; u32 v20; uptr v21; u32 v23, v24, v28; uptr v29, v30, v31;
+    uptr v19; u32 v17, v9; uptr v18; u32 v25; uptr v26, v12, v8; u32 v27, v22, v10;
     /* WARNING: compiler-diff device, not original code: the volatile read keeps the current heap */
     /* loaded before the context switch, as retail does. */
     v0 = *(volatile int *)&lbl_801A6410;

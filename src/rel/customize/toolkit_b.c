@@ -2840,7 +2840,7 @@ s32 fn_3_1EFE4(void) {
     f32 v17;
     u32 v18;
     s16 v23;
-    u32 v24, v25, v26;
+    uptr v24, v25; u32 v26;
     f32 v27;
     u32 v28;
     f32 v30;
@@ -4454,7 +4454,7 @@ struct fn_3_20374_lbl_1_data_1E5C0 *p_lbl_1_data_1E5C0;
 Entry *v14,*v16;
 s16 v13,v15,v17;
 s32 v20;
-u32 v19,v28,v25;
+u32 v19; uptr v28; u32 v25;
 f32 v1,v2,v3,v18;
 
 f32 loc_54[12];
@@ -5116,7 +5116,7 @@ const struct fn_3_20374_lbl_3_rodata_768 *p_lbl_3_rodata_768;
 struct fn_3_20374_lbl_1_data_1E5C0 *p_lbl_1_data_1E5C0;
 fn_3_20748_Entry *v14,*v16;
 s16 v13,v15,v17;
-u32 v19,v28,v25;
+u32 v19; uptr v28; u32 v25;
 f32 v1,v2,v3,v18;
 f32 loc_54[12];
 struct fn_3_20374_lbl_1_data_1E5C0 loc_20;

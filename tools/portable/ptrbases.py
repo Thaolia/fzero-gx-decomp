@@ -7,7 +7,8 @@ directly or through + - | & and casts: `(T *)arg0`, `(T *)(arg0 + 0x88)`, `*(u32
           and hand-written header. A function is left whole when one of its declarations is in a
           generated header, inside a macro, or does not spell that parameter as a single
           `u32`/`s32` (an unprototyped `f()` declaration has no parameter and is fine).
-  locals  function-scope variables, only when declared alone (`u32 a, b;` is left whole).
+  locals  function-scope variables. In a one-line list the declaration is split in place, in
+          order: `u32 a, b, c;` with evidence for b becomes `u32 a; uptr b; u32 c;`.
 Under MWCC uptr/sptr are the very types u32/s32 are (include/types.h), so retail codegen cannot
 change. Run from the decomp root with the system python3:
   python3 tools/portable/ptrbases.py [--apply] [--phase params|locals|both] [--only SUBSTRING]
@@ -15,6 +16,7 @@ change. Run from the decomp root with the system python3:
 Then verify with tools/portable/mwcc_objs.py (docs/PORTABLE_TYPES.md).
 """
 import collections
+import re
 import sys
 
 import clang.cindex as ci
@@ -59,6 +61,35 @@ def type_token(decl):
     return words[0]
 
 
+_DECLARATOR = r"\w+(?:\s*=\s*[^,;(){}\[\]]+?)?"
+_LIST = re.compile(r"(?:^|(?<=[;{]))(?P<sp>\s*)(?P<type>u32|s32)\s+(?P<list>" + _DECLARATOR
+                   + r"(?:\s*,\s*" + _DECLARATOR + r")+)\s*;")
+
+
+def split_lists(text, names):
+    """Rewrite each `u32 a, b, c;` on one line so that the declarators in `names` become
+    uptr/sptr: `u32 a; uptr b; u32 c;`. Declaration order is kept, and neighbours of the same type
+    stay one declaration. Returns (new text, rewritten names)."""
+    done = set()
+
+    def one(m):
+        parts = [x.strip() for x in m["list"].split(",")]
+        ids = [re.match(r"\w+", x)[0] for x in parts]
+        if not any(i in names for i in ids):
+            return m[0]
+        types = [REPL[m["type"]] if i in names else m["type"] for i in ids]
+        groups = []
+        for t, x in zip(types, parts):
+            if groups and groups[-1][0] == t:
+                groups[-1][1].append(x)
+            else:
+                groups.append((t, [x]))
+        done.update(i for i in ids if i in names)
+        return m["sp"] + " ".join(f"{t} {', '.join(xs)};" for t, xs in groups)
+
+    return _LIST.sub(one, text), done
+
+
 def editable(r):
     return r is not None and (r.startswith("src/") or (r.startswith("include/") and not generated_header(r)))
 
@@ -83,6 +114,7 @@ def walk_file(tu, f):
     param_evidence = set()                 # (function usr, parameter index)
     local_evidence = {}                    # (file, line, col) of a local's type token -> spelling
     decls = collections.defaultdict(dict)  # usr -> {(file, line, col): [(type token, type spelling)]}
+    multi_evidence = set()                 # (file, line, name) of a local in a `u32 a, b;` list
     stats = collections.Counter()
     for c in tu.cursor.walk_preorder():
         if c.location.file is None:
@@ -119,14 +151,15 @@ def walk_file(tu, f):
             if not editable(r):
                 continue
             if not declares_alone(d):
-                stats["local-multi-skipped"] += 1
+                multi_evidence.add((r, d.location.line, d.spelling))
                 continue
             tok = type_token(d)
             if tok is None:
-                stats["local-unspelled-skipped"] += 1
+                # the last declarator of `u32 a, b;` carries no type token of its own
+                multi_evidence.add((r, d.location.line, d.spelling))
                 continue
             local_evidence[(r, tok.location.line, tok.location.column)] = tok.spelling
-    return param_evidence, local_evidence, dict(decls), stats
+    return param_evidence, local_evidence, multi_evidence, dict(decls), stats
 
 
 def main():
@@ -139,9 +172,11 @@ def main():
     param_evidence, local_evidence = set(), {}
     decls = collections.defaultdict(dict)
     stats = collections.Counter()
-    for pe, le, dc, st in scan(files, walk_file, label="files (bases)"):
+    multi_evidence = set()
+    for pe, le, me, dc, st in scan(files, walk_file, label="files (bases)"):
         param_evidence |= pe
         local_evidence.update(le)
+        multi_evidence |= me
         for usr, places in dc.items():
             decls[usr].update(places)
         stats.update(st)
@@ -174,9 +209,16 @@ def main():
     by_file = collections.defaultdict(list)
     for (r, line, col), old in edits.items():
         by_file[r].append((line, col, old))
-    done = 0
+    lists = collections.defaultdict(lambda: collections.defaultdict(set))   # file -> line -> names
+    for r, line, name in multi_evidence:
+        if "locals" in PHASES and not macro_line(r, line):
+            lists[r][line].add(name)
+    for r in lists:
+        by_file.setdefault(r, [])
+    done, changed = 0, 0
     for r, items in by_file.items():
         lines = (ROOT / r).read_bytes().split(b"\n")
+        before = done
         for line, col, old in sorted(items, reverse=True):
             raw = lines[line - 1]
             if raw[col - 1:col - 1 + len(old)] != old.encode():
@@ -184,10 +226,19 @@ def main():
                 continue
             lines[line - 1] = raw[:col - 1] + REPL[old].encode() + raw[col - 1 + len(old):]
             done += 1
-        if apply_:
+        for line, names in sorted(lists.get(r, {}).items()):
+            text = lines[line - 1].decode("latin-1")
+            new_text, split = split_lists(text, names)
+            stats["list-locals"] += len(split)
+            stats["list-locals-skipped-or-unspelled"] += len(names - split)
+            if split:
+                lines[line - 1] = new_text.encode("latin-1")
+                done += 1
+        changed += done > before
+        if apply_ and done > before:
             (ROOT / r).write_bytes(b"\n".join(lines))
     print(f"{len(files)} files parsed; {dict(stats)}; {'applied' if apply_ else 'would apply'} "
-          f"{done} declaration edits in {len(by_file)} files")
+          f"{done} declaration edits in {changed} files")
 
 
 if __name__ == "__main__":

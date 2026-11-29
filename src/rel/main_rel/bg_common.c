@@ -112,13 +112,13 @@ static inline f32 fn_1_103264_operand_(f32 right, f32 left) { return left * righ
 void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     f32 fzgx_live;
     struct fn_1_103264_lbl_1_rodata_78D0 *p_lbl_1_rodata_78D0;
-    u32 v0, v1, v2, v3;
+    u32 v0, v1; uptr v2, v3;
     f32 v27, v25, v22, v21, v73, v4, v23, v6, v30, v20, v7, v5, v28, v29;
     f32 v11, v10, v12, v31, v14, v16;
     s32 v17;
     s16 v24, v33, v26;
     f32 v32, v34, v35, v36, v37, v38, v39;
-    u32 v40, v41, v43;
+    u32 v40, v41; uptr v43;
     f32 v45, v44, v42;
     Vec3f *v48;
     s32 v47;

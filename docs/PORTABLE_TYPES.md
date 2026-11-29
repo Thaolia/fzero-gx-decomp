@@ -53,11 +53,15 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   text. Fields in generated headers are reported and left alone. So is `OSModule.h`: its offsets
   describe the REL file format, which `OSLink` rewrites in place, and a port links statically.
   Running the tool again changes nothing.
-- **Lists of declarators.** The codemods leave a `u32 a, b;` list alone. libclang ends the
-  first declarator at `a`, so `a` looks like a declaration on its own, but rewriting its type
-  token would also retype `b`. `_clang.declares_alone` reads the file instead. Before this fix,
-  7 locals on the branch were wrongly retyped this way. The commit that adds `ptrbases.py` splits
-  those lines, keeping declaration order and the same line: `uptr t0; u32 t3, t5;`.
+- **Lists of declarators.** Rewriting the type token of a `u32 a, b;` list would retype every
+  declarator in it. libclang ends the first declarator at `a`, so `a` looks like a declaration on
+  its own, and gives the last one, `b`, no type token at all. `_clang.declares_alone` reads the
+  file instead. Before this fix, 7 locals on the branch were wrongly retyped this way. The commit
+  that adds `ptrbases.py` splits those lines, keeping declaration order and the same line:
+  `uptr t0; u32 t3, t5;`. `ptrbases.py` now splits such a list itself when one of its locals is an
+  address base, on one line and keeping the order: `u32 a; uptr b; u32 c;`. It leaves alone a list
+  that spans lines, follows a qualifier or `for (`, or has an initializer with parentheses or
+  brackets. `ptrcast.py` and `ptrfields.py` still leave lists alone.
 - **`i2p_census.py`** sorts every remaining integer-to-pointer cast by where the integer comes
   from: a field, parameter, local, global, return value, array element or constant. Use it to
   choose the next codemod.
@@ -93,7 +97,9 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `4b52f33` | the tools above, without `ptrbases`/`ptrreturns` |
 | `51668cf` | 118 parameters and 99 locals: 367 declarations (`ptrbases.py`), plus the declarator-list fix |
 | `0fe5904` | 35 functions' return types: 293 declarations (`ptrreturns.py`) |
-| `ptrfields` commit | 246 struct and union fields (`ptrfields.py`) |
+| `6912e2e` | 246 struct and union fields (`ptrfields.py`) |
+| `0af448d` | `OFFSET_TO_PTR` in `stcoli.c`, by hand: its 42 uses all add pointers |
+| `ptrbases` lists commit | 37 locals declared in lists, split in place (`ptrbases.py`) |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
 5,231 casts; the counts before `ptrbases.py` were 6,474):

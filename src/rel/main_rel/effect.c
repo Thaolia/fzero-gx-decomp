@@ -6728,7 +6728,7 @@ Fn5EB98Vec loc_3C, loc_30;
 f32 loc_24[3];
 Fn5EB98Color loc_20;
 Fn5EB98Vec origin;
-uptr v30; u32 v29,v23;
+uptr v30; uptr v29, v23;
 v0 = arg0->unk_8;
 
 fn_1_8636C((*(s16 *)((v0)+(24))) , &loc_DC);
