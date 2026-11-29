@@ -445,7 +445,7 @@ typedef struct DB53CData2A7E0 {
 } DB53CData2A7E0;
 
 s32 lbl_1_data_3DC70 = -1;
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 
 extern u32 fn_1_58C4();
 

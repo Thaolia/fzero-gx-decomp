@@ -159,7 +159,7 @@ typedef struct {
 extern Obj_10_bss_55670 lbl_10_bss_55670;
 
 // lbl_10_bss_49384: .bss size 0x4, 2 refs from sel.c
-extern u32 lbl_10_bss_49384;
+extern uptr lbl_10_bss_49384;
 
 // lbl_10_bss_51752: .bss size 0x36, 2 refs from sel.c
 typedef struct {
@@ -2679,7 +2679,7 @@ extern u8 lbl_10_rodata_1548[0x8];
 extern u8 lbl_10_rodata_1D64[0x4];
 extern u8 lbl_10_rodata_1D68[0x8];
 extern u8 lbl_10_rodata_94[0xc4];
-extern u32 lbl_1_bss_6D82C;
+extern uptr lbl_1_bss_6D82C;
 extern u32 * lbl_1_bss_6EAD0;
 extern int lbl_1_bss_7180C;
 extern u32 lbl_1_bss_718E0;
@@ -2864,8 +2864,8 @@ extern void fn_1_B7F24(void);
 extern void fn_1_AA6D8(u32, u32, void *);
 extern void fn_10_CEC4(u32);
 extern u32 fn_10_13E18(u32 arg0, f32 arg1);
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 extern u32 fn_1_535A0(void *, f32,f32,f32,f32,f32,f32);
 extern void fn_1_49514(u32 *);
 extern int sprintf(char *s, const char *format, ...);

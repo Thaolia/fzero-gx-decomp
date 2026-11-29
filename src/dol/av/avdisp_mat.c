@@ -991,7 +991,7 @@ extern u32 fn_80072778(void);
 extern u32 fn_80074A8C(f32, f32, f32, f32);
 extern u32 fn_80074BC4(f32, f32, f32, f32);
 extern u32 fn_80075240(void);
-extern u32 lbl_801A6D90;
+extern uptr lbl_801A6D90;
 extern u32 lbl_801A6D98;
 
 struct fn_800777D4_lbl_8019F130 {
@@ -1017,7 +1017,7 @@ void fn_800777D4(void) {
 
 /* --- dol/fn_80077848.c --- */
 extern u32 lbl_801A6DA0;
-extern u32 lbl_801A6DA4;
+extern uptr lbl_801A6DA4;
 extern u32 lbl_801A6DA8;
 
 void fn_80077848(void) {

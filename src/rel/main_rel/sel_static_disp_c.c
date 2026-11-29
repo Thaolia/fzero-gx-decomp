@@ -3939,7 +3939,7 @@ static void fzgx_data_layout(void) {
 
 /* the retail TU's .bss objects this function uses, at their retail offsets */
 u32 fzgx_obj_lbl_1_bss_8E518;
-u32 fzgx_pool_gap_8E51C;
+uptr fzgx_pool_gap_8E51C;
 s32 fzgx_obj_lbl_1_bss_8E520;
 u8 fzgx_pool_gap_8E524[0xC];
 f32 fzgx_obj_lbl_1_bss_8E530;

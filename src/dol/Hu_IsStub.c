@@ -4,7 +4,7 @@
 
 
 /* --- dol/fn_8008F8F0.c --- */
-extern u32 lbl_801A6E28;
+extern uptr lbl_801A6E28;
 extern u8 lbl_801A6E3C;
 
 void fn_8008F8F0(void);

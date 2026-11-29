@@ -98,11 +98,11 @@ int fn_8008F45C(const void *src, int size) {
 }
 
 u8 lbl_801A6E3C;
-u32 lbl_801A6E38;
+uptr lbl_801A6E38;
 s32 lbl_801A6E34;
 u32 lbl_801A6E30;
-u32 lbl_801A6E2C;
-u32 lbl_801A6E28 __attribute__((aligned(8)));
+uptr lbl_801A6E2C;
+uptr lbl_801A6E28 __attribute__((aligned(8)));
 
 BOOL fn_8008FAB4(u32 count, u32 *buffer, s32 size);
 

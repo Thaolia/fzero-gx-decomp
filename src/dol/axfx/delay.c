@@ -41,7 +41,7 @@ typedef struct AXFXDelay {
 typedef void (*AXFXFreeFn)(u32);
 
 extern u32 (*lbl_801A64F8)(u32);
-extern u32 lbl_801A64FC;
+extern uptr lbl_801A64FC;
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);
 

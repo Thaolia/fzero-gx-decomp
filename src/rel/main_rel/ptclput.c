@@ -14,7 +14,7 @@ struct fn_1_9F870_lbl_801A6410 {
     u32 unk_0;
 };
 extern struct fn_1_9F870_lbl_801A6410 lbl_801A6410;
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 extern void fn_1_9F164(void *);
 extern void fn_1_9F4B4(void *);
 extern void fn_80074788(u32 arg0);

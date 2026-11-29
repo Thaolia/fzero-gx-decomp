@@ -272,7 +272,7 @@ extern void OSPanic(const char *, int, const char *, ...);
 static ARQRequest lbl_1_bss_3DD28__fzgx_offset_6C;        /* 0x58D4 */
 static LoadWork lbl_1_bss_3DD28__fzgx_offset_C;         /* 0x5874 */
 static u32 lbl_1_bss_3DD28__fzgx_offset_8;           /* 0x5870 */
-static u32 lbl_1_bss_3DD28__fzgx_offset_4;               /* 0x586C */
+static uptr lbl_1_bss_3DD28__fzgx_offset_4;               /* 0x586C */
 static u32 lbl_1_bss_3DD28__fzgx_offset_0;              /* 0x5868 */
 static s32 lbl_1_bss_3DCE4__fzgx_offset_40;              /* 0x5864 */
 static u8 fzgx_pool_sPad581C[0x48];      /* 0x581C */

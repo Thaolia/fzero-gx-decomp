@@ -3567,7 +3567,7 @@ typedef struct fn_1_7B558_List {
 u8 fzgx_obj_lbl_1_bss_6D600[0x20];
 u8 lbl_1_bss_6D620__fzgx_offset_0[312];
 u8 lbl_1_bss_6D758__fzgx_offset_0[24];
-u32 lbl_1_bss_6D770;
+uptr lbl_1_bss_6D770;
 fn_1_7B558_List *lbl_1_bss_6D774;
 u32 fzgx_obj_lbl_1_bss_6D778;
 f32 lbl_1_bss_6D778__fzgx_offset_4[4];

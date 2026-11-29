@@ -833,11 +833,11 @@ extern s32 memcmp(void *, void *, u32);
 extern char *strcpy(char *, const char *);
 extern struct fn_4_D7C_lbl_1_bss_6EAB4 lbl_1_bss_6EAB4;
 extern struct _prolog_lbl_1_bss_6EAD0 lbl_1_bss_6EAD0;
-extern u32 lbl_1_bss_7167C;
-extern u32 lbl_1_bss_71680;
+extern uptr lbl_1_bss_7167C;
+extern uptr lbl_1_bss_71680;
 extern struct _prolog_lbl_1_bss_71684 lbl_1_bss_71684;
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 extern u32 *lbl_1_bss_718C0;
 /* main.rel's save block (0x59E8 bytes): the option settings it keeps. */
 typedef struct {

@@ -473,7 +473,7 @@ typedef struct Vec3 {
 struct fn_1_F5D94_lbl_801A6D00 { u32 unk_0; };
 extern u32 lbl_801A63C0;
 extern struct fn_1_F5D94_lbl_801A6D00 lbl_801A6D00;
-extern u32 lbl_801A66CC;
+extern uptr lbl_801A66CC;
 extern void lbl_8006DBAC(Vec3 *);
 extern f32 lbl_8006D0B4(f32);
 
@@ -3227,7 +3227,7 @@ void fn_1_FA4D4(void) {
 /* fzgx:end fn_1_FA4D4 */
 
 /* fzgx:begin fn_1_FA5A8 */
-extern u32 lbl_1_bss_84420;
+extern uptr lbl_1_bss_84420;
 
 void fn_1_FA5A8(s16 index, u8 bit) {
     uptr base;
@@ -3245,7 +3245,7 @@ void fn_1_FA5A8(s16 index, u8 bit) {
 /* fzgx:end fn_1_FA5A8 */
 
 /* fzgx:begin fn_1_FA5E0 */
-extern u32 lbl_1_bss_84420;
+extern uptr lbl_1_bss_84420;
 
 u32 fn_1_FA5E0(u32 arg0, u32 arg1) {
     s16 v0;
@@ -3294,7 +3294,7 @@ void fn_1_FA650(void) {
 /* fzgx:end fn_1_FA650 */
 
 /* fzgx:begin fn_1_FA67C */
-extern u32 lbl_1_bss_84420;
+extern uptr lbl_1_bss_84420;
 
 void fn_1_FA67C(s32 index) {
     u8 *base;

@@ -51,7 +51,7 @@ extern void fn_1_55FC4(f32 scale);
 extern void fn_80072558(void);
 extern void fn_1_55FF0(f32 scale);
 extern u32 lbl_801A6CE0;
-extern u32 lbl_1_bss_38454;
+extern uptr lbl_1_bss_38454;
 extern void fn_1_55210(void *value);
 extern Bss_104C lbl_1_bss_104C;
 extern f64 lbl_1_rodata_4A8[7];

@@ -391,7 +391,7 @@ extern void fn_12_341C0(void);
 extern int fn_12_2CC24(Sig_fn_12_2CC24_MovieModuleState *);
 extern u32 fn_12_2CD44(Sig_fn_12_2CD44_MovieModuleState *);
 extern int fn_12_3AE84(MwsPlayer *player);
-extern u32 lbl_12_bss_1CC60;
+extern uptr lbl_12_bss_1CC60;
 extern u8 lbl_12_rodata_2D5C[180];
 extern u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0);
 

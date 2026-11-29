@@ -185,7 +185,7 @@ u32 lbl_9_bss_0 = 0;
 ColchgCar *lbl_9_bss_4 = NULL;
 ColchgSelect *lbl_9_bss_8;
 u32 lbl_9_bss_C;
-u32 lbl_9_bss_10;
+uptr lbl_9_bss_10;
 ColchgPanel lbl_9_bss_14[2];
 s16 lbl_9_bss_DC;
 u32 lbl_9_bss_E0[2];

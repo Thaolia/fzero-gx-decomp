@@ -20,7 +20,7 @@ void fn_80025D28(u32 arg) {
 /* --- dol/fn_80025D50.c --- */
 /* --- dol/fn_80025D50.c --- */
 extern u32 lbl_801A64F8;
-extern u32 lbl_801A64FC;
+extern uptr lbl_801A64FC;
 
 void fn_80025D50(u32 arg0, u32 arg1) {
     lbl_801A64F8 = arg0;

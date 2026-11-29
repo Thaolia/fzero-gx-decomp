@@ -209,7 +209,7 @@ void fn_80020F88(struct fn_80020F88_Arg0 *arg0) {
 extern u8 *lbl_801A6AD0;
 extern u8 *lbl_801A6AD4;
 extern u8 *lbl_801A6AD4__fzgx_offset_4;
-extern u32 lbl_801A6ADC;
+extern uptr lbl_801A6ADC;
 extern u32 lbl_801A6AE4;
 extern u32 lbl_801A6AE8;
 extern u32 lbl_801A6AEC;
@@ -297,7 +297,7 @@ u32 fn_800211F8(void) {
 
 extern u32 lbl_801A6AF8;
 extern u8 lbl_8015FF00[1536];
-extern u32 lbl_801A6AFC;
+extern uptr lbl_801A6AFC;
 
 u8 *fn_80021200(void) {
     u32 index = lbl_801A6AF8;

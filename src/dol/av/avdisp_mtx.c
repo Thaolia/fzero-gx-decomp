@@ -81,7 +81,7 @@ extern const f64 lbl_801A7490;
 extern const f32 lbl_801A749C;
 extern const GXColor lbl_801A7928;
 extern const GXColor lbl_801A7498;
-extern u32 lbl_801A6D38;
+extern uptr lbl_801A6D38;
 extern u32 lbl_801A6D40;
 extern s32 lbl_801A6D44;
 extern s32 lbl_801A6D48;

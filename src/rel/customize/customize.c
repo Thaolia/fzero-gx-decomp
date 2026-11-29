@@ -30,7 +30,7 @@ extern u8 fn_1_B7C00(void);
 extern s32 fn_1_B7CD4(void);
 extern s32 fn_1_B7C5C(void);
 extern void OSReport(const char *, ...);
-extern u32 lbl_1_bss_6D82C;
+extern uptr lbl_1_bss_6D82C;
 extern u8 fn_1_12B4__fzgx_offset_0[];
 extern u8 fn_1_12FC__fzgx_offset_0[];
 extern u8 fn_1_1300__fzgx_offset_0[];
@@ -241,15 +241,15 @@ typedef struct {
 
 extern CustomizeEntry lbl_3_bss_20860[4];
 extern u8 lbl_3_bss_21960[10368];
-extern u32 lbl_3_bss_20850;
-extern u32 lbl_1_bss_6D82C;
+extern uptr lbl_3_bss_20850;
+extern uptr lbl_1_bss_6D82C;
 typedef struct {
     u8 pad[0x3a4];
     u32 field_3a4;
 } CustomizeObject;
 
 extern u8 lbl_3_data_11DC[84];
-extern u32 lbl_3_bss_7EBA8;
+extern uptr lbl_3_bss_7EBA8;
 extern u32 lbl_801A6410;
 
 extern void fn_1_80F1C(s32, CustomizeEntry *);
@@ -341,7 +341,7 @@ u32 fzgx_obj_lbl_3_bss_140[0x81C1];
 u16 fzgx_obj_lbl_3_bss_20844;
 u32 fzgx_obj_lbl_3_bss_20848;
 u32 fzgx_obj_lbl_3_bss_2084C;
-u32 fzgx_obj_lbl_3_bss_20850;
+uptr fzgx_obj_lbl_3_bss_20850;
 fn_3_AE74_CustomizeEntry *fzgx_obj_lbl_3_bss_20854[3];
 u32 fzgx_obj_lbl_3_bss_20860[0x440];
 u32 fzgx_obj_lbl_3_bss_21960[0xA20];
@@ -1162,7 +1162,7 @@ void fn_3_BA74(void)
 /* fzgx:begin fn_3_BC60 */
 #include "types.h"
 
-extern u32 lbl_3_bss_7EBA8;
+extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_data_11DC[84];
 extern u32 lbl_801A6410;
 extern void fn_1_7F3AC(void *);

@@ -575,8 +575,8 @@ extern void fn_1_D3214(void);
 extern void VIWaitForRetrace(void);
 extern s16 lbl_1_bss_962;
 extern struct fn_16_910_lbl_16_data_82C1C lbl_16_data_82C1C;
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 extern u16 lbl_1_bss_968;
 extern u32 lbl_16_bss_14C;
 extern void fn_1_3CC4();
@@ -3129,8 +3129,8 @@ struct fn_16_910_lbl_16_data_82C1C {
 
 extern s16 lbl_1_bss_962;
 extern struct fn_16_910_lbl_16_data_82C1C lbl_16_data_82C1C;
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 
 void fn_16_910(void) {
     struct fn_16_910_lbl_16_data_82C1C *p;
@@ -39332,7 +39332,7 @@ struct fn_16_4490_lbl_1_bss_8B614 {
 extern struct fn_16_4490_lbl_1_bss_8B614 lbl_1_bss_8B614;
 extern u32 lbl_16_data_830C0[][4];
 extern u8 lbl_16_data_83440[];
-extern u32 lbl_1_rodata_26F8;
+extern uptr lbl_1_rodata_26F8;
 
 const u32 fzgx_pool_pool_0[8] = {0xFFFF0000,0x41A00000,0x41200000,0x3F19999A,0x43E40000,0x3E000000,0x40A00000,0x3FB8E38E};
 #pragma section code_type ".fzgxpool"

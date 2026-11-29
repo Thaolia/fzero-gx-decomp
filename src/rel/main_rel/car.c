@@ -4642,10 +4642,10 @@ const f32 lbl_1_rodata_3508[4] = {3.0f, 2.0f, 2.0f, 1.5f};
 static u8 lbl_1_bss_6D820 = 0;
 static Car *lbl_1_bss_6D824 = 0;
 static u8 *lbl_1_bss_6D828;
-u32 lbl_1_bss_6D82C;
+uptr lbl_1_bss_6D82C;
 static u32 lbl_1_bss_6D830;
 static u32 lbl_1_bss_6D834;
-static u32 lbl_1_bss_6D850;
+static uptr lbl_1_bss_6D850;
 static u8 lbl_1_bss_6D854;
 static s32 lbl_1_bss_6D858;
 static Fn80294Item lbl_1_bss_6D85C;
@@ -4655,7 +4655,7 @@ static s32 lbl_1_bss_6D86C[4];
 static s32 lbl_1_bss_6D87C[30];
 static s32 lbl_1_bss_6D8F4[30];
 static u8 lbl_1_bss_6D96C;
-static u32 lbl_1_bss_6D970;
+static uptr lbl_1_bss_6D970;
 static u8 lbl_1_bss_6D980[32];
 static u8 lbl_1_bss_6D9A0[0x20];
 static s32 lbl_1_bss_6D9C0[0x1E];
@@ -7283,7 +7283,7 @@ CarBody *fn_1_83070(void *arg0, u32 unused, F83070Setup *items, u32 count)
 
 /* fzgx:begin fn_1_835E0 */
 /* TU A .bss 6D974..6D97C: defined here (retail .bss order; fn_1_8365C stores 6D97C before 6D978) */
-static u32 lbl_1_bss_6D974 = 0;
+static uptr lbl_1_bss_6D974 = 0;
 static s32 lbl_1_bss_6D978 = 0;
 static u32 lbl_1_bss_6D97C = 0;
 

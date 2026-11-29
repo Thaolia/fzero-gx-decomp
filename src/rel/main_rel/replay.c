@@ -987,7 +987,7 @@ void fn_1_F3AB0(Obj_1_bss_7EFD8 *obj) {
 /* end game/main_rel/replay_types.h */
 
 extern s16 fn_1_7B054(void);
-extern u32 lbl_801A63D0;
+extern uptr lbl_801A63D0;
 extern u32 OSGetTick(void);
 
 extern union ReplayGhost_F3BC0 *fn_1_36AD0(void);

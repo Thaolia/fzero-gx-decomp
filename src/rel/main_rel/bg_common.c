@@ -1348,7 +1348,7 @@ void fzgx_pool_fn_1_1049E0_d(f32 *o, int i) {
 
 /* The TU's .bss objects starting at lbl_1_bss_85280, in retail order. */
 u32 fzgx_obj_lbl_1_bss_85280;
-u32 lbl_1_bss_85280__fzgx_offset_4;
+uptr lbl_1_bss_85280__fzgx_offset_4;
 u32 fzgx_obj_lbl_1_bss_85288[2];
 f32 fzgx_obj_lbl_1_bss_85290;
 s32 fzgx_obj_lbl_1_bss_85294;
@@ -2493,7 +2493,7 @@ u8 fzgx_pool_gap_3F358[0x24] = {1};
 
 /* the retail TU's .bss objects from lbl_1_bss_85280, addressed off one section base */
 u32 fzgx_obj_lbl_1_bss_85280;
-u32 lbl_1_bss_85280__fzgx_offset_4;
+uptr lbl_1_bss_85280__fzgx_offset_4;
 u8 fzgx_pool_gap_85288[0x230];
 u32 fzgx_obj_lbl_1_bss_854B8[4];
 s32 lbl_1_bss_854B8__fzgx_offset_10;

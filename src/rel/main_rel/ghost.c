@@ -311,7 +311,7 @@ extern u8 lbl_1_data_3E4BC__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4C8__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4F4__fzgx_offset_0[];
 extern u8 lbl_1_data_3E504__fzgx_offset_0[];
-extern u32 lbl_1_bss_6D82C;
+extern uptr lbl_1_bss_6D82C;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_1_14DBCC(void *);
 extern void fn_1_12A734(s32 idx);
@@ -1071,7 +1071,7 @@ extern void fn_1_DD890(void *);
 extern void fn_1_9CC40(void);
 
 extern u32 lbl_801A6410[];
-extern u32 lbl_1_bss_6D82C;
+extern uptr lbl_1_bss_6D82C;
 extern void fn_1_46B4(u32, void *, const char *, int);
 extern u32 fn_1_3F8C0(void);
 extern u32 fn_80008E84(u32 value);

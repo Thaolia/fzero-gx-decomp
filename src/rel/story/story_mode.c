@@ -189,8 +189,8 @@ extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_964;
 extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_96A;
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 extern void *lbl_1_bss_7167C;
 extern void *lbl_1_bss_71680;
 extern void *lbl_1_bss_71684;
@@ -4072,7 +4072,7 @@ const StoryChapter lbl_7_rodata_0[10] = {
 };
 
 u32 lbl_7_data_13A14[10] = {0xA4, 0xA4, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC};
-u32 lbl_7_bss_0 = 0;
+uptr lbl_7_bss_0 = 0;
 s32 lbl_7_bss_4 = 0;
 s32 lbl_7_bss_8 = 0;
 s32 lbl_7_bss_C = 0;

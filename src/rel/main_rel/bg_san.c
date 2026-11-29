@@ -20,7 +20,7 @@ extern void fn_1_103264(void *, void *);
 #include "rel/main_rel/bg_lig.h"
 
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
-extern u32 lbl_801A63D0;
+extern uptr lbl_801A63D0;
 extern u32 fn_1_76504(s32, void *, s32);
 extern void fn_1_7269C(u32, s32, u32);
 extern void fn_1_5948(s32 index);
@@ -141,7 +141,7 @@ void fn_1_D7274(void) {
 
 /* fzgx:begin fn_1_D744C */
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
-extern u32 lbl_801A63D0;
+extern uptr lbl_801A63D0;
 extern u32 fn_1_76504(s32, void *, s32);
 extern void fn_1_7269C(u32, s32, u32);
 extern void fn_1_5948(s32 index);

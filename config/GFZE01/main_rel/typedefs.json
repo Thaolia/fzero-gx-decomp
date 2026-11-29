@@ -98,5 +98,29 @@
   "fields": {
    "0": "Vec3"
   }
+ },
+ "lbl_1_data_3EFA8": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_6F638": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_38450": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_3845C": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_86EC0": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_6D770": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_6D774": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_84420": {
+  "type": "uptr"
  }
 }

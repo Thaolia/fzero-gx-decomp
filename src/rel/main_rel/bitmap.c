@@ -5,7 +5,7 @@
 extern s32 lbl_801A6410;
 extern u32 lbl_801A66B4;
 extern u8 lbl_1_bss_3E000[32];
-extern u32 lbl_1_bss_3E020;
+extern uptr lbl_1_bss_3E020;
 extern u8 lbl_1_bss_3E024[52];
 extern char lbl_1_data_1A364[4];
 extern char lbl_1_data_1A3AC[5];

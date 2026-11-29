@@ -816,9 +816,9 @@ extern u32 fn_1_1FC98(void *pos, u32 mask);
 extern u32 camera_is_mode_0x0b(void);
 extern void fn_8006E294(fn_1_9CCE8_Vec3 *);
 extern const u8 lbl_1_rodata_41F0[];
-extern u32 lbl_801A6D00;
-extern u32 lbl_1_bss_6EA78;
-extern u32 lbl_1_bss_6EA7C;
+extern uptr lbl_801A6D00;
+extern uptr lbl_1_bss_6EA78;
+extern uptr lbl_1_bss_6EA7C;
 extern const f32 lbl_1_rodata_41FC;
 extern u8 * fn_1_14F04(void);
 extern f32 lbl_1_rodata_4244[7];
@@ -5446,8 +5446,8 @@ s32 fn_1_9CE1C(const char *arg0, s32 arg1) {
 /* fzgx:begin fn_1_9CF78 noprologue */
 #include "rel/main_rel/background.h"
 
-extern u32 lbl_1_bss_6EA78;
-extern u32 lbl_1_bss_6EA7C;
+extern uptr lbl_1_bss_6EA78;
+extern uptr lbl_1_bss_6EA7C;
 extern const f32 lbl_1_rodata_41FC;
 extern u8 fn_1_86624(void);
 extern void *fn_1_14F04(void);
@@ -5733,8 +5733,8 @@ typedef struct {
 } fn_1_9D420_Skeleton;
 
 extern u32 lbl_801A6410;
-extern u32 lbl_1_bss_6EA78;
-extern u32 lbl_1_bss_6EA7C;
+extern uptr lbl_1_bss_6EA78;
+extern uptr lbl_1_bss_6EA7C;
 extern void fn_80006E10(void *);
 extern void **fn_1_4630(u32, u32, const char *, s32);
 extern u32 strlen(const char *);
@@ -5856,8 +5856,8 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/background.h"
 
-extern u32 lbl_1_bss_6EA78;
-extern u32 lbl_1_bss_6EA7C;
+extern uptr lbl_1_bss_6EA78;
+extern uptr lbl_1_bss_6EA7C;
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32, u32, void *, s32);
 extern const f32 lbl_1_rodata_41FC;
@@ -5949,8 +5949,8 @@ s32 fn_1_9D93C(s32 arg0, u32 *arg1) {
 /* fzgx:end fn_1_9D93C */
 
 /* fzgx:begin fn_1_9D994 noprologue */
-extern u32 lbl_1_bss_6EA78;
-extern u32 lbl_1_bss_6EA7C;
+extern uptr lbl_1_bss_6EA78;
+extern uptr lbl_1_bss_6EA7C;
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32, u32, void *, s32);
 extern const f32 lbl_1_rodata_41FC;

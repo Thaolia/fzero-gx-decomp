@@ -147,11 +147,11 @@ extern PadInput lbl_1_bss_9F8[];
 extern PadInput lbl_1_bss_D58;
 extern AdxHandleHolder lbl_1_bss_6EAD0;
 extern u32 lbl_1_bss_6EAB4;
-extern u32 lbl_1_bss_7167C;
-extern u32 lbl_1_bss_71680;
-extern u32 lbl_1_bss_71684;
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_7167C;
+extern uptr lbl_1_bss_71680;
+extern uptr lbl_1_bss_71684;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 extern u32 lbl_1_bss_8B614[2];
 extern char *lbl_1_data_370[];
 extern void (*lbl_1_bss_194)(MovieInit *);
@@ -313,9 +313,9 @@ static s32 sTimer = 0;                  /* 0x18 */
 static u8 sAdvance = 0;                 /* 0x1C */
 static void (*sPrevMain)(void) = NULL;  /* 0x20 */
 static void (*sPrevDisp)(void) = NULL;  /* 0x24 */
-static u32 sHeap0 = 0;                  /* 0x28 */
-static u32 sHeap1 = 0;                  /* 0x2C */
-static u32 sHeap2 = 0;                  /* 0x30 */
+static uptr sHeap0 = 0;                  /* 0x28 */
+static uptr sHeap1 = 0;                  /* 0x2C */
+static uptr sHeap2 = 0;                  /* 0x30 */
 static u32 sHeap3 = 0;                  /* 0x34 */
 static u8 sRelInfo[8];                  /* 0x38 */
 static s8 sMode;            /* 0x40 */

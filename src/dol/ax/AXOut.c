@@ -67,7 +67,7 @@ extern u32 lbl_80160500[480];
 extern u8 lbl_80160C80[16544];
 extern u16 lbl_801A64F0[4];
 extern u32 lbl_801A6AF8;
-extern u32 lbl_801A6AFC;
+extern uptr lbl_801A6AFC;
 extern u32 lbl_801A6B04;
 extern u32 lbl_801A6B08;
 /* AI/DSP interrupt callbacks read and update this AXOut state variable asynchronously. */
@@ -76,7 +76,7 @@ extern volatile u32 lbl_801A6B10;
 extern volatile u32 lbl_801A6B14;
 /* AI/DSP interrupt callbacks read and update this AXOut state variable asynchronously. */
 extern volatile OSTime lbl_801A6B18;
-extern u32 lbl_801A6B20;
+extern uptr lbl_801A6B20;
 /* The DSP callback updates this flag asynchronously while the wait spins. */
 extern volatile s32 lbl_801A6B24;
 extern u32 lbl_801A6B28;

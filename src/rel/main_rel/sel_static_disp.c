@@ -3704,7 +3704,7 @@ extern f32 lbl_1_rodata_8B40;
 extern f32 lbl_1_rodata_8B84;
 extern int fn_1_4F734(FontDrawPacket *);
 extern struct fn_1_138E44_lbl_1_rodata_8600 lbl_1_rodata_8600;
-extern u32 lbl_1_rodata_26F8;
+extern uptr lbl_1_rodata_26F8;
 extern u8 fn_1_141F94(u32);
 extern void fn_1_135D7C(s16, s16, s32, s16, s32, s16, s32, f32, f32, f32);
 extern void fn_1_136CC4(u32, u32, u32, s16);

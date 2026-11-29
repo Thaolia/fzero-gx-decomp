@@ -9,13 +9,13 @@ typedef u32 (*fn_80070E1C_Fn5)(u32);
 typedef u32 (*fn_80070E1C_Fn6)(u32);
 
 extern u32 fn_80078F0C(u32, u32, u32, u32);
-extern u32 lbl_801A6D0C;
-extern u32 lbl_801A6D10;
-extern u32 lbl_801A6D14;
-extern u32 lbl_801A6D18;
-extern u32 lbl_801A6D1C;
-extern u32 lbl_801A6D20;
-extern u32 lbl_801A6D24;
+extern uptr lbl_801A6D0C;
+extern uptr lbl_801A6D10;
+extern uptr lbl_801A6D14;
+extern uptr lbl_801A6D18;
+extern uptr lbl_801A6D1C;
+extern uptr lbl_801A6D20;
+extern uptr lbl_801A6D24;
 extern void OSReport(const char *, ...);
 extern void fn_8007174C(u32, u32);
 

@@ -70,7 +70,7 @@ typedef union {
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fzgx_obj_lbl_1_bss_7ACD8;
+uptr fzgx_obj_lbl_1_bss_7ACD8;
 u32 lbl_1_bss_7ACDC;
 u32 lbl_1_bss_7ACE0;
 u8 lbl_1_bss_7ACE0__fzgx_offset_4;

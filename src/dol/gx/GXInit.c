@@ -46,7 +46,7 @@ extern u32 GXSetCPUFifo(u32);
 extern u32 PPCMfhid2(void);
 extern u32 __GXFifoInit(void);
 void __GXInitGX(void);
-extern u32 __GXVersion;
+extern uptr __GXVersion;
 extern u32 __memReg;
 extern u32 __peReg;
 extern u32 __piReg;

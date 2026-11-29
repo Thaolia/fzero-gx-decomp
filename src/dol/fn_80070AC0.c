@@ -15,7 +15,7 @@ extern void lbl_8006DCDC(void);
 extern void *fn_80070CF8(u32 size);
 extern u8 lbl_8019E140[16];
 extern u32 lbl_801A6CE0;
-extern u32 lbl_801A6CF0;
+extern uptr lbl_801A6CF0;
 extern fn_80070AC0_State *lbl_801A6D00;
 
 /* The AV system diagnostics share a retail data base with the file name. */
@@ -106,12 +106,12 @@ void *fn_80070CF8(u32 size) {
 }
 
 /* --- dol/fn_80070D60.c --- */
-extern u32 lbl_801A6D10;
-extern u32 lbl_801A6D14;
-extern u32 lbl_801A6D18;
-extern u32 lbl_801A6D1C;
-extern u32 lbl_801A6D20;
-extern u32 lbl_801A6D24;
+extern uptr lbl_801A6D10;
+extern uptr lbl_801A6D14;
+extern uptr lbl_801A6D18;
+extern uptr lbl_801A6D1C;
+extern uptr lbl_801A6D20;
+extern uptr lbl_801A6D24;
 
 struct fn_80070D60_Arg0 {
     u32 unk_0;
@@ -150,7 +150,7 @@ void fn_80070D94(void) {
 
 /* --- dol/fn_80070DE0.c --- */
 /* --- dol/fn_80070DE0.c --- */
-extern u32 lbl_801A6D0C;
+extern uptr lbl_801A6D0C;
 
 u32 fn_80070DE0(u32 arg0) {
     u32 v0;
@@ -160,7 +160,7 @@ u32 fn_80070DE0(u32 arg0) {
 }
 
 /* --- dol/fn_80070DF0.c --- */
-extern u32 lbl_801A6D08;
+extern uptr lbl_801A6D08;
 
 u32 fn_80070DF0(u32 arg0) {
     u32 v0;

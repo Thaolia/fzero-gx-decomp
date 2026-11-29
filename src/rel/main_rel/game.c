@@ -5799,7 +5799,7 @@ u32 lbl_1_bss_3C14 = 0;
 u32 lbl_1_bss_3C18 = 0;
 void *lbl_1_bss_3C1C = 0;
 u8 lbl_1_bss_3C20 = 0;
-u32 lbl_1_bss_3C24 = 0;
+uptr lbl_1_bss_3C24 = 0;
 /* Unknown retail object: .bss 3C28, 2 bytes. No function of this file reads it. Type assumed u16. */
 u16 lbl_1_bss_3C28 = 0;
 s16 lbl_1_bss_3C2A;

@@ -4,15 +4,15 @@
 extern f32 lbl_17_rodata_0[6];
 extern const f32 lbl_17_rodata_1C;
 extern u8 lbl_1_bss_5138[0x104];
-extern u32 lbl_1_bss_6D82C;
+extern uptr lbl_1_bss_6D82C;
 extern u32 lbl_1_bss_6EAB4;
-extern u32 lbl_1_bss_6EAD0;
+extern uptr lbl_1_bss_6EAD0;
 extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_96A;
 extern u8 lbl_1_bss_9F8[0x50];
 extern u8 lbl_1_bss_D58[0x18];
 extern char * lbl_1_data_20D1C[];
-extern u32 lbl_1_rodata_26F8;
+extern uptr lbl_1_rodata_26F8;
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern void *lbl_801A6D00;
@@ -29,8 +29,8 @@ extern void fn_1_549F4(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32
 extern void fn_1_A7024(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 extern u8 lbl_17_data_63E30[32];
 extern s16 lbl_1_bss_962;
-extern u32 lbl_1_bss_71688;
-extern u32 lbl_1_bss_7168C;
+extern uptr lbl_1_bss_71688;
+extern uptr lbl_1_bss_7168C;
 extern const f32 lbl_17_rodata_18;
 extern char *strcpy(char *, const char *);
 extern char lbl_1_bss_198[];
@@ -170,9 +170,9 @@ extern L801A6410 lbl_801A6410;
 extern u32 lbl_801A66B4;
 extern s16 lbl_1_bss_964;
 extern u16 lbl_1_bss_96A;
-extern u32 lbl_1_bss_7167C;
-extern u32 lbl_1_bss_71680;
-extern u32 lbl_1_bss_71684;
+extern uptr lbl_1_bss_7167C;
+extern uptr lbl_1_bss_71680;
+extern uptr lbl_1_bss_71684;
 
 extern void fn_17_23C(void);
 extern void fn_17_2B4(void);
@@ -340,7 +340,7 @@ void fn_17_394(void) {
 /* fzgx:begin fn_17_3F0 */
 #include "rel/interview/interview.h"
 
-extern u32 lbl_17_bss_10;
+extern uptr lbl_17_bss_10;
 
 extern int sprintf(char *, const char *, ...);
 
@@ -538,7 +538,7 @@ u32 lbl_17_bss_3__fzgx_offset_5;
 u32 lbl_17_bss_C;
 IvInfo *lbl_17_bss_10;
 u32 lbl_17_bss_14;
-u32 lbl_17_bss_18;
+uptr lbl_17_bss_18;
 u32 lbl_17_bss_18__fzgx_offset_4;
 u32 lbl_17_bss_20;
 u32 lbl_17_bss_24[4];
@@ -2578,7 +2578,7 @@ u8 lbl_17_bss_3;
 u32 lbl_17_bss_3__fzgx_offset_1;
 u32 lbl_17_bss_3__fzgx_offset_5;
 u32 lbl_17_bss_C;
-u32 lbl_17_bss_10;
+uptr lbl_17_bss_10;
 u32 lbl_17_bss_14;
 u32 lbl_17_bss_18[2];
 u32 lbl_17_bss_20;
@@ -2974,7 +2974,7 @@ u8 lbl_17_bss_2;
 u8 lbl_17_bss_3;
 u32 lbl_17_bss_3__fzgx_offset_1[2];
 u32 lbl_17_bss_C;
-u32 lbl_17_bss_10;
+uptr lbl_17_bss_10;
 u32 lbl_17_bss_14;
 u32 lbl_17_bss_18[2];
 u32 lbl_17_bss_20;
@@ -17490,7 +17490,7 @@ u8 lbl_17_bss_2;
 u8 lbl_17_bss_3;
 u32 lbl_17_bss_3__fzgx_offset_1[2];
 u32 lbl_17_bss_C;
-u32 lbl_17_bss_10;
+uptr lbl_17_bss_10;
 u32 lbl_17_bss_14;
 u32 lbl_17_bss_18[2];
 u32 lbl_17_bss_20;
@@ -114596,9 +114596,9 @@ u8 lbl_17_bss_3;
 u32 lbl_17_bss_3__fzgx_offset_1;
 u32 lbl_17_bss_3__fzgx_offset_5;
 u32 lbl_17_bss_C;
-u32 lbl_17_bss_10;
+uptr lbl_17_bss_10;
 u32 lbl_17_bss_14;
-u32 lbl_17_bss_18;
+uptr lbl_17_bss_18;
 u32 lbl_17_bss_18__fzgx_offset_4;
 u32 lbl_17_bss_20;
 u32 lbl_17_bss_24[4];
@@ -128827,7 +128827,7 @@ u8 lbl_17_bss_2;
 u8 lbl_17_bss_3;
 u32 lbl_17_bss_3__fzgx_offset_1[2];
 u32 lbl_17_bss_C;
-u32 lbl_17_bss_10;
+uptr lbl_17_bss_10;
 void *lbl_17_bss_14;
 u32 lbl_17_bss_18[2];
 u32 lbl_17_bss_20;
@@ -143779,7 +143779,7 @@ u8 lbl_17_bss_3;
 u32 lbl_17_bss_3__fzgx_offset_1;
 u32 lbl_17_bss_3__fzgx_offset_5;
 u32 lbl_17_bss_C;
-u32 lbl_17_bss_10;
+uptr lbl_17_bss_10;
 u32 lbl_17_bss_14;
 u32 lbl_17_bss_18[2];
 u32 lbl_17_bss_20;
@@ -143822,7 +143822,7 @@ static void fzgx_bss_layout(void) {
 extern u8 lbl_17_data_64458[4];
 extern u8 lbl_17_data_6445C[140];
 extern u32 lbl_1_bss_6EAB4;
-extern u32 lbl_1_bss_6EAD0;
+extern uptr lbl_1_bss_6EAD0;
 
 extern void fn_1_97204(void *arg0, void *arg1);
 extern s32 strcmp(void *arg0, void *arg1);
@@ -145756,7 +145756,7 @@ struct fn_17_8D28_lbl_17_rodata_0 {
 extern int fn_1_4F734(FontDrawPacket *);
 extern struct fn_17_8D28_lbl_17_rodata_0 lbl_17_rodata_0;
 extern u32 fn_17_8E68(u32, u32);
-extern u32 lbl_1_rodata_26F8;
+extern uptr lbl_1_rodata_26F8;
 extern void fn_1_51914(const Sig_fn_1_51914_fn_1_51914_state *);
 extern void fn_1_51990(void *);
 

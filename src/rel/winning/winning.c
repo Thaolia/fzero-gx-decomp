@@ -510,7 +510,7 @@ WinningTimeline lbl_15_data_90 = {0, 4680, 4860, 4990, 6600};
 
 u32 lbl_15_bss_0 = 0;
 u8 lbl_15_bss_4 = 0;
-u32 lbl_15_bss_8 = 0;
+uptr lbl_15_bss_8 = 0;
 u32 lbl_15_bss_C;
 u32 lbl_15_bss_10;
 u32 lbl_15_bss_14;

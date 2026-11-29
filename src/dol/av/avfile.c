@@ -36,7 +36,7 @@ extern u32 lbl_801A66F8;
 extern u32 lbl_801A66FC;
 extern char **lbl_801A6700;
 extern u32 lbl_801A6704;
-extern u32 lbl_801A6708;
+extern uptr lbl_801A6708;
 
 void fn_80006BDC(const char *fmt, ...);
 u32 fn_80006C4C(s32 arg0, u32 arg1);

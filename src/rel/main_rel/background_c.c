@@ -260,7 +260,7 @@ typedef struct {
     BgColor color;
 } BgSprite;
 
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 extern s32 fn_1_54E34(void *arg0, f32 arg1);
 extern void fn_800724C8(void);
 extern void fn_8007245C(u32 value);
@@ -418,7 +418,7 @@ extern void fn_8007245C(u32);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006D758(void);
 extern u32 GXLoadPosMtxImm(u32, u32);
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 extern void lbl_8006DB30(void);
 extern void fn_800736C0();
 extern void fn_8003462C(u32, u32, u32);
@@ -542,7 +542,7 @@ typedef volatile const f32 OrderedFifoConst; /* Reload before each ordered FIFO 
 
 extern f32 lbl_1_rodata_42D0;
 extern f32 lbl_1_rodata_42D4;
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 extern s32 fn_1_54E34(void *, f32);
 extern void fn_800724C8(void);
 extern void fn_8007245C(u32);

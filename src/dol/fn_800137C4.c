@@ -74,7 +74,7 @@ u32 fn_800137C4(u32 channel, struct SIOutput *response) {
 
 /* --- dol/SamplingHandler.c --- */
 /* --- dol/SamplingHandler.c --- */
-extern u32 lbl_801A6830;
+extern uptr lbl_801A6830;
 extern void OSClearContext(void *);
 extern void OSSetCurrentContext(void *);
 

@@ -382,7 +382,7 @@ extern u32 lbl_801A6410;
 extern s32 fn_1_45D0();
 
 Obj_3_bss_A2438 lbl_3_bss_A2438;
-u32 lbl_3_bss_A2454;
+uptr lbl_3_bss_A2454;
 u8 lbl_3_bss_A2458;
 
 static inline void InitCustomizeState(Obj_3_bss_A2438 *p) {

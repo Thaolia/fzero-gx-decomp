@@ -388,7 +388,7 @@ p->unk_1--;
 /* fzgx:begin fn_4_B528 */
 typedef struct Sig_fn_800081C8_Color { u8 r, g, b, a; } Sig_fn_800081C8_Color;
 extern u32 fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, f32);
-extern u32 lbl_801A63D0;
+extern uptr lbl_801A63D0;
 
 /* The glyph size of each column of the name line. */
 static f32 name_entry_glyph_size(s32 index) {

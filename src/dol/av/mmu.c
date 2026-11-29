@@ -26,7 +26,7 @@ extern u32 fn_80007730(u32);
 extern u32 fn_800077E0(u32);
 extern void OSPanic(u8 *, s32, u8 *, ...);
 
-extern u32 lbl_801A6710;
+extern uptr lbl_801A6710;
 extern u32 lbl_801A6714;
 extern u32 lbl_801A6718;
 extern u32 lbl_801A671C;

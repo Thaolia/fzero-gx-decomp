@@ -7,7 +7,7 @@ extern s32 strncmp(const char *s1, const char *s2, size_t n);
 extern u32 lbl_12_rodata_34;
 extern s32 lbl_12_bss_0;
 extern char lbl_12_rodata_0[49];
-extern u32 lbl_12_bss_4;
+extern uptr lbl_12_bss_4;
 
 /* fzgx:begin fn_12_4D4 */
 /* --- rel/movie_module/fn_12_4D4.c --- */

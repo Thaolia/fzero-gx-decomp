@@ -505,7 +505,7 @@ extern u32 fn_1_584AC(void);
 extern void lbl_8006DB74(void *arg0);
 extern void lbl_8006DD14(void *arg0, void *arg1);
 extern s16 lbl_1_bss_960;
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 
 
 typedef struct BurnerFxEntry {
@@ -820,7 +820,7 @@ extern void lbl_8006D668(void *dst);
 extern u32 fn_1_584AC(void);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DD14(void *arg0, void *arg1);
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 extern void lbl_8006DCA4(void);
 extern s32 fn_1_54E34(void *arg0, f32 arg1);
 extern void * fn_1_548AC(u32 amount);
@@ -1001,7 +1001,7 @@ extern void lbl_8006E14C(f32);
 extern void lbl_8006E15C(f32, f32, f32);
 extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006E1C0(void *mtx, void *dst);
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 
 #define LC_MTX ((f32 *)LC_BASE)
 

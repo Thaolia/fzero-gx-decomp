@@ -346,6 +346,7 @@ def array_shapes(names: Dict[str, Dict], symbol: str, tname: str, info: Dict[str
 
 
 CTYPE_WIDTH = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "u64": 8, "s64": 8, "f64": 8,
+               "uptr": 4, "sptr": 4,  # types.h: an integer holding an address, 4 bytes under MWCC
                "Vec3": 12}  # Vec3: game/vec3.h, included by a header that declares one
 
 

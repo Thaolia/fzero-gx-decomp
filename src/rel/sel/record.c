@@ -34,7 +34,7 @@ extern void fn_1_B7CE4(int, void *);
 extern void fn_1_AA6D8(int, int, void *);
 
 extern u8 lbl_1_bss_7F0C0[];
-extern u32 lbl_1_bss_718C0;
+extern uptr lbl_1_bss_718C0;
 extern u8 lbl_1_bss_8B3A0[];
 extern u8 lbl_1_bss_718E0;
 

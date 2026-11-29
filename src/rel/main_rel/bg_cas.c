@@ -80,7 +80,7 @@ Obj_1_data_3EF30 lbl_1_data_3EF30 = {
 
 /* fzgx:begin fn_1_FA6C0 */
 extern u32 fn_1_76504(s32, void *, s32);
-extern u32 lbl_801A63D0;
+extern uptr lbl_801A63D0;
 extern void fn_1_7269C(u32, u32, void *);
 extern void fn_1_72768(u32, u32);
 extern void fn_1_FAB40(void);
@@ -251,7 +251,7 @@ typedef struct {
 
 extern Obj_1_data_3EED0 lbl_1_data_3EED0;
 extern Obj_1_data_3EF30 lbl_1_data_3EF30;
-extern u32 lbl_801A6D00;
+extern uptr lbl_801A6D00;
 extern s32 fn_1_5910(void);
 extern s16 fn_1_3F0C8(void);
 extern void fn_1_681C(u32, Vec3 *);
