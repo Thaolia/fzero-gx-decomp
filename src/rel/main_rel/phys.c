@@ -329,7 +329,12 @@ extern void fn_1_DD890();
 extern void fn_1_9CC40(void);
 extern const LocalStruct lbl_1_rodata_26F8;
 extern s8 fn_1_A5DC4(void);
-extern s32 fn_1_4E92C(s32 arg0, u32 arg1, u16 arg2, u16 arg3, u32 arg4);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the definition's s16 sizes change the argument setup */
+extern s32 fn_1_4E92C(const void *src, u32 format, u16 width, u16 height, void *pixels);
+#else
+extern s32 fn_1_4E92C(const void *src, u32 format, s16 width, s16 height, void *pixels);
+#endif
 extern u32 lbl_801A66A0;
 extern void fn_1_DE9C4(E3C38Obj *obj);
 extern void fn_1_DE4B0(void *obj, E3C38Vec *normal);
@@ -406,7 +411,7 @@ extern void fn_1_E1E9C(fn_1_E1E9C_PhysObj *obj);
 extern u8 * fn_1_14F04(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
-extern f32 fn_1_9E14C(f32, u32, u32);
+extern f32 fn_1_9E14C(f32 t, s32 count, void *keys);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern char *strcat(char *dest, const char *src);
 extern f32 lbl_1_rodata_6808;
@@ -1670,11 +1675,11 @@ void fn_1_E2DCC(void) {
                 mathutil_mtxA_rotate_z(182.04444885253906f * story->unk_20.z);
                 mathutil_mtxA_rotate_y(182.04444885253906f * story->unk_20.y);
                 mathutil_mtxA_rotate_x(182.04444885253906f * story->unk_20.x);
-                lbl_8006E0B4(fn_1_9E14C(0.0f, curves[6], curves[7]), fn_1_9E14C(0.0f, curves[8], curves[9]),
-                             fn_1_9E14C(0.0f, curves[10], curves[11]));
-                mathutil_mtxA_rotate_z(182.04444885253906f * fn_1_9E14C(0.0f, curves[4], curves[5]));
-                mathutil_mtxA_rotate_y(182.04444885253906f * fn_1_9E14C(0.0f, curves[2], curves[3]));
-                mathutil_mtxA_rotate_x(182.04444885253906f * fn_1_9E14C(0.0f, curves[0], curves[1]));
+                lbl_8006E0B4(fn_1_9E14C(0.0f, curves[6], (void *)curves[7]), fn_1_9E14C(0.0f, curves[8], (void *)curves[9]),
+                             fn_1_9E14C(0.0f, curves[10], (void *)curves[11]));
+                mathutil_mtxA_rotate_z(182.04444885253906f * fn_1_9E14C(0.0f, curves[4], (void *)curves[5]));
+                mathutil_mtxA_rotate_y(182.04444885253906f * fn_1_9E14C(0.0f, curves[2], (void *)curves[3]));
+                mathutil_mtxA_rotate_x(182.04444885253906f * fn_1_9E14C(0.0f, curves[0], (void *)curves[1]));
                 obj->unk_F4.x = story->unk_14.x * story->unk_4.x;
                 obj->unk_F4.y = story->unk_14.y * story->unk_4.y;
                 obj->unk_F4.z = story->unk_14.z * story->unk_4.z;
@@ -2193,9 +2198,9 @@ void fn_1_E39F0(void) {
         sp8.unk_38 = fn_1_E39F0_fzgx_pool_table18[0];
         sp8.unk_2C = (0.5f);
         sp8.unk_30 = 10;
-        fn_1_4E92C((sptr)&sp8, lbl_1_bss_7AEB8.unk_244,
+        fn_1_4E92C(&sp8, lbl_1_bss_7AEB8.unk_244,
                    lbl_1_bss_7AEB8.unk_240, lbl_1_bss_7AEB8.unk_242,
-                   lbl_1_bss_7AEB8.unk_270);
+                   (void *)lbl_1_bss_7AEB8.unk_270);
     }
 
     fn_1_9C724();

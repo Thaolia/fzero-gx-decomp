@@ -8,15 +8,15 @@ extern u32 fn_80024378(void *);
 extern s32 fn_800253F0(void *);
 extern s32 fn_80025C70(void *);
 extern u32 fn_80024D84(void *);
-extern u32 fn_80024E3C(u32, void *);
+extern void fn_80024E3C(void *, void *);
 extern u32 fn_80024308(void *);
 extern void fn_800243C4(void *, void *);
 extern s32 fn_800251F0(void *);
-extern void fn_80025504(u32, u32);
+extern void fn_80025504(void *, void *);
 extern void fn_80025C28(void *);
 extern void fn_80025854(void *, void *);
 
-void fn_8006331C(u8 arg0, u8 arg1, f32 arg2) {
+void fn_8006331C(u8 arg0, u8 arg1) {
 u32 i;
 u32 found = 255;
 u32 *cursor;

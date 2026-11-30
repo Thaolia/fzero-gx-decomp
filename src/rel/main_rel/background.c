@@ -1179,8 +1179,8 @@ extern f32 lbl_8006DAEC(void);
 extern s16 fn_1_7B054(void);
 extern s32 fn_1_6F84(void);
 extern u32 fn_1_20A5C(void *, void *);
-extern u32 fn_1_79E54(void *, void *, void *, u32, f32);
-extern u32 fn_1_7A240(void *, void *, void *, void *, f32);
+extern void *fn_1_79E54(void *, u32 *outId, f32 *outF, s32 advance, f32 scale);
+extern void *fn_1_7A240(void *, u32 *outId, f32 *outF, void *arg3, f32 scale);
 extern s32 fn_1_9D230();
 extern void fn_800720B0(s32 arg0);
 extern void lbl_8006D1BC(s16, f32 *, f32 *);
@@ -1195,7 +1195,7 @@ extern void fn_1_D7724(Sig_fn_1_D7724_Vec3Bits *dst, s16 index);
 extern void fn_8006E250(Vec3f *, Vec3f *);
 extern void lbl_8006DCA4(void);
 extern void lbl_8006DFC4(void *);
-extern void lbl_8006E0A4(u32);
+extern void lbl_8006E0A4(const void *translation);
 extern void lbl_8006E13C(void *);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void mathutil_mtxA_rotate_y(s32);
@@ -1225,9 +1225,17 @@ extern void *fn_1_986A4(void);
 extern void fn_800794F0(u8 *dst, u8 *src, s32 len);
 extern void fn_1_98804(Obj_1_data_27DE0 *obj);
 extern u32 lbl_1_rodata_4210;
+typedef struct _GXColor {
+    u8 r, g, b, a;
+} GXColor;
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_80007AB4(u32 *arg0);
+#else
+extern void fn_80007AB4(GXColor color);
+#endif
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void lbl_8006D7B0(s32);
+extern void lbl_8006D7B0(void);
 extern s32 lbl_8006D24C(f32, f32);
 extern size_t strlen(const char *str);
 extern s32 fn_8006FC5C(const char *, const char *, s32);
@@ -1237,7 +1245,7 @@ extern s16 fn_1_3F0C8(void);
 extern u8 lbl_1_bss_8E51D;
 extern s32 fn_8006FDEC(void);
 extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_800711A8(void *);
 extern uptr fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
 extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
@@ -1251,7 +1259,7 @@ extern void lbl_8006E1B0(void *, void *);
 extern void fn_1_862D4(u32 arg0, void *arg1);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
 extern int fn_1_41488(void *table, const char *value);
-extern void fn_1_4270C(void *arg0, u32 arg1, u32 arg2);
+extern void fn_1_4270C(void *arg0, void *arg1, u32 arg2);
 extern f32 lbl_1_rodata_4260[16];
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006DB74(void *);
@@ -1273,7 +1281,7 @@ extern const f32 lbl_1_rodata_41FC;
 extern s8 fn_1_86624(void);
 extern u8 * fn_1_14F04(void);
 extern f32 lbl_1_rodata_4244[7];
-extern void fn_1_17920(s32, s32, f32);
+extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern void fn_1_85C58(s32 index, f32 arg1);
 extern void GXPeekZ(u32, u32, void *);
 extern void GXPokeAlphaRead(u32 arg0);
@@ -3937,9 +3945,14 @@ void fn_1_9AD54(void) {
 /* fzgx:begin fn_1_9AD88 */
 // Seed the temporary value, then notify the active burner using its shared state.
 void fn_1_9AD88(void) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
     u32 value = lbl_1_rodata_4210;
 
     fn_80007AB4(&value);
+#else
+    fn_80007AB4(*(GXColor *)&lbl_1_rodata_4210);
+#endif
     fn_1_9CC6C((void *)lbl_1_bss_3BE0->unk_54, lbl_1_bss_3BE0->unk_48);
 }
 /* fzgx:end fn_1_9AD88 */
@@ -4019,7 +4032,7 @@ void fn_1_9ADCC(Obj_1_data_2A7E0_At3C *arg0, s32 arg1) {
                     if (ret == 0xffffffff) {
                         ret = 0;
                     }
-                    fn_1_4270C(arg0, 0, ret & 0xffff);
+                    fn_1_4270C(arg0, NULL, ret & 0xffff);
                     return;
                 }
             }
@@ -4824,7 +4837,7 @@ static union { struct { u32 w_0[2]; void *p_8[1]; u32 w_C[1]; } r; u32 w[4]; Bur
 
 typedef struct { u8 pad0[0x190]; BurnerSavedResource a; u8 pad1[0x100]; BurnerSavedResource b; } BurnerResourceObject;
 
-extern s32 fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);
+extern s32 fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, s32, sptr, sptr, void *);
 
 static const union { u32 w[3]; const u32 v[3]; } fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x0, 0x0, 0x0
@@ -4980,7 +4993,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             if (v21 != 0) {
                 lbl_8006DFC4((void *)v21);
             } else {
-                lbl_8006E0A4((uptr)((u8 *)v13 + 0xC));
+                lbl_8006E0A4((u8 *)v13 + 0xC);
                 mathutil_mtxA_rotate_z(*(s16 *)((u8 *)v13 + 0x1C));
                 mathutil_mtxA_rotate_y(*(s16 *)((u8 *)v13 + 0x1A));
                 mathutil_mtxA_rotate_x(*(s16 *)((u8 *)v13 + 0x18));
@@ -5003,18 +5016,18 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
                 v30 = fzgx_pool_init_fzgx_obj_burner_fx_2800.v;
                 if (v29 == 2) v30 = fzgx_pool_init_fzgx_obj_burner_fx_27E0.v;
             }
-            v28 = fn_1_7A240((void *)v27, &loc_28, &loc_2C, v30, v20);
+            v28 = (uptr)fn_1_7A240((void *)v27, &loc_28, &loc_2C, v30, v20);
         } else if (STATE.unk_88 >= 3) {
             if (v0 != 0 && (*(u32 *)v13 & 0x200000) == 0 && (*(u32 *)v27 & 0x40) == 0) {
-                v28 = fn_1_7A240((void *)v27, &loc_28, &loc_2C, fzgx_pool_init_fzgx_obj_burner_fx_2830.v, v20);
+                v28 = (uptr)fn_1_7A240((void *)v27, &loc_28, &loc_2C, fzgx_pool_init_fzgx_obj_burner_fx_2830.v, v20);
             } else if ((*(u32 *)v27 & 0x41) != 0) {
-                v28 = fn_1_79E54((void *)v27, &loc_28, &loc_2C, STATE.unk_54, v20);
+                v28 = (uptr)fn_1_79E54((void *)v27, &loc_28, &loc_2C, STATE.unk_54, v20);
             } else {
                 v28 = fn_1_79C88((EffectManager *)v27, &loc_28, STATE.unk_54, v20);
                 loc_2C = K_ONE;
             }
         } else if ((*(u32 *)v27 & 0x41) != 0) {
-            v28 = fn_1_79E54((void *)v27, &loc_28, &loc_2C, STATE.unk_54, v20);
+            v28 = (uptr)fn_1_79E54((void *)v27, &loc_28, &loc_2C, STATE.unk_54, v20);
         } else {
             v28 = fn_1_79C88((EffectManager *)v27, &loc_28, STATE.unk_54, v20);
             loc_2C = K_ONE;
@@ -5392,7 +5405,7 @@ void fn_1_9CCE8(s32 arg0) {
 
     switch (arg0) {
     case 1:
-        lbl_8006D7B0(arg0);
+        lbl_8006D7B0();
         break;
     case 2:
         fn_8006E294(&value);
@@ -5694,7 +5707,7 @@ void fn_1_9D2EC(void) {
             lbl_1_bss_384B8 = 0;
         }
         if (lbl_1_bss_384B4 != 0) {
-            fn_800711A8(lbl_1_bss_384B4);
+            fn_800711A8((void *)lbl_1_bss_384B4);
             lbl_1_bss_384B4 = 0;
         }
     }
@@ -5794,7 +5807,7 @@ static inline void fn_1_9D420_motion(fn_1_9D420_Animator *anim) {
     if (index == 0xFFFFFFFF) {
         index = 0;
     }
-    fn_1_4270C(skel, 0, index & 0xFFFF);
+    fn_1_4270C(skel, NULL, index & 0xFFFF);
 }
 
 void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
@@ -6004,7 +6017,7 @@ void fn_1_9D9E4(void) {
         } else {
             count = 0;
         }
-        fn_1_17920(count, 0, lbl_1_rodata_4244[0]);
+        fn_1_17920(count, lbl_1_rodata_4244[0], NULL);
         value = result->value;
     }
 

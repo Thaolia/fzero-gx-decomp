@@ -35,7 +35,7 @@ extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern void fn_800720B0(s32 arg0);
 extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void lbl_8006D758(void);
-extern void GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern void fn_800724C8(void);
 extern void fn_8007245C(u32 value);
 extern void fn_80073778(void *obj, s32 index);
@@ -46,8 +46,8 @@ extern void lbl_8006DB74(void *);
 extern void lbl_8006D848(f32);
 extern void lbl_8006DFC4(void *);
 extern u16 lbl_1_bss_6EA94;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern s32 fn_1_45D0();
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_bss_6EA90;
 
@@ -66,11 +66,11 @@ void fn_1_9F7DC(void) {
     p_lbl_1_bss_6EA88 = (struct fn_1_9F7DC_lbl_1_bss_6EA88 *)&lbl_1_bss_6EA88;
 
     p_lbl_1_bss_6EA88->unk_0 =
-        fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x4000, &lbl_1_data_2CD20, 0x4c1);
+        (u32)fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x4000, (const char *)&lbl_1_data_2CD20, 0x4c1);
     p_lbl_1_bss_6EA88->unk_4 =
-        fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x4000, &lbl_1_data_2CD20, 0x4c2);
+        (u32)fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x4000, (const char *)&lbl_1_data_2CD20, 0x4c2);
     p_lbl_1_bss_6EA88->unk_8 =
-        fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1800, &lbl_1_data_2CD20, 0x4c3);
+        (u32)fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1800, (const char *)&lbl_1_data_2CD20, 0x4c3);
 }
 /* fzgx:end fn_1_9F7DC */
 
@@ -84,9 +84,9 @@ struct fn_1_9F870_lbl_1_bss_6EA88 {
 void fn_1_9F870(void) {
     struct fn_1_9F870_lbl_1_bss_6EA88 *p_lbl_1_bss_6EA88;
     p_lbl_1_bss_6EA88 = (struct fn_1_9F870_lbl_1_bss_6EA88 *)&lbl_1_bss_6EA88;
-    fn_1_46B4(lbl_801A6410.unk_0, p_lbl_1_bss_6EA88->unk_0, (const char *)(&lbl_1_data_2CD20), 1226);
-    fn_1_46B4(lbl_801A6410.unk_0, p_lbl_1_bss_6EA88->unk_4, (const char *)(&lbl_1_data_2CD20), 1227);
-    fn_1_46B4(lbl_801A6410.unk_0, p_lbl_1_bss_6EA88->unk_8, (const char *)(&lbl_1_data_2CD20), 1228);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)p_lbl_1_bss_6EA88->unk_0, (const char *)(&lbl_1_data_2CD20), 1226);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)p_lbl_1_bss_6EA88->unk_4, (const char *)(&lbl_1_data_2CD20), 1227);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)p_lbl_1_bss_6EA88->unk_8, (const char *)(&lbl_1_data_2CD20), 1228);
 }
 /* fzgx:end fn_1_9F870 */
 
@@ -225,7 +225,7 @@ void fn_1_9FA18(void) {
     fn_800720B0(0);
     fn_800728A8(1, 1, 1, 0);
     lbl_8006D758();
-    GXLoadPosMtxImm(lbl_801A6D00, 0);
+    GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
     fn_800724C8();
     fn_8007245C(0x2200);
     for (i = 0, off = 0; i < mgr->unk_C; off += 0x40, i++) {

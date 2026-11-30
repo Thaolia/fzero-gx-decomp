@@ -376,7 +376,7 @@ extern void lbl_8006DCDC(void);
 extern u32 lbl_1_rodata_8610[3];
 extern const f32 lbl_1_rodata_861C;
 extern void lbl_8006D7DC(void *);
-extern u32 lbl_8006DB74(void *);
+extern void *lbl_8006DB74(void *);
 extern u32 lbl_8006DFE8(void *);
 extern void fn_1_8E728(void *, u8);
 extern void fn_1_13C134(void);
@@ -945,7 +945,7 @@ extern void fn_1_132FB4(void);
 extern void fn_1_133DBC(s32);
 extern void fn_1_134A4C(void);
 extern void fn_1_134EE4(s32, s32, s32, f32);
-extern void fn_1_135894(s16, s16, s32, s16, s32, s16, s32, f32, f32);
+extern void fn_1_135894(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y, s16 lang, s16 slot, int arg6);
 extern void fn_1_1368A0(s16, s32, s32, f32, f32, f32, f32, f32);
 extern void fn_1_13750C(s32, s32, s16, s16);
 extern void fn_1_1380F0(void *);
@@ -1001,7 +1001,7 @@ void fn_1_1324C4(void *arg0) {
     v1 = fn_1_8623C();
     v2 = lbl_1_bss_8B3A0.unk_C[lbl_1_bss_8B3A0.unk_9E].unk_2;
     fn_1_134EE4(0, 1, 0, lbl_1_rodata_861C);
-    fn_1_135894(213, 366 - (lbl_801A66B4 == 5 ? 0 : (v2 > 40 ? 4 : 7)), 6, v2, 0, v1, 0, lbl_1_rodata_863C, lbl_1_rodata_863C);
+    fn_1_135894(213, 366 - (lbl_801A66B4 == 5 ? 0 : (v2 > 40 ? 4 : 7)), 6, v2, lbl_1_rodata_863C, lbl_1_rodata_863C, 0, v1, 0);
     {
         f32 h = lbl_1_rodata_85F0;
         fn_1_136174(213, 355, 1, v2, (s16)lbl_801A66B4, v1, 0, h, h);
@@ -1165,7 +1165,7 @@ void fn_1_132774(void *arg0) {
         index = sel;
         card = ((CardSlot *)&lbl_1_bss_8B3A0)[index].unk_E;
         fn_1_134EE4(0, 0, 0, lbl_1_rodata_861C);
-        fn_1_135894(0xE7, 0x16E - ((s32)lbl_801A66B4 == 5 ? 0 : (card > 0x28 ? 4 : 7)), 6, card, 0, *(s16 *)arg0, 0, lbl_1_rodata_863C, lbl_1_rodata_863C);
+        fn_1_135894(0xE7, 0x16E - ((s32)lbl_801A66B4 == 5 ? 0 : (card > 0x28 ? 4 : 7)), 6, card, lbl_1_rodata_863C, lbl_1_rodata_863C, 0, *(s16 *)arg0, 0);
         {
             f32 h = lbl_1_rodata_85F0;
             fn_1_136174(0xE7, 0x163, 1, card, lbl_801A66B4, *(s16 *)arg0, 0, h, h);
@@ -1312,13 +1312,13 @@ extern void fn_1_51564(u16, u16, u16, u16, u16, u16);
 extern u32 fn_1_5158C(FontDrawPacket *, u32, u32, u32);
 extern int fn_1_4F734(FontDrawPacket *);
 extern char *strncpy(char *, const char *, size_t);
-extern void fn_1_50164(f32, f32, f32, f32, void *);
+extern void fn_1_50164(void *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_495C8(s32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_49590(f32);
 extern void fn_1_4965C(s32);
 extern void fn_1_495B0(s32);
-extern void fn_1_4CE48(Obj_1_bss_4B9CC *, f32);
+extern void fn_1_4CE48(f32 limit, const char *text);
 
 /* WARNING: compiler-diff device, not original code. 12 / 21 words without either pragma; the lab_t1 carrier is
  * needed under them (21). The tblA/tblB copies stand in for local initializers. */
@@ -1373,7 +1373,7 @@ void fn_1_132FB4(void) {
             packet.flags = 5;
             packet.x = var_r31;
             packet.y = lbl_1_rodata_86B8;
-            fn_1_50164(lbl_1_rodata_86BC, lbl_1_rodata_86C0, lbl_1_rodata_86C4, lbl_1_rodata_86C4, &packet);
+            fn_1_50164(&packet, lbl_1_rodata_86BC, lbl_1_rodata_86C0, lbl_1_rodata_86C4, lbl_1_rodata_86C4);
             fn_1_49410();
             fn_1_496FC(var_r30, lbl_1_rodata_86C8);
             fn_1_495C8(1);
@@ -1381,7 +1381,7 @@ void fn_1_132FB4(void) {
             fn_1_49590(lbl_1_rodata_85F0);
             fn_1_4965C(2);
             fn_1_495B0((0x3u << 30));
-            fn_1_4CE48((Obj_1_bss_4B9CC *)pbuf, lbl_1_rodata_86D0);
+            fn_1_4CE48(lbl_1_rodata_86D0, (const char *)pbuf);
             fn_1_49410();
             fn_1_496FC(var_r30, lbl_1_rodata_8658);
             fn_1_495C8(1);
@@ -1390,7 +1390,7 @@ void fn_1_132FB4(void) {
             fn_1_4965C(2);
             fn_1_495B0((0x3u << 30));
             lab_t1 = lbl_1_rodata_86D0;
-            fn_1_4CE48((Obj_1_bss_4B9CC *)(*(uptr *)((u8 *)tblB + var_r26)), lab_t1);
+            fn_1_4CE48(lab_t1, (const char *)(*(uptr *)((u8 *)tblB + var_r26)));
             var_r31 += 0x57;
             var_r30 += 0x57;
             var_r28 += 1;

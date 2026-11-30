@@ -14,7 +14,7 @@ typedef struct StringTable {
 extern void fn_1_48B0(u32 size, u32 align);
 extern u32 fn_80070DE0(u32 callback);
 extern void *fn_1_D3884(char *path);
-extern void *fn_1_D358C(char *path, void *texture);
+extern void *fn_1_D358C(const char *path, void *texture);
 extern void fn_1_465D0(char *path, u32 flag);
 extern void fn_800711A8(Obj_1_bss_38458_Target *model);
 extern void fn_80071718(void *texture);

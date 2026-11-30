@@ -898,12 +898,20 @@ void fn_80077384(s32 *arg0) {
 struct fn_80077488_Arg0 {
     u32 unk_0;
 };
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by value; declaring that renumbers this unit's @N literals (pool map) */
 extern u32 fn_800371F8(u32, void *);
+#else
+typedef struct AvMatColor { u8 r, g, b, a; } AvMatColor;
+extern void fn_800371F8(s32, AvMatColor);
+#endif
 
 struct FzgxCopy_4 { u32 words[1]; };
 void fn_80077488(void *arg0, void *arg1) {
     struct FzgxCopy_4 loc_C;
+#ifdef __MWERKS__
     u32 sp8;
+#endif
     s32 temp_r5;
 
     temp_r5 = *(s32 *)((u8 *)(arg0));
@@ -927,8 +935,12 @@ void fn_80077488(void *arg0, void *arg1) {
             loc_C.words[0] = *(u32 *)((u8 *)(arg0) + 4);
         }
         (*((u8 *)(&loc_C) + 3)) = ((*((u8 *)(arg0) + 17)) * (*(f32 *)((u8 *)(((u32 *)lbl_8019F130)) + 12)));
+#ifdef __MWERKS__
         sp8 = loc_C.words[0];
         fn_800371F8((1U), &sp8);
+#else
+        fn_800371F8(1, *(AvMatColor *)&loc_C);
+#endif
         (*(s32 *)((u8 *)(arg1) + 8)) = 2;
         (*(s32 *)((u8 *)(arg1) + 12)) = 1;
     }
@@ -1332,7 +1344,7 @@ struct fn_80077E0C_lbl_801A6D38_T {
     u32 unk_18;
 };
 
-extern u32 fn_800756B0(u32, u32);
+extern void fn_800756B0(void *, void *);
 extern u32 lbl_801A6D9C;
 
 void fn_80077E0C(struct fn_80077E0C_Arg0 *arg0) {
@@ -1352,7 +1364,7 @@ void fn_80077E0C(struct fn_80077E0C_Arg0 *arg0) {
     lbl_801A6D9C = v4;
     if (lbl_801A6D90 == 0) {
     v4 = v3;
-    fn_800756B0((uptr)arg0, v4);
+    fn_800756B0(arg0, (void *)v4);
     }
     v4 = v0;
     fn_80075908(v3, v4);
@@ -1469,7 +1481,7 @@ void fn_80077F8C(Sig_fn_800786B0_Fn800786B0Arg0_u14 *arg0) {
         fn_80078538((Sig_fn_800786B0_Fn800786B0Data_u14 *)(var_r30));
     }
     if (lbl_801A6D90 == 0) {
-        fn_800756B0((uptr)(arg0), (uptr)(var_r30));
+        fn_800756B0(arg0, var_r30);
     }
     if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
         fn_800786B0((Sig_fn_800786B0_Fn800786B0Arg0_u14 *)(arg0), (Sig_fn_800786B0_Fn800786B0Data_u14 *)(var_r30), temp_r29);
@@ -1547,7 +1559,7 @@ void fn_800780A4(Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *arg0) {
         fn_80078538((Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)(var_r31));
     }
     if (lbl_801A6D90 == 0) {
-        fn_800756B0((uptr)(arg0), (uptr)(var_r31));
+        fn_800756B0(arg0, var_r31);
     }
     if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
         fn_80078768((Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *)(arg0), (Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)(var_r31), temp_r30, (1));
@@ -1607,7 +1619,7 @@ void fn_800781B8(Sig_fn_80078768_Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 
         fn_80078538(var_r30);
     }
     if (lbl_801A6D90 == 0) {
-        fn_800756B0((uptr)(arg0), (uptr)(var_r30));
+        fn_800756B0(arg0, var_r30);
     }
     if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
         fn_80078768(arg0, var_r30, temp_r29, 0);

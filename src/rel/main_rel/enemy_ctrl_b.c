@@ -1164,7 +1164,7 @@ extern void fn_1_49738(void (*)(void));
 extern void fn_1_49748(f32 value);
 extern Sprite *fn_1_4DF60(void);
 extern int fn_1_4F734(FontDrawPacket *);
-extern s32 fn_1_4FC50(FontDrawPacket *, u32, u16, u16, u32);
+extern s32 fn_1_4FC50(const FontDrawPacket *, u32, u16, u16, void *);
 extern void fn_1_51564(s16, s16, s16, s16, s16, s16);
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
@@ -1179,7 +1179,14 @@ extern void fn_1_52088(void);
 extern void fn_1_520A0(void);
 extern void fn_1_520CC(void);
 extern void fn_1_527B4(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_52968(u32, u32, const char *, f32, ...);
+#define FN_1_52968_ARGS(x, y, depth, format) (x, y, format, depth)
+#else
+extern void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...);
+#define FN_1_52968_ARGS(x, y, depth, format) (x, y, depth, format)
+#endif
 extern u8 fn_1_5348(void);
 extern void fn_1_53830(u32, f32, u8, volatile u8 *, volatile u8 *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
 extern u32 fn_1_584AC(void);
@@ -2040,7 +2047,7 @@ s16 fn_1_C8294(const EnemyCtrlEntry *entries, u8 count, s32 flag) {
             packet.scale_y *= entries[i].scale / 64;
             packet.flags = 10;
             fn_1_51990(&packet);
-            fn_1_4FC50(&packet, 5, 0x40, 0x40, obj->unk_60);
+            fn_1_4FC50(&packet, 5, 0x40, 0x40, (void *)(uptr)obj->unk_60);
         }
 
         packet = *(const FontDrawPacket *)lbl_1_rodata_26F8;
@@ -4115,17 +4122,17 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
     fn_1_495A0(v0);
     v4 = arg1;
     v5 = arg2;
-    fn_1_52968(v4, v5, arg0, 4.0f);
+    fn_1_52968 FN_1_52968_ARGS(v4, v5, 4.0f, arg0);
     loc_10 = color1.unk_0;
     fn_1_49514(&loc_10);
     fn_1_49748(0.17f);
     fn_1_495A0(v1);
-    fn_1_52968(v4, v5, arg0, 3.0f);
+    fn_1_52968 FN_1_52968_ARGS(v4, v5, 3.0f, arg0);
     loc_C = color2.unk_0;
     fn_1_49514(&loc_C);
     fn_1_49748(0.12f);
     fn_1_495A0(v9);
-    fn_1_52968(v4, v5, arg0, 2.0f);
+    fn_1_52968 FN_1_52968_ARGS(v4, v5, 2.0f, arg0);
     color3 = lbl_1_rodata_6038;
     packet = *(struct fn_1_CFCA4_Copy88 *)lbl_1_rodata_26F8;
     packet.a[0] = 5;

@@ -469,110 +469,121 @@ __declspec(section ".rodata") const f64 lbl_12_rodata_760 __attribute__((aligned
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_11254(void);
-extern void fn_12_11860(void);
-extern void fn_12_78C0(void);
-extern void fn_12_7940(void);
-extern void fn_12_8BD8(void);
-extern void fn_12_8F80(void);
-extern void fn_12_975C(void);
-extern void fn_12_9D08(void);
+struct MovieState;
+struct fn_12_24DD0_Arg0;
+struct fn_12_24E58_Arg0;
+struct fn_12_2507C_Arg0;
+struct fn_12_2FB5C_MovieModule;
+struct fn_12_7870_Arg2;
+struct fn_12_7870_Arg3;
+struct fn_12_8A10_Arg0;
+struct fn_12_8BD8_ctx;
+struct fn_12_975C_Arg1;
+struct fn_12_9D08_ctx;
+extern void fn_12_11254(void *movie, s32 frame);
+extern void fn_12_11860(void *context, s32 count);
+extern void fn_12_78C0(void *movie, s32 frame);
+extern void fn_12_7940(void *m, s32 n);
+extern void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, void *arg1);
+extern void fn_12_8F80(void *context, void *stream);
+extern void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1);
+extern void fn_12_9D08(struct fn_12_9D08_ctx *arg0, void *arg1);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_768 lbl_12_rodata_768 __attribute__((aligned(8))) = {
     0x00000000U,
-    fn_12_9D08,
-    fn_12_975C,
-    fn_12_8F80,
-    fn_12_8BD8,
+    (void (*)(void))fn_12_9D08,
+    (void (*)(void))fn_12_975C,
+    (void (*)(void))fn_12_8F80,
+    (void (*)(void))fn_12_8BD8,
     0x00000000U,
     0x00000000U,
-    fn_12_11860,
-    fn_12_11254,
+    (void (*)(void))fn_12_11860,
+    (void (*)(void))fn_12_11254,
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    fn_12_7940,
-    fn_12_78C0,
+    (void (*)(void))fn_12_7940,
+    (void (*)(void))fn_12_78C0,
     0x00000000U
 };
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_11204(void);
-extern void fn_12_7870(void);
+extern void fn_12_11204(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3);
+extern void fn_12_7870(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_7A4 lbl_12_rodata_7A4 __attribute__((aligned(4))) = {
-    fn_12_11204,
-    fn_12_7870
+    (void (*)(void))fn_12_11204,
+    (void (*)(void))fn_12_7870
 };
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_11188(void);
-extern void fn_12_120E4(void);
-extern void fn_12_121BC(void);
-extern void fn_12_12270(void);
-extern void fn_12_124A0(void);
-extern void fn_12_77F4(void);
-extern void fn_12_86B8(void);
-extern void fn_12_873C(void);
-extern void fn_12_879C(void);
-extern void fn_12_87FC(void);
-extern void fn_12_89D4(void);
-extern void fn_12_8A10(void);
+extern void fn_12_11188(void *movie, u32 value, u32 *out, const void *dimensions);
+extern void fn_12_120E4(void *module);
+extern void fn_12_121BC(void *module);
+extern void fn_12_12270(void *module);
+extern void fn_12_124A0(void *context);
+extern void fn_12_77F4(void *movie, void *arg1, int *out, const void *scale);
+extern void fn_12_86B8(void *arg0);
+extern void fn_12_873C(void *module);
+extern void fn_12_879C(void *module);
+extern void fn_12_87FC(void *module);
+extern void fn_12_89D4(void *module);
+extern void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_7AC lbl_12_rodata_7AC __attribute__((aligned(4))) = {
-    fn_12_11188,
-    fn_12_77F4,
+    (void (*)(void))fn_12_11188,
+    (void (*)(void))fn_12_77F4,
     0x00000000U,
-    fn_12_124A0,
-    fn_12_124A0,
-    fn_12_124A0,
-    fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
     0x00000000U,
-    fn_12_8A10,
-    fn_12_8A10,
-    fn_12_89D4,
-    fn_12_8A10,
+    (void (*)(void))fn_12_8A10,
+    (void (*)(void))fn_12_8A10,
+    (void (*)(void))fn_12_89D4,
+    (void (*)(void))fn_12_8A10,
     0x00000000U,
-    fn_12_124A0,
-    fn_12_124A0,
-    fn_12_124A0,
-    fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
+    (void (*)(void))fn_12_124A0,
     0x00000000U,
-    fn_12_89D4,
-    fn_12_89D4,
-    fn_12_89D4,
-    fn_12_89D4,
-    0x00000000U,
-    0x00000000U,
-    fn_12_12270,
-    fn_12_12270,
+    (void (*)(void))fn_12_89D4,
+    (void (*)(void))fn_12_89D4,
+    (void (*)(void))fn_12_89D4,
+    (void (*)(void))fn_12_89D4,
     0x00000000U,
     0x00000000U,
-    0x00000000U,
-    fn_12_87FC,
-    fn_12_879C,
+    (void (*)(void))fn_12_12270,
+    (void (*)(void))fn_12_12270,
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    0x00000000U,
-    fn_12_121BC,
+    (void (*)(void))fn_12_87FC,
+    (void (*)(void))fn_12_879C,
     0x00000000U,
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    fn_12_873C,
+    (void (*)(void))fn_12_121BC,
     0x00000000U,
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    fn_12_120E4,
+    (void (*)(void))fn_12_873C,
     0x00000000U,
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    fn_12_86B8,
+    (void (*)(void))fn_12_120E4,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    (void (*)(void))fn_12_86B8,
     0x00000000U
 };
 #pragma explicit_zero_data reset
@@ -672,17 +683,17 @@ __declspec(section ".rodata") const u32 lbl_12_rodata_A08[4] __attribute__((alig
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_2018C(void);
-extern void fn_12_2025C(void);
-extern void fn_12_20284(void);
-extern void fn_12_202AC(void);
-extern void fn_12_202D4(void);
-extern void fn_12_202FC(void);
-extern void fn_12_20448(void);
-extern void fn_12_20474(void);
+extern s32 fn_12_2018C(void *module);
+extern void fn_12_2025C(void *arg0);
+extern void fn_12_20284(void *object);
+extern void fn_12_202AC(void *arg0);
+extern void fn_12_202D4(void *arg);
+extern int fn_12_202FC(void *handle, int state);
+extern int fn_12_20448(void *arg0);
+extern int fn_12_20474(void *arg0);
 extern void fn_12_204D4(void);
-extern void fn_12_204DC(void);
-extern void fn_12_208C4(void);
+extern int fn_12_204DC(void *arg0);
+extern int fn_12_208C4(void *arg0);
 extern void fn_12_213D8(void);
 extern void fn_12_213F8(void);
 extern void fn_12_21420(void);
@@ -691,17 +702,17 @@ __declspec(section ".rodata") const Data_lbl_12_rodata_A18 lbl_12_rodata_A18 __a
     fn_12_21420,
     fn_12_213F8,
     fn_12_213D8,
-    fn_12_208C4,
-    fn_12_204DC,
+    (void (*)(void))fn_12_208C4,
+    (void (*)(void))fn_12_204DC,
     fn_12_204D4,
-    fn_12_20474,
-    fn_12_20448,
-    fn_12_202FC,
-    fn_12_202D4,
-    fn_12_202AC,
-    fn_12_20284,
-    fn_12_2025C,
-    fn_12_2018C
+    (void (*)(void))fn_12_20474,
+    (void (*)(void))fn_12_20448,
+    (void (*)(void))fn_12_202FC,
+    (void (*)(void))fn_12_202D4,
+    (void (*)(void))fn_12_202AC,
+    (void (*)(void))fn_12_20284,
+    (void (*)(void))fn_12_2025C,
+    (void (*)(void))fn_12_2018C
 };
 #pragma explicit_zero_data reset
 
@@ -745,34 +756,34 @@ __declspec(section ".rodata") const char lbl_12_rodata_A78[7] __attribute__((ali
 
 
 extern void fn_12_2166C(void);
-extern void fn_12_21674(void);
-extern void fn_12_2169C(void);
-extern void fn_12_216C4(void);
-extern void fn_12_216EC(void);
-extern void fn_12_21714(void);
-extern void fn_12_2178C(void);
-extern void fn_12_217F8(void);
-extern void fn_12_21864(void);
+extern void fn_12_21674(void *arg0);
+extern void fn_12_2169C(void *arg0);
+extern void fn_12_216C4(void *arg0);
+extern int fn_12_216EC(void *arg0);
+extern int fn_12_21714(void *arg0, int arg1);
+extern int fn_12_2178C(void *arg0);
+extern int fn_12_217F8(void *arg0);
+extern int fn_12_21864(void *arg);
 extern void fn_12_218D0(void);
-extern void fn_12_218D8(void);
-extern void fn_12_21924(void);
+extern int fn_12_218D8(void *self);
+extern int fn_12_21924(void *module);
 extern void fn_12_219D8(void);
 extern void fn_12_219E0(void);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_A80 lbl_12_rodata_A80 __attribute__((aligned(8))) = {
     fn_12_219E0,
     fn_12_219D8,
-    fn_12_21924,
-    fn_12_218D8,
+    (void (*)(void))fn_12_21924,
+    (void (*)(void))fn_12_218D8,
     fn_12_218D0,
-    fn_12_21864,
-    fn_12_217F8,
-    fn_12_2178C,
-    fn_12_21714,
-    fn_12_216EC,
-    fn_12_216C4,
-    fn_12_2169C,
-    fn_12_21674,
+    (void (*)(void))fn_12_21864,
+    (void (*)(void))fn_12_217F8,
+    (void (*)(void))fn_12_2178C,
+    (void (*)(void))fn_12_21714,
+    (void (*)(void))fn_12_216EC,
+    (void (*)(void))fn_12_216C4,
+    (void (*)(void))fn_12_2169C,
+    (void (*)(void))fn_12_21674,
     fn_12_2166C
 };
 #pragma explicit_zero_data reset
@@ -811,50 +822,50 @@ __declspec(section ".rodata") const char lbl_12_rodata_B00[] __attribute__((alig
 
 
 extern void fn_12_24D78(void);
-extern void fn_12_24D80(void);
-extern void fn_12_24DA8(void);
-extern void fn_12_24DD0(void);
-extern void fn_12_24E00(void);
+extern void fn_12_24D80(void *arg0);
+extern void fn_12_24DA8(void *arg0);
+extern void fn_12_24DD0(struct fn_12_24DD0_Arg0 *arg0, u32 arg1, u32 arg2);
+extern void fn_12_24E00(void *context, void *argument);
 extern void fn_12_24E28(void);
 extern void fn_12_24E30(void);
 extern void fn_12_24E38(void);
 extern void fn_12_24E40(void);
 extern void fn_12_24E48(void);
 extern void fn_12_24E50(void);
-extern void fn_12_24E58(void);
+extern s32 fn_12_24E58(struct fn_12_24E58_Arg0 *arg0);
 extern void fn_12_24E84(void);
 extern void fn_12_24E8C(void);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_B58 lbl_12_rodata_B58 __attribute__((aligned(8))) = {
     fn_12_24E8C,
     fn_12_24E84,
-    fn_12_24E58,
+    (void (*)(void))fn_12_24E58,
     fn_12_24E50,
     fn_12_24E48,
     fn_12_24E40,
     fn_12_24E38,
     fn_12_24E30,
     fn_12_24E28,
-    fn_12_24E00,
-    fn_12_24DD0,
-    fn_12_24DA8,
-    fn_12_24D80,
+    (void (*)(void))fn_12_24E00,
+    (void (*)(void))fn_12_24DD0,
+    (void (*)(void))fn_12_24DA8,
+    (void (*)(void))fn_12_24D80,
     fn_12_24D78
 };
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_24EA0(void);
-extern void fn_12_24FBC(void);
-extern void fn_12_24FE4(void);
-extern void fn_12_2500C(void);
-extern void fn_12_25034(void);
+extern s32 fn_12_24EA0(void *module);
+extern void fn_12_24FBC(void *arg0);
+extern void fn_12_24FE4(void *arg0);
+extern void fn_12_2500C(void *arg0);
+extern void fn_12_25034(void *arg0);
 extern void fn_12_2505C(void);
 extern void fn_12_25064(void);
 extern void fn_12_2506C(void);
 extern void fn_12_25074(void);
-extern void fn_12_2507C(void);
-extern void fn_12_250F0(void);
+extern s32 fn_12_2507C(struct fn_12_2507C_Arg0 *arg0);
+extern s32 fn_12_250F0(void *handle);
 extern void fn_12_26664(void);
 extern void fn_12_26684(void);
 extern void fn_12_266A8(void);
@@ -863,46 +874,46 @@ __declspec(section ".rodata") const Data_lbl_12_rodata_B90 lbl_12_rodata_B90 __a
     fn_12_266A8,
     fn_12_26684,
     fn_12_26664,
-    fn_12_250F0,
-    fn_12_2507C,
+    (void (*)(void))fn_12_250F0,
+    (void (*)(void))fn_12_2507C,
     fn_12_25074,
     fn_12_2506C,
     fn_12_25064,
     fn_12_2505C,
-    fn_12_25034,
-    fn_12_2500C,
-    fn_12_24FE4,
-    fn_12_24FBC,
-    fn_12_24EA0
+    (void (*)(void))fn_12_25034,
+    (void (*)(void))fn_12_2500C,
+    (void (*)(void))fn_12_24FE4,
+    (void (*)(void))fn_12_24FBC,
+    (void (*)(void))fn_12_24EA0
 };
 #pragma explicit_zero_data reset
 
 
 extern void fn_12_25740(void);
-extern void fn_12_25748(void);
-extern void fn_12_25AAC(void);
-extern void fn_12_25DA8(void);
+extern int fn_12_25748(void *handle, int stream_index, const unsigned char *data, int size, long long pts);
+extern s32 fn_12_25AAC(void *handle, s32 id, u8 *buf, s32 len, s32 pts);
+extern int fn_12_25DA8(void *module, int track, sptr offset, int length, int limit);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_BC8 lbl_12_rodata_BC8 __attribute__((aligned(8))) = {
-    fn_12_25DA8,
-    fn_12_25AAC,
-    fn_12_25748,
+    (void (*)(void))fn_12_25DA8,
+    (void (*)(void))fn_12_25AAC,
+    (void (*)(void))fn_12_25748,
     fn_12_25740
 };
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_267C0(void);
-extern void fn_12_2692C(void);
-extern void fn_12_26B18(void);
-extern void fn_12_26BB4(void);
-extern void fn_12_26BDC(void);
+extern int fn_12_267C0(void *self);
+extern int fn_12_2692C(void *arg0, void *arg1);
+extern int fn_12_26B18(void *movie, void **out);
+extern void fn_12_26BB4(void *arg0);
+extern void fn_12_26BDC(void *arg);
 extern void fn_12_26C04(void);
-extern void fn_12_26C0C(void);
+extern int fn_12_26C0C(void *handle);
 extern void fn_12_26C1C(void);
 extern void fn_12_26C24(void);
-extern void fn_12_26C2C(void);
-extern void fn_12_270AC(void);
+extern int fn_12_26C2C(void *module);
+extern int fn_12_270AC(void *movie);
 extern void fn_12_2A308(void);
 extern void fn_12_2A328(void);
 extern void fn_12_2A34C(void);
@@ -911,17 +922,17 @@ __declspec(section ".rodata") const Data_lbl_12_rodata_BD8 lbl_12_rodata_BD8 __a
     fn_12_2A34C,
     fn_12_2A328,
     fn_12_2A308,
-    fn_12_270AC,
-    fn_12_26C2C,
+    (void (*)(void))fn_12_270AC,
+    (void (*)(void))fn_12_26C2C,
     fn_12_26C24,
     fn_12_26C1C,
-    fn_12_26C0C,
+    (void (*)(void))fn_12_26C0C,
     fn_12_26C04,
-    fn_12_26BDC,
-    fn_12_26BB4,
-    fn_12_26B18,
-    fn_12_2692C,
-    fn_12_267C0
+    (void (*)(void))fn_12_26BDC,
+    (void (*)(void))fn_12_26BB4,
+    (void (*)(void))fn_12_26B18,
+    (void (*)(void))fn_12_2692C,
+    (void (*)(void))fn_12_267C0
 };
 #pragma explicit_zero_data reset
 
@@ -966,33 +977,33 @@ __declspec(section ".rodata") const int lbl_12_rodata_E10[9] __attribute__((alig
 #pragma explicit_zero_data reset
 
 
-extern void fn_12_2E0B0(void);
-extern void fn_12_2E128(void);
-extern void fn_12_2E1A0(void);
-extern void fn_12_2E218(void);
-extern void fn_12_2E284(void);
-extern void fn_12_2E2DC(void);
-extern void fn_12_2E334(void);
+extern void fn_12_2E0B0(s32 scale, void *time, s32 *result, s32 *out_scale);
+extern void fn_12_2E128(s32 scale, void *time, s32 *result, s32 *out_scale);
+extern void fn_12_2E1A0(s32 scale, void *time, s32 *result, s32 *out_scale);
+extern void fn_12_2E218(s32 value, void *entry, s32 *result, s32 *out);
+extern void fn_12_2E284(s32 value, void *entry, s32 *result, s32 *out);
+extern void fn_12_2E2DC(s32 value, void *entry, s32 *result, s32 *out);
+extern void fn_12_2E334(s32 value, void *time, s32 *result, s32 *out_value);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_E34 lbl_12_rodata_E34 __attribute__((aligned(4))) = {
     0x00000000U,
     0x00000000U,
-    fn_12_2E2DC,
-    fn_12_2E1A0,
-    fn_12_2E334,
-    fn_12_2E334,
-    fn_12_2E334,
-    fn_12_2E334,
-    fn_12_2E284,
-    fn_12_2E128,
-    fn_12_2E334,
-    fn_12_2E334,
-    fn_12_2E334,
-    fn_12_2E334,
-    fn_12_2E218,
-    fn_12_2E0B0,
-    fn_12_2E334,
-    fn_12_2E334,
+    (void (*)(void))fn_12_2E2DC,
+    (void (*)(void))fn_12_2E1A0,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E284,
+    (void (*)(void))fn_12_2E128,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E218,
+    (void (*)(void))fn_12_2E0B0,
+    (void (*)(void))fn_12_2E334,
+    (void (*)(void))fn_12_2E334,
     0x00000000U
 };
 #pragma explicit_zero_data reset
@@ -1017,68 +1028,68 @@ __declspec(section ".rodata") const f32 lbl_12_rodata_E8C __attribute__((aligned
 
 
 extern void fn_12_2F8A0(void);
-extern void fn_12_2F8A8(void);
-extern void fn_12_2F8D0(void);
-extern void fn_12_2F8F8(void);
-extern void fn_12_2F920(void);
+extern void fn_12_2F8A8(void *arg0);
+extern void fn_12_2F8D0(void *arg0);
+extern void fn_12_2F8F8(void *arg);
+extern void fn_12_2F920(void *arg0);
 extern void fn_12_2F948(void);
 extern void fn_12_2F950(void);
 extern void fn_12_2F958(void);
 extern void fn_12_2F960(void);
 extern void fn_12_2F968(void);
-extern void fn_12_2F970(void);
-extern void fn_12_2F9E8(void);
+extern int fn_12_2F970(struct MovieState *arg0);
+extern int fn_12_2F9E8(void *module);
 extern void fn_12_2FA80(void);
 extern void fn_12_2FA88(void);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_E90 lbl_12_rodata_E90 __attribute__((aligned(8))) = {
     fn_12_2FA88,
     fn_12_2FA80,
-    fn_12_2F9E8,
-    fn_12_2F970,
+    (void (*)(void))fn_12_2F9E8,
+    (void (*)(void))fn_12_2F970,
     fn_12_2F968,
     fn_12_2F960,
     fn_12_2F958,
     fn_12_2F950,
     fn_12_2F948,
-    fn_12_2F920,
-    fn_12_2F8F8,
-    fn_12_2F8D0,
-    fn_12_2F8A8,
+    (void (*)(void))fn_12_2F920,
+    (void (*)(void))fn_12_2F8F8,
+    (void (*)(void))fn_12_2F8D0,
+    (void (*)(void))fn_12_2F8A8,
     fn_12_2F8A0
 };
 #pragma explicit_zero_data reset
 
 
 extern void fn_12_2FB54(void);
-extern void fn_12_2FB5C(void);
-extern void fn_12_2FB84(void);
-extern void fn_12_2FC18(void);
-extern void fn_12_2FC40(void);
+extern void fn_12_2FB5C(struct fn_12_2FB5C_MovieModule *module, void *arg);
+extern s32 fn_12_2FB84(void *arg0, void **arg1);
+extern void fn_12_2FC18(void *arg0);
+extern void fn_12_2FC40(void *arg0);
 extern void fn_12_2FC68(void);
 extern void fn_12_2FC70(void);
 extern void fn_12_2FC78(void);
 extern void fn_12_2FC80(void);
 extern void fn_12_2FC88(void);
 extern void fn_12_2FC90(void);
-extern void fn_12_2FC98(void);
+extern int fn_12_2FC98(void *movie_module);
 extern void fn_12_2FD8C(void);
 extern void fn_12_2FD94(void);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_EC8 lbl_12_rodata_EC8 __attribute__((aligned(8))) = {
     fn_12_2FD94,
     fn_12_2FD8C,
-    fn_12_2FC98,
+    (void (*)(void))fn_12_2FC98,
     fn_12_2FC90,
     fn_12_2FC88,
     fn_12_2FC80,
     fn_12_2FC78,
     fn_12_2FC70,
     fn_12_2FC68,
-    fn_12_2FC40,
-    fn_12_2FC18,
-    fn_12_2FB84,
-    fn_12_2FB5C,
+    (void (*)(void))fn_12_2FC40,
+    (void (*)(void))fn_12_2FC18,
+    (void (*)(void))fn_12_2FB84,
+    (void (*)(void))fn_12_2FB5C,
     fn_12_2FB54
 };
 #pragma explicit_zero_data reset

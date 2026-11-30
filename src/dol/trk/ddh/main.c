@@ -17,7 +17,7 @@ extern s32 fn_8008E21C(CircleBuffer *cb, void *data, u32 size);
 extern void fn_8008E324(CircleBuffer *cb, u32 buffer, u32 size);
 extern u32 fn_8008E374(CircleBuffer *cb);
 
-extern u32 fn_8008EDF0(u32, u32);
+extern BOOL fn_8008EDF0(u8 **, void (*)(s32));
 extern u32 fn_8008EEAC(void);
 extern s32 fn_8008EED8(void);
 extern s32 fn_8008EFE0(void *data, s32 size);
@@ -137,7 +137,7 @@ int ddh_cc_shutdown(void) {
     return 0;
 }
 
-s32 ddh_cc_initialize(u32 arg0, u32 arg1) {
+s32 ddh_cc_initialize(u8 **arg0, void (*arg1)(s32)) {
     MWTRACE(1, "CALLING EXI2_Init\n");
     fn_8008EDF0(arg0, arg1);
     MWTRACE(1, "DONE CALLING EXI2_Init\n");

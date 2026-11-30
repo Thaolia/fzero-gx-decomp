@@ -21,10 +21,10 @@ extern void fn_16_1F1C(void);
 extern void fn_16_2054(void);
 extern void fn_16_2328(void);
 extern void fn_16_23A8(void);
-extern void fn_16_24A4(void);
+extern void fn_16_24A4(u32);
 extern void fn_16_B24(void);
 extern void fn_16_CAC(void);
-extern void fn_16_DC8(void);
+extern void fn_16_DC8(u32);
 extern void fn_1_12B4(void);
 extern void fn_1_12FC(void);
 extern void fn_1_1300(void);
@@ -51,7 +51,7 @@ __declspec(section ".data") Data_lbl_16_data_82C1C lbl_16_data_82C1C __attribute
     0x00000000U,
     fn_16_B24,
     fn_16_CAC,
-    fn_16_DC8,
+    (void (*)(void))fn_16_DC8,
     0x534D445FU,
     0x44524956U,
     0x45525F50U,
@@ -84,7 +84,7 @@ __declspec(section ".data") Data_lbl_16_data_82C1C lbl_16_data_82C1C __attribute
     0x00000000U,
     fn_16_2328,
     fn_16_23A8,
-    fn_16_24A4,
+    (void (*)(void))fn_16_24A4,
     0x534D445FU,
     0x50524F46U,
     0x494C455FU,

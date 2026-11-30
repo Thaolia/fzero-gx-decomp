@@ -343,7 +343,7 @@ extern f32 lbl_1_rodata_2E0[32];
 extern f32 lbl_8006D6FC(f32 *value, void *target);
 extern s32 fn_1_6514(s32 value);
 extern int fn_1_20A5C(void *, void *);
-extern u32 fn_1_15578(void *, void *, void *, void *, u32, void *, u32, uptr, uptr, u32);
+extern s32 fn_1_15578(void *, void *, void *, void *, u32, void *, s32, sptr, sptr, void *);
 extern const u8 lbl_1_rodata_200[];
 extern f64 lbl_1_rodata_360;
 extern struct fn_1_AA54_lbl_1_rodata_388 lbl_1_rodata_388;
@@ -1760,7 +1760,7 @@ f32 fn_1_A888(void *arg0) {
     lbl_8006E1B0(&v3c, &v24);
 
     w3 = fn_1_20A5C(&v24, &w2);
-    fn_1_15578(&v30, &v24, &w2, &v18, 0x80000 + 1, &w3, 1, 0, 0, 0);
+    fn_1_15578(&v30, &v24, &w2, &v18, 0x80000 + 1, &w3, 1, 0, 0, NULL);
     lbl_8006DC6C(&big);
 
 {

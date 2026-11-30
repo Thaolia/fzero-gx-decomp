@@ -77,7 +77,7 @@ typedef struct {
 } ObjPutLights;
 
 extern ObjPutWork *lbl_801A66CC;
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern void fn_800777D4(void);
 extern void fn_80072808(void);
 extern u32 fn_80070DE0(u32);
@@ -109,16 +109,22 @@ extern void fn_80077BBC(u8 value);
 extern void fn_80037D40(u8 enable, u8 alpha); /* GXSetDstAlpha */
 extern void fn_80074A7C(u32 value);
 extern void fn_80077BAC(u32 value);
-extern void fn_80071ED4(u8 type, f32 start, f32 end); /* fog parameters (avdisp) */
+extern void fn_80071ED4(s32 type, f32 start, f32 end); /* fog parameters (avdisp) */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: passing the fog colour by value renumbers the TU's
+ * string literals */
 extern void fn_80072014(ObjPutColor *color);
+#else
+extern void fn_80072014(ObjPutColor color);
+#endif
 extern void fn_800720B0(int enable);
 extern void fn_80070D60(void *callbacks);
-extern void fn_1_45730(void);
-extern void fn_1_45B2C(void);
-extern void fn_1_458A0(void);
-extern void fn_1_45850(void);
-extern void fn_1_45D0(void *heap, void *ptr, char *file, int line);
-extern void fn_1_46B4(void *heap, void *ptr, char *file, int line);
+extern s32 fn_1_45730(const char *path, void *result);
+extern s32 fn_1_45B2C(void *file);
+extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
+extern s32 fn_1_45850(void *file);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 void fn_1_55210(ObjPutObject *obj);
 void fn_1_556B8(ObjPutObject *obj);
@@ -134,11 +140,11 @@ void fn_1_56554(void);
 u8 *fn_1_565E8(void);
 void fn_1_565F4(void);
 void fn_1_565F8(void);
-void fn_1_56664(void *ptr);
+void *fn_1_56664(s32 size);
 void fn_1_566A0(void *ptr);
 void fn_1_566EC(int enable, u8 alpha);
 
-void *lbl_1_bss_6C798;
+int lbl_1_bss_6C798;
 u32 lbl_1_bss_6C79C;
 f32 lbl_1_bss_6C7A0;
 ObjPutState lbl_1_bss_6C7A4;
@@ -718,7 +724,11 @@ void fn_1_563E4(ObjPutState *state) {
         if (state->fogEnable != 0) {
             fn_80071ED4(state->fogType, state->fogStart, state->fogEnd);
             color = state->fogColor;
-            fn_80072014(&color);
+#ifdef __MWERKS__
+            fn_80072014(&color); /* WARNING: compiler-diff device, not original code */
+#else
+            fn_80072014(color);
+#endif
             fn_800720B0(1);
         } else {
             fn_800720B0(0);
@@ -744,7 +754,11 @@ void fn_1_56470(ObjPutState *state) {
         if (state->fogEnable != 0) {
             fn_80071ED4(state->fogType, state->fogStart, state->fogEnd);
             color = state->fogColor;
-            fn_80072014(&color);
+#ifdef __MWERKS__
+            fn_80072014(&color); /* WARNING: compiler-diff device, not original code */
+#else
+            fn_80072014(color);
+#endif
             fn_800720B0(1);
         } else {
             fn_800720B0(0);
@@ -791,10 +805,10 @@ void fn_1_565F8(void) {
     void (*callbacks[6])(void);
 
     callbacks[0] = (void (*)(void))fn_1_565E8;
-    callbacks[1] = fn_1_45730;
-    callbacks[2] = fn_1_45B2C;
-    callbacks[3] = fn_1_458A0;
-    callbacks[4] = fn_1_45850;
+    callbacks[1] = (void (*)(void))fn_1_45730;
+    callbacks[2] = (void (*)(void))fn_1_45B2C;
+    callbacks[3] = (void (*)(void))fn_1_458A0;
+    callbacks[4] = (void (*)(void))fn_1_45850;
     callbacks[5] = fn_1_565F4;
     fn_80070D60(callbacks);
 }
@@ -802,8 +816,8 @@ void fn_1_565F8(void) {
 
 /* fzgx:begin fn_1_56664 */
 /* Allocation callback: allocates from the module heap. */
-void fn_1_56664(void *ptr) {
-    fn_1_45D0(lbl_801A6410, ptr, "objput.c", 1273);
+void *fn_1_56664(s32 size) {
+    return fn_1_45D0(lbl_801A6410, size, "objput.c", 1273);
 }
 /* fzgx:end fn_1_56664 */
 

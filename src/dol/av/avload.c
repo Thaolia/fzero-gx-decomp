@@ -54,14 +54,14 @@ extern uptr lbl_801A6D1C;
 extern uptr lbl_801A6D20;
 extern uptr lbl_801A6D24;
 
-extern void fn_80078DA8(void *, void *, u32);
+extern void fn_80078DA8(void *, void *, void *);
 extern void DCInvalidateRange(void *, u32);
 extern u32 ARGetDMAStatus(void);
 extern void ARStartDMA(u32, void *, u32, u32);
 extern void *strstr(void *arg0, u32 arg1);
-extern void fn_80071C04(void *, u32);
-extern u32 OSPanic(u32, ...);
-extern u32 sprintf(void *, ...);
+extern void fn_80071C04(void *, void *);
+extern void OSPanic(const char *, int, const char *, ...);
+extern int sprintf(char *, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void GXInitTexObj(GXTexObj *, void *, u16, u16, s32, s32, s32, u8);
 extern void GXInitTexObjLOD(GXTexObj *, s32, s32, f32, f32, f32, u8, u8, s32);
@@ -88,7 +88,7 @@ void *fn_80070F44(u32 arg0, u32 arg1, s32 arg_sp0) {
     ((s32 (*)(s32, void *, s32, s32))(lbl_801A6D18))(temp_r3_2, temp_r31, temp_r3_3, 0);
     ((s32 (*)(s32))(lbl_801A6D14))(temp_r3_2);
     ((s32 (*)(s32))(lbl_801A6D10))(temp_r3_2);
-    fn_80078DA8(temp_r3, temp_r31, arg1);
+    fn_80078DA8(temp_r3, temp_r31, (void *)arg1);
     return temp_r3;
 }
 
@@ -109,7 +109,7 @@ void *fn_80071044(u32 arg0, u32 size, u32 arg2) {
     ARStartDMA(1, data, arg0, size);
     while (ARGetDMAStatus() != 0) {
     }
-    fn_80078DA8(buffer, data, arg2);
+    fn_80078DA8(buffer, data, (void *)arg2);
     return buffer;
 }
 
@@ -128,7 +128,7 @@ u32 fn_80071100(u32 arg0, uptr arg1, u32 arg2) {
         }
         flag = 1;
     }
-    fn_80078DA8((void *)arg1, (void *)arg0_local, arg2_local);
+    fn_80078DA8((void *)arg1, (void *)arg0_local, (void *)arg2_local);
     if (flag == 0) {
         *(u32 *)((u8 *)arg1 + 16) = (*(u32 *)((u8 *)arg1 + 16) | 1);
     }
@@ -308,7 +308,7 @@ void fn_800713E0(struct fn_800713E0_Arg0 *arg0, u32 arg1) {
             child = (u8 *)entry + 0x40;
             j = 0;
             while (j < entry->count) {
-                fn_80071C04(child, arg1);
+                fn_80071C04(child, (void *)arg1);
                 child += 0x20;
                 j++;
             }
@@ -423,8 +423,8 @@ void fn_80071718(struct fn_80071718_Arg0 *arg0) {
 
 void fn_8007174C(u32 arg0, u32 arg1) {
     char buf[1024];
-    sprintf(buf, arg0, arg1);
-    OSPanic((uptr)&lbl_8015ABFC, 498, buf);
+    sprintf(buf, (const char *)arg0, arg1);
+    OSPanic((const char *)&lbl_8015ABFC, 498, buf);
 }
 
 void fn_80071794(u32 lab_unused0) {

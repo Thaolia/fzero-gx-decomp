@@ -129,7 +129,7 @@ extern u32 lbl_801A6410;
 extern s32 fn_1_152970(s16 *, s16 *, s16, u32, SelCell *, s16, s16);
 extern s32 fn_1_45730(const char *, SelArcInfo *);
 extern void OSPanic(const char *, int, const char *, ...);
-extern void *fn_1_45B2C(SelArcInfo *);
+extern s32 fn_1_45B2C(SelArcInfo *);
 extern void fn_1_45850(SelArcInfo *);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_A0680(void);
@@ -2461,7 +2461,12 @@ extern u8 fn_1_128DD8(u8);
 extern void fn_1_3EF8C(u8);
 extern void fn_1_3FCB0(s32);
 extern void fn_1_3FCD4(u32);
-extern void fn_1_3ED8C(u32, u32, u32, u32, u32, u32, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+extern void fn_1_3ED8C(void *, u32, u32, u32, u32, u32, u32);
+#else
+extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
+#endif
 extern void fn_1_52E0(u8);
 extern void fn_1_5328(u8);
 extern u8 * fn_1_36AD0(void);
@@ -2474,7 +2479,7 @@ extern void fn_1_3F834(u8);
 extern void fn_1_3F844(u16);
 extern s16 lbl_1_bss_964;
 extern void fn_1_4A00(s32, u8, u32);
-extern u32 fn_8004CD70(u32, void *, u32);
+extern void *fn_8004CD70(s32, void *, s32);
 extern void fn_1_A176C(void *, u32);
 extern void fn_1_12F1E8(s32);
 extern void fn_10_E294(void);
@@ -2543,7 +2548,7 @@ extern void fn_1_13F848(u8);
 extern void fn_1_13F974(u8);
 extern SelResult *fn_1_13F8B0(u8);
 extern fn_10_3DE0_SelObject *fn_1_13F9DC(u8);
-extern u32 fn_1_7F254(fn_10_3DE0_SelEntry *, s16);
+extern void *fn_1_7F254(fn_10_3DE0_SelEntry *, s16);
 extern void fn_1_FD324(void);
 extern void fn_1_FDC00(void);
 extern void fn_1_FD27C(void);
@@ -2607,14 +2612,14 @@ extern void fn_1_7B184(s32);
 extern void fn_1_9AA2C(s32);
 extern void fn_1_12E0B8(s16, s16, void *, void *, s32, const char * *, u32);
 extern void fn_800713E0(u32, u32);
-extern void fn_1_8019C(u32);
+extern void fn_1_8019C(void *);
 extern void fn_1_12B3F8(void *, u32, u32, void *, void *, void *);
-extern void fn_1_12C6BC(u32);
+extern void fn_1_12C6BC(void *);
 extern void fn_10_1B658(void);
 extern int __rlwnm(int, int, int, int);
 extern uptr lbl_1_bss_6D82C;
 extern void fn_1_12AB38(void *);
-extern u32 fn_1_D3884(void *);
+extern void *fn_1_D3884(void *);
 extern s16 fn_1_12C930(s16);
 extern void fn_1_8F198(void *, s32, u32, u32);
 extern s16 fn_1_12CCB0(s16, s16);
@@ -2636,7 +2641,12 @@ extern u8 fn_1_D6688(void);
 u8 lbl_10_bss_52EFC[0x2700];
 s32 lbl_10_bss_555FC;
 extern u8 fn_1_D66A8(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u8 fn_1_D66A0(int);
+#else
+extern int fn_1_D66A0(void);
+#endif
 extern void fn_10_1B6A8(void);
 extern u32 fn_10_1B2F4(void);
 extern void fn_10_1E41C(void);
@@ -3244,10 +3254,10 @@ void fn_10_12D8(void) {
     lbl_10_bss_51744 = 0;
     if (audio != 0) {
         if (*(u32 *)audio == 0) {
-            *(u32 *)((u8 *)lbl_1_bss_6EAD0) = fn_8004CD70(2, audio + 0x10, 0x25124);
+            *(u32 *)((u8 *)lbl_1_bss_6EAD0) = (uptr)fn_8004CD70(2, audio + 0x10, 0x25124);
         }
         if (*(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) == 0) {
-            *(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) = fn_8004CD70(2, ((u8 *)lbl_1_bss_6EAD0) + 0x4A258, 0x25124);
+            *(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) = (uptr)fn_8004CD70(2, ((u8 *)lbl_1_bss_6EAD0) + 0x4A258, 0x25124);
         }
         fn_1_A176C( (void *)(*(uptr *)(lbl_1_bss_6EAD0)), 45);
     }
@@ -4444,7 +4454,7 @@ void fn_10_3DE0(u8 index, fn_10_3DE0_SelEntry *entries, s16 slot) {
         }
 
         object->slot3ba = slot;
-        object->result3a4 = fn_1_7F254(entry, (1 << object->slot3ba));
+        object->result3a4 = (uptr)fn_1_7F254(entry, (1 << object->slot3ba));
         result->object = object;
         result->kind4 = 4;
         result->cb10424 = fn_1_FD324;
@@ -5854,7 +5864,7 @@ void fn_10_7130(void) {
                          (lbl_10_data_454) * 0xc + 0x338),
                 *(u32 *)((u8 *)((uptr)lbl_10_bss_49380) + off +
                          lbl_10_data_45A % 4 * 4 + 0x37c));
-            fn_1_8019C(*(u32 *)((u8 *)(lbl_10_bss_49380) + off +
+            fn_1_8019C((void *)(uptr)*(u32 *)((u8 *)(lbl_10_bss_49380) + off +
                                 (lbl_10_data_454) * 0xc + 0x338));
             *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + 0x3b8) =
                 lbl_10_data_45A;
@@ -5871,7 +5881,7 @@ skip:
                 (*(u8 (*)[0x20])&lbl_10_bss_51768),
                 &lbl_10_bss_51740);
     {
-        fn_1_12C6BC(((u32 *)(*(u8 (*)[0x14])&lbl_10_bss_51B14))[4]);
+        fn_1_12C6BC((void *)(uptr)((u32 *)(*(u8 (*)[0x14])&lbl_10_bss_51B14))[4]);
     }
     if (((*(fn_10_7130_SelGlobals *)&lbl_1_bss_8B3A0.unk_0).flags_94 & 0x40000000) != 0) {
         fn_1_13F8C4();
@@ -6053,7 +6063,7 @@ void fn_10_75D4(void) {
     }
     if (lbl_1_bss_6D82C == 0) {
         fn_1_12AB38("vehicle/");
-        lbl_1_bss_6D82C = fn_1_D3884("carcmntex.tpl");
+        lbl_1_bss_6D82C = (uptr)fn_1_D3884("carcmntex.tpl");
         fn_1_12AB38("..");
     }
     fn_10_948C(lbl_10_bss_493A0, 0);
@@ -6536,7 +6546,12 @@ u8 fn_10_8780(void) {
         return 0;
     }
     if (fn_1_D66A8() == 0) {
-        if (fn_1_D66A0(0x10) == 0) {
+#ifdef __MWERKS__
+        if (fn_1_D66A0(0x10) == 0)
+#else
+        if (fn_1_D66A0() == 0)
+#endif
+        {
             /* Retail converges both failure paths here. */
             goto fail;
         }
@@ -6619,7 +6634,12 @@ void fn_10_8930(void) {
         if (lbl_10_bss_14 != 21) {
             lbl_1_bss_6EAB4 |= 0x24;
         }
-    } else if (fn_1_12F228() != 0 && fn_1_D66A0(13) == 0 && fn_1_D66A0(15) == 0) {
+#ifdef __MWERKS__
+    } else if (fn_1_12F228() != 0 && fn_1_D66A0(13) == 0 && fn_1_D66A0(15) == 0)
+#else
+    } else if (fn_1_12F228() != 0 && fn_1_D66A0() == 0 && fn_1_D66A0() == 0)
+#endif
+    {
         lbl_1_bss_8B3A0.unk_94 |= 0x4000000;
     }
 }
@@ -6883,7 +6903,7 @@ void fn_10_924C(u8 *arg0) {
             lbl_10_data_564[0] = fn_1_12A32C(out);
             if (lbl_1_bss_6D82C == 0) {
                 fn_1_12AB38("vehicle/");
-                lbl_1_bss_6D82C = fn_1_D3884("carcmntex.tpl");
+                lbl_1_bss_6D82C = (uptr)fn_1_D3884("carcmntex.tpl");
                 fn_1_12AB38("..");
             }
             fn_1_12A2B8(1);

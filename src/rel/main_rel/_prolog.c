@@ -26,7 +26,7 @@ extern s16 lbl_1_bss_96A;
 extern u32 fn_1_37E98(void);
 extern u32 lbl_1_bss_96C;
 extern u32 camera_set_state_flag(u32);
-extern u32 fn_1_D31E0(u32);
+extern void fn_1_D31E0(void);
 extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
 extern u32 lbl_1_data_2A20;
 typedef void (*Fn)(void);
@@ -67,7 +67,7 @@ extern u8 lbl_1_rodata_108[88];
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_1_3BDC(u32 arg0);
 extern u32 fn_1_3C18(s32);
-extern u32 fn_1_128C(void);
+extern void fn_1_128C(void);
 extern void OSReport(const char *, ...);
 struct fn_1_6D4_Data;
 struct fn_1_814_Arg0;
@@ -212,7 +212,7 @@ extern void fn_1_A8F40(s32);
 extern void fn_1_A5DEC(void);
 extern void fn_1_E9C(void);
 extern void fn_1_798(void);
-extern void fn_1_54868(u32, u32);
+extern void fn_1_54868(void *addr, u32 size);
 extern void fn_1_542C4(void *, u32, f32, f32, f32);
 extern void fn_1_55118(void);
 extern void fn_80074CF4(f32, f32, f32);
@@ -313,7 +313,7 @@ void _prolog(void) {
     lbl_1_bss_968 = 10;
     fn_1_6D4((struct fn_1_6D4_Data *)&lbl_1_bss_8B3A0);
     fn_1_798();
-    fn_1_54868(_prolog__fzgx_obj_lbl_1_bss_C, 0x18000);
+    fn_1_54868((void *)(uptr)_prolog__fzgx_obj_lbl_1_bss_C, 0x18000);
     fn_1_542C4(lbl_1_bss_64710, 0x1000, 0.0f, 0.0f, 400.0f);
     fn_1_55118();
     fn_80074CF4(0.4f, 0.4f, 0.4f);
@@ -569,12 +569,12 @@ struct fn_1_814_Arg0 {
     u8 unk_1;
 };
 
-extern u32 fn_1_15B970(u32);
+extern void fn_1_15B970(void *obj);
 extern void fn_80006E10(void *);
 extern u8 lbl_1_data_0[];
 extern s32 fn_1_45730(void *, void *);
 extern u32 fn_1_45850(void *);
-extern void fn_1_458A0(void *, u32, u32, u32);
+extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u32 fn_1_45B2C(void *);
 
 static u32 fn_1_634__fzgx_pool_fzgx_data_lbl_1_data_0[0x113] = {  /* fzgx-allow: A1 retail data bytes: the TU's .data objects before its string literals; dropped at integration */
@@ -647,11 +647,11 @@ void fn_1_814(struct fn_1_814_Arg0 *arg0) {
         v2 = unk_4 & ~0x1F;
         t3 = (uptr)OSGetArenaHi();
         v3 = t3 - v2;
-        fn_1_458A0(&loc_8, v3, v2, 0);
+        fn_1_458A0(&loc_8, (void *)v3, v2, 0);
         fn_1_45850(&loc_8);
         OSSetArenaHi((void *)v3);
     }
-    fn_1_15B970(v3);
+    fn_1_15B970((void *)v3);
     fn_80006E10(((u8 *)".."));
 }
 /* fzgx:end fn_1_814 */
@@ -809,13 +809,12 @@ void fn_1_E34(void) {
 /* fzgx:end fn_1_E34 */
 
 /* fzgx:begin fn_1_E78 */
-extern u32 fn_1_3BC0(u32);
+extern void fn_1_3BC0(void);
 extern u32 fn_1_A59AC(void);
 
 void fn_1_E78(void) {
-    u32 t0;
-    t0 = fn_1_A59AC();
-    fn_1_3BC0(t0);
+    fn_1_A59AC();
+    fn_1_3BC0();
 }
 /* fzgx:end fn_1_E78 */
 
@@ -984,10 +983,9 @@ void fn_1_1280(u32 arg0) {
 /* fzgx:end fn_1_1280 */
 
 /* fzgx:begin fn_1_128C */
-u32 fn_1_128C(void) {
-    u32 t0;
-    t0 = camera_set_state_flag(0);
-    return fn_1_D31E0(t0);
+void fn_1_128C(void) {
+    camera_set_state_flag(0);
+    fn_1_D31E0();
 }
 /* fzgx:end fn_1_128C */
 

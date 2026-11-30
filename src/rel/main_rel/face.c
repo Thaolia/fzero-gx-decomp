@@ -12,9 +12,9 @@ extern u8 lbl_1_data_3D670[];
 extern u32 lbl_1_data_20D1C[];
 extern u32 lbl_1_bss_7ACEC;
 extern u32 fn_1_45D0(u32, u32, void*, u32);
-extern u32 fn_80008F88(void*, u32);
+extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
-extern void fn_1_46B4(u32, u32, u8*, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_D2F50(void);
 extern void fn_80071718(u32);
 extern void fn_800711A8(u32);
@@ -47,14 +47,14 @@ void fn_1_D1780(void) {
     lbl_1_bss_7ACEC = 0x40000;
     result = fn_1_45D0(lbl_801A6410, 0x40000, lbl_1_data_3DA2C, 0x14a);
     lbl_1_bss_7ACF0 = result;
-    lbl_1_data_3D924 = fn_80008F88((void*)result, result + lbl_1_bss_7ACEC);
+    lbl_1_data_3D924 = fn_80008F88((void *)result, (void *)(result + lbl_1_bss_7ACEC));
 }
 /* fzgx:end fn_1_D1780 */
 
 /* fzgx:begin fn_1_D17E8 */
 void fn_1_D17E8(void) {
     fn_80009064(lbl_1_data_3D924);
-    fn_1_46B4(lbl_801A6410, lbl_1_bss_7ACF0, lbl_1_data_3DA2C, 0x152);
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_7ACF0, (const char *)lbl_1_data_3DA2C, 0x152);
     lbl_1_data_3D924 = -1;
 }
 /* fzgx:end fn_1_D17E8 */
@@ -418,7 +418,7 @@ void fn_1_D1F88(void) {
         obj = state->entries;
         for (; i < 6; i++, obj++) {
             if (obj->unk_60 != 0) {
-                fn_1_46B4(lbl_801A6410, obj->unk_60, lbl_1_data_3DA2C, 0x271);
+                fn_1_46B4(lbl_801A6410, (void *)obj->unk_60, (const char *)lbl_1_data_3DA2C, 0x271);
                 obj->unk_60 = 0;
             }
             if (i < state->countD) {
@@ -434,15 +434,15 @@ void fn_1_D1F88(void) {
             }
         }
         if (state->list4 != 0) {
-            fn_1_46B4(lbl_801A6410, (uptr)state->list4, lbl_1_data_3DA2C, 0x277);
+            fn_1_46B4(lbl_801A6410, state->list4, (const char *)lbl_1_data_3DA2C, 0x277);
             state->list4 = 0;
         }
         if (state->list8 != 0) {
-            fn_1_46B4(lbl_801A6410, (uptr)state->list8, lbl_1_data_3DA2C, 0x278);
+            fn_1_46B4(lbl_801A6410, state->list8, (const char *)lbl_1_data_3DA2C, 0x278);
             state->list8 = 0;
         }
         if (state->entries != 0) {
-            fn_1_46B4(lbl_801A6410, (uptr)state->entries, lbl_1_data_3DA2C, 0x27B);
+            fn_1_46B4(lbl_801A6410, state->entries, (const char *)lbl_1_data_3DA2C, 0x27B);
             state->entries = 0;
         }
         fn_1_D2F84();
@@ -454,9 +454,9 @@ void fn_1_D1F88(void) {
 extern u32 lbl_801A6410;
 extern u32 lbl_1_bss_7ACEC;
 extern u32 fn_1_45D0(u32, u32, void*, u32);
-extern u32 fn_80008F88(void*, u32);
+extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
-extern void fn_1_46B4(u32, u32, u8*, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_D2F50(void);
 extern void fn_80071718(u32);
 extern void fn_800711A8(u32);
@@ -781,7 +781,7 @@ extern void fn_8006F120(FaceVec_2 *, FaceVec_2 *);
 extern void lbl_8006DB74(void *);
 extern void fn_80074CF4(f32, f32, f32);
 extern void lbl_8006D758(void);
-extern void fn_80074300(u32, u32, u32, u32);
+extern void fn_80074300(u16, u16, u16, u16);
 extern void fn_80074438(s32, s32, s32, s32);
 extern void fn_800744F8(FaceColor, u32);
 extern void fn_8003526C(void *, u8);

@@ -155,7 +155,7 @@ extern void fn_1_FE004(void);
 extern const u8 lbl_3_rodata_288[];
 extern void fn_1_A2D84(u32 arg0);
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_1_FC414(void *arg0, void *arg1);
+extern void fn_1_FC414(void *arg0, int arg1);
 extern void fn_3_11994();
 extern void fn_3_12FD4(u32 arg0, u32 arg1, u32 arg2, f32 *arg3, f32 *arg4);
 extern int fn_3_11930(void);
@@ -818,7 +818,7 @@ void fn_3_FD30(void) {
                 fn_1_A2D84(0xA9010000);
                 fn_80008BEC((u8 *)&lbl_3_bss_7EE40 + fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_15 * 0x2060 + 0x20, 0, 0x2060);
                 fn_80008BEC(&fn_3_FD30__fn_3_FD30_lbl_3_bss_87040.unk_20[fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_15], 0, 0x2060);
-                fn_1_FC414(fn_3_FD30__fn_3_FD30_lbl_3_bss_8F200, (void *)1);
+                fn_1_FC414(fn_3_FD30__fn_3_FD30_lbl_3_bss_8F200, 1);
                 fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_2C[fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_15] = 1;
             } else {
                 fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_10 = fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_C;
@@ -2007,7 +2007,7 @@ struct fn_3_11F60_Fn3State {
 void fn_3_11F60(u32 value0, u32 value1) {
     (*(struct fn_3_11F60_Fn3State *)&lbl_3_bss_7EDD8).value1 = value1;
     (*(struct fn_3_11F60_Fn3State *)&lbl_3_bss_7EDD8).value0 = value0;
-    fn_1_FC414(lbl_3_bss_8F200, (void *)(int)(1));
+    fn_1_FC414(lbl_3_bss_8F200, 1);
 }
 /* fzgx:end fn_3_11F60 */
 
@@ -2748,7 +2748,7 @@ void fn_3_12B14(void) {
     u8 i;
     u8 j;
 
-    fn_1_FC414(fn_3_12910__fzgx_obj_lbl_3_bss_8F200, (void *)(1));
+    fn_1_FC414(fn_3_12910__fzgx_obj_lbl_3_bss_8F200, 1);
     eye = fn_3_12910__lbl_3_bss_9F690__fzgx_offset_38 = (*((const Vec3u *)&lbl_3_rodata_4C8));
     at = fn_3_12910__lbl_3_bss_9F690__fzgx_offset_44 = (*((const Vec3u *)&lbl_3_rodata_4D4));
     fn_3_12910__fzgx_obj_lbl_3_bss_9F690.eye = eye;

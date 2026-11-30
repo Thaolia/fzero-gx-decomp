@@ -19,21 +19,21 @@ __declspec(section ".data") char lbl_1_data_45204[15] __attribute__((aligned(4))
 #pragma explicit_zero_data reset
 
 
-extern void fn_1_14E8A4(void);
-extern void fn_1_14E8CC(void);
-extern void fn_1_14E8F4(void);
-extern void fn_1_14E91C(void);
-extern void fn_1_14E944(void);
-extern void fn_1_14E96C(void);
-extern void fn_1_14E9A8(void);
+extern int fn_1_14E8A4(const void *, const void *);
+extern int fn_1_14E8CC(const void *, const void *);
+extern int fn_1_14E8F4(const void *, const void *);
+extern int fn_1_14E91C(const void *, const void *);
+extern int fn_1_14E944(const void *, const void *);
+extern s32 fn_1_14E96C(const void *, const void *);
+extern s32 fn_1_14E9A8(const void *, const void *);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_45214 lbl_1_data_45214 __attribute__((aligned(4))) = {
-    fn_1_14E8A4,
-    fn_1_14E8CC,
-    fn_1_14E8F4,
-    fn_1_14E91C,
-    fn_1_14E944,
-    fn_1_14E96C,
-    fn_1_14E9A8
+    (void (*)(void))fn_1_14E8A4,
+    (void (*)(void))fn_1_14E8CC,
+    (void (*)(void))fn_1_14E8F4,
+    (void (*)(void))fn_1_14E91C,
+    (void (*)(void))fn_1_14E944,
+    (void (*)(void))fn_1_14E96C,
+    (void (*)(void))fn_1_14E9A8
 };
 #pragma explicit_zero_data reset

@@ -783,8 +783,8 @@ s32 fn_8004B7A0(void) {
     return 1;
 }
 
-extern u32 fn_80046F7C(void);
+extern void fn_80046F7C(u32);
 
-void fn_8004B7D4(void) {
-    fn_80046F7C();
+void fn_8004B7D4(u32 value) {
+    fn_80046F7C(value);
 }

@@ -35,10 +35,10 @@ struct fn_80046804_Arg2 {
 };
 
 
-s32 fn_80046804(u32 arg0, u32 arg1, struct fn_80046804_Arg2 *arg2) {
+s32 fn_80046804(void *arg0, u32 arg1, struct fn_80046804_Arg2 *arg2) {
     uptr v0;
     s16 v1;
-    v0 = arg0;
+    v0 = (uptr)arg0;
     if ((s32)arg1 < 16) {
     v0 = -1;
     return v0;
@@ -260,10 +260,10 @@ struct fn_80046B90_Arg3 {
 };
 
 
-s32 fn_80046B90(u32 arg0, u32 arg1, struct fn_80046B90_Arg2 *arg2, struct fn_80046B90_Arg3 *arg3) {
+s32 fn_80046B90(s8 *arg0, s32 arg1, struct fn_80046B90_Arg2 *arg2, struct fn_80046B90_Arg3 *arg3) {
     uptr v0;
     u8 v1;
-    v0 = arg0;
+    v0 = (uptr)arg0;
     if ((s32)arg1 < 20) {
     v0 = -1;
     return v0;
@@ -289,10 +289,10 @@ struct fn_80046BE0_Arg2 {
 };
 
 
-s32 fn_80046BE0(u32 arg0, u32 arg1, struct fn_80046BE0_Arg2 *arg2) {
+s32 fn_80046BE0(s8 *arg0, s32 arg1, struct fn_80046BE0_Arg2 *arg2) {
     uptr v0;
     u16 v1;
-    v0 = arg0;
+    v0 = (uptr)arg0;
     if ((s32)arg1 < 18) {
     v0 = -1;
     return v0;
@@ -408,7 +408,7 @@ extern const f32 lbl_8009095C;
 extern const f32 lbl_80090960;
 extern const f32 lbl_80090964;
 extern f64 __frsqrte(f64);
-extern f64 fn_80087E80(f32);
+extern f64 fn_80087E80(f64);
 
 static f64 fn_80046D94_refine(f64 x) {
     f64 r;

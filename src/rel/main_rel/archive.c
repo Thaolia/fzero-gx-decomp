@@ -280,7 +280,7 @@ extern void fn_1_7B4C0(void);
 extern void fn_1_C2454(void);
 extern s32 fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern s32 lbl_1_bss_8CA44[10];
 extern uptr fn_1_435C();
@@ -304,12 +304,12 @@ extern char *strcat(char *dest, const char *src);
 extern s32 fn_1_F89E4(u8 value);
 extern u32 fn_1_12FD4();
 extern void DCFlushRange(void *arg0, u32 arg1);
-extern void *fn_1_4630(void *heap, u32 size, const char *file, u32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void *fn_1_D38A4(void *data, void *base);
 extern void *fn_1_D3884(void *name);
-extern s32 fn_1_D35B0(void *arg0, u32 arg1, void *arg2);
-extern s32 fn_1_D358C(void *arg0, void *arg1);
+extern void *fn_1_D35B0(void *data, void *base, void *user);
+extern void *fn_1_D358C(const char *path, void *texture);
 extern void fn_1_A2D84(u32 arg0);
 extern int fn_1_8623C(void);
 extern void *fn_1_36AD0(void);
@@ -333,7 +333,7 @@ extern void fn_1_12D354(s32 arg0, u32 arg1, void *arg2);
 extern void fn_1_8F198(void *, s32, u32, u32);
 extern void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, u32 mask, u32 mask2);
 extern Tbl lbl_1_rodata_8180;
-extern void fn_1_8F62C(void);
+extern void fn_1_8F62C(void *car);
 extern void fn_1_12CEA8(u32 arg0, u8 *arg1, u32 arg2, u32 arg3, s32 arg4);
 extern void fn_1_8F494(void *);
 extern EntryTable lbl_1_rodata_8338;
@@ -968,16 +968,16 @@ s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3) {
                     fn_80008BA8(*(void **)arg2, (void *)v0, *(u32 *)arg3);
                     v26 = *(u32 *)arg2;
                 }
-                return fn_1_D35B0((void *)v26, 0, arg1);
+                return (sptr)fn_1_D35B0((void *)v26, NULL, arg1);
             }
-            return fn_1_D35B0((void *)v0, 0, arg1);
+            return (sptr)fn_1_D35B0((void *)v0, NULL, arg1);
         }
         if (fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A8 != 0) {
-            return fn_1_D358C(arg0, arg1);
+            return (sptr)fn_1_D358C(arg0, arg1);
         }
         return 0;
     }
-    return fn_1_D358C(arg0, arg1);
+    return (sptr)fn_1_D358C(arg0, arg1);
 }
 /* fzgx:end fn_1_12ADC8 */
 
@@ -2347,7 +2347,7 @@ typedef struct {
 } fn_1_12D404_Record;
 extern void *fn_1_36AD0(void);
 extern void fn_1_8F198(void *, s32, u32, u32);
-extern void fn_1_8F62C(void);
+extern void fn_1_8F62C(void *car);
 #ifndef ARCHIVE_C_PROLOGUE
 extern void *fn_1_12F118(void);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
@@ -2423,7 +2423,7 @@ static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], uptr a
             for (j = 0; (s16)j < fn_1_12D404_count(v6); j++) {
                 if (fn_1_12D404_sub(v6, j) != -1) {
                     fn_1_435C((void *)arg3);
-                    arg5[v1][j] = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, fn_1_8F62C, arg1 + v1 * 0x9C0 + j * 0x4E0, arg6);
+                    arg5[v1][j] = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, (void (*)(void))fn_1_8F62C, arg1 + v1 * 0x9C0 + j * 0x4E0, arg6);
                 }
             }
 
@@ -2472,7 +2472,7 @@ void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)
                 fn_1_8F45C((Fn1_8F45C_Object *)(p0), value, v12, arg7);
             }
             fn_1_435C((void *)arg6);
-            *p4 = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, fn_1_8F62C, p0, saved_arg6);
+            *p4 = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, (void (*)(void))fn_1_8F62C, p0, saved_arg6);
             fn_1_12CEA8(v6, p1, v12, arg7, arg8);
             fn_1_12D404_children(v6, p1, p5, saved_arg6, arg6, 0, 0);
             fn_1_12E0B8(v1, v6, (Fn12E0B8_Car *)(p0), (Fn12E0B8_Car *)(p1), 0, arg9, 1);
@@ -4466,12 +4466,12 @@ typedef struct {
 extern MemcardState lbl_1_bss_8CA40;
 #endif
 extern u8 lbl_1_data_40D50[0x20];
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 
 #ifndef ARCHIVE_C_PROLOGUE
 extern void OSPanic(const char *arg0, s32 arg1, const char *arg2, ...);
 #endif
-extern void *fn_1_4630(void *heap, u32 size, const char *file, u32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);

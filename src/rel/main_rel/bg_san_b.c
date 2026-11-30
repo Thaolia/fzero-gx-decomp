@@ -8,7 +8,7 @@ extern void fn_1_FBEA8(void);
 extern void fn_1_103F58(void *arg);
 extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
-extern void fn_1_103D28(void *arg0, u32 arg1, f32 arg2);
+extern void fn_1_103D28(void *arg0, f32 arg1, u32 arg2);
 extern void fn_1_FB87C(u32 *, u32);
 extern u32 fn_1_FBFE4();
 extern void fn_1_FB96C(int);
@@ -65,7 +65,7 @@ void fn_1_DA7E4(void) {
         fn_1_FB96C(4);
     }
     lbl_1_data_2A7E0.unk_2C = (uptr)fn_1_FBFE4;
-    fn_1_103D28(&obj->unk_BD8, 10, 0.6f);
+    fn_1_103D28(&obj->unk_BD8, 0.6f, 10);
 }
 /* fzgx:end fn_1_DA7E4 */
 

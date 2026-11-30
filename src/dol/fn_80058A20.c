@@ -8,7 +8,7 @@ struct fn_80058754_lbl_8018F2A8 {
 
 extern struct fn_80058754_lbl_8018F2A8 lbl_8018F2A8[];
 extern u32 lbl_8018F2AC[];
-extern u32 memset(u32, u32, u32);
+extern void *memset(void *, int, size_t);
 
 u32 fn_80058754(u32 arg0, u32 arg1);
 
@@ -52,8 +52,8 @@ struct fn_800589BC_Copy8 { u32 a[2]; };
 u32 fn_800589BC(uptr arg0, u32 arg1, struct fn_800589BC_Arg2 *arg2, struct fn_800589BC_Arg3 *arg3);
 
 /* --- dol/fn_80058A20.c --- */
-extern u32 fn_800595A4(void);
+extern void fn_800595A4(const char *);
 
-void fn_80058A20(void) {
-    fn_800595A4();
+void fn_80058A20(const char *msg) {
+    fn_800595A4(msg);
 }

@@ -14,10 +14,10 @@ extern void fn_1_A5F44(void);
 extern s32 fn_1_A6480(void);
 extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
-extern u8 *lbl_801A6410;
+extern int lbl_801A6410;
 extern void OSUnlink(void *);
 extern void OSPanic(void *, ...);
-extern void fn_1_46B4(void *, void *, void *, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 /* fzgx:begin fn_1_A5C98 */
 #include "types.h"
@@ -45,9 +45,9 @@ void fn_1_A5C98(Fn1A5C98Object *self) {
         lbl_1_bss_6F5C0--;
 
         if (self->unk4 != 0) {
-            fn_1_46B4(lbl_801A6410, self->unk4, (*(u8 (*)[84])&lbl_1_data_34140), 0x7b);
+            fn_1_46B4(lbl_801A6410, self->unk4, (const char *)(*(u8 (*)[84])&lbl_1_data_34140), 0x7b);
         }
-        fn_1_46B4(lbl_801A6410, self->unk0, (*(u8 (*)[84])&lbl_1_data_34140), 0x7c);
+        fn_1_46B4(lbl_801A6410, self->unk0, (const char *)(*(u8 (*)[84])&lbl_1_data_34140), 0x7c);
 
         self->unk0 = 0;
         self->unk4 = 0;

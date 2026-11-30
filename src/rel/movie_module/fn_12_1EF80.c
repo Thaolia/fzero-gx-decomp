@@ -620,7 +620,7 @@ void fn_12_2013C(MovieFieldSet *p) {
 
 /* --- rel/movie_module/fn_12_20168.c --- */
 // fn_12_20168: returns a constant.
-int fn_12_20168(void) {
+int fn_12_20168(void *context, void *stream, void *buffers) {
     return -1;
 }
 
@@ -657,16 +657,16 @@ typedef struct MovieState {
     u8 unk_04[0x30];
     s32 active;
     u8 unk_38[4];
-    void (*callback)(void);
+    void (*callback)(void *, u8 *, s32, s32 *);
     s32 count;
 } MovieState;
 
 typedef struct MovieRequest {
     s32 ready;
     u8 unk_04[8];
-    void *arg1;
-    void *arg2;
-    void *arg3;
+    int arg1;
+    int arg2;
+    int arg3;
 } MovieRequest;
 
 typedef struct MovieModule {
@@ -676,9 +676,9 @@ typedef struct MovieModule {
     MovieRequest *request;
 } MovieModule;
 
-extern void ADXT_InsertHdrSfa(void *, void *, void *, void *);
+extern void ADXT_InsertHdrSfa(void *decoder, int channels, int sample_rate, int sample_count);
 extern void ADXT_SetTimeOfst(void *, int);
-extern void fn_12_20A7C(void);
+extern void fn_12_20A7C(void *, u8 *, s32, s32 *);
 
 s32 fn_12_2018C(MovieModule *module) {
     MovieRequest *request;

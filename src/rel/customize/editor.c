@@ -90,7 +90,7 @@ typedef void (*EditorFunc)(EditObj *);
 extern EditObj *fn_3_14074(void);
 extern void *fn_1_45D0(int, u32, char *, u32);
 extern void fn_80008BEC(void *, u32, u32);
-extern void fn_1_46B4(u32, u32, char *, int);
+extern void fn_1_46B4(int, void *, const char *, int);
 extern u32 lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern PadInput lbl_1_bss_9F8[4];
@@ -110,13 +110,18 @@ extern void DCInvalidateRange(void *, u32);
 extern void DCStoreRange(void *, u32);
 extern void fn_1_A2D84(u32);
 extern f32 lbl_8006D188(u32);
-extern s32 fn_1_4FC50(void *, u32, u16, u16, u32);
+extern s32 fn_1_4FC50(void *, u32, u16, u16, void *);
 extern u16 fn_1_48690(u32);
 extern u32 fn_1_52690();
 extern void GXInvalidateTexAll(void);
 extern s32 fn_1_A5DC4(void);
 extern void fn_1_A9868();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_A9FFC(s16, s16, s16, s16, void *);
+#else
+extern void fn_1_A9FFC(s16, s16, s16, s16, BorderColor);
+#endif
 extern void fn_1_AA538(void);
 extern void fn_1_4E0F4(void);
 extern u32 fn_3_14794(void *, s16, s16, void *);
@@ -167,8 +172,8 @@ void fn_3_15620(void) {
 
 /* fzgx:begin fn_3_1563C */
 void fn_3_1563C(void) {
-    fn_1_46B4(lbl_801A6410, lbl_3_bss_A23EC.unk_4, "editor.c", 0x71);
-    fn_1_46B4(lbl_801A6410, lbl_3_bss_A23EC.unk_8, "editor.c", 0x72);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A23EC.unk_4, "editor.c", 0x71);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A23EC.unk_8, "editor.c", 0x72);
 }
 /* fzgx:end fn_3_1563C */
 
@@ -486,7 +491,7 @@ void fn_3_15F44(void) {
     loc_C.a[12] = 0x400000A;
     loc_C.named.callback = (void (*)(void))fn_1_52690;
     if (v36 > 1) fn_1_517EC((FontDrawPacket *)&loc_C, v30-v3, v33-v5, v3<<1, v5<<1, 64, 64);
-    fn_1_4FC50(&loc_C, 5, 64, 64, *(u32 *)(t0 + 32));
+    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)*(u32 *)(t0 + 32));
 
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;
     v42 = 480.0f;
@@ -496,7 +501,7 @@ void fn_3_15F44(void) {
     PF(4) = v42; PF(8) = v43; PF(12) = v44;
     PF(16) = v45; PF(20) = 1.0714285373687744f;
     loc_C.a[12] = 5;
-    fn_1_4FC50(&loc_C, 5, 64, 64, *(u32 *)(t0 + 32));
+    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)*(u32 *)(t0 + 32));
 
     t15 = fn_3_17820();
     v46 = lbl_801A66A0;
@@ -528,7 +533,7 @@ void fn_3_15F44(void) {
     if (p_lbl_3_bss_A23EC->unk_11 > 1)
         fn_1_517EC((FontDrawPacket *)&loc_C, v52 + (v30-v3), v54 + (v33-v5), v3<<1, v5<<1, 64, 64);
     textures = &lbl_3_bss_A23EC.unk_4;
-    fn_1_4FC50(&loc_C, 5, 64, 64, textures[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
+    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)textures[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
 
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;
     PF(4) = 480.0f;
@@ -544,7 +549,7 @@ void fn_3_15F44(void) {
         PB(0x38) = PB(0x39) = PB(0x3A) = 255;
         PB(0x3C) = PB(0x3D) = PB(0x3A) = 0;
     }
-    fn_1_4FC50(&loc_C, 5, 64, 64, textures[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
+    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)textures[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
     lbl_3_bss_A23EC.unk_0 = (lbl_3_bss_A23EC.unk_0 + 1) % 2;
 }
 #undef PF
@@ -576,10 +581,18 @@ void fn_3_1683C(Arg0 *arg0, s16 off, s16 size) {
         for (j = off; j < 256 / size - off; j++) {
             if (((i % 2) ^ (j % 2)) != 0) {
                 Col4 t = colA;
+#ifdef __MWERKS__
                 fn_1_A9FFC(x + size * j, y + size * i, size, size, &t);
+#else
+                fn_1_A9FFC(x + size * j, y + size * i, size, size, *(BorderColor *)&t);
+#endif
             } else {
                 Col4 t = colB;
+#ifdef __MWERKS__
                 fn_1_A9FFC(x + size * j, y + size * i, size, size, &t);
+#else
+                fn_1_A9FFC(x + size * j, y + size * i, size, size, *(BorderColor *)&t);
+#endif
             }
         }
     }

@@ -133,7 +133,7 @@ extern void fn_1_49410(void);
 extern void fn_1_495B0(u32);
 extern void fn_1_49590(f32);
 extern void fn_1_495C8(u8);
-extern void fn_1_496FC(f64, f32);
+extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495A0(f32);

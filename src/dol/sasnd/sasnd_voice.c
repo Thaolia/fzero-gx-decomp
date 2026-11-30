@@ -62,7 +62,7 @@ static const u8 lbl_80092AB8[128] = {
 extern void fn_80060BDC(u32);
 extern u32 fn_80063F38(u32, u32);
 extern u32 fn_8006953C(u32);
-extern void fn_8006413C(void *);
+extern void fn_8006413C(u16);
 void fn_8005DB68(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4);
 void fn_8005FBDC(u32 index);
 void fn_8005FCD8(u32 arg0);
@@ -118,7 +118,7 @@ extern void fn_800641A8(u16);
 extern void fn_80065528(u32);
 extern void fn_80065390(void);
 extern void fn_8006331C(u8, u8);
-extern void fn_80062654(u8);
+extern void fn_80062654(void);
 extern void fn_80064E84(u8, u8);
 
 void fn_8005C298(s32 id, u8 mode) {
@@ -598,7 +598,7 @@ void fn_8005CBF4(u32 arg0) {
         v3++;
     }
     if (arg0 + 0x60000000 == 256) {
-        fn_8006413C((void *)1);
+        fn_8006413C(1);
     } else if (arg0 + 0x60000000 == 4352) {
         fn_80063F38(17, v2);
     }
@@ -1699,7 +1699,7 @@ void fn_8005FDE0(u32 arg0) {
             case 5:
             case 6:
             case 7:
-                fn_80062654(channel);
+                fn_80062654();
                 break;
             case 8:
             case 9:

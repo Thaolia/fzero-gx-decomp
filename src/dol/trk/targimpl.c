@@ -215,9 +215,9 @@ extern const memRange lbl_80095B20[1];
 extern void fn_80088764(TRKEvent *, NubEventType);
 extern DSError TRKPostEvent(TRKEvent *);
 extern u32 fn_8008AA04(u32, u32, u32, s32 *);
-extern s32 fn_8008A91C(u32, s32 *);
+extern s32 fn_8008A91C(void *, u32 *);
 extern u32 fn_8008A80C(u32, s32 *, u32, s32 *);
-extern u32 fn_8008AD00(u32, u32, u32 *, s32 *, u32, u32);
+extern int fn_8008AD00(u32, u8 *, u32 *, s32 *, BOOL, BOOL);
 extern void fn_8008AFF0(u32, u32);
 #ifndef __MWERKS__
 #include "platform/os_hooks.h"
@@ -235,7 +235,7 @@ void fn_8008AFF0(u32 addr, u32 size) {
 #endif
 extern u32 MWTRACE(u32, ...);
 extern void *memset(void *, s32, u32);
-extern void TRKAppendBuffer_ui8(u32, void *, u32);
+extern int TRKAppendBuffer_ui8(TRKBuffer *, const u8 *, int);
 extern s32 fn_8008AF58(s32);
 extern int TRKAppendBuffer1_ui64(TRKBuffer *, u64);
 extern int TRKReadBuffer1_ui64(TRKBuffer *, u64 *);
@@ -613,7 +613,7 @@ s32 TRKTargetSupportRequest(void) {
         }
         gTRKCPUState.Default.GPR[3] = local_c;
     } else if (state == 0xD3) {
-        result = fn_8008A91C(gTRKCPUState.Default.GPR[4], &local_c);
+        result = fn_8008A91C((void *)gTRKCPUState.Default.GPR[4], (u32 *)&local_c);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }
@@ -628,7 +628,7 @@ s32 TRKTargetSupportRequest(void) {
         *(s32 *)(uptr)gTRKCPUState.Default.GPR[5] = local_8;
     } else {
         p14 = (u32 *)(uptr)gTRKCPUState.Default.GPR[5];
-        result = fn_8008AD00(gTRKCPUState.Default.GPR[4], gTRKCPUState.Default.GPR[6], p14, &local_c, 1, state == 0xD1 ? 1 : 0);
+        result = fn_8008AD00(gTRKCPUState.Default.GPR[4], (u8 *)gTRKCPUState.Default.GPR[6], p14, &local_c, 1, state == 0xD1 ? 1 : 0);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }
@@ -706,7 +706,7 @@ s32 fn_8008B784(u32 arg0, u32 arg1) {
     return v0;
 }
 
-void fn_8008B830(u32 arg0) {
+void fn_8008B830(TRKBuffer *arg0) {
     struct { u32 unk_0; } header;
     struct {
         u32 length;
@@ -718,7 +718,7 @@ void fn_8008B830(u32 arg0) {
         u8 rest[0x2c];
     } data;
     u32 status;
-    u32 saved_arg;
+    TRKBuffer *saved_arg;
 
     saved_arg = arg0;
     memset(&data, 0, 0x40);
@@ -729,10 +729,10 @@ void fn_8008B830(u32 arg0) {
     fn_8008C6E4(&header, status);
     data.header = header.unk_0;
     data.exception = gTRKExceptionStatus.exceptionInfo.exceptionID;
-    TRKAppendBuffer_ui8(saved_arg, &data, 0x40);
+    TRKAppendBuffer_ui8(saved_arg, (const u8 *)&data, 0x40);
 }
 
-void fn_8008B8B4(u32 arg0) {
+void fn_8008B8B4(TRKBuffer *arg0) {
     struct {
         u32 length;
         u8 type;
@@ -751,7 +751,7 @@ void fn_8008B8B4(u32 arg0) {
     fn_8008C6E4(&header, gTRKCPUState.Default.PC);
     data.header = header;
     data.cpu = gTRKCPUState.Extended1.exceptionID & 0xffff;
-    TRKAppendBuffer_ui8(arg0, &data, 0x40);
+    TRKAppendBuffer_ui8(arg0, (const u8 *)&data, 0x40);
 }
 
 s32 TRKTargetInterrupt(TRKEvent *arg0) {

@@ -42,7 +42,7 @@ typedef struct {
     RepMemcardChar *unk_134;
 } RepMemcardSource;
 
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern s16 lbl_1_bss_960;
 
 extern void *memset(void *dest, int value, u32 size);
@@ -52,8 +52,8 @@ extern f64 fn_80083E84(u8 *text);
 extern sptr fn_1_3F8C(void *name, void (*func)(void), s32 arg2, s32 arg3);
 extern void fn_1_426C(s32 id);
 extern void fn_1_435C(uptr arg0);
-extern void *fn_1_4630(void *heap, u32 size, char *file, s32 line);
-extern void fn_1_46B4(void *heap, void *ptr, char *file, s32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_48418(s32 arg0);
 extern void fn_1_484CC(s32 arg0);
 extern void fn_1_4955C(f32 x, f32 y);
@@ -70,7 +70,15 @@ extern void fn_1_B9BE0(void);
 extern void fn_1_B9C0C(void);
 extern void fn_1_B9DE8(RepMemcardReplay *replay);
 extern s32 fn_1_BA144(RepMemcardReplay *replay);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail loads the replay into r3 for this call, but the
+ * definition takes no parameter */
 extern void fn_1_BC29C(RepMemcardReplay *replay);
+#define REP_BC29C_CALL() fn_1_BC29C(&lbl_1_bss_8EDA4)
+#else
+extern void fn_1_BC29C(void);
+#define REP_BC29C_CALL() fn_1_BC29C()
+#endif
 extern void fn_1_BC310(RepMemcardReplay *replay);
 extern void fn_1_C0510(void *arg0, u32 arg1, u32 arg2);
 extern void fn_1_C1394(RepMemcardReplay *replay);
@@ -224,7 +232,7 @@ void fn_1_154A08(void) {
     state = lbl_1_bss_8EDA4.unk_14;
     if (state == 1) {
         fn_1_B9C0C();
-        fn_1_BC29C(&lbl_1_bss_8EDA4);
+        REP_BC29C_CALL();
         lbl_1_data_49AB4 = 4;
     } else if (state == 2) {
         if (lbl_1_bss_8ED90 != 0) {
@@ -245,7 +253,7 @@ void fn_1_154A08(void) {
             fn_1_46B4(lbl_801A6410, buf, "rep_memcard.c", 0xf9);
         }
         lbl_1_data_49AB4 = 4;
-        fn_1_BC29C(&lbl_1_bss_8EDA4);
+        REP_BC29C_CALL();
     } else if (state == 8) {
         fn_1_C1394(&lbl_1_bss_8EDA4);
         lbl_1_data_49AB4 = 1;

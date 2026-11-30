@@ -35,17 +35,17 @@ typedef struct MovieObject {
 extern u32 lbl_12_bss_5280;
 extern void fn_12_CBC4(void);
 extern uptr lbl_12_bss_528C[25];
-extern s32 fn_12_A660(s32, s32);
+extern s32 fn_12_A660(void *, s32);
 extern void fn_12_20178();
 extern struct fn_12_CCC4_lbl_12_bss_527C lbl_12_bss_527C;
 extern struct fn_12_CCC4_lbl_12_bss_6900 lbl_12_bss_6900;
 extern struct fn_12_CCC4_lbl_12_bss_6904 lbl_12_bss_6904;
 extern struct fn_12_CCC4_lbl_12_bss_6908 lbl_12_bss_6908;
 extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
-extern u32 fn_12_8B4C(u32);
-extern u32 fn_12_A774(u32);
-extern void fn_12_CA84(MovieObject *self, u32 value_1338, u32 value_133c);
-extern u32 fn_12_CA98(u32, u32, u32, u32, u32);
+extern void fn_12_8B4C(void *object);
+extern void fn_12_A774(void *movie);
+extern void fn_12_CA84(MovieObject *self, void *buffer, s32 capacity);
+extern void fn_12_CA98(void *self, s32 index, void *stream, void (*callback)(void *argument, int index), void *callback_argument);
 extern u32 lbl_12_bss_68F0;
 extern u32 lbl_12_bss_68F4;
 extern u32 lbl_12_bss_68F8;
@@ -205,11 +205,11 @@ s32 fn_12_D0B8(s32 id, void *buf) {
 /* fzgx:begin fn_12_CAB4 */
 /* --- rel/movie_module/fn_12_CAB4.c --- */
 
-s32 fn_12_CAB4(u32 arg0) {
+s32 fn_12_CAB4(void *arg0) {
     uptr v0;
     u32 v1;
-    lbl_12_bss_5280 = arg0;
-    v0 = arg0;
+    lbl_12_bss_5280 = (uptr)arg0;
+    v0 = (uptr)arg0;
     if (arg0 == 0) {
     v0 = -1;
     return v0;
@@ -379,8 +379,8 @@ uptr fn_12_CCC4(uptr arg0) {
     *(u32 *)((u8 *)arg0 + 696) = 0;
     *(u32 *)((u8 *)arg0 + 396) = 0;
     fn_12_33364( (u32 *)(uptr)((arg0 + 400)), (u32 *)((uptr)&(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C))), 16);
-    fn_12_A774((arg0 + 544));
-    fn_12_8B4C(arg0);
+    fn_12_A774((void *)(arg0 + 544));
+    fn_12_8B4C((void *)arg0);
     v7 = (arg0 + 120);
     fn_12_5548((void *)v7);
     *(u32 *)((u8 *)v7 + 72) = (arg0 + 3264);
@@ -420,7 +420,7 @@ uptr fn_12_CCC4(uptr arg0) {
     *(u32 *)((u8 *)arg0 + 4852) = *(u32 *)((u8 *)arg0 + 428);
     v8 = 0;
     do {
-    fn_12_CA98(arg0, v8, 0, 0, 0);
+    fn_12_CA98((void *)arg0, v8, 0, 0, 0);
     v8++;
     } while ((s32)v8 < 4);
     fn_12_CA84( (MovieObject *)(uptr)(arg0), 0, 0);

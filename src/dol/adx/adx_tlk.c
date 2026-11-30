@@ -155,7 +155,7 @@ extern const char lbl_80091068[];
 
 extern void fn_800589BC(const SJCK *source, int nbyte, SJCK *first, SJCK *remainder);
 extern void *memset(void *destination, int value, unsigned long size);
-extern s32 fn_80046C28(u32 arg0, u32 arg1, s16 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, u8 *arg6, u32 *arg7, u32 *arg8, u32 *arg9);
+extern s32 fn_80046C28(void *arg0, u32 arg1, s16 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, u8 *arg6, u32 *arg7, u32 *arg8, u32 *arg9);
 extern void fn_80046738(void);
 extern void fn_80046718(void);
 extern void fn_80041700(void);
@@ -199,9 +199,9 @@ extern u32 fn_80057114(LSCObject *);
 extern LSCObject *fn_800571EC(SJ *);
 extern void fn_80046510(ADX_AMP *amplifier);
 extern void ADXAMP_Start(ADX_AMP *amplifier);
-extern u32 fn_800466D4(ADX_AMP *);
+extern u32 fn_800466D4(uptr);
 extern SJ *fn_80058498(void *, s32, s32);
-extern void strcpy(void *, void *);
+extern char *strcpy(char *, const char *);
 
 #ifdef __MWERKS__
 extern void fzgx_sink(const char *s);
@@ -352,7 +352,7 @@ s32 ADXT_IsHeader(uptr arg0, s32 arg1, s32 *arg2) {
     if (*(u16 *)arg0 != 32768) {
         return 0;
     }
-    if (fn_80046C28(arg0, arg1, &local_14, &local_13, &local_12, &local_11, &local_10, &local_20, &local_1c, &local_18) < 0) {
+    if (fn_80046C28((void *)arg0, arg1, &local_14, &local_13, &local_12, &local_11, &local_10, &local_20, &local_1c, &local_18) < 0) {
         return 0;
     }
     *arg2 = local_14;
@@ -412,10 +412,10 @@ void fn_8004BBA4(void) {
     fn_80047548();
 }
 
-void fn_8004BBC4(void) {
+void fn_8004BBC4(ADXTHandle *handle, s32 *left, s32 *right) {
 }
 
-void fn_8004BBC8(void) {
+void fn_8004BBC8(ADXTHandle *handle, s32 left, s32 right) {
 }
 
 s32 fn_8004BBCC(ADXTHandle *object) {
@@ -856,7 +856,7 @@ void fn_8004CAC8(ADXTHandle *arg0) {
         if (arg0->amplifier != 0) {
             ADX_AMP *amp = arg0->amplifier;
             arg0->amplifier = 0;
-            fn_800466D4(amp);
+            fn_800466D4((uptr)amp);
         }
         memset(arg0, 0, 192);
         arg0->used = 0;
@@ -934,7 +934,7 @@ void fn_8004D18C(ADXTHandle *arg0, char *arg1) {
         fn_800474E4(lbl_80091068);
     } else {
         ADXT_Stop(arg0);
-        strcpy(arg0->work_end, arg1);
+        strcpy((char *)arg0->work_end, arg1);
         arg0->pending_filename = (const char *)arg0->work_end;
         arg0->pending_directory = 0;
         arg0->pending_file_offset = 0;

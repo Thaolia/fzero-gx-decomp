@@ -279,7 +279,7 @@ extern void fzgx_pool_sink(const void *, f32);
 extern f32 lbl_8006D0E8(f32);
 extern u8 * fn_1_14F04(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, s32, s32 *, u32, sptr, sptr, s32);
+extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, u32, s32 *, s32, sptr, sptr, void *);
 extern s16 fn_1_DF2A4(Vec *, Vec *, void *, Vec *, Vec *, Vec *, Vec *, f32, f32);
 extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern BgForCamera lbl_1_bss_7ADE8;
@@ -2590,7 +2590,7 @@ s32 fn_1_E07B8(Obj *obj) {
     case 1:
         if (obj->unk_100 >= 0 &&
             fn_1_15578(&cur, &prev, &t, &hit, 1, &obj->unk_100,
-                       ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100].unk_0, 0, 0, 0) != 0) {
+                       ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100].unk_0, 0, 0, NULL) != 0) {
             fn_80008BA8(&obj->unk_11C, &hit, sizeof(Vec));
             lbl_8006D668(&obj->unk_11C);
             if ((obj->flags & 0x10000) != 0) {
@@ -2614,7 +2614,7 @@ s32 fn_1_E07B8(Obj *obj) {
     default:
         if (obj->unk_100 >= 0 &&
             fn_1_15578(&cur, &prev, &t, &hit, 5, &obj->unk_100,
-                       ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100].unk_0, 0, 0, 0) != 0) {
+                       ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100].unk_0, 0, 0, NULL) != 0) {
             if ((*(u32 *)((u8 *)p + 0x118) & 4) != 0) {
                 slide(pool, obj, (Vec *)&hit, pool[63] * obj->unk_18);
             }

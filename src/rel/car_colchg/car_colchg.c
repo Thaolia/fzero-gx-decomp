@@ -108,13 +108,13 @@ extern ColorEntry *lbl_1_data_1FB6C[];
 extern const PanelTemplate lbl_1_rodata_26F8;
 
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern u32 fn_1_45D0(u32, u32, const char *, s32);
-extern void fn_1_46B4(u32, u32, const char *, int);
+extern void *fn_1_45D0(int, s32, const char *, int);
+extern void fn_1_46B4(int, void *, const char *, int);
 extern uptr fn_1_7BA08(u32, u32, u32);
-extern void fn_1_7BA48(u32);
-extern void fn_1_3CF0(u32, u32);
+extern void fn_1_7BA48(u8 *);
+extern void fn_1_3CF0(void *, u32);
 extern void fn_1_5124(u32, u32);
-extern u16 fn_1_3F8C(const char *, void (*)(void), u32, s32);
+extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern uptr fn_1_435C(uptr);
 extern void fn_1_426C(s16);
 extern void fn_1_4A00(s32, u8, void *);
@@ -128,7 +128,7 @@ extern void fn_1_8CED0(void *, u16, u16);
 extern void fn_1_8D0A4(void *);
 extern void fn_1_8D168(void *);
 extern void fn_1_8D3F8(void *, void *, s32 (*)(ColchgCar *), void *);
-extern void fn_1_7BAF8(void);
+extern void fn_1_7BAF8(u8 *);
 extern void fn_8006CE1C(f32);
 extern void fn_80074CF4(f32, f32, f32);
 extern void fn_1_A8EB0(int, int);
@@ -199,12 +199,12 @@ void _prolog(void) {
     for (i = 0; i < 0x29; i++) {
         lbl_9_bss_4[i].unk_324 = -1;
     }
-    lbl_9_bss_0 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "car_colchg.c", 0x96);
-    fn_1_7BA48(lbl_9_bss_0);
-    lbl_9_bss_C = fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x97);
-    fn_1_3CF0(lbl_9_bss_C, 0x80);
-    lbl_9_bss_10 = fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x98);
-    fn_1_3CF0(lbl_9_bss_10, 0x80);
+    lbl_9_bss_0 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "car_colchg.c", 0x96);
+    fn_1_7BA48((u8 *)lbl_9_bss_0);
+    lbl_9_bss_C = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x97);
+    fn_1_3CF0((void *)lbl_9_bss_C, 0x80);
+    lbl_9_bss_10 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x98);
+    fn_1_3CF0((void *)lbl_9_bss_10, 0x80);
     fn_1_5124(lbl_9_bss_C, lbl_9_bss_10);
     lbl_1_bss_970.unk_0 = 0;
     lbl_1_bss_970.unk_4 = 0x72;
@@ -212,8 +212,8 @@ void _prolog(void) {
     fn_8006CE1C(0.0f);
     fn_80074CF4(0.25f, 0.25f, 0.25f);
     fn_1_435C(lbl_9_bss_10);
-    fn_1_3F8C("LightMain", fn_1_7BAF8, lbl_9_bss_0, 2);
-    fn_1_3F8C("light_calc", fn_9_1AFC, 0, 3);
+    fn_1_3F8C("LightMain", (void *)fn_1_7BAF8, (void *)lbl_9_bss_0, 2);
+    fn_1_3F8C("light_calc", (void *)fn_9_1AFC, 0, 3);
     for (i = 0; i < 2; i++) {
         fn_1_8CED0(&lbl_9_bss_14[i], 0x200, 0x200);
         fn_1_8D0A4(&lbl_9_bss_14[i]);
@@ -257,9 +257,9 @@ void _epilog(void) {
     fn_1_41A8();
     fn_1_435C(lbl_9_bss_10);
     fn_1_41A8();
-    fn_1_46B4(lbl_801A6410, lbl_9_bss_0, "car_colchg.c", 0xDA);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_9_bss_0, "car_colchg.c", 0xDA);
     fn_1_6400();
-    fn_1_46B4(lbl_801A6410, (uptr)lbl_9_bss_8, "car_colchg.c", 0xDC);
+    fn_1_46B4(lbl_801A6410, lbl_9_bss_8, "car_colchg.c", 0xDC);
 }
 /* fzgx:end _epilog */
 
@@ -267,7 +267,7 @@ void _epilog(void) {
 void colchg_menu_init(void) {
     // Set up the menu callback and activate the initial collision-color selection.
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_menu_disp", colchg_menu_disp, 0, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_menu_disp", (void *)colchg_menu_disp, 0, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
 }
 /* fzgx:end colchg_menu_init */
@@ -309,7 +309,7 @@ void fn_9_534(void) {
 void colchg_selcar_init(void) {
     fn_9_1BCC();
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_selcar_disp", (void (*)(void))colchg_selcar_disp, (uptr)lbl_9_bss_4, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_selcar_disp", (void *)colchg_selcar_disp, lbl_9_bss_4, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
 }
 /* fzgx:end colchg_selcar_init */
@@ -356,7 +356,7 @@ void colchg_selmate_init(void) {
     ColorEntry *entries = lbl_1_data_1FB6C[lbl_9_bss_8->car];
 
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_selmate_disp", (void (*)(void))colchg_selmate_disp, (uptr)lbl_9_bss_4, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_selmate_disp", (void *)colchg_selmate_disp, lbl_9_bss_4, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
     lbl_9_bss_8->color_id = entries[lbl_9_bss_8->color].id;
     lbl_9_bss_E0[0] = entries[lbl_9_bss_8->color].color;
@@ -434,7 +434,7 @@ void fn_9_A18(void) {
 /* fzgx:begin colchg_chgcol_init */
 void colchg_chgcol_init(void) {
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_chgcol_disp", (void (*)(void))colchg_chgcol_disp, (uptr)lbl_9_bss_4, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_chgcol_disp", (void *)colchg_chgcol_disp, lbl_9_bss_4, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
 }
 /* fzgx:end colchg_chgcol_init */
@@ -514,7 +514,7 @@ void fn_9_DC0(void) {
 // Register the easy-selection display callback and retain its menu handle.
 void colchg_ezsel_init(void) {
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_ezsel_disp", colchg_ezsel_disp, 0, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_ezsel_disp", (void *)colchg_ezsel_disp, 0, 8);
 }
 /* fzgx:end colchg_ezsel_init */
 
@@ -557,7 +557,7 @@ void fn_9_F38(void) {
 // Register the save-screen callback and reset the color-change save state.
 void colchg_save_init(void) {
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_save_disp", colchg_save_disp, 0, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_save_disp", (void *)colchg_save_disp, 0, 8);
     lbl_1_bss_968 = 10;
 }
 /* fzgx:end colchg_save_init */
@@ -585,7 +585,7 @@ void fn_9_1018(void) {
 void fn_9_1054(void) {
     fn_9_1BCC();
     fn_1_435C(lbl_9_bss_10);
-    lbl_9_bss_DC = fn_1_3F8C("colchg_load_disp", fn_9_1AC4, 0, 8);
+    lbl_9_bss_DC = fn_1_3F8C("colchg_load_disp", (void *)fn_9_1AC4, 0, 8);
     fn_1_4A00(1, 15, (void *)lbl_9_bss_10);
 }
 /* fzgx:end fn_9_1054 */

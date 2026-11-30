@@ -104,8 +104,8 @@ extern struct Sig_ADXT_Stop_ADXTHandle **lbl_1_bss_6EAD0;
 extern const FontDrawPacket lbl_1_rodata_26F8;
 
 extern uptr fn_1_7BA08(u32, u32, u32);
-extern s32 fn_1_45D0(u32, u32, const char *, s32);
-extern void fn_1_46B4(u32, s32, const char *, int);
+extern void *fn_1_45D0(int, s32, const char *, int);
+extern void fn_1_46B4(int, void *, const char *, int);
 extern void fn_1_7BA48(u32);
 extern void fn_1_3CF0(u32, u32);
 extern uptr fn_1_435C(uptr);
@@ -321,7 +321,7 @@ extern char *lbl_1_data_212A8[];
 typedef struct PPDisp {
     u8 pad_0[0xB4];
 } PPDisp;
-extern void fn_1_13EF64(s16, s16, s32, void *, u32, fn_14_1090_Color *, s32, f32);
+extern void fn_1_13EF64(s16, s16, s16, void *, s32, fn_14_1090_Color *, void *, f32);
 extern char *fn_1_13F72C(f32, s16, char *);
 extern char *fn_1_14EE00(s16, char *, s16);
 extern void *fn_1_14F6F8(s16, s16, s16, PPDisp *);
@@ -680,13 +680,13 @@ void _prolog(void) {
     lbl_1_bss_71680 = fn_14_268;
     lbl_1_bss_71684[0] = fn_14_2A0;
 
-    lbl_14_bss_14 = fn_1_45D0(lbl_801A6410.unk_0, fn_1_7BA08(0x20, 0x20, 0x40), "pilotpoint.c", 787);
+    lbl_14_bss_14 = (uptr)fn_1_45D0(lbl_801A6410.unk_0, fn_1_7BA08(0x20, 0x20, 0x40), "pilotpoint.c", 787);
     fn_1_7BA48(lbl_14_bss_14);
 
-    lbl_14_bss_1C = fn_1_45D0(lbl_801A6410.unk_0, 0x173C, "pilotpoint.c", 788);
+    lbl_14_bss_1C = (uptr)fn_1_45D0(lbl_801A6410.unk_0, 0x173C, "pilotpoint.c", 788);
     fn_1_3CF0(lbl_14_bss_1C, 0x80);
 
-    lbl_14_bss_20 = fn_1_45D0(lbl_801A6410.unk_0, 0x173C, "pilotpoint.c", 789);
+    lbl_14_bss_20 = (uptr)fn_1_45D0(lbl_801A6410.unk_0, 0x173C, "pilotpoint.c", 789);
     fn_1_3CF0(lbl_14_bss_20, 0x80);
 
     fn_1_435C(lbl_14_bss_20);
@@ -722,7 +722,7 @@ void _epilog(void) {
     fn_1_484CC(2);
     fn_1_412A0(1);
     fn_1_A0AA4();
-    fn_1_46B4(lbl_801A6410.unk_0, lbl_14_bss_14, "pilotpoint.c", 860);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)lbl_14_bss_14, "pilotpoint.c", 860);
     lbl_14_bss_14 = 0;
 }
 /* fzgx:end _epilog */
@@ -3593,11 +3593,11 @@ void fn_14_80B4(void) {
     fn_1_12C000(lbl_14_bss_834C, lbl_14_bss_162);
     fn_1_12C000(lbl_14_bss_91F4, 1);
     fn_1_12C000(lbl_14_bss_9258, 1);
-    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8350, "pilotpoint.c", 0x90C);
-    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_834C, "pilotpoint.c", 0x90E);
-    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8348, "pilotpoint.c", 0x90F);
-    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8340, "pilotpoint.c", 0x910);
-    fn_1_46B4(lbl_801A6410.unk_0, (sptr)lbl_14_bss_8344, "pilotpoint.c", 0x911);
+    fn_1_46B4(lbl_801A6410.unk_0, lbl_14_bss_8350, "pilotpoint.c", 0x90C);
+    fn_1_46B4(lbl_801A6410.unk_0, lbl_14_bss_834C, "pilotpoint.c", 0x90E);
+    fn_1_46B4(lbl_801A6410.unk_0, lbl_14_bss_8348, "pilotpoint.c", 0x90F);
+    fn_1_46B4(lbl_801A6410.unk_0, lbl_14_bss_8340, "pilotpoint.c", 0x910);
+    fn_1_46B4(lbl_801A6410.unk_0, lbl_14_bss_8344, "pilotpoint.c", 0x911);
     fn_14_2AFC();
 }
 /* fzgx:end fn_14_80B4 */
@@ -4540,7 +4540,7 @@ extern u8 fn_1_15B3F8(void);
 extern u8 fn_1_15B408(void);
 extern s16 fn_1_14F090(s16, s16);
 /* sel_static_disp.c defines the 5th to 8th parameters as int and void *; retail passes them sign-extended */
-extern void fn_1_1358BC(s16, s16, s32, s16, s16, s16, s16, s16, f32, f32, f32);
+extern void fn_1_1358BC(s16, s16, int, s16, f32, f32, s16, s16, s16, s16, f32);
 
 struct { s32 unk_0; } lbl_14_bss_9460;
 PPRecord lbl_14_bss_9464;
@@ -4745,8 +4745,8 @@ void fn_14_B484(void) {
     fn_1_4AE0C("%01d'%02d\"%03d", ms / 1000 / 60, ms / 1000 % 60, ms % 1000);
     /* through a local: retail converts 217.0f at run time (fctiwz), where a literal argument is folded */
     y = 217.0f;
-    fn_1_1358BC(166.0f - dx, y, 10, cell, lbl_801A66B4, fn_1_14F090(0, fn_1_15B3E8()),
-                fn_1_14F090(1, fn_1_15B3F8()), fn_1_14F090(2, fn_1_15B408()), 0.9f, 0.9f, 0.1f);
+    fn_1_1358BC(166.0f - dx, y, 10, cell, 0.9f, 0.9f, lbl_801A66B4, fn_1_14F090(0, fn_1_15B3E8()),
+                fn_1_14F090(1, fn_1_15B3F8()), fn_1_14F090(2, fn_1_15B408()), 0.1f);
 }
 /* fzgx:end fn_14_B484 */
 

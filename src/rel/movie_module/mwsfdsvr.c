@@ -296,8 +296,8 @@ extern u32 fn_12_3AB00(void *);
 extern int fn_12_34CC8(void);
 extern void fn_12_34CA8(int state);
 extern struct mwsfdsvr____rodata_0 lbl_12_rodata_2D28;
-extern void *fn_12_34C84(void);
-extern void fn_12_34C64(void *value);
+extern int fn_12_34C84(void);
+extern void fn_12_34C64(int lock);
 extern int fn_80056BE0(LSC *loader);
 extern s32 fn_12_38A0C(s32 arg);
 extern void fn_12_3858C(MwsPlayer *player);
@@ -306,9 +306,9 @@ extern int fn_12_342B8(LSC *loader);
 extern void MWSFSVM_Error(const char *message, ...);
 extern int MWSST_GetStat(MwsStHandle *handle);
 extern void MWSST_Pause(MwsStHandle *handle, int paused);
-extern int fn_12_34E90(void *stream);
-extern int fn_12_34FD0(void *stream);
-extern int fn_12_34EE4(void *stream);
+extern s32 fn_12_34E90(void *stream);
+extern s32 fn_12_34FD0(void *stream);
+extern s32 fn_12_34EE4(void *stream);
 extern void fn_12_34F04(void *stream, const char *filename, int offset, int length,
                         int end_position);
 extern int fn_12_2DA6C(SfdHandle *handle);
@@ -647,7 +647,7 @@ int fn_12_3AE84(MwsPlayer *player) {
     const char * fzgx_live;
     struct mwsfdsvr____rodata_0 *data = &lbl_12_rodata_2D28;
 
-    struct { void * value; } callback_result;
+    struct { int value; } callback_result;
     SfdHandle *sfd;
     switch ((*(int volatile *)&(player->status)) /* Retail reloads this field. */) {
     case 1: {

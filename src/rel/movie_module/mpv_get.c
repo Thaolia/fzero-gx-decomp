@@ -6,7 +6,7 @@ typedef struct MovieObject {
     u32 value_278;
 } MovieObject;
 extern s32 fn_12_CAB4();
-extern u32 fn_12_A660(u32, u32);
+extern u32 fn_12_A660(void *, s32);
 
 /* fzgx:begin fn_12_A9C4 */
 
@@ -71,7 +71,7 @@ s32 fn_12_AB60(uptr arg0, uptr arg1) {
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
-    t1 = fn_12_A660(v0, (0xFF030000 + 524));
+    t1 = fn_12_A660((void *)(uptr)v0, (0xFF030000 + 524));
     v0 = t1;
     } else {
     *(struct fn_12_AB60_Copy80 *)arg1 = *(struct fn_12_AB60_Copy80 *)((u8 *)arg0 + 464);

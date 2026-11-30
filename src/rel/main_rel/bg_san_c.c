@@ -16,7 +16,7 @@ extern void *fn_1_548AC(s32);
 extern void fn_1_5489C(void *, void *);
 extern void lbl_8006DCA4();
 extern void fn_1_DB53C(void *, f32);
-extern u32 fn_1_105AB8(u32, u32);
+extern void fn_1_105AB8(u8 *base, s32 value);
 
 /* fzgx:begin fn_1_DAD68 */
 // fn_1_DAD68: empty in retail (single blr).
@@ -49,15 +49,15 @@ struct fn_1_DADA8_lbl_1_data_2A7E0 {
 };
 
 void fn_1_DADA8(void) {
-    u32 v0;
+    u8 *v0;
     s32 v1;
     u32 t0;
-    v0 = (*(struct fn_1_DADA8_lbl_1_data_2A7E0 *)&lbl_1_data_2A7E0).unk_3C;
+    v0 = (u8 *)(uptr)(*(struct fn_1_DADA8_lbl_1_data_2A7E0 *)&lbl_1_data_2A7E0).unk_3C;
     t0 = fn_1_58C4();
     v1 = 0;
     while (v1 < (s32)t0) {
     fn_1_5948(v1);
-    fn_1_105AB8(((v0 + 0x10000) + 17056), v1);
+    fn_1_105AB8((v0 + 0x10000) + 17056, v1);
     fn_1_627C(v1);
     v1++;
     }

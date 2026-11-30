@@ -23,10 +23,10 @@ __declspec(section ".data") char lbl_80124598[69] __attribute__((aligned(8))) = 
 #pragma explicit_zero_data reset
 
 
-extern void OnReset_Pad(void);
+extern BOOL OnReset_Pad(BOOL);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_801245E0 lbl_801245E0 __attribute__((aligned(8))) = {
-    OnReset_Pad,
+    (void (*)(void))OnReset_Pad,
     0x0000007FU,
     0x00000000U,
     0x00000000U

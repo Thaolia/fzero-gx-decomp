@@ -73,7 +73,7 @@ extern void fn_80073C6C(s32);
 extern void fn_800744F8(GXColor, u32);
 extern void fn_800745A4(u32, s32, s32, u32, u32, u32);
 extern void fn_80074660(u32);
-extern void fn_800746A8(u32, u32);
+extern void fn_800746A8(u8, s32);
 extern void fn_80074788(u32);
 extern void fn_80074918(u8, s32, u8);
 extern void fn_800791E8(void *, void *, u32);

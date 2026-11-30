@@ -307,7 +307,15 @@ extern f64 __fabs(f64);
 extern void *memset(void *, int, u32);
 extern void *fn_1_86254(int index);
 extern void fn_1_8658C(int, void *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the length moved to its parameter slot changes
+ * MWCC's evaluation order in fn_1_6CF3C, so MWCC keeps the old argument order */
 extern void lbl_8006D5F0(f32, void *, void *);
+#define LBL_8006D5F0_ARGS(v, out, length) (length, v, out)
+#else
+extern void lbl_8006D5F0(const void *v, void *out, f32 length);
+#define LBL_8006D5F0_ARGS(v, out, length) (v, out, length)
+#endif
 extern void fn_1_A33F0(s32 arg0, f32 arg1);
 extern void lbl_8006DD14(void *, void *);
 extern void fn_1_6CF3C(EffectParticle *arg0, Vec3 *arg1, f32 arg2, f32 arg3);
@@ -737,7 +745,7 @@ void fn_1_68B6C(s8 a, s8 b) {
     upB.x -= 0.8 * dir.x;
     upB.y -= 0.8 * dir.y;
     upB.z -= 0.8 * dir.z;
-    lbl_8006D5F0(1.6f, &dir, &dir);
+    lbl_8006D5F0 LBL_8006D5F0_ARGS(&dir, &dir, 1.6f);
     {
         f32 length;
         Vec3 *r = (Vec3 *)rel;
@@ -2814,7 +2822,7 @@ void fn_1_6CF3C(EffectParticle *arg0, Vec3 *arg1, f32 arg2, f32 arg3) {
         t2 = __fmadds(v16, v16, t2);
         t2 = lbl_8006D0B4(__fmadds(arg0->vel.z, arg0->vel.z, t2));
         if (t2 > v6) {
-            lbl_8006D5F0(v6, &arg0->vel, &arg0->vel);
+            lbl_8006D5F0 LBL_8006D5F0_ARGS(&arg0->vel, &arg0->vel, v6);
         }
         *(Vec3 *)(&loc_8.pos) = arg0->pos;
         *(Vec3 *)(&loc_8.vel) = arg0->vel;
@@ -2831,7 +2839,7 @@ void fn_1_6CF3C(EffectParticle *arg0, Vec3 *arg1, f32 arg2, f32 arg3) {
         v24 = arg3 * ((fn_1_584AC() / 32767.0f) - 0.5);
         loc_8.vel.z = (f32)((f64)loc_8.vel.z + v24);
         t2 = (v7 < 0.2 ? 0.2 : (v7 > 1.3 ? 1.3 : v7));
-        lbl_8006D5F0(t2, arg1, arg1);
+        lbl_8006D5F0 LBL_8006D5F0_ARGS(arg1, arg1, t2);
         loc_8.vel.x += arg1->x;
         loc_8.vel.y += arg1->y;
         loc_8.vel.z += arg1->z;
@@ -4791,7 +4799,7 @@ void fn_1_6F90C(struct fn_1_6F90C_EffectCar *self, void *arg1) {
         dir.y = EFFECT_RAND() / 32767.0f;
         dir.z = EFFECT_RAND() / 32767.0f;
         shake = dir;
-        lbl_8006D5F0(3.0f, &shake, &shake);
+        lbl_8006D5F0 LBL_8006D5F0_ARGS(&shake, &shake, 3.0f);
         game_camera_set_shake(data->field_475, data->field_4,
                               72.0f * (1.0f + EFFECT_RAND() / 32767.0f), (const f32 *)(const Vec3 *)(&shake));
         fn_1_A2D84(0xA9093000);
@@ -5531,7 +5539,7 @@ void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3) {
             loc_8.unk48.x += (f64)(v12 * (u702((fn_1_584AC()), v40) / v4 - v11));
             loc_8.unk48.y += (f64)(v12 * (u702((fn_1_584AC()), v40) / v4 - v11));
             loc_8.unk48.z += (f64)(v12 * (u702((fn_1_584AC()), v40) / v4 - v11));
-            lbl_8006D5F0(0.7f, arg1, arg1);
+            lbl_8006D5F0 LBL_8006D5F0_ARGS(arg1, arg1, 0.7f);
             loc_8.unk48.x += ((Vec3 *)arg1)->x;
             loc_8.unk48.y += ((Vec3 *)arg1)->y;
             loc_8.unk48.z += ((Vec3 *)arg1)->z;
@@ -6285,7 +6293,7 @@ void fn_1_71768(uptr arg0, uptr arg1) {
     v31 = ((v26) * (((((t7 & 0xFFFF) / 32767.0f)) - (0.5))));
     loc_14.vel.z = (f32)(f64)((f64)(loc_14.vel.z) + (f64)(v31));
     v30 = (v30 * (v29 < v30 ? v30 : (v29 > (v5 = 5.0f) ? v5 : v29)));
-    lbl_8006D5F0(v30, (void *)(arg1), (void *)(arg1));
+    lbl_8006D5F0 LBL_8006D5F0_ARGS((void *)(arg1), (void *)(arg1), v30);
     loc_14.vel.x = (f32)(loc_14.vel.x + *(f32 *)((u8 *)arg1 + 0));
     loc_14.vel.y = (f32)(loc_14.vel.y + *(f32 *)((u8 *)arg1 + 4));
     loc_14.vel.z = (f32)(loc_14.vel.z + *(f32 *)((u8 *)arg1 + 8));

@@ -1,8 +1,8 @@
 #include "types.h"
 extern void fn_12_24A88(void *arg0, int arg1);
-extern u32 fn_12_22254(u32, u32, u32, u32);
+extern int fn_12_22254(void *handle, int buffer_index, int amount, int value);
 extern s32 fn_12_224FC(u8 *arg0, int arg1, u32 *arg2);
-extern u32 fn_12_21D60(u32, u32, u32);
+extern void fn_12_21D60(void *module, int index, int value);
 
 /* fzgx:begin fn_12_24D78 */
 /* --- rel/movie_module/fn_12_24D78.c --- */
@@ -37,7 +37,7 @@ struct fn_12_24DD0_Arg0 {
 };
 
 void fn_12_24DD0(struct fn_12_24DD0_Arg0 *arg0, u32 arg1, u32 arg2) {
-    fn_12_22254((uptr)arg0, arg0->unk_1AB4, arg1, arg2);
+    fn_12_22254(arg0, arg0->unk_1AB4, arg1, arg2);
 }
 /* fzgx:end fn_12_24DD0 */
 
@@ -111,7 +111,7 @@ struct fn_12_24E58_Arg0 {
 };
 
 s32 fn_12_24E58(struct fn_12_24E58_Arg0 *arg0) {
-    fn_12_21D60((uptr)arg0, arg0->unk_1AB4, 1);
+    fn_12_21D60(arg0, arg0->unk_1AB4, 1);
     return 0;
 }
 /* fzgx:end fn_12_24E58 */

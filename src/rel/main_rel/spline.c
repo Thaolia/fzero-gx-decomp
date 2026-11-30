@@ -29,12 +29,12 @@ extern void fn_1_F56F8(f32 *out, f32 *in);
 extern const f32 lbl_1_rodata_6D78;
 extern void fn_1_F57A8(f32 *out, f32 *in);
 extern const f32 lbl_1_rodata_6D70;
-extern f64 fn_80088538(f32);
+extern f64 fn_80088538(f64);
 extern f64 fn_800883E8(f32);
 extern f32 lbl_8006D0B4(f32);
 extern f64 fn_80087E80(f32);
 extern void fn_8006E8DC(void *);
-extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
+extern void fn_1_9A508(void);
 extern void fn_1_F5B88(Obj_1_data_2A7E0_At3C *arg0);
 extern void fn_1_9AD88(void);
 struct fn_1_F65A0_Arg0;
@@ -67,7 +67,7 @@ extern void fn_1_F8C28(s32 value);
 extern void fn_1_F8CCC(s32 value);
 extern void fn_1_F8CA0(s32 value);
 extern struct Table lbl_1_rodata_6FF0;
-extern void strcpy(void *arg0, u32 arg1);
+extern char *strcpy(char *dst, const char *src);
 extern void fn_1_F9D04(u8 index);
 extern void fn_1_F9D90(void);
 extern void fn_1_F9E38(void);
@@ -94,18 +94,18 @@ extern u32 lbl_801A66A0;
 extern u32 lbl_801A6410[];
 extern u8 lbl_1_data_3E8E0[];
 extern const f32 lbl_1_rodata_6D6C;
-extern uptr fn_1_4630(u32, u32, u8 *, u32);
-extern void fn_1_46B4(u32, u32, u8 *, u32);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 void fn_1_F4F08(u32 count, f32 *x, f32 *z, f32 *y) {
-    s32 tmp_cse1;
+    u32 tmp_cse1;
     f32 *diff;
     f32 *slope;
     s32 i;
 tmp_cse1 = count * 4;
 
-    diff = (f32 *)fn_1_4630(lbl_801A6410[0], tmp_cse1, lbl_1_data_3E8E0, 0x37);
-    slope = (f32 *)fn_1_4630(lbl_801A6410[0], tmp_cse1, lbl_1_data_3E8E0, 0x38);
+    diff = (f32 *)fn_1_4630(lbl_801A6410[0], tmp_cse1, (const char *)lbl_1_data_3E8E0, 0x37);
+    slope = (f32 *)fn_1_4630(lbl_801A6410[0], tmp_cse1, (const char *)lbl_1_data_3E8E0, 0x38);
 
     y[count - 1] = lbl_1_rodata_6D70;
     y[0] = lbl_1_rodata_6D70;
@@ -130,8 +130,8 @@ tmp_cse1 = count * 4;
         y[i] = (y[i] - (f32)(diff[i] * y[(i + 1)])) / slope[i];
     }
 
-    fn_1_46B4(lbl_801A6410[0], (uptr)diff, lbl_1_data_3E8E0, 0x4c);
-    fn_1_46B4(lbl_801A6410[0], (uptr)slope, lbl_1_data_3E8E0, 0x4d);
+    fn_1_46B4(lbl_801A6410[0], diff, (const char *)lbl_1_data_3E8E0, 0x4c);
+    fn_1_46B4(lbl_801A6410[0], slope, (const char *)lbl_1_data_3E8E0, 0x4d);
 }
 /* fzgx:end fn_1_F4F08 */
 
@@ -335,7 +335,7 @@ void fn_1_F5AAC(void) {
 /* fzgx:begin fn_1_F5AB0 */
 void fn_1_F5AB0(void) {
     Obj_1_data_2A7E0_At3C *arg0 = lbl_1_data_2A7E0.unk_3C;
-    fn_1_9A508(&lbl_1_data_2A7E0);
+    fn_1_9A508();
     fn_1_F5B88(arg0);
 }
 /* fzgx:end fn_1_F5AB0 */
@@ -2231,7 +2231,7 @@ void fn_1_F8D5C(s16 index, fn_1_F9028_Element *dst) {
 
 /* fzgx:begin fn_1_F8DC4 */
 struct Table {
-    u32 values[4][6];
+    const char *values[4][6];
 };
 
 void fn_1_F8DC4(s16 index0, s16 index1, void *arg0) {
@@ -2251,7 +2251,7 @@ typedef struct {
 
 extern const StringTable lbl_1_rodata_7050;
 
-extern char *sprintf(char *buffer, const char *format, ...);
+extern int sprintf(char *buffer, const char *format, ...);
 
 char *fn_1_F8E30(s16 index, s16 category, char *buffer) {
     StringTable table_a = lbl_1_rodata_7050;
@@ -2283,7 +2283,7 @@ char *fn_1_F8E30(s16 index, s16 category, char *buffer) {
                 ((const char *(*)[6])lbl_1_data_2BD54)[result[4]][category]);
         break;
     default:
-        strcpy(buffer, (uptr)(table_a.entries[idx][category]));
+        strcpy(buffer, table_a.entries[idx][category]);
         break;
     }
     return buffer;

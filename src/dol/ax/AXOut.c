@@ -94,11 +94,11 @@ extern u32 fn_80022028(void);
 extern u8 *fn_80021200(void);
 extern void fn_80020800(void);
 extern u32 fn_80020FA4(void);
-extern u32 fn_8002123C(u32, u32);
+extern void fn_8002123C(void *, void *);
 extern u32 fn_800224E4(void);
 extern uptr fn_800235D4(void);
 extern void fn_80028E88(void *);
-extern u32 OSWakeupThread(u32);
+extern void OSWakeupThread(void *);
 extern void OSInitThreadQueue(void *);
 extern s32 fn_80028DD0(void);
 extern void DSPInit(void);
@@ -155,7 +155,7 @@ void fn_80021930(u32 arg0) {
         ((fn_80021930_Fn0)lbl_801A6B20)();
     }
     p->unk_47F0 = OSGetTime();
-    fn_8002123C((uptr)((u8 *)p + 0x500), (uptr)((u8 *)p + lbl_801A6B10 * 640));
+    fn_8002123C((u8 *)p + 0x500, (u8 *)p + lbl_801A6B10 * 640);
     v = lbl_801A6B10;
     lbl_801A6B10 = v + 1;
     lbl_801A6B10 &= 1;
@@ -200,7 +200,7 @@ void fn_80021B2C(DSPTaskInfo *task) {
 
 void cbForCancelAllSync(void) {
     lbl_801A6B28 = 1;
-    OSWakeupThread((uptr)&lbl_801A6B30);
+    OSWakeupThread(&lbl_801A6B30);
 }
 
 void fn_80021BB0(void) {
@@ -256,7 +256,7 @@ void fn_80021C7C(void) {
     DCFlushRange(lbl_80160500__fzgx_offset_500, sizeof(lbl_80160500__fzgx_offset_500));
     fn_80021BB0();
     fn_8001DF00((uptr)fn_80021AB8);
-    fn_8002123C((uptr)lbl_80160500__fzgx_offset_500, (uptr)&fzgx_obj_lbl_80160500[1][0]);
+    fn_8002123C(lbl_80160500__fzgx_offset_500, &fzgx_obj_lbl_80160500[1][0]);
     lbl_801A6B14 = 1;
     lbl_801A6B20 = 0;
     AIInitDMA((uptr)&fzgx_obj_lbl_80160500[lbl_801A6B10][0], sizeof(fzgx_obj_lbl_80160500[0]));

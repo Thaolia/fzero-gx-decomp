@@ -2,12 +2,12 @@
 #include "sofdec/sj.h"
 
 typedef struct AhxPlayer {
-    u32 decoder;
+    void *decoder;
     u8 used;
     s8 state;
     u8 channels;
     s8 flushing;
-    u32 bitstream;
+    void *bitstream;
     SJ *input;
     SJ *output[2];
     u32 unk_18;
@@ -31,21 +31,21 @@ extern u32 lbl_801873DC[4];
 extern AhxPlayer *lbl_801873EC[16];
 
 extern void *memset(void *, int, u32);
-extern s32 fn_80050180(u32);
-extern u32 fn_800501EC(u32);
-extern void fn_800504BC(u32);
-extern u32 fn_800504EC(SJ *);
-extern int fn_80050F64(u32);
-extern int fn_80050F6C(u32);
-extern s32 fn_80050F74(u32);
-extern s32 fn_80050F90(u32, u32, u32, s32);
-extern s32 fn_800510C4(u32);
-extern s32 fn_800510D8(u32);
-extern u32 fn_80051448(u32);
-extern u32 fn_80051594(u32, u32);
-extern u32 fn_80051678(u32);
-extern void fn_8005174C(u32);
-extern u32 fn_800517C0(u32 *, u32);
+extern s32 fn_80050180(void *);
+extern s32 fn_800501EC(void *);
+extern void fn_800504BC(void *);
+extern void *fn_800504EC(SJ *);
+extern int fn_80050F64(void *);
+extern int fn_80050F6C(void *);
+extern s32 fn_80050F74(void *);
+extern int fn_80050F90(void *, char *, char *, s32);
+extern s32 fn_800510C4(void *);
+extern s32 fn_800510D8(void *);
+extern void fn_80051448(void *);
+extern void fn_80051594(void *, void *);
+extern void fn_80051678(void *);
+extern void fn_8005174C(void *);
+extern void *fn_800517C0(void *, u32);
 extern u32 fn_8005190C(void);
 extern u32 fn_80051958(const char *);
 extern int fn_80053A30(void);
@@ -81,7 +81,7 @@ void fn_80053F38(AhxPlayer *player) {
     SJCK temps[2];
     s32 total_2;
     struct { s32 value; } count;
-    u32 stream;
+    void *stream;
     SJ **list;
     s32 size;
     s32 n;
@@ -140,7 +140,7 @@ void fn_80053F38(AhxPlayer *player) {
         }
     }
     lbl_801873DC[0] = fn_80053A30();
-    count.value = fn_80050F90(stream, lo, second, count.value);
+    count.value = fn_80050F90(stream, (char *)lo, (char *)second, count.value);
     lbl_801873DC[1] = fn_80053A30();
     total = count.value * size;
     for (j.value = 0; j.value < n; j.value++) {
@@ -172,7 +172,7 @@ void fn_800541EC(AhxPlayer *player) {
 }
 
 void fn_80054224(AhxPlayer *player) {
-    u32 bitstream;
+    void *bitstream;
 
     player->unk_18 = 0;
     player->decoded = 0;
@@ -203,7 +203,7 @@ int fn_800542BC(AhxPlayer *player) {
 
 void fn_800542C8(AhxPlayer *player) {
     u32 index;
-    u32 value;
+    void *value;
 
     if (player != 0) {
         value = player->bitstream;

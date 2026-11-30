@@ -125,10 +125,10 @@ __declspec(section ".sdata") u32 lbl_801A64C0 __attribute__((aligned(16))) = 0x0
 #pragma explicit_zero_data reset
 
 
-extern void SPEC2_MakeStatus(void);
+extern void SPEC2_MakeStatus(s32, void *, void *);
 #pragma explicit_zero_data on
 __declspec(section ".sdata") Data_lbl_801A64C4 lbl_801A64C4 __attribute__((aligned(4))) = {
-    SPEC2_MakeStatus
+    (void (*)(void))SPEC2_MakeStatus
 };
 #pragma explicit_zero_data reset
 
@@ -189,18 +189,18 @@ __declspec(section ".sdata") u16 lbl_801A64F0[4] __attribute__((aligned(16))) = 
 #pragma explicit_zero_data reset
 
 
-extern void fn_80025D00(void);
+extern void *fn_80025D00(u32);
 #pragma explicit_zero_data on
 __declspec(section ".sdata") Data_lbl_801A64F8 lbl_801A64F8 __attribute__((aligned(8))) = {
-    fn_80025D00
+    (void (*)(void))fn_80025D00
 };
 #pragma explicit_zero_data reset
 
 
-extern void fn_80025D28(void);
+extern void fn_80025D28(void *);
 #pragma explicit_zero_data on
 __declspec(section ".sdata") Data_lbl_801A64FC lbl_801A64FC __attribute__((aligned(4))) = {
-    fn_80025D28
+    (void (*)(void))fn_80025D28
 };
 #pragma explicit_zero_data reset
 

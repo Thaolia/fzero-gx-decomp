@@ -4424,7 +4424,7 @@ typedef struct Fn198104Obj {
     u32 value_2C;
 } Fn198104Obj;
 
-extern void ADXT_Stop(u32 arg0);
+extern void ADXT_Stop(ADXTHandle *handle);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void DCFlushRange(void *, u32);
 extern void GXGetProjectionv(f32* out);
@@ -4516,19 +4516,25 @@ extern sptr fn_1_41418(void *resource, u16 id);
 extern s32 fn_1_41488(void *arg0, void *arg1);
 extern Fn1967A8Resource *fn_1_41518(void *arg0);
 extern void fn_1_41850(void *arg0);
-extern Fn197174Entry *fn_1_41B18(Fn197174Owner *owner, void *arg1, s32 index);
-extern Fn197174Root *fn_1_41BDC(void);
+extern void *fn_1_41B18(void *obj, s32 track, s32 index);
+extern void *fn_1_41BDC(void *data, s32 index);
 extern void fn_1_41C18(Fn1967A8Resource *arg0, void *arg1);
 extern void fn_1_41CB8(Fn8F62CMotion *data);
 extern void fn_1_41E34(void *, u32, void *);
 typedef u16 (*Fn41F58Callback)(void *arg, void *entry);
 extern void fn_1_41F58(void *data, s32 type, Fn41F58Callback callback, void *arg);
-extern u32 fn_1_4247C(void *, u32, void *);
+extern void fn_1_4247C(void *, u8 *, u8 *);
 extern void fn_1_426AC(Sig_fn_1_426AC_Fn1426ACObject *, void *);
 extern void fn_1_426C(s32 value);
 extern void fn_1_426E4(void *arg0, void *arg1);
-extern void fn_1_4270C(void *arg0, s32 arg1, u32 arg2);
-extern void fn_1_42AD0(void *, s32, u16, s32, u16);
+extern void fn_1_4270C(void *arg0, void *arg1, u32 arg2);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the definition's u32/u16 parameter types change the
+ * argument extensions at the calls */
+extern void fn_1_42AD0(void *, void *, u16, s32, u16);
+#else
+extern void fn_1_42AD0(void *, void *, u32, u16, u32);
+#endif
 extern void fn_1_42E74(void *);
 extern void fn_1_43058(Fn8F62CModel *model, u32 arg1, u32 arg2, f32 value);
 extern void fn_1_43120(void *object, u32 index, Vec3 *vector);
@@ -4602,7 +4608,7 @@ extern void fn_1_7EB0C(void);
 static void fn_1_96C40_grid(s32 cx, s32 cz);
 extern void fn_1_983CC(void *, void *);
 extern s32 fn_1_A5DC4(void);
-extern void fn_1_A714C(f32 *, s32, s32, f32 *);
+extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern f32 fn_1_A71AC(void);
 extern s32 fn_1_A728C(u8);
 extern void fn_1_A7294(void *, u32);
@@ -4634,7 +4640,12 @@ extern void fn_1_FDD7C(void *, void *);
 extern void fn_1_FDFF4(void);
 extern void fn_1_FE004(void);
 extern void fn_80006E10(const char *path);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: passing the colour by value renumbers the TU's literals */
 extern void fn_80007AB4(u8 *arg0);
+#else
+extern void fn_80007AB4(GXColor color);
+#endif
 extern u32 fn_80007CDC(f32 *arg0);
 extern u32 fn_80007D58(f32 *arg0);
 extern void fn_80008204(void *);
@@ -4653,7 +4664,7 @@ extern void fn_800356AC(GXLightObj *lt, GXColor *c);
 extern void fn_80036070(Sig_fn_80036070_Fn80036070Data *, u32 *, u16 *, u16 *, u32 *, u32 *, u32 *, u8 *);
 extern u32 fn_80038EEC();
 extern void fn_80038F10(f32* out);
-extern void fn_8004D18C(ADXTHandle *, u32);
+extern void fn_8004D18C(ADXTHandle *, char *);
 extern void fn_8006E250(void *, void *);
 extern s16 fn_8006F394(void);
 extern s32 fn_8006FDEC(void);
@@ -4692,7 +4703,7 @@ extern void fn_80074CF4(f32 r, f32 g, f32 b);
 extern void fn_80074D68(f32, f32, f32);
 extern void fn_80074D78(u32);
 extern u32 *fn_80077A18(void);
-extern void fn_80077A20(Node92554 *, s32);
+extern void *fn_80077A20(Node92554 *, void **);
 extern u32 fn_80077BD4(void *);
 extern uptr fn_80077D40(void *);
 extern void fn_80077F8C(void *);
@@ -5091,7 +5102,7 @@ u16 fn_1_96B14(void *base, void *arg1, s32 index);
 u16 fn_1_96BC0(void *arg, void *arg1);
 void fn_1_96C40(void *arg0);
 void fn_1_96F20(CarData_96F20 *car);
-s32 fn_1_97174(Fn197174Owner *owner, void *arg1, void *arg2);
+s32 fn_1_97174(Fn197174Owner *owner, s32 arg1, void *arg2);
 void fn_1_97204(void *arg0, void *arg1);
 void fn_1_9724C(void *rob);
 void fn_1_97288(struct fn_1_97288_Arg0 *arg0);
@@ -7491,7 +7502,11 @@ void fn_1_913FC(Fn1913FCCar *car) {
 void fn_1_924CC(void) {
     if (lbl_1_bss_6E984 != 0) {
         GXColor color = {0x40, 0x40, 0x40, 0xFF};
-        fn_80007AB4((u8 *)&color);
+#ifdef __MWERKS__
+        fn_80007AB4((u8 *)&color); /* WARNING: compiler-diff device, not original code */
+#else
+        fn_80007AB4(color);
+#endif
     }
 }
 /* fzgx:end fn_1_924CC */
@@ -7862,7 +7877,7 @@ void fn_1_933D8(CarObject *arg0, EventObject *arg1, s32 arg2) {
         node = (EventNode *)arg0->field_1c;
         fn_1_95158((void *)arg0);
         if (node != 0) {
-            value = fn_1_97174((void *)node, (void *)0, ((void *)fn_1_41418((void *)arg1->field_8->field_24, arg2)));
+            value = fn_1_97174((void *)node, 0, ((void *)fn_1_41418((void *)arg1->field_8->field_24, arg2)));
             if (value < 0) {
                 value = 0;
             }
@@ -7896,7 +7911,7 @@ void fn_1_934CC(CarObject *arg0, EventObject *arg1, char *name) {
         node = (EventNode *)arg0->field_1c;
         fn_1_95158( (Fn195158Car *)(CarObject *)(arg0));
         if (node != 0) {
-            value = fn_1_97174((void *)node, (void *)0, (void *)fn_1_41418(arg1->field_8->field_24, result & 0xffff));
+            value = fn_1_97174((void *)node, 0, (void *)fn_1_41418(arg1->field_8->field_24, result & 0xffff));
             if (value < 0) {
                 value = 0;
             }
@@ -7935,7 +7950,7 @@ void fn_1_935E4(Fn935E4Car *arg0, void *arg1, void *arg2, f32 arg3) {
     if (arg1 == ((u8 *)arg0 + 0x148)) {
         node = arg0->field_1c;
         if (node != 0) {
-            value = fn_1_97174( (void *)((EventNode *)(Fn935E4Node *)(node)), (void *)0,
+            value = fn_1_97174( (void *)((EventNode *)(Fn935E4Node *)(node)), 0,
                 (void *)fn_1_41418(((Fn935E4Obj *)arg1)->field_8->field_24, id));
             if (value < 0) {
                 value = 0;
@@ -7988,7 +8003,7 @@ static inline char *lookup(PartEntry *tbl, u32 n, u32 kind, u32 idx) {
             EventNode *node = car->node; s32 value; void *target; \
             fn_1_95158((void *)car); \
             if (node != 0) { \
-                value = fn_1_97174((void *)node, (void *)0, ((void *)fn_1_41418((void *)((S)->data->field_24), (ID) & 0xffff))); \
+                value = fn_1_97174((void *)node, 0, ((void *)fn_1_41418((void *)((S)->data->field_24), (ID) & 0xffff))); \
                 if (value < 0) { \
                     value = 0; \
                 } \
@@ -8117,7 +8132,7 @@ void fn_1_93734(CarObject_93734 *car, void *name) {
             EventNode *node = car->node; s32 value; void *target; \
             fn_1_95158((void *)car); \
             if (node != 0) { \
-                value = fn_1_97174((void *)node, (void *)0, ((void *)fn_1_41418((void *)((S)->data->field_24), (ID) & 0xffff))); \
+                value = fn_1_97174((void *)node, 0, ((void *)fn_1_41418((void *)((S)->data->field_24), (ID) & 0xffff))); \
                 if (value < 0) { \
                     value = 0; \
                 } \
@@ -8141,7 +8156,7 @@ void fn_1_93734(CarObject_93734 *car, void *name) {
         if (S == &car->slots[0]) { \
             EventNode *node = car->node; s32 value; void *target; \
             if (node != 0) { \
-                value = fn_1_97174((void *)node, (void *)0, ((void *)fn_1_41418((void *)((S)->data->field_24), (ID) & 0xffff))); \
+                value = fn_1_97174((void *)node, 0, ((void *)fn_1_41418((void *)((S)->data->field_24), (ID) & 0xffff))); \
                 if (value < 0) { \
                     value = 0; \
                 } \
@@ -8340,7 +8355,7 @@ static inline void fn_1_95238_setPart(uptr arg0, u16 id) {
     *(f32 *)((u8 *)arg0 + 0xa8) = x;
     *(f32 *)((u8 *)arg0 + 0xb0) = z;
     if (node) {
-        v7 = fn_1_97174((void *)node, (void *)0, (char *)fn_1_41418((Sig_fn_1_41418_Fn41418Data *)*(uptr *)((u8 *)*(uptr *)(arg0 + 0x150) + 0x24), id));
+        v7 = fn_1_97174((void *)node, 0, (char *)fn_1_41418((Sig_fn_1_41418_Fn41418Data *)*(uptr *)((u8 *)*(uptr *)(arg0 + 0x150) + 0x24), id));
         if (v7 < 0) {
             v7 = 0;
         }
@@ -8414,7 +8429,7 @@ void fn_1_9550C(Owner *owner, Config *config) {
                     void *target;
                     s32 result;
 
-                    result = fn_1_97174( (void *)((EventNode *)(Node *)(state)), (void *)0, (void *)fn_1_41418(owner->field_150->field_24, id));
+                    result = fn_1_97174( (void *)((EventNode *)(Node *)(state)), 0, (void *)fn_1_41418(owner->field_150->field_24, id));
                     if (result < 0) {
                         result = 0;
                     }
@@ -8536,7 +8551,7 @@ void fn_1_95950(uptr arg0) {
     fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x14c));
     *(u32 *)((u8 *)arg0 + 0x150) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)arg0 + 0x14c) * 0x18c + 0x70, "rob.c", 0xae0));
     v3 = *(u32 *)(arg0 + 0x150);
-    fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(arg0 + 0x14c));
+    fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(arg0 + 0x14c));
     v4 = *(s32 *)(arg0 + 0x88);
     special = isSpecial(v4);
     mask = special ? 0xe0000000 : ~0x3fffffffU;
@@ -8545,13 +8560,13 @@ void fn_1_95950(uptr arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x16c))) {
             *(u32 *)((u8 *)arg0 + 0x170) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)arg0 + 0x16c) * 0x18c + 0x70, "rob.c", 0xaef));
             v3 = *(u32 *)(arg0 + 0x170);
-            fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(arg0 + 0x16c));
+            fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(arg0 + 0x16c));
         }
         sprintf((char *)&loc_8, "%s_handl.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x18c))) {
             *(u32 *)((u8 *)arg0 + 0x190) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)arg0 + 0x18c) * 0x18c + 0x70, "rob.c", 0xaf6));
             v3 = *(u32 *)(arg0 + 0x190);
-            fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(arg0 + 0x18c));
+            fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(arg0 + 0x18c));
             fn_1_426AC((Sig_fn_1_426AC_Fn1426ACObject *)*(uptr *)(arg0 + 0x190), lbl_1_data_26CC8);
             v3 = *(u32 *)(arg0 + 0x190);
             *(u16 *)((u8 *)v3 + 2) |= 2;
@@ -8563,7 +8578,7 @@ void fn_1_95950(uptr arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x1ac))) {
             *(u32 *)((u8 *)arg0 + 0x1b0) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)arg0 + 0x1ac) * 0x18c + 0x70, "rob.c", 0xb03));
             v3 = *(u32 *)(arg0 + 0x1b0);
-            fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(arg0 + 0x1ac));
+            fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(arg0 + 0x1ac));
         }
     }
     if (v9 && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x10000000)) {
@@ -8571,7 +8586,7 @@ void fn_1_95950(uptr arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x1cc))) {
             *(u32 *)((u8 *)arg0 + 0x1d0) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)arg0 + 0x1cc) * 0x18c + 0x70, "rob.c", 0xb0d));
             v3 = *(u32 *)(arg0 + 0x1d0);
-            fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(arg0 + 0x1cc));
+            fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(arg0 + 0x1cc));
         }
     }
     if (v9 && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x8000000)) {
@@ -8579,7 +8594,7 @@ void fn_1_95950(uptr arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)(arg0 + 0x1ec))) {
             *(u32 *)((u8 *)arg0 + 0x1f0) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)arg0 + 0x1ec) * 0x18c + 0x70, "rob.c", 0xb17));
             v3 = *(u32 *)(arg0 + 0x1f0);
-            fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(arg0 + 0x1ec));
+            fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(arg0 + 0x1ec));
         }
     }
     if ((v1 & 0xe0000000) && (lbl_1_data_26674[*(u32 *)(arg0 + 0x88)] & 0x4000000)) {
@@ -8599,7 +8614,7 @@ void fn_1_95950(uptr arg0) {
             } else if (strcmp((char *)&loc_8, ".skl") != 0 && fn_1_12A9BC(&loc_8, (void *)(v16 + 0x20c))) {
                 *(u32 *)((u8 *)v16 + 0x210) = ((uptr)fn_1_4630(lbl_801A6410, *(u16 *)*(uptr *)((u8 *)v16 + 0x20c) * 0x18c + 0x70, "rob.c", 0xb30));
                 v3 = *(u32 *)(v16 + 0x210);
-                fn_1_4247C((void *)v3, v3 + 0x70, (void *)*(uptr *)(v16 + 0x20c));
+                fn_1_4247C((void *)v3, (u8 *)(v3 + 0x70), (u8 *)*(uptr *)(v16 + 0x20c));
             }
         }
     }
@@ -9204,8 +9219,8 @@ void fn_1_96F20(CarData_96F20 *car) {
 /* fzgx:end fn_1_96F20 */
 
 /* fzgx:begin fn_1_97174 */
-s32 fn_1_97174(Fn197174Owner *owner, void *arg1, void *arg2) {
-    Fn197174Root *root = fn_1_41BDC();
+s32 fn_1_97174(Fn197174Owner *owner, s32 arg1, void *arg2) {
+    Fn197174Root *root = fn_1_41BDC(owner, arg1);
     s32 index = 0;
 
     while (index < root->count) {
@@ -9233,7 +9248,7 @@ void fn_1_97204(void *arg0, void *arg1) {
 
 void fn_1_9724C(void *rob) {
     if (fn_1_98104(rob) == 0) {
-        ADXT_Stop(lbl_1_bss_6EAD0.unk_0->unk_4);
+        ADXT_Stop((ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_4);
     }
 }
 /* fzgx:end fn_1_9724C */
@@ -9294,7 +9309,7 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
             id = 0;
         }
         fn_1_4270C(arg0->obj, 0, arg0->motion = id);
-        ADXT_Stop(lbl_1_bss_6EAD0.unk_0->unk_4);
+        ADXT_Stop((ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_4);
         if (strstr(arg0->name, "int_")) {
             sprintf(path, "snd/ahx/%s.ahx", arg0->name);
         } else if (strstr(arg0->name, lbl_1_data_20D00) || strstr(arg0->name, lbl_1_data_20C68)) {
@@ -9305,7 +9320,7 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
         } else {
             sprintf(path, "snd/ahx/%s.ahx", arg0->name);
         }
-        fn_8004D18C((ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_4, (uptr)path);
+        fn_8004D18C((ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_4, path);
         arg0->start = 0;
         arg0->kind = arg0->prevKind = arg0->track[arg0->index].kind;
         arg0->count = 0;
@@ -9346,7 +9361,7 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
             blendIn.a[2] = 0xFFFF;
             blendIn.a[3] = rate;
             blendIn.a[1] = rate;
-            fn_1_4270C(arg0->obj, (sptr)&blendIn, arg0->motion = id);
+            fn_1_4270C(arg0->obj, &blendIn, arg0->motion = id);
             fn_1_42E74(arg0->obj);
         }
         id = fn_1_41488(arg0->obj->names, lbl_1_data_26DC0[arg0->kind]);
@@ -9358,16 +9373,16 @@ void fn_1_97288(struct fn_1_97288_Arg0 *arg0) {
         current.a[3] = rate;
         current.a[1] = rate;
         if (arg0->blend <= 0.0f) {
-            fn_1_4270C(arg0->obj, (sptr)&current, arg0->motion = id);
+            fn_1_4270C(arg0->obj, &current, arg0->motion = id);
         } else {
-            fn_1_42AD0(arg0->obj, (sptr)&current, arg0->motion = id, 100, 84);
+            fn_1_42AD0(arg0->obj, &current, arg0->motion = id, 100, 84);
         }
         if (arg0->unk_1B0 != NULL && arg0->unk_1B4 != NULL) {
             rate = 100.0f * arg0->volume;
             sub.a[2] = 0xFFFF;
             sub.a[3] = rate;
             sub.a[1] = rate;
-            fn_1_4270C(arg0->unk_1B0, (sptr)&sub, arg0->unk_1A8);
+            fn_1_4270C(arg0->unk_1B0, &sub, arg0->unk_1A8);
         }
     }
 }

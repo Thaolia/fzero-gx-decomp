@@ -2796,7 +2796,7 @@ extern int fn_1_152840(s16, Sig_fn_1_152840_Entry *, s16, s16);
 extern s16 fn_10_4AE0(s16 player, s16 count);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void *fn_80008BA8(void *dst, const void *src, u32 size);
-extern u32 fn_10_13D64(u32 arg0, f32 arg1);
+extern void fn_10_13D64(void);
 extern void fn_10_BEF8(fn_10_BEF8_SelState *state);
 extern int fn_1_13FB24(u32 arg0);
 extern u32 fn_1_F9FEC(void);
@@ -2850,15 +2850,20 @@ extern void fn_1_F79C8(void);
 extern void fn_1_B7F24(void);
 extern void fn_1_AA6D8(u32, u32, void *);
 extern void fn_10_CEC4(u32);
-extern u32 fn_10_13E18(u32 arg0, f32 arg1);
+extern void fn_10_13E18(void);
 extern uptr lbl_1_bss_71688;
 extern uptr lbl_1_bss_7168C;
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_535A0(void *, f32,f32,f32,f32,f32,f32);
+#else
+extern void fn_1_535A0(SelRGBA, f32, f32, f32, f32, f32, f32);
+#endif
 extern void fn_1_49514(u32 *);
 extern int sprintf(char *s, const char *format, ...);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4955C(f32, f32);
-extern void fn_1_14083C(s32, s32, f32, f32, s32, s32, s32);
+extern void fn_1_14083C(u32, u32, u32, u32, u32, f32, f32);
 extern void fn_10_E034(Panel *arg);
 extern void fn_10_E600(void);
 extern void fn_10_D044(void);
@@ -2916,7 +2921,12 @@ extern s16 fn_10_0(s16 *col, s16 *row, int id, int mode);
 extern void fn_10_10E34(void);
 extern s8 fn_1_A5DC4(void);
 extern void fn_1_13A848(s16 x, s16 y, s32 arg2, s16 arg3, s32 arg4, f32 arg5, f32 arg6);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_1_13A9B8(s32, s16, s32, s16, s16, u32, s32, f32, f32);
+#else
+extern void fn_1_13A9B8(f32, f32, s16, s16, int, s16, s16, int, int);
+#endif
 extern void fn_10_19308(void);
 extern void fn_10_107D4(void);
 extern u8 fn_1_141F94(u8 arg0);
@@ -2925,7 +2935,7 @@ extern void fn_10_13B24(s16 arg0, u8 arg1, s32 arg2);
 extern void fn_10_1A458(void);
 extern void fn_10_18DD0(void);
 extern void fn_10_111E8(void);
-extern void fn_1_133DE0(void* arg0);
+extern void fn_1_133DE0(s32 arg0);
 extern void fn_10_139E4(void);
 extern void fn_1_508C4(fn_10_107D4_SelFontPacket *, f32, f32);
 extern u8 lbl_1_bss_8CA28;
@@ -2937,14 +2947,19 @@ extern f32 lbl_10_rodata_3AC[119];
 extern const f64 lbl_10_rodata_1E0;
 extern void fn_1_51564(s16, s16, s16, s16, s16, s16);
 extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern u32 fn_1_53C9C(u32, u32, f32, f32, f32, f32, f32);
+extern void fn_1_53C9C(u8 *, const char *, f32, f32, f32, f32, f32);
 extern void fn_10_1C2D8(struct Arg0 *arg0);
 extern const f32 lbl_10_rodata_1A4[15];
 extern const f32 lbl_10_rodata_588;
 extern const f64 lbl_10_rodata_1E8;
 extern s16 fn_1_12F028(s16 value);
 extern void fn_10_18C54(s32 x, s32 y, f32 t, s32 flag);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_800736C0(int, void *);
+#else
+extern void fn_800736C0(s32, SelRGBA);
+#endif
 extern void fn_80073620(s32 index, s32 value);
 extern void fn_80072CC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
@@ -3631,7 +3646,7 @@ extern void fn_10_1FEF4(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_10_210F0(void);
 extern void fn_10_1F688(u32 arg0, u32 arg1, f32 arg2);
 extern f32 fn_1_4B090(s32 value);
-extern void fn_1_53B14(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+extern void fn_1_53B14(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
 extern u8 fn_10_8780(void);
 extern f32 lbl_8006D0B4(f32);
 extern void * fn_1_12F118(void);
@@ -3654,7 +3669,7 @@ extern void fn_1_144F40(int, u8 *);
 extern void fn_10_266AC(void);
 extern u32 *fn_1_156198(u32 arg0);
 extern u64 fn_1_15AC10(void);
-extern s16 fn_1_14F118(s16 value, void *table);
+extern s16 fn_1_14F118(s16 value, s16 table);
 extern void fn_1_1598C4(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, uptr arg7, u64 arg8, u8 arg10);
 extern void fn_1_159AE0(void);
 extern void fn_10_22998(u32 * arg0);
@@ -3699,7 +3714,7 @@ extern void lbl_8006DFE8(Fn183D28Vec3 *);
 extern void fn_1_870BC(fn_1_568F8_Data *, s8, fn_1_568F8_Data *, s32, u8, f32);
 extern s16 lbl_10_data_458;
 extern s32 memcmp(void *, void *, u32);
-extern void fn_1_14E2DC(u32, s16, f32);
+extern void fn_1_14E2DC(void *, s16, f32);
 extern u8 lbl_10_bss_4EEC0[10368];
 extern u32 lbl_1_data_1E5C0;
 extern void lbl_8006D7DC(fn_10_13128_SelVec *);
@@ -3708,7 +3723,7 @@ extern void mathutil_mtxA_rotate_x(s32);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void fn_1_13C134(void);
 extern void fn_1_13C16C(void);
-extern void fn_1_151BDC(u32);
+extern void fn_1_151BDC(void *);
 extern void fn_1_F7870(void *);
 extern void fn_1_FCFA4(void *);
 extern void fn_8006F038(Sig_fn_8006F038_Vec3 *, Sig_fn_8006F038_Vec3 *, s16);
@@ -3894,7 +3909,7 @@ extern u8 fn_10_200D8__fzgx_offset_E64[];
 extern u8 fn_10_200D8__fzgx_offset_EE8[];
 extern u8 fn_10_200D8__fzgx_offset_F80[];
 extern u8 fn_10_200D8__fzgx_offset_FF0[];
-extern u32 fn_1_1358BC(s32, s32, u32, u32, u32, u32, u32, u32, f32, f32, f32);
+extern void fn_1_1358BC(s16, s16, int, s16, f32, f32, s16, s16, s16, s16, f32);
 extern u8 * fn_1_15AC00(void);
 extern u8 * fn_1_15B418(void);
 /* image ids by font index, read by fn_10_F57C */
@@ -4512,7 +4527,11 @@ void fn_10_E034(Panel *arg) {
     switch (page) {
     case 0: {
         SelRGBA c = {0x00, 0xFF, 0x00, 0x00};
+#ifdef __MWERKS__
         fn_1_535A0(&c, 0.0f, 59.0f, 1.0f, 82.0f, 77.0f, 1.0f);
+#else
+        fn_1_535A0(c, 0.0f, 59.0f, 1.0f, 82.0f, 77.0f, 1.0f);
+#endif
         for (i = 0; i < 4; i++) {
             SelRGBA white = {0xFF, 0xFF, 0xFF, 0x00};
             fn_1_49514((u32 *)&white);
@@ -4530,14 +4549,22 @@ void fn_10_E034(Panel *arg) {
     }
     case 1: {
         SelRGBA c = {0x00, 0xFF, 0x00, 0x00};
+#ifdef __MWERKS__
         fn_1_535A0(&c, 0.0f, 59.0f, 1.0f, 98.0f, 25.0f, 1.0f);
+#else
+        fn_1_535A0(c, 0.0f, 59.0f, 1.0f, 98.0f, 25.0f, 1.0f);
+#endif
         sprintf(buf, lbl_10_data_2CDC[15][lbl_801A66B4], arg->unk_4);
         fn_1_4AE0C("%s\n", buf);
         break;
     }
     case 2: {
         SelRGBA c = {0x00, 0xFF, 0x00, 0x00};
+#ifdef __MWERKS__
         fn_1_535A0(&c, 0.0f, 59.0f, 1.0f, 115.0f, 25.0f, 1.0f);
+#else
+        fn_1_535A0(c, 0.0f, 59.0f, 1.0f, 115.0f, 25.0f, 1.0f);
+#endif
         sprintf(buf, lbl_10_data_2CDC[16][lbl_801A66B4], arg->unk_6);
         fn_1_4AE0C("%s\n", buf);
         break;
@@ -4632,7 +4659,7 @@ void fn_10_E294(void) {
         }
 
         if (active == 1) {
-            fn_1_14083C(0x140, arg4, (9.0f), (1.0f), 0x136, arg6, 0xa);
+            fn_1_14083C(0x140, arg4, 0x136, arg6, 0xa, (9.0f), (1.0f));
         }
         fn_10_E45C();
     }
@@ -5335,7 +5362,11 @@ void fn_10_10168(void) {
         offset = fn_1_A5DC4() ? 72 : 88;
         fn_1_13A848(640.0f - (f32)offset - 2.0f, 411, 1, machine, variant, 0.5f, 0.5833333134651184f);
         offset = fn_1_A5DC4() ? 72 : 88;
+#ifdef __MWERKS__
         fn_1_13A9B8((s32)(640.0f - (f32)offset - 2.0f), 430, 1, machine, (s16)lbl_801A66B4, variant, 148, 0.6f, 0.6f);
+#else
+        fn_1_13A9B8(0.6f, 0.6f, (s32)(640.0f - (f32)offset - 2.0f), 430, 1, machine, (s16)lbl_801A66B4, variant, 148);
+#endif
         if (!(state->flags & 0x80000000)) fn_10_19308();
     } else {
         fn_10_107D4();
@@ -5369,7 +5400,7 @@ end_panel:
         fn_10_12024();
         fn_10_12C14();
     }
-    if (lbl_10_bss_4938F || lbl_10_bss_49390.unk_0) fn_1_133DE0( (void*)(s32)(1));
+    if (lbl_10_bss_4938F || lbl_10_bss_49390.unk_0) fn_1_133DE0(1);
     else fn_1_133DBC(1);
 }
 #undef XS
@@ -6375,7 +6406,7 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                     fn_1_13C134();
                 }
                 if (*(u32 *)obj & 0x40000000) {
-                    fn_1_151BDC((uptr)obj);
+                    fn_1_151BDC(obj);
                     if (id >= 54) {
                         e = lbl_10_bss_4EEC0 + idx * 0xA20;
                         if (*(u32 *)(e + 0x348) == 0 && (*(u32 *)obj & 0x80000000) &&
@@ -6384,16 +6415,16 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                             for (k = 0; k < 9; k++) {
                                 other = fn_1_12F118();
                                 if (memcmp( (void *)((uptr)(fn_1_36AD0() + idx * 0x81C0)), (void *)((uptr)(other + k * 0x81C0)), 0x81C0) == 0) {
-                                    fn_1_14E2DC((uptr)(lbl_10_bss_493A0 + k * 0xA20),
+                                    fn_1_14E2DC(lbl_10_bss_493A0 + k * 0xA20,
                                                 lbl_10_data_456, scale);
                                     break;
                                 }
                             }
                         } else {
-                            fn_1_14E2DC((uptr)e, lbl_10_data_456, scale);
+                            fn_1_14E2DC(e, lbl_10_data_456, scale);
                         }
                     } else {
-                        fn_1_14E2DC((uptr)(lbl_10_bss_493A0 + idx * 0xA20), lbl_10_data_456, scale);
+                        fn_1_14E2DC(lbl_10_bss_493A0 + idx * 0xA20, lbl_10_data_456, scale);
                     }
                     if (idx >= 8 || obj[7] == 0 || id >= 54) {
                         continue;
@@ -6495,65 +6526,45 @@ void fn_10_13B24(s16 arg0, u8 arg1, s32 arg2) {
     fn_1_136174((s16)((s32)x + 0xA1), 0x168, 2, id, (s16)lbl_801A66B4, arg0, arg2, 0.46f, 0.5f);
     fn_1_1368A0(id, arg0, arg2, (f32)((s32)x + 0x62), 373.0f, 63.0f, 0.8f, 0.8f);
     fn_1_13A848((s32)x + 0xA3, 0x1A9, 2, id, arg2, 0.48f, 0.5833333f);
+#ifdef __MWERKS__
     fn_1_13A9B8((s16)((u32)x + 0xA3), 0x1B9, 2, id, (s16)lbl_801A66B4, arg2, 0x88, 0.6f, 0.6f);
+#else
+    fn_1_13A9B8(0.6f, 0.6f, (s16)((u32)x + 0xA3), 0x1B9, 2, id, (s16)lbl_801A66B4, arg2, 0x88);
+#endif
 }
 /* fzgx:end fn_10_13B24 */
 
 /* fzgx:begin fn_10_13D64 */
-u32 fn_10_13D64(u32 arg0, f32 arg1) {
+void fn_10_13D64(void) {
     f32 v0;
-    u32 v1;
-    f32 v2;
-    u32 t5, t6;
     fn_1_49410();
     fn_1_495B0(0x80000000);
     fn_1_495C8( (void *)(u32)(9));
     v0 = (1.25f);
     fn_1_4955C(v0, v0);
     fn_1_496FC((3.2e+02f), (2.4e+02f));
-    v1 = arg0;
-    v2 = arg1;
     if ((s32)(*(u32 *)&lbl_801A66B4) == 5) {
-    v2 = (3.2e+02f);
-    v1 = 0;
-    t5 = fn_1_53C9C(v1, (uptr)"\x83}\x83V\x83\x93\x8F\xEE\x95\xF1\x82\xF0\x92\xCA\x90M\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81" "B", v2, (2.4e+02f), (0.1f), (2e+01f), (1.25f));
-    v1 = t5;
+    fn_1_53C9C(0, "\x83}\x83V\x83\x93\x8F\xEE\x95\xF1\x82\xF0\x92\xCA\x90M\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81" "B", (3.2e+02f), (2.4e+02f), (0.1f), (2e+01f), (1.25f));
     } else {
-    v2 = (3.2e+02f);
-    v1 = 0;
-    t6 = fn_1_53C9C(v1, (uptr)"Now receiving players' data.", v2, (2.4e+02f), (0.1f), (2e+01f), (1.25f));
-    v1 = t6;
+    fn_1_53C9C(0, "Now receiving players' data.", (3.2e+02f), (2.4e+02f), (0.1f), (2e+01f), (1.25f));
     }
-    return v1;
 }
 /* fzgx:end fn_10_13D64 */
 
 /* fzgx:begin fn_10_13E18 */
-u32 fn_10_13E18(u32 arg0, f32 arg1) {
+void fn_10_13E18(void) {
     f32 v0;
-    u32 v1;
-    f32 v2;
-    u32 t5, t6;
     fn_1_49410();
     fn_1_495B0(0x80000000);
     fn_1_495C8( (void *)(u32)(9));
     v0 = (1.25f);
     fn_1_4955C(v0, v0);
     fn_1_496FC((3.2e+02f), (2.4e+02f));
-    v1 = arg0;
-    v2 = arg1;
     if ((s32)(*(u32 *)&lbl_801A66B4) == 5) {
-    v2 = (3.2e+02f);
-    v1 = 0;
-    t5 = fn_1_53C9C(v1, (uptr)"\x82\xB5\x82\xCE\x82\xE7\x82\xAD\x82\xA8\x82\xDC\x82\xBF\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B", v2, (2.4e+02f), (0.1f), (2e+01f), (1.25f));
-    v1 = t5;
+    fn_1_53C9C(0, "\x82\xB5\x82\xCE\x82\xE7\x82\xAD\x82\xA8\x82\xDC\x82\xBF\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B", (3.2e+02f), (2.4e+02f), (0.1f), (2e+01f), (1.25f));
     } else {
-    v2 = (3.2e+02f);
-    v1 = 0;
-    t6 = fn_1_53C9C(v1, (uptr)"Wait a Moment...", v2, (2.4e+02f), (0.1f), (2e+01f), (1.25f));
-    v1 = t6;
+    fn_1_53C9C(0, "Wait a Moment...", (3.2e+02f), (2.4e+02f), (0.1f), (2e+01f), (1.25f));
     }
-    return v1;
 }
 /* fzgx:end fn_10_13E18 */
 
@@ -8275,7 +8286,11 @@ void fn_10_19290(void) {
     } local;
     local.b[3] = 0xff;
     local.a = *(u32 *)&local.b[0];
+#ifdef __MWERKS__
     fn_800736C0(3, &local);
+#else
+    fn_800736C0(3, *(SelRGBA *)&local);
+#endif
     fn_80073620(0, 0x1f);
     fn_80072CC4(0, 4, 7, 6, 7);
     fn_80072E20(0, 0xe, 0, 0, 0, 0);
@@ -11013,7 +11028,7 @@ void fn_10_21DA8(void) {
 
     fn_1_49410();
     fn_1_495B0(-2147483648);
-    fn_1_53C9C(0, value,
+    fn_1_53C9C(0, (const char *)value,
         (3.2e+02f),
         (2.4e+02f),
         (0.1f),
@@ -11152,7 +11167,7 @@ void fn_10_22330(s32 show) {
             fn_1_49590(0.5f);
             /* min(1, (time - 40) / 5): the argument is written twice, as a MIN macro does */
             t = (1.0f < (time - 40.0f) / 5.0f) ? 1.0f : (time - 40.0f) / 5.0f;
-            fn_1_53C9C(0, (uptr)(char *)buf, 466.0f, 453.0f, 0.00999999978f, 20.0f, (9.0f + 7.0f * t) / 24.0f);
+            fn_1_53C9C(0, buf, 466.0f, 453.0f, 0.00999999978f, 20.0f, (9.0f + 7.0f * t) / 24.0f);
         }
     }
 
@@ -11234,9 +11249,9 @@ void fn_10_2287C(void) {
         fn_10_22998( (u32 *)(fn_10_2287C_SelObject *)(object));
     } else {
         if (object->type >= 0x29) {
-            a = fn_1_14F118(object->field_1d, (void *)(int)(0));
-            b = fn_1_14F118(object->field_1e, (void *)(int)(1));
-            c = fn_1_14F118(object->field_1f, (void *)(int)(2));
+            a = fn_1_14F118(object->field_1d, 0);
+            b = fn_1_14F118(object->field_1e, 1);
+            c = fn_1_14F118(object->field_1f, 2);
         } else {
             a = b = c = 0;
         }
@@ -11251,7 +11266,7 @@ void fn_10_2287C(void) {
 
 /* fzgx:begin fn_10_22998 */
 static inline void draw_emblem(f32 x, f32 y, s16 id, u8 *obj) {
-    fn_1_1358BC(x, y, 10, id, (s16)(*((u32 *)&lbl_801A66B4)), obj[29], obj[30], obj[31], 0.9f, 0.9f, (0.1f));
+    fn_1_1358BC(x, y, 10, id, 0.9f, 0.9f, (s16)(*((u32 *)&lbl_801A66B4)), obj[29], obj[30], obj[31], (0.1f));
 }
 
 /* gauge needle offset: maps 0..100 onto -15..+15 */
@@ -11375,7 +11390,7 @@ void fn_10_22998(u32 * arg0) {
     fn_1_4955C(v8, v8);
     v9 = lbl_10_data_1E80[27][(s16)lbl_801A66B4];
     fn_1_4AE0C((const char *)v9);
-    fn_1_53B14( (sptr)(0), (3.2e+02f), (426.0f), (504.0f), (32.0f), (0.101f));
+    fn_1_53B14(0, (3.2e+02f), (426.0f), (504.0f), (32.0f), (0.101f));
     fn_1_49410();
     fn_1_495FC();
     *(SelRGBA *)&loc_10 = c2;
@@ -11386,11 +11401,11 @@ void fn_10_22998(u32 * arg0) {
     fn_1_4955C((0.625f), (0.7083333f));
     fn_1_496FC((3.2e+02f), (148.0f));
     fn_1_4AE0C((const char *)(uptr)((uptr)("NAME: %s")), (uptr)((u8 *)&lbl_1_bss_718E0 + 21794));
-    fn_1_53B14( (sptr)(0), (3.2e+02f), (148.0f), (504.0f), (4e+01f), (0.101f));
+    fn_1_53B14(0, (3.2e+02f), (148.0f), (504.0f), (4e+01f), (0.101f));
     fn_1_4955C((0.625f), (0.7083333f));
     fn_1_496FC((3.2e+02f), (192.0f));
     fn_1_4AE0C((const char *)(uptr)((uptr)("ID: %s")), ((u8 *)(fn_1_15B418())));
-    fn_1_53B14( (sptr)(0), (3.2e+02f), (192.0f), (504.0f), (4e+01f), (0.101f));
+    fn_1_53B14(0, (3.2e+02f), (192.0f), (504.0f), (4e+01f), (0.101f));
     fn_1_49410();
     fn_1_495FC();
     *(SelRGBA *)&loc_C = c3;

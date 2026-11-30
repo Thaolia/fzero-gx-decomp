@@ -62,7 +62,7 @@ extern u8 FifoObj[];
 #define GX_INIT_FIFO ((struct __GXFifoObj *)FifoObj)
 #define GX_INIT_FIFO_GP GX_INIT_FIFO
 #endif
-extern void GXInitFifoBase(struct __GXFifoObj *, u32, u32);
+extern void GXInitFifoBase(struct __GXFifoObj *, void *, u32);
 extern void GXInitTexCacheRegion(GXTexRegion *, u8, u32, s32, u32, s32);
 extern void GXInitTlutRegion(GXTlutRegion *, u32, u32);
 extern void GXSetGPFifo(struct __GXFifoObj *);
@@ -160,7 +160,7 @@ s32 fn_8003086C(s32 arg0) {
 #pragma opt_propagation reset
 
 
-void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
+void * GXInit(void *arg0, u32 arg1) {
     static u32 resetFuncRegistered;
     u8 *p_gxData_80177BA0;
     u32 v0;
@@ -672,8 +672,7 @@ void fn_80035828(GXChannelID chan, GXColor mat_color);
 
 void fn_8003591C(u8 nChans);
 
-void fn_80035960(GXChannelID chan, GXBool enable, GXColorSrc amb_src, GXColorSrc mat_src,
-                 u32 light_mask, GXDiffuseFn diff_fn, GXAttnFn attn_fn);
+void fn_80035960(s32 chan, u32 enable, u32 amb_src, u32 mat_src, u32 light_mask, u32 diff_fn, s32 attn_fn);
 
 void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1);
 

@@ -45,7 +45,7 @@ void *memcpy(void *dest, const void *src, size_t n);
 
 extern s32 lbl_801A6910;
 
-extern u8 bb2Buf[((((u32)sizeof(DVDBB2) + 31) & ~31)) + 31];
+extern u8 bb2Buf[63];
 
 extern DVDBB2 *bb2;
 

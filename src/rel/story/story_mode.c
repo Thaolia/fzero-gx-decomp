@@ -254,12 +254,12 @@ extern void strcpy(char *, const char *);
 extern void fn_8006CE1C(f32);
 extern f32 lbl_8006D188(s32);
 extern void fn_1_12F28C(u32, u8 *, s32, const char *);
-extern void fn_1_12F30C(u32, u8 *);
+extern void fn_1_12F30C(void *, u8 *);
 extern u32 fn_1_12F10C(u32);
 extern char *fn_1_12D254(s16, u32);
 extern u32 fn_1_45D0(u32, u32, const char *, s32);
-extern void fn_1_46B4(u32, u32, const char *, s32);
-extern void fn_1_3CF0(u32, s32);
+extern void fn_1_46B4(int, void *, const char *, int);
+extern void fn_1_3CF0(void *, u32);
 extern void fn_1_3CC4(void);
 extern void fn_1_3C78(void);
 extern void fn_1_41A8(void);
@@ -267,7 +267,7 @@ extern void fn_1_407C(void);
 extern u32 fn_1_426C(u32);
 extern uptr fn_1_435C(uptr);
 extern u32 fn_1_4404(void);
-extern void fn_1_4A00(u32, u32, u32);
+extern void fn_1_4A00(s32, u8, void *);
 extern void fn_1_4CC0(void);
 extern s32 fn_1_4C10(void);
 extern void fn_1_4E060(void);
@@ -302,7 +302,7 @@ extern void fn_1_7BAF8(void);
 extern uptr fn_1_7BA08(s32, s32, s32);
 extern void fn_1_7FD7C(void *);
 extern s32 fn_1_8623C(void);
-extern u32 fn_1_9A770(u32);
+extern void fn_1_9A770(void);
 extern void fn_1_A0680(void);
 extern void fn_1_A0AA4(void);
 extern void fn_1_A1588(void *, u32);
@@ -312,8 +312,8 @@ extern void fn_1_C2454(void);
 extern s32 fn_1_C24A4(void);
 extern u32 lbl_1_bss_6EAB4;
 extern u8 fn_1_B7C00(void);
-extern u32 fn_1_C6F8C(u32);
-extern u32 fn_1_C7224(u32);
+extern void fn_1_C6F8C(void);
+extern void fn_1_C7224(void);
 extern s32 camera_get_state(void);
 extern void fn_1_D3214(void);
 extern void fn_1_F1B78(s32);
@@ -4104,8 +4104,8 @@ void _prolog(void) {
     fn_1_A8F78();
     lbl_7_bss_18 = fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 333);
     lbl_7_bss_1C = fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 334);
-    fn_1_3CF0(lbl_7_bss_18, 4);
-    fn_1_3CF0(lbl_7_bss_1C, 4);
+    fn_1_3CF0((void *)lbl_7_bss_18, 4);
+    fn_1_3CF0((void *)lbl_7_bss_1C, 4);
     lbl_7_bss_20 = 1;
     lbl_1_bss_970.unk_0 = 0;
     lbl_1_bss_970.unk_4 = 0;
@@ -4160,9 +4160,12 @@ void fn_7_25C(void) {
     if ((s8)camera_get_state() == -1) {
         fn_1_407C();
     } else {
-        fn_1_C7224(fn_1_9A770(fn_1_5948(0)));
+        fn_1_5948(0);
+        fn_1_9A770();
+        fn_1_C7224();
         fn_1_407C();
-        fn_1_C6F8C(fn_1_627C(0));
+        fn_1_627C(0);
+        fn_1_C6F8C();
     }
 }
 /* fzgx:end fn_7_25C */
@@ -4171,7 +4174,7 @@ void fn_7_25C(void) {
 void _epilog(void) {
     fn_1_3C78();
     fn_1_A8F78();
-    fn_1_46B4(lbl_801A6410, lbl_7_bss_0, "story_mode.c", 478);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_7_bss_0, "story_mode.c", 478);
     fn_1_435C(lbl_7_bss_18);
     fn_1_41A8();
     fn_1_435C(lbl_7_bss_1C);
@@ -4300,7 +4303,7 @@ void fn_7_520(void) {
     lbl_7_bss_30 = 1;
     lbl_7_data_12E78 = -1;
     lbl_7_bss_4 = 0;
-    fn_1_4A00(1, 0x1E, lbl_7_bss_1C);
+    fn_1_4A00(1, 0x1E, (void *)lbl_7_bss_1C);
     fn_1_A1588(*lbl_1_bss_6EAD0, 0x2E);
 }
 /* fzgx:end fn_7_520 */
@@ -4399,14 +4402,14 @@ void fn_7_72C(void) {
                     lbl_7_bss_30 = 3;
                     lbl_7_bss_4 = 0x20;
                     lbl_7_bss_2C = -10;
-                    fn_1_4A00(0, 0x1E, lbl_7_bss_1C);
+                    fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
                     fn_1_A2D84(0xA9010100);
                     lbl_1_bss_6EAB4 |= 0x24;
                 }
             } else if ((lbl_1_bss_9F8[lbl_7_bss_10->port].buttons >> 9) & 1) {
                 *(u32 *)(lbl_1_bss_8B3A0 + 0x94) = 0;
                 lbl_7_bss_4 = 0x20;
-                fn_1_4A00(0, 0x1E, lbl_7_bss_1C);
+                fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
                 lbl_7_data_12E78 = 4;
                 fn_1_A2D84(0xA9010200);
                 lbl_1_bss_6EAB4 |= 0x24;
@@ -4428,7 +4431,7 @@ void fn_7_72C(void) {
                 lbl_7_bss_30 = 3;
                 lbl_7_bss_4 = 0x20;
                 lbl_7_bss_2C = -10;
-                fn_1_4A00(0, 0x1E, lbl_7_bss_1C);
+                fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
                 fn_1_A2D84(0xA9010100);
                 lbl_7_bss_C = 0;
                 lbl_1_bss_6EAB4 |= 0x24;
@@ -4470,7 +4473,7 @@ void fn_7_D20(void) {
 
 /* fzgx:begin fn_7_E50 */
 void fn_7_E50(void) {
-    fn_1_4A00(1, 30, lbl_7_bss_1C);
+    fn_1_4A00(1, 30, (void *)lbl_7_bss_1C);
 }
 /* fzgx:end fn_7_E50 */
 
@@ -4546,7 +4549,7 @@ void fn_7_FB4(void) {
     fn_1_465D0("vehicle/vehicle_sel.arc.lz", 1);
     fn_1_411A4(1);
     fn_1_12F28C(lbl_7_bss_1C, lbl_7_bss_44, 7, (const char *)&lbl_7_bss_14->course);
-    fn_1_4A00(1, 0x1E, lbl_7_bss_1C);
+    fn_1_4A00(1, 0x1E, (void *)lbl_7_bss_1C);
     arg.unk_2 = lbl_7_bss_10->unk_4;
     arg.unk_4 = 2;
     arg.unk_8 = 0x10;
@@ -4597,7 +4600,7 @@ void fn_7_1134(void) {
             lbl_7_bss_4 = 0x20;
             lbl_7_bss_2C = -10;
             lbl_7_bss_30 = 3;
-            fn_1_4A00(0, 0x1E, lbl_7_bss_1C);
+            fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
             fn_1_A2D84(0xA9010100);
             return;
         }
@@ -4605,7 +4608,7 @@ void fn_7_1134(void) {
             lbl_7_bss_4 = 0x20;
             lbl_7_bss_2C = -10;
             lbl_7_bss_30 = 4;
-            fn_1_4A00(0, 0x1E, lbl_7_bss_1C);
+            fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
             fn_1_A2D84(0xA9010200);
         }
     }
@@ -4618,7 +4621,7 @@ void fn_7_12FC(void) {
     u32 index;
 
     fn_7_4050();
-    fn_1_12F30C(lbl_7_bss_1C, lbl_7_bss_44);
+    fn_1_12F30C((void *)lbl_7_bss_1C, lbl_7_bss_44);
     fn_1_412A0(1);
     n = lbl_7_bss_14->course - 0x24;
     index = n < 0 ? 0 : (n > 9 ? 9 : n);
@@ -5667,7 +5670,7 @@ void fn_7_4094(u32 *handle) {
     u32 heap = fn_1_4404();
 
     if (*handle != -1) {
-        fn_1_46B4(lbl_801A6410, *handle, "story_mode.c", 2443);
+        fn_1_46B4(lbl_801A6410, (void *)*handle, "story_mode.c", 2443);
         *handle = -1;
     }
     fn_80008E84(heap);

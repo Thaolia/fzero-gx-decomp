@@ -21,11 +21,11 @@ typedef struct SomSource {
 
 extern int fn_1_45730(void *source, void *file);
 extern int fn_1_45850(void *file);
-extern void *fn_1_45D0(void *heap, u32 size, void *file, u32 line);
-extern void fn_1_46B4(void *heap, void *ptr, void *file, u32 line);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern u8 fn_1_1361C(void *file, void *buffers);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void *volatile lbl_801A6410[1];  /* fzgx-allow: S2 volatile keeps the verified access order */
+extern volatile int lbl_801A6410[1];  /* fzgx-allow: S2 volatile keeps the verified access order */
 extern volatile u32 lbl_1_data_5184;  /* fzgx-allow: S2 volatile keeps the verified access order */
 extern u8 lbl_1_bss_1800[];
 
@@ -60,8 +60,8 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
         return 0;
     }
 
-    buffers[0] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, &lbl_1_data_5188, 0x243);
-    buffers[1] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, &lbl_1_data_5188, 0x244);
+    buffers[0] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x243);
+    buffers[1] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x244);
 
     header[0] = fn_1_1361C(file, buffers) << 24;
     header[0] |= fn_1_1361C(file, buffers) << 16;
@@ -127,8 +127,8 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
     }
 
     fn_1_45850(file);
-    fn_1_46B4(lbl_801A6410[0], buffers[1], &lbl_1_data_5188, 0x277);
-    fn_1_46B4(lbl_801A6410[0], buffers[0], &lbl_1_data_5188, 0x278);
+    fn_1_46B4(lbl_801A6410[0], buffers[1], (const char *)&lbl_1_data_5188, 0x277);
+    fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);
     if (callback != 0) {
         callback(size);
     }

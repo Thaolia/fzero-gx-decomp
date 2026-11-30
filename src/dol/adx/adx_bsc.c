@@ -216,11 +216,11 @@ const char lbl_800900A0__fzgx_offset_858[] = "can't play AHX data by this handle
 
 extern AdxBasicDecoderExt lbl_8017A29C[16];
 
-extern u32 fn_8004251C(u32);
+extern void fn_8004251C(void *);
 extern u32 fn_800433A4(u32);
-extern u32 fn_8004342C(u32);
-extern u32 fn_80043FA4(u32);
-extern u32 ADXB_ExecOneSpsd(u32);
+extern void fn_8004342C(void *);
+extern void fn_80043FA4(void *);
+extern void ADXB_ExecOneSpsd(void *);
 extern s32 ADXPD_GetStat(void *xpd);
 extern void fn_8004E204(void *xpd, const u16 *input, s32 blocks, s16 *left, s16 *right);
 extern void fn_8004E1E4(void *xpd);
@@ -244,11 +244,16 @@ struct fn_800462F8_Arg0;
 struct SpsdHeader;
 extern s32 ADXB_DecodeHeaderSpsd(struct fn_800462F8_Arg0 *decoder, struct SpsdHeader *header, u32 size);
 extern s32 fn_80042568(void *arg0);
-extern s32 fn_80043050(void *arg0, void *arg1, void *arg2);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_80043050 returns s16; declaring that adds an extsh at the return in fn_800455B8 */
+extern s32 fn_80043050(void *arg0, void *arg1, s32 arg2);
+#else
+extern s16 fn_80043050(void *arg0, void *arg1, s32 arg2);
+#endif
 extern s32 fn_80043CCC(void *arg0);
-extern s32 fn_80043B48(void *arg0, void *arg1, void *arg2);
+extern int fn_80043B48(void *arg0, void *arg1, int arg2);
 extern s32 fn_80044C0C(void *arg0);
-extern s32 fn_80044A94(void *arg0, void *arg1, void *arg2);
+extern int fn_80044A94(void *arg0, void *arg1, int arg2);
 extern s32 fn_80046C28(s8 *input, s32 length, s16 *data_length, s8 *encoding, s8 *bits_per_sample,
                        s8 *block_length, s8 *channel_count, s32 *sample_rate, s32 *total_samples,
                        s32 *samples_per_block);
@@ -291,13 +296,13 @@ void fn_80044E7C(AdxBasicDecoder *arg0) {
     } else if (v0 == 10) {
         fn_800433A4((uptr)arg0);
     } else if (v0 == 2) {
-        ADXB_ExecOneSpsd((uptr)arg0);
+        ADXB_ExecOneSpsd(arg0);
     } else if (v0 == 3) {
-        fn_8004342C((uptr)arg0);
+        fn_8004342C(arg0);
     } else if (v0 == 4) {
-        fn_80043FA4((uptr)arg0);
+        fn_80043FA4(arg0);
     } else if (v0 == 1) {
-        fn_8004251C((uptr)arg0);
+        fn_8004251C(arg0);
     }
 }
 
@@ -594,13 +599,13 @@ s32 fn_800455B8(AdxBasicDecoderExt *arg0, u16 *arg1, sptr arg2) {
         return ADXB_DecodeHeaderSpsd((struct fn_800462F8_Arg0 *)arg0, (struct SpsdHeader *)arg1, arg2);
     }
     if (fn_80042568(arg1)) {
-        return fn_80043050(arg0, arg1, (void *)arg2);
+        return fn_80043050(arg0, arg1, arg2);
     }
     if (fn_80043CCC(arg1)) {
-        return fn_80043B48(arg0, arg1, (void *)arg2);
+        return fn_80043B48(arg0, arg1, arg2);
     }
     if (fn_80044C0C(arg1)) {
-        return fn_80044A94(arg0, arg1, (void *)arg2);
+        return fn_80044A94(arg0, arg1, arg2);
     }
     return -1;
 }

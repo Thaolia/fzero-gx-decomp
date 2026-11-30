@@ -24,7 +24,7 @@ extern uptr lbl_12_bss_10[300];
 extern void fn_12_48A0(u32 *value);
 extern void fn_12_354C(void *arg);
 extern Sig_fn_12_48C4_MovieEntry *fn_12_48C4(void);
-extern void *fn_12_3570(void *);
+extern void *fn_12_3570(void);
 extern s32 lbl_12_bss_8;
 extern void fn_12_4934(void);
 extern void fn_12_35EC(void);
@@ -172,7 +172,7 @@ MovieModule_u1 *fn_12_3148(u32 arg0, s32 arg1) {
  return 0;
  }
  v1->field_20 = v2;
- v2 = fn_12_3570(v2);
+ v2 = fn_12_3570();
  if (v2 == 0) {
  report(p_lbl_12_rodata_448 + 0x80);
  destroy(v1);
@@ -227,7 +227,7 @@ typedef struct MovieBss {
 } MovieBss;
 
 extern u8 lbl_12_rodata_448[160];
-extern void fn_12_3D624(MovieInner *);
+extern void fn_12_3D624(void);
 extern void fn_12_4A18(void);
 extern void fn_12_4938(void);
 extern void fn_12_35F0(void);
@@ -274,7 +274,7 @@ void fn_12_341C(void) {
         memset(&lbl_12_bss_10, 0, 0x4a8);
         lbl_12_bss_10.unk4 = 8;
         lbl_12_bss_10.unk14 = 1;
-        fn_12_3D624(&lbl_12_bss_10);
+        fn_12_3D624();
         fn_12_4A18();
         fn_12_4938();
         fn_12_35F0();

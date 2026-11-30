@@ -129,13 +129,13 @@ extern u32 fn_800567EC();
 extern u32 fn_80056C20();
 extern u8 lbl_12_bss_1B780[288];
 extern s32 fn_8004F818(s32 arg0, s32 arg1, char *arg2, u32 *arg3, u32 *arg4, u32 *arg5);
-extern void fn_80056E9C(void *, u8 *, u32, u32, u32);
+extern s32 fn_80056E9C(void *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);
 extern const char lbl_12_rodata_13C0[];
 extern const char lbl_12_rodata_13EC[];
 extern u32 fn_80056BE0(u32 arg0);
 extern char lbl_12_rodata_1338[46];
 extern u8 lbl_12_rodata_1368[88];
-extern void* fn_80056B50(void* movies, int index);
+extern s32 fn_80056B50(void* movies, int index);
 extern u32 fn_80056A50(s32 *arg0, s32 arg1);
 extern void fn_80056CD0(void *);
 extern void fn_12_3916C(fn_12_34798_MovieModule *, void *);
@@ -183,9 +183,9 @@ void fn_12_3428C(struct fn_12_3428C_Arg0 *arg0) {
 /* fzgx:begin fn_12_342B8 */
 /* --- rel/movie_module/fn_12_342B8.c --- */
 
-u32 fn_12_342B8(void) {
+int fn_12_342B8(void *loader) {
     u32 t0;
-    t0 = fn_80056C20();
+    t0 = fn_80056C20(loader);
     return ((u32)__cntlzw((3 - t0)) >> 5);
 }
 /* fzgx:end fn_12_342B8 */
@@ -212,7 +212,7 @@ int fn_12_342E4(fn_12_342E4_MovieModule* module, int index) {
         return 0;
     }
 
-    return ((int)fn_80056A50( (s32 *)(void*)(module->movies), (sptr)(void*)(fn_80056B50(module->movies, index))));
+    return ((int)fn_80056A50( (s32 *)(void*)(module->movies), fn_80056B50(module->movies, index)));
 }
 /* fzgx:end fn_12_342E4 */
 
@@ -262,7 +262,7 @@ void fn_12_34390(fn_12_34390_MovieModule *module, void *arg1, void *arg2) {
     } else {
         movies = module->movies;
         if (!fn_8004F818( (sptr)(void *)(arg1), (sptr)(void *)(arg2), (char *)(u8 *)(lbl_12_bss_1B780), (u32 *)(int *)(&x), (u32 *)(int *)(&y), (u32 *)(int *)(&z))) {
-            fn_80056E9C(movies, lbl_12_bss_1B780, x, y, z);
+            fn_80056E9C(movies, (const char *)lbl_12_bss_1B780, (void *)(uptr)x, y, z);
         } else {
             MWSFSVM_Error(((char *)fn_12_34390_fzgx_pool_strings_lbl_12_rodata_12E0_10C), arg1, arg2);
         }
@@ -319,8 +319,8 @@ void fn_12_3454C(fn_12_3454C_MovieModule *self, const char *arg1, const char *ar
 
         if (fn_8004F818( (sptr)(const char *)(arg1), (sptr)(const char *)(arg2), (char *)(u8 *)((((u8 *)&lbl_12_bss_1B780))),
                         &value_10, &value_0c, &value_08) == 0) {
-            fn_80056E9C(movie, (((u8 *)&lbl_12_bss_1B780)),
-                        value_10, value_0c, value_08);
+            fn_80056E9C(movie, (const char *)(((u8 *)&lbl_12_bss_1B780)),
+                        (void *)(uptr)value_10, value_0c, value_08);
         } else {
             MWSFSVM_Error(lbl_12_rodata_13EC, arg1, arg2);
         }

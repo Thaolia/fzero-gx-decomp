@@ -26,7 +26,7 @@ struct fn_8005A5BC_lbl_80190B70 {
 };
 
 extern u32 lbl_80190B70[];
-extern void strncpy(void *, void *, int);
+extern char *strncpy(char *, const char *, size_t);
 
 
 extern u32 lbl_80190B74[];
@@ -261,7 +261,7 @@ for (fzgx_loop_i_651 = 0; fzgx_loop_i_651 < p->count; fzgx_loop_i_651++) {
 }
 #pragma opt_loop_invariants reset
 
-void AXRNA_SetNumChan(u8 *ptr, u8 value) {
+void AXRNA_SetNumChan(u8 *ptr, s32 value) {
     if (ptr != 0) {
         ptr[3] = value;
     }
@@ -569,7 +569,7 @@ void axrna_update_play(AXRNAHandle *handle) {
 /* --- dol/AXRNA_GetNumRoom.c --- */
 typedef u32 (*fn_8005B010_Fn0)(u32, u32);
 
-u32 AXRNA_GetNumRoom(u32 arg0) {
+u32 AXRNA_GetNumRoom(uptr arg0) {
     uptr v0;
     u32 t0;
     v0 = arg0;
@@ -588,7 +588,7 @@ u32 AXRNA_GetNumRoom(u32 arg0) {
 /* --- dol/AXRNA_GetNumData.c --- */
 typedef u32 (*fn_8005B068_Fn0)(u32, u32);
 
-s32 AXRNA_GetNumData(u32 arg0) {
+s32 AXRNA_GetNumData(uptr arg0) {
     uptr v0;
     u32 t0;
     v0 = arg0;
@@ -1279,6 +1279,6 @@ void AXRNA_Init(void) {
 /* --- dol/AXRNA_EntryErrFunc.c --- */
 extern u32 fn_8005A614(void);
 
-void AXRNA_EntryErrFunc(void) {
+void AXRNA_EntryErrFunc(void *callback, void *object) {
     fn_8005A614();
 }

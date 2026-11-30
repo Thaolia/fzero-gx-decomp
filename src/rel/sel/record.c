@@ -132,7 +132,13 @@ extern void fn_1_4AEB4(f32);
 extern void fn_1_4FD64(void);
 extern void fn_1_50164(void *, f32, f32, f32, f32);
 extern void fn_8003462C(u32, u32, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_800371F8(s32, void *);
+#else
+typedef struct { u8 r, g, b, a; } RecordColor;
+extern void fn_800371F8(s32, RecordColor);
+#endif
 extern void fn_8007245C(u32);
 extern void fn_80072864(u32);
 extern void fn_800728A8(s32, s32, s32, s32);
@@ -172,7 +178,11 @@ void fn_10_266AC(void) {
     fn_80072864(2);
     fn_8007245C(512);
     color = p->unk_A8;
+#ifdef __MWERKS__
     fn_800371F8(1, &color);
+#else
+    fn_800371F8(1, *(RecordColor *)&color);
+#endif
     fn_8003462C(128, 7, 4);
     GX_FIFO_LITERAL_F32(p->unk_6C);
     GX_FIFO_LITERAL_F32(p->unk_6C);

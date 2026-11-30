@@ -53,13 +53,18 @@ typedef struct AdxmVsyncCounter {
 } AdxmVsyncCounter;
 
 extern void fn_80058B54(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: SVM_Init (fn_80058BFC) takes no argument, but retail loads the build string into r3 before the call */
 extern void fn_80058BFC(const char *build);
+#else
+extern void fn_80058BFC(void);
+#endif
 extern void fn_80058EE4(SVMCallbackFunction function, void *object);
 extern void fn_80058ED4(SVMCallbackFunction function, void *object);
 extern void fn_80059028(int server_id, SVMCallbackFunction function, void *object);
 extern ADXMThread *fn_800102AC(void);
-extern u32 fn_80011358(void);
-extern u32 fn_80058EF4(void);
+extern s32 fn_80011358(OSThread *);
+extern void fn_80058EF4(void *, void *);
 extern s32 fn_80058C94(void);
 extern void fn_80058DB4(void);
 extern void fn_80058E44(void);
@@ -207,7 +212,11 @@ void fn_8004E59C(ADXMThreadParams *params) {
     const char *build = lbl_8009115C[0];
 
     if (adxm_init_level == 0) {
+#ifdef __MWERKS__
         fn_80058BFC(build);
+#else
+        fn_80058BFC();
+#endif
         fn_80058EE4((SVMCallbackFunction)fn_8004EB00, 0);
         fn_80058ED4((SVMCallbackFunction)fn_8004EA94, 0);
 
@@ -258,8 +267,8 @@ void fn_8004E59C(ADXMThreadParams *params) {
     adxm_init_level++;
 }
 
-void fn_8004E7B4(void) {
-    fn_80058EF4();
+void fn_8004E7B4(void *function, void *object) {
+    fn_80058EF4(function, object);
 }
 
 void fn_8004E7D4(void) {
@@ -360,7 +369,7 @@ void fn_8004EB00(void) {
         OSDisableScheduler();
         adxm_set_prio = 1;
         value = (OSThread *)fn_800102AC();
-        result = fn_80011358();
+        result = fn_80011358(value);
         OSSetThreadPriority(value, adxm_save_tprm.lock_priority);
         lbl_8017E984__fzgx_offset_C84 = result;
         adxm_set_prio = 0;

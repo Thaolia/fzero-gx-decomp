@@ -978,7 +978,12 @@ extern void fn_3_23724(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg
 extern void fn_3_21300(s16 arg0, s16 arg1, s16 arg2);
 extern u32 fn_1_151E20(u32 value, s16 index);
 extern void fn_1_A9868(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_1_AA188(s32, s32, s32, s32, void *, void *, void *, void *);
+#else
+extern void fn_1_AA188(s16, s16, s16, s16, QColor, QColor, QColor, QColor);
+#endif
 extern void fn_1_AA538(void);
 extern void fn_1_4E0F4(void);
 extern s32 lbl_3_bss_24370;
@@ -1015,7 +1020,12 @@ extern void fn_3_28EBC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg
 extern s32 fn_3_20B3C(s16 *arg0);
 extern void fn_3_1D338(s16 kind);
 extern f64 __fabs(f64);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_3_0(s16);
+#else
+extern void fn_3_0(u32, s32);
+#endif
 extern void fn_1_50A90(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern void C_MTXOrtho(fn_1_568F8_Mtx44 *, f32, f32, f32, f32, f32, f32);
 extern void fn_800737E4(fn_1_568F8_Mtx44 *, s32);
@@ -1027,7 +1037,7 @@ extern const f32 lbl_3_rodata_A68;
 extern void fn_3_2C290(fn_3_2C290_Arg *arg0);
 extern s16 fn_1_F22E4(s32 arg);
 extern void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
-extern void fn_1_553C4(void *value, void *arg);
+extern void fn_1_553C4(void *value, s32 index);
 
 /* fzgx:begin fn_3_1C278 */
 /* Sprite packet as used here: the word at 0x50 carries the colour pointer. */
@@ -2318,7 +2328,7 @@ s32 fn_3_1EFE4(void) {
             mathutil_mtxA_rotate_y((s32)(182.04444885253906f * (v38 % 360)));
             lbl_8006E14C(0.5f);
             fn_80072558();
-            fn_1_553C4( (void *)((Sig_fn_1_553C4_Fn1_553C4Input *)*(uptr *)((u8 *)*(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8) + 24)), (void *)1);
+            fn_1_553C4( (void *)((Sig_fn_1_553C4_Fn1_553C4Input *)*(uptr *)((u8 *)*(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8) + 24)), 1);
             break;
         }
     }
@@ -5999,7 +6009,11 @@ void fn_3_268D0(fn_3_268D0_CustomizeObject *self) {
         c = color.word;
         b = c;
         a = d;
+#ifdef __MWERKS__
         fn_1_AA188(fx, fy, 0x81, 0xb, &a, &b, &c, &d);
+#else
+        fn_1_AA188(fx, fy, 0x81, 0xb, *(QColor *)&a, *(QColor *)&b, *(QColor *)&c, *(QColor *)&d);
+#endif
     } else {
         u32 a;
         u32 b;
@@ -6012,7 +6026,11 @@ void fn_3_268D0(fn_3_268D0_CustomizeObject *self) {
         c = color.word;
         b = c;
         a = d;
+#ifdef __MWERKS__
         fn_1_AA188(fx, fy, 0xaa, 0xb, &a, &b, &c, &d);
+#else
+        fn_1_AA188(fx, fy, 0xaa, 0xb, *(QColor *)&a, *(QColor *)&b, *(QColor *)&c, *(QColor *)&d);
+#endif
     }
     fn_1_AA538();
     fn_1_4E0F4();
@@ -8006,9 +8024,18 @@ void fn_3_29C94(void) {
             dir = -1;
         }
         idx = (idx + dir + 4) % 4;
+#ifdef __MWERKS__
         fn_3_0(idx);
+#else
+        fn_3_0(idx, dir);
+#endif
         draw_slot(idx, b);
+#ifdef __MWERKS__
         fn_3_0(*p8);
+#else
+        /* retail leaves r4 clobbered by the preceding draw call here */
+        fn_3_0(*p8, 0);
+#endif
         draw_slot(*p8, 1.0f - b);
     } else {
         draw_slot(*p8, 1.0f);

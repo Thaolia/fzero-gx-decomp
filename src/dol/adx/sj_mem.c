@@ -252,10 +252,10 @@ typedef struct {
     void *vtable;
     int active;
     void *type;
-    void *link;
+    int link;
     int zero;
     void *arg0;
-    void *arg1;
+    int arg1;
     void *callback;
     void *self;
 } Fn80057B9CEntry;
@@ -264,7 +264,7 @@ extern u8 lbl_801322D0[48];
 extern u8 lbl_800922E0[16];
 extern void fn_80057D60(void);
 
-Fn80057B9CEntry *fn_80057B9C(void *arg0, void *arg1) {
+Fn80057B9CEntry *fn_80057B9C(void *arg0, int arg1) {
     Fn80057B9CEntry *entry;
     int count;
 
@@ -295,12 +295,10 @@ void fn_80057CC4(void) {
     }
 }
 
-u32 fn_80057D0C(u32 arg0, u32 arg1) {
+u32 fn_80057D0C(void) {
     uptr v0;
     uptr v1;
     uptr t0;
-    v0 = arg0;
-    v1 = arg1;
     if ((s32)lbl_8018AE18[0] == 0) {
     v1 = 0;
     v0 = (uptr)&lbl_8018AE1C;
@@ -313,9 +311,9 @@ u32 fn_80057D0C(u32 arg0, u32 arg1) {
     return v0;
 }
 
-extern u32 fn_80058A20(u32);
+extern void fn_80058A20(const char *);
 extern u32 lbl_800922F0[];
 
 void fn_80057D60(void) {
-    fn_80058A20((uptr)&lbl_800922F0);
+    fn_80058A20((const char *)&lbl_800922F0);
 }

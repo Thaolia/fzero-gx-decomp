@@ -54,15 +54,15 @@ void fn_12_34E4(void *arg0, void *arg1, void *arg2) {
 typedef struct MovieModuleObject_u2 {
     int field_0;
     int field_4;
-    void *field_8;
-    void *field_C;
-    void *field_10;
+    int field_8;
+    int field_C;
+    int field_10;
     int field_14;
 } MovieModuleObject_u2;
 
-extern void fn_12_3BEF0(void *, void *, void *, void *);
+extern void fn_12_3BEF0(s32 mode, s32 lo, s32 hi, f32 *tbl);
 
-void fn_12_3508(MovieModuleObject_u2 *module, void *arg1, void *arg2) {
+void fn_12_3508(MovieModuleObject_u2 *module, s32 adjustment, f32 *arg2) {
     fn_12_3BEF0(module->field_8, module->field_C, module->field_10, arg2);
     module->field_4 = 0;
 }

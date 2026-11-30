@@ -137,11 +137,12 @@ void fn_80070D60(struct fn_80070D60_Arg0 *arg0) {
 }
 
 /* --- dol/fn_80070D94.c --- */
-extern void fn_80071CB4(void);
-extern void fn_80071CC0(void);
-extern void fn_80071CE0(void);
-extern void fn_80071CE8(void);
-extern void fn_80071D0C(void);
+struct DVDFileInfo;
+extern void *fn_80071CB4(void);
+extern s32 fn_80071CC0(const char *, struct DVDFileInfo *);
+extern u32 fn_80071CE0(void *);
+extern s32 fn_80071CE8(struct DVDFileInfo *, void *, s32, s32);
+extern s32 fn_80071D0C(struct DVDFileInfo *);
 extern void fn_80071D2C(void);
 
 void fn_80070D94(void) {
@@ -175,8 +176,8 @@ u32 fn_80070DF0(u32 arg0) {
 }
 
 /* --- dol/fn_80070E00.c --- */
-extern void fn_80071C64(void);
-extern void fn_80071C8C(void);
+extern void *fn_80071C64(u32);
+extern void fn_80071C8C(void *);
 
 void fn_80070E00(void) {
     lbl_801A6D0C = (uptr)fn_80071C64;

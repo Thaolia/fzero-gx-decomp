@@ -435,7 +435,7 @@ typedef struct {
 
 typedef struct {
     char pad[0x1d8];
-    void *value;
+    s32 value;
 } MovieObject;
 
 typedef struct {
@@ -444,9 +444,9 @@ typedef struct {
     s16 y;
 } Scale;
 
-extern FnResult fn_8007E914(void *arg0, void *arg1);
+extern FnResult fn_8007E914(s32 numer, s32 denom);
 
-void fn_12_77F4(MovieObject *movie, void *arg1, int *out, const Scale *scale) {
+void fn_12_77F4(MovieObject *movie, s32 arg1, int *out, const Scale *scale) {
     FnResult result;
     s16 x;
     s16 y;

@@ -517,7 +517,7 @@ int fn_12_206B8(fn_12_206B8_SfdHandle *handle, SfdAdxtWork *work);
 extern void fn_8004BE90(ADXTHandle *arg0, u32 arg1);
 extern void fn_8004ED18(void *, int);
 extern ADXTHandle *fn_8004CD70(s32 arg0, void *arg1, s32 arg2);
-extern void *fn_80058498(u32, u32, u32);
+extern void *fn_80058498(void *buffer, u32 size, u32 extra_size);
 extern void fn_8004C794(ADXTHandle *handle, SJ *input);
 extern s32 fn_12_205BC(MovieModule_u3 *arg0, s32 *arg1, s32 *arg2);
 extern void fn_12_2E41C(void *, void (*)(void), int);
@@ -527,7 +527,7 @@ extern void fn_12_215A4(fn_12_215A4_MovieModule *this);
 extern void fn_12_2157C(fn_12_2157C_MovieModule *self);
 extern void fn_12_21554(fn_12_214B0_Movie *movie);
 extern void fn_12_214B0(fn_12_214B0_Movie *movie, int value);
-extern int fn_12_23F34();
+extern int fn_12_23F34(void *module);
 void fn_12_20B90(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int size, int *consumed);
 extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern u8 lbl_12_rodata_A50[20];
@@ -863,7 +863,7 @@ typedef struct fn_12_208C4_MovieData {
     void *field_0004;
     u32 field_0008;
     u32 field_000c;
-    u32 field_0010;
+    void *field_0010;
     u32 field_0014;
     u32 field_0018;
     u32 field_001c;
@@ -990,7 +990,7 @@ void fn_12_20A7C(MovieModule_u1 *arg0, u8 *arg1, s32 arg2, s32 *arg3) {
 
     *arg3 = 0;
     movie = arg0->field_1b74;
-    if (fn_12_23F34((uptr)arg0, (uptr)arg1, (u32)arg2, (uptr)arg3) >= 0x6c) {
+    if (fn_12_23F34(arg0) >= 0x6c) {
         movie->field_003c = (void (*)(void))fn_12_20B90;
         return;
     } else {

@@ -35,9 +35,9 @@ typedef struct CarTest {
     u8 lod_level[5];
 } CarTest;
 
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 
-extern void *fn_1_4630(void *heap, u32 size, const char *file, u32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void *fn_800793D4(void *dst, int value, u32 size);
 extern void *memset(void *dst, int value, u32 size);
 extern s8 fn_1_816E8(Car *car, s8 lod);
@@ -62,7 +62,7 @@ extern void fn_1_5773C(Vec3 *, Vec3 *, GXColor *);
 extern void fn_1_87238(Car *, s8, f32);
 extern void fn_1_87610(Car *, Car *);
 extern void fn_1_A77DC(Car *);
-extern void fn_1_A7854(Car *, void *);
+extern void fn_1_A7854(Car *, s32);
 extern void fn_1_A8DD4(const char *, ...);
 extern void fn_1_A8EB0(int, int);
 extern void fn_1_A8EF8(u16, u16);
@@ -72,14 +72,14 @@ extern void fn_80074D68(f32, f32, f32);
 extern void fn_80074D78(u32);
 extern void lbl_8006D7DC(void *);
 extern void lbl_8006DAEC(void);
-extern u32 lbl_8006DB74();
+extern void *lbl_8006DB74(void *dst);
 extern void lbl_8006DB30(void);
 extern void lbl_8006DBE4(void);
 extern void lbl_8006DCA4(void);
-extern u32 lbl_8006DFC4();
+extern void *lbl_8006DFC4(void *mtx);
 extern void lbl_8006E0A4();
 extern void mathutil_mtxA_rotate_y(s32 angle);
-extern char *strstr(char *, const char *);
+extern char *strstr(const char *, const char *);
 
 /* one pad's button words */
 typedef struct PadInput {
@@ -108,7 +108,7 @@ extern u32 fn_80077BD4(CarModelInfo *);
 
 extern void fn_1_7F954(void *, s32);
 extern void fn_1_49614(void);
-extern void fn_1_46B4(void *heap, void *ptr, const char *file, s32 line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 void fn_1_7ECB8(void *arg0, u32 arg1, u32 arg2, f32 arg3);
 
 /* degrees to the 0x10000-per-turn angle unit; folds to an int constant (315 gives 0xE000) */
@@ -311,7 +311,7 @@ void fn_1_7C2A0(Car *car) {
         lbl_8006D7DC(&car->body->pos);
         lbl_8006DB74(car->body->mtx);
         fn_1_A77DC(car);
-        fn_1_A7854(car, NULL);
+        fn_1_A7854(car, 0);
         lbl_8006DB30();
         car->lod = lbl_1_bss_6D7E8->lod;
         fn_1_3BDC(3);

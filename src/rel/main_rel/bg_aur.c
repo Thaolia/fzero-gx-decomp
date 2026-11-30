@@ -6,7 +6,7 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern int fn_8003BE1C(void *arg0, void *arg1);
 extern int fn_8003C1A4(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
-extern void fn_8003C6D0(void *arg0, void *arg1, void *arg2, void *arg3);
+extern void fn_8003C6D0(void *handle, u8 *dst, u32 width, u32 height);
 extern void fn_8003CBB0(void *arg0, void *arg1, void *arg2, void *arg3);
 extern void fn_8003CE74(void *arg0, void *arg1, int arg2);
 extern u32 fn_80074A7C(u32 arg0);
@@ -203,7 +203,7 @@ int fn_1_151AF0(void *arg0, int mode, void *arg2, void *arg3, void *arg4, void *
         fn_8003CBB0(local_14, arg2, arg3, arg4);
         break;
     case 2:
-        fn_8003C6D0(local_14, arg2, arg3, arg4);
+        fn_8003C6D0(local_14, arg2, (uptr)arg3, (uptr)arg4);
         break;
     }
     return 1;

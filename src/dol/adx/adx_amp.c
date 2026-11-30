@@ -90,7 +90,7 @@ void ADXAMP_Start(ADXAMP amp) {
     amp->stat = 2;
 }
 
-u32 fn_800466D4(u32 arg0) {
+u32 fn_800466D4(uptr arg0) {
     uptr v0;
     u32 t0, t1, t2;
     v0 = arg0;

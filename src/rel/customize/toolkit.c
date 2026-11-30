@@ -253,8 +253,8 @@ extern void fn_3_15620(void);
 extern void fn_3_1560C(void);
 extern void fn_3_14008(void);
 extern u32 fn_3_1401C(void);
-extern u32 fn_3_152BC(u32, u32, u32, u32, u32, void *);
-extern f32 lbl_8006D118(f32 *, f32);
+extern void fn_3_152BC(u8 *, s16, s16, s16, s16, void *);
+extern f32 lbl_8006D118(f32, f32 *);
 #ifdef __MWERKS__
 extern void fzgx_usef(f32);
 #endif
@@ -1284,7 +1284,7 @@ void fn_3_1A488(void) {
             lbl_3_bss_A2438.unk_E = 0;
             loc_8.a[0] = loc_8.a[1];
             t3 = fn_3_1401C();
-            fn_3_152BC(t3, 0, 0, 64, 64, &loc_8);
+            fn_3_152BC((u8 *)t3, 0, 0, 64, 64, &loc_8);
             st->unk_10 = 0;
             fn_3_1445C();
         }
@@ -2216,7 +2216,7 @@ void fn_3_1BA20(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 *arg5) {
     v1 = arg3 - arg1;
     v4 = arg4 - arg2;
     v10 = __abs(v1) > __abs(v4) ? __abs(v1) : __abs(v4);
-    t0 = lbl_8006D118(&loc_28, 1.0f);
+    t0 = lbl_8006D118(1.0f, &loc_28);
     v21 = (v10 * t0);
     v19 = (2.0f + (1.0f + ((-2.0f * loc_28) * v10)));
     v18 = (1.0f + (2.0f + ((-4.0f * loc_28) * v10)));
@@ -2325,7 +2325,7 @@ s16 d2;
 u32 c0;
 u32 c1;
 radius = __abs(dx) > __abs(dy) ? __abs(dx) : __abs(dy);
-k = ((f32)lbl_8006D118( (f32 *)(f32 *)(&scale), 1.0f));
+k = ((f32)lbl_8006D118(1.0f, (f32 *)(f32 *)(&scale)));
 x = radius * k;
 d1 = 2.0f + (1.0f + (f32)((f32)(-2.0f * scale) * radius));
 d2 = 1.0f + (2.0f + (f32)((f32)(-4.0f * scale) * radius));

@@ -3,14 +3,14 @@
 
 /* --- dol/fn_800884C0.c --- */
 extern f64 lbl_801A78F8;
-extern f64 fn_80087C44(u32, f64, f64);
-extern u32 __ieee754_rem_pio2(f64, f64 *);
+extern f64 fn_80087C44(f64, f64, int);
+extern int __ieee754_rem_pio2(f64, f64 *);
 
 f64 fn_800884C0(f64 value);
 
 /* --- dol/fn_80088538.c --- */
-extern u32 fn_8008596C(void);
+extern f64 fn_8008596C(f64);
 
-void fn_80088538(void) {
-    fn_8008596C();
+f64 fn_80088538(f64 x) {
+    return fn_8008596C(x);
 }

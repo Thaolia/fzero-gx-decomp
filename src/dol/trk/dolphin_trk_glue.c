@@ -3,7 +3,7 @@
 
 typedef u32 (*DBCommInitFn)(u32, u32, u32, u32);
 typedef u32 (*DBCommVoidFn)(void);
-typedef u32 (*DBCommIOFn)(u32, u32);
+typedef u32 (*DBCommIOFn)(const void *, u32);
 
 typedef struct DBCommTable {
     uptr initialize;
@@ -27,7 +27,7 @@ extern void ICInvalidateRange(void *, u32);
 extern void DCFlushRange(void *, u32);
 extern void PPCHalt(void);
 extern void OSReport(const char *, ...);
-extern u32 OSEnableScheduler(u32, u32);
+extern s32 OSEnableScheduler(void);
 void TRKInterruptHandler(void);
 
 extern int Hu_IsStub(void);
@@ -51,7 +51,7 @@ extern s32 gdev_cc_peek(void);
 extern s32 gdev_cc_pre_continue(void);
 extern s32 gdev_cc_post_stop(void);
 extern s32 gdev_cc_initinterrupts(void);
-extern s32 ddh_cc_initialize(u32, u32);
+extern s32 ddh_cc_initialize(u8 **, void (*)(s32));
 extern s32 ddh_cc_open(u32);
 extern int ddh_cc_close(void);
 extern s32 ddh_cc_read(u32, s32);
@@ -126,7 +126,7 @@ void InitializeProgramEndTrap(void) {
     DCFlushRange(trap + 4, 4);
 }
 
-void TRK_board_display(u32 arg0) {
+void TRK_board_display(const char *arg0) {
     OSReport((const char *)&lbl_80095BCC, arg0);
 }
 
@@ -138,13 +138,13 @@ void ReserveEXI2Port(void) {
     ((DBCommVoidFn)gDBCommTable[0].post_stop)();
 }
 
-s32 fn_8008D398(u32 arg0, u32 arg1) {
+s32 fn_8008D398(const void *arg0, u32 arg1) {
     u32 t0;
     t0 = ((DBCommIOFn)gDBCommTable[0].write)(arg0, arg1);
     return ((s32)((-t0) | t0) >> 31);
 }
 
-s32 fn_8008D3D4(u32 arg0, u32 arg1) {
+s32 fn_8008D3D4(void *arg0, u32 arg1) {
     u32 t0;
     t0 = ((DBCommIOFn)gDBCommTable[0].read)(arg0, arg1);
     return ((s32)((-t0) | t0) >> 31);
@@ -222,6 +222,6 @@ s32 InitMetroTRKCommTable(s32 transport) {
 }
 
 void TRKEXICallBack(u32 arg0, u32 arg1) {
-    OSEnableScheduler(arg0, arg1);
+    OSEnableScheduler();
     TRKLoadContext(arg1, 1280);
 }

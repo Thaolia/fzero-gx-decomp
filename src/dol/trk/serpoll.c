@@ -63,7 +63,7 @@ extern DSError fn_8008AF40(void *);
 extern void MWTRACE(u32, ...);
 extern void fn_80088764(InitData *data, int value);
 extern void TRKPostEvent(InitData *data);
-extern void TRKGetBuffer(void);
+extern void *TRKGetBuffer(int);
 extern s32 fn_8008D410(void);
 extern s32 fn_80089244(u32 *out_a, uptr *out_b);
 extern s32 fn_80089144(void *value, u32 arg1);
@@ -125,7 +125,7 @@ void TRKGetInput(void) {
 
     result = fn_800894FC();
     if (result != -1) {
-        TRKGetBuffer();
+        TRKGetBuffer(result);
         fn_80088764(&buffer, 2);
         lbl_801A5098[0] = -1;
         buffer.unk8 = result;

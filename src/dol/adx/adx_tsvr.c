@@ -144,7 +144,7 @@ extern s32 fn_800415AC(void *);
 extern s32 fn_800415F4(void *);
 extern s32 fn_8004163C(void *);
 extern s32 fn_800416A8(void *);
-extern s32 fn_80041458(void *);
+extern void *fn_80041458(void *);
 extern s16 fn_80041460(void *, s32);
 extern s16 fn_800414D0(void *);
 extern void fn_80041410(void *);
@@ -169,7 +169,7 @@ extern void fn_8004EE04(void *, s32);
 extern void fn_8004EE24(void *, s32);
 extern void fn_8004ED80(void *, s32);
 extern void fn_8004EDE4(AXRNAHandle *, s32);
-extern void fn_8004ED5C(void *, s32);
+extern s32 fn_8004ED5C(void *, void *);
 extern void fn_8004EDC4(void *, s32, s32);
 extern s32 fn_8004C05C(void *);
 extern s32 fn_8004C658(char *);
@@ -178,7 +178,7 @@ extern s32 fn_8004AEE4(void *);
 extern void fn_8004AC04(void *, s32);
 extern void fn_8004AC4C(void *, void (*)(void *), void *);
 extern s32 fn_8004AE94(void *, s32);
-extern s32 fn_80056C20(void *);
+extern s32 fn_80056C20(uptr);
 extern void fn_80046F88(s32, s32, char *, s32);
 extern void fn_8004BBC4(ADXTHandle *, s32 *, s32 *);
 extern void fn_8004BBC8(ADXTHandle *, s32, s32);
@@ -300,7 +300,7 @@ void fn_8004D220(uptr arg0) {
             }
         }
         if (*(u32 *)(arg0 + 0x94) != 0) {
-            if (fn_80056C20((void *)*(uptr *)(arg0 + 0x94)) == 3) {
+            if (fn_80056C20(*(uptr *)(arg0 + 0x94)) == 3) {
                 *(s16 *)((u8 *)arg0 + 0x60) = -1;
                 *(u8 *)((u8 *)arg0 + 1) = 6;
             }
@@ -318,7 +318,7 @@ void fn_8004D528(ADXTHandle *adxt) {
     s32 nsmpl;
     s32 nsct;
     s32 format;
-    s32 loop;
+    void *loop;
     s32 lvol;
     s32 rvol;
     char buf[32];

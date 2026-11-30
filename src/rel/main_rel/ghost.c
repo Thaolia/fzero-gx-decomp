@@ -883,7 +883,7 @@ extern u8 fn_1_3F114(void);
 extern void fn_1_C0510(void *);
 extern void fn_1_B9DE8(Obj_1_bss_7ECB4 *obj);
 extern u32 fn_1_B7C5C(void);
-extern void fn_1_C1394(void);
+extern void fn_1_C1394(void *state);
 extern const f32 lbl_1_rodata_6D44;
 extern void fn_1_F1950(void);
 #ifdef __MWERKS__
@@ -5761,7 +5761,7 @@ void fn_1_EF860(void) {
             lbl_1_bss_7B19C[0] = 0;
         }
         if (lbl_1_bss_7ECB4.unk_14 == (s8)8) {
-            fn_1_C1394();
+            fn_1_C1394(&lbl_1_bss_7ECB4);
             *((u32 *)(base + 0x1d4)) = 0xd;
         } else {
             *((u32 *)(base + 0x1d4)) = 8;

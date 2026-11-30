@@ -4064,7 +4064,7 @@ extern int fn_1_EB248(void);
 extern void fn_1_F2008(s32 arg);
 extern u32 fn_1_F22D4(void);
 extern u32 fn_1_F45B4(void);
-extern void fn_1_F7338(int arg0, void *arg1, void *arg2);
+extern void fn_1_F7338(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_1_F7F48(s16);
 extern void fn_1_F83F0(s16 arg0);
 extern void fn_1_F8A58(u32 value);
@@ -5156,7 +5156,7 @@ s32 fn_1_239C4(struct fn_1_239C4_Arg0 *arg0, struct fn_1_239C4_Arg0 *arg1) {
         if (v96) damage0 *= ((f32)(0.00100000005f));
         if (U(arg1,0)&0x80) damage0 *= ((f32)(0.300000012f));
         if (v98 && !B(arg0,0x4c5) && fn_1_24F10((void *)((Sig_fn_1_24F10_Fn_1_24F10 *)arg0),damage0)) v94 = 1;
-        fn_1_F7338(S(arg0,0x474),(void *)4,(void *)12);
+        fn_1_F7338(S(arg0,0x474), 4, 12);
         lbl_8006DBAC((void *)&arg1->vecEC);
         psvec_scale(&loc_64,((f32)(0.5f)),&loc_1C);
         fn_8006E2B0(&loc_1C,&loc_1C);
@@ -5175,15 +5175,15 @@ s32 fn_1_239C4(struct fn_1_239C4_Arg0 *arg0, struct fn_1_239C4_Arg0 *arg1) {
             fn_1_2A318((void *)((Sig_fn_1_2A318_Fn_1_2A318 *)arg0));
             if (S(arg0,0x475) != -1 && !(U(arg0,0)&0x4000200)) fn_1_A2D84(0xa9092100);
         }
-        fn_1_F7338(S(arg1,0x474),(void *)4,(void *)12);
+        fn_1_F7338(S(arg1,0x474), 4, 12);
         v1 = damage0+v1;
         }
         if (v1 > ((f64)(0.40000000000000002))) {
-            fn_1_F7338(S(arg0,0x474),(void *)2,(void *)9);
-            fn_1_F7338(S(arg1,0x474),(void *)2,(void *)9);
+            fn_1_F7338(S(arg0,0x474), 2, 9);
+            fn_1_F7338(S(arg1,0x474), 2, 9);
         } else if (v1 > ((f64)(0.10000000000000001))) {
-            fn_1_F7338(S(arg0,0x474),(void *)3,(void *)9);
-            fn_1_F7338(S(arg1,0x474),(void *)3,(void *)9);
+            fn_1_F7338(S(arg0,0x474), 3, 9);
+            fn_1_F7338(S(arg1,0x474), 3, 9);
         }
         if (U(arg0,0)&0x80) F(arg0,0x184) = ((f32)(0.0f));
         if (U(arg1,0)&0x80) F(arg1,0x184) = ((f32)(0.0f));
@@ -5452,7 +5452,7 @@ void fn_1_25004(Fn_1_25004_Obj *self) {
     result = (Fn_1_25004_Result *)fn_1_868C0(self->field04);
     if ((self->flags58c & 0x10) == 0) {
         if ((s8)self->field474 != -1) {
-            fn_1_F7338((s8)self->field474, (void *)(2), (void *)(0x1e));
+            fn_1_F7338((s8)self->field474, 2, 0x1e);
         }
         zero = (0.0f);
         self->flags00 |= 0x800;
@@ -6197,11 +6197,11 @@ void fn_1_266A8(CollisionObject *obj)
         }
         if ((obj->flags & 0x10) && obj->field_17c > 0.1) {
             if (collisionLength > 2.0) {
-                fn_1_F7338(obj->field_474, (void *)2, (void *)9);
+                fn_1_F7338(obj->field_474, 2, 9);
             } else if (collisionLength > 0.5) {
-                fn_1_F7338(obj->field_474, (void *)3, (void *)9);
+                fn_1_F7338(obj->field_474, 3, 9);
             } else {
-                fn_1_F7338(obj->field_474, (void *)4, (void *)9);
+                fn_1_F7338(obj->field_474, 4, 9);
             }
         }
     }
@@ -6243,11 +6243,11 @@ void fn_1_266A8(CollisionObject *obj)
             }
             if (obj->field_17c > 0.1f) {
                 if (damage > 0.4) {
-                    fn_1_F7338(obj->field_474, (void *)2, (void *)9);
+                    fn_1_F7338(obj->field_474, 2, 9);
                 } else if (damage > 0.2) {
-                    fn_1_F7338(obj->field_474, (void *)3, (void *)9);
+                    fn_1_F7338(obj->field_474, 3, 9);
                 } else {
-                    fn_1_F7338(obj->field_474, (void *)4, (void *)9);
+                    fn_1_F7338(obj->field_474, 4, 9);
                 }
             }
             if ((obj->flags & 0x800000) && obj->field_214 == 0 && obj->field_593 == 0) {
@@ -6465,7 +6465,7 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
   U(0)&=~0x40; U(0)|=0x20;
   if(v16<K(68)) v16=K(68);
   F(0x228)=(F(0x228)+(f32)((K(78)*F(0x230))*v16));
-  fn_1_F7338(*(s8 *)(arg0+0x474),(void *)3,(void *)15);
+  fn_1_F7338(*(s8 *)(arg0+0x474), 3, 15);
   if(B(0x4b2)<100) B(0x4b2)++;
  } else if(B(0x18a)) {
   U(0)=v1&~0x40; U(0)|=0x20;
@@ -6478,7 +6478,7 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
   if(v16<K(68)) v16=K(68);
   if(B(0x217)<100) B(0x217)++;
   F(0x228)=(F(0x228)+(f32)(F(0x230)*v16));
-  fn_1_F7338(*(s8 *)(arg0+0x474),(void *)1,(void *)15);
+  fn_1_F7338(*(s8 *)(arg0+0x474), 1, 15);
  } else {
   U(0)&=0xffdfff9f;
   F(0x228)=(F(0x228)-((K(34)+(f32)(K(1C)*F(0x228)))/K(258)));
@@ -8200,7 +8200,7 @@ int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1
  if(((0) != swap)){u32 t=*(u32 *)swap;*(u32 *)swap=*(((1) + ((u32 *)swap)));*(((1) + ((u32 *)swap)))=t;}
  if(status!=0){result=(R *)((void *)fn_1_14F04()); if(result->flags160==0x100){self->flags|=0x800;status=0;}else{
   *(P *)out0=*(P *)&result->v180;*(u32 *)((u8 *)out0+8)=result->v188; *(P *)out1=*(P *)&local;*(u32 *)((u8 *)out1+8)=*(u32 *)&local.z;
-  if((result->flags160&0x600)!=0){actor=((sptr)fn_1_868C0(self->id));if((self->field58c&0x10)==0){if((s8)self->v474!=-1)fn_1_F7338((s8)self->v474,(void *)2,(void *)30);
+  if((result->flags160&0x600)!=0){actor=((sptr)fn_1_868C0(self->id));if((self->field58c&0x10)==0){if((s8)self->v474!=-1)fn_1_F7338((s8)self->v474, 2, 30);
    self->flags|=0x800;self->flags|=0x80;self->flags|=0x00800000;self->flags|=0x40000000;self->field58c|=0x10;
    *(f32 *)((u8 *)self+0x184)=0.0f;*(f32 *)((u8 *)self+0x224)=0.0f;
    *(f32 *)((u8 *)self+0x94)=0.0f;*(f32 *)((u8 *)self+0x98)=0.0f;*(f32 *)((u8 *)self+0x9c)=0.0f;*(f32 *)((u8 *)self+0xa0)=0.0f;*(f32 *)((u8 *)self+0xa4)=0.0f;*(f32 *)((u8 *)self+0xa8)=0.0f;*(f32 *)((u8 *)self+0x17c)=0.0f;
@@ -8270,7 +8270,7 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
                 t5 = fn_1_868C0(arg0->id);
                 if (!(arg0->field58c & 0x10)) {
                     if (arg0->v474 != -1) {
-                        fn_1_F7338(arg0->v474, (void *)(2), (void *)(30));
+                        fn_1_F7338(arg0->v474, 2, 30);
                     }
                     arg0->flags |= 0x800;
                     arg0->flags |= 0x80;
@@ -8817,7 +8817,7 @@ void fn_1_2BA48(St *p) {
 				p->unk_58c = p->unk_58c | 0x100;
 				g->unk_390 = g->unk_390 | 0x200000;
 				if ((s8)p->unk_474 != -1) {
-					fn_1_F7338((s8)p->unk_474, (void *)(2), (void *)(0x1e));
+					fn_1_F7338((s8)p->unk_474, 2, 0x1e);
 				}
 			}
 			if (*lbl_801A66C8 + p->unk_4 == 0) {

@@ -9,11 +9,12 @@ struct AvFileHandle {
     u32 unk_38;
 };
 
-extern u32 DVDReadPrio(u32, u32, u32, u32, u32);
-extern u32 DVDOpen(u32, u32);
-extern u32 DVDFastOpen(u32, u32);
-extern u32 DVDClose(u32);
-extern u32 DVDReadAsyncPrio(u32, u32, u32, u32, u32, u32);
+struct DVDFileInfo;
+extern s32 DVDReadPrio(struct DVDFileInfo *, void *, s32, s32, s32);
+extern s32 DVDOpen(const char *, struct DVDFileInfo *);
+extern s32 DVDFastOpen(s32, struct DVDFileInfo *);
+extern s32 DVDClose(struct DVDFileInfo *);
+extern s32 DVDReadAsyncPrio(struct DVDFileInfo *, void *, s32, s32, void (*)(s32, struct DVDFileInfo *), s32);
 extern BOOL DVDChangeDir(char *);
 extern s32 DVDConvertPathToEntrynum(const char *);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -21,7 +22,7 @@ extern char *strcpy(void *, const void *);
 extern size_t strlen(const char *);
 extern s32 strncmp(const char *, const char *, size_t);
 extern char *strcat(char *, const char *);
-extern u32 strncpy(u32, u32, u32);
+extern char *strncpy(char *, const char *, size_t);
 extern int strcmp(const char *, const char *);
 
 extern char lbl_801220C0[];
@@ -41,7 +42,7 @@ extern uptr lbl_801A6708;
 void fn_80006BDC(const char *fmt, ...);
 u32 fn_80006C4C(s32 arg0, uptr arg1);
 
-void fn_80006B4C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+void fn_80006B4C(struct DVDFileInfo *arg0, void *arg1, s32 arg2, s32 arg3) {
     DVDReadPrio(arg0, arg1, arg2, arg3, 2);
 }
 
@@ -49,7 +50,7 @@ void fn_80006B70(u32 arg0, uptr arg1) {
     fn_80006BDC(lbl_801220C0, arg0);
     fn_80006BDC((const char *)&lbl_801220CC);
     *(u32 *)((u8 *)arg1 + 0) = 0;
-    DVDOpen(arg0, (arg1 + 4));
+    DVDOpen((const char *)arg0, (struct DVDFileInfo *)(arg1 + 4));
 }
 
 void fn_80006BDC(const char *fmt, ...) {
@@ -69,7 +70,7 @@ u32 fn_80006C4C(s32 arg0, uptr arg1) {
     fn_80006BDC((const char *)&lbl_801220E0, arg0);
     if ((arg0 & 0x7fff0000) == 0) {
         fn_80006BDC((const char *)&lbl_801220CC);
-        result = DVDFastOpen(arg0, arg1 + 4);
+        result = DVDFastOpen(arg0, (struct DVDFileInfo *)(arg1 + 4));
         if (result != 0) {
             *(u32 *)arg1 = 0;
         }
@@ -86,7 +87,7 @@ u32 fn_80006CE4(struct AvFileHandle *arg0, u32 arg1) {
     v1 = arg1;
     if ((s32)arg0->unk_0 != 1) {
         v0 += 4;
-        t0 = DVDClose(v0);
+        t0 = DVDClose((struct DVDFileInfo *)v0);
         v0 = t0;
         v1 = v0;
     }
@@ -129,7 +130,7 @@ u32 fn_80006DAC(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg
     if ((s32)arg0->unk_0 != 1) {
         v0 += 4;
         v1 = 2;
-        t0 = DVDReadAsyncPrio(v0, arg1, arg2, arg3, arg4, v1);
+        t0 = DVDReadAsyncPrio((struct DVDFileInfo *)v0, (void *)arg1, arg2, arg3, (void (*)(s32, struct DVDFileInfo *))arg4, v1);
         v0 = t0;
         v1 = v0;
     }
@@ -196,7 +197,7 @@ void fn_80006E10(const char *path) {
 }
 
 void fn_80006FE0(u32 arg0, u32 arg1) {
-    strncpy(arg0, (uptr)&lbl_8015BD40, arg1);
+    strncpy((char *)arg0, (const char *)lbl_8015BD40, arg1);
 }
 
 s32 fn_8000700C(const char *path) {

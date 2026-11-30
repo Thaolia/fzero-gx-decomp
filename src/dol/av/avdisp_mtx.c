@@ -371,7 +371,12 @@ struct fn_80074D88_lbl_8019F008 {
     f32 unk_C;
 };
 extern struct fn_80074D88_lbl_8019F008 lbl_8019F008[];
-extern void lbl_8006DAEC(u32, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: lbl_8006DAEC takes no arguments; dropping the two the call passes renumbers this unit's @N literals (pool map) */
+extern void lbl_8006DAEC();
+#else
+extern void lbl_8006DAEC(void);
+#endif
 extern void fn_80072AB0(s32, s32, s32);
 extern void fn_80072C24(s32, s32, s32, s32, s32);
 extern void fn_80072CC4(s32, s32, s32, s32, s32);
@@ -398,7 +403,11 @@ void fn_80074D88(uptr arg0, uptr arg1) {
     GXColor loc_10;
     v0 = arg0;
     if (lbl_801A6D54 != 0) {
+#ifdef __MWERKS__
     lbl_8006DAEC(v0, arg1);
+#else
+    lbl_8006DAEC();
+#endif
     GXLoadTexMtxImm(lbl_801A6D00, 30, 0);
     v1 = lbl_801A7488;
     lbl_801A6D00[8] = lbl_801A7480;
@@ -473,15 +482,23 @@ struct fn_80075080_lbl_8019F130 {
     f32 unk_8;
     f32 unk_C;
 };
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: both take a GXColor by value; the call through a pointer to the copied word reproduces retail's frame and schedule */
 extern u32 fn_80072614(void *);
 extern u32 fn_800725DC(void *);
+#else
+extern void fn_80072614(GXColor);
+extern void fn_800725DC(GXColor);
+#endif
 
 struct FzgxCopy_4 { u32 words[1]; };
 void fn_80075080(void *arg0) {
     struct FzgxCopy_4 loc_14;
     struct FzgxCopy_4 loc_10;
+#ifdef __MWERKS__
     u32 spC;
     u32 sp8;
+#endif
     f32 temp_f31;
     f32 var_f4;
     f32 var_f5;
@@ -513,8 +530,12 @@ void fn_80075080(void *arg0) {
     (*(s8 *)(&loc_10)) = (var_f4 * lbl_8019F130[0]);
     (*((u8 *)(&loc_10) + 1)) = (var_f5 * lbl_8019F130[1]);
     (*((u8 *)(&loc_10) + 2)) = (var_f6 * lbl_8019F130[2]);
+#ifdef __MWERKS__
     spC = loc_10.words[0];
     fn_80072614(&spC);
+#else
+    fn_80072614(*(GXColor *)&loc_10);
+#endif
     if (var_r31 != 0) {
         (*(u8 *)(&loc_14)) = *((u8 *)(arg0) + 4);
         (*((u8 *)(&loc_14) + 1)) = *((u8 *)(arg0) + 5);
@@ -525,8 +546,12 @@ void fn_80075080(void *arg0) {
         (*((u8 *)(&loc_14) + 2)) = 0xFF;
     }
     (*((u8 *)(&loc_14) + 3)) = (temp_f31 * (*((u8 *)(arg0) + 17)));
+#ifdef __MWERKS__
     sp8 = loc_14.words[0];
     fn_800725DC(&sp8);
+#else
+    fn_800725DC(*(GXColor *)&loc_14);
+#endif
 }
 #pragma opt_propagation reset
 

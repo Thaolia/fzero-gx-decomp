@@ -8,34 +8,34 @@ extern Obj_1_data_4484 lbl_1_data_4484;
 extern Obj_1_data_44F4 lbl_1_data_44F4;
 
 
-extern void fn_1_10268(void);
-extern void fn_1_103B0(void);
-extern void fn_1_107B8(void);
-extern void fn_1_10AF0(void);
-extern void fn_1_1138C(void);
-extern void fn_1_11544(void);
-extern void fn_1_11748(void);
-extern void fn_1_1189C(void);
-extern void fn_1_11ABC(void);
-extern void fn_1_11C08(void);
-extern void fn_1_11E98(void);
-extern void fn_1_1212C(void);
+extern void fn_1_10268(void *);
+extern void fn_1_103B0(void *);
+extern void fn_1_107B8(void *);
+extern void fn_1_10AF0(void *);
+extern void fn_1_1138C(void *);
+extern void fn_1_11544(void *);
+extern void fn_1_11748(void *);
+extern void fn_1_1189C(void *);
+extern void fn_1_11ABC(void *);
+extern void fn_1_11C08(void *);
+extern void fn_1_11E98(void *);
+extern void fn_1_1212C(void *);
 extern void fn_1_DA34(void);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_4440 lbl_1_data_4440 __attribute__((aligned(8))) = {
-    fn_1_1138C,
-    fn_1_11748,
-    fn_1_11ABC,
-    fn_1_11E98,
-    fn_1_107B8,
-    fn_1_10268,
+    (void (*)(void))fn_1_1138C,
+    (void (*)(void))fn_1_11748,
+    (void (*)(void))fn_1_11ABC,
+    (void (*)(void))fn_1_11E98,
+    (void (*)(void))fn_1_107B8,
+    (void (*)(void))fn_1_10268,
     fn_1_DA34,
-    fn_1_11544,
-    fn_1_1189C,
-    fn_1_11C08,
-    fn_1_1212C,
-    fn_1_10AF0,
-    fn_1_103B0,
+    (void (*)(void))fn_1_11544,
+    (void (*)(void))fn_1_1189C,
+    (void (*)(void))fn_1_11C08,
+    (void (*)(void))fn_1_1212C,
+    (void (*)(void))fn_1_10AF0,
+    (void (*)(void))fn_1_103B0,
     fn_1_DA34,
     0x00110000U,
     0x000C1100U,

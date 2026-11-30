@@ -13,39 +13,39 @@ extern float lbl_12_data_EC4[3][3];
 extern struct mwsfdcre____rodata_0 lbl_12_rodata_1D88;
 extern u8 lbl_12_rodata_1DAC[];
 extern u8 lbl_12_rodata_1DD0[];
-extern void fn_12_3901C(void);
-extern void fn_12_3916C(void);
-extern void fn_12_393F0(void);
-extern void fn_12_39930(void);
-extern void fn_12_39E00(void);
-extern void fn_12_39E54(void);
-extern void fn_12_39EA4(void);
-extern void fn_12_39EF8(void);
-extern void fn_12_39F48(void);
-extern void fn_12_3A264(void);
-extern void fn_12_3AA58(void);
+extern void fn_12_3901C(void *module);
+extern void fn_12_3916C(void *player, u32 arg1);
+extern void fn_12_393F0(void *module, void *arg0, void *arg1);
+extern void fn_12_39930(void *object, void *argument);
+extern s32 fn_12_39E00(void *object);
+extern void fn_12_39E54(void *object);
+extern s32 fn_12_39EA4(void *object);
+extern void fn_12_39EF8(void *object);
+extern void fn_12_39F48(void *object, s32 *result, s32 *status);
+extern s32 fn_12_3A264(void *object);
+extern u32 fn_12_3AA58(void *self);
 extern void fn_12_3ABE0(void);
-extern void mwSfdDestroy(void);
-extern void mwSfdPause(void);
+extern void mwSfdDestroy(void *player);
+extern void mwSfdPause(void *player, int paused);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_12_data_D38 lbl_12_data_D38 __attribute__((aligned(8))) = {
     0x00000000U,
     0x00000000U,
     0x00000000U,
     fn_12_3ABE0,
-    fn_12_3AA58,
-    mwSfdDestroy,
-    fn_12_39930,
-    fn_12_3901C,
-    fn_12_3A264,
-    fn_12_39F48,
-    mwSfdPause,
-    fn_12_39EF8,
-    fn_12_39EA4,
-    fn_12_39E54,
-    fn_12_39E00,
-    fn_12_3916C,
-    fn_12_393F0,
+    (void (*)(void))fn_12_3AA58,
+    (void (*)(void))mwSfdDestroy,
+    (void (*)(void))fn_12_39930,
+    (void (*)(void))fn_12_3901C,
+    (void (*)(void))fn_12_3A264,
+    (void (*)(void))fn_12_39F48,
+    (void (*)(void))mwSfdPause,
+    (void (*)(void))fn_12_39EF8,
+    (void (*)(void))fn_12_39EA4,
+    (void (*)(void))fn_12_39E54,
+    (void (*)(void))fn_12_39E00,
+    (void (*)(void))fn_12_3916C,
+    (void (*)(void))fn_12_393F0,
     (u8 *)&lbl_12_rodata_1D88,
     0x00000000U,
     0x00010000U,

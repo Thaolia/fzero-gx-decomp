@@ -303,7 +303,12 @@ extern void fn_1_5124(u32, u32);
 extern void fn_1_5370(s32, s32);
 extern u32 fn_1_58C4(void);
 extern void fn_1_5948(s16);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_1_627C(s16);
+#else
+extern void fn_1_627C(void);
+#endif
 extern void fn_1_6400(void);
 extern void fn_1_3FDA8(u32, u32);
 extern u32 fn_1_3FC9C(void);
@@ -353,16 +358,16 @@ extern void *fn_1_7F49C(s16, s16, void *);
 extern void fn_1_80058(s8, CarEntry *);
 extern void fn_1_817C0(void);
 extern void fn_1_81834(u8, s8, s8);
-extern void fn_1_82724(u32, u32, CarEntry *, s16, u32);
-extern WinCar *fn_1_83070(u32, u32, CarEntry *, s16);
-extern void fn_1_835E0(u32 *, u32, void *);
+extern void fn_1_82724(void *, void *, CarEntry *, u32, u32);
+extern WinCar *fn_1_83070(void *, u32, CarEntry *, u32);
+extern void fn_1_835E0(void *, void *, void *);
 extern void fn_1_85878(void);
 extern void fn_1_86194(f32);
 extern void fn_1_861B4(void);
 extern void *fn_1_86254(u32);
 extern RaceCar *fn_1_868C0(s8);
 extern s32 fn_1_8DB94(void);
-extern void fn_1_8E4A4(sptr, uptr, u32);
+extern void fn_1_8E4A4(sptr, uptr, void *);
 extern void fn_1_8E728(WinRob *, u8);
 extern void fn_1_8F198(WinRob *, s32, u32, u32);
 extern void fn_1_8F45C(WinRob *, s32, u32, u32);
@@ -401,8 +406,8 @@ extern s32 fn_1_FA004(void);
 extern void fn_1_FA01C(void);
 extern s32 fn_1_FA088(void);
 extern void fn_1_FA0A0(void);
-extern void fn_1_106EB0(void);
-extern void fn_1_129D9C(void *, Vec3 *, u32, u32, u32, u32, u32, f32);
+extern void fn_1_106EB0(void *);
+extern void fn_1_129D9C(void *, Vec3 *, u8 *, void *, u8, u8, u8, f32);
 extern s16 fn_1_12C710(s32);
 extern s16 fn_1_12C7B8(s32);
 extern s16 fn_1_12C930(s16);
@@ -419,7 +424,12 @@ extern void fn_1_157820(void);
 extern void fn_1_1577D0(u32, u32, f32);
 extern void fn_1_1578C4(void);
 extern void fn_1_22E8C(WinCar *, CarParam *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_80007AB4(GXColor *);
+#else
+extern void fn_80007AB4(GXColor);
+#endif
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_8004BF0C(void *, s32);
@@ -639,8 +649,7 @@ void fn_15_260(void) {
     fn_1_407C();
     fn_1_3CC4();
     if (fn_1_8DB94() != 0) {
-        fn_1_86254(0);
-        fn_1_106EB0();
+        fn_1_106EB0(fn_1_86254(0));
     }
     if (camera_get_flags() != 0) {
         camera_update();
@@ -657,7 +666,11 @@ void fn_15_260(void) {
         }
         fn_1_435C(lbl_15_bss_10);
         fn_1_407C();
+#ifdef __MWERKS__
         fn_1_627C(index);
+#else
+        fn_1_627C();
+#endif
         i++;
     }
 }
@@ -1522,27 +1535,47 @@ void fn_15_2274(void) {
     switch (lbl_15_bss_70) {
     case 0: {
         GXColor color = {0x00, 0x00, 0x00, 0xFF};
+#ifdef __MWERKS__
         fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
         break;
     }
     case 1: {
         GXColor color = {0x40, 0x40, 0x40, 0xFF};
+#ifdef __MWERKS__
         fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
         break;
     }
     case 2: {
         GXColor color = {0x40, 0x40, 0x88, 0xFF};
+#ifdef __MWERKS__
         fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
         break;
     }
     case 3: {
         GXColor color = {0xAA, 0xAA, 0xAA, 0xFF};
+#ifdef __MWERKS__
         fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
         break;
     }
     default: {
         GXColor color = {0xFF, 0x00, 0x00, 0xFF};
+#ifdef __MWERKS__
         fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
         break;
     }
     }
@@ -1852,7 +1885,7 @@ void fn_15_2D74(void) {
         lbl_8006D7DC(&(*robs)->unk_A8);
         lbl_8006DFC4(motion + 0x214);
         lbl_8006DB74(mtx);
-        fn_1_129D9C(mtx, &pos, 0, lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model, 0, 0, 1, scale);
+        fn_1_129D9C(mtx, &pos, 0, (void *)lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model, 0, 0, 1, scale);
         robs++;
     }
 }
@@ -1905,16 +1938,16 @@ void fn_15_2E8C(void) {
         switch (fn_1_12CB04(c)) {
         case 2:
             lbl_15_bss_D0 = 1;
-            fn_1_8E4A4(c, 0x10000000, 0x80000000);
-            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, 0x80000000);
-            fn_1_8E4A4(fn_1_12CCB0(c, 1), 0x10000000, 0x80000000);
+            fn_1_8E4A4(c, 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
+            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
+            fn_1_8E4A4(fn_1_12CCB0(c, 1), 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
             break;
         case 1:
-            fn_1_8E4A4(c, 0x10000000, 0x80000000);
-            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, 0x80000000);
+            fn_1_8E4A4(c, 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
+            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
             break;
         case 0:
-            fn_1_8E4A4(c, 0x10000000, 0x80000000);
+            fn_1_8E4A4(c, 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
             break;
         }
     }
@@ -2239,9 +2272,9 @@ void fn_15_3B24(void) {
     }
 
     fn_1_81834(0, -1, 0);
-    lbl_15_bss_4C = fn_1_83070(lbl_15_bss_24, lbl_15_bss_28, entries, lbl_15_bss_3A);
-    fn_1_82724(lbl_15_bss_24, lbl_15_bss_28, entries, lbl_15_bss_3A, 1);
-    fn_1_835E0(lbl_15_bss_150, lbl_15_bss_24, NULL);
+    lbl_15_bss_4C = fn_1_83070((void *)lbl_15_bss_24, lbl_15_bss_28, entries, lbl_15_bss_3A);
+    fn_1_82724((void *)lbl_15_bss_24, (void *)lbl_15_bss_28, entries, lbl_15_bss_3A, 1);
+    fn_1_835E0(lbl_15_bss_150, (void *)lbl_15_bss_24, NULL);
     if (!(lbl_15_bss_14 & 1)) {
         fn_1_86194(1000.0f);
     } else if (lbl_15_bss_14 & 0x78) {

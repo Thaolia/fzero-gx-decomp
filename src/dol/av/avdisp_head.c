@@ -1,5 +1,6 @@
 #include "types.h"
 #include "dolphin/gx.h"
+#include "dolphin/dvd.h"
 
 typedef struct AvDispColor {
     u8 r, g, b, a;
@@ -86,21 +87,21 @@ u32 lbl_8015ACBC[21] __attribute__((aligned(4))) = {
 };
 
 extern void fn_800718BC(AvDispTexObject *, void *, AvDispTexEntry *);
-extern u32 fn_80008E34(u32, u32);
-extern u32 fn_80008E5C(u32, u32);
-extern u32 DVDOpen(void);
-extern u32 DVDReadPrio(u32, u32, u32, u32, u32);
-extern u32 DVDClose(void);
+extern void *fn_80008E34(int, u32);
+extern void fn_80008E5C(int, void *);
+extern s32 DVDOpen(const char *, DVDFileInfo *);
+extern s32 DVDReadPrio(DVDFileInfo *, void *, s32, s32, s32);
+extern s32 DVDClose(DVDFileInfo *);
 extern u32 fn_800793D4(void *, u32, u32);
 extern void fn_800725DC(AvDispColor);
 extern void fn_80072614(AvDispColor);
-extern u32 fn_800377F8(u32, void *, f32, f32);
+extern void fn_800377F8(s32, f32, f32, f32, f32, AvDispColor);
 extern void C_MTXPerspective(void *, f32, f32, f32, f32);
-extern void GXSetProjectionv();
-extern u32 memcpy(u32, u32, u32);
+extern void GXSetProjectionv(f32 *);
+extern void *memcpy(void *, const void *, unsigned long);
 extern void fn_8003887C(void *list, u32 size);
 extern u32 fn_80038944(void);
-extern void GXClearVtxDesc(u32 value);
+extern void GXClearVtxDesc(void);
 extern void GXSetVtxDesc(u32 index, u32 value);
 
 void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
@@ -117,32 +118,32 @@ void fn_80071C04(AvDispTexObject *obj, AvDispTexEntry *entry) {
     }
 }
 
-void fn_80071C64(u32 arg0) {
-    fn_80008E34(lbl_801A6410, arg0);
+void *fn_80071C64(u32 arg0) {
+    return fn_80008E34(lbl_801A6410, arg0);
 }
 
-void fn_80071C8C(u32 arg0) {
+void fn_80071C8C(void *arg0) {
     fn_80008E5C(lbl_801A6410, arg0);
 }
 
-u32 fn_80071CB4(void) {
-    return (uptr)&lbl_8019E210;
+void *fn_80071CB4(void) {
+    return lbl_8019E210;
 }
 
-void fn_80071CC0(void) {
-    DVDOpen();
+s32 fn_80071CC0(const char *name, DVDFileInfo *info) {
+    return DVDOpen(name, info);
 }
 
 u32 fn_80071CE0(AvDispFileInfo *arg0) {
     return arg0->unk_34;
 }
 
-void fn_80071CE8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    DVDReadPrio(arg0, arg1, arg2, arg3, 2);
+s32 fn_80071CE8(DVDFileInfo *info, void *addr, s32 length, s32 offset) {
+    return DVDReadPrio(info, addr, length, offset, 2);
 }
 
-void fn_80071D0C(void) {
-    DVDClose();
+s32 fn_80071D0C(DVDFileInfo *info) {
+    return DVDClose(info);
 }
 
 void fn_80071D2C(void) {
@@ -227,13 +228,9 @@ void fn_80071D30(void) {
 void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2) {
     f32 v0;
     f32 v1;
-    u32 c;
-    u32 b;
     f32 t;
     u32 x;
     u32 w;
-    /* WARNING: compiler-diff device, not original code: loc_8 holds the fog colour word at 8(r1) and the float-to-bits pun at 12(r1); an AvDispColor local plus a union gives 13 instructions of diff (r4/r5 swap in the unk_24 updates) */
-    struct { u32 a[2]; } loc_8;
 
     v0 = lbl_8019E250.unk_4;
     v1 = lbl_8019E250.unk_8;
@@ -244,23 +241,19 @@ void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2) {
         fn_800720B0(0);
         return;
     }
-    c = lbl_8019E250.unk_2C | 1;
     lbl_8019E250.unk_C = arg2;
     lbl_8019E250.unk_10 = arg0;
     lbl_8019E250.unk_14 = arg1;
     lbl_8019E250.unk_18 = v1;
     lbl_8019E250.unk_1C = v0;
     lbl_8019E250.unk_2C = lbl_8019E250.unk_2C | 1;
-    b = *(u32 *)&lbl_8019E250.unk_20;
-    loc_8.a[0] = b;
-    fn_800377F8(arg2, &loc_8, arg0, arg1);
+    fn_800377F8(arg2, arg0, arg1, v0, v1, lbl_8019E250.unk_20);
     if (arg0 == arg1) {
         t = lbl_801A745C;
     } else {
         t = arg0 / (arg1 - arg0);
     }
-    *(f32 *)&loc_8.a[1] = t;
-    x = loc_8.a[1];
+    x = *(u32 *)&t;
     w = (lbl_8019E250.unk_24 & 0xFFFFF800) | ((x >> 12) & 0x7FF);
     lbl_8019E250.unk_24 = w;
     w = (w & 0xFFF807FF) | (((x >> 23) & 0xFF) << 11);
@@ -380,10 +373,10 @@ void fn_800721FC(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     lbl_8019F008[4] = m[1][2];
     lbl_8019F008[5] = m[2][2];
     lbl_8019F008[6] = m[2][3];
-    GXSetProjectionv();
+    GXSetProjectionv(lbl_8019F008);
 }
 
-void fn_80072270(AvDispProj *arg0, u32 arg1, f32 arg2, f32 arg3) {
+void fn_80072270(AvDispProj *arg0) {
     f32 zero = lbl_801A745C;
     if (zero == arg0->unk_0) {
         lbl_8019E250.unk_4 = __fabs(arg0->unk_18 / (arg0->unk_14 - lbl_801A7460));
@@ -403,12 +396,12 @@ void fn_80072270(AvDispProj *arg0, u32 arg1, f32 arg2, f32 arg3) {
 }
 
 void fn_80072344(void) {
-    memcpy((uptr)&lbl_8019F024, (uptr)&lbl_8019F008, 28);
+    memcpy(lbl_8019F024, lbl_8019F008, 28);
 }
 
 void fn_80072378(void) {
-    memcpy((uptr)&lbl_8019F008, (uptr)&lbl_8019F024, 28);
-    GXSetProjectionv(&lbl_8019F008);
+    memcpy(lbl_8019F008, lbl_8019F024, 28);
+    GXSetProjectionv(lbl_8019F008);
 }
 
 void fn_800723B8(void *list, u32 size) {
@@ -448,7 +441,7 @@ void fn_8007245C(u32 value) {
     u32 index;
 
     if (value != lbl_801A6D28) {
-        GXClearVtxDesc(value);
+        GXClearVtxDesc();
         lbl_801A6D28 = value;
         index = 0;
         while (index < 0x1a) {

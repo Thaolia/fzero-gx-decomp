@@ -4246,40 +4246,40 @@ __declspec(section ".data") u32 lbl_80130B98[10] __attribute__((aligned(8))) = {
 #pragma explicit_zero_data reset
 
 
-extern void fn_80052430(void);
-extern void fn_80052590(void);
-extern void fn_800526F0(void);
-extern void fn_80052850(void);
-extern void fn_800529B0(void);
-extern void fn_80052B10(void);
-extern void fn_80052C70(void);
-extern void fn_80052DD0(void);
-extern void fn_80052F30(void);
-extern void fn_80053090(void);
-extern void fn_800531F0(void);
-extern void fn_80053350(void);
-extern void fn_800534B0(void);
-extern void fn_80053610(void);
-extern void fn_80053770(void);
-extern void fn_800538D0(void);
+extern void fn_80052430(void *, void *, void *);
+extern void fn_80052590(void *, void *, void *);
+extern void fn_800526F0(void *, void *, void *);
+extern void fn_80052850(void *, void *, void *);
+extern void fn_800529B0(void *, void *, void *);
+extern void fn_80052B10(void *, void *, void *);
+extern void fn_80052C70(void *, void *, void *);
+extern void fn_80052DD0(void *, void *, void *);
+extern void fn_80052F30(void *, void *, void *);
+extern void fn_80053090(void *, void *, void *);
+extern void fn_800531F0(void *, void *, void *);
+extern void fn_80053350(void *, void *, void *);
+extern void fn_800534B0(void *, void *, void *);
+extern void fn_80053610(void *, void *, void *);
+extern void fn_80053770(void *, void *, void *);
+extern void fn_800538D0(void *, void *, void *);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_80130BC0 lbl_80130BC0 __attribute__((aligned(8))) = {
-    fn_800538D0,
-    fn_80053770,
-    fn_80053610,
-    fn_800534B0,
-    fn_80053350,
-    fn_800531F0,
-    fn_80053090,
-    fn_80052F30,
-    fn_80052DD0,
-    fn_80052C70,
-    fn_80052B10,
-    fn_800529B0,
-    fn_80052850,
-    fn_800526F0,
-    fn_80052590,
-    fn_80052430
+    (void (*)(void))fn_800538D0,
+    (void (*)(void))fn_80053770,
+    (void (*)(void))fn_80053610,
+    (void (*)(void))fn_800534B0,
+    (void (*)(void))fn_80053350,
+    (void (*)(void))fn_800531F0,
+    (void (*)(void))fn_80053090,
+    (void (*)(void))fn_80052F30,
+    (void (*)(void))fn_80052DD0,
+    (void (*)(void))fn_80052C70,
+    (void (*)(void))fn_80052B10,
+    (void (*)(void))fn_800529B0,
+    (void (*)(void))fn_80052850,
+    (void (*)(void))fn_800526F0,
+    (void (*)(void))fn_80052590,
+    (void (*)(void))fn_80052430
 };
 #pragma explicit_zero_data reset
 
@@ -4316,36 +4316,36 @@ __declspec(section ".data") u8 lbl_801319E0[] __attribute__((aligned(8))) = {
 #pragma explicit_zero_data reset
 
 
-extern void fn_800555C4(void);
-extern void fn_80055624(void);
-extern void fn_80055708(void);
-extern void fn_80055768(void);
-extern void fn_800557CC(void);
-extern void fn_8005596C(void);
-extern void fn_80055D94(void);
-extern void fn_80055DF4(void);
-extern void fn_80055EC0(void);
-extern void fn_80056084(void);
-extern void fn_80056294(void);
-extern void fn_800563F8(void);
+extern u32 fn_800555C4(u32);
+extern void fn_80055624(u32, u32);
+extern u32 fn_80055708(u32);
+extern s32 fn_80055768(uptr);
+extern void fn_800557CC(void *);
+extern int fn_8005596C(void *, int, void *);
+extern u32 fn_80055D94(u32);
+extern u32 fn_80055DF4(void *, s32, s32);
+extern void fn_80055EC0(void *);
+extern void * fn_80056084(void *, void *, int);
+extern u32 fn_80056294(void *, u32, u32);
+extern void fn_800563F8(uptr, uptr);
 extern void fn_8005640C(void);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_80132260 lbl_80132260 __attribute__((aligned(8))) = {
     fn_8005640C,
-    fn_800563F8,
-    fn_80056294,
+    (void (*)(void))fn_800563F8,
+    (void (*)(void))fn_80056294,
     0x00000000U,
-    fn_80056084,
-    fn_80055EC0,
-    fn_80055DF4,
-    fn_80055D94,
-    fn_8005596C,
+    (void (*)(void))fn_80056084,
+    (void (*)(void))fn_80055EC0,
+    (void (*)(void))fn_80055DF4,
+    (void (*)(void))fn_80055D94,
+    (void (*)(void))fn_8005596C,
     0x00000000U,
-    fn_800557CC,
-    fn_80055768,
-    fn_80055708,
-    fn_80055624,
-    fn_800555C4,
+    (void (*)(void))fn_800557CC,
+    (void (*)(void))fn_80055768,
+    (void (*)(void))fn_80055708,
+    (void (*)(void))fn_80055624,
+    (void (*)(void))fn_800555C4,
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -4369,56 +4369,56 @@ __declspec(section ".data") u32 lbl_801322C8[] __attribute__((aligned(8))) = {
 #pragma explicit_zero_data reset
 
 
-extern void fn_80057774(void);
-extern void fn_8005782C(void);
-extern void fn_8005795C(void);
-extern void fn_800579F0(void);
-extern void fn_80057AD8(void);
-extern void fn_80057B34(void);
-extern void fn_80057B48(void);
-extern void fn_80057B54(void);
-extern void fn_80057B5C(void);
+extern u32 fn_80057774(uptr, s32, s32, void *);
+extern u32 fn_8005782C(void *, int, void *);
+extern u32 fn_8005795C(uptr, u32, void *);
+extern void fn_800579F0(void *, s32, s32, void *);
+extern s32 fn_80057AD8(void *, s32);
+extern void fn_80057B34(void *);
+extern void fn_80057B48(void *, u32, u32);
+extern u32 fn_80057B54(void *);
+extern void fn_80057B5C(uptr);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_801322D0 lbl_801322D0 __attribute__((aligned(8))) = {
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    fn_80057B5C,
-    fn_80057B54,
-    fn_80057B34,
-    fn_800579F0,
-    fn_8005782C,
-    fn_8005795C,
-    fn_80057AD8,
-    fn_80057774,
-    fn_80057B48
+    (void (*)(void))fn_80057B5C,
+    (void (*)(void))fn_80057B54,
+    (void (*)(void))fn_80057B34,
+    (void (*)(void))fn_800579F0,
+    (void (*)(void))fn_8005782C,
+    (void (*)(void))fn_8005795C,
+    (void (*)(void))fn_80057AD8,
+    (void (*)(void))fn_80057774,
+    (void (*)(void))fn_80057B48
 };
 #pragma explicit_zero_data reset
 
 
-extern void fn_80057DB8(void);
-extern void fn_80057EC4(void);
-extern void fn_80058070(void);
-extern void fn_800581CC(void);
-extern void fn_80058380(void);
-extern void fn_800583DC(void);
-extern void fn_80058434(void);
-extern void fn_80058440(void);
-extern void fn_80058448(void);
+extern int fn_80057DB8(void *, int, int, void *);
+extern u32 fn_80057EC4(void *, s32, void *);
+extern void fn_80058070(void *, int, void *);
+extern void fn_800581CC(void *, s32, s32, void *);
+extern int fn_80058380(void *, int);
+extern void fn_800583DC(uptr);
+extern void fn_80058434(void *, u32, u32);
+extern u32 fn_80058440(void *);
+extern u32 fn_80058448(uptr, u32, u32);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_80132300 lbl_80132300 __attribute__((aligned(8))) = {
     0x00000000U,
     0x00000000U,
     0x00000000U,
-    fn_80058448,
-    fn_80058440,
-    fn_800583DC,
-    fn_800581CC,
-    fn_80057EC4,
-    fn_80058070,
-    fn_80058380,
-    fn_80057DB8,
-    fn_80058434
+    (void (*)(void))fn_80058448,
+    (void (*)(void))fn_80058440,
+    (void (*)(void))fn_800583DC,
+    (void (*)(void))fn_800581CC,
+    (void (*)(void))fn_80057EC4,
+    (void (*)(void))fn_80058070,
+    (void (*)(void))fn_80058380,
+    (void (*)(void))fn_80057DB8,
+    (void (*)(void))fn_80058434
 };
 #pragma explicit_zero_data reset
 
@@ -4431,36 +4431,36 @@ __declspec(section ".data") int lbl_80132330[0x70] __attribute__((aligned(8))) =
 #pragma explicit_zero_data reset
 
 
-extern void fn_80059BAC(void);
-extern void fn_80059C0C(void);
-extern void fn_80059CA4(void);
-extern void fn_80059D04(void);
-extern void fn_80059D68(void);
-extern void fn_80059DD8(void);
-extern void fn_8005A060(void);
-extern void fn_8005A0C0(void);
-extern void fn_8005A24C(void);
-extern void fn_8005A588(void);
+extern u32 fn_80059BAC(u32);
+extern void fn_80059C0C(void *, s32);
+extern u32 fn_80059CA4(u32);
+extern s32 fn_80059D04(void *);
+extern void fn_80059D68(void *);
+extern long fn_80059DD8(void *, long, void *);
+extern u32 fn_8005A060(u32);
+extern u32 fn_8005A0C0(uptr, u32, u32);
+extern void * fn_8005A24C(void *, void *, int);
+extern void fn_8005A588(uptr, uptr);
 extern void fn_8005A59C(void);
-extern void mfCiClose(void);
-extern void mfCiGetFileSize(void);
+extern void mfCiClose(void *);
+extern int mfCiGetFileSize(void *);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_801324F0 lbl_801324F0 __attribute__((aligned(8))) = {
     fn_8005A59C,
-    fn_8005A588,
-    mfCiGetFileSize,
+    (void (*)(void))fn_8005A588,
+    (void (*)(void))mfCiGetFileSize,
     0x00000000U,
-    fn_8005A24C,
-    mfCiClose,
-    fn_8005A0C0,
-    fn_8005A060,
-    fn_80059DD8,
+    (void (*)(void))fn_8005A24C,
+    (void (*)(void))mfCiClose,
+    (void (*)(void))fn_8005A0C0,
+    (void (*)(void))fn_8005A060,
+    (void (*)(void))fn_80059DD8,
     0x00000000U,
-    fn_80059D68,
-    fn_80059D04,
-    fn_80059CA4,
-    fn_80059C0C,
-    fn_80059BAC,
+    (void (*)(void))fn_80059D68,
+    (void (*)(void))fn_80059D04,
+    (void (*)(void))fn_80059CA4,
+    (void (*)(void))fn_80059C0C,
+    (void (*)(void))fn_80059BAC,
     0x00000000U,
     0x00000000U,
     0x00000000U,

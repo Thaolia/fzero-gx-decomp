@@ -9,7 +9,7 @@
 
 extern char lbl_1_data_2C9C[20];
 extern void OSPanic(const char *message, int line, const char *file, ...);
-extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
+extern void fn_80009AA8(int heap, void *ptr, const char *file, int line);
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_426C(s16 value);
 extern u32 lbl_1_bss_F5C;
@@ -35,7 +35,7 @@ extern void fn_8006CDFC(u32 *);
 extern void fn_1_4060(void);
 
 
-extern u16 fn_1_3F8C();
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 
 /* fzgx:begin fn_1_4928 */
 typedef struct {
@@ -64,7 +64,7 @@ void fn_1_4928(void) {
                     OSPanic((const char *)&lbl_1_data_2CD0, 0x15b,
                                 lbl_1_data_2C9C);
                 }
-                fn_80009AA8(value, count, (const char *)&lbl_1_data_2CD0,
+                fn_80009AA8((int)value, (void *)(uptr)count, (const char *)&lbl_1_data_2CD0,
                             0x15b);
                 entry->unk_08 = 0;
             }
@@ -121,7 +121,7 @@ void fn_1_4A00(s32 enabled, u8 mode, void *value) {
     lbl_1_data_2CDC.unk_0 = mode;
     lbl_1_data_2CDC.unk_C = (uptr)value;
     allocated = (void *)fn_1_435C((uptr)value);
-    data->unk_6 = fn_1_3F8C(lbl_1_data_2CEC, (void (*)(void))fn_1_4E60, (uptr)&lbl_1_data_2CDC, 0);
+    data->unk_6 = fn_1_3F8C((char *)(lbl_1_data_2CEC), (void (*)(void))fn_1_4E60, &lbl_1_data_2CDC, 0);
     fn_1_4010(data->unk_6, fn_1_4DE0);
     fn_1_435C((uptr)allocated);
 }
@@ -380,9 +380,9 @@ void fn_1_5124(u32 arg0, u32 arg1) {
     state->unk_0->unk_4C = data[0x6c];
 
     fn_1_435C(state->unk_0->unk_50);
-    state->unk_0->unk_24 = fn_1_3F8C(data + 0x10c, fn_1_6394, 0, 0x15);
+    state->unk_0->unk_24 = fn_1_3F8C((char *)(data + 0x10c), fn_1_6394, 0, 0x15);
     fn_1_435C(state->unk_0->unk_54);
-    state->unk_0->unk_46 = fn_1_3F8C(data + 0x118, fn_1_63D4, 0, 0x18);
+    state->unk_0->unk_46 = fn_1_3F8C((char *)(data + 0x118), fn_1_63D4, 0, 0x18);
     fn_1_DF74();
 }
 /* fzgx:end fn_1_5124 */
@@ -443,8 +443,8 @@ extern u8 fn_1_86624(void);
 extern void fn_1_8298(s8);
 extern void fn_1_847C(s8);
 extern void fn_1_857C(s8);
-extern void fn_1_90E0(void);
-extern void fn_1_EE44(void);
+extern void fn_1_90E0(void *arg0);
+extern void fn_1_EE44(void *arg0, f32 arg1);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_8D08(void *, f32);
 extern u32 fn_1_EBE4(void *, s32, u32, f32);
@@ -587,7 +587,7 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
         fn_1_8D08(item, f);
         fn_1_435C(state->unk_0->unk_50);
         state->unk_0->list0[state->unk_0->num0++] =
-            fn_1_3F8C(lbl_1_data_33CC, fn_1_90E0, item, 0x14);
+            fn_1_3F8C((char *)(lbl_1_data_33CC), fn_1_90E0, item, 0x14);
     }
 
     if (flag) {
@@ -599,7 +599,7 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
         }
         fn_1_435C(state->unk_0->unk_50);
         state->unk_0->list0[state->unk_0->num0++] =
-            fn_1_3F8C(lbl_1_data_33DC, fn_1_EE44, state->unk_8, 0x14);
+            fn_1_3F8C((char *)(lbl_1_data_33DC), fn_1_EE44, state->unk_8, 0x14);
     }
 
     fn_1_435C(t);

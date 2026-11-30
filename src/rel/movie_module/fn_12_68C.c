@@ -116,22 +116,22 @@ void fn_12_750(Fn12750Object *self, u32 value) {
 
 /* --- rel/movie_module/fn_12_758.c --- */
 /* --- rel/movie_module/fn_12_758.c --- */
-extern void fn_12_34A8(void *);
+extern void fn_12_34A8(void *self, u32 *value_c, u32 *value_10, u32 *value_8);
 
 typedef struct MovieModule_u2 {
     u8 pad2c[0x2c];
     void *value;
 } MovieModule_u2;
 
-void fn_12_758(MovieModule_u2 *self) {
-    fn_12_34A8(self->value);
+void fn_12_758(MovieModule_u2 *self, u32 *value_c, u32 *value_10, u32 *value_8) {
+    fn_12_34A8(self->value, value_c, value_10, value_8);
 }
 
 /* --- rel/movie_module/fn_12_77C.c --- */
-extern void fn_12_34C4(void *value);
+extern void fn_12_34C4(void *self, u32 value4, u32 value5, u32 value8);
 
-void fn_12_77C(MovieModule_u2 *self) {
-    fn_12_34C4(self->value);
+void fn_12_77C(MovieModule_u2 *self, u32 value4, u32 value5, u32 value8) {
+    fn_12_34C4(self->value, value4, value5, value8);
 }
 
 /* --- rel/movie_module/fn_12_7A0.c --- */
@@ -140,10 +140,10 @@ typedef struct Fn127A0Object {
     void *value;
 } Fn127A0Object;
 
-extern void fn_12_365C(void *value);
+extern void fn_12_365C(const void *movie, f32 *out0, f32 *out1);
 
-void fn_12_7A0(Fn127A0Object *self) {
-    fn_12_365C(self->value);
+void fn_12_7A0(Fn127A0Object *self, f32 *out0, f32 *out1) {
+    fn_12_365C(self->value, out0, out1);
 }
 
 /* --- rel/movie_module/fn_12_7C4.c --- */
@@ -153,10 +153,10 @@ typedef struct MovieModule_u3 {
     void *value;
 } MovieModule_u3;
 
-extern void fn_12_3670(void *value);
+extern void fn_12_3670(void *movie, f32 farg0, f32 farg1);
 
-void fn_12_7C4(MovieModule_u3 *self) {
-    fn_12_3670(self->value);
+void fn_12_7C4(MovieModule_u3 *self, f32 farg0, f32 farg1) {
+    fn_12_3670(self->value, farg0, farg1);
 }
 
 /* --- rel/movie_module/fn_12_7E8.c --- */

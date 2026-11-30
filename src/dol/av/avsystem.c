@@ -124,22 +124,22 @@ extern u32 lbl_801A7918;
 
 extern u32 GXDrawDone(void);
 extern void GXSetDrawDone(void);
-extern u32 GXGetFifoPtrs(u32, u32 *, u32 *);
+extern void GXGetFifoPtrs(void *, void **, void **);
 extern void GXSetGPFifo(void *);
 extern u32 GXSetCPUFifo(void *);
 extern void GXGetGPStatus(u8 *, u8 *, u8 *, u8 *, u8 *);
 extern void GXClearVtxDesc(void);
 extern u32 GXSetAlphaCompare(u32, u32, u32, u32, u32);
 extern s32 GXAdjustForOverscan(void *, u32 *, s32, s32);
-extern void *GXInit(u32, u32);
+extern void *GXInit(void *, u32);
 extern u32 GXSetDispCopyYScale(f32);
-extern void GXInitFifoBase(void *, u32, u32);
-extern void GXInitFifoPtrs(void *, u32, u32);
+extern void GXInitFifoBase(void *, void *, u32);
+extern void GXInitFifoPtrs(void *, void *, void *);
 extern void GXSetDispCopyGamma(u32);
 extern u32 fn_80034444(u32);
-extern u32 fn_80032368(void);
-extern uptr fn_80032360(void);
-extern void fn_80031FF4(void);
+extern void *fn_80032368(void);
+extern void *fn_80032360(void);
+extern void fn_80031FF4(void *);
 extern void fn_80072B28(u32);
 extern void fn_80035110(void *, u8);
 extern u32 fn_8001BE6C(void);
@@ -163,7 +163,13 @@ extern void fn_80071D30(void);
 extern void fn_80074188(u32, u32, u32, u32);
 extern void fn_8007423C(u32, u32, u32, u32);
 extern void fn_800743C4(s32, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_800744F8 takes its colour by value; declaring that renumbers this unit's @N literals (code identical) */
 extern void fn_800744F8(void *, u32);
+#else
+typedef struct AvSysColor { u8 r, g, b, a; } AvSysColor;
+extern void fn_800744F8(AvSysColor, u32);
+#endif
 extern void fn_80037C2C(AvSysPixelFmt, AvSysZFmt16);
 extern void fn_80037D14(u8);
 extern void lbl_8006D758(void);
@@ -218,22 +224,21 @@ void fn_8006FCB4(void) {
 }
 
 void fn_8006FD1C(void) {
-    u32 value_c;
-    u32 value_8;
+    void *value_c;
+    void *value_8;
 
     lbl_801A6CB4 = 0;
     GXSetDrawDone();
 
     if ((lbl_801A6CE0 & 0x04) != 0) {
         GXGetFifoPtrs(fn_80032368(), &value_c, &value_8);
-        fn_80032360();
-        fn_80031FF4();
+        fn_80031FF4(fn_80032360());
         fn_800700B4();
         GXSetGPFifo((void *)lbl_801A6D30[(u32)fn_80070068() + 5]);
     }
 
     GXGetFifoPtrs(fn_80032360(), &value_c, &value_8);
-    lbl_801A6CD8 = value_8;
+    lbl_801A6CD8 = (uptr)value_8;
     fn_80072B28(1);
     fn_8007001C();
     fn_80035110((void *)lbl_801A6D30[0], 1);
@@ -248,8 +253,8 @@ void fn_8006FD1C(void) {
 }
 
 s32 fn_8006FDEC(void) {
-    u32 value_c;
-    u32 value_8;
+    void *value_c;
+    void *value_8;
     s32 ret;
     OSTime t0;
 
@@ -270,10 +275,10 @@ s32 fn_8006FDEC(void) {
 
     GXGetFifoPtrs(fn_80032360(), &value_c, &value_8);
 
-    if (lbl_801A6CD8 > value_8) {
-        lbl_801A6CD4 = lbl_801A6CE4 + value_8 - lbl_801A6CD8;
+    if (lbl_801A6CD8 > (uptr)value_8) {
+        lbl_801A6CD4 = lbl_801A6CE4 + (uptr)value_8 - lbl_801A6CD8;
     } else {
-        lbl_801A6CD4 = value_8 - lbl_801A6CD8;
+        lbl_801A6CD4 = (uptr)value_8 - lbl_801A6CD8;
     }
 
     return ret;
@@ -568,7 +573,9 @@ void fn_80070774(u32 arg0, u32 arg1, u32 arg2) {
     uptr v2;
     s32 v1;
     u32 v0;
+#ifdef __MWERKS__
     u32 loc_8;
+#endif
 
     v0 = (((((lbl_801A6CF4->unk_4 + 15) & 0xFFF0) * 528) << 1));
     t0 = (uptr)fn_80070CF8(v0);
@@ -580,14 +587,14 @@ void fn_80070774(u32 arg0, u32 arg1, u32 arg2) {
     }
     t4 = (uptr)fn_80070CF8(arg1);
     lbl_801A6CE4 = arg1;
-    t5 = GXInit(t4, arg1);
+    t5 = GXInit((void *)t4, arg1);
     lbl_801A6D30[5] = (uptr)t5;
     if ((s32)arg0 != 0) {
         lbl_801A6CE0 = (lbl_801A6CE0 | 4);
         lbl_801A6D30[6] = (uptr)lbl_8019E18C;
         t4 = (uptr)fn_80070CF8(arg1);
-        GXInitFifoBase(lbl_8019E18C, t4, arg1);
-        GXInitFifoPtrs(lbl_8019E18C, t4, t4);
+        GXInitFifoBase(lbl_8019E18C, (void *)t4, arg1);
+        GXInitFifoPtrs(lbl_8019E18C, (void *)t4, (void *)t4);
     }
     lbl_801A6D30[1] = t0;
     if ((lbl_801A6CE0 & 0x10) != 0) {
@@ -613,8 +620,12 @@ void fn_80070774(u32 arg0, u32 arg1, u32 arg2) {
         fn_80037C2C(AVSYS_GX_PF_RGB8_Z24, AVSYS_GX_ZC_LINEAR);
         fn_80037D14(0);
     }
+#ifdef __MWERKS__
     loc_8 = lbl_801A7918;
     fn_800744F8(&loc_8, 0xFFFFFF);
+#else
+    fn_800744F8(*(AvSysColor *)&lbl_801A7918, 0xFFFFFF);
+#endif
     fn_80035110((void *)lbl_801A6D30[1], 1);
     fn_80035110((void *)lbl_801A6D30[2], 0);
     fn_80035110((void *)lbl_801A6D30[1], 0);

@@ -34,7 +34,7 @@ TRKBuffer lbl_801A36E8[3] __attribute__((aligned(8)));
 extern char lbl_800956A0[];
 extern u32 lbl_80095678[];
 extern u32 MWTRACE(u32, ...);
-extern u32 fn_8008D398(u32, u32);
+extern s32 fn_8008D398(const void *, u32);
 extern u32 fn_8008AF40(u32);
 extern u32 fn_8008AF48(u32);
 extern void fn_8008963C(const char *);
@@ -296,14 +296,14 @@ u32 fn_800891B4(u32 arg0) {
     return v0;
 }
 
-u32 TRKGetBuffer(s32 arg0) {
+void *TRKGetBuffer(s32 arg0) {
     uptr v0;
 
     v0 = 0;
     if (arg0 >= 0 && arg0 < 3) {
         v0 = (uptr)((u8 *)&lbl_801A36E8 + arg0 * 0x890);
     }
-    return v0;
+    return (void *)v0;
 }
 
 u32 fn_80089244(u32 *arg0, uptr *arg1) {

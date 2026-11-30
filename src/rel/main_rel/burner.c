@@ -7,8 +7,8 @@
 #include "mathutil_mtxA_set_translate.h"
 
 extern u8 lbl_1_rodata_EB4[124];
-extern void *lbl_801A6410;
-extern void fn_1_46B4(void *, void *, char *, u32);
+extern int lbl_801A6410;
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_800794F0(void *dst, void *src, s32 size);
 extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
@@ -35,7 +35,7 @@ extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
 extern void fn_80008BA8(void *arg0, const void *arg1, int arg2);
 
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern void *fn_1_4630(void *heap, u32 size, char *file, u32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void *memset(void *dest, int value, u32 size);
 extern u32 fn_1_584AC(void);
 extern void lbl_8006D7DC(void *);
@@ -492,13 +492,13 @@ void fn_1_988D8(void) {
 /* fzgx:begin fn_1_988DC */
 extern s16 camera_get_mode(void);
 extern u32 fn_1_58C4(void);
-extern u32 fn_1_8645C(s32 arg0, u32 arg1);
+extern void fn_1_8645C(s32 index, void *arg);
 extern void lbl_8006E1B0(void *mtx, void *dst);
 extern void fn_1_58E3C(void *entry);
 extern void lbl_8006DBAC(void *arg0);
 extern void lbl_8006E0A4(void *arg0);
 extern void *fn_1_868C0(s8 arg0);
-extern void *fn_1_14DDF4(u32 arg0);
+extern void *fn_1_14DDF4(void *arg0);
 extern void lbl_8006E1C0(void *mtx, void *dst);
 extern void lbl_8006D668(void *dst);
 extern u32 fn_1_584AC(void);
@@ -621,7 +621,7 @@ void fn_1_988DC(void *arg0) {
         entry.unk_0c = 6;
         id = *(s16 *)(p + 4);
         entry.unk_18 = id;
-        fn_1_8645C(id, lbl_801A6D00);
+        fn_1_8645C(id, (void *)lbl_801A6D00);
         lbl_8006E1B0((u8 *)arg0 + 0xc, (u8 *)&entry + 0x3c);
         entry.unk_94 = *(Vec3 *)((u8 *)arg0 + 0xc);
         entry.unk_1c = 0.003921568859368563f * *(f32 *)((u8 *)arg0 + 40);
@@ -645,7 +645,7 @@ void fn_1_988DC(void *arg0) {
         obj = fn_1_868C0((s8)*(s16 *)(p + 4));
         if (obj != NULL) {
             if (*(u32 *)((u8 *)obj + 928) != 0) {
-                lbl_8006E0A4(fn_1_14DDF4(*(u32 *)((u8 *)obj + 928)));
+                lbl_8006E0A4(fn_1_14DDF4(*(void **)((u8 *)obj + 928)));
             }
         }
     }
@@ -708,7 +708,7 @@ void fn_1_988DC(void *arg0) {
         obj2 = fn_1_868C0((s8)*(s16 *)(p + 4));
         if ((obj2 != NULL) && (*(u32 *)((u8 *)obj2 + 928) != 0)) {
             lbl_8006DBAC(p + 0x14c);
-            lbl_8006E0A4(fn_1_14DDF4(*(u32 *)((u8 *)obj2 + 928)));
+            lbl_8006E0A4(fn_1_14DDF4(*(void **)((u8 *)obj2 + 928)));
             lbl_8006DB74((u8 *)arg0 + 0x474);
         }
     } else {
@@ -814,7 +814,7 @@ extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006DBAC(void *arg0);
 extern void lbl_8006E0A4(void *arg0);
 extern void *fn_1_868C0(s8 index);
-extern void *fn_1_14DDF4(u32 arg0);
+extern void *fn_1_14DDF4(void *arg0);
 extern void lbl_8006E1C0(void *mtx, void *dst);
 extern void lbl_8006D668(void *dst);
 extern u32 fn_1_584AC(void);
@@ -831,7 +831,7 @@ extern s32 fn_1_46DC4(sptr value);
 extern uptr fn_80077A18();
 extern char *strcpy(char *, const char *);
 extern u8 lbl_1_rodata_EB4[124];
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
 extern void fn_80007AB4(u32 *arg0);
@@ -851,7 +851,7 @@ extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg
 extern void * fn_1_12F118(void);
 extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern void *fn_1_4630(void *heap, u32 size, char *file, u32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void lbl_8006D7DC(void *);
 extern void lbl_8006DFC4(void *);
 extern void fn_1_862D4(u32 arg0, void *arg1);
@@ -969,7 +969,7 @@ extern u32 fn_1_5910(void);
 extern u32 fn_1_58C4(void);
 extern void fn_1_9E608(s32, fn_1_98F28_Sprite *);
 extern void fn_1_9EA94(fn_1_98F28_Sprite *);
-extern void fn_1_6A0C(u8, u32);
+extern void fn_1_6A0C(u8 value, void *output);
 extern u32 fn_800720B0(u32);
 extern s32 lbl_8006D9D8(void *);
 extern void lbl_8006D7B0(s32);
@@ -1236,7 +1236,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             pp = buf;
             n = 0;
             pos = b->pos;
-            fn_1_6A0C(fn_1_5910(), lbl_801A6D00);
+            fn_1_6A0C(fn_1_5910(), (void *)lbl_801A6D00);
             mathutil_mtxA_set_translate(&b->pos);
             lbl_8006DF44();
             while (rem > 0.0f) {
@@ -1323,7 +1323,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                         pp = buf2;
                         n = 0;
                         pos = b->pos;
-                        fn_1_6A0C(fn_1_5910(), lbl_801A6D00);
+                        fn_1_6A0C(fn_1_5910(), (void *)lbl_801A6D00);
                         mathutil_mtxA_set_translate(&b->pos);
                         for (j = 0; rem > 0.0f; rem -= 0.5f, j++) {
                             fn_1_98F28_Vec *prev = &b->trail[lbl_1_bss_6EA08][j];

@@ -1151,7 +1151,12 @@ extern void fn_1_130C84(Machine *car);
 extern s32 fn_1_156218(u32 id, void *out0, void *out1, void *out2);
 extern f32 fn_1_15E1D0(u32 arg0);
 extern void *fn_1_15F618(s32 index);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_214C4(f32 *out, f32 pos, u32 state);
+#else
+extern s32 fn_1_214C4(f32 *out, s32 start, f32 x);
+#endif
 extern void fn_1_3EF14(void *arg1);
 extern s16 fn_1_3F0C8(void);
 extern u8 *fn_1_3F0D8(u32 index, f32 *value, u8 *flag);
@@ -1240,7 +1245,7 @@ extern s16 fn_1_E5430(s16 index);
 extern s16 fn_1_E5568(s16 id);
 extern int fn_1_EB0B0(void);
 extern void *fn_1_EB0D8(u32 i);
-extern void fn_80006E10(u32 arg0);
+extern void fn_80006E10(const char *path);
 extern u32 fn_80008E84(u32 arg0);
 extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void fn_8006E250(f32 *src, f32 *dst);
@@ -2114,15 +2119,15 @@ extern int fn_8007F48C(void *, unsigned long, unsigned long, struct FILE *);
 extern int sprintf(char *, const char *, ...);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern uptr fn_1_14DC4(void);
-extern u32 fn_1_17920(u32, void *, f32);
-extern u32 fn_1_214C4(f32 *out, f32 pos, u32 state);
+extern void fn_1_17920(s32 index, f32 t, void *arg1);
+extern s32 fn_1_214C4(f32 *out, s32 start, f32 x);
 extern int fn_1_45730(void *arg0, LoadResult *result);
 extern void fn_1_45850(void *);
 extern void fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u8 *fn_1_14F04(void);
 extern u8 fn_1_3F1F8(void);
 extern void fn_1_207DC(struct Sig_fn_1_207DC_A *, void *, f32);
-extern void fn_80006E10(u32);
+extern void fn_80006E10(const char *path);
 extern void fn_1_C40A0(Machine *racer);
 
 #pragma section code_type ".fzgxpool"
@@ -2226,7 +2231,7 @@ static inline void GenerateLines(s32 index) {
         }
         dest = ((EnemyLine *)((u8 *)fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48 + k))->pos;
         sublane = e->lane;
-        fn_1_17920(fn_1_214C4(&tmp2, e->unk_0, 0), 0, tmp2);
+        fn_1_17920(fn_1_214C4(&tmp2, 0, e->unk_0), tmp2, NULL);
         t = (EnemyTrack *)fn_1_14F04();
         if (sublane == 0 && t->laneCount > 1) {
             sublane = 1;
@@ -2272,7 +2277,7 @@ void fn_1_C3A0C(Machine *arg0, f32 arg1) {
         loaded = 1;
     }
     if (loaded == 0) {
-        fn_80006E10((uptr)fzgx_pool_init_lbl_1_data_3D258.v);
+        fn_80006E10((const char *)fzgx_pool_init_lbl_1_data_3D258.v);
         if (fn_1_45730(name, &res)) {
             fn_1_458A0(&res, lbl_1_bss_7AC54, 0x800, 0);
             fn_1_45850(&res);
@@ -2287,14 +2292,14 @@ void fn_1_C3A0C(Machine *arg0, f32 arg1) {
                 }
             }
         }
-        fn_80006E10((uptr)fzgx_pool_init_lbl_1_data_3D264.v);
+        fn_80006E10((const char *)fzgx_pool_init_lbl_1_data_3D264.v);
     }
 
     track = (EnemyTrack *)fn_1_14F04();
     prev = 0;
     for (i = 0; i < 512; i++) {
-        prev = fn_1_214C4(&tmp, i * lbl_1_bss_7AC88, prev);
-        fn_1_17920(prev, 0, tmp);
+        prev = fn_1_214C4(&tmp, prev, i * lbl_1_bss_7AC88);
+        fn_1_17920(prev, tmp, NULL);
         for (j = 0; j < 4; j++) {
             if (track->laneCount == 1) {
                 lane = 0;
@@ -3330,7 +3335,12 @@ void fn_1_C4ABC(Machine *car) {
     scale = 1.0f / max_speed;
     ai->prev_lateral = ai->lateral;
     ai->lateral = prog->unk_108 * scale;
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
     ai->unk_3C = fn_1_214C4(&tmp, prog->unk_100, ai->unk_3C);
+#else
+    ai->unk_3C = fn_1_214C4(&tmp, ai->unk_3C, prog->unk_100);
+#endif
     if (car->flags & 0x40000) {
         cpu_deal_slots(car, ai);
     }

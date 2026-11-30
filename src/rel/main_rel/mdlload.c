@@ -30,7 +30,7 @@ typedef struct {
 
 extern u32 lbl_801A63C0;
 extern u32 lbl_801A66A0;
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern void *lbl_801A6D00;
 extern u8 lbl_1_bss_3BC0[32];
 extern u8 lbl_1_bss_6D620[0x78];
@@ -62,8 +62,8 @@ extern void fn_800739E0(s32, s32, s32);
 extern void fn_80073E8C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void fn_800745A4(s32, s32, s32, s32, s32, s32);
 
-extern void *fn_1_45D0(void *heap, u32 size, const char *file, s32 line);
-extern void fn_1_46B4(void *heap, void *ptr, const char *file, s32 line);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern int fn_1_45730(void *name, void *file);
 extern int fn_1_458A0(void *file, void *buffer, u32 size, u32 offset);
 extern int fn_1_45850(void *file);
@@ -90,8 +90,8 @@ extern f32 fn_1_8652C(s32 mode);
 extern void fn_1_9A508(void);
 extern void fn_1_9A7A8(u32 *color);
 extern void fn_1_9AD54(void);
-extern void fn_1_9AD88(Obj_1_data_2A7E0 *obj);
-extern void *fn_1_9D260(void);
+extern void fn_1_9AD88(void);
+extern u32 fn_1_9D260(void);
 extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern f32 fn_1_A71AC(void);
 extern void fn_1_103090(void *ptr);
@@ -99,7 +99,7 @@ extern void fn_1_1030A4(void *ptr);
 extern void fn_1_1030D4(void *ptr, void *arg);
 extern void fn_1_103264(void *ptr, void *arg);
 extern void fn_1_105AB8(void *base, s32 index);
-extern void fn_1_106084(u32, int, f32, f32, f32);
+extern void fn_1_106084(u8 *base, s32 index, f32 t, f32 num, f32 den);
 extern void fn_1_1067A8(void *obj, f32 value, f32 limit);
 extern s16 camera_get_mode(void);
 extern void fn_1_D6748(void *obj, u32 *arg1, s16 arg2);
@@ -376,13 +376,13 @@ void fn_1_D3CF4(void) {
 
     obj = (uptr)lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD54();
-    t1 = fn_1_9D260();
+    t1 = (void *)(uptr)fn_1_9D260();
     count = fn_1_58C4();
     for (i = 0; i < count; i++) {
         fn_1_5948(i);
         fn_1_D42A8(obj, i);
         if (fn_1_D3E90() == 0) {
-            fn_1_106084(obj + 0x20, i, *(f32 *)(obj + 0xC040), ((f32 *)obj)[i], 30.0f);
+            fn_1_106084((u8 *)(obj + 0x20), i, *(f32 *)(obj + 0xC040), ((f32 *)obj)[i], 30.0f);
         }
         fn_1_D4FFC((u8 *)obj, i);
         fn_1_D47F0((void *)obj, i);
@@ -410,8 +410,8 @@ void fn_1_D3E08(void) {
 
     model_index = fn_1_5910();
     model = lbl_1_data_2A7E0.unk_3C;
-    fn_1_9AD88(&lbl_1_data_2A7E0);
-    update_value = fn_1_9D260();
+    fn_1_9AD88();
+    update_value = (void *)(uptr)fn_1_9D260();
 
     if (fn_1_D3E90() == 0) {
         fn_1_1067A8(&model->unk_20, ((f32 *)model)[model_index], 30.0f);

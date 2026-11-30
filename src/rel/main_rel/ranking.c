@@ -18,7 +18,15 @@ extern void fn_1_1568C4(void *);
 extern void fn_80008BA8(void *, void *, int);
 extern void fn_1_1574E0();
 extern void fn_8006B7B4();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail passes state->value (already in r3), but naming the
+ * argument renumbers this unit's literal labels */
 extern void fn_8006B870(void);
+#define RANKING_LG_CALL(v) fn_8006B870()
+#else
+extern s32 fn_8006B870(u32 value);
+#define RANKING_LG_CALL(v) fn_8006B870(v)
+#endif
 
 extern void fn_1_1568C4(void *entry);
 
@@ -1071,7 +1079,7 @@ void fn_1_1569E8(void *entry) {
         state->flags &= ~0x40;
     }
     if ((u32)(state->value + 0x10000) != 0xffff) {
-        fn_8006B870();
+        RANKING_LG_CALL(state->value);
         state->value = -1;
     }
     state->flags &= ~0x10;
@@ -1121,7 +1129,7 @@ void fn_1_156B18(void *arg) {
         state->flags &= ~64;
     }
     if ((u32)(state->value + 0x10000) != 0xffff) {
-        fn_8006B870();
+        RANKING_LG_CALL(state->value);
         state->value = -1;
     }
     state->flags &= ~0x10;

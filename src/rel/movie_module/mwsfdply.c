@@ -295,7 +295,7 @@ typedef struct fn_12_3916C_MovieModule {
     s32 field80;
     s32 field84;
     u8 pad88[0xa0];
-    s32 field128;
+    void *field128;
     u8 pad12c[0x10];
     s32 field13c;
     s32 field140;
@@ -307,7 +307,7 @@ typedef struct fn_12_3916C_MovieModule {
 
 
 
-void fn_12_3916C(fn_12_3916C_MovieModule *player, u32 arg1) {
+void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
     u8 *messages = (u8 *)&lbl_12_rodata_2480;
     void *sfd;
     s32 old;

@@ -631,7 +631,7 @@ extern const f32 lbl_1_rodata_8BA4;
 extern const f32 lbl_1_rodata_87D0;
 extern int fn_1_D66B0(void);
 extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
+extern s32 fn_1_131C08(void *arg0, f32 arg1);
 extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
 extern u8 lbl_1_rodata_8558[84];
 extern s16 fn_1_12C930(s16 arg0);
@@ -707,7 +707,7 @@ extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
 extern void fn_1_1375C0(u32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4);
 extern const f32 lbl_1_rodata_8BB8;
 extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_131B90(void);
+extern s32 fn_1_131B90(void *obj);
 extern void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3, s16 arg4, int arg5, int arg6);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
@@ -1011,7 +1011,7 @@ extern u32 lbl_1_rodata_91C0[11];
 extern const f32 lbl_1_rodata_91EC;
 extern const f32 lbl_1_rodata_91F0;
 extern struct fn_1_141A80_Copy lbl_1_rodata_9248;
-extern void fn_1_4CE48(const char *, f32);
+extern void fn_1_4CE48(f32 limit, const char *text);
 extern u32 lbl_1_bss_8E424;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
@@ -5597,7 +5597,7 @@ void fn_1_13EA9C(void) {
     fn_1_4965C(2);
     fn_1_495B0(0x40000000);
     fn_1_49590(lbl_1_rodata_85F0);
-    fn_1_4CE48(namep, lbl_1_rodata_8E7C);
+    fn_1_4CE48(lbl_1_rodata_8E7C, namep);
 
     packet = *(FontDrawPacket *)lbl_1_rodata_26F8;
     packet.x = lbl_1_rodata_8E80;
@@ -5614,7 +5614,7 @@ void fn_1_13EA9C(void) {
     fn_1_4965C(2);
     fn_1_495B0(0x40000000);
     fn_1_49590(lbl_1_rodata_85F0);
-    fn_1_4CE48(textp, lbl_1_rodata_8E88);
+    fn_1_4CE48(lbl_1_rodata_8E88, textp);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
@@ -6645,7 +6645,7 @@ void fn_1_141A80(s16 arg0) {
         s32 selection = (&lbl_801A66B4)[0];
         f32 scale = lbl_1_rodata_85F4;
         scale = scale;
-        fn_1_4CE48((const char *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108], scale);
+        fn_1_4CE48(scale, (const char *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108]);
     }
     for (i = 1; i <= loc.a[(arg0 < 0) ? 0 : ((arg0 > 110) ? 110 : arg0)]; i++) {
         fn_1_496FC((i * 18 + 300), lbl_1_rodata_8840);

@@ -43,13 +43,13 @@ extern uptr lbl_1_bss_7168C;
 extern void fn_80005E0C(void);
 extern void fn_1_A1360(void);
 extern u32 fn_1_48140(u32);
-extern u32 fn_1_A1364(u32);
+extern void fn_1_A1364(void);
 extern const f32 lbl_8_rodata_8;
 extern s32 fn_1_A66FC(s32);
 extern s32 lbl_1_bss_7180C;
 extern u32 fn_1_426C(u32);
-extern u32 fn_8_69D8(u32, u32);
-extern u32 fn_8_6C50(u32, u32);
+extern void fn_8_69D8(void);
+extern void fn_8_6C50(void);
 extern u32 fn_8_D024(void);
 extern u32 fn_8_D5F4(void);
 extern char lbl_1_bss_198[];
@@ -62,7 +62,7 @@ extern void fn_8_6594(uptr arg0);
 extern void fn_8_67B0(void);
 extern void fn_1_F4794(u16);
 extern u32 fn_1_D0790(void);
-extern u32 fn_8_8C80(u32);
+extern void fn_8_8C80(void);
 
 #include "font.h"
 #include "rel/title/data/lbl_8_data_318.h"
@@ -107,7 +107,7 @@ extern s32 fn_8_6570(void);
 extern void fn_1_14D728(void *, uptr);
 extern u32 fn_1_3F8C0(void);
 extern uptr fn_1_4630(u32, u32, void *, u32);
-extern u32 fn_80006E10(u32);
+extern void fn_80006E10(const char *);
 extern u32 fn_80008E84(u32);
 
 extern s32 fn_1_4C10(void);
@@ -117,11 +117,16 @@ extern void fn_1_A5EFC(void);
 extern u32 fn_1_46B4();
 
 extern void fn_1_3EB78();
-extern void fn_1_3ED8C(s32, s32, s32, u32, s32, u32, s32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+extern void fn_1_3ED8C(void *, s32, s32, u32, s32, u32, s32);
+#else
+extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
+#endif
 extern void fn_1_3EFF0(u32, u8);
 extern uptr fn_1_3F8C();
 extern uptr fn_1_435C();
-extern uptr fn_1_45D0();
+extern void *fn_1_45D0(int, s32, const char *, int);
 extern u32 fn_1_47F74();
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
@@ -165,9 +170,9 @@ void _prolog(void) {
     s32 t0;
     s32 t1;
     p_lbl_8_bss_0 = (struct _prolog_lbl_8_bss_0 *)&(*(struct _prolog_lbl_8_bss_0 *)&lbl_8_bss_0);
-    t0 = fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, &lbl_8_data_434, 0x2f1);
+    t0 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, (const char *)&lbl_8_data_434, 0x2f1);
     p_lbl_8_bss_0->unk_234 = t0;
-    t1 = fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, &lbl_8_data_434, 0x2f2);
+    t1 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, (const char *)&lbl_8_data_434, 0x2f2);
     p_lbl_8_bss_0->unk_238 = t1;
     fn_1_3CF0(p_lbl_8_bss_0->unk_234, 0x80);
     fn_1_3CF0(p_lbl_8_bss_0->unk_238, 0x80);
@@ -370,7 +375,7 @@ extern void fn_1_49514(TitleColor);
 extern void fn_1_49528(TitleColor);
 extern void fn_1_495C8(u8);
 extern void fn_1_4A00(s32, u8, void *);
-extern u32 fn_1_4D4C8(TitleColor, f32, f32);
+extern void fn_1_4D4C8(TitleColor, f32, f32);
 extern void fn_1_4FEC(void);
 extern f32 fn_1_52070(u32);
 extern u32 fn_1_52088(void);
@@ -7801,7 +7806,12 @@ static const fn_8_EC4_TitleEntry _prolog__fzgx_pool_fn_8_EC4_lines[4][2] = {
 };
 
 extern u8 lbl_801A66BA;
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_80007AB4(TitleColor *);
+#else
+extern void fn_80007AB4(TitleColor);
+#endif
 extern s32 fn_1_4E724(FontDrawPacket *);
 
 
@@ -7820,7 +7830,11 @@ void fn_8_EC4(void) {
     fn_1_A1360();
     {
         TitleColor color = { 0, 0, 0, 0 };
+#ifdef __MWERKS__
         fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
     }
 
     step = _prolog__fzgx_pool_lbl_8_bss_0_gap_23E_fill_240;
@@ -7969,7 +7983,7 @@ void fn_8_1304(void) {
     _prolog__lbl_8_bss_238__fzgx_offset_9 = 0;
     fn_1_A8F78();
     t1 = fn_1_48140(142);
-    fn_1_A1364(t1);
+    fn_1_A1364();
 }
 /* fzgx:end fn_8_1304 */
 
@@ -8928,7 +8942,12 @@ extern void fn_1_C34F0(void);
 extern int sprintf(char *, const char *, ...);
 extern void fn_1_4FD64(void);
 extern void fn_1_4D0A0(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_1_4D2AC(void *, fn_8_2660_f32, fn_8_2660_f32);
+#else
+extern void fn_1_4D2AC(TitleColor, f32, f32);
+#endif
 extern void OSReport(const char *, ...);
 extern fn_8_2660_s32 fn_1_F7954(void);
 extern char *strcat(char *, const char *);
@@ -9324,7 +9343,11 @@ fn_1_4AEC0(0);
 fn_1_4AEB4((0.0f));
 fn_8_23AC(&_prolog__lbl_8_bss_242__fzgx_offset_1E, (0.0200000033f));
 loc_60 = (*((_prolog__fzgx_pool_tail13C) + (0)));
+#ifdef __MWERKS__
 fn_1_4D2AC(&loc_60, (0.0300000012f), (40.0f));
+#else
+fn_1_4D2AC(*(TitleColor *)&loc_60, (0.0300000012f), (40.0f));
+#endif
 }
 break;
 case 24:
@@ -9613,7 +9636,7 @@ void fn_8_4E90(void) {
     p_lbl_8_bss_0->unk_8 = 0;
     }
     t2 = fn_1_7BA08(32, 32, 64);
-    t3 = fn_1_45D0((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, t2, &lbl_8_data_434, 3362);
+    t3 = (uptr)fn_1_45D0((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, t2, (const char *)&lbl_8_data_434, 3362);
     p_lbl_8_bss_0->unk_8 = t3;
     fn_1_7BA48(t3);
     fn_1_435C(p_lbl_8_bss_0->unk_238);
@@ -9711,7 +9734,7 @@ void fn_8_516C(void) {
     v0 = (*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
     (*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0 = (v0 + 1);
     if (p_lbl_8_bss_0->unk_23D == 0) {
-    fn_8_69D8(v0, (uptr)&(*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850));
+    fn_8_69D8();
     }
 }
 /* fzgx:end fn_8_516C */
@@ -9771,7 +9794,7 @@ void fn_8_5218(void) {
             state->resource = 0;
         }
         state->resource = (void *)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40),
-                                    &data->unk0[0x434], 0xdb5);
+                                    (const char *)&data->unk0[0x434], 0xdb5);
         fn_1_7BA48();
         fn_1_435C(state->unk238);
         state->unk288 = (void *)fn_1_3F8C(&data->unk0[0x7cdc], fn_1_7BAF8,
@@ -9873,7 +9896,7 @@ void fn_8_5514(void) {
     v0 = (*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
     (*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0 = (v0 + 1);
     if (p_lbl_8_bss_0->unk_23D == 0) {
-    fn_8_6C50(v0, (uptr)&(*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850));
+    fn_8_6C50();
     }
 }
 /* fzgx:end fn_8_5514 */
@@ -10410,10 +10433,10 @@ void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
     *(u16 *)((u8 *)&loc_8 + 0) = 7;
     *(u16 *)((u8 *)&loc_8 + 2) = 27;
     *(u16 *)((u8 *)&loc_8 + 4) = 59;
-    fn_80006E10((uptr)(p_lbl_8_data_7E50 + 3216));
+    fn_80006E10((const char *)(p_lbl_8_data_7E50 + 3216));
     fn_1_14D728(&loc_18, p_lbl_8_bss_2A8->unk_10);
     fn_1_14D728(&loc_8, p_lbl_8_bss_2A8->unk_14);
-    fn_80006E10((uptr)(p_lbl_8_data_7E50 + 3232));
+    fn_80006E10((const char *)(p_lbl_8_data_7E50 + 3232));
     fn_80008E84(t2);
 }
 /* fzgx:end fn_8_663C */
@@ -10428,7 +10451,7 @@ void fn_8_67B0(void) {
     t1 = fn_80008E84(t0);
     fn_1_48140(148);
     t3 = fn_80008E84(t1);
-    fn_8_8C80(t3);
+    fn_8_8C80();
 }
 
 extern char lbl_8_data_7E54[12];

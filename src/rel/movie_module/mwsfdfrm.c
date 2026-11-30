@@ -113,7 +113,7 @@ extern u32 fn_12_2A508(u32 arg0);
 extern char lbl_12_rodata_1180[136];
 extern void fn_12_2B1E8(Sig_fn_12_2B25C_MovieModule *, struct fn_12_33C78_Movie *);
 extern void fn_12_2A674(u32, u32, u32, void *);
-extern u32 fn_12_35670(u32, u32);
+extern void fn_12_35670(void *, u32);
 extern char lbl_12_rodata_1208[37];
 extern u8 lbl_12_rodata_1230[80];
 extern s32 fn_12_2DF28(uptr, struct Sig_fn_12_2DF28_fn_12_2DF28_Arg1 *);
@@ -124,7 +124,7 @@ extern int fn_12_32DBC(void *, u8, s32 *);
 extern int fn_12_31528(void *, u8, s32 *);
 extern void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info);
 extern void fn_12_4D4(uptr movie, s32 count, uptr *result, u32 *duration);
-extern void fn_12_35060(void *, u8 *, u32);
+extern void fn_12_35060(void *, u8 *, s32);
 extern void fn_12_3530C(void *);
 extern int fn_12_3503C(void *);
 extern void fn_12_3564C(void *, u32);
@@ -277,7 +277,7 @@ struct fn_12_33A14_Arg0 {
 void fn_12_33A14(struct fn_12_33A14_Arg0 *arg0) {
     arg0->unk_B4 = 0;
     arg0->unk_B8 = 0;
-    fn_12_35670((uptr)arg0, 0);
+    fn_12_35670(arg0, 0);
 }
 /* fzgx:end fn_12_33A14 */
 
@@ -514,9 +514,9 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
                         && (fn_12_31528((void *)entry, 0xE0, &sp10) != 0)) {
                         if (sp10 == 3) {
                             self_local->unk_b8 = 1;
-                            fn_12_35670((uptr)self_local, 1);
+                            fn_12_35670(self_local, 1);
                         } else {
-                            fn_12_35670((uptr)self_local, 0);
+                            fn_12_35670(self_local, 0);
                         }
                     }
                     fn_12_330E0((void *)entry);

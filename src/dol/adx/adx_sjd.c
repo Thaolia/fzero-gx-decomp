@@ -616,7 +616,7 @@ void fn_8004212C(AdxSjdHandle *arg0) {
 }
 
 // fn_8004216C: empty in retail (single blr).
-void fn_8004216C(void) {
+void fn_8004216C(void *sjd) {
 }
 
 void fn_80042170(AdxSjdHandle *arg0, u32 arg1) {

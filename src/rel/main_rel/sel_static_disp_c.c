@@ -1025,7 +1025,7 @@ extern uptr fn_1_8627C(s32 index);
 extern u8 lbl_1_bss_718E0[];
 extern u32 fn_1_155F7C(void);
 extern u8 lbl_1_rodata_A894[1800];
-extern void *fn_1_36AD0(s16 arg0, u32 arg1);
+extern void *fn_1_36AD0(void);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, DispEntry *out);
 extern void lbl_8006E1B0(Fn183D28Vec3 *, Fn183D28Vec3 *);
 extern s32 fn_1_54E34(void *arg0, f32 arg1);
@@ -5266,7 +5266,7 @@ void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, DispEntry *out) {
 void fn_1_14FC80(s16 arg0, uptr arg1) {
     u8 *data;
 
-    data = (u8 *)fn_1_36AD0(arg0, arg1) + arg0 * 0x81C0;
+    data = (u8 *)fn_1_36AD0() + arg0 * 0x81C0;
     fn_1_14F6F8(data[0x81A4], data[0x81AC], data[0x81B4], (DispEntry *)arg1);
 }
 /* fzgx:end fn_1_14FC80 */

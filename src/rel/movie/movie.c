@@ -161,12 +161,12 @@ extern void *fn_1_45D0(u32, u32, const char *, s32);
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, void *, const char *, s32);
 extern void fn_1_3CF0(u32, u32);
-extern u32 fn_1_3CC4(u32);
+extern void fn_1_3CC4(void);
 extern u32 fn_1_407C(u32);
 extern uptr fn_1_435C(uptr);
-extern void fn_1_41A8(u32);
+extern void fn_1_41A8(void);
 extern void fn_1_3C78(void);
-extern sptr fn_1_3F8C(const char *, void (*)(void), u32, u32);
+extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_4A00(s32, u8, u32);
 extern int fn_1_4C10(void);
 extern void fn_1_157940(void);
@@ -252,8 +252,14 @@ extern void fn_80072E20(s32, s32, s32, s32, u8, s32);
 extern void fn_800735C8(s32, s32);
 extern void fn_80073620(s32, s32);
 extern void fn_80072AB0(s32, s32, s32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_8003726C(u32, GXColorS10 *);
 extern void fn_800736C0(u32, GXColor *);
+#else
+extern void fn_8003726C(s32, GXColorS10);
+extern void fn_800736C0(s32, GXColor);
+#endif
 extern void fn_800729B0(s32, s32, s32, s32, s32);
 extern void fn_80074788(u32);
 extern void fn_80073898(u32);
@@ -397,7 +403,8 @@ void fn_5_200(void) {
 /* fzgx:begin fn_5_220 */
 void fn_5_220(void) {
     fn_1_407C(fn_1_435C(sHeap0));
-    fn_1_3CC4(fn_1_407C(fn_1_435C(sHeap2)));
+    fn_1_407C(fn_1_435C(sHeap2));
+    fn_1_3CC4();
     fn_1_407C(fn_1_435C(sHeap1));
     fn_1_407C(fn_1_435C(sHeap3));
 }
@@ -408,10 +415,14 @@ void _epilog(void) {
     fn_8006CE1C(0.0f);
     fn_1_3C78();
     fn_1_157940();
-    fn_1_41A8(fn_1_435C(sHeap0));
-    fn_1_41A8(fn_1_435C(sHeap1));
-    fn_1_41A8(fn_1_435C(sHeap2));
-    fn_1_41A8(fn_1_435C(sHeap3));
+    fn_1_435C(sHeap0);
+    fn_1_41A8();
+    fn_1_435C(sHeap1);
+    fn_1_41A8();
+    fn_1_435C(sHeap2);
+    fn_1_41A8();
+    fn_1_435C(sHeap3);
+    fn_1_41A8();
     fn_1_A0AA4();
     fn_1_47A60(8);
     fn_800068F4(sPrevMain);
@@ -1104,9 +1115,9 @@ void fn_5_169C(void) {
         VIWaitForRetrace();
     }
     fn_1_435C(sHeap2);
-    fn_1_3F8C("movie_mpeg_play_main", fn_5_20FC, 0, 1);
+    fn_1_3F8C("movie_mpeg_play_main", (void *)fn_5_20FC, 0, 1);
     fn_1_435C(sHeap3);
-    fn_1_3F8C("movie_mpeg_play_disp", fn_5_2E00, 0, 1);
+    fn_1_3F8C("movie_mpeg_play_disp", (void *)fn_5_2E00, 0, 1);
     fn_80070704(sDeflicker);
     sFadeMode = 0;
     sFade = 1.0f;
@@ -1146,9 +1157,9 @@ void fn_5_20FC(void) {
             if (sStaffRoll == 0) {
                 fn_1_1577D0(0, 0, 0.75f);
                 fn_1_435C(sHeap0);
-                fn_1_3F8C("StaffRollMain", fn_1_157820, 0, 2);
+                fn_1_3F8C("StaffRollMain", (void *)fn_1_157820, 0, 2);
                 fn_1_435C(sHeap1);
-                fn_1_3F8C("StaffRollDisp", fn_1_1578C4, 0, 2);
+                fn_1_3F8C("StaffRollDisp", (void *)fn_1_1578C4, 0, 2);
                 sStaffRoll = 1;
             }
             break;
@@ -1565,15 +1576,40 @@ void fn_5_2E00(void) {
             fn_80072AB0(3, 0, 0);
             fn_800735C8(3, 15);
             { GXColorS10 color_18 = {-111, 0, -138, 68};
-              fn_8003726C(1, &color_18); }
+#ifdef __MWERKS__
+              fn_8003726C(1, &color_18);
+#else
+              fn_8003726C(1, color_18);
+#endif
+            }
             { GXColor color_14 = {102, 0, 255, 50};
-              fn_800736C0(0, &color_14); }
+#ifdef __MWERKS__
+              fn_800736C0(0, &color_14);
+#else
+              fn_800736C0(0, color_14);
+#endif
+            }
             { GXColor color_10 = {148, 0, 148, 148};
-              fn_800736C0(1, &color_10); }
+#ifdef __MWERKS__
+              fn_800736C0(1, &color_10);
+#else
+              fn_800736C0(1, color_10);
+#endif
+            }
             { GXColor color_C = {203, 0, 5, 207};
-              fn_800736C0(2, &color_C); }
+#ifdef __MWERKS__
+              fn_800736C0(2, &color_C);
+#else
+              fn_800736C0(2, color_C);
+#endif
+            }
             { GXColor color_8 = {0, 255, 0, 0};
-              fn_800736C0(3, &color_8); }
+#ifdef __MWERKS__
+              fn_800736C0(3, &color_8);
+#else
+              fn_800736C0(3, color_8);
+#endif
+            }
             fn_800729B0(0, 0, 1, 2, 3);
             fn_800729B0(1, 0, 3, 3, 3);
             fn_800729B0(2, 0, 0, 3, 0);
@@ -1687,10 +1723,14 @@ void fn_5_3C44(void) {
         sCapture = 0;
     }
     fn_1_157940();
-    fn_1_41A8(fn_1_435C(sHeap0));
-    fn_1_41A8(fn_1_435C(sHeap1));
-    fn_1_41A8(fn_1_435C(sHeap2));
-    fn_1_41A8(fn_1_435C(sHeap3));
+    fn_1_435C(sHeap0);
+    fn_1_41A8();
+    fn_1_435C(sHeap1);
+    fn_1_41A8();
+    fn_1_435C(sHeap2);
+    fn_1_41A8();
+    fn_1_435C(sHeap3);
+    fn_1_41A8();
     fn_80070704(1);
     sMode = -2;
 }

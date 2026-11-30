@@ -301,9 +301,9 @@ typedef struct fn_12_284F8_SfdMpvFrameWork {
     int unk_F0;
     Entry unk_F4;
     u8 unk_100[0x7C0];
+    int picture_buffer_capacity;
     void *picture_buffer;
     int picture_buffer_size;
-    int unk_8C8;
 } fn_12_284F8_SfdMpvFrameWork;
 
 typedef struct SeekBuffer {
@@ -728,7 +728,7 @@ extern s32 fn_12_334FC(s32 a, s32 b, s32 c);
 extern u32 lbl_12_rodata_C54[9];
 extern u32 lbl_12_rodata_C34[8];
 extern void fn_12_2814C(s32 value, s32 index, s32 drop, s32 offset, SfdTimeCode *out);
-extern void fn_12_CA84(void *decoder, int size, void *buffer);
+extern void fn_12_CA84(void *decoder, void *buffer, int capacity);
 extern void fn_12_CA60(void *decoder, int *a, int *b);
 extern int fn_12_C2C8(void *decoder, SJ *stream);
 extern s32 fn_12_AB60(uptr arg0, uptr arg1);
@@ -765,7 +765,7 @@ extern char *fn_12_A1C4(char *text, s32 length, u32 mask);
 int fn_12_21C00(fn_12_298AC_SfdHandle *handle, int buffer_index);
 extern void fn_12_21F48(u8 *module, int index, void *movie, void *stream);
 void fn_12_21FA4(fn_12_298AC_SfdHandle *handle, int buffer_index, unsigned char **position, unsigned char **end_position);
-extern int fn_12_23F00(fn_12_29FF8_MovieModule *module);
+extern void *fn_12_23F00(fn_12_29FF8_MovieModule *module);
 extern s32 fn_12_24990();
 extern int fn_12_298AC(fn_12_298AC_SfdHandle *handle, int *active_size, int *delimiter_type);
 extern int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_type, int *processed);
@@ -780,7 +780,7 @@ extern void fn_12_D038(void);
 extern u8 lbl_12_bss_9710[73760];
 extern s32 fn_12_D0B8(s32 id, void *buf);
 extern void *memset(void *dst, int c, u32 n);
-extern u32 fn_12_2A85C(u32);
+extern int fn_12_2A85C(void *);
 
 /* fzgx:begin fn_12_267C0 */
 /* --- rel/movie_module/fn_12_267C0.c --- */
@@ -2400,7 +2400,7 @@ int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag
     work = handle->video_work;
     decoder = work->decoder;
     picture = &work->picture_info;
-    fn_12_CA84(decoder, work->picture_buffer_size, work->picture_buffer);
+    fn_12_CA84(decoder, work->picture_buffer, work->picture_buffer_capacity);
     before = ((int)fn_80057D88( (uptr)(SJ *)(stream), 0, 1));
     error = fn_12_C2C8(decoder, stream);
     consumed = ((int)fn_80057D88( (uptr)(SJ *)(stream), 0, 1)) - before;
@@ -2409,7 +2409,7 @@ int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag
     if (error != 0) {
         return error;
     }
-    fn_12_CA60(decoder, 0, &work->unk_8C8);
+    fn_12_CA60(decoder, 0, &work->picture_buffer_size);
     if (fn_12_AB60((uptr)decoder, (uptr)picture) != 0) {
         return fn_12_24A88(handle, 0xFF000F05);
     }
@@ -3015,7 +3015,7 @@ fn_12_29FF8_MovieModule *module;
     if (fn_12_21D30(module, module->field_1b3c) == 1) {
         return 0;
     }
-    if (fn_12_2D73C((u8 *)module, 0x1c) != 0 && fn_12_23F00(module) != -1) {
+    if (fn_12_2D73C((u8 *)module, 0x1c) != 0 && (sptr)fn_12_23F00(module) != -1) {
         do {
             void *v;
             if (module == 0) {
@@ -3228,7 +3228,7 @@ u32 fn_12_2A508(u32 arg0) {
     v0 = 0;
     } else {
     v0 = arg0;
-    t2 = fn_12_2A85C(v0);
+    t2 = fn_12_2A85C((void *)v0);
     v0 = t2;
     }
     return v0;

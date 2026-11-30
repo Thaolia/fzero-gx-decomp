@@ -55,10 +55,10 @@ typedef struct Fn12_A5C_0 {
     s32 field_08;
     s32 field_0C;
     u8 pad10[0x10];
-    s32 field_20;
+    void *field_20;
     u8 pad24[0x10];
     s32 field_34;
-    s32 field_38;
+    void *field_38;
 } Fn12_A5C_0;
 
 typedef struct Fn12_A5C_1 {
@@ -85,13 +85,13 @@ typedef struct Fn12_8E4_Self {
     u32 unk_14;
     u32 unk_18;
     u32 unk_1c;
-    u32 field_20;
+    void *field_20;
     u32 unk_24;
     u32 unk_28;
     u32 unk_2c;
     u32 unk_30;
     s32 field_34;
-    u32 field_38;
+    void *field_38;
 } Fn12_8E4_Self;
 
 typedef struct Fn12_8E4_Arg1 {
@@ -124,7 +124,7 @@ struct fn_12_F70_Arg0 {
     s32 unk_8;
     s32 unk_C;
     u8 pad_10[0x28];
-    u32 unk_38;
+    u32 *unk_38;
 };
 
 typedef struct SFXHandle {
@@ -277,18 +277,18 @@ extern void fn_12_3D730();
 extern void fn_12_3D734();
 extern void fn_12_3D73C();
 extern u8 lbl_12_rodata_194[248];
-extern void fn_12_3710(u32, u32, u32);
+extern void fn_12_3710(void *object, s32 index, u32 *table);
 extern void fn_12_3DBDC();
 extern void fn_12_3DCEC();
-extern void fn_12_3DBE0(Fn12_A5C_3 *, Fn12_A5C_2 *, s32);
-extern void fn_12_3A64(s32, s32, s32);
+extern void fn_12_3DBE0(Fn12_A5C_3 *, Fn12_A5C_2 *, u32 *palette);
+extern void fn_12_3A64(void *object, s32 index, u16 *table);
 extern int fn_12_3074();
 extern s32 fn_12_3630(const MovieData *movie);
 extern void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3);
 extern void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3);
 extern void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3);
-extern void fn_12_3C17C(fn_12_D88_Loc *, s32, s32, s32, s32);
-extern void fn_12_3C4A8(void *, void *, u32);
+extern void fn_12_3C17C(fn_12_D88_Loc *, u8 *, u32 *, s32, s32);
+extern void fn_12_3C4A8(void *, void *, const u32 *);
 extern void fn_12_3C8CC(void *, void *);
 extern u32 lbl_12_rodata_28C;
 extern void fn_12_F70();
@@ -296,8 +296,8 @@ extern void fn_12_3D968(void* table);
 extern u8 lbl_12_rodata_C0[212];
 extern void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2);
 extern u8 lbl_12_rodata_2BC[396];
-extern u32 fn_12_68C(u32, u32);
-extern u32 fn_12_6B8(u32, u32);
+extern void fn_12_68C(void *, u32);
+extern void fn_12_6B8(void *, u32);
 extern void fn_12_8B4(void *, void *, void *);
 extern u32 fn_12_308C(void);
 extern void fn_12_3D144(MovieMatrix *matrix, MovieSource *source);
@@ -539,7 +539,7 @@ static void fn_12_D88_fzgx_pool_primer_after(void) {
 #pragma section code_type ".text"
 #pragma force_active off
 
-static inline void cnv_to(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, s32 arg2, s32 arg3) {
+static inline void cnv_to(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, u32 *arg3) {
     fn_12_D88_Loc loc;
     s32 width;
     s32 height;
@@ -592,7 +592,7 @@ static inline void cnv_to(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, s32 arg2, 
     }
 }
 
-void fn_12_D88(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, s32 arg2, s32 arg3) {
+void fn_12_D88(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, u32 *arg3) {
     s32 mode;
 
     mode = arg1->unk_0;
@@ -712,7 +712,7 @@ s32 arg4;
     }
 
     if (arg3 == 1) {
-        u32 x = arg0->unk_38;
+        u32 *x = arg0->unk_38;
         if (flag != 1) {
             fn_12_3C4A8(&loc24, &loc8, x);
         }
@@ -815,10 +815,10 @@ void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
     v1 = *(u32 *)((u8 *)(uptr)arg1 + 72);
     v2 = ((s32)(((u32)v0 >> 31) + v0) >> 1);
     *(u32 *)((u8 *)(uptr)arg1 + 72) = ((s32)(((u32)v1 >> 31) + v1) >> 1);
-    fn_12_68C((uptr)arg1, v2);
+    fn_12_68C(arg1, v2);
     fn_12_132C( (void *)(uptr)(arg0), (void *)((uptr)arg1), (void *)(uptr)(arg2));
-    fn_12_68C((uptr)arg1, v0);
-    fn_12_6B8((uptr)arg1, v2);
+    fn_12_68C(arg1, v0);
+    fn_12_6B8(arg1, v2);
     fn_12_132C( (void *)(uptr)(arg0), (void *)((uptr)arg1), (void *)(uptr)((arg2 + (loc_C[0] << 1))));
 }
 /* fzgx:end fn_12_13D0 */

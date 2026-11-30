@@ -149,7 +149,7 @@ extern void fn_8005912C(int server_type, int id, SVMServerFunction function, voi
 extern void *memset(void *destination, int value, unsigned long size);
 extern void fn_80046758(void);
 extern void fn_80058754(void);
-extern void fn_80057D0C(void);
+extern u32 fn_80057D0C(void);
 extern void fn_800475C0(void);
 extern void fn_8004B7A0(void);
 extern void fn_800424E8(void);

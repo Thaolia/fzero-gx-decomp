@@ -129,7 +129,7 @@ extern u8 lbl_3_bss_87040[33216];
 extern u32 fn_1_4AEC0(u32 value);
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
 extern f32 lbl_8006D188(u32);
-extern void fn_1_50164(f32 width, f32 height, f32 a, f32 b, FontDrawPacket *packet);
+extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_49410(void);
 extern void fn_1_49514(u32 *);
 extern void fn_1_495C8(u8 value);
@@ -356,9 +356,9 @@ extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void fn_800737E4(void *, s32);
 extern void fn_3_F878(void);
 extern void fn_1_FD844(void *, void *);
-extern void fn_1_FD1D4(void);
-extern void fn_1_FD27C(void);
-extern void fn_1_133DBC(void* arg0);
+extern void fn_1_FD1D4(void *, void *);
+extern void fn_1_FD27C(void *, void *);
+extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_134AD4(void);
 extern int fn_3_11930(void);
 extern void fn_1_13ABA8(u32 arg0);
@@ -1317,7 +1317,7 @@ void fn_3_CE94(s16 arg3) {
                 loc_14.color[2] = 160;
                 loc_14.flags = 5;
             }
-            fn_1_50164(274.0f, 20.0f, 0.0f, 0.0f, &loc_14);
+            fn_1_50164(&loc_14, 274.0f, 20.0f, 0.0f, 0.0f);
         }
     }
     fn_1_49410();
@@ -1842,7 +1842,7 @@ void fn_3_E6F8(void) {
     if ((BIT(state->unk_C, 7) && state->unk_24 <= -15) ||
         (BIT(STATE->unk_10, 8) && BIT(state->unk_C, 7))) {
         fn_1_FD844(SRC, CTX);
-        MEM(Callback, CTX, 0x1042c) = fn_1_FD1D4;
+        MEM(Callback, CTX, 0x1042c) = (Callback)fn_1_FD1D4;
     } else {
         u8 *src;
         u8 *source_base;
@@ -1862,7 +1862,7 @@ void fn_3_E6F8(void) {
             }
         }
         fn_1_FD844(&lbl_3_bss_7EE40, CTX);
-        MEM(Callback, CTX, 0x1042c) = fn_1_FD27C;
+        MEM(Callback, CTX, 0x1042c) = (Callback)fn_1_FD27C;
     }
     fn_1_133DBC(0);
     if (!(state->unk_C & 0x01000000)) {

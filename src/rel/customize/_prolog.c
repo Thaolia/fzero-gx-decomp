@@ -106,7 +106,7 @@ extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern void fn_3_8F8(void);
 extern void fn_3_BA0(void);
-extern void fn_3_1308C(u32, u32, u32);
+extern void fn_3_1308C(uptr *, u32, u32);
 extern void fn_3_11F60(u32, u32);
 extern void fn_1_A0680(void);
 extern void fn_1_3CF0(u32, u32);
@@ -483,7 +483,7 @@ void _prolog(void) {
     _prolog__fzgx_obj_lbl_3_bss_20860[2].unk_324 = -1;
     _prolog__fzgx_obj_lbl_3_bss_20860[3].unk_324 = -1;
     fn_80008BEC(_prolog__fzgx_obj_lbl_3_bss_21960, 0, sizeof(_prolog__fzgx_obj_lbl_3_bss_21960));
-    fn_3_1308C(_prolog__lbl_3_bss_140__fzgx_offset_20700, _prolog__fzgx_obj_lbl_3_bss_2084C, _prolog__fzgx_obj_lbl_3_bss_20850);
+    fn_3_1308C((uptr *)_prolog__lbl_3_bss_140__fzgx_offset_20700, _prolog__fzgx_obj_lbl_3_bss_2084C, _prolog__fzgx_obj_lbl_3_bss_20850);
     fn_3_11F60(_prolog__fzgx_obj_lbl_3_bss_2084C, _prolog__fzgx_obj_lbl_3_bss_20850);
     for (j = 0; j < sizeof(_prolog__fzgx_obj_lbl_3_bss_241E0) / sizeof(_prolog__fzgx_obj_lbl_3_bss_241E0[0]); j++) {
         fn_1_8CED0(&_prolog__fzgx_obj_lbl_3_bss_241E0[j], fn_1_A5D88(), fn_1_A5DB0());
@@ -1035,7 +1035,7 @@ extern void fn_8006CE1C(f32 arg0);
 extern u32 lbl_3_rodata_248[6];
 extern u32 lbl_3_bss_6DD78[42];
 extern f32 fn_1_A6FE8(void);
-extern void fn_1_DCE60(void *);
+extern void fn_1_DCE60(void *, f32);
 
 extern void fn_1_80F1C(s32, void *);
 extern void fn_1_14DBCC(void *);
@@ -4804,7 +4804,7 @@ extern u32 lbl_3_rodata_248[6];
 extern u32 lbl_3_bss_6DD78[42];
 extern void fn_80008BA8(void *, void *, u32);
 extern f32 fn_1_A6FE8(void);
-extern void fn_1_DCE60(void *);
+extern void fn_1_DCE60(void *, f32);
 
 struct InitBlock {
     uptr first;
@@ -4829,8 +4829,7 @@ void fn_3_5CE4(void *arg0, void *arg1) {
         *(struct Triple *)&lbl_3_bss_6DD78[9] = *(struct Triple *)block.values;
     }
 
-    fn_1_A6FE8();
-    fn_1_DCE60(lbl_3_bss_6DD78);
+    fn_1_DCE60(lbl_3_bss_6DD78, fn_1_A6FE8());
 }
 /* fzgx:end fn_3_5CE4 */
 
@@ -8986,7 +8985,7 @@ extern void *fn_1_7F254(void *, s16);
 extern int fn_1_FD844(void *, void *);
 extern void fn_1_FE004(void);
 extern void fn_1_FDC00(void *, void *, f32);
-extern void fn_1_FDEC8(void);
+extern void fn_1_FDEC8(void *, void *);
 extern int fn_1_FD324(void *);
 
 

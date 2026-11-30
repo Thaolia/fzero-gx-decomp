@@ -30,7 +30,7 @@ extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern void fn_1_107F74(void *arg0, int arg1);
 extern u32 lbl_801A6410;
 extern u32 lbl_1_data_3F284[2];
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_469BC(void);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
 extern u32 lbl_1_bss_85288[2];
@@ -48,7 +48,7 @@ extern void fn_1_681C(u8, void *);
 extern void fn_1_6914(u8, void *);
 extern void fn_1_6990(u8, void *);
 extern f32 lbl_8006D668(void *);
-extern u32 fn_1_45D0(u32, u32, char *, s32);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_106D30(void);
 extern f32 (*lbl_801A6D00)[4];
 
@@ -167,7 +167,7 @@ extern void lbl_8006D9D8(CamEntry *);
 extern f32 lbl_8006D0B4(f32);
 extern s32 fn_1_54E34(void *, f32);
 extern s32 fn_1_9E514(f32);
-extern u32 fn_1_9E29C(u32, u32, u32);
+extern void fn_1_9E29C(s32 count, void *src, void *dst);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void fn_1_557C4(void *);
 extern void fn_1_56000(u8, u8, u8);
@@ -324,7 +324,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             for (; v47 > 0; v47--) {
                 *v48++ = loc_8;
             }
-            fn_1_9E29C(*(u32 *)((u8 *)arg0 + 104), (uptr)((u8 *)arg0 + 56), *(u32 *)((u8 *)arg0 + 120));
+            fn_1_9E29C(*(u32 *)((u8 *)arg0 + 104), (u8 *)arg0 + 56, (void *)*(uptr *)((u8 *)arg0 + 120));
             fn_1_9E598((Sig_fn_1_9E598_Node *)((u8 *)arg0 + 112));
         }
         if (*(f32 *)((u8 *)arg0 + 108) > p_lbl_1_rodata_78D0->unk_18) {
@@ -704,7 +704,7 @@ void fn_1_103F58(void *arg0) {
 extern f32 lbl_8006D0B4(f32);
 extern s32 fn_1_5910(void);
 extern s32 fn_1_9E514(f32);
-extern u32 fn_1_9E29C(u32, u32, u32);
+extern void fn_1_9E29C(s32 count, void *src, void *dst);
 extern void fn_1_556B8(void *);
 extern void fn_1_56000(u8, u8, u8);
 extern void fn_1_5621C(f32, f32, f32, f32);
@@ -902,7 +902,7 @@ void fn_1_103FCC(void *arg0) {
             v28++;
             v29++;
         }
-        fn_1_9E29C((s32)((f32 *)((u8 *)v0 + 1300))[t0], v25, *(u32 *)(v13 + 8));
+        fn_1_9E29C((s32)((f32 *)((u8 *)v0 + 1300))[t0], (void *)v25, (void *)*(uptr *)(v13 + 8));
         fn_1_9E598((Sig_fn_1_9E598_Node *)v13);
         lbl_8006D7B0();
         lbl_8006DB74(&loc_40);
@@ -2267,7 +2267,7 @@ void fn_1_10688C(void) {
         OSReport("already allocated jpeg_decode_ram!\n");
     } else {
         fn_1_106084__lbl_1_bss_85280__fzgx_offset_4 =
-            fn_1_45D0(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x847);
+            (uptr)fn_1_45D0(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x847);
     }
     size = GXGetTexBufferSize(0x80, 0x80, 6, 0, 0);
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC = size;
@@ -2313,15 +2313,15 @@ void fn_1_106B68(void) {
     }
 
     data = lbl_1_data_3F284;
-    fn_1_46B4(lbl_801A6410, data[1], (*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a5);
-    fn_1_46B4(lbl_801A6410, data[0], (*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a6);
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)data[1], (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a5);
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)data[0], (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a6);
 
     data[1] = 0;
     data[0] = 0;
-    fn_1_46B4(lbl_801A6410, base->unk_0, (*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a9);
+    fn_1_46B4(lbl_801A6410, (void *)base->unk_0, (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a9);
 
     base->unk_0 = 0;
-    fn_1_46B4(lbl_801A6410, base->unk_4, (*(u8 (*)[12])&lbl_1_data_3F34C), 0x8ab);
+    fn_1_46B4(lbl_801A6410, (void *)base->unk_4, (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8ab);
     base->unk_4 = 0;
     fn_1_469BC();
 

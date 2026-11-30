@@ -143,8 +143,11 @@ extern char *lbl_1_data_1F318[];
 
 extern void fn_1_7F954(void *, s32);
 extern void fn_1_49614(void);
-extern void fn_80071ED4(s32, f32, f32);
-extern void fn_80072014(void *);
+struct AvDispColor {
+    u8 r, g, b, a;
+};
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32);
 extern void fn_1_5634C(u32);
 extern void fn_1_12AB38(const char *);
@@ -202,8 +205,8 @@ extern void *memset(void *dst, int value, u32 size);
 extern void fn_1_7F954(void *arg0, s32 arg1);
 extern void fn_1_49614(void);
 extern const f32 lbl_1_rodata_33A8;
-extern void fn_80071ED4(s32 arg0, f32 arg1, f32 arg2);
-extern void fn_80072014(void *arg0);
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);
 
 extern void fn_1_5634C(u32 arg0);
@@ -223,8 +226,8 @@ extern void *memset(void *dst, int value, u32 size);
 extern void fn_1_7F954(void *arg0, s32 arg1);
 extern void fn_1_49614(void);
 extern const f32 lbl_1_rodata_33A8;
-extern void fn_80071ED4(s32 arg0, f32 arg1, f32 arg2);
-extern void fn_80072014(void *arg0);
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);
 
 extern const f32 lbl_1_rodata_3500;
@@ -412,8 +415,8 @@ extern void *memset(void *dst, int value, u32 size);
 extern void fn_1_7F954(void *arg0, s32 arg1);
 extern void fn_1_49614(void);
 extern const f32 lbl_1_rodata_33A8;
-extern void fn_80071ED4(s32 arg0, f32 arg1, f32 arg2);
-extern void fn_80072014(void *arg0);
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);
 
 typedef struct {
@@ -429,17 +432,15 @@ typedef struct {
 
 void fn_1_7EB0C(void) {
     LocalBytes local0;
-    LocalBytes local1;
 
     local0.unk_0 = lbl_1_bss_6D7F4.unk_C;
     local0.unk_1 = lbl_1_bss_6D7F4.unk_D;
     local0.unk_2 = lbl_1_bss_6D7F4.unk_E;
     if ((s8)lbl_1_bss_6D7F4.unk_F != 0) {
-        fn_80071ED4(((SignedByteView *)&lbl_1_bss_6D7F4)->unk_0 + 0,
-                    lbl_1_bss_6D7F4.unk_4,
-                    lbl_1_bss_6D7F4.unk_8);
-        local1 = local0;
-        fn_80072014(&local1);
+        fn_80071ED4(lbl_1_bss_6D7F4.unk_4,
+                    lbl_1_bss_6D7F4.unk_8,
+                    ((SignedByteView *)&lbl_1_bss_6D7F4)->unk_0 + 0);
+        fn_80072014(*(struct AvDispColor *)&local0);
         fn_800720B0(1);
     } else {
         fn_800720B0(0);

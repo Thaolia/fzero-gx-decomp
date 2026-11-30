@@ -82,7 +82,7 @@ extern void DCInvalidateRange(void *, u32);
 extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
 extern int fn_1_45AD4(void);
-extern u32 fn_80006D1C(void *arg0);
+extern u32 fn_80006D1C(void *arg0, void *dest, u32 size, u32 offset);
 extern void fn_1_45A58(uptr arg0);
 extern u32 lbl_1_bss_3DCE4[17];
 extern void *fn_80006DFC(void *arg);
@@ -472,7 +472,7 @@ s32 fn_1_458A0(LoadFile *file, void *dest, u32 size, u32 offset) {
         }
         return len.value;
     default:
-        return fn_80006D1C(file->file);
+        return fn_80006D1C(file->file, dest, size, offset);
     }
 }
 #pragma opt_propagation reset

@@ -26,6 +26,17 @@ extern void fn_80072A50(u32, u32, u32, u32, u32);
 
 /* === dol/fn_800725DC.c === */
 
+/* WARNING: compiler-diff device, not original code: fn_800725DC and fn_80072614 take the colour by
+   value (MWCC passes a pointer to a copy); that spelling compiles to the same code but renumbers this
+   unit's @N constant labels, which its pool map binds */
+#ifdef __MWERKS__
+#define AVDISP_COLOR_PARAM u32 *arg0
+#define AVDISP_COLOR_WORD (*arg0)
+#else
+#define AVDISP_COLOR_PARAM AvDispCacheColor color
+#define AVDISP_COLOR_WORD (*(u32 *)&color)
+#endif
+
 struct fn_800725DC_lbl_8019E250 {
     u8 pad_0[0x30];
     u32 unk_30;
@@ -34,13 +45,13 @@ struct fn_800725DC_lbl_8019E250 {
 
 /* WARNING: compiler-diff device, not original code: without opt_dead_assignments off fn_800725DC differs by 5 instructions (lis of the FIFO is hoisted above the early return in retail); GXWGFifo stores, fifo assigned first or at its declaration all give 5 */
 #pragma opt_dead_assignments off
-void fn_800725DC(u32 *arg0) {
+void fn_800725DC(AVDISP_COLOR_PARAM) {
     u32 value;
     uptr fifo;
     struct fn_800725DC_lbl_8019E250 *p;
 
     p = &(*(struct fn_800725DC_lbl_8019E250 *)lbl_8019E250);
-    value = *arg0;
+    value = AVDISP_COLOR_WORD;
     fifo = (uptr)GX_FIFO_PORT;
     if (p->unk_30 == value) {
         return;
@@ -62,13 +73,13 @@ struct fn_80072614_lbl_8019E250 {
 
 /* WARNING: compiler-diff device, not original code: without opt_dead_assignments off fn_80072614 differs by 5 instructions (same as fn_800725DC) */
 #pragma opt_dead_assignments off
-void fn_80072614(u32 *arg0) {
+void fn_80072614(AVDISP_COLOR_PARAM) {
     u32 value;
     uptr fifo;
     struct fn_80072614_lbl_8019E250 *p;
 
     p = &(*(struct fn_80072614_lbl_8019E250 *)lbl_8019E250);
-    value = *arg0;
+    value = AVDISP_COLOR_WORD;
     fifo = (uptr)GX_FIFO_PORT;
     if (p->unk_34 == value) {
         return;
@@ -1267,7 +1278,7 @@ typedef struct GlobalState_u24 {
 
 extern void GXSetLineWidth(u8, s32);
 
-void fn_800746A8(u8 value, s32 arg, u32 lab_unused0) {
+void fn_800746A8(u8 value, s32 arg) {
     if (((GlobalState_u24 *)lbl_801A6D38)->unk_09 != value || ((GlobalState_u24 *)lbl_801A6D38)->unk_0C != arg) {
         GXSetLineWidth(value, arg);
         ((GlobalState_u24 *)lbl_801A6D38)->unk_09 = value;

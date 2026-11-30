@@ -3,7 +3,7 @@
 
 struct fn_12_2FB5C_MovieModule {
     u8 pad_0x1c48[0x1c48];
-    void *field_0x1c48;
+    int field_0x1c48;
 };
 
 typedef struct Sig_fn_12_2DEF0_MovieEntry {
@@ -16,7 +16,7 @@ typedef struct fn_12_2FC98_MovieModule {
     u8 _pad[0x1c48];
     int movie_id;
 } fn_12_2FC98_MovieModule;
-extern void fn_12_21D70(struct fn_12_2FB5C_MovieModule *, void *, void *);
+extern int fn_12_21D70(struct fn_12_2FB5C_MovieModule *, int, void *);
 extern int fn_12_21DD4(void *module, int index, int value);
 extern int fn_12_2DEF0(void *, Sig_fn_12_2DEF0_MovieEntry *);
 extern void fn_12_24A88(void *, int);

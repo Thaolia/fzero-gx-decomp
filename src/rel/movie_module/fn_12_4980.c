@@ -2,15 +2,15 @@
 #include "sofdec/sfx.h"
 
 /* --- rel/movie_module/fn_12_4980.c --- */
-extern u32 fn_12_59C(u32, u32);
+extern s32 fn_12_59C(void *movie, s32 index);
 
 struct fn_12_4980_Arg0 {
     u8 pad_0[0x58];
-    u32 unk_58;
+    void *unk_58;
 };
 
 void fn_12_4980(struct fn_12_4980_Arg0 *arg0) {
-    fn_12_59C(arg0->unk_58, *(u32 *)((u8 *)arg0 + 92));
+    fn_12_59C(arg0->unk_58, *(s32 *)((u8 *)arg0 + 92));
 }
 
 /* --- rel/movie_module/fn_12_49AC.c --- */
@@ -38,11 +38,11 @@ int fn_12_49D8(MovieState *state) {
 /* --- rel/movie_module/fn_12_49EC.c --- */
 typedef struct Fn1249EC {
     u8 _pad58[0x58];
-    u32 field_58;
-    u32 field_5c;
+    u8 *field_58;
+    s32 field_5c;
 } Fn1249EC;
 
-void fn_12_49EC(Fn1249EC *self, u32 value_58, u32 value_5c) {
+void fn_12_49EC(Fn1249EC *self, u8 *value_58, s32 value_5c) {
     self->field_58 = value_58;
     self->field_5c = value_5c;
 }

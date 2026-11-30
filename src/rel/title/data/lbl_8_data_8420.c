@@ -1117,7 +1117,7 @@ extern void fn_8_9FB4(void);
 extern void fn_8_A3A4(void);
 extern void fn_8_A954(void);
 extern void fn_8_ABBC(void);
-extern void fn_8_ADF4(void);
+extern void fn_8_ADF4(u32);
 extern void fn_8_B138(void);
 extern void fn_8_B380(void);
 extern void fn_8_B840(void);
@@ -1142,7 +1142,7 @@ __declspec(section ".data") Data_lbl_8_data_95B8 lbl_8_data_95B8 __attribute__((
     fn_8_A954,
     fn_8_ABBC,
     fn_8_BAEC,
-    fn_8_ADF4,
+    (void (*)(void))fn_8_ADF4,
     fn_8_B138,
     fn_8_BC04,
     fn_8_B380,

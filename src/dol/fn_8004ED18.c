@@ -7,13 +7,13 @@ extern u32 fn_800474E4(uptr, u32);
 void fn_8004ECF4(u32 arg0, u32 arg1);
 
 /* --- dol/fn_8004ED18.c --- */
-extern u32 fn_8004ED3C(u32);
+extern void fn_8004ED3C(void *, u32);
 
 struct fn_8004ED18_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
 };
 
-void fn_8004ED18(struct fn_8004ED18_Arg0 *arg0) {
-    fn_8004ED3C(arg0->unk_C);
+void fn_8004ED18(struct fn_8004ED18_Arg0 *arg0, u32 flag) {
+    fn_8004ED3C((void *)arg0->unk_C, flag);
 }

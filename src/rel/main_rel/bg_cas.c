@@ -280,7 +280,7 @@ extern void lbl_8006D7F4(f32, f32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DB30(void);
 extern void lbl_8006DFD8(void *);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
+extern void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, s32 type);
 extern void fn_8003462C(u32, u32, u32);
 extern void lbl_8006DC20(void);
 
@@ -424,7 +424,7 @@ void fn_1_FAB40(void) {
                     lbl_8006DB30();
                     lbl_8006DFD8(matrix);
                     lbl_8006DFD8((list->matrix[i]));
-                    GXLoadTexMtxImm(lbl_801A6D00, 30, 0);
+                    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 30, 0);
                     fn_8003462C(128, 0, 4);
                     GX_FIFO_LITERAL_F32(vertices[0].x);
                     GX_FIFO_LITERAL_F32(vertices[0].y);
@@ -521,7 +521,12 @@ extern void fn_1_E594C(SplineObj *, u64);
 extern s16 fn_1_E5568(s16);
 extern u32 fn_1_DE180(SplineObj *, SplineVec *, f32);
 /* retail evaluates the float argument before the object at both call sites */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern void fn_1_E57F4(f32, SplineObj *);
+#else
+extern void fn_1_E57F4(void *base, f32 value);
+#endif
 extern void fn_1_E5988(SplineObj *, SplineVec *);
 extern void fn_1_E5A94(SplineObj *, SplineVec *);
 extern void fn_1_E57FC(SplineObj *, SplineVec *);
@@ -559,7 +564,12 @@ static inline void spline_fade_pass(void) {
             rem = limit - obj2->unk_154;
             if (rem < 30.0f) {
                 t = rem / 30.0f;
+#ifdef __MWERKS__
+                /* WARNING: compiler-diff device, not original code */
                 fn_1_E57F4(spline_clamp01(t), obj2);
+#else
+                fn_1_E57F4(obj2, spline_clamp01(t));
+#endif
             }
         }
     }
@@ -587,7 +597,12 @@ static inline void spline_spawn_loop(s16 n) {
 
             fn_1_E594C(obj3, 3);
             fn_1_E594C(obj3, 0x8000);
+#ifdef __MWERKS__
+            /* WARNING: compiler-diff device, not original code */
             fn_1_E57F4(1.0f, obj3);
+#else
+            fn_1_E57F4(obj3, 1.0f);
+#endif
             obj3->unk_154 = 0;
 
             /* position: box center offset by a random point of the box */

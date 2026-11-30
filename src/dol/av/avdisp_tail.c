@@ -84,7 +84,7 @@ extern u32 fn_80078344(u32, u32);
 extern void fn_8003458C(void);
 extern void fn_8007245C(u32);
 extern void u_gxutil_upload_some_mtx(uptr, s32);
-extern void lbl_8006DFFC(u32, u32, u32);
+extern void lbl_8006DFFC(void *, void *, void *);
 extern void GXSetCurrentMtx(s32);
 extern void fn_8007264C(s32, s32, s32, s32, s32);
 extern u32 fn_80071794(u32);
@@ -105,7 +105,7 @@ void fn_80078D60(s32 arg0);
 u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3);
 void fn_800794F0(u8 *dst, u8 *src, s32 len);
 
-u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u32 arg2) {
+void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u32 arg2) {
     uptr v0;
     u32 v1;
     uptr v2;
@@ -174,9 +174,9 @@ u32 fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u
             v2 += v12;
             v2 += v13;
         }
-        return v2;
+        return (void *)v2;
     }
-    return v7;
+    return (void *)v7;
 }
 
 void fn_80078BC4(u8 *arg0) {
@@ -211,9 +211,9 @@ void fn_80078C28(Fn80078C28Arg0 *arg0) {
 
     index = 0;
     while (index < arg0->count) {
-        lbl_8006DFFC(lbl_801A6D00,
-                     *(u32 *)((u8 *)(uptr)lbl_801A6DA4 + index * 4),
-                     lbl_801A6DA8 + index * 0x30);
+        lbl_8006DFFC((void *)lbl_801A6D00,
+                     (void *)*(u32 *)((u8 *)(uptr)lbl_801A6DA4 + index * 4),
+                     (void *)(lbl_801A6DA8 + index * 0x30));
         index++;
     }
 

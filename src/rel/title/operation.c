@@ -29,13 +29,13 @@ extern s32 lbl_801A66B4;
 extern f32 lbl_8_rodata_160[10];
 extern f32 lbl_8_rodata_198;
 extern u32 fn_1_412A0(u32);
-extern u32 fn_1_3EB78(u32, u32, u32, u32);
+extern void fn_1_3EB78(u8, u8 *, u8 *, u32 *);
 extern u32 fn_1_3ED8C(u32, u32, u32, u32, u32, u32, u32);
-extern void fn_8_663C(void);
+extern void fn_8_663C(void *);
 extern void fn_1_3EF08(u8);
 extern void fn_1_3EF8C(u8);
-extern void fn_1_3EFF0(u32, u8);
-extern void fn_1_3F02C(u32);
+extern void fn_1_3EFF0(void (*)(void *), u8);
+extern void fn_1_3F02C(void (*)(void *));
 extern f32 lbl_8006D0B4(f32);
 extern u8 lbl_8_data_9AB8[0x18];
 extern void fn_8_C9A8(s32, s32, f32);
@@ -79,7 +79,14 @@ extern s32 fn_8_CF70(void);
 extern void fn_8_D020(void);
 extern void (*lbl_1_bss_26C60)(void);
 extern u32 lbl_8_bss_2B8;
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail's argument evaluation order */
 extern f32 fn_1_9E14C(f32, s32, void *);
+#define FN_1_9E14C(count, keys, t) fn_1_9E14C(t, count, keys)
+#else
+extern f32 fn_1_9E14C(s32, void *, f32);
+#define FN_1_9E14C(count, keys, t) fn_1_9E14C(count, keys, t)
+#endif
 extern s8 fn_1_5370(s8, s32);
 extern void fn_8006CE1C(f32);
 extern void fn_1_F7870(u32);
@@ -322,9 +329,9 @@ void fn_8_6A70(void) {
         v0 = 0;
         fn_1_3EB78(v0, 0, 0, 0);
         v0 = (uptr)fn_8_663C;
-        fn_1_3EFF0(v0, 1);
+        fn_1_3EFF0((void (*)(void *))v0, 1);
         v0 = (uptr)fn_8_67F8;
-        fn_1_3F02C(v0);
+        fn_1_3F02C((void (*)(void *))v0);
         v0 = 0;
         fn_1_3EF08(v0);
         p_lbl_8_bss_2A8->unk_20 = 0;
@@ -3530,7 +3537,7 @@ extern void fn_1_F2EB8(void);
 extern void camera_init(void);
 extern void fn_1_3308(void);
 extern int fn_1_3F038(void);
-extern void fn_1_D0D68(void *);
+extern void fn_1_D0D68(s32);
 extern void fn_1_A1588(void *, u8);
 extern void fn_1_3F894(void);
 extern f32 lbl_8006D668(void *);
@@ -4128,13 +4135,13 @@ void fn_8_9B44(void) {
         if (alpha > 1.0f) {
             alpha = 1.0f;
         }
-        first = fn_1_9E14C(0.0f, lbl_8_data_95B8.unk_0, (void *)lbl_8_data_95B8.unk_4);
-        fn_1_9E14C(0.0f, lbl_8_data_95B8.unk_8, (void *)lbl_8_data_95B8.unk_C);
-        fn_1_9E14C(0.0f, lbl_8_data_95B8.unk_10, (void *)lbl_8_data_95B8.unk_14);
-        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_C = fn_1_9E14C(alpha, lbl_8_data_95B8.unk_0, (void *)lbl_8_data_95B8.unk_4);
-        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_10 = fn_1_9E14C(alpha, lbl_8_data_95B8.unk_8, (void *)lbl_8_data_95B8.unk_C);
-        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_14 = fn_1_9E14C(alpha, lbl_8_data_95B8.unk_10, (void *)lbl_8_data_95B8.unk_14);
-        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_4 = fn_1_9E14C(alpha, lbl_8_data_95B8.unk_18, (void *)lbl_8_data_95B8.unk_1C);
+        first = FN_1_9E14C(lbl_8_data_95B8.unk_0, (void *)lbl_8_data_95B8.unk_4, 0.0f);
+        FN_1_9E14C(lbl_8_data_95B8.unk_8, (void *)lbl_8_data_95B8.unk_C, 0.0f);
+        FN_1_9E14C(lbl_8_data_95B8.unk_10, (void *)lbl_8_data_95B8.unk_14, 0.0f);
+        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_C = FN_1_9E14C(lbl_8_data_95B8.unk_0, (void *)lbl_8_data_95B8.unk_4, alpha);
+        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_10 = FN_1_9E14C(lbl_8_data_95B8.unk_8, (void *)lbl_8_data_95B8.unk_C, alpha);
+        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_14 = FN_1_9E14C(lbl_8_data_95B8.unk_10, (void *)lbl_8_data_95B8.unk_14, alpha);
+        fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_4 = FN_1_9E14C(lbl_8_data_95B8.unk_18, (void *)lbl_8_data_95B8.unk_1C, alpha);
         /* the product is held, so it stays fmul + fadd */
         blend = 0.85 * (fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_C - first);
         fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C.unk_C = first + blend;
@@ -4356,14 +4363,14 @@ void fn_8_9FB4(void) {
         if (t > 1.0f) {
             t = 1.0f;
         }
-        base = fn_1_9E14C(0.0f, lbl_8_data_9270.unk_0, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_4);
-        fn_1_9E14C(0.0f, lbl_8_data_9270.unk_8, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_C);
-        fn_1_9E14C(0.0f, lbl_8_data_9270.unk_10, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_14);
-        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_C = fn_1_9E14C(t, lbl_8_data_9270.unk_0, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_4);
-        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_10 = fn_1_9E14C(t, lbl_8_data_9270.unk_8, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_C);
-        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_14 = fn_1_9E14C(t, lbl_8_data_9270.unk_10, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_14);
+        base = FN_1_9E14C(lbl_8_data_9270.unk_0, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_4, 0.0f);
+        FN_1_9E14C(lbl_8_data_9270.unk_8, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_C, 0.0f);
+        FN_1_9E14C(lbl_8_data_9270.unk_10, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_14, 0.0f);
+        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_C = FN_1_9E14C(lbl_8_data_9270.unk_0, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_4, t);
+        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_10 = FN_1_9E14C(lbl_8_data_9270.unk_8, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_C, t);
+        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_14 = FN_1_9E14C(lbl_8_data_9270.unk_10, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_14, t);
         fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_10 -= 70.0f;
-        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_4 = fn_1_9E14C(t, lbl_8_data_9270.unk_18, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_1C);
+        fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_4 = FN_1_9E14C(lbl_8_data_9270.unk_18, (CurveKey_8_9FB4 *)lbl_8_data_9270.unk_1C, t);
         d = 0.85 * (fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_C - base);
         fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84.unk_C = base + d;
     }
@@ -7961,17 +7968,17 @@ void fn_8_B380(void) {
             scale = 1.0f;
         }
         curves = ((OpCurve *)(((u8 *)fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC)));
-        base = fn_1_9E14C(0.0f, fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC[0].count, curves[0].keys);
+        base = FN_1_9E14C(fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC[0].count, curves[0].keys, 0.0f);
         curvesY = ((OpCurve *)fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC);
-        fn_1_9E14C(0.0f, curvesY[1].count, curvesY[1].keys);
+        FN_1_9E14C(curvesY[1].count, curvesY[1].keys, 0.0f);
         curvesZ = ((OpCurve *)fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC);
-        fn_1_9E14C(0.0f, curvesZ[2].count, curvesZ[2].keys);
-        t = fn_1_9E14C(scale, fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC[0].count, ((OpCurve *)fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC)[0].keys);
+        FN_1_9E14C(curvesZ[2].count, curvesZ[2].keys, 0.0f);
+        t = FN_1_9E14C(fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC[0].count, ((OpCurve *)fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_11DC)[0].keys, scale);
         logo = &fn_8_B380__fn_8_B380_lbl_8_bss_2C0__fzgx_offset_48;
         logo->unk_C = t;
-        logo->unk_10 = fn_1_9E14C(scale, curvesY[1].count, curvesY[1].keys);
-        logo->unk_14 = fn_1_9E14C(scale, curvesZ[2].count, curvesZ[2].keys);
-        logo->unk_4 = fn_1_9E14C(scale, curvesZ[3].count, curvesZ[3].keys);
+        logo->unk_10 = FN_1_9E14C(curvesY[1].count, curvesY[1].keys, scale);
+        logo->unk_14 = FN_1_9E14C(curvesZ[2].count, curvesZ[2].keys, scale);
+        logo->unk_4 = FN_1_9E14C(curvesZ[3].count, curvesZ[3].keys, scale);
         delta = 0.85 * (logo->unk_C - base);
         t = 20.0f * scale;
         logo->unk_C = base + delta;

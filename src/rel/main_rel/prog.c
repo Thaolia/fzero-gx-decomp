@@ -83,7 +83,15 @@ extern void fn_1_4AF10(const char *text);
 extern void fn_1_549F4(void *mtx, void *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void fn_1_54DCC(u8 *buf);
 extern void fn_1_A9868(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the colour goes by value (MWCC passes a pointer to a
+ * copy); that spelling renumbers this unit's literal labels */
 extern void fn_1_A9A28(int x0, int y0, int x1, int y1, ProgColor *color);
+#define PROG_COLOR_ARG(c) (&(c))
+#else
+extern void fn_1_A9A28(s16 x0, s16 y0, s16 x1, s16 y1, ProgColor color);
+#define PROG_COLOR_ARG(c) (c)
+#endif
 extern void fn_1_AA538(void);
 
 extern f32 fn_1_A6FE8(void);
@@ -470,11 +478,11 @@ void fn_1_A6E68(void) {
         fn_1_A9868();
         {
             ProgColor color = {0xFF, 0x00, 0x00, 0xFF};
-            fn_1_A9A28(0, 25, 640, 25, &color);
+            fn_1_A9A28(0, 25, 640, 25, PROG_COLOR_ARG(color));
         }
         {
             ProgColor color = {0xFF, 0x00, 0x00, 0xFF};
-            fn_1_A9A28(0, 454, 640, 454, &color);
+            fn_1_A9A28(0, 454, 640, 454, PROG_COLOR_ARG(color));
         }
         fn_1_AA538();
     }

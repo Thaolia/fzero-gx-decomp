@@ -76,7 +76,7 @@ typedef struct MovieModule {
 } MovieModule;
 
 extern int fn_12_6C78(MovieModule *);
-extern int fn_12_6D5C(int, int);
+extern int fn_12_6D5C(void *movie, s32 value);
 
 int fn_12_683C(MovieModule *module, MovieValues *result) {
     if (fn_12_6C78(module)) {

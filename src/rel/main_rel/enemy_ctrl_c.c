@@ -1002,7 +1002,7 @@ struct fn_1_D0E74_lbl_1_data_3D648 {
     u8 unk_23;
 };
 
-extern void DCInvalidateRange(void *, void *);
+extern void DCInvalidateRange(void *addr, u32 nBytes);
 extern u32 GXPeekZ(u32, u32, struct Sig_GXPeekZ_GXPeekZ_Arg2 *);
 extern void GXPokeAlphaRead(u32 arg0);
 extern void OSReport(const char *msg, ...);
@@ -1035,7 +1035,7 @@ extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
 extern int fn_1_45730(void *arg0, LoadResult *result);
 extern void fn_1_45850(void *);
-extern void fn_1_458A0(void *, void *, void *, u32);
+extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u32 fn_1_45B2C(void *);
 extern sptr fn_1_45D0();
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
@@ -1555,8 +1555,8 @@ s32 fn_1_D123C(u32 arg0) {
                              base + 0x3BC, 0xD2);
     }
     aligned = (u32 *)(((uptr)entry + 0x3F) & ~0x1F);
-    DCInvalidateRange(aligned, (void *)size);
-    fn_1_458A0(&res, aligned, (void *)size, 0);
+    DCInvalidateRange(aligned, size);
+    fn_1_458A0(&res, aligned, size, 0);
     entry[0] = aligned[0];
     entry[1] = (uptr)&aligned[1];
     entry[2] = (uptr)aligned;
@@ -1597,8 +1597,8 @@ s32 fn_1_D123C(u32 arg0) {
                              base + 0x3BC, 0x121);
     }
     aligned2 = (u32 *)((u8 *)entry2 + 0x20);
-    DCInvalidateRange(aligned2, (void *)size2);
-    fn_1_458A0(&res, aligned2, (void *)size2, 0);
+    DCInvalidateRange(aligned2, size2);
+    fn_1_458A0(&res, aligned2, size2, 0);
     fn_80071100((uptr)aligned2, (uptr)entry2, (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
     entry2[4] &= ~1;
     (*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] = (uptr)entry2;

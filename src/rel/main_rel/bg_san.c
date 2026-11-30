@@ -6,7 +6,7 @@
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
-extern void *fn_1_9D260();
+extern u32 fn_1_9D260(void);
 extern void fn_1_72648(void);
 extern void fn_1_103090(void *);
 extern void fn_1_1030A4(void *);
@@ -22,7 +22,7 @@ extern void fn_1_103264(void *, void *);
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
 extern u32 fn_1_76504(sptr, void *, s32);
-extern void fn_1_7269C(u32, s32, u32);
+extern void fn_1_7269C(u32 arg0, s32 arg1, void *arg2);
 extern void fn_1_5948(s32 index);
 extern void fn_1_D8388(void *obj);
 extern void fn_1_627C(s32 index);
@@ -38,7 +38,7 @@ extern void fn_1_D7A10(struct LigSeg *obj);
 extern void fn_1_D9224();
 extern void fn_1_D9D8C();
 extern void fn_1_DA3A0(void *state);
-extern void fn_1_E87FC(void);
+extern void fn_1_E87FC(void *obj);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 lbl_801A66A0;
 extern void fn_1_4404(void);
@@ -52,7 +52,7 @@ void fn_1_D720C(void) {
     u32 result;
 
     result = fn_1_76504(0x1d, local, 0);
-    fn_1_7269C(result, 0, lbl_801A63D0);
+    fn_1_7269C(result, 0, (void *)lbl_801A63D0);
 }
 /* fzgx:end fn_1_D720C */
 
@@ -62,7 +62,7 @@ void fn_1_D720C(void) {
 extern s32 fn_1_58C4(void);
 extern void fn_1_D79E4(void *);
 extern u8 fn_1_5300(void);
-extern void fn_1_77B80(u32);
+extern void fn_1_77B80(void *arg0);
 extern void fn_1_76BF8(void);
 
 extern void fn_1_4404(void);
@@ -90,7 +90,7 @@ void fn_1_D7274(void) {
 
     if (obj->unk_6CC != 0
         && (mode == 1 || (mode == 2 && fn_1_5300() == 1))) {
-        fn_1_77B80(obj->unk_6CC);
+        fn_1_77B80((void *)(uptr)obj->unk_6CC);
     } else {
         fn_1_76BF8();
         fn_1_72648();
@@ -143,7 +143,7 @@ void fn_1_D7274(void) {
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
 extern u32 fn_1_76504(sptr, void *, s32);
-extern void fn_1_7269C(u32, s32, u32);
+extern void fn_1_7269C(u32 arg0, s32 arg1, void *arg2);
 extern void fn_1_5948(s32 index);
 extern void fn_1_D8388(void *obj);
 extern void fn_1_627C(s32 index);
@@ -189,7 +189,7 @@ void fn_1_D74C4(void) {
     s32 i;
 
     obj = lbl_1_data_2A7E0.unk_3C;
-    arg = (Obj_1_data_2A7E0_At3C *)fn_1_9D260(&lbl_1_data_2A7E0);
+    arg = (Obj_1_data_2A7E0_At3C *)(uptr)fn_1_9D260();
     fn_1_9AD54();
     count = fn_1_58C4();
     for (i = 0; i < count; i++) {
@@ -250,7 +250,7 @@ void fn_1_D75CC(void) {
 /* fzgx:begin fn_1_D7688 */
 void fn_1_D7688(void) {
     Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
-    void *value = fn_1_9D260(&lbl_1_data_2A7E0);
+    void *value = (void *)(uptr)fn_1_9D260();
     fn_1_D8784((fn_1_D8784_LigObject *)obj);
     fn_1_D7B7C((struct LigDrawEntry *)obj);
     fn_1_D8EEC((LigContainer *)obj, value);

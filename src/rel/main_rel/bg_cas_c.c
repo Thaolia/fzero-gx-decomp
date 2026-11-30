@@ -253,7 +253,6 @@ extern CasMtx *fn_80077B14(CasObj *);
 extern void fn_1_1024F8(void);
 extern void fn_1_102750(void);
 extern void fn_1_102C08(void);
-extern void fn_800736C0(u32, void *);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 extern void lbl_8006E14C(f32);
@@ -494,6 +493,13 @@ typedef struct {
     u8 a;
 } CasColor;
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+extern void fn_800736C0(u32, void *);
+#else
+extern void fn_800736C0(s32 index, CasColor color);
+#endif
+
 
 
 #define CAS_VIEW(field) (*(f32 *)(*(uptr *)(lbl_1_data_3EFA8 + 0x40F0) + (field)))
@@ -540,7 +546,12 @@ void fn_1_FCA10(void) {
     s32 i;
     uptr obj;
 
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
     fn_800736C0(0, &color);
+#else
+    fn_800736C0(0, color);
+#endif
 
     for (i = 0; (u16)i < 4; i++) {
         j = i;

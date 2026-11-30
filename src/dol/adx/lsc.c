@@ -213,7 +213,7 @@ u32 fn_80056BE0(u32 arg0) {
     return v0;
 }
 
-u32 fn_80056C20(u32 arg0) {
+s32 fn_80056C20(uptr arg0) {
     uptr v0;
     u32 t0;
 

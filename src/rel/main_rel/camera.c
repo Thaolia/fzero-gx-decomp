@@ -74,11 +74,11 @@ extern const f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern f32 fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
+extern void fn_1_8D08(GameCameraEntry *value, f32 arg1);
 extern s32 fn_1_6514(s32 value);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern u32 lbl_8006DD14(u32, void *);
+extern void *lbl_8006DD14(void *src, void *dst);
 extern s16 fn_1_3F0C8(void);
 extern void fn_1_862D4(s32, Vec *);
 extern s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index);
@@ -115,7 +115,7 @@ extern void *lbl_1_data_3310;
 extern void fn_1_DCE60(void *);
 extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern void fn_1_DCED0(void);
+extern void fn_1_DCED0(void *camera);
 extern CameraState* camera_get_state_object(void);
 extern u32 *lbl_801A6D00;
 extern void *lbl_801A66CC;
@@ -560,11 +560,11 @@ void fn_1_6A0C(u32 value, void *output) {
         case 9:
         case 10:
             ptr = (u8 *)fn_1_681C__fzgx_obj_live_camera + 0x7c;
-            lbl_8006DD14((uptr)ptr, output);
+            lbl_8006DD14(ptr, output);
             break;
         default:
             ptr = (u8 *)fn_1_681C__fzgx_obj_game_camera_entries + (value & 0xff) * 0x1fc + 0x34;
-            lbl_8006DD14((uptr)ptr, output);
+            lbl_8006DD14(ptr, output);
             break;
         }
     }
@@ -813,7 +813,7 @@ void fn_1_6DD0(u8 index) {
     F6DD0Bss *bss = (F6DD0Bss *)&lbl_1_bss_F68;
     s8 mode;
 
-    lbl_8006DD14((uptr)((u8 *)lbl_801A6D00 + 0x30), lbl_801A66CC);
+    lbl_8006DD14((u8 *)lbl_801A6D00 + 0x30, lbl_801A66CC);
     if (bss->state == 0) {
         OSPanic(lbl_1_data_3318, 0x564, (u8 *)&lbl_1_data_35B0);
     }
@@ -1941,8 +1941,7 @@ void fn_1_8A0C(s16 index) {
 /* fzgx:begin camera_init */
 // Initialize camera state before passing the shared camera object onward.
 void camera_init(void) {
-    fn_1_A6FE8();
-    fn_1_8D08(game_camera_entries);
+    fn_1_8D08(game_camera_entries, fn_1_A6FE8());
 }
 /* fzgx:end camera_init */
 

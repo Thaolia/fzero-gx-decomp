@@ -8,7 +8,7 @@ struct fn_12_39678_Arg0 {
     s32 status;
     s32 file_type;
     u8 pad_10[0x30];
-    u32 unk_40;
+    void *unk_40;
     void *stream;
     u8 pad_48[0x29];
     s8 stopped;
@@ -24,8 +24,8 @@ struct fn_12_39678_Arg0 {
     s32 offset;
     s32 length;
     s32 end;
-    u32 unk_128;
-    u32 unk_12C;
+    void *unk_128;
+    void *unk_12C;
     u8 pad_130[0xbc];
     u8 sound[0x18];
 };
@@ -46,8 +46,8 @@ extern void fn_12_353FC(void *);
 extern s32 fn_12_2AD88(uptr);
 extern s32 fn_12_3A36C(void *);
 extern s32 fn_12_38AD0(void);
-extern s32 fn_12_2D74C(u32, s32, u32 *);
-extern s32 fn_12_2AF5C(u32, s32);
+extern s32 fn_12_2D74C(void *, s32, u32 *);
+extern s32 fn_12_2AF5C(void *, s32);
 extern void MWSST_Pause(void *, s32);
 extern void MWSST_StartSj(void *);
 extern void fn_12_35014(void *, s32, s32);
@@ -58,7 +58,7 @@ extern char *strcpy(char *, const char *);
 
 void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) {
     char *p_lbl_12_rodata_2480 = lbl_12_rodata_2480;
-    u32 v0;
+    void *v0;
     s32 v2;
     u32 loc_8;
     s32 tmp_ra3;
@@ -67,7 +67,7 @@ void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) 
     if (v0 != 0) {
         fn_12_3A888(arg0);
         arg0->status = 0;
-        if (fn_12_2B358(v0) != 0) {
+        if (fn_12_2B358((uptr)v0) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x100);
         }
@@ -91,7 +91,7 @@ void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) 
     }
     arg0->field_7c = 0;
     arg0->field_80 = 0;
-    if (fn_12_2AD88(arg0->unk_40) != 0) {
+    if (fn_12_2AD88((uptr)arg0->unk_40) != 0) {
         fn_12_38A0C(-0x137);
         MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x1a4);
     }
@@ -183,10 +183,10 @@ s32 fn_12_399B4(Fn12_399B4_Object *object) {
 /* --- rel/movie_module/fn_12_39A18.c --- */
 typedef struct Fn12_39A18_Object {
     u8 unk0[0x40];
-    u32 unk40;
+    void *unk40;
 } Fn12_39A18_Object;
 
-extern s32 fn_12_2B634(u32 value);
+extern s32 fn_12_2B634(void *module);
 extern const char lbl_12_rodata_26FC[27];
 
 s32 fn_12_39A18(Fn12_39A18_Object *object) {

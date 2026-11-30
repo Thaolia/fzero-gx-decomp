@@ -8,7 +8,7 @@ typedef u32 (*fn_80070E1C_Fn4)(u32, u32, u32, u32);
 typedef u32 (*fn_80070E1C_Fn5)(u32);
 typedef u32 (*fn_80070E1C_Fn6)(u32);
 
-extern u32 fn_80078F0C(u32, u32, u32, u32);
+extern u32 fn_80078F0C(void *, void *, u32, u32);
 extern uptr lbl_801A6D0C;
 extern uptr lbl_801A6D10;
 extern uptr lbl_801A6D14;
@@ -41,6 +41,6 @@ u32 fn_80070E1C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
         OSReport(("invalid model format<%s>\n"), arg0);
         return 0;
     }
-    fn_80078F0C(alloc, arg1, 0, (uptr)("Single Load Model"));
+    fn_80078F0C((void *)alloc, (void *)arg1, 0, (uptr)("Single Load Model"));
     return alloc;
 }

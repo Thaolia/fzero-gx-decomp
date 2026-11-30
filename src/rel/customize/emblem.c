@@ -65,13 +65,13 @@ extern u32 *lbl_1_bss_6EAD0[];
 
 extern uptr fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
-extern uptr fn_1_3F8C(const char *, void (*)(void), u32, s32);
+extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern uptr fn_1_435C(uptr);
 extern void fn_1_426C(u32);
-extern void fn_1_4A00(s32, u8, u32);
+extern void fn_1_4A00(s32, u8, void *);
 extern void fn_1_47F74(s32);
 extern void fn_1_48140(int);
-extern void fn_1_A176C(u32, u32);
+extern void fn_1_A176C(void *, s32);
 extern void fn_1_A2D84(u32);
 extern void fn_1_4CC0(void);
 extern int fn_1_B7E98(int);
@@ -99,7 +99,7 @@ extern void fn_1_4954C(f32);
 extern void fn_1_495B0(u32);
 extern void fn_1_49590(f32);
 extern void fn_1_494DC(s16);
-extern void fn_1_5233C(void);
+extern void fn_1_5233C(void *, void *);
 extern void fn_8006CE1C(f32);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_80008BA8(void *, void *, u32);
@@ -114,13 +114,19 @@ extern void fn_3_19D50(void);
 extern void fn_3_1552C(void);
 extern void fn_3_1563C(void);
 extern void fn_3_156D0(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u32 fn_3_15F44(s16);
+extern u32 fn_3_17854(s16);
+#else
+extern void fn_3_15F44(void);
+extern void fn_3_17854(void);
+#endif
 extern void fn_3_17098(void);
 extern void fn_3_170E0(void);
 extern void fn_3_177AC(EmbColor);
 extern u32 fn_3_17820(void);
 extern void fn_3_17830(void);
-extern u32 fn_3_17854(s16);
 extern u32 fn_3_BF1C(void);
 extern void fn_3_14778(u16, u16, u8, u32);
 
@@ -197,9 +203,9 @@ void fn_3_130C8(void) {
 
     fn_8006CE1C(0.0f);
     fn_1_435C(lbl_3_bss_A177C);
-    lbl_3_bss_A1788 = fn_1_3F8C("emblem_maker_calc", fn_3_13508, 0, 5);
+    lbl_3_bss_A1788 = fn_1_3F8C("emblem_maker_calc", (void *)fn_3_13508, 0, 5);
     fn_1_435C(lbl_3_bss_A1780);
-    lbl_3_bss_A178C[1] = fn_1_3F8C("emblem_maker_disp", fn_3_137AC, 0, 5);
+    lbl_3_bss_A178C[1] = fn_1_3F8C("emblem_maker_disp", (void *)fn_3_137AC, 0, 5);
     lbl_3_bss_A1778 = 0;
     lbl_3_bss_A1798 = 0;
     lbl_3_bss_A179C = 0;
@@ -210,7 +216,7 @@ void fn_3_130C8(void) {
     fn_3_14080();
     lbl_3_bss_A1784 = &lbl_3_bss_A17A0.unk_20;
     fn_1_47F74(0x86);
-    fn_1_A176C(*lbl_1_bss_6EAD0[0], 8);
+    fn_1_A176C((void *)*lbl_1_bss_6EAD0[0], 8);
     lbl_3_bss_A17A0.unk_20 = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x94);
     fn_80008BEC((void *)lbl_3_bss_A17A0.unk_20, 0, 0x2000);
     lbl_3_bss_A17A0.unk_C = 0;
@@ -291,7 +297,7 @@ void fn_3_13508(void) {
     if (lbl_3_bss_A17D0[1] != 0) return;
 
     if (lbl_3_bss_A17A0.flags & 0x40000000) {
-        fn_1_4A00(1, 15, lbl_3_bss_A1780);
+        fn_1_4A00(1, 15, (void *)lbl_3_bss_A1780);
         lbl_3_bss_A17A0.flags &= ~0x40000000;
         lbl_3_bss_A17D2 = 15;
         lbl_3_bss_A17A0.flags |= 0x20000000;
@@ -412,8 +418,13 @@ void fn_3_137AC(void) {
             }
         }
         fn_3_18960(c);
+#ifdef __MWERKS__
         fn_3_15F44(lbl_3_bss_A17A0.unk_14);
         fn_3_17854(lbl_3_bss_A17A0.unk_14);
+#else
+        fn_3_15F44();
+        fn_3_17854();
+#endif
         fn_3_BF1C();
         if (__rlwnm(lbl_3_bss_A17A0.flags, 7, 31, 31)) {
             fn_3_139F0();
@@ -448,7 +459,7 @@ void fn_3_139F0(void) {
     for (i = 0; i < 3; i++) {
         fn_1_49410();
         fn_1_495C8(0);
-        fn_1_49738(fn_1_5233C);
+        fn_1_49738((void (*)(void))fn_1_5233C);
         fn_1_49748(5.0f);
         fn_1_4955C(0.6666667f, 0.6666667f);
         fn_1_4954C(7.0f);
@@ -465,7 +476,7 @@ void fn_3_139F0(void) {
     for (i = 3; i < 9; i++) {
         fn_1_49410();
         fn_1_495C8(0);
-        fn_1_49738(fn_1_5233C);
+        fn_1_49738((void (*)(void))fn_1_5233C);
         fn_1_49748(8.0f);
         fn_1_4955C(0.6666667f, 0.6666667f);
         fn_1_495B0(0x80000000);

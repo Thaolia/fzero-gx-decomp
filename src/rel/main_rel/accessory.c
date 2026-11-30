@@ -3965,7 +3965,7 @@ extern void fn_1_3EF14(void *);
 extern s16 fn_1_3F0C8(void);
 extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
-extern void *fn_1_45D0(void *manager, int type, void *data, int code);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
 extern void fn_1_469BC(void);
@@ -16906,7 +16906,7 @@ void fn_1_1286F4(Vec3 *out) {
 
 /* fzgx:begin fn_1_128884 */
 /* VIEWS */
-#define lbl_801A6410 (*(void * *)&lbl_801A6410)
+#define lbl_801A6410 (*(int *)&lbl_801A6410)
 void fn_1_128884(void *arg0, void *arg1, int type) {
     u8 tmp1[0x44];
     u8 tmp2[0x0c];

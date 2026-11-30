@@ -3701,8 +3701,13 @@ extern u32 fn_1_9D260(void);
 extern void fn_1_9D420(void *, s32);
 extern void fn_1_9D77C(u32, u32);
 extern f32 fn_1_9E14C(u32, u32, f32);
-extern f32 fn_1_9E170(u32, u32, void *, f32);
+extern f32 fn_1_9E170(s32 count, const void *keys, s32 *cursor, f32 t);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern f32 fn_1_9E194(f32, u32, void *);
+#else
+extern f32 fn_1_9E194(s32 count, void *keys, f32 t);
+#endif
 extern u32 fn_1_A1588(void *, u32);
 extern void fn_1_A2D84(u32);
 extern void fn_1_A2DC4(u32 arg0);
@@ -3762,7 +3767,7 @@ extern void lbl_8006D1B8(s16, f32 *);
 extern void lbl_8006D1BC(s32, f32 *, f32 *);
 extern s32 lbl_8006D24C(f32, f32);
 extern s16 lbl_8006D2AC(f32);
-extern void *lbl_8006D5A4(void *, u32, void *, f32);
+extern void lbl_8006D5A4(void *a, void *b, void *out, f32 t);
 extern void lbl_8006D5F0(void *, void *, f32);
 extern f32 lbl_8006D668(void *);
 extern f32 lbl_8006D6FC(void *, void *);
@@ -5329,7 +5334,7 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
             continue;
         }
         if (v1 & 0x80000) {
-            lbl_8006D5A4(arg0, arg1, &mid, 0.5f);
+            lbl_8006D5A4(arg0, (void *)arg1, &mid, 0.5f);
             point = &mid;
         } else if (v1 & 0x40000) {
             point = (void *)arg1;
@@ -5927,17 +5932,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (uptr)(36));
         }
         if (v0->f3c != 0) {
-            a = fn_1_9E170(v0->f18, v0->f3c, slot, t);
+            a = fn_1_9E170(v0->f18, (const void *)(uptr)v0->f3c, (s32 *)(slot), t);
         } else {
             a = arg0->sxv;
         }
         if (v0->f40 != 0) {
-            b = fn_1_9E170(v0->f1c, v0->f40, slot + 4, t);
+            b = fn_1_9E170(v0->f1c, (const void *)(uptr)v0->f40, (s32 *)(slot + 4), t);
         } else {
             b = arg0->syv;
         }
         if (v0->f44 != 0) {
-            c = fn_1_9E170(v0->f20, v0->f44, slot + 8, t);
+            c = fn_1_9E170(v0->f20, (const void *)(uptr)v0->f44, (s32 *)(slot + 8), t);
         } else {
             c = arg0->szv;
         }
@@ -5945,17 +5950,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             lbl_8006E0B4(arg1[0] * a, arg1[1] * b, arg1[2] * c);
         }
         if (v0->f30 != 0) {
-            a = fn_1_9E170(v0->f0c, v0->f30, slot + 12, t);
+            a = fn_1_9E170(v0->f0c, (const void *)(uptr)v0->f30, (s32 *)(slot + 12), t);
         } else {
             a = arg0->rxv;
         }
         if (v0->f34 != 0) {
-            b = fn_1_9E170(v0->f10, v0->f34, slot + 16, t);
+            b = fn_1_9E170(v0->f10, (const void *)(uptr)v0->f34, (s32 *)(slot + 16), t);
         } else {
             b = arg0->ryv;
         }
         if (v0->f38 != 0) {
-            c = fn_1_9E170(v0->f14, v0->f38, slot + 20, t);
+            c = fn_1_9E170(v0->f14, (const void *)(uptr)v0->f38, (s32 *)(slot + 20), t);
         } else {
             c = arg0->rzv;
         }
@@ -5975,19 +5980,19 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             }
         }
         if (v0->f24 != 0) {
-            r = fn_1_9E170(v0->f00, v0->f24, slot + 24, t);
+            r = fn_1_9E170(v0->f00, (const void *)(uptr)v0->f24, (s32 *)(slot + 24), t);
         } else {
             r = arg0->fx;
         }
         arg1[0] = arg1[0] * r;
         if (v0->f28 != 0) {
-            r = fn_1_9E170(v0->f04, v0->f28, slot + 28, t);
+            r = fn_1_9E170(v0->f04, (const void *)(uptr)v0->f28, (s32 *)(slot + 28), t);
         } else {
             r = arg0->fy;
         }
         arg1[1] = arg1[1] * r;
         if (v0->f2c != 0) {
-            r = fn_1_9E170(v0->f08, v0->f2c, slot + 32, t);
+            r = fn_1_9E170(v0->f08, (const void *)(uptr)v0->f2c, (s32 *)(slot + 32), t);
         } else {
             r = arg0->fz;
         }
@@ -7485,7 +7490,12 @@ static inline void fn_1_1C0D0_project(Vec3 *a, Vec3 *b, Vec3 *pa,
 static inline s16 fn_1_1C0D0_angle(fn_1_1C0D0_Cfg *cfg, f32 at, f32 *scale, f32 span)
 {
     if (cfg->unk_40 != NULL) {
+#ifdef __MWERKS__
+        /* WARNING: compiler-diff device, not original code */
         f32 k = fn_1_9E194(at, cfg->unk_1C, cfg->unk_40);
+#else
+        f32 k = fn_1_9E194(cfg->unk_1C, cfg->unk_40, at);
+#endif
         return lbl_8006D2AC(k * (scale[1] * span / scale[0]));
     }
     return 0;
@@ -8391,7 +8401,7 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
     if (flat) {
         radius = 0.5f + (10.0f * (lbl_801A66CC->unk_1B4 / arg4->x)) * (0.1f - arg4->y / arg4->x);
         if (arg2 & 0x80000) {
-            lbl_8006D5A4(&v0_world, (uptr)&v1_world, &q, 0.5f);
+            lbl_8006D5A4(&v0_world, &v1_world, &q, 0.5f);
         } else if (arg2 & 0x40000) {
             q = v1_world;
         } else {

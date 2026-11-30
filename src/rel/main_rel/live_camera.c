@@ -399,7 +399,7 @@ extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 fn_80008E30(u32);
 extern u8 lbl_1_bss_17B4[12];
 extern char *strcpy(char *dst, const char *src);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
+extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, void *image);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
 extern void fn_1_6DD0(u8 index);
@@ -486,7 +486,7 @@ extern s32 fn_1_465D0(const char *path, s32 arg1);
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_862D4(int index, Vec3 *out);
-extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);
+extern s32 fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, s32, sptr, sptr, void *);
 extern void fn_8006E2B0(void *, Vec3 *);
 extern const f64 lbl_1_rodata_580;
 extern const f64 lbl_1_rodata_588;
@@ -3208,7 +3208,7 @@ void fn_1_11544(LiveCam *cam) {
     lbl_8006DAEC();
     sp_14 = fn_1_20A5C( (Vec3 *)(void *)(cam->unk_1c), (f32 *)(void *)(&sp_10));
     sp_24 = cam->unk_4c;
-    fn_1_15578(cam->unk_1c, (fn_1_11544_LiveCamVec *)(void *)(&sp_24), &sp_10, &sp_18, 0x40005, &sp_14, 1, 0, 0, 0);
+    fn_1_15578(cam->unk_1c, (fn_1_11544_LiveCamVec *)(void *)(&sp_24), &sp_10, &sp_18, 0x40005, &sp_14, 1, 0, 0, NULL);
     lbl_8006DB30();
 }
 
@@ -3368,7 +3368,7 @@ void fn_1_1189C(LcState *state) {
     lbl_8006DAEC();
     id = fn_1_20A5C((Vec3 *)&state->unk_1C, (f32 *)&buf10);
     target = state->unk_4C;
-    fn_1_15578(&state->unk_1C, (fn_1_11544_LiveCamVec *)&target, &buf10, buf18, 0x40005, &id, 1, 0, 0, 0);
+    fn_1_15578(&state->unk_1C, (fn_1_11544_LiveCamVec *)&target, &buf10, buf18, 0x40005, &id, 1, 0, 0, NULL);
     lbl_8006DB30();
 }
 /* fzgx:end fn_1_1189C */
@@ -3469,7 +3469,7 @@ void fn_1_11C08(fn_1_11C08_Camera *cam) {
     lbl_8006DAEC();
     id = ((u32)fn_1_20A5C( (Vec3 *)(fn_1_11C08_Vec *)(&cam->unk_1C), (f32 *)(u32 *)(&buf)));
     target = cam->unk_4C;
-    fn_1_15578( (void *)(fn_1_11C08_Vec *)(&cam->unk_1C), (fn_1_11544_LiveCamVec *)(fn_1_11C08_Vec *)(&target), (void *)(u32 *)(&buf), (void *)(fn_1_11C08_Vec *)(&hit), 0x40005, (void *)(u32 *)(&id), 1, 0, 0, 0);
+    fn_1_15578( (void *)(fn_1_11C08_Vec *)(&cam->unk_1C), (fn_1_11544_LiveCamVec *)(fn_1_11C08_Vec *)(&target), (void *)(u32 *)(&buf), (void *)(fn_1_11C08_Vec *)(&hit), 0x40005, (void *)(u32 *)(&id), 1, 0, 0, NULL);
     lbl_8006DB30();
 }
 #pragma fp_contract reset
@@ -3789,7 +3789,7 @@ void fn_1_1212C(Lc1212C *cam) {
     lbl_8006DAEC();
     handle = ((u32)fn_1_20A5C( (Vec3 *)(void *)(&cam->pos), (f32 *)(void *)(&info)));
     pos = Lc1212C_Pick(cam, &pt);
-    fn_1_15578(&cam->pos, (fn_1_11544_LiveCamVec *)(Lc1212CVec *)(&pos), &info, &out, 0x40005, &handle, 1, 0, 0, 0);
+    fn_1_15578(&cam->pos, (fn_1_11544_LiveCamVec *)(Lc1212CVec *)(&pos), &info, &out, 0x40005, &handle, 1, 0, 0, NULL);
     lbl_8006DB30();
 }
 /* fzgx:end fn_1_1212C */
@@ -4051,7 +4051,7 @@ u32 fn_1_12F78(void *arg0, u32 arg1) {
     strcpy((char *)&lbl_1_bss_3B30, (const char *)arg0);
     lbl_1_bss_3B30.unk_80 = arg1;
     lbl_1_bss_3B30.unk_84 = 0;
-    return *fn_1_1304C(&lbl_1_bss_3B30, 0);
+    return *fn_1_1304C(&lbl_1_bss_3B30, NULL);
 }
 /* fzgx:end fn_1_12F78 */
 
@@ -4073,7 +4073,7 @@ u32 fn_1_12FD4(u32 arg0, u32 arg1, u32 arg2) {
     obj->unk_0 = 0;
     obj->unk_80 = arg1;
     obj->unk_84 = 0;
-    t0 = fn_1_1304C(&lbl_1_bss_3B30, arg0);
+    t0 = fn_1_1304C(&lbl_1_bss_3B30, (void *)(uptr)arg0);
     return *t0;
 }
 /* fzgx:end fn_1_12FD4 */

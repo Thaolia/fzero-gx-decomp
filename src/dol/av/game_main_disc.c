@@ -91,9 +91,15 @@ extern u32 lbl_8015BD40[];
 extern u32 lbl_801A63F8;
 extern uptr lbl_801A6708[2];
 
-extern u32 GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 (*)[4], u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by value; declaring that renumbers this unit's @N literals (pool map) */
 extern u32 fn_800371F8(u32, void *);
-extern void fn_80071ED4(u32, f32, f32);
+#else
+typedef struct GameMainColor { u8 r, g, b, a; } GameMainColor;
+extern void fn_800371F8(s32, GameMainColor);
+#endif
+extern void fn_80071ED4(f32, f32, s32);
 extern u32 fn_80072CC4(u32, u32, u32, u32, u32);
 extern u32 fn_80072D64(u32, u32, u32, u32, u32, u32);
 extern u32 fn_80072EDC(u32, u32);
@@ -121,7 +127,7 @@ extern void fn_8003462C(s32, s32, u16);
 extern BOOL DVDReadAsyncPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, DVDCallback callback, s32 prio);
 extern u32 OSGetFontEncode(void);
 extern u32 fn_8000CEBC(OSFontHeader *, void *);
-extern void fn_8000D1F0(u8 *, void *, u32, u32, u32 *);
+extern char *fn_8000D1F0(char *, void *, s32, s32, s32 *);
 extern void DCStoreRange(void *, u32);
 extern s32 DVDGetDriveStatus(void);
 extern int strcmp(const char *, const char *);
@@ -136,8 +142,8 @@ extern u32 fn_8006FFCC(u32);
 extern void VIWaitForRetrace(void);
 extern void OSResetSystem(int, u32, int);
 extern void VISetBlack(u32);
-extern u32 strcpy(u32, u32);
-extern void fn_80006B4C(void);
+extern char *strcpy(char *, const char *);
+extern void fn_80006B4C(DVDFileInfo *, void *, s32, s32);
 
 s32 fn_80006334(u8 *arg0);
 void fn_8000659C(void);
@@ -177,9 +183,11 @@ static inline FontGlyph *find_glyph(s32 code) {
 
 void fn_80005EDC(void) {
     u32 color = lbl_801A6E98;
+#ifdef __MWERKS__
     u32 buf0;
     u32 buf1;
     u32 buf2;
+#endif
     struct Mtx44Struct mtx;
 
     fn_8007245C(8704);
@@ -196,28 +204,40 @@ void fn_80005EDC(void) {
     fn_80072CC4(0, 7, 1, 4, 2);
     fn_80072E20(0, 0, 0, 0, 1, 0);
     fn_800747D0(4, 0, 0, 0, 0, 2, 2);
+#ifdef __MWERKS__
     buf0 = color;
     fn_800371F8(1, &buf0);
+#else
+    fn_800371F8(1, *(GameMainColor *)&color);
+#endif
     fn_80074918(1, 7, 0);
     fn_800728A8(1, 4, 5, 0);
-    fn_80071ED4(0, lbl_801A6E9C, lbl_801A6EA0);
+    fn_80071ED4(lbl_801A6E9C, lbl_801A6EA0, 0);
     fn_80072864(2);
     lbl_8006D758();
-    GXLoadPosMtxImm(lbl_801A6D00[0], 0);
+    GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00[0], 0);
     C_MTXOrtho(&mtx, lbl_801A6E9C, lbl_801A6EA4, lbl_801A6E9C, lbl_801A6EA8, lbl_801A6E9C, lbl_801A6EA0);
     fn_800737E4(&mtx, 1);
     ((u8 *)&color)[0] = 255;
     ((u8 *)&color)[1] = 255;
     ((u8 *)&color)[2] = 255;
     ((u8 *)&color)[3] = 255;
+#ifdef __MWERKS__
     buf1 = color;
     fn_800371F8(1, &buf1);
+#else
+    fn_800371F8(1, *(GameMainColor *)&color);
+#endif
     ((u8 *)&color)[0] = 0;
     ((u8 *)&color)[1] = 0;
     ((u8 *)&color)[2] = 0;
     ((u8 *)&color)[3] = 0;
+#ifdef __MWERKS__
     buf2 = color;
     fn_800371F8(2, &buf2);
+#else
+    fn_800371F8(2, *(GameMainColor *)&color);
+#endif
 }
 
 void fn_800060D8(f32 x, f32 y, f32 z, u8 *str) {
@@ -293,7 +313,7 @@ u32 fn_80006354(DVDFileInfo *fileInfo, void *addr, u32 length, u32 offset) {
     return fileInfo->length;
 }
 
-void fn_800063AC(u32 arg0, u32 arg1, u32 arg2) {
+void fn_800063AC(void) {
     /* WARNING: compiler-diff device, not original code: locals struct with #define aliases is a carrier: plain locals give 27 instructions of diff in fn_800063AC and 2 in fn_8000659C (with or without opt_propagation) */
     struct {
         void *arena;
@@ -369,7 +389,7 @@ void fn_800063AC(u32 arg0, u32 arg1, u32 arg2) {
                 if (i < count) continue;
                 glyph->code = code;
                 glyph->image = OSAllocFromArenaLo(0x120, 32);
-                fn_8000D1F0(start, glyph->image, 0, 6, &width);
+                fn_8000D1F0((char *)start, glyph->image, 0, 6, (s32 *)&width);
                 DCStoreRange(glyph->image, 0x120);
                 glyph->width = width;
                 count++;
@@ -597,10 +617,10 @@ u8 fn_80006AF4(void) {
 }
 
 void fn_80006AFC(void) {
-    strcpy((uptr)&lbl_8015BD40, (uptr)&lbl_801A63F8);
+    strcpy((char *)lbl_8015BD40, (const char *)&lbl_801A63F8);
     fn_80006B30(0);
 }
 
 void fn_80006B30(void (*func)(void)) {
-    lbl_801A6708[0] = (uptr)(func != 0 ? func : fn_80006B4C);
+    lbl_801A6708[0] = (uptr)(func != 0 ? func : (void (*)(void))fn_80006B4C);
 }

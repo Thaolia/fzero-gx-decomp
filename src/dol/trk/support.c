@@ -103,19 +103,19 @@ DSError fn_8008AB20(MessageBuffer *request, MessageBufferID *reply_id, int retri
 /* --- dol/fn_8008A5AC.c --- */
 /* --- dol/fn_8008A5AC.c --- */
 // fn_8008A5AC: returns a constant.
-int fn_8008A5AC(void) {
+int fn_8008A5AC(MessageBuffer *msg) {
     return 0;
 }
 
 /* --- dol/fn_8008A5B4.c --- */
 // fn_8008A5B4: returns a constant.
-int fn_8008A5B4(void) {
+int fn_8008A5B4(MessageBuffer *msg) {
     return 0;
 }
 
 /* --- dol/fn_8008A5BC.c --- */
 /* --- dol/fn_8008A5BC.c --- */
-extern void fn_8008D398(void *arg0, u32 arg1);
+extern s32 fn_8008D398(const void *arg0, u32 arg1);
 extern void fn_8008D028(void);
 
 struct Fn8008A5BCData {
@@ -126,7 +126,7 @@ struct Fn8008A5BCData {
     u8 padding9[0x38];
 };
 
-int fn_8008A5BC(void) {
+int fn_8008A5BC(MessageBuffer *msg) {
     struct Fn8008A5BCData data;
     u32 size = 0x40;
 
@@ -150,7 +150,7 @@ typedef struct InitData {
     u8 padding1[0x3b];
 } InitData;
 
-int fn_8008A614(void) {
+int fn_8008A614(MessageBuffer *msg) {
 
 {
     InitData data;
@@ -177,7 +177,7 @@ struct fn_8008A66C_Data {
     u8 padding1[0x3b];
 };
 
-s32 fn_8008A66C(void) {
+s32 fn_8008A66C(MessageBuffer *msg) {
     struct fn_8008A66C_Data data;
     u32 value[3];
 
@@ -202,7 +202,7 @@ struct fn_8008A6E4_local {
     u8 pad_9[0x37];
 };
 
-s32 fn_8008A6E4(void) {
+s32 fn_8008A6E4(MessageBuffer *msg) {
     struct fn_8008A6E4_local local;
     u32 size = 0x40;
 

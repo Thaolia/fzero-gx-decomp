@@ -11,7 +11,7 @@ extern void fn_1_14BD94(void *);
 extern void fn_10_26424(void);
 extern u16 lbl_1_bss_9F8[5];
 extern u8 lbl_1_bss_8B3A0[0x9f];
-extern void fn_1_A2D84();
+extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);
 extern u8 lbl_1_bss_8E51D;
 extern u8 lbl_1_data_2B0D4[];
@@ -142,7 +142,7 @@ u8 fn_10_26000(void) {
     flags = lbl_1_bss_9F8[4];
     if (((flags >> 11) & 1) != 0) {
         // fzgx-allow: A1 target hardware address
-        fn_1_A2D84((void *)0xA9011100); // fzgx-allow: A2 target hardware address
+        fn_1_A2D84(0xA9011100);
         fn_10_26424();
         lbl_10_bss_55CE1 = 1;
     }
@@ -289,7 +289,7 @@ void fn_10_261E4(s32 arg0, u8 arg1) {
 void fn_10_26424(void);
 extern u16 lbl_1_bss_9F8[5];
 extern u8 lbl_1_bss_8B3A0[0x9f];
-extern void fn_1_A2D84(void *);
+extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);
 extern u8 lbl_1_bss_8E51D;
 extern u8 lbl_1_data_2B0D4[];
@@ -343,7 +343,7 @@ u8 fn_10_26434(void) {
         ((*(SelState *)&lbl_1_bss_9F8).flags12 & 1)) {
         if (lbl_10_bss_55CE2 == 1) {
             lbl_10_bss_55CE2 = 0;
-            fn_1_A2D84((void *)0xA9011300); // fzgx-allow: A2 sound ID
+            fn_1_A2D84(0xA9011300);
         }
     }
 
@@ -351,12 +351,12 @@ u8 fn_10_26434(void) {
         ((((*(SelState *)&lbl_1_bss_9F8).flags12 >> 1) & 1))) {
         if (lbl_10_bss_55CE2 == 0) {
             lbl_10_bss_55CE2 = 1;
-            fn_1_A2D84((void *)0xA9011300); // fzgx-allow: A2 sound ID
+            fn_1_A2D84(0xA9011300);
         }
     }
 
     if ((((*(SelState *)&lbl_1_bss_9F8).flags8 >> 8) & 1)) {
-        fn_1_A2D84((void *)0xA9011100); // fzgx-allow: A2 sound ID
+        fn_1_A2D84(0xA9011100);
         if (lbl_10_bss_55CE2 == 0) {
             return 1;
         }
@@ -366,7 +366,7 @@ u8 fn_10_26434(void) {
     }
 
     if ((((*(SelState *)&lbl_1_bss_9F8).flags8 >> 9) & 1)) {
-        fn_1_A2D84((void *)0xA9011000); // fzgx-allow: A2 sound ID
+        fn_1_A2D84(0xA9011000);
         return 2;
     }
 

@@ -64,7 +64,7 @@ extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, u32);
 extern int __abs(int);
 extern void *fn_1_45D0(u32, u32, const char *, u32);
-extern sptr fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_435C(uptr);
 extern void fn_1_A2D84(u32);
 extern void fn_1_46B4(u32, u32, const char *, int);
@@ -362,7 +362,7 @@ extern struct fn_8_DD64_lbl_801A63D0 lbl_801A63D0;
 
 
 typedef NameEntryRGBA Sig_fn_800081C8_Color;
-extern fn_10_23990_u32 fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, fn_10_23990_f32);
+extern u32 fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, f32);
 
 
 extern fn_10_23990_u8 * strstr(fn_10_23990_u8 *, const fn_10_23990_u8 *);
@@ -939,7 +939,7 @@ rp = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", 0xd4);
 *(MenuColor *)((u8 *)rp + 0xd) = v68;
 *(u8 *)((u8 *)rp + 0xc) = cnt;
 fn_1_435C(lbl_10_bss_55CD8->unk_8);
-fn_1_3F8C((uptr)"name_entry_fixed_letter", (uptr)fn_10_2325C, (uptr)rp, 0xb);
+fn_1_3F8C("name_entry_fixed_letter", (void *)fn_10_2325C, rp, 0xb);
 }
 if (flB != 0) {
 lbl_10_bss_55CD8->unk_20 |= ((u32)0x80000000 >> cnt);
@@ -1299,7 +1299,7 @@ static void name_entry_add_letter(u8 index, const u8 *ch, NameEntryRGBA color) {
     e->name[1] = ch[1];
     e->color = color;
     e->unk_C = index;
-    fn_1_3F8C((uptr)"name_entry_fixed_letter", (uptr)fn_10_2325C, (uptr)e, 0xB);
+    fn_1_3F8C((char *)(uptr)"name_entry_fixed_letter", (void *)(uptr)fn_10_2325C, (void *)(uptr)e, 0xB);
 }
 
 /* Gives an empty name the default name and creates its letter objects. */
@@ -1329,7 +1329,7 @@ static void name_entry_set_default_name(void) {
 }
 extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_435C(uptr);
-extern sptr fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_47F74(s32);
 extern void fn_1_411A4(u32);
 extern void fn_10_23990();
@@ -1373,7 +1373,7 @@ fn_800793D4(lbl_10_bss_55CD8, 0, 0x40);
 lbl_10_bss_55CD8->unk_4 = arg0;
 lbl_10_bss_55CD8->unk_8 = arg1;
 fn_1_435C(arg0);
-lbl_10_bss_55CD8->unk_18 = fn_1_3F8C((uptr)"name_entry_main", (uptr)fn_10_2406C, 0, 0xa);
+lbl_10_bss_55CD8->unk_18 = fn_1_3F8C("name_entry_main", (void *)fn_10_2406C, 0, 0xa);
 fn_1_47F74(0x8f);
 if (lbl_1_bss_960 != 1) {
 fn_1_47F74(0x9a);
@@ -1381,7 +1381,7 @@ fn_1_47F74(0x9e);
 fn_1_411A4(1);
 }
 fn_1_435C(arg1);
-lbl_10_bss_55CD8->unk_1C = fn_1_3F8C((uptr)"name_entry_disp_main", (uptr)fn_10_24BD0, 0, 0xa);
+lbl_10_bss_55CD8->unk_1C = fn_1_3F8C("name_entry_disp_main", (void *)fn_10_24BD0, 0, 0xa);
 if (lbl_801A66B4 == 5) {
 lbl_10_bss_55CD8->unk_3C = (uptr)lbl_10_data_68E0;
 lbl_10_bss_55CD8->unk_3B = 4;
@@ -1412,7 +1412,7 @@ n->unk_4 = 0x54;
 n->unk_8.f = (24.0f);
 break;
 }
-fn_1_3F8C((uptr)"name_entry_line", (uptr)fn_10_23990, (uptr)n, 0xb);
+fn_1_3F8C("name_entry_line", (void *)fn_10_23990, n, 0xb);
 i++;
 }
 lbl_10_bss_55CD8->unk_C = arg2;
@@ -1484,7 +1484,7 @@ typedef struct {
 
 
 
-extern fn_10_25888_s32 fn_1_14CEB8(fn_10_25888_u32);
+extern s32 fn_1_14CEB8(u8 *);
 typedef struct {
     fn_10_25888_u8 unk_0;
     fn_10_25888_u8 unk_1;
@@ -1533,7 +1533,7 @@ fn_10_25888_s32 fn_10_25888(void) {
         lbl_10_bss_55CD8->unk_0 &= ~0x20000000;
         lbl_10_bss_55CD8->unk_0 &= ~0x10000000;
         lbl_10_bss_55CD8->unk_0 |= 0x80000000;
-        if (fn_1_14CEB8((fn_10_25888_u32)lbl_10_bss_55CD8 + 0x28) != 0) {
+        if (fn_1_14CEB8((u8 *)lbl_10_bss_55CD8 + 0x28) != 0) {
             bit = 0;
             lbl_10_bss_55CD8->unk_0 |= 0x40000000;
             while (((fn_10_25888_u8 *)lbl_10_bss_55CD8)[0x28 + bit * 2] != 0) {
@@ -1580,7 +1580,7 @@ void fn_10_25BC8(void) {
 /* fzgx:begin fn_10_25CB0 */
 /* Carried from main: this function matches only with the optimizer settings below. */
 #pragma opt_loop_invariants off
-void fn_10_25CB0(u32 arg0) {
+void fn_10_25CB0(void) {
     name_entry_set_default_name();
     lbl_10_bss_55CD8->unk_0 |= 0x10000000;
 }

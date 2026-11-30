@@ -992,7 +992,7 @@ extern u32 OSGetTick(void);
 
 extern union ReplayGhost_F3BC0 *fn_1_36AD0(void);
 extern void OSReport(const char *, ...);
-extern void fn_1_154CD0(u32, u32);
+extern void fn_1_154CD0(void *data, u32 size);
 extern void fn_1_3EF14(u32 *);
 extern void fn_1_78950(void);
 extern void fn_1_7899C(void);
@@ -1157,7 +1157,7 @@ void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     fn_1_F43F0(v0, loc_8, ((ReplaySamples_F3BC0 *)lbl_1_bss_7EFD8.unk_40)->samples[v2].c, 8, (0x90000 - 16384));
     v2++;
     }
-    fn_1_154CD0((uptr)v0, ((((loc_8[0] + 7) >> 3) + 31) & ~0x1F));
+    fn_1_154CD0((void *)v0, ((((loc_8[0] + 7) >> 3) + 31) & ~0x1F));
     fn_1_7899C();
 }
 /* fzgx:end fn_1_F3BC0 */

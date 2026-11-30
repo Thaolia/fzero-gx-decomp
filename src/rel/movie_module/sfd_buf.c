@@ -786,7 +786,7 @@ struct SJ_u0 {
 };
 extern void fn_12_24970();
 extern void fn_12_24950();
-extern int fn_12_2F210(void *module, void *movie, int command, uptr value, int flags);
+extern int fn_12_2F210(void *module, int index, int command, uptr value, int flags);
 extern int fn_12_24A88(void *module, int movie);
 void fn_12_2CFEC(SfdPtsQueue *queue);
 int fn_12_2F1B4(fn_12_226D0_SfdHandle *handle, int transport_index);
@@ -917,7 +917,7 @@ typedef struct MovieRecord {
     u8 padding00[0x1144];
     int status;
     u8 padding1148[0x44];
-    void *resource;
+    int transport;
 } MovieRecord;
 
 
@@ -927,7 +927,7 @@ int fn_12_21D70(fn_12_21D70_MovieModule_u2 *module, int index, void *argument) {
     MovieRecord *entry = (MovieRecord *)((u8 *)module + index * 0x74);
 
     if (entry->status == 0) {
-        result = fn_12_2F210( (void *)(fn_12_21D70_MovieModule_u2 *)(module), entry->resource, 0xc, (uptr)(argument), 0);
+        result = fn_12_2F210( (void *)(fn_12_21D70_MovieModule_u2 *)(module), entry->transport, 0xc, (uptr)(argument), 0);
     }
 
     module->active = 1;
@@ -944,7 +944,7 @@ int fn_12_21DD4(void *module, int index, int value) {
     u8 *entry = (u8 *)module + index * 0x74;
 
     if (*(s32 *)(entry + 0x1144) == 0) {
-        return fn_12_2F210(module, *(void **)(entry + 0x118c), 0xb, value, 0);
+        return fn_12_2F210(module, *(int *)(entry + 0x118c), 0xb, value, 0);
     }
     return 0;
 }
@@ -2217,6 +2217,6 @@ void fn_12_22FB4(void) {
 /* fzgx:begin fn_12_22FB8 */
 /* --- rel/movie_module/fn_12_22FB8.c --- */
 // fn_12_22FB8: empty in retail (single blr).
-void fn_12_22FB8(void) {
+void fn_12_22FB8(int *work) {
 }
 /* fzgx:end fn_12_22FB8 */

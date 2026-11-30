@@ -386,7 +386,7 @@ extern void fn_1_55FC4(f32 scale);
 extern void fn_1_5616C(s32 index, f32 x, f32 y);
 extern void fn_80072558(void);
 extern void lbl_8006DC20(void);
-extern void lbl_8006DFE8(u32);
+extern void lbl_8006DFE8(void *mtx);
 extern void lbl_8006E0A4(u32);
 extern void lbl_8006E13C(void *);
 extern void mathutil_mtxA_rotate_z(s16 angle);
@@ -489,8 +489,8 @@ extern uptr lbl_1_bss_38460[21];
 extern u8 lbl_1_bss_384B4;
 extern void *fn_1_D3A4C(void *name);
 extern void *fn_1_D3768(void *name, void *user);
-extern uptr fn_80077D40(void);
-extern u32 fn_80077BD4();
+extern uptr fn_80077D40(void *textures);
+extern u32 fn_80077BD4(void *maps);
 extern void fn_1_13B98(s32 course, s32 initModels);
 extern void fn_1_F6A8(void);
 extern void fn_1_9AABC(int mode);
@@ -954,7 +954,7 @@ void fn_1_78EBC(void) {
             v4=0;
             while(v4 < (*v0)->unk_18) {
                 if(v4==0) lbl_8006DCA4();
-                else lbl_8006DFE8(v3+44);
+                else lbl_8006DFE8((void *)(v3+44));
                 fn_80072558();
                 v10=*(uptr **)(v1+224);
                 v11=0;
@@ -2466,8 +2466,8 @@ extern void *fn_1_D3A4C(void *);
 #ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern MapList *fn_1_D3768(void *, void *);
 #endif
-extern uptr fn_80077D40(void);
-extern u32 fn_80077BD4(void);
+extern uptr fn_80077D40(void *textures);
+extern u32 fn_80077BD4(void *maps);
 #ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern void fn_1_13B98(u32, u32);
 #endif
@@ -2591,10 +2591,10 @@ void fn_1_7ACDC(u32 course)
             sprintf((lab_t0 = texture_file), fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7D0, fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E0, course_local);
             sprintf((file), fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8, fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E0, course_local);
             state->textures = fn_1_D3A4C(texture_file);
-            state->texture_size = fn_80077D40();
+            state->texture_size = fn_80077D40(state->textures);
             tmp_call11 = fn_1_D3768(file, state->textures);
             state->maps = tmp_call11;
-            state->map_size = fn_80077BD4();
+            state->map_size = fn_80077BD4(tmp_call11);
         }
         fn_1_13B98(course_local, 1);
         fn_1_F6A8();

@@ -74,7 +74,7 @@ extern void fn_80058630(void);
 
 /* --- rel/movie_module/fn_12_24950.c --- */
 
-void fn_12_24950(void) {
+void fn_12_24950(void *work) {
     fn_8004EBB4();
 }
 /* fzgx:end fn_12_24950 */
@@ -83,7 +83,7 @@ void fn_12_24950(void) {
 
 /* --- rel/movie_module/fn_12_24970.c --- */
 
-void fn_12_24970(void) {
+void fn_12_24970(void *work) {
     fn_8004EBD4();
 }
 /* fzgx:end fn_12_24970 */
@@ -357,7 +357,7 @@ int fn_12_24C48(SfdLibraryConfig *config) {
 /* fzgx:begin fn_12_24D68 noprologue */
 /* --- rel/movie_module/fn_12_24D68.c --- */
 /* --- rel/movie_module/fn_12_24D68.c --- */
-int fn_12_24D68(int unused, int value) {
+int fn_12_24D68(const char *version, int value) {
     return value == 0x29d8;
 }
 

@@ -5,10 +5,10 @@
 #include "dol/data/ResetFunctionInfo.h"
 
 
-extern void OnReset(void);
+extern BOOL OnReset(BOOL);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_ResetFunctionInfo ResetFunctionInfo __attribute__((aligned(32))) = {
-    OnReset,
+    (void (*)(void))OnReset,
     0x0000007FU,
     0x00000000U,
     0x00000000U
