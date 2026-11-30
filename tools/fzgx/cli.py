@@ -542,6 +542,11 @@ def cmd_headers(a, p):
             print(f"{r['symbol']:22s} {r['section']:8s} size 0x{r['size']:<6X} furthest 0x{r['furthest_access']:<6X} refs={r['refs']:3d} swallows {r['n_swallowed']}: {', '.join(r['swallows'][:6])}")
         print(f"({len(rows)} under-sized globals)")
         return 0
+    if a.only:
+        err = structs.refresh_symbols(p, a.module, a.tu, [x for x in a.only.split(",") if x])
+        if err:
+            print("SELF-CHECK FAILED:\n" + err); return 1
+        print("refreshed " + a.only + "; self-check: every field offset verified under MWCC"); return 0
     if a.write:
         err = structs.write_header(p, a.module, a.tu, a.min_refs)
         if err:
@@ -788,7 +793,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("headers", help="generate include/rel/<module>/globals.h for the most-referenced globals (--symbol: one global's recovered layout; --oversize: globals whose accesses exceed the symbol size)"); s.set_defaults(fn=cmd_headers)
     s.add_argument("--module", default="main_rel"); s.add_argument("--min-refs", type=int, default=20); s.add_argument("--write", action="store_true")
     s.add_argument("--tu", help="per-file header for this TU (e.g. camera.c) instead of globals.h")
-    s.add_argument("--symbol", help="print the recovered struct layout of one global"); s.add_argument("--oversize", action="store_true")
+    s.add_argument("--only", help="comma list: regenerate just these symbols' declaration blocks in the existing header (globals.h or --tu's), keeping every other line"); s.add_argument("--symbol", help="print the recovered struct layout of one global"); s.add_argument("--oversize", action="store_true")
     s.add_argument("--merge-u64", action="store_true", help="merge adjacent 4-byte symbols retail moves as a register pair into one u64 (relink-verified)"); s.add_argument("--dry-run", action="store_true")
     s = sub.add_parser("tu-migrate", help="stitch a module's per-function units into TU files (blocks; objects generated)"); s.set_defaults(fn=cmd_tu_migrate)
     s.add_argument("--module", default="main_rel"); s.add_argument("--no-verify", action="store_true")
