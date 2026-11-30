@@ -4311,7 +4311,7 @@ extern void lbl_8006E1D8(Vec3 *, f32, f32, f32);
 extern void lbl_8006E1F0(Vec3 *, f32, f32, f32);
 extern void lbl_8006E2C0(Vec3 *, f32, f32, f32);
 extern u32 lbl_801A63C0;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern Cam892FC *lbl_801A66CC;
 extern u32 lbl_801A6CE0;

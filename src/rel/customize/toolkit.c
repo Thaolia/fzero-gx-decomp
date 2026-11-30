@@ -57,7 +57,7 @@ struct CustomizeObject {
     f32 value;
 };
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern const FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_49410(void);

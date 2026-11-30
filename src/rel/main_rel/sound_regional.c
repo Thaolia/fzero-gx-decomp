@@ -7,7 +7,7 @@
 extern void *lbl_801A6410;
 extern void fn_1_44A4(void);
 extern void *fn_80008E84(void *arg);
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
+extern uptr fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_1_46B4(u32, void *, void *, u32);
 extern s8 lbl_1_bss_6EAA6;
 extern u8 lbl_1_bss_6EAA4;
@@ -58,7 +58,7 @@ extern void fn_1_44A4(void);
 extern void *lbl_801A6410;
 extern void fn_1_44A4(void);
 extern void *fn_80008E84();
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
+extern uptr fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
 extern void fn_80065D70(int);
 
@@ -275,7 +275,7 @@ void fn_1_A31E4(void) {
 extern void *lbl_801A6410;
 extern void fn_1_44A4(void);
 extern void *fn_80008E84(void *arg);
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
+extern uptr fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_1_46B4(u32, void *, void *, u32);
 extern s8 lbl_1_bss_6EAA6;
 extern u8 lbl_1_bss_6EAA4;
@@ -326,7 +326,7 @@ extern void fn_1_44A4(void);
 extern void *lbl_801A6410;
 extern void fn_1_44A4(void);
 extern void *fn_80008E84();
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
+extern uptr fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
 extern void fn_80065D70(int);
 
@@ -621,7 +621,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
 extern void *lbl_801A6410;
 extern void fn_1_44A4(void);
 extern void *fn_80008E84(void *arg);
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
+extern uptr fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_1_46B4(u32, void *, void *, u32);
 extern s8 lbl_1_bss_6EAA6;
 extern u8 lbl_1_bss_6EAA4;
@@ -672,7 +672,7 @@ extern void fn_1_44A4(void);
 extern void *lbl_801A6410;
 extern void fn_1_44A4(void);
 extern void *fn_80008E84();
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
+extern uptr fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
 extern void fn_80065D70(int);
 
@@ -711,7 +711,7 @@ extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
 extern u8 *lbl_801A6410;
 
-extern s32 fn_1_45D0(void *, u32, const char *, u32);
+extern sptr fn_1_45D0(void *, u32, const char *, u32);
 extern s32 fn_80006B70(const char *, void *);
 extern void *fn_80006DE8(void *);
 extern u32 fn_80006D1C(void *, u32, s32, u32);

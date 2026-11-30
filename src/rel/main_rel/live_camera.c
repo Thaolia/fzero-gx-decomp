@@ -483,7 +483,7 @@ extern u8 fn_1_3F1F8(void);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_80006E10(const char *path);
 extern s32 fn_1_465D0(const char *path, s32 arg1);
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_862D4(int index, Vec3 *out);
 extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);

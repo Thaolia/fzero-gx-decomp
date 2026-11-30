@@ -4944,7 +4944,7 @@ extern void fn_1_43F4(void);
 extern u32 fn_1_44A4(void);
 extern u32 fn_1_451C(void);
 extern void fn_1_451E4(void);
-extern u32 fn_1_45D0(u32 heap, u32 size, char *file, s32 line);
+extern uptr fn_1_45D0(uptr heap, u32 size, char *file, s32 line);
 extern uptr fn_1_4630(u32 heap, u32 size, const char *file, s32 line);
 extern void fn_1_465D0(char *value, u32 flag);
 extern s32 fn_1_467F4(void);
@@ -5401,7 +5401,7 @@ extern void *lbl_801A63D0;
    to -1, fn_80008E84 = OSSetCurrentHeap). The SDK declares its __OSCurrHeap with the same qualifier. Every real use is
    the load `lis; addi; lwz 0(rX)`. */
 /* fzgx-allow: S2 the SDK's OSAlloc.c declares the current heap handle volatile */
-extern volatile u32 lbl_801A6410;
+extern volatile uptr lbl_801A6410;
 /* WARNING: compiler-diff device, not original code (the dead reads are carried from main, this spelling is a
    reconstruction that retail does not prove). game.c is the only TU with reads of the heap handle whose value is
    discarded (21 sites, each after a loading step). They are what is left of a debug call that took the handle; its body

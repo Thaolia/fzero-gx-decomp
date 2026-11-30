@@ -52,7 +52,7 @@ extern u8 lbl_1_bss_9F8[];
 extern u8 lbl_1_bss_A48[];
 extern s32 lbl_801A66B4;
 extern u32 lbl_801A66A0;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void *lbl_1_data_418D4[];
 extern const FontDrawPacket lbl_1_rodata_26F8;
 
@@ -63,7 +63,7 @@ extern size_t strlen(const char *);
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, u32);
 extern int __abs(int);
-extern void *fn_1_45D0(u32, u32, const char *, u32);
+extern void *fn_1_45D0(uptr, u32, const char *, u32);
 extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern void fn_1_435C(uptr);
 extern void fn_1_A2D84(u32);
@@ -1327,7 +1327,7 @@ static void name_entry_set_default_name(void) {
         lbl_10_bss_55CD8->unk_E = i;
     }
 }
-extern void *fn_1_45D0(u32, u32, const char *, u32);
+extern void *fn_1_45D0(uptr, u32, const char *, u32);
 extern void fn_1_435C(uptr);
 extern sptr fn_1_3F8C(u32, u32, u32, u32);
 extern void fn_1_47F74(s32);

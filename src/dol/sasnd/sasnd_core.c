@@ -77,7 +77,7 @@ extern void fn_800657F4(u8);
 extern s32 fn_80069CE4(u32, s32, s16);
 extern void fn_8006A1F8(void);
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 SndFx3 lbl_801932A8;
 SndFx3 lbl_80193308;
 SndFx2 lbl_80193368;

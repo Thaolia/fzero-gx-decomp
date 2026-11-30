@@ -76,7 +76,7 @@ void fn_10_26554(void) {
 
 extern u8 lbl_10_bss_55CDC;
 extern s16 lbl_1_bss_960;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void fn_1_435C(uptr value);
 extern void fn_1_426C(u32 value);
 extern void fn_1_A8F78(void);

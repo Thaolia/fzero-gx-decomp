@@ -91,7 +91,7 @@ extern EditObj *fn_3_14074(void);
 extern void *fn_1_45D0(void *, u32, char *, u32);
 extern void fn_80008BEC(void *, u32, u32);
 extern void fn_1_46B4(u32, u32, char *, int);
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern PadInput lbl_1_bss_9F8[4];
 extern StickInput lbl_1_bss_BF0[];

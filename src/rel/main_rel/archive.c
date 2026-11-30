@@ -283,7 +283,7 @@ extern s32 lbl_1_bss_8CA44[10];
 extern uptr fn_1_435C();
 extern s32 fn_1_45730(void *arg0, void *arg1);
 extern s32 fn_1_45B2C(void *arg0);
-extern void *fn_1_45D0(u32 arg0, u32 arg1, void *arg2, u32 arg3);
+extern void *fn_1_45D0(uptr arg0, u32 arg1, void *arg2, u32 arg3);
 extern s32 fn_1_458A0(void *arg0, void *arg1, u32 arg2, u32 arg3);
 extern s32 fn_1_45850(void *arg0);
 extern void fn_8006A9B4(void *arg0, void *arg1);

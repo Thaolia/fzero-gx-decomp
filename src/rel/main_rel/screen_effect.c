@@ -258,7 +258,7 @@ typedef struct Node {
 } Node;
 
 extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_1_727BC(u8 slot, u8 index);
 extern void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1);
@@ -345,7 +345,7 @@ extern const f32 lbl_1_rodata_31AC;
 extern const f32 lbl_1_rodata_31E8;
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 extern int fn_80008E84(int heap);
-extern s32 fn_1_45D0(u32 arg0, u32 arg1, void *arg2, u32 arg3);
+extern sptr fn_1_45D0(uptr arg0, u32 arg1, void *arg2, u32 arg3);
 extern void GXInitTexObj(Sig_GXInitTexObj_GXTexObj *obj, void *image, u16 width, u16 height, Sig_GXInitTexObj__GXTexFmt format, Sig_GXInitTexObj__GXTexWrapMode wrap_s, Sig_GXInitTexObj__GXTexWrapMode wrap_t, u8 mipmap);
 extern void GXInitTexObjLOD(Sig_GXInitTexObjLOD_GXTexObj *obj, Sig_GXInitTexObjLOD_GXTexFilter min_filter, Sig_GXInitTexObjLOD_GXTexFilter mag_filter, f32 min_lod, f32 max_lod, f32 lod_bias, Sig_GXInitTexObjLOD_GXBool bias_clamp, Sig_GXInitTexObjLOD_GXBool edge_lod, Sig_GXInitTexObjLOD_GXAnisotropy max_aniso);
 extern const f32 lbl_1_rodata_31A0;

@@ -5,7 +5,7 @@
 #undef lbl_1_bss_8CA40
 extern u8 lbl_1_bss_8CA40[];
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u8 fn_1_B7C00(void);
 extern s32 fn_1_B7CD4(void);
 extern s32 fn_1_B7C5C(void);
@@ -16,7 +16,7 @@ extern u32 lbl_1_bss_8CA6C[1605];
 extern void fn_1_1324C4(void *arg0);
 extern void fn_1_132774(void *arg0);
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void OSReport(const char* format, ...);
 
 extern u8 lbl_1_data_41930[0x10];
@@ -75,7 +75,7 @@ typedef struct {
     uptr unk_18;
 } Fn131390MemcardState;
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u8 lbl_1_data_40EA4[0x54];
 extern u8 lbl_1_data_40F0C[0x22];
 
@@ -178,14 +178,14 @@ void fn_1_131558(void) {
 /* fzgx:end fn_1_131558 */
 
 /* fzgx:begin fn_1_131620 */
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void OSReport(const char* format, ...);
 extern u32 lbl_1_bss_8CA6C[1605];
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void OSReport(const char* format, ...);
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void OSReport(const char*, ...);
 
 typedef struct {
@@ -277,7 +277,7 @@ u32 fn_1_1317B4(void) {
 /* fzgx:end fn_1_1317B4 */
 
 /* fzgx:begin fn_1_1317C4 */
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 
 
 extern s32 fn_1_B7E98(s32 arg0);
@@ -1022,11 +1022,11 @@ void fn_1_1324C4(void *arg0) {
 /* fzgx:begin fn_1_132774 */
 #include "font.h"
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void OSReport(const char* format, ...);
 extern u32 lbl_1_bss_8CA6C[1605];
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void OSReport(const char* format, ...);
 
 

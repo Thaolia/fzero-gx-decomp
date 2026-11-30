@@ -66,13 +66,13 @@ typedef struct {
 extern s16 lbl_1_bss_960;
 extern s32 lbl_801A66B4;
 extern u32 lbl_801A66A0;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u8 lbl_1_rodata_26F8[];
 extern u32 lbl_1_bss_9F8;
 extern u8 lbl_1_bss_A48[];
 extern uptr lbl_1_data_418D4[];
 
-extern void *fn_1_45D0(u32, u32, const char *, u32);
+extern void *fn_1_45D0(uptr, u32, const char *, u32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern sptr fn_1_3F8C(const char *, u32, u32, u32);
 extern void fn_1_435C(uptr);

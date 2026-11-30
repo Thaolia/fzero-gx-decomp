@@ -3,7 +3,7 @@
 extern void fn_800211E0(uptr, u32);
 extern void fn_800211EC(uptr, u32);
 extern u32 fn_800090A4(u32);
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u32 fn_80024DF0(void *);
 extern u32 fn_80024378(void *);
 extern s32 fn_800253F0(void *);

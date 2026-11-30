@@ -676,7 +676,7 @@ extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, 
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
 extern void fn_1_137364();
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u8 fn_1_B7C00(void);
 extern u8 fn_1_B7CD4(void);
 extern u32 fn_1_B7C5C(void);
@@ -1166,7 +1166,7 @@ extern const f32 lbl_1_rodata_8BBC;
 extern void fn_1_13A9B8();
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
-extern s32 fn_1_45D0();
+extern sptr fn_1_45D0();
 extern void fn_1_FC414(void *arg0, void *arg1);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_1_7F3AC();

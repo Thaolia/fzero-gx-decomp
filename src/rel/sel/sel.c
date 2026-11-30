@@ -124,7 +124,7 @@ extern SelADXT *lbl_1_bss_6EAD0;
 extern void *lbl_1_bss_7167C;
 extern void *lbl_1_bss_71680;
 extern void *lbl_1_bss_71684;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 
 extern s32 fn_1_152970(s16 *, s16 *, s16, u32, SelCell *, s16, s16);
 extern s32 fn_1_45730(const char *, SelArcInfo *);
@@ -134,7 +134,7 @@ extern void fn_1_45850(SelArcInfo *);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_A0680(void);
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern u32 fn_1_45D0(u32, u32, const char *, u32);
+extern uptr fn_1_45D0(uptr, u32, const char *, u32);
 extern void fn_1_46B4(u32, void *, const char *, int);
 extern uptr fn_1_7BA08(u16, u16, u16);
 extern void fn_1_7BA48(void *);

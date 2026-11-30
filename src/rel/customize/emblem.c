@@ -55,7 +55,7 @@ typedef struct PadStatus {
     u16 unk_12;
 } PadStatus;
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern u16 lbl_1_bss_96A;
 /* lbl_1_bss_9F8: table of 0x14-byte entries with a u16 flag word at +8 */
@@ -63,7 +63,7 @@ extern PadStatus lbl_1_bss_9F8[];
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern u32 *lbl_1_bss_6EAD0[];
 
-extern u32 fn_1_45D0(u32, u32, const char *, s32);
+extern uptr fn_1_45D0(uptr, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern uptr fn_1_3F8C(const char *, void (*)(void), u32, s32);
 extern uptr fn_1_435C(uptr);

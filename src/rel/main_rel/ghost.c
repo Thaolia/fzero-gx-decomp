@@ -505,7 +505,7 @@ extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
 extern void fn_1_9C724(void);
 extern void fn_1_DD890(void *);
 extern void fn_1_9CC40(void);
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern uptr fn_1_4630();
 extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);

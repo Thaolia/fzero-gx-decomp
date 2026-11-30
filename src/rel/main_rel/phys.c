@@ -288,7 +288,7 @@ extern void fn_1_E87A4(f64, f64);
 extern const f32 lbl_1_rodata_6994;
 extern f32 lbl_1_rodata_6998[13];
 extern u8 lbl_1_bss_9C;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern void fn_1_8D1C8(void *object, void *callback, int arg);

@@ -64,7 +64,7 @@ AvDispEntry8 lbl_8019E250__fzgx_offset_38[16];
 u8 lbl_8019E308[0xD00];
 
 extern AvDispGXData *gx;
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u32 lbl_8019E210[];
 extern AvDispColor lbl_801A7920;
 extern AvDispColor lbl_801A7448;

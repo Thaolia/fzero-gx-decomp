@@ -3,7 +3,7 @@
 
 
 /* --- dol/fn_80079FA8.c --- */
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern char lbl_80094E48[54];
 extern void OSReport(const char *, ...);
 extern char lbl_80094E80[57];

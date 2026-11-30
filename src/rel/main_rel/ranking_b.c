@@ -2,7 +2,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
 extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_451C(void);
@@ -31,7 +31,7 @@ extern void fn_1_9AD54(void);
 
 extern void fn_1_1568C4(void *entry);
 
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
 extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_1569E8(void *entry);
@@ -154,7 +154,7 @@ void fn_1_157940(void) {
 /* fzgx:begin fn_1_157950 */
 #include "font.h"
 
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
 extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_451C(void);
@@ -183,7 +183,7 @@ extern void fn_1_9AD54(void);
 
 extern void fn_1_1568C4(void *entry);
 
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
 extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_1569E8(void *entry);
@@ -343,7 +343,7 @@ void fn_1_157950(void) {
 /* fzgx:begin fn_1_157FC8 */
 #include "font.h"
 
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
 extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_451C(void);
@@ -372,7 +372,7 @@ extern void fn_1_9AD54(void);
 
 extern void fn_1_1568C4(void *entry);
 
-extern u32 lbl_801A6410[];
+extern uptr lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
 extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
 extern void fn_1_1569E8(void *entry);

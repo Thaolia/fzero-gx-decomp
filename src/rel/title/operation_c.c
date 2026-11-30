@@ -4,7 +4,7 @@
 #include "font.h"
 extern u16 lbl_1_bss_9F8[];
 extern u8 lbl_1_rodata_26F8[0x58];
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern const u8 lbl_8_rodata_408[0x8];
 extern u32 lbl_8_rodata_C24;
@@ -1669,7 +1669,7 @@ typedef struct {
     f32 unk_8;
 } Node;
 
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern s16 lbl_1_bss_960;
 extern s32 lbl_801A66B4;
 const u8 lbl_8_rodata_408[8] = {0x89,0x70,0x90,0x94,0x00,0x00,0x00,0x00};

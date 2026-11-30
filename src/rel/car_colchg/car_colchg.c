@@ -102,13 +102,13 @@ extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);
 extern void (*lbl_1_bss_71688)(void);
 extern void (*lbl_1_bss_7168C)(void);
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern ColorEntry *lbl_1_data_1FB6C[];
 extern const PanelTemplate lbl_1_rodata_26F8;
 
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern u32 fn_1_45D0(u32, u32, const char *, s32);
+extern uptr fn_1_45D0(uptr, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern uptr fn_1_7BA08(u32, u32, u32);
 extern void fn_1_7BA48(u32);

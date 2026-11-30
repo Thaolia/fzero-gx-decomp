@@ -387,7 +387,7 @@ extern void lbl_8006E0A4(u32);
 extern void lbl_8006E13C(void *);
 extern void mathutil_mtxA_rotate_z(s16 angle);
 extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
+extern uptr lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_1_727BC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern void fn_1_76A94(void *arg0, u32 arg1);
