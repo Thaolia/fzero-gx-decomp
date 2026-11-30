@@ -23,16 +23,16 @@ void GXSetTevOp(GXTevStageID stage, GXTevMode mode) {
     tevReg = gx->tevc[stage];
     tevReg = (*color & ~0xFF000000) | (tevReg & 0xFF000000);
     do {
-        GXWGFifo.u8 = (u8)(0x61);
-        GXWGFifo.u32 = (u32)(tevReg);
+        GX_WRITE_U8((u8)(0x61));
+        GX_WRITE_U32((u32)(tevReg));
         ;
     } while (0);
     gx->tevc[stage] = tevReg;
     tevReg = gx->teva[stage];
     tevReg = (*alpha & ~0xFF00000F) | (tevReg & 0xFF00000F);
     do {
-        GXWGFifo.u8 = (u8)(0x61);
-        GXWGFifo.u32 = (u32)(tevReg);
+        GX_WRITE_U8((u8)(0x61));
+        GX_WRITE_U32((u32)(tevReg));
         ;
     } while (0);
     gx->teva[stage] = tevReg;
@@ -171,8 +171,8 @@ void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel) {
         (*reg) = (*reg & ~(((1 << ((27 - 23 + 1))) - 1) << (31 - (23) - ((27 - 23 + 1)) + 1))) |
                  ((int)(sel) << (31 - (23) - ((27 - 23 + 1)) + 1));
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (*reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((*reg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -187,8 +187,8 @@ void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel) {
         (*reg) = (*reg & ~(((1 << ((22 - 18 + 1))) - 1) << (31 - (18) - ((22 - 18 + 1)) + 1))) |
                  ((int)(sel) << (31 - (18) - ((22 - 18 + 1)) + 1));
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (*reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((*reg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -199,8 +199,8 @@ void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel rasSel, GXTevSwapSel texS
              ((int)(rasSel) << (31 - (30) - ((31 - 30 + 1)) + 1));
     (*reg) = (*reg & ~(((1 << ((29 - 28 + 1))) - 1) << (31 - (28) - ((29 - 28 + 1)) + 1))) |
              ((int)(texSel) << (31 - (28) - ((29 - 28 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (*reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((*reg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -213,16 +213,16 @@ void GXSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan red, GXTevColorCha
              ((int)(red) << (31 - (30) - ((31 - 30 + 1)) + 1));
     (*reg) = (*reg & ~(((1 << ((29 - 28 + 1))) - 1) << (31 - (28) - ((29 - 28 + 1)) + 1))) |
              ((int)(green) << (31 - (28) - ((29 - 28 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (*reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((*reg));
     ;
     reg = &gx->tevKsel[(table << 1) + 1];
     (*reg) = (*reg & ~(((1 << ((31 - 30 + 1))) - 1) << (31 - (30) - ((31 - 30 + 1)) + 1))) |
              ((int)(blue) << (31 - (30) - ((31 - 30 + 1)) + 1));
     (*reg) = (*reg & ~(((1 << ((29 - 28 + 1))) - 1) << (31 - (28) - ((29 - 28 + 1)) + 1))) |
              ((int)(alpha) << (31 - (28) - ((29 - 28 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (*reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((*reg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -239,8 +239,8 @@ void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op, GXCompare comp1, 
             ((int)(comp1) << (31 - (10) - ((12 - 10 + 1)) + 1));
     (reg) = (reg & ~(((1 << ((9 - 8 + 1))) - 1) << (31 - (8) - ((9 - 8 + 1)) + 1))) |
             ((int)(op) << (31 - (8) - ((9 - 8 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((reg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -275,11 +275,11 @@ void GXSetZTexture(GXZTexOp op, GXTexFmt format, u32 bias) {
              ((int)(op) << (31 - (28) - ((29 - 28 + 1)) + 1));
     (val2) = (val2 & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
              ((int)(0xF5) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (val1);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((val1));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (val2);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((val2));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -325,8 +325,8 @@ void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXCha
                  ((int)(((map != GX_TEXMAP_NULL) && !(map & 0x100)))
                   << (31 - (25) - ((25 - 25 + 1)) + 1));
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (*reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((*reg));
     ;
     gx->bpSentNot = ((GXBool)0);
     gx->dirtyState |= 1;

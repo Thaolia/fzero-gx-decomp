@@ -29,8 +29,8 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexF
               ((int)(addPrev) << (31 - (11) - (1) + 1));
     (field) = (field & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) |
               ((int)(tevStage + 0x10) << (31 - (0) - (8) + 1));
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = field;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(field);
     gx->bpSentNot = 0;
 }
 
@@ -71,8 +71,8 @@ void fn_80036AC4(GXIndTexMtxID mtx_id, const f32 offset[2][3], s8 scale_exp) {
     SET_REG_FIELD(reg, 11, 11, mtx[1]);
     SET_REG_FIELD(reg, 2, 22, scale_exp & 3);
     SET_REG_FIELD(reg, 8, 24, id * 3 + 6);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = reg;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(reg);
 
     mtx[2] = (s32)(1024.0f * offset[0][1]) & 0x7FF;
     mtx[3] = (s32)(1024.0f * offset[1][1]) & 0x7FF;
@@ -81,8 +81,8 @@ void fn_80036AC4(GXIndTexMtxID mtx_id, const f32 offset[2][3], s8 scale_exp) {
     SET_REG_FIELD(reg, 11, 11, mtx[3]);
     SET_REG_FIELD(reg, 2, 22, (scale_exp >> 2) & 3);
     SET_REG_FIELD(reg, 8, 24, id * 3 + 7);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = reg;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(reg);
 
     mtx[4] = (s32)(1024.0f * offset[0][2]) & 0x7FF;
     mtx[5] = (s32)(1024.0f * offset[1][2]) & 0x7FF;
@@ -91,8 +91,8 @@ void fn_80036AC4(GXIndTexMtxID mtx_id, const f32 offset[2][3], s8 scale_exp) {
     SET_REG_FIELD(reg, 11, 11, mtx[5]);
     SET_REG_FIELD(reg, 2, 22, (scale_exp >> 4) & 3);
     SET_REG_FIELD(reg, 8, 24, id * 3 + 8);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = reg;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(reg);
 
     gx->bpSentNot = 0;
 }
@@ -108,8 +108,8 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
                                ((int)(scaleT) << (31 - (24) - (4) + 1));
         (data->IndTexScale0) = (data->IndTexScale0 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) |
                                ((int)(0x25) << (31 - (0) - (8) + 1));
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.s32 = data->IndTexScale0;
+        GX_WRITE_U8(0x61);
+        GX_WRITE_S32(data->IndTexScale0);
         break;
     case GX_INDTEXSTAGE1:
         data = gx;
@@ -119,8 +119,8 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
                                ((int)(scaleT) << (31 - (16) - (4) + 1));
         (data->IndTexScale0) = (data->IndTexScale0 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) |
                                ((int)(0x25) << (31 - (0) - (8) + 1));
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.s32 = data->IndTexScale0;
+        GX_WRITE_U8(0x61);
+        GX_WRITE_S32(data->IndTexScale0);
         break;
     case GX_INDTEXSTAGE2:
         data = gx;
@@ -130,8 +130,8 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
                                ((int)(scaleT) << (31 - (24) - (4) + 1));
         (data->IndTexScale1) = (data->IndTexScale1 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) |
                                ((int)(0x26) << (31 - (0) - (8) + 1));
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.s32 = data->IndTexScale1;
+        GX_WRITE_U8(0x61);
+        GX_WRITE_S32(data->IndTexScale1);
         break;
     case GX_INDTEXSTAGE3:
         data = gx;
@@ -141,8 +141,8 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
                                ((int)(scaleT) << (31 - (16) - (4) + 1));
         (data->IndTexScale1) = (data->IndTexScale1 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) |
                                ((int)(0x26) << (31 - (0) - (8) + 1));
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.s32 = data->IndTexScale1;
+        GX_WRITE_U8(0x61);
+        GX_WRITE_S32(data->IndTexScale1);
         break;
     }
     gx->bpSentNot = 0;
@@ -181,8 +181,8 @@ void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map)
                      ((int)(coord) << (31 - (8) - (3) + 1));
         break;
     }
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = gx->iref;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(gx->iref);
     GXSetWasteFlags();
 }
 
@@ -243,7 +243,7 @@ void fn_80036F24(void) {
 }
 
 void __GXFlushTextureState(void) {
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = gx->bpMask;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(gx->bpMask);
     gx->bpSentNot = 0;
 }

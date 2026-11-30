@@ -23,34 +23,34 @@ void GXSetProjection(const Mtx44 proj, GXProjectionType type) {
         gx->projMtx[3] = proj[1][2];
     }
     reg = 0x00061020;
-    GXWGFifo.u8 = (u8)(0x10);
-    GXWGFifo.u32 = (u32)(reg);
+    GX_WRITE_U8((u8)(0x10));
+    GX_WRITE_U32((u32)(reg));
     do {
-        GXWGFifo.f32 = (f32)(gx->projMtx[0]);
+        GX_WRITE_F32((f32)(gx->projMtx[0]));
         ;
     } while (0);
     do {
-        GXWGFifo.f32 = (f32)(gx->projMtx[1]);
+        GX_WRITE_F32((f32)(gx->projMtx[1]));
         ;
     } while (0);
     do {
-        GXWGFifo.f32 = (f32)(gx->projMtx[2]);
+        GX_WRITE_F32((f32)(gx->projMtx[2]));
         ;
     } while (0);
     do {
-        GXWGFifo.f32 = (f32)(gx->projMtx[3]);
+        GX_WRITE_F32((f32)(gx->projMtx[3]));
         ;
     } while (0);
     do {
-        GXWGFifo.f32 = (f32)(gx->projMtx[4]);
+        GX_WRITE_F32((f32)(gx->projMtx[4]));
         ;
     } while (0);
     do {
-        GXWGFifo.f32 = (f32)(gx->projMtx[5]);
+        GX_WRITE_F32((f32)(gx->projMtx[5]));
         ;
     } while (0);
     do {
-        GXWGFifo.u32 = (u32)(gx->projType);
+        GX_WRITE_U32((u32)(gx->projType));
     } while (0);
     gx->bpSentNot = ((GXBool)1);
 }
@@ -102,8 +102,8 @@ void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id) {
 
     addr = id * 4;
     reg = addr | 0xB0000;
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = reg;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(reg);
     WriteMTXPS4x3(mtx, &GXWGFifo);
 }
 
@@ -113,8 +113,8 @@ void GXLoadNrmMtxImm(const f32 mtx[3][4], u32 id) {
 
     addr = id * 3 + 0x400;
     reg = addr | 0x80000;
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = reg;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(reg);
     WriteMTXPS3x3from3x4(mtx, &GXWGFifo);
 }
 
@@ -142,8 +142,8 @@ void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, s32 type) {
         count = 12;
     }
     command = (count - 1) << 16;
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = addr | command;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(addr | command);
     if (type == 0) {
         WriteMTXPS4x3(mtx, &GXWGFifo);
     } else {
@@ -185,14 +185,14 @@ void fn_80038DE8(f32 left, f32 top, f32 width, f32 height, f32 near_z, f32 far_z
     if (gx->fgRange != 0) {
         fn_80038878(near_z, gx->fgSideX);
     }
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = 0x5101a;
-    GXWGFifo.f32 = sx;
-    GXWGFifo.f32 = sy;
-    GXWGFifo.f32 = sz;
-    GXWGFifo.f32 = ox;
-    GXWGFifo.f32 = oy;
-    GXWGFifo.f32 = oz;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(0x5101a);
+    GX_WRITE_F32(sx);
+    GX_WRITE_F32(sy);
+    GX_WRITE_F32(sz);
+    GX_WRITE_F32(ox);
+    GX_WRITE_F32(oy);
+    GX_WRITE_F32(oz);
     gx->bpSentNot = 1;
 }
 
@@ -223,11 +223,11 @@ void GXSetScissor(u32 left, u32 top, u32 width, u32 height) {
     (gx->suScis0) = (gx->suScis0 & ~MASK(11, GX_BP_SCISSORTL_LEFT_ST)) | (x1 << GX_BP_SCISSORTL_LEFT_ST);
     (gx->suScis1) = (gx->suScis1 & ~MASK(11, GX_BP_SCISSORBR_BOT_ST)) | y2;
     (gx->suScis1) = (gx->suScis1 & ~MASK(11, GX_BP_SCISSORBR_RIGHT_ST)) | (x2 << GX_BP_SCISSORBR_RIGHT_ST);
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->suScis0);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->suScis0));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->suScis1);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->suScis1));
     ;
     gx->bpSentNot = 0;
 }
@@ -259,10 +259,10 @@ u32 GXSetScissorBoxOffset(s32 x, s32 y) {
 }
 
 void GXSetClipMode(GXClipMode mode) {
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_XF_REG;
-    GXWGFifo.s32 = (GX_XF_REG_CLIPDISABLE);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_XF_REG);
+    GX_WRITE_S32((GX_XF_REG_CLIPDISABLE));
     ;
-    GXWGFifo.s32 = (mode);
+    GX_WRITE_S32((mode));
     ;
     gx->bpSentNot = ((GXBool)1);
 }
@@ -271,24 +271,24 @@ void GXSetClipMode(GXClipMode mode) {
 
 void __GXSetMatrixIndex(GXAttr index) {
     if (index < GX_VA_TEX4MTXIDX) {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_CP_REG;
-        GXWGFifo.s8 = (GX_CP_REG_MTXIDXA);
-        GXWGFifo.s32 = (gx->matIdxA);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_CP_REG);
+        GX_WRITE_S8((GX_CP_REG_MTXIDXA));
+        GX_WRITE_S32((gx->matIdxA));
         ;
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_XF_REG;
-        GXWGFifo.s32 = (GX_XF_REG_MATRIXINDEX0);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_XF_REG);
+        GX_WRITE_S32((GX_XF_REG_MATRIXINDEX0));
         ;
-        GXWGFifo.s32 = (gx->matIdxA);
+        GX_WRITE_S32((gx->matIdxA));
         ;
     } else {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_CP_REG;
-        GXWGFifo.s8 = (GX_CP_REG_MTXIDXB);
-        GXWGFifo.s32 = (gx->matIdxB);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_CP_REG);
+        GX_WRITE_S8((GX_CP_REG_MTXIDXB));
+        GX_WRITE_S32((gx->matIdxB));
         ;
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_XF_REG;
-        GXWGFifo.s32 = (GX_XF_REG_MATRIXINDEX1);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_XF_REG);
+        GX_WRITE_S32((GX_XF_REG_MATRIXINDEX1));
         ;
-        GXWGFifo.s32 = (gx->matIdxB);
+        GX_WRITE_S32((gx->matIdxB));
         ;
     }
     gx->bpSentNot = ((GXBool)1);

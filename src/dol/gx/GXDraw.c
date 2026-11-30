@@ -27,15 +27,15 @@ static GXVtxDescList lbl_80178118[27];
 static GXVtxAttrFmtList lbl_801781F0[27];
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
+    GX_WRITE_F32(x);
+    GX_WRITE_F32(y);
+    GX_WRITE_F32(z);
 }
 
 static inline void GXNormal3f32(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
+    GX_WRITE_F32(x);
+    GX_WRITE_F32(y);
+    GX_WRITE_F32(z);
 }
 
 static inline void GXEnd(void) {}
@@ -145,26 +145,26 @@ void fn_800384FC(u8 numMajor, u8 numMinor) {
             x = fn_80088624(c);
             y = fn_80088600(c);
 
-            GXWGFifo.f32 = x * r1;
-            GXWGFifo.f32 = y * r1;
-            GXWGFifo.f32 = z1;
-            GXWGFifo.f32 = (x * r1) / radius;
-            GXWGFifo.f32 = (y * r1) / radius;
-            GXWGFifo.f32 = z1 / radius;
+            GX_WRITE_F32(x * r1);
+            GX_WRITE_F32(y * r1);
+            GX_WRITE_F32(z1);
+            GX_WRITE_F32((x * r1) / radius);
+            GX_WRITE_F32((y * r1) / radius);
+            GX_WRITE_F32(z1 / radius);
             if (ttype != GX_NONE) {
-                GXWGFifo.f32 = (f32)j / (f32)numMinor;
-                GXWGFifo.f32 = (f32)(i + 1) / (f32)numMajor;
+                GX_WRITE_F32((f32)j / (f32)numMinor);
+                GX_WRITE_F32((f32)(i + 1) / (f32)numMajor);
             }
 
-            GXWGFifo.f32 = x * r0;
-            GXWGFifo.f32 = y * r0;
-            GXWGFifo.f32 = z0;
-            GXWGFifo.f32 = (x * r0) / radius;
-            GXWGFifo.f32 = (y * r0) / radius;
-            GXWGFifo.f32 = z0 / radius;
+            GX_WRITE_F32(x * r0);
+            GX_WRITE_F32(y * r0);
+            GX_WRITE_F32(z0);
+            GX_WRITE_F32((x * r0) / radius);
+            GX_WRITE_F32((y * r0) / radius);
+            GX_WRITE_F32(z0 / radius);
             if (ttype != GX_NONE) {
-                GXWGFifo.f32 = (f32)j / (f32)numMinor;
-                GXWGFifo.f32 = (f32)i / (f32)numMajor;
+                GX_WRITE_F32((f32)j / (f32)numMinor);
+                GX_WRITE_F32((f32)i / (f32)numMajor);
             }
         }
     }

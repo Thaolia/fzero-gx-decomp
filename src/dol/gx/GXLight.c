@@ -180,8 +180,8 @@ void fn_800356B8(void *light_obj, u32 light_id) {
 
     index = 31 - __cntlzw(light_id);
     addr = (index & 7) * 16 + 0x600;
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = addr | 0xF0000;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(addr | 0xF0000);
     WriteLightObjPS(light_obj, &GXWGFifo);
     gx->bpSentNot = 1;
 }
@@ -228,9 +228,9 @@ void fn_80035734(s32 chan, GXColor color) {
     default:
         return;
     }
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = index + 0x100a;
-    GXWGFifo.u32 = reg;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(index + 0x100a);
+    GX_WRITE_U32(reg);
     gx->bpSentNot = 1;
     gx->ambColor[index] = reg;
 }
@@ -274,9 +274,9 @@ void fn_80035828(s32 chan, GXColor color) {
     default:
         return;
     }
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = index + 0x100c;
-    GXWGFifo.u32 = reg;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(index + 0x100c);
+    GX_WRITE_U32(reg);
     gx->bpSentNot = 1;
     gx->matColor[index] = reg;
 }

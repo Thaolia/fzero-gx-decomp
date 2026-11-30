@@ -30,6 +30,8 @@ volatile PPCWGPipe GXWGFifo : GX_FIFO_BASE; /* volatile: hardware port */
 #define GX_WRITE_U16(v) (GXWGFifo.u16 = (u16)(v))
 #define GX_WRITE_U32(v) (GXWGFifo.u32 = (u32)(v))
 #define GX_WRITE_F32(v) (GXWGFifo.f32 = (f32)(v))
+#define GX_WRITE_S8(v) (GXWGFifo.s8 = (s8)(v))
+#define GX_WRITE_S32(v) (GXWGFifo.s32 = (s32)(v))
 #else
 /* Platform boundary: a store to a variable cannot carry a command stream, so every write goes to the
    port's GX layer, which appends the value big-endian to its command buffer. GXWGFifo stays declared
@@ -44,6 +46,8 @@ void fzgx_platform_gx_write_f32(f32 v);
 #define GX_WRITE_U16(v) fzgx_platform_gx_write_u16((u16)(v))
 #define GX_WRITE_U32(v) fzgx_platform_gx_write_u32((u32)(v))
 #define GX_WRITE_F32(v) fzgx_platform_gx_write_f32((f32)(v))
+#define GX_WRITE_S8(v) fzgx_platform_gx_write_u8((u8)(s8)(v))
+#define GX_WRITE_S32(v) fzgx_platform_gx_write_u32((u32)(s32)(v))
 #endif
 
 /* BP (raster) register write: command byte 0x61 followed by the register word. */

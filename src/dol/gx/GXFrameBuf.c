@@ -163,8 +163,8 @@ u32 GXSetDispCopyYScale(f32 vertScale) {
             ((int)(scale) << (31 - (23) - ((31 - 23 + 1)) + 1));
     (reg) = (reg & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
             ((int)(0x4E) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((reg));
     ;
     gx->bpSentNot = ((GXBool)0);
     (gx->cpDisp) =
@@ -182,8 +182,8 @@ void GXSetCopyClear(GXColor color, u32 clear_z) {
            ((int)(color.a) << (31 - (16) - (8) + 1));
     (r6) =
         (r6 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) | ((int)(0x4f) << (31 - (0) - (8) + 1));
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = r6;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(r6);
     r6 = 0;
     (r6) = (r6 & ~(((1 << (8)) - 1) << (31 - (24) - (8) + 1))) |
            ((int)(color.b) << (31 - (24) - (8) + 1));
@@ -191,15 +191,15 @@ void GXSetCopyClear(GXColor color, u32 clear_z) {
            ((int)(color.g) << (31 - (16) - (8) + 1));
     (r6) =
         (r6 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) | ((int)(0x50) << (31 - (0) - (8) + 1));
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = r6;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(r6);
     r6 = 0;
     (r6) = (r6 & ~(((1 << (24)) - 1) << (31 - (8) - (24) + 1))) |
            ((int)(clear_z) << (31 - (8) - (24) + 1));
     (r6) =
         (r6 & ~(((1 << (8)) - 1) << (31 - (0) - (8) + 1))) | ((int)(0x51) << (31 - (0) - (8) + 1));
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = r6;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(r6);
     gx->bpSentNot = 0;
 }
 
@@ -296,17 +296,17 @@ void fn_80034ECC(GXBool useAA, u8 samplePattern[12][2], GXBool doVertFilt, u8 vF
         vals[2] = 0x03666666;
         vals[3] = 0x04666666;
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (vals[0]);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((vals[0]));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (vals[1]);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((vals[1]));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (vals[2]);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((vals[2]));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (vals[3]);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((vals[3]));
     ;
     unk1 = 0;
     unk1 = (unk1 & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
@@ -333,11 +333,11 @@ void fn_80034ECC(GXBool useAA, u8 samplePattern[12][2], GXBool doVertFilt, u8 vF
         unk1 = 0x53595000;
         unk2 = 0x54000015;
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (unk1);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((unk1));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (unk2);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((unk2));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -359,31 +359,31 @@ void fn_80035110(void *dest, GXBool doClear) {
                 ((1) << (31 - (31) - ((31 - 31 + 1)) + 1));
         reg = (reg & ~(((1 << ((30 - 28 + 1))) - 1) << (31 - (28) - ((30 - 28 + 1)) + 1))) |
                 ((7) << (31 - (28) - ((30 - 28 + 1)) + 1));
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (reg);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((reg));
         ;
         reg = gx->cmode0;
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = reg & 0xFFFFFFFC;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32(reg & 0xFFFFFFFC);
         ;
     }
     check = ((GXBool)0);
     if (doClear || (gx->peCtrl & 0x7) == 3) {
         if ((gx->peCtrl >> 6 & 0x1) == 1) {
             check = ((GXBool)1);
-            GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-            GXWGFifo.s32 = (gx->peCtrl & 0xFFFFFFBF);
+            GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+            GX_WRITE_S32((gx->peCtrl & 0xFFFFFFBF));
             ;
         }
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpDispSrc);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpDispSrc));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpDispSize);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpDispSize));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpDispStride);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpDispStride));
     ;
     newDest = (uptr)dest & 0x3FFFFFFF;
     {
@@ -393,8 +393,8 @@ void fn_80035110(void *dest, GXBool doClear) {
             ((newDest >> 5) << (31 - (11) - ((31 - 11 + 1)) + 1));
     reg = (reg & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
             ((0x4B) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((reg));
     ;
     }
     gx->cpDisp =
@@ -405,20 +405,20 @@ void fn_80035110(void *dest, GXBool doClear) {
         ((1) << (31 - (17) - ((17 - 17 + 1)) + 1));
     gx->cpDisp = (gx->cpDisp & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
                    ((0x52) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpDisp);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpDisp));
     ;
     if (doClear) {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (gx->zmode);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((gx->zmode));
         ;
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (gx->cmode0);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((gx->cmode0));
         ;
     }
     if (check) {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (gx->peCtrl);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((gx->peCtrl));
         ;
     }
     gx->bpSentNot = ((GXBool)0);
@@ -437,12 +437,12 @@ void fn_8003526C(void *dest, GXBool doClear) {
                 ((1) << (31 - (31) - ((31 - 31 + 1)) + 1));
         reg = (reg & ~(((1 << ((30 - 28 + 1))) - 1) << (31 - (28) - ((30 - 28 + 1)) + 1))) |
                 ((7) << (31 - (28) - ((30 - 28 + 1)) + 1));
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (reg);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((reg));
         ;
         reg = gx->cmode0;
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (reg & ~3u);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((reg & ~3u));
         ;
     }
     check = ((GXBool)0);
@@ -458,18 +458,18 @@ void fn_8003526C(void *dest, GXBool doClear) {
                  ((0) << (31 - (25) - ((25 - 25 + 1)) + 1));
     }
     if (check) {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (reg2);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((reg2));
         ;
     }
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpTexSrc);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpTexSrc));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpTexSize);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpTexSize));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpTexStride);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpTexStride));
     ;
     newDest = (uptr)dest & 0x3FFFFFFF;
     reg = 0;
@@ -477,8 +477,8 @@ void fn_8003526C(void *dest, GXBool doClear) {
             ((newDest >> 5) << (31 - (11) - ((31 - 11 + 1)) + 1));
     reg = (reg & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
             ((0x4B) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (reg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((reg));
     ;
     gx->cpTex =
         (gx->cpTex & ~(((1 << ((20 - 20 + 1))) - 1) << (31 - (20) - ((20 - 20 + 1)) + 1))) |
@@ -488,20 +488,20 @@ void fn_8003526C(void *dest, GXBool doClear) {
         ((0) << (31 - (17) - ((17 - 17 + 1)) + 1));
     gx->cpTex = (gx->cpTex & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
                   ((0x52) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (gx->cpTex);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((gx->cpTex));
     ;
     if (doClear) {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (gx->zmode);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((gx->zmode));
         ;
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (gx->cmode0);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((gx->cmode0));
         ;
     }
     if (check) {
-        GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-        GXWGFifo.s32 = (gx->peCtrl);
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((gx->peCtrl));
         ;
     }
     gx->bpSentNot = ((GXBool)0);
@@ -510,9 +510,9 @@ void fn_8003526C(void *dest, GXBool doClear) {
 static inline void set_x2(u16 value) { gx->bpSentNot = value; }
 
 void GXClearBoundingBox(void) {
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = 0x550003FF;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = 0x560003FF;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(0x550003FF);
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(0x560003FF);
     set_x2(((GXBool)0));
 }

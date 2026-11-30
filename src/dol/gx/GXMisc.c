@@ -162,8 +162,8 @@ void GXSetDrawDone(void) {
     u8 padding[8];
     BOOL restore = OSDisableInterrupts();
     do {
-        GXWGFifo.u8 = (u8)(0x61);
-        GXWGFifo.u32 = (u32)(0x45000002);
+        GX_WRITE_U8((u8)(0x61));
+        GX_WRITE_U32((u32)(0x45000002));
         ;
     } while (0);
     GXFlush();

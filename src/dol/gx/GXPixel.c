@@ -99,16 +99,16 @@ void fn_800377F8(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXCo
     SET_REG_FIELD(fogclr, 8, 16, color.r);
     SET_REG_FIELD(fogclr, 8, 24, 0xF2);
 
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = fog0;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = fog1;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = fog2;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = fog3;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.s32 = fogclr;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(fog0);
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(fog1);
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(fog2);
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(fog3);
+    GX_WRITE_U8(0x61);
+    GX_WRITE_S32(fogclr);
 
     gx->bpSentNot = 0;
 }
@@ -137,8 +137,8 @@ void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table) {
             (fogRangeRegK) =
                 (fogRangeRegK & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
                 ((int)(GX_BP_REG_FOGRANGEK0 + (i / 2)) << (31 - (0) - ((7 - 0 + 1)) + 1));
-            GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-            GXWGFifo.s32 = (fogRangeRegK);
+            GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+            GX_WRITE_S32((fogRangeRegK));
             ;
         }
     }
@@ -158,8 +158,8 @@ void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table) {
     (fogRangeReg) =
         (fogRangeReg & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
         ((int)(GX_BP_REG_FOGRANGE) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (fogRangeReg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((fogRangeReg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -218,9 +218,9 @@ void GXSetZCompLoc(u32 arg0) {
     u32 value;
 
     state->peCtrl = (state->peCtrl & 0xffffffbf) | ((arg0 & 0xff) << 6);
-    GXWGFifo.u8 = 0x61;
+    GX_WRITE_U8(0x61);
     value = state->peCtrl;
-    GXWGFifo.u32 = value;
+    GX_WRITE_U32(value);
     state->bpSentNot = 0;
 }
 
@@ -291,8 +291,8 @@ void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
     (fieldMaskReg) =
         (fieldMaskReg & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
         ((int)(GX_BP_REG_FIELDMASK) << (31 - (0) - ((7 - 0 + 1)) + 1));
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_BP_REG;
-    GXWGFifo.s32 = (fieldMaskReg);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((fieldMaskReg));
     ;
     gx->bpSentNot = ((GXBool)0);
 }
@@ -302,10 +302,10 @@ extern void __GXFlushTextureState(void);
 void GXSetFieldMode(u8 arg0, u8 arg1) {
     GXData *state = gx;
     state->lpSize = (state->lpSize & 0xFFBFFFFF) | ((arg1 & 0xFF) << 22);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = state->lpSize;
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(state->lpSize);
     __GXFlushTextureState();
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = ((arg0 & 0xFF) | 0x68000000);
+    GX_WRITE_U8(0x61);
+    GX_WRITE_U32(((arg0 & 0xFF) | 0x68000000));
     __GXFlushTextureState();
 }

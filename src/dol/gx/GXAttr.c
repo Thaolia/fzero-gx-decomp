@@ -32,9 +32,9 @@ void __GXXfVtxSpecs(void) {
     nTex += ((int)((gx->vcdHi) >> (14)) & ((1 << (2)) - 1)) ? 1 : 0;
     reg = (nCols) | (nNrm << 2) | (nTex << 4);
     do {
-        GXWGFifo.u8 = (u8)(0x10);
-        GXWGFifo.u32 = (u32)(0x1000 + (8));
-        GXWGFifo.u32 = (u32)(reg);
+        GX_WRITE_U8((u8)(0x10));
+        GX_WRITE_U32((u32)(0x1000 + (8)));
+        GX_WRITE_U32((u32)(reg));
         ;
     } while (0);
     gx->bpSentNot = ((GXBool)1);
@@ -268,13 +268,13 @@ void GXSetVtxDescv(GXVtxDescList *list) {
 // Hardware or OS state can change asynchronously.
 
 void __GXSetVCD(void) {
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_CP_REG;
-    GXWGFifo.s8 = (GX_CP_REG_VCD_LO);
-    GXWGFifo.s32 = (gx->vcdLo);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_CP_REG);
+    GX_WRITE_S8((GX_CP_REG_VCD_LO));
+    GX_WRITE_S32((gx->vcdLo));
     ;
-    GXWGFifo.s8 = GX_FIFO_CMD_LOAD_CP_REG;
-    GXWGFifo.s8 = (GX_CP_REG_VCD_HI);
-    GXWGFifo.s32 = (gx->vcdHi);
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_CP_REG);
+    GX_WRITE_S8((GX_CP_REG_VCD_HI));
+    GX_WRITE_S32((gx->vcdHi));
     ;
     __GXXfVtxSpecs();
 }
@@ -798,15 +798,15 @@ void fn_80033650(void) {
 
     for (i = 0; i < 8; i++) {
         if (gx->dirtyVAT & (1 << (u8)i)) {
-            GXWGFifo.u8 = 8;
-            GXWGFifo.u8 = i | 0x70;
-            GXWGFifo.u32 = gx->vatA[i];
-            GXWGFifo.u8 = 8;
-            GXWGFifo.u8 = i | 0x80;
-            GXWGFifo.u32 = gx->vatB[i];
-            GXWGFifo.u8 = 8;
-            GXWGFifo.u8 = i | 0x90;
-            GXWGFifo.u32 = gx->vatC[i];
+            GX_WRITE_U8(8);
+            GX_WRITE_U8(i | 0x70);
+            GX_WRITE_U32(gx->vatA[i]);
+            GX_WRITE_U8(8);
+            GX_WRITE_U8(i | 0x80);
+            GX_WRITE_U32(gx->vatB[i]);
+            GX_WRITE_U8(8);
+            GX_WRITE_U8(i | 0x90);
+            GX_WRITE_U32(gx->vatC[i]);
         }
     }
     gx->dirtyVAT = 0;
@@ -930,9 +930,9 @@ void GXSetArray(GXAttr attr, void *base_ptr, u8 stride) {
     phyAddr = (uptr)base_ptr & 0x3FFFFFFF;
     do {
         long regAddr;
-        GXWGFifo.u8 = (u8)(8);
-        GXWGFifo.u8 = (u8)(cpAttr | GX_BP_REG_SETMODE0_TEX4);
-        GXWGFifo.u32 = (u32)(phyAddr);
+        GX_WRITE_U8((u8)(8));
+        GX_WRITE_U8((u8)(cpAttr | GX_BP_REG_SETMODE0_TEX4));
+        GX_WRITE_U32((u32)(phyAddr));
         regAddr = cpAttr - 12;
         if (regAddr >= 0 && regAddr < 4) {
             gx->indexBase[regAddr] = phyAddr;
@@ -940,9 +940,9 @@ void GXSetArray(GXAttr attr, void *base_ptr, u8 stride) {
     } while (0);
     do {
         long regAddr;
-        GXWGFifo.u8 = (u8)(8);
-        GXWGFifo.u8 = (u8)(cpAttr | GX_BP_REG_SETIMAGE2_TEX4);
-        GXWGFifo.u32 = (u32)(stride);
+        GX_WRITE_U8((u8)(8));
+        GX_WRITE_U8((u8)(cpAttr | GX_BP_REG_SETIMAGE2_TEX4));
+        GX_WRITE_U32((u32)(stride));
         regAddr = cpAttr - 12;
         if (regAddr >= 0 && regAddr < 4) {
             gx->indexStride[regAddr] = stride;
@@ -953,7 +953,7 @@ void GXSetArray(GXAttr attr, void *base_ptr, u8 stride) {
 // Hardware FIFO register is intentionally volatile.
 
 void GXInvalidateVtxCache(void) {
-    GXWGFifo.u8 = 0x48;
+    GX_WRITE_U8(0x48);
 }
 
 void __GXSetMatrixIndex(GXAttr index);
@@ -1099,9 +1099,9 @@ void GXSetTexCoordGen2(GXTexCoordID dst_coord, GXTexGenType func, GXTexGenSrc sr
         break;
     }
     do {
-        GXWGFifo.u8 = (u8)(0x10);
-        GXWGFifo.u32 = (u32)(0x1000 + (dst_coord + 0x40));
-        GXWGFifo.u32 = (u32)(reg);
+        GX_WRITE_U8((u8)(0x10));
+        GX_WRITE_U32((u32)(0x1000 + (dst_coord + 0x40)));
+        GX_WRITE_U32((u32)(reg));
         ;
     } while (0);
     reg = 0;
@@ -1110,9 +1110,9 @@ void GXSetTexCoordGen2(GXTexCoordID dst_coord, GXTexGenType func, GXTexGenSrc sr
     (reg) = ((u32)(reg) & ~(((1 << (1)) - 1) << (8))) | ((u32)(normalize) << (8));
     ;
     do {
-        GXWGFifo.u8 = (u8)(0x10);
-        GXWGFifo.u32 = (u32)(0x1000 + (dst_coord + 0x50));
-        GXWGFifo.u32 = (u32)(reg);
+        GX_WRITE_U8((u8)(0x10));
+        GX_WRITE_U32((u32)(0x1000 + (dst_coord + 0x50)));
+        GX_WRITE_U32((u32)(reg));
         ;
     } while (0);
     switch (dst_coord) {
@@ -1162,8 +1162,8 @@ void GXSetNumTexGens(u32 value) {
     g = gx;
     masked_value = value & 0xFF;
     g->genMode = (g->genMode & ~0xFu) | masked_value;
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = 0x103F;
-    GXWGFifo.u32 = masked_value;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(0x103F);
+    GX_WRITE_U32(masked_value);
     g->dirtyState |= 4;
 }
