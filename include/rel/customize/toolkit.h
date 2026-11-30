@@ -134,11 +134,14 @@ extern Obj_3_bss_20854 lbl_3_bss_20854;
 // lbl_3_bss_18: .bss size 0x8, 3 refs from toolkit.c
 extern s16 lbl_3_bss_18;
 
-// lbl_3_data_4648: .data size 0x528, 3 refs from toolkit.c (own data block)
+// lbl_3_data_4648: .data size 0x528, 0 refs from toolkit.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_3_data_4648
+#define FZGX_TYPEDEF_Obj_3_data_4648
 typedef struct {
-    u32 unk_0;  // 5 loads, 0 stores
+    uptr unk_0;  // 5 loads, 0 stores
     u8 pad_4[0x524];
 } Obj_3_data_4648;
+#endif
 extern Obj_3_data_4648 lbl_3_data_4648;
 
 // lbl_3_data_4B84: .data size 0x14, 3 refs from toolkit.c (own data block)

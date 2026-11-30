@@ -138,7 +138,7 @@ struct Sig_fn_8004E278_fn_8004E278_Arg0 {
 
 struct fn_1_76448_Arg0 {
     u8 pad_0[0xA0];
-    u32 unk_A0[1];
+    uptr unk_A0[1];
     u8 pad_A4[0x38];
     u32 unk_DC;
     u8 pad_E0[0x18];
@@ -157,7 +157,7 @@ typedef struct Fn1_76964Obj {
 
 struct fn_1_76A94_Obj {
     u8 pad_0[0xA0];
-    u32 unk_A0[15];
+    uptr unk_A0[15];
     u32 unk_DC;
     u8 pad_E0[0x20];
     s16 unk_100;
@@ -239,7 +239,7 @@ typedef enum Sig_GXInitTexObjLOD__GXAnisotropy {
 
 typedef struct fn_1_77384_Work {
     u8 pad_0[0xA0];
-    u32 unk_A0[2];
+    uptr unk_A0[2];
     u8 pad_A8[0x38];
     s32 unk_E0;
 } fn_1_77384_Work;
@@ -333,7 +333,7 @@ extern void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1);
 extern void fn_1_7880C(void);
 extern void fn_1_788B0();
 extern void GXInvalidateTexAll(void);
-extern u32 fn_8003526C(u32, u32);
+extern u32 fn_8003526C(uptr, u32);
 extern void fn_80074300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_76DC0(s32 arg0);
@@ -1522,7 +1522,7 @@ void fn_1_761B8(struct fn_1_761B8_Arg0 *arg0, u32 arg1) {
 /* fzgx:begin fn_1_76218 */
 struct Sig_fn_1_76448_fn_1_76448_Arg0 {
     u8 pad_0[0xA0];
-    u32 unk_A0[1];
+    uptr unk_A0[1];
     u8 pad_A4[0x38];
     u32 unk_DC;
     u8 pad_E0[0x18];
@@ -1653,7 +1653,7 @@ void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1) {
 /* fzgx:begin fn_1_76504 */
 typedef struct fn_1_76504_Effect {
     u8 pad_0[0xA0];
-    u32 unk_A0[15];
+    uptr unk_A0[15];
     s32 unk_DC;
     u8 pad_E0[0x2C];
 } fn_1_76504_Effect;

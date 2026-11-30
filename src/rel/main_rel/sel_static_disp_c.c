@@ -3227,7 +3227,7 @@ u32 fn_1_14D6D8(s16 index) {
 /* fzgx:end fn_1_14D6D8 */
 
 /* fzgx:begin fn_1_14D728 */
-typedef struct { u32 values[75]; } InitTable;
+typedef struct { uptr values[75]; } InitTable;
 
 void fn_1_14D728(Source *source, Display *displays) {
     char * data = (((char *)&lbl_1_data_43E78));
@@ -4290,8 +4290,8 @@ char * fn_1_14EBF8(s16 arg0, char *arg1, s16 arg2) {
 
 
 typedef struct {
-    u32 values[5];
-    u32 unk0;
+    uptr values[5];
+    uptr unk0;
 } Fn1_14ED00Row;
 
 typedef struct {
@@ -4363,7 +4363,7 @@ sptr fn_1_14EE00(s16 arg0, void *arg1, s16 arg2) {
 
 /* fzgx:begin fn_1_14EEC4 */
 typedef struct {
-    u32 values[3][6];
+    uptr values[3][6];
 } StaticDispTable;
 
 void *fn_1_14EEC4(s16 index, void *obj, s16 subindex) {

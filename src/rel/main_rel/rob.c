@@ -539,7 +539,7 @@ typedef struct Fn196BC0Object Fn196BC0Object;
 /* fn_1_7F3AC */
 struct Fn196BC0Object {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -1707,7 +1707,7 @@ typedef struct Fn196BC0Object_fn_1_85688 Fn196BC0Object_fn_1_85688;
 /* fn_1_85688 */
 struct Fn196BC0Object_fn_1_85688 {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -1980,7 +1980,7 @@ typedef struct Fn196BC0Object_fn_1_86900 Fn196BC0Object_fn_1_86900;
 /* fn_1_86900 */
 struct Fn196BC0Object_fn_1_86900 {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -2533,7 +2533,7 @@ typedef struct Fn196BC0Object_fn_1_8B8A4 Fn196BC0Object_fn_1_8B8A4;
 /* fn_1_8B880 */
 struct Fn196BC0Object_fn_1_8B8A4 {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -3051,7 +3051,7 @@ typedef struct Fn196BC0Object_np_fn_1_8E084 Fn196BC0Object_np_fn_1_8E084;
 /* fn_1_8E084 */
 struct Fn196BC0Object_np_fn_1_8E084 {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -3239,7 +3239,7 @@ typedef struct Fn196BC0Object_fn_1_8E4A4 Fn196BC0Object_fn_1_8E4A4;
 /* fn_1_8E4A4 */
 struct Fn196BC0Object_fn_1_8E4A4 {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -3895,7 +3895,7 @@ typedef struct Fn196BC0Object_fn_1_956EC Fn196BC0Object_fn_1_956EC;
 /* fn_1_95158 */
 struct Fn196BC0Object_fn_1_956EC {
     u8 unk_00[0x30];
-    void *value_30;
+    s32 value_30;
     u8 unk_34[0x19C];
     void *resource_1D0;
     void *resource_1D4;
@@ -9042,7 +9042,7 @@ u16 fn_1_96BC0(void *arg, void *arg1) {
     Fn196BC0Object *object = arg;
 
     if (object->resource_1D0 != 0 && object->resource_1D4 != 0) {
-        object->value_30 = (void *)fn_1_41488(
+        object->value_30 = fn_1_41488(
             object->resource_1D4, "LIP");
         return (fn_1_41488(object->resource_1D4, arg1) + 1);
     }

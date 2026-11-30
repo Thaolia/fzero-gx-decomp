@@ -85,21 +85,30 @@ typedef struct {
 #endif
 extern Obj_1_bss_85280 lbl_1_bss_85280;
 
-// lbl_1_bss_38460: .bss size 0x54, 2 refs from cloth.c
+// lbl_1_bss_38460: .bss size 0x1C, 0 refs from cloth.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_38460_At4
+#define FZGX_TYPEDEF_Obj_1_bss_38460_At4
 typedef struct {
     u8 pad_0[0x8];
     u32 unk_8;  // 13 loads, 0 stores
 } Obj_1_bss_38460_At4;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_1_bss_38460_At8
+#define FZGX_TYPEDEF_Obj_1_bss_38460_At8
 typedef struct {
     u8 pad_0[0x8];
-    u32 unk_8;  // 14 loads, 0 stores
+    uptr unk_8;  // 14 loads, 0 stores
 } Obj_1_bss_38460_At8;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_1_bss_38460
+#define FZGX_TYPEDEF_Obj_1_bss_38460
 typedef struct {
     u8 pad_0[0x4];
     Obj_1_bss_38460_At4 *unk_4;  // 13 loads, 0 stores
     Obj_1_bss_38460_At8 *unk_8;  // 14 loads, 0 stores
-    u8 pad_C[0x48];
+    u8 pad_C[0x10];
 } Obj_1_bss_38460;
+#endif
 extern Obj_1_bss_38460 lbl_1_bss_38460;
 
 // lbl_1_data_3F188: .data size 0xC, 1 refs from cloth.c (own data block)

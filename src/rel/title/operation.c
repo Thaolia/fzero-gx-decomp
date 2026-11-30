@@ -104,7 +104,7 @@ extern u32 lbl_8_bss_2BC;
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_80008BEC(void *, int, u32);
 extern uptr fn_1_4630(u32, u32, const char *, int);
-extern void fn_1_46B4(u32, u32, const char *, int);
+extern void fn_1_46B4(u32, uptr, const char *, int);
 extern void fn_8_8C48(void);
 extern void fn_8_8C80(void);
 extern void fn_8_8E00(void);
@@ -2639,11 +2639,11 @@ void fn_8_8C48(void) {
 /* fzgx:begin fn_8_8C80 */
 struct fn_8_8C80_ctx {
     u8 pad_0[0x13c];
-    u32 unk_13C[9];
-    u32 unk_160[9];
-    u32 unk_184[9];
-    u32 unk_1A8[9];
-    u32 unk_1CC[9][4];
+    uptr unk_13C[9];
+    uptr unk_160[9];
+    uptr unk_184[9];
+    uptr unk_1A8[9];
+    uptr unk_1CC[9][4];
 };
 
 struct fn_8_8C80_lbl_801A6410 {
@@ -2660,11 +2660,11 @@ extern u32 fn_1_46EE8(void);
 
 void fn_8_8C80(void) {
     uptr base;
-    u32 *v0;
-    u32 *v1;
-    u32 *v2;
-    u32 *v3;
-    u32 (*v4)[4];
+    uptr *v0;
+    uptr *v1;
+    uptr *v2;
+    uptr *v3;
+    uptr (*v4)[4];
     s32 v5;
     s32 v6;
     u32 v7;
@@ -2672,11 +2672,11 @@ void fn_8_8C80(void) {
     base = (uptr)&(*(struct fn_8_8C80_ctx *)&lbl_8_bss_2A8);
     fn_1_469BC();
     fn_1_46EE8();
-    v0 = (u32 *)(base + 0x13c);
-    v1 = (u32 *)(base + 0x160);
-    v2 = (u32 *)(base + 0x184);
-    v3 = (u32 *)(base + 0x1a8);
-    v4 = (u32 (*)[4])(base + 0x1cc);
+    v0 = (uptr *)(base + 0x13c);
+    v1 = (uptr *)(base + 0x160);
+    v2 = (uptr *)(base + 0x184);
+    v3 = (uptr *)(base + 0x1a8);
+    v4 = (uptr (*)[4])(base + 0x1cc);
     for (v5 = 0; v5 < 9; v5++) {
         if (v0[0] != 0) {
             fn_1_46B4((*(struct fn_8_8C80_lbl_801A6410 *)&lbl_801A6410).unk_0, v0[0], (const char *)&(*(u8 (*)[])&lbl_8_data_8AD4), 1975);
@@ -2742,10 +2742,10 @@ typedef struct { u8 pad[0x10]; TitleResource *a,*b; } TitleResources;
 typedef struct { f32 a,b,c,d,e; } TitleMotion;
 typedef struct {
     s32 unk_0;
-    u32 unk_4, unk_8;
+    u32 unk_4; uptr unk_8;
     u8 pad_C[0x118];
     s32 unk_124, unk_128, unk_12C, unk_130, unk_134, unk_138;
-    u32 unk_13C[9], unk_160[9], unk_184[9], unk_1A8[9], unk_1CC[9][4], unk_25C[9];
+    uptr unk_13C[9], unk_160[9], unk_184[9], unk_1A8[9], unk_1CC[9][4]; u32 unk_25C[9];
     s32 unk_280;
 } TitleCtx;
 typedef struct { s32 unk_0, unk_4, unk_8, unk_C; } TitleCue;
@@ -2858,9 +2858,9 @@ void fn_8_8E00(void) {
     f32 quat[4];
     void *save_b, *save_c, *save_d, *save_e;
     TitleStep *step;
-    u32 *p25C, *p13C, *p160;
-    u32 (*p1CC)[4];
-    u32 *p1A8, *p184;
+    u32 *p25C; uptr *p13C, *p160;
+    uptr (*p1CC)[4];
+    uptr *p1A8, *p184;
     s32 i;
     TitleMachine *machine;
     u32 save_a;
@@ -3095,13 +3095,13 @@ extern int sprintf(char *, const char *, ...);
 
 struct fn_8_988C_ctx {
     u8 pad_0[0x8];
-    u32 unk_8;
+    uptr unk_8;
     u8 pad_C[0x130];
-    u32 unk_13C[9];
-    u32 unk_160[9];
-    u32 unk_184[9];
-    u32 unk_1A8[9];
-    u32 unk_1CC[9][4];
+    uptr unk_13C[9];
+    uptr unk_160[9];
+    uptr unk_184[9];
+    uptr unk_1A8[9];
+    uptr unk_1CC[9][4];
     u32 unk_25C[9];
 };
 
@@ -3120,7 +3120,7 @@ extern const f32 lbl_8_rodata_194;
 extern s32 fn_1_45730(const char *, void *);
 extern u32 fn_1_45B2C(void *);
 extern void DCFlushRange(void *, u32);
-extern void fn_1_458A0(void *, u32, u32, u32);
+extern void fn_1_458A0(void *, uptr, u32, u32);
 extern void fn_1_45850(void *);
 extern void fn_1_A8F78(void);
 extern void fn_1_4BB0(void);
@@ -3172,9 +3172,9 @@ void fn_8_988C(void) {
             for (j = 0; j < 4; j++) {
                 v1CC[j] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, (const char *)(data + 0xc84), 2476);
             }
-            fn_1_458A0(res, *(u32 *)(ctx + 0x8), (fn_1_45B2C(res) + 31) & ~31, 0);
+            fn_1_458A0(res, *(uptr *)(ctx + 0x8), (fn_1_45B2C(res) + 31) & ~31, 0);
             fn_1_45850(res);
-            base = *(u32 *)(ctx + 0x8);
+            base = *(uptr *)(ctx + 0x8);
             fn_80008BA8((void *)v160[0], (void *)base, 0x5a0);
             fn_80008BA8((void *)v184[0], (void *)(base + 0x5a0), 0x1fc);
             dest = base + 0x79c;

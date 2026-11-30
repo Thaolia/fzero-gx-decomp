@@ -3,7 +3,7 @@
 
 struct ThpTable {
     u8 pad_0[0x10];
-    u32 unk_10;
+    uptr unk_10;
     s32 unk_14[0x12];
     u32 unk_5c[0x13];
 };

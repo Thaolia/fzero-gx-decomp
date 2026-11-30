@@ -5832,7 +5832,7 @@ void fn_1_13EF64(s16 x, s16 y, s16 z, StatRecord *rec, s32 image, StatColor *col
 typedef struct {
     s16 first;
     u16 pad;
-    u32 vals[6];
+    uptr vals[6];
 } fn_1_13F72C_Entry;
 
 typedef struct {

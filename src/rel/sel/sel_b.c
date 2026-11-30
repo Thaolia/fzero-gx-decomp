@@ -2051,8 +2051,8 @@ typedef struct {
 } Obj;
 /* fn_10_1E9CC */
 typedef struct {
-    u32 f0; u32 f4; u8 pad8[8]; u32 f10; u32 f14; u32 f18; u32 f1C;
-    u32 f20; u32 f24; u32 f28; u8 pad2C[0xC]; u32 f38; u32 f3C;
+    u32 f0; uptr f4; u8 pad8[8]; u32 f10; uptr f14; uptr f18; u32 f1C;
+    u32 f20; u32 f24; u32 f28; u8 pad2C[0xC]; uptr f38; uptr f3C;
     u32 f40; u8 pad44[8]; u32 f4C;
 } Sig_fn_10_1E6F4_Obj;
 /* fn_10_1E9CC */

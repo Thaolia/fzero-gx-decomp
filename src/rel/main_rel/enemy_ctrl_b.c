@@ -548,7 +548,7 @@ typedef struct fn_1_CD6C0_object {
     u8 pad8[0x2c];
     f32 value;
     u8 pad38[0x28];
-    void *controller;
+    int controller;
 } fn_1_CD6C0_object;
 
 /* _prologue */
@@ -917,7 +917,7 @@ typedef struct {
     f32 unk_3c;
     GXColor unk_40;
     u8 pad_44[0x1c];
-    void *unk_60;
+    int unk_60;
     u8 pad_64[0x14];
     void (*unk_78)(void);
 } Fn1Cd51cObject;
@@ -3287,7 +3287,7 @@ void fn_1_CD51C(int object) {
 
     state->unk_6 = 0;
     state->unk_78 = (void (*)())fn_1_CD6C0;
-    state->unk_60 = (void *)object;
+    state->unk_60 = object;
     state->unk_c = fn_1_519FC(state->unk_c);
     state->unk_10 = fn_1_51AC0(state->unk_10);
 }
@@ -3296,7 +3296,7 @@ void fn_1_CD51C(int object) {
 /* fzgx:begin fn_1_CD6C0 */
 void fn_1_CD6C0(fn_1_CD6C0_object *object) {
     s32 state;
-    void *controller;
+    int controller;
     fn_1_CD6C0_target *target;
 
     state = object->state;
@@ -3306,18 +3306,18 @@ void fn_1_CD6C0(fn_1_CD6C0_object *object) {
     } else {
         object->value = 0.0f;
     }
-    if (fn_1_8664C( (int)(void *)(object->controller)) != 0) {
+    if (fn_1_8664C(object->controller) != 0) {
         object->value = 0.0f;
         object->flags = 0;
     }
     if (object->state == 0x1e) {
         controller = object->controller;
-        target = ((void *)fn_1_8627C( (sptr)(void *)(controller)));
+        target = ((void *)fn_1_8627C(controller));
         if (target != 0) {
             if (target->flags == 0) {
                 object->flags = 0;
             }
-            if ((fn_1_864E8( (int)(void *)(controller)) & 0x10010880) != 0) {
+            if ((fn_1_864E8(controller) & 0x10010880) != 0) {
                 object->flags = 0;
             }
         }

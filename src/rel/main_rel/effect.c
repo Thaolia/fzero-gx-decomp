@@ -1820,7 +1820,7 @@ typedef struct Fn161070 {
     f32 field24;
     f32 field28;
     u8 pad2c[0x8];
-    int field34;
+    void *field34;
     u8 pad38[0x4];
     u8 field3c[0x1c];
     s16 field58;
@@ -2211,7 +2211,7 @@ struct fn_1_632D4_obj {
     f32 unk_24;
     f32 unk_28;
     u8 unk_2C[0x8];
-    int unk_34;
+    void *unk_34;
     u8 unk_38[0x4];
     void *unk_3C;
     u8 unk_40[0x6E];
@@ -7695,7 +7695,7 @@ void fn_1_61070(Fn161070 *self) {
     EfxData data;
     Fade fade;
     Vec vector;
-    int id = self->field34;
+    void *id = self->field34;
     f32 radius = self->field28;
     f32 distance;
     f32 scale;
@@ -7721,7 +7721,7 @@ void fn_1_61070(Fn161070 *self) {
     data.color[2] = (255.0f * self->field24);
     data.color[3] = 0xff;
     data.field4 = scale;
-    fn_1_9F914(&data, (const void *)id);
+    fn_1_9F914(&data, id);
 }
 /* fzgx:end fn_1_61070 */
 
@@ -8532,7 +8532,7 @@ void fn_1_6313C(Fx *p) {
 void fn_1_632D4(struct fn_1_632D4_obj *obj) {
     struct fn_1_632D4_value { s32 a, b, c; } value;
     struct fn_1_632D4_data data;
-    int id;
+    void *id;
     s32 red;
     s32 green;
     s32 blue;
@@ -8560,7 +8560,7 @@ void fn_1_632D4(struct fn_1_632D4_obj *obj) {
     data.unk_04 = size;
     data.blue = blue;
 
-    fn_1_9F914(&data, (const void *)(id));
+    fn_1_9F914(&data, id);
 }
 /* fzgx:end fn_1_632D4 */
 

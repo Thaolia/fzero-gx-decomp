@@ -71,11 +71,14 @@ extern u8 lbl_1_data_40F30[0x22];
 // lbl_1_data_41928: .data size 0x6, 1 refs from custom_memcard.c (own data block)
 extern u32 lbl_1_data_41928;
 
-// lbl_1_data_414D8: .data size 0x1E0, 1 refs from custom_memcard.c (own data block)
+// lbl_1_data_414D8: .data size 0x1E0, 0 refs from custom_memcard.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_1_data_414D8
+#define FZGX_TYPEDEF_Obj_1_data_414D8
 typedef struct {
-    u32 unk_0;  // 1 loads, 0 stores
+    uptr unk_0;  // 1 loads, 0 stores
     u8 pad_4[0x1DC];
 } Obj_1_data_414D8;
+#endif
 extern Obj_1_data_414D8 lbl_1_data_414D8;
 
 // lbl_1_data_41930: .data size 0x10, 1 refs from custom_memcard.c (own data block)
