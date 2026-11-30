@@ -251,12 +251,12 @@ extern u8 lbl_1_bss_6EAB0;
 extern u32 ARInit(u32 *stack_index_addr, u32 num_entries);
 extern void ARQInit(void);
 extern u8 lbl_1_bss_6F1E1;
-extern void fn_1_A2DF4(s32, void *, s32);
+extern void fn_1_A2DF4(s32, u32, s32);
 extern void fn_1_A0680(void);
 extern s32 fn_80067898(u32 value);
 extern void fn_800674FC(u16 arg0, u32 arg1, s16 arg2);
 extern s16 camera_get_mode(void);
-extern u8 lbl_1_bss_6F2D8[62];
+extern u8 lbl_1_bss_6F2D8[];
 extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_A5470(s32 value);
 extern u8 fn_1_3F13C(void);
@@ -276,7 +276,7 @@ extern int fn_1_3FC38(void);
 extern s32 fn_80063094(s32 arg0, s32 arg1, s32 arg2);
 extern s32 fn_80065D70(u32 arg0);
 extern void fn_1_A266C(void);
-extern u32 fn_1_3F1AC(u32 arg0);
+extern u32 fn_1_3F1AC();
 extern void fn_8004EBF4(void);
 extern u32 fn_80023638(void);
 extern void fn_1_A04C4(void);
@@ -438,79 +438,15 @@ void fn_1_9FF9C(void) {
 }
 /* fzgx:end fn_1_9FF9C */
 
-/* fzgx:begin fn_1_9FFD8 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sound.h"
-
-struct fn_1_9FFD8_lbl_1_bss_6EA98 {
-    u32 unk_0;
-    u8 pad_4[0x9];
-    u8 unk_D;
-    u8 unk_E;
-    u8 pad_F[0x9];
-    u8 unk_18;
-    u8 pad_19[0x3];
-    u32 unk_1C;
-    u16 unk_20;
-    u8 pad_22[0x2];
-    f32 unk_24;
-    f32 unk_28;
-    u8 unk_2C;
-    u8 unk_2D;
-    u8 unk_2E;
-    u8 pad_2F[0x1];
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-};
-struct fn_1_9FFD8_lbl_801A6410 {
-    u32 unk_0;
-};
-
-extern const f32 lbl_1_rodata_42E0;
-extern void *lbl_801A6410;
-extern u32 lbl_1_data_33F1C;
-extern u32 OSGetSoundMode(void);
-extern u32 fn_1_44A4(void);
-extern u32 ARAlloc(u32);
-extern u32 fn_80020778(void);
-extern u32 fn_80025E18(void);
-extern u32 fn_8004CD70(u32, u32, u32);
-extern u32 fn_8004E59C(u32);
-extern u32 fn_8004EC34(u32);
-extern u32 fn_80068BFC(u32, u32, u32, u32, u32);
-extern u32 fn_1_45D0(void *arg0, u32 arg1, u32 *arg2, int arg3);
-extern void AIInit(u8 *arg0);
-extern void fn_1_4438(void);
-extern void fn_1_9FE74(void);
-extern void fn_1_9FEE8(void);
-extern void fn_1_9FF50(void);
-extern void fn_1_9FF54(void);
-extern void fn_1_9FF58(void);
-extern void fn_1_A04AC(void);
-extern void fn_1_A2E24(u32, u32, s32);
-extern void fn_80008BEC(void *, int, u32);
-extern void fn_80020724(void);
-extern void fn_80022014(u32);
-extern void fn_8002361C(u32, u32);
-extern void fn_80025D50(u32, u32);
-extern void AXARTInit(void);
-extern void fn_800411F4(void);
-extern void fn_8004B7D4(u32);
-extern void fn_8004BBA4(u32, u32);
-extern void fn_80065890(u32);
-extern void fn_8006589C(u32);
-extern void fn_800658A8(u32);
-
+/* fzgx:begin fn_1_9FFD8 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fzgx_obj_lbl_1_bss_6EA98;
 u32 fzgx_obj_lbl_1_bss_6EA9C[2];
 u8 lbl_1_bss_6EAA4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA5;
-u8 lbl_1_bss_6EAA6;
+s8 lbl_1_bss_6EAA6;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA7;
-u32 lbl_1_bss_6EAA8[2];
+u8 lbl_1_bss_6EAA8[8];
 u8 lbl_1_bss_6EAB0;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1_fill_6EAB2;
@@ -533,7 +469,7 @@ u16 lbl_1_bss_6EAD0__fzgx_offset_A;
 u32 lbl_1_bss_6EAD0__fzgx_offset_C[447];
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_9FFD8_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA98;
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA9C;
@@ -635,133 +571,13 @@ void fn_1_9FFD8(void) {
 }
 /* fzgx:end fn_1_9FFD8 */
 
-/* fzgx:begin fn_1_A0214 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sound.h"
-
-extern void *lbl_801A6410;
-extern void fn_1_44A4(void);
-extern void *fn_80008E84(void *arg);
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
-extern void fn_1_46B4(u32, void *, void *, u32);
-extern s8 lbl_1_bss_6EAA6;
-extern u8 lbl_1_bss_6EAA4;
-extern void fn_80067974(void);
-extern void AXARTServiceSounds(void);
-extern void fn_80026FE0(void);
-extern u8 lbl_1_bss_6EAA8[8];
-extern u8 lbl_1_bss_6EAB0;
-extern void ARInit(u8 *arg0, int arg1);
-extern void ARQInit(void);
-extern u8 lbl_1_bss_6F1E1;
-extern void fn_1_A2DF4(s32, void *, s32);
-extern void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2);
-extern void fn_80008BEC(void *, s32, s32);
-extern void fn_1_A0680(void);
-extern void fn_80067898(u32);
-extern void fn_800674FC(u16 arg0, u32 arg1, s16 arg2);
-extern s32 camera_get_mode(void);
-extern u8 lbl_1_bss_6F2D8[62];
-extern void fn_80067344(s32, s32, u32, s32);
-extern void fn_1_A5470(s32 value);
-extern u32 fn_1_3F13C(void);
-extern u32 fn_1_EB0B0(void);
-extern s32 fn_1_F1B94(void);
-extern u32 lbl_1_rodata_45D0[];
-extern u32 lbl_1_rodata_4718[];
-extern u32 lbl_1_rodata_4730[];
-extern u32 lbl_1_rodata_47A8[];
-extern u8 lbl_1_bss_6F41C[260];
-extern s32 fn_1_86690(s32 value);
-extern const u32 lbl_1_rodata_4820[41];
-extern int fn_8004C658(u32 obj);
-extern int fn_8004BBCC(u32 obj);
-extern void ADXT_Pause(u32 obj, int arg);
-extern int fn_1_3FC38(void);
-
-extern void fn_1_A2DF4(s32, void *, s32);
-extern void fn_80008BEC(void *, s32, s32);
-extern s32 fn_1_86690(s32 value);
-extern void fn_80067344(s32 arg0, s32 arg1, u32 arg2, s32 arg3);
-extern void fn_80067898(u32 value);
-extern const u32 lbl_1_rodata_4820[41];
-
-extern void *lbl_801A6410;
-extern void *fn_80008E84();
-extern void fn_1_44A4(void);
-
-extern void *lbl_801A6410;
-extern void fn_1_44A4(void);
-extern void *fn_80008E84();
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
-extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
-extern void fn_80065D70(int);
-
-extern void *lbl_801A6410;
-extern void fn_1_44A4(void);
-extern void *fn_80008E84(void *arg);
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
-extern void fn_1_46B4(u32, void *, void *, u32);
-extern s8 lbl_1_bss_6EAA6;
-extern u8 lbl_1_bss_6EAA4;
-extern void fn_80067974(void);
-extern void AXARTServiceSounds(void);
-extern void fn_80026FE0(void);
-extern u8 lbl_1_bss_6EAA8[8];
-extern u8 lbl_1_bss_6EAB0;
-extern void ARInit(u8 *arg0, int arg1);
-extern void ARQInit(void);
-extern u8 lbl_1_bss_6F1E1;
-extern void fn_1_A2DF4(s32, void *, s32);
-extern void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2);
-extern void fn_80008BEC(void *, s32, s32);
-extern void fn_1_A0680(void);
-extern void fn_80067898(u32);
-extern void fn_800674FC(u16 arg0, u32 arg1, s16 arg2);
-extern s32 camera_get_mode(void);
-extern u8 lbl_1_bss_6F2D8[62];
-extern void fn_80067344(s32, s32, u32, s32);
-extern void fn_1_A5470(s32 value);
-extern u32 fn_1_3F13C(void);
-extern u32 fn_1_EB0B0(void);
-extern s32 fn_1_F1B94(void);
-extern u32 lbl_1_rodata_45D0[];
-extern u32 lbl_1_rodata_4718[];
-extern u32 lbl_1_rodata_4730[];
-extern u32 lbl_1_rodata_47A8[];
-extern u8 lbl_1_bss_6F41C[260];
-extern s32 fn_1_86690(s32 value);
-extern const u32 lbl_1_rodata_4820[41];
-extern int fn_8004C658(u32 obj);
-extern int fn_8004BBCC(u32 obj);
-extern void ADXT_Pause(u32 obj, int arg);
-extern int fn_1_3FC38(void);
-
-extern void fn_1_A2DF4(s32, void *, s32);
-extern void fn_80008BEC(void *, s32, s32);
-extern s32 fn_1_86690(s32 value);
-extern void fn_80067344(s32 arg0, s32 arg1, u32 arg2, s32 arg3);
-extern void fn_80067898(u32 value);
-extern const u32 lbl_1_rodata_4820[41];
-
-extern void *lbl_801A6410;
-extern void *fn_80008E84();
-extern void fn_1_44A4(void);
-
-extern void *lbl_801A6410;
-extern void fn_1_44A4(void);
-extern void *fn_80008E84();
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
-extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
-extern void fn_80065D70(int);
-
-typedef struct SoundEntry {
+/* fzgx:begin fn_1_A0214 */
+typedef struct fn_1_A0214_SoundEntry {
     u32 unk_0;
     u8 pad_4[0x2C];
     u32 unk_30;
     u32 unk_34;
-} SoundEntry;
+} fn_1_A0214_SoundEntry;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fzgx_obj_lbl_1_bss_6EA98;
@@ -783,7 +599,7 @@ u8 lbl_1_bss_6EAC6__fzgx_offset_7;
 u8 lbl_1_bss_6EAC6__fzgx_offset_8;
 u8 lbl_1_bss_6EAC6__fzgx_offset_9;
 u32 fzgx_obj_lbl_1_bss_6EAD0[2];
-SoundEntry lbl_1_bss_6EAD0__fzgx_offset_8[32];
+fn_1_A0214_SoundEntry lbl_1_bss_6EAD0__fzgx_offset_8[32];
 u8 fzgx_obj_lbl_1_bss_6F1D8;
 u32 fzgx_obj_lbl_1_bss_6F1DC;
 
@@ -815,17 +631,13 @@ __declspec(section ".fzgxpool") static void fn_1_A0214_fzgx_bss_prime(void) {
 }
 #pragma section code_type ".text"
 
-extern u32 fn_1_A266C(void);
-extern u32 fn_1_3F1AC(u32);
-extern void fn_8004EBF4(void);
-extern u32 fn_80023638(void);
-
 void fn_1_A0214(void) {
     u32 i;
     u32 count;
 
     if (lbl_1_bss_6EAA5__fzgx_offset_0 == 0) {
-        fzgx_obj_lbl_1_bss_6F1D8 = fn_1_3F1AC(fn_1_A266C()) != 0;
+        fn_1_A266C();
+        fzgx_obj_lbl_1_bss_6F1D8 = fn_1_3F1AC() != 0;
         if (fzgx_obj_lbl_1_bss_6EAD0[0] != 0) {
             fn_8004EBF4();
             count = fn_80023638();
@@ -1084,9 +896,8 @@ typedef struct {
 } fn_1_A0680_Players;
 
 
-/* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
 static inline void fn_1_A0680_send(s32 channel, uptr command, s32 value) {
-    fn_1_A2DF4(channel, (void *)command, value);
+    fn_1_A2DF4(channel, command, value);
 }
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
@@ -1417,9 +1228,8 @@ void fn_1_A0978(void) {
 
 
 
-/* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
 static inline void fn_1_A0AA4_send(s32 channel, uptr command, s32 value) {
-    fn_1_A2DF4(channel, (void *)command, value);
+    fn_1_A2DF4(channel, command, value);
 }
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
@@ -1535,8 +1345,8 @@ void fn_1_A0C68(void) {
 
     state = (fn_1_A0C68_SoundState *)&lbl_1_bss_6EA98;
     if (state->unk_2e != 0) {
-        fn_1_A2DF4(0x10, (void *)ADDR_A6000000, 0);
-        fn_1_A2DF4(0x10, (void *)ADDR_A5100000, 0);
+        fn_1_A2DF4(0x10, ADDR_A6000000, 0);
+        fn_1_A2DF4(0x10, ADDR_A5100000, 0);
 
         for (i = 1; i < 4; i++) {
             fn_1_A2E24(i, ADDR_A0000300, 0);
@@ -1985,9 +1795,8 @@ __declspec(section ".fzgxpool") static void fn_1_A11EC_fzgx_bss_prime(void) {
 #pragma section code_type ".text"
 
 
-/* fn_1_A2DF4 passes its second argument, a sound command code, on as a pointer */
 static inline void sound_send_command(s32 channel, uptr command, s32 value) {
-    fn_1_A2DF4(channel, (void *)command, value);
+    fn_1_A2DF4(channel, command, value);
 }
 
 void fn_1_A11EC(void) {
@@ -2727,153 +2536,22 @@ end:
 #pragma opt_dead_assignments reset
 /* fzgx:end fn_1_A1DCC */
 
-/* fzgx:begin fn_1_A2210 noprologue */
-#include "dolphin/types.h"
-#include "sofdec/sj.h"
-
-/* begin sofdec/adxt.h (deltawave784/fzgx, CC0) */
-#ifndef SOFDEC_ADXT_H
-#define SOFDEC_ADXT_H
-
-/* CRI ADX talker (ADXT) handle, shared by the ADXT_* / adxt_* units of the DOL. */
-
-/* begin layout_check.h (deltawave784/fzgx, CC0) */
-#ifndef LAYOUT_CHECK_H
-#define LAYOUT_CHECK_H
-
-/* Compile-time layout checks for owned types. They declare array typedefs
- * only, so they emit no code or data under MWCC: a wrong size or offset is
- * a negative array bound and fails the compile. */
-#define LAYOUT_CHECK_JOIN2(a, b) a##b
-#define LAYOUT_CHECK_JOIN(a, b) LAYOUT_CHECK_JOIN2(a, b)
-#define CHECK_SIZE(T, size) \
-    typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[(sizeof(T) == size) ? 1 : -1]
-#define CHECK_OFFSET(T, field, offset) \
-    typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__) \
-        [((uptr)&((T *)0)->field == offset) ? 1 : -1]
-
-#endif
-
-/* end layout_check.h */
-
-typedef struct AdxSjdHandle AdxSjdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct AXRNAHandle AXRNAHandle;
-
-typedef struct LSCObject LSCObject;
-
-typedef struct ADX_AMP ADX_AMP;
-
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
-
-CHECK_OFFSET(ADXTHandle, decoder, 0x4);
-CHECK_OFFSET(ADXTHandle, output_volume, 0x40);
-CHECK_OFFSET(ADXTHandle, error_code, 0x60);
-CHECK_OFFSET(ADXTHandle, stream_loop_enabled, 0x6C);
-CHECK_OFFSET(ADXTHandle, amplifier, 0x74);
-CHECK_OFFSET(ADXTHandle, linked_stream_controller, 0x94);
-CHECK_OFFSET(ADXTHandle, playback_time, 0x9C);
-CHECK_OFFSET(ADXTHandle, pending_file_sectors, 0xBC);
-CHECK_SIZE(ADXTHandle, 0xC0);
-
-#endif
-
-/* end sofdec/adxt.h */
-
-extern u8 lbl_1_bss_8CA24;
-extern u8 lbl_1_bss_8B5F0;
-extern u8 lbl_1_bss_8B5F1;
-extern s16 lbl_1_data_2D93C[];
-extern const char *lbl_1_data_2D7B8[];
-
-extern s32 fn_1_F2F34(void);
-extern u8 lbl_1_rodata_43B4[184];
-extern const f64 lbl_1_rodata_42F0;
-extern f32 lbl_1_rodata_42E0;
-extern f32 lbl_1_rodata_42E4;
-extern f32 lbl_1_rodata_42E8;
-extern s32 fn_8004C658(char *);
-extern void fn_8004D18C(u32, const char *);
-extern u32 fn_8004BF0C(u32, u32);
-extern void ADXT_Pause(ADXTHandle *, s32);
-extern s32 fn_80067898(u32);
+/* fzgx:begin fn_1_A2210 */
 
 typedef struct {
     s8 id;      /* voice line index, -1 = none */
     u8 pad;
     s16 se;     /* sound effect id */
-} CueEntry;
+} fn_1_A2210_CueEntry;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fzgx_obj_lbl_1_bss_6EA98;
 u32 fzgx_obj_lbl_1_bss_6EA9C[2];
 u8 lbl_1_bss_6EAA4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA5;
-u8 lbl_1_bss_6EAA6;
+s8 lbl_1_bss_6EAA6;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA7;
-u32 lbl_1_bss_6EAA8[2];
+u8 lbl_1_bss_6EAA8[8];
 u8 lbl_1_bss_6EAB0;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1_fill_6EAB2;
@@ -2907,7 +2585,7 @@ u8 lbl_1_bss_6F2C4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6F2C5;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6F2C5_fill_6F2C6;
 u32 lbl_1_bss_6F2C8[4];
-u32 lbl_1_bss_6F2D8[15];
+u8 lbl_1_bss_6F2D8[0x3C];
 u16 lbl_1_bss_6F2D8__fzgx_offset_3C;
 u8 lbl_1_bss_6F316;
 u8 lbl_1_bss_6F317;
@@ -2920,7 +2598,7 @@ f32 lbl_1_bss_6F31A__fzgx_offset_A;
 u32 lbl_1_bss_6F31A__fzgx_offset_E[31];
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_A2210_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA98;
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA9C;
@@ -2983,7 +2661,7 @@ void fn_1_A2210(u8 cue)
     s8 id;
     u32 *handles;
     u32 flags;
-    const CueEntry *entry;
+    const fn_1_A2210_CueEntry *entry;
 
     if (fzgx_obj_lbl_1_bss_6EAD0 == NULL) {
         return;
@@ -2997,10 +2675,10 @@ void fn_1_A2210(u8 cue)
     if (lbl_1_bss_8B5F1 || lbl_1_bss_6F23C__fzgx_offset_6) {
         return;
     }
-    if (fn_1_F2F34() != 0) {
+    if ((s32)fn_1_F2F34() != 0) {
         return;
     }
-    if (fn_8004C658((char *)fzgx_obj_lbl_1_bss_6EAD0[0]) != 3) {
+    if (fn_8004C658((ADXTHandle *)fzgx_obj_lbl_1_bss_6EAD0[0]) != 3) {
         return;
     }
 
@@ -3008,7 +2686,7 @@ void fn_1_A2210(u8 cue)
         id = -1;
         se = -1;
     } else {
-        entry = (const CueEntry *)lbl_1_rodata_43B4;
+        entry = (const fn_1_A2210_CueEntry *)lbl_1_rodata_43B4;
         id = entry[cue].id;
         se = entry[cue].se;
     }
@@ -3038,7 +2716,7 @@ void fn_1_A2210(u8 cue)
                     lbl_1_bss_6F31A__fzgx_offset_A = lbl_1_data_2D93C[(u8)id];
                 }
             }
-            fn_8004D18C(handle, lbl_1_data_2D7B8[(u8)id]);
+            fn_8004D18C((void *)handle, lbl_1_data_2D7B8[(u8)id]);
             flags = fzgx_obj_lbl_1_bss_6EAB4;
             if (flags & 3) {
                 if (flags & 1) {
@@ -3047,9 +2725,9 @@ void fn_1_A2210(u8 cue)
                 if (flags & 2) {
                     lbl_1_bss_6F31A__fzgx_offset_A = lbl_1_rodata_42E8;
                 }
-                fn_8004BF0C(handle, -400);
+                fn_8004BF0C((ADXTHandle *)handle, -400);
             } else {
-                fn_8004BF0C(handle, lbl_1_data_2D93C[(u8)id]);
+                fn_8004BF0C((ADXTHandle *)handle, lbl_1_data_2D93C[(u8)id]);
             }
             lbl_1_bss_6EAB4__fzgx_offset_10 = id;
         }
@@ -3062,231 +2740,7 @@ void fn_1_A2210(u8 cue)
 }
 /* fzgx:end fn_1_A2210 */
 
-/* fzgx:begin fn_1_A24CC noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sound.h"
-#include "sofdec/sj.h"
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sound.h"
-
-/* begin sofdec/adxt.h (deltawave784/fzgx, CC0) */
-#ifndef SOFDEC_ADXT_H
-#define SOFDEC_ADXT_H
-
-/* CRI ADX talker (ADXT) handle, shared by the ADXT_* / adxt_* units of the DOL. */
-
-/* begin layout_check.h (deltawave784/fzgx, CC0) */
-#ifndef LAYOUT_CHECK_H
-#define LAYOUT_CHECK_H
-
-/* Compile-time layout checks for owned types. They declare array typedefs
- * only, so they emit no code or data under MWCC: a wrong size or offset is
- * a negative array bound and fails the compile. */
-#define LAYOUT_CHECK_JOIN2(a, b) a##b
-#define LAYOUT_CHECK_JOIN(a, b) LAYOUT_CHECK_JOIN2(a, b)
-#define CHECK_SIZE(T, size) \
-    typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[(sizeof(T) == size) ? 1 : -1]
-#define CHECK_OFFSET(T, field, offset) \
-    typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__) \
-        [((unsigned long)&((T *)0)->field == offset) ? 1 : -1]
-
-#endif
-
-/* end layout_check.h */
-
-typedef struct AdxSjdHandle AdxSjdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct AXRNAHandle AXRNAHandle;
-
-typedef struct LSCObject LSCObject;
-
-typedef struct ADX_AMP ADX_AMP;
-
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
-
-CHECK_OFFSET(ADXTHandle, decoder, 0x4);
-CHECK_OFFSET(ADXTHandle, output_volume, 0x40);
-CHECK_OFFSET(ADXTHandle, error_code, 0x60);
-CHECK_OFFSET(ADXTHandle, stream_loop_enabled, 0x6C);
-CHECK_OFFSET(ADXTHandle, amplifier, 0x74);
-CHECK_OFFSET(ADXTHandle, linked_stream_controller, 0x94);
-CHECK_OFFSET(ADXTHandle, playback_time, 0x9C);
-CHECK_OFFSET(ADXTHandle, pending_file_sectors, 0xBC);
-CHECK_SIZE(ADXTHandle, 0xC0);
-
-#endif
-
-/* end sofdec/adxt.h */
-/* begin game/main_rel/sound_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_SOUND_TYPES_H
-#define GAME_MAIN_REL_SOUND_TYPES_H
-
-// Types (and the externs that name them) of sound.c, hoisted out of its prologue so that
-// a block can compile standalone and under the prologue. Hand-owned (librarian).
-
-/* sofdec/adxt.h: inlined above */
-
-typedef struct {
-    u8 unk_0[0x3A0];
-    void *unk_3A0;
-} SoundObject;
-
-extern SoundObject *fn_1_86854(s8 arg0);
-
-#endif  // GAME_MAIN_REL_SOUND_TYPES_H
-
-/* end game/main_rel/sound_types.h */
-
-extern const f32 lbl_1_rodata_42E0;
-extern int OSGetSoundMode(void);
-extern u32 fn_1_44A4(void);
-extern void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_80022014(u32 arg0);
-extern void fn_80025D50(u32 arg0, u32 arg1);
-extern void fn_8004B7D4();
-extern void fn_8004BBA4();
-extern void ADXT_Stop(ADXTHandle *handle);
-extern void fn_8004CAC8(ADXTHandle *handle);
-extern u32 fn_8004CD70(u32, u32, u32);
-extern u32 fn_8004E59C(u32);
-extern u32 fn_8004EC34(u32);
-extern void fn_80065890();
-extern void fn_8006589C(u32 value);
-extern void fn_800658A8(u32 arg0);
-extern u32 fn_1_9FE74(void *arg);
-extern void fn_1_9FEE8(void *arg);
-extern void fn_1_9FF50(void);
-extern void fn_1_9FF54(void);
-extern void fn_1_9FF58(void);
-extern void fn_1_A04AC(void);
-extern s16 fn_1_3F0C8(void);
-extern void fn_1_3EF14(void *arg1);
-extern u32 fn_1_F2F34(void);
-extern u32 fn_1_864E8(int index);
-extern u8 lbl_1_rodata_43B4[184];
-extern void ADXT_Pause(ADXTHandle *handle, s32 paused);
-extern u8 lbl_1_bss_A88[24];
-extern u8 lbl_1_bss_CC0[152];
-extern s32 fn_1_3F864();
-extern s32 fn_1_3F854(void);
-extern u32 fn_1_86514(int index);
-extern f32 fn_1_8652C(int index);
-extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern s32 fn_80067898(u32 value);
-extern void *lbl_801A6410;
-extern u32 ARAlloc(u32 value);
-extern u32 fn_80020778(void);
-extern u32 fn_80025E18(void);
-extern u32 fn_80068BFC(u32, u32, u32, u32, u32);
-extern s32 fn_1_45D0();
-extern void AIInit(u8 *stack);
-extern void fn_1_4438(void);
-extern void fn_80020724(void);
-extern void fn_8002361C(u32 value0, u32 value1);
-extern void AXARTInit(void);
-extern void fn_800411F4(void);
-extern s8 fn_1_86690(s8 index);
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern u32 lbl_1_rodata_451C[5];
-extern u32 lbl_1_rodata_4478[41];
-extern void *fn_1_86254(int index);
-extern u32 lbl_1_rodata_45D0[82];
-extern u32 fn_80008E84();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern u8 lbl_1_bss_6EAA6;
-extern u8 lbl_1_bss_6EAA4;
-extern void fn_80067974(void);
-extern void AXARTServiceSounds(void);
-extern void fn_80026FE0(void);
-extern u32 lbl_1_bss_6EAA8[2];
-extern u8 lbl_1_bss_6EAB0;
-extern u32 ARInit(u32 *stack_index_addr, u32 num_entries);
-extern void ARQInit(void);
-extern u8 lbl_1_bss_6F1E1;
-extern void fn_1_A2DF4(s32 arg0, void *arg1, s32 arg2);
-extern void fn_1_A0680(void);
-extern void fn_800674FC(u16 arg0, u32 arg1, s16 arg2);
-extern s16 camera_get_mode(void);
-extern u8 lbl_1_bss_6F2D8[62];
-extern void fn_1_A5470(s32 value);
-extern u8 fn_1_3F13C(void);
-extern u32 fn_1_EB0B0(void);
-extern u32 fn_1_F1B94(void);
-extern u32 lbl_1_rodata_4718[];
-extern u32 lbl_1_rodata_4730[];
-extern u32 lbl_1_rodata_47A8[];
-extern u8 lbl_1_bss_6F41C[260];
-extern const u32 lbl_1_rodata_4820[41];
-extern s32 fn_8004C658(char *arg0);
-extern int fn_8004BBCC(u32 obj);
-extern int fn_1_3FC38(void);
-extern s32 fn_80063094(s32 arg0, s32 arg1, s32 arg2);
-extern s32 fn_80065D70(u32 idx);
+/* fzgx:begin fn_1_A24CC */
 
 typedef struct {
     ADXTHandle *unk_0;
@@ -3319,15 +2773,14 @@ typedef struct {
     u8 pad_A4[0x14C0 - 0xA4];
 } fn_1_A24CC_RaceInfo;
 
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fzgx_obj_lbl_1_bss_6EA98;
 u32 fzgx_obj_lbl_1_bss_6EA9C[2];
 u8 lbl_1_bss_6EAA4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA5;
-u8 lbl_1_bss_6EAA6;
+s8 lbl_1_bss_6EAA6;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA7;
-u32 lbl_1_bss_6EAA8[2];
+u8 lbl_1_bss_6EAA8[8];
 u8 lbl_1_bss_6EAB0;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1_fill_6EAB2;
@@ -3353,7 +2806,7 @@ u16 fzgx_pool_lbl_1_bss_6F23C_fill_6F240;
 u8 fzgx_pool_lbl_1_bss_6F23C_fill_6F242;
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_A24CC_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA98;
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA9C;
@@ -3443,120 +2896,7 @@ void fn_1_A24CC(void) {
 }
 /* fzgx:end fn_1_A24CC */
 
-/* fzgx:begin fn_1_A266C noprologue */
-#include "types.h"
-#include "sofdec/sj.h"
-
-/* begin sofdec/adxt.h (deltawave784/fzgx, CC0) */
-#ifndef SOFDEC_ADXT_H
-#define SOFDEC_ADXT_H
-
-/* CRI ADX talker (ADXT) handle, shared by the ADXT_* / adxt_* units of the DOL. */
-
-/* begin layout_check.h (deltawave784/fzgx, CC0) */
-#ifndef LAYOUT_CHECK_H
-#define LAYOUT_CHECK_H
-
-/* Compile-time layout checks for owned types. They declare array typedefs
- * only, so they emit no code or data under MWCC: a wrong size or offset is
- * a negative array bound and fails the compile. */
-#define LAYOUT_CHECK_JOIN2(a, b) a##b
-#define LAYOUT_CHECK_JOIN(a, b) LAYOUT_CHECK_JOIN2(a, b)
-#define CHECK_SIZE(T, size) \
-    typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[(sizeof(T) == size) ? 1 : -1]
-#define CHECK_OFFSET(T, field, offset) \
-    typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__) \
-        [((unsigned long)&((T *)0)->field == offset) ? 1 : -1]
-
-#endif
-
-/* end layout_check.h */
-
-typedef struct AdxSjdHandle AdxSjdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct AXRNAHandle AXRNAHandle;
-
-typedef struct LSCObject LSCObject;
-
-typedef struct ADX_AMP ADX_AMP;
-
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
-
-CHECK_OFFSET(ADXTHandle, decoder, 0x4);
-CHECK_OFFSET(ADXTHandle, output_volume, 0x40);
-CHECK_OFFSET(ADXTHandle, error_code, 0x60);
-CHECK_OFFSET(ADXTHandle, stream_loop_enabled, 0x6C);
-CHECK_OFFSET(ADXTHandle, amplifier, 0x74);
-CHECK_OFFSET(ADXTHandle, linked_stream_controller, 0x94);
-CHECK_OFFSET(ADXTHandle, playback_time, 0x9C);
-CHECK_OFFSET(ADXTHandle, pending_file_sectors, 0xBC);
-CHECK_SIZE(ADXTHandle, 0xC0);
-
-#endif
-
-/* end sofdec/adxt.h */
+/* fzgx:begin fn_1_A266C */
 
 typedef struct {
     ADXTHandle *unk_0;
@@ -3569,21 +2909,14 @@ typedef struct {
     u8 pad_3[0x11];
 } fn_1_A266C_FadeEntry;
 
-extern void fn_1_A2E24(u32, u32, s32);
-extern void fn_1_A2DF4(s32, u32, s32);
-extern void fn_1_A4DF4(void);
-extern void fn_8004BF0C(ADXTHandle *, s32);
-extern void ADXT_Stop(ADXTHandle *);
-extern s32 fn_800672E4(u32, u32);
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fzgx_obj_lbl_1_bss_6EA98;
 u32 fzgx_obj_lbl_1_bss_6EA9C[2];
 u8 lbl_1_bss_6EAA4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA5;
-u8 lbl_1_bss_6EAA6;
+s8 lbl_1_bss_6EAA6;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA7;
-u32 lbl_1_bss_6EAA8[2];
+u8 lbl_1_bss_6EAA8[8];
 u8 lbl_1_bss_6EAB0;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB2;
@@ -3638,7 +2971,7 @@ f32 lbl_1_bss_6F31A__fzgx_offset_6;           /* stream 0 fade volume */
 f32 lbl_1_bss_6F31A__fzgx_offset_A;           /* stream 1 fade volume */
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_A266C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA98;
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA9C;
@@ -3826,38 +3159,14 @@ void fn_1_A266C(void) {
 }
 /* fzgx:end fn_1_A266C */
 
-/* fzgx:begin fn_1_A2A70 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sound.h"
+/* fzgx:begin fn_1_A2A70 */
 
 #pragma section code_type ".fzgxpool"
-static const u32 fzgx_pool_table1[1] = {0x43300000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
-static const u32 fzgx_pool_table2[1] = {0x80000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_1_A2A70_fzgx_pool_table1[1] = {0x43300000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_A2A70_fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fn_1_A2A70_fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_1_A2A70_fzgx_pool_table2[1] = {0x80000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_A2A70_fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fn_1_A2A70_fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
-
-struct fn_1_A2A70_lbl_1_bss_6EA98 {
-    u8 pad_0[0x1C];
-    u32 unk_1C;
-    u8 pad_20[0x4];
-    f32 unk_24;
-    f32 unk_28;
-    u8 pad_2C[0xC];
-    void **unk_38;
-    u8 pad_3C[0x774];
-    u8 unk_7B0[4];
-    u8 pad_7B4[0xD4];
-    f32 unk_888;
-    f32 unk_88C;
-};
-extern const f64 lbl_1_rodata_42F0;
-extern const f32 lbl_1_rodata_446C;
-extern const f32 lbl_1_rodata_4470;
-extern const f32 lbl_1_rodata_4474;
-extern s32 fn_800672E4(u32, s32);
-extern u32 fn_8004BED0(void *);
 
 /* WARNING: compiler-diff device, not original code: opt_common_subs off; removal changes 62 disassembly lines (sound/fn_1_A2A70.c) */
 #pragma opt_common_subs off
@@ -3866,9 +3175,9 @@ u32 fzgx_obj_lbl_1_bss_6EA98;
 u32 fzgx_obj_lbl_1_bss_6EA9C[2];
 u8 lbl_1_bss_6EAA4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA5;
-u8 lbl_1_bss_6EAA6;
+s8 lbl_1_bss_6EAA6;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAA7;
-u32 lbl_1_bss_6EAA8[2];
+u8 lbl_1_bss_6EAA8[8];
 u8 lbl_1_bss_6EAB0;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6EAB1_fill_6EAB2;
@@ -3903,7 +3212,7 @@ u8 lbl_1_bss_6F2C4;
 u8 fzgx_pool_lbl_1_bss_6EA98_gap_6F2C5;
 u16 fzgx_pool_lbl_1_bss_6EA98_gap_6F2C5_fill_6F2C6;
 u32 lbl_1_bss_6F2C8[4];
-u32 lbl_1_bss_6F2D8[15];
+u8 lbl_1_bss_6F2D8[0x3C];
 u16 lbl_1_bss_6F2D8__fzgx_offset_3C;
 u8 lbl_1_bss_6F316;
 u8 lbl_1_bss_6F317;
@@ -3915,7 +3224,7 @@ f32 lbl_1_bss_6F31A__fzgx_offset_A;
 u32 lbl_1_bss_6F31A__fzgx_offset_E[31];
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_A2A70_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA98;
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6EA9C;
@@ -4051,9 +3360,9 @@ void fn_1_A2DC4(u32 arg0) {
 
 /* fzgx:begin fn_1_A2DF4 */
 // Forwards the sound event while sound processing is enabled.
-void fn_1_A2DF4(s32 arg0, void *arg1, s32 arg2) {
+void fn_1_A2DF4(s32 arg0, u32 arg1, s32 arg2) {
     if (lbl_1_bss_6EAB4__fzgx_offset_12.unk_0 != 0) {
-        fn_80063094(arg0, (sptr)(void *)(arg1), arg2);
+        fn_80063094(arg0, arg1, arg2);
     }
 }
 /* fzgx:end fn_1_A2DF4 */
@@ -5334,83 +4643,18 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
 }
 /* fzgx:end fn_1_A47F4 */
 
-/* fzgx:begin fn_1_A4BC8 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sound.h"
-
-extern void *lbl_801A6410;
-extern void fn_1_44A4(void);
-extern void *fn_80008E84(void *arg);
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
-extern void fn_1_46B4(u32, void *, void *, u32);
-extern s8 lbl_1_bss_6EAA6;
-extern u8 lbl_1_bss_6EAA4;
-extern void fn_80067974(void);
-extern void AXARTServiceSounds(void);
-extern void fn_80026FE0(void);
-extern u8 lbl_1_bss_6EAA8[8];
-extern u8 lbl_1_bss_6EAB0;
-extern void ARInit(u8 *arg0, int arg1);
-extern void ARQInit(void);
-extern u8 lbl_1_bss_6F1E1;
-extern void fn_1_A2DF4(s32, void *, s32);
-extern void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2);
-extern void fn_80008BEC(void *, s32, s32);
-extern void fn_1_A0680(void);
-extern void fn_80067898(u32);
-extern void fn_800674FC(u16 arg0, u32 arg1, s16 arg2);
-extern s32 camera_get_mode(void);
-extern u8 lbl_1_bss_6F2D8[62];
-extern void fn_80067344(s32, s32, u32, s32);
-extern void fn_1_A5470(s32 value);
-extern u32 fn_1_3F13C(void);
-extern u32 fn_1_EB0B0(void);
-extern s32 fn_1_F1B94(void);
-extern u32 lbl_1_rodata_45D0[];
-extern u32 lbl_1_rodata_4718[];
-extern u32 lbl_1_rodata_4730[];
-extern u32 lbl_1_rodata_47A8[];
-extern u8 lbl_1_bss_6F41C[260];
-extern s32 fn_1_86690(s32 value);
-extern const u32 lbl_1_rodata_4820[41];
-extern int fn_8004C658(u32 obj);
-extern int fn_8004BBCC(u32 obj);
-extern void ADXT_Pause(u32 obj, int arg);
-extern int fn_1_3FC38(void);
-
-extern void fn_1_A2DF4(s32, void *, s32);
-extern void fn_80008BEC(void *, s32, s32);
-extern s32 fn_1_86690(s32 value);
-extern void fn_80067344(s32 arg0, s32 arg1, u32 arg2, s32 arg3);
-extern void fn_80067898(u32 value);
-extern const u32 lbl_1_rodata_4820[41];
-
-extern void *lbl_801A6410;
-extern void *fn_80008E84();
-extern void fn_1_44A4(void);
-
-extern void *lbl_801A6410;
-extern void fn_1_44A4(void);
-extern void *fn_80008E84();
-extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
-extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
-extern void fn_80065D70(int);
-
-extern u32 fn_1_864E8(int);
-extern void *fn_1_86254(int);
-
+/* fzgx:begin fn_1_A4BC8 */
 typedef struct {
     u8 pad[0x10C];
     s32 field_10C;
     s32 field_110;
-} FnA4BC8State;
+} fn_1_A4BC8_State;
 
-void fn_1_A4BC8(void *arg0, void *arg1, FnA4BC8State *state) {
+void fn_1_A4BC8(void *arg0, void *arg1, fn_1_A4BC8_State *state) {
     u32 flags;
 
-    flags = fn_1_864E8((int)arg0);
-    fn_1_86254((int)arg0);
+    flags = fn_1_864E8((u32)arg0);
+    fn_1_86254((u32)arg0);
 
     if (!(flags & 0x00010880)) {
         if (state->field_10C && state->field_110 &&
@@ -5426,9 +4670,9 @@ void fn_1_A4BC8(void *arg0, void *arg1, FnA4BC8State *state) {
 }
 /* fzgx:end fn_1_A4BC8 */
 
-/* fzgx:begin fn_1_A4C9C noprologue */
+/* fzgx:begin fn_1_A4C9C */
 void fn_1_A4C9C(s32 index, u8 value) {
-    s16 mode;
+    s32 mode;
 
     mode = camera_get_mode();
     if (value == lbl_1_bss_6F2D8[index * 2]) {
@@ -5446,13 +4690,13 @@ void fn_1_A4C9C(s32 index, u8 value) {
         lbl_1_bss_6F2D8[index * 2] = value;
         break;
     case 3:
-        if ((fn_1_3F13C() & 0xFF) == 2 && fn_1_EB0B0() != 0) {
-            if (fn_1_F1B94() == 1) {
+        if (((u32)fn_1_3F13C() & 0xFF) == 2 && (u32)fn_1_EB0B0() != 0) {
+            if ((s32)fn_1_F1B94() == 1) {
                 if (lbl_1_bss_6F1DC <= 0x2D) {
                     fn_80067898(0xA9064E00);
                 }
                 lbl_1_bss_6F2D8[index * 2] = value;
-            } else if (fn_1_F1B94() == 3) {
+            } else if ((s32)fn_1_F1B94() == 3) {
                 if (lbl_1_bss_6F1DC <= 0x2D) {
                     fn_80067898(0xA9064F00);
                 }
@@ -5469,7 +4713,7 @@ void fn_1_A4C9C(s32 index, u8 value) {
 }
 /* fzgx:end fn_1_A4C9C */
 
-/* fzgx:begin fn_1_A4DF4 noprologue */
+/* fzgx:begin fn_1_A4DF4 */
 void fn_1_A4DF4(void) {
     u32 v0;
     u32 v1;
@@ -5510,7 +4754,7 @@ void fn_1_A4DF4(void) {
 }
 /* fzgx:end fn_1_A4DF4 */
 
-/* fzgx:begin fn_1_A4F18 noprologue */
+/* fzgx:begin fn_1_A4F18 */
 void fn_1_A4F18(s32 value) {
     u8 *state = (u8 *)&lbl_1_bss_6EA98;
 
@@ -5557,7 +4801,7 @@ void fn_1_A4F18(s32 value) {
 }
 /* fzgx:end fn_1_A4F18 */
 
-/* fzgx:begin fn_1_A50C8 noprologue */
+/* fzgx:begin fn_1_A50C8 */
 void fn_1_A50C8(s32 index) {
     u32 value;
 
@@ -5575,14 +4819,7 @@ void fn_1_A50C8(s32 index) {
 }
 /* fzgx:end fn_1_A50C8 */
 
-/* fzgx:begin fn_1_A514C noprologue */
-extern u32 lbl_1_rodata_45D0[82];
-extern u8 lbl_1_bss_6F1D8;
-extern u32 lbl_1_bss_6F1DC;
-
-extern void fn_80067344(s32, s32, u32, s32);
-extern void fn_80067898(u32);
-
+/* fzgx:begin fn_1_A514C */
 void fn_1_A514C(s32 index) {
     u32 value;
 
@@ -5596,7 +4833,7 @@ void fn_1_A514C(s32 index) {
 }
 /* fzgx:end fn_1_A514C */
 
-/* fzgx:begin fn_1_A51C8 noprologue */
+/* fzgx:begin fn_1_A51C8 */
 void fn_1_A51C8(s16 index) {
     u32 value;
 
@@ -5611,7 +4848,7 @@ void fn_1_A51C8(s16 index) {
 }
 /* fzgx:end fn_1_A51C8 */
 
-/* fzgx:begin fn_1_A5244 noprologue */
+/* fzgx:begin fn_1_A5244 */
 void fn_1_A5244(u8 index) {
     u32 value;
 
@@ -5626,7 +4863,7 @@ void fn_1_A5244(u8 index) {
 }
 /* fzgx:end fn_1_A5244 */
 
-/* fzgx:begin fn_1_A52B0 noprologue */
+/* fzgx:begin fn_1_A52B0 */
 void fn_1_A52B0(s32 index) {
     u32 value;
 
@@ -5644,18 +4881,13 @@ void fn_1_A52B0(s32 index) {
 }
 /* fzgx:end fn_1_A52B0 */
 
-/* fzgx:begin fn_1_A5330 noprologue */
+/* fzgx:begin fn_1_A5330 */
 void fn_1_A5330(u8 value, s16 index) {
     lbl_1_bss_6F41C[index] = value;
 }
 /* fzgx:end fn_1_A5330 */
 
-/* fzgx:begin fn_1_A5344 noprologue */
-#include "types.h"
-
-
-extern void fn_80067898(u32 value);
-
+/* fzgx:begin fn_1_A5344 */
 /* WARNING: compiler-diff device, not original code: opt_dead_assignments off; removal changes 62 disassembly lines (sound/fn_1_A4BC8.c) */
 #pragma opt_dead_assignments off
 void fn_1_A5344(u8 value, s16 index) {
@@ -5687,7 +4919,7 @@ void fn_1_A5344(u8 value, s16 index) {
 #pragma opt_dead_assignments reset
 /* fzgx:end fn_1_A5344 */
 
-/* fzgx:begin fn_1_A5470 noprologue */
+/* fzgx:begin fn_1_A5470 */
 // Starts the requested sound and suppresses playback when the channel limit is reached.
 void fn_1_A5470(s32 value) {
     s32 sound_id;
