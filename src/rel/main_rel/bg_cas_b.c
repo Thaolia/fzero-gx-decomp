@@ -142,7 +142,7 @@ void fn_1_FBC5C(u8 index);
 u8 lbl_1_bss_84450;
 CasEntry lbl_1_bss_84454[5];
 u8 lbl_1_bss_85084;
-u32 lbl_1_bss_85088[14];
+uptr lbl_1_bss_85088[14];
 
 u8 *fn_1_FB870(void) {
     return &lbl_1_bss_84450;

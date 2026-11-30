@@ -221,7 +221,7 @@ extern s32 fn_12_2D73C(void *, s32);
 extern s32 fn_12_2E6AC(fn_12_2E6AC_MovieModuleState *movie, s32 *result, s32 *flag);
 extern void fn_12_24950();
 extern int fn_12_332DC();
-extern u32 lbl_12_bss_7C64[137];
+extern uptr lbl_12_bss_7C64[137];
 extern void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, int arg4);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern s32 fn_12_24990();

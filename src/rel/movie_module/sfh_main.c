@@ -11,7 +11,7 @@ extern char lbl_12_rodata_10E4[25];
 extern u8 *strstr(u8 *str, const u8 *needle);
 extern void *memcpy(void *, const void *, u32);
 extern void *memset(void *, int, u32);
-extern u32 lbl_12_bss_1B75C[5];
+extern uptr lbl_12_bss_1B75C[5];
 extern s32 lbl_12_bss_1B758;
 
 /* fzgx:begin fn_12_32EAC */

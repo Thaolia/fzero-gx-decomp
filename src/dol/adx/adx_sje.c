@@ -518,7 +518,7 @@ typedef u32 (*fn_80048340_FnB)(struct fn_80048340_stream *, u32,
 typedef u32 (*fn_80048340_FnC)(struct fn_80048340_stream *, u32,
                                struct fn_80048340_block *);
 
-extern u32 lbl_8012B8FC[];
+extern uptr lbl_8012B8FC[];
 extern size_t strlen(const char *);
 
 static inline s32 fn_80048340_put8(struct fn_80048340_stream *arg1,

@@ -2385,7 +2385,7 @@ int fn_1_A948C(const char *str) {
 
 /* fzgx:begin fn_1_A96BC */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[4];
+uptr fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[4];
 u32 fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10[1024];
 u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_70658[1024];
 u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[6];

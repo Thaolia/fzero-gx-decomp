@@ -2203,7 +2203,7 @@ typedef struct {
  * function's strings off one section base */
 u8 fn_1_106084__fzgx_obj_lbl_1_data_3F188[0xC] = "OVERTAKE";
 u8 fn_1_106084__fzgx_pool_gap_3F194[0xF0] = {1};
-u32 fn_1_106084__fzgx_obj_lbl_1_data_3F284[2] = {1};
+uptr fn_1_106084__fzgx_obj_lbl_1_data_3F284[2] = {1};
 u8 fn_1_106084__fzgx_pool_gap_3F28C[0xC0] = {1};
 char fn_1_106084__fzgx_obj_lbl_1_data_3F34C[0xC] = "bg_common.c";
 u8 fn_1_106084__fzgx_pool_gap_3F358[0x24] = {1};
@@ -2224,7 +2224,7 @@ u8 fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0;
 u8 fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1;
 u8 fn_1_106084__fzgx_pool_gap_85B8A;
 u8 fn_1_106084__fzgx_pool_gap_85B8B;
-u32 fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D4[3];
+uptr fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D4[3];
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fzgx_bss_prime(void) {

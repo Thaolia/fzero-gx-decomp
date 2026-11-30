@@ -1501,7 +1501,7 @@ extern void *fn_80071268(void *arg0, u32 arg1);
 extern void lbl_8006D9D8(fn_17_456C_Vec3 *);
 extern void *fn_1_5448C(void *);
 extern s32 fn_1_548EC(void *arg0);
-extern u32 lbl_17_bss_198[95];
+extern uptr lbl_17_bss_198[95];
 extern u32 lbl_17_bss_14C;
 extern u32 lbl_17_bss_150[4];
 extern void fn_1_80058(s8 arg0, u8 *arg1);

@@ -693,7 +693,7 @@ extern u8 lbl_1_data_2CB8C__fzgx_offset_0[];
 extern u8 lbl_1_data_2CBDC__fzgx_offset_0[];
 extern BurnerSavedResource lbl_1_bss_6EA58;
 extern BurnerSavedResource lbl_1_bss_6EA68;
-extern u32 lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[21];
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
 extern f32 lbl_8006DAEC(void);
 extern s16 fn_1_7B054(void);

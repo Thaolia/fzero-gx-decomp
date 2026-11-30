@@ -6,7 +6,7 @@ typedef struct MovieModule {
 } MovieModule;
 extern int fn_12_24990();
 extern u32 fn_12_24A88(u32, u32);
-extern u32 lbl_12_bss_7C64[137];
+extern uptr lbl_12_bss_7C64[137];
 extern int fn_12_2F1B4(u8 *base, int index);
 
 /* fzgx:begin fn_12_2D500 */

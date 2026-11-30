@@ -5758,7 +5758,7 @@ s16 fn_3_6E14__lbl_3_bss_20844;
 u32 fn_3_6E14__lbl_3_bss_20848;
 u32 fn_3_6E14__lbl_3_bss_2084C;
 u32 fn_3_6E14__lbl_3_bss_20850;
-u32 fn_3_6E14__lbl_3_bss_20854[3];
+uptr fn_3_6E14__lbl_3_bss_20854[3];
 
 #pragma section code_type ".fzgxpool"
 static void fn_3_6E14_fzgx_bss_layout(void) {

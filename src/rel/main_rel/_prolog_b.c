@@ -312,7 +312,7 @@ u8 fn_1_1304__lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 
 u8 fn_1_1304__lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
 u8 fn_1_1304__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
 u8 fn_1_1304__lbl_1_data_2B64 = 1;
-u32 fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+uptr fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 u8 fn_1_1304__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 #endif
 

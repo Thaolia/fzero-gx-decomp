@@ -54,7 +54,7 @@ typedef struct {
 } RecC;
 
 extern u32 lbl_801A6E98;
-extern u32 lbl_801A6D00[2];
+extern uptr lbl_801A6D00[2];
 extern const f32 lbl_801A6E9C;
 extern const f32 lbl_801A6EA0;
 extern const f32 lbl_801A6EA4;
@@ -87,7 +87,7 @@ extern const f64 lbl_801A6EC8;
 extern const f64 lbl_801A6EF8;
 extern u32 lbl_8015BD40[];
 extern u32 lbl_801A63F8;
-extern u32 lbl_801A6708[2];
+extern uptr lbl_801A6708[2];
 
 extern u32 GXLoadPosMtxImm(u32, u32);
 extern u32 fn_800371F8(u32, void *);

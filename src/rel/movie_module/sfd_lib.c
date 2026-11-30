@@ -28,7 +28,7 @@ typedef struct fn_12_24A88_MovieObject {
 extern void fn_8004EBB4(void);
 extern void fn_8004EBD4(void);
 extern u32 lbl_12_bss_7C5C;
-extern u32 lbl_12_bss_7C64[137];
+extern uptr lbl_12_bss_7C64[137];
 extern void fn_80058680(void);
 extern void fn_12_24924(void);
 extern void fn_12_2F1A0(SfdTimerLibraryWork *work, int source);

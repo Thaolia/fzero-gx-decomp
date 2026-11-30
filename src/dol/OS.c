@@ -395,7 +395,7 @@ void OSInit(void) {
     }
 }
 
-static u32 __OSExceptionLocations[] = {
+static uptr __OSExceptionLocations[] = {
     0x00000100, 0x00000200, 0x00000300, 0x00000400, 0x00000500, 0x00000600, 0x00000700, 0x00000800,
     0x00000900, 0x00000C00, 0x00000D00, 0x00000F00, 0x00001300, 0x00001400, 0x00001700,
 };

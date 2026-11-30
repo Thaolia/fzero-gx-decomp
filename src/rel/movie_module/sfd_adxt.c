@@ -494,7 +494,7 @@ extern void fn_12_309B8(void *, int);
 extern void ADXT_Stop(ADXTHandle *handle);
 extern u32 lbl_12_bss_6990[8];
 extern u32 fn_12_2B348(void);
-extern u32 lbl_12_bss_7C64[137];
+extern uptr lbl_12_bss_7C64[137];
 extern void fn_8004CAC8(ADXTHandle *arg0);
 extern s32 fn_12_2E44C(MovieModule_u3 *, s32 *, s32 *);
 extern u32 lbl_12_bss_6988;

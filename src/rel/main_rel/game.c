@@ -5249,7 +5249,7 @@ extern u8 lbl_1_A9011000;
 extern u8 lbl_1_A9011100;
 extern u8 lbl_1_A9011300;
 extern u8 lbl_1_bss_17AC;
-extern u32 lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[21];
 extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
 extern Obj_1_bss_6EAD0 lbl_1_bss_6EAD0;
 typedef struct {

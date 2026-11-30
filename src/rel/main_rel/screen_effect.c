@@ -363,7 +363,7 @@ extern f32 lbl_8006D21C(s32);
 extern void DCFlushRange(void *, u32);
 extern void fn_1_9E598(Node *node);
 extern u8 fn_1_7879C(u32 arg0);
-extern u32 lbl_1_bss_6D1A8[3];
+extern uptr lbl_1_bss_6D1A8[3];
 extern u32 fn_80036104(void);
 extern u16 GXGetTexObjHeight(u32 arg0);
 extern u16 GXGetTexObjWidth(u32 arg0);

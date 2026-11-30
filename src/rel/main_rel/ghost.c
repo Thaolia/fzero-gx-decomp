@@ -2088,7 +2088,7 @@ u32 fn_1_EB200__fzgx_obj_lbl_1_bss_7B180[2];
 u32 fn_1_EB200__fzgx_obj_lbl_1_bss_7B188[2];
 u32 lbl_1_bss_7B190[2];
 s32 lbl_1_bss_7B198;
-u32 lbl_1_bss_7B19C[2];
+uptr lbl_1_bss_7B19C[2];
 u32 fn_1_EB200__fzgx_obj_lbl_1_bss_7B1A4[2];
 u32 fn_1_EB200__fzgx_obj_lbl_1_bss_7B1AC[1270];
 u32 fn_1_EB200__fzgx_obj_lbl_1_bss_7C584[177];
@@ -2107,7 +2107,7 @@ u8 fn_1_EB200__lbl_1_bss_7C8CE__fzgx_offset_6;
 u8 fn_1_EB200__lbl_1_bss_7C8CE__fzgx_offset_7;
 u16 fn_1_EB200__lbl_1_bss_7C8CE__fzgx_offset_8;
 u32 fn_1_EB200__lbl_1_bss_7C8CE__fzgx_offset_A[15];
-u32 lbl_1_bss_7C914[13];
+uptr lbl_1_bss_7C914[13];
 u32 lbl_1_bss_7C948;
 u32 fn_1_EB200__lbl_1_bss_7C94C__fzgx_offset_0;
 s16 fn_1_EB200__lbl_1_bss_7C94C__fzgx_offset_4[5];
@@ -5523,7 +5523,7 @@ u32 fn_1_EF768__fzgx_obj_lbl_1_bss_7B180[2];
 u32 fn_1_EF768__fzgx_obj_lbl_1_bss_7B188[2];
 u32 fn_1_EF768__lbl_1_bss_7B190[2];
 s32 fn_1_EF768__lbl_1_bss_7B198;
-u32 lbl_1_bss_7B19C[2];
+uptr lbl_1_bss_7B19C[2];
 u32 fn_1_EF768__fzgx_obj_lbl_1_bss_7B1A4[2];
 lbl_1_bss_7B1AC_t fn_1_EF768__fzgx_obj_lbl_1_bss_7B1AC;
 lbl_1_bss_7C584_t fn_1_EF768__fzgx_obj_lbl_1_bss_7C584;
@@ -5614,7 +5614,7 @@ void fn_1_EF85C(void) {
 /* fzgx:end fn_1_EF85C */
 
 /* fzgx:begin fn_1_EF860 */
-extern u32 lbl_1_bss_7B19C[2];
+extern uptr lbl_1_bss_7B19C[2];
 
 void fn_1_EF860(void) {
     u8 *base = lbl_1_data_3E358;
@@ -6708,7 +6708,7 @@ s32 fn_1_F0E00(s32 idx, s32 *out) {
 
 /* fzgx:begin fn_1_F1300 */
 extern u32 lbl_1_bss_7EA38[159];
-extern u32 lbl_1_bss_7C914[13];
+extern uptr lbl_1_bss_7C914[13];
 
 void fn_1_F1300(u32 count, GhostVec4 *records, const u8 *xbytes,
                 const s16 *values, const u8 *zbytes) {

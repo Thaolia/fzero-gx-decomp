@@ -663,7 +663,7 @@ extern void fn_1_133DBC(void* arg0);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern u32 lbl_801A66A0[];
-extern u32 lbl_801A6D00[];
+extern uptr lbl_801A6D00[];
 extern u32 fn_1_870BC(void *, u32, void *, u32, u32, f32);
 extern u32 lbl_1_data_1E5C0;
 extern u32 mathutil_mtxA_rotate_x(u32);

@@ -318,7 +318,7 @@ extern int fn_12_2F210(void *, int, int, u32, u32);
 extern int fn_12_2F264(struct Sig_fn_12_2F264_Movie *, int);
 extern void fn_12_24970();
 extern void fn_12_24950();
-extern u32 lbl_12_bss_7C64[137];
+extern uptr lbl_12_bss_7C64[137];
 extern void fn_12_248D4(void *);
 extern void fn_12_22888(u8 *module);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);

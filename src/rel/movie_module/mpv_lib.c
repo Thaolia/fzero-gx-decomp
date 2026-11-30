@@ -34,7 +34,7 @@ typedef struct MovieObject {
 } MovieObject;
 extern u32 lbl_12_bss_5280;
 extern void fn_12_CBC4(void);
-extern u32 lbl_12_bss_528C[25];
+extern uptr lbl_12_bss_528C[25];
 extern s32 fn_12_A660(s32, s32);
 extern void fn_12_20178();
 extern struct fn_12_CCC4_lbl_12_bss_527C lbl_12_bss_527C;

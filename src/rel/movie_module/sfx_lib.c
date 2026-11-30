@@ -17,7 +17,7 @@ extern void fn_12_4938(void);
 extern void fn_12_35F0(void);
 extern void *memset(void *, int, u32);
 extern u32 lbl_12_bss_C;
-extern u32 lbl_12_bss_10[300];
+extern uptr lbl_12_bss_10[300];
 extern void fn_12_48A0(u32 *value);
 extern void fn_12_354C(void *arg);
 extern Sig_fn_12_48C4_MovieEntry *fn_12_48C4(void);

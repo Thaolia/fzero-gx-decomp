@@ -70,7 +70,7 @@ extern u32 lbl_801A6410;
 extern u8 lbl_1_rodata_26F8[];
 extern u32 lbl_1_bss_9F8;
 extern u8 lbl_1_bss_A48[];
-extern u32 lbl_1_data_418D4[];
+extern uptr lbl_1_data_418D4[];
 
 extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_46B4(u32, u32, const char *, int);

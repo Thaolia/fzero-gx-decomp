@@ -57,7 +57,7 @@ typedef struct fn_12_3B15C_MwsStManager {
     fn_12_3B15C_MwsStManagerInterface *interface;
     int active_count;
 } fn_12_3B15C_MwsStManager;
-extern u32 lbl_12_data_E90[2];
+extern uptr lbl_12_data_E90[2];
 
 /* fzgx:begin fn_12_3B15C */
 /* --- rel/movie_module/fn_12_3AE84.c --- */

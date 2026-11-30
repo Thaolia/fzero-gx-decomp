@@ -39,7 +39,7 @@ uptr lbl_1_bss_38450;
 uptr lbl_1_bss_38454;
 Obj_1_bss_38458_Target *lbl_1_bss_38458;
 uptr lbl_1_bss_3845C;
-u32 lbl_1_bss_38460[7];
+uptr lbl_1_bss_38460[7];
 s32 lbl_1_bss_3847C[7];
 void *lbl_1_bss_38498[7];
 uptr lbl_1_bss_384B4;
