@@ -138,25 +138,25 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `4939c80`, `eaf4716` | M-002: pure address tables pointer-width, primer-only blobs `uptr`, the three blobs code reads become structs of text bytes and pointers; the last cast sites (`archive.c`, `sel_b.c`, `heap.c`, `sfd_adxt.c`, `sfx_cnv.c`); `FZGX_MMU_ADDR` for the cardata window |
 | `e9deced` | integers carried in pointer variables (car indices, a 0/1 result, an offset) round-trip through `sptr`/`uptr` |
 | `f2d3b3d` | definitions take what their callers pass (`fn_1_7B084`, `fn_1_21644`, `fn_1_D66BC`, the movie module's `fn_12_*`); data units `lbl_801A66CC`, `lbl_801A6C34`, `lbl_1_bss_DAC` and header `lbl_801A6D38` are `uptr` |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-2,579 casts, down from 4,538 at `f7b3333`; the port's probe lists 55 LP64 sites, down from
-1,417: 27 in `OSLink.c`, 21 static initialisers of M-002, 7 others):
+2,563 casts, down from 4,538 at `f7b3333`; the port's probe lists 27 LP64 sites, down from
+1,417, all in `src/dol/os/OSLink.c`):
 
 | Origin | Sites | What it needs |
 |---|---|---|
-| constants | 920 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
+| constants | 907 | R4: 188 are the locked cache (`mathutilData`) |
 | `NULL`, offset checks | 1,610 | nothing, already portable |
-| struct fields, hand-written | 27 | the REL file format (`OSModule.h`), left on purpose |
-| other | 22 | the seven probe sites below, and casts the probe does not flag |
+| struct fields, hand-written | 27 | the REL file format (`OSModule.h`), read by `OSLink.c` |
+| other | 19 | casts the probe does not flag |
 
-The seven probe sites outside OSLink and M-002: `heap.c:117` (a heap pointer passed to the int
-parameter of `fn_8000951C`, which ignores it), `archive.c:2419/2468` (`fn_1_12D404`, below),
-`car.c:7156` (a fixed address `0x23800000`, R4), `sfd_adxt.c:1251` (an `f64` frame home filled as
-`{void *, int}`), `sfx_cnv.c:1613` (`fn_12_2F04`'s K&R `int arg` is an output pointer stored in
-int fields) and `sel_b.c:10277` (a `u32 a[20]` stack mirror mixing ints and a string pointer).
+`OSLink.c` relocates a REL image in place: the format's 32-bit offset fields become addresses in
+the same fields. That cannot hold a 64-bit address, and the port replaces `OSLink`/`OSLinkFixed`
+(`src/platform/os/os_module.c` in the port) and enters modules through `FZGX_MODULE_ENTRY`; its
+27 sites are not decomp work.
 
 Measured MWCC-sensitive spellings, left as they are: `(uptr *)&x.unk_0` views over a field
 (`emb_memcard.c` TEXT, `toolkit_b.c`) and the car index passed as `int` instead of `void *`
@@ -173,13 +173,14 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Static initialisers that store addresses in `u32` words (port request M-002, 21 sites) are
-  raw data blobs (`fzgx_pool_*`, retail words mixing text and addresses). Retyping their
-  elements would change their LP64 layout: they wait for typed data (R2), split into real string
-  and pointer objects.
 - Views typed `uptr` over storage that is still laid out for 32 bits (bss objects sized by
   `symbols.txt`, `memset` byte counts, hard-coded strides in `ghost.c`, `screen_effect.c`,
-  `THPDec_mcu.c`, `operation.c`) carry addresses at full width but keep retail's offsets: R2.
+  `THPDec_mcu.c`, `operation.c`, the other words of `sel_b.c`'s `Obj` mirror) carry addresses at
+  full width but keep retail's offsets: R2.
+- Per-block pool copies (`fzgx_pool_*`) now compile on LP64: primer-only blobs are `uptr` arrays
+  whose contents nothing reads, and the read ones are structs whose pointer members shift the
+  text after them on LP64. Their `__fzgx_offset` targets into another blob's text still assume
+  retail offsets; collapsing the TUs removes these copies (R1/R3).
 - `headers --only` writes the header even with `--dry-run`.
 
 ## Platform hooks the port implements
@@ -192,6 +193,7 @@ Outside `__MWERKS__` these are declarations only; under MWCC each macro keeps re
 | `fzgx_platform_get_gqr(n)`, `fzgx_platform_set_gqr(n, v)` | `gqr.h` | GQR special registers |
 | `fzgx_platform_gx_write_u8/u16/u32/f32(v)` | `dolphin/gx_wgpipe.h` | stores to the write-gather port: `GX_WRITE_U8/U16/U32/F32/S8/S32`, `GX_WRITE_RAS_REG`, `GX_WRITE_XF_REG_HDR`, `psvec_fifo.h` when its destination is `GXWGFifo`, and the literal-address stores `GX_FIFO_LITERAL_*`, `GX_FIFO_PLAIN_*`, `GX_FIFO_PTR_*` |
 | `fzgx_platform_module_entry(image, which)` | `rel_module.h` | a module's `_prolog`/`_epilog`/`_unresolved` read from its image (`FZGX_MODULE_ENTRY`) |
+| `fzgx_platform_mmu_address(va)` | `mmu_addr.h` | an address in a window the game maps through the MMU (`fn_800074C4`): the cardata table at `0x23800000` that `fn_1_95C` maps (`FZGX_MMU_ADDR`) |
 
 Code that writes the FIFO through its literal address rather than `GXWGFifo` (matched functions
 whose schedule needs an anonymous address) uses `GX_FIFO_LITERAL_*` (volatile), `GX_FIFO_PLAIN_*`
@@ -199,10 +201,10 @@ whose schedule needs an anonymous address) uses `GX_FIFO_LITERAL_*` (volatile), 
 `GX_FIFO_PTR_*`. Under MWCC each is the original store; never write `GX_FIFO_BASE` or
 `0xCC008000` in `src/`.
 
-`fn_1_12D404` (`archive.c`) passes a thread priority to `fn_1_3F8C` from a `void *` parameter and
-its table to `fn_1_435C` through `void *` prototypes: every spelling that converts either value
-(a cast, an integer parameter or local) changes MWCC's register numbering there, so those two
-calls stay flagged.
+`fn_1_12D404` (`archive.c`) takes its task table and priority as `uptr` (`fn_1_435C(uptr)`,
+`fn_1_3F8C`'s `u32` priority) and hands the table to `fn_1_435C` as `(void *)`: the `void *`
+prototype stays, because in the collapsed TU later callers pass pointers, and casting them
+renumbers `fn_1_12DAEC`'s registers.
 
 ## Implicit declarations and the symbol table
 
