@@ -19,10 +19,6 @@ s32 count;
 void *entries;
 } Sig_fn_1_7A67C_EffectTable;
 
-typedef float f32;
-
-typedef unsigned char u8;
-
 struct fn_1_7A240_lbl_1_rodata_3278 {
 u8 pad_0[0x54];
 f32 unk_54;
@@ -326,14 +322,18 @@ typedef struct fn_1_7AA50_Key {
     u8 pad_8[0xC];
 } fn_1_7AA50_Key;
 
-typedef struct fn_1_7AA50_Fx {
-    u32 unk_0;
+typedef struct ScreenFx {
+    s8 type;
+    u8 pad_1[3];
     f32 unk_4;
     f32 unk_8;
     u8 unk_C;
     u8 unk_D;
     u8 unk_E;
-} fn_1_7AA50_Fx;
+    u8 active;
+    u32 unk_10;
+    void *unk_14;
+} ScreenFx;
 
 typedef struct {
     sptr a;
@@ -367,21 +367,15 @@ typedef struct {
         char *unk_4;
     } *unk_8;
 } fn_1_7B2E8_List;
-
-typedef s32 (*fn_1_8D210_callback)(u32);
-
-typedef Sig_fn_1_556F8_Fn1_556F8Object Sig_fn_1_5575C_Fn1_5575CObject;
-
-typedef Sig_fn_1_556F8_Fn1_556F8Object Sig_fn_1_5575C_Fn1_5575CObject;
 extern f32 lbl_1_rodata_32E0;
 extern s32 fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value);
 extern u32 fn_1_56018(s32 enable);
-extern void fn_1_7A648(void *arg0);
+extern s32 fn_1_7A648(EffectManager *manager);
 extern u32 lbl_8006DAEC(void);
 extern u32 lbl_8006DBE4(void);
 extern u32 lbl_8006DCA4(void);
-extern u32 mathutil_mtxA_rotate_x(u32);
-extern u32 mathutil_mtxA_rotate_y(u32);
+extern void mathutil_mtxA_rotate_x(s16 angle);
+extern void mathutil_mtxA_rotate_y(s16 angle);
 extern void fn_1_556F8(Sig_fn_1_556F8_Fn1_556F8Object *);
 extern void fn_1_5575C(Sig_fn_1_5575C_Fn1_5575CObject *);
 extern void fn_1_55FC4(f32 scale);
@@ -391,7 +385,7 @@ extern void lbl_8006DC20(void);
 extern void lbl_8006DFE8(u32);
 extern void lbl_8006E0A4(u32);
 extern void lbl_8006E13C(void *);
-extern u32 mathutil_mtxA_rotate_z(u32);
+extern void mathutil_mtxA_rotate_z(s16 angle);
 extern u32 lbl_1_bss_6C8DC[2];
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
@@ -459,7 +453,7 @@ extern void fn_80036070(const Sig_fn_80036070_Fn80036070Data *, u32 *, u16 *, u1
 extern void fn_8006F120(Vec3 *arg0, Vec3 *arg1);
 extern f32 fn_8006F774(f32 arg0, f32 arg1);
 extern CameraLike *lbl_801A6D00;
-extern s32 camera_get_state(void);
+extern s8 camera_get_state(void);
 extern u8 fn_1_5348(void);
 extern s32 fn_1_58C4(void);
 extern void fn_1_550A8(void);
@@ -481,9 +475,9 @@ extern void fzgx_pool_sink_f(f32);
 extern void fzgx_pool_sink_d(f64);
 extern const f32 lbl_1_rodata_332C;
 extern const f32 lbl_1_rodata_3330;
-extern f32 fn_1_9E14C(void *, u32, f32);
+extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
 extern void lbl_8006D7DC(void *);
-extern fn_1_7AA50_Fx lbl_1_bss_6D758;
+extern ScreenFx lbl_1_bss_6D758;
 extern LoadArgs lbl_1_rodata_3344;
 extern u32 lbl_1_bss_38460[21];
 extern u8 lbl_1_bss_384B4;
@@ -545,7 +539,7 @@ extern void fzgx_touch(const void *);
 extern void fn_1_7B4C0(void);
 extern void *fn_1_D38C4(void *name);
 extern void *fn_1_D35D4(void *name, void *user);
-extern u8 *strstr(u8 *str, const u8 *needle);
+extern char *strstr(const char *str, const char *needle);
 extern u32 lbl_801A66A0;
 extern s8 fn_1_A5DC4(void);
 extern u32 __cvt_fp2unsigned(f32);
@@ -930,33 +924,8 @@ void fn_1_789E8(void) {
 }
 /* fzgx:end fn_1_789E8 */
 
-/* fzgx:begin fn_1_78EBC noprologue */
-#include "types.h"
-#include "rel/main_rel/screen_effect.h"
-
-typedef struct { u32 flags; s32 count; void *nodes; } Sig_fn_1_79C88_EffectManager;
-typedef struct { u8 unk_00[8]; u32 unk_08,unk_0C,unk_10; f32 unk_14; } Sig_fn_1_556F8_Fn1_556F8Object;
-typedef Sig_fn_1_556F8_Fn1_556F8Object Sig_fn_1_5575C_Fn1_5575CObject;
-typedef struct { u8 pad[0xD4]; u32 count; u8 pad2[0x4b0-0xD8]; } Rec_D4;
-extern f32 lbl_1_rodata_32E0;
-extern s32 fn_1_79C88(Sig_fn_1_79C88_EffectManager *, u32 *, s32, f32);
-extern u32 fn_1_56018(s32);
-extern u32 fn_1_7A648(Sig_fn_1_79C88_EffectManager *);
-extern u32 lbl_8006DAEC(void);
-extern u32 lbl_8006DBE4(void);
-extern u32 lbl_8006DCA4(void);
-extern u32 mathutil_mtxA_rotate_x(u32);
-extern u32 mathutil_mtxA_rotate_y(u32);
-extern void fn_1_556F8(Sig_fn_1_556F8_Fn1_556F8Object *);
-extern void fn_1_5575C(Sig_fn_1_5575C_Fn1_5575CObject *);
-extern void fn_1_55FC4(f32);
-extern void fn_1_5616C(s32,f32,f32);
-extern void fn_80072558(void);
-extern void lbl_8006DC20(void);
-extern void lbl_8006DFE8(u32);
-extern void lbl_8006E0A4(u32);
-extern void lbl_8006E13C(void *);
-extern u32 mathutil_mtxA_rotate_z(u32);
+/* fzgx:begin fn_1_78EBC */
+typedef struct { u8 pad[0xD4]; u32 count; u8 pad2[0x4b0-0xD8]; } fn_1_78EBC_Rec_D4;
 void fn_1_78EBC(void) {
     Obj_1_bss_3BE0_Target **v0;
     u8 *v13;
@@ -984,7 +953,7 @@ void fn_1_78EBC(void) {
                 v10=*(u32 **)(v1+224);
                 v11=0;
                 while(v11 < *(u32 *)(v1+220)) {
-                    v14=fn_1_7A648((Sig_fn_1_79C88_EffectManager *)*v10);
+                    v14=fn_1_7A648((EffectManager *)*v10);
                     if(v14) {
                         if(*(u32 *)(v1+272) || *(u32 *)(v1+276) || *(u32 *)(v1+280) || *(u32 *)(v1+284)) {
                             v20=lbl_1_rodata_32E0;
@@ -1009,7 +978,7 @@ void fn_1_78EBC(void) {
                 v18=*(u8 **)(((u8 *)(*v0)->unk_1C + 216) + v4*1200);
                 lbl_8006DAEC();
                 v19.value=0;
-                while(v19.value < ((Rec_D4 *)(*v0)->unk_1C)[v4].count) {
+                while(v19.value < ((fn_1_78EBC_Rec_D4 *)(*v0)->unk_1C)[v4].count) {
                     lbl_8006DBE4();
                     lbl_8006E0A4((uptr)(v18+4));
                     mathutil_mtxA_rotate_z(*(s16 *)(v18+20));
@@ -1019,7 +988,7 @@ void fn_1_78EBC(void) {
                     v6=*(f32 *)(v18+24)>*(f32 *)(v18+28)?*(f32 *)(v18+24):*(f32 *)(v18+28);
                     v20=*(f32 *)(v18+32)>v6?*(f32 *)(v18+32):v6;
                     fn_1_55FC4(v20);
-                    {uptr v8=fn_1_79C88(*(Sig_fn_1_79C88_EffectManager **)v18,0,0,v20);
+                    {uptr v8=fn_1_79C88(*(EffectManager **)v18,0,0,v20);
                     if(v8) fn_1_5575C((Sig_fn_1_5575C_Fn1_5575CObject *)v8);}
                     v19.value++; v18+=36;
                 }
@@ -1031,75 +1000,7 @@ void fn_1_78EBC(void) {
 }
 /* fzgx:end fn_1_78EBC */
 
-/* fzgx:begin fn_1_79100 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/screen_effect.h"
-
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
+/* fzgx:begin fn_1_79100 */
 // Release the active screen-effect resources and reset the effect state.
 void fn_1_79100(void) {
     fn_1_9A864();
@@ -1126,7 +1027,7 @@ void fn_1_79100(void) {
 }
 /* fzgx:end fn_1_79100 */
 
-/* fzgx:begin fn_1_791B0 noprologue */
+/* fzgx:begin fn_1_791B0 */
 typedef struct {
     Obj_1_bss_6D778_At0 *unk_0;
     const u8 *unk_4;
@@ -1168,8 +1069,7 @@ void fn_1_791B0(void) {
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_791B0 */
 
-/* fzgx:begin fn_1_7926C noprologue */
-#include "font.h"
+/* fzgx:begin fn_1_7926C */
 
 #pragma section code_type ".fzgxpool"
 static const u32 fn_1_7926C_fzgx_pool_table1[1] = {0x04050000};  /* fzgx-allow: A1 retail pool bytes */
@@ -1234,32 +1134,11 @@ __declspec(section ".fzgxpool") static void fn_1_7926C_fzgx_pool_prime14(void) {
 }
 #pragma section code_type ".text"
 
-typedef struct Sig_fn_80036070_Fn80036070Data {
-    u32 flags;
-    u8 pad_04[4];
-    u32 dimensions;
-    u32 scaled_value;
-    u8 pad_10[4];
-    u32 value_14;
-    u8 pad_18[7];
-    u8 enabled;
-} Sig_fn_80036070_Fn80036070Data;
-
 typedef struct fn_1_7926C_Entry {
     f32 unk_0;
     f32 unk_4[3];
     f32 unk_10[3];
 } fn_1_7926C_Entry;
-
-extern FontDrawPacket lbl_1_rodata_26F8;
-extern void fn_1_51914(const FontDrawPacket *);
-extern void fn_1_51990(FontDrawPacket *);
-extern void fn_1_D07E0(f32, f32, f32);
-extern void fn_80038EEC(f32, f32, f32, f32, f32, f32);
-extern void fn_80074188(s32, s32, s32, s32);
-extern void fn_80036070(const Sig_fn_80036070_Fn80036070Data *, u32 *, u16 *, u16 *, u32 *, u32 *, u32 *, u8 *);
-extern void fn_8006F120(void *, void *);
-extern f32 fn_8006F774(f32, f32);
 
 #define fn_1_7926C_color fn_1_7926C_fzgx_pool_table13
 
@@ -1355,103 +1234,16 @@ void fn_1_7926C(s32 arg0) {
     idx = lbl_1_data_1DFA4.unk_8;
     idx = ((u32)idx < 46) ? idx : 0;
     entry = &((fn_1_7926C_Entry *)&lbl_1_data_1DFB0)[idx];
-    fn_8006F120(entry->unk_4, entry->unk_10);
+    fn_8006F120((Vec3 *)entry->unk_4, (Vec3 *)entry->unk_10);
     fn_8006F774(width * packet.scale_x, height * packet.scale_y);
     fzgx_live = entry->unk_0;
     fn_1_D07E0(fzgx_live, x, y);
     fn_8006F774(640.0f, 480.0f);
 }
+#undef fn_1_7926C_color
 /* fzgx:end fn_1_7926C */
 
-/* fzgx:begin fn_1_79654 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/screen_effect.h"
-
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
-typedef struct {
-    u8 pad[0x30];
-    f32 mtx[3][4];
-} Cam_801A6D00;
-
-extern Cam_801A6D00 *lbl_801A6D00[];
-extern s8 camera_get_state(void);
-extern u8 fn_1_5348(void);
-extern u32 fn_1_58C4(void);
-extern void fn_1_550A8(void);
-extern void fn_1_7926C(s32);
-extern void fn_1_550E0(void);
-extern void lbl_8006DD14(void *, void *);
-extern void fn_80038F10(f32 *);
-extern void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
-extern void GXGetProjectionv(f32 *);
-extern void fn_80072270(f32 *);
-extern void fn_80074188(u32, u32, u32, u32);
-extern void fn_80038EEC(f32, f32, f32, f32, f32, f32);
-
+/* fzgx:begin fn_1_79654 */
 void fn_1_79654(void) {
     f32 mtx[3][4];
     f32 proj[6];
@@ -1480,7 +1272,7 @@ void fn_1_79654(void) {
             }
         }
         if (mode == 1 || (u8)(mode - 3) <= 1) {
-            lbl_8006DD14(lbl_801A6D00[0]->mtx, mtx);
+            lbl_8006DD14(((Cam_801A6D00 *)lbl_801A6D00)->mtx, mtx);
             fn_80038F10(proj);
             GXGetScissor(&a, &b, &c, &d);
             GXGetProjectionv(vp);
@@ -1494,13 +1286,13 @@ void fn_1_79654(void) {
             fn_80072270(vp);
             fn_80074188(a, b, c, d);
             fn_80038EEC(proj[0], proj[1], proj[2], proj[3], proj[4], proj[5]);
-            lbl_8006DD14(mtx, lbl_801A6D00[0]->mtx);
+            lbl_8006DD14(mtx, ((Cam_801A6D00 *)lbl_801A6D00)->mtx);
         }
     }
 }
 /* fzgx:end fn_1_79654 */
 
-/* fzgx:begin fn_1_79810 noprologue */
+/* fzgx:begin fn_1_79810 */
 typedef struct {
     f32 unk_0;
     f32 unk_4;
@@ -1517,11 +1309,6 @@ typedef struct {
     u8 pad_F8[0xc];
     u32 unk_104;
 } ScreenEffectSource;
-
-extern void fn_80008BEC(void *arg0, s32 arg1, u32 arg2);
-extern void lbl_8006D758(void);
-extern void lbl_8006DB74(void *arg);
-extern void lbl_8006E0C8(void *arg);
 
 void fn_1_79810(void) {
     u32 source_flags;
@@ -1564,149 +1351,7 @@ void fn_1_79810(void) {
 }
 /* fzgx:end fn_1_79810 */
 
-/* fzgx:begin fn_1_79948 noprologue */
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
-
-typedef struct ScreenFx {
-    s8 type;
-    u8 pad_1[3];
-    f32 unk_4;
-    f32 unk_8;
-    u8 unk_C;
-    u8 unk_D;
-    u8 unk_E;
-    u8 active;
-    u32 unk_10;
-    void *unk_14;
-} ScreenFx;
-
+/* fzgx:begin fn_1_79948 */
 typedef struct ScreenFxEntry {
     s8 key;
     s8 type;
@@ -1719,9 +1364,6 @@ typedef struct ScreenFxEntry {
     u8 pad_F;
 } ScreenFxEntry;
 
-extern u32 fn_1_7AA50(f32);
-extern void fn_1_7E8F4(void);
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_1_bss_6D600 lbl_1_bss_6D600;
 ScreenFx lbl_1_bss_6D620[4];
@@ -1730,7 +1372,7 @@ ScreenFx lbl_1_bss_6D620__fzgx_offset_C0[4];
 ScreenFx lbl_1_bss_6D620__fzgx_offset_120;
 ScreenFx lbl_1_bss_6D758;
 
-const ScreenFxEntry lbl_1_rodata_3278[5] = {
+const ScreenFxEntry fzgx_obj_lbl_1_rodata_3278[5] = {
     { 4, 5, { 0, 0 }, -200.0f, 1000.0f, 0x00, 0x6E, 0x96, 0 },
     { 8, 5, { 0, 0 }, -200.0f, 2000.0f, 0x0A, 0x0A, 0x28, 0 },
     { 7, 4, { 0, 0 }, 0.0f, 3000.0f, 0x17, 0x1A, 0x1D, 0 },
@@ -1749,9 +1391,6 @@ static void fn_1_79948_fzgx_bss_layout(void) {
     s = *(u8 *)&lbl_1_bss_6D758;
 }
 
-extern void fzgx_pool_sink_p(const void *);
-extern void fzgx_pool_sink_f(f32);
-extern void fzgx_pool_sink_d(f64);
 static const f32 fzgx_pool_word_50[1] = { 0.03125f };
 static const f32 fzgx_pool_word_54[1] = { 1.0f };
 static const f64 fzgx_pool_dword_58[1] = { 4503601774854144.0 };
@@ -1761,13 +1400,13 @@ static const u32 fzgx_pool_word_6C[1] = { 0xFFFFFFFF };
 
 /* primes the TU literal pool in retail order behind the table */
 static void fzgx_pool_primer(void) {
-    fzgx_pool_sink_p(lbl_1_rodata_3278);
-    fzgx_pool_sink_p(fzgx_pool_word_50);
-    fzgx_pool_sink_p(fzgx_pool_word_54);
-    fzgx_pool_sink_p(fzgx_pool_dword_58);
-    fzgx_pool_sink_p(fzgx_pool_dword_60);
-    fzgx_pool_sink_p(fzgx_pool_word_68);
-    fzgx_pool_sink_p(fzgx_pool_word_6C);
+    fzgx_pool_sink_p((void *)fzgx_obj_lbl_1_rodata_3278);
+    fzgx_pool_sink_p((void *)fzgx_pool_word_50);
+    fzgx_pool_sink_p((void *)fzgx_pool_word_54);
+    fzgx_pool_sink_p((void *)fzgx_pool_dword_58);
+    fzgx_pool_sink_p((void *)fzgx_pool_dword_60);
+    fzgx_pool_sink_p((void *)fzgx_pool_word_68);
+    fzgx_pool_sink_p((void *)fzgx_pool_word_6C);
     fzgx_pool_sink_f(0.0f);
     fzgx_pool_sink_f(640.0f);
     fzgx_pool_sink_f(480.0f);
@@ -1800,7 +1439,7 @@ static inline void fx_lookup(ScreenFx *e, s32 key) {
     const ScreenFxEntry *ent;
 
     fx_reset(e);
-    for (ent = lbl_1_rodata_3278; ent->key != -1; ent++) {
+    for (ent = fzgx_obj_lbl_1_rodata_3278; ent->key != -1; ent++) {
         if (ent->key == lbl_1_data_2A7E0.unk_0) {
             e->active = 1;
             e->type = ent->type;
@@ -1829,7 +1468,7 @@ void fn_1_79948(void) {
 
     e = &lbl_1_bss_6D620__fzgx_offset_120;
     fx_reset(e);
-    for (ent = lbl_1_rodata_3278; ent->key != -1; ent++) {
+    for (ent = fzgx_obj_lbl_1_rodata_3278; ent->key != -1; ent++) {
         if (ent->key == lbl_1_data_2A7E0.unk_0) {
             e->active = 1;
             lbl_1_bss_6D620__fzgx_offset_120.type = ent->type;
@@ -2249,96 +1888,22 @@ return ((void *)0) ;
 }
 /* fzgx:end fn_1_7A240 */
 
-/* fzgx:begin fn_1_7A648 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/screen_effect.h"
-
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
-void fn_1_7A648(void *arg0) {
-    fn_1_79C88(arg0, 0, lbl_1_rodata_32CC, 0);
+/* fzgx:begin fn_1_7A648 */
+s32 fn_1_7A648(EffectManager *manager) {
+    return fn_1_79C88(manager, 0, 0, lbl_1_rodata_32CC);
 }
 /* fzgx:end fn_1_7A648 */
 
-/* fzgx:begin fn_1_7A67C noprologue */
-typedef struct {
-    u32 flags;
-    s32 count;
-    void *entries;
-} EffectTable;
-
+/* fzgx:begin fn_1_7A67C */
 typedef struct {
     u8 unk00[0x8];
     void *value;
     u32 unk0c;
-} EffectEntry;
+} fn_1_7A67C_EffectEntry;
 
 void *fn_1_7A67C(EffectTable *table) {
     s32 index;
-    EffectEntry *entry;
+    fn_1_7A67C_EffectEntry *entry;
 
     index = table->count - 1;
     if ((table->flags & 1) != 0) {
@@ -2347,18 +1912,16 @@ void *fn_1_7A67C(EffectTable *table) {
     if ((table->flags & 0x40) != 0) {
         index -= 2;
     }
-    entry = (EffectEntry *)table->entries;
+    entry = (fn_1_7A67C_EffectEntry *)table->entries;
     entry += index;
     return entry->value;
 }
 /* fzgx:end fn_1_7A67C */
 
-/* fzgx:begin fn_1_7A6B4 noprologue */
-#include "fpscr.h"
-
+/* fzgx:begin fn_1_7A6B4 */
 typedef struct fn_1_7A6B4_Curve {
-    void *keys;
     u32 count;
+    void *keys;
 } fn_1_7A6B4_Curve;
 
 typedef struct fn_1_7A6B4_Anim {
@@ -2384,16 +1947,6 @@ typedef struct fn_1_7A6B4_Source {
     u8 pad_110[0x3A0];
 } fn_1_7A6B4_Source;
 
-extern const f32 lbl_1_rodata_332C;
-extern const f32 lbl_1_rodata_3330;
-extern f32 fn_1_9E14C(void *, u32, f32);
-extern void lbl_8006D7DC(void *);
-extern void lbl_8006E0C8(void *);
-extern void lbl_8006DB74(void *);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s16);
-extern void mathutil_mtxA_rotate_z(s16);
-
 void fn_1_7A6B4(void) {
     Obj_1_bss_3BE0_Target **manager;
     Obj_1_bss_3BE4 *dst;
@@ -2418,29 +1971,29 @@ void fn_1_7A6B4(void) {
                 t += src->start;
             }
             t /= lbl_1_rodata_332C;
-            if (anim->rot[0].count != 0) {
+            if (anim->rot[0].keys != 0) {
                 dst->unk_26 = dst->unk_20;
-                dst->unk_20 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[0].keys, anim->rot[0].count, t);
+                dst->unk_20 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[0].count, anim->rot[0].keys, t);
             }
-            if (anim->rot[1].count != 0) {
+            if (anim->rot[1].keys != 0) {
                 dst->unk_28 = dst->unk_22;
-                dst->unk_22 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[1].keys, anim->rot[1].count, t);
+                dst->unk_22 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[1].count, anim->rot[1].keys, t);
             }
-            if (anim->rot[2].count != 0) {
+            if (anim->rot[2].keys != 0) {
                 dst->unk_2A = dst->unk_24;
-                dst->unk_24 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[2].keys, anim->rot[2].count, t);
+                dst->unk_24 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[2].count, anim->rot[2].keys, t);
             }
-            if (anim->pos[0].count != 0) {
+            if (anim->pos[0].keys != 0) {
                 dst->unk_14 = dst->unk_8 - src->base_x;
-                dst->unk_8 = fn_1_9E14C(anim->pos[0].keys, anim->pos[0].count, t);
+                dst->unk_8 = fn_1_9E14C(anim->pos[0].count, anim->pos[0].keys, t);
             }
-            if (anim->pos[1].count != 0) {
+            if (anim->pos[1].keys != 0) {
                 dst->unk_18 = dst->unk_C - src->base_y;
-                dst->unk_C = fn_1_9E14C(anim->pos[1].keys, anim->pos[1].count, t);
+                dst->unk_C = fn_1_9E14C(anim->pos[1].count, anim->pos[1].keys, t);
             }
-            if (anim->pos[2].count != 0) {
+            if (anim->pos[2].keys != 0) {
                 dst->unk_1C = dst->unk_10 - src->base_z;
-                dst->unk_10 = fn_1_9E14C(anim->pos[2].keys, anim->pos[2].count, t);
+                dst->unk_10 = fn_1_9E14C(anim->pos[2].count, anim->pos[2].keys, t);
             }
             lbl_8006D7DC(&dst->unk_8);
             mathutil_mtxA_rotate_z(dst->unk_24);
@@ -2466,7 +2019,7 @@ void fn_1_7A6B4(void) {
 }
 /* fzgx:end fn_1_7A6B4 */
 
-/* fzgx:begin fn_1_7A9B8 noprologue */
+/* fzgx:begin fn_1_7A9B8 */
 typedef struct {
     u8 pad_0[0xf4];
     void *resource;
@@ -2500,77 +2053,7 @@ void fn_1_7A9B8(void) {
 }
 /* fzgx:end fn_1_7A9B8 */
 
-/* fzgx:begin fn_1_7AA50 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/screen_effect.h"
-
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
-#include "fpscr.h"
-
+/* fzgx:begin fn_1_7AA50 */
 #pragma section code_type ".fzgxpool"
 static const u32 fn_1_7AA50_fzgx_pool_table1[1] = {0x04050000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_1_7AA50_fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fn_1_7AA50_fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -2632,9 +2115,9 @@ __declspec(section ".fzgxpool") static void fn_1_7AA50_fzgx_pool_prime14(void) {
     s = 8.0f;
     s = 408.0f;
 }
-static const u32 fzgx_pool_table15[1] = {0x42C80000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep15(void) { const u32 *volatile cp; cp = fzgx_pool_table15; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime16(void) {
+static const u32 fn_1_7AA50_fzgx_pool_table15[1] = {0x42C80000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_7AA50_fzgx_pool_keep15(void) { const u32 *volatile cp; cp = fn_1_7AA50_fzgx_pool_table15; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_7AA50_fzgx_pool_prime16(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     s = 1.1920928955078125e-07f;
     s = 2.0f;
@@ -2644,28 +2127,10 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime16(void) {
 }
 #pragma section code_type ".text"
 
-typedef struct fn_1_7AA50_Key {
-    u32 unk_0;
-    f32 time;
-    u8 pad_8[0xC];
-} fn_1_7AA50_Key;
-
 typedef struct fn_1_7AA50_Curve {
     u32 count;
     fn_1_7AA50_Key *keys;
 } fn_1_7AA50_Curve;
-
-typedef struct fn_1_7AA50_Fx {
-    u32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    u8 unk_C;
-    u8 unk_D;
-    u8 unk_E;
-} fn_1_7AA50_Fx;
-
-extern fn_1_7AA50_Fx lbl_1_bss_6D758;
-extern f32 fn_1_9E14C(u32, fn_1_7AA50_Key *, f32);
 
 void fn_1_7AA50(f32 time) {
     fn_1_7AA50_Curve *c;
@@ -3167,94 +2632,26 @@ void fn_1_7ACDC(u32 course)
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_7ACDC */
 
-/* fzgx:begin fn_1_7B054 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/screen_effect.h"
-
-extern u32 lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern void fn_1_727BC(u32 arg0, u32 arg1, void *arg2);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
-extern void fn_1_4E638(int);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *arg0, int arg1);
-extern s32 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern u32 fn_80008E84(u32 arg);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(int arg0);
-extern void fn_800745A4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_80074660(int arg0);
-extern void fn_80073678(int arg0);
-extern void fn_80073898(int arg0);
-extern void fn_80074788(int arg0);
-extern void fn_800738E0(int arg0, int arg1, int arg2);
-extern void fn_80073D60(int arg0, int arg1, int arg2, int arg3, int arg4);
-extern void fn_800734A8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_80072EDC(int arg0, int arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int arg0, f32 *arg1, int arg2);
-extern void fn_800739E0(int arg0, int arg1, int arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
-extern void fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
-extern void fn_1_9A864(void);
-extern u8 fn_1_7B074(void);
-extern void fn_80071718(void *arg);
-extern void fn_800711A8(void *arg);
-extern void fn_1_14CB4(void);
-extern void fn_1_FA84(void);
-extern const f32 lbl_1_rodata_32CC;
-extern void fn_1_79C88(void *arg0, s32 arg1, f32 arg2, s32 arg3);
-extern void lbl_8006DBAC(void *arg0);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void sprintf(char *dst, const char *format, ...);
-extern void fn_1_465D0(char *text, int arg);
-extern void fn_1_14D5C(void *object, int arg);
-extern void fn_1_46EA8(int value);
-extern void fn_1_12620(void *object);
-extern void fn_1_46DC4(void *obj);
-
-extern void fn_1_727BC();
-extern void fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
-extern u32 fn_8003526C(u32, u32);
-extern u32 fn_80074300(u32, u32, u32, u32);
-extern u32 fn_80074438(u32, u32, u32, u32);
-
+/* fzgx:begin fn_1_7B054 */
 // Return the current screen effect value.
 s16 fn_1_7B054(void) {
     return lbl_1_data_1DFA4.unk_8;
 }
 /* fzgx:end fn_1_7B054 */
 
-/* fzgx:begin fn_1_7B064 noprologue */
+/* fzgx:begin fn_1_7B064 */
 uptr fn_1_7B064(void) {
     return lbl_1_bss_6D774;
 }
 /* fzgx:end fn_1_7B064 */
 
-/* fzgx:begin fn_1_7B074 noprologue */
+/* fzgx:begin fn_1_7B074 */
 u8 fn_1_7B074(void) {
     return lbl_1_bss_6D600.unk_0;
 }
 /* fzgx:end fn_1_7B074 */
 
-/* fzgx:begin fn_1_7B084 noprologue */
+/* fzgx:begin fn_1_7B084 */
 void fn_1_7B084(void *object, int value) {
     char text_a[32];
     char text_b[32];
@@ -3272,14 +2669,14 @@ void fn_1_7B084(void *object, int value) {
         fn_1_14D5C(object, 1);
     }
     fn_1_46EA8(value);
-    fn_1_12620(object);
+    fn_1_12620((s32)object);
     sprintf(text_a, data + 0x7f8, object);
     fn_1_465D0(text_a, 1);
     fn_1_46EA8(0);
 }
 /* fzgx:end fn_1_7B084 */
 
-/* fzgx:begin fn_1_7B184 noprologue */
+/* fzgx:begin fn_1_7B184 */
 void fn_1_7B184(void *arg) {
     char buf_48[0x20];
     char buf_28[0x20];
@@ -3290,21 +2687,19 @@ void fn_1_7B184(void *arg) {
     sprintf(buf_28, (const char *)(base + 0x7e8), (base + 0x7e0), arg);
     sprintf(buf_08, (const char *)(base + 0x810), arg);
 
-    fn_1_46DC4(buf_48);
-    fn_1_46DC4(buf_28);
-    fn_1_46DC4(buf_08);
+    fn_1_46DC4((sptr)buf_48);
+    fn_1_46DC4((sptr)buf_28);
+    fn_1_46DC4((sptr)buf_08);
 }
 /* fzgx:end fn_1_7B184 */
 
-/* fzgx:begin fn_1_7B218 noprologue */
+/* fzgx:begin fn_1_7B218 */
 typedef struct {
     u8 pad_0[0x7e0];
     char unk_7e0[0x4c];
     char unk_82c[0x14];
     char unk_840[0x20];
 } ScreenEffectData;
-
-extern u16 fn_1_12EF24(s16 value, s16 index);
 
 void fn_1_7B218(s32 enabled) {
     char text_a[0x20];
@@ -3315,7 +2710,7 @@ void fn_1_7B218(s32 enabled) {
 
     i = 0;
     do {
-        index = fn_1_12EF24(lbl_1_bss_8B3A0.unk_8C, i);
+        index = (s16)fn_1_12EF24(lbl_1_bss_8B3A0.unk_8C, i);
         if (index >= 0) {
             sprintf(text_a, data->unk_82c, data->unk_7e0, index);
             sprintf(text_b, data->unk_840, data->unk_7e0, index);
@@ -3332,29 +2727,13 @@ void fn_1_7B218(s32 enabled) {
 }
 /* fzgx:end fn_1_7B218 */
 
-/* fzgx:begin fn_1_7B2E8 noprologue */
-#include "psvec.h"
+/* fzgx:begin fn_1_7B2E8 */
 
 typedef struct {
     f32 unk_0;
     u32 unk_4;
     s16 unk_8;
 } fn_1_7B2E8_State;
-
-typedef struct {
-    u8 pad_0[0x8];
-    f32 unk_8[3];
-    f32 unk_14;
-} fn_1_7B2E8_Model;
-
-typedef struct {
-    s32 unk_0;
-    u32 unk_4;
-    struct {
-        fn_1_7B2E8_Model *unk_0;
-        char *unk_4;
-    } *unk_8;
-} fn_1_7B2E8_List;
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ object spans the retail objects in between, which this function does not touch.
@@ -3381,23 +2760,19 @@ static void fn_1_7B2E8_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-extern void fzgx_pool_sink_p(void *);
-extern void fzgx_pool_sink_f(f32);
-
 /* Shared literal pool primer: screen_effect.unk_8 pools its literals behind one
    base (lbl_1_rodata_3278 here). These dummy functions, in a section the link
    ignores, reference the pooled literals in retail address order. */
 #pragma section ".fzgxpool"
 
-typedef struct { u32 a; f32 b; f32 unk_8; u32 unk_C; } fzgx_pool_Img16;
-typedef struct { u8 r, g, b, a; } fzgx_pool_Color;
+typedef struct { u32 a; f32 b; f32 unk_8; u32 unk_C; } fn_1_7B2E8_fzgx_pool_Img16;
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_0(void) {
-    fzgx_pool_Img16 i0 = {0x04050000, -200.0f, 1000.0f, 0x006E9600};
-    fzgx_pool_Img16 i1 = {0x08050000, -200.0f, 2000.0f, 0x0A0A2800};
-    fzgx_pool_Img16 i2 = {0x07040000, 0.0f, 3000.0f, 0x171A1D00};
-    fzgx_pool_Img16 i3 = {0x0C020000, 0.0f, 820.0f, 0x6E787900};
-    fzgx_pool_Img16 i4 = {0xFF040000, 0.0f, 100.0f, 0};
+__declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_0(void) {
+    fn_1_7B2E8_fzgx_pool_Img16 i0 = {0x04050000, -200.0f, 1000.0f, 0x006E9600};
+    fn_1_7B2E8_fzgx_pool_Img16 i1 = {0x08050000, -200.0f, 2000.0f, 0x0A0A2800};
+    fn_1_7B2E8_fzgx_pool_Img16 i2 = {0x07040000, 0.0f, 3000.0f, 0x171A1D00};
+    fn_1_7B2E8_fzgx_pool_Img16 i3 = {0x0C020000, 0.0f, 820.0f, 0x6E787900};
+    fn_1_7B2E8_fzgx_pool_Img16 i4 = {0xFF040000, 0.0f, 100.0f, 0};
     fzgx_pool_sink_p(&i0);
     fzgx_pool_sink_p(&i1);
     fzgx_pool_sink_p(&i2);
@@ -3407,21 +2782,21 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer_0(void) {
     fzgx_pool_sink_f(1.0f);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_1(s32 a, u32 b) {
+__declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_1(s32 a, u32 b) {
     fzgx_pool_sink_f((f32)a);
     fzgx_pool_sink_f((f32)b);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_2(void) {
+__declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_2(void) {
     fzgx_pool_sink_f(0.016666668f);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_3(void) {
+__declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_3(void) {
     fzgx_pool_Color c0 = {0xFF, 0xFF, 0xFF, 0xFF};
     fzgx_pool_sink_p(&c0);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_4(void) {
+__declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(0.0f);
     fzgx_pool_sink_f(640.0f);
     fzgx_pool_sink_f(480.0f);
@@ -3453,8 +2828,6 @@ u8 fzgx_pool_gap_1DCF4[0x2B0] = {1};
 fn_1_7B2E8_State fzgx_obj_lbl_1_data_1DFA4 = {0.0f, 0, -1};
 u8 fzgx_pool_gap_1DFB0[0x508] = {1};
 
-extern void fzgx_touch(const void *);
-
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout(void) {
     fzgx_touch(fzgx_obj_lbl_1_data_1DCF0);
@@ -3470,11 +2843,6 @@ static void fzgx_data_layout(void) {
 }
 #pragma section code_type ".text"
 
-extern void fn_1_7B4C0(void);
-extern void *fn_1_D38C4(char *path);
-extern fn_1_7B2E8_List *fn_1_D35D4(char *path, void *tpl);
-extern void sprintf(char *dst, const char *format, ...);
-extern char *strstr(char *, char *);
 
 /* averages the bounding-sphere centres of every model whose name does not contain "GRID" and keeps the largest
  * radius; as its own inline function its locals take the register order retail has */
@@ -3522,7 +2890,7 @@ void fn_1_7B2E8(u32 course) {
 }
 /* fzgx:end fn_1_7B2E8 */
 
-/* fzgx:begin fn_1_7B4C0 noprologue */
+/* fzgx:begin fn_1_7B4C0 */
 // Releases active screen effects and resets the effect state.
 void fn_1_7B4C0(void) {
     if (lbl_1_bss_6D770 != 0 || lbl_1_bss_6D774 != 0) {
@@ -3543,15 +2911,7 @@ void fn_1_7B4C0(void) {
 }
 /* fzgx:end fn_1_7B4C0 */
 
-/* fzgx:begin fn_1_7B558 noprologue */
-#include "types.h"
-#include "psvec.h"
-
-typedef struct fn_1_7B558_Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_7B558_Vec3;
+/* fzgx:begin fn_1_7B558 */
 
 typedef struct fn_1_7B558_List {
     u32 count;
@@ -3566,15 +2926,15 @@ typedef struct fn_1_7B558_List {
 u8 fzgx_obj_lbl_1_bss_6D600[0x20];
 u8 lbl_1_bss_6D620__fzgx_offset_0[312];
 u8 lbl_1_bss_6D758__fzgx_offset_0[24];
-uptr lbl_1_bss_6D770;
-fn_1_7B558_List *lbl_1_bss_6D774;
+u32 lbl_1_bss_6D770;
+u32 lbl_1_bss_6D774;
 u32 fzgx_obj_lbl_1_bss_6D778;
 f32 lbl_1_bss_6D778__fzgx_offset_4[4];
 u8 lbl_1_bss_6D778__fzgx_offset_14[0x14];
 u32 lbl_1_bss_6D778__fzgx_offset_28;
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_7B558_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_6D600;
     s = *(u8 *)&lbl_1_bss_6D620__fzgx_offset_0;
@@ -3594,57 +2954,20 @@ typedef struct fn_1_7B558_Camera {
 } fn_1_7B558_Camera;
 
 extern struct { fn_1_7B558_Camera *cam; } lbl_801A66CC;
-extern struct { f32 (*mtx)[4]; } lbl_801A6D00;
-extern u32 lbl_801A66A0;
-extern s16 lbl_1_bss_960;
-extern u8 lbl_1_data_1E4B8[];
-extern u8 lbl_1_data_1E5C0[];
-extern struct { f32 unk_0; u32 unk_4; s16 unk_8; } lbl_1_data_1DFA4;
-
-extern s8 fn_1_A5DC4(void);
-extern u32 __cvt_fp2unsigned(f32);
-extern void lbl_8006DD14(void *, void *);
-extern void fn_80038F10(f32 *);
-extern void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
-extern void fn_1_A71CC(void);
-extern void fn_1_550A8(void);
-extern f32 lbl_8006D188(s16);
-extern void fn_1_A7024(f32, f32, f32, f32);
-extern void fn_80038EEC(f32, f32, f32, f32, f32, f32);
-extern void fn_80074188(u32, u32, u32, u32);
-extern f32 lbl_8006D21C(s32);
-extern f32 lbl_8006D668(void *);
-extern void fn_8006F120(fn_1_7B558_Vec3 *, fn_1_7B558_Vec3 *);
-extern void lbl_8006DCDC(void);
-extern void fn_1_F7870(void *);
-extern void mathutil_mtxA_rotate_y(s32);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void fn_1_55FF0(f32);
-extern void fn_80072558(void);
-extern char *strstr(char *, u8 *);
-extern void fn_1_5621C(f32, f32, f32, f32);
-extern void fn_1_556B8(void *);
-extern f64 fn_1_550E0(void);
-extern void fn_1_A722C(void);
-
-extern void fzgx_pool_sink_p(void *);
-extern void fzgx_pool_sink_f(f32);
-
 /* Shared literal pool primer: screen_effect.c pools its literals behind one
    base (lbl_1_rodata_3278 here). These dummy functions, in a section the link
    ignores, reference the pooled literals in retail address order. */
 #pragma section ".fzgxpool"
 
-typedef struct { u32 a; f32 b; f32 c; u32 d; } fzgx_pool_Img16;
-typedef struct { u8 r, g, b, a; } fzgx_pool_Color;
-typedef struct { u32 w[12]; } fzgx_pool_Img48;
+typedef struct { u32 a; f32 b; f32 c; u32 d; } fn_1_7B558_fzgx_pool_Img16;
+typedef struct { u32 w[12]; } fn_1_7B558_fzgx_pool_Img48;
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_0(void) {
-    fzgx_pool_Img16 i0 = {0x04050000, -200.0f, 1000.0f, 0x006E9600};
-    fzgx_pool_Img16 i1 = {0x08050000, -200.0f, 2000.0f, 0x0A0A2800};
-    fzgx_pool_Img16 i2 = {0x07040000, 0.0f, 3000.0f, 0x171A1D00};
-    fzgx_pool_Img16 i3 = {0x0C020000, 0.0f, 820.0f, 0x6E787900};
-    fzgx_pool_Img16 i4 = {0xFF040000, 0.0f, 100.0f, 0};
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_0(void) {
+    fn_1_7B558_fzgx_pool_Img16 i0 = {0x04050000, -200.0f, 1000.0f, 0x006E9600};
+    fn_1_7B558_fzgx_pool_Img16 i1 = {0x08050000, -200.0f, 2000.0f, 0x0A0A2800};
+    fn_1_7B558_fzgx_pool_Img16 i2 = {0x07040000, 0.0f, 3000.0f, 0x171A1D00};
+    fn_1_7B558_fzgx_pool_Img16 i3 = {0x0C020000, 0.0f, 820.0f, 0x6E787900};
+    fn_1_7B558_fzgx_pool_Img16 i4 = {0xFF040000, 0.0f, 100.0f, 0};
     fzgx_pool_sink_p(&i0);
     fzgx_pool_sink_p(&i1);
     fzgx_pool_sink_p(&i2);
@@ -3654,21 +2977,21 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer_0(void) {
     fzgx_pool_sink_f(1.0f);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_1(s32 a, u32 b) {
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_1(s32 a, u32 b) {
     fzgx_pool_sink_f((f32)a);
     fzgx_pool_sink_f((f32)b);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_2(void) {
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_2(void) {
     fzgx_pool_sink_f(0.016666668f);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_3(void) {
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_3(void) {
     fzgx_pool_Color c0 = {0xFF, 0xFF, 0xFF, 0xFF};
     fzgx_pool_sink_p(&c0);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_4(void) {
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(0.0f);
     fzgx_pool_sink_f(640.0f);
     fzgx_pool_sink_f(480.0f);
@@ -3691,12 +3014,12 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(255.0f);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_5(void) {
-    fzgx_pool_Img48 z0 = {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00403AFF}};
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_5(void) {
+    fn_1_7B558_fzgx_pool_Img48 z0 = {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00403AFF}};
     fzgx_pool_sink_p(&z0);
 }
 
-__declspec(section ".fzgxpool") void fzgx_pool_primer_6(void) {
+__declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_6(void) {
     fzgx_pool_sink_f(63.0f);
     fzgx_pool_sink_f(0.9960784316062927f);
     fzgx_pool_sink_f(0.800000011920929f);
@@ -3746,7 +3069,7 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     } else if ((lbl_1_bss_6D778__fzgx_offset_28 & 0x3F) < 63) {
         lbl_1_bss_6D778__fzgx_offset_28 = lbl_1_bss_6D778__fzgx_offset_28 + 1;
     }
-    lbl_8006DD14(lbl_801A6D00.mtx + 3, mtx);
+    lbl_8006DD14(((Cam_801A6D00 *)lbl_801A6D00)->mtx, mtx);
     fn_80038F10(viewport);
     GXGetScissor(&sx, &sy, &sw, &sh);
     fn_1_A71CC();
@@ -3767,10 +3090,10 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     psvec_sub(&eye, &at, &lbl_801A66CC.cam->dir);
     lbl_8006D668(&lbl_801A66CC.cam->dir);
     psvec_scale_add(&at, &lbl_801A66CC.cam->dir, dist, &eye);
-    fn_8006F120(&eye, &at);
+    fn_8006F120((Vec3 *)&eye, (Vec3 *)&at);
     lbl_8006DCDC();
     if (arg0 != 0) {
-        fn_1_F7870(lbl_1_data_1E5C0);
+        fn_1_F7870((u32)&lbl_1_data_1E5C0);
     }
     alpha = 1.0f;
     if (lbl_1_data_1DFA4.unk_8 != -1) {
@@ -3781,10 +3104,10 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
         lbl_8006E0B4(-lbl_1_bss_6D778__fzgx_offset_4[0], -lbl_1_bss_6D778__fzgx_offset_4[1], -lbl_1_bss_6D778__fzgx_offset_4[2]);
         fn_1_55FF0(alpha);
         fn_80072558();
-        for (i.value = 0, i.offset = 0; i.value < lbl_1_bss_6D774->count; i.offset += 8, i.value++) {
-            arg1 = (sptr)*(void **)((u8 *)lbl_1_bss_6D774->entries + i.offset);
+        for (i.value = 0, i.offset = 0; i.value < ((fn_1_7B558_List *)lbl_1_bss_6D774)->count; i.offset += 8, i.value++) {
+            arg1 = (sptr)*(void **)((u8 *)((fn_1_7B558_List *)lbl_1_bss_6D774)->entries + i.offset);
             if (lbl_1_bss_960 == 5) {
-                if (strstr(*(char **)((u8 *)lbl_1_bss_6D774->entries + i.offset + 4), lbl_1_data_1E4B8) == 0) {
+                if (strstr(*(char **)((u8 *)((fn_1_7B558_List *)lbl_1_bss_6D774)->entries + i.offset + 4), (const char *)lbl_1_data_1E4B8) == 0) {
                     fn_1_5621C(0.9960784316062927f, 0.800000011920929f, 0.9411764740943909f, 0.8999999761581421f);
                     fn_1_556B8((void *)arg1);
                     fn_1_5621C(1.0f, 1.0f, 1.0f, 1.0f);
@@ -3798,6 +3121,6 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     fn_1_A722C();
     fn_80074188(sx, sy, sw, sh);
     fn_80038EEC(viewport[0], viewport[1], viewport[2], viewport[3], viewport[4], viewport[5]);
-    lbl_8006DD14(mtx, lbl_801A6D00.mtx + 3);
+    lbl_8006DD14(mtx, ((Cam_801A6D00 *)lbl_801A6D00)->mtx);
 }
 /* fzgx:end fn_1_7B558 */
