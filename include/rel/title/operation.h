@@ -74,7 +74,7 @@ extern Obj_8_bss_2C0 lbl_8_bss_2C0;
 extern u8 lbl_8_bss_554;
 
 // lbl_8_bss_2B0: .bss size 0x4, 2 refs from operation.c
-extern u32 lbl_8_bss_2B0;
+extern uptr lbl_8_bss_2B0;
 
 // lbl_8_data_9B8C: .data size 0x18, 1 refs from operation.c (own data block)
 extern u8 lbl_8_data_9B8C[0x18];

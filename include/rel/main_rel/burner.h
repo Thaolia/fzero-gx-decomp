@@ -48,8 +48,8 @@ extern u32 lbl_1_bss_6EA08;
 // lbl_1_bss_6EA00: .bss size 0x4, 3 refs from burner.c
 extern f32 lbl_1_bss_6EA00;
 
-// lbl_1_bss_384B8: .bss size 0x8, 3 refs from burner.c
-extern u32 lbl_1_bss_384B8;
+// lbl_1_bss_384B8: .bss size 0x8, 0 refs from burner.c
+extern uptr lbl_1_bss_384B8;
 
 // lbl_1_data_27E08: .data size 0x9, 2 refs from burner.c (own data block)
 extern u8 lbl_1_data_27E08[0x9];

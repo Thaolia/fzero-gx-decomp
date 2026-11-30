@@ -50,8 +50,8 @@ typedef struct {
 #endif
 extern Obj_1_bss_854B8 lbl_1_bss_854B8;
 
-// lbl_1_bss_86EC0: .bss size 0x4, 3 refs from bg_common.c
-extern u32 lbl_1_bss_86EC0;
+// lbl_1_bss_86EC0: .bss size 0x4, 0 refs from bg_common.c
+extern uptr lbl_1_bss_86EC0;
 
 // lbl_1_data_3F510: .data size 0x68, 3 refs from bg_common.c (own data block)
 extern u8 lbl_1_data_3F510[0x68];

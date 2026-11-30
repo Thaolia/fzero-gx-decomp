@@ -46,7 +46,7 @@ extern u32 lbl_8_bss_234;
 extern u8 lbl_8_bss_2;
 
 // lbl_8_bss_2B0: .bss size 0x4, 2 refs from title.c
-extern u32 lbl_8_bss_2B0;
+extern uptr lbl_8_bss_2B0;
 
 // lbl_8_bss_2AC: .bss size 0x4, 2 refs from title.c
 extern u32 lbl_8_bss_2AC;

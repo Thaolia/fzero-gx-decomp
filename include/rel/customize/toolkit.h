@@ -145,7 +145,7 @@ extern Obj_3_data_4648 lbl_3_data_4648;
 extern u8 lbl_3_data_4B84[0x14];
 
 // lbl_3_bss_A2454: .bss size 0x4, 3 refs from toolkit.c
-extern u32 lbl_3_bss_A2454;
+extern uptr lbl_3_bss_A2454;
 
 // lbl_3_bss_2C7C0: .bss size 0x41100, 0 refs from toolkit.c
 #ifndef FZGX_TYPEDEF_Obj_3_bss_2C7C0_At0

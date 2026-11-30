@@ -111,8 +111,8 @@ typedef struct {
 } Obj_1_bss_6D14C;
 extern Obj_1_bss_6D14C lbl_1_bss_6D14C;
 
-// lbl_1_bss_6D774: .bss size 0x4, 4 refs from screen_effect.c
-extern u32 lbl_1_bss_6D774;
+// lbl_1_bss_6D774: .bss size 0x4, 0 refs from screen_effect.c
+extern uptr lbl_1_bss_6D774;
 
 // lbl_1_data_4: .data size 0x4, 3 refs from screen_effect.c
 extern f32 lbl_1_data_4;
@@ -151,8 +151,8 @@ extern u8 lbl_1_data_1E558[0x34];
 // lbl_1_data_1DB9C: .data size 0x24, 2 refs from screen_effect.c (own data block)
 extern u8 lbl_1_data_1DB9C[0x24];
 
-// lbl_1_bss_6D770: .bss size 0x4, 2 refs from screen_effect.c
-extern u32 lbl_1_bss_6D770;
+// lbl_1_bss_6D770: .bss size 0x4, 0 refs from screen_effect.c
+extern uptr lbl_1_bss_6D770;
 
 // jumptable_1_data_1DBC0: .data size 0x94, 1 refs from screen_effect.c (own data block)
 extern u8 jumptable_1_data_1DBC0[0x94];

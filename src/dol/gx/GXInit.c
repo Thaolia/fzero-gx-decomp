@@ -47,7 +47,7 @@ extern u32 PPCMfhid2(void);
 extern u32 __GXFifoInit(void);
 void __GXInitGX(void);
 extern uptr __GXVersion;
-extern u32 __memReg;
+extern uptr __memReg;
 extern u32 __peReg;
 extern u32 __piReg;
 extern u8 gxData[];

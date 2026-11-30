@@ -99,7 +99,7 @@ extern u8 lbl_10_data_68E0[0xA0];
 extern u16 lbl_10_bss_5174E;
 
 // lbl_10_bss_49380: .bss size 0x4, 4 refs from sel.c
-extern u32 lbl_10_bss_49380;
+extern uptr lbl_10_bss_49380;
 
 // lbl_10_bss_4938E: .bss size 0x1, 4 refs from sel.c
 extern u8 lbl_10_bss_4938E;

@@ -167,8 +167,8 @@ typedef struct {
 #endif
 extern Obj_1_bss_85250 lbl_1_bss_85250;
 
-// lbl_1_data_3EFA8: .data size 0x8, 3 refs from bg_cas.c (own data block)
-extern u32 lbl_1_data_3EFA8;
+// lbl_1_data_3EFA8: .data size 0x8, 0 refs from bg_cas.c (own data block)
+extern uptr lbl_1_data_3EFA8;
 
 // lbl_1_data_3EFB0: .data size 0x8, 2 refs from bg_cas.c (own data block)
 extern u32 lbl_1_data_3EFB0;
