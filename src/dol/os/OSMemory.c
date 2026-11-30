@@ -1,4 +1,5 @@
 #include <dolphin/os.h>
+#include "dolphin/hw_regs.h"
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSInterrupt.h>
@@ -11,11 +12,11 @@
 #include "types.h"
 
 u32 OSGetPhysicalMemSize(void) {
-    return *(u32 *)FZGX_ADDR___OSPhysicalMemSize;
+    return *(u32 *)OS_LOWMEM(FZGX_ADDR___OSPhysicalMemSize);
 }
 
 u32 OSGetConsoleSimulatedMemSize(void) {
-    return *(u32 *)FZGX_ADDR___OSSimulatedMemSize;
+    return *(u32 *)OS_LOWMEM(FZGX_ADDR___OSSimulatedMemSize);
 }
 
 #ifdef __MWERKS__
@@ -195,7 +196,10 @@ void __OSInitMemoryProtection() {
     OSRegisterResetFunction(&ResetFunctionInfo);
     if (OSGetConsoleSimulatedMemSize() < OSGetPhysicalMemSize() &&
         OSGetConsoleSimulatedMemSize() == 0x1800000) {
+#ifdef __MWERKS__
+        /* the console's MEM1 above the simulated size; a host has no such range */
         DCInvalidateRange((void *)FZGX_ADDR___OSUnmappedMemory, 0x1800000);
+#endif
         __MEMRegs[20] = 2;
     }
     if (simulatedSize <= 0x1800000) {

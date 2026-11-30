@@ -8,6 +8,7 @@
 #include <dolphin/types.h>
 #include <dolphin/base/PPCArch.h>
 #include "sdk_addresses.h"
+#include "dolphin/hw_regs.h"
 #include "platform/os_hooks.h"
 
 
@@ -327,18 +328,18 @@ void OSInit(void) {
         PPCDisableSpeculation();
         PPCSetFpNonIEEEMode();
         BI2DebugFlag = 0;
-        BootInfo_801A6748 = (OSBootInfo *)(0x8000 << 16);
+        BootInfo_801A6748 = (OSBootInfo *)OS_LOWMEM(0x8000 << 16);
         __DVDLongFileNameFlag = (u32)0;
-        DebugInfo = (BI2Debug *)*((uptr *)FZGX_ADDR___OSBI2Pointer);
+        DebugInfo = (BI2Debug *)*((uptr *)OS_LOWMEM(FZGX_ADDR___OSBI2Pointer));
         if (DebugInfo != ((void *)0)) {
             BI2DebugFlag = &DebugInfo->debugFlag;
             __PADSpec = (u32)DebugInfo->padSpec;
-            *((u8 *)FZGX_ADDR___OSBI2DebugFlag) = (u8)*BI2DebugFlag;
-            *((u8 *)FZGX_ADDR___OSPadSpecByte) = (u8)__PADSpec;
+            *((u8 *)OS_LOWMEM(FZGX_ADDR___OSBI2DebugFlag)) = (u8)*BI2DebugFlag;
+            *((u8 *)OS_LOWMEM(FZGX_ADDR___OSPadSpecByte)) = (u8)__PADSpec;
         } else if (BootInfo_801A6748->arenaHi) {
-            BI2DebugFlagHolder = (u32)*((u8 *)FZGX_ADDR___OSBI2DebugFlag);
+            BI2DebugFlagHolder = (u32)*((u8 *)OS_LOWMEM(FZGX_ADDR___OSBI2DebugFlag));
             BI2DebugFlag = (u32 *)&BI2DebugFlagHolder;
-            __PADSpec = (u32) * ((u8 *)FZGX_ADDR___OSPadSpecByte);
+            __PADSpec = (u32) * ((u8 *)OS_LOWMEM(FZGX_ADDR___OSPadSpecByte));
         }
         __DVDLongFileNameFlag = 1;
         OSSetArenaLo((BootInfo_801A6748->arenaLo == ((void *)0)) ? __ArenaLo

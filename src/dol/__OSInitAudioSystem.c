@@ -28,13 +28,22 @@ extern vu16 __DSPRegs[32];
 
 extern u8 DSPInitCode[128];
 
+/* The 128 bytes the DSP boot code is staged in (retail: __OSAudioInitBuffer, saved to the arena top and back).
+   A host stages it in a buffer of its own. */
+#ifdef __MWERKS__
+#define OS_AUDIO_INIT_BUFFER ((void *)FZGX_ADDR___OSAudioInitBuffer)
+#else
+static u8 os_audio_init_buffer[128];
+#define OS_AUDIO_INIT_BUFFER ((void *)os_audio_init_buffer)
+#endif
+
 void __OSInitAudioSystem(void) {
     u32 r28;
     u16 r3;
     u32 padding;
-    memcpy((void *)((u8 *)OSGetArenaHi() - 128), (void *)FZGX_ADDR___OSAudioInitBuffer, 128);
-    memcpy((void *)FZGX_ADDR___OSAudioInitBuffer, (void *)DSPInitCode, 128);
-    DCFlushRange((void *)FZGX_ADDR___OSAudioInitBuffer, 128);
+    memcpy((void *)((u8 *)OSGetArenaHi() - 128), OS_AUDIO_INIT_BUFFER, 128);
+    memcpy(OS_AUDIO_INIT_BUFFER, (void *)DSPInitCode, 128);
+    DCFlushRange(OS_AUDIO_INIT_BUFFER, 128);
     __DSPRegs[9] = 0x43;
     __DSPRegs[5] = 0x8AC;
     __DSPRegs[5] |= 1;
@@ -75,7 +84,7 @@ void __OSInitAudioSystem(void) {
     __DSPRegs[5] |= 1;
     while (__DSPRegs[5] & 1)
         ;
-    memcpy((void *)FZGX_ADDR___OSAudioInitBuffer, (void *)((u8 *)OSGetArenaHi() - 128), 128);
+    memcpy(OS_AUDIO_INIT_BUFFER, (void *)((u8 *)OSGetArenaHi() - 128), 128);
 }
 
 void __OSStopAudioSystem(void) {

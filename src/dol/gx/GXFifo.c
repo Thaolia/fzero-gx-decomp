@@ -5,6 +5,7 @@
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/os/OSThread.h>
 #include <dolphin/gx/GXPriv.h>
+#include "dolphin/gx_platform.h"
 
 extern vu16 *__cpReg;
 extern vu32 *__piReg;
@@ -206,13 +207,13 @@ void GXGetGPStatus(GXBool *overhi, GXBool *underlow, GXBool *readIdle, GXBool *c
 
 void GXGetFifoPtrs(GXFifoObj *fifo, void **readPtr, void **writePtr) {
     if (fifo == lbl_801A6BF0) {
-        fifo->write_ptr = (void *)(uptr)(0x80000000 + (__piReg[5] & 0xFBFFFFFF));
+        fifo->write_ptr = FZGX_GX_CPU_POINTER((__piReg[5] & 0xFBFFFFFF));
     }
     if (fifo == lbl_801A6BF4) {
         do {
             u32 temp = __cpReg[29] << 16;
             temp |= __cpReg[28];
-            fifo->read_ptr = (void *)(uptr)(0x80000000 + temp);
+            fifo->read_ptr = FZGX_GX_CPU_POINTER(temp);
         } while (0);
         do {
             u32 temp = __cpReg[25] << 16;

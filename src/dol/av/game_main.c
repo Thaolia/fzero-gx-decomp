@@ -155,6 +155,8 @@ void main(int argc, char **argv) {
         fn_800057F8();
     }
 
+#ifdef __MWERKS__
+    /* Points the PowerPC exception vectors at `rfi`: console set-up only. */
     value = 0x4C000064;
     base = (u32 *)((u32)0x40000000 << 1);
     base[0x200 / 4] = value;
@@ -168,6 +170,7 @@ void main(int argc, char **argv) {
     base[0x1100 / 4] = value;
     base[0x1200 / 4] = value;
     base[0x1300 / 4] = value;
+#endif
     lbl_801A66B4 = 0;
     fn_80005660();
     fn_8000591C();

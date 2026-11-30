@@ -1,6 +1,7 @@
 #include "types.h"
 #include <dolphin/os.h>
 #include "platform/os_hooks.h"
+#include "dolphin/hw_regs.h"
 
 /* Dolphin SDK db/db.c. __DBExceptionDestination is a CodeWarrior asm function in the
  * original (it turns address translation back on with mtmsr and branches to the C handler,
@@ -23,7 +24,7 @@ void DBInit(void) {
     uptr t0;
 
     // fzgx-allow: A1 DB hardware register
-    base = (u32 *)0x80000000;  /* fzgx-allow: A2 unnamed OS/hardware memory */
+    base = (u32 *)OS_LOWMEM(0x80000000);  /* fzgx-allow: A2 unnamed OS/hardware memory */
     t0 = (uptr)base + 0x40;
     __DBInterface = (DBInterface *)t0;
     // fzgx-allow: A1 DB hardware register

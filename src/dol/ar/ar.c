@@ -2,6 +2,7 @@
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
+#include "dolphin/hw_regs.h"
 #include "types.h"
 #include <dolphin/os.h>
 #include <dolphin/os/OSContext.h>
@@ -19,7 +20,7 @@ u32 ARGetDMAStatus(void) {
     u32 v0;
     u32 t0;
     t0 = OSDisableInterrupts();
-    v0 = (*(u16 *)0xCC00500A & 0x200); /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    v0 = (HW_REG_LITERAL(u16, __DSPRegs, 5) & 0x200);
     OSRestoreInterrupts(t0);
     return v0;
 }

@@ -37,6 +37,16 @@ extern u8 GameChoice;                     /* 0x800030E3 */
 extern vu16 __OSPadButton;                /* 0x800030E4, buttons held at boot (__check_pad3) */
 #endif
 #define OS_BUS_CLOCK __OSBusClock
+
+/* OS low memory, 0x80000000-0x800030FF: the boot information, BI2 pointer and debug flags, the
+   memory sizes the IPL writes. OS_LOWMEM(addr) is where retail's low-memory address lives: the
+   address itself under MWCC, elsewhere the same offset into a block the port provides and fills. */
+#ifdef __MWERKS__
+#define OS_LOWMEM(addr) ((uptr)(addr))
+#else
+extern u8 fzgx_platform_os_low_memory[0x3100];
+#define OS_LOWMEM(addr) ((uptr)fzgx_platform_os_low_memory + ((u32)(addr) - 0x80000000u))
+#endif
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
 
 /* A VI register read at a folded literal address (`lis rX, 0xCC00; lhz rY, off(rX)`, no relocation),

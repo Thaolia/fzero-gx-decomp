@@ -1549,7 +1549,7 @@ struct fn_1_AD0A0_Arg0 {
 typedef struct Fn1AD168Obj {
     u8 field0;
     u8 _pad1[0x13];
-    void *field14;
+    s32 field14; /* the card file number */
     u8 _pad18[0xc];
     u8 *field24;
 } Fn1AD168Obj;
@@ -2915,7 +2915,7 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void OSTicksToCalendarTime(OSTime, OSCalendarTime *);
 extern s32 __cvt_fp2unsigned(f64);
-extern u64 __div2i(u64, u32, u32);
+extern s64 __div2i(s64, s64);
 extern void _restgpr_23(void);
 extern void _restgpr_27(void);
 extern void _savegpr_23(void);
@@ -3133,7 +3133,7 @@ extern sptr fn_8002C0A0(s32);
 extern s32 fn_8002DFE0(s32, void *, CARDCallback);
 extern s32 fn_8002FC14(s32 chan, void *fileName);
 extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
-extern void fn_80030754(u8 value, void *data, int size, int mode);
+extern s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback); /* CARDSetAttributesAsync */
 extern void fn_8003462C(u32 arg0, u32 arg1, u32 arg2);
 extern void fn_8003526C(u32, u8);
 extern u32 fn_80038EEC(void);
@@ -14541,9 +14541,7 @@ void fn_1_C0510(Fn1C0510Obj *obj) {
     void *second;
 
     time = OSGetTime();
-    // fzgx-allow: A1 fixed SDK OS global
-    // fzgx-allow: A2 fixed SDK OS global
-    lbl_1_bss_7AB90[0] = __div2i(time, 0, (*(u32 *)0x800000F8) >> 2);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    lbl_1_bss_7AB90[0] = __div2i(time, (s64)(OS_BUS_CLOCK >> 2));
 
     if (obj->first != -1 && obj->second != -1) {
         first = (*(u8 (*)[])&lbl_1_bss_77380) + obj->first * 0x1800 + obj->second * 0x30;

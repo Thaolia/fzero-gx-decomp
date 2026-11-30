@@ -1,6 +1,7 @@
 #include <types.h>
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
+#include "dolphin/hw_regs.h"
 
 typedef struct DVDBB2 {
     u32 bootFilePosition;
@@ -82,7 +83,7 @@ void __fstLoad() {
     static DVDCommandBlock block;
     void *arenaHi;
     arenaHi = OSGetArenaHi();
-    bootInfo = (OSBootInfo *)((void *)((u32)(0) + (0x8000 << 16)));
+    bootInfo = (OSBootInfo *)((void *)OS_LOWMEM((u32)(0) + (0x8000 << 16)));
     idTmp = (DVDDiskID *)(((((uptr)idTmpBuf + 31) & ~31)));
     bb2 = (DVDBB2 *)(((((uptr)bb2Buf + 31) & ~31)));
     DVDReset();

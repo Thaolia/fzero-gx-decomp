@@ -13,7 +13,7 @@ extern const f32 lbl_1_rodata_4CAC;
 extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);
 extern const f64 lbl_1_rodata_4CC8;
-extern void fn_80030754(u8 value, void *data, int size, int mode);
+extern s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback); /* CARDSetAttributesAsync */
 extern u8 lbl_1_bss_71810[161];
 extern u8 lbl_1_bss_718B8;
 extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];

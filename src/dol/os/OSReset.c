@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/hw_regs.h"
 #include <dolphin/os.h>
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OSRtc.h"
@@ -121,7 +122,7 @@ void __OSDoHotReset(s32 reset_code) {
     Reset(reset_code << 3);
 }
 
-#define RESET_CACHED(offset) ((void *)(FZGX_ADDR_OS_THREAD_QUEUE - 0xdc + (offset)))
+#define RESET_CACHED(offset) ((void *)OS_LOWMEM(FZGX_ADDR_OS_THREAD_QUEUE - 0xdc + (offset)))
 
 extern BOOL __PADDisableRecalibration(BOOL);
 extern OSSram *__OSLockSram(void);
