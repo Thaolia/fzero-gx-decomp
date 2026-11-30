@@ -369,12 +369,14 @@ def _decl_width(ctype: str) -> int:
     return w * prod(dims)
 
 
-def field_types(names: Dict[str, Dict], symbol: str, fields: Dict[int, Dict]) -> Dict[int, Dict]:
+def field_types(names: Dict[str, Dict], symbol: str, fields: Dict[int, Dict], key: str = "fields") -> Dict[int, Dict]:
     """Field types recorded in typedefs.json, for what the access analysis cannot see: signedness of a
     field that is only stored or compared after a plain load, a flags word that some loops also read
     through narrower loads, a member slot table. `"fields": {"<hex offset>": "<C type>"}`, the type
-    may carry dims (`"T *[8]"`); fields the declared width covers are dropped."""
-    spec = (names.get(symbol) or {}).get("fields") or {}
+    may carry dims (`"T *[8]"`); fields the declared width covers are dropped. `key` selects the
+    struct: "fields" the symbol's own, "target_fields" what a pointer symbol addresses,
+    "at_<hex>_fields" what the pointer member at that offset addresses."""
+    spec = (names.get(symbol) or {}).get(key) or {}
     if not spec:
         return fields
     out = dict(fields)
@@ -486,7 +488,7 @@ def header(p: Project, module: str, min_refs: int = 20, sections=(".data", ".bss
             elem = nfields if info["kind"] == "pointer" else pointee0
             if sd.size == 4 and elem and sum(x["loads"] + x["stores"] for x in elem.values()) >= 3:
                 pt = _tname(names, name, "target", f"{tname}_Target")
-                out.append(typedef(info, pt, elem, None, info.get("stride", 0)))
+                out.append(typedef(info, pt, field_types(names, name, elem, "target_fields"), None, info.get("stride", 0)))
                 out.append(f"extern {pt} *{name};" + (f"  // array of 0x{info['stride']:X}-byte records" if info.get("stride") else ""))
             else:
                 f = nfields.get(0, {"width": min(sd.size, 4) or 4, "float": False})
@@ -504,7 +506,7 @@ def header(p: Project, module: str, min_refs: int = 20, sections=(".data", ".bss
                 if poff in nfields and fl:
                     pt = _tname(names, name, f"at_{poff:X}", f"{tname}_At{poff:X}")
                     out.append(f"// object reached through {name}.unk_{poff:X}")
-                    out.append(typedef(info, pt, fl))
+                    out.append(typedef(info, pt, field_types(names, name, fl, f"at_{poff:X}_fields")))
                     ptr_types[poff] = pt
             pre, fields, dims = array_shapes(names, name, tname, info)
             fields = field_types(names, name, fields)
@@ -655,7 +657,7 @@ def tu_header(p: Project, module: str, tu: str, min_refs: int = 2, only=None) ->
             elem = nfields if info["kind"] == "pointer" else pointee0
             if sd.size == 4 and elem and sum(x["loads"] + x["stores"] for x in elem.values()) >= 3:
                 pt = _tname(names, name, "target", f"{tname}_Target")
-                out.append(typedef(info, pt, elem, None, info.get("stride", 0)))
+                out.append(typedef(info, pt, field_types(names, name, elem, "target_fields"), None, info.get("stride", 0)))
                 out.append(f"extern {pt} *{name};" + (f"  // array of 0x{info['stride']:X}-byte records" if info.get("stride") else ""))
             else:
                 f = nfields.get(0, {"width": min(sd.size, 4) or 4, "float": False})
@@ -676,7 +678,7 @@ def tu_header(p: Project, module: str, tu: str, min_refs: int = 2, only=None) ->
             for poff, fl in sorted(info.get("pointees", {}).items()):
                 if poff in nfields:
                     pt = _tname(names, name, f"at_{poff:X}", f"{tname}_At{poff:X}")
-                    out.append(typedef(info, pt, fl))
+                    out.append(typedef(info, pt, field_types(names, name, fl, f"at_{poff:X}_fields")))
                     ptr_types[poff] = pt
             pre, fields, dims = array_shapes(names, name, tname, info)
             fields = field_types(names, name, fields)

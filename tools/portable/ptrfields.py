@@ -9,8 +9,11 @@ Evidence, in any parsed file:
   store    a pointer is assigned to the field, cast or not: `p->unk_8 = (uptr)q;`, `p->unk_8 = q;`
 The field is retyped where it is declared, in `src/` or a hand-written header, only when it is
 declared alone (`u32 a, b;` is left whole), is neither an array nor a bit-field, and is not spelled
-by a macro. Fields declared in generated headers (`include/`) are reported, not edited: their types come from
-typedefs.json. `include/dolphin/os/OSModule.h` is left alone: its offsets describe the REL file
+by a macro. Fields declared in generated headers (`include/`) are not edited: their types come from
+typedefs.json, so the field is recorded there instead (`"fields"` for the symbol's own struct,
+`"target_fields"` for `<T>_Target`, what a pointer symbol addresses, `"at_<hex>_fields"` for
+`<T>_At<hex>`, what its pointer member addresses), and the `fzgx headers --only` commands that
+regenerate those declaration blocks are printed. `include/dolphin/os/OSModule.h` is left alone: its offsets describe the REL file
 format, which OSLink rewrites in place into addresses, and a port links statically instead.
 Under MWCC uptr/sptr are the very types u32/s32 are (include/types.h), so retail codegen cannot
 change. Run from the decomp root with the system python3:
@@ -19,6 +22,7 @@ change. Run from the decomp root with the system python3:
 (docs/PORTABLE_TYPES.md).
 """
 import collections
+import json
 import re
 import sys
 from types import SimpleNamespace
@@ -180,6 +184,51 @@ def macro_line(r, line, cache={}):
     return text.lstrip().startswith(b"#") or text.rstrip().endswith(b"\\")
 
 
+TYPEDEF = re.compile(r"^(Obj|Jt)_(\w+?)(?:_Target|_At([0-9A-F]+))?$")
+PREFIX = {"Obj": "lbl_", "Jt": "jumptable_"}
+
+
+def generated_owner(r, parent, field):
+    """(module, symbol, typedefs.json key, offset) for a field of a generated header, or a reason."""
+    m = re.fullmatch(r"include/rel/(\w+)/\w+\.h", r)
+    if not m:
+        return None, "not-a-module-header"
+    module = m.group(1)
+    om = re.fullmatch(r"unk_([0-9A-F]+)", field)
+    if not om:
+        return None, "named-field"
+    names = typedefs(module)
+    for sym, roles in names.items():               # a typedef name chosen in typedefs.json
+        if not isinstance(roles, dict):
+            continue
+        for role, tname in roles.items():
+            if tname == parent and (role in ("self", "target") or role.startswith("at_")):
+                key = {"self": "fields", "target": "target_fields"}.get(role, role + "_fields")
+                return (module, sym, key, int(om.group(1), 16)), None
+    tm = TYPEDEF.match(parent)
+    if not tm:
+        return None, "unknown-typedef"
+    sym = PREFIX[tm.group(1)] + tm.group(2)
+    if parent.endswith("_Target"):
+        key = "target_fields"
+    elif tm.group(3):
+        key = f"at_{int(tm.group(3), 16):X}_fields"
+    else:
+        key = "fields"
+    return (module, sym, key, int(om.group(1), 16)), None
+
+
+def typedefs_path(module):
+    return ROOT / "config/GFZE01" / module / "typedefs.json"       # Project.module_config_dir
+
+
+def typedefs(module, cache={}):
+    if module not in cache:
+        path = typedefs_path(module)
+        cache[module] = json.loads(path.read_text()) if path.exists() else {}
+    return cache[module]
+
+
 def walk_file(tu, path):
     """One file's field evidence and plan, as plain data."""
     evidence = collections.Counter()           # field location -> sites
@@ -249,10 +298,25 @@ def main():
                 plan[other] = (tok2, why2, name + " (repeat)")
     stats = collections.Counter()
     by_file = collections.defaultdict(list)
+    records = collections.defaultdict(dict)         # (module, symbol, key) -> {offset: type}
+    refresh = collections.defaultdict(set)          # (module, header) -> symbols
     for key, (tok, why, name) in plan.items():
         if tok is None and why == "already":
             stats["already"] += 1
             continue
+        if tok is None and why == "generated-header":
+            parent, _, field = name.rpartition(".")
+            owner, reason = generated_owner(key[0], parent, field)
+            if owner is None:
+                why = "generated-header:" + reason
+            else:
+                module, sym, tkey, off = owner
+                signed = re.search(rb"\bs32\b", (ROOT / key[0]).read_bytes().split(b"\n")[key[1] - 1])
+                records[(module, sym, tkey)][f"{off:X}"] = "sptr" if signed else "uptr"
+                refresh[(module, key[0].rsplit("/", 1)[1])].add(sym)
+                stats["typedefs-fields"] += 1
+                stats["typedefs-sites"] += evidence[key]
+                continue
         if tok is None:
             stats["skipped:" + why.split(":")[0]] += 1
             stats["skipped-sites:" + why.split(":")[0]] += evidence[key]
@@ -274,8 +338,27 @@ def main():
             done += 1
         if apply_:
             (ROOT / r).write_bytes(b"\n".join(lines))
+    added = 0
+    for module in sorted({m for m, _, _ in records}):
+        names = typedefs(module)
+        changed = False
+        for (m, sym, tkey), offs in sorted(records.items()):
+            if m != module:
+                continue
+            spec = names.setdefault(sym, {}).setdefault(tkey, {})
+            for off, t in offs.items():
+                if spec.get(off) != t:
+                    spec[off] = t
+                    changed = True
+                    added += 1
+        if apply_ and changed:
+            typedefs_path(module).write_text(json.dumps(names, indent=1) + "\n")
+    for (module, header), syms in sorted(refresh.items()):
+        tu = "" if header == "globals.h" else f" --tu {header[:-2]}.c"
+        print(f"uv run tools/fzgx.py headers --module {module}{tu} --only {','.join(sorted(syms))} --write")
     print(f"{len(files)} files parsed; {dict(sorted(stats.items()))}; "
-          f"{'applied' if apply_ else 'would apply'} {done} field edits in {len(by_file)} files")
+          f"{'applied' if apply_ else 'would apply'} {done} field edits in {len(by_file)} files; "
+          f"typedefs.json field entries {added}")
 
 
 if __name__ == "__main__":
