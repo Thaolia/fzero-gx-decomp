@@ -583,17 +583,17 @@ extern const f32 lbl_1_rodata_88B8;
 extern s8 fn_1_A5DC4(void);
 extern u16 fn_1_48690(u32 unused);
 extern void fn_1_52070(u32 value);
-extern void fn_1_135D7C(void*, void*, void*, void*, void*, void*, void*, f32, f32, f32);
+extern void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y, s16 lang, s16 slot, int arg6, f32 z);
 extern void fn_1_49410(void);
 extern void fn_1_495B0(u32 value);
-extern void fn_1_495C8(u8 value);
+extern void fn_1_495C8(s32 value);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_4954C(f32 value);
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_49738(void* arg0);
 extern void fn_1_495A0(f32 value);
 extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
+extern char *fn_1_13F72C(f32 farg0, s16 arg0, char *arg1);
 extern const f32 lbl_1_rodata_85FC;
 extern const f32 lbl_1_rodata_8A30;
 extern u32 lbl_801A66B4;
@@ -607,7 +607,7 @@ extern f32 lbl_1_rodata_8A3C;
 extern f32 lbl_1_rodata_8A40;
 extern f32 lbl_1_rodata_8A44;
 extern s32 lbl_1_rodata_8A34;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
+extern void fn_1_137288(s16 index, u8* value0, u8* value1, u8* value2, s16 selector);
 extern void fn_1_49748(f32 value);
 extern void fn_1_49514(u32 *value);
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
@@ -640,7 +640,7 @@ extern const f32 lbl_1_rodata_8C48;
 extern const f32 lbl_1_rodata_8C70;
 extern const f32 lbl_1_rodata_8C74;
 extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(u32 arg0, s32 arg1, s32 arg2, u32 arg3);
+extern s32 fn_1_13B548(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 extern const f32 lbl_1_rodata_87AC;
 extern const f32 lbl_1_rodata_882C;
 extern const f32 lbl_1_rodata_8830;
@@ -653,7 +653,7 @@ extern const f32 lbl_1_rodata_8D78;
 extern const f32 lbl_1_rodata_8D7C;
 extern u16 lbl_1_rodata_8CB0[200];
 extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(void*, s32);
+extern void fn_1_133E04(s32 arg0, s32 arg1);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
@@ -683,15 +683,15 @@ extern const f32 lbl_1_rodata_8B34;
 extern const f32 lbl_1_rodata_8DD8;
 extern const f32 lbl_1_rodata_8A58;
 extern int fn_1_B7E98(int index);
-extern void fn_1_13EE60();
+extern void fn_1_13EE60(s16 arg0, s16 arg1, void *arg2);
 extern void fn_1_13EF64(s16 x, s16 y, s16 z, StatRecord *rec, s32 image, StatColor *colorp, void *callback, f32 alpha);
 extern u32 lbl_1_rodata_8E8C;
 extern u8 lbl_1_rodata_8EB4[];
 extern char *strcpy(char *dst, const char *src);
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern void fn_1_141360(u32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
+extern void fn_1_141338(u8 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
+extern void fn_1_141360(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
 extern void fn_1_494DC(s16 index);
 extern const f32 lbl_1_rodata_9208;
 extern void fn_1_4966C(f32 value1, f32 value2);
@@ -707,9 +707,9 @@ extern void fn_1_1375C0(u32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4);
 extern const f32 lbl_1_rodata_8BB8;
 extern const f32 lbl_1_rodata_8BBC;
 extern void fn_1_131B90(void);
-extern void fn_1_13A9B8();
+extern void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3, s16 arg4, int arg5, int arg6);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
-extern void fn_1_13E080(void*, void*, void*, int);
+extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
 extern s32 fn_1_45D0();
 extern void fn_1_FC414(void *arg0, void *arg1);
 extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
@@ -726,7 +726,7 @@ extern void fn_1_136714(f32, f32, f32, s32, s32, s32, s32, void *);
 extern void fn_1_495FC(void);
 extern void fn_1_4965C(u8 value);
 extern struct ColorWord lbl_1_rodata_8A48;
-extern void fn_1_137364();
+extern void fn_1_137364(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
 extern u8 fn_1_B7C00(void);
 extern u8 fn_1_B7CD4(void);
 extern u32 fn_1_B7C5C(void);
@@ -735,10 +735,10 @@ extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u32 lbl_1_bss_8CA6C[1605];
 extern void fn_1_1324C4(void *arg0);
 extern void fn_1_132774(void *arg0);
-extern u8 fn_1_141F94(u32 arg0);
+extern u8 fn_1_141F94(u8 arg0);
 extern void fn_1_136CC4(u32 arg0, u32 arg1, u32 arg2, s16 arg3);
-extern void fn_1_13A848(s16 arg0, s16 arg1, void* arg2, void* arg3, int arg4, f32 arg5, f32 arg6);
-extern void fn_1_13A994();
+extern void fn_1_13A848(s16 arg0, s16 arg1, s32 arg2, s16 arg3, int arg4, f32 arg5, f32 arg6);
+extern void fn_1_13A994(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, f32 arg7);
 extern const f32 lbl_1_rodata_86D0;
 extern f32 lbl_1_rodata_8A50;
 extern f32 lbl_1_rodata_8B40;
@@ -872,7 +872,7 @@ extern u8 lbl_1_data_418A4__fzgx_offset_0[];
 extern u8 lbl_1_data_418BC__fzgx_offset_0[];
 extern u32 lbl_801A66A0;
 extern const f32 lbl_1_rodata_8B98;
-extern int fn_1_139A3C(int arg0);
+extern int fn_1_139A3C(s16 arg0);
 extern void fn_1_14FC80(s16 arg0, uptr arg1);
 extern void fn_1_22B10(MachineParameterRecord *, f32);
 extern void fn_1_229EC(MachineParameterRecord *, f32 *, f32 *);
@@ -930,9 +930,9 @@ extern const f32 lbl_1_rodata_8E30;
 extern const f32 lbl_1_rodata_8E34;
 extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
 extern void fn_1_128E8C(u32 unused, FnData *data);
-extern void fn_1_50164();
+extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_52250(void *, void *);
-extern void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, int unused, void* arg5, void* arg6, void* arg7, f32 arg8, f32 arg9, f32 arg10);
+extern void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, f32 arg8, f32 arg9, s16 lang, s16 arg5, s16 arg6, s16 arg7, f32 arg10);
 extern u8 lbl_1_rodata_EB4[124];
 extern f32 lbl_1_rodata_4104[59];
 extern void *fn_1_986A4(void);
@@ -1053,7 +1053,7 @@ extern const f64 lbl_1_rodata_8810;
 extern const f32 lbl_1_rodata_881C;
 extern const f32 lbl_1_rodata_8820;
 extern f32 fn_1_A6FE8(void);
-extern void fn_80088598();
+extern f64 fn_80088598(f64 x, f64 y);
 extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
 extern u32 fn_80074D08(u32 arg0);
 extern u32 lbl_1_rodata_8794;
@@ -1176,1183 +1176,10 @@ extern void fn_1_52718(const FontDrawPacket *packet);
 extern struct S16 lbl_1_rodata_922C;
 extern u32 lbl_1_rodata_923C[3];
 
-/* fzgx:begin fn_1_1332FC noprologue */
-#include "types.h"
-#include "dolphin/types.h"
-#include "rel/main_rel/globals.h"
-#include "game/pad.h"
-#include "rel/main_rel/sel_static_disp.h"
-#include "font.h"
-#include "rel/main_rel/custom_memcard.h"
-#include "rel/main_rel/burner.h"
-#include "fpscr_trunc.h"
-
-
-typedef struct {
-    u32 v[8];
-} Word8;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data;
-
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
-struct Struct_26F8 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab;
-
-struct fn_1_13F8C4_lbl_801A6410 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-
-struct fn_1_13B548_lbl_1_rodata_85F0 { f32 unk_0; };
-
-struct fn_1_138E44_lbl_1_rodata_8600 {
-    f64 unk_0;
-};
-
-typedef struct {
-    u8 r, g, b, a;
-} StatColor;
-
-typedef struct {
-    u32 image;
-    f32 x, y, z;
-    f32 scale_x, scale_y;
-    f32 u0, v0, u1, v1;
-    s16 rotation_z, rotation_y;
-    f32 alpha;
-    u32 flags;
-    f32 depth;
-    StatColor color;
-    u8 color_add[4];
-    u32 format;
-    u16 width, height;
-    void *pixels;
-    void *secondary;
-    void *vertex_callback;
-    u32 unk_54;
-} StatPacket;
-
-typedef struct {
-    u32 image;
-    f32 x, y, z;
-    f32 scale_x, scale_y;
-    f32 u0, v0, u1, v1;
-    s16 rotation_z, rotation_y;
-    f32 alpha;
-    u32 flags;
-    f32 depth;
-    u32 color;
-    u8 color_add[4];
-    u32 format;
-    u16 width, height;
-    void *pixels;
-    void *secondary;
-    void *vertex_callback;
-    u32 unk_54;
-} RecordPacket;
-
-typedef struct {
-    s32 type;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 sx;
-    f32 sy;
-    u8 pad_18[0x18];
-    u32 flags;
-    u32 pad_34;
-    u32 color;
-    u8 pad_3C[0x1C];
-} FontPkt;
-
-typedef struct {
-    u32 f00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    f32 f10;
-    f32 f14;
-    u8  f18[0x18];
-    u32 f30;
-    u32 f34;
-    u8  f38;
-    u8  f39;
-    u8  f3A;
-    u8  f3B[0x15];
-    uptr f50;
-    u32 f54;
-} fn_1_141360_Pkt;
-
-struct fn_1_1418EC_Pkt {
-	u32 index;
-	f32 x;
-	f32 y;
-	f32 z;
-	u8 pad[32];
-	u32 flags;
-	u8 tail[36];
-};
-
-struct fn_1_13ABA8_packet {
-    u32 flags;
-    f32 x, y, z;
-    u32 tail[18];
-};
-
-struct fn_1_13A460_Loc {
-    u32 a0[1];
-    f32 f_04;
-    f32 f_08;
-    f32 f_0C;
-    f32 f_10;
-    f32 f_14;
-    u8 pad_18[0x18];
-    u32 n_30;
-    u8 pad_34[0x24];
-};
-
-typedef struct Sig_fn_8006F038_Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Sig_fn_8006F038_Vec3;
-
-typedef struct fn_1_1358BC_Table { u32 image[41]; } fn_1_1358BC_Table;
-
-typedef struct SelImageTable {
-    u32 image[41];
-} SelImageTable;
-
-typedef struct Fn1_136174_Entry {
-    u32 flags;
-    u8 pad_4[0x819C];
-    u8 glyph;
-    u8 pad_81A1[0x3];
-    u8 unk_81A4;
-    u8 pad_81A5[0x7];
-    u8 unk_81AC;
-    u8 pad_81AD[0x7];
-    u8 unk_81B4;
-    u8 pad_81B5[0xB];
-} Fn1_136174_Entry;
-
-typedef struct {
-    u32 flags;
-    u8 pad_4[0x819C];
-    u8 image_index;
-    u8 pad_81A1[0x1F];
-} MachineEntry;
-
-typedef struct Fn1_136174_Color {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Fn1_136174_Color;
-
-struct fn_1_1363F0_Color { u32 rgba; };
-
-struct ColorWord { u32 value; };
-
-struct fn_1_13B548_lbl_1_rodata_8B3C { f32 unk_0; };
-
-typedef struct {
-    u8 pad_0[0x54];
-    f32 unk_54;
-} Fn1392E0Arg0;
-
-typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-    u8 pad_8[0x1C];
-    f32 unk_24;
-    f32 unk_28;
-} Fn1392E0Arg1;
-
-typedef struct {
-    u8 r, g, b, a;
-} fn_1_139440_Color;
-
-typedef struct {
-    f32 unk_00;
-    f32 unk_04;
-    f32 unk_08;
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    u16 unk_28;
-    u16 unk_2A;
-    u16 unk_2C;
-    u16 unk_2E;
-    u16 unk_30;
-    u16 unk_32;
-    u32 unk_34;
-    u8 unk_38;
-    u8 unk_39;
-    u8 unk_3A;
-    u8 unk_3B;
-    u32 unk_3C;
-    u8 unk_40;
-    u8 unk_41[3];
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-    f32 unk_50;
-    u16 unk_54;
-    u16 unk_56;
-    u32 unk_58;
-    u8 unk_5C[4];
-} fn_1_13A460_Sig_fn_1_8CED0_Fn1_8CED0State;
-
-typedef struct fn_1_13A460_Sig_fn_1_8D3F8_Fn1_8D3F8Car {
-    f32 field_00;
-    f32 field_04;
-    f32 field_08;
-    f32 field_0c;
-    f32 field_10;
-    f32 field_14;
-    f32 field_18;
-    f32 field_1c;
-    f32 field_20;
-    f32 field_24;
-    u16 field_28;
-    u16 field_2a;
-    u16 field_2c;
-    u16 field_2e;
-    u16 field_30;
-    u16 field_32;
-    u32 field_34;
-    u8 field_38;
-    u8 field_39;
-    u8 field_3a;
-    u8 pad_3b;
-    u32 field_3c;
-    u8 field_40[4];
-    f32 field_44;
-    f32 field_48;
-    f32 field_4c;
-    f32 field_50;
-    s16 field_54;
-    u8 pad_56[2];
-    s32 field_58;
-    u8 field_5c[4];
-    u32 field_60;
-} fn_1_13A460_Sig_fn_1_8D3F8_Fn1_8D3F8Car;
-
-typedef struct Sig_fn_1_131B90_Obj Sig_fn_1_131B90_Obj;
-
-struct Sig_fn_1_131B90_Obj {
-    s16 index;
-    u8 pad_2[2];
-    u32 field_4;
-    u32 field_8;
-    u8 pad_c[0x2c];
-    u32 field_38;
-    u32 field_3c;
-    u32 field_40;
-    u32 field_44;
-    u32 field_48;
-    u32 field_4c;
-    u32 field_50[1];
-};
-
-typedef struct fn_1_13A654_FontVertex {
-f32 x, y, z;
-} fn_1_13A654_FontVertex;
-
-typedef struct fn_1_13A654_FontDrawPacket fn_1_13A654_FontDrawPacket;
-
-struct fn_1_13A654_FontDrawPacket {
-u32 image;
-f32 x, y, z;
-f32 scale_x, scale_y;
-f32 u0, v0, u1, v1;
-s16 rotation_z, rotation_y;
-f32 alpha;
-u32 flags;
-f32 depth;
-u8 color[4], color_add[4];
-u32 format;
-u16 width, height;
-void* pixels;
-fn_1_13A654_FontDrawPacket* secondary;
-void (*vertex_callback)(fn_1_13A654_FontDrawPacket* packet, fn_1_13A654_FontVertex* vertices);
-u32 unk_54;
-};
-
-struct fn_1_13ABA8_lbl_1_rodata_8C14 {
-    u32 unk_0; u32 unk_4; u32 unk_8; u32 unk_C; u32 unk_10; u32 unk_14;
-};
-
-struct fn_1_13ABA8_lbl_1_rodata_8C2C {
-    u32 unk_0; u32 unk_4; u32 unk_8; u32 unk_C; u32 unk_10; u32 unk_14;
-};
-
-struct fn_1_13B548_lbl_1_rodata_8C78 { u32 unk_0; };
-
-struct fn_1_13B548_lbl_1_rodata_8C80 { u32 unk_0; };
-
-struct fn_1_13B548_lbl_1_rodata_8C84 { u32 unk_0; };
-
-struct fn_1_13B548_lbl_1_rodata_8C88 { u32 unk_0; };
-
-typedef struct { u8 r, g, b, a; } fn_1_13C5EC_Color;
-
-typedef struct {
-    u32 words[22];
-} FnData;
-
-typedef struct {
-    u8 minutes;
-    u8 seconds;
-    u16 ms;
-    u8 machine[4];  /* [0] machine id (41+ = custom, then three part ids) */
-    u8 unk_8;       /* 0-100, the bar position */
-    u8 unk_9;       /* cell of the 6x7 sheet at 0xA000 */
-    u16 unk_A;
-    u8 pad_C[0xC];
-    u16 valid;
-} RecordTime;
-
-typedef struct {
-    char s[17]; } fn_1_13EA9C_Str17;
-
-typedef struct { char s[29]; } fn_1_13EA9C_Str29;
-
-typedef struct { u8 a, b, c, d; } Ent;
-
-typedef struct { Ent e[5]; } Tbl;
-
-struct S16 {
-	u32 a;
-	u32 b;
-	u32 c;
-	u16 d;
-};
-
-struct fn_1_141A80_Copy { u8 a[111]; };
-
-typedef struct {
-    f32 x, y, z;
-} StatVec;
-
-typedef struct {
-    const char *name;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    u8 pad_10[0x10];
-    f32 unk_20;
-    u8 pad_24[0x20];
-    f32 unk_44;
-    u8 pad_48[0xC];
-    StatVec unk_54;
-    u8 pad_60[0xC];
-    StatVec unk_6C;
-} StatRecord;
-
-typedef struct {
-    u16 unk_00;
-    u8 unk_02[0x1E];
-    uptr unk_20;
-    u8 unk_24[0x14];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-} Car;
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 __cvt_fp2unsigned(f32);
-extern int sprintf(char *s, const char *format, ...);
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern u32 lbl_1_rodata_8744[4];
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_8678;
-extern const f32 lbl_1_rodata_86C4;
-extern const f32 lbl_1_rodata_86D0;
-extern const f32 lbl_1_rodata_8770;
-extern const f32 lbl_1_rodata_87A4;
-extern const f32 lbl_1_rodata_87A8;
-extern const f32 lbl_1_rodata_87AC;
-extern const f32 lbl_1_rodata_87B0;
-extern const f32 lbl_1_rodata_87B4;
-extern const f32 lbl_1_rodata_87BC;
-extern const f32 lbl_1_rodata_87C4;
-extern const f32 lbl_1_rodata_87D0;
-extern const f32 lbl_1_rodata_87D4;
-extern const f32 lbl_1_rodata_87D8;
-extern const f32 lbl_1_rodata_87DC;
-extern const f32 lbl_1_rodata_87E0;
-extern const f32 lbl_1_rodata_87EC;
-extern const f32 lbl_1_rodata_87F0;
-extern const f32 lbl_1_rodata_87F4;
-extern const f32 lbl_1_rodata_8800;
-extern const f32 lbl_1_rodata_8804;
-extern const f32 lbl_1_rodata_8808;
-extern const f32 lbl_1_rodata_8824;
-extern const f32 lbl_1_rodata_8828;
-extern u32 lbl_1_bss_38460[21];
-extern const f32 lbl_1_rodata_85F0;
-extern const f64 lbl_1_rodata_8600;
-extern const f64 lbl_1_rodata_8608;
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_8674;
-extern u32 lbl_1_rodata_877C[3];
-extern u32 lbl_1_rodata_8788[3];
-extern u32 lbl_1_rodata_8798;
-extern u32 lbl_1_rodata_879C;
-extern u32 lbl_1_rodata_87A0;
-extern const f32 lbl_1_rodata_87B8;
-extern const f32 lbl_1_rodata_87C0;
-extern const f32 lbl_1_rodata_87C8;
-extern const f32 lbl_1_rodata_87CC;
-extern const f32 lbl_1_rodata_87E4;
-extern const f32 lbl_1_rodata_87E8;
-extern const f32 lbl_1_rodata_87F8;
-extern const f32 lbl_1_rodata_87FC;
-extern const f32 lbl_1_rodata_880C;
-extern const f64 lbl_1_rodata_8810;
-extern const f32 lbl_1_rodata_8818;
-extern const f32 lbl_1_rodata_881C;
-extern const f32 lbl_1_rodata_8820;
-extern u32 lbl_801A66A0;
-extern f32 fn_1_A6FE8(void);
-extern f64 fn_80088598(f64, f64);
-extern void fn_1_4E724(void *);
-extern s8 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32 unused);
-extern u16 fn_1_486C4(u32 value);
-extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
-extern u32 fn_80074D08(u32 arg0);
-extern f32 lbl_1_rodata_26F8[22];
-extern u32 lbl_1_rodata_8794;
-extern u32 lbl_8006D7F4(f32, f32, f32);
-extern void lbl_8006DB74(void *);
-extern u32 lbl_8006DCA4(void);
-extern void lbl_8006E0C8(void *);
-extern void fn_1_52070(u32 value);
-extern void fn_1_52088(void);
-extern void fn_1_556B8(void *value);
-extern void fn_1_55FF0(f32 scale);
-extern void fn_1_56000(u8 compareEnable, u8 compareFunc, u8 updateEnable);
-extern void fn_1_A714C(f32 *fovy, f32 *aspect, f32 *near, f32 *far);
-extern void fn_8006F038(Sig_fn_8006F038_Vec3 *, Sig_fn_8006F038_Vec3 *, s16);
-extern void fn_80072558(void);
-extern void fn_800749B0(u32 index, void *transform);
-extern void lbl_8006DCDC(void);
-extern void lbl_8006E0A4(void *);
-extern void lbl_8006E13C(void *);
-extern const f32 lbl_1_rodata_85F4;
-extern const f32 lbl_1_rodata_8838;
-extern const f32 lbl_1_rodata_883C;
-extern const f32 lbl_1_rodata_8840;
-extern const f32 lbl_1_rodata_8844;
-extern const f32 lbl_1_rodata_8848;
-extern const f32 lbl_1_rodata_884C;
-extern const f32 lbl_1_rodata_8850;
-extern const f32 lbl_1_rodata_885C;
-extern const f32 lbl_1_rodata_8854;
-extern const f32 lbl_1_rodata_8858;
-extern fn_1_1358BC_Table lbl_1_rodata_88BC;
-extern const f32 lbl_1_rodata_8960;
-extern void fn_1_49410(void);
-extern void fn_1_495C8(u8 value);
-extern void fn_1_494DC(s16 index);
-extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_4954C(f32 value);
-extern void fn_1_4955C(f32 value1, f32 value2);
-extern void fn_1_4962C(void);
-extern char *fn_1_14FEAC(s16 arg0, s16 arg1, s16 arg2, char *out, s16 arg4);
-extern void fn_1_4CF3C(f32, void*, ...);
-extern void *fn_1_7F49C(s16 arg0, s16 arg1, void *arg2);
-extern SelImageTable lbl_1_rodata_8964;
-extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
-extern void fn_1_49514(u32 *value);
-extern void fn_1_5233C(void *arg0, void *arg1);
-extern void fn_1_49738(u32 value);
-extern void fn_1_49748(f32 value);
-extern f32 lbl_1_rodata_8A28;
-extern struct fn_1_1363F0_Color lbl_1_rodata_8A0C;
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern void fn_1_4966C(f32 value1, f32 value2);
-extern void fn_1_136714(f32, f32, f32, s32, s32, s32, s32, void *);
-extern void fn_1_495FC(void);
-extern void fn_1_495B0(u32 value);
-extern void fn_1_4965C(u8 value);
-extern void fn_1_495A0(f32 value);
-extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern u32 lbl_801A66B4;
-extern const f32 lbl_1_rodata_8A4C;
-extern struct ColorWord lbl_1_rodata_8A48;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
-extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
-extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
-extern void fn_1_137364();
-extern u32 lbl_801A6410;
-extern u8 fn_1_B7C00(void);
-extern u8 fn_1_B7CD4(void);
-extern u32 fn_1_B7C5C(void);
-extern void OSReport(const char *msg, ...);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern u32 lbl_1_bss_8CA6C[1605];
-extern void fn_1_1324C4(void *arg0);
-extern void fn_1_132774(void *arg0);
-extern u8 lbl_1_rodata_8A5C[156];
-extern u32 lbl_1_rodata_8AF8[6];
-extern u32 lbl_1_rodata_8B10[6];
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_8664;
-extern const f32 lbl_1_rodata_8B28;
-extern const f32 lbl_1_rodata_8B2C;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8B38;
-extern const f32 lbl_1_rodata_8B3C;
-extern f32 lbl_1_rodata_8B40;
-extern void fn_1_1392E0(Fn1392E0Arg0 *arg0, Fn1392E0Arg1 *arg1);
-extern int fn_1_139A3C(int);
-extern f32 lbl_8006D188(u32);
-extern const f32 lbl_1_rodata_8B58;
-extern const f32 lbl_1_rodata_8B5C;
-extern void fn_1_49768(u8 value);
-extern const f32 lbl_1_rodata_8B60;
-extern const f32 lbl_1_rodata_88A8;
-extern void fn_1_49778(s16 value1, s16 value2, s16 value3, s16 value4);
-extern f32 fn_1_4B068(const char *text);
-extern const f32 lbl_1_rodata_86F8;
-extern const f32 lbl_1_rodata_8B64;
-extern const f32 lbl_1_rodata_8B68;
-extern const f32 lbl_1_rodata_8B6C;
-extern u32 lbl_1_rodata_8B44;
-extern const f32 lbl_1_rodata_8834;
-extern const f32 lbl_1_rodata_8B70;
-extern u32 lbl_1_rodata_8B48;
-extern const f32 lbl_1_rodata_8B74;
-extern u32 lbl_1_rodata_8B4C;
-extern u32 lbl_1_rodata_8B50;
-extern u32 lbl_1_rodata_8B54;
-extern u8 fn_1_141F94(u32);
-extern void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, void* arg4, s16 slot, int arg6, f32 scale_x, f32 scale_y, f32 z);
-extern void fn_1_136CC4(u32, u32, u32, s16);
-extern void fn_1_13A848(s16, s16, s32, s16, s32, f32, f32);
-extern void fn_1_13A994();
-extern const f32 lbl_1_rodata_85EC;
-extern f32 lbl_1_rodata_8A50;
-extern const f32 lbl_1_rodata_8B84;
-extern u8 fn_1_1358BC__fzgx_offset_108[];
-extern u8 fn_1_1358BC__fzgx_offset_114[];
-extern u8 fn_1_1358BC__fzgx_offset_120[];
-extern u8 fn_1_1358BC__fzgx_offset_128[];
-extern u8 fn_1_1358BC__fzgx_offset_C0[];
-extern u8 fn_1_1358BC__fzgx_offset_CC[];
-extern u8 fn_1_1358BC__fzgx_offset_D8[];
-extern u8 fn_1_1358BC__fzgx_offset_E4[];
-extern u8 fn_1_1358BC__fzgx_offset_F0[];
-extern u8 fn_1_1358BC__fzgx_offset_FC[];
-extern u8 fn_1_135B80__fzgx_offset_7C[];
-extern u8 fn_1_135B80__fzgx_offset_88[];
-extern u8 fn_1_135B80__fzgx_offset_94[];
-extern u8 fn_1_135B80__fzgx_offset_A0[];
-extern u8 fn_1_135B80__fzgx_offset_AC[];
-extern u8 fn_1_135B80__fzgx_offset_B8[];
-extern u8 fn_1_135B80__fzgx_offset_C4[];
-extern u8 fn_1_135B80__fzgx_offset_D0[];
-extern u8 fn_1_135B80__fzgx_offset_DC[];
-extern u8 fn_1_135B80__fzgx_offset_E4[];
-extern u8 fn_1_135D7C__fzgx_offset_1F0[];
-extern u8 fn_1_135D7C__fzgx_offset_1FC[];
-extern u8 fn_1_135D7C__fzgx_offset_208[];
-extern u8 fn_1_135D7C__fzgx_offset_214[];
-extern u8 fn_1_135D7C__fzgx_offset_220[];
-extern u8 fn_1_135D7C__fzgx_offset_22C[];
-extern u8 fn_1_135D7C__fzgx_offset_238[];
-extern u8 fn_1_135D7C__fzgx_offset_244[];
-extern u8 fn_1_135D7C__fzgx_offset_250[];
-extern u8 fn_1_135D7C__fzgx_offset_258[];
-extern u8 fn_1_1373B0__fzgx_offset_AC[];
-extern u8 fn_1_1373B0__fzgx_offset_B4[];
-extern u8 fn_1_1373B0__fzgx_offset_BC[];
-extern u8 fn_1_1373B0__fzgx_offset_C4[];
-extern u8 fn_1_1373B0__fzgx_offset_CC[];
-extern u8 fn_1_1373B0__fzgx_offset_D4[];
-extern u8 fn_1_1373B0__fzgx_offset_DC[];
-extern u8 fn_1_1373B0__fzgx_offset_E4[];
-extern u8 fn_1_1373B0__fzgx_offset_EC[];
-extern u8 fn_1_1373B0__fzgx_offset_F4[];
-extern u8 lbl_1_data_40F58__fzgx_offset_0[];
-extern u8 lbl_1_data_40F5C__fzgx_offset_0[];
-extern u8 lbl_1_data_40F68__fzgx_offset_0[];
-extern u8 lbl_1_data_40F74__fzgx_offset_0[];
-extern u8 lbl_1_data_40F80__fzgx_offset_0[];
-extern u8 lbl_1_data_40F8C__fzgx_offset_0[];
-extern u8 lbl_1_data_40F94__fzgx_offset_0[];
-extern u8 lbl_1_data_40F9C__fzgx_offset_0[];
-extern u8 lbl_1_data_40FA4__fzgx_offset_0[];
-extern u8 lbl_1_data_40FAC__fzgx_offset_0[];
-extern u8 lbl_1_data_40FB8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FC8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FD8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FE0__fzgx_offset_0[];
-extern u8 lbl_1_data_40FE8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FF4__fzgx_offset_0[];
-extern u8 lbl_1_data_41000__fzgx_offset_0[];
-extern u8 lbl_1_data_41010__fzgx_offset_0[];
-extern u8 lbl_1_data_41018__fzgx_offset_0[];
-extern u8 lbl_1_data_41024__fzgx_offset_0[];
-extern u8 lbl_1_data_41030__fzgx_offset_0[];
-extern u8 lbl_1_data_41040__fzgx_offset_0[];
-extern u8 lbl_1_data_41048__fzgx_offset_0[];
-extern u8 lbl_1_data_41054__fzgx_offset_0[];
-extern u8 lbl_1_data_41060__fzgx_offset_0[];
-extern u8 lbl_1_data_41070__fzgx_offset_0[];
-extern u8 lbl_1_data_41078__fzgx_offset_0[];
-extern u8 lbl_1_data_41084__fzgx_offset_0[];
-extern u8 lbl_1_data_4108C__fzgx_offset_0[];
-extern u8 lbl_1_data_41098__fzgx_offset_0[];
-extern u8 lbl_1_data_410A8__fzgx_offset_0[];
-extern u8 lbl_1_data_410B4__fzgx_offset_0[];
-extern u8 lbl_1_data_410C0__fzgx_offset_0[];
-extern u8 lbl_1_data_410C8__fzgx_offset_0[];
-extern u8 lbl_1_data_410DC__fzgx_offset_0[];
-extern u8 lbl_1_data_410EC__fzgx_offset_0[];
-extern u8 lbl_1_data_410FC__fzgx_offset_0[];
-extern u8 lbl_1_data_41108__fzgx_offset_0[];
-extern u8 lbl_1_data_41114__fzgx_offset_0[];
-extern u8 lbl_1_data_41124__fzgx_offset_0[];
-extern u8 lbl_1_data_4112C__fzgx_offset_0[];
-extern u8 lbl_1_data_41138__fzgx_offset_0[];
-extern u8 lbl_1_data_41140__fzgx_offset_0[];
-extern u8 lbl_1_data_41148__fzgx_offset_0[];
-extern u8 lbl_1_data_41150__fzgx_offset_0[];
-extern u8 lbl_1_data_4120C__fzgx_offset_0[];
-extern u8 lbl_1_data_4122C__fzgx_offset_0[];
-extern u8 lbl_1_data_41230__fzgx_offset_0[];
-extern u8 lbl_1_data_41274__fzgx_offset_0[];
-extern u8 lbl_1_data_41294__fzgx_offset_0[];
-extern u8 lbl_1_data_412B8__fzgx_offset_0[];
-extern u8 lbl_1_data_412FC__fzgx_offset_0[];
-extern u8 lbl_1_data_41340__fzgx_offset_0[];
-extern u8 lbl_1_data_41348__fzgx_offset_0[];
-extern u8 lbl_1_data_41350__fzgx_offset_0[];
-extern u8 lbl_1_data_41358__fzgx_offset_0[];
-extern u8 lbl_1_data_41364__fzgx_offset_0[];
-extern u8 lbl_1_data_41374__fzgx_offset_0[];
-extern u8 lbl_1_data_4137C__fzgx_offset_0[];
-extern u8 lbl_1_data_41388__fzgx_offset_0[];
-extern u8 lbl_1_data_41390__fzgx_offset_0[];
-extern u8 lbl_1_data_4139C__fzgx_offset_0[];
-extern u8 lbl_1_data_413A4__fzgx_offset_0[];
-extern u8 lbl_1_data_413B0__fzgx_offset_0[];
-extern u8 lbl_1_data_413C0__fzgx_offset_0[];
-extern u8 lbl_1_data_413D0__fzgx_offset_0[];
-extern u8 lbl_1_data_413E0__fzgx_offset_0[];
-extern u8 lbl_1_data_413EC__fzgx_offset_0[];
-extern u8 lbl_1_data_413F8__fzgx_offset_0[];
-extern u8 lbl_1_data_41400__fzgx_offset_0[];
-extern u8 lbl_1_data_41408__fzgx_offset_0[];
-extern u8 lbl_1_data_41410__fzgx_offset_0[];
-extern u8 lbl_1_data_41418__fzgx_offset_0[];
-extern u8 lbl_1_data_41420__fzgx_offset_0[];
-extern u8 lbl_1_data_41428__fzgx_offset_0[];
-extern u8 lbl_1_data_41430__fzgx_offset_0[];
-extern u8 lbl_1_data_41438__fzgx_offset_0[];
-extern u8 lbl_1_data_41448__fzgx_offset_0[];
-extern u8 lbl_1_data_41458__fzgx_offset_0[];
-extern u8 lbl_1_data_41468__fzgx_offset_0[];
-extern u8 lbl_1_data_41478__fzgx_offset_0[];
-extern u8 lbl_1_data_41484__fzgx_offset_0[];
-extern u8 lbl_1_data_4148C__fzgx_offset_0[];
-extern u8 lbl_1_data_4149C__fzgx_offset_0[];
-extern u8 lbl_1_data_414A8__fzgx_offset_0[];
-extern u8 lbl_1_data_414C0__fzgx_offset_0[];
-extern u8 lbl_1_data_418A4__fzgx_offset_0[];
-extern u8 lbl_1_data_418BC__fzgx_offset_0[];
-extern const f32 lbl_1_rodata_88B8;
-extern const f32 lbl_1_rodata_8B98;
-extern void fn_1_14FC80(s16 arg0, uptr arg1);
-extern void fn_1_22B10(MachineParameterRecord *, f32);
-extern void fn_1_229EC(MachineParameterRecord *, f32 *, f32 *);
-extern u32 fn_1_539CC(void *, void *, f32);
-extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_1_A9868(void);
-extern void fn_1_AA350(s16 *x, s16 *y, u8 *color, u32 n);
-extern void fn_1_AA538(void);
-extern void fn_800724C8(void);
-extern void fn_8007245C(u32 value);
-extern void fn_80074788(u32 arg0);
-extern void fn_80074660(u32 arg0);
-extern void fn_80073678(u32 arg0);
-extern void fn_80073898(u32 arg0);
-extern void fn_80073C6C(s32 index);
-extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80072AB0(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_80072C24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void fn_80072D64(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
-extern void fn_80072CC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
-extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
-extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
-extern void fn_800720B0(s32 arg0);
-extern void fn_80072864(u32 arg0);
-extern fn_1_139440_Color lbl_1_rodata_8B88;
-extern fn_1_139440_Color lbl_1_rodata_8B8C;
-extern fn_1_139440_Color lbl_1_rodata_8B90;
-extern fn_1_139440_Color lbl_1_rodata_8B94;
-extern const f32 lbl_1_rodata_8B9C;
-extern const f32 lbl_1_rodata_8BA0;
-extern const f32 lbl_1_rodata_8BA4;
-extern const f32 lbl_1_rodata_8BA8;
-extern const f32 lbl_1_rodata_86FC;
-extern const f32 lbl_1_rodata_8BAC;
-extern const f32 lbl_1_rodata_8BB0;
-extern const f32 lbl_1_rodata_8BB4;
-extern int fn_1_D6740();
-extern int fn_1_D66B0(void);
-extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern const f32 lbl_1_rodata_8BC0;
-extern const f32 lbl_1_rodata_8BC4;
-extern const f32 lbl_1_rodata_8BC8;
-extern const f32 lbl_1_rodata_8BCC;
-extern const f32 lbl_1_rodata_8BD0;
-extern const f32 lbl_1_rodata_8BD4;
-extern const f32 lbl_1_rodata_8BD8;
-extern void _savegpr_27(void);
-extern void _restgpr_27(void);
-extern const f32 lbl_1_rodata_8BF0;
-extern const f32 lbl_1_rodata_8BF4;
-extern const f32 lbl_1_rodata_8BF8;
-extern const f32 lbl_1_rodata_8BFC;
-extern void fn_1_131B90(void);
-extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
-extern const f32 lbl_1_rodata_8C00;
-extern const f32 lbl_1_rodata_8C04;
-extern const f32 lbl_1_rodata_8C08;
-extern const f32 lbl_1_rodata_864C;
-extern const f32 lbl_1_rodata_8C0C;
-extern const f32 lbl_1_rodata_8C10;
-extern s16 fn_1_12C930(s16 arg0);
-extern u8 lbl_1_data_21078[180];
-extern struct fn_1_13ABA8_lbl_1_rodata_8C14 lbl_1_rodata_8C14;
-extern struct fn_1_13ABA8_lbl_1_rodata_8C2C lbl_1_rodata_8C2C;
-extern const f32 lbl_1_rodata_8C44;
-extern const f32 lbl_1_rodata_8C48;
-extern s32 fn_1_13B24C(s32, s32, s32, s32, const char*);
-extern uptr fn_1_13F7F8(s16, s16);
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_8C9C;
-extern const f64 lbl_1_rodata_8CA0;
-extern const f64 lbl_1_rodata_8CA8;
-extern struct fn_1_13B548_lbl_1_rodata_8C78 lbl_1_rodata_8C78;
-extern struct fn_1_13B548_lbl_1_rodata_8C80 lbl_1_rodata_8C80;
-extern struct fn_1_13B548_lbl_1_rodata_8C84 lbl_1_rodata_8C84;
-extern struct fn_1_13B548_lbl_1_rodata_8C88 lbl_1_rodata_8C88;
-extern u32 lbl_1_rodata_8C7C;
-extern u32 lbl_1_rodata_8C8C;
-extern u32 lbl_1_rodata_8C90;
-extern u32 lbl_1_rodata_8C94;
-extern u32 lbl_1_rodata_8C98;
-extern void fn_1_141C10(u8);
-extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
-extern void fn_1_140EE8(u8, int, int);
-extern void fn_1_14108C(s16, s32, s32);
-extern void fn_1_141614(s16);
-extern void fn_1_141754(s32, s32);
-extern u32 fn_1_40F34(void);
-extern s16 fn_1_12EF24(s16 row, s16 column);
-extern void fn_1_141A80(s16);
-extern f32 lbl_1_bss_8E3E0;
-extern fn_1_13C5EC_Color lbl_1_rodata_8D80;
-extern fn_1_13C5EC_Color lbl_1_rodata_8D84;
-extern u32 lbl_1_rodata_8DA0;
-extern u32 lbl_1_rodata_8DA4;
-extern u32 lbl_1_rodata_8DA8;
-extern const f32 lbl_1_rodata_8A2C;
-extern const f32 lbl_1_rodata_8D94;
-extern const f32 lbl_1_rodata_8DAC;
-extern const f32 lbl_1_rodata_8DB0;
-extern const f32 lbl_1_rodata_8DB4;
-extern const f32 lbl_1_rodata_8DB8;
-extern s32 fn_1_12F258(void);
-extern const f32 lbl_1_rodata_8DF0;
-extern const f32 lbl_1_rodata_8684;
-extern u32 lbl_1_rodata_8DE8;
-extern const f32 lbl_1_rodata_8DF4;
-extern u32 lbl_1_rodata_8DEC;
-extern int fn_1_B7E98(int index);
-extern f32 lbl_1_rodata_85E8;
-extern const u32 lbl_1_rodata_8DF8;
-extern const f32 lbl_1_rodata_8E00;
-extern const f32 lbl_1_rodata_8E04;
-extern const f32 lbl_1_rodata_8E08;
-extern const f32 lbl_1_rodata_8E0C;
-extern const u32 lbl_1_rodata_8DFC;
-extern const f32 lbl_1_rodata_8E10;
-extern const f32 lbl_1_rodata_8E14;
-extern const f32 lbl_1_rodata_8E1C;
-extern const f32 lbl_1_rodata_8E20;
-extern const f32 lbl_1_rodata_8E18;
-extern const f32 lbl_1_rodata_8E24;
-extern const f32 lbl_1_rodata_8E28;
-extern const f32 lbl_1_rodata_8E2C;
-extern const f32 lbl_1_rodata_8E30;
-extern const f32 lbl_1_rodata_8E34;
-extern void fn_1_128E8C(u32 unused, FnData *data);
-extern void fn_1_50164();
-extern void fn_1_52250(void *, void *);
-extern void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, int unused, void* arg5, void* arg6, void* arg7, f32 arg8, f32 arg9, f32 arg10);
-extern const fn_1_13EA9C_Str17 lbl_1_rodata_8E38;
-extern const fn_1_13EA9C_Str29 lbl_1_rodata_8E4C;
-extern const f32 lbl_1_rodata_8648;
-extern const f32 lbl_1_rodata_8670;
-extern const f32 lbl_1_rodata_8C70;
-extern const f32 lbl_1_rodata_8E6C;
-extern const f32 lbl_1_rodata_8E70;
-extern const f32 lbl_1_rodata_8E74;
-extern const f32 lbl_1_rodata_8E78;
-extern const f32 lbl_1_rodata_8E7C;
-extern const f32 lbl_1_rodata_8E80;
-extern const f32 lbl_1_rodata_8E84;
-extern const f32 lbl_1_rodata_8E88;
-extern int fn_1_8623C(void);
-extern u32 fn_1_53FE4(FontDrawPacket *, u32);
-extern void fn_1_4CE48(char *, f32);
-extern u8 lbl_1_rodata_EB4[124];
-extern f32 lbl_1_rodata_4104[59];
-extern void *fn_1_986A4(void);
-extern void fn_800794F0(u8 *dst, u8 *src, s32 len);
-extern void fn_1_98804(Obj_1_data_27DE0 *obj);
-extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
-extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
-extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void lbl_8006D7B0(s32);
-extern s32 lbl_8006D24C(f32, f32);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s32);
-extern s32 fn_8006FC5C(const char *, const char *, s32);
-extern s32 fn_8006FC1C(const char *, const char *);
-extern u32 fn_1_9D260(void);
-extern s16 fn_1_3F0C8(void);
-extern u8 fn_1_7B074(void);
-extern s32 fn_8006FDEC(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
-extern void fn_1_9D360(void);
-extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern uptr fn_1_4630(u32 arg0, u32 arg1);
-extern const f32 lbl_1_rodata_4100;
-extern void *memset(void *dest, int value, u32 size);
-extern u32 fn_1_584AC(void);
-extern void lbl_8006D7DC(void *);
-extern void lbl_8006DFC4(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern void fn_1_862D4(u32 arg0, void *arg1);
-extern u32 fn_1_1FB80(void *pos, u32 mask);
-extern u32 fn_1_41488(u32 arg0, void *arg1);
-extern void fn_1_4270C(void *arg0, u32 arg1, u32 arg2);
-extern f32 lbl_1_rodata_4260[16];
-extern f32 lbl_8006D0B4(f32);
-extern void lbl_8006D848(f32);
-extern u32 lbl_1_rodata_9194[10];
-extern u8 lbl_1_rodata_85AC[60];
-extern const f32 lbl_1_rodata_91BC;
-extern const f32 lbl_1_rodata_8D7C;
-extern const f32 lbl_1_rodata_8E90;
-extern const f32 lbl_1_rodata_8E9C;
-extern const f32 lbl_1_rodata_8E94;
-extern const f32 lbl_1_rodata_8EA0;
-extern const f32 lbl_1_rodata_8E98;
-extern const f32 lbl_1_rodata_8EA4;
-extern const f32 lbl_1_rodata_8EA8;
-extern const f32 lbl_1_rodata_8EAC;
-extern const f32 lbl_1_rodata_8EB0;
-extern u32 lbl_1_rodata_8F40;
-extern u8 lbl_1_rodata_9018[216];
-extern u8 lbl_1_rodata_90F0[96];
-extern u32 lbl_801A66A8;
-extern u32 lbl_1_rodata_9150;
-extern u32 lbl_1_rodata_9154;
-extern const f32 lbl_1_rodata_9158;
-extern const f32 lbl_1_rodata_85F8;
-extern const f32 lbl_1_rodata_9164;
-extern const f32 lbl_1_rodata_915C;
-extern const f32 lbl_1_rodata_9160;
-extern const f32 lbl_1_rodata_9168;
-extern const f32 lbl_1_rodata_916C;
-extern u32 fn_1_4DCB8(u32 value);
-extern void fn_1_4953C(s16 value);
-extern u32 lbl_1_rodata_9170;
-extern u32 lbl_1_rodata_91C0[11];
-extern const f32 lbl_1_rodata_91EC;
-extern const f32 lbl_1_rodata_91F0;
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern Tbl lbl_1_rodata_91F4;
-extern const f32 lbl_1_rodata_8A24;
-extern void fn_1_52718(const FontDrawPacket *packet);
-extern struct S16 lbl_1_rodata_922C;
-extern u32 lbl_1_rodata_923C[3];
-extern struct fn_1_141A80_Copy lbl_1_rodata_9248;
-extern u32 lbl_1_bss_8E424;
-extern u8 lbl_1_bss_8B5F0;
-extern u8 lbl_1_bss_8B5F1;
-extern const f32 lbl_1_rodata_92B8;
-extern const f32 lbl_1_rodata_8D9C;
-extern u8 fn_1_F8CF0(s32 shift);
-extern void fn_1_49528(u32 *);
-extern Word8 lbl_1_rodata_86D8;
-extern u32 lbl_1_rodata_8700[16];
-extern const f32 lbl_1_rodata_8740;
-extern u16 lbl_1_rodata_8754[10];
-extern const f32 lbl_1_rodata_8768;
-extern const f32 lbl_1_rodata_876C;
-extern const f32 lbl_1_rodata_8774;
-extern const f32 lbl_1_rodata_8778;
-extern const f32 lbl_1_rodata_8890;
-extern const f32 lbl_1_rodata_8894;
-extern const f32 lbl_1_rodata_8898;
-extern const f32 lbl_1_rodata_889C;
-extern const f32 lbl_1_rodata_88A0;
-extern const f32 lbl_1_rodata_88A4;
-extern const f32 lbl_1_rodata_88AC;
-extern const f32 lbl_1_rodata_88B0;
-extern const f32 lbl_1_rodata_86C8;
-extern const f32 lbl_1_rodata_88B4;
-extern f32 lbl_1_rodata_8A38;
-extern f32 lbl_1_rodata_8A3C;
-extern f32 lbl_1_rodata_8A40;
-extern f32 lbl_1_rodata_8A44;
-extern s32 lbl_1_rodata_8A34;
-extern int fn_1_D6698(void);
-extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
-extern void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index);
-extern s32 lbl_1_bss_8E3D0[];
-extern u8 lbl_1_rodata_8558[84];
-extern const f32 lbl_1_rodata_8C74;
-extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(u32 arg0, s32 arg1, s32 arg2, u32 arg3);
-extern const f32 lbl_1_rodata_882C;
-extern const f32 lbl_1_rodata_8830;
-extern const f32 lbl_1_rodata_8BEC;
-extern const f32 lbl_1_rodata_8D78;
-extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(s32 arg0, s32 arg1);
-extern void fn_1_134AD4(void);
-extern void fn_1_13ABA8(u32 arg0);
-extern u16 fn_1_A5DB0(void);
-extern u16 fn_1_A5D88(void);
-extern void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
-extern void fn_1_138144(sptr arg0, s32 arg1);
-extern void fn_1_13C5EC(u8 arg0);
-extern const f32 lbl_1_rodata_8DBC;
-extern const f32 lbl_1_rodata_8DCC;
-extern const u32 lbl_1_rodata_8DC0;
-extern const u32 lbl_1_rodata_8DC4;
-extern const f32 lbl_1_rodata_8DD0;
-extern const u32 lbl_1_rodata_8DC8;
-extern const f32 lbl_1_rodata_8DDC;
-extern const f32 lbl_1_rodata_8DE0;
-extern const f32 lbl_1_rodata_8DE4;
-extern const f32 lbl_1_rodata_8DD4;
-extern const f32 lbl_1_rodata_8DD8;
-extern const f32 lbl_1_rodata_8A58;
-extern void fn_1_13EE60();
-extern void fn_1_13EF64(s16 x, s16 y, s16 z, StatRecord *rec, s32 image, StatColor *colorp, void *callback, f32 alpha);
-extern u32 lbl_1_rodata_8E8C;
-extern u8 lbl_1_rodata_8EB4[];
-extern char *strcpy(char *dst, const char *src);
-extern void fn_1_141360(u32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
-extern const f32 lbl_1_rodata_9208;
-extern const f32 lbl_1_rodata_920C;
-extern const f32 lbl_1_rodata_9210;
-extern u32 lbl_1_rodata_9214[3];
-extern u16 lbl_1_rodata_9220[6];
-extern void fn_1_1375C0(u32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4);
-extern const f32 lbl_1_rodata_8BB8;
-extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_13A9B8();
-extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
-extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
-extern s32 fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_1_7F3AC();
-
+/* fzgx:begin fn_1_1332FC */
 typedef struct {
     u32 v[8];
 } Word32;
-
 
 void fn_1_1332FC(s32 left, s32 top, u8 page) {
     Word32 table;
@@ -2395,7 +1222,7 @@ void fn_1_1332FC(s32 left, s32 top, u8 page) {
 }
 /* fzgx:end fn_1_1332FC */
 
-/* fzgx:begin fn_1_13354C noprologue */
+/* fzgx:begin fn_1_13354C */
 typedef struct {
     u32 v[16];
 } Defaults;
@@ -2441,178 +1268,8 @@ void fn_1_13354C(s32 arg0, s32 arg1, u32 arg2) {
 }
 /* fzgx:end fn_1_13354C */
 
-/* fzgx:begin fn_1_133748 noprologue */
-typedef struct {
-    u32 v[8];
-} Word8_fn_1_133748;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8_fn_1_133748;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data_fn_1_133748;
-
-typedef struct StaticDispParams_fn_1_133748 {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams_fn_1_133748;
-
-struct Struct_26F8_fn_1_133748 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab_fn_1_133748;
-
-struct fn_1_13F8C4_lbl_801A6410_fn_1_133748 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C_fn_1_133748 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440_fn_1_133748 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source_fn_1_133748;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display_fn_1_133748;
-
-struct Sig_fn_80071718_fn_80071718_Arg0_fn_1_133748 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry_fn_1_133748 {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0_fn_1_133748 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry_fn_1_133748 **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry_fn_1_133748;
-
-typedef struct fn_1_150C8C_Entry_fn_1_133748 {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry_fn_1_133748;
-
-typedef struct fn_1_150C8C_Object_fn_1_133748 {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry_fn_1_133748 entries[1];
-} fn_1_150C8C_Object_fn_1_133748;
-
-typedef struct fn_1_150F30_StaticDisp_fn_1_133748 {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp_fn_1_133748;
-
-typedef struct Fn14E09CValue_fn_1_133748 {
-    void *value;
-} Fn14E09CValue_fn_1_133748;
-
-typedef struct Fn14E09CRef_fn_1_133748 {
-    u8 pad8[8];
-    Fn14E09CValue_fn_1_133748 *value;
-} Fn14E09CRef_fn_1_133748;
-
-typedef struct Fn14E09CObj_fn_1_133748 {
-    u8 pad344[0x344];
-    Fn14E09CRef_fn_1_133748 *ref;
-} Fn14E09CObj_fn_1_133748;
-
-typedef struct DispNode_fn_1_133748 {
-    u8 pad[4];
-    f32 value;
-} DispNode_fn_1_133748;
-
-typedef struct DispChildList_fn_1_133748 {
-    DispNode_fn_1_133748 *child[3];
-} DispChildList_fn_1_133748;
-
-typedef struct DispObject_fn_1_133748 {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList_fn_1_133748 *children;
-} DispObject_fn_1_133748;
-
-typedef struct fn_1_151668_StaticDispEntry_fn_1_133748 {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject_fn_1_133748 *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry_fn_1_133748;
-
-typedef struct fn_1_151668_StaticDisp_fn_1_133748 {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry_fn_1_133748 entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp_fn_1_133748;
-
-
+/* fzgx:begin fn_1_133748 */
 typedef struct { s32 a[4]; } fn_1_133748_Offsets;
-
 
 void fn_1_133748(s32 x, s32 y) {
     fn_1_133748_Offsets offs;
@@ -2645,11 +1302,10 @@ void fn_1_133748(s32 x, s32 y) {
 }
 /* fzgx:end fn_1_133748 */
 
-/* fzgx:begin fn_1_133968 noprologue */
+/* fzgx:begin fn_1_133968 */
 typedef struct {
     s16 v[9];
 } IdTable;
-
 
 void fn_1_133968(void) {
     IdTable ids;
@@ -2669,7 +1325,7 @@ void fn_1_133968(void) {
 }
 /* fzgx:end fn_1_133968 */
 
-/* fzgx:begin fn_1_133A8C noprologue */
+/* fzgx:begin fn_1_133A8C */
 void fn_1_133A8C(void) {
     FontDrawPacket packet;
     s16 result;
@@ -2696,7 +1352,7 @@ void fn_1_133A8C(void) {
 }
 /* fzgx:end fn_1_133A8C */
 
-/* fzgx:begin fn_1_133BD8 noprologue */
+/* fzgx:begin fn_1_133BD8 */
 typedef union {
     u32 raw[22];
     struct {
@@ -2745,19 +1401,19 @@ void fn_1_133BD8(void) {
 }
 /* fzgx:end fn_1_133BD8 */
 
-/* fzgx:begin fn_1_133DBC noprologue */
-void fn_1_133DBC(void* arg0) {
-    fn_1_133E04( (sptr)(void*)(arg0), 0);
+/* fzgx:begin fn_1_133DBC */
+void fn_1_133DBC(s32 arg0) {
+    fn_1_133E04(arg0, 0);
 }
 /* fzgx:end fn_1_133DBC */
 
-/* fzgx:begin fn_1_133DE0 noprologue */
-void fn_1_133DE0(void* arg0) {
-    fn_1_133E04( (sptr)(void*)(arg0), 1);
+/* fzgx:begin fn_1_133DE0 */
+void fn_1_133DE0(s32 arg0) {
+    fn_1_133E04(arg0, 1);
 }
 /* fzgx:end fn_1_133DE0 */
 
-/* fzgx:begin fn_1_133E04 noprologue */
+/* fzgx:begin fn_1_133E04 */
 #pragma section code_type ".fzgxpool"
 /* primes the TU conversion constants in retail order (signed before unsigned) */
 f32 fzgx_pool_conversions(s32 a, u32 b) {
@@ -3064,9 +1720,22 @@ void fn_1_133E04(s32 arg0, s32 arg1) {
     fn_1_52070(320);
     }
 }
+#undef loc_70
+#undef loc_7C
+#undef loc_3C
+#undef camera_pos
+#undef camera_target
+#undef v39
+#undef v33
+#undef v36
+#undef loopCount
+#undef v29
+#undef v31
+#undef v40
+#pragma pool_data reset
 /* fzgx:end fn_1_133E04 */
 
-/* fzgx:begin fn_1_134A4C noprologue */
+/* fzgx:begin fn_1_134A4C */
 void fn_1_134A4C(void) {
     StaticDispParams params;
 
@@ -3080,7 +1749,7 @@ void fn_1_134A4C(void) {
 }
 /* fzgx:end fn_1_134A4C */
 
-/* fzgx:begin fn_1_134AD4 noprologue */
+/* fzgx:begin fn_1_134AD4 */
 void fn_1_134AD4(void) {
 	FontDrawPacket p;
 
@@ -3156,32 +1825,6 @@ void fn_1_134AD4(void) {
 /* fzgx:end fn_1_134AD4 */
 
 /* fzgx:begin fn_1_134EE4 */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void fn_1_134EE4(s32 arg0, s32 arg1, s32 arg2, f32 farg0) {
     FontDrawPacket packet;
     s16 temp_r21;
@@ -3332,32 +1975,14 @@ void fn_1_134EE4(s32 arg0, s32 arg1, s32 arg2, f32 farg0) {
 /* fzgx:end fn_1_134EE4 */
 
 /* fzgx:begin fn_1_135894 */
-void fn_1_135894(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6, f32 arg7, f32 arg8) { fn_1_135D7C(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, lbl_1_rodata_87DC);
+void fn_1_135894(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y, s16 lang, s16 slot, int arg6) {
+    fn_1_135D7C(x, y, format, index, scale_x, scale_y, lang, slot, arg6, lbl_1_rodata_87DC);
 }
 /* fzgx:end fn_1_135894 */
 
-/* fzgx:begin fn_1_1358BC noprologue */
-#include "types.h"
-#include "font.h"
-#include "rel/main_rel/sel_static_disp.h"
-
-typedef struct fn_1_1358BC_Table { u32 image[41]; } fn_1_1358BC_Table;
-
-extern fn_1_1358BC_Table lbl_1_rodata_88BC;
-extern FontDrawPacket lbl_1_rodata_26F8;
-extern const f32 lbl_1_rodata_8960;
-extern void fn_1_49410(void);
-extern void fn_1_495C8(int);
-extern void fn_1_494DC(int);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_4962C(void);
-extern char* fn_1_14FEAC(void*, void*, void*, void*, int);
-extern void fn_1_4CF3C(f32, void*, ...);
-
-void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, int unused, void* arg5,
-                 void* arg6, void* arg7, f32 arg8, f32 arg9, f32 arg10) {
+/* fzgx:begin fn_1_1358BC */
+void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, f32 arg8, f32 arg9,
+                 s16 lang, s16 arg5, s16 arg6, s16 arg7, f32 arg10) {
     u32 buf[8];
     FontDrawPacket packet;
     fn_1_1358BC_Table table;
@@ -3386,10 +2011,10 @@ void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, int unused, void* arg5,
         {
             const f32* scale = &lbl_1_rodata_8960;
             fn_1_4CF3C(*scale * arg8, "%s\n",
-                       fn_1_14FEAC(arg5, arg6, arg7, buf, 0));
+                       fn_1_14FEAC(arg5, arg6, arg7, (char *)buf, 0));
         }
     } else {
-        packet = lbl_1_rodata_26F8;
+        packet = *(FontDrawPacket *)lbl_1_rodata_26F8;
         if (arg3 < 0) {
             index = 0;
         } else {
@@ -3407,23 +2032,9 @@ void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, int unused, void* arg5,
 }
 /* fzgx:end fn_1_1358BC */
 
-/* fzgx:begin fn_1_135B80 noprologue */
-#include "types.h"
-#include "rel/main_rel/sel_static_disp.h"
-
-extern void fn_1_49410(void);
-extern void fn_1_495C8(int);
-extern void fn_1_494DC(int);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_4962C(void);
-extern char* fn_1_14FEAC(void*, void*, void*, void*, int);
-extern char* fn_1_7F49C(s16, int, void*);
-extern void fn_1_4CF3C(f32, void*, ...);
-
+/* fzgx:begin fn_1_135B80 */
 void fn_1_135B80(f32 scale, f32 arg7, f32 arg8, s16 x, s16 y, u32 mode, s16 index,
-                 u32 unused, void* a, void* b, void* c) {
+                 u32 unused, s16 a, s16 b, s16 c) {
     u8 buf1[0x20];
     u8 buf2[0x40];
     char* str;
@@ -3465,22 +2076,15 @@ void fn_1_135B80(f32 scale, f32 arg7, f32 arg8, s16 x, s16 y, u32 mode, s16 inde
     fn_1_4962C();
 
     if (index >= 0x29 || index < 0) {
-        fn_1_4CF3C((lbl_1_rodata_8960 * scale), "%s\n", (str = fn_1_14FEAC(a, b, c, buf1, 0)));
+        fn_1_4CF3C((lbl_1_rodata_8960 * scale), "%s\n", (str = fn_1_14FEAC(a, b, c, (char *)buf1, 0)));
     } else {
-        fn_1_4CF3C((lbl_1_rodata_8960 * scale), "%s\n", (str = fn_1_7F49C(index, 0, buf2)));
+        fn_1_4CF3C((lbl_1_rodata_8960 * scale), "%s\n", (str = (char *)fn_1_7F49C(index, 0, buf2)));
     }
 }
 /* fzgx:end fn_1_135B80 */
 
-/* fzgx:begin fn_1_135D7C noprologue */
-#include "types.h"
-#include "font.h"
-#include "rel/main_rel/sel_static_disp.h"
-
+/* fzgx:begin fn_1_135D7C */
 /* 164-byte table of 41 image ids. */
-typedef struct SelImageTable {
-    u32 image[41];
-} SelImageTable;
 
 /* FontDrawPacket layout as this unit's template stores it: the word at 0x30
  * receives the integer format code. */
@@ -3516,22 +2120,9 @@ typedef struct SelMachineEntry {
     u8 pad_81B5[0xB];
 } SelMachineEntry;
 
-extern SelImageTable lbl_1_rodata_8964;
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_8960;
-extern void* fn_1_12F118(void);
-extern u8* fn_1_36AD0(void);
-extern void fn_1_49410(void);
-extern void fn_1_495C8(int);
-extern void fn_1_494DC(int);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_4962C(void);
-extern void fn_1_4CF3C(f32, void*, ...);
 
-void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, void* arg4, s16 slot, int arg6,
-                 f32 scale_x, f32 scale_y, f32 z) {
+void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y,
+                 s16 lang, s16 slot, int arg6, f32 z) {
     SelMachineEntry* entry;
     u8* base;
     u8 name[32];
@@ -3545,7 +2136,7 @@ void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, void* arg4, s16 slot, int 
     if (arg6 != 0) return;
 
     if (index >= 0x29) {
-        base = fn_1_12F118();
+        base = (u8 *)fn_1_12F118();
         if (base == fn_1_36AD0()) {
             entry = (SelMachineEntry*)base + slot;
         } else {
@@ -3584,7 +2175,7 @@ void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, void* arg4, s16 slot, int 
             {
                 const f32* scale = &lbl_1_rodata_8960;
                 fn_1_4CF3C(*scale * scale_x, "%s\n",
-                           fn_1_14FEAC((void *)entry->body, (void *)entry->cockpit, (void *)entry->booster, name, (int)arg4));
+                           fn_1_14FEAC(entry->body, entry->cockpit, entry->booster, (char *)name, lang));
             }
         }
     } else {
@@ -3602,47 +2193,8 @@ void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, void* arg4, s16 slot, int 
 }
 /* fzgx:end fn_1_135D7C */
 
-/* fzgx:begin fn_1_136174 noprologue */
-#include "types.h"
-
-typedef struct Fn1_136174_Color {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Fn1_136174_Color;
-
-typedef struct Fn1_136174_Entry {
-    u32 flags;
-    u8 pad_4[0x819C];
-    u8 glyph;
-    u8 pad_81A1[0x3];
-    u8 unk_81A4;
-    u8 pad_81A5[0x7];
-    u8 unk_81AC;
-    u8 pad_81AD[0x7];
-    u8 unk_81B4;
-    u8 pad_81B5[0xB];
-} Fn1_136174_Entry;
-
-extern char lbl_1_data_41A30[]; /* "%s\n" */
-extern char lbl_1_data_41AB8[]; /* "?????\n" */
+/* fzgx:begin fn_1_136174 */
 extern const Fn1_136174_Color lbl_1_rodata_8A08; /* {0xB7, 0xCE, 0xEA, 0xFF} */
-extern void fn_1_49410(void);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_49514(Fn1_136174_Color *);
-extern void fn_1_5233C(void);
-extern void fn_1_49738(void (*)(void));
-extern void fn_1_49748(f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_495C8(s32);
-extern void fn_1_4CF3C(f32, const char *, ...);
-extern Fn1_136174_Entry *fn_1_12F118(void);
-extern Fn1_136174_Entry *fn_1_36AD0(void);
-extern char *fn_1_7F49C(s16, s16, char *);
-extern void fn_1_4962C(void);
-extern char *fn_1_14FEAC(u8, u8, u8, char *, s16);
 
 void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknown, f32 scale_x, f32 scale_y) {
     char buf[32];
@@ -3661,72 +2213,46 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
     {
         Fn1_136174_Color color = lbl_1_rodata_8A08;
 
-        fn_1_49514(&color);
+        fn_1_49514((u32 *)&color);
     }
-    fn_1_49738(fn_1_5233C);
+    fn_1_49738((void *)fn_1_5233C);
     fn_1_49748(1.0f);
     fn_1_4954C(50.0f);
     fn_1_495C8(type);
     if (unknown) {
-        fn_1_4CF3C(122.0f, lbl_1_data_41AB8);
+        fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41AB8);
         return;
     }
     if (glyph >= 0x29) {
-        base = fn_1_12F118();
-        if (base == fn_1_36AD0()) {
+        base = (Fn1_136174_Entry *)fn_1_12F118();
+        if (base == (Fn1_136174_Entry *)fn_1_36AD0()) {
             entry = &base[slot];
         } else {
             entry = &base[glyph - 0x29];
         }
         if (!(entry->flags & 0x40000000)) {
-            fn_1_4CF3C(122.0f, lbl_1_data_41A30, fn_1_7F49C(entry->glyph, id, buf));
+            fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41A30, fn_1_7F49C(entry->glyph, id, buf));
             return;
         }
         fn_1_496FC(x, y);
         fn_1_4962C();
-        fn_1_4CF3C(122.0f, lbl_1_data_41A30, fn_1_14FEAC(entry->unk_81A4, entry->unk_81AC, entry->unk_81B4, buf, id));
+        fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41A30, fn_1_14FEAC(entry->unk_81A4, entry->unk_81AC, entry->unk_81B4, buf, id));
         return;
     }
-    fn_1_4CF3C(122.0f, lbl_1_data_41A30, fn_1_7F49C(glyph, id, buf));
+    fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41A30, fn_1_7F49C(glyph, id, buf));
 }
 /* fzgx:end fn_1_136174 */
 
-/* fzgx:begin fn_1_1363F0 noprologue */
-#include "types.h"
-#include "dolphin/types.h"
-#include "font.h"
-#include "rel/main_rel/sel_static_disp.h"
-
+/* fzgx:begin fn_1_1363F0 */
 struct fn_1_1363F0_Copy88 { u32 a[22]; };
-struct Record { u8 bytes[0x81C0]; };
-extern f32 lbl_1_rodata_26F8[22];
 extern const f32 lbl_1_rodata_8A10, lbl_1_rodata_8A14, lbl_1_rodata_8A18, lbl_1_rodata_8A1C;
-extern const f32 lbl_1_rodata_8A20, lbl_1_rodata_861C, lbl_1_rodata_8A24, lbl_1_rodata_8A28;
-extern const f32 lbl_1_rodata_8668, lbl_1_rodata_85E8, lbl_1_rodata_87AC, lbl_1_rodata_8A2C, lbl_1_rodata_863C;
-extern const f64 lbl_1_rodata_8600;
-struct Color { u32 rgba; };
-extern struct Color lbl_1_rodata_8A0C;
-struct Stat { u32 unk_0; f32 value; u8 pad[0xAC]; };
-extern struct Stat lbl_1_data_28060[46];
-extern int fn_1_4F734(FontDrawPacket *);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(s16);
-extern void fn_1_496FC(f32, f32);
-extern void *fn_1_12F118(void);
-extern u8 *fn_1_36AD0(void);
-extern void fn_1_14E9E4(u8, void *);
-extern void fn_1_4966C(f32,f32);
-extern void fn_1_49514(u32 *);
-extern void fn_1_4955C(f32,f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_4AE0C(const char *,...);
-extern void fn_1_136714(f32,f32,f32,s32,s32,s32,s32,void *);
+extern const f32 lbl_1_rodata_8A20, lbl_1_rodata_8668;
 
 void fn_1_1363F0(s16 arg0, s32 arg1, s32 arg2) {
     struct fn_1_1363F0_Copy88 packet;
     f32 metrics[4];
-    struct Color color;
-    struct Color color2;
+    struct fn_1_1363F0_Color color;
+    struct fn_1_1363F0_Color color2;
     s16 value;
     s16 index;
     u8 *base;
@@ -3747,7 +2273,7 @@ void fn_1_1363F0(s16 arg0, s32 arg1, s32 arg2) {
     fn_1_496FC(lbl_1_rodata_8A1C, lbl_1_rodata_8A14);
     index = lbl_1_bss_8B3A0.unk_C[(s16)lbl_1_bss_8B3A0.unk_9E].unk_2;
     if (index >= 41) {
-        base = fn_1_12F118();
+        base = (u8 *)fn_1_12F118();
         if (base == fn_1_36AD0()) {
             s32 stride = 0x81C0;
             s32 slot = arg0;
@@ -3762,10 +2288,10 @@ void fn_1_1363F0(s16 arg0, s32 arg1, s32 arg2) {
                 value = value + metrics[1];
             }
         } else {
-            value = lbl_1_data_28060[record[0x81A0]].value;
+            value = lbl_1_data_28060.entries[record[0x81A0]].unk_4;
         }
     } else {
-        value = lbl_1_data_28060[index].value;
+        value = lbl_1_data_28060.entries[index].unk_4;
     }
     color = lbl_1_rodata_8A0C;
     fn_1_4966C(lbl_1_rodata_8A20, lbl_1_rodata_861C);
@@ -3786,29 +2312,7 @@ void fn_1_1363F0(s16 arg0, s32 arg1, s32 arg2) {
 }
 /* fzgx:end fn_1_1363F0 */
 
-/* fzgx:begin fn_1_136714 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-
-extern void fn_1_49410(void);
-extern void fn_1_495FC(void);
-extern void fn_1_495B0(s32 arg0);
-extern void fn_1_4965C(s32 arg0);
-extern void fn_1_495C8(s8 arg0);
-extern void fn_1_496FC(f32 arg0, f32 arg1);
-extern void fn_1_4954C(f32 arg0);
-extern void fn_1_4955C(f32 arg0, f32 arg1);
-extern void fn_1_49738(void* arg0);
-extern void fn_1_495A0(f32 arg0);
-extern void fn_1_49590(f32 arg0);
-extern char* fn_1_13F72C(f32 arg0, s16 arg1, void* arg2);
-extern void fn_1_4AE0C(const char* arg0, ...);
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern const f64 lbl_1_rodata_8600;
-extern s32 lbl_801A66B4;
-
+/* fzgx:begin fn_1_136714 */
 void fn_1_136714(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5,
                  s32 arg6, void* arg7) {
     f32 value;
@@ -3818,7 +2322,7 @@ void fn_1_136714(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5,
     fn_1_495FC();
     fn_1_495B0(-2147483647 - 1);
     fn_1_4965C(2);
-    fn_1_495C8(arg6);
+    fn_1_495C8((s8)arg6);
     fn_1_496FC(arg4, arg5);
     fn_1_4954C(arg0);
     value = arg1 / lbl_1_rodata_85FC;
@@ -3827,7 +2331,7 @@ void fn_1_136714(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5,
         fn_1_49738(arg7);
     }
     fn_1_495A0(arg2);
-    switch (lbl_801A66B4) {
+    switch ((s32)lbl_801A66B4) {
     case 5:
         break;
     case 0:
@@ -3845,7 +2349,7 @@ struct FzgxCopy_4 { u32 words[1]; };
 
 
 #pragma opt_propagation off
-void fn_1_1368A0(s32 arg0, s16 arg1, s32 arg2, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
+void fn_1_1368A0(s16 arg0, s16 arg1, s32 arg2, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     FontDrawPacket loc_14;
     struct FzgxCopy_4 sp10;
     s32 spC;
@@ -3858,7 +2362,7 @@ void fn_1_1368A0(s32 arg0, s16 arg1, s32 arg2, f32 farg0, f32 farg1, f32 farg2, 
     u32 quot;
 
     sp10 = *(const struct FzgxCopy_4 *)(&lbl_1_rodata_8A34);
-    fn_1_137288(arg0, (((u8 *)(&loc_8) + 2)), (((u8 *)(&loc_8) + 1)), &loc_8, arg1);
+    fn_1_137288(arg0, (u8 *)&loc_8 + 2, (u8 *)&loc_8 + 1, (u8 *)&loc_8, arg1);
     loc_14 = *(const FontDrawPacket *)(&lbl_1_rodata_26F8);
     loc_14.x = farg0;
     loc_14.image = 0x9A20;
@@ -3934,22 +2438,7 @@ void fn_1_1368A0(s32 arg0, s16 arg1, s32 arg2, f32 farg0, f32 farg1, f32 farg2, 
 #pragma opt_propagation reset
 /* fzgx:end fn_1_1368A0 */
 
-/* fzgx:begin fn_1_136CC4 noprologue */
-#include "types.h"
-#include "dolphin/types.h"
-#include "font.h"
-
-extern int fn_1_4F734(FontDrawPacket *);
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_87DC;
-extern const f32 lbl_1_rodata_8A4C;
-extern f32 lbl_1_rodata_26F8[22];
-struct ColorWord { u32 value; };
-extern struct ColorWord lbl_1_rodata_8A48;
-extern void fn_1_137288(s16, u8 *, u8 *, u8 *, s16);
-extern void fn_1_51564(u16, u16, u16, u16, u16, u16);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-
+/* fzgx:begin fn_1_136CC4 */
 void fn_1_136CC4(u32 arg0, u32 arg1, u32 arg2, s16 arg3) {
     FontDrawPacket loc_10;
     struct ColorWord color;
@@ -4026,24 +2515,17 @@ void fn_1_136CC4(u32 arg0, u32 arg1, u32 arg2, s16 arg3) {
 }
 /* fzgx:end fn_1_136CC4 */
 
-/* fzgx:begin fn_1_137288 noprologue */
-#include "types.h"
-
-extern void* fn_1_12F118(void);
-extern void* fn_1_36AD0(void);
-extern void fn_1_1373B0(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_137364(int index, void* value0, void* value1, void* value2, s16 selector);
-
+/* fzgx:begin fn_1_137288 */
 // Selects the display data source and emits either its configured value or the fallback value.
-void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector) {
+void fn_1_137288(s16 index, u8* value0, u8* value1, u8* value2, s16 selector) {
     void* entry;
 
-    if ((s16)index >= 0x29) {
-        entry = fn_1_12F118();
+    if (index >= 0x29) {
+        entry = (void*)fn_1_12F118();
         if (entry == fn_1_36AD0()) {
             entry = (char*)entry + selector * 0x81c0;
         } else {
-            entry = (char*)entry + ((s16)index - 0x29) * 0x81c0;
+            entry = (char*)entry + (index - 0x29) * 0x81c0;
         }
 
         if (*(u32*)entry & 0x40000000) {
@@ -4057,32 +2539,9 @@ void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 select
 }
 /* fzgx:end fn_1_137288 */
 
-/* fzgx:begin fn_1_137364 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/custom_memcard.h"
-
-extern u32 lbl_801A6410;
-extern u8 fn_1_B7C00(void);
-extern s32 fn_1_B7CD4(void);
-extern s32 fn_1_B7C5C(void);
-extern void OSReport(const char* format, ...);
-extern void fn_1_46B4(u32 arg0, void* arg1, u8* arg2, s32 arg3);
-extern void fn_80008BA8(void*, void*, s32);
-extern u32 lbl_1_bss_8CA6C[1605];
-extern void fn_1_1324C4(void *arg0);
-extern void fn_1_132774(void *arg0);
-
-extern u32 lbl_801A6410;
-extern u8 fn_1_B7C00(void);
-extern s32 fn_1_B7CD4(void);
-extern s32 fn_1_B7C5C(void);
-extern void OSReport(const char* format, ...);
-extern void fn_80008BA8(void*, void*, s32);
-extern void fn_1_46B4(u32 arg0, void* arg1, u8* arg2, s32 arg3);
-
+/* fzgx:begin fn_1_137364 */
 // Writes the indexed three-byte value, or the fallback value when the index is out of range.
-void fn_1_137364(s16 arg0, u8* arg1, u8* arg2, u8* arg3) {
+void fn_1_137364(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4) {
     if (arg0 < 0x29) {
         u32* values = (u32*)&lbl_1_data_416B8;
 
@@ -4226,7 +2685,7 @@ void fn_1_1375C0(u32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
     back.callback = (void (*)(void *, void *))fn_1_1392E0;
     fn_1_4F734((FontDrawPacket *)&back);
     if (lbl_1_bss_8B3A0.unk_94 & 0x40000000) arg4 = 0;
-    if (fn_1_139A3C((s16)arg4)) {
+    if (fn_1_139A3C(arg4)) {
         pulse = lbl_1_rodata_861C;
     } else {
         pulse = lbl_1_rodata_8808 + ((lbl_1_rodata_8664 * (lbl_1_rodata_863C + lbl_8006D188((s32)((lbl_1_rodata_8B2C * (lbl_801A66A0 % 60)) / lbl_1_rodata_8B30)))) / 2.0f);
@@ -4426,49 +2885,11 @@ void fn_1_138144(sptr arg0, s32 arg1) {
 }
 /* fzgx:end fn_1_138144 */
 
-/* fzgx:begin fn_1_138A04 noprologue */
-#include "types.h"
-#include "font.h"
-#include "rel/main_rel/sel_static_disp.h"
-
-extern FontDrawPacket lbl_1_rodata_26F8;
-extern s32 lbl_801A66B4;
-extern const f32 lbl_1_rodata_85EC;  /* 0.75f */
-extern const f32 lbl_1_rodata_85F4;  /* 100.0f */
-extern const f32 lbl_1_rodata_861C;  /* 0.0f */
-extern const f32 lbl_1_rodata_863C;  /* 1.0f */
-extern const f32 lbl_1_rodata_864C;  /* 0.64f */
-extern const f32 lbl_1_rodata_8664;  /* 0.6f */
-extern const f32 lbl_1_rodata_86D0;  /* 80.0f */
-extern const f32 lbl_1_rodata_87DC;  /* 6.0f */
-extern const f32 lbl_1_rodata_8A50;  /* 0.87f */
-extern const f32 lbl_1_rodata_8B40;  /* -4.0f */
+/* fzgx:begin fn_1_138A04 */
 extern const f32 lbl_1_rodata_8B78;  /* 613.0f */
 extern const f32 lbl_1_rodata_8B7C;  /* 519.0f */
 extern const f32 lbl_1_rodata_8B80;  /* 591.0f */
 
-extern int fn_1_4F734(FontDrawPacket *);
-extern u16 fn_1_486C4(u32);
-extern u8 fn_1_141F94(u8);
-extern void fn_1_135D7C(s16, s16, s16, s16, s16, s16, s16, f32, f32, f32);
-extern void fn_1_136CC4(u32, u32, u32, s16);
-extern void fn_1_13A848(s16, s16, s32, s16, s32, f32, f32);
-extern void fn_1_13A994(s16, s16, s32, s16, s16, s32, f32, f32);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(s16);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_495C8(s32);
-extern void fn_1_4966C(f32, f32);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4A0D8(const char *);
-extern void fn_1_51564(u16, u16, u16, u16, u16, u16);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern void fn_1_51678(FontDrawPacket *, u32, s16, s16, s16, s16);
-
-#define fzgx_pool_data_lbl_1_data_40F58_BA8 (data + 0xBA8)
-#define fzgx_pool_data_lbl_1_data_40F58_BB8 (data + 0xBB8)
-#define fzgx_pool_data_lbl_1_data_40F58_BC0 (data + 0xBC0)
 
 void fn_1_138A04(s32 x, s32 y, s32 idx) {
     const char *data;
@@ -4482,7 +2903,7 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
     kind = lbl_1_bss_8B3A0.unk_C[idx].unk_2;
     color = fn_1_141F94(idx);
 
-    pkt = lbl_1_rodata_26F8;
+    pkt = *(FontDrawPacket *)lbl_1_rodata_26F8;
     pkt.image = 0x9D0C;
     w = fn_1_486C4(0x9D0C);
     fn_1_51678(&pkt, pkt.image, 0, 0, 285, w);
@@ -4492,7 +2913,7 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
     fn_1_4F734(&pkt);
 
     fn_1_51564(0, 0, 24, 20, 2, 2);
-    pkt = lbl_1_rodata_26F8;
+    pkt = *(FontDrawPacket *)lbl_1_rodata_26F8;
     pkt.image = 0x9D0B;
     pkt.x = x + 18;
     pkt.y = y + 18;
@@ -4501,7 +2922,7 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
     fn_1_5158C(&pkt, pkt.image, (color % 2), (color / 2));
     fn_1_4F734(&pkt);
 
-    pkt = lbl_1_rodata_26F8;
+    pkt = *(FontDrawPacket *)lbl_1_rodata_26F8;
     pkt.image = 0x9D08;
     pkt.x = x + 7;
     pkt.y = y + 33;
@@ -4510,7 +2931,7 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
 
     {
         f32 scale = 0.87f;
-        fn_1_135D7C(x + 36, y + 18, 9, kind, 0, idx, 0, scale, scale, lbl_1_rodata_87DC);
+        fn_1_135D7C(x + 36, y + 18, 9, kind, scale, scale, 0, idx, 0, lbl_1_rodata_87DC);
     }
     fn_1_136CC4(x + 16, y + 42, kind, idx);
     fn_1_13A848(x + 467, y + 129, 1, kind, 0, lbl_1_rodata_8664, lbl_1_rodata_864C);
@@ -4522,197 +2943,21 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
     fn_1_4966C(lbl_1_rodata_8B40, lbl_1_rodata_861C);
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_496FC(lbl_1_rodata_8B78, py = color * 201 + 242);
-    fn_1_4A0D8(fzgx_pool_data_lbl_1_data_40F58_BA8);
+    fn_1_4A0D8((data + 0xBA8));
     fn_1_49410();
     fn_1_495C8(10);
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_4955C(lbl_1_rodata_85EC, lbl_1_rodata_85EC);
     fn_1_496FC(lbl_1_rodata_8B7C, py);
-    fn_1_4A0D8((const char *)fzgx_pool_data_lbl_1_data_40F58_BB8);
+    fn_1_4A0D8((const char *)(data + 0xBB8));
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_496FC(lbl_1_rodata_8B80, py);
-    fn_1_4A0D8((const char *)fzgx_pool_data_lbl_1_data_40F58_BC0);
+    fn_1_4A0D8((const char *)(data + 0xBC0));
 }
 /* fzgx:end fn_1_138A04 */
 
-/* fzgx:begin fn_1_138E44 noprologue */
-#include "types.h"
-#include "font.h"
-
-struct fn_1_138E44_lbl_1_bss_8B3A0_0_E32 {
-    u8 pad_0[0xE];
-    s16 unk_E;
-    u8 pad_10[0x10];
-};
-struct fn_1_138E44_Copy88 { u32 a[22]; };
-struct fn_1_138E44_lbl_1_bss_8B3A0 {
-    struct fn_1_138E44_lbl_1_bss_8B3A0_0_E32 unk_0[1];
-};
-struct fn_1_138E44_lbl_1_rodata_8600 {
-    f64 unk_0;
-};
-
-extern f32 lbl_1_rodata_85EC;
-extern f32 lbl_1_rodata_861C;
-extern f32 lbl_1_rodata_863C;
-extern f32 lbl_1_rodata_86D0;
-extern f32 lbl_1_rodata_87DC;
-extern f32 lbl_1_rodata_8A50;
-extern f32 lbl_1_rodata_8B40;
-extern f32 lbl_1_rodata_8B84;
-extern int fn_1_4F734(FontDrawPacket *);
-extern struct fn_1_138E44_lbl_1_rodata_8600 lbl_1_rodata_8600;
-extern uptr lbl_1_rodata_26F8;
-extern u8 fn_1_141F94(u32);
-extern void fn_1_135D7C(s16, s16, s32, s16, s32, s16, s32, f32, f32, f32);
-extern void fn_1_136CC4(u32, u32, u32, s16);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(s16);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_495C8(void *);
-extern void fn_1_4966C(f32, f32);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4A0D8(const char *);
-extern void fn_1_51564(u16, u16, u16, u16, u16, u16);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-
+/* fzgx:begin fn_1_138E44 */
 #pragma opt_common_subs off
-typedef struct lbl_1_bss_8B3A0_t {
-    struct fn_1_138E44_lbl_1_bss_8B3A0_0_E32 unk_0[1];
-    u8 pad_20[0x12c];
-} lbl_1_bss_8B3A0_t;
-
-extern lbl_1_bss_8B3A0_t lbl_1_bss_8B3A0;
-
-extern u8 fn_1_1358BC__fzgx_offset_108[];
-extern u8 fn_1_1358BC__fzgx_offset_114[];
-extern u8 fn_1_1358BC__fzgx_offset_120[];
-extern u8 fn_1_1358BC__fzgx_offset_128[];
-extern u8 fn_1_1358BC__fzgx_offset_C0[];
-extern u8 fn_1_1358BC__fzgx_offset_CC[];
-extern u8 fn_1_1358BC__fzgx_offset_D8[];
-extern u8 fn_1_1358BC__fzgx_offset_E4[];
-extern u8 fn_1_1358BC__fzgx_offset_F0[];
-extern u8 fn_1_1358BC__fzgx_offset_FC[];
-extern u8 fn_1_135B80__fzgx_offset_7C[];
-extern u8 fn_1_135B80__fzgx_offset_88[];
-extern u8 fn_1_135B80__fzgx_offset_94[];
-extern u8 fn_1_135B80__fzgx_offset_A0[];
-extern u8 fn_1_135B80__fzgx_offset_AC[];
-extern u8 fn_1_135B80__fzgx_offset_B8[];
-extern u8 fn_1_135B80__fzgx_offset_C4[];
-extern u8 fn_1_135B80__fzgx_offset_D0[];
-extern u8 fn_1_135B80__fzgx_offset_DC[];
-extern u8 fn_1_135B80__fzgx_offset_E4[];
-extern u8 fn_1_135D7C__fzgx_offset_1F0[];
-extern u8 fn_1_135D7C__fzgx_offset_1FC[];
-extern u8 fn_1_135D7C__fzgx_offset_208[];
-extern u8 fn_1_135D7C__fzgx_offset_214[];
-extern u8 fn_1_135D7C__fzgx_offset_220[];
-extern u8 fn_1_135D7C__fzgx_offset_22C[];
-extern u8 fn_1_135D7C__fzgx_offset_238[];
-extern u8 fn_1_135D7C__fzgx_offset_244[];
-extern u8 fn_1_135D7C__fzgx_offset_250[];
-extern u8 fn_1_135D7C__fzgx_offset_258[];
-extern u8 fn_1_1373B0__fzgx_offset_AC[];
-extern u8 fn_1_1373B0__fzgx_offset_B4[];
-extern u8 fn_1_1373B0__fzgx_offset_BC[];
-extern u8 fn_1_1373B0__fzgx_offset_C4[];
-extern u8 fn_1_1373B0__fzgx_offset_CC[];
-extern u8 fn_1_1373B0__fzgx_offset_D4[];
-extern u8 fn_1_1373B0__fzgx_offset_DC[];
-extern u8 fn_1_1373B0__fzgx_offset_E4[];
-extern u8 fn_1_1373B0__fzgx_offset_EC[];
-extern u8 fn_1_1373B0__fzgx_offset_F4[];
-extern u8 lbl_1_data_40F58__fzgx_offset_0[];
-extern u8 lbl_1_data_40F5C__fzgx_offset_0[];
-extern u8 lbl_1_data_40F68__fzgx_offset_0[];
-extern u8 lbl_1_data_40F74__fzgx_offset_0[];
-extern u8 lbl_1_data_40F80__fzgx_offset_0[];
-extern u8 lbl_1_data_40F8C__fzgx_offset_0[];
-extern u8 lbl_1_data_40F94__fzgx_offset_0[];
-extern u8 lbl_1_data_40F9C__fzgx_offset_0[];
-extern u8 lbl_1_data_40FA4__fzgx_offset_0[];
-extern u8 lbl_1_data_40FAC__fzgx_offset_0[];
-extern u8 lbl_1_data_40FB8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FC8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FD8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FE0__fzgx_offset_0[];
-extern u8 lbl_1_data_40FE8__fzgx_offset_0[];
-extern u8 lbl_1_data_40FF4__fzgx_offset_0[];
-extern u8 lbl_1_data_41000__fzgx_offset_0[];
-extern u8 lbl_1_data_41010__fzgx_offset_0[];
-extern u8 lbl_1_data_41018__fzgx_offset_0[];
-extern u8 lbl_1_data_41024__fzgx_offset_0[];
-extern u8 lbl_1_data_41030__fzgx_offset_0[];
-extern u8 lbl_1_data_41040__fzgx_offset_0[];
-extern u8 lbl_1_data_41048__fzgx_offset_0[];
-extern u8 lbl_1_data_41054__fzgx_offset_0[];
-extern u8 lbl_1_data_41060__fzgx_offset_0[];
-extern u8 lbl_1_data_41070__fzgx_offset_0[];
-extern u8 lbl_1_data_41078__fzgx_offset_0[];
-extern u8 lbl_1_data_41084__fzgx_offset_0[];
-extern u8 lbl_1_data_4108C__fzgx_offset_0[];
-extern u8 lbl_1_data_41098__fzgx_offset_0[];
-extern u8 lbl_1_data_410A8__fzgx_offset_0[];
-extern u8 lbl_1_data_410B4__fzgx_offset_0[];
-extern u8 lbl_1_data_410C0__fzgx_offset_0[];
-extern u8 lbl_1_data_410C8__fzgx_offset_0[];
-extern u8 lbl_1_data_410DC__fzgx_offset_0[];
-extern u8 lbl_1_data_410EC__fzgx_offset_0[];
-extern u8 lbl_1_data_410FC__fzgx_offset_0[];
-extern u8 lbl_1_data_41108__fzgx_offset_0[];
-extern u8 lbl_1_data_41114__fzgx_offset_0[];
-extern u8 lbl_1_data_41124__fzgx_offset_0[];
-extern u8 lbl_1_data_4112C__fzgx_offset_0[];
-extern u8 lbl_1_data_41138__fzgx_offset_0[];
-extern u8 lbl_1_data_41140__fzgx_offset_0[];
-extern u8 lbl_1_data_41148__fzgx_offset_0[];
-extern u8 lbl_1_data_41150__fzgx_offset_0[];
-extern u8 lbl_1_data_4120C__fzgx_offset_0[];
-extern u8 lbl_1_data_4122C__fzgx_offset_0[];
-extern u8 lbl_1_data_41230__fzgx_offset_0[];
-extern u8 lbl_1_data_41274__fzgx_offset_0[];
-extern u8 lbl_1_data_41294__fzgx_offset_0[];
-extern u8 lbl_1_data_412B8__fzgx_offset_0[];
-extern u8 lbl_1_data_412FC__fzgx_offset_0[];
-extern u8 lbl_1_data_41340__fzgx_offset_0[];
-extern u8 lbl_1_data_41348__fzgx_offset_0[];
-extern u8 lbl_1_data_41350__fzgx_offset_0[];
-extern u8 lbl_1_data_41358__fzgx_offset_0[];
-extern u8 lbl_1_data_41364__fzgx_offset_0[];
-extern u8 lbl_1_data_41374__fzgx_offset_0[];
-extern u8 lbl_1_data_4137C__fzgx_offset_0[];
-extern u8 lbl_1_data_41388__fzgx_offset_0[];
-extern u8 lbl_1_data_41390__fzgx_offset_0[];
-extern u8 lbl_1_data_4139C__fzgx_offset_0[];
-extern u8 lbl_1_data_413A4__fzgx_offset_0[];
-extern u8 lbl_1_data_413B0__fzgx_offset_0[];
-extern u8 lbl_1_data_413C0__fzgx_offset_0[];
-extern u8 lbl_1_data_413D0__fzgx_offset_0[];
-extern u8 lbl_1_data_413E0__fzgx_offset_0[];
-extern u8 lbl_1_data_413EC__fzgx_offset_0[];
-extern u8 lbl_1_data_413F8__fzgx_offset_0[];
-extern u8 lbl_1_data_41400__fzgx_offset_0[];
-extern u8 lbl_1_data_41408__fzgx_offset_0[];
-extern u8 lbl_1_data_41410__fzgx_offset_0[];
-extern u8 lbl_1_data_41418__fzgx_offset_0[];
-extern u8 lbl_1_data_41420__fzgx_offset_0[];
-extern u8 lbl_1_data_41428__fzgx_offset_0[];
-extern u8 lbl_1_data_41430__fzgx_offset_0[];
-extern u8 lbl_1_data_41438__fzgx_offset_0[];
-extern u8 lbl_1_data_41448__fzgx_offset_0[];
-extern u8 lbl_1_data_41458__fzgx_offset_0[];
-extern u8 lbl_1_data_41468__fzgx_offset_0[];
-extern u8 lbl_1_data_41478__fzgx_offset_0[];
-extern u8 lbl_1_data_41484__fzgx_offset_0[];
-extern u8 lbl_1_data_4148C__fzgx_offset_0[];
-extern u8 lbl_1_data_4149C__fzgx_offset_0[];
-extern u8 lbl_1_data_414A8__fzgx_offset_0[];
-extern u8 lbl_1_data_414C0__fzgx_offset_0[];
-extern u8 lbl_1_data_418A4__fzgx_offset_0[];
-extern u8 lbl_1_data_418BC__fzgx_offset_0[];
 static u32 fzgx_pool_data_lbl_1_data_40F58[746] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4E4F4E00, 0x4D415354, 0x45522052, 0x45435600, 0x4D415354, 0x45522053, 0x454E4400, 0x534C4156,
     0x45205345, 0x4E440000, 0x534C4156, 0x45205245, 0x43560000, 0x494E4954, 0x0, 0x54455354,
@@ -4838,8 +3083,8 @@ void fn_1_138E44(s32 x, s32 y, s32 idx) {
     s16 v;
     FontDrawPacket p;
 
-    v = lbl_1_bss_8B3A0.unk_0[idx].unk_E;
-    t = fn_1_141F94(idx & 0xFF);
+    v = lbl_1_bss_8B3A0.unk_C[idx].unk_2;
+    t = fn_1_141F94(idx);
 
     p = *(FontDrawPacket *)&lbl_1_rodata_26F8;
     tc = t;
@@ -4868,11 +3113,11 @@ void fn_1_138E44(s32 x, s32 y, s32 idx) {
     p.z = lbl_1_rodata_86D0;
     fn_1_4F734(&p);
 
-    fn_1_135D7C(x + 36, y + 18, 9, v, 0, idx, 0, lbl_1_rodata_8A50, lbl_1_rodata_8A50, lbl_1_rodata_87DC);
+    fn_1_135D7C(x + 36, y + 18, 9, v, lbl_1_rodata_8A50, lbl_1_rodata_8A50, 0, idx, 0, lbl_1_rodata_87DC);
     fn_1_136CC4(x + 16, y + 42, v, idx);
 
     fn_1_49410();
-    fn_1_495C8((void *)10);
+    fn_1_495C8(10);
     fn_1_494DC(4);
     fn_1_4966C(lbl_1_rodata_8B40, lbl_1_rodata_861C);
     fn_1_4954C(lbl_1_rodata_8B84);
@@ -4881,7 +3126,7 @@ void fn_1_138E44(s32 x, s32 y, s32 idx) {
     fn_1_4A0D8((const char *)fzgx_pool_data_lbl_1_data_40F58_BA8);
 
     fn_1_49410();
-    fn_1_495C8((void *)10);
+    fn_1_495C8(10);
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_4955C(lbl_1_rodata_85EC, lbl_1_rodata_85EC);
     fn_1_496FC(tx + 218, ty);
@@ -4952,80 +3197,19 @@ void fn_1_1392E0(Fn1392E0Arg0 *arg0, Fn1392E0Arg1 *arg1) {
 }
 /* fzgx:end fn_1_1392E0 */
 
-/* fzgx:begin fn_1_139440 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/burner.h"
-#include "fpscr_trunc.h"
-
-typedef struct {
-    u8 r, g, b, a;
-} Color;
-
-/* 0x81C0-byte machine entry */
-typedef struct {
-    u32 flags;
-    u8 pad_4[0x819C];
-    u8 image_index;
-    u8 pad_81A1[0x1F];
-} MachineEntry;
-
-extern u32 lbl_801A66A0;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87DC;
-extern const f32 lbl_1_rodata_88B8;
-extern const f32 lbl_1_rodata_8B98;
-
-extern int fn_1_139A3C(s16);
-extern MachineEntry *fn_1_36AD0(void);
-extern void fn_1_14FC80(s16, MachineParameterRecord *);
-extern void fn_80008BA8(void *, const void *, u32);
-extern void fn_1_22B10(MachineParameterRecord *, f32);
-extern void fn_1_229EC(MachineParameterRecord *, f32 *, f32 *);
-extern Color fn_1_539CC(Color, Color, f32);
-extern void fn_800728A8(s32, s32, s32, s32);
-extern void fn_1_A9868(void);
-extern void fn_1_AA350(s16 *, s16 *, Color *, u32);
-extern void fn_1_AA538(void);
-extern void fn_800724C8(void);
-extern void fn_8007245C(u32);
-extern void fn_80074788(u32);
-extern void fn_80074660(u32);
-extern void fn_80073678(u32);
-extern void fn_80073898(u32);
-extern void fn_80073C6C(s32);
-extern void fn_800745A4(u32, s32, s32, u32, u32, u32);
-extern void fn_800734A8(u32, s32, s32, s32);
-extern void fn_80072AB0(s32, s32, s32);
-extern void fn_80072C24(s32, s32, s32, s32, s32);
-extern void fn_80072D64(s32, s32, s32, s32, u8, s32);
-extern void fn_80072CC4(s32, s32, s32, s32, s32);
-extern void fn_80072E20(s32, s32, s32, s32, u8, s32);
-extern void fn_800747D0(u32, u32, s32, s32, u32, s32, s32);
-extern void fn_80074918(u8, s32, u8);
-extern void fn_800720B0(s32);
-extern void fn_80072864(u32);
-
-extern Color lbl_1_rodata_8B88;
-extern Color lbl_1_rodata_8B8C;
-extern Color lbl_1_rodata_8B90;
-extern Color lbl_1_rodata_8B94;
-
+/* fzgx:begin fn_1_139440 */
 void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) {
     s16 xs[302];
     s16 ys[302];
-    Color colors[602];
+    fn_1_139440_Color colors[602];
     MachineParameterRecord params;
     f32 pos;
     f32 mag;
-    Color color;
+    fn_1_139440_Color color;
     s32 i;
     s16 *px;
     s16 *py;
-    Color *pc;
+    fn_1_139440_Color *pc;
     s32 frame;
     s32 slot;
     s32 active;
@@ -5044,17 +3228,17 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
     active = fn_1_139A3C(slot);
     if (machine < 41) {
         fn_80008BA8(&params, &lbl_1_data_28060.entries[machine], sizeof(params));
-    } else if (!(fn_1_36AD0()[index].flags & 0x40000000)) {
-        fn_80008BA8(&params, &lbl_1_data_28060.entries[fn_1_36AD0()[index].image_index], sizeof(params));
+    } else if (!(((MachineEntry *)fn_1_36AD0())[index].flags & 0x40000000)) {
+        fn_80008BA8(&params, &lbl_1_data_28060.entries[((MachineEntry *)fn_1_36AD0())[index].image_index], sizeof(params));
     } else {
-        fn_1_14FC80(index, &params);
+        fn_1_14FC80(index, (uptr)&params);
     }
     fn_1_22B10(&params, value);
     for (i = 0; i < 750; i++) {
-        Color c0 = lbl_1_rodata_8B88;
-        Color c1 = lbl_1_rodata_8B8C;
-        Color c2 = lbl_1_rodata_8B90;
-        Color c3 = lbl_1_rodata_8B94;
+        fn_1_139440_Color c0 = lbl_1_rodata_8B88;
+        fn_1_139440_Color c1 = lbl_1_rodata_8B8C;
+        fn_1_139440_Color c2 = lbl_1_rodata_8B90;
+        fn_1_139440_Color c3 = lbl_1_rodata_8B94;
         frame = lbl_801A66A0;
         fn_1_229EC(&params, &pos, &mag);
         speed = pos;
@@ -5063,15 +3247,39 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
             phase = phase - fpscr_trunc(phase);
             if (active != 0 && (frame - *(u32 *)((u8 *)&lbl_1_bss_8B3A0 + slot * 4 + 0xF0) > i / 50 || *(s32 *)((u8 *)&lbl_1_bss_8B3A0 + slot * 4 + 0x100) == 9)) {
                 if (phase < lbl_1_rodata_85F0) {
-                    color = fn_1_539CC(c2, c3, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
+                    {
+                        fn_1_139440_Color a;
+                        fn_1_139440_Color b;
+                        b = c3;
+                        a = c2;
+                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
+                    }
                 } else {
-                    color = fn_1_539CC(c3, c2, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
+                    {
+                        fn_1_139440_Color a;
+                        fn_1_139440_Color b;
+                        b = c2;
+                        a = c3;
+                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
+                    }
                 }
             } else {
                 if (phase < lbl_1_rodata_85F0) {
-                    color = fn_1_539CC(c0, c1, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
+                    {
+                        fn_1_139440_Color a;
+                        fn_1_139440_Color b;
+                        b = c1;
+                        a = c0;
+                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
+                    }
                 } else {
-                    color = fn_1_539CC(c1, c0, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
+                    {
+                        fn_1_139440_Color a;
+                        fn_1_139440_Color b;
+                        b = c0;
+                        a = c1;
+                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
+                    }
                 }
             }
             color.a = 0xA0;
@@ -5085,7 +3293,7 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
     }
     fn_800728A8(1, 4, 5, 0);
     fn_1_A9868();
-    fn_1_AA350(xs, ys, colors, 0x98);
+    fn_1_AA350(xs, ys, (u8 *)colors, 0x98);
     fn_1_AA538();
     fn_800724C8();
     fn_8007245C(0x2200);
@@ -5110,8 +3318,8 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
 /* fzgx:end fn_1_139440 */
 
 /* fzgx:begin fn_1_139A3C */
-int fn_1_139A3C(int arg0) {
-    s32 index = (s16)arg0;
+int fn_1_139A3C(s16 arg0) {
+    s32 index = arg0;
 
     if (((u32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0xF0))[index] == 0) {
         lbl_1_bss_8E3D0[index] = 0;
@@ -5132,7 +3340,6 @@ int fn_1_139A3C(int arg0) {
 /* fzgx:end fn_1_139A3C */
 
 /* fzgx:begin fn_1_139AEC */
-
 typedef struct {
     u8 pad0[0x20];
     void *unk_20;
@@ -5954,353 +4161,12 @@ off += 100;
 }
 /* fzgx:end fn_1_13A654 */
 
-/* fzgx:begin fn_1_13A848 noprologue */
-#include "types.h"
-#include "game/pad.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sel_static_disp.h"
-#include "font.h"
-
-typedef struct {
-    u32 v[8];
-} Word8;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data;
-
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
-struct Struct_26F8 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab;
-
-struct fn_1_13F8C4_lbl_801A6410 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-extern Word8 lbl_1_rodata_86D8;
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_86F8;
-extern const f32 lbl_1_rodata_86FC;
-extern f32 lbl_1_rodata_26F8[22];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_1_rodata_8700[16];
-extern const f32 lbl_1_rodata_8740;
-extern u16 lbl_1_rodata_8754[10];
-extern const f32 lbl_1_rodata_8768;
-extern const f32 lbl_1_rodata_876C;
-extern const f32 lbl_1_rodata_8770;
-extern const f32 lbl_1_rodata_8774;
-extern const f32 lbl_1_rodata_8778;
-extern u16 fn_1_486C4(u32 value);
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_8890;
-extern const f32 lbl_1_rodata_8894;
-extern const f32 lbl_1_rodata_8898;
-extern const f32 lbl_1_rodata_889C;
-extern const f32 lbl_1_rodata_8674;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_88A0;
-extern const f32 lbl_1_rodata_88A4;
-extern const f32 lbl_1_rodata_88A8;
-extern const f32 lbl_1_rodata_88AC;
-extern const f32 lbl_1_rodata_88B0;
-extern const f32 lbl_1_rodata_86C8;
-extern const f32 lbl_1_rodata_88B4;
-extern const f32 lbl_1_rodata_8844;
-extern const f32 lbl_1_rodata_884C;
-extern const f32 lbl_1_rodata_88B8;
-extern s32 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32 unused);
-extern void fn_1_52070(u32 value);
-extern void fn_1_135D7C(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void fn_1_49410(void);
-extern void fn_1_495B0(u32 value);
-extern void fn_1_495C8(void* arg0);
-extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_4954C(f32 value);
-extern void fn_1_4955C(f32 value1, f32 value2);
-extern void fn_1_49738(void* arg0);
-extern void fn_1_495A0(f32 value);
-extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern u32 lbl_801A66B4;
-extern f32 lbl_1_rodata_85E8;
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87DC;
-extern f32 lbl_1_rodata_8A28;
-extern f32 lbl_1_rodata_8A38;
-extern f32 lbl_1_rodata_8A3C;
-extern f32 lbl_1_rodata_8A40;
-extern f32 lbl_1_rodata_8A44;
-extern s32 lbl_1_rodata_8A34;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_49748(f32 value);
-extern void fn_1_49514(u32 *value);
-extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern void fn_1_5233C(void* arg0, void* arg1);
-extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
-extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern const f32 lbl_1_rodata_8840;
-extern const f64 lbl_1_rodata_8608;
-extern const f32 lbl_1_rodata_85F4;
-extern int fn_1_D6698(void);
-extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
-extern void fn_1_139440(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s16 arg5, s16 arg6);
-extern s32 lbl_1_bss_8E3D0[];
-extern const f32 lbl_1_rodata_8B9C;
-extern const f32 lbl_1_rodata_8BA0;
-extern const f32 lbl_1_rodata_8BA4;
-extern const f32 lbl_1_rodata_87D0;
-extern int fn_1_D66B0(void);
-extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern u8 lbl_1_rodata_8558[84];
-extern s16 fn_1_12C930(void* arg0);
-extern f32 fn_1_4B068(const char*);
-extern const f32 lbl_1_rodata_8C44;
-extern const f32 lbl_1_rodata_8C48;
-extern const f32 lbl_1_rodata_8C70;
-extern const f32 lbl_1_rodata_8C74;
-extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(s32, s32, s32, u8);
-extern const f32 lbl_1_rodata_87AC;
-extern const f32 lbl_1_rodata_882C;
-extern const f32 lbl_1_rodata_8830;
-extern const f32 lbl_1_rodata_8834;
-extern const f32 lbl_1_rodata_8A4C;
-extern const f32 lbl_1_rodata_8B58;
-extern const f32 lbl_1_rodata_8B84;
-extern const f32 lbl_1_rodata_8BEC;
-extern const f32 lbl_1_rodata_8D78;
-extern const f32 lbl_1_rodata_8D7C;
-extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(void* arg0, s32 arg1);
-extern u32 fn_1_134AD4(void);
-extern u32 fn_1_13ABA8(u32);
-extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
-extern u16 fn_1_A5DB0(void);
-extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f32);
-extern u32 fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
-extern void fn_1_138144(void* arg0, int arg1);
-extern u32 fn_1_13C5EC(u8);
-extern uptr fn_1_13F7F8(s16 arg0, s16 arg1);
-extern int sprintf(char *s, const char *format, ...);
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_8DBC;
-extern const f32 lbl_1_rodata_8DCC;
-extern const f32 lbl_1_rodata_87B4;
-extern const u32 lbl_1_rodata_8DC0;
-extern const f32 lbl_1_rodata_8818;
-extern const u32 lbl_1_rodata_8DC4;
-extern const f32 lbl_1_rodata_8DD0;
-extern const u32 lbl_1_rodata_8DC8;
-extern const f32 lbl_1_rodata_8DDC;
-extern const f32 lbl_1_rodata_8DE0;
-extern const f32 lbl_1_rodata_8DE4;
-extern const f32 lbl_1_rodata_8DD4;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8DD8;
-extern const f32 lbl_1_rodata_8A58;
-extern int fn_1_B7E98(int index);
-extern void fn_1_13EE60();
-extern u32 fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
-extern u32 lbl_1_rodata_8E8C;
-extern u8 lbl_1_rodata_8EB4[];
-extern char *strcpy(char *dst, const char *src);
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern u32 fn_1_141360(u32, u32, u32, u32, f32, f32);
-extern void fn_1_494DC(s16 index);
-extern const f32 lbl_1_rodata_9208;
-extern void fn_1_4966C(f32 value1, f32 value2);
-extern const f32 lbl_1_rodata_920C;
-extern const f32 lbl_1_rodata_85EC;
-extern const f32 lbl_1_rodata_9210;
-extern u32 lbl_1_rodata_9214[3];
-extern u16 lbl_1_rodata_9220[6];
-extern const f32 lbl_1_rodata_8E9C;
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern void fn_1_1375C0(int arg0, void* arg1, void* arg2, void* arg3, void* arg4);
-extern const f32 lbl_1_rodata_8BB8;
-extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_131B90(void);
-extern void fn_1_13A9B8();
-extern void fn_1_5621C(f32 value0, f32 value1, f32 value2, f32 value3);
-extern void fn_1_13E080(void* arg0, void* arg1, void* arg2, int arg3);
-extern s32 fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
-extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
-extern void fn_1_7F3AC(void* object);
-
-void fn_1_13A848(s16 arg0, s16 arg1, void* arg2, void* arg3, int arg4, f32 arg5, f32 arg6) {
+/* fzgx:begin fn_1_13A848 */
+void fn_1_13A848(s16 arg0, s16 arg1, s32 arg2, s16 arg3, int arg4, f32 arg5, f32 arg6) {
     fn_1_49410();
     fn_1_494DC(8);
     fn_1_495B0(0x8001 << 16);
-    fn_1_49738(&fn_1_5233C);
+    fn_1_49738((void *)&fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_4954C(lbl_1_rodata_87DC);
     fn_1_495C8(arg2);
@@ -6316,38 +4182,14 @@ void fn_1_13A848(s16 arg0, s16 arg1, void* arg2, void* arg3, int arg4, f32 arg5,
 }
 /* fzgx:end fn_1_13A848 */
 
-/* fzgx:begin fn_1_13A994 noprologue */
-void fn_1_13A994(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5) {
-    fn_1_13A9B8(arg0, arg1, arg2, arg3, arg4, arg5, -1);
+/* fzgx:begin fn_1_13A994 */
+void fn_1_13A994(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, f32 arg7) {
+    fn_1_13A9B8(arg6, arg7, arg0, arg1, arg2, arg3, arg4, arg5, -1);
 }
 /* fzgx:end fn_1_13A994 */
 
-/* fzgx:begin fn_1_13A9B8 noprologue */
-#include "types.h"
-#include "rel/main_rel/sel_static_disp.h"
-
-extern void fn_1_49410(void);
-extern const f32 lbl_1_rodata_8C10;
-extern void fn_1_49514(u32*);
-extern void fn_1_5233C(void);
-extern void fn_1_49738(void (*func)(void));
-extern const f32 lbl_1_rodata_861C;
-extern void fn_1_49748(f32);
-extern const f32 lbl_1_rodata_87DC;
-extern void fn_1_4954C(f32);
-extern void fn_1_495C8(int);
-extern void fn_1_4955C(f32, f32);
-extern const f32 lbl_1_rodata_85F0;
-extern void fn_1_49590(f32);
-extern const f64 lbl_1_rodata_8600;
-extern void fn_1_496FC(f32, f32);
-extern u8 lbl_1_data_41B24[24];
-extern void fn_1_4CF3C(void*, ...);
-extern s16 fn_1_12C930(void*);
-extern u8 lbl_1_data_21078[180];
-extern void fn_1_4AE0C(void*, ...);
-
-void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, void* arg3,
+/* fzgx:begin fn_1_13A9B8 */
+void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3,
                  s16 arg4, int arg5, int arg6) {
     u32 local;
 
@@ -6355,7 +4197,7 @@ void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, void* arg3,
     fn_1_49410();
     local = *(u32*)&lbl_1_rodata_8C10;
     fn_1_49514(&local);
-    fn_1_49738(fn_1_5233C);
+    fn_1_49738((void *)fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_4954C(lbl_1_rodata_87DC);
     fn_1_495C8(arg2);
@@ -6365,16 +4207,16 @@ void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, void* arg3,
 
     if (arg6 != -1) {
         if (arg5 != 0) {
-            fn_1_4CF3C(lbl_1_data_41B24, (f32)arg6);
+            fn_1_4CF3C((f32)arg6, (const char *)lbl_1_data_41B24);
         } else {
-            fn_1_4CF3C(&lbl_1_data_41A30,
-                       ((u32*)lbl_1_data_21078)[fn_1_12C930(arg3)], (f32)arg6);
+            fn_1_4CF3C((f32)arg6, (const char *)&lbl_1_data_41A30,
+                       ((u32*)lbl_1_data_21078)[fn_1_12C930(arg3)]);
         }
     } else if (arg5 != 0) {
-        fn_1_4AE0C(lbl_1_data_41B24);
+        fn_1_4AE0C((const char *)lbl_1_data_41B24);
     } else {
         s16 index = fn_1_12C930(arg3);
-        fn_1_4AE0C(&lbl_1_data_41A30, ((u32*)lbl_1_data_21078)[index]);
+        fn_1_4AE0C((const char *)&lbl_1_data_41A30, ((u32*)lbl_1_data_21078)[index]);
     }
 }
 /* fzgx:end fn_1_13A9B8 */
@@ -6464,350 +4306,10 @@ void fn_1_13ABA8(u32 arg0) {
         if (pass == 0) totalWidth = width;
     }
 }
+#undef DRAW_CASE
 /* fzgx:end fn_1_13ABA8 */
 
-/* fzgx:begin fn_1_13B24C noprologue */
-#include "types.h"
-#include "game/pad.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sel_static_disp.h"
-#include "font.h"
-
-typedef struct {
-    u32 v[8];
-} Word8;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data;
-
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
-struct Struct_26F8 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab;
-
-struct fn_1_13F8C4_lbl_801A6410 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-extern Word8 lbl_1_rodata_86D8;
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_86F8;
-extern const f32 lbl_1_rodata_86FC;
-extern f32 lbl_1_rodata_26F8[22];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_1_rodata_8700[16];
-extern const f32 lbl_1_rodata_8740;
-extern u16 lbl_1_rodata_8754[10];
-extern const f32 lbl_1_rodata_8768;
-extern const f32 lbl_1_rodata_876C;
-extern const f32 lbl_1_rodata_8770;
-extern const f32 lbl_1_rodata_8774;
-extern const f32 lbl_1_rodata_8778;
-extern u16 fn_1_486C4(u32 value);
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_8890;
-extern const f32 lbl_1_rodata_8894;
-extern const f32 lbl_1_rodata_8898;
-extern const f32 lbl_1_rodata_889C;
-extern const f32 lbl_1_rodata_8674;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_88A0;
-extern const f32 lbl_1_rodata_88A4;
-extern const f32 lbl_1_rodata_88A8;
-extern const f32 lbl_1_rodata_88AC;
-extern const f32 lbl_1_rodata_88B0;
-extern const f32 lbl_1_rodata_86C8;
-extern const f32 lbl_1_rodata_88B4;
-extern const f32 lbl_1_rodata_8844;
-extern const f32 lbl_1_rodata_884C;
-extern const f32 lbl_1_rodata_88B8;
-extern s32 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32 unused);
-extern void fn_1_52070(u32 value);
-extern void fn_1_135D7C(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void fn_1_49410(void);
-extern void fn_1_495B0(u32 value);
-extern void fn_1_495C8(void* arg0);
-extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_4954C(f32 value);
-extern void fn_1_4955C(f32 value1, f32 value2);
-extern void fn_1_49738(void* arg0);
-extern void fn_1_495A0(f32 value);
-extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern u32 lbl_801A66B4;
-extern f32 lbl_1_rodata_85E8;
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87DC;
-extern f32 lbl_1_rodata_8A28;
-extern f32 lbl_1_rodata_8A38;
-extern f32 lbl_1_rodata_8A3C;
-extern f32 lbl_1_rodata_8A40;
-extern f32 lbl_1_rodata_8A44;
-extern s32 lbl_1_rodata_8A34;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_49748(f32 value);
-extern void fn_1_49514(u32 *value);
-extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern void fn_1_5233C(void* arg0, void* arg1);
-extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
-extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern const f32 lbl_1_rodata_8840;
-extern const f64 lbl_1_rodata_8608;
-extern const f32 lbl_1_rodata_85F4;
-extern int fn_1_D6698(void);
-extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
-extern void fn_1_139440(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s16 arg5, s16 arg6);
-extern s32 lbl_1_bss_8E3D0[];
-extern const f32 lbl_1_rodata_8B9C;
-extern const f32 lbl_1_rodata_8BA0;
-extern const f32 lbl_1_rodata_8BA4;
-extern const f32 lbl_1_rodata_87D0;
-extern int fn_1_D66B0(void);
-extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern u8 lbl_1_rodata_8558[84];
-extern s16 fn_1_12C930(void* arg0);
-extern f32 fn_1_4B068(const char*);
-extern const f32 lbl_1_rodata_8C44;
-extern const f32 lbl_1_rodata_8C48;
-extern const f32 lbl_1_rodata_8C70;
-extern const f32 lbl_1_rodata_8C74;
-extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(s32, s32, s32, u8);
-extern const f32 lbl_1_rodata_87AC;
-extern const f32 lbl_1_rodata_882C;
-extern const f32 lbl_1_rodata_8830;
-extern const f32 lbl_1_rodata_8834;
-extern const f32 lbl_1_rodata_8A4C;
-extern const f32 lbl_1_rodata_8B58;
-extern const f32 lbl_1_rodata_8B84;
-extern const f32 lbl_1_rodata_8BEC;
-extern const f32 lbl_1_rodata_8D78;
-extern const f32 lbl_1_rodata_8D7C;
-extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(void* arg0, s32 arg1);
-extern u32 fn_1_134AD4(void);
-extern u32 fn_1_13ABA8(u32);
-extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
-extern u16 fn_1_A5DB0(void);
-extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f32);
-extern u32 fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
-extern void fn_1_138144(void* arg0, int arg1);
-extern u32 fn_1_13C5EC(u8);
-extern uptr fn_1_13F7F8(s16 arg0, s16 arg1);
-extern int sprintf(char *s, const char *format, ...);
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_8DBC;
-extern const f32 lbl_1_rodata_8DCC;
-extern const f32 lbl_1_rodata_87B4;
-extern const u32 lbl_1_rodata_8DC0;
-extern const f32 lbl_1_rodata_8818;
-extern const u32 lbl_1_rodata_8DC4;
-extern const f32 lbl_1_rodata_8DD0;
-extern const u32 lbl_1_rodata_8DC8;
-extern const f32 lbl_1_rodata_8DDC;
-extern const f32 lbl_1_rodata_8DE0;
-extern const f32 lbl_1_rodata_8DE4;
-extern const f32 lbl_1_rodata_8DD4;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8DD8;
-extern const f32 lbl_1_rodata_8A58;
-extern int fn_1_B7E98(int index);
-extern void fn_1_13EE60();
-extern u32 fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
-extern u32 lbl_1_rodata_8E8C;
-extern u8 lbl_1_rodata_8EB4[];
-extern char *strcpy(char *dst, const char *src);
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern u32 fn_1_141360(u32, u32, u32, u32, f32, f32);
-extern void fn_1_494DC(s16 index);
-extern const f32 lbl_1_rodata_9208;
-extern void fn_1_4966C(f32 value1, f32 value2);
-extern const f32 lbl_1_rodata_920C;
-extern const f32 lbl_1_rodata_85EC;
-extern const f32 lbl_1_rodata_9210;
-extern u32 lbl_1_rodata_9214[3];
-extern u16 lbl_1_rodata_9220[6];
-extern const f32 lbl_1_rodata_8E9C;
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern void fn_1_1375C0(int arg0, void* arg1, void* arg2, void* arg3, void* arg4);
-extern const f32 lbl_1_rodata_8BB8;
-extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_131B90(void);
-extern void fn_1_13A9B8();
-extern void fn_1_5621C(f32 value0, f32 value1, f32 value2, f32 value3);
-extern void fn_1_13E080(void* arg0, void* arg1, void* arg2, int arg3);
-extern s32 fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
-extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
-extern void fn_1_7F3AC(void* object);
-
+/* fzgx:begin fn_1_13B24C */
 s32 fn_1_13B24C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, const char* arg4) {
     f32 temp;
 
@@ -6821,7 +4323,7 @@ s32 fn_1_13B24C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, const char* arg4) {
 }
 /* fzgx:end fn_1_13B24C */
 
-/* fzgx:begin fn_1_13B328 noprologue */
+/* fzgx:begin fn_1_13B328 */
 void fn_1_13B328(u32 arg0, s32 arg1) {
     FontDrawPacket packet;
     PtrTab tab;
@@ -6879,7 +4381,7 @@ void fn_1_13B328(u32 arg0, s32 arg1) {
 struct fn_1_13B548_Copy88 { u32 a[22]; };
 
 #pragma opt_common_subs off
-s32 fn_1_13B548(u32 arg0, s32 arg1, s32 arg2, u32 arg3) {
+s32 fn_1_13B548(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     f32 v0;
     u32 v64;
     u32 v4;
@@ -6904,7 +4406,7 @@ s32 fn_1_13B548(u32 arg0, s32 arg1, s32 arg2, u32 arg3) {
     struct fn_1_13B548_lbl_1_rodata_8C78 loc_C;
     struct fn_1_13B548_lbl_1_rodata_8C78 loc_8;
     s16 t3;
-    if ((s32)arg0 != 0) {
+    if (arg0 != 0) {
         loc_C = lbl_1_rodata_8C78;
         loc_8.unk_0 = lbl_1_rodata_8C7C;
         loc_10 = *(FontDrawPacket *)lbl_1_rodata_26F8;
@@ -7134,7 +4636,7 @@ void fn_1_13C1A0(u8 *arg0) {
     f32 var_f31;
     u32 lab_t2;
 
-    fn_1_133E04( (void*)(s32)((sptr)(void*)((void *)1)), 0);
+    fn_1_133E04(1, 0);
     fn_1_134AD4();
     if (lbl_1_bss_960 == 9) {
         loc_B8 = *(struct Copy200 *)lbl_1_rodata_8CB0;
@@ -7180,6 +4682,7 @@ void fn_1_13C1A0(u8 *arg0) {
             *(u32 *)(lbl_1_data_2BD54 + arg0[0] * 0x18 + idx * 4));
     fn_1_138144( (sptr)(void*)(buf), lbl_1_bss_8B3A0.unk_94 & 0x40000000);
 }
+#pragma opt_common_subs reset
 /* fzgx:end fn_1_13C1A0 */
 
 /* fzgx:begin fn_1_13C5EC */
@@ -7644,6 +5147,7 @@ u8 lbl_1_data_41E1C[0x8] = "NO DATA";
 u8 lbl_1_data_41E24[0xF] = "%02d;%02d<%03d";
 char lbl_1_data_41E34[16] = "Very Heavy Load";
 u8 lbl_1_data_41E44[0x9] = {0x92U, 0xB4U, 0x8FU, 0x64U, 0x97U, 0xCAU, 0x8BU, 0x89U, 0x00U};
+#pragma opt_propagation reset
 /* fzgx:end fn_1_13D02C */
 
 /* fzgx:begin fn_1_13D460 */
@@ -7897,103 +5401,12 @@ void fn_1_13DDB8(void) {
 /* fzgx:end fn_1_13DDB8 */
 
 /* fzgx:begin fn_1_13E054 */
-void fn_1_13E054(void* arg0, void* arg1, void* arg2, int arg3) {
-    u8* fixed = (u8*)0;
-    fixed += 0xA204;
-    fn_1_13E080( (void*)(s32)((sptr)(void*)(arg0)), (void*)(s32)((sptr)(void*)(arg1)), (void*)(u32)((uptr)(void*)(fixed)), 31);
+void fn_1_13E054(s32 x, s32 y) {
+    fn_1_13E080(x, y, 0xA204, 31);
 }
 /* fzgx:end fn_1_13E054 */
 
-/* fzgx:begin fn_1_13E080 noprologue */
-#include "types.h"
-#include "font.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sel_static_disp.h"
-
-/* fn_1_128E8C's output: the course record (time, machine and its parts) */
-typedef struct {
-    u8 minutes;
-    u8 seconds;
-    u16 ms;
-    u8 machine[4];  /* [0] machine id (41+ = custom, then three part ids) */
-    u8 unk_8;       /* 0-100, the bar position */
-    u8 unk_9;       /* cell of the 6x7 sheet at 0xA000 */
-    u16 unk_A;
-    u8 pad_C[0xC];
-    u16 valid;
-} RecordTime;
-
-typedef struct {
-    u32 image;
-    f32 x, y, z;
-    f32 scale_x, scale_y;
-    f32 u0, v0, u1, v1;
-    s16 rotation_z, rotation_y;
-    f32 alpha;
-    u32 flags;
-    f32 depth;
-    u32 color;
-    u8 color_add[4];
-    u32 format;
-    u16 width, height;
-    void *pixels;
-    void *secondary;
-    void *vertex_callback;
-    u32 unk_54;
-} RecordPacket;
-
-extern u32 lbl_801A66B4;
-extern RecordPacket lbl_1_rodata_26F8;
-extern const f32 lbl_1_rodata_85E8;
-extern const u32 lbl_1_rodata_8DF8;
-extern const f32 lbl_1_rodata_86C4;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8E00;
-extern const f32 lbl_1_rodata_85F4;
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8E04;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_8E08;
-extern const f32 lbl_1_rodata_8E0C;
-extern const u32 lbl_1_rodata_8DFC;
-extern const f32 lbl_1_rodata_8E10;
-extern const f32 lbl_1_rodata_8E14;
-extern const f32 lbl_1_rodata_8E1C;
-extern const f32 lbl_1_rodata_8E20;
-extern const f32 lbl_1_rodata_8E18;
-extern const f32 lbl_1_rodata_8664;
-extern const f32 lbl_1_rodata_87DC;
-extern const f32 lbl_1_rodata_8E24;
-extern const f32 lbl_1_rodata_8E28;
-extern const f32 lbl_1_rodata_8E2C;
-extern const f32 lbl_1_rodata_8E30;
-extern const f32 lbl_1_rodata_8E34;
-
-extern void fn_1_12EF80(s16, s16 *, s16 *);
-extern void fn_1_128E8C(u8, RecordTime *);
-extern u16 fn_1_486C4(u32);
-extern u16 fn_1_48690(u32);
-extern void fn_1_50164(f32, f32, f32, f32, RecordPacket *);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(s16);
-extern void fn_1_495B0(u32);
-extern void fn_1_52250(void *, void *);
-extern void fn_1_49738(void (*)(void *, void *));
-extern void fn_1_49748(f32);
-extern void fn_1_495C8(s32);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-/* retail evaluates the scales before the language argument, so they precede it (same registers);
- * sel_static_disp.c's definitions list them later. Both callees still match with this order. */
-/* Parameter order from the call sites: retail evaluates the two scale floats before the
- * language argument, so they precede it (the GPR and FPR argument numbering is unchanged;
- * the definitions still match in this order). */
-extern void fn_1_135D7C(s16, s16, s16, s16, f32, f32, s16, s16, s16, f32);
-extern void fn_1_1358BC(s16, s16, s32, s16, f32, f32, s16, u8, u8, u8, f32);
-
+/* fzgx:begin fn_1_13E080 */
 /* the course record panel at (x, y): with no record (or the default 8'44"287), a box the size of `image`
  * with a centred message; otherwise `image`, the time, the bar, the machine (with its parts when custom)
  * and the cell from unk_9 */
@@ -8010,20 +5423,20 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
     f32 offset;
 
     fn_1_12EF80(lbl_1_bss_8B3A0.unk_90, &a, &b);
-    fn_1_128E8C((a - 6) * 6 + b, &rec);
+    fn_1_128E8C((u8)((a - 6) * 6 + b), (FnData *)&rec);
     if (rec.valid == 0 || (rec.minutes == 8 && rec.seconds == 44 && rec.ms == 287)) {
-        packet = lbl_1_rodata_26F8;
+        packet = *(RecordPacket *)lbl_1_rodata_26F8;
         packet.image = 12;
         packet.x = x;
         bottom = y + height;
         packet.y = bottom;
         packet.z = lbl_1_rodata_85E8;
         packet.color = lbl_1_rodata_8DF8;
-        fn_1_50164(fn_1_48690(image), fn_1_486C4(image), lbl_1_rodata_86C4, lbl_1_rodata_86C4, &packet);
+        fn_1_50164((FontDrawPacket *)&packet, fn_1_48690(image), fn_1_486C4(image), lbl_1_rodata_86C4, lbl_1_rodata_86C4);
         fn_1_49410();
         fn_1_494DC(5);
         fn_1_495B0(0x80000000);
-        fn_1_49738(fn_1_52250);
+        fn_1_49738((void *)fn_1_52250);
         fn_1_49748(lbl_1_rodata_8B34);
         fn_1_495C8(9);
         fn_1_496FC(x + fn_1_48690(image) / 2, bottom + fn_1_486C4(image) / 2);
@@ -8031,14 +5444,14 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
         return;
     }
 
-    packet = lbl_1_rodata_26F8;
+    packet = *(RecordPacket *)lbl_1_rodata_26F8;
     packet.image = image;
     packet.x = x;
     packet.y = y + height;
     packet.z = lbl_1_rodata_85E8;
     fn_1_4F734((FontDrawPacket *)&packet);
 
-    packet = lbl_1_rodata_26F8;
+    packet = *(RecordPacket *)lbl_1_rodata_26F8;
     packet.image = 0x9E05;
     packet.flags = 5;
     packet.x = x + 169;
@@ -8046,7 +5459,7 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
     packet.z = lbl_1_rodata_8E00;
     fn_1_4F734((FontDrawPacket *)&packet);
 
-    packet = lbl_1_rodata_26F8;
+    packet = *(RecordPacket *)lbl_1_rodata_26F8;
     packet.image = 0x9E04;
     packet.flags = 6;
     offset = lbl_1_rodata_85FC * (rec.unk_8 / lbl_1_rodata_85F4);
@@ -8055,7 +5468,7 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
     packet.z = lbl_1_rodata_8E04;
     fn_1_4F734((FontDrawPacket *)&packet);
 
-    packet = lbl_1_rodata_26F8;
+    packet = *(RecordPacket *)lbl_1_rodata_26F8;
     packet.image = 0x9E28;
     packet.flags = 5;
     packet.u0 = lbl_1_rodata_861C;
@@ -8081,7 +5494,7 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
 
     machine = rec.machine[0];
     if (machine < 41) {
-        packet = lbl_1_rodata_26F8;
+        packet = *(RecordPacket *)lbl_1_rodata_26F8;
         row = machine / 6;
         col = machine % 6;
         packet.image = 0x9E2D;
@@ -8099,7 +5512,7 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
         fn_1_135D7C(x + 132, y + 45, 10, rec.machine[0], lbl_1_rodata_8664, lbl_1_rodata_8664,
                     lbl_801A66B4, 0, 0, lbl_1_rodata_87DC);
     } else {
-        packet = lbl_1_rodata_26F8;
+        packet = *(RecordPacket *)lbl_1_rodata_26F8;
         packet.image = 0x9E2D;
         packet.flags = 10;
         packet.u0 = lbl_1_rodata_8E24;
@@ -8116,7 +5529,7 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
                     lbl_801A66B4, rec.machine[1], rec.machine[2], rec.machine[3], lbl_1_rodata_87DC);
     }
 
-    packet = lbl_1_rodata_26F8;
+    packet = *(RecordPacket *)lbl_1_rodata_26F8;
     row = rec.unk_9 / 6;
     col = rec.unk_9 % 6;
     packet.image = 0xA000;
@@ -8158,7 +5571,7 @@ void fn_1_13EA9C(void) {
     packet.x = lbl_1_rodata_8E6C;
     packet.y = lbl_1_rodata_8648;
     packet.z = lbl_1_rodata_8E04;
-    fn_1_50164(lbl_1_rodata_8670, lbl_1_rodata_87D0, lbl_1_rodata_86C4, lbl_1_rodata_86C4, &packet);
+    fn_1_50164(&packet, lbl_1_rodata_8670, lbl_1_rodata_87D0, lbl_1_rodata_86C4, lbl_1_rodata_86C4);
 
     packet = *(FontDrawPacket *)lbl_1_rodata_26F8;
     packet.image = 0x9E14;
@@ -8199,429 +5612,24 @@ void fn_1_13EA9C(void) {
     fn_1_4CE48( (Obj_1_bss_4B9CC *)(char *)(textp), lbl_1_rodata_8E88);
 }
 #pragma opt_common_subs reset
+#pragma opt_propagation reset
 /* fzgx:end fn_1_13EA9C */
 
-/* fzgx:begin fn_1_13EDDC noprologue */
-#include "types.h"
-#include "game/pad.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sel_static_disp.h"
-#include "font.h"
-
-typedef struct {
-    u32 v[8];
-} Word8;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data;
-
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
-struct Struct_26F8 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab;
-
-struct fn_1_13F8C4_lbl_801A6410 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-extern Word8 lbl_1_rodata_86D8;
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_86F8;
-extern const f32 lbl_1_rodata_86FC;
-extern f32 lbl_1_rodata_26F8[22];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_1_rodata_8700[16];
-extern const f32 lbl_1_rodata_8740;
-extern u16 lbl_1_rodata_8754[10];
-extern const f32 lbl_1_rodata_8768;
-extern const f32 lbl_1_rodata_876C;
-extern const f32 lbl_1_rodata_8770;
-extern const f32 lbl_1_rodata_8774;
-extern const f32 lbl_1_rodata_8778;
-extern u16 fn_1_486C4(u32 value);
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_8890;
-extern const f32 lbl_1_rodata_8894;
-extern const f32 lbl_1_rodata_8898;
-extern const f32 lbl_1_rodata_889C;
-extern const f32 lbl_1_rodata_8674;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_88A0;
-extern const f32 lbl_1_rodata_88A4;
-extern const f32 lbl_1_rodata_88A8;
-extern const f32 lbl_1_rodata_88AC;
-extern const f32 lbl_1_rodata_88B0;
-extern const f32 lbl_1_rodata_86C8;
-extern const f32 lbl_1_rodata_88B4;
-extern const f32 lbl_1_rodata_8844;
-extern const f32 lbl_1_rodata_884C;
-extern const f32 lbl_1_rodata_88B8;
-extern s32 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32 unused);
-extern void fn_1_52070(u32 value);
-extern void fn_1_135D7C(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void fn_1_49410(void);
-extern void fn_1_495B0(u32 value);
-extern void fn_1_495C8(void* arg0);
-extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_4954C(f32 value);
-extern void fn_1_4955C(f32 value1, f32 value2);
-extern void fn_1_49738(void* arg0);
-extern void fn_1_495A0(f32 value);
-extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern u32 lbl_801A66B4;
-extern f32 lbl_1_rodata_85E8;
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87DC;
-extern f32 lbl_1_rodata_8A28;
-extern f32 lbl_1_rodata_8A38;
-extern f32 lbl_1_rodata_8A3C;
-extern f32 lbl_1_rodata_8A40;
-extern f32 lbl_1_rodata_8A44;
-extern s32 lbl_1_rodata_8A34;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_49748(f32 value);
-extern void fn_1_49514(u32 *value);
-extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern void fn_1_5233C(void* arg0, void* arg1);
-extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
-extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern const f32 lbl_1_rodata_8840;
-extern const f64 lbl_1_rodata_8608;
-extern const f32 lbl_1_rodata_85F4;
-extern int fn_1_D6698(void);
-extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
-extern void fn_1_139440(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s16 arg5, s16 arg6);
-extern s32 lbl_1_bss_8E3D0[];
-extern const f32 lbl_1_rodata_8B9C;
-extern const f32 lbl_1_rodata_8BA0;
-extern const f32 lbl_1_rodata_8BA4;
-extern const f32 lbl_1_rodata_87D0;
-extern int fn_1_D66B0(void);
-extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern u8 lbl_1_rodata_8558[84];
-extern s16 fn_1_12C930(void* arg0);
-extern f32 fn_1_4B068(const char*);
-extern const f32 lbl_1_rodata_8C44;
-extern const f32 lbl_1_rodata_8C48;
-extern const f32 lbl_1_rodata_8C70;
-extern const f32 lbl_1_rodata_8C74;
-extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(s32, s32, s32, u8);
-extern const f32 lbl_1_rodata_87AC;
-extern const f32 lbl_1_rodata_882C;
-extern const f32 lbl_1_rodata_8830;
-extern const f32 lbl_1_rodata_8834;
-extern const f32 lbl_1_rodata_8A4C;
-extern const f32 lbl_1_rodata_8B58;
-extern const f32 lbl_1_rodata_8B84;
-extern const f32 lbl_1_rodata_8BEC;
-extern const f32 lbl_1_rodata_8D78;
-extern const f32 lbl_1_rodata_8D7C;
-extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(void* arg0, s32 arg1);
-extern u32 fn_1_134AD4(void);
-extern u32 fn_1_13ABA8(u32);
-extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
-extern u16 fn_1_A5DB0(void);
-extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f32);
-extern u32 fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
-extern void fn_1_138144(void* arg0, int arg1);
-extern u32 fn_1_13C5EC(u8);
-extern uptr fn_1_13F7F8(s16 arg0, s16 arg1);
-extern int sprintf(char *s, const char *format, ...);
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_8DBC;
-extern const f32 lbl_1_rodata_8DCC;
-extern const f32 lbl_1_rodata_87B4;
-extern const u32 lbl_1_rodata_8DC0;
-extern const f32 lbl_1_rodata_8818;
-extern const u32 lbl_1_rodata_8DC4;
-extern const f32 lbl_1_rodata_8DD0;
-extern const u32 lbl_1_rodata_8DC8;
-extern const f32 lbl_1_rodata_8DDC;
-extern const f32 lbl_1_rodata_8DE0;
-extern const f32 lbl_1_rodata_8DE4;
-extern const f32 lbl_1_rodata_8DD4;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8DD8;
-extern const f32 lbl_1_rodata_8A58;
-extern int fn_1_B7E98(int index);
-extern void fn_1_13EE60();
-extern u32 fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
-extern u32 lbl_1_rodata_8E8C;
-extern u8 lbl_1_rodata_8EB4[];
-extern char *strcpy(char *dst, const char *src);
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern u32 fn_1_141360(u32, u32, u32, u32, f32, f32);
-extern void fn_1_494DC(s16 index);
-extern const f32 lbl_1_rodata_9208;
-extern void fn_1_4966C(f32 value1, f32 value2);
-extern const f32 lbl_1_rodata_920C;
-extern const f32 lbl_1_rodata_85EC;
-extern const f32 lbl_1_rodata_9210;
-extern u32 lbl_1_rodata_9214[3];
-extern u16 lbl_1_rodata_9220[6];
-extern const f32 lbl_1_rodata_8E9C;
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern void fn_1_1375C0(int arg0, void* arg1, void* arg2, void* arg3, void* arg4);
-extern const f32 lbl_1_rodata_8BB8;
-extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_131B90(void);
-extern void fn_1_13A9B8();
-extern void fn_1_5621C(f32 value0, f32 value1, f32 value2, f32 value3);
-extern void fn_1_13E080(void* arg0, void* arg1, void* arg2, int arg3);
-extern s32 fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
-extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
-extern void fn_1_7F3AC(void* object);
-
+/* fzgx:begin fn_1_13EDDC */
 // Build the selected display data unless the caller requested the cached path.
-void fn_1_13EDDC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
+void fn_1_13EDDC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
     u32 display_data[47];
     u32 nan_value;
 
     if (arg4 != 1) {
-        fn_1_13EE60(arg2, arg3, display_data, arg3, arg4);
+        fn_1_13EE60(arg2, arg3, display_data);
         nan_value = lbl_1_rodata_8E8C;
-        fn_1_13EF64(arg0, arg1, 2, display_data, 0x9e20, &nan_value, 0, lbl_1_rodata_85F0);
+        fn_1_13EF64(arg0, arg1, 2, (StatRecord *)display_data, 0x9e20, (StatColor *)&nan_value, 0, lbl_1_rodata_85F0);
     }
 }
 /* fzgx:end fn_1_13EDDC */
 
-/* fzgx:begin fn_1_13EE60 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/burner.h"
-
-extern u8 lbl_1_rodata_EB4[124];
-extern void *lbl_801A6410;
-extern void fn_1_46B4(void *, Obj_1_bss_6EA04_Target *, u8 *, u32);
-extern f32 lbl_1_rodata_4104[59];
-extern Obj_1_data_27DE0 *fn_1_986A4(Obj_1_data_27DE0 *obj);
-extern void fn_800794F0(Obj_1_data_27DE0 *arg0, Obj_1_data_27DE0 *arg1, s32 arg2);
-extern void fn_1_98804(Obj_1_data_27DE0 *obj);
-extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
-extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
-extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void lbl_8006D7B0(s32);
-extern s32 lbl_8006D24C(f32, f32);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s32);
-extern s32 strlen(const char *);
-extern s32 fn_8006FC5C(const char *, const char *, s32);
-extern s32 fn_8006FC1C(const char *, const char *);
-extern u32 fn_1_9D260(void);
-extern s32 fn_1_3F0C8(void);
-extern u8 lbl_1_bss_8E51D;
-extern u8 fn_1_7B074(void);
-extern void fn_8006FDEC(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
-extern void *fn_1_12F118(void);
-extern void *fn_1_36AD0(void);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
-extern void fn_80008BA8(void *arg0, const void *arg1, int arg2);
-
-extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
-extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void fn_1_9D360(void);
-extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern uptr fn_1_4630(u32, u32, u32, u32);
-extern const f32 lbl_1_rodata_4100;
-extern void *memset(void *dest, int value, u32 size);
-extern u32 fn_1_584AC(void);
-extern void lbl_8006D7DC(void *);
-extern void lbl_8006DFC4(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern void fn_1_862D4(u32 arg0, void *arg1);
-extern u32 fn_1_1FB80(void *arg0, s32 arg1);
-extern u32 fn_1_41488(u32 arg0, void *arg1);
-extern void fn_1_4270C(void *arg0, u32 arg1, u32 arg2);
-extern f32 lbl_1_rodata_4260[16];
-extern f32 lbl_8006D0B4(f32);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006D848(f32);
-extern f32 lbl_1_rodata_26F8[22];
-extern u32 lbl_1_rodata_9194[10];
-extern u8 lbl_1_rodata_85AC[60];
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_8BA8;
-extern const f32 lbl_1_rodata_8A4C;
-extern s8 fn_1_A5DC4(void);
-extern const f32 lbl_1_rodata_91BC;
-extern void fn_1_4E724(void *);
-
+/* fzgx:begin fn_1_13EE60 */
 typedef struct {
     u32 flags;
     u8 pad_4[0x819c];
@@ -8640,7 +5648,7 @@ void fn_1_13EE60(s16 arg0, s16 arg1, void *arg2) {
     fn_1_13EE60_BurnerEntry *entry;
 
     if (arg0 >= 0x29) {
-        base = fn_1_12F118();
+        base = (void *)fn_1_12F118();
         if (base == fn_1_36AD0()) {
             entry = &((fn_1_13EE60_BurnerEntry *)base)[arg1];
         } else {
@@ -8662,8 +5670,6 @@ void fn_1_13EE60(s16 arg0, s16 arg1, void *arg2) {
 /* fzgx:end fn_1_13EE60 */
 
 /* fzgx:begin fn_1_13EF64 */
-
-
 /* machine parameter record (0xB4 bytes, see burner.h MachineParameterRecord) */
 
 
@@ -8823,32 +5829,6 @@ void fn_1_13EF64(s16 x, s16 y, s16 z, StatRecord *rec, s32 image, StatColor *col
 /* fzgx:end fn_1_13EF64 */
 
 /* fzgx:begin fn_1_13F72C */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 typedef struct {
     s16 first;
     u16 pad;
@@ -8860,7 +5840,7 @@ typedef struct {
 } EntryTable;
 
 
-u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0) {
+char *fn_1_13F72C(f32 farg0, s16 arg0, char *arg1) {
     EntryTable tbl;
     fn_1_13F72C_Entry* p;
     s16 i;
@@ -8870,7 +5850,7 @@ u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0) {
     i = 0;
     while (1) {
         if (farg0 >= p->first) {
-            strcpy( (char *)(arg1), (const char *)(tbl.e[i].vals[arg0]));
+            strcpy(arg1, (const char *)(tbl.e[i].vals[arg0]));
             return arg1;
         }
         p++;
@@ -8880,8 +5860,6 @@ u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0) {
 /* fzgx:end fn_1_13F72C */
 
 /* fzgx:begin fn_1_13F7F8 */
-
-
 uptr fn_1_13F7F8(s16 arg0, s16 arg1) {
     return ((u32 (*)[6])&lbl_1_data_414D8)[arg0][arg1];
 }
@@ -9259,356 +6237,19 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
 }
 
 u32 lbl_1_data_42194 = 0x819A0000U;
+#undef PANEL_MAX
+#undef PANEL_CLAMP
+#undef PACKET_F
+#undef PACKET_B
+#undef PRINT_VALUE
+#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
 /* fzgx:end fn_1_13FB8C */
 
-/* fzgx:begin fn_1_14083C noprologue */
-#include "types.h"
-#include "game/pad.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sel_static_disp.h"
-#include "font.h"
-
-typedef struct {
-    u32 v[8];
-} Word8;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data;
-
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
-struct Struct_26F8 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab;
-
-struct fn_1_13F8C4_lbl_801A6410 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-extern Word8 lbl_1_rodata_86D8;
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_86F8;
-extern const f32 lbl_1_rodata_86FC;
-extern f32 lbl_1_rodata_26F8[22];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_1_rodata_8700[16];
-extern const f32 lbl_1_rodata_8740;
-extern u16 lbl_1_rodata_8754[10];
-extern const f32 lbl_1_rodata_8768;
-extern const f32 lbl_1_rodata_876C;
-extern const f32 lbl_1_rodata_8770;
-extern const f32 lbl_1_rodata_8774;
-extern const f32 lbl_1_rodata_8778;
-extern u16 fn_1_486C4(u32 value);
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_8890;
-extern const f32 lbl_1_rodata_8894;
-extern const f32 lbl_1_rodata_8898;
-extern const f32 lbl_1_rodata_889C;
-extern const f32 lbl_1_rodata_8674;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_88A0;
-extern const f32 lbl_1_rodata_88A4;
-extern const f32 lbl_1_rodata_88A8;
-extern const f32 lbl_1_rodata_88AC;
-extern const f32 lbl_1_rodata_88B0;
-extern const f32 lbl_1_rodata_86C8;
-extern const f32 lbl_1_rodata_88B4;
-extern const f32 lbl_1_rodata_8844;
-extern const f32 lbl_1_rodata_884C;
-extern const f32 lbl_1_rodata_88B8;
-extern s32 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32 unused);
-extern void fn_1_52070(u32 value);
-extern void fn_1_135D7C(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void fn_1_49410(void);
-extern void fn_1_495B0(u32 value);
-extern void fn_1_495C8(void* arg0);
-extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_4954C(f32 value);
-extern void fn_1_4955C(f32 value1, f32 value2);
-extern void fn_1_49738(void* arg0);
-extern void fn_1_495A0(f32 value);
-extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern u32 lbl_801A66B4;
-extern f32 lbl_1_rodata_85E8;
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87DC;
-extern f32 lbl_1_rodata_8A28;
-extern f32 lbl_1_rodata_8A38;
-extern f32 lbl_1_rodata_8A3C;
-extern f32 lbl_1_rodata_8A40;
-extern f32 lbl_1_rodata_8A44;
-extern s32 lbl_1_rodata_8A34;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_49748(f32 value);
-extern void fn_1_49514(u32 *value);
-extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern void fn_1_5233C(void* arg0, void* arg1);
-extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
-extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern const f32 lbl_1_rodata_8840;
-extern const f64 lbl_1_rodata_8608;
-extern const f32 lbl_1_rodata_85F4;
-extern int fn_1_D6698(void);
-extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
-extern void fn_1_139440(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s16 arg5, s16 arg6);
-extern s32 lbl_1_bss_8E3D0[];
-extern const f32 lbl_1_rodata_8B9C;
-extern const f32 lbl_1_rodata_8BA0;
-extern const f32 lbl_1_rodata_8BA4;
-extern const f32 lbl_1_rodata_87D0;
-extern int fn_1_D66B0(void);
-extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern u8 lbl_1_rodata_8558[84];
-extern s16 fn_1_12C930(void* arg0);
-extern f32 fn_1_4B068(const char*);
-extern const f32 lbl_1_rodata_8C44;
-extern const f32 lbl_1_rodata_8C48;
-extern const f32 lbl_1_rodata_8C70;
-extern const f32 lbl_1_rodata_8C74;
-extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(s32, s32, s32, u8);
-extern const f32 lbl_1_rodata_87AC;
-extern const f32 lbl_1_rodata_882C;
-extern const f32 lbl_1_rodata_8830;
-extern const f32 lbl_1_rodata_8834;
-extern const f32 lbl_1_rodata_8A4C;
-extern const f32 lbl_1_rodata_8B58;
-extern const f32 lbl_1_rodata_8B84;
-extern const f32 lbl_1_rodata_8BEC;
-extern const f32 lbl_1_rodata_8D78;
-extern const f32 lbl_1_rodata_8D7C;
-extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(void* arg0, s32 arg1);
-extern u32 fn_1_134AD4(void);
-extern u32 fn_1_13ABA8(u32);
-extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
-extern u16 fn_1_A5DB0(void);
-extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f32);
-extern u32 fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
-extern void fn_1_138144(void* arg0, int arg1);
-extern u32 fn_1_13C5EC(u8);
-extern uptr fn_1_13F7F8(s16 arg0, s16 arg1);
-extern int sprintf(char *s, const char *format, ...);
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_8DBC;
-extern const f32 lbl_1_rodata_8DCC;
-extern const f32 lbl_1_rodata_87B4;
-extern const u32 lbl_1_rodata_8DC0;
-extern const f32 lbl_1_rodata_8818;
-extern const u32 lbl_1_rodata_8DC4;
-extern const f32 lbl_1_rodata_8DD0;
-extern const u32 lbl_1_rodata_8DC8;
-extern const f32 lbl_1_rodata_8DDC;
-extern const f32 lbl_1_rodata_8DE0;
-extern const f32 lbl_1_rodata_8DE4;
-extern const f32 lbl_1_rodata_8DD4;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8DD8;
-extern const f32 lbl_1_rodata_8A58;
-extern int fn_1_B7E98(int index);
-extern void fn_1_13EE60();
-extern u32 fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
-extern u32 lbl_1_rodata_8E8C;
-extern u8 lbl_1_rodata_8EB4[];
-extern char *strcpy(char *dst, const char *src);
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern u32 fn_1_141360(u32, u32, u32, u32, f32, f32);
-extern void fn_1_494DC(s16 index);
-extern const f32 lbl_1_rodata_9208;
-extern void fn_1_4966C(f32 value1, f32 value2);
-extern const f32 lbl_1_rodata_920C;
-extern const f32 lbl_1_rodata_85EC;
-extern const f32 lbl_1_rodata_9210;
-extern u32 lbl_1_rodata_9214[3];
-extern u16 lbl_1_rodata_9220[6];
-extern const f32 lbl_1_rodata_8E9C;
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern void fn_1_1375C0(int arg0, void* arg1, void* arg2, void* arg3, void* arg4);
-extern const f32 lbl_1_rodata_8BB8;
-extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_131B90(void);
-extern void fn_1_13A9B8();
-extern void fn_1_5621C(f32 value0, f32 value1, f32 value2, f32 value3);
-extern void fn_1_13E080(void* arg0, void* arg1, void* arg2, int arg3);
-extern s32 fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
-extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
-extern void fn_1_7F3AC(void* object);
-
+/* fzgx:begin fn_1_14083C */
 extern const f32 lbl_1_rodata_861C, lbl_1_rodata_8638, lbl_1_rodata_863C, lbl_1_rodata_8818;
 extern const f32 lbl_1_rodata_9178, lbl_1_rodata_917C, lbl_1_rodata_9180, lbl_1_rodata_9188, lbl_1_rodata_918C, lbl_1_rodata_9190;
 extern const f32 lbl_1_rodata_85F0, lbl_1_rodata_8A30, lbl_1_rodata_9174, lbl_1_rodata_9184;
-extern const f64 lbl_1_rodata_8600;
-extern f32 lbl_1_rodata_26F8[22];
-extern u32 lbl_1_rodata_9170;
 extern void fn_1_50164(FontDrawPacket *, f32, f32, f32, f32);
 extern void fn_1_51678(FontDrawPacket *, u32, s16, s16, s16, s16);
 extern int fn_1_4F734(FontDrawPacket *);
@@ -9700,6 +6341,12 @@ void fn_1_14083C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, f32 arg5, f32
     fn_1_51678(&loc_8,loc_8.image,68,64,8,28);
     fn_1_4F734(&loc_8);
 }
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
+#pragma opt_common_subs reset
+#undef position
+#undef MAXF
+#undef CLAMP
 /* fzgx:end fn_1_14083C */
 
 /* fzgx:begin fn_1_140EE8 */
@@ -9749,13 +6396,10 @@ void fn_1_140EE8(u8 arg0, int arg1, int arg2) {
 }
 /* fzgx:end fn_1_140EE8 */
 
-/* fzgx:begin fn_1_14108C noprologue */
-#include "types.h"
-#include "font.h"
-
+/* fzgx:begin fn_1_14108C */
 typedef struct {
     u32 words[11];
-} U32x11;
+} fn_1_14108C_Ids;
 
 typedef struct {
     u32 unk0;      // 0x00
@@ -9767,27 +6411,16 @@ typedef struct {
     u32 unk18[6];  // 0x18
     u32 unk30;     // 0x30
     u32 unk34[9];  // 0x34
-} Packet;
-
-extern u32 lbl_1_rodata_91C0[11];
-extern f32 lbl_1_rodata_26F8[22];
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_91EC;
-extern const f32 lbl_1_rodata_85E8;
-extern const f32 lbl_1_rodata_8674;
-extern const f32 lbl_1_rodata_91F0;
-extern const f32 lbl_1_rodata_8B30;
-extern int fn_1_4F734(FontDrawPacket *);
-extern void fn_1_141338(u8, u32, u32, u32, f32);
+} fn_1_14108C_Packet;
 
 void fn_1_14108C(s16 arg0, s32 arg1, s32 arg2) {
-    U32x11 ids;
-    Packet packet;
+    fn_1_14108C_Ids ids;
+    fn_1_14108C_Packet packet;
     f32 v;
 
-    ids = *(U32x11 *)lbl_1_rodata_91C0;
+    ids = *(fn_1_14108C_Ids *)lbl_1_rodata_91C0;
 
-    packet = *(Packet *)lbl_1_rodata_26F8;
+    packet = *(fn_1_14108C_Packet *)lbl_1_rodata_26F8;
     packet.unk0 = ids.words[arg0];
     packet.x = arg1;
     packet.y = arg2;
@@ -9801,7 +6434,7 @@ void fn_1_14108C(s16 arg0, s32 arg1, s32 arg2) {
     packet.x = v;
     fn_1_4F734((FontDrawPacket *)&packet);
 
-    packet = *(Packet *)lbl_1_rodata_26F8;
+    packet = *(fn_1_14108C_Packet *)lbl_1_rodata_26F8;
     packet.unk0 = 0x10000 - 0x5EF7;
     packet.x = arg1;
     packet.y = arg2;
@@ -9821,7 +6454,7 @@ void fn_1_14108C(s16 arg0, s32 arg1, s32 arg2) {
 
 /* fzgx:begin fn_1_141338 */
 // Pass through the caller's arguments and append the default scale factor.
-void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4) {
+void fn_1_141338(u8 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4) {
     fn_1_141360(arg0, arg1, arg2, arg3, arg4, lbl_1_rodata_863C);
 }
 /* fzgx:end fn_1_141338 */
@@ -9829,7 +6462,7 @@ void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4) {
 /* fzgx:begin fn_1_141360 */
 #pragma opt_propagation off
 static inline f32 fn_1_141360_operand(f32 right, f32 left) { return left * right; }
-void fn_1_141360(u32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
+void fn_1_141360(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
 {
     Tbl tbl;
     fn_1_141360_Pkt pkt;
@@ -9869,32 +6502,6 @@ void fn_1_141360(u32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
 /* fzgx:end fn_1_141360 */
 
 /* fzgx:begin fn_1_141614 */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void fn_1_141614(s16 arg0) {
     fn_1_49410();
     fn_1_494DC(8);
@@ -10018,361 +6625,13 @@ void fn_1_1418EC(u32 arg0, u32 arg1) {
 #pragma opt_loop_invariants reset
 /* fzgx:end fn_1_1418EC */
 
-/* fzgx:begin fn_1_141A80 noprologue */
-#include "types.h"
-#include "game/pad.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/sel_static_disp.h"
-#include "font.h"
-
-typedef struct {
-    u32 v[8];
-} Word8;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data;
-
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
-struct Struct_26F8 {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0x1C];
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab;
-
-struct fn_1_13F8C4_lbl_801A6410 {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-extern Word8 lbl_1_rodata_86D8;
-extern const f64 lbl_1_rodata_8600;
-extern const f32 lbl_1_rodata_86F8;
-extern const f32 lbl_1_rodata_86FC;
-extern f32 lbl_1_rodata_26F8[22];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_1_rodata_8700[16];
-extern const f32 lbl_1_rodata_8740;
-extern u16 lbl_1_rodata_8754[10];
-extern const f32 lbl_1_rodata_8768;
-extern const f32 lbl_1_rodata_876C;
-extern const f32 lbl_1_rodata_8770;
-extern const f32 lbl_1_rodata_8774;
-extern const f32 lbl_1_rodata_8778;
-extern u16 fn_1_486C4(u32 value);
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_861C;
-extern const f32 lbl_1_rodata_8890;
-extern const f32 lbl_1_rodata_8894;
-extern const f32 lbl_1_rodata_8898;
-extern const f32 lbl_1_rodata_889C;
-extern const f32 lbl_1_rodata_8674;
-extern const f32 lbl_1_rodata_85F0;
-extern const f32 lbl_1_rodata_88A0;
-extern const f32 lbl_1_rodata_88A4;
-extern const f32 lbl_1_rodata_88A8;
-extern const f32 lbl_1_rodata_88AC;
-extern const f32 lbl_1_rodata_88B0;
-extern const f32 lbl_1_rodata_86C8;
-extern const f32 lbl_1_rodata_88B4;
-extern const f32 lbl_1_rodata_8844;
-extern const f32 lbl_1_rodata_884C;
-extern const f32 lbl_1_rodata_88B8;
-extern s32 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32 unused);
-extern void fn_1_52070(u32 value);
-extern void fn_1_135D7C(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void fn_1_49410(void);
-extern void fn_1_495B0(u32 value);
-extern void fn_1_495C8(void* arg0);
-extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_4954C(f32 value);
-extern void fn_1_4955C(f32 value1, f32 value2);
-extern void fn_1_49738(void* arg0);
-extern void fn_1_495A0(f32 value);
-extern void fn_1_49590(f32 value);
-extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
-extern const f32 lbl_1_rodata_85FC;
-extern const f32 lbl_1_rodata_8A30;
-extern u32 lbl_801A66B4;
-extern f32 lbl_1_rodata_85E8;
-extern const f32 lbl_1_rodata_8638;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87DC;
-extern f32 lbl_1_rodata_8A28;
-extern f32 lbl_1_rodata_8A38;
-extern f32 lbl_1_rodata_8A3C;
-extern f32 lbl_1_rodata_8A40;
-extern f32 lbl_1_rodata_8A44;
-extern s32 lbl_1_rodata_8A34;
-extern void fn_1_137288(int index, void* value0, void* value1, void* value2, s16 selector);
-extern void fn_1_49748(f32 value);
-extern void fn_1_49514(u32 *value);
-extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
-extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
-extern void fn_1_5233C(void* arg0, void* arg1);
-extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
-extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
-extern void fn_1_14E9E4(int arg0, void *arg1);
-extern const f32 lbl_1_rodata_8840;
-extern const f64 lbl_1_rodata_8608;
-extern const f32 lbl_1_rodata_85F4;
-extern int fn_1_D6698(void);
-extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
-extern void fn_1_139440(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s16 arg5, s16 arg6);
-extern s32 lbl_1_bss_8E3D0[];
-extern const f32 lbl_1_rodata_8B9C;
-extern const f32 lbl_1_rodata_8BA0;
-extern const f32 lbl_1_rodata_8BA4;
-extern const f32 lbl_1_rodata_87D0;
-extern int fn_1_D66B0(void);
-extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern void fn_1_131C08(void);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern u8 lbl_1_rodata_8558[84];
-extern s16 fn_1_12C930(void* arg0);
-extern f32 fn_1_4B068(const char*);
-extern const f32 lbl_1_rodata_8C44;
-extern const f32 lbl_1_rodata_8C48;
-extern const f32 lbl_1_rodata_8C70;
-extern const f32 lbl_1_rodata_8C74;
-extern PtrTab lbl_1_rodata_8C4C;
-extern s32 fn_1_13B548(s32, s32, s32, u8);
-extern const f32 lbl_1_rodata_87AC;
-extern const f32 lbl_1_rodata_882C;
-extern const f32 lbl_1_rodata_8830;
-extern const f32 lbl_1_rodata_8834;
-extern const f32 lbl_1_rodata_8A4C;
-extern const f32 lbl_1_rodata_8B58;
-extern const f32 lbl_1_rodata_8B84;
-extern const f32 lbl_1_rodata_8BEC;
-extern const f32 lbl_1_rodata_8D78;
-extern const f32 lbl_1_rodata_8D7C;
-extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
-extern void fn_1_133E04(void* arg0, s32 arg1);
-extern u32 fn_1_134AD4(void);
-extern u32 fn_1_13ABA8(u32);
-extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
-extern u16 fn_1_A5DB0(void);
-extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f32);
-extern u32 fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
-extern void fn_1_138144(void* arg0, int arg1);
-extern u32 fn_1_13C5EC(u8);
-extern uptr fn_1_13F7F8(s16 arg0, s16 arg1);
-extern int sprintf(char *s, const char *format, ...);
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_8DBC;
-extern const f32 lbl_1_rodata_8DCC;
-extern const f32 lbl_1_rodata_87B4;
-extern const u32 lbl_1_rodata_8DC0;
-extern const f32 lbl_1_rodata_8818;
-extern const u32 lbl_1_rodata_8DC4;
-extern const f32 lbl_1_rodata_8DD0;
-extern const u32 lbl_1_rodata_8DC8;
-extern const f32 lbl_1_rodata_8DDC;
-extern const f32 lbl_1_rodata_8DE0;
-extern const f32 lbl_1_rodata_8DE4;
-extern const f32 lbl_1_rodata_8DD4;
-extern const f32 lbl_1_rodata_8B34;
-extern const f32 lbl_1_rodata_8DD8;
-extern const f32 lbl_1_rodata_8A58;
-extern int fn_1_B7E98(int index);
-extern void fn_1_13EE60();
-extern u32 fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
-extern u32 lbl_1_rodata_8E8C;
-extern u8 lbl_1_rodata_8EB4[];
-extern char *strcpy(char *dst, const char *src);
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
-extern u32 fn_1_141360(u32, u32, u32, u32, f32, f32);
-extern void fn_1_494DC(s16 index);
-extern const f32 lbl_1_rodata_9208;
-extern void fn_1_4966C(f32 value1, f32 value2);
-extern const f32 lbl_1_rodata_920C;
-extern const f32 lbl_1_rodata_85EC;
-extern const f32 lbl_1_rodata_9210;
-extern u32 lbl_1_rodata_9214[3];
-extern u16 lbl_1_rodata_9220[6];
-extern const f32 lbl_1_rodata_8E9C;
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern void fn_1_1375C0(int arg0, void* arg1, void* arg2, void* arg3, void* arg4);
-extern const f32 lbl_1_rodata_8BB8;
-extern const f32 lbl_1_rodata_8BBC;
-extern void fn_1_131B90(void);
-extern void fn_1_13A9B8();
-extern void fn_1_5621C(f32 value0, f32 value1, f32 value2, f32 value3);
-extern void fn_1_13E080(void* arg0, void* arg1, void* arg2, int arg3);
-extern s32 fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
-extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
-extern void fn_1_7F3AC(void* object);
-
-struct fn_1_141A80_Copy { u8 a[111]; };
-
-extern Obj_1_bss_4B9CC *lbl_1_data_414D8[120];
-extern struct fn_1_141A80_Copy lbl_1_rodata_9248;
-
-extern void fn_1_4CE48(Obj_1_bss_4B9CC *, f32);
-
+/* fzgx:begin fn_1_141A80 */
 void fn_1_141A80(s16 arg0) {
     struct fn_1_141A80_Copy loc;
     u8 i;
     loc = lbl_1_rodata_9248;
     fn_1_49410();
-    fn_1_49738(fn_1_5233C);
+    fn_1_49738((void *)fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_4955C(lbl_1_rodata_85EC, lbl_1_rodata_85EC);
     fn_1_496FC(lbl_1_rodata_88B8, lbl_1_rodata_8840);
@@ -10381,7 +6640,7 @@ void fn_1_141A80(s16 arg0) {
         s32 selection = (&lbl_801A66B4)[0];
         f32 scale = lbl_1_rodata_85F4;
         scale = scale;
-        fn_1_4CE48(lbl_1_data_414D8[(s16)selection + 108], scale);
+        fn_1_4CE48((Obj_1_bss_4B9CC *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108], scale);
     }
     for (i = 1; i <= loc.a[(arg0 < 0) ? 0 : ((arg0 > 110) ? 110 : arg0)]; i++) {
         fn_1_496FC((i * 18 + 300), lbl_1_rodata_8840);
@@ -10390,32 +6649,8 @@ void fn_1_141A80(s16 arg0) {
 }
 /* fzgx:end fn_1_141A80 */
 
-/* fzgx:begin fn_1_141C10 noprologue */
-extern u32 lbl_801A66A0;
-extern u32 lbl_1_bss_8E424;
-extern u8 lbl_1_bss_8B5F0;
-extern u8 lbl_1_bss_8B5F1;
-extern f32 lbl_1_rodata_26F8[22];
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_92B8;
-extern const f32 lbl_1_rodata_8B84;
-extern const f32 lbl_1_rodata_8B2C;
-extern const f32 lbl_1_rodata_8B30;
-extern const f32 lbl_1_rodata_9164;
-extern const f32 lbl_1_rodata_8D9C;
-extern const f32 lbl_1_rodata_8960;
-extern const f32 lbl_1_rodata_8A54;
-extern const f32 lbl_1_rodata_863C;
-extern const f32 lbl_1_rodata_87F4;
-extern const f32 lbl_1_rodata_85F0;
+/* fzgx:begin fn_1_141C10 */
 extern u8 fn_1_F8CF0(s32);
-extern f32 lbl_8006D188(u32);
-extern void fn_1_49410(void);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_495C8(void *);
-extern void fn_1_49528(u32 *);
-extern void fn_1_4A0D8(const char *);
 
 static inline s32 fn_1_141C10_elapsed(const u32 *last) {
     s32 elapsed;
@@ -10498,7 +6733,7 @@ void fn_1_141C10(u8 arg0) {
     fn_1_49410();
     fn_1_496FC(lbl_1_rodata_8658, lbl_1_rodata_8960);
     fn_1_4954C(lbl_1_rodata_8A54);
-    fn_1_495C8((void *)9);
+    fn_1_495C8(9);
     if (blink == 0) {
         diff = lbl_801A66A0 - lbl_1_bss_8E424;
         scaled = lbl_1_rodata_863C + lbl_8006D188((s32)(lbl_1_rodata_9164 + (lbl_1_rodata_8B2C * (diff % 60)) / lbl_1_rodata_8B30));
@@ -10514,15 +6749,14 @@ void fn_1_141C10(u8 arg0) {
 }
 /* fzgx:end fn_1_141C10 */
 
-/* fzgx:begin fn_1_141F94 noprologue */
+/* fzgx:begin fn_1_141F94 */
 typedef struct fn_1_141F94_Entry {
     u8 pad[0x0E];
     s16 value;
     u8 tail[0x10];
 } fn_1_141F94_Entry;
 
-
-u8 fn_1_141F94(u32 arg0) {
+u8 fn_1_141F94(u8 arg0) {
     fn_1_141F94_Entry *entry;
     u32 index = arg0 & 0xFF;
     u8 count = 0;
@@ -10544,13 +6778,12 @@ u8 fn_1_141F94(u32 arg0) {
 }
 /* fzgx:end fn_1_141F94 */
 
-/* fzgx:begin fn_1_142004 noprologue */
+/* fzgx:begin fn_1_142004 */
 typedef struct fn_1_142004_Entry {
     u8 pad[0x0E];
     s16 value;
     u8 tail[0x10];
 } fn_1_142004_Entry;
-
 
 int fn_1_142004(u8 arg0) {
     fn_1_142004_Entry *entry = (((fn_1_142004_Entry *)&lbl_1_bss_8B3A0));
@@ -10569,7 +6802,7 @@ int fn_1_142004(u8 arg0) {
 }
 /* fzgx:end fn_1_142004 */
 
-/* fzgx:begin fn_1_1420A4 noprologue */
+/* fzgx:begin fn_1_1420A4 */
 void fn_1_1420A4(void) {
     ((void (**)(void))lbl_1_data_4244C)[lbl_1_bss_8E51D]();
 }
