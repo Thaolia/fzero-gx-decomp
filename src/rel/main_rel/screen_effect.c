@@ -6,12 +6,6 @@
 
 
 
-typedef union {
-    u8 u8;
-    u16 u16;
-    u32 u32;
-    f32 f32;
-} WGPipe;
 
 typedef struct {
     f32 x, y, z;
@@ -381,7 +375,7 @@ extern void lbl_8006E0A4(void *);
 extern void lbl_8006E13C(void *);
 extern void fn_800384FC(u8 numMajor, u8 numMinor);
 
-volatile WGPipe GXWGFifo : GX_FIFO_BASE; /* volatile: hardware port */
+#include "dolphin/gx_wgpipe.h"
 
 
 /* fzgx:begin fn_1_72648 */
@@ -1460,14 +1454,14 @@ u8 lbl_1_data_1DB9C[] = "Error!: draw_quad   (s,t) is wrong\n";
 
 /* fzgx:begin fn_1_75D84 */
 static inline void GXPosition3f32(const f32 x, const f32 y, const f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
+    GX_WRITE_F32(x);
+    GX_WRITE_F32(y);
+    GX_WRITE_F32(z);
 }
 
 static inline void GXTexCoord2f32(const f32 s, const f32 t) {
-    GXWGFifo.f32 = s;
-    GXWGFifo.f32 = t;
+    GX_WRITE_F32(s);
+    GX_WRITE_F32(t);
 }
 
 static inline BOOL fn_1_75D84_in_unit(f32 v) {
@@ -2365,21 +2359,21 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime4(void) {
 #pragma section code_type ".text"
 
 static inline void fn_1_77C5C_GXPosition3f32(const f32 x, const f32 y, const f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
+    GX_WRITE_F32(x);
+    GX_WRITE_F32(y);
+    GX_WRITE_F32(z);
 }
 
 static inline void GXColor4u8(const u8 r, const u8 g, const u8 b, const u8 a) {
-    GXWGFifo.u8 = r;
-    GXWGFifo.u8 = g;
-    GXWGFifo.u8 = b;
-    GXWGFifo.u8 = a;
+    GX_WRITE_U8(r);
+    GX_WRITE_U8(g);
+    GX_WRITE_U8(b);
+    GX_WRITE_U8(a);
 }
 
 static inline void fn_1_77C5C_GXTexCoord2f32(const f32 s, const f32 t) {
-    GXWGFifo.f32 = s;
-    GXWGFifo.f32 = t;
+    GX_WRITE_F32(s);
+    GX_WRITE_F32(t);
 }
 
 static inline BOOL fn_1_77C5C_in_unit(f32 v) {

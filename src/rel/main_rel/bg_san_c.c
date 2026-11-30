@@ -639,10 +639,6 @@ typedef struct Sig_fn_1_DB9B0_DB53CObj {
 
 typedef struct DB9B0Point { Vec3 pos; f32 t; } DB9B0Point;
 typedef struct DB9B0Trail { s16 head; u8 pad_2[6]; DB9B0Point a[128]; DB9B0Point b[128]; } DB9B0Trail;
-typedef union DB9B0Pipe { f32 f; u8 b; } DB9B0Pipe;
-// Graphics FIFO accesses are volatile hardware writes.
-#define wgPipe (*(volatile DB9B0Pipe *)&GXWGFifo)
-#define DB9B0_PIPE_F wgPipe.f
 
 /* Prime the module's shared literal pool in retail order. */
 static inline void DB9B0_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
@@ -658,16 +654,16 @@ static inline void DB9B0_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
 }
 
 static inline void DB9B0_position_yzx(f32 y, f32 z, f32 x) {
-    wgPipe.f = x; wgPipe.f = y; wgPipe.f = z;
+    GX_WRITE_F32(x); GX_WRITE_F32(y); GX_WRITE_F32(z);
 }
 static inline void DB9B0_position(f64 x, f32 y, f32 z) {
-    wgPipe.f = x; wgPipe.f = y; wgPipe.f = z;
+    GX_WRITE_F32(x); GX_WRITE_F32(y); GX_WRITE_F32(z);
 }
 static inline void DB9B0_color(u8 r, u8 g, u8 b, u8 a) {
-    wgPipe.b = r; wgPipe.b = g; wgPipe.b = b; wgPipe.b = a;
+    GX_WRITE_U8(r); GX_WRITE_U8(g); GX_WRITE_U8(b); GX_WRITE_U8(a);
 }
 static inline void DB9B0_tex(f32 s, f32 t) {
-    wgPipe.f = s; wgPipe.f = t;
+    GX_WRITE_F32(s); GX_WRITE_F32(t);
 }
 
 #pragma opt_lifetimes off
@@ -838,6 +834,4 @@ int fn_1_DC1C0(int arg0, int arg1) {
     }
     return 1;
 }
-#undef wgPipe
-#undef DB9B0_PIPE_F
 /* fzgx:end fn_1_DC1C0 */

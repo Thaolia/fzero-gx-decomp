@@ -1804,19 +1804,8 @@ u32 fn_1_47268(void) {
 /* fzgx:end fn_1_47268 */
 
 /* fzgx:begin fn_1_47330 */
-typedef union PPCWGPipe {
-    u8 u8;
-    u16 u16;
-    u32 u32;
-    s8 s8;
-    s16 s16;
-    s32 s32;
-    f32 f32;
-    f64 f64;
-} PPCWGPipe;
 
-/* GX write-gather FIFO: hardware register, every store must reach it. */
-volatile PPCWGPipe GXWGFifo : FZGX_ADDR_GXFIFO;
+#include "dolphin/gx_wgpipe.h"
 
 
 typedef struct fn_1_47330_LoadEntry {
@@ -1853,9 +1842,9 @@ static void fn_1_47330_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 static inline void VERT(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
+    GX_WRITE_F32(x);
+    GX_WRITE_F32(y);
+    GX_WRITE_F32(z);
 }
 
 void fn_1_47330(Pos *pos, f32 width, f32 height) {

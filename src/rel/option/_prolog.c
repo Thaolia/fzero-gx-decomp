@@ -148,19 +148,8 @@ typedef struct { u16 button; s8 stickX; s8 stickY; u8 rest[8]; } CalPad;
 
 
 /* fn_4_18B8 */
-typedef union PPCWGPipe {
-    u8 u8;
-    u16 u16;
-    u32 u32;
-    s8 s8;
-    s16 s16;
-    s32 s32;
-    f32 f32;
-    f64 f64;
-} PPCWGPipe;
 
 /* fn_4_18B8 */
-typedef PPCWGPipe WGPipe;
 
 /* fn_4_18B8 */
 
@@ -1997,43 +1986,7 @@ static void option_print_stick(s32 left, s32 vx, s32 vy) {
 /* fzgx:end fn_4_1444 */
 
 /* fzgx:begin fn_4_18B8 */
-/* begin dolphin/gx.h (deltawave784/fzgx, CC0) */
-
-#define DOLPHIN_GX_H
-
-/* The GX write-gather pipe: one memory-mapped port at GX_FIFO_BASE (dolphin/hw_regs.h), written through
-   the member whose width the command needs. Declared as an MWCC absolute object: every store is
-   emitted in order, addressed by literal (`lis rX, 0xCC01; stb rY, -0x8000(rX)`) with no
-   relocation, and the named object cannot alias the `gx` context, which keeps retail's schedule.
-   Proven by GXSetViewportJitter (fn_80038DE8) and GXSetFog (fn_800377F8). */
-
-/* FILE-SCOPE */ volatile PPCWGPipe GXWGFifo : GX_FIFO_BASE;
-
-/* volatile: hardware port */
-
-#define GX_WRITE_U8(v) (GXWGFifo.u8 = (u8)(v))
-
-#define GX_WRITE_U16(v) (GXWGFifo.u16 = (u16)(v))
-
-#define GX_WRITE_U32(v) (GXWGFifo.u32 = (u32)(v))
-
-#define GX_WRITE_F32(v) (GXWGFifo.f32 = (f32)(v))
-
-/* BP (raster) register write: command byte 0x61 followed by the register word. */
-
-#define GX_WRITE_RAS_REG(value)  \
-    do {                         \
-        GXWGFifo.u8 = 0x61;      \
-        GXWGFifo.u32 = (value);  \
-    } while (0)
-
-/* XF register write: command byte 0x10, then (count - 1) << 16 | address, then the data words. */
-
-#define GX_WRITE_XF_REG_HDR(addr, count) \
-    do {                                  \
-        GXWGFifo.u8 = 0x10;               \
-        GXWGFifo.u32 = (((count) - 1) << 16) | (addr); \
-    } while (0)
+#include "dolphin/gx_wgpipe.h"
 
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
@@ -2161,43 +2114,7 @@ void fn_4_18B8(void) {
 /* fzgx:end fn_4_18B8 */
 
 /* fzgx:begin fn_4_2394 */
-/* begin dolphin/gx.h (deltawave784/fzgx, CC0) */
-
-#define DOLPHIN_GX_H
-
-/* The GX write-gather pipe: one memory-mapped port at GX_FIFO_BASE (dolphin/hw_regs.h), written through
-   the member whose width the command needs. Declared as an MWCC absolute object: every store is
-   emitted in order, addressed by literal (`lis rX, 0xCC01; stb rY, -0x8000(rX)`) with no
-   relocation, and the named object cannot alias the `gx` context, which keeps retail's schedule.
-   Proven by GXSetViewportJitter (fn_80038DE8) and GXSetFog (fn_800377F8). */
-
-/* FILE-SCOPE */ volatile PPCWGPipe GXWGFifo : GX_FIFO_BASE;
-
-/* volatile: hardware port */
-
-#define GX_WRITE_U8(v) (GXWGFifo.u8 = (u8)(v))
-
-#define GX_WRITE_U16(v) (GXWGFifo.u16 = (u16)(v))
-
-#define GX_WRITE_U32(v) (GXWGFifo.u32 = (u32)(v))
-
-#define GX_WRITE_F32(v) (GXWGFifo.f32 = (f32)(v))
-
-/* BP (raster) register write: command byte 0x61 followed by the register word. */
-
-#define GX_WRITE_RAS_REG(value)  \
-    do {                         \
-        GXWGFifo.u8 = 0x61;      \
-        GXWGFifo.u32 = (value);  \
-    } while (0)
-
-/* XF register write: command byte 0x10, then (count - 1) << 16 | address, then the data words. */
-
-#define GX_WRITE_XF_REG_HDR(addr, count) \
-    do {                                  \
-        GXWGFifo.u8 = 0x10;               \
-        GXWGFifo.u32 = (((count) - 1) << 16) | (addr); \
-    } while (0)
+#include "dolphin/gx_wgpipe.h"
 
 /* GX write-gather pipe: every store is a FIFO push, so it must stay volatile. */
 
@@ -2246,48 +2163,48 @@ left = x - halfW;
 halfW = x + halfW;
 top = 320.0f - halfH;
 halfH = 320.0f + halfH;
-GXWGFifo.f32 = top;
-GXWGFifo.f32 = left;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = halfH;
-GXWGFifo.f32 = left;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = halfH;
-GXWGFifo.f32 = halfW;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = top;
-GXWGFifo.f32 = halfW;
-GXWGFifo.f32 = z;
+GX_WRITE_F32(top);
+GX_WRITE_F32(left);
+GX_WRITE_F32(z);
+GX_WRITE_F32(halfH);
+GX_WRITE_F32(left);
+GX_WRITE_F32(z);
+GX_WRITE_F32(halfH);
+GX_WRITE_F32(halfW);
+GX_WRITE_F32(z);
+GX_WRITE_F32(top);
+GX_WRITE_F32(halfW);
+GX_WRITE_F32(z);
 fn_800746A8(10, 0);
 fn_800371F8(1, outline);
 fn_8003462C(0xA8, 7, 2);
-GXWGFifo.f32 = top;
-GXWGFifo.f32 = left;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = halfH;
-GXWGFifo.f32 = left;
-GXWGFifo.f32 = z;
+GX_WRITE_F32(top);
+GX_WRITE_F32(left);
+GX_WRITE_F32(z);
+GX_WRITE_F32(halfH);
+GX_WRITE_F32(left);
+GX_WRITE_F32(z);
 fn_8003462C(0xA8, 7, 2);
-GXWGFifo.f32 = halfH;
-GXWGFifo.f32 = left;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = halfH;
-GXWGFifo.f32 = halfW;
-GXWGFifo.f32 = z;
+GX_WRITE_F32(halfH);
+GX_WRITE_F32(left);
+GX_WRITE_F32(z);
+GX_WRITE_F32(halfH);
+GX_WRITE_F32(halfW);
+GX_WRITE_F32(z);
 fn_8003462C(0xA8, 7, 2);
-GXWGFifo.f32 = halfH;
-GXWGFifo.f32 = halfW;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = top;
-GXWGFifo.f32 = halfW;
-GXWGFifo.f32 = z;
+GX_WRITE_F32(halfH);
+GX_WRITE_F32(halfW);
+GX_WRITE_F32(z);
+GX_WRITE_F32(top);
+GX_WRITE_F32(halfW);
+GX_WRITE_F32(z);
 fn_8003462C(0xA8, 7, 2);
-GXWGFifo.f32 = top;
-GXWGFifo.f32 = halfW;
-GXWGFifo.f32 = z;
-GXWGFifo.f32 = top;
-GXWGFifo.f32 = left;
-GXWGFifo.f32 = z;
+GX_WRITE_F32(top);
+GX_WRITE_F32(halfW);
+GX_WRITE_F32(z);
+GX_WRITE_F32(top);
+GX_WRITE_F32(left);
+GX_WRITE_F32(z);
 if (lbl_801A66B4 == 5) {
 fn_1_495C8(9);
 lab_t0 = 320.0f;

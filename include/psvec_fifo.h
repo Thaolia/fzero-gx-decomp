@@ -97,39 +97,55 @@ static inline void WriteLightObjPS(const register void *src, register volatile v
 }
 
 #else
-/* Portable C: the same sequence of 32-bit writes to offset 0 of dest, the way every GX_WRITE_*
- * in dolphin/gx.h writes GXWGFifo; what such a write does is the port's GXWGFifo (platform
- * layer). GQR0 is the f32 format, so each psq_st pair is two plain f32 words, lane 0 first.
- * Every source word is read before the first write, as the kernels do. */
+#include "dolphin/gx_wgpipe.h"
+
+/* Portable C: the same sequence of 32-bit writes to offset 0 of dest. When dest is the write-gather
+ * port, each word goes to the port's GX layer through GX_WRITE_F32/U32, as every other FIFO write
+ * does; any other dest is written in memory. GQR0 is the f32 format, so each psq_st pair is two
+ * plain f32 words, lane 0 first. Every source word is read before the first write, as the
+ * kernels do. */
+static inline void fzgx_fifo_f32(volatile void *dest, f32 v) {
+    if (dest == (volatile void *)&GXWGFifo) {
+        GX_WRITE_F32(v);
+    } else {
+        *(volatile f32 *)dest = v;
+    }
+}
+
+static inline void fzgx_fifo_u32(volatile void *dest, u32 v) {
+    if (dest == (volatile void *)&GXWGFifo) {
+        GX_WRITE_U32(v);
+    } else {
+        *(volatile u32 *)dest = v;
+    }
+}
+
 static inline void WriteMTXPS4x3(const void *mtx, volatile void *dest) {
     const f32 *m = (const f32 *)mtx;
-    volatile f32 *fifo = (volatile f32 *)dest;
     f32 v[12];
     int i;
     for (i = 0; i < 12; i++) {
         v[i] = m[i];
     }
     for (i = 0; i < 12; i++) {
-        *fifo = v[i];
+        fzgx_fifo_f32(dest, v[i]);
     }
 }
 
 static inline void WriteMTXPS4x2(const void *mtx, volatile void *dest) {
     const f32 *m = (const f32 *)mtx;
-    volatile f32 *fifo = (volatile f32 *)dest;
     f32 v[8];
     int i;
     for (i = 0; i < 8; i++) {
         v[i] = m[i];
     }
     for (i = 0; i < 8; i++) {
-        *fifo = v[i];
+        fzgx_fifo_f32(dest, v[i]);
     }
 }
 
 static inline void WriteMTXPS3x3from3x4(const void *mtx, volatile void *dest) {
     const f32 *m = (const f32 *)mtx;
-    volatile f32 *fifo = (volatile f32 *)dest;
     f32 v[9];
     int r;
     for (r = 0; r < 3; r++) {
@@ -138,7 +154,7 @@ static inline void WriteMTXPS3x3from3x4(const void *mtx, volatile void *dest) {
         v[r * 3 + 2] = m[r * 4 + 2];
     }
     for (r = 0; r < 9; r++) {
-        *fifo = v[r];
+        fzgx_fifo_f32(dest, v[r]);
     }
 }
 
@@ -151,12 +167,12 @@ static inline void WriteLightObjPS(const void *src, volatile void *dest) {
     for (i = 0; i < 12; i++) {
         v[i] = f[i];
     }
-    *(volatile u32 *)dest = 0;
-    *(volatile u32 *)dest = 0;
-    *(volatile u32 *)dest = 0;
-    *(volatile u32 *)dest = color;
+    fzgx_fifo_u32(dest, 0);
+    fzgx_fifo_u32(dest, 0);
+    fzgx_fifo_u32(dest, 0);
+    fzgx_fifo_u32(dest, color);
     for (i = 0; i < 12; i++) {
-        *(volatile f32 *)dest = v[i];
+        fzgx_fifo_f32(dest, v[i]);
     }
 }
 #endif /* __MWERKS__ */
