@@ -71,6 +71,14 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   address base, on one line and keeping the order: `u32 a; uptr b; u32 c;`. It leaves alone a list
   that spans lines, follows a qualifier or `for (`, or has an initializer with parentheses or
   brackets. `ptrcast.py` and `ptrfields.py` still leave lists alone.
+- **`ptrviews.py`** retypes the u32/s32 view of a memory load whose value is cast to a pointer:
+  `(T *)*(u32 *)(p + off)` and `(T *)((u32 *)p)[i]` read through `uptr *` views, and a local
+  `u32 *p` (declared alone) whose `p[i]` is cast to a pointer becomes `uptr *p`. The offsets still
+  describe the retail layout (R2).
+- **`ptrglobals.py --arrays`** does for file-scope u32/s32 arrays, and `u32 *` pointers, what the
+  default mode does for scalars, when an element is the base of an integer cast to a pointer or
+  receives an address. Both modes take `(T *)(g + off)` as evidence, print why a global is left
+  whole with `--verbose`, and print the `fzgx headers --only` commands for generated headers.
 - **`i2p_census.py`** sorts every remaining integer-to-pointer cast by where the integer comes
   from: a field, parameter, local, global, return value, array element or constant. Use it to
   choose the next codemod.
@@ -120,21 +128,25 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `2319296`, `5f44294`, `aebfe93` | M-009 (`dolphin/vi.h`), M-007 (thread prototypes in `OSThread.h`), M-006 (`OSArena.h`) |
 | `7415447`, `951caed`, `07d8491` | M-010: every GX FIFO write goes through `GX_WRITE_*` (`dolphin/gx_wgpipe.h`) |
 | `bda6ce4` | M-008: REL entry points through `FZGX_MODULE_ENTRY` (`rel_module.h`) |
+| `4aa0942`, `65197d3` | `ptrviews.py`: 231 memory views, 20 indexed views, 46 local pointer sites |
+| `cc36288`, `5515fbc`, `3a563c0` | `ptrglobals.py --arrays` (25 arrays, 4 pointers), `(T *)(g + off)` evidence, the pending generated-header globals regenerated |
+| `52b7be4` | `ptrcast.py` drops 147 lifter round trips `(int)(void *)(int)` |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-4,102 casts, down from 4,538 at `f7b3333`, 6,474 before `ptrbases.py`):
+3,547 casts, down from 4,538 at `f7b3333`; the port's probe lists 345 LP64 sites, 248 in game
+code, down from 1,417):
 
 | Origin | Sites | What it needs |
 |---|---|---|
-| `NULL`, offset checks | 1,700 | nothing, already portable |
-| constants | 1,677 | R4: about 400 are the GX FIFO (`0xCC010000`), 188 the locked cache (`mathutilData`) |
-| memory views | 315 | `*(u32 *)(p + off)` loads a pointer from memory: data ownership (R2) |
-| array elements | 189 | arrays of addresses, typed with their data |
-| globals | 99 | arrays, or globals declared with other spellings |
-| struct fields, hand-written | 45 | 27 are the REL file format (`OSModule.h`), left on purpose |
+| constants | 1,662 | R4: about 400 are the GX FIFO (`0xCC010000`), 188 the locked cache (`mathutilData`) |
+| `NULL`, offset checks | 1,615 | nothing, already portable |
+| array elements | 72 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
+| memory views | 52 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
+| struct fields, hand-written | 43 | 27 are the REL file format (`OSModule.h`), left on purpose |
+| globals | 27 | `lbl_801A6410` (18 spellings of the heap table), `lbl_3_bss_20850`: TU truth |
 | locals | 25 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
 | calls | 24 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
-| parameters | 16 | prototypes that spell the parameter as another integer or a float |
+| parameters | 15 | prototypes that spell the parameter as another integer or a float |
 | struct fields, generated headers | 12 | the three blocks below |
 
 **Pending:**
