@@ -6350,7 +6350,7 @@ void fn_1_14083C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, f32 arg5, f32
 /* fzgx:end fn_1_14083C */
 
 /* fzgx:begin fn_1_140EE8 */
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 
 typedef struct {

@@ -888,7 +888,7 @@ extern char *strcpy(char *dst, const char *src);
 extern s32 fn_1_465D0(char *path, s32 arg1);
 
 /* fzgx:begin fn_1_9A1E8 */
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 
 
@@ -1048,7 +1048,7 @@ void fn_1_9A1E8(void)
 /* fzgx:end fn_1_9A1E8 */
 
 /* fzgx:begin fn_1_9A508 */
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 
 
@@ -1267,7 +1267,7 @@ void fn_1_9A578(void) {
 /* fzgx:end fn_1_9A578 */
 
 /* fzgx:begin fn_1_9A5CC */
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 
 #pragma section code_type ".fzgxpool"
@@ -1377,7 +1377,7 @@ void fn_1_9A5CC(void) {
 /* fzgx:end fn_1_9A5CC */
 
 /* fzgx:begin fn_1_9A770 */
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 
 typedef void (*fn_1_9A770_callback)(void);
@@ -1925,7 +1925,7 @@ typedef struct {
 
 /* end game/main_rel/burner_types.h */
 
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 /* game/main_rel/burner_types.h: inlined above */
 

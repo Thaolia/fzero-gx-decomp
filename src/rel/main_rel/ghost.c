@@ -4718,8 +4718,9 @@ extern void fn_1_56000(u8,u8,u8);
 extern void fn_1_5621C(f32,f32,f32,f32);
 extern void fn_1_56298(f32,f32,f32,f32);
 extern void fn_1_681C(u32,u32 *);
-extern void fn_1_875B4(void *,void *,void *,f32);
-extern void fn_1_875EC(void *,void *,void *,f32);
+/* car.c takes s8; retail passes the (s8) value without a second extsb, as an s32 prototype does */
+extern void fn_1_875B4(void *,void *,s32,f32);
+extern void fn_1_875EC(void *,void *,s32,f32);
 extern void fn_1_87610(void *,void *);
 extern void fn_80072558(void);
 extern void fn_80074A60(u32,u32);
@@ -4815,7 +4816,7 @@ void fn_1_EE530(void) {
  v11=*(u32 *)v8;
  fn_1_87610((void *)v11,(void *)v11);
  v11=*(u32 *)v8;
- fn_1_875B4((void *)v11,(void *)v11,(void *)(s8)*(s16 *)(v11+954),lbl_1_rodata_6D00);
+ fn_1_875B4((void *)v11,(void *)v11,(s8)*(s16 *)(v11+954),lbl_1_rodata_6D00);
  lbl_8006DC20();
  }}
  v12=lbl_1_rodata_6B60; fn_1_5621C(v12,v12,v12,v12);
@@ -4856,7 +4857,7 @@ void fn_1_EE530(void) {
  v11=*(u32 *)v8;
  fn_1_87610((void *)v11,(void *)v11);
  v11=*(u32 *)v8;
- fn_1_875EC((void *)v11,(void *)v11,(void *)(s8)*(s16 *)(v11+954),v33);
+ fn_1_875EC((void *)v11,(void *)v11,(s8)*(s16 *)(v11+954),v33);
  lbl_8006DC20();
  }}
  fn_80074A6C();

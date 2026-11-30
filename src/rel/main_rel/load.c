@@ -1305,7 +1305,7 @@ void fn_1_469BC(void) {
     u32 *entry;
     int i;
 
-    base = lbl_1_bss_384C0;
+    base = (u32 *)&lbl_1_bss_384C0;
     entry = base + 6;
     for (i = 0; i < 0x400;) {
         if (entry[0] == ((u32)1 << 31)) {

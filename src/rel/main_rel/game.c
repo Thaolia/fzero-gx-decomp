@@ -4998,7 +4998,7 @@ extern void fn_1_5124(u32, u32);
 extern void fn_1_5370(u32 arg0, u32 arg1);
 extern void fn_1_545B8(void);
 extern void fn_1_556B8(void *);
-extern void fn_1_55A84(void (*callback)(void), void *arg0, s32 arg1, s32 arg2);
+extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 extern void fn_1_55FF0(f32);
 extern void fn_1_56018(s32);
 extern void fn_1_560F0(s32, u32);
