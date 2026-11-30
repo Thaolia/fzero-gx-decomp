@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSArena.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_lig.h"
 
@@ -132,8 +133,6 @@ f64 f64;
 /* GX write-gather FIFO: hardware register, every store must reach it. */
 volatile PPCWGPipe GXWGFifo : FZGX_ADDR_GXFIFO;
 extern s32 *fn_8000961C(s32);
-extern void *OSGetArenaLo(void);
-extern u32 OSGetArenaHi(void);
 extern void fn_80074918(u8, s32, u8);
 extern void fn_80074788(u32);
 extern void fn_80074660(u32);
@@ -163,7 +162,7 @@ static inline void VERT(f32 x, f32 y, f32 z) { (GXWGFifo.f32 = (f32)(x)) ; (GXWG
 void fn_1_D5FA8(s32 heap, HeapView *pos, f32 width, f32 height) {
 HeapBlock *head;
 uptr lo;
-u32 hi;
+uptr hi;
 HeapBlock *block;
 u32 index;
 HeapBlock *scan;
@@ -172,7 +171,7 @@ f32 start, end;
 f32 depth;
 head = (HeapBlock *)fn_8000961C(heap);
 lo = (uptr)OSGetArenaLo();
-hi = OSGetArenaHi();
+hi = (uptr)OSGetArenaHi();
 fn_80074918(0, 7, 0);
 fn_80074788(1);
 fn_80074660(0);

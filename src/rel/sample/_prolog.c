@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSArena.h"
 
 /* the key string lives in .rodata, so the file builds its literals read-only */
 #pragma readonly_strings on
@@ -10,12 +11,8 @@ struct PrologFile { u8 pad[0x34]; u32 length; u32 callback; };
 struct PrologModule { u8 pad[0x20]; u32 size; u8 pad24[0x10]; u32 entry; u8 pad38[0x10]; u32 offset; };
 extern int DVDOpen(const char *, struct PrologFile *);
 extern int DVDClose(struct PrologFile *);
-extern void *OSAllocFromArenaHi(u32,u32);
 extern u32 fn_80006354(struct PrologFile *,void *,u32,u32);
 extern u32 sample_lz_decode(void *,void *);
-extern void *OSGetArenaLo(void);
-extern void OSSetArenaLo(void *);
-extern struct PrologModule *OSAllocFromArenaLo(u32,u32);
 extern u32 OSLinkFixed(struct PrologModule *,void *);
 static inline u32 next_key(u64 state) {
     return (u64)state * 0x180A9B36BB94ULL + 0xCD8F3;

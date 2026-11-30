@@ -1,11 +1,9 @@
 #include "types.h"
+#include "dolphin/os/OSArena.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/hw_regs.h"
 
 extern struct ArenaData lbl_1_data_8;
-extern u32 OSGetArenaLo(void);
-extern u32 OSGetArenaHi(void);
-extern void OSSetArenaLo(u32 arena_lo);
 extern u16 lbl_1_bss_990[28];
 extern u8 lbl_1_bss_D78;
 extern u8 lbl_1_bss_DA6;
@@ -467,16 +465,16 @@ struct ArenaData {
 };
 
 void fn_1_668(void) {
-    u32 arena_lo;
-    u32 aligned_lo;
+    uptr arena_lo;
+    uptr aligned_lo;
 
-    arena_lo = OSGetArenaLo();
+    arena_lo = (uptr)OSGetArenaLo();
     OSGetArenaHi();
     *lbl_1_data_8.arena_lo = arena_lo;
     aligned_lo = (arena_lo + lbl_1_data_8.arena_lo_size + 0x1f) & ~0x1f;
     *lbl_1_data_8.aligned_lo = aligned_lo;
     aligned_lo = (aligned_lo + lbl_1_data_8.aligned_lo_size + 0x1f) & ~0x1f;
-    OSSetArenaLo(aligned_lo);
+    OSSetArenaLo((void *)aligned_lo);
 }
 /* fzgx:end fn_1_668 */
 
@@ -569,11 +567,9 @@ struct fn_1_814_Arg0 {
     u8 unk_1;
 };
 
-extern u32 OSGetArenaHi(void);
 extern u32 fn_1_15B970(u32);
 extern void fn_80006E10(void *);
 extern u8 lbl_1_data_0[];
-extern void OSSetArenaHi(u32);
 extern s32 fn_1_45730(void *, void *);
 extern u32 fn_1_45850(void *);
 extern void fn_1_458A0(void *, u32, u32, u32);
@@ -629,9 +625,9 @@ static void fzgx_string_layout(void) {
 void fn_1_814(struct fn_1_814_Arg0 *arg0) {
     u32 v2;
     u32 unk_4;
-    u32 v3;
+    uptr v3;
     struct { u32 a[24]; } loc_8;
-    u32 t3;
+    uptr t3;
     struct fn_1_814_Arg0 *v0;
     struct fn_1_814_Arg0 *w;
 
@@ -647,11 +643,11 @@ void fn_1_814(struct fn_1_814_Arg0 *arg0) {
         v2 = fn_1_45B2C(&loc_8);
         unk_4 = v2 + 0x1f;
         v2 = unk_4 & ~0x1F;
-        t3 = OSGetArenaHi();
+        t3 = (uptr)OSGetArenaHi();
         v3 = t3 - v2;
         fn_1_458A0(&loc_8, v3, v2, 0);
         fn_1_45850(&loc_8);
-        OSSetArenaHi(v3);
+        OSSetArenaHi((void *)v3);
     }
     fn_1_15B970(v3);
     fn_80006E10(((u8 *)".."));
@@ -711,7 +707,6 @@ void fn_1_958(void) {
 /* fzgx:end fn_1_958 */
 
 /* fzgx:begin fn_1_95C */
-extern void OSSetArenaHi(u32 arena_hi);
 extern u32 fn_1_12B88(char *path, u8 *dest, u8 *work);
 extern void fn_800074C4(u32 mapped, u8 *data, u32 size, u32 arg3, u32 arg4, u32 arg5);
 extern void fn_800075AC(u8 *data, u32 size, u32 arg2);
@@ -757,9 +752,9 @@ void fn_1_95C(void) {
     path[10] = 0;
 
     size = fn_1_15C35C(60, 400, 0, 576); /* 0x6000 */
-    data = (u8 *)((OSGetArenaHi() - size) & ~0xFFF);
+    data = (u8 *)(((uptr)OSGetArenaHi() - size) & ~0xFFF);
     if (fn_1_12B88(path, data, data - 0x2000) != 0) {
-        OSSetArenaHi((uptr)data);
+        OSSetArenaHi(data);
         fn_80008BEC(path, 0, 12);
         /* 0x23800000, 0x6000 */
         fn_800074C4(fn_1_15C35C(224, 0x280000, 0xFF953892, 0x153892), data, fn_1_15C35C(60, 400, 0, 576), 0, 0, 3);

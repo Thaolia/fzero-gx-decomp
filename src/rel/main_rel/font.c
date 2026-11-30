@@ -3,6 +3,7 @@
  * fn_1_4C16C fuse multiply-adds that retail does not have (57, 646, 36, 36 and 709 words off), and no
  * function of the TU needs it on. sprite.c shows the same (fn_1_530C8, fn_1_539CC). */
 #include "types.h"
+#include "dolphin/os/OSArena.h"
 #include "dolphin/types.h"
 #define lbl_1_bss_4B9CC globals_h_lbl_1_bss_4B9CC
 #include "rel/main_rel/globals.h"
@@ -280,12 +281,8 @@ extern void ARQPostRequest(ARQRequest *, u32, u32, u32, void *, u32, u32, ARQCal
 extern void DCFlushRange(void *, u32);
 extern void DCInvalidateRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-extern uptr OSAllocFromArenaHi(u32, u32);
-extern u32 OSAllocFromArenaLo(u32, u32);
-extern u32 OSGetArenaHi(void);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
-extern void OSSetArenaHi(u32);
 extern int __abs(int);
 extern const FontPacket lbl_1_rodata_26F8;
 extern u32 fn_1_45D0(void *, void *, char *, int);
@@ -414,7 +411,7 @@ void fn_1_53B14(FontColor *color, f32 a, f32 b, f32 c, f32 d, f32 e);
 /* TU A .bss (tentative definitions: MWCC places them in first-access order) */
 s32 lbl_1_bss_3E058 = 0;
 f32 lbl_1_bss_3E05C = 0.0f;
-u32 lbl_1_bss_3E060[0x56B];
+uptr lbl_1_bss_3E060[0x56B];
 s32 lbl_1_bss_3F60C[0x56B];
 s32 lbl_1_bss_40BB8;
 s32 lbl_1_bss_40BBC[0x2C];
@@ -750,7 +747,7 @@ int fn_1_48A0C(int ch, s32 idx, FontInfo *font, int noLoad) {
     }
 
     if (noLoad) {
-        lbl_1_bss_3E060[tex] = OSAllocFromArenaLo(font->tex_size, 0x20);
+        lbl_1_bss_3E060[tex] = (uptr)OSAllocFromArenaLo(font->tex_size, 0x20);
     } else {
         lbl_1_bss_3E060[tex] = fn_1_45D0((void *)lbl_801A6410, (void *)font->tex_size, "font.c", 0x14E);
     }
@@ -2490,7 +2487,7 @@ void fn_1_4B8DC(void)
     u32 size;
     char *src = "./font/fnt_asc_24x24.bin";
     MsgData msg;
-    u32 arenaHi;
+    void *arenaHi;
     void *p;
     u32 q;
     s32 flag;
@@ -2505,7 +2502,7 @@ void fn_1_4B8DC(void)
     }
 
     size = (fn_80006DE8(&msg) + 0x1F) & ~0x1F;
-    p = (void *)OSAllocFromArenaHi(size, 0x20);
+    p = OSAllocFromArenaHi(size, 0x20);
     fn_80006D1C(&msg, p, size, 0);
     flag = 1;
     q = fn_8002071C();

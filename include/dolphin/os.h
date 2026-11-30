@@ -13,7 +13,7 @@
 #include <dolphin/os/OSReset.h>
 
 
-void* OSGetArenaHi(void);
+#include <dolphin/os/OSArena.h>
 
 void OSClearContext(register OSContext *context);
 void OSClearStack(u8 val);
