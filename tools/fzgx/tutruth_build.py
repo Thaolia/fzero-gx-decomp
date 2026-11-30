@@ -4,12 +4,15 @@ from __future__ import annotations
 import shlex
 import subprocess
 from pathlib import Path
+import re
 from collections import defaultdict
 
 from consolidate import objsig
 
 from . import poolfix
 from .project import ROOT, VERSIONS, load_json_retry, unit_matches
+
+_AT = re.compile(r'@\d+')
 
 
 def link_signature(path: Path, preserve=()) -> tuple:
@@ -41,6 +44,8 @@ def renumber(pool, before, after):
     _, old_local = objsig.canon(before)
     _, new_local = objsig.canon(after)
     result = {}
+    unanchored = []
+    shifts = set()
     for old, target in pool.items():
         new = old
         if old in old_local and uses[old]:
@@ -48,7 +53,20 @@ def renumber(pool, before, after):
             if len(choices) != 1:
                 return None
             new = next(iter(choices))
+            if _AT.fullmatch(old) and _AT.fullmatch(new):
+                shifts.add(int(new[1:]) - int(old[1:]))
+        elif _AT.fullmatch(old) and old in old_local:
+            unanchored.append((old, target))
+            continue
         if new in result:
+            return None
+        result[new] = target
+    # A literal no relocation reaches moves with the anchored ones: an include that defines
+    # literals (psvec.h: 18) renumbers every later @N by the same amount.
+    shift = next(iter(shifts)) if len(shifts) == 1 else 0
+    for old, target in unanchored:
+        new = f'@{int(old[1:]) + shift}'
+        if new in result or new not in new_local:
             return None
         result[new] = target
     return result
