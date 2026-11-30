@@ -19,15 +19,13 @@ typedef struct {
     u32 unk_118;
 } SoundTarget;
 
-typedef struct {
-    u8 pad_0[0x49c];
-    SoundTarget *unk_49C;
-} SoundCar;
-
+/* the racer object fn_1_86254 returns */
 typedef struct {
     u8 pad_0[0x475];
     s8 active;
-} fn_1_6BC0_CameraObject;
+    u8 pad_476[0x49C - 0x476];
+    SoundTarget *unk_49C;
+} CameraRacer;
 
 typedef struct {
     f32 x, y, z;
@@ -39,20 +37,33 @@ typedef struct {
     u8 pad_7[0x14b1];
 } RaceInfo;
 
+/* one of the four 0x14-byte sound slots of lbl_1_bss_6F1E4 */
 typedef struct {
-    u8 pad_0[0x475];
-    s8 active;
-} fn_1_6BC0_2_CameraObject;
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2;
+    u8 pad_3;
+    u8 unk_4;
+    u8 unk_5;
+    u8 unk_6;
+    u8 pad_7;
+    u16 unk_8;
+    u8 unk_A;
+    u8 pad_B;
+    f32 unk_C;
+    f32 unk_10;
+} SoundSlot;
+
 extern void fn_1_BD54(void);
 extern void fn_1_B870(void);
 extern u8* camera_get_extended_state_storage();
-extern void lbl_8006DBAC();
+extern void lbl_8006DBAC(void *);
 extern void fn_8006F038(void *, void *, s16);
 extern void lbl_8006DCDC(void);
 extern s16 fn_1_6B48(s32 index);
 extern u32 fn_1_6D2C(u32 index);
 extern s32 lbl_1_bss_F78;
-extern void fn_1_A2DF4(s32 arg0, void *arg1, s32 arg2);
+extern void fn_1_A2DF4(s32 arg0, u32 arg1, s32 arg2);
 extern s8 fn_1_86624();
 extern u8 fn_1_86634(int index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
@@ -63,37 +74,26 @@ extern s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const char *msg, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
 extern s32 fn_1_6514(s32 value);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 extern u32 lbl_8006DD14(u32, void *);
 extern s16 fn_1_3F0C8(void);
 extern void fn_1_862D4(s32, Vec *);
 extern s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index);
 extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
-extern u32 fn_1_864E8(int index);
+extern u32 fn_1_864E8(s32 index);
 extern u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol);
 extern f32 fn_1_86544(s32 index);
-extern u32 fn_1_3FC48(void);
+extern s32 fn_1_3FC48(void);
 extern void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine);
-extern void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3);
+extern void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u8 arg3);
 extern void fn_1_A3654(void *player, u32 id);
 extern void fn_1_A358C(s32 arg0);
-extern u32 fn_1_86514(int index);
-extern f32 fn_1_8652C(int index);
+extern u32 fn_1_86514(s32 index);
+extern f32 fn_1_8652C(s32 index);
 extern void fn_1_A2D84(u32 arg0);
-extern fn_1_6BC0_2_CameraObject *fn_1_86254(s32 index);
+extern CameraRacer *fn_1_86254(s32 index);
 extern void fn_1_A4BC8(u32, u8, SoundTarget *);
 extern void fn_1_3EF14(void *arg1);
 extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
@@ -107,7 +107,6 @@ extern const f32 lbl_1_rodata_1AC;
 extern const f32 lbl_1_rodata_1E8;
 extern const f32 lbl_1_rodata_1EC;
 extern const f32 lbl_1_rodata_1F0;
-extern const f32 lbl_1_rodata_1F4;
 extern const f32 lbl_1_rodata_1F8;
 extern const f32 lbl_1_rodata_1FC;
 extern u32 lbl_1_bss_7ADE8[40];
@@ -223,53 +222,7 @@ s32 fn_1_6514(s32 value) {
 }
 /* fzgx:end fn_1_6514 */
 
-/* fzgx:begin camera_get_flags noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/camera.h"
-
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
-extern s32 lbl_1_bss_F78;
-extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
-extern f32 lbl_1_rodata_188;
-extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
-extern void fn_1_8A0C(s16 index);
-extern void fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
-
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
-
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
-extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern u32 fn_1_46B4(u32, u32, void *, u32);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
-
+/* fzgx:begin camera_get_flags */
 u32 camera_get_flags(void) {
     // Reports the active camera object's top-bit flag, or zero when no object is active.
     if (lbl_1_bss_F68 != 0) {
@@ -280,12 +233,10 @@ u32 camera_get_flags(void) {
 }
 /* fzgx:end camera_get_flags */
 
-/* fzgx:begin camera_update noprologue */
-__typeof__(lbl_1_bss_F68) camera_get_state_object(void);
-
+/* fzgx:begin camera_update */
 // Dispatches to the camera update routine selected by the returned camera state.
 void camera_update(void) {
-    __typeof__(lbl_1_bss_F68) state = camera_get_state_object();
+    CameraState *state = camera_get_state_object();
 
     if (((state->unk_0 >> 30) & 1) != 0) {
         fn_1_BD54();
@@ -295,12 +246,11 @@ void camera_update(void) {
 }
 /* fzgx:end camera_update */
 
-/* fzgx:begin camera_update_state noprologue */
+/* fzgx:begin camera_update_state */
 // Updates the camera state through the active or standard camera path.
-void camera_update_state(__typeof__(lbl_1_bss_F68) state) {
+void camera_update_state(Obj_1_bss_F68_Target *state) {
     if ((state->unk_0 >> 30) & 1) {
-        camera_get_extended_state_storage(state);
-        lbl_8006DBAC();
+        lbl_8006DBAC(camera_get_extended_state_storage());
     } else {
         fn_8006F038(&state->unk_4, &state->unk_4 + 6,
                      *((s16 *)&state->unk_4 + 14));
@@ -371,55 +321,7 @@ s32 fn_1_66B8(void *arg0, f32 arg1) {
 }
 /* fzgx:end fn_1_66B8 */
 
-/* fzgx:begin fn_1_681C noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/camera.h"
-
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
-extern s32 lbl_1_bss_F78;
-extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
-extern f32 lbl_1_rodata_188;
-extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
-extern void fn_1_8A0C(s16 index);
-extern void fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
-
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
-
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
-extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern u32 fn_1_46B4(u32, u32, void *, u32);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
-
-#include "types.h"
-
+/* fzgx:begin fn_1_681C */
 struct fn_1_681C_Copy12 {
     u32 unk_0;
     u32 unk_4;
@@ -470,9 +372,7 @@ void fn_1_681C(u32 index, u32 *output) {
 #pragma peephole reset
 /* fzgx:end fn_1_681C */
 
-/* fzgx:begin fn_1_6898 noprologue */
-#include "types.h"
-
+/* fzgx:begin fn_1_6898 */
 struct fn_1_6898_Copy12 {
     u32 unk_0;
     u32 unk_4;
@@ -523,9 +423,7 @@ void fn_1_6898(u32 index, u32 *output) {
 #pragma peephole reset
 /* fzgx:end fn_1_6898 */
 
-/* fzgx:begin fn_1_6914 noprologue */
-#include "types.h"
-
+/* fzgx:begin fn_1_6914 */
 struct fn_1_6914_Copy12 {
     u32 unk_0;
     u32 unk_4;
@@ -576,9 +474,7 @@ void fn_1_6914(u32 index, u32 *output) {
 #pragma peephole reset
 /* fzgx:end fn_1_6914 */
 
-/* fzgx:begin fn_1_6990 noprologue */
-#include "types.h"
-
+/* fzgx:begin fn_1_6990 */
 struct fn_1_6990_Copy12 {
     u32 unk_0;
     u32 unk_4;
@@ -629,19 +525,11 @@ void fn_1_6990(u32 index, u32 *output) {
 #pragma peephole reset
 /* fzgx:end fn_1_6990 */
 
-/* fzgx:begin fn_1_6A0C noprologue */
-typedef struct {
-    Obj_1_bss_F68_Target *state;
-    u8 *table;
-    u8 *result;
-} Globals;
-
-extern u32 lbl_8006DD14(u32, void *);
-
+/* fzgx:begin fn_1_6A0C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-u8 *fzgx_obj_game_camera_entries;
-u8 *fzgx_obj_live_camera;
+GameCameraEntry *fzgx_obj_game_camera_entries;
+LiveCamera *fzgx_obj_live_camera;
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -659,18 +547,17 @@ static void fn_1_6A0C_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 void fn_1_6A0C(u32 value, void *output) {
-    
     u8 *ptr;
 
     if (fzgx_obj_lbl_1_bss_F68 != 0) {
         switch ((s8)fzgx_obj_lbl_1_bss_F68->unk_48) {
         case 9:
         case 10:
-            ptr = fzgx_obj_live_camera + 0x7c;
+            ptr = (u8 *)fzgx_obj_live_camera + 0x7c;
             lbl_8006DD14((uptr)ptr, output);
             break;
         default:
-            ptr = fzgx_obj_game_camera_entries + (value & 0xff) * 0x1fc + 0x34;
+            ptr = (u8 *)fzgx_obj_game_camera_entries + (value & 0xff) * 0x1fc + 0x34;
             lbl_8006DD14((uptr)ptr, output);
             break;
         }
@@ -678,21 +565,22 @@ void fn_1_6A0C(u32 value, void *output) {
 }
 /* fzgx:end fn_1_6A0C */
 
-/* fzgx:begin camera_get_mode noprologue */
+/* fzgx:begin camera_get_mode */
 // Return the normalized camera status, treating inactive states as zero.
 s16 camera_get_mode(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
+    u32 index;
     s16 value;
 
     if (state == 0) {
-        value = 0;
+        index = 0;
     } else if ((state->unk_0 & ((s32)1 << 31)) != 0) {
-        value = 0;
+        index = 0;
     } else {
-        value = state->unk_4A;
+        index = state->unk_4A;
     }
 
-    value = fn_1_6B48(value);
+    value = fn_1_6B48(index);
     if (value == 0xff) {
         value = -1;
     }
@@ -701,7 +589,7 @@ s16 camera_get_mode(void) {
 }
 /* fzgx:end camera_get_mode */
 
-/* fzgx:begin camera_get_output noprologue */
+/* fzgx:begin camera_get_output */
 s16 camera_get_output(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
     u32 result;
@@ -726,34 +614,10 @@ s16 camera_get_output(void) {
 /* fzgx:end camera_get_output */
 
 /* fzgx:begin fn_1_6B48 */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x44];
-    u8 unk_48;
-} fn_1_6B48_CameraState;
-
-typedef struct {
-    u8 pad_0[0x6];
-    s16 value;
-} fn_1_6B48_CameraValue;
-
-typedef struct {
-    u8 pad_0[0x2];
-    s16 value;
-    u8 pad_4[0x1f8];
-} fn_1_6B48_CameraEntry;
-
-typedef struct {
-    fn_1_6B48_CameraState *state;
-    fn_1_6B48_CameraEntry *entries;
-    fn_1_6B48_CameraValue *value;
-} CameraGlobals;
-
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-fn_1_6B48_CameraState *fzgx_obj_lbl_1_bss_F68;
-fn_1_6B48_CameraEntry *fzgx_obj_game_camera_entries;
-fn_1_6B48_CameraValue *fzgx_obj_live_camera;
+Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
+GameCameraEntry *fzgx_obj_game_camera_entries;
+LiveCamera *fzgx_obj_live_camera;
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -771,9 +635,8 @@ static void fn_1_6B48_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 s16 fn_1_6B48(s32 index) {
-    fn_1_6B48_CameraState * state;
-{
-    
+    Obj_1_bss_F68_Target *state;
+
     state = fzgx_obj_lbl_1_bss_F68;
 
     if (state == 0) {
@@ -787,12 +650,11 @@ s16 fn_1_6B48(s32 index) {
     switch ((s8)state->unk_48) {
     case 9:
     case 10:
-        return fzgx_obj_live_camera->value;
+        return fzgx_obj_live_camera->unk_6;
     case 11:
         return -1;
     default:
-        return (fzgx_obj_game_camera_entries)[index].value;
-}
+        return fzgx_obj_game_camera_entries[index].unk_2;
     }
 }
 /* fzgx:end fn_1_6B48 */
@@ -867,16 +729,10 @@ void camera_forward_status(void) {
 /* fzgx:end camera_forward_status */
 
 /* fzgx:begin fn_1_6D2C */
-typedef struct {
-    Obj_1_bss_F68_Target *unk_0;
-    u32 unk_4;
-    u32 unk_8;
-} F68State;
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-u32 fzgx_obj_game_camera_entries;
-u32 fzgx_obj_live_camera;
+GameCameraEntry *fzgx_obj_game_camera_entries;
+LiveCamera *fzgx_obj_live_camera;
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -895,7 +751,6 @@ static void fn_1_6D2C_fzgx_bss_layout(void) {
 
 #pragma opt_dead_assignments off
 u32 fn_1_6D2C(u32 index) {
-    
     Obj_1_bss_F68_Target *obj;
     u8 *row;
     s8 mode;
@@ -914,18 +769,13 @@ u32 fn_1_6D2C(u32 index) {
     mode = obj->unk_48;
 
     switch (mode) {
-case 9: case 10: {
-
-        return *(u32 *)(fzgx_obj_live_camera + 0xC);
-    
-} break;
-default: {
-
+    case 9:
+    case 10:
+        return *(u32 *)((u8 *)fzgx_obj_live_camera + 0xC);
+    default:
         row = (u8 *)fzgx_obj_game_camera_entries + index * 0x1FC;
-        return ((row)[4]);
-    
-} break;
-}
+        return row[4];
+    }
 }
 #pragma opt_dead_assignments reset
 /* fzgx:end fn_1_6D2C */
@@ -1076,8 +926,8 @@ typedef struct {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-u8 *fzgx_obj_game_camera_entries;
-u8 *fzgx_obj_live_camera;
+GameCameraEntry *fzgx_obj_game_camera_entries;
+LiveCamera *fzgx_obj_live_camera;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_707C_fzgx_bss_layout(void) {
@@ -1147,12 +997,12 @@ void fn_1_715C(u8 index, s16 value) {
     if (game_camera_entries[index].unk_A8 == 0 && index < 4) {
         if (value == 0) {
             if (lbl_1_bss_F78 == 0) {
-                fn_1_A2DF4(index, (void *)(u32)(0xa5000000), 8);
+                fn_1_A2DF4(index, 0xa5000000, 8);
                 lbl_1_bss_F78 = 1;
             }
         } else if (game_camera_entries[index].unk_A4 == 0 &&
                    lbl_1_bss_F78 != 0) {
-            fn_1_A2DF4(index, (void *)(u32)(0xa5000000),
+            fn_1_A2DF4(index, 0xa5000000,
                        (&lbl_1_bss_6F1E4.unk_8)[index * 10]);
             lbl_1_bss_F78 = 0;
         }
@@ -1224,108 +1074,14 @@ void fn_1_727C(void) {
 }
 /* fzgx:end fn_1_727C */
 
-/* fzgx:begin fn_1_739C noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "dolphin/os/OSFastCast.h"
-
-typedef struct {
-    f32 x, y, z;
-} Vec;
-
-typedef struct {
-    u8 pad_0[0x2];
-    s16 unk_2;
-    u8 pad_4[0x1f8];
-} CameraEntry;
-
-typedef struct {
-    u8 pad_0[0x6];
-    s16 unk_6;
-} CameraValue;
-
-typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2;
-    u8 pad_3;
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6;
-    u8 pad_7;
-    u16 unk_8;
-    u8 unk_A;
-    u8 pad_B;
-    f32 unk_C;
-    f32 unk_10;
-} SoundSlot;
-
-typedef struct {
-    u8 pad_0[0x68];
-    f32 unk_68;
-    u8 pad_6C[0x10];
-    u32 unk_7C;
-    u8 pad_80[0x98];
-    u32 unk_118;
-} SoundTarget;
-
-typedef struct {
-    u8 pad_0[0x49c];
-    SoundTarget *unk_49C;
-} SoundCar;
-
-typedef struct {
-    u8 pad_0[0x6];
-    u8 unk_6;
-    u8 pad_7[0x14b1];
-} RaceInfo;
-
-extern s16 fn_1_3F0C8(void);
-extern void fn_1_862D4(s32, Vec *);
-extern int camera_compare_values(const void *, const void *);
-extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
-extern u32 fn_1_864E8(s32);
-extern u8 fn_1_A3D5C(u32, s8 *, s8 *, u8 *);
-extern f32 fn_1_86544(s32);
-extern s32 fn_1_3FC48(void);
-extern void fn_1_A47F4(s32, u8, u8, s8 *, s8 *);
-extern void fn_1_A4268(u32, u32, u8, u8);
-extern void fn_1_A3654(u32, u32);
-extern void fn_1_A358C(s32);
-extern void fn_1_A2DF4(s32, u32, s32);
-extern u32 fn_1_86514(s32);
-extern f32 fn_1_8652C(s32);
-extern void fn_1_A2D84(u32);
-extern SoundCar *fn_1_86254(s32);
-extern void fn_1_A4BC8(u32, u8, SoundTarget *);
-extern void fn_1_3EF14(RaceInfo *);
-extern void fn_80067344(u32, u32, u32, u32);
-
-extern u32 lbl_801A66C8[2];
-extern SoundSlot lbl_1_bss_6F1E4[4];
-extern s8 lbl_1_bss_6F2C4;
-extern u32 lbl_1_bss_6F2C8[4];
-extern u8 lbl_1_bss_6F520[4];
-extern f32 lbl_1_bss_6F524[];
-extern u8 lbl_1_bss_6F59C[];
-extern f32 lbl_1_data_35C8[];
-
-extern const f32 lbl_1_rodata_194;
-extern const f32 lbl_1_rodata_1AC;
-extern const f32 lbl_1_rodata_1E8;
-extern const f32 lbl_1_rodata_1EC;
-extern const f32 lbl_1_rodata_1F0;
-extern const f32 lbl_1_rodata_1F4;
-extern const f32 lbl_1_rodata_1F8;
-extern const f32 lbl_1_rodata_1FC;
-
+/* fzgx:begin fn_1_739C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-CameraEntry *fzgx_obj_game_camera_entries;
-CameraValue *fzgx_obj_live_camera;
+GameCameraEntry *fzgx_obj_game_camera_entries;
+LiveCamera *fzgx_obj_live_camera;
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_739C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fzgx_obj_lbl_1_bss_F68;
     s = *(u8 *)&fzgx_obj_game_camera_entries;
@@ -1334,7 +1090,9 @@ static void fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 
-static inline s16 camera_get_id(s32 index) {
+#define fn_1_739C_SLOTS ((SoundSlot *)&lbl_1_bss_6F1E4)
+
+static inline s16 fn_1_739C_camera_get_id(s32 index) {
     Obj_1_bss_F68_Target *state = fzgx_obj_lbl_1_bss_F68;
 
     if (state == 0) {
@@ -1354,7 +1112,7 @@ static inline s16 camera_get_id(s32 index) {
     }
 }
 
-static inline u32 camera_get_index(void) {
+static inline u32 fn_1_739C_camera_get_index(void) {
     Obj_1_bss_F68_Target *state = fzgx_obj_lbl_1_bss_F68;
     u32 status;
 
@@ -1368,8 +1126,8 @@ static inline u32 camera_get_index(void) {
     return status;
 }
 
-static inline s16 camera_get_mode(void) {
-    s16 value = camera_get_id(camera_get_index());
+static inline s16 fn_1_739C_camera_get_mode(void) {
+    s16 value = fn_1_739C_camera_get_id(fn_1_739C_camera_get_index());
 
     if (value == 0xff) {
         value = -1;
@@ -1377,7 +1135,7 @@ static inline s16 camera_get_mode(void) {
     return value;
 }
 
-static inline u32 camera_get_count(void) {
+static inline u32 fn_1_739C_camera_get_count(void) {
     Obj_1_bss_F68_Target *state = fzgx_obj_lbl_1_bss_F68;
     s32 kind;
 
@@ -1394,7 +1152,7 @@ static inline u32 camera_get_count(void) {
     return state->unk_49;
 }
 
-static inline f32 dist_sq(Vec *a, Vec *b) {
+static inline f32 fn_1_739C_dist_sq(Vec *a, Vec *b) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -1411,7 +1169,7 @@ static inline f32 dist_sq(Vec *a, Vec *b) {
     return dx;
 }
 
-static inline f32 CLAMP(f32 x, f32 lo, f32 hi) {
+static inline f32 fn_1_739C_CLAMP(f32 x, f32 lo, f32 hi) {
     if (x < lo) {
         return lo;
     }
@@ -1460,11 +1218,11 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         return;
     }
 
-    id = camera_get_mode();
+    id = fn_1_739C_camera_get_mode();
     for (kk = 0; kk < 4; kk++) {
-        prev[kk] = lbl_1_bss_6F1E4[kk].unk_1;
+        prev[kk] = fn_1_739C_SLOTS[kk].unk_1;
     }
-    numCams = camera_get_count();
+    numCams = fn_1_739C_camera_get_count();
     me = fzgx_obj_lbl_1_bss_F68->unk_4A;
     if (max > count) {
         max = count;
@@ -1473,9 +1231,9 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
     for (i = 0; i < count; i++) {
         lbl_1_bss_6F59C[i] = i;
         fn_1_862D4(i, &p);
-        lbl_1_bss_6F524[i] = dist_sq(&p, pos);
+        (&lbl_1_bss_6F524.unk_0)[i] = fn_1_739C_dist_sq(&p, pos);
     }
-    qsort(lbl_1_bss_6F59C, count, 1, camera_compare_values);
+    qsort(lbl_1_bss_6F59C, count, 1, (int (*)(const void *, const void *))camera_compare_values);
 
     if (max > 4) {
         lbl_1_bss_6F2C4 = 4;
@@ -1527,7 +1285,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
     for (j = 0; j < count; j++) {
         if (id == lbl_1_bss_6F59C[j]) {
             flags = fn_1_864E8(id);
-            level = fn_1_A3D5C(id, &pan, &span, &fade);
+            level = fn_1_A3D5C((void *)(uptr)id, &pan, &span, &fade);
             speed = fn_1_86544(id);
             if (mode == 0x28 && fn_1_3FC48() == 0) {
                 if (numCams == 1) {
@@ -1539,32 +1297,32 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 }
             }
             speed *= lbl_1_rodata_1F0;
-            vol = __OSf32tou8(CLAMP(speed, 1.0f, 127.0f));
+            vol = __OSf32tou8(fn_1_739C_CLAMP(speed, 1.0f, 127.0f));
 
-            if (lbl_1_bss_6F59C[j] != lbl_1_bss_6F1E4[me].unk_1) {
-                lbl_1_bss_6F1E4[me].unk_1 = lbl_1_bss_6F59C[j];
-                lbl_1_bss_6F1E4[me].unk_0 |= 3;
+            if (lbl_1_bss_6F59C[j] != fn_1_739C_SLOTS[me].unk_1) {
+                fn_1_739C_SLOTS[me].unk_1 = lbl_1_bss_6F59C[j];
+                fn_1_739C_SLOTS[me].unk_0 |= 3;
             } else {
-                lbl_1_bss_6F1E4[me].unk_0 &= ~1;
+                fn_1_739C_SLOTS[me].unk_0 &= ~1;
             }
-            lbl_1_bss_6F1E4[me].unk_C = lbl_1_bss_6F524[lbl_1_bss_6F59C[j]];
-            lbl_1_bss_6F1E4[me].unk_2 = fade;
-            lbl_1_bss_6F1E4[me].unk_4 = pan;
-            lbl_1_bss_6F1E4[me].unk_5 = span;
-            lbl_1_bss_6F1E4[me].unk_A = level;
-            if (lbl_1_bss_6F1E4[me].unk_0 & 2) {
-                u8 now = lbl_1_bss_6F1E4[me].unk_6;
+            fn_1_739C_SLOTS[me].unk_C = (&lbl_1_bss_6F524.unk_0)[lbl_1_bss_6F59C[j]];
+            fn_1_739C_SLOTS[me].unk_2 = fade;
+            fn_1_739C_SLOTS[me].unk_4 = pan;
+            fn_1_739C_SLOTS[me].unk_5 = span;
+            fn_1_739C_SLOTS[me].unk_A = level;
+            if (fn_1_739C_SLOTS[me].unk_0 & 2) {
+                u8 now = fn_1_739C_SLOTS[me].unk_6;
                 u8 d = now - vol;
                 if (__abs(d) > 4) {
                     if (d > 0) {
-                        lbl_1_bss_6F1E4[me].unk_6 = now + 4;
+                        fn_1_739C_SLOTS[me].unk_6 = now + 4;
                     } else {
-                        lbl_1_bss_6F1E4[me].unk_6 = now - 4;
+                        fn_1_739C_SLOTS[me].unk_6 = now - 4;
                     }
                 }
             } else {
-                lbl_1_bss_6F1E4[me].unk_0 &= ~2;
-                lbl_1_bss_6F1E4[me].unk_6 = vol;
+                fn_1_739C_SLOTS[me].unk_0 &= ~2;
+                fn_1_739C_SLOTS[me].unk_6 = vol;
             }
 
             fn_1_A47F4(me, vol, me, &echoA, &echoB);
@@ -1572,8 +1330,8 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 fn_80067344(1, 0x10, 0xb0270000, fade);
                 fn_80067344(1, 0x10, 0xb02a0000, pan);
             }
-            fn_1_A4268(id, flags, me, level);
-            fn_1_A3654(id, me);
+            fn_1_A4268((void *)(uptr)id, flags, me, level);
+            fn_1_A3654((void *)(uptr)id, me);
             fn_1_A358C(id);
 
             if (level != 0) {
@@ -1588,15 +1346,15 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                     fn_1_A2DF4(me, 0xa6000000, vol);
                 }
                 for (k = 0; k < numCams; k++) {
-                    if (lbl_1_bss_6F1E4[k].unk_1 != 0xff && !(fn_1_864E8(lbl_1_bss_6F1E4[k].unk_1) & 0x80) &&
-                        ((fn_1_86514(lbl_1_bss_6F1E4[k].unk_1) >> 29) & 1)) {
+                    if (fn_1_739C_SLOTS[k].unk_1 != 0xff && !(fn_1_864E8(fn_1_739C_SLOTS[k].unk_1) & 0x80) &&
+                        ((fn_1_86514(fn_1_739C_SLOTS[k].unk_1) >> 29) & 1)) {
                         slotA = k;
                         break;
                     }
                 }
                 for (k = 0; k < numCams; k++) {
-                    if (lbl_1_bss_6F1E4[k].unk_1 != 0xff && !(fn_1_864E8(lbl_1_bss_6F1E4[k].unk_1) & 0x80) &&
-                        ((fn_1_86514(lbl_1_bss_6F1E4[k].unk_1) >> 25) & 1)) {
+                    if (fn_1_739C_SLOTS[k].unk_1 != 0xff && !(fn_1_864E8(fn_1_739C_SLOTS[k].unk_1) & 0x80) &&
+                        ((fn_1_86514(fn_1_739C_SLOTS[k].unk_1) >> 25) & 1)) {
                         slotB = k;
                         break;
                     }
@@ -1618,11 +1376,11 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                     }
                 }
                 if (((fn_1_86514(id) >> 26) & 1) && fn_1_8652C(id) > lbl_1_rodata_1F8 &&
-                    !(lbl_1_bss_6F1E4[me].unk_0 & 4)) {
+                    !(fn_1_739C_SLOTS[me].unk_0 & 4)) {
                     fn_1_A2D84(0xa90a0700);
-                    lbl_1_bss_6F1E4[me].unk_0 |= 4;
+                    fn_1_739C_SLOTS[me].unk_0 |= 4;
                 } else {
-                    lbl_1_bss_6F1E4[me].unk_0 &= ~4;
+                    fn_1_739C_SLOTS[me].unk_0 &= ~4;
                 }
                 switch (fzgx_obj_lbl_1_bss_F68->unk_48) {
                 case 9:
@@ -1678,7 +1436,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         if (id == lbl_1_bss_6F59C[n]) {
             continue;
         }
-        gain = lbl_1_data_35C8[first] * fn_1_A3D5C(lbl_1_bss_6F59C[n], &pan, &span, &fade);
+        gain = (&lbl_1_data_35C8.unk_0)[first] * fn_1_A3D5C((void *)(uptr)lbl_1_bss_6F59C[n], &pan, &span, &fade);
         speed = fn_1_86544(lbl_1_bss_6F59C[n]);
         if (mode == 0x28 && fn_1_3FC48() == 0) {
             if (numCams == 1) {
@@ -1690,43 +1448,43 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
             }
         }
         speed *= lbl_1_rodata_1F0;
-        vol = __OSf32tou8(CLAMP(speed, 1.0f, 127.0f));
+        vol = __OSf32tou8(fn_1_739C_CLAMP(speed, 1.0f, 127.0f));
 
-        if (lbl_1_bss_6F59C[n] != lbl_1_bss_6F1E4[me].unk_1) {
+        if (lbl_1_bss_6F59C[n] != fn_1_739C_SLOTS[me].unk_1) {
             found = 0;
             for (kk = 0; kk < 4; kk++) {
                 if (prev[kk] == lbl_1_bss_6F59C[n]) {
                     found = 1;
                 }
             }
-            lbl_1_bss_6F1E4[first].unk_1 = lbl_1_bss_6F59C[n];
+            fn_1_739C_SLOTS[first].unk_1 = lbl_1_bss_6F59C[n];
             if (!found) {
-                lbl_1_bss_6F1E4[first].unk_0 |= 3;
-                lbl_1_bss_6F1E4[first].unk_8 = lbl_801A66C8[0] % 3 + 1;
-                fn_1_A2DF4(first, 0xa5000000, lbl_1_bss_6F1E4[first].unk_8);
+                fn_1_739C_SLOTS[first].unk_0 |= 3;
+                fn_1_739C_SLOTS[first].unk_8 = lbl_801A66C8[0] % 3 + 1;
+                fn_1_A2DF4(first, 0xa5000000, fn_1_739C_SLOTS[first].unk_8);
             } else {
-                lbl_1_bss_6F1E4[first].unk_0 &= ~1;
+                fn_1_739C_SLOTS[first].unk_0 &= ~1;
             }
         }
-        lbl_1_bss_6F1E4[first].unk_C = lbl_1_bss_6F524[lbl_1_bss_6F59C[n]];
-        lbl_1_bss_6F1E4[first].unk_2 = fade;
-        lbl_1_bss_6F1E4[first].unk_4 = pan;
-        lbl_1_bss_6F1E4[first].unk_5 = span;
-        lbl_1_bss_6F1E4[first].unk_A = gain;
-        if (lbl_1_bss_6F1E4[first].unk_0 & 2) {
-            u8 now = lbl_1_bss_6F1E4[first].unk_6;
+        fn_1_739C_SLOTS[first].unk_C = (&lbl_1_bss_6F524.unk_0)[lbl_1_bss_6F59C[n]];
+        fn_1_739C_SLOTS[first].unk_2 = fade;
+        fn_1_739C_SLOTS[first].unk_4 = pan;
+        fn_1_739C_SLOTS[first].unk_5 = span;
+        fn_1_739C_SLOTS[first].unk_A = gain;
+        if (fn_1_739C_SLOTS[first].unk_0 & 2) {
+            u8 now = fn_1_739C_SLOTS[first].unk_6;
             u8 d = now - vol;
             if (__abs(d) > 4) {
                 if (d > 0) {
-                    lbl_1_bss_6F1E4[first].unk_6 = now + 4;
+                    fn_1_739C_SLOTS[first].unk_6 = now + 4;
                 } else {
-                    lbl_1_bss_6F1E4[first].unk_6 = now - 4;
+                    fn_1_739C_SLOTS[first].unk_6 = now - 4;
                 }
             } else {
-                lbl_1_bss_6F1E4[first].unk_0 &= ~2;
+                fn_1_739C_SLOTS[first].unk_0 &= ~2;
             }
         } else {
-            lbl_1_bss_6F1E4[first].unk_6 = vol;
+            fn_1_739C_SLOTS[first].unk_6 = vol;
         }
 
         fn_1_A47F4(first, vol, me, &echoA, &echoB);
@@ -1734,7 +1492,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
             fn_80067344(1, 0x10, 0xb0270000, fade);
             fn_80067344(1, 0x10, 0xb02a0000, pan);
         }
-        fn_1_A3654(lbl_1_bss_6F59C[n], first);
+        fn_1_A3654((void *)(uptr)lbl_1_bss_6F59C[n], first);
         fn_1_A358C(lbl_1_bss_6F59C[n]);
         flags = fn_1_864E8(lbl_1_bss_6F59C[n]);
         if (gain != 0 && !(flags & 0x880)) {
@@ -1746,22 +1504,23 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 fn_1_A2DF4(first, 0xa6000000, vol);
             }
             if (((fn_1_86514(lbl_1_bss_6F59C[n]) >> 26) & 1) && fn_1_8652C(lbl_1_bss_6F59C[n]) > lbl_1_rodata_1F8 &&
-                !(lbl_1_bss_6F1E4[first].unk_0 & 4)) {
+                !(fn_1_739C_SLOTS[first].unk_0 & 4)) {
                 fn_1_A2D84(0xa90a0700);
-                lbl_1_bss_6F1E4[first].unk_0 |= 4;
+                fn_1_739C_SLOTS[first].unk_0 |= 4;
             } else {
-                lbl_1_bss_6F1E4[first].unk_0 &= ~4;
+                fn_1_739C_SLOTS[first].unk_0 &= ~4;
             }
-        } else if (lbl_1_bss_6F1E4[first].unk_1 != 0xff) {
+        } else if (fn_1_739C_SLOTS[first].unk_1 != 0xff) {
             fn_1_A2DF4(first, 0xa6000000, 0);
             fn_1_A2DF4(first, 0xa5100000, 0);
-            lbl_1_bss_6F1E4[first].unk_1 = 0xff;
+            fn_1_739C_SLOTS[first].unk_1 = 0xff;
         }
         lbl_1_bss_6F2C8[first] = flags;
         done++;
         first++;
     }
 }
+#undef fn_1_739C_SLOTS
 /* fzgx:end fn_1_739C */
 
 /* fzgx:begin camera_compare_values */
@@ -1782,8 +1541,6 @@ s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index) {
 /* fzgx:end camera_compare_values */
 
 /* fzgx:begin fn_1_8298 */
-extern GameCameraEntry *game_camera_entries;  // array of 0x1FC-byte records
-
 // Initializes camera entry selections and updates the camera mode from the available entries.
 void fn_1_8298(void) {
     s8 found;
@@ -1853,47 +1610,46 @@ void fn_1_8298(void) {
 #include "types.h"
 
 typedef struct {
-    u8 pad_0[0x48];
-    u8 unk_48;
-} CameraObject;
-
-typedef struct {
     u8 pad_0[0x6];
     s16 unk_6;
     u8 pad_8[0x4];
     u32 unk_C;
     u8 pad_10[0x8];
     s32 unk_18;
-} CameraTable;
+} fn_1_847C_Table;
 
 typedef struct {
     u8 pad_0[0x2];
     s16 unk_2;
-} CameraEntry;
+} fn_1_847C_Entry;
 
+/* the camera .bss cluster that starts at lbl_1_bss_F68 */
 typedef struct {
-    CameraObject *unk_0;
-    CameraEntry *unk_4;
-    CameraTable *unk_8;
+    struct fn_1_847C_Object { u8 pad_0[0x48]; u8 unk_48; } *unk_0;
+    fn_1_847C_Entry *unk_4;
+    fn_1_847C_Table *unk_8;
     u8 pad_C[0x8];
     s8 unk_14;
-} CameraState;
+} fn_1_847C_State;
 
-extern CameraState lbl_1_bss_F68;
-extern s8 fn_1_86624(s8 mode);
-extern s8 fn_1_86634(s32 index);
+/* lbl_1_bss_F68 is declared as a 4-byte pointer in globals.h, but it starts the camera .bss
+ * cluster; the scheduler needs the whole cluster as one declared object, so this block keeps its
+ * own declaration until the header carries the real extent. */
+extern fn_1_847C_State lbl_1_bss_F68;
+extern s8 fn_1_86624();
+extern u8 fn_1_86634(int index);
 
 #pragma opt_propagation off
 void fn_1_847C(s8 mode) {
-    CameraState *state;
+    fn_1_847C_State *state;
     s32 i;
 
     state = &lbl_1_bss_F68;
-    state->unk_14 = fn_1_86624(mode);
+    state->unk_14 = fn_1_86624();
     state->unk_8->unk_6 = -1;
     i = 0;
     while (i < state->unk_14) {
-        if (fn_1_86634(i) == 0) {
+        if ((s8)fn_1_86634(i) == 0) {
             state->unk_8->unk_6 = i;
             break;
         }
@@ -1914,55 +1670,7 @@ void fn_1_847C(s8 mode) {
 #pragma opt_propagation reset
 /* fzgx:end fn_1_847C */
 
-/* fzgx:begin fn_1_857C noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/camera.h"
-
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
-extern s32 lbl_1_bss_F78;
-extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
-extern f32 lbl_1_rodata_188;
-extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
-extern void fn_1_8A0C(s16 index);
-extern void fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
-
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
-
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
-extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern u32 fn_1_46B4(u32, u32, void *, u32);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
-
-#include "types.h"
-
+/* fzgx:begin fn_1_857C */
 typedef struct {
     u32 unk_0;
     u16 entries[15];
@@ -1980,19 +1688,6 @@ typedef struct {
     u8 pad_4E[2];
     u32 unk_50;
 } fn_1_857C_CameraState;
-
-extern u32 lbl_1_bss_7ADE8[40];
-extern void *lbl_1_data_3310;
-
-
-
-
-
-extern void fn_1_A6FE8(void);
-extern void fn_1_DCE60(void *);
-extern void fn_1_435C(u32);
-extern s16 fn_1_3F8C(char *, void *, void *, int);
-extern void fn_1_DCED0(void);
 
 void fn_1_857C(void) {
     s16 index;
@@ -2013,33 +1708,33 @@ void fn_1_857C(void) {
 }
 /* fzgx:end fn_1_857C */
 
-/* fzgx:begin camera_get_entry_field_0x2 noprologue */
+/* fzgx:begin camera_get_entry_field_0x2 */
 // Returns the selected camera entry value for an 8-bit camera index.
 s16 camera_get_entry_field_0x2(u32 index) {
     return game_camera_entries[(u8)index].unk_2;
 }
 /* fzgx:end camera_get_entry_field_0x2 */
 
-/* fzgx:begin camera_set_selected_value noprologue */
+/* fzgx:begin camera_set_selected_value */
 // Cache the selected camera value for subsequent camera processing.
 void camera_set_selected_value(u8 value) {
     lbl_1_bss_F74 = value;
 }
 /* fzgx:end camera_set_selected_value */
 
-/* fzgx:begin camera_set_state_flag noprologue */
+/* fzgx:begin camera_set_state_flag */
 // Store the camera state flag used by subsequent camera updates.
 void camera_set_state_flag(u8 value) {
     lbl_1_bss_F75 = value;
 }
 /* fzgx:end camera_set_state_flag */
 
-/* fzgx:begin camera_get_values noprologue */
+/* fzgx:begin camera_get_values */
 // Reads the camera values, falling back when the camera state cannot provide them.
 s32 camera_get_values(f32 *value0, f32 *value1) {
     f32 result0;
     f32 result1;
-    u8 mode;
+    u32 mode;
     Obj_1_bss_F68_Target *obj;
     f32 fallback;
 
@@ -2138,8 +1833,6 @@ void fn_1_8840(void) {
 /* fzgx:end fn_1_8840 */
 
 /* fzgx:begin game_camera_set_shake */
-extern GameCameraEntry *game_camera_entries;  // array of 0x1FC-byte records
-
 // Updates the selected camera state with a movement delta and tracks its highest value.
 void game_camera_set_shake(s16 index, s16 mode, s32 value, const f32 *delta) {
     GameCameraEntry *camera;

@@ -1,670 +1,167 @@
 #include "types.h"
 #include "sofdec/mpv.h"
 #include "sofdec/sj.h"
+#include "sofdec/mpvabdec.h"
 
-typedef struct MPVErrorInfo {
-    union {
-        unsigned char padding_extent[20];
-        struct {
-            unsigned char padding_field_0C[12];
-            int field_0C;
-        } view_field_0C;
-        struct {
-            unsigned char padding_field_10[16];
-            int field_10;
-        } view_field_10;
-    } fields;
-} MPVErrorInfo;
+typedef s32 (*MPVFunc)();
 
-typedef struct Sig_fn_12_9730_MovieModule {
- u8 _pad0[0x318]; u32 field_318; u32 field_31c; u32 field_320;
-} Sig_fn_12_9730_MovieModule;
-
-typedef void (*MovieFn)();
-
-typedef struct MovieBits { uptr address; s32 limit; s32 bit; } MovieBits;
-
-typedef struct MovieState {
-    u8 pad0[0x1a0];
-    s32 unk1a0;
-    u32 pad1a4;
-    s32 unk1a8;
-    u8 pad1ac[0x38];
-    u32 unk1e4;
-    s32 unk1e8;
-    u8 pad1ec[0xa0];
-    u32 unk28c;
-    u32 pad290;
-    MovieFn unk294;
-    MovieFn unk298;
-    MovieFn unk29c;
-    MovieFn unk2a0;
-    MovieFn unk2a4;
-    MovieFn unk2a8;
-    MovieFn unk2ac;
-    MovieFn unk2b0;
-    MovieFn unk2b4;
-    u8 pad2b8[8];
-    u32 unk2c0;
-    u32 unk2c4;
-    u32 unk2c8;
-    u32 unk2cc;
-    u8 pad2d0[0x14];
-    u32 unk2e4;
-    u32 unk2e8;
-    u32 unk2ec;
-    u32 unk2f0;
-    u8 pad2f4[0xfd4];
-    MovieBits bits;
-    u8 pad12d4[0x30];
-    u32 state;
-} MovieState;
-
-typedef struct Sig_fn_12_9744_MovieState {
- u8 _pad10[0x10]; s32 field_10; s32 field_14; s32 field_18; s32 field_1c;
-} Sig_fn_12_9744_MovieState;
-
-typedef struct Sig_fn_12_ABDC_SJCK {
- union { unsigned char padding_extent[8]; struct { unsigned char *data; } view_data; struct { unsigned char padding_len[4]; int len; } view_len; } fields;
-} Sig_fn_12_ABDC_SJCK;
-
-typedef struct fn_12_AE70_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            int len;
-        } view_len;
-    } fields;
-} fn_12_AE70_SJCK;
-
-typedef struct fn_12_C2C8_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            long len;
-        } view_len;
-    } fields;
-} fn_12_C2C8_SJCK;
-
-struct Sig_fn_800589BC_fn_800589BC_Arg2 {
-    u32 unk_0;
-    u32 unk_4;
-};
-
-struct Sig_fn_800589BC_fn_800589BC_Arg3 {
-    u32 unk_0;
-    u32 unk_4;
-};
-
-typedef struct MPVDecoderFields {
-    union {
-        unsigned char padding_extent[168];
-        struct {
-            unsigned char padding_field_1AC[28];
-            s32 field_1AC;
-        } view_field_1AC;
-    } fields;
-} MPVDecoderFields;
-
-typedef union fn_12_AE70_MPVConditionState {
-    union {
-        unsigned char padding_extent[168];
-        struct {
-            int conditions[17];
-        } view_conditions;
-        struct {
-            MPVDecoderFields decoder;
-        } view_decoder;
-    } fields;
-} fn_12_AE70_MPVConditionState;
-
-typedef struct fn_12_AE70_MPVContext fn_12_AE70_MPVContext;
-
-struct fn_12_AE70_MPVContext {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_condition_state[400];
-            fn_12_AE70_MPVConditionState condition_state;
-        } view_condition_state;
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } view_error_info;
-        struct {
-            unsigned char padding_field_1300[4800];
-            s32 field_1300;
-        } view_field_1300;
-        struct {
-            unsigned char padding_field_1304[4804];
-            s32 field_1304;
-        } view_field_1304;
-        struct {
-            unsigned char padding_field_1324[4852];
-            s32 field_1324;
-        } view_field_1324;
-    } fields;
-};
-
-typedef struct fn_12_C2C8_MPVConditionState {
-    union {
-        unsigned char padding_extent[192];
-        struct {
-            int conditions[16];
-        } view_conditions;
-    } fields;
-} fn_12_C2C8_MPVConditionState;
-
-typedef struct fn_12_C2C8_MPVPictureUserBuffer {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            unsigned char padding_size[8];
-            s32 size;
-        } view_size;
-    } fields;
-} fn_12_C2C8_MPVPictureUserBuffer;
-
-typedef struct fn_12_C2C8_MPVContext_u0 fn_12_C2C8_MPVContext_u0;
-
-struct fn_12_C2C8_MPVContext_u0 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_condition_state[400];
-            fn_12_C2C8_MPVConditionState condition_state;
-        } view_condition_state;
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } view_error_info;
-        struct {
-            unsigned char padding_field_358[4820];
-            s32 field_358;
-        } view_field_358;
-        struct {
-            unsigned char padding_field_1300[4800];
-            s32 field_1300;
-        } view_field_1300;
-        struct {
-            unsigned char padding_field_1304[4804];
-            s32 field_1304;
-        } view_field_1304;
-        struct {
-            unsigned char padding_header_chunk[4808];
-            fn_12_C2C8_SJCK header_chunk;
-        } view_header_chunk;
-        struct {
-            unsigned char padding_bit_offset[4816];
-            s32 bit_offset;
-        } view_bit_offset;
-        struct {
-            unsigned char padding_picture_user[4920];
-            fn_12_C2C8_MPVPictureUserBuffer picture_user;
-        } view_picture_user;
-    } fields;
-};
-
-typedef struct Sig_fn_12_ABDC_MPVDecoderFields {
- union { unsigned char padding_extent[168]; struct { unsigned char padding_field_1AC[28]; s32 field_1AC; } view_field_1AC; } fields;
-} Sig_fn_12_ABDC_MPVDecoderFields;
-
-typedef union Sig_fn_12_ABDC_MPVConditionState {
- union { unsigned char padding_extent[168]; struct { int conditions[17]; } view_conditions; struct { Sig_fn_12_ABDC_MPVDecoderFields decoder; } view_decoder; } fields;
-} Sig_fn_12_ABDC_MPVConditionState;
-
-typedef struct Sig_fn_12_ABDC_MPVErrorInfo {
- union { unsigned char padding_extent[20]; struct { unsigned char padding_field_0C[12]; int field_0C; } view_field_0C; struct { unsigned char padding_field_10[16]; int field_10; } view_field_10; } fields;
-} Sig_fn_12_ABDC_MPVErrorInfo;
-
-typedef struct Sig_fn_12_ABDC_MPVContext Sig_fn_12_ABDC_MPVContext;
-
-struct Sig_fn_12_ABDC_MPVContext {
- union {
- struct { unsigned char padding_chunk[4808]; Sig_fn_12_ABDC_SJCK chunk; } view_chunk;
- unsigned char padding_extent[4992];
- struct { unsigned char padding_condition_state[400]; Sig_fn_12_ABDC_MPVConditionState condition_state; } view_condition_state;
- struct { unsigned char padding_error_info[544]; Sig_fn_12_ABDC_MPVErrorInfo error_info; } view_error_info;
- struct { unsigned char padding_field_1300[4800]; s32 field_1300; } view_field_1300;
- struct { unsigned char padding_field_1304[4804]; s32 field_1304; } view_field_1304;
- struct { unsigned char padding_field_1324[4852]; s32 field_1324; } view_field_1324;
- } fields;
-};
-
-typedef struct Sig_fn_12_ABDC_SJ Sig_fn_12_ABDC_SJ;
-
-typedef struct Sig_fn_12_ABDC_SJInterface Sig_fn_12_ABDC_SJInterface;
-
-struct Sig_fn_12_ABDC_SJInterface {
- union {
- unsigned char padding_extent[48];
- struct { unsigned char padding_get_chunk[24]; void (*get_chunk)(Sig_fn_12_ABDC_SJ *, int, int, Sig_fn_12_ABDC_SJCK *); } view_get_chunk;
- struct { unsigned char padding_unget_chunk[28]; void (*unget_chunk)(Sig_fn_12_ABDC_SJ *, int, Sig_fn_12_ABDC_SJCK *); } view_unget_chunk;
- struct { unsigned char padding_put_chunk[32]; void (*put_chunk)(Sig_fn_12_ABDC_SJ *, int, Sig_fn_12_ABDC_SJCK *); } view_put_chunk;
- } fields;
-};
-
-struct Sig_fn_12_ABDC_SJ {
- union { unsigned char padding_extent[4]; struct { const Sig_fn_12_ABDC_SJInterface *interface; } view_interface; } fields;
-};
-
-typedef struct MPVContext_u1 MPVContext_u1;
-
-struct MPVContext_u1 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_stc_code_0[4824];
-            s32 stc_code_0;
-        } view_stc_code_0;
-        struct {
-            unsigned char padding_stc_code_1[4828];
-            s32 stc_code_1;
-        } view_stc_code_1;
-        struct {
-            unsigned char padding_stc_code_2[4832];
-            s32 stc_code_2;
-        } view_stc_code_2;
-        struct {
-            unsigned char padding_field_1314[4836];
-            s32 field_1314;
-        } view_field_1314;
-        struct {
-            unsigned char padding_decode_intra_block[4840];
-            int (*decode_intra_block)(void *, void *);
-        } view_decode_intra_block;
-        struct {
-            unsigned char padding_decode_nonintra_block[4844];
-            int (*decode_nonintra_block)(void *, void *);
-        } view_decode_nonintra_block;
-        struct {
-            unsigned char padding_y_dc_size[4856];
-            u8 *y_dc_size;
-        } view_y_dc_size;
-        struct {
-            unsigned char padding_chroma_dc_size[4860];
-            u8 *chroma_dc_size;
-        } view_chroma_dc_size;
-    } fields;
-};
-
-typedef void (*MPVFunc)();
-
-typedef struct fn_12_C218_MovieObject_u1 fn_12_C218_MovieObject_u1;
-
-typedef struct fn_12_C218_MovieVTable {
-    u8 pad_0000[0x0c];
-    void (*method_000c)(fn_12_C218_MovieObject_u1 *);
-    u8 pad_0010[0x14];
-    s32 (*method_0024)(fn_12_C218_MovieObject_u1 *, s32);
-} fn_12_C218_MovieVTable;
-
-struct fn_12_C218_MovieObject_u1 {
-    fn_12_C218_MovieVTable *vtable;
-};
-
-typedef struct fn_12_C2C8_SJ_u0 fn_12_C2C8_SJ_u0;
-
-typedef struct fn_12_C2C8_SJInterface_u0 fn_12_C2C8_SJInterface_u0;
-
-struct fn_12_C2C8_SJInterface_u0 {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(fn_12_C2C8_SJ_u0 *sj, long channel, long max_size, fn_12_C2C8_SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_unget_chunk[28];
-            void (*unget_chunk)(fn_12_C2C8_SJ_u0 *sj, int channel, fn_12_C2C8_SJCK *chunk);
-        } view_unget_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(fn_12_C2C8_SJ_u0 *sj, int channel, fn_12_C2C8_SJCK *chunk);
-        } view_put_chunk;
-    } fields;
-};
-
-struct fn_12_C2C8_SJ_u0 {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const fn_12_C2C8_SJInterface_u0 *interface;
-        } view_interface;
-    } fields;
-};
-
-typedef struct fn_12_B3E0_SJ_u0 fn_12_B3E0_SJ_u0;
-
-typedef struct fn_12_B3E0_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            int len;
-        } view_len;
-    } fields;
-} fn_12_B3E0_SJCK;
-
-typedef struct fn_12_B3E0_SJInterface_u0 fn_12_B3E0_SJInterface_u0;
-
-struct fn_12_B3E0_SJInterface_u0 {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(fn_12_B3E0_SJ_u0 *sj, int channel, int max_size, fn_12_B3E0_SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(fn_12_B3E0_SJ_u0 *sj, int channel, fn_12_B3E0_SJCK *chunk);
-        } view_put_chunk;
-    } fields;
-};
-
-struct fn_12_B3E0_SJ_u0 {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const fn_12_B3E0_SJInterface_u0 *interface;
-        } view_interface;
-    } fields;
-};
+/* motion vector code state of one prediction direction (0x2C0 forward, 0x2E4 backward) */
+typedef struct MPVMotionCode {
+    u32 full_pel;  /* 0x00 */
+    u32 r_size;    /* 0x04: f_code - 1 */
+    u32 shift;     /* 0x08: 27 - r_size */
+    u32 f;         /* 0x0C: 1 << r_size */
+    s32 pmv[4];    /* 0x10: cleared by fn_12_9744 */
+    u32 unk_20;
+} MPVMotionCode;
 
 typedef struct MPVUserStream {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            fn_12_B3E0_SJ_u0 *stream;
-        } view_stream;
-        struct {
-            unsigned char padding_callback[4];
-            void (*callback)(void *argument, int index);
-        } view_callback;
-        struct {
-            unsigned char padding_callback_argument[8];
-            void *callback_argument;
-        } view_callback_argument;
-    } fields;
+    SJ *stream;
+    void (*callback)(void *argument, int index);
+    void *callback_argument;
 } MPVUserStream;
 
-typedef struct fn_12_B3E0_MPVPictureUserBuffer {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            void *buffer;
-        } view_buffer;
-        struct {
-            unsigned char padding_capacity[4];
-            s32 capacity;
-        } view_capacity;
-        struct {
-            unsigned char padding_size[8];
-            s32 size;
-        } view_size;
-    } fields;
-} fn_12_B3E0_MPVPictureUserBuffer;
-
-typedef struct fn_12_B3E0_MPVContext_u0 fn_12_B3E0_MPVContext_u0;
-
-struct fn_12_B3E0_MPVContext_u0 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_user_data_index[0x1304];
-            s32 user_data_index;
-        } view_user_data_index;
-        struct {
-            unsigned char padding_user_streams[0x1308];
-            MPVUserStream user_streams[4];
-        } view_user_streams;
-        struct {
-            unsigned char padding_picture_user[0x1338];
-            fn_12_B3E0_MPVPictureUserBuffer picture_user;
-        } view_picture_user;
-    } fields;
-};
-
-typedef struct fn_12_B598_MovieObject_u1 fn_12_B598_MovieObject_u1;
-
-typedef struct fn_12_B598_MovieVTable {
-    u8 pad[0x18];
-    void (*method_0018)(fn_12_B598_MovieObject_u1 *, s32, s32, MovieBits *);
-    void (*method_001c)(fn_12_B598_MovieObject_u1 *, s32, void *);
-    void (*method_0020)(fn_12_B598_MovieObject_u1 *, s32, MovieBits *);
-} fn_12_B598_MovieVTable;
-
-struct fn_12_B598_MovieObject_u1 { fn_12_B598_MovieVTable *vtable; };
-
-struct fn_12_B9E8_Arg0 {
-    u8 pad_0[0x1ec];
-    u32 unk_1ec;
-    u32 unk_1f0;
-    u32 unk_1f4;
-    u32 unk_1f8;
-    u32 unk_1fc;
-    u32 unk_200;
-    u8 pad_204[0x80];
-    u32 unk_284;
-    u32 unk_288;
-    u8 pad_28c[0x103c];
-    u32 unk_12c8;
-    u32 unk_12cc;
-    u32 unk_12d0;
-    u8 pad_12d4[0x30];
-    u32 unk_1304;
-};
-
-typedef struct fn_12_BBC0_MPVContext {
-    u8 pad_0[0x1a8];
-    s32 unk_1a8;
-    u8 pad_1ac[0x24];
-    s32 unk_1d0;
-    s32 unk_1d4;
-    s32 unk_1d8;
-    s32 unk_1dc;
-    s32 unk_1e0;
-    u8 pad_1e4[0x90];
-    s32 unk_274;
-    s32 unk_278;
-    s32 unk_27c;
-    s32 unk_280;
-    u8 pad_284[0xc];
-    MPVFunc unk_290;
-    u8 pad_294[0x78];
-    s32 unk_30c;
+typedef struct MPVHandle {
+    u8 pad_0[0x190];
+    s32 conditions[16];             /* 0x190 */
+    s32 width;                      /* 0x1D0 */
+    s32 height;                     /* 0x1D4 */
+    s32 mb_width;                   /* 0x1D8 */
+    s32 mb_height;                  /* 0x1DC */
+    s32 frame_rate_code;            /* 0x1E0 */
+    u32 temporal_reference;         /* 0x1E4 */
+    s32 picture_coding_type;        /* 0x1E8 */
+    u32 drop_frame;                 /* 0x1EC */
+    u32 time_hours;                 /* 0x1F0 */
+    u32 time_minutes;               /* 0x1F4 */
+    u32 time_seconds;               /* 0x1F8 */
+    u32 time_pictures;              /* 0x1FC */
+    u32 gop_count;                  /* 0x200 */
+    u8 pad_204[0x28];
+    s32 unk_22c;                    /* 0x22C */
+    s32 unk_230;                    /* 0x230 */
+    u8 pad_234[0x40];
+    s32 aspect_ratio;               /* 0x274 */
+    s32 bit_rate;                   /* 0x278 */
+    s32 vbv_buffer_size;            /* 0x27C */
+    s32 constrained;                /* 0x280 */
+    u32 closed_gop;                 /* 0x284 */
+    u32 broken_link;                /* 0x288 */
+    u32 vbv_delay;                  /* 0x28C */
+    MPVFunc func_290;               /* 0x290 */
+    MPVFunc func_294;               /* 0x294: called after a slice header */
+    MPVFunc func_298;
+    MPVFunc func_29c;
+    MPVFunc func_2a0;
+    MPVFunc func_2a4;
+    MPVFunc func_2a8;
+    MPVFunc func_2ac;
+    MPVFunc func_2b0;
+    MPVFunc func_2b4;
+    u32 unk_2b8;
+    u32 quantizer_scale;            /* 0x2BC */
+    MPVMotionCode motion[2];        /* 0x2C0 */
+    u32 mb_address;                 /* 0x308 */
+    s32 mb_count;                   /* 0x30C: macroblocks per picture - 1 */
     u8 pad_310[0x930];
-    u8 unk_c40[0x40];
-    u8 unk_c80[0x40];
-    u8 pad_cc0[0x608];
-    SJCK unk_12c8;
-    s32 unk_12d0;
-    u8 pad_12d4[0x30];
-    s32 unk_1304;
-    u8 pad_1308[0x3c];
-    u8 unk_1344[0x654][2];
-} fn_12_BBC0_MPVContext;
+    u8 intra_quantizer_matrix[0x40];     /* 0xC40 */
+    u8 non_intra_quantizer_matrix[0x40]; /* 0xC80 */
+    u8 pad_cc0[0x600];
+    s32 unk_12c0;                   /* 0x12C0: set when a picture was dropped */
+    s32 unk_12c4;                   /* 0x12C4 */
+    SJCK header_chunk;              /* 0x12C8 */
+    s32 bit_offset;                 /* 0x12D0 */
+    s32 decoder_mode;               /* 0x12D4 */
+    s32 stc_code[3];                /* 0x12D8 */
+    s32 dc_mode;                    /* 0x12E4 */
+    s32 (*decode_intra_block)(MPVABDECContext *, MPVABDECBlock *);    /* 0x12E8 */
+    s32 (*decode_nonintra_block)(MPVABDECContext *, MPVABDECBlock *); /* 0x12EC */
+    u32 unk_12f0;
+    s32 unk_12f4;                   /* 0x12F4 */
+    u8 *y_dc_size;                  /* 0x12F8 */
+    u8 *chroma_dc_size;             /* 0x12FC */
+    u32 unk_1300;
+    s32 header_level;               /* 0x1304: 1 sequence, 2 GOP, 3 picture */
+    MPVUserStream user_streams[4];  /* 0x1308 */
+    void *picture_user_buffer;      /* 0x1338 */
+    s32 picture_user_capacity;      /* 0x133C */
+    s32 picture_user_size;          /* 0x1340 */
+    u8 mb_position[0x654][2];       /* 0x1344 */
+} MPVHandle;
 
-typedef struct fn_12_C2C8_2_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } fn_12_C2C8_view_data;
-        struct {
-            unsigned char padding_len[4];
-            long len;
-        } fn_12_C2C8_view_len;
-    } fn_12_C2C8_fields;
-} fn_12_C2C8_2_SJCK;
-
-typedef struct MPVConditionState {
-    union {
-        unsigned char padding_extent[192];
-        struct {
-            int conditions[16];
-        } fn_12_C2C8_view_conditions;
-    } fn_12_C2C8_fields;
-} MPVConditionState;
-
-typedef struct MPVPictureUserBuffer {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            unsigned char padding_size[8];
-            s32 size;
-        } fn_12_C2C8_view_size;
-    } fn_12_C2C8_fields;
-} MPVPictureUserBuffer;
-
-typedef struct MPVContext_u0 MPVContext_u0;
-
-struct MPVContext_u0 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_condition_state[400];
-            MPVConditionState condition_state;
-        } fn_12_C2C8_view_condition_state;
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } fn_12_C2C8_view_error_info;
-        struct {
-            unsigned char padding_field_358[4820];
-            s32 field_358;
-        } fn_12_C2C8_view_field_358;
-        struct {
-            unsigned char padding_field_1300[4800];
-            s32 field_1300;
-        } fn_12_C2C8_view_field_1300;
-        struct {
-            unsigned char padding_field_1304[4804];
-            s32 field_1304;
-        } fn_12_C2C8_view_field_1304;
-        struct {
-            unsigned char padding_header_chunk[4808];
-            fn_12_C2C8_2_SJCK header_chunk;
-        } fn_12_C2C8_view_header_chunk;
-        struct {
-            unsigned char padding_bit_offset[4816];
-            s32 bit_offset;
-        } fn_12_C2C8_view_bit_offset;
-        struct {
-            unsigned char padding_picture_user[4920];
-            MPVPictureUserBuffer picture_user;
-        } fn_12_C2C8_view_picture_user;
-    } fn_12_C2C8_fields;
-};
-
-typedef struct SJ_u0 SJ_u0;
-
-typedef struct SJInterface_u0 SJInterface_u0;
-
-struct SJInterface_u0 {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(SJ_u0 *sj, long channel, long max_size, fn_12_C2C8_2_SJCK *chunk);
-        } fn_12_C2C8_view_get_chunk;
-        struct {
-            unsigned char padding_unget_chunk[28];
-            void (*unget_chunk)(SJ_u0 *sj, int channel, fn_12_C2C8_2_SJCK *chunk);
-        } fn_12_C2C8_view_unget_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(SJ_u0 *sj, int channel, fn_12_C2C8_2_SJCK *chunk);
-        } fn_12_C2C8_view_put_chunk;
-    } fn_12_C2C8_fields;
-};
-
-struct SJ_u0 {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const SJInterface_u0 *interface;
-        } fn_12_C2C8_view_interface;
-    } fn_12_C2C8_fields;
-};
-extern u32 fn_800589BC(MovieBits *, s32, MovieBits *, void *);
-int fn_12_A660(fn_12_AE70_MPVContext *handle, int error);
-extern s32 fn_12_CAB4(u32 arg0);
+u32 fn_800589BC(const SJCK *source, s32 nbyte, SJCK *first, SJCK *remainder);
+SJ *fn_80057B9C(void *buffer, int buffer_size);
+int fn_12_A660(MPVHandle *handle, int error);
+extern s32 fn_12_CAB4(MPVHandle *handle);
 extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
 extern u32 fn_12_A2C4(const u8 *data);
 extern int fn_12_20170();
-extern int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length);
-extern s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie);
-extern s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1);
-extern int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream);
-extern void fn_12_9730(Sig_fn_12_9730_MovieModule *);
-extern void fn_12_9744(MovieState *movie);
-extern void fn_12_ABDC();
-extern const f64 lbl_12_rodata_87C;
-extern const f64 lbl_12_rodata_884;
+extern void fn_12_9730(MPVHandle *handle);
+extern void fn_12_9744(MPVMotionCode *motion);
+extern s32 MPVCDEC_IntraBlocks();
+extern s32 fn_12_72F4();
+extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
+extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern int atoi(const char *str);
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
+void *memcpy(void *destination, const void *source, size_t size);
+extern const char lbl_12_rodata_87C[];
+extern const char lbl_12_rodata_884[];
 extern u8 *lbl_12_bss_6918;
 extern u8 *lbl_12_bss_6914;
 extern u8 *lbl_12_bss_6910;
 extern u8 *lbl_12_bss_690C;
-extern int MPVABDEC_IntraBlock(void *context, void *block);
-extern int MPVABDEC_IntraBlockDc11(void *context, void *block);
-extern int MPVABDEC_NintraBlock(void *context, void *block);
-void *memcpy(void *destination, const void *source, unsigned long size);
-extern int fn_12_B254(MPVContext_u1 *context, const u8 *data, int length);
-extern void MPVCDEC_IntraBlocks();
-extern void fn_12_72F4();
-extern u8 fn_12_11188__fzgx_offset_0[];
-extern u8 fn_12_11204__fzgx_offset_0[];
-extern u8 fn_12_11254__fzgx_offset_0[];
-extern u8 fn_12_11860__fzgx_offset_0[];
-extern u8 fn_12_120E4__fzgx_offset_0[];
-extern u8 fn_12_121BC__fzgx_offset_0[];
-extern u8 fn_12_12270__fzgx_offset_0[];
-extern u8 fn_12_124A0__fzgx_offset_0[];
-extern u8 fn_12_77F4__fzgx_offset_0[];
-extern u8 fn_12_7870__fzgx_offset_0[];
-extern u8 fn_12_78C0__fzgx_offset_0[];
-extern u8 fn_12_7940__fzgx_offset_0[];
-extern u8 fn_12_86B8__fzgx_offset_0[];
-extern u8 fn_12_873C__fzgx_offset_0[];
-extern u8 fn_12_879C__fzgx_offset_0[];
-extern u8 fn_12_87FC__fzgx_offset_0[];
-extern u8 fn_12_89D4__fzgx_offset_0[];
-extern u8 fn_12_8A10__fzgx_offset_0[];
-extern u8 fn_12_8BD8__fzgx_offset_0[];
-extern u8 fn_12_8F80__fzgx_offset_0[];
-extern u8 fn_12_975C__fzgx_offset_0[];
-extern u8 fn_12_9D08__fzgx_offset_0[];
-extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
-extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern u32 lbl_12_bss_4DC0[];
 extern s8 lbl_12_bss_4E00[];
 extern MPVFunc const lbl_12_rodata_7A4[];
 extern MPVFunc const lbl_12_rodata_7AC[];
-extern fn_12_C218_MovieObject_u1 *fn_80057B9C(u32 arg0, u32 arg1);
-extern int fn_12_C2C8(void *handle, SJ_u0 *stream);
+extern s32 fn_12_11188__fzgx_offset_0();
+extern s32 fn_12_11204__fzgx_offset_0();
+extern s32 fn_12_11254__fzgx_offset_0();
+extern s32 fn_12_11860__fzgx_offset_0();
+extern s32 fn_12_120E4__fzgx_offset_0();
+extern s32 fn_12_121BC__fzgx_offset_0();
+extern s32 fn_12_12270__fzgx_offset_0();
+extern s32 fn_12_124A0__fzgx_offset_0();
+extern s32 fn_12_77F4__fzgx_offset_0();
+extern s32 fn_12_7870__fzgx_offset_0();
+extern s32 fn_12_78C0__fzgx_offset_0();
+extern s32 fn_12_7940__fzgx_offset_0();
+extern s32 fn_12_86B8__fzgx_offset_0();
+extern s32 fn_12_873C__fzgx_offset_0();
+extern s32 fn_12_879C__fzgx_offset_0();
+extern s32 fn_12_87FC__fzgx_offset_0();
+extern s32 fn_12_89D4__fzgx_offset_0();
+extern s32 fn_12_8A10__fzgx_offset_0();
+extern s32 fn_12_8BD8__fzgx_offset_0();
+extern s32 fn_12_8F80__fzgx_offset_0();
+extern s32 fn_12_975C__fzgx_offset_0();
+extern s32 fn_12_9D08__fzgx_offset_0();
+
+void fn_12_ABDC(MPVHandle *arg0, SJ *arg1);
+int fn_12_AE70(MPVHandle *context, SJ *stream);
+int fn_12_B254(MPVHandle *context, const u8 *data, int length);
+int fn_12_B3E0(MPVHandle *context, const u8 *data, int length);
+s32 fn_12_B598(MPVHandle *ctx, SJ *movie);
+s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream);
+int fn_12_BBC0(MPVHandle *context, SJ *stream);
+int fn_12_C2C8(void *handle, SJ *stream);
+
+/* MPV_MoveChunk, inlined by its callers in this file */
+static inline int mpvhdec_MoveChunk(SJ *stream, int channel, int size) {
+    SJCK chunk;
+    int source_channel = channel;
+    channel = channel == 0;
+    stream->interface->get_chunk(stream, source_channel, size, &chunk);
+    stream->interface->put_chunk(stream, channel, &chunk);
+    return chunk.len;
+}
 
 /* fzgx:begin fn_12_ABDC */
 #pragma opt_propagation off
 
 /* --- rel/movie_module/fn_12_ABDC.c --- */
-void fn_12_ABDC(arg0, arg1, arg2)
-Sig_fn_12_ABDC_MPVContext *arg0;
-Sig_fn_12_ABDC_SJ *arg1;
-u32 arg2;
+void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
 {
  uptr v0;
  u32 v8;
@@ -687,9 +184,9 @@ u32 arg2;
  u32 v18;
  u32 v19;
  u32 v20;
- Sig_fn_12_ABDC_SJCK chunk;
- arg1->fields.view_interface.interface->fields.view_get_chunk.get_chunk(arg1, 1, 0x7fffffff, &arg0->fields.view_chunk.chunk);
- v0 = *(u32 *)((u8 *)arg0 + 4808);
+ SJCK chunk;
+ arg1->interface->get_chunk(arg1, 1, 0x7fffffff, &arg0->header_chunk);
+ v0 = (uptr)arg0->header_chunk.data;
  v1 = (u8 *)(v0 & ~3);
  v2 = (v0 - (uptr)v1) << 3;
  v5 = *(u32 *)v1;
@@ -711,29 +208,29 @@ u32 arg2;
  }
  v9 = *(u32 *)v1;
  v1 += 4;
- *(u32 *)((u8 *)arg0 + 776) = (((v0 & 0xff) - 1) * *(u32 *)((u8 *)arg0 + 472)) - 1;
+ arg0->mb_address = (((v0 & 0xff) - 1) * arg0->mb_width) - 1;
  if ((s32)v2 >= 27) {
   v2 -= 27;
   if (v2 != 0) {
    v8 |= v9 >> (5 - v2);
-   *(u32 *)((u8 *)arg0 + 700) = v8 >> 27;
+   arg0->quantizer_scale = v8 >> 27;
    v8 = v9 << v2;
   } else {
    v15 = v8 >> 27;
    v8 = v9;
-   *(u32 *)((u8 *)arg0 + 700) = v15;
+   arg0->quantizer_scale = v15;
   }
   v9 = *(u32 *)v1;
   v1 += 4;
  } else {
   v16 = v8 >> 27;
   v8 <<= 5;
-  *(u32 *)((u8 *)arg0 + 700) = v16;
+  arg0->quantizer_scale = v16;
   v2 += 5;
  }
- fn_12_9744( (MovieState *)((Sig_fn_12_9744_MovieState *)((u8 *)arg0 + 704)));
- fn_12_9744( (MovieState *)((Sig_fn_12_9744_MovieState *)((u8 *)arg0 + 740)));
- fn_12_9730((Sig_fn_12_9730_MovieModule *)arg0);
+ fn_12_9744(&arg0->motion[0]);
+ fn_12_9744(&arg0->motion[1]);
+ fn_12_9730(arg0);
  for (;;) {
   if (!(v8 >> 31)) {
    v2 += 1;
@@ -753,19 +250,18 @@ u32 arg2;
    v8 <<= 9;
   }
   v0 = (uptr)v1 + (((s32)v2 + 7) >> 3);
-  v19 = *(u32 *)((u8 *)arg0 + 4812);
-  v18 = *(u32 *)((u8 *)arg0 + 4808);
+  v19 = arg0->header_chunk.len;
+  v18 = (uptr)arg0->header_chunk.data;
   v20 = v0 - 8 - v18;
   if ((s32)v19 <= (s32)v20) return;
  }
- *(u32 *)((u8 *)arg0 + 4816) = v2 & 7;
- v20 = (uptr)v1 + (((s32)(v2 - *(u32 *)((u8 *)arg0 + 4816)) + 7) >> 3);
- v18 = *(u32 *)((u8 *)arg0 + 4808);
- fn_800589BC( (MovieBits *)(Sig_fn_12_ABDC_SJCK *)(&arg0->fields.view_chunk.chunk),
- (s32)(v20 - 8 - v18), (MovieBits *)(Sig_fn_12_ABDC_SJCK *)(&arg0->fields.view_chunk.chunk), (void *)(Sig_fn_12_ABDC_SJCK *)(&chunk));
- arg1->fields.view_interface.interface->fields.view_put_chunk.put_chunk(arg1, 0, &arg0->fields.view_chunk.chunk);
- arg1->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(arg1, 1, &chunk);
- (*(void (**)(Sig_fn_12_ABDC_MPVContext *, Sig_fn_12_ABDC_SJ *))((u8 *)arg0 + 660))(arg0, arg1);
+ arg0->bit_offset = v2 & 7;
+ v20 = (uptr)v1 + (((s32)(v2 - arg0->bit_offset) + 7) >> 3);
+ v18 = (uptr)arg0->header_chunk.data;
+ fn_800589BC(&arg0->header_chunk, (s32)(v20 - 8 - v18), &arg0->header_chunk, &chunk);
+ arg1->interface->put_chunk(arg1, 0, &arg0->header_chunk);
+ arg1->interface->unget_chunk(arg1, 1, &chunk);
+ arg0->func_294(arg0, arg1);
 }
 /* fzgx:end fn_12_ABDC */
 
@@ -779,640 +275,35 @@ int MPV_MoveChunk(SJ *stream, int channel, int size) {
     stream->interface->put_chunk(stream, channel, &chunk);
     return chunk.len;
 }
+#pragma opt_propagation reset
 /* fzgx:end MPV_MoveChunk */
 
-/* fzgx:begin fn_12_AE70 noprologue */
-#include "types.h"
-#include "sofdec/mpv.h"
-#include "sofdec/sj.h"
-
-typedef struct MPVErrorInfo {
-    union {
-        unsigned char padding_extent[20];
-        struct {
-            unsigned char padding_field_0C[12];
-            int field_0C;
-        } view_field_0C;
-        struct {
-            unsigned char padding_field_10[16];
-            int field_10;
-        } view_field_10;
-    } fields;
-} MPVErrorInfo;
-
-typedef struct Sig_fn_12_9730_MovieModule {
- u8 _pad0[0x318]; u32 field_318; u32 field_31c; u32 field_320;
-} Sig_fn_12_9730_MovieModule;
-
-typedef void (*MovieFn)();
-
-typedef struct MovieBits { uptr address; s32 limit; s32 bit; } MovieBits;
-
-typedef struct MovieState {
-    u8 pad0[0x1a0];
-    s32 unk1a0;
-    u32 pad1a4;
-    s32 unk1a8;
-    u8 pad1ac[0x38];
-    u32 unk1e4;
-    s32 unk1e8;
-    u8 pad1ec[0xa0];
-    u32 unk28c;
-    u32 pad290;
-    MovieFn unk294;
-    MovieFn unk298;
-    MovieFn unk29c;
-    MovieFn unk2a0;
-    MovieFn unk2a4;
-    MovieFn unk2a8;
-    MovieFn unk2ac;
-    MovieFn unk2b0;
-    MovieFn unk2b4;
-    u8 pad2b8[8];
-    u32 unk2c0;
-    u32 unk2c4;
-    u32 unk2c8;
-    u32 unk2cc;
-    u8 pad2d0[0x14];
-    u32 unk2e4;
-    u32 unk2e8;
-    u32 unk2ec;
-    u32 unk2f0;
-    u8 pad2f4[0xfd4];
-    MovieBits bits;
-    u8 pad12d4[0x30];
-    u32 state;
-} MovieState;
-
-typedef struct Sig_fn_12_9744_MovieState {
- u8 _pad10[0x10]; s32 field_10; s32 field_14; s32 field_18; s32 field_1c;
-} Sig_fn_12_9744_MovieState;
-
-typedef struct Sig_fn_12_ABDC_SJCK {
- union { unsigned char padding_extent[8]; struct { unsigned char *data; } view_data; struct { unsigned char padding_len[4]; int len; } view_len; } fields;
-} Sig_fn_12_ABDC_SJCK;
-
-typedef struct fn_12_AE70_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            int len;
-        } view_len;
-    } fields;
-} fn_12_AE70_SJCK;
-
-typedef struct fn_12_C2C8_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            long len;
-        } view_len;
-    } fields;
-} fn_12_C2C8_SJCK;
-
-struct Sig_fn_800589BC_fn_800589BC_Arg2 {
-    u32 unk_0;
-    u32 unk_4;
-};
-
-struct Sig_fn_800589BC_fn_800589BC_Arg3 {
-    u32 unk_0;
-    u32 unk_4;
-};
-
-typedef struct MPVDecoderFields {
-    union {
-        unsigned char padding_extent[168];
-        struct {
-            unsigned char padding_field_1AC[28];
-            s32 field_1AC;
-        } view_field_1AC;
-    } fields;
-} MPVDecoderFields;
-
-typedef union fn_12_AE70_MPVConditionState {
-    union {
-        unsigned char padding_extent[168];
-        struct {
-            int conditions[17];
-        } view_conditions;
-        struct {
-            MPVDecoderFields decoder;
-        } view_decoder;
-    } fields;
-} fn_12_AE70_MPVConditionState;
-
-typedef struct fn_12_AE70_MPVContext fn_12_AE70_MPVContext;
-
-struct fn_12_AE70_MPVContext {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_condition_state[400];
-            fn_12_AE70_MPVConditionState condition_state;
-        } view_condition_state;
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } view_error_info;
-        struct {
-            unsigned char padding_field_1300[4800];
-            s32 field_1300;
-        } view_field_1300;
-        struct {
-            unsigned char padding_field_1304[4804];
-            s32 field_1304;
-        } view_field_1304;
-        struct {
-            unsigned char padding_field_1324[4852];
-            s32 field_1324;
-        } view_field_1324;
-    } fields;
-};
-
-typedef struct fn_12_C2C8_MPVConditionState {
-    union {
-        unsigned char padding_extent[192];
-        struct {
-            int conditions[16];
-        } view_conditions;
-    } fields;
-} fn_12_C2C8_MPVConditionState;
-
-typedef struct fn_12_C2C8_MPVPictureUserBuffer {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            unsigned char padding_size[8];
-            s32 size;
-        } view_size;
-    } fields;
-} fn_12_C2C8_MPVPictureUserBuffer;
-
-typedef struct fn_12_C2C8_MPVContext_u0 fn_12_C2C8_MPVContext_u0;
-
-struct fn_12_C2C8_MPVContext_u0 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_condition_state[400];
-            fn_12_C2C8_MPVConditionState condition_state;
-        } view_condition_state;
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } view_error_info;
-        struct {
-            unsigned char padding_field_358[4820];
-            s32 field_358;
-        } view_field_358;
-        struct {
-            unsigned char padding_field_1300[4800];
-            s32 field_1300;
-        } view_field_1300;
-        struct {
-            unsigned char padding_field_1304[4804];
-            s32 field_1304;
-        } view_field_1304;
-        struct {
-            unsigned char padding_header_chunk[4808];
-            fn_12_C2C8_SJCK header_chunk;
-        } view_header_chunk;
-        struct {
-            unsigned char padding_bit_offset[4816];
-            s32 bit_offset;
-        } view_bit_offset;
-        struct {
-            unsigned char padding_picture_user[4920];
-            fn_12_C2C8_MPVPictureUserBuffer picture_user;
-        } view_picture_user;
-    } fields;
-};
-
-typedef struct Sig_fn_12_ABDC_MPVDecoderFields {
- union { unsigned char padding_extent[168]; struct { unsigned char padding_field_1AC[28]; s32 field_1AC; } view_field_1AC; } fields;
-} Sig_fn_12_ABDC_MPVDecoderFields;
-
-typedef union Sig_fn_12_ABDC_MPVConditionState {
- union { unsigned char padding_extent[168]; struct { int conditions[17]; } view_conditions; struct { Sig_fn_12_ABDC_MPVDecoderFields decoder; } view_decoder; } fields;
-} Sig_fn_12_ABDC_MPVConditionState;
-
-typedef struct Sig_fn_12_ABDC_MPVErrorInfo {
- union { unsigned char padding_extent[20]; struct { unsigned char padding_field_0C[12]; int field_0C; } view_field_0C; struct { unsigned char padding_field_10[16]; int field_10; } view_field_10; } fields;
-} Sig_fn_12_ABDC_MPVErrorInfo;
-
-typedef struct Sig_fn_12_ABDC_MPVContext Sig_fn_12_ABDC_MPVContext;
-
-struct Sig_fn_12_ABDC_MPVContext {
- union {
- struct { unsigned char padding_chunk[4808]; Sig_fn_12_ABDC_SJCK chunk; } view_chunk;
- unsigned char padding_extent[4992];
- struct { unsigned char padding_condition_state[400]; Sig_fn_12_ABDC_MPVConditionState condition_state; } view_condition_state;
- struct { unsigned char padding_error_info[544]; Sig_fn_12_ABDC_MPVErrorInfo error_info; } view_error_info;
- struct { unsigned char padding_field_1300[4800]; s32 field_1300; } view_field_1300;
- struct { unsigned char padding_field_1304[4804]; s32 field_1304; } view_field_1304;
- struct { unsigned char padding_field_1324[4852]; s32 field_1324; } view_field_1324;
- } fields;
-};
-
-typedef struct Sig_fn_12_ABDC_SJ Sig_fn_12_ABDC_SJ;
-
-typedef struct Sig_fn_12_ABDC_SJInterface Sig_fn_12_ABDC_SJInterface;
-
-struct Sig_fn_12_ABDC_SJInterface {
- union {
- unsigned char padding_extent[48];
- struct { unsigned char padding_get_chunk[24]; void (*get_chunk)(Sig_fn_12_ABDC_SJ *, int, int, Sig_fn_12_ABDC_SJCK *); } view_get_chunk;
- struct { unsigned char padding_unget_chunk[28]; void (*unget_chunk)(Sig_fn_12_ABDC_SJ *, int, Sig_fn_12_ABDC_SJCK *); } view_unget_chunk;
- struct { unsigned char padding_put_chunk[32]; void (*put_chunk)(Sig_fn_12_ABDC_SJ *, int, Sig_fn_12_ABDC_SJCK *); } view_put_chunk;
- } fields;
-};
-
-struct Sig_fn_12_ABDC_SJ {
- union { unsigned char padding_extent[4]; struct { const Sig_fn_12_ABDC_SJInterface *interface; } view_interface; } fields;
-};
-
-typedef struct MPVContext_u1 MPVContext_u1;
-
-struct MPVContext_u1 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_stc_code_0[4824];
-            s32 stc_code_0;
-        } view_stc_code_0;
-        struct {
-            unsigned char padding_stc_code_1[4828];
-            s32 stc_code_1;
-        } view_stc_code_1;
-        struct {
-            unsigned char padding_stc_code_2[4832];
-            s32 stc_code_2;
-        } view_stc_code_2;
-        struct {
-            unsigned char padding_field_1314[4836];
-            s32 field_1314;
-        } view_field_1314;
-        struct {
-            unsigned char padding_decode_intra_block[4840];
-            int (*decode_intra_block)(void *, void *);
-        } view_decode_intra_block;
-        struct {
-            unsigned char padding_decode_nonintra_block[4844];
-            int (*decode_nonintra_block)(void *, void *);
-        } view_decode_nonintra_block;
-        struct {
-            unsigned char padding_y_dc_size[4856];
-            u8 *y_dc_size;
-        } view_y_dc_size;
-        struct {
-            unsigned char padding_chroma_dc_size[4860];
-            u8 *chroma_dc_size;
-        } view_chroma_dc_size;
-    } fields;
-};
-
-typedef void (*MPVFunc)();
-
-typedef struct fn_12_C218_MovieObject_u1 fn_12_C218_MovieObject_u1;
-
-typedef struct fn_12_C218_MovieVTable {
-    u8 pad_0000[0x0c];
-    void (*method_000c)(fn_12_C218_MovieObject_u1 *);
-    u8 pad_0010[0x14];
-    s32 (*method_0024)(fn_12_C218_MovieObject_u1 *, s32);
-} fn_12_C218_MovieVTable;
-
-struct fn_12_C218_MovieObject_u1 {
-    fn_12_C218_MovieVTable *vtable;
-};
-
-typedef struct fn_12_C2C8_SJ_u0 fn_12_C2C8_SJ_u0;
-
-typedef struct fn_12_C2C8_SJInterface_u0 fn_12_C2C8_SJInterface_u0;
-
-struct fn_12_C2C8_SJInterface_u0 {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(fn_12_C2C8_SJ_u0 *sj, long channel, long max_size, fn_12_C2C8_SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_unget_chunk[28];
-            void (*unget_chunk)(fn_12_C2C8_SJ_u0 *sj, int channel, fn_12_C2C8_SJCK *chunk);
-        } view_unget_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(fn_12_C2C8_SJ_u0 *sj, int channel, fn_12_C2C8_SJCK *chunk);
-        } view_put_chunk;
-    } fields;
-};
-
-struct fn_12_C2C8_SJ_u0 {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const fn_12_C2C8_SJInterface_u0 *interface;
-        } view_interface;
-    } fields;
-};
-
-typedef struct fn_12_B3E0_SJ_u0 fn_12_B3E0_SJ_u0;
-
-typedef struct fn_12_B3E0_SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            int len;
-        } view_len;
-    } fields;
-} fn_12_B3E0_SJCK;
-
-typedef struct fn_12_B3E0_SJInterface_u0 fn_12_B3E0_SJInterface_u0;
-
-struct fn_12_B3E0_SJInterface_u0 {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(fn_12_B3E0_SJ_u0 *sj, int channel, int max_size, fn_12_B3E0_SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(fn_12_B3E0_SJ_u0 *sj, int channel, fn_12_B3E0_SJCK *chunk);
-        } view_put_chunk;
-    } fields;
-};
-
-struct fn_12_B3E0_SJ_u0 {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const fn_12_B3E0_SJInterface_u0 *interface;
-        } view_interface;
-    } fields;
-};
-
-typedef struct MPVUserStream {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            fn_12_B3E0_SJ_u0 *stream;
-        } view_stream;
-        struct {
-            unsigned char padding_callback[4];
-            void (*callback)(void *argument, int index);
-        } view_callback;
-        struct {
-            unsigned char padding_callback_argument[8];
-            void *callback_argument;
-        } view_callback_argument;
-    } fields;
-} MPVUserStream;
-
-typedef struct fn_12_B3E0_MPVPictureUserBuffer {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            void *buffer;
-        } view_buffer;
-        struct {
-            unsigned char padding_capacity[4];
-            s32 capacity;
-        } view_capacity;
-        struct {
-            unsigned char padding_size[8];
-            s32 size;
-        } view_size;
-    } fields;
-} fn_12_B3E0_MPVPictureUserBuffer;
-
-typedef struct fn_12_B3E0_MPVContext_u0 fn_12_B3E0_MPVContext_u0;
-
-struct fn_12_B3E0_MPVContext_u0 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_user_data_index[0x1304];
-            s32 user_data_index;
-        } view_user_data_index;
-        struct {
-            unsigned char padding_user_streams[0x1308];
-            MPVUserStream user_streams[4];
-        } view_user_streams;
-        struct {
-            unsigned char padding_picture_user[0x1338];
-            fn_12_B3E0_MPVPictureUserBuffer picture_user;
-        } view_picture_user;
-    } fields;
-};
-
-typedef struct fn_12_B598_MovieObject_u1 fn_12_B598_MovieObject_u1;
-
-typedef struct fn_12_B598_MovieVTable {
-    u8 pad[0x18];
-    void (*method_0018)(fn_12_B598_MovieObject_u1 *, s32, s32, MovieBits *);
-    void (*method_001c)(fn_12_B598_MovieObject_u1 *, s32, void *);
-    void (*method_0020)(fn_12_B598_MovieObject_u1 *, s32, MovieBits *);
-} fn_12_B598_MovieVTable;
-
-struct fn_12_B598_MovieObject_u1 { fn_12_B598_MovieVTable *vtable; };
-
-struct fn_12_B9E8_Arg0 {
-    u8 pad_0[0x1ec];
-    u32 unk_1ec;
-    u32 unk_1f0;
-    u32 unk_1f4;
-    u32 unk_1f8;
-    u32 unk_1fc;
-    u32 unk_200;
-    u8 pad_204[0x80];
-    u32 unk_284;
-    u32 unk_288;
-    u8 pad_28c[0x103c];
-    u32 unk_12c8;
-    u32 unk_12cc;
-    u32 unk_12d0;
-    u8 pad_12d4[0x30];
-    u32 unk_1304;
-};
-
-typedef struct fn_12_BBC0_MPVContext {
-    u8 pad_0[0x1a8];
-    s32 unk_1a8;
-    u8 pad_1ac[0x24];
-    s32 unk_1d0;
-    s32 unk_1d4;
-    s32 unk_1d8;
-    s32 unk_1dc;
-    s32 unk_1e0;
-    u8 pad_1e4[0x90];
-    s32 unk_274;
-    s32 unk_278;
-    s32 unk_27c;
-    s32 unk_280;
-    u8 pad_284[0xc];
-    MPVFunc unk_290;
-    u8 pad_294[0x78];
-    s32 unk_30c;
-    u8 pad_310[0x930];
-    u8 unk_c40[0x40];
-    u8 unk_c80[0x40];
-    u8 pad_cc0[0x608];
-    SJCK unk_12c8;
-    s32 unk_12d0;
-    u8 pad_12d4[0x30];
-    s32 unk_1304;
-    u8 pad_1308[0x3c];
-    u8 unk_1344[0x654][2];
-} fn_12_BBC0_MPVContext;
-extern void fn_12_9730(Sig_fn_12_9730_MovieModule *);
-extern void fn_12_9744(MovieState *movie);
-extern u32 fn_800589BC(MovieBits *, s32, MovieBits *, void *);
-int fn_12_A660(fn_12_AE70_MPVContext *handle, int error);
-extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
-extern u32 fn_12_A2C4(const u8 *data);
-extern void fn_12_ABDC();
-extern const f64 lbl_12_rodata_87C;
-extern const f64 lbl_12_rodata_884;
-extern int atoi(const char *str);
-extern s32 strncmp(const char *s1, const char *s2, size_t n);
-extern u8 *lbl_12_bss_6918;
-extern u8 *lbl_12_bss_6914;
-extern u8 *lbl_12_bss_6910;
-extern u8 *lbl_12_bss_690C;
-extern int MPVABDEC_IntraBlock(void *context, void *block);
-extern int MPVABDEC_IntraBlockDc11(void *context, void *block);
-extern int MPVABDEC_NintraBlock(void *context, void *block);
-void *memcpy(void *destination, const void *source, unsigned long size);
-extern int fn_12_B254(MPVContext_u1 *context, const u8 *data, int length);
-extern void MPVCDEC_IntraBlocks();
-extern void fn_12_72F4();
-extern u8 fn_12_11188__fzgx_offset_0[];
-extern u8 fn_12_11204__fzgx_offset_0[];
-extern u8 fn_12_11254__fzgx_offset_0[];
-extern u8 fn_12_11860__fzgx_offset_0[];
-extern u8 fn_12_120E4__fzgx_offset_0[];
-extern u8 fn_12_121BC__fzgx_offset_0[];
-extern u8 fn_12_12270__fzgx_offset_0[];
-extern u8 fn_12_124A0__fzgx_offset_0[];
-extern u8 fn_12_77F4__fzgx_offset_0[];
-extern u8 fn_12_7870__fzgx_offset_0[];
-extern u8 fn_12_78C0__fzgx_offset_0[];
-extern u8 fn_12_7940__fzgx_offset_0[];
-extern u8 fn_12_86B8__fzgx_offset_0[];
-extern u8 fn_12_873C__fzgx_offset_0[];
-extern u8 fn_12_879C__fzgx_offset_0[];
-extern u8 fn_12_87FC__fzgx_offset_0[];
-extern u8 fn_12_89D4__fzgx_offset_0[];
-extern u8 fn_12_8A10__fzgx_offset_0[];
-extern u8 fn_12_8BD8__fzgx_offset_0[];
-extern u8 fn_12_8F80__fzgx_offset_0[];
-extern u8 fn_12_975C__fzgx_offset_0[];
-extern u8 fn_12_9D08__fzgx_offset_0[];
-extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
-extern void fn_12_33428(u32 *dst, u32 value, u32 count);
-extern u32 lbl_12_bss_4DC0[];
-extern s8 lbl_12_bss_4E00[];
-extern MPVFunc const lbl_12_rodata_7A4[];
-extern MPVFunc const lbl_12_rodata_7AC[];
-extern fn_12_C218_MovieObject_u1 *fn_80057B9C(u32 arg0, u32 arg1);
-extern int fn_12_C2C8(void *handle, fn_12_C2C8_SJ_u0 *stream);
-extern s32 fn_12_CAB4(u32 arg0);
-extern int fn_12_20170();
-extern int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length);
-extern s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie);
-extern s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1);
-extern int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream);
-
-typedef struct fn_12_AE70_SJ fn_12_AE70_SJ;
-
-typedef struct fn_12_AE70_SJInterface fn_12_AE70_SJInterface;
-
-struct fn_12_AE70_SJInterface {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(fn_12_AE70_SJ *sj, int channel, int max_size, fn_12_AE70_SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_unget_chunk[28];
-            void (*unget_chunk)(fn_12_AE70_SJ *sj, int channel, fn_12_AE70_SJCK *chunk);
-        } view_unget_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(fn_12_AE70_SJ *sj, int channel, fn_12_AE70_SJCK *chunk);
-        } view_put_chunk;
-    } fields;
-};
-
-struct fn_12_AE70_SJ {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const fn_12_AE70_SJInterface *interface;
-        } view_interface;
-    } fields;
-};
-
-
-
-
-
-
-static inline int fn_12_AE70_MPV_MoveChunk(fn_12_AE70_SJ *stream, int channel, int size) {
-    fn_12_AE70_SJCK chunk;
-    int source_channel = channel;
-    channel = channel == 0;
-    stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(stream, source_channel,
-                                                                             size, &chunk);
-    stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, channel,
-                                                                             &chunk);
-    return chunk.fields.view_len.len;
-}
-
+/* fzgx:begin fn_12_AE70 */
 static inline int mpvhdec_IsWantedDelim(int delimiter_type, int wanted_mask) {
     return (delimiter_type & wanted_mask) != 0;
 }
 
-int fn_12_AE70(fn_12_AE70_MPVContext *context, fn_12_AE70_SJ *stream) {
+int fn_12_AE70(MPVHandle *context, SJ *stream) {
     unsigned char * fzgx_live;
-    fn_12_AE70_SJCK header;
-    fn_12_AE70_SJCK remainder;
-    fn_12_AE70_SJCK chunk;
+    SJCK header;
+    SJCK remainder;
+    SJCK chunk;
     const u8 *delimiter;
     struct { int value; } delimiter_type;
     int error;
     int picture_state;
-    context->fields.view_field_1324.field_1324 =
-        context->fields.view_condition_state.condition_state.fields.view_decoder.decoder.fields
-            .view_field_1AC.field_1AC;
+    context->unk_12f4 = context->conditions[7];
     for (;;) {
-        picture_state = context->fields.view_condition_state.condition_state.fields
-                            .view_conditions.conditions[1];
-        if (context->fields.view_field_1300.field_1300 != 0) {
-            context->fields.view_field_1300.field_1300 = 0;
-            context->fields.view_field_1304.field_1304++;
-            context->fields.view_error_info.error_info.fields.view_field_0C.field_0C++;
+        picture_state = context->conditions[1];
+        if (context->unk_12c0 != 0) {
+            context->unk_12c0 = 0;
+            context->unk_12c4++;
+            context->unk_22c++;
             if (picture_state == 0) {
                 error = -2;
                 goto error_check; /* Keep the verified branch to error_check. */
             }
-            context->fields.view_error_info.error_info.fields.view_field_10.field_10++;
+            context->unk_230++;
         }
         if (picture_state == 0) {
             error = -2;
@@ -1420,30 +311,24 @@ int fn_12_AE70(fn_12_AE70_MPVContext *context, fn_12_AE70_SJ *stream) {
             error = -3;
         }
         for (;;) {
-            stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-                stream, 1, 0x7FFFFFFF, &chunk);
-            if (chunk.fields.view_len.len < 4) {
-                stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(
-                    stream, 1, &chunk);
+            stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &chunk);
+            if (chunk.len < 4) {
+                stream->interface->unget_chunk(stream, 1, &chunk);
                 delimiter_type.value = 0;
             } else {
-                fzgx_live = chunk.fields.view_data.data;
-                delimiter = ((const unsigned char *)fn_12_A0D8( (u8 *)(const unsigned char *)(fzgx_live), chunk.fields.view_len.len, -1));
+                fzgx_live = chunk.data;
+                delimiter = fn_12_A0D8(fzgx_live, chunk.len, -1);
                 if (delimiter == 0) {
-                    fn_800589BC( (MovieBits *)(const fn_12_AE70_SJCK *)(&chunk), chunk.fields.view_len.len - 3, (MovieBits *)(fn_12_AE70_SJCK *)(&chunk), (void *)(fn_12_AE70_SJCK *)(&remainder));
-                    (stream->fields.view_interface.interface)->fields.view_put_chunk.put_chunk(
-                        stream, 0, &chunk);
-                    stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(
-                        stream, 1, &remainder);
+                    fn_800589BC(&chunk, chunk.len - 3, &chunk, &remainder);
+                    stream->interface->put_chunk(stream, 0, &chunk);
+                    stream->interface->unget_chunk(stream, 1, &remainder);
                     continue;
                 }
-                delimiter_type.value = ((int)fn_12_A2C4( (const u8 *)(const unsigned char *)(delimiter)));
-                fzgx_live = chunk.fields.view_data.data;
-                fn_800589BC( (MovieBits *)(const fn_12_AE70_SJCK *)(&chunk), delimiter - fzgx_live, (MovieBits *)(fn_12_AE70_SJCK *)(&chunk), (void *)(fn_12_AE70_SJCK *)(&remainder));
-                stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(
-                    stream, 0, &chunk);
-                stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(
-                    stream, 1, &remainder);
+                delimiter_type.value = (int)fn_12_A2C4(delimiter);
+                fzgx_live = chunk.data;
+                fn_800589BC(&chunk, delimiter - fzgx_live, &chunk, &remainder);
+                stream->interface->put_chunk(stream, 0, &chunk);
+                stream->interface->unget_chunk(stream, 1, &remainder);
             }
             if (delimiter_type.value == 0) {
                 break;
@@ -1452,7 +337,7 @@ int fn_12_AE70(fn_12_AE70_MPVContext *context, fn_12_AE70_SJ *stream) {
                 error = 0;
                 break;
             }
-            if (fn_12_AE70_MPV_MoveChunk(stream, 1, 4) != 4) {
+            if (mpvhdec_MoveChunk(stream, 1, 4) != 4) {
                 break;
             }
         }
@@ -1460,12 +345,9 @@ int fn_12_AE70(fn_12_AE70_MPVContext *context, fn_12_AE70_SJ *stream) {
         if (error != 0) {
             return fn_12_A660(context, error);
         }
-        stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-            stream, 1, 0x7FFFFFFF, &header);
-        stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                     &header);
-        if (header.fields.view_len.len >= 4 &&
-            (((int)fn_12_A2C4( (const u8 *)(const unsigned char *)(header.fields.view_data.data))) & 1) != 0) {
+        stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &header);
+        stream->interface->unget_chunk(stream, 1, &header);
+        if (header.len >= 4 && ((int)fn_12_A2C4(header.data) & 1) != 0) {
             fn_12_ABDC(context, stream);
         } else {
             return 0;
@@ -1474,11 +356,8 @@ int fn_12_AE70(fn_12_AE70_MPVContext *context, fn_12_AE70_SJ *stream) {
 }
 /* fzgx:end fn_12_AE70 */
 
-/* fzgx:begin MPV_GoNextDelimSj noprologue */
+/* fzgx:begin MPV_GoNextDelimSj */
 /* --- rel/movie_module/MPV_GoNextDelimSj.c --- */
-
-
-
 int MPV_GoNextDelimSj(SJ *stream) {
     SJCK chunk;
     SJCK remainder;
@@ -1491,15 +370,15 @@ int MPV_GoNextDelimSj(SJ *stream) {
             delimiter_type = 0;
             break;
         }
-        delimiter = ((const unsigned char *)fn_12_A0D8( (u8 *)(const unsigned char *)(chunk.data), chunk.len, -1));
+        delimiter = fn_12_A0D8(chunk.data, chunk.len, -1);
         if (delimiter == 0) {
-            fn_800589BC( (MovieBits *)(const SJCK *)(&chunk), chunk.len - 3, (MovieBits *)(SJCK *)(&chunk), (void *)(SJCK *)(&remainder));
+            fn_800589BC(&chunk, chunk.len - 3, &chunk, &remainder);
             stream->interface->put_chunk(stream, 0, &chunk);
             stream->interface->unget_chunk(stream, 1, &remainder);
             continue;
         }
-        delimiter_type = ((int)fn_12_A2C4( (const u8 *)(const unsigned char *)(delimiter)));
-        fn_800589BC( (MovieBits *)(const SJCK *)(&chunk), delimiter - chunk.data, (MovieBits *)(SJCK *)(&chunk), (void *)(SJCK *)(&remainder));
+        delimiter_type = (int)fn_12_A2C4(delimiter);
+        fn_800589BC(&chunk, delimiter - chunk.data, &chunk, &remainder);
         stream->interface->put_chunk(stream, 0, &chunk);
         stream->interface->unget_chunk(stream, 1, &remainder);
         break;
@@ -1508,19 +387,9 @@ int MPV_GoNextDelimSj(SJ *stream) {
 }
 /* fzgx:end MPV_GoNextDelimSj */
 
-/* fzgx:begin fn_12_B254 noprologue */
+/* fzgx:begin fn_12_B254 */
 /* --- rel/movie_module/fn_12_B254.c --- */
-
-
-
-
-
-
-
-
-
-
-int fn_12_B254(MPVContext_u1 *context, const u8 *data, int length) {
+int fn_12_B254(MPVHandle *context, const u8 *data, int length) {
     const u8 *current;
     int offset;
     int result;
@@ -1528,59 +397,54 @@ int fn_12_B254(MPVContext_u1 *context, const u8 *data, int length) {
     offset = 0;
     while (offset < length - 4) {
         current = data + offset;
-        if (strncmp((const char *)(current += 4), (const char *)&lbl_12_rodata_87C, 7) == 0) {
+        if (strncmp((const char *)(current += 4), lbl_12_rodata_87C, 7) == 0) {
             if (atoi((const char *)current + 0x10) == 0) {
-                context->fields.view_field_1314.field_1314 = 0;
+                context->dc_mode = 0;
             } else {
-                context->fields.view_field_1314.field_1314 = 3;
+                context->dc_mode = 3;
             }
         }
-        if (strncmp((const char *)current, (const char *)&lbl_12_rodata_884, 7) == 0) {
-            context->fields.view_stc_code_0.stc_code_0 = atoi((const char *)current + 0x10);
-            context->fields.view_stc_code_1.stc_code_1 = atoi((const char *)current + 0x18);
-            context->fields.view_stc_code_2.stc_code_2 = atoi((const char *)current + 0x20);
+        if (strncmp((const char *)current, lbl_12_rodata_884, 7) == 0) {
+            context->stc_code[0] = atoi((const char *)current + 0x10);
+            context->stc_code[1] = atoi((const char *)current + 0x18);
+            context->stc_code[2] = atoi((const char *)current + 0x20);
         }
-        if (((int)fn_12_A2C4( (const u8 *)(const unsigned char *)(current))) != 0) {
+        if ((int)fn_12_A2C4(current) != 0) {
             break;
         }
         offset++;
     }
-    if (context->fields.view_field_1314.field_1314 == 0) {
-        context->fields.view_decode_intra_block.decode_intra_block = MPVABDEC_IntraBlock;
-        context->fields.view_y_dc_size.y_dc_size = lbl_12_bss_6918;
-        context->fields.view_chroma_dc_size.chroma_dc_size = lbl_12_bss_6914;
+    if (context->dc_mode == 0) {
+        context->decode_intra_block = MPVABDEC_IntraBlock;
+        context->y_dc_size = lbl_12_bss_6918;
+        context->chroma_dc_size = lbl_12_bss_6914;
     } else {
-        context->fields.view_decode_intra_block.decode_intra_block = MPVABDEC_IntraBlockDc11;
-        context->fields.view_y_dc_size.y_dc_size = lbl_12_bss_6910;
-        context->fields.view_chroma_dc_size.chroma_dc_size = lbl_12_bss_690C;
+        context->decode_intra_block = MPVABDEC_IntraBlockDc11;
+        context->y_dc_size = lbl_12_bss_6910;
+        context->chroma_dc_size = lbl_12_bss_690C;
     }
-    if (context->fields.view_stc_code_0.stc_code_0 == 8) {
+    if (context->stc_code[0] == 8) {
         result = -1;
     } else {
-        if (context->fields.view_field_1314.field_1314 == 0) {
-            context->fields.view_decode_intra_block.decode_intra_block = MPVABDEC_IntraBlock;
+        if (context->dc_mode == 0) {
+            context->decode_intra_block = MPVABDEC_IntraBlock;
         } else {
-            context->fields.view_decode_intra_block.decode_intra_block = MPVABDEC_IntraBlockDc11;
+            context->decode_intra_block = MPVABDEC_IntraBlockDc11;
         }
-        context->fields.view_decode_nonintra_block.decode_nonintra_block = MPVABDEC_NintraBlock;
+        context->decode_nonintra_block = MPVABDEC_NintraBlock;
     }
     return result;
 }
 /* fzgx:end fn_12_B254 */
 
-/* fzgx:begin fn_12_B3E0 noprologue */
+/* fzgx:begin fn_12_B3E0 */
 /* --- rel/movie_module/fn_12_B3E0.c --- */
-
-
-
-
-
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length) {
-    fn_12_B3E0_SJ_u0 *user_sj;
-    fn_12_B3E0_SJCK first;
-    fn_12_B3E0_SJCK second;
+int fn_12_B3E0(MPVHandle *context, const u8 *data, int length) {
+    SJ *user_sj;
+    SJCK first;
+    SJCK second;
     int delimiter_result;
     int sequence_result;
     int index;
@@ -1591,9 +455,9 @@ int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length) {
     delimiter_result = 0;
     delimiter_offset = length - 3;
     scan_index = 4;
-    index = context->fields.view_user_data_index.user_data_index;
+    index = context->header_level;
     while (scan_index < delimiter_offset) {
-        if (((int)fn_12_A2C4( (const u8 *)(const unsigned char *)(data + scan_index))) != 0) {
+        if ((int)fn_12_A2C4(data + scan_index) != 0) {
             break;
         }
         scan_index++;
@@ -1603,92 +467,76 @@ int fn_12_B3E0(fn_12_B3E0_MPVContext_u0 *context, const u8 *data, int length) {
     }
     delimiter_offset = scan_index;
     if (index == 1) {
-        sequence_result = fn_12_B254( (MPVContext_u1 *)(fn_12_B3E0_MPVContext_u0 *)(context), data, scan_index);
+        sequence_result = fn_12_B254(context, data, scan_index);
     }
-    user_sj = ((index)[context->fields.view_user_streams.user_streams]).fields.view_stream.stream;
+    user_sj = context->user_streams[index].stream;
     if (user_sj != 0) {
-        (user_sj->fields.view_interface.interface)->fields.view_get_chunk.get_chunk(
-            user_sj, 0, delimiter_offset, &first);
-        memcpy(first.fields.view_data.data, data, first.fields.view_len.len);
-        (user_sj->fields.view_interface.interface)->fields.view_put_chunk.put_chunk(user_sj, 1,
-                                                                                  &first);
-        if (first.fields.view_len.len < delimiter_offset) {
-            (user_sj->fields.view_interface.interface)->fields.view_get_chunk.get_chunk(
-                user_sj, 0, delimiter_offset - first.fields.view_len.len, &second);
-            memcpy(second.fields.view_data.data, data + first.fields.view_len.len,
-                   second.fields.view_len.len);
-            (user_sj->fields.view_interface.interface)->fields.view_put_chunk.put_chunk(user_sj, 1,
-                                                                                      &second);
+        user_sj->interface->get_chunk(user_sj, 0, delimiter_offset, &first);
+        memcpy(first.data, data, first.len);
+        user_sj->interface->put_chunk(user_sj, 1, &first);
+        if (first.len < delimiter_offset) {
+            user_sj->interface->get_chunk(user_sj, 0, delimiter_offset - first.len, &second);
+            memcpy(second.data, data + first.len, second.len);
+            user_sj->interface->put_chunk(user_sj, 1, &second);
         }
-        if (((index)[context->fields.view_user_streams.user_streams]).fields.view_callback.callback !=
-            0) {
-            ((index)[context->fields.view_user_streams.user_streams]).fields.view_callback.callback(
-                ((index)[context->fields.view_user_streams.user_streams])
-                    .fields.view_callback_argument.callback_argument,
-                index);
+        if (context->user_streams[index].callback != 0) {
+            context->user_streams[index].callback(context->user_streams[index].callback_argument,
+                                                  index);
         }
     }
-    if (index == 3 &&
-        context->fields.view_picture_user.picture_user.fields.view_buffer.buffer != 0) {
-        picture_copy_size =
-            context->fields.view_picture_user.picture_user.fields.view_capacity.capacity;
+    if (index == 3 && context->picture_user_buffer != 0) {
+        picture_copy_size = context->picture_user_capacity;
         if (delimiter_offset < picture_copy_size) {
             picture_copy_size = delimiter_offset;
         }
-        context->fields.view_picture_user.picture_user.fields.view_size.size = picture_copy_size;
-        memcpy((context->fields.view_picture_user.picture_user.fields.view_buffer.buffer), data,
-               context->fields.view_picture_user.picture_user.fields.view_size.size);
+        context->picture_user_size = picture_copy_size;
+        memcpy(context->picture_user_buffer, data, context->picture_user_size);
     }
     if (sequence_result != 0) {
         return sequence_result;
     }
     return delimiter_result;
 }
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 /* fzgx:end fn_12_B3E0 */
 
-/* fzgx:begin fn_12_B598 noprologue */
-#pragma opt_lifetimes reset
-
-#pragma opt_propagation reset
-
+/* fzgx:begin fn_12_B598 */
 #pragma peephole reset
 
 /* --- rel/movie_module/fn_12_B598.c --- */
-
-
-
 /* picture-type dispatch tables, indexed [non-intra?][picture type]; the
  * whole cluster is addressed off one section base in retail */
-static const union { u32 w[5]; MovieFn const v[5]; } fzgx_pool_init_lbl_12_rodata_768 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, (uptr)fn_12_9D08__fzgx_offset_0, (uptr)fn_12_975C__fzgx_offset_0, (uptr)fn_12_8F80__fzgx_offset_0, (uptr)fn_12_8BD8__fzgx_offset_0
-}};
-static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_77C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, (uptr)fn_12_11860__fzgx_offset_0, (uptr)fn_12_11254__fzgx_offset_0, 0x0, 0x0, 0x0, (uptr)fn_12_7940__fzgx_offset_0,
-    (uptr)fn_12_78C0__fzgx_offset_0, 0x0
-}};
-static const union { u32 w[2]; MovieFn const v[2]; } fzgx_pool_init_lbl_12_rodata_7A4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    (uptr)fn_12_11204__fzgx_offset_0, (uptr)fn_12_7870__fzgx_offset_0
-}};
-static const union { u32 w[2]; MovieFn const v[2]; } fzgx_pool_init_lbl_12_rodata_7AC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    (uptr)fn_12_11188__fzgx_offset_0, (uptr)fn_12_77F4__fzgx_offset_0
-}};
-static const union { u32 w[20]; MovieFn const v[2][2][5]; } fzgx_pool_init_fzgx_tbl_7B4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, 0x0, (uptr)fn_12_8A10__fzgx_offset_0, (uptr)fn_12_8A10__fzgx_offset_0,
-    (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_8A10__fzgx_offset_0, 0x0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, (uptr)fn_12_124A0__fzgx_offset_0, 0x0,
-    (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_89D4__fzgx_offset_0, (uptr)fn_12_89D4__fzgx_offset_0
-}};
-static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_804 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, (uptr)fn_12_12270__fzgx_offset_0, (uptr)fn_12_12270__fzgx_offset_0, 0x0, 0x0, 0x0, (uptr)fn_12_87FC__fzgx_offset_0,
-    (uptr)fn_12_879C__fzgx_offset_0, 0x0
-}};
-static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_82C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, 0x0, (uptr)fn_12_121BC__fzgx_offset_0, 0x0, 0x0, 0x0, 0x0,
-    (uptr)fn_12_873C__fzgx_offset_0, 0x0
-}};
-static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl_854 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x0, 0x0, 0x0, (uptr)fn_12_120E4__fzgx_offset_0, 0x0, 0x0, 0x0, 0x0,
-    (uptr)fn_12_86B8__fzgx_offset_0, 0x0
-}};
+static MPVFunc const fzgx_pool_init_lbl_12_rodata_768[5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    0, fn_12_9D08__fzgx_offset_0, fn_12_975C__fzgx_offset_0, fn_12_8F80__fzgx_offset_0, fn_12_8BD8__fzgx_offset_0
+};
+static MPVFunc const fzgx_pool_init_fzgx_tbl_77C[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    0, 0, fn_12_11860__fzgx_offset_0, fn_12_11254__fzgx_offset_0, 0, 0, 0, fn_12_7940__fzgx_offset_0,
+    fn_12_78C0__fzgx_offset_0, 0
+};
+static MPVFunc const fzgx_pool_init_lbl_12_rodata_7A4[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    fn_12_11204__fzgx_offset_0, fn_12_7870__fzgx_offset_0
+};
+static MPVFunc const fzgx_pool_init_lbl_12_rodata_7AC[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    fn_12_11188__fzgx_offset_0, fn_12_77F4__fzgx_offset_0
+};
+static MPVFunc const fzgx_pool_init_fzgx_tbl_7B4[2][2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, 0, fn_12_8A10__fzgx_offset_0, fn_12_8A10__fzgx_offset_0,
+    fn_12_89D4__fzgx_offset_0, fn_12_8A10__fzgx_offset_0, 0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, 0,
+    fn_12_89D4__fzgx_offset_0, fn_12_89D4__fzgx_offset_0, fn_12_89D4__fzgx_offset_0, fn_12_89D4__fzgx_offset_0
+};
+static MPVFunc const fzgx_pool_init_fzgx_tbl_804[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    0, 0, fn_12_12270__fzgx_offset_0, fn_12_12270__fzgx_offset_0, 0, 0, 0, fn_12_87FC__fzgx_offset_0,
+    fn_12_879C__fzgx_offset_0, 0
+};
+static MPVFunc const fzgx_pool_init_fzgx_tbl_82C[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    0, 0, 0, fn_12_121BC__fzgx_offset_0, 0, 0, 0, 0,
+    fn_12_873C__fzgx_offset_0, 0
+};
+static MPVFunc const fzgx_pool_init_fzgx_tbl_854[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+    0, 0, 0, fn_12_120E4__fzgx_offset_0, 0, 0, 0, 0,
+    fn_12_86B8__fzgx_offset_0, 0
+};
 
 /* read N bits (N < 32) from the cached big-endian bit window */
 #define GET_BITS(n, dst)                                        \
@@ -1720,8 +568,8 @@ static const union { u32 w[10]; MovieFn const v[2][5]; } fzgx_pool_init_fzgx_tbl
     }
 
 #pragma opt_propagation off
-s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie) {
-    u32 result[2];
+s32 fn_12_B598(MPVHandle *ctx, SJ *movie) {
+    SJCK result;
     u32 word;
     s32 shift;
     u32 next;
@@ -1736,10 +584,10 @@ s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie) {
     s32 whole;
     u8 *end;
 
-    ctx->state = 3;
-    movie->vtable->method_0018(movie, 1, 0x7fffffff, &ctx->bits);
-    p = (u32 *)(ctx->bits.address & ~3);
-    shift = (ctx->bits.address - (uptr)p) * 8;
+    ctx->header_level = 3;
+    movie->interface->get_chunk(movie, 1, 0x7fffffff, &ctx->header_chunk);
+    p = (u32 *)((uptr)ctx->header_chunk.data & ~3);
+    shift = ((uptr)ctx->header_chunk.data - (uptr)p) * 8;
     word = p[1];
     p += 2;
     if (shift >= 32) { word = *p++; shift -= 32; }
@@ -1748,42 +596,42 @@ s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie) {
     next = *p++;
     current = cur;
 
-    GET_BITS(10, ctx->unk1e4)
+    GET_BITS(10, ctx->temporal_reference)
     GET_BITS(3, value)
-    ctx->unk1e8 = value;
-    GET_BITS(16, ctx->unk28c)
+    ctx->picture_coding_type = value;
+    GET_BITS(16, ctx->vbv_delay)
 
-    type = ctx->unk1e8;
+    type = ctx->picture_coding_type;
     if (type == 2 || type == 3) {
-        ctx->unk2c0 = current >> 31;
+        ctx->motion[0].full_pel = current >> 31;
         SKIP_BIT()
         GET_BITS(3, value)
         value -= 1;
-        ctx->unk2c4 = value;
-        ctx->unk2c8 = 27 - value;
-        ctx->unk2cc = 1 << value;
+        ctx->motion[0].r_size = value;
+        ctx->motion[0].shift = 27 - value;
+        ctx->motion[0].f = 1 << value;
     }
     if (type == 3) {
-        ctx->unk2e4 = current >> 31;
+        ctx->motion[1].full_pel = current >> 31;
         SKIP_BIT()
         GET_BITS(3, value)
         value -= 1;
-        ctx->unk2e8 = value;
-        ctx->unk2ec = 27 - value;
-        ctx->unk2f0 = 1 << value;
+        ctx->motion[1].r_size = value;
+        ctx->motion[1].shift = 27 - value;
+        ctx->motion[1].f = 1 << value;
     }
 
-    ne = ctx->unk1a8 != 3;
-    mode = ctx->unk1a0;
-    ctx->unk294 = fzgx_pool_init_lbl_12_rodata_768.v[type];
-    ctx->unk298 = fzgx_pool_init_fzgx_tbl_77C.v[ne][type];
-    ctx->unk29c = MPVCDEC_IntraBlocks;
-    ctx->unk2a0 = fn_12_72F4;
-    ctx->unk2a4 = fzgx_pool_init_fzgx_tbl_7B4.v[mode][ne][type];
-    ctx->unk2ac = fzgx_pool_init_fzgx_tbl_82C.v[ne][type];
-    ctx->unk2b0 = fzgx_pool_init_fzgx_tbl_804.v[ne][type];
-    ctx->unk2b4 = fzgx_pool_init_fzgx_tbl_854.v[ne][type];
-    ctx->unk2a8 = ctx->unk2b0;
+    ne = ctx->conditions[6] != 3;
+    mode = ctx->conditions[4];
+    ctx->func_294 = fzgx_pool_init_lbl_12_rodata_768[type];
+    ctx->func_298 = fzgx_pool_init_fzgx_tbl_77C[ne][type];
+    ctx->func_29c = MPVCDEC_IntraBlocks;
+    ctx->func_2a0 = fn_12_72F4;
+    ctx->func_2a4 = fzgx_pool_init_fzgx_tbl_7B4[mode][ne][type];
+    ctx->func_2ac = fzgx_pool_init_fzgx_tbl_82C[ne][type];
+    ctx->func_2b0 = fzgx_pool_init_fzgx_tbl_804[ne][type];
+    ctx->func_2b4 = fzgx_pool_init_fzgx_tbl_854[ne][type];
+    ctx->func_2a8 = ctx->func_2b0;
 
     /* skip extra information: 1-bit flag followed by an 8-bit byte */
     for (;;) {
@@ -1804,55 +652,46 @@ s32 fn_12_B598(MovieState *ctx, fn_12_B598_MovieObject_u1 *movie) {
             current <<= 9;
         }
         end = (u8 *)p + ((shift + 7) >> 3);
-        if (ctx->bits.limit <= (s32)(end - 8 - (u8 *)ctx->bits.address)) {
+        if (ctx->header_chunk.len <= (s32)(end - 8 - ctx->header_chunk.data)) {
             return -3;
         }
     }
 
-    ctx->bits.bit = shift & 7;
-    base = ctx->bits.address;
-    whole = shift - ctx->bits.bit;
+    ctx->bit_offset = shift & 7;
+    base = (uptr)ctx->header_chunk.data;
+    whole = shift - ctx->bit_offset;
     p = (u32 *)((u8 *)p + ((whole + 7) >> 3));
     p = (u32 *)((u8 *)p - 8 - (u8 *)base);
-    fn_800589BC(&ctx->bits, (sptr)p, &ctx->bits, &result);
-    movie->vtable->method_0020(movie, 0, &ctx->bits);
-    movie->vtable->method_001c(movie, 1, &result);
+    fn_800589BC(&ctx->header_chunk, (sptr)p, &ctx->header_chunk, &result);
+    movie->interface->put_chunk(movie, 0, &ctx->header_chunk);
+    movie->interface->unget_chunk(movie, 1, &result);
     return 0;
 }
+#pragma opt_propagation reset
+#undef GET_BITS
+#undef SKIP_BIT
 /* fzgx:end fn_12_B598 */
 
 /* fzgx:begin fn_12_B9E8 */
-typedef u32 (*fn_12_B9E8_Fn0)(u32, u32, u32, u32);
-typedef u32 (*fn_12_B9E8_Fn1)(u32, u32, u32);
-typedef u32 (*fn_12_B9E8_Fn2)(u32, u32, void *);
-typedef struct MovieHdrView {
-    u8 pad_0[0x12c8];
-    u32 f_12c8;
-} MovieHdrView;
-
-
 #pragma opt_lifetimes off
-s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1) {
+s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream) {
+    SJ *sj = stream;
     u32 v5;
-    uptr v0;
     u32 v2;
     struct { u32 value; } v4;
     s32 v3;
-    u32 v8;
+    uptr v8;
     u32 v6;
     uptr v1;
     u32 v9;
     uptr v10;
-    uptr v11;
-    struct Sig_fn_800589BC_fn_800589BC_Arg3 loc_8;
-    /* frame */
-    arg0->unk_1304 = 2;
-    *(u32 *)((u8 *)(uptr)arg0 + 512) = (arg0->unk_200 + 1);
-    v0 = *(u32 *)((u8 *)arg1 + 0);
-    ((fn_12_B9E8_Fn0)*(u32 *)((u8 *)v0 + 24))(arg1, 1, (0x80000000 - 1), (uptr)&arg0->unk_12c8);
-    v1 = (((~0x3) & (arg0->unk_12c8)));
+    SJCK loc_8;
+    arg0->header_level = 2;
+    arg0->gop_count = arg0->gop_count + 1;
+    sj->interface->get_chunk(sj, 1, 0x7FFFFFFF, &arg0->header_chunk);
+    v1 = (((~0x3) & ((uptr)arg0->header_chunk.data)));
     v2 = *(u32 *)((u8 *)v1 + 4);
-    v3 = (s32)((arg0->unk_12c8 - v1) << 3);
+    v3 = (s32)(((uptr)arg0->header_chunk.data - v1) << 3);
     v1 = v1 + 8;
     if (v3 >= 32) {
     v2 = *(u32 *)((u8 *)v1 + 0);
@@ -1881,12 +720,12 @@ s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1) {
     v5 = (v2 << 25);
     v3 += 25;
     }
-    *(u32 *)((u8 *)(uptr)arg0 + 508) = (v6 & 0x3F);
-    *(u32 *)((u8 *)(uptr)arg0 + 504) = ((v6 >> 6) & 0x3F);
-    *(u32 *)((u8 *)(uptr)arg0 + 500) = ((v6 >> 13) & 0x3F);
-    *(u32 *)((u8 *)(uptr)arg0 + 496) = ((v6 >> 19) & 0x1F);
-    *(u32 *)((u8 *)(uptr)arg0 + 492) = ((u32)v6 >> 24);
-    *(u32 *)((u8 *)(uptr)arg0 + 644) = ((u32)v5 >> 31);
+    arg0->time_pictures = (v6 & 0x3F);
+    arg0->time_seconds = ((v6 >> 6) & 0x3F);
+    arg0->time_minutes = ((v6 >> 13) & 0x3F);
+    arg0->time_hours = ((v6 >> 19) & 0x1F);
+    arg0->drop_frame = ((u32)v6 >> 24);
+    arg0->closed_gop = ((u32)v5 >> 31);
     if (v3 == 31) {
     v5 = v4.value;
     v3 = 0;
@@ -1896,23 +735,23 @@ s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1) {
     v5 = v6;
     v3++;
     }
-    *(u32 *)((u8 *)(uptr)arg0 + 648) = ((u32)v5 >> 31);
+    arg0->broken_link = ((u32)v5 >> 31);
     if (v3 == 31) {
     v3 = 0;
     v1 = ((4) + (v1));
     } else {
     v3++;
     }
-    *(u32 *)((u8 *)(uptr)arg0 + 4816) = (v3 & 0x7);
-    v8 = *(u32 *)((u8 *)arg0 + 4808);
-    v9 = (v3 - *(u32 *)((u8 *)arg0 + 4816));
+    arg0->bit_offset = (v3 & 0x7);
+    v8 = (uptr)arg0->header_chunk.data;
+    v9 = (v3 - arg0->bit_offset);
     v1 = (v1 + ((s32)(v9 + 7) >> 3));
-    fn_800589BC( (MovieBits *)(u32)(((uptr)arg0 + 4808)), ((v1 - 8) - v8), (MovieBits *)((struct Sig_fn_800589BC_fn_800589BC_Arg2 *)((uptr)arg0 + 4808)), (void *)((struct Sig_fn_800589BC_fn_800589BC_Arg3 *)&loc_8));
-    v8 = *(u32 *)((u8 *)arg1 + 0);
+    fn_800589BC(&arg0->header_chunk, ((v1 - 8) - v8), &arg0->header_chunk, &loc_8);
+    /* retail reuses the data-pointer temporary for the interface pointer */
+    v8 = (uptr)sj->interface;
     v10 = v8;
-    ((fn_12_B9E8_Fn1)*(u32 *)((u8 *)v10 + 32))(arg1, 0, (uptr)&((MovieHdrView *)(uptr)arg0)->f_12c8);
-    v11 = *(u32 *)((u8 *)arg1 + 0);
-    ((fn_12_B9E8_Fn2)*(u32 *)((u8 *)v11 + 28))(arg1, 1, &loc_8);
+    ((const SJInterface *)v10)->put_chunk(sj, 0, &arg0->header_chunk);
+    sj->interface->unget_chunk(sj, 1, &loc_8);
     return 0;
 }
 #pragma opt_lifetimes reset
@@ -1965,7 +804,7 @@ s32 fn_12_B9E8(struct fn_12_B9E8_Arg0 *arg0, uptr arg1) {
 
 /* as in fn_12_B598, the end-of-header byte count needs the explicit temporaries kept */
 #pragma opt_propagation off
-int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
+int fn_12_BBC0(MPVHandle *context, SJ *stream) {
     SJCK remainder;
     s32 width;
     s32 i;
@@ -1980,10 +819,10 @@ int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
     u32 value;
     u32 word;
 
-    context->unk_1304 = 1;
-    stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->unk_12c8);
-    p = (u32 *)((uptr)context->unk_12c8.data & ~3);
-    shift = ((uptr)context->unk_12c8.data - (uptr)p) * 8;
+    context->header_level = 1;
+    stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
+    p = (u32 *)((uptr)context->header_chunk.data & ~3);
+    shift = ((uptr)context->header_chunk.data - (uptr)p) * 8;
     word = p[1];
     p += 2;
     if (shift >= 32) {
@@ -1996,44 +835,44 @@ int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
     next = *p++;
     current = word;
 
-    GET_BITS(12, context->unk_1d0)
-    GET_BITS(12, context->unk_1d4)
-    GET_BITS(4, context->unk_274)
+    GET_BITS(12, context->width)
+    GET_BITS(12, context->height)
+    GET_BITS(4, context->aspect_ratio)
     GET_BITS(4, value)
-    context->unk_1e0 = value;
-    GET_BITS(18, context->unk_278)
+    context->frame_rate_code = value;
+    GET_BITS(18, context->bit_rate)
     SKIP_BITS(1)
-    GET_BITS(10, context->unk_27c)
-    GET_BIT(context->unk_280)
+    GET_BITS(10, context->vbv_buffer_size)
+    GET_BIT(context->constrained)
     GET_BIT(flag)
     if (flag != 0) {
         for (i = 0; i < 64; i++) {
             GET_BITS(8, value)
-            context->unk_c40[lbl_12_bss_4E00[i]] = value;
+            context->intra_quantizer_matrix[lbl_12_bss_4E00[i]] = value;
         }
     } else {
-        fn_12_33364((u32 *)context->unk_c40, lbl_12_bss_4DC0, 16);
+        fn_12_33364((u32 *)context->intra_quantizer_matrix, lbl_12_bss_4DC0, 16);
     }
     GET_BIT(flag)
     if (flag != 0) {
         for (j = 0; j < 64; j++) {
             GET_BITS(8, value)
-            context->unk_c80[lbl_12_bss_4E00[j]] = value;
+            context->non_intra_quantizer_matrix[lbl_12_bss_4E00[j]] = value;
         }
     } else {
-        fn_12_33428((u32 *)context->unk_c80, 0x10101010, 16);
+        fn_12_33428((u32 *)context->non_intra_quantizer_matrix, 0x10101010, 16);
     }
 
-    context->unk_1d8 = (context->unk_1d0 + 15) >> 4;
-    context->unk_1dc = (context->unk_1d4 + 15) >> 4;
-    context->unk_30c = context->unk_1dc * context->unk_1d8 - 1;
+    context->mb_width = (context->width + 15) >> 4;
+    context->mb_height = (context->height + 15) >> 4;
+    context->mb_count = context->mb_height * context->mb_width - 1;
     /* the bit-window words are dead here and are reused below: next as the table index, current/word as the
      * cursor and end of the 0x654 two-byte entries at 0x1344, j/i as the two counters (retail's register
      * assignment follows that reuse) */
-    width = context->unk_1d8;
-    next = context->unk_1a8 != 3;
-    if (width * context->unk_1dc < 0x654) {
-        current = (uptr)context->unk_1344[0];
+    width = context->mb_width;
+    next = context->conditions[6] != 3;
+    if (width * context->mb_height < 0x654) {
+        current = (uptr)context->mb_position[0];
         word = current + 0xca8;
         j = 0;
         i = 0;
@@ -2047,263 +886,112 @@ int fn_12_BBC0(fn_12_BBC0_MPVContext *context, SJ *stream) {
             current += 2;
             i++;
         }
-        context->unk_290 = lbl_12_rodata_7A4[next];
+        context->func_290 = lbl_12_rodata_7A4[next];
     } else {
-        context->unk_290 = lbl_12_rodata_7AC[next];
+        context->func_290 = lbl_12_rodata_7AC[next];
     }
 
-    context->unk_12d0 = shift & 7;
-    data = context->unk_12c8.data;
-    whole = shift - context->unk_12d0;
+    context->bit_offset = shift & 7;
+    data = context->header_chunk.data;
+    whole = shift - context->bit_offset;
     p = (u32 *)((uptr)p + ((whole + 7) >> 3));
-    fn_800589BC( (MovieBits *)(const SJCK *)(&context->unk_12c8), ((uptr)p - 8) - (uptr)data, (MovieBits *)(SJCK *)(&context->unk_12c8), (void *)(SJCK *)(&remainder));
-    stream->interface->put_chunk(stream, 0, &context->unk_12c8);
+    fn_800589BC(&context->header_chunk, ((uptr)p - 8) - (uptr)data, &context->header_chunk, &remainder);
+    stream->interface->put_chunk(stream, 0, &context->header_chunk);
     stream->interface->unget_chunk(stream, 1, &remainder);
     return 0;
 }
+#undef GET_BITS
+#undef GET_BIT
+#undef SKIP_BITS
 /* fzgx:end fn_12_BBC0 */
 
 /* fzgx:begin fn_12_C218 */
 #pragma opt_propagation reset
 
 /* --- rel/movie_module/fn_12_C218.c --- */
-typedef struct MovieArgs {
-    u32 field_0000;
-    u32 field_0004;
-} MovieArgs;
-
-
-
-
-s32 fn_12_C218(void *arg0, MovieArgs *args, s32 *result) {
+s32 fn_12_C218(void *arg0, SJCK *args, s32 *result) {
     s32 status;
     s32 elapsed;
-    fn_12_C218_MovieObject_u1 *movie;
+    SJ *movie;
 
-    movie = fn_80057B9C(args->field_0000, args->field_0004);
+    movie = fn_80057B9C(args->data, args->len);
     if (movie == 0) {
         return -1;
     }
-    status = fn_12_C2C8(arg0, (SJ_u0 *)((fn_12_C2C8_SJ_u0 *)(fn_12_C218_MovieObject_u1 *)(movie)));
-    elapsed = movie->vtable->method_0024(movie, 1);
-    *result = args->field_0004 - elapsed;
-    movie->vtable->method_000c(movie);
+    status = fn_12_C2C8(arg0, movie);
+    elapsed = movie->interface->get_num_data(movie, 1);
+    *result = args->len - elapsed;
+    movie->interface->destroy(movie);
     return status;
 }
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_C218 */
 
-/* fzgx:begin fn_12_C2C8 noprologue */
-#include "types.h"
-
+/* fzgx:begin fn_12_C2C8 */
 /* --- rel/movie_module/fn_12_C2C8.c --- */
-typedef struct SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            long len;
-        } view_len;
-    } fields;
-} SJCK;
-
-typedef struct SJ_u0 SJ_u0;
-
-typedef struct SJInterface_u0 SJInterface_u0;
-
-struct SJInterface_u0 {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(SJ_u0 *sj, long channel, long max_size, SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_unget_chunk[28];
-            void (*unget_chunk)(SJ_u0 *sj, int channel, SJCK *chunk);
-        } view_unget_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(SJ_u0 *sj, int channel, SJCK *chunk);
-        } view_put_chunk;
-    } fields;
-};
-
-struct SJ_u0 {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const SJInterface_u0 *interface;
-        } view_interface;
-    } fields;
-};
-
-typedef struct MPVContext_u0 MPVContext_u0;
-
-typedef struct MPVErrorInfo {
-    union {
-        unsigned char padding_extent[20];
-        struct {
-            unsigned char padding_field_0C[12];
-            int field_0C;
-        } view_field_0C;
-        struct {
-            unsigned char padding_field_10[16];
-            int field_10;
-        } view_field_10;
-    } fields;
-} MPVErrorInfo;
-
-typedef struct MPVConditionState {
-    union {
-        unsigned char padding_extent[192];
-        struct {
-            int conditions[16];
-        } view_conditions;
-    } fields;
-} MPVConditionState;
-
-typedef struct MPVPictureUserBuffer {
-    union {
-        unsigned char padding_extent[12];
-        struct {
-            unsigned char padding_size[8];
-            s32 size;
-        } view_size;
-    } fields;
-} MPVPictureUserBuffer;
-
-struct MPVContext_u0 {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_condition_state[400];
-            MPVConditionState condition_state;
-        } view_condition_state;
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } view_error_info;
-        struct {
-            unsigned char padding_field_358[4820];
-            s32 field_358;
-        } view_field_358;
-        struct {
-            unsigned char padding_field_1300[4800];
-            s32 field_1300;
-        } view_field_1300;
-        struct {
-            unsigned char padding_field_1304[4804];
-            s32 field_1304;
-        } view_field_1304;
-        struct {
-            unsigned char padding_header_chunk[4808];
-            SJCK header_chunk;
-        } view_header_chunk;
-        struct {
-            unsigned char padding_bit_offset[4816];
-            s32 bit_offset;
-        } view_bit_offset;
-        struct {
-            unsigned char padding_picture_user[4920];
-            MPVPictureUserBuffer picture_user;
-        } view_picture_user;
-    } fields;
-};
-
-void fn_800589BC(const SJCK *source, int nbyte, SJCK *first, SJCK *remainder);
-
-int fn_12_A660(MPVContext_u0 *handle, int error);
-
-int fn_12_CAB4(MPVContext_u0 *handle);
-
-const unsigned char *fn_12_A0D8(const unsigned char *data, int length, int mask);
-
-int fn_12_A2C4(const unsigned char *data);
-
-extern int fn_12_20170(MPVContext_u0 *context, SJ_u0 *stream);
-
-static inline int MPV_MoveChunk(SJ_u0 *stream, int channel, int size) {
-    SJCK chunk;
-    int source_channel = channel;
-    channel = channel == 0;
-    stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(stream, source_channel,
-                                                                             size, &chunk);
-    stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, channel,
-                                                                             &chunk);
-    return chunk.fields.view_len.len;
-}
-
-static inline int mpvhdec_ReadDelimSj(SJ_u0 *stream) {
+static inline int mpvhdec_ReadDelimSj(SJ *stream) {
     SJCK chunk;
     SJCK remainder;
     const u8 *delimiter;
     int delimiter_type;
     for (;;) {
-        stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-            stream, 1, 0x7FFFFFFF, &chunk);
-        if (chunk.fields.view_len.len < 4) {
-            stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                         &chunk);
+        stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &chunk);
+        if (chunk.len < 4) {
+            stream->interface->unget_chunk(stream, 1, &chunk);
             return 0;
         }
-        delimiter = fn_12_A0D8(chunk.fields.view_data.data, chunk.fields.view_len.len, -1);
+        delimiter = fn_12_A0D8(chunk.data, chunk.len, -1);
         if (delimiter != 0) {
             break;
         }
-        fn_800589BC(&chunk, chunk.fields.view_len.len - 3, &chunk, &remainder);
-        stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, 0, &chunk);
-        stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                     &remainder);
+        fn_800589BC(&chunk, chunk.len - 3, &chunk, &remainder);
+        stream->interface->put_chunk(stream, 0, &chunk);
+        stream->interface->unget_chunk(stream, 1, &remainder);
     }
     delimiter_type = fn_12_A2C4(delimiter);
-    fn_800589BC(&chunk, delimiter - chunk.fields.view_data.data, &chunk, &remainder);
-    stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, 0, &chunk);
-    stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                 &remainder);
+    fn_800589BC(&chunk, delimiter - chunk.data, &chunk, &remainder);
+    stream->interface->put_chunk(stream, 0, &chunk);
+    stream->interface->unget_chunk(stream, 1, &remainder);
     return delimiter_type;
 }
 
-static inline int mpvhdec_DetectDecoderMode(MPVContext_u0 *context, const u8 *data, int length) {
+static inline int mpvhdec_DetectDecoderMode(MPVHandle *context, const u8 *data, int length) {
     const u8 *delimiter;
     int delimiter_type;
-    if (context->fields.view_field_358.field_358 != 0) {
-        return context->fields.view_field_358.field_358;
+    if (context->decoder_mode != 0) {
+        return context->decoder_mode;
     }
-    delimiter = fn_12_A0D8(data, length, 0x40);
+    delimiter = fn_12_A0D8((u8 *)data, length, 0x40);
     if (delimiter == 0) {
-        return context->fields.view_field_358.field_358;
+        return context->decoder_mode;
     }
     delimiter += 4;
-    delimiter = fn_12_A0D8(delimiter, length - (delimiter - data), -1);
+    delimiter = fn_12_A0D8((u8 *)delimiter, length - (delimiter - data), -1);
     if (delimiter == 0) {
-        return context->fields.view_field_358.field_358;
+        return context->decoder_mode;
     }
     delimiter_type = fn_12_A2C4(delimiter);
     if (delimiter_type & 0x10) {
-        context->fields.view_field_358.field_358 = 2;
+        context->decoder_mode = 2;
     } else if (delimiter_type != 0) {
-        context->fields.view_field_358.field_358 = 1;
+        context->decoder_mode = 1;
     }
-    return context->fields.view_field_358.field_358;
+    return context->decoder_mode;
 }
 
-static inline int mpvhdec_SeekPictureData(MPVContext_u0 *context, SJ_u0 *stream, int wanted_mask) {
+static inline int mpvhdec_SeekPictureData(MPVHandle *context, SJ *stream, int wanted_mask) {
     int condition;
     int error;
     int delimiter_type;
-    condition =
-        context->fields.view_condition_state.condition_state.fields.view_conditions.conditions[1];
-    if (context->fields.view_field_1300.field_1300 != 0) {
-        context->fields.view_field_1300.field_1300 = 0;
-        context->fields.view_field_1304.field_1304++;
-        context->fields.view_error_info.error_info.fields.view_field_0C.field_0C++;
+    condition = context->conditions[1];
+    if (context->unk_12c0 != 0) {
+        context->unk_12c0 = 0;
+        context->unk_12c4++;
+        context->unk_22c++;
         if (condition == 0) {
             return -2;
         }
-        context->fields.view_error_info.error_info.fields.view_field_10.field_10++;
+        context->unk_230++;
     }
     if (condition == 0) {
         error = -2;
@@ -2319,58 +1007,53 @@ static inline int mpvhdec_SeekPictureData(MPVContext_u0 *context, SJ_u0 *stream,
             error = 0;
             break;
         }
-        if (MPV_MoveChunk(stream, 1, 4) != 4) {
+        if (mpvhdec_MoveChunk(stream, 1, 4) != 4) {
             break;
         }
     }
     return error;
 }
 
-static inline int MPV_GoNextDelimSj(SJ_u0 *stream) {
+/* MPV_GoNextDelimSj, inlined */
+static inline int mpvhdec_GoNextDelimSj(SJ *stream) {
     SJCK chunk;
     SJCK remainder;
     const u8 *delimiter;
     int delimiter_type;
     for (;;) {
-        stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-            stream, 1, 0x7FFFFFFF, &chunk);
-        if (chunk.fields.view_len.len < 4) {
-            stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                         &chunk);
+        stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &chunk);
+        if (chunk.len < 4) {
+            stream->interface->unget_chunk(stream, 1, &chunk);
             delimiter_type = 0;
             break;
         }
-        delimiter = fn_12_A0D8(chunk.fields.view_data.data, chunk.fields.view_len.len, -1);
+        delimiter = fn_12_A0D8(chunk.data, chunk.len, -1);
         if (delimiter == 0) {
-            fn_800589BC(&chunk, chunk.fields.view_len.len - 3, &chunk, &remainder);
-            stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, 0,
-                                                                                     &chunk);
-            stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(
-                stream, 1, &remainder);
+            fn_800589BC(&chunk, chunk.len - 3, &chunk, &remainder);
+            stream->interface->put_chunk(stream, 0, &chunk);
+            stream->interface->unget_chunk(stream, 1, &remainder);
             continue;
         }
         delimiter_type = fn_12_A2C4(delimiter);
-        fn_800589BC(&chunk, delimiter - chunk.fields.view_data.data, &chunk, &remainder);
-        stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, 0, &chunk);
-        stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                     &remainder);
+        fn_800589BC(&chunk, delimiter - chunk.data, &chunk, &remainder);
+        stream->interface->put_chunk(stream, 0, &chunk);
+        stream->interface->unget_chunk(stream, 1, &remainder);
         break;
     }
     return delimiter_type;
 }
 
-static inline void mpvhdec_ConsumeDelim(MPVContext_u0 *context, SJ_u0 *stream) {
+static inline void mpvhdec_ConsumeDelim(MPVHandle *context, SJ *stream) {
     SJCK remainder;
     s32 bits;
     u32 *p;
     u32 initial;
     s32 cnt;
     u8 *cursor;
-    stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-        stream, 1, 0x7FFFFFFF, &context->fields.view_header_chunk.header_chunk);
-    p = (u32 *)((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data & ~3);
+    stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
+    p = (u32 *)((uptr)context->header_chunk.data & ~3);
     initial = p[1];
-    bits = ((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data - (uptr)p) * 8;
+    bits = ((uptr)context->header_chunk.data - (uptr)p) * 8;
     p += 2;
     if (bits >= 32) {
         bits -= 32;
@@ -2379,29 +1062,26 @@ static inline void mpvhdec_ConsumeDelim(MPVContext_u0 *context, SJ_u0 *stream) {
     if (bits) {
         initial <<= bits;
     }
-    context->fields.view_bit_offset.bit_offset = bits & 7;
-    cnt = (bits - context->fields.view_bit_offset.bit_offset + 7) >> 3;
+    context->bit_offset = bits & 7;
+    cnt = (bits - context->bit_offset + 7) >> 3;
     cursor = (u8 *)(p - 1) + cnt;
-    fn_800589BC(&context->fields.view_header_chunk.header_chunk, cursor - context->fields.view_header_chunk.header_chunk.fields.view_data.data, &context->fields.view_header_chunk.header_chunk, &remainder);
-    stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, 0, &context->fields.view_header_chunk.header_chunk);
-    stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1, &remainder);
-    MPV_GoNextDelimSj(stream);
+    fn_800589BC(&context->header_chunk, cursor - context->header_chunk.data, &context->header_chunk, &remainder);
+    stream->interface->put_chunk(stream, 0, &context->header_chunk);
+    stream->interface->unget_chunk(stream, 1, &remainder);
+    mpvhdec_GoNextDelimSj(stream);
 }
 
-int fn_12_B3E0(MPVContext_u0 *context, const u8 *data, long length);
-
-static inline void mpvhdec_ConsumeUserData(MPVContext_u0 *context, SJ_u0 *stream) {
+static inline void mpvhdec_ConsumeUserData(MPVHandle *context, SJ *stream) {
     SJCK remainder;
     s32 bits;
     u32 *p;
     u32 initial;
     s32 cnt;
     u8 *cursor;
-    stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-        stream, 1, 0x7FFFFFFF, &context->fields.view_header_chunk.header_chunk);
-    p = (u32 *)((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data & ~3);
+    stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
+    p = (u32 *)((uptr)context->header_chunk.data & ~3);
     initial = p[1];
-    bits = ((u32)context->fields.view_header_chunk.header_chunk.fields.view_data.data - (uptr)p) * 8;
+    bits = ((uptr)context->header_chunk.data - (uptr)p) * 8;
     p += 2;
     if (bits >= 32) {
         bits -= 32;
@@ -2410,25 +1090,18 @@ static inline void mpvhdec_ConsumeUserData(MPVContext_u0 *context, SJ_u0 *stream
     if (bits) {
         initial <<= bits;
     }
-    fn_12_B3E0(context, context->fields.view_header_chunk.header_chunk.fields.view_data.data,
-               context->fields.view_header_chunk.header_chunk.fields.view_len.len);
-    context->fields.view_bit_offset.bit_offset = bits & 7;
-    cnt = (bits - context->fields.view_bit_offset.bit_offset + 7) >> 3;
+    fn_12_B3E0(context, context->header_chunk.data, context->header_chunk.len);
+    context->bit_offset = bits & 7;
+    cnt = (bits - context->bit_offset + 7) >> 3;
     cursor = (u8 *)(p - 1) + cnt;
-    fn_800589BC(&context->fields.view_header_chunk.header_chunk, cursor - context->fields.view_header_chunk.header_chunk.fields.view_data.data, &context->fields.view_header_chunk.header_chunk, &remainder);
-    stream->fields.view_interface.interface->fields.view_put_chunk.put_chunk(stream, 0, &context->fields.view_header_chunk.header_chunk);
-    stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1, &remainder);
-    MPV_GoNextDelimSj(stream);
+    fn_800589BC(&context->header_chunk, cursor - context->header_chunk.data, &context->header_chunk, &remainder);
+    stream->interface->put_chunk(stream, 0, &context->header_chunk);
+    stream->interface->unget_chunk(stream, 1, &remainder);
+    mpvhdec_GoNextDelimSj(stream);
 }
 
-int fn_12_B598(MPVContext_u0 *context, SJ_u0 *stream);
-
-int fn_12_B9E8(MPVContext_u0 *context, SJ_u0 *stream);
-
-int fn_12_BBC0(MPVContext_u0 *context, SJ_u0 *stream);
-
-int fn_12_C2C8(void *handle, SJ_u0 *stream) {
-    MPVContext_u0 *context = handle;
+int fn_12_C2C8(void *handle, SJ *stream) {
+    MPVHandle *context = handle;
     SJCK initial_chunk;
     SJCK chunk;
     const u8 *chunk_data;
@@ -2438,13 +1111,11 @@ int fn_12_C2C8(void *handle, SJ_u0 *stream) {
     if (fn_12_CAB4(context) != 0) {
         return fn_12_A660(0, 0xFF03020C);
     }
-    context->fields.view_picture_user.picture_user.fields.view_size.size = 0;
-    stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(stream, 1, 0x7FFFFFFF,
-                                                                             &initial_chunk);
-    stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                 &initial_chunk);
-    chunk_data = initial_chunk.fields.view_data.data;
-    chunk_len = initial_chunk.fields.view_len.len;
+    context->picture_user_size = 0;
+    stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &initial_chunk);
+    stream->interface->unget_chunk(stream, 1, &initial_chunk);
+    chunk_data = initial_chunk.data;
+    chunk_len = initial_chunk.len;
     if (mpvhdec_DetectDecoderMode(context, chunk_data, chunk_len) == 2) {
         return fn_12_20170(context, stream);
     }
@@ -2453,12 +1124,9 @@ int fn_12_C2C8(void *handle, SJ_u0 *stream) {
         if (error != 0) {
             return fn_12_A660(context, error);
         }
-        stream->fields.view_interface.interface->fields.view_get_chunk.get_chunk(
-            stream, 1, 0x7FFFFFFF, &chunk);
-        stream->fields.view_interface.interface->fields.view_unget_chunk.unget_chunk(stream, 1,
-                                                                                     &chunk);
-        delimiter_type =
-            chunk.fields.view_len.len < 4 ? 0 : fn_12_A2C4(chunk.fields.view_data.data);
+        stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &chunk);
+        stream->interface->unget_chunk(stream, 1, &chunk);
+        delimiter_type = chunk.len < 4 ? 0 : fn_12_A2C4(chunk.data);
         if (delimiter_type == 0 || (delimiter_type & 3) != 0) {
             break;
         }
@@ -2484,53 +1152,34 @@ int fn_12_C2C8(void *handle, SJ_u0 *stream) {
 }
 /* fzgx:end fn_12_C2C8 */
 
-/* fzgx:begin fn_12_CA60 noprologue */
+/* fzgx:begin fn_12_CA60 */
 /* --- rel/movie_module/fn_12_CA60.c --- */
-/* --- rel/movie_module/fn_12_CA60.c --- */
-/* --- rel/movie_module/fn_12_CA60.c --- */
-typedef struct MovieObject {
-    u8 pad_0000[0x1338];
-    u32 field_1338;
-    u32 field_133c;
-    u32 field_1340;
-} MovieObject;
-
-void fn_12_CA60(MovieObject *self, u32 *value_1338, u32 *value_1340) {
-    if (value_1338 != 0) {
-        *value_1338 = self->field_1338;
+void fn_12_CA60(MPVHandle *self, void **buffer, s32 *size) {
+    if (buffer != 0) {
+        *buffer = self->picture_user_buffer;
     }
-    if (value_1340 != 0) {
-        *value_1340 = self->field_1340;
+    if (size != 0) {
+        *size = self->picture_user_size;
     }
 }
 /* fzgx:end fn_12_CA60 */
 
-/* fzgx:begin fn_12_CA84 noprologue */
+/* fzgx:begin fn_12_CA84 */
 /* --- rel/movie_module/fn_12_CA84.c --- */
-void fn_12_CA84(MovieObject *self, u32 value_1338, u32 value_133c) {
-    self->field_1338 = value_1338;
-    self->field_133c = value_133c;
-    self->field_1340 = 0;
+void fn_12_CA84(MPVHandle *self, void *buffer, s32 capacity) {
+    self->picture_user_buffer = buffer;
+    self->picture_user_capacity = capacity;
+    self->picture_user_size = 0;
 }
 /* fzgx:end fn_12_CA84 */
 
-/* fzgx:begin fn_12_CA98 noprologue */
+/* fzgx:begin fn_12_CA98 */
 /* --- rel/movie_module/fn_12_CA98.c --- */
-/* --- rel/movie_module/fn_12_CA98.c --- */
-typedef struct MovieEntry {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-} MovieEntry;
-
-typedef struct MovieObject_u1 {
-    u8 pad_0000[0x1308];
-} MovieObject_u1;
-
-void fn_12_CA98(MovieObject_u1 *self, s32 index, u32 value_0, u32 value_4, u32 value_8) {
-    MovieEntry *entry = (MovieEntry *)((u8 *)self + index * 12 + 0x1308);
-    entry->field_0 = value_0;
-    entry->field_4 = value_4;
-    entry->field_8 = value_8;
+void fn_12_CA98(MPVHandle *self, s32 index, SJ *stream, void (*callback)(void *argument, int index),
+                void *callback_argument) {
+    MPVUserStream *entry = &self->user_streams[index];
+    entry->stream = stream;
+    entry->callback = callback;
+    entry->callback_argument = callback_argument;
 }
 /* fzgx:end fn_12_CA98 */
