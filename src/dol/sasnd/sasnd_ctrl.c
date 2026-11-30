@@ -607,7 +607,7 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
     rec = (u8 *)arg1 + 8;
     n = 0;
     count = arg1[0];
-    v1 = (u8 *)(arg0 << 4);
+    v1 = (u8 *)(uptr)(arg0 << 4);
     v2 = arg0 << 6;
     while (n <= count) {
         v5 = 255;

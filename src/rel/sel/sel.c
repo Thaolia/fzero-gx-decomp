@@ -7579,7 +7579,7 @@ void fn_10_A90C(SelState *state) {
             s32 value = state->unk_8C + delta;
             state->unk_8C = value > 8 ? 6 : value < 6 ? 8 : value;
         } else {
-            v2 = (void *)delta;
+            v2 = (void *)(sptr)delta;
             do {
                 s32 value = state->unk_8C + (sptr)v2;
                 state->unk_8C = value > 10 ? 0 : value < 0 ? 10 : value;

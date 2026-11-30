@@ -149,5 +149,5 @@ int fn_12_2A85C(MovieModule *arg0) {
         previous = 0;
     }
     fn_12_24950(local);
-    return (int)previous;
+    return (int)(sptr)previous;
 }

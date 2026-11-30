@@ -3893,7 +3893,7 @@ void fn_1_A3654(void *player, u32 id) {
             PLAY_SE(0xA9091600);
         }
 
-        obj = ((SoundCar *)fn_1_86254( (int)(void *)(car)));
+        obj = ((SoundCar *)fn_1_86254( (int)(sptr)(car)));
         if (ABS((s32)obj->unk_4B0) >= 100 && fn_1_A358C__fzgx_pool_lbl_1_bss_6F32C[id] == 0 && speed > 100.0f) {
             PLAY_SE(0xA9091B00);
             fn_1_A358C__fzgx_pool_lbl_1_bss_6F32C[id] = obj->unk_4B0;
@@ -4335,7 +4335,7 @@ void fzgx_bss_order(void) {
 
 static inline u8 fn_1_A4268_CountUnits(void *id) {
     u8 count = 0;
-    void *car = fn_1_86254( (int)(void *)(id));
+    void *car = fn_1_86254( (int)(sptr)(id));
     u32 unit;
     for (unit = 0; unit < 4; unit++) {
         if ((*((u8 *)car + 0x244 + unit * 0x5C) & 0x4) != 0) {
@@ -4407,7 +4407,7 @@ void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3) {
     if (v5 == arg2) {
         v13 = 1;
     }
-    v14 = fn_1_86254( (int)(void *)(arg0));
+    v14 = fn_1_86254( (int)(sptr)(arg0));
     if (v12 != 0) {
         if (fn_1_8652C(arg0) > lbl_1_rodata_454C && fn_1_3F864() != 0 && (arg1 & 0x880) == 0 && (arg1 & 0x2) != 0) {
             v15 = *(f32 *)((u8 *)v14 + 384);
@@ -4541,9 +4541,9 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
     Vec3 eye;
 
     id = lbl_1_bss_6F1E4[index].id;
-    fn_1_862D4( (void *)(u8)(id), (SndVec *)(Vec3 *)(&pos));
+    fn_1_862D4( (void *)(uptr)(u8)(id), (SndVec *)(Vec3 *)(&pos));
     fn_1_8658C(id, &next);
-    speed = fn_1_8652C( (void *)(u8)(id));
+    speed = fn_1_8652C( (void *)(uptr)(u8)(id));
     fn_1_681C(player, (u32 *)(Vec3 *)(&cam));
     fn_1_6898(player, (u32 *)(Vec3 *)(&eye));
 
