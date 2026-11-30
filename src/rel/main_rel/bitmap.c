@@ -31,8 +31,8 @@ extern s32 strncmp(const char *, const char *, size_t);
 extern s32 fn_1_45B2C(void *);
 extern s32 fn_1_458A0(void *, void *, u32, u32);
 extern s32 fn_1_45850(void *);
-extern u32 fn_1_12860(u32, u32);
-extern u32 fn_1_12F78(void *, u32);
+extern u32 fn_1_12860(void *, void *);
+extern u32 fn_1_12F78(const char *, void *);
 extern void DCFlushRange(void *, u32);
 
 typedef enum { GX_TF_I4, GX_TF_I8, GX_TF_IA4, GX_TF_IA8, GX_TF_RGB565, GX_TF_RGB5A3, GX_TF_RGBA8, GX_TF_CMPR=14 } GXTexFmt;
@@ -103,8 +103,8 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
    if(fn_1_458A0(&info,(void *)tmp,sizeA,0)<0) return 0;
    tmp_fn_1_45850 = fn_1_45850(&info);
    if(tmp_fn_1_45850==0) return 0;
-   fn_1_12860(tmp,hdr);
-  } else if(fn_1_12F78((void *)name,hdr)==0) return 0;
+   fn_1_12860((void *)tmp,(void *)hdr);
+  } else if(fn_1_12F78(name,(void *)hdr)==0) return 0;
   DCFlushRange((void *)hdr,sizeB);
   if(arg2!=0) OSSetArenaHi((void *)arena);
  } else {

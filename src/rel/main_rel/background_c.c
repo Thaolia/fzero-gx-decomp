@@ -692,7 +692,7 @@ extern void lbl_8006E1D8(void *, f32, f32, f32);
 extern void lbl_8006DB30(void);
 
 #pragma opt_propagation off
-void fn_1_9F164(struct fn_1_9F164_Arg0 *arg0, f32 arg1) {
+void fn_1_9F164(struct fn_1_9F164_Arg0 *arg0) {
     u32 v0;
     f32 v1;
     f32 v5;

@@ -94,7 +94,7 @@ extern unsigned long lbl_801A6670[];
 long double fn_80083F10(int max_width, int (*ReadProc)(void *, int, int), void *ReadProcArg,
                         int *chars_scanned, int *overflow);
 
-void fn_80083E84(u32 arg0);
+f64 fn_80083E84(char *str);
 long double fn_80083F10(int max_width, int (*ReadProc)(void *, int, int), void *ReadProcArg, int *chars_scanned, int *overflow);
 
 long double fn_80083F10(int max_width, int (*ReadProc)(void *, int, int), void *ReadProcArg,
@@ -522,22 +522,24 @@ long double fn_80083F10(int max_width, int (*ReadProc)(void *, int, int), void *
     }
 }
 
-void fn_80083E84(u32 arg0) {
+f64 fn_80083E84(char *str) {
     struct {
-        u32 a[2];
+        char *next_char;
+        int null_char_detected;
     } loc_10;
     int loc_C;
     int loc_8;
     f64 value;
     f64 abs_value;
 
-    loc_10.a[0] = arg0;
-    loc_10.a[1] = 0;
+    loc_10.next_char = str;
+    loc_10.null_char_detected = 0;
     value = fn_80083F10((0x80000000 - 1), __StringRead, &loc_10, &loc_8, &loc_C);
     abs_value = __fabs(value);
     if (loc_C != 0 || (lbl_801A74F8 != value && (abs_value < lbl_801A6650[0] || abs_value > lbl_801A6658[0]))) {
         lbl_801A6DE0[0] = 34;
     }
+    return value;
 }
 
 static inline int toupper(int c) { return c == -1 ? -1 : (int)lbl_8015B300[(unsigned char)c]; }

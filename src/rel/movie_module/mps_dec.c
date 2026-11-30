@@ -35,8 +35,8 @@ struct fn_12_5810_Arg0 {
     u32 unk_1C;
 };
 extern s32 fn_12_670C(const u8 *data);
-extern s32 fn_12_6C78(u32 arg0);
-extern int fn_12_6D5C(int, int);
+extern s32 fn_12_6C78(void *arg0);
+extern s32 fn_12_6D5C(void *movie, s32 value);
 extern void fn_12_62F8(movie_bitstream_out *out, const u8 *data, u32 *kind);
 extern void fn_12_5FA0(void *, const void *, int *);
 extern void fn_12_5810();
@@ -397,7 +397,7 @@ int fn_12_654C(MovieModule *movie, const u8 *data, int size, int *offset, int *f
 
     *offset = 0;
     *flags = 0;
-    if (fn_12_6C78( (uptr)(MovieModule *)(movie))) {
+    if (fn_12_6C78((MovieModule *)(movie))) {
         return fn_12_6D5C(0, 0xff020301);
     }
 

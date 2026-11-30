@@ -301,8 +301,9 @@ int fn_1_D66B0(void) {
 /* fzgx:end fn_1_D66B0 */
 
 /* fzgx:begin fn_1_D66B8 */
-// fn_1_D66B8: empty in retail (single blr).
-void fn_1_D66B8(void) {
+// Identity: retail is a single blr, callers read the argument back from r3.
+u8 fn_1_D66B8(u8 index) {
+    return index;
 }
 /* fzgx:end fn_1_D66B8 */
 
@@ -337,8 +338,7 @@ void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2) {
 /* fzgx:end fn_1_D66F8 */
 
 /* fzgx:begin fn_1_D6740 */
-// fn_1_D6740: returns a constant.
-int fn_1_D6740(void) {
+u8 fn_1_D6740(u8 index) {
     return 1;
 }
 #undef IDX

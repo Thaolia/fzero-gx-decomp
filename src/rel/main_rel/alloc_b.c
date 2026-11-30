@@ -34,7 +34,7 @@ extern f32 fn_1_4D14(Obj_1_data_2CDC *);
 extern void fn_1_4CD8(void);
 extern void fn_1_4E60(Obj_1_data_2CDC *);
 extern void fn_1_4DE0(Obj_1_data_2CDC *, u32);
-extern void fn_1_4010(s32, void (*)(Obj_1_data_2CDC *, u32));
+extern void *fn_1_4010(s32 arg0, void *arg1);
 extern void fn_8006CDFC(u32 *);
 extern void fn_1_4060(void);
 
@@ -384,7 +384,7 @@ extern f32 fn_1_4D14(Obj_1_data_2CDC *);
 extern void fn_1_4CD8(void);
 extern void fn_1_4E60(Obj_1_data_2CDC *);
 extern void fn_1_4DE0(Obj_1_data_2CDC *, u32);
-extern void fn_1_4010(s32, void (*)(Obj_1_data_2CDC *, u32));
+extern void *fn_1_4010(s32 arg0, void *arg1);
 extern void fn_8006CDFC(u32 *);
 extern void fn_1_4060(void);
 
@@ -397,7 +397,7 @@ extern u32 fn_80038EEC(f32, f32, f32, f32, f32, f32);
 extern u32 fn_80074188(u32, u32, u32, u32);
 
 #pragma opt_common_subs off
-void fn_1_627C(void) {
+void fn_1_627C(s32 index) {
     f32 width;
     f32 height;
     s8 signedMode;

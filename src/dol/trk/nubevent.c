@@ -49,7 +49,7 @@ typedef struct TRKEventQueue {
 
 TRKEventQueue lbl_801A36B8 __attribute__((aligned(8)));
 
-extern u32 fn_800891B4(u32);
+extern void fn_800891B4(int buffer_id);
 DSError fn_8008AF50(void *);
 DSError fn_8008AF48(void *);
 DSError fn_8008AF40(void *);
@@ -59,7 +59,7 @@ static inline void TRKCopyEvent(TRKEvent *dstEvent, const TRKEvent *srcEvent) {
 }
 
 void TRKDestructEvent(TRKEvent *event) {
-    fn_800891B4((u32)event->msgBufID);
+    fn_800891B4(event->msgBufID);
 }
 
 void fn_80088764(TRKEvent *event, NubEventType type) {

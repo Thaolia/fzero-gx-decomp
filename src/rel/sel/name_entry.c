@@ -1025,7 +1025,7 @@ struct NameEntryColor {
 
 
 extern u32 fn_1_134AD4(void);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32);
 extern void fn_1_1380F0(void *);
 extern u32 fn_1_13ABA8(u32);
 extern f32 lbl_8006D188(s16);
@@ -1278,7 +1278,7 @@ void fn_10_24BD0(void) {
             fn_1_495B0(0x80000000U);
         }
         fn_1_4A0D8(alphabet->label);
-        fn_1_133DBC((void *)1);
+        fn_1_133DBC(1);
     }
 }
 /* fzgx:end fn_10_24BD0 */

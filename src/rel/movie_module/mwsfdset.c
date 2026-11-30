@@ -112,11 +112,11 @@ typedef struct MovieObject {
     u8 pad0[4];
     s32 value;
     u8 pad8[0x124];
-    u32 result;
+    void *result;
 } MovieObject;
 
 
-s32 fn_12_39CA4(MovieObject *object) {
+void *fn_12_39CA4(MovieObject *object) {
     s32 value;
 
     if (object == 0) {

@@ -311,16 +311,16 @@ extern void fn_12_3ABE0(void);
 extern void fn_12_3AA58(void);
 extern void mwSfdDestroy(MwsPlayer *player);
 extern void fn_12_39930(void *object, void *argument);
-extern void fn_12_3901C(void);
-extern void fn_12_3A264(void);
-extern void fn_12_39F48(void);
+extern void fn_12_3901C(void *module);
+extern s32 fn_12_3A264(void *object);
+extern void fn_12_39F48(void *object, s32 *result, s32 *status);
 extern void mwSfdPause(MwsPlayer *player, int paused);
-extern void fn_12_39EF8(void);
-extern void fn_12_39EA4(void);
-extern void fn_12_39E54(void);
-extern void fn_12_39E00(void);
-extern void fn_12_3916C(void);
-extern void fn_12_393F0(void);
+extern void fn_12_39EF8(void *object, void *arg);
+extern s32 fn_12_39EA4(void *object);
+extern void fn_12_39E54(void *object, void *arg0, void *arg1);
+extern s32 fn_12_39E00(void *object, void *arg);
+extern void fn_12_3916C(void *player, void *arg1);
+extern void fn_12_393F0(void *module, void *arg0, void *arg1);
 extern int fn_12_38340(MwsPlayer *player, MwsCreateParams *params, MwsReferenceBuffers *references);
 extern SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params);
 extern void fn_12_2A6FC(SfdMpvParameters *, void **, void **);
@@ -987,8 +987,10 @@ static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_178[]
 
 static MwsPlayerInterfaceTable fn_12_3763C__fn_12_3763C_lbl_12_data_D38 = {
     {0, 0, 0},
-    {fn_12_3ABE0, fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930, fn_12_3901C, fn_12_3A264, fn_12_39F48,
-     (void (*)(void))mwSfdPause, fn_12_39EF8, fn_12_39EA4, fn_12_39E54, fn_12_39E00, fn_12_3916C, fn_12_393F0}};
+    {fn_12_3ABE0, fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930, (void (*)(void))fn_12_3901C,
+     (void (*)(void))fn_12_3A264, (void (*)(void))fn_12_39F48, (void (*)(void))mwSfdPause, (void (*)(void))fn_12_39EF8,
+     (void (*)(void))fn_12_39EA4, (void (*)(void))fn_12_39E54, (void (*)(void))fn_12_39E00, (void (*)(void))fn_12_3916C,
+     (void (*)(void))fn_12_393F0}};
 static SfdCreateConfig fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_44 = {
     {&fn_12_3763C__fn_12_3763C_lbl_12_rodata_1D88, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
     3, 0x2D0, 0x240, 3, 0, 0};

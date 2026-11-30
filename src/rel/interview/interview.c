@@ -617,7 +617,7 @@ extern void fn_1_495A0(f32 value);
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern f32 fn_1_4B068(const char *text);
-extern void fn_1_49738(u32 value);
+extern void fn_1_49738(void *value);
 extern void fn_1_5233C(void *arg0, void *arg1);
 extern void fn_1_49748(f32 value);
 extern void fn_1_4AF10(const char *text);
@@ -2553,7 +2553,7 @@ extern void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime *td);
 extern uptr lbl_1_bss_6D82C;
 extern void *lbl_801A6D00;
 extern void *lbl_801A66CC;
-extern void fn_1_407C();
+extern void fn_1_407C(void);
 extern void fn_1_3CC4(void);
 extern void lbl_8006DD14(void *arg0, void *arg1);
 extern void fn_1_B870(void);
@@ -2638,7 +2638,13 @@ extern void fn_1_7BCCC(f32 *value);
 extern void fn_80035680(u8 *value, f32 a, f32 b, f32 c);
 extern void fn_80035690(u8 *value, f32 a, f32 b, f32 c);
 extern void fn_80035420(u8 *lt_obj, f32 cutoff, int spot_func);
+/* WARNING: compiler-diff device, not original code: MWCC passes a GXColor by value as a pointer to
+   a copy; spelling the by-value call renumbers the unit's @N literals. */
+#ifdef __MWERKS__
 extern void fn_800356AC(u8 *value, u32 *data);
+#else
+extern void fn_800356AC(u8 *value, GXColor color);
+#endif
 extern void GXInitLightDistAttn(u8 *lt_obj, f32 ref_dist, f32 ref_br, int dist_func);
 extern void fn_1_7BB80(u8 *obj, u32 mask);
 extern u32 fn_1_7BD6C(s32 mask);
@@ -4269,7 +4275,7 @@ void fn_17_2414(void) {
         text = fn_17_2414__fzgx_pool_data_5EEEC[fn_17_2414__fzgx_obj_lbl_17_bss_54];
         title_width = fn_1_4B068(text);
     }
-    fn_1_49738( (uptr)(void (*)(void))(fn_1_5233C));
+    fn_1_49738(fn_1_5233C);
     fn_1_49748(5.0f);
     fn_1_4AF10(text);
     fn_1_49738( (uptr)(0));
@@ -143811,7 +143817,11 @@ void fn_17_71DC(void) {
     fn_80035690(lbl_17_bss_314, lbl_17_bss_160[0], lbl_17_bss_160[1], lbl_17_bss_160[2]);
     fn_80035420(lbl_17_bss_314, lbl_17_rodata_20, 0);
     data = lbl_17_rodata_25C[0];
+#ifdef __MWERKS__
     fn_800356AC(lbl_17_bss_314, &data);
+#else
+    fn_800356AC(lbl_17_bss_314, *(GXColor *)&data);
+#endif
     GXInitLightDistAttn(lbl_17_bss_314, 0.0f, 0.0f, 0);
     fn_1_7BB80(lbl_17_bss_314, 1);
     fn_1_7BD6C(1);

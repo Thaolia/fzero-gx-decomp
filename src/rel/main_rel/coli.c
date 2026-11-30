@@ -3648,7 +3648,7 @@ extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void OSReport(const char *format, ...);
 extern f64 __fabs(f64);
 extern f32 __fmadds(f32, f32, f32);
-extern void fn_1_12860(void *, void *);
+extern u32 fn_1_12860(void *, void *);
 extern s16 fn_1_12EF24(s16 row, s16 column);
 extern char *fn_1_14EA74(s16 arg0, char *arg1, s16 arg2);
 extern s32 fn_1_154C84(void);
@@ -3700,7 +3700,7 @@ extern void fn_1_8E084(CarTestCar *, u32 *, s32);
 extern u32 fn_1_9D260(void);
 extern void fn_1_9D420(void *, s32);
 extern void fn_1_9D77C(u32, u32);
-extern f32 fn_1_9E14C(u32, u32, f32);
+extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
 extern f32 fn_1_9E170(s32 count, const void *keys, s32 *cursor, f32 t);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code */
@@ -3928,7 +3928,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos);
 s32 fn_1_214C4(f32 *out, s32 start, f32 x);
 int fn_1_21644(void *arg0, f32 *arg1, int arg2);
-void fn_1_216C0(void *arg0, void *arg1, void *arg2);
+s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2);
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub);
 void fn_1_2192C(void *self, void *arg, f32 t);
 void fn_1_21950(uptr arg0, f32 arg1, f32 arg2);
@@ -3995,7 +3995,7 @@ void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
 s32 fn_1_2BF8C(uptr arg0, f32 arg1);
-u32 fn_1_2C688(uptr arg0, u32 arg1, u32 arg2);
+u32 fn_1_2C688(void *machine);
 
 /* ---- coli.c file-scope data */
 typedef void (*ColiTestFn)(void *, void *, u32, void *, void *, void *, void *, s32, f32);
@@ -5999,17 +5999,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
         arg1[2] = arg1[2] * r;
     } else {
         if (v0->f3c != 0) {
-            a = fn_1_9E14C(v0->f18, v0->f3c, t);
+            a = fn_1_9E14C(v0->f18, (void *)v0->f3c, t);
         } else {
             a = arg0->sxv;
         }
         if (v0->f40 != 0) {
-            b = fn_1_9E14C(v0->f1c, v0->f40, t);
+            b = fn_1_9E14C(v0->f1c, (void *)v0->f40, t);
         } else {
             b = arg0->syv;
         }
         if (v0->f44 != 0) {
-            c = fn_1_9E14C(v0->f20, v0->f44, t);
+            c = fn_1_9E14C(v0->f20, (void *)v0->f44, t);
         } else {
             c = arg0->szv;
         }
@@ -6017,17 +6017,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             lbl_8006E0B4(arg1[0] * a, arg1[1] * b, arg1[2] * c);
         }
         if (v0->f30 != 0) {
-            b = fn_1_9E14C(v0->f0c, v0->f30, t);
+            b = fn_1_9E14C(v0->f0c, (void *)v0->f30, t);
         } else {
             b = arg0->rxv;
         }
         if (v0->f34 != 0) {
-            a = fn_1_9E14C(v0->f10, v0->f34, t);
+            a = fn_1_9E14C(v0->f10, (void *)v0->f34, t);
         } else {
             a = arg0->ryv;
         }
         if (v0->f38 != 0) {
-            c = fn_1_9E14C(v0->f14, v0->f38, t);
+            c = fn_1_9E14C(v0->f14, (void *)v0->f38, t);
         } else {
             c = arg0->rzv;
         }
@@ -6047,19 +6047,19 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             }
         }
         if (v0->f24 != 0) {
-            r = fn_1_9E14C(v0->f00, v0->f24, t);
+            r = fn_1_9E14C(v0->f00, (void *)v0->f24, t);
         } else {
             r = arg0->fx;
         }
         arg1[0] = arg1[0] * r;
         if (v0->f28 != 0) {
-            r = fn_1_9E14C(v0->f04, v0->f28, t);
+            r = fn_1_9E14C(v0->f04, (void *)v0->f28, t);
         } else {
             r = arg0->fy;
         }
         arg1[1] = arg1[1] * r;
         if (v0->f2c != 0) {
-            r = fn_1_9E14C(v0->f08, v0->f2c, t);
+            r = fn_1_9E14C(v0->f08, (void *)v0->f2c, t);
         } else {
             r = arg0->fz;
         }
@@ -6132,9 +6132,9 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
     }
     if ((a->f00 & 0x400000) != 0) {
         cf = a->cfg;
-        scx = (cf->f3c != 0) ? fn_1_9E14C(cf->f18, cf->f3c, d) : a->f2c;
+        scx = (cf->f3c != 0) ? fn_1_9E14C(cf->f18, (void *)cf->f3c, d) : a->f2c;
         scx = 2.0f * scx;
-        s2 = (cf->f28 != 0) ? fn_1_9E14C(cf->f04, cf->f28, d) : a->f18;
+        s2 = (cf->f28 != 0) ? fn_1_9E14C(cf->f04, (void *)cf->f28, d) : a->f18;
 {
     f32 bx;
         bx = b->x;
@@ -6158,7 +6158,7 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
         if ((a->f00 & 0x800000) != 0 && a->f0c == 1) {
             fn_1_18784_Cfg *c2 = ((Src *)a->f10)->cfg;
             p->d0 = b->x;
-            p->d1 = (c2->f28 != 0) ? fn_1_9E14C(c2->f04, c2->f28, d) : ((Src *)a->f10)->f18;
+            p->d1 = (c2->f28 != 0) ? fn_1_9E14C(c2->f04, (void *)c2->f28, d) : ((Src *)a->f10)->f18;
         } else if ((a->f00 & 0x200000) == 0) {
             p->d0 = (a->f00 & 0x400000) ? px : b->x;
             p->d1 = 1.0f;
@@ -7252,7 +7252,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
             } else {
                 place = p0.x;
             }
-            h = fn_1_9E14C(child->unk_1C, (uptr)keys, first + (f32)((0.5f + place) * span));
+            h = fn_1_9E14C(child->unk_1C, (void *)keys, first + (f32)((0.5f + place) * span));
         } else {
             h = seg->unk_30;
         }
@@ -7713,7 +7713,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         if (end < at) {
             h = keys[cfg->unk_1C - 1].unk_8 + (f32)(keys[cfg->unk_1C - 1].unk_C * (at - end));
         } else {
-            h = fn_1_9E14C(cfg->unk_1C, (uptr)keys, at);
+            h = fn_1_9E14C(cfg->unk_1C, (void *)keys, at);
         }
     } else {
         h = wall->unk_30;
@@ -8239,7 +8239,7 @@ static inline f32 fn_1_1DCD8_dist2(Vec3 *a, Vec3 *b)
 static inline f32 fn_1_1DCD8_seg_fraction(Segment_1DCD8 *seg, f32 t)
 {
     SegSrc *src = seg->unk_10;
-    return src->unk_4->unk_28 != 0 ? fn_1_9E14C(src->unk_4->unk_4, src->unk_4->unk_28, t) : src->unk_18;
+    return src->unk_4->unk_28 != 0 ? fn_1_9E14C(src->unk_4->unk_4, (void *)src->unk_4->unk_28, t) : src->unk_18;
 }
 
 static inline int fn_1_1DCD8_allowed(CollCtx *ctx, Segment_1DCD8 *seg, s32 id, int side)
@@ -9868,11 +9868,11 @@ int fn_1_21644(void *arg0, f32 *arg1, int arg2) {
 /* fzgx:end fn_1_21644 */
 
 /* fzgx:begin fn_1_216C0 */
-void fn_1_216C0(void *arg0, void *arg1, void *arg2) {
+s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2) {
     int local;
 
     local = 0;
-    ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (sptr)arg2, (void *)((int *)(&local)), 0));
+    return ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (sptr)arg2, (void *)((int *)(&local)), 0));
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_1_216C0 */
@@ -10270,7 +10270,7 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
         owner = entity->owner;
         src = owner->src;
         if (src->curve != NULL) {
-            t = fn_1_9E14C(src->key, (uptr)src->curve, time);
+            t = fn_1_9E14C(src->key, (void *)src->curve, time);
         } else {
             t = owner->value;
         }
@@ -10362,13 +10362,13 @@ void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t) {
 
     anim = obj->anim;
     if (anim->unk_3C != 0) {
-        value = fn_1_9E14C(anim->unk_18, (uptr)anim->unk_3C, t);
+        value = fn_1_9E14C(anim->unk_18, (void *)anim->unk_3C, t);
     } else {
         value = obj->unk_2C;
     }
     width = __fabs(value * (2.0f * scale->x));
     if (anim->unk_28 != 0) {
-        value = fn_1_9E14C(anim->unk_4, (uptr)anim->unk_28, t);
+        value = fn_1_9E14C(anim->unk_4, (void *)anim->unk_28, t);
     } else {
         value = obj->unk_18;
     }

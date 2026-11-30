@@ -172,11 +172,11 @@ u32 fn_8008F7E4(void) {
 vu32 __EXIRegs[16] : FZGX_ADDR___EXIRegs;
 #endif
 
-void fn_8008F838(u32 *arg0, u32 arg1) {
+void fn_8008F838(u8 **arg0, void *arg1) {
     BOOL enabled = OSDisableInterrupts();
     lbl_801A6E38 = (uptr)&lbl_801A6E3C;
-    *arg0 = lbl_801A6E38;
-    lbl_801A6E28 = arg1;
+    *arg0 = (u8 *)lbl_801A6E38;
+    lbl_801A6E28 = (uptr)arg1;
     __OSMaskInterrupts(0x18000);
     __EXIRegs[10] = 0;
     OSRestoreInterrupts(enabled);

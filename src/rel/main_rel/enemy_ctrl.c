@@ -1195,7 +1195,7 @@ extern void fn_1_49738(void (*)(void));
 extern void fn_1_49748(f32 value);
 extern Sprite *fn_1_4DF60(void);
 extern int fn_1_4F734(FontDrawPacket *);
-extern s32 fn_1_4FC50(FontDrawPacket *, u32, u16, u16, u32);
+extern s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, void *pixels);
 extern void fn_1_51564(s16, s16, s16, s16, s16, s16);
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
@@ -1277,7 +1277,7 @@ void fn_1_C47B4(void);
 void fn_1_C487C(void *arg0);
 void fn_1_C4ABC(Machine *car);
 void fn_1_C6ED4(Fn1C6ED4Enemy *self);
-u32 fn_1_C6F70(void);
+void *fn_1_C6F70(void);
 void fn_1_C6F80(u8 value);
 void fn_1_C6F8C(void);
 void fn_1_C7224(void);
@@ -1318,7 +1318,7 @@ extern void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3);
 extern void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2);
 extern void fn_1_D01B0(u32 unused1, s16 unused2, f32 farg0);
 extern void fn_1_D0428(void);
-void fn_1_D0728(u32 arg0, u32 arg1);
+void fn_1_D0728(void);
 void fn_1_D0790(void);
 void fn_1_D07AC(u32 index, u32 value);
 void fn_1_D07C4(u32 arg0, u32 arg1);
@@ -2243,7 +2243,7 @@ static inline void GenerateLines(s32 index) {
     }
 }
 
-void fn_1_C3A0C(Machine *arg0, f32 arg1) {
+void fn_1_C3A0C(Machine *arg0) {
     EnemyTrack *track;
     s32 loaded;
     u32 sublane;
@@ -4140,8 +4140,8 @@ void fn_1_C6ED4(Fn1C6ED4Enemy *self) {
 /* fzgx:end fn_1_C6ED4 */
 
 /* fzgx:begin fn_1_C6F70 */
-u32 fn_1_C6F70(void) {
-    return (uptr)lbl_1_bss_7AC54;
+void *fn_1_C6F70(void) {
+    return lbl_1_bss_7AC54;
 }
 /* fzgx:end fn_1_C6F70 */
 

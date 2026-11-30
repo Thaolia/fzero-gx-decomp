@@ -40,7 +40,8 @@ static inline s32 find_entry(u32 v1, u32 v2, u32 v3, u32 arg2, s32 v8, s32 v9, s
 }
 #undef v12
 
-s32 fn_12_2CDD0(void *arg0, s32 arg1, u32 arg2, struct fn_12_2CDD0_Arg3 *arg3) {
+s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, struct fn_12_2CDD0_Arg3 *arg3) {
+    u32 arg2 = (u32)(uptr)delimiter;
     u32 v4;
     s32 v11;
     /* WARNING: compiler-diff device, not original code: one-field carrier base (v0 alias macro); plain u32 40 diff lines */

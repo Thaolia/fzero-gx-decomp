@@ -1037,7 +1037,7 @@ extern int fn_1_45730(void *arg0, LoadResult *result);
 extern void fn_1_45850(void *);
 extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u32 fn_1_45B2C(void *);
-extern sptr fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern s32 fn_1_485A8(s32 index);
@@ -1060,7 +1060,7 @@ extern void fn_1_49738(void (*)(void));
 extern void fn_1_49748(f32 value);
 extern Sprite *fn_1_4DF60(void);
 extern int fn_1_4F734(FontDrawPacket *);
-extern s32 fn_1_4FC50(FontDrawPacket *, u32, u16, u16, u32);
+extern s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, void *pixels);
 extern void fn_1_51564(s16, s16, s16, s16, s16, s16);
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
@@ -1110,7 +1110,7 @@ extern s16 fn_1_E5430(s16 index);
 extern s16 fn_1_E5568(s16 id);
 extern int fn_1_EB0B0(void);
 extern void *fn_1_EB0D8(u32 i);
-extern void fn_80006E10(u32 arg0);
+extern void fn_80006E10(const char *path);
 extern u32 fn_80008E84(u32 arg0);
 extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void fn_8006E250(f32 *src, f32 *dst);
@@ -1142,7 +1142,7 @@ void fn_1_C47B4(void);
 void fn_1_C487C(void *arg0);
 void fn_1_C4ABC(Machine *car);
 void fn_1_C6ED4(Fn1C6ED4Enemy *self);
-u32 fn_1_C6F70(void);
+void *fn_1_C6F70(void);
 void fn_1_C6F80(u8 value);
 void fn_1_C6F8C(void);
 void fn_1_C7224(void);
@@ -1183,7 +1183,7 @@ extern void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3);
 extern void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2);
 extern void fn_1_D01B0(u32 unused1, s16 unused2, f32 farg0);
 extern void fn_1_D0428(void);
-void fn_1_D0728(u32 arg0, u32 arg1);
+void fn_1_D0728(void);
 void fn_1_D0790(void);
 void fn_1_D07AC(u32 index, u32 value);
 void fn_1_D07C4(u32 arg0, u32 arg1);
@@ -1503,7 +1503,7 @@ s32 fn_1_D123C(u32 arg0) {
     uptr size2;
     u32 *entry2;
 
-    fn_80006E10((uptr)(base + 0x2BC));
+    fn_80006E10((const char *)(base + 0x2BC));
     sid = (s8)arg0;
     v1 = fn_1_12C7B8(fn_1_86690(sid));
     ptr = fn_1_868C0(sid);
@@ -1543,7 +1543,7 @@ s32 fn_1_D123C(u32 arg0) {
         }
     }
     if (fn_1_45730(buf, &res) == 0) {
-        fn_80006E10((uptr)(base + 0x3B8));
+        fn_80006E10((const char *)(base + 0x3B8));
         return 0;
     }
     size = fn_1_45B2C(&res);
@@ -1552,7 +1552,7 @@ s32 fn_1_D123C(u32 arg0) {
     } else {
         entry = (u32 *)fn_1_45D0(lbl_801A6410,
                              (((size + 0x1F) & ~0x1F) + 0x20),
-                             base + 0x3BC, 0xD2);
+                             (const char *)(base + 0x3BC), 0xD2);
     }
     aligned = (u32 *)(((uptr)entry + 0x3F) & ~0x1F);
     DCInvalidateRange(aligned, size);
@@ -1585,7 +1585,7 @@ s32 fn_1_D123C(u32 arg0) {
         }
     }
     if (fn_1_45730(buf, &res) == 0) {
-        fn_80006E10((uptr)(base + 0x3B8));
+        fn_80006E10((const char *)(base + 0x3B8));
         return 0;
     }
     size2 = fn_1_45B2C(&res);
@@ -1594,7 +1594,7 @@ s32 fn_1_D123C(u32 arg0) {
     } else {
         entry2 = (u32 *)fn_1_45D0(lbl_801A6410,
                              (((size2 + 0x1F) & ~0x1F) + 0x20),
-                             base + 0x3BC, 0x121);
+                             (const char *)(base + 0x3BC), 0x121);
     }
     aligned2 = (u32 *)((u8 *)entry2 + 0x20);
     DCInvalidateRange(aligned2, size2);
@@ -1602,7 +1602,7 @@ s32 fn_1_D123C(u32 arg0) {
     fn_80071100((uptr)aligned2, (uptr)entry2, (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
     entry2[4] &= ~1;
     (*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] = (uptr)entry2;
-    fn_80006E10((uptr)(base + 0x3B8));
+    fn_80006E10((const char *)(base + 0x3B8));
     return 1;
 }
 /* fzgx:end fn_1_D123C */

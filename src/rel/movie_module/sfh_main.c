@@ -129,7 +129,7 @@ typedef struct MovieEntry {
     u32 unk_0c;
 } MovieEntry;
 
-MovieEntry *fn_12_3310C(u32 arg0, u32 arg1) {
+MovieEntry *fn_12_3310C(const void *arg0, u32 arg1) {
     MovieEntry *entry;
     s32 count;
     MovieEntry *last;
@@ -153,7 +153,7 @@ MovieEntry *fn_12_3310C(u32 arg0, u32 arg1) {
     }
 
     last->used = 1;
-    last->arg0 = arg0;
+    last->arg0 = (u32)(uptr)arg0;
     last->arg1 = arg1;
     lbl_12_bss_1B75C[1]++;
     return last;

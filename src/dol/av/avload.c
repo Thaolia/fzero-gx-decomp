@@ -29,7 +29,7 @@ typedef struct TexFile {
 } TexFile;
 
 typedef void (*AvloadFreeFn)(void *);
-typedef u32 (*fn_80071100_Fn0)(u32, u32, u32);
+typedef void *(*fn_80071100_Fn0)(u32);
 typedef u32 (*fn_800715A0_Fn0)(u32, u32);
 
 /* WARNING: compiler-diff device, not original code: the string literal of fn_80070E1C.c, shared
@@ -37,7 +37,7 @@ typedef u32 (*fn_800715A0_Fn0)(u32, u32);
 #ifdef __MWERKS__
 extern char lbl_8015AB70[31];
 #else
-static const char lbl_8015AB70[31] = "alloc: <%s> not enough memory.";
+static char lbl_8015AB70[31] = "alloc: <%s> not enough memory.";
 #endif
 char lbl_8015ABC0[] __attribute__((aligned(32))) = "from ARAM";
 char lbl_8015ABCC[] __attribute__((aligned(4))) = "from MEMORY";
@@ -58,7 +58,7 @@ extern void fn_80078DA8(void *, void *, void *);
 extern void DCInvalidateRange(void *, u32);
 extern u32 ARGetDMAStatus(void);
 extern void ARStartDMA(u32, void *, u32, u32);
-extern void *strstr(void *arg0, u32 arg1);
+extern char *strstr(const char *, const char *);
 extern void fn_80071C04(void *, void *);
 extern void OSPanic(const char *, int, const char *, ...);
 extern int sprintf(char *, const char *, ...);
@@ -66,29 +66,29 @@ extern void OSReport(const char *, ...);
 extern void GXInitTexObj(GXTexObj *, void *, u16, u16, s32, s32, s32, u8);
 extern void GXInitTexObjLOD(GXTexObj *, s32, s32, f32, f32, f32, u8, u8, s32);
 
-void fn_8007174C(u32 arg0, u32 arg1);
+void fn_8007174C(char *fmt, char *arg);
 void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file);
 
-void *fn_80070F44(u32 arg0, u32 arg1, s32 arg_sp0) {
+void *fn_80070F44(char *arg0, void *arg1) {
     void *temp_r31;
     s32 temp_r3_3;
     void *temp_r3;
     s32 temp_r3_2;
 
     temp_r3_2 = ((s32 (*)())(lbl_801A6D24))();
-    if (((s32 (*)(u32, s32))(lbl_801A6D20))(arg0, temp_r3_2) == 0) {
+    if (((s32 (*)(const char *, s32))(lbl_801A6D20))(arg0, temp_r3_2) == 0) {
         return NULL;
     }
     temp_r3_3 = ((s32 (*)(s32))(lbl_801A6D1C))(temp_r3_2);
     temp_r3 = (((void *(*)(s32))(lbl_801A6D0C))(((temp_r3_3 + 0x1F) & 0xFFFFFFE0) + 0x20));
     if (temp_r3 == NULL) {
-        fn_8007174C((uptr)(lbl_8015AB70), arg0);
+        fn_8007174C(lbl_8015AB70, arg0);
     }
     temp_r31 = ((u8 *)(temp_r3) + 0x20);
     ((s32 (*)(s32, void *, s32, s32))(lbl_801A6D18))(temp_r3_2, temp_r31, temp_r3_3, 0);
     ((s32 (*)(s32))(lbl_801A6D14))(temp_r3_2);
     ((s32 (*)(s32))(lbl_801A6D10))(temp_r3_2);
-    fn_80078DA8(temp_r3, temp_r31, (void *)arg1);
+    fn_80078DA8(temp_r3, temp_r31, arg1);
     return temp_r3;
 }
 
@@ -100,7 +100,7 @@ void *fn_80071044(u32 arg0, u32 size, u32 arg2) {
     rounded_size = (size + 0x1f) & ~0x1f;
     buffer = ((void *(*)(u32))lbl_801A6D0C)(rounded_size + 0x20);
     if (buffer == 0) {
-        fn_8007174C((uptr)lbl_8015AB70, (uptr)lbl_8015ABC0);
+        fn_8007174C(lbl_8015AB70, lbl_8015ABC0);
     }
     data = (u8 *)buffer + 0x20;
     DCInvalidateRange(data, rounded_size);
@@ -113,22 +113,22 @@ void *fn_80071044(u32 arg0, u32 size, u32 arg2) {
     return buffer;
 }
 
-u32 fn_80071100(u32 arg0, uptr arg1, u32 arg2) {
+void *fn_80071100(void *arg0, void *arg1, void *arg2) {
     s32 flag;
-    u32 arg2_local;
-    uptr arg0_local;
+    void *arg2_local;
+    void *arg0_local;
 
     flag = 0;
     arg2_local = arg2;
     arg0_local = arg0;
     if (arg1 == 0) {
-        arg1 = ((fn_80071100_Fn0)lbl_801A6D0C)(32, arg1, arg2_local);
+        arg1 = ((fn_80071100_Fn0)lbl_801A6D0C)(32);
         if (arg1 == 0) {
-            fn_8007174C((uptr)&lbl_8015AB70, (uptr)&lbl_8015ABCC);
+            fn_8007174C(lbl_8015AB70, lbl_8015ABCC);
         }
         flag = 1;
     }
-    fn_80078DA8((void *)arg1, (void *)arg0_local, (void *)arg2_local);
+    fn_80078DA8(arg1, arg0_local, arg2_local);
     if (flag == 0) {
         *(u32 *)((u8 *)arg1 + 16) = (*(u32 *)((u8 *)arg1 + 16) | 1);
     }
@@ -186,7 +186,7 @@ struct fn_80071268_Arg0 {
     struct fn_80071268_Entry *entries;
 };
 
-void *fn_80071268(struct fn_80071268_Arg0 *arg0, u32 arg1) {
+void *fn_80071268(struct fn_80071268_Arg0 *arg0, char *arg1) {
     u32 offset;
     s32 i;
     struct fn_80071268_Entry *entry;
@@ -293,7 +293,7 @@ struct fn_800713E0_Arg0 {
     struct fn_800713E0_Entry **entries;
 };
 
-void fn_800713E0(struct fn_800713E0_Arg0 *arg0, u32 arg1) {
+void fn_800713E0(struct fn_800713E0_Arg0 *arg0, void *arg1) {
     u8 *child;
     s32 offset;
     s32 i;
@@ -308,7 +308,7 @@ void fn_800713E0(struct fn_800713E0_Arg0 *arg0, u32 arg1) {
             child = (u8 *)entry + 0x40;
             j = 0;
             while (j < entry->count) {
-                fn_80071C04(child, (void *)arg1);
+                fn_80071C04(child, arg1);
                 child += 0x20;
                 j++;
             }
@@ -324,24 +324,24 @@ struct fn_80071470_Arg0 {
     struct fn_80071470_E16_u32 unk_8[1];
 };
 
-uptr fn_80071470(struct fn_80071470_Arg0 *arg0, u32 arg1) {
-    return ((uptr)arg0 + arg0->unk_8[arg1].unk_0);
+void *fn_80071470(struct fn_80071470_Arg0 *arg0, u32 arg1) {
+    return (u8 *)arg0 + arg0->unk_8[arg1].unk_0;
 }
 
-void *fn_80071484(u32 arg0) {
+void *fn_80071484(char *arg0) {
     s32 temp_r31;
     void *temp_r30;
     void *temp_r29;
     s32 temp_r28;
 
     temp_r28 = ((s32 (*)())(lbl_801A6D24))();
-    if (((s32 (*)(u32, s32))(lbl_801A6D20))(arg0, temp_r28) == 0) {
+    if (((s32 (*)(const char *, s32))(lbl_801A6D20))(arg0, temp_r28) == 0) {
         return NULL;
     }
     temp_r31 = ((s32 (*)(s32))(lbl_801A6D1C))(temp_r28);
     temp_r30 = ((void *(*)(s32))(lbl_801A6D0C))(((temp_r31 + 0x1F) & 0xFFFFFFE0) + 0x20);
     if (temp_r30 == NULL) {
-        fn_8007174C((uptr)lbl_8015ABD8, arg0);
+        fn_8007174C(lbl_8015ABD8, arg0);
     }
     temp_r29 = (void *)(((uptr)temp_r30 + 0x3F) & 0xFFFFFFE0);
     ((s32 (*)(s32, void *, s32, s32))(lbl_801A6D18))(temp_r28, temp_r29, temp_r31, 0);
@@ -368,7 +368,7 @@ void *fn_800715A0(u32 arg0, u32 arg1) {
     if (t0 == 0) {
         v2 = (uptr)&lbl_8015ABD8;
         v3 = (uptr)&lbl_8015ABC0;
-        fn_8007174C(v2, v3);
+        fn_8007174C((char *)v2, (char *)v3);
     }
     v4 = ((t0 + 63) & ~0x1F);
     DCInvalidateRange((void *)v4, v1);
@@ -395,7 +395,7 @@ void *fn_80071678(s32 *arg0, void *arg1) {
     if (var_r31 == NULL) {
         var_r31 = (((void *(*)(s32))(lbl_801A6D0C))(0x20));
         if (var_r31 == NULL) {
-            fn_8007174C((uptr)(lbl_8015ABD8), (uptr)(lbl_8015ABCC));
+            fn_8007174C(lbl_8015ABD8, lbl_8015ABCC);
         }
         var_r4 = 1;
     }
@@ -421,9 +421,9 @@ void fn_80071718(struct fn_80071718_Arg0 *arg0) {
     }
 }
 
-void fn_8007174C(u32 arg0, u32 arg1) {
+void fn_8007174C(char *fmt, char *arg) {
     char buf[1024];
-    sprintf(buf, (const char *)arg0, arg1);
+    sprintf(buf, fmt, arg);
     OSPanic((const char *)&lbl_8015ABFC, 498, buf);
 }
 

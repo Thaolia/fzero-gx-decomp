@@ -54,7 +54,7 @@ extern void fn_1_FBA88(u8);
 extern void fn_1_FBC5C(u8);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
-extern void fn_1_563B8(u32 value);
+extern void *fn_1_563B8(void *value);
 extern f32 lbl_1_rodata_761C[13];
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);

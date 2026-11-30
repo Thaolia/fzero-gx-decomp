@@ -160,14 +160,14 @@ extern void fn_1_1300(void);
 extern void *fn_1_45D0(u32, u32, const char *, s32);
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, void *, const char *, s32);
-extern void fn_1_3CF0(u32, u32);
+extern void fn_1_3CF0(void *, u32);
 extern void fn_1_3CC4(void);
-extern u32 fn_1_407C(u32);
+extern void fn_1_407C(void);
 extern uptr fn_1_435C(uptr);
 extern void fn_1_41A8(void);
 extern void fn_1_3C78(void);
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
-extern void fn_1_4A00(s32, u8, u32);
+extern void fn_1_4A00(s32, u8, void *);
 extern int fn_1_4C10(void);
 extern void fn_1_157940(void);
 extern s32 fn_1_157920(void);
@@ -205,7 +205,7 @@ extern void fn_1_458A0(MovieLoadResult *, void *, u32, u32);
 extern u32 fn_1_A1588(void *, u32);
 extern void fn_1_A2A70(u32, s32);
 extern u32 fn_1_13ABA8(u32);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32);
 extern void fn_1_134AD4(void);
 extern void fn_1_1380F0(const char *);
 extern void fn_1_52070(u32);
@@ -361,13 +361,13 @@ void _prolog(void) {
 
     sHeap0 = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF4);
     sHeap1 = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF5);
-    fn_1_3CF0(sHeap0, 2);
-    fn_1_3CF0(sHeap1, 2);
+    fn_1_3CF0((void *)sHeap0, 2);
+    fn_1_3CF0((void *)sHeap1, 2);
     sHeap2 = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF8);
     heap = (uptr)fn_1_45D0(lbl_801A6410, 0x584, "movie.c", 0xF9);
     sHeap3 = heap;
-    fn_1_3CF0(sHeap2, 2);
-    fn_1_3CF0(sHeap3, 2);
+    fn_1_3CF0((void *)sHeap2, 2);
+    fn_1_3CF0((void *)sHeap3, 2);
     fn_1_157940();
     if (lbl_1_bss_964 != 9) {
         fn_1_479F0(8);
@@ -382,7 +382,7 @@ void _prolog(void) {
     if (lbl_1_bss_964 != 0xF) {
         fn_8006CE1C(0.0f);
     } else {
-        fn_1_4A00(1, 0xF, sHeap1);
+        fn_1_4A00(1, 0xF, (void *)sHeap1);
         lbl_1_bss_8B614[1] |= 0x20000000;
     }
     sPlayer = 0;
@@ -402,11 +402,15 @@ void fn_5_200(void) {
 
 /* fzgx:begin fn_5_220 */
 void fn_5_220(void) {
-    fn_1_407C(fn_1_435C(sHeap0));
-    fn_1_407C(fn_1_435C(sHeap2));
+    fn_1_435C(sHeap0);
+    fn_1_407C();
+    fn_1_435C(sHeap2);
+    fn_1_407C();
     fn_1_3CC4();
-    fn_1_407C(fn_1_435C(sHeap1));
-    fn_1_407C(fn_1_435C(sHeap3));
+    fn_1_435C(sHeap1);
+    fn_1_407C();
+    fn_1_435C(sHeap3);
+    fn_1_407C();
 }
 /* fzgx:end fn_5_220 */
 
@@ -609,7 +613,7 @@ void fn_5_4C8(void) {
     } else if (sMode == -1) {
         if (lbl_1_bss_964 == 15) {
             sMode = 2;
-            fn_1_4A00(0, 15, sHeap1);
+            fn_1_4A00(0, 15, (void *)sHeap1);
         } else {
             fn_5_3C44();
         }
@@ -1452,7 +1456,7 @@ void fn_5_2E00(void) {
         loc_128.z = 90.0f;
         loc_128.flags = 10;
         fn_1_4F734(&loc_128);
-        fn_1_133DBC(NULL);
+        fn_1_133DBC(0);
     }
     if (sLogo != 0) {
         fn_1_52070(16);

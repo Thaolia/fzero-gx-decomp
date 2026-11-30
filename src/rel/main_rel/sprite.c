@@ -447,7 +447,7 @@ s32 fn_1_4EB74(const FontDrawPacket *self);
 s32 fn_1_4EC74(const FontDrawPacket *packet);
 void fn_1_4F724(void);
 s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, void *pixels);
-void fn_1_4FD64(f32 arg0);
+void fn_1_4FD64(void);
 void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
 void fn_1_508C4(fn_1_508C4_FontObject *obj, f32 dx, f32 dy);
@@ -1258,7 +1258,7 @@ s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, voi
 /* fzgx:end fn_1_4FC50 */
 
 /* fzgx:begin fn_1_4FD64 */
-void fn_1_4FD64(f32 arg0) {
+void fn_1_4FD64(void) {
     u16 *a;
     s32 i;
     a = (u16 *)(lbl_801A66CC + 0x8B8);

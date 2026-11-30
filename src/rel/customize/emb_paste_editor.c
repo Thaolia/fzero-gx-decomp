@@ -172,7 +172,7 @@ extern void fn_3_12D4(void);
 extern void fn_1_130EE8(u32 arg0, u32 arg1);
 extern void fn_1_130F98(void);
 extern void fn_1_131004(void);
-extern void fn_1_131050(u32 value, u32 state);
+extern void fn_1_131050(void *value, u32 state);
 extern void fn_3_11974(void);
 extern void fn_3_131C(s32 arg0, void *arg1);
 extern void fn_3_14C4();
@@ -213,8 +213,8 @@ extern f64 __fabs(f64);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_3_E6F8(void);
 extern int fn_1_FD324(void *arg0);
-extern void fn_1_FDC00(void);
-extern void fn_1_FD27C(void);
+extern void fn_1_FDC00(void *arg0, void *arg1, f32 arg2);
+extern void fn_1_FD27C(void *arg0, void *arg1);
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern void fn_1_A176C(void *h, s32 track);
 extern uptr fn_1_435C(uptr value);
@@ -422,7 +422,7 @@ FZGX_OWNER(lbl_3_data_3320);
 extern u8 lbl_3_rodata_4C8[0xc];
 extern u8 lbl_3_rodata_4D4[0xc];
 extern void fn_1_14DC68(void *, s16);
-extern void fn_1_7F3AC();
+extern void fn_1_7F3AC(void *car);
 extern void fn_1_80F1C(s32 arg0, void *arg1);
 extern void fn_1_426C(u32 arg0);
 extern void fn_1_FDFF4(void);
@@ -1641,7 +1641,7 @@ void fn_3_113AC(void) {
                         sizeof(PasteEntry));
         }
         fn_1_130EE8(fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8.unk_0, fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8.unk_4);
-        fn_1_131050((uptr)fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDC0.unk_0, fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8.unk_47);
+        fn_1_131050((void *)fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDC0.unk_0, fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8.unk_47);
         fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_8 = 1;
     } else if (fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_9 != 0) {
         if ((s32)fn_1_B7F08() != 0) {
@@ -2482,8 +2482,8 @@ void fn_3_11FF0(void) {
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_4 = 4;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.model = fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10424 = fn_1_FD324;
-    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10428 = fn_1_FDC00;
-    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_1042C = fn_1_FD27C;
+    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10428 = (void (*)(void))fn_1_FDC00;
+    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_1042C = (void (*)(void))fn_1_FD27C;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10420 = 0;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_C = 0x20000000;
     for (i = 0; i < 2; i++) {

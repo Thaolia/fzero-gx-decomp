@@ -296,7 +296,7 @@ extern void fn_800793D4(void *, int, u32);
 extern void lbl_8006D758(void);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006E0C8(void *);
-extern void fn_1_12860(void *, void *);
+extern u32 fn_1_12860(void *, void *);
 extern int fn_1_45730(void *, void *);
 extern int fn_1_45850(void *);
 extern int fn_1_458A0(void *, void *, u32, u32);

@@ -122,13 +122,10 @@ extern struct fn_1_158984_lbl_801A66A0 lbl_801A66A0;
 extern RankingScratch *lbl_801A66CC;
 extern u32 fn_1_5948(u32);
 #ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: retail loads the loop index into r3 before this call,
- * but the definition takes no parameter */
+/* WARNING: compiler-diff device, not original code: this spelling keeps MWCC's @N literal numbering */
 extern u32 fn_1_627C(u32);
-#define RANKING_C_627C(i) fn_1_627C(i)
 #else
-extern void fn_1_627C(void);
-#define RANKING_C_627C(i) fn_1_627C()
+extern void fn_1_627C(s32 index);
 #endif
 extern void *fn_1_8627C(s32);
 extern void fn_1_681C(u32, u32 *);
@@ -197,7 +194,7 @@ void fn_1_158984(void) {
                 break;
             }
         }
-        RANKING_C_627C(i);
+        fn_1_627C(i);
     }
     slot = (RankingSlot *)((u8 *)data + 0xFA0C);
     for (i = 0; i < (s32)data->unk_0; i++, slot++) {

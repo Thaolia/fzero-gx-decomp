@@ -15,7 +15,7 @@ struct fn_1_9F870_lbl_801A6410 {
 };
 extern struct fn_1_9F870_lbl_801A6410 lbl_801A6410;
 extern uptr lbl_801A6D00;
-extern void fn_1_9F164(void *);
+extern void fn_1_9F164(void *arg0);
 extern void fn_1_9F4B4(void *);
 extern void fn_80074788(u32 arg0);
 extern void fn_80072864(u32 arg0);
@@ -48,7 +48,7 @@ extern void lbl_8006DFC4(void *);
 extern u16 lbl_1_bss_6EA94;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u32 lbl_1_bss_6EA90;
 
 /* fzgx:begin fn_1_9F7DC */
@@ -104,10 +104,10 @@ int fn_1_9F914(const void *src0, const void *src1) {
     if (*(u16 *)((u8 *)obj + 0xc) == 0x100) {
         return 0;
     }
-    fn_80008BA8( (obj->unk_0 +
-                    ((*(u16 *)((u8 *)obj + 0xc) & 0xffff) << 6)), (uptr)(src0), 0x40);
-    fn_80008BA8( (obj->unk_4 +
-                    (*(u16 *)((u8 *)obj + 0xc) << 6)), (uptr)(src1), 0x40);
+    fn_80008BA8((void *)(obj->unk_0 +
+                    ((*(u16 *)((u8 *)obj + 0xc) & 0xffff) << 6)), (void *)src0, 0x40);
+    fn_80008BA8((void *)(obj->unk_4 +
+                    (*(u16 *)((u8 *)obj + 0xc) << 6)), (void *)src1, 0x40);
     *(u16 *)((u8 *)obj + 0xc) = *(u16 *)((u8 *)obj + 0xc) + 1;
     return 1;
 }
@@ -123,13 +123,13 @@ struct fn_1_9F9A4_Blk {
     u32 w5;
 };
 
-s32 fn_1_9F9A4(u32 arg0) {
+s32 fn_1_9F9A4(void *arg0) {
     u16 v0;
     uptr v1;
     uptr v2;
 
     v0 = lbl_1_bss_6EA96;
-    v1 = arg0;
+    v1 = (uptr)arg0;
     if (v0 == 256) {
         v1 = 0;
         return v1;

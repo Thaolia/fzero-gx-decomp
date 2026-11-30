@@ -10,8 +10,16 @@ extern void fn_1_103F58(void *arg);
 extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
 extern s32 fn_1_5910();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: one retail call loads &lbl_1_data_2A7E0 into r3
+ * before this call; fn_1_9D260 takes no argument and returns a mode mask */
 extern void *fn_1_9D260();
-extern void fn_1_103D28(void *arg0, u32 arg1, f32 arg2);
+#define FN_1_9D260_SCENE() fn_1_9D260(&lbl_1_data_2A7E0)
+#else
+extern u32 fn_1_9D260(void);
+#define FN_1_9D260_SCENE() fn_1_9D260()
+#endif
+extern void fn_1_103D28(void *arg0, f32 arg1, u32 arg2);
 extern void fn_1_72648(void);
 extern void fn_1_103090(void *);
 extern void fn_1_1030A4(void *);
@@ -37,7 +45,7 @@ void fn_1_DC208(void) {
 
     obj->unk_0 = 0;
     fn_1_9A508();
-    fn_1_103D28((u8 *)obj + 0x1588, 0x14, 0.5f);
+    fn_1_103D28((u8 *)obj + 0x1588, 0.5f, 0x14);
     fn_1_DC3A4(obj);
 }
 /* fzgx:end fn_1_DC208 */
@@ -102,7 +110,7 @@ void fn_1_DC33C(void) {
     sptr scene_data;
 
     background = lbl_1_data_2A7E0.unk_3C;
-    scene_data = (sptr)fn_1_9D260(&lbl_1_data_2A7E0);
+    scene_data = (sptr)FN_1_9D260_SCENE();
     fn_1_103F58(&background->unk_1588);
     fn_1_DC6FC(background);
     fn_1_DC5E8(background, scene_data);

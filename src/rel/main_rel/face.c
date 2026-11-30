@@ -11,7 +11,14 @@ extern u32 lbl_801A6410;
 extern u8 lbl_1_data_3D670[];
 extern u32 lbl_1_data_20D1C[];
 extern u32 lbl_1_bss_7ACEC;
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: casting the pointer result renumbers MWCC's @N literals */
 extern u32 fn_1_45D0(u32, u32, void*, u32);
+#define FACE_ALLOC(size, line) fn_1_45D0(lbl_801A6410, size, lbl_1_data_3DA2C, line)
+#else
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+#define FACE_ALLOC(size, line) ((uptr)fn_1_45D0(lbl_801A6410, size, (const char *)lbl_1_data_3DA2C, line))
+#endif
 extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
@@ -45,7 +52,7 @@ void fn_1_D1780(void) {
     uptr result;
 
     lbl_1_bss_7ACEC = 0x40000;
-    result = fn_1_45D0(lbl_801A6410, 0x40000, lbl_1_data_3DA2C, 0x14a);
+    result = FACE_ALLOC(0x40000, 0x14a);
     lbl_1_bss_7ACF0 = result;
     lbl_1_data_3D924 = fn_80008F88((void *)result, (void *)(result + lbl_1_bss_7ACEC));
 }
@@ -125,7 +132,7 @@ void fn_1_D1848(void) {
         obj->unk_4 = 0xFF;
         obj->unk_0 &= 0x7FFFFFFFu;
         obj->unk_0 &= ~0x40000000;
-        obj->unk_60 = fn_1_45D0(lbl_801A6410, texsize, lbl_1_data_3DA2C, 0x18A);
+        obj->unk_60 = FACE_ALLOC(texsize, 0x18A);
         memset((void *)obj->unk_60, 0, 4);
         obj++;
     }
@@ -176,7 +183,7 @@ extern u32 fn_1_12C930(u32);
 extern u8 fn_1_86624(void);
 extern u8 lbl_1_bss_9C;
 extern void *fn_1_868C0(s8);
-extern void fn_80006E10(u32);
+extern void fn_80006E10(const char *path);
 
 
 void fn_1_D19B8(u8 *arg0) {
@@ -191,7 +198,7 @@ void fn_1_D19B8(u8 *arg0) {
 
     /* WARNING: compiler-diff device, not original code. Base-pointer carrier for the retail data section base. */
     p_lbl_1_data_3D670 = (u8 *)&lbl_1_data_3D670;
-    fn_80006E10((uptr)(p_lbl_1_data_3D670 + 0x2bc));
+    fn_80006E10((char *)(p_lbl_1_data_3D670 + 0x2bc));
 
     fn_1_465D0((char *)(p_lbl_1_data_3D670 + 0x470), 3);
     fn_1_465D0((char *)(p_lbl_1_data_3D670 + 0x480), 3);
@@ -250,7 +257,7 @@ void fn_1_D19B8(u8 *arg0) {
         }
     }
 
-    fn_80006E10((uptr)(p_lbl_1_data_3D670 + 0x3b8));
+    fn_80006E10((char *)(p_lbl_1_data_3D670 + 0x3b8));
 }
 /* fzgx:end fn_1_D19B8 */
 
@@ -453,7 +460,11 @@ void fn_1_D1F88(void) {
 /* fzgx:begin fn_1_D2110 */
 extern u32 lbl_801A6410;
 extern u32 lbl_1_bss_7ACEC;
+#ifdef __MWERKS__
 extern u32 fn_1_45D0(u32, u32, void*, u32);
+#else
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+#endif
 extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
@@ -968,12 +979,12 @@ u8 fn_1_D2D48(void) {
 /* fzgx:end fn_1_D2D48 */
 
 /* fzgx:begin fn_1_D2D58 */
-Obj_1_bss_7ACD8_Target *fn_1_D2D58(void *obj) {
+Obj_1_bss_7ACD8_Target *fn_1_D2D58(s32 index) {
     s32 i;
 
     for (i = 0; i < lbl_1_bss_7ACE5; i++) {
-        if ((uptr)obj == lbl_1_bss_7ACD8.entries[i].unk_10) {
-            if (fn_1_3F0C8(obj) == 0x29 &&
+        if ((u32)index == lbl_1_bss_7ACD8.entries[i].unk_10) {
+            if (fn_1_3F0C8() == 0x29 &&
                 (fn_1_864E8(lbl_1_bss_7ACD8.entries[i].unk_4) & 0x20000880) != 0) {
                 return 0;
             }

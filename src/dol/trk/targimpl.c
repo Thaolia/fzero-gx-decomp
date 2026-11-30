@@ -214,7 +214,7 @@ extern const memRange lbl_80095B20[1];
 
 extern void fn_80088764(TRKEvent *, NubEventType);
 extern DSError TRKPostEvent(TRKEvent *);
-extern u32 fn_8008AA04(u32, u32, u32, s32 *);
+extern u32 fn_8008AA04(char *name, u8 type, u32 *status, s32 *length);
 extern s32 fn_8008A91C(void *, u32 *);
 extern u32 fn_8008A80C(u32, s32 *, u32, s32 *);
 extern int fn_8008AD00(u32, u8 *, u32 *, s32 *, BOOL, BOOL);
@@ -233,7 +233,7 @@ void fn_8008AFF0(u32 addr, u32 size) {
     fzgx_platform_sync();
 }
 #endif
-extern u32 MWTRACE(u32, ...);
+extern void MWTRACE(int level, char *format, ...);
 extern void *memset(void *, s32, u32);
 extern int TRKAppendBuffer_ui8(TRKBuffer *, const u8 *, int);
 extern s32 fn_8008AF58(s32);
@@ -607,7 +607,7 @@ s32 TRKTargetSupportRequest(void) {
     }
 
     if (state == 0xD2) {
-        result = fn_8008AA04(gTRKCPUState.Default.GPR[4], gTRKCPUState.Default.GPR[5] & 0xFF, gTRKCPUState.Default.GPR[6], &local_c);
+        result = fn_8008AA04((char *)gTRKCPUState.Default.GPR[4], (u8)gTRKCPUState.Default.GPR[5], (u32 *)gTRKCPUState.Default.GPR[6], &local_c);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }
@@ -650,7 +650,6 @@ s32 fn_8008B6CC(u32 arg0, u32 arg1, u32 arg2) {
     struct { u32 unk_0, unk_4, unk_8, unk_c, unk_10; } *p;
     u32 v0;
     u32 v1;
-    u32 t0;
 
     v0 = arg0;
     if ((s32)arg2 != 0) {
@@ -662,8 +661,7 @@ s32 fn_8008B6CC(u32 arg0, u32 arg1, u32 arg2) {
         p->unk_10 = arg1;
         p->unk_4 = 1;
         p->unk_0 = 1;
-        t0 = MWTRACE(v0, (uptr)&lbl_80095BA8);
-        v0 = t0;
+        MWTRACE(v0, (char *)lbl_80095BA8);
         v1 = p->unk_4;
         gTRKCPUState.Extended1.MSR = gTRKCPUState.Extended1.MSR | 1024;
         if ((s32)v1 == 0 || (s32)v1 == 16) {
@@ -681,7 +679,6 @@ s32 fn_8008B784(u32 arg0, u32 arg1) {
     TRKStepStatus *p;
     u32 v0;
     u32 v1;
-    u32 t0;
 
     v0 = arg0;
     if ((s32)arg1 != 0) {
@@ -692,8 +689,7 @@ s32 fn_8008B784(u32 arg0, u32 arg1) {
         v0 = 1;
         p->type = 0;
         p->active = 1;
-        t0 = MWTRACE(v0, (uptr)&lbl_80095BA8);
-        v0 = t0;
+        MWTRACE(v0, (char *)lbl_80095BA8);
         v1 = p->type;
         gTRKCPUState.Extended1.MSR = gTRKCPUState.Extended1.MSR | 1024;
         if (p->type == 0 || (s32)v1 == 16) {
@@ -787,7 +783,7 @@ s32 TRKTargetInterrupt(TRKEvent *arg0) {
                 lbl_8015B884.active = 0;
             } else {
                 lbl_8015B884.active = 1;
-                MWTRACE(1, (uptr)&lbl_80095BA8);
+                MWTRACE(1, (char *)lbl_80095BA8);
                 v3 = lbl_8015B884.type;
                 p_cpu->Extended1.MSR = p_cpu->Extended1.MSR | 0x400;
                 if (v3 == 0 || v3 == 16) {

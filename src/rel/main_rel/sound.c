@@ -276,7 +276,7 @@ extern int fn_1_3FC38(void);
 extern s32 fn_80063094(s32 arg0, s32 arg1, s32 arg2);
 extern s32 fn_80065D70(u32 arg0);
 extern void fn_1_A266C(void);
-extern u32 fn_1_3F1AC();
+extern s32 fn_1_3F1AC(void);
 extern void fn_8004EBF4(void);
 extern u32 fn_80023638(void);
 extern void fn_1_A04C4(void);
@@ -378,8 +378,8 @@ extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
 extern s32 fn_80006B70(const char *, void *);
 extern u32 fn_80006DE8(void *);
-extern u32 fn_80006D1C(void *, u32, s32, u32);
-extern void fn_80006CE4(void *);
+extern s32 fn_80006D1C(void *, void *, s32, s32);
+extern s32 fn_80006CE4(void *);
 extern long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line);
 extern void OSReport(const char *msg, ...);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
@@ -3573,8 +3573,7 @@ static void fn_1_A2FC8_fzgx_bss_layout(void) {
 
 /* WARNING: compiler-diff device, not original code: opt_common_subs off; removal changes 20 disassembly lines (sound/fn_1_A2FC8.c) */
 #pragma opt_common_subs off
-void fn_1_A2FC8(s32 arg0, f32 arg1, u32 unused2, u32 unused3, u32 unused4) {
-    
+void fn_1_A2FC8(s32 arg0, f32 arg1) {
     s32 id = arg0;
     u8 snd;
     s32 i;
@@ -4670,11 +4669,12 @@ typedef struct {
     s32 field_110;
 } fn_1_A4BC8_State;
 
-void fn_1_A4BC8(void *arg0, void *arg1, fn_1_A4BC8_State *state) {
+void fn_1_A4BC8(s32 id, u8 index, fn_1_A4BC8_State *state) {
     u32 flags;
 
-    flags = fn_1_864E8((uptr)arg0);
-    fn_1_86254((uptr)arg0);
+    /* WARNING: compiler-diff device, not original code: the (uptr) casts keep retail's r30/r29 assignment; a plain id swaps them */
+    flags = fn_1_864E8((uptr)id);
+    fn_1_86254((uptr)id);
 
     if (!(flags & 0x00010880)) {
         if (state->field_10C && state->field_110 &&
@@ -5227,7 +5227,7 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
         avail = ((uptr)fn_80006DE8(buf) + 0x1f) & ~0x1f;
         flag = avail;
         arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)(p + 0x150), 0x48);
-        flag = fn_80006D1C(buf, (uptr)arg1->unk0, flag, 0);
+        flag = fn_80006D1C(buf, arg1->unk0, flag, 0);
         fn_80006CE4(buf);
 
         if (flag != 0) {

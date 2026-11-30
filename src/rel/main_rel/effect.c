@@ -49,7 +49,6 @@ typedef struct {
     f32 unk_8;
 } Obj_1_data_1CC74_Target;
 
-typedef s32 (*fn_1_8D210_callback)(u32);
 typedef void (*AvlineCallback)(void *);
 /* _prologue */
 typedef struct fn_1_58D38_EffectEntry {
@@ -3424,7 +3423,7 @@ extern s8 fn_1_86634(int);
 extern u32 fn_1_867CC(u32, void *);
 extern void *fn_1_868C0(s8);
 extern s32 fn_1_8C66C(s16 index);
-extern s32 fn_1_8D210(fn_1_8D210_car *car, fn_1_8D210_callback callback, u32 arg, s32 enable);
+extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
 extern void fn_1_8E084(CarTestCar *, u32 *, s32);
 extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 extern void fn_1_8F5A4(Fn1_8F5A4_Object *obj);

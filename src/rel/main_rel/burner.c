@@ -31,7 +31,7 @@ extern void fn_800711A8(u32);
 extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 extern void *fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
+extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_80008BA8(void *arg0, const void *arg1, int arg2);
 
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
@@ -369,14 +369,22 @@ struct BurnerEntry_985EC {
 };
 
 // Reset matching burner entries while walking the global entry list.
-void fn_1_985EC(u32 key) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the pointer-to-integer cast renumbers MWCC's @N literals */
+#define FN_1_985EC_KEY_T u32
+#define FN_1_985EC_KEY(k) (k)
+#else
+#define FN_1_985EC_KEY_T void *
+#define FN_1_985EC_KEY(k) ((uptr)(k))
+#endif
+void fn_1_985EC(FN_1_985EC_KEY_T key) {
     BurnerEntry_985EC *node = (BurnerEntry_985EC *)lbl_1_bss_6EA04->next;
     f32 value = 0.0f;
     u32 zero = 0;
 
     while (node != 0) {
         BurnerEntry_985EC *next = node->next;
-        if (node->key == key) {
+        if (node->key == FN_1_985EC_KEY(key)) {
             node->value = value;
             node->flags = zero;
         }
@@ -849,7 +857,7 @@ extern void fn_80071718(u32);
 extern void fn_800711A8(u32);
 extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 extern void * fn_1_12F118(void);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
+extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void lbl_8006D7DC(void *);

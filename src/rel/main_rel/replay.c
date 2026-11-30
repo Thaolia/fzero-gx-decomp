@@ -65,7 +65,7 @@ static void fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-void fn_1_F2780(void) {
+void fn_1_F2780(u8 humans, u8 *ports) {
     Object *object;
     State *state;
 
@@ -323,7 +323,7 @@ u8 fn_1_F2D30(void *value_v, void *cursor_v, u8 index_u8) {
 extern u32 OSGetTick(void);
 
 extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32, u32, u8 *, s32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 typedef struct lbl_1_bss_7EFD8_t {
     u8 pad_0[0x40];
@@ -340,8 +340,8 @@ void fn_1_F2DDC(void) {
     
 
     if ((fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 & 1) != 0) {
-        fn_1_46B4(lbl_801A6410, (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48,
-                   lbl_1_data_3E8C8, 0x19d);
+        fn_1_46B4(lbl_801A6410, (void *)(*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48,
+                   (const char *)lbl_1_data_3E8C8, 0x19d);
         (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48 = 0;
         fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
         fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 = 0;
@@ -1045,7 +1045,7 @@ static inline void ReplayWriteGhostByte_F3BC0(u32 value, u8 *buffer, u32 *bits) 
     fn_1_F43F0(buffer, bits, value, 8, 0x8C000);
 }
 
-void fn_1_F3BC0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+void fn_1_F3BC0(void) {
     u32 v2;
     u32 v3;
     u8 v8;
@@ -1186,7 +1186,7 @@ void fn_1_F43F0(u8 *bits, u32 *position, u32 mask, u32 count, u32 limit) {
 /* fzgx:end fn_1_F43F0 */
 
 /* fzgx:begin fn_1_F444C */
-extern void fn_80008BA8(u32 *, f32 *, int, f32);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
 
 void fn_1_F444C(u8 *out, u32 *pos, u32 limit, f32 value) {
     u32 mask;
@@ -1198,7 +1198,7 @@ void fn_1_F444C(u8 *out, u32 *pos, u32 limit, f32 value) {
     u32 count;
 
     input = value;
-    fn_80008BA8(&mask, &input, 4, value);
+    fn_80008BA8(&mask, &input, 4);
     m = mask;
     count = 32;
     while (count != 0) {

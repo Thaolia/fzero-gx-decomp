@@ -1,6 +1,5 @@
 #include "types.h"
 
-typedef u32 (*fn_80006D1C_Fn0)(u32, u32, u32, u32);
 
 struct AvFileHandle {
     u32 unk_0;
@@ -10,6 +9,8 @@ struct AvFileHandle {
 };
 
 struct DVDFileInfo;
+typedef s32 (*fn_80006D1C_Fn0)(struct DVDFileInfo *, void *, s32, s32);
+typedef void (*AvFileCallback)(s32, struct DVDFileInfo *);
 extern s32 DVDReadPrio(struct DVDFileInfo *, void *, s32, s32, s32);
 extern s32 DVDOpen(const char *, struct DVDFileInfo *);
 extern s32 DVDFastOpen(s32, struct DVDFileInfo *);
@@ -46,11 +47,11 @@ void fn_80006B4C(struct DVDFileInfo *arg0, void *arg1, s32 arg2, s32 arg3) {
     DVDReadPrio(arg0, arg1, arg2, arg3, 2);
 }
 
-void fn_80006B70(u32 arg0, uptr arg1) {
-    fn_80006BDC(lbl_801220C0, arg0);
+s32 fn_80006B70(const char *path, struct AvFileHandle *file) {
+    fn_80006BDC(lbl_801220C0, path);
     fn_80006BDC((const char *)&lbl_801220CC);
-    *(u32 *)((u8 *)arg1 + 0) = 0;
-    DVDOpen((const char *)arg0, (struct DVDFileInfo *)(arg1 + 4));
+    file->unk_0 = 0;
+    return DVDOpen(path, (struct DVDFileInfo *)((u8 *)file + 4));
 }
 
 void fn_80006BDC(const char *fmt, ...) {
@@ -79,63 +80,43 @@ u32 fn_80006C4C(s32 arg0, uptr arg1) {
     return result;
 }
 
-u32 fn_80006CE4(struct AvFileHandle *arg0, u32 arg1) {
-    uptr v0;
-    u32 v1;
-    u32 t0;
-    v0 = (uptr)arg0;
-    v1 = arg1;
-    if ((s32)arg0->unk_0 != 1) {
-        v0 += 4;
-        t0 = DVDClose((struct DVDFileInfo *)v0);
-        v0 = t0;
-        v1 = v0;
+s32 fn_80006CE4(struct AvFileHandle *file) {
+    s32 result;
+
+#ifndef __MWERKS__
+    /* retail returns this unset for a handle that is not a DVD file */
+    result = 0;
+#endif
+
+    if ((s32)file->unk_0 != 1) {
+        result = DVDClose((struct DVDFileInfo *)((u8 *)file + 4));
     }
-    v0 = v1;
-    return v0;
+    return result;
 }
 
-u32 fn_80006D1C(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    uptr v0;
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 t1;
-    v0 = (uptr)arg0;
-    v1 = arg1;
-    v2 = arg2;
-    v3 = arg3;
-    if ((s32)arg0->unk_0 != 1) {
-        v0 = (uptr)&lbl_801220F0;
-        fn_80006BDC((const char *)v0, v1);
-        v1 = arg1;
-        v2 = arg2;
-        v3 = arg3;
-        v0 = ((uptr)arg0 + 4);
-        t1 = ((fn_80006D1C_Fn0)lbl_801A6708)(v0, v1, v2, v3);
-        v0 = t1;
-        v4 = v0;
+s32 fn_80006D1C(struct AvFileHandle *file, void *dest, s32 size, s32 offset) {
+    s32 result;
+
+#ifndef __MWERKS__
+    /* retail returns this unset for a handle that is not a DVD file */
+    result = 0;
+#endif
+
+    if ((s32)file->unk_0 != 1) {
+        fn_80006BDC((const char *)&lbl_801220F0, dest);
+        result = ((fn_80006D1C_Fn0)lbl_801A6708)((struct DVDFileInfo *)((u8 *)file + 4), dest, size, offset);
     }
-    fn_80006BDC((const char *)&lbl_80122104, v4);
-    return v4;
+    fn_80006BDC((const char *)&lbl_80122104, result);
+    return result;
 }
 
-u32 fn_80006DAC(struct AvFileHandle *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
-    uptr v0;
-    u32 v1;
-    u32 t0;
-    v0 = (uptr)arg0;
-    v1 = arg5;
-    if ((s32)arg0->unk_0 != 1) {
-        v0 += 4;
-        v1 = 2;
-        t0 = DVDReadAsyncPrio((struct DVDFileInfo *)v0, (void *)arg1, arg2, arg3, (void (*)(s32, struct DVDFileInfo *))arg4, v1);
-        v0 = t0;
-        v1 = v0;
+/* result is returned unchanged for a handle that is not a DVD file */
+s32 fn_80006DAC(struct AvFileHandle *file, void *dest, s32 size, s32 offset, AvFileCallback callback,
+                s32 result) {
+    if ((s32)file->unk_0 != 1) {
+        result = DVDReadAsyncPrio((struct DVDFileInfo *)((u8 *)file + 4), dest, size, offset, callback, 2);
     }
-    v0 = v1;
-    return v0;
+    return result;
 }
 
 u32 fn_80006DE8(struct AvFileHandle *arg0) {
@@ -196,8 +177,8 @@ void fn_80006E10(const char *path) {
     }
 }
 
-void fn_80006FE0(u32 arg0, u32 arg1) {
-    strncpy((char *)arg0, (const char *)lbl_8015BD40, arg1);
+void fn_80006FE0(char *buf, u32 size) {
+    strncpy(buf, (const char *)lbl_8015BD40, size);
 }
 
 s32 fn_8000700C(const char *path) {

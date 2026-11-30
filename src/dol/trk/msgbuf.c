@@ -33,10 +33,10 @@ extern BOOL gTRKBigEndian;
 TRKBuffer lbl_801A36E8[3] __attribute__((aligned(8)));
 extern char lbl_800956A0[];
 extern u32 lbl_80095678[];
-extern u32 MWTRACE(u32, ...);
+extern void MWTRACE(int level, char *format, ...);
 extern s32 fn_8008D398(const void *, u32);
-extern u32 fn_8008AF40(u32);
-extern u32 fn_8008AF48(u32);
+extern DSError fn_8008AF40(void *mutex);
+extern DSError fn_8008AF48(void *mutex);
 extern void fn_8008963C(const char *);
 
 DSError TRKReadBuffer(TRKBuffer *msg, void *data, size_t length);
@@ -274,26 +274,18 @@ u32 fn_80089174(TRKBuffer *arg0, u32 arg1) {
     return (uptr)arg0;
 }
 
-u32 fn_800891B4(u32 arg0) {
-    uptr v0;
-    s32 v1;
-    u32 t0, t1;
-    v0 = arg0;
-    if ((s32)arg0 != -1) {
-        if ((s32)v0 >= 0) {
-            if ((s32)v0 < 3) {
-                v1 = (v0 * 2192);
-                v0 = (uptr)((u8 *)&lbl_801A36E8 + v1);
-                t0 = fn_8008AF48((u32)v0);
-                v0 = t0;
-                v0 = (uptr)((u8 *)&lbl_801A36E8 + v1);
-                *(u32 *)((u8 *)((u8 *)&lbl_801A36E8 + v1) + 4) = 0;
-                t1 = fn_8008AF40((u32)v0);
-                v0 = t1;
-            }
-        }
+void fn_800891B4(int buffer_id) {
+    u8 *buffer;
+
+    if (buffer_id == -1) {
+        return;
     }
-    return v0;
+    if (buffer_id >= 0 && buffer_id < 3) {
+        buffer = (u8 *)&lbl_801A36E8 + buffer_id * 2192;
+        fn_8008AF48(buffer);
+        *(u32 *)(buffer + 4) = 0;
+        fn_8008AF40(buffer);
+    }
 }
 
 void *TRKGetBuffer(s32 arg0) {
@@ -319,7 +311,7 @@ u32 fn_80089244(u32 *arg0, uptr *arg1) {
         if (v1 >= 0 && v1 < 3) {
             v2 = (TRKBuffer *)((u8 *)&lbl_801A36E8 + v1 * 0x890);
         }
-        fn_8008AF48((uptr)v2);
+        fn_8008AF48((void *)v2);
         if (v2->isInUse == 0) {
             v2->length = 0;
             v0 = 0;
@@ -329,7 +321,7 @@ u32 fn_80089244(u32 *arg0, uptr *arg1) {
             *arg0 = v1;
             v1 = 3;
         }
-        fn_8008AF40((uptr)v2);
+        fn_8008AF40((void *)v2);
         v1++;
     }
     if (v0 == 0x300) {
@@ -346,9 +338,9 @@ DSError TRKInitializeMessageBuffers(void) {
     int i;
     for (i = 0; i < 3; i++) {
         fn_8008AF50(&lbl_801A36E8[i]);
-        fn_8008AF48((uptr)&lbl_801A36E8[i]);
+        fn_8008AF48(&lbl_801A36E8[i]);
         TRKSetBufferUsed(&lbl_801A36E8[i], 0);
-        fn_8008AF40((uptr)&lbl_801A36E8[i]);
+        fn_8008AF40(&lbl_801A36E8[i]);
     }
     return 0;
 }

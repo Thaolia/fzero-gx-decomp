@@ -37,6 +37,10 @@ struct GXLightObj {
     u32 dummy[16];
 };
 
+typedef struct {
+    u8 r, g, b, a;
+} EmbLightColor;
+
 typedef struct { void **parts; u32 unk4, unk8; } PartSlot;
 
 typedef struct { u8 pad0[0x328]; s8 type; u8 pad329[0xb]; PartSlot slots[7]; u8 pad388[8]; u32 flags; u8 pad394[0xc]; void *model; u8 pad3a4[0x16]; s16 field3ba; } Car;
@@ -60,8 +64,8 @@ extern uptr *lbl_3_bss_A1784;
 extern s32 lbl_3_bss_A1798;
 extern u32 lbl_3_bss_A179C;
 extern int fn_1_4C10(void);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void fn_1_4FD64();
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void fn_1_4FD64(void);
 extern u8 fn_1_B7C00(void);
 extern u32 fn_1_B7C5C(void);
 extern s32 fn_1_B7CD4(void); /* retail caller fn_3_C234 compares the whole r3 (cmpwi), the definition in main_rel returns u8 */
@@ -106,7 +110,7 @@ extern void fn_1_7BCCC(struct Vec3 *);
 extern void fn_80035680(struct GXLightObj *, f32, f32, f32);
 extern void fn_80035690(struct GXLightObj *, f32, f32, f32);
 extern void fn_80035420(struct GXLightObj *, f32, int);
-extern void fn_800356AC(struct GXLightObj *, u32 *);
+extern void fn_800356AC(struct GXLightObj *, EmbLightColor);
 extern void GXInitLightDistAttn(struct GXLightObj *, f32, f32, int);
 extern void fn_1_7BB80(struct GXLightObj *, int);
 extern u32 fn_1_7BD6C(s32 mask);
@@ -370,9 +374,9 @@ extern void mathutil_mtxA_rotate_y(s16);
 extern void fn_80072558(void);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
-extern void fn_1_14DE80(void *model, void **first, void **second, s32 arg3, f32 alpha); /* the main_rel definition omits the trailing int and float arguments retail passes */
-extern void fn_1_14E054(void *model, Vec *origin, s32 arg2, f32 alpha);
-extern void fn_1_14E198(void *model, Vec *origin, s32 arg2, f32 alpha);
+extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha);
+extern void fn_1_14E054(void *parts, void *part, s16 index, f32 alpha);
+extern void fn_1_14E198(void *parts, void *part, s16 index, f32 alpha);
 extern void fn_1_55210(void *value);
 extern void fn_1_FCFA4(void *arg0);
 extern void fn_1_FD388(void *slot, f32 scale); /* retail passes both; the main_rel definition is (void) */
@@ -544,7 +548,7 @@ void fn_3_C28C(void) {
 
     fn_80008BA8((void *)lbl_3_bss_7EDA0[lbl_3_data_1A10], (void *)work->buffer, work->size);
     if (work->buffer != 0) {
-        fn_1_46B4(lbl_801A6410, work->buffer, "emb_memcard.c", 316);
+        fn_1_46B4(lbl_801A6410, (void *)work->buffer, "emb_memcard.c", 316);
         work->buffer = 0;
         work->size = 0;
     }
@@ -560,7 +564,7 @@ void fn_3_C328(void) {
         work = &lbl_3_bss_7ED58;
         fn_1_C1394(work);
         if (work->buffer != 0) {
-            fn_1_46B4(lbl_801A6410, work->buffer, "emb_memcard.c", 340);
+            fn_1_46B4(lbl_801A6410, (void *)work->buffer, "emb_memcard.c", 340);
             work->buffer = 0;
             work->size = 0;
         }
@@ -2193,7 +2197,7 @@ struct CustomizeData {
 void fn_3_F878(void) {
     struct GXLightObj second;
     struct Vec3 first;
-    u32 value;
+    EmbLightColor value;
     f32 scale;
     struct CustomizeData *data;
 
@@ -2205,8 +2209,8 @@ void fn_3_F878(void) {
     fn_80035680(&second, first.x, first.y, first.z);
     fn_80035690(&second, first.x, first.y, first.z);
     fn_80035420(&second, data->value34, 0);
-    value = data->value1bc;
-    fn_800356AC(&second, &value);
+    value = *(EmbLightColor *)&data->value1bc;
+    fn_800356AC(&second, value);
     GXInitLightDistAttn(&second, data->value34, data->value34, 0);
     fn_1_7BB80(&second, 1);
     fn_1_7BD6C(1);

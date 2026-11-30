@@ -112,7 +112,7 @@ extern const f32 lbl_1_rodata_1F8;
 extern const f32 lbl_1_rodata_1FC;
 extern u32 lbl_1_bss_7ADE8[40];
 extern void *lbl_1_data_3310;
-extern void fn_1_DCE60(void *);
+extern void fn_1_DCE60(void *camera, f32 aspect);
 extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_DCED0(void *camera);
@@ -693,7 +693,7 @@ static inline void change_camera(u32 flags, GameCameraEntry *entries) {
     fn_1_86254((s16)new_index)->active = 0;
 }
 #pragma opt_propagation off
-void fn_1_6BC0(u32 lab_unused0, u32 lab_unused1, u32 lab_unused2) {
+void fn_1_6BC0(void) {
     Obj_1_bss_F68_Target *state;
     state = lbl_1_bss_F68;
     if (state == 0) {
@@ -1548,7 +1548,7 @@ s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index) {
 
 /* fzgx:begin fn_1_8298 */
 // Initializes camera entry selections and updates the camera mode from the available entries.
-void fn_1_8298(void) {
+void fn_1_8298(s8 mode) {
     s8 found;
     s8 count;
     s32 i;
@@ -1731,14 +1731,13 @@ typedef struct {
     u32 unk_50;
 } fn_1_857C_CameraState;
 
-void fn_1_857C(void) {
+void fn_1_857C(s8 mode) {
     s16 index;
     s16 result;
 
     (*(fn_1_857C_CameraState * *)&lbl_1_bss_F68)->unk_48 = 0xb;
     lbl_1_data_3310 = lbl_1_bss_7ADE8;
-    fn_1_A6FE8();
-    fn_1_DCE60(lbl_1_data_3310);
+    fn_1_DCE60(lbl_1_data_3310, fn_1_A6FE8());
     fn_1_435C((*(fn_1_857C_CameraState * *)&lbl_1_bss_F68)->unk_50);
     result = fn_1_3F8C((*(char (*)[14])&lbl_1_data_35FC), fn_1_DCED0, lbl_1_data_3310, 0x14);
     {

@@ -87,7 +87,7 @@ extern void fn_1_9A508(void);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
 extern u32 fn_1_9BBE4(void *obj, uptr arg1, u32 arg2, void *mtx);
-extern void fn_1_9D260(void);
+extern u32 fn_1_9D260(void);
 
 void fn_1_153AF8(BgTowWork *work);
 void fn_1_153B24(BgTowWork *work);

@@ -86,7 +86,7 @@ extern u32 fn_1_A8F78(void);
 extern void fn_1_A2D84(u32);
 extern s32 fn_1_14CEB8(u8 *);
 extern u32 fn_1_134AD4(void);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_1380F0(void *);
 extern u32 fn_1_13ABA8(u32);
 extern int fn_1_4F734(FontDrawPacket *);
@@ -1250,7 +1250,7 @@ fn_1_49590((0.300000012f));
 fn_1_495B0(0x80000000U);
 }
 fn_1_4A0D8(base->label);
-fn_1_133DBC((void *)1);
+fn_1_133DBC(1);
 }
 }
 #pragma optimization_level reset

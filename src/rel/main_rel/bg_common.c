@@ -2147,7 +2147,7 @@ extern void fn_1_D3214(void);
 extern u32 fn_1_46C70(char *);
 extern s32 fn_1_45730(char *, void *);
 extern u32 fn_1_45B2C(void *);
-extern u32 fn_1_45B68(void *);
+extern uptr fn_1_45B68(void *);
 extern void fn_1_45850(void *);
 extern uptr fn_1_4630(u32, u32, char *, s32);
 extern int sprintf(char *, const char *, ...);

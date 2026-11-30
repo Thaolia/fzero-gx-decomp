@@ -710,10 +710,17 @@ extern void fn_1_17C8(s8 *, s8 *, StickPoint *, u8 *);
 extern s8 fn_1_1ACC(s8, u8 *, u8 *);
 extern u8 fn_1_3BB0(u32);
 extern void fn_1_3C78(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_3CC4 and fn_1_407C take no argument; this
+ * spelling (and fn_4_894's) keeps MWCC's @N literal numbering */
 extern u32 fn_1_3CC4(u32);
+extern u32 fn_1_407C(u32);
+#else
+extern void fn_1_3CC4(void);
+extern void fn_1_407C(void);
+#endif
 extern void fn_1_3CF0(void *, u32);
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
-extern u32 fn_1_407C(u32);
 extern void fn_1_411A4(u32);
 extern void fn_1_412A0(u32);
 extern void fn_1_41A8(void);
@@ -747,7 +754,14 @@ extern f32 fn_1_4B090(const char *);
 extern int fn_1_4C10(void);
 extern void fn_1_4D0A0(void);
 extern void fn_1_4D274(GXColor *, f32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: by-value calls renumber the TU's @N literal labels */
 extern void fn_1_4D2AC(void *, f32, f32);
+#define FN_1_4D2AC_COLOR(c) (&(c))
+#else
+extern void fn_1_4D2AC(GXColor, f32, f32);
+#define FN_1_4D2AC_COLOR(c) (c)
+#endif
 extern void fn_1_4D494(void);
 extern void fn_1_4D4C8(GXColor, f32, f32);
 extern void fn_1_4DC20(void);
@@ -757,7 +771,7 @@ extern int fn_1_4F734(FontDrawPacket *);
 extern void fn_1_4FD64(void);
 void fn_1_51678(FontDrawPacket* packet, u32 image, s16 x, s16 y, s16 width, s16 height);
 void fn_1_517EC(FontDrawPacket* packet, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
-extern void fn_1_5233C(void);
+extern void fn_1_5233C(void *arg0, void *arg1);
 extern void fn_1_53BD8(void *, f32, f32, f32, f32, f32);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code */
@@ -796,7 +810,15 @@ extern void fn_1_F755C(u8);
 extern u32 fn_1_F7568(void);
 extern s32 fn_1_F7954(void);
 extern void fn_1_F7A20(void);
+/* WARNING: compiler-diff device, not original code: MWCC passes and returns a GXColor through the
+   same registers as these pointers and u32, but the by-value spelling changes option_blink_color. */
+#ifdef __MWERKS__
+typedef u32 OptionBlinkColor;
 extern u32 fn_80007F70(GXColor *, GXColor *, u8, f32);
+#else
+typedef GXColor OptionBlinkColor;
+extern GXColor fn_80007F70(GXColor, GXColor, s32, f32);
+#endif
 extern GXColor fn_800081C8(GXColor, GXColor, f32);
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_80008BEC(void *, int, u32);
@@ -1505,6 +1527,7 @@ void fn_4_800(void) {
 // Initializes both option subsystems in sequence.
 
 void fn_4_894(void) {
+#ifdef __MWERKS__
     u32 first_state;
     u32 second_state;
 
@@ -1514,6 +1537,14 @@ void fn_4_894(void) {
 
     second_state = fn_1_435C(lbl_4_bss_8);
     fn_1_407C(second_state);
+#else
+    fn_1_435C(lbl_4_bss_4);
+    fn_1_407C();
+    fn_1_3CC4();
+
+    fn_1_435C(lbl_4_bss_8);
+    fn_1_407C();
+#endif
 }
 /* fzgx:end fn_4_894 */
 
@@ -3392,8 +3423,12 @@ static inline u32 fn_4_4DF8_get(s32 kind, s32 field) {
     }
 
 /* Blends two colours with the cursor blink timer. */
-static u32 option_blink_color(GXColor from, GXColor to, f32 t) {
+static OptionBlinkColor option_blink_color(GXColor from, GXColor to, f32 t) {
+#ifdef __MWERKS__
     return fn_80007F70(&from, &to, lbl_4_bss_2, t);
+#else
+    return fn_80007F70(from, to, lbl_4_bss_2, t);
+#endif
 }
 
 void fn_4_4DF8(void) {
@@ -3585,7 +3620,7 @@ void fn_4_4DF8(void) {
         {
             static const GXColor from = {0x00, 0xFF, 0xFF, 0x00};
             static const GXColor to = {0x00, 0x80, 0x80, 0x00};
-            *(u32 *)&p.color = option_blink_color(from, to, 1.0f);
+            *(OptionBlinkColor *)&p.color = option_blink_color(from, to, 1.0f);
         }
         if (lbl_4_bss_11A < 4) {
             switch (n) {
@@ -3761,7 +3796,7 @@ void fn_4_4DF8(void) {
         {
             static const GXColor from = {0x00, 0xFF, 0xFF, 0x00};
             static const GXColor to = {0x00, 0x80, 0x80, 0x00};
-            *(u32 *)&p.color = option_blink_color(from, to, 1.0f);
+            *(OptionBlinkColor *)&p.color = option_blink_color(from, to, 1.0f);
         }
         if (lbl_4_bss_11A < 4) {
             switch (n) {
@@ -4948,7 +4983,7 @@ void fn_4_8E38(void) {
             option_draw_yes_no(&lbl_4_bss_291);
             {
                 GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-                fn_1_4D2AC(&white, 0.020000003f, 40.0f);
+                fn_1_4D2AC(FN_1_4D2AC_COLOR(white), 0.020000003f, 40.0f);
             }
         }
         break;
@@ -5018,7 +5053,7 @@ void fn_4_8E38(void) {
             option_draw_yes_no(&lbl_4_bss_291);
             {
                 GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-                fn_1_4D2AC(&white, 0.020000003f, 40.0f);
+                fn_1_4D2AC(FN_1_4D2AC_COLOR(white), 0.020000003f, 40.0f);
             }
             break;
         }
@@ -5125,7 +5160,7 @@ void fn_4_9C14(void) {
         option_draw_card_heading(lbl_4_data_11F4[lbl_801A66B4], 220.0f);
         {
             GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-            fn_1_4D2AC(&white, 0.020000003f, 40.0f);
+            fn_1_4D2AC(FN_1_4D2AC_COLOR(white), 0.020000003f, 40.0f);
         }
         lbl_4_bss_5622--;
         return;
@@ -5158,7 +5193,7 @@ void fn_4_9C14(void) {
                 option_draw_yes_no(&lbl_4_bss_291);
                 {
                     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-                    fn_1_4D2AC(&white, 0.020000003f, 40.0f);
+                    fn_1_4D2AC(FN_1_4D2AC_COLOR(white), 0.020000003f, 40.0f);
                 }
                 return;
             }
@@ -5167,7 +5202,7 @@ void fn_4_9C14(void) {
             option_draw_card_heading(lbl_4_data_F4C[lbl_801A66B4], 220.0f);
             {
                 GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-                fn_1_4D2AC(&white, 0.020000003f, 40.0f);
+                fn_1_4D2AC(FN_1_4D2AC_COLOR(white), 0.020000003f, 40.0f);
             }
             lbl_4_bss_561C--;
             return;
@@ -5205,7 +5240,7 @@ void fn_4_9C14(void) {
             option_draw_yes_no(&lbl_4_bss_291);
             {
                 GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-                fn_1_4D2AC(&white, 0.020000003f, 40.0f);
+                fn_1_4D2AC(FN_1_4D2AC_COLOR(white), 0.020000003f, 40.0f);
             }
         }
         lbl_4_bss_5618 = 0;

@@ -524,7 +524,7 @@ extern void fn_12_120E4(void *module);
 extern void fn_12_121BC(void *module);
 extern void fn_12_12270(void *module);
 extern void fn_12_124A0(void *context);
-extern void fn_12_77F4(void *movie, void *arg1, int *out, const void *scale);
+extern void fn_12_77F4(void *movie, s32 arg1, int *out, const void *scale);
 extern void fn_12_86B8(void *arg0);
 extern void fn_12_873C(void *module);
 extern void fn_12_879C(void *module);

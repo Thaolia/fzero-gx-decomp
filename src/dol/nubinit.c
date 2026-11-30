@@ -10,7 +10,7 @@ typedef union {
 extern void TRK_board_display(const char *);
 extern u32 fn_80089380(void);
 BOOL gTRKBigEndian __attribute__((aligned(8)));
-extern void MWTRACE(u32, ...);
+extern void MWTRACE(int level, char *format, ...);
 extern void usr_put_initialize(void);
 extern s32 TRKInitializeEventQueue(void);
 extern int TRKInitializeMessageBuffers(void);
@@ -60,7 +60,7 @@ int TRKInitializeNub(void)
     }
 
     lab_t0 = 1;
-    MWTRACE(lab_t0, (const char *)"Initialize NUB\n");
+    MWTRACE(lab_t0, "Initialize NUB\n");
 
     if (result.value == 0) {
         usr_put_initialize();

@@ -453,8 +453,8 @@ extern void fn_16_A34(void);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_1_4BB0(void);
 extern void fn_8006CE1C(f32 alpha);
-extern s32 fn_1_45D0();
-extern void fn_1_3CF0(u32, u32);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+extern void fn_1_3CF0(void *, u32);
 extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern uptr fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
@@ -502,8 +502,8 @@ extern uptr lbl_1_bss_71688;
 extern uptr lbl_1_bss_7168C;
 extern u16 lbl_1_bss_968;
 extern u32 lbl_16_bss_14C;
-extern void fn_1_3CC4();
-extern void fn_1_407C(s32 arg_sp0);
+extern void fn_1_3CC4(void);
+extern void fn_1_407C(void);
 extern struct fn_16_B24_lbl_1_bss_6EAD0 lbl_1_bss_6EAD0;
 extern void fn_16_4E90(void);
 extern void fn_1_A1588(void *h, u8 track);
@@ -587,7 +587,7 @@ extern s16 fn_1_12C930(s16 arg0);
 extern u8 *fn_1_12D254(s32 arg0, s32 arg1);
 extern s32 fn_1_465D0(char *path, s32 arg1);
 extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
-extern u32 fn_1_46B44(u32 arg0, u32 arg1);
+extern s32 fn_1_46B44(void (*callback)(void *), void *arg);
 extern s32 fn_1_80CC4(s32 id, s32 mode, s32 suffix, void *arg3);
 extern void fn_1_12AB38(void *arg0);
 extern void fn_1_80270(void *arg0, void *arg1);
@@ -602,7 +602,7 @@ extern s16 fn_16_1A24(void);
 extern void fn_1_8F198(void *, s32, u32, u32);
 extern int fn_1_41488(StringTable *table, const char *value);
 extern void fn_1_933D8(void *, Slot *, u16);
-extern void fn_1_8F62C(void);
+extern void fn_1_8F62C(void *car);
 extern int sprintf(char *s, const char *format, ...);
 extern const f32 lbl_16_rodata_0[22];
 extern void fn_16_18CC(void);
@@ -762,7 +762,7 @@ extern void fn_16_4490(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg
 extern void fn_16_2B68(s16 index);
 extern void fn_1_138120(void* arg0);
 extern u16 fn_1_48690(u32 unused);
-extern void fn_1_133DBC(void* arg0);
+extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern u32 lbl_801A66A0[];
@@ -771,7 +771,7 @@ extern u32 fn_1_870BC(void *, u32, void *, u32, u32, f32);
 extern u32 lbl_1_data_1E5C0;
 extern u32 mathutil_mtxA_rotate_x(u32);
 extern u32 mathutil_mtxA_rotate_y(u32);
-extern void fn_1_F7870(u32 value);
+extern void fn_1_F7870(void *value);
 extern void fn_8006F038(void *, void *, s16);
 extern void fn_80072558(void);
 extern void lbl_8006D758(void);
@@ -788,7 +788,7 @@ extern void fn_16_2560(s16 input);
 extern void fn_16_2EEC(s16 index, s16 x, s16 y);
 extern void fn_16_3BCC(s16 arg0, s16 x, s16 y);
 extern s32 fn_16_69B8(uptr arg0);
-extern void fn_1_8D3F8(void *, void *, void *, void *);
+extern u32 fn_1_8D3F8(void *, void *, void *, void *);
 extern u32 lbl_16_data_83524;
 extern const u32 lbl_16_rodata_AC[];
 extern void fn_1_4966C(f32 value1, f32 value2);
@@ -2736,8 +2736,8 @@ static u8 _prolog__fzgx_pool_gap_82B00[0xF8] = {0};
 static uptr _prolog__fzgx_obj_lbl_16_bss_0;
 static char *bioText[41];
 static char *machineText[41];
-static u32 drawOrdHeap;
-static u32 lightHeap;
+static uptr drawOrdHeap;
+static uptr lightHeap;
 static ProfileSlot slots[2];
 
 #ifdef __MWERKS__
@@ -2862,14 +2862,14 @@ void _prolog(void) {
     machineText[40] = machine40[0][0];
     fn_1_4BB0();
     fn_8006CE1C(0.0f);
-    drawOrdHeap = fn_1_45D0(lbl_801A6410, 0x9BC, "profile.c", 162);
-    lightHeap = fn_1_45D0(lbl_801A6410, 0x9BC, "profile.c", 163);
-    fn_1_3CF0(drawOrdHeap, 0x20);
-    fn_1_3CF0(lightHeap, 0x20);
+    drawOrdHeap = (uptr)fn_1_45D0(lbl_801A6410, 0x9BC, "profile.c", 162);
+    lightHeap = (uptr)fn_1_45D0(lbl_801A6410, 0x9BC, "profile.c", 163);
+    fn_1_3CF0((void *)drawOrdHeap, 0x20);
+    fn_1_3CF0((void *)lightHeap, 0x20);
     fn_1_435C(drawOrdHeap);
     fn_1_435C(lightHeap);
     fn_1_3F8C("DrawOrdSys", (void *)fn_1_545B8, 0, 14);
-    _prolog__fzgx_obj_lbl_16_bss_0 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "profile.c", 171);
+    _prolog__fzgx_obj_lbl_16_bss_0 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "profile.c", 171);
     fn_1_7BA48((u8 *)_prolog__fzgx_obj_lbl_16_bss_0);
     fn_1_435C(lightHeap);
     fn_1_3F8C("LightMain", (void *)fn_1_7BAF8, (void *)_prolog__fzgx_obj_lbl_16_bss_0, 2);
@@ -3047,9 +3047,11 @@ void fn_16_96C(u32 arg0) {
 /* --- rel/profile/fn_16_9EC.c --- */
 
 void fn_16_9EC(void) {
-    fn_1_407C(fn_1_435C(lbl_16_bss_14C));
+    fn_1_435C(lbl_16_bss_14C);
+    fn_1_407C();
     fn_1_3CC4();
-    fn_1_407C(fn_1_435C(lbl_16_bss_150));
+    fn_1_435C(lbl_16_bss_150);
+    fn_1_407C();
 }
 /* fzgx:end fn_16_9EC */
 
@@ -20200,7 +20202,7 @@ void fn_16_1038(void) {
         state4.p = (struct fn_16_1038_State *)((u8 *)state4.p + sizeof(struct Sub));
     }
     state6.p->busy = 1;
-    state5.p->cursor = fn_1_46B44(lbl_1_bss_8B614.arg64, lbl_1_bss_8B614.arg68);
+    state5.p->cursor = fn_1_46B44((void (*)(void *))(uptr)lbl_1_bss_8B614.arg64, (void *)(uptr)lbl_1_bss_8B614.arg68);
 
     fn_1_435C(fn_16_1038__lbl_16_bss_150__fzgx_offset_0);
     fn_1_4A00(1, 15, (void *)fn_16_1038__lbl_16_bss_150__fzgx_offset_0);
@@ -39006,7 +39008,7 @@ void fn_16_4E90(void) {
     packet.scale_y = 2.0f / fn_1_486C4(packet.image);
     packet.alpha = 0.6f;
     fn_1_4F734(&packet);
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
     fn_1_13ABA8(0x28000000);
     packet = lbl_1_rodata_26F8;
@@ -39140,7 +39142,7 @@ s32 fn_16_5F18(uptr arg0) {
 
     fn_8006F038((void *)(arg0 + 16), (void *)(arg0 + 28), 0);
     lbl_8006DCDC();
-    fn_1_F7870( (uptr)(void *)(&lbl_1_data_1E5C0));
+    fn_1_F7870(&lbl_1_data_1E5C0);
     lbl_8006D758();
     mathutil_mtxA_rotate_x((s32)(182.04444885253906f * (f32)*(s16 *)(arg0 + 40)));
     mathutil_mtxA_rotate_y((s32)(182.04444885253906f * (lbl_801A66A0[0] % 360)));
@@ -39165,7 +39167,7 @@ s32 fn_16_607C(uptr arg0) {
 
     fn_8006F038((void *)(arg0 + 52), (void *)(arg0 + 64), 0);
     lbl_8006DCDC();
-    fn_1_F7870( (uptr)(void *)(&lbl_1_data_1E5C0));
+    fn_1_F7870(&lbl_1_data_1E5C0);
     loc_8 = lbl_16_rodata_1DC;
     lbl_8006D7DC(&loc_8);
     lbl_8006DB74((void *)((*((struct fn_16_607C_lbl_801A6D00 *)&lbl_801A6D00)).unk_0 + 96));
@@ -39624,7 +39626,7 @@ void fn_16_6508(void) {
     pkt.flags = 10;
     fn_1_8D3F8( (void *)(ProfileCar *)((((ProfileCar *)&lbl_16_bss_154))), (void *)(FontDrawPacket *)(&pkt), (void *)(s32 (*)(u32))(fn_16_5F18), (void *)(fn_16_6508_ProfileState *)(state));
     fn_16_61D4();
-    fn_1_133DBC(NULL);
+    fn_1_133DBC(0);
     fn_16_2560(state->unk_c);
     fn_1_49410();
     fn_1_495B0(0x80000000);
@@ -39877,7 +39879,7 @@ s32 fn_16_69B8(uptr arg0) {
     loc_8.y = (-fn_16_6834(*(s16 *)(arg0 + 12)));
     fn_8006F038((void *)(arg0 + 16), (void *)(arg0 + 28), 0);
     lbl_8006DCDC();
-    fn_1_F7870((uptr)&lbl_1_data_1E5C0);
+    fn_1_F7870(&lbl_1_data_1E5C0);
     lbl_8006D758();
     mathutil_mtxA_rotate_x((s32)(182.04444885253906f * (s32)*(s16 *)(arg0 + 40)));
     mathutil_mtxA_rotate_y((s32)(182.04444885253906f * (s32)*(s16 *)(arg0 + 42)));

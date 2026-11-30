@@ -4,12 +4,12 @@
 extern s16 lbl_1_bss_96A;
 extern u16 lbl_1_bss_9F8[];
 extern s32 lbl_801A66B4;
-extern u32 fn_1_3EB78(u32, u32, u32, u32);
-extern u32 fn_1_3ED8C(u32, u32, u32, u32, u32, u32, u32);
+extern void fn_1_3EB78(u8, u8 *, u8 *, u32 *);
+extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
 extern void fn_1_3EF08(u8);
 extern void fn_1_3EF8C(u8);
-extern void fn_1_3EFF0(u32, u8);
-extern void fn_1_3F02C(u32);
+extern void fn_1_3EFF0(void (*)(void *), u8);
+extern void fn_1_3F02C(void (*)(void *));
 extern char lbl_8_data_A0C4[];
 extern char lbl_8_data_A174[];
 extern char lbl_8_data_A178[];
@@ -138,8 +138,8 @@ extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495A0(f32);
 extern void fn_1_4D0A0(void);
-extern void fn_1_5233C(void);
-extern void fn_1_49738(u32);
+extern void fn_1_5233C(void *arg0, void *arg1);
+extern void fn_1_49738(void *);
 extern void fn_1_49748(f32);
 extern void fn_1_4A0D8(const char *);
 extern void fn_1_4D0D4(fn_8_D034_Color8 *, f32);
@@ -174,8 +174,8 @@ void fn_8_D034(void) {
         lab_t1 = 3;
         fn_1_3ED8C(0, lab_t1, 1, (*(struct fn_8_D034_lbl_8_data_A0C0 *)&lbl_8_data_A0C0).unk_0, 10, 10, 0);
         fn_1_3EB78(0, 0, 0, 0);
-        fn_1_3EFF0((uptr)fn_8_CF94, 1);
-        fn_1_3F02C((uptr)fn_8_D020);
+        fn_1_3EFF0((void (*)(void *))fn_8_CF94, 1);
+        fn_1_3F02C((void (*)(void *))fn_8_D020);
         fn_1_3EF08(0);
         fn_1_14A1AC(lbl_1_bss_8E51D.unk_0);
         fn_1_14BC40();
@@ -217,7 +217,7 @@ void fn_8_D034(void) {
         }
         fn_1_495A0(alpha);
         fn_1_4D0A0();
-        fn_1_49738((uptr)fn_1_5233C);
+        fn_1_49738(fn_1_5233C);
         fn_1_49748(5.0f);
         fn_1_4A0D8((*((lbl_801A66B4) + msgs.msg)));
         {

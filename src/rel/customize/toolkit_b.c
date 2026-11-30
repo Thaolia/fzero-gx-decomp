@@ -868,7 +868,7 @@ extern void fn_1_4962C(void);
 extern void fn_1_49514(u32 *);
 extern int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
 extern s16 fn_1_14EF40(s16 arg0, s16 arg1, s16 arg2);
-extern void fn_1_14F6F8(s16, s16, s16, char *);
+extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_1_136714(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, void* arg7);
 extern void fn_1_51914(const FontDrawPacket *src);
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
@@ -890,13 +890,13 @@ extern void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2);
 extern void lbl_8006DCDC(void);
 extern void lbl_8006DCA4(void);
 extern void lbl_8006E0B4(f32, f32, f32);
-extern void fn_1_F7870(u32 value);
+extern void fn_1_F7870(void *value);
 extern void mathutil_mtxA_rotate_x(s32);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void fn_3_1F81C(void);
 extern void fn_1_55FF0(f32 scale);
 extern s16 fn_1_14F118(s16 value, s16 kind);
-extern void fn_1_14DE80(void *parts, void *out1, void *out0, s16 index, f32 alpha);
+extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha);
 extern void fn_1_14E054(void *parts, void *color, s16 index, f32 alpha);
 extern void fn_1_14E198(void *parts, void *color, s16 index, f32 alpha);
 extern const f32 lbl_3_rodata_990[297];
@@ -934,8 +934,8 @@ extern s32 fn_3_837C(s16 arg0);
 extern void fn_3_23A1C(s16 arg0,u32 arg1,u32 arg2,s16 arg3,s32 arg4);
 extern void fn_3_26A34(s16 x, s16 y, s16 z);
 extern void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha);
-extern void fn_1_133DBC(void* arg0);
-extern void fn_1_8D1EC(void *, s32 (*)(u32), void *);
+extern void fn_1_133DBC(s32 arg0);
+extern void fn_1_8D1EC(void *, void *, void *);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern void fn_1_138120(void* arg0);
@@ -2013,7 +2013,7 @@ s32 fn_3_1EC2C(void) {
     light.unk_C = a - b;
     light.unk_10 = a + b;
     light.unk_14 = src->unk_14;
-    fn_1_F7870((uptr)&light);
+    fn_1_F7870(&light);
 
     lbl_8006DCA4();
     lbl_8006E0B4(0.0f, -0.5f, 0.0f);
@@ -2026,8 +2026,8 @@ s32 fn_3_1EC2C(void) {
     fn_1_55FF0(lbl_3_bss_18 / 10.0f);
 
     {
-    u32 out1 = 0;
-    u32 out0 = 0;
+    void *out1 = 0;
+    void *out0 = 0;
     fn_3_1EC2C_Vec3 color = {0.0f, 0.0f, 0.0f};
     s16 kind = entry->unk_2;
     switch (kind) {
@@ -2236,7 +2236,7 @@ s32 fn_3_1EFE4(void) {
     loc_20.unk_C = v9;
     loc_20.unk_10 = v10;
     loc_20.unk_14 = p_lbl_1_data_1E5C0->unk_14;
-    fn_1_F7870((uptr)&loc_20);
+    fn_1_F7870(&loc_20);
     lbl_8006DCA4();
     v17 = 0.0f;
     lbl_8006E0B4(v17, -0.5f, v17);
@@ -2501,7 +2501,7 @@ int fn_3_1F958(void) {
  v10=v7-v8;v11=v7+v8;
  loc_28=*p_lbl_1_data_1E5C0;
  loc_28.unk_C=v10;loc_28.unk_10=v11;loc_28.unk_14=p_lbl_1_data_1E5C0->unk_14;
- fn_1_F7870((uptr)&loc_28);
+ fn_1_F7870(&loc_28);
  lbl_8006DCA4();
  v18=0.0f;
  lbl_8006E0B4(v18,-0.5f,v18);
@@ -2730,7 +2730,7 @@ s32 fn_3_1FF7C(void) {
     cam.pos.x = x - y;
     cam.pos.y = x + y;
     cam.pos.z = src->pos.z;
-    fn_1_F7870((uptr)&cam);
+    fn_1_F7870(&cam);
 
     lbl_8006DCA4();
     lbl_8006E0B4(0.0f, -0.5f, 0.0f);
@@ -2926,7 +2926,7 @@ loc_20=*p_lbl_1_data_1E5C0;
 loc_20.unk_C=v2-v3;
 loc_20.unk_10=v2+v3;
 loc_20.unk_14=p_lbl_1_data_1E5C0->unk_14;
-fn_1_F7870( (uptr)(&loc_20));
+fn_1_F7870(&loc_20);
 for(v13=0;v13<7;v13++) {
 f32 row;
 f32 index=v13;
@@ -3139,7 +3139,7 @@ loc_20=*p_lbl_1_data_1E5C0;
 loc_20.unk_C=v2-v3;
 loc_20.unk_10=v2+v3;
 loc_20.unk_14=p_lbl_1_data_1E5C0->unk_14;
-fn_1_F7870( (uptr)(&loc_20));
+fn_1_F7870(&loc_20);
 for(v13=0;v13<7;v13++) {
 f32 index=v13;
 f32 spacing=3.5999999046325684f;
@@ -3306,7 +3306,7 @@ s32 fn_3_20B3C(s16 *arg0) {
     cam.unk_C.x = x - y;
     cam.unk_C.y = x + y;
     cam.unk_C.z = src->unk_C.z;
-    fn_1_F7870((uptr)&cam);
+    fn_1_F7870(&cam);
 
     r = 5.211764812469482f;
     for (i = 0; i < 4; i++) {
@@ -4559,7 +4559,7 @@ void fn_3_23524(void) {
     f32 scale;
     f32 t;
     f32 *pool = (f32 *)&lbl_3_rodata_768;
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     lbl_3_bss_241E0.unk_38 = 0;
     lbl_3_bss_241E0.unk_58 = 0;
     lbl_3_bss_241E0.unk_0 = F(0x1d0);
@@ -5628,7 +5628,7 @@ extern s16 lbl_3_bss_7EBAC;
 extern s16 lbl_3_bss_7EBB0[41];
 extern s16 lbl_3_bss_7EC02;
 
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32);
 extern int fn_3_1F958(void);
 extern void fn_3_24138(u32, u32, u32);
 extern void fn_3_7A08(s16 *, s16 *, int);
@@ -5663,7 +5663,7 @@ void fn_3_255DC(void) {
         s16 i;
         s16 cat;
 
-        fn_1_133DBC((void *)1);
+        fn_1_133DBC(1);
         lbl_3_bss_241E0.unk_38 = 0;
         lbl_3_bss_241E0.unk_58 = 0;
         lbl_3_bss_241E0.unk_0 = 147.0f;
@@ -5729,7 +5729,7 @@ void fn_3_255DC(void) {
         lbl_3_bss_A2460.unk_0 = 320.0f - lbl_3_bss_A2460.unk_4 / 2.0f;
         lbl_3_bss_A2460.unk_6 = 201;
         lbl_3_bss_A2460.unk_2 = (216.0f - lbl_3_bss_A2460.unk_6 / 2.0f) * heightScale;
-        fn_1_133DBC((void *)1);
+        fn_1_133DBC(1);
         if (!((lbl_3_bss_F0.unk_24 & 0x80000000) && (lbl_3_bss_F0.unk_24 & 0x01000000))) {
             packet = *(fn_3_255DC_Packet *)&lbl_1_rodata_26F8;
             packet.image = 0x890D;
@@ -6344,7 +6344,7 @@ u32 color3;
 state = &lbl_3_bss_F0;
 mode = state->unk_A;
 pool = ((fn_3_273F4_Pool *)&lbl_3_rodata_768);
-fn_1_133DBC((void *)1);
+fn_1_133DBC(1);
 x = pool->unk_514;
 y = pool->unk_1D0;
 w = lbl_3_bss_241E0.unk_20;
@@ -7344,7 +7344,7 @@ void fn_3_286BC(void) {
     lbl_3_bss_241E0.unk_48 = 1.3333333730697632f;
     fn_1_8D3F8(&lbl_3_bss_241E0, &packet1, fn_3_20374, &loc_1C);
     }
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
     fn_1_13ABA8(0x28000000);
     packet2 = (*(struct fn_3_286BC_Copy88 *)&lbl_1_rodata_26F8);
@@ -7660,7 +7660,7 @@ extern void fn_3_2406C(void);
 struct fn_3_20748_Arg0;
 extern s32 fn_3_20748(struct fn_3_20748_Arg0 *arg0);
 extern u32 fn_1_8D3F8(void *, void *, void *, void *);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern uptr fn_3_2B750(s16, s16);
@@ -7761,7 +7761,7 @@ void fn_3_29508(void) {
     lbl_3_bss_241E0.unk_48 = 1.3333333730697632f;
     fn_1_8D3F8(&lbl_3_bss_241E0, &packet1, fn_3_20748, &loc_14);
     }
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
     fn_1_13ABA8(0x28100000);
     fn_1_138120((void *)fn_3_2B750(0x2A, lbl_3_bss_F0.unk_A));
@@ -7944,7 +7944,7 @@ void fn_3_29C94(void) {
     s16 idx;
     FontDrawPacket pkt;
 
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     lbl_3_bss_241E0.unk_38 = 0;
     lbl_3_bss_241E0.unk_58 = 0;
     lbl_3_bss_241E0.unk_0 = 0.0f;
@@ -8376,7 +8376,7 @@ void fn_3_2AAF4(void) {
         }
         v9++;
     }
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
     fn_1_13ABA8(0x28000000);
 }
@@ -8807,7 +8807,7 @@ void fn_3_2B268(void) {
     f32 center;
     f32 fade;
     f32 time;
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     lbl_3_bss_241E0.unk_38 = 0;
     lbl_3_bss_241E0.unk_58 = 0;
     lbl_3_bss_241E0.unk_0 = 0.0f;
@@ -9217,7 +9217,7 @@ void fn_3_2BFB4(void) {
 
     p_lbl_3_data_3D50 = (struct fn_3_2BFB4_lbl_3_data_3D50 *)&(*((struct fn_3_2BFB4_lbl_3_data_3D50 *)&lbl_3_data_3D50));
     p_lbl_3_rodata_768 = (struct fn_3_2BFB4_lbl_3_rodata_768 *)&(*((struct fn_3_2BFB4_lbl_3_rodata_768 *)&lbl_3_rodata_768));
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
     fn_1_13ABA8(0);
     loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
@@ -9308,7 +9308,7 @@ extern void fn_1_13ABA8(u32 arg0);
 extern u32 fn_3_2B778(s16, u32, u32, u32, u32);
 #endif
 extern uptr lbl_1_rodata_26F8;
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32);
 extern void fn_1_138120(void *);
 
 void fn_3_2C164(void) {
@@ -9334,7 +9334,7 @@ void fn_3_2C164(void) {
     }
     v0 = fzgx_loop_v0_1245;
 }
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
     fn_1_13ABA8(0x28000000);
     loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
@@ -9648,7 +9648,7 @@ void fn_3_2C290(fn_3_2C290_Arg *arg0) {
     light.x = a - b;
     light.y = a + b;
     light.z = (*(fn_3_2C290_Light *)&lbl_1_data_1E5C0).z;
-    fn_1_F7870((uptr)&light);
+    fn_1_F7870(&light);
 }
 
     fn_3_2C290_place(&pos);

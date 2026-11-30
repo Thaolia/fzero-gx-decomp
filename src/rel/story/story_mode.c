@@ -199,7 +199,7 @@ extern Struct38460 lbl_1_bss_38460;
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32);
 extern void fn_1_1380F0(const char *);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32 arg0);
 extern void fn_8006F038(Vec *, Vec *, s16);
 extern void lbl_8006DCDC(void);
 extern void fn_80074D08(u32);
@@ -238,7 +238,7 @@ extern void fn_1_4966C(f32, f32);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_49738(void *);
 extern void fn_1_49748(f32);
-extern void fn_1_5233C(void);
+extern void fn_1_5233C(void *arg0, void *arg1);
 extern void fn_1_4AF64(const char *, ...);
 extern void fn_1_4CF3C(const char *, f32, ...);
 extern void fn_1_50A90(FontDrawPacket *, u32, u32, u32, u32);
@@ -253,9 +253,9 @@ extern void fn_80006E10(const char *);
 extern void strcpy(char *, const char *);
 extern void fn_8006CE1C(f32);
 extern f32 lbl_8006D188(s32);
-extern void fn_1_12F28C(u32, u8 *, s32, const char *);
-extern void fn_1_12F30C(void *, u8 *);
-extern u32 fn_1_12F10C(u32);
+extern void fn_1_12F28C(void *, s32 *, s32, u8 *);
+extern void fn_1_12F30C(void *, s32 *);
+extern void fn_1_12F10C(void *);
 extern char *fn_1_12D254(s16, u32);
 extern u32 fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(int, void *, const char *, int);
@@ -273,10 +273,10 @@ extern s32 fn_1_4C10(void);
 extern void fn_1_4E060(void);
 extern void fn_1_5370(s32, s32);
 extern u32 fn_1_5948(u32);
-extern u32 fn_1_627C(u32);
+extern void fn_1_627C(s32 index);
 extern sptr fn_1_3F8C(const char *, void *, void *, s32);
 extern void fn_1_3EF8C(s32);
-extern void fn_1_3EFF0(void *, s32);
+extern void fn_1_3EFF0(void (*)(void *), u8);
 extern s32 fn_1_3F038(void);
 extern s16 fn_1_3F0C8(void);
 extern StoryClock *fn_1_3F0D8(u8, u8 *, f32 *);
@@ -289,16 +289,16 @@ extern void fn_1_451E4(void);
 extern void fn_1_465D0(const char *, s32);
 extern s32 fn_1_467F4(void);
 extern void fn_1_46A60(void);
-extern void fn_1_46B44(void *, u32 *);
-extern void fn_1_46BA0(u32, u32);
-extern void fn_1_46BFC(void);
+extern s32 fn_1_46B44(void (*)(void *), void *);
+extern s32 fn_1_46BA0(void *, u32);
+extern s32 fn_1_46BFC(void);
 extern void fn_1_4706C(void);
 extern void fn_1_47E54(u32);
 extern void fn_1_47F74(u32);
 extern void fn_1_48140(u32);
 extern s32 fn_1_13018(void);
-extern void fn_1_7BA48(void);
-extern void fn_1_7BAF8(void);
+extern void fn_1_7BA48(u8 *buf);
+extern void fn_1_7BAF8(u8 *buf);
 extern uptr fn_1_7BA08(s32, s32, s32);
 extern void fn_1_7FD7C(void *);
 extern s32 fn_1_8623C(void);
@@ -4129,7 +4129,7 @@ void _prolog(void) {
         lbl_1_bss_96A = 0x86;
     }
     lbl_7_bss_0 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "story_mode.c", 390);
-    fn_1_7BA48();
+    fn_1_7BA48((u8 *)lbl_7_bss_0);
     fn_1_3F8C("LightMain", fn_1_7BAF8, (void *)lbl_7_bss_0, 2);
     lbl_1_bss_7167C = fn_7_244;
     lbl_1_bss_71680 = fn_7_25C;
@@ -4277,7 +4277,7 @@ void fn_7_520(void) {
             u32 size = fn_800090A4(lbl_801A6410) - 0x10000;
 
             lbl_7_data_12E74 = fn_1_45D0(lbl_801A6410, size, "story_mode.c", 607);
-            fn_1_46BA0(lbl_7_data_12E74, size);
+            fn_1_46BA0((void *)(uptr)lbl_7_data_12E74, size);
         }
         fn_1_47E54(0xBA);
         fn_1_47E54(0x9A);
@@ -4286,7 +4286,7 @@ void fn_7_520(void) {
         fn_1_41104(6);
         if (lbl_7_data_12E74 != -1) {
             fn_1_46BFC();
-            fn_1_46B44(fn_7_4094, (u32 *)&lbl_7_data_12E74);
+            fn_1_46B44((void (*)(void *))fn_7_4094, (void *)&lbl_7_data_12E74);
         }
         fn_80008E84(heap);
     }
@@ -4548,7 +4548,7 @@ void fn_7_FB4(void) {
     fn_1_47F74(lbl_7_data_13A14[index]);
     fn_1_465D0("vehicle/vehicle_sel.arc.lz", 1);
     fn_1_411A4(1);
-    fn_1_12F28C(lbl_7_bss_1C, lbl_7_bss_44, 7, (const char *)&lbl_7_bss_14->course);
+    fn_1_12F28C((void *)lbl_7_bss_1C, (s32 *)lbl_7_bss_44, 7, (u8 *)&lbl_7_bss_14->course);
     fn_1_4A00(1, 0x1E, (void *)lbl_7_bss_1C);
     arg.unk_2 = lbl_7_bss_10->unk_4;
     arg.unk_4 = 2;
@@ -4621,7 +4621,7 @@ void fn_7_12FC(void) {
     u32 index;
 
     fn_7_4050();
-    fn_1_12F30C((void *)lbl_7_bss_1C, lbl_7_bss_44);
+    fn_1_12F30C((void *)lbl_7_bss_1C, (s32 *)lbl_7_bss_44);
     fn_1_412A0(1);
     n = lbl_7_bss_14->course - 0x24;
     index = n < 0 ? 0 : (n > 9 ? 9 : n);
@@ -4676,7 +4676,7 @@ void fn_7_1400(void) {
     lbl_7_bss_14 = &lbl_7_rodata_0[lbl_7_bss_10->chapter];
     lbl_1_data_414 |= 0x8000 >> lbl_7_bss_10->chapter;
     fn_1_3EF8C(5);
-    fn_1_3EFF0(fn_7_2114, 1);
+    fn_1_3EFF0((void (*)(void *))fn_7_2114, 1);
     lbl_7_bss_24 = 0;
     lbl_7_bss_48.unk_248 = lbl_7_bss_10->difficulty;
     fn_7_4108(&lbl_7_bss_48, lbl_7_bss_14->triggers[0], NULL);
@@ -5199,7 +5199,7 @@ void fn_7_2538(void) {
     pkt1.z = 90.0f;
     pkt1.flags = 10;
     fn_1_4F734(&pkt1);
-    fn_1_133DBC(NULL);
+    fn_1_133DBC(0);
     {
         Vec eye = {0.0f, 0.0f, -8.5f};
         Vec at = {0.0f, 0.0f, 0.0f};

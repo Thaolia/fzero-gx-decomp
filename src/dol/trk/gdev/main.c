@@ -23,7 +23,7 @@ extern s32 fn_8008F45C(void *, s32);
 extern s32 fn_8008F6BC(void *buf, s32 value);
 extern s32 fn_8008F748(void);
 extern u32 fn_8008F7E4(void);
-extern u32 fn_8008F838(u32, u32);
+extern void fn_8008F838(u8 **, void *);
 
 s32 lbl_801A6E10 __attribute__((aligned(16)));
 extern u8 lbl_801A5E78[0x500];
@@ -138,7 +138,7 @@ int gdev_cc_shutdown(void) {
 
 s32 gdev_cc_initialize(u32 arg0, u32 arg1) {
     MWTRACE(1, "CALLING EXI2_Init\n");
-    fn_8008F838(arg0, arg1);
+    fn_8008F838((u8 **)arg0, (void *)arg1);
     MWTRACE(1, "DONE CALLING EXI2_Init\n");
     fn_8008E324(&lbl_801A6378, (uptr)lbl_801A5E78, 1280);
     return 0;

@@ -206,7 +206,7 @@ extern void mathutil_mtxA_rotate_z(s32);
 extern s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2);
 extern void fn_80072558(void);
 extern void fn_1_55FF0(f32 scale);
-extern void fn_1_553C4(void *value, void *arg);
+extern void fn_1_553C4(void *value, s32 index);
 extern void fn_1_556B8(void *value);
 extern void lbl_8006E15C(f32, f32, f32);
 extern void lbl_8006E14C(f32);
@@ -768,7 +768,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
                     return;
                 }
                 if ((FLAGS & 0x1000000ULL) != 0) {
-                    fn_1_553C4(*(void **)arg0, (void *)1);
+                    fn_1_553C4(*(void **)arg0, 1);
                 } else {
                     fn_1_556B8(*(void **)arg0);
                 }

@@ -1472,7 +1472,7 @@ typedef struct fn_12_26734_MovieModule {
 
 
 #pragma opt_dead_assignments off
-int fn_12_26734(fn_12_26734_MovieModule *module, int index, int value, int arg3, int arg4) {
+int fn_12_26734(fn_12_26734_MovieModule *module, int index, void *value, int arg3, int arg4) {
     MovieTable *table;
     int *entry;
 
@@ -1488,7 +1488,7 @@ int fn_12_26734(fn_12_26734_MovieModule *module, int index, int value, int arg3,
     table->arg3 = arg3;
     table->arg4 = arg4;
     entry = (int *)table + index;
-    entry[-0xaf] = value;
+    entry[-0xaf] = (int)(uptr)value;
     return 0;
 }
 #pragma opt_dead_assignments reset

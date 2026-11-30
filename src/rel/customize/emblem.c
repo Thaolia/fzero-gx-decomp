@@ -80,7 +80,7 @@ extern s32 fn_1_B8EDC(u32);
 extern void fn_1_1317C4(void);
 extern s32 fn_1_1318B8(void);
 extern s32 fn_1_1318D4(void);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_134AD4(void);
 extern u32 fn_1_13ABA8(u32);
 extern s32 fn_1_45730(void *, void *);
@@ -361,7 +361,7 @@ void fn_3_137AC(void) {
     s32 c;
     s32 n;
 
-    fn_1_133DBC((void *)1);
+    fn_1_133DBC(1);
     fn_1_134AD4();
 
     if (__rlwnm(lbl_3_bss_A17A0.flags, 7, 31, 31)) {

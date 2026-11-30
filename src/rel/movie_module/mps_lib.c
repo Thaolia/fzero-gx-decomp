@@ -227,11 +227,11 @@ MovieEntry *fn_12_6B28(void) {
 /* fzgx:begin fn_12_6C78 */
 /* --- rel/movie_module/fn_12_6C78.c --- */
 
-s32 fn_12_6C78(u32 arg0) {
+s32 fn_12_6C78(void *arg0) {
     uptr v0;
     u32 v1;
-    lbl_12_bss_4DB0 = arg0;
-    v0 = arg0;
+    lbl_12_bss_4DB0 = (uptr)arg0;
+    v0 = (uptr)arg0;
     if (arg0 == 0) {
     v0 = -1;
     return v0;

@@ -194,7 +194,7 @@ typedef Sig_fn_800081C8_Color Color;
 
 extern Color fn_800081C8(Color, Color, f32);
 extern void fn_1_49514(Color);
-extern u32 fn_1_4D4C8(Color, f32, f32);
+extern void fn_1_4D4C8(Color, f32, f32);
 extern void fn_1_49528(Color);
 
 /*

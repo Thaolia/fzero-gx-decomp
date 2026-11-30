@@ -65,7 +65,7 @@ static inline void fn_12_2FE60_shift(Sig_fn_12_2FE60_State *state, s32 amount, s
     }
 }
 
-void fn_12_2FE60(Sig_fn_12_2FE60_State *state, Sig_fn_12_2FE60_Int64Pair *arg1, Sig_fn_12_2FE60_Int64Pair *arg2, Sig_fn_12_2FE60_Int64Pair *arg3, f32 arg4) {
+void fn_12_2FE60(Sig_fn_12_2FE60_State *state, Sig_fn_12_2FE60_Int64Pair *arg1, Sig_fn_12_2FE60_Int64Pair *arg2, Sig_fn_12_2FE60_Int64Pair *arg3) {
     char buffer[256];
     s64 out;
     s32 rounded;

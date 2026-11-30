@@ -109,7 +109,7 @@ extern void fn_3_BA0(void);
 extern void fn_3_1308C(uptr *, u32, u32);
 extern void fn_3_11F60(u32, u32);
 extern void fn_1_A0680(void);
-extern void fn_1_3CF0(u32, u32);
+extern void fn_1_3CF0(void *, u32);
 extern void fn_1_5124(u32, u32);
 extern void fn_80074CF4(f32, f32, f32);
 extern void OSReport(const char *format, ...);
@@ -118,10 +118,10 @@ extern u16 fn_1_A5DB0(void);
 extern u16 fn_1_A5D88(void);
 extern void fn_1_411A4(u32);
 extern uptr fn_1_7BA08(u16, u16, u16);
-extern void fn_1_7BA48(u32);
+extern void fn_1_7BA48(u8 *buf);
 extern s32 fn_1_465D0(const char *, s32);
 extern void fn_1_545B8(void);
-extern void fn_1_7BAF8(void);
+extern void fn_1_7BAF8(u8 *buf);
 extern u32 lbl_801A66C8[];
 extern void fn_3_11FA0(void);
 extern void fn_3_130A8(void);
@@ -457,8 +457,8 @@ void _prolog(void) {
     fn_1_A0680();
     _prolog__fzgx_obj_lbl_3_bss_2084C = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BA);
     _prolog__fzgx_obj_lbl_3_bss_20850 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BB);
-    fn_1_3CF0(_prolog__fzgx_obj_lbl_3_bss_2084C, 0x20);
-    fn_1_3CF0(_prolog__fzgx_obj_lbl_3_bss_20850, 0x20);
+    fn_1_3CF0((void *)_prolog__fzgx_obj_lbl_3_bss_2084C, 0x20);
+    fn_1_3CF0((void *)_prolog__fzgx_obj_lbl_3_bss_20850, 0x20);
     lbl_1_bss_970.unk_0 = 0;
     lbl_1_bss_970.unk_4 = 0;
     fn_1_435C(_prolog__fzgx_obj_lbl_3_bss_2084C);
@@ -495,7 +495,7 @@ void _prolog(void) {
     fn_1_411A4(1);
     fn_1_411A4(3);
     _prolog__lbl_3_bss_C__fzgx_offset_4 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], fn_1_7BA08(0x20, 0x20, 0x40), _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x40F);
-    fn_1_7BA48(_prolog__lbl_3_bss_C__fzgx_offset_4);
+    fn_1_7BA48((u8 *)_prolog__lbl_3_bss_C__fzgx_offset_4);
     fn_1_435C(_prolog__fzgx_obj_lbl_3_bss_20850);
     fn_1_3F8C(_prolog__lbl_3_data_11DC__fzgx_offset_30, fn_1_7BAF8, (void *)_prolog__lbl_3_bss_C__fzgx_offset_4, 2);
     rot = _prolog__fzgx_pool_init_rot;
@@ -950,7 +950,7 @@ extern s16 lbl_1_bss_968;
 extern u32 lbl_1_bss_6EAB4;
 extern u32 lbl_3_bss_2084C;
 extern uptr fn_1_435C(uptr);
-extern void fn_1_407C();
+extern void fn_1_407C(void);
 extern void fn_1_3CC4(void);
 extern void camera_update(void);
 extern CustomizeScene lbl_3_data_1230[21];
@@ -1148,7 +1148,7 @@ extern void fn_1_4D494(void);
 extern void fn_1_49514(fn_3_E64_Color);
 extern void fn_1_49528(fn_3_E64_Color);
 extern void fn_1_4954C(f32);
-extern u32 fn_1_4D4C8(fn_3_E64_Color, f32, f32);
+extern void fn_1_4D4C8(fn_3_E64_Color, f32, f32);
 
 /* Retail literal pool (lbl_3_rodata_0 onward), primed in first-use order. */
 
@@ -1352,7 +1352,7 @@ extern void fn_1_496FC(f32, f32);
 extern void fn_1_4D494(void);
 extern void fn_1_49514(fn_3_10A4_Color c);
 extern void fn_1_4AE0C(const char *, ...);
-extern u32 fn_1_4D4C8(fn_3_10A4_Color c, f32, f32);
+extern void fn_1_4D4C8(fn_3_10A4_Color c, f32, f32);
 extern void fn_1_49528(fn_3_10A4_Color c);
 
 void fn_3_10A4(u8 *arg0) {

@@ -724,7 +724,7 @@ extern u8 fn_1_D66B8(u8);
 extern void fn_1_151BDC(void *);
 extern void fn_1_14E2DC(void *, s16, f32);
 extern Sig_fn_1_FCFA4_CasObj *fn_1_13F8B0(u8);
-extern Sig_fn_1_FCFA4_CasObj *fn_1_7F428(u32);
+extern void *fn_1_7F428(u32 arg0);
 extern void fn_1_FCFA4(Sig_fn_1_FCFA4_CasObj *);
 extern void fn_1_FD27C(Sig_fn_1_FCFA4_CasObj *, Sig_fn_1_FCFA4_CasEntry *);
 extern void fn_1_FDD7C(Sig_fn_1_FCFA4_CasObj *, Sig_fn_1_FCFA4_CasEntry *);
@@ -744,7 +744,7 @@ static inline void fn_1_131C08_update(u32 index, s32 active)
     }
 }
 
-s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0, f32 arg1)
+s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
 {
     Obj_1_bss_8B3A0 *p_lbl_1_bss_8B3A0;
     s16 v0;
@@ -947,7 +947,7 @@ extern void fn_1_134A4C(void);
 extern void fn_1_134EE4(s32, s32, s32, f32);
 extern void fn_1_135894(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y, s16 lang, s16 slot, int arg6);
 extern void fn_1_1368A0(s16, s32, s32, f32, f32, f32, f32, f32);
-extern void fn_1_13750C(s32, s32, s16, s16);
+extern void fn_1_13750C(s32 x, s32 y, u32 card, s32 slot);
 extern void fn_1_1380F0(void *);
 extern void fn_1_139AEC(void *);
 extern void fn_1_139D60(void *);
@@ -1072,11 +1072,11 @@ extern void fn_1_13354C(s32, s32, s32);
 extern void fn_1_133968(void);
 extern void fn_1_133A8C(void);
 extern void fn_1_138A04(s32, s32, s32);
-extern void fn_1_137548(s32, s32, s32, s32);
+extern void fn_1_137548(s32 x, s32 y, u32 card, s32 slot);
 extern void fn_1_133BD8(void);
 extern u8 fn_1_141F94(u8);
 extern void fn_1_138E44(s32, s32, s32);
-extern void fn_1_137584(s32, s32, s32, s32);
+extern void fn_1_137584(s32 x, s32 y, u32 card, s32 slot);
 extern void fn_1_13923C(s32, s32);
 extern void fn_1_13FB8C(s32, s32, s32, s32, s32, f32);
 extern void fn_1_14083C(s32, s32, s32, s32, s32, f32, f32);

@@ -127,7 +127,7 @@ extern void fn_1_7FA04(void *);
 extern void fn_1_8CED0(void *, u16, u16);
 extern void fn_1_8D0A4(void *);
 extern void fn_1_8D168(void *);
-extern void fn_1_8D3F8(void *, void *, s32 (*)(ColchgCar *), void *);
+extern u32 fn_1_8D3F8(void *, void *, void *, void *);
 extern void fn_1_7BAF8(u8 *);
 extern void fn_8006CE1C(f32);
 extern void fn_80074CF4(f32, f32, f32);

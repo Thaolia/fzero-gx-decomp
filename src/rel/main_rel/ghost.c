@@ -486,7 +486,7 @@ extern void GXLoadTexMtxImm(void *, u32, s32);
 extern f32 lbl_1_rodata_6780[236];
 extern f32 fn_1_A6FE8(void);
 extern s32 fn_1_E8938(u32 arg0, u32 arg1);
-extern void fn_1_8D1C8(u32 arg0, u32 arg1, u32 arg2);
+extern void fn_1_8D1C8(void *car, void *callback, void *arg);
 extern u32 fn_1_3F8C0(void);
 extern int fn_80008E84(int heap);
 extern void fn_1_EE530(void);

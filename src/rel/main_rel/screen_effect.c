@@ -1678,7 +1678,14 @@ typedef struct fn_1_76504_Kind {
     u8 count;
 } fn_1_76504_Kind;
 
-u8 fn_1_76504(sptr kind, sptr arg1, s32 flag) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: kind is pointer-wide so its register can hold the
+   kind table below, as retail's does; a separate table pointer changes the register assignment */
+u8 fn_1_76504(sptr kind, void *arg1, s32 flag)
+#else
+u8 fn_1_76504(s32 kind, void *arg1, s32 flag)
+#endif
+{
     u8 *data = (u8 *)&lbl_1_data_1D960;
     fn_1_76504_Effect *effect;
     u8 i;
@@ -1701,10 +1708,14 @@ found:
     fn_1_76650((struct fn_1_76650_ScreenEffect *)effect);
     effect->unk_DC = kind;
     fn_1_76DC0(effect->unk_DC);
-    fn_1_76704(effect, (void *)arg1);
+    fn_1_76704(effect, arg1);
     fn_1_76964((struct Fn1_76964Obj *)effect);
+#ifdef __MWERKS__
     kind = (sptr)(data + 0x58);
     for (j = 0; j < ((u8 *)kind)[effect->unk_DC * 6 + 5]; j++) {
+#else
+    for (j = 0; j < (data + 0x58)[effect->unk_DC * 6 + 5]; j++) {
+#endif
         if (flag != 0) {
             fn_1_769FC((u32 *)effect, j);
             fn_1_76A94((struct fn_1_76A94_Obj *)effect, j);

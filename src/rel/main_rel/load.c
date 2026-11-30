@@ -73,8 +73,16 @@ extern int fn_1_46144(LoadArchive *archive, s32 locked, s32 named);
 extern void *memset(void *, int, u32);
 extern s32 fn_80006C2C(s32 arg0, u32 arg1);
 extern u32 fn_80006DE8(void *);
-extern u32 fn_80006CE4(void *);
-extern s32 fn_80006DAC(void *, void *, u32, u32, void *, void *, u32);
+extern s32 fn_80006CE4(void *);
+/* WARNING: compiler-diff device, not original code: retail callers also load r9 = 0, one argument
+   past the callee's parameters. */
+#ifdef __MWERKS__
+extern s32 fn_80006DAC(void *, void *, s32, s32, void *, s32, s32);
+#define FN_80006DAC_PAD , 0
+#else
+extern s32 fn_80006DAC(void *, void *, s32, s32, void *, s32);
+#define FN_80006DAC_PAD
+#endif
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern s32 fn_1_45E98(const char *path, LoadEntry **out);
 extern s32 fn_8000700C(const char *path);
@@ -82,7 +90,7 @@ extern void DCInvalidateRange(void *, u32);
 extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
 extern int fn_1_45AD4(void);
-extern u32 fn_80006D1C(void *arg0, void *dest, u32 size, u32 offset);
+extern s32 fn_80006D1C(void *arg0, void *dest, s32 size, s32 offset);
 extern void fn_1_45A58(uptr arg0);
 extern u32 lbl_1_bss_3DCE4[17];
 extern void *fn_80006DFC(void *arg);
@@ -300,7 +308,7 @@ void fn_1_451E4(void) {
         }
         block->id = cmd->arg0;
         fn_1_451E4__lbl_1_bss_384C8__fzgx_offset_0 = 1;
-        if (!fn_80006DAC(file, (void *)fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_4, fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.chunk, fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF, (void *)fn_1_45BA4, (void *)fn_1_45BE0, 0)) {
+        if (!fn_80006DAC(file, (void *)fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_4, fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.chunk, fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF, (void *)fn_1_45BA4, (s32)fn_1_45BE0 FN_80006DAC_PAD)) {
             OSPanic("load.c", 0x150, "cannot read file\n");
         }
         cmd->type = 7;
@@ -330,7 +338,7 @@ void fn_1_451E4(void) {
         file = (void *)(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_4 + HALF * (fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index & 1));
         fn_1_451E4__lbl_1_bss_384C8__fzgx_offset_0 = 1;
         if (!fn_80006DAC(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.file, file, fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.chunk,
-                         fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF, (void *)fn_1_45BA4, (void *)fn_1_45BE0, 0)) {
+                         fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF, (void *)fn_1_45BA4, (s32)fn_1_45BE0 FN_80006DAC_PAD)) {
             OSPanic("load.c", 0x195, "cannot read file\n");
         }
         cmd->type = 9;
@@ -548,7 +556,7 @@ s32 fn_1_45964(LoadFile *arg0, void *arg1, u32 arg2, u32 arg3, ARQCallback arg4)
         ARQPostRequest((ARQRequest *)req, 0, 1, 1, arg0->entry.addr + offset, (uptr)arg1, size, fn_1_45A58);
         return 1;
     default:
-        return fn_80006DAC(arg0->file, arg1, arg2, offset, (void *)fn_1_45A58, (void *)fn_1_45A58, 0);
+        return fn_80006DAC(arg0->file, arg1, arg2, offset, (void *)fn_1_45A58, (s32)fn_1_45A58 FN_80006DAC_PAD);
     }
 }
 #pragma opt_propagation reset
@@ -653,12 +661,12 @@ s32 fn_1_45B2C(LoadFile *file) {
 /* fzgx:end fn_1_45B2C */
 
 /* fzgx:begin fn_1_45B68 */
-void *fn_1_45B68(LoadFile *file) {
+uptr fn_1_45B68(LoadFile *file) {
     switch (file->kind) {
     case 1:
-        return (void *)file->entry.addr;
+        return file->entry.addr;
     default:
-        return fn_80006DFC(file->file);
+        return (uptr)fn_80006DFC(file->file);
     }
 }
 /* fzgx:end fn_1_45B68 */
@@ -1433,7 +1441,7 @@ u32 fn_1_46A8C(u32 value) {
 /* fzgx:begin fn_1_46B44 */
 struct fn_1_46B44_entry {
     u32 type;
-    u32 value;
+    uptr value;
     u32 unk_8;
 };
 
@@ -1466,7 +1474,7 @@ static void fn_1_46B44_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-u32 fn_1_46B44(u32 arg0, u32 arg1) {
+s32 fn_1_46B44(void (*callback)(void *), void *arg) {
     u32 v0;
     s32 v1;
     struct fn_1_46B44_entry *v2;
@@ -1489,8 +1497,8 @@ u32 fn_1_46B44(u32 arg0, u32 arg1) {
         v2 += v0;
         v2->type = type;
     }
-    v2->value = arg0;
-    v2->unk_8 = arg1;
+    v2->value = (uptr)callback;
+    v2->unk_8 = (uptr)arg;
     return current;
 }
 /* fzgx:end fn_1_46B44 */
@@ -1529,7 +1537,7 @@ static void fn_1_46BA0_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-u32 fn_1_46BA0(u32 arg0, u32 arg1) {
+s32 fn_1_46BA0(void *buffer, u32 size) {
     u32 index;
     s32 next;
     u32 *entry;
@@ -1547,8 +1555,8 @@ u32 fn_1_46BA0(u32 arg0, u32 arg1) {
     entry = (u32 *)(&fn_1_46BA0__fn_1_46BA0_lbl_1_bss_384D8__fzgx_offset_4000 + index * 12);
     fn_1_46BA0__fn_1_46BA0_fzgx_obj_lbl_1_bss_384C0 = next;
     entry[0] = 12;
-    entry[1] = arg0;
-    entry[2] = arg1;
+    entry[1] = (uptr)buffer;
+    entry[2] = size;
     return current;
 }
 /* fzgx:end fn_1_46BA0 */
@@ -1584,7 +1592,7 @@ static void fn_1_46BFC_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-s32 fn_1_46BFC(u32 arg0) {
+s32 fn_1_46BFC(void) {
     u32 *entry;
     u32 value;
     s32 current;

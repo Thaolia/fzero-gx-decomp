@@ -92,7 +92,7 @@ void fn_1_A722C(void) {
 
 /* fzgx:begin fn_1_A728C */
 // fn_1_A728C: returns a constant.
-int fn_1_A728C(void) {
+s32 fn_1_A728C(u8 index) {
     return 0;
 }
 /* fzgx:end fn_1_A728C */

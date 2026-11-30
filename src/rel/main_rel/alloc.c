@@ -30,7 +30,7 @@ extern f32 fn_1_4D14(Obj_1_data_2CDC *);
 extern void fn_1_4CD8(void);
 extern void fn_1_4E60(Obj_1_data_2CDC *);
 extern void fn_1_4DE0(Obj_1_data_2CDC *, u32);
-extern void fn_1_4010(s32, void (*)(Obj_1_data_2CDC *, u32));
+extern void *fn_1_4010(s32 arg0, void *arg1);
 extern void fn_8006CDFC(u32 *);
 extern void fn_1_4060(void);
 
@@ -122,7 +122,7 @@ void fn_1_4A00(s32 enabled, u8 mode, void *value) {
     lbl_1_data_2CDC.unk_C = (uptr)value;
     allocated = (void *)fn_1_435C((uptr)value);
     data->unk_6 = fn_1_3F8C((char *)(lbl_1_data_2CEC), (void (*)(void))fn_1_4E60, &lbl_1_data_2CDC, 0);
-    fn_1_4010(data->unk_6, fn_1_4DE0);
+    fn_1_4010(data->unk_6, (void *)fn_1_4DE0);
     fn_1_435C((uptr)allocated);
 }
 /* fzgx:end fn_1_4A00 */

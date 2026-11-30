@@ -72,7 +72,6 @@ typedef struct CardTask CardTask;
 typedef struct CardMgr CardMgr;
 typedef struct GhostFileNode GhostFileNode;
 
-typedef s32 (*fn_1_8D210_callback)(u32);
 typedef void (*Sig_DVDOpen_DVDCallback)(s32 result, Sig_DVDOpen_DVDFileInfo *fileInfo);
 typedef u32 (*fn_1_B4AC0_Fn0)(u32);
 typedef u32 (*fn_1_B4AC0_Fn1)(u32);
@@ -2896,7 +2895,7 @@ typedef struct CARDFileInfo_L_C3378 {
     u16 padding;
 } CARDFileInfo_L_C3378;
 
-extern void fn_1_50164(f32, f32, f32, f32, void *);
+extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_49514(); /* font.c: callers pass a GXColor by value or a u32 pointer */
 extern void fn_1_46B4(); /* alloc.c heap free (heap, ptr, file, line) */
 extern uptr fn_1_4630(); /* alloc.c heap alloc (heap, size, file, line) */
@@ -2937,7 +2936,7 @@ extern void fn_1_1358BC(s16, s16, int, s16, f32, f32, s16, s16, s16, s16, f32);
 extern void fn_1_135D7C(s16, s16, u32, s16, f32, f32, s16, s16, int, f32);
 extern void *fn_1_14DD68(void *arg0);
 extern u8 * fn_1_14F04(void);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
+extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the s16 prototype reorders the argument setup */
 extern void fn_1_14FEAC(u8, u8, u8, u32 *, s16);
@@ -2948,7 +2947,7 @@ extern void fn_1_150464(u32 arg0);
 extern void *fn_1_154E34(u32 *);
 extern u16 fn_1_1563E8(u8 *, s32);
 extern void fn_1_1596DC(u32);
-extern void fn_1_17920(s32 index, void *arg1, f32 t);
+extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern int fn_1_20A5C(f32 *, f32 *);
 extern int fn_1_21644(void *arg0, f32 *arg1, int arg2);
 extern void fn_1_23500();
@@ -3005,7 +3004,7 @@ extern void fn_1_4AEB4(f32);
 extern u32 fn_1_4AEC0(u32);
 extern f32 fn_1_4B068(const char *);
 extern void fn_1_4B16C(char *text);
-extern void fn_1_4CE48(Obj_1_bss_4B9CC *, f32);
+extern void fn_1_4CE48(f32 limit, const char *text);
 extern void fn_1_4CF3C(const char *, f32, ...);
 extern void fn_1_4D0A0(void);
 extern void fn_1_4D274(Color color, f32 arg1);
@@ -3017,7 +3016,7 @@ extern void fn_1_4D2AC(struct fn_1_C24A4_Color, f32, f32);
 #endif
 extern void fn_1_4D494(void);
 extern void fn_1_4D4C8(Color, f32, f32);
-extern s32 fn_1_4FC50(FontDrawPacket *, s32, s32, s32, void *);
+extern s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, void *pixels);
 extern void fn_1_4FD64(void);
 
 extern void fn_1_50190(void *, f32, f32, f32, f32, f32, f32);
@@ -3026,7 +3025,7 @@ extern void fn_1_52088(void);
 extern void fn_1_520A0(void);
 extern void fn_1_520CC(void);
 extern void fn_1_52270(void *, void *);
-extern void fn_1_5233C(void);
+extern void fn_1_5233C(void *arg0, void *arg1);
 extern void fn_1_53BD8(Color *, f32, f32, f32, f32, f32);
 extern void fn_1_54278(s32 arg0, s32 arg1);
 extern void fn_1_5428C(f32 arg0);
@@ -3061,7 +3060,7 @@ extern void fn_1_892FC(void *arg0, int arg1, int arg2);
 extern void fn_1_8A1B4(void *arg0, void *arg1, int arg2);
 extern void fn_1_8B8A4(void *arg);
 extern void fn_1_8B9B8(void *);
-extern s32 fn_1_8D210(fn_1_8D210_car *car, fn_1_8D210_callback callback, u32 arg, s32 enable);
+extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
 extern void fn_1_8E1E8(void);
 extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 extern void fn_1_8E7D0(Fn1_8F45C_Object *obj);
@@ -3124,11 +3123,19 @@ extern void fn_1_F79C8(void);
 extern s32 fn_1_F7BE4(s16 arg0);
 extern void fn_1_FDFF4(void);
 extern s32 fn_80006354(void *, void *, u32, u32);
-extern void fn_80006E10(u32 arg0);
+extern void fn_80006E10(const char *path);
 extern void fn_80007AB4(u8 *arg0);
 extern u32 fn_80007CDC(f32 *arg0);
 extern u32 fn_80007D58(f32 *arg0);
+/* WARNING: compiler-diff device, not original code: same ABI on PowerPC, but MWCC sets up the
+   arguments in retail's order only when the float precedes the frame counter. */
+#ifdef __MWERKS__
 extern Color fn_80007F70(Color, Color, f32, u32);
+#define MEMCARD_PULSE(from, to, speed, frame) fn_80007F70(from, to, speed, frame)
+#else
+extern Color fn_80007F70(Color, Color, s32, f32);
+#define MEMCARD_PULSE(from, to, speed, frame) fn_80007F70(from, to, frame, speed)
+#endif
 extern Color fn_800081C8(Color, Color, f32);
 extern void fn_80008204(void *);
 extern void fn_80008BA8(void *, void *, u32);
@@ -10474,11 +10481,11 @@ static Color pulse_color(s32 fast) {
     if (fast) {
         Color from = {0x00, 0x00, 0x00, 0x00};
         Color to = {0xFF, 0xFF, 0xFF, 0x00};
-        return fn_80007F70(from, to, 10.0f, lbl_1_bss_71808);
+        return MEMCARD_PULSE(from, to, 10.0f, lbl_1_bss_71808);
     } else {
         Color from = {0x00, 0x00, 0x00, 0x00};
         Color to = {0xFF, 0xFF, 0xFF, 0x00};
-        return fn_80007F70(from, to, 1.0f, lbl_1_bss_71808);
+        return MEMCARD_PULSE(from, to, 1.0f, lbl_1_bss_71808);
     }
 }
 
@@ -10488,7 +10495,7 @@ void fn_1_B5310(void) {
     Color color;
     Color pulse;
 
-    color = fn_80007F70(from, to, 1.0f, lbl_1_bss_71808);
+    color = MEMCARD_PULSE(from, to, 1.0f, lbl_1_bss_71808);
     fn_1_49410();
     fn_1_494DC(0x2A);
     fn_1_495C8(9);
@@ -10585,7 +10592,7 @@ void fn_1_B5654(void) {
     Obj_1_bss_716C8 *card;
     char buf[0x400];
 
-    color = fn_80007F70(from, to, 1.0f, lbl_1_bss_71808);
+    color = MEMCARD_PULSE(from, to, 1.0f, lbl_1_bss_71808);
     /* lbl_1_bss_716C8 holds two 0xA0-byte records; the second is used unless the first's unk_4 is 11 */
     card = lbl_1_bss_716C8.unk_4 == 5 ? &lbl_1_bss_716C8 : (Obj_1_bss_716C8 *)((u8 *)&lbl_1_bss_716C8 + 0xA0);
     fn_1_49410();
@@ -10688,7 +10695,7 @@ void fn_1_B5A3C(void) {
     Obj_1_bss_716C8 *card;
     char buf[0x400];
 
-    color = fn_80007F70(from, to, 1.0f, lbl_1_bss_71808);
+    color = MEMCARD_PULSE(from, to, 1.0f, lbl_1_bss_71808);
     /* lbl_1_bss_716C8 holds two 0xA0-byte records; the second is used unless the first's unk_4 is 11 */
     card = lbl_1_bss_716C8.unk_4 == 11 ? &lbl_1_bss_716C8 : (Obj_1_bss_716C8 *)((u8 *)&lbl_1_bss_716C8 + 0xA0);
     fn_1_49410();
@@ -10949,7 +10956,7 @@ void fn_1_B5F20(void) {
     packet.y = 310.0f;
     packet.flags = 10;
     packet.z = 0.09f;
-    fn_1_50164(258.0f, 17.0f, 8.0f, 8.0f, (void *)&packet);
+    fn_1_50164((void *)&packet, 258.0f, 17.0f, 8.0f, 8.0f);
     packet = lbl_1_rodata_26F8;
     packet.image = 16;
     packet.x = center_x - 125.0;
@@ -11017,7 +11024,7 @@ void fn_1_B5F20(void) {
     packet.y = 340.0f;
     packet.flags = 10;
     packet.z = 0.09f;
-    fn_1_50164(258.0f, 17.0f, 8.0f, 8.0f, (void *)&packet);
+    fn_1_50164((void *)&packet, 258.0f, 17.0f, 8.0f, 8.0f);
     packet = lbl_1_rodata_26F8;
     packet.image = 16;
     packet.x = center_x - 125.0;
@@ -11085,7 +11092,7 @@ void fn_1_B5F20(void) {
     packet.y = 370.0f;
     packet.flags = 10;
     packet.z = 0.09f;
-    fn_1_50164(258.0f, 17.0f, 8.0f, 8.0f, (void *)&packet);
+    fn_1_50164((void *)&packet, 258.0f, 17.0f, 8.0f, 8.0f);
     packet = lbl_1_rodata_26F8;
     packet.image = 16;
     packet.x = center_x - 125.0;
@@ -14207,7 +14214,7 @@ void fn_1_BF520(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 *arg4) {
     (*(f32 *)((u8 *)(&loc_8) + 12)) = 0.07f;
     (*(f32 *)((u8 *)(&loc_8) + 4)) = arg0;
     (*(f32 *)((u8 *)(&loc_8) + 8)) = arg1;
-    fn_1_50164(arg2, arg3, 8.0f, 8.0f, &loc_8);
+    fn_1_50164((void *)&loc_8, arg2, arg3, 8.0f, 8.0f);
 }
 /* fzgx:end fn_1_BF520 */
 
@@ -14361,9 +14368,8 @@ void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
 
     fn_1_4954C(arg2);
 
-    fn_1_4CE48(*(Obj_1_bss_4B9CC **)(lbl_1_data_2BD54 + arg0 * 0x18
-                                    + ((4) * lbl_801A66B4)),
-               100.0f);
+    fn_1_4CE48(100.0f, *(const char **)(lbl_1_data_2BD54 + arg0 * 0x18
+                                    + ((4) * lbl_801A66B4)));
 }
 #undef lbl_801A66B4
 /* fzgx:end fn_1_BFBF4 */
@@ -14429,7 +14435,7 @@ void fn_1_BFE20(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 
     dst.y = (s16)i1 + v6;
     dst.z = arg2 - 0.01f;
     dst.unk_30 = 6;
-    fn_1_50164(12.0f, v2, 5.0f, 5.0f, &dst);
+    fn_1_50164((void *)&dst, 12.0f, v2, 5.0f, 5.0f);
 }
 /* fzgx:end fn_1_BFE20 */
 
@@ -15548,7 +15554,7 @@ s32 fn_1_C24A4(void) {
     PW(0x30) = 10;
     PW(0x38) = color_62C[0];
     PF(0x2C) = 0.5f;
-    fn_1_50164(120.0f, 50.0f, 2.0f, 2.0f, &packet);
+    fn_1_50164((void *)&packet, 120.0f, 50.0f, 2.0f, 2.0f);
 
     packet = lbl_1_rodata_26F8;
     PW(0) = 5;
@@ -15583,7 +15589,7 @@ s32 fn_1_C24A4(void) {
     PW(0x30) = 10;
     PW(0x38) = color_638[0];
     PF(0x2C) = 0.3f;
-    fn_1_50164(1000.0f, 50.0f, 2.0f, 2.0f, &packet);
+    fn_1_50164((void *)&packet, 1000.0f, 50.0f, 2.0f, 2.0f);
     fn_1_49410();
     if ((s32)lbl_801A66B4 != 5) {
         fn_1_49590(0.5f);

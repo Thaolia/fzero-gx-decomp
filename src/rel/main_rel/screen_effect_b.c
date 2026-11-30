@@ -90,7 +90,6 @@ typedef struct fn_1_8D210_car {
     u32 field_60;
 } fn_1_8D210_car;
 
-typedef s32 (*fn_1_8D210_callback)(u32);
 
 typedef struct Fn195158Object Fn195158Object;
 
@@ -555,13 +554,13 @@ extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
 extern f32 lbl_8006D21C(s32);
 extern f32 lbl_8006D668(void *);
 extern void lbl_8006DCDC(void);
-extern void fn_1_F7870(u32 value);
+extern void fn_1_F7870(void *value);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void fn_1_55FF0(f32 scale);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_556B8(void *value);
 extern void fn_1_A722C(void);
-extern s32 fn_1_8D210(fn_1_8D210_car *car, fn_1_8D210_callback callback, u32 arg, s32 enable);
+extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
 extern void fn_1_95158(Fn195158Car *car);
 extern s32 fn_1_97174(EventNode *arg0, s32 arg1, void *arg2);
 extern void fn_1_93734(CarObject *arg0, void *arg1);
@@ -2700,7 +2699,7 @@ void fn_1_7B084(int object, int value) {
 /* fzgx:end fn_1_7B084 */
 
 /* fzgx:begin fn_1_7B184 */
-void fn_1_7B184(void *arg) {
+void fn_1_7B184(s32 arg) {
     char buf_48[0x20];
     char buf_28[0x20];
     char buf_08[0x20];
@@ -3140,7 +3139,7 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     fn_8006F120((Vec3 *)&eye, (Vec3 *)&at);
     lbl_8006DCDC();
     if (arg0 != 0) {
-        fn_1_F7870((uptr)&lbl_1_data_1E5C0);
+        fn_1_F7870(&lbl_1_data_1E5C0);
     }
     alpha = 1.0f;
     if (lbl_1_data_1DFA4.unk_8 != -1) {

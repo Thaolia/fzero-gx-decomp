@@ -76,7 +76,7 @@ enum {
 
 extern u8 lbl_80095A6C[];
 extern u8 lbl_80095A74[];
-extern void MWTRACE(u32, ...);
+extern void MWTRACE(int level, char *format, ...);
 extern void *memset(void *dst, int value, u32 size);
 extern u32 strlen(const char *str);
 extern DSError fn_80089244(MessageBufferID *buffer_id, MessageBuffer **buffer);
@@ -230,13 +230,13 @@ void fn_8008A764(uptr arg0, u32 arg1) {
     v0 = 0;
     v1 = (u8 *)arg0;
     while (v0 < (s32)arg1) {
-        MWTRACE(8, lbl_80095A6C, v1[v0]);
+        MWTRACE(8, (char *)lbl_80095A6C, v1[v0]);
         if (v0 % 16 == 15) {
-            MWTRACE(8, lbl_80095A74);
+            MWTRACE(8, (char *)lbl_80095A74);
         }
         v0++;
     }
-    MWTRACE(8, lbl_80095A74);
+    MWTRACE(8, (char *)lbl_80095A74);
 }
 
 u32 fn_8008A80C(u32 arg0, u32 *arg1, u8 arg2, u32 *arg3) {
@@ -305,7 +305,7 @@ s32 fn_8008A91C(void *arg0, u32 *arg1) {
     return result;
 }
 
-u32 fn_8008AA04(const char *name, u8 type, u32 *status, u32 *length, void *buffer) {
+u32 fn_8008AA04(char *name, u8 type, u32 *status, u32 *length) {
     MessageBufferID local_10;
     MessageBufferID local_c;
     MessageBuffer *local_8;
@@ -355,7 +355,7 @@ DSError fn_8008AB20(MessageBuffer *arg0, MessageBufferID *arg1, int arg2, int ar
     v4 = 1;
     *arg1 = -1;
     while (v1 != 0 && *arg1 == -1 && v2 == 0) {
-        MWTRACE(1, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_0)));
+        MWTRACE(1, (char *)fzgx_pool_strings_lbl_80095A78_0);
         v2 = fn_80088B00(arg0);
         if (v2 == 0) {
             if (arg4 != 0) v3 = 0;
@@ -374,7 +374,7 @@ receive:
                 fn_80089144(v5, 0);
                 fn_8008A764((uptr)v5 + 16, v5->length);
                 v6 = *(u8 *)((u8 *)v5 + 20);
-                MWTRACE(1, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_18)), v6, v6);
+                MWTRACE(1, (char *)fzgx_pool_strings_lbl_80095A78_18, v6, v6);
                 if (v6 < 128) {
                     fn_8008944C((u32)*arg1);
                     *arg1 = -1;
@@ -385,10 +385,10 @@ receive:
                 if (v5->length < 64) v4 = 1;
                 if (v2 == 0 && v4 == 0) {
                     v9 = *(u8 *)((u8 *)v5 + 24);
-                    MWTRACE(1, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_40)), v9);
+                    MWTRACE(1, (char *)fzgx_pool_strings_lbl_80095A78_40, v9);
                 }
                 if (v2 == 0 && v4 == 0 && ((s32)v6 != 128 || (s32)v9 != 0)) {
-                    MWTRACE(8, (uptr)(((u8 *)fzgx_pool_strings_lbl_80095A78_54)), v6, v9);
+                    MWTRACE(8, (char *)fzgx_pool_strings_lbl_80095A78_54, v6, v9);
                     v4 = 1;
                 }
                 if (v2 != 0 || v4 != 0) {

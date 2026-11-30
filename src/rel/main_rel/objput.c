@@ -100,7 +100,7 @@ extern void fn_80072558(void);
 extern void fn_80077E7C(ObjPutObject *obj);
 extern void fn_80077F8C(ObjPutObject *obj);
 extern void fn_800781B8(ObjPutObject *obj);
-extern void fn_80074CF4();
+extern void fn_80074CF4(f32 arg0, f32 arg1, f32 arg2);
 extern void fn_80074B40(ObjPutColor *color);
 extern void fn_80074C74(ObjPutColor *color);
 extern void fn_80074918(u8 compareEnable, int compareFunc, u8 updateEnable);
@@ -108,7 +108,7 @@ extern void fn_80077B04(f32 value);
 extern void fn_80077BBC(u8 value);
 extern void fn_80037D40(u8 enable, u8 alpha); /* GXSetDstAlpha */
 extern void fn_80074A7C(u32 value);
-extern void fn_80077BAC(u32 value);
+extern u32 fn_80077BAC(u32 value);
 extern void fn_80071ED4(s32 type, f32 start, f32 end); /* fog parameters (avdisp) */
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: passing the fog colour by value renumbers the TU's
@@ -582,8 +582,8 @@ void fn_1_55FC4(f32 scale) {
 /* fzgx:end fn_1_55FC4 */
 
 /* fzgx:begin fn_1_55FD0 */
-void fn_1_55FD0(void) {
-    fn_80074CF4();
+void fn_1_55FD0(f32 r, f32 g, f32 b) {
+    fn_80074CF4(r, g, b);
 }
 /* fzgx:end fn_1_55FD0 */
 
@@ -707,10 +707,18 @@ void fn_1_5638C(u32 value) {
 /* fzgx:end fn_1_5638C */
 
 /* fzgx:begin fn_1_563B8 */
-void fn_1_563B8(u32 value) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: a pointer parameter renumbers the TU's @N literal labels */
+void *fn_1_563B8(u32 value) {
     lbl_1_bss_6C7A4.unk_24 = value;
-    fn_80077BAC(value);
+    return (void *)fn_80077BAC(value);
 }
+#else
+void *fn_1_563B8(void *value) {
+    lbl_1_bss_6C7A4.unk_24 = (uptr)value;
+    return (void *)(uptr)fn_80077BAC((uptr)value);
+}
+#endif
 /* fzgx:end fn_1_563B8 */
 
 /* fzgx:begin fn_1_563E4 */

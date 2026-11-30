@@ -592,7 +592,7 @@ extern void fn_1_3920(void);
 extern s16 fn_1_12C930(s16 arg0);
 extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void *fn_1_14DD68(void *arg0);
-extern uptr fn_1_4630();
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4);
 extern u32 lbl_801A6410;
 extern void *fn_1_D3884(void *name);
@@ -852,7 +852,7 @@ typedef struct {
 
 #pragma opt_propagation off
 static inline void * fn_1_A75DC_read_pointer_(Fn1A75dcObject * owner) { return owner->unk_394; }
-void fn_1_A75DC(Fn1A75dcObject *obj, void *arg) {
+void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
     s32 i;
     Fn1A75dcObject *entry;
     s32 index;
@@ -877,6 +877,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, void *arg) {
                 slot = fn_1_12CCB0(index, lab_t1);
             }
             if (slot >= 0) {
+                /* WARNING: compiler-diff device, not original code: the no-op cast keeps MWCC's @N numbering */
                 if ((sptr)arg == 0) {
                     sprintf(buffer, driver_texture_format,
                         ((char **)lbl_1_data_20D1C)[slot]);
@@ -995,13 +996,13 @@ void fn_1_A78CC(void) {
     s32 offset;
     s32 index;
 
-    lbl_1_bss_6F638 = fn_1_4630(lbl_801A6410, 0x2c * sizeof(uptr), "driver.c", 0x145);
+    lbl_1_bss_6F638 = (uptr)fn_1_4630(lbl_801A6410, 0x2c * sizeof(uptr), "driver.c", 0x145);
     table = (uptr **)&lbl_1_bss_6F638;
     index = 0;
     offset = 0;
     do {
         *(uptr *)((u8 *)*table + offset) =
-            fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x147);
+            (uptr)fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x147);
         index++;
         offset += sizeof(uptr);
     } while (index < 0x2c);

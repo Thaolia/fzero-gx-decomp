@@ -631,8 +631,8 @@ extern const f32 lbl_1_rodata_8BA4;
 extern const f32 lbl_1_rodata_87D0;
 extern int fn_1_D66B0(void);
 extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
-extern s32 fn_1_131C08(void *arg0, f32 arg1);
-extern void fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
+extern s32 fn_1_131C08(void *arg0);
+extern u32 fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
 extern u8 lbl_1_rodata_8558[84];
 extern s16 fn_1_12C930(s16 arg0);
 extern f32 fn_1_4B068(const char *text);
@@ -712,14 +712,22 @@ extern void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 ar
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
 extern void *fn_1_45D0();
-extern void fn_1_FC414(void *arg0, void *arg1);
+extern void fn_1_FC414(void *arg0, int arg1);
 extern u32 fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_7F3AC();
+extern void fn_1_7F3AC(void *car);
 extern fn_1_1358BC_Table lbl_1_rodata_88BC;
 extern const f32 lbl_1_rodata_8960;
 extern void fn_1_4962C(void);
 extern char *fn_1_14FEAC(s16 arg0, s16 arg1, s16 arg2, char *out, s16 arg4);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: these calls set up the f32 before the format;
+   the definition's (format, x, ...) order changes MWCC's argument register assignment */
 extern void fn_1_4CF3C(f32, const char *, ...);
+#define FN_1_4CF3C_ARGS(format, x) (x), (format)
+#else
+extern void fn_1_4CF3C(const char *format, f32 x, ...);
+#define FN_1_4CF3C_ARGS(format, x) (format), (x)
+#endif
 extern void *fn_1_7F49C(s16 arg0, s16 arg1, void *arg2);
 extern SelImageTable lbl_1_rodata_8964;
 extern struct fn_1_1363F0_Color lbl_1_rodata_8A0C;
@@ -955,7 +963,7 @@ extern u8 fn_1_7B074(void);
 extern s32 fn_8006FDEC(void);
 extern void fn_80071718(u32);
 extern void fn_800711A8(u32);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
+extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_1_9D360(void);
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
 extern uptr fn_1_4630(u32 arg0, u32 arg1);
@@ -2011,7 +2019,7 @@ void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, f32 arg8, f32 arg9,
         fn_1_4962C();
         {
             const f32* scale = &lbl_1_rodata_8960;
-            fn_1_4CF3C(*scale * arg8, "%s\n",
+            fn_1_4CF3C(FN_1_4CF3C_ARGS("%s\n", *scale * arg8),
                        fn_1_14FEAC(arg5, arg6, arg7, (char *)buf, 0));
         }
     } else {
@@ -2081,9 +2089,9 @@ void fn_1_135B80(f32 scale, f32 arg7, f32 arg8, s16 x, s16 y, u32 mode, s16 inde
     fn_1_4962C();
 
     if (index >= 0x29 || index < 0) {
-        fn_1_4CF3C((lbl_1_rodata_8960 * scale), "%s\n", (str = fn_1_14FEAC(a, b, c, (char *)buf1, 0)));
+        fn_1_4CF3C(FN_1_4CF3C_ARGS("%s\n", lbl_1_rodata_8960 * scale), (str = fn_1_14FEAC(a, b, c, (char *)buf1, 0)));
     } else {
-        fn_1_4CF3C((lbl_1_rodata_8960 * scale), "%s\n", (str = (char *)fn_1_7F49C(index, 0, buf2)));
+        fn_1_4CF3C(FN_1_4CF3C_ARGS("%s\n", lbl_1_rodata_8960 * scale), (str = (char *)fn_1_7F49C(index, 0, buf2)));
     }
 }
 /* fzgx:end fn_1_135B80 */
@@ -2179,7 +2187,7 @@ void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y,
             fn_1_4962C();
             {
                 const f32* scale = &lbl_1_rodata_8960;
-                fn_1_4CF3C(*scale * scale_x, "%s\n",
+                fn_1_4CF3C(FN_1_4CF3C_ARGS("%s\n", *scale * scale_x),
                            fn_1_14FEAC(entry->body, entry->cockpit, entry->booster, (char *)name, lang));
             }
         }
@@ -2225,7 +2233,7 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
     fn_1_4954C(50.0f);
     fn_1_495C8(type);
     if (unknown) {
-        fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41AB8);
+        fn_1_4CF3C(FN_1_4CF3C_ARGS((char *)&lbl_1_data_41AB8, 122.0f));
         return;
     }
     if (glyph >= 0x29) {
@@ -2236,15 +2244,15 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
             entry = &base[glyph - 0x29];
         }
         if (!(entry->flags & 0x40000000)) {
-            fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41A30, fn_1_7F49C(entry->glyph, id, buf));
+            fn_1_4CF3C(FN_1_4CF3C_ARGS((char *)&lbl_1_data_41A30, 122.0f), fn_1_7F49C(entry->glyph, id, buf));
             return;
         }
         fn_1_496FC(x, y);
         fn_1_4962C();
-        fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41A30, fn_1_14FEAC(entry->unk_81A4, entry->unk_81AC, entry->unk_81B4, buf, id));
+        fn_1_4CF3C(FN_1_4CF3C_ARGS((char *)&lbl_1_data_41A30, 122.0f), fn_1_14FEAC(entry->unk_81A4, entry->unk_81AC, entry->unk_81B4, buf, id));
         return;
     }
-    fn_1_4CF3C(122.0f, (char *)&lbl_1_data_41A30, fn_1_7F49C(glyph, id, buf));
+    fn_1_4CF3C(FN_1_4CF3C_ARGS((char *)&lbl_1_data_41A30, 122.0f), fn_1_7F49C(glyph, id, buf));
 }
 /* fzgx:end fn_1_136174 */
 
@@ -2606,20 +2614,20 @@ void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4) {
 /* fzgx:end fn_1_1373B0 */
 
 /* fzgx:begin fn_1_13750C */
-void fn_1_13750C(void* arg0, void* arg1, void* arg2, void* arg3) {
-    fn_1_1375C0(0, (sptr)(void*)(arg0), (sptr)(void*)(arg1), (uptr)(void*)(arg2), (sptr)(void*)(arg3));
+void fn_1_13750C(s32 x, s32 y, u32 card, s32 slot) {
+    fn_1_1375C0(0, x, y, card, slot);
 }
 /* fzgx:end fn_1_13750C */
 
 /* fzgx:begin fn_1_137548 */
-void fn_1_137548(void* arg0, void* arg1, void* arg2, void* arg3) {
-    fn_1_1375C0(1, (sptr)(void*)(arg0), (sptr)(void*)(arg1), (uptr)(void*)(arg2), (sptr)(void*)(arg3));
+void fn_1_137548(s32 x, s32 y, u32 card, s32 slot) {
+    fn_1_1375C0(1, x, y, card, slot);
 }
 /* fzgx:end fn_1_137548 */
 
 /* fzgx:begin fn_1_137584 */
-void fn_1_137584(void* arg0, void* arg1, void* arg2, void* arg3) {
-    fn_1_1375C0(2, (sptr)(void*)(arg0), (sptr)(void*)(arg1), (uptr)(void*)(arg2), (sptr)(void*)(arg3));
+void fn_1_137584(s32 x, s32 y, u32 card, s32 slot) {
+    fn_1_1375C0(2, x, y, card, slot);
 }
 /* fzgx:end fn_1_137584 */
 
@@ -4212,9 +4220,9 @@ void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3,
 
     if (arg6 != -1) {
         if (arg5 != 0) {
-            fn_1_4CF3C((f32)arg6, (const char *)lbl_1_data_41B24);
+            fn_1_4CF3C(FN_1_4CF3C_ARGS((const char *)lbl_1_data_41B24, (f32)arg6));
         } else {
-            fn_1_4CF3C((f32)arg6, (const char *)&lbl_1_data_41A30,
+            fn_1_4CF3C(FN_1_4CF3C_ARGS((const char *)&lbl_1_data_41A30, (f32)arg6),
                        ((u32*)lbl_1_data_21078)[fn_1_12C930(arg3)]);
         }
     } else if (arg5 != 0) {
@@ -5560,7 +5568,7 @@ typedef struct { FontDrawPacket p; } fn_1_13EA9C_Pkt;
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-void fn_1_13EA9C(void) {
+void fn_1_13EA9C(void *arg0) {
     fn_1_13EA9C_Str17 name = lbl_1_rodata_8E38;
     fn_1_13EA9C_Str29 text = lbl_1_rodata_8E4C;
     FontDrawPacket packet;
@@ -5894,7 +5902,7 @@ void fn_1_13F848(u32 arg0) {
 
     handles[selected_slot] =
         FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x10440, lbl_1_data_419E0, 0x14F9));
-    fn_1_FC414( (void *)FZGX_MMU_ADDR(handles[selected_slot]), (void *)(1));
+    fn_1_FC414( (void *)FZGX_MMU_ADDR(handles[selected_slot]), 1);
 }
 /* fzgx:end fn_1_13F848 */
 
@@ -5908,7 +5916,7 @@ uptr fn_1_13F8B0(u32 key) {
 /* fzgx:end fn_1_13F8B0 */
 
 /* fzgx:begin fn_1_13F8C4 */
-void fn_1_13F8C4(s32 arg_sp0) {
+void fn_1_13F8C4(void) {
     s32 temp_r27;
     u8 var_r26;
     void *temp_r4;

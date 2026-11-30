@@ -134,7 +134,7 @@ extern s32 fn_1_54E34(void *arg0, f32 arg1);
 extern void fn_1_55210(void *value);
 extern void fn_1_55FC4(f32 scale);
 extern void fn_1_55FF0(f32 scale);
-extern void fn_1_563B8(u32 value);
+extern void *fn_1_563B8(void *value);
 extern void fn_1_566EC(int enable, u8 alpha);
 extern void fn_1_57720(u32 type, u32 src, u32 dst, u32 op);
 extern u32 fn_1_584AC(void);

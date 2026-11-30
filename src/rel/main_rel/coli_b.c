@@ -3998,7 +3998,7 @@ extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void OSReport(const char *format, ...);
 extern f64 __fabs(f64);
 extern f32 __fmadds(f32, f32, f32);
-extern void fn_1_12860(void *, void *);
+extern u32 fn_1_12860(void *, void *);
 extern s16 fn_1_12EF24(s16 row, s16 column);
 extern char *fn_1_14EA74(s16 arg0, char *arg1, s16 arg2);
 extern s32 fn_1_154C84(void);
@@ -4050,7 +4050,7 @@ extern void fn_1_8E084(CarTestCar *, u32 *, s32);
 extern u32 fn_1_9D260(void);
 extern void fn_1_9D420(void *, s32);
 extern void fn_1_9D77C(u32, u32);
-extern f32 fn_1_9E14C(u32, u32, f32);
+extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
 extern f32 fn_1_9E170(u32, u32, void *, f32);
 extern f32 fn_1_9E194(f32, u32, void *);
 extern u32 fn_1_A1588(void *, u32);
@@ -4235,7 +4235,7 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3);
 s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict);
 f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub);
 u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *ctx, void *arg6);
-void fn_1_17920(s32 index, void *arg1, f32 t);
+void fn_1_17920(s32 index, f32 t, void *arg1);
 s32 fn_1_17A9C(const f32 *arg0);
 int fn_1_17B5C(int a, int b, int count, f32 threshold);
 int fn_1_17C6C(int current, int next, int limit);
@@ -4271,7 +4271,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos);
 s32 fn_1_214C4(f32 *out, s32 start, f32 x);
 int fn_1_21644(void *arg0, f32 *arg1, int arg2);
-void fn_1_216C0(void *arg0, void *arg1, void *arg2);
+s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2);
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub);
 void fn_1_2192C(void *self, void *arg);
 void fn_1_21950(uptr arg0, f32 arg1, f32 arg2);
@@ -4338,7 +4338,11 @@ void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
 s32 fn_1_2BF8C(uptr arg0);
+#ifdef __MWERKS__
 u32 fn_1_2C688(uptr arg0, u32 arg1, u32 arg2);
+#else
+u32 fn_1_2C688(void *machine);
+#endif
 
 /* fzgx:begin fn_1_2277C */
 /* 0x5c */
@@ -9218,7 +9222,16 @@ s32 fn_1_2BF8C(uptr arg0) {
 /* fzgx:end fn_1_2BF8C */
 
 /* fzgx:begin fn_1_2C688 */
-u32 fn_1_2C688(uptr arg0, u32 arg1, u32 arg2) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail copies the unused r4/r5 into locals; without them MWCC allocates differently */
+#define FN_1_2C688_PARAMS uptr arg0, u32 arg1, u32 arg2
+#define FN_1_2C688_LOCALS
+#else
+#define FN_1_2C688_PARAMS void *machine
+#define FN_1_2C688_LOCALS uptr arg0 = (uptr)machine; u32 arg1 = 0; u32 arg2 = 0;
+#endif
+u32 fn_1_2C688(FN_1_2C688_PARAMS) {
+    FN_1_2C688_LOCALS
     uptr v1;
     s32 v0;
     uptr v2;

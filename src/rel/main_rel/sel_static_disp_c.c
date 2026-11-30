@@ -414,7 +414,7 @@ extern void fn_1_320A4(void);
 extern u8 lbl_1_rodata_9B04[300];
 extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
-extern s32 fn_1_12A7C4(void *arg0, void *arg1, void *arg2);
+extern s32 fn_1_12A7C4(const char *path, void *dest, u32 size);
 extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
@@ -1020,7 +1020,7 @@ extern void fn_1_1507C4(Fn183D28Vec3 *pos, Fn183D28Vec3 *vel);
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(u32 arg0);
 extern s16 camera_get_mode(void);
-extern void fn_1_627C();
+extern void fn_1_627C(s32 index);
 extern uptr fn_1_8627C(s32 index);
 extern u8 lbl_1_bss_718E0[];
 extern u32 fn_1_155F7C(void);
@@ -3609,7 +3609,7 @@ void fn_1_14D728(Source *source, Display *displays) {
             {
                 char buffer[0x20];
                 sprintf(buffer, data + 0x135c, ((table.values)[index]));
-                fn_1_12A7C4( (void *)(const char *)(buffer), (void *)((char *)current.value + 0x20), (void *)(int)(0x320));
+                fn_1_12A7C4( (const char *)(buffer), (void *)((char *)current.value + 0x20), 0x320);
             }
         }
         index_ptr.value++;
@@ -3868,14 +3868,26 @@ void *fn_1_14DDF4(void *arg0) {
 /* fzgx:end fn_1_14DDF4 */
 
 /* fzgx:begin fn_1_14DE80 */
-void fn_1_14DE80(void *arg0, void *arg1, void *arg2, void *arg3) {
-    fn_1_14DEC8(arg0, arg1, arg2, arg3, 0);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: an s16 index is re-extended (extsh) before the K&R call */
+void fn_1_14DE80(void *parts, void **out1, void **out2, int index, f32 alpha)
+#else
+void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha)
+#endif
+{
+    fn_1_14DEC8(parts, out1, out2, index, 0, alpha);
 }
 /* fzgx:end fn_1_14DE80 */
 
 /* fzgx:begin fn_1_14DEA4 */
-void fn_1_14DEA4(void *arg0, void *arg1, void *arg2, void *arg3) {
-    fn_1_14DEC8(arg0, arg1, arg2, arg3, 1);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: an s16 index is re-extended (extsh) before the K&R call */
+void fn_1_14DEA4(void *parts, void **out1, void **out2, int index, f32 alpha)
+#else
+void fn_1_14DEA4(void *parts, void **out1, void **out2, s16 index, f32 alpha)
+#endif
+{
+    fn_1_14DEC8(parts, out1, out2, index, 1, alpha);
 }
 /* fzgx:end fn_1_14DEA4 */
 
@@ -3952,14 +3964,26 @@ obj = (Obj *)((u8 *)obj + 0x360);
 /* fzgx:end fn_1_14DEC8 */
 
 /* fzgx:begin fn_1_14E054 */
-void fn_1_14E054(void *arg0, void *arg1, void *arg2) {
-    fn_1_14E09C(arg0, arg1, arg2, 0);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: an s16 index is re-extended (extsh) before the K&R call */
+void fn_1_14E054(void *parts, void *part, int index, f32 alpha)
+#else
+void fn_1_14E054(void *parts, void *part, s16 index, f32 alpha)
+#endif
+{
+    fn_1_14E09C(parts, part, index, 0, alpha);
 }
 /* fzgx:end fn_1_14E054 */
 
 /* fzgx:begin fn_1_14E078 */
-void fn_1_14E078(void *arg0, void *arg1, void *arg2) {
-    fn_1_14E09C(arg0, arg1, arg2, 1);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: an s16 index is re-extended (extsh) before the K&R call */
+void fn_1_14E078(void *parts, void *part, int index, f32 alpha)
+#else
+void fn_1_14E078(void *parts, void *part, s16 index, f32 alpha)
+#endif
+{
+    fn_1_14E09C(parts, part, index, 1, alpha);
 }
 /* fzgx:end fn_1_14E078 */
 
@@ -4008,14 +4032,26 @@ f64 arg4;
 /* fzgx:end fn_1_14E09C */
 
 /* fzgx:begin fn_1_14E198 */
-void fn_1_14E198(void *arg0, void *arg1, void *arg2) {
-    fn_1_14E1E0(arg0, arg1, arg2, 0);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: an s16 index is re-extended (extsh) before the K&R call */
+void fn_1_14E198(void *parts, void *part, int index, f32 alpha)
+#else
+void fn_1_14E198(void *parts, void *part, s16 index, f32 alpha)
+#endif
+{
+    fn_1_14E1E0(parts, part, index, 0, alpha);
 }
 /* fzgx:end fn_1_14E198 */
 
 /* fzgx:begin fn_1_14E1BC */
-void fn_1_14E1BC(void *arg0, void *arg1, void *arg2) {
-    fn_1_14E1E0(arg0, arg1, arg2, 1);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: an s16 index is re-extended (extsh) before the K&R call */
+void fn_1_14E1BC(void *parts, void *part, int index, f32 alpha)
+#else
+void fn_1_14E1BC(void *parts, void *part, s16 index, f32 alpha)
+#endif
+{
+    fn_1_14E1E0(parts, part, index, 1, alpha);
 }
 /* fzgx:end fn_1_14E1BC */
 

@@ -39,7 +39,7 @@ typedef struct fn_1_106EB0_Obj {
 
 extern f32 lbl_1_bss_7AC9C;
 extern void OSPanic(const char *, int, const char *, ...);
-extern u8 *fn_1_C6F70(void);
+extern void *fn_1_C6F70(void);
 extern void fn_1_A8EB0(s32, s32);
 extern void fn_1_A8DD4(const char *, ...);
 extern void fn_1_A8E78(const char *);
@@ -168,7 +168,7 @@ extern u8 lbl_1_bss_86EC4__fzgx_offset_3[5];
 FZGX_OWNER(lbl_1_bss_86EC4);
 #define lbl_1_bss_86EC4__fzgx_offset_3 ((u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x3))
 #endif
-extern u32 fn_1_17920(u32, void *, f32);
+extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern u32 fn_1_214C4(void *, u32, f32);
 extern void lbl_8006DC6C(void *);
 extern void lbl_8006E15C(f32,f32,f32);
@@ -215,7 +215,7 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
  f32 (*m)[4]=(void*)LC_BASE;
  u32 t0;
  t0=fn_1_214C4(&loc_8,0,arg1*lbl_1_bss_7AC88[0]);
- fn_1_17920(t0,0,loc_8);
+ fn_1_17920(t0,loc_8,0);
  v1=*(s32*)(arg0+28);
  if(v1==1) v2=0;
  else v2=lbl_1_bss_86EC4__fzgx_offset_3[0]%(v1-1)+1;

@@ -552,9 +552,9 @@ typedef struct MovieData {
 } MovieData;
 
 typedef struct Sig_fn_12_339B4_MovieOutput {
-    u32 field_00;
-    u32 field_04;
-    u32 field_08;
+    void *field_00;
+    void *field_04;
+    void *field_08;
     u32 field_0C;
     u32 field_10;
     u32 field_14;
@@ -625,7 +625,7 @@ extern void fn_12_147C(void *value, void *arg, void *extra);
 extern char lbl_12_rodata_1C8C[51];
 extern u8 lbl_12_rodata_1CC0[200];
 extern void fn_12_3054();
-extern void fn_12_339B4(u32, u32, u32, Sig_fn_12_339B4_MovieOutput *);
+extern void fn_12_339B4(void *, int, int, Sig_fn_12_339B4_MovieOutput *);
 extern u32 fn_12_7E8(struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg1 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg2 *);
 extern void fn_12_30E8(void *movie);
 extern MovieModule_u1 * fn_12_3148();
@@ -1257,18 +1257,18 @@ void fn_12_35B08(MovieContext *input0, MovieData *arg1, void *input2) {
     *(u32 *)((u8 *)arg2 + 8) = width;
     *(u32 *)((u8 *)arg2 + 12) = height;
     } else {
-    fn_12_339B4(*(u32 *)arg1, width, height, &planes);
+    fn_12_339B4((void *)(uptr)*(u32 *)arg1, width, height, &planes);
     width = planes.field_0C;
-    *(u32 *)((u8 *)arg2 + 4) = planes.field_00;
+    *(u32 *)((u8 *)arg2 + 4) = (u32)(uptr)planes.field_00;
     *(u32 *)((u8 *)arg2 + 8) = width;
     *(u32 *)((u8 *)arg2 + 12) = height;
-    v0 = planes.field_04;
+    v0 = (u32)(uptr)planes.field_04;
     width = planes.field_10;
     *(u32 *)((u8 *)arg2 + 0x14) = v0;
     *(u32 *)((u8 *)arg2 + 0x18) = width;
     *(u32 *)((u8 *)arg2 + 0x1c) = height;
     width = planes.field_14;
-    *(u32 *)((u8 *)arg2 + 0x24) = planes.field_08;
+    *(u32 *)((u8 *)arg2 + 0x24) = (u32)(uptr)planes.field_08;
     *(u32 *)((u8 *)arg2 + 0x28) = width;
     *(u32 *)((u8 *)arg2 + 0x2c) = height;
     }

@@ -68,7 +68,7 @@ extern void fn_80074188(u32 x, u32 y, u32 w, u32 h);
 extern void fn_8007423C(u32 x, u32 y, u32 w, u32 h);
 extern void fn_800743C4(s32 w, u32 h);
 extern void fn_1_3308(void);
-extern void fn_1_4A00(s32 arg0, s32 arg1, u32 arg2);
+extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern s32 fn_1_4C10(void);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 size);
@@ -533,7 +533,7 @@ s32 fn_1_A6F6C(void) {
 
 /* fzgx:begin fn_1_A6FA0 */
 void fn_1_A6FA0(void) {
-    fn_1_4A00(0, 0x3c, lbl_1_bss_6F5F4);
+    fn_1_4A00(0, 0x3c, (void *)lbl_1_bss_6F5F4);
     lbl_1_data_341B8->state = 5;
 }
 /* fzgx:end fn_1_A6FA0 */

@@ -3,17 +3,17 @@
 
 /* --- rel/movie_module/fn_12_3500C.c --- */
 // fn_12_3500C: empty in retail (single blr).
-void fn_12_3500C(void) {
+void fn_12_3500C(void *player) {
 }
 
 /* --- rel/movie_module/fn_12_35010.c --- */
 // fn_12_35010: empty in retail (single blr).
-void fn_12_35010(void) {
+void fn_12_35010(void *self, s32 arg1, s32 arg2) {
 }
 
 /* --- rel/movie_module/fn_12_35014.c --- */
 // fn_12_35014: empty in retail (single blr).
-void fn_12_35014(void) {
+void fn_12_35014(void *self, s32 arg1, s32 arg2) {
 }
 
 /* --- rel/movie_module/fn_12_35018.c --- */

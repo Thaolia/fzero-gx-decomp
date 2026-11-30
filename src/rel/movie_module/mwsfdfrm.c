@@ -101,7 +101,7 @@ typedef struct SfdInfo {
     s32 unk_44;
 } SfdInfo;
 extern s32 fn_12_2D470(Sig_fn_12_2D470_MovieModuleState *, void * *, u32 *);
-extern Sig_fn_12_3310C_MovieEntry * fn_12_3310C(u32, u32);
+extern Sig_fn_12_3310C_MovieEntry * fn_12_3310C(const void *, u32);
 extern int fn_12_32EAC(void *, u32 *);
 extern u32 fn_12_330E0(void *);
 extern void MWSFSVM_Error(const char *format, ...);
@@ -151,7 +151,7 @@ s32 fn_12_3379C(void *arg0) {
     if ((sp14 < 0x800U) || (sp10 == NULL)) {
         return -1;
     }
-    temp_r3 = (Sig_fn_12_3310C_MovieEntry *)(fn_12_3310C((uptr)(sp10), sp14));
+    temp_r3 = (Sig_fn_12_3310C_MovieEntry *)(fn_12_3310C(sp10, sp14));
     if (temp_r3 == NULL) {
         return -1;
     }
@@ -245,20 +245,20 @@ typedef struct MovieResult {
 } MovieResult;
 
 typedef struct MovieOutput {
-    u32 field_00;
-    u32 field_04;
-    u32 field_08;
+    void *field_00;
+    void *field_04;
+    void *field_08;
     u32 field_0C;
     u32 field_10;
     u32 field_14;
 } MovieOutput;
 
-void fn_12_339B4(u32 arg0, u32 arg1, u32 arg2, MovieOutput *out) {
+void fn_12_339B4(void *arg0, int arg1, int arg2, MovieOutput *out) {
     MovieResult result;
-    fn_12_2A674(arg0, arg1, arg2, &result);
-    out->field_00 = result.field_08;
-    out->field_04 = result.field_00;
-    out->field_08 = result.field_04;
+    fn_12_2A674((uptr)arg0, arg1, arg2, &result);
+    out->field_00 = (void *)(uptr)result.field_08;
+    out->field_04 = (void *)(uptr)result.field_00;
+    out->field_08 = (void *)(uptr)result.field_04;
     out->field_0C = result.field_0E;
     out->field_10 = result.field_0C;
     out->field_14 = result.field_0C;
@@ -507,7 +507,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
             self_local->unk_b4 = 1;
             if ((fn_12_2D470((Sig_fn_12_2D470_MovieModuleState *)self_local->unk_40, &sp20, &sp1c) == 0)
                 && (sp1c >= 0x800) && (sp20 != 0)) {
-                entry = fn_12_3310C((uptr)sp20, sp1c);
+                entry = fn_12_3310C(sp20, sp1c);
                 if (entry != 0) {
                     if ((fn_12_32EAC((void *)entry, (u32 *)&sp8) != 0) && (sp8 != 0)
                         && (fn_12_32DBC((void *)entry, 0xE0, &spC) != 0) && (spC != 0)

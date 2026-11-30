@@ -281,7 +281,12 @@ extern void fn_1_E2DCC(void);
 extern void fn_1_E252C(s16 arg0, s16 arg1, Sig_fn_1_E1E9C_fn_1_E1E9C_PhysObj * arg2);
 extern void fn_1_E2AE8(void);
 extern s16 fn_1_7B054(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: unprototyped to match the K&R device definition below */
 extern void fn_1_E5930();
+#else
+extern void fn_1_E5930(void *base, u64 mask);
+#endif
 extern Obj_1_bss_84428 *fn_1_FB0A8(void);
 extern void fn_1_E1C10(void);
 extern void fn_1_E87A4(f64, f64);
@@ -291,7 +296,7 @@ extern u8 lbl_1_bss_9C;
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
-extern void fn_1_8D1C8(void *object, void *callback, int arg);
+extern void fn_1_8D1C8(void *object, void *callback, void *arg);
 extern void lbl_8006DCA4();
 extern f32 fn_1_A71AC(void);
 extern void fn_8006F828();
@@ -411,7 +416,14 @@ extern void fn_1_E1E9C(fn_1_E1E9C_PhysObj *obj);
 extern u8 * fn_1_14F04(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail loads the f32 before the integer arguments */
 extern f32 fn_1_9E14C(f32 t, s32 count, void *keys);
+#define FN_1_9E14C(count, keys, t) fn_1_9E14C(t, count, keys)
+#else
+extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
+#define FN_1_9E14C(count, keys, t) fn_1_9E14C(count, keys, t)
+#endif
 extern void lbl_8006E0B4(f32, f32, f32);
 extern char *strcat(char *dest, const char *src);
 extern f32 lbl_1_rodata_6808;
@@ -1675,11 +1687,11 @@ void fn_1_E2DCC(void) {
                 mathutil_mtxA_rotate_z(182.04444885253906f * story->unk_20.z);
                 mathutil_mtxA_rotate_y(182.04444885253906f * story->unk_20.y);
                 mathutil_mtxA_rotate_x(182.04444885253906f * story->unk_20.x);
-                lbl_8006E0B4(fn_1_9E14C(0.0f, curves[6], (void *)curves[7]), fn_1_9E14C(0.0f, curves[8], (void *)curves[9]),
-                             fn_1_9E14C(0.0f, curves[10], (void *)curves[11]));
-                mathutil_mtxA_rotate_z(182.04444885253906f * fn_1_9E14C(0.0f, curves[4], (void *)curves[5]));
-                mathutil_mtxA_rotate_y(182.04444885253906f * fn_1_9E14C(0.0f, curves[2], (void *)curves[3]));
-                mathutil_mtxA_rotate_x(182.04444885253906f * fn_1_9E14C(0.0f, curves[0], (void *)curves[1]));
+                lbl_8006E0B4(FN_1_9E14C(curves[6], (void *)curves[7], 0.0f), FN_1_9E14C(curves[8], (void *)curves[9], 0.0f),
+                             FN_1_9E14C(curves[10], (void *)curves[11], 0.0f));
+                mathutil_mtxA_rotate_z(182.04444885253906f * FN_1_9E14C(curves[4], (void *)curves[5], 0.0f));
+                mathutil_mtxA_rotate_y(182.04444885253906f * FN_1_9E14C(curves[2], (void *)curves[3], 0.0f));
+                mathutil_mtxA_rotate_x(182.04444885253906f * FN_1_9E14C(curves[0], (void *)curves[1], 0.0f));
                 obj->unk_F4.x = story->unk_14.x * story->unk_4.x;
                 obj->unk_F4.y = story->unk_14.y * story->unk_4.y;
                 obj->unk_F4.z = story->unk_14.z * story->unk_4.z;
@@ -3115,7 +3127,7 @@ struct fn_1_E5770_Arg0 {
     u64 unk_138;
 };
 
-s32 fn_1_E5770(struct fn_1_E5770_Arg0 *arg0, u32 arg1, u64 mask) {
+s32 fn_1_E5770(struct fn_1_E5770_Arg0 *arg0, u64 mask) {
     return (arg0->unk_138 & mask) ? 1 : 0;
 }
 /* fzgx:end fn_1_E5770 */
@@ -3237,6 +3249,8 @@ void fn_1_E58CC(void *base, const void *value) {
 /* fzgx:end fn_1_E58CC */
 
 /* fzgx:begin fn_1_E5930 */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the u64 spelling drops two @N labels and renumbers the pooled literal (@318) */
 void fn_1_E5930(base, unused, mask138, mask13c)
 void *base;
 u32 unused;
@@ -3248,33 +3262,17 @@ u32 mask13c;
     *(u32 *)((char *)base + 0x13c) = value13c | mask13c;
     *(u32 *)((char *)base + 0x138) = value138 | mask138;
 }
+#else
+void fn_1_E5930(void *base, u64 mask) {
+    ((struct fn_1_E5770_Arg0 *)base)->unk_138 |= mask;
+}
+#endif
 /* fzgx:end fn_1_E5930 */
 
 /* fzgx:begin fn_1_E594C */
-struct fn_1_E594C_Arg0 {
-    u8 pad_0[0x138];
-    u32 unk_138;
-    u32 unk_13C;
-};
-
-#pragma opt_propagation off
-#pragma peephole off
-void fn_1_E594C(struct fn_1_E594C_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    s32 inv2;
-    u32 value138;
-    s32 inv3;
-    u32 value13c;
-
-    value13c = arg0->unk_13C;
-    inv3 = ~arg3;
-    value138 = arg0->unk_138;
-    inv2 = ~arg2;
-    arg0->unk_13C = ((value13c) & inv3);
-    arg0->unk_138 = ((value138) & inv2);
+void fn_1_E594C(void *base, u64 mask) {
+    ((struct fn_1_E5770_Arg0 *)base)->unk_138 &= ~mask;
 }
-#pragma peephole reset
-
-#pragma opt_propagation reset
 /* fzgx:end fn_1_E594C */
 
 /* fzgx:begin fn_1_E5970 */

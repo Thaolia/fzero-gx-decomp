@@ -140,7 +140,7 @@ extern int fn_1_4CAC(void);
 extern int fn_1_40F44(void);
 extern void fn_1_3ED8C(void *,u8,u8,u8,u8,u8,u32);
 extern u32 fn_1_3F4B8(u32,u32,u32,u32,u32,u32);
-extern u32 fn_1_3EB78(u32,void *,void *,void *);
+extern void fn_1_3EB78(u8,u8 *,u8 *,u32 *);
 extern u32 fn_1_3EA90(u32,void *,void *,void *);
 extern void fn_1_86194(f32);
 extern int fn_1_24F10(void *,f32);

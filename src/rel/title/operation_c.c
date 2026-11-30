@@ -399,7 +399,7 @@ extern struct fn_8_DD64_lbl_801A63D0 lbl_801A63D0;
 
 
 typedef struct Sig_fn_800081C8_Color Sig_fn_800081C8_Color;
-extern u32 fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, f32);
+extern Sig_fn_800081C8_Color fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, f32);
 
 
 extern u8 * strstr(u8 *, const u8 *);
@@ -709,9 +709,8 @@ Sig_fn_800081C8_Color black = {0, 0, 0, 255};
 Sig_fn_800081C8_Color white = {255, 255, 255, 255};
 loc_10 = black;
 loc_C = white;
-v1 = fn_800081C8(loc_10, loc_C, v5);
+*(Sig_fn_800081C8_Color *)&loc_18.a[14] = fn_800081C8(loc_10, loc_C, v5);
 }
-loc_18.a[14] = v1;
 fn_1_4F734((FontDrawPacket *)&loc_18);
 v20 = strstr(v20 + 2, p_lbl_8_data_A1E8 + 196);
 }
@@ -1090,7 +1089,7 @@ return;
 #include "rel/title/name_entry.h"
 extern s16 lbl_1_bss_960;
 extern void fn_1_1380F0(void *);
-extern void fn_1_133DBC(void *);
+extern void fn_1_133DBC(s32);
 extern u32 fn_1_412A0(u32);
 extern u32 fn_1_426C(u32);
 extern u32 fn_1_48140(u32);
@@ -1639,7 +1638,7 @@ fn_1_49590((0.300000012f));
 fn_1_495B0(0x80000000U);
 }
 fn_1_4A0D8((const char *)(*(uptr *)(base + 16)));
-fn_1_133DBC((void *)1);
+fn_1_133DBC(1);
 }
 }
 /* fzgx:end fn_8_EFA4 */
@@ -1814,14 +1813,14 @@ static inline void clear_name_entry_flag(void) {
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
 
-void fn_8_F9E4(u32 arg0, u32 arg1, u8 arg2) {
+void fn_8_F9E4(uptr arg0, uptr arg1, u8 arg2) {
     Node *n;
     u32 i;
 
     fn_8_F9E4__fzgx_obj_lbl_8_bss_550 = (Obj *)fn_1_45D0(lbl_801A6410, 0x40, (const char *)fn_8_F9E4__fzgx_obj_lbl_8_data_A288, 0x4ef);
     fn_800793D4((u8 *)fn_8_F9E4__fzgx_obj_lbl_8_bss_550, 0, 0x40);
-    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_4 = arg0;
-    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_8 = arg1;
+    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_4 = (u32)arg0;
+    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_8 = (u32)arg1;
     fn_1_435C(arg0);
     fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_18 = fn_1_3F8C((char *)fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_38, (void *)fn_8_E440, 0, 0xa);
     fn_1_47F74(0x8f);

@@ -10,7 +10,7 @@ typedef struct MovieState_u1 {
     u8 unk_1ac[4];
     s32 head;
     s32 tail;
-    void *entries[0x20];
+    int entries[0x20];
 } MovieState_u1;
 
 typedef struct MovieModule_u1 {
@@ -151,7 +151,7 @@ extern const u8 lbl_12_rodata_ADC[16];
 extern const u8 lbl_12_rodata_AEC[20];
 extern u8 lbl_12_bss_69B0[12];
 extern int fn_12_6A18(Sig_fn_12_6A18_MovieModule *, Sig_fn_12_6A18_MovieValues *);
-extern u32 fn_12_24760();
+extern u32 fn_12_24760(const void *data, u32 size);
 extern u8 lbl_12_rodata_B90[56];
 extern u32 lbl_12_bss_69BC[549];
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
@@ -202,7 +202,7 @@ s32 fn_12_22FBC(MovieModule *module, s32 *out_entry, s32 *out_value) {
 /* --- rel/movie_module/fn_12_23078.c --- */
 
 
-int fn_12_23078(MovieModule_u1 *module, void *entry, int value) {
+int fn_12_23078(MovieModule_u1 *module, int entry, int value) {
     u8 local[8];
     MovieState_u1 *state = &module->state;
     int pending = value;

@@ -949,7 +949,7 @@ extern void fn_1_A2D84(u32 arg0);
 #pragma opt_lifetimes off
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 50 disassembly lines (live_camera/fn_1_E174.c) */
 #pragma opt_propagation off
-void fn_1_E174(f32 arg0) {
+void fn_1_E174(void) {
     /* WARNING: compiler-diff device, not original code: f32 load carrier; reading the member directly changes 12 disassembly lines */
     f32 fzgx_live;
     struct fn_1_E174_lbl_1_bss_1148 *p_lbl_1_bss_1148;
@@ -995,7 +995,6 @@ void fn_1_E174(f32 arg0) {
     }
     }
     }
-    v3 = arg0;
     if (p_lbl_1_bss_1148->unk_14 != 0 && fn_1_40BB4() == 0 && (s32)fn_1_F2F34() != 0) {
     if (p_lbl_1_bss_1148->unk_664 != 0) {
     p_lbl_1_data_43B8->unk_14A = 41;
@@ -3861,11 +3860,11 @@ u8 fn_1_12850(void) {
 
 /* fzgx:begin fn_1_12860 */
 // Initializes the live-camera state before returning the active camera result.
-u32 fn_1_12860(u32 arg0, u32 arg1) {
+u32 fn_1_12860(void *src, void *dst) {
     u32 *state = (u32 *)lbl_1_bss_1800;
 
-    state[0] = arg0;
-    state[1] = arg1;
+    state[0] = (uptr)src;
+    state[1] = (uptr)dst;
     state[2] = 0;
     return fn_1_1289C(state)[0];
 }
@@ -4047,9 +4046,9 @@ u32 fn_1_12B88(char *path, u8 *out, u8 *ctx) {
 /* fzgx:end fn_1_12B88 */
 
 /* fzgx:begin fn_1_12F78 */
-u32 fn_1_12F78(void *arg0, u32 arg1) {
-    strcpy((char *)&lbl_1_bss_3B30, (const char *)arg0);
-    lbl_1_bss_3B30.unk_80 = arg1;
+u32 fn_1_12F78(const char *name, void *dst) {
+    strcpy((char *)&lbl_1_bss_3B30, name);
+    lbl_1_bss_3B30.unk_80 = (uptr)dst;
     lbl_1_bss_3B30.unk_84 = 0;
     return *fn_1_1304C(&lbl_1_bss_3B30, NULL);
 }

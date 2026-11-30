@@ -227,7 +227,7 @@ extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
 extern void *fn_80008EC8(void *arenaStart, void *arenaEnd, int maxHeaps);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
-extern u32 lbl_801A6CFC;
+extern uptr lbl_801A6CFC;
 extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
 extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
 extern u8 lbl_1_bss_8E6B0[308];
@@ -2003,12 +2003,12 @@ sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
 
 /* fzgx:begin fn_1_4010 */
 // Store a value in the indexed entry of the active table.
-u32 fn_1_4010(u32 arg0, u32 arg1) {
+void *fn_1_4010(s32 arg0, void *arg1) {
     uptr *table = (uptr *)lbl_1_bss_DAC;
     u8 *entry = (u8 *)table[1] + arg0 * 36;
 
-    *(u32 *)(entry + 24) = arg1;
-    return (uptr)entry;
+    *(void **)(entry + 24) = arg1;
+    return entry;
 }
 /* fzgx:end fn_1_4010 */
 
@@ -2017,20 +2017,20 @@ struct fn_1_4030_lbl_1_bss_DA8 {
     uptr unk_0;
 };
 
-u32 fn_1_4030(u32 arg0) {
+void *fn_1_4030(void *arg0) {
     uptr v0;
-    u32 v1;
-    u32 v2;
-    v0 = *(u32 *)((*(struct fn_1_4030_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 + 8);
-    v1 = *(u32 *)(v0);
-    v2 = arg0;
+    uptr v1;
+    uptr v2;
+    v0 = *(uptr *)((*(struct fn_1_4030_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 + 8);
+    v1 = *(uptr *)(v0);
+    v2 = (uptr)arg0;
     if (v1 == 0) {
     v2 = 0;
-    return v2;
+    return (void *)v2;
     }
-    *(u32 *)((u8 *)v0 + 0) = v2;
+    *(uptr *)((u8 *)v0 + 0) = v2;
     v2 = v1;
-    return v2;
+    return (void *)v2;
 }
 /* fzgx:end fn_1_4030 */
 
@@ -2056,7 +2056,7 @@ struct fn_1_407C_lbl_1_bss_DA8 {
 };
 
 
-void fn_1_407C(s32 arg_sp0) {
+void fn_1_407C(void) {
     uptr var_r31;
     uptr temp_r30;
     s32 temp_r29;
@@ -2488,23 +2488,23 @@ s32 fn_1_48B0(u32 arg0, u32 arg1) {
 
 /* fzgx:begin fn_1_48E8 */
 #pragma opt_propagation off
-s32 fn_1_48E8(u32 arg0, u32 arg1) {
+void *fn_1_48E8(u32 arg0, u32 arg1) {
     u32 step;
-    u32 *counter;
-    u32 value;
-    s32 result;
-    u32 total;
+    uptr *counter;
+    uptr value;
+    sptr result;
+    uptr total;
 
     counter = &lbl_801A6CFC;
     value = *counter;
     step = ((value - 1) / arg1) + 1;
     result = arg1 * step;
     total = result + arg0;
-    if (total > (*(u32 *)&lbl_801A6CF8)) {
+    if (total > (*(uptr *)&lbl_801A6CF8)) {
         return 0;
     }
     *counter = total;
-    return result;
+    return (void *)result;
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_1_48E8 */

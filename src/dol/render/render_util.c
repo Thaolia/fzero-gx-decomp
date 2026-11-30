@@ -189,7 +189,19 @@ u32 fn_80007D58(f32 *arg0) {
     return flags[0];
 }
 
-u32 fn_80007F70(u8 *arg0, u8 *arg1, s32 arg2, f32 arg3) {
+/* WARNING: compiler-diff device, not original code: MWCC passes a GXColor by value as a pointer
+   to a copy and returns it in r3, so both spellings share one ABI, but the by-value one
+   renumbers the unit's @N literals. */
+#ifdef __MWERKS__
+u32 fn_80007F70(u8 *arg0, u8 *arg1, s32 arg2, f32 arg3)
+#else
+GXColor fn_80007F70(GXColor c0, GXColor c1, s32 arg2, f32 arg3)
+#endif
+{
+#ifndef __MWERKS__
+    u8 *arg0 = (u8 *)&c0;
+    u8 *arg1 = (u8 *)&c1;
+#endif
     RenderColor result;
     f32 blend;
     f32 r, g, b, a;
@@ -216,9 +228,15 @@ u32 fn_80007F70(u8 *arg0, u8 *arg1, s32 arg2, f32 arg3) {
     result.c.g = arg0[1] - (u8)(g * ((f32)arg0[1] - arg1[1]));
     result.c.b = arg0[2] - (u8)(b * ((f32)arg0[2] - arg1[2]));
     result.c.a = arg0[3] - (u8)(a * ((f32)arg0[3] - arg1[3]));
+#ifdef __MWERKS__
     return result.word;
+#else
+    return result.c;
+#endif
 }
 
+/* WARNING: compiler-diff device, not original code (see fn_80007F70) */
+#ifdef __MWERKS__
 u32 fn_800081C8(GXColor arg0, GXColor arg1, f32 arg2) {
     GXColor color0;
     GXColor color1;
@@ -227,6 +245,11 @@ u32 fn_800081C8(GXColor arg0, GXColor arg1, f32 arg2) {
     color0 = arg0;
     return fn_80007F70((u8 *)&color0, (u8 *)&color1, lbl_801A66A0, arg2);
 }
+#else
+GXColor fn_800081C8(GXColor arg0, GXColor arg1, f32 arg2) {
+    return fn_80007F70(arg0, arg1, lbl_801A66A0, arg2);
+}
+#endif
 
 static inline void RenderPosition(f32 x, f32 y, f32 z) {
     GX_WRITE_F32(x);
@@ -550,6 +573,7 @@ void fn_80008DB4(void *first, f32 amount, void *second, void *out) {
 }
 
 #if defined(VERSION_GFZE01)
-void fn_80008E30(void) {
+u32 fn_80008E30(u32 value) {
+    return value;
 }
 #endif

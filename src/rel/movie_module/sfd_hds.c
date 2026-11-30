@@ -74,7 +74,7 @@ extern int fn_12_310A0(void *, u8, s32 *);
 extern int fn_12_30F20(void *, u8, s32 *);
 extern int fn_12_30D8C(void *, u8, s32 *);
 extern int fn_12_30BF8(void *, u8, s32 *);
-extern void * fn_12_3310C();
+extern void *fn_12_3310C(const void *, u32);
 extern void fn_12_23F5C(void *arg0, MovieSlotInfo *arg1);
 extern void fn_12_330E0(void *);
 extern int fn_12_24E94(fn_12_245C4_MovieModule *self);
@@ -118,10 +118,10 @@ typedef struct fn_12_23F34_MovieModule {
     u8 pad_00[0x78];
     s32 unk_78;
     u32 unk_7c;
-    u8 *unk_80;
+    s32 unk_80;
 } fn_12_23F34_MovieModule;
 
-u8 *fn_12_23F34(fn_12_23F34_MovieModule *self) {
+s32 fn_12_23F34(fn_12_23F34_MovieModule *self) {
     if (self->unk_78 != 0) {
         return self->unk_80 + self->unk_7c * 0x64;
     }
@@ -320,11 +320,11 @@ int fn_12_24670(fn_12_24670_MovieModule *self, void *arg, int size) {
 /* fzgx:begin fn_12_24760 */
 /* --- rel/movie_module/fn_12_24760.c --- */
 
-u32 fn_12_24760(void) {
+u32 fn_12_24760(const void *data, u32 size) {
     void *movie;
     u32 result;
 
-    movie = fn_12_3310C();
+    movie = fn_12_3310C(data, size);
     if (movie == 0) {
         return 0;
     }

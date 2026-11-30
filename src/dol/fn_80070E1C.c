@@ -17,7 +17,7 @@ extern uptr lbl_801A6D1C;
 extern uptr lbl_801A6D20;
 extern uptr lbl_801A6D24;
 extern void OSReport(const char *, ...);
-extern void fn_8007174C(u32, u32);
+extern void fn_8007174C(char *, char *);
 
 u32 fn_80070E1C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     uptr alloc;
@@ -32,7 +32,7 @@ u32 fn_80070E1C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     size = ((fn_80070E1C_Fn2)lbl_801A6D1C)(t0);
     alloc = ((fn_80070E1C_Fn3)lbl_801A6D0C)((size + 31) & ~0x1F);
     if (alloc == 0) {
-        fn_8007174C((uptr)"alloc: <%s> not enough memory.", arg0);
+        fn_8007174C("alloc: <%s> not enough memory.", (char *)arg0);
     }
     ((fn_80070E1C_Fn4)lbl_801A6D18)(t0, alloc, size, 0);
     ((fn_80070E1C_Fn5)lbl_801A6D14)(t0);

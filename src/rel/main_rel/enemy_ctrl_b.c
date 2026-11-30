@@ -1221,7 +1221,7 @@ extern s16 fn_1_E5430(s16 index);
 extern s16 fn_1_E5568(s16 id);
 extern int fn_1_EB0B0(void);
 extern void *fn_1_EB0D8(u32 i);
-extern void fn_80006E10(u32 arg0);
+extern void fn_80006E10(const char *path);
 extern u32 fn_80008E84(u32 arg0);
 extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void fn_8006E250(f32 *src, f32 *dst);
@@ -1253,7 +1253,7 @@ void fn_1_C47B4(void);
 void fn_1_C487C(void *arg0);
 void fn_1_C4ABC(Machine *car);
 void fn_1_C6ED4(Fn1C6ED4Enemy *self);
-u32 fn_1_C6F70(void);
+void *fn_1_C6F70(void);
 void fn_1_C6F80(u8 value);
 void fn_1_C6F8C(void);
 void fn_1_C7224(void);
@@ -1294,7 +1294,7 @@ extern void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3);
 extern void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2);
 extern void fn_1_D01B0(u32 unused1, s16 unused2, f32 farg0);
 extern void fn_1_D0428(void);
-void fn_1_D0728(u32 arg0, u32 arg1);
+void fn_1_D0728(void);
 void fn_1_D0790(void);
 void fn_1_D07AC(u32 index, u32 value);
 void fn_1_D07C4(u32 arg0, u32 arg1);
@@ -4332,7 +4332,7 @@ void fn_1_D0428(void) {
 /* fzgx:end fn_1_D0428 */
 
 /* fzgx:begin fn_1_D0728 */
-void fn_1_D0728(u32 arg0, u32 arg1) {
+void fn_1_D0728(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {

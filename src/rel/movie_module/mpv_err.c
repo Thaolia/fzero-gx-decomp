@@ -31,7 +31,7 @@ struct MPVContext {
     } fields;
 };
 extern uptr lbl_12_bss_4E60[6];
-extern s32 fn_12_CAB4(u32 arg0);
+extern s32 fn_12_CAB4(void *arg0);
 
 extern uptr lbl_12_bss_4E60[6];
 
@@ -98,7 +98,7 @@ static inline int MPVERR_SetCode(MPVContext *handle, int error) {
 }
 
 int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, void *object) {
-    if (fn_12_CAB4( (uptr)(MPVContext *)(handle)) != 0) {
+    if (fn_12_CAB4((MPVContext *)(handle)) != 0) {
         return MPVERR_SetCode(0, 0xFF030203);
     }
     handle->fields.view_error_info.error_info.fields.view_callback.callback = callback;

@@ -21,7 +21,12 @@ extern void fn_1_103264(void *, void *);
 
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
-extern u32 fn_1_76504(sptr, void *, s32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the u8 return adds a clrlwi at the call */
+extern u32 fn_1_76504(s32 kind, void *arg1, s32 flag);
+#else
+extern u8 fn_1_76504(s32 kind, void *arg1, s32 flag);
+#endif
 extern void fn_1_7269C(u32 arg0, s32 arg1, void *arg2);
 extern void fn_1_5948(s32 index);
 extern void fn_1_D8388(void *obj);
@@ -142,7 +147,12 @@ void fn_1_D7274(void) {
 /* fzgx:begin fn_1_D744C */
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
-extern u32 fn_1_76504(sptr, void *, s32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the u8 return adds a clrlwi at the call */
+extern u32 fn_1_76504(s32 kind, void *arg1, s32 flag);
+#else
+extern u8 fn_1_76504(s32 kind, void *arg1, s32 flag);
+#endif
 extern void fn_1_7269C(u32 arg0, s32 arg1, void *arg2);
 extern void fn_1_5948(s32 index);
 extern void fn_1_D8388(void *obj);

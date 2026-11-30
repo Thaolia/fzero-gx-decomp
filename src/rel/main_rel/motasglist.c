@@ -170,7 +170,7 @@ struct fn_1_41850_Node {
     void *next;
 };
 
-void fn_1_41850(void *arg0, s32 arg_sp0) {
+void fn_1_41850(void *arg0) {
     void *temp_r4;
     void *temp_r4_2;
     void *temp_r4_3;

@@ -8,7 +8,15 @@ extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
 extern void fn_1_DAF94();
 extern s32 fn_1_5910();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail loads &lbl_1_data_2A7E0 into r3 before this
+ * call; fn_1_9D260 takes no argument and returns a mode mask */
 extern void *fn_1_9D260();
+#define FN_1_9D260() fn_1_9D260(&lbl_1_data_2A7E0)
+#else
+extern u32 fn_1_9D260(void);
+#define FN_1_9D260() ((void *)(uptr)fn_1_9D260())
+#endif
 extern s16 fn_1_7B054();
 extern s16 fn_1_3F0C8(void);
 extern void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2);
@@ -41,7 +49,7 @@ void fn_1_DAD6C(void) {
 
 extern u32 fn_1_58C4();
 extern s32 fn_1_5948();
-extern void fn_1_627C();
+extern void fn_1_627C(s32 index);
 
 struct fn_1_DADA8_lbl_1_data_2A7E0 {
     u8 pad_0[0x3C];
@@ -69,7 +77,7 @@ extern u32 fn_1_58C4();
 extern s32 fn_1_5948();
 
 extern void fn_1_106084(void *target, s32 index, f32 x, f32 y, f32 z);
-extern void fn_1_627C();
+extern void fn_1_627C(s32 index);
 extern void fn_1_DB138();
 
 void fn_1_DAE24(void) {
@@ -112,7 +120,7 @@ void fn_1_DAEFC(void) {
 
     slot = fn_1_5910();
     background = lbl_1_data_2A7E0.unk_3C;
-    fn_1_DB198(background, fn_1_9D260(&lbl_1_data_2A7E0));
+    fn_1_DB198(background, FN_1_9D260());
     fn_1_9AD88();
     if (fn_1_7B054() == 42) {
         if (fn_1_3F0C8() != 39) {

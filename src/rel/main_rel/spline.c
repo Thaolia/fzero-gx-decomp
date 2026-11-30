@@ -1331,7 +1331,13 @@ extern void lbl_8006DCA4(void);
 extern f32 lbl_8006D668(void *);
 extern void lbl_8006D5F0(LightVec_F75D8 *, LightVec_F75D8 *, f32);
 extern void lbl_8006E1C0(LightVec_F75D8 *, LightVec_F75D8 *);
+/* WARNING: compiler-diff device, not original code: MWCC passes a GXColor by value as a pointer to
+   a copy; spelling the by-value call renumbers the unit's @N literals. */
+#ifdef __MWERKS__
 extern void fn_800356AC(LightObj_F75D8 *, LightColor_F75D8 *);
+#else
+extern void fn_800356AC(LightObj_F75D8 *, LightColor_F75D8);
+#endif
 extern void fn_80035680(LightObj_F75D8 *, f32, f32, f32);
 extern void fn_80035690(LightObj_F75D8 *, f32, f32, f32);
 extern void fn_80035420(LightObj_F75D8 *, f32, s32);
@@ -1386,10 +1392,18 @@ void fn_1_F75D8(LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3) {
         lbl_8006E1C0(&dir, &dir);
         if (useOverride && fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20[idx] != 0) {
             LightColor_F75D8 color = fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30[idx];
+#ifdef __MWERKS__
             fn_800356AC(&obj, &color);
+#else
+            fn_800356AC(&obj, color);
+#endif
         } else {
             LightColor_F75D8 color = light->color;
+#ifdef __MWERKS__
             fn_800356AC(&obj, &color);
+#else
+            fn_800356AC(&obj, color);
+#endif
         }
         fn_80035680(&obj, pos.x, pos.y, pos.z);
         fn_80035690(&obj, dir.x, dir.y, dir.z);
@@ -1410,11 +1424,11 @@ void fn_1_F75D8(LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3) {
 /* fzgx:end fn_1_F75D8 */
 
 /* fzgx:begin fn_1_F7870 */
-void fn_1_F7870(u32 value) {
-    uptr values[2];
+void fn_1_F7870(void *value) {
+    void *values[2];
 
     values[0] = value;
-    values[1] = 0;
+    values[1] = NULL;
     fn_1_F75D8((struct LightDesc_F75D8 **)values, 0, 1, 0);
 }
 /* fzgx:end fn_1_F7870 */

@@ -749,7 +749,7 @@ void fn_12_124A0(MPVContext *context) {
 /* fzgx:begin fn_12_1258C */
 /* --- rel/movie_module/fn_12_1258C.c --- */
 // fn_12_1258C: empty in retail (single blr).
-void fn_12_1258C(void) {
+void fn_12_1258C(void *context) {
 }
 /* fzgx:end fn_12_1258C */
 
@@ -769,7 +769,7 @@ typedef struct {
     s16 field_272;
 } MovieCtx;
 
-void fn_12_12590(MovieCtx *m, u32 lab_unused0) {
+void fn_12_12590(MovieCtx *m) {
     s16 *fzgx_value;
     s32 w0;
     s32 rows;

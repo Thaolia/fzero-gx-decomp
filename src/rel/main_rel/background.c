@@ -1212,7 +1212,7 @@ extern void fn_1_56000(u8 compareEnable, u8 compareFunc, u8 updateEnable);
 extern void fn_1_55FC4(f32 scale);
 extern void fn_1_55FF0(f32 scale);
 extern void fn_1_556B8(void *value);
-extern void fn_1_553C4(void *value, void *arg);
+extern void fn_1_553C4(void *value, s32 index);
 extern void fn_1_55210(void *value);
 extern void fn_1_9D3E8(void *, void *, void *);
 extern void fn_1_55678(void *value);
@@ -1248,7 +1248,7 @@ extern void fn_80071718(u32);
 extern void fn_800711A8(void *);
 extern uptr fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
-extern void fn_1_14F6F8(u8 arg0, u8 arg1, u8 arg2, void *arg3);
+extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_1_9D360(Burner *burner, fn_1_9D360_BurnerTable *table, u8 *indices);
 extern const f32 lbl_1_rodata_4100;
@@ -4375,7 +4375,7 @@ typedef struct {
     u32 unk_4C;
     u32 unk_50;
     u32 unk_54;
-    void *unk_58;
+    s32 unk_58;
     u8 pad_5C[0x8];
     s32 unk_64;
     u8 pad_68[0x20];
@@ -5464,7 +5464,7 @@ typedef struct {
     fn_1_9CE1C_BurnerEntry *entries;
 } fn_1_9CE1C_BurnerTable;
 
-s32 fn_1_9CE1C(const char *arg0, s32 arg1) {
+void *fn_1_9CE1C(const char *arg0, s32 arg1) {
     fn_1_9CE1C_BurnerTable *table;
     fn_1_9CE1C_BurnerEntry *entries;
     s32 found;
@@ -5523,7 +5523,7 @@ s32 fn_1_9CE1C(const char *arg0, s32 arg1) {
     }
 
     if (found != 0) {
-        return (sptr)entries;
+        return entries;
     }
     return 0;
 }

@@ -140,7 +140,13 @@ extern void fn_1_7BCCC(Vec3 *v);
 extern void fn_80035680(GXLightObj *lt, f32 x, f32 y, f32 z);
 extern void fn_80035690(GXLightObj *lt, f32 x, f32 y, f32 z);
 extern void fn_80035420(GXLightObj *lt, f32 cutoff, s32 fn);
+/* WARNING: compiler-diff device, not original code: MWCC passes a GXColor by value as a pointer to
+   a copy; spelling the by-value call renumbers the unit's @N literals. */
+#ifdef __MWERKS__
 extern void fn_800356AC(GXLightObj *lt, GXColor *c);
+#else
+extern void fn_800356AC(GXLightObj *lt, GXColor c);
+#endif
 extern void GXInitLightDistAttn(GXLightObj *lt, f32 ref_dist, f32 ref_br, s32 fn);
 extern void fn_1_7BB80(GXLightObj *lt, s32 id);
 extern void fn_1_7BD6C(s32);
@@ -1188,7 +1194,11 @@ void fn_1_7E1DC(void) {
     fn_80035420(&light, 0.0f, 0);
     {
         GXColor c = *(GXColor *)lbl_1_bss_6D7E8->lights->color;
+#ifdef __MWERKS__
         fn_800356AC(&light, &c);
+#else
+        fn_800356AC(&light, c);
+#endif
     }
     GXInitLightDistAttn(&light, 0.0f, 0.0f, 0);
     fn_1_7BB80(&light, 1);

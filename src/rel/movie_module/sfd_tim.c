@@ -655,17 +655,17 @@ typedef struct MovieModuleEntry {
     s32 value;
 } MovieModuleEntry;
 
-void fn_12_2E41C(MovieModuleEntry *base, s32 value, s32 index) {
+void fn_12_2E41C(MovieModuleEntry *base, void (*value)(void), s32 index) {
     base = (MovieModuleEntry *)((u8 *)base + (index << 2));
-    base->value = value;
+    base->value = (s32)(uptr)value;
 }
 /* fzgx:end fn_12_2E41C */
 
 /* fzgx:begin fn_12_2E42C */
 /* --- rel/movie_module/fn_12_2E42C.c --- */
 
-void fn_12_2E42C(void) {
-    fn_12_332DC();
+int fn_12_2E42C(int a, int b, int c, int d) {
+    return fn_12_332DC(a, b, c, d);
 }
 /* fzgx:end fn_12_2E42C */
 

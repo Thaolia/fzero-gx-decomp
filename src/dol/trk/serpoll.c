@@ -60,7 +60,7 @@ extern char lbl_8009586C[];
 extern DSError fn_8008AF50(void *);
 extern DSError fn_8008AF48(void *);
 extern DSError fn_8008AF40(void *);
-extern void MWTRACE(u32, ...);
+extern void MWTRACE(int level, char *format, ...);
 extern void fn_80088764(InitData *data, int value);
 extern void TRKPostEvent(InitData *data);
 extern void *TRKGetBuffer(int);
@@ -69,7 +69,7 @@ extern s32 fn_80089244(u32 *out_a, uptr *out_b);
 extern s32 fn_80089144(void *value, u32 arg1);
 extern s32 fn_8008D3D4(void *dst, u32 size);
 extern s32 TRKAppendBuffer_ui8(void *buffer, const void *data, u32 length);
-extern void fn_800891B4(void *value);
+extern void fn_800891B4(int buffer_id);
 extern u32 fn_8008A754(void);
 extern void OSReport(const char *);
 extern void fn_8008A748(u32);
@@ -156,13 +156,13 @@ s32 fn_800894FC(void) {
                 TRKAppendBuffer_ui8((void *)local_8, local_50, local_10[0]);
             } else {
                 MWTRACE(8, "TestForPacket : Invalid size of packet hdr.size\n");
-                fn_800891B4((void *)result);
+                fn_800891B4(result);
                 result = -1;
             }
         }
     } else {
         MWTRACE(8, "TestForPacket : Invalid size of packet\n");
-        fn_800891B4((void *)result);
+        fn_800891B4(result);
         result = -1;
     }
     MWTRACE(1, "TestForPacket returning %ld\n", result);

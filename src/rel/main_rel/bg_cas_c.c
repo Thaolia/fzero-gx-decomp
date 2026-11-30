@@ -280,9 +280,9 @@ extern u32 camera_get_status(void);
 extern u32 lbl_1_rodata_7608;
 extern u32 fn_1_3F854(void);
 extern u32 lbl_1_rodata_7650[3];
-extern void fn_1_14DE80();
-extern void fn_1_14E054();
-extern void fn_1_14E198();
+extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha);
+extern void fn_1_14E054(void *parts, void *color, s16 index, f32 alpha);
+extern void fn_1_14E198(void *parts, void *color, s16 index, f32 alpha);
 extern void fn_1_55210(void *value);
 extern void fn_1_87238(struct Sig_fn_1_87238_fn_1_87238_Car *, s8, f32);
 extern f32 lbl_1_rodata_7614[2];
@@ -1202,8 +1202,8 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
     s8 v3;
     s16 v4;
     struct fn_1_FDC00_lbl_1_rodata_7650 loc_10;
-    u32 loc_C;
-    u32 loc_8;
+    void *loc_C;
+    void *loc_8;
     if (arg0 != 0) {
         v0 = *(u8 **)arg0;
         v3 = (s8)*(s16 *)(v0 + 954);

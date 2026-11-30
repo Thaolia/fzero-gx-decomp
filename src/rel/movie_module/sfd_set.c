@@ -11,7 +11,7 @@ extern int fn_12_2F1B4(u8 *base, int index);
 
 /* fzgx:begin fn_12_2D500 */
 
-s32 fn_12_2D500(u32 arg0, u32 arg1, uptr arg2) {
+s32 fn_12_2D500(void *arg0, s32 arg1, void **arg2) {
     uptr v0;
     u32 t0, t1;
     t0 = ((u32)fn_12_24990(arg0, arg1, arg2));
@@ -21,12 +21,12 @@ s32 fn_12_2D500(u32 arg0, u32 arg1, uptr arg2) {
     t1 = fn_12_24A88(v0, (0xFF000000 + 279));
     v0 = t1;
     } else {
-    v0 = (arg0 + (arg1 * 68));
+    v0 = ((uptr)arg0 + (arg1 * 68));
     v0 = *(u32 *)((u8 *)v0 + 6824);
     if (v0 == 0) {
-    *(u32 *)((u8 *)arg2 + 0) = 0;
+    *arg2 = 0;
     } else {
-    *(u32 *)((u8 *)arg2 + 0) = *(u32 *)((u8 *)v0 + 0);
+    *arg2 = (void *)(uptr)*(u32 *)((u8 *)v0 + 0);
     }
     v0 = 0;
     }

@@ -49,7 +49,7 @@ extern void *memset(void *dest, int value, u32 size);
 extern s32 atoi(u8 *text);
 extern void fn_80008BA8(void *dest, void *src, u32 size);
 extern f64 fn_80083E84(u8 *text);
-extern sptr fn_1_3F8C(void *name, void (*func)(void), s32 arg2, s32 arg3);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_426C(s32 id);
 extern void fn_1_435C(uptr arg0);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
@@ -119,7 +119,7 @@ void fn_1_154708(u32 arg0) {
     lbl_1_bss_8ED9C = arg0;
     lbl_1_data_49AA8 = -1;
     fn_1_435C(arg0);
-    lbl_1_data_49AA8 = fn_1_3F8C("RepMemcardEvent", fn_1_154798, 0, 18);
+    lbl_1_data_49AA8 = fn_1_3F8C("RepMemcardEvent", (void *)fn_1_154798, 0, 18);
     lbl_1_data_49AAC = -1;
     lbl_1_data_49AB0 = -1;
     lbl_1_data_49AB4 = -1;
