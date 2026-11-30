@@ -38,12 +38,12 @@ extern Obj_1_bss_3BE4 lbl_1_bss_3BE4;
 // lbl_1_data_5F5C: .data size 0x10, 2 refs from stcoli.c (own data block)
 extern u8 lbl_1_data_5F5C[0x10];
 
-// lbl_1_bss_6EAD0: .bss size 0x708, 2 refs from stcoli.c
+// lbl_1_bss_6EAD0: .bss size 0x708, 0 refs from stcoli.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
 #define FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
 typedef struct {
-    u32 unk_0;  // 23 loads, 0 stores
-    u32 unk_4;  // 9 loads, 0 stores
+    uptr unk_0;  // 23 loads, 0 stores
+    uptr unk_4;  // 9 loads, 0 stores
 } Obj_1_bss_6EAD0_At0;
 #endif
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0

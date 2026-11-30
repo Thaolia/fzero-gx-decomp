@@ -69,7 +69,7 @@ extern u8 lbl_1_bss_9C;
 // lbl_1_data_3D290: .data size 0x4, 2 refs from enemy_ctrl.c (own data block)
 extern u32 lbl_1_data_3D290;
 
-// lbl_1_bss_84: .bss size 0x18, 2 refs from enemy_ctrl.c
+// lbl_1_bss_84: .bss size 0x18, 0 refs from enemy_ctrl.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_84_At0
 #define FZGX_TYPEDEF_Obj_1_bss_84_At0
 typedef struct {
@@ -84,7 +84,7 @@ typedef struct {
     u32 unk_8;  // 1 loads, 0 stores
     u32 unk_C;  // 1 loads, 0 stores
     u32 unk_10;  // 2 loads, 0 stores
-    u32 unk_14;  // 2 loads, 2 stores
+    uptr unk_14;  // 2 loads, 2 stores
 } Obj_1_bss_84;
 #endif
 extern Obj_1_bss_84 lbl_1_bss_84;

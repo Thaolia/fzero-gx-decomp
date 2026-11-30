@@ -229,6 +229,26 @@ def typedefs(module, cache={}):
     return cache[module]
 
 
+def stale_blocks(module):
+    """{(module, header): symbols} for each generated-header block of a symbol whose typedefs.json
+    field entries say uptr/sptr while the block still declares that offset u32/s32. A symbol's
+    block is repeated in every TU header that uses it, and clang binds a field to one copy only."""
+    want = collections.defaultdict(set)
+    for sym, roles in typedefs(module).items():
+        if isinstance(roles, dict):
+            for k, spec in roles.items():
+                if k.endswith("fields") and isinstance(spec, dict):
+                    want[sym] |= {off for off, t in spec.items() if t in ("uptr", "sptr")}
+    out = collections.defaultdict(set)
+    for header in sorted((ROOT / "include/rel" / module).glob("*.h")):
+        for blk in header.read_text(errors="replace").split("\n\n"):
+            m = re.search(r"(?m)^// (\w+):", blk)
+            if m and m.group(1) in want and any(
+                    re.search(rf"\b[us]32 unk_{off};", blk) for off in want[m.group(1)]):
+                out[(module, header.name)].add(m.group(1))
+    return out
+
+
 def walk_file(tu, path):
     """One file's field evidence and plan, as plain data."""
     evidence = collections.Counter()           # field location -> sites
@@ -353,6 +373,8 @@ def main():
                     added += 1
         if apply_ and changed:
             typedefs_path(module).write_text(json.dumps(names, indent=1) + "\n")
+    for module in sorted({m for m, _, _ in records} | {m for m, _ in refresh}):
+        refresh.update(stale_blocks(module))
     for (module, header), syms in sorted(refresh.items()):
         tu = "" if header == "globals.h" else f" --tu {header[:-2]}.c"
         print(f"uv run tools/fzgx.py headers --module {module}{tu} --only {','.join(sorted(syms))} --write")

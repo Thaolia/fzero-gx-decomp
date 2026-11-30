@@ -51,7 +51,7 @@ extern Obj_1_bss_38454_Target *lbl_1_bss_38454;
 // lbl_1_data_3DDA8: .data size 0xC, 3 refs from bg_for.c (own data block)
 extern u8 lbl_1_data_3DDA8[0xC];
 
-// lbl_1_bss_7AE88: .bss size 0x30, 2 refs from bg_for.c
+// lbl_1_bss_7AE88: .bss size 0x30, 0 refs from bg_for.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_7AE88_At10
 #define FZGX_TYPEDEF_Obj_1_bss_7AE88_At10
 typedef struct {
@@ -84,22 +84,22 @@ typedef struct {
 #ifndef FZGX_TYPEDEF_Obj_1_bss_7AE88
 #define FZGX_TYPEDEF_Obj_1_bss_7AE88
 typedef struct {
-    u32 unk_0;  // 13 loads, 3 stores
+    uptr unk_0;  // 13 loads, 3 stores
     s16 unk_4;  // 12 loads, 3 stores
     u8 pad_6[0x2];
-    u32 unk_8;  // 12 loads, 3 stores
+    uptr unk_8;  // 12 loads, 3 stores
     s16 unk_C;  // 11 loads, 5 stores
     u8 pad_E[0x2];
     Obj_1_bss_7AE88_At10 *unk_10;  // 20 loads, 3 stores
     s16 unk_14;  // 11 loads, 5 stores
     u8 pad_16[0x2];
-    u32 unk_18;  // 12 loads, 3 stores
+    uptr unk_18;  // 12 loads, 3 stores
     s16 unk_1C;  // 11 loads, 3 stores
     u8 pad_1E[0x2];
-    u32 unk_20;  // 12 loads, 3 stores
+    uptr unk_20;  // 12 loads, 3 stores
     s16 unk_24;  // 11 loads, 4 stores
     u8 pad_26[0x2];
-    u32 unk_28;  // 12 loads, 3 stores
+    uptr unk_28;  // 12 loads, 3 stores
     s16 unk_2C;  // 12 loads, 5 stores
     u8 pad_2E[0x2];
 } Obj_1_bss_7AE88;

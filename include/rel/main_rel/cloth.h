@@ -75,12 +75,12 @@ extern Obj_1_bss_85250 lbl_1_bss_85250;
 // lbl_1_data_3F17C: .data size 0x8, 3 refs from cloth.c (own data block)
 extern u32 lbl_1_data_3F17C;
 
-// lbl_1_bss_85280: .bss size 0x8, 2 refs from cloth.c
+// lbl_1_bss_85280: .bss size 0x8, 0 refs from cloth.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_85280
 #define FZGX_TYPEDEF_Obj_1_bss_85280
 typedef struct {
-    u32 unk_0;  // 3 loads, 2 stores
-    u32 unk_4;  // 5 loads, 2 stores
+    uptr unk_0;  // 3 loads, 2 stores
+    uptr unk_4;  // 5 loads, 2 stores
 } Obj_1_bss_85280;
 #endif
 extern Obj_1_bss_85280 lbl_1_bss_85280;
