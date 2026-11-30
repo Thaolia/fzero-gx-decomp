@@ -4704,7 +4704,25 @@ end:
 /* fzgx:end fn_1_12999C */
 
 /* fzgx:begin fn_1_129D9C */
+#ifdef __MWERKS__
 extern void mathutil_mtxA_rotate_z__fzgx_offset_C();
+#else
+#include "mathutil_lc.h"
+/* mathutil_mtxA_rotate_z + 0xC (retail entry mathutil_mtxA_rotate_z_s_c): the asm body past its
+   angle-to-sine/cosine call, which rotates matrix A about Z by a sine (f1) and cosine (f2). */
+static void mathutil_mtxA_rotate_z_sin_cos(f32 sine, f32 cosine) {
+    f32 (*m)[4] = mathutilData->mtxA;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 x = m[i][0];
+        f32 y = m[i][1];
+        m[i][0] = x * cosine + y * sine;
+        m[i][1] = y * cosine - x * sine;
+    }
+}
+#define mathutil_mtxA_rotate_z__fzgx_offset_C mathutil_mtxA_rotate_z_sin_cos
+#endif
 #pragma opt_common_subs off
 
 void fn_1_129D9C(void *arg0, struct Vec3 *arg1, u8 *arg2, void *arg4,

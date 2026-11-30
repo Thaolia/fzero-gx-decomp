@@ -937,8 +937,14 @@ typedef struct AXRNAHandle_u2 {
 } AXRNAHandle_u2;
 
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 const char *const volatile lbl_800927BC = "\nAXRNA Ver.1.02 Build:May  9 2003 17:10:58\n";
+#else
+/* defined once, by dol/data/lbl_80092790.c, whose only word points to the same build string */
+// volatile: as above, a read the game performs although it discards the value
+extern const char *const volatile lbl_800927BC;
+#endif
 static const char *const lbl_800927C4__fzgx_offset_4[] = {
     "OFF",
     "ON ",

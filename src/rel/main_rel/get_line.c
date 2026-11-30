@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
 
@@ -161,7 +162,12 @@ typedef struct Vec3 {
 /* end game/vec3.h */
 
 extern f32 lbl_1_bss_7AC88[2];
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_86EC4__fzgx_offset_3[5];
+#else
+FZGX_OWNER(lbl_1_bss_86EC4);
+#define lbl_1_bss_86EC4__fzgx_offset_3 ((u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x3))
+#endif
 extern u32 fn_1_17920(u32, void *, f32);
 extern u32 fn_1_214C4(void *, u32, f32);
 extern void lbl_8006DC6C(void *);

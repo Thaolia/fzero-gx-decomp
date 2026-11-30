@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/sel/globals.h"
 /* sel.h without the objects this TU defines */
 
@@ -3737,7 +3738,12 @@ extern void fn_10_1772C(void);
 extern void fn_10_17814(sptr arg0);
 extern void fn_10_17E44(const struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1, s32 arg2);
 extern u16 fn_1_A5D88(void);
+#ifdef __MWERKS__
 extern u16 lbl_10_bss_51750__fzgx_offset_2[27];
+#else
+FZGX_OWNER(lbl_10_bss_51750);
+#define lbl_10_bss_51750__fzgx_offset_2 ((u16 *)(lbl_10_bss_51750__fzgx_owner + 0x2))
+#endif
 extern u8 lbl_10_data_601C[];
 extern u8 lbl_10_data_6028[];
 extern u8 lbl_10_data_6038[];

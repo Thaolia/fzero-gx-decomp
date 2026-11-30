@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 #include "dolphin/gx.h"
 /* the header types lbl_3_bss_7EE40 as one 0x81C0-byte object; this TU indexes its four 0x2060-byte slots */
@@ -114,7 +115,9 @@ extern s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 heig
 extern s8 fn_1_A5DC4(void);
 extern u8 lbl_1_rodata_26F8[];
 extern u16 fn_1_48690(u32 unused);
+#ifdef __MWERKS__
 extern void fzgx_pool_sink(f32);
+#endif
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern u32 lbl_3_bss_87000[16];
 extern void fn_3_D9A0_primer_f(f32);
@@ -138,6 +141,7 @@ extern void fn_1_496FC(f32 value1, f32 value2);
 extern char * fn_1_14EA74(s16 arg0, char *arg1, s16 arg2);
 extern u32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern u8 fn_3_10260__fzgx_offset_0[];
 extern u8 fn_3_104C4__fzgx_offset_0[];
 extern u8 fn_3_106FC__fzgx_offset_0[];
@@ -206,6 +210,144 @@ extern u8 lbl_3_data_315C__fzgx_offset_0[];
 extern u8 lbl_3_data_3168__fzgx_offset_0[];
 extern u8 lbl_3_data_3174__fzgx_offset_0[];
 extern u8 lbl_3_data_3180__fzgx_offset_0[];
+#else
+FZGX_OWNER(fn_3_10260);
+#define fn_3_10260__fzgx_offset_0 ((u8 *)(fn_3_10260__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_104C4);
+#define fn_3_104C4__fzgx_offset_0 ((u8 *)(fn_3_104C4__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_106FC);
+#define fn_3_106FC__fzgx_offset_0 ((u8 *)(fn_3_106FC__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_10B68);
+#define fn_3_10B68__fzgx_offset_0 ((u8 *)(fn_3_10B68__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_10CB8);
+#define fn_3_10CB8__fzgx_offset_0 ((u8 *)(fn_3_10CB8__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_113AC);
+#define fn_3_113AC__fzgx_offset_0 ((u8 *)(fn_3_113AC__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_1180C);
+#define fn_3_1180C__fzgx_offset_0 ((u8 *)(fn_3_1180C__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_118BC);
+#define fn_3_118BC__fzgx_offset_0 ((u8 *)(fn_3_118BC__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_F984);
+#define fn_3_F984__fzgx_offset_0 ((u8 *)(fn_3_F984__fzgx_owner + 0x0))
+FZGX_OWNER(fn_3_FD30);
+#define fn_3_FD30__fzgx_offset_0 ((u8 *)(fn_3_FD30__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1A44);
+#define lbl_3_data_1A44__fzgx_offset_0 ((u8 *)(lbl_3_data_1A44__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1A6C);
+#define lbl_3_data_1A6C__fzgx_offset_0 ((u8 *)(lbl_3_data_1A6C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1A70);
+#define lbl_3_data_1A70__fzgx_offset_0 ((u8 *)(lbl_3_data_1A70__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1ACC);
+#define lbl_3_data_1ACC__fzgx_offset_0 ((u8 *)(lbl_3_data_1ACC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1B24);
+#define lbl_3_data_1B24__fzgx_offset_0 ((u8 *)(lbl_3_data_1B24__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1BB4);
+#define lbl_3_data_1BB4__fzgx_offset_0 ((u8 *)(lbl_3_data_1BB4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1C04);
+#define lbl_3_data_1C04__fzgx_offset_0 ((u8 *)(lbl_3_data_1C04__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1C64);
+#define lbl_3_data_1C64__fzgx_offset_0 ((u8 *)(lbl_3_data_1C64__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1C70);
+#define lbl_3_data_1C70__fzgx_offset_0 ((u8 *)(lbl_3_data_1C70__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1C98);
+#define lbl_3_data_1C98__fzgx_offset_0 ((u8 *)(lbl_3_data_1C98__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1CA8);
+#define lbl_3_data_1CA8__fzgx_offset_0 ((u8 *)(lbl_3_data_1CA8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1CD4);
+#define lbl_3_data_1CD4__fzgx_offset_0 ((u8 *)(lbl_3_data_1CD4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1CE4);
+#define lbl_3_data_1CE4__fzgx_offset_0 ((u8 *)(lbl_3_data_1CE4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1D10);
+#define lbl_3_data_1D10__fzgx_offset_0 ((u8 *)(lbl_3_data_1D10__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1D24);
+#define lbl_3_data_1D24__fzgx_offset_0 ((u8 *)(lbl_3_data_1D24__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1D5C);
+#define lbl_3_data_1D5C__fzgx_offset_0 ((u8 *)(lbl_3_data_1D5C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1D74);
+#define lbl_3_data_1D74__fzgx_offset_0 ((u8 *)(lbl_3_data_1D74__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1DAC);
+#define lbl_3_data_1DAC__fzgx_offset_0 ((u8 *)(lbl_3_data_1DAC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1DC4);
+#define lbl_3_data_1DC4__fzgx_offset_0 ((u8 *)(lbl_3_data_1DC4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1DFC);
+#define lbl_3_data_1DFC__fzgx_offset_0 ((u8 *)(lbl_3_data_1DFC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1E14);
+#define lbl_3_data_1E14__fzgx_offset_0 ((u8 *)(lbl_3_data_1E14__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1E50);
+#define lbl_3_data_1E50__fzgx_offset_0 ((u8 *)(lbl_3_data_1E50__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1E68);
+#define lbl_3_data_1E68__fzgx_offset_0 ((u8 *)(lbl_3_data_1E68__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1EA4);
+#define lbl_3_data_1EA4__fzgx_offset_0 ((u8 *)(lbl_3_data_1EA4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1EA8);
+#define lbl_3_data_1EA8__fzgx_offset_0 ((u8 *)(lbl_3_data_1EA8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1EB0);
+#define lbl_3_data_1EB0__fzgx_offset_0 ((u8 *)(lbl_3_data_1EB0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_1EB4);
+#define lbl_3_data_1EB4__fzgx_offset_0 ((u8 *)(lbl_3_data_1EB4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2DCC);
+#define lbl_3_data_2DCC__fzgx_offset_0 ((u8 *)(lbl_3_data_2DCC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2DE0);
+#define lbl_3_data_2DE0__fzgx_offset_0 ((u8 *)(lbl_3_data_2DE0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2DFC);
+#define lbl_3_data_2DFC__fzgx_offset_0 ((u8 *)(lbl_3_data_2DFC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2E24);
+#define lbl_3_data_2E24__fzgx_offset_0 ((u8 *)(lbl_3_data_2E24__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2E54);
+#define lbl_3_data_2E54__fzgx_offset_0 ((u8 *)(lbl_3_data_2E54__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2E64);
+#define lbl_3_data_2E64__fzgx_offset_0 ((u8 *)(lbl_3_data_2E64__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2E80);
+#define lbl_3_data_2E80__fzgx_offset_0 ((u8 *)(lbl_3_data_2E80__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2E90);
+#define lbl_3_data_2E90__fzgx_offset_0 ((u8 *)(lbl_3_data_2E90__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2EAC);
+#define lbl_3_data_2EAC__fzgx_offset_0 ((u8 *)(lbl_3_data_2EAC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2EC0);
+#define lbl_3_data_2EC0__fzgx_offset_0 ((u8 *)(lbl_3_data_2EC0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2EE0);
+#define lbl_3_data_2EE0__fzgx_offset_0 ((u8 *)(lbl_3_data_2EE0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2EF4);
+#define lbl_3_data_2EF4__fzgx_offset_0 ((u8 *)(lbl_3_data_2EF4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2F04);
+#define lbl_3_data_2F04__fzgx_offset_0 ((u8 *)(lbl_3_data_2F04__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2F20);
+#define lbl_3_data_2F20__fzgx_offset_0 ((u8 *)(lbl_3_data_2F20__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2F3C);
+#define lbl_3_data_2F3C__fzgx_offset_0 ((u8 *)(lbl_3_data_2F3C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2F50);
+#define lbl_3_data_2F50__fzgx_offset_0 ((u8 *)(lbl_3_data_2F50__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_2F64);
+#define lbl_3_data_2F64__fzgx_offset_0 ((u8 *)(lbl_3_data_2F64__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3068);
+#define lbl_3_data_3068__fzgx_offset_0 ((u8 *)(lbl_3_data_3068__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_307C);
+#define lbl_3_data_307C__fzgx_offset_0 ((u8 *)(lbl_3_data_307C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_309C);
+#define lbl_3_data_309C__fzgx_offset_0 ((u8 *)(lbl_3_data_309C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_30AC);
+#define lbl_3_data_30AC__fzgx_offset_0 ((u8 *)(lbl_3_data_30AC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_30C8);
+#define lbl_3_data_30C8__fzgx_offset_0 ((u8 *)(lbl_3_data_30C8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_30D4);
+#define lbl_3_data_30D4__fzgx_offset_0 ((u8 *)(lbl_3_data_30D4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_30E0);
+#define lbl_3_data_30E0__fzgx_offset_0 ((u8 *)(lbl_3_data_30E0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_30EC);
+#define lbl_3_data_30EC__fzgx_offset_0 ((u8 *)(lbl_3_data_30EC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_30FC);
+#define lbl_3_data_30FC__fzgx_offset_0 ((u8 *)(lbl_3_data_30FC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3120);
+#define lbl_3_data_3120__fzgx_offset_0 ((u8 *)(lbl_3_data_3120__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_315C);
+#define lbl_3_data_315C__fzgx_offset_0 ((u8 *)(lbl_3_data_315C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3168);
+#define lbl_3_data_3168__fzgx_offset_0 ((u8 *)(lbl_3_data_3168__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3174);
+#define lbl_3_data_3174__fzgx_offset_0 ((u8 *)(lbl_3_data_3174__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3180);
+#define lbl_3_data_3180__fzgx_offset_0 ((u8 *)(lbl_3_data_3180__fzgx_owner + 0x0))
+#endif
 extern s16 fn_3_F948(MemCardSlot *slot);
 extern void fn_1_87238(Car *car, s8 index, f32 f1);
 extern Cam lbl_3_bss_9F640;
@@ -443,6 +585,7 @@ void fn_3_C3B4(void) {
 /* Pool primer: retail lays the TU literal pool out in first-use order, so the
  * loop's 129/15 come before 10/0 (the loop hoists them). Reference the
  * literals in retail order first; the section is dropped at integration. */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 void fzgx_pool_fn_3_C400(void) {
     fzgx_pool_sink(50.0f);
@@ -465,6 +608,7 @@ void fzgx_pool_fn_3_C400(void) {
     fzgx_pool_sink(75.0f);
 }
 #pragma section code_type ".text"
+#endif
 #pragma opt_propagation off
 void fn_3_C400() {
     u8 *p_lbl_1_rodata_26F8;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 
 extern u8 lbl_8015D200[];
 extern void (*lbl_801A6AC0)(void *, u32);
@@ -208,7 +209,13 @@ void fn_80020F88(struct fn_80020F88_Arg0 *arg0) {
 
 extern u8 *lbl_801A6AD0;
 extern u8 *lbl_801A6AD4;
+#ifdef __MWERKS__
 extern u8 *lbl_801A6AD4__fzgx_offset_4;
+#else
+/* lbl_801A6AD4 is a pair of buffer pointers; the interior reference is its second slot */
+FZGX_OWNER(lbl_801A6AD4);
+#define lbl_801A6AD4__fzgx_offset_4 (((u8 **)lbl_801A6AD4__fzgx_owner)[1])
+#endif
 extern uptr lbl_801A6ADC;
 extern u32 lbl_801A6AE4;
 extern u32 lbl_801A6AE8;

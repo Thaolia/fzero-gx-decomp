@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of emb_paste_editor.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 #include "rel/customize/emb_paste_editor.h"
 
@@ -20,6 +21,7 @@ extern u8 lbl_3_rodata_4D4[0xc];
 extern u32 lbl_801A6410;
 extern u32 lbl_801A66B4;
 extern u8 lbl_3_data_3234[168];
+#ifdef __MWERKS__
 extern u8 lbl_3_data_3360__fzgx_offset_0[];
 extern u8 lbl_3_data_336C__fzgx_offset_0[];
 extern u8 lbl_3_data_3370__fzgx_offset_0[];
@@ -39,6 +41,46 @@ extern u8 lbl_3_data_3410__fzgx_offset_0[];
 extern u8 lbl_3_data_3420__fzgx_offset_0[];
 extern u8 lbl_3_data_342C__fzgx_offset_0[];
 extern u8 lbl_3_data_3444__fzgx_offset_0[];
+#else
+FZGX_OWNER(lbl_3_data_3360);
+#define lbl_3_data_3360__fzgx_offset_0 ((u8 *)(lbl_3_data_3360__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_336C);
+#define lbl_3_data_336C__fzgx_offset_0 ((u8 *)(lbl_3_data_336C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3370);
+#define lbl_3_data_3370__fzgx_offset_0 ((u8 *)(lbl_3_data_3370__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3380);
+#define lbl_3_data_3380__fzgx_offset_0 ((u8 *)(lbl_3_data_3380__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3388);
+#define lbl_3_data_3388__fzgx_offset_0 ((u8 *)(lbl_3_data_3388__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3398);
+#define lbl_3_data_3398__fzgx_offset_0 ((u8 *)(lbl_3_data_3398__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33A8);
+#define lbl_3_data_33A8__fzgx_offset_0 ((u8 *)(lbl_3_data_33A8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33BC);
+#define lbl_3_data_33BC__fzgx_offset_0 ((u8 *)(lbl_3_data_33BC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33CC);
+#define lbl_3_data_33CC__fzgx_offset_0 ((u8 *)(lbl_3_data_33CC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33DC);
+#define lbl_3_data_33DC__fzgx_offset_0 ((u8 *)(lbl_3_data_33DC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33E4);
+#define lbl_3_data_33E4__fzgx_offset_0 ((u8 *)(lbl_3_data_33E4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33F0);
+#define lbl_3_data_33F0__fzgx_offset_0 ((u8 *)(lbl_3_data_33F0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_33F8);
+#define lbl_3_data_33F8__fzgx_offset_0 ((u8 *)(lbl_3_data_33F8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3400);
+#define lbl_3_data_3400__fzgx_offset_0 ((u8 *)(lbl_3_data_3400__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3408);
+#define lbl_3_data_3408__fzgx_offset_0 ((u8 *)(lbl_3_data_3408__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3410);
+#define lbl_3_data_3410__fzgx_offset_0 ((u8 *)(lbl_3_data_3410__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3420);
+#define lbl_3_data_3420__fzgx_offset_0 ((u8 *)(lbl_3_data_3420__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_342C);
+#define lbl_3_data_342C__fzgx_offset_0 ((u8 *)(lbl_3_data_342C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_data_3444);
+#define lbl_3_data_3444__fzgx_offset_0 ((u8 *)(lbl_3_data_3444__fzgx_owner + 0x0))
+#endif
 
 /* fzgx:begin fn_3_12910 */
 #include "types.h"

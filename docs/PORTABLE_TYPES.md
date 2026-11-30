@@ -138,6 +138,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| (next commit) | M-016 to M-018: interior references spelled for non-MWCC builds (`fzgx_interior.h`), primers and sinks MWCC-only, one definition per initialised object outside MWCC; the port's link analysis reports no interior, tooling or duplicate symbol |
 | `c1b08c4` | M-014: car descriptors' word 0 is `u32` (`StcoliDesc`, `DispEntry`, `StatRecord`, layout checked on every target with `CHECK_*_FIXED`), the custom machine's name goes through `FZGX_MMU_HANDLE`; M-015; 59 `ptr_width` sites: each pointer has the width of the data it walks |
 | `e0b5ac7` | M-013: `include/mmu.h` declares the VM functions once; cardata names are read through `FZGX_MMU_ADDR` (`_prolog.c`, `coli_b.c`, `sel_static_disp_c.c`) |
 | `4939c80`, `eaf4716` | M-002: pure address tables pointer-width, primer-only blobs `uptr`, the three blobs code reads become structs of text bytes and pointers; the last cast sites (`archive.c`, `sel_b.c`, `heap.c`, `sfd_adxt.c`, `sfx_cnv.c`); `FZGX_MMU_ADDR` for the cardata window |
@@ -209,6 +210,25 @@ whose schedule needs an anonymous address) uses `GX_FIFO_LITERAL_*` (volatile), 
 `fn_1_3F8C`'s `u32` priority) and hands the table to `fn_1_435C` as `(void *)`: the `void *`
 prototype stays, because in the collapsed TU later callers pass pointers, and casting them
 renumbers `fn_1_12DAEC`'s registers.
+
+## Matching scaffolding and the link of other compilers
+
+The matching build compiles per-function units and fixes them up at object level: a port links
+every source with another compiler instead. Three constructs therefore need a spelling outside
+MWCC (port requests M-016 to M-018):
+
+- Interior references `OWNER__fzgx_offset_HEX`: under MWCC an `extern` that pool binding rewrites
+  to `OWNER + 0xHEX`; elsewhere `FZGX_OWNER(OWNER)` and a `#define` of the address
+  (`include/fzgx_interior.h`). A pool copy of a jump table becomes the C the switch already is; a
+  second entry point past a prologue (`mathutil_mtxA_rotate_x/z` + 0xC) is a C function.
+- Primers and their sinks (`.fzgxpool`) are compiled for MWCC only.
+- An initialised object defined both in a block and in its data unit: the block's definition lays
+  out the unit's section under MWCC, so it stays there; other compilers see an `extern` and the data
+  unit owns the object (except `adx_bsc.c`'s ADX key table, whose typed source copy is kept and
+  whose big-endian byte blob is MWCC-only).
+
+Check with the port: `make link-game` (or `src/tools/compile_game.py` and `link_game.py` on a
+decomp tree).
 
 ## Implicit declarations and the symbol table
 

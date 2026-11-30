@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
@@ -268,7 +269,12 @@ extern void fn_1_681C(u32 index, u32 *output);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
 extern void fn_1_FB9DC(u8 index);
 extern void fn_1_FBC5C(u8 idx);
+#ifdef __MWERKS__
 extern Obj_1_bss_850C6 lbl_1_bss_850C0__fzgx_offset_6;
+#else
+FZGX_OWNER(lbl_1_bss_850C0);
+#define lbl_1_bss_850C0__fzgx_offset_6 (*(Obj_1_bss_850C6 *)(lbl_1_bss_850C0__fzgx_owner + 0x6))
+#endif
 extern s16 camera_get_output(void);
 extern s32 camera_get_state(void);
 extern u32 camera_get_status(void);

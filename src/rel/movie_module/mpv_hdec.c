@@ -115,6 +115,7 @@ extern u32 lbl_12_bss_4DC0[];
 extern s8 lbl_12_bss_4E00[];
 extern MPVFunc const lbl_12_rodata_7A4[];
 extern MPVFunc const lbl_12_rodata_7AC[];
+#ifdef __MWERKS__
 extern s32 fn_12_11188__fzgx_offset_0();
 extern s32 fn_12_11204__fzgx_offset_0();
 extern s32 fn_12_11254__fzgx_offset_0();
@@ -137,6 +138,53 @@ extern s32 fn_12_8BD8__fzgx_offset_0();
 extern s32 fn_12_8F80__fzgx_offset_0();
 extern s32 fn_12_975C__fzgx_offset_0();
 extern s32 fn_12_9D08__fzgx_offset_0();
+#else
+/* offset 0 of a function is the function itself */
+extern s32 fn_12_11188();
+extern s32 fn_12_11204();
+extern s32 fn_12_11254();
+extern s32 fn_12_11860();
+extern s32 fn_12_120E4();
+extern s32 fn_12_121BC();
+extern s32 fn_12_12270();
+extern s32 fn_12_124A0();
+extern s32 fn_12_77F4();
+extern s32 fn_12_7870();
+extern s32 fn_12_78C0();
+extern s32 fn_12_7940();
+extern s32 fn_12_86B8();
+extern s32 fn_12_873C();
+extern s32 fn_12_879C();
+extern s32 fn_12_87FC();
+extern s32 fn_12_89D4();
+extern s32 fn_12_8A10();
+extern s32 fn_12_8BD8();
+extern s32 fn_12_8F80();
+extern s32 fn_12_975C();
+extern s32 fn_12_9D08();
+#define fn_12_11188__fzgx_offset_0 fn_12_11188
+#define fn_12_11204__fzgx_offset_0 fn_12_11204
+#define fn_12_11254__fzgx_offset_0 fn_12_11254
+#define fn_12_11860__fzgx_offset_0 fn_12_11860
+#define fn_12_120E4__fzgx_offset_0 fn_12_120E4
+#define fn_12_121BC__fzgx_offset_0 fn_12_121BC
+#define fn_12_12270__fzgx_offset_0 fn_12_12270
+#define fn_12_124A0__fzgx_offset_0 fn_12_124A0
+#define fn_12_77F4__fzgx_offset_0 fn_12_77F4
+#define fn_12_7870__fzgx_offset_0 fn_12_7870
+#define fn_12_78C0__fzgx_offset_0 fn_12_78C0
+#define fn_12_7940__fzgx_offset_0 fn_12_7940
+#define fn_12_86B8__fzgx_offset_0 fn_12_86B8
+#define fn_12_873C__fzgx_offset_0 fn_12_873C
+#define fn_12_879C__fzgx_offset_0 fn_12_879C
+#define fn_12_87FC__fzgx_offset_0 fn_12_87FC
+#define fn_12_89D4__fzgx_offset_0 fn_12_89D4
+#define fn_12_8A10__fzgx_offset_0 fn_12_8A10
+#define fn_12_8BD8__fzgx_offset_0 fn_12_8BD8
+#define fn_12_8F80__fzgx_offset_0 fn_12_8F80
+#define fn_12_975C__fzgx_offset_0 fn_12_975C
+#define fn_12_9D08__fzgx_offset_0 fn_12_9D08
+#endif
 
 void fn_12_ABDC(MPVHandle *arg0, SJ *arg1);
 int fn_12_AE70(MPVHandle *context, SJ *stream);

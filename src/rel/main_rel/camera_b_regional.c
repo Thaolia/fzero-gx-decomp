@@ -294,7 +294,25 @@ extern void lbl_8006D784(void *);
 extern void fn_8006EDBC(void *,void *,s16 *,s16 *);
 extern void lbl_8006D1BC(s16,f32 *,f32 *);
 extern void lbl_8006D8E4(f32,f32);
+#ifdef __MWERKS__
 extern void mathutil_mtxA_rotate_x__fzgx_offset_C(f32,f32);
+#else
+#include "mathutil_lc.h"
+/* mathutil_mtxA_rotate_x + 0xC: the asm body past its angle-to-sine/cosine call, which rotates
+   matrix A about X by a sine (f1) and cosine (f2) the caller already has. */
+static void mathutil_mtxA_rotate_x_sin_cos(f32 sine, f32 cosine) {
+    f32 (*m)[4] = mathutilData->mtxA;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 y = m[i][1];
+        f32 z = m[i][2];
+        m[i][1] = y * cosine + z * sine;
+        m[i][2] = z * cosine - y * sine;
+    }
+}
+#define mathutil_mtxA_rotate_x__fzgx_offset_C mathutil_mtxA_rotate_x_sin_cos
+#endif
 extern s16 lbl_8006D24C(f32,f32);
 extern void fn_8006F1F0(void *,void *,void *);
 extern void fn_8006F4E0(s16 *arg0);

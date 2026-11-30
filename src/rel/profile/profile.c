@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/profile/data/lbl_16_data_0.h"
 #include "rel/profile/data/lbl_16_bss_B0B8.h"
 #include "font.h"
@@ -511,6 +512,7 @@ extern u32 lbl_16_data_82D3C;
 extern void fn_1_426C(u32 arg0);
 extern struct fn_16_E20_entry lbl_1_bss_9F8[];
 extern void fn_1_A2D84(u32 arg0);
+#ifdef __MWERKS__
 extern u8 fn_16_1038__fzgx_offset_0[];
 extern u8 fn_16_14D4__fzgx_offset_0[];
 extern u8 fn_16_18CC__fzgx_offset_0[];
@@ -529,6 +531,44 @@ extern u8 fn_1_1300__fzgx_offset_0[];
 extern u8 lbl_16_data_82B10__fzgx_offset_0[];
 extern u8 lbl_16_data_82B1C__fzgx_offset_0[];
 extern u8 lbl_16_data_82B28__fzgx_offset_0[];
+#else
+FZGX_OWNER(fn_16_1038);
+FZGX_OWNER(fn_16_14D4);
+FZGX_OWNER(fn_16_18CC);
+FZGX_OWNER(fn_16_1D18);
+FZGX_OWNER(fn_16_1F1C);
+FZGX_OWNER(fn_16_2054);
+FZGX_OWNER(fn_16_2328);
+FZGX_OWNER(fn_16_23A8);
+FZGX_OWNER(fn_16_24A4);
+FZGX_OWNER(fn_16_B24);
+FZGX_OWNER(fn_16_CAC);
+FZGX_OWNER(fn_16_DC8);
+FZGX_OWNER(fn_1_12B4);
+FZGX_OWNER(fn_1_12FC);
+FZGX_OWNER(fn_1_1300);
+FZGX_OWNER(lbl_16_data_82B10);
+FZGX_OWNER(lbl_16_data_82B1C);
+FZGX_OWNER(lbl_16_data_82B28);
+#define fn_16_1038__fzgx_offset_0 ((u8 *)(fn_16_1038__fzgx_owner + 0x0))
+#define fn_16_14D4__fzgx_offset_0 ((u8 *)(fn_16_14D4__fzgx_owner + 0x0))
+#define fn_16_18CC__fzgx_offset_0 ((u8 *)(fn_16_18CC__fzgx_owner + 0x0))
+#define fn_16_1D18__fzgx_offset_0 ((u8 *)(fn_16_1D18__fzgx_owner + 0x0))
+#define fn_16_1F1C__fzgx_offset_0 ((u8 *)(fn_16_1F1C__fzgx_owner + 0x0))
+#define fn_16_2054__fzgx_offset_0 ((u8 *)(fn_16_2054__fzgx_owner + 0x0))
+#define fn_16_2328__fzgx_offset_0 ((u8 *)(fn_16_2328__fzgx_owner + 0x0))
+#define fn_16_23A8__fzgx_offset_0 ((u8 *)(fn_16_23A8__fzgx_owner + 0x0))
+#define fn_16_24A4__fzgx_offset_0 ((u8 *)(fn_16_24A4__fzgx_owner + 0x0))
+#define fn_16_B24__fzgx_offset_0 ((u8 *)(fn_16_B24__fzgx_owner + 0x0))
+#define fn_16_CAC__fzgx_offset_0 ((u8 *)(fn_16_CAC__fzgx_owner + 0x0))
+#define fn_16_DC8__fzgx_offset_0 ((u8 *)(fn_16_DC8__fzgx_owner + 0x0))
+#define fn_1_12B4__fzgx_offset_0 ((u8 *)(fn_1_12B4__fzgx_owner + 0x0))
+#define fn_1_12FC__fzgx_offset_0 ((u8 *)(fn_1_12FC__fzgx_owner + 0x0))
+#define fn_1_1300__fzgx_offset_0 ((u8 *)(fn_1_1300__fzgx_owner + 0x0))
+#define lbl_16_data_82B10__fzgx_offset_0 ((u8 *)(lbl_16_data_82B10__fzgx_owner + 0x0))
+#define lbl_16_data_82B1C__fzgx_offset_0 ((u8 *)(lbl_16_data_82B1C__fzgx_owner + 0x0))
+#define lbl_16_data_82B28__fzgx_offset_0 ((u8 *)(lbl_16_data_82B28__fzgx_owner + 0x0))
+#endif
 extern s16 lbl_1_bss_966;
 extern s16 lbl_16_bss_860B8;
 extern u8 lbl_16_bss_220[];
@@ -606,6 +646,7 @@ extern void fn_1_495FC(void);
 extern f32 fn_1_4B068(const char *text);
 extern char *lbl_1_data_212A8[];
 extern char *lbl_1_data_21078[];
+#ifdef __MWERKS__
 extern u8 lbl_16_data_82DB0__fzgx_offset_0[];
 extern u8 lbl_16_data_82DB4__fzgx_offset_0[];
 extern u8 lbl_16_data_82DB8__fzgx_offset_0[];
@@ -636,6 +677,68 @@ extern u8 lbl_16_data_82EE8__fzgx_offset_0[];
 extern u8 lbl_16_data_82EF8__fzgx_offset_0[];
 extern u8 lbl_16_data_82F08__fzgx_offset_0[];
 extern u8 lbl_16_data_82F18__fzgx_offset_0[];
+#else
+FZGX_OWNER(lbl_16_data_82DB0);
+FZGX_OWNER(lbl_16_data_82DB4);
+FZGX_OWNER(lbl_16_data_82DB8);
+FZGX_OWNER(lbl_16_data_82DC0);
+FZGX_OWNER(lbl_16_data_82DD0);
+FZGX_OWNER(lbl_16_data_82DEC);
+FZGX_OWNER(lbl_16_data_82E10);
+FZGX_OWNER(lbl_16_data_82E1C);
+FZGX_OWNER(lbl_16_data_82E24);
+FZGX_OWNER(lbl_16_data_82E3C);
+FZGX_OWNER(lbl_16_data_82E48);
+FZGX_OWNER(lbl_16_data_82E54);
+FZGX_OWNER(lbl_16_data_82E64);
+FZGX_OWNER(lbl_16_data_82E70);
+FZGX_OWNER(lbl_16_data_82E78);
+FZGX_OWNER(lbl_16_data_82E80);
+FZGX_OWNER(lbl_16_data_82E88);
+FZGX_OWNER(lbl_16_data_82E90);
+FZGX_OWNER(lbl_16_data_82E98);
+FZGX_OWNER(lbl_16_data_82EA0);
+FZGX_OWNER(lbl_16_data_82EA8);
+FZGX_OWNER(lbl_16_data_82EB0);
+FZGX_OWNER(lbl_16_data_82EBC);
+FZGX_OWNER(lbl_16_data_82EC4);
+FZGX_OWNER(lbl_16_data_82ECC);
+FZGX_OWNER(lbl_16_data_82EDC);
+FZGX_OWNER(lbl_16_data_82EE8);
+FZGX_OWNER(lbl_16_data_82EF8);
+FZGX_OWNER(lbl_16_data_82F08);
+FZGX_OWNER(lbl_16_data_82F18);
+#define lbl_16_data_82DB0__fzgx_offset_0 ((u8 *)(lbl_16_data_82DB0__fzgx_owner + 0x0))
+#define lbl_16_data_82DB4__fzgx_offset_0 ((u8 *)(lbl_16_data_82DB4__fzgx_owner + 0x0))
+#define lbl_16_data_82DB8__fzgx_offset_0 ((u8 *)(lbl_16_data_82DB8__fzgx_owner + 0x0))
+#define lbl_16_data_82DC0__fzgx_offset_0 ((u8 *)(lbl_16_data_82DC0__fzgx_owner + 0x0))
+#define lbl_16_data_82DD0__fzgx_offset_0 ((u8 *)(lbl_16_data_82DD0__fzgx_owner + 0x0))
+#define lbl_16_data_82DEC__fzgx_offset_0 ((u8 *)(lbl_16_data_82DEC__fzgx_owner + 0x0))
+#define lbl_16_data_82E10__fzgx_offset_0 ((u8 *)(lbl_16_data_82E10__fzgx_owner + 0x0))
+#define lbl_16_data_82E1C__fzgx_offset_0 ((u8 *)(lbl_16_data_82E1C__fzgx_owner + 0x0))
+#define lbl_16_data_82E24__fzgx_offset_0 ((u8 *)(lbl_16_data_82E24__fzgx_owner + 0x0))
+#define lbl_16_data_82E3C__fzgx_offset_0 ((u8 *)(lbl_16_data_82E3C__fzgx_owner + 0x0))
+#define lbl_16_data_82E48__fzgx_offset_0 ((u8 *)(lbl_16_data_82E48__fzgx_owner + 0x0))
+#define lbl_16_data_82E54__fzgx_offset_0 ((u8 *)(lbl_16_data_82E54__fzgx_owner + 0x0))
+#define lbl_16_data_82E64__fzgx_offset_0 ((u8 *)(lbl_16_data_82E64__fzgx_owner + 0x0))
+#define lbl_16_data_82E70__fzgx_offset_0 ((u8 *)(lbl_16_data_82E70__fzgx_owner + 0x0))
+#define lbl_16_data_82E78__fzgx_offset_0 ((u8 *)(lbl_16_data_82E78__fzgx_owner + 0x0))
+#define lbl_16_data_82E80__fzgx_offset_0 ((u8 *)(lbl_16_data_82E80__fzgx_owner + 0x0))
+#define lbl_16_data_82E88__fzgx_offset_0 ((u8 *)(lbl_16_data_82E88__fzgx_owner + 0x0))
+#define lbl_16_data_82E90__fzgx_offset_0 ((u8 *)(lbl_16_data_82E90__fzgx_owner + 0x0))
+#define lbl_16_data_82E98__fzgx_offset_0 ((u8 *)(lbl_16_data_82E98__fzgx_owner + 0x0))
+#define lbl_16_data_82EA0__fzgx_offset_0 ((u8 *)(lbl_16_data_82EA0__fzgx_owner + 0x0))
+#define lbl_16_data_82EA8__fzgx_offset_0 ((u8 *)(lbl_16_data_82EA8__fzgx_owner + 0x0))
+#define lbl_16_data_82EB0__fzgx_offset_0 ((u8 *)(lbl_16_data_82EB0__fzgx_owner + 0x0))
+#define lbl_16_data_82EBC__fzgx_offset_0 ((u8 *)(lbl_16_data_82EBC__fzgx_owner + 0x0))
+#define lbl_16_data_82EC4__fzgx_offset_0 ((u8 *)(lbl_16_data_82EC4__fzgx_owner + 0x0))
+#define lbl_16_data_82ECC__fzgx_offset_0 ((u8 *)(lbl_16_data_82ECC__fzgx_owner + 0x0))
+#define lbl_16_data_82EDC__fzgx_offset_0 ((u8 *)(lbl_16_data_82EDC__fzgx_owner + 0x0))
+#define lbl_16_data_82EE8__fzgx_offset_0 ((u8 *)(lbl_16_data_82EE8__fzgx_owner + 0x0))
+#define lbl_16_data_82EF8__fzgx_offset_0 ((u8 *)(lbl_16_data_82EF8__fzgx_owner + 0x0))
+#define lbl_16_data_82F08__fzgx_offset_0 ((u8 *)(lbl_16_data_82F08__fzgx_owner + 0x0))
+#define lbl_16_data_82F18__fzgx_offset_0 ((u8 *)(lbl_16_data_82F18__fzgx_owner + 0x0))
+#endif
 extern const FontDrawPacket lbl_1_rodata_26F8;
 extern char lbl_16_data_83430[];
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);

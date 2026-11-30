@@ -5674,9 +5674,11 @@ const u32 fn_1_7099C_pool_table_394[1] = {0x3FC00000};
 #pragma pool_data on
 static Obj_1_bss_38458_Target *fn_1_7099C__fzgx_obj_lbl_1_bss_38458[1];
 static u32 fn_1_7099C__fzgx_pool_bss_next[1];
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 void fzgx_bss_primer(volatile u32 *p) { *p = (uptr)fn_1_7099C__fzgx_obj_lbl_1_bss_38458[0]; *p = fn_1_7099C__fzgx_pool_bss_next[0]; }  /* fzgx-allow: S2 volatile keeps the verified access order */
 #pragma section code_type ".text"
+#endif
 #define F(o) F_##o
 #define D(o) D_##o
 #define F_0x180 800.0f

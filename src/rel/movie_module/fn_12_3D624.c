@@ -1,7 +1,9 @@
 #include "types.h"
+#include "fzgx_interior.h"
 
 extern u32 lbl_12_data_E98[];
 
+#ifdef __MWERKS__
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 f32 lbl_12_bss_1CC80[256];
 f32 lbl_12_bss_1CC80__fzgx_offset_400[256];
@@ -11,7 +13,18 @@ f32 lbl_12_bss_1CC80__fzgx_offset_1000[256];
 u32 lbl_12_bss_1CC80__fzgx_offset_1400;
 
 const char fzgx_pool_head[0x34] = "\nCRI CFT/GC Ver.1.29 Build:May  9 2003 15:17:25\n";
+#else
+/* the five tables and the word are one 0x1408-byte object (data/lbl_12_bss_1CC80.c) */
+extern f32 lbl_12_bss_1CC80[];
+FZGX_OWNER(lbl_12_bss_1CC80);
+#define lbl_12_bss_1CC80__fzgx_offset_400 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x400))
+#define lbl_12_bss_1CC80__fzgx_offset_800 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x800))
+#define lbl_12_bss_1CC80__fzgx_offset_C00 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0xC00))
+#define lbl_12_bss_1CC80__fzgx_offset_1000 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x1000))
+#define lbl_12_bss_1CC80__fzgx_offset_1400 (*(u32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x1400))
+#endif
 
+#ifdef __MWERKS__
 /* Literal-pool primer: fixes retail's first-use order of the TU's pooled constants.
  * Volatile stores preserve every literal in the pool rather than eliminating overwritten values. */
 #pragma section RX ".fzgxpool"
@@ -40,6 +53,7 @@ static void fzgx_bss_layout(void) {
     s = *(u8 *)&lbl_12_bss_1CC80__fzgx_offset_1400;
 }
 #pragma section code_type ".text"
+#endif
 
 /* Fills five 256-entry float tables with scaled (i - 16) and (i - 128) values for i = 0..255,
  * after copying the word at lbl_12_data_E98 to the word after them. */

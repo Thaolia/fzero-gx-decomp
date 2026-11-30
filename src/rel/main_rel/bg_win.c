@@ -77,9 +77,16 @@ extern u8 lbl_1_bss_8FE7C;
 extern size_t strlen(const char *str);
 extern s32 fn_8006FC1C(const char *a, const char *b);
 extern void fn_1_15E1E8(u8 *value);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_26B18__fzgx_offset_6;
 extern u8 lbl_1_bss_26B18__fzgx_offset_2;
 extern u8 lbl_1_bss_26B18__fzgx_offset_1;
+#else
+/* retail reaches game.c's separate bytes lbl_1_bss_26B19, _26B1A and _26B1E off lbl_1_bss_26B18's base */
+#define lbl_1_bss_26B18__fzgx_offset_6 (*(u8 *)&lbl_1_bss_26B1E)
+#define lbl_1_bss_26B18__fzgx_offset_2 lbl_1_bss_26B1A
+#define lbl_1_bss_26B18__fzgx_offset_1 lbl_1_bss_26B19
+#endif
 extern u32 fn_1_5910(void);
 extern void fn_80038F10(f32* out);
 extern void fn_1_15EFEC(s32);

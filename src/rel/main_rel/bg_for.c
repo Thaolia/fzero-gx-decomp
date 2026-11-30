@@ -272,7 +272,9 @@ extern u32 lbl_801A63C0;
 extern void lbl_8006E1C0(void *, void *);
 extern void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern void mathutil_mtxA_from_quat(DE4B0Quat *);
+#ifdef __MWERKS__
 extern void fzgx_pool_sink(const void *, f32);
+#endif
 extern f32 lbl_8006D0E8(f32);
 extern u8 * fn_1_14F04(void);
 extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
@@ -1103,6 +1105,7 @@ typedef struct {
  * retail's offsets.
  */
 
+#ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
 
 __declspec(section ".fzgxpool") void fzgx_pool_primer0(void) {
@@ -1131,6 +1134,7 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer3(void) {
 }
 
 #pragma section RX ".text"
+#endif
 
 /* the vector helpers of fn_1_DDF80 / fn_1_DE180 in this TU, under the same
  * propagation setting; fn_1_DDF80_cross writes its result through an f32 pointer so a

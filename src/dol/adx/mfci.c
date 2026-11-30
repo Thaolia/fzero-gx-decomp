@@ -26,8 +26,14 @@ typedef struct MfCiObject {
 
 typedef void (*MfCiErrorCallback)(void *object, const char *message, void *handle);
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 const char *const volatile lbl_80092528 = "\nMFCI/GC Ver.1.05 Build:May  9 2003 17:10:33\n";
+#else
+/* defined once, by dol/data/lbl_80092528.c, whose first word points to the same build string */
+// volatile: as above, a read the game performs although it discards the value
+extern const char *const volatile lbl_80092528;
+#endif
 
 MfCiErrorCallback lbl_80190178;
 void *lbl_8019017C;

@@ -40,7 +40,9 @@ extern void fn_1_49590(f32);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4D494(void);
 extern void fn_1_4AE0C(const char *, ...);
+#ifdef __MWERKS__
 extern void fzgx_pool_use(void *);
+#endif
 
 #include "types.h"
 
@@ -228,6 +230,7 @@ static char *fn_10_25E1C__fzgx_pool_sEraseNo[6] = {0};
 #pragma explicit_zero_data reset
 
 /* Literal-pool primer: reproduces the order of the TU's shared .rodata pool. */
+#ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fzgx_pool_fn_10_261E4(s32 x) {
     s16 t0[14] = {0xB5, 0xB6, 0xAD, 0xB3, 0xB8, 0xB2, 0xB1, 0xAE, 0xB4, 0xB9, 0xB0, 0xAF, 0xB7, -1};
@@ -244,6 +247,7 @@ __declspec(section ".fzgxpool") void fzgx_pool_fn_10_261E4(s32 x) {
     fn_1_4955C(8.0f, 0.0f);
     fn_1_4954C(x);
 }
+#endif
 
 void fn_10_261E4(s32 arg0, u8 arg1) {
     Color col = fn_800081C8((Color){0xA0, 0x50, 0x50, 0x00}, (Color){0xA0, 0xA0, 0xA0, 0x00}, 1.0f);
@@ -314,7 +318,9 @@ extern void fn_1_49590(f32);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4D494(void);
 extern void fn_1_4AE0C(const char *, ...);
+#ifdef __MWERKS__
 extern void fzgx_pool_use(void *);
+#endif
 
 void fn_10_26424(void) {
     lbl_10_bss_55CE2 = 1;

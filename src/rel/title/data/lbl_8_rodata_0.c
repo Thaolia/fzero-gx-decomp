@@ -180,7 +180,7 @@ extern const f32 lbl_8_rodata_358;
 extern const f32 lbl_8_rodata_35C;
 extern const f64 lbl_8_rodata_360;
 #include "rel/title/data/lbl_8_rodata_368.h"
-extern const f32 lbl_8_rodata_408[2];
+extern const char lbl_8_rodata_408[8];
 extern const char lbl_8_rodata_410[132];
 extern const char lbl_8_rodata_494[132];
 extern const char lbl_8_rodata_518[8];
@@ -1435,9 +1435,7 @@ __declspec(section ".rodata") const Data_lbl_8_rodata_368 lbl_8_rodata_368 __att
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const f32 lbl_8_rodata_408[2] __attribute__((aligned(4))) = {
-    -2.89569295e-33f, 0.0f
-};
+__declspec(section ".rodata") const char lbl_8_rodata_408[8] __attribute__((aligned(4))) = "\211p\220\224\000\000\000";
 #pragma explicit_zero_data reset
 
 

@@ -1,6 +1,12 @@
 #include "types.h"
+#include "fzgx_interior.h"
 
+#ifdef __MWERKS__
 extern u8 lbl_80091198__fzgx_offset_0[];
+#else
+FZGX_OWNER(lbl_80091198);
+#define lbl_80091198__fzgx_offset_0 ((u8 *)(lbl_80091198__fzgx_owner + 0x0))
+#endif
 static const u32 fzgx_pool_rodata_lbl_80091198[15] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xA414458, 0x47435344, 0x4B205665, 0x722E3035, 0x53657032, 0x30303250, 0x61746368, 0x32204275,
     0x696C643A, 0x4D617920, 0x20392032, 0x30303320, 0x31373A31, 0x313A3138, 0xA000000

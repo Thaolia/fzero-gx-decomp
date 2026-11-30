@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 extern void fn_1_F5D94(void *);
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
@@ -2848,6 +2849,7 @@ typedef struct SplineTimeTable {
 } SplineTimeTable;
 
 /* retail's spline.c .data block, addressed off one section base */
+#ifdef __MWERKS__
 extern u8 lbl_1_data_3ECFC__fzgx_offset_0[];
 extern u8 lbl_1_data_3ED0C__fzgx_offset_0[];
 extern u8 lbl_1_data_3ED20__fzgx_offset_0[];
@@ -2868,6 +2870,48 @@ extern u8 lbl_1_data_3EE5C__fzgx_offset_0[];
 extern u8 lbl_1_data_3EE6C__fzgx_offset_0[];
 extern u8 lbl_1_data_3EE7C__fzgx_offset_0[];
 extern u8 lbl_1_data_3EE90__fzgx_offset_0[];
+#else
+FZGX_OWNER(lbl_1_data_3ECFC);
+FZGX_OWNER(lbl_1_data_3ED0C);
+FZGX_OWNER(lbl_1_data_3ED20);
+FZGX_OWNER(lbl_1_data_3ED34);
+FZGX_OWNER(lbl_1_data_3ED48);
+FZGX_OWNER(lbl_1_data_3ED5C);
+FZGX_OWNER(lbl_1_data_3ED70);
+FZGX_OWNER(lbl_1_data_3ED84);
+FZGX_OWNER(lbl_1_data_3ED98);
+FZGX_OWNER(lbl_1_data_3EDAC);
+FZGX_OWNER(lbl_1_data_3EDE8);
+FZGX_OWNER(lbl_1_data_3EDF8);
+FZGX_OWNER(lbl_1_data_3EE0C);
+FZGX_OWNER(lbl_1_data_3EE20);
+FZGX_OWNER(lbl_1_data_3EE34);
+FZGX_OWNER(lbl_1_data_3EE48);
+FZGX_OWNER(lbl_1_data_3EE5C);
+FZGX_OWNER(lbl_1_data_3EE6C);
+FZGX_OWNER(lbl_1_data_3EE7C);
+FZGX_OWNER(lbl_1_data_3EE90);
+#define lbl_1_data_3ECFC__fzgx_offset_0 ((u8 *)(lbl_1_data_3ECFC__fzgx_owner + 0x0))
+#define lbl_1_data_3ED0C__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED0C__fzgx_owner + 0x0))
+#define lbl_1_data_3ED20__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED20__fzgx_owner + 0x0))
+#define lbl_1_data_3ED34__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED34__fzgx_owner + 0x0))
+#define lbl_1_data_3ED48__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED48__fzgx_owner + 0x0))
+#define lbl_1_data_3ED5C__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED5C__fzgx_owner + 0x0))
+#define lbl_1_data_3ED70__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED70__fzgx_owner + 0x0))
+#define lbl_1_data_3ED84__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED84__fzgx_owner + 0x0))
+#define lbl_1_data_3ED98__fzgx_offset_0 ((u8 *)(lbl_1_data_3ED98__fzgx_owner + 0x0))
+#define lbl_1_data_3EDAC__fzgx_offset_0 ((u8 *)(lbl_1_data_3EDAC__fzgx_owner + 0x0))
+#define lbl_1_data_3EDE8__fzgx_offset_0 ((u8 *)(lbl_1_data_3EDE8__fzgx_owner + 0x0))
+#define lbl_1_data_3EDF8__fzgx_offset_0 ((u8 *)(lbl_1_data_3EDF8__fzgx_owner + 0x0))
+#define lbl_1_data_3EE0C__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE0C__fzgx_owner + 0x0))
+#define lbl_1_data_3EE20__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE20__fzgx_owner + 0x0))
+#define lbl_1_data_3EE34__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE34__fzgx_owner + 0x0))
+#define lbl_1_data_3EE48__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE48__fzgx_owner + 0x0))
+#define lbl_1_data_3EE5C__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE5C__fzgx_owner + 0x0))
+#define lbl_1_data_3EE6C__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE6C__fzgx_owner + 0x0))
+#define lbl_1_data_3EE7C__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE7C__fzgx_owner + 0x0))
+#define lbl_1_data_3EE90__fzgx_offset_0 ((u8 *)(lbl_1_data_3EE90__fzgx_owner + 0x0))
+#endif
 static union { u32 w[248]; u8 v[0x3E0]; } fzgx_pool_init_lbl_1_data_3E910 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x5B436172, 0x2020205D, 0x25730A00, 0x4E756D20, 0x25640A00, 0x5B435F53, 0x686F705D, 0x25730A00,
     0x5B506172, 0x7473205D, 0x25730A00, 0x5B505F53, 0x686F705D, 0x25730A00, 0x5B436F75, 0x72736520,

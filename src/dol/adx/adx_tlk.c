@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "sofdec/sj.h"
 
 typedef struct AdxSjdHandle AdxSjdHandle;
@@ -99,12 +100,32 @@ struct adx_tlkBss {
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 __declspec(section ".data") s32 lbl_8017E568;
 __declspec(section ".data") s32 lbl_8017E56C;
+#ifdef __MWERKS__
 __declspec(section ".data") s32 lbl_8017E56C__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_8017E56C);
+#define lbl_8017E56C__fzgx_offset_4 (*(s32 *)(lbl_8017E56C__fzgx_owner + 0x4))
+#endif
+#ifdef __MWERKS__
 __declspec(section ".data") u32 lbl_8017E56C__fzgx_offset_8[6];
+#else
+FZGX_OWNER(lbl_8017E56C);
+#define lbl_8017E56C__fzgx_offset_8 ((u32 *)(lbl_8017E56C__fzgx_owner + 0x8))
+#endif
 __declspec(section ".data") u32 lbl_8017E58C;
+#ifdef __MWERKS__
 __declspec(section ".data") f32 lbl_8017E58C__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_8017E58C);
+#define lbl_8017E58C__fzgx_offset_4 (*(f32 *)(lbl_8017E58C__fzgx_owner + 0x4))
+#endif
 __declspec(section ".data") s32 lbl_8017E594;
+#ifdef __MWERKS__
 __declspec(section ".data") u32 lbl_8017E594__fzgx_offset_4[4];
+#else
+FZGX_OWNER(lbl_8017E594);
+#define lbl_8017E594__fzgx_offset_4 ((u32 *)(lbl_8017E594__fzgx_owner + 0x4))
+#endif
 __declspec(section ".data") u32 lbl_8017E5A8[4];
 __declspec(section ".data") u32 lbl_8017E5B8;
 
@@ -182,9 +203,15 @@ extern u32 fn_800466D4(ADX_AMP *);
 extern SJ *fn_80058498(void *, s32, s32);
 extern void strcpy(void *, void *);
 
+#ifdef __MWERKS__
 extern void fzgx_sink(const char *s);
+#endif
+#ifdef __MWERKS__
 extern void fzgx_sinkf(f32 f);
+#endif
+#ifdef __MWERKS__
 extern s32 fzgx_int;
+#endif
 
 void fn_8004C164(ADXTHandle *handle, s32 *count, s32 *scale);
 void ADXT_Stop(ADXTHandle *handle);
@@ -193,6 +220,7 @@ void fn_8004CAC8(ADXTHandle *arg0);
 #pragma readonly_strings on
 #pragma section sconst_type ".rodata" ".rodata" data_mode=far_abs
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -208,14 +236,18 @@ static void fzgx_bss_layout(void) {
     s = *(u8 *)&lbl_8017E5B8;
 }
 #pragma section code_type ".text"
+#endif
 
+#ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fzgx_pool_primer(void) {
     fzgx_sink("E02080860 ADXT_SetKeyString: parameter error");
     fzgx_sink("E02080818 ADXT_GetDecNumSmpl: parameter error");
     fzgx_sinkf(fzgx_int);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fzgx_pool_primer2(void) {
     fzgx_sink("E02080847 ADXT_GetStatPause: parameter error");
     fzgx_sink("E02080846 ADXT_Pause: parameter error");
@@ -255,6 +287,7 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer2(void) {
     fzgx_sinkf(60.0f);
     fzgx_sinkf(-60.0f);
 }
+#endif
 
 s32 ADXT_InsertSilence(ADXTHandle *handle, s32 channels, s32 samples) {
     s32 requested_bytes;

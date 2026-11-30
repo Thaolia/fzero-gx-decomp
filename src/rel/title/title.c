@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #define REL_TITLE_GLOBALS_H
 #define lbl_8_bss_0 _title_h_lbl_8_bss_0
 #include "rel/title/title.h"
@@ -7977,7 +7978,12 @@ struct fn_8_1344_lbl_8_bss_4 {
     f32 unk_0;
 };
 extern struct fn_8_1344_lbl_8_bss_4 lbl_8_bss_4;
+#ifdef __MWERKS__
 extern u8 lbl_8_bss_238__fzgx_offset_A;
+#else
+FZGX_OWNER(lbl_8_bss_238);
+#define lbl_8_bss_238__fzgx_offset_A (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0xA))
+#endif
 
 
 void fn_8_1344(void) {
@@ -9873,8 +9879,14 @@ void fn_8_5514(void) {
 /* fzgx:end fn_8_5514 */
 
 /* fzgx:begin fn_8_55CC */
+#ifdef __MWERKS__
 extern u8 lbl_8_bss_238__fzgx_offset_5;
 extern u8 lbl_8_bss_238__fzgx_offset_A;
+#else
+FZGX_OWNER(lbl_8_bss_238);
+#define lbl_8_bss_238__fzgx_offset_5 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x5))
+#define lbl_8_bss_238__fzgx_offset_A (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0xA))
+#endif
 
 void fn_8_55CC(void) {
     if (lbl_8_bss_238__fzgx_offset_5 == 0) {
@@ -9939,7 +9951,12 @@ void fn_8_5608(void) {
 /* fzgx:end fn_8_5608 */
 
 /* fzgx:begin fn_8_5810 */
+#ifdef __MWERKS__
 extern u8 lbl_8_bss_238__fzgx_offset_5;
+#else
+FZGX_OWNER(lbl_8_bss_238);
+#define lbl_8_bss_238__fzgx_offset_5 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x5))
+#endif
 
 void fn_8_5810(void) {
     if (lbl_8_bss_238__fzgx_offset_5 == 0) {
