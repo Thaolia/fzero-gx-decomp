@@ -27,7 +27,8 @@ struct lconv {
     char int_n_sign_posn;
 };
 
-typedef char LConvSizeCheck[sizeof(struct lconv) == 0x38 ? 1 : -1];
+/* 0x38 is the ILP32 layout: struct lconv holds char pointers. */
+typedef char LConvSizeCheck[sizeof(struct lconv) == 0x38 || sizeof(char *) != 4 ? 1 : -1];
 
 enum __ReadProcActions {
     __GetAChar,
