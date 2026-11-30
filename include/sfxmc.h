@@ -12,6 +12,7 @@
  * (same approach as psvec.h). The second row of a pair reads its coefficients
  * and prediction at larger displacements, hence the two variants. */
 
+#ifdef __MWERKS__
 static inline void sfxmc_add_row0(const register void *coef, const register void *pred, register void *dst) {
     asm {
         psq_l f0, 0x0(coef), 0, 3
@@ -176,5 +177,78 @@ static inline void sfxmc_avg_add_row1(const register void *coef, const register 
         psq_st f3, 0x6(dst), 0, 5
     }
 }
+
+#else
+/* Portable C over the quantizer model of gqr.h, reading the formats the movie decoder programs
+ * (fn_12_12564: GQR3 load s16 / store u8, GQR4 u8 / u8, GQR5 load s16 x2 / store u8 x1/2, all
+ * read through fzgx_platform_get_gqr). Each row is four lane pairs at the kernel's fixed byte
+ * displacements; every pair is loaded before the first store, as the kernels do.
+ *
+ * The asm keeps the rounding bias in f8 between calls. psq_l with W=1 sets lane 1 to 1.0 and
+ * ps_merge11 copies lane 1 to both, so f8 is (1.0, 1.0) whatever the bias table holds (retail's
+ * lbl_12_rodata_9E8 is {1.0f, 0.0f}); sfxmc_load_bias therefore keeps no state here and the
+ * averaging rows add 1.0. The sums are small integers, exact in f32. */
+#include "gqr.h"
+
+#define SFXMC_BIAS 1.0f
+
+static inline void sfxmc_row(u32 qa, const void *a, u32 a_off, u32 a_step,
+                             u32 qb, const void *b, u32 b_off, f32 bias,
+                             u32 qc, const void *c, u32 c_off, u32 c_step,
+                             u32 qd, void *dst) {
+    f32 v[8];
+    u32 k, l;
+    for (k = 0; k < 4; k++) {
+        for (l = 0; l < 2; l++) {
+            f32 x = gqr_load(qa, (const u8 *)a + a_off + k * a_step, l)
+                  + gqr_load(qb, (const u8 *)b + b_off + k * 2, l);
+            x = x + bias;
+            if (c != NULL) {
+                x = x + gqr_load(qc, (const u8 *)c + c_off + k * c_step, l);
+            }
+            v[k * 2 + l] = x;
+        }
+    }
+    for (k = 0; k < 4; k++) {
+        for (l = 0; l < 2; l++) {
+            gqr_store(qd, (u8 *)dst + k * 2, l, v[k * 2 + l]);
+        }
+    }
+}
+
+static inline void sfxmc_add_row0(const void *coef, const void *pred, void *dst) {
+    u32 q3 = fzgx_platform_get_gqr(3), q4 = fzgx_platform_get_gqr(4);
+    sfxmc_row(q3, coef, 0x0, 4, q4, pred, 0x0, 0.0f, 0, NULL, 0, 0, q4, dst);
+}
+
+static inline void sfxmc_add_row1(const void *coef, const void *pred, void *dst) {
+    u32 q3 = fzgx_platform_get_gqr(3), q4 = fzgx_platform_get_gqr(4);
+    sfxmc_row(q3, coef, 0x10, 4, q4, pred, 0x8, 0.0f, 0, NULL, 0, 0, q4, dst);
+}
+
+static inline void sfxmc_load_bias(const void *bias) {
+    (void)bias;
+}
+
+static inline void sfxmc_avg_row0(const void *pred0, const void *pred1, void *dst) {
+    u32 q4 = fzgx_platform_get_gqr(4), q5 = fzgx_platform_get_gqr(5);
+    sfxmc_row(q4, pred0, 0x0, 2, q4, pred1, 0x0, SFXMC_BIAS, 0, NULL, 0, 0, q5, dst);
+}
+
+static inline void sfxmc_avg_row1(const void *pred0, const void *pred1, void *dst) {
+    u32 q4 = fzgx_platform_get_gqr(4), q5 = fzgx_platform_get_gqr(5);
+    sfxmc_row(q4, pred0, 0x8, 2, q4, pred1, 0x8, SFXMC_BIAS, 0, NULL, 0, 0, q5, dst);
+}
+
+static inline void sfxmc_avg_add_row0(const void *coef, const void *pred0, const void *pred1, void *dst) {
+    u32 q4 = fzgx_platform_get_gqr(4), q5 = fzgx_platform_get_gqr(5);
+    sfxmc_row(q4, pred0, 0x0, 2, q4, pred1, 0x0, SFXMC_BIAS, q5, coef, 0x0, 4, q5, dst);
+}
+
+static inline void sfxmc_avg_add_row1(const void *coef, const void *pred0, const void *pred1, void *dst) {
+    u32 q4 = fzgx_platform_get_gqr(4), q5 = fzgx_platform_get_gqr(5);
+    sfxmc_row(q4, pred0, 0x8, 2, q4, pred1, 0x8, SFXMC_BIAS, q5, coef, 0x10, 4, q5, dst);
+}
+#endif /* __MWERKS__ */
 
 #endif

@@ -13,6 +13,7 @@
  * kernels in a new header. See include/mathutil.h.
  */
 
+#ifdef __MWERKS__
 /* out = a x b, written component by component (SMB1 counterpart:
  * mathutil_vec_cross_prod). Validated 2026-11-07 (GC/1.3.2 -O4,p) on main_rel
  * fn_1_10976C, four calls. The kernel's load order is part of the match: loading
@@ -41,5 +42,24 @@ static inline void mathutil_vec_cross_prod(register Vec3 *a, register Vec3 *b, r
         stfs z, out->z
     }
 }
+
+#else
+/* Portable C: every component of a and b is read before out is written, so out may alias
+ * either input. Each component is a rounded product minus a fused product (fnmsubs), which
+ * rounds once to single precision; here the second product is exact in f64 and the difference
+ * rounds to f64, then to f32, which can differ from the fused result by one ulp in rare halfway
+ * cases. An exactly zero component is +0 here where fnmsubs gives -0. */
+static inline void mathutil_vec_cross_prod(Vec3 *a, Vec3 *b, Vec3 *out) {
+    f32 ax = a->x, ay = a->y, az = a->z;
+    f32 bx = b->x, by = b->y, bz = b->z;
+    f32 x = ay * bz, y = az * bx, z = ax * by;
+    x = (f32)(x - (f64)az * by);
+    y = (f32)(y - (f64)ax * bz);
+    z = (f32)(z - (f64)ay * bx);
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+#endif /* __MWERKS__ */
 
 #endif  // MATHUTIL_VEC_CROSS_PROD_H

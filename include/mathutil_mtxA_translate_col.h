@@ -13,6 +13,7 @@
  * kernels in a new header. See include/mathutil.h.
  */
 
+#ifdef __MWERKS__
 /* mtxA translation += column 2 of mtxA * d, in place (mtxA is the locked-cache matrix).
  * No exact SMB1 counterpart: SMB1's mathutil_unk_inline computes the same
  * col2 * a + translate with the same load/fmadds order, but stores the result to a Vec;
@@ -65,5 +66,28 @@ static inline void mathutil_mtxA_translate_x(register f32 d) {
         stfs z, 0x2C(mtxA)
     }
 }
+
+#else
+/* Portable C on the same matrix A (mathutil_lc.h's mathutilData, which a port points at an
+ * ordinary buffer). The column read and the translation written never overlap, so each row
+ * can be updated in turn.
+ * fmadds rounds once to single precision; here the product is exact in f64 and the sum rounds
+ * to f64, then to f32, which can differ from the fused result by one ulp in rare halfway cases. */
+#include "mathutil_lc.h"
+
+static inline void mathutil_mtxA_translate_z(f32 d) {
+    f32 (*m)[4] = mathutilData->mtxA;
+    m[0][3] = (f32)((f64)m[0][2] * d + m[0][3]);
+    m[1][3] = (f32)((f64)m[1][2] * d + m[1][3]);
+    m[2][3] = (f32)((f64)m[2][2] * d + m[2][3]);
+}
+
+static inline void mathutil_mtxA_translate_x(f32 d) {
+    f32 (*m)[4] = mathutilData->mtxA;
+    m[0][3] = (f32)((f64)m[0][0] * d + m[0][3]);
+    m[1][3] = (f32)((f64)m[1][0] * d + m[1][3]);
+    m[2][3] = (f32)((f64)m[2][0] * d + m[2][3]);
+}
+#endif /* __MWERKS__ */
 
 #endif  // MATHUTIL_MTXA_TRANSLATE_COL_H

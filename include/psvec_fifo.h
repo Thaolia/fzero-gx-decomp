@@ -15,6 +15,7 @@
  * Validated byte-exact 2026-11-07: GXLoadTexMtxImm (4x3, 4x2), fn_800356B8 (light object);
  * 2026-11-08: GXLoadPosMtxImm (4x3), GXLoadNrmMtxImm (3x3 from 3x4). */
 
+#ifdef __MWERKS__
 /* Copies twelve f32 from mtx to the FIFO. */
 static inline void WriteMTXPS4x3(const register void *mtx, register volatile void *dest) {
     register f32 a, b, c, d, e, f;
@@ -94,5 +95,70 @@ static inline void WriteLightObjPS(const register void *src, register volatile v
         psq_st f, 0(dest), 0, 0
     }
 }
+
+#else
+/* Portable C: the same sequence of 32-bit writes to offset 0 of dest, the way every GX_WRITE_*
+ * in dolphin/gx.h writes GXWGFifo; what such a write does is the port's GXWGFifo (platform
+ * layer). GQR0 is the f32 format, so each psq_st pair is two plain f32 words, lane 0 first.
+ * Every source word is read before the first write, as the kernels do. */
+static inline void WriteMTXPS4x3(const void *mtx, volatile void *dest) {
+    const f32 *m = (const f32 *)mtx;
+    volatile f32 *fifo = (volatile f32 *)dest;
+    f32 v[12];
+    int i;
+    for (i = 0; i < 12; i++) {
+        v[i] = m[i];
+    }
+    for (i = 0; i < 12; i++) {
+        *fifo = v[i];
+    }
+}
+
+static inline void WriteMTXPS4x2(const void *mtx, volatile void *dest) {
+    const f32 *m = (const f32 *)mtx;
+    volatile f32 *fifo = (volatile f32 *)dest;
+    f32 v[8];
+    int i;
+    for (i = 0; i < 8; i++) {
+        v[i] = m[i];
+    }
+    for (i = 0; i < 8; i++) {
+        *fifo = v[i];
+    }
+}
+
+static inline void WriteMTXPS3x3from3x4(const void *mtx, volatile void *dest) {
+    const f32 *m = (const f32 *)mtx;
+    volatile f32 *fifo = (volatile f32 *)dest;
+    f32 v[9];
+    int r;
+    for (r = 0; r < 3; r++) {
+        v[r * 3 + 0] = m[r * 4 + 0];
+        v[r * 3 + 1] = m[r * 4 + 1];
+        v[r * 3 + 2] = m[r * 4 + 2];
+    }
+    for (r = 0; r < 9; r++) {
+        *fifo = v[r];
+    }
+}
+
+static inline void WriteLightObjPS(const void *src, volatile void *dest) {
+    const u8 *s = (const u8 *)src;
+    u32 color = *(const u32 *)(s + 12);
+    const f32 *f = (const f32 *)(s + 16);
+    f32 v[12];
+    int i;
+    for (i = 0; i < 12; i++) {
+        v[i] = f[i];
+    }
+    *(volatile u32 *)dest = 0;
+    *(volatile u32 *)dest = 0;
+    *(volatile u32 *)dest = 0;
+    *(volatile u32 *)dest = color;
+    for (i = 0; i < 12; i++) {
+        *(volatile f32 *)dest = v[i];
+    }
+}
+#endif /* __MWERKS__ */
 
 #endif  // PSVEC_FIFO_H

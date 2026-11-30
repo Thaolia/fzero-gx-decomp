@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+#ifdef __MWERKS__
 /* fpscr_floor returning f32, converting in place (`fctiw x, x`): retail's stcoli
  * grid lookup (fn_1_20A5C) converts in the input register and turns the result back
  * into a float before the caller's integer conversion. Kept out of fpscr.h because
@@ -21,5 +22,14 @@ static inline f32 fpscr_floorf(register f32 x) {
     }
     return w[1];
 }
+
+#else
+/* Portable C: the floored, saturated integer of fpscr_floor, converted back to f32. */
+#include "fpscr.h"
+
+static inline f32 fpscr_floorf(f32 x) {
+    return (f32)fpscr_floor(x);
+}
+#endif /* __MWERKS__ */
 
 #endif

@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+#ifdef __MWERKS__
 /* Floor to integer through a temporary FPSCR rounding mode (recovered 2026-11-06).
  *
  * Retail's wrap-around code (main_rel cloth/stcoli/screen_effect/burner) saves the
@@ -28,5 +29,26 @@ static inline s32 fpscr_floor(register f32 x) {
     }
     return w[1];
 }
+
+#else
+/* Portable C with fctiw's result under round toward minus infinity: floor, saturated to
+ * [-2^31, 2^31 - 1], NaN giving 0x80000000. The FPSCR is restored on hardware (sticky exception
+ * bits included), so no floating-point state is touched here. */
+static inline s32 fpscr_floor(f32 x) {
+    f64 d = x;
+    s32 i;
+    if (d != d || d < -2147483648.0) {
+        return (s32)0x80000000u;
+    }
+    if (d >= 2147483648.0) {
+        return 0x7FFFFFFF;
+    }
+    i = (s32)d;
+    if ((f64)i > d) {
+        i--;
+    }
+    return i;
+}
+#endif /* __MWERKS__ */
 
 #endif

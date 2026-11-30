@@ -27,6 +27,7 @@
 #define OS_FASTCAST_S8 4
 #define OS_FASTCAST_S16 5
 
+#ifdef __MWERKS__
 /* __OSf32tou8 does the byte load inside the asm into a register local, as the SDK does
  * (fn_1_59EE4: the C load gives the lbz a later register number than the following address,
  * which swaps r4/r5; the asm load into `ret` gives retail's order). Every other user is
@@ -105,5 +106,23 @@ static inline f32 __OSs16tof32(register s16 *in) {
     }
     return r;
 }
+
+#else
+/* Portable C with the SDK's semantics, assuming the formats OSInitFastCast loads (GQR2..GQR5 =
+ * u8/u16/s8/s16 in both halves, scale 0), so no GQR is read: float -> integer saturates to the
+ * type's range and truncates toward zero (the quantizer does not round per FPSCR; see gqr.h),
+ * integer -> float is exact. */
+#include "gqr.h"
+
+static inline u8 __OSf32tou8(f32 inF) { return (u8)gqr_quantize(OS_GQR_U8, 0, inF); }
+static inline u16 __OSf32tou16(f32 inF) { return (u16)gqr_quantize(OS_GQR_U16, 0, inF); }
+static inline s8 __OSf32tos8(f32 inF) { return (s8)gqr_quantize(OS_GQR_S8, 0, inF); }
+static inline s16 __OSf32tos16(f32 inF) { return (s16)gqr_quantize(OS_GQR_S16, 0, inF); }
+
+static inline f32 __OSu8tof32(u8 *in) { return (f32)*in; }
+static inline f32 __OSu16tof32(u16 *in) { return (f32)*in; }
+static inline f32 __OSs8tof32(s8 *in) { return (f32)*in; }
+static inline f32 __OSs16tof32(s16 *in) { return (f32)*in; }
+#endif /* __MWERKS__ */
 
 #endif  // DOLPHIN_OS_OSFASTCAST_H
