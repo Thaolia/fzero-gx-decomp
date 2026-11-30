@@ -64549,8 +64549,8 @@
     "tu": "rel/main_rel/live_camera.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_4E0",
-      "@9": "lbl_1_rodata_4F4",
-      "@18": "lbl_1_rodata_608"
+      "@30": "lbl_1_rodata_4F4",
+      "@39": "lbl_1_rodata_608"
     }
   },
   {

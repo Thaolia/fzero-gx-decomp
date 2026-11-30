@@ -2848,9 +2848,14 @@ static void fn_1_EB8F4_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 
+typedef struct {
+    u32 unk_0;
+    u32 unk_4;
+} fn_1_EB8F4_Bss7B180;
+
 void fn_1_EB8F4(void)
 {
-    Obj_1_bss_7B180 *bssBase = ((void *)&fn_1_EB8F4__fzgx_obj_lbl_1_bss_7B180);
+    fn_1_EB8F4_Bss7B180 *bssBase = ((void *)&fn_1_EB8F4__fzgx_obj_lbl_1_bss_7B180);
 #define lbl_1_bss_7B180 (*bssBase)
     DrawPacket arrow;
     DrawPacket selection;
@@ -3649,276 +3654,9 @@ void fn_1_ECF68(void) {
 }
 /* fzgx:end fn_1_ECF68 */
 
-/* fzgx:begin fn_1_ECF88 noprologue */
-#include "types.h"
-#include "dolphin/types.h"
-#include "game/vec3.h"
-
-/* the ghost .bss run from 0x7B180 as one view; globals.h declares lbl_1_bss_7B180 with dtk's 8 bytes,
- * and MWCC schedules the stores below differently against that smaller declared object */
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    u8 pad_28[0x4];
-    u8 arr_2C[0x1];
-    u8 unk_2D;
-    u8 unk_2E;
-    u8 unk_2F;
-    u8 arr_30[0x1];
-    u8 unk_31;
-    u8 unk_32;
-    u8 unk_33;
-    u8 arr_34[0x1];
-    u8 unk_35;
-    u8 unk_36;
-    u8 pad_37[0x1];
-    u32 unk_38;
-    u32 unk_3C;
-    u32 unk_40;
-    u8 arr_44[0x4];
-    u32 unk_48;
-    u32 unk_4C;
-    u8 arr_50[0x1];
-    u8 unk_51;
-    u16 unk_52;
-    u8 arr_54[0x13B0];
-    u32 unk_1404;
-    u8 arr_1408[0x1F8];
-    u32 unk_1600;
-    u8 arr_1604[0x10];
-    u32 unk_1614;
-    u8 arr_1618[0x10];
-    u32 unk_1628;
-    u8 arr_162C[0x10];
-    u32 unk_163C;
-    u8 arr_1640[0x10];
-    u32 unk_1650;
-    u8 arr_1654[0x10];
-    u32 unk_1664;
-    u8 arr_1668[0x10];
-    u32 unk_1678;
-    u8 arr_167C[0x10];
-    u32 unk_168C;
-    u8 arr_1690[0x10];
-    u32 unk_16A0;
-    u8 arr_16A4[0x10];
-    u32 unk_16B4;
-    u8 arr_16B8[0x10];
-    u32 unk_16C8;
-    u8 unk_16CC;
-    u8 pad_16CD[0x3];
-    u32 unk_16D0;
-    u32 unk_16D4;
-    u32 unk_16D8;
-    u32 unk_16DC;
-    u8 unk_16E0;
-    u8 pad_16E1[0x3];
-    u32 unk_16E4;
-    u32 unk_16E8;
-    u32 unk_16EC;
-    u32 unk_16F0;
-    u32 unk_16F4;
-    u32 unk_16F8;
-    u32 unk_16FC;
-    u32 unk_1700;
-    u32 unk_1704;
-    u32 unk_1708;
-    u32 unk_170C;
-    u32 unk_1710;
-    u32 unk_1714;
-    u32 unk_1718;
-    u32 unk_171C;
-    u32 unk_1720;
-    u32 unk_1724;
-    u32 unk_1728;
-    u32 unk_172C;
-    u32 unk_1730;
-    u32 unk_1734;
-    u32 unk_1738;
-    u32 unk_173C;
-    u32 unk_1740;
-    u32 unk_1744;
-    u32 unk_1748;
-    u8 unk_174C;
-    u8 unk_174D;
-    u8 unk_174E;
-    u8 pad_174F[0x1];
-    u32 unk_1750;
-    u8 unk_1754;
-    u8 pad_1755[0x3];
-    f32 unk_1758;
-    f32 unk_175C;
-    f32 unk_1760;
-    u8 pad_1764[0x30];
-    u32 unk_1794;
-    u8 arr_1798[0x10];
-    u32 unk_17A8;
-    u8 arr_17AC[0x10];
-    u32 unk_17BC;
-    u32 unk_17C0;
-    u32 unk_17C4;
-    u32 unk_17C8;
-    u32 unk_17CC;
-    u16 unk_17D0;
-    u16 unk_17D2;
-    u16 unk_17D4;
-    u16 unk_17D6;
-    u16 unk_17D8;
-    u8 pad_17DA[0x2];
-    u32 unk_17DC;
-    u32 unk_17E0;
-    u32 unk_17E4;
-    u32 unk_17E8;
-    u32 unk_17EC;
-    u8 unk_17F0;
-    u8 unk_17F1;
-    u8 unk_17F2;
-    u8 unk_17F3;
-    u8 unk_17F4;
-    u8 unk_17F5;
-    u8 unk_17F6;
-    u8 unk_17F7;
-    u8 unk_17F8;
-    u8 unk_17F9;
-    u8 unk_17FA;
-    u8 unk_17FB;
-    u8 unk_17FC;
-    u8 unk_17FD;
-    u8 unk_17FE;
-    u8 pad_17FF[0x1];
-    u16 unk_1800;
-    u8 arr_1802[0xA];
-    u8 arr_180C[0x14];
-    u32 unk_1820;
-    u32 unk_1824;
-    u8 arr_1828[0x10];
-    u16 unk_1838;
-    s16 unk_183A;
-    u32 unk_183C;
-    u8 pad_1840[0x18];
-    u8 arr_1858[0x80];
-    u8 arr_18D8[0x30];
-    u8 arr_1908[0xC0];
-    u8 arr_19C8[0x620];
-    u32 unk_1FE8;
-    u16 unk_1FEC;
-    u8 pad_1FEE[0x76];
-    u32 unk_2064;
-    u32 unk_2068;
-    u32 unk_206C;
-    u8 pad_2070[0x64];
-    u8 arr_20D4[0x60];
-    u8 arr_2134[0xB4];
-    f32 unk_21E8;
-    u8 pad_21EC[0x20];
-    f32 unk_220C;
-    u8 pad_2210[0x24D];
-    u8 unk_245D;
-    u8 pad_245E[0x141A];
-    u32 unk_3878;
-    u32 unk_387C;
-    u8 unk_3880;
-    u8 pad_3881[0x3];
-    u32 unk_3884;
-    u32 unk_3888;
-    u8 unk_388C;
-    u8 pad_388D[0x3];
-    u32 unk_3890;
-    u32 unk_3894;
-    u32 unk_3898;
-    f32 unk_389C;
-    f32 unk_38A0;
-    u8 unk_38A4;
-    u8 unk_38A5;
-    u8 unk_38A6;
-    u8 pad_38A7[0x1];
-    u32 unk_38A8;
-    u32 unk_38AC;
-    u32 unk_38B0;
-    u32 unk_38B4;
-    u32 unk_38B8;
-    f32 unk_38BC;
-    u32 unk_38C0;
-    u8 arr_38C4[0x30];
-    u8 arr_38F4[0xC0];
-    u32 unk_39B4;
-    u32 unk_39B8;
-    u32 unk_39BC;
-    u8 arr_39C0[0x30];
-    u32 unk_39F0;
-    u8 arr_39F4[0x10];
-    u8 arr_3A04[0x30];
-    u8 arr_3A34[0xC0];
-    u8 arr_3AF4[0xC];
-    u8 arr_3B00[0x30];
-    u32 unk_3B30;
-    u8 arr_3B34[0x8];
-    u32 unk_3B3C;
-    u32 unk_3B40;
-    u32 unk_3B44;
-    u8 pad_3B48[0x2];
-    u16 unk_3B4A;
-    u8 pad_3B4C[0x30];
-    u32 unk_3B7C;
-    u8 arr_3B80[0x58];
-    u32 unk_3BD8;
-} fn_1_ECF88_Bss7B180;
-extern fn_1_ECF88_Bss7B180 lbl_1_bss_7B180;
-
-extern u32 lbl_1_data_3E52C;
-
-typedef struct {
-    u32 field_0;
-    s16 field_4;
-    s16 field_6;
-    u8 _pad8[0x74];
-    Vec3 field_7c;
-    u8 _pad88[0x64];
-    u8 _pad_ec[0x60];
-    u8 field_14c[0xb4];
-    f32 field_200;
-    u8 _pad204[0x20];
-    f32 field_224;
-    u8 _pad228[0x24d];
-    u8 field_475;
-} fn_1_ECF88_FnObject;
-
-
-
-extern const f32 lbl_1_rodata_6C94;
-extern const f32 lbl_1_rodata_6BD0;
-extern const f64 lbl_1_rodata_6C98;
-extern const f64 lbl_1_rodata_6CA0;
-/* Volatile: retail reloads the shared lap threshold in the second branch. */
-extern const volatile f64 lbl_1_rodata_6CA8; /* volatile preserves retail constant reload */
-extern const f64 lbl_1_rodata_6CB0;
-extern const f32 lbl_1_rodata_6CB8;
-extern f32 lbl_8006D0B4(f32);
-extern f32 __fmadds(f32, f32, f32);
-extern s32 fn_1_3F164(void);
-extern s32 fn_1_F17B4(const void *);
-extern u32 fn_1_F1588(void);
-extern void *fn_1_86254(int);
-extern void fn_1_8645C(int, void *);
-extern void fn_1_F0B5C(u32, void *);
-extern void fn_1_F0D10(u32, u32);
-extern void fn_1_F0E00(u32, void *);
-extern void fn_1_F143C(fn_1_ECF88_FnObject *, s32, const f32 *, const f32 *, void *);
-extern void fn_80008BEC(void *, int, u32);
-extern void fn_8006F5C4(s16 *, s16 *, s16 *);
-extern void ghost_pack_bits(u32 *, const u32 *, const u32 *, const u32 *);
-extern void lbl_8006DBAC(Vec3 *);
-
+/* fzgx:begin fn_1_ECF88 */
 void fn_1_ECF88(void) {
-    fn_1_ECF88_Bss7B180 *p_lbl_1_bss_7B180;
+    GhostBss7B180 *p_lbl_1_bss_7B180;
     u32 v0;
     u32 v1;
     void *v3;
@@ -3934,7 +3672,7 @@ void fn_1_ECF88(void) {
     void *v31;
     void *v30;
     void *v29;
-    u32 v28;
+    s32 v28;
     void *v19;
     u16 v39;
     u8 v42;
@@ -3948,7 +3686,7 @@ void fn_1_ECF88(void) {
     s16 loc_A;
     s16 loc_8;
 
-    p_lbl_1_bss_7B180 = &lbl_1_bss_7B180;
+    p_lbl_1_bss_7B180 = (GhostBss7B180 *)&lbl_1_bss_7B180;
     v0 = p_lbl_1_bss_7B180->unk_1820;
     v1 = ((v0 / 40 + p_lbl_1_bss_7B180->unk_38B4) << 4) + 40;
     if (v0 >= 28800 || v1 > 16000) {
@@ -4050,20 +3788,20 @@ packed_flag:
             v31 = p_lbl_1_bss_7B180->arr_3A04;
             v30 = p_lbl_1_bss_7B180->arr_3AF4;
             v29 = p_lbl_1_bss_7B180->arr_19C8;
-            for (v28 = 0; v28 < p_lbl_1_bss_7B180->unk_174E; v28++) {
-                fn_1_F0D10(v28, (uptr)v37);
-                fn_1_F0B5C(v28, v36);
-                fn_1_F0E00(v28, v35);
+            for (v28 = 0; (u32)v28 < p_lbl_1_bss_7B180->unk_174E; v28++) {
+                fn_1_F0D10(v28, v37);
+                fn_1_F0B5C(v28, (V3 *)v36);
+                fn_1_F0E00(v28, (s32 *)v35);
                 if (fn_1_3F164() == 0) {
                     v39 = *v32;
                     if (v39 < ((f32 *)*v34)[*v33 - 1]) {
                         *v32 = v39 + 1;
                     }
                 }
-                fn_1_F0D10(v28, (uptr)v31);
-                fn_1_F0B5C(v28, v30);
+                fn_1_F0D10(v28, v31);
+                fn_1_F0B5C(v28, (V3 *)v30);
                 if ((sptr)p_lbl_1_bss_7B180->unk_17C8 != 0) {
-                    fn_1_F143C((fn_1_ECF88_FnObject *)v29, v28, v30, v36, v31);
+                    fn_1_F143C((fn_1_F143C_FnObject *)v29, v28, (const f32 *)v30, (const f32 *)v36, v31);
                 } else {
                     fn_80008BEC(v29, 0, 1568);
                 }
@@ -5131,245 +4869,7 @@ void fn_1_EE530(void) {
 #undef eeclamp
 /* fzgx:end fn_1_EE530 */
 
-/* fzgx:begin fn_1_EEB44 noprologue */
-typedef signed short s16;
-#include "types.h"
-
-
-typedef unsigned char u8;
-typedef unsigned short u16;
-
-
-typedef float f32;
-
-
-#include "game/vec3.h"
-
-
-extern s16 lbl_1_bss_960;
-
-
-typedef struct {
-u32 unk_0;
-u32 unk_4;
-u32 unk_8;
-u32 unk_C;
-u32 unk_10;
-u32 unk_14;
-u32 unk_18;
-u32 unk_1C;
-u32 unk_20;
-u32 unk_24;
-u8 pad_28[0x4];
-u8 arr_2C[0x1];
-u8 unk_2D;
-u8 unk_2E;
-u8 unk_2F;
-u8 arr_30[0x1];
-u8 unk_31;
-u8 unk_32;
-u8 unk_33;
-u8 arr_34[0x1];
-u8 unk_35;
-u8 unk_36;
-u8 pad_37[0x1];
-u32 unk_38;
-u32 unk_3C;
-u32 unk_40;
-u8 arr_44[0x4];
-u32 unk_48;
-u32 unk_4C;
-u8 arr_50[0x1];
-u8 unk_51;
-u16 unk_52;
-u8 arr_54[0x13B0];
-u32 unk_1404;
-u8 arr_1408[0x1F8];
-u32 unk_1600;
-u8 arr_1604[0x10];
-u32 unk_1614;
-u8 arr_1618[0x10];
-u32 unk_1628;
-u8 arr_162C[0x10];
-u32 unk_163C;
-u8 arr_1640[0x10];
-u32 unk_1650;
-u8 arr_1654[0x10];
-u32 unk_1664;
-u8 arr_1668[0x10];
-u32 unk_1678;
-u8 arr_167C[0x10];
-u32 unk_168C;
-u8 arr_1690[0x10];
-u32 unk_16A0;
-u8 arr_16A4[0x10];
-u32 unk_16B4;
-u8 arr_16B8[0x10];
-u32 unk_16C8;
-u8 unk_16CC;
-u8 pad_16CD[0x3];
-u32 unk_16D0;
-u32 unk_16D4;
-u32 unk_16D8;
-u32 unk_16DC;
-u8 unk_16E0;
-u8 pad_16E1[0x3];
-u32 unk_16E4;
-u32 unk_16E8;
-u32 unk_16EC;
-u32 unk_16F0;
-u32 unk_16F4;
-u32 unk_16F8;
-u32 unk_16FC;
-u32 unk_1700;
-u32 unk_1704;
-u32 unk_1708;
-u32 unk_170C;
-u32 unk_1710;
-u32 unk_1714;
-u32 unk_1718;
-u32 unk_171C;
-u32 unk_1720;
-u32 unk_1724;
-u32 unk_1728;
-u32 unk_172C;
-u32 unk_1730;
-u32 unk_1734;
-u32 unk_1738;
-u32 unk_173C;
-u32 unk_1740;
-u32 unk_1744;
-u32 unk_1748;
-u8 unk_174C;
-u8 unk_174D;
-u8 unk_174E;
-u8 pad_174F[0x1];
-u32 unk_1750;
-u8 unk_1754;
-u8 pad_1755[0x3];
-f32 unk_1758;
-f32 unk_175C;
-f32 unk_1760;
-u8 pad_1764[0x30];
-u32 unk_1794;
-u8 arr_1798[0x10];
-u32 unk_17A8;
-u8 arr_17AC[0x10];
-u32 unk_17BC;
-u32 unk_17C0;
-u32 unk_17C4;
-u32 unk_17C8;
-u32 unk_17CC;
-u16 unk_17D0;
-u16 unk_17D2;
-u16 unk_17D4;
-u16 unk_17D6;
-u16 unk_17D8;
-u8 pad_17DA[0x2];
-u32 unk_17DC;
-u32 unk_17E0;
-u32 unk_17E4;
-u32 unk_17E8;
-u32 unk_17EC;
-u8 unk_17F0;
-u8 unk_17F1;
-u8 unk_17F2;
-u8 unk_17F3;
-u8 unk_17F4;
-u8 unk_17F5;
-u8 unk_17F6;
-u8 unk_17F7;
-u8 unk_17F8;
-u8 unk_17F9;
-u8 unk_17FA;
-u8 unk_17FB;
-u8 unk_17FC;
-u8 unk_17FD;
-u8 unk_17FE;
-u8 pad_17FF[0x1];
-u16 unk_1800;
-u8 arr_1802[0xA];
-u8 arr_180C[0x14];
-u32 unk_1820;
-u32 unk_1824;
-u8 arr_1828[0x10];
-u16 unk_1838;
-s16 unk_183A;
-u32 unk_183C;
-u8 pad_1840[0x18];
-u8 arr_1858[0x80];
-u8 arr_18D8[0x30];
-u8 arr_1908[0xC0];
-u8 arr_19C8[0x620];
-u32 unk_1FE8;
-u16 unk_1FEC;
-u8 pad_1FEE[0x76];
-u32 unk_2064;
-u32 unk_2068;
-u32 unk_206C;
-u8 pad_2070[0x64];
-u8 arr_20D4[0x60];
-u8 arr_2134[0xB4];
-f32 unk_21E8;
-u8 pad_21EC[0x20];
-f32 unk_220C;
-u8 pad_2210[0x24D];
-u8 unk_245D;
-u8 pad_245E[0x141A];
-u32 unk_3878;
-u32 unk_387C;
-u8 unk_3880;
-u8 pad_3881[0x3];
-u32 unk_3884;
-u32 unk_3888;
-u8 unk_388C;
-u8 pad_388D[0x3];
-u32 unk_3890;
-u32 unk_3894;
-u32 unk_3898;
-f32 unk_389C;
-f32 unk_38A0;
-u8 unk_38A4;
-u8 unk_38A5;
-u8 unk_38A6;
-u8 pad_38A7[0x1];
-u32 unk_38A8;
-u32 unk_38AC;
-u32 unk_38B0;
-u32 unk_38B4;
-u32 unk_38B8;
-f32 unk_38BC;
-u32 unk_38C0;
-u8 arr_38C4[0x30];
-u8 arr_38F4[0xC0];
-u32 unk_39B4;
-u32 unk_39B8;
-u32 unk_39BC;
-u8 arr_39C0[0x30];
-u32 unk_39F0;
-u8 arr_39F4[0x10];
-u8 arr_3A04[0x30];
-u8 arr_3A34[0xC0];
-u8 arr_3AF4[0xC];
-u8 arr_3B00[0x30];
-u32 unk_3B30;
-u8 arr_3B34[0x8];
-u32 unk_3B3C;
-u32 unk_3B40;
-u32 unk_3B44;
-u8 pad_3B48[0x2];
-u16 unk_3B4A;
-u8 pad_3B4C[0x30];
-u32 unk_3B7C;
-u8 arr_3B80[0x58];
-u32 unk_3BD8;
-} fn_1_EEB44_Bss7B180;
-extern fn_1_EEB44_Bss7B180 lbl_1_bss_7B180;
-
-
-extern u8 lbl_1_data_3E358[0xC];
-
-
+/* fzgx:begin fn_1_EEB44 */
 typedef struct {
 u8 pad0[0x24];
 u8 min;
@@ -5405,26 +4905,10 @@ char file[0x338 - 0x2d4];
 char fmtItem[0x10];
 char fmtObj[0x10];
 } GhostStrings;
-extern u32 lbl_801A6410[];
-extern void fn_80008BEC(void *, int, u32);
-extern u8 *fn_1_3F0D8(u32, f32 *, u8 *);
-extern void fn_1_8645C(int, void *);
-extern void lbl_8006DBAC(Vec3 *);
-extern void fn_8006F5C4(s16 *, s16 *, s16 *);
-extern s32 fn_1_F17B4(const void *);
-extern void ghost_pack_bits(u32 *, const u32 *, const u32 *, const u32 *);
-extern u8 fn_1_3F114(void);
-extern void *fn_1_86254(int);
-extern void fn_1_12A734(s32);
-extern void fn_1_7F934(void *);
-extern void fn_1_46B4(u32, u32, const char *, int);
-extern int sprintf(char *, const char *, ...);
-extern void fn_1_14DBCC(void *);
-extern void fn_1_984F0(void *);
 void fn_1_EEB44(void)
 {
 GhostStrings * str;
-fn_1_EEB44_Bss7B180 * work;
+GhostBss7B180 * work;
 char objName[0x100];
 char itemName[0x100];
 f32 mtx[3][4];
@@ -5452,7 +4936,7 @@ s32 f;
 u8 *lapFlags;
 u32 ghostIndex;
 str = (GhostStrings *)lbl_1_data_3E358;
-work = &lbl_1_bss_7B180;
+work = (GhostBss7B180 *)&lbl_1_bss_7B180;
 if ((sptr)work->unk_8 != 0 && work->unk_38AC != 0 ) {
 if ((sptr)work->unk_3894 != 0) {
 str->busy = 0;

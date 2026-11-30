@@ -8,7 +8,7 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_8_data_7E50: .data size 0x4, 13 refs from operation.c
-extern u32 lbl_8_data_7E50;
+extern u8 lbl_8_data_7E50[];
 
 // lbl_8_bss_3CC: .bss size 0x4, 8 refs from operation.c
 extern u32 lbl_8_bss_3CC;

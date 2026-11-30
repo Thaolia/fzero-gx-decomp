@@ -133,5 +133,48 @@
  },
  "lbl_1_bss_6EA98": {
   "type": "u8[0x8D0]"
+ },
+ "lbl_1_bss_8FD68": {
+  "type": "f32[4][4]"
+ },
+ "lbl_1_bss_8E518": {
+  "type": "u8[0x78]"
+ },
+ "lbl_1_data_42B94": {
+  "array": {
+   "dims": [
+    11
+   ],
+   "size": 16
+  },
+  "fields": {
+   "0": "void (*)(void *, u32)",
+   "4": "void (*)(void)",
+   "8": "void (*)(void)",
+   "C": "u32"
+  }
+ },
+ "lbl_1_data_43B8": {
+  "type": "u8[]"
+ },
+ "lbl_1_bss_1148": {
+  "type": "u8[]"
+ },
+ "lbl_1_data_47B4": {
+  "array": {
+   "dims": [
+    0
+   ],
+   "size": 32
+  },
+  "fields": {
+   "0": "Vec3",
+   "C": "Vec3",
+   "18": "s16",
+   "1C": "s32"
+  }
+ },
+ "lbl_1_bss_7B180": {
+  "type": "u8[0x3BDC]"
  }
 }

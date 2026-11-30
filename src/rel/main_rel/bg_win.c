@@ -769,17 +769,12 @@ void fn_1_15C36C(void) {
 }
 /* fzgx:end fn_1_15C36C */
 
-/* fzgx:begin fn_1_15C4EC noprologue */
-#include "types.h"
-
-/* noprologue: retail rematerializes the address of an array-typed lbl_1_bss_8FD68 for every
- * load; the header's struct type lets MWCC CSE base + index * 16 instead */
+/* fzgx:begin fn_1_15C4EC */
 struct fn_1_15C4EC_Arg {
     u8 pad_0[0x54];
     f32 unk_54;
 };
 
-extern f32 lbl_1_bss_8FD68[4][4];
 extern u32 fn_80074188(u32, u32, u32, u32);
 
 /* GC/2.5 with __restrict, like the same callback shape in sel (fn_10_19EC8, fn_10_19F1C): retail loads +0x54

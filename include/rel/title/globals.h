@@ -8,6 +8,6 @@
 // offsets and widths are facts, names are not. Regenerate rather than hand-edit padding.
 
 // lbl_8_bss_2A8: .bss size 0x2, referenced by 21 functions, shape {'object': 269}
-extern u32 lbl_8_bss_2A8;
+extern u8 lbl_8_bss_2A8[];
 
 #endif  // REL_TITLE_GLOBALS_H

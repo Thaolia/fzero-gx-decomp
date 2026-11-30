@@ -3,6 +3,9 @@
 #include "rel/title/operation.h"
 #include "rel/title/title.h"
 #include "font.h"
+#include "rel/main_rel/game.h"
+#include "game/main_rel/adxt_stop_types.h"
+#include "game/vec3.h"
 extern void fn_1_A2D84(u32);
 extern void fn_1_49410(void);
 extern void fn_1_495B0(u32);
@@ -176,7 +179,7 @@ void fn_8_67F8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 /* fzgx:begin fn_8_68D8 */
 void fn_8_68D8(void) {
     (*(u32 *)&lbl_8_bss_2C0) = 4;
-    lbl_8_bss_2A8 = 0;
+    *(u32 *)&lbl_8_bss_2A8 = 0;
 }
 /* fzgx:end fn_8_68D8 */
 
@@ -2290,8 +2293,7 @@ void fn_8_8C44(void) {
 }
 /* fzgx:end fn_8_8C44 */
 
-/* fzgx:begin fn_8_8C48 noprologue */
-#include "types.h"
+/* fzgx:begin fn_8_8C48 */
 
 struct fn_8_8C48_lbl_8_bss_2A8 {
     u8 pad_0[0x124];
@@ -2303,8 +2305,6 @@ struct fn_8_8C48_lbl_8_bss_2A8 {
     u32 unk_138;
 };
 
-extern struct fn_8_8C48_lbl_8_bss_2A8 lbl_8_bss_2A8;
-extern void (*lbl_1_bss_26C60)(void);
 extern void fn_8_5FD4(void);
 
 void fn_8_8C48(void) {
@@ -2393,11 +2393,7 @@ void fn_8_8C80(void) {
 }
 /* fzgx:end fn_8_8C80 */
 
-/* fzgx:begin fn_8_8E00 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-#include "game/main_rel/adxt_stop_types.h"
-#include "game/vec3.h"
+/* fzgx:begin fn_8_8E00 */
 
 typedef struct { f32 v[13]; } TitleView;
 typedef struct { f32 v[12]; } TitleMtx;
@@ -2445,20 +2441,12 @@ typedef struct {
     TitleStep unk_E14[9];
 } TitleData;
 
-extern f32 lbl_8_rodata_160[10];
-extern u32 lbl_8_data_7E50;
-extern TitleCtx lbl_8_bss_2A8;
-extern u8 lbl_1_data_1E5C0[0x34];
 extern TitleMotion lbl_1_bss_C70;
-extern u8 lbl_1_bss_38460[0x54];
-extern s32 lbl_801A66B4;
-extern void (*lbl_1_bss_26C60)(void);
 extern u8 lbl_1_bss_CC0;
 extern s16 lbl_1_bss_96A;
 extern u32 fn_8_5C54(u32);
 extern void fn_1_3EF14(void *);
 extern void fn_1_3FBF4(u32);
-extern void fn_80008BA8(void *, void *, u32);
 extern TitleMachine *fn_1_86254(u32);
 extern void fn_1_2C688(void *);
 extern void fn_1_985EC(void *);
@@ -2470,29 +2458,13 @@ extern void fn_1_3308(void);
 extern int fn_1_3F038(void);
 extern void fn_1_D0D68(void *);
 extern void fn_1_A1588(void *, u8);
-extern void fn_8006CE1C(f32);
 extern void fn_1_3F894(void);
-extern void fn_1_F7870(u32);
-extern f32 lbl_8006D21C(s32);
-extern void fn_1_A71CC(void);
-extern f32 fn_1_A6FE8(void);
-extern void fn_1_A7024(f32, f32, f32, f32);
 extern f32 lbl_8006D668(void *);
 extern void fn_8006E978(f32 *, Vec3 *, Vec3 *);
 extern void mathutil_mtxA_from_quat(void *);
 extern void lbl_8006DB74(void *);
-extern void lbl_8006D758(void);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void lbl_8006E14C(f32);
 extern void lbl_8006DBAC(Vec3 *);
-extern void fn_80072558(void);
-extern void fn_1_556B8(void *);
-extern void fn_1_5621C(f32, f32, f32, f32);
-extern void mathutil_mtxA_rotate_x(s32);
-extern void mathutil_mtxA_rotate_z(s32);
-extern void mathutil_mtxA_rotate_y(s32);
 extern void fn_1_56298(f32, f32, f32, f32);
-extern void fn_1_A722C(void);
 #define RF(off) RF_##off
 #define RF_0x20 20.0f
 #define RF_0x34 0.0f
@@ -2558,7 +2530,7 @@ void fzgx_fn_8_8E00_pool_d(void) {
 void fn_8_8E00(void) {
     f32 *pool = lbl_8_rodata_160;
     TitleData *data = (TitleData *)&lbl_8_data_7E50;
-    TitleCtx *ctx = &lbl_8_bss_2A8;
+    TitleCtx *ctx = (TitleCtx *)&lbl_8_bss_2A8;
     u32 w12,w11,w10,w9,w8,w7,w6,w5,w4,w3,w2,w1,w0;
     s32 count;
 #define lbl_8_bss_2A8 (*ctx)
@@ -5411,9 +5383,8 @@ void fn_8_B840(void) {
 }
 /* fzgx:end fn_8_B840 */
 
-/* fzgx:begin fn_8_BAEC noprologue */
+/* fzgx:begin fn_8_BAEC */
 
-#include "types.h"
 
 struct fn_8_BAEC_lbl_8_bss_2A8 {
     u8 pad_0[0x9C];
@@ -5423,12 +5394,6 @@ struct fn_8_BAEC_lbl_8_bss_2A8 {
     s32 unk_128;
 };
 
-extern f32 lbl_8_rodata_198;
-extern s32 lbl_801A66A0;
-extern struct fn_8_BAEC_lbl_8_bss_2A8 lbl_8_bss_2A8;
-extern s8 fn_1_5370(s8, s32);
-extern void fn_8006CE1C(f32);
-extern void fn_80008BEC(void *, int, u32);
 
 void fn_8_BAEC(void) {
     struct fn_8_BAEC_lbl_8_bss_2A8 *base;
@@ -5474,10 +5439,7 @@ void fn_8_BC04(void) {
 }
 /* fzgx:end fn_8_BC04 */
 
-/* fzgx:begin fn_8_BD08 noprologue */
-#include "types.h"
-#include "font.h"
-#include "rel/main_rel/game.h"
+/* fzgx:begin fn_8_BD08 */
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_8_BD08_fzgx_pool_prime1(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
@@ -5639,27 +5601,12 @@ struct fn_8_BD08_data {
     char str2[0x14];
 };
 
-extern f32 lbl_8_rodata_160[10];
-extern struct fn_8_BD08_data lbl_8_data_7E50;
-extern struct fn_8_BD08_bss lbl_8_bss_2A8;
 extern BD08Packet lbl_1_rodata_26F8;
 extern s16 lbl_1_bss_96A;
-extern s32 lbl_801A66A0;
 
 struct OperationState;
 struct OperationValue;
-extern void fn_8_CC2C(struct OperationState *, struct OperationValue *);
 extern void fn_1_3EF14(void *);
-extern void fn_1_49410(void);
-extern void fn_1_495B0(u32);
-extern void fn_1_49590(f32);
-extern void fn_1_495C8(u8);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_49738(u32);
-extern void fn_1_49748(f32);
-extern void fn_8006CE1C(f32);
 extern void fn_1_494DC(s16);
 extern void fn_1_4CF3C(const char *, f32, ...);
 extern int fn_1_3F038(void);

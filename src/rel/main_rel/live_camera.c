@@ -883,8 +883,7 @@ void fn_1_DF74(void) {
 #pragma opt_dead_assignments reset
 /* fzgx:end fn_1_DF74 */
 
-/* fzgx:begin fn_1_E174 noprologue */
-#include "types.h"
+/* fzgx:begin fn_1_E174 */
 #include "rel/main_rel/rob.h"
 
 struct fn_1_E174_lbl_1_bss_1148 {
@@ -937,10 +936,6 @@ struct fn_1_107B8_lbl_1_rodata_4E0 {
 };
 #endif
 
-/* retail addresses both objects far past dtk's symbol size (0x14E and 0x665 bytes); MWCC's scheduler needs
- * these extents, which live_camera.h does not declare yet */
-extern struct fn_1_E174_lbl_1_bss_1148 lbl_1_bss_1148;
-extern struct fn_1_E174_lbl_1_data_43B8 lbl_1_data_43B8;
 extern const struct fn_1_107B8_lbl_1_rodata_4E0 lbl_1_rodata_4E0;
 extern u8 lbl_1_bss_6F243;
 extern u32 fn_1_F2F34(void);
@@ -1340,8 +1335,7 @@ void fn_1_E688(f32 alpha) {
 #pragma fp_contract reset
 /* fzgx:end fn_1_E688 */
 
-/* fzgx:begin fn_1_EBE4 noprologue */
-#include "types.h"
+/* fzgx:begin fn_1_EBE4 */
 #include "rel/main_rel/rob.h"
 
 struct fn_1_EBE4_Arg0 {
@@ -1377,10 +1371,6 @@ typedef struct {
     u32 w1;
 } EBE4Pair;
 
-/* retail addresses both objects far past dtk's symbol size (0x679 and 0x14E bytes); MWCC's scheduler needs
- * these extents, which live_camera.h does not declare yet */
-extern struct fn_1_EBE4_lbl_1_bss_1148 lbl_1_bss_1148;
-extern struct fn_1_EBE4_lbl_1_data_43B8 lbl_1_data_43B8;
 extern f32 lbl_1_rodata_4F4[19];
 extern u8 lbl_1_bss_6F243;
 extern s16 fn_1_7B054(void);
@@ -1915,79 +1905,15 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
 }
 /* fzgx:end fn_1_F3D0 */
 
-/* fzgx:begin fn_1_F6A8 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
+/* fzgx:begin fn_1_F6A8 */
 
-#ifndef FZGX_TYPEDEF_Obj_1_bss_525C
-#define FZGX_TYPEDEF_Obj_1_bss_525C
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x1];
-    u8 unk_5;
-    u8 pad_6[0x1];
-    u8 unk_7;
-    u8 pad_8[0xF0];
-    u8 unk_F8;
-    u8 pad_F9[0x98];
-    u8 unk_191;
-    u8 unk_192;
-    u8 pad_193[0x5];
-} Obj_1_bss_525C;
-#endif
-#ifndef FZGX_TYPEDEF_Obj_1_data_43B8
-#define FZGX_TYPEDEF_Obj_1_data_43B8
-typedef struct {
-    u8 pad_0[0x13C];
-    u32 unk_13C;
-    u32 unk_140;
-    u32 unk_144;
-    s16 unk_148;
-    s16 unk_14A;
-    s16 unk_14C;
-} Obj_1_data_43B8;
-#endif
-#ifndef FZGX_TYPEDEF_Sig_fn_1_45730_LoadResult
-#define FZGX_TYPEDEF_Sig_fn_1_45730_LoadResult
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} Sig_fn_1_45730_LoadEntry;
-
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    Sig_fn_1_45730_LoadEntry entry;
-} Sig_fn_1_45730_LoadResult;
-#endif
-/* the three buffers fn_1_F6A8 loads and fn_1_FA84 frees */
-#ifndef FZGX_TYPEDEF_fn_1_F6A8_Files
-#define FZGX_TYPEDEF_fn_1_F6A8_Files
+/* the TU's .bss run from lbl_1_bss_1148 as fn_1_F6A8 addresses it: the three file buffers at +0x67C */
 typedef struct {
     u8 pad_0[0x67C];
-    void *unk_67C;
-    void *unk_680;
-    void *unk_684;
-} fn_1_F6A8_Files;
-#endif
-
-/* retail addresses both objects far past dtk's symbol size (0x688 and 0x14E bytes); MWCC's scheduler needs
- * these extents, which live_camera.h does not declare yet */
-extern fn_1_F6A8_Files lbl_1_bss_1148;
-extern Obj_1_data_43B8 lbl_1_data_43B8;
-extern Obj_1_bss_525C lbl_1_bss_525C;
-extern u32 lbl_801A6410;
-extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
-extern s16 fn_1_7B054(void);
-extern u8 fn_1_3F1F8(void);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_80006E10(const char *path);
-extern int sprintf(char *s, const char *format, ...);
+    u32 unk_67C;
+    u32 unk_680;
+    u32 unk_684;
+} fn_1_F6A8_Bss1148;
 
 #define ALIGN32(n) (((n) + 0x1F) & ~0x1F)
 
@@ -2000,7 +1926,7 @@ extern int sprintf(char *s, const char *format, ...);
 /* Load the three live-camera data files into freshly allocated buffers. */
 void fn_1_F6A8(void) {
     Obj_1_data_43B8 *dat = (Obj_1_data_43B8 *)&lbl_1_data_43B8;
-    fn_1_F6A8_Files *st = (fn_1_F6A8_Files *)&lbl_1_bss_1148;
+    fn_1_F6A8_Bss1148 *st = (fn_1_F6A8_Bss1148 *)&lbl_1_bss_1148;
     u32 size;
     s32 mode;
     u32 n;
@@ -2011,7 +1937,7 @@ void fn_1_F6A8(void) {
         return;
     }
 
-    fn_80006E10(((const char *)dat + 0x280));
+    fn_80006E10((const char *)dat + 0x280);
     dat->unk_13C = 0;
     st->unk_67C = 0;
     dat->unk_140 = 0;
@@ -2057,12 +1983,12 @@ void fn_1_F6A8(void) {
     dat->unk_13C = fn_1_45B2C(&file) / 84;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_67C = fn_1_4630(lbl_801A6410, n, (const char *)dat + 0x68, 0x58D);
-    fn_1_458A0(&file, st->unk_67C, size, 0);
+    st->unk_67C = (u32)fn_1_4630(lbl_801A6410, n, (const char *)dat + 0x68, 0x58D);
+    fn_1_458A0(&file, (void *)st->unk_67C, size, 0);
     fn_1_45850(&file);
 
     if (fn_1_7B054() == 50) {
-        fn_80006E10(((const char *)dat + 0x350));
+        fn_80006E10((const char *)dat + 0x350);
         return;
     }
 
@@ -2074,8 +2000,8 @@ void fn_1_F6A8(void) {
     dat->unk_140 = fn_1_45B2C(&file) / 40;
     mode = ALIGN32(fn_1_45B2C(&file));
     size = mode;
-    st->unk_680 = fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5A5);
-    fn_1_458A0(&file, st->unk_680, size, 0);
+    st->unk_680 = (u32)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5A5);
+    fn_1_458A0(&file, (void *)st->unk_680, size, 0);
     fn_1_45850(&file);
 
     sprintf(path, (const char *)dat + 0x374, fn_1_3F1F8());
@@ -2086,66 +2012,73 @@ void fn_1_F6A8(void) {
     dat->unk_144 = fn_1_45B2C(&file) / 12;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_684 = fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5B6);
-    fn_1_458A0(&file, st->unk_684, size, 0);
+    st->unk_684 = (u32)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5B6);
+    fn_1_458A0(&file, (void *)st->unk_684, size, 0);
     fn_1_45850(&file);
 
-    fn_80006E10(((const char *)dat + 0x350));
+    fn_80006E10((const char *)dat + 0x350);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 #undef ALIGN32
 /* fzgx:end fn_1_F6A8 */
 
-/* fzgx:begin fn_1_FA84 noprologue */
-#include "types.h"
-
-#ifndef FZGX_TYPEDEF_Obj_1_data_43B8
-#define FZGX_TYPEDEF_Obj_1_data_43B8
-typedef struct {
+/* fzgx:begin fn_1_FA84 */
+struct fn_1_FA84_lbl_1_bss_1148 {
+    u8 pad_0[0x67C];
+    u32 unk_67C;
+    u32 unk_680;
+    u32 unk_684;
+};
+struct fn_1_FA84_lbl_1_data_43B8 {
     u8 pad_0[0x13C];
     u32 unk_13C;
     u32 unk_140;
     u32 unk_144;
-    s16 unk_148;
-    s16 unk_14A;
-    s16 unk_14C;
-} Obj_1_data_43B8;
-#endif
-/* the three buffers fn_1_F6A8 loads and fn_1_FA84 frees */
-#ifndef FZGX_TYPEDEF_fn_1_F6A8_Files
-#define FZGX_TYPEDEF_fn_1_F6A8_Files
-typedef struct {
-    u8 pad_0[0x67C];
-    void *unk_67C;
-    void *unk_680;
-    void *unk_684;
-} fn_1_F6A8_Files;
-#endif
+};
 
-/* retail addresses both objects far past dtk's symbol size (0x688 and 0x14E bytes); MWCC's scheduler needs
- * these extents, which live_camera.h does not declare yet */
-extern fn_1_F6A8_Files lbl_1_bss_1148;
-extern Obj_1_data_43B8 lbl_1_data_43B8;
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
-/* Free the three buffers fn_1_F6A8 loaded. */
 void fn_1_FA84(void) {
-    Obj_1_data_43B8 *dat = (Obj_1_data_43B8 *)&lbl_1_data_43B8;
-    fn_1_F6A8_Files *st = (fn_1_F6A8_Files *)&lbl_1_bss_1148;
-
-    if ((s32)dat->unk_13C > 0) {
-        dat->unk_13C = -1;
-        fn_1_46B4(lbl_801A6410, st->unk_67C, (const char *)dat + 0x68, 0x5C0);
+    struct fn_1_FA84_lbl_1_data_43B8 *p_lbl_1_data_43B8;
+    struct fn_1_FA84_lbl_1_bss_1148 *p_lbl_1_bss_1148;
+    u32 v0;
+    uptr v1;
+    u32 v2;
+    u32 v3;
+    u32 v4;
+    uptr v5;
+    u32 v6;
+    s32 v7;
+    u32 v8;
+    p_lbl_1_data_43B8 = (struct fn_1_FA84_lbl_1_data_43B8 *)&lbl_1_data_43B8;
+    p_lbl_1_bss_1148 = (struct fn_1_FA84_lbl_1_bss_1148 *)&lbl_1_bss_1148;
+    v1 = 0;
+    v3 = 0;
+    if ((s32)p_lbl_1_data_43B8->unk_13C > 0) {
+    p_lbl_1_data_43B8->unk_13C = -1;
+    v0 = *(u32 *)&lbl_801A6410;
+    v1 = (uptr)((u8 *)p_lbl_1_data_43B8 + 104);
+    v2 = p_lbl_1_bss_1148->unk_67C;
+    v3 = 1472;
+    fn_1_46B4(v0, (void *)v2, (const char *)v1, v3);
     }
-    if ((s32)dat->unk_140 > 0) {
-        dat->unk_140 = -1;
-        fn_1_46B4(lbl_801A6410, st->unk_680, (const char *)dat + 0x68, 0x5C1);
+    v4 = v0;
+    v5 = v1;
+    v6 = v2;
+    v7 = v3;
+    if ((s32)p_lbl_1_data_43B8->unk_140 > 0) {
+    p_lbl_1_data_43B8->unk_140 = -1;
+    v4 = *(u32 *)&lbl_801A6410;
+    v5 = (uptr)((u8 *)p_lbl_1_data_43B8 + 104);
+    v6 = p_lbl_1_bss_1148->unk_680;
+    v7 = 1473;
+    fn_1_46B4(v4, (void *)v6, (const char *)v5, v7);
     }
-    if ((s32)dat->unk_144 > 0) {
-        dat->unk_144 = -1;
-        fn_1_46B4(lbl_801A6410, st->unk_684, (const char *)dat + 0x68, 0x5C2);
+    v8 = v4;
+    if ((s32)p_lbl_1_data_43B8->unk_144 > 0) {
+    p_lbl_1_data_43B8->unk_144 = -1;
+    v8 = *(u32 *)&lbl_801A6410;
+    fn_1_46B4(v8, (void *)p_lbl_1_bss_1148->unk_684, (const char *)((u8 *)p_lbl_1_data_43B8 + 104), 1474);
     }
 }
 /* fzgx:end fn_1_FA84 */
@@ -3286,9 +3219,7 @@ void fn_1_11544(LiveCam *cam) {
 #undef MIN
 /* fzgx:end fn_1_11544 */
 
-/* fzgx:begin fn_1_11748 noprologue */
-#include "types.h"
-#include "game/vec3.h"
+/* fzgx:begin fn_1_11748 */
 
 #ifndef FZGX_TYPEDEF_V3
 #define FZGX_TYPEDEF_V3
@@ -3318,17 +3249,6 @@ typedef struct {
     f32 x, y, z;
 } LcVec;
 #endif
-/* one 0x20-byte entry of lbl_1_data_47B4 */
-#ifndef FZGX_TYPEDEF_LcEntry
-#define FZGX_TYPEDEF_LcEntry
-typedef struct {
-    LcVec a;
-    LcVec b;
-    s16 unk_18;
-    u8 pad_1A[2];
-    s32 unk_1C;
-} LcEntry;
-#endif
 
 #ifndef FZGX_TYPEDEF_Cam
 #define FZGX_TYPEDEF_Cam
@@ -3356,8 +3276,6 @@ typedef struct {
 extern f32 lbl_1_bss_17F0;
 extern f32 lbl_1_bss_17F4;
 extern u32 lbl_801A63C0;
-/* retail indexes lbl_1_data_47B4 as an array of 0x20-byte entries; live_camera.h declares one struct */
-extern LcEntry lbl_1_data_47B4[];
 extern void fn_1_862A8(int, V3 *);
 extern void fn_1_8636C(int index, void *arg);
 extern void fn_1_862D4(int index, Vec3 *out);
@@ -3399,105 +3317,12 @@ void fn_1_11748(Cam *c)
 }
 /* fzgx:end fn_1_11748 */
 
-/* fzgx:begin fn_1_1189C noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "game/vec3.h"
-#include "mathutil_mtxA_set_translate.h"
+/* fzgx:begin fn_1_1189C */
 
-#ifndef FZGX_TYPEDEF_LcVec
-#define FZGX_TYPEDEF_LcVec
 typedef struct {
-    f32 x, y, z;
-} LcVec;
-#endif
-#ifndef FZGX_TYPEDEF_LcMtx
-#define FZGX_TYPEDEF_LcMtx
-typedef struct {
-    f32 m[3][4];
-} LcMtx;
-#endif
-#ifndef FZGX_TYPEDEF_LcState
-#define FZGX_TYPEDEF_LcState
-typedef struct {
-    u8 mode;
-    u8 pad_1[3];
-    s16 unk_4;
-    s16 unk_6;
-    u8 pad_8[0xC];
-    s16 unk_14;
-    u8 pad_16[6];
-    LcVec unk_1C;
-    u8 pad_28[0x24];
-    LcVec unk_4C;
-    u8 pad_58[4];
-    s16 unk_5C;
-    u8 pad_5E[0x12];
-    f32 unk_70;
-    f32 unk_74;
-    u8 pad_78[4];
-    LcMtx unk_7C;
-} LcState;
-#endif
-#ifndef FZGX_TYPEDEF_LcPool
-#define FZGX_TYPEDEF_LcPool
-typedef struct {
-    f32 unk_0;
-    u8 pad_4[0x10];
-    f32 unk_14;
-    u8 pad_18[0x34];
-    f32 unk_4C;
-} LcPool;
-#endif
-#ifndef FZGX_TYPEDEF_fn_1_11544_LiveCamVec
-#define FZGX_TYPEDEF_fn_1_11544_LiveCamVec
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_11544_LiveCamVec;
-#endif
-#ifndef FZGX_STRUCT_fn_1_107B8_lbl_1_rodata_4E0
-#define FZGX_STRUCT_fn_1_107B8_lbl_1_rodata_4E0
-struct fn_1_107B8_lbl_1_rodata_4E0 {
-    f32 unk_0;
-    u8 pad_4[0x10];
-    f32 unk_14;
-    u8 pad_18[0xA0];
-    f32 unk_B8;
-    f32 unk_BC;
-};
-#endif
-/* one 0x20-byte entry of lbl_1_data_47B4 */
-#ifndef FZGX_TYPEDEF_LcEntry
-#define FZGX_TYPEDEF_LcEntry
-typedef struct {
-    LcVec a;
-    LcVec b;
-    s16 unk_18;
-    u8 pad_1A[2];
-    s32 unk_1C;
-} LcEntry;
-#endif
-
-extern const struct fn_1_107B8_lbl_1_rodata_4E0 lbl_1_rodata_4E0;
-/* retail indexes lbl_1_data_47B4 as an array of 0x20-byte entries; live_camera.h declares one struct */
-extern LcEntry lbl_1_data_47B4[];
-extern s32 fn_1_40BB4(void);
-extern void fn_1_862D4(int index, Vec3 *out);
-extern void fn_1_8645C(int index, void *arg);
-extern void fn_1_8636C(int index, void *arg);
-extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, uptr, uptr, u32);
-extern void lbl_8006DBAC(void *);
-extern void lbl_8006DB74(void *);
-extern void fn_8006FA24(void *, void *, void *, f32);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern void lbl_8006E1F0(f32 *, f32, f32, f32);
-extern s32 lbl_8006D24C(f32, f32);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
+    u8 pad_0[0xA];
+    u16 unk_A;
+} fn_1_1189C_LcInput;
 
 void fn_1_1189C(LcState *state) {
     LcPool *pool;
@@ -3506,15 +3331,15 @@ void fn_1_1189C(LcState *state) {
     LcVec target;
     u32 buf18[3];
     u32 id;
-    f32 buf10;
+    u32 buf10;
     f32 v;
 
     pool = (LcPool *)&lbl_1_rodata_4E0;
     if (state->mode == 3 && fn_1_40BB4() == 0) {
-        if ((lbl_1_bss_9F8[0].unk_A >> 1) & 1) {
+        if ((((fn_1_1189C_LcInput *)&lbl_1_bss_9F8)->unk_A >> 1) & 1) {
             state->unk_14++;
         }
-        if (lbl_1_bss_9F8[0].unk_A & 1) {
+        if (((fn_1_1189C_LcInput *)&lbl_1_bss_9F8)->unk_A & 1) {
             state->unk_14--;
         }
         if (state->unk_14 > 19) {
@@ -3535,13 +3360,13 @@ void fn_1_1189C(LcState *state) {
         lbl_8006DC6C(&state->unk_7C);
         mathutil_mtxA_set_translate((Vec3 *)&pos);
     }
-    lbl_8006E1B0(&lbl_1_data_47B4[state->unk_4].a, &state->unk_1C);
-    lbl_8006E1B0(&lbl_1_data_47B4[state->unk_4].b, &state->unk_4C);
+    lbl_8006E1B0(&lbl_1_data_47B4[state->unk_4].unk_0, &state->unk_1C);
+    lbl_8006E1B0(&lbl_1_data_47B4[state->unk_4].unk_C, &state->unk_4C);
     v = pool->unk_14;
     lbl_8006E1F0(&state->unk_70, v, pool->unk_0, v);
     state->unk_5C = lbl_1_data_47B4[state->unk_4].unk_18 - lbl_8006D24C(state->unk_70, state->unk_74);
     lbl_8006DAEC();
-    id = fn_1_20A5C((Vec3 *)&state->unk_1C, &buf10);
+    id = fn_1_20A5C((Vec3 *)&state->unk_1C, (f32 *)&buf10);
     target = state->unk_4C;
     fn_1_15578(&state->unk_1C, (fn_1_11544_LiveCamVec *)&target, &buf10, buf18, 0x40005, &id, 1, 0, 0, 0);
     lbl_8006DB30();

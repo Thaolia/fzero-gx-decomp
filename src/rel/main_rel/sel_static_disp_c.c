@@ -695,21 +695,7 @@ extern void *memset(void *, int, u32);
 extern void fn_1_1030D4(void *entry, void *arg);
 extern f64 lbl_8006D188(s32 value);
 
-/* fzgx:begin fn_1_14A028 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern u16 lbl_1_bss_50EC[10];
-extern u32 lbl_801A66A4;
-extern void fn_1_14A1AC(u8 arg);
-
-typedef struct {
-    void (*unk_0)(void *, u32);
-    void (*unk_4)(void);
-    void (*unk_8)(void);
-    u32 unk_C;
-} fn_1_14A028_Ent;
-
+/* fzgx:begin fn_1_14A028 */
 typedef struct {
     u32 unk_0;
     u8 unk_4;
@@ -720,9 +706,6 @@ typedef struct {
     u32 unk_10;
     u8 unk_14;
 } fn_1_14A028_Obj518;
-
-extern fn_1_14A028_Obj518 lbl_1_bss_8E518;
-extern fn_1_14A028_Ent lbl_1_data_42B94[];
 
 void fn_1_14A028(void) {
     u32 fzgx_value;
@@ -771,14 +754,10 @@ void fn_1_14A028(void) {
         }
     }
 }
+
 /* fzgx:end fn_1_14A028 */
 
-/* fzgx:begin fn_1_14A17C noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern const f32 lbl_1_rodata_99A4;
-
+/* fzgx:begin fn_1_14A17C */
 typedef struct {
     u8 pad_0[0x18];
     f32 unk_18;
@@ -789,18 +768,16 @@ typedef struct {
     u32 unk_2c;
 } fn_1_14A17C_Obj_1_bss_8E518;
 
-extern fn_1_14A17C_Obj_1_bss_8E518 lbl_1_bss_8E518;
-
 // Reset the static display state to its initial values.
 void fn_1_14A17C(void) {
-#define fn_1_14A17C_state (*(fn_1_14A17C_Obj_1_bss_8E518 *)&lbl_1_bss_8E518)
-    fn_1_14A17C_state.unk_20 = 0;
-    fn_1_14A17C_state.unk_18 = lbl_1_rodata_99A4;
-    fn_1_14A17C_state.unk_1c = lbl_1_rodata_99A4;
-    fn_1_14A17C_state.unk_24 = 0;
-    fn_1_14A17C_state.unk_28 = 0;
-    fn_1_14A17C_state.unk_2c = 0;
-#undef fn_1_14A17C_state
+#define S (*(fn_1_14A17C_Obj_1_bss_8E518 *)&lbl_1_bss_8E518)
+    S.unk_20 = 0;
+    S.unk_18 = lbl_1_rodata_99A4;
+    S.unk_1c = lbl_1_rodata_99A4;
+    S.unk_24 = 0;
+    S.unk_28 = 0;
+    S.unk_2c = 0;
+#undef S
 }
 /* fzgx:end fn_1_14A17C */
 
@@ -2119,14 +2096,7 @@ void fn_1_14BC3C(void) {
 }
 /* fzgx:end fn_1_14BC3C */
 
-/* fzgx:begin fn_1_14BC40 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern u32 lbl_801A66A4;
-extern const f32 lbl_1_rodata_99A4;
-extern void fn_1_14BE30(void);
-
+/* fzgx:begin fn_1_14BC40 */
 typedef struct {
     u8 pad_0[0x10];
     u32 unk_10;
@@ -2137,8 +2107,6 @@ typedef struct {
     u8 pad_24[0xc];
     u8 unk_30;
 } fn_1_14BC40_Obj;
-
-extern fn_1_14BC40_Obj lbl_1_bss_8E518;
 
 static inline s32 fn_1_14BC40_clamp_value(s32 value, s32 minimum, s32 maximum) {
     if (value < minimum) return minimum;
@@ -2184,15 +2152,7 @@ void fn_1_14BD74(void) {
 }
 /* fzgx:end fn_1_14BD74 */
 
-/* fzgx:begin fn_1_14BD94 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern const f32 lbl_1_rodata_99A4;
-extern u32 lbl_801A66A4;
-extern s32 fn_1_1555B0(s32 value);
-extern void fn_1_1556B4(u8 arg0, u8 arg1);
-
+/* fzgx:begin fn_1_14BD94 */
 typedef struct {
     u32 unk_0;
     u8 pad_4[0xC];
@@ -2207,8 +2167,6 @@ typedef struct {
     u8 unk_40;
     u8 unk_41;
 } fn_1_14BD94_Obj;
-
-extern fn_1_14BD94_Obj lbl_1_bss_8E518;
 
 static inline s32 fn_1_14BD94_clamp(s32 value, u8 unk_30) {
     if (value < 0) {
@@ -2236,14 +2194,7 @@ void fn_1_14BD94(const u8 *arg0) {
 }
 /* fzgx:end fn_1_14BD94 */
 
-/* fzgx:begin fn_1_14BE30 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern u32 lbl_801A66A4;
-extern void fn_1_1556B4(u8 arg0, u8 arg1);
-extern void fn_1_A2D84(u32 arg0);
-
+/* fzgx:begin fn_1_14BE30 */
 struct fn_1_14BE30_lbl_1_bss_8E518 {
     u8 pad_0[0x10];
     u32 unk_10;
@@ -2253,8 +2204,6 @@ struct fn_1_14BE30_lbl_1_bss_8E518 {
     u8 unk_40;
     u8 unk_41;
 };
-
-extern struct fn_1_14BE30_lbl_1_bss_8E518 lbl_1_bss_8E518;
 
 void fn_1_14BE30(void) {
     struct fn_1_14BE30_lbl_1_bss_8E518 *p_lbl_1_bss_8E518;
@@ -2310,20 +2259,7 @@ void fn_1_14BFB8(void) {
 }
 /* fzgx:end fn_1_14BFB8 */
 
-/* fzgx:begin fn_1_14BFD8 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern const f32 lbl_1_rodata_99A4;
-extern u32 lbl_801A66A0;
-extern u32 lbl_801A66A4;
-extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
-extern s16 fn_1_12EF24(s16 row, s16 column);
-extern s32 fn_1_F89E4(u8 value);
-extern s32 fn_1_1555B0(s32 value);
-extern void fn_1_1556B4(u8 arg0, u8 arg1);
-extern void fn_1_A2D84(u32 arg0);
-
+/* fzgx:begin fn_1_14BFD8 */
 typedef struct {
     u32 unk_0;
     u8 pad_4[0xC];
@@ -2341,8 +2277,6 @@ typedef struct {
     u32 unk_44;
     u32 unk_48;
 } fn_1_14BFD8_Obj;
-
-extern fn_1_14BFD8_Obj lbl_1_bss_8E518;
 
 static inline s32 fn_1_14BFD8_clamp(s32 value, u8 unk_30) {
     if (value < 0) {
@@ -2687,14 +2621,7 @@ void fn_1_14C35C(void) {
 }
 /* fzgx:end fn_1_14C35C */
 
-/* fzgx:begin fn_1_14C6F8 noprologue */
-#include "types.h"
-#include "rel/main_rel/game.h"
-
-extern u32 fn_1_155F8C(void);
-extern void fn_1_14CAC8(void);
-extern u32 lbl_1_bss_3C04;
-
+/* fzgx:begin fn_1_14C6F8 */
 /* Offsets recovered from the retail accesses in fn_1_14C6F8. */
 typedef struct {
 	u32 unk_0;
@@ -2711,8 +2638,6 @@ typedef struct {
 	u8 pad_31[0x43];
 	s32 unk_74;
 } fn_1_14C6F8_Obj_1_bss_8E518;
-
-extern fn_1_14C6F8_Obj_1_bss_8E518 lbl_1_bss_8E518;
 
 void fn_1_14C6F8(void)
 {
@@ -2875,16 +2800,21 @@ void fn_1_14CA48(void) {
 /* fzgx:end fn_1_14CA48 */
 
 /* fzgx:begin fn_1_14CA4C */
+typedef struct {
+    u32 unk_0;
+    u8 unk_4;
+} fn_1_14CA4C_State;
+
 // Arms the display update and refreshes it when the selected value exceeds the current one.
 void fn_1_14CA4C(void) {
     u8 *display_state = (u8 *)&lbl_1_bss_8E518;
     u8 selected_limit;
 
-    if (lbl_1_bss_8E518.unk_4 != 0) {
+    if (((fn_1_14CA4C_State *)&lbl_1_bss_8E518)->unk_4 != 0) {
         return;
     }
 
-    lbl_1_bss_8E518.unk_4 = 1;
+    ((fn_1_14CA4C_State *)&lbl_1_bss_8E518)->unk_4 = 1;
     selected_limit = display_state[5] == 4
         ? lbl_1_bss_3C30.unk_8
         : lbl_1_bss_3C30.unk_9;

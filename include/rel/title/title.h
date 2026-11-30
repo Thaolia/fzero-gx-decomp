@@ -71,7 +71,7 @@ extern Obj_8_data_62D0 lbl_8_data_62D0;
 extern u8 lbl_8_data_7C14[0x20];
 
 // lbl_8_data_7E50: .data size 0x4, 1 refs from title.c (own data block)
-extern u32 lbl_8_data_7E50;
+extern u8 lbl_8_data_7E50[];
 
 // lbl_8_data_81BC: .data size 0x18, 1 refs from title.c (own data block)
 extern u8 lbl_8_data_81BC[0x18];

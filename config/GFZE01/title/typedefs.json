@@ -1,5 +1,11 @@
 {
+ "lbl_8_bss_2A8": {
+  "type": "u8[]"
+ },
  "lbl_8_bss_2B0": {
   "type": "uptr"
+ },
+ "lbl_8_data_7E50": {
+  "type": "u8[]"
  }
 }

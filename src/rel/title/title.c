@@ -10414,13 +10414,12 @@ void fn_8_67B0(void) {
     fn_8_8C80(t3);
 }
 
-extern u32 lbl_8_data_7E50;
 extern char lbl_8_data_7E54[12];
 
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u32 lbl_8_data_7E50 __attribute__((aligned(8))) = 0x4E4F4E00U;
+__declspec(section ".data") u8 lbl_8_data_7E50[4] __attribute__((aligned(8))) = {0x4E, 0x4F, 0x4E, 0x00};
 #pragma explicit_zero_data reset
 
 

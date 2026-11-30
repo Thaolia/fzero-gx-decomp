@@ -9,17 +9,10 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_data_43B8: .data size 0xC, 11 refs from live_camera.c
-extern u8 lbl_1_data_43B8[0xC];
+extern u8 lbl_1_data_43B8[];
 
 // lbl_1_bss_1148: .bss size 0x14, 9 refs from live_camera.c
-typedef struct {
-    u8 unk_0;  // 0 loads, 1 stores
-    u8 pad_1[0x7];
-    f32 unk_8;  // 2 loads, 4 stores
-    f32 unk_C;  // 2 loads, 5 stores
-    f32 unk_10;  // 3 loads, 2 stores
-} Obj_1_bss_1148;
-extern Obj_1_bss_1148 lbl_1_bss_1148;
+extern u8 lbl_1_bss_1148[];
 
 // lbl_1_data_4484: .data size 0x70, 4 refs from live_camera.c (own data block)
 typedef struct {
@@ -66,14 +59,17 @@ typedef struct {
 extern Obj_1_data_44F4 lbl_1_data_44F4;
 
 // lbl_1_data_47B4: .data size 0x2EC, 2 refs from live_camera.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_1_data_47B4
+#define FZGX_TYPEDEF_Obj_1_data_47B4
 typedef struct {
-    u8 pad_0[0x18];
-    s16 unk_18;  // 1 loads, 0 stores
+    Vec3 unk_0;  // 0 loads, 0 stores
+    Vec3 unk_C;  // 0 loads, 0 stores
+    s16 unk_18;  // 0 loads, 0 stores
     u8 pad_1A[0x2];
-    u32 unk_1C;  // 2 loads, 0 stores
-    u8 pad_20[0x2CC];
+    s32 unk_1C;  // 0 loads, 0 stores
 } Obj_1_data_47B4;
-extern Obj_1_data_47B4 lbl_1_data_47B4;
+#endif
+extern Obj_1_data_47B4 lbl_1_data_47B4[];
 
 // lbl_1_data_4754: .data size 0x60, 2 refs from live_camera.c (own data block)
 typedef struct {
