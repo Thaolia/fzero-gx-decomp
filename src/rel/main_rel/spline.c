@@ -787,11 +787,11 @@ static void fzgx_pool_primer(f32 *f, f64 *g) {
         F65_DUMMY_VTX(); F65_DUMMY_VTX(); F65_DUMMY_VTX(); F65_DUMMY_VTX(); \
     } while (0)
 #define F65_DUMMY_VTX()                                                     \
-    GXWGFifo.f32 = 0.0f;                                                    \
-    GXWGFifo.f32 = 0.0f;                                                    \
-    GXWGFifo.f32 = -10.0f;                                                  \
-    GXWGFifo.f32 = 0.0f;                                                    \
-    GXWGFifo.f32 = 0.0f
+    GX_WRITE_F32(0.0f);                                                    \
+    GX_WRITE_F32(0.0f);                                                    \
+    GX_WRITE_F32(-10.0f);                                                  \
+    GX_WRITE_F32(0.0f);                                                    \
+    GX_WRITE_F32(0.0f)
 
 /* Byte view of the current colour: indexed access keeps &cur.g/&cur.b live. */
 #define CUR(i) (((u8 *)&cur)[i])
@@ -999,26 +999,26 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
                         F65_DUMMY_QUADS();
                     }
                     fn_8003462C(0x80, 0, 4);
-                    GXWGFifo.f32 = quad[0].x;
-                    GXWGFifo.f32 = quad[0].y;
-                    GXWGFifo.f32 = quad[0].z;
-                    GXWGFifo.f32 = 0.0f;
-                    GXWGFifo.f32 = 0.0f;
-                    GXWGFifo.f32 = quad[1].x;
-                    GXWGFifo.f32 = quad[1].y;
-                    GXWGFifo.f32 = quad[1].z;
-                    GXWGFifo.f32 = 1.0f;
-                    GXWGFifo.f32 = 0.0f;
-                    GXWGFifo.f32 = quad[2].x;
-                    GXWGFifo.f32 = quad[2].y;
-                    GXWGFifo.f32 = quad[2].z;
-                    GXWGFifo.f32 = 1.0f;
-                    GXWGFifo.f32 = 1.0f;
-                    GXWGFifo.f32 = quad[3].x;
-                    GXWGFifo.f32 = quad[3].y;
-                    GXWGFifo.f32 = quad[3].z;
-                    GXWGFifo.f32 = 0.0f;
-                    GXWGFifo.f32 = 1.0f;
+                    GX_WRITE_F32(quad[0].x);
+                    GX_WRITE_F32(quad[0].y);
+                    GX_WRITE_F32(quad[0].z);
+                    GX_WRITE_F32(0.0f);
+                    GX_WRITE_F32(0.0f);
+                    GX_WRITE_F32(quad[1].x);
+                    GX_WRITE_F32(quad[1].y);
+                    GX_WRITE_F32(quad[1].z);
+                    GX_WRITE_F32(1.0f);
+                    GX_WRITE_F32(0.0f);
+                    GX_WRITE_F32(quad[2].x);
+                    GX_WRITE_F32(quad[2].y);
+                    GX_WRITE_F32(quad[2].z);
+                    GX_WRITE_F32(1.0f);
+                    GX_WRITE_F32(1.0f);
+                    GX_WRITE_F32(quad[3].x);
+                    GX_WRITE_F32(quad[3].y);
+                    GX_WRITE_F32(quad[3].z);
+                    GX_WRITE_F32(0.0f);
+                    GX_WRITE_F32(1.0f);
                 next:
                     node++;
                 } while (--n > 0);

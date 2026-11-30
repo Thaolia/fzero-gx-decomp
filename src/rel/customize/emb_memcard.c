@@ -329,18 +329,18 @@ void fn_3_BF1C(void) {
         fn_800371F8(1, color);
     }
     fn_8003462C(0x80, 7, 4);
-    GXWGFifo.f32 = 0.0f;
-    GXWGFifo.f32 = 0.0f;
-    GXWGFifo.f32 = -1.0f;
-    GXWGFifo.f32 = 640.0f;
-    GXWGFifo.f32 = 0.0f;
-    GXWGFifo.f32 = -1.0f;
-    GXWGFifo.f32 = 640.0f;
-    GXWGFifo.f32 = 480.0f;
-    GXWGFifo.f32 = -1.0f;
-    GXWGFifo.f32 = 0.0f;
-    GXWGFifo.f32 = 480.0f;
-    GXWGFifo.f32 = -1.0f;
+    GX_WRITE_F32(0.0f);
+    GX_WRITE_F32(0.0f);
+    GX_WRITE_F32(-1.0f);
+    GX_WRITE_F32(640.0f);
+    GX_WRITE_F32(0.0f);
+    GX_WRITE_F32(-1.0f);
+    GX_WRITE_F32(640.0f);
+    GX_WRITE_F32(480.0f);
+    GX_WRITE_F32(-1.0f);
+    GX_WRITE_F32(0.0f);
+    GX_WRITE_F32(480.0f);
+    GX_WRITE_F32(-1.0f);
     if (fn_1_B7C00() != 0) {
         return;
     }

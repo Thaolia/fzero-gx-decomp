@@ -1421,7 +1421,6 @@ extern void lbl_8006D758(void);
 extern void lbl_8006DB30(void);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void lbl_8006E15C(f32, f32, f32);
-#define __WGPIPE GXWGFifo.f32
 
 void fn_1_1050D0(void) {
     struct bg_common_rodata_78D0 *p_lbl_1_rodata_78D0 = &lbl_1_rodata_78D0;
@@ -1463,18 +1462,18 @@ void fn_1_1050D0(void) {
         loc[2] = p_lbl_1_data_3F2EC[p_lbl_1_data_3F28C->unk_2];
         loc[3] = p_lbl_1_data_3F2EC[p_lbl_1_data_3F28C->unk_3];
         fn_8003462C(128, 0, 4);
-        __WGPIPE = loc[0].x;
-        __WGPIPE = loc[0].y;
-        __WGPIPE = loc[0].z;
-        __WGPIPE = loc[1].x;
-        __WGPIPE = loc[1].y;
-        __WGPIPE = loc[1].z;
-        __WGPIPE = loc[2].x;
-        __WGPIPE = loc[2].y;
-        __WGPIPE = loc[2].z;
-        __WGPIPE = loc[3].x;
-        __WGPIPE = loc[3].y;
-        __WGPIPE = loc[3].z;
+        GX_WRITE_F32(loc[0].x);
+        GX_WRITE_F32(loc[0].y);
+        GX_WRITE_F32(loc[0].z);
+        GX_WRITE_F32(loc[1].x);
+        GX_WRITE_F32(loc[1].y);
+        GX_WRITE_F32(loc[1].z);
+        GX_WRITE_F32(loc[2].x);
+        GX_WRITE_F32(loc[2].y);
+        GX_WRITE_F32(loc[2].z);
+        GX_WRITE_F32(loc[3].x);
+        GX_WRITE_F32(loc[3].y);
+        GX_WRITE_F32(loc[3].z);
     }
     fn_80072864(0);
     fn_1_56000(1, 1, 1);
@@ -1559,7 +1558,6 @@ loop_test:
     }
     }
 }
-#undef __WGPIPE
 /* fzgx:end fn_1_1050D0 */
 
 /* fzgx:begin fn_1_105724 */

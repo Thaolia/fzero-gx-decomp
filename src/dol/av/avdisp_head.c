@@ -280,8 +280,8 @@ void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2) {
 static inline void WriteBPReg(u32 value) {
     u8 command = 0x61; /* GX_LOAD_BP_REG */
     gx->bpSentNot = 0;
-    GXWGFifo.u8 = command;
-    GXWGFifo.u32 = value;
+    GX_WRITE_U8(command);
+    GX_WRITE_U32(value);
 }
 
 void fn_80072014(AvDispColor color) {

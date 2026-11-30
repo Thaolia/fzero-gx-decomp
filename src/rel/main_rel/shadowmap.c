@@ -436,14 +436,14 @@ void fn_1_56D4C(ShadowMap *entry) {
 
 /* fzgx:begin fn_1_571E8 */
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    GXWGFifo.f32 = x;
-    GXWGFifo.f32 = y;
-    GXWGFifo.f32 = z;
+    GX_WRITE_F32(x);
+    GX_WRITE_F32(y);
+    GX_WRITE_F32(z);
 }
 
 static inline void GXTexCoord2f32(f32 s, f32 t) {
-    GXWGFifo.f32 = s;
-    GXWGFifo.f32 = t;
+    GX_WRITE_F32(s);
+    GX_WRITE_F32(t);
 }
 
 void fn_1_571E8(ShadowQuad *quad) {
