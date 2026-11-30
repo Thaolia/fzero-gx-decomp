@@ -176,5 +176,14 @@
  },
  "lbl_1_bss_7B180": {
   "type": "u8[0x3BDC]"
+ },
+ "lbl_1_bss_384B8": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_384B4": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_8ED88": {
+  "type": "uptr"
  }
 }

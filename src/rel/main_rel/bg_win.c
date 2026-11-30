@@ -321,7 +321,7 @@ u8 fn_1_15BB34__lbl_1_bss_8F9A0;
 u8 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_1;
 u16 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_2;
 u32 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_4[239];
-u32 fn_1_15BB34__lbl_1_bss_8FD60;
+uptr fn_1_15BB34__lbl_1_bss_8FD60;
 u16 fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_4;
 u16 fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_6;
 u32 fn_1_15BB34__fzgx_obj_lbl_1_bss_8FD68[16];

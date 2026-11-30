@@ -2927,7 +2927,7 @@ u8 fn_1_7B558__fzgx_obj_lbl_1_bss_6D600[0x20];
 u8 fn_1_7B558__lbl_1_bss_6D620__fzgx_offset_0[312];
 u8 fn_1_7B558__lbl_1_bss_6D758__fzgx_offset_0[24];
 u32 fn_1_7B558__lbl_1_bss_6D770;
-u32 fn_1_7B558__lbl_1_bss_6D774;
+uptr fn_1_7B558__lbl_1_bss_6D774;
 u32 fn_1_7B558__fzgx_obj_lbl_1_bss_6D778;
 f32 fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_4[4];
 u8 fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_14[0x14];

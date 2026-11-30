@@ -196,7 +196,7 @@ extern void fn_3_1ACE4(void *data, s32 first_a, s32 second_a, s32 first_b, s32 s
 
 /* fzgx:begin fn_3_1857C */
 Obj_3_bss_A2438 fn_3_1857C__lbl_3_bss_A2438;
-u32 fn_3_1857C__lbl_3_bss_A2454;
+uptr fn_3_1857C__lbl_3_bss_A2454;
 u8 fn_3_1857C__lbl_3_bss_A2458;
 
 static inline void InitCustomizeState(Obj_3_bss_A2438 *p) {
@@ -981,7 +981,7 @@ void fn_3_1A068(void) {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_3_bss_A2438 fn_3_19C50__fzgx_obj_lbl_3_bss_A2438;
-u32 fn_3_19C50__fzgx_obj_lbl_3_bss_A2454;
+uptr fn_3_19C50__fzgx_obj_lbl_3_bss_A2454;
 u8 fn_3_19C50__fzgx_obj_lbl_3_bss_A2458;
 
 #pragma section code_type ".fzgxpool"

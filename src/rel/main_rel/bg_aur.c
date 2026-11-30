@@ -211,7 +211,7 @@ int fn_1_151AF0(void *arg0, int mode, void *arg2, void *arg3, void *arg4, void *
 /* fzgx:end fn_1_151AF0 */
 
 /* fzgx:begin fn_1_151BDC */
-u32 lbl_1_bss_8ED88;
+uptr lbl_1_bss_8ED88;
 s16 lbl_1_bss_8ED8C;
 s16 lbl_1_bss_8ED8E;
 

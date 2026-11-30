@@ -356,7 +356,7 @@ extern void (*lbl_1_bss_71684)(void);
 
 u8 _prolog__fzgx_obj_lbl_3_bss_0[8];
 u8 _prolog__fzgx_pool_prolog_bss_8[8];
-u32 _prolog__lbl_3_bss_C__fzgx_offset_4;
+uptr _prolog__lbl_3_bss_C__fzgx_offset_4;
 u8 _prolog__fzgx_pool_prolog_bss_14[0xF0 - 0x14];
 PrologF0 _prolog__fzgx_obj_lbl_3_bss_F0;
 u8 _prolog__fzgx_pool_prolog_bss_120[0x20];
@@ -364,9 +364,9 @@ u8 _prolog__fzgx_pool_prolog_bss_140[0x20700];
 u32 _prolog__lbl_3_bss_140__fzgx_offset_20700;
 u16 _prolog__fzgx_obj_lbl_3_bss_20844;
 u32 _prolog__fzgx_obj_lbl_3_bss_20848;
-u32 _prolog__fzgx_obj_lbl_3_bss_2084C;
+uptr _prolog__fzgx_obj_lbl_3_bss_2084C;
 uptr _prolog__fzgx_obj_lbl_3_bss_20850;
-u32 _prolog__lbl_3_bss_20854__fzgx_offset_0;
+uptr _prolog__lbl_3_bss_20854__fzgx_offset_0;
 u8 _prolog__fzgx_pool_prolog_bss_20858[8];
 PrologRec _prolog__fzgx_obj_lbl_3_bss_20860[4];
 u8 _prolog__fzgx_obj_lbl_3_bss_21960[0x2880];
@@ -580,13 +580,13 @@ typedef struct {
 
 Obj_3_bss_0 _epilog__lbl_3_bss_0;
 u8 _epilog__fzgx_pool_epilog_bss_8[8];
-u32 _epilog__lbl_3_bss_C__fzgx_offset_4;
+uptr _epilog__lbl_3_bss_C__fzgx_offset_4;
 u8 _epilog__fzgx_pool_epilog_bss_14[0x12C];
 Obj_3_bss_140 _epilog__lbl_3_bss_140;
 u8 _epilog__fzgx_pool_epilog_bss_20844[8];
-u32 _epilog__fzgx_obj_lbl_3_bss_2084C;
+uptr _epilog__fzgx_obj_lbl_3_bss_2084C;
 uptr _epilog__fzgx_obj_lbl_3_bss_20850;
-u32 _epilog__lbl_3_bss_20854__fzgx_offset_0;
+uptr _epilog__lbl_3_bss_20854__fzgx_offset_0;
 u8 _epilog__fzgx_pool_epilog_bss_20858[0x241E0 - 0x20858];
 EpilogSlot _epilog__fzgx_obj_lbl_3_bss_241E0[4];
 
@@ -7635,7 +7635,7 @@ static s32 fn_3_8A90__lbl_3_bss_120;
 static u8 fn_3_8A90__fzgx_pool_lbl_3_bss_124[0x1C];
 static u8 fn_3_8A90__fzgx_pool_fzgx_space_140[0x20700]; /* lbl_3_bss_140 (global, addressed by name) */
 static u8 fn_3_8A90__fzgx_pool_lbl_3_bss_20840[0x10];
-static u32 fn_3_8A90__lbl_3_bss_20850;
+static uptr fn_3_8A90__lbl_3_bss_20850;
 static u8 fn_3_8A90__fzgx_pool_lbl_3_bss_20854[0x3B20];
 s32 (*lbl_3_bss_24370__fzgx_offset_4)(struct Fn3AF8Arg *);
 static void *fn_3_8A90__lbl_3_bss_24370__fzgx_offset_8;
@@ -9436,7 +9436,7 @@ static s32 fn_3_A12C__lbl_3_bss_120;
 static u8 fn_3_A12C__fzgx_pool_lbl_3_bss_124[0x1C];
 static u8 fn_3_A12C__fzgx_pool_fzgx_space_140[0x20700]; /* lbl_3_bss_140 (global, addressed by name) */
 static u8 fn_3_A12C__fzgx_pool_lbl_3_bss_20840[0x10];
-static u32 fn_3_A12C__lbl_3_bss_20850;
+static uptr fn_3_A12C__lbl_3_bss_20850;
 static u8 fn_3_A12C__fzgx_pool_lbl_3_bss_20854[0x3B20];
 s32 (*lbl_3_bss_24370__fzgx_offset_4)(struct Fn3AF8Arg *);
 static void *fn_3_A12C__lbl_3_bss_24370__fzgx_offset_8;

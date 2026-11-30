@@ -42,7 +42,7 @@ uptr lbl_1_bss_3845C;
 u32 lbl_1_bss_38460[7];
 s32 lbl_1_bss_3847C[7];
 void *lbl_1_bss_38498[7];
-u32 lbl_1_bss_384B4;
+uptr lbl_1_bss_384B4;
 
 void fn_1_41134(u32 index, char *name);
 void fn_1_411D4(u32 index, char *name);

@@ -1584,7 +1584,7 @@ typedef struct CustomizeHead {
 typedef void (*Callback)(void);
 CustomizeSlot *fn_3_C400__fzgx_obj_lbl_3_bss_7EDC0;
 u32 fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_4;
-u32 fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
+uptr fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
 Car *fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0;
 u32 fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
 u32 fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8;

@@ -466,7 +466,7 @@ extern void fn_1_8CED0(void *, u16, u16);
 extern void fn_1_8D0A4(void *);
 extern void fn_1_545B8(void);
 extern void fn_1_7BAF8(u8 *buf);
-extern u32 lbl_16_bss_150;
+extern uptr lbl_16_bss_150;
 extern s32 lbl_16_bss_21C;
 extern s16 lbl_16_bss_B060[41];
 extern s16 lbl_16_bss_B0B2;
@@ -2630,7 +2630,7 @@ static u8 _prolog__fzgx_pool_gap_82B00[0xF8] = {0};
 #pragma explicit_zero_data reset
 
 /* The TU's own .bss objects (lbl_16_bss_0 is their section base in retail). */
-static u32 _prolog__fzgx_obj_lbl_16_bss_0;
+static uptr _prolog__fzgx_obj_lbl_16_bss_0;
 static char *bioText[41];
 static char *machineText[41];
 static u32 drawOrdHeap;
@@ -19981,7 +19981,7 @@ static void fn_16_1038_fzgx_data_layout_lbl_16_data_0(void) {
 static u32 fn_16_1038__fn_16_1038_fzgx_obj_lbl_16_bss_0;
 static char *fn_16_1038__lbl_16_bss_0__fzgx_offset_4[41];
 static u8 fn_16_1038_fzgx_pool_fzgx_bss_A8[0xA8];
-static u32 fn_16_1038__lbl_16_bss_150__fzgx_offset_0;
+static uptr fn_16_1038__lbl_16_bss_150__fzgx_offset_0;
 static struct fn_16_1038_Panel fn_16_1038__lbl_16_bss_154__fzgx_offset_0;
 static u8 fn_16_1038_fzgx_pool_fzgx_bss_200[0x1C];
 static s32 fn_16_1038__lbl_16_bss_21C__fzgx_offset_0;
@@ -36970,7 +36970,7 @@ static void fn_16_14D4_fzgx_data_layout_lbl_16_data_0(void) {
 u32 fn_16_14D4__lbl_16_bss_0[42];
 fn_16_3BCC_lbl_16_bss_A8_entry *fn_16_14D4__lbl_16_bss_A8[41];
 u32 fn_16_14D4__lbl_16_bss_14C;
-u32 fn_16_14D4__lbl_16_bss_150;
+uptr fn_16_14D4__lbl_16_bss_150;
 f32 fn_16_14D4__lbl_16_bss_154[50];
 s32 fn_16_14D4__lbl_16_bss_21C;
 u8 fn_16_14D4__lbl_16_bss_220[44608];
