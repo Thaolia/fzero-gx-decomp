@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel_module.h"
 #include "mmu.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/vi.h"
@@ -92,7 +93,7 @@ extern u32 PADSetAnalogMode(u32);
 extern u32 fn_8006B188(void);
 extern void *OSGetArenaLo(void);
 extern void *OSGetArenaHi(void);
-extern void OSSetArenaLo(u32);
+extern void OSSetArenaLo(void *);
 extern void OSSetArenaHi(void *);
 extern u32 OSGetTick(void);
 extern void OSLink(void *, u32);
@@ -304,7 +305,7 @@ void fn_8000591C(void) {
     fn_80006354(&file_info, module, size, 0);
     DVDClose(&file_info);
     OSLink(module, 0);
-    entry = ((Module *)module)->entry();
+    entry = FZGX_MODULE_ENTRY(void *(*)(void), module, FZGX_MODULE_PROLOG, ((Module *)module)->entry)();
     OSUnlink(module);
     fn_800793D4(module, total & 0xFF, 0);
     OSSetArenaHi(arena_hi);
@@ -341,7 +342,7 @@ void fn_80005A08(void) {
         fn_80005E0C();
         var_r31 += 1;
     } while (var_r31 < 0x14);
-    OSSetArenaLo((uptr)(temp_r29));
+    OSSetArenaLo(temp_r29);
     OSSetArenaHi(temp_r28);
 }
 

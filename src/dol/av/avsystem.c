@@ -103,8 +103,8 @@ extern u8 lbl_801A6CEA;
 extern u32 lbl_801A6CEC;
 extern uptr lbl_801A6CF0;
 extern AvSysRenderMode *lbl_801A6CF4;
-extern u32 lbl_801A6CF8;
-extern u32 lbl_801A6CFC;
+extern uptr lbl_801A6CF8;
+extern uptr lbl_801A6CFC;
 extern AvSysState *lbl_801A6D00;
 extern uptr lbl_801A6D08;
 extern uptr lbl_801A6D0C;
@@ -147,10 +147,7 @@ extern u32 OSGetTick(void);
 extern OSTime OSGetTime(void);
 extern void OSReport(const char *, ...);
 extern void OSPanic(const char *, int, const char *, ...);
-extern void *OSGetArenaLo(void);
-extern u32 OSGetArenaHi(void);
-extern void OSSetArenaLo(u32);
-extern void OSSetArenaHi(u32);
+#include "dolphin/os/OSArena.h"
 extern u32 LCEnable(void);
 extern void DCFlushRange(void *, u32);
 extern s32 fn_8003401C(u16);
@@ -464,10 +461,10 @@ void fn_80070538(void) {
     u32 var_r3;
     u32 temp_r31;
     void *temp_r30;
-    u32 var_r29;
+    uptr var_r29;
 
     temp_r30 = OSGetArenaLo();
-    var_r29 = OSGetArenaHi();
+    var_r29 = (uptr)OSGetArenaHi();
     lbl_801A6CF8 = 0;
     lbl_801A6CFC = 0;
     temp_r31 = OSGetConsoleSimulatedMemSize();
@@ -490,8 +487,8 @@ void fn_80070538(void) {
         }
     }
     lbl_801A6621 = 0;
-    OSSetArenaLo((uptr)temp_r30);
-    OSSetArenaHi(var_r29);
+    OSSetArenaLo(temp_r30);
+    OSSetArenaHi((void *)var_r29);
     fn_80070A58();
 }
 

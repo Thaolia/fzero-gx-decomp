@@ -34,7 +34,7 @@ extern u32 lbl_801A6720;
 extern u16 lbl_801A6724;
 extern u16 lbl_801A6726;
 extern u32 lbl_801A6CE0;
-extern u32 lbl_801A6CF8;
+extern uptr lbl_801A6CF8;
 extern u32 lbl_801221A0[];
 extern u32 lbl_801A6400;
 

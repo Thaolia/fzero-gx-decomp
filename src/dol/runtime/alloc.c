@@ -189,7 +189,7 @@ static inline void Block_unlink(Block *ths, SubBlock *sb) {
 }
 
 extern void fn_80079EF0(Block *);
-extern u32 fn_80079FA8(u32);
+extern uptr fn_80079FA8(u32);
 
 Block *fn_8007AB58(MemPoolObj *pool, u32 arg1);
 SubBlock *fn_8007AC0C(Block *ths, unsigned long size);

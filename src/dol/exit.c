@@ -12,7 +12,7 @@ extern u32 fn_80008F60(u32, u32);
 extern u32 fn_80008E84(void);
 extern u32 fn_80008E34(u32, u32);
 
-void fn_80079FA8(u32 arg0);
+void *fn_80079FA8(u32 arg0);
 
 /* --- dol/exit.c --- */
 typedef void (*ExitFunction)(void);

@@ -137,7 +137,32 @@ s32 fn_12_D0B8(s32 id, void *buf) {
             }
         }
     }
+#ifdef __MWERKS__
     fn_12_33364((u32 *)lbl_12_bss_528C, (u32 *)&lbl_12_rodata_8E4, 0x10);
+#else
+    /* The default configuration, one slot per field: at_20 is a function pointer, wider than the
+       32-bit words the retail copy moves. */
+    {
+        const Data_lbl_12_rodata_8E4 *config = &lbl_12_rodata_8E4;
+
+        lbl_12_bss_528C[0] = config->at_0;
+        lbl_12_bss_528C[1] = config->at_4;
+        lbl_12_bss_528C[2] = config->at_8;
+        lbl_12_bss_528C[3] = config->at_C;
+        lbl_12_bss_528C[4] = config->at_10;
+        lbl_12_bss_528C[5] = config->at_14;
+        lbl_12_bss_528C[6] = config->at_18;
+        lbl_12_bss_528C[7] = config->at_1C;
+        lbl_12_bss_528C[8] = (uptr)config->at_20;
+        lbl_12_bss_528C[9] = config->at_24;
+        lbl_12_bss_528C[10] = config->at_28;
+        lbl_12_bss_528C[11] = config->at_2C;
+        lbl_12_bss_528C[12] = config->at_30;
+        lbl_12_bss_528C[13] = config->at_34;
+        lbl_12_bss_528C[14] = config->at_38;
+        lbl_12_bss_528C[15] = config->at_3C;
+    }
+#endif
     lbl_12_bss_528C[19] = (uptr)work;
     lbl_12_bss_528C[20] = (uptr)shared;
     lbl_12_bss_528C[21] = id;
@@ -318,7 +343,11 @@ uptr fn_12_CCC4(uptr arg0) {
     u32 v6;
     uptr v7;
     s32 v8;
+#ifdef __MWERKS__
     v3 = (*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C)).unk_50;
+#else
+    v3 = (u32)lbl_12_bss_528C[0x50 / 4]; /* the work area, slot 20 */
+#endif
     p_lbl_12_bss_6900 = (struct fn_12_CCC4_lbl_12_bss_6900 *)&lbl_12_bss_6900;
     p_lbl_12_bss_6904 = (struct fn_12_CCC4_lbl_12_bss_6904 *)&lbl_12_bss_6904;
     p_lbl_12_bss_6908 = (struct fn_12_CCC4_lbl_12_bss_6908 *)&lbl_12_bss_6908;
