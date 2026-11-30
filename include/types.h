@@ -22,6 +22,13 @@ typedef unsigned long uptr;
 typedef __INTPTR_TYPE__ sptr;
 typedef __UINTPTR_TYPE__ uptr;
 #endif
+/* The retail-matching build (MWCC). Per-function units carry private copies of
+ * their TU's data and literal-pool primers so MWCC reproduces retail section
+ * layout; those copies are build-only constructs and sit under this macro, so
+ * any other compiler sees one declaration per object. */
+#if defined(__MWERKS__) && !defined(FZGX_PORTABLE)
+#define FZGX_MATCHING 1
+#endif
 typedef signed long long s64;
 typedef unsigned char u8;
 typedef unsigned short u16;
