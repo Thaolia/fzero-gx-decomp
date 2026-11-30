@@ -29,7 +29,8 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
 
 - **`ptrcast.py`** changes a cast of a pointer, array or function to `u32`/`long`/`s32` into
   `uptr`/`sptr`. It also retypes a `u32`/`s32` local that is cast to a pointer or assigned from
-  such a cast. It never edits macro text or generated headers.
+  such a cast, and the inner `(u32)` of `(T *)(u32)x` when `x` is already `uptr`/`sptr` (a no-op
+  under MWCC, a truncation on LP64). It never edits macro text or generated headers.
 - **`ptrglobals.py`** retypes file-scope integer scalars that hold an address, at every
   declaration in `src/` and in hand-written headers. A declaration in a generated header is left
   as it is. The symbol gets `"type": "uptr"` in its module's `typedefs.json`, and `fzgx headers`
@@ -44,15 +45,23 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
 - **`ptrreturns.py`** retypes functions declared to return `u32`/`s32` when callers cast the
   result to a pointer, or when the function returns `(uptr)p`. The change goes into every
   integer-returning declaration. Prototypes that already return a pointer are left alone, and so
-  are `asm` functions, because lint A3 hashes their reviewed signature.
+  are `asm` functions, because lint A3 hashes their reviewed signature. clang leaves a leading
+  CodeWarrior `asm` out of a declaration's extent, so the tool also reads the return token's
+  source line. A wrong pick is fixed at the caller: `CARDGetResultCode` became `sptr` because one
+  caller stored its result through a `(void *)` cast into a `void *` field (port request M-001).
 - **`ptrfields.py`** retypes `u32`/`s32` struct and union fields that hold an address: the field
   is the base of an integer cast to a pointer, or a pointer is assigned to it. The field is changed
   where it is declared, in `src/` or a hand-written header. When a block repeats a struct definition
   that another block of the same file already has, the repeat gets the same edit. clang drops the
   repeat and binds every reference to the first definition, so the tool finds repeats in the file
-  text. Fields in generated headers are reported and left alone. So is `OSModule.h`: its offsets
-  describe the REL file format, which `OSLink` rewrites in place, and a port links statically.
-  Running the tool again changes nothing.
+  text. Fields in generated headers are not edited: the tool records them in the module's
+  `typedefs.json` (`"fields"` for a symbol's own struct, `"target_fields"` for `<T>_Target`, what a
+  pointer symbol addresses, `"at_<hex>_fields"` for `<T>_At<hex>`, what its pointer member
+  addresses; `structs.field_types` reads all three) and prints the
+  `fzgx headers --module M [--tu T.c] --only SYM --write` commands that regenerate each block
+  declaring them, in every TU header that repeats the block. `OSModule.h` is left alone: its
+  offsets describe the REL file format, which `OSLink` rewrites in place, and a port links
+  statically. Running the tool again changes nothing.
 - **Lists of declarators.** Rewriting the type token of a `u32 a, b;` list would retype every
   declarator in it. libclang ends the first declarator at `a`, so `a` looks like a declaration on
   its own, and gives the last one, `b`, no type token at all. `_clang.declares_alone` reads the
@@ -101,28 +110,39 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `0af448d` | `OFFSET_TO_PTR` in `stcoli.c`, by hand: its 42 uses all add pointers |
 | `69495fe` | 37 locals declared in lists, split in place (`ptrbases.py`) |
 | `145f621` | 72 parameters whose other prototypes already say pointer: 195 declarations |
+| `ce1e39e`..`9bfb0a1` | the five codemods rerun after the TU work: 131 casts and locals, 27 globals, 11 parameters, 8 return declarations, 35 fields |
+| `2e27e20`, `b68f10f`, `f00eaf4` | 69 fields of generated headers through `typedefs.json` and `headers --only`, 29 headers |
+| `0d5b389` | `(T *)(u32)x` with `x` already `uptr`: 78 casts |
+| `749bc4d`, `cd44db2`, `5032893` | one prototype per function where a TU's blocks disagreed (`fn_80006354`, `fn_12_F70`, `fn_12_2D58C`, `fn_1_8F198`, `fn_1_55A84`...) |
+| `29f94a5`, `7cd31b3`, `c0a46bc` | port requests M-001 (`CARDGetResultCode` is `s32`), M-003 (CARD calls through `card.h`), M-004 (`fzgx_va_start`) |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-4,404 casts, down from 6,474 before `ptrbases.py` and 5,231 before `ptrfields.py`):
+4,102 casts, down from 4,538 at `f7b3333`, 6,474 before `ptrbases.py`):
 
 | Origin | Sites | What it needs |
 |---|---|---|
-| `NULL`, offset checks | 1,716 | nothing, already portable |
-| constants | 1,678 | R4: about 400 are the GX FIFO (`0xCC010000`), 185 the locked cache (`mathutilData`) |
-| memory views | 300 | `*(u32 *)(p + off)` loads a pointer from memory: data ownership (R2) |
-| struct fields, generated headers | 227 | typedefs.json `"fields"`, once the headers can be regenerated (below) |
-| array elements | 181 | arrays of addresses, typed with their data |
-| globals | 101 | arrays, or globals declared with other spellings |
-| struct fields, hand-written | 62 | 27 are the REL file format (`OSModule.h`), left on purpose |
-| locals | 58 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
-| parameters | 51 | prototypes that spell the parameter as another integer or a float |
-| calls | 30 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
+| `NULL`, offset checks | 1,700 | nothing, already portable |
+| constants | 1,677 | R4: about 400 are the GX FIFO (`0xCC010000`), 188 the locked cache (`mathutilData`) |
+| memory views | 315 | `*(u32 *)(p + off)` loads a pointer from memory: data ownership (R2) |
+| array elements | 189 | arrays of addresses, typed with their data |
+| globals | 99 | arrays, or globals declared with other spellings |
+| struct fields, hand-written | 45 | 27 are the REL file format (`OSModule.h`), left on purpose |
+| locals | 25 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
+| calls | 24 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
+| parameters | 16 | prototypes that spell the parameter as another integer or a float |
+| struct fields, generated headers | 12 | the three blocks below |
 
-**Pending:** the 15 globals declared in generated headers keep `extern u32`, and so do the 70
-fields counted above. `typedefs.json` already holds the globals' types. The GFZE01 image is no
-longer the obstacle: on 2026-11-29, `fzgx headers --write`, run with the image and a synced ledger,
-produced headers that no longer declare symbols the code uses (`camera.h`: 123 lines against 297,
-without `CameraState`). 311 units then failed to compile. The generator and the committed headers
-have diverged since the data-ownership work, and reconciling them is a librarian task. Until then,
-clang reports 16 redeclarations with a different type. MWCC is unaffected, because both
-declarations name the same type for it.
+**Pending:**
+
+- Three generated blocks keep `u32` although `typedefs.json` already types them: `cloth.h`
+  `lbl_1_bss_38460`, `screen_effect.h` `lbl_1_bss_3BE4` and `sel_static_disp.h` `lbl_1_bss_6D82C`.
+  Regenerating them changes their layout (size or object/pointer shape), because the analyzer and
+  the committed headers have diverged since the data-ownership work: a librarian task.
+- Static initialisers that store addresses in `u32` words (port request M-002, 21 sites) are almost
+  all raw data blobs (`fzgx_pool_*`, retail words mixing text and addresses). Retyping their
+  elements would change their LP64 layout: they wait for typed data (R2).
+- Declaring a function that a block calls implicitly (port request M-005) leaves `.text` and the
+  linked binaries identical, but moves the function's symbol in the object's symbol table: MWCC
+  creates an implicitly declared function's symbol at code generation, after every declared one,
+  and no declaration placement reproduces that. `mwcc_objs.py compare` therefore reports those
+  objects as different. Only `effect.c`, whose callees are defined in the same file, was declared.
