@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSThread.h"
 #define lbl_1_data_3FFBC globals_h_3FFBC
 #define lbl_1_data_40530 globals_h_40530
 #include "rel/main_rel/globals.h"
@@ -3942,8 +3943,6 @@ typedef struct {
 } DisplayData;
 
 extern void C_MTXOrtho(Sig_fn_80015EE8_Fn80015EE8Out *, f32, f32, f32, f32, f32, f32);
-extern void OSCancelThread(void *arg0);
-extern s32 OSIsThreadTerminated(void *arg0);
 extern void OSPanic(const char *, int, const char *, ...);
 extern f64 __fabs(f64);
 extern void _restgpr_27(void);

@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of live_camera.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/live_camera.h"
 
@@ -10,7 +11,6 @@ extern void strcpy(Obj_1_bss_3B30 *, void *);
 extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
 
 extern void fn_1_6DD0(void *);
 extern u32 *fn_1_1289C(u32 *);

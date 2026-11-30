@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
 #include "rel/main_rel/cloth.h"
@@ -28,8 +29,6 @@ extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern void fn_1_107F74(void *arg0, int arg1);
 extern u32 lbl_801A6410;
 extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
 extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
 extern void fn_1_469BC(void);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
@@ -2337,8 +2336,8 @@ void fn_1_106B68(void) {
 
     base = &lbl_1_bss_85280;
     *(s32 *)((u8 *)base + 0x248) = 2;
-    if (OSIsThreadTerminated((u8 *)base + 0x918) == 0) {
-        OSCancelThread((u8 *)base + 0x918);
+    if (OSIsThreadTerminated((OSThread *)((u8 *)base + 0x918)) == 0) {
+        OSCancelThread((OSThread *)((u8 *)base + 0x918));
     }
 
     data = lbl_1_data_3F284;
@@ -2383,9 +2382,6 @@ s32 fn_1_106CAC(void) {
 
 /* fzgx:begin fn_1_106D30 */
 extern s32 fn_1_106CAC(void);
-extern s32 OSIsThreadTerminated(void *arg0);
-extern u32 OSCreateThread(void *arg0, void *arg1, void *arg2, void *arg3, u32 arg4, u32 arg5, u32 arg6);
-extern long OSResumeThread(void *arg0);
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -2433,7 +2429,7 @@ static void fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 void fn_1_106D30(void) {
-    if (OSIsThreadTerminated(&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0)) {
+    if (OSIsThreadTerminated((OSThread *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0)) {
         if ((2) != (*(s32 *)(&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_10))) {
             goto work;  /* fzgx: retail's second return is a branch pair (bne 0x38; b 0x70); only a goto keeps it */
         }
@@ -2441,9 +2437,9 @@ void fn_1_106D30(void) {
     return;
 work:
     *(s32 *)((u8 *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_10) = 0;
-    OSCreateThread(&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0, fn_1_106CAC, 0,
+    OSCreateThread((OSThread *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0, (OSThreadStartFunction)fn_1_106CAC, 0,
                    (&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_A08) + 0x1000, 0x1000, 0x1E, 1);
-    OSResumeThread(&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0);
+    OSResumeThread((OSThread *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0);
 }
 /* fzgx:end fn_1_106D30 */
 

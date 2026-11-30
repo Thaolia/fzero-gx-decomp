@@ -64,4 +64,12 @@ struct OSMutex {
     OSMutexLink link;
 };
 
+typedef void *(*OSThreadStartFunction)(void *);
+
+BOOL OSCreateThread(OSThread *thread, OSThreadStartFunction func, void *param, void *stack,
+                    u32 stackSize, OSPriority priority, u16 attr);
+s32 OSResumeThread(OSThread *thread);
+void OSCancelThread(OSThread *thread);
+BOOL OSIsThreadTerminated(OSThread *thread);
+
 #endif

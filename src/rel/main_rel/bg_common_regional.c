@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of bg_common.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
 
@@ -27,8 +28,6 @@ extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern void fn_1_107F74(void *arg0, int arg1);
 extern u32 lbl_801A6410;
 extern u32 lbl_1_data_3F284[2];
-extern s32 OSIsThreadTerminated(void *arg0);
-extern void OSCancelThread(void *arg0);
 extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
 extern void fn_1_469BC(void);
 extern void fn_1_466B0(s32 arg0, s32 arg1);

@@ -8,7 +8,6 @@
 
 typedef volatile s32 vs32; /* fzgx-allow: S2 SDK state mutated by exception handlers */
 typedef void (*OSSwitchThreadCallback)(OSThread *from, OSThread *to);
-typedef void *(*OSThreadStartFunction)(void *);
 
 enum OS_THREAD_STATE {
     OS_THREAD_STATE_NULL = 0,
@@ -539,7 +538,7 @@ void OSCancelThread(OSThread *thread) {
     return;
 }
 
-long OSResumeThread(OSThread *thread) {
+s32 OSResumeThread(OSThread *thread) {
     int enabled = OSDisableInterrupts();
     long suspendCount;
     (void)0;

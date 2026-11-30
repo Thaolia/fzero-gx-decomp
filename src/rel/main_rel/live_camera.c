@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/live_camera.h"
 #include "font.h"
@@ -401,7 +402,6 @@ extern char *strcpy(char *dst, const char *src);
 extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
 extern void fn_1_6DD0(u8 index);
 extern u32 * fn_1_1289C(u32 *);
 extern int fn_1_4C10(void);
@@ -4081,6 +4081,6 @@ u32 fn_1_12FD4(u32 arg0, u32 arg1, u32 arg2) {
 /* fzgx:begin fn_1_13018 */
 u32 fn_1_13018(void) {
     fn_8000659C();
-    return OSIsThreadTerminated(lbl_1_bss_1810) == 0;
+    return OSIsThreadTerminated((OSThread *)lbl_1_bss_1810) == 0;
 }
 /* fzgx:end fn_1_13018 */

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSThread.h"
 extern int sprintf(char *, const char *, ...);
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/som.h"
@@ -145,7 +146,6 @@ extern u8 lbl_1_bss_17B4[12];
 extern void strcpy(Obj_1_bss_3B30 *, void *);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
 
 extern void fn_1_6DD0(void *);
 extern u32 *fn_1_1289C(u32 *);
