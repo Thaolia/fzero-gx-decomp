@@ -134,23 +134,34 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `15ff10b` | M-012: data units define as `uptr` the globals their headers declare `uptr`; `dataimport` knows `uptr`/`sptr`, `ptrglobals` scans data units |
 | `4fd6da0` | M-006, rest: `avdisp_mat.c`, `game_main_disc.c`, `exit.c` call the arena through `OSArena.h` |
 | `1244d7d` | M-011: every FIFO store through the literal address goes through `GX_FIFO_LITERAL_*`/`GX_FIFO_PLAIN_*`/`GX_FIFO_PTR_*` (23 files) |
+| `d1994ed` | by hand: heap calls pass the handle as an int, SDK address arithmetic through `uptr`/`sptr`, 32-bit register values widened through `uptr`, address views read `uptr` |
+| `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-2,812 casts, down from 4,538 at `f7b3333`; the port's probe lists 345 LP64 sites, 248 in game
-code, down from 1,417):
+2,753 casts, down from 4,538 at `f7b3333`; the port's probe lists 246 LP64 sites, down from
+1,417):
 
 | Origin | Sites | What it needs |
 |---|---|---|
-| constants | 927 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
-| `NULL`, offset checks | 1,615 | nothing, already portable |
-| array elements | 72 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
-| memory views | 52 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
-| struct fields, hand-written | 43 | 27 are the REL file format (`OSModule.h`), left on purpose |
-| globals | 27 | `lbl_801A6410` (18 spellings of the heap table), `lbl_3_bss_20850`: TU truth |
-| locals | 25 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
-| calls | 24 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
+| constants | 923 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
+| `NULL`, offset checks | 1,610 | nothing, already portable |
+| array elements | 55 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
+| memory views | 46 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
+| struct fields, hand-written | 42 | 27 are the REL file format (`OSModule.h`), left on purpose |
+| calls | 23 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
 | parameters | 15 | prototypes that spell the parameter as another integer or a float |
+| globals | 15 | `lbl_801A6410` (see below) |
+| locals | 12 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
 | struct fields, generated headers | 12 | the three blocks below |
+
+`lbl_801A6410` is `__OSCurrHeap`, an `int` heap handle (`OSHeapHandle`), and `fn_1_45D0`/`fn_1_4630`/
+`fn_1_46B4` take it as `int heap`. Its casts to `void *` come from local prototypes that declare
+that parameter `void *`: the fix is the prototype, never widening the global to `uptr` (an 8-byte
+read of a 4-byte object on LP64; tried and reverted in `4f3453d`).
+
+Views that now read `uptr` over data still laid out for 32 bits (`u8[]` bss objects, words of
+`u32` structs) remove the truncation warning but keep retail's layout: on LP64 such a view only
+matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typing the rest is R2.
 
 **Pending:**
 
