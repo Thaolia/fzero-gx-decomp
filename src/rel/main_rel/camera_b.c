@@ -274,7 +274,7 @@ extern void fn_1_862D4(s16, fn_1_8D08_Vec *);
 extern void fn_8006F038(fn_1_90E0_Vec3 *arg0, fn_1_90E0_Vec3 *arg1, s16 arg2);
 extern u32 fn_8006E250(void *, void *);
 extern void lbl_8006DBAC(fn_1_90E0_Vec3 *a);
-extern u8 fn_1_86678(int index);
+extern u16 fn_1_86678(int index);
 extern u8 fn_1_3BB0(u32 arg0);
 extern void *fn_1_86254(int index);
 extern uptr fn_1_8627C(s32 index);
@@ -295,7 +295,7 @@ extern void fn_1_869E0(int index, u32 *out);
 extern f32 fn_1_86574(int index);
 extern s16 fn_1_7B054(void);
 extern s32 fn_1_58C4(void);
-extern u32 fn_1_F2F34(void);
+extern s32 fn_1_F2F34(void);
 extern void fn_1_FA450(u8 value);
 extern void fn_1_B4D4(LiveCamera_fn_1_B4D4 *camera);
 extern void camera_reset_transition(camera_reset_transition_Camera *camera);
@@ -307,7 +307,7 @@ extern f32 fn_1_A6FE8(void);
 extern void fn_1_862A8(int,void *);
 extern void fn_1_549F4(void *,void *,f32,f32,f32,f32);
 extern void fn_1_54DCC(u8 *data);
-extern void lbl_8006DAEC();
+extern void lbl_8006DAEC(void);
 extern void fn_80008C20(void *,void *,void *);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DC6C(void *);
@@ -333,7 +333,7 @@ extern void mathutil_mtxA_rotate_x__fzgx_offset_C(f32,f32);
 extern s16 lbl_8006D24C(f32,f32);
 extern void fn_8006F1F0(void *,void *,void *);
 extern void fn_8006F4E0(s16 *arg0);
-extern u8 fn_1_86634(int index);
+extern s8 fn_1_86634(int index);
 extern f32 lbl_1_rodata_2E0[32];
 extern f32 lbl_8006D6FC(f32 *value, void *target);
 extern s32 fn_1_6514(s32 value);
@@ -344,9 +344,9 @@ extern f64 lbl_1_rodata_360;
 extern struct fn_1_AA54_lbl_1_rodata_388 lbl_1_rodata_388;
 extern s16 camera_get_entry_field_0xa8(u32 index);
 extern void camera_set_entry_field_0xa8(u8 index, s16 value);
-extern s16 camera_get_entry_field_0xa4(u32 index);
-extern void fn_1_715C(u8 index, s16 value);
-extern u8 fn_1_40BB4(void);
+extern s32 camera_get_entry_field_0xa4(u32 index);
+extern void fn_1_715C(u8 index, s32 value);
+extern s32 fn_1_40BB4(void);
 extern u8 lbl_1_bss_CC0[152];
 extern void fn_1_8658C(u8 index, camera_get_position_delta_Vec3 *out);
 extern void fn_1_AEB8(fn_1_AEB8_Camera *camera);
@@ -771,27 +771,27 @@ typedef unsigned short u16;
 typedef float f32;
 typedef double f64;
 
-/* lbl_1_data_3678: .data size 0xC, 1 refs from camera.c (own data block) */
+/* fn_1_90E0_lbl_1_data_3678: .data size 0xC, 1 refs from camera.c (own data block) */
 
 typedef struct Vec3 {
 f32 x;
 f32 y;
 f32 z;
 } Vec3;
-typedef struct Vec3f {
+typedef struct fn_1_90E0_Vec3f {
 f32 x, y, z;
-} Vec3f;
-typedef struct camera_reset_transition_Camera {
+} fn_1_90E0_Vec3f;
+typedef struct fn_1_90E0_camera_reset_transition_Camera {
 u8 pad_00[0xA4];
 s16 unk_A4;
-} camera_reset_transition_Camera;
-typedef struct camera_update_transition_Camera {
+} fn_1_90E0_camera_reset_transition_Camera;
+typedef struct fn_1_90E0_camera_update_transition_Camera {
 u8 pad_00[0x78];
 s16 unk_78;
 u8 pad_7A[0x2A];
 s16 unk_A4;
-} camera_update_transition_Camera;
-typedef struct Transform {
+} fn_1_90E0_camera_update_transition_Camera;
+typedef struct fn_1_90E0_Transform {
 u8 pad_08[0x8];
 f32 unk_08;
 u8 pad_0c[0xc];
@@ -801,7 +801,7 @@ f32 unk_28;
 u8 pad_2c[0x24];
 u8 unk_50[0x2c];
 u32 unk_7C;
-} Transform;
+} fn_1_90E0_Transform;
 
 extern void fn_1_862D4(int index, Vec3 *out);
 
@@ -815,10 +815,10 @@ typedef struct {
 u32 x;
 u32 y;
 u32 z;
-} Triple;
+} fn_1_90E0_Triple;
 
-typedef struct Fn1967A8Resource Fn1967A8Resource;
-struct Fn1967A8Resource {
+typedef struct fn_1_90E0_Fn1967A8Resource fn_1_90E0_Fn1967A8Resource;
+struct fn_1_90E0_Fn1967A8Resource {
 u8 unk_00;
 u8 unk_01[0x07];
 u32 unk_08;
@@ -826,65 +826,65 @@ u8 unk_0C[0x10];
 u32 unk_1C;
 };
 
-extern void fn_1_41F58(Fn1967A8Resource *arg0, s32 arg1, void (*arg2)(void), void *arg3);
+extern void fn_1_41F58(fn_1_90E0_Fn1967A8Resource *arg0, s32 arg1, void (*arg2)(void), void *arg3);
 
-extern void fn_8006E250(Vec3f *, Vec3f *);
+extern void fn_8006E250(fn_1_90E0_Vec3f *, fn_1_90E0_Vec3f *);
 
 extern void lbl_8006DBAC(Vec3 *a);
 
-typedef struct Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject {
+typedef struct fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject {
 u8 pad_0[0xEC];
 f32 unk_EC[3][4];
 u8 pad_11C[0xAC];
 f32 unk_1C8;
 u8 pad_1CC[0x2D0];
-Transform *unk_49C;
+fn_1_90E0_Transform *unk_49C;
 u8 pad_4A0[0x38];
 f32 unk_4D8;
 u8 pad_4DC[0xB0];
 u32 unk_58C;
 u8 pad_590[4];
 f32 unk_594[3][4];
-} Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject;
-typedef Vec3 V90;
-typedef struct M90 { f32 m[3][4]; } M90;
+} fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject;
+typedef Vec3 fn_1_90E0_V90;
+typedef struct fn_1_90E0_M90 { f32 m[3][4]; } fn_1_90E0_M90;
 struct fn_1_90E0_Arg0 {
 u8 pad_0[2];
 s16 unk_2;
 s16 unk_4, unk_6;
 f32 unk_8, unk_C;
-V90 unk_10, unk_1C, unk_28;
-M90 unk_34;
-V90 unk_64;
+fn_1_90E0_V90 unk_10, unk_1C, unk_28;
+fn_1_90E0_M90 unk_34;
+fn_1_90E0_V90 unk_64;
 f32 unk_70, unk_74;
 s16 unk_78;
 u8 pad_7A[2];
 f32 unk_7C, unk_80, unk_84;
 s32 unk_88;
-V90 unk_8C;
+fn_1_90E0_V90 unk_8C;
 u8 pad_98[0xC];
 s16 unk_A4, unk_A6, unk_A8;
 u8 pad_AA[2];
-M90 unk_AC, unk_DC;
+fn_1_90E0_M90 unk_AC, unk_DC;
 u8 pad_10C[0xD4];
 s32 unk_1E0;
-V90 unk_1E4;
+fn_1_90E0_V90 unk_1E4;
 f32 unk_1F0, unk_1F4;
 s16 unk_1F8, unk_1FA;
 };
-struct C90 {
+struct fn_1_90E0_C90 {
 u8 pad_0[0x50];
-V90 unk_50;
+fn_1_90E0_V90 unk_50;
 u8 pad_5C[0x20];
 u32 unk_7C;
 u8 pad_80[0x88];
 f32 unk_108;
 };
-typedef struct Output90 {
+typedef struct fn_1_90E0_Output90 {
 f32 x0, y0; s16 a0; u8 pad_A[2];
 f32 x1, y1; s16 a1; u8 pad_16[2];
 f32 x2, y2; s16 a2; u8 pad_22[2];
-} Output90;
+} fn_1_90E0_Output90;
 
 static const u32 fzgx_pool_rodata_lbl_1_rodata_200[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x3E99999A
@@ -1126,20 +1126,20 @@ static void fzgx_data_layout_lbl_1_rodata_200(void) {
 #pragma section code_type ".text"
 
 /* camera.c .data before fn_1_90E0's jump table, in retail order */
-static u8 lbl_1_data_3678[0xC] = {
+static u8 fn_1_90E0_lbl_1_data_3678[0xC] = {
     0x00, 0x01, 0x05, 0x07, 0x08, 0x0C, 0x0D, 0x10, 0x12, 0x17, 0x00, 0x00
 };
-static char lbl_1_data_3684[9] = "OVERTAKE";
-static char lbl_1_data_3690[5] = "JUMP";
-static char lbl_1_data_3698[9] = "ENEMYHIT";
-static char lbl_1_data_36A4[8] = "WALLHIT";
-static char lbl_1_data_36AC[11] = "SIDEBYSIDE";
-static char lbl_1_data_36B8[6] = "START";
-static char lbl_1_data_36C0[5] = "GOAL";
-static char lbl_1_data_36C8[4] = "LAP";
-static char *lbl_1_data_36CC[8] = {
-    lbl_1_data_3684, lbl_1_data_3690, lbl_1_data_3698, lbl_1_data_36A4,
-    lbl_1_data_36AC, lbl_1_data_36B8, lbl_1_data_36C0, lbl_1_data_36C8
+static char fn_1_90E0_lbl_1_data_3684[9] = "OVERTAKE";
+static char fn_1_90E0_lbl_1_data_3690[5] = "JUMP";
+static char fn_1_90E0_lbl_1_data_3698[9] = "ENEMYHIT";
+static char fn_1_90E0_lbl_1_data_36A4[8] = "WALLHIT";
+static char fn_1_90E0_lbl_1_data_36AC[11] = "SIDEBYSIDE";
+static char fn_1_90E0_lbl_1_data_36B8[6] = "START";
+static char fn_1_90E0_lbl_1_data_36C0[5] = "GOAL";
+static char fn_1_90E0_lbl_1_data_36C8[4] = "LAP";
+static char *fn_1_90E0_lbl_1_data_36CC[8] = {
+    fn_1_90E0_lbl_1_data_3684, fn_1_90E0_lbl_1_data_3690, fn_1_90E0_lbl_1_data_3698, fn_1_90E0_lbl_1_data_36A4,
+    fn_1_90E0_lbl_1_data_36AC, fn_1_90E0_lbl_1_data_36B8, fn_1_90E0_lbl_1_data_36C0, fn_1_90E0_lbl_1_data_36C8
 };
 /* the table of fn_1_8B10 */
 u32 lbl_1_data_36EC[0x36] = {
@@ -1152,7 +1152,7 @@ u32 lbl_1_data_36EC[0x36] = {
     0x40C00000, 0x4124CCCD, 0xFD080000, 0x40923D71, 0x41711EB8, 0x11050000
 };
 /* the table of fn_1_90E0 */
-static u32 lbl_1_data_37C4[0x60] = {
+static u32 fn_1_90E0_lbl_1_data_37C4[0x60] = {
     0x3F000000, 0x3FC00000, 0x40A00000, 0x3F000000, 0x3FC00000, 0x0, 0x20000000, 0x0,
     0xBF000000, 0x3FC00000, 0x40A00000, 0xBF000000, 0x3FC00000, 0x0, LC_BASE, 0x0,
     0x40800000, 0x41200000, 0xC1500000, 0x0, 0x3E4CCCCD, 0x41500000, 0x15550000, 0x0,  /* fzgx-allow: A1 retail data bytes */
@@ -1170,25 +1170,25 @@ static u32 lbl_1_data_37C4[0x60] = {
 /* pool reads */
 #define P32(s) (*(f32 *)((u8 *)s))
 #define P64(s) (*(f64 *)((u8 *)s))
-#define PV(s) (*(V90 *)((u8 *)s))
-#define PVV(s) (*(volatile V90 *)((u8 *)s))  /* fzgx-allow: S2 volatile view keeps the verified load order */
+#define PV(s) (*(fn_1_90E0_V90 *)((u8 *)s))
+#define PVV(s) (*(volatile fn_1_90E0_V90 *)((u8 *)s))  /* fzgx-allow: S2 volatile view keeps the verified load order */
 
 extern u8 fn_1_86678(int);
 extern u8 fn_1_3BB0(u32);
-extern Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *fn_1_86254(int);
-extern struct C90 *fn_1_8627C(s32);
+extern fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *fn_1_86254(int);
+extern struct fn_1_90E0_C90 *fn_1_8627C(s32);
 extern void fn_1_8636C(int, void *);
 extern f32 fn_1_8652C(int);
 extern u32 fn_1_864E8(int);
 extern void fn_1_AA54(void *);
 extern void fn_1_ABAC(void *);
-extern void fn_1_8B10(void *, Output90 *);
+extern void fn_1_8B10(void *, fn_1_90E0_Output90 *);
 extern s32 camera_get_state(void);
 extern void fn_1_A888(void *);
 extern void camera_get_position_delta(u32, void *);
 extern s32 fn_1_8677C(u32);
 extern f32 fn_1_8655C(int);
-extern f32 camera_get_target_orientation(Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *);
+extern f32 camera_get_target_orientation(fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *);
 extern s16 fn_1_8683C(int);
 extern void fn_1_869E0(int, void *);
 extern f32 fn_1_86574(int);
@@ -1197,8 +1197,8 @@ extern u32 fn_1_58C4(void);
 extern s32 fn_1_F2F34(void);
 extern void fn_1_FA450(s32);
 extern void fn_1_B4D4(void *);
-extern void camera_reset_transition(camera_reset_transition_Camera *);
-extern void camera_update_transition(camera_update_transition_Camera *);
+extern void camera_reset_transition(fn_1_90E0_camera_reset_transition_Camera *);
+extern void camera_update_transition(fn_1_90E0_camera_update_transition_Camera *);
 extern u16 fn_1_8664C(int);
 extern void fn_1_A8EB0(int,int);
 extern void fn_1_A8E78(void *);
@@ -1230,19 +1230,19 @@ extern void lbl_8006D1BC(s16,f32 *,f32 *);
 extern void lbl_8006D8E4(f32,f32);
 extern void mathutil_mtxA_rotate_x__fzgx_offset_C(f32,f32);
 /* case 3's camera object */
-#define OBJ90 ((Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)v3)
+#define OBJ90 ((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)v3)
 extern s16 lbl_8006D24C(f32,f32);
 extern void fn_8006F1F0(void *,void *,void *);
 extern void fn_8006F4E0(void *);
 static inline int bad90(f32 x) {
 return (*(u32 *)&x & 0x7F800000) == 0x7F800000;
 }
-static inline void set90(V90 *v, f32 x, f32 y, f32 z) {
+static inline void set90(fn_1_90E0_V90 *v, f32 x, f32 y, f32 z) {
 v->x = x;
 v->y = y;
 v->z = z;
 }
-static inline void trans90(V90 *v) {
+static inline void trans90(fn_1_90E0_V90 *v) {
 struct { uptr value; } fzgx_lc;
 f32 x = *(volatile f32 *)&v->x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
 f32 y = v->y;
@@ -1253,7 +1253,7 @@ fzgx_lc.value = LC_BASE;
 ((volatile f32 *)fzgx_lc.value)[11] = z;  /* fzgx-allow: S2 volatile view keeps the verified load order */
 }
 /* mtxA column 2 scaled plus the translation column */
-static inline void project90(V90 *v, f32 scale) {
+static inline void project90(fn_1_90E0_V90 *v, f32 scale) {
 f32 x, cx, y, cy, z, cz;
 x = ((f32 *)LC_BASE)[2];
 cx = ((f32 *)LC_BASE)[3];
@@ -1277,34 +1277,34 @@ static inline void fn_1_90E0_call_lbl_8006E0B4(f32 a0, f32 a1, f32 a2) { lbl_800
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 void fn_1_90E0(struct fn_1_90E0_Arg0 *arg0) {
-Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject * obj3;
-Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *t3;
+fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject * obj3;
+fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *t3;
 s8 v0;
 s32 v1;
 u32 v2;
 signed int v3;
-Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject * target_state90;
+fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject * target_state90;
 s16 v4;
-M90 loc_134;
-Output90 loc_110;
-M90 loc_E0;
-Triple loc_D4;
-V90 loc_C8;
-V90 loc_BC;
-V90 loc_B0;
-V90 loc_A4;
-V90 loc_98;
-V90 loc_8C;
-V90 loc_80;
-V90 loc_74;
-V90 loc_68;
-V90 loc_5C;
-V90 loc_50;
+fn_1_90E0_M90 loc_134;
+fn_1_90E0_Output90 loc_110;
+fn_1_90E0_M90 loc_E0;
+fn_1_90E0_Triple loc_D4;
+fn_1_90E0_V90 loc_C8;
+fn_1_90E0_V90 loc_BC;
+fn_1_90E0_V90 loc_B0;
+fn_1_90E0_V90 loc_A4;
+fn_1_90E0_V90 loc_98;
+fn_1_90E0_V90 loc_8C;
+fn_1_90E0_V90 loc_80;
+fn_1_90E0_V90 loc_74;
+fn_1_90E0_V90 loc_68;
+fn_1_90E0_V90 loc_5C;
+fn_1_90E0_V90 loc_50;
 s16 loc_30[4];
 s16 loc_28[4];
 f32 loc_24, loc_20, loc_1C, loc_18;
 s16 loc_A, loc_8;
-struct C90 *t4;
+struct fn_1_90E0_C90 *t4;
 f32 t7;
 u32 t8;
 f32 x, y, fov, k;
@@ -1314,7 +1314,7 @@ s16 angle;
 u8 *entry;
 union {
 s32 invalid;
-Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *object;
+fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *object;
 } transition_state90;
 #define bad transition_state90.invalid
 
@@ -1437,7 +1437,7 @@ k = P32(fzgx_pool_rodata_lbl_1_rodata_200_C0) ;
 if (fn_1_8683C(arg0->unk_2) == 0)
 fn_80008DB4(&arg0->unk_34, &loc_E0, &arg0->unk_34, k);
 lbl_8006DC6C(&arg0->unk_34);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 lbl_8006E1B0(&arg0->unk_8C, &arg0->unk_10);
 trans90(&arg0->unk_10);
 mathutil_mtxA_rotate_x(arg0->unk_6);
@@ -1446,7 +1446,7 @@ if (fn_1_8683C(arg0->unk_2) != 0)
 fn_1_869E0(arg0->unk_2, &loc_C8);
 else {
 lbl_8006DC6C(&loc_134);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 loc_C8 = PVV(fzgx_pool_rodata_lbl_1_rodata_200_48) ;
 lbl_8006E1C0(&loc_C8, &loc_C8);
 }
@@ -1517,11 +1517,11 @@ arg0->unk_7C += (f32)(P32(fzgx_pool_rodata_lbl_1_rodata_200_D0) * -arg0->unk_7C)
 arg0->unk_80 += (f32)(P32(fzgx_pool_rodata_lbl_1_rodata_200_D0) * -arg0->unk_80);
 }
 lbl_8006DC6C(&arg0->unk_34);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 loc_A4 = arg0->unk_8C;
 loc_A4.y -= arg0->unk_7C;
 lbl_8006E1B0(&loc_A4, &arg0->unk_10);
-fn_8006E250((Vec3f *)&arg0->unk_28, (Vec3f *)&loc_A4);
+fn_8006E250((fn_1_90E0_Vec3f *)&arg0->unk_28, (fn_1_90E0_Vec3f *)&loc_A4);
 loc_A4.y -= (f32)(arg0->unk_80 * P32(fzgx_pool_rodata_lbl_1_rodata_200_148) );
 lbl_8006E1B0(&loc_A4, &arg0->unk_28);
 }
@@ -1532,17 +1532,17 @@ break;
 case 1: {
 u8 *entry;
 fn_1_ABAC(arg0);
-entry = ((u8 *)lbl_1_data_37C4);
+entry = ((u8 *)fn_1_90E0_lbl_1_data_37C4);
 entry += arg0->unk_A4 * 0x20;
 lbl_8006DC6C(&loc_134);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 lbl_8006E1B0(entry, &arg0->unk_10);
 lbl_8006E1B0(entry + 0xC, &arg0->unk_28);
 arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
 break;
 case 2:
-if (!arg0->unk_1E0) camera_reset_transition((camera_reset_transition_Camera *)arg0);
-camera_update_transition((camera_update_transition_Camera *)arg0);
+if (!arg0->unk_1E0) camera_reset_transition((fn_1_90E0_camera_reset_transition_Camera *)arg0);
+camera_update_transition((fn_1_90E0_camera_update_transition_Camera *)arg0);
 arg0->unk_1E0++;
 break;
 case 3: {
@@ -1556,19 +1556,19 @@ entry = (u8 *)fn_1_86254(arg0->unk_2);
 fn_1_8B10(arg0, &loc_110);
 {
 #undef OBJ90
-#define OBJ90 ((Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)entry)
+#define OBJ90 ((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)entry)
 {
-V90 v = PV(fzgx_pool_rodata_lbl_1_rodata_200_54) ;
+fn_1_90E0_V90 v = PV(fzgx_pool_rodata_lbl_1_rodata_200_54) ;
 v.y = loc_110.x0;
 v.z = loc_110.y0;
 loc_80 = v;
 }
-lbl_8006DBAC((Vec3 *)(entry + (sptr)&((Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_594));
+lbl_8006DBAC((Vec3 *)(entry + (sptr)&((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_594));
 lbl_8006E1B0(&loc_80, &loc_BC);
 loc_C8 = PV(fzgx_pool_rodata_lbl_1_rodata_200_60) ;
 lbl_8006E1C0(&loc_C8, &loc_C8);
 lbl_8006DC6C(&loc_134);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 lbl_8006E1B0(&loc_80, &loc_8C);
 trans90(&loc_8C);
 mathutil_mtxA_rotate_x(loc_110.a0);
@@ -1581,7 +1581,7 @@ arg0->unk_1F0 = ((arg0->unk_1F0) < (P32(fzgx_pool_rodata_lbl_1_rodata_230)) ? (P
 lbl_8006D5A4(&arg0->unk_1E4, &loc_BC, &arg0->unk_10, arg0->unk_1F0);
 lbl_8006D5A4(&arg0->unk_28, &loc_98, &arg0->unk_28, P32(fzgx_pool_rodata_lbl_1_rodata_200_C0) );
 lbl_8006D5A4(&arg0->unk_64, &loc_C8, &arg0->unk_64, P32(fzgx_pool_rodata_lbl_1_rodata_200_C0) );
-lbl_8006DD14((entry + (sptr)&((Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_EC), &arg0->unk_34);
+lbl_8006DD14((entry + (sptr)&((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_EC), &arg0->unk_34);
 arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
 break;
 }
@@ -1602,13 +1602,13 @@ arg0->unk_1F8 = 120;
 if (arg0->unk_1F8) arg0->unk_1F8--;
 t3 = fn_1_86254(arg0->unk_2);
 lbl_8006DC6C(&loc_134);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 loc_C8 = PVV(fzgx_pool_rodata_lbl_1_rodata_200_6C) ;
 lbl_8006E1C0(&loc_C8, &loc_C8);
 arg0->unk_A4 = 5;
 fn_1_8B10(arg0, &loc_110);
 {
-V90 v = PV(fzgx_pool_rodata_lbl_1_rodata_200_78) ;
+fn_1_90E0_V90 v = PV(fzgx_pool_rodata_lbl_1_rodata_200_78) ;
 v.y = loc_110.x0;
 v.z = loc_110.y0;
 loc_68 = v;
@@ -1618,7 +1618,7 @@ if (!(t4->unk_7C & 0x1000000))
 fn_1_90E0_call_lbl_8006E0B4(-t4->unk_108, P32(fzgx_pool_rodata_lbl_1_rodata_230) , P32(fzgx_pool_rodata_lbl_1_rodata_230) );
 lbl_8006E1B0(&loc_68, &loc_BC);
 lbl_8006DC6C(&loc_134);
-trans90((V90 *)&loc_D4);
+trans90((fn_1_90E0_V90 *)&loc_D4);
 loc_68 = PVV(fzgx_pool_rodata_lbl_1_rodata_200_84) ;
 lbl_8006E1B0(&loc_68, &loc_74);
 if ((f32)(u32)arg0->unk_1F8 < P32(fzgx_pool_rodata_lbl_1_rodata_200_170) ) arg0->unk_1F4 -= P32(fzgx_pool_rodata_lbl_1_rodata_200_174) ;
@@ -1731,10 +1731,6 @@ u8 lbl_1_data_3A2C[0x1A4] = {
 /* fzgx:end fn_1_90E0 */
 
 /* fzgx:begin fn_1_A888 */
-
-
-
-
 struct Self {
     u8 pad_0[0x2];
     s16 id;
@@ -1822,7 +1818,7 @@ f32 fn_1_A888(void *arg0) {
     f32 cur;
     f64 scaled;
 
-    lbl_8006DAEC(self);
+    lbl_8006DAEC();
     ent = ((void *)fn_1_8627C(self->id));
     if (ent == 0) {
         return (ro_pool->c_30);
@@ -1887,7 +1883,7 @@ struct fn_1_AA54_Arg0 {
 
 void fn_1_AA54(void *arg0) {
     s16 temp_r28;
-    u8 temp_r31;
+    u16 temp_r31;
     u8 temp_r3;
 
     temp_r31 = fn_1_86678((*(s16 *)((u8 *)(arg0) + 2)));
@@ -1922,40 +1918,7 @@ block_7:
 }
 /* fzgx:end fn_1_AA54 */
 
-/* fzgx:begin fn_1_ABAC noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/camera.h"
-
-extern s8 fn_1_86634(s32 index);
-
-extern s8 fn_1_86634(s32 index);
-
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
-
-typedef struct {
-    u8 pad_0[2];
-    s16 unk_2;
-    u8 pad_4[0xA2];
-    s16 unk_A6;
-    s16 unk_A8;
-} ABACObject;
-typedef struct {
-    u8 pad_0[0x214];
-    u16 unk_214;
-} ABACState;
-
-extern ABACState *fn_1_86254(int);
-extern s32 fn_1_F2F34(void);
-extern s32 camera_get_entry_field_0xa4(u32);
-extern u16 fn_1_86678(int);
-extern void fn_1_715C(u8, s32);
-extern u32 fn_1_864E8(int);
-extern s32 fn_1_40BB4(void);
-extern u8 lbl_1_bss_CC0[152];
-
+/* fzgx:begin fn_1_ABAC */
 typedef union {
     u16 raw;
     struct {
@@ -1983,7 +1946,7 @@ void fn_1_ABAC(ABACObject *arg0) {
     s8 camera;
     struct { s32 value; } value;
 
-    state = fn_1_86254(arg0->unk_2);
+    state = (ABACState *)fn_1_86254(arg0->unk_2);
     if (fn_1_F2F34()) {
         controller = 0;
         camera = 0;
@@ -2033,21 +1996,12 @@ void fn_1_ABAC(ABACObject *arg0) {
 }
 /* fzgx:end fn_1_ABAC */
 
-/* fzgx:begin camera_get_position_delta noprologue */
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-extern void fn_1_862D4(u8 index, Vec3 *out);
-extern void fn_1_8658C(u8 index, Vec3 *out);
-
+/* fzgx:begin camera_get_position_delta */
 // Computes the displacement between two camera positions.
-void camera_get_position_delta(u32 index, Vec3 *out) {
+void camera_get_position_delta(u32 index, camera_get_position_delta_2_Vec3 *out) {
     u8 idx = index;
-    Vec3 first;
-    Vec3 second;
+    fn_1_8D08_Vec first;
+    camera_get_position_delta_Vec3 second;
 
     fn_1_862D4(idx, &first);
     fn_1_8658C(idx, &second);
@@ -2057,18 +2011,11 @@ void camera_get_position_delta(u32 index, Vec3 *out) {
 }
 /* fzgx:end camera_get_position_delta */
 
-/* fzgx:begin camera_reset_transition noprologue */
-typedef struct camera_reset_transition_Camera {
-    u8 pad_00[0xA4];
-    s16 unk_A4;
-} camera_reset_transition_Camera;
-
-extern void fn_1_AEB8(camera_reset_transition_Camera *);
-
+/* fzgx:begin camera_reset_transition */
 // Resets the camera transition state before refreshing the camera.
 void camera_reset_transition(camera_reset_transition_Camera *camera) {
     camera->unk_A4 = 0;
-    fn_1_AEB8(camera);
+    fn_1_AEB8((fn_1_AEB8_Camera *)camera);
 }
 /* fzgx:end camera_reset_transition */
 
@@ -2158,19 +2105,7 @@ camera->unk_1FA = config.count;
 }
 /* fzgx:end fn_1_AEB8 */
 
-/* fzgx:begin fn_1_AFC8 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/camera.h"
-
-extern s8 fn_1_86634(s32 index);
-
-extern s8 fn_1_86634(s32 index);
-
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
-
+/* fzgx:begin fn_1_AFC8 */
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
@@ -2290,14 +2225,8 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime21(void) {
 }
 #pragma section code_type ".text"
 
-#include "dolphin/hw_regs.h"
-
 /* the TU's .rodata pool from lbl_1_rodata_200 in retail bytes, with this function's literals primed at their
  * retail offsets, so MWCC addresses them off one pool base */
-
-typedef struct {
-    f32 x, y, z;
-} CamVec;
 
 typedef struct {
     u32 unk_0;
@@ -2315,38 +2244,6 @@ typedef struct {
     CamKey unk_2C;
     s16 unk_50;
 } CamPreset;
-
-/* one 0x1FC-byte game_camera_entries record (camera.h) */
-typedef struct {
-    u8 pad_0[0x2];
-    s16 unk_2;
-    u8 pad_4[0x4];
-    f32 unk_8;
-    u8 pad_C[0x4];
-    CamVec unk_10;
-    u8 pad_1C[0xC];
-    CamVec unk_28;
-    f32 unk_34[3][4];
-    u8 pad_64[0x14];
-    s16 unk_78;
-    u8 pad_7A[0x12];
-    CamVec unk_8C;
-    CamVec unk_98;
-    s16 unk_A4;
-    u8 pad_A6[0x14A];
-    f32 unk_1F0;
-    f32 unk_1F4;
-    u8 pad_1F8[0x2];
-    s16 unk_1FA;
-} Camera;
-
-extern void fn_1_862D4(s16 index, CamVec *out);
-extern void fn_1_863E4(s16 index, f32 (*out)[4]);
-extern void fn_80008DB4(f32 (*a)[4], f32 (*b)[4], f32 (*out)[4], f32 t);
-extern void lbl_8006DC6C(f32 (*m)[4]);
-extern void lbl_8006E1B0(CamVec *in, CamVec *out);
-extern void lbl_8006D5A4(CamVec *a, CamVec *b, CamVec *out, f32 t);
-
 
 /* While cam->unk_78 (counted down by camera_update_transition) is positive, blends the camera toward the current
  * transition preset (lbl_1_data_3BD0 entry cam->unk_A4 in game mode 14, else lbl_1_data_3A2C): mode 0 from unk_8
@@ -2410,9 +2307,9 @@ void fn_1_AFC8(Camera *cam) {
             cam->unk_1FA += (s32)(preset->unk_4 * (to.unk_20 - cam->unk_1FA));
             break;
         }
-        fn_1_862D4(cam->unk_2, &pos);
+        fn_1_862D4(cam->unk_2, (fn_1_8D08_Vec *)&pos);
         fn_1_863E4(cam->unk_2, mtx);
-        fn_80008DB4(cam->unk_34, mtx, cam->unk_34, 0.1f);
+        fn_80008DB4(cam->unk_34, 0.1f, mtx, cam->unk_34);
         lbl_8006DC6C(cam->unk_34);
         /* mtxA's translation column in the locked cache */
         x = *(volatile f32 *)&pos.x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
@@ -2427,34 +2324,7 @@ void fn_1_AFC8(Camera *cam) {
 }
 /* fzgx:end fn_1_AFC8 */
 
-/* fzgx:begin camera_get_target_orientation noprologue */
-typedef struct Transform {
-    u8 pad_08[0x8];
-    f32 unk_08;
-    u8 pad_0c[0xc];
-    f32 unk_18;
-    u8 pad_1c[0xc];
-    f32 unk_28;
-    u8 pad_2c[0x24];
-    u8 unk_50[0x2c];
-    u32 unk_7C;
-} Transform;
-
-typedef struct CameraStateLocal {
-    u8 pad_d4[0xd4];
-    f32 unk_D4;
-    f32 unk_D8;
-    f32 unk_DC;
-} CameraStateLocal;
-
-typedef struct camera_get_target_orientation_CameraObject {
-    u8 pad_49c[0x49c];
-    Transform *unk_49C;
-} camera_get_target_orientation_CameraObject;
-
-extern Transform *lbl_801A6D00;
-extern CameraStateLocal *lbl_801A66CC;
-
+/* fzgx:begin camera_get_target_orientation */
 // Updates the camera orientation from the active target transform.
 f32 camera_get_target_orientation(camera_get_target_orientation_CameraObject *camera) {
     Transform *target = camera->unk_49C;
@@ -2473,45 +2343,9 @@ f32 camera_get_target_orientation(camera_get_target_orientation_CameraObject *ca
 }
 /* fzgx:end camera_get_target_orientation */
 
-/* fzgx:begin fn_1_B4D4 noprologue */
-#include "psvec.h"
-
-
-typedef struct LiveCameraVec {
-    f32 values[3];
-} LiveCameraVec;
-
-typedef struct LiveCamera_fn_1_B4D4 {
-    u8 pad_00[0x10];
-    LiveCameraVec position;
-    u8 pad_1C[0xC];
-    LiveCameraVec position2;
-    u8 pad_34[0x74];
-    s16 unk_A8;
-    u8 pad_AA[0x62];
-    s32 unk_10C;
-    s32 timer;
-    LiveCameraVec saved;
-    LiveCameraVec offset;
-    LiveCameraVec velocity;
-    LiveCameraVec saved2;
-    LiveCameraVec offset2;
-    LiveCameraVec velocity2;
-} LiveCamera_fn_1_B4D4;
-
-typedef struct LiveCameraPool {
-    u8 pad_0[0x1E8];
-    f64 damping;
-    f64 scale;
-    f64 scale2;
-} LiveCameraPool;
-
-extern const LiveCameraPool lbl_1_rodata_200;
-extern u32 lbl_1_bss_F5C;
-extern void fn_1_8840(void);
-
+/* fzgx:begin fn_1_B4D4 */
 void fn_1_B4D4(LiveCamera_fn_1_B4D4 *camera) {
-    const LiveCameraPool *pool = &lbl_1_rodata_200;
+    const LiveCameraPool *pool = (const LiveCameraPool *)lbl_1_rodata_200;
     f64 damping;
     f64 scale;
     f64 scale2;
