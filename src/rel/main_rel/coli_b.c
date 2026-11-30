@@ -4768,8 +4768,8 @@ void fn_1_22F90(u8 *arg0, int arg1) {
         fn_1_235C8((void *)(*(Sig_fn_1_235C8_Fn_1_235C8 **)(p2 + 0x488)));
       }
     }
-    fn_1_23610((void *)*(u32 *)(arg0+1176));
-    fn_1_23640((void *)((Sig_fn_1_23640_Fn_1_23640 *)*(u32 *)(arg0+1180)),arg1);
+    fn_1_23610((void *)*(uptr *)(arg0+1176));
+    fn_1_23640((void *)((Sig_fn_1_23640_Fn_1_23640 *)*(uptr *)(arg0+1180)),arg1);
 }
 /* fzgx:end fn_1_22F90 */
 

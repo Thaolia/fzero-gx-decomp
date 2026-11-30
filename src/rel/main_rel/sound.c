@@ -5107,17 +5107,17 @@ void fn_1_A59AC(void) {
     u8 *sound = (u8 *)&lbl_1_bss_6EA98;
 
     if (*(u32 *)(sound + 0x38) != 0) {
-        if (*(u32 *)(*(u32 *)(sound + 0x38)) != 0 &&
-            fn_8004C658( (ADXTHandle *)(u32)(*(u32 *)(*(u32 *)(sound + 0x38)))) == 3 &&
-            fn_8004BBCC( (ADXTHandle *)(u32)(*(u32 *)(*(u32 *)(sound + 0x38)))) != 0) {
-            ADXT_Pause( (ADXTHandle *)(u32)(*(u32 *)(*(u32 *)(sound + 0x38))), 0);
+        if (*(u32 *)(*(uptr *)(sound + 0x38)) != 0 &&
+            fn_8004C658( (ADXTHandle *)(u32)(*(uptr *)(*(uptr *)(sound + 0x38)))) == 3 &&
+            fn_8004BBCC( (ADXTHandle *)(u32)(*(uptr *)(*(uptr *)(sound + 0x38)))) != 0) {
+            ADXT_Pause( (ADXTHandle *)(u32)(*(uptr *)(*(uptr *)(sound + 0x38))), 0);
         }
 
         if (fn_1_3FC38() == 0 || *(sound + 0x749) == 0) {
-            if (*(u32 *)(*(u32 *)(sound + 0x38) + 4) != 0 &&
-                fn_8004C658( (ADXTHandle *)(u32)(*(u32 *)(*(u32 *)(sound + 0x38) + 4))) == 3 &&
-                fn_8004BBCC( (ADXTHandle *)(u32)(*(u32 *)(*(u32 *)(sound + 0x38) + 4))) != 0) {
-                ADXT_Pause( (ADXTHandle *)(u32)(*(u32 *)(*(u32 *)(sound + 0x38) + 4)), 0);
+            if (*(u32 *)(*(uptr *)(sound + 0x38) + 4) != 0 &&
+                fn_8004C658( (ADXTHandle *)(u32)(*(uptr *)(*(uptr *)(sound + 0x38) + 4))) == 3 &&
+                fn_8004BBCC( (ADXTHandle *)(u32)(*(uptr *)(*(uptr *)(sound + 0x38) + 4))) != 0) {
+                ADXT_Pause( (ADXTHandle *)(u32)(*(uptr *)(*(uptr *)(sound + 0x38) + 4)), 0);
             }
         }
 

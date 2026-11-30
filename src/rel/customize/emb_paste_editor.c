@@ -2367,7 +2367,7 @@ void fn_3_12910(void) {
     t = (struct fn_3_12910_tbl_ent *)(((u8 *)&lbl_3_data_3234));
     p = (struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8);
     idx = __cntlzw(p->unk_C);
-    ((void (*)(void))(*(u32 *)((((u8 *)&lbl_3_data_3234)) + idx * 12 + 8)))();
+    ((void (*)(void))(*(uptr *)((((u8 *)&lbl_3_data_3234)) + idx * 12 + 8)))();
 
     f = p->unk_C;
     if (!(f & 0x80000000)) {

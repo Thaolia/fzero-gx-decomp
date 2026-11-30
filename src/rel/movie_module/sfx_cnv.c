@@ -748,7 +748,7 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
         }
         if (var_r0 == 1) {
             (*(s32 *)((u8 *)(arg0) + 52)) = 0x16;
-            fn_12_3D968( (void*)((u32)(*(u32 *)((u8 *)(arg0) + 56))));
+            fn_12_3D968( (void*)((u32)(*(uptr *)((u8 *)(arg0) + 56))));
         }
         fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
         return;
@@ -765,7 +765,7 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
         }
         if (var_r0_2 == 1) {
             (*(s32 *)((u8 *)(arg0) + 52)) = 0x15;
-            fn_12_3D740( (void*)((u32)(*(u32 *)((u8 *)(arg0) + 56))));
+            fn_12_3D740( (void*)((u32)(*(uptr *)((u8 *)(arg0) + 56))));
         }
         fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
         return;
@@ -1065,7 +1065,7 @@ case 257:
     } else {
     loc_B0[3] = *(u32 *)((u8 *)arg0 + 8);
     }
-    fn_12_3D73C(loc_38, loc_B0, (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_38, loc_B0, (void *)*(uptr *)((u8 *)arg0 + 56));
     break;
     case 4097:
     v1 = *(u32 *)((u8 *)arg0 + 52);
@@ -1116,7 +1116,7 @@ case 257:
     } else {
     loc_98[3] = *(u32 *)((u8 *)arg0 + 8);
     }
-    fn_12_3D73C(loc_2C, loc_98, (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_2C, loc_98, (void *)*(uptr *)((u8 *)arg0 + 56));
     break;
     case 49:
     v12 = *(u32 *)((u8 *)arg0 + 52);
@@ -1134,7 +1134,7 @@ case 257:
     if (v13 == 1) {
     *(u32 *)((u8 *)arg0 + 52) = 2;
     v1 = *(u32 *)((u8 *)arg0 + 44);
-    fn_12_3508((void *)v1, *(s32 *)((u8 *)arg1 + 76), (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_3508((void *)v1, *(s32 *)((u8 *)arg1 + 76), (void *)*(uptr *)((u8 *)arg0 + 56));
     }
     loc_20[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
     v1 = arg1->field44;
@@ -1172,7 +1172,7 @@ case 257:
     } else {
     loc_80[3] = *(u32 *)((u8 *)arg0 + 8);
     }
-    fn_12_3D73C(loc_20, loc_80, (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_20, loc_80, (void *)*(uptr *)((u8 *)arg0 + 56));
     break;
     case 65:
     v1 = *(u32 *)((u8 *)arg0 + 52);
@@ -1185,7 +1185,7 @@ case 257:
     if (v0 == 1) {
     *(u32 *)((u8 *)arg0 + 52) = 3;
     v1 = *(u32 *)((u8 *)arg0 + 44);
-    fn_12_34E4((void *)v1, (void *)*(u32 *)((u8 *)arg1 + 76), (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_34E4((void *)v1, (void *)*(uptr *)((u8 *)arg1 + 76), (void *)*(uptr *)((u8 *)arg0 + 56));
     }
     loc_14[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
     v1 = arg1->field44;
@@ -1223,7 +1223,7 @@ case 257:
     } else {
     loc_68[3] = *(u32 *)((u8 *)arg0 + 8);
     }
-    fn_12_3D73C(loc_14, loc_68, (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_14, loc_68, (void *)*(uptr *)((u8 *)arg0 + 56));
     break;
     case 33:
     v1 = *(u32 *)((u8 *)arg0 + 52);
@@ -1264,7 +1264,7 @@ case 257:
     } else {
     loc_50[3] = *(u32 *)((u8 *)arg0 + 8);
     }
-    fn_12_3D734(loc_8, loc_50, (void *)*(u32 *)((u8 *)arg0 + 56));
+    fn_12_3D734(loc_8, loc_50, (void *)*(uptr *)((u8 *)arg0 + 56));
     break;
     default:
     case 241:

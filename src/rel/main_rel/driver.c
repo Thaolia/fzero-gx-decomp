@@ -1011,7 +1011,7 @@ void fn_1_A7968(void) {
     offset = 0;
     index = 0;
     do {
-        fn_1_A7E60(41, index, (FnA7E60Object *)(*(s32 *)((u8 *)*table + offset)), -1, (0));
+        fn_1_A7E60(41, index, (FnA7E60Object *)(*(sptr *)((u8 *)*table + offset)), -1, (0));
         index++;
         offset += 4;
     } while (index < 44);

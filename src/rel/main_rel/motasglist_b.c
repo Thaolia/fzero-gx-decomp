@@ -512,7 +512,7 @@ void fn_1_4270C(void *arg0, struct fn_1_4270C_Arg1 *arg1, u32 arg2) {
     u16 v27;
     uptr v32;
     uptr v33;
-    v5 = *(u32 *)((((*(u32 *)((u8 *)arg0 + 36)) + (8)) + (((arg2 & 0xFFFF) << 2))));
+    v5 = *(u32 *)((((*(uptr *)((u8 *)arg0 + 36)) + (8)) + (((arg2 & 0xFFFF) << 2))));
     *(f32 *)((u8 *)arg0 + 40) = lbl_1_rodata_F54;
     *(f32 *)((u8 *)arg0 + 44) = lbl_1_rodata_F54;
     *(u16 *)((u8 *)arg0 + 2) &= 778;
@@ -558,17 +558,17 @@ for (fzgx_loop_v8_2766 = 3; ((0) != fzgx_loop_v8_2766); fzgx_loop_v8_2766--) {
                 v12 = v12 + 4;
                 v13 = *(u16 *)(v5);
                 v5 += 2;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] = v13;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers0[v10] = v12;
-                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] << 4;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts0[v9] = v13;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].pointers0[v10] = v12;
+                v5 += ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts0[v9] << 4;
                 v5 += 2;
             } else {
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] = 0;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers0[v10] = 0;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts0[v9] = 0;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].pointers0[v10] = 0;
             }
             v11 = ((0x7FFF) & ((v11 >> 1)));
             v10++;
-            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors0[v9] = 0;
+            ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].cursors0[v9] = 0;
             v9++;
         }
     v8 = fzgx_loop_v8_2766;
@@ -583,17 +583,17 @@ for (fzgx_loop_v15_3672 = 3; ((0) != fzgx_loop_v15_3672); fzgx_loop_v15_3672--) 
                 v19 = v5 + 4;
                 v20 = *(u16 *)(v5);
                 v5 += 2;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] = v20;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers1[v16] = v19;
-                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] << 4;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts1[v17] = v20;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].pointers1[v16] = v19;
+                v5 += ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts1[v17] << 4;
                 v5 += 2;
             } else {
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] = 0;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers1[v16] = 0;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts1[v17] = 0;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].pointers1[v16] = 0;
             }
             v18 = ((0x7FFF) & ((v18 >> 1)));
             v16++;
-            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors1[v17] = 0;
+            ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].cursors1[v17] = 0;
             v17++;
         }
     v15 = fzgx_loop_v15_3672;
@@ -607,17 +607,17 @@ for (fzgx_loop_v22_4540 = 3; fzgx_loop_v22_4540 != 0; fzgx_loop_v22_4540--) {
                 v26 = v5 + 4;
                 v27 = *(u16 *)(v5);
                 v5 += 2;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] = v27;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers2[v23] = v26;
-                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] << 4;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts2[v24] = v27;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].pointers2[v23] = v26;
+                v5 += ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts2[v24] << 4;
                 v5 += 2;
             } else {
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] = 0;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers2[v23] = 0;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].counts2[v24] = 0;
+                ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].pointers2[v23] = 0;
             }
             v18 = (v18 >> 1) & 0x7FFF;
             v23++;
-            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors2[v24] = 0;
+            ((Fn14270CEntry *)*(uptr *)((u8 *)arg0 + 8))[v6].cursors2[v24] = 0;
             v24++;
         }
     v22 = fzgx_loop_v22_4540;

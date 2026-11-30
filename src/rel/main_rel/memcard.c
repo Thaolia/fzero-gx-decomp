@@ -9276,7 +9276,7 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
                             *(u32 *)(rec + 0x2c) = 0;
                         }
                         *(u32 *)(rec + 0x2c) = fn_1_4630((void *)lbl_801A6410, 0x0a, "memcard.c", 0x19b1);
-                        fn_80008BA8((void *)(*(u32 *)(rec + 0x2c)), (void *)&hdr10, 0x0a);
+                        fn_80008BA8((void *)(*(uptr *)(rec + 0x2c)), (void *)&hdr10, 0x0a);
                     } else if (rec[1] == 5) {
                         if (*(u32 *)(rec + 0x2c) != 0) {
                             fn_1_F4810(dc + 0x2060, &out.m0, &out.m5, &out.m2, &out.m3,
@@ -9297,10 +9297,10 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
                             *(u32 *)(rec + 0x2c) = 0;
                         }
                         *(u32 *)(rec + 0x2c) = fn_1_4630((void *)lbl_801A6410, 8, "memcard.c", 0x19d1);
-                        fn_80008BA8((void *)(*(u32 *)(rec + 0x2c)), (void *)&buf8, 8);
+                        fn_80008BA8((void *)(*(uptr *)(rec + 0x2c)), (void *)&buf8, 8);
                     }
                 } else {
-                    fn_80008BA8((void *)(*(u32 *)(rec + 0x2c)), (void *)((uptr)(dc + 0x2060)), ctx->unk_24->unk_B8);
+                    fn_80008BA8((void *)(*(uptr *)(rec + 0x2c)), (void *)((uptr)(dc + 0x2060)), ctx->unk_24->unk_B8);
                     if (ctx->unk_24->unk_DC != 0) {
                         fn_1_46B4(lbl_801A6410, (uptr)ctx->unk_24->unk_DC, "memcard.c", 0x19d9);
                         ctx->unk_24->unk_DC = 0;
@@ -9469,7 +9469,7 @@ void fn_1_B3900(u8 *arg0) {
                 lbl_1_bss_718B1 = 1;
             }
             }
-        } else if (((((Obj_1_bss_9F8 *)(uptr)&lbl_1_bss_9F8)->unk_8 >> 10) & 1) && (*(u32 *)((state = (u8 *)*(u32 *)(arg0 + 0x24)) + 8) & 0x400)) {
+        } else if (((((Obj_1_bss_9F8 *)(uptr)&lbl_1_bss_9F8)->unk_8 >> 10) & 1) && (*(u32 *)((state = (u8 *)*(uptr *)(arg0 + 0x24)) + 8) & 0x400)) {
             arg0[3] = 5;
             *(u32 *)(*(u8 **)(arg0 + 0x24) + 8) &= ~0x400;
             *(u32 *)(*(u8 **)(arg0 + 0x24) + 8) |= 0x200;
@@ -10317,7 +10317,7 @@ void fn_1_B4AC0(void) {
     v22 = v20->unk_3;
     v20->unk_4 = v22;
     v20->unk_3 = 255;
-    t12 = ((fn_1_B4AC0_Fn1)*(u32 *)(v27 + (v20->unk_4 << 2)))(v26);
+    t12 = ((fn_1_B4AC0_Fn1)*(uptr *)(v27 + (v20->unk_4 << 2)))(v26);
     v26 = t12;
     }
     v30 = v20->unk_4;

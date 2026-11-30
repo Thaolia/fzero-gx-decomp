@@ -299,7 +299,7 @@ void OSInit(void) {
         BI2DebugFlag = 0;
         BootInfo_801A6748 = (OSBootInfo *)(0x8000 << 16);
         __DVDLongFileNameFlag = (u32)0;
-        DebugInfo = (BI2Debug *)*((u32 *)FZGX_ADDR___OSBI2Pointer);
+        DebugInfo = (BI2Debug *)*((uptr *)FZGX_ADDR___OSBI2Pointer);
         if (DebugInfo != ((void *)0)) {
             BI2DebugFlag = &DebugInfo->debugFlag;
             __PADSpec = (u32)DebugInfo->padSpec;

@@ -125,11 +125,11 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  for(i=0;i<*(u32 *)dst;i++) {
   u32 flags;
   u8 *data;
-  entry=(Tex_1_47AD4_Entry *)(*(u32 *)(dst+4)+i*0x10);
+  entry=(Tex_1_47AD4_Entry *)(*(uptr *)(dst+4)+i*0x10);
   flags=entry->unk_0;
   data=(u8 *)hdr+entry->unk_4;
   if((flags&0x100)==0 && entry->unk_8!=0 && entry->unk_A!=0)
-   GXInitTexObj((GXTexObj *)(*(u32 *)(dst+0xC)+i*0x20),data,entry->unk_8,entry->unk_A,(GXTexFmt)(flags&0x1F),GX_CLAMP,GX_CLAMP,0);
+   GXInitTexObj((GXTexObj *)(*(uptr *)(dst+0xC)+i*0x20),data,entry->unk_8,entry->unk_A,(GXTexFmt)(flags&0x1F),GX_CLAMP,GX_CLAMP,0);
  }
  GXInvalidateTexAll();
  arg0->unk_24=arg1;

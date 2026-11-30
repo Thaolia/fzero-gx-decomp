@@ -525,7 +525,7 @@ s32 fn_800546A0(struct fn_800546A0_Object *arg0) {
         }
         return 3;
     } else if (*(u32 *)((u8 *)arg0->vtable + 44) != 0) {
-        result = ((fn_800546A0_Fn1)*(u32 *)((u8 *)arg0->vtable + 44))(arg0->value);
+        result = ((fn_800546A0_Fn1)*(uptr *)((u8 *)arg0->vtable + 44))(arg0->value);
     } else if (cvfs_errfn != 0) {
         ((fn_800546A0_Fn0)cvfs_errfn)(((uptr)cvfs_errobj), (uptr)&lbl_80091C64, 0);
     }
@@ -555,8 +555,8 @@ void fn_800547C8(uptr arg0) {
             ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C80, 0);
         }
     } else {
-        if (*(u32 *)((u8 *)*(u32 *)(arg0) + 40) != 0) {
-            ((fn_800547C8_Fn1)*(u32 *)((u8 *)*(u32 *)(arg0) + 40))(*(u32 *)(arg0 + 4));
+        if (*(u32 *)((u8 *)*(uptr *)(arg0) + 40) != 0) {
+            ((fn_800547C8_Fn1)*(uptr *)((u8 *)*(uptr *)(arg0) + 40))(*(u32 *)(arg0 + 4));
         } else {
             if (((uptr)cvfs_errfn) != 0) {
                 ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C9C, 0);

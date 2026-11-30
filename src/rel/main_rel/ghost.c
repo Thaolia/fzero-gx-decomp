@@ -4807,7 +4807,7 @@ void fn_1_EE530(void) {
  } else {v12=lbl_1_rodata_6BD0; fn_1_5621C(v12,v12,lbl_1_rodata_6C18,v12);}
  v11=*(u32 *)v7;
  if(v11) {
- fn_1_14E5E4((void *)v11,*(s16 *)((u8 *)*(u32 *)v8+954),lbl_1_rodata_6D00);
+ fn_1_14E5E4((void *)v11,*(s16 *)((u8 *)*(uptr *)v8+954),lbl_1_rodata_6D00);
  } else {
  v11=*(u32 *)v8;
  if(v11) {

@@ -578,7 +578,7 @@ void fn_8_784(uptr arg0) {
     lbl_8_bss_22C.unk_0 = -1;
     fn_1_5370(1, 0);
     *(u32 *)((u8 *)arg0 + 0) = ((*(u32 *)((u8 *)arg0 + 0) | 0x8200000) | 33033);
-    fn_1_A1588( (void *)(*(u32 *)(lbl_1_bss_6EAD0.unk_0)), 1);
+    fn_1_A1588( (void *)(*(uptr *)(lbl_1_bss_6EAD0.unk_0)), 1);
 }
 #undef steps
 /* fzgx:end fn_8_784 */

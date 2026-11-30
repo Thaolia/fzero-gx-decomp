@@ -520,7 +520,7 @@ void fn_1_BFA0(void) {
         fn_80072558();
         fn_1_55FF0(fn_1_BFA0_lbl_1_bss_1040);
         if (lbl_801A6CE0 & 1) {
-            fn_1_55210( (void *)(u32)(*(u32 *)(*(u32 *)(lbl_1_bss_38454 + 8) + 0x20)));
+            fn_1_55210( (void *)(u32)(*(uptr *)(*(uptr *)(lbl_1_bss_38454 + 8) + 0x20)));
         }
     }
 }

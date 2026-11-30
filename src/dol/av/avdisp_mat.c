@@ -1266,7 +1266,7 @@ u32 fn_80077BD4(uptr arg0, u32 arg1, u32 arg2) {
     i = 0;
     off = 0;
     while (i < *(u32 *)(arg0)) {
-        entry = *(u32 *)(*(u32 *)(arg0 + 8) + off);
+        entry = *(u32 *)(*(uptr *)(arg0 + 8) + off);
         if (entry != 0) {
             total += fn_80077BD4_entry(entry);
         }

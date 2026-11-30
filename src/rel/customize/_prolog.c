@@ -5047,7 +5047,7 @@ void fn_3_61B8(void) {
     (*(struct fn_3_61B8_fn_3_61B8_lbl_3_bss_243A8 *)&lbl_3_bss_243A8).unk_0 = 0;
     (*(struct fn_3_61B8_fn_3_61B8_lbl_3_bss_120 *)&lbl_3_bss_120).unk_0 = -1;
     fn_1_47F74(163);
-    fn_1_A176C((void *)(*(u32 *)((*(struct fn_3_61B8_fn_3_61B8_lbl_1_bss_6EAD0 *)&lbl_1_bss_6EAD0).unk_0)), 15);
+    fn_1_A176C((void *)(*(uptr *)((*(struct fn_3_61B8_fn_3_61B8_lbl_1_bss_6EAD0 *)&lbl_1_bss_6EAD0).unk_0)), 15);
     fn_1_15BB34((u8 *)p_lbl_3_data_0 + 4444);
 }
 /* fzgx:end fn_3_61B8 */

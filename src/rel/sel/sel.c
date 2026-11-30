@@ -3249,7 +3249,7 @@ void fn_10_12D8(void) {
         if (*(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) == 0) {
             *(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) = fn_8004CD70(2, ((u8 *)lbl_1_bss_6EAD0) + 0x4A258, 0x25124);
         }
-        fn_1_A176C( (void *)(*(u32 *)(lbl_1_bss_6EAD0)), 45);
+        fn_1_A176C( (void *)(*(uptr *)(lbl_1_bss_6EAD0)), 45);
     }
     state = (struct State *)&(*((struct State *)&lbl_1_bss_8B3A0));
     flags = state->flags;
@@ -6559,7 +6559,7 @@ void fn_10_8800(void) {
         fn_1_426C(lbl_10_bss_51740);
         lbl_10_bss_51740 = -1;
     }
-    fn_1_A176C( (void *)(*((u32 *)lbl_1_bss_6EAD0)), 0x2d);
+    fn_1_A176C( (void *)(*((uptr *)lbl_1_bss_6EAD0)), 0x2d);
 }
 /* fzgx:end fn_10_8800 */
 

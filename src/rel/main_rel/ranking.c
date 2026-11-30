@@ -76,14 +76,14 @@ s32 fn_1_1555B0(s32 value) {
     table = (uptr)&lbl_1_bss_7F0C0 + (index_1 + index_0 * 6) * 0x180;
 
     for (i = 0; i < 10; i++) {
-        fn_80008BA8((void *)(*(u32 *)state + i * 0x38), (void *)(table + i * 0x20 + 0xf8), 0x20);
+        fn_80008BA8((void *)(*(uptr *)state + i * 0x38), (void *)(table + i * 0x20 + 0xf8), 0x20);
     }
 
     fn_80008BEC((void *)(state + 0x48), 0, 0x230);
     dst = (u8 *)state + 0x48;
 
     for (j = 0; j < 10; j++, dst += 0x38) {
-        fn_80008BA8(dst, (void *)(*(u32 *)state + j * 0x38), 0x38);
+        fn_80008BA8(dst, (void *)(*(uptr *)state + j * 0x38), 0x38);
     }
 
     return 1;

@@ -1601,13 +1601,13 @@ memset(buf, 0, 3);
 switch ((*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_F) {
 case 0:
 default:
-var_r4 = (u8 *)(*(u32 *)(base + 4) + *(u16 *)base * 2);
+var_r4 = (u8 *)(*(uptr *)(base + 4) + *(u16 *)base * 2);
 break;
 case 1:
-var_r4 = (u8 *)(*(u32 *)(base + 8) + *(u16 *)base * 2);
+var_r4 = (u8 *)(*(uptr *)(base + 8) + *(u16 *)base * 2);
 break;
 case 2:
-var_r4 = (u8 *)(*(u32 *)(base + 12) + *(u16 *)base * 2);
+var_r4 = (u8 *)(*(uptr *)(base + 12) + *(u16 *)base * 2);
 break;
 }
 strncpy((char *)buf, (const char *)var_r4, 2);
@@ -1639,7 +1639,7 @@ fn_1_4955C((0.5f), (0.5f));
 fn_1_49590((0.300000012f));
 fn_1_495B0(0x80000000U);
 }
-fn_1_4A0D8((const char *)(*(u32 *)(base + 16)));
+fn_1_4A0D8((const char *)(*(uptr *)(base + 16)));
 fn_1_133DBC((void *)1);
 }
 }

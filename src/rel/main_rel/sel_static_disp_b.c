@@ -1971,7 +1971,7 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
  fn_1_4AE0C("NAME:");
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+32));
  v8=t3<<2;
- fn_1_4A0D8((char *)*(u32 *)((u8 *)&lbl_1_data_212A8.unk_0+v8));
+ fn_1_4A0D8((char *)*(uptr *)((u8 *)&lbl_1_data_212A8.unk_0+v8));
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+54));
  fn_1_4AE0C("MACHINE");
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+70));

@@ -1345,7 +1345,7 @@ zero_done:
             if (*(s32 *)(slot + 0x1150) == 0 &&
                 (*(s32 *)(slot + 0x1160) != 0 || *(s32 *)(slot + 0x1164) != 0)) {
                 zero = 0;
-            } else if (arg1 + arg2_local == (const u8 *)(*(u32 *)(slot + 0x1158) + *(u32 *)(slot + 0x115c))) {
+            } else if (arg1 + arg2_local == (const u8 *)(*(uptr *)(slot + 0x1158) + *(u32 *)(slot + 0x115c))) {
                 zero = 1;
             } else zero = 0;
             if (zero) count += arg2_local;

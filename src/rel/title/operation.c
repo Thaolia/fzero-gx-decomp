@@ -7635,9 +7635,9 @@ v0 = (*(struct fn_8_CC4C_lbl_801A66B4 *)&lbl_801A66B4).unk_0;
 if ((s32)v0 != 5 || (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10 != 0) {
 if ((s32)v0 == 5 || (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14 != 0) {
 if ((s32)v0 == 5) {
-v2 = *(u32 *)((u8 *)*(u32 *)((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10 + 8) + 8);
+v2 = *(u32 *)((u8 *)*(uptr *)((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10 + 8) + 8);
 } else {
-v2 = *(u32 *)((u8 *)*(u32 *)((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14 + 8) + 8);
+v2 = *(u32 *)((u8 *)*(uptr *)((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14 + 8) + 8);
 }
 fn_1_56000(1,7,1);
 v1 = lbl_8006D21C(4096);

@@ -181,7 +181,7 @@ u32 fn_80020A28(AXVPBNode *arg0) {
         return v3;
     }
     v4 = *(u32 *)((u8 *)arg0 + 4);
-    arg0 = (AXVPBNode *)*(u32 *)(arg0);
+    arg0 = (AXVPBNode *)*(uptr *)(arg0);
     *(u32 *)((u8 *)v4 + 0) = (uptr)arg0;
     *(u32 *)((u8 *)arg0 + 4) = v4;
     return (uptr)arg0;

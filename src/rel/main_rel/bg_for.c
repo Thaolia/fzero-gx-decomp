@@ -466,9 +466,9 @@ void fn_1_DCFA4(uptr arg0) {
     if (*(u32 *)(arg0+324) != 0) {
         flags = *(u64 *)(arg0 + 312);
         if ((flags & 0x20000000ULL) != 0) {
-            fn_80008BA8(&loc_74, (void *)(*(u32 *)(arg0+324) + 84), 12);
+            fn_80008BA8(&loc_74, (void *)(*(uptr *)(arg0+324) + 84), 12);
         } else if ((flags & 0x80000000ULL) != 0) {
-            fn_80008BA8(&loc_74, (void *)(*(u32 *)(arg0+324) + 124), 12);
+            fn_80008BA8(&loc_74, (void *)(*(uptr *)(arg0+324) + 124), 12);
         } else {
             return;
         }
@@ -756,7 +756,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
         }
     } else {
         FLAGS |= 0x400000000ULL;
-        if (fn_1_54F5C((u8 *)*(u32 *)arg0 + 8, *(f32 *)(*(u32 *)arg0 + 0x14), MAX(MAX(F(0xF4), F(0xF8)), F(0xFC))) != 0) {
+        if (fn_1_54F5C((u8 *)*(uptr *)arg0 + 8, *(f32 *)(*(uptr *)arg0 + 0x14), MAX(MAX(F(0xF4), F(0xF8)), F(0xFC))) != 0) {
             if (fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0) != 0.0f) {
                 FLAGS &= ~0x400000000ULL;
                 fn_80072558();

@@ -6818,7 +6818,7 @@ void fn_10_13ECC(void) {
                     *(u32 *)loc_8 = *(u32 *)loc_10;
                     fn_1_49514((u32 *)loc_8);
                 }
-                fn_1_4AE0C((const char *)*(u32 *)((u8 *)&lbl_10_data_2CDC +
+                fn_1_4AE0C((const char *)*(uptr *)((u8 *)&lbl_10_data_2CDC +
                     (s16)v76 * 24 + (*(struct fn_10_13ECC_lbl_801A66B4 *)&lbl_801A66B4).unk_0 * 4));
             }
 

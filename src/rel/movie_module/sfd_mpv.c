@@ -1271,13 +1271,13 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg
         }
     }
 
-    copy_dst = (void *)(((u8 *)*(u32 *)((u8 *)arg3 + 0) + 40));
+    copy_dst = (void *)(((u8 *)*(uptr *)((u8 *)arg3 + 0) + 40));
     *(struct fn_12_27224_Copy80 *)copy_dst = *(struct fn_12_27224_Copy80 *)arg1;
 
     if (*(s32 *)((u8 *)(uptr)arg0 + 56) == 3) {
         if ((s32)*(u32 *)((u8 *)arg1 + 24) == 1 || (s32)*(u32 *)((u8 *)arg1 + 24) == 2) {
             if (*(u32 *)((u8 *)list_bits + 304) == 0) {
-                fn_12_2AAD4((struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *)*(u32 *)((u8 *)list_bits + 296));
+                fn_12_2AAD4((struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *)*(uptr *)((u8 *)list_bits + 296));
                 *(u32 *)((u8 *)list_bits + 296) = *(u32 *)((u8 *)list_bits + 300);
                 *(u32 *)((u8 *)list_bits + 300) = *(u32 *)((u8 *)arg3 + 0);
             }
@@ -1297,13 +1297,13 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg
         *(s16 *)((u8 *)arg2 + 12) = h_align32;
         h_align16 = h_tiles << 4;
         offset_cur = (h_align16 * w_align32);
-        *(u32 *)(((8) + ((u8 *)arg2))) = *(u32 *)((u8 *)*(u32 *)((u8 *)list_bits + 296) + 4);
+        *(u32 *)(((8) + ((u8 *)arg2))) = *(u32 *)((u8 *)*(uptr *)((u8 *)list_bits + 296) + 4);
         *(u32 *)((u8 *)arg2 + 0) = (*(u32 *)(((8) + ((u8 *)arg2))) + offset_cur);
         offset_half = fn_12_27224_operand(h_align32, ((((h_tiles >> 27) & 0x1) + h_align16) >> 1));
         *(u32 *)((u8 *)arg2 + 4) = (*(u32 *)((u8 *)arg2 + 0) + offset_half);
         *(s16 *)((u8 *)arg2 + 30) = w_align32;
         *(s16 *)((u8 *)arg2 + 28) = h_align32;
-        *(u32 *)((u8 *)arg2 + 24) = *(u32 *)((u8 *)*(u32 *)((u8 *)list_bits + 300) + 4);
+        *(u32 *)((u8 *)arg2 + 24) = *(u32 *)((u8 *)*(uptr *)((u8 *)list_bits + 300) + 4);
         *(u32 *)((u8 *)arg2 + 16) = (*(u32 *)((u8 *)arg2 + 24) + offset_cur);
         *(u32 *)((u8 *)arg2 + 20) = (*(u32 *)((u8 *)arg2 + 16) + offset_half);
 }
@@ -1320,7 +1320,7 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg
         *(struct fn_12_27224_Copy16 *)((u8 *)arg2 + 16) = *(struct fn_12_27224_Copy16 *)row_half;
     }
 
-    *(u32 *)((u8 *)arg2 + 32) = *(u32 *)((u8 *)*(u32 *)((u8 *)arg3 + 0) + 4);
+    *(u32 *)((u8 *)arg2 + 32) = *(u32 *)((u8 *)*(uptr *)((u8 *)arg3 + 0) + 4);
     *(u32 *)((u8 *)arg2 + 36) = (*(u32 *)((u8 *)arg3 + 0) + 40);
     *(u32 *)((u8 *)arg2 + 40) = 0;
     *(u32 *)((u8 *)arg2 + 44) = 0;

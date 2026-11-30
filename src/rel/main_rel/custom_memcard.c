@@ -1367,7 +1367,7 @@ void fn_1_132FB4(void) {
             packet.x = var_r31;
             packet.y = lbl_1_rodata_86B4;
             fn_1_4F734(&packet);
-            strncpy(pbuf, (const char *)(*(u32 *)((u8 *)tblA + var_r26)), 0x10);
+            strncpy(pbuf, (const char *)(*(uptr *)((u8 *)tblA + var_r26)), 0x10);
             packet = lbl_1_rodata_26F8;
             packet.image = 12;
             packet.flags = 5;
@@ -1390,7 +1390,7 @@ void fn_1_132FB4(void) {
             fn_1_4965C(2);
             fn_1_495B0((0x3u << 30));
             lab_t1 = lbl_1_rodata_86D0;
-            fn_1_4CE48((Obj_1_bss_4B9CC *)(*(u32 *)((u8 *)tblB + var_r26)), lab_t1);
+            fn_1_4CE48((Obj_1_bss_4B9CC *)(*(uptr *)((u8 *)tblB + var_r26)), lab_t1);
             var_r31 += 0x57;
             var_r30 += 0x57;
             var_r28 += 1;

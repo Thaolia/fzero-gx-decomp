@@ -3913,11 +3913,11 @@ void fn_17_2D5C(u32 arg0, u32 arg1) {
     if (*(u32 *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4) == 0) {
         *(u32 *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4) = ((uptr)fn_8004CD70(2, *(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 0x4A258, 0x4A248));
     }
-    fn_80051E64((void *)*(u32 *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4), *(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 0x944A0, 0x3000);
+    fn_80051E64((void *)*(uptr *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4), *(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 0x944A0, 0x3000);
     (*((u32 *)&lbl_1_bss_6EAB4)) &= 0xFFFFFFD3;
-    fn_1_A1588( (void *)(u32)(*(u32 *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0)), 0x12);
-    fn_8004BF0C( (ADXTHandle *)(u32)(*(u32 *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0)), fn_17_2D24__lbl_17_bss_60__fzgx_offset_74);
-    fn_8004BF0C( (ADXTHandle *)(u32)(*(u32 *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4)), fn_17_2D24__fzgx_obj_lbl_17_bss_D6);
+    fn_1_A1588( (void *)(u32)(*(uptr *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0)), 0x12);
+    fn_8004BF0C( (ADXTHandle *)(u32)(*(uptr *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0)), fn_17_2D24__lbl_17_bss_60__fzgx_offset_74);
+    fn_8004BF0C( (ADXTHandle *)(u32)(*(uptr *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4)), fn_17_2D24__fzgx_obj_lbl_17_bss_D6);
     memset(&fn_17_2D24__fzgx_obj_lbl_17_bss_60, 0, 0x74);
     fn_17_71C0( (fn_17_71C0_InterviewState *)(void *)(&fn_17_2D24__fzgx_obj_lbl_17_bss_60));
     fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_8 = owner[5];

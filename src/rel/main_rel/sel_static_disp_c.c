@@ -4356,7 +4356,7 @@ int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2) {
         break;
     }
 
-    strcpy( arg1, ((void *)*(u32 *)((u8 *)table + arg0 * 24 + arg2 * 4)));
+    strcpy( arg1, ((void *)*(uptr *)((u8 *)table + arg0 * 24 + arg2 * 4)));
     return (int)arg1;
 }
 /* fzgx:end fn_1_14EE00 */

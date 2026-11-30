@@ -775,6 +775,6 @@ void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0) {
     *(u32 *)((u8 *)v0 + 28) = (*(u32 *)((u8 *)v0 + 20) + 8);
     *(u32 *)((u8 *)v0 + 36) = (*(u32 *)((u8 *)v0 + 20) + (v3 << 3));
     *(u32 *)((u8 *)v0 + 44) = (*(u32 *)((u8 *)v0 + 36) + 8);
-    fn_12_8878( (s16 *)((void *)((uptr)arg0 + 832)), (f64 *)(uptr)(v2), (u32 *)((void *)v0), (const u8 *)((void *)*(u32 *)((u8 *)(uptr)arg0 + 64)));
+    fn_12_8878( (s16 *)((void *)((uptr)arg0 + 832)), (f64 *)(uptr)(v2), (u32 *)((void *)v0), (const u8 *)((void *)*(uptr *)((u8 *)(uptr)arg0 + 64)));
 }
 /* fzgx:end fn_12_8A10 */

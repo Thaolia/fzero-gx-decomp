@@ -585,10 +585,10 @@ void fn_8007ADF0(uptr arg0, u32 arg1) {
     }
     off = (*(u32 *)(arg0 + 0xc) & ~7) - 4;
     if (*(u32 *)(arg0 + off) != 0) {
-        *(u32 *)(block + 8) = *(u32 *)(*(u32 *)(arg0 + off) + 8);
-        *(u32 *)(*(u32 *)(block + 8) + 0xc) = block;
+        *(u32 *)(block + 8) = *(u32 *)(*(uptr *)(arg0 + off) + 8);
+        *(u32 *)(*(uptr *)(block + 8) + 0xc) = block;
         *(u32 *)(block + 0xc) = *(u32 *)(arg0 + off);
-        *(u32 *)(*(u32 *)(arg0 + off) + 8) = block;
+        *(u32 *)(*(uptr *)(arg0 + off) + 8) = block;
         *(u32 *)(arg0 + off) = block;
         current = *(u32 *)(arg0 + off);
         if (!(*(u32 *)current & 4)) {
@@ -606,11 +606,11 @@ void fn_8007ADF0(uptr arg0, u32 arg1) {
                 {
                     u32 head = *(u32 *)(arg0 + off);
                     if (head == current) {
-                        *(u32 *)(arg0 + off) = *(u32 *)(*(u32 *)(arg0 + off) + 0xc);
+                        *(u32 *)(arg0 + off) = *(u32 *)(*(uptr *)(arg0 + off) + 0xc);
                     }
                 }
-                *(u32 *)(*(u32 *)(current + 0xc) + 8) = *(u32 *)(current + 8);
-                *(u32 *)(*(u32 *)(*(u32 *)(current + 0xc) + 8) + 0xc) = *(u32 *)(current + 0xc);
+                *(u32 *)(*(uptr *)(current + 0xc) + 8) = *(u32 *)(current + 8);
+                *(u32 *)(*(uptr *)(*(uptr *)(current + 0xc) + 8) + 0xc) = *(u32 *)(current + 0xc);
             }
         } else {
             previous = current;
@@ -635,7 +635,7 @@ void fn_8007ADF0(uptr arg0, u32 arg1) {
             {
                 u32 head = *(u32 *)(arg0 + off);
                 if (head == next) {
-                    *(u32 *)(arg0 + off) = *(u32 *)(*(u32 *)(arg0 + off) + 0xc);
+                    *(u32 *)(arg0 + off) = *(u32 *)(*(uptr *)(arg0 + off) + 0xc);
                 }
             }
             {
@@ -644,8 +644,8 @@ void fn_8007ADF0(uptr arg0, u32 arg1) {
                     *(u32 *)(arg0 + off) = 0;
                 }
             }
-            *(u32 *)(*(u32 *)(next + 0xc) + 8) = *(u32 *)(next + 8);
-            *(u32 *)(*(u32 *)(next + 8) + 0xc) = *(u32 *)(next + 0xc);
+            *(u32 *)(*(uptr *)(next + 0xc) + 8) = *(u32 *)(next + 8);
+            *(u32 *)(*(uptr *)(next + 8) + 0xc) = *(u32 *)(next + 0xc);
         }
     } else {
         *(u32 *)(arg0 + off) = block;

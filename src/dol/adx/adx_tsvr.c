@@ -202,15 +202,15 @@ void fn_8004D220(uptr arg0) {
         fn_800474E4(lbl_80091098);
     } else {
         if (*(s8 *)(arg0 + 1) == 3) {
-            if (fn_800421C0((void *)*(u32 *)(arg0 + 4)) == 3) {
-                s32 n = fn_80041660((void *)*(u32 *)(arg0 + 4));
+            if (fn_800421C0((void *)*(uptr *)(arg0 + 4)) == 3) {
+                s32 n = fn_80041660((void *)*(uptr *)(arg0 + 4));
                 s32 i;
                 uptr q = arg0;
 
                 *(u32 *)(g + 8) = n;
                 for (i = 0; i < n; i++) {
                     uptr v = *(u32 *)(q + 0x18);
-                    s32 res = ((Fn1)*(u32 *)((u8 *)*(u32 *)v + 0x24))(v, 1);
+                    s32 res = ((Fn1)*(uptr *)((u8 *)*(uptr *)v + 0x24))(v, 1);
 
                     *(u32 *)(g + 4) = res;
                     if (res >= 0x40) {
@@ -219,7 +219,7 @@ void fn_8004D220(uptr arg0) {
                     q += 4;
                 }
                 if (i == n) {
-                    fn_8004EEC4((void *)*(u32 *)(arg0 + 0xc), 0);
+                    fn_8004EEC4((void *)*(uptr *)(arg0 + 0xc), 0);
                     *(u8 *)((u8 *)arg0 + 1) = 4;
                 }
             }
@@ -236,7 +236,7 @@ void fn_8004D220(uptr arg0) {
             n2 = fn_8004EE64((void *)a);
             if (n1 < (*(s32 *)(arg0 + 0x48) << 1) &&
                 n2 > fn_80041618((void *)b) &&
-                fn_800421C0((void *)*(u32 *)(arg0 + 4)) != 3) {
+                fn_800421C0((void *)*(uptr *)(arg0 + 4)) != 3) {
                 goto L390; /* Keep the verified branch to L390. */
             }
             if (*(s8 *)(arg0 + 0x70) == 0) {
@@ -249,7 +249,7 @@ void fn_8004D220(uptr arg0) {
             }
             *(u8 *)((u8 *)arg0 + 0x71) = 1;
         L390:
-            if (fn_800421C0((void *)*(u32 *)(arg0 + 4)) == 3) {
+            if (fn_800421C0((void *)*(uptr *)(arg0 + 4)) == 3) {
                 s32 cnt = fn_8004C05C((void *)arg0);
                 s32 i;
                 uptr v;
@@ -261,17 +261,17 @@ void fn_8004D220(uptr arg0) {
                 sz = (*(s32 *)(arg0 + 0x48) * cnt) << 1;
                 while (i < cnt) {
                     v = *(u32 *)(q + 0x18);
-                    ((Fn2)*(u32 *)((u8 *)*(u32 *)v + 0x18))(v, 0, sz, &loc);
+                    ((Fn2)*(uptr *)((u8 *)*(uptr *)v + 0x18))(v, 0, sz, &loc);
                     memset(loc.a, 0, loc.b);
-                    ((Fn3)*(u32 *)((u8 *)*(u32 *)v + 0x20))(v, 1, &loc);
+                    ((Fn3)*(uptr *)((u8 *)*(uptr *)v + 0x20))(v, 1, &loc);
                     q += 4;
                     i++;
                 }
             }
         } else if (*(s8 *)(arg0 + 1) == 4) {
-            *(u32 *)(g + 0) = fn_8004EE84((void *)*(u32 *)((u8 *)arg0 + 0xc));
-            if (fn_8004EE84((void *)*(u32 *)(arg0 + 0xc)) <= 0) {
-                fn_8004EEA4((void *)*(u32 *)(arg0 + 0xc), 0);
+            *(u32 *)(g + 0) = fn_8004EE84((void *)*(uptr *)((u8 *)arg0 + 0xc));
+            if (fn_8004EE84((void *)*(uptr *)(arg0 + 0xc)) <= 0) {
+                fn_8004EEA4((void *)*(uptr *)(arg0 + 0xc), 0);
                 *(u8 *)((u8 *)arg0 + 1) = 5;
             }
         }
@@ -281,12 +281,12 @@ void fn_8004D220(uptr arg0) {
                 switch (*(s8 *)(arg0 + 2)) {
                 case 0:
                 case 1:
-                    if (fn_8004AEE4((void *)*(u32 *)(arg0 + 8)) == 3) {
-                        fn_8004216C((void *)*(u32 *)(arg0 + 4));
+                    if (fn_8004AEE4((void *)*(uptr *)(arg0 + 8)) == 3) {
+                        fn_8004216C((void *)*(uptr *)(arg0 + 4));
                     }
                     break;
                 case 2:
-                    fn_8004216C((void *)*(u32 *)(arg0 + 4));
+                    fn_8004216C((void *)*(uptr *)(arg0 + 4));
                     break;
                 case 3:
                     break;
@@ -294,13 +294,13 @@ void fn_8004D220(uptr arg0) {
             }
         }
         if (*(u32 *)(arg0 + 8) != 0) {
-            if (fn_8004AEE4((void *)*(u32 *)(arg0 + 8)) == 4) {
+            if (fn_8004AEE4((void *)*(uptr *)(arg0 + 8)) == 4) {
                 *(s16 *)((u8 *)arg0 + 0x60) = -1;
                 *(u8 *)((u8 *)arg0 + 1) = 6;
             }
         }
         if (*(u32 *)(arg0 + 0x94) != 0) {
-            if (fn_80056C20((void *)*(u32 *)(arg0 + 0x94)) == 3) {
+            if (fn_80056C20((void *)*(uptr *)(arg0 + 0x94)) == 3) {
                 *(s16 *)((u8 *)arg0 + 0x60) = -1;
                 *(u8 *)((u8 *)arg0 + 1) = 6;
             }

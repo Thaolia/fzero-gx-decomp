@@ -1014,27 +1014,27 @@ void fn_1_E174(f32 arg0) {
     v5 = (v2 - 41);
     switch (v5) {
     case 0:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 38);
     v2 = (p_lbl_1_data_43B8->unk_148 & 0xFF);
     fn_1_A1CE8(v2);
     break;
     case 1:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 44);
     v2 = p_lbl_1_data_43B8->unk_148;
     v2 = ((v2 + 1) & 0xFF);
     fn_1_A1CE8(v2);
     break;
     case 2:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 43);
     v2 = p_lbl_1_data_43B8->unk_148;
     v2 = ((v2 + 1) & 0xFF);
     fn_1_A1CE8(v2);
     break;
     default:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 38);
     v2 = (p_lbl_1_data_43B8->unk_148 & 0xFF);
     fn_1_A1CE8(v2);
@@ -1104,19 +1104,19 @@ void fn_1_E174(f32 arg0) {
     v12 = (v11 - 41);
     switch (v12) {
     case 0:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 38);
     break;
     case 1:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 44);
     break;
     case 2:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 43);
     break;
     default:
-    v2 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v2 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v2, 38);
     }
     }
@@ -1449,7 +1449,7 @@ void fn_1_EBE4(struct fn_1_EBE4_Arg0 *arg0, s32 arg1, u32 arg2, f32 arg3) {
     if ((p_lbl_1_data_43B8->unk_148) != 42) {
     p_lbl_1_data_43B8->unk_148 = 42;
     }
-    v6 = *(u32 *)(*(u32 *)&lbl_1_bss_6EAD0);
+    v6 = *(u32 *)(*(uptr *)&lbl_1_bss_6EAD0);
     fn_1_A1588((void *)v6, 1);
     v6 = (p_lbl_1_data_43B8->unk_148 & 0xFF);
     fn_1_A1CE8(v6);
