@@ -8003,6 +8003,9 @@ void fn_1_61C84(void) {
 /* fzgx:end fn_1_61C84 */
 
 /* fzgx:begin fn_1_61C88 */
+/* retail passes the caller's own registers through: declared without a prototype */
+int fn_1_61D08();
+int fn_1_61EF4();
 void fn_1_61C88(void) {
     fn_1_61D08();
 }
@@ -8021,6 +8024,7 @@ void fn_1_61CC8(void) {
 /* fzgx:end fn_1_61CC8 */
 
 /* fzgx:begin fn_1_61CE8 */
+int fn_1_61E60();
 void fn_1_61CE8(void) {
     fn_1_61E60();
 }
