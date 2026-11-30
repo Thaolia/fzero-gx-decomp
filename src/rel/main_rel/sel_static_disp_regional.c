@@ -1007,7 +1007,7 @@ extern const f32 lbl_1_rodata_8E84;
 extern const f32 lbl_1_rodata_8E88;
 extern int fn_1_8623C(void);
 extern u32 fn_1_53FE4(FontDrawPacket *, u32);
-extern void fn_1_4CE48(char *, f32);
+extern void fn_1_4CE48(const char *, f32);
 extern u8 lbl_1_rodata_EB4[124];
 extern f32 lbl_1_rodata_4104[59];
 extern void *fn_1_986A4(void);

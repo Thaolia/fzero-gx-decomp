@@ -1010,7 +1010,7 @@ extern u32 lbl_1_rodata_91C0[11];
 extern const f32 lbl_1_rodata_91EC;
 extern const f32 lbl_1_rodata_91F0;
 extern struct fn_1_141A80_Copy lbl_1_rodata_9248;
-extern void fn_1_4CE48(Obj_1_bss_4B9CC *, f32);
+extern void fn_1_4CE48(const char *, f32);
 extern u32 lbl_1_bss_8E424;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
@@ -4177,7 +4177,7 @@ void fn_1_13A848(s16 arg0, s16 arg1, s32 arg2, s16 arg3, int arg4, f32 arg5, f32
     if (arg4 == 1) {
         fn_1_4A0D8( (const char*)(&lbl_1_data_41B1C));
     } else {
-        fn_1_4A0D8( (const char*)(((uptr*)&lbl_1_data_212A8)[fn_1_12C930(arg3)]));
+        fn_1_4A0D8(lbl_1_data_212A8[fn_1_12C930(arg3)]);
     }
 }
 /* fzgx:end fn_1_13A848 */
@@ -5592,7 +5592,7 @@ void fn_1_13EA9C(void) {
     fn_1_4965C(2);
     fn_1_495B0(0x40000000);
     fn_1_49590(lbl_1_rodata_85F0);
-    fn_1_4CE48( (Obj_1_bss_4B9CC *)(char *)(namep), lbl_1_rodata_8E7C);
+    fn_1_4CE48(namep, lbl_1_rodata_8E7C);
 
     packet = *(FontDrawPacket *)lbl_1_rodata_26F8;
     packet.x = lbl_1_rodata_8E80;
@@ -5609,7 +5609,7 @@ void fn_1_13EA9C(void) {
     fn_1_4965C(2);
     fn_1_495B0(0x40000000);
     fn_1_49590(lbl_1_rodata_85F0);
-    fn_1_4CE48( (Obj_1_bss_4B9CC *)(char *)(textp), lbl_1_rodata_8E88);
+    fn_1_4CE48(textp, lbl_1_rodata_8E88);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
@@ -6640,7 +6640,7 @@ void fn_1_141A80(s16 arg0) {
         s32 selection = (&lbl_801A66B4)[0];
         f32 scale = lbl_1_rodata_85F4;
         scale = scale;
-        fn_1_4CE48((Obj_1_bss_4B9CC *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108], scale);
+        fn_1_4CE48((const char *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108], scale);
     }
     for (i = 1; i <= loc.a[(arg0 < 0) ? 0 : ((arg0 > 110) ? 110 : arg0)]; i++) {
         fn_1_496FC((i * 18 + 300), lbl_1_rodata_8840);

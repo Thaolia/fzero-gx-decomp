@@ -26,15 +26,8 @@ extern Obj_1_bss_6D83C lbl_1_bss_6D83C;
 // lbl_1_bss_6D84A: .bss size 0x6, 8 refs from car.c
 extern u8 lbl_1_bss_6D84A;
 
-// lbl_1_bss_6D82C: .bss size 0xC, 6 refs from car.c
-#ifndef FZGX_TYPEDEF_Obj_1_bss_6D82C
-#define FZGX_TYPEDEF_Obj_1_bss_6D82C
-typedef struct {
-    u32 unk_0;  // 13 loads, 10 stores
-    u8 pad_4[0x8];
-} Obj_1_bss_6D82C;
-#endif
-extern Obj_1_bss_6D82C lbl_1_bss_6D82C;
+// lbl_1_bss_6D82C: .bss size 0x4, 7 refs from car.c
+extern uptr lbl_1_bss_6D82C;
 
 // lbl_1_bss_6E960: .bss size 0x18, 3 refs from car.c
 typedef struct {

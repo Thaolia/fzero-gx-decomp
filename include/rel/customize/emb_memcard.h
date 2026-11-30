@@ -125,11 +125,7 @@ typedef struct {
 extern Obj_3_data_1EEC lbl_3_data_1EEC;
 
 // lbl_3_data_318C: .data size 0xA8, 1 refs from emb_memcard.c (own data block)
-typedef struct {
-    u32 unk_0;  // 12 loads, 0 stores
-    u8 pad_4[0xA4];
-} Obj_3_data_318C;
-extern Obj_3_data_318C lbl_3_data_318C;
+extern uptr lbl_3_data_318C[0x2A];
 
 // lbl_3_data_1A30: .data size 0xE, 1 refs from emb_memcard.c (own data block)
 extern u8 lbl_3_data_1A30[0xE];

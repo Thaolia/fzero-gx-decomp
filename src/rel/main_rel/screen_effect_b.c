@@ -930,7 +930,7 @@ void fn_1_78EBC(void) {
     Obj_1_bss_3BE0_Target **v0;
     u8 *v13;
     u32 v4;
-    u32 v3;
+    uptr v3;
     u8 *v1;
     u32 v11;
     uptr *v10;
@@ -943,7 +943,7 @@ void fn_1_78EBC(void) {
         v0=&lbl_1_bss_3BE0;
         if(*v0) {
             v1=(u8 *)(*v0)->unk_1C;
-            v3=*(u32 *)&lbl_1_bss_3BE4;
+            v3=(uptr)lbl_1_bss_3BE4;
             v2=&lbl_1_data_2A7E0;
             v4=0;
             while(v4 < (*v0)->unk_18) {
@@ -1312,12 +1312,12 @@ typedef struct {
 
 void fn_1_79810(void) {
     u32 source_flags;
-    Obj_1_bss_3BE4 *dst;
+    Obj_1_bss_3BE4_Target *dst;
     ScreenEffectSource *src;
     s32 i;
 
     i = 0;
-    dst = *(Obj_1_bss_3BE4 **)&lbl_1_bss_3BE4;
+    dst = lbl_1_bss_3BE4;
     src = (ScreenEffectSource *)lbl_1_bss_3BE0->unk_1C;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         source_flags = dst->unk_9C;
@@ -1346,7 +1346,7 @@ void fn_1_79810(void) {
         dst->unk_0 |= source_flags;
         i++;
         src = (ScreenEffectSource *)((u8 *)src + 0x4b0);
-        dst = (Obj_1_bss_3BE4 *)((u8 *)dst + 0xa0);
+        dst = (Obj_1_bss_3BE4_Target *)((u8 *)dst + 0xa0);
     }
 }
 /* fzgx:end fn_1_79810 */
@@ -1949,7 +1949,7 @@ typedef struct fn_1_7A6B4_Source {
 
 void fn_1_7A6B4(void) {
     Obj_1_bss_3BE0_Target **manager;
-    Obj_1_bss_3BE4 *dst;
+    Obj_1_bss_3BE4_Target *dst;
     fn_1_7A6B4_Source *src;
     s32 i;
     fn_1_7A6B4_Anim *anim;
@@ -1958,7 +1958,7 @@ void fn_1_7A6B4(void) {
 
 
     manager = &lbl_1_bss_3BE0;
-    dst = (Obj_1_bss_3BE4 *)lbl_1_bss_3BE4.unk_0;
+    dst = lbl_1_bss_3BE4;
     i = 0;
     src = (fn_1_7A6B4_Source *)(*manager)->unk_1C;
     while (i < (s32)(*manager)->unk_18) {
@@ -2039,7 +2039,7 @@ void fn_1_7A9B8(void) {
     s32 i;
 
     i = 0;
-    entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4.unk_0;
+    entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4;
     effect = (fn_1_7A9B8_ScreenEffect *)lbl_1_bss_3BE0->unk_1C;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         if (effect->resource != 0) {
@@ -2247,27 +2247,30 @@ extern u8 lbl_1_data_1DAC0[0x44];
 // lbl_1_data_1DCF0: .data size 0x4, 5 refs from screen_effect.c (own data block)
 extern u32 lbl_1_data_1DCF0;
 
-// lbl_1_bss_3BE4: .bss size 0x1C, 5 refs from screen_effect.c
+// lbl_1_bss_3BE4: .bss size 0x4, 0 refs from screen_effect.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_3BE4_Target
+#define FZGX_TYPEDEF_Obj_1_bss_3BE4_Target
 typedef struct {
-    u32 unk_0;  // 12 loads, 4 stores
+    u32 unk_0;  // 3 loads, 3 stores
     u8 pad_4[0x4];
-    f32 unk_8;  // 1 loads, 3 stores
-    f32 unk_C;  // 1 loads, 3 stores
-    f32 unk_10;  // 1 loads, 3 stores
-    f32 unk_14;  // 0 loads, 3 stores
-    f32 unk_18;  // 0 loads, 3 stores
-    f32 unk_1C;  // 0 loads, 3 stores
-    s16 unk_20;  // 2 loads, 3 stores
-    s16 unk_22;  // 2 loads, 3 stores
-    s16 unk_24;  // 2 loads, 3 stores
-    s16 unk_26;  // 1 loads, 3 stores
-    s16 unk_28;  // 1 loads, 3 stores
-    s16 unk_2A;  // 1 loads, 3 stores
+    f32 unk_8;  // 1 loads, 4 stores
+    f32 unk_C;  // 1 loads, 4 stores
+    f32 unk_10;  // 1 loads, 4 stores
+    f32 unk_14;  // 0 loads, 4 stores
+    f32 unk_18;  // 0 loads, 4 stores
+    f32 unk_1C;  // 0 loads, 4 stores
+    s16 unk_20;  // 2 loads, 4 stores
+    s16 unk_22;  // 2 loads, 4 stores
+    s16 unk_24;  // 2 loads, 4 stores
+    s16 unk_26;  // 1 loads, 4 stores
+    s16 unk_28;  // 1 loads, 4 stores
+    s16 unk_2A;  // 1 loads, 4 stores
     u8 pad_2C[0x6C];
-    f32 unk_98;  // 0 loads, 2 stores
-    u32 unk_9C;  // 2 loads, 2 stores
-} Obj_1_bss_3BE4;
-extern Obj_1_bss_3BE4 lbl_1_bss_3BE4;
+    f32 unk_98;  // 0 loads, 3 stores
+    u32 unk_9C;  // 3 loads, 3 stores
+} Obj_1_bss_3BE4_Target;
+#endif
+extern Obj_1_bss_3BE4_Target *lbl_1_bss_3BE4;  // array of 0xA0-byte records
 
 // lbl_1_bss_6D7A8: .bss size 0x18, 5 refs from screen_effect.c
 typedef struct {
@@ -2529,7 +2532,7 @@ static inline void fn_1_7ACDC_find_map(LoadState *state, MapList *maps) {
 void fn_1_7ACDC(u32 course)
 {
     s32 i;
-    Obj_1_bss_3BE4 *dest;
+    Obj_1_bss_3BE4_Target *dest;
     CourseState *control = &fzgx_pool_native_lbl_1_data_1DCF0_control.view;
     Obj_1_bss_3BE0_Target **manager = &lbl_1_bss_3BE0;
     MapList *maps;
@@ -2590,7 +2593,7 @@ void fn_1_7ACDC(u32 course)
     control->course = course_local;
 }
 {
-    Obj_1_bss_3BE4 **dest_base = (Obj_1_bss_3BE4 **)&lbl_1_bss_3BE4;
+    Obj_1_bss_3BE4_Target **dest_base = &lbl_1_bss_3BE4;
     CourseItem *source;
     state->header.unk_1 = i;
     source = (CourseItem *)(*manager)->unk_1C;

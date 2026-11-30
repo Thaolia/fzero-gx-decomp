@@ -246,7 +246,7 @@ extern void fn_1_150F74(void *self);
 
 /* fzgx:begin fn_1_14EEC4 */
 typedef struct {
-    u32 values[3][6];
+    uptr values[3][6];
 } StaticDispTable;
 
 void *fn_1_14EEC4(s16 index, void *obj, s16 subindex) {
@@ -643,7 +643,7 @@ u32 fn_1_14D6D8(s16 index) {
 /* fzgx:end fn_1_14D6D8 */
 
 /* fzgx:begin fn_1_14D728 noprologue */
-typedef struct { u32 values[75]; } InitTable;
+typedef struct { uptr values[75]; } InitTable;
 
 void fn_1_14D728(Source *source, Display *displays) {
     char * data = (((char *)&lbl_1_data_43E78));
@@ -700,9 +700,9 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
     s16 i;
 
     data = lbl_1_data_43E78;
-    if (lbl_1_bss_6D82C.unk_0 == 0) {
+    if (lbl_1_bss_6D82C == 0) {
         fn_1_12AB38(data + 0x136c);
-        lbl_1_bss_6D82C.unk_0 = (u32)fn_1_D3884(data + 0x1378);
+        lbl_1_bss_6D82C = (uptr)fn_1_D3884(data + 0x1378);
         fn_1_12AB38(data + 0x1388);
     }
 

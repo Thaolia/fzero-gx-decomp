@@ -676,7 +676,7 @@ typedef struct {
     s32 unk_20;
     s32 unk_24;
     char *unk_28;
-    Obj_1_bss_4B9CC *unk_2C;
+    const char *unk_2C;
     u8 pad_30[0x1C];
     s32 unk_4C;
     u8 pad_50[0x14];
@@ -1413,7 +1413,7 @@ extern void fn_1_4A0D8(const char *);
 extern void fn_1_4AE0C(const char *, ...);
 extern f32 fn_1_4B068(s32);
 extern f32 fn_1_4B090(s32);
-extern void fn_1_4CE48(f32, Obj_1_bss_4B9CC *);
+extern void fn_1_4CE48(f32, const char *);
 extern void fn_1_4CF3C(const char *format, f32 x, ...);
 extern void fn_1_50164(f32, f32, f32, f32, void *);
 extern void fn_1_508C4(FontDrawPacket *packet, f32 dx, f32 dy);
@@ -1476,7 +1476,7 @@ extern u8 fn_1_F8CF0(s32);
 extern void fn_1_FC414(void *arg0, void *arg1);
 extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
 extern void *fn_80008BEC(void *, int, u32);
-extern s32 fn_8006FC1C(void *, const char *);
+extern s32 fn_8006FC1C(const char *, const char *);
 extern void fn_800711A8(void *arg0);
 extern void fn_80071718(void *arg0);
 extern void fn_80072270(struct Sig_fn_80072270_fn_80072270_Arg0 *);
@@ -1970,8 +1970,8 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
  fn_1_4954C(40.0f);
  fn_1_4AE0C("NAME:");
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+32));
- v8=t3<<2;
- fn_1_4A0D8((char *)*(uptr *)((u8 *)&lbl_1_data_212A8.unk_0+v8));
+ v8=t3*sizeof(char *);
+ fn_1_4A0D8(*(const char **)((u8 *)lbl_1_data_212A8+v8));
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+54));
  fn_1_4AE0C("MACHINE");
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+70));
@@ -2593,7 +2593,7 @@ void fn_1_144254(s32 arg0, s32 arg1, u32 arg2) {
                 fn_1_4965C(2);
                 fn_1_495B0(0x40000000);
                 fn_1_49590(0.5f);
-                fn_1_4CE48(80.0f, (Obj_1_bss_4B9CC *)v10);
+                fn_1_4CE48(80.0f, v10);
                 fn_1_49410();
                 fn_1_496FC(v26, 12.0f + (14.0f + v24));
                 fn_1_495C8((void *)1);
@@ -2601,7 +2601,7 @@ void fn_1_144254(s32 arg0, s32 arg1, u32 arg2) {
                 fn_1_4965C(2);
                 fn_1_49590(0.5f);
                 fn_1_495B0((3U << 30));
-                fn_1_4CE48(80.0f, (Obj_1_bss_4B9CC *)v27);
+                fn_1_4CE48(80.0f, v27);
             } else {
                 fn_1_49410();
                 fn_1_496FC(v26, 21.0f + v24);
@@ -3706,10 +3706,10 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
         set_color_144F40(color);
     }
     if (lbl_1_bss_8E52C != 0) {
-        if (fn_8006FC1C((void *)(((char **)&lbl_1_data_212A8)[fn_1_12C930(entry->unk_24)]), "GOMAR & SHIOH")) {
+        if (fn_8006FC1C(lbl_1_data_212A8[fn_1_12C930(entry->unk_24)], "GOMAR & SHIOH")) {
             fn_1_4A0D8("GOMAR , SHIOH");
         } else {
-            fn_1_4A0D8(((char **)&lbl_1_data_212A8)[fn_1_12C930(entry->unk_24)]);
+            fn_1_4A0D8(lbl_1_data_212A8[fn_1_12C930(entry->unk_24)]);
         }
     } else if (entry->unk_35 < 41) {
         fn_1_4A0D8(((char *)fn_1_7F49C(entry->unk_35, 0, (void *)buf)));
@@ -3908,10 +3908,10 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
             }
         }
         if (lbl_1_bss_8E52C != 0) {
-            if (fn_8006FC1C((void *)(&lbl_1_data_212A8.unk_0)[fn_1_12C930(arg1->unk_24)], "GOMAR & SHIOH") != 0) {
-                fn_1_4CE48(170.0f, (Obj_1_bss_4B9CC *)"GOMAR , SHIOH");
+            if (fn_8006FC1C(lbl_1_data_212A8[fn_1_12C930(arg1->unk_24)], "GOMAR & SHIOH") != 0) {
+                fn_1_4CE48(170.0f, "GOMAR , SHIOH");
             } else {
-                fn_1_4CE48(170.0f, (Obj_1_bss_4B9CC *)(&lbl_1_data_212A8.unk_0)[fn_1_12C930(arg1->unk_24)]);
+                fn_1_4CE48(170.0f, lbl_1_data_212A8[fn_1_12C930(arg1->unk_24)]);
             }
         } else {
             fn_1_4CE48(170.0f, arg1->unk_2C);

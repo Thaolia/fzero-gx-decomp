@@ -104,12 +104,8 @@ extern u32 lbl_1_data_42198;
 // lbl_1_data_40F58: .data size 0x4, 4 refs from sel_static_disp.c
 extern u32 lbl_1_data_40F58;
 
-// lbl_1_data_212A8: .data size 0xB4, 4 refs from sel_static_disp.c
-typedef struct {
-    u32 unk_0;  // 1 loads, 0 stores
-    u8 pad_4[0xB0];
-} Obj_1_data_212A8;
-extern Obj_1_data_212A8 lbl_1_data_212A8;
+// lbl_1_data_212A8: .data size 0xB4, 1 refs from sel_static_disp.c
+extern const char *lbl_1_data_212A8[0x2D];
 
 // lbl_1_bss_8E540: .bss size 0x4, 3 refs from sel_static_disp.c
 extern u32 lbl_1_bss_8E540;
@@ -120,15 +116,8 @@ extern u8 lbl_1_bss_8E548;
 // lbl_1_data_42878: .data size 0x4, 3 refs from sel_static_disp.c (own data block)
 extern u32 lbl_1_data_42878;
 
-// lbl_1_bss_6D82C: .bss size 0xC, 3 refs from sel_static_disp.c
-#ifndef FZGX_TYPEDEF_Obj_1_bss_6D82C
-#define FZGX_TYPEDEF_Obj_1_bss_6D82C
-typedef struct {
-    u32 unk_0;  // 13 loads, 10 stores
-    u8 pad_4[0x8];
-} Obj_1_bss_6D82C;
-#endif
-extern Obj_1_bss_6D82C lbl_1_bss_6D82C;
+// lbl_1_bss_6D82C: .bss size 0x4, 0 refs from sel_static_disp.c
+extern uptr lbl_1_bss_6D82C;
 
 // lbl_1_data_42478: .data size 0x2, 2 refs from sel_static_disp.c (own data block)
 extern u16 lbl_1_data_42478;

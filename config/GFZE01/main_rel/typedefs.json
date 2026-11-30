@@ -217,20 +217,13 @@
    "80": "uptr"
   }
  },
- "lbl_1_bss_3BE4": {
-  "fields": {
-   "0": "uptr"
-  }
- },
  "lbl_1_bss_6D778": {
   "at_0_fields": {
    "24": "uptr"
   }
  },
  "lbl_1_bss_6D82C": {
-  "fields": {
-   "0": "uptr"
-  }
+  "type": "uptr"
  },
  "lbl_1_bss_6EAD0": {
   "at_0_fields": {

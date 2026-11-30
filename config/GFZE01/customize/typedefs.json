@@ -28,5 +28,8 @@
   "fields": {
    "0": "uptr"
   }
+ },
+ "lbl_3_data_318C": {
+  "type": "uptr[0x2A]"
  }
 }

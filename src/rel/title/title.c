@@ -103,7 +103,7 @@ extern int fn_8_6558(void);
 extern int fn_8_6560(void);
 extern int fn_8_6568(void);
 extern s32 fn_8_6570(void);
-extern void fn_1_14D728(void *, u32);
+extern void fn_1_14D728(void *, uptr);
 extern u32 fn_1_3F8C0(void);
 extern uptr fn_1_4630(u32, u32, void *, u32);
 extern u32 fn_80006E10(u32);
@@ -10347,8 +10347,8 @@ struct fn_8_663C_Arg0 {
 struct fn_8_663C_lbl_8_bss_2A8 {
     u8 pad_0[0xC];
     u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
+    uptr unk_10;
+    uptr unk_14;
 };
 struct fn_8_663C_lbl_801A6410 {
     u32 unk_0;

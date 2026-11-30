@@ -1891,7 +1891,7 @@ struct fn_3_F044_TextEntry {
     u8 pad64[20]; const char *t0x78;
     u8 pad7c[20]; const char *t0x90;
 };
-#define TEXT(off) ((const char *)(&lbl_3_data_318C.unk_0)[lbl_801A66B4 + (off) / 4])
+#define TEXT(off) ((const char *)lbl_3_data_318C[lbl_801A66B4 + (off) / 4])
 static inline Obj_3_bss_7EE40 *fn_3_F044_slot(u32 index) {
     uptr slot;
     slot = (uptr)&lbl_3_bss_7EE40;
