@@ -540,7 +540,7 @@ s32 __CARDPutControlBlock(CARDControl *card, s32 result) {
     return result;
 }
 
-sptr CARDGetResultCode(s32 chan) {
+s32 CARDGetResultCode(s32 chan) {
     CARDControl *card;
 
     if (chan < 0 || chan >= 2) {

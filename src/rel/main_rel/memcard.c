@@ -1557,7 +1557,7 @@ typedef struct Fn1AD168Obj {
 /* fn_1_AD140 */
 typedef struct Fn1AD1ACOutput {
     u8 unk_00[4];
-    void *unk_04;
+    s32 unk_04;
 } Fn1AD1ACOutput;
 
 /* fn_1_AD140 */
@@ -5960,7 +5960,7 @@ void fn_1_AD168(Fn1AD168Obj *obj) {
 // Store the generated value in the object's output record.
 
 void fn_1_AD1AC(Fn1AD1ACObject *object) {
-    object->unk_24->unk_04 = ((void *)CARDGetResultCode(object->unk_00));
+    object->unk_24->unk_04 = CARDGetResultCode(object->unk_00);
 }
 /* fzgx:end fn_1_AD1AC */
 

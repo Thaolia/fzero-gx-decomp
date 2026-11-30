@@ -302,7 +302,7 @@ struct fn_1_ABE88_Arg0 {
 
 
 
-extern u32 CARDGetResultCode(u32);
+extern s32 CARDGetResultCode(s32);
 extern u32 fn_8002C0A0(u32);
 
 
@@ -393,7 +393,7 @@ typedef struct Fn1AC000Target {
 
 
 
-extern u32 CARDGetResultCode(u32);
+extern s32 CARDGetResultCode(s32);
 extern u32 fn_8002C0A0(u32);
 
 void fn_1_AC000(Fn1AC000Target *target) {
