@@ -23,6 +23,7 @@ BSS = {'.bss', '.sbss', '.sbss2'}
 SECTIONS = BSS | {'.data', '.rodata', '.sdata', '.sdata2'}
 BASIC = {'u8': (1, 'B'), 's8': (1, 'b'), 'char': (1, 'B'),
          'u16': (2, 'H'), 's16': (2, 'h'), 'u32': (4, 'I'), 's32': (4, 'i'),
+         'uptr': (4, 'I'), 'sptr': (4, 'i'),  # types.h: an integer holding an address, 4 bytes in retail
          'u64': (8, 'Q'), 's64': (8, 'q'), 'f32': (4, 'f'), 'float': (4, 'f'),
          'f64': (8, 'd'), 'double': (8, 'd'), 'int': (4, 'i'),
          'short': (2, 'h'), 'unsigned char': (1, 'B')}

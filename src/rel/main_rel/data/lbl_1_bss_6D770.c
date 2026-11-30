@@ -2,13 +2,13 @@
 #include "types.h"
 #include "rel/main_rel/screen_effect.h"
 
-extern u32 lbl_1_bss_6D770;
-extern u32 lbl_1_bss_6D774;
+extern uptr lbl_1_bss_6D770;
+extern uptr lbl_1_bss_6D774;
 
 
 
-__declspec(section ".data") u32 lbl_1_bss_6D774 __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_1_bss_6D774 __attribute__((aligned(4)));
 
 
 
-__declspec(section ".data") u32 lbl_1_bss_6D770 __attribute__((aligned(16)));
+__declspec(section ".data") uptr lbl_1_bss_6D770 __attribute__((aligned(16)));

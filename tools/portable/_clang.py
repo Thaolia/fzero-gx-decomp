@@ -26,13 +26,14 @@ PTRISH = {ci.TypeKind.POINTER, ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETE
           ci.TypeKind.FUNCTIONPROTO, ci.TypeKind.FUNCTIONNOPROTO, ci.TypeKind.VARIABLEARRAY}
 
 
-def source_files(argv):
-    """Every C file a GFZE01 C unit compiles (TU files once), narrowed by `--only SUBSTRING`."""
+def source_files(argv, data=False):
+    """Every C file a GFZE01 C unit compiles (TU files once), narrowed by `--only SUBSTRING`.
+    `data=True` adds the data units (`fzgx data-import`), which define globals a codemod retypes."""
     if not (ROOT / "config/GFZE01/units.json").exists():
         raise SystemExit("run from the decomp root")
     units = json.loads((ROOT / "config/GFZE01/units.json").read_text())
     files = sorted({"src/" + (u["tu"] if u.get("tu") else u["source"]) for u in units
-                    if not u.get("asm") and not u.get("data")})
+                    if not u.get("asm") and (data or not u.get("data"))})
     files = [f for f in files if f.endswith(".c") and (ROOT / f).exists()]
     if "--only" in argv:
         files = [f for f in files if argv[argv.index("--only") + 1] in f]

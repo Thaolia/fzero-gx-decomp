@@ -149,7 +149,7 @@ def walk_file(tu, path):
 
 def main():
     apply_ = "--apply" in sys.argv
-    files = source_files(sys.argv)
+    files = source_files(sys.argv, data=True)
     evidence = collections.Counter()
     decls = collections.defaultdict(dict)       # usr -> {(file, line, col): (head tokens, name, multi)}
     for ev, dc in scan(files, walk_file, label="files (globals)"):
