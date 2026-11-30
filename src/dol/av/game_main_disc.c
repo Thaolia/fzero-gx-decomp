@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSArena.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/dvd.h"
 
@@ -117,14 +118,10 @@ extern void GXInvalidateTexAll(void);
 extern void fn_80073778(GXTexObj *, s32);
 extern void fn_8003462C(s32, s32, u16);
 extern BOOL DVDReadAsyncPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, DVDCallback callback, s32 prio);
-extern u32 OSGetArenaHi(void);
 extern u32 OSGetFontEncode(void);
-extern void *OSAllocFromArenaHi(u32, u32);
 extern u32 fn_8000CEBC(OSFontHeader *, void *);
-extern void *OSAllocFromArenaLo(u32, u32);
 extern void fn_8000D1F0(u8 *, void *, u32, u32, u32 *);
 extern void DCStoreRange(void *, u32);
-extern void OSSetArenaHi(u32);
 extern s32 DVDGetDriveStatus(void);
 extern int strcmp(const char *, const char *);
 extern void fn_80007B68(void);
@@ -298,7 +295,7 @@ u32 fn_80006354(DVDFileInfo *fileInfo, void *addr, u32 length, u32 offset) {
 void fn_800063AC(u32 arg0, u32 arg1, u32 arg2) {
     /* WARNING: compiler-diff device, not original code: locals struct with #define aliases is a carrier: plain locals give 27 instructions of diff in fn_800063AC and 2 in fn_8000659C (with or without opt_propagation) */
     struct {
-        u32 arena;
+        void *arena;
         s32 stringIndex;
         u8 **strings;
         s32 groupIndex;
