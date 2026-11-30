@@ -1214,6 +1214,7 @@ void fn_1_12B5B4(s16 arg0, s16 arg1)
         i++;
     }
 }
+#undef LD
 /* fzgx:end fn_1_12B5B4 */
 
 /* fzgx:begin fn_1_12B664 */
@@ -4013,6 +4014,7 @@ void fn_1_12F4A8(Machine *m) {
 }
 #pragma opt_dead_assignments reset
 #pragma opt_propagation reset
+#undef CLAMP
 /* fzgx:end fn_1_12F4A8 */
 
 /* fzgx:begin fn_1_130B8C */

@@ -1067,4 +1067,6 @@ void fn_3_152BC(u8 *canvas, s16 y0, s16 x0, s16 y1, s16 x1, EmbColor *color) {
         }
     }
 }
+#undef RGB565
+#undef RGB5A3
 /* fzgx:end fn_3_152BC */

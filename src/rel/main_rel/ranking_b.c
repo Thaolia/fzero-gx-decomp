@@ -532,4 +532,5 @@ void fn_1_157FC8(void) {
         lbl_1_bss_8F578 = 0;
     }
 }
+#undef FONT_DRAW_TEXT_FLAGS
 /* fzgx:end fn_1_157FC8 */

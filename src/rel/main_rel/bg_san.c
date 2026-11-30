@@ -1850,4 +1850,9 @@ void fn_1_DA6A8(void *arg0, uptr arg1) {
 }
 
 Obj_1_bss_7AD78 lbl_1_bss_7AD78;
+#undef LIG_CLAMP
+#undef LIG_MIN
+#undef LIG_CLAMP01
+#undef LIG_LEN2
+#undef CLAMP_D9224
 /* fzgx:end fn_1_DA6A8 */

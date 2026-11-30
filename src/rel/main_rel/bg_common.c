@@ -466,6 +466,7 @@ void fn_1_103B00(BgTexObj *obj) {
     s.unk_1C++;
     obj->state = s;
 }
+#undef CLAMP
 /* fzgx:end fn_1_103B00 */
 
 /* fzgx:begin fn_1_103D28 */
@@ -1492,6 +1493,10 @@ void fn_1_1049E0(void *arg0, f32 arg1) {
             lbl_1_bss_85280__fzgx_offset_4, lbl_1_bss_854B8__fzgx_offset_14[index], (ARQCallback)fn_1_106D30);
     }
 }
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
 /* fzgx:end fn_1_1049E0 */
 
 /* fzgx:begin fn_1_1050D0 noprologue */
@@ -1734,6 +1739,13 @@ loop_test:
     }
     }
 }
+#undef GX_WRITE_U8
+#undef GX_WRITE_U16
+#undef GX_WRITE_U32
+#undef GX_WRITE_F32
+#undef GX_WRITE_RAS_REG
+#undef GX_WRITE_XF_REG_HDR
+#undef __WGPIPE
 /* fzgx:end fn_1_1050D0 */
 
 /* fzgx:begin fn_1_105724 */

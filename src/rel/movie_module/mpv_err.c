@@ -135,4 +135,7 @@ void fn_12_A790(void) {
     lbl_12_bss_4E60[3] = 0;
     lbl_12_bss_4E60[4] = 0;
 }
+#undef SKIP
+#undef PEEK
+#undef ONE
 /* fzgx:end fn_12_A790 */

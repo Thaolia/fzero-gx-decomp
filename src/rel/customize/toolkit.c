@@ -593,6 +593,10 @@ void fn_3_18614(void) {
 }
 
 #pragma opt_propagation reset
+#undef PAD_PRESS
+#undef PAD_REPEAT
+#undef BIT
+#undef ENTRY_IN
 /* fzgx:end fn_3_18614 */
 
 /* fzgx:begin fn_3_18960 noprologue */
@@ -1078,6 +1082,9 @@ lbl_3_bss_A2438.unk_10 ? (char *)fzgx_pool_data_lbl_3_data_3618_70C : (char *)fz
 }
 if (fn_3_19C94() == 13 || fn_3_19C94() == 14) fn_3_146BC(arg0);
 }
+#undef lbl_801A66B4
+#undef fade
+#undef fade_add
 /* fzgx:end fn_3_18960 */
 
 /* fzgx:begin fn_3_19C50 noprologue */

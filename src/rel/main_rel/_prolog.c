@@ -442,6 +442,7 @@ void _prolog(void) {
         }
     }
 }
+#undef DATA
 /* fzgx:end _prolog */
 
 /* fzgx:begin fn_1_634 */

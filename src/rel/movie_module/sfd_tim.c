@@ -720,6 +720,7 @@ void fn_12_2DBD4(MovieModule *module, int arg1, int arg2, int *out, int arg4) {
 }
 
 #pragma opt_common_subs reset
+#undef g
 /* fzgx:end fn_12_2DBD4 */
 
 /* fzgx:begin fn_12_2DEB0 noprologue */

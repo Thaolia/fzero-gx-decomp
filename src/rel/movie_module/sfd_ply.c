@@ -1661,4 +1661,5 @@ void fn_12_2CD6C(void) {
     fn_12_2EBAC();
 }
 #undef v12
+#undef FIELD
 /* fzgx:end fn_12_2CD6C */

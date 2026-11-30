@@ -2628,4 +2628,6 @@ s32 fn_1_542A8(void) {
 f32 fn_1_542B8(void) {
     return lbl_1_data_1C508;
 }
+#undef GX_FIFO_F32
+#undef MIN
 /* fzgx:end fn_1_542B8 */

@@ -837,4 +837,6 @@ s32 fn_1_152FAC(s16 idx, s32 id, s16 y, s16 x, GridCell *table, s16 rows, s16 co
     lbl_1_bss_8B3A0.cur[idx].grp = grp;
     return id;
 }
+#undef CELL_HIDDEN
+#undef CELL_LOCKED
 /* fzgx:end fn_1_152FAC */

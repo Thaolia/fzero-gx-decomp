@@ -1511,4 +1511,7 @@ f32 fn_1_F4E3C(s32 count, f32 *x, f32 *z, f32 *y, f32 value) {
     sum = t * sum;
     return z0 + sum;
 }
+#undef g_flags
+#undef g_ctrl
+#undef g_end
 /* fzgx:end fn_1_F4E3C */

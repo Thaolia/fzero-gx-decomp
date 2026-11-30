@@ -2343,6 +2343,7 @@ void fn_1_F6A8(void) {
     fn_80006E10( (uptr)((const char *)dat + 0x350));
 }
 #pragma opt_common_subs reset
+#undef ALIGN32
 /* fzgx:end fn_1_F6A8 */
 
 /* fzgx:begin fn_1_FA84 noprologue */
@@ -3546,6 +3547,9 @@ void fn_1_11544(LiveCam *cam) {
 
 
 #pragma opt_propagation reset
+#undef RAND_FLOAT
+#undef CLAMP
+#undef MIN
 /* fzgx:end fn_1_11544 */
 
 /* fzgx:begin fn_1_11748 noprologue */

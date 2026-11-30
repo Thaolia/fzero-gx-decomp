@@ -1718,6 +1718,15 @@ void fn_1_1011CC(int arg0, int arg1) {
     fn_80074918(1, 3, 0);
     fn_800720B0(0);
 }
+#undef BG_CAS_CLAMP
+#undef RANDF
+#undef RAND_FRAC
+#undef JITTER
+#undef cas_set_color
+#undef F65_DUMMY_QUADS
+#undef F65_DUMMY_VTX
+#undef CUR
+#undef arg0
 /* fzgx:end fn_1_1011CC */
 
 /* fzgx:begin fn_1_101348 */

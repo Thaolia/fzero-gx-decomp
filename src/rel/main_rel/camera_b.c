@@ -756,6 +756,7 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
     fn_1_8A0C(((s32)fn_1_5910()));
 }
 #pragma opt_lifetimes reset
+#undef camera_update_look
 /* fzgx:end fn_1_8D08 */
 
 /* fzgx:begin fn_1_90E0 noprologue */
@@ -1718,6 +1719,15 @@ u8 lbl_1_data_3A2C[0x1A4] = {
     0x3EU, 0xCFU, 0xDFU, 0x3BU, 0x3FU, 0xBEU, 0x14U, 0x7BU, 0x42U, 0xA0U, 0x00U, 0x00U, 0x08U, 0x00U, 0x00U, 0x00U,
     0x00U, 0x02U, 0x00U, 0x00U
 };
+#undef P32
+#undef P64
+#undef PV
+#undef PVV
+#undef RATE90
+#undef CLAMP90
+#undef FOVRATE90
+#undef bad
+#undef obj3
 /* fzgx:end fn_1_90E0 */
 
 /* fzgx:begin fn_1_A888 */

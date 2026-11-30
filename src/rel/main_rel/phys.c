@@ -4981,6 +4981,7 @@ void fn_1_E87FC(PhysObj *obj) {
     obj->unk_14++;
     obj->unk_10++;
 }
+#undef BUTTONS
 /* fzgx:end fn_1_E87FC */
 
 /* fzgx:begin fn_1_E8938 */
@@ -5509,4 +5510,12 @@ void fn_1_E95B4(void) {
     state_final->unk_260 = table[235];
     fn_1_8D1C8((u8 *)state_final + 0x210, fn_1_E8938, 0);
 }
+#undef fzgx_pool_rodata_lbl_1_rodata_6780
+#undef fzgx_pool_rodata_lbl_1_rodata_6780_20
+#undef fzgx_pool_rodata_lbl_1_rodata_67A8
+#undef fzgx_pool_rodata_lbl_1_rodata_6780_D0
+#undef fzgx_pool_rodata_lbl_1_rodata_6780_384
+#undef fzgx_pool_rodata_lbl_1_rodata_6780_390
+#undef fzgx_pool_rodata_lbl_1_rodata_6780_39C
+#undef fzgx_pool_rodata_lbl_1_rodata_6780_3A0
 /* fzgx:end fn_1_E95B4 */

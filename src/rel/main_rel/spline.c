@@ -609,6 +609,9 @@ void fn_1_F5D94(void *arg0) {
         v13 = (u8 *)v13 + 52;
     }
 }
+#undef F
+#undef I
+#undef RND
 /* fzgx:end fn_1_F5D94 */
 
 /* fzgx:begin fn_1_F65A0 */
@@ -1140,6 +1143,10 @@ void fn_1_F7338(int arg0, void *arg1, void *arg2) {
         }
     }
 }
+#undef F65_DUMMY_QUADS
+#undef F65_DUMMY_VTX
+#undef CUR
+#undef arg0
 /* fzgx:end fn_1_F7338 */
 
 /* fzgx:begin fn_1_F73A8 */

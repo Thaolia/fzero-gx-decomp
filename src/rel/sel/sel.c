@@ -8843,4 +8843,14 @@ SelScene lbl_10_data_908[] = {
     { "SMD_SEL_START_YOUR_ENGINE", fn_10_4568, fn_10_4600, fn_10_472C },
     { "SMD_SEL_BOTTOM", fn_1_12B4, fn_1_12FC, fn_1_1300 },
 };
+#undef PLAYER
+#undef PLAYER_DATA_SIZE
+#undef SCAN_PLAYERS
+#undef MAY_CANCEL
+#undef MAY_CANCEL_G
+#undef SEL
+#undef CLAMP
+#undef PADW
+#undef WRAP
+#undef SEL_MAX
 /* fzgx:end fn_10_CFDC */

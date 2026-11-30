@@ -2772,6 +2772,33 @@ void fn_8_8E00(void) {
 #undef RF
 #undef RD
 #undef RV
+#undef RF_0x20
+#undef RF_0x34
+#undef RF_0x38
+#undef RF_0xac
+#undef RF_0xb0
+#undef RF_0xb4
+#undef RF_0xb8
+#undef RF_0xbc
+#undef RF_0xc0
+#undef RF_0xc4
+#undef RF_0xc8
+#undef RF_0xcc
+#undef RF_0xd0
+#undef RF_0xd4
+#undef RF_0xd8
+#undef RF_0xdc
+#undef RF_0xe0
+#undef RF_0xe4
+#undef RF_0xe8
+#undef RF_0xec
+#undef RF_0xf0
+#undef RF_0xf4
+#undef RF_0xf8
+#undef RF_0xfc
+#undef RF_0x100
+#undef RF_0x104
+#undef RF_0x108
 /* fzgx:end fn_8_8E00 */
 
 /* fzgx:begin fn_8_988C */

@@ -1091,4 +1091,9 @@ void fn_1_1030D4(fn_1_1030D4_Arg *arg) {
         obj->rot_z = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_z, anim->count_z, t);
     }
 }
+#undef v1
+#undef ARR
+#undef N
+#undef B
+#undef NF
 /* fzgx:end fn_1_1030D4 */

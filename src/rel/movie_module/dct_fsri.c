@@ -312,4 +312,7 @@ void DCT_FsriInit(void) {
     if ((s32)v5 > 32 - (n)) { \
         (dst) |= v7 >> (64 - (n) - v5); \
     }
+#undef READ_BITS
+#undef SKIP_BITS
+#undef PEEK_BITS
 /* fzgx:end DCT_FsriInit */

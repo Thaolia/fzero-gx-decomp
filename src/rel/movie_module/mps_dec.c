@@ -455,4 +455,5 @@ void fn_12_6704(void) {
 // fn_12_6708: empty in retail (single blr).
 void fn_12_6708(void) {
 }
+#undef PEEK_BITS
 /* fzgx:end fn_12_6708 */

@@ -1059,6 +1059,7 @@ s32 fn_12_11168(void) {
     return first < second;
 }
 }
+#undef MPVVLC_VLC_AREA_SIZE
 /* fzgx:end fn_12_11168 */
 
 /* fzgx:begin fn_12_11188 */
@@ -1187,4 +1188,8 @@ void fn_12_11254(MovieModule *movie, s32 frame) {
     *(f64 *)d = f0; \
     *(f64 *)(d + 8) = f1; \
     d += (_n) * 8
+#undef ROW2_DCBZ
+#undef ROW2
+#undef ROW16_DCBZ
+#undef ROW16
 /* fzgx:end fn_12_11254 */

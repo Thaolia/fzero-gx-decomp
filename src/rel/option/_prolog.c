@@ -5383,6 +5383,19 @@ u8 *fn_4_A82C(u8 *s) {
     }
     return 0;
 }
+#undef GX_FIFO_F32
+#undef POS3
+#undef DOLPHIN_GX_H
+#undef GX_WRITE_U8
+#undef GX_WRITE_U16
+#undef GX_WRITE_U32
+#undef GX_WRITE_F32
+#undef GX_WRITE_RAS_REG
+#undef GX_WRITE_XF_REG_HDR
+#undef CLAMP
+#undef CAL_PADS
+#undef FN_4_4DF8_PLACE_GC
+#undef FN_4_4DF8_PLACE
 /* fzgx:end fn_4_A82C */
 
 /* fzgx:begin fn_4_AB30 noprologue */

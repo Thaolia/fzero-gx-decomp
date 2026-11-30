@@ -488,4 +488,8 @@ void fn_3_17854(void) {
     pkt.flags = 5;
     fn_1_4F734(&pkt);
 }
+#undef PALETTE
+#undef CLAMP
+#undef EDITOR
+#undef RGB
 /* fzgx:end fn_3_17854 */

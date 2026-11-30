@@ -5522,4 +5522,12 @@ u8 fn_14_DF70(void) {
     }
     return 1;
 }
+#undef PP_FADE
+#undef PP_CLAMP
+#undef FN_14_7584_CLAMP01
+#undef FN_14_7584_MIN_SIZE
+#undef MSG
+#undef KIND
+#undef FN_14_8A54_DRAW_MODEL
+#undef MSG2
 /* fzgx:end fn_14_DF70 */

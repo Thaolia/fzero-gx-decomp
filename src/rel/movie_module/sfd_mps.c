@@ -886,6 +886,8 @@ int fn_12_25748(SfdHandle_u3 *handle, int stream_index, const unsigned char *dat
     }
     return sfmps_CopyUo(handle, stream_index, data, size);
 }
+#undef FIELD
+#undef WORK
 /* fzgx:end fn_12_25748 */
 
 /* fzgx:begin fn_12_25AAC */

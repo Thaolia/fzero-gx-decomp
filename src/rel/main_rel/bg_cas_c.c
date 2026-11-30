@@ -934,6 +934,7 @@ void fn_1_FCA10(void) {
     fn_80072CC4(3, 7, 4, 0, 7);
     fn_80072E20(3, 0, 0, 0, 1, 0);
 }
+#undef CAS_VIEW
 /* fzgx:end fn_1_FCA10 */
 
 /* fzgx:begin fn_1_FCF50 */
@@ -1985,4 +1986,5 @@ void fn_1_FE5C4(u8 arg0, u32 arg1, u32 arg2, u8 arg3) {
     *(u32 *)((u8 *)&lbl_1_bss_850C0 + 0x8) = arg2;
     *(u32 *)((u8 *)&lbl_1_bss_850C0 + 0xc) = arg1;
 }
+#undef FD844_SLOT
 /* fzgx:end fn_1_FE5C4 */

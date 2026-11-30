@@ -427,4 +427,5 @@ void fn_1_6394(void) {
 void fn_1_63D4(void) {
     fn_1_F3D0(live_camera);
 }
+#undef CAM_MODE
 /* fzgx:end fn_1_63D4 */

@@ -288,4 +288,6 @@ void fn_1_10780C(void *arg0, void *arg1, u32 *arg2, void *arg3) {
     lbl_8006D668(arg2);
     fn_1_1071E8(t0, lbl_1_bss_86ECC, arg0, arg1, arg3);
 }
+#undef normal_out
+#undef TRANSLATE_COL
 /* fzgx:end fn_1_10780C */

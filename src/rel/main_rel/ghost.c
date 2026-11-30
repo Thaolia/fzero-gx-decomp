@@ -3122,6 +3122,13 @@ void fn_1_EB8F4(void)
     fn_1_49410();
     fn_1_49614();
 }
+#undef PANEL_COLOR
+#undef PF
+#undef PW
+#undef PH
+#undef PC
+#undef PB
+#undef lbl_1_bss_7B180
 /* fzgx:end fn_1_EB8F4 */
 
 /* fzgx:begin fn_1_EC900 */
@@ -4181,6 +4188,10 @@ packed_flag:
         }
     }
 }
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
 /* fzgx:end fn_1_ECF88 */
 
 /* fzgx:begin fn_1_ED540 noprologue */
@@ -4754,6 +4765,10 @@ next:
     }
 }
 #pragma opt_dead_assignments reset
+#undef gclamp
+#undef gfade
+#undef SCREEN_SCALE
+#undef SIGN_CHAR
 /* fzgx:end fn_1_ED540 */
 
 /* fzgx:begin fn_1_EE3F4 */
@@ -5222,6 +5237,7 @@ void fn_1_EE530(void) {
  }
  }
 }
+#undef eeclamp
 /* fzgx:end fn_1_EE530 */
 
 /* fzgx:begin fn_1_EEB44 noprologue */
@@ -7325,6 +7341,7 @@ s32 fn_1_F0E00(s32 idx, s32 *out) {
     }
     return 1;
 }
+#undef tbl
 /* fzgx:end fn_1_F0E00 */
 
 /* fzgx:begin fn_1_F1300 */

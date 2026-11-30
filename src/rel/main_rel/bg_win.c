@@ -1337,6 +1337,10 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
     }
 }
 #pragma opt_lifetimes reset
+#undef CLAMP
+#undef CONVERT
+#undef SET_COLOR
+#undef SET_VALUE
 /* fzgx:end fn_1_15C6C0 */
 
 /* fzgx:begin fn_1_15DD7C */
@@ -2527,4 +2531,18 @@ void fn_1_15EFEC(s32 arg0) {
 void *fn_1_15F618(s32 index) {
     return (u8 *)&lbl_1_bss_8FDA8 + index * 0x34;
 }
+#undef pool_14
+#undef pool_1c
+#undef pool_20
+#undef pool_30
+#undef pool_3c
+#undef pool_58
+#undef pool_5c
+#undef pool_e4
+#undef pool_ec
+#undef pool_fc
+#undef pool_100
+#undef pool_170
+#undef pool_174
+#undef pool_190
 /* fzgx:end fn_1_15F618 */

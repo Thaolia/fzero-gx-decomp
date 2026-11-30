@@ -1452,4 +1452,5 @@ __declspec(section ".data") u8 lbl_1_data_27E14[12] __attribute__((aligned(4))) 
     0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U
 };
 #pragma explicit_zero_data reset
+#undef LC_MTX
 /* fzgx:end fn_1_9A0A8 */

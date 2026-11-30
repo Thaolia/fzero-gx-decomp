@@ -10527,4 +10527,5 @@ static const ColiColor coli_debug_colors_c[6] = {
 
 /* Unknown retail object: .data 56D0, the words -1 and 0, no retail reader */
 s32 coli_unknown_56D0[2] = {-1, 0};
+#undef COLI_DEG_TO_S16
 /* fzgx:end fn_1_224F8 */

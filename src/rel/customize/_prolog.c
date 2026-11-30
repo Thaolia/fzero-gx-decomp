@@ -819,6 +819,7 @@ void fn_3_CB4(char *name) {
     fn_1_4AEC0(0);
     fn_1_4AEB4(pool->values[0x44 / 4]);
 }
+#undef PATH
 /* fzgx:end fn_3_CB4 */
 
 /* fzgx:begin fn_3_E64 */
@@ -2607,6 +2608,18 @@ void fn_3_33A0(void) {
     }
     *(u32 *)(*(u16 (*)[24])&lbl_3_bss_F0) &= 0x02ffffff;
 }
+#undef save_slot
+#undef save_state
+#undef save_previous_state
+#undef save_frame
+#undef save_attempts
+#undef save_error
+#undef save_free_blocks
+#undef save_free_files
+#undef save_result
+#undef save_choice
+#undef save_timer
+#undef customize_save_move
 /* fzgx:end fn_3_33A0 */
 
 /* fzgx:begin fn_3_3438 */
@@ -6881,6 +6894,7 @@ extern s32 memcmp(uptr, uptr, u32);
 s32 fn_3_837C(s16 arg0) {
     return memcmp((uptr)(&lbl_3_bss_243C0), (uptr)(((u8 *)(&lbl_3_bss_140) + (arg0 * 0x81C0))), 0x81C0U) != 0;
 }
+#undef RECORD
 /* fzgx:end fn_3_837C */
 
 /* fzgx:begin fn_3_83CC noprologue */
@@ -8014,6 +8028,33 @@ void fn_3_8A90(void) {
     }
 }
 #pragma opt_lifetimes reset
+#undef lbl_3_data_374
+#undef fzgx_customize_data_prefix
+#undef fzgx_customize_data_tail
+#undef lbl_3_data_160
+#undef lbl_3_data_2E4
+#undef lbl_3_data_35C
+#undef lbl_3_data_E80
+#undef lbl_3_data_EC8
+#undef lbl_3_data_15CC
+#undef lbl_3_data_228
+#undef lbl_3_rodata_0__fzgx_offset_4
+#undef lbl_3_rodata_0__fzgx_offset_8
+#undef lbl_3_rodata_0__fzgx_offset_14
+#undef lbl_3_rodata_44__fzgx_offset_0
+#undef lbl_3_rodata_44__fzgx_offset_8
+#undef lbl_3_rodata_44__fzgx_offset_C
+#undef lbl_3_rodata_44__fzgx_offset_10
+#undef lbl_3_rodata_44__fzgx_offset_18
+#undef lbl_3_rodata_44__fzgx_offset_1C
+#undef lbl_3_rodata_44__fzgx_offset_20
+#undef lbl_3_rodata_44__fzgx_offset_24
+#undef lbl_3_rodata_44__fzgx_offset_2C
+#undef lbl_3_rodata_44__fzgx_offset_38
+#undef lbl_3_rodata_44__fzgx_offset_98
+#undef SET_RETURN_CALLBACK
+#undef DIALOG_INPUT
+#undef DIALOG_DRAW
 /* fzgx:end fn_3_8A90 */
 
 /* fzgx:begin fn_3_968C */
@@ -8809,6 +8850,16 @@ void fn_3_990C(void) {
     fn_1_FD844(player_2, &lbl_3_bss_2C7C0[i]);
     fn_1_FE004();
 }
+#undef fzgx_obj_lbl_3_data_0
+#undef fzgx_obj_lbl_3_data_A8
+#undef fzgx_obj_lbl_3_data_B4
+#undef fzgx_obj_lbl_3_data_B8
+#undef fzgx_obj_lbl_3_data_BC
+#undef fzgx_obj_lbl_3_data_11DC
+#undef fzgx_obj_lbl_3_data_1678
+#undef fzgx_obj_lbl_3_data_18A4
+#undef fzgx_obj_lbl_3_data_18B0
+#undef fzgx_obj_lbl_3_data_18C0
 /* fzgx:end fn_3_990C */
 
 /* fzgx:begin fn_3_9CA8 noprologue */
@@ -8995,6 +9046,8 @@ s32 fn_3_9CA8(void) {
     }
     return result;
 }
+#undef WRAP
+#undef CLAMP
 /* fzgx:end fn_3_9CA8 */
 
 /* fzgx:begin fn_3_A12C noprologue */
@@ -9810,6 +9863,35 @@ void fn_3_A12C(void) {
     }
 }
 #pragma opt_lifetimes reset
+#undef lbl_3_data_374
+#undef fzgx_customize_data_prefix
+#undef fzgx_customize_data_tail
+#undef lbl_3_data_160
+#undef lbl_3_data_2E4
+#undef lbl_3_data_35C
+#undef lbl_3_data_E80
+#undef lbl_3_data_EC8
+#undef lbl_3_data_15CC
+#undef lbl_3_rodata_0__fzgx_offset_4
+#undef lbl_3_rodata_0__fzgx_offset_8
+#undef lbl_3_rodata_0__fzgx_offset_14
+#undef lbl_3_rodata_44__fzgx_offset_0
+#undef lbl_3_rodata_44__fzgx_offset_8
+#undef lbl_3_rodata_44__fzgx_offset_C
+#undef lbl_3_rodata_44__fzgx_offset_10
+#undef lbl_3_rodata_44__fzgx_offset_18
+#undef lbl_3_rodata_44__fzgx_offset_1C
+#undef lbl_3_rodata_44__fzgx_offset_20
+#undef lbl_3_rodata_44__fzgx_offset_24
+#undef lbl_3_rodata_44__fzgx_offset_2C
+#undef lbl_3_rodata_44__fzgx_offset_38
+#undef lbl_3_rodata_44__fzgx_offset_98
+#undef SET_RETURN_CALLBACK
+#undef DIALOG_INPUT
+#undef data_unk_160
+#undef data_unk_2E4
+#undef data_unk_35C
+#undef DIALOG_DRAW
 /* fzgx:end fn_3_A12C */
 
 /* fzgx:begin fn_3_AC4C */

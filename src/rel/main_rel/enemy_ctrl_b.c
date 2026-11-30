@@ -4473,4 +4473,12 @@ v18++;
 void fn_1_D0D68(s32 arg0) {
     fn_1_C8DC0(arg0);
 }
+#undef CLAMP
+#undef DIG
+#undef CURSET
+#undef CNT
+#undef LV
+#undef YV
+#undef YDEC
+#undef p3_s
 /* fzgx:end fn_1_D0D68 */

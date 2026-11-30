@@ -580,4 +580,15 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
 
 
 /* --- rel/movie_module/fn_12_3E688.c --- */
+#undef cft_rgb_yuv_coeff
+#undef cft_basic_ccir601
+#undef cft_yuv_rgb_coeff
+#undef cft_ptr_cr_rgb
+#undef cft_ptr_cb_rgb
+#undef cft_ptr_y__rgb
+#undef cft_conv_v_itbl
+#undef cft_conv_u_itbl
+#undef cft_conv_y_itbl
+#undef cft_rgb_yuv_ccir601
+#undef CFT_CLIP255
 /* fzgx:end fn_12_3E09C */

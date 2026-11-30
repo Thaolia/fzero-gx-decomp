@@ -1083,6 +1083,13 @@ void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
+#undef W
+#undef S
+#undef CALL
+#undef SJGET
+#undef SJPUT
+#undef SJRET
+#undef ADV
 /* fzgx:end fn_12_975C */
 
 /* fzgx:begin fn_12_9D08 */

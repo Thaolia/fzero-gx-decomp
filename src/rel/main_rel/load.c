@@ -443,6 +443,12 @@ void fn_1_451E4(void) {
         break;
     }
 }
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
+#undef sHead
+#undef HALF
 /* fzgx:end fn_1_451E4 */
 
 /* fzgx:begin fn_1_45730 noprologue */
@@ -701,6 +707,10 @@ u32 fn_1_45964(struct S45964 *arg0, void *arg1, u32 arg2, u32 arg3, u32 arg4) {
     }
 }
 #pragma opt_propagation reset
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
 /* fzgx:end fn_1_45964 */
 
 /* fzgx:begin fn_1_45A58 noprologue */
@@ -1382,6 +1392,10 @@ int fn_1_46144(LoadArchive *archive, s32 locked, s32 named) {
     }
     return 1;
 }
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
 /* fzgx:end fn_1_46144 */
 
 /* fzgx:begin fn_1_464BC */

@@ -416,4 +416,5 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     }
     }
 }
+#undef D6C10Nearest
 /* fzgx:end fn_1_D6C10 */

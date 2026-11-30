@@ -2508,6 +2508,7 @@ void fn_1_C40A0(Racer *racer)
         break;
     }
 }
+#undef FLAGS
 /* fzgx:end fn_1_C40A0 */
 
 /* fzgx:begin fn_1_C42F4 noprologue */
@@ -3985,4 +3986,10 @@ u32 fn_1_C6F70(void) {
 void fn_1_C6F80(u8 value) {
     lbl_1_bss_7AC90 = value;
 }
+#undef abs
+#undef fabs
+#undef CLAMP
+#undef SIGN
+#undef LINE
+#undef POINT
 /* fzgx:end fn_1_C6F80 */

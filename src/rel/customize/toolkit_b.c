@@ -6130,6 +6130,7 @@ void fn_3_255DC(void) {
     fn_3_23A1C(0x5A, 0x5A, 0xA, 0x97, 0);
     fn_3_1C278(lbl_3_bss_20.machine, lbl_3_bss_20.parts[0].id, lbl_3_bss_20.parts[1].id, lbl_3_bss_20.parts[2].id, NULL, 1.0f);
 }
+#undef CLAMP
 /* fzgx:end fn_3_255DC */
 
 /* fzgx:begin fn_3_268D0 */
@@ -8118,6 +8119,8 @@ void fn_3_29508(void) {
     }
     fn_3_1C8D0(fn_1_F7BE4(lbl_3_data_C4) != 0 ? lbl_3_data_C4 : -1, 0, 1.0f);
 }
+#undef PACKF
+#undef SCROLL
 /* fzgx:end fn_3_29508 */
 
 /* fzgx:begin fn_3_29C94 */

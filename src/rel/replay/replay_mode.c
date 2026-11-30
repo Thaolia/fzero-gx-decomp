@@ -594,4 +594,5 @@ void fn_13_F00(void) {
 // fn_13_FA8: empty in retail (single blr).
 void fn_13_FA8(void) {
 }
+#undef REPLAY
 /* fzgx:end fn_13_FA8 */

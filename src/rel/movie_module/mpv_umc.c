@@ -194,6 +194,10 @@ void fn_12_112D4(Stride *stride, Src *src, Dst *dst) {
         ROW16(n); ROW16(n); ROW16(n); ROW16(n);
     }
 }
+#undef ROW2_DCBZ
+#undef ROW2
+#undef ROW16_DCBZ
+#undef ROW16
 /* fzgx:end fn_12_112D4 */
 
 /* fzgx:begin fn_12_11860 noprologue */

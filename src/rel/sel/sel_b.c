@@ -11519,4 +11519,13 @@ void fn_10_2323C(void) {
 void fn_10_2324C(void) {
     lbl_10_bss_55680 = 0;
 }
+#undef SOFDEC_ADXT_H
+#undef LAYOUT_CHECK_H
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
+#undef GAME_MAIN_REL_CAR_TEST_TYPES_H
+#undef GAME_MAIN_REL_SHADOWMAP_TYPES_H
+#undef GAME_VEC3_H
 /* fzgx:end fn_10_2324C */

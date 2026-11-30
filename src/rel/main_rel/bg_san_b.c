@@ -274,4 +274,5 @@ u32 fn_1_DABB4(s32 mode, Fn1DABB4_Obj *arg1) {
     }
     return 1;
 }
+#undef MAX
 /* fzgx:end fn_1_DABB4 */

@@ -3522,6 +3522,7 @@ void fn_17_2414(void) {
     fn_1_49614();
     fn_1_49410();
 }
+#undef FN_17_2414_CLAMP
 /* fzgx:end fn_17_2414 */
 
 /* fzgx:begin fn_17_2938 */
@@ -17753,6 +17754,9 @@ void fn_17_4214(struct fn_17_4214_Arg0 *arg0) {
     *(struct fn_17_4214_Copy12 *)((u8 *)(uptr)arg0 + 168) = *(struct fn_17_4214_Copy12 *)&lbl_17_rodata_1B8;
     arg0->unk_A0 = 12288;
 }
+#undef SLOTS
+#undef ROWS
+#undef SEAT_NODE
 /* fzgx:end fn_17_4214 */
 
 /* fzgx:begin fn_17_424C */
@@ -141991,6 +141995,10 @@ void fn_17_6C30(fn_17_6C30_InterviewEntry *entry) {
     (*((u32 *)&lbl_1_bss_6EAB4)) &= ~0x2c;
     fn_8004BF0C((*(AdxPlayer * *)&lbl_1_bss_6EAD0)->handle, -0x14);
 }
+#undef LAYOUT_CHECK_JOIN2
+#undef LAYOUT_CHECK_JOIN
+#undef CHECK_SIZE
+#undef CHECK_OFFSET
 /* fzgx:end fn_17_6C30 */
 
 /* fzgx:begin fn_17_6D60 */

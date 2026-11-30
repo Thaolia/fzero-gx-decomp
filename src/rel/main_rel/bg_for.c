@@ -1004,6 +1004,11 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
     }
     }
 }
+#undef lbl_801A66A0
+#undef FLAGS
+#undef F
+#undef S
+#undef MAX
 /* fzgx:end fn_1_DD890 */
 
 /* fzgx:begin fn_1_DDF80 */
@@ -2006,6 +2011,7 @@ s16 fn_1_DF2A4(DF2A4Vec *pos, DF2A4Vec * __restrict prev, void *mtx, DF2A4Vec *p
     }
     return result;
 }
+#undef fn_1_DF2A4_operand
 /* fzgx:end fn_1_DF2A4 */
 
 /* fzgx:begin fn_1_DF6AC */
@@ -2637,6 +2643,7 @@ s32 fn_1_DFBBC(DFBBCCar *car, DFBBCObj *obj) {
 
 #pragma opt_common_subs reset
 #pragma opt_dead_assignments reset
+#undef CLAMP
 /* fzgx:end fn_1_DFBBC */
 
 /* fzgx:begin fn_1_E07B8 */

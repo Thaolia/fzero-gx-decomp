@@ -1215,4 +1215,5 @@ void fn_1_7E7A4(CarTest *test) {
     fn_80074D68(1.0f, 1.0f, 1.0f);
     fn_80074D78(1);
 }
+#undef CLAMP
 /* fzgx:end fn_1_7E7A4 */

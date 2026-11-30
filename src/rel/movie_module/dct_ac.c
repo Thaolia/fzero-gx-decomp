@@ -105,4 +105,7 @@ void fn_12_4D14(void) {
         }
     }
 }
+#undef dctac_i_const
+#undef dctac_f_const
+#undef dctac_version_dummy
 /* fzgx:end fn_12_4D14 */

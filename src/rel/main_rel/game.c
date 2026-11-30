@@ -13884,4 +13884,7 @@ u32 fn_1_40F34(void) {
 u8 fn_1_40F44(void) {
     return lbl_1_bss_25E90;
 }
+#undef GAME_MAIN_REL_GAME_TYPES_H
+#undef GAME_MAIN_REL_ADXT_STOP_TYPES_H
+#undef FN_1_3DE80_CLAMP
 /* fzgx:end fn_1_40F44 */

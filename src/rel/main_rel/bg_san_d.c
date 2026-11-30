@@ -518,4 +518,5 @@ s32 fn_1_DCB9C(s32 value, u32 *data) {
     }
     return 1;
 }
+#undef LC_MTX
 /* fzgx:end fn_1_DCB9C */

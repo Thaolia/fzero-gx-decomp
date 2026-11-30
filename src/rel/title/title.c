@@ -10428,4 +10428,7 @@ __declspec(section ".data") u32 lbl_8_data_7E50 __attribute__((aligned(8))) = 0x
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_8_data_7E54[12] __attribute__((aligned(4))) = "MASTER RECV";
 #pragma explicit_zero_data reset
+#undef FIND_CODE
+#undef RD
+#undef TITLE_READ
 /* fzgx:end fn_8_67B0 */

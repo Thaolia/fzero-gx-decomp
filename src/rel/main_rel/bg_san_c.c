@@ -838,4 +838,6 @@ int fn_1_DC1C0(int arg0, int arg1) {
     }
     return 1;
 }
+#undef wgPipe
+#undef DB9B0_PIPE_F
 /* fzgx:end fn_1_DC1C0 */

@@ -1453,6 +1453,7 @@ void fn_1_438AC(Fn142E74Object *arg0, Fn142E74Entry *arg1, s32 arg2) {
     }
     }
 }
+#undef MTXA
 /* fzgx:end fn_1_438AC */
 
 /* fzgx:begin fn_1_43E08 noprologue */
@@ -1598,6 +1599,7 @@ void fn_1_43E08(Obj *object, Entry *entry, u16 frameA, u16 frameB, f32 value) {
     }
 }
 #pragma opt_propagation reset
+#undef LC_MTX
 /* fzgx:end fn_1_43E08 */
 
 /* fzgx:begin fn_1_442D8 */
@@ -2096,4 +2098,6 @@ void fn_1_4502C(void) {
 void fn_1_451D4(void) {
     lbl_1_bss_384CC = 0;
 }
+#undef EVAL_TRACK
+#undef LC_MTX
 /* fzgx:end fn_1_451D4 */

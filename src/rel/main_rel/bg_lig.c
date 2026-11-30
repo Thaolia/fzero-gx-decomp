@@ -353,4 +353,9 @@ void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2) {
 int fn_1_D6740(void) {
     return 1;
 }
+#undef IDX
+#undef FLAG
+#undef DATA
+#undef SB0
+#undef SB1
 /* fzgx:end fn_1_D6740 */

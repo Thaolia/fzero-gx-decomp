@@ -1227,4 +1227,6 @@ void fn_3_BD30(void) {
     }
     *(u32 *)&(*(u16 (*)[24])&lbl_3_bss_F0)[18] = 0;
 }
+#undef SLOTS
+#undef HI
 /* fzgx:end fn_3_BD30 */

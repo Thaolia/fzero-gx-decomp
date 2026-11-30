@@ -2097,6 +2097,7 @@ void fn_1_A8F78(void) {
     fn_1_A9420(0);
     fn_1_A96BC();
 }
+#undef MTXA
 /* fzgx:end fn_1_A8F78 */
 
 /* fzgx:begin fn_1_A8FA0 noprologue */

@@ -1889,4 +1889,5 @@ void fn_1_1576B4(RankingState_76B4 *state) {
     }
 }
 #pragma opt_propagation reset
+#undef VRF
 /* fzgx:end fn_1_1576B4 */

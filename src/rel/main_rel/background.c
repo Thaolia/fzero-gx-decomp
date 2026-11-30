@@ -5033,6 +5033,18 @@ next:
         ((BurnerResourceObject *)lbl_1_bss_3BE0->unk_68)->b = lbl_1_bss_6EA68;
     }
 }
+#undef K_ONE
+#undef K_ZERO
+#undef STATE
+#undef BURNER_MAX
+#undef v19
+#undef v13
+#undef v28
+#undef v34
+#undef RES_OBJ
+#undef SCALE_X
+#undef SCALE_Y
+#undef SCALE_Z
 /* fzgx:end fn_1_9BBE4 */
 
 /* fzgx:begin fn_1_9C724 */

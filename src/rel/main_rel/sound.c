@@ -2506,6 +2506,16 @@ end:
 }
 
 #pragma opt_dead_assignments reset
+#undef S_FLAGS
+#undef S_FADE0
+#undef S_FADE1
+#undef S_TRACK
+#undef S_HANDLES
+#undef S_DISABLED
+#undef S_VOLUME
+#undef S_TARGET0
+#undef S_TARGET1
+#undef S_CYCLE
 /* fzgx:end fn_1_A1DCC */
 
 /* fzgx:begin fn_1_A2210 */
@@ -3903,6 +3913,8 @@ void fn_1_A3654(void *player, u32 id) {
         PLAY_SE(0xA9091200);
     }
 }
+#undef PLAY_SE
+#undef ABS
 /* fzgx:end fn_1_A3654 */
 
 /* fzgx:begin fn_1_A3A1C */
@@ -4261,6 +4273,8 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
     }
     return ret;
 }
+#undef ABS
+#undef SQ
 /* fzgx:end fn_1_A3D5C */
 
 /* fzgx:begin fn_1_A4268 */
@@ -4589,6 +4603,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
     *pitch = (*pitch < -3) ? -3 : ((*pitch > 32) ? 32 : *pitch);
     *fine = (*fine < -64) ? -64 : ((*fine > 63) ? 63 : *fine);
 }
+#undef FN_1_A4268_COUNT
 /* fzgx:end fn_1_A47F4 */
 
 /* fzgx:begin fn_1_A4BC8 */

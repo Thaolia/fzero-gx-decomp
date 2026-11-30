@@ -892,4 +892,10 @@ void fn_1_9F4B4(struct fn_1_9F4B4_Arg0 *arg0) {
 }
 
 #pragma opt_propagation reset
+#undef BG_FIFO
+#undef FIFO
+#undef XF_PUT
+#undef GX_PIPE
+#undef GXPosition3f32
+#undef GXTexCoord2f32
 /* fzgx:end fn_1_9F4B4 */
