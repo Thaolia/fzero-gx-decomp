@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 #include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
@@ -233,7 +234,7 @@ typedef struct {
 } Blend3;
 
 typedef struct {
-    u8 *kind;        /* 0x00: descriptor pointer, byte 3 is the blend key */
+    u32 kind;        /* 0x00: name (MMU window address or FZGX_MMU_HANDLE), byte 3 is the blend key */
     f32 f04;
     f32 f08;
     f32 f0C;
@@ -258,6 +259,9 @@ typedef struct {
     f32 f50;
     Blend3 tail[8];  /* 0x54..0xB4 */
 } DispEntry;
+CHECK_OFFSET_FIXED(DispEntry, f04, 0x4);
+CHECK_OFFSET_FIXED(DispEntry, tail, 0x54);
+CHECK_SIZE_FIXED(DispEntry, 0xB4);
 
 typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
 
@@ -4863,7 +4867,7 @@ void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, DispEntry *out) {
     rate = delta;
     rate /= 8.0f;
 
-    out->kind = (((u8 *)&lbl_1_data_4634C));
+    out->kind = FZGX_MMU_HANDLE(((u8 *)&lbl_1_data_4634C));
     out->f04 = x->f04 + y->f04 + z->f04;
 
     blend = out->f04;

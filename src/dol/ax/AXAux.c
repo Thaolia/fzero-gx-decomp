@@ -112,7 +112,7 @@ void fn_80020E3C(void) {
 }
 
 struct fn_80020E4C_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 u32 fn_80020E4C(struct fn_80020E4C_Arg0 *arg0) {
@@ -129,7 +129,7 @@ void fn_80020E80(u32 *out) {
 }
 
 struct fn_80020EA0_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 extern u32 lbl_801A6AE4;
@@ -139,7 +139,7 @@ void fn_80020EA0(struct fn_80020EA0_Arg0 *arg0) {
 }
 
 struct fn_80020EBC_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 
@@ -148,7 +148,7 @@ void fn_80020EBC(struct fn_80020EBC_Arg0 *arg0) {
 }
 
 struct fn_80020EDC_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 
@@ -157,7 +157,7 @@ void fn_80020EDC(struct fn_80020EDC_Arg0 *arg0) {
 }
 
 struct fn_80020EFC_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 
@@ -166,7 +166,7 @@ void fn_80020EFC(struct fn_80020EFC_Arg0 *arg0) {
 }
 
 struct fn_80020F1C_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 u32 fn_80020F1C(struct fn_80020F1C_Arg0 *arg0) {
@@ -178,7 +178,7 @@ u32 fn_80020F1C(struct fn_80020F1C_Arg0 *arg0) {
 }
 
 struct fn_80020F50_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 
@@ -187,7 +187,7 @@ void fn_80020F50(struct fn_80020F50_Arg0 *arg0) {
 }
 
 struct fn_80020F6C_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 extern u32 lbl_801A6AE8;
@@ -197,7 +197,7 @@ void fn_80020F6C(struct fn_80020F6C_Arg0 *arg0) {
 }
 
 struct fn_80020F88_Arg0 {
-    uptr unk_0;
+    u32 unk_0;
 };
 
 extern u32 lbl_801A6AEC;

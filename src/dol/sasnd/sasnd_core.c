@@ -116,7 +116,7 @@ static const s16 lbl_80092D40[4200] = {
 const char *const lbl_801A7328 = lbl_80092BD8;
 extern u8 lbl_801A6608[8];
 
-void fn_80065AC4(u32 request);
+void fn_80065AC4(uptr request);
 void fn_80065AD0(uptr request);
 s32 fn_80065B08(u32 arg0);
 void fn_80068EB4(void);
@@ -194,7 +194,7 @@ void fn_80065A7C(u32 arg0) {
     lbl_801A6C80->outCount = lbl_801A6C80->outCount + 1;
 }
 
-void fn_80065AC4(u32 request) {
+void fn_80065AC4(uptr request) {
     lbl_801A6C7C = 0;
 }
 

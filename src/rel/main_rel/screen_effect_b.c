@@ -1146,8 +1146,8 @@ void fn_1_7926C(s32 arg0) {
     f32 fzgx_live;
     FontDrawPacket packet;
     FontDrawPacket packet2;
-    uptr texture;
-    uptr texture2;
+    u32 texture;
+    u32 texture2;
     u32 format;
     u32 unused14;
     u32 unused10;

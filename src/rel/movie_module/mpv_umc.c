@@ -646,7 +646,7 @@ void fn_12_12270(MovieModule_u0 *module) {
 
 /* --- rel/movie_module/fn_12_12324.c --- */
 void fn_12_12324(u8 *src, u32 *table, void *unused) {
-    uptr *q;
+    u32 *q;
     s32 count;
     u32 stride;
     u8 *p;

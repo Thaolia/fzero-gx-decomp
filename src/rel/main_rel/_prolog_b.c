@@ -312,7 +312,7 @@ u8 fn_1_1304__lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 
 u8 fn_1_1304__lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
 u8 fn_1_1304__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
 u8 fn_1_1304__lbl_1_data_2B64 = 1;
-uptr fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+u32 fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 u8 fn_1_1304__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 #endif
 
@@ -2034,7 +2034,7 @@ void fn_1_41A8(void) {
     fn_1_41A8_Manager *entry;
     fn_1_41A8_Manager *manager;
     uptr *dac;
-    u32 *da8;
+    uptr *da8;
     int i;
     fn_1_41A8_Node *node;
     void (*callback)(void *, u32);

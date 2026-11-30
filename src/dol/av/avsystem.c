@@ -395,11 +395,11 @@ void fn_80070158(s32 useLC) {
     lbl_801A6D00 = (AvSysState *)(base + lbl_801A6CEC);
     lbl_801A6CEC += 0x1C0;
     first.value = base + lbl_801A6CEC;
-    lbl_801A6CEC += 0x1C;
+    lbl_801A6CEC += 7 * sizeof(uptr);
     lbl_801A6CEC = (((lbl_801A6CEC - 1) >> 5) + 1) << 5;
     second = base + lbl_801A6CEC;
     lbl_801A6CEC += 0xCA0;
-    lbl_801A6D30 = (u32 *)first.value;
+    lbl_801A6D30 = (uptr *)first.value;
     lbl_801A6D38 = second;
     lbl_801A6CEC = (lbl_801A6CEC + 0x3FF) & ~0x3FF;
     for (i = 0; i < 16; i++) {

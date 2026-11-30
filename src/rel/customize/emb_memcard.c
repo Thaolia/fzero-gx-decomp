@@ -55,7 +55,7 @@ typedef struct { u32 unk0; Vec eye, target; f32 unk1c; s16 roll; u16 unk22; } Ca
 
 typedef struct { s16 x, y, z; } Rot;
 extern u32 lbl_801A6410;
-extern u32 *lbl_3_bss_A1784;
+extern uptr *lbl_3_bss_A1784;
 extern s32 lbl_3_bss_A1798;
 extern u32 lbl_3_bss_A179C;
 extern int fn_1_4C10(void);

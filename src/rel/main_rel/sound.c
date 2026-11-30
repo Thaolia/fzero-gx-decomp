@@ -2642,7 +2642,7 @@ void fn_1_A2210(u8 cue)
     uptr handle;
     s16 se;
     s8 id;
-    u32 *handles;
+    uptr *handles;
     u32 flags;
     const fn_1_A2210_CueEntry *entry;
 

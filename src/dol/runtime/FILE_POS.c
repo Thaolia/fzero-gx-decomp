@@ -49,7 +49,7 @@ typedef struct FILE {
     u8 *buffer;
     u32 buffer_size;
     u8 *buffer_ptr;
-    u32 buffer_length;
+    size_t buffer_length;
     u32 buffer_alignment;
     u32 saved_buffer_length;
     u32 buffer_position;

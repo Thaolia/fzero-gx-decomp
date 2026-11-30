@@ -12,9 +12,9 @@ extern uptr lbl_12_bss_4;
 /* fzgx:begin fn_12_4D4 */
 /* --- rel/movie_module/fn_12_4D4.c --- */
 
-void fn_12_4D4(u32 movie, s32 count, u32 *result, u32 *duration) {
+void fn_12_4D4(uptr movie, s32 count, uptr *result, u32 *duration) {
     s32 i;
-    u32 p;
+    uptr p;
 
     p = movie;
     *result = 0;

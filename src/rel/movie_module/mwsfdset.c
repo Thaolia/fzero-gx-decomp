@@ -150,7 +150,12 @@ s32 fn_12_39CF8(Fn12_39CF8_Object *object, s32 mode) {
 
     if (state == 0) {
         MWSFSVM_Error(lbl_12_rodata_28E0);
+#ifdef __MWERKS__
+        /* Retail returns whatever the void MWSFSVM_Error left in r3; any value adds an li. */
         return;
+#else
+        return 0;
+#endif
     }
 
     if (object == 0) {

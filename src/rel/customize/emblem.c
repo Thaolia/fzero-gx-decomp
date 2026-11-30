@@ -127,8 +127,8 @@ extern void fn_3_14778(u16, u16, u8, u32);
 void fn_3_13508(void);
 void fn_3_137AC(void);
 void fn_3_139F0(void);
-u32 fn_3_13D98(const char *path, u32 *out);
-u32 fn_3_13EA4(const char *path, u32 *out);
+u32 fn_3_13D98(const char *path, uptr *out);
+u32 fn_3_13EA4(const char *path, uptr *out);
 void fn_3_14080(void);
 void fn_3_142C4(void);
 u8 fn_3_14600(void);
@@ -156,7 +156,7 @@ u32 *lbl_3_bss_A1774 = 0;
 u8 lbl_3_bss_A1778;
 u32 lbl_3_bss_A177C;
 u32 lbl_3_bss_A1780;
-u32 *lbl_3_bss_A1784;
+uptr *lbl_3_bss_A1784;
 u32 lbl_3_bss_A1788;
 u32 lbl_3_bss_A178C[3];
 s32 lbl_3_bss_A1798;
@@ -173,7 +173,7 @@ u8 fn_3_1307C(void) {
 /* fzgx:end fn_3_1307C */
 
 /* fzgx:begin fn_3_1308C */
-void fn_3_1308C(u32 *arg0, u32 arg1, u32 arg2) {
+void fn_3_1308C(uptr *arg0, u32 arg1, u32 arg2) {
     lbl_3_bss_A177C = arg1;
     lbl_3_bss_A1780 = arg2;
     lbl_3_bss_A176C = arg0;
@@ -489,7 +489,7 @@ void fn_3_139F0(void) {
 /* fzgx:end fn_3_139F0 */
 
 /* fzgx:begin fn_3_13D98 */
-u32 fn_3_13D98(const char *path, u32 *out) {
+u32 fn_3_13D98(const char *path, uptr *out) {
     u8 header[0x60];
     u8 buffer[0x2000] __attribute__((aligned(32)));
     u8 i;
@@ -517,7 +517,7 @@ u32 fn_3_13D98(const char *path, u32 *out) {
 /* fzgx:end fn_3_13D98 */
 
 /* fzgx:begin fn_3_13EA4 */
-u32 fn_3_13EA4(const char *path, u32 *output) {
+u32 fn_3_13EA4(const char *path, uptr *output) {
     u8 header[0x60];
     u8 buffer[0x2000] __attribute__((aligned(32)));
     uptr *out;

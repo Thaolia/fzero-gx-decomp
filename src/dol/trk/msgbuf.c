@@ -306,7 +306,7 @@ u32 TRKGetBuffer(s32 arg0) {
     return v0;
 }
 
-u32 fn_80089244(u32 *arg0, u32 *arg1) {
+u32 fn_80089244(u32 *arg0, uptr *arg1) {
     TRKBuffer *v2;
     s32 v0;
     s32 v1;

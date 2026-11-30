@@ -108,11 +108,11 @@ void DCFlushRange(void *address, unsigned long length);
 
 extern unsigned short *lbl_801A6AFC;
 
-extern unsigned long lbl_801A6B00;
+extern u32 lbl_801A6B00;
 
-extern unsigned long lbl_801A6B04;
+extern u32 lbl_801A6B04;
 
-extern unsigned long lbl_801A6B08;
+extern u32 lbl_801A6B08;
 
 static inline void __AXWriteToCommandList(unsigned short data) {
     *lbl_801A6AFC = data;
@@ -120,7 +120,7 @@ static inline void __AXWriteToCommandList(unsigned short data) {
 }
 
 void fn_8002123C(void *sbuffer, void *buffer) {
-    unsigned long data;
+    u32 data;
     unsigned short *command_list;
     lbl_801A6B00 = 0x1A9;
     command_list = lbl_801A6AFC;

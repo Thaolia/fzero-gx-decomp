@@ -9,7 +9,7 @@ struct ARQRequest;
 extern struct ARQRequest *lbl_801A6A04;
 extern struct ARQRequest *lbl_801A6A0C;
 
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
+typedef void (*ARQCallback)(uptr pointerToARQRequest);
 
 typedef struct ARQRequest {
     struct ARQRequest *next;

@@ -450,7 +450,7 @@ static inline s32 reset_state(uptr arg0) {
  return 0;
 }
 static inline s32 reset_body(uptr arg0) {
- u32 *p_lbl_12_bss_7C64;
+ uptr *p_lbl_12_bss_7C64;
  s32 v0;
  sptr v6;
  s32 v3;
@@ -558,8 +558,8 @@ int fn_12_2B6B0(uptr arg0) {
  struct fn_12_2B6B0_Copy64 loc_28;
  u32 loc_C[7];
  u32 loc_8;
- u32 current;
- u32 *p_lbl_12_bss_7C64;
+ uptr current;
+ uptr *p_lbl_12_bss_7C64;
  u32 v3;
  struct { u32 value; } saved;
  uptr v5;

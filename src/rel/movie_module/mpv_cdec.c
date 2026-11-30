@@ -691,7 +691,7 @@ static inline void decode8(u8 *dst, const s16 *source, const u8 *table) {
 }
 
 void fn_12_8878(s16 *source, f64 *output, u32 *entries, const u8 *table) {
-    uptr *p;
+    u32 *p;
     s32 groups;
     u8 *base;
     s32 stride;

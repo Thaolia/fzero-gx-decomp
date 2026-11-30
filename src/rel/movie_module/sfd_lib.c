@@ -175,7 +175,7 @@ void fn_12_24B64(int *value) {
 
 /* fzgx:begin fn_12_24B80 */
 int fn_12_24B80(void) {
-    u32 *entry;
+    uptr *entry;
     int result;
     int final_result;
     int i;

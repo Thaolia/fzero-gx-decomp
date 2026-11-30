@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
@@ -2354,12 +2355,16 @@ typedef struct StcoliObj {
 } StcoliObj;
 
 /* fn_1_2277C */
+/* A 0xB4-byte car descriptor; word 0 is the name (an MMU window address or FZGX_MMU_HANDLE). */
 typedef struct StcoliDesc {
-    char *name;             /* 0x00 */
+    u32 name;               /* 0x00 */
     u8 pad04[0x50];
     Vec3 wheelPos[4];  /* 0x54 */
     Vec3 pointPos[4];  /* 0x84 */
 } StcoliDesc;
+CHECK_OFFSET_FIXED(StcoliDesc, wheelPos, 0x54);
+CHECK_OFFSET_FIXED(StcoliDesc, pointPos, 0x84);
+CHECK_SIZE_FIXED(StcoliDesc, 0xB4);
 
 /* fn_1_2277C */
 typedef struct {

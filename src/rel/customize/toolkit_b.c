@@ -3520,13 +3520,13 @@ static const u32 fn_3_21300_color334[1] = { 0x00FF0000 }; /* fzgx-allow: A1 reta
 static const u32 fn_3_21300_color338[1] = { 0x00FF0000 }; /* fzgx-allow: A1 retail pool bytes */
 static const u32 fn_3_21300_color33C[1] = { 0x00FF0000 }; /* fzgx-allow: A1 retail pool bytes */
 static const u32 fn_3_21300_color340[1] = { 0xFFFF0000 }; /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep25(void) { const unsigned long *volatile cp; cp = fn_3_21300_color328; } /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep26(void) { const unsigned long *volatile cp; cp = fn_3_21300_color32C; } /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep27(void) { const unsigned long *volatile cp; cp = fn_3_21300_color330; } /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep28(void) { const unsigned long *volatile cp; cp = fn_3_21300_color334; } /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep29(void) { const unsigned long *volatile cp; cp = fn_3_21300_color338; } /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep30(void) { const unsigned long *volatile cp; cp = fn_3_21300_color33C; } /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep31(void) { const unsigned long *volatile cp; cp = fn_3_21300_color340; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep25(void) { const u32 *volatile cp; cp = fn_3_21300_color328; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep26(void) { const u32 *volatile cp; cp = fn_3_21300_color32C; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep27(void) { const u32 *volatile cp; cp = fn_3_21300_color330; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep28(void) { const u32 *volatile cp; cp = fn_3_21300_color334; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep29(void) { const u32 *volatile cp; cp = fn_3_21300_color338; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_3_21300_fzgx_pool_keep30(void) { const u32 *volatile cp; cp = fn_3_21300_color33C; } /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep31(void) { const u32 *volatile cp; cp = fn_3_21300_color340; } /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime32(void) {
     volatile float s; volatile double d;  /* fzgx-allow: S2 pool primer sinks */
     s = 266.0f;

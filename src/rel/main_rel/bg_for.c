@@ -1361,7 +1361,7 @@ struct fn_1_DE9C4_Arg0 {
     const Vec3 *unk_16C;
 };
 void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
-    uptr *v2 = arg0->unk_160;
+    u32 *v2 = arg0->unk_160;
     f32 v12;
     f32 v16;
     f32 v17;

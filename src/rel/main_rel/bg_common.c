@@ -2262,7 +2262,7 @@ void fn_1_10688C(void) {
     u8 info[0x5C];
     fn_1_10688C_Model *models[2];
     s32 j;
-    uptr *set;
+    u32 *set;
     fn_1_10688C_Model *model;
     s16 k;
     s16 i;

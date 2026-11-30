@@ -123,7 +123,7 @@ extern void fn_12_2B25C(Sig_fn_12_2B25C_MovieModule *, void *);
 extern int fn_12_32DBC(void *, u8, s32 *);
 extern int fn_12_31528(void *, u8, s32 *);
 extern void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info);
-extern void fn_12_4D4(u32 movie, s32 count, u32 *result, u32 *duration);
+extern void fn_12_4D4(uptr movie, s32 count, uptr *result, u32 *duration);
 extern void fn_12_35060(void *, u8 *, u32);
 extern void fn_12_3530C(void *);
 extern int fn_12_3503C(void *);

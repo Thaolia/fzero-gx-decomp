@@ -44,7 +44,7 @@ typedef struct FILE {
     u8 *buffer;
     u32 buffer_size;
     u8 *buffer_ptr;
-    u32 buffer_length;
+    size_t buffer_length;
     u32 buffer_alignment;
     u32 saved_buffer_length;
     u32 buffer_position;
@@ -239,7 +239,7 @@ int fn_8008DB5C(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     }
 }
 
-s32 fn_8008DC10(void *arg0, void *arg1, u32 *arg2) {
+s32 fn_8008DC10(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     u32 v0;
     u32 v1;
 

@@ -22,4 +22,12 @@
     typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__)[1]
 #endif
 
+/* For types without pointers, whose layout is retail's on every target (disc data, the 0xB4-byte
+ * car descriptors): checked everywhere. */
+#define CHECK_SIZE_FIXED(T, size) \
+    typedef char LAYOUT_CHECK_JOIN(layout_size_fixed_, T)[(sizeof(T) == size) ? 1 : -1]
+#define CHECK_OFFSET_FIXED(T, field, offset) \
+    typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_fixed_, T), __LINE__) \
+        [((unsigned long)&((T *)0)->field == offset) ? 1 : -1]
+
 #endif

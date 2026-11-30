@@ -4,7 +4,7 @@
 
 
 /* --- dol/ARQPostRequest.c --- */
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
+typedef void (*ARQCallback)(uptr pointerToARQRequest);
 
 typedef struct ARQRequest {
     struct ARQRequest *next;

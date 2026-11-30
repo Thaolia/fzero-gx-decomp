@@ -346,7 +346,7 @@ void fn_3_15F44(void) {
     Obj_3_bss_A23EC *p_lbl_3_bss_A23EC;
     Obj_3_bss_A23EC *p_flags;
     s32 v0, v1, v2;
-    u32 *textures;
+    uptr *textures;
     s16 v3, v4, v5, v6;
     f32 v7, v8, v9, v10;
     u32 v11, v12;

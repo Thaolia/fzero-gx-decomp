@@ -515,7 +515,7 @@ typedef struct {
 } StatVec;
 
 typedef struct {
-    const char *name;
+    u32 name;
     f32 unk_4;
     f32 unk_8;
     f32 unk_C;
@@ -5885,7 +5885,7 @@ void fn_1_13F81C(void) {
 // Load the selected display resource, store its handle, and activate it.
 void fn_1_13F848(u32 arg0) {
     u32 selected_slot = arg0 & 0xFF;
-    uptr* handles = (u32*)lbl_1_bss_8E3E4;
+    u32* handles = (u32*)lbl_1_bss_8E3E4;
 
     handles[selected_slot] =
         fn_1_45D0(lbl_801A6410, 0x10440, lbl_1_data_419E0, 0x14F9);

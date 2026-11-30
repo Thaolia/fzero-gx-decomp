@@ -65,7 +65,7 @@ extern void fn_80088764(InitData *data, int value);
 extern void TRKPostEvent(InitData *data);
 extern void TRKGetBuffer(void);
 extern s32 fn_8008D410(void);
-extern s32 fn_80089244(u32 *out_a, u32 *out_b);
+extern s32 fn_80089244(u32 *out_a, uptr *out_b);
 extern s32 fn_80089144(void *value, u32 arg1);
 extern s32 fn_8008D3D4(void *dst, u32 size);
 extern s32 TRKAppendBuffer_ui8(void *buffer, const void *data, u32 length);

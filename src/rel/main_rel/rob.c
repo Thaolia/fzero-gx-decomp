@@ -4824,7 +4824,7 @@ void fn_1_80294(Fn80294Entry *entry, Fn80294Car *car, s32 arg2);
 void fn_1_80C18(u8 *arg0, u8 *arg1, s8 arg2);
 s32 fn_1_80CC4(s32 id, s32 mode, s32 suffix, void *arg3);
 void fn_1_80F1C(s32 arg0, void *arg1);
-void fn_1_80F80(u32 *p, s16 idx, s16 mask);
+void fn_1_80F80(uptr *p, s16 idx, s16 mask);
 void fn_1_810E4(u32 arg0);
 void fn_1_81164(Fn81164Car *car, s16 from, s16 to);
 void fn_1_81408(Fn81164Car *car, u8 fromMask, u8 toMask);

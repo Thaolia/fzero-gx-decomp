@@ -138,7 +138,8 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
-| (this commit) | M-013: `include/mmu.h` declares the VM functions once; cardata names are read through `FZGX_MMU_ADDR` (`_prolog.c`, `coli_b.c`, `sel_static_disp_c.c`) |
+| (next commit) | M-014: car descriptors' word 0 is `u32` (`StcoliDesc`, `DispEntry`, `StatRecord`, layout checked on every target with `CHECK_*_FIXED`), the custom machine's name goes through `FZGX_MMU_HANDLE`; M-015; 59 `ptr_width` sites: each pointer has the width of the data it walks |
+| `e0b5ac7` | M-013: `include/mmu.h` declares the VM functions once; cardata names are read through `FZGX_MMU_ADDR` (`_prolog.c`, `coli_b.c`, `sel_static_disp_c.c`) |
 | `4939c80`, `eaf4716` | M-002: pure address tables pointer-width, primer-only blobs `uptr`, the three blobs code reads become structs of text bytes and pointers; the last cast sites (`archive.c`, `sel_b.c`, `heap.c`, `sfd_adxt.c`, `sfx_cnv.c`); `FZGX_MMU_ADDR` for the cardata window |
 | `e9deced` | integers carried in pointer variables (car indices, a 0/1 result, an offset) round-trip through `sptr`/`uptr` |
 | `f2d3b3d` | definitions take what their callers pass (`fn_1_7B084`, `fn_1_21644`, `fn_1_D66BC`, the movie module's `fn_12_*`); data units `lbl_801A66CC`, `lbl_801A6C34`, `lbl_1_bss_DAC` and header `lbl_801A6D38` are `uptr` |
@@ -174,14 +175,15 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Views typed `uptr` over storage that is still laid out for 32 bits (bss objects sized by
-  `symbols.txt`, `memset` byte counts, hard-coded strides in `ghost.c`, `screen_effect.c`,
-  `THPDec_mcu.c`, `operation.c`, the other words of `sel_b.c`'s `Obj` mirror) carry addresses at
-  full width but keep retail's offsets: R2.
-- Per-block pool copies (`fzgx_pool_*`) now compile on LP64: primer-only blobs are `uptr` arrays
-  whose contents nothing reads, and the read ones are structs whose pointer members shift the
-  text after them on LP64. Their `__fzgx_offset` targets into another blob's text still assume
-  retail offsets; collapsing the TUs removes these copies (R1/R3).
+- A pointer must have the width of the data it walks (`ptr_width`): `u32 *` over 32-bit words,
+  `uptr *` only over pointer-width storage. Words that hold an address inside a 32-bit layout
+  (`lsc_err.c`'s callback slot, `mpv_cdec.c`/`mpv_umc.c` plane bases, `sfd_mps.c`'s work block,
+  `lbl_12_bss_7C64` viewed as `uptr[137]` instead of `SfdLibraryWork`, the heap tables of
+  `driver.c` and `sel_static_disp.c`, `Obj_1_bss_6EAD0_At0`) still need typed data: R2.
+- Views typed `uptr` over storage still laid out for 32 bits (bss objects sized by `symbols.txt`,
+  `memset` byte counts, hard-coded strides in `ghost.c`, `screen_effect.c`, `THPDec_mcu.c`,
+  `operation.c`) carry addresses at full width but keep retail's offsets: R2.
+- MSL's `FILE` copies agree on `size_t buffer_length` but not yet on the other fields.
 - `headers --only` writes the header even with `--dry-run`.
 
 ## Platform hooks the port implements
@@ -195,6 +197,7 @@ Outside `__MWERKS__` these are declarations only; under MWCC each macro keeps re
 | `fzgx_platform_gx_write_u8/u16/u32/f32(v)` | `dolphin/gx_wgpipe.h` | stores to the write-gather port: `GX_WRITE_U8/U16/U32/F32/S8/S32`, `GX_WRITE_RAS_REG`, `GX_WRITE_XF_REG_HDR`, `psvec_fifo.h` when its destination is `GXWGFifo`, and the literal-address stores `GX_FIFO_LITERAL_*`, `GX_FIFO_PLAIN_*`, `GX_FIFO_PTR_*` |
 | `fzgx_platform_module_entry(image, which)` | `rel_module.h` | a module's `_prolog`/`_epilog`/`_unresolved` read from its image (`FZGX_MODULE_ENTRY`) |
 | `fzgx_platform_mmu_address(va)` | `mmu_addr.h` | an address in a window the game maps through the MMU (`fn_800074C4`): the cardata table at `0x23800000` that `fn_1_95C` maps, and the machine and part names stored in it (`FZGX_MMU_ADDR`); any other address comes back unchanged |
+| `fzgx_platform_mmu_handle(p)` | `mmu_addr.h` | a host pointer stored in a 32-bit descriptor word that `FZGX_MMU_ADDR` reads back (`FZGX_MMU_HANDLE`, the custom machine's name) |
 
 Code that writes the FIFO through its literal address rather than `GXWGFifo` (matched functions
 whose schedule needs an anonymous address) uses `GX_FIFO_LITERAL_*` (volatile), `GX_FIFO_PLAIN_*`

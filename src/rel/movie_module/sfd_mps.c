@@ -335,7 +335,7 @@ typedef struct fn_12_25FA8_MovieModule {
     MovieRoot *root;
 } fn_12_25FA8_MovieModule;
 
-struct Block { u32 address; int size; u32 unused; int extra; u32 reserved[4]; };
+struct Block { uptr address; int size; uptr unused; int extra; u32 reserved[4]; };
 
 struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; uptr unk_1AEC; };
 
@@ -642,10 +642,10 @@ struct Sig_fn_12_252A0_Movie {
 #define WORK(p) (*(s32 **)((u8 *)(p)+0x1aec))
 static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     s32 v5;
-    sptr *v9;
+    s32 *v9;
     void *v10;
     s32 *v11;
-    sptr *v0;
+    s32 *v0;
     void *decoder;
     u32 v1;
     s32 v3;
@@ -663,7 +663,7 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     v1 = zero;
     v3 = zero;
     v2 = zero;
-    decoder = (void *)v0[0];
+    decoder = *(void **)v0;
     do {
         fn_12_696C(decoder, &loc_34, v2);
         { s32 t = loc_34.value_08;
@@ -694,7 +694,7 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
         }
     }
     v9 = WORK(arg0);
-    v10 = (void *)v9[0];
+    v10 = *(void **)v9;
     fn_12_6A18(v10,&loc_8);
     if ((s32)loc_8.value_1c != -1 && (s32)loc_8.value_1c > 0) FIELD(arg0,0x924) = loc_8.value_1c;
     fn_12_696C(v10,&loc_14,1);
@@ -1365,7 +1365,7 @@ scan_done:
 /* fzgx:end fn_12_26218 */
 
 /* fzgx:begin fn_12_26534 */
-static inline int get_block(struct Movie *movie, u32 *address, int *size, int *end) {
+static inline int get_block(struct Movie *movie, uptr *address, int *size, int *end) {
     struct Block block;
     int result = fn_12_22390( (u8 *)(struct Movie *)(movie), movie->stream, (u32 *)(struct Block *)(&block));
     if (result != 0) return result;

@@ -4358,7 +4358,7 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2);
 void fn_1_80C18(Car *arg0, u8 *arg1, s8 arg2);
 s32 fn_1_80CC4(s32 id, s32 mode, s32 suffix, void *arg3);
 void fn_1_80F1C(s32 arg0, void *arg1);
-void fn_1_80F80(u32 *p, s16 idx, s16 mask);
+void fn_1_80F80(uptr *p, s16 idx, s16 mask);
 void fn_1_810E4(u32 arg0);
 void fn_1_81164(Car *car, s16 from, s16 to);
 void fn_1_81408(Car *car, u8 fromMask, u8 toMask);
@@ -6246,7 +6246,7 @@ void fn_1_80F1C(s32 arg0, void *arg1) {
 /* fzgx:end fn_1_80F1C */
 
 /* fzgx:begin fn_1_80F80 */
-void fn_1_80F80(u32 *p, s16 idx, s16 mask)
+void fn_1_80F80(uptr *p, s16 idx, s16 mask)
 {
     char buf[0x40];
     char name[0x40];
