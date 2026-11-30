@@ -131,14 +131,17 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `4aa0942`, `65197d3` | `ptrviews.py`: 231 memory views, 20 indexed views, 46 local pointer sites |
 | `cc36288`, `5515fbc`, `3a563c0` | `ptrglobals.py --arrays` (25 arrays, 4 pointers), `(T *)(g + off)` evidence, the pending generated-header globals regenerated |
 | `52b7be4` | `ptrcast.py` drops 147 lifter round trips `(int)(void *)(int)` |
+| `15ff10b` | M-012: data units define as `uptr` the globals their headers declare `uptr`; `dataimport` knows `uptr`/`sptr`, `ptrglobals` scans data units |
+| `4fd6da0` | M-006, rest: `avdisp_mat.c`, `game_main_disc.c`, `exit.c` call the arena through `OSArena.h` |
+| `1244d7d` | M-011: every FIFO store through the literal address goes through `GX_FIFO_LITERAL_*`/`GX_FIFO_PLAIN_*`/`GX_FIFO_PTR_*` (23 files) |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-3,547 casts, down from 4,538 at `f7b3333`; the port's probe lists 345 LP64 sites, 248 in game
+2,812 casts, down from 4,538 at `f7b3333`; the port's probe lists 345 LP64 sites, 248 in game
 code, down from 1,417):
 
 | Origin | Sites | What it needs |
 |---|---|---|
-| constants | 1,662 | R4: about 400 are the GX FIFO (`0xCC010000`), 188 the locked cache (`mathutilData`) |
+| constants | 927 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
 | `NULL`, offset checks | 1,615 | nothing, already portable |
 | array elements | 72 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
 | memory views | 52 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
@@ -167,11 +170,14 @@ Outside `__MWERKS__` these are declarations only; under MWCC each macro keeps re
 |---|---|---|
 | `fzgx_platform_get_time_base()` | `ppc_ops.h` | `mftbu`/`mftb` |
 | `fzgx_platform_get_gqr(n)`, `fzgx_platform_set_gqr(n, v)` | `gqr.h` | GQR special registers |
-| `fzgx_platform_gx_write_u8/u16/u32/f32(v)` | `dolphin/gx_wgpipe.h` | stores to the write-gather port: `GX_WRITE_U8/U16/U32/F32/S8/S32`, `GX_WRITE_RAS_REG`, `GX_WRITE_XF_REG_HDR`, `psvec_fifo.h` when its destination is `GXWGFifo` |
+| `fzgx_platform_gx_write_u8/u16/u32/f32(v)` | `dolphin/gx_wgpipe.h` | stores to the write-gather port: `GX_WRITE_U8/U16/U32/F32/S8/S32`, `GX_WRITE_RAS_REG`, `GX_WRITE_XF_REG_HDR`, `psvec_fifo.h` when its destination is `GXWGFifo`, and the literal-address stores `GX_FIFO_LITERAL_*`, `GX_FIFO_PLAIN_*`, `GX_FIFO_PTR_*` |
 | `fzgx_platform_module_entry(image, which)` | `rel_module.h` | a module's `_prolog`/`_epilog`/`_unresolved` read from its image (`FZGX_MODULE_ENTRY`) |
 
-Files that still write the FIFO through a literal address (`(volatile f32 *)0xCC008000`, the
-census's `GX_FIFO_F32` constants) are R4 work: they do not go through `GXWGFifo` yet.
+Code that writes the FIFO through its literal address rather than `GXWGFifo` (matched functions
+whose schedule needs an anonymous address) uses `GX_FIFO_LITERAL_*` (volatile), `GX_FIFO_PLAIN_*`
+(retail let MWCC reorder those stores) or, for an address kept in a variable, `GX_FIFO_PORT` and
+`GX_FIFO_PTR_*`. Under MWCC each is the original store; never write `GX_FIFO_BASE` or
+`0xCC008000` in `src/`.
 
 `fn_1_12D404` (`archive.c`) passes a thread priority to `fn_1_3F8C` from a `void *` parameter and
 its table to `fn_1_435C` through `void *` prototypes: every spelling that converts either value
