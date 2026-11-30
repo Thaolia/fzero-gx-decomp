@@ -4705,6 +4705,7 @@ end:
 /* fzgx:end fn_1_12999C */
 
 /* fzgx:begin fn_1_129D9C */
+extern void mathutil_mtxA_rotate_z__fzgx_offset_C();
 #pragma opt_common_subs off
 
 void fn_1_129D9C(void *arg0, struct Vec3 *arg1, u8 *arg2, void *arg4,

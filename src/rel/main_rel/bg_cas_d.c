@@ -377,6 +377,8 @@ void fn_1_FE7D4(void) {
 /* fzgx:end fn_1_FE7D4 */
 
 /* fzgx:begin fn_1_FE7D8 */
+extern void lbl_8006D5F0(void *, void *, f32);
+extern void lbl_8006E1C0(void *, void *);
 typedef struct {
     f32 x, y, z;
 } FE7D8_Vec;

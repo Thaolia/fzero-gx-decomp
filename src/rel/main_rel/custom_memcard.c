@@ -353,6 +353,8 @@ s32 fn_1_1318D4(void) {
 /* fzgx:end fn_1_1318D4 */
 
 /* fzgx:begin fn_1_13198C */
+extern void fn_1_F7870(void *);
+extern void fn_8006F038(void *arg0, void *arg1, s16 arg2);
 typedef struct {
     f32 x;
     f32 y;
@@ -497,6 +499,8 @@ s32 fn_1_131B90(Obj* obj) {
 /* fzgx:end fn_1_131B90 */
 
 /* fzgx:begin fn_1_131C08 */
+extern void fn_1_F7870(void *);
+extern void fn_8006F038(void *arg0, void *arg1, s16 arg2);
 #include "psvec.h"
 
 /* begin rel/main_rel/custom_memcard.h (fork-deltawave784/windows-and-types@4b722344) */

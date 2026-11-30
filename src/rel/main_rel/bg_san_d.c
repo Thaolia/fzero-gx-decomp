@@ -80,6 +80,7 @@ void fn_1_DC268(void) {
 /* fzgx:end fn_1_DC268 */
 
 /* fzgx:begin fn_1_DC2F8 */
+void fn_1_103F10(void *arg);
 #include "rel/main_rel/bg_san.h"
 
 extern void fn_1_DC404();

@@ -1198,6 +1198,7 @@ u32 fn_1_467F4(void) {
 /* fzgx:end fn_1_467F4 */
 
 /* fzgx:begin fn_1_46838 */
+extern BOOL DVDCancelAsync(DVDCommandBlock *block, DVDCBCallback callback);
 typedef struct {
     u32 flag;
     s32 id;

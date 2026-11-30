@@ -21,4 +21,6 @@ typedef struct OSCalendarTime {
     int msec;
     int usec;
 } OSCalendarTime;
+
+void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime *td);
 #endif

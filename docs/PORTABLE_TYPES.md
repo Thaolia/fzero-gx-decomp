@@ -141,8 +141,14 @@ Where the integer that gets cast to a pointer comes from, after these commits (`
 - Static initialisers that store addresses in `u32` words (port request M-002, 21 sites) are almost
   all raw data blobs (`fzgx_pool_*`, retail words mixing text and addresses). Retyping their
   elements would change their LP64 layout: they wait for typed data (R2).
-- Declaring a function that a block calls implicitly (port request M-005) leaves `.text` and the
-  linked binaries identical, but moves the function's symbol in the object's symbol table: MWCC
-  creates an implicitly declared function's symbol at code generation, after every declared one,
-  and no declaration placement reproduces that. `mwcc_objs.py compare` therefore reports those
-  objects as different. Only `effect.c`, whose callees are defined in the same file, was declared.
+
+## Implicit declarations and the symbol table
+
+Declaring a function that a block called implicitly (port request M-005) leaves `.text`, data and
+the linked binaries identical, but moves the function's symbol in the object's symbol table: MWCC
+creates an implicitly declared function's symbol at code generation, after every declared one,
+and no placement of the declaration reproduces that. The owner accepted this difference
+(2026-11-30). For such a change `mwcc_objs.py compare` lists the objects as different; check
+instead that every non-symbol section is equal and that the relocations match by
+(offset, type, symbol name, addend), then that both `ninja` builds end with `16 files OK`.
+The M-005 commit was checked that way: 11 objects, symbol order only.

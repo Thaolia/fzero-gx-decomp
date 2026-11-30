@@ -5926,6 +5926,8 @@ void fn_1_80270(void *arg0, void *arg1) {
 /* fzgx:end fn_1_80270 */
 
 /* fzgx:begin fn_1_80294 */
+extern void *OSGetArenaHi(void);
+extern void *OSGetArenaLo(void);
 /* Unknown retail function: the retail link removed it and no surviving code holds a copy of it.
    Its literal is .rodata 3A50 (100.0f), created before fn_1_80294's local initializer ids[6] (.rodata 3A54).
    The retail body is not known: this placeholder only recreates the literal 3A50 in retail order.
@@ -5943,7 +5945,7 @@ static inline void fn_1_80294_table(CarModelInfo *model) {
 }
 
 static inline f32 fn_1_80294_share(u32 *size) {
-    return 100.0f * (s32)*size / ((u32)OSGetArenaHi() - OSGetArenaLo());
+    return 100.0f * (s32)*size / (u32)((uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
 }
 
 static inline void fn_1_80294_name(char *buf, s16 id, s32 common) {

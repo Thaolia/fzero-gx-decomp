@@ -20,6 +20,7 @@ __declspec(section ".data") char lbl_10_data_6BDC[19] __attribute__((aligned(4))
 #pragma explicit_zero_data reset
 
 /* fzgx:begin fn_10_26554 */
+extern void *memset(void *dest, int value, size_t size);
 extern u8 lbl_10_bss_55CE0;
 extern char lbl_10_data_6BD0[9];
 extern char lbl_10_data_6BDC[19];

@@ -980,6 +980,7 @@ void fn_1_103054(void) {
 /* fzgx:end fn_1_103054 */
 
 /* fzgx:begin fn_1_103058 */
+void fn_1_10576C(void);
 // Runs the cloth update unless the global state is one of the inactive modes.
 void fn_1_103058(void) {
     s16 state = lbl_1_bss_960;

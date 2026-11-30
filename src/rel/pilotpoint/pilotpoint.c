@@ -2654,6 +2654,7 @@ void fn_14_46D4(s16 x, s16 y, s16 z, s32 mode) {
 /* fzgx:end fn_14_46D4 */
 
 /* fzgx:begin fn_14_58C4 */
+extern void fn_1_495FC(void);
 static inline s16 fn_14_58C4_cost(u32 flags) {
     if (flags & 8) {
         return 15000;

@@ -135,6 +135,7 @@ extern char lbl_12_rodata_1280[46];
 extern char lbl_12_rodata_12B0[46];
 
 /* fzgx:begin fn_12_3379C */
+extern int fn_12_321E8(void *, s32 *);
 /* --- rel/movie_module/fn_12_3379C.c --- */
 s32 fn_12_3379C(void *arg0) {
     u32 sp14;
