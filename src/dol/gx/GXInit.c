@@ -2,6 +2,7 @@
 #include <dolphin/gx/GXPriv.h>
 #include <dolphin/os/OSReset.h>
 #include <dolphin/os/OSTime.h>
+#include "dolphin/gx_platform.h"
 
 /* WARNING: compiler-diff device, not original code: peephole off for the whole file (the other GX files build with the -O4,p default); removing every peephole pragma differs over 2821 dump lines */
 #pragma peephole off
@@ -42,15 +43,25 @@ GXTlutRegion *fn_80030848(u32 index) {
 
 extern volatile u16 *__cpReg; /* hardware register */
 extern u32 GXResetFuncInfo[];
-extern u32 GXSetCPUFifo(u32);
+extern void GXSetCPUFifo(struct __GXFifoObj *);
 extern u32 PPCMfhid2(void);
 extern u32 __GXFifoInit(void);
 void __GXInitGX(void);
 extern uptr __GXVersion;
 extern uptr __memReg;
-extern u32 __peReg;
-extern u32 __piReg;
+extern uptr __peReg;
+extern uptr __piReg;
 extern u8 gxData[];
+/* The FIFO object GXInit returns: FifoObj, which follows gxData in retail's .bss. Retail addresses it
+   off gxData; the 0x4F8 offset only holds for retail's layout. */
+#ifdef __MWERKS__
+#define GX_INIT_FIFO ((struct __GXFifoObj *)(p_gxData_80177BA0 + 1272))
+#define GX_INIT_FIFO_GP ((struct __GXFifoObj *)((uptr)&gxData + 1272))
+#else
+extern u8 FifoObj[];
+#define GX_INIT_FIFO ((struct __GXFifoObj *)FifoObj)
+#define GX_INIT_FIFO_GP GX_INIT_FIFO
+#endif
 extern void GXInitFifoBase(struct __GXFifoObj *, u32, u32);
 extern void GXInitTexCacheRegion(GXTexRegion *, u8, u32, s32, u32, s32);
 extern void GXInitTlutRegion(GXTlutRegion *, u32, u32);
@@ -181,23 +192,31 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     gx->tcsManEnab = 0;
     gx->tevTcEnab = 0;
     GXSetMisc(1, 0);
+#ifdef __MWERKS__
     v0 = 0xCC000000; /* fzgx-allow: A1,A2 OSPhysicalToUncached(0x0C000000), as in the SDK */
     __piReg = 0xCC003000; /* fzgx-allow: A1,A2 OSPhysicalToUncached(0x0C003000) */
     __cpReg = (volatile u16 *)0xCC000000; /* fzgx-allow: A1,A2 OSPhysicalToUncached(0x0C000000) */
     __peReg = 0xCC001000; /* fzgx-allow: A1,A2 OSPhysicalToUncached(0x0C001000) */
     __memReg = 0xCC004000; /* fzgx-allow: A1,A2 OSPhysicalToUncached(0x0C004000) */
+#else
+    fzgx_platform_gx_map_registers();
+#endif
     __GXFifoInit();
-    GXInitFifoBase((struct __GXFifoObj *)(p_gxData_80177BA0 + 1272), arg0, arg1);
-    GXSetCPUFifo((uptr)p_gxData_80177BA0 + 1272);
-    GXSetGPFifo((struct __GXFifoObj *)((uptr)&gxData + 1272));
+    GXInitFifoBase(GX_INIT_FIFO, arg0, arg1);
+    GXSetCPUFifo(GX_INIT_FIFO);
+    GXSetGPFifo(GX_INIT_FIFO_GP);
     if (resetFuncRegistered == 0) {
         OSRegisterResetFunction((OSResetFunctionInfo *)&GXResetFuncInfo);
         resetFuncRegistered = 1;
     }
     __GXPEInit();
+#ifdef __MWERKS__
     t8 = PPCMfhid2();
     PPCMtwpar((0xC010000 + -32768));
     PPCMthid2((t8 | 0x40000000));
+#else
+    fzgx_platform_gx_init_write_gather();
+#endif
     gx->genMode = 0;
     v4 = ((uptr)gx + 516);
     v5 = ((uptr)gx + 292);
@@ -236,7 +255,7 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     *(u32 *)v63 = *(u32 *)v63 & 0xFFFFFE7F;
     gx->dirtyState = 0;
     gx->dirtyVAT = 0;
-    v65 = *(u32 *)0x800000F8 / 500; /* fzgx-allow: A1,A2 __OSBusClock lowmem global */
+    v65 = OS_BUS_CLOCK / 500;
     __GXFlushTextureState();
     GX_FIFO_LITERAL_U8(97);
     GX_FIFO_LITERAL_U32((v65 >> 11) | 0x69000400);
@@ -287,7 +306,7 @@ void * GXInit(u32 arg0, u32 arg1, u32 arg2) {
     GX_FIFO_LITERAL_U32(0x67000000);
     __GXSetTmemConfig(0);
     __GXInitGX();
-    return ((u8 *)(uptr)p_gxData_80177BA0 + 1272);
+    return GX_INIT_FIFO;
 }
 
 
@@ -597,6 +616,7 @@ extern int OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, 
 
 extern GXRenderModeObj lbl_8012AFB8;
 extern u8 lbl_8012AC44[];
+void GXSetVtxAttrFmtv(GXVtxFmt format, GXVtxAttrFmtList *list);
 extern f32 lbl_8012AD14[];
 extern void GXSetProjectionv(f32 *);
 
@@ -770,7 +790,7 @@ void __GXInitGX() {
     for (i = GX_VA_POS; i <= GX_LIGHT_ARRAY; ++i)
         GXSetArray(i, gx, 0);
     for (i = 0; i < 8; ++i)
-        GXSetVtxAttrFmtv(i, lbl_8012AC44);
+        GXSetVtxAttrFmtv(i, (GXVtxAttrFmtList *)lbl_8012AC44);
     GXSetLineWidth(6, 0);
     GXSetPointSize(6, 0);
     fn_80034834(0, 0, 0);

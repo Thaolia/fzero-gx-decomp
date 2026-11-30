@@ -1106,33 +1106,7 @@ void fn_1_104730(int index, int use_matrix) {
 extern s32 fn_1_58C4(void);
 extern void lbl_8006DCA4(void);
 
-/* begin dolphin/ar.h (deltawave784/windows-and-types@cf9407c75) */
-#ifndef DOLPHIN_AR_H
-#define DOLPHIN_AR_H
-
-/* ARAM DMA request queue (ARQ), Dolphin SDK names. */
-
-#include "layout_check.h"
-
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
-
-CHECK_OFFSET(ARQRequest, dest, 0x14);
-CHECK_SIZE(ARQRequest, 0x20);
-
-#endif
-
-/* end dolphin/ar.h */
+#include "dolphin/arq.h"
 
 struct fn_1_1049E0_record {
     f32 pos[3];
@@ -1167,7 +1141,6 @@ extern void fn_1_A2D84(u32);
 extern s32 fn_1_54E34(void *, f32);
 extern void lbl_8006DCA4(void);
 extern void DCInvalidateRange(void *, u32);
-extern void ARQPostRequest(ARQRequest *, u32, u32, u32, u32, u32, u32, ARQCallback);
 
 #pragma section code_type ".fzgxpool"
 /* Primes the TU literal pool (lbl_1_rodata_78D0) in retail order. Conversion

@@ -6,8 +6,14 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSCache.h>
+#include <dolphin/ar.h>
+#include <dolphin/base/PPCArch.h>
 
+#ifdef __MWERKS__
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
+#else
+extern vu16 __DSPRegs[32];
+#endif
 
 u32 ARGetDMAStatus(void) {
     u32 v0;
@@ -18,7 +24,7 @@ u32 ARGetDMAStatus(void) {
     return v0;
 }
 
-void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
+void ARStartDMA(u32 type, uptr mainmem_addr, u32 aram_addr, u32 length) {
     BOOL enabled;
     enabled = OSDisableInterrupts();
     __DSPRegs[16] = (u16)(__DSPRegs[16] & ~0x3ff) | (u16)(mainmem_addr >> 16);
@@ -120,7 +126,6 @@ void __ARHandler(__OSInterrupt interrupt, OSContext *context) {
 
 void *memset(void *dest, int value, size_t n);
 
-void __ARClearInterrupt(void);
 
 extern u32 lbl_801A69E4;
 
@@ -140,7 +145,7 @@ static inline void __ARWaitForDMA(void) {
     }
 }
 
-static inline void __ARWriteDMA(u32 mmem_addr, u32 aram_addr, u32 length) {
+static inline void __ARWriteDMA(uptr mmem_addr, u32 aram_addr, u32 length) {
     __DSPRegs[16] = (u16)((__DSPRegs[16] & ~0x03ff) | (u16)(mmem_addr >> 16));
     __DSPRegs[16 + 1] = (u16)((__DSPRegs[16 + 1] & ~0xffe0) | (u16)(mmem_addr & 0xffff));
     __DSPRegs[18] = (u16)((__DSPRegs[18] & ~0x03ff) | (u16)(aram_addr >> 16));
@@ -152,7 +157,7 @@ static inline void __ARWriteDMA(u32 mmem_addr, u32 aram_addr, u32 length) {
     __ARClearInterrupt();
 }
 
-static inline void __ARReadDMA(u32 mmem_addr, u32 aram_addr, u32 length) {
+static inline void __ARReadDMA(uptr mmem_addr, u32 aram_addr, u32 length) {
     __DSPRegs[16] = (u16)((__DSPRegs[16] & ~0x03ff) | (u16)(mmem_addr >> 16));
     __DSPRegs[16 + 1] = (u16)((__DSPRegs[16 + 1] & ~0xffe0) | (u16)(mmem_addr & 0xffff));
     __DSPRegs[18] = (u16)((__DSPRegs[18] & ~0x03ff) | (u16)(aram_addr >> 16));

@@ -6,6 +6,7 @@
 #include "dolphin/gx_wgpipe.h"
 #include "game/vec3.h"
 #include "psvec.h"
+#include "mmu_addr.h"
 extern u8 lbl_8019F130[];
 typedef struct AvDispVectorStorage {
     Vec3 position;
@@ -1020,7 +1021,7 @@ void fn_800777D4(void) {
 /* --- dol/fn_80077848.c --- */
 extern u32 lbl_801A6DA0;
 extern uptr lbl_801A6DA4;
-extern u32 lbl_801A6DA8;
+extern uptr lbl_801A6DA8;
 
 void fn_80077848(void) {
     lbl_801A6DA8 = 0;
@@ -1694,11 +1695,11 @@ typedef struct {
 
 typedef u32 (*fn_80078360_Cb)(void *);
 
-extern u32 fn_80078884(u32, u32, u32, u32);
-extern u32 fn_80078944(u32, u32, u32, u32);
+extern u32 fn_80078884(u32, uptr, uptr, u32);
+extern u32 fn_80078944(u32, uptr, uptr, u32);
 extern void fn_80033E7C(void);
 extern void fn_8003458C(void);
-extern void fn_800723B8(u32, u32);
+extern void fn_800723B8(void *list, u32 size);
 extern u32 fn_800723D8(void);
 extern void fn_8007245C(u32);
 extern void fn_80078D60(s32);
@@ -1750,7 +1751,7 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
                     tmp_ra3 = arg4->flags;
                     if ((tmp_ra3 & 0x20) != 0) {
                         *(u32 *)(p + 0x48) = (arg4->unk_30 + 31) & ~0x1F;
-                        fn_800723B8(*(u32 *)(p + 0x48), 0x80000);
+                        fn_800723B8((void *)FZGX_MMU_ADDR(*(u32 *)(p + 0x48)), 0x80000);
                         fn_80033E7C();
                     }
                     if ((arg2->unk_1c & 1) != 0) {
@@ -1776,3 +1777,141 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
     return arg3;
 }
 #pragma opt_loop_invariants reset
+
+#ifndef __MWERKS__
+/* Portable C for the assembly units fn_80078538, fn_80078884 and fn_80078944
+   (src/dol/<name>.s), which MWCC builds from the .s files. */
+
+/* Envelope skinning. hdr: +0 output vertex count, +4 offset of the influence records,
+   +8 offset of the 0x40-byte output vertices (+0 position, +0xC normal, +0x34 u8 record
+   count). A record (0x20 bytes) holds a position, a normal, a u16 index into the matrix
+   table at lbl_801A6DA4 (32-bit matrix addresses) and an f32 weight; positions are summed
+   weighted, normals rotated and summed unweighted. Retail streams the records through a
+   0x800-byte ring at locked cache + 0x3800 by DMA; the ring holds the same bytes in order,
+   so the records are read in place. Returns the ring offset of the next record, as retail. */
+s32 fn_80078538(u8 *hdr) {
+    u32 count = *(u32 *)(hdr + 0x0);
+    const u8 *rec = hdr + *(u32 *)(hdr + 0x4);
+    u8 *out = hdr + *(u32 *)(hdr + 0x8);
+    const u32 *table = (const u32 *)lbl_801A6DA4;
+    u32 cursor = 0;
+
+    do {
+        s32 n = out[0x34];
+        f32 px = 0.0f, py = 0.0f, pz = 0.0f;
+        f32 nx = 0.0f, ny = 0.0f, nz = 0.0f;
+
+        do {
+            const f32 *v = (const f32 *)rec;
+            const f32 *m = (const f32 *)(uptr)table[*(const u16 *)(rec + 0x18)];
+            f32 w = *(const f32 *)(rec + 0x1C);
+
+            px += ((m[0] * v[0] + m[2] * v[2]) + (m[1] * v[1] + m[3])) * w;
+            py += ((m[4] * v[0] + m[6] * v[2]) + (m[5] * v[1] + m[7])) * w;
+            pz += ((m[8] * v[0] + m[10] * v[2]) + (m[9] * v[1] + m[11])) * w;
+            nx += m[2] * v[5] + (m[0] * v[3] + m[1] * v[4]);
+            ny += m[6] * v[5] + (m[4] * v[3] + m[5] * v[4]);
+            nz += m[10] * v[5] + (m[8] * v[3] + m[9] * v[4]);
+            rec += 0x20;
+            cursor = (cursor + 0x20) & 0x7FF;
+        } while (--n > 0);
+        ((f32 *)out)[0] = px;
+        ((f32 *)out)[1] = py;
+        ((f32 *)out)[2] = pz;
+        ((f32 *)out)[3] = nx;
+        ((f32 *)out)[4] = ny;
+        ((f32 *)out)[5] = nz;
+        out += 0x40;
+    } while (--count != 0);
+    return cursor;
+}
+
+/* Draw triangle strips (GX command 0x98, vertex format 0) from a list of groups
+   {u32 n, u32 offset[n]}, `words` u32 words in all; each vertex at base + offset sends
+   position and normal (f32 x3 each), then per `flags` the colour at +0x30 (0x800) and
+   texture coordinates at +0x18 (0x2000), +0x20 (0x4000), +0x28 (0x8000). Returns flags. */
+u32 fn_80078884(u32 flags, uptr base, uptr list, u32 words) {
+    const u32 *p = (const u32 *)list;
+    s32 left = (s32)words;
+
+    do {
+        s32 n = (s32)p[0];
+        s32 group = n + 1;
+        const u8 *vtx;
+
+        GX_WRITE_U8(0x98);
+        GX_WRITE_U16(n);
+        p++;
+        vtx = (const u8 *)base + *p;
+        do {
+            const f32 *v = (const f32 *)vtx;
+
+            p++;
+            vtx = (const u8 *)base + *p;
+            GX_WRITE_F32(v[0]);
+            GX_WRITE_F32(v[1]);
+            GX_WRITE_F32(v[2]);
+            GX_WRITE_F32(v[3]);
+            GX_WRITE_F32(v[4]);
+            GX_WRITE_F32(v[5]);
+            if (flags & 0x800) {
+                GX_WRITE_U32(*(const u32 *)((const u8 *)v + 0x30));
+            }
+            if (flags & 0x2000) {
+                GX_WRITE_F32(v[6]);
+                GX_WRITE_F32(v[7]);
+            }
+            if (flags & 0x4000) {
+                GX_WRITE_F32(v[8]);
+                GX_WRITE_F32(v[9]);
+            }
+            if (flags & 0x8000) {
+                GX_WRITE_F32(v[10]);
+                GX_WRITE_F32(v[11]);
+            }
+        } while (--n > 0);
+        left -= group;
+    } while (left > 0);
+    return flags;
+}
+
+/* fn_80078884 for u16 lists and vertex format 1 (command 0x99): each vertex sends three
+   position words, then per `flags` the words at +0x30 (0x1000), +0xC (0x2000), +0x10 (0x4000)
+   and +0x14 (0x8000). `words` counts u16 entries. Returns flags. */
+u32 fn_80078944(u32 flags, uptr base, uptr list, u32 words) {
+    const u16 *p = (const u16 *)list;
+    s32 left = (s32)words;
+
+    do {
+        s32 n = *p;
+        s32 group = n + 1;
+
+        GX_WRITE_U8(0x99);
+        GX_WRITE_U16(n);
+        do {
+            const u32 *v;
+
+            p++;
+            v = (const u32 *)((const u8 *)base + *p);
+            GX_WRITE_U32(v[0]);
+            GX_WRITE_U32(v[1]);
+            GX_WRITE_U32(v[2]);
+            if (flags & 0x1000) {
+                GX_WRITE_U32(v[12]);
+            }
+            if (flags & 0x2000) {
+                GX_WRITE_U32(v[3]);
+            }
+            if (flags & 0x4000) {
+                GX_WRITE_U32(v[4]);
+            }
+            if (flags & 0x8000) {
+                GX_WRITE_U32(v[5]);
+            }
+        } while (--n > 0);
+        left -= group;
+        p++;
+    } while (left > 0);
+    return flags;
+}
+#endif

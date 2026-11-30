@@ -112,6 +112,15 @@ extern void fn_12_1F1AC(MPVMCContext *context);
 extern void fn_12_1F61C(MPVMCContext *context);
 extern void fn_12_1EF80(MPVMCContext *context);
 
+#ifndef __MWERKS__
+/* The asm unit fn_12_12564: the motion-compensation quantizer formats (see sfxmc.h). */
+void fn_12_12564(void) {
+    fzgx_platform_set_gqr(4, 0x00040004);
+    fzgx_platform_set_gqr(3, 0x00070004);
+    fzgx_platform_set_gqr(5, 0x3F073F04);
+}
+#endif
+
 /* fzgx:begin fn_12_112D4 */
 /* --- rel/movie_module/fn_12_112D4.c --- */
 

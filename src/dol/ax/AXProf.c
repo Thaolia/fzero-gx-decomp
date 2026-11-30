@@ -1,15 +1,16 @@
 #include "types.h"
+#include "dolphin/ax.h"
 
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL level);
 
-extern u32 lbl_801A6B70;
+extern uptr lbl_801A6B70;
 extern u32 lbl_801A6B74;
 extern u32 lbl_801A6B78;
 extern u32 lbl_801A6B7C;
 
 uptr fn_800235D4(void) {
-    u32 result;
+    uptr result;
 
     if (lbl_801A6B7C != 0) {
         result = lbl_801A6B70 + lbl_801A6B78++ * 56;
@@ -19,8 +20,8 @@ uptr fn_800235D4(void) {
     return 0;
 }
 
-void fn_8002361C(u32 buffer, u32 count) {
-    lbl_801A6B70 = buffer;
+void fn_8002361C(AXPROFILE *buffer, u32 count) {
+    lbl_801A6B70 = (uptr)buffer;
     lbl_801A6B74 = count;
     lbl_801A6B78 = 0;
     lbl_801A6B7C = 1;

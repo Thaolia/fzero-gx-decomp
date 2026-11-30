@@ -4,6 +4,7 @@
 #include <types.h>
 #include "sdk_addresses.h"
 #include "dolphin/hw_regs.h"
+#include "dolphin/gx_platform.h"
 
 extern u32 lbl_801A6BF0;
 
@@ -927,7 +928,7 @@ void GXSetArray(GXAttr attr, void *base_ptr, u8 stride) {
         attr = GX_VA_NRM;
     }
     cpAttr = attr - GX_VA_POS;
-    phyAddr = (uptr)base_ptr & 0x3FFFFFFF;
+    phyAddr = FZGX_GX_ADDRESS(base_ptr);
     do {
         long regAddr;
         GX_WRITE_U8((u8)(8));

@@ -6,6 +6,11 @@
 #include "rel/main_rel/sound.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/os/OSTime.h"
+#include "dolphin/ar.h"
+#include "dolphin/arq.h"
+#include "dolphin/ax.h"
+#include "dolphin/axfx.h"
+#include "dolphin/mix.h"
 #include "dolphin/dvd.h"
 #include "rel/main_rel/ptclput.h"
 #include "sofdec/sj.h"
@@ -213,9 +218,7 @@ extern const f32 lbl_1_rodata_42E0;
 extern u32 lbl_801A6410;
 extern u32 OSGetSoundMode(void);
 extern u32 fn_1_44A4(void);
-extern u32 ARAlloc(u32 value);
 extern u32 fn_80020778(void);
-extern void fn_80025E18(void);
 extern u32 fn_8004CD70(u32, u32, u32);
 extern u32 fn_8004E59C(u32);
 extern void fn_8004EC34(u32 *p);
@@ -232,9 +235,6 @@ extern void fn_1_A04AC(void);
 extern void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80020724(void);
-extern void fn_80022014(u32 arg0);
-extern void fn_8002361C(u32 buffer, u32 count);
-extern void fn_80025D50(u32 arg0, u32 arg1);
 extern void AXARTInit(void);
 extern void fn_800411F4(void);
 extern void fn_8004B7D4();
@@ -248,11 +248,8 @@ extern s8 lbl_1_bss_6EAA6;
 extern u8 lbl_1_bss_6EAA4;
 extern void fn_80067974(void);
 extern void AXARTServiceSounds(void);
-extern void fn_80026FE0(void);
 extern u8 lbl_1_bss_6EAA8[8];
 extern u8 lbl_1_bss_6EAB0;
-extern u32 ARInit(u32 *stack_index_addr, u32 num_entries);
-extern void ARQInit(void);
 extern u8 lbl_1_bss_6F1E1;
 extern void fn_1_A2DF4(s32, u32, s32);
 extern void fn_1_A0680(void);
@@ -285,7 +282,6 @@ extern u32 fn_80023638(void);
 extern void fn_1_A04C4(void);
 extern void fn_1_446C(void);
 extern u32 fn_80067DE4(void);
-extern u32 ARFree(u32 *arg0);
 extern void fn_8004BF0C(ADXTHandle *arg0, s32 arg1);
 extern void ADXT_Stop(ADXTHandle *handle);
 extern s32 fn_1_D357C(void);
@@ -293,7 +289,6 @@ extern void fn_8004CAC8(ADXTHandle *arg0);
 extern void ADXT_Finish(void);
 extern void fn_8004E4DC(void);
 extern void AXARTQuit(void);
-extern void fn_80025EE0(void);
 extern void fn_800207B4(void);
 extern void fn_1_A0D7C(void);
 extern s32 fn_1_3F864();
@@ -528,11 +523,11 @@ void fn_1_9FFD8(void) {
     AIInit(0);
     fn_1_9FFD8__fzgx_pool_lbl_1_bss_6EA98_gap_6EAA5 = 0;
     fn_1_9FFD8__lbl_1_bss_6EAA6 = 0;
-    fn_80025D50((uptr)fn_1_9FE74, (uptr)fn_1_9FEE8);
+    AXFXSetHooks((AXFXAllocFunc)fn_1_9FE74, fn_1_9FEE8);
     fn_80020778();
     AXARTInit();
     fn_80025E18();
-    fn_80022014((uptr)fn_1_9FF58);
+    AXRegisterCallback(fn_1_9FF58);
     fn_8004EC34(0);
     fn_8004E59C(0);
     fn_800411F4();
@@ -577,7 +572,7 @@ void fn_1_9FFD8(void) {
         fn_1_A2E24(0, 0xa0000800, 0);
     }
     fn_80020724();
-    fn_8002361C((uptr)(&fn_1_9FFD8__lbl_1_bss_6EAD0__fzgx_offset_8), 32);
+    AXInitProfile((AXPROFILE *)&fn_1_9FFD8__lbl_1_bss_6EAD0__fzgx_offset_8, 32);
     fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EA98 = 0;
     fn_1_9FFD8__lbl_1_bss_6EAB0 = 1;
 }
@@ -816,8 +811,8 @@ void fn_1_A04C4(void) {
     u32 t15, t16, t17;
     p_lbl_1_bss_6EA98 = (struct fn_1_A04C4_lbl_1_bss_6EA98 *)&lbl_1_bss_6EA98;
     p_lbl_1_bss_6EA98->unk_E = 0;
-    fn_80025D50((uptr)fn_1_9FE74, (uptr)fn_1_9FEE8);
-    fn_80022014((uptr)fn_1_9FF58);
+    AXFXSetHooks((AXFXAllocFunc)fn_1_9FE74, fn_1_9FEE8);
+    AXRegisterCallback(fn_1_9FF58);
     fn_8004EC34(0);
     fn_8004E59C(0);
     fn_8004BBA4((uptr)fn_1_9FF50, 0);

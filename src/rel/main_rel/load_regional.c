@@ -8,19 +8,6 @@
 
 
 
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
-
 typedef struct Fn464BCEntry {
     u32 unk_00;
     u32 unk_04;
@@ -46,32 +33,6 @@ typedef struct {
     u32 aram;
     u32 end;
 } LoadArchive;
-
-typedef void (*fn_1_458A0_Sig_ARQPostRequest_ARQCallback)(u32 pointerToARQRequest);
-
-typedef struct fn_1_458A0_Sig_ARQPostRequest_ARQRequest {
-    struct fn_1_458A0_Sig_ARQPostRequest_ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    fn_1_458A0_Sig_ARQPostRequest_ARQCallback callback;
-} fn_1_458A0_Sig_ARQPostRequest_ARQRequest;
-
-typedef void (*fn_1_45E98_Sig_ARQPostRequest_ARQCallback)(u32);
-
-typedef struct fn_1_45E98_Sig_ARQPostRequest_ARQRequest {
-    struct fn_1_45E98_Sig_ARQPostRequest_ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    fn_1_45E98_Sig_ARQPostRequest_ARQCallback callback;
-} fn_1_45E98_Sig_ARQPostRequest_ARQRequest;
 
 typedef struct {
     void *header;
@@ -108,7 +69,6 @@ extern u32 fn_80006C2C(s32 arg0, u32 arg1);
 extern void *fn_80006DE8(void *);
 extern u32 fn_80006CE4(u32);
 extern u32 fn_80006DAC(void *, void *, u32, u32, void *, void *, u32);
-extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_45E98(u32 arg0, void *arg1);
 extern s32 fn_8000700C();
@@ -117,7 +77,7 @@ extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
 extern int fn_1_45AD4(void);
 extern u32 fn_80006D1C(void *arg0);
-extern void fn_1_45A58(u32 arg0);
+extern void fn_1_45A58(uptr arg0);
 extern u32 lbl_1_bss_3DCE4[17];
 extern void *fn_80006DFC(void *arg);
 extern void fn_1_3BDC(u32 arg0);

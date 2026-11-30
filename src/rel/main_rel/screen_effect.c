@@ -364,10 +364,10 @@ extern void DCFlushRange(void *, u32);
 extern void fn_1_9E598(Node *node);
 extern u8 fn_1_7879C(u32 arg0);
 extern uptr lbl_1_bss_6D1A8[3];
-extern u32 fn_80036104(void);
-extern u16 GXGetTexObjHeight(u32 arg0);
-extern u16 GXGetTexObjWidth(u32 arg0);
-extern uptr fn_800360D8(u32 arg0);
+extern Sig_GXInitTexObj__GXTexFmt fn_80036104(const Sig_GXInitTexObj_GXTexObj *obj);
+extern u16 GXGetTexObjHeight(const Sig_GXInitTexObj_GXTexObj *obj);
+extern u16 GXGetTexObjWidth(const Sig_GXInitTexObj_GXTexObj *obj);
+extern void *fn_800360D8(const Sig_GXInitTexObj_GXTexObj *obj);
 extern const f32 lbl_1_rodata_323C;
 extern void fn_80072558(void);
 extern u32 lbl_8006DCA4(void);
@@ -2270,12 +2270,12 @@ void fn_1_77384(fn_1_77384_Work *work) {
 /* fzgx:end fn_1_77384 */
 
 /* fzgx:begin fn_1_77B80 */
-void fn_1_77B80(u32 arg0) {
+void fn_1_77B80(Sig_GXInitTexObj_GXTexObj *arg0) {
     struct { u32 value; } value0;
 
-    lbl_1_bss_6D1A8[0] = arg0;
-    value0.value = fn_80036104();
-    GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)lbl_1_bss_6D1A8[0], (void *)fn_800360D8(lbl_1_bss_6D1A8[0]), GXGetTexObjWidth(lbl_1_bss_6D1A8[0]), GXGetTexObjHeight(lbl_1_bss_6D1A8[0]), (Sig_GXInitTexObj__GXTexFmt)value0.value, Sig_GXInitTexObj_GX_REPEAT, Sig_GXInitTexObj_GX_REPEAT, 0);
+    lbl_1_bss_6D1A8[0] = (uptr)arg0;
+    value0.value = fn_80036104(arg0);
+    GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)lbl_1_bss_6D1A8[0], fn_800360D8((Sig_GXInitTexObj_GXTexObj *)lbl_1_bss_6D1A8[0]), GXGetTexObjWidth((Sig_GXInitTexObj_GXTexObj *)lbl_1_bss_6D1A8[0]), GXGetTexObjHeight((Sig_GXInitTexObj_GXTexObj *)lbl_1_bss_6D1A8[0]), (Sig_GXInitTexObj__GXTexFmt)value0.value, Sig_GXInitTexObj_GX_REPEAT, Sig_GXInitTexObj_GX_REPEAT, 0);
     GXInitTexObjLOD((Sig_GXInitTexObjLOD_GXTexObj *)lbl_1_bss_6D1A8[0], Sig_GXInitTexObjLOD_GX_LINEAR, Sig_GXInitTexObjLOD_GX_LINEAR,
         0.0f, 0.0f, 0.0f, 0, 0, Sig_GXInitTexObjLOD_GX_ANISO_1);
 }

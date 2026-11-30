@@ -2,6 +2,7 @@
 #include "mmu.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/vi.h"
+#include "dol/data/lbl_801A63D0.h"
 
 typedef struct {
     u8 pad[0x34];
@@ -34,7 +35,6 @@ extern char lbl_801A63C4[8];
 extern u8 lbl_801A66AC;
 extern char lbl_80095EA0[15];
 extern u8 lbl_8015B920[];
-extern uptr lbl_801A63D0;
 extern GXColor lbl_801A6E58;
 extern GXColor lbl_801A7908;
 extern void *lbl_801A6D00;
@@ -102,8 +102,9 @@ s32 fn_80005E0C(void);
 extern void fn_8006FD1C(void);
 extern s32 fn_8006FDEC(void);
 extern void fn_8006FEFC(void);
-extern u32 GXInvalidateTexAll(u32);
-extern u32 GXInitTexObj(u32, u32, u32, u32, u32, u32, u32, u32);
+extern void GXInvalidateTexAll(void);
+typedef struct _GXTexObj GXTexObj;
+extern void GXInitTexObj(GXTexObj *obj, void *image, u16 width, u16 height, u32 format, u32 wrap_s, u32 wrap_t, u8 mipmap);
 extern void fn_800723F8(void);
 extern void fn_8007245C(u32);
 extern void fn_80074788(u32);
@@ -139,7 +140,7 @@ void fn_80005858(void);
 u8 fn_800058D8(void);
 void fn_8000591C(void);
 void fn_80005A08(void);
-void fn_80005AD0(u32 arg0);
+void fn_80005AD0(GXTexObj *arg0);
 void fn_80005B10(void *arg0);
 
 void main(int argc, char **argv) {
@@ -316,7 +317,7 @@ void fn_80005A08(void) {
 
     temp_r29 = OSGetArenaLo();
     temp_r28 = OSGetArenaHi();
-    fn_80005AD0((uptr)(lbl_8015B920));
+    fn_80005AD0((GXTexObj *)lbl_8015B920);
     var_r30 = 0;
     do {
         fn_80005E0C();
@@ -341,10 +342,9 @@ void fn_80005A08(void) {
     OSSetArenaHi(temp_r28);
 }
 
-void fn_80005AD0(u32 arg0) {
-    u32 t0;
-    t0 = GXInitTexObj(arg0, lbl_801A63D0, 640, 480, 14, 0, 0, 0);
-    GXInvalidateTexAll(t0);
+void fn_80005AD0(GXTexObj *arg0) {
+    GXInitTexObj(arg0, lbl_801A63D0.at_0, 640, 480, 14, 0, 0, 0);
+    GXInvalidateTexAll();
 }
 
 void fn_80005B10(void *arg0) {

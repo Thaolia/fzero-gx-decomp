@@ -11,6 +11,8 @@
 #undef lbl_1_bss_4B9CC
 #include "runtime/va_list.h"
 #include "font.h"
+#include "dolphin/ar.h"
+#include "dolphin/arq.h"
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
 #include "mathutil_mtxA_translate_col.h"
@@ -186,21 +188,6 @@ typedef struct {
     u8 pad_4[0x48];
 } MsgData;
 
-/* fn_1_4B83C */
-typedef void (*ARQCallback)(u32);
-
-/* fn_1_4B83C */
-typedef struct {
-    void *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
-
 /* fn_1_4C16C */
 typedef struct FontViewer {
     s8 font;
@@ -277,8 +264,6 @@ typedef struct {
     void *entry[4];
 } Fn1_55210_Object;
 
-extern u32 ARGetDMAStatus(void);
-extern void ARQPostRequest(ARQRequest *, u32, u32, u32, void *, u32, u32, ARQCallback);
 extern void DCFlushRange(void *, u32);
 extern void DCInvalidateRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
@@ -303,8 +288,6 @@ extern u32 fn_80006D1C(MsgData *, void *, u32, u32);
 extern u32 fn_80006DE8(MsgData *);
 extern void *fn_80008BA8(void *, const void *, u32);
 extern void fn_80008BEC(void *dst, int value, u32 size);
-extern u32 fn_800206FC(u32);
-extern u32 fn_8002071C(void);
 extern void fn_8003462C(u32, u32, u32);
 extern void fn_800371F8(u32, FontColor);
 extern void fn_80073778(void *, s32);
@@ -423,7 +406,7 @@ FontToggle lbl_1_bss_4BA30;
 FontToggle lbl_1_bss_4BA44;
 volatile s32 lbl_1_bss_4BA58; /* AR DMA completion flag, set by the ARQ callback and polled */
 volatile s32 lbl_1_bss_4BA5C; /* AR DMA completion flag, set by the ARQ callback and polled */
-u8 lbl_1_bss_4BA60[0x20];
+ARQRequest lbl_1_bss_4BA60;
 u32 lbl_1_bss_4BA80[0x2C];
 FontViewer lbl_1_bss_4BB30;
 u8 lbl_1_bss_4BB3C;
@@ -2502,21 +2485,21 @@ void fn_1_4B8DC(void)
     p = OSAllocFromArenaHi(size, 0x20);
     fn_80006D1C(&msg, p, size, 0);
     flag = 1;
-    q = fn_8002071C();
+    q = ARQGetChunkSize();
 
     while (ARGetDMAStatus() != 0) {
     }
 
-    fn_800206FC(size);
+    ARQSetChunkSize(size);
     lbl_1_bss_4BA58 = 1;
     DCFlushRange(p, size);
-    ARQPostRequest((ARQRequest *)&lbl_1_bss_4BA60[0], 1, 0, 1, p, 0xF96000,
+    ARQPostRequest(&lbl_1_bss_4BA60, 1, 0, 1, (uptr)p, 0xF96000,
         size, (ARQCallback)fn_1_4B8BC);
 
     while (flag == 1 && lbl_1_bss_4BA58 != 0) {
     }
 
-    fn_800206FC(q);
+    ARQSetChunkSize(q);
     OSSetArenaHi(arenaHi);
 }
 /* fzgx:end fn_1_4B8DC */
@@ -2536,8 +2519,8 @@ void fn_1_4BA24(u8 arg0, s32 arg1, void *arg2)
     len = lbl_1_data_1AEA8[arg0 & 0xFF].tex_size;
     dest = lbl_1_bss_4BA80[arg0 & 0xFF] + 0xF96000 + len * arg1;
 
-    saved = fn_8002071C();
-    fn_800206FC(0x20);
+    saved = ARQGetChunkSize();
+    ARQSetChunkSize(0x20);
 
     lbl_1_bss_4BA5C = 1;
 
@@ -2545,13 +2528,13 @@ void fn_1_4BA24(u8 arg0, s32 arg1, void *arg2)
     }
 
     DCInvalidateRange(arg2, len);
-    ARQPostRequest((ARQRequest *)lbl_1_bss_4BA60, 1, 1, 1, (void *)dest, (uptr)arg2,
+    ARQPostRequest(&lbl_1_bss_4BA60, 1, 1, 1, dest, (uptr)arg2,
         len, (ARQCallback)fn_1_4B8CC);
 
     while (lbl_1_bss_4BA5C != 0) {
     }
 
-    fn_800206FC(saved);
+    ARQSetChunkSize(saved);
 }
 /* fzgx:end fn_1_4BA24 */
 

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "font.h"
 #include "dolphin/gx.h"
+#include "dolphin/arq.h"
 
 /* main_rel and DOL interfaces used by the movie module */
 typedef struct GXTexObj { u32 dummy[8]; } GXTexObj;
@@ -81,17 +82,6 @@ typedef struct MovieMenuEntry {
     s16 id;
     char name[0x40];
 } MovieMenuEntry;
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    void (*callback)(u32);
-} ARQRequest;
 
 typedef struct MovieDisplay {
     s8 unk_0;
@@ -227,7 +217,6 @@ extern s32 fn_1_4E92C(FontDrawPacket *, u32, s16, s16, void *);
 extern u8 fn_1_40ED4(void);
 extern void ADXT_Stop(void *);
 extern void ADXT_Pause(void *, s32);
-extern void ARQPostRequest(ARQRequest *, u32, u32, u32, u32, void *, u32, void (*)(u32));
 extern void DCInvalidateRange(void *, u32);
 extern void DCFlushRangeNoSync(void *, u32);
 extern void GXInvalidateTexAll(void);
@@ -1208,7 +1197,7 @@ void fn_5_20FC(void) {
             aram = 0xF24000;
             aram += command->arg * sCaptureSize;
             DCInvalidateRange(sCapture, sCaptureSize);
-            ARQPostRequest(&sArq, 0, 1, 1, aram, sCapture, sCaptureSize, 0);
+            ARQPostRequest(&sArq, 0, 1, 1, aram, (uptr)sCapture, sCaptureSize, 0);
             GXInvalidateTexAll();
             break;
         case 5:

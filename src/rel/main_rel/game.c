@@ -1,6 +1,7 @@
 #include "types.h"
 #include "mmu.h"
 #include "dolphin/types.h"
+#include "dolphin/arq.h"
 #include "font.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
@@ -4826,7 +4827,6 @@ typedef struct Fn41488Data {
 
 extern void ADXT_Pause(Sig_ADXT_Pause_ADXTHandle *, s32);
 extern void ADXT_Stop(void *);
-extern void ARQPostRequest(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 arg7);
 extern void DCInvalidateRange(void *addr, u32 nBytes);
 extern int DVDConvertPathToEntrynum(char *buffer);
 extern u32 GXGetTexBufferSize(u32, u32, u32, u32, u32);
@@ -13819,7 +13819,7 @@ void fn_1_40D44(void) {
         arg = state;
     }
 
-    ARQPostRequest(lbl_1_bss_38218, 0, 0, 1, (uptr)arg, result,
+    ARQPostRequest((ARQRequest *)lbl_1_bss_38218, 0, 0, 1, (uptr)arg, result,
                 lbl_1_bss_26C34, 0);
 
     lbl_1_bss_3820C = lbl_1_bss_3820C + 1;

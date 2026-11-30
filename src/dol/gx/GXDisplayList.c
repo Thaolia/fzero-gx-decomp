@@ -1,6 +1,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXPriv.h>
 #include <dolphin/os/OSInterrupt.h>
+#include "dolphin/gx_platform.h"
 
 typedef struct FifoBackup {
     struct __GXFifoObj fifo;
@@ -36,7 +37,7 @@ void fn_8003887C(void *start, u32 size) {
         fn_8003458C();
     }
     if (gx->dlSaveContext != 0) {
-        memcpy(&lbl_801783A0.gx, gx, 0x4f8);
+        memcpy(&lbl_801783A0.gx, gx, sizeof(GXData));
     }
     InitFifoBase(&lbl_801783A0.fifo, start, size);
     gx->inDispList = 1;
@@ -59,7 +60,7 @@ u32 fn_80038944(void) {
     if (gx->dlSaveContext != 0) {
         enabled = OSDisableInterrupts();
         saved = gx->cpEnable;
-        memcpy(gx, &lbl_801783A0.gx, 0x4f8);
+        memcpy(gx, &lbl_801783A0.gx, sizeof(GXData));
         gx->cpEnable = saved;
         OSRestoreInterrupts(enabled);
     }
@@ -78,6 +79,6 @@ void GXCallDisplayList(void *list, u32 nbytes) {
         __GXSendFlushPrim();
     }
     GX_WRITE_U8(0x40);
-    GX_WRITE_U32((uptr)list);
+    GX_WRITE_U32(FZGX_GX_POINTER(list));
     GX_WRITE_U32(nbytes);
 }

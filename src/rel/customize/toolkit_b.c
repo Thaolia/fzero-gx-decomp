@@ -2121,6 +2121,7 @@ void fzgx_pool_primer_2(volatile f32 *p, volatile f64 *d) {
 }
 #pragma section code_type ".text"
 const u32 fn_3_1EFE4__fzgx_pool_table_158[6] = {0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000};
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 /* Volatile stores preserve the retail shared literal-pool order. */
 void fzgx_pool_primer_3(volatile f32 *p, volatile f64 *d) {
@@ -2161,6 +2162,7 @@ void fzgx_pool_primer_3(volatile f32 *p, volatile f64 *d) {
     *d = 4503599627370496.0;
 }
 #pragma section code_type ".text"
+#endif
 const f32 fn_3_1EFE4_fzgx_pool_table_200[9] = {0.0f, 10.0f, -5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 #pragma section code_type ".fzgxpool"
 /* Volatile stores preserve the retail shared literal-pool order. */

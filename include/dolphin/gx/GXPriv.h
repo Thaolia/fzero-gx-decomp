@@ -2,6 +2,7 @@
 #define DOLPHIN_GX_GXPRIV_H
 /* Private GX types shared by the GX library translation units (SDK layout). */
 #include <types.h>
+#include "layout_check.h"
 
 typedef u8 GXBool;
 
@@ -323,6 +324,7 @@ typedef struct _GXData {
     u8 dirtyVAT;
     u32 dirtyState;
 } GXData;
+CHECK_SIZE(GXData, 0x4F8);
 
 #ifndef DOLPHIN_GX_H
 typedef union {

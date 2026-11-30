@@ -36,3 +36,24 @@ void fn_12_336CC(const void *data, u32 size, void *out) {
         return;
     }
 }
+
+#ifndef __MWERKS__
+#include "gqr.h"
+
+/* The uty_ppc.c asm units: restore and save GQR2..GQR7 in words 2..7 of the caller's array. */
+void fn_12_33664(u32 saved[8]) {
+    int n;
+
+    for (n = 2; n <= 7; n++) {
+        fzgx_platform_set_gqr(n, saved[n]);
+    }
+}
+
+void fn_12_33698(u32 saved[8]) {
+    int n;
+
+    for (n = 2; n <= 7; n++) {
+        saved[n] = fzgx_platform_get_gqr(n);
+    }
+}
+#endif

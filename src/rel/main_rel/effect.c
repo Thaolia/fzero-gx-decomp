@@ -3545,7 +3545,7 @@ extern void mathutil_mtxA_rotate_y(s16 value);
 extern void mathutil_mtxA_rotate_z(s16 value);
 extern void *memcpy(void *, const void *, u32);
 extern void *memset(void *, int, u32);
-extern void u_gxutil_upload_some_mtx(u32, u32);
+extern void u_gxutil_upload_some_mtx(uptr, u32);
 
 void fn_1_584D4(void);
 void fn_1_58694(void);

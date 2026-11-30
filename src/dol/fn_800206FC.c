@@ -1,23 +1,12 @@
 #include <types.h>
 #include <dolphin/os/OSInterrupt.h>
 #include "types.h"
+#include <dolphin/ar.h>
+#include <dolphin/arq.h>
 
 
 /* --- dol/ARQPostRequest.c --- */
-typedef void (*ARQCallback)(uptr pointerToARQRequest);
 
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
-
-void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length);
 
 extern ARQRequest *lbl_801A6A00;
 
@@ -52,8 +41,6 @@ static inline void __ARQPopTaskQueueHi(void) {
     }
 }
 
-void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest,
-                 u32 length, ARQCallback callback);
 
 /* --- dol/fn_800206FC.c --- */
 /* --- dol/fn_800206FC.c --- */

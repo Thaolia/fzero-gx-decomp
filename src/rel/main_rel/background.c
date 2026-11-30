@@ -1542,7 +1542,11 @@ typedef struct {
     u8 pad[0x3CA];
 } SelectionState;
 
+#ifdef __MWERKS__
 u8 lbl_1_data_2A0C0[0x10] = "OCE_LIGHTMAP_A";
+#else
+extern u8 lbl_1_data_2A0C0[0x10];
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[16]; void *p_40[1]; u32 w_44[1]; void *p_48[1]; u32 w_4C[1]; void *p_50[1];
@@ -2922,7 +2926,11 @@ struct fn_1_9AA2C_data {
 };
 
 /* the 0x10-byte string lbl_1_data_2A0C0 viewed as the whole table (pool key binds it) */
+#ifdef __MWERKS__
 extern struct fn_1_9AA2C_data fn_1_9AA2C__lbl_1_data_2A0C0;
+#else
+extern struct fn_1_9AA2C_data fn_1_9AA2C__lbl_1_data_2A0C0 __asm__("lbl_1_data_2A0C0");
+#endif
 
 #pragma opt_dead_assignments off
 static inline void * * fn_1_9AA2C_read_pointer(struct fn_1_9AA2C_data * owner) { return owner->entries; }

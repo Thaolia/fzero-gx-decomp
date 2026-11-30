@@ -105,8 +105,12 @@ static inline u32 __GXReadMEMCounterU32(u32 low, u32 high) {
     return (high0 << 16) | lowValue;
 }
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 volatile u32 __PIRegs[] : FZGX_ADDR___PIRegs;
+#else
+extern vu32 __PIRegs[];
+#endif
 
 static inline void __GXAbortWait(u32 clocks) {
     OSTime time0;

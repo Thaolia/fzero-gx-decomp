@@ -57,6 +57,126 @@ extern uptr fn_12_CCC4(uptr arg0);
 extern int fn_12_2017C(void);
 extern void fn_12_20184(void);
 
+#ifndef __MWERKS__
+#include "rel/movie_module/data/lbl_12_rodata_8E4.h"
+
+extern u8 lbl_12_bss_4E78[];
+extern const char lbl_12_rodata_890[];
+extern s32 fn_12_11168(void);
+extern void fn_12_33428(u32 *dst, u32 value, u32 count);
+extern void fn_12_A790(void);
+extern void fn_12_A9C0(void);
+extern void fn_12_10F3C(u8 *vlc, void *ixa);
+extern void fn_12_6FEC(u8 *arg0);
+extern void fn_12_12624(void);
+extern void DCT_FsriInit(void);
+extern void DCT_FsriInitScaleTbl(float scale_table[64]);
+extern void fn_12_20188(void);
+extern u32 PPCMfhid2(void);
+
+/* The asm unit fn_12_D0B8 (MPV library init): id decoder slots of 0x2000 bytes from the 32-byte
+ * aligned work buffer, then the shared work area. HID2 bit 3 (0x10000000, locked cache enabled) is
+ * kept only when the first word of lbl_12_bss_4E78 is set; with it, 13 x 7 cache lines of the
+ * shared area are allocated and zeroed in the locked cache. lbl_12_bss_4E78 + 4 is the clamp table
+ * (0x180 zeros, 0..255, 0x180 x 0xFF); lbl_12_bss_527C points at its ramp. The constant checks
+ * are the library's own size checks, false in this build. */
+s32 fn_12_D0B8(s32 id, void *buf) {
+    s32 err;
+    u32 hid2;
+    uptr base;
+    u8 *slots;
+    u8 *work;
+    u8 *shared;
+    u8 *p;
+    u8 *slot;
+    s32 off;
+    s32 n;
+    s32 i;
+    s32 k;
+
+    lbl_12_bss_528C[23] = (uptr)lbl_12_rodata_890;
+    if ((0x340 & 0x1F) != 0) {
+        err = fn_12_A660(0, 0xFF03FF01);
+    } else if (fn_12_11168() != 0) {
+        err = fn_12_A660(0, 0xFF03FF03);
+    } else if (0x2000 > 0x2000) {
+        err = fn_12_A660(0, 0xFF03FF01);
+    } else if (lbl_12_rodata_8E4.at_40 != 0x5A5A5A5A) {
+        err = fn_12_A660(0, 0xFF03FF02);
+    } else {
+        err = 0;
+    }
+    if (err != 0) {
+        if (err == (s32)0xFF03FF05) {
+            return err;
+        }
+        for (;;) {
+        }
+    }
+
+    hid2 = PPCMfhid2();
+    if (*(u32 *)lbl_12_bss_4E78 == 0) {
+        hid2 &= ~0x10000000u;
+    }
+    lbl_12_bss_528C[18] = hid2;
+    base = (uptr)buf;
+    if (lbl_12_bss_528C[17] != 0) {
+        base |= 0x02000000;
+    }
+    slots = (u8 *)((base + 0x1F) & ~(uptr)0x1F);
+    fn_12_33428((u32 *)slots, 0, ((u32)(id << 13) + 0x2000) >> 2);
+    work = slots + (id << 13);
+    shared = work + 0x14A0;
+    if ((lbl_12_bss_528C[18] & 0x10000000) != 0) {
+        off = 0;
+        for (i = 13; i != 0; i--) {
+            for (k = 0; k < 7; k++) {
+                ppc_dcbi(shared, off);
+                ppc_dcbz_l(shared, off);
+                off += 32;
+            }
+        }
+    }
+    fn_12_33364((u32 *)lbl_12_bss_528C, (u32 *)&lbl_12_rodata_8E4, 0x10);
+    lbl_12_bss_528C[19] = (uptr)work;
+    lbl_12_bss_528C[20] = (uptr)shared;
+    lbl_12_bss_528C[21] = id;
+    lbl_12_bss_528C[22] = (uptr)slots;
+    fn_12_A790();
+    fn_12_A9C0();
+    fn_12_10F3C(shared + 0x1B0, 0);
+    fn_12_6FEC(shared);
+    fn_12_12624();
+
+    p = lbl_12_bss_4E78 + 4;
+    for (i = 0; i < 0x180; i++) {
+        *p++ = 0;
+    }
+    for (i = 0; i < 0x100; i++) {
+        *p++ = (u8)i;
+    }
+    for (i = 0; i < 0x180; i++) {
+        *p++ = 0xFF;
+    }
+    lbl_12_bss_527C.unk_0 = (u32)(uptr)(lbl_12_bss_4E78 + 4 + 0x180);
+    if (shared + 0x760 != 0) {
+        fn_12_33364((u32 *)(shared + 0x760), (u32 *)(lbl_12_bss_4E78 + 4), 0x100);
+        lbl_12_bss_527C.unk_0 = (u32)(uptr)(shared + 0x8E0);
+    }
+
+    n = (s32)lbl_12_bss_528C[21];
+    slot = (u8 *)lbl_12_bss_528C[22];
+    for (i = 0; i < n; i++) {
+        *(s32 *)(slot + 0x188) = 1;
+        slot += 0x2000;
+    }
+    DCT_FsriInit();
+    DCT_FsriInitScaleTbl((float *)(shared + 0x60));
+    fn_12_20188();
+    return 0;
+}
+#endif
+
 /* fzgx:begin fn_12_CAB4 */
 /* --- rel/movie_module/fn_12_CAB4.c --- */
 

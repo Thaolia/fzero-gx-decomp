@@ -199,6 +199,11 @@ static void mpvidct_pass2(const f32 *p, u8 *q, s32 n, f32 k1, f32 k2, f32 k3, f3
     mpvidct_pass1((p), (q), (n), (k1), (k2), (k3), (k4))
 #define MPVIDCT_PASS2(p, q, n, k1, k2, k3, k4, k5, k6, t0, t7, t8, t9, t10, t11, t12, t13, t31) \
     mpvidct_pass2((p), (u8 *)(q), (n), (k1), (k2), (k3), (k4), (k5), (k6))
+
+/* The asm unit fn_12_52E8: GQR7 stores s16 pairs, the format mpvidct_pass2 stores through. */
+void fn_12_52E8(void) {
+    gqr_put7(0x00070007);
+}
 #endif
 
 typedef struct MPVBlockCtx {

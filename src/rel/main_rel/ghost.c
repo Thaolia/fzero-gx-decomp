@@ -6,6 +6,8 @@
 #include "game/pad.h"
 #include "rel/main_rel/phys.h"
 #include "font.h"
+#include "dolphin/ar.h"
+#include "dolphin/arq.h"
 #include "game/vec3.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
@@ -410,19 +412,6 @@ typedef struct {
 
 typedef struct { f32 x, y, z, w; } Quat;
 
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
-
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
 extern const volatile f64 lbl_1_rodata_6CA8; /* volatile preserves retail constant reload */
 
 typedef void (*Cb)(void *, ...);
@@ -897,9 +886,6 @@ extern u32 fn_1_B7C5C(void);
 extern void fn_1_C1394(void);
 extern const f32 lbl_1_rodata_6D44;
 extern void fn_1_F1950(void);
-extern u32 fn_8002071C();
-extern u32 fn_800206FC(u32 arg0);
-extern u32 ARGetDMAStatus(void);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_7C85C__fzgx_offset_71;
 #else
@@ -924,7 +910,6 @@ extern void mathutil_mtxA_rotate_z(s16 value);
 extern void mathutil_mtxA_rotate_y(s16 value);
 extern void mathutil_mtxA_rotate_x(s16 value);
 extern void fn_8006E5FC(f32 *arg0);
-extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback);
 extern void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void mathutil_mtxA_from_quat(Quat *q);
@@ -7094,41 +7079,41 @@ void fn_1_F1950(void) {
 /* fzgx:begin fn_1_F1960 */
 void fn_1_F1960(u32 arg0, void *arg1, u32 arg2) {
     u32 result;
-    u8 temp[0x20];
+    ARQRequest temp;
     // The completion flag is updated asynchronously by the callback.
     volatile u32 *flag;
 
-    result = fn_8002071C(arg0);
-    fn_800206FC(arg2);
+    result = ARQGetChunkSize();
+    ARQSetChunkSize(arg2);
     lbl_1_bss_7ECFC.unk_0 = 0;
     while (ARGetDMAStatus() != 0) {
     }
     DCFlushRange(arg1, arg2);
-    ARQPostRequest((ARQRequest *)temp, 1, 0, 1, (uptr)arg1, (uptr)arg0, arg2, (ARQCallback)fn_1_F1950);
+    ARQPostRequest(&temp, 1, 0, 1, (uptr)arg1, arg0, arg2, (ARQCallback)fn_1_F1950);
     flag = &lbl_1_bss_7ECFC.unk_0;
     while ((s32)*flag == 0) {
     }
-    fn_800206FC(result);
+    ARQSetChunkSize(result);
 }
 /* fzgx:end fn_1_F1960 */
 
 /* fzgx:begin fn_1_F1A24 */
 
 static inline void fn_1_F1A24_read(u8 *bss, void *buf, u32 addr, u32 len) {
-    s8 work[0x18];
+    ARQRequest work;
     u32 old;
 
-    old = fn_8002071C();
-    fn_800206FC(len);
+    old = ARQGetChunkSize();
+    ARQSetChunkSize(len);
     *(u32 *)(bss + 0x3b7c) = 0;
     while (ARGetDMAStatus() != 0) {
     }
     DCInvalidateRange(buf, len);
-    ARQPostRequest((ARQRequest *)work, 1, 1, 1, addr, (uptr)buf, len, (ARQCallback)fn_1_F1950);
+    ARQPostRequest(&work, 1, 1, 1, addr, (uptr)buf, len, (ARQCallback)fn_1_F1950);
     // The completion flag is set asynchronously by fn_1_F1950.
     while (*(volatile s32 *)(bss + 0x3b7c) == 0) {
     }
-    fn_800206FC(old);
+    ARQSetChunkSize(old);
 }
 
 void fn_1_F1A24(void) {

@@ -2740,6 +2740,7 @@ static u32 drawOrdHeap;
 static u32 lightHeap;
 static ProfileSlot slots[2];
 
+#ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fzgx_bss_layout__prolog(volatile u32 *w) { /* volatile keeps every reference */
     w[0] = _prolog__fzgx_obj_lbl_16_bss_0;
@@ -2750,6 +2751,7 @@ __declspec(section ".fzgxpool") void fzgx_bss_layout__prolog(volatile u32 *w) { 
     w[0] = slots[0].pad_0[0];
 }
 #pragma section RX ".text"
+#endif
 
 void _prolog(void) {
     s16 i;

@@ -2031,6 +2031,10 @@ void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, f32 arg8, f32 arg9,
         fn_1_4F734(&packet);
     }
 }
+#ifndef __MWERKS__
+/* MWCC emits this format as the string literal above; other blocks name it */
+char fn_1_1358BC__lbl_1_data_41A30[4] __asm__("lbl_1_data_41A30") = "%s\n";
+#endif
 /* fzgx:end fn_1_1358BC */
 
 /* fzgx:begin fn_1_135B80 */

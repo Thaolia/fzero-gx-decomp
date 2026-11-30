@@ -115114,6 +115114,9 @@ typedef struct {
     u8 *at_A38;
     u8 *at_A3C;
 } fn_17_50F0_Data_63190;
+#ifndef __MWERKS__
+extern fn_17_50F0_Data_63190 fn_17_50F0__fzgx_obj_lbl_17_data_63190 __asm__("lbl_17_data_63190");
+#endif
 __declspec(section ".data") fn_17_50F0_Data_63190 fn_17_50F0__fzgx_obj_lbl_17_data_63190 __attribute__((aligned(8))) = {
     (u8 *)&lbl_17_data_1A4,
     (u8 *)&lbl_17_data_2F4,
@@ -115843,6 +115846,9 @@ __declspec(section ".data") u8 lbl_17_data_640A0[0xB0] __attribute__((aligned(8)
 #pragma explicit_zero_data reset
 
 /* the fn_17_4E54 message */
+#ifndef __MWERKS__
+extern char fn_17_50F0__fzgx_obj_lbl_17_data_64150[] __asm__("lbl_17_data_64150");
+#endif
 char fn_17_50F0__fzgx_obj_lbl_17_data_64150[] = "type is invalid\n";
 
 /* The interview objects and .bss that fn_17_50F0 (the debug menu input) and fn_17_58E0 (its display) share */

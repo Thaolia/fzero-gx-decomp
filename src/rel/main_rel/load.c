@@ -4,19 +4,7 @@
 #include "rel/main_rel/load.h"
 #include "dolphin/dvd.h"
 #include "sdk_addresses.h"
-
-typedef void (*ARQCallback)(u32 pointerToARQRequest);
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
+#include "dolphin/arq.h"
 
 /* one slot of the load table (lbl_1_bss_384D8) */
 typedef struct LoadEntry {
@@ -87,7 +75,6 @@ extern s32 fn_80006C2C(s32 arg0, u32 arg1);
 extern u32 fn_80006DE8(void *);
 extern u32 fn_80006CE4(void *);
 extern s32 fn_80006DAC(void *, void *, u32, u32, void *, void *, u32);
-extern void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern s32 fn_1_45E98(const char *path, LoadEntry **out);
 extern s32 fn_8000700C(const char *path);
@@ -96,7 +83,7 @@ extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
 extern int fn_1_45AD4(void);
 extern u32 fn_80006D1C(void *arg0);
-extern void fn_1_45A58(u32 arg0);
+extern void fn_1_45A58(uptr arg0);
 extern u32 lbl_1_bss_3DCE4[17];
 extern void *fn_80006DFC(void *arg);
 extern void fn_1_3BDC(u32 arg0);
@@ -617,7 +604,7 @@ static void fn_1_45A58_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 /* arg0 is passed straight through to the slot's callback (r3 is untouched before bctrl). */
-void fn_1_45A58(u32 arg0) {
+void fn_1_45A58(uptr arg0) {
     ARQCallback f;
     u8 v;
     ((u32 *)&fn_1_45A58__fn_1_45A58_lbl_1_bss_3DCE4)[fn_1_45A58__fn_1_45A58_lbl_1_bss_384D0__fzgx_offset_5] = 0;
@@ -843,19 +830,9 @@ extern u8 lbl_1_bss_384C0[0x5870];
 extern void fn_1_D3214(void);
 extern void fn_1_45890(void);
 extern void DCInvalidateRange(void *, u32);
-typedef void (*fn_1_45E98_ARQCallback)(u32);
-/* the SDK ARQRequest; the prologue owns its tag */
-typedef struct {
-    void *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    fn_1_45E98_ARQCallback callback;
-} fn_1_45E98_ARQRequest;
-extern void ARQPostRequest(struct ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, fn_1_45E98_ARQCallback callback);
+#include "dolphin/arq.h"
+typedef ARQCallback fn_1_45E98_ARQCallback;
+typedef ARQRequest fn_1_45E98_ARQRequest;
 typedef struct {
     u32 magic;
     u32 data_offset;
@@ -996,6 +973,11 @@ s32 fn_1_45E98(const char *path, struct LoadEntry **out) {
     }
     return result;
 }
+#ifndef __MWERKS__
+/* the strings of the static pool view above, under the retail name other blocks use */
+char fn_1_45E98__lbl_1_data_6730[0x4C] __asm__("lbl_1_data_6730") =
+    "load.c\0\0cannot open file\n\0\0\0cannot read file\n\0\0\0ARAM archive extend error\0\0";
+#endif
 /* fzgx:end fn_1_45E98 */
 
 /* fzgx:begin fn_1_46144 */

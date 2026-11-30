@@ -1318,3 +1318,33 @@ void fn_80074788(u32 arg0) {
     *(u8 *)((u8 *)v2 + 3118) = arg0;
     }
 }
+
+#ifndef __MWERKS__
+/* Portable C for the assembly units u_gxutil_upload_some_mtx and fn_80072558
+   (src/dol/<name>.s), which MWCC builds from the .s files. */
+
+/* Load a 3x4 matrix as position matrix `idx` (XF 12 * idx) and its 3x3 part as normal
+   matrix `idx` (XF 0x400 + 9 * idx). */
+void u_gxutil_upload_some_mtx(uptr mtx, u32 idx) {
+    const f32 *m = (const f32 *)mtx;
+    s32 i;
+
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(idx * 12 + 0xB0000);
+    for (i = 0; i < 12; i++) {
+        GX_WRITE_F32(m[i]);
+    }
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(idx * 9 + 0x80400);
+    for (i = 0; i < 3; i++) {
+        GX_WRITE_F32(m[i * 4 + 0]);
+        GX_WRITE_F32(m[i * 4 + 1]);
+        GX_WRITE_F32(m[i * 4 + 2]);
+    }
+}
+
+/* u_gxutil_upload_some_mtx for matrix 0 with the matrix at the start of the locked cache. */
+void fn_80072558(void) {
+    u_gxutil_upload_some_mtx(LC_BASE, 0);
+}
+#endif

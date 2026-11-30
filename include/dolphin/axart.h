@@ -5,7 +5,7 @@
 
 /* Dolphin SDK AX articulation library (axart.a). Layouts follow the retail accessors. */
 
-typedef struct _AXVPB AXVPB;
+#include "dolphin/ax.h"
 
 enum {
     AXART_TYPE_NONE,

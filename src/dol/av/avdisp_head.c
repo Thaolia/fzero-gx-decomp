@@ -98,7 +98,7 @@ extern u32 fn_800377F8(u32, void *, f32, f32);
 extern void C_MTXPerspective(void *, f32, f32, f32, f32);
 extern void GXSetProjectionv();
 extern u32 memcpy(u32, u32, u32);
-extern u32 fn_8003887C(void);
+extern void fn_8003887C(void *list, u32 size);
 extern u32 fn_80038944(void);
 extern void GXClearVtxDesc(u32 value);
 extern void GXSetVtxDesc(u32 index, u32 value);
@@ -411,12 +411,12 @@ void fn_80072378(void) {
     GXSetProjectionv(&lbl_8019F008);
 }
 
-void fn_800723B8(void) {
-    fn_8003887C();
+void fn_800723B8(void *list, u32 size) {
+    fn_8003887C(list, size);
 }
 
-void fn_800723D8(void) {
-    fn_80038944();
+u32 fn_800723D8(void) {
+    return fn_80038944();
 }
 
 void fn_800723F8(void) {

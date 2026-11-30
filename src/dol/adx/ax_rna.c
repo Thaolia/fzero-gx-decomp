@@ -1,4 +1,7 @@
 #include "types.h"
+#include "dolphin/arq.h"
+#include "dolphin/ax.h"
+#include "dolphin/mix.h"
 
 
 
@@ -98,107 +101,6 @@ struct SJ {
     const SJInterface *interface;
 };
 
-typedef void (*ARQCallback)(unsigned long request_address);
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    unsigned long owner;
-    unsigned long type;
-    unsigned long priority;
-    unsigned long source;
-    unsigned long destination;
-    unsigned long length;
-    ARQCallback callback;
-} ARQRequest;
-
-typedef struct AXPBMIX {
-    unsigned short vL, vDeltaL, vR, vDeltaR;
-    unsigned short vAuxAL, vDeltaAuxAL, vAuxAR, vDeltaAuxAR;
-    unsigned short vAuxBL, vDeltaAuxBL, vAuxBR, vDeltaAuxBR;
-    unsigned short vAuxBS, vDeltaAuxBS, vS, vDeltaS;
-    unsigned short vAuxAS, vDeltaAuxAS;
-} AXPBMIX;
-
-typedef struct AXPBITD {
-    unsigned short flag, bufferHi, bufferLo, shiftL, shiftR;
-    unsigned short targetShiftL, targetShiftR;
-} AXPBITD;
-
-typedef struct AXPBUPDATE {
-    unsigned short updNum[5];
-    unsigned short dataHi, dataLo;
-} AXPBUPDATE;
-
-typedef struct AXPBDPOP {
-    short aL, aAuxAL, aAuxBL, aR, aAuxAR, aAuxBR, aS, aAuxAS, aAuxBS;
-} AXPBDPOP;
-
-typedef struct AXPBVE {
-    unsigned short currentVolume;
-    short currentDelta;
-} AXPBVE;
-
-typedef struct AXPBFIR {
-    unsigned short numCoefs, coefsHi, coefsLo;
-} AXPBFIR;
-
-typedef struct AXPBADDR {
-    unsigned short loopFlag, format;
-    unsigned short loopAddressHi, loopAddressLo;
-    unsigned short endAddressHi, endAddressLo;
-    unsigned short currentAddressHi, currentAddressLo;
-} AXPBADDR;
-
-typedef struct AXPBADPCM {
-    unsigned short a[8][2];
-    unsigned short gain, pred_scale, yn1, yn2;
-} AXPBADPCM;
-
-typedef struct AXPBSRC {
-    unsigned short ratioHi, ratioLo, currentAddressFrac;
-    unsigned short last_samples[4];
-} AXPBSRC;
-
-typedef struct AXPBADPCMLOOP {
-    unsigned short loop_pred_scale, loop_yn1, loop_yn2;
-} AXPBADPCMLOOP;
-
-typedef struct AXPBLPF {
-    unsigned short on, yn1, a0, b0;
-} AXPBLPF;
-
-typedef struct AXPB {
-    unsigned short nextHi, nextLo, currHi, currLo;
-    unsigned short srcSelect, coefSelect, mixerCtrl, state, type;
-    AXPBMIX mix;
-    AXPBITD itd;
-    AXPBUPDATE update;
-    AXPBDPOP dpop;
-    AXPBVE ve;
-    AXPBFIR fir;
-    AXPBADDR addr;
-    AXPBADPCM adpcm;
-    AXPBSRC src;
-    AXPBADPCMLOOP adpcmLoop;
-    AXPBLPF lpf;
-    unsigned short pad[25];
-} AXPB;
-
-typedef struct _AXVPB {
-    struct _AXVPB *next;
-    struct _AXVPB *prev;
-    struct _AXVPB *next1;
-    unsigned long priority;
-    void (*callback)(void *);
-    unsigned long user_context;
-    unsigned long index, sync, depop;
-    unsigned long updateMS, updateCounter, updateTotal;
-    unsigned short *updateWrite;
-    unsigned short updateData[128];
-    void *itdBuffer;
-    AXPB pb;
-} AXVPB;
-
 typedef struct RNAResource RNAResource;
 
 typedef struct AXRNAHandle {
@@ -238,7 +140,6 @@ typedef struct AXRNAHandle {
     ARQRequest requests[2];
 } AXRNAHandle;
 
-void fn_80026EE0(AXVPB *voice, int pan);
 
 extern int axrna_pan_tbl[31];
 
@@ -403,15 +304,11 @@ void AXRNA_ExecServer(void) {
 
 void fn_800589BC(const SJCK *source, int nbyte, SJCK *first, SJCK *remainder);
 
-void ARQPostRequest(void *request, unsigned long owner, unsigned long type, unsigned long priority,
-                    unsigned long source, unsigned long destination, unsigned long length,
-                    ARQCallback callback);
-
 void DCFlushRange(void *address, unsigned long length);
 
-void axrna_end_flash(unsigned long request_address);
+void axrna_end_flash(uptr request_address);
 
-void axrna_end_trans(unsigned long request_address);
+void axrna_end_trans(uptr request_address);
 
 void axrna_update_play(AXRNAHandle *handle);
 
@@ -518,7 +415,7 @@ void AXRNA_ExecHndl(AXRNAHandle *handle) {
     }
 }
 
-void axrna_end_flash(unsigned long request_address) {
+void axrna_end_flash(uptr request_address) {
     u32 v;
     s32 a;
     AXRNAHandle *rec;
@@ -568,15 +465,10 @@ struct fn_8005ADBC_Entry {
     u8 pad_70[0x78];
 };
 
-struct fn_8005ADBC_Arg0 {
-    u8 pad_0[0x4];
-    u32 unk_4;
-};
-
 
 #pragma opt_propagation off
-void axrna_end_trans(unsigned long request_address) {
-    struct fn_8005ADBC_Arg0 *arg0 = (struct fn_8005ADBC_Arg0 *)request_address;
+void axrna_end_trans(uptr request_address) {
+    ARQRequest *arg0 = (ARQRequest *)request_address;
     u32 value;
     u32 index_bits;
     u32 sign;
@@ -586,7 +478,7 @@ void axrna_end_trans(unsigned long request_address) {
     u8 *pair;
     s32 *state;
 
-    value = arg0->unk_4;
+    value = arg0->owner;
     index_bits = value & 0x7FFFFFFF;
     sign = index_bits >> 31;
     entry = &((struct fn_8005ADBC_Entry *)(void *)axrna_obj)[(s32)(sign + index_bits) >> 1];
@@ -611,7 +503,13 @@ void axrna_end_trans(unsigned long request_address) {
 
 
 static inline u32 axrna_get_voice_address(const AXVPB *voice) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
+    /* One big-endian word read; the two-halfword form schedules differently. */
     return *(const u32 *)&voice->pb.addr.currentAddressHi;
+#else
+    return ((u32)voice->pb.addr.currentAddressHi << 16) | voice->pb.addr.currentAddressLo;
+#endif
 }
 
 void axrna_update_play(AXRNAHandle *handle) {
@@ -1054,7 +952,6 @@ typedef struct fn_8005B464_Obj {
 
 void fn_8005BE98(void *);
 void fn_80020ABC(void *);
-extern void fn_80026D70(void *);
 extern void fn_8005A628(void);
 extern void fn_8005A648(void);
 
@@ -1107,9 +1004,6 @@ AXVPB *fn_80020B3C(unsigned long priority, void (*callback)(void *), unsigned lo
 void fn_80020ABC(void *);
 extern void fn_800230A4(void *, s32);
 extern void fn_80023438(void *, void *);
-void fn_80025EF4(AXVPB *voice, int mode, int input, int auxA, int auxB, int pan, int span, int fader);
-void fn_80026D70(void *);
-void fn_80026EE0(AXVPB *voice, int pan);
 void axrna_voice_drop(void *voice);
 void *memset(void *dst, int c, unsigned long n);
 
@@ -1310,7 +1204,6 @@ AXRNAHandle *AXRNA_Create(SJ **inputs, long max_channels) {
 
 /* --- dol/axrna_voice_drop.c --- */
 
-void fn_80026D70(void *);
 
 
 void axrna_voice_drop(void *voice_data) {
@@ -1331,7 +1224,6 @@ void axrna_voice_drop(void *voice_data) {
 /* --- dol/AXRNA_Finish.c --- */
 void fn_80020ABC(void *);
 
-void fn_80026D70(void *);
 
 void *memset(void *destination, int value, unsigned long size);
 

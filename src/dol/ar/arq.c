@@ -1,28 +1,15 @@
 #include <dolphin/os/OSInterrupt.h>
 #include "types.h"
+#include <dolphin/ar.h>
+#include <dolphin/arq.h>
 
 extern void OSRegisterVersion(const char *id);
 extern void fn_8001E7E4(void (*)(void));
 extern const char *lbl_801A64E0;
 extern s32 lbl_801A6A24;
-struct ARQRequest;
 extern struct ARQRequest *lbl_801A6A04;
 extern struct ARQRequest *lbl_801A6A0C;
 
-typedef void (*ARQCallback)(uptr pointerToARQRequest);
-
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
-
-void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length);
 
 extern ARQRequest *lbl_801A6A08;
 
@@ -64,8 +51,6 @@ void __ARQServiceQueueLo(void) {
 void fn_80020460(void) {
 }
 
-void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length);
-
 extern ARQRequest *lbl_801A6A00;
 
 extern ARQRequest *lbl_801A6A10;
@@ -74,7 +59,6 @@ extern ARQRequest *lbl_801A6A10;
 extern ARQCallback lbl_801A6A18;
 
 
-void __ARQPopTaskQueueHi(void);
 
 void __ARQServiceQueueLo(void);
 
@@ -122,7 +106,7 @@ void ARQInit(void) {
         lbl_801A6A24 = 1;
     }
 }
-void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, u32 source, u32 dest,
+void ARQPostRequest(ARQRequest *request, u32 owner, u32 type, u32 priority, uptr source, uptr dest,
                  u32 length, ARQCallback callback) {
     BOOL enabled;
     request->next = 0;

@@ -4,6 +4,7 @@
 #include "sdk_addresses.h"
 #include "types.h"
 #include "dolphin/hw_regs.h"
+#include "dolphin/gx_platform.h"
 
 void __GXSetGenMode(void);
 
@@ -385,7 +386,7 @@ void fn_80035110(void *dest, GXBool doClear) {
     GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
     GX_WRITE_S32((gx->cpDispStride));
     ;
-    newDest = (uptr)dest & 0x3FFFFFFF;
+    newDest = FZGX_GX_ADDRESS(dest);
     {
         u32 reg;
         reg = 0;
@@ -471,7 +472,7 @@ void fn_8003526C(void *dest, GXBool doClear) {
     GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
     GX_WRITE_S32((gx->cpTexStride));
     ;
-    newDest = (uptr)dest & 0x3FFFFFFF;
+    newDest = FZGX_GX_ADDRESS(dest);
     reg = 0;
     reg = (reg & ~(((1 << ((31 - 11 + 1))) - 1) << (31 - (11) - ((31 - 11 + 1)) + 1))) |
             ((newDest >> 5) << (31 - (11) - ((31 - 11 + 1)) + 1));

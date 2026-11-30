@@ -80,3 +80,131 @@ void fn_12_3D624(void) {
     }
 }
 #pragma opt_propagation reset
+
+#ifndef __MWERKS__
+/* Portable C for the cftyp422_ppc.c asm kernels fn_12_3CB74 and fn_12_3D144: YCbCr 4:2:0 planes to
+ * GX RGBA8 tiles. Each 4x4 tile is 0x40 bytes, the (A, R) pairs of its four rows first, the (G, B)
+ * pairs 0x20 bytes later; the kernels clear each half with dcbz and store every pair through GQR4
+ * (u8 load and store, unscaled). A 4x4 tile takes four luma rows and two chroma rows. */
+#include "gqr.h"
+
+typedef struct CFTYcc420Planar {
+    const u8 *y;
+    const u8 *cb;
+    const u8 *cr;
+    s32 y_stride;
+    s32 cb_stride;
+    s32 cr_stride;
+    u8 reserved_18[4];
+} CFTYcc420Planar;
+
+typedef struct CFTArgb8888Output {
+    u8 *pixels;
+    s32 width;
+    s32 height;
+    s32 pitch;
+    u8 reserved_10[8];
+} CFTArgb8888Output;
+
+extern const f32 lbl_12_rodata_2E68[4];
+
+typedef void (*CFTRowFn)(u8 *ar, u8 *gb, const u8 *y, const u8 *cb, const u8 *cr, const u8 *table, u32 gqr);
+
+static void cftyp_dcbz(u8 *p) {
+    u32 *line = (u32 *)((uptr)p & ~(uptr)31);
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        line[i] = 0;
+    }
+}
+
+/* fn_12_3CB74's table (fn_12_3BEF0): 16-byte entries of four floats, luma at +0, Cb at +0x1000,
+ * Cr at +0x2000. Luma entry: {alpha, luma}; R adds Cr[1], G adds Cr[2] + Cb[2], B adds Cb[3]. */
+static void cftyp_row_table(u8 *ar, u8 *gb, const u8 *y, const u8 *cb, const u8 *cr, const u8 *table, u32 gqr) {
+    int j;
+
+    for (j = 0; j < 4; j++) {
+        const f32 *ty = (const f32 *)(table + y[j] * 16);
+        const f32 *tb = (const f32 *)(table + 0x1000 + cb[j >> 1] * 16);
+        const f32 *tr = (const f32 *)(table + 0x2000 + cr[j >> 1] * 16);
+        f32 l = ty[1];
+
+        gqr_store(gqr, ar + j * 2, 0, ty[0]);
+        gqr_store(gqr, ar + j * 2, 1, l + tr[1]);
+        gqr_store(gqr, gb + j * 2, 0, l + (tr[2] + tb[2]));
+        gqr_store(gqr, gb + j * 2, 1, l + tb[3]);
+    }
+}
+
+/* fn_12_3D144's tables (fn_12_3D624), alpha lbl_12_rodata_2E68[0] (255.0). */
+static void cftyp_row_bt601(u8 *ar, u8 *gb, const u8 *y, const u8 *cb, const u8 *cr, const u8 *table, u32 gqr) {
+    f32 a = lbl_12_rodata_2E68[0];
+    int j;
+
+    (void)table;
+    for (j = 0; j < 4; j++) {
+        f32 l = lbl_12_bss_1CC80__fzgx_offset_1000[y[j]];
+        u32 b = cb[j >> 1];
+        u32 r = cr[j >> 1];
+
+        gqr_store(gqr, ar + j * 2, 0, a);
+        gqr_store(gqr, ar + j * 2, 1, l + lbl_12_bss_1CC80[r]);
+        gqr_store(gqr, gb + j * 2, 0, l + (lbl_12_bss_1CC80__fzgx_offset_400[r] + lbl_12_bss_1CC80__fzgx_offset_C00[b]));
+        gqr_store(gqr, gb + j * 2, 1, l + lbl_12_bss_1CC80__fzgx_offset_800[b]);
+    }
+}
+
+/* The kernels' shared loop. The luma pointer is not reset per tile row: it advances 4 bytes per
+ * tile and then three more luma rows. Strides and the destination skip use the kernels' own
+ * rounding (unsigned shifts; counts are signed quotients). */
+static void cftyp_convert(const CFTYcc420Planar *src, const CFTArgb8888Output *dst, const u8 *table, CFTRowFn row) {
+    s32 cols = src->y_stride / 4;
+    s32 rows = dst->height / 4;
+    u32 yrow = ((u32)src->y_stride >> 2) * 4;
+    u32 crow = ((u32)src->cb_stride >> 1) * 2;
+    s32 skip = (s32)(((((u32)(dst->pitch - src->y_stride)) << 2) & ~0xFu) << 2);
+    const u8 *y = src->y;
+    const u8 *cb = src->cb;
+    const u8 *cr = src->cr;
+    u8 *ar = dst->pixels;
+    u8 *gb = ar + 0x20;
+    u32 gqr;
+    s32 i;
+    s32 j;
+
+    fzgx_platform_set_gqr(4, 0x00040004);
+    gqr = fzgx_platform_get_gqr(4);
+    for (i = 0; i < rows; i++) {
+        const u8 *b = cb;
+        const u8 *r = cr;
+
+        for (j = 0; j < cols; j++) {
+            cftyp_dcbz(ar);
+            cftyp_dcbz(gb);
+            row(ar, gb, y, b, r, table, gqr);
+            row(ar + 0x8, gb + 0x8, y + yrow, b, r, table, gqr);
+            row(ar + 0x10, gb + 0x10, y + yrow * 2, b + crow, r + crow, table, gqr);
+            row(ar + 0x18, gb + 0x18, y + yrow * 3, b + crow, r + crow, table, gqr);
+            y += 4;
+            b += 2;
+            r += 2;
+            ar += 0x40;
+            gb += 0x40;
+        }
+        y += yrow * 3;
+        cb += crow * 2;
+        cr += crow * 2;
+        ar += skip;
+        gb += skip;
+    }
+}
+
+void fn_12_3CB74(CFTYcc420Planar *source, CFTArgb8888Output *destination, void *table) {
+    cftyp_convert(source, destination, (const u8 *)table, cftyp_row_table);
+}
+
+void fn_12_3D144(CFTYcc420Planar *source, CFTArgb8888Output *destination) {
+    cftyp_convert(source, destination, 0, cftyp_row_bt601);
+}
+#endif

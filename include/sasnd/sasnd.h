@@ -7,6 +7,7 @@
 #include "types.h"
 #include "layout_check.h"
 #include "version.h"
+#include "dolphin/arq.h"
 
 /* PAL's bank header keeps the level table offset 0x40 bytes later than USA and Japan. */
 typedef struct SndBank {
@@ -469,19 +470,6 @@ CHECK_OFFSET(SndState, chanLevel, 0x5A14);
 CHECK_OFFSET(SndState, trackLevel, 0x5A74);
 CHECK_OFFSET(SndState, trackLevelInit, 0x5AF4);
 CHECK_OFFSET(SndState, callback, 0x5B1C);
-
-/* ARAM request block; layout of the SDK's ARQRequest. */
-typedef void (*ARQCallback)(uptr pointerToARQRequest);
-typedef struct ARQRequest {
-    struct ARQRequest *next;
-    u32 owner;
-    u32 type;
-    u32 priority;
-    u32 source;
-    u32 dest;
-    u32 length;
-    ARQCallback callback;
-} ARQRequest;
 
 /* Effect work areas of the two aux sends, defined in sasnd_core.c. */
 extern SndFx3 lbl_801932A8;

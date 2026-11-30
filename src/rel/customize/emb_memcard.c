@@ -1790,6 +1790,7 @@ static const Rot pool_rot2 = {0,0,0};
 static const Vec pool_a3 = {0.0f,5.0f,-15.0f};
 static const Vec pool_b3 = {0.0f,2.5f,-15.0f};
 /* Volatile sinks preserve the shared retail literal-pool order. */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 void fzgx_pool_primer_3(volatile f32 *f, volatile f64 *d) { /* fzgx-allow: S2 preserve retail literal-pool order */
     f[0] = 55.0000000f;
@@ -1798,6 +1799,7 @@ void fzgx_pool_primer_3(volatile f32 *f, volatile f64 *d) { /* fzgx-allow: S2 pr
     f[3] = 17.0000000f;
 }
 #pragma section code_type ".text"
+#endif
 
 #define MEM(T,p,o) (*(T *)((u8 *)(p) + (o)))
 #define F(o) MEM(f32,pool,o)

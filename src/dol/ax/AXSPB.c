@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/ax.h"
 #pragma pack(1)
 struct Entry { s32 unk_0; s16 unk_4; };
 #pragma pack()
@@ -14,7 +15,7 @@ extern u32 OSRestoreInterrupts(u32);
 extern u32 OSSleepThread(u32);
 extern u32 fn_80028E48(u32);
 extern u32 lbl_80160C80[];
-extern uptr lbl_801A6B20;
+extern AXCallback lbl_801A6B20;
 extern u32 lbl_801A6B30;
 
 void fn_80021FBC(void) {
@@ -32,7 +33,7 @@ void fn_80021FBC(void) {
 /* --- dol/fn_80022014.c --- */
 /* --- dol/fn_80022014.c --- */
 
-void fn_80022014(u32 arg0) {
+void fn_80022014(AXCallback arg0) {
     lbl_801A6B20 = arg0;
 }
 

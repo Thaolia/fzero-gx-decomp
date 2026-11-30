@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/axfx.h"
 
 
 /* --- dol/fn_80025D00.c --- */
@@ -19,10 +20,10 @@ void fn_80025D28(u32 arg) {
 
 /* --- dol/fn_80025D50.c --- */
 /* --- dol/fn_80025D50.c --- */
-extern u32 lbl_801A64F8;
-extern uptr lbl_801A64FC;
+extern AXFXAllocFunc lbl_801A64F8;
+extern AXFXFreeFunc lbl_801A64FC;
 
-void fn_80025D50(u32 arg0, u32 arg1) {
+void fn_80025D50(AXFXAllocFunc arg0, AXFXFreeFunc arg1) {
     lbl_801A64F8 = arg0;
     lbl_801A64FC = arg1;
 }

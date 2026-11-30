@@ -461,7 +461,7 @@ extern u32 fn_1_1FC98(DB53CVec *, s32);
 extern u8 *fn_1_8627C(s32);
 extern void fn_1_DB9B0();
 
-extern void u_gxutil_upload_some_mtx(u32, u32);
+extern void u_gxutil_upload_some_mtx(uptr, u32);
 extern void fn_80072864(s32);
 extern void fn_800728A8(s32, s32, s32, s32);
 extern void fn_80073778(void *, s32);

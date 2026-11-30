@@ -393,6 +393,7 @@ static char _prolog__lbl_3_data_11DC__fzgx_offset_30[0xC] = "LightMain";
 const f32 _prolog__fzgx_pool_prolog_rodata_0[10] = { 0.0f, 320.0f, 240.0f, 0.001f, 0.01f, 0.5f, 480.0f, 2.0f, 176.0f, 0.0f };
 const PrologVec _prolog__fzgx_pool_init_pos = { 0.0f, 10.0f, 10.0f };
 const PrologVec _prolog__fzgx_pool_init_rot = { 0.0f, 0.0f, 0.0f };
+#ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fzgx_data_layout__prolog(void) {
     volatile char v;  /* fzgx-allow: S2 layout primer sink: MWCC emits .data objects in first-access order */
@@ -438,6 +439,7 @@ __declspec(section ".fzgxpool") void fzgx_bss_layout__prolog(void) {
 }
 
 #pragma section RX ".text"
+#endif
 
 void _prolog(void) {
     char buf2[0x20];
@@ -2593,6 +2595,21 @@ void fn_3_15A0(void) {
     fn_1_5428C(fn_3_15A0__fzgx_rodata_A8);
 }
 #pragma opt_common_subs reset
+#ifndef __MWERKS__
+/* MWCC emits these as the TU's string literals; other blocks name them. */
+char lbl_3_data_C8[] = "Return to previous screen\nwithout saving changes. OK?";
+char lbl_3_data_100[] = "";
+char lbl_3_data_104[] = "\214\273[\202\260\202\361]\215\335[\202\264\202\242]\202\314\225\317[\202\326\202\361]\215X[\202\261\202\244]\202\360\203Z\201[\203u\202\271\202\270\202\311\n\221O\202\314\211\346\226\312\202\311\226\337[\202\340\202\307]\202\350\202\334\202\267\201B\202\346\202\353\202\265\202\242\202\305\202\267\202\251?\n";
+char lbl_3_data_1C0[] = "\214\273[\202\260\202\361]\215\335[\202\264\202\242]\202\314\203p\201[\203c\201A\203p\203C\203\215\203b\203g\202\311\214\210\222\350\202\265\202\334\202\267\201B\n\203Z\201[\203u\202\265\202\304\221O\202\314\211\346\226\312\202\311\226\337[\202\340\202\307]\202\350\202\334\202\267\201B\202\346\202\353\202\265\202\242\202\305\202\267\202\251?\n";
+char lbl_3_data_240[] = "Select the current color.\nSave and return to\nthe previous screen. OK?";
+char lbl_3_data_288[] = "\214\273[\202\260\202\361]\215\335[\202\264\202\242]\202\314\203J\203\211\201[\202\311\214\210\222\350\202\265\202\334\202\267\201B\n\203Z\201[\203u\202\265\202\304\221O\202\314\211\346\226\312\202\311\226\337[\202\340\202\307]\202\350\202\334\202\267\201B\202\346\202\353\202\265\202\242\202\305\202\267\202\251?\n";
+char lbl_3_data_2FC[] = "Save current changes. OK?";
+char lbl_3_data_318[] = "\214\273[\202\260\202\361]\215\335[\202\264\202\242]\202\314\225\317[\202\326\202\361]\215X[\202\261\202\244]\202\360\203Z\201[\203u\202\265\202\334\202\267\201B\n\202\346\202\353\202\265\202\242\202\305\202\267\202\251?";
+char lbl_3_data_E58[] = "Slot A";
+char lbl_3_data_E60[] = "\203X\203\215\203b\203gA";
+char lbl_3_data_E6C[] = "Slot B";
+char lbl_3_data_E74[] = "\203X\203\215\203b\203gB";
+#endif
 /* fzgx:end fn_3_15A0 */
 
 /* fzgx:begin fn_3_33A0 */

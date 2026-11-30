@@ -747,3 +747,394 @@ void fn_8003CE74(JpegCtx *handle, u8 *dst, u8 alpha) {
     gqr_put6(dec->gqr6);
     gqr_put7(dec->gqr7);
 }
+
+#ifndef __MWERKS__
+/* Portable C for the decoder's assembly units (src/dol/fn_8003AB08.s, fn_8003B010.s,
+   fn_8003BCE4.s, fn_8003BD78.s, fn_8003D4C0.s), which MWCC builds from the .s files.
+   Paired-single values are modelled as lane pairs; psq_l/psq_st go through the GQR model of
+   gqr.h with the GQR the assembly names, and qr0 is the OS default plain f32 format. */
+typedef struct ThpPs {
+    f32 p0;
+    f32 p1;
+} ThpPs;
+
+static inline ThpPs thp_ps(f32 a, f32 b) {
+    ThpPs r;
+    r.p0 = a;
+    r.p1 = b;
+    return r;
+}
+static inline ThpPs thp_add(ThpPs a, ThpPs b) { return thp_ps(a.p0 + b.p0, a.p1 + b.p1); }
+static inline ThpPs thp_sub(ThpPs a, ThpPs b) { return thp_ps(a.p0 - b.p0, a.p1 - b.p1); }
+static inline ThpPs thp_mul(ThpPs a, ThpPs c) { return thp_ps(a.p0 * c.p0, a.p1 * c.p1); }
+static inline ThpPs thp_muls(ThpPs a, f32 k) { return thp_ps(a.p0 * k, a.p1 * k); }
+/* ps_madd/ps_msub/ps_nmsub frD, frA, frC, frB */
+static inline ThpPs thp_madd(ThpPs a, ThpPs c, ThpPs b) { return thp_ps(a.p0 * c.p0 + b.p0, a.p1 * c.p1 + b.p1); }
+static inline ThpPs thp_msub(ThpPs a, ThpPs c, ThpPs b) { return thp_ps(a.p0 * c.p0 - b.p0, a.p1 * c.p1 - b.p1); }
+static inline ThpPs thp_nmsub(ThpPs a, ThpPs c, ThpPs b) { return thp_ps(-(a.p0 * c.p0 - b.p0), -(a.p1 * c.p1 - b.p1)); }
+static inline ThpPs thp_merge00(ThpPs a, ThpPs b) { return thp_ps(a.p0, b.p0); }
+static inline ThpPs thp_merge01(ThpPs a, ThpPs b) { return thp_ps(a.p0, b.p1); }
+static inline ThpPs thp_merge10(ThpPs a, ThpPs b) { return thp_ps(a.p1, b.p0); }
+static inline ThpPs thp_merge11(ThpPs a, ThpPs b) { return thp_ps(a.p1, b.p1); }
+
+static inline ThpPs thp_psq_l(u32 gqr, const void *src) {
+    return thp_ps(gqr_load(gqr, src, 0), gqr_load(gqr, src, 1));
+}
+static inline void thp_psq_st(u32 gqr, void *dst, ThpPs v) {
+    gqr_store(gqr, dst, 0, v.p0);
+    gqr_store(gqr, dst, 1, v.p1);
+}
+static inline ThpPs thp_f32x2(const f32 *src) { return thp_ps(src[0], src[1]); }
+
+/* Inverse DCT constants lbl_801A7180..lbl_801A7190 (f27..f31 in the assembly). */
+#define THP_K27 1.4142135f
+#define THP_K28 1.847759f
+#define THP_K29 1.0823922f
+#define THP_K30 (-2.613126f)
+#define THP_BIAS 1024.0f
+
+/* Component fields the assembly reads at retail offsets 0x6C0 + 0x30 * c; DEC_COMP() starts 8 bytes in. */
+#define THP_COMP(dec, c) ((u8 *)&DEC_COMP(dec)[c] - 8)
+#define THP_COMP_V(dec, c) (THP_COMP(dec, c)[0x2])
+#define THP_COMP_TQ(dec, c) (THP_COMP(dec, c)[0x3])
+#define THP_COMP_PRED(dec, c) (*(u16 *)(THP_COMP(dec, c) + 0x6))
+#define THP_COMP_HPIX(dec, c) (*(s32 *)(THP_COMP(dec, c) + 0x24))
+#define THP_NBLOCKS(dec) (*(u16 *)&(dec)->pad_7A2[0])
+#define THP_MCUY(dec) (*(u16 *)&(dec)->pad_7A2[2])
+
+extern void fn_8003B63C(u8 *self, u8 idx, s16 *out);
+
+/* Row pass of one 8x8 block: dequantize (s16 coefficients through GQR5, f32 table) and
+   transform each row into ws, with the retail shortcuts for rows whose tail is zero. */
+static void thp_idct_rows(const u8 *coef, const f32 *quant, ThpPs ws[8][4], u32 gqr5) {
+    s32 r;
+
+    for (r = 0; r < 8; r++, coef += 0x10, quant += 8) {
+        const s16 *c = (const s16 *)coef;
+        ThpPs f0, f1, f2, f3, f4, f5, f6, f7, f8, f9;
+
+        if (*(const u32 *)(coef + 0xC) != 0 || *(const u32 *)(coef + 0x8) != 0) {
+            f1 = thp_mul(thp_psq_l(gqr5, coef), thp_f32x2(quant));
+            f0 = thp_mul(thp_psq_l(gqr5, coef + 0x4), thp_f32x2(quant + 2));
+            f7 = thp_psq_l(gqr5, coef + 0x8);
+            f3 = thp_f32x2(quant + 4);
+            f9 = thp_merge01(f1, f0);
+            f6 = thp_psq_l(gqr5, coef + 0xC);
+            f8 = thp_merge01(f0, f1);
+            f2 = thp_f32x2(quant + 6);
+            f5 = thp_madd(f7, f3, f9);
+            f4 = thp_nmsub(f7, f3, f9);
+            f3 = thp_madd(f6, f2, f8);
+            f2 = thp_nmsub(f6, f2, f8);
+            f9 = thp_add(f5, f3);
+            f6 = thp_sub(f5, f3);
+            f7 = thp_msub(f2, thp_ps(THP_K27, THP_K27), f3);
+            f1 = thp_sub(f2, f4);
+            f8 = thp_add(f4, f7);
+            f7 = thp_sub(f4, f7);
+            f1 = thp_muls(f1, THP_K28);
+            f8 = thp_merge00(f9, f8);
+            f3 = thp_nmsub(f4, thp_ps(THP_K30, THP_K30), f1);
+            f5 = thp_msub(f2, thp_ps(THP_K29, THP_K29), f1);
+            f7 = thp_merge00(f7, f6);
+            f3 = thp_sub(f3, f9);
+            f4 = thp_madd(f6, thp_ps(THP_K27, THP_K27), f3);
+            f2 = thp_merge11(f9, f3);
+            f5 = thp_sub(f5, f4);
+            f6 = thp_add(f8, f2);
+            f5 = thp_merge11(f4, f5);
+            f9 = thp_sub(f8, f2);
+            ws[r][0] = f6;
+            f4 = thp_add(f7, f5);
+            f3 = thp_sub(f7, f5);
+            f4 = thp_merge10(f4, f4);
+            ws[r][1] = f3;
+            f9 = thp_merge10(f9, f9);
+            ws[r][2] = f4;
+            ws[r][3] = f9;
+        } else if (*(const u32 *)(coef + 0x4) != 0) {
+            f9 = thp_mul(thp_psq_l(gqr5, coef), thp_f32x2(quant));
+            f8 = thp_mul(thp_psq_l(gqr5, coef + 0x4), thp_f32x2(quant + 2));
+            f6 = thp_sub(f9, f8);
+            f7 = thp_add(f9, f8);
+            f5 = thp_madd(f8, thp_ps(THP_K27, THP_K27), f6);
+            f4 = thp_nmsub(f8, thp_ps(THP_K27, THP_K27), f7);
+            f1 = thp_muls(f6, THP_K28);
+            f5 = thp_merge00(f7, f5);
+            f3 = thp_nmsub(f8, thp_ps(THP_K30, THP_K30), f1);
+            f4 = thp_merge00(f4, f6);
+            f3 = thp_sub(f3, f7);
+            f2 = thp_nmsub(f9, thp_ps(THP_K29, THP_K29), f1);
+            f7 = thp_merge11(f7, f3);
+            f1 = thp_msub(f6, thp_ps(THP_K27, THP_K27), f3);
+            f0 = thp_add(f5, f7);
+            f2 = thp_sub(f2, f1);
+            ws[r][0] = f0;
+            f6 = thp_merge11(f1, f2);
+            f5 = thp_sub(f5, f7);
+            f9 = thp_add(f4, f6);
+            f8 = thp_sub(f4, f6);
+            ws[r][1] = f9;
+            f8 = thp_merge10(f8, f8);
+            f5 = thp_merge10(f5, f5);
+            ws[r][2] = f8;
+            ws[r][3] = f5;
+        } else if (c[1] != 0) {
+            f9 = thp_mul(thp_psq_l(gqr5, coef), thp_f32x2(quant));
+            f8 = thp_ps(THP_K28 - THP_K29, THP_K28 - THP_K29);
+            f7 = thp_msub(f9, thp_ps(THP_K28, THP_K28), f9);
+            f0 = thp_merge00(f9, f9);
+            f6 = thp_msub(f9, thp_ps(THP_K27, THP_K27), f7);
+            f4 = thp_merge11(f9, f7);
+            f5 = thp_nmsub(f9, f8, f6);
+            f2 = thp_add(f0, f4);
+            f4 = thp_sub(f0, f4);
+            f3 = thp_merge11(f6, f5);
+            ws[r][0] = f2;
+            f1 = thp_add(f0, f3);
+            f3 = thp_sub(f0, f3);
+            ws[r][1] = f1;
+            f3 = thp_merge10(f3, f3);
+            f4 = thp_merge10(f4, f4);
+            ws[r][2] = f3;
+            ws[r][3] = f4;
+        } else {
+            f32 dc = quant[0] * gqr_load(gqr5, coef, 0);
+
+            f9 = thp_ps(dc, dc);
+            ws[r][0] = f9;
+            ws[r][1] = f9;
+            ws[r][2] = f9;
+            ws[r][3] = f9;
+        }
+    }
+}
+
+/* Column pass for column pair i: out[j] is output row j (level shift included, before the
+   1/8 scale of the GQR6 store). */
+static void thp_idct_cols(ThpPs ws[8][4], s32 i, ThpPs out[8]) {
+    ThpPs f0, f1, f2, f3, f4, f5, f6, f7, f8, f9;
+    ThpPs bias = thp_ps(THP_BIAS, THP_BIAS);
+
+    f9 = ws[0][i];
+    f8 = ws[4][i];
+    f3 = thp_add(f9, f8);
+    f7 = ws[2][i];
+    f1 = thp_sub(f9, f8);
+    f3 = thp_add(f3, bias);
+    f6 = ws[6][i];
+    f2 = thp_add(f7, f6);
+    f0 = thp_sub(f7, f6);
+    f5 = ws[1][i];
+    f9 = thp_add(f3, f2);
+    f1 = thp_add(f1, bias);
+    f4 = ws[3][i];
+    f0 = thp_msub(f0, thp_ps(THP_K27, THP_K27), f2);
+    f6 = thp_sub(f3, f2);
+    f3 = ws[5][i];
+    f8 = thp_add(f1, f0);
+    f2 = ws[7][i];
+    f7 = thp_sub(f1, f0);
+    f1 = thp_add(f3, f4);
+    f3 = thp_sub(f3, f4);
+    f0 = thp_add(f5, f2);
+    f5 = thp_sub(f5, f2);
+    f2 = thp_add(f0, f1);
+    f4 = thp_sub(f0, f1);
+    f1 = thp_add(f3, f5);
+    out[0] = thp_add(f9, f2);
+    f1 = thp_muls(f1, THP_K28);
+    out[7] = thp_sub(f9, f2);
+    f3 = thp_madd(f3, thp_ps(THP_K30, THP_K30), f1);
+    f3 = thp_sub(f3, f2);
+    f5 = thp_msub(f5, thp_ps(THP_K29, THP_K29), f1);
+    out[1] = thp_add(f8, f3);
+    f4 = thp_msub(f4, thp_ps(THP_K27, THP_K27), f3);
+    out[6] = thp_sub(f8, f3);
+    out[2] = thp_add(f7, f4);
+    f5 = thp_add(f5, f4);
+    out[3] = thp_sub(f6, f5);
+    out[4] = thp_add(f6, f5);
+    out[5] = thp_sub(f7, f4);
+}
+
+/* After an MCU row: restart-interval countdown, then advance the row counters. */
+static void thp_end_mcu(JpegDec *dec) {
+    u8 c;
+
+    if (dec->unk_41E != 0) {
+        dec->restartLeft--;
+        if (dec->restartLeft == 0) {
+            dec->restartLeft = dec->restart;
+            dec->unk_414 = 0x21;
+            for (c = 0; c < dec->unk_41C; c++) {
+                THP_COMP_PRED(dec, c) = 0;
+            }
+        }
+    }
+}
+
+/* Decode one MCU row and inverse-transform every block into the planar component buffers
+   (8 bytes per block row, the component width apart). */
+void fn_8003AB08(JpegDec *dec) {
+    ThpPs ws[8][4];
+    ThpPs out[8];
+    u32 gqr5 = fzgx_platform_get_gqr(5);
+    u32 gqr6 = fzgx_platform_get_gqr(6);
+    u8 mcu;
+    u8 b;
+    u8 c;
+
+    for (mcu = 0; mcu < dec->unk_7A0; mcu++) {
+        u8 blk = 0;
+
+        for (b = 0; b < THP_NBLOCKS(dec); b++) {
+            fn_8003B63C((u8 *)dec, dec->pad_790[b], (s16 *)dec->blocks[b]);
+        }
+        for (c = 0; c < dec->unk_41C; c++) {
+            u32 stride = DEC_COMP(dec)[c].width;
+            u8 *dest = DEC_COMP(dec)[c].dest;
+            s32 row = (s32)dec->unk_7AA >> (dec->unk_41B - THP_COMP_V(dec, c));
+            u8 v;
+
+            for (v = 0; v < (s32)DEC_COMP(dec)[c].unk_14; v++, row += 8) {
+                s32 col = mcu * THP_COMP_HPIX(dec, c);
+                u8 h;
+
+                for (h = 0; h < (s32)DEC_COMP(dec)[c].unk_10; h++, col += 8) {
+                    s32 i;
+                    s32 j;
+
+                    thp_idct_rows(dec->blocks[blk + h],
+                                  (const f32 *)&dec->pad_0[THP_COMP_TQ(dec, c) << 8], ws, gqr5);
+                    for (i = 0; i < 4; i++) {
+                        u8 *p = dest + col + row * stride + i * 2;
+
+                        thp_idct_cols(ws, i, out);
+                        for (j = 0; j < 8; j++, p += stride) {
+                            thp_psq_st(gqr6, p, out[j]);
+                        }
+                    }
+                }
+                blk += (u8)DEC_COMP(dec)[c].unk_10;
+            }
+        }
+        thp_end_mcu(dec);
+    }
+    /* Retail also returns unk_7A6 >= the MCU row count; the callers declare void. */
+    dec->unk_7A6++;
+    dec->unk_7AA += dec->unk_7A8;
+}
+
+/* Same as fn_8003AB08, but writes each block as two 8x4 tiles of a GX I8 texture: rows 0-3
+   at the block's tile, 8 bytes apart, and rows 4-7 four tile rows (4 * width) below. */
+void fn_8003B010(JpegDec *dec) {
+    ThpPs ws[8][4];
+    ThpPs out[8];
+    u32 gqr5 = fzgx_platform_get_gqr(5);
+    u32 gqr6 = fzgx_platform_get_gqr(6);
+    u8 mcu;
+    u8 b;
+    u8 c;
+
+    for (mcu = 0; mcu < dec->unk_7A0; mcu++) {
+        u8 blk = 0;
+
+        for (b = 0; b < THP_NBLOCKS(dec); b++) {
+            fn_8003B63C((u8 *)dec, dec->pad_790[b], (s16 *)dec->blocks[b]);
+        }
+        for (c = 0; c < dec->unk_41C; c++) {
+            u32 stride = DEC_COMP(dec)[c].width;
+            u8 *dest = DEC_COMP(dec)[c].dest;
+            s32 row = (s32)dec->unk_7AA >> (dec->unk_41B - THP_COMP_V(dec, c));
+            u8 v;
+
+            for (v = 0; v < (s32)DEC_COMP(dec)[c].unk_14; v++, row += 8) {
+                s32 col = (mcu * THP_COMP_HPIX(dec, c)) << 2;
+                u8 h;
+
+                for (h = 0; h < (s32)DEC_COMP(dec)[c].unk_10; h++, col += 0x20) {
+                    s32 i;
+                    s32 j;
+
+                    thp_idct_rows(dec->blocks[blk + h],
+                                  (const f32 *)&dec->pad_0[THP_COMP_TQ(dec, c) << 8], ws, gqr5);
+                    for (i = 0; i < 4; i++) {
+                        u8 *top = dest + stride * row + col + i * 2;
+                        u8 *bottom = top + stride * 4;
+
+                        thp_idct_cols(ws, i, out);
+                        for (j = 0; j < 4; j++) {
+                            thp_psq_st(gqr6, top + j * 8, out[j]);
+                            thp_psq_st(gqr6, bottom + j * 8, out[j + 4]);
+                        }
+                    }
+                }
+                blk += (u8)DEC_COMP(dec)[c].unk_10;
+            }
+        }
+        thp_end_mcu(dec);
+    }
+    /* Retail also returns unk_7A6 >= the MCU row count; the callers declare void. */
+    dec->unk_7A6++;
+    dec->unk_7AA += dec->unk_7A8;
+}
+
+#define THP_CR_R 1.4026f
+#define THP_CR_G (-0.71414f)
+#define THP_CB_G (-0.34414f)
+#define THP_CB_B 1.772f
+
+/* YCbCr -> RGB for four pixels of one row into an RGBA8 texture tile: A,R pairs at out,
+   G,B pairs at out + 0x20. Each Cb/Cr sample serves two horizontally adjacent pixels. */
+void fn_8003BCE4(u8 *out, u8 *y, u8 *u, u8 *v, u8 *alpha) {
+    u32 gqr2 = fzgx_platform_get_gqr(2);
+    ThpPs cb = thp_sub(thp_psq_l(gqr2, u), thp_ps(128.0f, 128.0f));
+    ThpPs cr = thp_sub(thp_psq_l(gqr2, v), thp_ps(128.0f, 128.0f));
+    f32 a = gqr_load(gqr2, alpha, 0);
+    s32 k;
+
+    for (k = 0; k < 2; k++) {
+        ThpPs lum = thp_psq_l(gqr2, y + k * 2);
+        f32 b = k == 0 ? cb.p0 : cb.p1;
+        f32 r = k == 0 ? cr.p0 : cr.p1;
+        ThpPs blue = thp_ps(THP_CB_B * b + lum.p0, THP_CB_B * b + lum.p1);
+        ThpPs green = thp_ps(THP_CR_G * r + lum.p0, THP_CR_G * r + lum.p1);
+        ThpPs red = thp_ps(THP_CR_R * r + lum.p0, THP_CR_R * r + lum.p1);
+
+        green = thp_ps(THP_CB_G * b + green.p0, THP_CB_G * b + green.p1);
+        thp_psq_st(gqr2, out + k * 4, thp_ps(a, red.p0));
+        thp_psq_st(gqr2, out + k * 4 + 0x20, thp_ps(green.p0, blue.p0));
+        thp_psq_st(gqr2, out + k * 4 + 2, thp_ps(a, red.p1));
+        thp_psq_st(gqr2, out + k * 4 + 0x22, thp_ps(green.p1, blue.p1));
+    }
+}
+
+/* fn_8003BCE4 without horizontal chroma subsampling: one Cb/Cr sample per pixel. */
+void fn_8003BD78(u8 *out, u8 *y, u8 *u, u8 *v, u8 *alpha) {
+    u32 gqr2 = fzgx_platform_get_gqr(2);
+    f32 a = gqr_load(gqr2, alpha, 0);
+    s32 k;
+
+    for (k = 0; k < 2; k++) {
+        ThpPs cb = thp_sub(thp_psq_l(gqr2, u + k * 2), thp_ps(128.0f, 128.0f));
+        ThpPs cr = thp_sub(thp_psq_l(gqr2, v + k * 2), thp_ps(128.0f, 128.0f));
+        ThpPs lum = thp_psq_l(gqr2, y + k * 2);
+        ThpPs blue = thp_madd(cb, thp_ps(THP_CB_B, THP_CB_B), lum);
+        ThpPs green = thp_madd(cr, thp_ps(THP_CR_G, THP_CR_G), lum);
+        ThpPs red = thp_madd(cr, thp_ps(THP_CR_R, THP_CR_R), lum);
+
+        green = thp_madd(cb, thp_ps(THP_CB_G, THP_CB_G), green);
+        thp_psq_st(gqr2, out + k * 4, thp_ps(a, red.p0));
+        thp_psq_st(gqr2, out + k * 4 + 0x20, thp_ps(green.p0, blue.p0));
+        thp_psq_st(gqr2, out + k * 4 + 2, thp_ps(a, red.p1));
+        thp_psq_st(gqr2, out + k * 4 + 0x22, thp_ps(green.p1, blue.p1));
+    }
+}
+
+/* XOR of GQR4..GQR7 (ranking_d.c folds it into a seed). */
+u32 fn_8003D4C0(void) {
+    return fzgx_platform_get_gqr(4) ^ fzgx_platform_get_gqr(5) ^ fzgx_platform_get_gqr(6) ^
+           fzgx_platform_get_gqr(7);
+}
+#endif
