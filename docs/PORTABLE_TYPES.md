@@ -137,21 +137,26 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `d1994ed` | by hand: heap calls pass the handle as an int, SDK address arithmetic through `uptr`/`sptr`, 32-bit register values widened through `uptr`, address views read `uptr` |
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
+| `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `e9deced` | integers carried in pointer variables (car indices, a 0/1 result, an offset) round-trip through `sptr`/`uptr` |
 | `f2d3b3d` | definitions take what their callers pass (`fn_1_7B084`, `fn_1_21644`, `fn_1_D66BC`, the movie module's `fn_12_*`); data units `lbl_801A66CC`, `lbl_801A6C34`, `lbl_1_bss_DAC` and header `lbl_801A6D38` are `uptr` |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-2,649 casts, down from 4,538 at `f7b3333`; the port's probe lists 129 LP64 sites, down from
-1,417: 27 in `OSLink.c`, 21 static initialisers of M-002, 81 others):
+2,579 casts, down from 4,538 at `f7b3333`; the port's probe lists 55 LP64 sites, down from
+1,417: 27 in `OSLink.c`, 21 static initialisers of M-002, 7 others):
 
 | Origin | Sites | What it needs |
 |---|---|---|
 | constants | 920 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
 | `NULL`, offset checks | 1,610 | nothing, already portable |
-| array elements | 42 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
-| struct fields, hand-written | 28 | 27 are the REL file format (`OSModule.h`), left on purpose |
-| memory views | 27 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
-| struct fields, generated headers | 12 | the three blocks below |
-| locals, parameters, calls | 10 | car indices in `sound.c`/`camera.c`: retyping them changes MWCC register numbering |
+| struct fields, hand-written | 27 | the REL file format (`OSModule.h`), left on purpose |
+| other | 22 | the seven probe sites below, and casts the probe does not flag |
+
+The seven probe sites outside OSLink and M-002: `heap.c:117` (a heap pointer passed to the int
+parameter of `fn_8000951C`, which ignores it), `archive.c:2419/2468` (`fn_1_12D404`, below),
+`car.c:7156` (a fixed address `0x23800000`, R4), `sfd_adxt.c:1251` (an `f64` frame home filled as
+`{void *, int}`), `sfx_cnv.c:1613` (`fn_12_2F04`'s K&R `int arg` is an output pointer stored in
+int fields) and `sel_b.c:10277` (a `u32 a[20]` stack mirror mixing ints and a string pointer).
 
 Measured MWCC-sensitive spellings, left as they are: `(uptr *)&x.unk_0` views over a field
 (`emb_memcard.c` TEXT, `toolkit_b.c`) and the car index passed as `int` instead of `void *`
@@ -168,13 +173,14 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Three generated blocks keep `u32` although `typedefs.json` already types them: `cloth.h`
-  `lbl_1_bss_38460`, `screen_effect.h` `lbl_1_bss_3BE4` and `sel_static_disp.h` `lbl_1_bss_6D82C`.
-  Regenerating them changes their layout (size or object/pointer shape), because the analyzer and
-  the committed headers have diverged since the data-ownership work: a librarian task.
-- Static initialisers that store addresses in `u32` words (port request M-002, 21 sites) are almost
-  all raw data blobs (`fzgx_pool_*`, retail words mixing text and addresses). Retyping their
-  elements would change their LP64 layout: they wait for typed data (R2).
+- Static initialisers that store addresses in `u32` words (port request M-002, 21 sites) are
+  raw data blobs (`fzgx_pool_*`, retail words mixing text and addresses). Retyping their
+  elements would change their LP64 layout: they wait for typed data (R2), split into real string
+  and pointer objects.
+- Views typed `uptr` over storage that is still laid out for 32 bits (bss objects sized by
+  `symbols.txt`, `memset` byte counts, hard-coded strides in `ghost.c`, `screen_effect.c`,
+  `THPDec_mcu.c`, `operation.c`) carry addresses at full width but keep retail's offsets: R2.
+- `headers --only` writes the header even with `--dry-run`.
 
 ## Platform hooks the port implements
 
