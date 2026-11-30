@@ -74,7 +74,8 @@ u32 fn_800137C4(u32 channel, struct SIOutput *response) {
 
 /* --- dol/SamplingHandler.c --- */
 /* --- dol/SamplingHandler.c --- */
-extern uptr lbl_801A6830;
+typedef void (*PADSamplingCallback)(void);
+extern PADSamplingCallback lbl_801A6830;
 extern void OSClearContext(void *);
 extern void OSSetCurrentContext(void *);
 
@@ -84,7 +85,7 @@ void SamplingHandler(u32 unused, void *context) {
     if (lbl_801A6830 != 0) {
         OSClearContext(local_context);
         OSSetCurrentContext(local_context);
-        ((void (*)(void))lbl_801A6830)();
+        lbl_801A6830();
         OSClearContext(local_context);
         OSSetCurrentContext(context);
     }
@@ -92,17 +93,18 @@ void SamplingHandler(u32 unused, void *context) {
 
 /* --- dol/PADSetSamplingCallback.c --- */
 /* --- dol/PADSetSamplingCallback.c --- */
-extern u32 SIRegisterPollingHandler(u32);
-extern u32 SIUnregisterPollingHandler(u32);
+typedef void (*SIPollingHandler)(u32, void *);
+extern BOOL SIRegisterPollingHandler(SIPollingHandler handler);
+extern BOOL SIUnregisterPollingHandler(SIPollingHandler handler);
 
-u32 PADSetSamplingCallback(u32 arg0) {
-    u32 v0;
+PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback arg0) {
+    PADSamplingCallback v0;
     v0 = lbl_801A6830;
     lbl_801A6830 = arg0;
     if (arg0 != 0) {
-    SIRegisterPollingHandler((uptr)SamplingHandler);
+    SIRegisterPollingHandler(SamplingHandler);
     } else {
-    SIUnregisterPollingHandler((uptr)SamplingHandler);
+    SIUnregisterPollingHandler(SamplingHandler);
     }
     return v0;
 }

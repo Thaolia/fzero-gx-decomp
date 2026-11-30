@@ -16,4 +16,10 @@ typedef struct MathutilData {
 /* Some callers read or write matrix A in a fixed order; retail keeps that order. */
 #define mathutilDataV ((volatile MathutilData *)LC_BASE)  /* volatile: retail access order */
 
+#ifndef __MWERKS__
+/* The matrix stack pointer. Retail keeps it in the 32-bit locked-cache word at 0x94 (fn_80070AC0
+   writes it, the mathutil asm pushes and pops through it); a host pointer does not fit there. */
+extern uptr mathutil_stack_top_ptr;
+#endif
+
 #endif

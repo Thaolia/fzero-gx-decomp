@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mathutil_lc.h"
 
 
 /* --- dol/fn_80070AC0.c --- */
@@ -28,11 +29,11 @@ char lbl_8015AB24[0x20] = "init_system: invalid TV format\n";
 char avSystemErrorTail[0x2C] = "Matrix Stack is 0.\nnot support system.\n";
 
 /* the body of fn_800702E4 (same TU), which retail inlines here with the block count computed from a byte size */
-static inline u32 alloc_blocks(u32 size) {
+static inline uptr alloc_blocks(u32 size) {
     u32 count;
     s32 i;
     u32 n;
-    u32 result;
+    uptr result;
     s32 j;
 
     result = 0;
@@ -81,7 +82,11 @@ void fn_80070AC0(u32 count, s32 locked) {
     } else {
         lbl_801A6D00->unk_90 = (uptr)fn_80070CF8(count * 0x30);
     }
+#ifdef __MWERKS__
     lbl_801A6D00->unk_94 = lbl_801A6D00->unk_90 + count * 0x30;
+#else
+    mathutil_stack_top_ptr = lbl_801A6D00->unk_90 + count * 0x30;
+#endif
 }
 
 extern void *OSGetArenaHi(void);

@@ -4444,9 +4444,9 @@ void fn_1_6ED40(EffectParticle *arg0, void *arg1) {
  x=arg0->pos.x;
  y=arg0->pos.y;
  z=arg0->pos.z;
- *(f32 *)(0xe0000000+0xc)=x;
- *(f32 *)(0xe0000000+0x1c)=y;
- *(f32 *)(0xe0000000+0x2c)=z;
+ *(f32 *)(LC_BASE+0xc)=x;
+ *(f32 *)(LC_BASE+0x1c)=y;
+ *(f32 *)(LC_BASE+0x2c)=z;
  }
  lbl_8006E1B0( (Vec3 *)(&loc_8), (Vec3 *)(&loc_8));
  v2=1;

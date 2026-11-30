@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game/vec3.h"
+#include "dolphin/hw_regs.h"
 
 /* Engine math library (mathutil.c, shared with the Monkey Ball engine). Most routines are
  * CodeWarrior asm functions in the original: they work on the locked-cache matrix stack with
@@ -111,8 +112,8 @@ void mathutil_mtxA_rotate_z_s_c(void);
 
 typedef f32 MathutilRow[4];
 
-/* The matrix stack pointer: the 32-bit address fn_80070AC0 (avsystem) stores in the locked-cache
- * word at 0x94. Each push stores matrix A below it. */
+/* The locked-cache layout. Retail keeps the matrix stack pointer in the word at 0x94; this C keeps it
+ * in mathutil_stack_top_ptr (mathutil_lc.h). Each push stores matrix A below it. */
 typedef struct MathutilLockedCache {
     /* 0x00 */ MathutilData mtx;
     /* 0x60 */ u8 pad_60[0x34];
@@ -2275,12 +2276,14 @@ void lbl_8006DA50(void) {
     }
 }
 
+uptr mathutil_stack_top_ptr;
+
 static MathutilRow *mathutil_stack_top(void) {
-    return (MathutilRow *)(uptr)mathutilLC->stackTop;
+    return (MathutilRow *)mathutil_stack_top_ptr;
 }
 
 static void mathutil_set_stack_top(MathutilRow *top) {
-    mathutilLC->stackTop = (u32)(uptr)top;
+    mathutil_stack_top_ptr = (uptr)top;
 }
 
 /* Pushes matrix A on the matrix stack. */
@@ -2917,7 +2920,7 @@ f32 fn_8006EFB4(s16 *arg0, f32 arg1, f32 *arg2) {
 
     lbl_8006D8D8(arg0[1]);
     mathutil_mtxA_rotate_x(arg0[0]);
-    pool = (f32 *)0xE0000000; /* fzgx-allow: A2 fixed float pool base */
+    pool = (f32 *)LC_BASE;
     v = -arg1;
     x = pool[2];
     x *= v;
@@ -3045,9 +3048,9 @@ u16 fn_8006F394(void) {
     volatile Vec3 v;
     f32 a, b, c;
     f32 scale = lbl_801A73F4;
-    a = *(f32 *)(0xE0000000 + 8);
-    c = *(f32 *)(0xE0000000 + 0x28);
-    b = *(f32 *)(0xE0000000 + 0x18);
+    a = *(f32 *)(LC_BASE + 8);
+    c = *(f32 *)(LC_BASE + 0x28);
+    b = *(f32 *)(LC_BASE + 0x18);
     a *= scale;
     c *= scale;
     b *= scale;
@@ -3074,9 +3077,9 @@ void fn_8006F3E4(s16 *arg0, s16 *arg1, s16 *arg2) {
     vec.pos.y = lbl_801A73F4;
     vec.pos.z = lbl_801A73F0;
 
-    mx = *(f32 *)(0xE0000000 + 0x08);
-    my = *(f32 *)(0xE0000000 + 0x18);
-    mz = *(f32 *)(0xE0000000 + 0x28);
+    mx = *(f32 *)(LC_BASE + 0x08);
+    my = *(f32 *)(LC_BASE + 0x18);
+    mz = *(f32 *)(LC_BASE + 0x28);
 
     vec.dir.x = mx * lbl_801A73F8;
     vec.dir.y = my * lbl_801A73F8;
@@ -3114,9 +3117,9 @@ void fn_8006F4E0(s16 *arg0) {
     {
         f32 a, b, c;
         f32 scale = lbl_801A73F8;
-        a = *(f32 *)(0xE0000000 + 0x08) * scale;
-        b = *(f32 *)(0xE0000000 + 0x18) * scale;
-        c = *(f32 *)(0xE0000000 + 0x28) * scale;
+        a = *(f32 *)(LC_BASE + 0x08) * scale;
+        b = *(f32 *)(LC_BASE + 0x18) * scale;
+        c = *(f32 *)(LC_BASE + 0x28) * scale;
         v.dir.x = a;
         v.dir.y = b;
         v.dir.z = c;
