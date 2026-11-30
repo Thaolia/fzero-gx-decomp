@@ -46,6 +46,7 @@ s32 CARDCreateAsync(s32 chan, const char *fileName, u32 size, CARDFileInfo *file
                     CARDCallback callback);
 s32 CARDDeleteAsync(s32 chan, const char *fileName, CARDCallback callback);
 s32 CARDFastDeleteAsync(s32 chan, s32 fileNo, CARDCallback callback);
+s32 CARDFormatAsync(s32 chan, CARDCallback callback);
 s32 CARDFreeBlocks(s32 chan, s32 *byteNotUsed, s32 *filesNotUsed);
 s32 CARDGetResultCode(s32 chan);
 s32 CARDGetSerialNo(s32 chan, u64 *serialNo);

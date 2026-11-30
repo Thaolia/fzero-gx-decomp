@@ -3,26 +3,15 @@
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/memcard.h"
+#include "dolphin/card.h"
 extern void* lbl_801A6410;
 extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
 extern void fn_1_AB45C(void);
-extern void CARDMountAsync(u8, u32, void (*)(void), s32);
-extern int CARDGetSerialNo(u8 value, void *data);
-extern void CARDCheckAsync(u8 byte_val, int value);
-extern void CARDFormatAsync(u8 byte, int value);
 extern const f32 lbl_1_rodata_4CA8;
 extern const f64 lbl_1_rodata_4CB0;
 extern const f32 lbl_1_rodata_4CAC;
 extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);
-extern void CARDDeleteAsync(u8 byte, void *data, int arg);
-extern s32 CARDFreeBlocks(u8 byte_val, void *arg1, void *arg2);
-extern s32 CARDOpen(u8 byte_val, void *arg1, void *arg2);
-extern void CARDFastDeleteAsync(u8 byte_val, void *arg, s32 zero);
-extern void CARDCreateAsync(u8 byte_val, void *arg1, void *arg2, void *arg3, u32 arg4);
-extern void CARDSetStatusAsync(u8 id, void *arg, void *data, int zero);
-extern void CARDRenameAsync(u8 id, void *data1, void *data2, int zero);
-extern void CARDReadAsync(void *arg0, void *arg1, void *arg2, int arg3, int arg4);
 extern const f64 lbl_1_rodata_4CC8;
 extern void fn_80030754(u8 value, void *data, int size, int mode);
 extern u8 lbl_1_bss_71810[161];
@@ -31,7 +20,6 @@ extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
 extern int fn_8002A744(void);
 extern void fn_8002A74C(u16 value);
 extern int fn_8002DFE0(int arg0, u32 arg1, int arg2);
-extern int CARDCheck(int arg0);
 extern void fn_1_B9C38(s32 index);
 extern void fn_1_1596DC(u32);
 extern void fn_1_484CC(u32);
@@ -122,7 +110,7 @@ state->unk_1 = 1;
 typedef struct {
     u8 byte_0;
     u8 pad_0x1[0x13];
-    void *field_0x14;
+    s32 field_0x14;
 } fn_1_ABC5C_ArgStruct;
 
 typedef struct {
@@ -140,7 +128,7 @@ void fn_1_ABC5C(fn_1_ABC5C_ArgStruct *arg) {
 
     state = (StateStruct *)arg;
     state->ptr_0x24->field_0x2 = 0x12c;
-    CARDFastDeleteAsync(arg->byte_0, arg->field_0x14, 0);
+    CARDFastDeleteAsync(arg->byte_0, arg->field_0x14, NULL);
 }
 /* fzgx:end fn_1_ABC5C */
 
@@ -170,7 +158,7 @@ typedef struct {
     u8 pad[0x2];
     u16 field_0x2;
     u8 pad_0x4[0x8];
-    void *ptr_0xc;
+    u32 size_0xc;
 } fn_1_ABCE8_ResultStruct;
 
 typedef struct {
@@ -186,8 +174,8 @@ void fn_1_ABCE8(fn_1_ABCE8_ArgStruct *arg) {
     strcpy(local, (u8 *)arg->ptr_0x24 + 0x98);
     strcat(local, lbl_1_data_3C89C);
     arg->ptr_0x24->field_0x2 = 0x12c;
-    CARDCreateAsync(arg->byte_0, local, arg->ptr_0x24->ptr_0xc,
-        arg->data_0x10, 0);
+    CARDCreateAsync(arg->byte_0, (const char *)local, arg->ptr_0x24->size_0xc,
+        (CARDFileInfo *)arg->data_0x10, NULL);
 }
 /* fzgx:end fn_1_ABCE8 */
 
@@ -242,7 +230,7 @@ typedef struct {
 typedef struct {
     u8 byte_0x0;
     u8 pad_0x1[0x13];
-    void *ptr_0x14;
+    s32 file_0x14;
     u8 pad_0x18[0xc];
     fn_1_ABDB8_ResultStruct *ptr_0x24;
 } fn_1_ABDB8_ArgStruct;
@@ -250,7 +238,7 @@ typedef struct {
 // Loads the payload into its result buffer and clears the stale offset on success.
 void fn_1_ABDB8(fn_1_ABDB8_ArgStruct *arg) {
     arg->ptr_0x24->unk_0x4 =
-        CARDGetStatus(arg->byte_0x0, arg->ptr_0x14, arg->ptr_0x24->unk_0x20);
+        CARDGetStatus(arg->byte_0x0, arg->file_0x14, (CARDStat *)arg->ptr_0x24->unk_0x20);
     if (arg->ptr_0x24->unk_0x4 != -1) {
         arg->ptr_0x24->unk_0x2 = 0;
     }
@@ -262,7 +250,7 @@ typedef struct Fn1ABE14Sub {
     u8 pad_00[0x2];
     u16 value;
     u8 pad_04[0x8];
-    void *arg_0xC;
+    s32 arg_0xC;
     u8 pad_10[0x84];
     void *arg_0x94;
 } Fn1ABE14Sub;
@@ -281,14 +269,13 @@ typedef struct Fn1ABE14Arg {
 } Fn1ABE14Arg;
 
 extern s32 fn_8002C0A0(u8 id);
-extern void CARDWriteAsync(void *data, void *arg_0x94, void *arg_0xC, int zero_1, int zero_2);
 
 void fn_1_ABE14(Fn1ABE14Arg *arg) {
     arg->sub->value = 300;
     arg->result = fn_8002C0A0(arg->id);
     arg->value = lbl_1_rodata_4CA8;
     arg->flags |= 2;
-    CARDWriteAsync((u8 *)arg + 0x10, arg->sub->arg_0x94, arg->sub->arg_0xC, 0, 0);
+    CARDWriteAsync((CARDFileInfo *)((u8 *)arg + 0x10), arg->sub->arg_0x94, arg->sub->arg_0xC, 0, NULL);
 }
 /* fzgx:end fn_1_ABE14 */
 
@@ -324,7 +311,7 @@ typedef struct {
     u8 pad_08[0x84];
     void *field_0x8c;
     s32 field_0x90;
-    s32 field_0x94;
+    u8 *field_0x94;
     u8 field_0x98[0x10];
 } Fn1ABF44State;
 
@@ -344,23 +331,23 @@ typedef struct {
 void fn_1_ABF44(Fn1ABF44Object *arg) {
     u8 work[0x40];
     s32 value;
-    s32 size;
+    const u8 *buf;
     s32 aligned;
 
     arg->state->field_0x2 = 300;
     strcpy(work, (u8 *)arg->state + 0x98);
     strcat(work, lbl_1_data_3C7C4);
-    value = CARDOpen(arg->id, work, arg->data_0x10);
+    value = CARDOpen(arg->id, (const char *)work, (CARDFileInfo *)arg->data_0x10);
     arg->state->field_0x4 = value;
     arg->value_0x30 = fn_8002C0A0(arg->id);
     arg->value_0x38 = lbl_1_rodata_4CA8;
     arg->flags_0x2a |= 2;
-    size = arg->state->field_0x94 +
+    buf = arg->state->field_0x94 +
         *(s32 *)((u8 *)arg->state->field_0x8c + 0x44);
     aligned = (*(s32 *)((u8 *)arg->state->field_0x8c + 0x48) + 0x1fff) &
         ~0x1fff;
-    CARDWriteAsync(arg->data_0x10, size, aligned,
-                *(s32 *)((u8 *)arg->state->field_0x8c + 0x44), 0);
+    CARDWriteAsync((CARDFileInfo *)arg->data_0x10, buf, aligned,
+                *(s32 *)((u8 *)arg->state->field_0x8c + 0x44), NULL);
 }
 /* fzgx:end fn_1_ABF44 */
 
@@ -420,18 +407,10 @@ void fn_1_AC000(Fn1AC000Target *target) {
 
 /* fzgx:begin fn_1_AC12C */
 extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
-extern void CARDMountAsync(u8, u32, void (*)(void), s32);
-extern int CARDGetSerialNo(u8 value, void *data);
-extern void CARDCheckAsync(u8 byte_val, int value);
-extern void CARDFormatAsync(u8 byte, int value);
 
 extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);
-extern s32 CARDOpen(u8 byte_val, void *arg1, void *arg2);
-extern void CARDFastDeleteAsync(u8 byte_val, void *arg, s32 zero);
-extern void CARDCreateAsync(u8 byte_val, void *arg1, void *arg2, void *arg3, u32 arg4);
 extern void fn_8002A74C(u16 value);
-extern int CARDCheck(int arg0);
 extern void fn_80008BEC(void *dst, s32 value, s32 size);
 extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
 extern void fn_1_A6840(u8 value);
@@ -457,13 +436,12 @@ typedef struct fn_1_AC12C_MemcardRequest {
 } fn_1_AC12C_MemcardRequest;
 
 extern void *fn_8002C0A0(u8 id);
-extern void CARDWriteAsync(void *dst, void *src, int size, int zero, int flags);
 
 // Initializes the request state, records the backing resource, and starts its transfer.
 void fn_1_AC12C(fn_1_AC12C_MemcardRequest *request) {
     request->state->value = 300;
     request->result = fn_8002C0A0(request->id);
-    CARDWriteAsync(request->buffer, request->state->data, 0x4000, 0, 0);
+    CARDWriteAsync((CARDFileInfo *)request->buffer, request->state->data, 0x4000, 0, NULL);
 }
 /* fzgx:end fn_1_AC12C */
 
@@ -602,14 +580,13 @@ extern u8 lbl_1_data_3C89C[68];
 
 extern void strcpy(void *dst, const void *src);
 extern void strcat(void *dst, const void *src);
-extern s32 CARDOpen(s32 card, void *work, void *entry);
-extern s32 CARDClose(void *entry);
+#include "dolphin/card.h"
 
 static inline s32 wait_card(s32 card, void *work, void *entry) {
     s32 result;
 
     do {
-        result = CARDOpen(card, work, entry);
+        result = CARDOpen(card, (const char *)work, (CARDFileInfo *)entry);
     } while (result == -1);
     return result;
 }
@@ -618,7 +595,7 @@ static inline s32 wait_write(void *entry) {
     s32 result;
 
     do {
-        result = CARDClose(entry);
+        result = CARDClose((CARDFileInfo *)entry);
     } while (result == -1);
     return result;
 }

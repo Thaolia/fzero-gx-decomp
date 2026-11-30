@@ -2901,7 +2901,6 @@ extern void fn_1_49514(); /* font.c: callers pass a GXColor by value or a u32 po
 extern void fn_1_46B4(); /* alloc.c heap free (heap, ptr, file, line) */
 extern uptr fn_1_4630(); /* alloc.c heap alloc (heap, size, file, line) */
 extern void *fn_1_45D0(); /* alloc.c heap alloc (heap, size, file, line); callers disagree on pointer/int classes */
-extern void CARDFormatAsync(u8 byte, int value);
 extern f32 C_MTXOrtho(Sig_fn_80015EE8_Fn80015EE8Out *, f32, f32, f32, f32, f32, f32);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern s32 DVDClose(void *);
