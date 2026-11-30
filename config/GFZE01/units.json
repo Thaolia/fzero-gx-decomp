@@ -25016,7 +25016,10 @@
     "matching_for": ["GFZE01", "GFZJ01"],
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/background.c"
+    "tu": "rel/main_rel/background.c",
+    "pool": {
+      "fn_1_9AA2C__lbl_1_data_2A0C0": "lbl_1_data_2A0C0"
+    }
   },
   {
     "module": "main_rel",
@@ -25410,10 +25413,17 @@
     "tu": "rel/main_rel/camera_b.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_200",
-      "@485": "lbl_1_rodata_388",
       "mathutil_mtxA_rotate_x__fzgx_offset_C": "mathutil_mtxA_rotate_x+0xC",
-      "fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200": "lbl_1_rodata_200"
-    }
+      "fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200": "lbl_1_rodata_200",
+      "fn_1_90E0__lbl_1_data_36EC": "lbl_1_data_36EC",
+      "@503": "lbl_1_rodata_388"
+    },
+    "own": [
+      "lbl_1_data_36EC"
+    ],
+    "export": [
+      "lbl_1_data_36EC"
+    ]
   },
   {
     "module": "main_rel",

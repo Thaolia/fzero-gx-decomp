@@ -287,22 +287,22 @@ extern void fn_1_8B10(fn_1_8B10_CameraObject *camera, CameraOutput *output);
 extern s32 camera_get_state(void);
 extern f32 fn_1_A888(void *arg0);
 extern void camera_get_position_delta(u32 index, camera_get_position_delta_2_Vec3 *out);
-extern u32 fn_1_8677C(u32 arg0);
+extern s32 fn_1_8677C(u32 arg0);
 extern f32 fn_1_8655C(int index);
 extern f32 camera_get_target_orientation(camera_get_target_orientation_CameraObject *camera);
 extern s16 fn_1_8683C(int index);
 extern void fn_1_869E0(int index, u32 *out);
 extern f32 fn_1_86574(int index);
 extern s16 fn_1_7B054(void);
-extern s32 fn_1_58C4(void);
+extern u32 fn_1_58C4(void);
 extern s32 fn_1_F2F34(void);
-extern void fn_1_FA450(u8 value);
+extern void fn_1_FA450(s32 value);
 extern void fn_1_B4D4(LiveCamera_fn_1_B4D4 *camera);
 extern void camera_reset_transition(camera_reset_transition_Camera *camera);
 extern void camera_update_transition(camera_update_transition_Camera *camera);
 extern u16 fn_1_8664C(int index);
 extern void fn_1_A8EB0(int arg0, int arg1);
-extern void fn_1_A8E78(int arg);
+extern void fn_1_A8E78(const char *message);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_862A8(int,void *);
 extern void fn_1_549F4(void *,void *,f32,f32,f32,f32);
@@ -323,8 +323,8 @@ extern void lbl_8006E1B0(void *,void *);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void lbl_8006D5A4(void *,void *,void *,f32);
 extern void lbl_8006E0B4(f32,f32,f32);
-extern u32 fn_80007D58(f32 *arg0);
-extern u32 fn_80007CDC(f32 *arg0);
+extern s32 fn_80007D58(f32 *arg0);
+extern s32 fn_80007CDC(f32 *arg0);
 extern void lbl_8006D784(void *);
 extern void fn_8006EDBC(void *,void *,s16 *,s16 *);
 extern void lbl_8006D1BC(s16,f32 *,f32 *);
@@ -565,7 +565,7 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
 
     cam->unk_A8 = 0;
     cam->mode = 1;
-    if ((u32)fn_1_58C4() == 1 && (s32)fn_1_F2F34() == 0) {
+    if (fn_1_58C4() == 1 && (s32)fn_1_F2F34() == 0) {
         cam->mode = fn_1_FA4C0();
     }
     cam->prevMode = cam->mode;
@@ -759,18 +759,7 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
 #undef camera_update_look
 /* fzgx:end fn_1_8D08 */
 
-/* fzgx:begin fn_1_90E0 noprologue */
-#include "dolphin/hw_regs.h"
-
-typedef signed char s8;
-typedef signed short s16;
-
-typedef unsigned char u8;
-typedef unsigned short u16;
-
-typedef float f32;
-typedef double f64;
-
+/* fzgx:begin fn_1_90E0 */
 /* fn_1_90E0_lbl_1_data_3678: .data size 0xC, 1 refs from camera.c (own data block) */
 
 typedef struct Vec3 {
@@ -778,19 +767,6 @@ f32 x;
 f32 y;
 f32 z;
 } Vec3;
-typedef struct fn_1_90E0_Vec3f {
-f32 x, y, z;
-} fn_1_90E0_Vec3f;
-typedef struct fn_1_90E0_camera_reset_transition_Camera {
-u8 pad_00[0xA4];
-s16 unk_A4;
-} fn_1_90E0_camera_reset_transition_Camera;
-typedef struct fn_1_90E0_camera_update_transition_Camera {
-u8 pad_00[0x78];
-s16 unk_78;
-u8 pad_7A[0x2A];
-s16 unk_A4;
-} fn_1_90E0_camera_update_transition_Camera;
 typedef struct fn_1_90E0_Transform {
 u8 pad_08[0x8];
 f32 unk_08;
@@ -803,11 +779,8 @@ u8 unk_50[0x2c];
 u32 unk_7C;
 } fn_1_90E0_Transform;
 
-extern void fn_1_862D4(int index, Vec3 *out);
 
-extern void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2);
 
- /* fzgx-allow: S2 SDK asynchronous state */
 
 
 
@@ -817,20 +790,7 @@ u32 y;
 u32 z;
 } fn_1_90E0_Triple;
 
-typedef struct fn_1_90E0_Fn1967A8Resource fn_1_90E0_Fn1967A8Resource;
-struct fn_1_90E0_Fn1967A8Resource {
-u8 unk_00;
-u8 unk_01[0x07];
-u32 unk_08;
-u8 unk_0C[0x10];
-u32 unk_1C;
-};
 
-extern void fn_1_41F58(fn_1_90E0_Fn1967A8Resource *arg0, s32 arg1, void (*arg2)(void), void *arg3);
-
-extern void fn_8006E250(fn_1_90E0_Vec3f *, fn_1_90E0_Vec3f *);
-
-extern void lbl_8006DBAC(Vec3 *a);
 
 typedef struct fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject {
 u8 pad_0[0xEC];
@@ -1141,8 +1101,8 @@ static char *fn_1_90E0_lbl_1_data_36CC[8] = {
     fn_1_90E0_lbl_1_data_3684, fn_1_90E0_lbl_1_data_3690, fn_1_90E0_lbl_1_data_3698, fn_1_90E0_lbl_1_data_36A4,
     fn_1_90E0_lbl_1_data_36AC, fn_1_90E0_lbl_1_data_36B8, fn_1_90E0_lbl_1_data_36C0, fn_1_90E0_lbl_1_data_36C8
 };
-/* the table of fn_1_8B10 */
-u32 lbl_1_data_36EC[0x36] = {
+/* the table of fn_1_8B10: retail lbl_1_data_36EC (the unit's pool key and export bind the name) */
+u32 fn_1_90E0__lbl_1_data_36EC[0x36] = {
     0x3FC00000, 0x0, 0xFF2C0000, 0x3FC00000, 0x0, 0xFF2C0000, 0x3FC00000, 0x0,
     0x1AAA0000, 0x403C28F6, 0x40E6147B, 0xF7EF0000, 0x40800000, 0x40A00000, 0xFA000000, 0x404F5C29,
     0x410EB852, 0x9000000, 0x40F33333, 0x4144CCCD, 0xF2000000, 0x410CCCCD, 0x40BCCCCD, 0xEF000000,
@@ -1173,67 +1133,8 @@ static u32 fn_1_90E0_lbl_1_data_37C4[0x60] = {
 #define PV(s) (*(fn_1_90E0_V90 *)((u8 *)s))
 #define PVV(s) (*(volatile fn_1_90E0_V90 *)((u8 *)s))  /* fzgx-allow: S2 volatile view keeps the verified load order */
 
-extern u8 fn_1_86678(int);
-extern u8 fn_1_3BB0(u32);
-extern fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *fn_1_86254(int);
-extern struct fn_1_90E0_C90 *fn_1_8627C(s32);
-extern void fn_1_8636C(int, void *);
-extern f32 fn_1_8652C(int);
-extern u32 fn_1_864E8(int);
-extern void fn_1_AA54(void *);
-extern void fn_1_ABAC(void *);
-extern void fn_1_8B10(void *, fn_1_90E0_Output90 *);
-extern s32 camera_get_state(void);
-extern void fn_1_A888(void *);
-extern void camera_get_position_delta(u32, void *);
-extern s32 fn_1_8677C(u32);
-extern f32 fn_1_8655C(int);
-extern f32 camera_get_target_orientation(fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *);
-extern s16 fn_1_8683C(int);
-extern void fn_1_869E0(int, void *);
-extern f32 fn_1_86574(int);
-extern s16 fn_1_7B054(void);
-extern u32 fn_1_58C4(void);
-extern s32 fn_1_F2F34(void);
-extern void fn_1_FA450(s32);
-extern void fn_1_B4D4(void *);
-extern void camera_reset_transition(fn_1_90E0_camera_reset_transition_Camera *);
-extern void camera_update_transition(fn_1_90E0_camera_update_transition_Camera *);
-extern u16 fn_1_8664C(int);
-extern void fn_1_A8EB0(int,int);
-extern void fn_1_A8E78(void *);
-extern f32 fn_1_A6FE8(void);
-extern void fn_1_862A8(int,void *);
-extern void fn_1_549F4(void *,void *,f32,f32,f32,f32);
-extern void fn_1_54DCC(void *);
-extern void lbl_8006DAEC(void);
-extern void fn_80008C20(void *,void *,void *);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006DC6C(void *);
-extern void fn_8006E2B0(void *,void *);
-extern void fn_8006EE70(void *,void *);
-extern void fn_8006EFB4(void *,void *,f32);
-extern void lbl_8006DB30(void);
-extern void lbl_8006E1C0(void *,void *);
-extern void lbl_8006DD14(void *,void *);
-extern void mathutil_mtxA_rotate_y(s32);
-extern void fn_80008DB4(void *,void *,void *,f32);
-extern void lbl_8006E1B0(void *,void *);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void lbl_8006D5A4(void *,void *,void *,f32);
-extern void lbl_8006E0B4(f32,f32,f32);
-extern s32 fn_80007D58(void *);
-extern s32 fn_80007CDC(void *);
-extern void lbl_8006D784(void *);
-extern void fn_8006EDBC(void *,void *,s16 *,s16 *);
-extern void lbl_8006D1BC(s16,f32 *,f32 *);
-extern void lbl_8006D8E4(f32,f32);
-extern void mathutil_mtxA_rotate_x__fzgx_offset_C(f32,f32);
 /* case 3's camera object */
 #define OBJ90 ((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)v3)
-extern s16 lbl_8006D24C(f32,f32);
-extern void fn_8006F1F0(void *,void *,void *);
-extern void fn_8006F4E0(void *);
 static inline int bad90(f32 x) {
 return (*(u32 *)&x & 0x7F800000) == 0x7F800000;
 }
@@ -1329,9 +1230,9 @@ default: v1 = 0; break;
 }
 lbl_8006DAEC();
 arg0->unk_1C = arg0->unk_10;
-t3 = fn_1_86254(arg0->unk_2);
-t4 = fn_1_8627C(arg0->unk_2);
-fn_1_862D4(arg0->unk_2, (Vec3 *)&loc_D4);
+t3 = (fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)fn_1_86254(arg0->unk_2);
+t4 = (struct fn_1_90E0_C90 *)fn_1_8627C(arg0->unk_2);
+fn_1_862D4(arg0->unk_2, (fn_1_8D08_Vec *)&loc_D4);
 fn_1_8636C(arg0->unk_2, &loc_134);
 t7 = fn_1_8652C(arg0->unk_2);
 t8 = fn_1_864E8(arg0->unk_2);
@@ -1343,8 +1244,8 @@ fn_1_AA54(arg0);
 switch (arg0->unk_A8) {
 case 0: {
 arg0->unk_1E0 = 0;
-fn_1_ABAC(arg0);
-fn_1_8B10(arg0, &loc_110);
+fn_1_ABAC((ABACObject *)arg0);
+fn_1_8B10((fn_1_8B10_CameraObject *)arg0, (CameraOutput *)&loc_110);
 fovt = ((t7) < (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230))) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230)) : (t7) > (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_90)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_90)) : (t7) ;
 if (bad90(fovt)) fovt = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) ;
 fovt /= P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_90) ;
@@ -1401,7 +1302,7 @@ arg0->unk_8 = ((arg0->unk_8) + ((rate) * ((fov) - arg0->unk_8))) ;
 arg0->unk_8C.y = ((f32)((arg0->unk_8C.y) + ((x) - (arg0->unk_8C.y)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8)))) ;
 arg0->unk_8C.z = ((f32)((arg0->unk_8C.z) + ((y) - (arg0->unk_8C.z)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8)))) ;
 arg0->unk_6 = arg0->unk_6 + P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8) * (angle - arg0->unk_6);
-camera_get_position_delta((u8)arg0->unk_2, &loc_B0);
+camera_get_position_delta((u8)arg0->unk_2, (camera_get_position_delta_2_Vec3 *)&loc_B0);
 if (!v1 && fn_1_8677C(arg0->unk_2) == 1 && arg0->unk_A4 != 0 && !(t8 & 0x100)) {
 fn_80008C20(&arg0->unk_10, &arg0->unk_64, &loc_B0);
 lbl_8006DB74(&loc_E0);
@@ -1414,7 +1315,7 @@ if (loc_28[0] < -0x500) loc_28[0] = -0x500;
 if (loc_28[1] > 100) loc_28[1] = 100;
 if (loc_28[1] < -100) loc_28[1] = -100;
 lbl_8006DAEC();
-fn_8006EFB4(&loc_28, &loc_B0, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_2E0) );
+fn_8006EFB4((s16 *)&loc_28, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_2E0), (f32 *)&loc_B0);
 lbl_8006DB30();
 lbl_8006E1C0(&loc_B0, &loc_B0);
 fn_80008C20(&arg0->unk_10, &arg0->unk_64, &loc_B0);
@@ -1422,7 +1323,7 @@ lbl_8006DB74(&loc_E0);
 } else {
 lbl_8006DD14(&loc_134, &loc_E0);
 }
-lbl_8006DBAC((Vec3 *)&loc_E0);
+lbl_8006DBAC((fn_1_90E0_Vec3 *)&loc_E0);
 mathutil_mtxA_rotate_y((s32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_E4) * (s16)(s32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_E8) * t3->unk_4D8)));
 lbl_8006DB74(&loc_E0);
 k = (((f32)(t7 / P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_F8))) < 0.05) ? 0.05 : ((f32)(t7 / P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_F8))) > (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_F0)) ? (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_F0)) : ((f32)(t7 / P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_F8))) ;
@@ -1431,11 +1332,11 @@ if (arg0->unk_A4 == 2) k *= P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_100
 if (arg0->unk_A4 == 3) k *= P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_108) ;
 if (arg0->unk_A4 == 0) k = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) ;
 if (v3) {
-camera_get_target_orientation(t3);
+camera_get_target_orientation((camera_get_target_orientation_CameraObject *)t3);
 k = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) ;
 }
 if (fn_1_8683C(arg0->unk_2) == 0)
-fn_80008DB4(&arg0->unk_34, &loc_E0, &arg0->unk_34, k);
+fn_80008DB4(&arg0->unk_34, k, &loc_E0, &arg0->unk_34);
 lbl_8006DC6C(&arg0->unk_34);
 trans90((fn_1_90E0_V90 *)&loc_D4);
 lbl_8006E1B0(&arg0->unk_8C, &arg0->unk_10);
@@ -1443,7 +1344,7 @@ trans90(&arg0->unk_10);
 mathutil_mtxA_rotate_x(arg0->unk_6);
 project90(&arg0->unk_28, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_34) );
 if (fn_1_8683C(arg0->unk_2) != 0)
-fn_1_869E0(arg0->unk_2, &loc_C8);
+fn_1_869E0(arg0->unk_2, (u32 *)&loc_C8);
 else {
 lbl_8006DC6C(&loc_134);
 trans90((fn_1_90E0_V90 *)&loc_D4);
@@ -1521,17 +1422,17 @@ trans90((fn_1_90E0_V90 *)&loc_D4);
 loc_A4 = arg0->unk_8C;
 loc_A4.y -= arg0->unk_7C;
 lbl_8006E1B0(&loc_A4, &arg0->unk_10);
-fn_8006E250((fn_1_90E0_Vec3f *)&arg0->unk_28, (fn_1_90E0_Vec3f *)&loc_A4);
+fn_8006E250(&arg0->unk_28, &loc_A4);
 loc_A4.y -= (f32)(arg0->unk_80 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_148) );
 lbl_8006E1B0(&loc_A4, &arg0->unk_28);
 }
 if (fn_1_58C4() == 1 && fn_1_F2F34() == 0) fn_1_FA450(arg0->unk_A6);
-fn_1_B4D4(arg0);
+fn_1_B4D4((LiveCamera_fn_1_B4D4 *)arg0);
 break;
 }
 case 1: {
 u8 *entry;
-fn_1_ABAC(arg0);
+fn_1_ABAC((ABACObject *)arg0);
 entry = ((u8 *)fn_1_90E0_lbl_1_data_37C4);
 entry += arg0->unk_A4 * 0x20;
 lbl_8006DC6C(&loc_134);
@@ -1541,8 +1442,8 @@ lbl_8006E1B0(entry + 0xC, &arg0->unk_28);
 arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
 break;
 case 2:
-if (!arg0->unk_1E0) camera_reset_transition((fn_1_90E0_camera_reset_transition_Camera *)arg0);
-camera_update_transition((fn_1_90E0_camera_update_transition_Camera *)arg0);
+if (!arg0->unk_1E0) camera_reset_transition((camera_reset_transition_Camera *)arg0);
+camera_update_transition((camera_update_transition_Camera *)arg0);
 arg0->unk_1E0++;
 break;
 case 3: {
@@ -1553,7 +1454,7 @@ arg0->unk_1F0 = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) ;
 arg0->unk_1F4 = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) ;
 }
 entry = (u8 *)fn_1_86254(arg0->unk_2);
-fn_1_8B10(arg0, &loc_110);
+fn_1_8B10((fn_1_8B10_CameraObject *)arg0, (CameraOutput *)&loc_110);
 {
 #undef OBJ90
 #define OBJ90 ((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)entry)
@@ -1563,7 +1464,7 @@ v.y = loc_110.x0;
 v.z = loc_110.y0;
 loc_80 = v;
 }
-lbl_8006DBAC((Vec3 *)(entry + (sptr)&((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_594));
+lbl_8006DBAC((fn_1_90E0_Vec3 *)(entry + (sptr)&((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_594));
 lbl_8006E1B0(&loc_80, &loc_BC);
 loc_C8 = PV(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_60) ;
 lbl_8006E1C0(&loc_C8, &loc_C8);
@@ -1590,7 +1491,7 @@ break;
 case 5:
 if (!(t3->unk_58C & 0x10))
 lbl_8006D5A4(&arg0->unk_28, &loc_D4, &arg0->unk_28, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) );
-fn_1_B4D4(arg0);
+fn_1_B4D4((LiveCamera_fn_1_B4D4 *)arg0);
 break;
 case 6: {
 if (arg0->unk_1F8 < 0) {
@@ -1600,13 +1501,13 @@ arg0->unk_1F4 = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) ;
 arg0->unk_1F8 = 120;
 }
 if (arg0->unk_1F8) arg0->unk_1F8--;
-t3 = fn_1_86254(arg0->unk_2);
+t3 = (fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)fn_1_86254(arg0->unk_2);
 lbl_8006DC6C(&loc_134);
 trans90((fn_1_90E0_V90 *)&loc_D4);
 loc_C8 = PVV(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_6C) ;
 lbl_8006E1C0(&loc_C8, &loc_C8);
 arg0->unk_A4 = 5;
-fn_1_8B10(arg0, &loc_110);
+fn_1_8B10((fn_1_8B10_CameraObject *)arg0, (CameraOutput *)&loc_110);
 {
 fn_1_90E0_V90 v = PV(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_78) ;
 v.y = loc_110.x0;
@@ -1631,17 +1532,17 @@ lbl_8006D5A4(&arg0->unk_28, &loc_74, &arg0->unk_28, P32(fn_1_90E0__fzgx_pool_rod
 lbl_8006D5A4(&arg0->unk_64, &loc_C8, &arg0->unk_64, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) );
 lbl_8006DD14(&t3->unk_EC, &arg0->unk_34);
 arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
-fn_1_B4D4(arg0);
+fn_1_B4D4((LiveCamera_fn_1_B4D4 *)arg0);
 break;
 }
 }
 bad = 0;
 fn_1_A8EB0(20,5);
-if (fn_80007D58(&arg0->unk_DC)) { fn_1_A8E78("NaN cam_mtx\n"); bad = 1; }
-if (fn_80007D58(&arg0->unk_AC)) { fn_1_A8E78("NaN cam_old_mtx\n"); bad = 1; }
-if (fn_80007CDC(&arg0->unk_10)) { fn_1_A8E78("NaN cam_pos\n"); bad = 1; }
-if (fn_80007CDC(&arg0->unk_64)) { fn_1_A8E78("NaN cam_up_vec\n"); bad = 1; }
-if (fn_80007CDC(&arg0->unk_28)) { fn_1_A8E78("NaN cam_intr\n"); bad = 1; }
+if (fn_80007D58((f32 *)&arg0->unk_DC)) { fn_1_A8E78("NaN cam_mtx\n"); bad = 1; }
+if (fn_80007D58((f32 *)&arg0->unk_AC)) { fn_1_A8E78("NaN cam_old_mtx\n"); bad = 1; }
+if (fn_80007CDC((f32 *)&arg0->unk_10)) { fn_1_A8E78("NaN cam_pos\n"); bad = 1; }
+if (fn_80007CDC((f32 *)&arg0->unk_64)) { fn_1_A8E78("NaN cam_up_vec\n"); bad = 1; }
+if (fn_80007CDC((f32 *)&arg0->unk_28)) { fn_1_A8E78("NaN cam_intr\n"); bad = 1; }
 if (bad90(arg0->unk_8)) { fn_1_A8E78("NaN cam_pers\n"); bad = 1; }
 if (bad90(arg0->unk_C)) { fn_1_A8E78("NaN cam_asp\n"); bad = 1; }
 if (bad) {
@@ -1668,13 +1569,13 @@ mathutil_mtxA_rotate_x__fzgx_offset_C(loc_24, loc_20);
 fn_8006E2B0(&loc_50, &loc_5C);
 {
 s16 yaw = -lbl_8006D24C(loc_5C.x, loc_5C.y);
-fn_8006F038(&arg0->unk_10, &arg0->unk_28, (arg0->unk_1FA + yaw));
+fn_8006F038((fn_1_90E0_Vec3 *)&arg0->unk_10, (fn_1_90E0_Vec3 *)&arg0->unk_28, (arg0->unk_1FA + yaw));
 }
 } else {
 fn_8006F1F0(&arg0->unk_10, &arg0->unk_64, &arg0->unk_28);
 }
 lbl_8006DB74(&arg0->unk_DC);
-fn_8006F4E0(&loc_30);
+fn_8006F4E0((s16 *)&loc_30);
 fn_1_549F4(&arg0->unk_10, &loc_30, arg0->unk_8, arg0->unk_C, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) , P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) );
 fn_1_54DCC((u8 *)arg0 + 0x15C);
 lbl_8006DB30();
@@ -1690,34 +1591,34 @@ static u8 lbl_1_data_39D4[0x58] = {
     0x34U, 0x68U, 0x78U, 0x0AU, 0x00U, 0x00U, 0x00U, 0x00U
 };
 
-u8 lbl_1_data_3A2C[0x1A4] = {
-    0x00U, 0x00U, 0x00U, 0x39U, 0x3CU, 0x23U, 0xD7U, 0x0AU, 0x00U, 0x00U, 0x00U, 0x00U, 0xC0U, 0x15U, 0xD2U, 0xF2U,
-    0x3FU, 0x31U, 0xA9U, 0xFCU, 0xC0U, 0x8AU, 0xB8U, 0x52U, 0x41U, 0x08U, 0x87U, 0x2BU, 0x3FU, 0x83U, 0x12U, 0x6FU,
-    0x41U, 0x68U, 0x5EU, 0x35U, 0x42U, 0x0CU, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U,
-    0xC0U, 0x60U, 0xD4U, 0xFEU, 0x40U, 0x17U, 0xBEU, 0x77U, 0xC0U, 0x68U, 0x00U, 0x00U, 0x41U, 0x32U, 0x41U, 0x89U,
-    0xC0U, 0x9BU, 0x0AU, 0x3DU, 0x41U, 0x31U, 0x85U, 0x1FU, 0x42U, 0x24U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U,
-    0x00U, 0x02U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x52U, 0x3DU, 0x30U, 0x20U, 0xC5U, 0x00U, 0x00U, 0x00U, 0x00U,
-    0x3FU, 0xE5U, 0x1EU, 0xB8U, 0x3FU, 0x3BU, 0x22U, 0xD1U, 0xC0U, 0x4FU, 0x1AU, 0xA0U, 0xBCU, 0xE5U, 0x60U, 0x42U,
-    0x3FU, 0x81U, 0x68U, 0x73U, 0x3DU, 0xF5U, 0xC2U, 0x8FU, 0x42U, 0x96U, 0x00U, 0x00U, 0xE8U, 0x00U, 0x00U, 0x00U,
-    0x00U, 0x00U, 0x00U, 0x00U, 0x3FU, 0xFCU, 0x49U, 0xBAU, 0x40U, 0x82U, 0x66U, 0x66U, 0x40U, 0x11U, 0x89U, 0x37U,
-    0xBFU, 0x8BU, 0x22U, 0xD1U, 0xBFU, 0xE2U, 0x8FU, 0x5CU, 0xBDU, 0xEFU, 0x9DU, 0xB2U, 0x42U, 0x3CU, 0x00U, 0x00U,
-    0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x03U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x2FU, 0x3CU, 0x23U, 0xD7U, 0x0AU,
-    0x00U, 0x00U, 0x00U, 0x00U, 0xC0U, 0xFCU, 0x72U, 0xB0U, 0x3FU, 0xFFU, 0xBEU, 0x77U, 0xC0U, 0xDCU, 0xF5U, 0xC3U,
-    0x40U, 0x46U, 0x24U, 0xDDU, 0x3FU, 0x98U, 0xF5U, 0xC3U, 0x40U, 0x0BU, 0x43U, 0x96U, 0x42U, 0xC0U, 0x00U, 0x00U,
-    0xE0U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0xC0U, 0x48U, 0x62U, 0x4EU, 0x3FU, 0x3FU, 0x3BU, 0x64U,
-    0xC0U, 0x0EU, 0xD9U, 0x17U, 0x40U, 0x46U, 0x24U, 0xDDU, 0x3FU, 0x98U, 0xF5U, 0xC3U, 0x40U, 0x0BU, 0x43U, 0x96U,
-    0x42U, 0x74U, 0x00U, 0x00U, 0x10U, 0x00U, 0x00U, 0x00U, 0x00U, 0x03U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x30U,
-    0x3DU, 0xA1U, 0xCAU, 0xC1U, 0x00U, 0x00U, 0x00U, 0x00U, 0x40U, 0xD9U, 0xDBU, 0x23U, 0x41U, 0x2DU, 0x64U, 0x5AU,
-    0xC1U, 0x4BU, 0xBEU, 0x77U, 0xBFU, 0xE2U, 0xB0U, 0x21U, 0x3FU, 0x52U, 0x6EU, 0x98U, 0xBCU, 0x34U, 0x39U, 0x58U,
-    0x42U, 0x44U, 0x00U, 0x00U, 0xD8U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x40U, 0x06U, 0x45U, 0xA2U,
-    0x3EU, 0x96U, 0x87U, 0x2BU, 0x40U, 0x6DU, 0x3FU, 0x7DU, 0x3EU, 0x9CU, 0x28U, 0xF6U, 0x3FU, 0x5AU, 0x1CU, 0xACU,
-    0x3EU, 0xC4U, 0x9BU, 0xA6U, 0x42U, 0x8AU, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x02U, 0x00U, 0x00U,
-    0x00U, 0x00U, 0x01U, 0xF4U, 0x3CU, 0x54U, 0xFDU, 0xF4U, 0x00U, 0x00U, 0x00U, 0x00U, 0xC0U, 0x0FU, 0x8DU, 0x50U,
-    0x40U, 0x2BU, 0xA5U, 0xE3U, 0x42U, 0x57U, 0xDEU, 0x35U, 0x3FU, 0xF3U, 0xB6U, 0x46U, 0xC0U, 0xA1U, 0xF3U, 0xB6U,
-    0xC0U, 0x78U, 0xA3U, 0xD7U, 0x42U, 0x5CU, 0x00U, 0x00U, 0xF8U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U,
-    0xC0U, 0x13U, 0xA5U, 0xE3U, 0x40U, 0xACU, 0x93U, 0x75U, 0xC2U, 0x23U, 0x59U, 0x17U, 0x3DU, 0xFBU, 0xE7U, 0x6DU,
-    0x3EU, 0xCFU, 0xDFU, 0x3BU, 0x3FU, 0xBEU, 0x14U, 0x7BU, 0x42U, 0xA0U, 0x00U, 0x00U, 0x08U, 0x00U, 0x00U, 0x00U,
-    0x00U, 0x02U, 0x00U, 0x00U
+Obj_1_data_3A2C lbl_1_data_3A2C = {
+    0x39, 0.01f, 0x0, 0xC015D2F2, 0x3F31A9FC, 0xC08AB852, 0x4108872B, 0x3F83126F,  /* fzgx-allow: A1 retail data bytes */
+    0x41685E35, 0x420C0000, 0x0, 0x0, 0xC060D4FE, 0x4017BE77, 0xC0680000, 0x41324189,  /* fzgx-allow: A1 retail data bytes */
+    0xC09B0A3D, 0x4131851F, 0x42240000, 0x0, 2,  /* fzgx-allow: A1 retail data bytes */
+    {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x52, 0x3D, 0x30, 0x20, 0xC5, 0x00, 0x00, 0x00, 0x00, 0x3F, 0xE5,
+        0x1E, 0xB8, 0x3F, 0x3B, 0x22, 0xD1, 0xC0, 0x4F, 0x1A, 0xA0, 0xBC, 0xE5, 0x60, 0x42, 0x3F, 0x81,
+        0x68, 0x73, 0x3D, 0xF5, 0xC2, 0x8F, 0x42, 0x96, 0x00, 0x00, 0xE8, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x3F, 0xFC, 0x49, 0xBA, 0x40, 0x82, 0x66, 0x66, 0x40, 0x11, 0x89, 0x37, 0xBF, 0x8B,
+        0x22, 0xD1, 0xBF, 0xE2, 0x8F, 0x5C, 0xBD, 0xEF, 0x9D, 0xB2, 0x42, 0x3C, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2F, 0x3C, 0x23, 0xD7, 0x0A, 0x00, 0x00,
+        0x00, 0x00, 0xC0, 0xFC, 0x72, 0xB0, 0x3F, 0xFF, 0xBE, 0x77, 0xC0, 0xDC, 0xF5, 0xC3, 0x40, 0x46,
+        0x24, 0xDD, 0x3F, 0x98, 0xF5, 0xC3, 0x40, 0x0B, 0x43, 0x96, 0x42, 0xC0, 0x00, 0x00, 0xE0, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x48, 0x62, 0x4E, 0x3F, 0x3F, 0x3B, 0x64, 0xC0, 0x0E,
+        0xD9, 0x17, 0x40, 0x46, 0x24, 0xDD, 0x3F, 0x98, 0xF5, 0xC3, 0x40, 0x0B, 0x43, 0x96, 0x42, 0x74,
+        0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x3D, 0xA1,
+        0xCA, 0xC1, 0x00, 0x00, 0x00, 0x00, 0x40, 0xD9, 0xDB, 0x23, 0x41, 0x2D, 0x64, 0x5A, 0xC1, 0x4B,
+        0xBE, 0x77, 0xBF, 0xE2, 0xB0, 0x21, 0x3F, 0x52, 0x6E, 0x98, 0xBC, 0x34, 0x39, 0x58, 0x42, 0x44,
+        0x00, 0x00, 0xD8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x06, 0x45, 0xA2, 0x3E, 0x96,
+        0x87, 0x2B, 0x40, 0x6D, 0x3F, 0x7D, 0x3E, 0x9C, 0x28, 0xF6, 0x3F, 0x5A, 0x1C, 0xAC, 0x3E, 0xC4,
+        0x9B, 0xA6, 0x42, 0x8A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0xF4, 0x3C, 0x54, 0xFD, 0xF4, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x0F, 0x8D, 0x50, 0x40, 0x2B,
+        0xA5, 0xE3, 0x42, 0x57, 0xDE, 0x35, 0x3F, 0xF3, 0xB6, 0x46, 0xC0, 0xA1, 0xF3, 0xB6, 0xC0, 0x78,
+        0xA3, 0xD7, 0x42, 0x5C, 0x00, 0x00, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0x13,
+        0xA5, 0xE3, 0x40, 0xAC, 0x93, 0x75, 0xC2, 0x23, 0x59, 0x17, 0x3D, 0xFB, 0xE7, 0x6D, 0x3E, 0xCF,
+        0xDF, 0x3B, 0x3F, 0xBE, 0x14, 0x7B, 0x42, 0xA0, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x02,
+        0x00, 0x00
+    }
 };
 #undef P32
 #undef P64
