@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
@@ -4363,7 +4364,7 @@ void fn_1_2277C(StcoliObj *obj, StcoliDesc *desc)
     obj->flags = 0;
     obj->s04 = 0;
     obj->s06 = 0;
-    strncpy(obj->name, desc->name, 31);
+    strncpy(obj->name, (char *)FZGX_MMU_ADDR(desc->name), 31);
     obj->name[31] = 0;
     fn_1_22E8C((void *)obj, (void *)desc);
 

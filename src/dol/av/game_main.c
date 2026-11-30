@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/vi.h"
 
@@ -57,7 +58,6 @@ extern u32 OSInit(void);
 extern void mathutil_init(void);
 extern u32 fn_800063AC(void);
 extern u32 fn_80006B30(u32);
-extern u32 fn_800071B8(void);
 extern u32 fn_8006CCC8(void);
 extern f32 fn_8006CD40(f32);
 extern u32 fn_80070158(u32);

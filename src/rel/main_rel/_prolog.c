@@ -1,4 +1,6 @@
 #include "types.h"
+#include "mmu.h"
+#include "mmu_addr.h"
 #include "dolphin/os/OSArena.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/hw_regs.h"
@@ -708,8 +710,6 @@ void fn_1_958(void) {
 
 /* fzgx:begin fn_1_95C */
 extern u32 fn_1_12B88(char *path, u8 *dest, u8 *work);
-extern void fn_800074C4(u32 mapped, u8 *data, u32 size, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_800075AC(u8 *data, u32 size, u32 arg2);
 extern void DCFlushRange(void *addr, u32 size);
 extern size_t strlen(const char *s);
 extern sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d);
@@ -769,7 +769,7 @@ void fn_1_95C(void) {
                 }
             }
             machine[0] = (uptr)name;
-            name += strlen(name) + 1;
+            name += strlen((char *)FZGX_MMU_ADDR(name)) + 1;
         }
 
         /* the custom parts from 0x1F04: 25 bodies, 25 cockpits, 25 boosters, all named 0x238053C0 */
@@ -789,7 +789,7 @@ void fn_1_95C(void) {
         }
 
         DCFlushRange(data, fn_1_15C35C(60, 400, 0, 576));
-        fn_800075AC(data, fn_1_15C35C(60, 400, 0, 576), 1);
+        fn_800075AC((uptr)data, fn_1_15C35C(60, 400, 0, 576), 1);
     }
     fn_80006E10(lbl_1_data_45C);
 }

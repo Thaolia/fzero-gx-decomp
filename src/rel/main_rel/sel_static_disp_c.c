@@ -4859,7 +4859,7 @@ void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, DispEntry *out) {
         break;
     }
     z = (DispEntry *)(b3 + ordinal_via_1_14F6F8(t3, arg2) * 0xb4);
-    delta = x->kind[3] - y->kind[3];
+    delta = ((u8 *)FZGX_MMU_ADDR(x->kind))[3] - ((u8 *)FZGX_MMU_ADDR(y->kind))[3];
     rate = delta;
     rate /= 8.0f;
 
