@@ -12,7 +12,7 @@ extern u32 lbl_8_rodata_C28;
 extern s32 fn_1_14CEB8(u8 *name);
 struct fn_8_D630_obj;
 extern void fn_8_D630(struct fn_8_D630_obj *arg0);
-extern void fn_8_DD64(u32 arg0);
+extern void fn_8_DD64(uptr arg0);
 extern void fn_8_E440(void);
 extern void fn_8_EFA4(void);
 extern void fn_1_49410(void);
@@ -441,7 +441,7 @@ default:return 18.0f;
 }
 #pragma force_active reset
 #pragma pop
-void fn_8_DD64(u32 arg0) {
+void fn_8_DD64(uptr arg0) {
 u8 *p_lbl_8_data_A1E8;
 struct fn_8_DD64_lbl_8_rodata_408 *p_lbl_8_rodata_408;
 u8 *p_lbl_1_rodata_26F8;

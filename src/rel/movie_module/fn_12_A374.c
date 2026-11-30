@@ -15,7 +15,7 @@ extern u8 lbl_12_data_68[72];
 #define SKIP(n) do { bits += (n); if (bits >= 32) { bits -= 32; current = next << bits; next = *p++; } else current <<= (n); } while(0)
 #define PEEK(n, dst) do { dst = current >> (32-(n)); if (bits > 32-(n)) dst |= next >> (64-(n)-bits); } while(0)
 #define ONE(dst) do { dst = current >> 31; if (bits == 31) { current = next; next = *p++; bits = 0; } else { current <<= 1; bits++; } } while(0)
-s32 fn_12_A374(s32 arg0, s32 length, s32 count) {
+s32 fn_12_A374(sptr arg0, s32 length, s32 count) {
     s32 shift;
     s32 remaining;
     s32 code;

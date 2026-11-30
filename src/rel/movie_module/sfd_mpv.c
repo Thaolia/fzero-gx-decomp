@@ -712,7 +712,7 @@ extern void fn_12_2AB40(void *frame);
 extern void fn_12_CCB0(void *decoder, int *decoded, int *skipped);
 extern void fn_12_2BA6C(fn_12_27478_SfdHandle *handle, int count, int picture_type);
 extern int fn_12_332DC(int a, int b, int c, int d);
-extern s32 fn_12_A374(s32 arg0, s32 length, s32 count);
+extern s32 fn_12_A374(sptr arg0, s32 length, s32 count);
 extern void fn_12_2EDAC(void *, int);
 extern int fn_12_2ED74(void *, int);
 extern int fn_12_A9C4(void *movie, void *out_a, void *out_b);

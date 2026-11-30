@@ -2412,7 +2412,7 @@ void fn_8006FA24(f32 arg0, Vec4 *arg1, Vec4 *arg2, Vec4 *arg3) {
     lbl_8006D668(&arg3[2]);
 }
 
-void fn_8006FB20(f32 arg0, u32 arg1) {
+void fn_8006FB20(f32 arg0, uptr arg1) {
     Vec4 *const p = (Vec4 *)lbl_801A6D00;
 
     lbl_8006D5A4((Vec3 *)&p[0], (Vec3 *)arg1, (Vec3 *)&p[0], arg0);

@@ -9815,7 +9815,7 @@ static inline void fn_3_2C73C_lerp(fn_3_2C73C_Vec *a, fn_3_2C73C_Vec *b, fn_3_2C
 
 #pragma opt_lifetimes off
 #pragma opt_propagation off
-void fn_3_2C73C(u32 arg0, fn_3_2C73C_Obj **ctx, fn_3_2C73C_Vec *a, fn_3_2C73C_Vec *b, fn_3_2C73C_Src * __restrict src, f32 value, f32 max) { const struct fn_3_2C73C_Pool *pool;
+void fn_3_2C73C(uptr arg0, fn_3_2C73C_Obj **ctx, fn_3_2C73C_Vec *a, fn_3_2C73C_Vec *b, fn_3_2C73C_Src * __restrict src, f32 value, f32 max) { const struct fn_3_2C73C_Pool *pool;
     fn_3_2C73C_Obj *obj;
     f32 base_y;
     f32 scale_y;

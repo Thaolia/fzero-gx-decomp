@@ -47,7 +47,7 @@ extern void fzgx_touch(void *);
 extern u32 fn_1_10780C(BD54Vec *, BD54Vec *, BD54Vec *, f32 *);
 extern u32 fn_80008C20(void *, void *, void *);
 extern void lbl_8006E0B4(f32, f32, f32);
-extern void fn_8006FB20(f32 arg0, u32 arg1);
+extern void fn_8006FB20(f32 arg0, uptr arg1);
 extern void lbl_8006DB74(void *);
 extern void fn_8006F3E4(s16 *arg0, s16 *arg1, s16 *arg2);
 extern void lbl_8006DF44(void);

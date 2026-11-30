@@ -632,7 +632,7 @@ extern void fn_1_154FA8(void);
 extern void camera_disable_flags(void);
 extern void fn_17_1798(void);
 extern void fn_1_FA650(void);
-extern void fn_17_3270(u32, u32);
+extern void fn_17_3270(uptr, uptr);
 extern struct VecWords lbl_17_rodata_D4;
 extern f32 lbl_17_rodata_E0[54];
 extern void fn_1_A0680(void);
@@ -4203,7 +4203,7 @@ typedef struct fn_17_3270_InterviewState {
 
 
 
-void fn_17_3270(u32 arg0, u32 arg1) {
+void fn_17_3270(uptr arg0, uptr arg1) {
     ADXT_Stop( (ADXTHandle *)(u32)((*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->first));
     ADXT_Stop( (ADXTHandle *)(u32)((*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->second));
     fn_80051E30((void *)(*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->second);
