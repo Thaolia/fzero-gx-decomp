@@ -136,13 +136,13 @@ typedef struct {
 extern Entry_1_bss_77380 lbl_1_bss_77380[2][128];
 extern u8 lbl_3_bss_9F664;
 extern u8 lbl_3_bss_9F664__fzgx_offset_1[43];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void fn_1_B9BE0(void);
 extern u8 fn_1_B7C00(void);
 extern int fn_1_B7E98(int index);
 extern void fn_1_B9CCC(s32 index, u32 flags);
 extern s32 fn_1_B7CD4(void);
-extern void *fn_1_45D0(uptr heap, u32 size, char *file, u32 line);
+extern void *fn_1_45D0(u32 heap, u32 size, char *file, u32 line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_1_B9C0C(void);
 extern void fn_1_FE004(void);

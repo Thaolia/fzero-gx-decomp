@@ -262,7 +262,7 @@ void fn_1_550E0(void) {
 /* fzgx:end fn_1_550E0 */
 
 /* fzgx:begin fn_1_55118 */
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern const f32 lbl_1_rodata_28A8;
 extern void fn_800777D4(void);
 extern void fn_1_565F8(void);

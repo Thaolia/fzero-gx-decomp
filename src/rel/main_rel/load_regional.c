@@ -134,7 +134,7 @@ extern void fn_1_4F724(void);
 extern u8 lbl_1_bss_3E024[52];
 extern char lbl_1_data_1A3AC[5];
 extern char *strcpy(char *dst, const char *src);
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 fn_1_4630();
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern char *strcat(char *dest, const char *src);

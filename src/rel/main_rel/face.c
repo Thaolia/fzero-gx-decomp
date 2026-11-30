@@ -7,11 +7,11 @@
 typedef struct { Obj_1_bss_7ACD8_Target *entries; void **list4; void **list8; u8 countC; u8 countD; u8 padE[2]; s32 unk10; } FaceMgrGlobal;
 extern FaceMgrGlobal lbl_1_bss_7ACD8;
 
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u8 lbl_1_data_3D670[];
 extern u32 lbl_1_data_20D1C[];
 extern u32 lbl_1_bss_7ACEC;
-extern uptr fn_1_45D0(uptr, u32, void*, u32);
+extern u32 fn_1_45D0(u32, u32, void*, u32);
 extern u32 fn_80008F88(void*, u32);
 extern void fn_80009064(u32);
 extern void fn_1_46B4(u32, u32, u8*, int);
@@ -451,9 +451,9 @@ void fn_1_D1F88(void) {
 /* fzgx:end fn_1_D1F88 */
 
 /* fzgx:begin fn_1_D2110 */
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_1_bss_7ACEC;
-extern uptr fn_1_45D0(uptr, u32, void*, u32);
+extern u32 fn_1_45D0(u32, u32, void*, u32);
 extern u32 fn_80008F88(void*, u32);
 extern void fn_80009064(u32);
 extern void fn_1_46B4(u32, u32, u8*, int);

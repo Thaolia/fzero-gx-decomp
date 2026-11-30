@@ -218,7 +218,7 @@ extern u32 fn_8004CD70(u32, u32, u32);
 extern u32 fn_8004E59C(u32);
 extern void fn_8004EC34(u32 *p);
 extern s32 fn_80068BFC();
-extern sptr fn_1_45D0();
+extern s32 fn_1_45D0();
 extern void AIInit(u8 *stack);
 extern void fn_1_4438(void);
 extern u32 fn_1_9FE74(void *arg);
@@ -1510,7 +1510,7 @@ Obj_1_data_33F0C lbl_1_data_33F0C = {
     (uptr)lbl_1_data_33EF0
 };
 char lbl_1_data_33F1C[8] = "sound.c";
-extern void *fn_1_45D0(uptr, u32, const char *, int);
+extern void *fn_1_45D0(u32, u32, const char *, int);
 extern void fn_1_46B4(u32, void *, const char *, int);
 void fn_1_A0D7C(void) {
     Sig_DVDOpen_DVDFileInfo loc_134;

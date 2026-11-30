@@ -17,7 +17,7 @@ extern void fn_80008BEC(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, int, u32);
 extern u16 lbl_1_bss_9F8[];
 extern u8 lbl_3_rodata_4C8[0xc];
 extern u8 lbl_3_rodata_4D4[0xc];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_801A66B4;
 extern u8 lbl_3_data_3234[168];
 extern u8 lbl_3_data_3360__fzgx_offset_0[];
@@ -116,7 +116,7 @@ void fn_3_12910(void) {
 
 
 extern u32 lbl_3_bss_7ED58[18];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_3_data_1A18;
 extern u8 fn_1_B7C00(void);
 extern void fn_1_C1394(u32 *arg0);
@@ -194,7 +194,7 @@ void fn_3_12E4C(Customize *self, u8 index, Vec3 *first, Vec3 *second) {
 
 
 extern u32 lbl_3_bss_7ED58[18];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_3_data_1A18;
 extern u8 fn_1_B7C00(void);
 extern void fn_1_C1394(u32 *arg0);

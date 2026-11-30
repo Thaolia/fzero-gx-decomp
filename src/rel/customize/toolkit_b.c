@@ -708,7 +708,7 @@ fn_3_273F4_2_FontDrawPacket* secondary;
 void (*vertex_callback)(fn_3_273F4_2_FontDrawPacket* packet, fn_3_273F4_2_FontVertex* vertices);
 u32 unk_54;
 };
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern const f32 lbl_3_rodata_740;
 extern void fn_3_1ABD8(void *arg0, s16 x1, s16 y1, s16 x2, s16 y2, u32 *value);

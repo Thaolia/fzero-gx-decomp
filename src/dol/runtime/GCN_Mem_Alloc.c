@@ -1,6 +1,6 @@
 #include "types.h"
 
-extern sptr lbl_801A6410;
+extern s32 lbl_801A6410;
 extern char lbl_80094E48[54];
 extern char lbl_80094E80[57];
 

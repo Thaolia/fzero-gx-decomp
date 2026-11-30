@@ -490,7 +490,7 @@ u32 fn_1_4AEC0(u32 value) {
 extern void fn_1_48214(int index, int enabled);
 extern void fn_1_4DDC0(void);
 extern void fn_1_4F724(void);
-extern sptr lbl_801A6410;
+extern s32 lbl_801A6410;
 extern void OSPanic(const unsigned char *, ...);
 extern int fn_1_45D0(int, int, const unsigned char *, int);
 extern int fn_80008F88(int, int);

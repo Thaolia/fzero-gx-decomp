@@ -120,7 +120,7 @@ extern void fn_1_3ED8C(s32, s32, s32, u32, s32, u32, s32);
 extern void fn_1_3EFF0(u32, u8);
 extern uptr fn_1_3F8C();
 extern uptr fn_1_435C();
-extern uptr fn_1_45D0();
+extern u32 fn_1_45D0();
 extern u32 fn_1_47F74();
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);

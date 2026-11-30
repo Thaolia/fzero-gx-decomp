@@ -90,7 +90,7 @@ extern u32 lbl_801A66A0;
 /* fzgx:begin fn_1_F4F08 */
 #include "rel/main_rel/replay.h"
 
-extern uptr lbl_801A6410[];
+extern u32 lbl_801A6410[];
 extern u8 lbl_1_data_3E8E0[];
 extern const f32 lbl_1_rodata_6D6C;
 extern uptr fn_1_4630(u32, u32, u8 *, u32);

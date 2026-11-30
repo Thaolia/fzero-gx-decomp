@@ -254,7 +254,7 @@ typedef struct ResultRow {
     ResultAnimation anim;
 } ResultRow;
 
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_801A63C0;
 extern s32 lbl_801A66B4;
 extern PadInput lbl_1_bss_D58;
@@ -288,7 +288,7 @@ extern void *memcpy(void *, const void *, u32);
 extern int sprintf(char *, const char *, ...);
 extern f64 __fabs(f64);
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern uptr fn_1_45D0(uptr, u32, const char *, s32);
+extern u32 fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern void fn_1_3CF0(u32, u32);
 extern u16 fn_1_3F8C(const char *, void (*)(), void *, s32);

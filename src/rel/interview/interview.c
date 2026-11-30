@@ -529,7 +529,7 @@ typedef struct OSCalendarTime {
 } OSCalendarTime;
 extern f32 lbl_17_rodata_0[];
 extern PrologState lbl_1_bss_525C;
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern s16 lbl_1_bss_964;
 extern s16 lbl_1_bss_96A;
@@ -539,7 +539,7 @@ extern uptr lbl_1_bss_71684;
 extern void fn_17_23C(void);
 extern void fn_17_2B4(void);
 extern void fn_17_394(void);
-extern sptr fn_1_45D0();
+extern s32 fn_1_45D0();
 extern void fn_1_3CF0(void *buf, u32 count);
 extern void fn_1_47F74(s32 index);
 extern void fn_80008BEC(void *dest, int value, u32 size);

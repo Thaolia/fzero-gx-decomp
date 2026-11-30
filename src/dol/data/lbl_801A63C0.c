@@ -18,7 +18,7 @@ extern char lbl_801A63F8[2];
 extern char lbl_801A63FC[3];
 extern char lbl_801A6400[6];
 extern u32 lbl_801A6408[2];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_801A6414;
 
 

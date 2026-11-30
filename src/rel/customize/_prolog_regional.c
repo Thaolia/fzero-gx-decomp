@@ -28,7 +28,7 @@ extern s32 lbl_3_data_B8;
 extern const char * lbl_3_data_E80[12];
 extern u8 lbl_3_rodata_1A4[0xa4];
 extern u8 lbl_3_rodata_F8[0xa4];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern void fn_3_8F8(void);
 extern void fn_3_BA0(void);

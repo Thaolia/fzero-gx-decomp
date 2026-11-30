@@ -134,7 +134,7 @@ typedef struct AdxHandleHolder {
     void **unk_0;
 } AdxHandleHolder;
 
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_801A66B4;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_964;
@@ -167,7 +167,7 @@ extern FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_12B4(void);
 extern void fn_1_12FC(void);
 extern void fn_1_1300(void);
-extern void *fn_1_45D0(uptr, u32, const char *, s32);
+extern void *fn_1_45D0(u32, u32, const char *, s32);
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, void *, const char *, s32);
 extern void fn_1_3CF0(u32, u32);

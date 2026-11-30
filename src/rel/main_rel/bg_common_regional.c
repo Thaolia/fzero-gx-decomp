@@ -26,7 +26,7 @@ extern void fn_1_1088B8(void *arg);
 extern void lbl_8006DBAC(void *arg);
 extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern void fn_1_107F74(void *arg0, int arg1);
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_1_data_3F284[2];
 extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
 extern void fn_1_469BC(void);

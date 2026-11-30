@@ -104,7 +104,7 @@ extern struct Sig_ADXT_Stop_ADXTHandle **lbl_1_bss_6EAD0;
 extern const FontDrawPacket lbl_1_rodata_26F8;
 
 extern uptr fn_1_7BA08(u32, u32, u32);
-extern sptr fn_1_45D0(uptr, u32, const char *, s32);
+extern s32 fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, s32, const char *, int);
 extern void fn_1_7BA48(u32);
 extern void fn_1_3CF0(u32, u32);

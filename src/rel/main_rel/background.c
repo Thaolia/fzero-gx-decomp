@@ -671,7 +671,7 @@ extern u8 lbl_1_data_2C870__fzgx_offset_0[];
 extern u8 lbl_1_data_2C890__fzgx_offset_0[];
 extern u8 lbl_1_data_2C8B0__fzgx_offset_0[];
 extern u8 lbl_1_data_2C8D0__fzgx_offset_0[];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_1_bss_6EA50;
 extern u32 lbl_1_bss_6EA54;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);

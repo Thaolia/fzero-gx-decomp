@@ -47,7 +47,7 @@ extern void lbl_8006D848(f32);
 extern void lbl_8006DFC4(void *);
 extern u16 lbl_1_bss_6EA94;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern sptr fn_1_45D0();
+extern s32 fn_1_45D0();
 extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_bss_6EA90;
 

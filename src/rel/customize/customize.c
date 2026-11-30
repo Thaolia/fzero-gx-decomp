@@ -21,7 +21,7 @@ extern u16 lbl_3_bss_20[104];
 extern void fn_80008BEC(void *, s32, s32);
 extern void fn_1_FDFF4(void);
 extern void fn_1_FC4E0(void *, s32);
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void fn_1_7F3AC(void *);
 extern void fn_1_46B4(u32, u32, u8 *, s32);
 extern void fn_1_BC29C(u32 *arg0);
@@ -250,7 +250,7 @@ typedef struct {
 
 extern u8 lbl_3_data_11DC[84];
 extern uptr lbl_3_bss_7EBA8;
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 
 extern void fn_1_80F1C(s32, CustomizeEntry *);
 extern void fn_1_14DBCC(void *);
@@ -1073,7 +1073,7 @@ void fn_3_B984(void *entries, u8 *table) {
 /* fzgx:begin fn_3_BA74 */
 
 extern u8 lbl_3_bss_6DE20[64832];
-extern void *fn_1_45D0(uptr, u32, void *, u32);
+extern void *fn_1_45D0(u32, u32, void *, u32);
 extern void fn_80008BEC(void *, s32, s32);
 extern void fn_80008BA8(void *, void *, u32);
 extern void *fn_1_7F254(void *, s32);
@@ -1164,7 +1164,7 @@ void fn_3_BA74(void)
 
 extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_data_11DC[84];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void fn_1_7F3AC(void *);
 extern void fn_1_46B4(u32, u32, u8 *, s32);
 

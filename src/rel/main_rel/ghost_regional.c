@@ -12,7 +12,7 @@ extern u8 lbl_1_bss_7EA00[56];
 extern int fn_1_B7CD4(void);
 extern int fn_1_B7C5C(void);
 extern u32 lbl_1_bss_7B19C[2];
-extern uptr lbl_801A6410[];
+extern u32 lbl_801A6410[];
 extern void fn_1_46B4(u32, u32, void *, u32);
 extern void fn_1_C1394(void);
 extern void OSReport(const char *, ...);

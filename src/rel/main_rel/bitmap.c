@@ -3,7 +3,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bitmap.h"
 
-extern sptr lbl_801A6410;
+extern s32 lbl_801A6410;
 extern u32 lbl_801A66B4;
 extern u8 lbl_1_bss_3E000[32];
 extern uptr lbl_1_bss_3E020;

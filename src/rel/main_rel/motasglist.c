@@ -77,7 +77,7 @@ struct SigPtr {
 
 extern struct Pool lbl_801A6410;
 u8 lbl_1_data_6710[0x10] = {0};
-extern void *fn_1_45D0(uptr heap, u32 size, char *file, int line);
+extern void *fn_1_45D0(u32 heap, u32 size, char *file, int line);
 
 /* fzgx:begin fn_1_41518 */
 Out *fn_1_41518(In *p) {

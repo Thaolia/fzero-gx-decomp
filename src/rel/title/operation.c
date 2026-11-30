@@ -22,7 +22,7 @@ extern void fn_1_4D0D4(void *, f32);
 extern void fn_1_5233C(void);
 extern u8 lbl_1_bss_38460[0x54];
 extern u8 lbl_1_data_1E5C0[0x34];
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern s32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
 extern f32 lbl_8_rodata_160[10];

@@ -35,7 +35,7 @@ typedef struct Object {
     u16 halfa0;
 } Object;
 
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern Object *fn_1_4630(u32 arg0, u32 arg1, char *arg2, u32 arg3);
 
 typedef struct lbl_1_bss_7F01C_t {
@@ -322,7 +322,7 @@ u8 fn_1_F2D30(void *value_v, void *cursor_v, u8 index_u8) {
 /* fzgx:begin fn_1_F2DDC */
 extern u32 OSGetTick(void);
 
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32, u32, u8 *, s32);
 
 typedef struct lbl_1_bss_7EFD8_t {

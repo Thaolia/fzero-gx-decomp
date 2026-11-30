@@ -4085,7 +4085,7 @@ extern void lbl_8006E14C(f32);
 extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006E1C0(void *, void *);
 extern u32 lbl_801A63C0;
-extern uptr lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
 extern struct fn_1_129D9C_system *lbl_801A6D00;
