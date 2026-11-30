@@ -1,744 +1,8 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/motasglist.h"
+#include "game/vec3.h"
 
-extern void fn_1_41328(void *arg0);
-extern void fn_1_43264(void *arg0, f32 arg1);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
-extern void lbl_8006D668(void *vector);
-extern void lbl_8006DBAC(void *value);
-extern void fn_1_449A8(void *vector);
-extern void lbl_8006DB74(void *value);
-extern u32 lbl_1_bss_384CC;
-extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(u32, void *, const char *, int);
-extern const f64 lbl_1_rodata_F40;
-extern const f32 lbl_1_rodata_F34;
-extern const f32 lbl_1_rodata_F30;
-extern const f64 lbl_1_rodata_F48;
-extern const f32 lbl_1_rodata_F38;
-extern void fn_8006E5FC(void *);
-extern const f32 lbl_1_rodata_F50;
-extern const f32 lbl_1_rodata_F54;
-
-/* fzgx:begin fn_1_4247C */
-extern const f32 lbl_1_rodata_F50;
-extern const f32 lbl_1_rodata_F54;
-extern void fn_1_4322C(void *);
-extern void mathutil_mtxA_from_quat(void *);
-extern void lbl_8006DB74(void *);
-extern f32 lbl_8006D0B4(f32);
-extern void lbl_8006D784(void *);
-extern u32 strlen(const char *);
-
-typedef struct Vec4247C { f32 x, y, z; } Vec4247C;
-typedef struct Object4247C {
-    u16 count, flags;
-    f32 value4;
-    u8 *entries;
-    f32 valueC, value10, value14;
-    f32 value18, value1C, value20;
-    u32 value24;
-    f32 value28, value2C, value30, value34, value38;
-    u32 value3C;
-    u8 value40[0x18];
-    u8 value58[0x18];
-} Object4247C;
-
-#pragma opt_propagation off
-static inline void fn_1_4247C_set(Vec4247C *v) {
-    v->x = lbl_1_rodata_F50;
-    v->y = lbl_1_rodata_F50;
-    v->z = lbl_1_rodata_F50;
-}
-
-void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
-    f32 vy;
-    f32 vz;
-    Vec4247C *v;
-    u32 offset;
-    u8 *p;
-    u32 i;
-    u32 length;
-    u32 adv;
-    u32 next;
-    u8 *quat;
-
-    object->value4 = lbl_1_rodata_F50;
-    object->count = *(u16 *)data;
-    object->entries = entries;
-    object->valueC = lbl_1_rodata_F50;
-    object->value10 = lbl_1_rodata_F50;
-    object->value14 = lbl_1_rodata_F50;
-    object->value24 = 0;
-    object->flags = 0x100;
-    object->value28 = lbl_1_rodata_F54;
-    object->value2C = lbl_1_rodata_F54;
-    object->value18 = lbl_1_rodata_F54;
-    object->value1C = lbl_1_rodata_F54;
-    object->value20 = lbl_1_rodata_F54;
-    object->value30 = lbl_1_rodata_F54;
-    object->value34 = lbl_1_rodata_F54;
-    object->value38 = lbl_1_rodata_F54;
-    fn_1_4322C(object->value40);
-    fn_1_4322C(object->value58);
-
-    p = data + 4;
-    i = 0;
-    offset = 0;
-    while (i < object->count) {
-        *(u16 *)(object->entries + offset + 6) = *(u16 *)p;
-        *(u16 *)(object->entries + offset + 4) = *(u16 *)(p + 2);
-        p += 4;
-        quat = p;
-        p += 0x10;
-        mathutil_mtxA_from_quat(quat);
-        lbl_8006DB74(object->entries + offset + 0x28);
-        quat = p;
-        mathutil_mtxA_from_quat(quat);
-        lbl_8006DB74(object->entries + offset + 0x58);
-        *(f32 *)(object->entries + offset + 8) = *(f32 *)(p + 0x10);
-        *(f32 *)(object->entries + offset + 0xc) = *(f32 *)(p + 0x14);
-        *(f32 *)(object->entries + offset + 0x10) = *(f32 *)(p + 0x18);
-        p += 0x1c;
-        v = (Vec4247C *)(object->entries + offset + 8);
-        {
-            f32 square = v->x * v->x;
-            vy = v->y;
-            square = vy * vy + square;
-            vz = v->z;
-            square = vz * vz + square;
-            *(f32 *)(object->entries + offset + 0x14) = lbl_8006D0B4(square);
-        }
-        *(Vec4247C *)(object->entries + offset + 0x18) = *(Vec4247C *)(object->entries + offset + 8);
-        *(f32 *)(object->entries + offset + 0x24) = lbl_1_rodata_F50;
-        *(u8 **)(object->entries + offset) = p;
-        *(u32 *)(object->entries + offset + 0xd0) = 0;
-        fn_1_4247C_set((Vec4247C *)(object->entries + offset + 0xb8));
-        lbl_8006D784(object->entries + offset + 0x88);
-        length = strlen((char *)p);
-        adv = length + (3 - (length & 3));
-        next = adv + 1;
-        p += next;
-        offset += 0x18c;
-        i++;
-    }
-}
-/* fzgx:end fn_1_4247C */
-
-/* fzgx:begin fn_1_426AC */
-typedef struct Fn1426ACObject {
-    u16 count;
-    u8 pad2[6];
-    u8 *entries;
-    u8 padC[0x30];
-    void *value;
-} Fn1426ACObject;
-
-void fn_1_426AC(Fn1426ACObject *object, void *value) {
-    u32 offset;
-    s32 i;
-
-    object->value = value;
-    i = 0;
-    offset = 0;
-    for (; i < object->count; i++) {
-        *(void **)(object->entries + 0xd0 + offset) = value;
-        offset += 0x18c;
-        value = (u8 *)value + 8;
-    }
-}
-/* fzgx:end fn_1_426AC */
-
-/* fzgx:begin fn_1_426E4 */
-typedef struct Fn1426E4Object {
-    u8 pad0[0x24];
-    void *value;
-} Fn1426E4Object;
-
-void fn_1_426E4(Fn1426E4Object *object, void *value) {
-    object->value = value;
-    fn_1_41328(value);
-}
-/* fzgx:end fn_1_426E4 */
-
-/* fzgx:begin fn_1_4270C */
-typedef struct Sig_fn_1_431B8_Fn1431B8Object {
-    u8 pad0[4];
-    u16 flags;
-    u16 index;
-    u8 pad8[0xD8];
-    u16 value0;
-    u16 value1;
-    u16 value2;
-} Sig_fn_1_431B8_Fn1431B8Object;
-typedef struct Fn14270CEntry {
-    u8 pad0[0xD4];
-    u16 counts0[6];
-    u16 counts1[6];
-    u16 counts2[6];
-    u16 cursors0[6];
-    u16 cursors1[6];
-    u16 cursors2[6];
-    u32 pointers0[6];
-    u32 pointers1[6];
-    u32 pointers2[6];
-    u8 pad164[0x28];
-} Fn14270CEntry;
-struct fn_1_4270C_Arg1 {
-    u8 pad_0[0x2];
-    u16 unk_2;
-    u16 unk_4;
-    u16 unk_6;
-};
-extern const f32 lbl_1_rodata_F54;
-extern const f64 lbl_1_rodata_F58;
-extern s32 fn_1_431B8(void *, void *);
-void fn_1_4270C(void *arg0, struct fn_1_4270C_Arg1 *arg1, u32 arg2) {
-    u32 v26_2;
-    u32 v2;
-    s32 v4;
-    uptr v5;
-    s32 v6;
-    u16 v7;
-    u32 v8;
-    s32 v9;
-    s32 v10;
-    u32 v11;
-    u32 v12;
-    u16 v13;
-    u32 v15;
-    s32 v16;
-    s32 v17;
-    u32 v18;
-    u32 v19;
-    u16 v20;
-    u32 v22;
-    s32 v23;
-    s32 v24;
-    u32 v26;
-    u16 v27;
-    uptr v32;
-    uptr v33;
-    v5 = *(u32 *)((((*(u32 *)((u8 *)arg0 + 36)) + (8)) + (((arg2 & 0xFFFF) << 2))));
-    *(f32 *)((u8 *)arg0 + 40) = lbl_1_rodata_F54;
-    *(f32 *)((u8 *)arg0 + 44) = lbl_1_rodata_F54;
-    *(u16 *)((u8 *)arg0 + 2) &= 778;
-    *(f32 *)((u8 *)arg0 + 48) = lbl_1_rodata_F54;
-    *(f32 *)((u8 *)arg0 + 52) = lbl_1_rodata_F54;
-    *(f32 *)((u8 *)arg0 + 56) = lbl_1_rodata_F54;
-    if (((0) != arg1)) {
-        if (*(u16 *)((u8 *)arg0 + 68) >= arg1->unk_4) {
-            *(u16 *)((u8 *)arg0 + 68) = arg1->unk_4;
-        } else {
-            *(u16 *)((u8 *)arg0 + 68) = *(u16 *)((u8 *)v5);
-        }
-        *(u16 *)((u8 *)arg0 + 66) = arg1->unk_2;
-        *(u16 *)((u8 *)arg0 + 70) = arg1->unk_6;
-        *(u16 *)((u8 *)arg0 + 84) = 0;
-    } else {
-        *(u16 *)((u8 *)arg0 + 68) = *(u16 *)((u8 *)v5);
-        *(u16 *)((u8 *)arg0 + 66) = 0;
-        *(u16 *)((u8 *)arg0 + 70) = 0;
-        *(u16 *)((u8 *)arg0 + 84) = 0;
-    }
-    *(u16 *)((u8 *)arg0 + 64) = 0;
-    *(f32 *)((u8 *)arg0 + 80) = (f32)(u32)*(u16 *)((u8 *)v5);
-    *(f32 *)((u8 *)arg0 + 76) = (f32)(u32)*(u16 *)((u8 *)arg0 + 66);
-    v2 = *(u16 *)(v5 + 2);
-    if (*(u16 *)arg0 < v2) {
-        v2 = *(u16 *)arg0;
-    }
-    v6 = 0;
-    v4 = 0;
-    v5 += 4;
-    while (v6 < v2) {
-        v7 = *(u16 *)(v5);
-        v9 = 0;
-        v10 = 0;
-        v11 = v7;
-        v5 += 4;
-        {
-    u32 fzgx_loop_v8_2766;
-for (fzgx_loop_v8_2766 = 3; ((0) != fzgx_loop_v8_2766); fzgx_loop_v8_2766--) {
-            if (((1) & v11)) {
-                v12 = v5;
-                v12 = v12 + 4;
-                v13 = *(u16 *)(v5);
-                v5 += 2;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] = v13;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers0[v10] = v12;
-                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] << 4;
-                v5 += 2;
-            } else {
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] = 0;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers0[v10] = 0;
-            }
-            v11 = ((0x7FFF) & ((v11 >> 1)));
-            v10++;
-            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors0[v9] = 0;
-            v9++;
-        }
-    v8 = fzgx_loop_v8_2766;
-}
-        v16 = 0;
-        v17 = 0;
-        v18 = v11;
-        {
-    u32 fzgx_loop_v15_3672;
-for (fzgx_loop_v15_3672 = 3; ((0) != fzgx_loop_v15_3672); fzgx_loop_v15_3672--) {
-            if (((1) & v18)) {
-                v19 = v5 + 4;
-                v20 = *(u16 *)(v5);
-                v5 += 2;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] = v20;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers1[v16] = v19;
-                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] << 4;
-                v5 += 2;
-            } else {
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] = 0;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers1[v16] = 0;
-            }
-            v18 = ((0x7FFF) & ((v18 >> 1)));
-            v16++;
-            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors1[v17] = 0;
-            v17++;
-        }
-    v15 = fzgx_loop_v15_3672;
-}
-        v23 = 0;
-        v24 = 0;
-        {
-    u32 fzgx_loop_v22_4540;
-for (fzgx_loop_v22_4540 = 3; fzgx_loop_v22_4540 != 0; fzgx_loop_v22_4540--) {
-            if (v18 & 1) {
-                v26 = v5 + 4;
-                v27 = *(u16 *)(v5);
-                v5 += 2;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] = v27;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers2[v23] = v26;
-                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] << 4;
-                v5 += 2;
-            } else {
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] = 0;
-                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers2[v23] = 0;
-            }
-            v18 = (v18 >> 1) & 0x7FFF;
-            v23++;
-            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors2[v24] = 0;
-            v24++;
-        }
-    v22 = fzgx_loop_v22_4540;
-}
-        v4 += 396;
-        v6++;
-    }
-    v6 = 0;
-    while ((u32)v6 < *(u16 *)arg0) {
-        v26_2 = *(u32 *)((u8 *)arg0 + 8);
-        v32 = v26_2;
-        v33 = v32 + v6 * 396;
-        if ((*(u16 *)((u8 *)v33 + 4) & 1) && *(u16 *)(v33 + 236) == 0 && *(u16 *)(v33 + 238) == 0 && *(u16 *)(v33 + 240) == 0 && fn_1_431B8((Sig_fn_1_431B8_Fn1431B8Object *)v32, (Sig_fn_1_431B8_Fn1431B8Object *)v33)) {
-            *(u16 *)((u8 *)v33 + 4) |= 256;
-        }
-        v6++;
-    }
-}
-/* fzgx:end fn_1_4270C */
-
-/* fzgx:begin fn_1_42AD0 */
-extern void fn_1_41328(void *arg0);
-extern void fn_1_43264(void *arg0, f32 arg1);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
-extern void lbl_8006D668(void *vector);
-extern void lbl_8006DBAC(void *value);
-extern void fn_1_449A8(void *vector);
-extern void lbl_8006DB74(void *value);
-extern u32 lbl_1_bss_384CC;
-extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(u32, void *, const char *, int);
-extern const f64 lbl_1_rodata_F40;
-extern const f32 lbl_1_rodata_F34;
-extern const f32 lbl_1_rodata_F30;
-extern const f64 lbl_1_rodata_F48;
-extern const f32 lbl_1_rodata_F38;
-extern void fn_8006E5FC(void *);
-extern const f32 lbl_1_rodata_F50;
-extern const f32 lbl_1_rodata_F54;
-
-
-typedef struct Fn1_42AD0_Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn1_42AD0_Vec;
-
-typedef struct Fn1_42AD0_Key16 {
-    u16 cur[3];
-    u16 prev[3];
-} Fn1_42AD0_Key16;
-
-typedef struct Fn1_42AD0_Key32 {
-    s32 cur[3];
-    s32 prev[3];
-} Fn1_42AD0_Key32;
-
-typedef struct Fn1_42AD0_Bone {
-    u8 pad_0[0x88];
-    f32 mtx[3][4];
-    Fn1_42AD0_Vec pos;
-    Fn1_42AD0_Vec scale;
-    u8 pad_D0[0x4];
-    Fn1_42AD0_Key16 rot[3];
-    Fn1_42AD0_Key16 rot2[3];
-    Fn1_42AD0_Key32 trans[3];
-    u8 pad_164[0x10];
-    Fn1_42AD0_Vec prev_pos;
-    Fn1_42AD0_Vec prev_scale;
-} Fn1_42AD0_Bone;
-
-typedef struct Fn1_42AD0_Anim {
-    u16 unk_0;
-    u16 start;
-    u16 end;
-    u16 unk_6;
-    f32 speed;
-    f32 frame;
-    f32 unk_10;
-    u8 pad_14[0x4];
-} Fn1_42AD0_Anim;
-
-typedef struct Fn1_42AD0_Skel {
-    u16 count;
-    u16 flags;
-    u8 pad_4[0x4];
-    Fn1_42AD0_Bone *bones;
-    u8 pad_C[0x20];
-    f32 blend_frames;
-    Fn1_42AD0_Vec root;
-    u8 pad_3C[0x4];
-    Fn1_42AD0_Anim anim;
-    Fn1_42AD0_Anim prev_anim;
-} Fn1_42AD0_Skel;
-
-extern void fn_1_4270C(void *, struct fn_1_4270C_Arg1 *, u32);
-extern void fn_1_433A4(Fn1_42AD0_Anim *, Fn1_42AD0_Anim *);
-
-extern void fn_8006E5FC(void *);
-
-void fn_1_42AD0(Fn1_42AD0_Skel *skel, void *data, u32 arg2, u16 blend, u32 flags) {
-    f32 progress;
-    f32 length;
-    f32 start;
-    f32 new_length;
-    s32 i;
-    Fn1_42AD0_Bone *bone;
-    s32 keep;
-    u16 mode;
-
-    if (blend == 0 || (skel->flags & 0x100)) {
-        fn_1_4270C(skel, (struct fn_1_4270C_Arg1 *)data, arg2);
-        return;
-    }
-    start = skel->anim.start;
-    length = skel->anim.end - start;
-    progress = (skel->anim.frame - start) / length;
-    fn_1_433A4(&skel->prev_anim, &skel->anim);
-    keep = flags & 2;
-    mode = flags;
-    if (keep) {
-        for (i = 0; i < skel->count; i++) {
-            bone = &skel->bones[i];
-            bone->rot[0].prev[0] = bone->rot[0].cur[0];
-            bone->rot[1].prev[0] = bone->rot[1].cur[0];
-            bone->rot[2].prev[0] = bone->rot[2].cur[0];
-            bone->trans[0].prev[0] = bone->trans[0].cur[0];
-            bone->trans[1].prev[0] = bone->trans[1].cur[0];
-            bone->trans[2].prev[0] = bone->trans[2].cur[0];
-            bone->rot2[0].prev[0] = bone->rot2[0].cur[0];
-            bone->rot2[1].prev[0] = bone->rot2[1].cur[0];
-            bone->rot2[2].prev[0] = bone->rot2[2].cur[0];
-            bone->rot[0].prev[1] = bone->rot[0].cur[1];
-            bone->rot[1].prev[1] = bone->rot[1].cur[1];
-            bone->rot[2].prev[1] = bone->rot[2].cur[1];
-            bone->trans[0].prev[1] = bone->trans[0].cur[1];
-            bone->trans[1].prev[1] = bone->trans[1].cur[1];
-            bone->trans[2].prev[1] = bone->trans[2].cur[1];
-            bone->rot2[0].prev[1] = bone->rot2[0].cur[1];
-            bone->rot2[1].prev[1] = bone->rot2[1].cur[1];
-            bone->rot2[2].prev[1] = bone->rot2[2].cur[1];
-            bone->rot[0].prev[2] = bone->rot[0].cur[2];
-            bone->rot[1].prev[2] = bone->rot[1].cur[2];
-            bone->rot[2].prev[2] = bone->rot[2].cur[2];
-            bone->trans[0].prev[2] = bone->trans[0].cur[2];
-            bone->trans[1].prev[2] = bone->trans[1].cur[2];
-            bone->trans[2].prev[2] = bone->trans[2].cur[2];
-            bone->rot2[0].prev[2] = bone->rot2[0].cur[2];
-            bone->rot2[1].prev[2] = bone->rot2[1].cur[2];
-            bone->rot2[2].prev[2] = bone->rot2[2].cur[2];
-        }
-    } else {
-        for (i = 0; i < skel->count; i++) {
-            bone = &skel->bones[i];
-            lbl_8006DBAC(bone->mtx);
-            fn_8006E5FC((u8 *)bone + 0x164);
-            bone->prev_pos = bone->pos;
-            bone->prev_scale = bone->scale;
-        }
-    }
-    fn_1_4270C(skel, (struct fn_1_4270C_Arg1 *)data, arg2);
-    new_length = (skel->anim.end - skel->anim.start);
-    if (keep) {
-        skel->flags |= 1;
-        skel->prev_anim.speed *= length / new_length;
-    }
-    if (mode & 0x20) {
-        skel->flags |= 0x400;
-    }
-    if (mode & 0x80) {
-        skel->flags |= 0x800;
-    }
-    if (mode & 0x40) {
-        skel->flags |= 0x200;
-    }
-    if (mode & 1) {
-        f32 offset = new_length * progress;
-
-        skel->anim.frame = skel->anim.start + offset;
-    }
-    if (mode & 4) {
-        skel->flags |= 0x20;
-    }
-    if (mode & 8) {
-        skel->flags |= 0x40;
-    }
-    if (mode & 0x10) {
-        skel->flags |= 0x80;
-    }
-    skel->blend_frames = blend;
-    skel->root.x = skel->bones->mtx[0][3];
-    skel->root.y = skel->bones->mtx[1][3];
-    skel->root.z = skel->bones->mtx[2][3];
-}
-/* fzgx:end fn_1_42AD0 */
-
-/* fzgx:begin fn_1_42E74 */
-typedef struct Fn142E74Pair {
-    u32 a;
-    u32 b;
-} Fn142E74Pair;
-
-typedef struct Fn142E74Entry {
-    u8 pad0[0xB8];
-    Fn142E74Pair sourceB8;
-    u32 sourceC0;
-    Fn142E74Pair sourceC4;
-    u32 sourceCC;
-    u8 padD0[0xA4];
-    Fn142E74Pair value174;
-    u32 value17C;
-    Fn142E74Pair value180;
-    u32 value188;
-} Fn142E74Entry;
-
-typedef struct Fn142E74Object {
-    u16 count;
-    u16 flags;
-    u8 pad4[4];
-    Fn142E74Entry *entries;
-    u8 padC[0x0C];
-    f32 value0;
-    f32 value1;
-    f32 value2;
-    u8 pad24[0x1C];
-    u16 flags40;
-} Fn142E74Object;
-
-extern void fn_1_438AC(Fn142E74Object *object, Fn142E74Entry *entry, s32 arg2);
-extern void fn_1_433E0(void *object);
-extern void fn_1_4300C(void *object);
-
-void fn_1_42E74(Fn142E74Object *object) {
-    s32 i;
-    Fn142E74Entry *entry;
-
-    lbl_8006DAEC();
-    if (object->flags & 1) {
-        for (i = 0; i < object->count; i++) {
-            fn_1_438AC(object, (Fn142E74Entry *)((u8 *)object->entries + i * 0x18c), 1);
-        }
-
-        for (i = 0; i < object->count; i++) {
-            entry = (Fn142E74Entry *)((u8 *)object->entries + i * 0x18c);
-            lbl_8006DBAC((u8 *)entry + 0x88);
-            fn_8006E5FC((u8 *)entry + 0x164);
-            entry->value174 = entry->sourceB8;
-            entry->value17C = entry->sourceC0;
-            entry->value180 = entry->sourceC4;
-            entry->value188 = entry->sourceCC;
-        }
-    }
-
-    for (i = 0; i < object->count; i++) {
-        fn_1_438AC(object, (Fn142E74Entry *)((u8 *)object->entries + i * 0x18c), 0);
-    }
-    object->value0 = *(f32 *)((u8 *)object->entries + 0x94);
-    object->value1 = *(f32 *)((u8 *)object->entries + 0xa4);
-    object->value2 = *(f32 *)((u8 *)object->entries + 0xb4);
-    fn_1_433E0(object);
-    lbl_8006DB30();
-    if (!(object->flags & 0x10)) {
-        fn_1_4300C(object);
-    }
-    if (object->flags40 & 2) {
-        object->flags |= 4;
-    } else {
-        object->flags &= ~4;
-    }
-    object->flags &= ~0x100;
-}
-/* fzgx:end fn_1_42E74 */
-
-/* fzgx:begin fn_1_4300C */
-typedef struct Fn14300CObject {
-    u8 pad0[2];
-    u16 flags;
-    f32 value;
-    u8 pad1[0x38];
-} Fn14300CObject;
-
-void fn_1_4300C(void *arg) {
-    Fn14300CObject *object = (Fn14300CObject *)arg;
-    fn_1_43264((u8 *)object + 0x40, object->value);
-    if (object->flags & 1) {
-        fn_1_43264((u8 *)object + 0x58, object->value);
-    }
-}
-/* fzgx:end fn_1_4300C */
-
-/* fzgx:begin fn_1_43058 */
-typedef struct Fn143058Entry {
-    u8 pad0[0x94];
-    f32 value0;
-    u8 pad98[0x0C];
-    f32 value1;
-    u8 padA8[0x0C];
-    f32 value2;
-} Fn143058Entry;
-
-typedef struct Fn143058Object {
-    u16 count;
-    u16 flags;
-    u8 pad4[4];
-    u8 *entries;
-    u8 padC[0xC];
-    f32 value0;
-    f32 value1;
-    f32 value2;
-} Fn143058Object;
-
-extern void fn_1_43E08(Fn143058Object *object, u8 *entry, void *arg2, void *arg3, f32 value);
-extern void fn_1_433E0(void *object);
-
-void fn_1_43058(Fn143058Object *object, void *arg2, void *arg3, f32 value) {
-    u32 offset;
-    s32 i;
-
-    lbl_8006DAEC();
-    i = 0;
-    offset = 0;
-    for (; i < object->count; i++) {
-        fn_1_43E08(object, object->entries + offset, arg2, arg3, value);
-        offset += 0x18c;
-    }
-    object->value0 = ((Fn143058Entry *)object->entries)->value0;
-    object->value1 = ((Fn143058Entry *)object->entries)->value1;
-    object->value2 = ((Fn143058Entry *)object->entries)->value2;
-    fn_1_433E0(object);
-    lbl_8006DB30();
-    object->flags &= ~0x100;
-}
-/* fzgx:end fn_1_43058 */
-
-/* fzgx:begin fn_1_43120 */
-typedef struct Fn143120Entry {
-    u8 pad0[0x88];
-    u8 value0[8];
-    f32 x;
-    u8 pad94[0x0c];
-    f32 y;
-    u8 padA4[0x0c];
-    f32 z;
-} Fn143120Entry;
-
-typedef struct Fn143120Object {
-    u8 pad0[8];
-    Fn143120Entry *entries;
-} Fn143120Object;
-
-void fn_1_43120(Fn143120Object *object, u32 index, f32 *vector) {
-    Fn143120Entry *entry;
-    f32 delta[3];
-
-    entry = (Fn143120Entry *)((u8 *)object->entries + (index & 0xffff) * 0x18c);
-    lbl_8006DAEC();
-    delta[0] = vector[0] - entry->x;
-    delta[1] = vector[1] - entry->y;
-    delta[2] = vector[2] - entry->z;
-    lbl_8006D668(delta);
-    lbl_8006DBAC(entry->value0);
-    fn_1_449A8(delta);
-    lbl_8006DB74(entry->value0);
-    lbl_8006DB30();
-}
-/* fzgx:end fn_1_43120 */
-
-/* fzgx:begin fn_1_431B8 */
-typedef enum Fn1431B8Index {
-    FN1431B8_INVALID = -1
-} Fn1431B8Index;
-
-typedef struct Fn1431B8Object {
-    u8 pad0[4];
-    u16 flags;
-    u16 index;
-    u8 pad8[0xD8];
-    u16 value0;
-    u16 value1;
-    u16 value2;
-} Fn1431B8Object;
-
-s32 fn_1_431B8(void *base_, void *object_) {
-    Fn1431B8Object *base = (Fn1431B8Object *)base_;
-    Fn1431B8Object *object = (Fn1431B8Object *)object_;
-    Fn1431B8Object *entry;
-    s32 count;
-
-    entry = (Fn1431B8Object *)((u8 *)base + object->index * 0x18c);
-    count = 0;
-    while (!(entry->flags & 2)) {
-        if (count == 2) {
-            // The retail loop shares one exit for both termination checks.
-            goto done;
-        }
-        if (entry->index == FN1431B8_INVALID) {
-            // The retail loop shares one exit for both termination checks.
-            goto done;
-        }
-        count++;
-        if (entry->value0 != 0 || entry->value1 != 0 || entry->value2 != 0) {
-            return 1;
-        }
-        entry = (Fn1431B8Object *)((u8 *)base + entry->index * 0x18c);
-    }
-done:
-    return 0;
-}
-/* fzgx:end fn_1_431B8 */
-
-/* fzgx:begin fn_1_4322C */
 struct fn_1_4322C_Arg0 {
     u16 unk_0;
     u16 unk_2;
@@ -749,30 +13,6 @@ struct fn_1_4322C_Arg0 {
     f32 unk_10;
 };
 
-void fn_1_4322C(struct fn_1_4322C_Arg0 *arg0) {
-    const f32 *value;
-    f32 v0;
-    u16 zero;
-
-    value = &lbl_1_rodata_F50;
-    zero = 0;
-    arg0->unk_0 = zero;
-    v0 = *value;
-    arg0->unk_8 = v0;
-    arg0->unk_C = lbl_1_rodata_F54;
-    arg0->unk_10 = lbl_1_rodata_F54;
-    arg0->unk_2 = zero;
-    arg0->unk_4 = zero;
-    arg0->unk_6 = zero;
-}
-/* fzgx:end fn_1_4322C */
-
-/* fzgx:begin fn_1_43264 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/motasglist.h"
-
-extern const f64 lbl_1_rodata_F58;
 struct Fn143264Object {
     u16 flags;
     u16 start;
@@ -783,66 +23,20 @@ struct Fn143264Object {
     f32 unk10;
     u16 count;
 };
-void fn_1_43264(struct Fn143264Object *arg0, f32 arg1) {
-    f32 restart;
-    f32 start;
-    f32 end;
-    f32 step;
-    if (arg0->flags & 2) return;
-    step = arg1 * arg0->speed;
-    start = arg0->start;
-    end = arg0->end;
-    arg0->flags &= ~4;
-    if ((arg0->position += step) > end) {
-        if (arg0->flags & 1) {
-            arg0->position = end;
-            arg0->flags |= 2;
-        } else {
-            restart = arg0->restart;
-            arg0->start = restart;
-            arg0->position -= end + step - restart;
-            arg0->count++;
-            arg0->flags |= 4;
-        }
-    } else if (arg0->position < start) {
-        if (arg0->flags & 1) {
-            arg0->position = start;
-            arg0->flags |= 2;
-        } else {
-            arg0->position += end - step - start;
-            arg0->start = arg0->restart;
-            arg0->count++;
-            arg0->flags |= 4;
-        }
-    }
-}
-/* fzgx:end fn_1_43264 */
 
-/* fzgx:begin fn_1_433A4 */
-typedef struct Fn1433A4Object {
-    u16 value0;
-    u16 value1;
-    u16 value2;
-    u16 value3;
-    f32 value4;
-    f32 value5;
-    f32 value6;
-} Fn1433A4Object;
+struct fn_1_4270C_Arg1 {
+    u8 pad_0[0x2];
+    u16 unk_2;
+    u16 unk_4;
+    u16 unk_6;
+};
 
-void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src) {
-    dst->value0 = src->value0;
-    dst->value5 = src->value5;
-    dst->value6 = src->value6;
-    dst->value4 = src->value4;
-    dst->value1 = src->value1;
-    dst->value3 = src->value3;
-    dst->value2 = src->value2;
-}
-/* fzgx:end fn_1_433A4 */
-
-/* fzgx:begin fn_1_433E0 */
-#include "dolphin/hw_regs.h"
-#include "dolphin/hw_regs.h"
+struct Fn143E08Obj;
+struct Fn143E08Entry;
+struct fn_1_442D8_Arg0;
+struct fn_1_442D8_Arg1;
+struct Fn144A74Obj;
+struct Fn144A74Node;
 
 /* begin game/main_rel/motasglist_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_MOTASGLIST_TYPES_H
@@ -1079,12 +273,13 @@ struct fn_1_41850_lbl_801A6410_fn_1_433E0 {
 };
 
 extern int fn_1_41488(Sig_fn_1_41488_Fn41488Data *, const char *);
-extern void fn_1_4270C(Fn142AD0Object *object, void *arg1, u32 arg2);
+extern void fn_1_4270C(void *arg0, struct fn_1_4270C_Arg1 *arg1, u32 arg2);
 extern void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src);
 extern void fn_1_438AC(Fn142E74Object *object, Fn142E74Entry *entry, s32 arg2);
 extern void fn_1_433E0(void *object);
-extern void fn_1_4300C(Fn14300CObject *object);
-extern void fn_1_43E08(Fn143058Object *object, u8 *entry, void *arg2, void *arg3, f32 value);
+extern void fn_1_4300C(void *arg);
+extern void fn_1_43E08(struct Fn143E08Obj *object, struct Fn143E08Entry *entry, u16 frameA, u16 frameB,
+                       f32 value);
 extern void fn_8006E8DC(Fn1433E0Quat *);
 extern void fn_8006EB4C(Fn1433E0Quat *, Fn1433E0Quat *, Fn1433E0Quat *, f32);
 
@@ -1092,15 +287,741 @@ extern void fn_8006EB4C(Fn1433E0Quat *, Fn1433E0Quat *, Fn1433E0Quat *, f32);
 
 /* end game/main_rel/motasglist_types.h */
 
-extern void * fn_1_41BDC();
-extern const f32 lbl_1_rodata_F68;
-extern const f32 lbl_1_rodata_F6C;
-extern f32 lbl_8006D188(s32);
+extern void fn_1_41328(void *arg0);
+extern void fn_1_4322C(struct fn_1_4322C_Arg0 *arg0);
+extern void fn_1_43264(struct Fn143264Object *arg0, f32 arg1);
+extern s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, struct fn_1_442D8_Arg1 *arg1, u32 arg2, f32 arg3, s32 arg4);
+extern void fn_1_44A74(struct Fn144A74Obj *object, struct Fn144A74Node *entry);
+extern void fn_8006E250(void *src, void *dst);
+extern s32 fn_1_431B8(void *base_, void *object_);
+extern void mathutil_mtxA_from_quat(void *q);
+extern f32 lbl_8006D0B4(f32);
+extern void lbl_8006D784(void *);
+extern u32 strlen(const char *);
 extern void lbl_8006D758(void);
-extern void lbl_8006DD7C(void);
+extern void lbl_8006D7B0(void);
 extern void lbl_8006DFC4(void *);
 extern void lbl_8006E1B0(void *, void *);
-extern void mathutil_mtxA_from_quat(void *);
+extern void lbl_8006D5A4(void *a, void *b, void *out, f32 t);
+extern void mathutil_mtxA_rotate_x(s32);
+extern void mathutil_mtxA_rotate_y(s32);
+extern void mathutil_mtxA_rotate_z(s32);
+extern f32 *lbl_801A6D00;
+extern void lbl_8006DAEC(void);
+extern void lbl_8006DB30(void);
+extern void lbl_8006D668(void *vector);
+extern void lbl_8006DBAC(void *value);
+extern void fn_1_449A8(void *vector);
+extern void lbl_8006DB74(void *value);
+extern u32 lbl_1_bss_384CC;
+extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
+extern void fn_1_46B4(u32, void *, const char *, int);
+extern const f64 lbl_1_rodata_F40;
+extern const f32 lbl_1_rodata_F34;
+extern const f32 lbl_1_rodata_F30;
+extern const f64 lbl_1_rodata_F48;
+extern const f32 lbl_1_rodata_F38;
+extern void fn_8006E5FC(void *);
+extern const f32 lbl_1_rodata_F50;
+extern const f32 lbl_1_rodata_F54;
+extern const f64 lbl_1_rodata_F58;
+extern const f64 lbl_1_rodata_F60;
+extern const f32 lbl_1_rodata_F68;
+extern const f32 lbl_1_rodata_F6C;
+extern const f32 lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rodata_F78, lbl_1_rodata_F7C, lbl_1_rodata_F80;
+
+/* fzgx:begin fn_1_4247C */
+typedef struct Vec4247C { f32 x, y, z; } Vec4247C;
+typedef struct Object4247C {
+    u16 count, flags;
+    f32 value4;
+    u8 *entries;
+    f32 valueC, value10, value14;
+    f32 value18, value1C, value20;
+    u32 value24;
+    f32 value28, value2C, value30, value34, value38;
+    u32 value3C;
+    u8 value40[0x18];
+    u8 value58[0x18];
+} Object4247C;
+
+#pragma opt_propagation off
+static inline void fn_1_4247C_set(Vec4247C *v) {
+    v->x = lbl_1_rodata_F50;
+    v->y = lbl_1_rodata_F50;
+    v->z = lbl_1_rodata_F50;
+}
+
+void fn_1_4247C(Object4247C *object, u8 *entries, u8 *data) {
+    f32 vy;
+    f32 vz;
+    Vec4247C *v;
+    u32 offset;
+    u8 *p;
+    u32 i;
+    u32 length;
+    u32 adv;
+    u32 next;
+    u8 *quat;
+
+    object->value4 = lbl_1_rodata_F50;
+    object->count = *(u16 *)data;
+    object->entries = entries;
+    object->valueC = lbl_1_rodata_F50;
+    object->value10 = lbl_1_rodata_F50;
+    object->value14 = lbl_1_rodata_F50;
+    object->value24 = 0;
+    object->flags = 0x100;
+    object->value28 = lbl_1_rodata_F54;
+    object->value2C = lbl_1_rodata_F54;
+    object->value18 = lbl_1_rodata_F54;
+    object->value1C = lbl_1_rodata_F54;
+    object->value20 = lbl_1_rodata_F54;
+    object->value30 = lbl_1_rodata_F54;
+    object->value34 = lbl_1_rodata_F54;
+    object->value38 = lbl_1_rodata_F54;
+    fn_1_4322C((struct fn_1_4322C_Arg0 *)object->value40);
+    fn_1_4322C((struct fn_1_4322C_Arg0 *)object->value58);
+
+    p = data + 4;
+    i = 0;
+    offset = 0;
+    while (i < object->count) {
+        *(u16 *)(object->entries + offset + 6) = *(u16 *)p;
+        *(u16 *)(object->entries + offset + 4) = *(u16 *)(p + 2);
+        p += 4;
+        quat = p;
+        p += 0x10;
+        mathutil_mtxA_from_quat(quat);
+        lbl_8006DB74(object->entries + offset + 0x28);
+        quat = p;
+        mathutil_mtxA_from_quat(quat);
+        lbl_8006DB74(object->entries + offset + 0x58);
+        *(f32 *)(object->entries + offset + 8) = *(f32 *)(p + 0x10);
+        *(f32 *)(object->entries + offset + 0xc) = *(f32 *)(p + 0x14);
+        *(f32 *)(object->entries + offset + 0x10) = *(f32 *)(p + 0x18);
+        p += 0x1c;
+        v = (Vec4247C *)(object->entries + offset + 8);
+        {
+            f32 square = v->x * v->x;
+            vy = v->y;
+            square = vy * vy + square;
+            vz = v->z;
+            square = vz * vz + square;
+            *(f32 *)(object->entries + offset + 0x14) = lbl_8006D0B4(square);
+        }
+        *(Vec4247C *)(object->entries + offset + 0x18) = *(Vec4247C *)(object->entries + offset + 8);
+        *(f32 *)(object->entries + offset + 0x24) = lbl_1_rodata_F50;
+        *(u8 **)(object->entries + offset) = p;
+        *(u32 *)(object->entries + offset + 0xd0) = 0;
+        fn_1_4247C_set((Vec4247C *)(object->entries + offset + 0xb8));
+        lbl_8006D784(object->entries + offset + 0x88);
+        length = strlen((char *)p);
+        adv = length + (3 - (length & 3));
+        next = adv + 1;
+        p += next;
+        offset += 0x18c;
+        i++;
+    }
+}
+#pragma opt_propagation reset
+/* fzgx:end fn_1_4247C */
+
+/* fzgx:begin fn_1_426AC */
+typedef struct Fn1426ACObject {
+    u16 count;
+    u8 pad2[6];
+    u8 *entries;
+    u8 padC[0x30];
+    void *value;
+} Fn1426ACObject;
+
+void fn_1_426AC(Fn1426ACObject *object, void *value) {
+    u32 offset;
+    s32 i;
+
+    object->value = value;
+    i = 0;
+    offset = 0;
+    for (; i < object->count; i++) {
+        *(void **)(object->entries + 0xd0 + offset) = value;
+        offset += 0x18c;
+        value = (u8 *)value + 8;
+    }
+}
+/* fzgx:end fn_1_426AC */
+
+/* fzgx:begin fn_1_426E4 */
+typedef struct Fn1426E4Object {
+    u8 pad0[0x24];
+    void *value;
+} Fn1426E4Object;
+
+void fn_1_426E4(Fn1426E4Object *object, void *value) {
+    object->value = value;
+    fn_1_41328(value);
+}
+/* fzgx:end fn_1_426E4 */
+
+/* fzgx:begin fn_1_4270C */
+typedef struct Sig_fn_1_431B8_Fn1431B8Object {
+    u8 pad0[4];
+    u16 flags;
+    u16 index;
+    u8 pad8[0xD8];
+    u16 value0;
+    u16 value1;
+    u16 value2;
+} Sig_fn_1_431B8_Fn1431B8Object;
+typedef struct Fn14270CEntry {
+    u8 pad0[0xD4];
+    u16 counts0[6];
+    u16 counts1[6];
+    u16 counts2[6];
+    u16 cursors0[6];
+    u16 cursors1[6];
+    u16 cursors2[6];
+    u32 pointers0[6];
+    u32 pointers1[6];
+    u32 pointers2[6];
+    u8 pad164[0x28];
+} Fn14270CEntry;
+void fn_1_4270C(void *arg0, struct fn_1_4270C_Arg1 *arg1, u32 arg2) {
+    u32 v26_2;
+    u32 v2;
+    s32 v4;
+    uptr v5;
+    s32 v6;
+    u16 v7;
+    u32 v8;
+    s32 v9;
+    s32 v10;
+    u32 v11;
+    u32 v12;
+    u16 v13;
+    u32 v15;
+    s32 v16;
+    s32 v17;
+    u32 v18;
+    u32 v19;
+    u16 v20;
+    u32 v22;
+    s32 v23;
+    s32 v24;
+    u32 v26;
+    u16 v27;
+    uptr v32;
+    uptr v33;
+    v5 = *(u32 *)((((*(u32 *)((u8 *)arg0 + 36)) + (8)) + (((arg2 & 0xFFFF) << 2))));
+    *(f32 *)((u8 *)arg0 + 40) = lbl_1_rodata_F54;
+    *(f32 *)((u8 *)arg0 + 44) = lbl_1_rodata_F54;
+    *(u16 *)((u8 *)arg0 + 2) &= 778;
+    *(f32 *)((u8 *)arg0 + 48) = lbl_1_rodata_F54;
+    *(f32 *)((u8 *)arg0 + 52) = lbl_1_rodata_F54;
+    *(f32 *)((u8 *)arg0 + 56) = lbl_1_rodata_F54;
+    if (((0) != arg1)) {
+        if (*(u16 *)((u8 *)arg0 + 68) >= arg1->unk_4) {
+            *(u16 *)((u8 *)arg0 + 68) = arg1->unk_4;
+        } else {
+            *(u16 *)((u8 *)arg0 + 68) = *(u16 *)((u8 *)v5);
+        }
+        *(u16 *)((u8 *)arg0 + 66) = arg1->unk_2;
+        *(u16 *)((u8 *)arg0 + 70) = arg1->unk_6;
+        *(u16 *)((u8 *)arg0 + 84) = 0;
+    } else {
+        *(u16 *)((u8 *)arg0 + 68) = *(u16 *)((u8 *)v5);
+        *(u16 *)((u8 *)arg0 + 66) = 0;
+        *(u16 *)((u8 *)arg0 + 70) = 0;
+        *(u16 *)((u8 *)arg0 + 84) = 0;
+    }
+    *(u16 *)((u8 *)arg0 + 64) = 0;
+    *(f32 *)((u8 *)arg0 + 80) = (f32)(u32)*(u16 *)((u8 *)v5);
+    *(f32 *)((u8 *)arg0 + 76) = (f32)(u32)*(u16 *)((u8 *)arg0 + 66);
+    v2 = *(u16 *)(v5 + 2);
+    if (*(u16 *)arg0 < v2) {
+        v2 = *(u16 *)arg0;
+    }
+    v6 = 0;
+    v4 = 0;
+    v5 += 4;
+    while (v6 < v2) {
+        v7 = *(u16 *)(v5);
+        v9 = 0;
+        v10 = 0;
+        v11 = v7;
+        v5 += 4;
+        {
+    u32 fzgx_loop_v8_2766;
+for (fzgx_loop_v8_2766 = 3; ((0) != fzgx_loop_v8_2766); fzgx_loop_v8_2766--) {
+            if (((1) & v11)) {
+                v12 = v5;
+                v12 = v12 + 4;
+                v13 = *(u16 *)(v5);
+                v5 += 2;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] = v13;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers0[v10] = v12;
+                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] << 4;
+                v5 += 2;
+            } else {
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts0[v9] = 0;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers0[v10] = 0;
+            }
+            v11 = ((0x7FFF) & ((v11 >> 1)));
+            v10++;
+            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors0[v9] = 0;
+            v9++;
+        }
+    v8 = fzgx_loop_v8_2766;
+}
+        v16 = 0;
+        v17 = 0;
+        v18 = v11;
+        {
+    u32 fzgx_loop_v15_3672;
+for (fzgx_loop_v15_3672 = 3; ((0) != fzgx_loop_v15_3672); fzgx_loop_v15_3672--) {
+            if (((1) & v18)) {
+                v19 = v5 + 4;
+                v20 = *(u16 *)(v5);
+                v5 += 2;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] = v20;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers1[v16] = v19;
+                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] << 4;
+                v5 += 2;
+            } else {
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts1[v17] = 0;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers1[v16] = 0;
+            }
+            v18 = ((0x7FFF) & ((v18 >> 1)));
+            v16++;
+            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors1[v17] = 0;
+            v17++;
+        }
+    v15 = fzgx_loop_v15_3672;
+}
+        v23 = 0;
+        v24 = 0;
+        {
+    u32 fzgx_loop_v22_4540;
+for (fzgx_loop_v22_4540 = 3; fzgx_loop_v22_4540 != 0; fzgx_loop_v22_4540--) {
+            if (v18 & 1) {
+                v26 = v5 + 4;
+                v27 = *(u16 *)(v5);
+                v5 += 2;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] = v27;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers2[v23] = v26;
+                v5 += ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] << 4;
+                v5 += 2;
+            } else {
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].counts2[v24] = 0;
+                ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].pointers2[v23] = 0;
+            }
+            v18 = (v18 >> 1) & 0x7FFF;
+            v23++;
+            ((Fn14270CEntry *)*(u32 *)((u8 *)arg0 + 8))[v6].cursors2[v24] = 0;
+            v24++;
+        }
+    v22 = fzgx_loop_v22_4540;
+}
+        v4 += 396;
+        v6++;
+    }
+    v6 = 0;
+    while ((u32)v6 < *(u16 *)arg0) {
+        v26_2 = *(u32 *)((u8 *)arg0 + 8);
+        v32 = v26_2;
+        v33 = v32 + v6 * 396;
+        if ((*(u16 *)((u8 *)v33 + 4) & 1) && *(u16 *)(v33 + 236) == 0 && *(u16 *)(v33 + 238) == 0 && *(u16 *)(v33 + 240) == 0 && fn_1_431B8((Sig_fn_1_431B8_Fn1431B8Object *)v32, (Sig_fn_1_431B8_Fn1431B8Object *)v33)) {
+            *(u16 *)((u8 *)v33 + 4) |= 256;
+        }
+        v6++;
+    }
+}
+/* fzgx:end fn_1_4270C */
+
+/* fzgx:begin fn_1_42AD0 */
+typedef struct Fn1_42AD0_Vec {
+    f32 x;
+    f32 y;
+    f32 z;
+} Fn1_42AD0_Vec;
+
+typedef struct Fn1_42AD0_Key16 {
+    u16 cur[3];
+    u16 prev[3];
+} Fn1_42AD0_Key16;
+
+typedef struct Fn1_42AD0_Key32 {
+    s32 cur[3];
+    s32 prev[3];
+} Fn1_42AD0_Key32;
+
+typedef struct Fn1_42AD0_Bone {
+    u8 pad_0[0x88];
+    f32 mtx[3][4];
+    Fn1_42AD0_Vec pos;
+    Fn1_42AD0_Vec scale;
+    u8 pad_D0[0x4];
+    Fn1_42AD0_Key16 rot[3];
+    Fn1_42AD0_Key16 rot2[3];
+    Fn1_42AD0_Key32 trans[3];
+    u8 pad_164[0x10];
+    Fn1_42AD0_Vec prev_pos;
+    Fn1_42AD0_Vec prev_scale;
+} Fn1_42AD0_Bone;
+
+typedef struct Fn1_42AD0_Anim {
+    u16 unk_0;
+    u16 start;
+    u16 end;
+    u16 unk_6;
+    f32 speed;
+    f32 frame;
+    f32 unk_10;
+    u8 pad_14[0x4];
+} Fn1_42AD0_Anim;
+
+typedef struct Fn1_42AD0_Skel {
+    u16 count;
+    u16 flags;
+    u8 pad_4[0x4];
+    Fn1_42AD0_Bone *bones;
+    u8 pad_C[0x20];
+    f32 blend_frames;
+    Fn1_42AD0_Vec root;
+    u8 pad_3C[0x4];
+    Fn1_42AD0_Anim anim;
+    Fn1_42AD0_Anim prev_anim;
+} Fn1_42AD0_Skel;
+
+void fn_1_42AD0(Fn1_42AD0_Skel *skel, void *data, u32 arg2, u16 blend, u32 flags) {
+    f32 progress;
+    f32 length;
+    f32 start;
+    f32 new_length;
+    s32 i;
+    Fn1_42AD0_Bone *bone;
+    s32 keep;
+    u16 mode;
+
+    if (blend == 0 || (skel->flags & 0x100)) {
+        fn_1_4270C(skel, (struct fn_1_4270C_Arg1 *)data, arg2);
+        return;
+    }
+    start = skel->anim.start;
+    length = skel->anim.end - start;
+    progress = (skel->anim.frame - start) / length;
+    fn_1_433A4((Fn1433A4Object *)&skel->prev_anim, (Fn1433A4Object *)&skel->anim);
+    keep = flags & 2;
+    mode = flags;
+    if (keep) {
+        for (i = 0; i < skel->count; i++) {
+            bone = &skel->bones[i];
+            bone->rot[0].prev[0] = bone->rot[0].cur[0];
+            bone->rot[1].prev[0] = bone->rot[1].cur[0];
+            bone->rot[2].prev[0] = bone->rot[2].cur[0];
+            bone->trans[0].prev[0] = bone->trans[0].cur[0];
+            bone->trans[1].prev[0] = bone->trans[1].cur[0];
+            bone->trans[2].prev[0] = bone->trans[2].cur[0];
+            bone->rot2[0].prev[0] = bone->rot2[0].cur[0];
+            bone->rot2[1].prev[0] = bone->rot2[1].cur[0];
+            bone->rot2[2].prev[0] = bone->rot2[2].cur[0];
+            bone->rot[0].prev[1] = bone->rot[0].cur[1];
+            bone->rot[1].prev[1] = bone->rot[1].cur[1];
+            bone->rot[2].prev[1] = bone->rot[2].cur[1];
+            bone->trans[0].prev[1] = bone->trans[0].cur[1];
+            bone->trans[1].prev[1] = bone->trans[1].cur[1];
+            bone->trans[2].prev[1] = bone->trans[2].cur[1];
+            bone->rot2[0].prev[1] = bone->rot2[0].cur[1];
+            bone->rot2[1].prev[1] = bone->rot2[1].cur[1];
+            bone->rot2[2].prev[1] = bone->rot2[2].cur[1];
+            bone->rot[0].prev[2] = bone->rot[0].cur[2];
+            bone->rot[1].prev[2] = bone->rot[1].cur[2];
+            bone->rot[2].prev[2] = bone->rot[2].cur[2];
+            bone->trans[0].prev[2] = bone->trans[0].cur[2];
+            bone->trans[1].prev[2] = bone->trans[1].cur[2];
+            bone->trans[2].prev[2] = bone->trans[2].cur[2];
+            bone->rot2[0].prev[2] = bone->rot2[0].cur[2];
+            bone->rot2[1].prev[2] = bone->rot2[1].cur[2];
+            bone->rot2[2].prev[2] = bone->rot2[2].cur[2];
+        }
+    } else {
+        for (i = 0; i < skel->count; i++) {
+            bone = &skel->bones[i];
+            lbl_8006DBAC(bone->mtx);
+            fn_8006E5FC((u8 *)bone + 0x164);
+            bone->prev_pos = bone->pos;
+            bone->prev_scale = bone->scale;
+        }
+    }
+    fn_1_4270C(skel, (struct fn_1_4270C_Arg1 *)data, arg2);
+    new_length = (skel->anim.end - skel->anim.start);
+    if (keep) {
+        skel->flags |= 1;
+        skel->prev_anim.speed *= length / new_length;
+    }
+    if (mode & 0x20) {
+        skel->flags |= 0x400;
+    }
+    if (mode & 0x80) {
+        skel->flags |= 0x800;
+    }
+    if (mode & 0x40) {
+        skel->flags |= 0x200;
+    }
+    if (mode & 1) {
+        f32 offset = new_length * progress;
+
+        skel->anim.frame = skel->anim.start + offset;
+    }
+    if (mode & 4) {
+        skel->flags |= 0x20;
+    }
+    if (mode & 8) {
+        skel->flags |= 0x40;
+    }
+    if (mode & 0x10) {
+        skel->flags |= 0x80;
+    }
+    skel->blend_frames = blend;
+    skel->root.x = skel->bones->mtx[0][3];
+    skel->root.y = skel->bones->mtx[1][3];
+    skel->root.z = skel->bones->mtx[2][3];
+}
+/* fzgx:end fn_1_42AD0 */
+
+/* fzgx:begin fn_1_42E74 */
+void fn_1_42E74(Fn142E74Object *object) {
+    s32 i;
+    Fn142E74Entry *entry;
+
+    lbl_8006DAEC();
+    if (object->flags & 1) {
+        for (i = 0; i < object->count; i++) {
+            fn_1_438AC(object, (Fn142E74Entry *)((u8 *)object->entries + i * 0x18c), 1);
+        }
+
+        for (i = 0; i < object->count; i++) {
+            entry = (Fn142E74Entry *)((u8 *)object->entries + i * 0x18c);
+            lbl_8006DBAC((u8 *)entry + 0x88);
+            fn_8006E5FC((u8 *)entry + 0x164);
+            entry->value174 = entry->sourceB8;
+            entry->value17C = entry->sourceC0;
+            entry->value180 = entry->sourceC4;
+            entry->value188 = entry->sourceCC;
+        }
+    }
+
+    for (i = 0; i < object->count; i++) {
+        fn_1_438AC(object, (Fn142E74Entry *)((u8 *)object->entries + i * 0x18c), 0);
+    }
+    object->value0 = *(f32 *)((u8 *)object->entries + 0x94);
+    object->value1 = *(f32 *)((u8 *)object->entries + 0xa4);
+    object->value2 = *(f32 *)((u8 *)object->entries + 0xb4);
+    fn_1_433E0(object);
+    lbl_8006DB30();
+    if (!(object->flags & 0x10)) {
+        fn_1_4300C(object);
+    }
+    if (object->flags40 & 2) {
+        object->flags |= 4;
+    } else {
+        object->flags &= ~4;
+    }
+    object->flags &= ~0x100;
+}
+/* fzgx:end fn_1_42E74 */
+
+/* fzgx:begin fn_1_4300C */
+void fn_1_4300C(void *arg) {
+    Fn14300CObject *object = (Fn14300CObject *)arg;
+    fn_1_43264((struct Fn143264Object *)((u8 *)object + 0x40), object->value);
+    if (object->flags & 1) {
+        fn_1_43264((struct Fn143264Object *)((u8 *)object + 0x58), object->value);
+    }
+}
+/* fzgx:end fn_1_4300C */
+
+/* fzgx:begin fn_1_43058 */
+typedef struct Fn143058Entry {
+    u8 pad0[0x94];
+    f32 value0;
+    u8 pad98[0x0C];
+    f32 value1;
+    u8 padA8[0x0C];
+    f32 value2;
+} Fn143058Entry;
+
+void fn_1_43058(Fn143058Object *object, u16 arg2, u16 arg3, f32 value) {
+    u32 offset;
+    s32 i;
+
+    lbl_8006DAEC();
+    i = 0;
+    offset = 0;
+    for (; i < object->count; i++) {
+        fn_1_43E08((struct Fn143E08Obj *)object, (struct Fn143E08Entry *)(object->entries + offset), arg2, arg3, value);
+        offset += 0x18c;
+    }
+    object->value0 = ((Fn143058Entry *)object->entries)->value0;
+    object->value1 = ((Fn143058Entry *)object->entries)->value1;
+    object->value2 = ((Fn143058Entry *)object->entries)->value2;
+    fn_1_433E0(object);
+    lbl_8006DB30();
+    object->flags &= ~0x100;
+}
+/* fzgx:end fn_1_43058 */
+
+/* fzgx:begin fn_1_43120 */
+typedef struct Fn143120Entry {
+    u8 pad0[0x88];
+    u8 value0[8];
+    f32 x;
+    u8 pad94[0x0c];
+    f32 y;
+    u8 padA4[0x0c];
+    f32 z;
+} Fn143120Entry;
+
+typedef struct Fn143120Object {
+    u8 pad0[8];
+    Fn143120Entry *entries;
+} Fn143120Object;
+
+void fn_1_43120(Fn143120Object *object, u32 index, f32 *vector) {
+    Fn143120Entry *entry;
+    f32 delta[3];
+
+    entry = (Fn143120Entry *)((u8 *)object->entries + (index & 0xffff) * 0x18c);
+    lbl_8006DAEC();
+    delta[0] = vector[0] - entry->x;
+    delta[1] = vector[1] - entry->y;
+    delta[2] = vector[2] - entry->z;
+    lbl_8006D668(delta);
+    lbl_8006DBAC(entry->value0);
+    fn_1_449A8(delta);
+    lbl_8006DB74(entry->value0);
+    lbl_8006DB30();
+}
+/* fzgx:end fn_1_43120 */
+
+/* fzgx:begin fn_1_431B8 */
+typedef enum Fn1431B8Index {
+    FN1431B8_INVALID = -1
+} Fn1431B8Index;
+
+typedef struct Fn1431B8Object {
+    u8 pad0[4];
+    u16 flags;
+    u16 index;
+    u8 pad8[0xD8];
+    u16 value0;
+    u16 value1;
+    u16 value2;
+} Fn1431B8Object;
+
+s32 fn_1_431B8(void *base_, void *object_) {
+    Fn1431B8Object *base = (Fn1431B8Object *)base_;
+    Fn1431B8Object *object = (Fn1431B8Object *)object_;
+    Fn1431B8Object *entry;
+    s32 count;
+
+    entry = (Fn1431B8Object *)((u8 *)base + object->index * 0x18c);
+    count = 0;
+    while (!(entry->flags & 2)) {
+        if (count == 2) {
+            // The retail loop shares one exit for both termination checks.
+            goto done;
+        }
+        if (entry->index == FN1431B8_INVALID) {
+            // The retail loop shares one exit for both termination checks.
+            goto done;
+        }
+        count++;
+        if (entry->value0 != 0 || entry->value1 != 0 || entry->value2 != 0) {
+            return 1;
+        }
+        entry = (Fn1431B8Object *)((u8 *)base + entry->index * 0x18c);
+    }
+done:
+    return 0;
+}
+/* fzgx:end fn_1_431B8 */
+
+/* fzgx:begin fn_1_4322C */
+
+void fn_1_4322C(struct fn_1_4322C_Arg0 *arg0) {
+    const f32 *value;
+    f32 v0;
+    u16 zero;
+
+    value = &lbl_1_rodata_F50;
+    zero = 0;
+    arg0->unk_0 = zero;
+    v0 = *value;
+    arg0->unk_8 = v0;
+    arg0->unk_C = lbl_1_rodata_F54;
+    arg0->unk_10 = lbl_1_rodata_F54;
+    arg0->unk_2 = zero;
+    arg0->unk_4 = zero;
+    arg0->unk_6 = zero;
+}
+/* fzgx:end fn_1_4322C */
+
+/* fzgx:begin fn_1_43264 */
+void fn_1_43264(struct Fn143264Object *arg0, f32 arg1) {
+    f32 restart;
+    f32 start;
+    f32 end;
+    f32 step;
+    if (arg0->flags & 2) return;
+    step = arg1 * arg0->speed;
+    start = arg0->start;
+    end = arg0->end;
+    arg0->flags &= ~4;
+    if ((arg0->position += step) > end) {
+        if (arg0->flags & 1) {
+            arg0->position = end;
+            arg0->flags |= 2;
+        } else {
+            restart = arg0->restart;
+            arg0->start = restart;
+            arg0->position -= end + step - restart;
+            arg0->count++;
+            arg0->flags |= 4;
+        }
+    } else if (arg0->position < start) {
+        if (arg0->flags & 1) {
+            arg0->position = start;
+            arg0->flags |= 2;
+        } else {
+            arg0->position += end - step - start;
+            arg0->start = arg0->restart;
+            arg0->count++;
+            arg0->flags |= 4;
+        }
+    }
+}
+/* fzgx:end fn_1_43264 */
+
+/* fzgx:begin fn_1_433A4 */
+void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src) {
+    dst->value0 = src->value0;
+    dst->value5 = src->value5;
+    dst->value6 = src->value6;
+    dst->value4 = src->value4;
+    dst->value1 = src->value1;
+    dst->value3 = src->value3;
+    dst->value2 = src->value2;
+}
+/* fzgx:end fn_1_433A4 */
+
+/* fzgx:begin fn_1_433E0 */
+#include "dolphin/hw_regs.h"
+
+
+extern void * fn_1_41BDC();
+extern f32 lbl_8006D188(s32);
+extern void lbl_8006DD7C(void);
 extern void lbl_8006E15C(f32, f32, f32);
 
 // Matrix A lives at the start of the locked-cache window.
@@ -1276,70 +1197,7 @@ typedef struct {
 
 
 #endif  // GAME_MAIN_REL_CAR_TEST_TYPES_H
-#ifndef GAME_MAIN_REL_MOTASGLIST_TYPES_H
-#define GAME_MAIN_REL_MOTASGLIST_TYPES_H
 
-#ifndef GAME_MAIN_REL_SHARED_TYPES_H
-#define GAME_MAIN_REL_SHARED_TYPES_H
-
-#endif  // GAME_MAIN_REL_SHARED_TYPES_H
-
-typedef struct Fn142E74Pair {
-    u32 a;
-    u32 b;
-} Fn142E74Pair;
-
-typedef struct Fn142E74Entry {
-    u8 pad0[0xB8];
-    Fn142E74Pair sourceB8;
-    u32 sourceC0;
-    Fn142E74Pair sourceC4;
-    u32 sourceCC;
-    u8 padD0[0xA4];
-    Fn142E74Pair value174;
-    u32 value17C;
-    Fn142E74Pair value180;
-    u32 value188;
-} Fn142E74Entry;
-
-typedef struct Fn142E74Object {
-    u16 count;
-    u16 flags;
-    u8 pad4[4];
-    Fn142E74Entry *entries;
-    u8 padC[0x0C];
-    f32 value0;
-    f32 value1;
-    f32 value2;
-    u8 pad24[0x1C];
-    u16 flags40;
-} Fn142E74Object;
-
-extern void fn_1_438AC(Fn142E74Object *object, Fn142E74Entry *entry, s32 arg2);
-
-#endif  // GAME_MAIN_REL_MOTASGLIST_TYPES_H
-#ifndef GAME_VEC3_H
-#define GAME_VEC3_H
-
-typedef struct Vec3f {
-    f32 x, y, z;
-} Vec3f;
-
-#endif  // GAME_VEC3_H
-
-/* end game/vec3.h */
-
-extern const f32 lbl_1_rodata_F68;
-
-extern int fn_1_442D8(void *, void *, u16, f32, s32);
-extern void fn_1_44A74(void *, void *);
-extern void fn_8006E250(Vec3f *, Vec3f *);
-extern void lbl_8006D758(void);
-extern void lbl_8006D7B0(void);
-extern void lbl_8006DFC4(void *);
-extern void mathutil_mtxA_rotate_x(s32);
-extern void mathutil_mtxA_rotate_y(s32);
-extern void mathutil_mtxA_rotate_z(s32);
 
 static inline void fn_1_438AC_set_translate(Fn183D28Vec3 *v) {
     f32 x = *(volatile f32 *)&v->x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
@@ -1392,7 +1250,7 @@ void fn_1_438AC(Fn142E74Object *arg0, Fn142E74Entry *arg1, s32 arg2) {
     }
     if ((*(u16 *)((u8 *)arg1 + 4) & 1) != 0) {
         lbl_8006E1B0((Fn183D28Vec3 *)((u8 *)arg1 + 8), &loc_8);
-        fn_1_442D8(&loc_8, v5, v1 + 12, v0, arg2);
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&loc_8, (struct fn_1_442D8_Arg1 *)v5, (v1 + 12) & 0xFFFF, v0, arg2);
         if ((arg0->flags & 2) != 0) {
             if ((**(u8 **)((u8 *)arg1 + 208) & 1) != 0) loc_8.x = -loc_8.x;
             if ((**(u8 **)((u8 *)arg1 + 208) & 2) != 0) loc_8.y = -loc_8.y;
@@ -1400,7 +1258,7 @@ void fn_1_438AC(Fn142E74Object *arg0, Fn142E74Entry *arg1, s32 arg2) {
         }
     } else {
         loc_8 = *(Fn183D28Vec3 *)((u8 *)arg1 + 8);
-        fn_1_442D8(&loc_8, v5, v1 + 12, v0, arg2);
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&loc_8, (struct fn_1_442D8_Arg1 *)v5, (v1 + 12) & 0xFFFF, v0, arg2);
         if ((arg0->flags & 2) != 0) {
             if ((**(u8 **)((u8 *)arg1 + 208) & 1) != 0) loc_8.x = -loc_8.x;
             if ((**(u8 **)((u8 *)arg1 + 208) & 2) != 0) loc_8.y = -loc_8.y;
@@ -1422,9 +1280,9 @@ void fn_1_438AC(Fn142E74Object *arg0, Fn142E74Entry *arg1, s32 arg2) {
     }
     if ((*(u16 *)((u8 *)arg1 + 4) & 1) != 0) {
         lbl_8006DB74((u8 *)arg1 + 136);
-        fn_1_44A74(arg0, arg1);
+        fn_1_44A74((struct Fn144A74Obj *)arg0, (struct Fn144A74Node *)arg1);
     }
-    if (fn_1_442D8(&rot, v5, v1 + 6, v0, arg2)) {
+    if (fn_1_442D8((struct fn_1_442D8_Arg0 *)&rot, (struct fn_1_442D8_Arg1 *)v5, (v1 + 6) & 0xFFFF, v0, arg2)) {
         if ((arg0->flags & 2) != 0) {
             if ((**(u8 **)((u8 *)arg1 + 208) & 8) != 0) rot.x = -rot.x;
             if ((**(u8 **)((u8 *)arg1 + 208) & 16) != 0) rot.y = -rot.y;
@@ -1439,7 +1297,7 @@ void fn_1_438AC(Fn142E74Object *arg0, Fn142E74Entry *arg1, s32 arg2) {
     *(f32 *)((u8 *)arg1 + 184) = lbl_1_rodata_F50;
     *(f32 *)((u8 *)arg1 + 188) = lbl_1_rodata_F50;
     *(f32 *)((u8 *)arg1 + 192) = lbl_1_rodata_F50;
-    fn_1_442D8((u8 *)arg1 + 184, v5, v1, v0, arg2);
+    fn_1_442D8((struct fn_1_442D8_Arg0 *)((u8 *)arg1 + 184), (struct fn_1_442D8_Arg1 *)v5, v1 & 0xFFFF, v0, arg2);
     ((struct { u8 pad[184]; f32 x, y, z; } *)arg1)->x *= scale.x;
     *(f32 *)((u8 *)arg1 + 188) *= scale.y;
     *(f32 *)((u8 *)arg1 + 192) *= scale.z;
@@ -1456,78 +1314,54 @@ void fn_1_438AC(Fn142E74Object *arg0, Fn142E74Entry *arg1, s32 arg2) {
 #undef MTXA
 /* fzgx:end fn_1_438AC */
 
-/* fzgx:begin fn_1_43E08 noprologue */
-#include "types.h"
+/* fzgx:begin fn_1_43E08 */
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 
-extern const struct fn_1_43E08_lbl_1_rodata_F50_pool {
-    f32 unk_0;
-} lbl_1_rodata_F50;
-
-extern const struct fn_1_43E08_lbl_1_rodata_F68_pool {
-    f32 unk_0;
-} lbl_1_rodata_F68;
-
-typedef struct Vec { f32 x, y, z; } Vec;
-typedef struct Entry {
+typedef struct Fn143E08Entry {
     u8 pad0[4];
     u16 flags;
     u16 parent;
-    Vec pos;
+    Vec3 pos;
     u8 pad14[0x14];
     u8 rot28[0x30];
     u8 rot58[0x30];
     u8 mtx[0x30];
-    Vec scale;
-    Vec offsetC4;
-} Entry;
-typedef struct Obj {
+    Vec3 scale;
+    Vec3 offsetC4;
+} Fn143E08Entry;
+typedef struct Fn143E08Obj {
     u16 count;
     u16 flags;
     u8 pad4[4];
     u8 *entries;
-} Obj;
-
-extern void lbl_8006D758(void);
-extern void lbl_8006D7B0(void);
-extern void lbl_8006DBAC(void *mtx);
-extern void lbl_8006DB74(void *mtx);
-extern void lbl_8006E1B0(void *src, void *dst);
-extern void lbl_8006DFC4(void *quat);
-extern void lbl_8006D5A4(void *a, void *b, void *out, f32 t);
-extern void fn_8006E250(void *src, void *dst);
-extern int fn_1_442D8(void *out, Entry *entry, u32 channel, u32 arg3, f32 frame);
-extern void fn_1_44A74(Obj *object, Entry *entry);
-extern void mathutil_mtxA_rotate_z(s32 angle);
-extern void mathutil_mtxA_rotate_y(s32 angle);
-extern void mathutil_mtxA_rotate_x(s32 angle);
+} Fn143E08Obj;
 
 #define LC_MTX ((f32 *)LC_BASE)
 
 #pragma opt_propagation off
-void fn_1_43E08(Obj *object, Entry *entry, u16 frameA, u16 frameB, f32 value) {
+void fn_1_43E08(Fn143E08Obj *object, Fn143E08Entry *entry, u16 frameA, u16 frameB, f32 value) {
     f32 *fzgx_value;
-    Vec scale;
-    Vec rot;
-    Vec unit;
-    Vec pos;
-    Vec start;
+    Vec3 scale;
+    Vec3 rot;
+    Vec3 unit;
+    Vec3 pos;
+    Vec3 start;
     u16 parent;
 
     parent = entry->parent;
     if (parent == 0xFFFF) {
         lbl_8006D758();
-        scale.x = lbl_1_rodata_F50.unk_0;
-        scale.y = lbl_1_rodata_F50.unk_0;
-        scale.z = lbl_1_rodata_F50.unk_0;
+        scale.x = lbl_1_rodata_F50;
+        scale.y = lbl_1_rodata_F50;
+        scale.z = lbl_1_rodata_F50;
     } else if (entry->flags & 4) {
         lbl_8006D7B0();
-        scale.x = lbl_1_rodata_F50.unk_0;
-        scale.y = lbl_1_rodata_F50.unk_0;
-        scale.z = lbl_1_rodata_F50.unk_0;
+        scale.x = lbl_1_rodata_F50;
+        scale.y = lbl_1_rodata_F50;
+        scale.z = lbl_1_rodata_F50;
     } else {
-        Entry *parentEntry = (Entry *)(object->entries + parent * 0x18C);
+        Fn143E08Entry *parentEntry = (Fn143E08Entry *)(object->entries + parent * 0x18C);
         lbl_8006DBAC(parentEntry->mtx);
         scale = parentEntry->scale;
     }
@@ -1535,14 +1369,14 @@ void fn_1_43E08(Obj *object, Entry *entry, u16 frameA, u16 frameB, f32 value) {
     if (entry->flags & 1) {
         lbl_8006E1B0(&entry->pos, &pos);
         start = pos;
-        fn_1_442D8(&start, entry, 12, 0, frameA);
-        fn_1_442D8(&pos, entry, 12, 0, frameB);
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&start, (struct fn_1_442D8_Arg1 *)entry, 12, frameA, 0);
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&pos, (struct fn_1_442D8_Arg1 *)entry, 12, frameB, 0);
         lbl_8006D5A4(&start, &pos, &pos, value);
     } else {
         pos = entry->pos;
         start = pos;
-        fn_1_442D8(&start, entry, 12, 0, frameA);
-        fn_1_442D8(&pos, entry, 12, 0, frameB);
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&start, (struct fn_1_442D8_Arg1 *)entry, 12, frameA, 0);
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&pos, (struct fn_1_442D8_Arg1 *)entry, 12, frameB, 0);
         lbl_8006D5A4(&start, &pos, &pos, value);
         lbl_8006E1B0(&pos, &pos);
     }
@@ -1560,40 +1394,40 @@ void fn_1_43E08(Obj *object, Entry *entry, u16 frameA, u16 frameB, f32 value) {
     psvec_set(&entry->offsetC4, LC_MTX[11], LC_MTX[7], LC_MTX[3]);
 
     lbl_8006DFC4(entry->rot28);
-    if (fn_1_442D8(&rot, entry, 6, 0, frameB)) {
-        fn_1_442D8(&start, entry, 6, 0, frameA);
+    if (fn_1_442D8((struct fn_1_442D8_Arg0 *)&rot, (struct fn_1_442D8_Arg1 *)entry, 6, frameB, 0)) {
+        fn_1_442D8((struct fn_1_442D8_Arg0 *)&start, (struct fn_1_442D8_Arg1 *)entry, 6, frameA, 0);
         lbl_8006D5A4(&start, &rot, &rot, value);
         if (object->flags & 2) {
             rot.x = -rot.x;
             rot.y = -rot.y;
         }
-        mathutil_mtxA_rotate_z((lbl_1_rodata_F68.unk_0 * rot.z));
-        mathutil_mtxA_rotate_y((lbl_1_rodata_F68.unk_0 * rot.y));
-        mathutil_mtxA_rotate_x((lbl_1_rodata_F68.unk_0 * rot.x));
+        mathutil_mtxA_rotate_z((lbl_1_rodata_F68 * rot.z));
+        mathutil_mtxA_rotate_y((lbl_1_rodata_F68 * rot.y));
+        mathutil_mtxA_rotate_x((lbl_1_rodata_F68 * rot.x));
     } else {
         lbl_8006DFC4(entry->rot58);
     }
 
     fzgx_value = &unit.x;
-    *fzgx_value = lbl_1_rodata_F50.unk_0;
-    unit.y = lbl_1_rodata_F50.unk_0;
-    unit.z = lbl_1_rodata_F50.unk_0;
-    entry->scale.x = lbl_1_rodata_F50.unk_0;
-    entry->scale.y = lbl_1_rodata_F50.unk_0;
-    entry->scale.z = lbl_1_rodata_F50.unk_0;
-    fn_1_442D8(&unit, entry, 0, 0, frameA);
-    fn_1_442D8(&entry->scale, entry, 0, 0, frameB);
+    *fzgx_value = lbl_1_rodata_F50;
+    unit.y = lbl_1_rodata_F50;
+    unit.z = lbl_1_rodata_F50;
+    entry->scale.x = lbl_1_rodata_F50;
+    entry->scale.y = lbl_1_rodata_F50;
+    entry->scale.z = lbl_1_rodata_F50;
+    fn_1_442D8((struct fn_1_442D8_Arg0 *)&unit, (struct fn_1_442D8_Arg1 *)entry, 0, frameA, 0);
+    fn_1_442D8((struct fn_1_442D8_Arg0 *)(&entry->scale), (struct fn_1_442D8_Arg1 *)entry, 0, frameB, 0);
     lbl_8006D5A4(&unit, &entry->scale, &entry->scale, value);
     entry->scale.x *= scale.x;
     entry->scale.y *= scale.y;
     entry->scale.z *= scale.z;
 
     if (entry->flags & 1) {
-        fn_1_44A74(object, entry);
+        fn_1_44A74((struct Fn144A74Obj *)object, (struct Fn144A74Node *)entry);
     } else {
         lbl_8006DB74(entry->mtx);
         if (entry->parent != 0xFFFF) {
-            lbl_8006DBAC(((Entry *)(object->entries + entry->parent * 0x18C))->mtx);
+            lbl_8006DBAC(((Fn143E08Entry *)(object->entries + entry->parent * 0x18C))->mtx);
             fn_8006E250(&entry->offsetC4, &entry->offsetC4);
         }
     }
@@ -1612,8 +1446,6 @@ typedef struct fn_1_442D8_Key {
 } fn_1_442D8_Key;
 struct fn_1_442D8_Arg0 { f32 unk_0, unk_4, unk_8; };
 struct fn_1_442D8_Arg1 { u8 pad_0[0xD4]; u16 unk_D4[36]; fn_1_442D8_Key *unk_11C[1]; };
-extern const f32 lbl_1_rodata_F50, lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rodata_F78, lbl_1_rodata_F7C;
-extern const f64 lbl_1_rodata_F58, lbl_1_rodata_F60;
 
 /* Evaluate a keyframe track: linear (mode 1) or Hermite (mode 0) between the bracketing keys. */
 #define EVAL_TRACK(idx, dst)                                                                        \
@@ -1667,7 +1499,7 @@ extern const f64 lbl_1_rodata_F58, lbl_1_rodata_F60;
         }                                                                                           \
     }
 
-s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, struct fn_1_442D8_Arg1 *arg1, u32 arg2, f32 arg3) {
+s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, struct fn_1_442D8_Arg1 *arg1, u32 arg2, f32 arg3, s32 arg4) {
     s32 result = 0;
 
     EVAL_TRACK((u16)arg2, arg0->unk_0)
@@ -1678,15 +1510,6 @@ s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, struct fn_1_442D8_Arg1 *arg1, u32 a
 /* fzgx:end fn_1_442D8 */
 
 /* fzgx:begin fn_1_44884 */
-extern void lbl_8006D668(void *vector);
-extern f32 *lbl_801A6D00;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 static inline Vec3 *fn_1_44884_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
     f32 ax;
     f32 ay;
@@ -1746,9 +1569,6 @@ void fn_1_44884(Vec3 *dir) {
 #include "psvec.h"
 
 extern void fn_8006E978(void *out, void *a, void *b);
-extern void mathutil_mtxA_from_quat(void *q);
-extern void lbl_8006DFC4(void *mtx);
-extern f32 *lbl_801A6D00;
 
 typedef struct {
     f32 x;
@@ -1804,16 +1624,7 @@ void fn_1_449A8(void *vector) {
 /* fzgx:begin fn_1_44A74 */
 #include "dolphin/hw_regs.h"
 
-extern void lbl_8006D668(void *vector);
-extern void lbl_8006DBAC(void *value);
-extern void lbl_8006DB74(void *value);
-extern void lbl_8006D7B0(void);
-extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006E1F0(void *, f32, f32, f32);
-extern f32 *lbl_801A6D00;
-extern const f32 lbl_1_rodata_F54;
-extern const f32 lbl_1_rodata_F74;
-extern const f32 lbl_1_rodata_F80;
 
 typedef struct {
     f32 x;
@@ -1822,7 +1633,7 @@ typedef struct {
 } fn_1_44A74_Vec3;
 
 /* one 0x18C-byte entry of the object's table at +0x8 */
-typedef struct Node {
+typedef struct Fn144A74Node {
     u8 pad_0[4];
     u16 unk_4;
     u16 unk_6;
@@ -1831,12 +1642,12 @@ typedef struct Node {
     u8 pad_18[0x70];
     f32 unk_88[3][4];
     u8 pad_B8[0x18C - 0xB8];
-} Node;
+} Fn144A74Node;
 
-typedef struct {
+typedef struct Fn144A74Obj {
     u8 pad_0[8];
-    Node *unk_8;
-} Obj;
+    Fn144A74Node *unk_8;
+} Fn144A74Obj;
 
 #define LC_MTX ((f32 *)LC_BASE)
 
@@ -1908,18 +1719,18 @@ static inline void set_translate(fn_1_44A74_Vec3 *v) {
 #pragma opt_propagation off
 /* retail translates mtxA in place (each fmadds result in its LC column register) */
 #pragma opt_lifetimes off
-void fn_1_44A74(Obj *object, Node *entry) {
+void fn_1_44A74(Fn144A74Obj *object, Fn144A74Node *entry) {
     f32 tz;
     f32 ty;
     f32 tx;
-    Node *chain[3];
+    Fn144A74Node *chain[3];
     fn_1_44A74_Vec3 v;
     fn_1_44A74_Vec3 w;
     fn_1_44A74_Vec3 p;
     fn_1_44A74_Vec3 *pp = &p;
-    Node *nodes;
-    Node *node;
-    Node *root;
+    Fn144A74Node *nodes;
+    Fn144A74Node *node;
+    Fn144A74Node *root;
     s32 n;
     f32 len;
     f32 a;
