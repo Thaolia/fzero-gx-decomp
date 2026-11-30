@@ -115,6 +115,11 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `0d5b389` | `(T *)(u32)x` with `x` already `uptr`: 78 casts |
 | `749bc4d`, `cd44db2`, `5032893` | one prototype per function where a TU's blocks disagreed (`fn_80006354`, `fn_12_F70`, `fn_12_2D58C`, `fn_1_8F198`, `fn_1_55A84`...) |
 | `29f94a5`, `7cd31b3`, `c0a46bc` | port requests M-001 (`CARDGetResultCode` is `s32`), M-003 (CARD calls through `card.h`), M-004 (`fzgx_va_start`) |
+| `4e2c527`, `02a6d03` | M-005: every game call has a declaration (symbol order only, accepted) |
+| `9e48988`, `c6699e6` | `archive.c`, `mpv_dec.c`: pointers and function pointers read with their types; `fn_1_435C` takes `uptr` |
+| `2319296`, `5f44294`, `aebfe93` | M-009 (`dolphin/vi.h`), M-007 (thread prototypes in `OSThread.h`), M-006 (`OSArena.h`) |
+| `7415447`, `951caed`, `07d8491` | M-010: every GX FIFO write goes through `GX_WRITE_*` (`dolphin/gx_wgpipe.h`) |
+| `bda6ce4` | M-008: REL entry points through `FZGX_MODULE_ENTRY` (`rel_module.h`) |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
 4,102 casts, down from 4,538 at `f7b3333`, 6,474 before `ptrbases.py`):
@@ -141,6 +146,25 @@ Where the integer that gets cast to a pointer comes from, after these commits (`
 - Static initialisers that store addresses in `u32` words (port request M-002, 21 sites) are almost
   all raw data blobs (`fzgx_pool_*`, retail words mixing text and addresses). Retyping their
   elements would change their LP64 layout: they wait for typed data (R2).
+
+## Platform hooks the port implements
+
+Outside `__MWERKS__` these are declarations only; under MWCC each macro keeps retail's code.
+
+| Hook | Header | Replaces |
+|---|---|---|
+| `fzgx_platform_get_time_base()` | `ppc_ops.h` | `mftbu`/`mftb` |
+| `fzgx_platform_get_gqr(n)`, `fzgx_platform_set_gqr(n, v)` | `gqr.h` | GQR special registers |
+| `fzgx_platform_gx_write_u8/u16/u32/f32(v)` | `dolphin/gx_wgpipe.h` | stores to the write-gather port: `GX_WRITE_U8/U16/U32/F32/S8/S32`, `GX_WRITE_RAS_REG`, `GX_WRITE_XF_REG_HDR`, `psvec_fifo.h` when its destination is `GXWGFifo` |
+| `fzgx_platform_module_entry(image, which)` | `rel_module.h` | a module's `_prolog`/`_epilog`/`_unresolved` read from its image (`FZGX_MODULE_ENTRY`) |
+
+Files that still write the FIFO through a literal address (`(volatile f32 *)0xCC008000`, the
+census's `GX_FIFO_F32` constants) are R4 work: they do not go through `GXWGFifo` yet.
+
+`fn_1_12D404` (`archive.c`) passes a thread priority to `fn_1_3F8C` from a `void *` parameter and
+its table to `fn_1_435C` through `void *` prototypes: every spelling that converts either value
+(a cast, an integer parameter or local) changes MWCC's register numbering there, so those two
+calls stay flagged.
 
 ## Implicit declarations and the symbol table
 
