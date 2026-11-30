@@ -768,8 +768,7 @@ void fn_1_A04AC(void) {
 }
 /* fzgx:end fn_1_A04AC */
 
-/* fzgx:begin fn_1_A04C4 noprologue */
-#include "types.h"
+/* fzgx:begin fn_1_A04C4 */
 
 struct fn_1_A04C4_lbl_1_bss_6EA98 {
     u8 pad_0[0xD];
@@ -791,30 +790,6 @@ struct fn_1_A04C4_lbl_1_bss_6EA98 {
     uptr unk_38;
 };
 
-extern f32 lbl_1_rodata_42E0;
-extern struct fn_1_A04C4_lbl_1_bss_6EA98 lbl_1_bss_6EA98;
-extern u32 OSGetSoundMode(void);
-extern u32 fn_1_44A4(void);
-extern u32 fn_1_A2E24(u32, u32, u32);
-extern u32 fn_80008BEC(u32, u32, u32);
-extern u32 fn_80022014(u32);
-extern u32 fn_80025D50(u32, u32);
-extern u32 fn_8004B7D4(u32);
-extern u32 fn_8004BBA4(u32, u32);
-extern u32 ADXT_Stop(u32);
-extern u32 fn_8004CAC8(u32);
-extern u32 fn_8004CD70(u32, u32, u32);
-extern u32 fn_8004E59C(u32);
-extern u32 fn_8004EC34(u32);
-extern u32 fn_80065890(void);
-extern u32 fn_8006589C(u32);
-extern u32 fn_800658A8(u32);
-extern void fn_1_9FE74(void);
-extern void fn_1_9FEE8(void);
-extern void fn_1_9FF50(void);
-extern void fn_1_9FF54(void);
-extern void fn_1_9FF58(void);
-extern void fn_1_A04AC(void);
 
 void fn_1_A04C4(void) {
     struct fn_1_A04C4_lbl_1_bss_6EA98 *p_lbl_1_bss_6EA98;
@@ -822,12 +797,12 @@ void fn_1_A04C4(void) {
     uptr v2;
     uptr v3;
     u32 v4;
-    u32 t1, t2, t15, t16, t17, t18, t19, t20;
+    u32 t15, t16, t17;
     p_lbl_1_bss_6EA98 = (struct fn_1_A04C4_lbl_1_bss_6EA98 *)&lbl_1_bss_6EA98;
     p_lbl_1_bss_6EA98->unk_E = 0;
     fn_80025D50((uptr)fn_1_9FE74, (uptr)fn_1_9FEE8);
-    t1 = fn_80022014((uptr)fn_1_9FF58);
-    t2 = fn_8004EC34(0);
+    fn_80022014((uptr)fn_1_9FF58);
+    fn_8004EC34(0);
     fn_8004E59C(0);
     fn_8004BBA4((uptr)fn_1_9FF50, 0);
     p_lbl_1_bss_6EA98->unk_1C = 0;
@@ -836,16 +811,16 @@ void fn_1_A04C4(void) {
     p_lbl_1_bss_6EA98->unk_28 = lbl_1_rodata_42E0;
     p_lbl_1_bss_6EA98->unk_2C = 255;
     p_lbl_1_bss_6EA98->unk_2D = 0;
-    fn_80008BEC(p_lbl_1_bss_6EA98->unk_30, 0, (0x30000 + -32768));
+    fn_80008BEC((void *)p_lbl_1_bss_6EA98->unk_30, 0, (0x30000 + -32768));
     fn_800658A8((uptr)fn_1_A04AC);
     fn_8006589C((uptr)fn_1_9FF54);
     fn_1_44A4();
     fn_80065890();
-    ADXT_Stop(*(u32 *)(p_lbl_1_bss_6EA98->unk_38));
-    fn_8004CAC8(*(u32 *)(p_lbl_1_bss_6EA98->unk_38));
-    ADXT_Stop(*(u32 *)(p_lbl_1_bss_6EA98->unk_38 + 4));
-    fn_8004CAC8(*(u32 *)(p_lbl_1_bss_6EA98->unk_38 + 4));
-    fn_80008BEC(p_lbl_1_bss_6EA98->unk_38, 0, (0x90000 + 29856));
+    ADXT_Stop(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38));
+    fn_8004CAC8(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38));
+    ADXT_Stop(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38 + 4));
+    fn_8004CAC8(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38 + 4));
+    fn_80008BEC((void *)p_lbl_1_bss_6EA98->unk_38, 0, (0x90000 + 29856));
     t15 = fn_8004CD70(2, (p_lbl_1_bss_6EA98->unk_38 + 16), (0x50000 - 23992));
     v1 = p_lbl_1_bss_6EA98->unk_38;
     *(u32 *)((u8 *)v1 + 0) = t15;
@@ -859,15 +834,12 @@ void fn_1_A04C4(void) {
     v4 = t17;
     if (t17 == 0) {
     v4 = 0;
-    t18 = fn_1_A2E24(v4, (0xA0000000 + 2304), 0);
-    v4 = t18;
+    fn_1_A2E24(v4, (0xA0000000 + 2304), 0);
     v4 = 1;
-    t19 = fn_8004B7D4(v4);
-    v4 = t19;
+    fn_8004B7D4(v4);
     } else {
     v4 = 0;
-    t20 = fn_1_A2E24(v4, (0xA0000000 + 2048), 0);
-    v4 = t20;
+    fn_1_A2E24(v4, (0xA0000000 + 2048), 0);
     }
     p_lbl_1_bss_6EA98->unk_18 = 1;
     p_lbl_1_bss_6EA98->unk_D = 0;
@@ -3711,13 +3683,7 @@ void fn_1_A31E4(void) {
 }
 /* fzgx:end fn_1_A31E4 */
 
-/* fzgx:begin fn_1_A33F0 noprologue */
-#include "types.h"
-
-typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-} CounterEntry;
+/* fzgx:begin fn_1_A33F0 */
 
 typedef struct {
     u8 unk_0[0x740];
@@ -3727,19 +3693,13 @@ typedef struct {
     u8 unk_748[4];
     u8 unk_74C[0xA4];
     CounterEntry unk_7F0[0x800];
-} SoundState;
+} fn_1_A33F0_SoundState;
 
-extern SoundState lbl_1_bss_6EA98;
-extern s32 fn_1_3F864(void);
-extern void fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_80067898(u32 arg0);
-extern const f32 lbl_1_rodata_4544;
-extern const f32 lbl_1_rodata_4548;
 
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 4 disassembly lines (sound/fn_1_A33F0.c) */
 #pragma opt_propagation off
 void fn_1_A33F0(s32 arg0, f32 arg1) {
-    SoundState *st = (SoundState *)&lbl_1_bss_6EA98;
+    fn_1_A33F0_SoundState *st = (fn_1_A33F0_SoundState *)&lbl_1_bss_6EA98;
     u8 *row;
     u8 *entry;
     u8 *counter_entry;
@@ -3945,13 +3905,7 @@ void fn_1_A3654(void *player, u32 id) {
 }
 /* fzgx:end fn_1_A3654 */
 
-/* fzgx:begin fn_1_A3A1C noprologue */
-#include "types.h"
-
-typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-} CounterEntry;
+/* fzgx:begin fn_1_A3A1C */
 
 typedef struct {
     u8 unk_0[0x740];
@@ -3963,18 +3917,12 @@ typedef struct {
     s8 unk_82C;
     u8 pad_82D[0xA3];
     CounterEntry unk_8D0[0x100]; /* per-sound {busy count, idle count} */
-} SoundState;
+} fn_1_A3A1C_SoundState;
 
-extern SoundState lbl_1_bss_6EA98;
-extern u32 fn_1_864E8(s32 arg0);
-extern f32 fn_1_8652C(s32 arg0);
-extern const f32 lbl_1_rodata_454C;
-extern void fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_80067898(u32 arg0);
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 38 disassembly lines (sound/fn_1_A3A1C.c) */
 #pragma opt_propagation off /* as the other sound.c blocks */
 void fn_1_A3A1C(void) {
-    SoundState *st = (SoundState *)&lbl_1_bss_6EA98;
+    fn_1_A3A1C_SoundState *st = (fn_1_A3A1C_SoundState *)&lbl_1_bss_6EA98;
     u8 *row;
     s8 i;
     s32 id;
@@ -3990,7 +3938,7 @@ void fn_1_A3A1C(void) {
     while (i < *(s8 *)((u8 *)st + 0x82C)) {
         id = row[1];
         flags = fn_1_864E8(id);
-        if ((flags & 0x10) && fn_1_8652C(id) > lbl_1_rodata_454C) {
+        if ((flags & 0x10) && fn_1_8652C((void *)id) > lbl_1_rodata_454C) {
             volume = row[2];
             if (volume != 0) {
                 off = id * 2;
@@ -4941,10 +4889,9 @@ void fn_1_A5470(s32 value) {
 }
 /* fzgx:end fn_1_A5470 */
 
-/* fzgx:begin fn_1_A54FC noprologue */
-#include "types.h"
+/* fzgx:begin fn_1_A54FC */
 
-typedef struct SoundData {
+typedef struct fn_1_A54FC_SoundData {
     u8 pad_000[0x740];
     u8 unk_740;
     u8 pad_741[3];
@@ -4953,28 +4900,26 @@ typedef struct SoundData {
     u32 unk_7a4;
     u8 pad_7a8[0xd8];
     s16 unk_880;
-} SoundData;
+} fn_1_A54FC_SoundData;
 
-extern SoundData lbl_1_bss_6EA98;
-extern void fn_80067898(u32 value);
 
 void fn_1_A54FC(void) {
     u32 flags;
 
-    if ((lbl_1_bss_6EA98.unk_7a4 & 1) == 0 ||
-        lbl_1_bss_6EA98.unk_740 != 0) {
+    if (((*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_7a4 & 1) == 0 ||
+        (*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_740 != 0) {
         return;
     }
 
-    lbl_1_bss_6EA98.unk_880++;
-    if (lbl_1_bss_6EA98.unk_880 == 0x78) {
-        if (lbl_1_bss_6EA98.unk_740 == 0 &&
-            lbl_1_bss_6EA98.unk_744 <= 0x2d) {
+    (*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_880++;
+    if ((*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_880 == 0x78) {
+        if ((*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_740 == 0 &&
+            (*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_744 <= 0x2d) {
             fn_80067898(0xA9065100);
         }
-        flags = lbl_1_bss_6EA98.unk_7a4;
-        lbl_1_bss_6EA98.unk_880 = 0;
-        lbl_1_bss_6EA98.unk_7a4 = flags & ~1;
+        flags = (*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_7a4;
+        (*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_880 = 0;
+        (*(fn_1_A54FC_SoundData *)&lbl_1_bss_6EA98).unk_7a4 = flags & ~1;
     }
 }
 /* fzgx:end fn_1_A54FC */

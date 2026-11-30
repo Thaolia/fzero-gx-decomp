@@ -329,7 +329,6 @@ extern u32 fn_1_45D0(void *arg0, void *arg1, u32 *arg2, int arg3);
 extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
 extern void fn_80065D70(int);
 
-extern u32 lbl_1_bss_6EA98;
 extern s32 fn_1_3F864(void);
 extern u32 fn_1_864E8(s32 arg0);
 extern void fn_80067898(u32 arg0);

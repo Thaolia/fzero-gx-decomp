@@ -660,7 +660,7 @@ typedef struct {
 extern Obj_1_bss_4B9CC lbl_1_bss_4B9CC;
 
 // lbl_1_bss_6EA98: .bss size 0x4, referenced by 33 functions, shape {'object': 584}
-extern u32 lbl_1_bss_6EA98;
+extern u8 lbl_1_bss_6EA98[0x8D0];
 
 // lbl_1_bss_716C0: .bss size 0x1, referenced by 32 functions, shape {'object': 780}
 extern u8 lbl_1_bss_716C0;

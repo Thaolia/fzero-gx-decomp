@@ -130,5 +130,8 @@
  },
  "lbl_1_bss_84420": {
   "type": "uptr"
+ },
+ "lbl_1_bss_6EA98": {
+  "type": "u8[0x8D0]"
  }
 }
