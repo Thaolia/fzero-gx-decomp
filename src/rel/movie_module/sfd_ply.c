@@ -322,7 +322,7 @@ extern u32 lbl_12_bss_7C64[137];
 extern void fn_12_248D4(void *);
 extern void fn_12_22888(u8 *module);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
-extern s32 fn_12_2BAE0(void *arg0, s32 arg1);
+extern sptr fn_12_2BAE0(void *arg0, s32 arg1);
 extern void fn_12_21D40(void *base, int index, int value);
 extern u32 fn_12_2D73C(u8 *base, int index);
 extern int fn_12_2F1D0(void *, int);
@@ -680,7 +680,7 @@ s32 fn_12_22954(s32, s32, void *);                  /* extern */
 s32 fn_12_2EE7C(s32, s32);                      /* extern */
 s32 fn_12_2F63C(sptr, s32, void *, s32);         /* extern */
 
-s32 fn_12_2BAE0(void *arg0, s32 arg1) {
+sptr fn_12_2BAE0(void *arg0, s32 arg1) {
     sptr temp_r31;
     s32 var_r28;
     struct Sig_fn_12_2FE30_fn_12_2FE30_Arg0 *var_r27;

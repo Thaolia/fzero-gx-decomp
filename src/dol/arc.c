@@ -231,7 +231,7 @@ void *fn_8006A998(ARCFileInfo *arg0) {
     return (u8 *)arg0->handle->archiveStartAddr + arg0->startOffset;
 }
 
-u32 fn_8006A9AC(ARCFileInfo *data) {
+uptr fn_8006A9AC(ARCFileInfo *data) {
     return data->length;
 }
 

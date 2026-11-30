@@ -373,7 +373,7 @@ extern u32 lbl_1_bss_6D1A8[3];
 extern u32 fn_80036104(void);
 extern u16 GXGetTexObjHeight(u32 arg0);
 extern u16 GXGetTexObjWidth(u32 arg0);
-extern u32 fn_800360D8(u32 arg0);
+extern uptr fn_800360D8(u32 arg0);
 extern const f32 lbl_1_rodata_323C;
 extern void fn_80072558(void);
 extern u32 lbl_8006DCA4(void);

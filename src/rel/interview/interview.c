@@ -626,7 +626,7 @@ extern void fn_1_50A90(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern void fn_1_49614(void);
 extern void fn_17_2D5C(u32, u32);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern u32 fn_17_72C0(u32);
+extern uptr fn_17_72C0(u32);
 extern void fn_1_154FC0(void);
 extern void fn_1_154FA8(void);
 extern void camera_disable_flags(void);
@@ -142977,7 +142977,7 @@ typedef struct {
 } Entry_72C0;
 
 
-u32 fn_17_72C0(u32 arg0) {
+uptr fn_17_72C0(u32 arg0) {
     u8 *base = (u8 *)&lbl_17_data_0 + 0x60000;
     char buf[128];
     Entry_72C0 *q;

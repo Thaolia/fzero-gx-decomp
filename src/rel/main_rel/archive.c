@@ -259,7 +259,7 @@ extern void OSPanic(char *arg0, s32 arg1, ...);
 extern u32 fn_1_12A350(char *name, u32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
 extern sptr fn_8006A998(void *arg0);
-extern u32 fn_8006A9AC(void *arg0);
+extern uptr fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3);
 extern s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, fn_1_12BB18_Data *data, fn_1_12BB18_State *states, s32 force);

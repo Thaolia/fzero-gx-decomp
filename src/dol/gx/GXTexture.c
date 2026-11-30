@@ -299,7 +299,7 @@ void fn_80036070(const Fn80036070Data *data, u32 *out_scaled, u16 *out_width, u1
     *out_enabled = (u8)(!((data->enabled & 1u) - 1u));
 }
 
-u32 fn_800360D8(struct fn_800360D8_Arg0 *arg0) {
+uptr fn_800360D8(struct fn_800360D8_Arg0 *arg0) {
     return ((arg0->unk_C & 0x1FFFFF) << 5);
 }
 

@@ -15,6 +15,7 @@ change. Run from the decomp root with the system python3:
 Then verify with tools/portable/mwcc_objs.py (docs/PORTABLE_TYPES.md).
 """
 import collections
+import re
 import sys
 
 import clang.cindex as ci
@@ -40,10 +41,14 @@ def editable(r):
     return r is not None and (r.startswith("src/") or (r.startswith("include/") and not generated_header(r)))
 
 
-def macro_line(r, line, cache={}):
+def line_text(r, line, cache={}):
     if r not in cache:
         cache[r] = (ROOT / r).read_bytes().split(b"\n")
-    text = cache[r][line - 1]
+    return cache[r][line - 1]
+
+
+def macro_line(r, line):
+    text = line_text(r, line)
     return text.lstrip().startswith(b"#") or text.rstrip().endswith(b"\\")
 
 
@@ -64,6 +69,11 @@ def return_token(tu, fn):
         return None, "spelled:" + " ".join(t.spelling for t in head)
     if words[0].spelling not in REPL:
         return None, "spelled:" + words[0].spelling
+    # clang does not count a leading CodeWarrior `asm` in the declaration's extent: read the line
+    tok = words[0].location
+    r = rel(tok.file.name) if tok.file else None
+    if r is not None and re.search(rb"\basm\b", line_text(r, tok.line)[:tok.column - 1]):
+        return None, "asm"
     return words[0], None
 
 
