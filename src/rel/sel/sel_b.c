@@ -2050,12 +2050,6 @@ typedef struct {
     u32 f4C;
 } Obj;
 /* fn_10_1E9CC */
-typedef struct {
-    u32 f0; uptr f4; u8 pad8[8]; u32 f10; uptr f14; uptr f18; u32 f1C;
-    u32 f20; u32 f24; u32 f28; u8 pad2C[0xC]; uptr f38; uptr f3C;
-    u32 f40; u8 pad44[8]; u32 f4C;
-} Sig_fn_10_1E6F4_Obj;
-/* fn_10_1E9CC */
 struct fn_10_1E9CC_Copy88 { u32 a[22]; };
 /* fn_10_1E9CC */
 typedef struct { u8 r, g, b, a; } fn_10_1E9CC_Color;
@@ -10235,10 +10229,10 @@ void fn_10_1E9CC(s32 arg0, u32 arg1, s32 arg2, f32 arg3) {
  f32 v1,v4,v20,v22,v17,v18;
  f32 h, w;
  struct fn_10_1E9CC_Copy88 loc_5C;
- struct LocalObj { u32 a[20]; } storage;
- struct LocalObj *pObj = &storage;
+ union LocalObj { u32 a[20]; Obj obj; } storage;
+ union LocalObj *pObj = &storage;
 #define loc_C (*pObj)
- if (!fn_10_1E6F4(arg0, (Obj *)((Sig_fn_10_1E6F4_Obj *)&loc_C))) return;
+ if (!fn_10_1E6F4(arg0, &loc_C.obj)) return;
  if ((s32)arg2 != 0) {
    if ((s32)loc_C.a[0] == 2) {
      v2=(s32)(640.0f*(f32)(s32)(10-arg1)/10.0f);
@@ -10262,7 +10256,7 @@ void fn_10_1E9CC(s32 arg0, u32 arg1, s32 arg2, f32 arg3) {
  ((u8 *)&loc_5C)[56]=40; ((u8 *)&loc_5C)[57]=80; ((u8 *)&loc_5C)[58]=80;
  loc_5C.a[12]=6;
  fn_1_4F734((FontDrawPacket *)&loc_5C);
- if (loc_C.a[1]) {
+ if (loc_C.obj.f4) {
  fn_1_49410(); fn_1_496FC(v4,90.0f);
  fn_1_495C8((void *)1); fn_1_495B0(0x80000000);
  fn_1_49590(0.5f);
@@ -10274,7 +10268,7 @@ void fn_10_1E9CC(s32 arg0, u32 arg1, s32 arg2, f32 arg3) {
  fn_1_49514( (u32 *)(fn_10_1E9CC_Color *)(&loc_8));
  }
  fn_1_49738((void *)fn_1_5233C);
- fn_1_49748(1.0f); fn_1_4A0D8((const char *)loc_C.a[1]);
+ fn_1_49748(1.0f); fn_1_4A0D8((const char *)loc_C.obj.f4);
  }
  loc_C.a[2]=v2; loc_C.a[3]=121; loc_C.a[4]=104; loc_C.a[8]=176;
  loc_C.a[11]=v2; loc_C.a[12]=232; loc_C.a[13]=80; loc_C.a[17]=286;

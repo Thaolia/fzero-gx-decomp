@@ -354,7 +354,7 @@ extern u16 fn_1_A5D88(void);
 extern void fn_1_12BF7C(void *arg, s16 count, u32 a, u32 b);
 extern void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2);
 extern void fn_1_12C47C(void *arg0, void *arg1, s32 arg2);
-extern void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, void *arg3, s32 *arg4, s32 (*arg5)[2], void *arg6, u32 arg7, s32 arg8, const char **arg9, u32 arg10);
+extern void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)[2], uptr arg6, u32 arg7, s32 arg8, const char **arg9, u32 arg10);
 extern s32 fn_1_132488;
 extern void fn_1_80058(s8 arg0, u8 *arg1);
 extern void fn_1_80270(void *arg0, void *arg1);
@@ -1103,7 +1103,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
         }
         fn_1_12C110( (Car_12C110 *)(*(void **)((arg0) + 12)), (*(s16 *)((arg0) + 22)), (*(s16 *)((u8 *)(arg0) + 20)));
         fn_1_12C47C((*(void **)((arg0) + 16)), (((void *)fn_1_12F118())), (*(s16 *)((u8 *)(arg0) + 20)));
-        fn_1_12D404(*(u8 **)((arg0) + 4), *(u8 **)((arg0) + 8), *(u32 *)((arg0) + 24), arg1, arg3, (s32 (*)[2])(arg4), (*(void **)((arg0) + 40)), *(u32 *)((arg0) + 48), *(s32 *)((arg0) + 52), (const char **)&lbl_1_data_407BC, 3U);
+        fn_1_12D404(*(u8 **)((arg0) + 4), *(u8 **)((arg0) + 8), *(u32 *)((arg0) + 24), (uptr)arg1, arg3, (s32 (*)[2])(arg4), *(u32 *)((arg0) + 40), *(u32 *)((arg0) + 48), *(s32 *)((arg0) + 52), (const char **)&lbl_1_data_407BC, 3U);
     }
     fn_1_435C( (uptr)(void *)(arg2));
     (*arg5) = fn_1_3F8C( (char *)((uptr)(&(*((u32 *)&lbl_1_data_40A7C)))), (void *)((uptr)(&fn_1_132488)), (void *)(u8 *)(arg0), (uptr)(void *)((*(void **)((arg0) + 44))));
@@ -2344,9 +2344,9 @@ extern void *fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
 extern void fn_1_8F198(void *, s32, u32, u32);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
-extern void *fn_1_435C(void *);
+extern uptr fn_1_435C(uptr);
 extern void fn_1_8F62C(void);
-extern sptr fn_1_3F8C(const char *, void (*)(void), void *, void *);
+extern sptr fn_1_3F8C(const char *, void (*)(void), void *, u32);
 extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
 extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -2412,7 +2412,7 @@ static inline void fn_1_12D404_alloc(void *p, u8 *data) {
     OSPanic((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_358, 0x394, (char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_390);
 }
 
-static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], void *arg6, void *arg3, s32 v1, s32 j) {
+static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], uptr arg6, uptr arg3, s32 v1, s32 j) {
             for (j = 0; (s16)j < fn_1_12D404_count(v6); j++) {
                 if (fn_1_12D404_sub(v6, j) != -1) {
                     fn_1_435C(arg3);
@@ -2421,13 +2421,13 @@ static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], void *
             }
 
 }
-void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, void *arg3, s32 *arg4, s32 (*arg5)[2], void *arg6, u32 arg7, s32 arg8, const char **arg9, u32 arg10) {
+void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)[2], uptr arg6, u32 arg7, s32 arg8, const char **arg9, u32 arg10) {
     s32 bss_offset;
     u8 *p0;
     s32 *p4;
     u8 *p1;
     s32 (*p5)[2];
-    void *saved_arg6;
+    uptr saved_arg6;
     u32 v12;
     u8 *p_lbl_1_bss_8B3A0;
     u8 *p_lbl_1_data_40798;

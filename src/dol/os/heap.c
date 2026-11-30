@@ -53,7 +53,7 @@ void *fn_80009830(int heap, u32 size, const char *file, int line);
 void fn_80009AA8(int heap, void *ptr, const char *file, int line);
 long fn_80009CD4(void *ptr, u32 size, const char *file, int line);
 void fn_80009468(void *arena);
-void fn_8000951C(int heap);
+void fn_8000951C(sptr heap);
 void fn_800095A4(void);
 int fn_80008FB0(void *start, void *end);
 
@@ -114,7 +114,7 @@ int fn_80008FB0(void *start, void *end) {
     HeapDesc *hd;
     Cell *cell;
 
-    fn_8000951C((int)start);
+    fn_8000951C((sptr)start);
     start = (void *)(((uptr)start + ALIGNMENT - 1) & ~(ALIGNMENT - 1));
     end = (void *)((uptr)end & ~(ALIGNMENT - 1));
     hd = HeapArray;
@@ -215,7 +215,7 @@ void fn_80009468(void *arena) {
     lbl_801A6730 = -1;
 }
 
-void fn_8000951C(int heap) {
+void fn_8000951C(sptr heap) {
     if (lbl_801A6730 != -1) {
         lbl_8015BEE0.currHeap = CurrHeap;
         lbl_8015BEE0.heapArray = HeapArray;

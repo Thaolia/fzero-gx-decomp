@@ -1238,18 +1238,19 @@ void fn_12_20CE8(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int s
 /* fzgx:begin fn_12_20F4C */
 void fn_12_20F4C(fn_12_20F4C_MovieModule *module, void *unused, int frames, int *result) {
     int local8;
-    f64 local10;
+    union {
+        f64 align;
+        struct { void *ptr; s32 duration; } chunk;
+    } local10;
     int frame_count = frames;
     MovieState *state = module->state;
     fn_12_20F4C_MovieData *movie = state->movie;
     int duration;
     void *value;
-    int *words;
 
     movie->vtable->prepare(movie, 0, state->field8, &local10);
-    words = (int *)&local10;
-    value = (void *)words[0];
-    duration = words[1];
+    value = local10.chunk.ptr;
+    duration = local10.chunk.duration;
     if (frame_count < duration) {
         duration = frame_count;
     }

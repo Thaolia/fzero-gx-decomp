@@ -254,7 +254,7 @@ typedef struct Sig_fn_12_1578_MovieData {
 } Sig_fn_12_1578_MovieData;
 
 typedef struct MovieArgs {
-    int a;
+    sptr a;
     int b;
     int c;
     int pad[3];
@@ -909,7 +909,7 @@ static inline void fn_12_1578_MakeTable(u8 *v30) {
     }
 }
 
-void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1, int arg2) {
+void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1, void *arg2) {
     int v0;
     uptr v1;
     f32 v2;
@@ -957,12 +957,12 @@ void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1,
     u32 unk_6;
     int v45;
     u32 v46;
-    u32 loc_C8[6];
-    u32 loc_B0[6];
-    u32 loc_98[6];
-    u32 loc_80[6];
-    u32 loc_68[6];
-    u32 loc_50[6];
+    uptr loc_C8[6];
+    uptr loc_B0[6];
+    uptr loc_98[6];
+    uptr loc_80[6];
+    uptr loc_68[6];
+    uptr loc_50[6];
     u32 loc_44[3];
     u32 loc_38[3];
     u32 loc_2C[3];
@@ -983,7 +983,7 @@ void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1,
     v1 = arg1->field44;
     loc_44[1] = v1;
     loc_44[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
-    loc_C8[0] = arg2;
+    loc_C8[0] = (uptr)arg2;
     loc_C8[1] = v1;
     v4 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
     switch ((s32)v4) {
@@ -1033,7 +1033,7 @@ case 257:
     v1 = arg1->field44;
     loc_38[1] = v1;
     loc_38[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
-    loc_B0[0] = arg2;
+    loc_B0[0] = (uptr)arg2;
     loc_B0[1] = v1;
     v7 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
     switch ((s32)v7) {
@@ -1084,7 +1084,7 @@ case 257:
     v1 = arg1->field44;
     loc_2C[1] = v1;
     loc_2C[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
-    loc_98[0] = arg2;
+    loc_98[0] = (uptr)arg2;
     loc_98[1] = v1;
     v10 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
     switch ((s32)v10) {
@@ -1140,7 +1140,7 @@ case 257:
     v1 = arg1->field44;
     loc_20[1] = v1;
     loc_20[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
-    loc_80[0] = arg2;
+    loc_80[0] = (uptr)arg2;
     loc_80[1] = v1;
     v15 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
     switch ((s32)v15) {
@@ -1191,7 +1191,7 @@ case 257:
     v1 = arg1->field44;
     loc_14[1] = v1;
     loc_14[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
-    loc_68[0] = arg2;
+    loc_68[0] = (uptr)arg2;
     loc_68[1] = v1;
     v18 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
     switch ((s32)v18) {
@@ -1240,7 +1240,7 @@ case 257:
     loc_8[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
     loc_8[1] = arg1->field44;
     loc_8[2] = arg1->field48;
-    loc_50[0] = arg2;
+    loc_50[0] = (uptr)arg2;
     loc_50[1] = arg1->field44;
     loc_50[2] = arg1->field48 / 2;
     if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
@@ -1255,7 +1255,7 @@ case 257:
     loc_8[1] = v1;
     v45 = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     loc_8[2] = v45;
-    loc_50[0] = arg2;
+    loc_50[0] = (uptr)arg2;
     loc_50[1] = v1;
     loc_50[2] = v45;
     if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
@@ -1595,7 +1595,7 @@ void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 void fn_12_2F04(state, data, arg)
 MovieState *state;
 MovieData *data;
-int arg;
+void *arg;
 {
     int value;
     char *pool;
@@ -1610,7 +1610,7 @@ int arg;
 
     switch (value) {
     case 3:
-        fn_12_21C8( (SFXHandle *)(MovieState *)(state), (SFXFrameInfo *)(MovieData *)(data), (void *)(int)(arg));
+        fn_12_21C8( (SFXHandle *)(MovieState *)(state), (SFXFrameInfo *)(MovieData *)(data), arg);
         break;
     case 1:
         fn_12_1578(state, data, arg);
@@ -1623,7 +1623,7 @@ int arg;
             local0.a = data->value;
             local0.b = data->field44;
             local0.c = data->field48;
-            local1.a = arg;
+            local1.a = (sptr)arg;
             local1.b = data->field44;
             local1.c = data->field48;
             fn_12_3D738(&local0, &local1);

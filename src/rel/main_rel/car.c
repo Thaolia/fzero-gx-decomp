@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #define lbl_1_bss_6D820 globals_h_6D820
 #define lbl_1_bss_6D838 globals_h_6D838
 #include "rel/main_rel/globals.h"
@@ -7153,7 +7154,7 @@ void *fn_1_82EDC(s16 arg0, s16 arg1, void *arg2) {
 
     if (arg1 < 41) {
         dst = arg2;
-        src = (u32 *)(0x23800000 + arg1 * 0xB4);
+        src = (u32 *)FZGX_MMU_ADDR(0x23800000 + arg1 * 0xB4);
         for (i = 0; i < 45; i++) {
             dst[i] = src[i];
         }
@@ -7178,7 +7179,7 @@ void *fn_1_82EDC(s16 arg0, s16 arg1, void *arg2) {
 static inline void CopyDesc(F83070Desc *out, s16 type)
 {
     u32 k;
-    u32 *src = (u32 *)(DESC_TABLE_BASE + type * sizeof(F83070Desc));
+    u32 *src = (u32 *)FZGX_MMU_ADDR(DESC_TABLE_BASE + type * sizeof(F83070Desc));
     u32 *dst = out->words;
     for (k = 0; k < 45; k++) {
         dst[k] = src[k];

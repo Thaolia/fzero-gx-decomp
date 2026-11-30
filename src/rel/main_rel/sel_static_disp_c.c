@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -4743,16 +4744,16 @@ u8 *fn_1_14F608(s16 arg0) {
 
     switch (table) {
     case 0:
-        base = (u8 *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x23801F04); /* fzgx-allow: A2 table base literal matches retail */
         break;
     case 1:
-        base = (u8 *)0x23803098; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x23803098); /* fzgx-allow: A2 table base literal matches retail */
         break;
     case 2:
-        base = (u8 *)0x2380422C; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x2380422C); /* fzgx-allow: A2 table base literal matches retail */
         break;
     default:
-        base = (u8 *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x23801F04); /* fzgx-allow: A2 table base literal matches retail */
         break;
     }
 
@@ -4814,16 +4815,16 @@ static inline u8 *select_entry_1_14F6F8(s16 key) {
 
     switch (table) {
     case 0:
-        base = (u8 *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x23801F04); /* fzgx-allow: A2 table base literal matches retail */
         break;
     case 1:
-        base = (u8 *)0x23803098; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x23803098); /* fzgx-allow: A2 table base literal matches retail */
         break;
     case 2:
-        base = (u8 *)0x2380422C; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x2380422C); /* fzgx-allow: A2 table base literal matches retail */
         break;
     default:
-        base = (u8 *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        base = (u8 *)FZGX_MMU_ADDR(0x23801F04); /* fzgx-allow: A2 table base literal matches retail */
         break;
     }
 
@@ -4845,16 +4846,16 @@ void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, DispEntry *out) {
     t3 = fn_1_14F344(arg2);
     switch (t3) {
     case 0:
-        b3 = (u8 *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        b3 = (u8 *)FZGX_MMU_ADDR(0x23801F04); /* fzgx-allow: A2 table base literal matches retail */
         break;
     case 1:
-        b3 = (u8 *)0x23803098; /* fzgx-allow: A2 table base literal matches retail */
+        b3 = (u8 *)FZGX_MMU_ADDR(0x23803098); /* fzgx-allow: A2 table base literal matches retail */
         break;
     case 2:
-        b3 = (u8 *)0x2380422C; /* fzgx-allow: A2 table base literal matches retail */
+        b3 = (u8 *)FZGX_MMU_ADDR(0x2380422C); /* fzgx-allow: A2 table base literal matches retail */
         break;
     default:
-        b3 = (u8 *)0x23801F04; /* fzgx-allow: A2 table base literal matches retail */
+        b3 = (u8 *)FZGX_MMU_ADDR(0x23801F04); /* fzgx-allow: A2 table base literal matches retail */
         break;
     }
     z = (DispEntry *)(b3 + ordinal_via_1_14F6F8(t3, arg2) * 0xb4);
@@ -5096,7 +5097,7 @@ static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78[616] = {  /* fzgx-allow:
     0x815B0000, 0x47726F75, 0x6E642057, 0x61766500, 0x834F8389, 0x83938368, 0x81408345, 0x83468343,  /* fzgx-allow: A1 retail data bytes */
     0x83750000, 0x46616E74, 0x61736973, 0x74610000, 0x83748340, 0x8393835E, 0x83578358, 0x835E0000
 };
-static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_9A0[464] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static uptr fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_9A0[464] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     (uptr)lbl_1_data_43E78__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E88__fzgx_offset_0, (uptr)lbl_1_data_43E9C__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0,
     (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43EA8__fzgx_offset_0, (uptr)lbl_1_data_43EB8__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0,
     (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43EC8__fzgx_offset_0, (uptr)lbl_1_data_43EE8__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43EF4__fzgx_offset_0,
@@ -5156,7 +5157,7 @@ static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_9A0[464] = {  /* fzgx-al
     (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_447C8__fzgx_offset_0, (uptr)lbl_1_data_447DC__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_447E8__fzgx_offset_0,
     (uptr)lbl_1_data_447FC__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_43E84__fzgx_offset_0, (uptr)lbl_1_data_44808__fzgx_offset_0, 0xFFFFFFFF, 0xFFFFFFFF
 };
-static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_44F58[1234] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static uptr fn_1_14FDAC__fzgx_pool_data_lbl_1_data_44F58[1234] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x42445930, 0x31000000, 0x42445930, 0x32000000, 0x42445930, 0x33000000, 0x42445930, 0x34000000,
     0x42445930, 0x35000000, 0x42445930, 0x36000000, 0x42445930, 0x37000000, 0x42445930, 0x38000000,
     0x42445930, 0x39000000, 0x42445931, 0x30000000, 0x42445931, 0x31000000, 0x42445931, 0x32000000,
@@ -5316,7 +5317,7 @@ static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_44F58[1234] = {  /* fzgx-allow
 static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A0[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x20000000
 };
-static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A4[45] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static uptr fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A4[45] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x25730000, 0x25732573, 0x0, 0x25732025, 0x73000000, 0x412B0000, 0x41000000, 0x422B0000,
     0x42000000, 0x432B0000, 0x442B0000, 0x44000000, 0x452B0000, 0x45000000, (uptr)fn_1_14EE00__fzgx_offset_64, (uptr)fn_1_14EE00__fzgx_offset_88,
     (uptr)fn_1_14EE00__fzgx_offset_6C, (uptr)fn_1_14EE00__fzgx_offset_88, (uptr)fn_1_14EE00__fzgx_offset_74, (uptr)fn_1_14EE00__fzgx_offset_88, (uptr)fn_1_14EE00__fzgx_offset_7C, (uptr)fn_1_14EE00__fzgx_offset_88, (uptr)fn_1_14EE00__fzgx_offset_84, 0x426F6479,

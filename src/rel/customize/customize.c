@@ -374,7 +374,7 @@ static union { u32 w[2]; u32 v[2]; } fzgx_pool_init_fzgx_obj_lbl_3_data_BC = {{ 
 static union { u32 w[1]; s16 v[2]; } fzgx_pool_init_fzgx_obj_lbl_3_data_C4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFF0000
 }};
-static union { u32 w[1063]; u8 v[0x1164 - 0xC8]; } fzgx_pool_init_fzgx_obj_lbl_3_data_C8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { uptr w[1063]; u8 v[0x1164 - 0xC8]; } fzgx_pool_init_fzgx_obj_lbl_3_data_C8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x52657475, 0x726E2074, 0x6F207072, 0x6576696F, 0x75732073, 0x63726565, 0x6E0A7769, 0x74686F75,
     0x74207361, 0x76696E67, 0x20636861, 0x6E676573, 0x2E204F4B, 0x3F000000, 0x0, 0x8CBB5B82,
     0xB082F15D, 0x8DDD5B82, 0xB482A25D, 0x82CC95CF, 0x5B82D682, 0xF15D8D58, 0x5B82B182, 0xA45D82F0,
@@ -521,7 +521,7 @@ static union { u32 w[1]; s16 v[2]; } fzgx_pool_init_fzgx_obj_lbl_3_data_11D0 = {
 static union { u32 w[1]; u32 v; } fzgx_pool_init_fzgx_obj_lbl_3_data_11D4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF
 }};
-static union { u32 w[476]; u8 v[0x1948 - 0x11D8]; } fzgx_pool_init_fzgx_obj_lbl_3_data_11D8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { uptr w[476]; u8 v[0x1948 - 0x11D8]; } fzgx_pool_init_fzgx_obj_lbl_3_data_11D8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF, 0x63757374, 0x6F6D697A, 0x652E6300, 0x44726177, 0x4F726453, 0x79730000, 0x53746172,
     0x74204375, 0x73746F6D, 0x697A6520, 0x3A202564, 0xA000000, 0x4C696768, 0x744D6169, 0x6E000000,
     0x456E6420, 0x20204375, 0x73746F6D, 0x697A6520, 0x3A202564, 0xA000000, 0x534D445F, 0x43555354,

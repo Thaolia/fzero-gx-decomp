@@ -1875,7 +1875,7 @@ static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_4[65] = {  /* fzgx-allow
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x1
 };
-static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3F0C0[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static uptr fn_1_101348__fzgx_pool_data_lbl_1_data_3F0C0[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x82A482CB, 0x82A482CB, 0x8382815B, 0x83682882, 0xBB82A482, 0xB382C882, 0xB5290000, 0x82D482E7,
     0x82F182D4, 0x82E782F1, 0x8382815B, 0x83682850, 0x41443029, 0x0, 0x82AE82E9, 0x82AE82E9,
     0x8382815B, 0x83682850, 0x41443129, 0x0, (uptr)lbl_1_data_3F0C0__fzgx_offset_0, (uptr)lbl_1_data_3F0DC__fzgx_offset_0, (uptr)lbl_1_data_3F0F8__fzgx_offset_0
