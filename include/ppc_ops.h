@@ -12,6 +12,7 @@
  * MWCC 1.3.2 treats `__dcbi` as an ordinary external call, and intrinsics.h /
  * ppc_intrinsics.h are not available to the project. */
 
+#ifdef __MWERKS__
 /* dcbi base, offset. Validated 2026-11-04 (probe compile, GC/1.3.2 -O4,p): retail movie_module
  * fn_12_D038's thirteen-iteration loop of seven `dcbi r4, r3; addi r3, r3, 0x20` is reproduced
  * instruction for instruction by `off += 0x20` around seven calls per iteration. */
@@ -35,5 +36,22 @@ static inline s64 ppc_get_time_base(void) {
     }
     return ((s64)hi << 32) | lo;
 }
+
+#else
+/* Platform boundary. dcbi discards a data-cache block without writing it back, so that a following
+ * read sees what DMA put in memory; on a cache-coherent host there is nothing to discard, and the
+ * operation is a no-op. The time base is a Gekko SPR pair (bus clock / 4): the port's platform
+ * layer supplies the 64-bit count, monotonic at OS_TIMER_CLOCK ticks per second. */
+s64 fzgx_platform_get_time_base(void);
+
+static inline void ppc_dcbi(void *base, s32 offset) {
+    (void)base;
+    (void)offset;
+}
+
+static inline s64 ppc_get_time_base(void) {
+    return fzgx_platform_get_time_base();
+}
+#endif /* __MWERKS__ */
 
 #endif  // PPC_OPS_H

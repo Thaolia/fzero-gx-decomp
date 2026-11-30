@@ -15,6 +15,7 @@
  * `psq_st f31, 0x0..0x28(r29), 0, qr0`, then passes f31 on as `ps_mr f1/f3/f5, f31`.
  * Validated 2026-10-27: fn_1_4EDAC's saved body (96.97%) with its four psvec_set calls replaced
  * by one psvec_fill4 scores 99.49%, the fill and ps_mr rows exact. */
+#ifdef __MWERKS__
 static inline void psvec_fill4(register void *dst, register f32 v) {
     asm {
         psq_st v, 0(dst), 0, 0
@@ -25,5 +26,15 @@ static inline void psvec_fill4(register void *dst, register f32 v) {
         psq_st v, 40(dst), 0, 0
     }
 }
+#else
+/* Portable C: twelve f32 copies of v (both lanes of each GQR0 pair are v). */
+static inline void psvec_fill4(void *dst, f32 v) {
+    f32 *o = (f32 *)dst;
+    int i;
+    for (i = 0; i < 12; i++) {
+        o[i] = v;
+    }
+}
+#endif /* __MWERKS__ */
 
 #endif  // PSVEC_FILL_H

@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+#ifdef __MWERKS__
 /* Truncate to integer through a stack word pair (recovered 2026-11-07, fn_1_144F40).
  *
  * Retail's fractional-part code `x - (f32)trunc(x)` (main_rel sel_static_disp fn_1_144F40,
@@ -26,5 +27,20 @@ static inline s32 fpscr_trunc(register f32 x) {
     }
     return w[1];
 }
+
+#else
+/* Portable C with fctiwz's result: truncation toward zero, saturated to [-2^31, 2^31 - 1], NaN
+ * giving 0x80000000. */
+static inline s32 fpscr_trunc(f32 x) {
+    f64 d = x;
+    if (d != d || d <= -2147483648.0) {
+        return (s32)0x80000000u;
+    }
+    if (d >= 2147483648.0) {
+        return 0x7FFFFFFF;
+    }
+    return (s32)d;
+}
+#endif /* __MWERKS__ */
 
 #endif
