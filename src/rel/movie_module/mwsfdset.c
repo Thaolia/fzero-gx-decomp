@@ -341,7 +341,7 @@ typedef struct Fn12_3A018_Object {
     u32 unk0;
     s32 unk4;
     u8 _pad[0x38];
-    u32 unk40;
+    uptr unk40;
 } Fn12_3A018_Object;
 
 

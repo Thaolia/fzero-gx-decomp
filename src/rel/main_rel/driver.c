@@ -1032,7 +1032,7 @@ struct fn_1_A79D8_Obj {
 
 
 void fn_1_A79D8(u32 arg0, struct fn_1_A79D8_Vec *arg1) {
-    u32 *table = *(u32 **)&lbl_1_bss_6F638;
+    uptr *table = *(u32 **)&lbl_1_bss_6F638;
     struct fn_1_A79D8_Obj *obj = (struct fn_1_A79D8_Obj *)table[arg0];
     struct fn_1_A79D8_Vec old = obj->vec;
 

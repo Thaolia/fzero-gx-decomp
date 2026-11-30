@@ -1840,7 +1840,7 @@ void fn_1_769FC(u32 *arg0, u8 index)
 
 #pragma opt_dead_assignments off
 void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1) {
-    u32 * fzgx_live;
+    uptr * fzgx_live;
     u32 i;
     u32 fmt;
     u32 w;

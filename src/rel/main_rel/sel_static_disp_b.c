@@ -3088,7 +3088,7 @@ void fn_1_145C6C(s32 mode, Row_145C6C *row) {
                 fn_1_496FC((left + width), 70.0f);
                 fn_1_4AE0C("[");
             }
-            name = (const char *)((u32 *)lbl_1_data_2AA24)[((u8 *)&lbl_1_data_2B0D4)[idx]];
+            name = (const char *)((uptr *)lbl_1_data_2AA24)[((u8 *)&lbl_1_data_2B0D4)[idx]];
             width += 12;
             fn_1_494DC(8);
             fn_1_4955C(0.5f, 0.5f);
@@ -3107,7 +3107,7 @@ void fn_1_145C6C(s32 mode, Row_145C6C *row) {
                 fn_1_496FC((left + width), 70.0f);
                 fn_1_4AE0C("]");
             }
-            text = (const char *)((u32 *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
+            text = (const char *)((uptr *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
             width += 18;
             fn_1_494DC(0x2a);
             fn_1_4955C(0.5f, 0.5f);
@@ -3216,7 +3216,7 @@ void fn_1_1461C8(s32 mode, u32 index) {
     for (pass = 0; pass <= 1; pass++) {
         left = (320.0f - (total / 2));
         width = 0;
-        text = (const char *)((u32 *)lbl_1_data_2AA24)[((u8 *)&lbl_1_data_2B0D4)[idx]];
+        text = (const char *)((uptr *)lbl_1_data_2AA24)[((u8 *)&lbl_1_data_2B0D4)[idx]];
         fn_1_49410();
         fn_1_494DC(0x1e);
         fn_1_495B0(0x80000000);
@@ -3231,7 +3231,7 @@ void fn_1_1461C8(s32 mode, u32 index) {
         width += fn_1_4B068((sptr)text);
         width += 10;
 
-        text = (const char *)((u32 *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
+        text = (const char *)((uptr *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
         fn_1_49410();
         fn_1_494DC(0x2a);
         fn_1_4955C(0.5833333134651184f, 0.5833333134651184f);

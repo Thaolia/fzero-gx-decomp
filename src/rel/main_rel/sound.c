@@ -2285,7 +2285,7 @@ static inline void setup(sptr h, u32 *handles, u8 id) {
    { f32 speed = lbl_1_rodata_42E4; f32 converted = ((s16 *)&lbl_1_data_2D93C)[id]; S_FADE1 = speed; S_TARGET1 = converted; }
   }
  }
- fn_8004D18C( (void *)((ADXTHandle *)(uptr)(h)), (char *)(u32)(((u32 *)&lbl_1_data_2D7B8)[id]));
+ fn_8004D18C( (void *)((ADXTHandle *)(uptr)(h)), (char *)(u32)(((uptr *)&lbl_1_data_2D7B8)[id]));
  flags = S_FLAGS;
  if (flags & 3) {
   if (flags & 1) S_TARGET0 = lbl_1_rodata_42E8;

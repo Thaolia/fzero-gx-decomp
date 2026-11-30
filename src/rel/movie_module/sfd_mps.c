@@ -642,10 +642,10 @@ struct Sig_fn_12_252A0_Movie {
 #define WORK(p) (*(s32 **)((u8 *)(p)+0x1aec))
 static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     s32 v5;
-    s32 *v9;
+    sptr *v9;
     void *v10;
     s32 *v11;
-    s32 *v0;
+    sptr *v0;
     void *decoder;
     u32 v1;
     s32 v3;

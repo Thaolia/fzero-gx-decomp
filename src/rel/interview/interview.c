@@ -2293,7 +2293,7 @@ void fn_17_9F8(void) {
 
     if (st->flags_58 & 1 && st->unk_5c < 4) {
         st->flags_58 |= 0x10000000;
-        ADXT_Stop((ADXTHandle *)((u32 *)lbl_1_bss_6EAD0)[1]);
+        ADXT_Stop((ADXTHandle *)((uptr *)lbl_1_bss_6EAD0)[1]);
         fn_1_4A00(0, 0x1e, (void *)st->unk_18);
         return;
     }

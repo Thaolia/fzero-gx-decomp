@@ -1423,7 +1423,7 @@ f32 fzgx_pool_conversions(s32 a, u32 b) {
 
 #pragma pool_data off
 void fn_1_133E04(s32 arg0, s32 arg1) {
-    u32 *p_lbl_1_bss_38460;
+    uptr *p_lbl_1_bss_38460;
     const f32 *p_lbl_1_rodata_87E8;
     const f32 *p_lbl_1_rodata_87E4;
     const f64 *p_lbl_1_rodata_8810;
@@ -4177,7 +4177,7 @@ void fn_1_13A848(s16 arg0, s16 arg1, s32 arg2, s16 arg3, int arg4, f32 arg5, f32
     if (arg4 == 1) {
         fn_1_4A0D8( (const char*)(&lbl_1_data_41B1C));
     } else {
-        fn_1_4A0D8( (const char*)(((u32*)&lbl_1_data_212A8)[fn_1_12C930(arg3)]));
+        fn_1_4A0D8( (const char*)(((uptr*)&lbl_1_data_212A8)[fn_1_12C930(arg3)]));
     }
 }
 /* fzgx:end fn_1_13A848 */
@@ -5885,7 +5885,7 @@ void fn_1_13F81C(void) {
 // Load the selected display resource, store its handle, and activate it.
 void fn_1_13F848(u32 arg0) {
     u32 selected_slot = arg0 & 0xFF;
-    u32* handles = (u32*)lbl_1_bss_8E3E4;
+    uptr* handles = (u32*)lbl_1_bss_8E3E4;
 
     handles[selected_slot] =
         fn_1_45D0(lbl_801A6410, 0x10440, lbl_1_data_419E0, 0x14F9);
@@ -5966,8 +5966,8 @@ void fn_1_13F9F0(void) {
 
     for (slot = 0; slot < 8; slot++) {
         if (((u32 *)lbl_1_bss_8E404)[slot] != 0) {
-            if (((FnObject *)((u32 *)lbl_1_bss_8E404)[slot])->unk_3A4 != 0) {
-                fn_1_7F3AC((void *)((u32 *)lbl_1_bss_8E404)[slot]);
+            if (((FnObject *)((uptr *)lbl_1_bss_8E404)[slot])->unk_3A4 != 0) {
+                fn_1_7F3AC((void *)((uptr *)lbl_1_bss_8E404)[slot]);
             }
             fn_1_46B4(lbl_801A6410, (((u32 *)lbl_1_bss_8E404)[slot]), (const char *)(lbl_1_data_419E0), 0x153E);
         }

@@ -9314,7 +9314,7 @@ void fn_3_2C164(void) {
     loc_8.z = p_lbl_3_rodata_768->unk_22C;
     loc_8.flags = 10;
     fn_1_4F734((FontDrawPacket *)&loc_8);
-    fn_1_138120((void *)((u32 *)&lbl_3_data_4648.pad_4[0x494])[lbl_3_bss_F0.unk_A]);
+    fn_1_138120((void *)((uptr *)&lbl_3_data_4648.pad_4[0x494])[lbl_3_bss_F0.unk_A]);
 }
 /* fzgx:end fn_3_2C164 */
 

@@ -918,7 +918,7 @@ int fn_12_208C4(fn_12_208C4_MovieModule *arg0) {
                                      (void *)movie_data.value->field_0020,
                                      movie_data.value->field_001c);
     } else {
-        movie.value = (fn_12_208C4_Movie *)((u32 *)(lbl_12_bss_7C64))[128];
+        movie.value = (fn_12_208C4_Movie *)((uptr *)(lbl_12_bss_7C64))[128];
     }
     if (movie.value == 0) {
         movie.value = 0;

@@ -1439,7 +1439,7 @@ fn_1_1380F0(&(*(u32 *)&lbl_8_data_A2C8));
 fn_1_1380F0(&(*(u32 *)&lbl_8_data_A2E0));
 }
 } else {
-fn_1_1380F0((void *)((u32 *)&lbl_1_data_418D4)[lbl_801A66B4]);
+fn_1_1380F0((void *)((uptr *)&lbl_1_data_418D4)[lbl_801A66B4]);
 }
 fn_1_13ABA8(0x18000000U);
 loc_20 = *(FontDrawPacket *)lbl_1_rodata_26F8;

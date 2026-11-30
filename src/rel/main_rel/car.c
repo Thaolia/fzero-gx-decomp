@@ -5450,7 +5450,7 @@ void *fn_1_7F49C(s16 arg0, s16 arg1, void *arg2) {
 // Initializes the car test entry and optionally performs its follow-up setup.
 
 void* fn_1_7F518(s16 car_type, void* car, s32 initialize) {
-    strcpy((void *)car, (void *)(((u32 *)lbl_1_data_1F4FC)[car_type]));
+    strcpy((void *)car, (void *)(((uptr *)lbl_1_data_1F4FC)[car_type]));
     if (initialize == 1) {
         fn_1_801F8(car_type, (void *)car);
     }
@@ -6252,7 +6252,7 @@ void fn_1_80F80(u32 *p, s16 idx, s16 mask)
 
     char **tbl = (char **)lbl_1_data_1F4FC;
     s32 off = idx;
-    u32 *q;
+    uptr *q;
     s16 i;
 
     strcpy(name, tbl[off]);

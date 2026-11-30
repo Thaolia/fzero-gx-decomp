@@ -14,7 +14,7 @@ extern void fn_8008077C(char *, const char *, void *);
 
 #pragma opt_propagation off
 void fn_800565FC(const char *fmt, ...) {
-    u32 *p = lbl_80188970;
+    uptr *p = lbl_80188970;
     void (*cb)(u32, char *);
     va_list_t ap;
 

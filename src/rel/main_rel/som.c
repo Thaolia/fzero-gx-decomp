@@ -218,7 +218,7 @@ typedef struct {
 
 
 u8 fn_1_1361C(void *a, void *b_ptr) {
-    u32 *b = (u32 *)b_ptr;
+    uptr *b = (uptr *)b_ptr;
     SomRing *s = (SomRing *)lbl_1_bss_1800;
     int n;
 

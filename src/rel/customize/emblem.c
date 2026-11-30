@@ -520,7 +520,7 @@ u32 fn_3_13D98(const char *path, u32 *out) {
 u32 fn_3_13EA4(const char *path, u32 *output) {
     u8 header[0x60];
     u8 buffer[0x2000] __attribute__((aligned(32)));
-    u32 *out;
+    uptr *out;
     u8 i;
     u32 count;
     u32 limit;

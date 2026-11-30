@@ -1414,9 +1414,9 @@ void fn_8_79C0(void) {
     fn_1_4D0A0();
     fn_1_49738((uptr)(&fn_1_5233C));
     fn_1_49748(((5.0f)));
-    fn_1_4AE0C((const char *)(((u32 *)&(*(struct fn_8_79C0_lbl_8_data_84EC *)&lbl_8_data_84EC))[lbl_801A66B4]));
+    fn_1_4AE0C((const char *)(((uptr *)&(*(struct fn_8_79C0_lbl_8_data_84EC *)&lbl_8_data_84EC))[lbl_801A66B4]));
     fn_1_49738((0U));
-    fn_1_4AE0C((const char *)(((u32 *)&(*(struct fn_8_79C0_lbl_8_data_8554 *)&lbl_8_data_8554))[lbl_801A66B4]));
+    fn_1_4AE0C((const char *)(((uptr *)&(*(struct fn_8_79C0_lbl_8_data_8554 *)&lbl_8_data_8554))[lbl_801A66B4]));
     loc_8.words[0] = fn_8_79C0__fzgx_pool_table5[0];
     (*((u8 *)(&loc_8) + 3)) = ((255.0f) * temp_f31);
     spC = loc_8.words[0];
@@ -3130,11 +3130,11 @@ void fn_8_988C(void) {
     uptr ctx;
     u32 *src;
     u32 *v25C;
-    u32 *v13C;
-    u32 *v160;
-    u32 *v184;
-    u32 *v1A8;
-    u32 *v1CC;
+    uptr *v13C;
+    uptr *v160;
+    uptr *v184;
+    uptr *v1A8;
+    uptr *v1CC;
     u8 res[0x5c];
     u8 buf[0xfc];
     s32 i;
@@ -3150,11 +3150,11 @@ void fn_8_988C(void) {
     lbl_1_bss_970 = 1200;
     src = (u32 *)(data + 0xe14);
     v25C = (u32 *)(ctx + 0x25c);
-    v13C = (u32 *)(ctx + 0x13c);
-    v160 = (u32 *)(ctx + 0x160);
-    v184 = (u32 *)(ctx + 0x184);
-    v1A8 = (u32 *)(ctx + 0x1a8);
-    v1CC = (u32 *)(ctx + 0x1cc);
+    v13C = (uptr *)(ctx + 0x13c);
+    v160 = (uptr *)(ctx + 0x160);
+    v184 = (uptr *)(ctx + 0x184);
+    v1A8 = (uptr *)(ctx + 0x1a8);
+    v1CC = (uptr *)(ctx + 0x1cc);
     for (i = 0; i < 9; i++) {
         sprintf((char *)buf, (const char *)(data + 0xe78), src[0]);
         if (fn_1_45730((const char *)buf, res) != 0) {

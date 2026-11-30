@@ -1637,9 +1637,9 @@ void fn_1_10576C(void) {
                 v8 = *(u32 *)((u8 *)*(uptr *)(v1->unk_8 + 8) + 8);
                 v9 = v8 + 64;
                 if (fn_1_3F114() - 1 <= *(s32 *)((u8 *)v7 + 284) && fn_1_3F114() != 0)
-                    v10 = *(u32 *)((u8 *)*(uptr *)(((u32 *)&lbl_1_bss_38460)[2] + 8) + 96);
+                    v10 = *(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + 96);
                 else
-                    v10 = *(u32 *)((u8 *)*(uptr *)(((u32 *)&lbl_1_bss_38460)[2] + 8) + 88);
+                    v10 = *(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + 88);
                 v4 = *(u32 *)(v10 + 36);
                 i = 0;
                 while (i < *(u16 *)(v8 + 24)) {
@@ -1659,7 +1659,7 @@ void fn_1_10576C(void) {
                     else v21 = fn_1_3F114() - *(s32 *)((u8 *)v7 + 284) - 1;
                     v21 = loc_8.a[v21];
                 } else v21 = loc_8.a[9];
-                v10 = *(u32 *)((u8 *)*(uptr *)(((u32 *)&lbl_1_bss_38460)[2] + 8) + (v21 << 3));
+                v10 = *(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + (v21 << 3));
                 v10 = *(u32 *)(v10 + 36);
                 v11 = 0;
                 while (v11 < *(u16 *)(v12 + 24)) {
@@ -2262,7 +2262,7 @@ void fn_1_10688C(void) {
     u8 info[0x5C];
     fn_1_10688C_Model *models[2];
     s32 j;
-    u32 *set;
+    uptr *set;
     fn_1_10688C_Model *model;
     s16 k;
     s16 i;
@@ -2308,7 +2308,7 @@ void fn_1_10688C(void) {
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0 = 0;
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1 = 0;
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_10 = 1;
-    set = *(u32 **)(((u32 *)&lbl_1_bss_38460)[2] + 8);
+    set = *(u32 **)(((uptr *)&lbl_1_bss_38460)[2] + 8);
     models[0] = (fn_1_10688C_Model *)set[0x30 / 4];
     models[1] = (fn_1_10688C_Model *)set[0x38 / 4];
     for (j = 0; j < 2; j++) {
@@ -2371,7 +2371,7 @@ s32 fn_1_106CAC(void) {
         return 0;
     }
 
-    fn_1_151AF0((void *)base->unk_4, 0, (void *)((u32 *)&lbl_1_data_3F284)[*((u8 *)base + 0x908)], 0, 0, (void *)base->unk_0);
+    fn_1_151AF0((void *)base->unk_4, 0, (void *)((uptr *)&lbl_1_data_3F284)[*((u8 *)base + 0x908)], 0, 0, (void *)base->unk_0);
     *(u8 *)((u8 *)base + 0x908) = 1 - *(u8 *)((u8 *)base + 0x908);
     *(s32 *)((u8 *)base + 0x248) = 1;
     return 0;

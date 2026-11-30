@@ -1904,7 +1904,7 @@ sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
 /* fzgx:begin fn_1_4010 */
 // Store a value in the indexed entry of the active table.
 u32 fn_1_4010(u32 arg0, u32 arg1) {
-    u32 *table = (u32 *)lbl_1_bss_DAC;
+    uptr *table = (uptr *)lbl_1_bss_DAC;
     u8 *entry = (u8 *)table[1] + arg0 * 36;
 
     *(u32 *)(entry + 24) = arg1;
