@@ -94,7 +94,7 @@ extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
 extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void OSReport(const char *format, ...);
 extern f32 fn_1_4B1D4(s32 mode, u8 *text);
-extern s32 fn_8008077C(u32 arg0, u32 arg1, u32 arg2);
+extern int fn_8008077C(char *buf, const char *format, __va_list args);
 extern u8 lbl_1_rodata_FD0[];
 extern u8 *lbl_801A66CC;
 extern void fn_1_4E500(void);
@@ -459,8 +459,8 @@ void fn_1_4AC20(fn_1_4AC20_FontData *value) {
 void fn_1_4AE0C(const char* format, ...) {
     char buffer[512];
     __va_list args;
-    __builtin_va_info(&args);
-    fn_8008077C( (u32)(buffer), (u32)(format), (u32)(args));
+    fzgx_va_start(args, format);
+    fn_8008077C(buffer, format, args);
     fn_1_4A0D8(buffer);
 }
 /* fzgx:end fn_1_4AE0C */
@@ -535,21 +535,16 @@ void fn_1_4AF10(u32 arg0) {
 /* fzgx:end fn_1_4AF10 */
 
 /* fzgx:begin fn_1_4AF64 */
-typedef struct {
-    u32 gpr_offset;
-    void *overflow_arg_area;
-    void *reg_save_area;
-} va_list;
 
 
 
 void fn_1_4AF64(const char *format, ...) {
-    va_list args;
+    __va_list args;
     char buffer[512];
     u32 previous = lbl_1_bss_3E058;
 
-    __builtin_va_info(&args);
-    fn_8008077C( (u32)(buffer), (u32)(format), (u32)(va_list *)(&args));
+    fzgx_va_start(args, format);
+    fn_8008077C(buffer, format, args);
 
     lbl_1_bss_3E058 = 1;
     lbl_1_bss_3E05C = lbl_1_rodata_10C0[0];
