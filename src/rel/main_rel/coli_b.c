@@ -5852,7 +5852,11 @@ static inline void fn_1_25A14_add_bounds(Vec3 *v, Vec3 *lo, Vec3 *hi)
 }
 
 /* WARNING: compiler-diff device, not original code */
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_84C; /* the TU's own 0.0f literal, exported by the unit's pool map */
+#else
+static const f32 lbl_1_rodata_84C = 0.0f;
+#endif
 
 s32 fn_1_25A14(fn_1_25A14_Machine *m)
 {

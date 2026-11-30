@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ghost.h"
@@ -6,6 +7,9 @@
 #include "rel/main_rel/phys.h"
 #include "font.h"
 #include "game/vec3.h"
+
+/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
+#define GHOST_C_PROLOGUE
 
 /* the ghost .bss run from 0x7B180 as one view (globals.h sizes lbl_1_bss_7B180 to dtk's 8 bytes) */
 typedef struct {
@@ -548,7 +552,12 @@ extern void fn_1_12A2D0(s32 value);
 extern void fn_1_12AB38(void *arg0);
 extern void fn_1_80294(void *, void *, s32);
 extern void fn_1_984F0(void *object);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_7C85C__fzgx_offset_72;
+#else
+FZGX_OWNER(lbl_1_bss_7C85C);
+#define lbl_1_bss_7C85C__fzgx_offset_72 (*(u8 *)(lbl_1_bss_7C85C__fzgx_owner + 0x72))
+#endif
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern f32 lbl_1_rodata_26F8[22];
 extern s32 fn_1_4E92C(s32 arg0, u32 arg1, s16 arg2, s16 arg3, u32 arg4);
@@ -691,6 +700,7 @@ extern void fn_1_EF0A8(void);
 extern void fn_1_EF488(void);
 extern void fn_1_EF4F8(void);
 extern void fn_1_EFA8C(void);
+#ifdef __MWERKS__
 extern u8 fn_1_ECDFC__fzgx_offset_0[];
 extern u8 fn_1_ECE00__fzgx_offset_0[];
 extern u8 fn_1_ECE04__fzgx_offset_0[];
@@ -743,6 +753,60 @@ extern u8 lbl_1_data_3E4BC__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4C8__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4F4__fzgx_offset_0[];
 extern u8 lbl_1_data_3E504__fzgx_offset_0[];
+#else
+extern u8 fn_1_ECDFC__fzgx_offset_0[] __asm__("fn_1_ECDFC");
+extern u8 fn_1_ECE00__fzgx_offset_0[] __asm__("fn_1_ECE00");
+extern u8 fn_1_ECE04__fzgx_offset_0[] __asm__("fn_1_ECE04");
+extern u8 fn_1_ECF68__fzgx_offset_0[] __asm__("fn_1_ECF68");
+extern u8 fn_1_ECF88__fzgx_offset_0[] __asm__("fn_1_ECF88");
+extern u8 fn_1_ED540__fzgx_offset_0[] __asm__("fn_1_ED540");
+extern u8 fn_1_EE3F4__fzgx_offset_0[] __asm__("fn_1_EE3F4");
+extern u8 fn_1_EE530__fzgx_offset_0[] __asm__("fn_1_EE530");
+extern u8 fn_1_EEB44__fzgx_offset_0[] __asm__("fn_1_EEB44");
+extern u8 fn_1_EF0A0__fzgx_offset_0[] __asm__("fn_1_EF0A0");
+extern u8 fn_1_EF0A4__fzgx_offset_0[] __asm__("fn_1_EF0A4");
+extern u8 fn_1_EF0A8__fzgx_offset_0[] __asm__("fn_1_EF0A8");
+extern u8 fn_1_EF484__fzgx_offset_0[] __asm__("fn_1_EF484");
+extern u8 fn_1_EF488__fzgx_offset_0[] __asm__("fn_1_EF488");
+extern u8 fn_1_EF4F4__fzgx_offset_0[] __asm__("fn_1_EF4F4");
+extern u8 fn_1_EF4F8__fzgx_offset_0[] __asm__("fn_1_EF4F8");
+extern u8 fn_1_EF5DC__fzgx_offset_0[] __asm__("fn_1_EF5DC");
+extern u8 fn_1_EF5E0__fzgx_offset_0[] __asm__("fn_1_EF5E0");
+extern u8 fn_1_EF764__fzgx_offset_0[] __asm__("fn_1_EF764");
+extern u8 fn_1_EF768__fzgx_offset_0[] __asm__("fn_1_EF768");
+extern u8 fn_1_EF85C__fzgx_offset_0[] __asm__("fn_1_EF85C");
+extern u8 fn_1_EF860__fzgx_offset_0[] __asm__("fn_1_EF860");
+extern u8 fn_1_EF920__fzgx_offset_0[] __asm__("fn_1_EF920");
+extern u8 fn_1_EF924__fzgx_offset_0[] __asm__("fn_1_EF924");
+extern u8 fn_1_EF978__fzgx_offset_0[] __asm__("fn_1_EF978");
+extern u8 fn_1_EF97C__fzgx_offset_0[] __asm__("fn_1_EF97C");
+extern u8 fn_1_EFA18__fzgx_offset_0[] __asm__("fn_1_EFA18");
+extern u8 fn_1_EFA1C__fzgx_offset_0[] __asm__("fn_1_EFA1C");
+extern u8 fn_1_EFA4C__fzgx_offset_0[] __asm__("fn_1_EFA4C");
+extern u8 fn_1_EFA88__fzgx_offset_0[] __asm__("fn_1_EFA88");
+extern u8 fn_1_EFA8C__fzgx_offset_0[] __asm__("fn_1_EFA8C");
+extern u8 fn_1_F0164__fzgx_offset_0[] __asm__("fn_1_F0164");
+extern u8 fn_1_F0168__fzgx_offset_0[] __asm__("fn_1_F0168");
+extern u8 ghost_reset__fzgx_offset_0[] __asm__("ghost_reset");
+extern u8 lbl_1_data_3E358__fzgx_offset_0[] __asm__("lbl_1_data_3E358");
+extern u8 lbl_1_data_3E364__fzgx_offset_0[] __asm__("lbl_1_data_3E364");
+extern u8 lbl_1_data_3E36C__fzgx_offset_0[] __asm__("lbl_1_data_3E36C");
+extern u8 lbl_1_data_3E378__fzgx_offset_0[] __asm__("lbl_1_data_3E378");
+extern u8 lbl_1_data_3E380__fzgx_offset_0[] __asm__("lbl_1_data_3E380");
+extern u8 lbl_1_data_3E38C__fzgx_offset_0[] __asm__("lbl_1_data_3E38C");
+extern u8 lbl_1_data_3E394__fzgx_offset_0[] __asm__("lbl_1_data_3E394");
+extern u8 lbl_1_data_3E39C__fzgx_offset_0[] __asm__("lbl_1_data_3E39C");
+extern u8 lbl_1_data_3E3C0__fzgx_offset_0[] __asm__("lbl_1_data_3E3C0");
+extern u8 lbl_1_data_3E3CC__fzgx_offset_0[] __asm__("lbl_1_data_3E3CC");
+extern u8 lbl_1_data_3E3D8__fzgx_offset_0[] __asm__("lbl_1_data_3E3D8");
+extern u8 lbl_1_data_3E478__fzgx_offset_0[] __asm__("lbl_1_data_3E478");
+extern u8 lbl_1_data_3E48C__fzgx_offset_0[] __asm__("lbl_1_data_3E48C");
+extern u8 lbl_1_data_3E490__fzgx_offset_0[] __asm__("lbl_1_data_3E490");
+extern u8 lbl_1_data_3E4BC__fzgx_offset_0[] __asm__("lbl_1_data_3E4BC");
+extern u8 lbl_1_data_3E4C8__fzgx_offset_0[] __asm__("lbl_1_data_3E4C8");
+extern u8 lbl_1_data_3E4F4__fzgx_offset_0[] __asm__("lbl_1_data_3E4F4");
+extern u8 lbl_1_data_3E504__fzgx_offset_0[] __asm__("lbl_1_data_3E504");
+#endif
 extern void fn_1_F1960(u32 arg0, void *arg1, u32 arg2);
 extern uptr fn_1_8627C(s32 index);
 extern const f32 lbl_1_rodata_6C90;
@@ -836,7 +900,12 @@ extern void fn_1_F1950(void);
 extern u32 fn_8002071C();
 extern u32 fn_800206FC(u32 arg0);
 extern u32 ARGetDMAStatus(void);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_7C85C__fzgx_offset_71;
+#else
+FZGX_OWNER(lbl_1_bss_7C85C);
+#define lbl_1_bss_7C85C__fzgx_offset_71 (*(u8 *)(lbl_1_bss_7C85C__fzgx_owner + 0x71))
+#endif
 extern const f32 lbl_1_rodata_6D38;
 extern const f32 lbl_1_rodata_6D3C;
 extern const f32 lbl_1_rodata_6D40;
@@ -2591,7 +2660,14 @@ extern void fn_1_EC910(void);
 extern void fn_1_F1D70(void);
 extern s32 fn_1_F21B8(s32);
 extern void fn_1_53B14(u8 *, f32, f32, f32, f32, f32);
+/* Retail evaluates the string after the five floats: this block declares the string last. Compiled
+ * with the prologue, sprite.c's order applies (same registers: the string in r4, the floats in f1-f5). */
+#ifdef GHOST_C_PROLOGUE
+#define fn_1_EB8F4_text(color, x, y, z, s, t, id) fn_1_53C9C(color, id, x, y, z, s, t)
+#else
 extern void fn_1_53C9C(u8 *, f32, f32, f32, f32, f32, const char *);
+#define fn_1_EB8F4_text fn_1_53C9C
+#endif
 extern void fn_1_BFE20(s32, s32, f32, f32, f32, f32, f32);
 extern u32 ghost_test_flag(s32);
 extern void fn_1_A2D84(u32);
@@ -2631,6 +2707,7 @@ extern void fn_1_EF4F8(void);
 extern void fn_1_EFA8C(void);
 extern void fn_1_F0168(void);
 u8 fn_1_EB8F4__lbl_1_data_3E358[12] = "OVERTAKE";
+#ifdef __MWERKS__
 extern u8 fn_1_ECDFC__fzgx_offset_0[];
 extern u8 fn_1_ECE00__fzgx_offset_0[];
 extern u8 fn_1_ECE04__fzgx_offset_0[];
@@ -2683,6 +2760,60 @@ extern u8 lbl_1_data_3E4BC__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4C8__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4F4__fzgx_offset_0[];
 extern u8 lbl_1_data_3E504__fzgx_offset_0[];
+#else
+extern u8 fn_1_ECDFC__fzgx_offset_0[] __asm__("fn_1_ECDFC");
+extern u8 fn_1_ECE00__fzgx_offset_0[] __asm__("fn_1_ECE00");
+extern u8 fn_1_ECE04__fzgx_offset_0[] __asm__("fn_1_ECE04");
+extern u8 fn_1_ECF68__fzgx_offset_0[] __asm__("fn_1_ECF68");
+extern u8 fn_1_ECF88__fzgx_offset_0[] __asm__("fn_1_ECF88");
+extern u8 fn_1_ED540__fzgx_offset_0[] __asm__("fn_1_ED540");
+extern u8 fn_1_EE3F4__fzgx_offset_0[] __asm__("fn_1_EE3F4");
+extern u8 fn_1_EE530__fzgx_offset_0[] __asm__("fn_1_EE530");
+extern u8 fn_1_EEB44__fzgx_offset_0[] __asm__("fn_1_EEB44");
+extern u8 fn_1_EF0A0__fzgx_offset_0[] __asm__("fn_1_EF0A0");
+extern u8 fn_1_EF0A4__fzgx_offset_0[] __asm__("fn_1_EF0A4");
+extern u8 fn_1_EF0A8__fzgx_offset_0[] __asm__("fn_1_EF0A8");
+extern u8 fn_1_EF484__fzgx_offset_0[] __asm__("fn_1_EF484");
+extern u8 fn_1_EF488__fzgx_offset_0[] __asm__("fn_1_EF488");
+extern u8 fn_1_EF4F4__fzgx_offset_0[] __asm__("fn_1_EF4F4");
+extern u8 fn_1_EF4F8__fzgx_offset_0[] __asm__("fn_1_EF4F8");
+extern u8 fn_1_EF5DC__fzgx_offset_0[] __asm__("fn_1_EF5DC");
+extern u8 fn_1_EF5E0__fzgx_offset_0[] __asm__("fn_1_EF5E0");
+extern u8 fn_1_EF764__fzgx_offset_0[] __asm__("fn_1_EF764");
+extern u8 fn_1_EF768__fzgx_offset_0[] __asm__("fn_1_EF768");
+extern u8 fn_1_EF85C__fzgx_offset_0[] __asm__("fn_1_EF85C");
+extern u8 fn_1_EF860__fzgx_offset_0[] __asm__("fn_1_EF860");
+extern u8 fn_1_EF920__fzgx_offset_0[] __asm__("fn_1_EF920");
+extern u8 fn_1_EF924__fzgx_offset_0[] __asm__("fn_1_EF924");
+extern u8 fn_1_EF978__fzgx_offset_0[] __asm__("fn_1_EF978");
+extern u8 fn_1_EF97C__fzgx_offset_0[] __asm__("fn_1_EF97C");
+extern u8 fn_1_EFA18__fzgx_offset_0[] __asm__("fn_1_EFA18");
+extern u8 fn_1_EFA1C__fzgx_offset_0[] __asm__("fn_1_EFA1C");
+extern u8 fn_1_EFA4C__fzgx_offset_0[] __asm__("fn_1_EFA4C");
+extern u8 fn_1_EFA88__fzgx_offset_0[] __asm__("fn_1_EFA88");
+extern u8 fn_1_EFA8C__fzgx_offset_0[] __asm__("fn_1_EFA8C");
+extern u8 fn_1_F0164__fzgx_offset_0[] __asm__("fn_1_F0164");
+extern u8 fn_1_F0168__fzgx_offset_0[] __asm__("fn_1_F0168");
+extern u8 ghost_reset__fzgx_offset_0[] __asm__("ghost_reset");
+extern u8 lbl_1_data_3E358__fzgx_offset_0[] __asm__("lbl_1_data_3E358");
+extern u8 lbl_1_data_3E364__fzgx_offset_0[] __asm__("lbl_1_data_3E364");
+extern u8 lbl_1_data_3E36C__fzgx_offset_0[] __asm__("lbl_1_data_3E36C");
+extern u8 lbl_1_data_3E378__fzgx_offset_0[] __asm__("lbl_1_data_3E378");
+extern u8 lbl_1_data_3E380__fzgx_offset_0[] __asm__("lbl_1_data_3E380");
+extern u8 lbl_1_data_3E38C__fzgx_offset_0[] __asm__("lbl_1_data_3E38C");
+extern u8 lbl_1_data_3E394__fzgx_offset_0[] __asm__("lbl_1_data_3E394");
+extern u8 lbl_1_data_3E39C__fzgx_offset_0[] __asm__("lbl_1_data_3E39C");
+extern u8 lbl_1_data_3E3C0__fzgx_offset_0[] __asm__("lbl_1_data_3E3C0");
+extern u8 lbl_1_data_3E3CC__fzgx_offset_0[] __asm__("lbl_1_data_3E3CC");
+extern u8 lbl_1_data_3E3D8__fzgx_offset_0[] __asm__("lbl_1_data_3E3D8");
+extern u8 lbl_1_data_3E478__fzgx_offset_0[] __asm__("lbl_1_data_3E478");
+extern u8 lbl_1_data_3E48C__fzgx_offset_0[] __asm__("lbl_1_data_3E48C");
+extern u8 lbl_1_data_3E490__fzgx_offset_0[] __asm__("lbl_1_data_3E490");
+extern u8 lbl_1_data_3E4BC__fzgx_offset_0[] __asm__("lbl_1_data_3E4BC");
+extern u8 lbl_1_data_3E4C8__fzgx_offset_0[] __asm__("lbl_1_data_3E4C8");
+extern u8 lbl_1_data_3E4F4__fzgx_offset_0[] __asm__("lbl_1_data_3E4F4");
+extern u8 lbl_1_data_3E504__fzgx_offset_0[] __asm__("lbl_1_data_3E504");
+#endif
 static struct { u32 w_0[15]; void *p_3C[8]; u32 w_5C[9]; void *p_80[20]; } fzgx_pool_init_lbl_1_data_3E358__fzgx_offset_C = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x4A554D50, 0x0, 0x454E454D, 0x59484954, 0x0, 0x57414C4C, 0x48495400, 0x53494445, 0x42595349, 0x44450000, 0x53544152, 0x54000000, 0x474F414C, 0x0, 0x4C415000},
     {lbl_1_data_3E358__fzgx_offset_0, lbl_1_data_3E364__fzgx_offset_0, lbl_1_data_3E36C__fzgx_offset_0, lbl_1_data_3E378__fzgx_offset_0, lbl_1_data_3E380__fzgx_offset_0, lbl_1_data_3E38C__fzgx_offset_0, lbl_1_data_3E394__fzgx_offset_0, lbl_1_data_3E39C__fzgx_offset_0},
@@ -2938,7 +3069,7 @@ void fn_1_EB8F4(void)
         return;
     }
     {
-        fn_1_53C9C((u8 *)&panelColor,
+        fn_1_EB8F4_text((u8 *)&panelColor,
             lbl_1_rodata_6BAC, lbl_1_rodata_6BB0, lbl_1_rodata_6BB4, lbl_1_rodata_6BB8, lbl_1_rodata_6BBC,
             fn_1_EB8F4__fzgx_pool_init_lbl_1_data_3E514[lbl_801A66B4]);
     }
@@ -3850,8 +3981,10 @@ packed_flag:
 #include "psvec.h"
 
 
+#ifndef GHOST_C_PROLOGUE
 typedef struct { f32 x, y, z; } GVec;
 typedef struct { u8 r, g, b, a; } GColor;
+#endif
 typedef struct { f32 m[3][4]; } GMtx;
 
 typedef struct {
@@ -4046,7 +4179,9 @@ extern u8 lbl_1_data_3E358[];
 extern s16 lbl_1_bss_960;
 extern u32 lbl_801A66A0;
 
+#ifndef GHOST_C_PROLOGUE
 extern const GVec lbl_1_rodata_6CBC;
+#endif
 extern const f32 lbl_1_rodata_6C90;
 extern const f32 lbl_1_rodata_6B60;
 extern const f32 lbl_1_rodata_6BD0;
@@ -4060,6 +4195,7 @@ extern const f32 lbl_1_rodata_6D00;
 extern const f32 lbl_1_rodata_6C18;
 extern const f64 lbl_1_rodata_6D08;
 extern const f32 lbl_1_rodata_6D10;
+#ifndef GHOST_C_PROLOGUE
 extern const GColor lbl_1_rodata_6CC8;
 extern const GColor lbl_1_rodata_6CCC;
 extern const GColor lbl_1_rodata_6CD0;
@@ -4072,12 +4208,15 @@ extern const f32 lbl_1_rodata_6D18;
 extern const GColor lbl_1_rodata_6CE0;
 extern const GColor lbl_1_rodata_6CE4;
 extern const GColor lbl_1_rodata_6CE8;
+#endif
 extern const f32 lbl_1_rodata_6D24;
 extern const f32 lbl_1_rodata_6D20;
 
 extern int fn_1_4C10(void);
 extern void fn_1_984F0(void *);
+#ifndef GHOST_C_PROLOGUE
 extern void fn_1_F143C(void *, s32, const void *, const void *, void *);
+#endif
 extern void fn_1_F23E8(void);
 extern void fn_1_98634(f32);
 extern void fn_1_983CC(void *, void *);
@@ -4099,7 +4238,9 @@ extern void fn_1_495C8(u8);
 extern void fn_1_494DC(s16);
 extern void fn_1_495B0(u32);
 extern void fn_1_49514(u32 *);
+#ifndef GHOST_C_PROLOGUE
 extern u32 fn_1_58C4(void);
+#endif
 extern void fn_1_4955C(f32, f32);
 extern f32 fn_1_51AC0(f32);
 extern f32 fn_1_519FC(f32);
@@ -4187,7 +4328,7 @@ void fn_1_ED540(void) {
                 GVec up = lbl_1_rodata_6CBC;
                 lbl_8006D758();
                 lbl_8006DB74(&mtx2);
-                fn_1_F143C(&ghostObj[1], 0, &up, &up, &mtx2);
+                fn_1_F143C((void *)&ghostObj[1], 0, (const void *)&up, (const void *)&up, &mtx2);
                 fn_1_F23E8();
                 fn_1_98634(lbl_1_rodata_6C90);
                 fn_1_983CC(&ghostObj[1], ghostCar[0]);
@@ -4700,7 +4841,9 @@ typedef struct {
     u8 arr_3B80[0x58];
     u32 unk_3BD8;
 } fn_1_EE530_Bss7B180;
+#ifndef GHOST_C_PROLOGUE
 extern fn_1_EE530_Bss7B180 lbl_1_bss_7B180;
+#endif
 
 extern u8 lbl_1_data_3E62C[0x80];
 extern u8 lbl_1_data_3E73C[0x158];
@@ -4718,9 +4861,11 @@ extern void fn_1_56000(u8,u8,u8);
 extern void fn_1_5621C(f32,f32,f32,f32);
 extern void fn_1_56298(f32,f32,f32,f32);
 extern void fn_1_681C(u32,u32 *);
+#ifndef GHOST_C_PROLOGUE
 /* car.c takes s8; retail passes the (s8) value without a second extsb, as an s32 prototype does */
 extern void fn_1_875B4(void *,void *,s32,f32);
 extern void fn_1_875EC(void *,void *,s32,f32);
+#endif
 extern void fn_1_87610(void *,void *);
 extern void fn_80072558(void);
 extern void fn_80074A60(u32,u32);
@@ -4760,7 +4905,7 @@ void fn_1_EE530(void) {
  f32 loc_20[12];
  f32 loc_14[3];
  f32 loc_8[3];
- p_lbl_1_bss_7B180 = &lbl_1_bss_7B180;
+ p_lbl_1_bss_7B180 = (fn_1_EE530_Bss7B180 *)&lbl_1_bss_7B180;
  if ((sptr)p_lbl_1_bss_7B180->unk_8 != 0) {
  if (p_lbl_1_bss_7B180->unk_174E <= 1) v0=0;
  else if (p_lbl_1_bss_7B180->unk_174E <= 3) v0=1;

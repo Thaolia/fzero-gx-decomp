@@ -10,14 +10,14 @@ extern void mpvvlc2_InitDcSizY(void);
 extern void mpvvlc2_InitDcSizC(void);
 extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
 extern unsigned int lbl_12_bss_52F0[128];
-extern unsigned char lbl_12_bss_54F0[1024];
-extern unsigned char lbl_12_bss_58F0[1024];
-extern unsigned char lbl_12_bss_5CF0[128];
-extern unsigned char lbl_12_bss_5D70[128];
+extern s8 lbl_12_bss_54F0[1024];
+extern s8 lbl_12_bss_58F0[1024];
+extern s8 lbl_12_bss_5CF0[128];
+extern s8 lbl_12_bss_5D70[128];
 extern s16 lbl_12_bss_6230[0x80];
 extern s16 lbl_12_bss_61F0[0x20];
 extern signed short lbl_12_bss_6330[64];
-extern u16 lbl_12_bss_63B0[32];
+extern s16 lbl_12_bss_63B0[32];
 extern s16 lbl_12_bss_6430[0x80];
 extern s16 lbl_12_bss_63F0[0x20];
 extern s16 lbl_12_bss_6570[0x80];
@@ -454,7 +454,7 @@ void mpvvlc_InitMbTypeBpic(void) {
 /* --- rel/movie_module/fn_12_1014C.c --- */
 
 void fn_12_1014C(void) {
-    u16 *table = lbl_12_bss_63B0;
+    u16 *table = (u16 *)lbl_12_bss_63B0;
     s32 i = 0;
 
     table[0] = 0x1106;
@@ -850,46 +850,62 @@ static const u32 fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0[4] = { /* mpvvlt
     0x01100205, 0x07000302, 0x0401010F, 0x010E0204,
 };
 
-static s16 *lbl_12_bss_6944; /* mpvvlc_mbai_i_0 */
-static s16 *lbl_12_bss_6940; /* mpvvlc_mbai_i_1 */
-static s16 *lbl_12_bss_693C; /* mpvvlc_mbai_p_0 */
-static s16 *lbl_12_bss_6938; /* mpvvlc_mbai_p_1 */
-static s16 *lbl_12_bss_6934; /* mpvvlc_mbai_b_0 */
-static s16 *lbl_12_bss_6930; /* mpvvlc_mbai_b_1 */
-static s16 *lbl_12_bss_692C; /* mpvvlc_p_mbtype */
-static s16 *lbl_12_bss_6928; /* mpvvlc_b_mbtype */
-static s16 *lbl_12_bss_6924; /* mpvvlc_motion_0 */
-static s16 *lbl_12_bss_6920; /* mpvvlc_motion_1 */
-static s16 *lbl_12_bss_691C; /* mpvvlc_cbp */
-static s8 *lbl_12_bss_6918;  /* mpvvlc_y_dcsiz */
-static s8 *lbl_12_bss_6914;  /* mpvvlc_c_dcsiz */
-static s8 *lbl_12_bss_6910;  /* mpvvlc2_y_dcsiz */
-static s8 *lbl_12_bss_690C;  /* mpvvlc2_c_dcsiz */
-static u32 *lbl_12_bss_6908; /* mpvvlc_run_level_0c */
-static u32 *lbl_12_bss_6904; /* mpvvlc_run_level_0b */
-static u32 *lbl_12_bss_6900; /* mpvvlc_run_level_0a */
-static u32 *lbl_12_bss_68FC; /* mpvvlc_run_level_1 */
-static u32 *lbl_12_bss_68F8; /* mpvvlc_run_level_2 */
-static u32 *lbl_12_bss_68F4; /* mpvvlc_run_level_4 */
-static u32 *lbl_12_bss_68F0; /* mpvvlc_run_level_8 */
+#include "fzgx_interior.h"
 
-static s16 lbl_12_bss_66F0[0x100];               /* mpvvlt_mbai_i_0 */
-static s16 lbl_12_bss_6670[0x40];                /* mpvvlt_mbai_i_1 */
-static s16 lbl_12_bss_6570[0x80];                /* mpvvlt_mbai_p_0 */
-static s16 lbl_12_bss_6530[0x20];                /* mpvvlt_mbai_p_1 */
-static s16 lbl_12_bss_6430[0x80];                /* mpvvlt_mbai_b_0 */
-static s16 lbl_12_bss_63F0[0x20];                /* mpvvlt_mbai_b_1 */
-static s16 lbl_12_bss_63B0[0x20];                /* mpvvlt_p_mbtype */
-static s16 lbl_12_bss_6330[0x40];                /* mpvvlt_b_mbtype */
-static s16 lbl_12_bss_6230[0x80];                /* mpvvlt_motion_0 */
-static s16 lbl_12_bss_61F0[0x20];                /* mpvvlt_motion_1 */
+/* The matching build defines the TU objects here, off its own section bases; elsewhere they are
+   the module data objects mpv_dec.c also reads. */
+#ifdef __MWERKS__
+#define MPVVLC_OBJECT static
+#else
+#define MPVVLC_OBJECT extern
+#endif
+
+MPVVLC_OBJECT s16 *lbl_12_bss_6944; /* mpvvlc_mbai_i_0 */
+MPVVLC_OBJECT s16 *lbl_12_bss_6940; /* mpvvlc_mbai_i_1 */
+MPVVLC_OBJECT s16 *lbl_12_bss_693C; /* mpvvlc_mbai_p_0 */
+MPVVLC_OBJECT s16 *lbl_12_bss_6938; /* mpvvlc_mbai_p_1 */
+MPVVLC_OBJECT s16 *lbl_12_bss_6934; /* mpvvlc_mbai_b_0 */
+MPVVLC_OBJECT s16 *lbl_12_bss_6930; /* mpvvlc_mbai_b_1 */
+MPVVLC_OBJECT s16 *lbl_12_bss_692C; /* mpvvlc_p_mbtype */
+MPVVLC_OBJECT s16 *lbl_12_bss_6928; /* mpvvlc_b_mbtype */
+MPVVLC_OBJECT s16 *lbl_12_bss_6924; /* mpvvlc_motion_0 */
+MPVVLC_OBJECT s16 *lbl_12_bss_6920; /* mpvvlc_motion_1 */
+MPVVLC_OBJECT s16 *lbl_12_bss_691C; /* mpvvlc_cbp */
+MPVVLC_OBJECT s8 *lbl_12_bss_6918;  /* mpvvlc_y_dcsiz */
+MPVVLC_OBJECT s8 *lbl_12_bss_6914;  /* mpvvlc_c_dcsiz */
+MPVVLC_OBJECT s8 *lbl_12_bss_6910;  /* mpvvlc2_y_dcsiz */
+MPVVLC_OBJECT s8 *lbl_12_bss_690C;  /* mpvvlc2_c_dcsiz */
+MPVVLC_OBJECT u32 *lbl_12_bss_6908; /* mpvvlc_run_level_0c */
+MPVVLC_OBJECT u32 *lbl_12_bss_6904; /* mpvvlc_run_level_0b */
+MPVVLC_OBJECT u32 *lbl_12_bss_6900; /* mpvvlc_run_level_0a */
+MPVVLC_OBJECT u32 *lbl_12_bss_68FC; /* mpvvlc_run_level_1 */
+MPVVLC_OBJECT u32 *lbl_12_bss_68F8; /* mpvvlc_run_level_2 */
+MPVVLC_OBJECT u32 *lbl_12_bss_68F4; /* mpvvlc_run_level_4 */
+MPVVLC_OBJECT u32 *lbl_12_bss_68F0; /* mpvvlc_run_level_8 */
+
+MPVVLC_OBJECT s16 lbl_12_bss_66F0[0x100];               /* mpvvlt_mbai_i_0 */
+MPVVLC_OBJECT s16 lbl_12_bss_6670[0x40];                /* mpvvlt_mbai_i_1 */
+MPVVLC_OBJECT s16 lbl_12_bss_6570[0x80];                /* mpvvlt_mbai_p_0 */
+MPVVLC_OBJECT s16 lbl_12_bss_6530[0x20];                /* mpvvlt_mbai_p_1 */
+MPVVLC_OBJECT s16 lbl_12_bss_6430[0x80];                /* mpvvlt_mbai_b_0 */
+MPVVLC_OBJECT s16 lbl_12_bss_63F0[0x20];                /* mpvvlt_mbai_b_1 */
+MPVVLC_OBJECT s16 lbl_12_bss_63B0[0x20];                /* mpvvlt_p_mbtype */
+MPVVLC_OBJECT s16 lbl_12_bss_6330[0x40];                /* mpvvlt_b_mbtype */
+MPVVLC_OBJECT s16 lbl_12_bss_6230[0x80];                /* mpvvlt_motion_0 */
+MPVVLC_OBJECT s16 lbl_12_bss_61F0[0x20];                /* mpvvlt_motion_1 */
+#ifdef __MWERKS__
 static s16 fn_12_10F3C__lbl_12_bss_5D70__fzgx_offset_80[0x200]; /* mpvvlt_cbp */
-static s8 lbl_12_bss_5D70[0x80];                 /* mpvvlt_y_dcsiz */
-static s8 lbl_12_bss_5CF0[0x80];                 /* mpvvlt_c_dcsiz */
-static s8 lbl_12_bss_58F0[0x400];                /* mpvvlt2_y_dcsiz */
-static s8 lbl_12_bss_54F0[0x400];                /* mpvvlt2_c_dcsiz */
-static u32 lbl_12_bss_52F0[0x80];                /* mpvvlt_run_level_8 */
+#else
+FZGX_OWNER(lbl_12_bss_5D70);
+#define fn_12_10F3C__lbl_12_bss_5D70__fzgx_offset_80 ((s16 *)(lbl_12_bss_5D70__fzgx_owner + 0x80))
+#endif
+MPVVLC_OBJECT s8 lbl_12_bss_5D70[0x80];                 /* mpvvlt_y_dcsiz */
+MPVVLC_OBJECT s8 lbl_12_bss_5CF0[0x80];                 /* mpvvlt_c_dcsiz */
+MPVVLC_OBJECT s8 lbl_12_bss_58F0[0x400];                /* mpvvlt2_y_dcsiz */
+MPVVLC_OBJECT s8 lbl_12_bss_54F0[0x400];                /* mpvvlt2_c_dcsiz */
+MPVVLC_OBJECT u32 lbl_12_bss_52F0[0x80];                /* mpvvlt_run_level_8 */
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void mpv_vlc_layout(void) {
     const void *volatile object; /* fzgx-allow: S2 TU object first-access order */
@@ -939,6 +955,7 @@ static void mpv_vlc_layout(void) {
     object = &fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0;
 }
 #pragma section code_type ".text"
+#endif
 
 extern void fn_12_10980(void);          /* mpvvlc_InitMbaiIpic */
 extern void fn_12_105BC(void);          /* mpvvlc_InitMbaiPpic */

@@ -1411,7 +1411,7 @@ extern u32 lbl_8006DCA4(void);
 extern u32 lbl_8006D5F0(void *, void *, f32);
 extern void *memset(void *, int, u32);
 extern void fn_1_1030D4(void *entry, void *arg);
-extern f64 lbl_8006D188(s32 value);
+extern f32 lbl_8006D188(s32 value);
 
 /* the part record's model pointer chain (+0x344, +0x8, +0x0), as fn_1_14DEC8 and fn_1_14E09C read it */
 typedef struct {
@@ -2423,7 +2423,7 @@ extern u32 lbl_8006DCA4(void);
 extern u32 lbl_8006D5F0(void *, void *, f32);
 extern void *memset(void *, int, u32);
 extern void fn_1_1030D4(void *entry, void *arg);
-extern f64 lbl_8006D188(s32 value);
+extern f32 lbl_8006D188(s32 value);
 
 typedef struct {
     s16 value;

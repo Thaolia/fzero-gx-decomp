@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -710,9 +711,9 @@ extern void fn_1_131B90(void);
 extern void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3, s16 arg4, int arg5, int arg6);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
-extern s32 fn_1_45D0();
+extern void *fn_1_45D0();
 extern void fn_1_FC414(void *arg0, void *arg1);
-extern u32 fn_80008BEC(u32 arg0, int arg1, int arg2);
+extern u32 fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_7F3AC();
 extern fn_1_1358BC_Table lbl_1_rodata_88BC;
 extern const f32 lbl_1_rodata_8960;
@@ -5888,8 +5889,8 @@ void fn_1_13F848(u32 arg0) {
     u32* handles = (u32*)lbl_1_bss_8E3E4;
 
     handles[selected_slot] =
-        fn_1_45D0(lbl_801A6410, 0x10440, lbl_1_data_419E0, 0x14F9);
-    fn_1_FC414( (void *)(handles[selected_slot]), (void *)(1));
+        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x10440, lbl_1_data_419E0, 0x14F9));
+    fn_1_FC414( (void *)FZGX_MMU_ADDR(handles[selected_slot]), (void *)(1));
 }
 /* fzgx:end fn_1_13F848 */
 
@@ -5898,7 +5899,7 @@ void fn_1_13F848(u32 arg0) {
 uptr fn_1_13F8B0(u32 key) {
     u32 slot = key & 0xFF;
 
-    return ((u32 *)lbl_1_bss_8E3E4)[slot];
+    return FZGX_MMU_ADDR(((u32 *)lbl_1_bss_8E3E4)[slot]);
 }
 /* fzgx:end fn_1_13F8B0 */
 
@@ -5911,7 +5912,7 @@ void fn_1_13F8C4(s32 arg_sp0) {
     var_r26 = 0;
     while (var_r26 < 8U) {
         temp_r27 = (var_r26 * 4) & 0x3FC;
-        temp_r4 = (*(void **)((&(((u8 *)&lbl_1_bss_8E3E4))[temp_r27])));
+        temp_r4 = (void *)FZGX_MMU_ADDR(*(u32 *)((&(((u8 *)&lbl_1_bss_8E3E4))[temp_r27])));
         if (temp_r4 != NULL) {
             fn_1_46B4((*((struct fn_1_13F8C4_lbl_801A6410 *)&lbl_801A6410)).unk_0, (uptr)(temp_r4), (const char *)(&lbl_1_data_419E0), 0x150B);
         }
@@ -5942,15 +5943,15 @@ u32 fn_1_13F974(u32 slot_arg) {
     u32* resource_slots = (u32*)lbl_1_bss_8E404;
 
     resource_slots[slot] =
-        fn_1_45D0(lbl_801A6410, 0x440, lbl_1_data_419E0, 0x1528);
-    return fn_80008BEC(resource_slots[slot], 0, 0x440);
+        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x440, lbl_1_data_419E0, 0x1528));
+    return fn_80008BEC((void *)FZGX_MMU_ADDR(resource_slots[slot]), 0, 0x440);
 }
 /* fzgx:end fn_1_13F974 */
 
 /* fzgx:begin fn_1_13F9DC */
 // Look up the static-display object stored in the caller-selected byte slot.
-u32 fn_1_13F9DC(u32 slot) {
-    return ((u32*)lbl_1_bss_8E404)[slot & 0xFF];
+uptr fn_1_13F9DC(u32 slot) {
+    return FZGX_MMU_ADDR(((u32*)lbl_1_bss_8E404)[slot & 0xFF]);
 }
 /* fzgx:end fn_1_13F9DC */
 

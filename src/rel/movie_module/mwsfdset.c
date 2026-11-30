@@ -8,6 +8,8 @@ typedef struct Fn12_3A600_Result {
     u8 _pad14[0x2c];
 } Fn12_3A600_Result;
 
+#ifndef FZGX_TYPEDEF_Fn12_39A68_Result
+#define FZGX_TYPEDEF_Fn12_39A68_Result
 typedef struct Fn12_39A68_Result {
     u8 _pad0[4];
     s32 f04;
@@ -17,6 +19,7 @@ typedef struct Fn12_39A68_Result {
     s32 f1c;
     u8 _pad20[0x20];
 } Fn12_39A68_Result;
+#endif
 
 typedef struct Fn12_39DA0_Result {
     u8 _pad[0x10];
@@ -46,12 +49,15 @@ typedef struct Fn12_3A4CC_Result {
     u8 _pad28[0x20];
 } Fn12_3A4CC_Result;
 
+#ifndef FZGX_TYPEDEF_Fn12_39A68_Object
+#define FZGX_TYPEDEF_Fn12_39A68_Object
 typedef struct Fn12_39A68_Object {
     u8 _pad0[4];
     s32 unk4;
     u8 _pad8[0x38];
     uptr unk40;
 } Fn12_39A68_Object;
+#endif
 extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);
@@ -804,13 +810,18 @@ s32 fn_12_3A600(Fn12_3A600_Object *object) {
 #include "types.h"
 
 /* --- rel/movie_module/fn_12_3A69C.c --- */
+#ifndef FZGX_TYPEDEF_Fn12_39A68_Object
+#define FZGX_TYPEDEF_Fn12_39A68_Object
 typedef struct Fn12_39A68_Object {
     u8 _pad0[4];
     s32 unk4;
     u8 _pad8[0x38];
     uptr unk40;
 } Fn12_39A68_Object;
+#endif
 
+#ifndef FZGX_TYPEDEF_Fn12_39A68_Result
+#define FZGX_TYPEDEF_Fn12_39A68_Result
 typedef struct Fn12_39A68_Result {
     u8 _pad0[4];
     s32 f04;
@@ -820,11 +831,17 @@ typedef struct Fn12_39A68_Result {
     s32 f1c;
     u8 _pad20[0x20];
 } Fn12_39A68_Result;
+#endif
 
+/* Private copies the matching build binds to the retail rodata; other compilers use the module's object. */
+#ifdef __MWERKS__
 static const char lbl_12_rodata_2718[212] = { 69, 49, 49, 50, 50, 54, 52, 48, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 83, 102, 100, 72, 110, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 69, 50, 48, 57, 51, 48, 48, 49, 32, 109, 119, 80, 108, 121, 65, 116, 116, 97, 99, 104, 77, 50, 118, 58, 32, 119, 111, 114, 107, 115, 105, 122, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0, 0, 69, 50, 49, 49, 48, 53, 49, 58, 32, 109, 119, 80, 108, 121, 83, 101, 116, 70, 108, 111, 97, 116, 83, 112, 101, 101, 100, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0, 0, 0, 0, 63, -32, 0, 0, 0, 0, 0, 0, 68, 122, 0, 0, 0, 0, 0, 0, 67, 48, 0, 0, -128, 0, 0, 0, 69, 51, 48, 50, 50, 53, 49, 58, 32, 109, 119, 80, 108, 121, 83, 101, 116, 83, 112, 101, 101, 100, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0 };
+#endif
 static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_D4[44] = { 69, 50, 48, 50, 49, 57, 49, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 80, 108, 121, 73, 110, 102, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100[48] = { 69, 50, 48, 50, 50, 51, 50, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 68, 114, 111, 112, 70, 114, 109, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
+#ifdef __MWERKS__
 static const char lbl_12_rodata_2848[49] = { 69, 49, 49, 50, 50, 54, 49, 57, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 83, 107, 105, 112, 68, 101, 99, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
+#endif
 extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);

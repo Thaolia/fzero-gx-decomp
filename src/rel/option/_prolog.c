@@ -487,6 +487,8 @@ typedef struct {
 } PadCfg;
 
 /* fn_4_6720 */
+#ifndef FZGX_TYPEDEF_PadInput
+#define FZGX_TYPEDEF_PadInput
 typedef struct {
     u16 unk_0;
     u16 unk_2;
@@ -496,6 +498,7 @@ typedef struct {
     u16 rep;     /* 0x10: buttons with auto-repeat */
     u16 unk_12;  /* 0x12: stick directions with auto-repeat */
 } PadInput;
+#endif
 
 /* fn_4_6720 */
 typedef struct {
@@ -1208,18 +1211,20 @@ s16 lbl_4_data_1214 = -1;
 #include "game/pad.h"
 
 /* A pad state (0x14 bytes); lbl_1_bss_9F8 holds one per port. */
+#ifndef FZGX_TYPEDEF_PadInput
+#define FZGX_TYPEDEF_PadInput
 typedef struct {
     u16 unk_0;
     u16 unk_2;
     u8 pad_4[0x4];
-    u16 unk_8;
-    u16 unk_A;
-    u8 pad_C[0x4];
-    u16 unk_10;
-    u16 unk_12;
-} fn_4_0_Pad;
+    u16 trig;    /* 0x08: buttons newly pressed */
+    u8 pad_A[0x6];
+    u16 rep;     /* 0x10: buttons with auto-repeat */
+    u16 unk_12;  /* 0x12: stick directions with auto-repeat */
+} PadInput;
+#endif
 
-extern fn_4_0_Pad lbl_1_bss_9F8[4];
+extern PadInput lbl_1_bss_9F8[4];
 
 extern void fn_1_A2D84(u32);
 
@@ -1233,19 +1238,19 @@ s32 fn_4_0(u32 out0, u32 a, u32 b, s32 index, u32 select)
     res = out0;
     if (index == -1) {
         if (select == 0) {
-            x = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3);
-            y = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 2);
+            x = PAD_BIT(lbl_1_bss_9F8[0].rep, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3);
+            y = PAD_BIT(lbl_1_bss_9F8[0].rep, 2) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 2);
         } else {
-            x = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 0) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 0);
-            y = PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1);
+            x = PAD_BIT(lbl_1_bss_9F8[0].rep, 0) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 0);
+            y = PAD_BIT(lbl_1_bss_9F8[0].rep, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1);
         }
     } else {
         if (select == 0) {
-            x = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 3);
-            y = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 2);
+            x = PAD_BIT(lbl_1_bss_9F8[index].rep, 3) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 3);
+            y = PAD_BIT(lbl_1_bss_9F8[index].rep, 2) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 2);
         } else {
-            x = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 0) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 0);
-            y = PAD_BIT(lbl_1_bss_9F8[index].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 1);
+            x = PAD_BIT(lbl_1_bss_9F8[index].rep, 0) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 0);
+            y = PAD_BIT(lbl_1_bss_9F8[index].rep, 1) || PAD_BIT(lbl_1_bss_9F8[index].unk_12, 1);
         }
     }
     if (x) n = -1;
@@ -5323,9 +5328,9 @@ typedef struct {
 extern void fn_1_B9BE0(void);
 extern void fn_1_B9DE8(void *);
 extern u32 fn_1_B9C0C(void);
-extern u32 fn_1_1380F0(char *);
-extern u32 fn_1_13ABA8(u32);
-extern u32 fn_1_B7C00(void);
+extern void fn_1_1380F0(const char *);
+extern void fn_1_13ABA8(u32);
+extern u8 fn_1_B7C00(void);
 extern s8 fn_1_BA144(u32 *);
 extern u32 fn_1_BC310(void *);
 extern u32 fn_1_C0510(void *);

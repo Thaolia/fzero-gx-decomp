@@ -138,6 +138,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| (pending) | M-019 to M-021 and the port's GCC compile: 47 of the 122 sources that failed now compile with the port's flags, every game source among them (`car.c`, `game.c`, `mathutil.c`, `archive.c`, `ghost.c`, `camera.c`, `sound.c`, `_prolog_b.c`, `load.c`, `driver.c`, the customize, movie_module and axfx files...); M-019's words are classified as run-time pointer slots (`uptr`) or fixed-layout words (`FZGX_MMU_ADDR`/`FZGX_MMU_HANDLE`); M-020 uses `dolphin/hw_regs.h`; M-021: `mathutil.c` has C for every asm function and the 22 entry labels, the 46 data objects belong to TUs that now compile or get non-MWCC definitions |
 | `7fe8570` | M-016 to M-018: interior references spelled for non-MWCC builds (`fzgx_interior.h`), primers and sinks MWCC-only, one definition per initialised object outside MWCC; the port's link analysis reports no interior, tooling or duplicate symbol |
 | `c1b08c4` | M-014: car descriptors' word 0 is `u32` (`StcoliDesc`, `DispEntry`, `StatRecord`, layout checked on every target with `CHECK_*_FIXED`), the custom machine's name goes through `FZGX_MMU_HANDLE`; M-015; 59 `ptr_width` sites: each pointer has the width of the data it walks |
 | `e0b5ac7` | M-013: `include/mmu.h` declares the VM functions once; cardata names are read through `FZGX_MMU_ADDR` (`_prolog.c`, `coli_b.c`, `sel_static_disp_c.c`) |
@@ -226,6 +227,23 @@ MWCC (port requests M-016 to M-018):
   out the unit's section under MWCC, so it stays there; other compilers see an `extern` and the data
   unit owns the object (except `adx_bsc.c`'s ADX key table, whose typed source copy is kept and
   whose big-endian byte blob is MWCC-only).
+
+Further rules found while making the remaining sources compile with GCC:
+
+- An interior reference at offset 0 is an asm-label alias outside MWCC
+  (`extern T OWNER__fzgx_offset_0[] __asm__("OWNER");`), so the block-scope redeclarations that
+  per-function units carry stay valid; nonzero offsets use `FZGX_OWNER` and a macro, and every
+  declaration of the name is wrapped.
+- A block compiled without its file's prologue (`noprologue`) may redeclare a type, an object or a
+  prototype differently. The prologue defines `<FILE>_C_PROLOGUE` and the block's copy sits under
+  `#ifndef <FILE>_C_PROLOGUE`: MWCC compiles the block alone and sees the original text.
+- A caller-side prototype that steers argument extension (`s16` vs `u32` parameters) stays under
+  `#ifdef __MWERKS__` as a marked device when the definition's spelling changes MWCC's code; other
+  compilers use the definition.
+- CodeWarrior `asm` functions keep their asm under `#ifdef __MWERKS__` and get a C translation in
+  `#else` (`mathutil.c`, `car.c`, `background_b.c`, axfx reverbs/chorus, Sofdec IDCT and motion
+  compensation kernels...). The C computes the same values; paired-single rounding and fused
+  multiply-adds may differ by an ulp.
 
 Check with the port: `make link-game` (or `src/tools/compile_game.py` and `link_game.py` on a
 decomp tree).

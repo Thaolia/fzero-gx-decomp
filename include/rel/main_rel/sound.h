@@ -19,8 +19,8 @@ extern s16 lbl_1_data_2D93C[0x62];
 // lbl_1_data_2D7B8: .data size 0x184, 5 refs from sound.c
 extern const char *lbl_1_data_2D7B8[0x61];
 
-// lbl_1_data_33F1C: .data size 0x8, 4 refs from sound.c (own data block)
-extern u32 lbl_1_data_33F1C;
+// lbl_1_data_33F1C: .data size 0x8, 5 refs from sound.c (own data block)
+extern char lbl_1_data_33F1C[8];
 
 // lbl_1_bss_6F1E0: .bss size 0x1, 3 refs from sound.c
 extern u8 lbl_1_bss_6F1E0;

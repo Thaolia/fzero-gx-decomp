@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 
 struct fn_12_7E58_a {
     f64 v[16];
@@ -701,7 +702,7 @@ void fn_12_8878(s16 *source, f64 *output, u32 *entries, const u8 *table) {
 
     p = entries + 1;
     for (groups = 6; groups > 0; groups--) {
-        dst = (u8 *)p[0];
+        dst = (u8 *)FZGX_MMU_ADDR(p[0]);
         stride = (s32)p[1];
         p += 2;
         base = dst;

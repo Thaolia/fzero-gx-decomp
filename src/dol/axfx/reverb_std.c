@@ -110,6 +110,7 @@ extern const f64 lbl_801A6FF0;
 /* Dolphin SDK axfx/reverb_std.c: the per-frame reverb kernel is a CodeWarrior asm function
  * in the original (hand-scheduled FPR code with its own stmw/stfd frame and the 2^52
  * int-to-float bias); the rest is C. */
+#ifdef __MWERKS__
 asm void fn_800248D4(register s32 *input, register Fn800244C8_ReverbStd *rv) {
     nofralloc
     stwu r1, -0x90(r1)
@@ -370,6 +371,82 @@ L_80024C04:
     addi r1, r1, 0x90
     blr
 }
+#else
+/* Reads one sample of a delay line and writes the next input after it: positions are byte
+   offsets into `inputs`, wrapping at `length`. */
+static f32 fn_800248D4_tap(Fn800244C8_DelayLine *dl, f32 in) {
+    f32 out;
+
+    *(f32 *)((u8 *)dl->inputs + dl->in_point) = in;
+    out = *(f32 *)((u8 *)dl->inputs + dl->out_point);
+    dl->in_point += 4;
+    if (dl->in_point == dl->length) {
+        dl->in_point = 0;
+    }
+    dl->out_point += 4;
+    if (dl->out_point == dl->length) {
+        dl->out_point = 0;
+    }
+    return out;
+}
+
+/* One 160-sample frame of each of the three channels, stored one after the other in `input`:
+   optional predelay, two parallel combs, an all-pass, the damping low-pass, a second all-pass,
+   then the wet/dry mix, truncated back to integers in place. */
+void fn_800248D4(s32 *input, Fn800244C8_ReverbStd *rv) {
+    f32 coef = rv->all_pass_coef;
+    f32 damping = rv->damping;
+    f32 wet = rv->level * 0.6f;
+    f32 dry = 0.6f - wet;
+    Fn800244C8_DelayLine *comb;
+    Fn800244C8_DelayLine *ap;
+    f32 *pre;
+    f32 lp;
+    f32 x;
+    f32 in;
+    f32 y;
+    f32 t;
+    s32 ch;
+    s32 i;
+
+    for (ch = 0; ch < 3; ch++) {
+        comb = &rv->comb[ch * 2];
+        ap = &rv->all_pass[ch * 2];
+        lp = rv->lp_last_out[ch];
+        pre = rv->pre_delay_ptr[ch];
+        for (i = 0; i < 160; i++, input++) {
+            x = (f32)*input;
+            in = x;
+            if (rv->pre_delay_time != 0) {
+                in = *pre;
+                *pre++ = x;
+                if (pre == rv->pre_delay_line[ch] + (rv->pre_delay_time - 1)) {
+                    pre = rv->pre_delay_line[ch];
+                }
+            }
+            comb[0].last_output = fn_800248D4_tap(&comb[0], rv->comb_coef[ch * 2] * comb[0].last_output + in);
+            comb[1].last_output = fn_800248D4_tap(&comb[1], rv->comb_coef[ch * 2 + 1] * comb[1].last_output + in);
+            t = comb[0].last_output + comb[1].last_output;
+
+            y = coef * ap[0].last_output + t;
+            t = ap[0].last_output - coef * y;
+            ap[0].last_output = fn_800248D4_tap(&ap[0], y);
+
+            t *= 0.3f;
+            t = damping * lp + t;
+            lp = t;
+
+            y = coef * ap[1].last_output + t;
+            t = ap[1].last_output - coef * y;
+            ap[1].last_output = fn_800248D4_tap(&ap[1], y);
+
+            *input = (s32)(wet * t + dry * x);
+        }
+        rv->lp_last_out[ch] = lp;
+        rv->pre_delay_ptr[ch] = pre;
+    }
+}
+#endif
 
 void fn_80024C88(Fn800244C8_ReverbStd *rv) {
     u8 i;

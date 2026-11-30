@@ -317,8 +317,8 @@ extern void fn_12_388C4(void *object, int error);              /* MWSFLIB_SfdErr
 extern int fn_12_249BC(void *handle, void (*callback)(void *, int), void *object); /* SFD_SetErrFn */
 extern void fn_12_3A3CC(void *player, int condition, int value); /* MWSFD_SetCond */
 extern void fn_8005741C(void);               /* LSC_Init */
-extern void fn_12_38D94(void);               /* mwsflib_LscErrFunc */
-extern void fn_800566BC(void (*callback)(void), void *object); /* LSC_EntryErrFunc */
+extern void fn_12_38D94(void *arg0, void *arg1); /* mwsflib_LscErrFunc */
+extern void fn_800566BC(void (*callback)(void *, void *), void *object); /* LSC_EntryErrFunc */
 extern void fn_12_35E04(void);               /* MWSFSFX_Init */
 extern int fn_12_3ADC4(void *object);        /* MWSFSVR_VsyncThrdProc */
 extern int fn_12_3ACD0(void *object);        /* MWSFSVR_MainThrdProc */

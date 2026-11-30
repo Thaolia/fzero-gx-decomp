@@ -3,6 +3,7 @@
 #include "dol/avdisp_diagnostics.h"
 #include "dol/avdisp_state.h"
 #include "dolphin/hw_regs.h"
+#include "dolphin/gx_wgpipe.h"
 #include "game/vec3.h"
 #include "psvec.h"
 extern u8 lbl_8019F130[];
@@ -1392,7 +1393,7 @@ void fn_80077E7C(Sig_fn_800786B0_Fn800786B0Arg0_u13 *arg0) {
     s32 var_r28;
 
     temp_r29 = ((u8 *)(arg0) + 0x40);
-    var_r3 = (*(struct fn_80077E7C_lbl_801A6D38_T **)(&((struct fn_80077E7C_lbl_801A6D38_T *)lbl_801A6D38)))->unk_18;
+    var_r3 = (*(struct fn_80077E7C_lbl_801A6D38_T **)&lbl_801A6D38)->unk_18;
     var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u13 *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
@@ -1454,7 +1455,7 @@ void fn_80077F8C(Sig_fn_800786B0_Fn800786B0Arg0_u14 *arg0) {
     s32 var_r28;
 
     temp_r29 = ((u8 *)(arg0) + 0x40);
-    var_r3 = (*(struct fn_80077F8C_lbl_801A6D38_T **)(&((struct fn_80077F8C_lbl_801A6D38_T *)lbl_801A6D38)))->unk_18;
+    var_r3 = (*(struct fn_80077F8C_lbl_801A6D38_T **)&lbl_801A6D38)->unk_18;
     var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u14 *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
@@ -1532,7 +1533,7 @@ void fn_800780A4(Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *arg0) {
     s32 var_r29;
 
     temp_r30 = ((u8 *)(arg0) + 0x40);
-    var_r3 = (*(struct fn_800780A4_lbl_801A6D38_T **)(&((struct fn_800780A4_lbl_801A6D38_T *)lbl_801A6D38)))->unk_18;
+    var_r3 = (*(struct fn_800780A4_lbl_801A6D38_T **)&lbl_801A6D38)->unk_18;
     var_r31 = (Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
@@ -1642,6 +1643,7 @@ void fn_800781B8(Sig_fn_80078768_Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 
 
 /* === dol/fn_80078344.c === */
 
+#ifdef __MWERKS__
 asm void fn_80078344(register u32 list, register u32 nbytes) {
     nofralloc
     li r6, 0x40
@@ -1652,6 +1654,14 @@ asm void fn_80078344(register u32 list, register u32 nbytes) {
     stw r4, 0x0(r7)
     blr
 }
+#else
+/* GX_CMD_CALL_DL: call the display list at `list`, `nbytes` long. */
+void fn_80078344(u32 list, u32 nbytes) {
+    GX_WRITE_U8(0x40);
+    GX_WRITE_U32(list);
+    GX_WRITE_U32(nbytes);
+}
+#endif
 /* === dol/fn_80078360.c === */
 
 typedef struct {

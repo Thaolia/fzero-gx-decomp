@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/load.h"
 #include "dolphin/dvd.h"
@@ -122,6 +123,7 @@ extern int fn_1_45CD8(int);
 extern s32 fn_8006A3DC(void *header, Fn8006A3DCResult *result);
 extern void fn_80006FE0(char *buf, u32 size);
 extern s32 fn_8006A554(void *, void *);
+#ifdef __MWERKS__
 extern u8 fn_1_451E4__fzgx_offset_104[];
 extern u8 fn_1_451E4__fzgx_offset_110[];
 extern u8 fn_1_451E4__fzgx_offset_11C[];
@@ -137,6 +139,38 @@ extern u8 fn_1_451E4__fzgx_offset_A0[];
 extern u8 fn_1_451E4__fzgx_offset_C0[];
 extern u8 fn_1_451E4__fzgx_offset_EC[];
 extern u8 fn_1_451E4__fzgx_offset_F8[];
+#else
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_104 ((u8 *)(fn_1_451E4__fzgx_owner + 0x104))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_110 ((u8 *)(fn_1_451E4__fzgx_owner + 0x110))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_11C ((u8 *)(fn_1_451E4__fzgx_owner + 0x11C))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_128 ((u8 *)(fn_1_451E4__fzgx_owner + 0x128))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_26C ((u8 *)(fn_1_451E4__fzgx_owner + 0x26C))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_298 ((u8 *)(fn_1_451E4__fzgx_owner + 0x298))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_39C ((u8 *)(fn_1_451E4__fzgx_owner + 0x39C))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_3D8 ((u8 *)(fn_1_451E4__fzgx_owner + 0x3D8))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_534 ((u8 *)(fn_1_451E4__fzgx_owner + 0x534))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_64 ((u8 *)(fn_1_451E4__fzgx_owner + 0x64))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_78 ((u8 *)(fn_1_451E4__fzgx_owner + 0x78))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_A0 ((u8 *)(fn_1_451E4__fzgx_owner + 0xA0))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_C0 ((u8 *)(fn_1_451E4__fzgx_owner + 0xC0))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_EC ((u8 *)(fn_1_451E4__fzgx_owner + 0xEC))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_F8 ((u8 *)(fn_1_451E4__fzgx_owner + 0xF8))
+#endif
 extern u32 fn_1_46EC8(void);
 extern u32 fn_1_46ED8(void);
 extern void fn_1_464BC(Fn464BCObject *object, u32 index, void *name, u32 size);
@@ -800,8 +834,11 @@ s32 fn_1_45E84(s32 value) {
 #include "types.h"
 
 /* Non-owning view of load.c BSS, through its buffer pointer at +0x586c.
- * Individual retail objects retain their definitions and ownership. */
+ * Individual retail objects retain their definitions and ownership.
+ * Compiled with the rest of the file, load.h's declaration is the one in scope. */
+#ifndef REL_MAIN_REL_LOAD_H
 extern u8 lbl_1_bss_384C0[0x5870];
+#endif
 
 extern void fn_1_D3214(void);
 extern void fn_1_45890(void);
@@ -857,6 +894,7 @@ static inline int is_busy(u8 *base) {
     return 0;
 }
 
+#ifdef __MWERKS__
 extern u8 fn_1_451E4__fzgx_offset_104[];
 extern u8 fn_1_451E4__fzgx_offset_110[];
 extern u8 fn_1_451E4__fzgx_offset_11C[];
@@ -872,6 +910,38 @@ extern u8 fn_1_451E4__fzgx_offset_A0[];
 extern u8 fn_1_451E4__fzgx_offset_C0[];
 extern u8 fn_1_451E4__fzgx_offset_EC[];
 extern u8 fn_1_451E4__fzgx_offset_F8[];
+#else
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_104 ((u8 *)(fn_1_451E4__fzgx_owner + 0x104))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_110 ((u8 *)(fn_1_451E4__fzgx_owner + 0x110))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_11C ((u8 *)(fn_1_451E4__fzgx_owner + 0x11C))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_128 ((u8 *)(fn_1_451E4__fzgx_owner + 0x128))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_26C ((u8 *)(fn_1_451E4__fzgx_owner + 0x26C))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_298 ((u8 *)(fn_1_451E4__fzgx_owner + 0x298))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_39C ((u8 *)(fn_1_451E4__fzgx_owner + 0x39C))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_3D8 ((u8 *)(fn_1_451E4__fzgx_owner + 0x3D8))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_534 ((u8 *)(fn_1_451E4__fzgx_owner + 0x534))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_64 ((u8 *)(fn_1_451E4__fzgx_owner + 0x64))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_78 ((u8 *)(fn_1_451E4__fzgx_owner + 0x78))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_A0 ((u8 *)(fn_1_451E4__fzgx_owner + 0xA0))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_C0 ((u8 *)(fn_1_451E4__fzgx_owner + 0xC0))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_EC ((u8 *)(fn_1_451E4__fzgx_owner + 0xEC))
+FZGX_OWNER(fn_1_451E4);
+#define fn_1_451E4__fzgx_offset_F8 ((u8 *)(fn_1_451E4__fzgx_owner + 0xF8))
+#endif
 static struct {char view[0x4C]; void *jt[15];} fn_1_45E98__fzgx_pool_native_lbl_1_data_6730_filename = {{0x6C, 0x6F, 0x61, 0x64, 0x2E, 0x63, 0x00, 0x00, 0x63, 0x61, 0x6E, 0x6E, 0x6F, 0x74, 0x20, 0x6F, 0x70, 0x65, 0x6E, 0x20, 0x66, 0x69, 0x6C, 0x65, 0x0A, 0x00, 0x00, 0x00, 0x63, 0x61, 0x6E, 0x6E, 0x6F, 0x74, 0x20, 0x72, 0x65, 0x61, 0x64, 0x20, 0x66, 0x69, 0x6C, 0x65, 0x0A, 0x00, 0x00, 0x00, 0x41, 0x52, 0x41, 0x4D, 0x20, 0x61, 0x72, 0x63, 0x68, 0x69, 0x76, 0x65, 0x20, 0x65, 0x78, 0x74, 0x65, 0x6E, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x00, 0x00, 0x00}, {(void *)fn_1_451E4__fzgx_offset_534, (void *)fn_1_451E4__fzgx_offset_EC, (void *)fn_1_451E4__fzgx_offset_F8, (void *)fn_1_451E4__fzgx_offset_104, (void *)fn_1_451E4__fzgx_offset_110, (void *)fn_1_451E4__fzgx_offset_11C, (void *)fn_1_451E4__fzgx_offset_128, (void *)fn_1_451E4__fzgx_offset_26C, (void *)fn_1_451E4__fzgx_offset_298, (void *)fn_1_451E4__fzgx_offset_39C, (void *)fn_1_451E4__fzgx_offset_3D8, (void *)fn_1_451E4__fzgx_offset_A0, (void *)fn_1_451E4__fzgx_offset_78, (void *)fn_1_451E4__fzgx_offset_C0, (void *)fn_1_451E4__fzgx_offset_64}}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static char fn_1_45E98__fzgx_pool_native_lbl_1_data_6730_message[0x14] = {0x6E, 0x6F, 0x74, 0x20, 0x61, 0x72, 0x63, 0x68, 0x69, 0x76, 0x65, 0x20, 0x66, 0x69, 0x6C, 0x65, 0x00, 0x00, 0x00, 0x00}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static s8 fn_1_45E98__fzgx_pool_native_lbl_1_data_6730_path[0x10] = {0x2F, 0x00, 0x00, 0x00, 0x4E, 0x6F, 0x74, 0x20, 0x41, 0x52, 0x41, 0x4D, 0x20, 0x41, 0x72, 0x63}; /* fzgx-allow: A1 measured pool bytes and bindings */
@@ -1298,7 +1368,9 @@ s32 fn_1_46838(u32 arg0) {
 /* fzgx:begin fn_1_469BC noprologue */
 #include "types.h"
 
+#ifndef REL_MAIN_REL_LOAD_H
 extern u32 lbl_1_bss_384C0[];
+#endif
 
 // Clears invalid entries in the load table and mirrors its first value.
 void fn_1_469BC(void) {

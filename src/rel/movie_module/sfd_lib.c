@@ -2,20 +2,41 @@
 
 typedef void (*fn_12_24A88_MovieCallback)(void *, s32);
 
-typedef struct MovieGlobal {
-    u8 pad_0000[0x19c];
-    fn_12_24A88_MovieCallback callback;
-    void *callback_context;
-    s32 callback_data;
-} MovieGlobal;
+/* SFLIB_libwork's types, shared with fn_12_24C48's block, which repeats them for its own unit */
+#define FZGX_SFD_LIB_TYPES
+typedef struct SfdHandle SfdHandle;
+
+typedef struct SfdTransportRegistry {
+    unsigned int entries[15];
+} SfdTransportRegistry;
+
+typedef void (*SfdErrorCallback)(void *object, int error);
+
+typedef struct SfdErrorInfo {
+    SfdErrorCallback callback;
+    void *callback_object;
+    int first_error;
+    int field_0C;
+    int field_10;
+} SfdErrorInfo;
 
 typedef struct SfdTimerLibraryWork {
     int fields[3];
 } SfdTimerLibraryWork;
 
-typedef struct SfdTransportRegistry {
-    unsigned int entries[15];
-} SfdTransportRegistry;
+typedef struct SfdLibraryWork {
+    int default_conditions[100];
+    const SfdTransportRegistry *transport_registry_source;
+    int timer_source;
+    int field_0198;
+    SfdErrorInfo error_info;
+    SfdTimerLibraryWork timer_work;
+    int buffer_work;
+    SfdTransportRegistry transport_registry;
+    int reset_in_progress;
+    int retained_adxt;
+    SfdHandle *handles[8];
+} SfdLibraryWork;
 
 typedef struct fn_12_24A88_MovieObject {
     u8 pad_0000[0x48];
@@ -28,14 +49,14 @@ typedef struct fn_12_24A88_MovieObject {
 extern void fn_8004EBB4(void);
 extern void fn_8004EBD4(void);
 extern u32 lbl_12_bss_7C5C;
-extern uptr lbl_12_bss_7C64[137];
+extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_80058680(void);
 extern void fn_12_24924(void);
 extern void fn_12_2F1A0(SfdTimerLibraryWork *work, int source);
 extern void fn_12_22FB8();
 extern int fn_12_2F7AC(SfdTransportRegistry *registry, const SfdTransportRegistry *source);
 extern void fn_12_2CD8C(void);
-extern void fn_12_33428(u32 *dst, u32 value, u32 count);
+extern void fn_12_33428(void *destination, unsigned int value, unsigned int count);
 extern void *fn_12_57F0(void *destination, const void *source, unsigned long size);
 extern const char lbl_12_rodata_B00[];
 extern const int lbl_12_rodata_C78[100];
@@ -85,8 +106,6 @@ s32 fn_12_24990(u32 arg0) {
 /* fzgx:end fn_12_24990 */
 
 /* fzgx:begin fn_12_249BC */
-typedef void (*fn_12_249BC_MovieCallback)(void *, u32);
-
 typedef struct fn_12_249BC_MovieObject {
     u8 pad48[0x48];
     s32 field48;
@@ -99,8 +118,8 @@ s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
     s32 result;
 
     if (obj == 0) {
-        lbl_12_bss_7C64[0x19c / 4] = (uptr)arg0;
-        lbl_12_bss_7C64[0x1a0 / 4] = (uptr)arg1;
+        lbl_12_bss_7C64.error_info.callback = (SfdErrorCallback)arg0;
+        lbl_12_bss_7C64.error_info.callback_object = arg1;
     } else {
         (((u32 *)&lbl_12_bss_7C5C))[0] = (uptr)obj;
         if (obj == 0) {
@@ -111,12 +130,11 @@ s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
             result = 0;
         }
         if ((s32)result != 0) {
-            if ((s32)lbl_12_bss_7C64[0x1a4 / 4] == 0) {
-                lbl_12_bss_7C64[0x1a4 / 4] = 0xff000101;
+            if (lbl_12_bss_7C64.error_info.first_error == 0) {
+                lbl_12_bss_7C64.error_info.first_error = 0xff000101;
             }
-            if (lbl_12_bss_7C64[0x19c / 4] != 0) {
-                ((fn_12_249BC_MovieCallback)(uptr)lbl_12_bss_7C64[0x19c / 4])(
-                    (void *)lbl_12_bss_7C64[0x1a0 / 4], 0xff000101);
+            if (lbl_12_bss_7C64.error_info.callback != 0) {
+                lbl_12_bss_7C64.error_info.callback(lbl_12_bss_7C64.error_info.callback_object, 0xff000101);
             }
             return 0xff000101;
         }
@@ -140,11 +158,11 @@ s32 fn_12_24A88(fn_12_24A88_MovieObject *object, s32 value) {
     }
 
     if (object == 0) {
-        if ((*((MovieGlobal *)&lbl_12_bss_7C64)).callback_data == 0) {
-            (*((MovieGlobal *)&lbl_12_bss_7C64)).callback_data = value;
+        if (lbl_12_bss_7C64.error_info.first_error == 0) {
+            lbl_12_bss_7C64.error_info.first_error = value;
         }
-        if (value != 0 && (*((MovieGlobal *)&lbl_12_bss_7C64)).callback != 0) {
-            (*((MovieGlobal *)&lbl_12_bss_7C64)).callback((*((MovieGlobal *)&lbl_12_bss_7C64)).callback_context, value);
+        if (value != 0 && lbl_12_bss_7C64.error_info.callback != 0) {
+            lbl_12_bss_7C64.error_info.callback(lbl_12_bss_7C64.error_info.callback_object, value);
         }
     } else {
         if (object->callback_data == 0) {
@@ -175,13 +193,13 @@ void fn_12_24B64(int *value) {
 
 /* fzgx:begin fn_12_24B80 */
 int fn_12_24B80(void) {
-    uptr *entry;
+    SfdHandle **entry;
     int result;
     int final_result;
     int i;
     int rv;
 
-    entry = &lbl_12_bss_7C64[129];
+    entry = &lbl_12_bss_7C64.handles[0];
     result = 0;
     i = 0;
     for (; i < 8; i++) {
@@ -190,9 +208,9 @@ int fn_12_24B80(void) {
         }
         entry++;
     }
-    fn_12_2F19C((void *)&lbl_12_bss_7C64[108]);
-    fn_12_22FB4((void *)&lbl_12_bss_7C64[111]);
-    final_result = fn_12_2F730((void *)&lbl_12_bss_7C64[112]);
+    fn_12_2F19C(&lbl_12_bss_7C64.timer_work);
+    fn_12_22FB4(&lbl_12_bss_7C64.buffer_work);
+    final_result = fn_12_2F730(&lbl_12_bss_7C64.transport_registry);
     fn_12_24904();
     fn_80058630();
     if (final_result != 0) {
@@ -212,22 +230,18 @@ int fn_12_24B80(void) {
 /* --- rel/movie_module/fn_12_24C48.c --- */
 /* SFD_Init (sfd_lib.c, CRI Sofdec) */
 
+#ifndef FZGX_SFD_LIB_TYPES
 typedef struct SfdHandle SfdHandle;
 
 typedef struct SfdTransportRegistry {
     unsigned int entries[15];
 } SfdTransportRegistry;
 
-typedef struct SfdLibraryConfig {
-    const SfdTransportRegistry *transport_registry;
-    int timer_source;
-} SfdLibraryConfig;
-
-typedef void (*SfdErrorCallback)(int object, int error);
+typedef void (*SfdErrorCallback)(void *object, int error);
 
 typedef struct SfdErrorInfo {
     SfdErrorCallback callback;
-    int callback_object;
+    void *callback_object;
     int first_error;
     int field_0C;
     int field_10;
@@ -250,6 +264,12 @@ typedef struct SfdLibraryWork {
     int retained_adxt;
     SfdHandle *handles[8];
 } SfdLibraryWork;
+#endif
+
+typedef struct SfdLibraryConfig {
+    const SfdTransportRegistry *transport_registry;
+    int timer_source;
+} SfdLibraryConfig;
 
 extern void fn_80058680(void);
 extern void fn_12_24924(void);
@@ -262,10 +282,16 @@ extern void *fn_12_57F0(void *destination, const void *source, unsigned long siz
 extern const char lbl_12_rodata_B00[];
 extern const int lbl_12_rodata_C78[100];
 
+/* Inside the whole TU the prologue already declares the shared objects extern. */
+#ifdef FZGX_SFD_LIB_TYPES
+#define FZGX_SFD_LIB_SHARED
+#else
+#define FZGX_SFD_LIB_SHARED static
+#endif
 static int lbl_12_bss_7C58;                       /* sflib_sizeof_sfdhn */
-static int lbl_12_bss_7C5C;
+FZGX_SFD_LIB_SHARED u32 lbl_12_bss_7C5C;
 static const char *fn_12_24C48__lbl_12_bss_7C5C__fzgx_offset_4; /* cri_verstr_ptr */
-static SfdLibraryWork lbl_12_bss_7C64;            /* SFLIB_libwork */
+FZGX_SFD_LIB_SHARED SfdLibraryWork lbl_12_bss_7C64; /* SFLIB_libwork */
 
 #pragma section code_type ".fzgxpool"
 static void sfd_lib_layout(void) {
@@ -340,7 +366,5 @@ int fn_12_24D68(int unused, int value) {
 int fn_12_24D78(void);
 
 /* --- rel/movie_module/fn_12_24D80.c --- */
-extern void fn_12_24A88(void *arg0, int arg1);
-
 void fn_12_24D80(void *arg0);
 /* fzgx:end fn_12_24D68 */

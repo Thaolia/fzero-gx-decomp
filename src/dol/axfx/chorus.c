@@ -44,6 +44,7 @@ extern f32 lbl_80128190[];
 /* Dolphin SDK axfx/chorus.c: the two delay-line resampling kernels are CodeWarrior asm
  * functions in the original (hand-scheduled FPR code with their own frames and the 2^52
  * int-to-float bias); the rest is C. */
+#ifdef __MWERKS__
 asm void fn_80024E6C(register void *info) {
     nofralloc
     stwu r1, -0x40(r1)
@@ -287,6 +288,101 @@ L_800251B0:
     addi r1, r1, 0x40
     blr
 }
+#else
+/* `info` is &chorus->unk_6c: destination, history buffer, the three carried samples, then the
+   32-bit resampling phase, history index, phase step, wrap index and wrap target. Each output
+   sample is the 4-tap filter row selected by the phase's top 7 bits over a sliding window of
+   history samples; a phase carry advances the window. */
+static AXFXChorus *fn_80024E6C_chorus(void *info) {
+    return (AXFXChorus *)((u8 *)info - (uptr)&((AXFXChorus *)0)->unk_6c);
+}
+
+/* Pitch step below 1: the window advances by at most one sample per output sample. */
+void fn_80024E6C(void *info) {
+    AXFXChorus *c = fn_80024E6C_chorus(info);
+    s32 *dest = (s32 *)c->unk_6c;
+    s32 *src = (s32 *)c->unk_70;
+    s32 *old = (s32 *)c->unk_74;
+    u32 pos = c->unk_78;
+    u32 idx = c->unk_7c;
+    f32 s0 = (f32)old[0];
+    f32 s1 = (f32)old[1];
+    f32 s2 = (f32)old[2];
+    f32 s3 = (f32)src[idx];
+    const f32 *tab;
+    u32 next;
+    s32 i;
+
+    for (i = 0; i < 160; i++) {
+        tab = &lbl_80128190[(pos >> 25) * 4];
+        next = pos + c->unk_80;
+        dest[i] = (s32)(s0 * tab[0] + s1 * tab[1] + s2 * tab[2] + s3 * tab[3]);
+        if (next < pos) {
+            if (++idx == c->trigger) {
+                idx = c->target;
+            }
+            s0 = s1;
+            s1 = s2;
+            s2 = s3;
+            s3 = (f32)src[idx];
+        }
+        pos = next;
+    }
+    old[0] = (s32)s0;
+    old[1] = (s32)s1;
+    old[2] = (s32)s2;
+    c->unk_78 = pos;
+    c->unk_7c = idx;
+}
+
+/* Pitch step of 1 or more: the window advances by one sample, or two on a phase carry. */
+void fn_80025004(void *info) {
+    AXFXChorus *c = fn_80024E6C_chorus(info);
+    s32 *dest = (s32 *)c->unk_6c;
+    s32 *src = (s32 *)c->unk_70;
+    s32 *old = (s32 *)c->unk_74;
+    u32 pos = c->unk_78;
+    u32 idx = c->unk_7c;
+    f32 s0 = (f32)old[0];
+    f32 s1 = (f32)old[1];
+    f32 s2 = (f32)old[2];
+    f32 s3 = (f32)src[idx];
+    const f32 *tab;
+    u32 next;
+    u32 first;
+    s32 i;
+
+    for (i = 0; i < 160; i++) {
+        tab = &lbl_80128190[(pos >> 25) * 4];
+        next = pos + c->unk_80;
+        idx++;
+        dest[i] = (s32)(s0 * tab[0] + s1 * tab[1] + s2 * tab[2] + s3 * tab[3]);
+        if (idx == c->trigger) {
+            idx = c->target;
+        }
+        if (next < pos) {
+            first = idx++;
+            if (idx == c->trigger) {
+                idx = c->target;
+            }
+            s0 = s2;
+            s1 = s3;
+            s2 = (f32)src[first];
+        } else {
+            s0 = s1;
+            s1 = s2;
+            s2 = s3;
+        }
+        s3 = (f32)src[idx];
+        pos = next;
+    }
+    old[0] = (s32)s0;
+    old[1] = (s32)s1;
+    old[2] = (s32)s2;
+    c->unk_78 = pos;
+    c->unk_7c = idx;
+}
+#endif
 
 u32 fn_80025440(AXFXChorus *arg0);
 

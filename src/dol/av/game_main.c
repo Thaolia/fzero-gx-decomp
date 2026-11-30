@@ -424,6 +424,7 @@ extern u8 lbl_801A66D0[8];
 
 /* The cache/paired-single timing loop is a CodeWarrior asm function in the original
  * (mfibatu and ps_sub in counted loops over a small-data buffer, no compiler frame). */
+#ifdef __MWERKS__
 asm s32 fn_80005E0C(void) {
     nofralloc
     la r3, lbl_801A66D0(r13)
@@ -486,4 +487,12 @@ L_80005EB8:
     bdnz L_80005E20
     blr
 }
+#else
+/* A timing loop: the only state it leaves is the last word (1) stored to lbl_801A66D0 through its
+   uncached mirror. The result (that mirror's address) is never used by the callers. */
+s32 fn_80005E0C(void) {
+    *(volatile u32 *)lbl_801A66D0 = 1; /* volatile: the asm stores through the uncached mirror */
+    return 0;
+}
+#endif
 

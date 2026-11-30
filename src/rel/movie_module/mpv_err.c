@@ -31,7 +31,6 @@ struct MPVContext {
     } fields;
 };
 extern uptr lbl_12_bss_4E60[6];
-int MPVERR_SetCode(MPVContext *handle, int error);
 extern s32 fn_12_CAB4(u32 arg0);
 
 extern uptr lbl_12_bss_4E60[6];

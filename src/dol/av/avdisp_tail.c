@@ -2,6 +2,7 @@
 #include "types.h"
 #include "dol/globals.h"
 #include "dol/avdisp_diagnostics.h"
+#include "dolphin/gx_wgpipe.h"
 
 /* The two retail labels remain distinct: the material warnings address
  * lbl_8015AD48 directly, while the display tail uses the start of the pool. */
@@ -237,6 +238,7 @@ void fn_80078CDC(s32 arg0) {
     fn_8007264C(0, 10, 0, 4, 0);
 }
 
+#ifdef __MWERKS__
 asm u32 func_8008D6BC(register u32 value) {
     nofralloc
     lis r5, 0xcc00
@@ -246,6 +248,13 @@ asm u32 func_8008D6BC(register u32 value) {
     stw r3, 0x0(r5)
     blr
 }
+#else
+/* BP register write; the asm leaves `value` in r3. */
+u32 func_8008D6BC(u32 value) {
+    GX_WRITE_RAS_REG(value);
+    return value;
+}
+#endif
 
 void fn_80078D60(s32 arg0) {
     u32 temp_r3;

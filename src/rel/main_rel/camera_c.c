@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 #include "dolphin/hw_regs.h"
@@ -42,8 +43,12 @@ extern void mathutil_mtxA_rotate_z(s16);
 extern void lbl_8006E1B0(Vec3f *, Vec3f *);
 extern void fn_8006E250(Vec3f *, Vec3f *);
 extern f32 lbl_8006D0E8(f32);
+#ifdef __MWERKS__
 extern void fzgx_touch_f(f32);
+#endif
+#ifdef __MWERKS__
 extern void fzgx_touch(void *);
+#endif
 extern u32 fn_1_10780C(BD54Vec *, BD54Vec *, BD54Vec *, f32 *);
 extern u32 fn_80008C20(void *, void *, void *);
 extern void lbl_8006E0B4(f32, f32, f32);
@@ -111,6 +116,7 @@ u8 fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1;
 u16 fn_1_B724_fzgx_pool_gap_104A;
 CamCtl fn_1_B724__fn_1_B724_lbl_1_bss_104C;
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_B724_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -128,6 +134,7 @@ static void fn_1_B724_fzgx_bss_layout(void) {
     s = *(u8 *)&fn_1_B724__fn_1_B724_lbl_1_bss_104C;
 }
 #pragma section code_type ".text"
+#endif
 
 void fn_1_B724(CamVec *pos, CamVec *at, s16 roll, f32 fov) {
     f32 dz, dy, dx;
@@ -215,6 +222,7 @@ u8 fn_1_B870__fn_1_B870_camera_flag_0__fzgx_offset_0;
 u8 fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0;
 
 /* Primer: the .bss order and the literals of earlier camera.c functions, as in retail. */
+#ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fn_1_B870_fzgx_pool_primer(void) {
     fzgx_touch(&fn_1_B870_fzgx_obj_lbl_1_bss_1010);
@@ -230,6 +238,7 @@ __declspec(section ".fzgxpool") void fn_1_B870_fzgx_pool_primer(void) {
     fzgx_touch_f(0.01f);
     fzgx_touch_f(55.0f);
 }
+#endif
 
 #pragma opt_lifetimes off
 void fn_1_B870(void) {
@@ -338,6 +347,7 @@ void fn_1_B870(void) {
 
 /* fzgx:begin fn_1_BD54 */
 /* the camera TU's .rodata pool in retail order, ahead of this function's constants */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_BD54_fzgx_pool_prime1(void) {
     volatile f32 s;  /* fzgx-allow: S2 pool primer sink */
@@ -369,6 +379,7 @@ __declspec(section ".fzgxpool") static void fn_1_BD54_fzgx_pool_prime3(void) {
     s = 0.0f;
 }
 #pragma section code_type ".text"
+#endif
 
 #define MTXA ((f32(*)[4])LC_BASE)
 
@@ -392,6 +403,7 @@ u8 fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_104C[0x10];
 u8 fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10[0x30];
 u8 fn_1_BD54__fn_1_BD54_lbl_1_bss_108C[52];
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_BD54_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -405,6 +417,7 @@ static void fn_1_BD54_fzgx_bss_layout(void) {
 }
 
 #pragma section code_type ".text"
+#endif
 
 static inline void track_follow(BD54Vec *t, BD54Vec *a) {
     f32 (*src)[4];
@@ -490,6 +503,7 @@ f32 fn_1_BFA0_lbl_1_bss_1040;
 f32 fn_1_BFA0_lbl_1_bss_1044;
 u8 fn_1_BFA0_fzgx_obj_camera_flag_0;
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_BFA0_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -507,6 +521,7 @@ static void fn_1_BFA0_fzgx_bss_layout(void) {
     s = fn_1_BFA0_fzgx_obj_camera_flag_0;
 }
 #pragma section code_type ".text"
+#endif
 
 void fn_1_BFA0(void) {
     
@@ -608,6 +623,7 @@ f32 fn_1_C10C__fn_1_C10C_lbl_1_bss_10C0[6];
 CameraPreset fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_10D8[1];
 u32 fn_1_C10C__fn_1_C10C_lbl_1_bss_10D8__fzgx_offset_24[19];
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_C10C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -629,6 +645,7 @@ static void fn_1_C10C_fzgx_bss_layout(void) {
     s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_10D8__fzgx_offset_24;
 }
 #pragma section code_type ".text"
+#endif
 
 void fn_1_C10C(u8 idx) {
     fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015 = 0;
@@ -715,6 +732,7 @@ typedef struct CameraGlobals {
     u32 unk_E8;
 } CameraGlobals;
 
+#ifdef __MWERKS__
 extern CameraGlobals lbl_1_bss_1010;
 
 // Copies the live camera state into its snapshot and resets the snapshot flag.
@@ -730,6 +748,25 @@ void camera_snapshot(void) {
     lbl_1_bss_1010.unk_28 = lbl_1_bss_1010.unk_E8;
     lbl_1_bss_1010.unk_3C = 0;
 }
+#else
+/* The cluster members are separate objects here: cluster offsets 0x08, 0x3C and 0xC8 are
+ * camera_state, lbl_1_bss_104C and lbl_1_bss_10D8. */
+FZGX_OWNER(camera_state);
+FZGX_OWNER(lbl_1_bss_104C);
+FZGX_OWNER(lbl_1_bss_10D8);
+
+// Copies the live camera state into its snapshot and resets the snapshot flag.
+void camera_snapshot(void) {
+    u32 *dst = (u32 *)camera_state__fzgx_owner;
+    const u32 *src = (const u32 *)lbl_1_bss_10D8__fzgx_owner;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        dst[i] = src[i];
+    }
+    *(u32 *)lbl_1_bss_104C__fzgx_owner = 0;
+}
+#endif
 /* fzgx:end camera_snapshot */
 
 /* fzgx:begin fn_1_C3B8 */
@@ -776,6 +813,7 @@ CamSway fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0;
 C3B8CamKey fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[2];
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48[10];
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_C3B8_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -797,6 +835,7 @@ static void fn_1_C3B8_fzgx_bss_layout(void) {
     s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48;
 }
 #pragma section code_type ".text"
+#endif
 
 void fn_1_C3B8(void) {
     C3B8CamKey from = fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[0];
@@ -874,6 +913,7 @@ f32 fn_1_C770__fn_1_C770_lbl_1_bss_10C0[6];
 C770CamKey fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_10D8[2];
 C770CamKey fn_1_C770__fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48;
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_C770_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -932,6 +972,7 @@ static void fn_1_C770_fzgx_pool_tail(f64 *d, f32 *f) {
     d[17] = 0.0001;
 }
 #pragma section code_type ".text"
+#endif
 
 /* the TU's .data from lbl_1_data_4068: the editor's bytes (item 1's value, the selected item),
  * then the report formats ahead of this function's strings */
@@ -939,6 +980,7 @@ u16 fn_1_C770_fzgx_pool_lbl_1_data_4068 = 0xF000;
 u8 fn_1_C770_fzgx_pool_data_406A = 9;
 u8 fn_1_C770_fzgx_pool_data_406B = 3;
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_C770_fzgx_data_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink */
@@ -952,6 +994,7 @@ static void fn_1_C770_fzgx_data_layout(void) {
     fzgx_touch("\t{ 00,{  %8.3f, %8.3f, %8.3f }, {  %8.3f, %8.3f, %8.3f }, %5d,  %11.3f, %s},\n");
 }
 #pragma section code_type ".text"
+#endif
 
 /* a value stepped past one end of [lo, hi] restarts from the other */
 #define WRAP(v, lo, hi) ((v) > (hi) ? (lo) : ((v) < (lo) ? (hi) : (v)))
@@ -1171,6 +1214,7 @@ u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C;
 u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6D;
 u16 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6E;
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fn_1_CC5C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -1249,6 +1293,7 @@ __declspec(section ".fzgxpool") static void fn_1_CC5C_fzgx_pool_prime7(void) {
     d = 0.0001;
 }
 #pragma section code_type ".text"
+#endif
 
 /* one past the camera state block: a field address equal to it has no value to show */
 #define END_ADDR ((uptr)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C)

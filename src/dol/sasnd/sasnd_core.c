@@ -886,10 +886,6 @@ s32 fn_80067898(u32 value) {
 }
 
 
-u32 __OSBusClock : FZGX_ADDR___OSBusClock;
-#define OS_BUS_CLOCK __OSBusClock
-#define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
-
 void fn_80067974(void) {
     u32 tick;
     u32 elapsed;

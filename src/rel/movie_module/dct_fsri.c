@@ -1,5 +1,205 @@
 #include "types.h"
+#ifdef __MWERKS__
 #include "sofdec/mpvidct_ppc.h"
+#else
+#include "gqr.h"
+/* C equivalents of the paired-single kernels in sofdec/mpvidct_ppc.h. Each constant pair holds one
+   value twice, so the caller's scalar variables carry the constants; a pair is (ps0, ps1). */
+typedef struct MPVIdctPair {
+    f32 a;
+    f32 b;
+} MPVIdctPair;
+
+static void mpvidct_pass1(f32 *p, f32 *q, s32 n, f32 k1, f32 k2, f32 k3, f32 k4) {
+    MPVIdctPair t0, t7, t8, t9, t10, t11, t12, t13, t31;
+
+    do {
+        p += 2;
+        t0.a = p[0]; t0.b = p[1];
+        p += 2;
+        t7.a = p[0]; t7.b = p[1];
+        p += 2;
+        t8.a = p[0]; t8.b = p[1];
+        p += 2;
+        t9.a = p[0]; t9.b = p[1];
+        p += 2;
+        t10.a = p[0]; t10.b = p[1];
+        p += 2;
+        t11.a = p[0]; t11.b = p[1];
+        p += 2;
+        t12.a = p[0]; t12.b = p[1];
+        p += 2;
+        t13.a = p[0]; t13.b = p[1];
+        t31.a = t8.a - t12.a; t31.b = t8.b - t12.b;
+        t12.a = t8.a + t12.a; t12.b = t8.b + t12.b;
+        t8.a = t0.a - t10.a; t8.b = t0.b - t10.b;
+        t31.a = t31.a * k1; t31.b = t31.b * k1;
+        t10.a = t0.a + t10.a; t10.b = t0.b + t10.b;
+        t31.a = t31.a - t12.a; t31.b = t31.b - t12.b;
+        t0.a = t10.a - t12.a; t0.b = t10.b - t12.b;
+        t12.a = t10.a + t12.a; t12.b = t10.b + t12.b;
+        t10.a = t8.a - t31.a; t10.b = t8.b - t31.b;
+        t31.a = t8.a + t31.a; t31.b = t8.b + t31.b;
+        t8.a = t11.a - t9.a; t8.b = t11.b - t9.b;
+        t9.a = t11.a + t9.a; t9.b = t11.b + t9.b;
+        t11.a = t7.a - t13.a; t11.b = t7.b - t13.b;
+        t13.a = t7.a + t13.a; t13.b = t7.b + t13.b;
+        t7.a = t13.a - t9.a; t7.b = t13.b - t9.b;
+        t9.a = t13.a + t9.a; t9.b = t13.b + t9.b;
+        t13.a = t8.a - t11.a; t13.b = t8.b - t11.b;
+        t11.a = t11.a * k3; t11.b = t11.b * k3;
+        t8.a = t8.a * k2; t8.b = t8.b * k2;
+        t13.a = t13.a * k4; t13.b = t13.b * k4;
+        t7.a = t7.a * k1; t7.b = t7.b * k1;
+        t11.a = t11.a - t13.a; t11.b = t11.b - t13.b;
+        t8.a = t8.a - t13.a; t8.b = t8.b - t13.b;
+        t13.a = t12.a - t9.a; t13.b = t12.b - t9.b;
+        t11.a = t11.a - t9.a; t11.b = t11.b - t9.b;
+        t9.a = t12.a + t9.a; t9.b = t12.b + t9.b;
+        t7.a = t7.a - t11.a; t7.b = t7.b - t11.b;
+        t12.a = t31.a - t11.a; t12.b = t31.b - t11.b;
+        t11.a = t31.a + t11.a; t11.b = t31.b + t11.b;
+        t8.a = t8.a - t7.a; t8.b = t8.b - t7.b;
+        t31.a = t0.a - t8.a; t31.b = t0.b - t8.b;
+        t8.a = t0.a + t8.a; t8.b = t0.b + t8.b;
+        t0.a = t10.a - t7.a; t0.b = t10.b - t7.b;
+        t7.a = t10.a + t7.a; t7.b = t10.b + t7.b;
+        t10.a = t9.a; t10.b = t11.a;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t7.a; t10.b = t8.a;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t31.a; t10.b = t0.a;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t12.a; t10.b = t13.a;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t9.b; t10.b = t11.b;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t7.b; t10.b = t8.b;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t31.b; t10.b = t0.b;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+        t10.a = t12.b; t10.b = t13.b;
+        q += 2;
+        q[0] = t10.a; q[1] = t10.b;
+    } while (--n > 0);
+}
+
+/* The results are stored quantised through GQR7 (s16 pairs), one output row per iteration. */
+static void mpvidct_pass2(const f32 *p, u8 *q, s32 n, f32 k1, f32 k2, f32 k3, f32 k4, f32 k5, f32 k6) {
+    MPVIdctPair t0, t7, t8, t9, t10, t11, t12, t13, t31;
+    u32 gqr = gqr_get7();
+
+    for (;;) {
+        t0.a = p[0]; t0.b = p[1];
+        p += 8;
+        t11.a = p[0]; t11.b = p[1];
+        p += 8;
+        t12.a = p[0]; t12.b = p[1];
+        p += 8;
+        t9.a = p[0]; t9.b = p[1];
+        p += 8;
+        t31.a = p[0]; t31.b = p[1];
+        p += 8;
+        t8.a = p[0]; t8.b = p[1];
+        p += 8;
+        t13.a = p[0]; t13.b = p[1];
+        p += 8;
+        t7.a = p[0]; t7.b = p[1];
+        t10.a = t12.a - t13.a; t10.b = t12.b - t13.b;
+        t13.a = t12.a + t13.a; t13.b = t12.b + t13.b;
+        t12.a = t0.a - t31.a; t12.b = t0.b - t31.b;
+        t10.a = t10.a * k1; t10.b = t10.b * k1;
+        t31.a = t0.a + t31.a; t31.b = t0.b + t31.b;
+        t10.a = t10.a - t13.a; t10.b = t10.b - t13.b;
+        t0.a = t31.a - t13.a; t0.b = t31.b - t13.b;
+        t13.a = t31.a + t13.a; t13.b = t31.b + t13.b;
+        t31.a = t12.a - t10.a; t31.b = t12.b - t10.b;
+        t10.a = t12.a + t10.a; t10.b = t12.b + t10.b;
+        t12.a = t8.a - t9.a; t12.b = t8.b - t9.b;
+        t9.a = t8.a + t9.a; t9.b = t8.b + t9.b;
+        t8.a = t11.a - t7.a; t8.b = t11.b - t7.b;
+        t7.a = t11.a + t7.a; t7.b = t11.b + t7.b;
+        t11.a = t7.a - t9.a; t11.b = t7.b - t9.b;
+        t9.a = t7.a + t9.a; t9.b = t7.b + t9.b;
+        t7.a = t12.a - t8.a; t7.b = t12.b - t8.b;
+        t8.a = t8.a * k3; t8.b = t8.b * k3;
+        t12.a = t12.a * k2; t12.b = t12.b * k2;
+        t7.a = t7.a * k4; t7.b = t7.b * k4;
+        t11.a = t11.a * k1; t11.b = t11.b * k1;
+        t8.a = t8.a - t7.a; t8.b = t8.b - t7.b;
+        t12.a = t12.a - t7.a; t12.b = t12.b - t7.b;
+        t7.a = t13.a - t9.a; t7.b = t13.b - t9.b;
+        t8.a = t8.a - t9.a; t8.b = t8.b - t9.b;
+        t9.a = t13.a + t9.a; t9.b = t13.b + t9.b;
+        t11.a = t11.a - t8.a; t11.b = t11.b - t8.b;
+        t13.a = t10.a - t8.a; t13.b = t10.b - t8.b;
+        t8.a = t10.a + t8.a; t8.b = t10.b + t8.b;
+        t12.a = t12.a - t11.a; t12.b = t12.b - t11.b;
+        t10.a = t0.a - t12.a; t10.b = t0.b - t12.b;
+        t12.a = t0.a + t12.a; t12.b = t0.b + t12.b;
+        t0.a = t31.a - t11.a; t0.b = t31.b - t11.b;
+        t11.a = t31.a + t11.a; t11.b = t31.b + t11.b;
+        t31.a = t9.a >= 0.0f ? k5 : k6; t31.b = t9.b >= 0.0f ? k5 : k6;
+        t9.a = t9.a + t31.a; t9.b = t9.b + t31.b;
+        t31.a = t8.a >= 0.0f ? k5 : k6; t31.b = t8.b >= 0.0f ? k5 : k6;
+        t8.a = t8.a + t31.a; t8.b = t8.b + t31.b;
+        t31.a = t11.a >= 0.0f ? k5 : k6; t31.b = t11.b >= 0.0f ? k5 : k6;
+        t11.a = t11.a + t31.a; t11.b = t11.b + t31.b;
+        gqr_store(gqr, q, 0, t9.a); gqr_store(gqr, q, 1, t9.b);
+        t31.a = t12.a >= 0.0f ? k5 : k6; t31.b = t12.b >= 0.0f ? k5 : k6;
+        t12.a = t12.a + t31.a; t12.b = t12.b + t31.b;
+        q += 16;
+        gqr_store(gqr, q, 0, t8.a); gqr_store(gqr, q, 1, t8.b);
+        t31.a = t10.a >= 0.0f ? k5 : k6; t31.b = t10.b >= 0.0f ? k5 : k6;
+        q += 16;
+        gqr_store(gqr, q, 0, t11.a); gqr_store(gqr, q, 1, t11.b);
+        t10.a = t10.a + t31.a; t10.b = t10.b + t31.b;
+        q += 16;
+        gqr_store(gqr, q, 0, t12.a); gqr_store(gqr, q, 1, t12.b);
+        t31.a = t0.a >= 0.0f ? k5 : k6; t31.b = t0.b >= 0.0f ? k5 : k6;
+        t0.a = t0.a + t31.a; t0.b = t0.b + t31.b;
+        t31.a = t13.a >= 0.0f ? k5 : k6; t31.b = t13.b >= 0.0f ? k5 : k6;
+        q += 16;
+        gqr_store(gqr, q, 0, t10.a); gqr_store(gqr, q, 1, t10.b);
+        t13.a = t13.a + t31.a; t13.b = t13.b + t31.b;
+        q += 16;
+        gqr_store(gqr, q, 0, t0.a); gqr_store(gqr, q, 1, t0.b);
+        t31.a = t7.a >= 0.0f ? k5 : k6; t31.b = t7.b >= 0.0f ? k5 : k6;
+        q += 16;
+        gqr_store(gqr, q, 0, t13.a); gqr_store(gqr, q, 1, t13.b);
+        t7.a = t7.a + t31.a; t7.b = t7.b + t31.b;
+        q += 16;
+        gqr_store(gqr, q, 0, t7.a); gqr_store(gqr, q, 1, t7.b);
+        if (--n <= 0) {
+        break;
+        }
+        p -= 54;
+        q -= 108;
+    }
+}
+
+#define MPVIDCT_LOAD_CONSTANTS(kp, k1, k2, k3, k4, k5, k6) \
+    do { \
+        (k1) = (kp)[0]; \
+        (k2) = (kp)[2]; \
+        (k3) = (kp)[4]; \
+        (k4) = (kp)[6]; \
+        (k5) = (kp)[8]; \
+        (k6) = (kp)[10]; \
+        (kp) += 10; \
+    } while (0)
+#define MPVIDCT_PASS1(p, q, n, k1, k2, k3, k4, t0, t7, t8, t9, t10, t11, t12, t13, t31) \
+    mpvidct_pass1((p), (q), (n), (k1), (k2), (k3), (k4))
+#define MPVIDCT_PASS2(p, q, n, k1, k2, k3, k4, k5, k6, t0, t7, t8, t9, t10, t11, t12, t13, t31) \
+    mpvidct_pass2((p), (u8 *)(q), (n), (k1), (k2), (k3), (k4), (k5), (k6))
+#endif
 
 typedef struct MPVBlockCtx {
     s8 coded[0x2C];

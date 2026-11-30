@@ -7651,7 +7651,9 @@ extern void fn_3_7A08(s16 *, s16 *, int);
 extern f32 lbl_8006D188(s16);
 /* the definition types these u32 but casts each to s16 (all but arg6); retail passes y unextended until the call.
    This caller-side prototype is why the block stays noprologue: the retail caller extends arg1 and arg7 as s16. */
+#ifdef __MWERKS__
 extern void fn_3_28EBC(s16, s16, s16, s16, s16, s16, u32, s16, s16);
+#endif
 extern void fn_3_28378(s16, s16, s16, s32);
 extern void fn_3_1C8D0(s16 id, void *color, f32 alpha);
 
@@ -9272,8 +9274,10 @@ extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 /* Caller-side prototype: retail extends x as s16 and passes idx unextended, the reverse of the
    definition fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected); this is why the block stays
-   noprologue. */
+   noprologue. The collapsed TU keeps the definition's prototype. */
+#ifdef __MWERKS__
 extern u32 fn_3_2B778(s16, u32, u32, u32, u32);
+#endif
 extern uptr lbl_1_rodata_26F8;
 extern void fn_1_133DBC(void *);
 extern void fn_1_138120(void *);

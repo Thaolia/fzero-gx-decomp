@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "sfxmc.h"
 #include "psvec_quant.h"
 
@@ -655,7 +656,7 @@ void fn_12_12324(u8 *src, u32 *table, void *unused) {
     q = table + 1;
     count = 6;
     do {
-        p = (u8 *)q[0];
+        p = (u8 *)FZGX_MMU_ADDR(q[0]);
         stride = q[1];
         q += 2;
         if (((uptr)p & 0x1F) == 0) {

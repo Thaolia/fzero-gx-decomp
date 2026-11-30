@@ -1,38 +1,33 @@
 #include "types.h"
-
-typedef struct {
-    u8 gpr;
-    u8 fpr;
-    u8 reserved[2];
-    u8 *input_arg_area;
-    u8 *reg_save_area;
-} va_list_t;
+#include "mmu_addr.h"
+#include "runtime/va_list.h"
 
 extern u32 lbl_80188970[];
 extern u32 lbl_80188974[65];
-extern void fn_8008077C(char *, const char *, void *);
+extern int fn_8008077C(char *, const char *, __va_list);
 
 #pragma opt_propagation off
 void fn_800565FC(const char *fmt, ...) {
     u32 *p = lbl_80188970;
-    void (*cb)(u32, char *);
-    va_list_t ap;
+    void (*cb)(void *, const char *);
+    __va_list ap;
 
-    __builtin_va_info(&ap);
-    fn_8008077C((char *)(p + 2), fmt, &ap);
-    cb = (void (*)(u32, char *))p[0];
+    fzgx_va_start(ap, fmt);
+    fn_8008077C((char *)(p + 2), fmt, ap);
+    cb = (void (*)(void *, const char *))FZGX_MMU_ADDR(p[0]);
     if (cb != 0) {
-        cb(p[1], (char *)(p + 2));
+        cb((void *)FZGX_MMU_ADDR(p[1]), (char *)(p + 2));
     }
+    fzgx_va_end(ap);
 }
 #pragma opt_propagation reset
 
-void fn_800566BC(u32 arg0, u32 arg1) {
+void fn_800566BC(void (*arg0)(void *, const char *), void *arg1) {
     if (arg0 == 0) {
         lbl_80188970[0] = 0;
         lbl_80188974[0] = 0;
     } else {
-        lbl_80188970[0] = arg0;
-        lbl_80188974[0] = arg1;
+        lbl_80188970[0] = FZGX_MMU_HANDLE(arg0);
+        lbl_80188974[0] = FZGX_MMU_HANDLE(arg1);
     }
 }

@@ -33,8 +33,6 @@ extern ARQRequest *lbl_801A6A14;
 
 extern ARQCallback lbl_801A6A18;
 
-void __ARQPopTaskQueueHi(void);
-
 void __ARQServiceQueueLo(void);
 
 void fn_80020460(void);

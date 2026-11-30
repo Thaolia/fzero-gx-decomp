@@ -321,6 +321,7 @@ u32 fn_1_1304__lbl_1_bss_978;
 u32 fn_1_1304__lbl_1_bss_978__fzgx_offset_4;
 u32 fn_1_1304__lbl_1_bss_980[4];
 u16 fn_1_1304__lbl_1_bss_990[4];
+#define PROLOG_B_BSS_1304
 
 #define resetBits fn_1_1304__lbl_1_bss_978
 #define recalBits fn_1_1304__lbl_1_bss_978__fzgx_offset_4
@@ -384,7 +385,7 @@ void fn_1_1304(PADStatus *pads) {
         case 0x08000000:
             if (gbaIds[i] == -1) {
                 fn_8006B294(i, &gbaIds[i]);
-                fn_1_15665C((void *)gbaIds[i], i);
+                fn_1_15665C((void *)(uptr)gbaIds[i], i);
                 gbaStates[i] = 0;
             }
             break;
@@ -835,6 +836,24 @@ u8 fn_1_21E4__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
 u8 fn_1_21E4__lbl_1_data_2B64 = 1;
 u32 fn_1_21E4__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 u8 fn_1_21E4__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
+#else
+/* compiled with fn_1_1304's block: its copy of the TU .data is the one in scope */
+#define fn_1_21E4__lbl_1_data_2A40 fn_1_1304__lbl_1_data_2A40
+#define fn_1_21E4__lbl_1_data_2A4C fn_1_1304__lbl_1_data_2A4C
+#define fn_1_21E4__lbl_1_data_2A54 fn_1_1304__lbl_1_data_2A54
+#define fn_1_21E4__lbl_1_data_2A60 fn_1_1304__lbl_1_data_2A60
+#define fn_1_21E4__lbl_1_data_2A68 fn_1_1304__lbl_1_data_2A68
+#define fn_1_21E4__lbl_1_data_2A74 fn_1_1304__lbl_1_data_2A74
+#define fn_1_21E4__lbl_1_data_2A7C fn_1_1304__lbl_1_data_2A7C
+#define fn_1_21E4__fzgx_pool_lbl_1_data_2A84 fn_1_1304__fzgx_pool_lbl_1_data_2A84
+#define fn_1_21E4__lbl_1_data_2AC0 fn_1_1304__lbl_1_data_2AC0
+#define fn_1_21E4__lbl_1_data_2B40 fn_1_1304__lbl_1_data_2B40
+#define fn_1_21E4__lbl_1_data_2B50 fn_1_1304__lbl_1_data_2B50
+#define fn_1_21E4__lbl_1_data_2B58 fn_1_1304__lbl_1_data_2B58
+#define fn_1_21E4__lbl_1_data_2B60 fn_1_1304__lbl_1_data_2B60
+#define fn_1_21E4__lbl_1_data_2B64 fn_1_1304__lbl_1_data_2B64
+#define fn_1_21E4__lbl_1_data_2B68 fn_1_1304__lbl_1_data_2B68
+#define fn_1_21E4__lbl_1_data_2B78 fn_1_1304__lbl_1_data_2B78
 #endif
 
 /* TU .bss */
@@ -848,6 +867,14 @@ InputPortButtons fn_1_21E4__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_21E4__fzgx_obj_lbl_1_bss_A48[4];
 InputControl fn_1_21E4__fzgx_obj_lbl_1_bss_A88[4];
 InputConfig fn_1_21E4__fzgx_obj_lbl_1_bss_AA0[4][3];
+#ifdef PROLOG_B_BSS_1304
+/* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
+#define fn_1_21E4__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#define fn_1_21E4__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
+#define fn_1_21E4__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
+#define fn_1_21E4__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
+#endif
+#define PROLOG_B_BSS_21E4
 
 /* Ideal octagonal gate of the control stick. */
 static const StickPoint fn_1_21E4_fzgx_pool_lbl_1_rodata_70[8] = {
@@ -1223,6 +1250,23 @@ u8 fn_1_2F04__lbl_1_bss_CC0[4];
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38[4][12];
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68[4][12];
+#ifdef PROLOG_B_BSS_1304
+/* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
+#define fn_1_2F04__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#define fn_1_2F04__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
+#define fn_1_2F04__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
+#define fn_1_2F04__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
+#endif
+#ifdef PROLOG_B_BSS_21E4
+/* compiled with fn_1_21E4's block: its .bss copies are the ones in scope */
+#define fn_1_2F04__lbl_1_bss_990__fzgx_offset_8 fn_1_21E4__lbl_1_bss_990__fzgx_offset_8
+#define fn_1_2F04__lbl_1_bss_9C8 fn_1_21E4__lbl_1_bss_9C8
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_9F8 fn_1_21E4__fzgx_obj_lbl_1_bss_9F8
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_A48 fn_1_21E4__fzgx_obj_lbl_1_bss_A48
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_A88 fn_1_21E4__fzgx_obj_lbl_1_bss_A88
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_AA0 fn_1_21E4__fzgx_obj_lbl_1_bss_AA0
+#endif
+#define PROLOG_B_BSS_2F04
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_2F04_fzgx_bss_layout(void) {
@@ -1410,6 +1454,32 @@ u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38[4][12];
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68[4][12];
 InputPortButtons fn_1_3308__lbl_1_bss_D58__fzgx_offset_0;
+#ifdef PROLOG_B_BSS_1304
+/* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
+#define fn_1_3308__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#define fn_1_3308__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
+#define fn_1_3308__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
+#define fn_1_3308__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
+#endif
+#ifdef PROLOG_B_BSS_21E4
+/* compiled with fn_1_21E4's block: its .bss copies are the ones in scope */
+#define fn_1_3308__lbl_1_bss_990__fzgx_offset_8 fn_1_21E4__lbl_1_bss_990__fzgx_offset_8
+#define fn_1_3308__lbl_1_bss_9C8 fn_1_21E4__lbl_1_bss_9C8
+#define fn_1_3308__fzgx_obj_lbl_1_bss_9F8 fn_1_21E4__fzgx_obj_lbl_1_bss_9F8
+#define fn_1_3308__fzgx_obj_lbl_1_bss_A48 fn_1_21E4__fzgx_obj_lbl_1_bss_A48
+#define fn_1_3308__fzgx_obj_lbl_1_bss_A88 fn_1_21E4__fzgx_obj_lbl_1_bss_A88
+#define fn_1_3308__fzgx_obj_lbl_1_bss_AA0 fn_1_21E4__fzgx_obj_lbl_1_bss_AA0
+#endif
+#ifdef PROLOG_B_BSS_2F04
+/* compiled with fn_1_2F04's block: its .bss copies are the ones in scope */
+#define fn_1_3308__lbl_1_bss_BF0 fn_1_2F04__lbl_1_bss_BF0
+#define fn_1_3308__fzgx_obj_lbl_1_bss_C70 fn_1_2F04__fzgx_obj_lbl_1_bss_C70
+#define fn_1_3308__lbl_1_bss_CC0 fn_1_2F04__lbl_1_bss_CC0
+#define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4
+#define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38
+#define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68
+#endif
+#define PROLOG_B_BSS_3308
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_3308_fzgx_bss_layout(void) {
@@ -1628,6 +1698,36 @@ InputPortButtons fn_1_3920__lbl_1_bss_D58__fzgx_offset_0;
 u8 fn_1_3920__lbl_1_bss_D58__fzgx_offset_14;
 u8 fn_1_3920__lbl_1_bss_D58__fzgx_offset_15;
 u16 fn_1_3920__lbl_1_bss_D58__fzgx_offset_16;
+#ifdef PROLOG_B_BSS_1304
+/* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
+#define fn_1_3920__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#define fn_1_3920__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
+#define fn_1_3920__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
+#define fn_1_3920__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
+#endif
+#ifdef PROLOG_B_BSS_21E4
+/* compiled with fn_1_21E4's block: its .bss copies are the ones in scope */
+#define fn_1_3920__lbl_1_bss_990__fzgx_offset_8 fn_1_21E4__lbl_1_bss_990__fzgx_offset_8
+#define fn_1_3920__lbl_1_bss_9C8 fn_1_21E4__lbl_1_bss_9C8
+#define fn_1_3920__fzgx_obj_lbl_1_bss_9F8 fn_1_21E4__fzgx_obj_lbl_1_bss_9F8
+#define fn_1_3920__fzgx_obj_lbl_1_bss_A48 fn_1_21E4__fzgx_obj_lbl_1_bss_A48
+#define fn_1_3920__fzgx_obj_lbl_1_bss_A88 fn_1_21E4__fzgx_obj_lbl_1_bss_A88
+#define fn_1_3920__fzgx_obj_lbl_1_bss_AA0 fn_1_21E4__fzgx_obj_lbl_1_bss_AA0
+#endif
+#ifdef PROLOG_B_BSS_2F04
+/* compiled with fn_1_2F04's block: its .bss copies are the ones in scope */
+#define fn_1_3920__lbl_1_bss_BF0 fn_1_2F04__lbl_1_bss_BF0
+#define fn_1_3920__fzgx_obj_lbl_1_bss_C70 fn_1_2F04__fzgx_obj_lbl_1_bss_C70
+#define fn_1_3920__lbl_1_bss_CC0 fn_1_2F04__lbl_1_bss_CC0
+#define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4
+#define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38
+#define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68
+#endif
+#ifdef PROLOG_B_BSS_3308
+/* compiled with fn_1_3308's block: its .bss copies are the ones in scope */
+#define fn_1_3920__lbl_1_bss_D58__fzgx_offset_0 fn_1_3308__lbl_1_bss_D58__fzgx_offset_0
+#endif
+#define PROLOG_B_BSS_3920
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_3920_fzgx_bss_layout(void) {

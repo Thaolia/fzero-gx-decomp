@@ -20,7 +20,7 @@ extern void fn_80074660(u32);
 extern void fn_80074788(u32);
 extern void fn_80074918(u8, s32, u8);
 
-extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
+extern void fn_1_9A508(void);
 extern void fn_1_9AD88(void);
 extern void fn_1_76BF8(void);
 extern void fn_1_72648(void);
@@ -99,7 +99,7 @@ void fn_1_FA6C0(void) {
 /* fzgx:begin fn_1_FA75C */
 extern void fn_1_76BF8(void);
 extern void fn_1_72648(void);
-extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
+extern void fn_1_9A508(void);
 extern void fn_1_FB0B4(Obj_1_bss_84428 *data);
 extern void fn_1_FB180(int *value);
 
@@ -126,10 +126,7 @@ void fn_1_FA75C(void) {
     }
 
     obj->unk_0 = -1;
-    {
-        extern void fn_1_9A508(void);
-        fn_1_9A508();
-    }
+    fn_1_9A508();
     fn_1_FB0B4(&lbl_1_bss_84428);
     fn_1_FB180((int *)&lbl_1_bss_84428);
 

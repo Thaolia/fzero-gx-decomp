@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/screen_effect.h"
@@ -7,6 +8,9 @@
 #include "psvec.h"
 #include "font.h"
 #include "fpscr.h"
+
+/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
+#define SCREEN_EFFECT_B_C_PROLOGUE
 
 
 
@@ -470,8 +474,10 @@ extern void lbl_8006DB74(void *);
 extern void lbl_8006E0C8(void *);
 extern void fn_1_7AA50(f32 time);
 extern void fn_1_7E8F4(void);
+#ifdef __MWERKS__
 extern void fzgx_pool_sink_p(void *);
 extern void fzgx_pool_sink_f(f32);
+#endif
 extern void fzgx_pool_sink_d(f64);
 extern const f32 lbl_1_rodata_332C;
 extern const f32 lbl_1_rodata_3330;
@@ -1189,7 +1195,7 @@ void fn_1_7926C(s32 arg0) {
         packet2.format = format;
         packet2.width = width;
         packet2.height = height;
-        packet2.pixels = (void *)texture2;
+        packet2.pixels = (void *)FZGX_MMU_ADDR(texture2);
     }
 
     fn_80036070((const Sig_fn_80036070_Fn80036070Data *)lbl_1_bss_6D778.unk_0->unk_24,
@@ -1222,7 +1228,7 @@ void fn_1_7926C(s32 arg0) {
     packet.format = format;
     packet.width = width;
     packet.height = height;
-    packet.pixels = (void *)texture;
+    packet.pixels = (void *)FZGX_MMU_ADDR(texture);
     *(u32 *)packet.color = fn_1_7926C_color[0];
 
     if (lbl_1_bss_6D778.unk_0->unk_18 > 1) {
@@ -1399,6 +1405,7 @@ static const f32 fn_1_79654__fzgx_pool_word_68[1] = { 0.016666668f };
 static const u32 fn_1_79654__fzgx_pool_word_6C[1] = { 0xFFFFFFFF };
 
 /* primes the TU literal pool in retail order behind the table */
+#ifdef __MWERKS__
 static void fzgx_pool_primer(void) {
     fzgx_pool_sink_p((void *)fn_1_79654__fzgx_obj_lbl_1_rodata_3278);
     fzgx_pool_sink_p((void *)fn_1_79654__fzgx_pool_word_50);
@@ -1423,6 +1430,7 @@ static void fzgx_pool_primer(void) {
     fzgx_pool_sink_f(408.0f);
     fzgx_pool_sink_f(100.0f);
 }
+#endif
 #pragma section code_type ".text"
 
 static inline void fx_reset(ScreenFx *e) {
@@ -2381,12 +2389,14 @@ extern u8 jumptable_1_data_1DCC8[0x28];
 #endif  // REL_MAIN_REL_SCREEN_EFFECT_H
 
 
+#ifndef SCREEN_EFFECT_B_C_PROLOGUE
 typedef struct {
     sptr a;
     uptr b;
     uptr c;
     u32 d;
 } LoadArgs;
+#endif
 typedef struct {
     u32 unk_0;
     u32 busy;
@@ -2401,6 +2411,7 @@ typedef struct D1DCF0 {
     char str_7E0[0x7E8 - 0x7E0];
     char str_7E8[0x7F0 - 0x7E8];
 } D1DCF0;
+#ifndef SCREEN_EFFECT_B_C_PROLOGUE
 typedef struct {
     s32 count;
     u32 pad4;
@@ -2410,6 +2421,7 @@ typedef struct MapEntry {
     s32 data;
     const u8 *name;
 } MapEntry;
+#endif
 typedef struct {
     Obj_1_bss_6D600 header;
     u8 pad20[0x150];
@@ -2442,19 +2454,27 @@ extern uptr lbl_1_bss_38460[21];
 extern u8 lbl_1_bss_384B4;
 extern void fn_1_9A864(void);
 extern u8 fn_1_7B074(void);
+#ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern void fn_8006FDEC(void);
+#endif
 extern void fn_80071718(void *);
 extern void fn_800711A8(void *);
 extern void fn_1_14CB4(void);
 extern void fn_1_FA84(void);
 extern int sprintf(char *, const char *, ...);
 extern void *fn_1_D3A4C(void *);
+#ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern MapList *fn_1_D3768(void *, void *);
+#endif
 extern uptr fn_80077D40(void);
 extern u32 fn_80077BD4(void);
+#ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern void fn_1_13B98(u32, u32);
+#endif
 extern void fn_1_F6A8(void);
+#ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern void fn_1_9AABC(u32);
+#endif
 extern void fn_1_1384C(void *);
 extern void fn_80008BEC(void *, int, u32);
 extern void lbl_8006D758(void);
@@ -2770,6 +2790,7 @@ static void fn_1_7B2E8_fzgx_bss_layout(void) {
 
 typedef struct { u32 a; f32 b; f32 unk_8; u32 unk_C; } fn_1_7B2E8_fzgx_pool_Img16;
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_0(void) {
     fn_1_7B2E8_fzgx_pool_Img16 i0 = {0x04050000, -200.0f, 1000.0f, 0x006E9600};
     fn_1_7B2E8_fzgx_pool_Img16 i1 = {0x08050000, -200.0f, 2000.0f, 0x0A0A2800};
@@ -2784,21 +2805,29 @@ __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_0(void) {
     fzgx_pool_sink_f(0.03125f);
     fzgx_pool_sink_f(1.0f);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_1(s32 a, u32 b) {
     fzgx_pool_sink_f((f32)a);
     fzgx_pool_sink_f((f32)b);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_2(void) {
     fzgx_pool_sink_f(0.016666668f);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_3(void) {
     fzgx_pool_Color c0 = {0xFF, 0xFF, 0xFF, 0xFF};
     fzgx_pool_sink_p(&c0);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(0.0f);
     fzgx_pool_sink_f(640.0f);
@@ -2821,6 +2850,7 @@ __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(182.04444885f);
     fzgx_pool_sink_f(255.0f);
 }
+#endif
 
 #pragma section ".text"
 
@@ -2965,6 +2995,7 @@ extern struct { fn_1_7B558_Camera *cam; } lbl_801A66CC;
 typedef struct { u32 a; f32 b; f32 c; u32 d; } fn_1_7B558_fzgx_pool_Img16;
 typedef struct { u32 w[12]; } fn_1_7B558_fzgx_pool_Img48;
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_0(void) {
     fn_1_7B558_fzgx_pool_Img16 i0 = {0x04050000, -200.0f, 1000.0f, 0x006E9600};
     fn_1_7B558_fzgx_pool_Img16 i1 = {0x08050000, -200.0f, 2000.0f, 0x0A0A2800};
@@ -2979,21 +3010,29 @@ __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_0(void) {
     fzgx_pool_sink_f(0.03125f);
     fzgx_pool_sink_f(1.0f);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_1(s32 a, u32 b) {
     fzgx_pool_sink_f((f32)a);
     fzgx_pool_sink_f((f32)b);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_2(void) {
     fzgx_pool_sink_f(0.016666668f);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_3(void) {
     fzgx_pool_Color c0 = {0xFF, 0xFF, 0xFF, 0xFF};
     fzgx_pool_sink_p(&c0);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(0.0f);
     fzgx_pool_sink_f(640.0f);
@@ -3016,12 +3055,16 @@ __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_4(void) {
     fzgx_pool_sink_f(182.04444885f);
     fzgx_pool_sink_f(255.0f);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_5(void) {
     fn_1_7B558_fzgx_pool_Img48 z0 = {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00403AFF}};
     fzgx_pool_sink_p(&z0);
 }
+#endif
 
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_6(void) {
     fzgx_pool_sink_f(63.0f);
     fzgx_pool_sink_f(0.9960784316062927f);
@@ -3038,6 +3081,7 @@ __declspec(section ".fzgxpool") void fn_1_7B558_fzgx_pool_primer_6(void) {
     fzgx_pool_sink_f(0.1f);
     fzgx_pool_sink_f(90000.0f);
 }
+#endif
 
 #pragma section ".text"
 

@@ -69,6 +69,11 @@ extern u32 OSDisableInterrupts(void);
 extern void OSRestoreInterrupts(u32);
 extern void OSDisableScheduler(void);
 extern void OSEnableScheduler(void);
+#ifndef __MWERKS__
+/* MWCC sees these implicitly; a prototype moves their symbols earlier in the object's symtab. */
+extern BOOL OSSetThreadPriority(OSThread *thread, OSPriority priority);
+extern s32 OSSuspendThread(OSThread *thread);
+#endif
 extern u32 fn_80059AB4(void);
 extern u32 fn_80059B44(void);
 extern u32 fn_80058D24(void);

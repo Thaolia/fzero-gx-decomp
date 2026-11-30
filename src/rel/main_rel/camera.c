@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 #include "psvec.h"
@@ -119,7 +120,12 @@ extern CameraState* camera_get_state_object(void);
 extern u32 *lbl_801A6D00;
 extern void *lbl_801A66CC;
 extern u8 lbl_1_bss_6F244[128];
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_6EAB4__fzgx_offset_12[10];
+#else
+FZGX_OWNER(lbl_1_bss_6EAB4);
+#define lbl_1_bss_6EAB4__fzgx_offset_12 ((u8 *)(lbl_1_bss_6EAB4__fzgx_owner + 0x12))
+#endif
 extern s32 fn_1_3F864(void);
 extern int fn_1_4C10(void);
 extern void fn_1_739C(Vec *pos, u8 count, u8 max);
@@ -1635,10 +1641,13 @@ typedef struct {
 /* lbl_1_bss_F68 is declared as a 4-byte pointer in globals.h, but it starts the camera .bss
  * cluster; the scheduler needs the whole cluster as one declared object, so this block keeps its
  * own declaration until the header carries the real extent. */
+#ifdef __MWERKS__
 extern fn_1_847C_State lbl_1_bss_F68;
+#endif
 extern s8 fn_1_86624();
 extern u8 fn_1_86634(int index);
 
+#ifdef __MWERKS__
 #pragma opt_propagation off
 void fn_1_847C(s8 mode) {
     fn_1_847C_State *state;
@@ -1668,6 +1677,39 @@ void fn_1_847C(s8 mode) {
     }
 }
 #pragma opt_propagation reset
+#else
+/* The cluster members are separate objects here: lbl_1_bss_F68, game_camera_entries, live_camera
+ * and the s8 at lbl_1_bss_F78 + 4 (cluster offset 0x14). */
+FZGX_OWNER(lbl_1_bss_F78);
+
+void fn_1_847C(s8 mode) {
+    s8 *count = (s8 *)(lbl_1_bss_F78__fzgx_owner + 0x4);
+    fn_1_847C_Table *table = (fn_1_847C_Table *)live_camera;
+    s32 i;
+
+    *count = fn_1_86624();
+    table->unk_6 = -1;
+    i = 0;
+    while (i < *count) {
+        if ((s8)fn_1_86634(i) == 0) {
+            table->unk_6 = i;
+            break;
+        }
+        i++;
+    }
+    if (table->unk_18 != 0) {
+        table->unk_C |= 0x100000;
+    }
+    if (mode == 1) {
+        lbl_1_bss_F68->unk_48 = 9;
+    } else if (mode == 2) {
+        lbl_1_bss_F68->unk_48 = 10;
+        game_camera_entries->unk_2 = table->unk_6;
+    } else if (mode == 4) {
+        lbl_1_bss_F68->unk_48 = 9;
+    }
+}
+#endif
 /* fzgx:end fn_1_847C */
 
 /* fzgx:begin fn_1_857C */

@@ -169,7 +169,11 @@ void fn_1_D744C(void) {
     count = fn_1_58C4();
     for (i = 0; i < count; i++) {
         fn_1_5948(i);
+#ifdef __MWERKS__
         fn_1_D8388(obj, i);
+#else
+        fn_1_D8388(obj);
+#endif
         fn_1_627C(i);
     }
 }

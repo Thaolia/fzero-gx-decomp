@@ -872,6 +872,8 @@ typedef struct {
     u8 pad_34[0x24];
 } fn_1_2D888_Text;
 
+struct Obj3C30;
+
 /* fn_1_2DE00 */
 typedef u32 (*GameStepFn)(struct Obj3C30 *gs);
 

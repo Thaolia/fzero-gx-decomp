@@ -5,6 +5,8 @@ extern s32 lbl_801A6B80;
 extern s32 lbl_801A6B84;
 extern u32 lbl_801A6B88;
 extern u32 lbl_801A6B8C;
+extern void AISetStreamVolLeft(u8 volume);
+extern void AISetStreamVolRight(u8 volume);
 
 
 typedef struct AXPBMIX {

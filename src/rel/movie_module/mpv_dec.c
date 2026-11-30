@@ -50,10 +50,18 @@ struct fn_12_8F80_SJ {
     } fields;
 };
 
+#ifndef FZGX_TYPEDEF_Sig_fn_800589BC_Arg2
+#define FZGX_TYPEDEF_Sig_fn_800589BC_Arg2
 struct Sig_fn_800589BC_fn_800589BC_Arg2 { u8 lab_pad[8]; u32 unk_0, unk_4; };
+#endif
 
+#ifndef FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
+#define FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
 struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
+#endif
 
+#ifndef FZGX_TYPEDEF_MovieBits
+#define FZGX_TYPEDEF_MovieBits
 typedef struct MovieBits {
     s32 field_0;
     u32 field_4;
@@ -67,6 +75,7 @@ typedef struct MovieCode {
     s32 field_8;
     s32 field_c;
 } MovieCode;
+#endif
 
 typedef struct fn_12_8F80_2_SJCK {
     union {
@@ -934,17 +943,34 @@ void fn_12_9744(MovieState *movie) {
 /* fzgx:begin fn_12_975C noprologue */
 #include "types.h"
 #include "sofdec/sj.h"
-typedef struct Sig_fn_12_9594_MPVBitReader {
- u32 bits; u32 next_bits; s32 bit_offset; const u32 *words;
-} Sig_fn_12_9594_MPVBitReader;
-typedef struct Sig_fn_12_9594_MPVMotionInfo {
- u8 padding[12]; s32 previous_horizontal, previous_vertical, horizontal, vertical; u32 extent;
-} Sig_fn_12_9594_MPVMotionInfo;
+#ifndef FZGX_TYPEDEF_MovieBits
+#define FZGX_TYPEDEF_MovieBits
+typedef struct MovieBits {
+    s32 field_0;
+    u32 field_4;
+    s32 field_8;
+    u32 *field_c;
+} MovieBits;
+
+typedef struct MovieCode {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+    s32 field_c;
+} MovieCode;
+#endif
+#ifndef FZGX_TYPEDEF_Sig_fn_800589BC_Arg2
+#define FZGX_TYPEDEF_Sig_fn_800589BC_Arg2
 struct Sig_fn_800589BC_fn_800589BC_Arg2 { u8 lab_pad[8]; u32 unk_0, unk_4; };
+#endif
+#ifndef FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
+#define FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
 struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
+#endif
 struct fn_12_975C_Arg1 { uptr unk_0; };
-extern uptr lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C, lbl_12_bss_691C;
-extern int fn_12_9594(Sig_fn_12_9594_MPVBitReader *, Sig_fn_12_9594_MPVMotionInfo *, s32 *, s32 *);
+extern uptr lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C;
+extern s16 *lbl_12_bss_691C;
+extern s32 fn_12_9594(MovieBits *state, MovieCode *code, s32 *out, s32 *base);
 extern void fn_800589BC(const SJCK *, s32, SJCK *, SJCK *);
 extern int MPV_GoNextDelimSj(SJ *);
 typedef u32 (*fn_12_975C_Fn0)(struct fn_12_975C_Arg1 *,u32,u32,uptr);
@@ -1028,14 +1054,14 @@ void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  }
  if(W(784)&8) {
  W(0)=v12; W(4)=v13; W(8)=v11; W(12)=v14;
- v15=fn_12_9594((Sig_fn_12_9594_MPVBitReader *)arg0,(Sig_fn_12_9594_MPVMotionInfo *)(arg0+704),(s32 *)(arg0+728),(s32 *)(arg0+720));
- t3=fn_12_9594((Sig_fn_12_9594_MPVBitReader *)arg0,(Sig_fn_12_9594_MPVMotionInfo *)(arg0+704),(s32 *)(arg0+732),(s32 *)(arg0+724));
+ v15=fn_12_9594((MovieBits *)arg0,(MovieCode *)(arg0+704),(s32 *)(arg0+728),(s32 *)(arg0+720));
+ t3=fn_12_9594((MovieBits *)arg0,(MovieCode *)(arg0+704),(s32 *)(arg0+732),(s32 *)(arg0+724));
  v12=W(0); v13=W(4); v11=W(8); v14=W(12);
  if(v15|t3) break;
  } else {W(720)=0;W(724)=0;W(728)=0;W(732)=0;}
  if(W(784)&2) {
  v32=v12>>23; if(v11>23) v32|=v13>>(55-v11);
- v33=*(s16 *)(lbl_12_bss_691C+(v32<<1));
+ v33=*(s16 *)((u8 *)lbl_12_bss_691C+(v32<<1));
  v34=v33&255; v33=(u32)v33<<16; v33&=0xfff00000; v11+=v34; W(788)=v33;
  if(v11>=32) {v11-=32;v12=v13<<v11;v13=*(u32 *)v14;v14+=4;}
  else v12<<=v34;

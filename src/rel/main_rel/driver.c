@@ -1,7 +1,14 @@
 #include "types.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
+/* driver.h types these two by their retail size; fn_1_A96FC's block owns their definitions. */
+#define lbl_1_data_35A70 fzgx_driver_h_lbl_1_data_35A70
+#define lbl_1_bss_71674 fzgx_driver_h_lbl_1_bss_71674
 #include "rel/main_rel/driver.h"
+#undef lbl_1_data_35A70
+#undef lbl_1_bss_71674
+/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
+#define DRIVER_C_PROLOGUE
 #include "rel/main_rel/prog.h"
 #include "psvec.h"
 #include "rel/main_rel/car.h"
@@ -587,7 +594,7 @@ extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void *fn_1_14DD68(void *arg0);
 extern uptr fn_1_4630();
 extern void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4);
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void *fn_1_D3884(void *name);
 extern void fn_80006E10(const char *path);
 extern uptr fn_80077D40();
@@ -604,7 +611,7 @@ extern void lbl_8006DD7C(void);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DFC4(void *pos);
 extern void lbl_8006DB30(void);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_800711A8(void *value);
 extern void OSReport(const char *msg, ...);
 extern void lbl_8006E0A4(void *arg0);
@@ -921,7 +928,7 @@ void fn_1_A7728(FnA7728Object *objects) {
                 fn_800711A8(((FnA7728Object *)object)->field_394->field_104);
                 ((FnA7728Object *)object)->field_394->field_104 = 0;
             }
-            fn_1_46B4( (uptr)(lbl_801A6410), (uptr)(((FnA7728Object *)object)->field_394), "driver.c", 0x115);
+            fn_1_46B4(lbl_801A6410, ((FnA7728Object *)object)->field_394, "driver.c", 0x115);
             ((FnA7728Object *)object)->field_394 = 0;
         }
         index++;
@@ -984,36 +991,36 @@ void fn_1_A7854(FnA7854Object *object, s32 arg1) {
 
 /* fzgx:begin fn_1_A78CC */
 void fn_1_A78CC(void) {
-    u32 **table;
+    uptr **table;
     s32 offset;
     s32 index;
 
-    lbl_1_bss_6F638 = fn_1_4630(lbl_801A6410, 0xb0, "driver.c", 0x145);
-    table = (u32 **)&lbl_1_bss_6F638;
+    lbl_1_bss_6F638 = fn_1_4630(lbl_801A6410, 0x2c * sizeof(uptr), "driver.c", 0x145);
+    table = (uptr **)&lbl_1_bss_6F638;
     index = 0;
     offset = 0;
     do {
-        *(u32 *)((u8 *)*table + offset) =
+        *(uptr *)((u8 *)*table + offset) =
             fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x147);
         index++;
-        offset += 4;
+        offset += sizeof(uptr);
     } while (index < 0x2c);
 }
 /* fzgx:end fn_1_A78CC */
 
 /* fzgx:begin fn_1_A7968 */
 void fn_1_A7968(void) {
-    s32 **table;
+    sptr **table;
     s32 offset;
     s32 index;
 
-    table = (s32 **)&lbl_1_bss_6F638;
+    table = (sptr **)&lbl_1_bss_6F638;
     offset = 0;
     index = 0;
     do {
         fn_1_A7E60(41, index, (FnA7E60Object *)(*(sptr *)((u8 *)*table + offset)), -1, (0));
         index++;
-        offset += 4;
+        offset += sizeof(sptr);
     } while (index < 44);
 }
 /* fzgx:end fn_1_A7968 */
@@ -1032,7 +1039,7 @@ struct fn_1_A79D8_Obj {
 
 
 void fn_1_A79D8(u32 arg0, struct fn_1_A79D8_Vec *arg1) {
-    u32 *table = *(u32 **)&lbl_1_bss_6F638;
+    uptr *table = *(uptr **)&lbl_1_bss_6F638;
     struct fn_1_A79D8_Obj *obj = (struct fn_1_A79D8_Obj *)table[arg0];
     struct fn_1_A79D8_Vec old = obj->vec;
 
@@ -1046,19 +1053,19 @@ void fn_1_A79D8(u32 arg0, struct fn_1_A79D8_Vec *arg1) {
 /* fzgx:begin fn_1_A7A70 */
 void fn_1_A7A70(void) {
     s32 index;
-    u32 *entries;
+    uptr *entries;
 
     for (index = 0; index < 0x2c; index++) {
-        entries = (u32 *)lbl_1_bss_6F638;
+        entries = (uptr *)lbl_1_bss_6F638;
         if (entries[index] != 0) {
-            fn_1_46B4( (uptr)(lbl_801A6410), (entries[index]), "driver.c", 0x168);
-            entries = (u32 *)lbl_1_bss_6F638;
+            fn_1_46B4(lbl_801A6410, (void *)entries[index], "driver.c", 0x168);
+            entries = (uptr *)lbl_1_bss_6F638;
             entries[index] = 0;
         }
     }
 
     if (lbl_1_bss_6F638 != 0) {
-        fn_1_46B4( (uptr)(lbl_801A6410), (lbl_1_bss_6F638), "driver.c", 0x169);
+        fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_6F638, "driver.c", 0x169);
         lbl_1_bss_6F638 = 0;
     }
 }
@@ -2423,10 +2430,12 @@ void fn_1_A96EC(void) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 
+#ifndef DRIVER_C_PROLOGUE
 typedef struct RelModule {
     void *module;
     void *bss;
 } RelModule;
+#endif
 
 extern u32 fn_1_451C(void);
 extern int sprintf(char *buffer, const char *format, ...);

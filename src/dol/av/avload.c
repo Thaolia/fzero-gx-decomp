@@ -32,7 +32,13 @@ typedef void (*AvloadFreeFn)(void *);
 typedef u32 (*fn_80071100_Fn0)(u32, u32, u32);
 typedef u32 (*fn_800715A0_Fn0)(u32, u32);
 
+/* WARNING: compiler-diff device, not original code: the string literal of fn_80070E1C.c, shared
+   by address in retail and exported by that unit's pool map. */
+#ifdef __MWERKS__
 extern char lbl_8015AB70[31];
+#else
+static const char lbl_8015AB70[31] = "alloc: <%s> not enough memory.";
+#endif
 char lbl_8015ABC0[] __attribute__((aligned(32))) = "from ARAM";
 char lbl_8015ABCC[] __attribute__((aligned(4))) = "from MEMORY";
 char lbl_8015ABD8[] __attribute__((aligned(8))) = "alloc: tex:<%s> not enough memory.";

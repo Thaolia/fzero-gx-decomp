@@ -66,11 +66,12 @@ extern f32 lbl_801A661C;
 extern f32 lbl_80132820[];
 extern f32 lbl_80142840[];
 extern f32 lbl_80152860[];
+extern f64 fn_800883E8(f64);
+extern f64 fn_80088538(f64);
+#ifdef __MWERKS__
 extern void lbl_8006E0C8(Vec3 *value);
 extern void lbl_8006E1C0(void *, void *);
 extern void fn_8006E2B0(void *, void *);
-extern f64 fn_800883E8(f64);
-extern f64 fn_80088538(f64);
 extern s16 lbl_8006D2AC(f32);
 void _return_zero(void);
 void _return_inf(void);
@@ -99,7 +100,37 @@ void lbl_8006E2C0(void);
 void lbl_8006E2D0(void);
 void fn_8006E2D8(void);
 void mathutil_mtxA_rotate_z_s_c(void);
+#else
+#include "mathutil_lc.h"
+#include "mathutil_entry.h"
 
+/* Portable C for the asm routines below, for compilers other than MWCC: scalar code computing
+ * the same results. Gekko refines a frsqrte estimate where this takes an exact square root, and
+ * a fused multiply-add rounds once on Gekko where it may round twice here. The matrices are
+ * matrix A and B of the locked cache (mathutil_lc.h). */
+
+typedef f32 MathutilRow[4];
+
+/* The matrix stack pointer: the 32-bit address fn_80070AC0 (avsystem) stores in the locked-cache
+ * word at 0x94. Each push stores matrix A below it. */
+typedef struct MathutilLockedCache {
+    /* 0x00 */ MathutilData mtx;
+    /* 0x60 */ u8 pad_60[0x34];
+    /* 0x94 */ u32 stackTop;
+} MathutilLockedCache;
+
+#define mathutilLC ((MathutilLockedCache *)LC_BASE)
+/* The sqrt routines treat zero, negative and denormal inputs alike (FPSCR class and sign). */
+#define MATHUTIL_FLT_MIN 1.17549435e-38f
+#define MATHUTIL_INF __builtin_inff()
+
+extern void lbl_8006E0C8(void *vector);
+extern void lbl_8006E1C0(const void *src, void *dst);
+extern void fn_8006E2B0(const void *src, void *dst);
+s32 lbl_8006D2AC(f32 x);
+#endif
+
+#ifdef __MWERKS__
 asm void mathutil_init(void) {
     nofralloc
     li r3, 0x0
@@ -419,6 +450,211 @@ L_8006D3C8:
     mtcrf 255, r6
     blr
 }
+#else
+/* GQR set-up for the paired-single quantised loads, which scalar C does not use. */
+void mathutil_init(void) {
+}
+
+static int mathutil_is_inf(f32 x) {
+    return x == MATHUTIL_INF || x == -MATHUTIL_INF;
+}
+
+/* sqrt: NaN and +inf return themselves, zero, negative, denormal and -inf give 0. */
+f32 lbl_8006D0B4(f32 x) {
+    if (x != x || x == MATHUTIL_INF) {
+        return x;
+    }
+    if (!(x >= MATHUTIL_FLT_MIN)) {
+        return 0.0f;
+    }
+    return __builtin_sqrtf(x);
+}
+
+/* 1/sqrt: NaN returns itself, +inf gives 0, zero, negative, denormal and -inf give +inf. */
+f32 lbl_8006D0E8(f32 x) {
+    if (x != x) {
+        return x;
+    }
+    if (x == MATHUTIL_INF) {
+        return 0.0f;
+    }
+    if (!(x >= MATHUTIL_FLT_MIN)) {
+        return MATHUTIL_INF;
+    }
+    return 1.0f / __builtin_sqrtf(x);
+}
+
+/* sqrt to *sqrt_out and 1/sqrt as the result. Retail gives +inf the zero input's pair (0, +inf). */
+f32 lbl_8006D118(f32 x, f32 *sqrt_out) {
+    f32 rsqrt;
+
+    if (x != x) {
+        *sqrt_out = x;
+        return x;
+    }
+    if (x == -MATHUTIL_INF) {
+        *sqrt_out = MATHUTIL_INF;
+        return 0.0f;
+    }
+    if (x == MATHUTIL_INF || !(x >= MATHUTIL_FLT_MIN)) {
+        *sqrt_out = 0.0f;
+        return MATHUTIL_INF;
+    }
+    rsqrt = 1.0f / __builtin_sqrtf(x);
+    *sqrt_out = rsqrt * x;
+    return rsqrt;
+}
+
+/* Angles are 0x10000 units per turn; lbl_80132820 holds sin over the first quadrant (0x4001
+ * entries, 0..0x4000 inclusive). */
+f32 lbl_8006D188(s16 angle) {
+    u32 a = (u16)angle;
+    u32 i = a & 0x3FFF;
+    f32 sine;
+
+    if (a & 0x4000) {
+        i = 0x4000 - i;
+    }
+    sine = lbl_80132820[i];
+    if (a & 0x8000) {
+        sine = -sine;
+    }
+    return sine;
+}
+
+static void mathutil_sin_cos(s16 angle, f32 *sine, f32 *cosine) {
+    u32 a = (u16)angle;
+    u32 i = a & 0x3FFF;
+    f32 s;
+    f32 c;
+
+    if (a & 0x4000) {
+        i = 0x4000 - i;
+    }
+    s = lbl_80132820[i];
+    c = lbl_80132820[0x4000 - i];
+    if (a & 0x8000) {
+        s = -s;
+    }
+    if (((a >> 15) ^ (a >> 14)) & 1) {
+        c = -c;
+    }
+    *sine = s;
+    *cosine = c;
+}
+
+/* sin and cos of angle to sin_cos[0] and sin_cos[1]. */
+void lbl_8006D1B8(s16 angle, f32 *sin_cos) {
+    mathutil_sin_cos(angle, &sin_cos[0], &sin_cos[1]);
+}
+
+void lbl_8006D1BC(s16 angle, f32 *sine, f32 *cosine) {
+    mathutil_sin_cos(angle, sine, cosine);
+}
+
+/* tan: lbl_80142840 holds tan over 0..0x4000; the period is half a turn. */
+f32 lbl_8006D21C(s16 angle) {
+    u32 i = angle & 0x3FFF;
+
+    if (angle & 0x4000) {
+        return -__fabsf(lbl_80142840[0x4000 - i]);
+    }
+    return lbl_80142840[i];
+}
+
+/* atan of a ratio in [0, 1), in angle units: lbl_80152860 holds 4096 (slope, offset) pairs
+ * indexed by the ratio's top 12 fraction bits, the result rounds to nearest. */
+static s32 mathutil_atan_ratio(f32 ratio) {
+    union {
+        f32 f;
+        u32 u;
+    } bits;
+    u32 shift;
+    u32 fixed;
+    const f32 *entry;
+    f32 angle;
+
+    bits.f = ratio;
+    shift = 0x87 - ((bits.u >> 23) & 0xFF);
+    fixed = shift >= 32 ? 0 : ((bits.u & 0x7FFFFF) | 0x800000) >> shift;
+    entry = &lbl_80152860[(fixed & 0x7FF8) >> 2];
+    angle = __fmadds(ratio, entry[0], entry[1]);
+    return (s32)__builtin_rintf(angle);
+}
+
+/* Angle of (x, y) as in atan2(y, x), in angle units. NaN gives 0; (0, 0) gives 0. */
+s32 lbl_8006D24C(f32 y, f32 x) {
+    s32 angle;
+    s32 signs_differ;
+    f32 ax;
+    f32 ay;
+
+    if (x != x || y != y) {
+        return 0;
+    }
+    signs_differ = (y < 0.0f) != (x < 0.0f);
+    if (mathutil_is_inf(x) && !mathutil_is_inf(y)) {
+        /* Retail: 0 or -0x8000 by the sign of y, whatever the sign of x. */
+        return y < 0.0f ? -0x8000 : 0;
+    }
+    if (mathutil_is_inf(y) && !mathutil_is_inf(x)) {
+        return y < 0.0f ? -0x4000 : 0x4000;
+    }
+    if (x == 0.0f && y == 0.0f) {
+        return 0;
+    }
+    ax = __fabsf(x);
+    ay = __fabsf(y);
+    if (ax == ay) {
+        angle = 0x2000;
+        if (signs_differ) {
+            angle |= 0x4000;
+        }
+        if (y < 0.0f) {
+            angle |= 0x8000;
+        }
+        return (s16)angle;
+    }
+    if (ax > ay) {
+        angle = mathutil_atan_ratio(ay / ax);
+    } else {
+        angle = 0x4000 - mathutil_atan_ratio(ax / ay);
+    }
+    if (signs_differ) {
+        angle = 0x8000 - angle;
+    }
+    if (y < 0.0f) {
+        angle -= 0x8000;
+    }
+    return (s16)angle;
+}
+
+/* atan in angle units. NaN and 0 give 0. */
+s32 lbl_8006D2AC(f32 x) {
+    s32 angle;
+    f32 ax;
+
+    if (x != x || x == 0.0f) {
+        return 0;
+    }
+    if (mathutil_is_inf(x)) {
+        return x < 0.0f ? -0x4000 : 0x4000;
+    }
+    ax = __fabsf(x);
+    if (ax == 1.0f) {
+        return x < 0.0f ? -0x2000 : 0x2000;
+    }
+    if (ax < 1.0f) {
+        angle = mathutil_atan_ratio(ax);
+    } else {
+        angle = 0x4000 - mathutil_atan_ratio(1.0f / ax);
+    }
+    if (x < 0.0f) {
+        angle = -angle;
+    }
+    return (s16)angle;
+}
+#endif
 
 /* WARNING: compiler-diff device, not original code: without fp_contract off lbl_8006D3D0 / lbl_8006D46C differ by 11 / 13 instructions (1.0f - x * x fuses to fnmsubs) */
 #pragma fp_contract off
@@ -471,6 +707,7 @@ s16 lbl_8006D46C(f32 x) {
 }
 #pragma fp_contract reset
 
+#ifdef __MWERKS__
 asm void lbl_8006D534(void) {
     nofralloc
     lfs f1, 0x0(r3)
@@ -502,6 +739,26 @@ asm void lbl_8006D534(void) {
     fmuls f1, f1, f7
     blr
 }
+#else
+/* Cosine of the angle between a and b: dot(a, b) / sqrt(|a|^2 |b|^2), with lbl_8006D0B4's special
+ * cases for that product (0 when it is zero, +inf when it is +inf, NaN for NaN). */
+f32 lbl_8006D534(const void *a, const void *b) {
+    const f32 *u = a;
+    const f32 *v = b;
+    f32 uu = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
+    f32 vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    f32 dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    f32 product = uu * vv;
+
+    if (product != product || product == MATHUTIL_INF) {
+        return product;
+    }
+    if (!(product >= MATHUTIL_FLT_MIN)) {
+        return 0.0f;
+    }
+    return dot / __builtin_sqrtf(product);
+}
+#endif
 
 /* WARNING: compiler-diff device, not original code: without fp_contract off lbl_8006D5A4 differs by 6 instructions (a + t * (b - a) fuses to fmadds) */
 #pragma fp_contract off
@@ -512,6 +769,7 @@ void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t) {
 }
 #pragma fp_contract reset
 
+#ifdef __MWERKS__
 asm void lbl_8006D5F0(void) {
     nofralloc
     lis r6, 0xe000
@@ -1737,6 +1995,672 @@ L_8006E5F0:
     psq_st f1, 0x8(r3), 0, 0
     blr
 }
+#else
+static void mathutil_row(f32 *row, f32 m0, f32 m1, f32 m2, f32 m3) {
+    row[0] = m0;
+    row[1] = m1;
+    row[2] = m2;
+    row[3] = m3;
+}
+
+static void mathutil_mtx_copy(MathutilRow *dst, MathutilRow *src) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 4; j++) {
+            dst[i][j] = src[i][j];
+        }
+    }
+}
+
+/* The 3x3 rotation part only; the translation column of dst is kept. */
+static void mathutil_mtx_copy_rot(MathutilRow *dst, MathutilRow *src) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            dst[i][j] = src[i][j];
+        }
+    }
+}
+
+static void mathutil_mtx_identity(MathutilRow *m) {
+    mathutil_row(m[0], 1.0f, 0.0f, 0.0f, 0.0f);
+    mathutil_row(m[1], 0.0f, 1.0f, 0.0f, 0.0f);
+    mathutil_row(m[2], 0.0f, 0.0f, 1.0f, 0.0f);
+}
+
+/* dst = l * r (3x4 matrices with an implicit last row 0 0 0 1); dst may be l or r. */
+static void mathutil_mtx_mult(MathutilRow *l, MathutilRow *r, MathutilRow *dst) {
+    f32 out[3][4];
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 4; j++) {
+            out[i][j] = l[i][0] * r[0][j] + l[i][1] * r[1][j] + l[i][2] * r[2][j];
+        }
+        out[i][3] += l[i][3];
+    }
+    mathutil_mtx_copy(dst, out);
+}
+
+/* Normalises v * length into out (out = 0 when |v|^2 is not a positive normal number). */
+void lbl_8006D5F0(const void *v, void *out, f32 length) {
+    const f32 *src = v;
+    f32 *dst = out;
+    f32 x = src[0];
+    f32 y = src[1];
+    f32 z = src[2];
+    f32 sq = x * x + y * y + z * z;
+    f32 scale;
+
+    if (sq == MATHUTIL_INF || !(sq >= MATHUTIL_FLT_MIN)) {
+        dst[0] = 0.0f;
+        dst[1] = 0.0f;
+        dst[2] = 0.0f;
+        return;
+    }
+    scale = length / __builtin_sqrtf(sq);
+    dst[0] = x * scale;
+    dst[1] = y * scale;
+    dst[2] = z * scale;
+}
+
+/* Normalises v in place and returns its former length (v = 0 and 0 when |v|^2 is not a
+ * positive normal number). */
+f32 lbl_8006D668(void *v) {
+    f32 *vec = v;
+    f32 sq = vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2];
+    f32 rsqrt;
+
+    if (sq == MATHUTIL_INF || !(sq >= MATHUTIL_FLT_MIN)) {
+        vec[0] = 0.0f;
+        vec[1] = 0.0f;
+        vec[2] = 0.0f;
+        return 0.0f;
+    }
+    rsqrt = 1.0f / __builtin_sqrtf(sq);
+    vec[0] *= rsqrt;
+    vec[1] *= rsqrt;
+    vec[2] *= rsqrt;
+    return rsqrt * sq;
+}
+
+/* lbl_8006D534 without the special cases. */
+f32 lbl_8006D6FC(const void *a, const void *b) {
+    const f32 *u = a;
+    const f32 *v = b;
+    f32 uu = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
+    f32 vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    f32 dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+
+    return dot * (1.0f / __builtin_sqrtf(uu * vv));
+}
+
+/* Matrix A = identity. */
+void lbl_8006D758(void) {
+    mathutil_mtx_identity(mathutilData->mtxA);
+}
+
+/* Returns mtx, as the asm leaves it in r3 (some callers read it). */
+void *lbl_8006D784(void *mtx) {
+    mathutil_mtx_identity(mtx);
+    return mtx;
+}
+
+/* Rotation part of matrix A = identity, translation kept. */
+void lbl_8006D7B0(void) {
+    MathutilRow *a = mathutilData->mtxA;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            a[i][j] = i == j ? 1.0f : 0.0f;
+        }
+    }
+}
+
+/* Matrix A = translation by (x, y, z). */
+void lbl_8006D7F4(f32 x, f32 y, f32 z) {
+    MathutilRow *a = mathutilData->mtxA;
+
+    mathutil_row(a[0], 1.0f, 0.0f, 0.0f, x);
+    mathutil_row(a[1], 0.0f, 1.0f, 0.0f, y);
+    mathutil_row(a[2], 0.0f, 0.0f, 1.0f, z);
+}
+
+void lbl_8006D7DC(const void *translation) {
+    const f32 *t = translation;
+
+    lbl_8006D7F4(t[0], t[1], t[2]);
+}
+
+/* Matrix A = scale by (x, y, z). */
+void lbl_8006D860(f32 x, f32 y, f32 z) {
+    MathutilRow *a = mathutilData->mtxA;
+
+    mathutil_row(a[0], x, 0.0f, 0.0f, 0.0f);
+    mathutil_row(a[1], 0.0f, y, 0.0f, 0.0f);
+    mathutil_row(a[2], 0.0f, 0.0f, z, 0.0f);
+}
+
+void fn_8006D830(const void *scale) {
+    const f32 *s = scale;
+
+    lbl_8006D860(s[0], s[1], s[2]);
+}
+
+void lbl_8006D848(f32 scale) {
+    lbl_8006D860(scale, scale, scale);
+}
+
+/* Matrix A = rotation about X, from a sine and cosine. */
+void lbl_8006D89C(f32 sine, f32 cosine) {
+    MathutilRow *a = mathutilData->mtxA;
+
+    mathutil_row(a[0], 1.0f, 0.0f, 0.0f, 0.0f);
+    mathutil_row(a[1], 0.0f, cosine, -sine, 0.0f);
+    mathutil_row(a[2], 0.0f, sine, cosine, 0.0f);
+}
+
+void lbl_8006D890(s16 angle) {
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    lbl_8006D89C(sine, cosine);
+}
+
+/* Matrix A = rotation about Y, from a sine and cosine. */
+void lbl_8006D8E4(f32 sine, f32 cosine) {
+    MathutilRow *a = mathutilData->mtxA;
+
+    mathutil_row(a[0], cosine, 0.0f, sine, 0.0f);
+    mathutil_row(a[1], 0.0f, 1.0f, 0.0f, 0.0f);
+    mathutil_row(a[2], -sine, 0.0f, cosine, 0.0f);
+}
+
+void lbl_8006D8D8(s16 angle) {
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    lbl_8006D8E4(sine, cosine);
+}
+
+/* Matrix A = rotation about Z. */
+void lbl_8006D91C(s16 angle) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    mathutil_row(a[0], cosine, -sine, 0.0f, 0.0f);
+    mathutil_row(a[1], sine, cosine, 0.0f, 0.0f);
+    mathutil_row(a[2], 0.0f, 0.0f, 1.0f, 0.0f);
+}
+
+/* Rotation part of matrix A = rotation about Y, translation kept. */
+void lbl_8006D95C(s16 angle) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    a[0][0] = cosine;
+    a[0][1] = 0.0f;
+    a[0][2] = sine;
+    a[1][0] = 0.0f;
+    a[1][1] = 1.0f;
+    a[1][2] = 0.0f;
+    a[2][0] = -sine;
+    a[2][1] = 0.0f;
+    a[2][2] = cosine;
+}
+
+/* Rotation part of matrix A = rotation about Z, translation kept. */
+void lbl_8006D998(s16 angle) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    a[0][0] = cosine;
+    a[0][1] = -sine;
+    a[0][2] = 0.0f;
+    a[1][0] = sine;
+    a[1][1] = cosine;
+    a[1][2] = 0.0f;
+    a[2][0] = 0.0f;
+    a[2][1] = 0.0f;
+    a[2][2] = 1.0f;
+}
+
+/* Matrix A = matrix B * translation by (x, y, z). */
+void lbl_8006D9E8(f32 x, f32 y, f32 z) {
+    MathutilRow *a = mathutilData->mtxA;
+    MathutilRow *b = mathutilData->mtxB;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a[i][0] = b[i][0];
+        a[i][1] = b[i][1];
+        a[i][2] = b[i][2];
+        a[i][3] = (b[i][0] * x + b[i][2] * z) + (b[i][1] * y + b[i][3]);
+    }
+}
+
+void lbl_8006D9D8(const void *translation) {
+    const f32 *t = translation;
+
+    lbl_8006D9E8(t[0], t[1], t[2]);
+}
+
+/* Normalises the three basis columns of matrix A. */
+void lbl_8006DA50(void) {
+    MathutilRow *a = mathutilData->mtxA;
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < 3; j++) {
+        f32 rsqrt = 1.0f / __builtin_sqrtf(a[0][j] * a[0][j] + a[1][j] * a[1][j] + a[2][j] * a[2][j]);
+
+        for (i = 0; i < 3; i++) {
+            a[i][j] *= rsqrt;
+        }
+    }
+}
+
+static MathutilRow *mathutil_stack_top(void) {
+    return (MathutilRow *)(uptr)mathutilLC->stackTop;
+}
+
+static void mathutil_set_stack_top(MathutilRow *top) {
+    mathutilLC->stackTop = (u32)(uptr)top;
+}
+
+/* Pushes matrix A on the matrix stack. */
+void lbl_8006DAEC(void) {
+    MathutilRow *top = mathutil_stack_top() - 3;
+
+    mathutil_mtx_copy(top, mathutilData->mtxA);
+    mathutil_set_stack_top(top);
+}
+
+/* Pops the matrix stack into matrix A. */
+void lbl_8006DB30(void) {
+    MathutilRow *top = mathutil_stack_top();
+
+    mathutil_mtx_copy(mathutilData->mtxA, top);
+    mathutil_set_stack_top(top + 3);
+}
+
+/* dst = matrix A. */
+void *lbl_8006DB74(void *dst) {
+    mathutil_mtx_copy(dst, mathutilData->mtxA);
+    return dst;
+}
+
+/* Matrix A = src. */
+void lbl_8006DBAC(void *src) {
+    mathutil_mtx_copy(mathutilData->mtxA, src);
+}
+
+/* Matrix A = the top of the matrix stack, which stays. */
+void lbl_8006DBE4(void) {
+    mathutil_mtx_copy(mathutilData->mtxA, mathutil_stack_top());
+}
+
+/* Drops the top of the matrix stack. */
+void lbl_8006DC20(void) {
+    mathutil_set_stack_top(mathutil_stack_top() + 3);
+}
+
+/* Rotation part of dst = that of matrix A. */
+void *lbl_8006DC34(void *dst) {
+    mathutil_mtx_copy_rot(dst, mathutilData->mtxA);
+    return dst;
+}
+
+/* Rotation part of matrix A = that of src. */
+void *lbl_8006DC6C(void *src) {
+    mathutil_mtx_copy_rot(mathutilData->mtxA, src);
+    return src;
+}
+
+/* Matrix A = matrix B. */
+void lbl_8006DCA4(void) {
+    mathutil_mtx_copy(mathutilData->mtxA, mathutilData->mtxB);
+}
+
+/* Matrix B = matrix A. */
+void lbl_8006DCDC(void) {
+    mathutil_mtx_copy(mathutilData->mtxB, mathutilData->mtxA);
+}
+
+void *lbl_8006DD14(void *src, void *dst) {
+    mathutil_mtx_copy(dst, src);
+    return src;
+}
+
+/* Rotation part only. */
+void *lbl_8006DD48(void *src, void *dst) {
+    mathutil_mtx_copy_rot(dst, src);
+    return src;
+}
+
+/* Matrix A = its inverse (general 3x4: adjugate over determinant). */
+void lbl_8006DD7C(void) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 c00 = a[1][1] * a[2][2] - a[2][1] * a[1][2];
+    f32 c01 = a[2][1] * a[0][2] - a[0][1] * a[2][2];
+    f32 c02 = a[0][1] * a[1][2] - a[1][1] * a[0][2];
+    f32 c10 = a[1][2] * a[2][0] - a[2][2] * a[1][0];
+    f32 c11 = a[2][2] * a[0][0] - a[0][2] * a[2][0];
+    f32 c12 = a[0][2] * a[1][0] - a[1][2] * a[0][0];
+    f32 c20 = a[1][0] * a[2][1] - a[2][0] * a[1][1];
+    f32 c21 = a[2][0] * a[0][1] - a[0][0] * a[2][1];
+    f32 c22 = a[0][0] * a[1][1] - a[1][0] * a[0][1];
+    f32 t0 = -(a[0][3] * c00 + a[1][3] * c01 + a[2][3] * c02);
+    f32 t1 = -(a[0][3] * c10 + a[1][3] * c11 + a[2][3] * c12);
+    f32 t2 = -(a[0][3] * c20 + a[1][3] * c21 + a[2][3] * c22);
+    f32 inv_det = 1.0f / (a[0][0] * c00 + a[1][0] * c01 + a[2][0] * c02);
+
+    mathutil_row(a[0], c00 * inv_det, c01 * inv_det, c02 * inv_det, t0 * inv_det);
+    mathutil_row(a[1], c10 * inv_det, c11 * inv_det, c12 * inv_det, t1 * inv_det);
+    mathutil_row(a[2], c20 * inv_det, c21 * inv_det, c22 * inv_det, t2 * inv_det);
+}
+
+/* Matrix A = its inverse as a rigid transform: transposed rotation, translation -R^T t. */
+void lbl_8006DF44(void) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 r[3][3];
+    f32 t[3];
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        t[i] = a[i][3];
+        for (j = 0; j < 3; j++) {
+            r[i][j] = a[i][j];
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            a[i][j] = r[j][i];
+        }
+        a[i][3] = -(t[0] * r[0][i] + t[1] * r[1][i] + t[2] * r[2][i]);
+    }
+}
+
+/* Matrix A = matrix A * mtx; returns matrix A, as the asm leaves it in r3. */
+void *lbl_8006DFC4(void *mtx) {
+    mathutil_mtx_mult(mathutilData->mtxA, mtx, mathutilData->mtxA);
+    return mathutilData->mtxA;
+}
+
+/* Matrix A = mtx * matrix A. */
+void lbl_8006DFD8(void *mtx) {
+    mathutil_mtx_mult(mtx, mathutilData->mtxA, mathutilData->mtxA);
+}
+
+/* Matrix A = matrix B * mtx. */
+void lbl_8006DFE8(void *mtx) {
+    mathutil_mtx_mult(mathutilData->mtxB, mtx, mathutilData->mtxA);
+}
+
+/* dst = l * r. */
+void lbl_8006DFFC(void *l, void *r, void *dst) {
+    mathutil_mtx_mult(l, r, dst);
+}
+
+/* Matrix A = matrix A * translation by (x, y, z). */
+void lbl_8006E0B4(f32 x, f32 y, f32 z) {
+    MathutilRow *a = mathutilData->mtxA;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a[i][3] = (a[i][0] * x + a[i][2] * z) + (a[i][1] * y + a[i][3]);
+    }
+}
+
+void lbl_8006E0A4(const void *translation) {
+    const f32 *t = translation;
+
+    lbl_8006E0B4(t[0], t[1], t[2]);
+}
+
+/* Matrix A = matrix A * translation by -(x, y, z). */
+void lbl_8006E0D8(f32 x, f32 y, f32 z) {
+    lbl_8006E0B4(-x, -y, -z);
+}
+
+void lbl_8006E0C8(void *vector) {
+    const f32 *t = vector;
+
+    lbl_8006E0B4(-t[0], -t[1], -t[2]);
+}
+
+/* Matrix A = matrix A * scale by (x, y, z). */
+void lbl_8006E15C(f32 x, f32 y, f32 z) {
+    MathutilRow *a = mathutilData->mtxA;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a[i][0] *= x;
+        a[i][1] *= y;
+        a[i][2] *= z;
+    }
+}
+
+void lbl_8006E13C(const void *scale) {
+    const f32 *s = scale;
+
+    lbl_8006E15C(s[0], s[1], s[2]);
+}
+
+void lbl_8006E14C(f32 scale) {
+    lbl_8006E15C(scale, scale, scale);
+}
+
+/* dst = matrix A * (x, y, z, w): w 1 transforms a point, w 0 a direction. */
+static void mathutil_mtxA_transform(f32 x, f32 y, f32 z, f32 w, f32 *dst) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 out[3];
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i] = (a[i][0] * x + a[i][2] * z) + (a[i][1] * y + a[i][3] * w);
+    }
+    dst[0] = out[0];
+    dst[1] = out[1];
+    dst[2] = out[2];
+}
+
+/* dst = matrix A * the point src. */
+void lbl_8006E1B0(const void *src, void *dst) {
+    const f32 *v = src;
+
+    mathutil_mtxA_transform(v[0], v[1], v[2], 1.0f, dst);
+}
+
+/* dst = matrix A * the direction src (no translation). */
+void lbl_8006E1C0(const void *src, void *dst) {
+    const f32 *v = src;
+
+    mathutil_mtxA_transform(v[0], v[1], v[2], 0.0f, dst);
+}
+
+void lbl_8006E1D8(void *dst, f32 x, f32 y, f32 z) {
+    mathutil_mtxA_transform(x, y, z, 1.0f, dst);
+}
+
+/* Returns dst, as the asm leaves it in r3. */
+void *lbl_8006E1F0(void *dst, f32 x, f32 y, f32 z) {
+    mathutil_mtxA_transform(x, y, z, 0.0f, dst);
+    return dst;
+}
+
+/* dst = transpose(rotation of matrix A) * (x, y, z), its inverse rotation when A is rigid. */
+static void mathutil_mtxA_inverse_rotate(f32 x, f32 y, f32 z, f32 *dst) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 out[3];
+    s32 j;
+
+    for (j = 0; j < 3; j++) {
+        out[j] = a[0][j] * x + a[1][j] * y + a[2][j] * z;
+    }
+    dst[0] = out[0];
+    dst[1] = out[1];
+    dst[2] = out[2];
+}
+
+/* dst = the point src brought back through rigid matrix A: R^T (src - t). */
+void fn_8006E250(const void *src, void *dst) {
+    MathutilRow *a = mathutilData->mtxA;
+    const f32 *v = src;
+
+    mathutil_mtxA_inverse_rotate(v[0] - a[0][3], v[1] - a[1][3], v[2] - a[2][3], dst);
+}
+
+/* dst = the translation of rigid matrix A's inverse: -R^T t. */
+void fn_8006E294(void *dst) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 *out = dst;
+
+    mathutil_mtxA_inverse_rotate(a[0][3], a[1][3], a[2][3], out);
+    out[0] = -out[0];
+    out[1] = -out[1];
+    out[2] = -out[2];
+}
+
+/* dst = the direction src brought back through rigid matrix A: R^T src. */
+void fn_8006E2B0(const void *src, void *dst) {
+    const f32 *v = src;
+
+    mathutil_mtxA_inverse_rotate(v[0], v[1], v[2], dst);
+}
+
+void lbl_8006E2C0(void *dst, f32 x, f32 y, f32 z) {
+    mathutil_mtxA_inverse_rotate(x, y, z, dst);
+}
+
+/* Matrix A = matrix A * rotation about X by angle. */
+void mathutil_mtxA_rotate_x_s_c(f32 sine, f32 cosine) {
+    MathutilRow *a = mathutilData->mtxA;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 y = a[i][1];
+        f32 z = a[i][2];
+
+        a[i][1] = y * cosine + z * sine;
+        a[i][2] = z * cosine - y * sine;
+    }
+}
+
+void mathutil_mtxA_rotate_x(s16 angle) {
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    mathutil_mtxA_rotate_x_s_c(sine, cosine);
+}
+
+/* Matrix A = matrix A * rotation about Y by angle. */
+void mathutil_mtxA_rotate_y(s16 angle) {
+    MathutilRow *a = mathutilData->mtxA;
+    f32 sine;
+    f32 cosine;
+    s32 i;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    for (i = 0; i < 3; i++) {
+        f32 x = a[i][0];
+        f32 z = a[i][2];
+
+        a[i][2] = x * sine + z * cosine;
+        a[i][0] = x * cosine - z * sine;
+    }
+}
+
+/* Matrix A = matrix A * rotation about Z, from a sine and cosine. */
+void mathutil_mtxA_rotate_z_s_c(f32 sine, f32 cosine) {
+    MathutilRow *a = mathutilData->mtxA;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 x = a[i][0];
+        f32 y = a[i][1];
+
+        a[i][0] = x * cosine + y * sine;
+        a[i][1] = y * cosine - x * sine;
+    }
+}
+
+void mathutil_mtxA_rotate_z(s16 angle) {
+    f32 sine;
+    f32 cosine;
+
+    mathutil_sin_cos(angle, &sine, &cosine);
+    mathutil_mtxA_rotate_z_s_c(sine, cosine);
+}
+
+/* Matrix A = rotation of the unit quaternion (x, y, z, w), no translation. */
+void mathutil_mtxA_from_quat(const void *quat) {
+    MathutilRow *a = mathutilData->mtxA;
+    const f32 *q = quat;
+    f32 x = q[0];
+    f32 y = q[1];
+    f32 z = q[2];
+    f32 w = q[3];
+
+    mathutil_row(a[0], 1.0f - 2.0f * (z * z + y * y), x * 2.0f * y - w * 2.0f * z,
+                 x * 2.0f * z + w * 2.0f * y, 0.0f);
+    mathutil_row(a[1], x * 2.0f * y + w * 2.0f * z, 1.0f - 2.0f * (x * x + z * z),
+                 y * 2.0f * z - w * 2.0f * x, 0.0f);
+    mathutil_row(a[2], x * 2.0f * z - w * 2.0f * y, y * 2.0f * z + w * 2.0f * x,
+                 1.0f - 2.0f * (y * y + x * x), 0.0f);
+}
+
+/* dst = a * b (Hamilton product, (x, y, z, w) order); dst may be a or b. */
+void mathutil_quat_mult(void *dst, const void *a, const void *b) {
+    const f32 *p = a;
+    const f32 *q = b;
+    f32 *out = dst;
+    f32 x = p[3] * q[0] + p[0] * q[3] + p[1] * q[2] - p[2] * q[1];
+    f32 y = p[3] * q[1] + p[1] * q[3] + p[2] * q[0] - p[0] * q[2];
+    f32 z = p[3] * q[2] + p[2] * q[3] + p[0] * q[1] - p[1] * q[0];
+    f32 w = p[3] * q[3] - (p[0] * q[0] + p[1] * q[1] + p[2] * q[2]);
+
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    out[3] = w;
+}
+
+/* dst = (x, y, z, w) * (x^2 + y^2 + z^2 + w^2). Retail takes the four values in f0-f3, an entry no
+ * C caller reaches (no caller exists); here they are ordinary arguments. */
+void func_80008378(void *dst, f32 x, f32 y, f32 z, f32 w) {
+    f32 *out = dst;
+    f32 sq = x * x + z * z + (y * y + w * w);
+
+    if (!(sq < 0.0f)) {
+        x *= sq;
+        y *= sq;
+        z *= sq;
+        w *= sq;
+    }
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    out[3] = w;
+}
+#endif
 
 void fn_8006E5FC(f32 *arg0) {
     f32 q[4];
@@ -1991,7 +2915,7 @@ f32 fn_8006EFB4(s16 *arg0, f32 arg1, f32 *arg2) {
     f32 x;
     f32 v;
 
-    lbl_8006D8D8(arg0[1], arg2, arg1);
+    lbl_8006D8D8(arg0[1]);
     mathutil_mtxA_rotate_x(arg0[0]);
     pool = (f32 *)0xE0000000; /* fzgx-allow: A2 fixed float pool base */
     v = -arg1;
@@ -2144,7 +3068,7 @@ void fn_8006F3E4(s16 *arg0, s16 *arg1, s16 *arg2) {
     f32 z;
     f32 x;
 
-    lbl_8006DAEC(arg0, arg1, arg2);
+    lbl_8006DAEC();
 
     vec.pos.x = lbl_801A73F0;
     vec.pos.y = lbl_801A73F4;
@@ -2224,7 +3148,7 @@ void fn_8006F5C4(s16 *arg0, s16 *arg1, s16 *arg2) {
     Vec3 vec0;
     Vec3 vec1;
 
-    lbl_8006DAEC(arg0, arg1, arg2);
+    lbl_8006DAEC();
 
     vec0.y = lbl_801A73F0;
     vec0.x = lbl_801A73F4;
@@ -2367,7 +3291,7 @@ void fn_8006F900(void *arg0, Vec3 *arg1, f32 arg2) {
     }
 }
 
-void fn_8006F9A4(f32 arg0, uptr arg1, uptr arg2, u32 arg3) {
+void fn_8006F9A4(f32 arg0, uptr arg1, uptr arg2, uptr arg3) {
     Vec4 loc_28;
     Vec4 loc_18;
     Vec4 loc_8;
@@ -2378,7 +3302,11 @@ void fn_8006F9A4(f32 arg0, uptr arg1, uptr arg2, u32 arg3) {
     fn_8006E5FC((f32 *)&loc_18);
     fn_8006EB4C(&loc_8, &loc_28, &loc_18, arg0);
     mathutil_mtxA_from_quat(&loc_8);
+#ifdef __MWERKS__
     lbl_8006DC34(arg3);
+#else
+    lbl_8006DC34((void *)arg3);
+#endif
 }
 
 static inline void mathutil_cross4(Vec4 *a, Vec4 *b, Vec4 *out) {
@@ -2424,6 +3352,7 @@ void fn_8006FB20(f32 arg0, uptr arg1) {
     lbl_8006D668(&p[2]);
 }
 
+#ifdef __MWERKS__
 asm void fn_8006FC1C(void) {
     nofralloc
     lbz r6, 0x0(r3)
@@ -2472,4 +3401,47 @@ L_8006FCAC:
     li r3, 0x1
     blr
 }
+#else
+/* 1 when the strings a and b are equal, else 0. Retail compares the first characters before
+ * looking for the terminator, so two empty strings compare on past it; kept as is. */
+s32 fn_8006FC1C(const char *a, const char *b) {
+    const u8 *p = (const u8 *)a;
+    const u8 *q = (const u8 *)b;
 
+    if (*p != *q) {
+        return 0;
+    }
+    do {
+        p++;
+        q++;
+        if (*p != *q) {
+            return 0;
+        }
+    } while (*p != 0 || *q != 0);
+    return 1;
+}
+
+/* 1 when the first n characters of a and b are equal (up to a terminator), else 0; 0 for n 0. */
+s32 fn_8006FC5C(const char *a, const char *b, s32 n) {
+    const u8 *p = (const u8 *)a;
+    const u8 *q = (const u8 *)b;
+
+    if (n == 0) {
+        return 0;
+    }
+    if (*p != *q) {
+        return 0;
+    }
+    while (--n != 0) {
+        p++;
+        q++;
+        if (*p != *q) {
+            return 0;
+        }
+        if (*p == 0 && *q == 0) {
+            break;
+        }
+    }
+    return 1;
+}
+#endif

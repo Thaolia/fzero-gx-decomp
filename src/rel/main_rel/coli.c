@@ -10138,7 +10138,11 @@ static inline void fn_1_21CFC_Position3f32(f32 x, f32 y, f32 z) {
 }
 
 /* WARNING: compiler-diff device, not original code */
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_6D0; /* the TU's own 0.0f literal, exported by the unit's pool map */
+#else
+static const f32 lbl_1_rodata_6D0 = 0.0f;
+#endif
 
 void fn_1_21CFC(void *entity, Vec3 *scale, f32 t) {
     f32 y;
@@ -10197,7 +10201,16 @@ static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
 }
 
 /* WARNING: compiler-diff device, not original code */
+#ifdef __MWERKS__
 extern f32 lbl_1_rodata_6C8[2]; /* the TU's own literal pool, exported by the unit's pool map */
+#else
+/* Retail .rodata 0x6C8..0x6FF: StcoliPool6C8_21F18 reads past the 8-byte object into the
+   literals that follow it. */
+static const f32 lbl_1_rodata_6C8[14] = {
+    176.0f, -0.0f, 0.0f, 1.0f, -5.0f, 10.0f, -1.0f,
+    2.0f, 0.5f, 2.5f, 1.70000005f, 0.00100000005f, 182.04445f, -0.5f,
+};
+#endif
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
 void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {

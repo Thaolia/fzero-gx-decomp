@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
@@ -2309,8 +2310,8 @@ void fn_1_10688C(void) {
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1 = 0;
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_10 = 1;
     set = *(u32 **)(((uptr *)&lbl_1_bss_38460)[2] + 8);
-    models[0] = (fn_1_10688C_Model *)set[0x30 / 4];
-    models[1] = (fn_1_10688C_Model *)set[0x38 / 4];
+    models[0] = (fn_1_10688C_Model *)FZGX_MMU_ADDR(set[0x30 / 4]);
+    models[1] = (fn_1_10688C_Model *)FZGX_MMU_ADDR(set[0x38 / 4]);
     for (j = 0; j < 2; j++) {
         model = models[j];
         tex = model->unk_40;

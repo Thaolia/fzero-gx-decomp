@@ -1,6 +1,7 @@
 #include "types.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/vi.h"
+#include "dolphin/hw_regs.h"
 #include "dol/av_vertex_format.h"
 #include "dol/globals.h"
 
@@ -67,8 +68,6 @@ typedef enum AvSysZFmt16 {
     AVSYS_GX_ZC_MID,
     AVSYS_GX_ZC_FAR,
 } AvSysZFmt16;
-
-extern u32 __OSBusClock : 0x800000F8; /* fzgx-allow: A1 fixed cached-RAM bus-clock word; retail carries no reloc */
 
 extern u8 lbl_8012AFB8[60];
 extern u8 lbl_8012AFF4[60];

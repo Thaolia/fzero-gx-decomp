@@ -1,8 +1,35 @@
 #include "types.h"
 #include "sofdec/mwsst.h"
 #include "sofdec/sj.h"
+#ifdef __MWERKS__
 #include "sofdec/cft_y84c44_ppc.h"
 #include "sofdec/cft_yuyv_ppc.h"
+#else
+/* C equivalents of the kernels in sofdec/cft_y84c44_ppc.h and sofdec/cft_yuyv_ppc.h. The callers write
+   every byte of a line they zero, so dcbz only spares the line fill; dcbt is a hint. */
+#define CFT_CACHE_ZERO(base, offset) ((void)(base), (void)(offset))
+#define CFT_CACHE_TOUCH(base, offset) __builtin_prefetch((const u8 *)(base) + (offset))
+#define CFT_STORE_Y8_TILE(out, row0, row1, row2, row3) \
+    do { \
+        *++(out) = (row0); \
+        *++(out) = (row1); \
+        *++(out) = (row2); \
+        *++(out) = (row3); \
+    } while (0)
+/* rlwinm/rlwimi: rotate left, then keep (or insert) the masked byte. */
+#define CFT_YUYV_ROTL(x, n) (((u32)(x) << (n)) | ((u32)(x) >> ((32 - (n)) & 31)))
+#define CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, cb_rotate, cr_rotate, high_rotate, low_rotate) \
+    do { \
+        (row0) = (CFT_YUYV_ROTL(cb, cb_rotate) & 0x00FF0000) | (CFT_YUYV_ROTL(cr, cr_rotate) & 0x000000FF); \
+        (row1) = (row0); \
+        (row0) |= (CFT_YUYV_ROTL(y0, high_rotate) & 0xFF000000) | (CFT_YUYV_ROTL(y0, low_rotate) & 0x0000FF00); \
+        (row1) |= (CFT_YUYV_ROTL(y1, high_rotate) & 0xFF000000) | (CFT_YUYV_ROTL(y1, low_rotate) & 0x0000FF00); \
+    } while (0)
+#define CFT_YUYV_PACK_C0_Y01(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 24, 8, 0, 24)
+#define CFT_YUYV_PACK_C1_Y23(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 0, 16, 16, 8)
+#define CFT_YUYV_PACK_C2_Y01(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 8, 24, 0, 24)
+#define CFT_YUYV_PACK_C3_Y23(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 16, 0, 16, 8)
+#endif
 #pragma section RX ".fzgxpool"
 #pragma use_lmw_stmw on
 

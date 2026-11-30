@@ -1613,7 +1613,7 @@ void *arg;
         fn_12_21C8( (SFXHandle *)(MovieState *)(state), (SFXFrameInfo *)(MovieData *)(data), arg);
         break;
     case 1:
-        fn_12_1578(state, data, arg);
+        fn_12_1578((Sig_fn_12_1578_MovieState *)state, (Sig_fn_12_1578_MovieData *)data, arg);
         break;
     case 2:
         switch (state->value) {

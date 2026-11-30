@@ -1,6 +1,57 @@
 #include "types.h"
+#ifdef __MWERKS__
 #include "sofdec/mpvmc_ppc_h2.h"
 #include "sofdec/mpvmc_ppc.h"
+#else
+/* C equivalents of the kernels in sofdec/mpvmc_ppc_h2.h and sofdec/mpvmc_ppc.h, by bytes so they hold
+   on any host byte order. The destination block is 8x8 bytes, rows contiguous. */
+
+/* Two rows, each byte the rounded average of the source byte and its right neighbour. */
+static void mpvmc08_h2_rows(u8 *d, const u8 *s, s32 stride) {
+    s32 row;
+    s32 i;
+
+    for (row = 0; row < 2; row++) {
+        for (i = 0; i < 8; i++) {
+            d[i] = (u8)((s[i] + s[i + 1] + 1) >> 1);
+        }
+        s += stride;
+        d += 8;
+    }
+}
+
+/* The kernels read from s + alignment and advance s by two rows and d by 16 bytes. */
+#define MPVMC08_H2_ROWS(s, stride, d, alignment) \
+    do { \
+        mpvmc08_h2_rows((u8 *)(d), (s) + (alignment), (stride)); \
+        (s) += 2 * (stride); \
+        (d) += 16 / sizeof(*(d)); \
+    } while (0)
+#define MPVMC08_H2_ROWS_AL0(s, stride, d, m1, m2, A, B, C, D, x, y) MPVMC08_H2_ROWS(s, stride, d, 0)
+#define MPVMC08_H2_ROWS_AL1(s, stride, d, m1, m2, A, B, C, D, x, y) MPVMC08_H2_ROWS(s, stride, d, 1)
+#define MPVMC08_H2_ROWS_AL2(s, stride, d, m1, m2, A, B, C, D, x, y) MPVMC08_H2_ROWS(s, stride, d, 2)
+#define MPVMC08_H2_ROWS_AL3(s, stride, d, m1, m2, A, B, C, D, x, y) MPVMC08_H2_ROWS(s, stride, d, 3)
+
+static void mpvmc08_copy(u8 *d, const u8 *s, s32 pitch) {
+    s32 row;
+    s32 i;
+
+    for (row = 0; row < 8; row++) {
+        for (i = 0; i < 8; i++) {
+            d[i] = s[i];
+        }
+        s += pitch;
+        d += 8;
+    }
+}
+
+#define MPVMC08_COPY_AL0(context, s) mpvmc08_copy((context)->destination, (s), (context)->reference_stride)
+#define MPVMC08_COPY_AL4(context, s) mpvmc08_copy((context)->destination, (s), (context)->reference_stride)
+/* The 2/6 kernel steps by the stride rounded down to even, as retail does. */
+#define MPVMC08_COPY_AL2(context, s) mpvmc08_copy((context)->destination, (s), (context)->reference_stride & ~1)
+#define MPVMC08_COPY_AL1(context, s) mpvmc08_copy((context)->destination, (s), (context)->reference_stride)
+#define MPVMC08_COPY_AL3(context, s) mpvmc08_copy((context)->destination, (s), (context)->reference_stride)
+#endif
 
 /* --- rel/movie_module/fn_12_D42C.c --- */
 /* --- rel/movie_module/fn_12_D42C.c --- */

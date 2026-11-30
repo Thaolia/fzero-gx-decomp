@@ -104,6 +104,7 @@ f32 fn_1_9DDA8(s32 count, BackgroundCurveKey *keys, s32 derivative, f32 t) {
  * keys (docs/findings/gfze01-main-rel-assembly-frontier.md): static branch hints, self-XOR zeroing,
  * locked-cache constant loads through the clobbered derivative register and a dead duplicate branch
  * after the loop, none of which MWCC emits. */
+#ifdef __MWERKS__
 asm f32 fn_1_9DFB8(register s32 count, register const BackgroundCurveKey *keys, register s32 *cursor, register s32 derivative, register f32 t) {
     nofralloc
     subic. r7, r3, 0x2
@@ -222,4 +223,71 @@ L_0009E138:
     lfs f1, 0x8(r4)
     blr
 }
+#else
+/* Portable equivalent of the asm above. The locked-cache constant it reads at 0xE000019C is 1.0f. */
+f32 fn_1_9DFB8(s32 count, const BackgroundCurveKey *keys, s32 *cursor, s32 derivative, f32 t) {
+    const BackgroundCurveKey *p;
+    const BackgroundCurveKey *next;
+    s32 last;
+    s32 i;
+    f32 dt, u, u2, w, e, b;
+    f32 result;
+
+    last = count - 2;
+    if (last < 0 || t <= keys[0].time) {
+        *cursor = 0;
+        result = keys[0].tanOut;
+        next = keys;
+    } else if (t >= keys[count - 1].time) {
+        *cursor = last;
+        next = &keys[count - 1];
+        result = next->tanIn;
+    } else {
+        i = *cursor;
+        if (i <= 0) {
+            i = 0;
+        } else if (i >= last) {
+            i = last;
+        }
+        next = &keys[i];
+        if (next->time > t) {
+            do {
+                next--;
+                if (--i < 0) {
+                    break;
+                }
+            } while (!(next->time <= t));
+            p = next;
+            next++;
+        } else {
+            do {
+                next++;
+                i++;
+            } while (i < count - 1 && !(next->time > t));
+            p = next - 1;
+            i--;
+        }
+        *cursor = i;
+
+        if (p->type == 0) {
+            return p->value;
+        }
+        dt = next->time - p->time;
+        u = (t - p->time) / dt;
+        if (p->type == 1) {
+            return p->value * (1.0f - u) + next->value * u;
+        }
+        u2 = u * u;
+        w = u * u2 - u2;
+        e = (1.0f + 1.0f) * w - u2;
+        b = (w - u2) + u;
+        return (p->value * (e + 1.0f) - e * next->value)
+               + (p->tanOut * b + w * next->tanIn) * dt;
+    }
+    if (derivative > 0) {
+        return result;
+    }
+    return next->value;
+}
+#endif
 /* fzgx:end fn_1_9DFB8 */

@@ -334,5 +334,8 @@
   "fields": {
    "0": "uptr"
   }
+ },
+ "lbl_1_data_33F1C": {
+  "type": "char[8]"
  }
 }

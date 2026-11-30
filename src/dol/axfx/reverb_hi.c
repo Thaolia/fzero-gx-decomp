@@ -119,9 +119,9 @@ struct ReverbHiParam {
 };
 
 struct ReverbHiBuf {
-    u32 left;
-    s32 right;
-    u32 surround;
+    s32 *left;
+    s32 *right;
+    s32 *surround;
 };
 
 extern void (*lbl_801A64FC)(void *);
@@ -133,6 +133,7 @@ extern const f32 lbl_801A6FB8;
 /* Dolphin SDK axfx/reverb_hi.c: the cross-talk and reverb kernels are CodeWarrior asm
  * functions in the original (hand-scheduled FPR code with their own frames and the 2^52
  * int-to-float bias); the rest is C. */
+#ifdef __MWERKS__
 asm void fn_80023B70(register u32 left, register u32 right, register f32 a, register f32 b) {
     nofralloc
     stwu r1, -0x30(r1)
@@ -593,6 +594,109 @@ L_80024164:
     addi r1, r1, 0xc0
     blr
 }
+#else
+/* fctiw under the default FPSCR mode: round to nearest, ties to even. */
+static s32 fn_80023B70_round(f32 v) {
+    s32 n = (s32)v;
+    f32 frac = v - (f32)n;
+
+    if (frac > 0.5f || (frac == 0.5f && (n & 1))) {
+        n++;
+    } else if (frac < -0.5f || (frac == -0.5f && (n & 1))) {
+        n--;
+    }
+    return n;
+}
+
+/* Cross-feeds 160 left/right samples: left' = left*b + right*a, right' = left*a + right*b. */
+void fn_80023B70(uptr left_addr, uptr right_addr, f32 a, f32 b) {
+    s32 *left = (s32 *)left_addr;
+    s32 *right = (s32 *)right_addr;
+    f32 l;
+    f32 r;
+    s32 i;
+
+    for (i = 0; i < 160; i++) {
+        l = (f32)left[i];
+        r = (f32)right[i];
+        left[i] = fn_80023B70_round(l * b + r * a);
+        right[i] = fn_80023B70_round(l * a + r * b);
+    }
+}
+
+static f32 fn_80023D00_tap(Delay *d, f32 in) {
+    f32 out;
+
+    *(f32 *)((u8 *)d->buf + d->wpos) = in;
+    out = *(f32 *)((u8 *)d->buf + d->rpos);
+    d->wpos += 4;
+    if (d->wpos == d->size) {
+        d->wpos = 0;
+    }
+    d->rpos += 4;
+    if (d->rpos == d->size) {
+        d->rpos = 0;
+    }
+    return out;
+}
+
+/* One 160-sample frame of `channel`, in place: optional predelay, three parallel combs (the
+   delay lines at 0x0B4), two all-passes (those at 0x000), the damping low-pass, a third
+   all-pass, then the wet/dry mix truncated to integers.
+   Retail stores the advanced predelay cursor to preBuf[channel] + 0x1B8 instead of
+   prePos[channel], so the cursor never moves: every sample swaps through the same slot. The
+   stray store lands in a slot that is never read (or past a short buffer) and is not kept. */
+void fn_80023D00(uptr input_addr, uptr rv_addr, u32 channel) {
+    s32 *input = (s32 *)input_addr;
+    Reverb *rv = (Reverb *)rv_addr;
+    Delay *comb = &rv->ap[channel * 3];
+    Delay *ap = &rv->comb[channel * 3];
+    f32 *gain = &rv->gain[channel * 3];
+    f32 coef = rv->room;
+    f32 damp = rv->damp;
+    f32 wet = rv->mix * 0.6f;
+    f32 dry = 0.6f - wet;
+    f32 lp = rv->lp[channel];
+    f32 *pre;
+    f32 x;
+    f32 in;
+    f32 y;
+    f32 t;
+    s32 i;
+    s32 k;
+
+    for (i = 0; i < 160; i++) {
+        x = (f32)input[i];
+        in = x;
+        if (rv->preLen != 0) {
+            pre = (f32 *)rv->prePos[channel];
+            in = *pre;
+            *pre = x;
+        }
+        for (k = 0; k < 3; k++) {
+            comb[k].val = fn_80023D00_tap(&comb[k], gain[k] * comb[k].val + in);
+        }
+        t = comb[0].val + comb[1].val + comb[2].val;
+
+        for (k = 0; k < 2; k++) {
+            y = coef * ap[k].val + t;
+            t = ap[k].val - coef * y;
+            ap[k].val = fn_80023D00_tap(&ap[k], y);
+        }
+
+        t *= 0.3f;
+        t = damp * lp + t;
+        lp = t;
+
+        y = coef * ap[2].val + t;
+        t = ap[2].val - coef * y;
+        ap[2].val = fn_80023D00_tap(&ap[2], y);
+
+        input[i] = (s32)(wet * t + dry * x);
+    }
+    rv->lp[channel] = lp;
+}
+#endif
 
 
 void fn_8002420C(Reverb *rv) {
@@ -636,9 +740,9 @@ BOOL fn_80024378(struct ReverbHiParam *arg0) {
 #pragma opt_dead_assignments off
 void fn_800243C4(struct ReverbHiBuf *arg0, struct ReverbHiParam *arg1) {
     u32 i;
-    s32 v5;
-    s32 v4;
-    s32 v3;
+    s32 *v5;
+    s32 *v4;
+    s32 *v3;
     f64 v1;
     f64 v0;
     f64 v2;
@@ -657,15 +761,15 @@ void fn_800243C4(struct ReverbHiBuf *arg0, struct ReverbHiParam *arg1) {
             case 0:
                 if ((0.0f) != arg1->rv.width) {
                     f32 t = (0.5f) * arg1->rv.width;
-                    fn_80023B70(v5, v4, t, (1.0f) - t);
+                    fn_80023B70((uptr)v5, (uptr)v4, t, (1.0f) - t);
                 }
-                fn_80023D00(v5, (uptr)arg1, 0);
+                fn_80023D00((uptr)v5, (uptr)arg1, 0);
                 break;
             case 1:
-                fn_80023D00(v4, (uptr)arg1, 1);
+                fn_80023D00((uptr)v4, (uptr)arg1, 1);
                 break;
             case 2:
-                fn_80023D00(v3, (uptr)arg1, 2);
+                fn_80023D00((uptr)v3, (uptr)arg1, 2);
                 break;
             }
             i++;

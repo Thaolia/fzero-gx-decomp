@@ -5,6 +5,9 @@
 #include "psvec.h"
 #include "dolphin/os/OSTime.h"
 
+/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
+#define ARCHIVE_C_PROLOGUE
+
 
 
 
@@ -255,7 +258,7 @@ typedef struct {
 } fn_1_12F028_EntryTable;
 extern s32 lbl_1_bss_897A4;
 extern s32 lbl_1_bss_897A8;
-extern void OSPanic(char *arg0, s32 arg1, ...);
+extern void OSPanic(const char *arg0, s32 arg1, ...);
 extern u32 fn_1_12A350(char *name, u32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
 extern sptr fn_8006A998(void *arg0);
@@ -2234,6 +2237,7 @@ void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/archive.h"
 
+#ifndef ARCHIVE_C_PROLOGUE
 typedef struct {
     u8 pad_0[0x4];
     s32 field_4;
@@ -2265,6 +2269,7 @@ typedef struct {
 
 typedef struct { s32 v[41]; } Tbl;
 extern Tbl lbl_1_rodata_8180;
+#endif
 
 
 u8 fn_1_12D404__lbl_1_data_40798[] = "SEL_WAIT";
@@ -2340,16 +2345,18 @@ typedef struct {
     u8 unk_81A0;
     u8 pad_81A1[0x1F];
 } fn_1_12D404_Record;
-extern void *fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
 extern void fn_1_8F198(void *, s32, u32, u32);
+extern void fn_1_8F62C(void);
+#ifndef ARCHIVE_C_PROLOGUE
+extern void *fn_1_12F118(void);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
 extern void *fn_1_435C(void *);
-extern void fn_1_8F62C(void);
 extern sptr fn_1_3F8C(const char *, void (*)(void), void *, u32);
 extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
 extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
 extern void OSPanic(const char *, int, const char *, ...);
+#endif
 
 static inline s16 fn_1_12D404_base(s16 id) {
     fn_1_12D404_Record *p;
@@ -4238,10 +4245,12 @@ struct fn_1_130EE8_lbl_1_bss_8CA40 {
 };
 
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+#ifndef ARCHIVE_C_PROLOGUE
 extern struct fn_1_130EE8_lbl_1_bss_8CA40 lbl_1_bss_8CA40;
 extern uptr fn_1_435C(uptr);
 extern u32 lbl_1_data_40E7C;
 extern u32 lbl_1_data_40E90;
+#endif
 extern void fn_1_130F98(void);
 extern void fn_1_131000(void);
 
@@ -4453,11 +4462,15 @@ typedef struct {
     s32 unk_20;
 } CalTime;
 
+#ifndef ARCHIVE_C_PROLOGUE
 extern MemcardState lbl_1_bss_8CA40;
+#endif
 extern u8 lbl_1_data_40D50[0x20];
 extern void *lbl_801A6410;
 
+#ifndef ARCHIVE_C_PROLOGUE
 extern void OSPanic(const char *arg0, s32 arg1, const char *arg2, ...);
+#endif
 extern void *fn_1_4630(void *heap, u32 size, const char *file, u32 line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dst, s32 value, u32 size);

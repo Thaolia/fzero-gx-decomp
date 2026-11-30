@@ -4,12 +4,15 @@ typedef struct Sig_fn_12_48C4_MovieEntry {
  s32 active; u8 unk04[0x38]; f32 unk3c; f32 unk40;
 } Sig_fn_12_48C4_MovieEntry;
 
+#ifndef FZGX_TYPEDEF_MovieInner
+#define FZGX_TYPEDEF_MovieInner
 typedef struct MovieInner {
     u32 unk0;
     u32 unk4;
     u32 pad8[3];
     u32 unk14;
 } MovieInner;
+#endif
 extern u8 lbl_12_rodata_448[160];
 extern void fn_12_3D624();
 extern void fn_12_4A18(void);
@@ -205,12 +208,15 @@ void fn_12_33D0(void) {
 /* fzgx:begin fn_12_341C noprologue */
 #include "types.h"
 
+#ifndef FZGX_TYPEDEF_MovieInner
+#define FZGX_TYPEDEF_MovieInner
 typedef struct MovieInner {
     u32 unk0;
     u32 unk4;
     u32 pad8[3];
     u32 unk14;
 } MovieInner;
+#endif
 
 typedef struct MovieBss {
     s32 count;
@@ -227,6 +233,7 @@ extern void fn_12_4938(void);
 extern void fn_12_35F0(void);
 extern void *memset(void *, int, u32);
 
+#ifdef __MWERKS__
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 s32 lbl_12_bss_8;
 u32 lbl_12_bss_C;
@@ -252,6 +259,13 @@ static void fzgx_bss_layout(void) {
     s = *(u8 *)&lbl_12_bss_798;
 }
 #pragma section code_type ".text"
+#else
+/* The module data object lbl_12_bss_10 (u32[300]) holds MovieInner and the fields after it. */
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_12_bss_10);
+#define lbl_12_bss_10 (*(MovieInner *)lbl_12_bss_10__fzgx_owner)
+#define fn_12_341C__lbl_12_bss_10__fzgx_offset_4A8 (*(const void **)(lbl_12_bss_10__fzgx_owner + 0x4A8))
+#endif
 
 void fn_12_341C(void) {
     

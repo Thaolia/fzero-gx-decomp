@@ -1035,7 +1035,7 @@ extern u32 lbl_8006DCA4(void);
 extern u32 lbl_8006D5F0(void *, void *, f32);
 extern void *memset(void *, int, u32);
 extern void fn_1_1030D4(void *entry, void *arg);
-extern f64 lbl_8006D188(s32 value);
+extern f32 lbl_8006D188(s32 value);
 
 /* fzgx:begin fn_1_14A028 */
 typedef struct {

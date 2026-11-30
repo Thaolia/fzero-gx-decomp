@@ -279,7 +279,12 @@ static inline void fn_8005C7C0_levels(u8 *tbl, s16 arg0, f32 arg1, s16 arg2, s32
 }
 
 void fn_8005C7C0(u32 arg0) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: widened types keep retail's argument/result extension. */
     extern s32 fn_8005D258(SndHeader *, SndNote *, u8, u32, f32 *, s16 *);
+#else
+    extern s16 fn_8005D258(SndHeader *, SndNote *, u8, u8, f32 *, s16 *);
+#endif
     SndNote *info;
     s32 result;
     f32 vol;
@@ -336,7 +341,12 @@ static inline void fn_8005C9D8_levels(u8 *tbl, s16 arg0, f32 arg1, s16 arg2, s32
 }
 
 void fn_8005C9D8(u32 arg0) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: widened types keep retail's argument/result extension. */
     extern s32 fn_8005D258(SndHeader *, SndNote *, u8, u32, f32 *, s16 *);
+#else
+    extern s16 fn_8005D258(SndHeader *, SndNote *, u8, u8, f32 *, s16 *);
+#endif
     SndNote *info;
     s32 result;
     f32 vol;
