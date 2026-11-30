@@ -53,7 +53,7 @@ typedef struct Fn12_39A68_Object {
     uptr unk40;
 } Fn12_39A68_Object;
 extern void MWSFSVM_Error(const char *format, ...);
-extern s32 fn_12_2D58C(uptr arg0, uptr arg1);
+extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);
 extern char lbl_12_rodata_2CC4[45];
 extern char lbl_12_rodata_28B0[46];
@@ -194,7 +194,7 @@ u32 fn_12_39DA0(Fn12_39DA0_Object *object) {
         MWSFSVM_Error(lbl_12_rodata_287C);
         return 0;
     }
-    fn_12_2D58C( (uptr)(void *)(object->unk40), (uptr)(Fn12_39DA0_Result *)(&result));
+    fn_12_2D58C((void *)(object->unk40), &result);
     return result.value;
 }
 /* fzgx:end fn_12_39DA0 */
@@ -358,7 +358,7 @@ u32 fn_12_3A018(Fn12_3A018_Object *object) {
         MWSFSVM_Error(lbl_12_rodata_2A14);
         return 0;
     }
-    fn_12_2D58C(object->unk40, (uptr)((u32 *)local));
+    fn_12_2D58C((void *)object->unk40, local);
     return *(u32 *)local;
 }
 /* fzgx:end fn_12_3A018 */
@@ -790,7 +790,7 @@ s32 fn_12_3A600(Fn12_3A600_Object *object) {
         data = object->data;
     }
 
-    fn_12_2D58C( (uptr)(void *)(data), (uptr)(Fn12_3A600_Result *)(&result));
+    fn_12_2D58C((void *)(data), &result);
     return result.start - result.end;
 }
 /* fzgx:end fn_12_3A600 */
@@ -821,7 +821,7 @@ static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_D4[44] = { 69, 50
 static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100[48] = { 69, 50, 48, 50, 50, 51, 50, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 68, 114, 111, 112, 70, 114, 109, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 static const char lbl_12_rodata_2848[49] = { 69, 49, 49, 50, 50, 54, 49, 57, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 83, 107, 105, 112, 68, 101, 99, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 extern void MWSFSVM_Error(const char *format, ...);
-extern void fn_12_2D58C(void *data, Fn12_39A68_Result *result);
+extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(Fn12_39A68_Object *object);
 
 static inline s32 ply_is_valid(Fn12_39A68_Object *object) {

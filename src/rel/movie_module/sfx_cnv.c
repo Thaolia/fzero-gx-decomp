@@ -294,7 +294,7 @@ extern u32 lbl_12_rodata_28C;
 extern void fn_12_F70();
 extern void fn_12_3D968(void* table);
 extern u8 lbl_12_rodata_C0[212];
-extern void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, u32 arg1, void *arg2);
+extern void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2);
 extern u8 lbl_12_rodata_2BC[396];
 extern u32 fn_12_68C(u32, u32);
 extern u32 fn_12_6B8(u32, u32);
@@ -626,7 +626,7 @@ typedef struct {
 void fn_12_F70(arg0, arg1, arg2, arg3, arg4)
 struct fn_12_F70_Arg0 *arg0;
 struct fn_12_F70_Arg1 *arg1;
-u32 arg2;
+uptr arg2;
 s32 arg3;
 s32 arg4;
 {
@@ -725,7 +725,7 @@ s32 arg4;
 /* fzgx:end fn_12_F70 */
 
 /* fzgx:begin fn_12_11A8 */
-void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, u32 arg1, void *arg2) {
+void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
     s32 temp_r0;
     s32 var_r0;
     s32 temp_r3;
@@ -736,7 +736,7 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, u32 arg1, void *arg2) {
     switch (temp_r0) {                              /* irregular */
     case 0x11:
         if (fn_12_748((Sig_fn_12_748_MovieModule *)(arg0)) != 1) {
-            fn_12_F70((u32)((uptr)(arg0)), (u32)(arg1), (void *)(arg2), (u32)(0U));
+            fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(0U));
             return;
         }
         temp_r3 = *(s32 *)((u8 *)(arg0) + 52);
@@ -750,10 +750,10 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, u32 arg1, void *arg2) {
             (*(s32 *)((u8 *)(arg0) + 52)) = 0x16;
             fn_12_3D968( (void*)((u32)(*(u32 *)((u8 *)(arg0) + 56))));
         }
-        fn_12_F70((u32)((uptr)(arg0)), (u32)(arg1), (void *)(arg2), (u32)(1U));
+        fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
         return;
     case 0x101:
-        fn_12_F70((u32)((uptr)(arg0)), (u32)(arg1), (void *)(arg2), (u32)(0U));
+        fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(0U));
         return;
     case 0x1001:
         temp_r3_2 = *(s32 *)((u8 *)(arg0) + 52);
@@ -767,7 +767,7 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, u32 arg1, void *arg2) {
             (*(s32 *)((u8 *)(arg0) + 52)) = 0x15;
             fn_12_3D740( (void*)((u32)(*(u32 *)((u8 *)(arg0) + 56))));
         }
-        fn_12_F70((u32)((uptr)(arg0)), (u32)(arg1), (void *)(arg2), (u32)(1U));
+        fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
         return;
     default:
     case 0x41:

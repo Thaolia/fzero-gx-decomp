@@ -38,7 +38,7 @@ s32 fn_12_2D500(u32 arg0, u32 arg1, uptr arg2) {
 struct fn_12_2D58C_Copy64 { u32 a[16]; };
 
 
-s32 fn_12_2D58C(uptr arg0, uptr arg1) {
+s32 fn_12_2D58C(void *arg0, void *arg1) {
     s32 t0;
     t0 = fn_12_24990(arg0);
     if (t0 != 0) {
