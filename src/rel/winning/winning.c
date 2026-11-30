@@ -292,7 +292,7 @@ extern u32 fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern void fn_1_3CF0(u32, u32);
 extern u16 fn_1_3F8C(const char *, void (*)(), void *, s32);
-extern uptr fn_1_435C(u32);
+extern uptr fn_1_435C(uptr);
 extern void fn_1_407C(void);
 extern void fn_1_3CC4(void);
 extern void fn_1_41A8(void);

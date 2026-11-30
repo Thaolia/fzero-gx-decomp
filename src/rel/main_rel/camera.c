@@ -112,7 +112,7 @@ extern const f32 lbl_1_rodata_1FC;
 extern u32 lbl_1_bss_7ADE8[40];
 extern void *lbl_1_data_3310;
 extern void fn_1_DCE60(void *);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_DCED0(void);
 extern CameraState* camera_get_state_object(void);

@@ -3656,7 +3656,7 @@ extern u32 fn_1_304A8(void);
 extern void fn_1_3F2A0(void);
 extern u32 fn_1_4060(void);
 extern void fn_1_40E08(u32 arg0);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern int fn_1_45730(void *, void *);
 extern int fn_1_45850(void *);
 extern int fn_1_458A0(void *, void *, u32, u32);

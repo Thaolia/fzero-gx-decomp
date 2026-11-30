@@ -75,7 +75,7 @@ extern u32 lbl_1_data_418D4[];
 extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern sptr fn_1_3F8C(const char *, u32, u32, u32);
-extern void fn_1_435C(u32);
+extern void fn_1_435C(uptr);
 extern u32 fn_1_426C(u32);
 extern u32 fn_1_4060(void);
 extern void fn_1_411A4(u32);

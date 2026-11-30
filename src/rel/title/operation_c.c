@@ -18,7 +18,7 @@ extern void fn_8_EFA4(void);
 extern void fn_1_49410(void);
 extern void fn_1_49514(u32 *value);
 extern u32 fn_1_4060(void);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);

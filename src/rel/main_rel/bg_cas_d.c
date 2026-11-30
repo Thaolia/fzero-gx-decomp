@@ -240,7 +240,7 @@ extern void fn_1_FD3A8(void *arg0, f32 arg1);
 extern void fn_1_9A508();
 extern const f32 lbl_1_rodata_76A8;
 extern int sprintf(char *s, const char *format, ...);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern void fn_1_10161C(void);
 extern void fn_1_1018BC(void);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);

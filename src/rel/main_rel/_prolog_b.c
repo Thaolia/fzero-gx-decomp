@@ -2132,8 +2132,8 @@ u32 fn_1_434C(void) {
 /* fzgx:end fn_1_434C */
 
 /* fzgx:begin fn_1_435C */
-uptr fn_1_435C(u32 value) {
-    u32 old;
+uptr fn_1_435C(uptr value) {
+    uptr old;
 
     old = lbl_1_bss_DAC;
     lbl_1_bss_DAC = value;

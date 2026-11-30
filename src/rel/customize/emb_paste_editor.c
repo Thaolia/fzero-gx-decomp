@@ -192,7 +192,7 @@ extern void fn_1_FDC00(void);
 extern void fn_1_FD27C(void);
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern void fn_1_A176C(void *h, s32 track);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern s32 fn_1_80CC4(s32 id, s32 mode, s32 suffix, void *arg3);
 extern void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2);

@@ -331,7 +331,7 @@ extern void fn_1_8F198(void *, s32, u32, u32);
 extern void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, u32 mask, u32 mask2);
 extern Tbl lbl_1_rodata_8180;
 extern void fn_1_8F62C(void);
-extern void fn_1_12CEA8(u32 arg0, uptr arg1, u32 arg2, u32 arg3, s32 arg4);
+extern void fn_1_12CEA8(u32 arg0, u8 *arg1, u32 arg2, u32 arg3, s32 arg4);
 extern void fn_1_8F494(void *);
 extern EntryTable lbl_1_rodata_8338;
 extern u8 lbl_1_data_2B0D4[112];
@@ -550,7 +550,7 @@ uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
         }
         slot = ((&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC[0]) + 0x68);
         fn_1_12FD4(arg0, *(u32 *)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * 0x6C));
-        lab_t0 = (void *)(*(u32 *)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * 0x6C));
+        lab_t0 = *(void **)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * 0x6C);
         DCFlushRange(lab_t0, aligned);
     } else {
         u32 aligned;
@@ -560,7 +560,7 @@ uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
         e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
         e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
         *(u32 *)((u8 *)e + 0x68) = tmp;
-        if (fn_1_458A0(arg0, (void *)(*(u32 *)((u8 *)e + 0x68)), aligned, 0) < 0) {
+        if (fn_1_458A0(arg0, *(void **)((u8 *)e + 0x68), aligned, 0) < 0) {
             OSPanic(strings + 8, 0xF5, strings + 0xF8);
         }
         fn_1_45850(arg0);
@@ -962,7 +962,7 @@ s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3) {
                 *(u32 *)arg3 = fn_8006A9AC(loc_8);
                 if (*(u32 *)arg3 != 0) {
                     *(u32 *)arg2 = fn_1_4630((uptr)lbl_801A6410, *(u32 *)arg3, (const char *)lbl_1_data_40608, 0x22A);
-                    fn_80008BA8((void *)*(u32 *)arg2, (void *)v0, *(u32 *)arg3);
+                    fn_80008BA8(*(void **)arg2, (void *)v0, *(u32 *)arg3);
                     v26 = *(u32 *)arg2;
                 }
                 return fn_1_D35B0((void *)v26, 0, arg1);
@@ -1070,7 +1070,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
         (*var_r31) = -1;
         (*(s32 *)(var_r23)) = -1;
         (*(s32 *)((u8 *)(var_r23) + 4)) = -1;
-        fn_1_12C0EC( (fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((*(s32 *)((u8 *)(arg0) + 28)) + var_r22)));
+        fn_1_12C0EC( (fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((*(u8 **)((u8 *)(arg0) + 28)) + var_r22)));
         var_r31 = (s32 *)((u8 *)(var_r31) + 4);
         var_r23 = ((u8 *)(var_r23) + 8);
         var_r22 += 0x1C;
@@ -1101,7 +1101,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
         } else {
             fn_1_12BF7C((*(void **)((arg0) + 36)), var_r31_2, 0x280U, 0x18CU);
         }
-        fn_1_12C110( (Car_12C110 *)(u32)(*(u32 *)((arg0) + 12)), (*(s16 *)((arg0) + 22)), (*(s16 *)((u8 *)(arg0) + 20)));
+        fn_1_12C110( (Car_12C110 *)(*(void **)((arg0) + 12)), (*(s16 *)((arg0) + 22)), (*(s16 *)((u8 *)(arg0) + 20)));
         fn_1_12C47C((*(void **)((arg0) + 16)), (((void *)fn_1_12F118())), (*(s16 *)((u8 *)(arg0) + 20)));
         fn_1_12D404(*(u8 **)((arg0) + 4), *(u8 **)((arg0) + 8), *(u32 *)((arg0) + 24), arg1, arg3, (s32 (*)[2])(arg4), (*(void **)((arg0) + 40)), *(u32 *)((arg0) + 48), *(s32 *)((arg0) + 52), (const char **)&lbl_1_data_407BC, 3U);
     }
@@ -1145,8 +1145,8 @@ void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, uptr arg3, uptr arg4, s32 *
     }
     if (!(((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x80000000)) {
         var_r30 = 4;
-        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), arg1, (s32 *)(uptr)(arg3), (s32 *)(uptr)(arg4), *(u32 *)((u8 *)(arg0) + 52));
-        fn_1_12C524( (void *)(u32)(*(u32 *)((u8 *)(arg0) + 12)));
+        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(*(void **)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(*(void **)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), arg1, (s32 *)(uptr)(arg3), (s32 *)(uptr)(arg4), *(u32 *)((u8 *)(arg0) + 52));
+        fn_1_12C524( *(void **)((u8 *)(arg0) + 12));
         if (((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x20000000) {
             var_r30 = 1;
         } else if (((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x40000) {
@@ -2134,15 +2134,15 @@ static inline s16 fn_1_12CEA8_get_count(u32 arg0) {
 }
 
 #pragma opt_dead_assignments off
-void fn_1_12CEA8(u32 arg0, uptr arg1, u32 arg2, u32 arg3, s32 arg4) {
-    uptr v9;
+void fn_1_12CEA8(u32 arg0, u8 *arg1, u32 arg2, u32 arg3, s32 arg4) {
+    u8 *v9;
     u32 v1;
     u32 v2;
     s32 v3;
     s32 v4;
     s32 v5;
     u32 v6;
-    u32 v7;
+    u8 *v7;
     u32 v8;
     s16 v0;
     s16 item;
@@ -4239,7 +4239,7 @@ struct fn_1_130EE8_lbl_1_bss_8CA40 {
 
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern struct fn_1_130EE8_lbl_1_bss_8CA40 lbl_1_bss_8CA40;
-extern uptr fn_1_435C(u32);
+extern uptr fn_1_435C(uptr);
 extern u32 lbl_1_data_40E7C;
 extern u32 lbl_1_data_40E90;
 extern void fn_1_130F98(void);
@@ -4425,9 +4425,9 @@ typedef struct {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
-    u32 unk_0C;
+    uptr unk_0C;
     u8 pad_10[8];
-    u32 unk_18;
+    uptr unk_18;
     u8 pad_1C[0x18];
     char unk_34[0x1C];
 } MemcardState;
@@ -4437,7 +4437,7 @@ typedef struct {
     u8 pad_1[3];
     u32 unk_4;
     uptr unk_8;
-    u32 unk_C;
+    uptr unk_C;
     u8 pad_10[0x14];
 } MemcardRequest;
 
@@ -4455,11 +4455,11 @@ typedef struct {
 
 extern MemcardState lbl_1_bss_8CA40;
 extern u8 lbl_1_data_40D50[0x20];
-extern u32 lbl_801A6410;
+extern void *lbl_801A6410;
 
 extern void OSPanic(const char *arg0, s32 arg1, const char *arg2, ...);
-extern uptr fn_1_4630(u32 arg0, u32 arg1, u8 *arg2, u32 arg3);
-extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
+extern void *fn_1_4630(void *heap, u32 size, u8 *file, u32 line);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
 extern int sprintf(char *dst, const char *fmt, ...);
@@ -4469,7 +4469,7 @@ void fn_1_131194(void) {
     MemcardState *state = (MemcardState *)&lbl_1_bss_8CA40;
     CalTime cal;
     MemcardRequest request;
-    u32 buf;
+    void *buf;
 
     if (state->unk_0C == 0) {
         state->unk_00 = -1;
@@ -4480,8 +4480,8 @@ void fn_1_131194(void) {
         state->unk_00 = -1;
     } else {
         buf = fn_1_4630(lbl_801A6410, 0x20700, data + 0x154, 0xFF);
-        state->unk_18 = buf;
-        fn_80008BA8(buf, state->unk_0C, 0x20700);
+        state->unk_18 = (uptr)buf;
+        fn_80008BA8(buf, (void *)state->unk_0C, 0x20700);
         OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime *)&cal);
         fn_80008BEC(&request, 0, 0x24);
         request.unk_4 = 0;

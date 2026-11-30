@@ -161,7 +161,7 @@ extern void fn_1_47E54(s32);
 extern void fn_1_46BFC(void);
 extern void fn_80008E84(u32);
 extern void fn_8006CE1C(f32);
-extern uptr fn_1_435C(u32);
+extern uptr fn_1_435C(uptr);
 extern sptr fn_1_3F8C(const char *, void *, void *, u32);
 extern void fn_1_7BAF8(void);
 extern void fn_1_A5330(u8, s16);

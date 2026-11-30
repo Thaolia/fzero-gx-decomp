@@ -66,7 +66,7 @@ extern u32 *lbl_1_bss_6EAD0[];
 extern u32 fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
 extern uptr fn_1_3F8C(const char *, void (*)(void), u32, s32);
-extern uptr fn_1_435C(u32);
+extern uptr fn_1_435C(uptr);
 extern void fn_1_426C(u32);
 extern void fn_1_4A00(s32, u8, u32);
 extern void fn_1_47F74(s32);

@@ -2715,7 +2715,7 @@ extern void fn_10_95A0(SelBlock *data);
 extern void fn_10_96F8(void *, void *);
 extern void fn_10_D2C(void);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern void fn_1_41A8(void);
 extern void fn_1_6400(void);
 extern void fn_1_46BFC(void);

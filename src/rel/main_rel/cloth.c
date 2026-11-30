@@ -66,7 +66,7 @@ typedef struct {
     f32 x, y, z;
 } fn_1_102C08_Vec;
 extern struct fn_1_10240C_lbl_801A6410 lbl_801A6410;
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern u32 fn_1_46B4(u32, u32, void *, u32);
 extern void fn_1_41A8(void);
 extern void fn_800711A8(void *);

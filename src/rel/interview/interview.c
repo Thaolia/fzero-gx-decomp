@@ -549,7 +549,7 @@ extern void fn_1_B724(void *pos, void *at, s16 roll, f32 fov);
 extern const f32 lbl_17_rodata_20;
 extern void fn_8006CE1C(f32 alpha);
 extern void fn_1_48140(int index);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern void fn_1_41A8(void);
 extern s32 lbl_17_bss_24[4];
 extern void fn_17_6C8(void);

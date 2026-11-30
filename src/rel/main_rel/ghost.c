@@ -507,7 +507,7 @@ extern void fn_1_DD890(void *);
 extern void fn_1_9CC40(void);
 extern u32 lbl_801A6410[];
 extern uptr fn_1_4630();
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_E9BA8(void);
 extern void fn_1_E9C68(void);

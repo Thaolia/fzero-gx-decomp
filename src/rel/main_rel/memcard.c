@@ -2961,7 +2961,7 @@ extern void fn_1_426C(u32 arg0);
 extern void fn_1_426E4(void *arg0, void *arg1);
 extern void fn_1_4270C(void *arg0, s32 arg1, u32 arg2);
 extern void fn_1_42AD0(void *, s32, u16, s32, u16);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern void fn_1_43E8(u32 arg0);
 extern void fn_1_43F4(void);
 extern u32 fn_1_44884(void *);

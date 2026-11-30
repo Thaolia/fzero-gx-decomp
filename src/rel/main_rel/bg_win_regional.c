@@ -9,7 +9,7 @@ extern void fn_1_4060(void);
 
 extern u32 lbl_1_bss_8FE80[8];
 
-extern void *fn_1_435C(void *);
+extern uptr fn_1_435C(uptr);
 extern void fn_1_15E220(u8 *value);
 extern void fn_1_3F8C(void *, void *, u8 *, s32);
 extern u32 lbl_1_bss_8FEA0;

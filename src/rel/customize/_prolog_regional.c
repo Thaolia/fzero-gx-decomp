@@ -79,7 +79,7 @@ extern s16 fn_1_F7B80(void);
 
 /* fzgx:begin fn_3_33A0 */
 extern void fn_1_131004(void);
-extern void fn_1_435C(u32 value);
+extern void fn_1_435C(uptr value);
 extern void fn_1_426C(u32 value);
 extern void fn_1_47F74(int value);
 

@@ -4938,7 +4938,7 @@ extern void fn_1_4310(u32 arg0);
 extern void fn_1_4324(u32);
 extern u32 fn_1_4338(void);
 extern u32 fn_1_434C(void);
-extern uptr fn_1_435C(u32 value);
+extern uptr fn_1_435C(uptr value);
 extern void fn_1_43E8(u32);
 extern void fn_1_43F4(void);
 extern u32 fn_1_44A4(void);

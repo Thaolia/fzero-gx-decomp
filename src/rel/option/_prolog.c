@@ -725,7 +725,7 @@ extern void fn_1_411A4(u32);
 extern void fn_1_412A0(u32);
 extern void fn_1_41A8(void);
 extern u32 fn_1_426C(u32);
-extern uptr fn_1_435C(u32);
+extern uptr fn_1_435C(uptr);
 extern s32 fn_1_45D0(u32, u32, u32, u32);
 extern u32 fn_1_479F0(s16);
 extern void fn_1_47A60(u32);

@@ -4531,7 +4531,7 @@ extern void fn_1_42AD0(void *, s32, u16, s32, u16);
 extern void fn_1_42E74(void *);
 extern void fn_1_43058(Fn8F62CModel *model, u32 arg1, u32 arg2, f32 value);
 extern void fn_1_43120(void *object, u32 index, Vec3 *vector);
-extern void *fn_1_435C(void *);
+extern uptr fn_1_435C(uptr);
 extern void fn_1_43E8(u32);
 extern void fn_1_43F4(void);
 extern int fn_1_45730(void *, Sig_fn_1_45730_LoadResult *);
