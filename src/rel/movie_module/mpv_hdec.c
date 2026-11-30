@@ -181,7 +181,7 @@ void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
  u32 v15;
  u32 v16;
  u32 v17;
- u32 v18;
+ uptr v18;
  u32 v19;
  u32 v20;
  SJCK chunk;

@@ -451,7 +451,7 @@ void fn_1_BD54(void) {
     }
     mathutil_mtxA_rotate_x(lbl_1_data_4068);
     track_follow(&t, &a);
-    fn_8006FB20(0.9f, (u32)(fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10));
+    fn_8006FB20(0.9f, (uptr)(fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10));
     lbl_8006DB74(fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10);
     fn_8006F3E4(&rotX, &rotY, &fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_20);
     lbl_8006DF44();

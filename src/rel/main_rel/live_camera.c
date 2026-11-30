@@ -1983,7 +1983,7 @@ void fn_1_F6A8(void) {
     dat->unk_13C = fn_1_45B2C(&file) / 84;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_67C = (u32)fn_1_4630(lbl_801A6410, n, (const char *)dat + 0x68, 0x58D);
+    st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, (const char *)dat + 0x68, 0x58D);
     fn_1_458A0(&file, (void *)st->unk_67C, size, 0);
     fn_1_45850(&file);
 
@@ -2000,7 +2000,7 @@ void fn_1_F6A8(void) {
     dat->unk_140 = fn_1_45B2C(&file) / 40;
     mode = ALIGN32(fn_1_45B2C(&file));
     size = mode;
-    st->unk_680 = (u32)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5A5);
+    st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5A5);
     fn_1_458A0(&file, (void *)st->unk_680, size, 0);
     fn_1_45850(&file);
 
@@ -2012,7 +2012,7 @@ void fn_1_F6A8(void) {
     dat->unk_144 = fn_1_45B2C(&file) / 12;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_684 = (u32)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5B6);
+    st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5B6);
     fn_1_458A0(&file, (void *)st->unk_684, size, 0);
     fn_1_45850(&file);
 
@@ -2043,11 +2043,11 @@ void fn_1_FA84(void) {
     struct fn_1_FA84_lbl_1_bss_1148 *p_lbl_1_bss_1148;
     u32 v0;
     uptr v1;
-    u32 v2;
+    uptr v2;
     u32 v3;
     u32 v4;
     uptr v5;
-    u32 v6;
+    uptr v6;
     s32 v7;
     u32 v8;
     p_lbl_1_data_43B8 = (struct fn_1_FA84_lbl_1_data_43B8 *)&lbl_1_data_43B8;

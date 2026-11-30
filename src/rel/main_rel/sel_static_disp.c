@@ -1983,7 +1983,7 @@ void fn_1_135894(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y, 
 /* fzgx:begin fn_1_1358BC */
 void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, f32 arg8, f32 arg9,
                  s16 lang, s16 arg5, s16 arg6, s16 arg7, f32 arg10) {
-    u32 buf[8];
+    uptr buf[8];
     FontDrawPacket packet;
     fn_1_1358BC_Table table;
     u32 index;
@@ -5618,7 +5618,7 @@ void fn_1_13EA9C(void) {
 /* fzgx:begin fn_1_13EDDC */
 // Build the selected display data unless the caller requested the cached path.
 void fn_1_13EDDC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
-    u32 display_data[47];
+    uptr display_data[47];
     u32 nan_value;
 
     if (arg4 != 1) {

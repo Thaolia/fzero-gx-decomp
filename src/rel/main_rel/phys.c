@@ -2191,7 +2191,7 @@ void fn_1_E39F0(void) {
         sp8.unk_38 = fn_1_E39F0_fzgx_pool_table18[0];
         sp8.unk_2C = (0.5f);
         sp8.unk_30 = 10;
-        fn_1_4E92C((s32)&sp8, lbl_1_bss_7AEB8.unk_244,
+        fn_1_4E92C((sptr)&sp8, lbl_1_bss_7AEB8.unk_244,
                    lbl_1_bss_7AEB8.unk_240, lbl_1_bss_7AEB8.unk_242,
                    lbl_1_bss_7AEB8.unk_270);
     }

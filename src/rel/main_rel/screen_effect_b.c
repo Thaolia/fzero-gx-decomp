@@ -2669,7 +2669,7 @@ void fn_1_7B084(void *object, int value) {
         fn_1_14D5C(object, 1);
     }
     fn_1_46EA8(value);
-    fn_1_12620((s32)object);
+    fn_1_12620((sptr)object);
     sprintf(text_a, data + 0x7f8, object);
     fn_1_465D0(text_a, 1);
     fn_1_46EA8(0);
@@ -3093,7 +3093,7 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     fn_8006F120((Vec3 *)&eye, (Vec3 *)&at);
     lbl_8006DCDC();
     if (arg0 != 0) {
-        fn_1_F7870((u32)&lbl_1_data_1E5C0);
+        fn_1_F7870((uptr)&lbl_1_data_1E5C0);
     }
     alpha = 1.0f;
     if (lbl_1_data_1DFA4.unk_8 != -1) {

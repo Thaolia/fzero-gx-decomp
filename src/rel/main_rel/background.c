@@ -3413,8 +3413,8 @@ void fn_1_9AABC(int mode) {
     if (index > 0 && (entry = fzgx_pool_init_fzgx_burner_entries.v[index]) != 0 && !fn_1_7B074()) {
         sprintf((char *)buffer_b, fzgx_pool_init_fzgx_burner_string_a.v, fzgx_pool_init_fzgx_burner_string_b.v, entry);
         sprintf((char *)buffer_a, fzgx_pool_init_fzgx_burner_string_c.v, fzgx_pool_init_fzgx_burner_string_b.v, entry);
-        lbl_1_bss_6EA50 = fn_80077D40((void *)(lbl_1_bss_384B8 = (u32)fn_1_D3A4C(buffer_b)));
-        lbl_1_bss_6EA54 = fn_80077BD4(lbl_1_bss_384B4 = (u32)fn_1_D3768(buffer_a, (void *)lbl_1_bss_384B8));
+        lbl_1_bss_6EA50 = fn_80077D40((void *)(lbl_1_bss_384B8 = (uptr)fn_1_D3A4C(buffer_b)));
+        lbl_1_bss_6EA54 = fn_80077BD4(lbl_1_bss_384B4 = (uptr)fn_1_D3768(buffer_a, (void *)lbl_1_bss_384B8));
         if (lbl_1_bss_384B8 == 0 || lbl_1_bss_384B4 == 0) {
             fn_1_9D2EC();
             index = 0;
@@ -4415,7 +4415,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
 #define v13 arg0
     u32 v17;
     f32 v20;
-    u32 v21;
+    uptr v21;
     u32 v26; uptr v27; u32 v29;
     void *v30;
 #define v28 v31
@@ -5325,8 +5325,8 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
     void **mta;
 
     fn_80006E10("motion");
-    lbl_1_bss_6EA78 = (u32)fn_1_4630(lbl_801A6410, 0x14, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D3);
-    lbl_1_bss_6EA7C = (u32)fn_1_4630(lbl_801A6410, 0x14, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D4);
+    lbl_1_bss_6EA78 = (uptr)fn_1_4630(lbl_801A6410, 0x14, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D3);
+    lbl_1_bss_6EA7C = (uptr)fn_1_4630(lbl_801A6410, 0x14, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D4);
     for (i = 0; i < count; i++, obj++) {
         if ((obj->unk_0 & 0x1000) && obj->unk_38 != NULL) {
             for (j = 0; j < 5; j++) {

@@ -1732,7 +1732,7 @@ __declspec(section ".fzgxpool") static void fn_1_A11EC_fzgx_bss_prime(void) {
     s = fn_1_A116C__lbl_1_bss_6EAC6__fzgx_offset_7;
     s = fn_1_A116C__lbl_1_bss_6EAC6__fzgx_offset_8;
     s = fn_1_A116C__lbl_1_bss_6EAC6__fzgx_offset_9;
-    s = (u32)fn_1_A116C__fzgx_obj_lbl_1_bss_6EAD0;
+    s = (uptr)fn_1_A116C__fzgx_obj_lbl_1_bss_6EAD0;
     s = fn_1_A116C__fzgx_obj_lbl_1_bss_6EAD4;
     s = fn_1_A116C__lbl_1_bss_6EAD0__fzgx_offset_8[0].unk_0;
     s = fn_1_A116C__fzgx_obj_lbl_1_bss_6F1D8;
@@ -2638,7 +2638,7 @@ static void fn_1_A2210_fzgx_bss_layout(void) {
 
 void fn_1_A2210(u8 cue)
 {
-    u32 handle;
+    uptr handle;
     s16 se;
     s8 id;
     u32 *handles;
@@ -3937,7 +3937,7 @@ void fn_1_A3A1C(void) {
     fn_1_A3A1C_SoundState *st = (fn_1_A3A1C_SoundState *)&lbl_1_bss_6EA98;
     u8 *row;
     s8 i;
-    s32 id;
+    sptr id;
     u8 *pair;
     u8 *slot;
     u32 flags;
@@ -4616,8 +4616,8 @@ typedef struct {
 void fn_1_A4BC8(void *arg0, void *arg1, fn_1_A4BC8_State *state) {
     u32 flags;
 
-    flags = fn_1_864E8((u32)arg0);
-    fn_1_86254((u32)arg0);
+    flags = fn_1_864E8((uptr)arg0);
+    fn_1_86254((uptr)arg0);
 
     if (!(flags & 0x00010880)) {
         if (state->field_10C && state->field_110 &&

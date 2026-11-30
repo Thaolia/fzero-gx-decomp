@@ -39035,7 +39035,7 @@ s32 fn_16_5F18(uptr arg0) {
 
     fn_8006F038((void *)(arg0 + 16), (void *)(arg0 + 28), 0);
     lbl_8006DCDC();
-    fn_1_F7870( (u32)(void *)(&lbl_1_data_1E5C0));
+    fn_1_F7870( (uptr)(void *)(&lbl_1_data_1E5C0));
     lbl_8006D758();
     mathutil_mtxA_rotate_x((s32)(182.04444885253906f * (f32)*(s16 *)(arg0 + 40)));
     mathutil_mtxA_rotate_y((s32)(182.04444885253906f * (lbl_801A66A0[0] % 360)));
@@ -39060,7 +39060,7 @@ s32 fn_16_607C(uptr arg0) {
 
     fn_8006F038((void *)(arg0 + 52), (void *)(arg0 + 64), 0);
     lbl_8006DCDC();
-    fn_1_F7870( (u32)(void *)(&lbl_1_data_1E5C0));
+    fn_1_F7870( (uptr)(void *)(&lbl_1_data_1E5C0));
     loc_8 = lbl_16_rodata_1DC;
     lbl_8006D7DC(&loc_8);
     lbl_8006DB74((void *)((*((struct fn_16_607C_lbl_801A6D00 *)&lbl_801A6D00)).unk_0 + 96));
@@ -39772,7 +39772,7 @@ s32 fn_16_69B8(uptr arg0) {
     loc_8.y = (-fn_16_6834(*(s16 *)(arg0 + 12)));
     fn_8006F038((void *)(arg0 + 16), (void *)(arg0 + 28), 0);
     lbl_8006DCDC();
-    fn_1_F7870((u32)&lbl_1_data_1E5C0);
+    fn_1_F7870((uptr)&lbl_1_data_1E5C0);
     lbl_8006D758();
     mathutil_mtxA_rotate_x((s32)(182.04444885253906f * (s32)*(s16 *)(arg0 + 40)));
     mathutil_mtxA_rotate_y((s32)(182.04444885253906f * (s32)*(s16 *)(arg0 + 42)));

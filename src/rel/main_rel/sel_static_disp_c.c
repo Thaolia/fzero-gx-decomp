@@ -5599,7 +5599,7 @@ void fn_1_150574(void) {
 // Refreshes the static display state and applies the current object selection.
 void fn_1_1505B4(void) {
     Obj_1_data_2A7E0_At3C *display_state;
-    u32 result;
+    uptr result;
 
     display_state = lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD54();

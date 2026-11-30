@@ -718,7 +718,7 @@ struct MovieOutput {
 };
 
 void fn_12_124A0(MPVContext *context) {
-    u32 local[2];
+    uptr local[2];
     MovieOutput *output = (MovieOutput *)((u8 *)context + 0x120);
     MovieData *data = (MovieData *)((u8 *)context + 0x264);
     s32 offset;

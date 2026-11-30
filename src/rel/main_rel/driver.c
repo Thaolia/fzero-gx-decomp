@@ -2409,7 +2409,7 @@ __declspec(section ".fzgxpool") static void fn_1_A96BC_fzgx_bss_prime(void) {
 
 void fn_1_A96BC(void) {
     fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[0] = 0;
-    fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[3] = (u32)fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10;
+    fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[3] = (uptr)fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10;
 }
 /* fzgx:end fn_1_A96BC */
 

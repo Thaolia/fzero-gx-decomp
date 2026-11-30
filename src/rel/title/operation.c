@@ -3138,9 +3138,9 @@ void fn_8_988C(void) {
     u8 res[0x5c];
     u8 buf[0xfc];
     s32 i;
-    u32 base;
+    uptr base;
     s32 j;
-    u32 dest;
+    uptr dest;
 
     data = (uptr)(*(u8 (*)[])&lbl_8_data_7E50);
     ctx = (uptr)&(*(struct fn_8_988C_ctx *)&lbl_8_bss_2A8);

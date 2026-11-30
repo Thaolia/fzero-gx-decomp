@@ -216,7 +216,7 @@ static inline void InitCustomizeState(Obj_3_bss_A2438 *p) {
 void fn_3_1857C(void) {
     InitCustomizeState(&fn_3_1857C__lbl_3_bss_A2438);
     fn_3_1857C__lbl_3_bss_A2438.unk_0 = 0;
-    fn_3_1857C__lbl_3_bss_A2454 = (u32)fn_1_45D0(lbl_801A6410, 0x2000, (const char *)lbl_3_data_3D14, 0x8C);
+    fn_3_1857C__lbl_3_bss_A2454 = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, (const char *)lbl_3_data_3D14, 0x8C);
     fn_3_1857C__lbl_3_bss_A2458 = 1;
 }
 /* fzgx:end fn_3_1857C */
@@ -551,7 +551,7 @@ int x, y;
 u16 *fadePtr;
 int fullindex;
 u8 index;
-u32 image;
+uptr image;
 f32 pulse;
 FontDrawPacket p;
 if (lbl_3_bss_A2438.unk_4 & 0x20000000)

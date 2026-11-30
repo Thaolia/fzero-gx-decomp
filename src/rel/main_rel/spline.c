@@ -861,7 +861,7 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
     fn_800724C8();
     fn_8007245C(0x2200);
     lbl_8006D758();
-    GXLoadPosMtxImm((u32)lbl_801A6D00, 0);
+    GXLoadPosMtxImm((uptr)lbl_801A6D00, 0);
 
     CUR(0) = 216;
     CUR(1) = 122;
@@ -1410,7 +1410,7 @@ void fn_1_F75D8(LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3) {
 
 /* fzgx:begin fn_1_F7870 */
 void fn_1_F7870(u32 value) {
-    u32 values[2];
+    uptr values[2];
 
     values[0] = value;
     values[1] = 0;

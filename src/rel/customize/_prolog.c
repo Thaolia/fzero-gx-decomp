@@ -450,7 +450,7 @@ void _prolog(void) {
     fn_80008BEC(&_prolog__fzgx_obj_lbl_3_bss_20844, 0, 2);
     _prolog__fzgx_obj_lbl_3_bss_20848 = 1;
     fn_1_A0680();
-    _prolog__fzgx_obj_lbl_3_bss_2084C = (u32)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BA);
+    _prolog__fzgx_obj_lbl_3_bss_2084C = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BA);
     _prolog__fzgx_obj_lbl_3_bss_20850 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BB);
     fn_1_3CF0(_prolog__fzgx_obj_lbl_3_bss_2084C, 0x20);
     fn_1_3CF0(_prolog__fzgx_obj_lbl_3_bss_20850, 0x20);
@@ -467,7 +467,7 @@ void _prolog(void) {
     lbl_1_bss_7167C = fn_3_844;
     lbl_1_bss_71680 = fn_3_8F8;
     lbl_1_bss_71684 = fn_3_BA0;
-    _prolog__lbl_3_bss_20854__fzgx_offset_0 = (u32)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0xAE40, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3ED);
+    _prolog__lbl_3_bss_20854__fzgx_offset_0 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0xAE40, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3ED);
     for (i = 0; i < 0x29; i++) {
         memset((void *)(_prolog__lbl_3_bss_20854__fzgx_offset_0 + i * 0x440), 0, 0x440);
         *(s32 *)(_prolog__lbl_3_bss_20854__fzgx_offset_0 + i * 0x440 + 0x324) = -1;
@@ -489,7 +489,7 @@ void _prolog(void) {
     fn_1_47F74(0x89);
     fn_1_411A4(1);
     fn_1_411A4(3);
-    _prolog__lbl_3_bss_C__fzgx_offset_4 = (u32)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], fn_1_7BA08(0x20, 0x20, 0x40), _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x40F);
+    _prolog__lbl_3_bss_C__fzgx_offset_4 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], fn_1_7BA08(0x20, 0x20, 0x40), _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x40F);
     fn_1_7BA48(_prolog__lbl_3_bss_C__fzgx_offset_4);
     fn_1_435C(_prolog__fzgx_obj_lbl_3_bss_20850);
     fn_1_3F8C(_prolog__lbl_3_data_11DC__fzgx_offset_30, fn_1_7BAF8, (void *)_prolog__lbl_3_bss_C__fzgx_offset_4, 2);
@@ -3369,7 +3369,7 @@ void fn_3_3E58(void) {
     struct fn_3_3E58_lbl_3_data_0 *p_lbl_3_data_0;
     uptr v0;
     uptr v1;
-    u32 v2;
+    uptr v2;
     u32 v3;
     u32 t2;
     p_lbl_3_data_0 = (struct fn_3_3E58_lbl_3_data_0 *)&lbl_3_data_0;
@@ -4732,7 +4732,7 @@ void fn_3_5B9C(void) {
         }
     }
 
-    fn_3_11FB4(lbl_3_bss_2437C[0], (*(s16 (*)[24])&lbl_3_bss_F0)[4], (u32)((*(u8 (*)[132868])&lbl_3_bss_140)));
+    fn_3_11FB4(lbl_3_bss_2437C[0], (*(s16 (*)[24])&lbl_3_bss_F0)[4], (uptr)((*(u8 (*)[132868])&lbl_3_bss_140)));
 }
 /* fzgx:end fn_3_5B9C */
 
@@ -4780,8 +4780,8 @@ struct InitBlock {
 void fn_3_5CE4(void *arg0, void *arg1) {
     struct InitBlock block;
 
-    block.first = (u32)arg0;
-    block.second = (u32)arg1;
+    block.first = (uptr)arg0;
+    block.second = (uptr)arg1;
     block.values[0] = lbl_3_rodata_248[0];
     block.values[1] = lbl_3_rodata_248[1];
     block.values[2] = lbl_3_rodata_248[2];
@@ -5028,7 +5028,7 @@ void fn_3_61B8(void) {
     struct fn_3_61B8_lbl_3_data_0 *p_lbl_3_data_0;
     uptr v0;
     uptr v1;
-    u32 v2;
+    uptr v2;
     u32 v3;
     u32 t0, t1;
     p_lbl_3_data_0 = (struct fn_3_61B8_lbl_3_data_0 *)&(*(struct fn_3_61B8_lbl_3_data_0 *)&lbl_3_data_0);
@@ -6835,7 +6835,7 @@ void fn_3_7E5C(void) {
     /* the record's unk_7 as integer arithmetic: the RECORD() view swaps the registers of the add */
     if (*(u8 *)((uptr)&lbl_3_bss_140 + 7 + fn_3_7CF8__fzgx_obj_lbl_3_bss_F0.unk_8 * 0x81C0) <= 4) {
         fn_3_BA74();
-        fn_1_FE5C4(fn_3_7CF8__fzgx_obj_lbl_3_bss_20.unk_18, (u32)fn_3_7CF8__fzgx_obj_lbl_3_bss_6DE20, (u32)&fn_3_7CF8__fzgx_obj_lbl_3_bss_20, 0);
+        fn_1_FE5C4(fn_3_7CF8__fzgx_obj_lbl_3_bss_20.unk_18, (uptr)fn_3_7CF8__fzgx_obj_lbl_3_bss_6DE20, (uptr)&fn_3_7CF8__fzgx_obj_lbl_3_bss_20, 0);
         fn_1_FE004();
         fn_3_7CF8__fzgx_obj_lbl_3_bss_7EC04 = 0;
     }
@@ -7909,9 +7909,9 @@ void fn_3_8A90(void) {
         }
         if (fn_3_8A90__lbl_3_bss_20.category < 3) {
             if ((lbl_1_bss_9F8[state->controller].unk_0 >> 10) & 1) {
-                fn_1_FE5C4(fn_3_8A90__lbl_3_bss_20.category, (u32)fn_3_8A90__lbl_3_bss_6DE20, (u32)&fn_3_8A90__lbl_3_bss_20, 1);
+                fn_1_FE5C4(fn_3_8A90__lbl_3_bss_20.category, (uptr)fn_3_8A90__lbl_3_bss_6DE20, (uptr)&fn_3_8A90__lbl_3_bss_20, 1);
             } else {
-                fn_1_FE5C4(fn_3_8A90__lbl_3_bss_20.category, (u32)fn_3_8A90__lbl_3_bss_6DE20, (u32)&fn_3_8A90__lbl_3_bss_20, 0);
+                fn_1_FE5C4(fn_3_8A90__lbl_3_bss_20.category, (uptr)fn_3_8A90__lbl_3_bss_6DE20, (uptr)&fn_3_8A90__lbl_3_bss_20, 0);
             }
         }
         if (result == -1) {

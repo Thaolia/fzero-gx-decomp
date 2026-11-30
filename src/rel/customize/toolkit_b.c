@@ -2003,7 +2003,7 @@ s32 fn_3_1EC2C(void) {
     light.unk_C = a - b;
     light.unk_10 = a + b;
     light.unk_14 = src->unk_14;
-    fn_1_F7870((u32)&light);
+    fn_1_F7870((uptr)&light);
 
     lbl_8006DCA4();
     lbl_8006E0B4(0.0f, -0.5f, 0.0f);
@@ -2489,7 +2489,7 @@ int fn_3_1F958(void) {
  v10=v7-v8;v11=v7+v8;
  loc_28=*p_lbl_1_data_1E5C0;
  loc_28.unk_C=v10;loc_28.unk_10=v11;loc_28.unk_14=p_lbl_1_data_1E5C0->unk_14;
- fn_1_F7870((u32)&loc_28);
+ fn_1_F7870((uptr)&loc_28);
  lbl_8006DCA4();
  v18=0.0f;
  lbl_8006E0B4(v18,-0.5f,v18);
@@ -2718,7 +2718,7 @@ s32 fn_3_1FF7C(void) {
     cam.pos.x = x - y;
     cam.pos.y = x + y;
     cam.pos.z = src->pos.z;
-    fn_1_F7870((u32)&cam);
+    fn_1_F7870((uptr)&cam);
 
     lbl_8006DCA4();
     lbl_8006E0B4(0.0f, -0.5f, 0.0f);
@@ -3294,7 +3294,7 @@ s32 fn_3_20B3C(s16 *arg0) {
     cam.unk_C.x = x - y;
     cam.unk_C.y = x + y;
     cam.unk_C.z = src->unk_C.z;
-    fn_1_F7870((u32)&cam);
+    fn_1_F7870((uptr)&cam);
 
     r = 5.211764812469482f;
     for (i = 0; i < 4; i++) {
@@ -9615,7 +9615,7 @@ void fn_3_2C290(fn_3_2C290_Arg *arg0) {
     light.x = a - b;
     light.y = a + b;
     light.z = (*(fn_3_2C290_Light *)&lbl_1_data_1E5C0).z;
-    fn_1_F7870((u32)&light);
+    fn_1_F7870((uptr)&light);
 }
 
     fn_3_2C290_place(&pos);

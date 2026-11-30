@@ -507,7 +507,7 @@ static void fn_1_12A4B0_fzgx_bss_layout(void) {
 
 #pragma opt_common_subs off
 uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
-    s32 tmp2;
+    sptr tmp2;
     char *strings;
     fn_1_12A4B0_ArchiveEntry * e_2;
     u32 size;
@@ -532,14 +532,14 @@ uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
         size = __lwbrx(hp, 4);
         aligned = (size + 0x1F) & ~0x1F;
         if (arg2 != 0) {
-            tmp = (u32)fn_1_45D0((u32)lbl_801A6410, aligned, strings + 8, 0xC1);
-            tmp2 = (u32)fn_1_45D0((u32)lbl_801A6410, aligned, strings + 8, 0xC2);
+            tmp = (uptr)fn_1_45D0((uptr)lbl_801A6410, aligned, strings + 8, 0xC1);
+            tmp2 = (uptr)fn_1_45D0((uptr)lbl_801A6410, aligned, strings + 8, 0xC2);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
             *(u32 *)((u8 *)e + 0x68) = tmp2;
-            fn_1_46B4((u32)lbl_801A6410, (u32)tmp, (const char *)(strings + 8), 0xC3);
+            fn_1_46B4((uptr)lbl_801A6410, (u32)tmp, (const char *)(strings + 8), 0xC3);
         } else {
-            tmp = (u32)fn_1_45D0((u32)lbl_801A6410, aligned, strings + 8, 0xC5);
+            tmp = (uptr)fn_1_45D0((uptr)lbl_801A6410, aligned, strings + 8, 0xC5);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
             *(u32 *)((u8 *)e + 0x68) = tmp;
@@ -556,7 +556,7 @@ uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
         u32 aligned;
 
         aligned = ((u32)fn_1_45B2C(arg0) + 0x1F) & ~0x1F;
-        tmp = (u32)fn_1_45D0((u32)lbl_801A6410, (aligned + 0x1F) & ~0x1F, strings + 8, 0xF2);
+        tmp = (uptr)fn_1_45D0((uptr)lbl_801A6410, (aligned + 0x1F) & ~0x1F, strings + 8, 0xF2);
         e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
         e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
         *(u32 *)((u8 *)e + 0x68) = tmp;
@@ -819,7 +819,7 @@ void fn_1_12AB38(void *arg0) {
 // Register the archive table only on its first use.
 void fn_1_12ABB4(void *archive) {
     if (lbl_1_bss_897A4 == 0) {
-        fn_1_46B4((u32)lbl_801A6410, (u32)archive, (const char *)lbl_1_data_40608, 0x1e0);
+        fn_1_46B4((uptr)lbl_801A6410, (uptr)archive, (const char *)lbl_1_data_40608, 0x1e0);
     }
 }
 /* fzgx:end fn_1_12ABB4 */
@@ -890,9 +890,9 @@ void *fn_1_12AC28(void *arg0, void **arg1, void **arg2) {
                 }
                 *arg2 = (void *)fn_8006A9AC(info2);
                 if (*arg2 != 0) {
-                    *arg1 = (void *)fn_1_4630((u32)lbl_801A6410, (u32)*arg2,
+                    *arg1 = (void *)fn_1_4630((uptr)lbl_801A6410, (uptr)*arg2,
                         (const char *)lbl_1_data_40608, 0x1fc);
-                    fn_80008BA8(*arg1, lookup, (u32)*arg2);
+                    fn_80008BA8(*arg1, lookup, (uptr)*arg2);
                     archive = *arg1;
                 }
                 ret = fn_1_D38A4(archive, 0);
@@ -961,7 +961,7 @@ s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3) {
                 }
                 *(u32 *)arg3 = fn_8006A9AC(loc_8);
                 if (*(u32 *)arg3 != 0) {
-                    *(u32 *)arg2 = fn_1_4630((u32)lbl_801A6410, *(u32 *)arg3, (const char *)lbl_1_data_40608, 0x22A);
+                    *(u32 *)arg2 = fn_1_4630((uptr)lbl_801A6410, *(u32 *)arg3, (const char *)lbl_1_data_40608, 0x22A);
                     fn_80008BA8((void *)*(u32 *)arg2, (void *)v0, *(u32 *)arg3);
                     v26 = *(u32 *)arg2;
                 }
@@ -3207,7 +3207,7 @@ s32 fn_1_12F258(void) {
 void fn_1_12F28C(void *arg0, void **result, void *arg2, u8 *arg3) {
     fn_1_7B2E8(*arg3);
     fn_1_435C(arg0);
-    *result = (void *)fn_1_3F8C((char *)lbl_1_data_40BC0, (void *)fn_1_13C1A0, arg3, (u32)arg2);
+    *result = (void *)fn_1_3F8C((char *)lbl_1_data_40BC0, (void *)fn_1_13C1A0, arg3, (uptr)arg2);
 }
 /* fzgx:end fn_1_12F28C */
 
