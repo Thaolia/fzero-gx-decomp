@@ -131,8 +131,8 @@ typedef struct {
 } InterviewCfg;
 
 typedef struct IvSound {
-    u32 first;
-    u32 second;
+    uptr first;
+    uptr second;
 } IvSound;
 
 typedef struct IvBss5138 {
@@ -269,7 +269,7 @@ typedef struct fn_17_7098_Interview {
     s16 unk_C;
     u8 pad_E[2];
     u32 unk_10;
-    u32 unk_14;
+    uptr unk_14;
 } fn_17_7098_Interview;
 
 typedef float fn_17_58E0_f32;
@@ -337,7 +337,7 @@ typedef struct {
     u32 unk_390;
     u8 pad_394[0x3A0 - 0x394];
     void *unk_3A0;
-    u32 unk_3A4;
+    uptr unk_3A4;
     u8 pad_3A8[0x3BA - 0x3A8];
     s16 unk_3BA;
 } fn_17_49DC_Model;
@@ -1815,8 +1815,8 @@ extern void fn_1_49768(u8 value);
 typedef struct {
     u8 pad_0[0x10];
     uptr unk_10;
-    u32 unk_14;
-    u32 unk_18;
+    uptr unk_14;
+    uptr unk_18;
     u32 unk_1C;
     u32 unk_20;
     u32 unk_24;
@@ -2072,7 +2072,7 @@ typedef struct IvActor {
 } IvActor;
 
 typedef struct IvPair {
-    u32 unk_0;
+    uptr unk_0;
     IvActor *unk_4;
     u8 pad_8[0x18];
 } IvPair;
@@ -2230,7 +2230,7 @@ void fn_17_6C8(void) {
 struct fn_17_9F8_state {
     u8 pad_00[0x14];
     u32 unk_14;
-    u32 unk_18;
+    uptr unk_18;
     s32 unk_1c;
     u8 pad_20[4];
     u32 unk_24;
@@ -4192,8 +4192,8 @@ void fn_17_3160(void) {
 
 /* fzgx:begin fn_17_3270 */
 typedef struct fn_17_3270_InterviewState {
-    u32 first;
-    u32 second;
+    uptr first;
+    uptr second;
 } fn_17_3270_InterviewState;
 
 
@@ -142732,7 +142732,7 @@ void fn_17_6C30(fn_17_6C30_InterviewEntry *entry) {
 /* fzgx:begin fn_17_6D60 */
 // Builds event model names and starts the corresponding animation.
 
-typedef struct {u32 x0;s32 handle;} Chain;
+typedef struct {u32 x0;sptr handle;} Chain;
 
 
 

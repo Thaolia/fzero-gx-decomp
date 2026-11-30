@@ -4772,8 +4772,8 @@ extern f32 fn_1_A6FE8(void);
 extern void fn_1_DCE60(void *);
 
 struct InitBlock {
-    u32 first;
-    u32 second;
+    uptr first;
+    uptr second;
     u32 values[3];
 };
 
@@ -4995,7 +4995,7 @@ struct fn_3_61B8_lbl_3_data_0 {
     u32 unk_B8;
 };
 struct fn_3_61B8_lbl_3_bss_20850 {
-    u32 unk_0;
+    uptr unk_0;
 };
 struct fn_3_61B8_fn_3_61B8_lbl_3_bss_243A8 {
     u32 unk_0;

@@ -1910,9 +1910,9 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
 /* the TU's .bss run from lbl_1_bss_1148 as fn_1_F6A8 addresses it: the three file buffers at +0x67C */
 typedef struct {
     u8 pad_0[0x67C];
-    u32 unk_67C;
-    u32 unk_680;
-    u32 unk_684;
+    uptr unk_67C;
+    uptr unk_680;
+    uptr unk_684;
 } fn_1_F6A8_Bss1148;
 
 #define ALIGN32(n) (((n) + 0x1F) & ~0x1F)
@@ -2028,7 +2028,7 @@ struct fn_1_FA84_lbl_1_bss_1148 {
     u8 pad_0[0x67C];
     u32 unk_67C;
     u32 unk_680;
-    u32 unk_684;
+    uptr unk_684;
 };
 struct fn_1_FA84_lbl_1_data_43B8 {
     u8 pad_0[0x13C];

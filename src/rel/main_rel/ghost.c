@@ -62,7 +62,7 @@ typedef struct {
     u8 arr_1690[0x10];
     u32 unk_16A0;
     u8 arr_16A4[0x10];
-    u32 unk_16B4;
+    uptr unk_16B4;
     u8 arr_16B8[0x10];
     u32 unk_16C8;
     u8 unk_16CC;
@@ -74,7 +74,7 @@ typedef struct {
     u8 unk_16E0;
     u8 pad_16E1[0x3];
     u32 unk_16E4;
-    u32 unk_16E8;
+    uptr unk_16E8;
     u32 unk_16EC;
     u32 unk_16F0;
     u32 unk_16F4;
@@ -185,7 +185,7 @@ typedef struct {
     u8 pad_388D[0x3];
     u32 unk_3890;
     u32 unk_3894;
-    u32 unk_3898;
+    uptr unk_3898;
     f32 unk_389C;
     f32 unk_38A0;
     u8 unk_38A4;
@@ -193,8 +193,8 @@ typedef struct {
     u8 unk_38A6;
     u8 pad_38A7[0x1];
     u32 unk_38A8;
-    u32 unk_38AC;
-    u32 unk_38B0;
+    uptr unk_38AC;
+    uptr unk_38B0;
     u32 unk_38B4;
     u32 unk_38B8;
     f32 unk_38BC;

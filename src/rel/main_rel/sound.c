@@ -785,7 +785,7 @@ struct fn_1_A04C4_lbl_1_bss_6EA98 {
     u8 unk_2C;
     u8 unk_2D;
     u8 pad_2E[0x2];
-    u32 unk_30;
+    uptr unk_30;
     u8 pad_34[0x4];
     uptr unk_38;
 };

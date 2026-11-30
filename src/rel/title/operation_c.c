@@ -365,7 +365,7 @@ extern u8 lbl_8_data_A1E8[0xA0];
 extern u8 lbl_8_bss_554;
 
 struct fn_8_DD64_lbl_801A63D0 {
-u32 unk_0;
+uptr unk_0;
 };
 struct fn_8_DD64_lbl_8_rodata_408 {
 u8 pad_0[0x6F0];
@@ -768,7 +768,7 @@ u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
 u8 unk_3A; /* 2 loads, 2 stores */
 u8 unk_3B; /* 5 loads, 2 stores */
-u32 unk_3C; /* 4 loads, 2 stores */
+uptr unk_3C; /* 4 loads, 2 stores */
 } Obj_10_bss_55CD8_Target;
 
 
@@ -1256,7 +1256,7 @@ u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
 u8 unk_3A; /* 2 loads, 2 stores */
 u8 unk_3B; /* 5 loads, 2 stores */
-u32 unk_3C; /* 4 loads, 2 stores */
+uptr unk_3C; /* 4 loads, 2 stores */
 } Obj_4_bss_5680_Target;
 
 /* lbl_4_bss_5630: .bss size 0x48, referenced by 6 functions, shape {'object': 5} */

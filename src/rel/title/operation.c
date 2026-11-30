@@ -3200,9 +3200,9 @@ extern u32 fn_8_5C54(u32);
 
 struct fn_8_9B04_lbl_8_bss_2A8 {
     u8 pad_0[0x8];
-    u32 unk_8;
+    uptr unk_8;
     u8 pad_C[0x130];
-    u32 unk_13C;
+    uptr unk_13C;
     u8 pad_140[0x11C];
     u32 unk_25C;
 };

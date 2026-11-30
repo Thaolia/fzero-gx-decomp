@@ -128,7 +128,7 @@ struct fn_1_44B4_lbl_1_bss_DB8 {
     u8 pad_0[0x8];
     u32 unk_8;
     u32 unk_C;
-    u32 unk_10;
+    uptr unk_10;
 };
 
 struct fn_1_451C_lbl_1_bss_DB8 {

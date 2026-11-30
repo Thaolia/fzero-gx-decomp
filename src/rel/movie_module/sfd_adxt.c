@@ -867,7 +867,7 @@ typedef struct fn_12_208C4_MovieData {
     u32 field_0014;
     u32 field_0018;
     u32 field_001c;
-    u32 field_0020;
+    uptr field_0020;
 } fn_12_208C4_MovieData;
 
 typedef struct fn_12_208C4_Movie {

@@ -674,7 +674,7 @@ typedef struct {
     u8 pad_0[0x390];
     u32 flags;
     u8 pad_394[0xC];
-    u32 unk_3A0;
+    uptr unk_3A0;
 } fn_3_2C290_Racer;
 
 typedef struct {

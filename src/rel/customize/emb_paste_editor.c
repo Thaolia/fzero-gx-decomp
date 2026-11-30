@@ -1890,7 +1890,7 @@ typedef struct fn_3_11FF0_Model {
 
 typedef struct fn_3_11FF0_EditorState {
     u32 unk_0;
-    u32 unk_4;
+    uptr unk_4;
     u16 unk_8;
     s16 unk_A;
     u32 unk_C;

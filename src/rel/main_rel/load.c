@@ -21,7 +21,7 @@ typedef struct ARQRequest {
 typedef struct LoadEntry {
     u32 flags;
     s32 id;
-    u32 addr;
+    uptr addr;
     u32 size;
 } LoadEntry;
 

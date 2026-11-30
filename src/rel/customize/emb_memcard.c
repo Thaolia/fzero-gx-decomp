@@ -12,7 +12,7 @@ typedef struct MemcardWork {
     u32 flags;
     u8 mode;
     u8 pad_5[3];
-    u32 buffer;
+    uptr buffer;
     u32 size;
     u32 unk_10;
     s8 status;
