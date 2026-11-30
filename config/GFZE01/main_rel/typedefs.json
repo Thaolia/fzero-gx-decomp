@@ -333,5 +333,8 @@
    "8": "uptr",
    "C": "uptr"
   }
+ },
+ "lbl_1_data_4C788": {
+  "type": "uptr[3]"
  }
 }

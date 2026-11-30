@@ -162,8 +162,8 @@ extern u32 lbl_1_bss_8F578;
 // lbl_1_bss_8F3E0: .bss size 0x4, 2 refs from ranking.c
 extern u32 lbl_1_bss_8F3E0;
 
-// lbl_1_data_4C788: .data size 0xC, 1 refs from ranking.c (own data block)
-extern u32 lbl_1_data_4C788[0x3];
+// lbl_1_data_4C788: .data size 0xC, 0 refs from ranking.c
+extern uptr lbl_1_data_4C788[3];
 
 // jumptable_1_data_4C794: .data size 0x1C, 1 refs from ranking.c (own data block)
 extern u8 jumptable_1_data_4C794[0x1C];

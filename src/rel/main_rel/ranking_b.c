@@ -75,7 +75,7 @@ u32 lbl_1_bss_8F578;
 s32 lbl_1_bss_8F57C;
 s32 lbl_1_bss_8F580;
 
-u32 lbl_1_data_4C788[3] = {(uptr)lbl_1_data_4A430, (uptr)lbl_1_data_4B368, (uptr)lbl_1_data_4BDCC};
+uptr lbl_1_data_4C788[3] = {(uptr)lbl_1_data_4A430, (uptr)lbl_1_data_4B368, (uptr)lbl_1_data_4BDCC};
 
 f32 fn_1_1577D0(u32 arg0, u32 arg1, f32 arg2) {
     lbl_1_bss_8F568 = arg0;

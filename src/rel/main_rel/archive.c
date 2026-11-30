@@ -326,12 +326,12 @@ extern int fn_1_D6698(void);
 extern int fn_1_D6690(void);
 extern void fn_1_12F17C(void);
 extern uptr fn_1_12F118(void);
-extern void fn_1_12D354(void *arg0, void *arg1, void *arg2);
-extern u32 fn_1_8F198(u32, u32, void *, u32);
-extern void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, void *mask, u32 mask2);
+extern void fn_1_12D354(s32 arg0, u32 arg1, void *arg2);
+extern void fn_1_8F198(void *, s32, u32, u32);
+extern void fn_1_8F45C(Fn1_8F45C_Object *obj, s32 idx, u32 mask, u32 mask2);
 extern Tbl lbl_1_rodata_8180;
 extern void fn_1_8F62C(void);
-extern void fn_1_12CEA8(u32 arg0, u32 arg1, void *arg2, u32 arg3, s32 arg4);
+extern void fn_1_12CEA8(u32 arg0, uptr arg1, u32 arg2, u32 arg3, s32 arg4);
 extern void fn_1_8F494(void *);
 extern EntryTable lbl_1_rodata_8338;
 extern u8 lbl_1_data_2B0D4[112];
@@ -2134,7 +2134,7 @@ static inline s16 fn_1_12CEA8_get_count(u32 arg0) {
 }
 
 #pragma opt_dead_assignments off
-void fn_1_12CEA8(u32 arg0, u32 arg1, void *arg2, u32 arg3, s32 arg4) {
+void fn_1_12CEA8(u32 arg0, uptr arg1, u32 arg2, u32 arg3, s32 arg4) {
     uptr v9;
     u32 v1;
     u32 v2;
@@ -2162,8 +2162,8 @@ void fn_1_12CEA8(u32 arg0, u32 arg1, void *arg2, u32 arg3, s32 arg4) {
         item = fn_1_12CEA8_get_item(arg0, fzgx_loop_v5_2101);
         if (item != -1) {
             if (arg4) {
-                fn_1_12D354((void *)item, arg2, (void *)v9);
-                fn_1_8F198(v9, item, arg2, arg3);
+                fn_1_12D354(item, arg2, (void *)v9);
+                fn_1_8F198((void *)v9, item, arg2, arg3);
             } else {
                 fn_1_8F45C((Fn1_8F45C_Object *)v9, item, arg2, arg3);
             }
@@ -2207,7 +2207,7 @@ u8 *fn_1_12D254(s32 arg0, s32 arg1) {
 
 /* fzgx:begin fn_1_12D354 */
 // Registers an object in the first available archive slot and reports overflow.
-void fn_1_12D354(void *arg0, void *arg1, void *arg2) {
+void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
     char *archive_data = (char *)lbl_1_data_40798;
     u32 slot;
 
@@ -2342,12 +2342,12 @@ typedef struct {
 } fn_1_12D404_Record;
 extern void *fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
-extern void fn_1_8F198(void *, s32, void *, u32);
-extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, void *, u32);
+extern void fn_1_8F198(void *, s32, u32, u32);
+extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
 extern void *fn_1_435C(void *);
 extern void fn_1_8F62C(void);
 extern sptr fn_1_3F8C(const char *, void (*)(void), void *, void *);
-extern void fn_1_12CEA8(s16, u8 *, void *, u32, s32);
+extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
 extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
 extern void OSPanic(const char *, int, const char *, ...);
 
@@ -2428,7 +2428,7 @@ void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, void *arg3, s32 *arg4, s32 (*arg5
     u8 *p1;
     s32 (*p5)[2];
     void *saved_arg6;
-    uptr v12;
+    u32 v12;
     u8 *p_lbl_1_bss_8B3A0;
     u8 *p_lbl_1_data_40798;
     void *v0;
@@ -2460,13 +2460,13 @@ void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, void *arg3, s32 *arg4, s32 (*arg5
             value = fn_1_12D404_value(v6);
             if (arg8) {
                 fn_1_12D404_alloc(p0, p_lbl_1_data_40798);
-                fn_1_8F198(p0, value, (void *)v12, arg7);
+                fn_1_8F198(p0, value, v12, arg7);
             } else {
-                fn_1_8F45C((Fn1_8F45C_Object *)(p0), value, (void *)v12, arg7);
+                fn_1_8F45C((Fn1_8F45C_Object *)(p0), value, v12, arg7);
             }
             fn_1_435C(arg6);
             *p4 = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, fn_1_8F62C, p0, saved_arg6);
-            fn_1_12CEA8(v6, p1, (void *)v12, arg7, arg8);
+            fn_1_12CEA8(v6, p1, v12, arg7, arg8);
             fn_1_12D404_children(v6, p1, p5, saved_arg6, arg6, 0, 0);
             fn_1_12E0B8(v1, v6, (Fn12E0B8_Car *)(p0), (Fn12E0B8_Car *)(p1), 0, arg9, 1);
         }
@@ -4237,7 +4237,7 @@ struct fn_1_130EE8_lbl_1_bss_8CA40 {
     u32 unk_28;
 };
 
-extern sptr fn_1_3F8C(u32, u32, u32, u32);
+extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern struct fn_1_130EE8_lbl_1_bss_8CA40 lbl_1_bss_8CA40;
 extern uptr fn_1_435C(u32);
 extern u32 lbl_1_data_40E7C;
@@ -4259,10 +4259,10 @@ void fn_1_130EE8(u32 arg0, u32 arg1) {
     p_lbl_1_bss_8CA40->unk_1C = arg0;
     p_lbl_1_bss_8CA40->unk_20 = arg1;
     fn_1_435C(arg0);
-    t1 = fn_1_3F8C((uptr)&lbl_1_data_40E7C, (uptr)fn_1_130F98, 0, 8);
+    t1 = fn_1_3F8C((char *)&lbl_1_data_40E7C, (void *)fn_1_130F98, 0, 8);
     p_lbl_1_bss_8CA40->unk_24 = t1;
     fn_1_435C(arg1);
-    t3 = fn_1_3F8C((uptr)&lbl_1_data_40E90, (uptr)fn_1_131000, 0, 8);
+    t3 = fn_1_3F8C((char *)&lbl_1_data_40E90, (void *)fn_1_131000, 0, 8);
     p_lbl_1_bss_8CA40->unk_28 = t3;
 }
 /* fzgx:end fn_1_130EE8 */
