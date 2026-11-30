@@ -150,8 +150,8 @@ static const char *lbl_3_data_345C[10][6] = {
 };
 
 u32 lbl_3_bss_A1768 = 0;
-u32 *lbl_3_bss_A176C = 0;
-u32 *lbl_3_bss_A1770 = 0;
+uptr *lbl_3_bss_A176C = 0;
+uptr *lbl_3_bss_A1770 = 0;
 u32 *lbl_3_bss_A1774 = 0;
 u8 lbl_3_bss_A1778;
 u32 lbl_3_bss_A177C;
@@ -225,7 +225,7 @@ void fn_3_130C8(void) {
     lbl_3_bss_A17A0.unk_14 = 0;
     lbl_3_bss_A17A0.unk_28 = 0;
     lbl_3_bss_A17CC = 0;
-    lbl_3_bss_A176C = (u32 *)fn_1_45D0(lbl_801A6410, 0x3b8, "emblem.c", 0xa6);
+    lbl_3_bss_A176C = (uptr *)fn_1_45D0(lbl_801A6410, 0x3b8, "emblem.c", 0xa6);
     n = (s16)fn_3_13D98("./emblem/sample.bin", lbl_3_bss_A176C);
     lbl_3_bss_A17CC = n + fn_3_13EA4("./emblem/chara.bin", lbl_3_bss_A176C + n);
     for (i = lbl_3_bss_A17CC; i < 0xee; i++) {
@@ -593,7 +593,7 @@ void fn_3_14080(void) {
     EmblemEntry *entry;
 
     i = 0;
-    lbl_3_bss_A1770 = (u32 *)fn_1_45D0(lbl_801A6410, 0x200, "emblem.c", 0x2d1);
+    lbl_3_bss_A1770 = (uptr *)fn_1_45D0(lbl_801A6410, 0x200, "emblem.c", 0x2d1);
     lbl_3_bss_A1774 = (u32 *)fn_1_45D0(lbl_801A6410, 0x200, "emblem.c", 0x2d2);
     for (; i < 0x80; i++) {
         lbl_3_bss_A1770[i] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x2d6);

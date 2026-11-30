@@ -241,7 +241,7 @@ extern void fn_1_50A90(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 /* fzgx:begin fn_3_BD98 */
 MemcardWork lbl_3_bss_7ED58;
-u32 *lbl_3_bss_7EDA0;
+uptr *lbl_3_bss_7EDA0;
 
 void (*lbl_3_data_1958[6])(void) = {
     fn_3_C128, fn_3_C188, fn_3_C234, fn_3_C28C, fn_3_C328, fn_3_C3B4,

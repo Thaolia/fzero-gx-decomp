@@ -2546,7 +2546,7 @@ u8 fn_1_A2210__lbl_1_bss_6EAB4__fzgx_offset_10;
 u8 fn_1_A2210__lbl_1_bss_6EAB4__fzgx_offset_11;
 u16 fn_1_A2210__fzgx_obj_lbl_1_bss_6EAC6;
 u32 fn_1_A2210__lbl_1_bss_6EAC6__fzgx_offset_2[2];
-u32 *fn_1_A2210__fzgx_obj_lbl_1_bss_6EAD0;
+uptr *fn_1_A2210__fzgx_obj_lbl_1_bss_6EAD0;
 u32 fn_1_A2210__lbl_1_bss_6EAD0__fzgx_offset_4[449];
 u8 fn_1_A2210__fzgx_obj_lbl_1_bss_6F1D8;
 u8 fn_1_A2210__fzgx_pool_lbl_1_bss_6EA98_gap_6F1D9;
