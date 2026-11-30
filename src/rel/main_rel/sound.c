@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel_module.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sound.h"
@@ -5193,7 +5194,8 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
                 OSLink(arg1->unk0, (void *)link);
             }
 
-            ((Fn1A5AA0Section *)arg1->unk0)->unk34();
+            FZGX_MODULE_ENTRY(void (*)(void), arg1->unk0, FZGX_MODULE_PROLOG,
+                              ((Fn1A5AA0Section *)arg1->unk0)->unk34)();
         } else {
             OSReport((const char *)(p + 0x148), arg0);
             OSPanic((const char *)(p + 0x150), 0x64, (const char *)(p + 0x17c));

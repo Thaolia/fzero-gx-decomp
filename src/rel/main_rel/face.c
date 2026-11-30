@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel_module.h"
 #include "rel/main_rel/globals.h"
 #define lbl_1_bss_7ACD8 _face_h_lbl_1_bss_7ACD8
 #include "rel/main_rel/face.h"
@@ -1110,7 +1111,7 @@ void fn_1_D3020(void* unused, Output* output) {
         output->aux = fn_1_48E8(size, 0x20);
         OSLink(output->data, output->aux);
         object = output->data;
-        object->init();
+        FZGX_MODULE_ENTRY(void (*)(void), object, FZGX_MODULE_PROLOG, object->init)();
     } else {
         OSReport("Caution : Debug Window can't use. (Cant read DVD)\n");
         output->data = 0;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel_module.h"
 #include "dolphin/os/OSArena.h"
 
 /* the key string lives in .rodata, so the file builds its literals read-only */
@@ -17,7 +18,7 @@ extern u32 OSLinkFixed(struct PrologModule *,void *);
 static inline u32 next_key(u64 state) {
     return (u64)state * 0x180A9B36BB94ULL + 0xCD8F3;
 }
-u32 _prolog(void) {
+uptr _prolog(void) {
     const char *magic;
     s32 v0;
     s32 v1;
@@ -80,7 +81,7 @@ u32 _prolog(void) {
     OSSetArenaLo(module);
     module = OSAllocFromArenaLo(moduleSize,32);
     OSLinkFixed(module,bss);
-    return module->entry;
+    return FZGX_MODULE_ENTRY(uptr, module, FZGX_MODULE_PROLOG, module->entry);
 }
 }
 
