@@ -117,17 +117,23 @@ extern u32 lbl_1_bss_6D774;
 // lbl_1_data_4: .data size 0x4, 3 refs from screen_effect.c
 extern f32 lbl_1_data_4;
 
-// lbl_1_bss_6D778: .bss size 0x30, 3 refs from screen_effect.c
+// lbl_1_bss_6D778: .bss size 0x30, 0 refs from screen_effect.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6D778_At0
+#define FZGX_TYPEDEF_Obj_1_bss_6D778_At0
 typedef struct {
     u8 pad_0[0x18];
     u16 unk_18;  // 2 loads, 0 stores
     u8 pad_1A[0xA];
-    u32 unk_24;  // 2 loads, 0 stores
+    uptr unk_24;  // 2 loads, 0 stores
 } Obj_1_bss_6D778_At0;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6D778
+#define FZGX_TYPEDEF_Obj_1_bss_6D778
 typedef struct {
     Obj_1_bss_6D778_At0 *unk_0;  // 4 loads, 2 stores
     u8 pad_4[0x2C];
 } Obj_1_bss_6D778;
+#endif
 extern Obj_1_bss_6D778 lbl_1_bss_6D778;
 
 // lbl_1_bss_6C8D8: .bss size 0x4, 3 refs from screen_effect.c

@@ -147,14 +147,14 @@ extern u8 lbl_3_data_4B84[0x14];
 // lbl_3_bss_A2454: .bss size 0x4, 3 refs from toolkit.c
 extern u32 lbl_3_bss_A2454;
 
-// lbl_3_bss_2C7C0: .bss size 0x41100, 3 refs from toolkit.c
+// lbl_3_bss_2C7C0: .bss size 0x41100, 0 refs from toolkit.c
 #ifndef FZGX_TYPEDEF_Obj_3_bss_2C7C0_At0
 #define FZGX_TYPEDEF_Obj_3_bss_2C7C0_At0
 typedef struct {
     u8 pad_0[0x390];
     u32 unk_390;  // 2 loads, 2 stores
     u8 pad_394[0xC];
-    u32 unk_3A0;  // 0 loads, 2 stores
+    uptr unk_3A0;  // 0 loads, 2 stores
     u32 unk_3A4;  // 2 loads, 0 stores
 } Obj_3_bss_2C7C0_At0;
 #endif

@@ -7,5 +7,21 @@
  },
  "lbl_8_data_7E50": {
   "type": "u8[]"
+ },
+ "lbl_8_data_9270": {
+  "fields": {
+   "4": "uptr",
+   "C": "uptr",
+   "14": "uptr",
+   "1C": "uptr"
+  }
+ },
+ "lbl_8_data_95B8": {
+  "fields": {
+   "4": "uptr",
+   "C": "uptr",
+   "14": "uptr",
+   "1C": "uptr"
+  }
  }
 }

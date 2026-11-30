@@ -185,5 +185,153 @@
  },
  "lbl_1_bss_8ED88": {
   "type": "uptr"
+ },
+ "lbl_1_bss_38454": {
+  "target_fields": {
+   "8": "uptr"
+  }
+ },
+ "lbl_1_bss_38458": {
+  "target_fields": {
+   "8": "uptr"
+  }
+ },
+ "lbl_1_bss_38460": {
+  "at_8_fields": {
+   "8": "uptr"
+  }
+ },
+ "lbl_1_bss_3BE0": {
+  "target_fields": {
+   "54": "uptr",
+   "68": "uptr",
+   "C": "uptr",
+   "A8": "uptr",
+   "90": "uptr",
+   "A0": "uptr",
+   "98": "uptr",
+   "B0": "uptr",
+   "B8": "uptr",
+   "1C": "uptr",
+   "84": "uptr",
+   "80": "uptr"
+  }
+ },
+ "lbl_1_bss_3BE4": {
+  "fields": {
+   "0": "uptr"
+  }
+ },
+ "lbl_1_bss_6D778": {
+  "at_0_fields": {
+   "24": "uptr"
+  }
+ },
+ "lbl_1_bss_6D82C": {
+  "fields": {
+   "0": "uptr"
+  }
+ },
+ "lbl_1_bss_6EAD0": {
+  "at_0_fields": {
+   "0": "uptr",
+   "4": "uptr"
+  }
+ },
+ "lbl_1_bss_716C8": {
+  "at_24_fields": {
+   "8C": "uptr"
+  }
+ },
+ "lbl_1_bss_7ACD8": {
+  "target_fields": {
+   "60": "uptr"
+  }
+ },
+ "lbl_1_bss_7AE88": {
+  "fields": {
+   "0": "uptr",
+   "8": "uptr",
+   "18": "uptr",
+   "20": "uptr",
+   "28": "uptr"
+  }
+ },
+ "lbl_1_bss_84": {
+  "fields": {
+   "14": "uptr"
+  }
+ },
+ "lbl_1_bss_85250": {
+  "at_10_fields": {
+   "8": "uptr"
+  },
+  "fields": {
+   "C": "uptr"
+  }
+ },
+ "lbl_1_bss_85280": {
+  "fields": {
+   "4": "uptr",
+   "0": "uptr"
+  }
+ },
+ "lbl_1_bss_854B8": {
+  "at_4_fields": {
+   "34": "uptr",
+   "8": "uptr"
+  }
+ },
+ "lbl_1_bss_8B56C": {
+  "fields": {
+   "0": "uptr"
+  }
+ },
+ "lbl_1_bss_8E384": {
+  "fields": {
+   "0": "uptr"
+  }
+ },
+ "lbl_1_bss_8F428": {
+  "fields": {
+   "4": "uptr"
+  }
+ },
+ "lbl_1_bss_8F8D0": {
+  "fields": {
+   "0": "uptr"
+  }
+ },
+ "lbl_1_data_2A7E0": {
+  "at_3C_fields": {
+   "C": "uptr",
+   "4": "uptr",
+   "170": "uptr",
+   "1C58": "uptr",
+   "1C5C": "uptr",
+   "18AC": "uptr",
+   "BD8": "uptr"
+  },
+  "fields": {
+   "38": "uptr",
+   "78": "uptr",
+   "7C": "uptr",
+   "80": "uptr",
+   "34": "uptr",
+   "2C": "uptr"
+  }
+ },
+ "lbl_1_data_2CDC": {
+  "fields": {
+   "C": "uptr"
+  }
+ },
+ "lbl_1_data_33F0C": {
+  "fields": {
+   "0": "uptr",
+   "4": "uptr",
+   "8": "uptr",
+   "C": "uptr"
+  }
  }
 }

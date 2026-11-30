@@ -41,10 +41,13 @@ typedef struct {
 extern Obj_1_data_1E5C0 lbl_1_data_1E5C0;
 
 // lbl_1_bss_8E384: .bss size 0x44, 2 refs from custom_memcard.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_8E384
+#define FZGX_TYPEDEF_Obj_1_bss_8E384
 typedef struct {
-    u32 unk_0;  // 2 loads, 2 stores
+    uptr unk_0;  // 2 loads, 2 stores
     u8 pad_4[0x40];
 } Obj_1_bss_8E384;
+#endif
 extern Obj_1_bss_8E384 lbl_1_bss_8E384;
 
 // lbl_1_bss_962: .bss size 0x2, 2 refs from custom_memcard.c

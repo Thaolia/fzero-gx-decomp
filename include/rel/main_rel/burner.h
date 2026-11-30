@@ -54,7 +54,7 @@ extern u32 lbl_1_bss_384B8;
 // lbl_1_data_27E08: .data size 0x9, 2 refs from burner.c (own data block)
 extern u8 lbl_1_data_27E08[0x9];
 
-// lbl_1_bss_84: .bss size 0x18, 2 refs from burner.c
+// lbl_1_bss_84: .bss size 0x18, 0 refs from burner.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_84_At0
 #define FZGX_TYPEDEF_Obj_1_bss_84_At0
 typedef struct {
@@ -69,7 +69,7 @@ typedef struct {
     u32 unk_8;  // 1 loads, 0 stores
     u32 unk_C;  // 1 loads, 0 stores
     u32 unk_10;  // 2 loads, 0 stores
-    u32 unk_14;  // 2 loads, 2 stores
+    uptr unk_14;  // 2 loads, 2 stores
 } Obj_1_bss_84;
 #endif
 extern Obj_1_bss_84 lbl_1_bss_84;

@@ -42,11 +42,14 @@ extern u32 lbl_1_data_40600;
 extern u8 lbl_1_data_4076C[0x28];
 
 // lbl_1_bss_8B56C: .bss size 0x60, 3 refs from archive.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_8B56C
+#define FZGX_TYPEDEF_Obj_1_bss_8B56C
 typedef struct {
-    u32 unk_0;  // 6 loads, 3 stores
+    uptr unk_0;  // 6 loads, 3 stores
     u32 unk_4;  // 2 loads, 4 stores
     u8 pad_8[0x58];
 } Obj_1_bss_8B56C;
+#endif
 extern Obj_1_bss_8B56C lbl_1_bss_8B56C;
 
 // lbl_1_data_40D50: .data size 0x20, 2 refs from archive.c (own data block)

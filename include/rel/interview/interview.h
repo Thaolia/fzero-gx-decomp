@@ -8,6 +8,8 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_17_bss_D8: .bss size 0x74, 15 refs from interview.c
+#ifndef FZGX_TYPEDEF_Obj_17_bss_D8_At0
+#define FZGX_TYPEDEF_Obj_17_bss_D8_At0
 typedef struct {
     u8 pad_0[0x18];
     u32 unk_18;  // 2 loads, 2 stores
@@ -18,12 +20,18 @@ typedef struct {
     f32 unk_AC;  // 0 loads, 5 stores
     f32 unk_B0;  // 0 loads, 5 stores
 } Obj_17_bss_D8_At0;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_17_bss_D8_At8
+#define FZGX_TYPEDEF_Obj_17_bss_D8_At8
 typedef struct {
     u8 pad_0[0xA8];
     f32 unk_A8;  // 0 loads, 8 stores
     f32 unk_AC;  // 0 loads, 8 stores
     f32 unk_B0;  // 0 loads, 8 stores
 } Obj_17_bss_D8_At8;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_17_bss_D8_AtC
+#define FZGX_TYPEDEF_Obj_17_bss_D8_AtC
 typedef struct {
     u8 pad_0[0xC];
     s16 unk_C;  // 1 loads, 0 stores
@@ -32,13 +40,17 @@ typedef struct {
     f32 unk_AC;  // 0 loads, 5 stores
     f32 unk_B0;  // 0 loads, 5 stores
 } Obj_17_bss_D8_AtC;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_17_bss_D8
+#define FZGX_TYPEDEF_Obj_17_bss_D8
 typedef struct {
     Obj_17_bss_D8_At0 *unk_0;  // 24 loads, 1 stores
-    u32 unk_4;  // 2 loads, 0 stores
+    uptr unk_4;  // 2 loads, 0 stores
     Obj_17_bss_D8_At8 *unk_8;  // 10 loads, 0 stores
     Obj_17_bss_D8_AtC *unk_C;  // 5 loads, 0 stores
     u8 pad_10[0x64];
 } Obj_17_bss_D8;
+#endif
 extern Obj_17_bss_D8 lbl_17_bss_D8;
 
 // lbl_17_data_63E50: .data size 0x250, 7 refs from interview.c (own data block)

@@ -7,5 +7,21 @@
  },
  "lbl_3_bss_A2454": {
   "type": "uptr"
+ },
+ "lbl_3_bss_2C7C0": {
+  "at_0_fields": {
+   "3A0": "uptr"
+  }
+ },
+ "lbl_3_bss_7EBA4": {
+  "target_fields": {
+   "3A4": "uptr"
+  }
+ },
+ "lbl_3_bss_A23EC": {
+  "fields": {
+   "4": "uptr",
+   "8": "uptr"
+  }
  }
 }

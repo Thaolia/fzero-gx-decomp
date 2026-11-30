@@ -10,28 +10,36 @@
 // lbl_1_bss_85290: .bss size 0x4, 4 refs from bg_common.c
 extern f32 lbl_1_bss_85290;
 
-// lbl_1_bss_85280: .bss size 0x8, 3 refs from bg_common.c
+// lbl_1_bss_85280: .bss size 0x8, 5 refs from bg_common.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_85280
 #define FZGX_TYPEDEF_Obj_1_bss_85280
 typedef struct {
-    u32 unk_0;  // 3 loads, 2 stores
-    u32 unk_4;  // 5 loads, 2 stores
+    uptr unk_0;  // 3 loads, 2 stores
+    uptr unk_4;  // 5 loads, 2 stores
 } Obj_1_bss_85280;
 #endif
 extern Obj_1_bss_85280 lbl_1_bss_85280;
 
 // lbl_1_bss_854B8: .bss size 0x1A08, 3 refs from bg_common.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_854B8_At4
+#define FZGX_TYPEDEF_Obj_1_bss_854B8_At4
 typedef struct {
     u8 pad_0[0x8];
-    u32 unk_8;  // 1 loads, 0 stores
+    uptr unk_8;  // 1 loads, 0 stores
     u8 pad_C[0x28];
-    u32 unk_34;  // 4 loads, 0 stores
+    uptr unk_34;  // 4 loads, 0 stores
 } Obj_1_bss_854B8_At4;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_1_bss_854B8_At8
+#define FZGX_TYPEDEF_Obj_1_bss_854B8_At8
 typedef struct {
     u32 unk_0;  // 2 loads, 1 stores
     u8 pad_4[0x14];
     u16 unk_18;  // 0 loads, 3 stores
 } Obj_1_bss_854B8_At8;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_1_bss_854B8
+#define FZGX_TYPEDEF_Obj_1_bss_854B8
 typedef struct {
     u32 unk_0;  // 1 loads, 2 stores
     Obj_1_bss_854B8_At4 *unk_4;  // 2 loads, 2 stores
@@ -39,6 +47,7 @@ typedef struct {
     s16 unk_C;  // 1 loads, 1 stores
     u8 pad_E[0x19FA];
 } Obj_1_bss_854B8;
+#endif
 extern Obj_1_bss_854B8 lbl_1_bss_854B8;
 
 // lbl_1_bss_86EC0: .bss size 0x4, 3 refs from bg_common.c

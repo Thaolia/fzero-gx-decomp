@@ -8,11 +8,13 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_3_bss_A23EC: .bss size 0x1C, 9 refs from editor.c
+#ifndef FZGX_TYPEDEF_Obj_3_bss_A23EC
+#define FZGX_TYPEDEF_Obj_3_bss_A23EC
 typedef struct {
     u8 unk_0;  // 13 loads, 2 stores
     u8 pad_1[0x3];
-    u32 unk_4;  // 2 loads, 1 stores
-    u32 unk_8;  // 2 loads, 1 stores
+    uptr unk_4;  // 2 loads, 1 stores
+    uptr unk_8;  // 2 loads, 1 stores
     u32 unk_C;  // 7 loads, 6 stores
     u8 unk_10;  // 3 loads, 6 stores
     u8 unk_11;  // 10 loads, 3 stores
@@ -24,6 +26,7 @@ typedef struct {
     u8 unk_18;  // 1 loads, 0 stores
     u8 pad_19[0x3];
 } Obj_3_bss_A23EC;
+#endif
 extern Obj_3_bss_A23EC lbl_3_bss_A23EC;
 
 // lbl_3_bss_A2410: .bss size 0x28, 6 refs from editor.c

@@ -20,13 +20,16 @@ extern u8 lbl_1_data_2CD20[0xA];
 // lbl_1_bss_6EA96: .bss size 0x2, 2 refs from ptclput.c
 extern u16 lbl_1_bss_6EA96;
 
-// lbl_1_data_33F0C: .data size 0x10, 1 refs from ptclput.c (own data block)
+// lbl_1_data_33F0C: .data size 0x10, 0 refs from ptclput.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_1_data_33F0C
+#define FZGX_TYPEDEF_Obj_1_data_33F0C
 typedef struct {
-    u32 unk_0;  // 2 loads, 0 stores
-    u32 unk_4;  // 1 loads, 0 stores
-    u32 unk_8;  // 1 loads, 0 stores
-    u32 unk_C;  // 2 loads, 0 stores
+    uptr unk_0;  // 2 loads, 0 stores
+    uptr unk_4;  // 1 loads, 0 stores
+    uptr unk_8;  // 1 loads, 0 stores
+    uptr unk_C;  // 2 loads, 0 stores
 } Obj_1_data_33F0C;
+#endif
 extern Obj_1_data_33F0C lbl_1_data_33F0C;
 
 #endif  // REL_MAIN_REL_PTCLPUT_H

@@ -71,9 +71,11 @@ typedef struct {
 extern Obj_1_bss_8F878 lbl_1_bss_8F878;
 
 // lbl_1_bss_8F428: .bss size 0x140, 7 refs from ranking.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_8F428
+#define FZGX_TYPEDEF_Obj_1_bss_8F428
 typedef struct {
     u32 unk_0;  // 0 loads, 2 stores
-    u32 unk_4;  // 3 loads, 4 stores
+    uptr unk_4;  // 3 loads, 4 stores
     u32 unk_8;  // 0 loads, 3 stores
     u32 unk_C;  // 0 loads, 3 stores
     u32 unk_10;  // 0 loads, 3 stores
@@ -91,6 +93,7 @@ typedef struct {
     u8 unk_4C;  // 1 loads, 0 stores
     u8 pad_4D[0xF3];
 } Obj_1_bss_8F428;
+#endif
 extern Obj_1_bss_8F428 lbl_1_bss_8F428;
 
 // lbl_1_data_4C810: .data size 0xF0 (4 x 0x3C), 5 refs from ranking.c (own data block)

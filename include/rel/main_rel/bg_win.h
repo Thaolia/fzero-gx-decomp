@@ -77,11 +77,14 @@ typedef struct {
 } BgWinStringTable;
 
 // lbl_1_bss_8F8D0: .bss size 0x10, 2 refs from bg_win.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_8F8D0
+#define FZGX_TYPEDEF_Obj_1_bss_8F8D0
 typedef struct {
-    u32 unk_0;  // 3 loads, 1 stores
+    uptr unk_0;  // 3 loads, 1 stores
     u32 unk_4;  // 1 loads, 0 stores
     u8 pad_8[0x8];
 } Obj_1_bss_8F8D0;
+#endif
 extern Obj_1_bss_8F8D0 lbl_1_bss_8F8D0;
 
 // lbl_1_bss_26B1E: .bss size 0x2E, 2 refs from bg_win.c

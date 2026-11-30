@@ -8,6 +8,8 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_data_2CDC: .data size 0x10, 9 refs from alloc.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_1_data_2CDC
+#define FZGX_TYPEDEF_Obj_1_data_2CDC
 typedef struct {
     u8 unk_0;  // 1 loads, 1 stores
     u8 unk_1;  // 1 loads, 1 stores
@@ -16,8 +18,9 @@ typedef struct {
     u16 unk_4;  // 2 loads, 5 stores
     s16 unk_6;  // 2 loads, 1 stores
     u32 unk_8;  // 0 loads, 3 stores
-    u32 unk_C;  // 1 loads, 1 stores
+    uptr unk_C;  // 1 loads, 1 stores
 } Obj_1_data_2CDC;
+#endif
 extern Obj_1_data_2CDC lbl_1_data_2CDC;
 
 // lbl_1_data_2CD8: .data size 0x4, 4 refs from alloc.c (own data block)

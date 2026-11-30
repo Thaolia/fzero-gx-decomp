@@ -12,7 +12,7 @@
 #define FZGX_TYPEDEF_Obj_1_bss_85250_At10
 typedef struct {
     u8 pad_0[0x8];
-    u32 unk_8;  // 6 loads, 0 stores
+    uptr unk_8;  // 6 loads, 0 stores
 } Obj_1_bss_85250_At10;
 #endif
 #ifndef FZGX_TYPEDEF_Obj_1_bss_85250_At18
@@ -59,7 +59,7 @@ typedef struct {
     u32 unk_0;  // 2 loads, 1 stores
     u32 unk_4;  // 7 loads, 2 stores
     u32 unk_8;  // 3 loads, 1 stores
-    u32 unk_C;  // 2 loads, 3 stores
+    uptr unk_C;  // 2 loads, 3 stores
     Obj_1_bss_85250_At10 *unk_10;  // 7 loads, 3 stores
     u32 unk_14;  // 4 loads, 3 stores
     Obj_1_bss_85250_At18 *unk_18;  // 35 loads, 3 stores

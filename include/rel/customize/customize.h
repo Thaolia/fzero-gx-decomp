@@ -34,15 +34,18 @@ extern Obj_3_bss_7EDA0 lbl_3_bss_7EDA0;
 extern u32 lbl_3_data_1A10;
 
 // lbl_3_bss_7EBA4: .bss size 0x4, 3 refs from customize.c
+#ifndef FZGX_TYPEDEF_Obj_3_bss_7EBA4_Target
+#define FZGX_TYPEDEF_Obj_3_bss_7EBA4_Target
 typedef struct {
     u8 pad_0[0x390];
     u32 unk_390;  // 0 loads, 2 stores
     u8 pad_394[0xC];
     u32 unk_3A0;  // 1 loads, 2 stores
-    u32 unk_3A4;  // 1 loads, 2 stores
+    uptr unk_3A4;  // 1 loads, 2 stores
     u8 pad_3A8[0x12];
     u16 unk_3BA;  // 0 loads, 2 stores
 } Obj_3_bss_7EBA4_Target;
+#endif
 extern Obj_3_bss_7EBA4_Target *lbl_3_bss_7EBA4;
 
 // lbl_3_data_11DC: .data size 0x54, 3 refs from customize.c (own data block)

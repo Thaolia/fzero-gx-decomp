@@ -89,17 +89,20 @@ extern u8 lbl_8_data_99BC[0x18];
 extern u8 lbl_8_data_96AC[0x18];
 
 // lbl_8_data_95B8: .data size 0xB0, 1 refs from operation.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_8_data_95B8
+#define FZGX_TYPEDEF_Obj_8_data_95B8
 typedef struct {
     u32 unk_0;  // 2 loads, 0 stores
-    u32 unk_4;  // 2 loads, 0 stores
+    uptr unk_4;  // 2 loads, 0 stores
     u32 unk_8;  // 2 loads, 0 stores
-    u32 unk_C;  // 2 loads, 0 stores
+    uptr unk_C;  // 2 loads, 0 stores
     u32 unk_10;  // 2 loads, 0 stores
-    u32 unk_14;  // 2 loads, 0 stores
+    uptr unk_14;  // 2 loads, 0 stores
     u32 unk_18;  // 1 loads, 0 stores
-    u32 unk_1C;  // 1 loads, 0 stores
+    uptr unk_1C;  // 1 loads, 0 stores
     u8 pad_20[0x90];
 } Obj_8_data_95B8;
+#endif
 extern Obj_8_data_95B8 lbl_8_data_95B8;
 
 // lbl_8_data_9E04: .data size 0x18, 1 refs from operation.c (own data block)
@@ -118,17 +121,20 @@ extern u8 lbl_8_data_990C[0x18];
 extern u8 lbl_8_data_9778[0x18];
 
 // lbl_8_data_9270: .data size 0x28, 1 refs from operation.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_8_data_9270
+#define FZGX_TYPEDEF_Obj_8_data_9270
 typedef struct {
     u32 unk_0;  // 2 loads, 0 stores
-    u32 unk_4;  // 2 loads, 0 stores
+    uptr unk_4;  // 2 loads, 0 stores
     u32 unk_8;  // 2 loads, 0 stores
-    u32 unk_C;  // 2 loads, 0 stores
+    uptr unk_C;  // 2 loads, 0 stores
     u32 unk_10;  // 2 loads, 0 stores
-    u32 unk_14;  // 2 loads, 0 stores
+    uptr unk_14;  // 2 loads, 0 stores
     u32 unk_18;  // 1 loads, 0 stores
-    u32 unk_1C;  // 1 loads, 0 stores
+    uptr unk_1C;  // 1 loads, 0 stores
     u8 pad_20[0x8];
 } Obj_8_data_9270;
+#endif
 extern Obj_8_data_9270 lbl_8_data_9270;
 
 #endif  // REL_TITLE_OPERATION_H
