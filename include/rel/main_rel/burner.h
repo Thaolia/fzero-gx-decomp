@@ -28,8 +28,8 @@ typedef struct {
 } Obj_1_data_27DE0;
 extern Obj_1_data_27DE0 lbl_1_data_27DE0;
 
-// lbl_1_bss_384B4: .bss size 0x4, 4 refs from burner.c
-extern u32 lbl_1_bss_384B4;
+// lbl_1_bss_384B4: .bss size 0x4, 0 refs from burner.c
+extern uptr lbl_1_bss_384B4;
 
 // lbl_1_data_2B0D4: .data size 0x70, 4 refs from burner.c (own data block)
 #ifndef FZGX_TYPEDEF_Obj_1_data_2B0D4

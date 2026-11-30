@@ -523,7 +523,7 @@ extern void fn_1_F0508(void);
 extern void fn_1_F1D8C(s32 index);
 extern void fn_1_F1A24(void);
 extern uptr lbl_1_bss_6D82C;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(u32 arg0, uptr arg1, const char *arg2, int arg3);
 extern void fn_1_14DBCC(void *);
 extern void fn_1_12A734(s32 idx);
 extern void fn_1_7F934(void *arg0);
@@ -3337,7 +3337,7 @@ static void fn_1_EC910_fzgx_bss_layout(void) {
 
 #define FREE_BUF(arr, line)                                         \
     if (arr[i] != NULL) {                                           \
-        fn_1_46B4(lbl_801A6410[0], (u32)arr[i], ghostFile, line);           \
+        fn_1_46B4(lbl_801A6410[0], (uptr)arr[i], ghostFile, line);          \
         arr[i] = NULL;                                              \
     }
 

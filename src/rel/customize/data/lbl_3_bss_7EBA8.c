@@ -2,7 +2,7 @@
 #include "types.h"
 #include "rel/customize/customize.h"
 
-extern u32 lbl_3_bss_7EBA8;
+extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_bss_7EBAC[2];
 
 
@@ -11,4 +11,4 @@ __declspec(section ".data") u8 lbl_3_bss_7EBAC[2] __attribute__((aligned(4)));
 
 
 
-__declspec(section ".data") u32 lbl_3_bss_7EBA8 __attribute__((aligned(8)));
+__declspec(section ".data") uptr lbl_3_bss_7EBA8 __attribute__((aligned(8)));

@@ -59,6 +59,6 @@ typedef struct {
 extern Obj_3_data_0 lbl_3_data_0;
 
 // lbl_3_bss_20850: .bss size 0x4, referenced by 22 functions, shape {'object': 29}
-extern u32 lbl_3_bss_20850;
+extern uptr lbl_3_bss_20850;
 
 #endif  // REL_CUSTOMIZE_GLOBALS_H

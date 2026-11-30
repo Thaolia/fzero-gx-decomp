@@ -3,7 +3,7 @@
 #include "rel/customize/toolkit.h"
 #include "rel/customize/globals.h"
 
-extern u32 lbl_3_bss_20850;
+extern uptr lbl_3_bss_20850;
 extern Obj_3_bss_20854 lbl_3_bss_20854;
 
 
@@ -12,4 +12,4 @@ __declspec(section ".data") Obj_3_bss_20854 lbl_3_bss_20854 __attribute__((align
 
 
 
-__declspec(section ".data") u32 lbl_3_bss_20850 __attribute__((aligned(16)));
+__declspec(section ".data") uptr lbl_3_bss_20850 __attribute__((aligned(16)));

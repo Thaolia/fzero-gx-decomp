@@ -76,8 +76,8 @@ extern u8 lbl_1_data_1A2B4[0xB0];
 // lbl_1_bss_3820C: .bss size 0x1, 4 refs from game.c
 extern u8 lbl_1_bss_3820C;
 
-// lbl_1_bss_38450: .bss size 0x4, 3 refs from game.c
-extern u32 lbl_1_bss_38450;
+// lbl_1_bss_38450: .bss size 0x4, 0 refs from game.c
+extern uptr lbl_1_bss_38450;
 
 // lbl_1_bss_3C2A: .bss size 0x6, 3 refs from game.c
 extern s16 lbl_1_bss_3C2A;
@@ -164,8 +164,8 @@ extern u8 lbl_1_bss_8E51D;
 // lbl_1_bss_26B50: .bss size 0x4, 2 refs from game.c
 extern u32 lbl_1_bss_26B50;
 
-// lbl_1_bss_3845C: .bss size 0x4, 2 refs from game.c
-extern u32 lbl_1_bss_3845C;
+// lbl_1_bss_3845C: .bss size 0x4, 0 refs from game.c
+extern uptr lbl_1_bss_3845C;
 
 // lbl_1_bss_381F5: .bss size 0x1, 2 refs from game.c
 extern u8 lbl_1_bss_381F5;

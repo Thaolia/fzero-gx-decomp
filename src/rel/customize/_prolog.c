@@ -3346,7 +3346,7 @@ void fn_3_3AE8(s16 arg0, fn_3_3AE8_MenuEntry *arg1, s16 arg2) {
 /* fzgx:begin fn_3_3E58 noprologue */
 #include "types.h"
 
-extern u32 lbl_3_bss_20850;
+extern uptr lbl_3_bss_20850;
 extern struct fn_3_3E58_lbl_3_data_0 lbl_3_data_0;
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern uptr fn_1_435C(uptr);

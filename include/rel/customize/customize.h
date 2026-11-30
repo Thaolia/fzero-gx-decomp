@@ -52,7 +52,7 @@ extern Obj_3_bss_7EBA4_Target *lbl_3_bss_7EBA4;
 extern u8 lbl_3_data_11DC[0x54];
 
 // lbl_3_bss_7EBA8: .bss size 0x4, 3 refs from customize.c
-extern u32 lbl_3_bss_7EBA8;
+extern uptr lbl_3_bss_7EBA8;
 
 // lbl_3_bss_A1784: .bss size 0x14, 2 refs from customize.c
 typedef struct {
