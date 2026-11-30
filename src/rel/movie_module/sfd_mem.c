@@ -1,5 +1,5 @@
 #include "types.h"
-extern void fn_12_24A88(int arg0, int arg1);
+extern void fn_12_24A88(sptr arg0, int arg1);
 extern u32 fn_12_22254(u32, u32, u32, u32);
 extern s32 fn_12_224FC(u8 *arg0, int arg1, u32 *arg2);
 extern u32 fn_12_21D60(u32, u32, u32);
@@ -24,7 +24,7 @@ void fn_12_24D80(int arg0) {
 /* --- rel/movie_module/fn_12_24DA8.c --- */
 
 void fn_12_24DA8(void *arg0) {
-    fn_12_24A88( (int)(void *)(arg0), -16775935);
+    fn_12_24A88( (sptr)(void *)(arg0), -16775935);
 }
 /* fzgx:end fn_12_24DA8 */
 
@@ -45,12 +45,12 @@ void fn_12_24DD0(struct fn_12_24DD0_Arg0 *arg0, u32 arg1, u32 arg2) {
 /* --- rel/movie_module/fn_12_24E00.c --- */
 typedef struct MovieContext {
     u8 pad_0000[0x1ab4];
-    void *movie;
+    s32 movie;
 } MovieContext;
 
 
 void fn_12_24E00(MovieContext *context, void *argument) {
-    fn_12_224FC( (u8 *)(void *)(context), (int)(void *)(context->movie), (u32 *)(void *)(argument));
+    fn_12_224FC( (u8 *)(void *)(context), context->movie, (u32 *)(void *)(argument));
 }
 /* fzgx:end fn_12_24E00 */
 

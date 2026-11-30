@@ -3416,7 +3416,7 @@ void fn_1_BF600(s32 a, s32 b, s32 c, s32 d, u32 *source, f32 initial);
 void fn_1_BF700(s32 index, s32 cell, s32 mode, s32 x, s32 y, f32 scale_x, f32 scale_y, f32 z);
 void fn_1_BF9C4(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2);
-void fn_1_BFCF8(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 arg5, f32 arg6);
+void fn_1_BFCF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5, f32 arg6);
 void fn_1_BFE20(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 void fn_1_C00EC(u8 a, u8 b, s32 x, s32 y, f32 scale);
 void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 unused);
@@ -13794,7 +13794,7 @@ void fn_1_BC310(McMenu *menu) {
             if (ghost_a != NULL) {
                 fn_1_BF700(ghost_a->unk_0, 0, 1, 0x166, 0x14A, 1.2f, 1.2f, 0.0600000024f);
                 fn_1_BF9C4(ghost_a->unk_1, 0xFD, 0x15E, 0.75f, 0.0600000024f);
-                fn_1_BFCF8((void *)ghost_a->unk_2, (void *)ghost_a->unk_3, (void *)ghost_a->unk_4, 0x214, 0x176, 1.0f, 0.0600000024f);
+                fn_1_BFCF8(ghost_a->unk_2, ghost_a->unk_3, ghost_a->unk_4, 0x214, 0x176, 1.0f, 0.0600000024f);
                 if ((*(s16 *)&lbl_1_bss_960) == 2) {
                     fn_1_C0374(0x214, 0x160, 0.6f, ghost_a->unk_0, ghost_a->unk_6, ghost_a->unk_7, ghost_a->unk_8, ghost_a->unk_9, 0.0600000024f);
                 } else if (ghost_a->unk_0 >= 0x29 && ghost_a->unk_6 != 0) {
@@ -13807,7 +13807,7 @@ void fn_1_BC310(McMenu *menu) {
             if (ghost_b != NULL) {
                 fn_1_BF700(ghost_b->unk_0, 0, 1, 0x166, 0x14A, 1.2f, 1.2f, 0.0600000024f);
                 fn_1_BF9C4(ghost_b->unk_1, 0xFD, 0x15E, 0.75f, 0.0600000024f);
-                fn_1_BFCF8((void *)ghost_b->unk_24, (void *)ghost_b->unk_25, (void *)ghost_b->unk_26, 0x214, 0x176, 1.0f, 0.0600000024f);
+                fn_1_BFCF8(ghost_b->unk_24, ghost_b->unk_25, ghost_b->unk_26, 0x214, 0x176, 1.0f, 0.0600000024f);
                 if ((*(s16 *)&lbl_1_bss_960) == 2) {
                     fn_1_C0374(0x214, 0x160, 0.6f, ghost_b->unk_0, ghost_b->unk_4, ghost_b->unk_5, ghost_b->unk_6, ghost_b->unk_7, 0.0600000024f);
                 } else if (ghost_b->unk_0 >= 0x29 && ghost_b->unk_4 != 0) {
@@ -14360,7 +14360,7 @@ void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
 
 /* fzgx:begin fn_1_BFCF8 */
 /* VIEWS */
-void fn_1_BFCF8(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 arg5, f32 arg6) {
+void fn_1_BFCF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5, f32 arg6) {
     fn_1_49410();
 
     if (lbl_801A66B4 != 5) {

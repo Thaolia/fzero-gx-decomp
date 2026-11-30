@@ -34,7 +34,7 @@ extern s32 fn_8003D42C();
 
 u32 fn_8003B798(u32 arg0, u32 arg1);
 s32 fn_8003B8A8(struct ThpRoot *self, u8 index);
-s32 fn_8003B930(int value, struct ThpTable *data);
+s32 fn_8003B930(sptr value, struct ThpTable *data);
 
 void fn_8003B63C(u8 *self, u8 idx, s16 *out) {
     u8 *tab;
@@ -75,7 +75,7 @@ void fn_8003B63C(u8 *self, u8 idx, s16 *out) {
     }
     i = 1;
     while (i < 64) {
-        r = fn_8003B930((int)self, d);
+        r = fn_8003B930((sptr)self, d);
         m = r & 0xF;
         t = r >> 4;
         if (m != 0) {
@@ -142,7 +142,7 @@ s32 fn_8003B8A8(struct ThpRoot *self, u8 index) {
     return ((u8 *)(value + table->unk_5c[i]))[table->unk_10];
 }
 
-s32 fn_8003B930(int value, struct ThpTable *data) {
+s32 fn_8003B930(sptr value, struct ThpTable *data) {
     u8 *cursor;
     int result;
     int index;

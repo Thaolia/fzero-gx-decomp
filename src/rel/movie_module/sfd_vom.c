@@ -19,7 +19,7 @@ typedef struct fn_12_2FC98_MovieModule {
 extern void fn_12_21D70(struct fn_12_2FB5C_MovieModule *, void *, void *);
 extern int fn_12_21DD4(void *module, int index, int value);
 extern int fn_12_2DEF0(void *, Sig_fn_12_2DEF0_MovieEntry *);
-extern void fn_12_24A88(int, int);
+extern void fn_12_24A88(sptr, int);
 extern u32 fn_12_2D73C(u8 *base, int index);
 extern int fn_12_2F1D0(fn_12_2FC98_MovieModule *, int);
 extern int fn_12_21D30(fn_12_2FC98_MovieModule *, int);
@@ -81,7 +81,7 @@ void fn_12_2FC18(int arg0) {
 /* --- rel/movie_module/fn_12_2FC40.c --- */
 
 void fn_12_2FC40(void* arg0) {
-    fn_12_24A88( (int)(void*)(arg0), 0xff000701);
+    fn_12_24A88( (sptr)(void*)(arg0), 0xff000701);
 }
 /* fzgx:end fn_12_2FC40 */
 

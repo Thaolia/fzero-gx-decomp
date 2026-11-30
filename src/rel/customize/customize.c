@@ -1121,7 +1121,7 @@ typedef struct lbl_3_bss_F0_t {
 void fn_3_BA74(void)
 {
     s32 tmp_cse1;
-    u32 *buf;
+    uptr *buf;
     u8 *base;
     u8 idx;
     CtxSlot *ctx;
@@ -1169,9 +1169,9 @@ extern void fn_1_7F3AC(void *);
 extern void fn_1_46B4(u32, u32, u8 *, s32);
 
 void fn_3_BC60(void) {
-    u32 *value;
+    uptr *value;
 
-    value = (u32 *)&lbl_3_bss_7EBA4;
+    value = (uptr *)&lbl_3_bss_7EBA4;
     if (*value != 0) {
         fn_1_7F3AC((void *)*value);
     }

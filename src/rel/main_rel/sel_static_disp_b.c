@@ -1364,7 +1364,7 @@ extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
 extern void fn_1_14FD7C(u32 *arg0, u32 arg1);
 extern void *fn_1_14FDAC(void *arg0, void *arg1, s16 arg2, void *arg3);
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
-extern char *fn_1_14FEAC(void *,void *,void *,char *,void *);
+extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 extern void fn_1_150654(void);
 extern void fn_1_150C8C(fn_1_150C8C_Object *obj);
 extern void fn_1_150D3C(Obj_1_data_2A7E0_At3C *arg0, u32 arg1);
@@ -1980,7 +1980,7 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
   fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+812));
   if(v2) {
    t19=fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+812));
-   if(t19) fn_1_4A0D8(fn_1_14FEAC((void *)t19[0x81A4],(void *)t19[0x81AC],(void *)t19[0x81B4],loc_48,0));
+   if(t19) fn_1_4A0D8(fn_1_14FEAC(t19[0x81A4],t19[0x81AC],t19[0x81B4],loc_48,0));
   }
  } else fn_1_4A0D8(fn_1_7F49C(v5,0,loc_68));
  if(v2) {
@@ -3714,7 +3714,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
     } else if (entry->unk_35 < 41) {
         fn_1_4A0D8(((char *)fn_1_7F49C(entry->unk_35, 0, (void *)buf)));
     } else if (IS_VALID_CHAR(entry->unk_37) && IS_VALID_CHAR(entry->unk_38) && IS_VALID_CHAR(entry->unk_39)) {
-        fn_1_4A0D8(fn_1_14FEAC((void *)entry->unk_37, (void *)entry->unk_38, (void *)entry->unk_39, buf, 0));
+        fn_1_4A0D8(fn_1_14FEAC(entry->unk_37, entry->unk_38, entry->unk_39, buf, 0));
     }
 }
 #undef lbl_801A66A4

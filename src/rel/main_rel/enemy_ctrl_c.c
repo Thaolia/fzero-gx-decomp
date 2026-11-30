@@ -1037,7 +1037,7 @@ extern int fn_1_45730(void *arg0, LoadResult *result);
 extern void fn_1_45850(void *);
 extern void fn_1_458A0(void *, void *, void *, u32);
 extern u32 fn_1_45B2C(void *);
-extern s32 fn_1_45D0();
+extern sptr fn_1_45D0();
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern s32 fn_1_485A8(s32 index);

@@ -1195,7 +1195,7 @@ struct fn_1_FFE7C_lbl_801A6D00 {
     uptr unk_0;
 };
 #define lbl_801A6D00 (*(struct fn_1_FFE7C_lbl_801A6D00 *)&lbl_801A6D00)
-#define lbl_801A66CC (*(u32 *)&lbl_801A66CC)
+#define lbl_801A66CC (*(uptr *)&lbl_801A66CC)
 /* Shared constant-pool zero and its alignment word. */
 
 #pragma force_active on

@@ -264,7 +264,7 @@ typedef struct {
 /* fn_1_108A90 */
 typedef struct {
     u8 pad_0[0x150];
-    u32 *unk_150;
+    uptr *unk_150;
 } fn_1_108A90_Mgr;
 
 /* fn_1_108A90 */
@@ -11039,7 +11039,7 @@ void fn_1_1177C4(Rope_1177C4 *rope) {
     RopeNode_1137E4 *p;
 
     if (rope != NULL) {
-        left = ((int)strstr(lbl_1_data_3FCAC[rope->kind], "PLISIA_HAIR_R_vtx")) == 0;
+        left = ((sptr)strstr(lbl_1_data_3FCAC[rope->kind], "PLISIA_HAIR_R_vtx")) == 0;
         fn_1_10846C((void *)rope);
         dst = rope->nodes;
         list = rope->owner->lists[rope->owner->sel];

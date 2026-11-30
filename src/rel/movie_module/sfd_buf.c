@@ -2064,7 +2064,7 @@ static inline void fn_12_22954_sfbuf_SetSupply(fn_12_22954_SfdBufferState *buffe
     fn_12_24950(&token);
 }
 
-static inline SJ_u0 *sfbuf_CreateStreamJoint(fn_12_22954_SfdBufferSupply *supply, unsigned int address, int buffer_size, int extra_size) { if (buffer_size <= 0) { return 0;
+static inline SJ_u0 *sfbuf_CreateStreamJoint(fn_12_22954_SfdBufferSupply *supply, uptr address, int buffer_size, int extra_size) { if (buffer_size <= 0) { return 0;
     }
     supply->fields.view_extra_size.extra_size = extra_size;
     supply->fields.view_field_14.field_14 = 0;
@@ -2072,7 +2072,7 @@ static inline SJ_u0 *sfbuf_CreateStreamJoint(fn_12_22954_SfdBufferSupply *supply
     return supply->fields.view_stream_joint.stream_joint;
 }
 
-static inline int sfbuf_InitRing(fn_12_22954_SfdBufferState *buffer, unsigned int *address, int size, int extra_size) { int active;
+static inline int sfbuf_InitRing(fn_12_22954_SfdBufferState *buffer, uptr *address, int size, int extra_size) { int active;
     int storage_mode;
     fn_12_22954_SfdBufferSupply supply;
     int result;
@@ -2100,7 +2100,7 @@ static inline int sfbuf_InitRing(fn_12_22954_SfdBufferState *buffer, unsigned in
     return 0;
 }
 
-static inline void sfbuf_InitVideo(SfdHandle_u0 *handle, fn_12_22954_SfdBufferState *buffer, unsigned int *address, int *size) { long index;
+static inline void sfbuf_InitVideo(SfdHandle_u0 *handle, fn_12_22954_SfdBufferState *buffer, uptr *address, int *size) { long index;
     int active;
     active = *size != 0;
     buffer->fields.view_storage_mode.storage_mode = 1;
@@ -2124,7 +2124,7 @@ static inline void sfbuf_InitVideo(SfdHandle_u0 *handle, fn_12_22954_SfdBufferSt
     }
 }
 
-static inline void sfbuf_InitAudio(fn_12_22954_SfdBufferState *buffer, unsigned int *address, int *size) {
+static inline void sfbuf_InitAudio(fn_12_22954_SfdBufferState *buffer, uptr *address, int *size) {
     int index;
     int active;
     active = *size != 0;
@@ -2151,15 +2151,15 @@ static inline void sfbuf_InitAudio(fn_12_22954_SfdBufferState *buffer, unsigned 
 }
 
 int fn_12_22954(SfdHandle_u0 *handle, fn_12_22954_SfdBufferState *buffers, fn_12_22954_SfdBufferCreateConfig *create) {
-    unsigned int addresses[9];
+    uptr addresses[9];
     int remainder;
     int result0;
     int result1;
     int result2;
     int index;
-    unsigned int *cursor;
-    unsigned int current;
-    current = (unsigned int)create->fields.view_memory.memory;
+    uptr *cursor;
+    uptr current;
+    current = (uptr)create->fields.view_memory.memory;
     cursor = addresses;
     for (index = 0; index < 7; index++) {
         *cursor++ = current;

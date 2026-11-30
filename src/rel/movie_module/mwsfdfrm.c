@@ -108,7 +108,7 @@ extern void MWSFSVM_Error(const char *format, ...);
 extern int fn_12_3A36C();
 extern u32 lbl_12_rodata_1118;
 extern char lbl_12_rodata_114C[50];
-extern int fn_12_3A7D8(void *);
+extern sptr fn_12_3A7D8(void *);
 extern u32 fn_12_2A508(u32 arg0);
 extern char lbl_12_rodata_1180[136];
 extern void fn_12_2B1E8(Sig_fn_12_2B25C_MovieModule *, struct fn_12_33C78_Movie *);
@@ -214,7 +214,7 @@ void fn_12_3391C(MovieState *self) {
     sptr field_78;
     s32 field_7C;
     s32 field_80;
-    int result;
+    sptr result;
 
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1180);
@@ -226,7 +226,7 @@ void fn_12_3391C(MovieState *self) {
     field_80 = self->field_80;
     result = fn_12_3A7D8(self);
     if (field_7C > field_80) {
-        fn_12_2B1E8( (Sig_fn_12_2B25C_MovieModule *)(int)(result), (struct fn_12_33C78_Movie *)(sptr)(field_78));
+        fn_12_2B1E8( (Sig_fn_12_2B25C_MovieModule *)(sptr)(result), (struct fn_12_33C78_Movie *)(sptr)(field_78));
         self->field_80 = self->field_80 + 1;
         self->field_7C = self->field_80;
     }

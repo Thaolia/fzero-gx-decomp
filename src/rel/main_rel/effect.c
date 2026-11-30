@@ -6598,7 +6598,7 @@ Triple pos;
 Fn183D28Vec3 rel;
 f32 z,y,x,t,f;
 f32 dx,dz,dy;
-void *car=(void *)I(0x38);
+void *car=(void *)*(sptr *)((u8 *)arg0+(0x38));
 if(H(0xb2)==1 && *(u16 *)((u8 *)car+0x214)!=0) {active=1; I(0x10)++;}
 fn_1_8636C(S(0x18),&matrix);
 fn_1_862D4(S(0x18),&pos);

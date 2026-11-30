@@ -88,7 +88,7 @@ typedef struct {
 typedef void (*EditorFunc)(EditObj *);
 
 extern EditObj *fn_3_14074(void);
-extern void *fn_1_45D0(void *, u32, char *, u32);
+extern void *fn_1_45D0(int, u32, char *, u32);
 extern void fn_80008BEC(void *, u32, u32);
 extern void fn_1_46B4(u32, u32, char *, int);
 extern u32 lbl_801A6410;
@@ -144,8 +144,8 @@ void fn_3_1552C(void) {
     lbl_3_bss_A23EC.unk_11 = 1;
     lbl_3_bss_A23EC.unk_16 = 0;
     lbl_3_bss_A23EC.unk_0 = 0;
-    lbl_3_bss_A23EC.unk_4 = (uptr)fn_1_45D0((void *)lbl_801A6410, 0x2000, "editor.c", 0x4A);
-    lbl_3_bss_A23EC.unk_8 = (uptr)fn_1_45D0((void *)lbl_801A6410, 0x2000, "editor.c", 0x4B);
+    lbl_3_bss_A23EC.unk_4 = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, "editor.c", 0x4A);
+    lbl_3_bss_A23EC.unk_8 = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, "editor.c", 0x4B);
     fn_80008BEC((void *)lbl_3_bss_A23EC.unk_4, 0, 0x2000);
     fn_80008BEC((void *)lbl_3_bss_A23EC.unk_8, 0, 0x2000);
     lbl_3_bss_A2408 = 0;

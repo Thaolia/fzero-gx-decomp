@@ -265,7 +265,7 @@ typedef struct Sig_fn_1_95120_Fn195120Owner Sig_fn_1_95120_Fn195120Owner;
 
 struct Sig_fn_1_95120_Fn195120Owner { u8 unk_00[8]; Sig_fn_1_95120_Fn195120Data *data; };
 
-struct fn_16_1A24_lbl_16_data_82B34 { u32 unk_0[8]; };
+struct fn_16_1A24_lbl_16_data_82B34 { uptr unk_0[8]; };
 
 struct fn_16_2054_lbl_16_data_82B54 {
     u32 unk_0[1];

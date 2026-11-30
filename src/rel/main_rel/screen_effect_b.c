@@ -933,7 +933,7 @@ void fn_1_78EBC(void) {
     u32 v3;
     u8 *v1;
     u32 v11;
-    u32 *v10;
+    uptr *v10;
     u8 *v18;
     Obj_1_data_2A7E0 *v2;
     uptr v14;
@@ -950,7 +950,7 @@ void fn_1_78EBC(void) {
                 if(v4==0) lbl_8006DCA4();
                 else lbl_8006DFE8(v3+44);
                 fn_80072558();
-                v10=*(u32 **)(v1+224);
+                v10=*(uptr **)(v1+224);
                 v11=0;
                 while(v11 < *(u32 *)(v1+220)) {
                     v14=fn_1_7A648((EffectManager *)*v10);

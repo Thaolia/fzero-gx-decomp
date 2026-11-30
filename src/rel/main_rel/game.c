@@ -4944,7 +4944,7 @@ extern void fn_1_43F4(void);
 extern u32 fn_1_44A4(void);
 extern u32 fn_1_451C(void);
 extern void fn_1_451E4(void);
-extern u32 fn_1_45D0(u32 heap, u32 size, char *file, s32 line);
+extern uptr fn_1_45D0(u32 heap, u32 size, char *file, s32 line);
 extern uptr fn_1_4630(u32 heap, u32 size, const char *file, s32 line);
 extern void fn_1_465D0(char *value, u32 flag);
 extern s32 fn_1_467F4(void);

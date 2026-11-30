@@ -3438,7 +3438,7 @@ extern void fn_1_43F4(void);
 extern int fn_1_45730(void *, Sig_fn_1_45730_LoadResult *);
 extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
 extern s32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void *fn_1_45D0(void *, s32, const char *, s32);
+extern void *fn_1_45D0(int, s32, const char *, s32);
 extern void *fn_1_4630(u32, u32, void *, u32);
 extern s32 fn_1_465D0(char *path, s32 arg1);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
@@ -5048,7 +5048,7 @@ static f32 depth_fade_far(f32 z, f64 absZ) {
 }
 
 /* VIEWS */
-#define lbl_801A6410 (*(void * *)&lbl_801A6410)
+#define lbl_801A6410 (*(int *)&lbl_801A6410)
 #define lbl_801A6D00 (*(void * *)&lbl_801A6D00)
 /* car_test.c: the machine test scene (main.rel, one translation unit) */
 
@@ -6108,7 +6108,7 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
         car->unk_3B0 = fn_80077BD4((void *)model);
         car->unk_3B4 = fn_1_80294_share(&car->unk_3B0);
         count = model->count;
-        list = fn_1_45D0((void *)lbl_801A6410, count * 4, (void *)lbl_1_data_1FFF0, 0x49B);
+        list = fn_1_45D0(lbl_801A6410, count * 4, (void *)lbl_1_data_1FFF0, 0x49B);
         for (m = 0; m < count; m++) {
             list[m] = model->entries[m].unk_0;
         }
@@ -6123,7 +6123,7 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
         fn_1_12A7C4(fmi, car, 0x320);
     }
     if (car->limit != 0 && car->parts == NULL) {
-        car->parts = fn_1_45D0((void *)lbl_801A6410, car->limit * 0x30, (void *)lbl_1_data_1FFF0, 0x4C0);
+        car->parts = fn_1_45D0(lbl_801A6410, car->limit * 0x30, (void *)lbl_1_data_1FFF0, 0x4C0);
     }
     fn_1_12AB38((void *)lbl_1_data_1FFF8);
     car->unk_390 |= 0x400000;
@@ -6998,13 +6998,13 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
     }
     if (lbl_1_bss_960 == 2 || lbl_1_bss_960 == 14) {
         if (lbl_1_bss_8B3A0.unk_0 == 1 || lbl_1_bss_8B3A0.unk_0 == 3 || lbl_1_bss_8B3A0.unk_0 == 2) {
-            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0((void *)lbl_801A6410, 0x10440, (void *)(data + 0xe18), 0x7e2), 1);
+            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 0x10440, (void *)(data + 0xe18), 0x7e2), 1);
         } else {
-            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0((void *)lbl_801A6410, 0x41100, (void *)(data + 0xe18), 0x7e7), 4);
+            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 0x41100, (void *)(data + 0xe18), 0x7e7), 4);
         }
         fn_1_FCF74();
     } else if (lbl_1_bss_960 == 12) {
-        fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0((void *)lbl_801A6410, 0x10440, (void *)(data + 0xe18), 0x7ee), 1);
+        fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 0x10440, (void *)(data + 0xe18), 0x7ee), 1);
         fn_1_FCF74();
     }
     {
@@ -7203,7 +7203,7 @@ CarBody *fn_1_83070(void *arg0, u32 unused, F83070Setup *items, u32 count)
         ((u8 *)lbl_1_bss_6D868)[i] = 0xFF;
     }
     size = count * 0x620;
-    lbl_1_bss_6D838 = fn_1_45D0((void *)lbl_801A6410, size, lbl_1_data_1FFF0, 0x8DC);
+    lbl_1_bss_6D838 = fn_1_45D0(lbl_801A6410, size, lbl_1_data_1FFF0, 0x8DC);
     fn_800793D4(lbl_1_bss_6D838, 0, size);
     lbl_1_bss_6D84B = lbl_1_bss_6D84A;
     car = lbl_1_bss_6D838;
@@ -7216,10 +7216,10 @@ CarBody *fn_1_83070(void *arg0, u32 unused, F83070Setup *items, u32 count)
     for (i = 0; i < count; i++, car++) {
         lbl_1_bss_6D8F4[car->index] = 0;
         for (j = 0; j < 4; j++) {
-            car->unk_488[j] = fn_1_45D0((void *)lbl_801A6410, 0xC0, lbl_1_data_1FFF0, 0x8EE);
+            car->unk_488[j] = fn_1_45D0(lbl_801A6410, 0xC0, lbl_1_data_1FFF0, 0x8EE);
         }
-        car->unk_498 = fn_1_45D0((void *)lbl_801A6410, 0x194, lbl_1_data_1FFF0, 0x8EF);
-        car->unk_49C = fn_1_45D0((void *)lbl_801A6410, 0x1FC, lbl_1_data_1FFF0, 0x8F0);
+        car->unk_498 = fn_1_45D0(lbl_801A6410, 0x194, lbl_1_data_1FFF0, 0x8EF);
+        car->unk_49C = fn_1_45D0(lbl_801A6410, 0x1FC, lbl_1_data_1FFF0, 0x8F0);
         savedata = ((u8 *)fn_1_36AD0());
         playerIndex = 0;
         fn_80008BA8((void *)selection, (void *)lbl_1_data_2065C, 4);
@@ -7260,7 +7260,7 @@ CarBody *fn_1_83070(void *arg0, u32 unused, F83070Setup *items, u32 count)
         fn_1_43F4();
         if (car->unk_474 == -1) {
             car->unk_0 |= 0x04000200;
-            car->unk_484 = (uptr)fn_1_45D0((void *)lbl_801A6410, 0x88, lbl_1_data_1FFF0, 0x919);
+            car->unk_484 = (uptr)fn_1_45D0(lbl_801A6410, 0x88, lbl_1_data_1FFF0, 0x919);
             *(u32 *)(car->unk_484 + 0x40) = lbl_801A6410;
             car->unk_50E = 0;
             fn_1_C487C(car);
@@ -8596,7 +8596,7 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
             lbl_8006E0B4(b, (lbl_1_bss_960 == 9 && !(*(u32 *)obj & (1 << 10))) ? 0.1f : 1.0f, d);
             active = 0;
         } else {
-            fn_1_892FC((void *)obj, (void *)((int)(&b)), (void *)((int)(&d)));
+            fn_1_892FC((void *)obj, &b, &d);
             if (0 != lbl_1_bss_3BE0->unk_7D) {
                 active = 1;
             } else {
@@ -12825,7 +12825,7 @@ void fn_1_8D894(CarBody *car) {
     // Initialize the car resource and register it when allocation succeeds.
     value = car->unk_0;
     car->unk_0 = value | 0x04000000;
-    obj = ((sptr)fn_1_45D0((void *)lbl_801A6410, (s32)0x88, (void *)lbl_1_data_1FFF0, (s32)0x1CB0));
+    obj = ((sptr)fn_1_45D0(lbl_801A6410, (s32)0x88, (void *)lbl_1_data_1FFF0, (s32)0x1CB0));
     car->unk_484 = obj;
     obj = car->unk_484;
     if (obj == 0) {
@@ -12856,7 +12856,7 @@ void fn_1_8D988(void) {
             continue;
         }
         car->unk_0 |= 0x04000000;
-        car->unk_484 = (uptr)fn_1_45D0((void *)lbl_801A6410, 0x88, (char *)lbl_1_data_1FFF0, 0x1cb0);
+        car->unk_484 = (uptr)fn_1_45D0(lbl_801A6410, 0x88, (char *)lbl_1_data_1FFF0, 0x1cb0);
         if (car->unk_484 == 0) {
             car->unk_0 &= ~0x04000000;
             continue;
@@ -12880,7 +12880,7 @@ void fn_1_8DAB4(void) {
     u32 i;
     CarBody *object;
     u32 flags;
-    void *value;
+    u32 value;
 
     pending = lbl_1_bss_6D868;
     handles = (s32 *)lbl_1_bss_6D86C;
@@ -12892,10 +12892,10 @@ void fn_1_8DAB4(void) {
             object->unk_0 = flags;
             object->unk_474 = i;
             if (object->unk_484 != 0) {
-                value = (void *)fn_80008E84(*(u32 *)(object->unk_484 + 0x40));
+                value = fn_80008E84(*(u32 *)(object->unk_484 + 0x40));
                 fn_1_46B4(lbl_801A6410, object->unk_484, (const char *)lbl_1_data_1FFF0, 0x1ced);
                 object->unk_484 = 0;
-                fn_80008E84( (uptr)(value));
+                fn_80008E84(value);
             }
             if (*handles != -1) {
                 fn_1_426C(*handles);

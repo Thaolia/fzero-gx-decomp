@@ -5078,7 +5078,7 @@ void fn_1_96130(void *arg0);
 void fn_1_9617C(CarResourceState *car, void *resource);
 void fn_1_961F0(Fn1961F0Owner *owner);
 void fn_1_96230(Fn196230Obj *obj, s32 idx, u32 mask1, u32 mask2, s32 flag);
-void fn_1_96630(Fn196630Object *object, void *arg1, void *arg2);
+void fn_1_96630(Fn196630Object *object, u32 arg1, u32 arg2);
 void fn_1_96664(void *arg0, void *arg1, void *arg2);
 void fn_1_966A0(Fn1966A0Object *object);
 void fn_1_967A8(Fn1967A8Object *arg0, void *arg1);
@@ -6200,7 +6200,7 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
         car->unk_F8[k][2] = 0;
         car->unk_F8[k][3] = 0;
     }
-    fn_1_96630((void *)car, (void *)mask, (void *)mask2);
+    fn_1_96630((void *)car, mask, mask2);
     {
         Fn8E7D0Part part = {0};
 
@@ -8864,8 +8864,8 @@ static void rob_load_coin_models(char *buf, char *name) {
     sprintf(buf, "%s_3000.gma", name);
     sprintf(buf, "%s.gma", name);
 }
-void fn_1_96630(Fn196630Object *object, void *arg1, void *arg2) {
-    fn_1_96230((void *)object, (sptr)object->value_88, (uptr)arg1, (uptr)arg2, 0);
+void fn_1_96630(Fn196630Object *object, u32 arg1, u32 arg2) {
+    fn_1_96230((void *)object, (sptr)object->value_88, arg1, arg2, 0);
 }
 /* fzgx:end fn_1_96630 */
 

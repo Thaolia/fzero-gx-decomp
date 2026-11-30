@@ -478,7 +478,7 @@ s32 fn_12_2F63C(sptr arg0, s32 arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
     u32 zero = 0;
     int t0;
     u32 v6;
-    int v7;
+    sptr v7;
     u32 v5;
     u32 v4;
     sptr v2;

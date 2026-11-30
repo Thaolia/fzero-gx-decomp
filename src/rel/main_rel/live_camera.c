@@ -3142,7 +3142,7 @@ void fn_1_11544(LiveCam *cam) {
     Vec3f sp_30;
     Vec3f sp_24;
     Vec3f sp_18;
-    void *sp_14;
+    s32 sp_14;
     u32 sp_10;
     f32 rate;
     f32 factor;
@@ -3206,7 +3206,7 @@ void fn_1_11544(LiveCam *cam) {
     cam->unk_70.z += ((sp_30.z - fzgx_z) * (0.0500000007f)) * factor;
 
     lbl_8006DAEC();
-    sp_14 = ((void *)fn_1_20A5C( (Vec3 *)(void *)(cam->unk_1c), (f32 *)(void *)(&sp_10)));
+    sp_14 = fn_1_20A5C( (Vec3 *)(void *)(cam->unk_1c), (f32 *)(void *)(&sp_10));
     sp_24 = cam->unk_4c;
     fn_1_15578(cam->unk_1c, (fn_1_11544_LiveCamVec *)(void *)(&sp_24), &sp_10, &sp_18, 0x40005, &sp_14, 1, 0, 0, 0);
     lbl_8006DB30();

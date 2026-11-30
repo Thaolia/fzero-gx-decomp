@@ -743,7 +743,7 @@ extern u8 lbl_1_data_3E4BC__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4C8__fzgx_offset_0[];
 extern u8 lbl_1_data_3E4F4__fzgx_offset_0[];
 extern u8 lbl_1_data_3E504__fzgx_offset_0[];
-extern void fn_1_F1960(void *arg0, void *arg1, u32 arg2);
+extern void fn_1_F1960(u32 arg0, void *arg1, u32 arg2);
 extern uptr fn_1_8627C(s32 index);
 extern const f32 lbl_1_rodata_6C90;
 extern u32 fn_1_F2F34(void);
@@ -3399,7 +3399,7 @@ void fn_1_EC910(void)
             fn_80008BEC(p, 0, 0x3ea8);
             *(fn_1_EC910_GhostRecord *)p = *rec;
             fn_80008BA8(p + 0x28, ghostData[i], rec->count << 4);
-            fn_1_F1960((void *)(0xf24000 + ghostCount * 0x3ec0), p, 0x3ec0);
+            fn_1_F1960(0xf24000 + ghostCount * 0x3ec0, p, 0x3ec0);
             fn_1_46B4(lbl_801A6410[0], (uptr)p, ghostFile, 0x895);
             ghostCount++;
         }
@@ -6947,7 +6947,7 @@ void fn_1_F1950(void) {
 /* fzgx:end fn_1_F1950 */
 
 /* fzgx:begin fn_1_F1960 */
-void fn_1_F1960(void *arg0, void *arg1, u32 arg2) {
+void fn_1_F1960(u32 arg0, void *arg1, u32 arg2) {
     u32 result;
     u8 temp[0x20];
     // The completion flag is updated asynchronously by the callback.
@@ -6987,7 +6987,7 @@ static inline void fn_1_F1A24_read(u8 *bss, void *buf, u32 addr, u32 len) {
 }
 
 void fn_1_F1A24(void) {
-    u32 *entry;
+    uptr *entry;
     u32 size;
     u8 *bss;
     u8 *buffer;
@@ -6996,7 +6996,7 @@ void fn_1_F1A24(void) {
 
     data = (((u8 *)&lbl_1_data_3E358));
     bss = (u8 *)&lbl_1_bss_7B180;
-    entry = (u32 *)(((0x16b4) + bss));
+    entry = (uptr *)(((0x16b4) + bss));
     size = 0xf24000;
     i = 0;
     while (i < bss[0x1754]) {

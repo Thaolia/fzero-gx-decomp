@@ -134,7 +134,7 @@ extern void fn_1_45850(SelArcInfo *);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_A0680(void);
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern u32 fn_1_45D0(u32, u32, const char *, u32);
+extern uptr fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_46B4(u32, void *, const char *, int);
 extern uptr fn_1_7BA08(u16, u16, u16);
 extern void fn_1_7BA48(void *);
@@ -2568,7 +2568,7 @@ extern u32 fn_1_15BB34(void *);
 extern struct fn_10_4838_lbl_10_bss_55CE0 lbl_10_bss_55CE0;
 extern u32 fn_1_15BBC4(void);
 extern u8 fn_10_26000(void);
-extern void fn_1_14BD44(void *, void *);
+extern void fn_1_14BD44(void *, s16);
 extern void fn_10_260D4(void);
 extern s32 lbl_1_bss_980[4];
 extern int fn_1_152840(s16, fn_10_4AE0_Sig_fn_1_152840_Entry *, s16, s16);
@@ -4801,7 +4801,7 @@ void fn_10_4838(void) {
     if (state->unk_A4->unk_22 == 0) {
         busy = fn_10_26000();
     } else {
-        fn_1_14BD44(&lbl_10_bss_55CE0, (void *)state->unk_9E);
+        fn_1_14BD44(&lbl_10_bss_55CE0, state->unk_9E);
         busy = 0;
     }
     if (busy != 0) {

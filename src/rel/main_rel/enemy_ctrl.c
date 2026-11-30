@@ -2036,7 +2036,7 @@ extern int lbl_801A6410;            /* __OSCurrHeap */
 extern struct FILE *fopen(const char *, const char *);
 extern int fclose(struct FILE *);
 extern int fflush(struct FILE *);
-extern int fn_8007F48C(void *, int, int, int);
+extern int fn_8007F48C(void *, unsigned long, unsigned long, struct FILE *);
 extern int sprintf(char *, const char *, ...);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern uptr fn_1_14DC4(void);
@@ -2192,7 +2192,7 @@ void fn_1_C3A0C(Machine *arg0, f32 arg1) {
     sprintf(name, (char *)fzgx_pool_init_lbl_1_data_3D244.v, fn_1_3F1F8());
     fp = fopen(name, (char *)fzgx_pool_init_lbl_1_data_3D254.v);
     if (fp != NULL) {
-        fn_8007F48C(lbl_1_bss_7AC54, 0x800, 1, (int)fp);
+        fn_8007F48C(lbl_1_bss_7AC54, 0x800, 1, fp);
         fflush(fp);
         fclose(fp);
         loaded = 1;

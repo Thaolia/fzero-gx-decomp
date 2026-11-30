@@ -112,7 +112,7 @@ extern OSBootInfo *BootInfo_801A6748;
 
 extern u32 *BI2DebugFlag;
 
-extern u32 *BI2DebugFlagHolder;
+extern u32 BI2DebugFlagHolder;
 
 extern BOOL __OSIsGcam;
 
@@ -306,7 +306,7 @@ void OSInit(void) {
             *((u8 *)FZGX_ADDR___OSBI2DebugFlag) = (u8)*BI2DebugFlag;
             *((u8 *)FZGX_ADDR___OSPadSpecByte) = (u8)__PADSpec;
         } else if (BootInfo_801A6748->arenaHi) {
-            BI2DebugFlagHolder = (u32 *)*((u8 *)FZGX_ADDR___OSBI2DebugFlag);
+            BI2DebugFlagHolder = (u32)*((u8 *)FZGX_ADDR___OSBI2DebugFlag);
             BI2DebugFlag = (u32 *)&BI2DebugFlagHolder;
             __PADSpec = (u32) * ((u8 *)FZGX_ADDR___OSPadSpecByte);
         }

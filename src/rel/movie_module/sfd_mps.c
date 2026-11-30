@@ -1052,7 +1052,7 @@ s32 fn_12_25AAC(fn_12_25AAC_SfdHandle *handle, s32 id, u8 *buf, s32 len, s32 pts
 /* fzgx:begin fn_12_25DA8 */
 #pragma opt_dead_assignments off
 static inline u32 fn_12_25DA8_operand(u32 right, u32 left) { return left & right; }
-int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, int offset, int length, int limit) {
+int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int length, int limit) {
     void * fzgx_live;
     fn_12_25DA8_MovieState *state;
     int delta;
@@ -1125,10 +1125,10 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, int offset, int leng
     }
 
     if (length <= result_start) {
-        fn_12_57F0(result_buffer, (const void *)(int)(offset), length);
+        fn_12_57F0(result_buffer, (const void *)(offset), length);
     } else {
-        fn_12_57F0(result_buffer, (const void *)(int)(offset), result_start);
-        fn_12_57F0(result_second, (const void *)(int)(offset + result_start),
+        fn_12_57F0(result_buffer, (const void *)(offset), result_start);
+        fn_12_57F0(result_second, (const void *)(offset + result_start),
                    length - result_start);
     }
 

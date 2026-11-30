@@ -42,7 +42,7 @@ typedef struct MovieModule_u1 {
     u8 pad_0000[0x1c8c];
     int field_1c8c;
 } MovieModule_u1;
-extern int fn_12_24A88(int arg0, int arg1);
+extern int fn_12_24A88(void *arg0, int arg1);
 extern int fn_12_2D73C(void *arg, int value);
 extern int fn_12_2F210(void *arg0, int arg1, int arg2, int arg3, int arg4);
 extern int fn_12_2F1F0(MovieModule_u1 *module, int value);
@@ -65,7 +65,7 @@ int fn_12_2166C(void) {
 /* --- rel/movie_module/fn_12_21674.c --- */
 
 void fn_12_21674(void *arg0) {
-    fn_12_24A88( (int)(void *)(arg0), (s32)0xff000a01);
+    fn_12_24A88(arg0, (s32)0xff000a01);
 }
 /* fzgx:end fn_12_21674 */
 
@@ -76,7 +76,7 @@ void fn_12_21674(void *arg0) {
 /* --- rel/movie_module/fn_12_2169C.c --- */
 
 void fn_12_2169C(void *arg0) {
-    fn_12_24A88( (int)(void *)(arg0), 0xff000a01);
+    fn_12_24A88(arg0, 0xff000a01);
 }
 /* fzgx:end fn_12_2169C */
 
@@ -85,14 +85,14 @@ void fn_12_2169C(void *arg0) {
 
 /* --- rel/movie_module/fn_12_216C4.c --- */
 void fn_12_216C4(void *arg0) {
-    fn_12_24A88( (int)(void *)(arg0), 0xFF000A01);
+    fn_12_24A88(arg0, 0xFF000A01);
 }
 /* fzgx:end fn_12_216C4 */
 
 /* fzgx:begin fn_12_216EC */
 /* --- rel/movie_module/fn_12_216EC.c --- */
 
-int fn_12_216EC(int arg0) {
+int fn_12_216EC(void *arg0) {
     return fn_12_24A88(arg0, 0xFF000A01);
 }
 /* fzgx:end fn_12_216EC */
@@ -140,15 +140,15 @@ int fn_12_2178C(void *arg0) {
 
 /* fzgx:begin fn_12_217F8 */
 
-int fn_12_217F8(int arg0) {
+int fn_12_217F8(void *arg0) {
     int result;
     int value;
 
-    if (fn_12_2D73C( (void *)(int)(arg0), 6) == 0) {
+    if (fn_12_2D73C(arg0, 6) == 0) {
         return 0;
     }
 
-    value = fn_12_2F210( (void *)(int)(arg0), 3, 6, 0, 0);
+    value = fn_12_2F210(arg0, 3, 6, 0, 0);
     result = 0;
     if (value != 0) {
         result = value;

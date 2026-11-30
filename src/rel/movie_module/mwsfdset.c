@@ -822,7 +822,7 @@ static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100[48] = { 69, 5
 static const char lbl_12_rodata_2848[49] = { 69, 49, 49, 50, 50, 54, 49, 57, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 83, 107, 105, 112, 68, 101, 99, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
-extern u32 fn_12_33874(Fn12_39A68_Object *object);
+extern u32 fn_12_33874(uptr arg0);
 
 static inline s32 ply_is_valid(Fn12_39A68_Object *object) {
     if (object == 0) return 0;
@@ -854,7 +854,7 @@ s32 fn_12_3A69C(Fn12_39A68_Object *object) {
         return 0;
     }
     skipped = ply_get_skip_dec(object);
-    return skipped + fn_12_33874(object);
+    return skipped + fn_12_33874((uptr)object);
 }
 /* fzgx:end fn_12_3A69C */
 
@@ -924,7 +924,7 @@ typedef struct Fn12_3A82C_Object {
 } Fn12_3A82C_Object;
 
 
-void fn_12_3A82C(Fn12_3A82C_Object *object, void *argument) {
+void fn_12_3A82C(Fn12_3A82C_Object *object, int argument) {
     s32 value;
 
     if (object == 0) {
@@ -935,7 +935,7 @@ void fn_12_3A82C(Fn12_3A82C_Object *object, void *argument) {
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2CF4);
     } else {
-        fn_12_2D888( (u8 *)(void *)(object->target), 6, (int)(void *)(argument));
+        fn_12_2D888( (u8 *)(void *)(object->target), 6, argument);
     }
 }
 /* fzgx:end fn_12_3A82C */

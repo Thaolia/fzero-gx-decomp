@@ -539,7 +539,7 @@ extern uptr lbl_1_bss_71684;
 extern void fn_17_23C(void);
 extern void fn_17_2B4(void);
 extern void fn_17_394(void);
-extern s32 fn_1_45D0();
+extern sptr fn_1_45D0();
 extern void fn_1_3CF0(void *buf, u32 count);
 extern void fn_1_47F74(s32 index);
 extern void fn_80008BEC(void *dest, int value, u32 size);
@@ -2301,7 +2301,7 @@ void fn_17_9F8(void) {
         st->flags_58 |= 0x10000000;
         ((struct fn_17_9F8_audio *)&lbl_1_bss_6EAB4)->unk_0 |= 0xa4;
         fn_1_A2A70(4, 1);
-        ADXT_Stop((ADXTHandle *)((1)[(u32 *)lbl_1_bss_6EAD0]));
+        ADXT_Stop((ADXTHandle *)((1)[(uptr *)lbl_1_bss_6EAD0]));
         fn_1_4A00(0, 0x1e, (void *)st->unk_18);
         return;
     }

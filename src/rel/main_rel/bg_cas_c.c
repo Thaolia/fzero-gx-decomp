@@ -490,7 +490,7 @@ typedef struct {
 
 
 
-#define CAS_VIEW(field) (*(f32 *)(*(u32 *)(lbl_1_data_3EFA8 + 0x40F0) + (field)))
+#define CAS_VIEW(field) (*(f32 *)(*(uptr *)(lbl_1_data_3EFA8 + 0x40F0) + (field)))
 
 /* Literal pool of the retail TU (lbl_1_rodata_7600): MWCC pools literals in
  * first-use order across the TU, so the earlier functions' literals come first. */

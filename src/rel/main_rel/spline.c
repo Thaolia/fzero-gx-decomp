@@ -2780,9 +2780,9 @@ u32 fn_1_FA0BC(s32 mode) {
 /* fzgx:begin fn_1_FA154 */
 void fn_1_FA154(u32 byte_index, u32 bit_index) {
     u32 index;
-    u32 ptr;
+    uptr ptr;
     u32 bit;
-    u32 addr;
+    uptr addr;
     index = byte_index & 0xff;
     ptr = lbl_1_bss_84420;
     bit = bit_index & 0xff;

@@ -151,7 +151,7 @@ u8 *fn_1_FB870(void) {
 void fn_1_FB87C(u32 *values, u8 count) {
     u8 ids[5] = {0x49, 0x4A, 0x4B, 0x4C, 0x64};
     u32 *src;
-    u32 *dst;
+    uptr *dst;
     int i;
 
     fn_80008BEC(lbl_1_bss_84454, 0, 0xc30);

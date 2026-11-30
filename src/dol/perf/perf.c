@@ -63,7 +63,7 @@ typedef struct PerfMemReg {
     u16 unk_58;
 } PerfMemReg;
 
-typedef u32 (*PerfAllocFn)(u32);
+typedef uptr (*PerfAllocFn)(u32);
 
 extern PerfMemReg *__memReg;
 extern const char *lbl_801A6580;

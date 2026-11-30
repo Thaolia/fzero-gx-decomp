@@ -565,7 +565,7 @@ void fn_800547C8(uptr arg0) {
     }
 }
 
-int fn_80054870(CvFsObject *handle, int offset, int origin) {
+int fn_80054870(CvFsObject *handle, int offset, sptr origin) {
     int result;
     if (handle == ((void *)0)) {
         cvFsError(lbl_80091CEC);

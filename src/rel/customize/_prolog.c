@@ -1631,7 +1631,7 @@ void fn_3_14E4(void) {
     fn_3_131C__lbl_3_bss_2437C__fzgx_offset_1 = 0;
     fn_3_131C__lbl_3_bss_2437C__fzgx_offset_2 = 0xff;
     fn_3_131C__lbl_3_bss_2437C__fzgx_offset_4 = 0;
-    fn_1_A176C((void *)(**(u32 **)(*(u8 (*)[1800])&lbl_1_bss_6EAD0)), 8);
+    fn_1_A176C((void *)(**(uptr **)(*(u8 (*)[1800])&lbl_1_bss_6EAD0)), 8);
     fn_3_131C__lbl_3_bss_2437C__fzgx_offset_8 = 0;
 }
 /* fzgx:end fn_3_14E4 */

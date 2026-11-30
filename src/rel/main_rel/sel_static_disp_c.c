@@ -4331,7 +4331,7 @@ char lbl_1_data_462D0[2] = "D";
 char lbl_1_data_462D4[3] = "E+";
 char lbl_1_data_462D8[2] = "E";
 
-int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2) {
+sptr fn_1_14EE00(s16 arg0, void *arg1, s16 arg2) {
     uptr table[60];
 
     *(Table240 *)table = *(Table240 *)lbl_1_rodata_B794;
@@ -4357,7 +4357,7 @@ int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2) {
     }
 
     strcpy( arg1, ((void *)*(uptr *)((u8 *)table + arg0 * 24 + arg2 * 4)));
-    return (int)arg1;
+    return (sptr)arg1;
 }
 /* fzgx:end fn_1_14EE00 */
 

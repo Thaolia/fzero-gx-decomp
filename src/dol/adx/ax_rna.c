@@ -1262,7 +1262,7 @@ AXRNAHandle *AXRNA_Create(SJ **inputs, long max_channels) {
             fn_8005BE80(handle->resources[channel]);
         handle->buffer_size = fn_8005BE68(handle->resources[channel]);
         handle->buffers[channel] = fn_80058498(
-            (void *)(handle->aram_addresses[channel] * 2),
+            (void *)(uptr)(handle->aram_addresses[channel] * 2),
             handle->buffer_size * 2, 0);
         if (handle->buffers[channel] == 0) {
             fn_8005A5BC("E1070306:Can\x27t create SJ.\n");

@@ -2056,9 +2056,9 @@ void fn_1_A8DD4(const char *format, ...) {
 /* fzgx:begin fn_1_A8E78 */
 // fn_1_A8E78: Take an argument, call fn_1_A9420(0), then fn_1_A948C with original arg.
 
-void fn_1_A8E78(int arg) {
+void fn_1_A8E78(const char *arg) {
     fn_1_A9420(0);
-    fn_1_A948C( (const char *)(arg));
+    fn_1_A948C(arg);
 }
 /* fzgx:end fn_1_A8E78 */
 

@@ -218,7 +218,7 @@ extern u32 fn_8004CD70(u32, u32, u32);
 extern u32 fn_8004E59C(u32);
 extern void fn_8004EC34(u32 *p);
 extern s32 fn_80068BFC();
-extern s32 fn_1_45D0();
+extern sptr fn_1_45D0();
 extern void AIInit(u8 *stack);
 extern void fn_1_4438(void);
 extern u32 fn_1_9FE74(void *arg);

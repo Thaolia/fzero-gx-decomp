@@ -2033,7 +2033,7 @@ struct fn_1_41A8_Manager {
 void fn_1_41A8(void) {
     fn_1_41A8_Manager *entry;
     fn_1_41A8_Manager *manager;
-    u32 *dac;
+    uptr *dac;
     u32 *da8;
     int i;
     fn_1_41A8_Node *node;

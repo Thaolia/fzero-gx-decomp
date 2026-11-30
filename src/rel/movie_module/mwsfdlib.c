@@ -72,7 +72,7 @@ extern void fn_12_34E2C(void);
 
 /* fzgx:begin fn_12_388C4 */
 /* --- rel/movie_module/fn_12_388C4.c --- */
-typedef int SfdCallbackObject;
+typedef void *SfdCallbackObject;
 
 
 

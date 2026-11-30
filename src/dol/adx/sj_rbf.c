@@ -201,7 +201,7 @@ void fn_80058070(SjRing* p, int mode, SjSpan* span)
                 }
                 {
                     char* d = (char*)offset + (sptr)p->unk1C;
-                    d = (char*)p->unk20 + (sptr)d;
+                    d = (char*)((sptr)p->unk20 + (sptr)d);
                     memcpy(d, span->ptr, n);
                 }
             }

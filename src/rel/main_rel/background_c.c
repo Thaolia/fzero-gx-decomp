@@ -208,11 +208,11 @@ void fn_1_9E598(Node *node) {
 /* fzgx:begin fn_1_9E5B8 */
 // Removes a node from the background-node chain and updates its tail link.
 void fn_1_9E5B8(Obj_1_bss_6EA80_Target *node) {
-    u32 *link;
+    uptr *link;
 
-    link = (u32 *)&lbl_1_bss_6EA80;
+    link = (uptr *)&lbl_1_bss_6EA80;
     while (*link != 0 && *link != (uptr)node) {
-        link = (u32 *)*link;
+        link = (uptr *)*link;
     }
     if (*link == 0) {
         return;
