@@ -1613,7 +1613,7 @@ void fn_1_E2DCC(void) {
     s16 counts[6];
 
     n = lbl_1_bss_3BE0->unk_A4;
-    fn_80008BEC(counts, (int)(void *)(0), sizeof(counts));
+    fn_80008BEC(counts, (int)(0), sizeof(counts));
     rec = (Record24 *)lbl_1_bss_3BE0->unk_A8;
     for (i = 0; i < n; i++, rec++) {
         if (rec->unk_20 & 0x40000000) {
@@ -3183,7 +3183,7 @@ void fn_1_E57F4(void *base, f32 value) {
 // Initializes the object's 12-byte value, clearing it or copying from the source.
 void fn_1_E57FC(void *object, void *source) {
     if (source == 0) {
-        fn_80008BEC((u8 *)object + 0x44, (int)(void *)(0), 0xc);
+        fn_80008BEC((u8 *)object + 0x44, (int)(0), 0xc);
     } else {
         fn_80008BA8((u8 *)object + 0x44, source, 0xc);
     }
@@ -3194,7 +3194,7 @@ void fn_1_E57FC(void *object, void *source) {
 // Clears or copies the object's 12-byte value at offset 0x78.
 void fn_1_E5840(void *base, const void *value) {
     if (value == 0) {
-        fn_80008BEC((char *)base + 0x78, (int)(void *)(0), 0xc);
+        fn_80008BEC((char *)base + 0x78, (int)(0), 0xc);
     } else {
         fn_80008BA8((char *)base + 0x78, (void *)value, 0xc);
     }
@@ -3361,8 +3361,8 @@ void fn_1_E5AE0(s16 a, s16 b, f32 w, f32 h) {
     zpos = lbl_1_rodata_67B4[0] * -h;
     cur = xpos;
     for (i = 0; i < a + 1; i++) {
-        fn_80008BEC(&o1, (int)(void *)(0), 0xC);
-        fn_80008BEC(&o2, (int)(void *)(0), 0xC);
+        fn_80008BEC(&o1, (int)(0), 0xC);
+        fn_80008BEC(&o2, (int)(0), 0xC);
         o2.x = cur;
         o1.x = cur;
         o1.z = zpos;
@@ -3371,8 +3371,8 @@ void fn_1_E5AE0(s16 a, s16 b, f32 w, f32 h) {
         cur += stepx;
     }
     for (i = 0; i < b + 1; i++) {
-        fn_80008BEC(&o1, (int)(void *)(0), 0xC);
-        fn_80008BEC(&o2, (int)(void *)(0), 0xC);
+        fn_80008BEC(&o1, (int)(0), 0xC);
+        fn_80008BEC(&o2, (int)(0), 0xC);
         o2.z = zpos;
         o1.z = zpos;
         o1.x = xpos;

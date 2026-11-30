@@ -1725,7 +1725,7 @@ f32 fn_1_A888(void *arg0) {
         return (ro_pool->c_30);
     }
     flag = (((*(u32 *)((u8 *)ent + 0x7C)) >> 24) & 1);
-    fn_1_862D4( (s16)((void *)self->id), (fn_1_8D08_Vec *)(struct fn_1_A888_2_Vec3 *)(&pos));
+    fn_1_862D4( (s16)(self->id), (fn_1_8D08_Vec *)(struct fn_1_A888_2_Vec3 *)(&pos));
     fn_1_8636C(self->id, &big);
     lbl_8006DC6C(&big);
 

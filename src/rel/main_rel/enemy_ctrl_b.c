@@ -1645,7 +1645,7 @@ pos++;
 val++;
 fn++;
 }
-fn_1_CD51C( (int)((void *)mode));
+fn_1_CD51C( (int)(mode));
 switch ((s8)camera_get_state()) {
 case 1:
 fn_1_C7AA0();
@@ -2431,7 +2431,7 @@ void fn_1_CA2A4(int self) {
     if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910(self)] >> 29) & 1) == 0) {
         return;
     }
-    count = fn_1_86810( (int)(void *)(self)) + 1;
+    count = fn_1_86810( (int)(self)) + 1;
     max = fn_1_3F7E0();
     if (count > max) {
         return;

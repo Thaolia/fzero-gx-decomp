@@ -568,7 +568,7 @@ int fn_12_2B6B0(uptr arg0) {
  int result;
  int i;
  if (fn_12_24990(arg0)) {
-  return fn_12_24A88( (int)(void *)(0),0xff000131);
+  return fn_12_24A88( (int)(0),0xff000131);
  }
  if (*(int *)(arg0+0x48)!=1) {
   result=prepare(arg0);
@@ -580,7 +580,7 @@ int fn_12_2B6B0(uptr arg0) {
    loc_28=*(struct fn_12_2B6B0_Copy64 *)arg0;
    v3=*(u32 *)(arg0+0x9c0);
    if ((int)v3!=0) {
-    if (fn_12_24990(arg0)) fn_12_24A88( (int)(void *)(0),0xff000134);
+    if (fn_12_24990(arg0)) fn_12_24A88( (int)(0),0xff000134);
     else fn_12_2F210((void *)arg0,0,9,(uptr)loc_C,0);
     saved.value=loc_C[5];
    }
@@ -591,19 +591,19 @@ int fn_12_2B6B0(uptr arg0) {
    if (fn_12_2F264( (struct Sig_fn_12_2F264_Movie *)((void *)arg0),4)==0) {
     fn_12_57F0(loc_6C,(void *)(arg0+0xb30),400);
     v5=((u32)fn_12_2BAE0(&loc_28,0));
-    if (!v5) fn_12_24A88( (int)(void *)(0),0xff000202);
+    if (!v5) fn_12_24A88( (int)(0),0xff000202);
     else {
      fn_12_57F0((void *)(v5+0x9a0),loc_6C,400);
      fn_12_57F0((void *)(v5+0xb30),loc_6C,400);
      if ((int)v3!=0) {
-      if (fn_12_24990(v5)) result=fn_12_24A88( (int)(void *)(0),0xff000134);
+      if (fn_12_24990(v5)) result=fn_12_24A88( (int)(0),0xff000134);
       else result=fn_12_2F210((void *)v5,0,9,(uptr)loc_C,0);
       if (!result) {
        v3=loc_C[5];
-       if (fn_12_24990(v5)) result=fn_12_24A88( (int)(void *)(0),0xff000135);
+       if (fn_12_24990(v5)) result=fn_12_24A88( (int)(0),0xff000135);
        else result=fn_12_2F210((void *)v5,0,10,saved.value,v3);
        if (!result) {
-        if (fn_12_24990(v5)) fn_12_24A88( (int)(void *)(0),0xff000135);
+        if (fn_12_24990(v5)) fn_12_24A88( (int)(0),0xff000135);
         else {
          fn_12_21D40((void *)v5,*(int *)(v5+0x1ab4),1);
          *(int *)(v5+0x44)=1;

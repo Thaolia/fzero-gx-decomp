@@ -1477,7 +1477,7 @@ typedef void (*Fn1EE04Handler)(Fn1EE04Context *, void *);
 void fn_1_EE04(Fn1EE04Context *context) {
     ((Fn1EE04Handler *)&lbl_1_data_4440)[context->state](
         context, &lbl_1_data_4440);
-    fn_1_6DD0( (u8)(void *)(0));
+    fn_1_6DD0( (u8)(0));
 }
 /* fzgx:end fn_1_EE04 */
 
@@ -1689,13 +1689,13 @@ mode_done:
         update_mode(arg0, p_lbl_1_rodata_4E0);
         arg0->unk_2 = arg0->unk_12;
         ((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0x88))[arg0->unk_2](arg0, (u8 *)p_lbl_1_data_43B8 + 0x88);
-        fn_1_6DD0( (u8)(void *)(0));
+        fn_1_6DD0( (u8)(0));
     }
     if (arg0->unk_4 != arg0->unk_14) {
         update_mode(arg0, p_lbl_1_rodata_4E0);
         arg0->unk_4 = arg0->unk_14;
         ((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0x88))[arg0->unk_2](arg0, (u8 *)p_lbl_1_data_43B8 + 0x88);
-        fn_1_6DD0( (u8)(void *)(0));
+        fn_1_6DD0( (u8)(0));
     }
     if (arg0->unk_2 == 5 || arg0->unk_2 == -1)
         arg0->unk_6 = -1;

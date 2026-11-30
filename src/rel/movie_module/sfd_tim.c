@@ -637,7 +637,7 @@ void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
     v3 = *(u32 *)((u8 *)&(*((u32 *)&lbl_12_rodata_E10)) + v2);
     if (*(u32 *)((u8 *)((u8 *)&lbl_12_rodata_E34 + v1) + (*(u32 *)((u8 *)arg0 + 4) << 2)) == 0) {
     v3 = 0;
-    fn_12_24A88( (uptr)((void *)v3), (0xFF000000 + 545));
+    fn_12_24A88( (uptr)(v3), (0xFF000000 + 545));
     v3 = 0;
     *(u32 *)((u8 *)arg1 + 0) = v3;
     *(u32 *)((u8 *)arg2 + 0) = 1;

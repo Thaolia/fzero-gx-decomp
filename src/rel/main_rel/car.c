@@ -8235,7 +8235,7 @@ for (car = state->cars, i = 0; i < state->count; i++, car++) {
 fn_1_24A4C(car);
 }
 for (car = state->cars, i = 0; i < state->count; i++, car++) {
-fn_1_8A1B4((void *)car, (sptr)(((void *)0)), (void *)racer);
+fn_1_8A1B4((void *)car, (sptr)((0)), (void *)racer);
 }
 if (!forced && state->f158 == 0) {
 for (car = state->cars, i = 0; i < state->count; i++, car++) {

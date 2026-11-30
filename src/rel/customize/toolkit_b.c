@@ -7896,7 +7896,7 @@ typedef struct { u8 r, g, b, a; } fn_3_29C94_Rgba;
 
 
 /* lbl_3_bss_140 holds 0x81C0-byte records (as in fn_3_0); retail reads these bytes as (base + field) + offset */
-#define REC_BYTE(off, field) (*(u8 *)((u32)&lbl_3_bss_140 + (field) + (off)))
+#define REC_BYTE(off, field) (*(u8 *)((uptr)&lbl_3_bss_140 + (field) + (off)))
 
 static inline void draw_slot(s16 idx, f32 alpha) {
     s32 off = idx * 0x81C0;

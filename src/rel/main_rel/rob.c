@@ -6065,7 +6065,7 @@ void fn_1_8E728(struct Unk_1_8E728 *p, u8 idx) {
                 uptr v0 = p->field_e4[i];
                 u32 v1 = p->field_f8[i][idx];
                 if (v0 != 0 && v1 != 0) {
-                    fn_800713E0((uptr)((struct Sig_fn_800713E0_fn_800713E0_Arg0 *)v0), v1);
+                    fn_800713E0((uptr)(v0), v1);
                 }
             }
             p->field_98 = idx;

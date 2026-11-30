@@ -520,7 +520,7 @@ void fn_1_BFA0(void) {
         fn_80072558();
         fn_1_55FF0(fn_1_BFA0_lbl_1_bss_1040);
         if (lbl_801A6CE0 & 1) {
-            fn_1_55210( (void *)(u32)(*(uptr *)(*(uptr *)(lbl_1_bss_38454 + 8) + 0x20)));
+            fn_1_55210( (void *)(uptr)(*(uptr *)(*(uptr *)(lbl_1_bss_38454 + 8) + 0x20)));
         }
     }
 }
@@ -1251,11 +1251,11 @@ __declspec(section ".fzgxpool") static void fn_1_CC5C_fzgx_pool_prime7(void) {
 #pragma section code_type ".text"
 
 /* one past the camera state block: a field address equal to it has no value to show */
-#define END_ADDR ((u32)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C)
+#define END_ADDR ((uptr)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C)
 
 /* the field address is advanced through a pointer cast so the offset stays on the
  * address variable (retail: addi r3, r3, 0xc; lfs f1, 0x0(r3)) */
-#define ADVANCE(off) p = (u32)((u8 *)p + (off))
+#define ADVANCE(off) p = (uptr)((u8 *)p + (off))
 #define FIELD(type) (*(type *)p)
 
 #define SELECT_COLOR(n) \

@@ -6508,7 +6508,7 @@ void fn_1_141614(s16 arg0) {
     fn_1_49738(fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_495B0(1u << 31);
-    fn_1_495C8( (u8)((void*)(1)));
+    fn_1_495C8( (u8)((1)));
     fn_1_4955C(lbl_1_rodata_9208, lbl_1_rodata_9208);
     fn_1_4966C(lbl_1_rodata_8638, lbl_1_rodata_861C);
     fn_1_496FC(lbl_1_rodata_8658, lbl_1_rodata_920C);
@@ -6519,7 +6519,7 @@ void fn_1_141614(s16 arg0) {
     fn_1_49738(fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_495B0(1u << 31);
-    fn_1_495C8( (u8)((void*)(1)));
+    fn_1_495C8( (u8)((1)));
     fn_1_4966C(lbl_1_rodata_8638, lbl_1_rodata_861C);
     fn_1_4955C(lbl_1_rodata_85EC, lbl_1_rodata_85EC);
     fn_1_496FC(lbl_1_rodata_8658, lbl_1_rodata_9210);

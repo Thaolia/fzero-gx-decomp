@@ -5337,16 +5337,16 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
         }
         if (v1 & 0x20000) {
             tmpItem = item;
-            result = ((int)fn_1_16BA0((void *)point, (void *)&tmpTime, (sptr)((void *)index), (void *)&tmpItem, 1));
+            result = ((int)fn_1_16BA0((void *)point, (void *)&tmpTime, (sptr)(index), (void *)&tmpItem, 1));
             if (result < 0) {
-                time = fn_1_16E68((void *)point, (sptr)((void *)index), item);
+                time = fn_1_16E68((void *)point, (sptr)(index), item);
             } else {
                 index = result;
                 time = tmpTime;
                 item = tmpItem;
             }
         } else {
-            index = ((int)fn_1_16BA0((void *)point, (void *)&time, (sptr)((void *)index), (void *)&item, 0));
+            index = ((int)fn_1_16BA0((void *)point, (void *)&time, (sptr)(index), (void *)&item, 0));
         }
         if (index < 0) {
             if (ctx) coli_skip(ctx);
@@ -5923,7 +5923,7 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
     if (arg2 != 0) {
         slot = (u8 *)arg2 + arg2->count * 36 + 44;
         if (arg2->entries[arg2->count] != (uptr)arg0) {
-            fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (uptr)((void *)36));
+            fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (uptr)(36));
         }
         if (v0->f3c != 0) {
             a = fn_1_9E170(v0->f18, v0->f3c, slot, t);

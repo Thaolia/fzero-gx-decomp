@@ -2230,7 +2230,7 @@ void fn_1_14BE30(void) {
 void fn_1_14BED0(void) {
     Obj_1_bss_9F8 *obj_9f8;
 
-    fn_1_14BFD8( (s16)(void *)(0), (u8 *)(void *)(0), 1);
+    fn_1_14BFD8( (s16)(0), (u8 *)(void *)(0), 1);
     fn_1_14A9D0(10, 1, 30, 180, 1, 0);
 
     if ((s32)lbl_1_bss_25BA0.unk_0 == 0) {
@@ -3486,7 +3486,7 @@ static inline u8 *fn_1_14DD68_find(u8 *base) {
     p = base;
 
     for (; (u32)i < 3; i++) {
-        if (((s16)fn_1_14F344( (s16)((void *)(s16)(*(s16 *)p)))) == 0) {
+        if (((s16)fn_1_14F344( (s16)((s16)(*(s16 *)p)))) == 0) {
             result = base + i * 0x360 + 0x23c;
             break;
         }
@@ -3511,7 +3511,7 @@ static inline u8 *fn_1_14DDF4_find(u8 *base) {
     p = base;
 
     for (; (u32)i < 3; i++) {
-        if (((s16)fn_1_14F344( (s16)((void *)(s16)(*(s16 *)p)))) == 0) {
+        if (((s16)fn_1_14F344( (s16)((s16)(*(s16 *)p)))) == 0) {
             result = base + i * 0x360 + 0x228;
             break;
         }

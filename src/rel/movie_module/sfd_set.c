@@ -42,7 +42,7 @@ s32 fn_12_2D58C(void *arg0, void *arg1) {
     s32 t0;
     t0 = fn_12_24990(arg0);
     if (t0 != 0) {
-    return ((s32)fn_12_24A88( (uptr)(void *)(0), 0xFF000000 + 281));
+    return ((s32)fn_12_24A88( (uptr)(0), 0xFF000000 + 281));
     }
     *(struct fn_12_2D58C_Copy64 *)((u8 *)arg1 + 0) = *(struct fn_12_2D58C_Copy64 *)((u8 *)arg0 + 2380);
     return 0;

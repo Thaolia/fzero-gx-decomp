@@ -4,7 +4,8 @@
 Parses each C file the GFZE01 matching build compiles with libclang (AArch64, LP64), then:
   casts   `(u32|unsigned long)E` / `(s32|long|signed long)E` where E is a pointer, array or
           function -> `(uptr)E` / `(sptr)E`; also `(T *)(u32)E` where E is already uptr/sptr
-          (a no-op under MWCC, a truncation on LP64) -> `(T *)(uptr)E`
+          (a no-op under MWCC, a truncation on LP64) -> `(T *)(uptr)E`; and `(int)(void *)(E)` where
+          E is already an integer (a lifter round trip through a pointer) -> `(int)(E)`
   locals  a function-scope variable declared `u32`/`s32` that is (a) cast to a pointer or
           (b) assigned/initialised from a pointer-to-integer cast -> `uptr`/`sptr`
 Under MWCC uptr/sptr are the very types u32/s32 are (include/types.h), so retail codegen cannot
@@ -25,6 +26,8 @@ UNSIGNED = {"u32": "uptr", "unsigned long": "uptr", "unsigned long int": "uptr"}
 SIGNED = {"s32": "sptr", "long": "sptr", "signed long": "sptr", "long int": "sptr",
           "signed long int": "sptr"}
 REPL = {**UNSIGNED, **SIGNED}
+INTEGERS = {ci.TypeKind.UINT, ci.TypeKind.INT, ci.TypeKind.ULONG, ci.TypeKind.LONG, ci.TypeKind.USHORT,
+            ci.TypeKind.SHORT, ci.TypeKind.UCHAR, ci.TypeKind.SCHAR, ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U}
 
 
 def editable(path: str) -> bool:
@@ -93,7 +96,7 @@ class Edits:
             for (line, col), (old, new, endcol, _) in sorted(edits.items(), reverse=True):
                 raw = lines[line - 1]
                 seg = raw[col - 1:endcol - 1].decode("utf-8", "surrogateescape")
-                if " ".join(seg.split()) != old:
+                if "".join(seg.split()) != "".join(old.split()):
                     print(f"skip {f}:{line}:{col}: {seg!r} != {old!r}", file=sys.stderr)
                     continue
                 lines[line - 1] = raw[:col - 1] + new.encode() + raw[endcol - 1:]
@@ -131,6 +134,18 @@ def walk(tu, edits, phases, stats):
                     if ispelled in REPL and inner.type.get_canonical().kind in (ci.TypeKind.ULONG, ci.TypeKind.LONG):
                         if edits.add(itoks, REPL[ispelled], "narrowed-address"):
                             stats["narrowed-address"] += 1
+            # (int)(void *)(E) with E an integer: drop the round trip through a pointer
+            if c.type.get_canonical().kind in INTEGERS and operand.kind == K.CSTYLE_CAST_EXPR \
+                    and operand.type.get_canonical().kind == ci.TypeKind.POINTER and "casts" in phases:
+                ikids = list(operand.get_children())
+                inner = strip(ikids[-1]) if ikids else None
+                otoks = list(operand.get_tokens())
+                itoks = type_tokens(operand)
+                if inner is not None and inner.type.get_canonical().kind in INTEGERS and itoks \
+                        and otoks and otoks[0].spelling == "(" and not in_macro(operand, otoks):
+                    span = otoks[:len(itoks) + 2]          # `(` type `)`
+                    if span[-1].spelling == ")" and edits.add(span, "", "round-trip"):
+                        stats["round-trip"] += 1
             # (T *)local  where local is a u32/s32 function-scope variable
             if c.type.get_canonical().kind == ci.TypeKind.POINTER and operand.kind == K.DECL_REF_EXPR:
                 d = operand.referenced

@@ -115,7 +115,7 @@ s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
                 lbl_12_bss_7C64[0x1a4 / 4] = 0xff000101;
             }
             if (lbl_12_bss_7C64[0x19c / 4] != 0) {
-                ((fn_12_249BC_MovieCallback)(u32)lbl_12_bss_7C64[0x19c / 4])(
+                ((fn_12_249BC_MovieCallback)(uptr)lbl_12_bss_7C64[0x19c / 4])(
                     (void *)lbl_12_bss_7C64[0x1a0 / 4], 0xff000101);
             }
             return 0xff000101;
@@ -186,7 +186,7 @@ int fn_12_24B80(void) {
     i = 0;
     for (; i < 8; i++) {
         if (*entry != 0) {
-            result = fn_12_2B6B0( (uptr)((void *)*entry));
+            result = fn_12_2B6B0( (uptr)(*entry));
         }
         entry++;
     }
