@@ -2129,7 +2129,7 @@ void fn_1_4AC20(FontPacket *value) {
 void fn_1_4AE0C(const char* format, ...) {
     char buffer[512];
     __va_list args;
-    __builtin_va_info(&args);
+    fzgx_va_start(args, format);
     fn_8008077C(buffer, format, args);
     fn_1_4A0D8(buffer);
 }
@@ -2180,7 +2180,7 @@ void fn_1_4AF64(const char *format, ...) {
     char buffer[512];
     u32 previous = lbl_1_bss_3E058;
 
-    __builtin_va_info(&args);
+    fzgx_va_start(args, format);
     fn_8008077C(buffer, format, args);
 
     lbl_1_bss_3E058 = 1;
@@ -3010,7 +3010,7 @@ void fn_1_4CF3C(const char *format, f32 x, ...) {
     f32 adjusted;
     s32 count;
 
-    __builtin_va_info(&list);
+    fzgx_va_start(list, x);
 
     fn_8008077C(buffer, format, list);
 
@@ -3211,7 +3211,7 @@ u8 *fn_1_4D784(s32 wordWrap, s32 hyphenate, s32 kinsoku, s32 width, u8 *out, con
     u8 c;
     s16 count;
 
-    __builtin_va_info(&args);
+    fzgx_va_start(args, fmt);
     fn_8008077C((char *)text, fmt, args);
     q = line;
     i = 0;

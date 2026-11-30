@@ -807,14 +807,6 @@ struct Arg0 {
     u8 unk_3C[1];
 };
 /* fn_10_D5D4 */
-typedef struct Sig_parse_format_MkVaListState {
-    signed char gpr;
-    signed char fpr;
-    unsigned short reserved;
-    char *input_arg_area;
-    char *reg_save_area;
-} Sig_parse_format___va_list[1];
-typedef Sig_parse_format___va_list Sig_parse_format_va_list;
 /* fn_10_D5D4 */
 typedef struct {
     u32 value;
@@ -2974,7 +2966,7 @@ extern u16 fn_1_A5DB0(void);
 extern void fn_10_19EC8(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_10_19F1C(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_10_1B6CC(void);
-extern s32 fn_8008077C(u32 arg0, u32 arg1, u32 arg2);
+extern s32 fn_8008077C(char *buf, const char *format, __va_list args);
 extern void fn_1_49590(f32);
 extern void fn_1_4CE48(f32, Obj_1_bss_4B9CC *);
 extern u8 fn_10_13ECC__fzgx_offset_938[];
@@ -9361,15 +9353,15 @@ static inline const char * fn_10_1BFC4_read_pointer(const struct fn_10_1BFC4_arg
 void fn_10_1BFC4(u32 arg0, u32 arg1, const struct fn_10_1BFC4_arg2 *arg2, ...) {
     char loc_D0[512];
     FontDrawPacket loc_78;
-    Sig_parse_format_va_list loc_6C;
+    __va_list loc_6C;
     u32 loc_68;
     static const SelRGBA color = {0xA0, 0xFF, 0x00, 0xFF};
     s32 r30 = (s32)arg2->unk_0;
     f32 f;
     const char *format = arg2->unk_8;
     const char *label = fn_10_1BFC4_read_pointer(arg2);
-    __builtin_va_info(&loc_6C);
-    fn_8008077C((uptr)loc_D0, (uptr)format, (uptr)&loc_6C);
+    fzgx_va_start(loc_6C, arg2);
+    fn_8008077C(loc_D0, format, loc_6C);
 
     fn_1_49410();
     fn_1_496FC((f32)(s32)(arg0 + 14), (f32)(s32)(arg1 - 4));

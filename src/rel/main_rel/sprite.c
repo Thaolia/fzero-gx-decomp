@@ -2138,7 +2138,7 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
     u32 i;
     f32 step;
 
-    __builtin_va_info(&args);
+    fzgx_va_start(args, format);
     fn_8008077C(buffer, format, args);
 
     for (i = 0; i < 4; i++) {

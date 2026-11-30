@@ -6,6 +6,7 @@
 #include "psvec.h"
 #include "rel/main_rel/car.h"
 #include "dolphin/hw_regs.h"
+#include "runtime/va_list.h"
 #include "mathutil_lc.h"
 
 
@@ -140,13 +141,6 @@ struct Sig_fn_80077B14_fn_80077B14_Arg0 {
     u32 unk_20;
 };
 
-typedef struct {
-    signed char gpr;
-    signed char fpr;
-    unsigned short reserved;
-    char *input_arg_area;
-    char *reg_save_area;
-} Sig_parse_format_MkVaListState;
 
 typedef struct Sig_fn_80015EE8_Fn80015EE8Out {
     f32 f0;
@@ -566,7 +560,6 @@ typedef struct DriverDesc {
     u32 unk_48;
 } DriverDesc;
 
-typedef Sig_parse_format_MkVaListState Sig_parse_format_va_list;
 
 typedef void (*VIRetraceCallback)(u32 retraceCount);
 
@@ -647,7 +640,7 @@ extern Fn1A9250Entry lbl_1_bss_70658[];
 extern void fn_1_A861C(FnA861CCamera *cam, FnA861CVehicle *veh);
 extern void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh);
 extern void fn_1_A9420(u8 value);
-extern s32 fn_8008077C(u32 arg0, u32 arg1, u32 arg2);
+extern s32 fn_8008077C(char *buf, const char *format, __va_list args);
 extern int fn_1_A948C(const char *str);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 index);
@@ -2051,11 +2044,11 @@ u32 fn_1_A8DC4(void) {
 /* fzgx:begin fn_1_A8DD4 */
 void fn_1_A8DD4(const char *format, ...) {
     char buffer[0x200];
-    Sig_parse_format_va_list args;
+    __va_list args;
 
     fn_1_A9420(0);
-    __builtin_va_info(&args);
-    fn_8008077C((uptr)buffer, (uptr)(format), (uptr)(Sig_parse_format_va_list *)(&args));
+    fzgx_va_start(args, format);
+    fn_8008077C(buffer, format, args);
     fn_1_A948C(buffer);
 }
 /* fzgx:end fn_1_A8DD4 */

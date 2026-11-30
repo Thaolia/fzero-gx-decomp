@@ -57,7 +57,7 @@ int fn_8008077C(char *output, const char *format, __va_list args);
 void MWSFSVM_Error(const char *format, ...) {
     __va_list arguments;
     memset(lbl_12_bss_1B8A0, 0, sizeof(lbl_12_bss_1B8A0));
-    ((void)(format), __builtin_va_info(&(arguments)));
+    fzgx_va_start(arguments, format);
     fn_8008077C(lbl_12_bss_1B8A0, format, arguments);
     fn_800595A4(lbl_12_bss_1B8A0);
     ((void)0);
