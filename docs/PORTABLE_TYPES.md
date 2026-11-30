@@ -136,23 +136,26 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `1244d7d` | M-011: every FIFO store through the literal address goes through `GX_FIFO_LITERAL_*`/`GX_FIFO_PLAIN_*`/`GX_FIFO_PTR_*` (23 files) |
 | `d1994ed` | by hand: heap calls pass the handle as an int, SDK address arithmetic through `uptr`/`sptr`, 32-bit register values widened through `uptr`, address views read `uptr` |
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
+| `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
+| `f2d3b3d` | definitions take what their callers pass (`fn_1_7B084`, `fn_1_21644`, `fn_1_D66BC`, the movie module's `fn_12_*`); data units `lbl_801A66CC`, `lbl_801A6C34`, `lbl_1_bss_DAC` and header `lbl_801A6D38` are `uptr` |
 
 Where the integer that gets cast to a pointer comes from, after these commits (`i2p_census.py`,
-2,753 casts, down from 4,538 at `f7b3333`; the port's probe lists 246 LP64 sites, down from
-1,417):
+2,649 casts, down from 4,538 at `f7b3333`; the port's probe lists 129 LP64 sites, down from
+1,417: 27 in `OSLink.c`, 21 static initialisers of M-002, 81 others):
 
 | Origin | Sites | What it needs |
 |---|---|---|
-| constants | 923 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
+| constants | 920 | R4: 188 are the locked cache (`mathutilData`); the GX FIFO left with M-011 |
 | `NULL`, offset checks | 1,610 | nothing, already portable |
-| array elements | 55 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
-| memory views | 46 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
-| struct fields, hand-written | 42 | 27 are the REL file format (`OSModule.h`), left on purpose |
-| calls | 23 | prototypes that disagree: `fn_1_45D0` alone has more than ten spellings (TU truth) |
-| parameters | 15 | prototypes that spell the parameter as another integer or a float |
-| globals | 15 | `lbl_801A6410` (see below) |
-| locals | 12 | not spelled `u32`/`s32`, or lists the splitter leaves alone |
+| array elements | 42 | struct-member arrays and views over fields (`(&x.unk_0)[k]`): typed data (R2) |
+| struct fields, hand-written | 28 | 27 are the REL file format (`OSModule.h`), left on purpose |
+| memory views | 27 | loads not spelled through a u32/s32 view (`u8`, fields of casts): typed data (R2) |
 | struct fields, generated headers | 12 | the three blocks below |
+| locals, parameters, calls | 10 | car indices in `sound.c`/`camera.c`: retyping them changes MWCC register numbering |
+
+Measured MWCC-sensitive spellings, left as they are: `(uptr *)&x.unk_0` views over a field
+(`emb_memcard.c` TEXT, `toolkit_b.c`) and the car index passed as `int` instead of `void *`
+through `fn_1_A3654`/`fn_1_A4268`/`fn_1_A4BC8`/`fn_1_A3D5C` both renumber registers.
 
 `lbl_801A6410` is `__OSCurrHeap`, an `int` heap handle (`OSHeapHandle`), and `fn_1_45D0`/`fn_1_4630`/
 `fn_1_46B4` take it as `int heap`. Its casts to `void *` come from local prototypes that declare
