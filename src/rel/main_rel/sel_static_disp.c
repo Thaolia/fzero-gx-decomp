@@ -2375,7 +2375,7 @@ void fn_1_1368A0(s16 arg0, s16 arg1, s32 arg2, f32 farg0, f32 farg1, f32 farg2, 
         fn_1_49410();
         fn_1_4955C((((*((f32 *)&lbl_1_rodata_8A28))) * farg3), (((*((f32 *)&lbl_1_rodata_8A28))) * farg4));
         fn_1_4954C(lbl_1_rodata_85E8);
-        fn_1_49738( (void*)(u32)((uptr)(void*)((void (*)(void))(&fn_1_5233C))));
+        fn_1_49738( (void*)(uptr)((uptr)(void*)((void (*)(void))(&fn_1_5233C))));
         fn_1_49748(lbl_1_rodata_863C);
         spC = sp10.words[0];
         fn_1_49514((u32 *)(&spC));
@@ -2797,10 +2797,10 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         fn_1_49590(lbl_1_rodata_85F0);
         fn_1_495B0(0x80000000);
     }
-    f31 = fn_1_4B068( (const char *)(s32)(arg0));
+    f31 = fn_1_4B068( (const char *)(sptr)(arg0));
     if ((*((s32 *)&lbl_801A66B4)) != 5 && f31 > lbl_1_rodata_86F8) {
         fn_1_4955C(lbl_1_rodata_8B64, lbl_1_rodata_8B5C);
-        f31 = fn_1_4B068( (const char *)(s32)(arg0));
+        f31 = fn_1_4B068( (const char *)(sptr)(arg0));
     }
     f31 = f31 + lbl_1_rodata_86D0;
     f30 = (lbl_801A66A0 % (s32)f31);

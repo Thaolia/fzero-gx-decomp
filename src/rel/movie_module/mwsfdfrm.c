@@ -225,7 +225,7 @@ void fn_12_3391C(MovieState *self) {
     field_80 = self->field_80;
     result = fn_12_3A7D8(self);
     if (field_7C > field_80) {
-        fn_12_2B1E8( (Sig_fn_12_2B25C_MovieModule *)(int)(result), (struct fn_12_33C78_Movie *)(s32)(field_78));
+        fn_12_2B1E8( (Sig_fn_12_2B25C_MovieModule *)(int)(result), (struct fn_12_33C78_Movie *)(sptr)(field_78));
         self->field_80 = self->field_80 + 1;
         self->field_7C = self->field_80;
     }

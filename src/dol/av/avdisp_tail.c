@@ -211,7 +211,7 @@ void fn_80078C28(Fn80078C28Arg0 *arg0) {
     index = 0;
     while (index < arg0->count) {
         lbl_8006DFFC(lbl_801A6D00,
-                     *(u32 *)((u8 *)(u32)lbl_801A6DA4 + index * 4),
+                     *(u32 *)((u8 *)(uptr)lbl_801A6DA4 + index * 4),
                      lbl_801A6DA8 + index * 0x30);
         index++;
     }

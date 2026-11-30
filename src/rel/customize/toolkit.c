@@ -1324,7 +1324,7 @@ void fn_3_1A648(void) {
             lbl_3_bss_A2438.unk_8 = lbl_3_bss_A2438.unk_8 | 0x40000000;
         } else if (lbl_3_bss_A2438.unk_10 != 0) {
             if (t5 != 0) {
-                fn_80008BA8( (void *)(u32)(t4), (void *)(u32)(t5), 0x2000);
+                fn_80008BA8( (void *)(uptr)(t4), (void *)(uptr)(t5), 0x2000);
             } else {
                 fn_80008BEC((void *)t4, 0, 1);
             }

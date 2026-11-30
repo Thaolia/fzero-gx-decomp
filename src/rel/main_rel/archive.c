@@ -1145,7 +1145,7 @@ void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, uptr arg3, uptr arg4, s32 *
     }
     if (!(((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x80000000)) {
         var_r30 = 4;
-        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), arg1, (s32 *)(u32)(arg3), (s32 *)(u32)(arg4), *(u32 *)((u8 *)(arg0) + 52));
+        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(u32)(*(u32 *)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), arg1, (s32 *)(uptr)(arg3), (s32 *)(uptr)(arg4), *(u32 *)((u8 *)(arg0) + 52));
         fn_1_12C524( (void *)(u32)(*(u32 *)((u8 *)(arg0) + 12)));
         if (((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x20000000) {
             var_r30 = 1;

@@ -2177,7 +2177,7 @@ void fn_17_6C8(void) {
             sub->unk_40 = 2;
             fn_17_6C8__fzgx_obj_lbl_17_bss_60__fzgx_offset_74 = -95;
             fn_17_6C8__fzgx_obj_lbl_17_bss_D6 = -20;
-            fn_1_9724C( (void *)(u32)(fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_0));
+            fn_1_9724C( (void *)(uptr)(fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_0));
             fn_1_9724C( (void *)((uptr)fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_4));
         } else {
             params = (*((IvData63D20 *)&lbl_17_data_63D20)).cam;
@@ -2194,7 +2194,7 @@ void fn_17_6C8(void) {
             fn_17_6C8__fzgx_obj_lbl_17_bss_60__fzgx_offset_74 = -999;
             fn_17_6C8__fzgx_obj_lbl_17_bss_D6 = -999;
             fn_17_71C0( (fn_17_71C0_InterviewState *)(fn_17_6C8_IvEntry *)(&fn_17_6C8__fzgx_obj_lbl_17_bss_60));
-            fn_1_9724C( (void *)(u32)(fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_0));
+            fn_1_9724C( (void *)(uptr)(fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_0));
             fn_1_9724C( (void *)((uptr)fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_4));
         }
         cam = ((CamState *)camera_get_state_object());
@@ -2209,8 +2209,8 @@ void fn_17_6C8(void) {
             cam->target.x = actor->unk_A8;
         }
         (*((u32 *)&lbl_1_bss_6EAB4)) &= ~0x2C;
-        fn_8004BF0C( (ADXTHandle *)(u32)((*((IvSound * *)&lbl_1_bss_6EAD0))->first), fn_17_6C8__fzgx_obj_lbl_17_bss_60__fzgx_offset_74);
-        fn_8004BF0C( (ADXTHandle *)(u32)((*((IvSound * *)&lbl_1_bss_6EAD0))->second), fn_17_6C8__fzgx_obj_lbl_17_bss_D6);
+        fn_8004BF0C( (ADXTHandle *)(uptr)((*((IvSound * *)&lbl_1_bss_6EAD0))->first), fn_17_6C8__fzgx_obj_lbl_17_bss_60__fzgx_offset_74);
+        fn_8004BF0C( (ADXTHandle *)(uptr)((*((IvSound * *)&lbl_1_bss_6EAD0))->second), fn_17_6C8__fzgx_obj_lbl_17_bss_D6);
         fn_1_4A00(1, 30, (void *)fn_17_6C8__fzgx_obj_lbl_17_bss_18);
         return;
     }
@@ -4204,8 +4204,8 @@ typedef struct fn_17_3270_InterviewState {
 
 
 void fn_17_3270(uptr arg0, uptr arg1) {
-    ADXT_Stop( (ADXTHandle *)(u32)((*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->first));
-    ADXT_Stop( (ADXTHandle *)(u32)((*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->second));
+    ADXT_Stop( (ADXTHandle *)(uptr)((*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->first));
+    ADXT_Stop( (ADXTHandle *)(uptr)((*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->second));
     fn_80051E30((void *)(*(fn_17_3270_InterviewState * *)&lbl_1_bss_6EAD0)->second);
     fn_1_A0AA4();
     fn_17_416C();
@@ -142764,7 +142764,7 @@ void fn_17_6D60(Event *event) {
  }
  {s32 offset=type*2;const char *times=data+0x2c88;s16 delay=*(const s16*)(times+offset);
  (*(s16 (*)[])&lbl_17_bss_D6)[0]=delay;(*((u32 *)&lbl_1_bss_6EAB4))&=~0x2c;
- fn_8004BF0C( (ADXTHandle *)(s32)((*(Chain * (*)[])&lbl_1_bss_6EAD0)[0]->handle),delay);}
+ fn_8004BF0C( (ADXTHandle *)(sptr)((*(Chain * (*)[])&lbl_1_bss_6EAD0)[0]->handle),delay);}
 }
 #pragma pop
 /* fzgx:end fn_17_6D60 */

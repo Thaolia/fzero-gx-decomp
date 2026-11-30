@@ -569,7 +569,7 @@ s32 fn_12_2507C(struct fn_12_2507C_Arg0 *arg0) {
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = (uptr)arg0;
-    t1 = ((u32)fn_12_24A88( (void *)(u32)(v0), (0xFF000000 + 3338)));
+    t1 = ((u32)fn_12_24A88( (void *)(uptr)(v0), (0xFF000000 + 3338)));
     v0 = t1;
     } else {
     v0 = 0;
@@ -1389,7 +1389,7 @@ static inline int process_blocks(struct Movie *arg0, int limit) {
         int result = get_block(movie, &address, &size, &end);
         status = result;
         if (status != 0) break;
-        status = ((int)fn_12_26218( (struct fn_12_26218_Arg0 *)(struct Movie *)(movie), (const u8 *)(u32)(address), size, (struct fn_12_26218_Arg3 *)(int *)(&consumed), end));
+        status = ((int)fn_12_26218( (struct fn_12_26218_Arg0 *)(struct Movie *)(movie), (const u8 *)(uptr)(address), size, (struct fn_12_26218_Arg3 *)(int *)(&consumed), end));
         if (status != 0) break;
         if (consumed == 0) break;
         result = fn_12_22008(movie, movie->stream, consumed);

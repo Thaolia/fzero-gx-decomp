@@ -815,7 +815,7 @@ void fn_1_A744C(Entry *entries, u32 count) {
                             sprintf(lab_t0_, driver_texture_variant_format, ((char **)lbl_1_data_20D1C)[index], variantArg);
                         }
                         resource = fn_1_D3884(buffer);
-                        fn_80008BA8( (void *)(u32)(fn_80071470((uptr)slot->unk_108->unk_8, 0)), (void *)(u32)((fn_80071470((uptr)resource->unk_8, 0))), (fn_80077D40()));
+                        fn_80008BA8( (void *)(uptr)(fn_80071470((uptr)slot->unk_108->unk_8, 0)), (void *)(uptr)((fn_80071470((uptr)resource->unk_8, 0))), (fn_80077D40()));
                         fn_80071718(resource);
                     }
                 }
@@ -887,7 +887,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, void *arg) {
                 result = fn_1_D3884(buffer);
                 other.value = (void *)fn_80077D40(result);
                 first_value = (void *)fn_80071470((uptr)result->unk_8, 0);
-                fn_80008BA8( (void *)(u32)(fn_80071470((uptr)(item->unk_108)->unk_8, 0)), (void *)((uptr)first_value), (uptr)other.value);
+                fn_80008BA8( (void *)(uptr)(fn_80071470((uptr)(item->unk_108)->unk_8, 0)), (void *)((uptr)first_value), (uptr)other.value);
                 fn_80071718(result);
             }
         }

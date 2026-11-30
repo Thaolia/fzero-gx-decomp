@@ -585,7 +585,7 @@ int fn_12_2B6B0(uptr arg0) {
     saved.value=loc_C[5];
    }
    fn_12_248D4((void *)(arg0+0x78));
-   fn_12_22888( (u8 *)(u32)(arg0));
+   fn_12_22888( (u8 *)(uptr)(arg0));
    *(int *)(arg0+0x48)=0;
    *(int *)(arg0+0x4c)=0;
    if (fn_12_2F264( (struct Sig_fn_12_2F264_Movie *)((void *)arg0),4)==0) {
@@ -618,7 +618,7 @@ int fn_12_2B6B0(uptr arg0) {
   }
  }
  fn_12_248D4((void *)(arg0+0x78));
- fn_12_22888( (u8 *)(u32)(arg0));
+ fn_12_22888( (u8 *)(uptr)(arg0));
  *(int *)(arg0+0x48)=0;
  *(int *)(arg0+0x4c)=0;
  result=fn_12_2F264( (struct Sig_fn_12_2F264_Movie *)((void *)arg0),4);

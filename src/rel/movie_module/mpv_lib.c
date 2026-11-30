@@ -229,7 +229,7 @@ uptr fn_12_CCC4(uptr arg0) {
     *(u32 *)((u8 *)arg0 + 824) = (arg0 + 960);
     *(u32 *)((u8 *)arg0 + 696) = 0;
     *(u32 *)((u8 *)arg0 + 396) = 0;
-    fn_12_33364( (u32 *)(u32)((arg0 + 400)), (u32 *)((uptr)&(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C))), 16);
+    fn_12_33364( (u32 *)(uptr)((arg0 + 400)), (u32 *)((uptr)&(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C))), 16);
     fn_12_A774((arg0 + 544));
     fn_12_8B4C(arg0);
     v7 = (arg0 + 120);
@@ -274,7 +274,7 @@ uptr fn_12_CCC4(uptr arg0) {
     fn_12_CA98(arg0, v8, 0, 0, 0);
     v8++;
     } while ((s32)v8 < 4);
-    fn_12_CA84( (MovieObject *)(u32)(arg0), 0, 0);
+    fn_12_CA84( (MovieObject *)(uptr)(arg0), 0, 0);
     *(u32 *)((u8 *)arg0 + 392) = 2;
     return arg0;
 }

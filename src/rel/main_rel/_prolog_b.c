@@ -2261,9 +2261,9 @@ void fn_1_44B4(void) {
     p_lbl_1_bss_DB8 = (struct fn_1_44B4_lbl_1_bss_DB8 *)&lbl_1_bss_DB8;
     t0 = ((uptr)OSGetArenaHi());
     t1 = ((uptr)OSGetArenaLo());
-    t2 = ((uptr)fn_80008EC8( (void *)(u32)(t1), (void *)(u32)(t0), 8));
+    t2 = ((uptr)fn_80008EC8( (void *)(uptr)(t1), (void *)(uptr)(t0), 8));
     p_lbl_1_bss_DB8->unk_10 = t2;
-    t3 = ((u32)fn_80008F60( (void *)(u32)(t2), (void *)(u32)(((t2 + 0xE0000) - 2848))));
+    t3 = ((u32)fn_80008F60( (void *)(uptr)(t2), (void *)(uptr)(((t2 + 0xE0000) - 2848))));
     p_lbl_1_bss_DB8->unk_C = t3;
     p_lbl_1_bss_DB8->unk_8 = -1;
 }

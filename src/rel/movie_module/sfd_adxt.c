@@ -1549,7 +1549,7 @@ u32 fn_12_215F4(u32 arg0, u32 arg1, struct fn_12_215F4_Arg2 *arg2) {
     v0 = 0;
     } else {
     v0 += 282;
-    t0 = ((u32)strncmp( (const char *)(u32)(v0), (const char *)(void *)(&lbl_12_rodata_A78), 6));
+    t0 = ((u32)strncmp( (const char *)(uptr)(v0), (const char *)(void *)(&lbl_12_rodata_A78), 6));
     v0 = t0;
     v0 = ((u32)__cntlzw(v0) >> 5);
     }

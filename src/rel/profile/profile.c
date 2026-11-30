@@ -38134,7 +38134,7 @@ void fn_16_3340(s16 arg0) {
     fn_1_49410();
     fn_1_494DC(5);
     fn_1_495B0(0x80000000);
-    fn_1_49738( (void (*)(void))(u32)((uptr)fn_1_52250));
+    fn_1_49738( (void (*)(void))(uptr)((uptr)fn_1_52250));
     fn_1_49748(5.0f);
     fn_1_4955C(0.7777778f, 0.7777778f);
     fn_1_4962C();
@@ -38160,7 +38160,7 @@ void fn_16_3340(s16 arg0) {
     fn_1_496FC(textX, 141.0f + offset);
     fn_1_495A0(alpha);
     fn_1_4954C(0.5f);
-    fn_1_49738( (void (*)(void))(u32)((uptr)fn_16_2528));
+    fn_1_49738( (void (*)(void))(uptr)((uptr)fn_16_2528));
     fn_1_4966C(0.0f, 7.0f);
     fn_1_4A0D8(lbl_16_bss_B0B8.biographies[arg0][(*((struct fn_16_3340_ProfileMenuState *)&lbl_1_bss_8B614)).language]);
     if (state->scroll != 0) {

@@ -3,7 +3,8 @@
 
 Parses each C file the GFZE01 matching build compiles with libclang (AArch64, LP64), then:
   casts   `(u32|unsigned long)E` / `(s32|long|signed long)E` where E is a pointer, array or
-          function -> `(uptr)E` / `(sptr)E`
+          function -> `(uptr)E` / `(sptr)E`; also `(T *)(u32)E` where E is already uptr/sptr
+          (a no-op under MWCC, a truncation on LP64) -> `(T *)(uptr)E`
   locals  a function-scope variable declared `u32`/`s32` that is (a) cast to a pointer or
           (b) assigned/initialised from a pointer-to-integer cast -> `uptr`/`sptr`
 Under MWCC uptr/sptr are the very types u32/s32 are (include/types.h), so retail codegen cannot
@@ -119,6 +120,17 @@ def walk(tu, edits, phases, stats):
             if spelled in REPL and optype in PTRISH and "casts" in phases:
                 if edits.add(toks, REPL[spelled], "cast"):
                     stats["cast"] += 1
+            # (T *)(u32)x  where x is already uptr/sptr: the inner cast truncates on LP64 only
+            if c.type.get_canonical().kind == ci.TypeKind.POINTER and operand.kind == K.CSTYLE_CAST_EXPR \
+                    and "casts" in phases:
+                itoks = type_tokens(operand)
+                ikids = list(operand.get_children())
+                inner = strip(ikids[-1]) if ikids else None
+                if itoks is not None and inner is not None and not in_macro(operand, itoks):
+                    ispelled = " ".join(t.spelling for t in itoks)
+                    if ispelled in REPL and inner.type.get_canonical().kind in (ci.TypeKind.ULONG, ci.TypeKind.LONG):
+                        if edits.add(itoks, REPL[ispelled], "narrowed-address"):
+                            stats["narrowed-address"] += 1
             # (T *)local  where local is a u32/s32 function-scope variable
             if c.type.get_canonical().kind == ci.TypeKind.POINTER and operand.kind == K.DECL_REF_EXPR:
                 d = operand.referenced

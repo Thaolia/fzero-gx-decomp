@@ -380,14 +380,14 @@ void fn_12_346BC(uptr arg0) {
     v0 = t0;
     if ((s32)t0 == 0) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_1D4));
-    MWSFSVM_Error((const char *)(u32)v0);
+    MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     v0 = arg0;
     t2 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)v0));
     v0 = t2;
     if ((s32)v0 == 0) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_140));
-    MWSFSVM_Error((const char *)(u32)v0);
+    MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     v0 = *(u32 *)((u8 *)arg0 + 76);
     t4 = fn_80056730(v0, 0);
@@ -398,14 +398,14 @@ void fn_12_346BC(uptr arg0) {
     v0 = t5;
     if (((0) == ((s32)v0))) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_1A0));
-    MWSFSVM_Error((const char *)(u32)v0);
+    MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     v0 = arg0;
     t7 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)v0));
     v0 = t7;
     if ((s32)v0 == 0) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_0));
-    MWSFSVM_Error((const char *)(u32)v0);
+    MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     if ((s32)*(u8 *)((u8 *)arg0 + 112) == 1) {
     *(u8 *)((u8 *)arg0 + 113) = 1;
@@ -556,7 +556,7 @@ void fn_12_349CC(struct fn_12_349CC_MovieModule *self) {
         return;
     }
     fn_12_349CC_inner(self);
-    fn_12_3916C( (fn_12_34798_MovieModule *)(struct fn_12_349CC_MovieModule *)(self), (void *)(u32)(self->field_12c));
+    fn_12_3916C( (fn_12_34798_MovieModule *)(struct fn_12_349CC_MovieModule *)(self), (void *)(uptr)(self->field_12c));
     fn_12_38DC8( (fn_12_34798_MovieModule *)(struct fn_12_349CC_MovieModule *)(self));
     LSC_Start(self->field_4c);
     if (self->field_128 != 0) {

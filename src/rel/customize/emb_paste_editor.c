@@ -1505,7 +1505,7 @@ struct fn_3_1180C_Fn3State {
 
 void fn_3_1180C(void) {
     if ((*(struct fn_3_1180C_Fn3State *)&lbl_3_bss_7EDD8).mode == 0xf) {
-        fn_1_4A00(0, 0xf, (void *)(u32)((*(struct fn_3_1180C_Fn3State *)&lbl_3_bss_7EDD8).value));
+        fn_1_4A00(0, 0xf, (void *)(uptr)((*(struct fn_3_1180C_Fn3State *)&lbl_3_bss_7EDD8).value));
     } else if ((*(struct fn_3_1180C_Fn3State *)&lbl_3_bss_7EDD8).mode == 0) {
         fn_1_FDFF4();
         if ((*(s16 (*)[2])&lbl_3_data_1A40)[0] != -1) {

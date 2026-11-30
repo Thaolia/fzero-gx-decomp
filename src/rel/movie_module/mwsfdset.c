@@ -166,7 +166,7 @@ s32 fn_12_39CF8(Fn12_39CF8_Object *object, s32 mode) {
         resource = object->unk40;
     }
 
-    return fn_12_2D888( (u8 *)(u32)(resource), 7, mode != 1);
+    return fn_12_2D888( (u8 *)(uptr)(resource), 7, mode != 1);
 }
 /* fzgx:end fn_12_39CF8 */
 
@@ -388,7 +388,7 @@ u32 fn_12_3A078(Fn12_3A078_Object *object) {
         return 0;
     }
 
-    if (fn_12_2A55C( (void *)(u32)(object->unk40), (int *)(u32 *)(&result)) != 0) {
+    if (fn_12_2A55C( (void *)(uptr)(object->unk40), (int *)(u32 *)(&result)) != 0) {
         MWSFSVM_Error(lbl_12_rodata_2A7C);
     }
     return result;
@@ -419,7 +419,7 @@ s32 fn_12_3A0F0(Fn12_3A0F0_Object *object) {
         return -1;
     }
 
-    fn_12_2D74C( (u8 *)(u32)(object->unk40), 15, (u32 *)(s32 *)(&result));
+    fn_12_2D74C( (u8 *)(uptr)(object->unk40), 15, (u32 *)(s32 *)(&result));
     switch (result) {
     case 0:
         return 0;
@@ -463,20 +463,20 @@ void fn_12_3A1A4(Fn12_3A1A4_Object *object, s32 mode) {
 
     resource = object->unk40;
     if (mode == 0) {
-        fn_12_2D888( (u8 *)(u32)(resource), 15, 0);
+        fn_12_2D888( (u8 *)(uptr)(resource), 15, 0);
         return;
     }
 
     if (mode == 1) {
-        fn_12_2D888( (u8 *)(u32)(resource), 15, 1);
+        fn_12_2D888( (u8 *)(uptr)(resource), 15, 1);
         return;
     }
 
     if (mode == 2) {
         if (object->unkC == 1) {
-            fn_12_2D888( (u8 *)(u32)(resource), 15, 2);
+            fn_12_2D888( (u8 *)(uptr)(resource), 15, 2);
         } else {
-            fn_12_2D888( (u8 *)(u32)(resource), 15, 1);
+            fn_12_2D888( (u8 *)(uptr)(resource), 15, 1);
         }
     }
 }
@@ -554,7 +554,7 @@ void fn_12_3A300(Fn12_3A300_Object *object, u32 value) {
         } else {
             resource = 0;
         }
-        fn_12_2D888( (u8 *)(u32)(resource), 54, duration);
+        fn_12_2D888( (u8 *)(uptr)(resource), 54, duration);
     }
 }
 /* fzgx:end fn_12_3A300 */
@@ -579,7 +579,7 @@ u32 fn_12_3A36C(Fn12_3A36C_Object *object) {
 
 
 void fn_12_3A384(Fn12_3A384_Object *object, u32 value) {
-    fn_12_34FA8( (void *)(u32)(object->value));
+    fn_12_34FA8( (void *)(uptr)(object->value));
     fn_12_3428C(object, value);
 }
 /* fzgx:end fn_12_3A384 */
@@ -743,7 +743,7 @@ void fn_12_3A598(Fn12_3A598_Object *object, s32 value) {
         MWSFSVM_Error(lbl_12_rodata_2C94);
     } else {
         resource = object->unk40;
-        fn_12_2D888( (u8 *)(u32)(resource), 4, value != 1);
+        fn_12_2D888( (u8 *)(uptr)(resource), 4, value != 1);
     }
 }
 /* fzgx:end fn_12_3A598 */

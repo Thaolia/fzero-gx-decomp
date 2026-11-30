@@ -468,7 +468,7 @@ void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3) {
         module->field4 = ((u32)fn_12_3074(arg1, table + 0x60));
     }
 
-    if (fn_12_3630( (const MovieData *)(u32)(module->field20)) != 1) {
+    if (fn_12_3630( (const MovieData *)(uptr)(module->field20)) != 1) {
         fn_12_309C( (uptr)(void *)(module), (uptr)(void *)(arg1), (uptr)(const void *)(table + 0x164));
     } else {
         switch (arg1->value) {
@@ -489,7 +489,7 @@ void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3) {
 
 /* fzgx:begin fn_12_D38 */
 void fn_12_D38(uptr arg0, uptr arg1, uptr arg2) {
-    fn_12_C60( (MovieModule *)(u32)(arg0), (MovieArg *)(u32)(arg1), 0x20, (void *)(u32)(arg2));
+    fn_12_C60( (MovieModule *)(uptr)(arg0), (MovieArg *)(uptr)(arg1), 0x20, (void *)(uptr)(arg2));
 }
 /* fzgx:end fn_12_D38 */
 
@@ -816,10 +816,10 @@ void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
     v2 = ((s32)(((u32)v0 >> 31) + v0) >> 1);
     *(u32 *)((u8 *)(uptr)arg1 + 72) = ((s32)(((u32)v1 >> 31) + v1) >> 1);
     fn_12_68C((uptr)arg1, v2);
-    fn_12_132C( (void *)(u32)(arg0), (void *)((uptr)arg1), (void *)(u32)(arg2));
+    fn_12_132C( (void *)(uptr)(arg0), (void *)((uptr)arg1), (void *)(uptr)(arg2));
     fn_12_68C((uptr)arg1, v0);
     fn_12_6B8((uptr)arg1, v2);
-    fn_12_132C( (void *)(u32)(arg0), (void *)((uptr)arg1), (void *)(u32)((arg2 + (loc_C[0] << 1))));
+    fn_12_132C( (void *)(uptr)(arg0), (void *)((uptr)arg1), (void *)(uptr)((arg2 + (loc_C[0] << 1))));
 }
 /* fzgx:end fn_12_13D0 */
 
@@ -1374,7 +1374,7 @@ void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2)
     }
 
     if (((s32)fn_12_308C()) == 1) {
-        fn_12_3DCF0( (const CFTYcc420Planar *)(MovieMatrix *)(&m2), (const CFTArgb8888Output *)(MovieSource *)(&s2), (const u8 *)(u32)(arg0->field_38));
+        fn_12_3DCF0( (const CFTYcc420Planar *)(MovieMatrix *)(&m2), (const CFTArgb8888Output *)(MovieSource *)(&s2), (const u8 *)(uptr)(arg0->field_38));
     }
     else {
         fn_12_3DF08( (const CFTYcc420Planar *)(MovieMatrix *)(&m2), (const CFTArgb8888Output *)(MovieSource *)(&s2));
@@ -1473,7 +1473,7 @@ static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 com
         fn_12_3508(handle->alpha, frame->color_adjustment, handle->work_0);
         break;
     case 3:
-        fn_12_34E4(handle->alpha, (void *)(s32)(frame->color_adjustment), handle->work_0);
+        fn_12_34E4(handle->alpha, (void *)(sptr)(frame->color_adjustment), handle->work_0);
         break;
     case 0x15:
         fn_12_3D740(handle->work_0);

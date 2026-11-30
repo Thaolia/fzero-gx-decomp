@@ -3436,13 +3436,13 @@ void fn_1_9AABC(int mode) {
 
 /* fzgx:begin fn_1_9AD20 */
 void fn_1_9AD20(void) {
-    fn_1_9AF80( (fn_1_9AF80_Obj *)(u32)(lbl_1_bss_3BE0->unk_54), lbl_1_bss_3BE0->unk_48, 1);
+    fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(lbl_1_bss_3BE0->unk_54), lbl_1_bss_3BE0->unk_48, 1);
 }
 /* fzgx:end fn_1_9AD20 */
 
 /* fzgx:begin fn_1_9AD54 */
 void fn_1_9AD54(void) {
-    fn_1_9AF80( (fn_1_9AF80_Obj *)(u32)(lbl_1_bss_3BE0->unk_54), lbl_1_bss_3BE0->unk_48, 0);
+    fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(lbl_1_bss_3BE0->unk_54), lbl_1_bss_3BE0->unk_48, 0);
 }
 /* fzgx:end fn_1_9AD54 */
 
