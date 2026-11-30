@@ -189,14 +189,14 @@ void __ARChecksize(void) {
     ARAM_mode = 3;
     ARAM_size = lbl_801A69E8 = 0x1000000;
     __DSPRegs[9] = (u16)((__DSPRegs[9] & ~(0x00000007 | 0x00000038)) | 0x20 | 2 | 1);
-    test_data = (u32 *)((((u32)((uptr)(test_data_pad)) + 32 - 1) & ~(32 - 1)));
-    dummy_data = (u32 *)((((u32)((uptr)(dummy_data_pad)) + 32 - 1) & ~(32 - 1)));
-    buffer = (u32 *)((((u32)((uptr)(buffer_pad)) + 32 - 1) & ~(32 - 1)));
-    save1 = (u32 *)((((u32)((uptr)(save_pad_1)) + 32 - 1) & ~(32 - 1)));
-    save2 = (u32 *)((((u32)((uptr)(save_pad_2)) + 32 - 1) & ~(32 - 1)));
-    save3 = (u32 *)((((u32)((uptr)(save_pad_3)) + 32 - 1) & ~(32 - 1)));
-    save4 = (u32 *)((((u32)((uptr)(save_pad_4)) + 32 - 1) & ~(32 - 1)));
-    save5 = (u32 *)((((u32)((uptr)(save_pad_5)) + 32 - 1) & ~(32 - 1)));
+    test_data = (u32 *)((((uptr)(test_data_pad)) + 32 - 1) & ~(32 - 1));
+    dummy_data = (u32 *)((((uptr)(dummy_data_pad)) + 32 - 1) & ~(32 - 1));
+    buffer = (u32 *)((((uptr)(buffer_pad)) + 32 - 1) & ~(32 - 1));
+    save1 = (u32 *)((((uptr)(save_pad_1)) + 32 - 1) & ~(32 - 1));
+    save2 = (u32 *)((((uptr)(save_pad_2)) + 32 - 1) & ~(32 - 1));
+    save3 = (u32 *)((((uptr)(save_pad_3)) + 32 - 1) & ~(32 - 1));
+    save4 = (u32 *)((((uptr)(save_pad_4)) + 32 - 1) & ~(32 - 1));
+    save5 = (u32 *)((((uptr)(save_pad_5)) + 32 - 1) & ~(32 - 1));
     for (i = 0; i < 8; i++) {
         *(test_data + i) = 0xdeadbeef;
         *(dummy_data + i) = 0xbad0bad0;

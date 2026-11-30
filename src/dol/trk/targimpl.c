@@ -554,15 +554,15 @@ s32 TRKTargetSupportRequest(void) {
         }
         gTRKCPUState.Default.GPR[3] = local_c;
     } else if (state == 0xD4) {
-        local_8 = *(s32 *)gTRKCPUState.Default.GPR[5];
+        local_8 = *(s32 *)(uptr)gTRKCPUState.Default.GPR[5];
         result = fn_8008A80C(gTRKCPUState.Default.GPR[4], &local_8, gTRKCPUState.Default.GPR[6] & 0xFF, &local_c);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }
         gTRKCPUState.Default.GPR[3] = local_c;
-        *(s32 *)gTRKCPUState.Default.GPR[5] = local_8;
+        *(s32 *)(uptr)gTRKCPUState.Default.GPR[5] = local_8;
     } else {
-        p14 = (u32 *)gTRKCPUState.Default.GPR[5];
+        p14 = (u32 *)(uptr)gTRKCPUState.Default.GPR[5];
         result = fn_8008AD00(gTRKCPUState.Default.GPR[4], gTRKCPUState.Default.GPR[6], p14, &local_c, 1, state == 0xD1 ? 1 : 0);
         if (local_c == 0 && result != 0) {
             local_c = 1;

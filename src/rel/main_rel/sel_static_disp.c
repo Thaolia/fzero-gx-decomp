@@ -5099,7 +5099,7 @@ void fn_1_13D02C(void) {
         fn_1_49410();
         v12 = lbl_1_rodata_8DB4;
         fn_1_496FC(v12, lbl_1_rodata_8D94);
-        fn_1_495C8( (u8)(void*)((void *)9));
+        fn_1_495C8( (u8)9);
         fn_1_494DC(37);
         loc_14 = loc_24.a[4];
         fn_1_49514(&loc_14);
@@ -5122,7 +5122,7 @@ void fn_1_13D02C(void) {
         fn_1_49410();
         v12 = lbl_1_rodata_8DB8;
         fn_1_496FC(v12, lbl_1_rodata_8D94);
-        fn_1_495C8( (u8)(void*)((void *)9));
+        fn_1_495C8( (u8)9);
         fn_1_494DC(37);
         loc_C = loc_24.a[4];
         fn_1_49514(&loc_C);

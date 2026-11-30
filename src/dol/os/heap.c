@@ -4,8 +4,8 @@
 
 #define ALIGNMENT 32
 
-#define InRange(cell, arenaStart, arenaEnd) ((u32)arenaStart <= (u32)cell) && ((u32)cell < (u32)arenaEnd)
-#define OFFSET(n, a) (((u32)(n)) & ((a) - 1))
+#define InRange(cell, arenaStart, arenaEnd) ((uptr)arenaStart <= (uptr)cell) && ((uptr)cell < (uptr)arenaEnd)
+#define OFFSET(n, a) (((uptr)(n)) & ((a) - 1))
 
 typedef struct Cell {
     struct Cell *prev;

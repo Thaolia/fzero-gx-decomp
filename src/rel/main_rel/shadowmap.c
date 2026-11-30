@@ -66,12 +66,12 @@ typedef struct {
 
 typedef f32 ShadowMtx[3][4];
 
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern ShadowCam *lbl_801A66CC;
 extern ShadowMtx *lbl_801A6D00;
 
 extern f64 __fabs(f64);
-extern void *GXGetTexBufferSize(int, int, int, int, int);
+extern u32 GXGetTexBufferSize(int, int, int, int, int);
 extern void GXInitTexObj(void *, void *, int, int, int, int, int, int);
 extern void GXInitTexObjLOD(void *, int, int, f32, f32, f32, int, int, int);
 extern void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
@@ -134,8 +134,8 @@ extern void fn_80074788(u32);
 extern void fn_800747D0(u32, u32, u32, u32, u32, u32, u32);
 extern void fn_80074918(u32, u32, u32);
 extern void fn_80077BAC(void *);
-extern void *fn_1_45D0(void *, int, char *, int);
-extern void fn_1_46B4(void *, void *, char *, int);
+extern void *fn_1_45D0(int, int, char *, int);
+extern void fn_1_46B4(int, void *, char *, int);
 extern void fn_1_5489C(void *, void *);
 extern void *fn_1_548AC(u32 size);
 extern void *fn_1_54384(f32);
@@ -151,7 +151,7 @@ static const ShadowColor lbl_1_rodata_28B0 = {0, 0, 0, 0};
 
 /* fzgx:begin fn_1_5672C */
 void fn_1_5672C(ShadowMap *maps, int count) {
-    void *size;
+    u32 size;
     int i;
     ShadowMap *map;
 
@@ -163,7 +163,7 @@ void fn_1_5672C(ShadowMap *maps, int count) {
         map->state = 0;
         map->alpha = 0.0f;
         map->texObj = fn_1_45D0(lbl_801A6410, 0x20, "shadowmap.c", 0x67);
-        map->texBuf = fn_1_45D0(lbl_801A6410, (int)size, "shadowmap.c", 0x68);
+        map->texBuf = fn_1_45D0(lbl_801A6410, size, "shadowmap.c", 0x68);
         map->model = NULL;
         map->target = NULL;
         GXInitTexObj(map->texObj, map->texBuf, 0x40, 0x40, 0, 0, 0, 0);

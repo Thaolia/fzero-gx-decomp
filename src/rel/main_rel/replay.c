@@ -849,7 +849,7 @@ extern void fn_1_F3574(ReplayState_F3574 *state, u8 index, u8 value, u8 kind, u8
 void fn_1_F37F4(void) {
     s32 index;
 
-    if (*(u16 *)((*(u32 (*)[17])&lbl_1_bss_7EFD8)[16] + 0xfef0) == 0) {
+    if (*(u16 *)((*(uptr (*)[17])&lbl_1_bss_7EFD8)[16] + 0xfef0) == 0) {
         return;
     }
 

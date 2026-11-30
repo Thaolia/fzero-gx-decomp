@@ -16,9 +16,9 @@ void *memmove(void *destination, const void *source, size_t count);
 void *memmove(void *destination, const void *source, size_t count) {
     unsigned char *source_byte;
     unsigned char *destination_byte;
-    int reverse = (unsigned int)source < (unsigned int)destination;
+    int reverse = (uptr)source < (uptr)destination;
     if (count >= 32) {
-        if (((unsigned int)destination ^ (unsigned int)source) & 3) {
+        if (((uptr)destination ^ (uptr)source) & 3) {
             if (!reverse)
                 __copy_longs_unaligned(destination, source, count);
             else

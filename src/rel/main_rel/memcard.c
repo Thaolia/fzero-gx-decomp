@@ -4865,7 +4865,7 @@ void fn_1_AB45C(int index) {
 /* fzgx:begin fn_1_AB478 */
 /* VIEWS */
 void fn_1_AB478(Fn1AB478Obj *obj) {
-    obj->unk_C = ((int)fn_1_45D0((uptr)lbl_801A6410, 0xA000,
+    obj->unk_C = ((uptr)fn_1_45D0((uptr)lbl_801A6410, 0xA000,
                            (void *)"memcard.c", 0x657));
     obj->unk_24->unk_2 = 0x12c;
     obj->unk_7 = 0;
@@ -8735,12 +8735,12 @@ void fn_1_B22AC(MemcardCtx *ctx, s32 kind) {
         fn_1_46B4(lbl_801A6410, entry->unk_2C, "memcard.c", 0x16f4);
         entry->unk_2C = 0;
     }
-    entry->unk_2C = fn_1_4630((void *)lbl_801A6410, ctx->unk_24->unk_B8, "memcard.c", 0x16f7);
+    entry->unk_2C = fn_1_4630(lbl_801A6410, ctx->unk_24->unk_B8, "memcard.c", 0x16f7);
     if (ctx->unk_24->unk_DC != 0) {
         fn_1_46B4(lbl_801A6410, ctx->unk_24->unk_DC, "memcard.c", 0x16f9);
         ctx->unk_24->unk_DC = 0;
     }
-    ctx->unk_24->unk_DC = fn_1_4630((void *)lbl_801A6410, ctx->unk_24->unk_0C, "memcard.c", 0x16fc);
+    ctx->unk_24->unk_DC = fn_1_4630(lbl_801A6410, ctx->unk_24->unk_0C, "memcard.c", 0x16fc);
 }
 /* fzgx:end fn_1_B22AC */
 
@@ -9275,7 +9275,7 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
                             fn_1_46B4(lbl_801A6410, *(u32 *)(rec + 0x2c), "memcard.c", 0x19ae);
                             *(u32 *)(rec + 0x2c) = 0;
                         }
-                        *(u32 *)(rec + 0x2c) = fn_1_4630((void *)lbl_801A6410, 0x0a, "memcard.c", 0x19b1);
+                        *(u32 *)(rec + 0x2c) = fn_1_4630(lbl_801A6410, 0x0a, "memcard.c", 0x19b1);
                         fn_80008BA8((void *)(*(uptr *)(rec + 0x2c)), (void *)&hdr10, 0x0a);
                     } else if (rec[1] == 5) {
                         if (*(u32 *)(rec + 0x2c) != 0) {
@@ -9296,7 +9296,7 @@ rec = ctx->unk_24->unk_DC + ctx->unk_2D * 0x30 - 0x30;
                             fn_1_46B4(lbl_801A6410, *(u32 *)(rec + 0x2c), "memcard.c", 0x19ce);
                             *(u32 *)(rec + 0x2c) = 0;
                         }
-                        *(u32 *)(rec + 0x2c) = fn_1_4630((void *)lbl_801A6410, 8, "memcard.c", 0x19d1);
+                        *(u32 *)(rec + 0x2c) = fn_1_4630(lbl_801A6410, 8, "memcard.c", 0x19d1);
                         fn_80008BA8((void *)(*(uptr *)(rec + 0x2c)), (void *)&buf8, 8);
                     }
                 } else {

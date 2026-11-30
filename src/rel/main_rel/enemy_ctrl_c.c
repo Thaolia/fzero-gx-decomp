@@ -1548,7 +1548,7 @@ s32 fn_1_D123C(u32 arg0) {
     }
     size = fn_1_45B2C(&res);
     if ((*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0] != 0) {
-        entry = (u32 *)(*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0];
+        entry = (u32 *)(*(uptr **)&lbl_1_bss_7ACE0)[(u8)arg0];
     } else {
         entry = (u32 *)fn_1_45D0(*(u32 *)&lbl_801A6410,
                              (((size + 0x1F) & ~0x1F) + 0x20),
@@ -1590,7 +1590,7 @@ s32 fn_1_D123C(u32 arg0) {
     }
     size2 = fn_1_45B2C(&res);
     if ((*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] != 0) {
-        entry2 = (u32 *)(*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0];
+        entry2 = (u32 *)(*(uptr **)&lbl_1_bss_7ACDC)[(u8)arg0];
     } else {
         entry2 = (u32 *)fn_1_45D0(*(u32 *)&lbl_801A6410,
                              (((size2 + 0x1F) & ~0x1F) + 0x20),

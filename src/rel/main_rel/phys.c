@@ -3292,13 +3292,13 @@ void fn_1_E5980(void *base, f32 value) {
 /* fzgx:begin fn_1_E5988 */
 void fn_1_E5988(void *base, void *value) {
     if (value == NULL) {
-        fn_80008BEC(((char *)base + 0x54), (int)(void *)(NULL), 0xC);
+        fn_80008BEC(((char *)base + 0x54), 0, 0xC);
     } else {
         fn_80008BA8(((char *)base + 0x54), value, 0xC);
     }
 
     if (value == NULL) {
-        fn_80008BEC(((char *)base + 0x60), (int)(void *)(NULL), 0xC);
+        fn_80008BEC(((char *)base + 0x60), 0, 0xC);
     } else {
         fn_80008BA8(((char *)base + 0x60), value, 0xC);
     }
@@ -3308,7 +3308,7 @@ void fn_1_E5988(void *base, void *value) {
 /* fzgx:begin fn_1_E5A0C */
 void fn_1_E5A0C(void *base, void *value) {
     if (value == NULL) {
-        fn_80008BEC(((char *)base + 0x2C), (int)(void *)(NULL), 0xC);
+        fn_80008BEC(((char *)base + 0x2C), 0, 0xC);
     } else {
         fn_80008BA8(((char *)base + 0x2C), value, 0xC);
     }
@@ -3318,7 +3318,7 @@ void fn_1_E5A0C(void *base, void *value) {
 /* fzgx:begin fn_1_E5A50 */
 void fn_1_E5A50(void *base, void *value) {
     if (value == NULL) {
-        fn_80008BEC(((char *)base + 0x38), (int)(void *)(NULL), 0xC);
+        fn_80008BEC(((char *)base + 0x38), 0, 0xC);
     } else {
         fn_80008BA8(((char *)base + 0x38), value, 0xC);
     }
@@ -3328,7 +3328,7 @@ void fn_1_E5A50(void *base, void *value) {
 /* fzgx:begin fn_1_E5A94 */
 void fn_1_E5A94(void *base, void *value) {
     if (value == NULL) {
-        fn_80008BEC(((char *)base + 0x6C), (int)(void *)(NULL), 0xC);
+        fn_80008BEC(((char *)base + 0x6C), 0, 0xC);
     } else {
         fn_80008BA8(((char *)base + 0x6C), value, 0xC);
     }

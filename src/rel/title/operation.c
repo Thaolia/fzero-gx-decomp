@@ -587,9 +587,9 @@ void fn_8_6F1C(void) {
     fn_1_4D0A0();
     fn_1_49738((uptr)fn_1_5233C);
     fn_1_49748((5.0f));
-    fn_1_4AE0C((const char *)(*(u32 (*)[6])&lbl_8_data_8224)[lbl_801A66B4]);
+    fn_1_4AE0C((const char *)(*(uptr (*)[6])&lbl_8_data_8224)[lbl_801A66B4]);
     fn_1_49738(0);
-    fn_1_4AE0C((const char *)(*(u32 (*)[6])&lbl_8_data_8258)[lbl_801A66B4]);
+    fn_1_4AE0C((const char *)(*(uptr (*)[6])&lbl_8_data_8258)[lbl_801A66B4]);
     buf_8 = fn_8_6F1C_fzgx_pool_table4[0];
     *(u8 *)((u8 *)&buf_8 + 3) = (u8)((255.0f) * temp_f31);
     buf_C = buf_8;

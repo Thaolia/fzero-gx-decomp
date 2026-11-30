@@ -438,7 +438,7 @@ void OSExceptionInit(void) {
             }
         }
         destAddr =
-            (void *)((void *)((u32)(__OSExceptionLocations[(u32)exception]) + (0x8000 << 16)));
+            (void *)((void *)((uptr)(__OSExceptionLocations[(u32)exception]) + (0x8000 << 16)));
         memcpy(destAddr, handlerStart, handlerSize);
         DCFlushRangeNoSync(destAddr, handlerSize);
         __sync();

@@ -17956,7 +17956,7 @@ void fn_17_416C(void) {
         fn_1_9818C((s16)lbl_17_bss_34[i]);
         lbl_17_bss_34[i] = (u32)-1;
         if ((*(u32 (*)[8])&lbl_17_bss_D8)[i] != 0) {
-            fn_1_8F494((void *)(*(u32 (*)[8])&lbl_17_bss_D8)[i]);
+            fn_1_8F494((void *)(*(uptr (*)[8])&lbl_17_bss_D8)[i]);
             fn_1_46B4(lbl_801A6410, (*(u32 (*)[8])&lbl_17_bss_D8)[i], (const char *)(u8 *)((*(u8 (*)[592])&lbl_17_data_63E50)), 0x9e8);
             (*(u32 (*)[8])&lbl_17_bss_D8)[i] = 0;
         }

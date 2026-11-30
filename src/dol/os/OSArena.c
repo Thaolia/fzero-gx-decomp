@@ -1,7 +1,7 @@
 #include <dolphin/os.h>
 
-#define ROUND(n, a) (((u32)(n) + (a) - 1) & ~((a) - 1))
-#define TRUNC(n, a) (((u32)(n)) & ~((a) - 1))
+#define ROUND(n, a) (((uptr)(n) + (a) - 1) & ~((a) - 1))
+#define TRUNC(n, a) (((uptr)(n)) & ~((a) - 1))
 
 extern void *__OSArenaHi;
 extern void *__OSArenaLo;

@@ -133,11 +133,11 @@ void GXSetGPFifo(GXFifoObj *fifo) {
     __GXFifoReadDisable();
     __GXWriteFifoIntEnable(0, 0);
     lbl_801A6BF4 = fifo;
-    __cpReg[16] = (u16)fifo->base;
-    __cpReg[18] = (u16)fifo->end;
-    __cpReg[24] = (u16)fifo->rw_dst;
-    __cpReg[26] = (u16)fifo->write_ptr;
-    __cpReg[28] = (u16)fifo->read_ptr;
+    __cpReg[16] = (u16)(uptr)fifo->base;
+    __cpReg[18] = (u16)(uptr)fifo->end;
+    __cpReg[24] = (u16)(uptr)fifo->rw_dst;
+    __cpReg[26] = (u16)(uptr)fifo->write_ptr;
+    __cpReg[28] = (u16)(uptr)fifo->read_ptr;
     __cpReg[20] = (u16)fifo->high_wtrmark;
     __cpReg[22] = (u16)fifo->low_wtrmark;
     __cpReg[17] = ((uptr)fifo->base & 0x3FFFFFFF) >> 16;
@@ -171,9 +171,9 @@ void __GXSaveCPUFifoAux(GXFifoObj *fifo) {
     int interrupts = OSDisableInterrupts();
 
     GXFlush();
-    fifo->base = (void *)(__piReg[3] + 0x80000000);
-    fifo->end = (void *)(__piReg[4] + 0x80000000);
-    fifo->write_ptr = (void *)((__piReg[5] & ~0x4000000) + 0x80000000);
+    fifo->base = (void *)(uptr)(__piReg[3] + 0x80000000);
+    fifo->end = (void *)(uptr)(__piReg[4] + 0x80000000);
+    fifo->write_ptr = (void *)(uptr)((__piReg[5] & ~0x4000000) + 0x80000000);
     if (lbl_801A6BFC != 0) {
         do {
             uptr temp = __cpReg[29] << 16;
@@ -206,13 +206,13 @@ void GXGetGPStatus(GXBool *overhi, GXBool *underlow, GXBool *readIdle, GXBool *c
 
 void GXGetFifoPtrs(GXFifoObj *fifo, void **readPtr, void **writePtr) {
     if (fifo == lbl_801A6BF0) {
-        fifo->write_ptr = (void *)(0x80000000 + (__piReg[5] & 0xFBFFFFFF));
+        fifo->write_ptr = (void *)(uptr)(0x80000000 + (__piReg[5] & 0xFBFFFFFF));
     }
     if (fifo == lbl_801A6BF4) {
         do {
             u32 temp = __cpReg[29] << 16;
             temp |= __cpReg[28];
-            fifo->read_ptr = (void *)(0x80000000 + temp);
+            fifo->read_ptr = (void *)(uptr)(0x80000000 + temp);
         } while (0);
         do {
             u32 temp = __cpReg[25] << 16;

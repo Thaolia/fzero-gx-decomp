@@ -286,8 +286,8 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
 extern int __abs(int);
 extern const FontPacket lbl_1_rodata_26F8;
-extern u32 fn_1_45D0(void *, void *, char *, int);
-extern void fn_1_46B4(u32, u32, void *, int);
+extern uptr fn_1_45D0(s32, s32, char *, int);
+extern void fn_1_46B4(s32, uptr, void *, int);
 extern void fn_1_47F74(s32);
 extern void fn_1_48140(u16);
 void fn_1_4B6D4(const FontPacket *pkt, const FontState *state, const FontInfo *font, f32 advance);
@@ -750,7 +750,7 @@ int fn_1_48A0C(int ch, s32 idx, FontInfo *font, int noLoad) {
     if (noLoad) {
         lbl_1_bss_3E060[tex] = (uptr)OSAllocFromArenaLo(font->tex_size, 0x20);
     } else {
-        lbl_1_bss_3E060[tex] = fn_1_45D0((void *)lbl_801A6410, (void *)font->tex_size, "font.c", 0x14E);
+        lbl_1_bss_3E060[tex] = fn_1_45D0(lbl_801A6410, font->tex_size, "font.c", 0x14E);
     }
     if (lbl_1_bss_3E060[tex] == 0) {
         OSPanic("font.c", 0x150, "cannot OSAlloc at font_test_init\n");

@@ -422,7 +422,7 @@ void OSDumpContext(OSContext *context) {
         OSRestoreInterrupts(enabled);
     }
     OSReport("\nAddress:      Back Chain    LR Save\n");
-    for (i = 0, p = (u32 *)context->gpr[1]; p && (uptr)p != 0xffffffff && i++ < 16; p = (u32 *)*p) {
+    for (i = 0, p = (u32 *)(uptr)context->gpr[1]; p && (uptr)p != 0xffffffff && i++ < 16; p = (u32 *)(uptr)*p) {
         OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
     }
 }

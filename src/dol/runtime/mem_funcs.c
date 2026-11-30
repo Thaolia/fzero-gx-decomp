@@ -162,7 +162,7 @@ void __copy_longs_unaligned(void *dst, const void *src, size_t n) {
             *++(((unsigned char *)dst)) = *++(((unsigned char *)src));
         while (--i);
     }
-    src_offset = ((unsigned int)(((unsigned char *)src) + 1)) & 3;
+    src_offset = ((uptr)(((unsigned char *)src) + 1)) & 3;
     left_shift = src_offset << 3;
     right_shift = 32 - left_shift;
     ((unsigned char *)src) -= src_offset;
@@ -204,7 +204,7 @@ void __copy_longs_rev_unaligned(void *dst, const void *src, size_t n) {
             *--((unsigned char *)dst) = *--((unsigned char *)src);
         while (--i);
     }
-    src_offset = ((unsigned int)((unsigned char *)src)) & 3;
+    src_offset = ((uptr)((unsigned char *)src)) & 3;
     left_shift = src_offset << 3;
     right_shift = 32 - left_shift;
     ((unsigned char *)src) += 4 - src_offset;

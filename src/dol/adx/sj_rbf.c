@@ -193,15 +193,15 @@ void fn_80058070(SjRing* p, int mode, SjSpan* span)
         p->unkC += span->len;
 
         {
-            int offset = (int)span->ptr - (int)p->unk1C;
+            sptr offset = (sptr)span->ptr - (sptr)p->unk1C;
             if (offset < p->unk24) {
                 int n = p->unk24 - offset;
                 if (span->len < n) {
                     n = span->len;
                 }
                 {
-                    char* d = (char*)offset + (int)p->unk1C;
-                    d = (char*)p->unk20 + (int)d;
+                    char* d = (char*)offset + (sptr)p->unk1C;
+                    d = (char*)p->unk20 + (sptr)d;
                     memcpy(d, span->ptr, n);
                 }
             }

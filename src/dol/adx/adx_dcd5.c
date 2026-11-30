@@ -61,9 +61,9 @@ int fn_8004EFA8(const signed char *input, int num_samples, short *output_l, shor
      * stack slot as escaped (worst-case alias), so the final scheduler orders the parameter loads after
      * the prologue's `stw r31`, as retail does. CRI built ADX with a compiler build we do not have,
      * whose loads carry that dependence without help. */
-    escaped = (int)&random_state == result;
-    escaped = (int)&random_multiplier == result;
-    escaped = (int)&random_increment == result;
+    escaped = (sptr)&random_state == result;
+    escaped = (sptr)&random_multiplier == result;
+    escaped = (sptr)&random_increment == result;
     return result;
 }
 #pragma opt_dead_assignments reset
@@ -156,9 +156,9 @@ int fn_8004F00C(const signed char *input, int num_samples, short *output_left,
      * of them reaches the object code. They make MWCC treat the parameter slots as escaped, so the final
      * scheduler orders the three parameter loads after the prologue's stmw, as retail does. CRI built ADX
      * with a compiler build we do not have. */
-    escaped = (int)&random_state == num_samples;
-    escaped = (int)&random_multiplier == num_samples;
-    escaped = (int)&random_increment == num_samples;
+    escaped = (sptr)&random_state == num_samples;
+    escaped = (sptr)&random_multiplier == num_samples;
+    escaped = (sptr)&random_increment == num_samples;
     delay_left[0] = previous_left;
     delay_left[1] = older_left;
     delay_right[0] = previous_right;
@@ -222,7 +222,7 @@ int fn_8004F26C(const signed char *input, int num_samples, short *output_left,
      * overlaps older_left), the 0x66666667 high half is r20 and the table's is r21. The coefficient1 write
      * keeps that parameter's entry copy until register allocation. Without them the function is 10 rows
      * off, all in the entry block. */
-    dead_sum = (int)state + multiplier;
+    dead_sum = (sptr)state + multiplier;
     ADX_COMPILER_DIFF_DEAD_WRITE(dead_sum);
     ADX_COMPILER_DIFF_DEAD_WRITE(num_blocks);
     ADX_COMPILER_DIFF_DEAD_WRITE(increment);
@@ -374,7 +374,7 @@ int fn_8004F55C(const signed char *input, int num_blocks, short *output, short d
      * escaped (worst-case alias), so the final scheduler orders the random_increment load after the
      * prologue's stmw, as retail does. CRI built ADX with a compiler build we do not have, whose loads
      * carry that dependence without help. */
-    escaped = (int)&random_increment == num_blocks;
+    escaped = (sptr)&random_increment == num_blocks;
     delay[0] = previous;
     delay[1] = older;
     return num_blocks;
