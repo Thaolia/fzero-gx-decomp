@@ -70,24 +70,24 @@ typedef union {
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-uptr fzgx_obj_lbl_1_bss_7ACD8;
+uptr fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8;
 u32 lbl_1_bss_7ACDC;
 u32 lbl_1_bss_7ACE0;
-u8 lbl_1_bss_7ACE0__fzgx_offset_4;
-u8 fzgx_obj_lbl_1_bss_7ACE5;
-u16 fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6;
-u32 fzgx_obj_lbl_1_bss_7ACE8;
+u8 fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4;
+u8 fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5;
+u16 fn_1_D1780__fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6;
+u32 fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8;
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_7ACD8;
+    s = *(u8 *)&fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8;
     s = *(u8 *)&lbl_1_bss_7ACDC;
     s = *(u8 *)&lbl_1_bss_7ACE0;
-    s = lbl_1_bss_7ACE0__fzgx_offset_4;
-    s = fzgx_obj_lbl_1_bss_7ACE5;
-    s = *(u8 *)&fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_7ACE8;
+    s = fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4;
+    s = fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5;
+    s = *(u8 *)&fn_1_D1780__fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6;
+    s = *(u8 *)&fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8;
 }
 #pragma section code_type ".text"
 
@@ -109,14 +109,14 @@ void fn_1_D1848(void) {
 
     
     fn_1_D2F50();
-    fzgx_obj_lbl_1_bss_7ACD8 = fn_1_4630(lbl_801A6410, 0x258, lbl_1_data_3DA2C, 0x15F);
-    fzgx_obj_lbl_1_bss_7ACE8 = 0;
+    fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8 = fn_1_4630(lbl_801A6410, 0x258, lbl_1_data_3DA2C, 0x15F);
+    fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8 = 0;
     idx = fn_1_86624();
-    lbl_1_bss_7ACE0__fzgx_offset_4 = idx;
+    fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 = idx;
     lbl_1_bss_7ACDC = fn_1_4630(lbl_801A6410, idx << 2, lbl_1_data_3DA2C, 0x173);
-    lbl_1_bss_7ACE0 = fn_1_4630(lbl_801A6410, lbl_1_bss_7ACE0__fzgx_offset_4 << 2, lbl_1_data_3DA2C, 0x174);
+    lbl_1_bss_7ACE0 = fn_1_4630(lbl_801A6410, fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 << 2, lbl_1_data_3DA2C, 0x174);
     texsize = GXGetTexBufferSize(0x40, 0x40, 5, 0, 0);
-    obj = (Obj_1_bss_7ACD8_Target *)fzgx_obj_lbl_1_bss_7ACD8;
+    obj = (Obj_1_bss_7ACD8_Target *)fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8;
     for (i = 0; i < 6; i++) {
         FaceInit init = { 0.0f, 0.0f, 1.8f };
         *(FaceInit *)&obj->unk_2C = init;

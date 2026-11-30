@@ -264,7 +264,7 @@ extern const int lbl_12_rodata_C78[100];
 
 static int lbl_12_bss_7C58;                       /* sflib_sizeof_sfdhn */
 static int lbl_12_bss_7C5C;
-static const char *lbl_12_bss_7C5C__fzgx_offset_4; /* cri_verstr_ptr */
+static const char *fn_12_24C48__lbl_12_bss_7C5C__fzgx_offset_4; /* cri_verstr_ptr */
 static SfdLibraryWork lbl_12_bss_7C64;            /* SFLIB_libwork */
 
 #pragma section code_type ".fzgxpool"
@@ -272,7 +272,7 @@ static void sfd_lib_layout(void) {
     const void *volatile object; /* fzgx-allow: S2 bss object first-access order */
     object = &lbl_12_bss_7C58;
     object = &lbl_12_bss_7C5C;
-    object = &lbl_12_bss_7C5C__fzgx_offset_4;
+    object = &fn_12_24C48__lbl_12_bss_7C5C__fzgx_offset_4;
     object = &lbl_12_bss_7C64;
 }
 #pragma section code_type ".text"
@@ -300,7 +300,7 @@ int fn_12_24C48(SfdLibraryConfig *config) {
     int i;
 
     lbl_12_bss_7C58 = 0x29D8; /* sizeof(SfdHandle) */
-    lbl_12_bss_7C5C__fzgx_offset_4 = lbl_12_rodata_B00;
+    fn_12_24C48__lbl_12_bss_7C5C__fzgx_offset_4 = lbl_12_rodata_B00;
     fn_80058680();
     fn_12_33428(&lbl_12_bss_7C64, 0, sizeof(lbl_12_bss_7C64) / sizeof(unsigned int));
     fn_12_57F0(lbl_12_bss_7C64.default_conditions, lbl_12_rodata_C78,

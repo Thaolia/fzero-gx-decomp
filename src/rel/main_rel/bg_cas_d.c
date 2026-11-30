@@ -1859,10 +1859,10 @@ done:
 
 
 
-static u32 fzgx_pool_data_lbl_1_data_3EFB8[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x23
 };
-static u32 fzgx_pool_data_lbl_1_data_3EFB8_4[65] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_4[65] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x6D5F6675, 0x74320000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -1873,34 +1873,34 @@ static u32 fzgx_pool_data_lbl_1_data_3EFB8_4[65] = {  /* fzgx-allow: A1 retail d
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x1
 };
-static u32 fzgx_pool_data_lbl_1_data_3F0C0[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3F0C0[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x82A482CB, 0x82A482CB, 0x8382815B, 0x83682882, 0xBB82A482, 0xB382C882, 0xB5290000, 0x82D482E7,
     0x82F182D4, 0x82E782F1, 0x8382815B, 0x83682850, 0x41443029, 0x0, 0x82AE82E9, 0x82AE82E9,
     0x8382815B, 0x83682850, 0x41443129, 0x0, (uptr)lbl_1_data_3F0C0__fzgx_offset_0, (uptr)lbl_1_data_3F0DC__fzgx_offset_0, (uptr)lbl_1_data_3F0F8__fzgx_offset_0
 };
-static u32 fzgx_pool_data_lbl_1_data_3EFB8_164[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_164[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x74657374, 0x5F6D6F64, 0x656C2F25, 0x732F2573, 0x2E74706C, 0x0
 };
-static u32 fzgx_pool_data_lbl_1_data_3EFB8_17C[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_17C[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x74657374, 0x5F6D6F64, 0x656C2F25, 0x732F2573, 0x2E676D61, 0x0
 };
-static u32 fzgx_pool_data_lbl_1_data_3EFB8_194[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_194[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x436C6F74, 0x6843616C, 0x63000000
 };
-static u32 fzgx_pool_data_lbl_1_data_3EFB8_1A0[9] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_1A0[9] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x436C6F74, 0x68446973, 0x70000000, 0x25730000, 0x436C6F74, 0x68205465, 0x7374205B, 0x25735D20,
     0x25640A00
 };
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout_lbl_1_data_3EFB8(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3EFB8;
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3EFB8_4;
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3F0C0;
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3EFB8_164;
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3EFB8_17C;
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3EFB8_194;
-    s = *(u8 *)fzgx_pool_data_lbl_1_data_3EFB8_1A0;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_4;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3F0C0;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_164;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_17C;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_194;
+    s = *(u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_1A0;
 }
 #pragma section code_type ".text"
 
@@ -1916,17 +1916,17 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
     p->unk_8 = 0;
     p->unk_C = 0;
     p->unk_10 = 0;
-    sprintf(buf, (const char *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8_164)), ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + 4, ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + 4);
+    sprintf(buf, (const char *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_164)), ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + 4, ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + 4);
     p->unk_C = (uptr)fn_80071484((uptr)buf);
-    sprintf(buf, (const char *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8_17C)), ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4, ((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4);
+    sprintf(buf, (const char *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_17C)), ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4, ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4);
     p->unk_10 = fn_80070F44(buf, (void *)p->unk_C);
     GXInvalidateTexAll();
     fn_1_435C(arg0);
-    fn_1_3F8C( (char *)(u8 *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8_194)), (void *)(u32 (*)(void))(fn_1_10161C), (void *)(u32)(0), 5);
+    fn_1_3F8C( (char *)(u8 *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_194)), (void *)(u32 (*)(void))(fn_1_10161C), (void *)(u32)(0), 5);
     fn_1_435C(arg1);
-    fn_1_3F8C( (char *)(u8 *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8_1A0)), (void *)(u32 (*)(void))(fn_1_1018BC), (void *)(u32)(0), 5);
+    fn_1_3F8C( (char *)(u8 *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_1A0)), (void *)(u32 (*)(void))(fn_1_1018BC), (void *)(u32)(0), 5);
     p->unk_14 = 1;
-    d = *(u32 *)(((u8 *)fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104);
+    d = *(u32 *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104);
     idx = (p->unk_4 + d) % d;
     p->unk_4 = idx;
     obj = *(u32 **)(((u8 *)p->unk_10) + 8) ;
@@ -2152,25 +2152,25 @@ typedef struct {
 /* the TU's .data from lbl_1_data_3EFB8, at retail offsets, so MWCC addresses it off one section base: the
  * model entry, the three mode names and their table at +0x158, then this function's two formats at +0x1AC and
  * +0x1B0; the gap objects stand for the retail data in between, which this function does not touch */
-fn_1_1018BC_Entry fzgx_obj_lbl_1_data_3EFB8[1] = { { 0x23, "m_fut2" } };
-u32 fzgx_pool_gap_104 = 1;
+fn_1_1018BC_Entry fn_1_10161C__fzgx_obj_lbl_1_data_3EFB8[1] = { { 0x23, "m_fut2" } };
+u32 fn_1_10161C__fzgx_pool_gap_104 = 1;
 /* the cloth test's three mode names, in Shift-JIS: "uneune (wavy) mode (no control)",
  * "buranburan (dangling) mode (PAD0)", "guruguru (spinning) mode (PAD1)" */
-char *fzgx_pool_data_158[3] = {
+char *fn_1_10161C__fzgx_pool_data_158[3] = {
     "\x82\xa4\x82\xcb\x82\xa4\x82\xcb\x83\x82\x81[\x83h(\x82\xbb\x82\xa4\x82\xb3\x82\xc8\x82\xb5)",
     "\x82\xd4\x82\xe7\x82\xf1\x82\xd4\x82\xe7\x82\xf1\x83\x82\x81[\x83h(PAD0)",
     "\x82\xae\x82\xe9\x82\xae\x82\xe9\x83\x82\x81[\x83h(PAD1)",
 };
-u32 fzgx_pool_gap_164[0x12] = { 1 };
+u32 fn_1_10161C__fzgx_pool_gap_164[0x12] = { 1 };
 
 /* the TU's two zero vectors at lbl_1_rodata_77F8 and 0x7804, ahead of this function's constants */
-const f32 fzgx_pool_rodata_77F8[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+const f32 fn_1_10161C__fzgx_pool_rodata_77F8[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 /* this function's line colours: retail keeps a red/green pair for each end of the line (.rodata 0x7810) */
-const fn_1_1018BC_Color fzgx_pool_rodata_7810 = { 0xFF, 0x00, 0x00, 0xFF };
-const fn_1_1018BC_Color fzgx_pool_rodata_7814 = { 0x00, 0xFF, 0x00, 0xFF };
-const fn_1_1018BC_Color fzgx_pool_rodata_7818 = { 0xFF, 0x00, 0x00, 0xFF };
-const fn_1_1018BC_Color fzgx_pool_rodata_781C = { 0x00, 0xFF, 0x00, 0xFF };
+const fn_1_1018BC_Color fn_1_10161C__fzgx_pool_rodata_7810 = { 0xFF, 0x00, 0x00, 0xFF };
+const fn_1_1018BC_Color fn_1_10161C__fzgx_pool_rodata_7814 = { 0x00, 0xFF, 0x00, 0xFF };
+const fn_1_1018BC_Color fn_1_10161C__fzgx_pool_rodata_7818 = { 0xFF, 0x00, 0x00, 0xFF };
+const fn_1_1018BC_Color fn_1_10161C__fzgx_pool_rodata_781C = { 0x00, 0xFF, 0x00, 0xFF };
 
 /* ClothDisp, the draw task fn_1_1014B4 registers under that name: draws the selected cloth model, then a line
  * per edge between its nodes, red or green by bit 0 of each node's first byte */
@@ -2199,9 +2199,9 @@ void fn_1_1018BC(void) {
     fn_80077B14( (CasObj *)(fn_1_1018BC_Model *)(model));
     fn_1_49410();
     fn_1_496FC(20.0f, 50.0f);
-    fn_1_4AE0C("%s", fzgx_pool_data_158[st->unk_14]);
+    fn_1_4AE0C("%s", fn_1_10161C__fzgx_pool_data_158[st->unk_14]);
     fn_1_A8EB0(3, 3);
-    fn_1_A8DD4("Cloth Test [%s] %d\n", fzgx_obj_lbl_1_data_3EFB8[st->unk_8].unk_4, st->unk_4);
+    fn_1_A8DD4("Cloth Test [%s] %d\n", fn_1_10161C__fzgx_obj_lbl_1_data_3EFB8[st->unk_8].unk_4, st->unk_4);
     lbl_8006DCA4();
     lbl_8006E0A4(cam->unk_10);
     lbl_8006E14C(0.5f);
@@ -2224,15 +2224,15 @@ void fn_1_1018BC(void) {
     for (i = 0; i < st->unk_24; i++) {
         v[0].unk_0 = st->unk_20[i].unk_0->unk_10;
         if (st->unk_20[i].unk_0->unk_0 & 1) {
-            v[0].unk_C = fzgx_pool_rodata_7810;
+            v[0].unk_C = fn_1_10161C__fzgx_pool_rodata_7810;
         } else {
-            v[0].unk_C = fzgx_pool_rodata_7814;
+            v[0].unk_C = fn_1_10161C__fzgx_pool_rodata_7814;
         }
         v[1].unk_0 = st->unk_20[i].unk_4->unk_10;
         if (st->unk_20[i].unk_4->unk_0 & 1) {
-            v[1].unk_C = fzgx_pool_rodata_7818;
+            v[1].unk_C = fn_1_10161C__fzgx_pool_rodata_7818;
         } else {
-            v[1].unk_C = fzgx_pool_rodata_781C;
+            v[1].unk_C = fn_1_10161C__fzgx_pool_rodata_781C;
         }
         fn_1_57BBC(&v[0], &v[1]);
     }

@@ -321,32 +321,32 @@ typedef struct {
 } Fn1FC414Data;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fzgx_obj_lbl_1_bss_850C0;
-u16 lbl_1_bss_850C0__fzgx_offset_4;
-u16 lbl_1_bss_850C6__fzgx_offset_0;
-u32 lbl_1_bss_850C6__fzgx_offset_2[2];
-u32 lbl_1_bss_850C6__fzgx_offset_A;
-f32 fzgx_obj_lbl_1_bss_850D4;
-f32 fzgx_obj_lbl_1_bss_850D8;
-u32 lbl_1_bss_850D8__fzgx_offset_4;
-u8 lbl_1_bss_850E0[0x100];
-u8 lbl_1_bss_851E0[0x20];
-u32 lbl_1_bss_851E0__fzgx_offset_20;
+u32 fn_1_FC414__fzgx_obj_lbl_1_bss_850C0;
+u16 fn_1_FC414__lbl_1_bss_850C0__fzgx_offset_4;
+u16 fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_0;
+u32 fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_2[2];
+u32 fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_A;
+f32 fn_1_FC414__fzgx_obj_lbl_1_bss_850D4;
+f32 fn_1_FC414__fzgx_obj_lbl_1_bss_850D8;
+u32 fn_1_FC414__lbl_1_bss_850D8__fzgx_offset_4;
+u8 fn_1_FC414__lbl_1_bss_850E0[0x100];
+u8 fn_1_FC414__lbl_1_bss_851E0[0x20];
+u32 fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20;
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_850C0;
-    s = *(u8 *)&lbl_1_bss_850C0__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_850C6__fzgx_offset_0;
-    s = *(u8 *)&lbl_1_bss_850C6__fzgx_offset_2;
-    s = *(u8 *)&lbl_1_bss_850C6__fzgx_offset_A;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_850D4;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_850D8;
-    s = *(u8 *)&lbl_1_bss_850D8__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_850E0;
-    s = *(u8 *)&lbl_1_bss_851E0;
-    s = *(u8 *)&lbl_1_bss_851E0__fzgx_offset_20;
+    s = *(u8 *)&fn_1_FC414__fzgx_obj_lbl_1_bss_850C0;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_850C0__fzgx_offset_4;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_0;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_2;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_A;
+    s = *(u8 *)&fn_1_FC414__fzgx_obj_lbl_1_bss_850D4;
+    s = *(u8 *)&fn_1_FC414__fzgx_obj_lbl_1_bss_850D8;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_850D8__fzgx_offset_4;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_850E0;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_851E0;
+    s = *(u8 *)&fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20;
 }
 #pragma section code_type ".text"
 
@@ -356,14 +356,14 @@ void fn_1_FC414(void *arg0, void *arg1) {
     f32 v18 = lbl_1_rodata_7604;
     void *buffer;
 
-    fzgx_obj_lbl_1_bss_850D4 = v14;
-    fzgx_obj_lbl_1_bss_850D8 = v18;
+    fn_1_FC414__fzgx_obj_lbl_1_bss_850D4 = v14;
+    fn_1_FC414__fzgx_obj_lbl_1_bss_850D8 = v18;
     buffer = GXGetTexBufferSize(0x10, 0x10, 1, 0, 0);
-    fn_80008BEC(lbl_1_bss_850E0, 0, (uptr)buffer);
-    fn_80008BEC(lbl_1_bss_851E0, 0, 0x20);
-    lbl_1_bss_851E0__fzgx_offset_20 = (u32)GXGetTexBufferSize(0x80, 0x80, 1, 0, 0);
+    fn_80008BEC(fn_1_FC414__lbl_1_bss_850E0, 0, (uptr)buffer);
+    fn_80008BEC(fn_1_FC414__lbl_1_bss_851E0, 0, 0x20);
+    fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20 = (u32)GXGetTexBufferSize(0x80, 0x80, 1, 0, 0);
     fn_1_FC4E0(arg0, arg1);
-    lbl_1_bss_850C6__fzgx_offset_A = 0;
+    fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_A = 0;
     fn_1_FC51C();
 }
 /* fzgx:end fn_1_FC414 */
@@ -1499,16 +1499,16 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
     s = 2.0f;
     s = 8.0f;
 }
-static const u32 fzgx_pool_table2[1] = {0xFFFFFFFF};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_1_FD844__fzgx_pool_table2[1] = {0xFFFFFFFF};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fn_1_FD844__fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime3(void) {
     volatile f32 s;  /* fzgx-allow: S2 pool primer sink */
     s = 0.0f;
 }
-static const u32 fzgx_pool_table4[11] = {0x00000000, 0x3F000000, 0x41800000, 0x3F800000, 0x43000000,
+static const u32 fn_1_FD844__fzgx_pool_table4[11] = {0x00000000, 0x3F000000, 0x41800000, 0x3F800000, 0x43000000,
                                          0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0xBF800000,
                                          0xFFFFFFFF};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep4(void) { const u32 *volatile cp; cp = fzgx_pool_table4; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep4(void) { const u32 *volatile cp; cp = fn_1_FD844__fzgx_pool_table4; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 
 int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {

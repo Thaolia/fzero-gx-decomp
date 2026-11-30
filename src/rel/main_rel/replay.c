@@ -44,24 +44,24 @@ typedef struct lbl_1_bss_7F01C_t {
 } lbl_1_bss_7F01C_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u16 fzgx_obj_lbl_1_bss_7EFD0;
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
-u8 fzgx_obj_lbl_1_bss_7EFD4;
-u8 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
-State fzgx_obj_lbl_1_bss_7EFD8;
-u16 fzgx_obj_lbl_1_bss_7F01C;
+u16 fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD0;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
+u8 fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4;
+u8 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
+State fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8;
+u16 fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C;
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_7EFD0;
-    s = *(u8 *)&fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
-    s = fzgx_obj_lbl_1_bss_7EFD4;
-    s = *(u8 *)&fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
-    s = *(u8 *)&fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_7EFD8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_7F01C;
+    s = *(u8 *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD0;
+    s = *(u8 *)&fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
+    s = fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4;
+    s = *(u8 *)&fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
+    s = *(u8 *)&fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
+    s = *(u8 *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8;
+    s = *(u8 *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C;
 }
 #pragma section code_type ".text"
 
@@ -70,12 +70,12 @@ void fn_1_F2780(void) {
     State *state;
 
     
-    state = &fzgx_obj_lbl_1_bss_7EFD8;
+    state = &fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8;
     object = fn_1_4630(lbl_801A6410, (1 << 16) + 0x14c, (char *)lbl_1_data_3E8C8, 0x75);
     state->object = object;
-    fzgx_obj_lbl_1_bss_7F01C = 0;
+    fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
     object->halfa0 = 0;
-    fzgx_obj_lbl_1_bss_7EFD4 = 0x29;
+    fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 = 0x29;
     state->byte19 = 0;
     state->byte1a = 1;
     state->byte1c = 0;
@@ -138,9 +138,9 @@ typedef struct ReplayControl {
 } ReplayControl;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
-u8 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
+u8 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
 
 
 extern u32 fn_1_864E8(int);
@@ -149,9 +149,9 @@ extern u8 fn_1_86678(int);
 extern u8 fn_1_F2D30(void *, void *, u8);
 extern void fn_1_F2CD8(void *, void *, u8);
 
-#define g_flags fzgx_obj_lbl_1_bss_7EFD4
-#define g_ctrl (*(ReplayControl *)&fzgx_obj_lbl_1_bss_7EFD8)
-#define g_end (*(u16 *)&fzgx_obj_lbl_1_bss_7F01C)
+#define g_flags fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4
+#define g_ctrl (*(ReplayControl *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8)
+#define g_end (*(u16 *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C)
 
 void fn_1_F2820(ReplayInput *inputs, u8 *out, u8 *mask) {
     ReplayEntry *entry;
@@ -331,20 +331,20 @@ typedef struct lbl_1_bss_7EFD8_t {
 } lbl_1_bss_7EFD8_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
-u8 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
+u8 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
 
 
 void fn_1_F2DDC(void) {
     
 
-    if ((fzgx_obj_lbl_1_bss_7EFD4 & 1) != 0) {
-        fn_1_46B4(lbl_801A6410, (*(lbl_1_bss_7EFD8_t *)&fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48,
+    if ((fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 & 1) != 0) {
+        fn_1_46B4(lbl_801A6410, (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48,
                    lbl_1_data_3E8C8, 0x19d);
-        (*(lbl_1_bss_7EFD8_t *)&fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48 = 0;
-        fzgx_obj_lbl_1_bss_7F01C = 0;
-        fzgx_obj_lbl_1_bss_7EFD4 = 0;
+        (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48 = 0;
+        fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
+        fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 = 0;
     }
 }
 /* fzgx:end fn_1_F2DDC */
@@ -366,23 +366,23 @@ struct fn_1_F2E50_lbl_1_bss_7EFD0 {
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
-u8 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
-u16 fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
+u8 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
+u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
 
 
 void fn_1_F2E50(u32 arg0) {
-    if ((fzgx_obj_lbl_1_bss_7EFD4 & 1) == 0) {
+    if ((fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 & 1) == 0) {
         return;
     }
-    fzgx_obj_lbl_1_bss_7EFD4 = 1;
+    fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 = 1;
     if (arg0 == 0) {
-        fzgx_obj_lbl_1_bss_7EFD4 |= 42;
-        *(u16 *)(((struct fn_1_F2E50_rec *)&fzgx_obj_lbl_1_bss_7EFD8)->unk_40 + 160) = 0;
-        fzgx_obj_lbl_1_bss_7F01C = 0;
+        fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 |= 42;
+        *(u16 *)(((struct fn_1_F2E50_rec *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8)->unk_40 + 160) = 0;
+        fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
     } else if (arg0 == 1) {
-        fzgx_obj_lbl_1_bss_7EFD4 |= 44;
-        *(u16 *)(((struct fn_1_F2E50_rec *)&fzgx_obj_lbl_1_bss_7EFD8)->unk_40 + 160) = 0;
+        fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 |= 44;
+        *(u16 *)(((struct fn_1_F2E50_rec *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8)->unk_40 + 160) = 0;
     }
 }
 /* fzgx:end fn_1_F2E50 */

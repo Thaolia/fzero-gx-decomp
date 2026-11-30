@@ -4294,8 +4294,8 @@ void fn_10_D044(void) {
 /* WARNING: compiler-diff device, not original code (carried from main: .fzgxpool primer filler).
  * Pool 0x98..0xA4: a table that nothing reads. */
 #pragma section code_type ".fzgxpool"
-static const u32 fzgx_pool_table_98[4] = {0x00110012, 0x00130014, 0x00150012, 0x00130014};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep_98(void) { const u32 *volatile cp; cp = fzgx_pool_table_98; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_10_D044__fzgx_pool_table_98[4] = {0x00110012, 0x00130014, 0x00150012, 0x00130014};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep_98(void) { const u32 *volatile cp; cp = fn_10_D044__fzgx_pool_table_98; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 #define SOFDEC_ADXT_H
 
@@ -4506,8 +4506,8 @@ void fn_10_DAF8(void) {
 /* WARNING: compiler-diff device, not original code (carried from main: .fzgxpool primer filler).
  * Pool 0xB8..0xCC: a table that nothing reads. */
 #pragma section code_type ".fzgxpool"
-static const u32 fzgx_pool_table_B8[6] = {0x00010002, 0x00030004, 0x00050006, 0x00070008, 0x0009000A, 0x000B000C};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep_B8(void) { const u32 *volatile cp; cp = fzgx_pool_table_B8; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_10_D044__fzgx_pool_table_B8[6] = {0x00010002, 0x00030004, 0x00050006, 0x00070008, 0x0009000A, 0x000B000C};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep_B8(void) { const u32 *volatile cp; cp = fn_10_D044__fzgx_pool_table_B8; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 void fn_10_E034(Panel *arg) {
     s16 page = *(s16 *)(arg->items + (s16)(lbl_1_bss_962 - 14) * 0x94 + 0x14);
@@ -4727,8 +4727,8 @@ void fn_10_E45C(void) {
  * Pool 0x120..0x124: two zero words that no code reads. They stand for constants of a function the linker
  * stripped, or a table that nothing reads. */
 #pragma section code_type ".fzgxpool"
-static const u32 fzgx_pool_table_120[2] = {0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep_120(void) { const u32 *volatile cp; cp = fzgx_pool_table_120; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_10_D044__fzgx_pool_table_120[2] = {0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep_120(void) { const u32 *volatile cp; cp = fn_10_D044__fzgx_pool_table_120; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 void fn_10_E600(void) {
     u8 *item;
@@ -4955,8 +4955,8 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime_1D4(void) {
 /* WARNING: compiler-diff device, not original code (carried from main: .fzgxpool primer filler).
  * Pool 0x1D8..0x210: constants of a function the linker stripped. No retail code reads them. */
 #pragma section code_type ".fzgxpool"
-static const u32 fzgx_pool_table_1D8[15] = {0x00170018, 0x0019001A, 0x001B001C, 0x001D001E, 0x001F0021, 0x00220000, 0x00FF0000, 0xFFFFFF00, 0x00FF0000, 0xFFFFFF00, 0x00FF0000, 0xFFFFFF00, 0x00FF0000, 0xFFFFFF00, 0x00FF0000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep_1D8(void) { const u32 *volatile cp; cp = fzgx_pool_table_1D8; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_10_D044__fzgx_pool_table_1D8[15] = {0x00170018, 0x0019001A, 0x001B001C, 0x001D001E, 0x001F0021, 0x00220000, 0x00FF0000, 0xFFFFFF00, 0x00FF0000, 0xFFFFFF00, 0x00FF0000, 0xFFFFFF00, 0x00FF0000, 0xFFFFFF00, 0x00FF0000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep_1D8(void) { const u32 *volatile cp; cp = fn_10_D044__fzgx_pool_table_1D8; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 /* WARNING: compiler-diff device, not original code (carried from main: .fzgxpool primer filler).
  * Pool 0x214..0x228: constants of a function the linker stripped. No retail code reads them. fn_10_10168 later reads 160 and 130 from here. */
@@ -10228,8 +10228,8 @@ s32 fn_10_1E6F4(s32 arg0, Obj *arg1) {
 /* WARNING: compiler-diff device, not original code (carried from main: .fzgxpool primer filler).
  * Pool 0x111C..0x11AC: constants of a function the linker stripped. No retail code reads them. */
 #pragma section code_type ".fzgxpool"
-static const u32 fzgx_pool_table_111C[37] = {0x00000000, 0x606060FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0x43A20000, 0x43EC8000, 0x439B8000, 0x43990000, 0x439C0000, 0x43CE0000, 0x43D10000, 0x43988000, 0x43C58000, 0x43C90000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep_111C(void) { const u32 *volatile cp; cp = fzgx_pool_table_111C; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_10_D044__fzgx_pool_table_111C[37] = {0x00000000, 0x606060FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0xA0FF00FF, 0xFFFFFF00, 0xA0FF00FF, 0x43A20000, 0x43EC8000, 0x439B8000, 0x43990000, 0x439C0000, 0x43CE0000, 0x43D10000, 0x43988000, 0x43C58000, 0x43C90000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep_111C(void) { const u32 *volatile cp; cp = fn_10_D044__fzgx_pool_table_111C; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 #define F(i) (((f32 *)&loc_5C)[i])
 

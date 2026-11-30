@@ -28,26 +28,26 @@ extern void fn_8_D020(void);
 typedef struct { u8 r, g, b, a; } fn_8_D034_Color8;
 typedef struct { const char *msg[6]; } MsgTable;
 
-u8 lbl_8_bss_540;
-s32 lbl_8_bss_544;
-s32 lbl_8_bss_544__fzgx_offset_4;
-s32 lbl_8_bss_544__fzgx_offset_8;
+u8 fn_8_D034__lbl_8_bss_540;
+s32 fn_8_D034__lbl_8_bss_544;
+s32 fn_8_D034__lbl_8_bss_544__fzgx_offset_4;
+s32 fn_8_D034__lbl_8_bss_544__fzgx_offset_8;
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 v;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    v = lbl_8_bss_540;
-    v = *(u8 *)&lbl_8_bss_544;
-    v = *(u8 *)&lbl_8_bss_544__fzgx_offset_4;
-    v = *(u8 *)&lbl_8_bss_544__fzgx_offset_8;
+    v = fn_8_D034__lbl_8_bss_540;
+    v = *(u8 *)&fn_8_D034__lbl_8_bss_544;
+    v = *(u8 *)&fn_8_D034__lbl_8_bss_544__fzgx_offset_4;
+    v = *(u8 *)&fn_8_D034__lbl_8_bss_544__fzgx_offset_8;
 }
 #pragma section code_type ".text"
 #pragma section code_type ".fzgxpool"
-static const MsgTable fzgx_pool_msgs = {{
+static const MsgTable fn_8_D034__fzgx_pool_msgs = {{
     lbl_8_data_A0C4, lbl_8_data_A174, lbl_8_data_A178, lbl_8_data_A17C, lbl_8_data_A180, lbl_8_data_A184,
 }};  /* fzgx-allow: A1 retail data bytes and bindings */
-static const fn_8_D034_Color8 fzgx_pool_white = { 0xFF, 0xFF, 0xFF, 0x00 };  /* fzgx-allow: A1 retail pool bytes */
-static const u32 fzgx_pool_table8[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep8(void) { const u32 *volatile cp; cp = fzgx_pool_table8; }  /* fzgx-allow: S2 pool primer sink */
+static const fn_8_D034_Color8 fn_8_D034__fzgx_pool_white = { 0xFF, 0xFF, 0xFF, 0x00 };  /* fzgx-allow: A1 retail pool bytes */
+static const u32 fn_8_D034__fzgx_pool_table8[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fzgx_pool_keep8(void) { const u32 *volatile cp; cp = fn_8_D034__fzgx_pool_table8; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime9(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     d = 989.0;
@@ -152,7 +152,7 @@ typedef union { struct { u16 pad : 7; u16 value : 9; } a; struct { u16 pad : 4; 
 #pragma opt_propagation off
 void fn_8_D034(void) {
     u8 fzgx_value;
-    MsgTable msgs = fzgx_pool_msgs;
+    MsgTable msgs = fn_8_D034__fzgx_pool_msgs;
     s32 n;
     s32 m;
     s32 idx;
@@ -163,11 +163,11 @@ void fn_8_D034(void) {
     u32 lab_t1;
     fn_8_D034_Color8 c2;
 
-    if (lbl_8_bss_544 == 1) {
+    if (fn_8_D034__lbl_8_bss_544 == 1) {
         n = (*(struct fn_8_D034_lbl_8_data_A0C0 *)&lbl_8_data_A0C0).unk_0;
         n = n + 1;
         m = n > 36 ? 31 : (n < 31 ? 36 : n);
-        lbl_8_bss_540 = m;
+        fn_8_D034__lbl_8_bss_540 = m;
         fzgx_value = m;
         (*(struct fn_8_D034_lbl_8_data_A0C0 *)&lbl_8_data_A0C0).unk_0 = fzgx_value;
         fn_1_3EF8C(6);
@@ -180,21 +180,21 @@ void fn_8_D034(void) {
         fn_1_14A1AC(lbl_1_bss_8E51D.unk_0);
         fn_1_14BC40();
         fn_1_1554D0();
-        fn_1_1555B0(lbl_8_bss_540);
-        lbl_8_bss_544__fzgx_offset_4 = 1020;
-        lbl_8_bss_544__fzgx_offset_8 = 0;
+        fn_1_1555B0(fn_8_D034__lbl_8_bss_540);
+        fn_8_D034__lbl_8_bss_544__fzgx_offset_4 = 1020;
+        fn_8_D034__lbl_8_bss_544__fzgx_offset_8 = 0;
         fn_1_47F74(149);
         fn_1_47F74(151);
         fn_1_47F74(152);
     }
-    if (lbl_8_bss_544-- > 0) {
+    if (fn_8_D034__lbl_8_bss_544-- > 0) {
         return;
     }
-    if (lbl_8_bss_544__fzgx_offset_8 == 0 && lbl_8_bss_544__fzgx_offset_4 == 989.0) {
+    if (fn_8_D034__lbl_8_bss_544__fzgx_offset_8 == 0 && fn_8_D034__lbl_8_bss_544__fzgx_offset_4 == 989.0) {
         fn_1_A2D84(0xA9121C00);
     }
-    if (lbl_8_bss_544__fzgx_offset_8 == 0) {
-        idx = lbl_8_bss_544__fzgx_offset_4;
+    if (fn_8_D034__lbl_8_bss_544__fzgx_offset_8 == 0) {
+        idx = fn_8_D034__lbl_8_bss_544__fzgx_offset_4;
         curve = idx < 795.0 ? (f32)(idx - 795.0) / 15.0
               : (idx > 975.0 ? (f32)(idx - 975.0) / 15.0 : 0.0);
         x = 320.0 + (640.0 * curve);
@@ -221,23 +221,23 @@ void fn_8_D034(void) {
         fn_1_49748(5.0f);
         fn_1_4A0D8((*((lbl_801A66B4) + msgs.msg)));
         {
-            fn_8_D034_Color8 c = fzgx_pool_white;
+            fn_8_D034_Color8 c = fn_8_D034__fzgx_pool_white;
             c.a = 255.0f * alpha;
             c2 = c;
             fn_1_4D0D4(&c2, 20.0f);
         }
     }
-    fn_1_14BCBC(&lbl_8_bss_540, 0);
+    fn_1_14BCBC(&fn_8_D034__lbl_8_bss_540, 0);
     if (((((fn_8_D034_Bits *)&lbl_1_bss_9F8[14])->a.value >> 3) & 1) || ((lbl_1_bss_9F8[14] >> 2) & 1) || (lbl_1_bss_9F8[14] & 1) || ((lbl_1_bss_9F8[14] >> 1) & 1) || ((lbl_1_bss_9F8[4] >> 11) & 1) || ((lbl_1_bss_9F8[4] >> 9) & 1) || ((lbl_1_bss_9F8[4] >> 8) & 1)) {
-        if (0 == lbl_8_bss_544__fzgx_offset_8) {
-            lbl_8_bss_544__fzgx_offset_4 += 1800.0;
-            lbl_8_bss_544__fzgx_offset_8 = 1;
+        if (0 == fn_8_D034__lbl_8_bss_544__fzgx_offset_8) {
+            fn_8_D034__lbl_8_bss_544__fzgx_offset_4 += 1800.0;
+            fn_8_D034__lbl_8_bss_544__fzgx_offset_8 = 1;
         }
     }
-    fn_1_144F40(10, &lbl_8_bss_540);
+    fn_1_144F40(10, &fn_8_D034__lbl_8_bss_540);
     if (fn_1_3F038()) {
         lbl_1_bss_96A = 0x9e;
-    } else if (lbl_8_bss_544__fzgx_offset_4-- < 0) {
+    } else if (fn_8_D034__lbl_8_bss_544__fzgx_offset_4-- < 0) {
         fn_8006CE1C(1.0f);
         fn_1_3F894();
     }

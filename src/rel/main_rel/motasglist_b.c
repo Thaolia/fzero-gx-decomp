@@ -2028,42 +2028,42 @@ typedef struct {
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
-u32 fzgx_obj_lbl_1_bss_384C0;
-u32 fzgx_pool_gap_384C4;
-volatile u32 fzgx_obj_lbl_1_bss_384C8; /* fzgx-allow: S2 load state that fn_1_451E4 polls */
-volatile u32 fzgx_obj_lbl_1_bss_384CC; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
-volatile u32 fzgx_obj_lbl_1_bss_384D0; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_45890 */
-u32 fzgx_pool_gap_384D4;
-LoadSlot fzgx_obj_lbl_1_bss_384D8[0x400];
-LoadCommand lbl_1_bss_384D8__fzgx_offset_4000[0x200];
-u32 fzgx_obj_lbl_1_bss_3DCD8;
-u32 fzgx_obj_lbl_1_bss_3DCDC;
-u32 lbl_1_bss_3DCDC__fzgx_offset_4;
-u32 fzgx_obj_lbl_1_bss_3DCE4[16];
-u32 lbl_1_bss_3DCE4__fzgx_offset_40;
-u32 fzgx_obj_lbl_1_bss_3DD28;
-u32 lbl_1_bss_3DD28__fzgx_offset_4;
-u32 lbl_1_bss_3DD28__fzgx_offset_8;
+u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384C0;
+u32 fn_1_442D8__fzgx_pool_gap_384C4;
+volatile u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384C8; /* fzgx-allow: S2 load state that fn_1_451E4 polls */
+volatile u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384CC; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
+volatile u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384D0; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_45890 */
+u32 fn_1_442D8__fzgx_pool_gap_384D4;
+LoadSlot fn_1_442D8__fzgx_obj_lbl_1_bss_384D8[0x400];
+LoadCommand fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000[0x200];
+u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8;
+u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC;
+u32 fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4;
+u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4[16];
+u32 fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40;
+u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28;
+u32 fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4;
+u32 fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8;
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_384C0;
-    s = *(u8 *)&fzgx_pool_gap_384C4;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_384C8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_384CC;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_384D0;
-    s = *(u8 *)&fzgx_pool_gap_384D4;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_384D8;
-    s = *(u8 *)&lbl_1_bss_384D8__fzgx_offset_4000;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_3DCD8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_3DCDC;
-    s = *(u8 *)&lbl_1_bss_3DCDC__fzgx_offset_4;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_3DCE4;
-    s = *(u8 *)&lbl_1_bss_3DCE4__fzgx_offset_40;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_3DD28;
-    s = *(u8 *)&lbl_1_bss_3DD28__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_3DD28__fzgx_offset_8;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384C0;
+    s = *(u8 *)&fn_1_442D8__fzgx_pool_gap_384C4;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384C8;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384CC;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384D0;
+    s = *(u8 *)&fn_1_442D8__fzgx_pool_gap_384D4;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384D8;
+    s = *(u8 *)&fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC;
+    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4;
+    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40;
+    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28;
+    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4;
+    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8;
 }
 #pragma section code_type ".text"
 
@@ -2071,26 +2071,26 @@ void fn_1_4502C(void) {
     s32 i;
     LoadSlot *p;
 
-    p = fzgx_obj_lbl_1_bss_384D8;
+    p = fn_1_442D8__fzgx_obj_lbl_1_bss_384D8;
     for (i = 0; i < 0x400; i++, p++) {
         p->unk_0 = 0;
     }
     for (i = 0; i < 0x200; i++) {
-        lbl_1_bss_384D8__fzgx_offset_4000[i].unk_0 = 0;
+        fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000[i].unk_0 = 0;
     }
     fn_1_46EB4(0x704000, 0xF23FFF);
-    fzgx_obj_lbl_1_bss_3DCD8 = fzgx_obj_lbl_1_bss_3DCDC;
-    fzgx_obj_lbl_1_bss_384C8 = 0;
-    fzgx_obj_lbl_1_bss_384D0 = 0;
-    lbl_1_bss_3DCDC__fzgx_offset_4 = 0;
-    fzgx_obj_lbl_1_bss_384CC = 0;
+    fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8 = fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC;
+    fn_1_442D8__fzgx_obj_lbl_1_bss_384C8 = 0;
+    fn_1_442D8__fzgx_obj_lbl_1_bss_384D0 = 0;
+    fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4 = 0;
+    fn_1_442D8__fzgx_obj_lbl_1_bss_384CC = 0;
     for (i = 0; i < 16; i++) {
-        fzgx_obj_lbl_1_bss_3DCE4[i] = 0;
+        fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4[i] = 0;
     }
-    lbl_1_bss_3DCE4__fzgx_offset_40 = 0;
-    fzgx_obj_lbl_1_bss_3DD28 = 0;
-    lbl_1_bss_3DD28__fzgx_offset_4 = lbl_1_bss_958[0];
-    lbl_1_bss_3DD28__fzgx_offset_8 = 0x1E000;
+    fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40 = 0;
+    fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28 = 0;
+    fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4 = lbl_1_bss_958[0];
+    fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8 = 0x1E000;
 }
 /* fzgx:end fn_1_4502C */
 

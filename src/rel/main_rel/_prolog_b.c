@@ -286,15 +286,15 @@ typedef struct PadSrc {
 #ifndef PROLOG_B_TU_DATA
 #define PROLOG_B_TU_DATA
 /* TU .data, in retail order (addressed off one section base) */
-char lbl_1_data_2A40[] = "OVERTAKE";
-char lbl_1_data_2A4C[] = "JUMP";
-char lbl_1_data_2A54[] = "ENEMYHIT";
-char lbl_1_data_2A60[] = "WALLHIT";
-char lbl_1_data_2A68[] = "SIDEBYSIDE";
-char lbl_1_data_2A74[] = "START";
-char lbl_1_data_2A7C[] = "GOAL";
-char fzgx_pool_lbl_1_data_2A84[0x3C] = "LAP";
-StickPoint lbl_1_data_2AC0[4][8] = {
+char fn_1_1304__lbl_1_data_2A40[] = "OVERTAKE";
+char fn_1_1304__lbl_1_data_2A4C[] = "JUMP";
+char fn_1_1304__lbl_1_data_2A54[] = "ENEMYHIT";
+char fn_1_1304__lbl_1_data_2A60[] = "WALLHIT";
+char fn_1_1304__lbl_1_data_2A68[] = "SIDEBYSIDE";
+char fn_1_1304__lbl_1_data_2A74[] = "START";
+char fn_1_1304__lbl_1_data_2A7C[] = "GOAL";
+char fn_1_1304__fzgx_pool_lbl_1_data_2A84[0x3C] = "LAP";
+StickPoint fn_1_1304__lbl_1_data_2AC0[4][8] = {
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
@@ -306,29 +306,29 @@ StickPoint lbl_1_data_2B00[4][8] = {
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
 };
-u8 lbl_1_data_2B40[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
+u8 fn_1_1304__lbl_1_data_2B40[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
 u8 lbl_1_data_2B48[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
-u8 lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 } };
-u8 lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
-u8 lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
-u8 lbl_1_data_2B64 = 1;
-u32 lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
-u8 lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
+u8 fn_1_1304__lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 } };
+u8 fn_1_1304__lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
+u8 fn_1_1304__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
+u8 fn_1_1304__lbl_1_data_2B64 = 1;
+u32 fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+u8 fn_1_1304__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 #endif
 
 /* TU .bss: reset/recalibrate masks, SI types, held buttons */
-u32 lbl_1_bss_978;
-u32 lbl_1_bss_978__fzgx_offset_4;
-u32 lbl_1_bss_980[4];
-u16 lbl_1_bss_990[4];
+u32 fn_1_1304__lbl_1_bss_978;
+u32 fn_1_1304__lbl_1_bss_978__fzgx_offset_4;
+u32 fn_1_1304__lbl_1_bss_980[4];
+u16 fn_1_1304__lbl_1_bss_990[4];
 
-#define resetBits lbl_1_bss_978
-#define recalBits lbl_1_bss_978__fzgx_offset_4
-#define siType lbl_1_bss_980
-#define heldButtons lbl_1_bss_990
-#define padReady lbl_1_data_2B64
-#define gbaIds lbl_1_data_2B68
-#define gbaStates lbl_1_data_2B78
+#define resetBits fn_1_1304__lbl_1_bss_978
+#define recalBits fn_1_1304__lbl_1_bss_978__fzgx_offset_4
+#define siType fn_1_1304__lbl_1_bss_980
+#define heldButtons fn_1_1304__lbl_1_bss_990
+#define padReady fn_1_1304__lbl_1_data_2B64
+#define gbaIds fn_1_1304__lbl_1_data_2B68
+#define gbaStates fn_1_1304__lbl_1_data_2B78
 
 /* layout primer: touches the .bss objects in retail order */
 
@@ -336,33 +336,33 @@ u16 lbl_1_bss_990[4];
 #pragma section code_type ".fzgxpool"
 static void fzgx_base_order_data(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: the TU references .data before its other sections */
-    s = *(u8 *)&lbl_1_data_2A40;
-    s = *(u8 *)&lbl_1_data_2A4C;
-    s = *(u8 *)&lbl_1_data_2A54;
-    s = *(u8 *)&lbl_1_data_2A60;
-    s = *(u8 *)&lbl_1_data_2A68;
-    s = *(u8 *)&lbl_1_data_2A74;
-    s = *(u8 *)&lbl_1_data_2A7C;
-    s = *(u8 *)&fzgx_pool_lbl_1_data_2A84;
-    s = *(u8 *)&lbl_1_data_2AC0;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A40;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A4C;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A54;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A60;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A68;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A74;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2A7C;
+    s = *(u8 *)&fn_1_1304__fzgx_pool_lbl_1_data_2A84;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2AC0;
     s = *(u8 *)&lbl_1_data_2B00;
-    s = *(u8 *)&lbl_1_data_2B40;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2B40;
     s = *(u8 *)&lbl_1_data_2B48;
-    s = *(u8 *)&lbl_1_data_2B50;
-    s = *(u8 *)&lbl_1_data_2B58;
-    s = *(u8 *)&lbl_1_data_2B60;
-    s = lbl_1_data_2B64;
-    s = *(u8 *)&lbl_1_data_2B68;
-    s = *(u8 *)&lbl_1_data_2B78;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2B50;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2B58;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2B60;
+    s = fn_1_1304__lbl_1_data_2B64;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2B68;
+    s = *(u8 *)&fn_1_1304__lbl_1_data_2B78;
 }
 #pragma section code_type ".text"
 
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fzgx_primer(void) {
-    lbl_1_bss_978 = 0;
-    lbl_1_bss_978__fzgx_offset_4 = 0;
-    lbl_1_bss_980[0] = 0;
-    lbl_1_bss_990[0] = 0;
+    fn_1_1304__lbl_1_bss_978 = 0;
+    fn_1_1304__lbl_1_bss_978__fzgx_offset_4 = 0;
+    fn_1_1304__lbl_1_bss_980[0] = 0;
+    fn_1_1304__lbl_1_bss_990[0] = 0;
 }
 
 void fn_1_1304(PADStatus *pads) {
@@ -504,7 +504,7 @@ static const StickPoint fn_1_17C8_fzgx_pool_lbl_1_rodata_70[8] = {
     { 108, 0 }, { 108, 108 }, { 0, 108 }, { -108, 108 },
     { -108, 0 }, { -108, -108 }, { 0, -108 }, { 108, -108 },
 };
-const u8 fzgx_pool_fzgx_rodata_80[0x28] = {
+const u8 fn_1_17C8__fzgx_pool_fzgx_rodata_80[0x28] = {
     0x00, 0x10, 0x00, 0x04, 0x00, 0x20, 0x80, 0x00,
     0x00, 0x20, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00,
     0x80, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00,
@@ -807,15 +807,15 @@ s8 fn_1_1FE8(u16 *arg0, struct fn_1_1FE8_Arg1 *arg1, u32 arg2, s8 arg3) {
 #ifndef PROLOG_B_TU_DATA
 #define PROLOG_B_TU_DATA
 /* TU .data, in retail order (addressed off one section base) */
-char lbl_1_data_2A40[] = "OVERTAKE";
-char lbl_1_data_2A4C[] = "JUMP";
-char lbl_1_data_2A54[] = "ENEMYHIT";
-char lbl_1_data_2A60[] = "WALLHIT";
-char lbl_1_data_2A68[] = "SIDEBYSIDE";
-char lbl_1_data_2A74[] = "START";
-char lbl_1_data_2A7C[] = "GOAL";
-char fzgx_pool_lbl_1_data_2A84[0x3C] = "LAP";
-StickPoint lbl_1_data_2AC0[4][8] = {
+char fn_1_21E4__lbl_1_data_2A40[] = "OVERTAKE";
+char fn_1_21E4__lbl_1_data_2A4C[] = "JUMP";
+char fn_1_21E4__lbl_1_data_2A54[] = "ENEMYHIT";
+char fn_1_21E4__lbl_1_data_2A60[] = "WALLHIT";
+char fn_1_21E4__lbl_1_data_2A68[] = "SIDEBYSIDE";
+char fn_1_21E4__lbl_1_data_2A74[] = "START";
+char fn_1_21E4__lbl_1_data_2A7C[] = "GOAL";
+char fn_1_21E4__fzgx_pool_lbl_1_data_2A84[0x3C] = "LAP";
+StickPoint fn_1_21E4__lbl_1_data_2AC0[4][8] = {
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
@@ -827,27 +827,27 @@ StickPoint lbl_1_data_2B00[4][8] = {
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
 };
-u8 lbl_1_data_2B40[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
+u8 fn_1_21E4__lbl_1_data_2B40[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
 u8 lbl_1_data_2B48[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
-u8 lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 } };
-u8 lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
-u8 lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
-u8 lbl_1_data_2B64 = 1;
-u32 lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
-u8 lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
+u8 fn_1_21E4__lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 } };
+u8 fn_1_21E4__lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
+u8 fn_1_21E4__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
+u8 fn_1_21E4__lbl_1_data_2B64 = 1;
+u32 fn_1_21E4__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+u8 fn_1_21E4__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 #endif
 
 /* TU .bss */
-u32 lbl_1_bss_978;
-u32 lbl_1_bss_978__fzgx_offset_4;
-u32 lbl_1_bss_980[4];
-u16 lbl_1_bss_990[4];
-InputPad lbl_1_bss_990__fzgx_offset_8[4];
-InputPad lbl_1_bss_9C8[4];
-InputPortButtons fzgx_obj_lbl_1_bss_9F8[4];
-InputPortAxes fzgx_obj_lbl_1_bss_A48[4];
-InputControl fzgx_obj_lbl_1_bss_A88[4];
-InputConfig fzgx_obj_lbl_1_bss_AA0[4][3];
+u32 fn_1_21E4__lbl_1_bss_978;
+u32 fn_1_21E4__lbl_1_bss_978__fzgx_offset_4;
+u32 fn_1_21E4__lbl_1_bss_980[4];
+u16 fn_1_21E4__lbl_1_bss_990[4];
+InputPad fn_1_21E4__lbl_1_bss_990__fzgx_offset_8[4];
+InputPad fn_1_21E4__lbl_1_bss_9C8[4];
+InputPortButtons fn_1_21E4__fzgx_obj_lbl_1_bss_9F8[4];
+InputPortAxes fn_1_21E4__fzgx_obj_lbl_1_bss_A48[4];
+InputControl fn_1_21E4__fzgx_obj_lbl_1_bss_A88[4];
+InputConfig fn_1_21E4__fzgx_obj_lbl_1_bss_AA0[4][3];
 
 /* Ideal octagonal gate of the control stick. */
 static const StickPoint fn_1_21E4_fzgx_pool_lbl_1_rodata_70[8] = {
@@ -861,34 +861,34 @@ static const InputConfig fn_1_21E4_fzgx_pool_lbl_1_rodata_80 = {
 #pragma section code_type ".fzgxpool"
 static void fn_1_21E4_fzgx_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink */
-    s = *(u8 *)&lbl_1_data_2A40;
-    s = *(u8 *)&lbl_1_data_2A4C;
-    s = *(u8 *)&lbl_1_data_2A54;
-    s = *(u8 *)&lbl_1_data_2A60;
-    s = *(u8 *)&lbl_1_data_2A68;
-    s = *(u8 *)&lbl_1_data_2A74;
-    s = *(u8 *)&lbl_1_data_2A7C;
-    s = *(u8 *)&fzgx_pool_lbl_1_data_2A84;
-    s = *(u8 *)&lbl_1_data_2AC0;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A40;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A4C;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A54;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A60;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A68;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A74;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2A7C;
+    s = *(u8 *)&fn_1_21E4__fzgx_pool_lbl_1_data_2A84;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2AC0;
     s = *(u8 *)&lbl_1_data_2B00;
-    s = *(u8 *)&lbl_1_data_2B40;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2B40;
     s = *(u8 *)&lbl_1_data_2B48;
-    s = *(u8 *)&lbl_1_data_2B50;
-    s = *(u8 *)&lbl_1_data_2B58;
-    s = *(u8 *)&lbl_1_data_2B60;
-    s = lbl_1_data_2B64;
-    s = *(u8 *)&lbl_1_data_2B68;
-    s = *(u8 *)&lbl_1_data_2B78;
-    s = *(u8 *)&lbl_1_bss_978;
-    s = *(u8 *)&lbl_1_bss_978__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_980;
-    s = *(u8 *)&lbl_1_bss_990;
-    s = *(u8 *)&lbl_1_bss_990__fzgx_offset_8;
-    s = *(u8 *)&lbl_1_bss_9C8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_9F8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A48;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A88;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_AA0;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2B50;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2B58;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2B60;
+    s = fn_1_21E4__lbl_1_data_2B64;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2B68;
+    s = *(u8 *)&fn_1_21E4__lbl_1_data_2B78;
+    s = *(u8 *)&fn_1_21E4__lbl_1_bss_978;
+    s = *(u8 *)&fn_1_21E4__lbl_1_bss_978__fzgx_offset_4;
+    s = *(u8 *)&fn_1_21E4__lbl_1_bss_980;
+    s = *(u8 *)&fn_1_21E4__lbl_1_bss_990;
+    s = *(u8 *)&fn_1_21E4__lbl_1_bss_990__fzgx_offset_8;
+    s = *(u8 *)&fn_1_21E4__lbl_1_bss_9C8;
+    s = *(u8 *)&fn_1_21E4__fzgx_obj_lbl_1_bss_9F8;
+    s = *(u8 *)&fn_1_21E4__fzgx_obj_lbl_1_bss_A48;
+    s = *(u8 *)&fn_1_21E4__fzgx_obj_lbl_1_bss_A88;
+    s = *(u8 *)&fn_1_21E4__fzgx_obj_lbl_1_bss_AA0;
 }
 #pragma section code_type ".text"
 
@@ -1118,9 +1118,9 @@ void fn_1_21E4(InputAxes *axes) {
         return;
     }
     out = axes;
-    pad = lbl_1_bss_9C8;
-    buttons = fzgx_obj_lbl_1_bss_9F8;
-    control = fzgx_obj_lbl_1_bss_A88;
+    pad = fn_1_21E4__lbl_1_bss_9C8;
+    buttons = fn_1_21E4__fzgx_obj_lbl_1_bss_9F8;
+    control = fn_1_21E4__fzgx_obj_lbl_1_bss_A88;
     for (i = 0; i < 4; i++, pad++, buttons++, control++, out++) {
         if (pad->err == -1) {
             fn_80008BEC(control, 0, sizeof(InputControl));
@@ -1129,8 +1129,8 @@ void fn_1_21E4(InputAxes *axes) {
         }
         out->triggerLeft = CLAMP(pad->triggerLeft - 16, 0, 184) * 0.54347825f;
         out->triggerRight = CLAMP(pad->triggerRight - 16, 0, 184) * 0.54347825f;
-        if (lbl_1_data_2B78[i] == 2 || lbl_1_data_2B78[i] == 3) {
-            out->stickX = axis_from_digital(pad->stickX, lbl_1_data_2B50[i], lbl_1_data_2B58[i]);
+        if (fn_1_21E4__lbl_1_data_2B78[i] == 2 || fn_1_21E4__lbl_1_data_2B78[i] == 3) {
+            out->stickX = axis_from_digital(pad->stickX, fn_1_21E4__lbl_1_data_2B50[i], fn_1_21E4__lbl_1_data_2B58[i]);
             out->stickY = 0;
             out->substickX = 0;
             out->substickY = 0;
@@ -1139,20 +1139,20 @@ void fn_1_21E4(InputAxes *axes) {
             out->stickY = pad->stickY;
             out->substickX = pad->substickX;
             out->substickY = pad->substickY;
-            stick_to_gate(&out->stickX, &out->stickY, lbl_1_data_2AC0[i], lbl_1_data_2B40[i]);
+            stick_to_gate(&out->stickX, &out->stickY, fn_1_21E4__lbl_1_data_2AC0[i], fn_1_21E4__lbl_1_data_2B40[i]);
             stick_to_gate(&out->substickX, &out->substickY, lbl_1_data_2B00[i], lbl_1_data_2B48[i]);
         }
         out->analogA = pad->analogA;
         out->analogB = pad->analogB;
         switch (fn_1_3BB0(i)) {
         default:
-            cfg = &fzgx_obj_lbl_1_bss_AA0[i][0];
+            cfg = &fn_1_21E4__fzgx_obj_lbl_1_bss_AA0[i][0];
             break;
         case 2:
-            cfg = &fzgx_obj_lbl_1_bss_AA0[i][1];
+            cfg = &fn_1_21E4__fzgx_obj_lbl_1_bss_AA0[i][1];
             break;
         case 3:
-            cfg = &fzgx_obj_lbl_1_bss_AA0[i][2];
+            cfg = &fn_1_21E4__fzgx_obj_lbl_1_bss_AA0[i][2];
             break;
         case 4:
             cfg = &fn_1_21E4_fzgx_pool_lbl_1_rodata_80;
@@ -1207,42 +1207,42 @@ u16 out0;
 u16 out1;
 } Fn1_2F04_Bits;
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 lbl_1_bss_978;
-u32 lbl_1_bss_978__fzgx_offset_4;
-u32 lbl_1_bss_980[4];
-u16 lbl_1_bss_990[4];
-InputPad lbl_1_bss_990__fzgx_offset_8[4];
-InputPad lbl_1_bss_9C8[4];
-InputPortButtons fzgx_obj_lbl_1_bss_9F8[4];
-InputPortAxes fzgx_obj_lbl_1_bss_A48[4];
-InputControl fzgx_obj_lbl_1_bss_A88[4];
-InputConfig fzgx_obj_lbl_1_bss_AA0[4][3];
-InputAxisFloats lbl_1_bss_BF0[4];
-InputControlFloats fzgx_obj_lbl_1_bss_C70[4];
-u8 lbl_1_bss_CC0[4];
-u8 lbl_1_bss_CC0__fzgx_offset_4[4][13];
-u8 lbl_1_bss_CC0__fzgx_offset_38[4][12];
-u8 lbl_1_bss_CC0__fzgx_offset_68[4][12];
+u32 fn_1_2F04__lbl_1_bss_978;
+u32 fn_1_2F04__lbl_1_bss_978__fzgx_offset_4;
+u32 fn_1_2F04__lbl_1_bss_980[4];
+u16 fn_1_2F04__lbl_1_bss_990[4];
+InputPad fn_1_2F04__lbl_1_bss_990__fzgx_offset_8[4];
+InputPad fn_1_2F04__lbl_1_bss_9C8[4];
+InputPortButtons fn_1_2F04__fzgx_obj_lbl_1_bss_9F8[4];
+InputPortAxes fn_1_2F04__fzgx_obj_lbl_1_bss_A48[4];
+InputControl fn_1_2F04__fzgx_obj_lbl_1_bss_A88[4];
+InputConfig fn_1_2F04__fzgx_obj_lbl_1_bss_AA0[4][3];
+InputAxisFloats fn_1_2F04__lbl_1_bss_BF0[4];
+InputControlFloats fn_1_2F04__fzgx_obj_lbl_1_bss_C70[4];
+u8 fn_1_2F04__lbl_1_bss_CC0[4];
+u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4[4][13];
+u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38[4][12];
+u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68[4][12];
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_2F04_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&lbl_1_bss_978;
-    s = *(u8 *)&lbl_1_bss_978__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_980;
-    s = *(u8 *)&lbl_1_bss_990;
-    s = *(u8 *)&lbl_1_bss_990__fzgx_offset_8;
-    s = *(u8 *)&lbl_1_bss_9C8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_9F8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A48;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A88;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_AA0;
-    s = *(u8 *)&lbl_1_bss_BF0;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_C70;
-    s = *(u8 *)&lbl_1_bss_CC0;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_38;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_68;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_978;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_978__fzgx_offset_4;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_980;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_990;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_990__fzgx_offset_8;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_9C8;
+    s = *(u8 *)&fn_1_2F04__fzgx_obj_lbl_1_bss_9F8;
+    s = *(u8 *)&fn_1_2F04__fzgx_obj_lbl_1_bss_A48;
+    s = *(u8 *)&fn_1_2F04__fzgx_obj_lbl_1_bss_A88;
+    s = *(u8 *)&fn_1_2F04__fzgx_obj_lbl_1_bss_AA0;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_BF0;
+    s = *(u8 *)&fn_1_2F04__fzgx_obj_lbl_1_bss_C70;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_CC0;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38;
+    s = *(u8 *)&fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68;
 }
 #pragma section code_type ".text"
 
@@ -1269,12 +1269,12 @@ u8 cur;
 s32 sh2;
 u8 old;
 u8 level;
-bits = (Fn1_2F04_Bits *)fzgx_obj_lbl_1_bss_9F8;
-axes = (s8 *)fzgx_obj_lbl_1_bss_A48;
-slot.value = (Fn1_2F04_Slot *)lbl_1_bss_9C8;
-timer0.value = lbl_1_bss_CC0__fzgx_offset_4[0];
-timer1.value = lbl_1_bss_CC0__fzgx_offset_38[0];
-level_p.value = lbl_1_bss_CC0__fzgx_offset_68[0];
+bits = (Fn1_2F04_Bits *)fn_1_2F04__fzgx_obj_lbl_1_bss_9F8;
+axes = (s8 *)fn_1_2F04__fzgx_obj_lbl_1_bss_A48;
+slot.value = (Fn1_2F04_Slot *)fn_1_2F04__lbl_1_bss_9C8;
+timer0.value = fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4[0];
+timer1.value = fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38[0];
+level_p.value = fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68[0];
 mode.value = lbl_1_data_2B78;
 for (i = 0; i < 4; i++) {
 if (slot.value->state == -1) {
@@ -1393,44 +1393,44 @@ void fn_1_3238(void) {
 
 /* fzgx:begin fn_1_3308 */
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one section base */
-u32 lbl_1_bss_978;
-u32 lbl_1_bss_978__fzgx_offset_4;
-u32 lbl_1_bss_980[4];
-u16 lbl_1_bss_990[4];
-InputPad lbl_1_bss_990__fzgx_offset_8[4];
-InputPad lbl_1_bss_9C8[4];
-InputPortButtons fzgx_obj_lbl_1_bss_9F8[4];
-InputPortAxes fzgx_obj_lbl_1_bss_A48[4];
-InputControl fzgx_obj_lbl_1_bss_A88[4];
-InputConfig fzgx_obj_lbl_1_bss_AA0[4][3];
-InputAxisFloats lbl_1_bss_BF0[4];
-InputControlFloats fzgx_obj_lbl_1_bss_C70[4];
-u8 lbl_1_bss_CC0[4];
-u8 lbl_1_bss_CC0__fzgx_offset_4[4][13];
-u8 lbl_1_bss_CC0__fzgx_offset_38[4][12];
-u8 lbl_1_bss_CC0__fzgx_offset_68[4][12];
-InputPortButtons lbl_1_bss_D58__fzgx_offset_0;
+u32 fn_1_3308__lbl_1_bss_978;
+u32 fn_1_3308__lbl_1_bss_978__fzgx_offset_4;
+u32 fn_1_3308__lbl_1_bss_980[4];
+u16 fn_1_3308__lbl_1_bss_990[4];
+InputPad fn_1_3308__lbl_1_bss_990__fzgx_offset_8[4];
+InputPad fn_1_3308__lbl_1_bss_9C8[4];
+InputPortButtons fn_1_3308__fzgx_obj_lbl_1_bss_9F8[4];
+InputPortAxes fn_1_3308__fzgx_obj_lbl_1_bss_A48[4];
+InputControl fn_1_3308__fzgx_obj_lbl_1_bss_A88[4];
+InputConfig fn_1_3308__fzgx_obj_lbl_1_bss_AA0[4][3];
+InputAxisFloats fn_1_3308__lbl_1_bss_BF0[4];
+InputControlFloats fn_1_3308__fzgx_obj_lbl_1_bss_C70[4];
+u8 fn_1_3308__lbl_1_bss_CC0[4];
+u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4[4][13];
+u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38[4][12];
+u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68[4][12];
+InputPortButtons fn_1_3308__lbl_1_bss_D58__fzgx_offset_0;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_3308_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&lbl_1_bss_978;
-    s = *(u8 *)&lbl_1_bss_978__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_980;
-    s = *(u8 *)&lbl_1_bss_990;
-    s = *(u8 *)&lbl_1_bss_990__fzgx_offset_8;
-    s = *(u8 *)&lbl_1_bss_9C8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_9F8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A48;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A88;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_AA0;
-    s = *(u8 *)&lbl_1_bss_BF0;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_C70;
-    s = *(u8 *)&lbl_1_bss_CC0;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_38;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_68;
-    s = *(u8 *)&lbl_1_bss_D58__fzgx_offset_0;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_978;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_978__fzgx_offset_4;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_980;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_990;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_990__fzgx_offset_8;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_9C8;
+    s = *(u8 *)&fn_1_3308__fzgx_obj_lbl_1_bss_9F8;
+    s = *(u8 *)&fn_1_3308__fzgx_obj_lbl_1_bss_A48;
+    s = *(u8 *)&fn_1_3308__fzgx_obj_lbl_1_bss_A88;
+    s = *(u8 *)&fn_1_3308__fzgx_obj_lbl_1_bss_AA0;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_BF0;
+    s = *(u8 *)&fn_1_3308__fzgx_obj_lbl_1_bss_C70;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_CC0;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68;
+    s = *(u8 *)&fn_1_3308__lbl_1_bss_D58__fzgx_offset_0;
 }
 #pragma section code_type ".text"
 
@@ -1441,9 +1441,9 @@ static inline void input_update_buttons(void) {
     InputPortAxes *stick;
     u32 port;
 
-    pad = lbl_1_bss_990__fzgx_offset_8;
-    buttons = fzgx_obj_lbl_1_bss_9F8;
-    stick = fzgx_obj_lbl_1_bss_A48;
+    pad = fn_1_3308__lbl_1_bss_990__fzgx_offset_8;
+    buttons = fn_1_3308__fzgx_obj_lbl_1_bss_9F8;
+    stick = fn_1_3308__fzgx_obj_lbl_1_bss_A48;
     for (port = 0; port < 4; port++) {
         buttons->unk_4 = buttons->unk_0;
         buttons->unk_0.button = pad->button;
@@ -1474,9 +1474,9 @@ static inline void input_update_floats(InputAxes *src, InputPad *pad) {
     InputControlFloats *value;
     u32 port;
 
-    control = fzgx_obj_lbl_1_bss_A88;
-    axis = lbl_1_bss_BF0;
-    value = fzgx_obj_lbl_1_bss_C70;
+    control = fn_1_3308__fzgx_obj_lbl_1_bss_A88;
+    axis = fn_1_3308__lbl_1_bss_BF0;
+    value = fn_1_3308__fzgx_obj_lbl_1_bss_C70;
     for (port = 0; port < 4; port++) {
         value->unk_0 = control->unk_1 / 100.0f;
         value->unk_4 = control->unk_2 / 100.0f;
@@ -1509,9 +1509,9 @@ void fn_1_3308(void) {
     u8 *prev;
     InputPad *raw;
 
-    fn_1_1304(lbl_1_bss_990__fzgx_offset_8);
-    fn_80008BA8(lbl_1_bss_9C8, lbl_1_bss_990__fzgx_offset_8, sizeof(lbl_1_bss_9C8));
-    PADClamp(lbl_1_bss_990__fzgx_offset_8);
+    fn_1_1304(fn_1_3308__lbl_1_bss_990__fzgx_offset_8);
+    fn_80008BA8(fn_1_3308__lbl_1_bss_9C8, fn_1_3308__lbl_1_bss_990__fzgx_offset_8, sizeof(fn_1_3308__lbl_1_bss_9C8));
+    PADClamp(fn_1_3308__lbl_1_bss_990__fzgx_offset_8);
 
     input_update_buttons();
 
@@ -1520,7 +1520,7 @@ void fn_1_3308(void) {
         InputControl *control;
         u32 port;
 
-        control = fzgx_obj_lbl_1_bss_A88;
+        control = fn_1_3308__fzgx_obj_lbl_1_bss_A88;
         for (port = 0; port < 4; port++) {
             (&lbl_1_bss_7EFD8.unk_20)[port] = control->unk_0;
             control++;
@@ -1528,17 +1528,17 @@ void fn_1_3308(void) {
     }
     /* each record's request bits before fn_1_21E4 rebuilds the records */
     prev = previous;
-    previous[0] = fzgx_obj_lbl_1_bss_A88[0].unk_0;
-    previous[1] = fzgx_obj_lbl_1_bss_A88[1].unk_0;
-    previous[2] = fzgx_obj_lbl_1_bss_A88[2].unk_0;
-    previous[3] = fzgx_obj_lbl_1_bss_A88[3].unk_0;
+    previous[0] = fn_1_3308__fzgx_obj_lbl_1_bss_A88[0].unk_0;
+    previous[1] = fn_1_3308__fzgx_obj_lbl_1_bss_A88[1].unk_0;
+    previous[2] = fn_1_3308__fzgx_obj_lbl_1_bss_A88[2].unk_0;
+    previous[3] = fn_1_3308__fzgx_obj_lbl_1_bss_A88[3].unk_0;
     fn_1_21E4(axes);
     /* the replay hook records the records or, during playback, overwrites them */
     if (fn_1_3FC28()) {
-        fn_1_F2820(fzgx_obj_lbl_1_bss_A88, lbl_1_bss_CC0, &lbl_1_bss_7EFD8.unk_20);
+        fn_1_F2820(fn_1_3308__fzgx_obj_lbl_1_bss_A88, fn_1_3308__lbl_1_bss_CC0, &lbl_1_bss_7EFD8.unk_20);
     }
 
-    raw = lbl_1_bss_9C8;
+    raw = fn_1_3308__lbl_1_bss_9C8;
     input_update_floats(axes, raw);
 
     /* request bits 0x04/0x08: accelerator/brake past 0.97; .bss 0xCC0[port]: bits newly set */
@@ -1548,9 +1548,9 @@ void fn_1_3308(void) {
         InputControl *control;
         InputControlFloats *value;
 
-        control = fzgx_obj_lbl_1_bss_A88;
-        newly = lbl_1_bss_CC0;
-        value = fzgx_obj_lbl_1_bss_C70;
+        control = fn_1_3308__fzgx_obj_lbl_1_bss_A88;
+        newly = fn_1_3308__lbl_1_bss_CC0;
+        value = fn_1_3308__fzgx_obj_lbl_1_bss_C70;
         for (port = 0; port < 4; port++, control++) {
             if (value->unk_C > 0.97) {
                 control->unk_0 |= 0x04;
@@ -1572,19 +1572,19 @@ void fn_1_3308(void) {
     fn_1_2F04();
 
     /* .bss 0xD58: every connected port's button words ORed */
-    fn_80008BEC(&lbl_1_bss_D58__fzgx_offset_0, 0, sizeof(InputPortButtons));
+    fn_80008BEC(&fn_1_3308__lbl_1_bss_D58__fzgx_offset_0, 0, sizeof(InputPortButtons));
     {
         InputPortButtons *buttons;
         u32 port;
         u32 k;
 
-        buttons = fzgx_obj_lbl_1_bss_9F8;
+        buttons = fn_1_3308__fzgx_obj_lbl_1_bss_9F8;
         for (port = 0; port < 4; port++) {
             if (raw->err != -1) {
                 /* held, previous, pressed, released, unk_10 */
                 for (k = 0; k < 5; k++) {
-                    (&lbl_1_bss_D58__fzgx_offset_0.unk_0)[k].button |= (&buttons->unk_0)[k].button;
-                    (&lbl_1_bss_D58__fzgx_offset_0.unk_0)[k].unk_2 |= (&buttons->unk_0)[k].unk_2;
+                    (&fn_1_3308__lbl_1_bss_D58__fzgx_offset_0.unk_0)[k].button |= (&buttons->unk_0)[k].button;
+                    (&fn_1_3308__lbl_1_bss_D58__fzgx_offset_0.unk_0)[k].unk_2 |= (&buttons->unk_0)[k].unk_2;
                 }
             }
             raw++;
@@ -1608,50 +1608,50 @@ struct fn_1_3920_Out {
 };
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 lbl_1_bss_978;
-u32 lbl_1_bss_978__fzgx_offset_4;
-u32 lbl_1_bss_980[4];
-u16 lbl_1_bss_990[4];
-InputPad lbl_1_bss_990__fzgx_offset_8[4];
-InputPad lbl_1_bss_9C8[4];
-InputPortButtons fzgx_obj_lbl_1_bss_9F8[4];
-InputPortAxes fzgx_obj_lbl_1_bss_A48[4];
-InputControl fzgx_obj_lbl_1_bss_A88[4];
-InputConfig fzgx_obj_lbl_1_bss_AA0[4][3];
-InputAxisFloats lbl_1_bss_BF0[4];
-InputControlFloats fzgx_obj_lbl_1_bss_C70[4];
-u8 lbl_1_bss_CC0[4];
-u8 lbl_1_bss_CC0__fzgx_offset_4[4][13];
-u8 lbl_1_bss_CC0__fzgx_offset_38[4][12];
-u8 lbl_1_bss_CC0__fzgx_offset_68[4][12];
-InputPortButtons lbl_1_bss_D58__fzgx_offset_0;
-u8 lbl_1_bss_D58__fzgx_offset_14;
-u8 lbl_1_bss_D58__fzgx_offset_15;
-u16 lbl_1_bss_D58__fzgx_offset_16;
+u32 fn_1_3920__lbl_1_bss_978;
+u32 fn_1_3920__lbl_1_bss_978__fzgx_offset_4;
+u32 fn_1_3920__lbl_1_bss_980[4];
+u16 fn_1_3920__lbl_1_bss_990[4];
+InputPad fn_1_3920__lbl_1_bss_990__fzgx_offset_8[4];
+InputPad fn_1_3920__lbl_1_bss_9C8[4];
+InputPortButtons fn_1_3920__fzgx_obj_lbl_1_bss_9F8[4];
+InputPortAxes fn_1_3920__fzgx_obj_lbl_1_bss_A48[4];
+InputControl fn_1_3920__fzgx_obj_lbl_1_bss_A88[4];
+InputConfig fn_1_3920__fzgx_obj_lbl_1_bss_AA0[4][3];
+InputAxisFloats fn_1_3920__lbl_1_bss_BF0[4];
+InputControlFloats fn_1_3920__fzgx_obj_lbl_1_bss_C70[4];
+u8 fn_1_3920__lbl_1_bss_CC0[4];
+u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4[4][13];
+u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38[4][12];
+u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68[4][12];
+InputPortButtons fn_1_3920__lbl_1_bss_D58__fzgx_offset_0;
+u8 fn_1_3920__lbl_1_bss_D58__fzgx_offset_14;
+u8 fn_1_3920__lbl_1_bss_D58__fzgx_offset_15;
+u16 fn_1_3920__lbl_1_bss_D58__fzgx_offset_16;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_3920_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&lbl_1_bss_978;
-    s = *(u8 *)&lbl_1_bss_978__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_980;
-    s = *(u8 *)&lbl_1_bss_990;
-    s = *(u8 *)&lbl_1_bss_990__fzgx_offset_8;
-    s = *(u8 *)&lbl_1_bss_9C8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_9F8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A48;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_A88;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_AA0;
-    s = *(u8 *)&lbl_1_bss_BF0;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_C70;
-    s = *(u8 *)&lbl_1_bss_CC0;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_38;
-    s = *(u8 *)&lbl_1_bss_CC0__fzgx_offset_68;
-    s = *(u8 *)&lbl_1_bss_D58__fzgx_offset_0;
-    s = lbl_1_bss_D58__fzgx_offset_14;
-    s = lbl_1_bss_D58__fzgx_offset_15;
-    s = *(u8 *)&lbl_1_bss_D58__fzgx_offset_16;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_978;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_978__fzgx_offset_4;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_980;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_990;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_990__fzgx_offset_8;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_9C8;
+    s = *(u8 *)&fn_1_3920__fzgx_obj_lbl_1_bss_9F8;
+    s = *(u8 *)&fn_1_3920__fzgx_obj_lbl_1_bss_A48;
+    s = *(u8 *)&fn_1_3920__fzgx_obj_lbl_1_bss_A88;
+    s = *(u8 *)&fn_1_3920__fzgx_obj_lbl_1_bss_AA0;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_BF0;
+    s = *(u8 *)&fn_1_3920__fzgx_obj_lbl_1_bss_C70;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_CC0;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_D58__fzgx_offset_0;
+    s = fn_1_3920__lbl_1_bss_D58__fzgx_offset_14;
+    s = fn_1_3920__lbl_1_bss_D58__fzgx_offset_15;
+    s = *(u8 *)&fn_1_3920__lbl_1_bss_D58__fzgx_offset_16;
 }
 #pragma section code_type ".text"
 
@@ -1667,13 +1667,13 @@ void fn_1_3920(void) {
     if (fn_1_D357C() == 0) {
         lbl_1_data_2B64 = 0;
         if (flag != 0) {
-            lbl_1_bss_D58__fzgx_offset_14 = 0;
-        } else if (lbl_1_bss_D58__fzgx_offset_14 < 4) {
-            lbl_1_bss_D58__fzgx_offset_14 = lbl_1_bss_D58__fzgx_offset_14 + 1;
+            fn_1_3920__lbl_1_bss_D58__fzgx_offset_14 = 0;
+        } else if (fn_1_3920__lbl_1_bss_D58__fzgx_offset_14 < 4) {
+            fn_1_3920__lbl_1_bss_D58__fzgx_offset_14 = fn_1_3920__lbl_1_bss_D58__fzgx_offset_14 + 1;
         } else {
             PADRead((PADStatus *)out);
             i = 0;
-            q = lbl_1_bss_980;
+            q = fn_1_3920__lbl_1_bss_980;
             do {
                 *q = SIProbe(i);
                 i++;
@@ -1697,7 +1697,7 @@ void fn_1_3920(void) {
                 }
             }
             {
-                u16 *m = lbl_1_bss_990;
+                u16 *m = fn_1_3920__lbl_1_bss_990;
                 m[0] |= out[0].val;
                 m[1] |= out[1].val;
                 m[2] |= out[2].val;

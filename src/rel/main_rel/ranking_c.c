@@ -137,8 +137,8 @@ void fzgx_pool_primer_head(f32 *f, f64 *d) {
     d[0] = 4503601774854144.0;
 }
 #pragma section code_type ".text"
-const u32 fzgx_pool_table_20[6] = { 0, 0, 0, 0, 0, 0 };
-const u32 fzgx_pool_table_38[1] = { 0x64646400 };
+const u32 fn_1_1586A8__fzgx_pool_table_20[6] = { 0, 0, 0, 0, 0, 0 };
+const u32 fn_1_1586A8__fzgx_pool_table_38[1] = { 0x64646400 };
 #pragma section code_type ".fzgxpool"
 void fzgx_pool_primer_tail(f32 *f, f64 *d) {
     f[0] = 65536.0f;
@@ -287,7 +287,7 @@ no_wrap:
         }
         if ((s32)data->unk_8 >= (s32)data->unk_0) data->unk_8 = 0;
     }
-    color = fzgx_pool_table_38[0];
+    color = fn_1_1586A8__fzgx_pool_table_38[0];
     fn_1_9A7A8(&color);
 }
 /* fzgx:end fn_1_158984 */

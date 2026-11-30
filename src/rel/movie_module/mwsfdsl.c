@@ -429,11 +429,11 @@ static const char fn_12_34798_fzgx_pool_strings_lbl_12_rodata_12E0_140[44] = "E1
 static const char fn_12_34798_fzgx_pool_strings_lbl_12_rodata_12E0_16C[52] = "E1122634: mwPlyStartSeamless: handle is invalid.";
 static const char fn_12_34798_fzgx_pool_strings_lbl_12_rodata_12E0_1A0[52] = "E1122635: mwPlyReleaseSeamless: handle is invalid.";
 static const char fn_12_34798_fzgx_pool_strings_lbl_12_rodata_12E0_1D4[48] = "E1122631: mwPlyReleaseLp: handle is invalid.";
-static const char fzgx_pool_strings_lbl_12_rodata_12E0_204[48] = "E1122630: mwPlyStartFnameLp: handle is invalid.";
-static const char fzgx_pool_strings_lbl_12_rodata_12E0_234[44] = "E10915A: mwPlyStartFnameLp: fname is NULL.";
-static const char fzgx_pool_strings_lbl_12_rodata_12E0_260[48] = "E1122633: mwPlyEntryFname: handle is invalid.";
-static const char fzgx_pool_strings_lbl_12_rodata_12E0_290[44] = "E10915B: mwPlyEntryFname: fname is NULL.";
-static const char fzgx_pool_strings_lbl_12_rodata_12E0_2BC[48] = "E204021: mwPlyEntryFname: Can't entry file'%s'";
+static const char fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_204[48] = "E1122630: mwPlyStartFnameLp: handle is invalid.";
+static const char fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_234[44] = "E10915A: mwPlyStartFnameLp: fname is NULL.";
+static const char fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_260[48] = "E1122633: mwPlyEntryFname: handle is invalid.";
+static const char fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_290[44] = "E10915B: mwPlyEntryFname: fname is NULL.";
+static const char fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_2BC[48] = "E204021: mwPlyEntryFname: Can't entry file'%s'";
 
 
 void fn_12_34798(fn_12_34798_MovieModule *self, void *arg) {
@@ -441,22 +441,22 @@ void fn_12_34798(fn_12_34798_MovieModule *self, void *arg) {
     
 
     if (fn_12_3A36C((void *)self) == 0) {
-        MWSFSVM_Error(((char *)fzgx_pool_strings_lbl_12_rodata_12E0_204));
+        MWSFSVM_Error(((char *)fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_204));
         return;
     }
     if (arg == 0) {
-        MWSFSVM_Error(((char *)fzgx_pool_strings_lbl_12_rodata_12E0_234));
+        MWSFSVM_Error(((char *)fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_234));
         return;
     }
 
     fn_80056CD0(self->movie);
     if (fn_12_3A36C((void *)self) == 0) {
-        MWSFSVM_Error(((char *)fzgx_pool_strings_lbl_12_rodata_12E0_260));
+        MWSFSVM_Error(((char *)fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_260));
     } else if (arg == 0) {
-        MWSFSVM_Error(((char *)fzgx_pool_strings_lbl_12_rodata_12E0_290));
+        MWSFSVM_Error(((char *)fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_290));
     } else if (fn_800570DC(self->movie, arg) < 0) {
         self->field_08 = 4;
-        MWSFSVM_Error(((char *)fzgx_pool_strings_lbl_12_rodata_12E0_2BC), arg);
+        MWSFSVM_Error(((char *)fn_12_34798__fzgx_pool_strings_lbl_12_rodata_12E0_2BC), arg);
     } else {
         self->field_74 += 1;
     }

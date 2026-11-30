@@ -242,34 +242,34 @@ extern const SfdTransportInterface lbl_12_rodata_A80; /* SFD_tr_ao_auto_p */
 extern const SfdTransportInterface lbl_12_rodata_E90; /* SFD_tr_uo */
 
 /* mwsfd_ver_str */
-static const char lbl_12_rodata_2270[0x54] =
+static const char fn_12_38AF0__lbl_12_rodata_2270[0x54] =
     "\nMWSFD/GC Ver.2.73 Build:May  9 2003 15:17:37\n\0"
     "Append: MW2407 GC05Sep2002Patch3\n";
 /* mwsfd_trentry */
-static const SfdTransportRegistry lbl_12_rodata_22C4 = {{
+static const SfdTransportRegistry fn_12_38AF0__lbl_12_rodata_22C4 = {{
     &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, &lbl_12_rodata_EC8,
     &lbl_12_rodata_A18, &lbl_12_rodata_A80, &lbl_12_rodata_E90,
     0, 0, 0, 0, 0, 0, 0, 0
 }};
 /* mwsfd_initsfdpara */
-static const SfdLibraryConfig lbl_12_rodata_22C4__fzgx_offset_3C = {&lbl_12_rodata_22C4, 0xEA24};
+static const SfdLibraryConfig fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_3C = {&fn_12_38AF0__lbl_12_rodata_22C4, 0xEA24};
 /* mwsfd_siz_mwplyhn */
-static const int lbl_12_rodata_22C4__fzgx_offset_44[1] = {0x228};
-static const char lbl_12_rodata_22C4__fzgx_offset_48[] = "DATA ERROR(%08X)";
-static const char lbl_12_rodata_22C4__fzgx_offset_5C[] = "SFD ERROR(%08X): width, height of cprm is short.";
-static const char lbl_12_rodata_22C4__fzgx_offset_90[] =
+static const int fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_44[1] = {0x228};
+static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_48[] = "DATA ERROR(%08X)";
+static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_5C[] = "SFD ERROR(%08X): width, height of cprm is short.";
+static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_90[] =
     "SFD ERROR(%08X): Picture data size is large. Please increase MAXBPS of creation parameter.";
-static const char lbl_12_rodata_22C4__fzgx_offset_EC[] = "SFD ERROR(%08X)";
+static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_EC[] = "SFD ERROR(%08X)";
 /* compatible_version */
-static const char lbl_12_rodata_22C4__fzgx_offset_FC[] = "1.852";
+static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC[] = "1.852";
 /* incompatible_version */
-static const char lbl_12_rodata_22C4__fzgx_offset_104[] = "E011081 mwPlySfdInit: Not compatible SFD Version.";
+static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104[] = "E011081 mwPlySfdInit: Not compatible SFD Version.";
 
-static int lbl_12_bss_1B9D8;                       /* mwsfd_init_cnt */
-static int lbl_12_bss_1B9DC;                       /* mwsfd_init_flag */
-static unsigned char lbl_12_bss_1B9DC__fzgx_offset_4[0xCC];
-static MwsLibraryWork lbl_12_bss_1BAAC;            /* mwsfd_libwork */
-static const char *lbl_12_bss_1BAAC__fzgx_offset_11A8; /* cri_verstr_ptr */
+static int fn_12_38AF0__lbl_12_bss_1B9D8;                       /* mwsfd_init_cnt */
+static int fn_12_38AF0__lbl_12_bss_1B9DC;                       /* mwsfd_init_flag */
+static unsigned char fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4[0xCC];
+static MwsLibraryWork fn_12_38AF0__lbl_12_bss_1BAAC;            /* mwsfd_libwork */
+static const char *fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8; /* cri_verstr_ptr */
 
 extern int lbl_12_bss_1CC5C; /* mwg_vcnt */
 
@@ -278,21 +278,21 @@ static void mwsfdlib_layout(void) {
     const void *volatile object; /* fzgx-allow: S2 TU object first-access order */
     volatile float f; /* fzgx-allow: S2 TU literal first-use order */
     volatile double d; /* fzgx-allow: S2 TU literal first-use order */
-    object = &lbl_12_bss_1B9D8;
-    object = &lbl_12_bss_1B9DC;
-    object = lbl_12_bss_1B9DC__fzgx_offset_4;
-    object = &lbl_12_bss_1BAAC;
-    object = &lbl_12_bss_1BAAC__fzgx_offset_11A8;
-    object = lbl_12_rodata_2270;
-    object = &lbl_12_rodata_22C4;
-    object = &lbl_12_rodata_22C4__fzgx_offset_3C;
-    object = lbl_12_rodata_22C4__fzgx_offset_44;
-    object = lbl_12_rodata_22C4__fzgx_offset_48;
-    object = lbl_12_rodata_22C4__fzgx_offset_5C;
-    object = lbl_12_rodata_22C4__fzgx_offset_90;
-    object = lbl_12_rodata_22C4__fzgx_offset_EC;
-    object = lbl_12_rodata_22C4__fzgx_offset_FC;
-    object = lbl_12_rodata_22C4__fzgx_offset_104;
+    object = &fn_12_38AF0__lbl_12_bss_1B9D8;
+    object = &fn_12_38AF0__lbl_12_bss_1B9DC;
+    object = fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4;
+    object = &fn_12_38AF0__lbl_12_bss_1BAAC;
+    object = &fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8;
+    object = fn_12_38AF0__lbl_12_rodata_2270;
+    object = &fn_12_38AF0__lbl_12_rodata_22C4;
+    object = &fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_3C;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_44;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_48;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_5C;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_90;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_EC;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC;
+    object = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104;
     f = 59.94f;
     object = "E1122611 mwPlyInitSfdFx: iprm is NULL.";
     object = "E2005 mwPlyInitSfdFx: can't init GSC";
@@ -328,7 +328,7 @@ extern void fn_12_34D1C(int (*function)(void *), void *object);          /* MWSF
 extern void fn_12_34D80(int (*function)(void *), void *object);          /* MWSFSVM_EntryIdleFunc */
 
 static inline int MWSFLIB_SetErrCode(int error) {
-    lbl_12_bss_1BAAC.error_code = error;
+    fn_12_38AF0__lbl_12_bss_1BAAC.error_code = error;
     if (error == 0) {
         return 0;
     }
@@ -353,8 +353,8 @@ static inline void mwsflib_SetLibPrm(void *library, MwsInitParam *parameter) {
 static inline void mwsflib_InitLibWork(MwsInitParam *parameter) {
     MwsLibraryWork *work;
 
-    work = &lbl_12_bss_1BAAC;
-    memset(work, 0, sizeof(lbl_12_bss_1BAAC));
+    work = &fn_12_38AF0__lbl_12_bss_1BAAC;
+    memset(work, 0, sizeof(fn_12_38AF0__lbl_12_bss_1BAAC));
     fn_12_3A970(0);
     work->field_58 = 0;
     mwsflib_SetLibPrm(work, parameter);
@@ -366,10 +366,10 @@ static inline int mwPlySfdInit(int timer_source) {
     SfdLibraryConfig sfd_parameters;
     int result;
 
-    sfd_parameters = lbl_12_rodata_22C4__fzgx_offset_3C;
+    sfd_parameters = fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_3C;
     sfd_parameters.timer_source = timer_source;
-    if (fn_12_24D68(lbl_12_rodata_22C4__fzgx_offset_FC, 0x29D8) != 1) {
-        MWSFSVM_Error(lbl_12_rodata_22C4__fzgx_offset_104);
+    if (fn_12_24D68(fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC, 0x29D8) != 1) {
+        MWSFSVM_Error(fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104);
         result = -1;
     } else if (fn_12_24C48(&sfd_parameters) != 0) {
         result = MWSFLIB_SetErrCode(-0x12D);
@@ -386,13 +386,13 @@ void fn_12_38AF0(MwsInitParam *parameter) {
         MWSFSVM_Error("E1122611 mwPlyInitSfdFx: iprm is NULL.");
         return;
     }
-    lbl_12_bss_1BAAC__fzgx_offset_11A8 = lbl_12_rodata_2270;
+    fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8 = fn_12_38AF0__lbl_12_rodata_2270;
     fn_12_34E4C();
     parameter->decoder_count -= 2;
     if (parameter->decoder_count < 0) {
         parameter->decoder_count = 0;
     }
-    if (lbl_12_bss_1B9D8 == 0) {
+    if (fn_12_38AF0__lbl_12_bss_1B9D8 == 0) {
         fn_800411F4();
         fn_80058680();
         fn_80057D0C();
@@ -406,7 +406,7 @@ void fn_12_38AF0(MwsInitParam *parameter) {
         if (mwPlySfdInit((int)(0.5 + parameter->frame_rate * 1000.0f)) != 0) {
             MWSFSVM_Error("ERR20010421A : mwPlyInitSfdFx");
         }
-        lbl_12_bss_1B9DC = 1;
+        fn_12_38AF0__lbl_12_bss_1B9DC = 1;
         fn_12_3A3CC(0, 0x1B, parameter->frame_rate);
         fn_12_3A3CC(0, 7, 1);
         fn_8005741C();
@@ -416,7 +416,7 @@ void fn_12_38AF0(MwsInitParam *parameter) {
         fn_12_34D1C(fn_12_3ACD0, 0);
         fn_12_34D80(fn_12_3AC70, 0);
     }
-    lbl_12_bss_1B9D8++;
+    fn_12_38AF0__lbl_12_bss_1B9D8++;
 }
 /* fzgx:end fn_12_38AF0 */
 

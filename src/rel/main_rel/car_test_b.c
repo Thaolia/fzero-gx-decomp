@@ -256,9 +256,9 @@ typedef struct lbl_1_bss_6D7F4_t {
 } lbl_1_bss_6D7F4_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-lbl_1_bss_6D620_t fzgx_obj_lbl_1_bss_6D620;
+lbl_1_bss_6D620_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620;
 extern u32 lbl_1_bss_6D758[6];
-lbl_1_bss_6D7F4_t fzgx_obj_lbl_1_bss_6D7F4;
+lbl_1_bss_6D7F4_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4;
 
 #pragma opt_propagation off
 void fn_1_7E8F4(void) {
@@ -266,25 +266,25 @@ void fn_1_7E8F4(void) {
     s32 sel = 0;
     lbl_1_bss_6D7F0 = sel;
     if (lbl_1_bss_3BE0 != 0) {
-        if ((s8)fzgx_obj_lbl_1_bss_6D620.unk_F != 0 || (s32)fzgx_obj_lbl_1_bss_6D620.unk_10 < 0x20) {
+        if ((s8)fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_F != 0 || (s32)fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_10 < 0x20) {
             sel = 1;
         }
-        fzgx_obj_lbl_1_bss_6D7F4.unk_F = sel != 0;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_0 = fzgx_obj_lbl_1_bss_6D620.unk_0;
-        fzgx_live = fzgx_obj_lbl_1_bss_6D620.unk_4;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_4 = fzgx_live;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_8 = fzgx_obj_lbl_1_bss_6D620.unk_8;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_C = fzgx_obj_lbl_1_bss_6D620.unk_C;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_D = fzgx_obj_lbl_1_bss_6D620.unk_D;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_E = fzgx_obj_lbl_1_bss_6D620.unk_E;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_F = sel != 0;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_0 = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_0;
+        fzgx_live = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_4;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_4 = fzgx_live;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_8 = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_8;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_C = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_C;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_D = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_D;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_E = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_E;
     } else {
-        fzgx_obj_lbl_1_bss_6D7F4.unk_F = sel;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_0 = 5;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_4 = lbl_1_rodata_3500;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_8 = lbl_1_rodata_3504;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_C = sel;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_D = sel;
-        fzgx_obj_lbl_1_bss_6D7F4.unk_E = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_F = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_0 = 5;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_4 = lbl_1_rodata_3500;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_8 = lbl_1_rodata_3504;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_C = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_D = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_E = sel;
     }
 }
 #pragma opt_propagation reset

@@ -507,33 +507,33 @@ int fn_12_B3E0(MPVHandle *context, const u8 *data, int length) {
 /* --- rel/movie_module/fn_12_B598.c --- */
 /* picture-type dispatch tables, indexed [non-intra?][picture type]; the
  * whole cluster is addressed off one section base in retail */
-static MPVFunc const fzgx_pool_init_lbl_12_rodata_768[5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_lbl_12_rodata_768[5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0, fn_12_9D08__fzgx_offset_0, fn_12_975C__fzgx_offset_0, fn_12_8F80__fzgx_offset_0, fn_12_8BD8__fzgx_offset_0
 };
-static MPVFunc const fzgx_pool_init_fzgx_tbl_77C[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_77C[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0, 0, fn_12_11860__fzgx_offset_0, fn_12_11254__fzgx_offset_0, 0, 0, 0, fn_12_7940__fzgx_offset_0,
     fn_12_78C0__fzgx_offset_0, 0
 };
-static MPVFunc const fzgx_pool_init_lbl_12_rodata_7A4[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_lbl_12_rodata_7A4[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     fn_12_11204__fzgx_offset_0, fn_12_7870__fzgx_offset_0
 };
-static MPVFunc const fzgx_pool_init_lbl_12_rodata_7AC[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_lbl_12_rodata_7AC[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     fn_12_11188__fzgx_offset_0, fn_12_77F4__fzgx_offset_0
 };
-static MPVFunc const fzgx_pool_init_fzgx_tbl_7B4[2][2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_7B4[2][2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, 0, fn_12_8A10__fzgx_offset_0, fn_12_8A10__fzgx_offset_0,
     fn_12_89D4__fzgx_offset_0, fn_12_8A10__fzgx_offset_0, 0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, fn_12_124A0__fzgx_offset_0, 0,
     fn_12_89D4__fzgx_offset_0, fn_12_89D4__fzgx_offset_0, fn_12_89D4__fzgx_offset_0, fn_12_89D4__fzgx_offset_0
 };
-static MPVFunc const fzgx_pool_init_fzgx_tbl_804[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_804[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0, 0, fn_12_12270__fzgx_offset_0, fn_12_12270__fzgx_offset_0, 0, 0, 0, fn_12_87FC__fzgx_offset_0,
     fn_12_879C__fzgx_offset_0, 0
 };
-static MPVFunc const fzgx_pool_init_fzgx_tbl_82C[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_82C[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0, 0, 0, fn_12_121BC__fzgx_offset_0, 0, 0, 0, 0,
     fn_12_873C__fzgx_offset_0, 0
 };
-static MPVFunc const fzgx_pool_init_fzgx_tbl_854[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[2][5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0, 0, 0, fn_12_120E4__fzgx_offset_0, 0, 0, 0, 0,
     fn_12_86B8__fzgx_offset_0, 0
 };
@@ -623,14 +623,14 @@ s32 fn_12_B598(MPVHandle *ctx, SJ *movie) {
 
     ne = ctx->conditions[6] != 3;
     mode = ctx->conditions[4];
-    ctx->func_294 = fzgx_pool_init_lbl_12_rodata_768[type];
-    ctx->func_298 = fzgx_pool_init_fzgx_tbl_77C[ne][type];
+    ctx->func_294 = fn_12_AE70__fzgx_pool_init_lbl_12_rodata_768[type];
+    ctx->func_298 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_77C[ne][type];
     ctx->func_29c = MPVCDEC_IntraBlocks;
     ctx->func_2a0 = fn_12_72F4;
-    ctx->func_2a4 = fzgx_pool_init_fzgx_tbl_7B4[mode][ne][type];
-    ctx->func_2ac = fzgx_pool_init_fzgx_tbl_82C[ne][type];
-    ctx->func_2b0 = fzgx_pool_init_fzgx_tbl_804[ne][type];
-    ctx->func_2b4 = fzgx_pool_init_fzgx_tbl_854[ne][type];
+    ctx->func_2a4 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_7B4[mode][ne][type];
+    ctx->func_2ac = fn_12_AE70__fzgx_pool_init_fzgx_tbl_82C[ne][type];
+    ctx->func_2b0 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_804[ne][type];
+    ctx->func_2b4 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[ne][type];
     ctx->func_2a8 = ctx->func_2b0;
 
     /* skip extra information: 1-bit flag followed by an 8-bit byte */

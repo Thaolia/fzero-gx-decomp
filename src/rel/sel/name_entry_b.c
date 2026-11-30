@@ -202,29 +202,29 @@ extern void fn_1_49528(Color);
  * section's bytes can be proven equal and bound to the retail objects at submit.
  */
 #pragma explicit_zero_data on
-static char fzgx_pool_sQuestionEn[32] = "OK to erase this course record?";
-static char fzgx_pool_sQuestionGe[36] = "GER OK to erase this course record?";
-static char fzgx_pool_sQuestionFr[36] = "FRE OK to erase this course record?";
-static char fzgx_pool_sQuestionSp[36] = "SPA OK to erase this course record?";
-static char fzgx_pool_sQuestionIt[36] = "ITA OK to erase this course record?";
-static char fzgx_pool_sQuestionJp[52] =
+static char fn_10_25E1C__fzgx_pool_sQuestionEn[32] = "OK to erase this course record?";
+static char fn_10_25E1C__fzgx_pool_sQuestionGe[36] = "GER OK to erase this course record?";
+static char fn_10_25E1C__fzgx_pool_sQuestionFr[36] = "FRE OK to erase this course record?";
+static char fn_10_25E1C__fzgx_pool_sQuestionSp[36] = "SPA OK to erase this course record?";
+static char fn_10_25E1C__fzgx_pool_sQuestionIt[36] = "ITA OK to erase this course record?";
+static char fn_10_25E1C__fzgx_pool_sQuestionJp[52] =
     "\x82\xb1\x82\xcc\x83R\x81[\x83X\x82\xcc\x83\x8c\x83R\x81[\x83h\x82\xf0\x0a"
     "\x83N\x83\x8a\x83\x41\x82\xb5\x82\xc4\x82\xe0\x82\xe6\x82\xeb\x82\xb5\x82\xa2\x82\xc5\x82\xb7\x82\xa9?";
-static char *fzgx_pool_sEraseQuestion[6] = {0};
-static char fzgx_pool_sYesEn[4] = "YES";
-static char fzgx_pool_sYesGe[8] = "GER YES";
-static char fzgx_pool_sYesFr[8] = "FRE YES";
-static char fzgx_pool_sYesSp[8] = "SPA YES";
-static char fzgx_pool_sYesIt[8] = "ITA YES";
-static char fzgx_pool_sYesJp[8] = "\x82\xcd\x82\xa2";
-static char *fzgx_pool_sEraseYes[6] = {0};
-static char fzgx_pool_sNoEn[4] = "NO";
-static char fzgx_pool_sNoGe[8] = "GER NO";
-static char fzgx_pool_sNoFr[8] = "FRE NO";
-static char fzgx_pool_sNoSp[8] = "SPA NO";
-static char fzgx_pool_sNoIt[8] = "ITA NO";
-static char fzgx_pool_sNoJp[8] = "\x82\xa2\x82\xa2\x82\xa6";
-static char *fzgx_pool_sEraseNo[6] = {0};
+static char *fn_10_25E1C__fzgx_pool_sEraseQuestion[6] = {0};
+static char fn_10_25E1C__fzgx_pool_sYesEn[4] = "YES";
+static char fn_10_25E1C__fzgx_pool_sYesGe[8] = "GER YES";
+static char fn_10_25E1C__fzgx_pool_sYesFr[8] = "FRE YES";
+static char fn_10_25E1C__fzgx_pool_sYesSp[8] = "SPA YES";
+static char fn_10_25E1C__fzgx_pool_sYesIt[8] = "ITA YES";
+static char fn_10_25E1C__fzgx_pool_sYesJp[8] = "\x82\xcd\x82\xa2";
+static char *fn_10_25E1C__fzgx_pool_sEraseYes[6] = {0};
+static char fn_10_25E1C__fzgx_pool_sNoEn[4] = "NO";
+static char fn_10_25E1C__fzgx_pool_sNoGe[8] = "GER NO";
+static char fn_10_25E1C__fzgx_pool_sNoFr[8] = "FRE NO";
+static char fn_10_25E1C__fzgx_pool_sNoSp[8] = "SPA NO";
+static char fn_10_25E1C__fzgx_pool_sNoIt[8] = "ITA NO";
+static char fn_10_25E1C__fzgx_pool_sNoJp[8] = "\x82\xa2\x82\xa2\x82\xa6";
+static char *fn_10_25E1C__fzgx_pool_sEraseNo[6] = {0};
 #pragma explicit_zero_data reset
 
 /* Literal-pool primer: reproduces the order of the TU's shared .rodata pool. */
@@ -234,7 +234,7 @@ __declspec(section ".fzgxpool") void fzgx_pool_fn_10_261E4(s32 x) {
     s16 t1[14] = {0xB5, 0xB6, 0xAD, 0xB3, 0xB8, 0xB2, 0xB1, 0xAE, 0xB4, 0xB9, 0xB0, 0xAF, 0xB7, -1};
     fzgx_pool_use(t0);
     fzgx_pool_use(t1);
-    fzgx_pool_use(fzgx_pool_sEraseQuestion);
+    fzgx_pool_use(fn_10_25E1C__fzgx_pool_sEraseQuestion);
     fn_1_4955C(320.0f, 240.0f);
     fn_1_4955C(0.1f, 400.0f);
     fn_1_4955C(200.0f, 13.0f);
@@ -259,23 +259,23 @@ void fn_10_261E4(s32 arg0, u8 arg1) {
     if (!arg1) {
         fn_1_4D494();
         fn_1_49514((Color){0xFF, 0xFF, 0xFF, 0x00});
-        fn_1_4AE0C("%s", fzgx_pool_sEraseYes[(*(u32 *)&lbl_801A66B4)]);
+        fn_1_4AE0C("%s", fn_10_25E1C__fzgx_pool_sEraseYes[(*(u32 *)&lbl_801A66B4)]);
         fn_1_4D4C8(col, 0.09f, 10.0f);
     } else {
         fn_1_49514((Color){0x70, 0x70, 0x70, 0x00});
         fn_1_49528((Color){0x00, 0x00, 0x00, 0x00});
-        fn_1_4AE0C("%s", fzgx_pool_sEraseYes[(*(u32 *)&lbl_801A66B4)]);
+        fn_1_4AE0C("%s", fn_10_25E1C__fzgx_pool_sEraseYes[(*(u32 *)&lbl_801A66B4)]);
     }
     fn_1_496FC(352.0f, arg0);
     fn_1_495C8(8);
     if (!arg1) {
         fn_1_49514((Color){0x70, 0x70, 0x70, 0x00});
         fn_1_49528((Color){0x00, 0x00, 0x00, 0x00});
-        fn_1_4AE0C("%s", fzgx_pool_sEraseNo[(*(u32 *)&lbl_801A66B4)]);
+        fn_1_4AE0C("%s", fn_10_25E1C__fzgx_pool_sEraseNo[(*(u32 *)&lbl_801A66B4)]);
     } else {
         fn_1_4D494();
         fn_1_49514((Color){0xFF, 0xFF, 0xFF, 0x00});
-        fn_1_4AE0C("%s", fzgx_pool_sEraseNo[(*(u32 *)&lbl_801A66B4)]);
+        fn_1_4AE0C("%s", fn_10_25E1C__fzgx_pool_sEraseNo[(*(u32 *)&lbl_801A66B4)]);
         fn_1_4D4C8(col, 0.09f, 10.0f);
     }
 }

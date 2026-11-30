@@ -1179,10 +1179,10 @@ static const char lbl_12_rodata_1C28[49] = "E201197: mwPlyFxCnvFrmYUV422: handle
 static const char lbl_12_rodata_1C5C[48] = "E201198: mwPlyFxCnvFrmYUV422: getfrm is failed.\000";
 static const char lbl_12_rodata_1C8C[51] = "E201195: mwPlyFxCnvFrmARGB8888: handle is invalid.\000";
 static const char lbl_12_rodata_1CC0[52] = "E201196: mwPlyFxCnvFrmARGB8888: getfrm is failed.\000\000\000";
-static const char lbl_12_rodata_1CC0__fzgx_offset_34[32] = "E301274 : chromapos is invalid.\000";
-static const char lbl_12_rodata_1CC0__fzgx_offset_54[36] = "E301273 : chroma_format is invalid.\000";
-static const char lbl_12_rodata_1CC0__fzgx_offset_78[40] = "E301272 : picture_structure is invalid.\000";
-static const char lbl_12_rodata_1CC0__fzgx_offset_A0[40] = "E201184 : MwsfdBufFmt value is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_34[32] = "E301274 : chromapos is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_54[36] = "E301273 : chroma_format is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_78[40] = "E301272 : picture_structure is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0[40] = "E201184 : MwsfdBufFmt value is invalid.\000";
 #pragma section code_type ".fzgxpool"
 static void movie_format_literal_layout(void) {
     const void * volatile object; /* fzgx-allow: S2 byte-proven readonly object first-access order */
@@ -1205,10 +1205,10 @@ static void movie_format_literal_layout(void) {
     object = lbl_12_rodata_1C5C;
     object = lbl_12_rodata_1C8C;
     object = lbl_12_rodata_1CC0;
-    object = lbl_12_rodata_1CC0__fzgx_offset_34;
-    object = lbl_12_rodata_1CC0__fzgx_offset_54;
-    object = lbl_12_rodata_1CC0__fzgx_offset_78;
-    object = lbl_12_rodata_1CC0__fzgx_offset_A0;
+    object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_34;
+    object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_54;
+    object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_78;
+    object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0;
 }
 #pragma section code_type ".text"
 
@@ -1240,7 +1240,7 @@ static inline s32 movie_buffer_format(s32 value) {
     case 2: result = 2; break;
     case 3: result = 3; break;
     default:
-        MWSFSVM_Error(lbl_12_rodata_1CC0__fzgx_offset_A0);
+        MWSFSVM_Error(fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0);
         result = 3;
         break;
     }
@@ -1253,7 +1253,7 @@ static inline s32 movie_picture_structure(s32 value) {
     case 1: result = 1; break;
     case 2: result = 2; break;
     case 3: result = 3; break;
-    default: MWSFSVM_Error(lbl_12_rodata_1CC0__fzgx_offset_78); break;
+    default: MWSFSVM_Error(fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_78); break;
     }
     return result;
 }
@@ -1264,7 +1264,7 @@ static inline s32 movie_chroma_format(s32 value) {
     case 1: result = 1; break;
     case 2: result = 2; break;
     case 3: result = 3; break;
-    default: MWSFSVM_Error(lbl_12_rodata_1CC0__fzgx_offset_54); break;
+    default: MWSFSVM_Error(fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_54); break;
     }
     return result;
 }
@@ -1274,7 +1274,7 @@ static inline s32 movie_chroma_position(s32 value) {
     switch (value) {
     case 0: result = 0; break;
     case 1: result = 1; break;
-    default: MWSFSVM_Error(lbl_12_rodata_1CC0__fzgx_offset_34); break;
+    default: MWSFSVM_Error(fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_34); break;
     }
     return result;
 }

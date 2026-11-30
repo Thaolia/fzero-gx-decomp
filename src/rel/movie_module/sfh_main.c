@@ -191,16 +191,16 @@ typedef struct SFHObjectInfo {
 
 extern const char lbl_12_rodata_10A8[49];
 
-u32 lbl_12_bss_1B758;
-SFHObjectInfo lbl_12_bss_1B75C;
-uptr lbl_12_bss_1B75C__fzgx_offset_C;
+u32 fn_12_331A8__lbl_12_bss_1B758;
+SFHObjectInfo fn_12_331A8__lbl_12_bss_1B75C;
+uptr fn_12_331A8__lbl_12_bss_1B75C__fzgx_offset_C;
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s; // fzgx-allow: S2 BSS primer ordering
-    s = *(u8 *)&lbl_12_bss_1B758;
-    s = *(u8 *)&lbl_12_bss_1B75C;
-    s = *(u8 *)&lbl_12_bss_1B75C__fzgx_offset_C;
+    s = *(u8 *)&fn_12_331A8__lbl_12_bss_1B758;
+    s = *(u8 *)&fn_12_331A8__lbl_12_bss_1B75C;
+    s = *(u8 *)&fn_12_331A8__lbl_12_bss_1B75C__fzgx_offset_C;
 }
 #pragma section code_type ".text"
 
@@ -215,14 +215,14 @@ static inline void sfh_ClearHn(SFHHandle *objects, int capacity) {
 }
 
 void fn_12_331A8(int capacity, SFHHandle *objects) {
-    if ((s32)lbl_12_bss_1B758 > 0) {
+    if ((s32)fn_12_331A8__lbl_12_bss_1B758 > 0) {
         return;
     }
-    lbl_12_bss_1B758++;
-    lbl_12_bss_1B75C__fzgx_offset_C = (uptr)lbl_12_rodata_10A8;
+    fn_12_331A8__lbl_12_bss_1B758++;
+    fn_12_331A8__lbl_12_bss_1B75C__fzgx_offset_C = (uptr)lbl_12_rodata_10A8;
     sfh_ClearHn(objects, capacity);
-    lbl_12_bss_1B75C.capacity = capacity;
-    lbl_12_bss_1B75C.active_count = 0;
-    lbl_12_bss_1B75C.objects = objects;
+    fn_12_331A8__lbl_12_bss_1B75C.capacity = capacity;
+    fn_12_331A8__lbl_12_bss_1B75C.active_count = 0;
+    fn_12_331A8__lbl_12_bss_1B75C.objects = objects;
 }
 /* fzgx:end fn_12_331A8 */

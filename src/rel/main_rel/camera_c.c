@@ -98,64 +98,64 @@ typedef struct {
 } CamCtl;
 
 /* the retail TU's .bss objects this function uses, in retail order, so MWCC addresses them off one section base */
-u32 fn_1_B724_fzgx_obj_lbl_1_bss_1010;
-u8 fn_1_B724_lbl_1_bss_1014;
+u32 fn_1_B724__fn_1_B724_fzgx_obj_lbl_1_bss_1010;
+u8 fn_1_B724__fn_1_B724_lbl_1_bss_1014;
 u8 fn_1_B724_fzgx_pool_gap_1015;  /* retail writes this byte (stb at 0x1015); symbols.txt names no object there */
 u16 fn_1_B724_fzgx_pool_gap_1016;
-CamKey fn_1_B724_fzgx_obj_camera_state;
-f32 fn_1_B724_lbl_1_bss_103C;
-f32 fn_1_B724_lbl_1_bss_1040;
-f32 fn_1_B724_lbl_1_bss_1044;
-u8 fn_1_B724_fzgx_obj_camera_flag_0;
-u8 fn_1_B724_fzgx_obj_camera_flag_1;
+CamKey fn_1_B724__fn_1_B724_fzgx_obj_camera_state;
+f32 fn_1_B724__fn_1_B724_lbl_1_bss_103C;
+f32 fn_1_B724__fn_1_B724_lbl_1_bss_1040;
+f32 fn_1_B724__fn_1_B724_lbl_1_bss_1044;
+u8 fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_0;
+u8 fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1;
 u16 fn_1_B724_fzgx_pool_gap_104A;
-CamCtl fn_1_B724_lbl_1_bss_104C;
+CamCtl fn_1_B724__fn_1_B724_lbl_1_bss_104C;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_B724_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_B724_fzgx_obj_lbl_1_bss_1010;
-    s = fn_1_B724_lbl_1_bss_1014;
+    s = *(u8 *)&fn_1_B724__fn_1_B724_fzgx_obj_lbl_1_bss_1010;
+    s = fn_1_B724__fn_1_B724_lbl_1_bss_1014;
     s = *(u8 *)&fn_1_B724_fzgx_pool_gap_1015;
     s = *(u8 *)&fn_1_B724_fzgx_pool_gap_1016;
-    s = *(u8 *)&fn_1_B724_fzgx_obj_camera_state;
-    s = *(u8 *)&fn_1_B724_lbl_1_bss_103C;
-    s = *(u8 *)&fn_1_B724_lbl_1_bss_1040;
-    s = *(u8 *)&fn_1_B724_lbl_1_bss_1044;
-    s = fn_1_B724_fzgx_obj_camera_flag_0;
-    s = fn_1_B724_fzgx_obj_camera_flag_1;
+    s = *(u8 *)&fn_1_B724__fn_1_B724_fzgx_obj_camera_state;
+    s = *(u8 *)&fn_1_B724__fn_1_B724_lbl_1_bss_103C;
+    s = *(u8 *)&fn_1_B724__fn_1_B724_lbl_1_bss_1040;
+    s = *(u8 *)&fn_1_B724__fn_1_B724_lbl_1_bss_1044;
+    s = fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_0;
+    s = fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1;
     s = *(u8 *)&fn_1_B724_fzgx_pool_gap_104A;
-    s = *(u8 *)&fn_1_B724_lbl_1_bss_104C;
+    s = *(u8 *)&fn_1_B724__fn_1_B724_lbl_1_bss_104C;
 }
 #pragma section code_type ".text"
 
 void fn_1_B724(CamVec *pos, CamVec *at, s16 roll, f32 fov) {
     f32 dz, dy, dx;
 
-    fn_1_B724_fzgx_obj_camera_state.unk_4 = *pos;
-    fn_1_B724_fzgx_obj_camera_state.unk_10 = *at;
-    dx = fn_1_B724_fzgx_obj_camera_state.unk_4.x;
-    dy = fn_1_B724_fzgx_obj_camera_state.unk_4.y;
-    dz = fn_1_B724_fzgx_obj_camera_state.unk_4.z;
-    dx -= fn_1_B724_fzgx_obj_camera_state.unk_10.x;
-    dy -= fn_1_B724_fzgx_obj_camera_state.unk_10.y;
-    dz -= fn_1_B724_fzgx_obj_camera_state.unk_10.z;
+    fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_4 = *pos;
+    fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_10 = *at;
+    dx = fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_4.x;
+    dy = fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_4.y;
+    dz = fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_4.z;
+    dx -= fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_10.x;
+    dy -= fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_10.y;
+    dz -= fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_10.z;
     dx *= dx;
     dx += dy * dy;
     dx += dz * dz;
-    fn_1_B724_fzgx_obj_camera_state.unk_1C = fov;
-    fn_1_B724_fzgx_obj_camera_state.unk_20 = roll;
-    fn_1_B724_lbl_1_bss_103C = lbl_8006D0B4(dx);
-    fn_1_B724_lbl_1_bss_1040 = 1.0f;
-    fn_1_B724_lbl_1_bss_1044 = 0.1f;
-    fn_1_B724_fzgx_obj_camera_flag_0 = 1;
-    fn_1_B724_fzgx_obj_camera_flag_1 = 1;
-    fn_1_B724_lbl_1_bss_1014 = 0;
+    fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_1C = fov;
+    fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_20 = roll;
+    fn_1_B724__fn_1_B724_lbl_1_bss_103C = lbl_8006D0B4(dx);
+    fn_1_B724__fn_1_B724_lbl_1_bss_1040 = 1.0f;
+    fn_1_B724__fn_1_B724_lbl_1_bss_1044 = 0.1f;
+    fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_0 = 1;
+    fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1 = 1;
+    fn_1_B724__fn_1_B724_lbl_1_bss_1014 = 0;
     fn_1_B724_fzgx_pool_gap_1015 = 0;
-    fn_1_B724_lbl_1_bss_104C.unk_0 = 0;
-    fn_1_B724_lbl_1_bss_104C.unk_4 = 0;
-    fn_1_B724_lbl_1_bss_104C.unk_8 = 200;
-    fn_1_B724_lbl_1_bss_104C.unk_C = 0.01f;
+    fn_1_B724__fn_1_B724_lbl_1_bss_104C.unk_0 = 0;
+    fn_1_B724__fn_1_B724_lbl_1_bss_104C.unk_4 = 0;
+    fn_1_B724__fn_1_B724_lbl_1_bss_104C.unk_8 = 200;
+    fn_1_B724__fn_1_B724_lbl_1_bss_104C.unk_C = 0.01f;
 }
 /* fzgx:end fn_1_B724 */
 
@@ -207,24 +207,24 @@ typedef struct {
 /* camera.c's .bss cluster at lbl_1_bss_1010, addressed off one section base. */
 u32 fn_1_B870_fzgx_obj_lbl_1_bss_1010;
 u8 fn_1_B870_lbl_1_bss_1014;
-B870Camera fn_1_B870_camera_state__fzgx_offset_0;
+B870Camera fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0;
 f32 fn_1_B870_fzgx_obj_lbl_1_bss_103C;
 f32 fn_1_B870_lbl_1_bss_1040;
 f32 fn_1_B870_lbl_1_bss_1044;
-u8 fn_1_B870_camera_flag_0__fzgx_offset_0;
-u8 fn_1_B870_camera_flag_1__fzgx_offset_0;
+u8 fn_1_B870__fn_1_B870_camera_flag_0__fzgx_offset_0;
+u8 fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0;
 
 /* Primer: the .bss order and the literals of earlier camera.c functions, as in retail. */
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fn_1_B870_fzgx_pool_primer(void) {
     fzgx_touch(&fn_1_B870_fzgx_obj_lbl_1_bss_1010);
     fzgx_touch(&fn_1_B870_lbl_1_bss_1014);
-    fzgx_touch(&fn_1_B870_camera_state__fzgx_offset_0);
+    fzgx_touch(&fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0);
     fzgx_touch(&fn_1_B870_fzgx_obj_lbl_1_bss_103C);
     fzgx_touch(&fn_1_B870_lbl_1_bss_1040);
     fzgx_touch(&fn_1_B870_lbl_1_bss_1044);
-    fzgx_touch(&fn_1_B870_camera_flag_0__fzgx_offset_0);
-    fzgx_touch(&fn_1_B870_camera_flag_1__fzgx_offset_0);
+    fzgx_touch(&fn_1_B870__fn_1_B870_camera_flag_0__fzgx_offset_0);
+    fzgx_touch(&fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0);
     fzgx_touch_f(1.0f);
     fzgx_touch_f(0.1f);
     fzgx_touch_f(0.01f);
@@ -243,13 +243,13 @@ void fn_1_B870(void) {
     s16 rotY;
 
     if ((((B870Bss_D58 *)&lbl_1_bss_D58)->unk_8 >> 10) & 1) {
-        fn_1_B870_camera_flag_0__fzgx_offset_0 ^= 1;
+        fn_1_B870__fn_1_B870_camera_flag_0__fzgx_offset_0 ^= 1;
     }
     if (fn_1_B870_lbl_1_bss_1014 != 0) {
         fn_1_C770();
         return;
     }
-    fn_8006EDBC(&fn_1_B870_camera_state__fzgx_offset_0.pos, &fn_1_B870_camera_state__fzgx_offset_0.lookAt, &rotX, &rotY);
+    fn_8006EDBC(&fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos, &fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt, &rotX, &rotY);
     speed = fn_1_B870_fzgx_obj_lbl_1_bss_103C;
     speed = 0.040000000000000008 * speed;
     speed = speed * (1.0 + 4.0 * ((B870Bss_A48 *)&lbl_1_bss_A48)->unk_4 / 140.0);
@@ -259,7 +259,7 @@ void fn_1_B870(void) {
         Vec3f offsetB = {0.0f, 0.0f, 0.0f};
         Vec3f tmp;
 
-        if (fn_1_B870_camera_flag_1__fzgx_offset_0 != 0 && !((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_0 >> 6) & 1)) {
+        if (fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0 != 0 && !((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_0 >> 6) & 1)) {
             offsetA.x = speed * (*((0) + (((B870Bss_A48 *)&lbl_1_bss_A48)->stick))) / 60.0;
             if ((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_2 >> 9) & 1) {
                 offsetA.y = clamped * (*((1) + (((B870Bss_A48 *)&lbl_1_bss_A48)->stick))) / 60.0;
@@ -273,29 +273,29 @@ void fn_1_B870(void) {
                 offsetB.z = -clamped * (*((3) + (((B870Bss_A48 *)&lbl_1_bss_A48)->stick))) / 60.0;
             }
         }
-        lbl_8006D7DC(&fn_1_B870_camera_state__fzgx_offset_0.pos);
+        lbl_8006D7DC(&fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos);
         mathutil_mtxA_rotate_y(rotY);
         mathutil_mtxA_rotate_x(rotX);
-        mathutil_mtxA_rotate_z(fn_1_B870_camera_state__fzgx_offset_0.rotZ);
-        lbl_8006E1B0(&offsetA, &fn_1_B870_camera_state__fzgx_offset_0.pos);
-        fn_8006E250(&fn_1_B870_camera_state__fzgx_offset_0.lookAt, &tmp);
+        mathutil_mtxA_rotate_z(fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.rotZ);
+        lbl_8006E1B0(&offsetA, &fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos);
+        fn_8006E250(&fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt, &tmp);
         tmp.x += offsetB.x;
         tmp.y += offsetB.y;
         tmp.z += offsetB.z;
-        lbl_8006E1B0(&tmp, &fn_1_B870_camera_state__fzgx_offset_0.lookAt);
-        tmp.x = fn_1_B870_camera_state__fzgx_offset_0.lookAt.x - fn_1_B870_camera_state__fzgx_offset_0.pos.x;
-        tmp.y = fn_1_B870_camera_state__fzgx_offset_0.lookAt.y - fn_1_B870_camera_state__fzgx_offset_0.pos.y;
-        tmp.z = fn_1_B870_camera_state__fzgx_offset_0.lookAt.z - fn_1_B870_camera_state__fzgx_offset_0.pos.z;
+        lbl_8006E1B0(&tmp, &fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt);
+        tmp.x = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.x - fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.x;
+        tmp.y = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.y - fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.y;
+        tmp.z = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.z - fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.z;
         if (__fmadds(tmp.z, tmp.z, __fmadds(tmp.y, tmp.y, tmp.x * tmp.x)) < 0.09) {
             scale = 0.3 * lbl_8006D0E8(__fmadds(tmp.z, tmp.z, __fmadds(tmp.y, tmp.y, tmp.x * tmp.x)));
-            fn_1_B870_camera_state__fzgx_offset_0.lookAt.x = fn_1_B870_camera_state__fzgx_offset_0.pos.x + (f32)(tmp.x * scale);
-            fn_1_B870_camera_state__fzgx_offset_0.lookAt.y = fn_1_B870_camera_state__fzgx_offset_0.pos.y + (f32)(tmp.y * scale);
-            fn_1_B870_camera_state__fzgx_offset_0.lookAt.z = fn_1_B870_camera_state__fzgx_offset_0.pos.z + (f32)(tmp.z * scale);
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.x = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.x + (f32)(tmp.x * scale);
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.y = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.y + (f32)(tmp.y * scale);
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.z = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.z + (f32)(tmp.z * scale);
         }
     }
     {
-        Vec3f *pos = &fn_1_B870_camera_state__fzgx_offset_0.pos;
-        Vec3f *lookAt = &fn_1_B870_camera_state__fzgx_offset_0.lookAt;
+        Vec3f *pos = &fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos;
+        Vec3f *lookAt = &fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt;
         f32 dx = pos->x;
         f32 dz = pos->z;
         f32 dy = pos->y;
@@ -307,7 +307,7 @@ void fn_1_B870(void) {
         dx = dz * dz + dx;
         fn_1_B870_fzgx_obj_lbl_1_bss_103C = lbl_8006D0B4(dx);
     }
-    if (((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_2 >> 9) & 1) && fn_1_B870_camera_flag_1__fzgx_offset_0 != 0) {
+    if (((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_2 >> 9) & 1) && fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0 != 0) {
         buttons = (*&(((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_0));
         if (buttons & 1) {
             rot = 0x800;
@@ -315,7 +315,7 @@ void fn_1_B870(void) {
             rot = ((buttons >> 1) & 1) ? -0x800 : 0;
         }
 {
-    B870Camera *cam = &fn_1_B870_camera_state__fzgx_offset_0;
+    B870Camera *cam = &fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0;
         cam->rotZ += rot;
 }
         buttons = ((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_0;
@@ -324,12 +324,12 @@ void fn_1_B870(void) {
         } else {
             zoom = ((buttons >> 3) & 1) ? -1 : 0;
         }
-        fn_1_B870_camera_state__fzgx_offset_0.fov += zoom;
-        fn_1_B870_camera_state__fzgx_offset_0.fov = (fn_1_B870_camera_state__fzgx_offset_0.fov < 0.1) ? 0.1
-                           : (fn_1_B870_camera_state__fzgx_offset_0.fov > 90000.0) ? 90000.0 : fn_1_B870_camera_state__fzgx_offset_0.fov;
+        fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.fov += zoom;
+        fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.fov = (fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.fov < 0.1) ? 0.1
+                           : (fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.fov > 90000.0) ? 90000.0 : fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.fov;
         if ((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_8 >> 9) & 1) {
-            fn_1_B870_camera_state__fzgx_offset_0.rotZ = 0;
-            fn_1_B870_camera_state__fzgx_offset_0.fov = 55.0f;
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.rotZ = 0;
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.fov = 55.0f;
         }
     }
 }
@@ -384,24 +384,24 @@ typedef struct {
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
-f32 fn_1_BD54_fzgx_obj_lbl_1_bss_1010;
+f32 fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_1010;
 u8 fn_1_BD54_fzgx_pool_gap_1014[4];
-BD54Camera fn_1_BD54_fzgx_obj_camera_state;
+BD54Camera fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state;
 u8 fn_1_BD54_fzgx_pool_gap_103C[0x10];
-u8 fn_1_BD54_fzgx_obj_lbl_1_bss_104C[0x10];
-u8 fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10[0x30];
-u8 fn_1_BD54_lbl_1_bss_108C[52];
+u8 fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_104C[0x10];
+u8 fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10[0x30];
+u8 fn_1_BD54__fn_1_BD54_lbl_1_bss_108C[52];
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_BD54_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_BD54_fzgx_obj_lbl_1_bss_1010;
+    s = *(u8 *)&fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_1010;
     s = *(u8 *)&fn_1_BD54_fzgx_pool_gap_1014;
-    s = *(u8 *)&fn_1_BD54_fzgx_obj_camera_state;
+    s = *(u8 *)&fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state;
     s = *(u8 *)&fn_1_BD54_fzgx_pool_gap_103C;
-    s = *(u8 *)&fn_1_BD54_fzgx_obj_lbl_1_bss_104C;
-    s = *(u8 *)&fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10;
-    s = *(u8 *)&fn_1_BD54_lbl_1_bss_108C;
+    s = *(u8 *)&fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_104C;
+    s = *(u8 *)&fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10;
+    s = *(u8 *)&fn_1_BD54__fn_1_BD54_lbl_1_bss_108C;
 }
 
 #pragma section code_type ".text"
@@ -417,12 +417,12 @@ static inline void track_follow(BD54Vec *t, BD54Vec *a) {
      * real local, which gives retail's saved-register order (.bss base r29, flags r30) */
     dst = src = MTXA;
     psvec_set(t, src[2][3], src[1][3], src[0][3]);
-    x = fn_1_BD54_fzgx_obj_camera_state.unk_4.x += 0.1 * (t->x - fn_1_BD54_fzgx_obj_camera_state.unk_4.x);
-    y = fn_1_BD54_fzgx_obj_camera_state.unk_4.y += 0.1 * (t->y - fn_1_BD54_fzgx_obj_camera_state.unk_4.y);
-    z = fn_1_BD54_fzgx_obj_camera_state.unk_4.z += 0.1 * (t->z - fn_1_BD54_fzgx_obj_camera_state.unk_4.z);
-    fn_1_BD54_fzgx_obj_camera_state.unk_10.x += 0.1 * (a->x - fn_1_BD54_fzgx_obj_camera_state.unk_10.x);
-    fn_1_BD54_fzgx_obj_camera_state.unk_10.y += 0.1 * (a->y - fn_1_BD54_fzgx_obj_camera_state.unk_10.y);
-    fn_1_BD54_fzgx_obj_camera_state.unk_10.z += 0.1 * (a->z - fn_1_BD54_fzgx_obj_camera_state.unk_10.z);
+    x = fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_4.x += 0.1 * (t->x - fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_4.x);
+    y = fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_4.y += 0.1 * (t->y - fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_4.y);
+    z = fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_4.z += 0.1 * (t->z - fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_4.z);
+    fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_10.x += 0.1 * (a->x - fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_10.x);
+    fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_10.y += 0.1 * (a->y - fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_10.y);
+    fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_10.z += 0.1 * (a->z - fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_10.z);
     dst[0][3] = x;
     dst[1][3] = y;
     dst[2][3] = z;
@@ -441,21 +441,21 @@ void fn_1_BD54(void) {
     u32 flags;
 
     lbl_1_data_4068 += (s8)lbl_1_bss_A48.unk_3 * 2;
-    fn_1_BD54_fzgx_obj_lbl_1_bss_1010 += 0.02 * (s8)lbl_1_bss_A48.unk_2;
+    fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_1010 += 0.02 * (s8)lbl_1_bss_A48.unk_2;
     flags = fn_1_10780C(&a, &b, &c, &value);
     fn_80008C20(&a, &b, &c);
     if ((flags & 0x1400000) && !(flags & 1)) {
-        lbl_8006E0B4(fn_1_BD54_fzgx_obj_lbl_1_bss_1010, value, 60.0f);
+        lbl_8006E0B4(fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_1010, value, 60.0f);
     } else {
-        lbl_8006E0B4(fn_1_BD54_fzgx_obj_lbl_1_bss_1010, 15.0f, 60.0f);
+        lbl_8006E0B4(fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_1010, 15.0f, 60.0f);
     }
     mathutil_mtxA_rotate_x(lbl_1_data_4068);
     track_follow(&t, &a);
-    fn_8006FB20(0.9f, (u32)(fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10));
-    lbl_8006DB74(fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10);
-    fn_8006F3E4(&rotX, &rotY, &fn_1_BD54_fzgx_obj_camera_state.unk_20);
+    fn_8006FB20(0.9f, (u32)(fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10));
+    lbl_8006DB74(fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10);
+    fn_8006F3E4(&rotX, &rotY, &fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state.unk_20);
     lbl_8006DF44();
-    lbl_8006DB74(fn_1_BD54_lbl_1_bss_108C);
+    lbl_8006DB74(fn_1_BD54__fn_1_BD54_lbl_1_bss_108C);
 }
 #pragma fp_contract reset
 #undef MTXA
@@ -482,9 +482,9 @@ u8 fn_1_BFA0_lbl_1_bss_1014;
 u8 fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015;
 u16 fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
 u8 fn_1_BFA0_fzgx_obj_camera_state;
-u8 fn_1_BFA0_camera_state__fzgx_offset_1;
-u16 fn_1_BFA0_camera_state__fzgx_offset_2;
-u32 fn_1_BFA0_camera_state__fzgx_offset_4[8];
+u8 fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_1;
+u16 fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_2;
+u32 fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_4[8];
 u8 fn_1_BFA0_lbl_1_bss_103C[4];
 f32 fn_1_BFA0_lbl_1_bss_1040;
 f32 fn_1_BFA0_lbl_1_bss_1044;
@@ -498,9 +498,9 @@ static void fn_1_BFA0_fzgx_bss_layout(void) {
     s = *(u8 *)&fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015;
     s = *(u8 *)&fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
     s = fn_1_BFA0_fzgx_obj_camera_state;
-    s = fn_1_BFA0_camera_state__fzgx_offset_1;
-    s = *(u8 *)&fn_1_BFA0_camera_state__fzgx_offset_2;
-    s = *(u8 *)&fn_1_BFA0_camera_state__fzgx_offset_4;
+    s = fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_1;
+    s = *(u8 *)&fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_2;
+    s = *(u8 *)&fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_4;
     s = *(u8 *)&fn_1_BFA0_lbl_1_bss_103C;
     s = *(u8 *)&fn_1_BFA0_lbl_1_bss_1040;
     s = *(u8 *)&fn_1_BFA0_lbl_1_bss_1044;
@@ -591,48 +591,48 @@ typedef struct {
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fn_1_C10C_fzgx_obj_lbl_1_bss_1010;
-u8 fn_1_C10C_lbl_1_bss_1014;
+u32 fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_1010;
+u8 fn_1_C10C__fn_1_C10C_lbl_1_bss_1014;
 u8 fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015;
 u16 fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-CameraPreset fn_1_C10C_fzgx_obj_camera_state;
-u8 fn_1_C10C_lbl_1_bss_103C[4];
-f32 fn_1_C10C_lbl_1_bss_1040;
-f32 fn_1_C10C_lbl_1_bss_1044;
-u8 fn_1_C10C_fzgx_obj_camera_flag_0;
-u8 fn_1_C10C_fzgx_obj_camera_flag_1;
+CameraPreset fn_1_C10C__fn_1_C10C_fzgx_obj_camera_state;
+u8 fn_1_C10C__fn_1_C10C_lbl_1_bss_103C[4];
+f32 fn_1_C10C__fn_1_C10C_lbl_1_bss_1040;
+f32 fn_1_C10C__fn_1_C10C_lbl_1_bss_1044;
+u8 fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_0;
+u8 fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_1;
 u16 fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_104A;
-u32 fn_1_C10C_lbl_1_bss_104C[16];
-u8 fn_1_C10C_lbl_1_bss_108C[52];
-f32 fn_1_C10C_lbl_1_bss_10C0[6];
-CameraPreset fn_1_C10C_fzgx_obj_lbl_1_bss_10D8[1];
-u32 fn_1_C10C_lbl_1_bss_10D8__fzgx_offset_24[19];
+u32 fn_1_C10C__fn_1_C10C_lbl_1_bss_104C[16];
+u8 fn_1_C10C__fn_1_C10C_lbl_1_bss_108C[52];
+f32 fn_1_C10C__fn_1_C10C_lbl_1_bss_10C0[6];
+CameraPreset fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_10D8[1];
+u32 fn_1_C10C__fn_1_C10C_lbl_1_bss_10D8__fzgx_offset_24[19];
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_C10C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_C10C_fzgx_obj_lbl_1_bss_1010;
-    s = fn_1_C10C_lbl_1_bss_1014;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_1010;
+    s = fn_1_C10C__fn_1_C10C_lbl_1_bss_1014;
     s = *(u8 *)&fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015;
     s = *(u8 *)&fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-    s = *(u8 *)&fn_1_C10C_fzgx_obj_camera_state;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_103C;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_1040;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_1044;
-    s = fn_1_C10C_fzgx_obj_camera_flag_0;
-    s = fn_1_C10C_fzgx_obj_camera_flag_1;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_fzgx_obj_camera_state;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_103C;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_1040;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_1044;
+    s = fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_0;
+    s = fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_1;
     s = *(u8 *)&fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_104A;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_104C;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_108C;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_10C0;
-    s = *(u8 *)&fn_1_C10C_fzgx_obj_lbl_1_bss_10D8;
-    s = *(u8 *)&fn_1_C10C_lbl_1_bss_10D8__fzgx_offset_24;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_104C;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_108C;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_10C0;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_10D8;
+    s = *(u8 *)&fn_1_C10C__fn_1_C10C_lbl_1_bss_10D8__fzgx_offset_24;
 }
 #pragma section code_type ".text"
 
 void fn_1_C10C(u8 idx) {
     fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015 = 0;
-    fn_1_C10C_fzgx_obj_camera_state = fn_1_C10C_fzgx_obj_lbl_1_bss_10D8[idx];
+    fn_1_C10C__fn_1_C10C_fzgx_obj_camera_state = fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_10D8[idx];
 }
 /* fzgx:end fn_1_C10C */
 
@@ -759,86 +759,86 @@ typedef struct {
 } CamSway;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fn_1_C3B8_fzgx_obj_lbl_1_bss_1010;
-u8 fn_1_C3B8_lbl_1_bss_1014;
+u32 fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_1010;
+u8 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1014;
 u8 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015;
 u16 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-C3B8CamKey fn_1_C3B8_fzgx_obj_camera_state;
-u32 fn_1_C3B8_lbl_1_bss_103C;
-u32 fn_1_C3B8_lbl_1_bss_1040;
-u32 fn_1_C3B8_lbl_1_bss_1044;
-u8 fn_1_C3B8_fzgx_obj_camera_flag_0;
-u8 fn_1_C3B8_fzgx_obj_camera_flag_1;
+C3B8CamKey fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state;
+u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_103C;
+u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1040;
+u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1044;
+u8 fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_0;
+u8 fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_1;
 u16 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_104A;
-C3B8CamCtl fn_1_C3B8_lbl_1_bss_104C;
-u32 fn_1_C3B8_lbl_1_bss_108C[13];
-CamSway fn_1_C3B8_lbl_1_bss_10C0;
-C3B8CamKey fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[2];
-u32 fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48[10];
+C3B8CamCtl fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C;
+u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_108C[13];
+CamSway fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0;
+C3B8CamKey fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[2];
+u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48[10];
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_C3B8_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_C3B8_fzgx_obj_lbl_1_bss_1010;
-    s = fn_1_C3B8_lbl_1_bss_1014;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_1010;
+    s = fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1014;
     s = *(u8 *)&fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015;
     s = *(u8 *)&fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-    s = *(u8 *)&fn_1_C3B8_fzgx_obj_camera_state;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_103C;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_1040;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_1044;
-    s = fn_1_C3B8_fzgx_obj_camera_flag_0;
-    s = fn_1_C3B8_fzgx_obj_camera_flag_1;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_103C;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1040;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1044;
+    s = fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_0;
+    s = fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_1;
     s = *(u8 *)&fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_104A;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_104C;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_108C;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_10C0;
-    s = *(u8 *)&fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8;
-    s = *(u8 *)&fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_108C;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8;
+    s = *(u8 *)&fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48;
 }
 #pragma section code_type ".text"
 
 void fn_1_C3B8(void) {
-    C3B8CamKey from = fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[0];
-    C3B8CamKey to = fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[1];
+    C3B8CamKey from = fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[0];
+    C3B8CamKey to = fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[1];
     f32 t;
 
-    switch (fn_1_C3B8_lbl_1_bss_104C.state) {
+    switch (fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.state) {
     case 0:
-        t = (f32)fn_1_C3B8_lbl_1_bss_104C.counter / fn_1_C3B8_lbl_1_bss_104C.total;
-        lbl_8006D5A4(&from.pos, &to.pos, &fn_1_C3B8_fzgx_obj_camera_state.pos, t);
-        lbl_8006D5A4(&from.at, &to.at, &fn_1_C3B8_fzgx_obj_camera_state.at, t);
-        fn_1_C3B8_fzgx_obj_camera_state.unk_1C = from.unk_1C + (f32)(t * (to.unk_1C - from.unk_1C));
-        fn_1_C3B8_fzgx_obj_camera_state.unk_20 = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
-        if (fn_1_C3B8_lbl_1_bss_104C.counter >= fn_1_C3B8_lbl_1_bss_104C.total) {
+        t = (f32)fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.counter / fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.total;
+        lbl_8006D5A4(&from.pos, &to.pos, &fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.pos, t);
+        lbl_8006D5A4(&from.at, &to.at, &fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.at, t);
+        fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_1C = from.unk_1C + (f32)(t * (to.unk_1C - from.unk_1C));
+        fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_20 = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
+        if (fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.counter >= fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.total) {
             fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015 = 0;
         }
         break;
     case 3:
-        fn_1_C3B8_lbl_1_bss_10C0.unk_8 -= 1.0f;
-        if (fn_1_C3B8_lbl_1_bss_10C0.unk_8 < fn_1_C3B8_lbl_1_bss_10C0.unk_C / 2.0f) {
-            fn_1_C3B8_lbl_1_bss_10C0.unk_10 -= fn_1_C3B8_lbl_1_bss_10C0.unk_14;
+        fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_8 -= 1.0f;
+        if (fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_8 < fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_C / 2.0f) {
+            fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_10 -= fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_14;
         } else {
-            fn_1_C3B8_lbl_1_bss_10C0.unk_10 += fn_1_C3B8_lbl_1_bss_10C0.unk_14;
+            fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_10 += fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_14;
         }
-        t = fn_1_C3B8_lbl_1_bss_10C0.unk_0 + fn_1_C3B8_lbl_1_bss_10C0.unk_10;
-        fn_1_C3B8_lbl_1_bss_10C0.unk_0 = t;
-        lbl_8006D5A4(&from.pos, &to.pos, &fn_1_C3B8_fzgx_obj_camera_state.pos, t);
-        lbl_8006D5A4(&from.at, &to.at, &fn_1_C3B8_fzgx_obj_camera_state.at, t);
-        fn_1_C3B8_fzgx_obj_camera_state.unk_1C = from.unk_1C + (f32)(t * (to.unk_1C - from.unk_1C));
-        fn_1_C3B8_fzgx_obj_camera_state.unk_20 = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
-        if (fn_1_C3B8_lbl_1_bss_104C.counter >= fn_1_C3B8_lbl_1_bss_104C.total) {
+        t = fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_0 + fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_10;
+        fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0.unk_0 = t;
+        lbl_8006D5A4(&from.pos, &to.pos, &fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.pos, t);
+        lbl_8006D5A4(&from.at, &to.at, &fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.at, t);
+        fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_1C = from.unk_1C + (f32)(t * (to.unk_1C - from.unk_1C));
+        fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_20 = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
+        if (fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.counter >= fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.total) {
             fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015 = 0;
         }
         break;
     case 2:
-        lbl_8006D5A4(&fn_1_C3B8_fzgx_obj_camera_state.pos, &to.pos, &fn_1_C3B8_fzgx_obj_camera_state.pos, fn_1_C3B8_lbl_1_bss_104C.rate);
-        lbl_8006D5A4(&fn_1_C3B8_fzgx_obj_camera_state.at, &to.at, &fn_1_C3B8_fzgx_obj_camera_state.at, fn_1_C3B8_lbl_1_bss_104C.rate);
-        fn_1_C3B8_fzgx_obj_camera_state.unk_1C += (f32)(fn_1_C3B8_lbl_1_bss_104C.rate * (to.unk_1C - fn_1_C3B8_fzgx_obj_camera_state.unk_1C));
-        fn_1_C3B8_fzgx_obj_camera_state.unk_20 += (s32)(fn_1_C3B8_lbl_1_bss_104C.rate * (to.unk_20 - fn_1_C3B8_fzgx_obj_camera_state.unk_20));
+        lbl_8006D5A4(&fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.pos, &to.pos, &fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.pos, fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.rate);
+        lbl_8006D5A4(&fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.at, &to.at, &fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.at, fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.rate);
+        fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_1C += (f32)(fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.rate * (to.unk_1C - fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_1C));
+        fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_20 += (s32)(fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.rate * (to.unk_20 - fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state.unk_20));
         break;
     }
-    fn_1_C3B8_lbl_1_bss_104C.counter++;
+    fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C.counter++;
 }
 /* fzgx:end fn_1_C3B8 */
 
@@ -857,42 +857,42 @@ typedef struct {
 } C770CamCtl;
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one section base */
-u32 fn_1_C770_fzgx_obj_lbl_1_bss_1010;
-u8 fn_1_C770_lbl_1_bss_1014;
+u32 fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_1010;
+u8 fn_1_C770__fn_1_C770_lbl_1_bss_1014;
 u8 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015;
 u16 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-C770CamKey fn_1_C770_fzgx_obj_camera_state;
-u8 fn_1_C770_lbl_1_bss_103C[4];
-f32 fn_1_C770_lbl_1_bss_1040;
-f32 fn_1_C770_lbl_1_bss_1044;
-u8 fn_1_C770_fzgx_obj_camera_flag_0;
-u8 fn_1_C770_fzgx_obj_camera_flag_1;
+C770CamKey fn_1_C770__fn_1_C770_fzgx_obj_camera_state;
+u8 fn_1_C770__fn_1_C770_lbl_1_bss_103C[4];
+f32 fn_1_C770__fn_1_C770_lbl_1_bss_1040;
+f32 fn_1_C770__fn_1_C770_lbl_1_bss_1044;
+u8 fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_0;
+u8 fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_1;
 u16 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_104A;
-C770CamCtl fn_1_C770_lbl_1_bss_104C;
-u8 fn_1_C770_lbl_1_bss_108C[52];
-f32 fn_1_C770_lbl_1_bss_10C0[6];
-C770CamKey fn_1_C770_fzgx_obj_lbl_1_bss_10D8[2];
-C770CamKey fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48;
+C770CamCtl fn_1_C770__fn_1_C770_lbl_1_bss_104C;
+u8 fn_1_C770__fn_1_C770_lbl_1_bss_108C[52];
+f32 fn_1_C770__fn_1_C770_lbl_1_bss_10C0[6];
+C770CamKey fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_10D8[2];
+C770CamKey fn_1_C770__fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_C770_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_C770_fzgx_obj_lbl_1_bss_1010;
-    s = fn_1_C770_lbl_1_bss_1014;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_1010;
+    s = fn_1_C770__fn_1_C770_lbl_1_bss_1014;
     s = *(u8 *)&fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015;
     s = *(u8 *)&fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-    s = *(u8 *)&fn_1_C770_fzgx_obj_camera_state;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_103C;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_1040;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_1044;
-    s = fn_1_C770_fzgx_obj_camera_flag_0;
-    s = fn_1_C770_fzgx_obj_camera_flag_1;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_fzgx_obj_camera_state;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_103C;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_1040;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_1044;
+    s = fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_0;
+    s = fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_1;
     s = *(u8 *)&fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_104A;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_104C;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_108C;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_10C0;
-    s = *(u8 *)&fn_1_C770_fzgx_obj_lbl_1_bss_10D8;
-    s = *(u8 *)&fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_104C;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_108C;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_10C0;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_10D8;
+    s = *(u8 *)&fn_1_C770__fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48;
 }
 
 /* the camera TU's literal pool in retail order, ahead of this function's constants */
@@ -998,7 +998,7 @@ void fn_1_C770(void) {
         fn_1_C770_fzgx_pool_data_406A = v;
     }
     if (item == 2 && dir != 0) {
-        fn_1_C770_lbl_1_bss_1014 = 0;
+        fn_1_C770__fn_1_C770_lbl_1_bss_1014 = 0;
     }
     if (item == 3 && dir != 0) {
         camera_save_slot(0);
@@ -1008,29 +1008,29 @@ void fn_1_C770(void) {
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 5) {
         d = 0.0001 * dir * step;
-        fn_1_C770_lbl_1_bss_104C.unk_C = WRAP(fn_1_C770_lbl_1_bss_104C.unk_C + d, 0.0, 0.5);
+        fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_C = WRAP(fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_C + d, 0.0, 0.5);
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 6) {
-        v = fn_1_C770_lbl_1_bss_104C.unk_8 + dir * step;
-        fn_1_C770_lbl_1_bss_104C.unk_8 = WRAP(v, 0, 1000);
+        v = fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_8 + dir * step;
+        fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_8 = WRAP(v, 0, 1000);
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 7 && dir != 0) {
         fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015 = 1;
-        fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48 = fn_1_C770_fzgx_obj_camera_state;
-        fn_1_C770_lbl_1_bss_104C.unk_4 = 0;  /* NORMAL */
+        fn_1_C770__fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48 = fn_1_C770__fn_1_C770_fzgx_obj_camera_state;
+        fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_4 = 0;  /* NORMAL */
         camera_snapshot();
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 8 && dir != 0) {
         fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015 = 1;
-        fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48 = fn_1_C770_fzgx_obj_camera_state;
-        fn_1_C770_lbl_1_bss_104C.unk_4 = 3;  /* EASE_IN_OUT */
-        fn_1_C038(0.0f, 1.0f, fn_1_C770_lbl_1_bss_104C.unk_8);
+        fn_1_C770__fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48 = fn_1_C770__fn_1_C770_fzgx_obj_camera_state;
+        fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_4 = 3;  /* EASE_IN_OUT */
+        fn_1_C038(0.0f, 1.0f, fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_8);
         camera_snapshot();
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 9 && dir != 0) {
         fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015 = 1;
-        fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48 = fn_1_C770_fzgx_obj_camera_state;
-        fn_1_C770_lbl_1_bss_104C.unk_4 = 2;  /* EASE_OUT */
+        fn_1_C770__fn_1_C770_lbl_1_bss_10D8__fzgx_offset_48 = fn_1_C770__fn_1_C770_fzgx_obj_camera_state;
+        fn_1_C770__fn_1_C770_lbl_1_bss_104C.unk_4 = 2;  /* EASE_OUT */
         camera_snapshot();
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 10 && dir != 0) {
@@ -1040,7 +1040,7 @@ void fn_1_C770(void) {
         fn_1_C10C(1);
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 12 && dir != 0) {
-        fn_1_C770_lbl_1_bss_1014 = 0;
+        fn_1_C770__fn_1_C770_lbl_1_bss_1014 = 0;
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 13 && dir != 0) {
         fn_1_C178("NORMAL");
@@ -1072,7 +1072,7 @@ void fn_1_C770(void) {
     }
     if (((lbl_1_bss_D58.unk_0 >> 10) & 1) && ((lbl_1_bss_D58.unk_8 >> 11) & 1)) {
         fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015 = 0;
-        fn_1_C770_lbl_1_bss_1014 = 0;
+        fn_1_C770__fn_1_C770_lbl_1_bss_1014 = 0;
     }
 }
 #undef WRAP
@@ -1080,9 +1080,9 @@ void fn_1_C770(void) {
 
 /* fzgx:begin fn_1_CC5C */
 u16 fn_1_CC5C_fzgx_pool_lbl_1_data_4068 = 0xF000;
-u8 fzgx_pool_fn_1_CC5C_menu_cursor = 9;
-u8 fzgx_pool_fn_1_CC5C_menu_selected = 3;
-u8 fzgx_pool_fn_1_CC5C_menu_data_pad[0x1BC] = {
+u8 fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_cursor = 9;
+u8 fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_selected = 3;
+u8 fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_data_pad[0x1BC] = {
     0x09, 0x7B, 0x20, 0x25, 0x33, 0x64, 0x2C, 0x20, 0x25, 0x31, 0x2E, 0x33, 0x66, 0x2C, 0x20, 0x7B,
     0x20, 0x20, 0x30, 0x2C, 0x7B, 0x20, 0x20, 0x25, 0x38, 0x2E, 0x33, 0x66, 0x2C, 0x20, 0x25, 0x38,
     0x2E, 0x33, 0x66, 0x2C, 0x20, 0x25, 0x38, 0x2E, 0x33, 0x66, 0x20, 0x7D, 0x2C, 0x20, 0x7B, 0x20,
@@ -1112,93 +1112,93 @@ u8 fzgx_pool_fn_1_CC5C_menu_data_pad[0x1BC] = {
     0x49, 0x43, 0x5F, 0x4D, 0x4F, 0x56, 0x45, 0x5F, 0x50, 0x45, 0x52, 0x53, 0x00, 0x00, 0x00, 0x00,
     0x53, 0x54, 0x41, 0x54, 0x49, 0x43, 0x5F, 0x46, 0x49, 0x58, 0x00, 0x00,
 };
-char fzgx_pool_fn_1_CC5C_fmt_1C0[0x10] = { 0x43, 0x41, 0x4D, 0x83, 0x47, 0x83, 0x66, 0x83, 0x42, 0x83, 0x5E, 0x0A, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_1D0[0x8] = { 0x82, 0xA2, 0x82, 0xC7, 0x82, 0xA4, 0x20, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_1D8[0x8] = { 0x82, 0xC6, 0x82, 0xB6, 0x82, 0xE9, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_1E0[0x10] = { 0x83, 0x5A, 0x83, 0x62, 0x83, 0x67, 0x20, 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x41, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_1F0[0x10] = { 0x83, 0x5A, 0x83, 0x62, 0x83, 0x67, 0x20, 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x42, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_200[0xC] = { 0x91, 0xAC, 0x93, 0x78, 0x20, 0x25, 0x31, 0x2E, 0x33, 0x66, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_20C[0xC] = { 0x83, 0x52, 0x83, 0x7D, 0x20, 0x25, 0x33, 0x64, 0x0A, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_218[0x14] = { 0x4E, 0x4F, 0x52, 0x4D, 0x41, 0x4C, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x3A, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_22C[0x14] = { 0x45, 0x41, 0x53, 0x45, 0x5F, 0x49, 0x4E, 0x5F, 0x4F, 0x55, 0x54, 0x20, 0x3A, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_240[0x14] = { 0x45, 0x41, 0x53, 0x45, 0x5F, 0x4F, 0x55, 0x54, 0x20, 0x20, 0x20, 0x20, 0x3A, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x0A, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_254[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x41, 0x82, 0xC9, 0x88, 0xDA, 0x93, 0xAE, 0x0A, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_264[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x42, 0x82, 0xC9, 0x88, 0xDA, 0x93, 0xAE, 0x0A, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_274[0xC] = { 0x82, 0xC6, 0x82, 0xB6, 0x82, 0xE9, 0x0A, 0x0A, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_280[0x8] = { 0x20, 0x4E, 0x4F, 0x52, 0x4D, 0x41, 0x4C, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_288[0x8] = { 0x20, 0x4F, 0x55, 0x54, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_290[0xC] = { 0x20, 0x49, 0x4E, 0x5F, 0x4F, 0x55, 0x54, 0x0A, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_29C[0x8] = { 0x20, 0x43, 0x41, 0x4D, 0x5F, 0x42, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2A4[0x8] = { 0x20, 0x53, 0x54, 0x41, 0x54, 0x49, 0x43, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2AC[0x10] = { 0x20, 0x53, 0x54, 0x41, 0x54, 0x49, 0x43, 0x5F, 0x46, 0x49, 0x58, 0x0A, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2BC[0x4] = { 0x0A, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2C0[0xC] = { 0x54, 0x49, 0x4D, 0x45, 0x52, 0x3A, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2CC[0xC] = { 0x20, 0x70, 0x65, 0x72, 0x73, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2D8[0x10] = { 0x20, 0x7A, 0x61, 0x6E, 0x67, 0x3A, 0x25, 0x30, 0x34, 0x68, 0x78, 0x0A, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2E8[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x41, 0x20, 0x78, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_2F8[0xC] = { 0x20, 0x79, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_304[0xC] = { 0x20, 0x7A, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x0A, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_310[0x10] = { 0x81, 0x40, 0x81, 0x40, 0x81, 0x40, 0x20, 0x20, 0x78, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_320[0x10] = { 0x20, 0x20, 0x70, 0x65, 0x72, 0x73, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x0A, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_330[0x10] = { 0x20, 0x20, 0x7A, 0x61, 0x6E, 0x67, 0x3A, 0x25, 0x30, 0x34, 0x68, 0x78, 0x0A, 0x00, 0x00, 0x00 };
-char fzgx_pool_fn_1_CC5C_fmt_340[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x42, 0x20, 0x78, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1C0[0x10] = { 0x43, 0x41, 0x4D, 0x83, 0x47, 0x83, 0x66, 0x83, 0x42, 0x83, 0x5E, 0x0A, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1D0[0x8] = { 0x82, 0xA2, 0x82, 0xC7, 0x82, 0xA4, 0x20, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1D8[0x8] = { 0x82, 0xC6, 0x82, 0xB6, 0x82, 0xE9, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1E0[0x10] = { 0x83, 0x5A, 0x83, 0x62, 0x83, 0x67, 0x20, 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x41, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1F0[0x10] = { 0x83, 0x5A, 0x83, 0x62, 0x83, 0x67, 0x20, 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x42, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_200[0xC] = { 0x91, 0xAC, 0x93, 0x78, 0x20, 0x25, 0x31, 0x2E, 0x33, 0x66, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_20C[0xC] = { 0x83, 0x52, 0x83, 0x7D, 0x20, 0x25, 0x33, 0x64, 0x0A, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_218[0x14] = { 0x4E, 0x4F, 0x52, 0x4D, 0x41, 0x4C, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x3A, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_22C[0x14] = { 0x45, 0x41, 0x53, 0x45, 0x5F, 0x49, 0x4E, 0x5F, 0x4F, 0x55, 0x54, 0x20, 0x3A, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_240[0x14] = { 0x45, 0x41, 0x53, 0x45, 0x5F, 0x4F, 0x55, 0x54, 0x20, 0x20, 0x20, 0x20, 0x3A, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x0A, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_254[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x41, 0x82, 0xC9, 0x88, 0xDA, 0x93, 0xAE, 0x0A, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_264[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x42, 0x82, 0xC9, 0x88, 0xDA, 0x93, 0xAE, 0x0A, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_274[0xC] = { 0x82, 0xC6, 0x82, 0xB6, 0x82, 0xE9, 0x0A, 0x0A, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_280[0x8] = { 0x20, 0x4E, 0x4F, 0x52, 0x4D, 0x41, 0x4C, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_288[0x8] = { 0x20, 0x4F, 0x55, 0x54, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_290[0xC] = { 0x20, 0x49, 0x4E, 0x5F, 0x4F, 0x55, 0x54, 0x0A, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_29C[0x8] = { 0x20, 0x43, 0x41, 0x4D, 0x5F, 0x42, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2A4[0x8] = { 0x20, 0x53, 0x54, 0x41, 0x54, 0x49, 0x43, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2AC[0x10] = { 0x20, 0x53, 0x54, 0x41, 0x54, 0x49, 0x43, 0x5F, 0x46, 0x49, 0x58, 0x0A, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2BC[0x4] = { 0x0A, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2C0[0xC] = { 0x54, 0x49, 0x4D, 0x45, 0x52, 0x3A, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2CC[0xC] = { 0x20, 0x70, 0x65, 0x72, 0x73, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2D8[0x10] = { 0x20, 0x7A, 0x61, 0x6E, 0x67, 0x3A, 0x25, 0x30, 0x34, 0x68, 0x78, 0x0A, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2E8[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x41, 0x20, 0x78, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2F8[0xC] = { 0x20, 0x79, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_304[0xC] = { 0x20, 0x7A, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x0A, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_310[0x10] = { 0x81, 0x40, 0x81, 0x40, 0x81, 0x40, 0x20, 0x20, 0x78, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_320[0x10] = { 0x20, 0x20, 0x70, 0x65, 0x72, 0x73, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x0A, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_330[0x10] = { 0x20, 0x20, 0x7A, 0x61, 0x6E, 0x67, 0x3A, 0x25, 0x30, 0x34, 0x68, 0x78, 0x0A, 0x00, 0x00, 0x00 };
+char fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_340[0x10] = { 0x83, 0x4A, 0x83, 0x81, 0x83, 0x89, 0x42, 0x20, 0x78, 0x3A, 0x25, 0x35, 0x2E, 0x33, 0x66, 0x00 };
 
 #pragma opt_common_subs off
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fn_1_CC5C_fzgx_obj_lbl_1_bss_1010;
-u8 fn_1_CC5C_lbl_1_bss_1014;
+u32 fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_1010;
+u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1014;
 u8 fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015;
 u16 fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-u8 fn_1_CC5C_fzgx_obj_camera_state;
-u8 fn_1_CC5C_camera_state__fzgx_offset_1;
-u16 fn_1_CC5C_camera_state__fzgx_offset_2;
-u32 fn_1_CC5C_camera_state__fzgx_offset_4[8];
-u8 fn_1_CC5C_lbl_1_bss_103C[4];
-f32 fn_1_CC5C_lbl_1_bss_1040;
-f32 fn_1_CC5C_lbl_1_bss_1044;
-u8 fn_1_CC5C_fzgx_obj_camera_flag_0;
-u8 fn_1_CC5C_fzgx_obj_camera_flag_1;
+u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_state;
+u8 fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_1;
+u16 fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_2;
+u32 fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_4[8];
+u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_103C[4];
+f32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1040;
+f32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1044;
+u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_0;
+u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_1;
 u16 fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_104A;
-u32 fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
-u32 fn_1_CC5C_lbl_1_bss_104C__fzgx_offset_4[15];
-u8 fn_1_CC5C_lbl_1_bss_108C[52];
-f32 fn_1_CC5C_lbl_1_bss_10C0[6];
-u8 fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
-u8 fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_1;
-u16 fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_2;
-u32 fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_4[26];
-u8 fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C;
-u8 fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6D;
-u16 fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6E;
+u32 fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
+u32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_104C__fzgx_offset_4[15];
+u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_108C[52];
+f32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10C0[6];
+u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_1;
+u16 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_2;
+u32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_4[26];
+u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C;
+u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6D;
+u16 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6E;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_CC5C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_CC5C_fzgx_obj_lbl_1_bss_1010;
-    s = fn_1_CC5C_lbl_1_bss_1014;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_1010;
+    s = fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1014;
     s = *(u8 *)&fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015;
     s = *(u8 *)&fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
-    s = fn_1_CC5C_fzgx_obj_camera_state;
-    s = fn_1_CC5C_camera_state__fzgx_offset_1;
-    s = *(u8 *)&fn_1_CC5C_camera_state__fzgx_offset_2;
-    s = *(u8 *)&fn_1_CC5C_camera_state__fzgx_offset_4;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_103C;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_1040;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_1044;
-    s = fn_1_CC5C_fzgx_obj_camera_flag_0;
-    s = fn_1_CC5C_fzgx_obj_camera_flag_1;
+    s = fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_state;
+    s = fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_1;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_2;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_4;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_103C;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1040;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1044;
+    s = fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_0;
+    s = fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_1;
     s = *(u8 *)&fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_104A;
-    s = *(u8 *)&fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_104C__fzgx_offset_4;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_108C;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_10C0;
-    s = fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
-    s = fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_1;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_2;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_4;
-    s = fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C;
-    s = fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6D;
-    s = *(u8 *)&fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6E;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_104C__fzgx_offset_4;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_108C;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10C0;
+    s = fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+    s = fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_1;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_2;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_4;
+    s = fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C;
+    s = fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6D;
+    s = *(u8 *)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6E;
 }
 
 /* literal pool of the retail TU in retail order; this function's own
@@ -1251,7 +1251,7 @@ __declspec(section ".fzgxpool") static void fn_1_CC5C_fzgx_pool_prime7(void) {
 #pragma section code_type ".text"
 
 /* one past the camera state block: a field address equal to it has no value to show */
-#define END_ADDR ((u32)&fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C)
+#define END_ADDR ((u32)&fn_1_CC5C__fn_1_CC5C_lbl_1_bss_10D8__fzgx_offset_6C)
 
 /* the field address is advanced through a pointer cast so the offset stays on the
  * address variable (retail: addi r3, r3, 0xc; lfs f1, 0x0(r3)) */
@@ -1259,7 +1259,7 @@ __declspec(section ".fzgxpool") static void fn_1_CC5C_fzgx_pool_prime7(void) {
 #define FIELD(type) (*(type *)p)
 
 #define SELECT_COLOR(n) \
-    if ((s32)fzgx_pool_fn_1_CC5C_menu_selected == (n)) fn_1_49514(colors[0]); else fn_1_49514(colors[2])
+    if ((s32)fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_selected == (n)) fn_1_49514(colors[0]); else fn_1_49514(colors[2])
 
 #define PRINT_VALUE(fmt, val) \
     if (p != END_ADDR) fn_1_4AE0C(fmt, val); else fn_1_4A0D8(fmt)
@@ -1276,7 +1276,7 @@ void fn_1_CC5C(void) {
     u16 y;
     uptr p;
 
-    idx = fzgx_pool_fn_1_CC5C_menu_cursor;
+    idx = fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_cursor;
     x = (idx % 4) * 150;
     y = ((idx >> 2) & 0x3F) * 60;
     if (((lbl_1_bss_D58.unk_2 >> 8) & 1) == 0) {
@@ -1287,125 +1287,125 @@ void fn_1_CC5C(void) {
         fn_1_496FC(x, y);
 
         SELECT_COLOR(0);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_1C0);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1C0);
         SELECT_COLOR(1);
-        p = (uptr)&fzgx_pool_fn_1_CC5C_menu_cursor;
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_1D0, fzgx_pool_fn_1_CC5C_menu_cursor);
+        p = (uptr)&fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_cursor;
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1D0, fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_cursor);
         SELECT_COLOR(2);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_1D8);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1D8);
         SELECT_COLOR(3);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_1E0);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1E0);
         SELECT_COLOR(4);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_1F0);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_1F0);
         SELECT_COLOR(5);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
         ADVANCE(12);
-        PRINT_VALUE2(fzgx_pool_fn_1_CC5C_fmt_200, FIELD(f32));
+        PRINT_VALUE2(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_200, FIELD(f32));
         SELECT_COLOR(6);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
         ADVANCE(8);
-        PRINT_VALUE2(fzgx_pool_fn_1_CC5C_fmt_20C, FIELD(u32));
+        PRINT_VALUE2(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_20C, FIELD(u32));
         SELECT_COLOR(7);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_218);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_218);
         SELECT_COLOR(8);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_22C);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_22C);
         SELECT_COLOR(9);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_240);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_240);
         SELECT_COLOR(10);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_254);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_254);
         SELECT_COLOR(11);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_264);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_264);
         SELECT_COLOR(12);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_274);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_274);
         SELECT_COLOR(13);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_280);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_280);
         SELECT_COLOR(14);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_288);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_288);
         SELECT_COLOR(15);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_290);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_290);
         SELECT_COLOR(16);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_29C);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_29C);
         SELECT_COLOR(17);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_2A4);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2A4);
         SELECT_COLOR(18);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_2AC);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2AC);
         SELECT_COLOR(19);
-        fn_1_4A0D8(fzgx_pool_fn_1_CC5C_fmt_2BC);
+        fn_1_4A0D8(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2BC);
         SELECT_COLOR(20);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2C0, fn_1_CC5C_fzgx_obj_lbl_1_bss_104C);
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2C0, fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C);
         SELECT_COLOR(21);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_camera_state;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_state;
         ADVANCE(28);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2CC, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2CC, FIELD(f32));
         SELECT_COLOR(22);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_camera_state;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_state;
         ADVANCE(32);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2D8, FIELD(s16));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2D8, FIELD(s16));
         SELECT_COLOR(23);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(4);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2E8, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2E8, FIELD(f32));
         SELECT_COLOR(24);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(8);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
         SELECT_COLOR(25);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(12);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
         SELECT_COLOR(26);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(16);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_310, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_310, FIELD(f32));
         SELECT_COLOR(27);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(20);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
         SELECT_COLOR(28);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(24);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
         SELECT_COLOR(29);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(28);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_320, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_320, FIELD(f32));
         SELECT_COLOR(30);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(32);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_330, FIELD(s16));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_330, FIELD(s16));
         SELECT_COLOR(31);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(40);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_340, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_340, FIELD(f32));
         SELECT_COLOR(32);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(44);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
         SELECT_COLOR(33);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(48);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
         SELECT_COLOR(34);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(52);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_310, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_310, FIELD(f32));
         SELECT_COLOR(35);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(56);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_2F8, FIELD(f32));
         SELECT_COLOR(36);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(60);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_304, FIELD(f32));
         SELECT_COLOR(37);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(64);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_320, FIELD(f32));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_320, FIELD(f32));
         SELECT_COLOR(38);
-        p = (uptr)&fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
+        p = (uptr)&fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_10D8;
         ADVANCE(68);
-        PRINT_VALUE(fzgx_pool_fn_1_CC5C_fmt_330, FIELD(s16));
+        PRINT_VALUE(fn_1_CC5C__fzgx_pool_fn_1_CC5C_fmt_330, FIELD(s16));
     }
 }
 #pragma opt_common_subs reset

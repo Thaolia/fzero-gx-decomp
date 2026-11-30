@@ -527,9 +527,9 @@ void fn_1_6990(u32 index, u32 *output) {
 
 /* fzgx:begin fn_1_6A0C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-GameCameraEntry *fzgx_obj_game_camera_entries;
-LiveCamera *fzgx_obj_live_camera;
+Obj_1_bss_F68_Target *fn_1_681C__fzgx_obj_lbl_1_bss_F68;
+GameCameraEntry *fn_1_681C__fzgx_obj_game_camera_entries;
+LiveCamera *fn_1_681C__fzgx_obj_live_camera;
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -537,9 +537,9 @@ u8 lbl_1_bss_F76;
 #pragma section code_type ".fzgxpool"
 static void fn_1_6A0C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_F68;
-    s = *(u8 *)&fzgx_obj_game_camera_entries;
-    s = *(u8 *)&fzgx_obj_live_camera;
+    s = *(u8 *)&fn_1_681C__fzgx_obj_lbl_1_bss_F68;
+    s = *(u8 *)&fn_1_681C__fzgx_obj_game_camera_entries;
+    s = *(u8 *)&fn_1_681C__fzgx_obj_live_camera;
     s = lbl_1_bss_F74;
     s = lbl_1_bss_F75;
     s = lbl_1_bss_F76;
@@ -549,15 +549,15 @@ static void fn_1_6A0C_fzgx_bss_layout(void) {
 void fn_1_6A0C(u32 value, void *output) {
     u8 *ptr;
 
-    if (fzgx_obj_lbl_1_bss_F68 != 0) {
-        switch ((s8)fzgx_obj_lbl_1_bss_F68->unk_48) {
+    if (fn_1_681C__fzgx_obj_lbl_1_bss_F68 != 0) {
+        switch ((s8)fn_1_681C__fzgx_obj_lbl_1_bss_F68->unk_48) {
         case 9:
         case 10:
-            ptr = (u8 *)fzgx_obj_live_camera + 0x7c;
+            ptr = (u8 *)fn_1_681C__fzgx_obj_live_camera + 0x7c;
             lbl_8006DD14((uptr)ptr, output);
             break;
         default:
-            ptr = (u8 *)fzgx_obj_game_camera_entries + (value & 0xff) * 0x1fc + 0x34;
+            ptr = (u8 *)fn_1_681C__fzgx_obj_game_camera_entries + (value & 0xff) * 0x1fc + 0x34;
             lbl_8006DD14((uptr)ptr, output);
             break;
         }
@@ -615,9 +615,9 @@ s16 camera_get_output(void) {
 
 /* fzgx:begin fn_1_6B48 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-GameCameraEntry *fzgx_obj_game_camera_entries;
-LiveCamera *fzgx_obj_live_camera;
+Obj_1_bss_F68_Target *fn_1_6B48__fzgx_obj_lbl_1_bss_F68;
+GameCameraEntry *fn_1_6B48__fzgx_obj_game_camera_entries;
+LiveCamera *fn_1_6B48__fzgx_obj_live_camera;
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -625,9 +625,9 @@ u8 lbl_1_bss_F76;
 #pragma section code_type ".fzgxpool"
 static void fn_1_6B48_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_F68;
-    s = *(u8 *)&fzgx_obj_game_camera_entries;
-    s = *(u8 *)&fzgx_obj_live_camera;
+    s = *(u8 *)&fn_1_6B48__fzgx_obj_lbl_1_bss_F68;
+    s = *(u8 *)&fn_1_6B48__fzgx_obj_game_camera_entries;
+    s = *(u8 *)&fn_1_6B48__fzgx_obj_live_camera;
     s = lbl_1_bss_F74;
     s = lbl_1_bss_F75;
     s = lbl_1_bss_F76;
@@ -637,7 +637,7 @@ static void fn_1_6B48_fzgx_bss_layout(void) {
 s16 fn_1_6B48(s32 index) {
     Obj_1_bss_F68_Target *state;
 
-    state = fzgx_obj_lbl_1_bss_F68;
+    state = fn_1_6B48__fzgx_obj_lbl_1_bss_F68;
 
     if (state == 0) {
         return -1;
@@ -650,11 +650,11 @@ s16 fn_1_6B48(s32 index) {
     switch ((s8)state->unk_48) {
     case 9:
     case 10:
-        return fzgx_obj_live_camera->unk_6;
+        return fn_1_6B48__fzgx_obj_live_camera->unk_6;
     case 11:
         return -1;
     default:
-        return fzgx_obj_game_camera_entries[index].unk_2;
+        return fn_1_6B48__fzgx_obj_game_camera_entries[index].unk_2;
     }
 }
 /* fzgx:end fn_1_6B48 */
@@ -730,22 +730,22 @@ void camera_forward_status(void) {
 
 /* fzgx:begin fn_1_6D2C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-GameCameraEntry *fzgx_obj_game_camera_entries;
-LiveCamera *fzgx_obj_live_camera;
-u8 lbl_1_bss_F74;
-u8 lbl_1_bss_F75;
-u8 lbl_1_bss_F76;
+Obj_1_bss_F68_Target *fn_1_6D2C__fzgx_obj_lbl_1_bss_F68;
+GameCameraEntry *fn_1_6D2C__fzgx_obj_game_camera_entries;
+LiveCamera *fn_1_6D2C__fzgx_obj_live_camera;
+u8 fn_1_6D2C__lbl_1_bss_F74;
+u8 fn_1_6D2C__lbl_1_bss_F75;
+u8 fn_1_6D2C__lbl_1_bss_F76;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_6D2C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_F68;
-    s = *(u8 *)&fzgx_obj_game_camera_entries;
-    s = *(u8 *)&fzgx_obj_live_camera;
-    s = lbl_1_bss_F74;
-    s = lbl_1_bss_F75;
-    s = lbl_1_bss_F76;
+    s = *(u8 *)&fn_1_6D2C__fzgx_obj_lbl_1_bss_F68;
+    s = *(u8 *)&fn_1_6D2C__fzgx_obj_game_camera_entries;
+    s = *(u8 *)&fn_1_6D2C__fzgx_obj_live_camera;
+    s = fn_1_6D2C__lbl_1_bss_F74;
+    s = fn_1_6D2C__lbl_1_bss_F75;
+    s = fn_1_6D2C__lbl_1_bss_F76;
 }
 #pragma section code_type ".text"
 
@@ -755,7 +755,7 @@ u32 fn_1_6D2C(u32 index) {
     u8 *row;
     s8 mode;
 
-    obj = fzgx_obj_lbl_1_bss_F68;
+    obj = fn_1_6D2C__fzgx_obj_lbl_1_bss_F68;
 
     if (obj == 0) {
         OSPanic(lbl_1_data_3318, 0x546, (u8 *)&lbl_1_data_35B0);
@@ -771,9 +771,9 @@ u32 fn_1_6D2C(u32 index) {
     switch (mode) {
     case 9:
     case 10:
-        return *(u32 *)((u8 *)fzgx_obj_live_camera + 0xC);
+        return *(u32 *)((u8 *)fn_1_6D2C__fzgx_obj_live_camera + 0xC);
     default:
-        row = (u8 *)fzgx_obj_game_camera_entries + index * 0x1FC;
+        row = (u8 *)fn_1_6D2C__fzgx_obj_game_camera_entries + index * 0x1FC;
         return row[4];
     }
 }
@@ -925,20 +925,20 @@ typedef struct {
 } fn_1_707C_Flag;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-GameCameraEntry *fzgx_obj_game_camera_entries;
-LiveCamera *fzgx_obj_live_camera;
+Obj_1_bss_F68_Target *fn_1_6DD0__fzgx_obj_lbl_1_bss_F68;
+GameCameraEntry *fn_1_6DD0__fzgx_obj_game_camera_entries;
+LiveCamera *fn_1_6DD0__fzgx_obj_live_camera;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_707C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_F68;
-    s = *(u8 *)&fzgx_obj_game_camera_entries;
-    s = *(u8 *)&fzgx_obj_live_camera;
+    s = *(u8 *)&fn_1_6DD0__fzgx_obj_lbl_1_bss_F68;
+    s = *(u8 *)&fn_1_6DD0__fzgx_obj_game_camera_entries;
+    s = *(u8 *)&fn_1_6DD0__fzgx_obj_live_camera;
 }
 #pragma section code_type ".text"
 
-static inline fn_1_707C_Flag * fn_1_707C_read_pointer(void) { return (fn_1_707C_Flag *)fzgx_obj_live_camera; }
+static inline fn_1_707C_Flag * fn_1_707C_read_pointer(void) { return (fn_1_707C_Flag *)fn_1_6DD0__fzgx_obj_live_camera; }
 s32 fn_1_707C(u8 arg0) {
     u32 i;
     s32 value;
@@ -950,11 +950,11 @@ s32 fn_1_707C(u8 arg0) {
     Obj_1_bss_F68_Target *obj;
     fn_1_707C_Entry * fzgx_live;
 
-    if ((obj = (Obj_1_bss_F68_Target *)fzgx_obj_lbl_1_bss_F68) == 0) {
+    if ((obj = (Obj_1_bss_F68_Target *)fn_1_6DD0__fzgx_obj_lbl_1_bss_F68) == 0) {
         return 0;
     }
 
-    fzgx_live = (fn_1_707C_Entry *)fzgx_obj_game_camera_entries;
+    fzgx_live = (fn_1_707C_Entry *)fn_1_6DD0__fzgx_obj_game_camera_entries;
     entries = fzgx_live;
     i = 0;
     id = arg0;
@@ -1076,16 +1076,16 @@ void fn_1_727C(void) {
 
 /* fzgx:begin fn_1_739C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
-GameCameraEntry *fzgx_obj_game_camera_entries;
-LiveCamera *fzgx_obj_live_camera;
+Obj_1_bss_F68_Target *fn_1_739C__fzgx_obj_lbl_1_bss_F68;
+GameCameraEntry *fn_1_739C__fzgx_obj_game_camera_entries;
+LiveCamera *fn_1_739C__fzgx_obj_live_camera;
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_739C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_F68;
-    s = *(u8 *)&fzgx_obj_game_camera_entries;
-    s = *(u8 *)&fzgx_obj_live_camera;
+    s = *(u8 *)&fn_1_739C__fzgx_obj_lbl_1_bss_F68;
+    s = *(u8 *)&fn_1_739C__fzgx_obj_game_camera_entries;
+    s = *(u8 *)&fn_1_739C__fzgx_obj_live_camera;
 }
 #pragma section code_type ".text"
 
@@ -1093,7 +1093,7 @@ static void fn_1_739C_fzgx_bss_layout(void) {
 #define fn_1_739C_SLOTS ((SoundSlot *)&lbl_1_bss_6F1E4)
 
 static inline s16 fn_1_739C_camera_get_id(s32 index) {
-    Obj_1_bss_F68_Target *state = fzgx_obj_lbl_1_bss_F68;
+    Obj_1_bss_F68_Target *state = fn_1_739C__fzgx_obj_lbl_1_bss_F68;
 
     if (state == 0) {
         return -1;
@@ -1104,16 +1104,16 @@ static inline s16 fn_1_739C_camera_get_id(s32 index) {
     switch ((s8)state->unk_48) {
     case 9:
     case 10:
-        return fzgx_obj_live_camera->unk_6;
+        return fn_1_739C__fzgx_obj_live_camera->unk_6;
     case 11:
         return -1;
     default:
-        return fzgx_obj_game_camera_entries[index].unk_2;
+        return fn_1_739C__fzgx_obj_game_camera_entries[index].unk_2;
     }
 }
 
 static inline u32 fn_1_739C_camera_get_index(void) {
-    Obj_1_bss_F68_Target *state = fzgx_obj_lbl_1_bss_F68;
+    Obj_1_bss_F68_Target *state = fn_1_739C__fzgx_obj_lbl_1_bss_F68;
     u32 status;
 
     if (state == 0) {
@@ -1136,7 +1136,7 @@ static inline s16 fn_1_739C_camera_get_mode(void) {
 }
 
 static inline u32 fn_1_739C_camera_get_count(void) {
-    Obj_1_bss_F68_Target *state = fzgx_obj_lbl_1_bss_F68;
+    Obj_1_bss_F68_Target *state = fn_1_739C__fzgx_obj_lbl_1_bss_F68;
     s32 kind;
 
     if (state == 0) {
@@ -1223,7 +1223,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         prev[kk] = fn_1_739C_SLOTS[kk].unk_1;
     }
     numCams = fn_1_739C_camera_get_count();
-    me = fzgx_obj_lbl_1_bss_F68->unk_4A;
+    me = fn_1_739C__fzgx_obj_lbl_1_bss_F68->unk_4A;
     if (max > count) {
         max = count;
     }
@@ -1382,7 +1382,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 } else {
                     fn_1_739C_SLOTS[me].unk_0 &= ~4;
                 }
-                switch (fzgx_obj_lbl_1_bss_F68->unk_48) {
+                switch (fn_1_739C__fzgx_obj_lbl_1_bss_F68->unk_48) {
                 case 9:
                     fn_1_A2DF4(me, 0xa7000000, echoA);
                     fn_1_A2DF4(me, 0xa7100000, echoB);
