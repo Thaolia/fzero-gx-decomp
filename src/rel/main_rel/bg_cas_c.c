@@ -2,7 +2,6 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
-#include "psvec.h"
 #include "rel/main_rel/bg_cas.h"
 #include "mathutil_lc.h"
 
@@ -97,8 +96,6 @@ typedef struct {
     u32 unk_4;
 } CasObj;
 
-typedef u8 Sig_GXInitTexObjLOD_GXBool;
-
 typedef struct {
     u8 pad_0[0x4];
     s32 active;      /* 0x04 */
@@ -117,7 +114,9 @@ typedef struct {
 } FD844_Vec;
 
 typedef struct {
-    u8 pad_0[0xC];
+    f32 unk_0;
+    f32 unk_4;
+    u8 pad_8[0x4];
     f32 unk_C;
     u32 unk_10;
     f32 unk_14;
@@ -129,18 +128,6 @@ typedef struct {
 struct fn_1_FD3A8_fn_1_FD3A8_lbl_1_rodata_7600 {
  u8 pad_0[0xC]; f32 unk_C; u8 pad_10[4]; f32 unk_14; u8 pad_18[4]; f32 unk_1C; u8 pad_20[0x28]; u32 unk_48; f32 unk_4C;
 };
-
-typedef struct { u32 dummy[8]; } fn_1_FD3A8_Sig_GXInitTexObj_GXTexObj;
-
-typedef enum { TF5 = 5 } fn_1_FD3A8_Sig_GXInitTexObj_GXTexFmt;
-
-typedef enum { WRAP0 = 0 } fn_1_FD3A8_Sig_GXInitTexObj_GXTexWrapMode;
-
-typedef struct { u32 texture_filter, texture_lod, texture_size, texture_address, user_data, texture_format, tlut_name; u16 texture_time_count; u8 texture_tile_type, texture_flags; } fn_1_FD3A8_Sig_GXInitTexObjLOD_GXTexObj;
-
-typedef enum { FILTER1 = 1 } fn_1_FD3A8_Sig_GXInitTexObjLOD_GXTexFilter;
-
-typedef enum { ANISO0 = 0 } fn_1_FD3A8_Sig_GXInitTexObjLOD_GXAnisotropy;
 
 typedef struct {
     u8 r, g, b, a;
@@ -163,7 +150,7 @@ struct Sig_fn_1_87238_Model { char pad[0x18]; u16 count; char pad2[0x26]; struct
 struct Sig_fn_1_87238_CarSlot { struct Sig_fn_1_87238_Model **model_ptr; char pad[8]; };
 
 struct Sig_fn_1_87238_fn_1_87238_Car { char pad[0x328]; s8 field_0x328; char pad1[0xb]; struct Sig_fn_1_87238_CarSlot slots[1]; char pad2[0x50]; u32 flags; };
-extern Pool lbl_1_rodata_7600;
+extern const Pool lbl_1_rodata_7600;
 extern const f32 lbl_1_rodata_7604;
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
 extern void fn_80008BEC(void *dest, int value, u32 size);
@@ -177,7 +164,7 @@ extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
-extern void fn_1_FD3A8();
+extern void fn_1_FD3A8(void *arg0, f32 arg1);
 extern void *memset(void *, int, u32);
 extern void fn_1_FE7D8(u8 *arg0, s32 arg1);
 extern void fn_1_FF420(void *em_raw);
@@ -297,29 +284,7 @@ extern f32 fn_1_843BC(void *);
 extern void lbl_8006DFE8(void *);
 extern void fn_1_FA89C(SplineMain *arg0);
 
-/* fzgx:begin fn_1_FC414 noprologue */
-#include "types.h"
-#include "rel/main_rel/bg_cas.h"
-
-extern const f32 lbl_1_rodata_7600;
-extern const f32 lbl_1_rodata_7604;
-
-extern void *GXGetTexBufferSize(int, int, int, int, int);
-extern void fn_80008BEC(void *, int, u32);
-extern void fn_1_FC4E0(void *, void *);
-extern void fn_1_FC51C(void);
-
-typedef struct {
-    u8 pad_0[0x10];
-    u32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    u8 pad_1c[4];
-    u8 unk_20[0x100];
-    u8 unk_120[0x20];
-    u32 unk_140;
-} Fn1FC414Data;
-
+/* fzgx:begin fn_1_FC414 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fn_1_FC414__fzgx_obj_lbl_1_bss_850C0;
 u16 fn_1_FC414__lbl_1_bss_850C0__fzgx_offset_4;
@@ -350,18 +315,17 @@ static void fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-void fn_1_FC414(void *arg0, void *arg1) {
-    
-    f32 v14 = lbl_1_rodata_7600;
+void fn_1_FC414(void *arg0, int arg1) {
+    f32 v14 = lbl_1_rodata_7600.unk_0;
     f32 v18 = lbl_1_rodata_7604;
-    void *buffer;
+    u32 buffer;
 
     fn_1_FC414__fzgx_obj_lbl_1_bss_850D4 = v14;
     fn_1_FC414__fzgx_obj_lbl_1_bss_850D8 = v18;
     buffer = GXGetTexBufferSize(0x10, 0x10, 1, 0, 0);
-    fn_80008BEC(fn_1_FC414__lbl_1_bss_850E0, 0, (uptr)buffer);
+    fn_80008BEC(fn_1_FC414__lbl_1_bss_850E0, 0, buffer);
     fn_80008BEC(fn_1_FC414__lbl_1_bss_851E0, 0, 0x20);
-    fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20 = (u32)GXGetTexBufferSize(0x80, 0x80, 1, 0, 0);
+    fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20 = GXGetTexBufferSize(0x80, 0x80, 1, 0, 0);
     fn_1_FC4E0(arg0, arg1);
     fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_A = 0;
     fn_1_FC51C();
@@ -507,286 +471,7 @@ fn_80072270(&loc_24);
 }
 /* fzgx:end fn_1_FC760 */
 
-/* fzgx:begin fn_1_FCA10 noprologue */
-#include "mathutil_lc.h"
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_cas.h"
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/bg_cas.h"
-
-/* begin game/main_rel/bg_cas_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_BG_CAS_TYPES_H
-#define GAME_MAIN_REL_BG_CAS_TYPES_H
-
-// Types (and the externs that name them) of bg_cas.c, hoisted out of its prologue so that
-// a block can compile standalone and under the prologue. Hand-owned (librarian).
-
-
-typedef struct {
-    f32 x, y, z;
-} fn_1_FF6B8_CasVec;
-
-typedef struct {
-    s32 life;        /* 0x00 */
-    fn_1_FF6B8_CasVec pos;      /* 0x04 */
-    fn_1_FF6B8_CasVec prev;     /* 0x10 */
-    fn_1_FF6B8_CasVec vel;      /* 0x1C */
-    s16 rot;         /* 0x28 */
-    s16 rotVel;      /* 0x2A */
-    f32 scale;       /* 0x2C */
-    f32 size;        /* 0x30 */
-} CasParticle;
-
-typedef struct {
-    u8 pad_0[0x4];
-    s32 active;      /* 0x04 */
-    fn_1_FF6B8_CasVec pos;      /* 0x08 */
-    u8 pad_14[0xC];
-    fn_1_FF6B8_CasVec vel;      /* 0x20 */
-    u8 pad_2C[0xC];
-    f32 size;        /* 0x38 */
-    CasParticle particles[20]; /* 0x3C */
-} CasEmitter;
-
-extern void fn_1_FF6B8(CasEmitter *em);
-
-#endif  // GAME_MAIN_REL_BG_CAS_TYPES_H
-
-/* end game/main_rel/bg_cas_types.h */
-
-struct fn_1_FD3A8_lbl_1_rodata_7600 {
-    u8 pad_0[0xC];
-    f32 unk_C;
-    u8 pad_10[0x4];
-    f32 unk_14;
-    u8 pad_18[0x4];
-    f32 unk_1C;
-    u8 pad_20[0x28];
-    u32 unk_48;
-    f32 unk_4C;
-};
-
-struct fn_1_FD3A8_lbl_801A6D00 {
-    uptr unk_0;
-};
-
-typedef struct Sig_GXInitTexObj__GXTexObj {
-    u32 dummy[8];
-} Sig_GXInitTexObj_GXTexObj;
-
-typedef enum Sig_GXInitTexObj__GXTexFmt {
-    Sig_GXInitTexObj_GX_TF_I4 = 0x0,
-    Sig_GXInitTexObj_GX_TF_I8 = 0x1,
-    Sig_GXInitTexObj_GX_TF_IA4 = 0x2,
-    Sig_GXInitTexObj_GX_TF_IA8 = 0x3,
-    Sig_GXInitTexObj_GX_TF_RGB565 = 0x4,
-    Sig_GXInitTexObj_GX_TF_RGB5A3 = 0x5,
-    Sig_GXInitTexObj_GX_TF_RGBA8 = 0x6,
-    Sig_GXInitTexObj_GX_TF_CMPR = 0xE,
-    Sig_GXInitTexObj_GX_CTF_R4 = 0x0 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RA4 = 0x2 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RA8 = 0x3 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_YUVA8 = 0x6 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_A8 = 0x7 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_R8 = 0x8 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_G8 = 0x9 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_B8 = 0xA | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RG8 = 0xB | 0x20,
-    Sig_GXInitTexObj_GX_CTF_GB8 = 0xC | 0x20,
-    Sig_GXInitTexObj_GX_TF_Z8 = 0x1 | 0x10,
-    Sig_GXInitTexObj_GX_TF_Z16 = 0x3 | 0x10,
-    Sig_GXInitTexObj_GX_TF_Z24X8 = 0x6 | 0x10,
-    Sig_GXInitTexObj_GX_CTF_Z4 = 0x0 | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z8M = 0x9 | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z8L = 0xA | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z16L = 0xC | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_TF_A8 = Sig_GXInitTexObj_GX_CTF_A8,
-} Sig_GXInitTexObj_GXTexFmt;
-
-typedef enum Sig_GXInitTexObj__GXTexWrapMode {
-    Sig_GXInitTexObj_GX_CLAMP,
-    Sig_GXInitTexObj_GX_REPEAT,
-    Sig_GXInitTexObj_GX_MIRROR,
-    Sig_GXInitTexObj_GX_MAX_TEXWRAPMODE,
-} Sig_GXInitTexObj_GXTexWrapMode;
-
-typedef struct Sig_GXInitTexObjLOD__GXTexObj {
-    u32 texture_filter;
-    u32 texture_lod;
-    u32 texture_size;
-    u32 texture_address;
-    u32 user_data;
-    u32 texture_format;
-    u32 tlut_name;
-    u16 texture_time_count;
-    u8 texture_tile_type;
-    u8 texture_flags;
-} Sig_GXInitTexObjLOD_GXTexObj;
-
-typedef enum Sig_GXInitTexObjLOD__GXTexFilter {
-    Sig_GXInitTexObjLOD_GX_NEAR,
-    Sig_GXInitTexObjLOD_GX_LINEAR,
-    Sig_GXInitTexObjLOD_GX_NEAR_MIP_NEAR,
-    Sig_GXInitTexObjLOD_GX_LIN_MIP_NEAR,
-    Sig_GXInitTexObjLOD_GX_NEAR_MIP_LIN,
-    Sig_GXInitTexObjLOD_GX_LIN_MIP_LIN,
-} Sig_GXInitTexObjLOD_GXTexFilter;
-
-typedef u8 Sig_GXInitTexObjLOD_GXBool;
-
-typedef enum Sig_GXInitTexObjLOD__GXAnisotropy {
-    Sig_GXInitTexObjLOD_GX_ANISO_1,
-    Sig_GXInitTexObjLOD_GX_ANISO_2,
-    Sig_GXInitTexObjLOD_GX_ANISO_4,
-    Sig_GXInitTexObjLOD_GX_MAX_ANISOTROPY,
-} Sig_GXInitTexObjLOD_GXAnisotropy;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} FD844_Vec;
-
-typedef struct {
-    f32 x, y, z;
-} CasVec;
-
-typedef struct {
-    CasVec v;
-    u8 pad_C[0x34];
-} CasMtx;
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-} CasObj;
-
-typedef struct {
-    f32 x, y, z;
-} CasSparkVec;
-
-typedef struct {
-    CasSparkVec pos;
-    CasSparkVec base;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    s32 unk_30;
-} CasSpark;
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    f32 unk_C;
-    u32 unk_10;
-    CasSpark sparks[20];
-} CasSparkSet;
-extern const f32 lbl_1_rodata_7600;
-extern const f32 lbl_1_rodata_7604;
-extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_1_FC4E0(void *arg0, int arg1);
-extern void fn_1_FC51C(void);
-extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
-extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
-extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
-extern void GXLoadTexMtxImm(void *, u32, u32);
-extern u32 fn_800371F8(u32, void *);
-extern u32 lbl_8006DCA4(void);
-extern void fn_1_57720(u32 value_1, u32 value_2, u32 value_3, u32 value_4);
-extern void fn_80015C1C(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void fn_8003462C(u32 arg0, u32 arg1, u32 arg2);
-extern void fn_800720B0(int);
-extern void fn_8007245C(u32 value);
-extern void fn_800724C8(void);
-extern void fn_80072558(void);
-extern void fn_80072864(u32 arg0);
-extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80072AB0(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_80072C24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void fn_80072CC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void fn_80072D64(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
-extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80073678(u32 arg0);
-extern void fn_80073778(void *obj, s32 index);
-extern void fn_80073898(u32 arg0);
-extern void fn_80073C6C(s32 index);
-extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_80074660(u32 arg0);
-extern void fn_80074788(u32 arg0);
-extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
-extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006DBAC(void *);
-extern void lbl_8006DD7C(void);
-extern void lbl_8006DFC4(void *);
-extern void fn_1_FC760(void *, void *);
-extern void fn_8006F1F0(FD844_Vec *, FD844_Vec *, FD844_Vec *);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s16);
-extern u32 fn_1_584AC(void);
-extern void *memset(void *, int, u32);
-extern s32 fn_1_58C4(void);
-extern CasVec lbl_1_rodata_77F8;
-extern CasVec lbl_1_rodata_7804;
-extern CasMtx *fn_80077B14(CasObj *);
-extern void fn_1_1024F8(void);
-extern void fn_1_102750(void);
-extern void fn_1_102C08(void);
-extern void fn_800736C0(u32, void *);
-extern void fn_800735C8(s32 index, s32 value);
-extern void fn_80073620(s32 index, s32 value);
-extern void lbl_8006D758(void);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
-extern void lbl_8006E14C(f32);
-extern void *fn_1_563B8(void *);
-extern void fn_1_566EC(int arg0, int arg1);
-extern void fn_1_7EB8C(void *, f32);
-extern void fn_1_7F20C();
-extern void fn_1_7F230();
-extern void fn_1_7F1E8();
-extern void *fn_1_14DD68(void *);
-extern void *fn_1_14DDF4(void *);
-extern void lbl_8006E0A4(void *);
-extern int fn_1_FCF50(void);
-extern void fn_1_FCA10(void);
-extern f32 lbl_1_rodata_761C[13];
-extern void fn_1_FD3A8();
-extern void fn_1_FE7D8(u8 *, s32);
-extern void fn_1_FF420(CasEmitter *em);
-extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
-extern void fn_1_9AD54(void);
-extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
-extern const f64 lbl_1_rodata_760C;
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void lbl_8006E13C(void *);
-extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
-extern u8 lbl_1_bss_851E0[36];
-extern void fn_1_FFC60(CasSparkSet *state);
-extern void fn_1_FEC7C(void *object);
-extern f32 lbl_1_rodata_7590[2];
-extern const f32 lbl_1_rodata_7598;
-extern u8 lbl_1_bss_850E0[256];
-extern const f32 lbl_1_rodata_76A8;
-extern u32 fn_1_904(void);
-extern u32 fn_1_914(void);
-extern void fn_1_681C(u32 index, u32 *output);
-extern u32 fn_1_1FB80(void *, u32);
-extern void fn_1_FC60C(void);
-extern void DCFlushRange(void *, u32);
-extern void fn_1_FB9DC(int index);
-extern void fn_1_FBC5C(u8 idx);
-
+/* fzgx:begin fn_1_FCA10 */
 typedef f32 Mtx34[3][4];
 
 typedef struct {
@@ -1184,67 +869,17 @@ int fn_1_FD324(void *arg0) {
 
 /* fzgx:begin fn_1_FD388 */
 
-void fn_1_FD388(void) {
-    fn_1_FD3A8();
+void fn_1_FD388(void *arg0, f32 arg1) {
+    fn_1_FD3A8(arg0, arg1);
 }
 /* fzgx:end fn_1_FD388 */
 
-/* fzgx:begin fn_1_FD3A8 noprologue */
-#include "mathutil_lc.h"
-#include "types.h"
-#include "rel/main_rel/bg_cas.h"
-
-typedef enum { TF5 = 5 } Sig_GXInitTexObj_GXTexFmt;
-typedef enum { WRAP0 = 0 } Sig_GXInitTexObj_GXTexWrapMode;
-typedef enum { FILTER1 = 1 } Sig_GXInitTexObjLOD_GXTexFilter;
-typedef enum { ANISO0 = 0 } Sig_GXInitTexObjLOD_GXAnisotropy;
-typedef u8 Sig_GXInitTexObjLOD_GXBool;
-typedef struct { u32 dummy[8]; } Sig_GXInitTexObj_GXTexObj;
-typedef struct { u32 texture_filter, texture_lod, texture_size, texture_address, user_data, texture_format, tlut_name; u16 texture_time_count; u8 texture_tile_type, texture_flags; } Sig_GXInitTexObjLOD_GXTexObj;
-extern void GXInitTexObj(Sig_GXInitTexObj_GXTexObj *, void *, u16, u16, Sig_GXInitTexObj_GXTexFmt, Sig_GXInitTexObj_GXTexWrapMode, Sig_GXInitTexObj_GXTexWrapMode, u8);
-extern void GXInitTexObjLOD(Sig_GXInitTexObjLOD_GXTexObj *, Sig_GXInitTexObjLOD_GXTexFilter, Sig_GXInitTexObjLOD_GXTexFilter, f32, f32, f32, Sig_GXInitTexObjLOD_GXBool, Sig_GXInitTexObjLOD_GXBool, Sig_GXInitTexObjLOD_GXAnisotropy);
-extern u32 GXLoadTexMtxImm(u32,u32,u32);
-struct fn_1_FD3A8_lbl_1_rodata_7600 {
- u8 pad_0[0xC]; f32 unk_C; u8 pad_10[4]; f32 unk_14; u8 pad_18[4]; f32 unk_1C; u8 pad_20[0x28]; u32 unk_48; f32 unk_4C;
-};
-struct fn_1_FD3A8_lbl_801A6D00 { uptr unk_0; };
-extern struct fn_1_FD3A8_lbl_1_rodata_7600 lbl_1_rodata_7600;
-extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
-extern u32 fn_800371F8(u32,void *);
-extern u32 lbl_8006DCA4(void);
-extern void fn_1_57720(u32,u32,u32,u32);
-extern void fn_80015C1C(void *,f32,f32,f32,f32,f32,f32,f32,f32,f32);
-extern void fn_8003462C(u32,u32,u32);
-extern void fn_800720B0(u32);
-extern void fn_8007245C(u32);
-extern void fn_800724C8(void);
-extern void fn_80072558(void);
-extern void fn_80072864(u32);
-extern void fn_800728A8(s32,s32,s32,s32);
-extern void fn_80072AB0(s32,s32,s32);
-extern void fn_80072C24(s32,s32,s32,s32,s32);
-extern void fn_80072CC4(s32,s32,s32,s32,s32);
-extern void fn_80072D64(s32,s32,s32,s32,u8,s32);
-extern void fn_80072E20(s32,s32,s32,s32,u8,s32);
-extern void fn_800734A8(u32,s32,s32,s32);
-extern void fn_80073678(u32);
-extern void fn_80073778(void *,s32);
-extern void fn_80073898(u32);
-extern void fn_80073C6C(s32);
-extern void fn_800745A4(u32,s32,s32,u32,u32,u32);
-extern void fn_80074660(u32);
-extern void fn_80074788(u32);
-extern void fn_800747D0(u32,u32,s32,s32,u32,s32,s32);
-extern void fn_80074918(u8,s32,u8);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006DBAC(void *);
-extern void lbl_8006DD7C(void);
-extern void lbl_8006DFC4(void *);
+/* fzgx:begin fn_1_FD3A8 */
 #pragma opt_lifetimes off
 void fn_1_FD3A8(void *arg0, f32 arg1) {
     f32 r2;
     f32 r1;
- struct fn_1_FD3A8_lbl_1_rodata_7600 *p_pool;
+ const struct fn_1_FD3A8_fn_1_FD3A8_lbl_1_rodata_7600 *p_pool;
  f32 v9;
  f32 v0;
  f32 v1;
@@ -1255,7 +890,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  struct {u32 a[12];} loc_78,loc_48,loc_18;
  u32 loc_10[2]; void *lab_t1;
  v0=*(f32 *)((u8 *)arg0+64);
- p_pool=(struct fn_1_FD3A8_lbl_1_rodata_7600 *)&lbl_1_rodata_7600;
+ p_pool=(const struct fn_1_FD3A8_fn_1_FD3A8_lbl_1_rodata_7600 *)&lbl_1_rodata_7600;
  v1=*(f32 *)((u8 *)arg0+68);
  v3=v0*arg1; v4=(-v0)*arg1; v5=(-v1)*arg1; v6=v1*arg1;
  fn_80072558();
@@ -1281,7 +916,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  mathutilData->mtxA[2][3]=r2;
  }
  lbl_8006DB74(&loc_48); lbl_8006DCA4(); lbl_8006DFC4(&loc_48); fn_80072558();
- {f32 h=p_pool->unk_14; fn_80015C1C(&loc_18,v5,v6,v4,v3,lbl_1_bss_850D4,h,h,h,h);}
+ {f32 h=p_pool->unk_14; fn_80015C1C((f32 *)&loc_18,v5,v6,v4,v3,lbl_1_bss_850D4,h,h,h,h);}
  lbl_8006DBAC(&loc_18); lbl_8006DFC4((void *)(lbl_801A6D00.unk_0+96));
  {
  f32 r0;
@@ -1299,20 +934,20 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  mathutilData->mtxA[1][3]=r1;
  mathutilData->mtxA[2][3]=r2;
  }
- GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)(lbl_1_data_3EFA8+0x20),(u8 *)arg0+0x60,64,64,5,0,0,0);
- {f32 z=p_pool->unk_C; GXInitTexObjLOD((Sig_GXInitTexObjLOD_GXTexObj *)(lbl_1_data_3EFA8+0x20),1,1,z,z,z,0,0,0);}
+ GXInitTexObj((void *)(lbl_1_data_3EFA8+0x20),(u8 *)arg0+0x60,64,64,5,0,0,0);
+ {f32 z=p_pool->unk_C; GXInitTexObjLOD((void *)(lbl_1_data_3EFA8+0x20),1,1,z,z,z,0,0,0);}
  fn_800724C8(); fn_8007245C(0x2200); loc_10[0]=p_pool->unk_48;
  fn_80074788(1); fn_800747D0(4,0,0,0,0,2,2); loc_10[1]=loc_10[0]; lab_t1=&loc_10[1]; fn_800371F8(1,lab_t1);
  fn_80074918(1,7,0); fn_800728A8(1,4,5,0); fn_800720B0(0); fn_80072864(2);
  fn_80073778((void *)(lbl_1_data_3EFA8+0x20),0);
- GXLoadTexMtxImm(lbl_801A6D00.unk_0,30,0);
+ GXLoadTexMtxImm((void *)lbl_801A6D00.unk_0,30,0);
  fn_80074660(1); fn_800745A4(0,0,0,30,0,125); fn_80073678(1); fn_80073898(0); fn_80073C6C(0);
  fn_80072AB0(0,0,0); fn_800734A8(0,0,0,4); fn_80072C24(0,2,8,3,15);
  fn_80072D64(0,0,0,0,1,0); fn_80072CC4(0,7,4,1,7); fn_80072E20(0,0,0,0,1,0);
  {f32 d=lbl_1_bss_850D8-lbl_1_bss_850D4; f32 m=v9*d; f32 n=lbl_1_bss_850D4+m; v9=n/lbl_1_bss_850D4;}
  fn_8003462C(128,0,4);
  {f32 a=v9*v4; f32 c=v9*v6; f32 d=v9*v3; f32 b=v9*v5;
-#define FIFO(x) *(volatile f32 *)((u8 *)0xCC010000-32768) = (x) // fzgx-allow: A2,S2 literal is a data constant in this table, not a pointer cast
+#define FIFO(x) (*(volatile f32 *)GX_FIFO_BASE = (x))  /* fzgx-allow: S2 GX write-gather FIFO is a hardware register */
  FIFO(a); FIFO(b); FIFO(p_pool->unk_C); FIFO(p_pool->unk_C); FIFO(p_pool->unk_C);
  FIFO(a); FIFO(c); FIFO(p_pool->unk_C); FIFO(p_pool->unk_C); FIFO(p_pool->unk_1C);
  FIFO(d); FIFO(c); FIFO(p_pool->unk_C); FIFO(p_pool->unk_1C); FIFO(p_pool->unk_1C);
@@ -1324,103 +959,6 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
 /* fzgx:end fn_1_FD3A8 */
 
 /* fzgx:begin fn_1_FD844 */
-/* begin game/main_rel/bg_cas_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_BG_CAS_TYPES_H
-#define GAME_MAIN_REL_BG_CAS_TYPES_H
-
-// Types (and the externs that name them) of bg_cas.c, hoisted out of its prologue so that
-// a block can compile standalone and under the prologue. Hand-owned (librarian).
-
-
-
-
-
-
-#endif  // GAME_MAIN_REL_BG_CAS_TYPES_H
-
-/* end game/main_rel/bg_cas_types.h */
-
-struct fn_1_FD844_fn_1_FD3A8_lbl_1_rodata_7600 {
-    u8 pad_0[0xC];
-    f32 unk_C;
-    u8 pad_10[0x4];
-    f32 unk_14;
-    u8 pad_18[0x4];
-    f32 unk_1C;
-    u8 pad_20[0x28];
-    u32 unk_48;
-    f32 unk_4C;
-};
-
-
-typedef struct Sig_GXInitTexObj__GXTexObj {
-    u32 dummy[8];
-} fn_1_FD844_Sig_GXInitTexObj_GXTexObj;
-
-typedef enum Sig_GXInitTexObj__GXTexFmt {
-    Sig_GXInitTexObj_GX_TF_I4 = 0x0,
-    Sig_GXInitTexObj_GX_TF_I8 = 0x1,
-    Sig_GXInitTexObj_GX_TF_IA4 = 0x2,
-    Sig_GXInitTexObj_GX_TF_IA8 = 0x3,
-    Sig_GXInitTexObj_GX_TF_RGB565 = 0x4,
-    Sig_GXInitTexObj_GX_TF_RGB5A3 = 0x5,
-    Sig_GXInitTexObj_GX_TF_RGBA8 = 0x6,
-    Sig_GXInitTexObj_GX_TF_CMPR = 0xE,
-    Sig_GXInitTexObj_GX_CTF_R4 = 0x0 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RA4 = 0x2 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RA8 = 0x3 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_YUVA8 = 0x6 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_A8 = 0x7 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_R8 = 0x8 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_G8 = 0x9 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_B8 = 0xA | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RG8 = 0xB | 0x20,
-    Sig_GXInitTexObj_GX_CTF_GB8 = 0xC | 0x20,
-    Sig_GXInitTexObj_GX_TF_Z8 = 0x1 | 0x10,
-    Sig_GXInitTexObj_GX_TF_Z16 = 0x3 | 0x10,
-    Sig_GXInitTexObj_GX_TF_Z24X8 = 0x6 | 0x10,
-    Sig_GXInitTexObj_GX_CTF_Z4 = 0x0 | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z8M = 0x9 | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z8L = 0xA | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z16L = 0xC | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_TF_A8 = Sig_GXInitTexObj_GX_CTF_A8,
-} fn_1_FD844_Sig_GXInitTexObj_GXTexFmt;
-
-typedef enum Sig_GXInitTexObj__GXTexWrapMode {
-    Sig_GXInitTexObj_GX_CLAMP,
-    Sig_GXInitTexObj_GX_REPEAT,
-    Sig_GXInitTexObj_GX_MIRROR,
-    Sig_GXInitTexObj_GX_MAX_TEXWRAPMODE,
-} fn_1_FD844_Sig_GXInitTexObj_GXTexWrapMode;
-
-typedef struct Sig_GXInitTexObjLOD__GXTexObj {
-    u32 texture_filter;
-    u32 texture_lod;
-    u32 texture_size;
-    u32 texture_address;
-    u32 user_data;
-    u32 texture_format;
-    u32 tlut_name;
-    u16 texture_time_count;
-    u8 texture_tile_type;
-    u8 texture_flags;
-} fn_1_FD844_Sig_GXInitTexObjLOD_GXTexObj;
-
-typedef enum Sig_GXInitTexObjLOD__GXTexFilter {
-    Sig_GXInitTexObjLOD_GX_NEAR,
-    Sig_GXInitTexObjLOD_GX_LINEAR,
-    Sig_GXInitTexObjLOD_GX_NEAR_MIP_NEAR,
-    Sig_GXInitTexObjLOD_GX_LIN_MIP_NEAR,
-    Sig_GXInitTexObjLOD_GX_NEAR_MIP_LIN,
-    Sig_GXInitTexObjLOD_GX_LIN_MIP_LIN,
-} fn_1_FD844_Sig_GXInitTexObjLOD_GXTexFilter;
-
-typedef enum Sig_GXInitTexObjLOD__GXAnisotropy {
-    Sig_GXInitTexObjLOD_GX_ANISO_1,
-    Sig_GXInitTexObjLOD_GX_ANISO_2,
-    Sig_GXInitTexObjLOD_GX_ANISO_4,
-    Sig_GXInitTexObjLOD_GX_MAX_ANISOTROPY,
-} fn_1_FD844_Sig_GXInitTexObjLOD_GXAnisotropy;
 
 
 
@@ -1836,17 +1374,6 @@ void fn_1_FE004(void) {
 /* fzgx:end fn_1_FE004 */
 
 /* fzgx:begin fn_1_FE014 */
-typedef signed short s16;
-
-
-typedef unsigned char u8;
-
-
-
-
-typedef float f32;
-
-
 typedef struct {
 u8 pad_0[0x4];
 u8 unk_4;

@@ -168,6 +168,8 @@ typedef struct {
 } HudSource;
 
 /* _prologue */
+#ifndef FZGX_TYPEDEF_CpuBlock
+#define FZGX_TYPEDEF_CpuBlock
 typedef struct {
     u32 flags;
     f32 steer;
@@ -189,7 +191,8 @@ typedef struct {
     u8 timer;
     u8 blink;
     u8 lane;
-    u8 pad_32[2];
+    u8 pad_32;
+    u8 unk_33;
     u8 unk_34;
     u8 spin_timer;
     u8 zone_type;
@@ -202,8 +205,11 @@ typedef struct {
     u8 pad_40[4];
     f32 last_pos;
 } CpuBlock;
+#endif
 
 /* _prologue */
+#ifndef FZGX_TYPEDEF_Machine
+#define FZGX_TYPEDEF_Machine
 typedef struct {
     u32 flags;
     s16 id;
@@ -225,8 +231,11 @@ typedef struct {
     CpuBlock *ai;
     u8 pad_488[0x620 - 0x488];
 } Machine;
+#endif
 
 /* _prologue */
+#ifndef FZGX_TYPEDEF_Progress
+#define FZGX_TYPEDEF_Progress
 typedef struct {
     u8 pad_0[0x7C];
     u32 unk_7C;
@@ -246,6 +255,7 @@ typedef struct {
     u8 pad_116[2];
     s32 unk_118;
 } Progress;
+#endif
 
 /* _prologue */
 typedef struct fn_1_C771C_EnemyCtrl {
@@ -627,19 +637,25 @@ typedef struct {
 } GXColor;
 
 /* _prologue */
+#ifndef FZGX_TYPEDEF_LoadEntry
+#define FZGX_TYPEDEF_LoadEntry
 typedef struct {
     u32 flags;
     s32 unk_4;
     u32 unk_8;
     u32 unk_C;
 } LoadEntry;
+#endif
 
 /* _prologue */
+#ifndef FZGX_TYPEDEF_LoadResult
+#define FZGX_TYPEDEF_LoadResult
 typedef struct {
     u32 unk_0;
     u8 pad_4[0x48];
     LoadEntry entry;
 } LoadResult;
+#endif
 
 /* fn_1_C489C */
 struct fn_1_C489C_p_lbl_1_rodata_5168_40_E12 {
@@ -664,6 +680,8 @@ typedef struct {
 } CpuSlot;
 
 /* fn_1_C4ABC */
+#ifndef FZGX_TYPEDEF_CpuZone
+#define FZGX_TYPEDEF_CpuZone
 typedef struct {
     f32 start;
     f32 end;
@@ -673,8 +691,11 @@ typedef struct {
     u8 group;
     u8 pad_12[2];
 } CpuZone;
+#endif
 
 /* fn_1_C4ABC */
+#ifndef FZGX_TYPEDEF_CpuPairs
+#define FZGX_TYPEDEF_CpuPairs
 typedef struct {
     u32 unk_0[30];
     u32 unk_78[30];
@@ -683,8 +704,11 @@ typedef struct {
     u8 unk_1E0[30];
     u8 unk_1FE[30];
 } CpuPairs;
+#endif
 
 /* fn_1_C4ABC */
+#ifndef FZGX_TYPEDEF_CpuLevel
+#define FZGX_TYPEDEF_CpuLevel
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -699,6 +723,7 @@ typedef struct {
     f32 unk_1C;
     f32 unk_20;
 } CpuLevel;
+#endif
 
 /* fn_1_C4ABC */
 typedef struct {
@@ -1139,9 +1164,9 @@ extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
 extern int fn_1_45730(void *arg0, LoadResult *result);
 extern void fn_1_45850(void *);
-extern void fn_1_458A0(void *, void *, void *, u32);
+extern void fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u32 fn_1_45B2C(void *);
-extern s32 fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern s32 fn_1_485A8(s32 index);
@@ -1199,7 +1224,7 @@ extern u8 fn_1_86810(int index);
 extern void *fn_1_868C0(s8 index);
 extern u8 fn_1_86A10(u32 arg0);
 extern f32 fn_1_8CA70(u32 a, s32 b);
-extern f32 fn_1_8CAF4(u32 a, s32 b);
+extern f32 fn_1_8CAF4(s32 a, s32 b);
 extern u16 fn_1_A5DB0(void);
 extern void fn_1_A9868(void);
 extern void fn_1_A9B70(s16 x, s16 y, s16 w, s16 h, GXColor color);
@@ -1237,7 +1262,7 @@ extern f32 lbl_8006D188(s32);
 extern f32 lbl_8006D21C(u32);
 extern s16 lbl_8006D24C(f32 x, f32 y);
 extern void lbl_8006DC6C(f32 (*mtx)[4]);
-extern void *lbl_801A6410;
+extern int lbl_801A6410;            /* __OSCurrHeap */
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
 extern int sprintf(char *s, const char *format, ...);
@@ -1643,57 +1668,8 @@ __declspec(section ".fzgxpool") static void fzgx_bss_prime(void) {
 
 /* fzgx:begin fn_1_C39FC noprologue */
 #include "types.h"
-#include "game/pad.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/memcard.h"
-extern void* lbl_801A6410;
-extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
-extern void fn_1_AB45C(void);
-extern void CARDMountAsync(u8, u32, void (*)(void), s32);
-extern int CARDGetSerialNo(u8 value, void *data);
-extern void CARDCheckAsync(u8 byte_val, int value);
-extern void CARDFormatAsync(u8 byte, int value);
-extern const f32 lbl_1_rodata_4CA8;
-extern const f64 lbl_1_rodata_4CB0;
-extern const f32 lbl_1_rodata_4CAC;
-extern void strcpy(void *dst, void *src);
-extern void strcat(void *dst, void *src);
-extern void CARDDeleteAsync(u8 byte, void *data, int arg);
-extern s32 CARDFreeBlocks(u8 byte_val, void *arg1, void *arg2);
-extern s32 CARDOpen(u8 byte_val, void *arg1, void *arg2);
-extern void CARDFastDeleteAsync(u8 byte_val, void *arg, s32 zero);
-extern void CARDCreateAsync(u8 byte_val, void *arg1, void *arg2, void *arg3, u32 arg4);
-extern void CARDSetStatusAsync(u8 id, void *arg, void *data, int zero);
-extern void CARDRenameAsync(u8 id, void *data1, void *data2, int zero);
-extern void CARDReadAsync(void *arg0, void *arg1, void *arg2, int arg3, int arg4);
-extern const f64 lbl_1_rodata_4CC8;
-extern void fn_80030754(u8 value, void *data, int size, int mode);
-extern u8 lbl_1_bss_71810[161];
-extern u8 lbl_1_bss_718B8;
-extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
-extern int fn_8002A744(void);
-extern void fn_8002A74C(u16 value);
-extern int fn_8002DFE0(int arg0, u32 arg1, int arg2);
-extern int CARDCheck(int arg0);
-extern void fn_1_B9C38(s32 index);
-extern void fn_1_1596DC(u32);
-extern void fn_1_484CC(u32);
-extern void fn_80008BEC(void *dst, s32 value, s32 size);
-extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
-extern void fn_1_F755C(u8 value);
-extern void fn_1_A6840(u8 value);
-extern void OSPanic(void *arg0, u32 arg1, ...);
-extern void fn_1_F79C8(void);
-extern void *lbl_801A6410;
-extern void strncpy(void *arg0, void *arg1, int arg2);
-extern u32 lbl_1_bss_77310[28];
-extern uptr lbl_1_bss_7730C;
-extern u8 lbl_1_bss_772C8[66];
-extern uptr fn_1_4630(void *heap, u32 size, void *file, s32 line);
-extern s32 fn_8002FC14(s32 chan, void *fileName);
-extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
-extern const f64 lbl_1_rodata_4CB8;
-extern void fn_1_C36EC(void);
+
+extern u32 lbl_1_data_3D230;
 
 u32 fn_1_C39FC(void) {
     return lbl_1_data_3D230;
@@ -1702,10 +1678,127 @@ u32 fn_1_C39FC(void) {
 
 /* fzgx:begin fn_1_C3A0C noprologue */
 #include "types.h"
-#include "game/main_rel/live_camera_types.h"
-#include "rel/main_rel/memcard.h"
+#include "rel/main_rel/globals.h"
 
-typedef struct EnemyFile EnemyFile;
+#ifndef FZGX_TYPEDEF_LoadEntry
+#define FZGX_TYPEDEF_LoadEntry
+typedef struct {
+    u32 flags;
+    s32 unk_4;
+    u32 unk_8;
+    u32 unk_C;
+} LoadEntry;
+#endif
+#ifndef FZGX_TYPEDEF_LoadResult
+#define FZGX_TYPEDEF_LoadResult
+typedef struct {
+    u32 unk_0;
+    u8 pad_4[0x48];
+    LoadEntry entry;
+} LoadResult;
+#endif
+#ifndef FZGX_TYPEDEF_CpuZone
+#define FZGX_TYPEDEF_CpuZone
+typedef struct {
+    f32 start;
+    f32 end;
+    f32 left;
+    f32 right;
+    u8 type;
+    u8 group;
+    u8 pad_12[2];
+} CpuZone;
+#endif
+#ifndef FZGX_TYPEDEF_CpuBlock
+#define FZGX_TYPEDEF_CpuBlock
+typedef struct {
+    u32 flags;
+    f32 steer;
+    f32 unk_8;
+    f32 throttle;
+    f32 unk_10;
+    f32 unk_14;
+    f32 target;
+    f32 lateral;
+    f32 prev_lateral;
+    f32 unk_24;
+    u8 state;
+    u8 next_state;
+    u8 rival;
+    u8 zone;
+    u8 state_timer;
+    u8 unk_2D;
+    u8 unk_2E;
+    u8 timer;
+    u8 blink;
+    u8 lane;
+    u8 pad_32;
+    u8 unk_33;
+    u8 unk_34;
+    u8 spin_timer;
+    u8 zone_type;
+    u8 start_delay;
+    u8 param;
+    u8 cooldown;
+    u8 unk_3A;
+    u8 pad_3B;
+    u32 unk_3C;
+    u8 pad_40[4];
+    f32 last_pos;
+} CpuBlock;
+#endif
+#ifndef FZGX_TYPEDEF_Machine
+#define FZGX_TYPEDEF_Machine
+typedef struct {
+    u32 flags;
+    s16 id;
+    u8 pad_6[0x16];
+    f32 unk_1C;
+    u8 pad_20[0x5C];
+    f32 pos[3];
+    u8 pad_88[0x64];
+    f32 mtx[3][4];
+    u8 pad_11C[0x60];
+    f32 unk_17C;
+    u8 pad_180[4];
+    f32 speed;
+    u8 pad_188[2];
+    u8 unk_18A;
+    u8 pad_18B[0x31];
+    f32 unk_1BC[3];
+    u8 pad_1C8[0x2BC];
+    CpuBlock *ai;
+    u8 pad_488[0x620 - 0x488];
+} Machine;
+#endif
+#ifndef FZGX_TYPEDEF_CpuPairs
+#define FZGX_TYPEDEF_CpuPairs
+typedef struct {
+    u32 unk_0[30];
+    u32 unk_78[30];
+    u32 unk_F0[30];
+    u32 unk_168[30];
+    u8 unk_1E0[30];
+    u8 unk_1FE[30];
+} CpuPairs;
+#endif
+#ifndef FZGX_TYPEDEF_CpuLevel
+#define FZGX_TYPEDEF_CpuLevel
+typedef struct {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2;
+    u8 unk_3;
+    f32 unk_4;
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+} CpuLevel;
+#endif
 
 struct Sig_fn_1_207DC_A {
     u8 pad_0[0x30]; f32 unk_30; f32 unk_34; u8 pad_38[4]; f32 unk_3C;
@@ -1730,13 +1823,6 @@ typedef struct {
     u8 pad_12[2];
 } LineEntry;
 
-typedef struct {
-    u8 level;
-    u8 course;
-    u8 unk_2;
-    u8 unk_3;
-    f32 rates[8];
-} EnemyParams;
 
 typedef struct {
     EnemyLine *lines;      /* 0x00 */
@@ -1747,7 +1833,7 @@ typedef struct {
     f32 (*points)[3];      /* 0x10: [4][512] */
     u32 unk_14;
     u32 unk_18;
-    EnemyParams params;    /* 0x1C */
+    CpuLevel params;       /* 0x1C */
     f32 unk_40;
     LineEntry *entries;    /* 0x44 */
 } EnemyCtrl;
@@ -1760,7 +1846,7 @@ typedef struct {
 } EnemyTrack;
 
 #pragma pool_data on
-const u8 lbl_1_rodata_5168[0xD2][8] = {
+const u8 fn_1_C3A0C__lbl_1_rodata_5168[0xD2][8] = {
     0x62, 0x55, 0x2d, 0x46, 0x64, 0x64, 0x0a, 0x00, 0x64, 0x5a, 0x32, 0x50, 0x6e, 0x6e, 0x14, 0x05,
     0x66, 0x5e, 0x3c, 0x5a, 0x7d, 0x7d, 0x23, 0x14, 0x67, 0x60, 0x46, 0x64, 0x87, 0x87, 0x37, 0x1e,
     0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x66, 0x5f, 0x32, 0x50, 0x82, 0x82, 0x1e, 0x0a,
@@ -1904,21 +1990,21 @@ extern u8 lbl_1_rodata_570C__fzgx_offset_0[];
 extern u8 lbl_1_rodata_5724__fzgx_offset_0[];
 extern u8 lbl_1_rodata_5754__fzgx_offset_0[];
 extern u8 lbl_1_rodata_579C__fzgx_offset_0[];
-static union { u32 w[2]; u8 v[8]; } fzgx_pool_init_lbl_1_data_3D17C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { uptr w[2]; u8 v[8]; } fzgx_pool_init_lbl_1_data_3D17C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4C415000, (uptr)lbl_1_data_3D138__fzgx_offset_0
 }};
-static union { u32 w[7]; u8 v[0x1C]; } fzgx_pool_init_fn_1_C3A0C_data_gap = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { uptr w[7]; u8 v[0x1C]; } fzgx_pool_init_fn_1_C3A0C_data_gap = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     (uptr)lbl_1_data_3D144__fzgx_offset_0, (uptr)lbl_1_data_3D14C__fzgx_offset_0, (uptr)lbl_1_data_3D158__fzgx_offset_0, (uptr)lbl_1_data_3D160__fzgx_offset_0, (uptr)lbl_1_data_3D16C__fzgx_offset_0, (uptr)lbl_1_data_3D174__fzgx_offset_0, (uptr)lbl_1_data_3D17C__fzgx_offset_0
 }};
-static union { u32 w[36]; u32 v[36]; } fzgx_pool_init_fn_1_C3A0C_data_table = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { uptr w[36]; uptr v[36]; } fzgx_pool_init_fn_1_C3A0C_data_table = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x0, 0x0, 0x0, (uptr)lbl_1_rodata_5394__fzgx_offset_0, 0x0, (uptr)lbl_1_rodata_53CC__fzgx_offset_0, 0x0, (uptr)lbl_1_rodata_540C__fzgx_offset_0,
     (uptr)lbl_1_rodata_5424__fzgx_offset_0, (uptr)lbl_1_rodata_543C__fzgx_offset_0, (uptr)lbl_1_rodata_5474__fzgx_offset_0, 0x0, 0x0, (uptr)lbl_1_rodata_5494__fzgx_offset_0, (uptr)lbl_1_rodata_54CC__fzgx_offset_0, (uptr)lbl_1_rodata_54F4__fzgx_offset_0,
     (uptr)lbl_1_rodata_550C__fzgx_offset_0, (uptr)lbl_1_rodata_551C__fzgx_offset_0, 0x0, 0x0, 0x0, (uptr)lbl_1_rodata_552C__fzgx_offset_0, 0x0, 0x0,
     (uptr)lbl_1_rodata_556C__fzgx_offset_0, (uptr)lbl_1_rodata_55A4__fzgx_offset_0, (uptr)lbl_1_rodata_5624__fzgx_offset_0, (uptr)lbl_1_rodata_5634__fzgx_offset_0, (uptr)lbl_1_rodata_5684__fzgx_offset_0, (uptr)lbl_1_rodata_56DC__fzgx_offset_0, 0x0, 0x0,
     (uptr)lbl_1_rodata_570C__fzgx_offset_0, (uptr)lbl_1_rodata_5724__fzgx_offset_0, (uptr)lbl_1_rodata_5754__fzgx_offset_0, (uptr)lbl_1_rodata_579C__fzgx_offset_0
 }};
-u32 lbl_1_data_3D230 = 1;
-u8 lbl_1_data_3D234[0x10] = "enemy_ctrl.c";
+u32 fn_1_C3A0C__fzgx_obj_lbl_1_data_3D230 = 1;
+u8 fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234[0x10] = "enemy_ctrl.c";
 static union { u32 w[4]; u8 v[0x10]; } fzgx_pool_init_lbl_1_data_3D244 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x6C696E65, 0x25303264, 0x2E62696E, 0x0
 }};
@@ -1938,29 +2024,32 @@ static union { u32 w[1]; u8 v[4]; } fzgx_pool_init_lbl_1_data_3D268 = {{  /* fzg
 /* retail keeps the line table pointer and its count as two objects (dtk merges them into lbl_1_bss_7AC48) */
 EnemyLine *fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48;
 u16 fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C;
-void *lbl_1_bss_7AC50;
+CpuPairs *lbl_1_bss_7AC50;
 s8 *lbl_1_bss_7AC54;
 f32 (*lbl_1_bss_7AC58)[3];
 u32 lbl_1_bss_7AC5C;
-u32 lbl_1_bss_7AC60;
-EnemyParams lbl_1_bss_7AC64;
+f32 *lbl_1_bss_7AC60;
+CpuLevel lbl_1_bss_7AC64;
 f32 lbl_1_bss_7AC88;
-LineEntry *lbl_1_bss_7AC8C;
-extern u32 lbl_801A6410;
-extern EnemyFile *fopen(const char *, const char *);
-extern int fclose(EnemyFile *);
-extern int fflush(EnemyFile *);
+CpuZone *lbl_1_bss_7AC8C;
+extern int lbl_801A6410;            /* __OSCurrHeap */
+extern struct FILE *fopen(const char *, const char *);
+extern int fclose(struct FILE *);
+extern int fflush(struct FILE *);
 extern int fn_8007F48C(void *, int, int, int);
 extern int sprintf(char *, const char *, ...);
-extern s32 fn_1_45D0(u32, u32, const char *, u32);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern uptr fn_1_14DC4(void);
 extern u32 fn_1_17920(u32, void *, f32);
-extern u32 fn_1_214C4(void *, u32, f32);
+extern u32 fn_1_214C4(f32 *out, f32 pos, u32 state);
+extern int fn_1_45730(void *arg0, LoadResult *result);
+extern void fn_1_45850(void *);
+extern void fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u8 *fn_1_14F04(void);
 extern u8 fn_1_3F1F8(void);
 extern void fn_1_207DC(struct Sig_fn_1_207DC_A *, void *, f32);
 extern void fn_80006E10(u32);
-extern void fn_1_C40A0(u32);
+extern void fn_1_C40A0(Machine *racer);
 
 #pragma section code_type ".fzgxpool"
 /* Primes the TU literal pool and the BSS object order in retail order. */
@@ -1979,21 +2068,21 @@ void fzgx_pool_fn_1_C3A0C(f64 *d, u32 u, s32 s) {
     lbl_1_bss_7AC58 = 0;
     lbl_1_bss_7AC5C = 0;
     lbl_1_bss_7AC60 = 0;
-    lbl_1_bss_7AC64.level = 0;
+    lbl_1_bss_7AC64.unk_0 = 0;
     lbl_1_bss_7AC88 = *(f32 *)d;
     lbl_1_bss_7AC8C = 0;
 }
 #pragma section code_type ".text"
 
-static inline void SetRates(EnemyParams *p, u32 level) {
-    p->rates[0] = 0.01 * lbl_1_rodata_5168[level][0];
-    p->rates[1] = 0.01 * lbl_1_rodata_5168[level][1];
-    p->rates[2] = 0.01 * lbl_1_rodata_5168[level][2];
-    p->rates[3] = 0.01 * lbl_1_rodata_5168[level][3];
-    p->rates[4] = 0.01 * lbl_1_rodata_5168[level][4];
-    p->rates[5] = 0.01 * lbl_1_rodata_5168[level][5];
-    p->rates[6] = 0.01 * lbl_1_rodata_5168[level][6];
-    p->rates[7] = 0.01 * lbl_1_rodata_5168[level][7];
+static inline void SetRates(CpuLevel *p, u32 level) {
+    p->unk_4 = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][0];
+    p->unk_8 = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][1];
+    p->unk_C = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][2];
+    p->unk_10 = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][3];
+    p->unk_14 = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][4];
+    p->unk_18 = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][5];
+    p->unk_1C = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][6];
+    p->unk_20 = 0.01 * fn_1_C3A0C__lbl_1_rodata_5168[level][7];
 }
 
 static inline void *CourseData(u8 course) {
@@ -2003,11 +2092,11 @@ static inline void *CourseData(u8 course) {
     return 0;
 }
 
-static inline void SetFlags(EnemyParams *p, void *v) {
-    lbl_1_bss_7AC60 = (uptr)v;
+static inline void SetFlags(CpuLevel *p, void *v) {
+    lbl_1_bss_7AC60 = (f32 *)v;
     p->unk_2 = 0;
     p->unk_3 = 0;
-    switch (p->course) {
+    switch (p->unk_1) {
     case 33:
         p->unk_2 = 1;
     case 25:
@@ -2017,9 +2106,9 @@ static inline void SetFlags(EnemyParams *p, void *v) {
     }
 }
 
-static inline void SetCourse(EnemyParams *p, u32 course) {
+static inline void SetCourse(CpuLevel *p, u32 course) {
     void *v;
-    p->course = course;
+    p->unk_1 = course;
     v = CourseData(course);
     SetFlags(&lbl_1_bss_7AC64, v);
 }
@@ -2052,7 +2141,7 @@ static inline void GenerateLines(s32 index) {
     EnemyTrack *t;
     f32 tmp2;
     k = index;
-    for (e = lbl_1_bss_7AC8C; e->unk_4 > -1.0; index++, e++) {
+    for (e = (LineEntry *)lbl_1_bss_7AC8C; e->unk_4 > -1.0; index++, e++) {
         if (e->unk_10 == 1) {
             continue;
         }
@@ -2063,7 +2152,7 @@ static inline void GenerateLines(s32 index) {
         }
         dest = ((EnemyLine *)((u8 *)fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48 + k))->pos;
         sublane = e->lane;
-        fn_1_17920(fn_1_214C4(&tmp2, 0, e->unk_0), 0, tmp2);
+        fn_1_17920(fn_1_214C4(&tmp2, e->unk_0, 0), 0, tmp2);
         t = (EnemyTrack *)fn_1_14F04();
         if (sublane == 0 && t->laneCount > 1) {
             sublane = 1;
@@ -2075,11 +2164,11 @@ static inline void GenerateLines(s32 index) {
     }
 }
 
-void fn_1_C3A0C(u32 arg0, f32 arg1) {
+void fn_1_C3A0C(Machine *arg0, f32 arg1) {
     EnemyTrack *track;
     s32 loaded;
     u32 sublane;
-    EnemyFile *fp;
+    struct FILE *fp;
     s32 i;
     s32 j;
     u32 prev;
@@ -2091,15 +2180,15 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
     f32 mid;
     s32 index;
     EnemyTrack *t;
-    Sig_fn_1_45730_LoadResult res;
+    LoadResult res;
     char name[32];
     f32 tmp;
     f32 tmp2;
 
     loaded = 0;
-    lbl_1_bss_7AC50 = (void *)fn_1_45D0(lbl_801A6410, 540, (char *)lbl_1_data_3D234, 0x297);
-    lbl_1_bss_7AC54 = (s8 *)fn_1_45D0(lbl_801A6410, 0x800, (char *)lbl_1_data_3D234, 0x298);
-    lbl_1_bss_7AC58 = (f32 (*)[3])fn_1_45D0(lbl_801A6410, 0x6000, (char *)lbl_1_data_3D234, 0x299);
+    lbl_1_bss_7AC50 = (CpuPairs *)fn_1_45D0(lbl_801A6410, 540, (char *)fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234, 0x297);
+    lbl_1_bss_7AC54 = (s8 *)fn_1_45D0(lbl_801A6410, 0x800, (char *)fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234, 0x298);
+    lbl_1_bss_7AC58 = (f32 (*)[3])fn_1_45D0(lbl_801A6410, 0x6000, (char *)fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234, 0x299);
     sprintf(name, (char *)fzgx_pool_init_lbl_1_data_3D244.v, fn_1_3F1F8());
     fp = fopen(name, (char *)fzgx_pool_init_lbl_1_data_3D254.v);
     if (fp != NULL) {
@@ -2130,7 +2219,7 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
     track = (EnemyTrack *)fn_1_14F04();
     prev = 0;
     for (i = 0; i < 512; i++) {
-        prev = fn_1_214C4(&tmp, prev, i * lbl_1_bss_7AC88);
+        prev = fn_1_214C4(&tmp, i * lbl_1_bss_7AC88, prev);
         fn_1_17920(prev, 0, tmp);
         for (j = 0; j < 4; j++) {
             if (track->laneCount == 1) {
@@ -2146,31 +2235,31 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
         }
     }
 
-    lbl_1_bss_7AC8C = (LineEntry *)fn_1_14DC4();
+    lbl_1_bss_7AC8C = (CpuZone *)fn_1_14DC4();
     {
     s32 mode = lbl_1_bss_960;
     if (mode == 9) {
         if (lbl_1_bss_8B3A0.unk_8 < 5 || lbl_1_bss_8B3A0.unk_8 > 7) {
             lbl_1_bss_8B3A0.unk_8 = 5;
         }
-        lbl_1_bss_7AC64.level = lbl_1_bss_8B3A0.unk_8;
+        lbl_1_bss_7AC64.unk_0 = lbl_1_bss_8B3A0.unk_8;
     } else {
         if (lbl_1_bss_8B3A0.unk_8 < 0 || lbl_1_bss_8B3A0.unk_8 > 3) {
             lbl_1_bss_8B3A0.unk_8 = 1;
         }
-        lbl_1_bss_7AC64.level = lbl_1_bss_8B3A0.unk_8;
+        lbl_1_bss_7AC64.unk_0 = lbl_1_bss_8B3A0.unk_8;
         if (mode == 10) {
-            lbl_1_bss_7AC64.level = 2;
+            lbl_1_bss_7AC64.unk_0 = 2;
         }
     }
     }
-    SetRates(&lbl_1_bss_7AC64, lbl_1_bss_7AC64.level);
+    SetRates(&lbl_1_bss_7AC64, lbl_1_bss_7AC64.unk_0);
     SetCourse(&lbl_1_bss_7AC64, fn_1_3F1F8());
 
     count = 0;
     {
         LineEntry *scan;
-        for (scan = lbl_1_bss_7AC8C; scan->unk_4 > -1.0; scan++) {
+        for (scan = (LineEntry *)lbl_1_bss_7AC8C; scan->unk_4 > -1.0; scan++) {
             if (scan->unk_10 != 1) {
                 count++;
             }
@@ -2179,7 +2268,7 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
     fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C = count;
     if (count != 0) {
         EnemyLine *newLines = (EnemyLine *)fn_1_45D0(lbl_801A6410, count * sizeof(EnemyLine),
-                                                   (char *)lbl_1_data_3D234, 0x369);
+                                                   (char *)fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234, 0x369);
         fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48 = newLines;
         GenerateLines(0);
     }
@@ -2190,106 +2279,9 @@ void fn_1_C3A0C(u32 arg0, f32 arg1) {
 
 /* fzgx:begin fn_1_C40A0 noprologue */
 #include "types.h"
-#include "game/pad.h"
 #include "rel/main_rel/globals.h"
-#include "rel/main_rel/memcard.h"
-extern void* lbl_801A6410;
-extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
-extern void fn_1_AB45C(void);
-extern void CARDMountAsync(u8, u32, void (*)(void), s32);
-extern int CARDGetSerialNo(u8 value, void *data);
-extern void CARDCheckAsync(u8 byte_val, int value);
-extern void CARDFormatAsync(u8 byte, int value);
-extern const f32 lbl_1_rodata_4CA8;
-extern const f64 lbl_1_rodata_4CB0;
-extern const f32 lbl_1_rodata_4CAC;
-extern void strcpy(void *dst, void *src);
-extern void strcat(void *dst, void *src);
-extern void CARDDeleteAsync(u8 byte, void *data, int arg);
-extern s32 CARDFreeBlocks(u8 byte_val, void *arg1, void *arg2);
-extern s32 CARDOpen(u8 byte_val, void *arg1, void *arg2);
-extern void CARDFastDeleteAsync(u8 byte_val, void *arg, s32 zero);
-extern void CARDCreateAsync(u8 byte_val, void *arg1, void *arg2, void *arg3, u32 arg4);
-extern void CARDSetStatusAsync(u8 id, void *arg, void *data, int zero);
-extern void CARDRenameAsync(u8 id, void *data1, void *data2, int zero);
-extern void CARDReadAsync(void *arg0, void *arg1, void *arg2, int arg3, int arg4);
-extern const f64 lbl_1_rodata_4CC8;
-extern void fn_80030754(u8 value, void *data, int size, int mode);
-extern u8 lbl_1_bss_71810[161];
-extern u8 lbl_1_bss_718B8;
-extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
-extern int fn_8002A744(void);
-extern void fn_8002A74C(u16 value);
-extern int fn_8002DFE0(int arg0, u32 arg1, int arg2);
-extern int CARDCheck(int arg0);
-extern void fn_1_B9C38(s32 index);
-extern void fn_1_1596DC(u32);
-extern void fn_1_484CC(u32);
-extern void fn_80008BEC(void *dst, s32 value, s32 size);
-extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
-extern void fn_1_F755C(u8 value);
-extern void fn_1_A6840(u8 value);
-extern void OSPanic(void *arg0, u32 arg1, ...);
-extern void fn_1_F79C8(void);
-extern void *lbl_801A6410;
-extern void strncpy(void *arg0, void *arg1, int arg2);
-extern u32 lbl_1_bss_77310[28];
-extern uptr lbl_1_bss_7730C;
-extern u8 lbl_1_bss_772C8[66];
-extern uptr fn_1_4630(void *heap, u32 size, void *file, s32 line);
-extern s32 fn_8002FC14(s32 chan, void *fileName);
-extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
-extern const f64 lbl_1_rodata_4CB8;
-extern void fn_1_C36EC(void);
 
-extern void* lbl_801A6410;
-extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
-extern void fn_1_AB45C(void);
-extern void CARDMountAsync(u8, u32, void (*)(void), s32);
-extern int CARDGetSerialNo(u8 value, void *data);
-extern void CARDCheckAsync(u8 byte_val, int value);
-extern void CARDFormatAsync(u8 byte, int value);
-extern const f32 lbl_1_rodata_4CA8;
-extern const f64 lbl_1_rodata_4CB0;
-extern const f32 lbl_1_rodata_4CAC;
-extern void strcpy(void *dst, void *src);
-extern void strcat(void *dst, void *src);
-extern void CARDDeleteAsync(u8 byte, void *data, int arg);
-extern s32 CARDFreeBlocks(u8 byte_val, void *arg1, void *arg2);
-extern s32 CARDOpen(u8 byte_val, void *arg1, void *arg2);
-extern void CARDFastDeleteAsync(u8 byte_val, void *arg, s32 zero);
-extern void CARDCreateAsync(u8 byte_val, void *arg1, void *arg2, void *arg3, u32 arg4);
-extern void CARDSetStatusAsync(u8 id, void *arg, void *data, int zero);
-extern void CARDRenameAsync(u8 id, void *data1, void *data2, int zero);
-extern void CARDReadAsync(void *arg0, void *arg1, void *arg2, int arg3, int arg4);
-extern const f64 lbl_1_rodata_4CC8;
-extern void fn_80030754(u8 value, void *data, int size, int mode);
-extern u8 lbl_1_bss_71810[161];
-extern u8 lbl_1_bss_718B8;
-extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
-extern int fn_8002A744(void);
-extern void fn_8002A74C(u16 value);
-extern int fn_8002DFE0(int arg0, u32 arg1, int arg2);
-extern int CARDCheck(int arg0);
-extern void fn_1_B9C38(s32 index);
-extern void fn_1_1596DC(u32);
-extern void fn_1_484CC(u32);
-extern void fn_80008BEC(void *dst, s32 value, s32 size);
-extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
-extern void fn_1_F755C(u8 value);
-extern void fn_1_A6840(u8 value);
-extern void OSPanic(void *arg0, u32 arg1, ...);
-extern void fn_1_F79C8(void);
-extern void *lbl_801A6410;
-extern void strncpy(void *arg0, void *arg1, int arg2);
-extern u32 lbl_1_bss_77310[28];
-extern uptr lbl_1_bss_7730C;
-extern u8 lbl_1_bss_772C8[66];
-extern uptr fn_1_4630(void *heap, u32 size, void *file, s32 line);
-extern s32 fn_8002FC14(s32 chan, void *fileName);
-extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
-extern const f64 lbl_1_rodata_4CB8;
-extern void fn_1_C36EC(void);
+extern u32 lbl_1_data_3D230;
 
 /* memcard.c's .rodata (retail lbl_1_rodata_5168 onwards) is addressed from one
  * section base, so its tables are defined here in retail order. */
@@ -2431,61 +2423,127 @@ __declspec(section ".fzgxpool") void fzgx_pool_primer_2(f64 *out)
 __declspec(section ".fzgxpool") f64 fzgx_pool_primer_3(s32 x) { return (f64)x; }
 __declspec(section ".fzgxpool") u32 fzgx_pool_primer_4(s32 i) { return fn_1_C40A0__fzgx_pool_lbl_1_rodata_5394_tail[i]; }
 
+#ifndef FZGX_TYPEDEF_CpuLevel
+#define FZGX_TYPEDEF_CpuLevel
 typedef struct {
     u8 unk_0;
     u8 unk_1;
-    u8 pad_2[2];
+    u8 unk_2;
+    u8 unk_3;
     f32 unk_4;
     f32 unk_8;
     f32 unk_C;
-    u8 pad_10[0xC];
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
     f32 unk_1C;
-    u8 pad_20[4];
-} Obj_1_bss_7AC64;
-
-extern Obj_1_bss_7AC64 lbl_1_bss_7AC64;
-
+    f32 unk_20;
+} CpuLevel;
+#endif
+#ifndef FZGX_TYPEDEF_CpuPairs
+#define FZGX_TYPEDEF_CpuPairs
 typedef struct {
-    u8 pad_0[0x31];
-    u8 unk_31;
-    u8 pad_32[6];
-    u8 unk_38;
-} RacerSub;
+    u32 unk_0[30];
+    u32 unk_78[30];
+    u32 unk_F0[30];
+    u32 unk_168[30];
+    u8 unk_1E0[30];
+    u8 unk_1FE[30];
+} CpuPairs;
+#endif
 
+extern CpuLevel lbl_1_bss_7AC64;
+extern CpuPairs *lbl_1_bss_7AC50;
+
+#ifndef FZGX_TYPEDEF_CpuBlock
+#define FZGX_TYPEDEF_CpuBlock
 typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x480];
-    RacerSub *unk_484;
+    u32 flags;
+    f32 steer;
+    f32 unk_8;
+    f32 throttle;
+    f32 unk_10;
+    f32 unk_14;
+    f32 target;
+    f32 lateral;
+    f32 prev_lateral;
+    f32 unk_24;
+    u8 state;
+    u8 next_state;
+    u8 rival;
+    u8 zone;
+    u8 state_timer;
+    u8 unk_2D;
+    u8 unk_2E;
+    u8 timer;
+    u8 blink;
+    u8 lane;
+    u8 pad_32;
+    u8 unk_33;
+    u8 unk_34;
+    u8 spin_timer;
+    u8 zone_type;
+    u8 start_delay;
+    u8 param;
+    u8 cooldown;
+    u8 unk_3A;
+    u8 pad_3B;
+    u32 unk_3C;
+    u8 pad_40[4];
+    f32 last_pos;
+} CpuBlock;
+#endif
+#ifndef FZGX_TYPEDEF_Machine
+#define FZGX_TYPEDEF_Machine
+typedef struct {
+    u32 flags;
+    s16 id;
+    u8 pad_6[0x16];
+    f32 unk_1C;
+    u8 pad_20[0x5C];
+    f32 pos[3];
+    u8 pad_88[0x64];
+    f32 mtx[3][4];
+    u8 pad_11C[0x60];
+    f32 unk_17C;
+    u8 pad_180[4];
+    f32 speed;
+    u8 pad_188[2];
+    u8 unk_18A;
+    u8 pad_18B[0x31];
+    f32 unk_1BC[3];
+    u8 pad_1C8[0x2BC];
+    CpuBlock *ai;
     u8 pad_488[0x620 - 0x488];
-} Racer;
+} Machine;
+#endif
 
 extern u32 fn_1_F47AC(void);
-extern u8 *lbl_1_bss_7AC50;
 extern u8 fn_1_86624(void);
 extern u32 fn_800793D4(u8 *, u32, u32);
 
-void fn_1_C40A0(Racer *racer)
+void fn_1_C40A0(Machine *racer)
 {
-    RacerSub *sub;
+    CpuBlock *sub;
     s32 offset;
     u32 i;
     u8 kind;
     s32 count;
 
     lbl_1_data_3D230 = fn_1_F47AC();
-    fn_800793D4(lbl_1_bss_7AC50, 0, 0x21C);
+    fn_800793D4((u8 *)lbl_1_bss_7AC50, 0, 0x21C);
     if (lbl_1_bss_960 == 9) {
         return;
     }
     count = (s8)fn_1_86624();
     offset = lbl_1_bss_7AC64.unk_1 % 4;
     for (i = 0; i < count; i++) {
-        if (racer->unk_0 & 0x04000000) {
-            sub = racer->unk_484;
-            if ((((u32 *)fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b)[sub->unk_38 * 3 + 2] >> 30) & 1) {
-                sub->unk_31 = *((const u8 *)fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b + sub->unk_38 * sizeof(MemcardRodataB));
+        if (racer->flags & 0x04000000) {
+            sub = racer->ai;
+            if ((((u32 *)fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b)[sub->param * 3 + 2] >> 30) & 1) {
+                sub->lane = *((const u8 *)fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b + sub->param * sizeof(MemcardRodataB));
             } else {
-                sub->unk_31 = (offset + *((const u8 *)fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b + sub->unk_38 * sizeof(MemcardRodataB))) & 3;
+                sub->lane = (offset + *((const u8 *)fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b + sub->param * sizeof(MemcardRodataB))) & 3;
             }
         }
         racer++;
@@ -2513,87 +2571,94 @@ void fn_1_C40A0(Racer *racer)
 
 /* fzgx:begin fn_1_C42F4 noprologue */
 #include "types.h"
-#include "game/pad.h"
 #include "rel/main_rel/globals.h"
-#include "rel/main_rel/memcard.h"
-extern void* lbl_801A6410;
-extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
-extern void fn_1_AB45C(void);
-extern void CARDMountAsync(u8, u32, void (*)(void), s32);
-extern int CARDGetSerialNo(u8 value, void *data);
-extern void CARDCheckAsync(u8 byte_val, int value);
-extern void CARDFormatAsync(u8 byte, int value);
-extern const f32 lbl_1_rodata_4CA8;
-extern const f64 lbl_1_rodata_4CB0;
-extern const f32 lbl_1_rodata_4CAC;
-extern void strcpy(void *dst, void *src);
-extern void strcat(void *dst, void *src);
-extern void CARDDeleteAsync(u8 byte, void *data, int arg);
-extern s32 CARDFreeBlocks(u8 byte_val, void *arg1, void *arg2);
-extern s32 CARDOpen(u8 byte_val, void *arg1, void *arg2);
-extern void CARDFastDeleteAsync(u8 byte_val, void *arg, s32 zero);
-extern void CARDCreateAsync(u8 byte_val, void *arg1, void *arg2, void *arg3, u32 arg4);
-extern void CARDSetStatusAsync(u8 id, void *arg, void *data, int zero);
-extern void CARDRenameAsync(u8 id, void *data1, void *data2, int zero);
-extern void CARDReadAsync(void *arg0, void *arg1, void *arg2, int arg3, int arg4);
-extern const f64 lbl_1_rodata_4CC8;
-extern void fn_80030754(u8 value, void *data, int size, int mode);
-extern u8 lbl_1_bss_71810[161];
-extern u8 lbl_1_bss_718B8;
-extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
-extern int fn_8002A744(void);
-extern void fn_8002A74C(u16 value);
-extern int fn_8002DFE0(int arg0, u32 arg1, int arg2);
-extern int CARDCheck(int arg0);
-extern void fn_1_B9C38(s32 index);
-extern void fn_1_1596DC(u32);
-extern void fn_1_484CC(u32);
-extern void fn_80008BEC(void *dst, s32 value, s32 size);
-extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
-extern void fn_1_F755C(u8 value);
-extern void fn_1_A6840(u8 value);
-extern void OSPanic(void *arg0, u32 arg1, ...);
-extern void fn_1_F79C8(void);
-extern void *lbl_801A6410;
-extern void strncpy(void *arg0, void *arg1, int arg2);
-extern u32 lbl_1_bss_77310[28];
-extern uptr lbl_1_bss_7730C;
-extern u8 lbl_1_bss_772C8[66];
-extern uptr fn_1_4630(void *heap, u32 size, void *file, s32 line);
-extern s32 fn_8002FC14(s32 chan, void *fileName);
-extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
-extern const f64 lbl_1_rodata_4CB8;
-extern void fn_1_C36EC(void);
 
-/* the CPU block of a machine (+0x484) */
+#ifndef FZGX_TYPEDEF_CpuBlock
+#define FZGX_TYPEDEF_CpuBlock
 typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x2A];
+    u32 flags;
+    f32 steer;
+    f32 unk_8;
+    f32 throttle;
+    f32 unk_10;
+    f32 unk_14;
+    f32 target;
+    f32 lateral;
+    f32 prev_lateral;
+    f32 unk_24;
+    u8 state;
+    u8 next_state;
+    u8 rival;
+    u8 zone;
+    u8 state_timer;
+    u8 unk_2D;
     u8 unk_2E;
-    u8 pad_2F[2];
-    u8 unk_31;
+    u8 timer;
+    u8 blink;
+    u8 lane;
     u8 pad_32;
     u8 unk_33;
     u8 unk_34;
-    u8 pad_35[5];
+    u8 spin_timer;
+    u8 zone_type;
+    u8 start_delay;
+    u8 param;
+    u8 cooldown;
     u8 unk_3A;
+    u8 pad_3B;
+    u32 unk_3C;
+    u8 pad_40[4];
+    f32 last_pos;
 } CpuBlock;
-
+#endif
+#ifndef FZGX_TYPEDEF_Machine
+#define FZGX_TYPEDEF_Machine
 typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x480];
-    CpuBlock *unk_484;
+    u32 flags;
+    s16 id;
+    u8 pad_6[0x16];
+    f32 unk_1C;
+    u8 pad_20[0x5C];
+    f32 pos[3];
+    u8 pad_88[0x64];
+    f32 mtx[3][4];
+    u8 pad_11C[0x60];
+    f32 unk_17C;
+    u8 pad_180[4];
+    f32 speed;
+    u8 pad_188[2];
+    u8 unk_18A;
+    u8 pad_18B[0x31];
+    f32 unk_1BC[3];
+    u8 pad_1C8[0x2BC];
+    CpuBlock *ai;
     u8 pad_488[0x620 - 0x488];
 } Machine;
-
-/* a machine's progress record (fn_1_8627C) */
+#endif
+#ifndef FZGX_TYPEDEF_Progress
+#define FZGX_TYPEDEF_Progress
 typedef struct {
-    u8 pad_0[0x88];
+    u8 pad_0[0x7C];
+    u32 unk_7C;
+    u8 pad_80[4];
+    f32 unk_84;
     s32 unk_88;
     s32 unk_8C;
+    u8 pad_90[0x68];
+    f32 unk_F8;
+    u8 pad_FC[4];
+    f32 unk_100;
+    u16 unk_104;
+    u8 pad_106[2];
+    f32 unk_108;
+    u8 pad_10C[9];
+    u8 unk_115;
+    u8 pad_116[2];
+    s32 unk_118;
 } Progress;
-
-/* the pre-pass's per-race table (.bss 0x7AC50 points to it) */
+#endif
+#ifndef FZGX_TYPEDEF_CpuPairs
+#define FZGX_TYPEDEF_CpuPairs
 typedef struct {
     u32 unk_0[30];
     u32 unk_78[30];
@@ -2602,12 +2667,24 @@ typedef struct {
     u8 unk_1E0[30];
     u8 unk_1FE[30];
 } CpuPairs;
-
+#endif
+#ifndef FZGX_TYPEDEF_CpuLevel
+#define FZGX_TYPEDEF_CpuLevel
 typedef struct {
     u8 unk_0;
     u8 unk_1;
-    u8 pad_2[0x22];
+    u8 unk_2;
+    u8 unk_3;
+    f32 unk_4;
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
 } CpuLevel;
+#endif
 
 /* the retail TU's .bss and .data objects this function uses, at their retail offsets, so MWCC
    addresses them off one section base */
@@ -2688,7 +2765,7 @@ const u32 fn_1_C42F4__fzgx_pool_lbl_1_rodata_5168[415] = {
 };
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_pool_primer(volatile f64 *d, volatile f32 *f) { /* retail literal-pool order */
+static void fn_1_C42F4_fzgx_pool_primer(volatile f64 *d, volatile f32 *f) { /* retail literal-pool order */
     *f = 0.0f;
     *d = 0.0;
     *f = 32767.0f;
@@ -2706,7 +2783,7 @@ static void fzgx_pool_primer(volatile f64 *d, volatile f32 *f) { /* retail liter
     *d = 10.0;
     *d = 5.0;
 }
-__declspec(section ".fzgxpool") static void fzgx_bss_prime(void) {
+__declspec(section ".fzgxpool") static void fn_1_C42F4_fzgx_bss_prime(void) {
     volatile u32 s;  /* fzgx-allow: S2 primer sink */
     s = fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC48[0];
     s = (uptr)fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50;
@@ -2736,10 +2813,10 @@ extern s32 fn_1_8DB94(void);
 extern void fn_80008BEC(void *dst, s32 value, s32 size);
 extern f64 __fabs(f64);
 extern int sprintf(char *, const char *, ...);
-extern void *fopen(const char *name, const char *mode);
-extern u32 fwrite(const void *data, u32 size, u32 count, void *file);
-extern int fflush(void *file);
-extern int fclose(void *file);
+extern struct FILE *fopen(const char *name, const char *mode);
+extern u32 fwrite(const void *data, u32 size, u32 count, struct FILE *file);
+extern int fflush(struct FILE *file);
+extern int fclose(struct FILE *file);
 
 void fn_1_C42F4(Machine *cars)
 {
@@ -2748,7 +2825,7 @@ void fn_1_C42F4(Machine *cars)
     u32 j;
     CpuBlock *cpu;
     Machine *car;
-    void *file;
+    struct FILE *file;
     s8 count;
     f32 gap;
     f32 side;
@@ -2789,17 +2866,17 @@ void fn_1_C42F4(Machine *cars)
     }
 
     for (i = 0; i < count; i++) {
-        if (!(cars[i].unk_0 & 0x04000000)) {
+        if (!(cars[i].flags & 0x04000000)) {
             continue;
         }
-        cpu = cars[i].unk_484;
-        if ((cpu->unk_0 >> 27) & 1) {
+        cpu = cars[i].ai;
+        if ((cpu->flags >> 27) & 1) {
             cpu->unk_2E--;
             if (cpu->unk_2E == 0 ||
                 (cpu->unk_2E < 120 &&
                  (fn_1_C42F4__fzgx_obj_lbl_1_data_3D230 = fn_1_C42F4__fzgx_obj_lbl_1_data_3D230 * 0x41C64E6D + 0x3039,
                   ((fn_1_C42F4__fzgx_obj_lbl_1_data_3D230 >> 16) & 0x7FFF) < 273))) {
-                cpu->unk_0 &= ~0x08000000;
+                cpu->flags &= ~0x08000000;
                 cpu->unk_2E = 0;
             }
         }
@@ -2809,31 +2886,31 @@ void fn_1_C42F4(Machine *cars)
         progress = fn_1_8627C(i);
         if (cpu->unk_34 != 0xFF) {
             fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50->unk_1FE[i] = 0;
-            cpu->unk_0 &= ~0x10000;
+            cpu->flags &= ~0x10000;
             if (cpu->unk_33 == 0xFF) {
-                cpu->unk_33 = cpu->unk_31;
+                cpu->unk_33 = cpu->lane;
             }
-            cpu->unk_31 = cpu->unk_34;
+            cpu->lane = cpu->unk_34;
             cpu->unk_34 = 0xFF;
-        } else if (progress->unk_88 > 1 && progress->unk_8C != cpu->unk_31 % (progress->unk_88 - 1) + 1) {
+        } else if (progress->unk_88 > 1 && progress->unk_8C != cpu->lane % (progress->unk_88 - 1) + 1) {
             car = fn_1_86254(i);
             fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50->unk_1FE[i]++;
-            cpu->unk_0 |= 0x10000;
-            if (fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50->unk_1FE[i] > 60 || (car->unk_0 & 0x2) || (car->unk_0 & 0x800000)) {
+            cpu->flags |= 0x10000;
+            if (fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50->unk_1FE[i] > 60 || (car->flags & 0x2) || (car->flags & 0x800000)) {
                 fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50->unk_1FE[i] = 0;
-                cpu->unk_0 &= ~0x10000;
+                cpu->flags &= ~0x10000;
                 if (cpu->unk_33 == 0xFF) {
-                    cpu->unk_33 = cpu->unk_31;
+                    cpu->unk_33 = cpu->lane;
                 } else if (cpu->unk_33 == progress->unk_8C - 1) {
                     cpu->unk_33 = 0xFF;
                 }
-                cpu->unk_31 = progress->unk_8C - 1;
+                cpu->lane = progress->unk_8C - 1;
             }
-        } else if (!((cpu->unk_0 >> 26) & 1)) {
+        } else if (!((cpu->flags >> 26) & 1)) {
             fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50->unk_1FE[i] = 0;
-            cpu->unk_0 &= ~0x10000;
+            cpu->flags &= ~0x10000;
             if (cpu->unk_33 != 0xFF && progress->unk_88 == 1) {
-                cpu->unk_31 = cpu->unk_33;
+                cpu->lane = cpu->unk_33;
                 cpu->unk_33 = 0xFF;
             }
         }

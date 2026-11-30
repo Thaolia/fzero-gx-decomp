@@ -23310,7 +23310,7 @@
     "extra_cflags": [],
     "tu": "rel/main_rel/bg_cas_c.c",
     "pool": {
-      "@45": "lbl_1_rodata_760C"
+      "@23": "lbl_1_rodata_760C"
     }
   },
   {
@@ -23385,10 +23385,10 @@
     "tu": "rel/main_rel/bg_cas_c.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_7600",
-      "@172": "lbl_1_rodata_765C",
+      "@150": "lbl_1_rodata_765C",
       "lbl_1_bss_850C0__fzgx_offset_6": "lbl_1_bss_850C0+0x6",
-      "@355": "lbl_1_rodata_7614",
-      "@356": "lbl_1_rodata_761C"
+      "@333": "lbl_1_rodata_7614",
+      "@334": "lbl_1_rodata_761C"
     }
   },
   {
@@ -65256,8 +65256,6 @@
     "pool": {
       "...rodata.0": "lbl_1_rodata_5168",
       "...data.0": "lbl_1_data_3D138",
-      "lbl_1_data_3D230": "lbl_1_data_3D230",
-      "lbl_1_data_3D234": "lbl_1_data_3D234",
       "...bss.0": "lbl_1_bss_7AC48",
       "lbl_1_bss_7AC50": "lbl_1_bss_7AC50",
       "lbl_1_bss_7AC54": "lbl_1_bss_7AC54",
@@ -65265,7 +65263,9 @@
       "lbl_1_bss_7AC88": "lbl_1_bss_7AC88",
       "fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48": "lbl_1_bss_7AC48",
       "fn_1_C3A0C__lbl_1_data_3D138": "lbl_1_data_3D138",
-      "fn_1_C3A0C__lbl_1_data_3D158": "lbl_1_data_3D158"
+      "fn_1_C3A0C__lbl_1_data_3D158": "lbl_1_data_3D158",
+      "fn_1_C3A0C__fzgx_obj_lbl_1_data_3D230": "lbl_1_data_3D230",
+      "fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234": "lbl_1_data_3D234"
     }
   },
   {
