@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/vi.h"
 
 typedef struct {
     u8 pad[0x34];
@@ -52,7 +53,6 @@ extern int __cntlzw(unsigned int value);
 extern u32 DVDInit(void);
 extern u32 OSGetProgressiveMode(void);
 extern u32 OSInit(void);
-extern u32 VIInit(void);
 extern void mathutil_init(void);
 extern u32 fn_800063AC(void);
 extern u32 fn_80006B30(u32);

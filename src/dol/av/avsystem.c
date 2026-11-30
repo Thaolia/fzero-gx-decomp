@@ -1,5 +1,6 @@
 #include "types.h"
 #include "dolphin/os/OSTime.h"
+#include "dolphin/vi.h"
 #include "dol/av_vertex_format.h"
 #include "dol/globals.h"
 
@@ -114,7 +115,7 @@ extern uptr lbl_801A6D18;
 extern uptr lbl_801A6D1C;
 extern uptr lbl_801A6D20;
 extern uptr lbl_801A6D24;
-extern u32 *lbl_801A6D30;
+extern uptr *lbl_801A6D30;
 extern const f32 lbl_801A7410;
 extern const f32 lbl_801A7414;
 extern const f64 lbl_801A7418;
@@ -122,12 +123,6 @@ extern const f32 lbl_801A7420;
 extern const f32 lbl_801A7424;
 extern u32 lbl_801A7918;
 
-extern u32 VISetBlack(u32);
-extern void VISetNextFrameBuffer(u32);
-extern void VIFlush(void);
-extern void VIWaitForRetrace(void);
-extern s32 VIGetTvFormat(void);
-extern s32 VIConfigure(void *);
 extern u32 GXDrawDone(void);
 extern void GXSetDrawDone(void);
 extern u32 GXGetFifoPtrs(u32, u32 *, u32 *);
@@ -292,7 +287,7 @@ void fn_8006FEFC(void) {
     while (fn_8001BE6C() - lbl_801A6CCC < lbl_801A6CD0 - 1) {
     }
 
-    VISetNextFrameBuffer(*lbl_801A6D30);
+    VISetNextFrameBuffer((void *)*lbl_801A6D30);
     VIFlush();
     VIWaitForRetrace();
 
@@ -544,7 +539,7 @@ void fn_80070620(s32 arg0) {
     }
     GXAdjustForOverscan(lbl_801A6CF4, lbl_8019E150, 0, 0x10);
     lbl_801A6CF4 = (AvSysRenderMode *)lbl_8019E150;
-    VIConfigure(lbl_8019E150);
+    VIConfigure((const struct _GXRenderModeObj *)lbl_8019E150);
     lbl_801A6CEA = 1;
 }
 
@@ -628,8 +623,8 @@ void fn_80070774(u32 arg0, u32 arg1, u32 arg2) {
     fn_80035110((void *)lbl_801A6D30[2], 0);
     fn_80035110((void *)lbl_801A6D30[1], 0);
     GXSetDispCopyGamma(0);
-    VIConfigure(lbl_801A6CF4);
-    VISetNextFrameBuffer(t0);
+    VIConfigure((const struct _GXRenderModeObj *)lbl_801A6CF4);
+    VISetNextFrameBuffer((void *)t0);
     VIFlush();
     VIWaitForRetrace();
     if ((lbl_801A6CF4->unk_0 & 0x1) != 0) {
