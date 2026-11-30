@@ -13,6 +13,7 @@
  * is what the retail streams show. Pointers are untyped so every per-block Vec
  * typedef can be passed without a cast. */
 
+#ifdef __MWERKS__
 /* ab = a - b */
 static inline void psvec_sub(const register void *a, const register void *b, register void *ab) {
     register f32 axy, bxy, az, bz;
@@ -100,5 +101,51 @@ static inline void psvec_set(register void *dst, register f32 z, register f32 y,
         stfs z, 8(dst)
     }
 }
+
+#else
+/* Portable C with the same results (paired-single lanes are plain f32 here); every input is read
+ * before any output is written, since callers may pass the same vector twice. */
+static inline void psvec_sub(const void *a, const void *b, void *ab) {
+    const f32 *x = (const f32 *)a, *y = (const f32 *)b;
+    f32 r0 = x[0] - y[0], r1 = x[1] - y[1], r2 = x[2] - y[2];
+    f32 *o = (f32 *)ab;
+    o[0] = r0; o[1] = r1; o[2] = r2;
+}
+
+static inline void psvec_add(const void *a, const void *b, void *ab) {
+    const f32 *x = (const f32 *)a, *y = (const f32 *)b;
+    f32 r0 = x[0] + y[0], r1 = x[1] + y[1], r2 = x[2] + y[2];
+    f32 *o = (f32 *)ab;
+    o[0] = r0; o[1] = r1; o[2] = r2;
+}
+
+static inline void psvec_scale(const void *a, f32 s, void *dst) {
+    const f32 *x = (const f32 *)a;
+    f32 r0 = x[0] * s, r1 = x[1] * s, r2 = x[2] * s;
+    f32 *o = (f32 *)dst;
+    o[0] = r0; o[1] = r1; o[2] = r2;
+}
+
+static inline void psvec_scale_add(const void *acc, const void *v, f32 s, void *dst) {
+    const f32 *a = (const f32 *)acc, *x = (const f32 *)v;
+    f32 r0 = a[0] + x[0] * s, r1 = a[1] + x[1] * s, r2 = a[2] + x[2] * s;
+    f32 *o = (f32 *)dst;
+    o[0] = r0; o[1] = r1; o[2] = r2;
+}
+
+static inline void psvec_sub_scale_add(const void *a, const void *b, f32 s, void *d, void *out) {
+    const f32 *x = (const f32 *)a, *y = (const f32 *)b;
+    f32 d0 = x[0] - y[0], d1 = x[1] - y[1], d2 = x[2] - y[2];
+    f32 o0 = y[0] + d0 * s, o1 = y[1] + d1 * s, o2 = y[2] + d2 * s;
+    f32 *dd = (f32 *)d, *oo = (f32 *)out;
+    dd[0] = d0; dd[1] = d1; dd[2] = d2;
+    oo[0] = o0; oo[1] = o1; oo[2] = o2;
+}
+
+static inline void psvec_set(void *dst, f32 z, f32 y, f32 x) {
+    f32 *o = (f32 *)dst;
+    o[0] = x; o[1] = y; o[2] = z;
+}
+#endif /* __MWERKS__ */
 
 #endif

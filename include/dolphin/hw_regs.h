@@ -14,10 +14,16 @@
    `lis rX, 0x8000; lwz rY, off(rX)` with no symbol or relocation, and the object is named, so it
    only aliases itself. MWCC accepts an identical redeclaration, so sources that still declare one
    locally keep compiling. (From deltawave784/fzgx, CC0.) */
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock; /* 0x800000F8, the 162 MHz bus clock */
+u32 __OSTVMode : FZGX_ADDR___OSTVMode; /* 0x800000CC, VI_NTSC / VI_PAL / VI_MPAL / ... */
+#else
+/* Platform boundary: a port defines these (bus clock, TV mode) in its OS layer. */
+extern u32 __OSBusClock;
+extern u32 __OSTVMode;
+#endif
 #define OS_BUS_CLOCK __OSBusClock
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
-u32 __OSTVMode : FZGX_ADDR___OSTVMode; /* 0x800000CC, VI_NTSC / VI_PAL / VI_MPAL / ... */
 
 /* A VI register read at a folded literal address (`lis rX, 0xCC00; lhz rY, off(rX)`, no relocation),
    where retail did not go through the linker-defined __VIRegs. Indices are the SDK's u16 slots. */

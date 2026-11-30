@@ -6,10 +6,20 @@
  * a negative array bound and fails the compile. */
 #define LAYOUT_CHECK_JOIN2(a, b) a##b
 #define LAYOUT_CHECK_JOIN(a, b) LAYOUT_CHECK_JOIN2(a, b)
+/* The sizes and offsets are retail's 32-bit layout. They hold wherever pointers are 4 bytes
+ * (MWCC, or a port built with -m32); with wider pointers a type that holds one cannot have
+ * retail's layout, so the checks are skipped there (disc data must not be read into such types
+ * by memcpy on those targets). */
+#if defined(__MWERKS__) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4)
 #define CHECK_SIZE(T, size) \
     typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[(sizeof(T) == size) ? 1 : -1]
 #define CHECK_OFFSET(T, field, offset) \
     typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__) \
         [((unsigned long)&((T *)0)->field == offset) ? 1 : -1]
+#else
+#define CHECK_SIZE(T, size) typedef char LAYOUT_CHECK_JOIN(layout_size_, T)[1]
+#define CHECK_OFFSET(T, field, offset) \
+    typedef char LAYOUT_CHECK_JOIN(LAYOUT_CHECK_JOIN(layout_offset_, T), __LINE__)[1]
+#endif
 
 #endif
