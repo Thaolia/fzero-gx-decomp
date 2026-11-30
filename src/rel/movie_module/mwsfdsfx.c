@@ -595,9 +595,9 @@ extern void mwsftag_GetAinfFromSj(MwsPlayer *player);
 extern void fn_12_818(void *resource, uptr value0, u32 value1);
 extern const f64 lbl_12_rodata_1778;
 extern u8 lbl_12_rodata_1780[64];
-extern u8 lbl_12_rodata_17D0[252];
+extern const char lbl_12_rodata_17D0[252];
 extern void *fn_80058498(void *resource, void *resource_end, s32 arg2);
-extern void MWSFSVM_Error(...);
+extern void MWSFSVM_Error(const char *format, ...);
 extern void mwSfdDestroy(MwsPlayer *player);
 extern int fn_12_3A36C();
 extern char lbl_12_rodata_18CC[51];
@@ -866,7 +866,7 @@ s32 fn_12_35418(MovieModuleState_u3 *self) {
         return 0;
     }
 
-    return fn_12_2FA90( (MovieModule_u1 *)(s32)(self->value_40), 2, self->movie, (void *)(s32)(0)) ? -1 : 0;
+    return fn_12_2FA90((MovieModule_u1 *)self->value_40, 2, self->movie, 0) ? -1 : 0;
 }
 /* fzgx:end fn_12_35418 */
 
@@ -976,48 +976,24 @@ void fn_12_3564C(fn_12_3556C_MovieModuleState *self) {
 void fn_12_35670(fn_12_3556C_MovieModuleState *self) {
     fn_12_750(self->movie);
 }
+#pragma dont_inline reset
 /* fzgx:end fn_12_35670 */
 
-/* fzgx:begin fn_12_35694 noprologue */
-#include "types.h"
-
-
+/* fzgx:begin fn_12_35694 */
 /* --- rel/movie_module/fn_12_35694.c --- */
-extern u32 MWSFSVM_Error(u32, ...);
-extern u32 fn_12_3A36C(u32);
-extern u32 fn_12_8D4(u32);
-extern u32 lbl_12_rodata_1934;
-
 u32 fn_12_35694(uptr arg0) {
-    uptr v0;
-    u32 t0, t1, t2;
-    t0 = fn_12_3A36C(arg0);
-    v0 = t0;
-    if ((s32)t0 == 0) {
-    v0 = (uptr)&lbl_12_rodata_1934;
-    t1 = MWSFSVM_Error((u32)v0);
-    v0 = t1;
-    v0 = 0;
-    } else {
-    v0 = *(u32 *)((u8 *)arg0 + 168);
-    t2 = fn_12_8D4(v0);
-    v0 = t2;
+    if (fn_12_3A36C(arg0) == 0) {
+        MWSFSVM_Error((const char *)&lbl_12_rodata_1934);
+        return 0;
     }
-    return v0;
+    return fn_12_8D4(*(u32 *)((u8 *)arg0 + 168));
 }
 /* fzgx:end fn_12_35694 */
 
-/* fzgx:begin fn_12_356E8 noprologue */
+/* fzgx:begin fn_12_356E8 */
 /* --- rel/movie_module/fn_12_356E8.c --- */
-typedef struct MovieModuleState {
-    u8 pad_a8[0xa8];
-    void *value_a8;
-} MovieModuleState;
-
-extern void fn_12_8DC(void *);
-
-void fn_12_356E8(MovieModuleState *self) {
-    fn_12_8DC(self->value_a8);
+void fn_12_356E8(MovieModule_u1 *self) {
+    fn_12_8DC(self->field_a8);
 }
 /* fzgx:end fn_12_356E8 */
 
@@ -1144,93 +1120,71 @@ void fn_12_35A5C(MovieContext* context, MovieData* data, void* arg) {
 }
 /* fzgx:end fn_12_35A5C */
 
-/* fzgx:begin fn_12_35B08 noprologue */
-#include "types.h"
-
+/* fzgx:begin fn_12_35B08 */
 /* --- rel/movie_module/fn_12_35B08.c --- */
-static const char lbl_12_rodata_15D0[424] = "E211054: MWSFD_CnvFrmLowHalfARGB8888: handle is invalid.\000\000\000\000E211055: MWSFD_CnvFrmLow"
+static const char fn_12_35B08__lbl_12_rodata_15D0[424] = "E211054: MWSFD_CnvFrmLowHalfARGB8888: handle is invalid.\000\000\000\000E211055: MWSFD_CnvFrmLow"
     "HalfARGB8888: getfrm is failed.\000E211052: MWSFD_CnvFrmLowHalfARGB8888: handle is invalid.\000"
     "\000\000\000E211053: MWSFD_CnvFrmLowHalfARGB8888: getfrm is failed.\000E202285: MWSFD_MakeTblZ32"
     ": handle is invalid.\000\000\000E202286: MWSFD_MakeTblZ32: getfrm is failed.\000\000\000\000E202"
     "283: MWSFD_MakeTblZ16: handle is invalid.\000\000\000E202284: MWSFD_MakeTblZ16: getfrm is failed"
     ".\000\000\000\000";
-static const char lbl_12_rodata_1778[8] = "SFXINFS\000";
-static const char lbl_12_rodata_1780[64] = "SFXINFE\000W2121001 : mwPlyAttachAddInfBuf(): bufsize is short.\000\000\000\000";
-static const char lbl_12_rodata_17C0[8] = "CRITAGS\000";
-static const char lbl_12_rodata_17C8[8] = "CRITAGE\000";
-static const char lbl_12_rodata_17D0[252] = "E201211 mwPlyCreate: can't create AddInfSJ\000\000E2011921: mwPlyFxGetOutZoffset: handle is inva"
+static const char fn_12_35B08__lbl_12_rodata_1778[8] = "SFXINFS\000";
+static const char fn_12_35B08__lbl_12_rodata_1780[64] = "SFXINFE\000W2121001 : mwPlyAttachAddInfBuf(): bufsize is short.\000\000\000\000";
+static const char fn_12_35B08__lbl_12_rodata_17C0[8] = "CRITAGS\000";
+static const char fn_12_35B08__lbl_12_rodata_17C8[8] = "CRITAGE\000";
+static const char fn_12_35B08__lbl_12_rodata_17D0[252] = "E201211 mwPlyCreate: can't create AddInfSJ\000\000E2011921: mwPlyFxGetOutZoffset: handle is inva"
     "lid.\000\000E2011920: mwPlyFxSetOutZoffset: handle is invalid.\000\000E2011919: mwPlyFxGetOutZsc"
     "ale: handle is invalid.\000\000\000E2011918: mwPlyFxSetOutZscale: handle is invalid.\000\000\000";
-static const char lbl_12_rodata_18CC[51] = "E2011917: mwPlyFxGetOutBufSize: handle is invalid.\000";
-static const char lbl_12_rodata_1900[51] = "E2011916: mwPlyFxSetOutBufSize: handle is invalid.\000";
-static const char lbl_12_rodata_1934[252] = "E2011915: mwPlyFxGetCompoMode: handle is invalid.\000\000\000E201214: mwPlyFxSetCompoMode: handl"
+static const char fn_12_35B08__lbl_12_rodata_18CC[51] = "E2011917: mwPlyFxGetOutBufSize: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1900[51] = "E2011916: mwPlyFxSetOutBufSize: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1934[252] = "E2011915: mwPlyFxGetCompoMode: handle is invalid.\000\000\000E201214: mwPlyFxSetCompoMode: handl"
     "e is invalid.\000\000\000\000E204011: mwPlyFxSetCompoMode: COMPO_Z needs setting in MWPLY Creati"
     "on.\000\000E204012: mwPlyFxSetCompoMode: COMPO_AUTO needs setting in MWPLY Creation.\000\000\000";
-static const char lbl_12_rodata_1A30[47] = "E2011913: mwPlyFxCnvFrmZ32: handle is invalid.\000";
-static const char lbl_12_rodata_1A60[46] = "E2011914: mwPlyFxCnvFrmZ32: getfrm is failed.\000";
-static const char lbl_12_rodata_1A90[47] = "E2011911: mwPlyFxCnvFrmZ16: handle is invalid.\000";
-static const char lbl_12_rodata_1AC0[256] = "E2011912: mwPlyFxCnvFrmZ16: getfrm is failed.\000\000\000E301284: mwPlyFxCnvFrmRGB888: handle is"
+static const char fn_12_35B08__lbl_12_rodata_1A30[47] = "E2011913: mwPlyFxCnvFrmZ32: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1A60[46] = "E2011914: mwPlyFxCnvFrmZ32: getfrm is failed.\000";
+static const char fn_12_35B08__lbl_12_rodata_1A90[47] = "E2011911: mwPlyFxCnvFrmZ16: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1AC0[256] = "E2011912: mwPlyFxCnvFrmZ16: getfrm is failed.\000\000\000E301284: mwPlyFxCnvFrmRGB888: handle is"
     " invalid.\000\000\000\000E301285: mwPlyFxCnvFrmRGB888: getfrm is failed.\000E212176: mwPlyFxCnvF"
     "rmMbARGB8888: handle is invalid.\000\000\000\000E212177: mwPlyFxCnvFrmMbARGB8888: getfrm is fail"
     "ed.\000";
-static const char lbl_12_rodata_1BC0[49] = "E201199: mwPlyFxCnvFrmYUV422: handle is invalid.\000";
-static const char lbl_12_rodata_1BF4[49] = "E2011910: mwPlyFxCnvFrmYUV422: getfrm is failed.\000";
-static const char lbl_12_rodata_1C28[49] = "E201197: mwPlyFxCnvFrmYUV422: handle is invalid.\000";
-static const char lbl_12_rodata_1C5C[48] = "E201198: mwPlyFxCnvFrmYUV422: getfrm is failed.\000";
-static const char lbl_12_rodata_1C8C[51] = "E201195: mwPlyFxCnvFrmARGB8888: handle is invalid.\000";
-static const char lbl_12_rodata_1CC0[52] = "E201196: mwPlyFxCnvFrmARGB8888: getfrm is failed.\000\000\000";
+static const char fn_12_35B08__lbl_12_rodata_1BC0[49] = "E201199: mwPlyFxCnvFrmYUV422: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1BF4[49] = "E2011910: mwPlyFxCnvFrmYUV422: getfrm is failed.\000";
+static const char fn_12_35B08__lbl_12_rodata_1C28[49] = "E201197: mwPlyFxCnvFrmYUV422: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1C5C[48] = "E201198: mwPlyFxCnvFrmYUV422: getfrm is failed.\000";
+static const char fn_12_35B08__lbl_12_rodata_1C8C[51] = "E201195: mwPlyFxCnvFrmARGB8888: handle is invalid.\000";
+static const char fn_12_35B08__lbl_12_rodata_1CC0[52] = "E201196: mwPlyFxCnvFrmARGB8888: getfrm is failed.\000\000\000";
 static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_34[32] = "E301274 : chromapos is invalid.\000";
 static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_54[36] = "E301273 : chroma_format is invalid.\000";
 static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_78[40] = "E301272 : picture_structure is invalid.\000";
 static const char fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0[40] = "E201184 : MwsfdBufFmt value is invalid.\000";
 #pragma section code_type ".fzgxpool"
-static void movie_format_literal_layout(void) {
+static void fn_12_35B08__movie_format_literal_layout(void) {
     const void * volatile object; /* fzgx-allow: S2 byte-proven readonly object first-access order */
-    object = lbl_12_rodata_15D0;
-    object = lbl_12_rodata_1778;
-    object = lbl_12_rodata_1780;
-    object = lbl_12_rodata_17C0;
-    object = lbl_12_rodata_17C8;
-    object = lbl_12_rodata_17D0;
-    object = lbl_12_rodata_18CC;
-    object = lbl_12_rodata_1900;
-    object = lbl_12_rodata_1934;
-    object = lbl_12_rodata_1A30;
-    object = lbl_12_rodata_1A60;
-    object = lbl_12_rodata_1A90;
-    object = lbl_12_rodata_1AC0;
-    object = lbl_12_rodata_1BC0;
-    object = lbl_12_rodata_1BF4;
-    object = lbl_12_rodata_1C28;
-    object = lbl_12_rodata_1C5C;
-    object = lbl_12_rodata_1C8C;
-    object = lbl_12_rodata_1CC0;
+    object = fn_12_35B08__lbl_12_rodata_15D0;
+    object = fn_12_35B08__lbl_12_rodata_1778;
+    object = fn_12_35B08__lbl_12_rodata_1780;
+    object = fn_12_35B08__lbl_12_rodata_17C0;
+    object = fn_12_35B08__lbl_12_rodata_17C8;
+    object = fn_12_35B08__lbl_12_rodata_17D0;
+    object = fn_12_35B08__lbl_12_rodata_18CC;
+    object = fn_12_35B08__lbl_12_rodata_1900;
+    object = fn_12_35B08__lbl_12_rodata_1934;
+    object = fn_12_35B08__lbl_12_rodata_1A30;
+    object = fn_12_35B08__lbl_12_rodata_1A60;
+    object = fn_12_35B08__lbl_12_rodata_1A90;
+    object = fn_12_35B08__lbl_12_rodata_1AC0;
+    object = fn_12_35B08__lbl_12_rodata_1BC0;
+    object = fn_12_35B08__lbl_12_rodata_1BF4;
+    object = fn_12_35B08__lbl_12_rodata_1C28;
+    object = fn_12_35B08__lbl_12_rodata_1C5C;
+    object = fn_12_35B08__lbl_12_rodata_1C8C;
+    object = fn_12_35B08__lbl_12_rodata_1CC0;
     object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_34;
     object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_54;
     object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_78;
     object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0;
 }
 #pragma section code_type ".text"
-
-extern void MWSFSVM_Error(const char *, ...);
-typedef struct Sig_fn_12_339B4_MovieOutput {
-    u32 field_00;
-    u32 field_04;
-    u32 field_08;
-    u32 field_0C;
-    u32 field_10;
-    u32 field_14;
-} Sig_fn_12_339B4_MovieOutput;
-extern void fn_12_339B4(u32, u32, u32, Sig_fn_12_339B4_MovieOutput *);
-struct Sig_fn_12_7E8_fn_12_7E8_Arg0 {
-    u8 pad_0[0x10];
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-};
-struct Sig_fn_12_7E8_fn_12_7E8_Arg1 { u32 unk_0; };
-struct Sig_fn_12_7E8_fn_12_7E8_Arg2 { u32 unk_0; };
-extern u32 fn_12_7E8(struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg1 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg2 *);
 
 #pragma opt_propagation off
 static inline s32 movie_buffer_format(s32 value) {
@@ -1279,9 +1233,9 @@ static inline s32 movie_chroma_position(s32 value) {
     return result;
 }
 
-void fn_12_35B08(u32 input0, uptr arg1, u32 input2) {
-    uptr arg2 = input2;
-    uptr arg0 = input0;
+void fn_12_35B08(MovieContext *input0, MovieData *arg1, void *input2) {
+    uptr arg2 = (uptr)input2;
+    uptr arg0 = (uptr)input0;
     u32 v0;
     u32 width;
     u32 height;
@@ -1335,29 +1289,25 @@ void fn_12_35B08(u32 input0, uptr arg1, u32 input2) {
 }
 /* fzgx:end fn_12_35B08 */
 
-/* fzgx:begin fn_12_35D74 noprologue */
+/* fzgx:begin fn_12_35D74 */
 #pragma opt_propagation reset
 
 /* --- rel/movie_module/fn_12_35D74.c --- */
 /* --- rel/movie_module/fn_12_35D74.c --- */
 /* --- rel/movie_module/fn_12_35D74.c --- */
-extern void fn_12_30E8(void);
-
 void fn_12_35D74(void) {
     fn_12_30E8();
 }
 /* fzgx:end fn_12_35D74 */
 
-/* fzgx:begin fn_12_35D94 noprologue */
+/* fzgx:begin fn_12_35D94 */
 /* --- rel/movie_module/fn_12_35D94.c --- */
-extern void fn_12_3148(void);
-
 void fn_12_35D94(void) {
     fn_12_3148();
 }
 /* fzgx:end fn_12_35D94 */
 
-/* fzgx:begin fn_12_35DB4 noprologue */
+/* fzgx:begin fn_12_35DB4 */
 /* --- rel/movie_module/fn_12_35DB4.c --- */
 // fn_12_35DB4: returns a constant.
 int fn_12_35DB4(void) {
@@ -1365,16 +1315,14 @@ int fn_12_35DB4(void) {
 }
 /* fzgx:end fn_12_35DB4 */
 
-/* fzgx:begin fn_12_35DBC noprologue */
+/* fzgx:begin fn_12_35DBC */
 /* --- rel/movie_module/fn_12_35DBC.c --- */
-extern void fn_12_33D0(void);
-
 void fn_12_35DBC(void) {
     fn_12_33D0();
 }
 /* fzgx:end fn_12_35DBC */
 
-/* fzgx:begin fn_12_35DDC noprologue */
+/* fzgx:begin fn_12_35DDC */
 /* --- rel/movie_module/fn_12_35DDC.c --- */
 
 void fn_12_35DDC(void* arg0, void* arg1) {
@@ -1382,50 +1330,12 @@ void fn_12_35DDC(void* arg0, void* arg1) {
 }
 /* fzgx:end fn_12_35DDC */
 
-/* fzgx:begin fn_12_35E04 noprologue */
+/* fzgx:begin fn_12_35E04 */
 /* --- rel/movie_module/fn_12_35E04.c --- */
 /* --- rel/movie_module/fn_12_35E04.c --- */
-extern u32 fn_12_33BC(u32, u32);
-extern u32 fn_12_341C(void);
-
-u32 fn_12_35E04(void) {
+void fn_12_35E04(void) {
     fn_12_341C();
-    return fn_12_33BC((uptr)fn_12_35DDC, 0);
+    fn_12_33BC((uptr)fn_12_35DDC, 0);
 }
 
-/* --- rel/movie_module/fn_12_35E34.c --- */
-extern void* fn_12_38DBC(void*);
-
-void* fn_12_35E34(void* arg0, void* arg1, void* arg2);
-
-/* --- rel/movie_module/fn_12_35E84.c --- */
-typedef struct Sig_fn_12_23E0C_MovieState {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[0x06];
-    void *unk_08;
-    void *unk_0c;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} Sig_fn_12_23E0C_MovieState;
-
-typedef struct OutBlock {
-    s32 f0;
-    s32 f1;
-    s32 f2;
-    s32 f3;
-    s32 f4;
-    s32 f5;
-    s32 f6;
-    s32 f7;
-} OutBlock;
-
-extern char lbl_12_rodata_1E18[40];
-extern char lbl_12_rodata_1E40[41];
-extern void * memset(void *, int, u32);
-extern void fn_12_23E0C(void *, void *, Sig_fn_12_23E0C_MovieState *);
-extern void fn_12_336CC(const void *, u32, void *);
-
-void fn_12_35E84(uptr arg0, sptr arg1, void *arg2);
 /* fzgx:end fn_12_35E04 */
