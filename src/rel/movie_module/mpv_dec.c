@@ -120,8 +120,8 @@ extern int MPV_GoNextDelimSj(SJ *stream);
 extern s32 fn_12_9594(MovieBits *state, MovieCode *code, s32 *out, s32 *base);
 extern s16 *lbl_12_bss_6944;
 extern s16 *lbl_12_bss_6940;
-extern u32 lbl_12_bss_6924;
-extern u32 lbl_12_bss_6920;
+extern s16 *lbl_12_bss_6924;
+extern s16 *lbl_12_bss_6920;
 
 /* fzgx:begin fn_12_8BD8 */
 typedef void (*fn1_t)(void *);
@@ -829,9 +829,9 @@ s32 fn_12_9594(MovieBits *state, MovieCode *code, s32 *out, s32 *base) {
         index |= word >> (53 - count);
 
     if (((u32)index >> 7) == 0)
-        value = *(s16 *)(*(u32 *)&lbl_12_bss_6924 + ((u32)index << 1));
+        value = *(s16 *)((u8 *)lbl_12_bss_6924 + ((u32)index << 1));
     else
-        value = *(s16 *)(*(u32 *)&lbl_12_bss_6920 + (((u32)index >> 6) << 1));
+        value = *(s16 *)((u8 *)lbl_12_bss_6920 + (((u32)index >> 6) << 1));
 
 {
     s32 token;
@@ -943,24 +943,24 @@ typedef struct Sig_fn_12_9594_MPVMotionInfo {
 struct Sig_fn_800589BC_fn_800589BC_Arg2 { u8 lab_pad[8]; u32 unk_0, unk_4; };
 struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
 struct fn_12_975C_Arg1 { uptr unk_0; };
-extern u32 lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C, lbl_12_bss_691C;
+extern uptr lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C, lbl_12_bss_691C;
 extern int fn_12_9594(Sig_fn_12_9594_MPVBitReader *, Sig_fn_12_9594_MPVMotionInfo *, s32 *, s32 *);
-extern u32 fn_800589BC(uptr, u32, struct Sig_fn_800589BC_fn_800589BC_Arg2 *, struct Sig_fn_800589BC_fn_800589BC_Arg3 *);
+extern void fn_800589BC(const SJCK *, s32, SJCK *, SJCK *);
 extern int MPV_GoNextDelimSj(SJ *);
-typedef u32 (*fn_12_975C_Fn0)(struct fn_12_975C_Arg1 *,u32,u32,u32);
-typedef u32 (*fn_12_975C_Fn1)(u32);
-typedef u32 (*fn_12_975C_Fn7)(struct fn_12_975C_Arg1 *,u32,u32);
+typedef u32 (*fn_12_975C_Fn0)(struct fn_12_975C_Arg1 *,u32,u32,uptr);
+typedef u32 (*fn_12_975C_Fn1)(uptr);
+typedef u32 (*fn_12_975C_Fn7)(struct fn_12_975C_Arg1 *,u32,uptr);
 typedef u32 (*fn_12_975C_Fn8)(struct fn_12_975C_Arg1 *,u32,void *);
 #define W(o) (*(u32 *)((u8 *)arg0+(o)))
 #define S(o) (*(s32 *)((u8 *)arg0+(o)))
-#define CALL(o) (((fn_12_975C_Fn1)W(o))(arg0))
-#define SJGET() (((fn_12_975C_Fn0)*(u32 *)(arg1->unk_0+24))(arg1,1,0x7fffffff,arg0+4808))
-#define SJPUT() (((fn_12_975C_Fn7)*(u32 *)(arg1->unk_0+32))(arg1,0,arg0+4808))
-#define SJRET(p) (((fn_12_975C_Fn8)*(u32 *)(arg1->unk_0+28))(arg1,1,p))
+#define CALL(o) ((*(fn_12_975C_Fn1 *)((u8 *)arg0+(o)))(arg0))
+#define SJGET() ((*(fn_12_975C_Fn0 *)(arg1->unk_0+24))(arg1,1,0x7fffffff,arg0+4808))
+#define SJPUT() ((*(fn_12_975C_Fn7 *)(arg1->unk_0+32))(arg1,0,arg0+4808))
+#define SJRET(p) ((*(fn_12_975C_Fn8 *)(arg1->unk_0+28))(arg1,1,p))
 #define ADV(n) { v11 += (n); if(v11>=32) { v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4; } else v12<<=(n); }
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-static inline u32 fn_12_975C_call_fn_800589BC(s32 a0, u32 a1, struct Sig_fn_800589BC_fn_800589BC_Arg2 *a2, struct Sig_fn_800589BC_fn_800589BC_Arg3 *a3) { return fn_800589BC(a0,a1,a2,a3); }
+static inline void fn_12_975C_call_fn_800589BC(uptr a0, u32 a1, struct Sig_fn_800589BC_fn_800589BC_Arg2 *a2, struct Sig_fn_800589BC_fn_800589BC_Arg3 *a3) { fn_800589BC((const SJCK *)a0,a1,(SJCK *)a2,(SJCK *)a3); }
 void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  s32 v11;
  u32 v12;
@@ -968,7 +968,7 @@ void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  u32 v35_2;
  uptr v14;
  s32 v15=1;
- u32 lab_t0, v0, v2, v10, v16, v18, v19, v22, v23, v25, v28, v32, v34, v35; uptr v40;
+ uptr lab_t0; u32 v0, v2, v10, v16, v18, v19, v22, v23, v25, v28, v32, v34, v35; uptr v40;
  s32 v20;
  u32 v21;
  s32 v24, v33;
@@ -1043,7 +1043,7 @@ void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  W(0)=v12;W(4)=v13;W(8)=v11;W(12)=v14;
  if(W(784)&1) {CALL(668);CALL(676);}
  else {if(S(788)!=0) CALL(672);CALL(688);W(792)=1024;W(800)=1024;W(796)=1024;}
- if(--S(4852)<=0) {W(4852)=W(428);((fn_12_975C_Fn1)W(432))(W(436));}
+ if(--S(4852)<=0) {W(4852)=W(428);(*(fn_12_975C_Fn1 *)((u8 *)arg0+432))(W(436));}
  v11=W(8);v14=W(12);v15=v11&7;
  v12=W(0);v13=W(4);
  {
@@ -1078,7 +1078,7 @@ void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1) {
  v0=v35-8;
  v35_2=v0-v21_2;
  }
- fn_800589BC(lab_t0,v35_2,(struct Sig_fn_800589BC_fn_800589BC_Arg2 *)v40,&loc_8);
+ fn_800589BC((const SJCK *)lab_t0,v35_2,(SJCK *)v40,(SJCK *)&loc_8);
  SJPUT();SJRET(&loc_8);MPV_GoNextDelimSj((SJ *)arg1);
 }
 #pragma opt_lifetimes reset

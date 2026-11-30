@@ -301,7 +301,7 @@ extern char *strcat(char *dest, const char *src);
 extern s32 fn_1_F89E4(u8 value);
 extern u32 fn_1_12FD4();
 extern void DCFlushRange(void *arg0, u32 arg1);
-extern uptr fn_1_4630(u32 arg0, u32 arg1, const char *arg2, u32 arg3);
+extern void *fn_1_4630(void *heap, u32 size, const char *file, u32 line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void *fn_1_D38A4(void *data, void *base);
 extern void *fn_1_D3884(void *name);
@@ -890,7 +890,7 @@ void *fn_1_12AC28(void *arg0, void **arg1, void **arg2) {
                 }
                 *arg2 = (void *)fn_8006A9AC(info2);
                 if (*arg2 != 0) {
-                    *arg1 = (void *)fn_1_4630((uptr)lbl_801A6410, (uptr)*arg2,
+                    *arg1 = fn_1_4630(lbl_801A6410, (uptr)*arg2,
                         (const char *)lbl_1_data_40608, 0x1fc);
                     fn_80008BA8(*arg1, lookup, (uptr)*arg2);
                     archive = *arg1;
@@ -961,7 +961,7 @@ s32 fn_1_12ADC8(void *arg0, void *arg1, void *arg2, void *arg3) {
                 }
                 *(u32 *)arg3 = fn_8006A9AC(loc_8);
                 if (*(u32 *)arg3 != 0) {
-                    *(u32 *)arg2 = fn_1_4630((uptr)lbl_801A6410, *(u32 *)arg3, (const char *)lbl_1_data_40608, 0x22A);
+                    *(void **)arg2 = fn_1_4630(lbl_801A6410, *(u32 *)arg3, (const char *)lbl_1_data_40608, 0x22A);
                     fn_80008BA8(*(void **)arg2, (void *)v0, *(u32 *)arg3);
                     v26 = *(u32 *)arg2;
                 }
@@ -4458,7 +4458,7 @@ extern u8 lbl_1_data_40D50[0x20];
 extern void *lbl_801A6410;
 
 extern void OSPanic(const char *arg0, s32 arg1, const char *arg2, ...);
-extern void *fn_1_4630(void *heap, u32 size, u8 *file, u32 line);
+extern void *fn_1_4630(void *heap, u32 size, const char *file, u32 line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
@@ -4479,7 +4479,7 @@ void fn_1_131194(void) {
     } else if (state->unk_08 == -1) {
         state->unk_00 = -1;
     } else {
-        buf = fn_1_4630(lbl_801A6410, 0x20700, data + 0x154, 0xFF);
+        buf = fn_1_4630(lbl_801A6410, 0x20700, (const char *)(data + 0x154), 0xFF);
         state->unk_18 = (uptr)buf;
         fn_80008BA8(buf, (void *)state->unk_0C, 0x20700);
         OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime *)&cal);
