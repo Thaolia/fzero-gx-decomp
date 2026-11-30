@@ -28,7 +28,7 @@ void __copy_longs_aligned(void *arg0, const void *arg1, size_t arg2) {
     if (v4) {
         v3 -= v4;
         do {
-            *++((u8 *)v2) = *++((const u8 *)v0);
+            *++v2 = *++v0;
         } while (--v4);
     }
 }
@@ -76,7 +76,7 @@ void __copy_longs_aligned(void *arg0, const void *arg1, size_t arg2) {
     }
     if (v3) {
         do {
-            *++((u8 *)v2) = *++((const u8 *)v0_2);
+            *++v2 = *++v0_2;
         } while (--v3);
     }
 }
@@ -135,7 +135,13 @@ void __copy_longs_rev_aligned(void *dst, const void *src, size_t n) {
     i_2 = b_2;
     if (i_2) {
         do {
+#ifdef __MWERKS__
             *--((u32 *)d) = *--((u32 *)s);
+#else
+            d -= 4;
+            s -= 4;
+            *(u32 *)d = *(const u32 *)s;
+#endif
         } while (--i_2);
     }
 
@@ -150,6 +156,7 @@ void __copy_longs_rev_aligned(void *dst, const void *src, size_t n) {
 
 #pragma opt_common_subs reset
 
+#ifdef __MWERKS__
 void __copy_longs_unaligned(void *dst, const void *src, size_t n) {
     unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
@@ -229,3 +236,26 @@ void __copy_longs_rev_unaligned(void *dst, const void *src, size_t n) {
     }
     return;
 }
+#else
+/* The originals step void pointers through lvalue casts and merge big-endian 32-bit words
+ * (unsigned long): a byte copy in the same direction gives the same memory. */
+void __copy_longs_unaligned(void *dst, const void *src, size_t n) {
+    unsigned char *d = (unsigned char *)dst;
+    const unsigned char *s = (const unsigned char *)src;
+
+    while (n != 0) {
+        *d++ = *s++;
+        n--;
+    }
+}
+
+void __copy_longs_rev_unaligned(void *dst, const void *src, size_t n) {
+    unsigned char *d = (unsigned char *)dst + n;
+    const unsigned char *s = (const unsigned char *)src + n;
+
+    while (n != 0) {
+        *--d = *--s;
+        n--;
+    }
+}
+#endif

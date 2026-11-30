@@ -563,7 +563,7 @@ __declspec(section ".fzgxpool") static void fn_1_103D28_fzgx_pool_prime4(void) {
 #pragma section code_type ".text"
 
 extern void *memset(void *dst, int c, u32 n);
-extern u32 __cvt_fp2unsigned(f32 x);
+extern u32 __cvt_fp2unsigned(f64 x);
 extern void lbl_8006D91C(s32 arg0);
 
 typedef struct Fn1_103D28_Item {

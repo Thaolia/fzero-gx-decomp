@@ -1,4 +1,5 @@
 #include "types.h"
+#include "platform/trk_hooks.h"
 
 typedef enum {
     DS_NoError = 0x0,
@@ -218,6 +219,20 @@ extern s32 fn_8008A91C(u32, s32 *);
 extern u32 fn_8008A80C(u32, s32 *, u32, s32 *);
 extern u32 fn_8008AD00(u32, u32, u32 *, s32 *, u32, u32);
 extern void fn_8008AFF0(u32, u32);
+#ifndef __MWERKS__
+#include "platform/os_hooks.h"
+/* fn_8008AFF0 (an asm unit): makes code written to [addr, addr + size) visible to instruction
+   fetch: store and flush the data cache lines, sync, invalidate the instruction cache lines. */
+void fn_8008AFF0(u32 addr, u32 size) {
+    void *p = (void *)(uptr)addr;
+
+    fzgx_platform_cache_range(FZGX_CACHE_DC_STORE, p, size);
+    fzgx_platform_cache_range(FZGX_CACHE_DC_FLUSH, p, size);
+    fzgx_platform_sync();
+    fzgx_platform_cache_range(FZGX_CACHE_IC_INVALIDATE, p, size);
+    fzgx_platform_sync();
+}
+#endif
 extern u32 MWTRACE(u32, ...);
 extern void *memset(void *, s32, u32);
 extern void TRKAppendBuffer_ui8(u32, void *, u32);
@@ -241,18 +256,31 @@ void TRKExceptionHandler(void);
  * the interrupt/exception entry points, TRKSwapAndGo and the trap stubs are CodeWarrior asm
  * functions in the original (mfmsr/mtmsr, SPRG and SRR access, rfi, tw traps, no compiler
  * frames); the target support routines are C. */
+#ifdef __MWERKS__
 asm u32 fn_8008B0E0(void) {
     nofralloc
     mfmsr r3
     blr
 }
+#else
+u32 fn_8008B0E0(void) {
+    return fzgx_platform_read_msr();
+}
+#endif
 
+#ifdef __MWERKS__
 asm void fn_8008B0E8(register u32 msr) {
     nofralloc
     mtmsr r3
     blr
 }
+#else
+void fn_8008B0E8(u32 msr) {
+    fzgx_platform_write_msr(msr);
+}
+#endif
 
+#ifdef __MWERKS__
 asm void fn_8008B0F0(register u32 dst, register u32 src, register u32 n, register u32 writeMsr, register u32 readMsr) {
     nofralloc
     mfmsr r8
@@ -273,7 +301,19 @@ L_8008B120:
     sync
     blr
 }
+#else
+/* The MSR switches select the source and destination address translation; a host has one
+ * address space, so only the byte copy remains. */
+void fn_8008B0F0(u32 dst, u32 src, u32 n, u32 writeMsr, u32 readMsr) {
+    u32 i;
 
+    for (i = 0; i != n; i++) {
+        ((u8 *)(uptr)dst)[i] = ((const u8 *)(uptr)src)[i];
+    }
+}
+#endif
+
+#ifdef __MWERKS__
 asm void TRKInterruptHandler(void) {
     nofralloc
     mtsrr0 r2
@@ -380,7 +420,15 @@ L_8008B1F4:
     lwz r2, 0x8(r2)
     b TRKPostInterruptEvent
 }
+#else
+/* Exception entry, context resume and return-from-interrupt paths: reached only from the
+ * debugger's exception vectors or message loop, which a host never enters. */
+void TRKInterruptHandler(void) {
+    fzgx_platform_trk_unreachable("TRKInterruptHandler");
+}
+#endif
 
+#ifdef __MWERKS__
 asm void TRKExceptionHandler(void) {
     nofralloc
     lis r2, gTRKExceptionStatus@h
@@ -425,7 +473,13 @@ L_8008B338:
     mfsprg r3, 2
     rfi
 }
+#else
+void TRKExceptionHandler(void) {
+    fzgx_platform_trk_unreachable("TRKExceptionHandler");
+}
+#endif
 
+#ifdef __MWERKS__
 asm void TRKSwapAndGo(void) {
     nofralloc
     lis r3, gTRKState@h
@@ -479,7 +533,13 @@ L_8008B3D8:
     lwz r2, 0x8(r2)
     rfi
 }
+#else
+void TRKSwapAndGo(void) {
+    fzgx_platform_trk_unreachable("TRKSwapAndGo");
+}
+#endif
 
+#ifdef __MWERKS__
 asm void TRKInterruptHandlerEnableInterrupts(void) {
     nofralloc
     lis r2, gTRKState@h
@@ -504,6 +564,11 @@ asm void TRKInterruptHandlerEnableInterrupts(void) {
     lwz r2, 0x8(r2)
     b TRKPostInterruptEvent
 }
+#else
+void TRKInterruptHandlerEnableInterrupts(void) {
+    fzgx_platform_trk_unreachable("TRKInterruptHandlerEnableInterrupts");
+}
+#endif
 
 DSError fn_8008C6E4(void *data, u32 start);
 s32 fn_8008C730(u32 arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4);
@@ -1061,27 +1126,54 @@ DSError fn_8008C87C(const void *addr, size_t length, ValidMemoryOptions readWrit
 }
 #pragma auto_inline reset
 
+#ifdef __MWERKS__
 asm void fn_8008CB20(void) {
     nofralloc
     twi 31, r0, 0x0
     blr
 }
+#else
+/* Host I/O traps (twi 31) serviced by the attached debugger, which sets the result. With no
+ * debugger, report the I/O error result (1) that the UDP_Stubs callers map to failure; the
+ * signatures are the ones those callers use. */
+u32 fn_8008CB20(u32 command, u32 handle, u32 *length, u32 buffer) {
+    return 1;
+}
+#endif
 
+#ifdef __MWERKS__
 asm void fn_8008CB28(void) {
     nofralloc
     twi 31, r0, 0x0
     blr
 }
+#else
+u32 fn_8008CB28(u32 command, u32 name, u32 mode, u32 handle) {
+    return 1;
+}
+#endif
 
+#ifdef __MWERKS__
 asm void fn_8008CB30(void) {
     nofralloc
     twi 31, r0, 0x0
     blr
 }
+#else
+u32 fn_8008CB30(u32 command, u32 handle) {
+    return 1;
+}
+#endif
 
+#ifdef __MWERKS__
 asm void fn_8008CB38(void) {
     nofralloc
     twi 31, r0, 0x0
     blr
 }
+#else
+u8 fn_8008CB38(u32 command, u32 handle, u32 offset, u8 mode) {
+    return 1;
+}
+#endif
 

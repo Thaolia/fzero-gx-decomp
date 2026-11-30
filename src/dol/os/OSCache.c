@@ -2,6 +2,8 @@
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSError.h>
+#include "dolphin/hw_regs.h"
+#include "platform/os_hooks.h"
 
 
 void OSReport(const char *msg, ...);
@@ -17,6 +19,7 @@ OSErrorHandler OSSetErrorHandler(OSError code, OSErrorHandler handler);
 #define LC_LINES 512
 #define CACHE_LINES 1024
 
+#ifdef __MWERKS__
 asm void DCEnable(void) {
     nofralloc
     sync
@@ -183,6 +186,54 @@ _lockloop:
     nop
     blr
 }
+#else
+void DCEnable(void) {
+    fzgx_platform_sync();
+    fzgx_platform_write_spr(HID0, fzgx_platform_read_spr(HID0) | 0x4000);
+}
+
+void DCInvalidateRange(void *addr, u32 nBytes) { fzgx_platform_cache_range(FZGX_CACHE_DC_INVALIDATE, addr, nBytes); }
+
+void DCFlushRange(void *addr, u32 nBytes) {
+    if (nBytes == 0)
+        return;
+    fzgx_platform_cache_range(FZGX_CACHE_DC_FLUSH, addr, nBytes);
+    fzgx_platform_sync();
+}
+
+void DCStoreRange(void *addr, u32 nBytes) {
+    if (nBytes == 0)
+        return;
+    fzgx_platform_cache_range(FZGX_CACHE_DC_STORE, addr, nBytes);
+    fzgx_platform_sync();
+}
+
+void DCFlushRangeNoSync(void *addr, u32 nBytes) { fzgx_platform_cache_range(FZGX_CACHE_DC_FLUSH, addr, nBytes); }
+
+void ICInvalidateRange(void *addr, u32 nBytes) {
+    if (nBytes == 0)
+        return;
+    fzgx_platform_cache_range(FZGX_CACHE_IC_INVALIDATE, addr, nBytes);
+    fzgx_platform_sync();
+}
+
+void ICFlashInvalidate(void) { fzgx_platform_write_spr(HID0, fzgx_platform_read_spr(HID0) | 0x0800); }
+
+void ICEnable(void) {
+    fzgx_platform_sync();
+    fzgx_platform_write_spr(HID0, fzgx_platform_read_spr(HID0) | 0x8000);
+}
+
+/* Retail first writes back the first 32 KiB of MEM1 (dcbt/dcbst) so that no dirty line is lost
+ * when half the data cache becomes the locked cache, then maps the locked cache at LC_BASE (DBAT3)
+ * and claims its lines. Only the HID2 bits and the line claim mean anything off the Gekko. */
+static void __LCEnable(void) {
+    fzgx_platform_write_msr(fzgx_platform_read_msr() | 0x1000);
+    fzgx_platform_write_spr(HID2, fzgx_platform_read_spr(HID2) | 0x100F0000);
+    fzgx_platform_sync();
+    fzgx_platform_cache_range(FZGX_CACHE_LC_ALLOCATE, (void *)LC_BASE, LC_LINES * 32);
+}
+#endif
 
 void LCEnable(void) {
     BOOL enabled;
@@ -192,6 +243,7 @@ void LCEnable(void) {
     OSRestoreInterrupts(enabled);
 }
 
+#ifdef __MWERKS__
 asm void LCDisable(void) {
     nofralloc
     lis r3, LC_BASE_PREFIX
@@ -242,6 +294,21 @@ asm void LCQueueWait(register u32 len) {
     bgt @1
     blr
 }
+#else
+void LCDisable(void) {
+    fzgx_platform_cache_range(FZGX_CACHE_DC_INVALIDATE, (void *)LC_BASE, LC_LINES * 32);
+    fzgx_platform_write_spr(HID2, fzgx_platform_read_spr(HID2) & ~0x10000000);
+}
+
+void LCLoadBlocks(void *destTag, void *srcAddr, u32 numBlocks) { fzgx_platform_lc_dma(destTag, srcAddr, numBlocks, TRUE); }
+
+void LCStoreBlocks(void *destAddr, void *srcTag, u32 numBlocks) { fzgx_platform_lc_dma(srcTag, destAddr, numBlocks, FALSE); }
+
+void LCQueueWait(u32 len) {
+    while ((s32)((fzgx_platform_read_spr(HID2) >> 24) & 0xF) > (s32)len)
+        ;
+}
+#endif
 
 static inline void L2Disable(void) {
     __sync();

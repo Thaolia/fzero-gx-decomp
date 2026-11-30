@@ -348,7 +348,7 @@ extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern u32 GXLoadTexMtxImm(u32, u32, u32);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern int fn_1_159588(int arg);
 extern s32 fn_1_3F164(void);
 extern u16 fn_1_48690(u32);

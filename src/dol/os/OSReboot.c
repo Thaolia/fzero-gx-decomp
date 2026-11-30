@@ -5,6 +5,7 @@
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/os/OSTime.h>
 #include "sdk_addresses.h"
+#include "platform/os_hooks.h"
 
 typedef struct _ApploaderHeader {
     char date[16];
@@ -33,7 +34,11 @@ BOOL DVDReadAbsAsyncPrio(DVDCommandBlock *block, void *addr, s32 length, s32 off
 
 void __DVDPrepareResetAsync(DVDCBCallback callback);
 
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 
 extern BOOL __OSIsGcam;
 
@@ -49,6 +54,7 @@ extern void *lbl_801A67C0;
 
 extern void *lbl_801A67C4;
 
+#ifdef __MWERKS__
 extern u32 UNK_817FFFF8 : FZGX_ADDR_UNK_817FFFF8;
 
 extern u32 UNK_817FFFFC : FZGX_ADDR_UNK_817FFFFC;
@@ -58,10 +64,21 @@ extern uptr BOOT_REGION_START : FZGX_ADDR_BOOT_REGION_START;
 extern uptr BOOT_REGION_END : FZGX_ADDR_BOOT_REGION_END;
 
 extern u8 OS_REBOOT_BOOL : FZGX_ADDR_OS_REBOOT_BOOL;
+#else
+/* OS low-memory words: the two the apploader reads are owned here; the saved-region bounds and
+ * the reboot flag that OSInit and OSGetResetCode read are port-defined. */
+u32 UNK_817FFFF8;
+u32 UNK_817FFFFC;
+extern uptr BOOT_REGION_START;
+extern uptr BOOT_REGION_END;
+extern u8 OS_REBOOT_BOOL;
+#endif
 
 extern BOOL lbl_801A67C8;
 
 void __OSDoHotReset(int);
+
+void ICFlashInvalidate(void);
 
 static inline void ReadApploader(OSTime time1) {
     if (DVDCheckDisk() == 0 || OSGetTime() - time1 > ((u32)__OSBusClock / 4)) {
@@ -80,6 +97,7 @@ static inline BOOL IsStreamEnabled(void) {
 
 /* Dolphin SDK os/OSReboot.c. Run is a CodeWarrior asm function in the original (sync/isync,
  * then a jump through LR to the reboot buffer, no compiler frame); the rest is C. */
+#ifdef __MWERKS__
 asm void Run(register void *entryPoint) {
     nofralloc
     sync
@@ -87,6 +105,15 @@ asm void Run(register void *entryPoint) {
     mtlr entryPoint
     blr
 }
+#else
+/* Jumps into the apploader's reboot code read from the disc: PowerPC code, which only the
+ * console can run. */
+void Run(void *entryPoint) {
+    (void)entryPoint;
+    fzgx_platform_sync();
+    fzgx_platform_halt();
+}
+#endif
 
 void fn_8000EB04(s32 result, DVDCommandBlock *block) {
     lbl_801A67C8 = 1;

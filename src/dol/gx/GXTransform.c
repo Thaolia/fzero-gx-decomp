@@ -56,7 +56,7 @@ void GXSetProjection(const Mtx44 proj, GXProjectionType type) {
 }
 
 
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 
 void GXSetProjectionv(f32* values) {
     u32 first = __cvt_fp2unsigned(values[0]);

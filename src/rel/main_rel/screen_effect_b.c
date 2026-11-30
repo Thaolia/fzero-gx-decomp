@@ -548,7 +548,7 @@ extern void *fn_1_D35D4(void *name, void *user);
 extern char *strstr(const char *str, const char *needle);
 extern u32 lbl_801A66A0;
 extern s8 fn_1_A5DC4(void);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern void fn_1_A71CC(void);
 extern f32 lbl_8006D188(s16);
 extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);

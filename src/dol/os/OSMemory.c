@@ -7,6 +7,7 @@
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/os/OSError.h>
 #include "sdk_addresses.h"
+#include "platform/os_hooks.h"
 #include "types.h"
 
 u32 OSGetPhysicalMemSize(void) {
@@ -17,7 +18,11 @@ u32 OSGetConsoleSimulatedMemSize(void) {
     return *(u32 *)FZGX_ADDR___OSSimulatedMemSize;
 }
 
+#ifdef __MWERKS__
 vu16 __MEMRegs[64] : FZGX_ADDR___MEMRegs;
+#else
+extern vu16 __MEMRegs[64];
+#endif
 
 BOOL OnReset(BOOL final) {
     if (final != 0) {
@@ -28,6 +33,7 @@ BOOL OnReset(BOOL final) {
 }
 
 extern OSErrorHandler __OSErrorTable[(16 + 1)];
+void __OSUnhandledException(__OSException exception, OSContext *context, u32 dsisr, u32 dar);
 
 
 void MEMIntrruptHandler(__OSInterrupt interrupt, OSContext *context) {
@@ -46,6 +52,7 @@ void MEMIntrruptHandler(__OSInterrupt interrupt, OSContext *context) {
 /* Dolphin SDK os/OSMemory.c: Config24MB, Config48MB and RealMode are CodeWarrior asm
  * functions in the original. They program the instruction and data BATs (mtspr IBAT/DBAT)
  * and leave real mode with rfi through SRR0/SRR1, with no compiler frame. */
+#ifdef __MWERKS__
 static asm void Config24MB(void) {
     nofralloc
     li r7, 0x0
@@ -127,7 +134,42 @@ static asm void RealMode(register u32 addr) {
     mtsrr1 addr
     rfi
 }
+#else
+/* Upper BAT: effective base (high halfword), block length and supervisor/user valid bits. Lower
+ * BAT: physical base (high halfword) and read/write protection. */
+#define BAT_UPPER(base, bits) (((u32)(base) << 16) | (bits))
+#define BAT_LOWER(base, bits) (((u32)(base) << 16) | (bits))
 
+/* MEM1 mapped cached by BAT0 and the rest by BAT2, data and instruction alike. */
+static void ConfigBATs(u32 bat0u, u32 bat2l, u32 bat2u) {
+    fzgx_platform_sync();
+    fzgx_platform_write_spr(DBAT0U, 0);
+    fzgx_platform_write_spr(DBAT0L, BAT_LOWER(0, 0x2));
+    fzgx_platform_write_spr(DBAT0U, bat0u);
+    fzgx_platform_sync();
+    fzgx_platform_write_spr(IBAT0U, 0);
+    fzgx_platform_write_spr(IBAT0L, BAT_LOWER(0, 0x2));
+    fzgx_platform_write_spr(IBAT0U, bat0u);
+    fzgx_platform_sync();
+    fzgx_platform_write_spr(DBAT2U, 0);
+    fzgx_platform_write_spr(DBAT2L, bat2l);
+    fzgx_platform_write_spr(DBAT2U, bat2u);
+    fzgx_platform_sync();
+    fzgx_platform_write_spr(IBAT2U, 0);
+    fzgx_platform_write_spr(IBAT2L, bat2l);
+    fzgx_platform_write_spr(IBAT2U, bat2u);
+    fzgx_platform_sync();
+    fzgx_platform_write_msr(fzgx_platform_read_msr() | 0x30);
+}
+
+static void Config24MB(void) { ConfigBATs(BAT_UPPER(0x8000, 0x1FF), BAT_LOWER(0x0100, 0x2), BAT_UPPER(0x8100, 0xFF)); }
+
+static void Config48MB(void) { ConfigBATs(BAT_UPPER(0x8000, 0x3FF), BAT_LOWER(0x0200, 0x2), BAT_UPPER(0x8200, 0x1FF)); }
+
+/* Retail runs the configuration routine with address translation off (rfi to its physical
+ * address); the routine turns translation back on before it returns. */
+static void RealMode(uptr addr) { ((void (*)(void))addr)(); }
+#endif
 
 __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler);
 
@@ -157,9 +199,9 @@ void __OSInitMemoryProtection() {
         __MEMRegs[20] = 2;
     }
     if (simulatedSize <= 0x1800000) {
-        RealMode((u32)&Config24MB);
+        RealMode((uptr)&Config24MB);
     } else if (simulatedSize <= 0x3000000) {
-        RealMode((u32)&Config48MB);
+        RealMode((uptr)&Config48MB);
     }
     __OSUnmaskInterrupts((0x80000000u >> (4)));
     OSRestoreInterrupts(enabled);

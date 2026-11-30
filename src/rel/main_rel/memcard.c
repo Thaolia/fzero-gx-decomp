@@ -2914,7 +2914,7 @@ extern void GXSetCurrentMtx(u32 value);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void OSTicksToCalendarTime(OSTime, OSCalendarTime *);
-extern s32 __cvt_fp2unsigned(f32);
+extern s32 __cvt_fp2unsigned(f64);
 extern u64 __div2i(u64, u32, u32);
 extern void _restgpr_23(void);
 extern void _restgpr_27(void);

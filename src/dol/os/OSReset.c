@@ -4,6 +4,11 @@
 #include "dolphin/os/OSRtc.h"
 #include "dolphin/os/OSThread.h"
 #include "sdk_addresses.h"
+#ifndef __MWERKS__
+#include <dolphin/base/PPCArch.h>
+#include <dolphin/os/OSTime.h>
+#include "platform/os_hooks.h"
+#endif
 
 typedef struct OSResetQueue {
     OSResetFunctionInfo *first;
@@ -45,6 +50,7 @@ void OSRegisterResetFunction(OSResetFunctionInfo *func) {
  * HID0[ICFI] and syncs, waits on the time base, then writes the reset code to the processor
  * interface reset register and spins; the forward branches pull each stage into the
  * instruction cache before it runs. No compiler frame. */
+#ifdef __MWERKS__
 static asm void Reset(register s32 resetCode) {
     nofralloc
     b prefetch_wait
@@ -85,7 +91,23 @@ spin:
 start:
     b flush
 }
+#else
+extern vu32 __PIRegs[];
 
+/* HID0[ICFI], wait 0x1124 ticks, then the reset code into the processor interface reset register
+ * (PI offset 0x24) and spin until the hardware resets. */
+static void Reset(s32 resetCode) {
+    u32 start;
+    fzgx_platform_write_spr(HID0, fzgx_platform_read_spr(HID0) | 0x8);
+    fzgx_platform_sync();
+    start = OSGetTick();
+    while (OSGetTick() - start < 0x1124)
+        ;
+    __PIRegs[9] = 3;
+    __PIRegs[9] = resetCode;
+    fzgx_platform_halt();
+}
+#endif
 
 // The VI reset register is a hardware MMIO halfword.
 extern volatile u32 __VIRegs[];
@@ -116,6 +138,17 @@ extern vu32 OS_CURRENT_CONTEXT[];
 extern vu32 OS_THREAD_QUEUE[];
 extern vu32 __OSBI2Pointer[];
 extern vu32 __OSModuleInfoList[];
+#ifdef __MWERKS__
+#define RESET_ACTIVE_THREADS (*(OSThread **)RESET_CACHED(0xdc))
+#define RESET_THREAD_NEXT(thread) (*(OSThread **)((u8 *)thread + 764))
+#define RESET_THREAD_STATE(thread) (*(u16 *)((u8 *)thread + 712))
+#else
+extern OSThreadQueue __OSActiveThreadQueue;
+extern u8 OS_REBOOT_BOOL;
+#define RESET_ACTIVE_THREADS (__OSActiveThreadQueue.head)
+#define RESET_THREAD_NEXT(thread) ((thread)->linkActive.next)
+#define RESET_THREAD_STATE(thread) ((thread)->state)
+#endif
 
 static inline BOOL CallResetFunctions(BOOL final) {
     OSResetFunctionInfo *info;
@@ -136,10 +169,10 @@ static inline BOOL CallResetFunctions(BOOL final) {
 static inline void KillThreads(void) {
     OSThread *v8;
     OSThread *v9;
-    v8 = *(OSThread **)RESET_CACHED(0xdc);
+    v8 = RESET_ACTIVE_THREADS;
     while (v8 != 0) {
-        v9 = *(OSThread **)((u8 *)v8 + 764);
-        switch (*(u16 *)((u8 *)v8 + 712)) {
+        v9 = RESET_THREAD_NEXT(v8);
+        switch (RESET_THREAD_STATE(v8)) {
         case 1:
         case 4:
             OSCancelThread(v8);
@@ -180,12 +213,18 @@ void OSResetSystem(int arg0, u32 arg1, int arg2) {
         __OSReboot(arg1, arg2);
     }
     KillThreads();
+#ifdef __MWERKS__
     memset(RESET_CACHED(0x40), 0, 140);
     memset(RESET_CACHED(0xd4), 0, 20);
     memset(RESET_CACHED(0xf4), 0, 4);
     memset(RESET_CACHED(0x3000), 0, 192);
     memset(RESET_CACHED(0x30c8), 0, 12);
     memset(RESET_CACHED(0x30e2), 0, 1);
+#else
+    /* Retail clears the OS low-memory globals here (debugger hooks, current context, thread queue,
+     * exception and interrupt tables, module list, reboot flag); of those, a host has the flag. */
+    OS_REBOOT_BOOL = 0;
+#endif
     __PADDisableRecalibration(v0);
 }
 
@@ -194,6 +233,7 @@ typedef struct Unk {
     u32 resetCode;
 } Unk;
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 volatile u8
     DAT_800030e2 : FZGX_ADDR_DAT_800030e2; // fzgx-allow: S2 SDK asynchronous state
@@ -201,6 +241,12 @@ volatile u8
 // Hardware or OS state can change asynchronously.
 volatile Unk
     DAT_cc003000 : FZGX_ADDR_DAT_cc003000; // fzgx-allow: S2 SDK asynchronous state
+#else
+/* The OS reboot flag (OSReboot.c's OS_REBOOT_BOOL, port-defined) and the processor interface
+ * registers (the linker-defined register block). */
+#define DAT_800030e2 OS_REBOOT_BOOL
+#define DAT_cc003000 (*(volatile Unk *)__PIRegs) // fzgx-allow: S2 memory-mapped register
+#endif
 
 u32 OSGetResetCode(void) {
     if (DAT_800030e2 != 0) {

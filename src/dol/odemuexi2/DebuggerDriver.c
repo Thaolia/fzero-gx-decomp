@@ -18,8 +18,12 @@ int OSDisableInterrupts(void);
 
 int OSRestoreInterrupts(int enabled);
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 volatile u32 __EXIRegs[] : FZGX_ADDR___EXIRegs;
+#else
+extern vu32 __EXIRegs[];
+#endif
 
 extern u8 lbl_801A6688;
 
@@ -164,7 +168,9 @@ u32 fn_8008F7E4(void) {
 }
 
 
+#ifdef __MWERKS__
 vu32 __EXIRegs[16] : FZGX_ADDR___EXIRegs;
+#endif
 
 void fn_8008F838(u32 *arg0, u32 arg1) {
     BOOL enabled = OSDisableInterrupts();
@@ -176,7 +182,11 @@ void fn_8008F838(u32 *arg0, u32 arg1) {
     OSRestoreInterrupts(enabled);
 }
 
+#ifdef __MWERKS__
 vu32 __PIRegs[16] : FZGX_ADDR___PIRegs;
+#else
+extern vu32 __PIRegs[];
+#endif
 
 void fn_8008F8B0(s32 arg0, void *arg1) {
     __PIRegs[0] = 0x1000;
@@ -299,7 +309,11 @@ BOOL fn_8008FC3C(void *buf, s32 len, u32 type) {
     if (type == 0) {
         data = __EXIRegs[2 * 5 + 4];
         for (i = 0; i < len; i++) {
+#ifdef __MWERKS__
             *((u8 *)buf)++ = (u8)(data >> ((3 - i) * 8));
+#else
+            *(*(u8 **)&buf)++ = (u8)(data >> ((3 - i) * 8));
+#endif
         }
     }
     return TRUE;

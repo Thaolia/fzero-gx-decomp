@@ -7,6 +7,7 @@ __declspec(section ".init") void *memset(void *dest, int value, size_t size) {
     return dest;
 }
 
+#ifdef __MWERKS__
 #define cpd ((unsigned char *)dst)
 #define lpd ((unsigned long *)dst)
 #define deref_auto_inc(p) *++(p)
@@ -72,6 +73,17 @@ __declspec(section ".init") void __fill_mem(void *dst, int val, size_t n) {
 #undef deref_auto_inc
 #undef lpd
 #undef cpd
+#else
+/* The original stores through lvalue casts and assumes a 32-bit unsigned long. */
+__declspec(section ".init") void __fill_mem(void *dst, int val, size_t n) {
+    unsigned char *p = (unsigned char *)dst;
+
+    while (n != 0) {
+        *p++ = (unsigned char)val;
+        n--;
+    }
+}
+#endif
 
 __declspec(section ".init") void *memcpy(void *dest, const void *src, size_t n) {
     const u8 *s;

@@ -134,7 +134,7 @@ extern u16 lbl_1_bss_8F980[16];
 extern u16 lbl_1_bss_8F9A0[480];
 extern f32 lbl_1_rodata_DD58;
 extern f64 lbl_1_rodata_DD60;
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern u32 fn_1_58C4(void);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_49514(u32 *);

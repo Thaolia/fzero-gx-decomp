@@ -13,8 +13,12 @@ void fn_8008F8F0(void);
 /* --- dol/fn_8008F92C.c --- */
 BOOL fn_8008F92C(u32 *value);
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 volatile u32 __EXIRegs[] : FZGX_ADDR___EXIRegs;
+#else
+extern vu32 __EXIRegs[];
+#endif
 
 BOOL fn_8008FC3C(void *buffer, s32 bytecounter, u32 write);
 
@@ -90,7 +94,9 @@ BOOL fn_8008FB90(u32 *value);
 
 /* --- dol/fn_8008FC3C.c --- */
 /* --- dol/fn_8008FC3C.c --- */
+#ifdef __MWERKS__
 vu32 __EXIRegs[16] : FZGX_ADDR___EXIRegs;
+#endif
 
 BOOL fn_8008FC3C(void *buf, s32 len, u32 type);
 

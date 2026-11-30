@@ -660,7 +660,7 @@ extern void fn_1_13ABA8(u32 arg0);
 extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
 extern u16 fn_1_A5DB0(void);
 extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
 extern void fn_1_138144(sptr arg0, s32 arg1);
 extern void fn_1_13C5EC(u8 arg0);

@@ -11,6 +11,7 @@ void *memcpy(void *dest, const void *src, size_t n);
 void __OSSystemCallVectorStart(void);
 void __OSSystemCallVectorEnd(void);
 
+#ifdef __MWERKS__
 asm void SystemCallVector(void) {
 entry __OSSystemCallVectorStart
     nofralloc
@@ -33,6 +34,12 @@ void __OSInitSystemCall(void) {
     __sync();
     ICInvalidateRange(addr, 0x100);
 }
+#else
+/* The vector makes `sc` a HID0 synchronisation (PPCSync, DCFlushRange, DCStoreRange); hosts call
+ * fzgx_platform_sync instead, and there is no vector to install. */
+void __OSInitSystemCall(void) {
+}
+#endif
 
 // fn_80010140: empty in retail (single blr).
 void fn_80010140(void) {

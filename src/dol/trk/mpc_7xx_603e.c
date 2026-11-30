@@ -9,6 +9,7 @@
 extern u8 gTRKCPUState[];
 extern u8 gTRKRestoreFlags[];
 
+#ifdef __MWERKS__
 asm void TRKSaveExtended1Block(void) {
     nofralloc
     lis r2, gTRKCPUState@h
@@ -123,7 +124,13 @@ L_8008CC90:
     stw r31, 0x278(r2)
     blr
 }
+#else
+/* No supervisor registers on a host: there is no extended block to save or restore. */
+void TRKSaveExtended1Block(void) {
+}
+#endif
 
+#ifdef __MWERKS__
 asm void TRKRestoreExtended1Block(void) {
     nofralloc
     lis r2, gTRKCPUState@h
@@ -241,4 +248,8 @@ L_8008CDEC:
     mtear r31
     blr
 }
+#else
+void TRKRestoreExtended1Block(void) {
+}
+#endif
 

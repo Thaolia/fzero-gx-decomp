@@ -11,6 +11,8 @@ s32 OSEnableScheduler();
 extern void *__OSGetExceptionHandler(u32 exception);
 extern void __OSSetExceptionHandler(u32 exception, void *handler);
 static void DecrementerExceptionHandler(register __OSException exception, register OSContext *context);
+void OSLoadContext(OSContext *context);
+void __OSReschedule(void);
 
 extern struct OSAlarmQueue {
     OSAlarm *head;
@@ -168,6 +170,7 @@ void DecrementerExceptionCallback(register __OSException exception, register OSC
 /* Dolphin SDK os/OSAlarm.c: the decrementer exception entry is a CodeWarrior asm function
  * (it saves the interrupted context's GPRs and GQRs without a compiler frame, then branches
  * to the C callback). */
+#ifdef __MWERKS__
 static asm void DecrementerExceptionHandler(register __OSException exception, register OSContext *context) {
     nofralloc
     stw r0, 0x0(context)
@@ -191,3 +194,8 @@ static asm void DecrementerExceptionHandler(register __OSException exception, re
     stwu r1, -0x8(r1)
     b DecrementerExceptionCallback
 }
+#else
+static void DecrementerExceptionHandler(__OSException exception, OSContext *context) {
+    DecrementerExceptionCallback(exception, context);
+}
+#endif

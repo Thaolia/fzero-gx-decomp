@@ -5,13 +5,19 @@
 #include <dolphin/os/OSTime.h>
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
+#include "dolphin/hw_regs.h"
 
 typedef void (*AISCallback)(u32 count);
 typedef void (*AIDCallback)();
 
+#ifdef __MWERKS__
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
 vu32 __AIRegs[8] : FZGX_ADDR___AIRegs;
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern vu16 __DSPRegs[32];
+extern vu32 __AIRegs[8];
+#endif
 
 void OSRegisterVersion(const char *id);
 __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler);
@@ -81,7 +87,7 @@ void AISetStreamPlayState(u32 state) {
 }
 
 u32 AIGetStreamPlayState(void) {
-    return (*(u32 *)0xCC006C00 & 0x1);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return (HW_REG_LITERAL(u32, __AIRegs, 0) & 0x1);
 }
 
 static inline u32 AIGetStreamPlayState_inline(void) { return __AIRegs[0] & 1; }
@@ -116,7 +122,7 @@ void AISetDSPSampleRate(u32 rate) {
 }
 
 u32 AIGetDSPSampleRate(void) {
-    return (((*(u32 *)0xCC006C00 >> 6) & 0x1) ^ 1);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return (((HW_REG_LITERAL(u32, __AIRegs, 0) >> 6) & 0x1) ^ 1);
 }
 
 void __AI_set_stream_sample_rate(u32 rate) {
@@ -148,17 +154,15 @@ void __AI_set_stream_sample_rate(u32 rate) {
 
 /* --- dol/AIGetStreamSampleRate.c --- */
 u32 AIGetStreamSampleRate(void) {
-    return ((*(u32 *)0xCC006C00 >> 1) & 0x1);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return ((HW_REG_LITERAL(u32, __AIRegs, 0) >> 1) & 0x1);
 }
 
 /* --- dol/AISetStreamVolLeft.c --- */
 void AISetStreamVolLeft(u8 volume) { __AIRegs[1] = (__AIRegs[1] & ~0xFF) | (volume & 0xFF); }
 
 /* --- dol/AIGetStreamVolLeft.c --- */
-#define AI_STREAM_VOL_LEFT_ADDR 0xCC006C04 // fzgx-allow: A1 hardware register address
-
 u8 AIGetStreamVolLeft(void) {
-    return *(volatile u32 *)AI_STREAM_VOL_LEFT_ADDR; // fzgx-allow: A2 hardware register access
+    return HW_REG_LITERAL(vu32, __AIRegs, 1);
 }
 
 /* --- dol/AISetStreamVolRight.c --- */
@@ -167,7 +171,7 @@ void AISetStreamVolRight(u8 volume) {
 }
 
 u8 AIGetStreamVolRight(void) {
-    return ((*(u32 *)0xCC006C04 >> 8) & 0xFF);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return ((HW_REG_LITERAL(u32, __AIRegs, 1) >> 8) & 0xFF);
 }
 
 static inline void AIResetStreamSampleCount(void) { __AIRegs[0] = (__AIRegs[0] & ~0x20) | 0x20; }
@@ -236,6 +240,7 @@ extern u8 *lbl_801A69AC;
 /* Dolphin SDK ai/ai.c: __AICallbackStackSwitch is a CodeWarrior asm function in the
  * original. It saves the stack pointer, switches r1 to the DMA callback stack, calls the
  * callback through LR and restores the old stack (fralloc builds the frame). */
+#ifdef __MWERKS__
 asm void __AICallbackStackSwitch(register AIDCallback cb) {
     fralloc
     lis r5, lbl_801A69AC@ha
@@ -253,6 +258,10 @@ asm void __AICallbackStackSwitch(register AIDCallback cb) {
     frfree
     blr
 }
+#else
+/* The callback stack only matters on the console; a host calls it on its own stack. */
+void __AICallbackStackSwitch(register AIDCallback cb) { cb(); }
+#endif
 
 void __AI_SRC_INIT(void) {
     OSTime rising_32khz = 0;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include <dolphin/os.h>
+#include "platform/os_hooks.h"
 
 /* Dolphin SDK db/db.c. __DBExceptionDestination is a CodeWarrior asm function in the
  * original (it turns address translation back on with mtmsr and branches to the C handler,
@@ -44,6 +45,7 @@ void __DBExceptionDestinationAux(void) {
     PPCHalt();
 }
 
+#ifdef __MWERKS__
 asm void __DBExceptionDestination(void) {
     nofralloc
     mfmsr r3
@@ -51,6 +53,12 @@ asm void __DBExceptionDestination(void) {
     mtmsr r3
     b __DBExceptionDestinationAux
 }
+#else
+void __DBExceptionDestination(void) {
+    fzgx_platform_write_msr(fzgx_platform_read_msr() | 0x30);
+    __DBExceptionDestinationAux();
+}
+#endif
 
 u32 __DBIsExceptionMarked(u32 arg0) {
     return (__DBInterface->exceptionMask & (1 << (arg0 & 0xFF)));

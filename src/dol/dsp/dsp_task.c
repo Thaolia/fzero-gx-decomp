@@ -24,7 +24,11 @@ void __DSP_exec_task(DSPTaskInfo *, DSPTaskInfo *);
 
 void __DSP_remove_task(DSPTaskInfo *task);
 
+#ifdef __MWERKS__
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
+#else
+extern vu16 __DSPRegs[32];
+#endif
 
 extern DSPTaskInfo *lbl_801A6BAC;
 

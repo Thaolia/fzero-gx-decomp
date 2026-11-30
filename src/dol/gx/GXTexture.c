@@ -4,7 +4,9 @@
 #include <types.h>
 #include "sdk_addresses.h"
 #include "dolphin/hw_regs.h"
+#include "dolphin/gx_platform.h"
 
+void *memset(void *dest, int value, u32 size);
 void fn_80035960(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6);
 
 typedef enum _GXCITexFmt { GX_TF_C4 = 8, GX_TF_C8, GX_TF_C14X2 } GXCITexFmt;
@@ -108,7 +110,7 @@ typedef struct __GXTexObjInt_struct {
     u32 mode1;
     u32 image0;
     u32 image3;
-    void *userData;
+    u32 userData;
     GXTexFmt fmt;
     u32 tlutName;
     u16 loadCnt;
@@ -168,7 +170,11 @@ void GXInitTexObj(GXTexObj *obj, void *image_ptr, u16 width, u16 height, GXTexFm
         (t->image0) =
             ((u32)(t->image0) & ~(((1 << (4)) - 1) << (20))) | ((u32)(format & 0xF) << (20));
     } while (0);
+#ifdef __MWERKS__
     imageBase = (u32)((uptr)image_ptr >> 5) & 0x01FFFFFF;
+#else
+    imageBase = (FZGX_GX_ADDRESS(image_ptr) >> 5) & 0x01FFFFFF;
+#endif
     do {
         (t->image3) = ((u32)(t->image3) & ~(((1 << (21)) - 1) << (0))) | ((u32)(imageBase) << (0));
     } while (0);
@@ -280,8 +286,12 @@ void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter
                               ((int)(reg2) << (31 - (16) - ((23 - 16 + 1)) + 1));
 }
 
-void fn_80036058(struct fn_80036058_Arg0 *arg0, u32 arg1) {
-    arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | ((arg1 >> 5) & 0x1FFFFFF));
+void fn_80036058(struct fn_80036058_Arg0 *arg0, void *arg1) {
+#ifdef __MWERKS__
+    arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | (((u32)arg1 >> 5) & 0x1FFFFFF));
+#else
+    arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | ((FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFFF));
+#endif
 }
 
 void fn_80036070(const Fn80036070Data *data, u32 *out_scaled, u16 *out_width, u16 *out_height,

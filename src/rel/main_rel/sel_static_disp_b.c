@@ -1314,7 +1314,7 @@ extern void GXGetProjectionv(f32 *);
 extern u32 GXGetScissor(void *,void *,void *,void *);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void OSReport(const char *format, ...);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern void fn_1_103090(void *entry);
 extern void fn_1_1030A4(void *entry);
 extern void fn_1_103264(void *entry, void *arg);

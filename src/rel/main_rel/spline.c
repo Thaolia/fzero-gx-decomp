@@ -1614,7 +1614,15 @@ s32 fn_1_F7BE4(s16 arg0) {
 /* fzgx:end fn_1_F7BE4 */
 
 /* fzgx:begin fn_1_F7C48 */
+#ifdef __MWERKS__
 extern u64 __shl2i(u32, u32, s32);
+#elif !defined(SPLINE_SHL2I)
+#define SPLINE_SHL2I
+/* The runtime's __shl2i takes one s64; this spelling passes its two register halves, which only
+   coincides with the s64 argument on 32-bit PowerPC. */
+extern u64 spline_shl2i(s64, s32) __asm__("__shl2i");
+#define __shl2i(hi, lo, n) spline_shl2i((s64)(((u64)(hi) << 32) | (u32)(lo)), (n))
+#endif
 
 s16 fn_1_F7C48(s16 arg) {
     u64 mask = (u64)1 << arg;
@@ -1631,7 +1639,15 @@ s16 fn_1_F7C48(s16 arg) {
 /* fzgx:end fn_1_F7C48 */
 
 /* fzgx:begin fn_1_F7CAC */
+#ifdef __MWERKS__
 extern u64 __shl2i(u32, u32, s32);
+#elif !defined(SPLINE_SHL2I)
+#define SPLINE_SHL2I
+/* The runtime's __shl2i takes one s64; this spelling passes its two register halves, which only
+   coincides with the s64 argument on 32-bit PowerPC. */
+extern u64 spline_shl2i(s64, s32) __asm__("__shl2i");
+#define __shl2i(hi, lo, n) spline_shl2i((s64)(((u64)(hi) << 32) | (u32)(lo)), (n))
+#endif
 
 void fn_1_F7CAC(s16 value) {
     u64 mask = (u64)1 << value;

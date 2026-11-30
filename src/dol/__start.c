@@ -1,4 +1,7 @@
 #include "types.h"
+#ifndef __MWERKS__
+#include "dolphin/hw_regs.h"
+#endif
 
 extern void __init_registers(void);
 extern void __init_hardware(void);
@@ -15,8 +18,14 @@ u8 Debug_BBA;
 
 extern void OSResetSystem(int, u32, int);
 
+#ifdef __MWERKS__
+#define OS_PAD_BUTTON (*(volatile u16 *)0x800030E4)  /* fzgx-allow: A1,A2 unnamed OS memory */
+#else
+#define OS_PAD_BUTTON __OSPadButton
+#endif
+
 __declspec(section ".init") void __check_pad3(void) {
-    if ((*(volatile u16 *)0x800030E4 & 0xEEF) == 0xEEF) {  /* fzgx-allow: A1,A2 unnamed OS memory */
+    if ((OS_PAD_BUTTON & 0xEEF) == 0xEEF) {
         OSResetSystem(0, 0, 0);
     }
 }
@@ -31,8 +40,10 @@ __declspec(section ".init") u8 __get_debug_bba(void) {
 
 /* The GX entry point and register setup run before the normal C ABI exists.
  * These are the original frameless SDK assembly routines, transcribed from
- * the matched GX assembly. See config/original_assembly.json. */
+ * the matched GX assembly. See config/original_assembly.json. A port has its own
+ * entry point, so other compilers leave them out. */
 
+#ifdef __MWERKS__
 __declspec(weak) __declspec(section ".init") asm void __start(void) {
     nofralloc
     bl __init_registers
@@ -173,6 +184,7 @@ __declspec(section ".init") asm void __init_registers(void) {
     ori r13, r13, _SDA_BASE_@l
     blr
 }
+#endif
 
 typedef struct {
     void *src;  /* 0x0 */

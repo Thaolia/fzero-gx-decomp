@@ -3336,7 +3336,7 @@ extern void GXInitLightDistAttn(GXLightObj *lt, f32 ref_dist, f32 ref_br, s32 fn
 extern void GXInvalidateTexAll(void);
 extern u32 GXLoadPosMtxImm(u32, u32);
 extern void OSReport(const char *, ...);
-extern s32 __cvt_fp2unsigned(f32);
+extern s32 __cvt_fp2unsigned(f64);
 extern f64 __fabs(f64);
 extern void _restgpr_27(void);
 extern void _savegpr_27(void);

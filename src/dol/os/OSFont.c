@@ -38,8 +38,14 @@ typedef struct OSFontHeader {
     u8 c3;
 } OSFontHeader;
 
+#ifdef __MWERKS__
 volatile int __OSTVMode : FZGX_ADDR___OSTVMode; /* fzgx-allow: S2 SDK asynchronous state */
 vu16 __VIRegs[59] : FZGX_ADDR___VIRegs;
+#else
+/* Port-defined (dolphin/hw_regs.h) and the linker-defined VI register block. */
+extern u32 __OSTVMode;
+extern vu16 __VIRegs[59];
+#endif
 
 extern u16 lbl_801A6438;
 extern OSFontHeader *lbl_801A6798;

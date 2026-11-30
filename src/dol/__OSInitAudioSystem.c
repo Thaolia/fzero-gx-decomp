@@ -20,7 +20,11 @@ extern u32 __OSArenaHi;
 /* --- dol/OSAudioSystem.c --- */
 void *memcpy(void *dest, const void *src, size_t n);
 
+#ifdef __MWERKS__
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
+#else
+extern vu16 __DSPRegs[32];
+#endif
 
 extern u8 DSPInitCode[128];
 

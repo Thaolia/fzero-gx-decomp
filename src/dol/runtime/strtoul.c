@@ -1,5 +1,10 @@
 #include "types.h"
 
+static inline int toupper(int c);
+static inline int isspace(int c);
+static inline int isdigit(int c);
+static inline int isalpha(int c);
+
 enum __ReadProcActions {
     __GetAChar,
     __UngetAChar,

@@ -15,7 +15,14 @@ extern struct gTRKState_t gTRKState;
 extern struct lbl_801A5638_t lbl_801A5638[];
 extern u32 gTRKCPUState[];
 extern u32 lbl_8015B898[];
+#ifdef __MWERKS__
 extern u8 gTRKInterruptVectorTable[];
+#else
+/* The exception vector templates (an asm unit in .init) that the debugger copies over the PowerPC
+   vectors. A host has no such vectors and never starts the debugger, so the table is empty bytes of
+   retail's size. */
+u8 gTRKInterruptVectorTable[0x1F34];
+#endif
 
 extern u32 fn_8008B0E0(void);
 extern void fn_8008AFF0(u32, u32);
@@ -31,6 +38,7 @@ extern u8 _db_stack_addr[];
  * stmw, disable external interrupts in the MSR, switch r1 to the debugger stack and enter
  * TRK_main, with no compiler frame. The register file is reloaded with `lmw r0`, an invalid
  * form GNU as rejects but CodeWarrior assembles. */
+#ifdef __MWERKS__
 asm void InitMetroTRK(void) {
     nofralloc
     subi r1, r1, 0x4
@@ -73,7 +81,14 @@ L_8008CF40:
     b TRK_main
     blr
 }
+#else
+/* No debugger transport exists on a host: return to the caller, as the original does when
+ * InitMetroTRKCommTable reports failure. */
+void InitMetroTRK(void) {
+}
+#endif
 
+#ifdef __MWERKS__
 __declspec(weak) asm void InitMetroTRK_BBA(void) {
     nofralloc
     subi r1, r1, 0x4
@@ -115,6 +130,10 @@ L_8008CFD4:
     b TRK_main
     blr
 }
+#else
+__declspec(weak) void InitMetroTRK_BBA(void) {
+}
+#endif
 
 s32 TRKInitializeTarget(void) {
     u32 t0;

@@ -1,4 +1,7 @@
 #include "types.h"
+#ifndef __MWERKS__
+#include "platform/os_hooks.h"
+#endif
 
 typedef u32 (*__init_cpp_Fn)(void);
 
@@ -11,6 +14,7 @@ extern void __OSCacheInit(void);
 /* The SDK's mixed startup unit enters these routines without a C frame.
  * The instructions below are from the GX .init routines; see the TU map
  * and the scoped entries in config/original_assembly.json. */
+#ifdef __MWERKS__
 __declspec(section ".init") asm void __init_hardware(void) {
     nofralloc
     mfmsr r0
@@ -41,6 +45,16 @@ flush_line:
     isync
     blr
 }
+#else
+/* __init_hardware (MSR[FP], paired singles, FPRs, caches) only runs from the PowerPC entry
+ * point. __flush_cache stores the data lines and invalidates the instruction lines of a range
+ * __init_data copied. */
+__declspec(section ".init") void __flush_cache(void *addr, u32 size) {
+    fzgx_platform_cache_range(FZGX_CACHE_DC_STORE, addr, size);
+    fzgx_platform_cache_range(FZGX_CACHE_IC_INVALIDATE, addr, size);
+    fzgx_platform_sync();
+}
+#endif
 
 void __init_cpp(void);
 

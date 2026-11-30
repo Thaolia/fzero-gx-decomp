@@ -192,7 +192,7 @@ extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
 extern void fn_1_5233C(void* arg0, void* arg1);
 extern f32 fn_1_4B068(const char*);
 extern u16 fn_1_A5DB0(void);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern int sprintf(char *s, const char *format, ...);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_4966C(f32 value1, f32 value2);
@@ -797,7 +797,7 @@ typedef struct fn_1_151668_StaticDisp_fn_1_14328C {
     s32 value_272c;
 } fn_1_151668_StaticDisp_fn_1_14328C;
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern int sprintf(char *s, const char *format, ...);
 extern size_t strlen(const char *str);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);

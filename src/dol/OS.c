@@ -8,6 +8,7 @@
 #include <dolphin/types.h>
 #include <dolphin/base/PPCArch.h>
 #include "sdk_addresses.h"
+#include "platform/os_hooks.h"
 
 
 typedef void (*__OSExceptionHandler)(__OSException exception, OSContext *context);
@@ -44,6 +45,18 @@ typedef struct BI2Debug {
 } BI2Debug;
 
 void *memcpy(void *dest, const void *src, size_t n);
+
+void *memset(void *dest, int value, size_t n);
+
+void __OSInterruptInit(void);
+
+void __OSThreadInit(void);
+
+void EXIInit(void);
+
+void SIInit(void);
+
+void EnableMetroTRKInterrupts(void);
 
 void OSReport(const char *msg, ...);
 
@@ -140,11 +153,18 @@ extern u32 __DVDLongFileNameFlag;
 
 extern u32 __PADSpec;
 
+#ifdef __MWERKS__
 extern uptr BOOT_REGION_START : FZGX_ADDR_BOOT_REGION_START;
 
 extern uptr BOOT_REGION_END : FZGX_ADDR_BOOT_REGION_END;
 
 vu16 __OSDeviceCode : FZGX_ADDR___OSDeviceCode;
+#else
+/* OS low-memory globals, port-defined. */
+extern uptr BOOT_REGION_START;
+extern uptr BOOT_REGION_END;
+extern vu16 __OSDeviceCode;
+#endif
 
 static DVDDriveInfo DriveInfo;
 
@@ -157,6 +177,7 @@ extern f32 ZeroPS[2];
 
 /* Assembly in the original: the SDK's os.c writes __OSFPRInit as a CodeWarrior asm
  * function (MSR/HID2 access, paired-single and FPSCR initialisation, no compiler frame). */
+#ifdef __MWERKS__
 asm void __OSFPRInit(void) {
     nofralloc
     mfmsr r3
@@ -235,6 +256,15 @@ no_paired_singles:
     mtfsf 0xff, f0
     blr
 }
+#else
+/* MSR[FP] on, then every FPR (and, with paired singles enabled in HID2, every paired-single
+ * register) and the FPSCR cleared. A host's floating-point registers are the compiler's own; only
+ * the FPSCR state carries over. */
+void __OSFPRInit(void) {
+    fzgx_platform_write_msr(fzgx_platform_read_msr() | 0x2000);
+    fzgx_platform_write_fpscr(0);
+}
+#endif
 
 u32 OSGetConsoleType() {
     if (BootInfo_801A6748 == ((void *)0) || BootInfo_801A6748->consoleType == 0) {
@@ -258,12 +288,12 @@ void ClearArena(void) {
     }
     if ((uptr)OSGetArenaLo() < (uptr)__OSSavedRegionStart) {
         if ((uptr)OSGetArenaHi() <= (uptr)__OSSavedRegionStart) {
-            memset((uptr)OSGetArenaLo(), 0U, (uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
+            memset(OSGetArenaLo(), 0U, (uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
             return;
         }
         memset(OSGetArenaLo(), 0U, (uptr)__OSSavedRegionStart - (uptr)OSGetArenaLo());
         if ((uptr)OSGetArenaHi() > (uptr)__OSSavedRegionEnd) {
-            memset((uptr)__OSSavedRegionEnd, 0, (uptr)OSGetArenaHi() - (uptr)__OSSavedRegionEnd);
+            memset(__OSSavedRegionEnd, 0, (uptr)OSGetArenaHi() - (uptr)__OSSavedRegionEnd);
         }
     }
 }
@@ -395,6 +425,7 @@ void OSInit(void) {
     }
 }
 
+#ifdef __MWERKS__
 static uptr __OSExceptionLocations[] = {
     0x00000100, 0x00000200, 0x00000300, 0x00000400, 0x00000500, 0x00000600, 0x00000700, 0x00000800,
     0x00000900, 0x00000C00, 0x00000D00, 0x00000F00, 0x00001300, 0x00001400, 0x00001700,
@@ -480,6 +511,21 @@ asm void __OSDBJump(void) {
     bla     0x60
 entry __OSDBJUMPEND
 }
+#else
+/* Retail copies OSExceptionVector into every PowerPC exception vector (and the debugger
+ * integrator to 0x60), with the handler table in low memory. A host takes no
+ * PowerPC exceptions: only the handler table is set up, and the vector code (__OSEVStart..
+ * __OSEVEnd, __OSDBINTSTART..__OSDBJUMPEND) does not exist. */
+void OSExceptionInit(void) {
+    static __OSExceptionHandler exceptionTable[16];
+    __OSException exception;
+    OSExceptionTable = exceptionTable;
+    for (exception = 0; exception < (14 + 1); exception++) {
+        __OSSetExceptionHandler(exception, OSDefaultExceptionHandler);
+    }
+    DBPrintf("Exceptions initialized...\n");
+}
+#endif
 
 __OSExceptionHandler __OSSetExceptionHandler(__OSException exception, __OSExceptionHandler handler) {
     __OSExceptionHandler oldHandler;
@@ -497,6 +543,7 @@ __OSExceptionHandler __OSGetExceptionHandler(__OSException exception) {
  * mtsrr0/mtsrr1 and rfi (privileged; MWCC never emits them from C), no MWCC prologue or
  * epilogue. OSExceptionInit copies it to every exception vector between the
  * __OSEVStart/__OSEVEnd labels and patches the word at __OSEVSetNumber. */
+#ifdef __MWERKS__
 static asm void OSExceptionVector(void) {
     nofralloc
 entry __OSEVStart
@@ -595,6 +642,26 @@ void __OSPSInit(void) {
         mtspr   919, r3        /* GQR7 */
     }
 }
+#else
+/* Retail stores the interrupted GPRs and GQRs into the context, then passes DSISR and DAR on. */
+void OSDefaultExceptionHandler(__OSException exception, OSContext *context) {
+    int i;
+    for (i = 1; i < 8; i++) {
+        context->gqr[i] = fzgx_platform_read_spr(GQR0 + i);
+    }
+    __OSUnhandledException(exception, context, fzgx_platform_read_spr(18), fzgx_platform_read_spr(19));
+}
+
+void __OSPSInit(void) {
+    int i;
+    PPCMthid2(PPCMfhid2() | 0xA0000000);
+    ICFlashInvalidate();
+    __sync();
+    for (i = 0; i < 8; i++) {
+        fzgx_platform_write_spr(GQR0 + i, 0);
+    }
+}
+#endif
 
 u32 __OSGetDIConfig(void) {
     return __DIRegs.config & 0xff;

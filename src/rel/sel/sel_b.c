@@ -3618,7 +3618,7 @@ extern u8 lbl_10_data_EF0__fzgx_offset_0[];
 extern u8 lbl_10_data_EF8__fzgx_offset_0[];
 extern int fn_1_D66B0(void);
 extern u8 fn_1_128DD8(u8 value);
-extern void *__cvt_fp2unsigned(f64);
+extern u32 __cvt_fp2unsigned(f64);
 extern void *fn_1_5417C(u32 number); /* ordinal suffix of a number: font.c fn_1_541A8 reads it as u32 */
 extern u32 fn_1_53FE4(void *, u32);
 extern void fn_1_4CF3C(const char *format, f32 x, ...);

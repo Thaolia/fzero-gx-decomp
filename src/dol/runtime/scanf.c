@@ -1,4 +1,8 @@
 #include "types.h"
+#include "runtime/va_list.h"
+
+static inline int isspace(int c);
+static inline int isdigit(int c);
 
 typedef struct FnState {
     char *cursor;
@@ -11,15 +15,12 @@ typedef long double f128;
 
 typedef unsigned short wchar_t;
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} __va_list[1];
-
 typedef __va_list va_list;
+
+#ifndef __MWERKS__
+#define _var_arg_typeof(T) T
+#define __va_arg(ap, T) (&(T){__builtin_va_arg(ap, T)})
+#endif
 
 enum __ReadProcActions { __GetAChar, __UngetAChar, __TestForError };
 
@@ -49,7 +50,9 @@ int fn_80082A7C(int (*ReadProc)(void *, int, int), void *ReadProcArg, const char
                 va_list arg);
 int __StringRead(void *context, int character, int action);
 
+#ifdef __MWERKS__
 void *__va_arg(va_list v_list, u8 type);
+#endif
 
 extern const u8 lbl_8015B100[256];
 
@@ -585,7 +588,7 @@ int sscanf(const char *input, const char *format_string, ...) {
     va_list arguments;
     FnState control;
 
-    __builtin_va_info(&arguments);
+    fzgx_va_start(arguments, format_string);
     control.cursor = (char *)input;
     if (input == 0 || *control.cursor == '\0') {
         return -1;

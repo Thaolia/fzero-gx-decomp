@@ -80,6 +80,7 @@ void _restgpr_29(void);
 void _restgpr_30(void);
 void _restgpr_31(void);
 
+#ifdef __MWERKS__
 asm void __cvt_fp2unsigned(void) {
     nofralloc
     stwu r1, -0x10(r1)
@@ -743,4 +744,94 @@ L_80079EE8:
     addi r1, r1, 0x10
     blr
 }
+#else
+/* C equivalents of the arithmetic and conversion helpers, with the PowerPC EABI operands as C
+ * parameters (a 64-bit operand is one argument, not a register pair). The save/restore entries
+ * only exist for MWCC prologues and have no meaning elsewhere. */
 
+/* lbl_80094E30 holds 0.0, 2^32 and 2^31. Negative values give 0, values >= 2^32 0xFFFFFFFF,
+ * NaN 0 (fctiwz gives 0x80000000, then the 2^31 bias wraps it). */
+u32 __cvt_fp2unsigned(f64 x) {
+    if (x < 0.0) {
+        return 0;
+    }
+    if (x >= 4294967296.0) {
+        return 0xFFFFFFFF;
+    }
+    if (x != x) {
+        return 0;
+    }
+    return (u32)x;
+}
+
+u64 __div2u(u64 a, u64 b) {
+    return b != 0 ? a / b : 0;
+}
+
+/* Divides the magnitudes and negates when the signs differ, as the original does. */
+s64 __div2i(s64 a, s64 b) {
+    u64 ua = a < 0 ? -(u64)a : (u64)a;
+    u64 ub = b < 0 ? -(u64)b : (u64)b;
+    u64 q = ub != 0 ? ua / ub : 0;
+
+    return (s64)((a < 0) != (b < 0) ? -q : q);
+}
+
+u64 __mod2u(u64 a, u64 b) {
+    return b != 0 ? a % b : a;
+}
+
+/* The remainder takes the dividend's sign. */
+s64 __mod2i(s64 a, s64 b) {
+    u64 ua = a < 0 ? -(u64)a : (u64)a;
+    u64 ub = b < 0 ? -(u64)b : (u64)b;
+    u64 r = ub != 0 ? ua % ub : ua;
+
+    return (s64)(a < 0 ? -r : r);
+}
+
+/* slw/srw/sraw take a 6-bit amount: 32..63 shift a whole word out. */
+s64 __shl2i(s64 x, int n) {
+    return (s64)((u64)x << (n & 63));
+}
+
+u64 __shr2u(u64 x, int n) {
+    return x >> (n & 63);
+}
+
+s64 __shr2i(s64 x, int n) {
+    n &= 63;
+    return x < 0 ? (s64)~(~(u64)x >> n) : (s64)((u64)x >> n);
+}
+
+/* __cvt_sll_dbl: signed 64-bit integer to double, rounded to nearest even. */
+f64 fn_80079D74(s64 x) {
+    return (f64)x;
+}
+
+/* Truncates toward zero; |x| < 1 gives 0 and |x| >= 2^63 (NaN and infinities included)
+ * saturates by sign to 0x8000000000000000 or 0x7FFFFFFFFFFFFFFF. */
+u64 __cvt_dbl_usll(f64 x) {
+    union {
+        f64 d;
+        u64 u;
+    } bits;
+    u32 exponent;
+    u64 mantissa;
+    u64 magnitude;
+    int shift;
+
+    bits.d = x;
+    exponent = (u32)(bits.u >> 52) & 0x7FF;
+    if (exponent < 0x3FF) {
+        return 0;
+    }
+    if (exponent > 0x43D) {
+        return (bits.u >> 63) ? 0x8000000000000000ULL : 0x7FFFFFFFFFFFFFFFULL;
+    }
+    mantissa = (bits.u & 0xFFFFFFFFFFFFFULL) | (1ULL << 52);
+    shift = (int)exponent - 0x433;
+    magnitude = shift < 0 ? mantissa >> -shift : mantissa << shift;
+    return (bits.u >> 63) ? -magnitude : magnitude;
+}
+#endif

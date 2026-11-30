@@ -175,11 +175,18 @@ extern void fn_80035828();
 extern void fn_8003462C(u32, u32, u32);
 extern void GXSetLineWidth(u8, u32);
 
+#ifdef __MWERKS__
 /* fzgx-allow: A1 SDK absolute-addressed OS clock globals */
 u32 __OSBusClock : (0x80000000 + 0xF8);
 u32 __OSCoreClock : (0x80000000 + 0xFC);
 /* fzgx-allow: A1 SDK absolute-addressed GX write-gather pipe */
 volatile PerfWGPipe __GXWGFifo : FZGX_ADDR_GXFIFO;
+#define PERF_WRITE_F32(v) (__GXWGFifo.F32 = (v))
+#else
+#include "dolphin/hw_regs.h"
+#include "dolphin/gx_wgpipe.h"
+#define PERF_WRITE_F32(v) GX_WRITE_F32(v)
+#endif
 
 /* WARNING: compiler-diff device, not original code: opt_propagation off around fn_8003E9EC; without it the object differs over 5944 dump lines (frame 40 -> 56, scheduling of the clock divisions) */
 #pragma opt_propagation off
@@ -335,20 +342,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c0);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 76) - *(u32 *)((u8 *)arg0 + 72), v10);
         if (v18 > lbl_801A71E4) {
@@ -356,20 +363,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c1);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 84) - *(u32 *)((u8 *)arg0 + 80), v10);
         if (v18 > lbl_801A71E4) {
@@ -377,20 +384,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c2);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 92) - *(u32 *)((u8 *)arg0 + 88), v10);
         if (v18 > lbl_801A71E4) {
@@ -398,20 +405,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c3);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 100) - *(u32 *)((u8 *)arg0 + 96), v10);
         if (v18 > lbl_801A71E4) {
@@ -419,20 +426,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c4);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 108) - *(u32 *)((u8 *)arg0 + 104), v10);
         if (v18 > lbl_801A71E4) {
@@ -440,20 +447,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c5);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 116) - *(u32 *)((u8 *)arg0 + 112), v10);
         if (v18 > lbl_801A71E4) {
@@ -461,20 +468,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c6);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 124) - *(u32 *)((u8 *)arg0 + 120), v10);
         if (v18 > lbl_801A71E4) {
@@ -482,20 +489,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c7);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 132) - *(u32 *)((u8 *)arg0 + 128), v10);
         if (v18 > lbl_801A71E4) {
@@ -503,20 +510,20 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c8);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
             v11 = (v11 + v18);
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         *(u32 *)((u8 *)arg0 + 136) = ((u32)*(u32 *)((u8 *)arg0 + 136) >> 1);
         v52 = ((u32)*(u32 *)((u8 *)arg0 + 140) >> 1);
@@ -527,19 +534,19 @@ void fn_8003EC44(PerfRecord *arg0) {
             fn_80035828(4, &c9);
             v15 = 4;
             fn_8003462C(128, 0, v15);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = (v11 + v18);
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v11;
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v11);
+            PERF_WRITE_F32(lbl_801A71F8);
         }
     }
     if ((s32)lbl_801A65F8 != 0) {
@@ -550,37 +557,37 @@ void fn_8003EC44(PerfRecord *arg0) {
             c10 = lbl_801A65BC;
             fn_80035828(4, &c10);
             fn_8003462C(128, 0, 4);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = v18 + v11;
-            __GXWGFifo.F32 = v18;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v18;
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(v18);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v18);
+            PERF_WRITE_F32(lbl_801A71F8);
         }
         c11 = lbl_801A65A8;
             fn_80035828(4, &c11);
         fn_8003462C(128, 0, 4);
         v64 = lbl_801A71FC + v18;
         v65 = v64 - (lbl_801A71FC * v59) / v2;
-        __GXWGFifo.F32 = v13;
-        __GXWGFifo.F32 = v65;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = v13;
-        __GXWGFifo.F32 = v64;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = v12;
-        __GXWGFifo.F32 = v64;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = v12;
-        __GXWGFifo.F32 = v65;
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(v13);
+        PERF_WRITE_F32(v65);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(v13);
+        PERF_WRITE_F32(v64);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(v12);
+        PERF_WRITE_F32(v64);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(v12);
+        PERF_WRITE_F32(v65);
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v2 = (*(u32 *)((u8 *)arg0 + 172) - *(u32 *)((u8 *)arg0 + 168));
     if ((s32)lbl_801A65FC != 0) {
@@ -594,19 +601,19 @@ void fn_8003EC44(PerfRecord *arg0) {
                 c12 = lbl_801A65E8;
             fn_80035828(4, &c12);
                 fn_8003462C(128, 0, 4);
-                __GXWGFifo.F32 = v13;
+                PERF_WRITE_F32(v13);
                 v14 = v18 + v11;
-                __GXWGFifo.F32 = v18;
-                __GXWGFifo.F32 = lbl_801A71F8;
-                __GXWGFifo.F32 = v13;
-                __GXWGFifo.F32 = v14;
-                __GXWGFifo.F32 = lbl_801A71F8;
-                __GXWGFifo.F32 = v12;
-                __GXWGFifo.F32 = v14;
-                __GXWGFifo.F32 = lbl_801A71F8;
-                __GXWGFifo.F32 = v12;
-                __GXWGFifo.F32 = v18;
-                __GXWGFifo.F32 = lbl_801A71F8;
+                PERF_WRITE_F32(v18);
+                PERF_WRITE_F32(lbl_801A71F8);
+                PERF_WRITE_F32(v13);
+                PERF_WRITE_F32(v14);
+                PERF_WRITE_F32(lbl_801A71F8);
+                PERF_WRITE_F32(v12);
+                PERF_WRITE_F32(v14);
+                PERF_WRITE_F32(lbl_801A71F8);
+                PERF_WRITE_F32(v12);
+                PERF_WRITE_F32(v18);
+                PERF_WRITE_F32(lbl_801A71F8);
             }
         }
     }
@@ -618,19 +625,19 @@ void fn_8003EC44(PerfRecord *arg0) {
             c13 = lbl_801A65EC;
             fn_80035828(4, &c13);
             fn_8003462C(128, 0, 4);
-            __GXWGFifo.F32 = v13;
+            PERF_WRITE_F32(v13);
             v14 = v18 + v11;
-            __GXWGFifo.F32 = v18;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v13;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v14;
-            __GXWGFifo.F32 = lbl_801A71F8;
-            __GXWGFifo.F32 = v12;
-            __GXWGFifo.F32 = v18;
-            __GXWGFifo.F32 = lbl_801A71F8;
+            PERF_WRITE_F32(v18);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v13);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v14);
+            PERF_WRITE_F32(lbl_801A71F8);
+            PERF_WRITE_F32(v12);
+            PERF_WRITE_F32(v18);
+            PERF_WRITE_F32(lbl_801A71F8);
         }
     }
 }
@@ -666,189 +673,189 @@ void fn_8003F834(void) {
         fn_80035828(4, lbl_801A65C0);
         fn_8003462C(128, 0, 4);
         v7 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v7;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v7;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v7);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v7);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65C4);
         fn_8003462C(128, 0, 4);
         v12 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v12;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v12;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v12);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v12);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65C8);
         fn_8003462C(128, 0, 4);
         v17 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v17;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v17;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v17);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v17);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65CC);
         fn_8003462C(128, 0, 4);
         v22 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v22;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v22;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v22);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v22);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65D0);
         fn_8003462C(128, 0, 4);
         v27 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v27;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v27;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v27);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v27);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65D4);
         fn_8003462C(128, 0, 4);
         v32 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v32;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v32;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v32);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v32);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65D8);
         fn_8003462C(128, 0, 4);
         v37 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v37;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v37;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v37);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v37);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65DC);
         fn_8003462C(128, 0, 4);
         v42 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v42;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v42;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v42);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v42);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65E0);
         fn_8003462C(128, 0, 4);
         v47 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v47;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v47;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v47);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v47);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
         v6 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     v4 = lbl_801A71F4 * (v2 / (lbl_801A6C68 * lbl_801A71E4));
     if (v4 > lbl_801A71E4) {
         fn_80035828(4, lbl_801A65E4);
         fn_8003462C(128, 0, 4);
         v52 = (v6 + v4);
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A720C;
-        __GXWGFifo.F32 = v52;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v52;
-        __GXWGFifo.F32 = lbl_801A71F8;
-        __GXWGFifo.F32 = lbl_801A71C8;
-        __GXWGFifo.F32 = v6;
-        __GXWGFifo.F32 = lbl_801A71F8;
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A720C);
+        PERF_WRITE_F32(v52);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v52);
+        PERF_WRITE_F32(lbl_801A71F8);
+        PERF_WRITE_F32(lbl_801A71C8);
+        PERF_WRITE_F32(v6);
+        PERF_WRITE_F32(lbl_801A71F8);
     }
     if (0) {
         setBarColor(lbl_801A65E4);
@@ -859,10 +866,16 @@ void fn_8003F834(void) {
 #pragma opt_common_subs reset
 
 static inline void position(f32 x, f32 y, f32 z) {
+#ifdef __MWERKS__
     register volatile PerfWGPipe *fifo = &__GXWGFifo; /* write-gather pipe: every store is a vertex component */
     fifo->F32 = x;
     fifo->F32 = y;
     fifo->F32 = z;
+#else
+    PERF_WRITE_F32(x);
+    PERF_WRITE_F32(y);
+    PERF_WRITE_F32(z);
+#endif
 }
 
 static inline void loadPositionMatrix(void *mtx, u32 index) {

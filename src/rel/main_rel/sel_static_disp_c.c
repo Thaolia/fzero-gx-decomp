@@ -400,7 +400,7 @@ extern int fn_1_8623C(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 lbl_801A66B4;
 extern void fn_1_14E9E4(s16 arg0, void *arg1);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 extern int sprintf(char *s, const char *format, ...);
 extern char *strcpy(char *dst, const char *src);
 extern void fn_1_14A9D0(u8 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5);

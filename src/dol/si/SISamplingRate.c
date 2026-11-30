@@ -14,7 +14,11 @@ u32 VIGetTvFormat();
 
 void OSReport(const char *msg, ...);
 
+#ifdef __MWERKS__
 vu16 __VIRegs[59] : FZGX_ADDR___VIRegs;
+#else
+extern vu16 __VIRegs[59];
+#endif
 
 extern u32 SamplingRate;
 

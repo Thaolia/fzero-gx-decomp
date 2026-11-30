@@ -8,6 +8,7 @@
 #include <dolphin/si.h>
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
+#include "dolphin/hw_regs.h"
 
 u32 VIGetCurrentLine(void);
 void OSRegisterVersion(const char *id);
@@ -16,13 +17,23 @@ void OSSetAlarm(OSAlarm *alarm, OSTime tick, OSAlarmHandler handler);
 void OSCancelAlarm(OSAlarm *alarm);
 void SISetSamplingRate(u32 msec);
 
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
 
 vu32 __SIRegs[64] : FZGX_ADDR___SIRegs;
+#else
+extern vu32 __SIRegs[64];
+#endif
 
 extern u32 lbl_801A6818;
 
+#ifdef __MWERKS__
 const char *__SIVersion = "<< Dolphin SDK - SI\trelease build: Sep  5 2002 05:33:08 (0x2301) >>";
+#else
+/* The data unit (dol/data/lbl_801A6438.c) owns the pointer; this TU's definition lays out .sdata
+   under MWCC only. */
+extern const char *__SIVersion;
+#endif
 
 static SIControl Si = {
     -1, 0, 0, ((void *)0), ((void *)0),

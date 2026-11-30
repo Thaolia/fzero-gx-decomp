@@ -1,5 +1,11 @@
 #include "msl/decimal.h"
 
+static inline int toupper(int c);
+static inline int isxdigit(int c);
+static inline int isspace(int c);
+static inline int isdigit(int c);
+static inline int isalpha(int c);
+
 struct lconv {
     char *decimal_point;
     char *thousands_sep;

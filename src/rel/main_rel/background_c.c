@@ -162,7 +162,7 @@ void fn_1_9E29C(s32 count, Vec3f *src, ScreenPoint *dst) {
 /* fzgx:begin fn_1_9E514 */
 extern f32 lbl_1_rodata_42C0[4];
 extern void GXGetProjectionv(f32 *);
-extern u32 __cvt_fp2unsigned(f32);
+extern u32 __cvt_fp2unsigned(f64);
 
 typedef struct {
     u8 unk_00[0x14];

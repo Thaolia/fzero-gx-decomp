@@ -1,4 +1,5 @@
 #include "dol/trk_memory.h"
+#include "platform/trk_hooks.h"
 
 typedef u32 (*DBCommInitFn)(u32, u32, u32, u32);
 typedef u32 (*DBCommVoidFn)(void);
@@ -68,6 +69,7 @@ void TRKEXICallBack(u32 arg0, u32 arg1);
  * the original. It reloads the saved register file with lmw, restores CR/LR/CTR/XER and the
  * SPRGs, clears MSR[EE|RI] with mtmsr and branches to TRKInterruptHandler, with no compiler
  * frame. */
+#ifdef __MWERKS__
 asm void TRKLoadContext(register u32 context, register u32 exception) {
     nofralloc
     lwz r0, 0x0(r3)
@@ -107,6 +109,11 @@ L_8008D250:
     lwz r31, 0x7c(r31)
     b TRKInterruptHandler
 }
+#else
+void TRKLoadContext(u32 context, u32 exception) {
+    fzgx_platform_trk_unreachable("TRKLoadContext");
+}
+#endif
 
 void TRKUARTInterruptHandler(void) {
 }

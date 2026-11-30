@@ -27,6 +27,14 @@ u32 __OSTVMode : FZGX_ADDR___OSTVMode; /* 0x800000CC, VI_NTSC / VI_PAL / VI_MPAL
 /* Platform boundary: a port defines these (bus clock, TV mode) in its OS layer. */
 extern u32 __OSBusClock;
 extern u32 __OSTVMode;
+/* 0x800000FC, the 486 MHz core clock; under MWCC only perfdraw.c declares it (absolute). */
+extern u32 __OSCoreClock;
+/* Under MWCC the SDK files that use these declare them locally (absolute). */
+extern vu16 __OSDeviceCode;               /* 0x800030E6 */
+extern s32 __EXIProbeStartTime[2];        /* 0x800030C0 */
+extern u16 __OSWirelessPadFixMode;        /* 0x800030E0 */
+extern u8 GameChoice;                     /* 0x800030E3 */
+extern vu16 __OSPadButton;                /* 0x800030E4, buttons held at boot (__check_pad3) */
 #endif
 #define OS_BUS_CLOCK __OSBusClock
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
@@ -35,5 +43,13 @@ extern u32 __OSTVMode;
    where retail did not go through the linker-defined __VIRegs. Indices are the SDK's u16 slots. */
 #define VI_DTV_STAT 0x37
 #define VI_REG_LITERAL(index) (*(vu16 *)(FZGX_ADDR___VIRegs + 2 * (index)))
+
+/* Any register block read at a folded literal address: element `index` of `block`, of type T. Outside
+   MWCC it goes through the block's linker symbol, which the caller declares. */
+#ifdef __MWERKS__
+#define HW_REG_LITERAL(T, block, index) (*(T *)(FZGX_ADDR_##block + sizeof(T) * (index)))
+#else
+#define HW_REG_LITERAL(T, block, index) (((volatile T *)(block))[index])
+#endif
 
 #endif

@@ -5,6 +5,18 @@
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
 #include <dolphin/os/OSTime.h>
+#include "platform/os_hooks.h"
+
+#ifdef __MWERKS__
+#define OS_GLOBAL_INTERRUPT_MASK (*(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask)
+#define OS_LOCAL_INTERRUPT_MASK (*(OSInterruptMask *)FZGX_ADDR___OSLocalInterruptMask)
+#else
+/* OS low-memory globals: ordinary storage this module owns. */
+static OSInterruptMask __OSGlobalInterruptMask;
+static OSInterruptMask __OSLocalInterruptMask;
+#define OS_GLOBAL_INTERRUPT_MASK __OSGlobalInterruptMask
+#define OS_LOCAL_INTERRUPT_MASK __OSLocalInterruptMask
+#endif
 
 /* Dolphin SDK os/OSInterrupt.c. The MSR[EE] accessors and the external interrupt entry are
  * CodeWarrior asm functions in the original (mfmsr/mtmsr, no compiler frame). The
@@ -13,6 +25,7 @@
 void __RAS_OSDisableInterrupts_begin(void);
 void __RAS_OSDisableInterrupts_end(void);
 
+#ifdef __MWERKS__
 asm BOOL OSDisableInterrupts(void) {
     nofralloc
 entry __RAS_OSDisableInterrupts_begin
@@ -47,13 +60,29 @@ restore:
     rlwinm r3, r4, 17, 31, 31
     blr
 }
+#else
+BOOL OSDisableInterrupts(void) { return fzgx_platform_set_interrupts(FALSE); }
+
+BOOL OSEnableInterrupts(void) { return fzgx_platform_set_interrupts(TRUE); }
+
+BOOL OSRestoreInterrupts(BOOL level) { return fzgx_platform_set_interrupts(level != 0); }
+#endif
 
 /* --- dol/__OSInterruptInit.c --- */
 void *memset(void *dest, int value, size_t n);
 
+#ifdef __MWERKS__
 vu32 __PIRegs[12] : FZGX_ADDR___PIRegs;
+#else
+extern vu32 __PIRegs[12];
+#endif
 
 extern __OSInterruptHandler *InterruptHandlerTable;
+
+typedef void (*__OSExceptionHandler)(__OSException exception, OSContext *context);
+__OSExceptionHandler __OSSetExceptionHandler(__OSException exception, __OSExceptionHandler handler);
+void OSLoadContext(OSContext *context);
+void __OSReschedule(void);
 
 static void ExternalInterruptHandler(register __OSException exception, register OSContext *context);
 
@@ -69,10 +98,16 @@ __OSInterruptHandler __OSGetInterruptHandler(__OSInterrupt interrupt) {
 }
 
 void __OSInterruptInit(void) {
+#ifdef __MWERKS__
     InterruptHandlerTable = ((void *)((u32)(0x3040) + (0x8000 << 16)));
+#else
+    /* Retail keeps the table in low memory. */
+    static __OSInterruptHandler handlerTable[32];
+    InterruptHandlerTable = handlerTable;
+#endif
     memset(InterruptHandlerTable, 0, 32 * sizeof(__OSInterruptHandler));
-    *(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask = 0;
-    *(OSInterruptMask *)FZGX_ADDR___OSLocalInterruptMask = 0;
+    OS_GLOBAL_INTERRUPT_MASK = 0;
+    OS_LOCAL_INTERRUPT_MASK = 0;
     __PIRegs[1] = 0xf0;
     __OSMaskInterrupts(((0x80000000u >> (0)) | (0x80000000u >> (1)) | (0x80000000u >> (2)) |
                         (0x80000000u >> (3)) | (0x80000000u >> (4))) |
@@ -89,6 +124,7 @@ void __OSInterruptInit(void) {
 }
 
 /* --- dol/SetInterruptMask.c --- */
+#ifdef __MWERKS__
 vu16 __MEMRegs[64] : FZGX_ADDR___MEMRegs;
 
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
@@ -96,6 +132,12 @@ vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
 vu32 __EXIRegs[16] : FZGX_ADDR___EXIRegs;
 
 vu32 __AIRegs[8] : FZGX_ADDR___AIRegs;
+#else
+extern vu16 __MEMRegs[64];
+extern vu16 __DSPRegs[32];
+extern vu32 __EXIRegs[16];
+extern vu32 __AIRegs[8];
+#endif
 
 u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current) {
     u32 reg;
@@ -243,11 +285,11 @@ OSInterruptMask __OSMaskInterrupts(OSInterruptMask global) {
     OSInterruptMask local;
     OSInterruptMask mask;
     enabled = OSDisableInterrupts();
-    prev = *(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask;
-    local = *(OSInterruptMask *)FZGX_ADDR___OSLocalInterruptMask;
+    prev = OS_GLOBAL_INTERRUPT_MASK;
+    local = OS_LOCAL_INTERRUPT_MASK;
     mask = ~(prev | local) & global;
     global |= prev;
-    *(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask = global;
+    OS_GLOBAL_INTERRUPT_MASK = global;
     while (mask) {
         mask = SetInterruptMask(mask, global | local);
     }
@@ -264,11 +306,11 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global) {
     OSInterruptMask local;
     OSInterruptMask mask;
     enabled = OSDisableInterrupts();
-    prev = *(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask;
-    local = *(OSInterruptMask *)FZGX_ADDR___OSLocalInterruptMask;
+    prev = OS_GLOBAL_INTERRUPT_MASK;
+    local = OS_LOCAL_INTERRUPT_MASK;
     mask = (prev | local) & global;
     global = prev & ~global;
-    *(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask = global;
+    OS_GLOBAL_INTERRUPT_MASK = global;
     while (mask) {
         mask = SetInterruptMask(mask, global | local);
     }
@@ -285,8 +327,6 @@ extern volatile u32 __OSLastInterruptSrr0; // fzgx-allow: S2 SDK asynchronous st
 
 // Hardware or OS state can change asynchronously.
 extern volatile OSTime __OSLastInterruptTime; // fzgx-allow: S2 SDK asynchronous state
-
-__OSInterruptHandler GetInterruptHandlerInline(__OSInterrupt interrupt);
 
 s32 OSDisableScheduler();
 
@@ -386,8 +426,8 @@ void __OSDispatchInterrupt(__OSException exception, OSContext *context) {
         cause |= (0x80000000u >> (17));
     if (intsr & 0x00000001)
         cause |= (0x80000000u >> (23));
-    unmasked = cause & ~(*(OSInterruptMask *)FZGX_ADDR___OSGlobalInterruptMask |
-                         *(OSInterruptMask *)FZGX_ADDR___OSLocalInterruptMask);
+    unmasked = cause & ~(OS_GLOBAL_INTERRUPT_MASK |
+                         OS_LOCAL_INTERRUPT_MASK);
     if (unmasked) {
         for (prio = lbl_80123A60;; ++prio) {
             if (unmasked & *prio) {
@@ -412,6 +452,7 @@ void __OSDispatchInterrupt(__OSException exception, OSContext *context) {
     OSLoadContext(context);
 }
 
+#ifdef __MWERKS__
 static asm void ExternalInterruptHandler(register __OSException exception, register OSContext *context) {
     nofralloc
     stw r0, 0x0(context)
@@ -435,3 +476,9 @@ static asm void ExternalInterruptHandler(register __OSException exception, regis
     stwu r1, -0x8(r1)
     b __OSDispatchInterrupt
 }
+#else
+/* Retail saves the registers its exception prologue left live into the context, then branches. */
+static void ExternalInterruptHandler(__OSException exception, OSContext *context) {
+    __OSDispatchInterrupt(exception, context);
+}
+#endif

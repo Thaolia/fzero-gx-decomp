@@ -7,10 +7,13 @@
 #include <dolphin/os/OSTime.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os.h>
+#include "dolphin/hw_regs.h"
 #pragma scheduling off
 
 /* --- dol/SetExiInterruptMask.c --- */
 __OSInterruptHandler __OSGetInterruptHandler(__OSInterrupt interrupt);
+void *memmove(void *dst, const void *src, size_t n);
+void __OSEnableBarnacle(s32 chan, u32 dev);
 
 extern EXIControl Ecb[3];
 
@@ -43,7 +46,11 @@ void SetExiInterruptMask(s32 chan, EXIControl *exi) {
 }
 
 /* --- dol/EXIImm.c --- */
+#ifdef __MWERKS__
 vu32 __EXIRegs[16] : FZGX_ADDR___EXIRegs;
+#else
+extern vu32 __EXIRegs[16];
+#endif
 
 
 BOOL EXIImm(s32 chan, void *buf, s32 len, u32 type, EXICallback callback) {
@@ -88,7 +95,7 @@ BOOL EXIImmEx(s32 chan, void *buf, s32 len, u32 mode) {
         if (!EXISync(chan)) {
             return 0;
         }
-        (u8 *)buf += xLen;
+        buf = (u8 *)buf + xLen;
         len -= xLen;
     }
     return 1;
@@ -142,7 +149,9 @@ static inline void CompleteTransfer(s32 chan) {
 
 extern u32 __OSGetDIConfig(void);
 
+#ifdef __MWERKS__
 vu16 __OSDeviceCode : FZGX_ADDR___OSDeviceCode;
+#endif
 
 BOOL EXISync(s32 chan) {
     EXIControl *exi = &Ecb[chan];
@@ -206,13 +215,17 @@ EXICallback EXISetExiCallback(s32 chan, EXICallback exiCallback) {
 }
 
 /* --- dol/__EXIProbe.c --- */
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#endif
 
 OSTime OSGetTime(void);
 
 
 
+#ifdef __MWERKS__
 s32 __EXIProbeStartTime[2] : FZGX_ADDR___EXIProbeStartTime;
+#endif
 
 
 

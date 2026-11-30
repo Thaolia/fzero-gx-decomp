@@ -6,6 +6,8 @@
 #include <dolphin/si.h>
 #include <dolphin/pad.h>
 #include "sdk_addresses.h"
+#include "dolphin/hw_regs.h"
+#include "fzgx_interior.h"
 
 typedef unsigned int uint;
 
@@ -37,7 +39,12 @@ extern u32 lbl_801A64CC;
 extern u32 lbl_801A6818;
 extern BOOL lbl_801A6978;
 extern u32 lbl_801A697C;
+#ifdef __MWERKS__
 extern u32 lbl_801A697C__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_801A697C);
+#define lbl_801A697C__fzgx_offset_4 (*(u32 *)(lbl_801A697C__fzgx_owner + 0x4))
+#endif
 extern u32 lbl_801A6984;
 extern u32 lbl_801A6988;
 extern u32 lbl_801A698C;
@@ -49,8 +56,10 @@ extern u32 lbl_801A69A0;
 extern BOOL lbl_801A69A4;
 extern OSResetFunctionInfo lbl_801245E0;
 
-u8 __gUnknown800030E3 : FZGX_ADDR___gUnknown800030E3;
+#ifdef __MWERKS__
+u8 GameChoice : FZGX_ADDR_GameChoice;
 u16 __OSWirelessPadFixMode : FZGX_ADDR___OSWirelessPadFixMode;
+#endif
 
 static u32 lbl_8015D0B0[4];
 static PADStatus lbl_8015D0C0__fzgx_offset_0[4];
@@ -58,6 +67,12 @@ static u32 lbl_8015D0C0__fzgx_offset_30[4];
 
 void *memset(void *dst, int val, unsigned long size);
 void OSRegisterVersion(const char *id);
+void SISetCommand(s32 chan, u32 command);
+BOOL SIBusy(void);
+u32 SIGetType(s32 chan);
+void SIRefreshSamplingRate(void);
+BOOL SIIsChanBusy(s32 chan);
+u32 SIGetStatus(s32 chan);
 void OSRegisterResetFunction(OSResetFunctionInfo *info);
 void OSClearContext(OSContext *context);
 void OSSetCurrentContext(OSContext *context);
@@ -294,7 +309,7 @@ BOOL PADRecalibrate(u32 mask) {
     lbl_801A697C__fzgx_offset_4 |= mask;
     disableBits = lbl_801A697C__fzgx_offset_4 & lbl_801A697C;
     lbl_801A697C &= ~mask;
-    if (!(__gUnknown800030E3 & 0x40)) {
+    if (!(GameChoice & 0x40)) {
         lbl_801A6984 |= mask;
     }
     SIDisablePolling(disableBits);
@@ -661,10 +676,10 @@ BOOL __PADDisableRecalibration(BOOL disable) {
     BOOL enabled;
     BOOL prev;
     enabled = OSDisableInterrupts();
-    prev = (__gUnknown800030E3 & 0x40) ? 1 : 0;
-    __gUnknown800030E3 &= (u8)~0x40;
+    prev = (GameChoice & 0x40) ? 1 : 0;
+    GameChoice &= (u8)~0x40;
     if (disable) {
-        __gUnknown800030E3 |= 0x40;
+        GameChoice |= 0x40;
     }
     OSRestoreInterrupts(enabled);
     return prev;

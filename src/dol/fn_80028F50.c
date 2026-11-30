@@ -34,8 +34,11 @@ typedef struct {
 Fn80028E48Data *fn_80028E48(Fn80028E48Data *data);
 
 /* --- dol/fn_80028E88.c --- */
-/* Hardware state can change asynchronously. */
-volatile u16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
+#ifdef __MWERKS__
+volatile u16 __DSPRegs[32] : FZGX_ADDR___DSPRegs; /* hardware state can change asynchronously */
+#else
+extern volatile u16 __DSPRegs[32]; /* hardware state can change asynchronously */
+#endif
 
 typedef struct Fn80028E88Data {
     u32 field0;

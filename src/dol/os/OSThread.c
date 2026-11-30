@@ -32,11 +32,24 @@ extern u8 _stack_addr[];
 extern u8 _stack_end[];
 extern struct SDK_OSThread____bss_0 RunQueue;
 extern OSErrorHandler __OSErrorTable[17];
+#ifdef __MWERKS__
 extern u32 lbl_801A6430;
+#else
+/* OSError.c's __OSFpscrEnableBits: the matching build gives it this retail name at object level. */
+extern u32 lbl_801A6430 __asm__("__OSFpscrEnableBits");
+#endif
 
+#ifdef __MWERKS__
 OSThread *__OSCurrentThread : FZGX_ADDR___OSCurrentThread;
 OSThreadQueue __OSActiveThreadQueue : FZGX_ADDR___OSActiveThreadQueue;
 OSContext *__OSFPUContext : FZGX_ADDR___OSFPUContext;
+#else
+/* OS low-memory globals: ordinary storage this module owns.
+ * __OSFPUContext belongs to OSContext.c. */
+OSThread *__OSCurrentThread;
+OSThreadQueue __OSActiveThreadQueue;
+extern OSContext *__OSFPUContext;
+#endif
 
 void OSInitThreadQueue(OSThreadQueue *queue);
 void UnsetRun(OSThread *thread);
@@ -178,9 +191,16 @@ void OSInitThreadQueue(OSThreadQueue *queue) {
     queue->head = queue->tail = 0;
 }
 
+#ifdef __MWERKS__
 u32 fn_800102AC(void) {
     return *(u32 *)0x800000E4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
 }
+#else
+/* Retail reads __OSCurrentThread's low-memory word; every caller takes it as a thread pointer. */
+OSThread *fn_800102AC(void) {
+    return __OSCurrentThread;
+}
+#endif
 
 BOOL OSIsThreadTerminated(OSThread *thread) {
     return thread->state == 8 || thread->state == 0 ? 1 : 0;

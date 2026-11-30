@@ -4,15 +4,17 @@
  * from CC0 ShulkMaster/mk-deception, src/runtime/printf.c, donor revision
  * 33b1e0082c7630ee4f20b828559966872ae670e1. The functions are in retail order. */
 
-typedef struct MkVaListState {
-    signed char gpr;
-    signed char fpr;
-    unsigned short reserved;
-    char *input_arg_area;
-    char *reg_save_area;
-} __va_list[1];
+#include "runtime/va_list.h"
 
 typedef __va_list va_list;
+
+#ifdef __MWERKS__
+#define FZGX_VA_LIST_PTR(ap) ((va_list *)(ap))
+#else
+#define _var_arg_typeof(T) T
+#define __va_arg(ap, T) (&(T){__builtin_va_arg(ap, T)})
+#define FZGX_VA_LIST_PTR(ap) (&(ap))
+#endif
 
 typedef unsigned short wchar_t;
 
@@ -122,7 +124,9 @@ size_t strlen(const char *string);
 /* strcpy */
 char *strcpy(char *destination, const char *source);
 int wcstombs(char *dst, const wchar_t *src, size_t n);
+#ifdef __MWERKS__
 void *__va_arg(__va_list args, int type);
+#endif
 
 int __pformatter(void *(*WriteProc)(void *, const char *, size_t), void *WriteProcArg,
                  const char *format_str, va_list arg);
@@ -137,6 +141,9 @@ void fn_800818C8(decimal *dec, int new_length);
 char *float2str(long double num, char *buff, print_format format);
 
 int sprintf(char *s, const char *format, ...);
+static inline int vsnprintf(char *s, size_t n, const char *format, va_list arg);
+static inline int isupper(int c);
+static inline int isdigit(int c);
 int fn_8008077C(char *s, const char *format, va_list arg);
 int vprintf(const char *format, va_list arg);
 int printf(const char *format, ...);
@@ -899,7 +906,7 @@ int __pformatter(void *(*WriteProc)(void *, const char *, size_t), void *WritePr
             return -1;
         }
         format_ptr = curr_format;
-        format_ptr = parse_format(format_ptr, (va_list *)arg, &format);
+        format_ptr = parse_format(format_ptr, FZGX_VA_LIST_PTR(arg), &format);
         switch (format.conversion_char) {
         case 'd':
         case 'i':
@@ -987,7 +994,7 @@ int __pformatter(void *(*WriteProc)(void *, const char *, size_t), void *WritePr
             if (format.argument_options == wchar_argument) {
                 wchar_t *wcs_ptr = (*((wchar_t **)__va_arg((arg), _var_arg_typeof(wchar_t *))));
                 if (wcs_ptr == 0) {
-                    wcs_ptr = L"";
+                    wcs_ptr = (wchar_t *)L"";
                 }
                 if ((num_chars = wcstombs(buff, wcs_ptr, sizeof(buff))) < 0) {
                     goto conversion_error; // Preserve the verified SDK control flow.
@@ -1108,7 +1115,7 @@ int printf(const char *format, ...) {
         return -1;
     }
     __begin_critical_region(2);
-    ((void)(format), __builtin_va_info(&(args)));
+    fzgx_va_start(args, format);
     ret = __pformatter(&__FileWrite, (void *)(&__files[1]), format, args);
     ((void)0);
     __end_critical_region(2);
@@ -1133,7 +1140,7 @@ int fn_8008077C(char *s, const char *format, va_list arg) {
 
 int sprintf(char *s, const char *format, ...) {
     va_list args;
-    ((void)(format), __builtin_va_info(&(args)));
+    fzgx_va_start(args, format);
     return vsnprintf(s, 0xFFFFFFFF, format, args);
 }
 

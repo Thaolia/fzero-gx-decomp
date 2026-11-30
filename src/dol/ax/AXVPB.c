@@ -754,7 +754,7 @@ void fn_80023438(u32 arg0, u32 arg1) {
 }
 
 extern f32 lbl_801A6F78[2];
-extern u32 __cvt_fp2unsigned(f32 value);
+extern u32 __cvt_fp2unsigned(f64 value);
 typedef struct Fn800234D0State {
     u8 pad_000[0x1c];
     u32 flags;

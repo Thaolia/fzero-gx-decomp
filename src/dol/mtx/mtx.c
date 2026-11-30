@@ -16,6 +16,7 @@ extern const f32 lbl_801A6F5C;
 extern f32 fn_800885DC(f32);
 
 
+#ifdef __MWERKS__
 asm void PSMTXIdentity(register Mtx m) {
     nofralloc
     lfs f0, lbl_801A6F4C
@@ -89,6 +90,46 @@ asm void PSMTXQuat(register Mtx m, register const Quaternion *q) {
     psq_st f11, 0x20(r3), 0, 0
     blr
 }
+#else
+/* Portable C for the asm routines above: scalar code computing the same results. Gekko refines an
+ * fres estimate of 1/n by one Newton step where this divides exactly. */
+void PSMTXIdentity(Mtx m) {
+    f32 zero = lbl_801A6F4C;
+    f32 one = lbl_801A6F48;
+
+    m[0][0] = one;  m[0][1] = zero; m[0][2] = zero; m[0][3] = zero;
+    m[1][0] = zero; m[1][1] = one;  m[1][2] = zero; m[1][3] = zero;
+    m[2][0] = zero; m[2][1] = zero; m[2][2] = one;  m[2][3] = zero;
+}
+
+void PSMTXScale(Mtx m, f32 xS, f32 yS, f32 zS) {
+    f32 zero = lbl_801A6F4C;
+
+    m[0][0] = xS;   m[0][1] = zero; m[0][2] = zero; m[0][3] = zero;
+    m[1][0] = zero; m[1][1] = yS;   m[1][2] = zero; m[1][3] = zero;
+    m[2][0] = zero; m[2][1] = zero; m[2][2] = zS;   m[2][3] = zero;
+}
+
+void PSMTXQuat(Mtx m, const Quaternion *q) {
+    f32 one = lbl_801A6F48;
+    f32 zero = one - one;
+    f32 x = q->x, y = q->y, z = q->z, w = q->w;
+    f32 s = (one + one) / (x * x + y * y + z * z + w * w);
+
+    m[0][0] = one - s * (y * y + z * z);
+    m[0][1] = s * (x * y - z * w);
+    m[0][2] = s * (x * z + y * w);
+    m[0][3] = zero;
+    m[1][0] = s * (x * y + z * w);
+    m[1][1] = one - s * (x * x + z * z);
+    m[1][2] = s * (y * z - x * w);
+    m[1][3] = zero;
+    m[2][0] = s * (x * z - y * w);
+    m[2][1] = s * (y * z + x * w);
+    m[2][2] = one - s * (x * x + y * y);
+    m[2][3] = zero;
+}
+#endif
 
 void fn_80015C1C(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
                  f32 arg6, f32 arg7, f32 arg8, f32 arg9) {

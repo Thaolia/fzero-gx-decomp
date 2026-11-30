@@ -7,9 +7,14 @@
 
 typedef void (*OSResetCallback)(void);
 
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
 
 vu32 __PIRegs[12] : FZGX_ADDR___PIRegs;
+#else
+extern u32 __OSBusClock;
+extern vu32 __PIRegs[12];
+#endif
 
 extern OSResetCallback lbl_801A67D8;
 
@@ -41,7 +46,12 @@ void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
 
 extern OSTime __OSStartTime;
 
+#ifdef __MWERKS__
 u8 GameChoice : FZGX_ADDR_GameChoice;
+#else
+/* OS low-memory byte the boot menu sets; 0 disables the demo-mode reset timer. */
+u8 GameChoice;
+#endif
 
 
 

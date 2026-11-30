@@ -7,13 +7,7 @@
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
 
-typedef struct __va_list_struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} __va_list[1];
+#include "runtime/va_list.h"
 
 typedef __va_list va_list;
 
@@ -35,6 +29,13 @@ s32 OSDisableScheduler();
 
 s32 OSEnableScheduler();
 
+void OSSaveFPUContext(OSContext *fpuContext);
+
+void OSLoadContext(OSContext *context);
+
+void __OSReschedule(void);
+
+#ifdef __MWERKS__
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
 
 vu32 __DIRegs[16] : FZGX_ADDR___DIRegs;
@@ -42,6 +43,13 @@ vu32 __DIRegs[16] : FZGX_ADDR___DIRegs;
 OSThreadQueue __OSActiveThreadQueue : FZGX_ADDR___OSActiveThreadQueue;
 
 volatile OSContext *__OSFPUContext : FZGX_ADDR___OSFPUContext; // fzgx-allow: S2 SDK asynchronous state
+#else
+extern vu16 __DSPRegs[32];
+extern vu32 __DIRegs[16];
+/* OS low-memory globals, owned by OSThread.c and OSContext.c. */
+extern OSThreadQueue __OSActiveThreadQueue;
+extern volatile OSContext *__OSFPUContext; // fzgx-allow: S2 SDK asynchronous state
+#endif
 
 extern volatile __OSInterrupt __OSLastInterrupt; // fzgx-allow: S2 SDK asynchronous state
 
@@ -56,9 +64,9 @@ u32 __OSFpscrEnableBits = (1 << (31 - 24)) | (1 << (31 - 25)) | (1 << (31 - 26))
 
 void OSReport(const char *msg, ...) {
     va_list marker;
-    ((void)msg, __builtin_va_info(&marker));
+    fzgx_va_start(marker, msg);
     vprintf(msg, marker);
-    (void)0;
+    fzgx_va_end(marker);
 }
 
 void OSPanic(const char *file, int line, const char *msg, ...) {
@@ -66,9 +74,9 @@ void OSPanic(const char *file, int line, const char *msg, ...) {
     u32 i;
     u32 *p;
     OSDisableInterrupts();
-    ((void)msg, __builtin_va_info(&marker));
+    fzgx_va_start(marker, msg);
     vprintf(msg, marker);
-    (void)0;
+    fzgx_va_end(marker);
     OSReport(" in \"%s\" on line %d.\n", file, line);
     OSReport("\nAddress:      Back Chain    LR Save\n");
     for (i = 0, p = (u32 *)(uptr)fn_8000BFC0(); p && (uptr)p != 0xffffffff && i++ < 16; p = (u32 *)(uptr)*p) {

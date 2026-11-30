@@ -96,6 +96,8 @@ int fn_8007F508(const char *mode, FileMode *modes);
 FILE *fopen(const char *name, const char *mode_string);
 int fflush(FILE *file);
 int fclose(FILE *file);
+static inline int close_file(FILE *file);
+static inline int flush_file(FILE *file);
 
 int fclose(FILE *file) {
     return close_file(file);
@@ -137,6 +139,12 @@ int fflush(FILE *file) {
     file->buffer_length = 0;
     return 0;
 }
+
+/* Retail declares these implicitly: a prior prototype reorders the symbol table. */
+#ifndef __MWERKS__
+void __begin_critical_region(int region);
+void __end_critical_region(int region);
+#endif
 
 FILE *fopen(const char *name, const char *mode_string) {
     FILE *file;

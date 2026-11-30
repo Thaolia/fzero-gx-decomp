@@ -3,6 +3,7 @@
 #include <dolphin/os/OSError.h>
 #include <dolphin/base/PPCArch.h>
 #include "sdk_addresses.h"
+#include "platform/os_hooks.h"
 
 /* Dolphin SDK os/OSContext.c. The context save/load, FPU save/load and FPU-unavailable
  * handler are CodeWarrior asm functions in the original (stmw/lmw of the whole register file,
@@ -16,17 +17,24 @@ BOOL OSRestoreInterrupts(BOOL level);
 void __RAS_OSDisableInterrupts_begin(void);
 void __RAS_OSDisableInterrupts_end(void);
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 volatile OSContext *__OSCurrentContext : FZGX_ADDR___OSCurrentContext; // fzgx-allow: S2 SDK asynchronous state
 
 // Hardware or OS state can change asynchronously.
 volatile OSContext *__OSFPUContext : FZGX_ADDR___OSFPUContext; // fzgx-allow: S2 SDK asynchronous state
+#else
+/* OS low-memory globals: ordinary storage this module owns. */
+volatile OSContext *__OSCurrentContext; // fzgx-allow: S2 SDK asynchronous state
+volatile OSContext *__OSFPUContext; // fzgx-allow: S2 SDK asynchronous state
+#endif
 
 void OSClearContext(register OSContext *context);
 
 typedef void (*__OSExceptionHandler)(__OSException exception, OSContext *context);
 __OSExceptionHandler __OSSetExceptionHandler(__OSException exception, __OSExceptionHandler handler);
 
+#ifdef __MWERKS__
 static asm void __OSLoadFPUContext(register u32 dummy, register OSContext *fpuContext) {
     nofralloc
     lhz r5, 0x1a2(r4)
@@ -218,11 +226,40 @@ L_8000BE38:
     isync
     blr
 }
+#else
+static void __OSLoadFPUContext(u32 dummy, OSContext *fpuContext) {
+    (void)dummy;
+    if (fpuContext->state & 0x01u)
+        fzgx_platform_load_fpu_context(fpuContext);
+}
+
+static void __OSSaveFPUContext(u32 dummy1, u32 dummy2, OSContext *fpuContext) {
+    (void)dummy1;
+    (void)dummy2;
+    fzgx_platform_save_fpu_context(fpuContext);
+}
+
+void OSSaveFPUContext(OSContext *fpuContext) { __OSSaveFPUContext(0, 0, fpuContext); }
+
+/* Retail also stores the context's physical address in low memory for the exception vectors. */
+void OSSetCurrentContext(OSContext *context) {
+    __OSCurrentContext = context;
+    if (__OSFPUContext == context) {
+        context->srr1 |= 0x2000;
+        fzgx_platform_write_msr(fzgx_platform_read_msr() | 0x2);
+        return;
+    }
+    context->srr1 &= ~0x2000;
+    fzgx_platform_write_msr((fzgx_platform_read_msr() & ~0x2000) | 0x2);
+    fzgx_platform_sync();
+}
+#endif
 
 OSContext *fn_8000BE5C(void) {
     return (OSContext *)__OSCurrentContext;
 }
 
+#ifdef __MWERKS__
 asm u32 OSSaveContext(register OSContext *context) {
     nofralloc
     stmw r13, 0x34(r3)
@@ -325,6 +362,17 @@ asm u32 fn_8000BFC0(void) {
     mr r3, r1
     blr
 }
+#else
+u32 OSSaveContext(OSContext *context) { return fzgx_platform_save_context(context); }
+
+/* Retail moves a context resumed inside OSDisableInterrupts' mfmsr/mtmsr pair back to its start
+ * (__RAS_OSDisableInterrupts_begin) before restoring it; that sequence is PowerPC code only. */
+void OSLoadContext(OSContext *context) { fzgx_platform_load_context(context); }
+
+/* The stack pointer, for walks of the PowerPC back chain (OSClearStack, OSPanic); a host stack has
+ * no such chain, and 0 ends the walks at once. */
+u32 fn_8000BFC0(void) { return 0; }
+#endif
 
 void OSClearContext(register OSContext *context) {
     context->mode = 0;
@@ -333,6 +381,7 @@ void OSClearContext(register OSContext *context) {
         __OSFPUContext = ((void *)0);
 }
 
+#ifdef __MWERKS__
 asm void OSInitContext(register OSContext *context, register u32 pc, register u32 newsp) {
     nofralloc
     stw r4, 0x198(r3)
@@ -383,6 +432,12 @@ asm void OSInitContext(register OSContext *context, register u32 pc, register u3
     stw r0, 0x1c0(r3)
     b OSClearContext
 }
+#else
+void OSInitContext(OSContext *context, u32 pc, u32 newsp) {
+    fzgx_platform_init_context(context, pc, newsp);
+    OSClearContext(context);
+}
+#endif
 
 void OSDumpContext(OSContext *context) {
     u32 i;
@@ -427,6 +482,7 @@ void OSDumpContext(OSContext *context) {
     }
 }
 
+#ifdef __MWERKS__
 static asm void OSSwitchFPUContext(register __OSException exception, register OSContext *context) {
     nofralloc
     mfmsr r5
@@ -465,6 +521,26 @@ L_8000C390:
     lwz r4, 0x10(r4)
     rfi
 }
+#else
+/* FPU-unavailable exception: hand the FPU to the interrupted context, saving the previous owner's
+ * registers, and resume it with MSR[FP] set. */
+static void OSSwitchFPUContext(__OSException exception, OSContext *context) {
+    OSContext *previous;
+    (void)exception;
+    fzgx_platform_write_msr(fzgx_platform_read_msr() | 0x2000);
+    fzgx_platform_sync();
+    context->srr1 |= 0x2000;
+    previous = (OSContext *)__OSFPUContext;
+    __OSFPUContext = context;
+    if (previous != context) {
+        if (previous != NULL)
+            __OSSaveFPUContext(0, 0, previous);
+        __OSLoadFPUContext(0, context);
+    }
+    context->state &= ~0x02u;
+    fzgx_platform_load_context(context);
+}
+#endif
 
 void __OSContextInit(void) {
     __OSSetExceptionHandler(7, OSSwitchFPUContext);

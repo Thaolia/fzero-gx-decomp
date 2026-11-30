@@ -6,17 +6,23 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os/OSInterrupt.h>
+#include "dolphin/hw_regs.h"
 
+#ifndef __MWERKS__
+extern vu16 __DSPRegs[32];
+#endif
 
 u32 DSPCheckMailToDSP(void) {
-    return ((*(u16 *)0xCC005000 >> 15) & 0x1);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return ((HW_REG_LITERAL(u16, __DSPRegs, 0) >> 15) & 0x1);
 }
 
 u32 DSPCheckMailFromDSP(void) {
-    return ((*(u16 *)0xCC005004 >> 15) & 0x1);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    return ((HW_REG_LITERAL(u16, __DSPRegs, 2) >> 15) & 0x1);
 }
 
+#ifdef __MWERKS__
 vu16 __DSPRegs[32] : FZGX_ADDR___DSPRegs;
+#endif
 
 u32 DSPReadMailFromDSP() {
     u16 reg1;
@@ -81,9 +87,11 @@ __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterr
 
 void OSRegisterVersion(const char *version);
 
+#ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
 volatile u16
     __DSPRegs[32] : FZGX_ADDR___DSPRegs; // fzgx-allow: S2 SDK asynchronous state
+#endif
 
 extern DSPTaskInfo *lbl_801A6BB0;
 

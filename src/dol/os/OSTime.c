@@ -3,11 +3,21 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSTime.h>
 
+#ifdef __MWERKS__
+#define OS_TIME_ADJUST_ADDR ((OSTime *)FZGX_ADDR___OSTimeAdjust)
+#else
+#include "ppc_ops.h"
+/* OS low-memory global: ordinary storage this module owns. */
+static OSTime __OSTimeAdjust;
+#define OS_TIME_ADJUST_ADDR (&__OSTimeAdjust)
+#endif
+
 
 /* Original SDK assembly, not a C reconstruction: retail 8001140C..8001142C are the
  * time-base leaves (OSGetTime rereads the upper half until it is stable). The
  * corresponding Sunshine OSTime.c also writes OSGetTime and OSGetTick as asm/nofralloc;
  * see docs/RECONSTRUCTION_STANDARDS.md. */
+#ifdef __MWERKS__
 asm OSTime OSGetTime(void) {
     nofralloc
 @1:
@@ -24,10 +34,15 @@ asm u32 OSGetTick(void) {
     mftb r3, 268
     blr
 }
+#else
+OSTime OSGetTime(void) { return fzgx_platform_get_time_base(); }
+
+u32 OSGetTick(void) { return (u32)fzgx_platform_get_time_base(); }
+#endif
 
 OSTime __OSGetSystemTime(void) {
     BOOL enabled;
-    OSTime *timeAdjustAddr = (OSTime *)FZGX_ADDR___OSTimeAdjust;
+    OSTime *timeAdjustAddr = OS_TIME_ADJUST_ADDR;
     OSTime result;
     enabled = OSDisableInterrupts();
     result = *timeAdjustAddr + OSGetTime();
@@ -37,7 +52,7 @@ OSTime __OSGetSystemTime(void) {
 
 OSTime __OSTimeToSystemTime(OSTime time) {
     BOOL enabled;
-    OSTime *timeAdjustAddr = (OSTime *)FZGX_ADDR___OSTimeAdjust;
+    OSTime *timeAdjustAddr = OS_TIME_ADJUST_ADDR;
     OSTime result;
     enabled = OSDisableInterrupts();
     result = *timeAdjustAddr + time;
@@ -81,7 +96,11 @@ void GetDates(s32 days, OSCalendarTime *cal) {
 }
 
 #pragma dont_inline on
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 
 void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime *td) {
     int days;
