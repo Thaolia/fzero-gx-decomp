@@ -10,9 +10,6 @@
 
 
 
-
-typedef void (*Sig_ADXT_Stop_SJErrorCallback)(void *object, int error);
-
 struct fn_1_E174_lbl_1_rodata_4E0 {
     f32 unk_0;
     u8 pad_4[0x10];
@@ -52,10 +49,6 @@ typedef struct {
     s16 unk_14C;
 } Obj_1_data_43B8;
 
-typedef struct {
-    f32 m[3][4];
-} LiveCamMtx;
-
 typedef struct { f32 x, y, z; } V3;
 
 typedef struct {
@@ -91,456 +84,6 @@ struct fn_1_107B8_lbl_1_rodata_4E0 {
     f32 unk_B8;
     f32 unk_BC;
 };
-
-typedef struct Sig_ADXT_Stop_AdxSjdHandle Sig_ADXT_Stop_AdxSjdHandle;
-
-typedef struct Sig_ADXT_Stop_ADXStream Sig_ADXT_Stop_ADXStream;
-
-typedef struct Sig_ADXT_Stop_AXRNAHandle Sig_ADXT_Stop_AXRNAHandle;
-
-typedef struct fn_1_E174_Sig_ADXT_Stop_SJ fn_1_E174_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_E174_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_E174_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_E174_Sig_ADXT_Stop_SJInterface fn_1_E174_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_E174_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_E174_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_E174_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_E174_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_E174_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_E174_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_E174_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_E174_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_E174_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_E174_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_E174_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_E174_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_E174_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_E174_Sig_ADXT_Stop_SJ {
-    const fn_1_E174_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct Sig_ADXT_Stop_ADX_AMP Sig_ADXT_Stop_ADX_AMP;
-
-typedef struct Sig_ADXT_Stop_LSCObject Sig_ADXT_Stop_LSCObject;
-
-typedef struct fn_1_E174_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_E174_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_E174_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_E174_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_E174_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_E174_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_E174_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_EBE4_Sig_ADXT_Stop_SJ fn_1_EBE4_Sig_ADXT_Stop_SJ;
-
-typedef struct {
-    unsigned char *data;
-    int len;
-} fn_1_EBE4_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_EBE4_Sig_ADXT_Stop_SJInterface fn_1_EBE4_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_EBE4_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_EBE4_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EBE4_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EBE4_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_EBE4_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_EBE4_Sig_ADXT_Stop_SJ {
-    const fn_1_EBE4_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_EBE4_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_EBE4_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_EBE4_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_EBE4_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_EBE4_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_EBE4_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_EBE4_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_EE44_Sig_ADXT_Stop_SJ fn_1_EE44_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_EE44_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_EE44_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_EE44_Sig_ADXT_Stop_SJInterface fn_1_EE44_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_EE44_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_EE44_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EE44_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EE44_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_EE44_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_EE44_Sig_ADXT_Stop_SJ {
-    const fn_1_EE44_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_EE44_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_EE44_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_EE44_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_EE44_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_EE44_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_EE44_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_EE44_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_103B0_Sig_ADXT_Stop_SJ fn_1_103B0_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_103B0_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_103B0_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_103B0_Sig_ADXT_Stop_SJInterface fn_1_103B0_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_103B0_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_103B0_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_103B0_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_103B0_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_103B0_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_103B0_Sig_ADXT_Stop_SJ {
-    const fn_1_103B0_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_103B0_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_103B0_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_103B0_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_103B0_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_103B0_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_103B0_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_103B0_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_12B88_Sig_ADXT_Stop_SJ fn_1_12B88_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_12B88_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_12B88_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_12B88_Sig_ADXT_Stop_SJInterface fn_1_12B88_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_12B88_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_12B88_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_12B88_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_12B88_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_12B88_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_12B88_Sig_ADXT_Stop_SJ {
-    const fn_1_12B88_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_12B88_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_12B88_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_12B88_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_12B88_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_12B88_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_12B88_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_12B88_Sig_ADXT_Stop_ADXTHandle;
 
 typedef struct {
     u8 unk_0;
@@ -639,26 +182,6 @@ typedef struct {
     f32 unk_78;
     u8 unk_7C[0x40];
 } fn_1_1138C_Cam;
-
-typedef struct {
-    u8 unk_0;
-    u8 pad_1[3];
-    s16 unk_4;
-    s16 unk_6;
-    u8 pad_8[0xC];
-    s16 unk_14;
-    u8 pad_16[6];
-    u8 unk_1C[0x18];
-    V3 unk_34;
-    u8 pad_40[0x18];
-    f32 unk_58;
-    u8 pad_5C[0xC];
-    s16 unk_68;
-    u8 pad_6A[4];
-    s16 unk_6E;
-    V3 unk_70;
-    u8 unk_7C[0x40];
-} fn_1_11748_Cam;
 
 typedef struct {
     u8 unk_0;
@@ -817,392 +340,6 @@ typedef struct {
 
 typedef struct {
     u8 unk_0;
-    u8 pad_1[0x3];
-    s16 unk_4;
-    u8 pad_6[0xE];
-    s16 unk_14;
-    u8 pad_16[0x6];
-    fn_1_103B0_LiveCamVec pos;
-    u8 pad_28[0x24];
-    fn_1_103B0_LiveCamVec target;
-    f32 fov;
-    s16 roll;
-    u8 pad_5E[0x6];
-    u16 unk_64;
-} fn_1_103B0_LiveCamState;
-
-typedef struct {
-    u8 unk_0;
-    u8 pad_1;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    u16 unk_8;
-    u8 pad_A[0x2];
-    u32 unk_C;
-    u16 unk_10;
-    s16 unk_12;
-    s16 unk_14;
-    u8 pad_16[0x2];
-    u32 unk_18;
-    u8 pad_1C[0x48];
-    u16 unk_64;
-} Sig_fn_1_101D0_Fn_1_101D0_State;
-
-typedef struct fn_1_E174_2_Sig_ADXT_Stop_SJ fn_1_E174_2_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_E174_2_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_E174_2_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_E174_2_Sig_ADXT_Stop_SJInterface fn_1_E174_2_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_E174_2_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_E174_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_E174_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_E174_2_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_E174_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_E174_2_Sig_ADXT_Stop_SJ {
-    const fn_1_E174_2_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_E174_2_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_E174_2_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_E174_2_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_E174_2_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_E174_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_E174_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_E174_2_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_EBE4_2_Sig_ADXT_Stop_SJ fn_1_EBE4_2_Sig_ADXT_Stop_SJ;
-
-typedef struct {
-    unsigned char *data;
-    int len;
-} fn_1_EBE4_2_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_EBE4_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EBE4_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_EBE4_2_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_EBE4_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_EBE4_2_Sig_ADXT_Stop_SJ {
-    const fn_1_EBE4_2_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_EBE4_2_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_EBE4_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_EBE4_2_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_103B0_2_Sig_ADXT_Stop_SJ fn_1_103B0_2_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_103B0_2_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_103B0_2_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_103B0_2_Sig_ADXT_Stop_SJInterface fn_1_103B0_2_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_103B0_2_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_103B0_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_103B0_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_103B0_2_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_103B0_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_103B0_2_Sig_ADXT_Stop_SJ {
-    const fn_1_103B0_2_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_103B0_2_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_103B0_2_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_103B0_2_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_103B0_2_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_103B0_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_103B0_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_103B0_2_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct fn_1_12B88_2_Sig_ADXT_Stop_SJ fn_1_12B88_2_Sig_ADXT_Stop_SJ;
-
-typedef struct fn_1_12B88_2_Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} fn_1_12B88_2_Sig_ADXT_Stop_SJCK;
-
-typedef struct fn_1_12B88_2_Sig_ADXT_Stop_SJInterface fn_1_12B88_2_Sig_ADXT_Stop_SJInterface;
-
-struct fn_1_12B88_2_Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, int max_size, fn_1_12B88_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_12B88_2_Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, fn_1_12B88_2_Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_1_12B88_2_Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct fn_1_12B88_2_Sig_ADXT_Stop_SJ {
-    const fn_1_12B88_2_Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct fn_1_12B88_2_Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    fn_1_12B88_2_Sig_ADXT_Stop_SJ *stream_sj;
-    fn_1_12B88_2_Sig_ADXT_Stop_SJ *input_sj;
-    fn_1_12B88_2_Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    fn_1_12B88_2_Sig_ADXT_Stop_SJ *amplifier_input[2];
-    fn_1_12B88_2_Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} fn_1_12B88_2_Sig_ADXT_Stop_ADXTHandle;
-
-typedef struct {
-    u8 unk_0;
     u8 pad_1[3];
     s16 unk_4;
     s16 unk_6;
@@ -1324,6 +461,7 @@ extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
 extern u8 fn_1_3F1F8(void);
 extern uptr fn_1_4630();
 extern void fn_80006E10(const char *path);
+extern s32 fn_1_465D0(const char *path, s32 arg1);
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern void fn_1_862D4(int index, Vec3 *out);
@@ -1372,55 +510,14 @@ extern void mathutil_mtxA_rotate_y(s16);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void lbl_8006D7DC(Lc1212CVec *);
 
-/* fzgx:begin fn_1_DA34 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/live_camera.h"
-
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u32 fn_80008E30(u32);
-extern u8 lbl_1_bss_17B4[12];
-extern void strcpy(Obj_1_bss_3B30 *, void *);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
-extern u8 lbl_1_bss_1810[8984];
-extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
-
-extern void fn_1_6DD0(void *);
-extern u32 *fn_1_1289C(u32 *);
-extern s32 fn_1_4C10(void);
-extern s32 fn_1_40BB4(void);
-extern s32 fn_1_F2F34(void);
-extern u32 fn_1_F45A4(void);
-extern u32 fn_1_F4594(void);
-extern f32 lbl_1_rodata_4E0[5];
-extern f32 lbl_1_bss_1160[403];
-extern void fn_1_5370(s32, s16);
-extern f32 lbl_1_rodata_4F4[19];
-extern const f64 lbl_1_rodata_548[2];
-extern u32 lbl_801A63C0;
-extern void fn_1_8636C(s16, void *);
-extern void fn_1_862A8(s16, void *);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern s32 lbl_8006D24C(f32, f32);
-extern int sprintf(char *, const char *, ...);
-
+/* fzgx:begin fn_1_DA34 */
 // Reports the camera source location and message used by this routine.
 void fn_1_DA34(void) {
-    OSPanic(lbl_1_data_4420, 0x34, lbl_1_data_4430);
+    OSPanic((const char *)lbl_1_data_4420, 0x34, (const char *)lbl_1_data_4430);
 }
 /* fzgx:end fn_1_DA34 */
 
-/* fzgx:begin fn_1_DA6C noprologue */
-extern void * fn_1_86254(int);
-extern s8 fn_1_86624(void);
-extern void fn_1_8A0C(u32);
-extern u32 fn_1_56B8(void);
-extern u32 fn_1_864E8(int);
-extern void camera_set_selected_value(u8);
-extern void camera_set_result(s16);
-
+/* fzgx:begin fn_1_DA6C */
 typedef struct {
     u8 pad_0[6];
     s16 unk_6;
@@ -1443,7 +540,7 @@ void fn_1_DA6C(DA6CArg *arg0) {
     if (fn_1_40BB4() != 0) {
         return;
     }
-    if (fn_1_F2F34() == 0) {
+    if ((s32)fn_1_F2F34() == 0) {
         return;
     }
     if (fn_1_F4594() >= fn_1_F45A4() - 0x1e) {
@@ -1552,7 +649,7 @@ void fn_1_DA6C(DA6CArg *arg0) {
 }
 /* fzgx:end fn_1_DA6C */
 
-/* fzgx:begin fn_1_DE14 noprologue */
+/* fzgx:begin fn_1_DE14 */
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -1576,7 +673,7 @@ void fn_1_DE14(Fn1DE14State *state) {
     if (fn_1_40BB4() != 0) {
         return;
     }
-    if (fn_1_F2F34() == 0) {
+    if ((s32)fn_1_F2F34() == 0) {
         return;
     }
     if (fn_1_F4594() >= fn_1_F45A4() - 0x1e) {
@@ -1621,15 +718,7 @@ void fn_1_DE14(Fn1DE14State *state) {
 }
 /* fzgx:end fn_1_DE14 */
 
-/* fzgx:begin fn_1_DF74 noprologue */
-extern void *memset(void *, int, u32);
-extern int sprintf(char *, const char *, ...);
-extern s8 fn_1_A5DC4(void);
-extern s32 fn_1_F7BE4(s16);
-extern u8 fn_1_F8CF0(s32);
-extern f32 lbl_1_rodata_4E0[5];
-extern char *lbl_1_data_212A8[45];
-
+/* fzgx:begin fn_1_DF74 */
 typedef struct {
     f32 x;
     f32 y;
@@ -1648,64 +737,64 @@ typedef struct {
 } Fn1DF74Rodata;
 
 /* the retail TU's .data before the strings this function prints, so the strings land at their retail offsets */
-u8 fzgx_obj_lbl_1_data_43B8[0xC] = {1};
-u8 fzgx_pool_gap_43C4[0x1CC] = {1};
+u8 fn_1_DF74_fzgx_obj_lbl_1_data_43B8[0xC] = {1};
+u8 fn_1_DF74_fzgx_pool_gap_43C4[0x1CC] = {1};
 
 /* the strings this function prints, each led by the Shift-JIS note sign 0x81F4 (as bytes: MWCC re-encodes a
  * non-ASCII string literal) */
 struct {
     u8 note[2];
     char text[6];
-} fzgx_pool_data_4590 = {{0x81, 0xF4}, "%s"};
+} fn_1_DF74_fzgx_pool_data_4590 = {{0x81, 0xF4}, "%s"};
 struct {
     u8 note[2];
     char text[14];
-} fzgx_pool_data_4598 = {{0x81, 0xF4}, "Brain Cleaner"};
+} fn_1_DF74_fzgx_pool_data_4598 = {{0x81, 0xF4}, "Brain Cleaner"};
 struct {
     u8 note[2];
     char text[30];
-} fzgx_pool_data_45A8 = {{0x81, 0xF4}, "Cover of Mute City's theme"};
+} fn_1_DF74_fzgx_pool_data_45A8 = {{0x81, 0xF4}, "Cover of Mute City's theme"};
 struct {
     u8 note[2];
     char text[26];
-} fzgx_pool_data_45C8 = {{0x81, 0xF4}, "Cover of Big Blue's theme"};
+} fn_1_DF74_fzgx_pool_data_45C8 = {{0x81, 0xF4}, "Cover of Big Blue's theme"};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base */
-u8 fzgx_obj_lbl_1_bss_1148[8];
-f32 lbl_1_bss_1148__fzgx_offset_8;
-f32 lbl_1_bss_1148__fzgx_offset_C;
-f32 lbl_1_bss_1148__fzgx_offset_10;
-u8 fzgx_pool_gap_115C[4];
-Fn1DF74Vec fzgx_obj_lbl_1_bss_1160;
-f32 lbl_1_bss_1160__fzgx_offset_C;
-f32 lbl_1_bss_1160__fzgx_offset_10;
-s16 lbl_1_bss_1160__fzgx_offset_14;
-s16 lbl_1_bss_1160__fzgx_offset_16;
-char lbl_1_bss_1160__fzgx_offset_18[44][0x22];
-s16 lbl_1_bss_1160__fzgx_offset_5F0;
-s16 fzgx_pool_gap_1752;
-s16 lbl_1_bss_1160__fzgx_offset_5F4[44];
+u8 fn_1_DF74_fzgx_obj_lbl_1_bss_1148[8];
+f32 fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8;
+f32 fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C;
+f32 fn_1_DF74_lbl_1_bss_1148__fzgx_offset_10;
+u8 fn_1_DF74_fzgx_pool_gap_115C[4];
+Fn1DF74Vec fn_1_DF74_fzgx_obj_lbl_1_bss_1160;
+f32 fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C;
+f32 fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10;
+s16 fn_1_DF74_lbl_1_bss_1160__fzgx_offset_14;
+s16 fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16;
+char fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[44][0x22];
+s16 fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+s16 fn_1_DF74_fzgx_pool_gap_1752;
+s16 fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[44];
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_DF74_fzgx_bss_prime(void) {
     volatile u32 s;  /* fzgx-allow: S2 primer sink */
-    s = fzgx_obj_lbl_1_data_43B8[0];
-    s = fzgx_pool_gap_43C4[0];
-    s = fzgx_obj_lbl_1_bss_1148[0];
-    s = lbl_1_bss_1148__fzgx_offset_8;
-    s = lbl_1_bss_1148__fzgx_offset_C;
-    s = lbl_1_bss_1148__fzgx_offset_10;
-    s = fzgx_pool_gap_115C[0];
-    s = fzgx_obj_lbl_1_bss_1160.x;
-    s = lbl_1_bss_1160__fzgx_offset_C;
-    s = lbl_1_bss_1160__fzgx_offset_10;
-    s = lbl_1_bss_1160__fzgx_offset_14;
-    s = lbl_1_bss_1160__fzgx_offset_16;
-    s = lbl_1_bss_1160__fzgx_offset_18[0][0];
-    s = lbl_1_bss_1160__fzgx_offset_5F0;
-    s = fzgx_pool_gap_1752;
-    s = lbl_1_bss_1160__fzgx_offset_5F4[0];
+    s = fn_1_DF74_fzgx_obj_lbl_1_data_43B8[0];
+    s = fn_1_DF74_fzgx_pool_gap_43C4[0];
+    s = fn_1_DF74_fzgx_obj_lbl_1_bss_1148[0];
+    s = fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8;
+    s = fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C;
+    s = fn_1_DF74_lbl_1_bss_1148__fzgx_offset_10;
+    s = fn_1_DF74_fzgx_pool_gap_115C[0];
+    s = fn_1_DF74_fzgx_obj_lbl_1_bss_1160.x;
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C;
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10;
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_14;
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16;
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[0][0];
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+    s = fn_1_DF74_fzgx_pool_gap_1752;
+    s = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[0];
 }
 #pragma section code_type ".text"
 
@@ -1720,50 +809,50 @@ void fn_1_DF74(void) {
     f32 zero;
     f32 half;
 
-    k = (Fn1DF74Rodata *)lbl_1_rodata_4E0;
+    k = (Fn1DF74Rodata *)&lbl_1_rodata_4E0;
     if (fn_1_A5DC4()) {
-        lbl_1_bss_1160__fzgx_offset_C = k->unk_4;
-        lbl_1_bss_1160__fzgx_offset_10 = k->unk_8;
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C = k->unk_4;
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10 = k->unk_8;
     } else {
-        lbl_1_bss_1160__fzgx_offset_C = k->unk_C;
-        lbl_1_bss_1160__fzgx_offset_10 = k->unk_10;
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C = k->unk_C;
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10 = k->unk_10;
     }
-    half = lbl_1_bss_1160__fzgx_offset_C * k->unk_18;
-    lbl_1_bss_1160__fzgx_offset_14 = 0;
-    lbl_1_bss_1160__fzgx_offset_16 = 0;
+    half = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C * k->unk_18;
+    fn_1_DF74_lbl_1_bss_1160__fzgx_offset_14 = 0;
+    fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16 = 0;
     zero = k->unk_14;
-    lbl_1_bss_1148__fzgx_offset_C = zero;
-    lbl_1_bss_1148__fzgx_offset_10 = half;
-    memset(lbl_1_bss_1160__fzgx_offset_18, 0, sizeof(lbl_1_bss_1160__fzgx_offset_18));
-    lbl_1_bss_1160__fzgx_offset_5F0 = 0;
+    fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C = zero;
+    fn_1_DF74_lbl_1_bss_1148__fzgx_offset_10 = half;
+    memset(fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18, 0, sizeof(fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18));
+    fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0 = 0;
     for (i = 0; i < 41; i++) {
         if (fn_1_F7BE4(i) != 0) {
-            n = lbl_1_bss_1160__fzgx_offset_5F0;
-            lbl_1_bss_1160__fzgx_offset_5F4[n] = i;
-            sprintf(lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fzgx_pool_data_4590, lbl_1_data_212A8[i]);
-            lbl_1_bss_1160__fzgx_offset_5F0++;
+            n = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+            fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[n] = i;
+            sprintf(fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fn_1_DF74_fzgx_pool_data_4590, lbl_1_data_212A8[i]);
+            fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0++;
         }
     }
-    n = lbl_1_bss_1160__fzgx_offset_5F0;
-    lbl_1_bss_1160__fzgx_offset_5F4[n] = 41;
-    sprintf(lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fzgx_pool_data_4598);
-    lbl_1_bss_1160__fzgx_offset_16 = lbl_1_bss_1160__fzgx_offset_5F0++;
+    n = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+    fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[n] = 41;
+    sprintf(fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fn_1_DF74_fzgx_pool_data_4598);
+    fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16 = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0++;
     if (fn_1_F8CF0(0)) {
-        n = lbl_1_bss_1160__fzgx_offset_5F0;
-        lbl_1_bss_1160__fzgx_offset_5F4[n] = 42;
-        sprintf(lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fzgx_pool_data_45A8);
-        lbl_1_bss_1160__fzgx_offset_5F0++;
+        n = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[n] = 42;
+        sprintf(fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fn_1_DF74_fzgx_pool_data_45A8);
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0++;
     }
     if (fn_1_F8CF0(1)) {
-        n = lbl_1_bss_1160__fzgx_offset_5F0;
-        lbl_1_bss_1160__fzgx_offset_5F4[n] = 43;
-        sprintf(lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fzgx_pool_data_45C8);
-        lbl_1_bss_1160__fzgx_offset_5F0++;
+        n = fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[n] = 43;
+        sprintf(fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[n], (char *)&fn_1_DF74_fzgx_pool_data_45C8);
+        fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0++;
     }
-    lbl_1_bss_1148__fzgx_offset_8 = k->unk_14;
+    fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8 = k->unk_14;
     /* through a pointer, so x is stored off the vector's address (addi r3,r30,0x18) as in retail */
     {
-        f32 *v = &fzgx_obj_lbl_1_bss_1160.x;
+        f32 *v = &fn_1_DF74_fzgx_obj_lbl_1_bss_1160.x;
 
         *v++ = k->unk_14;
         *v++ = k->unk_14;
@@ -2185,85 +1274,33 @@ void fn_1_E174(f32 arg0) {
 #pragma opt_lifetimes reset
 /* fzgx:end fn_1_E174 */
 
-/* fzgx:begin fn_1_E688 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/live_camera.h"
-
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u32 fn_80008E30(u32);
-extern u8 lbl_1_bss_17B4[12];
-extern void strcpy(Obj_1_bss_3B30 *, void *);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
-extern u8 lbl_1_bss_1810[8984];
-extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
-
-extern void fn_1_6DD0(void *);
-extern u32 *fn_1_1289C(u32 *);
-extern s32 fn_1_4C10(void);
-extern s32 fn_1_40BB4(void);
-extern s32 fn_1_F2F34(void);
-extern u32 fn_1_F45A4(void);
-extern u32 fn_1_F4594(void);
-extern f32 lbl_1_rodata_4E0[5];
-extern f32 lbl_1_bss_1160[403];
-extern void fn_1_5370(s32, s16);
-extern f32 lbl_1_rodata_4F4[19];
-extern const f64 lbl_1_rodata_548[2];
-extern u32 lbl_801A63C0;
-extern void fn_1_8636C(s16, void *);
-extern void fn_1_862A8(s16, void *);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern s32 lbl_8006D24C(f32, f32);
-extern int sprintf(char *, const char *, ...);
-
-#include "font.h"
-
-extern int sprintf(char *, const char *, ...);
-extern void fn_1_49410(void);
-extern void fn_1_4954C(f32);
-extern void fn_1_4955C(f32, f32);
-extern void fn_1_495A0(f32);
-extern void fn_1_49590(f32);
-extern void fn_1_495C8(u8);
-extern void fn_1_495B0(u32);
-extern void fn_1_496FC(f32, f32);
-extern f32 fn_1_4B068(const char *);
-extern void fn_1_49514(u32 *);
-extern s8 fn_1_A5DC4(void);
-extern u16 fn_1_48690(u32);
-extern u16 fn_1_486C4(u32);
-extern void fn_1_50190(void *, f32, f32, f32, f32, f32, f32);
-extern const FontDrawPacket lbl_1_rodata_26F8;
-
+/* fzgx:begin fn_1_E688 */
 typedef struct {
     u8 r, g, b, a;
 } Fn1E688Color;
 
 /* the retail TU's .data before the strings this function prints, so the strings land at their retail offsets */
-u8 fzgx_obj_lbl_1_data_43B8[0xC] = {1};
-u8 fzgx_pool_gap_43C4[0x220] = {1};
+u8 fn_1_E688_fzgx_obj_lbl_1_data_43B8[0xC] = {1};
+u8 fn_1_E688_fzgx_pool_gap_43C4[0x220] = {1};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base */
-u8 fzgx_obj_lbl_1_bss_1148[0xC];
-f32 lbl_1_bss_1148__fzgx_offset_C;
-f32 lbl_1_bss_1148__fzgx_offset_10;
-u8 fzgx_pool_gap_115C[4];
-u8 fzgx_obj_lbl_1_bss_1160[0xC];
-f32 lbl_1_bss_1160__fzgx_offset_C;
-f32 lbl_1_bss_1160__fzgx_offset_10;
-s16 fzgx_pool_gap_1174;
-s16 lbl_1_bss_1160__fzgx_offset_16;
-char lbl_1_bss_1160__fzgx_offset_18[44][0x22];
-s16 lbl_1_bss_1160__fzgx_offset_5F0;
+u8 fn_1_E688_fzgx_obj_lbl_1_bss_1148[0xC];
+f32 fn_1_E688_lbl_1_bss_1148__fzgx_offset_C;
+f32 fn_1_E688_lbl_1_bss_1148__fzgx_offset_10;
+u8 fn_1_E688_fzgx_pool_gap_115C[4];
+u8 fn_1_E688_fzgx_obj_lbl_1_bss_1160[0xC];
+f32 fn_1_E688_lbl_1_bss_1160__fzgx_offset_C;
+f32 fn_1_E688_lbl_1_bss_1160__fzgx_offset_10;
+s16 fn_1_E688_fzgx_pool_gap_1174;
+s16 fn_1_E688_lbl_1_bss_1160__fzgx_offset_16;
+char fn_1_E688_lbl_1_bss_1160__fzgx_offset_18[44][0x22];
+s16 fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0;
 
 /* the literals earlier functions of the TU put in the .rodata pool (0x4E0..0x507), so this function's own
  * literals and conversion constants land at their retail offsets */
 #pragma section code_type ".fzgxpool"
-__declspec(section ".fzgxpool") static void fzgx_pool_prime(void) {
+__declspec(section ".fzgxpool") static void fn_1_E688_fzgx_pool_prime(void) {
     volatile f32 s;  /* fzgx-allow: S2 primer sink */
     s = 1.0f;
     s = 300.0f;
@@ -2278,19 +1315,19 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime(void) {
 }
 __declspec(section ".fzgxpool") static void fn_1_E688_fzgx_bss_prime(void) {
     volatile u32 s;  /* fzgx-allow: S2 primer sink */
-    s = fzgx_obj_lbl_1_data_43B8[0];
-    s = fzgx_pool_gap_43C4[0];
-    s = fzgx_obj_lbl_1_bss_1148[0];
-    s = lbl_1_bss_1148__fzgx_offset_C;
-    s = lbl_1_bss_1148__fzgx_offset_10;
-    s = fzgx_pool_gap_115C[0];
-    s = fzgx_obj_lbl_1_bss_1160[0];
-    s = lbl_1_bss_1160__fzgx_offset_C;
-    s = lbl_1_bss_1160__fzgx_offset_10;
-    s = fzgx_pool_gap_1174;
-    s = lbl_1_bss_1160__fzgx_offset_16;
-    s = lbl_1_bss_1160__fzgx_offset_18[0][0];
-    s = lbl_1_bss_1160__fzgx_offset_5F0;
+    s = fn_1_E688_fzgx_obj_lbl_1_data_43B8[0];
+    s = fn_1_E688_fzgx_pool_gap_43C4[0];
+    s = fn_1_E688_fzgx_obj_lbl_1_bss_1148[0];
+    s = fn_1_E688_lbl_1_bss_1148__fzgx_offset_C;
+    s = fn_1_E688_lbl_1_bss_1148__fzgx_offset_10;
+    s = fn_1_E688_fzgx_pool_gap_115C[0];
+    s = fn_1_E688_fzgx_obj_lbl_1_bss_1160[0];
+    s = fn_1_E688_lbl_1_bss_1160__fzgx_offset_C;
+    s = fn_1_E688_lbl_1_bss_1160__fzgx_offset_10;
+    s = fn_1_E688_fzgx_pool_gap_1174;
+    s = fn_1_E688_lbl_1_bss_1160__fzgx_offset_16;
+    s = fn_1_E688_lbl_1_bss_1160__fzgx_offset_18[0][0];
+    s = fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0;
 }
 #pragma section code_type ".text"
 
@@ -2305,18 +1342,18 @@ void fn_1_E688(f32 alpha) {
     f32 width;
 
     alpha = (alpha < 0.0f) ? 0.0f : ((alpha > 1.0f) ? 1.0f : alpha);
-    lbl_1_bss_1148__fzgx_offset_C += 0.2 * -lbl_1_bss_1148__fzgx_offset_C;
+    fn_1_E688_lbl_1_bss_1148__fzgx_offset_C += 0.2 * -fn_1_E688_lbl_1_bss_1148__fzgx_offset_C;
     for (i = 0; i < 5; i++) {
-        idx = i - 2 + lbl_1_bss_1160__fzgx_offset_16;
+        idx = i - 2 + fn_1_E688_lbl_1_bss_1160__fzgx_offset_16;
         if (idx < 0) {
-            idx = idx + lbl_1_bss_1160__fzgx_offset_5F0;
-        } else if (idx > lbl_1_bss_1160__fzgx_offset_5F0 - 1) {
-            idx = idx - lbl_1_bss_1160__fzgx_offset_5F0;
+            idx = idx + fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0;
+        } else if (idx > fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0 - 1) {
+            idx = idx - fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0;
         }
         if (i == 2) {
-            sprintf(text[i], "%s", lbl_1_bss_1160__fzgx_offset_18[idx]);
+            sprintf(text[i], "%s", fn_1_E688_lbl_1_bss_1160__fzgx_offset_18[idx]);
         } else {
-            sprintf(text[i], "%s", lbl_1_bss_1160__fzgx_offset_18[idx]);
+            sprintf(text[i], "%s", fn_1_E688_lbl_1_bss_1160__fzgx_offset_18[idx]);
         }
     }
     if (alpha <= 0.0f) {
@@ -2330,7 +1367,7 @@ void fn_1_E688(f32 alpha) {
     fn_1_495C8(9);
     fn_1_495B0((1U << 31) | (1U << 30));
     for (i = 0; i < 5; i++) {
-        fn_1_496FC(lbl_1_bss_1148__fzgx_offset_C + (320.0f + lbl_1_bss_1160__fzgx_offset_C * (i - 2)), 62.0f);
+        fn_1_496FC(fn_1_E688_lbl_1_bss_1148__fzgx_offset_C + (320.0f + fn_1_E688_lbl_1_bss_1160__fzgx_offset_C * (i - 2)), 62.0f);
         fn_1_4A0D8(text[i]);
     }
     width = fn_1_4B068(text[2]);
@@ -2338,12 +1375,12 @@ void fn_1_E688(f32 alpha) {
         Fn1E688Color color = {0x00, 0x32, 0xFF, 0xFF};
 
         width = (16.0f + width) / 2.0f;
-        lbl_1_bss_1148__fzgx_offset_10 +=0.2f * (width - lbl_1_bss_1148__fzgx_offset_10);
+        fn_1_E688_lbl_1_bss_1148__fzgx_offset_10 +=0.2f * (width - fn_1_E688_lbl_1_bss_1148__fzgx_offset_10);
         fn_1_49514((u32 *)&color);
     }
-    fn_1_496FC(320.0f + lbl_1_bss_1148__fzgx_offset_10, 62.0f);
+    fn_1_496FC(320.0f + fn_1_E688_lbl_1_bss_1148__fzgx_offset_10, 62.0f);
     fn_1_4A0D8("]");
-    fn_1_496FC(320.0f - lbl_1_bss_1148__fzgx_offset_10, 62.0f);
+    fn_1_496FC(320.0f - fn_1_E688_lbl_1_bss_1148__fzgx_offset_10, 62.0f);
     fn_1_4A0D8("[");
     /* retail has both branches, word for word, each with its own pooled colour */
     if (fn_1_A5DC4()) {
@@ -2351,34 +1388,34 @@ void fn_1_E688(f32 alpha) {
 
         packet = lbl_1_rodata_26F8;
         packet.image = 5;
-        packet.x = 320.0f - lbl_1_bss_1160__fzgx_offset_C / 2.0f;
+        packet.x = 320.0f - fn_1_E688_lbl_1_bss_1160__fzgx_offset_C / 2.0f;
         packet.y = 62.0f;
         *(Fn1E688Color *)packet.color = color;
-        packet.scale_x *= lbl_1_bss_1160__fzgx_offset_10 / fn_1_48690(packet.image);
+        packet.scale_x *= fn_1_E688_lbl_1_bss_1160__fzgx_offset_10 / fn_1_48690(packet.image);
         packet.scale_y *= 32 / fn_1_486C4(packet.image);
         packet.alpha = alpha;
         packet.z = 1.0f;
         packet.flags = 0x8000B;
         fn_1_4F734(&packet);
         packet.flags = 9;
-        packet.x = 320.0f + lbl_1_bss_1160__fzgx_offset_C / 2.0f;
+        packet.x = 320.0f + fn_1_E688_lbl_1_bss_1160__fzgx_offset_C / 2.0f;
         fn_1_4F734(&packet);
     } else {
         Fn1E688Color color = {0x00, 0x00, 0x00, 0xFF};
 
         packet = lbl_1_rodata_26F8;
         packet.image = 5;
-        packet.x = 320.0f - lbl_1_bss_1160__fzgx_offset_C / 2.0f;
+        packet.x = 320.0f - fn_1_E688_lbl_1_bss_1160__fzgx_offset_C / 2.0f;
         packet.y = 62.0f;
         *(Fn1E688Color *)packet.color = color;
-        packet.scale_x *= lbl_1_bss_1160__fzgx_offset_10 / fn_1_48690(packet.image);
+        packet.scale_x *= fn_1_E688_lbl_1_bss_1160__fzgx_offset_10 / fn_1_48690(packet.image);
         packet.scale_y *= 32 / fn_1_486C4(packet.image);
         packet.alpha = alpha;
         packet.z = 1.0f;
         packet.flags = 0x8000B;
         fn_1_4F734(&packet);
         packet.flags = 9;
-        packet.x = 320.0f + lbl_1_bss_1160__fzgx_offset_C / 2.0f;
+        packet.x = 320.0f + fn_1_E688_lbl_1_bss_1160__fzgx_offset_C / 2.0f;
         fn_1_4F734(&packet);
     }
     packet = lbl_1_rodata_26F8;
@@ -2874,9 +1911,7 @@ mode_done:
 }
 /* fzgx:end fn_1_EE44 */
 
-/* fzgx:begin fn_1_F3D0 noprologue */
-#include "types.h"
-#include "font.h"
+/* fzgx:begin fn_1_F3D0 */
 
 typedef struct {
     u8 unk_0;
@@ -2887,62 +1922,9 @@ typedef struct {
     s16 unk_12;
 } fn_1_F3D0_Arg;
 
-typedef struct {
-    u8 pad_0[0x8];
-    f32 unk_8;
-    u8 pad_C[0x8];
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    u8 pad_20[0x60];
-    f32 unk_80;
-    f32 unk_84;
-    f32 unk_88;
-    f32 unk_8C;
-    f32 unk_90;
-    f32 unk_94;
-    f32 unk_98;
-} fn_1_F3D0_Rodata;
-
-extern fn_1_F3D0_Rodata lbl_1_rodata_4E0;
-extern const FontDrawPacket lbl_1_rodata_26F8;
-extern s16 lbl_1_bss_960;
-
-extern s32 fn_1_F2F34(void);
-extern s32 fn_1_40BB4(void);
-extern u32 fn_1_E688(f32);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(s16);
-extern void fn_1_495B0(u32);
-extern void fn_1_495C8(u8);
-extern void fn_1_49590(f32);
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_495A0(f32);
-extern void fn_1_A8F40(u8);
-extern f32 fn_1_8652C(int);
-extern void fn_1_520A0(void);
-extern void fn_1_52070(u32);
-extern void fn_1_4966C(f32, f32);
-extern void fn_1_520CC(void);
-
-/* camera mode handlers stored in the retail .data table at lbl_1_data_43B8+0x88 */
-extern void fn_1_1138C(void);
-extern void fn_1_11748(void);
-extern void fn_1_11ABC(void);
-extern void fn_1_11E98(void);
-extern void fn_1_107B8(void);
-extern void fn_1_10268(void);
-extern void fn_1_DA34(void);
-extern void fn_1_11544(void);
-extern void fn_1_1189C(void);
-extern void fn_1_11C08(void);
-extern void fn_1_1212C(void);
-extern void fn_1_10AF0(void);
-extern void fn_1_103B0(void);
-
 /* file-scope .data objects of the retail TU (lbl_1_data_43B8 .. +0x39C), in retail order:
  * MWCC addresses them off one section base, and the name table at +0x1BC is its own object */
-char fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
+char fn_1_F3D0_fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
 char fzgx_obj_lbl_1_data_43C4[5] = "JUMP";
 char fzgx_obj_lbl_1_data_43CC[9] = "ENEMYHIT";
 char fzgx_obj_lbl_1_data_43D8[8] = "WALLHIT";
@@ -2951,22 +1933,22 @@ char fzgx_obj_lbl_1_data_43EC[6] = "START";
 char fzgx_obj_lbl_1_data_43F4[5] = "GOAL";
 char fzgx_obj_lbl_1_data_43FC[4] = "LAP";
 const char *fzgx_pool_fzgx_obj_lbl_1_data_4400[8] = {
-    fzgx_obj_lbl_1_data_43B8, fzgx_obj_lbl_1_data_43C4, fzgx_obj_lbl_1_data_43CC,
+    fn_1_F3D0_fzgx_obj_lbl_1_data_43B8, fzgx_obj_lbl_1_data_43C4, fzgx_obj_lbl_1_data_43CC,
     fzgx_obj_lbl_1_data_43D8, fzgx_obj_lbl_1_data_43E0, fzgx_obj_lbl_1_data_43EC,
     fzgx_obj_lbl_1_data_43F4, fzgx_obj_lbl_1_data_43FC,
 };
 char fzgx_pool_fzgx_obj_lbl_1_data_4420[16] = "live_camera.c";
 char fzgx_pool_fzgx_obj_lbl_1_data_4430[16] = "livecam error\n";
 void (*fzgx_obj_lbl_1_data_4440[14])(void) = {
-    fn_1_1138C, fn_1_11748, fn_1_11ABC, fn_1_11E98, fn_1_107B8, fn_1_10268, fn_1_DA34,
-    fn_1_11544, fn_1_1189C, fn_1_11C08, fn_1_1212C, fn_1_10AF0, fn_1_103B0, fn_1_DA34,
+    (void (*)(void))fn_1_1138C, (void (*)(void))fn_1_11748, (void (*)(void))fn_1_11ABC, (void (*)(void))fn_1_11E98, (void (*)(void))fn_1_107B8, (void (*)(void))fn_1_10268, fn_1_DA34,
+    (void (*)(void))fn_1_11544, (void (*)(void))fn_1_1189C, (void (*)(void))fn_1_11C08, (void (*)(void))fn_1_1212C, (void (*)(void))fn_1_10AF0, (void (*)(void))fn_1_103B0, fn_1_DA34,
 };
 u32 lbl_1_data_4440__fzgx_offset_38[3] = { 0x00110000, 0x000C1100, 0x000C1100 };
-u32 fzgx_obj_lbl_1_data_4484[28] = {
+u32 fn_1_F3D0_fzgx_obj_lbl_1_data_4484[28] = {
     0x00010000, 0x1, 0x3, 0x5, 0x7, 0x8, 0x9, 0xA, 0xB, 0xD, 0xE, 0xF, 0x10, 0x11,
     0x15, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x1,
 };
-u32 fzgx_obj_lbl_1_data_44F4[3] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+u32 fn_1_F3D0_fzgx_obj_lbl_1_data_44F4[3] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 u16 lbl_1_data_44F4__fzgx_offset_C[4] = { 0x2A, 0x2A, 0x3C, 0 };
 char fzgx_obj_lbl_1_data_4508[12] = "AUTO CAMERA";
 char fzgx_obj_lbl_1_data_4514[14] = "COURSE CAMERA";
@@ -3009,28 +1991,28 @@ char lbl_1_data_4568__fzgx_offset_1C4[20] = "livecam_ball_%d.bin";
 char lbl_1_data_4568__fzgx_offset_1D8[20] = "livecam_ball_1.bin";
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 fzgx_obj_lbl_1_bss_1148[2];
+u32 fn_1_F3D0_fzgx_obj_lbl_1_bss_1148[2];
 f32 lbl_1_bss_1148__fzgx_offset_8;
 u32 lbl_1_bss_1148__fzgx_offset_C[2];
 u8 fzgx_obj_lbl_1_bss_115C;
 u8 fzgx_pool_gap_bss_115D;
 u16 fzgx_pool_lbl_1_bss_1148_gap_115D_fill_115E;
-f32 lbl_1_bss_1160[3];
+f32 fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[3];
 u32 lbl_1_bss_1160__fzgx_offset_C[400];
 u8 fzgx_obj_lbl_1_bss_17AC;
 u8 fzgx_pool_gap_bss_17AD;
 u16 fzgx_pool_lbl_1_bss_1148_gap_17AD_fill_17AE;
 
 #pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
+static void fn_1_F3D0_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_1148;
+    s = *(u8 *)&fn_1_F3D0_fzgx_obj_lbl_1_bss_1148;
     s = *(u8 *)&lbl_1_bss_1148__fzgx_offset_8;
     s = *(u8 *)&lbl_1_bss_1148__fzgx_offset_C;
     s = fzgx_obj_lbl_1_bss_115C;
     s = *(u8 *)&fzgx_pool_gap_bss_115D;
     s = *(u8 *)&fzgx_pool_lbl_1_bss_1148_gap_115D_fill_115E;
-    s = *(u8 *)&lbl_1_bss_1160;
+    s = *(u8 *)&fn_1_F3D0_fzgx_obj_lbl_1_bss_1160;
     s = *(u8 *)&lbl_1_bss_1160__fzgx_offset_C;
     s = fzgx_obj_lbl_1_bss_17AC;
     s = *(u8 *)&fzgx_pool_gap_bss_17AD;
@@ -3039,16 +2021,16 @@ static void fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
-    fn_1_F3D0_Rodata *ro = &lbl_1_rodata_4E0;
+    fn_1_F3D0_Rodata *ro = (fn_1_F3D0_Rodata *)&lbl_1_rodata_4E0;
     f32 alpha;
     s32 value;
     FontDrawPacket packet1;
     FontDrawPacket packet2;
 
-    if (fn_1_F2F34() != 0 && arg->unk_12 != 5 && fn_1_40BB4() == 0) {
+    if ((s32)fn_1_F2F34() != 0 && arg->unk_12 != 5 && fn_1_40BB4() == 0) {
         fzgx_obj_lbl_1_bss_115C = 1;
         fn_1_E688(lbl_1_bss_1148__fzgx_offset_8);
-        alpha = lbl_1_bss_1160[0];
+        alpha = fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[0];
         fn_1_49410();
         fn_1_494DC(6);
         fn_1_495B0((u32)0xC0 << 24);  /* colour/flag word, not an address */
@@ -3081,7 +2063,7 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
             }
         }
 
-        alpha = lbl_1_bss_1160[1];
+        alpha = fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[1];
         value = fn_1_8652C(arg->unk_6);
         fn_1_49410();
         if (lbl_1_bss_960 == 12) {
@@ -3104,7 +2086,7 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
         fn_1_4F734(&packet1);
         fn_1_520CC();
 
-        alpha = lbl_1_bss_1160[2];
+        alpha = fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[2];
         packet2 = lbl_1_rodata_26F8;
         packet2.image = (lbl_1_bss_960 == 12) ? 0x9602 : 0x941F;
         fn_1_520A0();
@@ -3695,258 +2677,10 @@ void fn_1_10268(Camera_1_10268 *arg) {
 }
 /* fzgx:end fn_1_10268 */
 
-/* fzgx:begin fn_1_103B0 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/live_camera.h"
-#include "psvec.h"
-#include "dolphin/hw_regs.h"
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/live_camera.h"
-#include "psvec.h"
-#include "dolphin/hw_regs.h"
-#include "types.h"
-#include "types.h"
-
-/* begin game/main_rel/live_camera_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_LIVE_CAMERA_TYPES_H
-#define GAME_MAIN_REL_LIVE_CAMERA_TYPES_H
-
-// Types (and the externs that name them) of live_camera.c, hoisted out of its prologue so that
-// a block can compile standalone and under the prologue. Hand-owned (librarian).
-
-
-struct fn_1_E174_lbl_1_rodata_4E0 {
-    f32 unk_0;
-    u8 pad_4[0x10];
-    f32 unk_14;
-    u8 pad_18[0x4];
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-};
-
-/* begin game/main_rel/adxt_stop_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_ADXT_STOP_TYPES_H
-#define GAME_MAIN_REL_ADXT_STOP_TYPES_H
-
-// The ADXT handle layout recovered from ADXT_Stop's accesses (signature types), shared by game.c and
-// live_camera.c, which carried identical copies. Hand-owned (librarian).
-
-
-typedef struct Sig_ADXT_Stop_AdxSjdHandle Sig_ADXT_Stop_AdxSjdHandle;
-typedef struct Sig_ADXT_Stop_ADXStream Sig_ADXT_Stop_ADXStream;
-typedef struct Sig_ADXT_Stop_AXRNAHandle Sig_ADXT_Stop_AXRNAHandle;
-
-typedef struct Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} Sig_ADXT_Stop_SJCK;
-
-typedef void (*Sig_ADXT_Stop_SJErrorCallback)(void *object, int error);
-typedef struct Sig_ADXT_Stop_SJInterface Sig_ADXT_Stop_SJInterface;
-typedef struct Sig_ADXT_Stop_SJ Sig_ADXT_Stop_SJ;
-
-struct Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, int max_size, Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct Sig_ADXT_Stop_SJ {
-    const Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct Sig_ADXT_Stop_ADX_AMP Sig_ADXT_Stop_ADX_AMP;
-typedef struct Sig_ADXT_Stop_LSCObject Sig_ADXT_Stop_LSCObject;
-
-typedef struct Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    Sig_ADXT_Stop_SJ *stream_sj;
-    Sig_ADXT_Stop_SJ *input_sj;
-    Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    Sig_ADXT_Stop_SJ *amplifier_input[2];
-    Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} Sig_ADXT_Stop_ADXTHandle;
-
-#endif  // GAME_MAIN_REL_ADXT_STOP_TYPES_H
-
-/* end game/main_rel/adxt_stop_types.h */
-
-#include "game/vec3.h"
-
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} Sig_fn_1_45730_LoadEntry;
-
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    Sig_fn_1_45730_LoadEntry entry;
-} Sig_fn_1_45730_LoadResult;
-
-typedef struct {
-    u8 unk_0;
-    u8 pad_1;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    u16 unk_8;
-    u8 pad_A[0x2];
-    u32 unk_C;
-    u16 unk_10;
-    s16 unk_12;
-    s16 unk_14;
-    u8 pad_16[0x2];
-    u32 unk_18;
-    u8 pad_1C[0x48];
-    u16 unk_64;
-} Sig_fn_1_101D0_Fn_1_101D0_State;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_11544_LiveCamVec;
-
-typedef struct {
-    f32 m[3][4];
-} LiveCamMtx;
-
-extern u32 fn_1_A1588(Sig_ADXT_Stop_ADXTHandle *, u32);
-extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_107B8(Sig_fn_1_101D0_Fn_1_101D0_State *);
-extern void fn_1_862D4(s16, Vec3 *);
-extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, u32, u32, u32);
-extern void fn_8006E2B0(void *, Vec3 *);
-
-#endif  // GAME_MAIN_REL_LIVE_CAMERA_TYPES_H
-
-/* end game/main_rel/live_camera_types.h */
-
-extern s16 fn_1_7B054(void);
-extern void fn_1_10138();
-extern void fn_1_8840(void);
-extern u32 fn_1_A1CE8(u32);
-extern s32 fn_1_F2F34(void);
-extern u8 fn_1_3F1F8(void);
-extern uptr fn_1_4630();
-extern void fn_80006E10(u32 arg0);
-extern int sprintf(char *s, const char *format, ...);
-extern u32 lbl_801A6410;
-extern const f64 lbl_1_rodata_580;
-extern const f64 lbl_1_rodata_588;
-extern u32 lbl_1_bss_F5C;
-extern s32 camera_get_state(void);
-extern u32 lbl_801A63C0;
-extern u32 fn_1_864E8(int index);
-extern u8 fn_1_86624(void);
-extern void camera_set_result(s16 value);
-extern void camera_set_selected_value(u8 value);
-extern void fn_1_5370(s32, s16);
-extern s32 fn_80008E30(u32);
-extern s32 fn_1_40BB4(void);
-extern void *lbl_8006D5A4(void *, void *, void *, f32);
-extern void fn_1_8636C(int index, void *arg);
-extern void fn_1_862A8(s16, void *);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
-extern u32 fn_1_20A5C(void *, void *);
-extern int fn_1_4C10(void);
-extern u32 fn_1_F45A4(void);
-extern u32 fn_1_F4594(void);
-extern void *fn_1_86254(int index);
-extern void fn_1_6DD0(void *);
-extern void fn_1_8A0C(s16 index);
-extern u32 fn_1_56B8(void);
-extern f32 lbl_1_rodata_4E0[];
-extern f32 lbl_1_bss_1160[403];
-extern u32 fn_1_A1964(u32);
-extern void fn_1_A2D84(u32 arg0);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u8 lbl_1_bss_17B4[12];
-extern char *strcpy(char *dst, const char *src);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
-extern u8 lbl_1_bss_1810[8984];
-extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
-extern u32 *fn_1_1289C(u32 *);
-extern f32 lbl_1_rodata_4F4[19];
-extern const f64 lbl_1_rodata_548[2];
-extern s32 lbl_8006D24C(f32, f32);
+/* fzgx:begin fn_1_103B0 */
 
 #pragma section code_type ".fzgxpool"
-__declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_prime1(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     s = 1.0f;
     s = 300.0f;
@@ -3959,9 +2693,9 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
     s = 0.009999999776482582f;
     s = 0.019999999552965164f;
 }
-static const u32 fzgx_pool_table2[4] = {0x0032FFFF, 0x000000FF, 0x000000FF, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime3(void) {
+static const u32 fn_1_103B0_fzgx_pool_table2[4] = {0x0032FFFF, 0x000000FF, 0x000000FF, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_keep2(void) { const u32 *volatile cp; cp = fn_1_103B0_fzgx_pool_table2; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_prime3(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     d = 0.2;
     s = 0.6000000238418579f;
@@ -3985,24 +2719,20 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime3(void) {
     s = 480.0f;
     s = 430.0f;
 }
-static const u32 fzgx_pool_table4[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep4(void) { const u32 *volatile cp; cp = fzgx_pool_table4; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime5(void) {
+static const u32 fn_1_103B0_fzgx_pool_table4[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_keep4(void) { const u32 *volatile cp; cp = fn_1_103B0_fzgx_pool_table4; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_prime5(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     d = 0.75;
     s = 1.8249999284744263f;
 }
-static const u32 fzgx_pool_table6[1] = {0x9999999A};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fzgx_pool_keep6(void) { const u32 *volatile cp; cp = fzgx_pool_table6; }  /* fzgx-allow: S2 pool primer sink */
-__declspec(section ".fzgxpool") static void fzgx_pool_prime7(void) {
+static const u32 fn_1_103B0_fzgx_pool_table6[1] = {0x9999999A};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_keep6(void) { const u32 *volatile cp; cp = fn_1_103B0_fzgx_pool_table6; }  /* fzgx-allow: S2 pool primer sink */
+__declspec(section ".fzgxpool") static void fn_1_103B0_fzgx_pool_prime7(void) {
     volatile f32 s; volatile f64 d;  /* fzgx-allow: S2 pool primer sinks */
     d = 1.0;
 }
 #pragma section code_type ".text"
-
-typedef struct {
-    f32 x, y, z;
-} fn_1_103B0_LiveCamVec;
 
 /* one keyframe endpoint: position/target pair plus fov and roll */
 typedef struct {
@@ -4023,23 +2753,6 @@ typedef struct {
     s16 mode;
     s16 pad_52;
 } LiveCamKey;
-
-typedef struct {
-    u8 unk_0;
-    u8 pad_1[0x3];
-    s16 unk_4;
-    u8 pad_6[0xE];
-    s16 unk_14;
-    u8 pad_16[0x6];
-    fn_1_103B0_LiveCamVec pos;
-    u8 pad_28[0x24];
-    fn_1_103B0_LiveCamVec target;
-    f32 fov;
-    s16 roll;
-    u8 pad_5E[0x6];
-    u16 unk_64;
-} LiveCamState;
-
 
 void fn_1_103B0(LiveCamState *cam) {
     LiveCamKey *key;
@@ -4075,9 +2788,9 @@ void fn_1_103B0(LiveCamState *cam) {
         to = key->to;
         switch (key->mode) {
         case 0:
-            t = 1.0 - (f32)cam->unk_64 / fn_80008E30(key->duration);
-            lbl_8006D5A4(&from.pos, &to.pos, &cam->pos, t);
-            lbl_8006D5A4(&from.target, &to.target, &cam->target, t);
+            t = 1.0 - (f32)cam->unk_64 / (s32)fn_80008E30(key->duration);
+            lbl_8006D5A4((Vec3 *)&from.pos, (Vec3 *)&to.pos, (Vec3 *)&cam->pos, t);
+            lbl_8006D5A4((Vec3 *)&from.target, (Vec3 *)&to.target, (Vec3 *)&cam->target, t);
             cam->fov = from.fov + (f32)(t * (to.fov - from.fov));
             cam->roll = from.roll + (s16)(t * (to.roll - from.roll));
             break;
@@ -4089,14 +2802,14 @@ void fn_1_103B0(LiveCamState *cam) {
                 lbl_1_bss_17D0.unk_10 += lbl_1_bss_17D0.unk_14;
             }
             t = (lbl_1_bss_17D0.unk_0 += lbl_1_bss_17D0.unk_10);
-            lbl_8006D5A4(&from.pos, &to.pos, &cam->pos, t);
-            lbl_8006D5A4(&from.target, &to.target, &cam->target, t);
+            lbl_8006D5A4((Vec3 *)&from.pos, (Vec3 *)&to.pos, (Vec3 *)&cam->pos, t);
+            lbl_8006D5A4((Vec3 *)&from.target, (Vec3 *)&to.target, (Vec3 *)&cam->target, t);
             cam->fov = from.fov + (f32)(t * (to.fov - from.fov));
             cam->roll = from.roll + (s16)(t * (to.roll - from.roll));
             break;
         case 2:
-            lbl_8006D5A4(&cam->pos, &to.pos, &cam->pos, key->rate);
-            lbl_8006D5A4(&cam->target, &to.target, &cam->target, key->rate);
+            lbl_8006D5A4((Vec3 *)&cam->pos, (Vec3 *)&to.pos, (Vec3 *)&cam->pos, key->rate);
+            lbl_8006D5A4((Vec3 *)&cam->target, (Vec3 *)&to.target, (Vec3 *)&cam->target, key->rate);
             cam->fov = cam->fov + (f32)(key->rate * (to.fov - cam->fov));
             cam->roll = cam->roll + (s32)(key->rate * (to.roll - cam->roll));
             break;
@@ -4355,29 +3068,29 @@ typedef struct {
     u8 pad_2[0x6A];
 } LiveCamTiming;
 
-u8 fzgx_obj_lbl_1_bss_1148[0x14];
-u8 fzgx_pool_gap_115C[0x658];
-u8 fzgx_obj_lbl_1_bss_17B4;
-u8 fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
-u8 fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b2;
-u8 fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
-s32 lbl_1_bss_17B4__fzgx_offset_4;
-s32 lbl_1_bss_17B4__fzgx_offset_8;
-u8 fzgx_pool_gap_17C0[4];
-u32 fzgx_obj_lbl_1_bss_17C4;
-LiveCamRecord *lbl_1_bss_17C4__fzgx_offset_4;
-Vec3 *lbl_1_bss_17C4__fzgx_offset_8;
-LiveCamSway fzgx_obj_lbl_1_bss_17D0;
-f32 lbl_1_bss_17D0__fzgx_offset_18;
-f32 lbl_1_bss_17D0__fzgx_offset_1C;
+u8 fn_1_10AF0_fzgx_obj_lbl_1_bss_1148[0x14];
+u8 fn_1_10AF0_fzgx_pool_gap_115C[0x658];
+u8 fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4;
+u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
+u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b2;
+u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
+s32 fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4;
+s32 fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8;
+u8 fn_1_10AF0_fzgx_pool_gap_17C0[4];
+u32 fn_1_10AF0_fzgx_obj_lbl_1_bss_17C4;
+LiveCamRecord *fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4;
+Vec3 *fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_8;
+LiveCamSway fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0;
+f32 fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18;
+f32 fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C;
 
-char fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
-u8 fzgx_pool_gap_43C4[0xC0] = {1};
-LiveCamTiming fzgx_obj_lbl_1_data_4484 = {1};
-u32 lbl_1_data_4484__fzgx_offset_6C = 1;
-s32 fzgx_obj_lbl_1_data_44F4 = -1;
-s32 lbl_1_data_44F4__fzgx_offset_4 = -1;
-s32 lbl_1_data_44F4__fzgx_offset_8 = -1;
+char fn_1_10AF0_fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
+u8 fn_1_10AF0_fzgx_pool_gap_43C4[0xC0] = {1};
+LiveCamTiming fn_1_10AF0_fzgx_obj_lbl_1_data_4484 = {1};
+u32 fn_1_10AF0_lbl_1_data_4484__fzgx_offset_6C = 1;
+s32 fn_1_10AF0_fzgx_obj_lbl_1_data_44F4 = -1;
+s32 fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4 = -1;
+s32 fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_8 = -1;
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_10AF0_fzgx_pool_prime1(void) {
     volatile f32 s;  /* fzgx-allow: S2 pool primer sink */
@@ -4414,28 +3127,28 @@ __declspec(section ".fzgxpool") static void fzgx_pool_base(void) {
 }
 __declspec(section ".fzgxpool") static void fn_1_10AF0_fzgx_bss_prime(void) {
     volatile u8 s;  /* fzgx-allow: S2 pool primer sink */
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_1148;
-    s = *(u8 *)&fzgx_pool_gap_115C;
-    s = fzgx_obj_lbl_1_bss_17B4;
-    s = *(u8 *)&fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
-    s = *(u8 *)&fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b2;
-    s = *(u8 *)&fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
-    s = *(u8 *)&lbl_1_bss_17B4__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_17B4__fzgx_offset_8;
-    s = *(u8 *)&fzgx_pool_gap_17C0;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_17C4;
-    s = *(u8 *)&lbl_1_bss_17C4__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_bss_17C4__fzgx_offset_8;
-    s = *(u8 *)&fzgx_obj_lbl_1_bss_17D0;
-    s = *(u8 *)&lbl_1_bss_17D0__fzgx_offset_18;
-    s = *(u8 *)&lbl_1_bss_17D0__fzgx_offset_1C;
-    s = *(u8 *)&fzgx_obj_lbl_1_data_43B8;
-    s = *(u8 *)&fzgx_pool_gap_43C4;
-    s = *(u8 *)&fzgx_obj_lbl_1_data_4484;
-    s = *(u8 *)&lbl_1_data_4484__fzgx_offset_6C;
-    s = *(u8 *)&fzgx_obj_lbl_1_data_44F4;
-    s = *(u8 *)&lbl_1_data_44F4__fzgx_offset_4;
-    s = *(u8 *)&lbl_1_data_44F4__fzgx_offset_8;
+    s = *(u8 *)&fn_1_10AF0_fzgx_obj_lbl_1_bss_1148;
+    s = *(u8 *)&fn_1_10AF0_fzgx_pool_gap_115C;
+    s = fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4;
+    s = *(u8 *)&fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
+    s = *(u8 *)&fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b2;
+    s = *(u8 *)&fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8;
+    s = *(u8 *)&fn_1_10AF0_fzgx_pool_gap_17C0;
+    s = *(u8 *)&fn_1_10AF0_fzgx_obj_lbl_1_bss_17C4;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_8;
+    s = *(u8 *)&fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C;
+    s = *(u8 *)&fn_1_10AF0_fzgx_obj_lbl_1_data_43B8;
+    s = *(u8 *)&fn_1_10AF0_fzgx_pool_gap_43C4;
+    s = *(u8 *)&fn_1_10AF0_fzgx_obj_lbl_1_data_4484;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_data_4484__fzgx_offset_6C;
+    s = *(u8 *)&fn_1_10AF0_fzgx_obj_lbl_1_data_44F4;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4;
+    s = *(u8 *)&fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_8;
 }
 #pragma section code_type ".text"
 
@@ -4500,9 +3213,9 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
     Vec3 shake;
     Vec3 pos;
 
-    raw = lbl_1_data_44F4__fzgx_offset_4;
-    rec = &lbl_1_bss_17C4__fzgx_offset_4[cam->unk_4];
-    fzgx_obj_lbl_1_bss_17B4 = rec->unk_24;
+    raw = fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4;
+    rec = &fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4[cam->unk_4];
+    fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4 = rec->unk_24;
     switch (cam->unk_0) {
     case 3:
         count = (s16)raw;
@@ -4526,16 +3239,16 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
     case 2:
     case 5:
         if (cam->unk_66 != 0) {
-            cam->unk_66 -= fzgx_obj_lbl_1_data_4484.unk_0;
+            cam->unk_66 -= fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0;
             if (cam->unk_66 == 0) {
                 cam->unk_C &= ~0x200000;
             }
         }
-        nrec = lbl_1_data_44F4__fzgx_offset_4;
-        r = lbl_1_bss_17C4__fzgx_offset_4;
+        nrec = fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4;
+        r = fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4;
         fn_1_862D4(cam->unk_6, (Vec3 *)(void *)(&here));
-        nball = lbl_1_data_44F4__fzgx_offset_8;
-        ball = lbl_1_bss_17C4__fzgx_offset_8;
+        nball = fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_8;
+        ball = fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_8;
         fn_1_862D4(cam->unk_6, (Vec3 *)(void *)(&pos));
         best = 0;
         dz = ball[0].z;
@@ -4563,8 +3276,8 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
             }
         }
         changed = 0;
-        if (lbl_1_bss_17B4__fzgx_offset_4 != best) {
-            lbl_1_bss_17B4__fzgx_offset_4 = best;
+        if (fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4 != best) {
+            fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4 = best;
             changed = 1;
         }
         if (changed) {
@@ -4580,14 +3293,14 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
                 }
             }
             if (none.value) {
-                lbl_1_bss_17B4__fzgx_offset_8 = 0;
+                fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8 = 0;
             } else {
                 lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
-                lbl_1_bss_17B4__fzgx_offset_8 = list[((lbl_801A63C0 >> 16) & 0x7FFF) % n.value];
+                fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8 = list[((lbl_801A63C0 >> 16) & 0x7FFF) % n.value];
             }
             cam->unk_18 = 1;
         }
-        point = lbl_1_bss_17B4__fzgx_offset_8;
+        point = fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8;
         if (point != cam->unk_4 && !(cam->unk_C & 0x200000)) {
             cam->unk_14 = point;
         }
@@ -4607,12 +3320,12 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
         d = dx * dx;
         d += dy * dy;
         d += dz * dz;
-        if (d > lbl_1_bss_17D0__fzgx_offset_18) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.02 * (65.0 - cam->unk_58) * __abs(fzgx_obj_lbl_1_data_4484.unk_0));
-        } else if (d != lbl_1_bss_17D0__fzgx_offset_18) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (10.0 - cam->unk_58) * __abs(fzgx_obj_lbl_1_data_4484.unk_0));
+        if (d > fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18) {
+            cam->unk_58 = cam->unk_58 + (f64)(0.02 * (65.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
+        } else if (d != fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18) {
+            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (10.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         }
-        lbl_1_bss_17D0__fzgx_offset_18 = d;
+        fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18 = d;
         break;
     case 3:
         for (j = 0; j < fn_1_86624(); j++) {
@@ -4644,16 +3357,16 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
     case 5:
         fn_1_8840();
         if (rec->unk_24 == 4) {
-            fzgx_obj_lbl_1_bss_17D0.unk_8 -= 1.0f;
-            if (fzgx_obj_lbl_1_bss_17D0.unk_8 < fzgx_obj_lbl_1_bss_17D0.unk_C / 2.0f) {
-                fzgx_obj_lbl_1_bss_17D0.unk_10 -= fzgx_obj_lbl_1_bss_17D0.unk_14;
+            fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_8 -= 1.0f;
+            if (fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_8 < fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_C / 2.0f) {
+                fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_10 -= fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_14;
             } else {
-                fzgx_obj_lbl_1_bss_17D0.unk_10 += fzgx_obj_lbl_1_bss_17D0.unk_14;
+                fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_10 += fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_14;
             }
-            fzgx_obj_lbl_1_bss_17D0.unk_0 += fzgx_obj_lbl_1_bss_17D0.unk_10;
-            lbl_8006D5A4(&rec->unk_4, &rec->unk_10, &cam->unk_1C, fzgx_obj_lbl_1_bss_17D0.unk_0);
+            fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_0 += fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_10;
+            lbl_8006D5A4(&rec->unk_4, &rec->unk_10, &cam->unk_1C, fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_0);
         } else {
-            frames.value = fzgx_obj_lbl_1_data_4484.unk_0;
+            frames.value = fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0;
             cam->unk_1C.x = cam->unk_1C.x + (f32)(frames.value * (0.01f * (rec->unk_10.x - cam->unk_1C.x)));
             cam->unk_1C.y = cam->unk_1C.y + (f32)(frames.value * (0.01f * (rec->unk_10.y - cam->unk_1C.y)));
             cam->unk_1C.z = cam->unk_1C.z + (f32)(frames.value * (0.01f * (rec->unk_10.z - cam->unk_1C.z)));
@@ -4668,19 +3381,19 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
         d = dx * dx;
         d += dy * dy;
         d += dz * dz;
-        lbl_1_bss_17D0__fzgx_offset_1C = MIN(lbl_1_bss_17D0__fzgx_offset_1C, d);
+        fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C = MIN(fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C, d);
         if (rec->unk_24 == 5) {
             break;
         }
         if (rec->unk_24 == 1) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (4.0 - cam->unk_58) * __abs(fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (4.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
             if (cam->unk_58 <= 4.0) {
                 cam->unk_58 = 4.0f;
             }
-        } else if (d > lbl_1_bss_17D0__fzgx_offset_1C) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (65.0 - cam->unk_58) * __abs(fzgx_obj_lbl_1_data_4484.unk_0));
+        } else if (d > fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C) {
+            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (65.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         } else {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (10.0 - cam->unk_58) * __abs(fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (10.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         }
         break;
     }
@@ -5472,58 +4185,14 @@ void fn_1_1212C(Lc1212C *cam) {
 }
 /* fzgx:end fn_1_1212C */
 
-/* fzgx:begin fn_1_12620 noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/live_camera.h"
-
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u32 fn_80008E30(u32);
-extern u8 lbl_1_bss_17B4[12];
-extern void strcpy(Obj_1_bss_3B30 *, void *);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
-extern u8 lbl_1_bss_1810[8984];
-extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
-
-extern void fn_1_6DD0(void *);
-extern u32 *fn_1_1289C(u32 *);
-extern s32 fn_1_4C10(void);
-extern s32 fn_1_40BB4(void);
-extern s32 fn_1_F2F34(void);
-extern u32 fn_1_F45A4(void);
-extern u32 fn_1_F4594(void);
-extern f32 lbl_1_rodata_4E0[5];
-extern f32 lbl_1_bss_1160[403];
-extern void fn_1_5370(s32, s16);
-extern f32 lbl_1_rodata_4F4[19];
-extern const f64 lbl_1_rodata_548[2];
-extern u32 lbl_801A63C0;
-extern void fn_1_8636C(s16, void *);
-extern void fn_1_862A8(s16, void *);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern s32 lbl_8006D24C(f32, f32);
-extern int sprintf(char *, const char *, ...);
-
-extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u32 fn_80008E30(u32);
-extern u8 lbl_1_bss_17B4[12];
-extern void strcpy(Obj_1_bss_3B30 *, void *);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
-extern u8 lbl_1_bss_1810[8984];
-extern void fn_8000659C(void);
-extern u32 OSIsThreadTerminated(u8 *);
-
-extern void fn_1_6DD0(void *);
-extern u32 *fn_1_1289C(u32 *);
+/* fzgx:begin fn_1_12620 */
 
 // Prints the live-camera status text for the current camera event.
 void fn_1_12620(s32 arg0) {
     u8 *base = lbl_1_data_43B8;
     char buf[0x74];
 
-    fn_80006E10((base + 0x280));
+    fn_80006E10((const char *)(base + 0x280));
     if (lbl_1_bss_960 == 0xA) {
         sprintf(buf, (const char *)(base + 0x284), arg0);
         if (fn_1_465D0(buf, 1) == -1) {
@@ -5558,7 +4227,7 @@ void fn_1_12620(s32 arg0) {
         }
     }
     if (arg0 == 0x32) {
-        fn_80006E10((base + 0x350));
+        fn_80006E10((const char *)(base + 0x350));
         return;
     }
     sprintf(buf, (const char *)(base + 0x354), arg0);
@@ -5571,17 +4240,17 @@ void fn_1_12620(s32 arg0) {
         sprintf(buf, (const char *)(base + 0x388));
         fn_1_465D0(buf, 1);
     }
-    fn_80006E10((base + 0x350));
+    fn_80006E10((const char *)(base + 0x350));
 }
 /* fzgx:end fn_1_12620 */
 
-/* fzgx:begin fn_1_12850 noprologue */
+/* fzgx:begin fn_1_12850 */
 u8 fn_1_12850(void) {
     return lbl_1_bss_17B4[0];
 }
 /* fzgx:end fn_1_12850 */
 
-/* fzgx:begin fn_1_12860 noprologue */
+/* fzgx:begin fn_1_12860 */
 // Initializes the live-camera state before returning the active camera result.
 u32 fn_1_12860(u32 arg0, u32 arg1) {
     u32 *state = (u32 *)lbl_1_bss_1800;
@@ -5593,7 +4262,7 @@ u32 fn_1_12860(u32 arg0, u32 arg1) {
 }
 /* fzgx:end fn_1_12860 */
 
-/* fzgx:begin fn_1_1289C noprologue */
+/* fzgx:begin fn_1_1289C */
 typedef struct LiveCameraLzssArgs {
     u8 *src;
     u8 *dst;
@@ -5676,195 +4345,7 @@ u32 *fn_1_1289C(u32 *raw_args) {
 }
 /* fzgx:end fn_1_1289C */
 
-/* fzgx:begin fn_1_12B88 noprologue */
-#include "rel/main_rel/live_camera.h"
-#include "rel/main_rel/live_camera.h"
-#include "psvec.h"
-#include "dolphin/hw_regs.h"
-/* begin game/main_rel/live_camera_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_LIVE_CAMERA_TYPES_H
-#define GAME_MAIN_REL_LIVE_CAMERA_TYPES_H
-
-// Types (and the externs that name them) of live_camera.c, hoisted out of its prologue so that
-// a block can compile standalone and under the prologue. Hand-owned (librarian).
-
-
-struct fn_1_E174_lbl_1_rodata_4E0 {
-    f32 unk_0;
-    u8 pad_4[0x10];
-    f32 unk_14;
-    u8 pad_18[0x4];
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-};
-
-/* begin game/main_rel/adxt_stop_types.h (deltawave784/fzgx, CC0) */
-#ifndef GAME_MAIN_REL_ADXT_STOP_TYPES_H
-#define GAME_MAIN_REL_ADXT_STOP_TYPES_H
-
-// The ADXT handle layout recovered from ADXT_Stop's accesses (signature types), shared by game.c and
-// live_camera.c, which carried identical copies. Hand-owned (librarian).
-
-
-typedef struct Sig_ADXT_Stop_AdxSjdHandle Sig_ADXT_Stop_AdxSjdHandle;
-typedef struct Sig_ADXT_Stop_ADXStream Sig_ADXT_Stop_ADXStream;
-typedef struct Sig_ADXT_Stop_AXRNAHandle Sig_ADXT_Stop_AXRNAHandle;
-
-typedef struct Sig_ADXT_Stop_SJCK {
-    unsigned char *data;
-    int len;
-} Sig_ADXT_Stop_SJCK;
-
-typedef void (*Sig_ADXT_Stop_SJErrorCallback)(void *object, int error);
-typedef struct Sig_ADXT_Stop_SJInterface Sig_ADXT_Stop_SJInterface;
-typedef struct Sig_ADXT_Stop_SJ Sig_ADXT_Stop_SJ;
-
-struct Sig_ADXT_Stop_SJInterface {
-    void *reserved[3];
-    void (*destroy)(Sig_ADXT_Stop_SJ *sj);
-    const void *(*get_uuid)(Sig_ADXT_Stop_SJ *sj);
-    void (*reset)(Sig_ADXT_Stop_SJ *sj);
-    void (*get_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, int max_size, Sig_ADXT_Stop_SJCK *chunk);
-    void (*unget_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, Sig_ADXT_Stop_SJCK *chunk);
-    void (*put_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, Sig_ADXT_Stop_SJCK *chunk);
-    int (*get_num_data)(Sig_ADXT_Stop_SJ *sj, int channel);
-    int (*is_get_chunk)(Sig_ADXT_Stop_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(Sig_ADXT_Stop_SJ *sj, Sig_ADXT_Stop_SJErrorCallback callback, void *object);
-};
-
-struct Sig_ADXT_Stop_SJ {
-    const Sig_ADXT_Stop_SJInterface *interface;
-};
-
-typedef struct Sig_ADXT_Stop_ADX_AMP Sig_ADXT_Stop_ADX_AMP;
-typedef struct Sig_ADXT_Stop_LSCObject Sig_ADXT_Stop_LSCObject;
-
-typedef struct Sig_ADXT_Stop_ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    Sig_ADXT_Stop_AdxSjdHandle *decoder;
-    Sig_ADXT_Stop_ADXStream *stream;
-    Sig_ADXT_Stop_AXRNAHandle *rna;
-    Sig_ADXT_Stop_SJ *stream_sj;
-    Sig_ADXT_Stop_SJ *input_sj;
-    Sig_ADXT_Stop_SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    Sig_ADXT_Stop_ADX_AMP *amplifier;
-    Sig_ADXT_Stop_SJ *amplifier_input[2];
-    Sig_ADXT_Stop_SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    Sig_ADXT_Stop_LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} Sig_ADXT_Stop_ADXTHandle;
-
-#endif  // GAME_MAIN_REL_ADXT_STOP_TYPES_H
-
-/* end game/main_rel/adxt_stop_types.h */
-
-#include "game/vec3.h"
-
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} Sig_fn_1_45730_LoadEntry;
-
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    Sig_fn_1_45730_LoadEntry entry;
-} Sig_fn_1_45730_LoadResult;
-
-typedef struct {
-    u8 unk_0;
-    u8 pad_1;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    u16 unk_8;
-    u8 pad_A[0x2];
-    u32 unk_C;
-    u16 unk_10;
-    s16 unk_12;
-    s16 unk_14;
-    u8 pad_16[0x2];
-    u32 unk_18;
-    u8 pad_1C[0x48];
-    u16 unk_64;
-} Sig_fn_1_101D0_Fn_1_101D0_State;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_11544_LiveCamVec;
-
-typedef struct {
-    f32 m[3][4];
-} LiveCamMtx;
-
-extern u32 fn_1_A1588(Sig_ADXT_Stop_ADXTHandle *, u32);
-extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_107B8(Sig_fn_1_101D0_Fn_1_101D0_State *);
-extern void fn_1_862D4(s16, Vec3 *);
-extern void fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, u32, u32, u32, u32);
-extern void fn_8006E2B0(void *, Vec3 *);
-
-#endif  // GAME_MAIN_REL_LIVE_CAMERA_TYPES_H
-
-/* end game/main_rel/live_camera_types.h */
-
-extern u8 fn_1_1350C(Sig_fn_1_45730_LoadResult *, u8 *);
-
+/* fzgx:begin fn_1_12B88 */
 
 // Loads an LZSS-compressed file (Okumura layout: N = 4096 ring window, F = 18,
 // start position N - F): an 8-byte header (compressed size, decompressed size)
@@ -5956,16 +4437,16 @@ u32 fn_1_12B88(char *path, u8 *out, u8 *ctx) {
 }
 /* fzgx:end fn_1_12B88 */
 
-/* fzgx:begin fn_1_12F78 noprologue */
+/* fzgx:begin fn_1_12F78 */
 u32 fn_1_12F78(void *arg0, u32 arg1) {
-    strcpy(&lbl_1_bss_3B30, arg0);
+    strcpy((char *)&lbl_1_bss_3B30, (const char *)arg0);
     lbl_1_bss_3B30.unk_80 = arg1;
     lbl_1_bss_3B30.unk_84 = 0;
     return *fn_1_1304C(&lbl_1_bss_3B30, 0);
 }
 /* fzgx:end fn_1_12F78 */
 
-/* fzgx:begin fn_1_12FD4 noprologue */
+/* fzgx:begin fn_1_12FD4 */
 /* lbl_1_bss_3B30 as this function writes it: a byte flag ahead of the request fields. */
 typedef struct {
     u8 unk_0;
@@ -5974,8 +4455,6 @@ typedef struct {
     u32 unk_84;
     u8 pad_88[0x4];
 } LiveCameraRequest;
-
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
 
 u32 fn_1_12FD4(u32 arg0, u32 arg1, u32 arg2) {
     u32 *t0;
@@ -5990,7 +4469,7 @@ u32 fn_1_12FD4(u32 arg0, u32 arg1, u32 arg2) {
 }
 /* fzgx:end fn_1_12FD4 */
 
-/* fzgx:begin fn_1_13018 noprologue */
+/* fzgx:begin fn_1_13018 */
 u32 fn_1_13018(void) {
     fn_8000659C();
     return OSIsThreadTerminated(lbl_1_bss_1810) == 0;

@@ -64497,9 +64497,9 @@
     "tu": "rel/main_rel/live_camera.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_4E0",
-      "@50": "lbl_1_rodata_540",
-      "@51": "lbl_1_rodata_548",
-      "@23": "lbl_1_rodata_4E0"
+      "@26": "lbl_1_rodata_4E0",
+      "@53": "lbl_1_rodata_540",
+      "@54": "lbl_1_rodata_548"
     }
   },
   {
@@ -64680,23 +64680,23 @@
     "tu": "rel/main_rel/live_camera.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_4E0",
-      "@10": "lbl_1_rodata_4F4",
-      "@5": "lbl_1_rodata_4E0",
-      "@7": "lbl_1_rodata_4E0+0x8",
-      "@82": "lbl_1_rodata_540",
-      "@83": "lbl_1_rodata_548",
       "...data.0": "lbl_1_data_43B8",
-      "fzgx_obj_lbl_1_data_43B8": "lbl_1_data_43B8",
       "...bss.0": "lbl_1_bss_1148",
-      "fzgx_obj_lbl_1_bss_1148": "lbl_1_bss_1148",
-      "lbl_1_bss_1148__fzgx_offset_C": "lbl_1_bss_1148+0xC",
-      "lbl_1_bss_1148__fzgx_offset_10": "lbl_1_bss_1148+0x10",
-      "fzgx_obj_lbl_1_bss_1160": "lbl_1_bss_1160",
-      "lbl_1_bss_1160__fzgx_offset_C": "lbl_1_bss_1160+0xC",
-      "lbl_1_bss_1160__fzgx_offset_10": "lbl_1_bss_1160+0x10",
-      "lbl_1_bss_1160__fzgx_offset_16": "lbl_1_bss_1160+0x16",
-      "lbl_1_bss_1160__fzgx_offset_18": "lbl_1_bss_1160+0x18",
-      "lbl_1_bss_1160__fzgx_offset_5F0": "lbl_1_bss_1160+0x5F0"
+      "fn_1_E688_fzgx_obj_lbl_1_data_43B8": "lbl_1_data_43B8",
+      "fn_1_E688_fzgx_obj_lbl_1_bss_1148": "lbl_1_bss_1148",
+      "fn_1_E688_lbl_1_bss_1148__fzgx_offset_C": "lbl_1_bss_1148+0xC",
+      "fn_1_E688_lbl_1_bss_1148__fzgx_offset_10": "lbl_1_bss_1148+0x10",
+      "fn_1_E688_fzgx_obj_lbl_1_bss_1160": "lbl_1_bss_1160",
+      "fn_1_E688_lbl_1_bss_1160__fzgx_offset_C": "lbl_1_bss_1160+0xC",
+      "fn_1_E688_lbl_1_bss_1160__fzgx_offset_10": "lbl_1_bss_1160+0x10",
+      "fn_1_E688_lbl_1_bss_1160__fzgx_offset_16": "lbl_1_bss_1160+0x16",
+      "fn_1_E688_lbl_1_bss_1160__fzgx_offset_18": "lbl_1_bss_1160+0x18",
+      "fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0": "lbl_1_bss_1160+0x5F0",
+      "@31": "lbl_1_rodata_4F4",
+      "@26": "lbl_1_rodata_4E0",
+      "@28": "lbl_1_rodata_4E0+0x8",
+      "@103": "lbl_1_rodata_540",
+      "@104": "lbl_1_rodata_548"
     }
   },
   {
@@ -64735,7 +64735,6 @@
     "tu": "rel/main_rel/live_camera.c",
     "pool": {
       "...data.0": "lbl_1_data_43B8",
-      "fzgx_obj_lbl_1_data_43B8": "lbl_1_data_43B8",
       "fzgx_obj_lbl_1_data_43C4": "lbl_1_data_43C4",
       "fzgx_obj_lbl_1_data_43CC": "lbl_1_data_43CC",
       "fzgx_obj_lbl_1_data_43D8": "lbl_1_data_43D8",
@@ -64745,8 +64744,6 @@
       "fzgx_obj_lbl_1_data_43FC": "lbl_1_data_43FC",
       "fzgx_obj_lbl_1_data_4440": "lbl_1_data_4440",
       "lbl_1_data_4440__fzgx_offset_38": "lbl_1_data_4440+0x38",
-      "fzgx_obj_lbl_1_data_4484": "lbl_1_data_4484",
-      "fzgx_obj_lbl_1_data_44F4": "lbl_1_data_44F4",
       "lbl_1_data_44F4__fzgx_offset_C": "lbl_1_data_44F4+0xC",
       "fzgx_obj_lbl_1_data_4508": "lbl_1_data_4508",
       "fzgx_obj_lbl_1_data_4514": "lbl_1_data_4514",
@@ -64784,13 +64781,16 @@
       "lbl_1_data_4568__fzgx_offset_1C4": "lbl_1_data_4568+0x1C4",
       "lbl_1_data_4568__fzgx_offset_1D8": "lbl_1_data_4568+0x1D8",
       "...bss.0": "lbl_1_bss_1148",
-      "fzgx_obj_lbl_1_bss_1148": "lbl_1_bss_1148",
       "lbl_1_bss_1148__fzgx_offset_8": "lbl_1_bss_1148+0x8",
       "lbl_1_bss_1148__fzgx_offset_C": "lbl_1_bss_1148+0xC",
       "fzgx_obj_lbl_1_bss_115C": "lbl_1_bss_115C",
-      "lbl_1_bss_1160": "lbl_1_bss_1160",
       "lbl_1_bss_1160__fzgx_offset_C": "lbl_1_bss_1160+0xC",
-      "fzgx_obj_lbl_1_bss_17AC": "lbl_1_bss_17AC"
+      "fzgx_obj_lbl_1_bss_17AC": "lbl_1_bss_17AC",
+      "fn_1_F3D0_fzgx_obj_lbl_1_data_43B8": "lbl_1_data_43B8",
+      "fn_1_F3D0_fzgx_obj_lbl_1_data_4484": "lbl_1_data_4484",
+      "fn_1_F3D0_fzgx_obj_lbl_1_data_44F4": "lbl_1_data_44F4",
+      "fn_1_F3D0_fzgx_obj_lbl_1_bss_1148": "lbl_1_bss_1148",
+      "fn_1_F3D0_fzgx_obj_lbl_1_bss_1160": "lbl_1_bss_1160"
     }
   },
   {
@@ -77162,13 +77162,13 @@
       "fzgx_obj_lbl_8_bss_2B8": "lbl_8_bss_2B8",
       "fzgx_obj_lbl_8_bss_2BC": "lbl_8_bss_2BC",
       "fzgx_obj_lbl_8_bss_2C0": "lbl_8_bss_2C0",
-      "lbl_8_bss_2C0__fzgx_offset_C": "lbl_8_bss_2C0+0xC",
       "lbl_8_bss_2C0__fzgx_offset_48": "lbl_8_bss_2C0+0x48",
-      "lbl_8_bss_2C0__fzgx_offset_84": "lbl_8_bss_2C0+0x84",
-      "lbl_8_bss_2C0__fzgx_offset_C0": "lbl_8_bss_2C0+0xC0",
       "lbl_8_bss_2C0__fzgx_offset_FC": "lbl_8_bss_2C0+0xFC",
       "fzgx_obj_lbl_8_bss_3CC": "lbl_8_bss_3CC",
-      "fzgx_obj_lbl_8_bss_3D0": "lbl_8_bss_3D0"
+      "fzgx_obj_lbl_8_bss_3D0": "lbl_8_bss_3D0",
+      "fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_84": "lbl_8_bss_2C0+0x84",
+      "fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_C": "lbl_8_bss_2C0+0xC",
+      "fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_C0": "lbl_8_bss_2C0+0xC0"
     }
   },
   {
@@ -77204,10 +77204,10 @@
       "fzgx_obj_lbl_8_bss_2B8": "lbl_8_bss_2B8",
       "fzgx_obj_lbl_8_bss_2BC": "lbl_8_bss_2BC",
       "fzgx_obj_lbl_8_bss_2C0": "lbl_8_bss_2C0",
-      "lbl_8_bss_2C0__fzgx_offset_C": "lbl_8_bss_2C0+0xC",
       "lbl_8_bss_2C0__fzgx_offset_FC": "lbl_8_bss_2C0+0xFC",
       "fzgx_obj_lbl_8_bss_3CC": "lbl_8_bss_3CC",
-      "fzgx_obj_lbl_8_bss_3D0": "lbl_8_bss_3D0"
+      "fzgx_obj_lbl_8_bss_3D0": "lbl_8_bss_3D0",
+      "fn_8_B138_lbl_8_bss_2C0__fzgx_offset_C": "lbl_8_bss_2C0+0xC"
     }
   },
   {
@@ -77261,16 +77261,16 @@
       "lbl_8_bss_2B4": "lbl_8_bss_2B4",
       "lbl_8_bss_2B8": "lbl_8_bss_2B8",
       "lbl_8_bss_2BC": "lbl_8_bss_2BC",
-      "fzgx_obj_lbl_8_bss_2C0": "lbl_8_bss_2C0",
-      "lbl_8_bss_2C0__fzgx_offset_48": "lbl_8_bss_2C0+0x48",
       "lbl_8_bss_2C0__fzgx_offset_60": "lbl_8_bss_2C0+0x60",
-      "lbl_8_bss_2C0__fzgx_offset_C0": "lbl_8_bss_2C0+0xC0",
       "lbl_8_bss_2C0__fzgx_offset_D8": "lbl_8_bss_2C0+0xD8",
       "lbl_8_bss_2C0__fzgx_offset_100": "lbl_8_bss_2C0+0x100",
       "lbl_8_bss_2C0__fzgx_offset_104": "lbl_8_bss_2C0+0x104",
       "fzgx_obj_lbl_8_bss_3CC": "lbl_8_bss_3CC",
       "fzgx_obj_lbl_8_bss_3D0": "lbl_8_bss_3D0",
-      "lbl_8_bss_3D0__fzgx_offset_4": "lbl_8_bss_3D0+0x4"
+      "lbl_8_bss_3D0__fzgx_offset_4": "lbl_8_bss_3D0+0x4",
+      "fn_8_B380_fzgx_obj_lbl_8_bss_2C0": "lbl_8_bss_2C0",
+      "fn_8_B380_lbl_8_bss_2C0__fzgx_offset_48": "lbl_8_bss_2C0+0x48",
+      "fn_8_B380_lbl_8_bss_2C0__fzgx_offset_C0": "lbl_8_bss_2C0+0xC0"
     }
   },
   {
