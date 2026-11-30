@@ -3876,7 +3876,7 @@ void fn_1_1384C(Fn1_1384C_List **arg0);
 void fn_1_13A28(Fn1_13A28 *arg0, s32 arg1);
 void fn_1_13B98(s32 course, s32 initModels);
 void fn_1_14CB4(void);
-void fn_1_14D5C(char *arg0, int arg1);
+void fn_1_14D5C(int arg0, int arg1);
 uptr fn_1_14DC4(void);
 void fn_1_14DE8(u32 index);
 u8 * fn_1_14F04(void);
@@ -3922,7 +3922,7 @@ int fn_1_20994(void *arg, f32 *out);
 s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos);
 s32 fn_1_214C4(f32 *out, s32 start, f32 x);
-void *fn_1_21644(void *arg0, f32 *arg1, void *arg2);
+int fn_1_21644(void *arg0, f32 *arg1, int arg2);
 void fn_1_216C0(void *arg0, void *arg1, void *arg2);
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub);
 void fn_1_2192C(void *self, void *arg, f32 t);
@@ -9841,19 +9841,19 @@ s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
 /* fzgx:end fn_1_214C4 */
 
 /* fzgx:begin fn_1_21644 */
-void *fn_1_21644(void *arg0, f32 *arg1, void *arg2) {
+int fn_1_21644(void *arg0, f32 *arg1, int arg2) {
     int local;
 
     int status;
 
     local = 0;
-    status = ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (sptr)arg2, (void *)&local, 0));
+    status = ((int)fn_1_16BA0((void *)arg0, (void *)arg1, arg2, (void *)&local, 0));
     if (status < 0) {
         local = 0;
-        *arg1 = fn_1_16E68((void *)arg0, (sptr)arg2, 0);
+        *arg1 = fn_1_16E68((void *)arg0, arg2, 0);
         return arg2;
     }
-    return (void *)status;
+    return status;
 }
 /* fzgx:end fn_1_21644 */
 

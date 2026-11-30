@@ -5,7 +5,7 @@ typedef struct MovieModule {
     u32 value;
 } MovieModule;
 extern int fn_12_24990();
-extern u32 fn_12_24A88(u32, u32);
+extern u32 fn_12_24A88(uptr, u32);
 extern uptr lbl_12_bss_7C64[137];
 extern int fn_12_2F1B4(u8 *base, int index);
 
@@ -68,10 +68,10 @@ int fn_12_2D664(u8 *base, u8 *out) {
 
 /* fzgx:begin fn_12_2D73C */
 /* --- rel/movie_module/fn_12_2D73C.c --- */
-u32 fn_12_2D73C(u8 *base, int index) {
+uptr fn_12_2D73C(u8 *base, int index) {
     u8 *entry = base;
     entry += index << 2;
-    return *(u32 *)(entry + 0x9a0);
+    return *(uptr *)(entry + 0x9a0);
 }
 /* fzgx:end fn_12_2D73C */
 
@@ -96,7 +96,7 @@ u32 fn_12_2D74C(u8 *base, int index, u32 *out) {
 /* fzgx:begin fn_12_2D7DC */
 /* --- rel/movie_module/fn_12_2D7DC.c --- */
 
-void fn_12_2D7DC(u8 *base, int index, int value) {
+void fn_12_2D7DC(u8 *base, int index, sptr value) {
     int allowed;
 
     if (index == 6 && value == 1 && fn_12_2F1B4(base, 3) == 0) {

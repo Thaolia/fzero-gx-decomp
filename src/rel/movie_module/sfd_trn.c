@@ -132,7 +132,7 @@ typedef struct Sig_fn_12_24A88_MovieObject {
     void *callback_context;
     s32 callback_data;
 } Sig_fn_12_24A88_MovieObject;
-extern void fn_12_2D7DC(u8 *base, int index, int value);
+extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern void fn_12_2F2F4();
 extern int fn_12_2F474(struct fn_12_2F474_Movie *movie, struct MovieConfig *config);
 extern s32 fn_12_24A88(Sig_fn_12_24A88_MovieObject *, s32);
@@ -220,7 +220,7 @@ void fn_12_2F200(struct Movie_u4 *movie, int index, int value) {
 
 /* fzgx:begin fn_12_2F210 */
 /* --- rel/movie_module/fn_12_2F210.c --- */
-typedef u32 (*fn_12_2F210_Fn0)(u32, u32, u32, u32);
+typedef u32 (*fn_12_2F210_Fn0)(uptr, uptr, u32, u32);
 
 struct fn_12_2F210_arg0_1A90_E68 {
     u8 pad_0[0x1C];
@@ -233,7 +233,7 @@ struct fn_12_2F210_Arg0 {
     struct fn_12_2F210_arg0_1A90_E68 unk_1A90[1];
 };
 
-u32 fn_12_2F210(struct fn_12_2F210_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+u32 fn_12_2F210(struct fn_12_2F210_Arg0 *arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4) {
     fn_12_2F210_Fn0 *callbacks;
 
     callbacks = arg0->unk_1A90[arg1].unk_1C;

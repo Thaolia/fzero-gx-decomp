@@ -3391,7 +3391,7 @@ extern int fn_1_20994(void *arg, f32 *out);
 extern int fn_1_20A5C(f32 *, f32 *);
 extern s32 fn_1_210A8(Vec3 *, f32 *, s32, s32, Vec3 *);
 extern s32 fn_1_214C4(f32 *, s32, f32);
-extern void *fn_1_21644(void *arg0, f32 *arg1, void *arg2);
+extern int fn_1_21644(void *arg0, f32 *arg1, int arg2);
 extern s32 fn_1_216C0(Vec3 *, f32 *, s32);
 extern s32 fn_1_216F0(Vec3 *, s32, s32);
 extern s32 fn_1_224F8(Vec3 *, Vec3 *, u32 *);
@@ -4611,7 +4611,7 @@ void fn_1_96130(void *arg0);
 void fn_1_9617C(CarResourceState *car, void *resource);
 void fn_1_961F0(Fn1961F0Owner *owner);
 void fn_1_96230(Fn196230Obj *obj, s32 idx, u32 mask1, u32 mask2, s32 flag);
-void fn_1_96630(Fn196630Object *object, void *arg1, void *arg2);
+void fn_1_96630(Fn196630Object *object, u32 arg1, u32 arg2);
 void fn_1_96664(void *arg0, void *arg1, void *arg2);
 void fn_1_966A0(Fn1966A0Object *object);
 void fn_1_967A8(Fn1967A8Object *arg0, void *arg1);
@@ -8584,7 +8584,7 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
         if (mode < 0) {
             result = fn_1_20A5C(base, &value);
         } else {
-            result = (int)fn_1_21644( base, &value, (void *)(mode));
+            result = fn_1_21644( base, &value, mode);
         }
         child->unk_140 = result;
         child->unk_144 = value;
@@ -11187,7 +11187,7 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
             p->unk_B8[0] = p->unk_D8[0];
         }
         p->unk_AC = car->pos;
-        p->unk_B8[0] = ((sptr)fn_1_21644((void *)&p->unk_AC, (void *)p->unk_C8, (void *)p->unk_B8[0]));
+        p->unk_B8[0] = (fn_1_21644((void *)&p->unk_AC, (void *)p->unk_C8, p->unk_B8[0]));
     }
 
     if (first != 0) {

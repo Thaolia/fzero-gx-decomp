@@ -5027,7 +5027,7 @@ extern void fn_1_79100(void);
 extern u32 fn_1_7ACDC(u8);
 extern s16 fn_1_7B054();
 extern u8 fn_1_7B074(void);
-extern void fn_1_7B084(u32, int);
+extern void fn_1_7B084(int, int);
 extern uptr fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
 extern void fn_1_7BA48(void);
 extern void fn_1_7BAF8(void);

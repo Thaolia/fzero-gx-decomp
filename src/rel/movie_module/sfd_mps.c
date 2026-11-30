@@ -19,8 +19,8 @@ typedef struct MovieData MovieData;
 
 struct MovieData {
     u8 pad_0000[0x160];
-    void *arg_0160;
-    void *arg_0164;
+    int arg_0160;
+    int arg_0164;
 };
 
 typedef struct MovieEntry MovieEntry;
@@ -390,7 +390,7 @@ extern int fn_12_6A18(void *, Sig_fn_12_6A18_MovieValues *);
 extern u32 fn_12_2D73C(u8 *base, int index);
 extern s32 fn_12_2F1F0(void *, u32);
 extern void fn_12_21D60(void *, int, int);
-extern void fn_12_2D7DC(u8 *base, int index, int value);
+extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern int fn_12_21F28(struct Sig_fn_12_21F28_MovieModule *, int);
 extern s32 fn_12_231F8(uptr arg0);
 extern int fn_12_21D30(struct Movie *, int);
@@ -473,8 +473,8 @@ s32 fn_12_24EA0(fn_12_24EA0_MovieModule *module) {
     fn_12_245C4(module);
     base = (void *)state->base;
     data = (MovieData *)((u8 *)movie + 0x24);
-    first = fn_12_654C( (Sig_fn_12_654C_MovieModule *)(void *)(base), (const u8 *)(MovieData *)(data), (int)(void *)(data->arg_0160), (int *)(u32 *)(&local_c), (int *)(u32 *)(&local_8));
-    second = fn_12_654C( (Sig_fn_12_654C_MovieModule *)(void *)(base), (const u8 *)((MovieData *)((u8 *)data + 0xb0)), (int)(void *)(data->arg_0164), (int *)(u32 *)(&local_c), (int *)(u32 *)(&local_8));
+    first = fn_12_654C( (Sig_fn_12_654C_MovieModule *)(void *)(base), (const u8 *)(MovieData *)(data), (data->arg_0160), (int *)(u32 *)(&local_c), (int *)(u32 *)(&local_8));
+    second = fn_12_654C( (Sig_fn_12_654C_MovieModule *)(void *)(base), (const u8 *)((MovieData *)((u8 *)data + 0xb0)), (data->arg_0164), (int *)(u32 *)(&local_c), (int *)(u32 *)(&local_8));
     if (first != 0 || second != 0) {
         result = fn_12_24A88( (void *)(fn_12_24EA0_MovieModule *)(module), 0xff000d0d);
     } else {
@@ -1063,7 +1063,7 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
     int result_start;
     void *result_buffer;
     int stream;
-    int args[3];
+    PtsInfo args;
 
     if (((int)fn_12_2D73C( (u8 *)(fn_12_25DA8_MovieModule *)(module), 6)) == 0) {
         return 1;
@@ -1138,10 +1138,10 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
     }
 
     if (limit >= 0) {
-        args[0] = limit;
-        args[1] = (int)result_buffer;
-        args[2] = length;
-        status = fn_12_2CF20(module, stream, args);
+        args.pts = limit;
+        args.ptr = (u8 *)result_buffer;
+        args.len = length;
+        status = fn_12_2CF20(module, stream, (int *)(PtsInfo *)(&args));
         if (status != 0) {
             return status;
         }

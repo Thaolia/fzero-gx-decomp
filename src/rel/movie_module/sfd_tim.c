@@ -225,7 +225,7 @@ extern uptr lbl_12_bss_7C64[137];
 extern void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, int arg4);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern s32 fn_12_24990();
-extern u32 fn_12_24A88(u32, u32);
+extern u32 fn_12_24A88(uptr, u32);
 extern s32 fn_12_2DEB0(fn_12_2DEB0_MovieModule *module, int arg1, int arg2);
 extern const int lbl_12_rodata_E10[9];
 extern u32 lbl_12_bss_1B730;

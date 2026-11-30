@@ -2,11 +2,11 @@
 #include "types.h"
 
 extern u8 lbl_801A6C30;
-extern u8 lbl_801A6C34[4];
+extern uptr lbl_801A6C34;
 
 
 /* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".sdata") u8 lbl_801A6C34[4] __attribute__((aligned(4)));
+__declspec(section ".sdata") uptr lbl_801A6C34 __attribute__((aligned(4)));
 
 
 

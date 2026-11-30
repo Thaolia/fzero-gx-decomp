@@ -1,5 +1,5 @@
 #include "types.h"
-extern void fn_12_24A88(sptr arg0, int arg1);
+extern void fn_12_24A88(void *arg0, int arg1);
 extern u32 fn_12_22254(u32, u32, u32, u32);
 extern s32 fn_12_224FC(u8 *arg0, int arg1, u32 *arg2);
 extern u32 fn_12_21D60(u32, u32, u32);
@@ -15,7 +15,7 @@ int fn_12_24D78(void) {
 /* fzgx:begin fn_12_24D80 */
 /* --- rel/movie_module/fn_12_24D80.c --- */
 
-void fn_12_24D80(int arg0) {
+void fn_12_24D80(void *arg0) {
     fn_12_24A88(arg0, 0xff000501);
 }
 /* fzgx:end fn_12_24D80 */
@@ -24,7 +24,7 @@ void fn_12_24D80(int arg0) {
 /* --- rel/movie_module/fn_12_24DA8.c --- */
 
 void fn_12_24DA8(void *arg0) {
-    fn_12_24A88( (sptr)(void *)(arg0), -16775935);
+    fn_12_24A88(arg0, -16775935);
 }
 /* fzgx:end fn_12_24DA8 */
 

@@ -44,7 +44,7 @@ typedef struct MovieModule_u1 {
 } MovieModule_u1;
 extern int fn_12_24A88(void *arg0, int arg1);
 extern int fn_12_2D73C(void *arg, int value);
-extern int fn_12_2F210(void *arg0, int arg1, int arg2, int arg3, int arg4);
+extern int fn_12_2F210(void *arg0, int arg1, int arg2, uptr arg3, int arg4);
 extern int fn_12_2F1F0(MovieModule_u1 *module, int value);
 extern int fn_12_21D50(MovieModule_u1 *module, int index);
 extern void fn_12_2F200(MovieModule_u1 *module, int value, int flag);

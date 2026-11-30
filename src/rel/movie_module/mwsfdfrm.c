@@ -35,7 +35,7 @@ typedef struct Sig_fn_12_2B25C_MovieModule {
 struct fn_12_33C78_Movie {
     s32 unk_00;
     u8 pad_04[0x34];
-    u32 *unk_38;
+    struct SfdBuf *unk_38;
     s32 unk_3c;
     s32 unk_40;
     s32 unk_44;
@@ -461,7 +461,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
     void *sp20;
     u32 sp1c;
     Sig_fn_12_3310C_MovieEntry *entry;
-    u32 *hdr;
+    SfdBuf *hdr;
     u32 *data;
     Sig_fn_12_2B25C_MovieModule *module;
     s32 flag;
@@ -536,8 +536,8 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
         self_local->unk_a4 = 0;
         fn_12_33A44( (SfdObj *)((void *)self_local), (SfdHdr *)(struct fn_12_33C78_Movie *)(movie), (SfdInfo *)(struct fn_12_33C78_Out *)(out_local));
         hdr = movie->unk_38;
-        data = (u32 *)((0)[hdr]);
-        size = (s32)((1)[hdr]);
+        data = (u32 *)(hdr->data);
+        size = (s32)(hdr->size);
         if ((((s32)fn_12_38AE0()) == 1) && (self_local->unk_d8 != 0)) {
             if ((data != 0) && (size > 4)) {
                 fn_12_4D4((uptr)data + 4, size - 4, &sp14, (u32 *)&sp18);

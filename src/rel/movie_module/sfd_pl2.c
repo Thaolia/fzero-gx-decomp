@@ -19,7 +19,7 @@ typedef struct MovieModule_u5 {
     struct MovieState_u5 *state;
 } MovieModule_u5;
 
-typedef u32 (*Sig_fn_12_2F210_fn_12_2F210_Fn0)(u32, u32, u32, u32);
+typedef u32 (*Sig_fn_12_2F210_fn_12_2F210_Fn0)(uptr, uptr, u32, u32);
 
 struct Sig_fn_12_2F210_fn_12_2F210_arg0_1A90_E68 {
     u8 pad_0[0x1C];
@@ -44,9 +44,9 @@ typedef struct Sig_fn_12_2DFF0_MovieModule {
     s32 movie_id;
 } Sig_fn_12_2DFF0_MovieModule;
 extern s32 fn_12_24990();
-extern u32 fn_12_24A88(u32, u32);
-extern void fn_12_2D7DC(u8 *base, int index, int value);
-extern u32 fn_12_2F210(struct Sig_fn_12_2F210_fn_12_2F210_Arg0 *, u32, u32, u32, u32);
+extern u32 fn_12_24A88(uptr, u32);
+extern void fn_12_2D7DC(u8 *base, int index, sptr value);
+extern u32 fn_12_2F210(struct Sig_fn_12_2F210_fn_12_2F210_Arg0 *, u32, u32, uptr, u32);
 extern void fn_12_2DFF0(Sig_fn_12_2DFF0_MovieModule *, s32);
 
 /* fzgx:begin fn_12_2ACA8 */
@@ -61,7 +61,7 @@ int fn_12_2ACA8(MovieModule_u5 *module, const char *name) {
         return ((int)fn_12_24A88(0, 0xff000146));
     }
 
-    fn_12_2D7DC( (u8 *)(MovieModule_u5 *)(module), 0x1d, (int)(const char *)(name));
+    fn_12_2D7DC( (u8 *)(MovieModule_u5 *)(module), 0x1d, (sptr)(name));
     return 0;
 }
 /* fzgx:end fn_12_2ACA8 */

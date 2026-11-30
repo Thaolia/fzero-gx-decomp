@@ -191,7 +191,7 @@ extern u32 lbl_1_bss_DA8;
 extern void fn_1_43A4(void);
 extern u32 lbl_1_data_2C70;
 extern int fn_80008E84();
-extern u32 lbl_1_bss_DAC;
+extern uptr lbl_1_bss_DAC;
 extern void fn_8006FFC4(u32 arg0);
 extern void fn_1_48780(void);
 extern u32 lbl_801A66B4;
@@ -585,7 +585,7 @@ struct fn_1_41A8_Manager {
 void fn_1_41A8(void) {
     fn_1_41A8_Manager *entry;
     fn_1_41A8_Manager *manager;
-    u32 *dac;
+    uptr *dac;
     u32 *da8;
     int i;
     fn_1_41A8_Node *node;
@@ -616,7 +616,7 @@ void fn_1_41A8(void) {
             entry = (fn_1_41A8_Manager *)((u8 *)entry + 4);
         }
         manager->head = 0;
-        lbl_1_bss_DAC = (u32)manager;
+        lbl_1_bss_DAC = (uptr)manager;
         lbl_1_bss_DA8 = 0;
     }
 }

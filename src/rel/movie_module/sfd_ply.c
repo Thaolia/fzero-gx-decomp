@@ -314,7 +314,7 @@ struct fn_12_2C640_Arg0 {
 
 extern s32 fn_12_24990();
 extern int fn_12_24A88(int arg0, u32 arg1);
-extern int fn_12_2F210(void *, int, int, u32, u32);
+extern int fn_12_2F210(void *, int, int, uptr, u32);
 extern int fn_12_2F264(struct Sig_fn_12_2F264_Movie *, int);
 extern void fn_12_24970();
 extern void fn_12_24950();
@@ -324,7 +324,7 @@ extern void fn_12_22888(u8 *module);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
 extern sptr fn_12_2BAE0(void *arg0, s32 arg1);
 extern void fn_12_21D40(void *base, int index, int value);
-extern u32 fn_12_2D73C(u8 *base, int index);
+extern uptr fn_12_2D73C(u8 *base, int index);
 extern int fn_12_2F1D0(void *, int);
 extern int fn_12_21D30(MovieModule_u1 *module, int value);
 extern int fn_12_21C00(MovieModule_u1 *module, int value);
@@ -348,7 +348,7 @@ extern int fn_12_21E94(MovieModule_u1 *module, int index);
 extern int fn_12_21F28(void *, int);
 extern int fn_12_2F1F0(void *, int);
 extern void fn_12_2D420(void *, u32, u32);
-extern void fn_12_2D7DC(u8 *base, int index, int value);
+extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern s64 fn_12_335B8(void);
 extern void fn_12_2D288(SfplyHandle *handle);
 extern s32 fn_12_2C640(struct fn_12_2C640_Arg0 *arg0);

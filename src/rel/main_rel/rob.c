@@ -4490,7 +4490,7 @@ extern int fn_1_20994(void *arg, f32 *out);
 extern int fn_1_20A5C(f32 *, f32 *);
 extern s32 fn_1_210A8(Vec3 *, f32 *, s32, s32, Vec3 *);
 extern s32 fn_1_214C4(f32 *, s32, f32);
-extern void *fn_1_21644(void *arg0, f32 *arg1, void *arg2);
+extern int fn_1_21644(void *arg0, f32 *arg1, int arg2);
 extern s32 fn_1_216C0(Vec3 *, f32 *, s32);
 extern s32 fn_1_216F0(Vec3 *, s32, s32);
 extern s32 fn_1_224F8(Vec3 *, Vec3 *, u32 *);

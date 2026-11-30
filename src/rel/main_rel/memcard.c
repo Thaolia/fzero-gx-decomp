@@ -2945,7 +2945,7 @@ extern u32 fn_1_1563E8(u32, u32);
 extern void fn_1_1596DC(u32);
 extern void fn_1_17920(s32 index, void *arg1, f32 t);
 extern int fn_1_20A5C(f32 *, f32 *);
-extern void *fn_1_21644(void *arg0, f32 *arg1, void *arg2);
+extern int fn_1_21644(void *arg0, f32 *arg1, int arg2);
 extern void fn_1_23500();
 extern u8* fn_1_36AD0(void);
 extern void fn_1_3920(void);

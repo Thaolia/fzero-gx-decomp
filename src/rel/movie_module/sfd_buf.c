@@ -786,7 +786,7 @@ struct SJ_u0 {
 };
 extern void fn_12_24970();
 extern void fn_12_24950();
-extern int fn_12_2F210(void *module, void *movie, int command, int value, int flags);
+extern int fn_12_2F210(void *module, void *movie, int command, uptr value, int flags);
 extern int fn_12_24A88(void *module, int movie);
 void fn_12_2CFEC(SfdPtsQueue *queue);
 int fn_12_2F1B4(fn_12_226D0_SfdHandle *handle, int transport_index);
@@ -927,7 +927,7 @@ int fn_12_21D70(fn_12_21D70_MovieModule_u2 *module, int index, void *argument) {
     MovieRecord *entry = (MovieRecord *)((u8 *)module + index * 0x74);
 
     if (entry->status == 0) {
-        result = fn_12_2F210( (void *)(fn_12_21D70_MovieModule_u2 *)(module), entry->resource, 0xc, (int)(void *)(argument), 0);
+        result = fn_12_2F210( (void *)(fn_12_21D70_MovieModule_u2 *)(module), entry->resource, 0xc, (uptr)(argument), 0);
     }
 
     module->active = 1;

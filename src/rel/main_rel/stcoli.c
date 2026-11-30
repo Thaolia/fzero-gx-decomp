@@ -762,7 +762,7 @@ void fn_1_14CB4(void) {
 /* fzgx:end fn_1_14CB4 */
 
 /* fzgx:begin fn_1_14D5C */
-void fn_1_14D5C(char *arg0, int arg1) {
+void fn_1_14D5C(int arg0, int arg1) {
     char buffer[32];
 
     sprintf(buffer, "stage/COLI_COURSE%02d.lz", arg0);

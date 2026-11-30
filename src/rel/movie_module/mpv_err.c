@@ -1,6 +1,6 @@
 #include "types.h"
 
-typedef void (*MPVErrorCallback)(int object, int error);
+typedef void (*MPVErrorCallback)(void *object, int error);
 
 typedef struct MPVErrorInfo {
     union {
@@ -10,7 +10,7 @@ typedef struct MPVErrorInfo {
         } view_callback;
         struct {
             unsigned char padding_callback_object[4];
-            int callback_object;
+            void *callback_object;
         } view_callback_object;
         struct {
             unsigned char padding_first_error[8];
@@ -30,15 +30,15 @@ struct MPVContext {
         } view_error_info;
     } fields;
 };
-extern u32 lbl_12_bss_4E60[6];
+extern uptr lbl_12_bss_4E60[6];
 int MPVERR_SetCode(MPVContext *handle, int error);
 extern s32 fn_12_CAB4(u32 arg0);
 
-extern u32 lbl_12_bss_4E60[6];
+extern uptr lbl_12_bss_4E60[6];
 
 
 
-__declspec(section ".data") u32 lbl_12_bss_4E60[6] __attribute__((aligned(32)));
+__declspec(section ".data") uptr lbl_12_bss_4E60[6] __attribute__((aligned(32)));
 
 /* fzgx:begin fn_12_A660 */
 #define SKIP(n) do { bits += (n); if (bits >= 32) { bits -= 32; current = next << bits; next = *p++; } else current <<= (n); } while(0)
@@ -98,7 +98,7 @@ static inline int MPVERR_SetCode(MPVContext *handle, int error) {
     return error;
 }
 
-int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, int object) {
+int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, void *object) {
     if (fn_12_CAB4( (uptr)(MPVContext *)(handle)) != 0) {
         return MPVERR_SetCode(0, 0xFF030203);
     }

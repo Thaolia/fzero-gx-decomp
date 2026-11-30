@@ -16,7 +16,7 @@ extern u32 lbl_1_bss_970;
 extern u8 lbl_1_bss_9F8[0x50];
 extern uptr lbl_1_rodata_26F8;
 extern u32 lbl_801A63C0;
-extern void * lbl_801A6410;
+extern int lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
 extern u8 lbl_8_rodata_0[0xC2C];
@@ -373,7 +373,7 @@ extern u32 fn_1_4D4C8(TitleColor, f32, f32);
 extern void fn_1_4FEC(void);
 extern f32 fn_1_52070(u32);
 extern u32 fn_1_52088(void);
-extern void fn_1_7B084(void *, int);
+extern void fn_1_7B084(int, int);
 extern void fn_1_9A958(int, int);
 extern void fn_1_C3378(void);
 extern void fn_1_F7A20(void);
@@ -1118,7 +1118,7 @@ void fn_8_BE4(void) {
         fn_1_46A60();
         fn_1_47E54(1);
         fn_1_47E54(3);
-        fn_1_7B084((void *)state->unk224, 0);
+        fn_1_7B084(state->unk224, 0);
         fn_1_9A958(state->unk224, 0);
         fn_1_7FFF0();
         fn_1_8001C();
@@ -8381,7 +8381,7 @@ void fn_8_1C18(void) {
     fn_1_4A00(1, 15, (void *)p_lbl_8_bss_0->unk_238);
     lbl_1_bss_970 = 600;
     fn_1_4706C();
-    fn_1_7B084((void *)p_lbl_8_bss_0->unk_224, 0);
+    fn_1_7B084(p_lbl_8_bss_0->unk_224, 0);
     fn_1_9A958(p_lbl_8_bss_0->unk_224, 0);
     p_lbl_8_bss_0->unk_2 = 1;
 }
@@ -10383,8 +10383,8 @@ void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
     fn_1_5370(1, 0);
     t1 = fn_1_3F8C0();
     t2 = fn_80008E84(t1);
-    p_lbl_8_bss_2A8->unk_10 = fn_1_4630((uptr)lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 985);
-    p_lbl_8_bss_2A8->unk_14 = fn_1_4630((uptr)lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 986);
+    p_lbl_8_bss_2A8->unk_10 = fn_1_4630(lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 985);
+    p_lbl_8_bss_2A8->unk_14 = fn_1_4630(lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 986);
     loc_18.a[2] = 2;
     *(u16 *)((u8 *)&loc_18 + 0) = 7;
     *(u16 *)((u8 *)&loc_18 + 2) = 31;

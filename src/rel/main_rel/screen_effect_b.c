@@ -436,7 +436,7 @@ extern void lbl_8006DBAC(void *arg0);
 extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern s32 fn_1_465D0(char *path, s32 arg1);
-extern void fn_1_14D5C(char *arg0, int arg1);
+extern void fn_1_14D5C(int arg0, int arg1);
 extern void fn_1_46EA8(u32 value);
 extern void fn_1_12620(s32 arg0);
 extern s32 fn_1_46DC4(sptr value);
@@ -2652,7 +2652,7 @@ u8 fn_1_7B074(void) {
 /* fzgx:end fn_1_7B074 */
 
 /* fzgx:begin fn_1_7B084 */
-void fn_1_7B084(void *object, int value) {
+void fn_1_7B084(int object, int value) {
     char text_a[32];
     char text_b[32];
     const char *data = (const char *)&lbl_1_data_1DCF0;
@@ -2669,7 +2669,7 @@ void fn_1_7B084(void *object, int value) {
         fn_1_14D5C(object, 1);
     }
     fn_1_46EA8(value);
-    fn_1_12620((sptr)object);
+    fn_1_12620(object);
     sprintf(text_a, data + 0x7f8, object);
     fn_1_465D0(text_a, 1);
     fn_1_46EA8(0);

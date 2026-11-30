@@ -85,11 +85,11 @@ typedef struct DctFsriParams {
 
 typedef struct MPVContext_u1 MPVContext_u1;
 
-typedef void (*MPVErrorCallback)(int object, int error);
+typedef void (*MPVErrorCallback)(void *object, int error);
 
 typedef struct MPVErrorInfo {
     MPVErrorCallback callback;
-    int callback_object;
+    void *callback_object;
     int first_error;
     int field_0C;
     int field_10;

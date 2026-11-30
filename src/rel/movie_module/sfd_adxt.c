@@ -521,7 +521,7 @@ extern void *fn_80058498(u32, u32, u32);
 extern void fn_8004C794(ADXTHandle *handle, SJ *input);
 extern s32 fn_12_205BC(MovieModule_u3 *arg0, s32 *arg1, s32 *arg2);
 extern void fn_12_2E41C(void *, void (*)(void), int);
-extern void fn_12_2D7DC(u8 *base, int index, int value);
+extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern void fn_12_215CC(fn_12_215CC_MovieModule_u1 *movie);
 extern void fn_12_215A4(fn_12_215A4_MovieModule *this);
 extern void fn_12_2157C(fn_12_2157C_MovieModule *self);

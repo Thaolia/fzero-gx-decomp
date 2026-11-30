@@ -4016,7 +4016,7 @@ extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern f32 fn_1_A71AC(void);
 extern f32 fn_1_A71BC(void);
 extern void fn_1_A8EB0(int, int);
-extern u8 fn_1_D66BC(void *, void *);
+extern u8 fn_1_D66BC(int, void *);
 extern u32 fn_1_EB0B0(void);
 extern u8 *fn_1_F1C54(u32);
 extern s32 fn_1_F1D60(void);
@@ -4662,7 +4662,7 @@ void fn_1_12999C(void) {
  fn_1_862A8(i,&v20);
  if(idx!=-1) {
  if(((0)[lbl_1_bss_89780]) != 0) {
- if(fn_1_D66BC((void *)(u8)idx,o48)!=0) {
+ if(fn_1_D66BC((u8)idx,o48)!=0) {
  fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)o48,(void *)0,0,self,0,val);
  continue;
  }

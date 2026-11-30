@@ -307,7 +307,7 @@ void fn_1_D66B8(void) {
 /* fzgx:end fn_1_D66B8 */
 
 /* fzgx:begin fn_1_D66BC */
-int fn_1_D66BC(void *unused, void *arg)
+int fn_1_D66BC(int unused, void *arg)
 {
     fn_80008BA8(arg, lbl_1_data_3DC38, 0x10);
     return 1;

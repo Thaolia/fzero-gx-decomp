@@ -4021,7 +4021,7 @@ extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern f32 fn_1_A71AC(void);
 extern f32 fn_1_A71BC(void);
 extern void fn_1_A8EB0(int, int);
-extern u8 fn_1_D66BC(void *, void *);
+extern u8 fn_1_D66BC(int, void *);
 extern u32 fn_1_EB0B0(void);
 extern u8 *fn_1_F1C54(u32);
 extern s32 fn_1_F1D60(void);

@@ -1133,7 +1133,7 @@ extern f32 lbl_8006D188(s32);
 extern f32 lbl_8006D21C(u32);
 extern s16 lbl_8006D24C(f32 x, f32 y);
 extern void lbl_8006DC6C(f32 (*mtx)[4]);
-extern void *lbl_801A6410;
+extern int lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
 extern int sprintf(char *s, const char *format, ...);
@@ -1550,7 +1550,7 @@ s32 fn_1_D123C(u32 arg0) {
     if ((*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0] != 0) {
         entry = (u32 *)(*(uptr **)&lbl_1_bss_7ACE0)[(u8)arg0];
     } else {
-        entry = (u32 *)fn_1_45D0(*(u32 *)&lbl_801A6410,
+        entry = (u32 *)fn_1_45D0(lbl_801A6410,
                              (((size + 0x1F) & ~0x1F) + 0x20),
                              base + 0x3BC, 0xD2);
     }
@@ -1592,7 +1592,7 @@ s32 fn_1_D123C(u32 arg0) {
     if ((*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] != 0) {
         entry2 = (u32 *)(*(uptr **)&lbl_1_bss_7ACDC)[(u8)arg0];
     } else {
-        entry2 = (u32 *)fn_1_45D0(*(u32 *)&lbl_801A6410,
+        entry2 = (u32 *)fn_1_45D0(lbl_801A6410,
                              (((size2 + 0x1F) & ~0x1F) + 0x20),
                              base + 0x3BC, 0x121);
     }

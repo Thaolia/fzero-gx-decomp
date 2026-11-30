@@ -313,8 +313,8 @@ extern void *memset(void *, int, unsigned long);
 extern void fn_12_3A970(int enabled);        /* MWSFSVR_SetMwsfdSvrFlg */
 extern int fn_12_24D68(const char *version, int handle_size); /* SFD_IsVersionCompatible */
 extern int fn_12_24C48(SfdLibraryConfig *config);            /* SFD_Init */
-extern void fn_12_388C4(int object, int error);              /* MWSFLIB_SfdErrFunc */
-extern int fn_12_249BC(void *handle, void (*callback)(int, int), void *object); /* SFD_SetErrFn */
+extern void fn_12_388C4(void *object, int error);              /* MWSFLIB_SfdErrFunc */
+extern int fn_12_249BC(void *handle, void (*callback)(void *, int), void *object); /* SFD_SetErrFn */
 extern void fn_12_3A3CC(void *player, int condition, int value); /* MWSFD_SetCond */
 extern void fn_8005741C(void);               /* LSC_Init */
 extern void fn_12_38D94(void);               /* mwsflib_LscErrFunc */

@@ -693,7 +693,7 @@ extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern s32 fn_12_26D68(void *movie, MovieSetup *setup);
 extern void *fn_12_CF2C(void);
 extern void fn_12_26D24(void *movie, int code);
-extern int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, int object);
+extern int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, void *object);
 extern s32 fn_12_CBC8(u32 arg0);
 extern s32 fn_12_CAE4(void *mpv, s32 index, s32 value);
 fn_12_27C58_SfdMpvFrame *fn_12_2AB68(fn_12_27C58_SfdHandle *handle);
@@ -736,7 +736,7 @@ extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
 extern int fn_12_2CDD0(fn_12_284F8_SfdHandle *handle, int parameter, const unsigned char *delimiter, Entry *entry);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
-extern void fn_12_2D7DC(u8 *base, int index, int value);
+extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureInfo *picture, int pts, int group_changed);
 extern int fn_12_AB00(void *obj, int *value);
 extern int fn_12_AA38(void *movie, void *out_a, void *out_b, void *out_c);
@@ -1210,7 +1210,7 @@ int fn_12_270AC(fn_12_270AC_MovieObject *movie) {
         return fn_12_24A88(movie, (int)0xff000f0a);
     }
 
-    if (fn_12_A6E8(movie_slot, fn_12_26D24, (int)movie) != 0) {
+    if (fn_12_A6E8(movie_slot, fn_12_26D24, movie) != 0) {
         fn_12_CBC8((uptr)movie_slot);
         return fn_12_24A88(movie, (int)0xff000f0b);
     }

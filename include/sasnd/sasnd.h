@@ -310,7 +310,7 @@ typedef struct SndSeq {
 typedef struct SndState {
     SndChan chan[16];
     uptr unk_100;
-    u32 unk_104[16];
+    uptr unk_104[16];
     u32 unk_144[16];
     u8 unk_184[16];
     u32 unk_194;

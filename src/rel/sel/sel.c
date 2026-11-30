@@ -2578,7 +2578,7 @@ extern u32 lbl_801A63C0;
 extern int fn_1_8623C(void);
 extern void fn_1_12B4EC(s16, s16);
 extern void fn_1_12B120(u8 *, void *, void *, s32 *, void *, s32 *);
-extern void fn_1_7B084(void *, int);
+extern void fn_1_7B084(int, int);
 extern void fn_1_9A958(int, int);
 extern void fn_1_46EA8(u32);
 extern void fn_1_4100C(void);
@@ -5148,7 +5148,7 @@ void fn_10_5230(void) {
 
         fn_1_46A60();
         fn_1_46B44(fn_10_C654, (&(*((fn_10_5230_lbl_1_bss_8B5F4 *)&lbl_1_bss_8B5F4)).unk_0));
-        fn_1_7B084((void *)kinds[(*((s8 *)&lbl_1_bss_9C))], 1);
+        fn_1_7B084(kinds[(*((s8 *)&lbl_1_bss_9C))], 1);
         fn_1_9A958(kinds[(*((s8 *)&lbl_1_bss_9C))], 1);
         fn_1_46B44(fn_10_C654, (&(*((fn_10_5230_lbl_1_bss_8B5F4 *)&lbl_1_bss_8B5F4)).unk_4));
         /* fzgx-allow: S2 retail reads unk_4 again off a fresh base after the call */
@@ -5165,7 +5165,7 @@ void fn_10_5230(void) {
     } else {
         fn_1_46A8C((*((fn_10_5230_lbl_1_bss_8B5F4 *)&lbl_1_bss_8B5F4)).unk_0);
         gs = &lbl_1_bss_8B3A0;
-        fn_1_7B084((void *)gs->unk_90, 1);
+        fn_1_7B084(gs->unk_90, 1);
         fn_1_9A958(gs->unk_90, 1);
         fn_1_46B44(fn_10_C654, (&(*((fn_10_5230_lbl_1_bss_8B5F4 *)&lbl_1_bss_8B5F4)).unk_4));
         /* fzgx-allow: S2 retail reads unk_4 again off a fresh base after the call */
