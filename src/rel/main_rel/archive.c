@@ -2344,7 +2344,7 @@ extern void *fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
 extern void fn_1_8F198(void *, s32, u32, u32);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
-extern uptr fn_1_435C(uptr);
+extern void *fn_1_435C(void *);
 extern void fn_1_8F62C(void);
 extern sptr fn_1_3F8C(const char *, void (*)(void), void *, u32);
 extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
@@ -2415,7 +2415,7 @@ static inline void fn_1_12D404_alloc(void *p, u8 *data) {
 static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], uptr arg6, uptr arg3, s32 v1, s32 j) {
             for (j = 0; (s16)j < fn_1_12D404_count(v6); j++) {
                 if (fn_1_12D404_sub(v6, j) != -1) {
-                    fn_1_435C(arg3);
+                    fn_1_435C((void *)arg3);
                     arg5[v1][j] = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, fn_1_8F62C, arg1 + v1 * 0x9C0 + j * 0x4E0, arg6);
                 }
             }
@@ -2464,7 +2464,7 @@ void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)
             } else {
                 fn_1_8F45C((Fn1_8F45C_Object *)(p0), value, v12, arg7);
             }
-            fn_1_435C(arg6);
+            fn_1_435C((void *)arg6);
             *p4 = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, fn_1_8F62C, p0, saved_arg6);
             fn_1_12CEA8(v6, p1, v12, arg7, arg8);
             fn_1_12D404_children(v6, p1, p5, saved_arg6, arg6, 0, 0);
