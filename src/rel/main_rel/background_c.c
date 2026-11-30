@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/background.h"
 
@@ -276,9 +277,6 @@ extern void mathutil_mtxA_rotate_z(s32);
 extern void lbl_8006E0A4(void *);
 extern u32 lbl_8006D7B0(void);
 
-/* GX write-gather FIFO: every store is a hardware write, so it must not be merged or dropped. */
-#define BG_FIFO (*(volatile f32 *)GX_FIFO_BASE)
-
 void fn_1_9E608(s32 count, BgSprite *list) {
     BgSprite *sprites;
     s32 remaining;
@@ -334,11 +332,11 @@ void fn_1_9E608(s32 count, BgSprite *list) {
         remaining--;
         sprites++;
         for (i = 0; i < 8; i++) {
-            BG_FIFO = 0.0f;
-            BG_FIFO = 0.0f;
-            BG_FIFO = 0.0f;
-            BG_FIFO = 0.0f;
-            BG_FIFO = 0.0f;
+            GX_FIFO_LITERAL_F32(0.0f);
+            GX_FIFO_LITERAL_F32(0.0f);
+            GX_FIFO_LITERAL_F32(0.0f);
+            GX_FIFO_LITERAL_F32(0.0f);
+            GX_FIFO_LITERAL_F32(0.0f);
         }
         n = 1;
         while (remaining > 0) {
@@ -372,26 +370,26 @@ void fn_1_9E608(s32 count, BgSprite *list) {
                 lbl_8006E1D8(v[3], neg, size, 0.0f);
                 lbl_8006DB30();
                 n--;
-                BG_FIFO = v[0][0];
-                BG_FIFO = v[0][1];
-                BG_FIFO = v[0][2];
-                BG_FIFO = 0.0f;
-                BG_FIFO = 0.0f;
-                BG_FIFO = v[1][0];
-                BG_FIFO = v[1][1];
-                BG_FIFO = v[1][2];
-                BG_FIFO = 1.0f;
-                BG_FIFO = 0.0f;
-                BG_FIFO = v[2][0];
-                BG_FIFO = v[2][1];
-                BG_FIFO = v[2][2];
-                BG_FIFO = 1.0f;
-                BG_FIFO = 1.0f;
-                BG_FIFO = v[3][0];
-                BG_FIFO = v[3][1];
-                BG_FIFO = v[3][2];
-                BG_FIFO = 0.0f;
-                BG_FIFO = 1.0f;
+                GX_FIFO_LITERAL_F32(v[0][0]);
+                GX_FIFO_LITERAL_F32(v[0][1]);
+                GX_FIFO_LITERAL_F32(v[0][2]);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(v[1][0]);
+                GX_FIFO_LITERAL_F32(v[1][1]);
+                GX_FIFO_LITERAL_F32(v[1][2]);
+                GX_FIFO_LITERAL_F32(1.0f);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(v[2][0]);
+                GX_FIFO_LITERAL_F32(v[2][1]);
+                GX_FIFO_LITERAL_F32(v[2][2]);
+                GX_FIFO_LITERAL_F32(1.0f);
+                GX_FIFO_LITERAL_F32(1.0f);
+                GX_FIFO_LITERAL_F32(v[3][0]);
+                GX_FIFO_LITERAL_F32(v[3][1]);
+                GX_FIFO_LITERAL_F32(v[3][2]);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(1.0f);
             }
             sprites++;
         }
@@ -454,46 +452,46 @@ void fn_1_9EA94(Obj_1_9EA94_Target *arg0) {
     fn_800736C0(0, &loc_8);
     fn_8003462C(0x90, 0, 8);
     v0 = 0x80;
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
     fn_8003462C(v0, 0, 4);
     v2 = arg0->unk_C;
     v3 = -v2;
@@ -510,26 +508,26 @@ void fn_1_9EA94(Obj_1_9EA94_Target *arg0) {
     lab_t0_2 = loc_30;
     lbl_8006E1D8(lab_t0_2, v3, v2, lbl_1_rodata_42D0);
     lbl_8006DB30();
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_C[0];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_C[1];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_C[2];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_18[0];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_18[1];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_18[2];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_24[0];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_24[1];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_24[2];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_30[0];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_30[1];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = loc_30[2];  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = lbl_1_rodata_42D4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_LITERAL_F32(loc_C[0]);
+    GX_FIFO_LITERAL_F32(loc_C[1]);
+    GX_FIFO_LITERAL_F32(loc_C[2]);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(loc_18[0]);
+    GX_FIFO_LITERAL_F32(loc_18[1]);
+    GX_FIFO_LITERAL_F32(loc_18[2]);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D4);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(loc_24[0]);
+    GX_FIFO_LITERAL_F32(loc_24[1]);
+    GX_FIFO_LITERAL_F32(loc_24[2]);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D4);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D4);
+    GX_FIFO_LITERAL_F32(loc_30[0]);
+    GX_FIFO_LITERAL_F32(loc_30[1]);
+    GX_FIFO_LITERAL_F32(loc_30[2]);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
+    GX_FIFO_LITERAL_F32(lbl_1_rodata_42D4);
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_1_9EA94 */
@@ -565,8 +563,7 @@ typedef struct {
 
 #include "rel/main_rel/background.h"
 
-/* fzgx-allow: A1 GX FIFO write port; retail materialises it as lis 0xcc01/stfs -0x8000 */
-#define FIFO(v) (*(volatile f32 *)(GX_FIFO_BASE + 0x0) = (v)) /* Hardware access must remain ordered. */
+#define FIFO(v) GX_FIFO_LITERAL_F32(v) /* Hardware access must remain ordered. */
 
 void fn_1_9EDE8(BackgroundQuad *arg0) {
     Vec3 pos;
@@ -682,7 +679,7 @@ struct fn_1_9F164_Arg0 {
 };
 
 #include "dolphin/hw_regs.h"
-#define XF_PUT(v) (*(volatile f32 *)GX_FIFO_BASE = (f32)(v))  /* volatile: hardware port */
+#define XF_PUT(v) GX_FIFO_LITERAL_F32((f32)(v))  /* volatile: hardware port */
 
 extern f32 lbl_1_rodata_42D0;
 extern f32 lbl_1_rodata_42D4;
@@ -776,9 +773,8 @@ void fn_1_9F164(struct fn_1_9F164_Arg0 *arg0, f32 arg1) {
 
 /* Game code writes the pipe through a pointer, which can alias other memory (as in title's
    fn_8_C7B0): the named GXWGFifo object would let the compiler keep reloaded values in registers. */
-#define GX_PIPE (*(volatile PPCWGPipe *)GX_FIFO_BASE)  /* volatile: hardware port */
-#define GXPosition3f32(x, y, z) (GX_PIPE.f32 = (x), GX_PIPE.f32 = (y), GX_PIPE.f32 = (z))
-#define GXTexCoord2f32(s, t) (GX_PIPE.f32 = (s), GX_PIPE.f32 = (t))
+#define GXPosition3f32(x, y, z) (GX_FIFO_LITERAL_F32(x), GX_FIFO_LITERAL_F32(y), GX_FIFO_LITERAL_F32(z))
+#define GXTexCoord2f32(s, t) (GX_FIFO_LITERAL_F32(s), GX_FIFO_LITERAL_F32(t))
 
 struct fn_1_9F4B4_Arg0 {
     u8 pad_0[0xC];
@@ -822,46 +818,46 @@ void fn_1_9F4B4(struct fn_1_9F4B4_Arg0 *arg0) {
         loc_8 = arg0->unk_14;
         fn_800736C0(0, &loc_8);
         fn_8003462C(0x90, 0, 8);
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = ((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-        *(f32 *)((u8 *)0xCC010000 + -32768) = (*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32(((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0));
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
+        GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
         fn_8003462C(0x80, 0, 4);
         {
             f31.value = (-arg0->unk_C);
@@ -892,10 +888,8 @@ void fn_1_9F4B4(struct fn_1_9F4B4_Arg0 *arg0) {
 }
 
 #pragma opt_propagation reset
-#undef BG_FIFO
 #undef FIFO
 #undef XF_PUT
-#undef GX_PIPE
 #undef GXPosition3f32
 #undef GXTexCoord2f32
 /* fzgx:end fn_1_9F4B4 */

@@ -2053,27 +2053,27 @@ void fn_1_76EB8(void) {
     fn_8003462C(128,7,4);
     v9 = 0.0f;
     v10 = 640.0f;
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v9;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_LITERAL_F32(v9);
     v11 = 480.0f;
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v9;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = 0.0f;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v3;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v10;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v9;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = 0.0f;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v5;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v4;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v10;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v11;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = 0.0f;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v5;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v6;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v9;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v11;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = 0.0f;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v3;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(volatile f32 *)((u8 *)0xCC010000 + -32768) = v6;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_LITERAL_F32(v9);
+    GX_FIFO_LITERAL_F32(0.0f);
+    GX_FIFO_LITERAL_F32(v3);
+    GX_FIFO_LITERAL_F32(v4);
+    GX_FIFO_LITERAL_F32(v10);
+    GX_FIFO_LITERAL_F32(v9);
+    GX_FIFO_LITERAL_F32(0.0f);
+    GX_FIFO_LITERAL_F32(v5);
+    GX_FIFO_LITERAL_F32(v4);
+    GX_FIFO_LITERAL_F32(v10);
+    GX_FIFO_LITERAL_F32(v11);
+    GX_FIFO_LITERAL_F32(0.0f);
+    GX_FIFO_LITERAL_F32(v5);
+    GX_FIFO_LITERAL_F32(v6);
+    GX_FIFO_LITERAL_F32(v9);
+    GX_FIFO_LITERAL_F32(v11);
+    GX_FIFO_LITERAL_F32(0.0f);
+    GX_FIFO_LITERAL_F32(v3);
+    GX_FIFO_LITERAL_F32(v6);
     fn_80038EEC(loc_C.a[0],loc_C.a[1],loc_C.a[2],loc_C.a[3],loc_C.a[4],loc_C.a[5]);
 }
 /* fzgx:end fn_1_76EB8 */

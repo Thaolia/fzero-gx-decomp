@@ -7349,8 +7349,7 @@ void fn_8_C038(void) {
 
 /* Game code writes the pipe through a pointer, which can alias other memory: retail reloads
    the z constant for every vertex, which the named GXWGFifo object would let the compiler skip. */
-#define GX_PIPE (*(volatile PPCWGPipe *)GX_FIFO_BASE)  /* volatile: hardware port */
-#define GXPosition3f32(x, y, z) (GX_PIPE.f32 = (x), GX_PIPE.f32 = (y), GX_PIPE.f32 = (z))
+#define GXPosition3f32(x, y, z) (GX_FIFO_LITERAL_F32(x), GX_FIFO_LITERAL_F32(y), GX_FIFO_LITERAL_F32(z))
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_8_C7B0_fzgx_pool_prime1(void) {
@@ -7529,7 +7528,6 @@ void fn_8_C7B0(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     GXPosition3f32(arg3, arg2, lbl_8_rodata_2FC[0]);
     fn_80074918(1, 3, 1);
 }
-#undef GX_PIPE
 #undef GXPosition3f32
 /* fzgx:end fn_8_C7B0 */
 

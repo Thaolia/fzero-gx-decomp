@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
@@ -9054,10 +9055,6 @@ u16 fn_1_96BC0(void *arg, void *arg1) {
 /* fzgx:begin fn_1_96C40 */
 /* Unknown retail object: .rodata 4014 (-1.0f) between the 935E4 and fn_1_96C40 constants; no retail function reads it. */
 const f32 lbl_1_rodata_4014 = -1.0f;
-/* GX write-gather FIFO: every store is a hardware write, hence volatile. */
-
-#define GX_FIFO_F32 (*(volatile f32 *)GX_FIFO_BASE)  /* fzgx-allow: S2 GX FIFO stores are hardware writes */
-
 void fn_1_96C40(void *arg0) {
     GXColor colA = {0x40, 0x40, 0x60, 0x80};
     GXColor colB = {0x00, 0x00, 0x00, 0x00};
@@ -9103,26 +9100,26 @@ void fn_1_96C40(void *arg0) {
                 z0 = (cz + j) - 0.5f;
                 z1 = 0.5f + (cz + j);
                 fn_8003462C(0x80, 7, 4);
-                GX_FIFO_F32 = x0;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = z0;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = x1;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = z0;
-                GX_FIFO_F32 = 1.0f;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = x1;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = z1;
-                GX_FIFO_F32 = 1.0f;
-                GX_FIFO_F32 = 1.0f;
-                GX_FIFO_F32 = x0;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = z1;
-                GX_FIFO_F32 = 0.0f;
-                GX_FIFO_F32 = 1.0f;
+                GX_FIFO_LITERAL_F32(x0);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(z0);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(x1);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(z0);
+                GX_FIFO_LITERAL_F32(1.0f);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(x1);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(z1);
+                GX_FIFO_LITERAL_F32(1.0f);
+                GX_FIFO_LITERAL_F32(1.0f);
+                GX_FIFO_LITERAL_F32(x0);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(z1);
+                GX_FIFO_LITERAL_F32(0.0f);
+                GX_FIFO_LITERAL_F32(1.0f);
             }
         }
         {
@@ -9132,8 +9129,6 @@ void fn_1_96C40(void *arg0) {
         }
     }
 }
-
-#undef GX_FIFO_F32
 /* fzgx:end fn_1_96C40 */
 
 /* fzgx:begin fn_1_96F20 */

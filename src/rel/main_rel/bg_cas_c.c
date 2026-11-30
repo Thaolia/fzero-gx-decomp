@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
@@ -947,7 +948,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  {f32 d=lbl_1_bss_850D8-lbl_1_bss_850D4; f32 m=v9*d; f32 n=lbl_1_bss_850D4+m; v9=n/lbl_1_bss_850D4;}
  fn_8003462C(128,0,4);
  {f32 a=v9*v4; f32 c=v9*v6; f32 d=v9*v3; f32 b=v9*v5;
-#define FIFO(x) (*(volatile f32 *)GX_FIFO_BASE = (x))  /* fzgx-allow: S2 GX write-gather FIFO is a hardware register */
+#define FIFO(x) GX_FIFO_LITERAL_F32(x)
  FIFO(a); FIFO(b); FIFO(p_pool->unk_C); FIFO(p_pool->unk_C); FIFO(p_pool->unk_C);
  FIFO(a); FIFO(c); FIFO(p_pool->unk_C); FIFO(p_pool->unk_C); FIFO(p_pool->unk_1C);
  FIFO(d); FIFO(c); FIFO(p_pool->unk_C); FIFO(p_pool->unk_1C); FIFO(p_pool->unk_1C);

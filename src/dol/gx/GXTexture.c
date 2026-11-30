@@ -5,10 +5,6 @@
 #include "sdk_addresses.h"
 #include "dolphin/hw_regs.h"
 
-// The write-gather pipe is a memory-mapped hardware register.
-#define GX_FIFO_U8 (*(volatile u8 *)0xCC008000u) // fzgx-allow: A2 hardware register
-#define GX_FIFO_U32 (*(volatile u32 *)0xCC008000u) // fzgx-allow: A2 hardware register
-
 void fn_80035960(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6);
 
 typedef enum _GXCITexFmt { GX_TF_C4 = 8, GX_TF_C8, GX_TF_C14X2 } GXCITexFmt;
@@ -480,11 +476,11 @@ void __GXFlushTextureState(void);
 void GXInvalidateTexAll(void) {
     u32 v0;
     __GXFlushTextureState();
-    *(u8 *)((u8 *)0xCC010000 + -32768) = 97;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_PLAIN_U8(97);
     v0 = (0x66000000 + 4096);
-    *(u32 *)((u8 *)0xCC010000 + -32768) = v0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u8 *)((u8 *)0xCC010000 + -32768) = 97;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = (0x66000000 + 4352);  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_PLAIN_U32(v0);
+    GX_FIFO_PLAIN_U8(97);
+    GX_FIFO_PLAIN_U32((0x66000000 + 4352));
     __GXFlushTextureState();
 }
 

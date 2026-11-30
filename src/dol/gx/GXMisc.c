@@ -56,14 +56,14 @@ void GXFlush(void) {
     if (gx->dirtyState != 0) {
     fn_8003458C();
     }
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
-    *(u32 *)((u8 *)0xCC010000 + -32768) = 0;  /* fzgx-allow: A1,A2 unnamed OS/hardware memory */
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
+    GX_FIFO_PLAIN_U32(0);
     PPCSync();
 }
 

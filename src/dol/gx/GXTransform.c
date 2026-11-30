@@ -55,7 +55,6 @@ void GXSetProjection(const Mtx44 proj, GXProjectionType type) {
     gx->bpSentNot = ((GXBool)1);
 }
 
-#define GX_FIFO_ADDR ((volatile void*)0xCC008000) // fzgx-allow: A1 hardware FIFO register  /* fzgx-allow: A2 unnamed OS/hardware memory */
 
 extern u32 __cvt_fp2unsigned(f32);
 
@@ -71,15 +70,15 @@ void GXSetProjectionv(f32* values) {
     context->projMtx[4] = values[5];
     context->projMtx[5] = values[6];
 
-    *(volatile u8*)GX_FIFO_ADDR = 0x10;  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile u32*)GX_FIFO_ADDR = 0x00061020;  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile f32*)GX_FIFO_ADDR = context->projMtx[0];  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile f32*)GX_FIFO_ADDR = context->projMtx[1];  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile f32*)GX_FIFO_ADDR = context->projMtx[2];  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile f32*)GX_FIFO_ADDR = context->projMtx[3];  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile f32*)GX_FIFO_ADDR = context->projMtx[4];  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile f32*)GX_FIFO_ADDR = context->projMtx[5];  /* fzgx-allow: S2 memory-mapped register */
-    *(volatile u32*)GX_FIFO_ADDR = context->projType;  /* fzgx-allow: S2 memory-mapped register */
+    GX_FIFO_LITERAL_U8(0x10);
+    GX_FIFO_LITERAL_U32(0x00061020);
+    GX_FIFO_LITERAL_F32(context->projMtx[0]);
+    GX_FIFO_LITERAL_F32(context->projMtx[1]);
+    GX_FIFO_LITERAL_F32(context->projMtx[2]);
+    GX_FIFO_LITERAL_F32(context->projMtx[3]);
+    GX_FIFO_LITERAL_F32(context->projMtx[4]);
+    GX_FIFO_LITERAL_F32(context->projMtx[5]);
+    GX_FIFO_LITERAL_U32(context->projType);
     context->bpSentNot = 1;
 }
 
@@ -251,9 +250,9 @@ u32 GXSetScissorBoxOffset(s32 x, s32 y) {
     u32 temp = ((u32)(x + 0x156) >> 1) & 0xfff003ff;
     GXData * context = gx;
     u32 value = (temp | (((u32)(y + 0x156) >> 1) << 10)) & 0x00ffffff;
-    *(volatile u8 *)((u8 *)0xCC010000 + -32768) = 0x61; /* fzgx-allow: A1,A2 GX FIFO hardware register */
+    GX_FIFO_LITERAL_U8(0x61);
     value |= 0x59000000;
-    *(volatile u32 *)((u8 *)0xCC010000 + -32768) = value; /* fzgx-allow: A1,A2 GX FIFO hardware register */
+    GX_FIFO_LITERAL_U32(value);
     context->bpSentNot = 0;
     return (uptr)context;
 }

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "dolphin/os/OSArena.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/dvd.h"
@@ -160,7 +161,7 @@ StringGroup lbl_8012205C[6] = {
     {lbl_801A63EC, 1},
 };
 
-#define FIFO_F32(v) (*(volatile f32 *)GX_FIFO_BASE = (v))  /* fzgx-allow: A2,S2 GX write-gather FIFO (hw_regs.h) */
+#define FIFO_F32(v) GX_FIFO_LITERAL_F32(v)
 
 static inline FontGlyph *find_glyph(s32 code) {
     FontGlyph *glyph = lbl_8015B940;

@@ -3,6 +3,7 @@
  * not have (289 and 80 words off), and no function of the TU needs it on. font.c shows the same in five
  * functions (fn_1_492F0, fn_1_4A0D8, fn_1_4B6D4, fn_1_4B788, fn_1_4C16C). */
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "dolphin/types.h"
 #define lbl_1_bss_4C688 globals_h_lbl_1_bss_4C688
 #include "rel/main_rel/globals.h"
@@ -954,18 +955,15 @@ s32 fn_1_4EC74(const FontDrawPacket *packet) {
 /* fzgx:end fn_1_4EC74 */
 
 /* fzgx:begin fn_1_4EDAC */
-/* GX write-gather pipe: every store is a FIFO write */
-#define GX_FIFO_F32 (*(volatile f32 *)GX_FIFO_BASE)
-
 static inline void draw_vertex(Vec3 *v, f32 u, f32 t) {
     f32 z = v->z;
     f32 y = v->y;
     f32 x = v->x;
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y;
-    GX_FIFO_F32 = z;
-    GX_FIFO_F32 = u;
-    GX_FIFO_F32 = t;
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y);
+    GX_FIFO_LITERAL_F32(z);
+    GX_FIFO_LITERAL_F32(u);
+    GX_FIFO_LITERAL_F32(t);
 }
 
 static inline u32 draw_perspective(FontDrawPacket *packet) {
@@ -1994,11 +1992,11 @@ void fn_1_52270(const FontDrawPacket *packet) {
 /* fzgx:end fn_1_52270 */
 
 /* fzgx:begin fn_1_5233C */
-static inline void pos(f32 x, f32 y, f32 z) { GX_FIFO_F32=x; GX_FIFO_F32=y; GX_FIFO_F32=z; }
+static inline void pos(f32 x, f32 y, f32 z) { GX_FIFO_LITERAL_F32(x); GX_FIFO_LITERAL_F32(y); GX_FIFO_LITERAL_F32(z); }
 
-static inline void xy(f32 x, f32 y) { GX_FIFO_F32=x; GX_FIFO_F32=y; }
+static inline void xy(f32 x, f32 y) { GX_FIFO_LITERAL_F32(x); GX_FIFO_LITERAL_F32(y); }
 
-#define VERT(X,Y,U,V) pos((X),(Y),z); GX_FIFO_F32=(U); GX_FIFO_F32=(V)
+#define VERT(X,Y,U,V) pos((X),(Y),z); GX_FIFO_LITERAL_F32((U)); GX_FIFO_LITERAL_F32((V))
 
 void fn_1_5233C(void *arg0, void *arg1) {
     struct ShadowEntry table[9] = {
@@ -2028,13 +2026,13 @@ void fn_1_5233C(void *arg0, void *arg1) {
         fn_800371F8(2, c0);
         fn_8003462C(0x80,7,16);
         xy(p[0],p[1]-dy);
-        z = -(0.1f+*(f32 *)((u8 *)&copy+0xc)); GX_FIFO_F32=z;
-        u0=*(f32 *)((u8 *)&copy+0x18); GX_FIFO_F32=u0;
-        v0=*(f32 *)((u8 *)&copy+0x1c); GX_FIFO_F32=v0;
+        z = -(0.1f+*(f32 *)((u8 *)&copy+0xc)); GX_FIFO_LITERAL_F32(z);
+        u0=*(f32 *)((u8 *)&copy+0x18); GX_FIFO_LITERAL_F32(u0);
+        v0=*(f32 *)((u8 *)&copy+0x1c); GX_FIFO_LITERAL_F32(v0);
         pos(p[3],p[4]-dy,z);
-        u1=*(f32 *)((u8 *)&copy+0x20); GX_FIFO_F32=u1; GX_FIFO_F32=v0;
-        pos(p[9],p[10]-dy,z); GX_FIFO_F32=u1;
-        v1=*(f32 *)((u8 *)&copy+0x24); GX_FIFO_F32=v1;
+        u1=*(f32 *)((u8 *)&copy+0x20); GX_FIFO_LITERAL_F32(u1); GX_FIFO_LITERAL_F32(v0);
+        pos(p[9],p[10]-dy,z); GX_FIFO_LITERAL_F32(u1);
+        v1=*(f32 *)((u8 *)&copy+0x24); GX_FIFO_LITERAL_F32(v1);
         VERT(p[6],p[7]-dy,u0,v1);
         VERT(p[0],p[1]+dy,u0,v0);
         VERT(p[3],p[4]+dy,u1,v0);
@@ -2628,6 +2626,5 @@ s32 fn_1_542A8(void) {
 f32 fn_1_542B8(void) {
     return lbl_1_data_1C508;
 }
-#undef GX_FIFO_F32
 #undef MIN
 /* fzgx:end fn_1_542B8 */

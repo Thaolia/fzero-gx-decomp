@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
@@ -8193,11 +8194,8 @@ void fn_1_620C8(void *arg0)
 /* fzgx:end fn_1_620C8 */
 
 /* fzgx:begin fn_1_62360 */
-/* GX write-gather pipe: a volatile hardware FIFO, as GXWGFifo in the SDK. */
-#define WGPIPE (*(volatile Fifo *)GX_FIFO_BASE)
-
 static inline void color(u8 a) {
-WGPIPE.u8=0;WGPIPE.u8=0;WGPIPE.u8=0;WGPIPE.u8=a;
+GX_FIFO_LITERAL_U8(0);GX_FIFO_LITERAL_U8(0);GX_FIFO_LITERAL_U8(0);GX_FIFO_LITERAL_U8(a);
 }
 
 void fn_1_62360(void *arg0) {
@@ -8228,15 +8226,15 @@ center=0.0f;
 for(i=0;i<=20;i++){
  inneralpha=((u8)center);
  lbl_8006D1B8((i*65536/20),&sc);
-WGPIPE.f32=center+(f32)(radius*sc.c);
+GX_FIFO_LITERAL_F32(center+(f32)(radius*sc.c));
 y1=center+(f32)(radius*sc.s);
 y2=center+(f32)(middle*sc.s);
-WGPIPE.f32=y1;
-WGPIPE.f32=0.0f;
+GX_FIFO_LITERAL_F32(y1);
+GX_FIFO_LITERAL_F32(0.0f);
 color(inneralpha);
-WGPIPE.f32=center+(f32)(middle*sc.c);
-WGPIPE.f32=y2;
-WGPIPE.f32=0.0f;
+GX_FIFO_LITERAL_F32(center+(f32)(middle*sc.c));
+GX_FIFO_LITERAL_F32(y2);
+GX_FIFO_LITERAL_F32(0.0f);
 color((alpha & 0xFF));
 }
 fn_8003462C(0x98,0,42);
@@ -8244,20 +8242,19 @@ center=0.0f;
 
 for(i=0;i<=20;i++){
 lbl_8006D1B8((i*65536/20),&sc);
-WGPIPE.f32=center+(f32)(middle*sc.c);
+GX_FIFO_LITERAL_F32(center+(f32)(middle*sc.c));
 y1=center+(f32)(middle*sc.s);
 y2=center+(f32)(outer*sc.s);
-WGPIPE.f32=y1;
-WGPIPE.f32=0.0f;
+GX_FIFO_LITERAL_F32(y1);
+GX_FIFO_LITERAL_F32(0.0f);
 color((alpha & 0xFF));
-WGPIPE.f32=center+(f32)(outer*sc.c);
-WGPIPE.f32=y2;
-WGPIPE.f32=0.0f;
+GX_FIFO_LITERAL_F32(center+(f32)(outer*sc.c));
+GX_FIFO_LITERAL_F32(y2);
+GX_FIFO_LITERAL_F32(0.0f);
 color((endalpha & 0xFF));
 }
 fn_80074788(0);fn_80073898(0);fn_80073C6C(0);
 }
-#undef WGPIPE
 /* fzgx:end fn_1_62360 */
 
 /* fzgx:begin fn_1_62794 */

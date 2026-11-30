@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "dolphin/vi.h"
 
 typedef struct {
@@ -397,26 +398,26 @@ void fn_80005B10(void *arg0) {
     t = cy - 240.0;
     b = 240.0 + cy;
 
-    *(f32 *)((u8 *)0xCC010000 + -32768) = l;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = t;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E90;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E5C;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E5C;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = r;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = t;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E90;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E94;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E5C;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = r;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = b;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E90;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E94;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E94;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = l;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = b;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E90;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E5C;  /* fzgx-allow: A2 */
-    *(f32 *)((u8 *)0xCC010000 + -32768) = lbl_801A6E94;  /* fzgx-allow: A2 */
+    GX_FIFO_PLAIN_F32(l);
+    GX_FIFO_PLAIN_F32(t);
+    GX_FIFO_PLAIN_F32(lbl_801A6E90);
+    GX_FIFO_PLAIN_F32(lbl_801A6E5C);
+    GX_FIFO_PLAIN_F32(lbl_801A6E5C);
+    GX_FIFO_PLAIN_F32(r);
+    GX_FIFO_PLAIN_F32(t);
+    GX_FIFO_PLAIN_F32(lbl_801A6E90);
+    GX_FIFO_PLAIN_F32(lbl_801A6E94);
+    GX_FIFO_PLAIN_F32(lbl_801A6E5C);
+    GX_FIFO_PLAIN_F32(r);
+    GX_FIFO_PLAIN_F32(b);
+    GX_FIFO_PLAIN_F32(lbl_801A6E90);
+    GX_FIFO_PLAIN_F32(lbl_801A6E94);
+    GX_FIFO_PLAIN_F32(lbl_801A6E94);
+    GX_FIFO_PLAIN_F32(l);
+    GX_FIFO_PLAIN_F32(b);
+    GX_FIFO_PLAIN_F32(lbl_801A6E90);
+    GX_FIFO_PLAIN_F32(lbl_801A6E5C);
+    GX_FIFO_PLAIN_F32(lbl_801A6E94);
 }
 
 extern u8 lbl_801A66D0[8];

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
@@ -428,21 +429,18 @@ void fn_1_FAB40(void) {
                     lbl_8006DFD8((list->matrix[i]));
                     GXLoadTexMtxImm(lbl_801A6D00, 30, 0);
                     fn_8003462C(128, 0, 4);
-                    /* fzgx-allow: S2 GX FIFO stores must remain ordered hardware writes. */
-                    #define FIFO (*(volatile f32 *)GX_FIFO_BASE)
-                    FIFO = vertices[0].x;
-                    FIFO = vertices[0].y;
-                    FIFO = vertices[0].z;
-                    FIFO = vertices[1].x;
-                    FIFO = vertices[1].y;
-                    FIFO = vertices[1].z;
-                    FIFO = vertices[2].x;
-                    FIFO = vertices[2].y;
-                    FIFO = vertices[2].z;
-                    FIFO = vertices[3].x;
-                    FIFO = vertices[3].y;
-                    FIFO = vertices[3].z;
-                    #undef FIFO
+                    GX_FIFO_LITERAL_F32(vertices[0].x);
+                    GX_FIFO_LITERAL_F32(vertices[0].y);
+                    GX_FIFO_LITERAL_F32(vertices[0].z);
+                    GX_FIFO_LITERAL_F32(vertices[1].x);
+                    GX_FIFO_LITERAL_F32(vertices[1].y);
+                    GX_FIFO_LITERAL_F32(vertices[1].z);
+                    GX_FIFO_LITERAL_F32(vertices[2].x);
+                    GX_FIFO_LITERAL_F32(vertices[2].y);
+                    GX_FIFO_LITERAL_F32(vertices[2].z);
+                    GX_FIFO_LITERAL_F32(vertices[3].x);
+                    GX_FIFO_LITERAL_F32(vertices[3].y);
+                    GX_FIFO_LITERAL_F32(vertices[3].z);
                 }
                 lbl_8006DC20();
                 if (obj->unk_170) {

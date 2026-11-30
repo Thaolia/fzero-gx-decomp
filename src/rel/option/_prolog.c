@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "font.h"
 #include "game/pad.h"
 #include "dolphin/hw_regs.h"
@@ -1823,13 +1824,10 @@ void fn_4_EF8(s32 port) {
 /* fzgx:end fn_4_EF8 */
 
 /* fzgx:begin fn_4_1444 */
-/* GX write-gather FIFO: every store is a hardware write */
-#define GX_FIFO_F32 (*(volatile f32 *)GX_FIFO_BASE)
-
 #define POS3(px, py, pz) \
-    GX_FIFO_F32 = (px);  \
-    GX_FIFO_F32 = (py);  \
-    GX_FIFO_F32 = (pz)
+    GX_FIFO_LITERAL_F32((px));  \
+    GX_FIFO_LITERAL_F32((py));  \
+    GX_FIFO_LITERAL_F32((pz))
 
 /* Sets up the 2D projection; widescreen stretches the width by 4/3. */
 static void option_begin_2d(void) {
@@ -2002,13 +2000,13 @@ static inline void draw_fan(GXColor c, f32 *xs, f32 *ys, f32 z) {
     fn_8003462C(0xA0, 7, 10);
     cx = 160.0f;
     cy = 210.0f;
-    GX_FIFO_F32 = cx;
-    GX_FIFO_F32 = cy;
-    GX_FIFO_F32 = z;
+    GX_FIFO_LITERAL_F32(cx);
+    GX_FIFO_LITERAL_F32(cy);
+    GX_FIFO_LITERAL_F32(z);
     for (j = 0; j != 9; j++) {
-        GX_FIFO_F32 = cx + 1.4f * xs[j % 8];
-        GX_FIFO_F32 = cy - 1.1f * ys[j % 8];
-        GX_FIFO_F32 = z;
+        GX_FIFO_LITERAL_F32(cx + 1.4f * xs[j % 8]);
+        GX_FIFO_LITERAL_F32(cy - 1.1f * ys[j % 8]);
+        GX_FIFO_LITERAL_F32(z);
     }
 }
 
@@ -2084,12 +2082,12 @@ void fn_4_18B8(void) {
         set_color(c0);
         fn_800746A8(6, 0);
         fn_8003462C(0xA8, 7, 2);
-        GX_FIFO_F32 = 160.0f + 1.4f * x0;
-        GX_FIFO_F32 = 210.0f - 1.1f * y0;
-        GX_FIFO_F32 = -0.04f;
-        GX_FIFO_F32 = 160.0f + 1.4f * x1;
-        GX_FIFO_F32 = 210.0f - 1.1f * y1;
-        GX_FIFO_F32 = -0.04f;
+        GX_FIFO_LITERAL_F32(160.0f + 1.4f * x0);
+        GX_FIFO_LITERAL_F32(210.0f - 1.1f * y0);
+        GX_FIFO_LITERAL_F32(-0.04f);
+        GX_FIFO_LITERAL_F32(160.0f + 1.4f * x1);
+        GX_FIFO_LITERAL_F32(210.0f - 1.1f * y1);
+        GX_FIFO_LITERAL_F32(-0.04f);
         rawx[i] = x0;
         rawy[i] = y0;
         normx[i] = x0 / 100.0f * maxx;
@@ -2227,9 +2225,6 @@ fn_1_4AE0C("%4d", value);
 /* fzgx:end fn_4_2394 */
 
 /* fzgx:begin fn_4_2700 */
-/* GX write-gather pipe: every store is a FIFO push, so it must stay volatile. */
-#define GX_FIFO_F32 (*(volatile f32 *)GX_FIFO_BASE)
-
 /* WARNING: compiler-diff device, not original code. Reason: retail .rodata 0x194-0x19C holds
    64.0f, 280.0f, 576.0f (the bar panel of fn_4_28FC) before fn_4_2700's 2.0f. No helper shape
    that places them there was found (lane O). The out-of-line copy is stripped at link. */
@@ -2257,51 +2252,51 @@ void fn_4_2700(u16 depth, GXColor outline, GXColor fill, f32 width, f32 height) 
     bottom = 320.0f;
     left = bottom - width;
     right = bottom + height;
-    GX_FIFO_F32 = left;
-    GX_FIFO_F32 = top;
+    GX_FIFO_LITERAL_F32(left);
+    GX_FIFO_LITERAL_F32(top);
     z = -0.01f * depth;
     zFill = z - 0.001f;
-    GX_FIFO_F32 = zFill;
-    GX_FIFO_F32 = right;
-    GX_FIFO_F32 = top;
-    GX_FIFO_F32 = zFill;
-    GX_FIFO_F32 = right;
-    GX_FIFO_F32 = bottom;
-    GX_FIFO_F32 = zFill;
-    GX_FIFO_F32 = left;
-    GX_FIFO_F32 = bottom;
-    GX_FIFO_F32 = zFill;
+    GX_FIFO_LITERAL_F32(zFill);
+    GX_FIFO_LITERAL_F32(right);
+    GX_FIFO_LITERAL_F32(top);
+    GX_FIFO_LITERAL_F32(zFill);
+    GX_FIFO_LITERAL_F32(right);
+    GX_FIFO_LITERAL_F32(bottom);
+    GX_FIFO_LITERAL_F32(zFill);
+    GX_FIFO_LITERAL_F32(left);
+    GX_FIFO_LITERAL_F32(bottom);
+    GX_FIFO_LITERAL_F32(zFill);
 
     fn_800371F8(1, outline);
     fn_800746A8(10, 0);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = left;
-    GX_FIFO_F32 = top;
-    GX_FIFO_F32 = z;
-    GX_FIFO_F32 = right;
-    GX_FIFO_F32 = top;
-    GX_FIFO_F32 = z;
+    GX_FIFO_LITERAL_F32(left);
+    GX_FIFO_LITERAL_F32(top);
+    GX_FIFO_LITERAL_F32(z);
+    GX_FIFO_LITERAL_F32(right);
+    GX_FIFO_LITERAL_F32(top);
+    GX_FIFO_LITERAL_F32(z);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = right;
-    GX_FIFO_F32 = top;
-    GX_FIFO_F32 = z;
-    GX_FIFO_F32 = right;
-    GX_FIFO_F32 = bottom;
-    GX_FIFO_F32 = z;
+    GX_FIFO_LITERAL_F32(right);
+    GX_FIFO_LITERAL_F32(top);
+    GX_FIFO_LITERAL_F32(z);
+    GX_FIFO_LITERAL_F32(right);
+    GX_FIFO_LITERAL_F32(bottom);
+    GX_FIFO_LITERAL_F32(z);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = right;
-    GX_FIFO_F32 = bottom;
-    GX_FIFO_F32 = z;
-    GX_FIFO_F32 = left;
-    GX_FIFO_F32 = bottom;
-    GX_FIFO_F32 = z;
+    GX_FIFO_LITERAL_F32(right);
+    GX_FIFO_LITERAL_F32(bottom);
+    GX_FIFO_LITERAL_F32(z);
+    GX_FIFO_LITERAL_F32(left);
+    GX_FIFO_LITERAL_F32(bottom);
+    GX_FIFO_LITERAL_F32(z);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = left;
-    GX_FIFO_F32 = bottom;
-    GX_FIFO_F32 = z;
-    GX_FIFO_F32 = left;
-    GX_FIFO_F32 = top;
-    GX_FIFO_F32 = z;
+    GX_FIFO_LITERAL_F32(left);
+    GX_FIFO_LITERAL_F32(bottom);
+    GX_FIFO_LITERAL_F32(z);
+    GX_FIFO_LITERAL_F32(left);
+    GX_FIFO_LITERAL_F32(top);
+    GX_FIFO_LITERAL_F32(z);
 }
 /* fzgx:end fn_4_2700 */
 
@@ -2340,39 +2335,39 @@ static inline void bar_marker(f32 pos, s32 below, GXColor fill, GXColor line) {
     }
     fn_800371F8(1, fill);
     fn_8003462C(0x90, 7, 3);
-    GX_FIFO_F32 = x - d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.031f;
-    GX_FIFO_F32 = x + d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.031f;
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y + d;
-    GX_FIFO_F32 = -0.031f;
+    GX_FIFO_LITERAL_F32(x - d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.031f);
+    GX_FIFO_LITERAL_F32(x + d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.031f);
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y + d);
+    GX_FIFO_LITERAL_F32(-0.031f);
 
     fn_800371F8(1, line);
     fn_800746A8(10, 0);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x - d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
-    GX_FIFO_F32 = x + d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
+    GX_FIFO_LITERAL_F32(x - d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
+    GX_FIFO_LITERAL_F32(x + d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x + d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y + d;
-    GX_FIFO_F32 = -0.03f;
+    GX_FIFO_LITERAL_F32(x + d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y + d);
+    GX_FIFO_LITERAL_F32(-0.03f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y + d;
-    GX_FIFO_F32 = -0.03f;
-    GX_FIFO_F32 = x - d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y + d);
+    GX_FIFO_LITERAL_F32(-0.03f);
+    GX_FIFO_LITERAL_F32(x - d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
 }
 
 static inline void bar_marker2(f32 pos, s32 below, GXColor fill, GXColor line) {
@@ -2382,87 +2377,87 @@ static inline void bar_marker2(f32 pos, s32 below, GXColor fill, GXColor line) {
     option_marker_pos(pos, below, &x, &y, &d);
     fn_800371F8(1, fill);
     fn_8003462C(0x90, 7, 3);
-    GX_FIFO_F32 = x - d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.031f;
-    GX_FIFO_F32 = x + d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.031f;
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y + d;
-    GX_FIFO_F32 = -0.031f;
+    GX_FIFO_LITERAL_F32(x - d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.031f);
+    GX_FIFO_LITERAL_F32(x + d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.031f);
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y + d);
+    GX_FIFO_LITERAL_F32(-0.031f);
 
     fn_800371F8(1, line);
     fn_800746A8(10, 0);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x - d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
-    GX_FIFO_F32 = x + d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
+    GX_FIFO_LITERAL_F32(x - d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
+    GX_FIFO_LITERAL_F32(x + d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x + d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y + d;
-    GX_FIFO_F32 = -0.03f;
+    GX_FIFO_LITERAL_F32(x + d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y + d);
+    GX_FIFO_LITERAL_F32(-0.03f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y + d;
-    GX_FIFO_F32 = -0.03f;
-    GX_FIFO_F32 = x - d;
-    GX_FIFO_F32 = y - d;
-    GX_FIFO_F32 = -0.03f;
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y + d);
+    GX_FIFO_LITERAL_F32(-0.03f);
+    GX_FIFO_LITERAL_F32(x - d);
+    GX_FIFO_LITERAL_F32(y - d);
+    GX_FIFO_LITERAL_F32(-0.03f);
 }
 
 static inline void bar_panel(f32 x0, f32 y0, f32 x1, f32 y1, GXColor fill, GXColor line) {
     fn_800371F8(1, fill);
     fn_8003462C(0x80, 7, 4);
-    GX_FIFO_F32 = x0;
-    GX_FIFO_F32 = y0;
-    GX_FIFO_F32 = -0.06f;
-    GX_FIFO_F32 = x1;
-    GX_FIFO_F32 = y0;
-    GX_FIFO_F32 = -0.06f;
-    GX_FIFO_F32 = x1;
-    GX_FIFO_F32 = y1;
-    GX_FIFO_F32 = -0.06f;
-    GX_FIFO_F32 = x0;
-    GX_FIFO_F32 = y1;
-    GX_FIFO_F32 = -0.06f;
+    GX_FIFO_LITERAL_F32(x0);
+    GX_FIFO_LITERAL_F32(y0);
+    GX_FIFO_LITERAL_F32(-0.06f);
+    GX_FIFO_LITERAL_F32(x1);
+    GX_FIFO_LITERAL_F32(y0);
+    GX_FIFO_LITERAL_F32(-0.06f);
+    GX_FIFO_LITERAL_F32(x1);
+    GX_FIFO_LITERAL_F32(y1);
+    GX_FIFO_LITERAL_F32(-0.06f);
+    GX_FIFO_LITERAL_F32(x0);
+    GX_FIFO_LITERAL_F32(y1);
+    GX_FIFO_LITERAL_F32(-0.06f);
 
     fn_800371F8(1, line);
     fn_800746A8(10, 0);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x0;
-    GX_FIFO_F32 = y0;
-    GX_FIFO_F32 = -0.01f;
-    GX_FIFO_F32 = x1;
-    GX_FIFO_F32 = y0;
-    GX_FIFO_F32 = -0.01f;
+    GX_FIFO_LITERAL_F32(x0);
+    GX_FIFO_LITERAL_F32(y0);
+    GX_FIFO_LITERAL_F32(-0.01f);
+    GX_FIFO_LITERAL_F32(x1);
+    GX_FIFO_LITERAL_F32(y0);
+    GX_FIFO_LITERAL_F32(-0.01f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x1;
-    GX_FIFO_F32 = y0;
-    GX_FIFO_F32 = -0.01f;
-    GX_FIFO_F32 = x1;
-    GX_FIFO_F32 = y1;
-    GX_FIFO_F32 = -0.01f;
+    GX_FIFO_LITERAL_F32(x1);
+    GX_FIFO_LITERAL_F32(y0);
+    GX_FIFO_LITERAL_F32(-0.01f);
+    GX_FIFO_LITERAL_F32(x1);
+    GX_FIFO_LITERAL_F32(y1);
+    GX_FIFO_LITERAL_F32(-0.01f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x1;
-    GX_FIFO_F32 = y1;
-    GX_FIFO_F32 = -0.01f;
-    GX_FIFO_F32 = x0;
-    GX_FIFO_F32 = y1;
-    GX_FIFO_F32 = -0.01f;
+    GX_FIFO_LITERAL_F32(x1);
+    GX_FIFO_LITERAL_F32(y1);
+    GX_FIFO_LITERAL_F32(-0.01f);
+    GX_FIFO_LITERAL_F32(x0);
+    GX_FIFO_LITERAL_F32(y1);
+    GX_FIFO_LITERAL_F32(-0.01f);
     fn_8003462C(0xA8, 7, 2);
-    GX_FIFO_F32 = x0;
-    GX_FIFO_F32 = y1;
-    GX_FIFO_F32 = -0.01f;
-    GX_FIFO_F32 = x0;
-    GX_FIFO_F32 = y0;
-    GX_FIFO_F32 = -0.01f;
+    GX_FIFO_LITERAL_F32(x0);
+    GX_FIFO_LITERAL_F32(y1);
+    GX_FIFO_LITERAL_F32(-0.01f);
+    GX_FIFO_LITERAL_F32(x0);
+    GX_FIFO_LITERAL_F32(y0);
+    GX_FIFO_LITERAL_F32(-0.01f);
 
 }
 
@@ -5300,7 +5295,6 @@ u8 *fn_4_A82C(u8 *s) {
     }
     return 0;
 }
-#undef GX_FIFO_F32
 #undef POS3
 #undef DOLPHIN_GX_H
 #undef GX_WRITE_U8

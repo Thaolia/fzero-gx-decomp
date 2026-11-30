@@ -50,6 +50,34 @@ void fzgx_platform_gx_write_f32(f32 v);
 #define GX_WRITE_S32(v) fzgx_platform_gx_write_u32((u32)(s32)(v))
 #endif
 
+/* Stores to the port through its literal address rather than the named GXWGFifo object. Some
+   matched functions need MWCC to see an anonymous address there to keep retail's schedule;
+   GX_FIFO_PLAIN_* are the stores retail emitted without volatile ordering. GX_FIFO_PORT and
+   GX_FIFO_PTR_* serve code that keeps the port address in a variable. Under MWCC these are exactly
+   those stores. Elsewhere the address is not mapped, so they go to the port's GX layer like every
+   other FIFO write, and the variable is never dereferenced. */
+#ifdef __MWERKS__
+#define GX_FIFO_LITERAL_U8(v) (*(volatile u8 *)GX_FIFO_BASE = (v))
+#define GX_FIFO_LITERAL_U32(v) (*(volatile u32 *)GX_FIFO_BASE = (v))
+#define GX_FIFO_LITERAL_F32(v) (*(volatile f32 *)GX_FIFO_BASE = (v))
+#define GX_FIFO_PLAIN_U8(v) (*(u8 *)GX_FIFO_BASE = (v))
+#define GX_FIFO_PLAIN_U32(v) (*(u32 *)GX_FIFO_BASE = (v))
+#define GX_FIFO_PLAIN_F32(v) (*(f32 *)GX_FIFO_BASE = (v))
+#define GX_FIFO_PORT ((volatile u8 *)GX_FIFO_BASE)
+#define GX_FIFO_PTR_U8(p, v) (*(volatile u8 *)(p) = (v))
+#define GX_FIFO_PTR_U32(p, v) (*(volatile u32 *)(p) = (v))
+#else
+#define GX_FIFO_LITERAL_U8(v) GX_WRITE_U8(v)
+#define GX_FIFO_LITERAL_U32(v) GX_WRITE_U32(v)
+#define GX_FIFO_LITERAL_F32(v) GX_WRITE_F32(v)
+#define GX_FIFO_PLAIN_U8(v) GX_WRITE_U8(v)
+#define GX_FIFO_PLAIN_U32(v) GX_WRITE_U32(v)
+#define GX_FIFO_PLAIN_F32(v) GX_WRITE_F32(v)
+#define GX_FIFO_PORT ((volatile u8 *)&GXWGFifo)
+#define GX_FIFO_PTR_U8(p, v) ((void)(p), GX_WRITE_U8(v))
+#define GX_FIFO_PTR_U32(p, v) ((void)(p), GX_WRITE_U32(v))
+#endif
+
 /* BP (raster) register write: command byte 0x61 followed by the register word. */
 #define GX_WRITE_RAS_REG(value)  \
     do {                         \

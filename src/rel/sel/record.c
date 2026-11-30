@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "types.h"
 #include "rel/sel/globals.h"
 #include "rel/sel/name_entry.h"
@@ -173,18 +174,18 @@ void fn_10_266AC(void) {
     color = p->unk_A8;
     fn_800371F8(1, &color);
     fn_8003462C(128, 7, 4);
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_6C;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_6C;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_64;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_AC;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_6C;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_64;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_AC;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_B0;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_64;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_6C;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_B0;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
-    *(volatile f32 *)((u8 *)0xCC010000 - 32768) = p->unk_64;  /* fzgx-allow: A1,A2 GX write-gather FIFO hardware address */
+    GX_FIFO_LITERAL_F32(p->unk_6C);
+    GX_FIFO_LITERAL_F32(p->unk_6C);
+    GX_FIFO_LITERAL_F32(p->unk_64);
+    GX_FIFO_LITERAL_F32(p->unk_AC);
+    GX_FIFO_LITERAL_F32(p->unk_6C);
+    GX_FIFO_LITERAL_F32(p->unk_64);
+    GX_FIFO_LITERAL_F32(p->unk_AC);
+    GX_FIFO_LITERAL_F32(p->unk_B0);
+    GX_FIFO_LITERAL_F32(p->unk_64);
+    GX_FIFO_LITERAL_F32(p->unk_6C);
+    GX_FIFO_LITERAL_F32(p->unk_B0);
+    GX_FIFO_LITERAL_F32(p->unk_64);
     }
     if (lbl_10_bss_55CE1 != 0) {
     packet = lbl_1_rodata_26F8;

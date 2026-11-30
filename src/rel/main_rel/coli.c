@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
@@ -9970,12 +9971,10 @@ void fn_1_2192C(void *self, void *arg, f32 t) {
 /* fzgx:end fn_1_2192C */
 
 /* fzgx:begin fn_1_21950 */
-#define GX_FIFO (*(volatile f32 *)((u8 *)0xCC010000 - 0x8000))  /* fzgx-allow: A1,A2 GX write-gather FIFO pipe */
-
 static inline void gx_pos3(f32 x, f32 y, f32 z) {
-    GX_FIFO = x;
-    GX_FIFO = y;
-    GX_FIFO = z;
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y);
+    GX_FIFO_LITERAL_F32(z);
 }
 
 /* WARNING: compiler-diff device, not original code */
@@ -10057,12 +10056,12 @@ void fn_1_21950(uptr arg0, f32 arg1, f32 arg2) {
     lbl_8006DCA4();
     fn_80072558();
     fn_8003462C(0xb0, 0, 2);
-    GX_FIFO = loc_8[0];
-    GX_FIFO = loc_8[1];
-    GX_FIFO = loc_8[2];
-    GX_FIFO = loc_14[0];
-    GX_FIFO = loc_14[1];
-    GX_FIFO = loc_14[2];
+    GX_FIFO_LITERAL_F32(loc_8[0]);
+    GX_FIFO_LITERAL_F32(loc_8[1]);
+    GX_FIFO_LITERAL_F32(loc_8[2]);
+    GX_FIFO_LITERAL_F32(loc_14[0]);
+    GX_FIFO_LITERAL_F32(loc_14[1]);
+    GX_FIFO_LITERAL_F32(loc_14[2]);
     if ((s32)v2 != 0) {
     fn_8003462C(0xb0, 0, 2);
     gx_pos3(loc_20[0], loc_20[1], loc_20[2]);
@@ -10130,9 +10129,7 @@ void fn_1_21CA0(Fn_1_21BE4 *self, void *arg) {
 
 /* 0.5f */
 
-/* fzgx-allow: A1 GX FIFO write port; retail materialises it as lis 0xcc01/stfs -0x8000 */
-
-#define STCOLI_GX_WRITE_F32(v) (*(volatile f32 *)(GX_FIFO_BASE + 0x0) = (v)) /* Hardware access must remain ordered. */
+#define STCOLI_GX_WRITE_F32(v) GX_FIFO_LITERAL_F32(v) /* Hardware access must remain ordered. */
 
 static inline void fn_1_21CFC_Position3f32(f32 x, f32 y, f32 z) {
     STCOLI_GX_WRITE_F32(x);
@@ -10178,7 +10175,6 @@ void fn_1_21CFC(void *entity, Vec3 *scale, f32 t) {
     STCOLI_GX_WRITE_F32(points[0].z);
     lbl_8006DB30();
 }
-#undef GX_FIFO
 #undef STCOLI_GX_WRITE_F32
 /* fzgx:end fn_1_21CFC */
 
@@ -10193,13 +10189,11 @@ void fn_1_21CFC(void *entity, Vec3 *scale, f32 t) {
 
 /* end game/main_rel/car_test_types.h */
 
-/* GX write-gather pipe: every store must reach the FIFO, hence volatile. */
-#define GX_WRITE_F32(v) (*(volatile f32 *)GX_FIFO_BASE = (v))
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    GX_WRITE_F32(x);
-    GX_WRITE_F32(y);
-    GX_WRITE_F32(z);
+    GX_FIFO_LITERAL_F32(x);
+    GX_FIFO_LITERAL_F32(y);
+    GX_FIFO_LITERAL_F32(z);
 }
 
 /* WARNING: compiler-diff device, not original code */
@@ -10244,9 +10238,9 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
         GXPosition3f32(p->x, p->y, p->z);
         p++;
     }
-    GX_WRITE_F32(pts[0].x);
-    GX_WRITE_F32(pts[0].y);
-    GX_WRITE_F32(pts[0].z);
+    GX_FIFO_LITERAL_F32(pts[0].x);
+    GX_FIFO_LITERAL_F32(pts[0].y);
+    GX_FIFO_LITERAL_F32(pts[0].z);
     lbl_8006DB30();
 
     if (entity->mode == 1) {
@@ -10278,19 +10272,18 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
         lbl_8006DCA4();
         fn_80072558();
         fn_8003462C(0xb0, 0, 2);
-        GX_WRITE_F32(pts[0].x);
-        GX_WRITE_F32(pts[0].y);
-        GX_WRITE_F32(pts[0].z);
-        GX_WRITE_F32(pts[1].x);
-        GX_WRITE_F32(pts[1].y);
-        GX_WRITE_F32(pts[1].z);
+        GX_FIFO_LITERAL_F32(pts[0].x);
+        GX_FIFO_LITERAL_F32(pts[0].y);
+        GX_FIFO_LITERAL_F32(pts[0].z);
+        GX_FIFO_LITERAL_F32(pts[1].x);
+        GX_FIFO_LITERAL_F32(pts[1].y);
+        GX_FIFO_LITERAL_F32(pts[1].z);
         lbl_8006DB30();
     }
 }
 #pragma opt_common_subs reset
 
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
-#undef GX_WRITE_F32
 /* fzgx:end fn_1_21F18 */
 
 /* fzgx:begin fn_1_2221C */
@@ -10308,12 +10301,10 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
 
 /* GX write-gather FIFO: the compiler is free to reorder these stores */
 
-#define GX_FIFO_F32 (*(f32 *)GX_FIFO_BASE)
-
 static inline void fn_1_2221C_pos3(f32 x, f32 y, f32 z) {
-    GX_FIFO_F32 = x;
-    GX_FIFO_F32 = y;
-    GX_FIFO_F32 = z;
+    GX_FIFO_PLAIN_F32(x);
+    GX_FIFO_PLAIN_F32(y);
+    GX_FIFO_PLAIN_F32(z);
 }
 
 /* WARNING: compiler-diff device, not original code */
@@ -10402,7 +10393,7 @@ void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t) {
     if (output_i < 18) {
     for (output_i = 0; output_i < 18; output_i += 6) {
         fn_1_2221C_pos3(p[0].x, p[0].y, p[0].z);
-#define WRITE_NEXT(k) { f32 vx; f32 vz; f32 vy; vz = p[k].z; vy = p[k].y; vx = p[k].x; GX_FIFO_F32 = vx; GX_FIFO_F32 = vy; GX_FIFO_F32 = vz; }
+#define WRITE_NEXT(k) { f32 vx; f32 vz; f32 vy; vz = p[k].z; vy = p[k].y; vx = p[k].x; GX_FIFO_PLAIN_F32(vx); GX_FIFO_PLAIN_F32(vy); GX_FIFO_PLAIN_F32(vz); }
         WRITE_NEXT(1);
         WRITE_NEXT(2);
         WRITE_NEXT(3);
@@ -10412,14 +10403,13 @@ void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t) {
         p += 6;
     }
     }
-    GX_FIFO_F32 = buf[0].x;
-    GX_FIFO_F32 = buf[0].y;
-    GX_FIFO_F32 = buf[0].z;
+    GX_FIFO_PLAIN_F32(buf[0].x);
+    GX_FIFO_PLAIN_F32(buf[0].y);
+    GX_FIFO_PLAIN_F32(buf[0].z);
     lbl_8006DB30();
 }
 #undef GAME_MAIN_REL_CAR_TEST_TYPES_H
 #undef LC_MTX
-#undef GX_FIFO_F32
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 /* fzgx:end fn_1_2221C */
