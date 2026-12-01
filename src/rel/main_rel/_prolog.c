@@ -491,9 +491,9 @@ void * fn_1_634(void) {
 
 /* fzgx:begin fn_1_668 */
 struct ArenaData {
-    u32 *arena_lo;
+    uptr *arena_lo;
     u32 arena_lo_size;
-    u32 *aligned_lo;
+    uptr *aligned_lo;
     u32 aligned_lo_size;
 };
 

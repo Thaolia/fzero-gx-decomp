@@ -1820,7 +1820,7 @@ void fn_1_44A74(Fn144A74Obj *object, Fn144A74Node *entry) {
 /* fzgx:begin fn_1_4502C */
 #include "rel/main_rel/load_state.h"
 extern void fn_1_46EB4(u32, u32);
-extern u32 lbl_1_bss_958[2];
+extern uptr lbl_1_bss_958[2];
 
 #ifdef __MWERKS__
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one

@@ -66,13 +66,13 @@ __declspec(section ".data") f32 lbl_1_data_4 __attribute__((aligned(4))) = 3.402
 #pragma explicit_zero_data reset
 
 
-extern u32 lbl_1_bss_958[2];
-extern u8 lbl_1_bss_C[];
+extern uptr lbl_1_bss_958[2];
+extern uptr lbl_1_bss_C[];
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_8 lbl_1_data_8 __attribute__((aligned(8))) = {
-    (u8 *)&lbl_1_bss_958,
+    (uptr *)&lbl_1_bss_958,
     0x0001E000U,
-    (u8 *)&lbl_1_bss_C,
+    (uptr *)&lbl_1_bss_C,
     0x00018000U
 };
 #pragma explicit_zero_data reset

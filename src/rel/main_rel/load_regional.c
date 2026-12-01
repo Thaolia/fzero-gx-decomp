@@ -117,7 +117,7 @@ extern void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, void *arg3)
 extern void OSReport(const char *msg, ...);
 extern u32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
-extern u32 lbl_1_bss_958[2];
+extern uptr lbl_1_bss_958[2];
 extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern void fn_80074788(u32 arg0);
 extern void fn_80074660(u32 arg0);

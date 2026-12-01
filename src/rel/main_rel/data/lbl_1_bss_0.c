@@ -3,7 +3,7 @@
 
 extern u8 lbl_1_bss_0[4];
 extern u8 lbl_1_bss_4[8];
-extern u8 lbl_1_bss_C[72];
+extern uptr lbl_1_bss_C[72 / sizeof(uptr)];
 extern u8 lbl_1_bss_54[4];
 
 
@@ -12,7 +12,7 @@ __declspec(section ".data") u8 lbl_1_bss_54[4] __attribute__((aligned(4)));
 
 
 /* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".data") u8 lbl_1_bss_C[72] __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_1_bss_C[72 / sizeof(uptr)] __attribute__((aligned(4)));
 
 
 /* Storage extent is known; element/field types are not recovered. */
