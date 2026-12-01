@@ -708,6 +708,7 @@ void fn_1_A59AC(void) {
 #include "rel/main_rel/sound.h"
 #include "dol/avfile.h"
 #include "fzgx_endian.h"
+#include "layout_check.h"
 
 extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
@@ -728,10 +729,17 @@ typedef struct Fn1A5AA0Section {
     u8 pad_0[0x20];
     u32 unk20;
     u8 pad_24[0x10];
+#ifdef __MWERKS__
     void (*unk34)(void);
+#else
+    /* The prolog offset of the disc REL header: 32 bits, so fixSize stays at 0x48 (M-052). */
+    u32 unk34;
+#endif
     u8 pad_38[0x10];
     u32 unk48;
 } Fn1A5AA0Section;
+CHECK_OFFSET_FIXED(Fn1A5AA0Section, unk20, 0x20);
+CHECK_OFFSET_FIXED(Fn1A5AA0Section, unk48, 0x48);
 
 typedef struct Fn1A5AA0Object {
     void *unk0;
