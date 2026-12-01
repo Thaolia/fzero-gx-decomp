@@ -25,6 +25,31 @@ M-040..M-051). This tool parses every source the port compiles twice with libcla
      PowerPC sizeof of the layout-variant type the destination points to / is cast to.
   D  (heuristic) native multi-byte loads from buffers the same function filled through a loader,
      decompressor or DVD read, without FZGX_BE* / __lwbrx / __lhbrx.
+  X  cross-object views (the port's M-050, M-056): an access through the address of a global
+     (`&g`, an array global, `&g[k]`, `&g.m`, casts, `+ C`, and locals assigned from those) whose
+     extent (offset + width; a member's offset + size; a memset/memcpy constant size; a record view
+     passed on whole) passes the object. The object's size is its C definition in the scanned files
+     (or `--index`) and its retail size from config/GFZE01/**/symbols.txt. `X-retail`: the PowerPC
+     extent passes the retail symbol, i.e. the code relies on the next retail objects being
+     adjacent (listed as "lands on"), which only MWCC's link guarantees. `X-def`: within retail,
+     past the C definition. `X-lp64`: only the AArch64 extent passes the C definition. `X-copy`: a
+     `<function>__[fzgx_obj_]<retail object>` defined as storage of its own instead of an alias, and
+     named by a function body
+     (`X-copy-const`, info: a const copy, same bytes, harmless).
+     Asm-label aliases resolve to their owner; FZGX_OWNER byte views (`*__fzgx_owner`) are skipped.
+  P  call/definition ABI mismatches (M-049, M-055): every direct call (function pointers skipped) is
+     compared with the function's definition (anywhere in the scanned files, or `--index`), using
+     the arguments' AArch64 classes as passed after the declaration in scope converted (or, when
+     unprototyped, promoted) them. `P-trunc` pointer or uptr-typed value into a parameter narrower
+     than 64 bits, `P-widen` 32-bit value into a pointer/uptr parameter, `P-float` float/double
+     or integer/floating register class (`P-int64`, info: a 32-bit integer into a non-address
+     64-bit parameter, zero-extended by AArch64), `P-struct` struct by value against anything else,
+     `P-count` fewer arguments while the definition reads a missing one (`P-count-info`: missing
+     ones unread, or extras; `P-unread`: a mismatch on a parameter never read), `P-ret` result
+     used while the definition returns void or another class (`P-struct-reg`, info: a struct of
+     <= 8 bytes against an integer in the same register). `mode`: `unproto` (unprototyped
+     declaration), `proto` (prototype that disagrees with the definition), `knr` (K&R definition
+     in scope), `cast` (call through a cast of the function).
 
 Allocator and loader lists (name -> size / buffer argument index) are ALLOCATORS, MEMFUNCS and
 LOADERS below; a callee whose name matches ALLOC_RE / LOADER_RE is also treated as one (its size
@@ -34,14 +59,17 @@ layout primers (`fzgx_*` functions) are skipped.
 Run from the decomp root with the system python3:
   python3 tools/portable/lp64_audit.py [--compile-game PATH] [--port PORT_ROOT] [--port-include DIR]
       [--only SUBSTRING] [--jobs N] [--file COPY.c[=REL/PATH.c]]... [--root DIR]
-      [--json OUT.json] [--md OUT.md]
+      [--index REPORT.json] [--raw OUT.pickle | --from-raw IN.pickle] [--json OUT.json] [--md OUT.md]
 `--compile-game` is the port's compile_game.json: its `ok` entries (`source` relative to src/) are
 the files scanned (default: every C file of config/GFZE01/units.json). `--port-include` is the
 port's generated include directory (default: `include/` next to compile_game.json). `--file`
 scans only the given files (e.g. an old revision extracted with `git show`), reported under
 REL/PATH when given. `--root` takes the headers from DIR/include instead of the tree's (an old
 revision's include/ extracted with `git archive REV include | tar -x -C DIR`), so that an old source
-is parsed against the headers it was written for.
+is parsed against the headers it was written for. `--index` takes the global and function
+definitions (`x_defs`, `p_defs`) of an earlier whole-tree report for the files not scanned now, so
+that X and P see the definitions of the rest of the tree when `--file` scans a few files.
+`--raw` saves the per-file results; `--from-raw` rebuilds the report from them without parsing.
 """
 import collections
 import ctypes
@@ -1149,6 +1177,744 @@ DIAG_P2I = re.compile(r"incompatible pointer to integer conversion|cast to small
 DIAG_I2P = re.compile(r"cast to '.*' from smaller integer type|incompatible integer to pointer conversion")
 
 
+# ---------------------------------------------------------------------------------------------
+# X: cross-object views (an address of a global reaching past that object)
+
+def sizes2(lay, t):
+    """(PowerPC, AArch64) size of an AArch64-parsed type; -1 when unknown or incomplete."""
+    return psize(lay, t), canon(t).get_size()
+
+
+def psize(lay, t):
+    t = canon(t)
+    k = t.kind
+    if k in (TK.POINTER, TK.BLOCKPOINTER, TK.LONG, TK.ULONG):
+        return 4
+    if k == TK.RECORD:
+        key = tkey(t)
+        return lay.ppc[key]["size"] if key in lay.ppc else -1
+    if k == TK.CONSTANTARRAY:
+        e = psize(lay, t.get_array_element_type())
+        return e * t.get_array_size() if e >= 0 else -1
+    return t.get_size()
+
+
+def up(n):
+    """The parent of n through parentheses, with the child it was reached from."""
+    p = n.p
+    while p is not None and p.k == K.PAREN_EXPR:
+        n, p = p, p.p
+    return n, p
+
+
+def is_array(t):
+    return canon(t).kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY)
+
+
+def is_sizeof(n):
+    return n is not None and n.k.name in ("CXX_UNARY_EXPR", "UNARY_EXPR")
+
+
+def asm_label(c):
+    for x in c.get_children():
+        if x.kind == K.ASM_LABEL_ATTR:
+            return x.spelling
+    return None
+
+
+class XScan:
+    """Addresses of globals in one function: `gref` resolves a pointer (or integer address)
+    expression to (global, PowerPC offset, AArch64 offset); `access` lists every read or write
+    through such an address with its extent on both targets."""
+
+    def __init__(self, f, lay):
+        self.f, self.lay = f, lay
+        self._memo, self._busy = {}, set()
+        self.decl = {}   # global -> (PowerPC, AArch64) size of the declaration in scope
+
+    def gvar(self, n):
+        n = strip(n)
+        if n is None or n.k != K.DECL_REF_EXPR:
+            return None
+        r = n.c.referenced
+        if r is None or r.kind != K.VAR_DECL or r.semantic_parent is None:
+            return None
+        if r.semantic_parent.kind != K.TRANSLATION_UNIT and r.storage_class != ci.StorageClass.EXTERN:
+            return None
+        if r.spelling.endswith("__fzgx_owner"):
+            return None     # FZGX_OWNER byte views of an owner: intentional
+        name = asm_label(r) or r.spelling
+        if name not in self.decl:
+            self.decl[name] = sizes2(self.lay, r.type)
+        return name
+
+    def scale(self, x):
+        t = canon(x.t)
+        if t.kind != TK.POINTER:
+            return (1, 1) if t.kind in INT_KINDS else (None, None)
+        e = canon(t.get_pointee())
+        if e.kind == TK.VOID:
+            return 1, 1
+        sp, sa = sizes2(self.lay, e)
+        return (sp, sa) if sp > 0 and sa > 0 else (None, None)
+
+    def field(self, n):
+        fd = n.c.referenced
+        if fd is None or fd.kind != K.FIELD_DECL:
+            return None
+        oa = fd.get_field_offsetof()
+        key = tkey(fd.semantic_parent.type) if fd.semantic_parent is not None else None
+        if oa is None or oa < 0 or key not in self.lay.ppc:
+            return None
+        for fp in self.lay.ppc[key]["fields"]:
+            if fp["name"] == fd.spelling:
+                return fp["off"] // 8, oa // 8
+        return None
+
+    def local(self, v, n):
+        rows = self.f.assigns.get(v)
+        if not rows:
+            return None
+        got = set()
+        for i in self.f.reaching(v, n.c.extent.start.offset):
+            key = (v, i)
+            if key in self._busy:
+                return None
+            if key not in self._memo:
+                self._busy.add(key)
+                self._memo[key] = self.gref(rows[i][1])
+                self._busy.discard(key)
+            got.add(self._memo[key])
+        return got.pop() if len(got) == 1 else None
+
+    def gref(self, n, depth=0):
+        n = strip(n)
+        if n is None or depth > 16:
+            return None
+        k = n.k
+        if k == K.CSTYLE_CAST_EXPR:
+            o = strip(operand(n))
+            if o is None:
+                return None
+            ot = canon(o.t)
+            if is_ptr(ot) or is_array(ot) or (ot.kind in INT_KINDS and int_bits(ot) >= 32):
+                return self.gref(o, depth + 1)
+            return None
+        if k == K.UNARY_OPERATOR:
+            u = uop(n)
+            if u == UO_ADDROF and n.ch:
+                return self.lval(n.ch[0], depth + 1)
+            if u == UO_DEREF and n.ch and is_array(n.t):
+                return self.gref(n.ch[0], depth + 1)
+            return None
+        if k == K.DECL_REF_EXPR:
+            if is_array(n.t):
+                g = self.gvar(n)
+                return (g, 0, 0) if g else None
+            v = var_of(n)
+            if v and v in self.f.locals:
+                return self.local(v, n)
+            return None
+        if k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) and is_array(n.t):
+            return self.lval(n, depth + 1)
+        b = bop(n)
+        if b in (BO.Add, BO.Sub) and len(n.ch) == 2:
+            pairs = [(n.ch[0], n.ch[1])] + ([(n.ch[1], n.ch[0])] if b == BO.Add else [])
+            for x, y in pairs:
+                c = const(y)
+                if c is None:
+                    continue
+                r = self.gref(x, depth + 1)
+                if r is None:
+                    return None
+                sp, sa = self.scale(x)
+                if sp is None:
+                    return None
+                s = 1 if b == BO.Add else -1
+                return r[0], r[1] + s * c * sp, r[2] + s * c * sa
+        return None
+
+    def lval(self, n, depth=0):
+        """Address of an lvalue expression."""
+        n = strip(n)
+        if n is None or depth > 16:
+            return None
+        k = n.k
+        if k == K.DECL_REF_EXPR:
+            g = self.gvar(n)
+            return (g, 0, 0) if g else None
+        if k == K.UNARY_OPERATOR and uop(n) == UO_DEREF and n.ch:
+            return self.gref(n.ch[0], depth + 1)
+        if k == K.MEMBER_REF_EXPR and n.ch:
+            fo = self.field(n)
+            if fo is None:
+                return None
+            base = n.ch[0]
+            r = self.gref(base, depth + 1) if is_ptr(base.t) else self.lval(base, depth + 1)
+            return (r[0], r[1] + fo[0], r[2] + fo[1]) if r else None
+        if k == K.ARRAY_SUBSCRIPT_EXPR and len(n.ch) == 2:
+            c = const(n.ch[1])
+            if c is None:
+                return None
+            r = self.gref(n.ch[0], depth + 1)
+            sp, sa = sizes2(self.lay, n.t)
+            if r is None or sp < 0 or sa < 0:
+                return None
+            return r[0], r[1] + c * sp, r[2] + c * sa
+        return None
+
+    def not_accessed(self, x):
+        """x is only an address computation or a sub-object of a larger access (never a load/store
+        of its own extent): operand of &, base of `.`/subscript, an array, sizeof."""
+        if is_array(x.t):
+            return True
+        n, p = up(x)
+        if p is None:
+            return False
+        if p.k == K.UNARY_OPERATOR and uop(p) == UO_ADDROF:
+            return True
+        if is_sizeof(p):
+            return True
+        if p.k == K.MEMBER_REF_EXPR and p.ch and p.ch[0] is n and not is_ptr(n.t):
+            return True
+        return False
+
+    def accesses(self, fn):
+        """(node, how, view, ref, (PowerPC width, AArch64 width)) for every access through an
+        address of a global."""
+        lay = self.lay
+        for x in walk(fn):
+            k = x.k
+            if k == K.UNARY_OPERATOR and uop(x) == UO_DEREF and x.ch:
+                if self.not_accessed(x):
+                    continue
+                r = self.gref(x.ch[0])
+                if r:
+                    yield x, "deref", strip(x.ch[0]).t.spelling, r, sizes2(lay, x.t)
+            elif k == K.ARRAY_SUBSCRIPT_EXPR:
+                if self.not_accessed(x):
+                    continue
+                r = self.lval(x)
+                if r:
+                    yield x, "subscript", x.ch[0].t.spelling if x.ch else "", r, sizes2(lay, x.t)
+            elif k == K.MEMBER_REF_EXPR and x.ch:
+                if self.not_accessed(x):
+                    continue
+                r = self.lval(x)
+                if r:
+                    yield x, "member", f"{x.ch[0].t.spelling} .{x.c.spelling}", r, sizes2(lay, x.t)
+            elif k == K.DECL_REF_EXPR:
+                if self.not_accessed(x):
+                    continue
+                n, p = up(x)
+                if p is not None and p.k == K.UNEXPOSED_EXPR and is_ptr(p.t) and not is_ptr(x.t):
+                    continue    # function designator / array decay
+                g = self.gvar(x)
+                if g:
+                    yield x, "whole", x.t.spelling, (g, 0, 0), sizes2(lay, x.t)
+            elif k == K.CSTYLE_CAST_EXPR and is_ptr(x.t):
+                to = canon(canon(x.t).get_pointee())
+                if to.kind != TK.RECORD:
+                    continue
+                p = x.p
+                while p is not None and p.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+                    p = p.p
+                if p is None or p.k in (K.UNARY_OPERATOR, K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR,
+                                        K.CSTYLE_CAST_EXPR, K.VAR_DECL) or bop(p) in (BO.Add, BO.Sub):
+                    continue
+                if bop(p) == BO.Assign and p.ch and var_of(p.ch[0]) in self.f.locals:
+                    continue
+                r = self.gref(x)
+                if r:
+                    yield x, "view passed on", x.t.spelling, r, sizes2(lay, to)
+            elif k == K.CALL_EXPR:
+                name = callee_name(x)
+                if name not in MEMFUNCS:
+                    continue
+                args = x.ch[1:]
+                i = MEMFUNCS[name]
+                c = const(args[i]) if i < len(args) else None
+                if not c or c <= 0:
+                    continue
+                for a in args[:2 if name in COPYFUNCS else 1]:
+                    r = self.gref(a)
+                    if r:
+                        yield x, f"{name} size", f"{c:#x} bytes", r, (c, c)
+
+
+XCOPY_RE = re.compile(r"__(?:\w*?fzgx_obj_)?((?:lbl|gap)_\w+|[A-Za-z]\w*)$")
+
+
+def scan_X(fs, pairs, a64_tu, ppc_tu, lay, path):
+    """Per-file X material: definitions of globals, `<function>__<retail object>` copies, and per
+    (function, global) the accesses that reach farthest on each target."""
+    ppc_sizes = {}
+    for c in ppc_tu.cursor.get_children():
+        if c.kind == K.VAR_DECL and c.location.file is not None and c.location.file.name == path:
+            ppc_sizes[c.spelling] = c.type.get_size()
+    used = set()     # globals a function body names (a copy later #defined to its owner is dead)
+    for fn, _ in pairs:
+        for x in walk(fn):
+            if x.k == K.DECL_REF_EXPR and x.c.referenced is not None and x.c.referenced.kind == K.VAR_DECL:
+                used.add(x.c.referenced.spelling)
+    defs, copies = {}, []
+    for c in a64_tu.cursor.get_children():
+        if c.kind != K.VAR_DECL or c.location.file is None or c.location.file.name != path:
+            continue
+        if asm_label(c) or not (c.is_definition() or c.storage_class != ci.StorageClass.EXTERN):
+            continue
+        sp, sa = ppc_sizes.get(c.spelling, -1), c.type.get_size()
+        defs[c.spelling] = {"file": fs.report_as, "line": c.location.line, "ppc": sp, "a64": sa,
+                            "static": c.storage_class == ci.StorageClass.STATIC, "type": c.type.spelling}
+        m = XCOPY_RE.search(c.spelling)
+        if m and "__" in c.spelling and not c.spelling.endswith("__fzgx_owner") and c.spelling in used:
+            t = c.type.spelling
+            const = (t.startswith("const ") and "*" not in t) or t.rstrip("[]0-9x ").endswith("* const")
+            copies.append({"name": c.spelling, "file": fs.report_as, "line": c.location.line,
+                           "code": fs.text(path, c.location.line),
+                           "suffix": m.group(1), "ppc": sp, "a64": sa, "const": const})
+    uses = {}
+    for fn, f in pairs:
+        xs = XScan(f, lay)
+        for x, how, view, (g, op, oa), (wp, wa) in xs.accesses(fn):
+            if wp < 0 or wa < 0:
+                continue
+            fname, shown, line = fs.where(x)
+            key = (shown, f.name, g)
+            u = uses.get(key)
+            ep, ea = op + wp, oa + wa
+            site = {"line": line, "code": fs.text(fname, line), "how": how, "view": view,
+                    "off_ppc": op, "off_a64": oa, "end_ppc": ep, "end_a64": ea}
+            if u is None:
+                u = uses[key] = {"file": shown, "function": f.name, "global": g, "sites": 0,
+                                 "decl": xs.decl.get(g, (-1, -1)), "min_off": op, "far_ppc": site, "far_a64": site}
+            u["sites"] += 1
+            u["min_off"] = min(u["min_off"], op)
+            if ep > u["far_ppc"]["end_ppc"]:
+                u["far_ppc"] = site
+            if ea > u["far_a64"]["end_a64"]:
+                u["far_a64"] = site
+    return defs, copies, list(uses.values())
+
+
+# ---------------------------------------------------------------------------------------------
+# P: call/definition ABI mismatches (AArch64 argument classes)
+
+def pcls(t, promote=False):
+    """AArch64 argument class: ptr, i4 (w register), i8, f4, f8, rec<size>, void."""
+    t = canon(t)
+    k = t.kind
+    if k in (TK.POINTER, TK.BLOCKPOINTER, TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY,
+             TK.FUNCTIONPROTO, TK.FUNCTIONNOPROTO):
+        return "ptr"
+    if k in INT_KINDS:
+        return "i8" if t.get_size() == 8 else "i4"
+    if k == TK.FLOAT:
+        return "f8" if promote else "f4"
+    if k == TK.DOUBLE:
+        return "f8"
+    if k == TK.LONGDOUBLE:
+        return "f16"
+    if k == TK.RECORD:
+        h = hfa(t)
+        if h:
+            return f"hfa{h[0]}x{h[1]}"
+        size = t.get_size()
+        return "rec4" if size <= 4 else "rec8" if size <= 8 else "rec16" if size <= 16 else "recmem"
+    if k == TK.VOID:
+        return "void"
+    return k.name.lower()
+
+
+def hfa(t, depth=0):
+    """AAPCS64 homogeneous floating-point aggregate: ("f4"|"f8", members) or None."""
+    kinds, n = set(), 0
+    for f in canon(t).get_fields():
+        ft = canon(f.type)
+        count = 1
+        while ft.kind == TK.CONSTANTARRAY:
+            count *= ft.get_array_size()
+            ft = canon(ft.get_array_element_type())
+        if ft.kind in (TK.FLOAT, TK.DOUBLE):
+            kinds.add("f4" if ft.kind == TK.FLOAT else "f8")
+            n += count
+        elif ft.kind == TK.RECORD and depth < 4:
+            sub = hfa(ft, depth + 1)
+            if not sub:
+                return None
+            kinds.add(sub[0])
+            n += sub[1] * count
+        else:
+            return None
+    return (kinds.pop(), n) if len(kinds) == 1 and 0 < n <= 4 else None
+
+
+def p_record(a, b, ret):
+    """Check id for two classes of which at least one is an aggregate, else None (compatible)."""
+    regs = {"rec4": "i4", "rec8": "i8"}
+    for x, y in ((a, b), (b, a)):
+        if x.startswith("hfa") and x.endswith("x1") and x[3:5] == y:
+            return None     # one-member HFA = the scalar
+        if x == "recmem" and y == "ptr" and not ret:
+            return None     # > 16 bytes: passed by reference either way
+    if a in regs and b in regs:
+        return None if regs[a] == regs[b] or not ret else "P-struct-reg"
+    if regs.get(a) == b or regs.get(b) == a or (a in regs and b in ("i4", "i8")) or (b in regs and a in ("i4", "i8")):
+        return "P-struct-reg"   # same register, the bits are reinterpreted (byte order of members)
+    return "P-struct"
+
+
+def fsig(c, node=None, shown=""):
+    """Signature of a function definition: parameter classes (K&R parameters promoted), the
+    parameters its body reads, return class."""
+    proto = canon(c.type).kind == TK.FUNCTIONPROTO
+    params = list(c.get_arguments())
+    knr = bool(params) and (not proto or knr_definition(c))
+    read, seen = set(), set()
+    if node is not None:
+        # a parameter whose first reference (in source order) is the target of `=` is not read
+        for x in walk(node):
+            if x.k == K.DECL_REF_EXPR and x.c.referenced is not None and x.c.referenced.kind == K.PARM_DECL:
+                key = (x.c.referenced.location.line, x.c.referenced.location.column)
+                if key in seen:
+                    continue
+                seen.add(key)
+                n, p = up(x)
+                if not (p is not None and bop(p) == BO.Assign and p.ch and p.ch[0] is n):
+                    read.add(key)
+    rt = canon(c.type).get_result()
+    return {"name": c.spelling, "file": shown, "line": c.location.line,
+            "params": [pcls(p.type, promote=knr) for p in params],
+            "ptypes": [p.type.spelling for p in params],
+            "reads": [(p.location.line, p.location.column) in read for p in params] if node is not None else None,
+            "variadic": proto and canon(c.type).is_function_variadic(), "knr": knr,
+            "ret": pcls(rt), "rtype": rt.spelling, "static": c.storage_class == ci.StorageClass.STATIC}
+
+
+def knr_definition(c):
+    """libclang types a K&R definition `f(a, b) T a; ... {` as prototyped: read its tokens."""
+    toks = []
+    for t in c.get_tokens():
+        if t.spelling == "{":
+            break
+        toks.append(t.spelling)
+    try:
+        i = toks.index("(", toks.index(c.spelling))
+        j = toks.index(")", i)
+    except ValueError:
+        return False
+    inner = toks[i + 1:j]
+    names = [t for t in inner if t != ","]
+    return j + 1 < len(toks) and bool(names) and all(re.fullmatch(r"[A-Za-z_]\w*", t) for t in names) \
+        and len(names) == len(list(c.get_arguments()))
+
+
+def value_used(x):
+    n, p = x, x.p
+    while p is not None and p.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+        n, p = p, p.p
+    if p is None:
+        return False
+    k = p.k
+    if k in (K.COMPOUND_STMT, K.LABEL_STMT, K.DEFAULT_STMT, K.FOR_STMT):
+        return False
+    if k == K.CSTYLE_CAST_EXPR and canon(p.t).kind == TK.VOID:
+        return False
+    if k == K.CASE_STMT:
+        return bool(p.ch) and p.ch[-1] is not n
+    if k in (K.IF_STMT, K.WHILE_STMT, K.SWITCH_STMT):
+        return bool(p.ch) and p.ch[0] is n
+    if k == K.DO_STMT:
+        return len(p.ch) > 1 and p.ch[1] is n
+    if bop(p) == BO.Comma:
+        return len(p.ch) > 1 and p.ch[1] is n and value_used(p)
+    return True
+
+
+def scan_P(fs, pairs, a64_tu, path):
+    """Per-file P material: this file's external function definitions, and every direct call with
+    the classes of its arguments as passed (after the declaration in scope converted them)."""
+    defs = {}
+    nodes = {}
+    for fn, _ in pairs:
+        nodes[(fn.c.location.line, fn.c.location.column, fn.c.spelling)] = fn
+    for c in a64_tu.cursor.get_children():
+        if c.kind != K.FUNCTION_DECL or not c.is_definition() or c.location.file is None:
+            continue
+        if c.location.file.name != path or c.storage_class == ci.StorageClass.STATIC:
+            continue
+        node = nodes.get((c.location.line, c.location.column, c.spelling))
+        defs[c.spelling] = fsig(c, node, fs.report_as)
+    calls = []
+    for fn, f in pairs:
+        for x in walk(fn):
+            if x.k != K.CALL_EXPR or not x.ch:
+                continue
+            s, via = strip(x.ch[0]), None
+            while s is not None and s.k == K.CSTYLE_CAST_EXPR:
+                via = via or s
+                s = strip(operand(s))
+            if s is None or s.k != K.DECL_REF_EXPR:
+                continue
+            r = s.c.referenced
+            if r is None or r.kind != K.FUNCTION_DECL or r.spelling.startswith("__builtin"):
+                continue
+            dt = canon(r.type)
+            if via is not None:
+                vt = canon(via.t)
+                if vt.kind != TK.POINTER:
+                    continue
+                dt = canon(vt.get_pointee())
+            proto = dt.kind == TK.FUNCTIONPROTO
+            mode = "cast" if via is not None else "proto" if proto else "unproto"
+            local = None
+            d = r.get_definition()
+            if d is not None and d.location.file is not None:
+                dfile = d.location.file.name
+                dshown = fs.report_as if dfile == path else (_clang.rel(dfile) or dfile)
+                local = fsig(d, nodes.get((d.location.line, d.location.column, d.spelling)), dshown)
+            args = []
+            for a in x.ch[1:]:
+                sa = strip_all(a)
+                ev = f.ptr_evidence(a) or (f"a `{f.uptr_typed(a)}` value" if f.uptr_typed(a) else "")
+                args.append({"cls": pcls(a.t), "type": (sa.t.spelling if sa is not None else a.t.spelling),
+                             "ptr": ev})
+            fname, shown, line = fs.where(x)
+            dl = r.location
+            dfn = dl.file.name if dl.file else ""
+            dshown = fs.report_as if dfn == path else (_clang.rel(dfn) or dfn)
+            calls.append({"callee": r.spelling, "mode": mode, "file": shown, "line": line, "function": f.name,
+                          "code": fs.text(fname, line), "args": args,
+                          "dparams": [pcls(t) for t in dt.argument_types()] if proto else None,
+                          "dvariadic": proto and dt.is_function_variadic(),
+                          "dret": pcls(dt.get_result()), "drtype": dt.get_result().spelling,
+                          "decl_at": f"{dshown}:{dl.line}" if dfn else "",
+                          "used": value_used(x), "local_def": local})
+    return defs, calls
+
+
+def p_arg(eff, d, ptr, dtype=""):
+    """Check id when a value of class eff reaches a parameter of class d, else None."""
+    if eff == d:
+        return None
+    if eff.startswith(("rec", "hfa")) or d.startswith(("rec", "hfa")):
+        return p_record(eff, d, False)
+    if d == "ptr":
+        return "P-widen" if eff == "i4" else None if eff == "i8" else \
+            "P-float" if eff.startswith("f") else "P-struct" if eff.startswith("rec") else None
+    if d == "i4":
+        if eff == "ptr" or (eff == "i8" and ptr):
+            return "P-trunc"
+        return None if eff == "i8" else "P-float" if eff.startswith("f") else \
+            "P-struct" if eff.startswith("rec") else None
+    if d == "i8":
+        if eff == "i4":
+            # a W-register write zero-extends: only an address carried in the 64-bit parameter is lost
+            return "P-widen" if ptr or dtype in POINTERISH_TYPEDEFS else "P-int64"
+        return None if eff == "ptr" else \
+            "P-float" if eff.startswith("f") else "P-struct" if eff.startswith("rec") else None
+    if d.startswith("f") or eff.startswith("f"):
+        return "P-float"
+    if d.startswith("rec") or eff.startswith("rec"):
+        return "P-struct"
+    return None
+
+
+def p_ret(decl, d):
+    if decl == d or decl == "void":
+        return None
+    if d == "void":
+        return "the definition returns nothing: x0 holds whatever the callee left there"
+    pair = {decl, d}
+    if pair == {"ptr", "i4"}:
+        return "a pointer read through a 32-bit return" if d == "ptr" else "a 32-bit return read as a pointer"
+    if decl.startswith(("rec", "hfa")) or d.startswith(("rec", "hfa")):
+        chk = p_record(decl, d, True)
+        if chk == "P-struct-reg":
+            return "INFO:a small struct and an integer share x0: only the member byte order differs"
+        return "struct return differs (x8 indirect result / x0-x1 / v0-v3)" if chk else None
+    if decl.startswith("f") != d.startswith("f"):
+        return "integer and floating returns use different registers (x0 / v0)"
+    if decl.startswith("f") and decl != d:
+        return "float/double return width differs (s0 / d0)"
+    return None
+
+
+def eval_P(calls, pdefs, report_module):
+    out = []
+    for c in calls:
+        d = c["local_def"]
+        if d is None:
+            cands = pdefs.get(c["callee"]) or []
+            if not cands:
+                continue
+            mod = report_module(c["file"])
+            d = next((x for x in cands if report_module(x["file"]) == mod), None) or \
+                next((x for x in cands if report_module(x["file"]) == "main(dol)"), None) or \
+                (cands[0] if len(cands) == 1 else None)
+            if d is None:
+                continue
+        if c["mode"] == "proto" and c["dparams"] == d["params"] and c["dret"] == d["ret"] and \
+                len(c["args"]) == len(d["params"]):
+            continue
+        where = f"{d['file']}:{d['line']}"
+        sig = f"`{d['rtype']} {d['name']}({', '.join(d['ptypes']) or ('...' if d['variadic'] else 'void')})`"
+        mode = "knr" if d["knr"] and c["decl_at"] == f"{d['file']}:{d['line']}" else c["mode"]
+        via = {"knr": "through its K&R definition (no prototype)",
+               "unproto": f"through the unprototyped declaration at {c['decl_at']}",
+               "proto": f"through a prototype at {c['decl_at']} that disagrees with the definition",
+               "cast": "through a cast of the function"}[mode]
+        base = {"check": None, "file": c["file"], "line": c["line"], "function": c["function"], "code": c["code"],
+                "mode": mode, "callee": c["callee"], "definition": where, "decl_at": c["decl_at"]}
+        fixed = len(d["params"])
+        for i, a in enumerate(c["args"][:fixed]):
+            chk = p_arg(a["cls"], d["params"][i], a["ptr"], d["ptypes"][i])
+            if chk and chk not in ("P-int64", "P-struct-reg") and d["reads"] is not None and not d["reads"][i]:
+                chk = "P-unread"
+            if chk:
+                why = (f"argument {i + 1} ({a['type']}, passed as {a['cls']}) reaches parameter {i + 1} "
+                       f"`{d['ptypes'][i]}` ({d['params'][i]}) of {sig} ({where}) {via}")
+                if a["ptr"]:
+                    why += f"; the value is pointer-derived ({a['ptr']})"
+                out.append(dict(base, check=chk, why=why, arg=i + 1))
+        n = len(c["args"])
+        if n < fixed:
+            missing = list(range(n, fixed))
+            reads = d["reads"]
+            read = [i + 1 for i in missing if reads is None or reads[i]]
+            chk = "P-count" if read else "P-count-info"
+            why = (f"{n} argument(s) for {fixed} parameter(s) of {sig} ({where}) {via}; "
+                   + (f"the definition reads parameter(s) {read}, which hold garbage"
+                      if read else "the missing parameters are never read"))
+            out.append(dict(base, check=chk, why=why))
+        elif n > fixed and not d["variadic"]:
+            out.append(dict(base, check="P-count-info",
+                            why=f"{n} argument(s) for {fixed} parameter(s) of {sig} ({where}) {via}; "
+                                "extra arguments ignored"))
+        if c["used"]:
+            why = p_ret(c["dret"], d["ret"])
+            if why:
+                info = why.startswith("INFO:")
+                why = why[5:] if info else why
+                out.append(dict(base, check="P-struct-reg" if info else "P-ret",
+                                why=f"the caller uses the result as `{c['drtype']}` ({c['dret']}); {sig} "
+                                    f"({where}) returns {d['ret']}: {why}; {via}"))
+    return out
+
+
+def read_symbols():
+    """Retail objects of every module: name -> [(module, section, address, size)], and per
+    (module, section) the sorted (address, size, name) list."""
+    by_name, by_sec = collections.defaultdict(list), collections.defaultdict(list)
+    rx = re.compile(r"^(\S+) = (\.[\w.]+):0x([0-9A-Fa-f]+);\s*//(.*)$")
+    base = ROOT / "config/GFZE01"
+    for p in [base / "symbols.txt"] + sorted(base.glob("*/symbols.txt")):
+        mod = "main(dol)" if p.parent == base else p.parent.name
+        for line in p.read_text(errors="replace").splitlines():
+            m = rx.match(line)
+            if not m or "type:function" in m.group(4):
+                continue
+            sm = re.search(r"size:0x([0-9A-Fa-f]+)", m.group(4))
+            size = int(sm.group(1), 16) if sm else 0
+            row = (mod, m.group(2), int(m.group(3), 16), size)
+            by_name[m.group(1)].append(row)
+            by_sec[(mod, m.group(2))].append((row[2], size, m.group(1)))
+    for v in by_sec.values():
+        v.sort()
+    return by_name, by_sec
+
+
+def eval_X(uses, copies, xdefs, report_module):
+    import bisect
+    by_name, by_sec = read_symbols()
+    out = []
+
+    def retail(g, file):
+        rows = by_name.get(g) or []
+        if len(rows) > 1:
+            mod = report_module(file)
+            rows = [r for r in rows if r[0] == mod] or rows
+        return rows[0] if rows else None
+
+    def defn(g, file):
+        cands = xdefs.get(g) or []
+        return next((d for d in cands if d["file"] == file), None) or \
+            next((d for d in cands if not d["static"]), None)
+
+    def lands_on(rs, g, lo, hi):
+        """Other retail objects inside [lo, hi) of g's address."""
+        if rs is None:
+            return []
+        mod, sec, addr, _ = rs
+        rows = by_sec[(mod, sec)]
+        i = bisect.bisect_left(rows, (addr + min(lo, 0),))
+        hit = []
+        while i < len(rows) and rows[i][0] < addr + hi:
+            if rows[i][2] != g:
+                hit.append(f"{rows[i][2]}(+{rows[i][0] - addr:#x})" if rows[i][0] >= addr
+                           else f"{rows[i][2]}(-{addr - rows[i][0]:#x})")
+            i += 1
+        return hit
+
+    for u in uses:
+        g = u["global"]
+        rs = retail(g, u["file"])
+        d = defn(g, u["file"])
+        rsize = rs[3] if rs and rs[3] else None
+        cp, ca = (d["ppc"], d["a64"]) if d else u["decl"]
+        cp = cp if cp is not None and cp > 0 else None
+        ca = ca if ca is not None and ca > 0 else None
+        fp, fa = u["far_ppc"], u["far_a64"]
+        ep, ea = fp["end_ppc"], fa["end_a64"]
+        covered = d is not None and cp is not None and u["min_off"] >= 0 and ep <= cp
+        if rsize is not None and (ep > rsize or u["min_off"] < 0) and not covered:
+            chk, site = "X-retail", fp
+        elif cp is not None and (ep > cp or u["min_off"] < 0):
+            chk, site = "X-def", fp
+        elif ca is not None and ea > ca:
+            chk, site = "X-lp64", fa
+        else:
+            continue
+        on = lands_on(rs, g, u["min_off"], ep) if chk != "X-lp64" else []
+        hx = lambda v: "?" if v is None else hex(v)  # noqa: E731
+        what = (f"C definition {hx(cp)}/{hx(ca)} bytes (PowerPC/AArch64, {d['file']}:{d['line']})" if d else
+                f"no C definition found, declared {hx(cp)}/{hx(ca)} bytes (PowerPC/AArch64)")
+        why = (f"`{g}`: {what}, "
+               f"retail {hex(rsize) if rsize else '?'} bytes; {site['how']} through `{site['view']}` at "
+               f"+{site['off_ppc']:#x}/+{site['off_a64']:#x} reaches {site['end_ppc']:#x}/{site['end_a64']:#x}")
+        if chk == "X-def":
+            why += "; the C definition is smaller than the object the code expects on PowerPC too"
+        if on:
+            why += f"; lands on {', '.join(on[:6])}" + (f" (+{len(on) - 6} more)" if len(on) > 6 else "")
+        if u["sites"] > 1:
+            why += f"; {u['sites']} accesses in this function"
+        out.append({"check": chk, "file": u["file"], "line": site["line"], "function": u["function"],
+                    "code": site["code"], "why": why, "global": g, "c_size_ppc": cp, "c_size_a64": ca,
+                    "decl_size": list(u["decl"]), "retail_size": rsize, "extent_ppc": ep, "extent_a64": ea,
+                    "view": site["view"], "offset": site["off_ppc"], "lands_on": on,
+                    "definition": f"{d['file']}:{d['line']}" if d else None})
+    for c in copies:
+        name, suffix = c["name"], c["suffix"]
+        cands = [suffix] + ([suffix[len("fzgx_obj_"):]] if suffix.startswith("fzgx_obj_") else [])
+        target = next((s for s in cands if s in by_name or (s in xdefs and not s.startswith("fzgx_"))), None)
+        if target is None:
+            continue
+        d = defn(target, c["file"])
+        rs = retail(target, c["file"])
+        own = next((x for x in xdefs.get(name) or [] if x["file"] == c["file"]), None)
+        t = own["type"] if own else ""
+        const = c.get("const") or (t.startswith("const ") and "*" not in t)
+        out.append({"check": "X-copy-const" if const else "X-copy", "file": c["file"], "line": c["line"],
+                    "function": "", "code": c["code"],
+                    "global": target,
+                    "why": f"`{name}` is a storage of its own for the retail object `{target}` "
+                           f"(retail {hex(rs[3]) if rs and rs[3] else '?'} bytes"
+                           + (f", also defined at {d['file']}:{d['line']}" if d else "") +
+                           "): writes through one name are not seen through the other outside MWCC",
+                    "definition": f"{d['file']}:{d['line']}" if d else None})
+    return out
+
+
 def per_file(job):
     path, report_as, a64_args, ppc_args, inc = job
     if "index" not in _worker:
@@ -1182,9 +1948,10 @@ def per_file(job):
                 variant_globals.append({"name": c.spelling, "file": report_as, "line": c.location.line,
                                         "type": c.type.spelling, "record": lay.name(k),
                                         "ppc_size": ps, "lp64_size": as_, "definition": c.is_definition()})
-    owner = {}
+    owner, pairs = {}, []
     for fn in funcs:
         f = Func(fn, lay)
+        pairs.append((fn, f))
         for x in walk(fn):
             if x.k == K.UNEXPOSED_EXPR and len(x.ch) == 1 and int_bits(x.t) == 32 and int_bits(x.ch[0].t) == 64:
                 ext = x.c.extent
@@ -1251,8 +2018,11 @@ def per_file(job):
             k = _clang.rel(key.split(":")[0]) or key.split(":")[0]
             types[f"{k}:{':'.join(key.split(':')[1:])}"] = {"name": lay.name(key), "ppc_size": ps,
                                                             "lp64_size": as_, "moved_fields": moved}
+    xdefs, xcopies, xuses = scan_X(fs, pairs, a64_tu, ppc_tu, lay, path)
+    pdefs, pcalls = scan_P(fs, pairs, a64_tu, path)
     return {"path": report_as, "errors": errors[:5], "findings": fs.findings, "types": types,
-            "globals": variant_globals}
+            "globals": variant_globals, "xdefs": xdefs, "xcopies": xcopies, "xuses": xuses,
+            "pdefs": pdefs, "pcalls": pcalls}
 
 
 _worker = {}
@@ -1304,6 +2074,10 @@ def main():
         add = ["-I", incdir] if incdir else []
         jobs.append((path, as_, ["--target=aarch64-none-elf"] + common + add,
                      ["--target=powerpc-none-eabi"] + common + add, str(root / "include")))
+    if opt("--from-raw"):
+        import pickle
+        report(pickle.loads(Path(opt("--from-raw")).read_bytes()))
+        return
     njobs = int(opt("--jobs", os.cpu_count() or 1))
     results = []
     if njobs <= 1:
@@ -1321,6 +2095,9 @@ def main():
         if pool is not None:
             pool.close()
             pool.join()
+    if opt("--raw"):
+        import pickle
+        Path(opt("--raw")).write_bytes(pickle.dumps(results))
     report(results)
 
 
@@ -1338,6 +2115,29 @@ def report(results):
     for r in results:
         types.update(r["types"])
         globs.extend(r["globals"])
+    # X and P join every file's definitions; `--index` adds those of an earlier whole-tree report
+    xdefs, pdefs = collections.defaultdict(list), collections.defaultdict(list)
+    scanned = {r["path"] for r in results}
+    if opt("--index"):
+        old = json.loads(Path(opt("--index")).read_text())
+        for src, dst in (("x_defs", xdefs), ("p_defs", pdefs)):
+            for name, rows in (old.get(src) or {}).items():
+                dst[name].extend(d for d in rows if d["file"] not in scanned)
+    for r in results:
+        for name, d in (r.get("xdefs") or {}).items():
+            xdefs[name].append(d)
+        for name, d in (r.get("pdefs") or {}).items():
+            pdefs[name].append(d)
+    xp = eval_X([u for r in results for u in r.get("xuses") or []],
+                [c for r in results for c in r.get("xcopies") or []], xdefs, module_of)
+    xp += eval_P([c for r in results for c in r.get("pcalls") or []], pdefs, module_of)
+    for row in xp:
+        k = (row["check"], row["file"], row["line"], row["why"])
+        if k in seen:
+            continue
+        seen.add(k)
+        row["module"] = module_of(row["file"])
+        findings.append(row)
     errs = {r["path"]: r.get("errors") or r.get("error") for r in results if r.get("errors") or r.get("error")}
 
     def bucket(row):
@@ -1352,11 +2152,15 @@ def report(results):
         per_mod[r["module"]][bucket(r)] += 1
         per_file_[r["file"]][bucket(r)] += 1
     rep = {"files": len(results), "counts": dict(counts), "per_module": {m: dict(c) for m, c in per_mod.items()},
-           "variant_types": types, "variant_globals": globs, "parse_errors": errs, "findings": findings}
+           "variant_types": types, "variant_globals": globs, "parse_errors": errs, "findings": findings,
+           "x_defs": xdefs, "p_defs": pdefs}
     if opt("--json"):
         Path(opt("--json")).write_text(json.dumps(rep, indent=1) + "\n")
+    xp_checks = ["X-retail", "X-def", "X-lp64", "X-copy", "P-trunc", "P-widen", "P-float", "P-struct", "P-count",
+                 "P-ret"]
     order = ["A", "A-view", "A-stride", "A-beyond", "C", "B:pointer", "B-widen", "B:uptr", "D", "A-same", "A-untyped",
-             "B:integer", "B:unresolved"]
+             "B:integer", "B:unresolved"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
+                                                          "P-unread"]
     main_checks = ["A", "A-view", "A-stride", "C", "B:pointer", "B-widen"]
     print(f"{len(results)} files, {len(types)} layout-variant types, {len(globs)} variant globals")
     for k in order:
@@ -1379,7 +2183,23 @@ def report(results):
                    "A-same": "raw offset into a variant object that lands on the same field (harmless)",
                    "A-untyped": "raw offset from an integer address of unknown type (JSON only)",
                    "B:integer": "64->32 truncation of a non-pointer value (JSON only)",
-                   "B:unresolved": "diagnostic not mapped to the AST (JSON only)"}
+                   "B:unresolved": "diagnostic not mapped to the AST (JSON only)",
+                   "X-retail": "address of a global reaching past its retail symbol (spans other retail objects: R2)",
+                   "X-def": "reaches past the C definition on PowerPC too (definition smaller than retail)",
+                   "X-lp64": "only the AArch64 extent passes the C definition (pointer/long members in the view)",
+                   "X-copy": "`<function>__<retail object>` defined as a storage of its own (not aliased)",
+                   "P-trunc": "pointer (or pointer-derived value) reaches a parameter narrower than 64 bits",
+                   "P-widen": "32-bit value reaches a pointer/64-bit parameter (upper half undefined)",
+                   "P-float": "float/double or integer/floating class differs between call and definition",
+                   "P-struct": "struct by value against pointer/scalar (or another struct size)",
+                   "P-count": "fewer arguments than parameters, and the definition reads a missing one",
+                   "P-ret": "result used with a class the definition does not return (void, int/pointer...)",
+                   "P-count-info": "argument count differs, missing parameters unread or extras (JSON only)",
+                   "P-int64": "32-bit integer into a 64-bit integer parameter (zero-extended: sizes; JSON only)",
+                   "P-struct-reg": "struct of <= 8 bytes against an integer in the same register "
+                                   "(member byte order; JSON only)",
+                   "P-unread": "argument class mismatch on a parameter the definition never reads (JSON only)",
+                   "X-copy-const": "const copy of a retail object (same bytes, read-only: harmless; JSON only)"}
         for k in order:
             if counts.get(k):
                 md.append(f"| {k} | {counts[k]} | {meaning[k]} |")
@@ -1413,6 +2233,27 @@ def report(results):
                 code = r["code"].replace("|", "\\|")
                 why = r["why"].replace("|", "\\|")
                 md.append(f"| {r['file']}:{r['line']} | {r['function']} | `{code}` | {why} |")
+        md += ["", "## X and P per module", "", "| module | " + " | ".join(xp_checks) + " |",
+               "|---|" + "---|" * len(xp_checks)]
+        for m, c in sorted(per_mod.items(), key=lambda kv: -sum(kv[1][k] for k in xp_checks)):
+            if sum(c[k] for k in xp_checks):
+                md.append(f"| {m} | " + " | ".join(str(c.get(k, 0)) for k in xp_checks) + " |")
+        md += ["", "## Top 20 files (X and P)", "", "| file | total | " + " | ".join(xp_checks) + " |",
+               "|---|---|" + "---|" * len(xp_checks)]
+        top = sorted(per_file_.items(), key=lambda kv: -sum(kv[1][k] for k in xp_checks))[:20]
+        for fl, c in top:
+            md.append(f"| {fl} | {sum(c[k] for k in xp_checks)} | "
+                      + " | ".join(str(c.get(k, 0)) for k in xp_checks) + " |")
+        for k in xp_checks:
+            rows = [r for r in findings if r["check"] == k]
+            if not rows:
+                continue
+            md += ["", f"## {k} ({len(rows)})", "", "| file:line | function | mode | code | why |",
+                   "|---|---|---|---|---|"]
+            for r in sorted(rows, key=lambda r: (r["file"], r["line"])):
+                code = r["code"].replace("|", "\\|")
+                why = r["why"].replace("|", "\\|")
+                md.append(f"| {r['file']}:{r['line']} | {r['function']} | {r.get('mode', '')} | `{code}` | {why} |")
         if errs:
             md += ["", "## Files with libclang errors", ""] + [f"- {p}: {e if isinstance(e, str) else e[0]}" for p, e in sorted(errs.items())]
         Path(opt("--md")).write_text("\n".join(md) + "\n")
