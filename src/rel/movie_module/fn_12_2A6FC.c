@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 
 
 /* --- rel/movie_module/fn_12_2A6FC.c --- */
@@ -22,9 +23,16 @@ typedef struct MovieSize {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 lbl_12_bss_96A0;
+#ifdef __MWERKS__
 u32 lbl_12_bss_96A0__fzgx_offset_4[16];
 MovieSize lbl_12_bss_96A0__fzgx_offset_44;
 MovieParams lbl_12_bss_96A0__fzgx_offset_4C;
+#else
+FZGX_OWNER(lbl_12_bss_96A0);
+#define lbl_12_bss_96A0__fzgx_offset_4 (*(u32 (*)[16])(lbl_12_bss_96A0__fzgx_owner + 0x4))
+#define lbl_12_bss_96A0__fzgx_offset_44 (*(MovieSize *)(lbl_12_bss_96A0__fzgx_owner + 0x44))
+#define lbl_12_bss_96A0__fzgx_offset_4C (*(MovieParams *)(lbl_12_bss_96A0__fzgx_owner + 0x4C))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

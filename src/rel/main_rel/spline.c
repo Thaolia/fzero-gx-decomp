@@ -1315,11 +1315,20 @@ typedef struct LightDesc_F75D8 {
 } LightDesc_F75D8;
 
 /* Per-player light overrides: a TU-local block of five 4-entry tables at lbl_1_bss_7F050. */
+#ifdef __MWERKS__
 static s32 fn_1_F75D8__fzgx_obj_lbl_1_bss_7F050[4];
 static LightColor_F75D8 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_10[4];
 static s32 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20[4];
 static LightColor_F75D8 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30[4];
 static s32 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_40[4];
+#else
+FZGX_OWNER(lbl_1_bss_7F050);
+#define fn_1_F75D8__fzgx_obj_lbl_1_bss_7F050 (*(s32 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x0))
+#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_10 (*(LightColor_F75D8 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x10))
+#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20 (*(s32 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x20))
+#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30 (*(LightColor_F75D8 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x30))
+#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_40 (*(s32 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x40))
+#endif
 
 extern s32 fn_1_5910(void);
 extern void fn_1_7BB80(LightObj_F75D8 *, s32);
@@ -1533,10 +1542,22 @@ typedef struct lbl_1_bss_84420_t {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 lbl_1_bss_7F0A0_t lbl_1_bss_7F0A0;
+#ifdef __MWERKS__
 lbl_1_bss_7F0C0_t fn_1_F7870__fzgx_obj_lbl_1_bss_7F0C0;
+#else
+FZGX_OWNER(lbl_1_bss_7F0C0);
+#define fn_1_F7870__fzgx_obj_lbl_1_bss_7F0C0 (*(lbl_1_bss_7F0C0_t *)(lbl_1_bss_7F0C0__fzgx_owner + 0x0))
+#endif
 lbl_1_bss_84420_t fn_1_F7870__fzgx_obj_lbl_1_bss_84420;
+#ifdef __MWERKS__
 u32 fn_1_F7870__fzgx_obj_lbl_1_bss_84428[10];
 u8 fn_1_F7870__fzgx_obj_lbl_1_bss_84450;
+#else
+FZGX_OWNER(lbl_1_bss_84428);
+#define fn_1_F7870__fzgx_obj_lbl_1_bss_84428 (*(u32 (*)[10])(lbl_1_bss_84428__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_84450);
+#define fn_1_F7870__fzgx_obj_lbl_1_bss_84450 (*(u8 *)(lbl_1_bss_84450__fzgx_owner + 0x0))
+#endif
 u8 fn_1_F7870__fzgx_pool_lbl_1_bss_7F0A0_gap_84451;
 u16 fn_1_F7870__fzgx_pool_lbl_1_bss_7F0A0_gap_84451_fill_84452;
 

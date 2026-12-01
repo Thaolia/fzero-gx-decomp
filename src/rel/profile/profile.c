@@ -20089,13 +20089,28 @@ static void fn_16_1038_fzgx_data_layout_lbl_16_data_0(void) {
 #define lbl_1_bss_8B614 (*(struct fn_16_1038_State *)&lbl_1_bss_8B614)
 
 /* The TU's own .bss objects (lbl_16_bss_0 is their section base in retail). */
+#ifdef __MWERKS__
 static u32 fn_16_1038__fn_16_1038_fzgx_obj_lbl_16_bss_0;
+#else
+FZGX_OWNER(lbl_16_bss_0);
+#define fn_16_1038__fn_16_1038_fzgx_obj_lbl_16_bss_0 (*(u32 *)(lbl_16_bss_0__fzgx_owner + 0x0))
+#endif
 static char *fn_16_1038__lbl_16_bss_0__fzgx_offset_4[41];
 static u8 fn_16_1038_fzgx_pool_fzgx_bss_A8[0xA8];
 static uptr fn_16_1038__lbl_16_bss_150__fzgx_offset_0;
+#ifdef __MWERKS__
 static struct fn_16_1038_Panel fn_16_1038__lbl_16_bss_154__fzgx_offset_0;
+#else
+FZGX_OWNER(lbl_16_bss_154);
+#define fn_16_1038__lbl_16_bss_154__fzgx_offset_0 (*(struct fn_16_1038_Panel *)(lbl_16_bss_154__fzgx_owner + 0x0))
+#endif
 static u8 fn_16_1038_fzgx_pool_fzgx_bss_200[0x1C];
+#ifdef __MWERKS__
 static s32 fn_16_1038__lbl_16_bss_21C__fzgx_offset_0;
+#else
+FZGX_OWNER(lbl_16_bss_21C);
+#define fn_16_1038__lbl_16_bss_21C__fzgx_offset_0 (*(s32 *)(lbl_16_bss_21C__fzgx_owner + 0x0))
+#endif
 
 /* Literal-pool primer: reproduces the TU pool's first-use order. */
 static const u32 fn_16_1038__fzgx_pool_table_4[1] = { 0 };

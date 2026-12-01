@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game/pad.h"
+#include "fzgx_interior.h"
 
 /* car_test.c: the machine test scene (main.rel, one translation unit) */
 
@@ -261,7 +262,12 @@ typedef struct lbl_1_bss_6D7F4_t {
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 lbl_1_bss_6D620_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620;
 extern u32 lbl_1_bss_6D758[6];
+#ifdef __MWERKS__
 lbl_1_bss_6D7F4_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4;
+#else
+FZGX_OWNER(lbl_1_bss_6D7F4);
+#define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4 (*(lbl_1_bss_6D7F4_t *)(lbl_1_bss_6D7F4__fzgx_owner + 0x0))
+#endif
 
 #pragma opt_propagation off
 void fn_1_7E8F4(void) {

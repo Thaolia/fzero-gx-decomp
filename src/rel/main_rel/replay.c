@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/replay.h"
+#include "fzgx_interior.h"
 
 extern u32 OSGetTick(void);
 
@@ -44,13 +45,28 @@ typedef struct lbl_1_bss_7F01C_t {
 } lbl_1_bss_7F01C_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u16 fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD0;
+#else
+FZGX_OWNER(lbl_1_bss_7EFD0);
+#define fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD0 (*(u16 *)(lbl_1_bss_7EFD0__fzgx_owner + 0x0))
+#endif
 u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD2;
+#ifdef __MWERKS__
 u8 fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4;
+#else
+FZGX_OWNER(lbl_1_bss_7EFD4);
+#define fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 (*(u8 *)(lbl_1_bss_7EFD4__fzgx_owner + 0x0))
+#endif
 u8 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
 u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
 State fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8;
+#ifdef __MWERKS__
 u16 fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C;
+#else
+FZGX_OWNER(lbl_1_bss_7F01C);
+#define fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C (*(u16 *)(lbl_1_bss_7F01C__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

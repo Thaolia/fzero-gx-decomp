@@ -7,6 +7,7 @@ typedef struct fn_12_27C58_SJ fn_12_27C58_SJ;
 typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
 #include "sofdec/sj.h"
 #include "rel/movie_module/data/lbl_12_rodata_A18.h"
+#include "fzgx_interior.h"
 
 typedef struct MovieArgs {
     u32 field_0000;
@@ -1083,9 +1084,16 @@ void fn_12_26D24(void *movie, int code) {
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base
  * (dtk's lbl_12_bss_96A0 covers the first four objects) */
 u32 lbl_12_bss_96A0;
+#ifdef __MWERKS__
 u32 fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[16];   /* 0x96A4 */
 u32 fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[2];    /* 0x96E4 */
 MovieInfo fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C; /* 0x96EC */
+#else
+FZGX_OWNER(lbl_12_bss_96A0);
+#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4 (*(u32 (*)[16])(lbl_12_bss_96A0__fzgx_owner + 0x4))
+#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44 (*(u32 (*)[2])(lbl_12_bss_96A0__fzgx_owner + 0x44))
+#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C (*(MovieInfo *)(lbl_12_bss_96A0__fzgx_owner + 0x4C))
+#endif
 u8 lbl_12_bss_9710[73760];
 
 #pragma section code_type ".fzgxpool"

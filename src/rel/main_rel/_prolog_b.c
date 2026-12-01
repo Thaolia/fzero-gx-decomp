@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/pad.h"
+#include "fzgx_interior.h"
 
 
 
@@ -318,7 +319,12 @@ u8 fn_1_1304__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 
 /* TU .bss: reset/recalibrate masks, SI types, held buttons */
 u32 fn_1_1304__lbl_1_bss_978;
+#ifdef __MWERKS__
 u32 fn_1_1304__lbl_1_bss_978__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_1_bss_978);
+#define fn_1_1304__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
+#endif
 u32 fn_1_1304__lbl_1_bss_980[4];
 u16 fn_1_1304__lbl_1_bss_990[4];
 #define PROLOG_B_BSS_1304
@@ -858,15 +864,36 @@ u8 fn_1_21E4__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 
 /* TU .bss */
 u32 fn_1_21E4__lbl_1_bss_978;
+#ifdef __MWERKS__
 u32 fn_1_21E4__lbl_1_bss_978__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_1_bss_978);
+#define fn_1_21E4__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
+#endif
 u32 fn_1_21E4__lbl_1_bss_980[4];
 u16 fn_1_21E4__lbl_1_bss_990[4];
+#ifdef __MWERKS__
 InputPad fn_1_21E4__lbl_1_bss_990__fzgx_offset_8[4];
+#else
+FZGX_OWNER(lbl_1_bss_990);
+#define fn_1_21E4__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
+#endif
 InputPad fn_1_21E4__lbl_1_bss_9C8[4];
+#ifdef __MWERKS__
 InputPortButtons fn_1_21E4__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_21E4__fzgx_obj_lbl_1_bss_A48[4];
 InputControl fn_1_21E4__fzgx_obj_lbl_1_bss_A88[4];
 InputConfig fn_1_21E4__fzgx_obj_lbl_1_bss_AA0[4][3];
+#else
+FZGX_OWNER(lbl_1_bss_9F8);
+#define fn_1_21E4__fzgx_obj_lbl_1_bss_9F8 (*(InputPortButtons (*)[4])(lbl_1_bss_9F8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A48);
+#define fn_1_21E4__fzgx_obj_lbl_1_bss_A48 (*(InputPortAxes (*)[4])(lbl_1_bss_A48__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A88);
+#define fn_1_21E4__fzgx_obj_lbl_1_bss_A88 (*(InputControl (*)[4])(lbl_1_bss_A88__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_AA0);
+#define fn_1_21E4__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
+#endif
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_21E4__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
@@ -1235,21 +1262,54 @@ u16 out1;
 } Fn1_2F04_Bits;
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fn_1_2F04__lbl_1_bss_978;
+#ifdef __MWERKS__
 u32 fn_1_2F04__lbl_1_bss_978__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_1_bss_978);
+#define fn_1_2F04__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
+#endif
 u32 fn_1_2F04__lbl_1_bss_980[4];
 u16 fn_1_2F04__lbl_1_bss_990[4];
+#ifdef __MWERKS__
 InputPad fn_1_2F04__lbl_1_bss_990__fzgx_offset_8[4];
+#else
+FZGX_OWNER(lbl_1_bss_990);
+#define fn_1_2F04__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
+#endif
 InputPad fn_1_2F04__lbl_1_bss_9C8[4];
+#ifdef __MWERKS__
 InputPortButtons fn_1_2F04__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_2F04__fzgx_obj_lbl_1_bss_A48[4];
 InputControl fn_1_2F04__fzgx_obj_lbl_1_bss_A88[4];
 InputConfig fn_1_2F04__fzgx_obj_lbl_1_bss_AA0[4][3];
+#else
+FZGX_OWNER(lbl_1_bss_9F8);
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_9F8 (*(InputPortButtons (*)[4])(lbl_1_bss_9F8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A48);
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_A48 (*(InputPortAxes (*)[4])(lbl_1_bss_A48__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A88);
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_A88 (*(InputControl (*)[4])(lbl_1_bss_A88__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_AA0);
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
+#endif
 InputAxisFloats fn_1_2F04__lbl_1_bss_BF0[4];
+#ifdef __MWERKS__
 InputControlFloats fn_1_2F04__fzgx_obj_lbl_1_bss_C70[4];
+#else
+FZGX_OWNER(lbl_1_bss_C70);
+#define fn_1_2F04__fzgx_obj_lbl_1_bss_C70 (*(InputControlFloats (*)[4])(lbl_1_bss_C70__fzgx_owner + 0x0))
+#endif
 u8 fn_1_2F04__lbl_1_bss_CC0[4];
+#ifdef __MWERKS__
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38[4][12];
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68[4][12];
+#else
+FZGX_OWNER(lbl_1_bss_CC0);
+#define fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4 (*(u8 (*)[4][13])(lbl_1_bss_CC0__fzgx_owner + 0x4))
+#define fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38 (*(u8 (*)[4][12])(lbl_1_bss_CC0__fzgx_owner + 0x38))
+#define fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68 (*(u8 (*)[4][12])(lbl_1_bss_CC0__fzgx_owner + 0x68))
+#endif
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_2F04__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
@@ -1438,22 +1498,57 @@ void fn_1_3238(void) {
 /* fzgx:begin fn_1_3308 */
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one section base */
 u32 fn_1_3308__lbl_1_bss_978;
+#ifdef __MWERKS__
 u32 fn_1_3308__lbl_1_bss_978__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_1_bss_978);
+#define fn_1_3308__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
+#endif
 u32 fn_1_3308__lbl_1_bss_980[4];
 u16 fn_1_3308__lbl_1_bss_990[4];
+#ifdef __MWERKS__
 InputPad fn_1_3308__lbl_1_bss_990__fzgx_offset_8[4];
+#else
+FZGX_OWNER(lbl_1_bss_990);
+#define fn_1_3308__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
+#endif
 InputPad fn_1_3308__lbl_1_bss_9C8[4];
+#ifdef __MWERKS__
 InputPortButtons fn_1_3308__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_3308__fzgx_obj_lbl_1_bss_A48[4];
 InputControl fn_1_3308__fzgx_obj_lbl_1_bss_A88[4];
 InputConfig fn_1_3308__fzgx_obj_lbl_1_bss_AA0[4][3];
+#else
+FZGX_OWNER(lbl_1_bss_9F8);
+#define fn_1_3308__fzgx_obj_lbl_1_bss_9F8 (*(InputPortButtons (*)[4])(lbl_1_bss_9F8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A48);
+#define fn_1_3308__fzgx_obj_lbl_1_bss_A48 (*(InputPortAxes (*)[4])(lbl_1_bss_A48__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A88);
+#define fn_1_3308__fzgx_obj_lbl_1_bss_A88 (*(InputControl (*)[4])(lbl_1_bss_A88__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_AA0);
+#define fn_1_3308__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
+#endif
 InputAxisFloats fn_1_3308__lbl_1_bss_BF0[4];
+#ifdef __MWERKS__
 InputControlFloats fn_1_3308__fzgx_obj_lbl_1_bss_C70[4];
+#else
+FZGX_OWNER(lbl_1_bss_C70);
+#define fn_1_3308__fzgx_obj_lbl_1_bss_C70 (*(InputControlFloats (*)[4])(lbl_1_bss_C70__fzgx_owner + 0x0))
+#endif
 u8 fn_1_3308__lbl_1_bss_CC0[4];
+#ifdef __MWERKS__
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38[4][12];
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68[4][12];
 InputPortButtons fn_1_3308__lbl_1_bss_D58__fzgx_offset_0;
+#else
+FZGX_OWNER(lbl_1_bss_CC0);
+#define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4 (*(u8 (*)[4][13])(lbl_1_bss_CC0__fzgx_owner + 0x4))
+#define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38 (*(u8 (*)[4][12])(lbl_1_bss_CC0__fzgx_owner + 0x38))
+#define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68 (*(u8 (*)[4][12])(lbl_1_bss_CC0__fzgx_owner + 0x68))
+FZGX_OWNER(lbl_1_bss_D58);
+#define fn_1_3308__lbl_1_bss_D58__fzgx_offset_0 (*(InputPortButtons *)(lbl_1_bss_D58__fzgx_owner + 0x0))
+#endif
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_3308__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
@@ -1679,18 +1774,45 @@ struct fn_1_3920_Out {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fn_1_3920__lbl_1_bss_978;
+#ifdef __MWERKS__
 u32 fn_1_3920__lbl_1_bss_978__fzgx_offset_4;
+#else
+FZGX_OWNER(lbl_1_bss_978);
+#define fn_1_3920__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
+#endif
 u32 fn_1_3920__lbl_1_bss_980[4];
 u16 fn_1_3920__lbl_1_bss_990[4];
+#ifdef __MWERKS__
 InputPad fn_1_3920__lbl_1_bss_990__fzgx_offset_8[4];
+#else
+FZGX_OWNER(lbl_1_bss_990);
+#define fn_1_3920__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
+#endif
 InputPad fn_1_3920__lbl_1_bss_9C8[4];
+#ifdef __MWERKS__
 InputPortButtons fn_1_3920__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_3920__fzgx_obj_lbl_1_bss_A48[4];
 InputControl fn_1_3920__fzgx_obj_lbl_1_bss_A88[4];
 InputConfig fn_1_3920__fzgx_obj_lbl_1_bss_AA0[4][3];
+#else
+FZGX_OWNER(lbl_1_bss_9F8);
+#define fn_1_3920__fzgx_obj_lbl_1_bss_9F8 (*(InputPortButtons (*)[4])(lbl_1_bss_9F8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A48);
+#define fn_1_3920__fzgx_obj_lbl_1_bss_A48 (*(InputPortAxes (*)[4])(lbl_1_bss_A48__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_A88);
+#define fn_1_3920__fzgx_obj_lbl_1_bss_A88 (*(InputControl (*)[4])(lbl_1_bss_A88__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_AA0);
+#define fn_1_3920__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
+#endif
 InputAxisFloats fn_1_3920__lbl_1_bss_BF0[4];
+#ifdef __MWERKS__
 InputControlFloats fn_1_3920__fzgx_obj_lbl_1_bss_C70[4];
+#else
+FZGX_OWNER(lbl_1_bss_C70);
+#define fn_1_3920__fzgx_obj_lbl_1_bss_C70 (*(InputControlFloats (*)[4])(lbl_1_bss_C70__fzgx_owner + 0x0))
+#endif
 u8 fn_1_3920__lbl_1_bss_CC0[4];
+#ifdef __MWERKS__
 u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38[4][12];
 u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68[4][12];
@@ -1698,6 +1820,17 @@ InputPortButtons fn_1_3920__lbl_1_bss_D58__fzgx_offset_0;
 u8 fn_1_3920__lbl_1_bss_D58__fzgx_offset_14;
 u8 fn_1_3920__lbl_1_bss_D58__fzgx_offset_15;
 u16 fn_1_3920__lbl_1_bss_D58__fzgx_offset_16;
+#else
+FZGX_OWNER(lbl_1_bss_CC0);
+#define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4 (*(u8 (*)[4][13])(lbl_1_bss_CC0__fzgx_owner + 0x4))
+#define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38 (*(u8 (*)[4][12])(lbl_1_bss_CC0__fzgx_owner + 0x38))
+#define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68 (*(u8 (*)[4][12])(lbl_1_bss_CC0__fzgx_owner + 0x68))
+FZGX_OWNER(lbl_1_bss_D58);
+#define fn_1_3920__lbl_1_bss_D58__fzgx_offset_0 (*(InputPortButtons *)(lbl_1_bss_D58__fzgx_owner + 0x0))
+#define fn_1_3920__lbl_1_bss_D58__fzgx_offset_14 (*(u8 *)(lbl_1_bss_D58__fzgx_owner + 0x14))
+#define fn_1_3920__lbl_1_bss_D58__fzgx_offset_15 (*(u8 *)(lbl_1_bss_D58__fzgx_owner + 0x15))
+#define fn_1_3920__lbl_1_bss_D58__fzgx_offset_16 (*(u16 *)(lbl_1_bss_D58__fzgx_owner + 0x16))
+#endif
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_3920__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978

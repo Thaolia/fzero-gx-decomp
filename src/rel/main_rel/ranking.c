@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
+#include "fzgx_interior.h"
 
 extern u32 lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
@@ -150,6 +151,7 @@ RankEntry *fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20;
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_4[15];
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_40;
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_44;
+#ifdef __MWERKS__
 RankEntry fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68[10];
 u8 fn_1_1554D0__lbl_1_bss_8EF68__fzgx_offset_230[0x248];
 u32 fn_1_1554D0__fzgx_obj_lbl_1_bss_8F3E0;
@@ -157,6 +159,18 @@ s32 fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_0;
 char fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_4[0x11];
 u8 fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_15;
 u16 fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_16;
+#else
+FZGX_OWNER(lbl_1_bss_8EF68);
+#define fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68 (*(RankEntry (*)[10])(lbl_1_bss_8EF68__fzgx_owner + 0x0))
+#define fn_1_1554D0__lbl_1_bss_8EF68__fzgx_offset_230 (*(u8 (*)[584])(lbl_1_bss_8EF68__fzgx_owner + 0x230))
+FZGX_OWNER(lbl_1_bss_8F3E0);
+#define fn_1_1554D0__fzgx_obj_lbl_1_bss_8F3E0 (*(u32 *)(lbl_1_bss_8F3E0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8F3E4);
+#define fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_0 (*(s32 *)(lbl_1_bss_8F3E4__fzgx_owner + 0x0))
+#define fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_4 (*(char (*)[17])(lbl_1_bss_8F3E4__fzgx_owner + 0x4))
+#define fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_15 (*(u8 *)(lbl_1_bss_8F3E4__fzgx_owner + 0x15))
+#define fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_16 (*(u16 *)(lbl_1_bss_8F3E4__fzgx_owner + 0x16))
+#endif
 u32 fn_1_1554D0__lbl_1_bss_8F3FC[9];
 u8 fn_1_1554D0__lbl_1_bss_8F420[8];
 

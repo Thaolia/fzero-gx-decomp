@@ -2,6 +2,7 @@
 #include "rel/customize/globals.h"
 #define lbl_3_bss_2C584 _h_lbl_3_bss_2C584
 #include "rel/customize/customize.h"
+#include "fzgx_interior.h"
 #undef lbl_3_bss_2C584
 typedef struct Sig_fn_1_152CB4_Fn152CB4Cell {
     s16 id;
@@ -330,6 +331,7 @@ typedef struct {
 } Bss8B3A0;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base. */
+#ifdef __MWERKS__
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_0[2];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_8;
 s32 fn_3_ACF4__fzgx_obj_lbl_3_bss_C[3];
@@ -341,14 +343,53 @@ u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_140[0x81C1];
 u16 fn_3_ACF4__fzgx_obj_lbl_3_bss_20844;
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_20848;
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_2084C;
+#else
+FZGX_OWNER(lbl_3_bss_0);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_0 (*(u32 (*)[2])(lbl_3_bss_0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_8);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_8 (*(u32 *)(lbl_3_bss_8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_C);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_C (*(s32 (*)[3])(lbl_3_bss_C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_18);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_18 (*(u16 (*)[4])(lbl_3_bss_18__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_20);
+#define fzgx_obj_lbl_3_bss_20 (*(fzgx_obj_lbl_3_bss_20_t *)(lbl_3_bss_20__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_F0);
+#define fzgx_obj_lbl_3_bss_F0 (*(fzgx_obj_lbl_3_bss_F0_t *)(lbl_3_bss_F0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_120);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_120 (*(s32 (*)[8])(lbl_3_bss_120__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_140);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_140 (*(u32 (*)[33217])(lbl_3_bss_140__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_20844);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20844 (*(u16 *)(lbl_3_bss_20844__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_20848);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20848 (*(u32 *)(lbl_3_bss_20848__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_2084C);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_2084C (*(u32 *)(lbl_3_bss_2084C__fzgx_owner + 0x0))
+#endif
 uptr fn_3_ACF4__fzgx_obj_lbl_3_bss_20850;
 fn_3_AE74_CustomizeEntry *fn_3_ACF4__fzgx_obj_lbl_3_bss_20854[3];
+#ifdef __MWERKS__
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_20860[0x440];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_21960[0xA20];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_241E0[0x64];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_24370[3];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_2437C[0xB];
 s32 fn_3_ACF4__fzgx_obj_lbl_3_bss_243A8[6];
+#else
+FZGX_OWNER(lbl_3_bss_20860);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20860 (*(u32 (*)[1088])(lbl_3_bss_20860__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_21960);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[2592])(lbl_3_bss_21960__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_241E0);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_241E0 (*(u32 (*)[100])(lbl_3_bss_241E0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_24370);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_24370 (*(u32 (*)[3])(lbl_3_bss_24370__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_2437C);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_2437C (*(u32 (*)[11])(lbl_3_bss_2437C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_243A8);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_243A8 (*(s32 (*)[6])(lbl_3_bss_243A8__fzgx_owner + 0x0))
+#endif
 
 /* .data: the objects this function touches plus the filler between them (message tables, strings). */
 static union { u32 w[42]; s16 v[0x54]; } fn_3_ACF4__fzgx_pool_init_fzgx_obj_lbl_3_data_0 = {{  /* fzgx-allow: A1 retail data bytes and bindings */

@@ -6,6 +6,7 @@
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "dolphin/os/OSTime.h"
+#include "fzgx_interior.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define ARCHIVE_C_PROLOGUE
@@ -476,15 +477,33 @@ typedef struct fn_1_12A4B0_ArchiveEntry {
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 s32 fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
 u32 fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A4;
+#else
+FZGX_OWNER(lbl_1_bss_897A0);
+#define fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 (*(s32 *)(lbl_1_bss_897A0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_897A4);
+#define fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A4 (*(u32 *)(lbl_1_bss_897A4__fzgx_owner + 0x0))
+#endif
 s32 lbl_1_bss_897A8;
+#ifdef __MWERKS__
 u8 fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC[1];
 u8 fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1;
 u16 fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_2;
 u32 fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_4[1732];
 u32 fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1B14[8];
 u32 fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B2E0[48];
+#else
+FZGX_OWNER(lbl_1_bss_897AC);
+#define fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC (*(u8 (*)[1])(lbl_1_bss_897AC__fzgx_owner + 0x0))
+#define fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1 (*(u8 *)(lbl_1_bss_897AC__fzgx_owner + 0x1))
+#define fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_2 (*(u16 *)(lbl_1_bss_897AC__fzgx_owner + 0x2))
+#define fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_4 (*(u32 (*)[1732])(lbl_1_bss_897AC__fzgx_owner + 0x4))
+#define fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1B14 (*(u32 (*)[8])(lbl_1_bss_897AC__fzgx_owner + 0x1B14))
+FZGX_OWNER(lbl_1_bss_8B2E0);
+#define fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
+#endif
 u32 fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B3A0[83];
 
 #pragma section code_type ".fzgxpool"
@@ -589,7 +608,12 @@ u32 handle;
 } fzgx_elem_lbl_1_bss_897AC;
 
 
+#ifdef __MWERKS__
 fzgx_elem_lbl_1_bss_897AC fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[0x40];
+#else
+FZGX_OWNER(lbl_1_bss_897AC);
+#define fn_1_12A734__fzgx_obj_lbl_1_bss_897AC (*(fzgx_elem_lbl_1_bss_897AC (*)[64])(lbl_1_bss_897AC__fzgx_owner + 0x0))
+#endif
 void fn_1_12A734(s32 idx) {
 if (fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].state == 1) {
 fn_1_46B4(*(u32 *)&lbl_801A6410, (void *)(uptr)fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].handle, (((char *)&lbl_1_data_40608)), 0x145);
@@ -610,14 +634,29 @@ typedef struct {
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 s32 fn_1_12A7C4__fzgx_obj_lbl_1_bss_897A0;
+#else
+FZGX_OWNER(lbl_1_bss_897A0);
+#define fn_1_12A7C4__fzgx_obj_lbl_1_bss_897A0 (*(s32 *)(lbl_1_bss_897A0__fzgx_owner + 0x0))
+#endif
 s32 fn_1_12A7C4__lbl_1_bss_897A4;
 s32 fn_1_12A7C4__lbl_1_bss_897A8;
+#ifdef __MWERKS__
 u8 fn_1_12A7C4__fzgx_obj_lbl_1_bss_897AC[1];
 u8 fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_1;
 u16 fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_2;
 u32 fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_4[1740];
 u32 fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B2E0[48];
+#else
+FZGX_OWNER(lbl_1_bss_897AC);
+#define fn_1_12A7C4__fzgx_obj_lbl_1_bss_897AC (*(u8 (*)[1])(lbl_1_bss_897AC__fzgx_owner + 0x0))
+#define fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_1 (*(u8 *)(lbl_1_bss_897AC__fzgx_owner + 0x1))
+#define fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_2 (*(u16 *)(lbl_1_bss_897AC__fzgx_owner + 0x2))
+#define fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_4 (*(u32 (*)[1740])(lbl_1_bss_897AC__fzgx_owner + 0x4))
+FZGX_OWNER(lbl_1_bss_8B2E0);
+#define fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
+#endif
 u32 fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B3A0[83];
 
 #pragma section code_type ".fzgxpool"
@@ -847,11 +886,23 @@ typedef struct fn_1_12AC28_bss_897AC {
 } fn_1_12AC28_bss_897AC;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 s32 fn_1_12AC28__fzgx_obj_lbl_1_bss_897A0;
+#else
+FZGX_OWNER(lbl_1_bss_897A0);
+#define fn_1_12AC28__fzgx_obj_lbl_1_bss_897A0 (*(s32 *)(lbl_1_bss_897A0__fzgx_owner + 0x0))
+#endif
 s32 fn_1_12AC28__lbl_1_bss_897A4;
 s32 fn_1_12AC28__lbl_1_bss_897A8;
+#ifdef __MWERKS__
 fn_1_12AC28_bss_897AC fn_1_12AC28__fzgx_obj_lbl_1_bss_897AC;
 u32 fn_1_12AC28__fzgx_obj_lbl_1_bss_8B2E0[48];
+#else
+FZGX_OWNER(lbl_1_bss_897AC);
+#define fn_1_12AC28__fzgx_obj_lbl_1_bss_897AC (*(fn_1_12AC28_bss_897AC *)(lbl_1_bss_897AC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8B2E0);
+#define fn_1_12AC28__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
+#endif
 u32 fn_1_12AC28__fzgx_obj_lbl_1_bss_8B3A0[83];
 
 #pragma section code_type ".fzgxpool"
@@ -922,11 +973,23 @@ struct fn_1_12ADC8_Obj_897AC {
 };
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A0;
 s32 fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A4;
 s32 fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A8;
 struct fn_1_12ADC8_Obj_897AC fn_1_12ADC8__fzgx_obj_lbl_1_bss_897AC[64];
 u8 fn_1_12ADC8__lbl_1_bss_897AC__fzgx_offset_1B00[0x34];
+#else
+FZGX_OWNER(lbl_1_bss_897A0);
+#define fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A0 (*(u32 *)(lbl_1_bss_897A0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_897A4);
+#define fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A4 (*(s32 *)(lbl_1_bss_897A4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_897A8);
+#define fn_1_12ADC8__fzgx_obj_lbl_1_bss_897A8 (*(s32 *)(lbl_1_bss_897A8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_897AC);
+#define fn_1_12ADC8__fzgx_obj_lbl_1_bss_897AC (*(struct fn_1_12ADC8_Obj_897AC (*)[64])(lbl_1_bss_897AC__fzgx_owner + 0x0))
+#define fn_1_12ADC8__lbl_1_bss_897AC__fzgx_offset_1B00 (*(u8 (*)[52])(lbl_1_bss_897AC__fzgx_owner + 0x1B00))
+#endif
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_12ADC8_fzgx_bss_prime(void) {
@@ -1241,7 +1304,12 @@ fn_1_12B664_bss_8B3A0 fn_1_12B664__fzgx_obj_lbl_1_bss_8B3A0;
 u8 fn_1_12B664__lbl_1_bss_8B4EC[128];
 u32 fn_1_12B664__fzgx_obj_lbl_1_bss_8B56C[24];
 u8 fn_1_12B664__lbl_1_bss_8B5CC[32];
+#ifdef __MWERKS__
 u32 fn_1_12B664__fzgx_obj_lbl_1_bss_8B5EC;
+#else
+FZGX_OWNER(lbl_1_bss_8B5EC);
+#define fn_1_12B664__fzgx_obj_lbl_1_bss_8B5EC (*(u32 *)(lbl_1_bss_8B5EC__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_12B664_fzgx_bss_layout(void) {
@@ -3244,14 +3312,35 @@ struct fn_1_12F358_entry {
 };
 
 
+#ifdef __MWERKS__
 u32 fn_1_12F028__fzgx_obj_lbl_1_bss_8B2E0[48];
+#else
+FZGX_OWNER(lbl_1_bss_8B2E0);
+#define fn_1_12F028__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
+#endif
 struct fn_1_12F358_state fzgx_obj_lbl_1_bss_8B3A0;
+#ifdef __MWERKS__
 u32 fn_1_12F028__fzgx_obj_lbl_1_bss_8B4EC[32];
+#else
+FZGX_OWNER(lbl_1_bss_8B4EC);
+#define fn_1_12F028__fzgx_obj_lbl_1_bss_8B4EC (*(u32 (*)[32])(lbl_1_bss_8B4EC__fzgx_owner + 0x0))
+#endif
 u32 fn_1_12F028__fzgx_obj_lbl_1_bss_8B56C[24];
+#ifdef __MWERKS__
 u32 fn_1_12F028__fzgx_obj_lbl_1_bss_8B5CC[8];
 u32 fn_1_12F028__fzgx_obj_lbl_1_bss_8B5EC;
 u8 fn_1_12F028__fzgx_obj_lbl_1_bss_8B5F0;
 u8 fn_1_12F028__fzgx_obj_lbl_1_bss_8B5F1;
+#else
+FZGX_OWNER(lbl_1_bss_8B5CC);
+#define fn_1_12F028__fzgx_obj_lbl_1_bss_8B5CC (*(u32 (*)[8])(lbl_1_bss_8B5CC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8B5EC);
+#define fn_1_12F028__fzgx_obj_lbl_1_bss_8B5EC (*(u32 *)(lbl_1_bss_8B5EC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8B5F0);
+#define fn_1_12F028__fzgx_obj_lbl_1_bss_8B5F0 (*(u8 *)(lbl_1_bss_8B5F0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8B5F1);
+#define fn_1_12F028__fzgx_obj_lbl_1_bss_8B5F1 (*(u8 *)(lbl_1_bss_8B5F1__fzgx_owner + 0x0))
+#endif
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void prime_native_selection_bss(void) {
     void *volatile sink; /* Native BSS object order for the measured shared section base. */

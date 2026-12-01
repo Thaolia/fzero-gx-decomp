@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 typedef struct SfdTransportInterface SfdTransportInterface;
 
 struct mwsfdlib____rodata_0 {
@@ -267,7 +268,13 @@ static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104[] = "E011081 
 
 static int fn_12_38AF0__lbl_12_bss_1B9D8;                       /* mwsfd_init_cnt */
 static int fn_12_38AF0__lbl_12_bss_1B9DC;                       /* mwsfd_init_flag */
+#ifdef __MWERKS__
 static unsigned char fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4[0xCC];
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_12_bss_1B9DC);
+#define fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4 (*(unsigned char (*)[204])(lbl_12_bss_1B9DC__fzgx_owner + 0x4))
+#endif
 static MwsLibraryWork fn_12_38AF0__lbl_12_bss_1BAAC;            /* mwsfd_libwork */
 static const char *fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8; /* cri_verstr_ptr */
 

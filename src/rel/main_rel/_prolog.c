@@ -5,6 +5,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
 #include "dolphin/hw_regs.h"
+#include "fzgx_interior.h"
 
 extern struct ArenaData lbl_1_data_8;
 extern u16 lbl_1_bss_990[28];
@@ -104,6 +105,7 @@ typedef struct CardSlot {
 
 
 
+#ifdef __MWERKS__
 u32 _prolog__fzgx_obj_lbl_1_bss_0;
 u32 _prolog__fzgx_obj_lbl_1_bss_4;
 u32 _prolog__lbl_1_bss_4__fzgx_offset_4;
@@ -116,6 +118,25 @@ u8 _prolog__fzgx_obj_lbl_1_bss_58[0x20];
 u32 _prolog__lbl_1_bss_58__fzgx_offset_20;
 u32 _prolog__lbl_1_bss_58__fzgx_offset_24;
 u32 _prolog__lbl_1_bss_58__fzgx_offset_28;
+#else
+FZGX_OWNER(lbl_1_bss_0);
+#define _prolog__fzgx_obj_lbl_1_bss_0 (*(u32 *)(lbl_1_bss_0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_4);
+#define _prolog__fzgx_obj_lbl_1_bss_4 (*(u32 *)(lbl_1_bss_4__fzgx_owner + 0x0))
+#define _prolog__lbl_1_bss_4__fzgx_offset_4 (*(u32 *)(lbl_1_bss_4__fzgx_owner + 0x4))
+FZGX_OWNER(lbl_1_bss_C);
+#define _prolog__fzgx_obj_lbl_1_bss_C (*(u32 *)(lbl_1_bss_C__fzgx_owner + 0x0))
+#define _prolog__lbl_1_bss_C__fzgx_offset_4 (*(CardSlot *)(lbl_1_bss_C__fzgx_owner + 0x4))
+#define _prolog__lbl_1_bss_C__fzgx_offset_24 (*(CardSlot *)(lbl_1_bss_C__fzgx_owner + 0x24))
+#define _prolog__lbl_1_bss_C__fzgx_offset_44 (*(u32 *)(lbl_1_bss_C__fzgx_owner + 0x44))
+FZGX_OWNER(lbl_1_bss_54);
+#define _prolog__fzgx_obj_lbl_1_bss_54 (*(u32 *)(lbl_1_bss_54__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_58);
+#define _prolog__fzgx_obj_lbl_1_bss_58 (*(u8 (*)[32])(lbl_1_bss_58__fzgx_owner + 0x0))
+#define _prolog__lbl_1_bss_58__fzgx_offset_20 (*(u32 *)(lbl_1_bss_58__fzgx_owner + 0x20))
+#define _prolog__lbl_1_bss_58__fzgx_offset_24 (*(u32 *)(lbl_1_bss_58__fzgx_owner + 0x24))
+#define _prolog__lbl_1_bss_58__fzgx_offset_28 (*(u32 *)(lbl_1_bss_58__fzgx_owner + 0x28))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
@@ -857,8 +878,15 @@ extern void fn_1_3CC4(void);
 extern u32 lbl_801A66C0;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 s16 fn_1_ECC__fzgx_obj_lbl_1_bss_960;
 s16 fn_1_ECC__fzgx_obj_lbl_1_bss_962;
+#else
+FZGX_OWNER(lbl_1_bss_960);
+#define fn_1_ECC__fzgx_obj_lbl_1_bss_960 (*(s16 *)(lbl_1_bss_960__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_962);
+#define fn_1_ECC__fzgx_obj_lbl_1_bss_962 (*(s16 *)(lbl_1_bss_962__fzgx_owner + 0x0))
+#endif
 u16 fn_1_ECC__lbl_1_bss_964;
 u16 fn_1_ECC__lbl_1_bss_966;
 s16 fn_1_ECC__lbl_1_bss_968;

@@ -47,12 +47,27 @@ extern void fn_1_A8E78(const char *);
 s16 fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 = -1;
 
 u8 *fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0;
+#ifdef __MWERKS__
 u8 fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4;
+#else
+FZGX_OWNER(lbl_1_bss_86EC4);
+#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4 (*(u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x0))
+#endif
 u8 fn_1_106EB0__fzgx_pad_86EC5;
 u8 fn_1_106EB0__fzgx_pad_86EC6;
+#ifdef __MWERKS__
 u8 fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7;
+#else
+FZGX_OWNER(lbl_1_bss_86EC4);
+#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7 (*(u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x3))
+#endif
 f32 fn_1_106EB0__fzgx_pad_86EC8;
+#ifdef __MWERKS__
 s16 fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC;
+#else
+FZGX_OWNER(lbl_1_bss_86ECC);
+#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC (*(s16 *)(lbl_1_bss_86ECC__fzgx_owner + 0x0))
+#endif
 u8 fn_1_106EB0__fzgx_pad_86ECE;
 
 #pragma section code_type ".fzgxpool"

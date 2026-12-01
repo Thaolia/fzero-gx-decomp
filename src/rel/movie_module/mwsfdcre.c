@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/mwsst.h"
+#include "fzgx_interior.h"
 
 typedef void *SfdCallbackObject;
 
@@ -1005,13 +1006,27 @@ static SfdAdxtParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_1
 static long fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 = 0x800;
 
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0;
+#ifdef __MWERKS__
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4;
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_8;
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_C;
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10;
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14;
+#else
+FZGX_OWNER(lbl_12_bss_1B9B0);
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x4))
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_8 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x8))
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_C (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0xC))
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x10))
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x14))
+#endif
 static long fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18;
+#ifdef __MWERKS__
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C;
+#else
+FZGX_OWNER(lbl_12_bss_1B9B0);
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x1C))
+#endif
 static unsigned char *fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
 
 static const u32 fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1B4[2] = {0x3FE00000, 0}; /* 0.5 */

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/title/globals.h"
 #include "rel/title/operation.h"
+#include "fzgx_interior.h"
 extern s16 lbl_1_bss_96A;
 extern u16 lbl_1_bss_9F8[];
 extern s32 lbl_801A66B4;
@@ -30,8 +31,14 @@ typedef struct { const char *msg[6]; } MsgTable;
 
 u8 fn_8_D034__lbl_8_bss_540;
 s32 fn_8_D034__lbl_8_bss_544;
+#ifdef __MWERKS__
 s32 fn_8_D034__lbl_8_bss_544__fzgx_offset_4;
 s32 fn_8_D034__lbl_8_bss_544__fzgx_offset_8;
+#else
+FZGX_OWNER(lbl_8_bss_544);
+#define fn_8_D034__lbl_8_bss_544__fzgx_offset_4 (*(s32 *)(lbl_8_bss_544__fzgx_owner + 0x4))
+#define fn_8_D034__lbl_8_bss_544__fzgx_offset_8 (*(s32 *)(lbl_8_bss_544__fzgx_owner + 0x8))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 v;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */

@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #define lbl_1_bss_7ACD8 _face_h_lbl_1_bss_7ACD8
 #include "rel/main_rel/face.h"
+#include "fzgx_interior.h"
 #undef lbl_1_bss_7ACD8
 typedef struct { Obj_1_bss_7ACD8_Target *entries; void **list4; void **list8; u8 countC; u8 countD; u8 padE[2]; s32 unk10; } FaceMgrGlobal;
 extern FaceMgrGlobal lbl_1_bss_7ACD8;
@@ -81,10 +82,22 @@ extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 uptr fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8;
 u32 lbl_1_bss_7ACDC;
 u32 lbl_1_bss_7ACE0;
+#ifdef __MWERKS__
 u8 fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4;
 u8 fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5;
+#else
+FZGX_OWNER(lbl_1_bss_7ACE0);
+#define fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 (*(u8 *)(lbl_1_bss_7ACE0__fzgx_owner + 0x4))
+FZGX_OWNER(lbl_1_bss_7ACE5);
+#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5 (*(u8 *)(lbl_1_bss_7ACE5__fzgx_owner + 0x0))
+#endif
 u16 fn_1_D1780__fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6;
+#ifdef __MWERKS__
 u32 fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8;
+#else
+FZGX_OWNER(lbl_1_bss_7ACE8);
+#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8 (*(u32 *)(lbl_1_bss_7ACE8__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

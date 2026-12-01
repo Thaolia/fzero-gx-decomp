@@ -17,6 +17,7 @@ extern void fn_8_E440(void);
 extern void fn_8_EFA4(void);
 extern void fn_1_49410(void);
 #include "font_color.h"
+#include "fzgx_interior.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
@@ -1753,8 +1754,15 @@ u8 fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_38[16] = "name_entry_main";
 u8 fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_48[24] = "name_entry_disp_main\000\000\000";
 u8 fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_60[16] = "name_entry_line";
 Obj *fn_8_F9E4__fzgx_obj_lbl_8_bss_550;
+#ifdef __MWERKS__
 u8 fn_8_F9E4__fzgx_obj_lbl_8_bss_554;
 u8 fn_8_F9E4__fzgx_obj_lbl_8_bss_555;
+#else
+FZGX_OWNER(lbl_8_bss_554);
+#define fn_8_F9E4__fzgx_obj_lbl_8_bss_554 (*(u8 *)(lbl_8_bss_554__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_555);
+#define fn_8_F9E4__fzgx_obj_lbl_8_bss_555 (*(u8 *)(lbl_8_bss_555__fzgx_owner + 0x0))
+#endif
 #pragma section code_type ".fzgxpool"
 static void name_entry_data_layout(void) {
     const void *volatile sink; /* fzgx-allow: S2 discarded measured section-layout primer */

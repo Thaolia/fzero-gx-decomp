@@ -2061,7 +2061,13 @@ static union { u32 w[1]; u8 v[4]; } fzgx_pool_init_lbl_1_data_3D268 = {{  /* fzg
 
 /* retail keeps the line table pointer and its count as two objects (dtk merges them into lbl_1_bss_7AC48) */
 EnemyLine *fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48;
+#ifdef __MWERKS__
 u16 fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C;
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_bss_7AC4C);
+#define fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C (*(u16 *)(lbl_1_bss_7AC4C__fzgx_owner + 0x0))
+#endif
 CpuPairs *lbl_1_bss_7AC50;
 s8 *lbl_1_bss_7AC54;
 f32 (*lbl_1_bss_7AC58)[3];
@@ -2728,14 +2734,34 @@ typedef struct {
 u8 fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC48[8];
 CpuPairs *fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50;
 void *fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC54[4];
+#ifdef __MWERKS__
 CpuLevel fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC64;
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_bss_7AC64);
+#define fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC64 (*(CpuLevel *)(lbl_1_bss_7AC64__fzgx_owner + 0x0))
+#endif
 u8 fn_1_C42F4__fzgx_pool_gap_7AC88[8];
+#ifdef __MWERKS__
 u8 fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC90;                    /* CPU system on */
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_bss_7AC90);
+#define fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC90 (*(u8 *)(lbl_1_bss_7AC90__fzgx_owner + 0x0))
+#endif
 u8 fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b1;      /* best human rank */
 u8 fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b2;      /* worst human rank */
 u8 fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b3;
+#ifdef __MWERKS__
 f32 fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_4;             /* best human's progress */
 f32 fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_8;             /* worst human's progress */
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_bss_7AC94);
+#define fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_4 (*(f32 *)(lbl_1_bss_7AC94__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_7AC98);
+#define fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_8 (*(f32 *)(lbl_1_bss_7AC98__fzgx_owner + 0x0))
+#endif
 
 char fn_1_C42F4__fzgx_obj_lbl_1_data_3D138[0xC] = "OVERTAKE";
 u8 fn_1_C42F4__fzgx_pool_gap_3D144[0xEC] = { 0 };    /* the other behaviour names and their table at 0x3D180 */

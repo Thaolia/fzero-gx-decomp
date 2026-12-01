@@ -645,17 +645,33 @@ static u8 *fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC;
 static u8 fn_3_FD30_fzgx_pool_fzgx_bss_gap_7EDD0[0x4];
 static u8 fn_3_FD30_fzgx_pool_lbl_3_bss_7EDD4;
 static u8 fn_3_FD30_fzgx_pool_lbl_3_bss_7EDD5;
+#ifdef __MWERKS__
 static u8 fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC__fzgx_offset_A;
+#else
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC__fzgx_offset_A (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0xA))
+#endif
 static fn_3_FD30_EditorSave fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8;
 static u8 fn_3_FD30_fzgx_pool_fzgx_bss_gap_7EE40[0x8200];
 static PasteSlot fn_3_FD30__fn_3_FD30_lbl_3_bss_87040;
 static u8 fn_3_FD30__fn_3_FD30_lbl_3_bss_8F200[0x10440];
 static fn_3_FD30_EditorView fn_3_FD30__fn_3_FD30_lbl_3_bss_9F640;
 static u8 fn_3_FD30_fzgx_pool_fzgx_bss_gap_9F664[0x4];
+#ifdef __MWERKS__
 static f32 fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_3;
 static fn_3_FD30_EditorView fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_7;
+#else
+FZGX_OWNER(lbl_3_bss_9F664);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_3 (*(f32 *)(lbl_3_bss_9F664__fzgx_owner + 0x4))
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_7 (*(fn_3_FD30_EditorView *)(lbl_3_bss_9F664__fzgx_owner + 0x8))
+#endif
 static fn_3_FD30_EditorLight fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690;
+#ifdef __MWERKS__
 static u8 fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690__fzgx_offset_24;
+#else
+FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690__fzgx_offset_24 (*(u8 *)(lbl_3_bss_9F690__fzgx_owner + 0x24))
+#endif
 
 
 #ifdef __MWERKS__
@@ -858,7 +874,12 @@ fn_3_10260_Slot *fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDC0;
 u8 fn_3_10260_fzgx_pool_gap_7EDC4[0x8];
 fn_3_10260_Car *fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDCC;
 u8 fn_3_10260_fzgx_pool_gap_7EDD0[0x8];
+#ifdef __MWERKS__
 fn_3_10260_State fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDD8;
+#else
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDD8 (*(fn_3_10260_State *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
@@ -1202,16 +1223,41 @@ typedef struct {
 
 /* The TU's .bss from lbl_3_bss_7EDC0 to lbl_3_bss_9F6BC: retail addresses these off one base. */
 fn_3_10CB8_Slots fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDC0;
+#ifdef __MWERKS__
 u8 fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDCC[0xC];
 fn_3_10CB8_State fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDD8;
+#else
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDCC (*(u8 (*)[12])(lbl_3_bss_7EDCC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDD8 (*(fn_3_10CB8_State *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
+#endif
 u8 fn_3_10CB8_fzgx_pad_7EE40[0x20800];
+#ifdef __MWERKS__
 fn_3_10CB8_Cam fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_9F640;
+#else
+FZGX_OWNER(lbl_3_bss_9F640);
+#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_9F640 (*(fn_3_10CB8_Cam *)(lbl_3_bss_9F640__fzgx_owner + 0x0))
+#endif
 u8 fn_3_10CB8_fzgx_pad_9F664[0x8];
+#ifdef __MWERKS__
 fn_3_10CB8_Cam fn_3_10CB8_fzgx_obj_lbl_3_bss_9F66C;
 fn_3_10CB8_Cam fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_9F690;
+#else
+FZGX_OWNER(lbl_3_bss_9F664);
+#define fn_3_10CB8_fzgx_obj_lbl_3_bss_9F66C (*(fn_3_10CB8_Cam *)(lbl_3_bss_9F664__fzgx_owner + 0x8))
+FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_9F690 (*(fn_3_10CB8_Cam *)(lbl_3_bss_9F690__fzgx_owner + 0x0))
+#endif
 u8 fn_3_10CB8_fzgx_pad_9F6B4[0x4];
+#ifdef __MWERKS__
 f32 fn_3_10CB8_fzgx_obj_lbl_3_bss_9F6B8;
 PastePos fn_3_10CB8_fzgx_obj_lbl_3_bss_9F6BC;
+#else
+FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_10CB8_fzgx_obj_lbl_3_bss_9F6B8 (*(f32 *)(lbl_3_bss_9F690__fzgx_owner + 0x28))
+#define fn_3_10CB8_fzgx_obj_lbl_3_bss_9F6BC (*(PastePos *)(lbl_3_bss_9F690__fzgx_owner + 0x2C))
+#endif
 
 /* Retail lbl_3_rodata_288 pool, in order: words this function does not read are tables. */
 static const union { u32 w[13]; const u32 v[13]; } fn_3_10CB8_fzgx_pool_init_fzgx_pool_table_0 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
@@ -1476,15 +1522,30 @@ typedef struct {
 } fn_3_113AC_Save;
 
 static fn_3_113AC_Slots fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDC0;
+#ifdef __MWERKS__
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_0[0x8];
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_8;
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_9;
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_A;
+#else
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_0 (*(u8 (*)[8])(lbl_3_bss_7EDCC__fzgx_owner + 0x0))
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_8 (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x8))
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_9 (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x9))
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_A (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0xA))
+#endif
 static fn_3_113AC_Save fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8;
 static u8 fn_3_113AC_fzgx_pool_fzgx_bss_gap_7EE40[0x208F4 - 0x80];
+#ifdef __MWERKS__
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_24;
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_28[0xC];
 static u32 fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_34;
+#else
+FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_24 (*(u8 *)(lbl_3_bss_9F690__fzgx_owner + 0x24))
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_28 (*(u8 (*)[12])(lbl_3_bss_9F690__fzgx_owner + 0x28))
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_34 (*(u32 *)(lbl_3_bss_9F690__fzgx_owner + 0x34))
+#endif
 
 static u32 fn_3_113AC_fzgx_pool_data_lbl_3_data_1A40[29] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFF0000, 0x53617669, 0x6E672063, 0x75727265, 0x6E742063, 0x68616E67, 0x65732E0A, 0x20497320,
@@ -2172,7 +2233,12 @@ static void *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8;          /* 
 static fn_3_11FF0_Model *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0;            /* lbl_3_bss_7EDCC */
 static void *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_4;
 static u16 fn_3_11FF0_fzgx_pool_s_unk_7EDD4;
+#ifdef __MWERKS__
 static u8 fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_A;
+#else
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_A (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0xA))
+#endif
 static fn_3_11FF0_EditorState fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDD8;
 fn_3_11FF0_Entry fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EE40;
 static fn_3_11FF0_Slots fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000;
@@ -2674,11 +2740,22 @@ static void *fn_3_12910__fzgx_obj_lbl_3_bss_7EDC0;
 static u32 fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_4;
 static u32 fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_8;
 static Car *fn_3_12910__fzgx_obj_lbl_3_bss_7EDCC;
+#ifdef __MWERKS__
 static u32 fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_4;
 static u32 fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_8;
 static Sound fn_3_12910__fzgx_obj_lbl_3_bss_7EDD8;
 static u8 fn_3_12910__fzgx_obj_lbl_3_bss_7EE40[0x81C0];
+#else
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_4 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x4))
+#define fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x8))
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_12910__fzgx_obj_lbl_3_bss_7EDD8 (*(Sound *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_7EE40);
+#define fn_3_12910__fzgx_obj_lbl_3_bss_7EE40 (*(u8 (*)[33216])(lbl_3_bss_7EE40__fzgx_owner + 0x0))
+#endif
 static Pool fn_3_12910__fzgx_obj_lbl_3_bss_87000;
+#ifdef __MWERKS__
 static u8 fn_3_12910__fzgx_obj_lbl_3_bss_87040[0x81C0];
 static u8 fn_3_12910__fzgx_obj_lbl_3_bss_8F200[0x10440];
 static fn_3_12B14_Cam fn_3_12910__fzgx_obj_lbl_3_bss_9F640;
@@ -2691,6 +2768,25 @@ static fn_3_12B14_Cam fn_3_12910__fzgx_obj_lbl_3_bss_9F690;
 static u8 fn_3_12910__lbl_3_bss_9F690__fzgx_offset_24[0x14];
 static Vec3u fn_3_12910__lbl_3_bss_9F690__fzgx_offset_38;
 static Vec3u fn_3_12910__lbl_3_bss_9F690__fzgx_offset_44;
+#else
+FZGX_OWNER(lbl_3_bss_87040);
+#define fn_3_12910__fzgx_obj_lbl_3_bss_87040 (*(u8 (*)[33216])(lbl_3_bss_87040__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_8F200);
+#define fn_3_12910__fzgx_obj_lbl_3_bss_8F200 (*(u8 (*)[66624])(lbl_3_bss_8F200__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_9F640);
+#define fn_3_12910__fzgx_obj_lbl_3_bss_9F640 (*(fn_3_12B14_Cam *)(lbl_3_bss_9F640__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_9F664);
+#define fn_3_12910__lbl_3_bss_9F664__fzgx_offset_0 (*(u8 (*)[1])(lbl_3_bss_9F664__fzgx_owner + 0x0))
+#define fn_3_12910__lbl_3_bss_9F665__fzgx_offset_0 (*(u8 *)(lbl_3_bss_9F664__fzgx_owner + 0x1))
+#define fn_3_12910__lbl_3_bss_9F665__fzgx_offset_1 (*(u8 *)(lbl_3_bss_9F664__fzgx_owner + 0x2))
+#define fn_3_12910__lbl_3_bss_9F665__fzgx_offset_2 (*(u8 *)(lbl_3_bss_9F664__fzgx_owner + 0x3))
+#define fn_3_12910__lbl_3_bss_9F665__fzgx_offset_3 (*(u8 (*)[40])(lbl_3_bss_9F664__fzgx_owner + 0x4))
+FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_12910__fzgx_obj_lbl_3_bss_9F690 (*(fn_3_12B14_Cam *)(lbl_3_bss_9F690__fzgx_owner + 0x0))
+#define fn_3_12910__lbl_3_bss_9F690__fzgx_offset_24 (*(u8 (*)[20])(lbl_3_bss_9F690__fzgx_owner + 0x24))
+#define fn_3_12910__lbl_3_bss_9F690__fzgx_offset_38 (*(Vec3u *)(lbl_3_bss_9F690__fzgx_owner + 0x38))
+#define fn_3_12910__lbl_3_bss_9F690__fzgx_offset_44 (*(Vec3u *)(lbl_3_bss_9F690__fzgx_owner + 0x44))
+#endif
 
 
 

@@ -432,6 +432,7 @@ extern void fn_1_495B0(u32 value);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern f32 fn_1_4B068(const char *text);
 #include "font_color.h"
+#include "fzgx_interior.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -767,11 +768,20 @@ struct {
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base */
+#ifdef __MWERKS__
 u8 fn_1_DF74_fzgx_obj_lbl_1_bss_1148[8];
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8;
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C;
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_10;
+#else
+FZGX_OWNER(lbl_1_bss_1148);
+#define fn_1_DF74_fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[8])(lbl_1_bss_1148__fzgx_owner + 0x0))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x8))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0xC))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x10))
+#endif
 u8 fn_1_DF74_fzgx_pool_gap_115C[4];
+#ifdef __MWERKS__
 Fn1DF74Vec fn_1_DF74_fzgx_obj_lbl_1_bss_1160;
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C;
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10;
@@ -779,8 +789,23 @@ s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_14;
 s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16;
 char fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[44][0x22];
 s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
+#else
+FZGX_OWNER(lbl_1_bss_1160);
+#define fn_1_DF74_fzgx_obj_lbl_1_bss_1160 (*(Fn1DF74Vec *)(lbl_1_bss_1160__fzgx_owner + 0x0))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0xC))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0x10))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_14 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x14))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x16))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18 (*(char (*)[44][34])(lbl_1_bss_1160__fzgx_owner + 0x18))
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x5F0))
+#endif
 s16 fn_1_DF74_fzgx_pool_gap_1752;
+#ifdef __MWERKS__
 s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[44];
+#else
+FZGX_OWNER(lbl_1_bss_1160);
+#define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4 (*(s16 (*)[44])(lbl_1_bss_1160__fzgx_owner + 0x5F4))
+#endif
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_DF74_fzgx_bss_prime(void) {
@@ -1174,17 +1199,38 @@ u8 fn_1_E688_fzgx_pool_gap_43C4[0x220] = {1};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base */
+#ifdef __MWERKS__
 u8 fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1148[0xC];
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_C;
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10;
+#else
+FZGX_OWNER(lbl_1_bss_1148);
+#define fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[12])(lbl_1_bss_1148__fzgx_owner + 0x0))
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_C (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0xC))
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x10))
+#endif
 u8 fn_1_E688_fzgx_pool_gap_115C[4];
+#ifdef __MWERKS__
 u8 fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1160[0xC];
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_C;
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_10;
+#else
+FZGX_OWNER(lbl_1_bss_1160);
+#define fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1160 (*(u8 (*)[12])(lbl_1_bss_1160__fzgx_owner + 0x0))
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_C (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0xC))
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0x10))
+#endif
 s16 fn_1_E688_fzgx_pool_gap_1174;
+#ifdef __MWERKS__
 s16 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_16;
 char fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_18[44][0x22];
 s16 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0;
+#else
+FZGX_OWNER(lbl_1_bss_1160);
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_16 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x16))
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_18 (*(char (*)[44][34])(lbl_1_bss_1160__fzgx_owner + 0x18))
+#define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x5F0))
+#endif
 
 /* the literals earlier functions of the TU put in the .rodata pool (0x4E0..0x507), so this function's own
  * literals and conversion constants land at their retail offsets */
@@ -1780,15 +1826,32 @@ char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_1C4[20] = "livecam_ball_%d.bin";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_1D8[20] = "livecam_ball_1.bin";
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1148[2];
 f32 fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_8;
 u32 fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_C[2];
 u8 fn_1_F3D0__fzgx_obj_lbl_1_bss_115C;
+#else
+FZGX_OWNER(lbl_1_bss_1148);
+#define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1148 (*(u32 (*)[2])(lbl_1_bss_1148__fzgx_owner + 0x0))
+#define fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_8 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x8))
+#define fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_C (*(u32 (*)[2])(lbl_1_bss_1148__fzgx_owner + 0xC))
+FZGX_OWNER(lbl_1_bss_115C);
+#define fn_1_F3D0__fzgx_obj_lbl_1_bss_115C (*(u8 *)(lbl_1_bss_115C__fzgx_owner + 0x0))
+#endif
 u8 fn_1_F3D0__fzgx_pool_gap_bss_115D;
 u16 fn_1_F3D0__fzgx_pool_lbl_1_bss_1148_gap_115D_fill_115E;
+#ifdef __MWERKS__
 f32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[3];
 u32 fn_1_F3D0__lbl_1_bss_1160__fzgx_offset_C[400];
 u8 fn_1_F3D0__fzgx_obj_lbl_1_bss_17AC;
+#else
+FZGX_OWNER(lbl_1_bss_1160);
+#define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160 (*(f32 (*)[3])(lbl_1_bss_1160__fzgx_owner + 0x0))
+#define fn_1_F3D0__lbl_1_bss_1160__fzgx_offset_C (*(u32 (*)[400])(lbl_1_bss_1160__fzgx_owner + 0xC))
+FZGX_OWNER(lbl_1_bss_17AC);
+#define fn_1_F3D0__fzgx_obj_lbl_1_bss_17AC (*(u8 *)(lbl_1_bss_17AC__fzgx_owner + 0x0))
+#endif
 u8 fn_1_F3D0__fzgx_pool_gap_bss_17AD;
 u16 fn_1_F3D0__fzgx_pool_lbl_1_bss_1148_gap_17AD_fill_17AE;
 
@@ -2497,21 +2560,44 @@ typedef struct {
 
 /* file-scope .bss objects of the retail TU this function uses, at their retail offsets, so MWCC addresses them
  * off one section base; the fzgx_pool_gap_ objects span the retail objects in between */
+#ifdef __MWERKS__
 u8 fn_1_107B8__fzgx_obj_lbl_1_bss_1148[0x14];
+#else
+FZGX_OWNER(lbl_1_bss_1148);
+#define fn_1_107B8__fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[20])(lbl_1_bss_1148__fzgx_owner + 0x0))
+#endif
 u8 fn_1_107B8__fzgx_pool_gap_115C[0x658];
+#ifdef __MWERKS__
 u8 fn_1_107B8__fzgx_obj_lbl_1_bss_17B4;
+#else
+FZGX_OWNER(lbl_1_bss_17B4);
+#define fn_1_107B8__fzgx_obj_lbl_1_bss_17B4 (*(u8 *)(lbl_1_bss_17B4__fzgx_owner + 0x0))
+#endif
 u8 fn_1_107B8__fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
 u8 fn_1_107B8__fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b2;
 u8 fn_1_107B8__fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
+#ifdef __MWERKS__
 s32 fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_4;
 s32 fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_8;
+#else
+FZGX_OWNER(lbl_1_bss_17B4);
+#define fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_4 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x4))
+#define fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_8 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x8))
+#endif
 u8 fn_1_107B8__fzgx_pool_gap_17C0[4];
 u32 fn_1_107B8__fzgx_obj_lbl_1_bss_17C4;
 fn_1_107B8_Record *fn_1_107B8__lbl_1_bss_17C4__fzgx_offset_4;  /* livecam_N.bin records */
 Vec3 *fn_1_107B8__lbl_1_bss_17C4__fzgx_offset_8;               /* livecam_ball_N.bin points */
+#ifdef __MWERKS__
 fn_1_107B8_Obj17D0 fn_1_107B8__fzgx_obj_lbl_1_bss_17D0;
 f32 fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_18;
 f32 fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_1C;
+#else
+FZGX_OWNER(lbl_1_bss_17D0);
+#define fn_1_107B8__fzgx_obj_lbl_1_bss_17D0 (*(fn_1_107B8_Obj17D0 *)(lbl_1_bss_17D0__fzgx_owner + 0x0))
+#define fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_18 (*(f32 *)(lbl_1_bss_17D0__fzgx_owner + 0x18))
+#define fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_1C (*(f32 *)(lbl_1_bss_17D0__fzgx_owner + 0x1C))
+#endif
 
 /* the retail TU's .data objects this function uses, likewise off one section base */
 char fn_1_107B8__fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
@@ -2720,21 +2806,44 @@ typedef struct {
     u8 pad_2[0x6A];
 } LiveCamTiming;
 
+#ifdef __MWERKS__
 u8 fn_1_10AF0_fzgx_obj_lbl_1_bss_1148[0x14];
+#else
+FZGX_OWNER(lbl_1_bss_1148);
+#define fn_1_10AF0_fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[20])(lbl_1_bss_1148__fzgx_owner + 0x0))
+#endif
 u8 fn_1_10AF0_fzgx_pool_gap_115C[0x658];
+#ifdef __MWERKS__
 u8 fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4;
+#else
+FZGX_OWNER(lbl_1_bss_17B4);
+#define fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4 (*(u8 *)(lbl_1_bss_17B4__fzgx_owner + 0x0))
+#endif
 u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
 u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b2;
 u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
+#ifdef __MWERKS__
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4;
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8;
+#else
+FZGX_OWNER(lbl_1_bss_17B4);
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x4))
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x8))
+#endif
 u8 fn_1_10AF0_fzgx_pool_gap_17C0[4];
 u32 fn_1_10AF0_fzgx_obj_lbl_1_bss_17C4;
 LiveCamRecord *fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4;
 Vec3 *fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_8;
+#ifdef __MWERKS__
 LiveCamSway fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0;
 f32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18;
 f32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C;
+#else
+FZGX_OWNER(lbl_1_bss_17D0);
+#define fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0 (*(LiveCamSway *)(lbl_1_bss_17D0__fzgx_owner + 0x0))
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18 (*(f32 *)(lbl_1_bss_17D0__fzgx_owner + 0x18))
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C (*(f32 *)(lbl_1_bss_17D0__fzgx_owner + 0x1C))
+#endif
 
 char fn_1_10AF0_fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
 u8 fn_1_10AF0_fzgx_pool_gap_43C4[0xC0] = {1};

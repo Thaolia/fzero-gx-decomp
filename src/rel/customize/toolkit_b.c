@@ -866,6 +866,7 @@ extern char *fn_1_14FEAC(s16 arg0, s16 arg1, s16 arg2, char *out, s16 arg4);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_4962C(void);
 #include "font_color.h"
+#include "fzgx_interior.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -9596,6 +9597,7 @@ static inline void fn_3_2C290_place(fn_3_2C290_Vec *pos) {
 }
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_3_2C290__fzgx_obj_lbl_3_bss_A2460[2];
 u32 fn_3_2C290__fzgx_obj_lbl_3_bss_A2468[9];
 u32 fn_3_2C290__fzgx_obj_lbl_3_bss_A248C[2];
@@ -9605,6 +9607,20 @@ fn_3_2C290_Vec fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_C;
 fn_3_2C290_Vec fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_18;
 u32 fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_24;
 u16 fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_28;
+#else
+FZGX_OWNER(lbl_3_bss_A2460);
+#define fn_3_2C290__fzgx_obj_lbl_3_bss_A2460 (*(u32 (*)[2])(lbl_3_bss_A2460__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_A2468);
+#define fn_3_2C290__fzgx_obj_lbl_3_bss_A2468 (*(u32 (*)[9])(lbl_3_bss_A2468__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_A248C);
+#define fn_3_2C290__fzgx_obj_lbl_3_bss_A248C (*(u32 (*)[2])(lbl_3_bss_A248C__fzgx_owner + 0x0))
+#define fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_8 (*(s16 *)(lbl_3_bss_A248C__fzgx_owner + 0x8))
+#define fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_A (*(u16 *)(lbl_3_bss_A248C__fzgx_owner + 0xA))
+#define fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_C (*(fn_3_2C290_Vec *)(lbl_3_bss_A248C__fzgx_owner + 0xC))
+#define fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_18 (*(fn_3_2C290_Vec *)(lbl_3_bss_A248C__fzgx_owner + 0x18))
+#define fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_24 (*(u32 *)(lbl_3_bss_A248C__fzgx_owner + 0x24))
+#define fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_28 (*(u16 *)(lbl_3_bss_A248C__fzgx_owner + 0x28))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

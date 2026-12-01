@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #define lbl_1_bss_8CA40 _cm_lbl_1_bss_8CA40
 #include "rel/main_rel/custom_memcard.h"
+#include "fzgx_interior.h"
 #undef lbl_1_bss_8CA40
 extern u8 lbl_1_bss_8CA40[];
 
@@ -191,15 +192,36 @@ typedef struct {
 } MemcardState;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 s32 fn_1_1312F0__fzgx_obj_lbl_1_bss_8CA40;
 u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_0;
 s32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_4;
 u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_8[2];
+#else
+FZGX_OWNER(lbl_1_bss_8CA40);
+#define fn_1_1312F0__fzgx_obj_lbl_1_bss_8CA40 (*(s32 *)(lbl_1_bss_8CA40__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8CA44);
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_0 (*(u32 *)(lbl_1_bss_8CA44__fzgx_owner + 0x0))
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_4 (*(s32 *)(lbl_1_bss_8CA44__fzgx_owner + 0x4))
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_8 (*(u32 (*)[2])(lbl_1_bss_8CA44__fzgx_owner + 0x8))
+#endif
 void**fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10;
+#ifdef __MWERKS__
 u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_14[5];
 u32 fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_0[69];
+#else
+FZGX_OWNER(lbl_1_bss_8CA44);
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_14 (*(u32 (*)[5])(lbl_1_bss_8CA44__fzgx_owner + 0x14))
+FZGX_OWNER(lbl_1_bss_8CA6C);
+#define fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_0 (*(u32 (*)[69])(lbl_1_bss_8CA6C__fzgx_owner + 0x0))
+#endif
 McFile fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114[128];
+#ifdef __MWERKS__
 u8 fn_1_1312F0__fzgx_obj_lbl_1_bss_8E380;
+#else
+FZGX_OWNER(lbl_1_bss_8E380);
+#define fn_1_1312F0__fzgx_obj_lbl_1_bss_8E380 (*(u8 *)(lbl_1_bss_8E380__fzgx_owner + 0x0))
+#endif
 u8 fn_1_1312F0__fzgx_pool_lbl_1_bss_8CA40_gap_8E381;
 u16 fn_1_1312F0__fzgx_pool_lbl_1_bss_8CA40_gap_8E381_fill_8E382;
 u32 fn_1_1312F0__fzgx_obj_lbl_1_bss_8E384[17];

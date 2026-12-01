@@ -3,6 +3,7 @@
 #include "rel/customize/toolkit.h"
 #include "rel/customize/editor.h"
 #include "font.h"
+#include "fzgx_interior.h"
 
 
 
@@ -1062,9 +1063,19 @@ void fn_3_1A068(void) {
 /* fzgx:begin fn_3_1A0F4 */
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_3_bss_A2438 fn_3_19C50__fzgx_obj_lbl_3_bss_A2438;
+#else
+FZGX_OWNER(lbl_3_bss_A2438);
+#define fn_3_19C50__fzgx_obj_lbl_3_bss_A2438 (*(Obj_3_bss_A2438 *)(lbl_3_bss_A2438__fzgx_owner + 0x0))
+#endif
 uptr fn_3_19C50__fzgx_obj_lbl_3_bss_A2454;
+#ifdef __MWERKS__
 u8 fn_3_19C50__fzgx_obj_lbl_3_bss_A2458;
+#else
+FZGX_OWNER(lbl_3_bss_A2458);
+#define fn_3_19C50__fzgx_obj_lbl_3_bss_A2458 (*(u8 *)(lbl_3_bss_A2458__fzgx_owner + 0x0))
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"

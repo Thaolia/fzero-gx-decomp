@@ -8,6 +8,7 @@
 #include "psvec.h"
 #include "font.h"
 #include "fpscr.h"
+#include "fzgx_interior.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define SCREEN_EFFECT_B_C_PROLOGUE
@@ -795,7 +796,12 @@ typedef struct ScreenFadeChannel {
 } ScreenFadeChannel;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_6D600 fn_1_789E8__fzgx_obj_lbl_1_bss_6D600;
+#else
+FZGX_OWNER(lbl_1_bss_6D600);
+#define fn_1_789E8__fzgx_obj_lbl_1_bss_6D600 (*(Obj_1_bss_6D600 *)(lbl_1_bss_6D600__fzgx_owner + 0x0))
+#endif
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_0[4];
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_60[4];
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_C0[4];
@@ -2761,7 +2767,12 @@ typedef struct {
  * section base; the fzgx_pool_gap_ object spans the retail objects in between, which this function does not touch.
  * The .bss, .rodata and .data primers below must come in that order: it sets which section base MWCC keeps in
  * which saved register. */
+#ifdef __MWERKS__
 u8 fn_1_7B054__fzgx_obj_lbl_1_bss_6D600[0x20];
+#else
+FZGX_OWNER(lbl_1_bss_6D600);
+#define fn_1_7B054__fzgx_obj_lbl_1_bss_6D600 (*(u8 (*)[32])(lbl_1_bss_6D600__fzgx_owner + 0x0))
+#endif
 u8 fn_1_7B054__fzgx_pool_gap_6D620[0x150];
 void *fn_1_7B054__fzgx_obj_lbl_1_bss_6D770;
 fn_1_7B2E8_List *fn_1_7B054__fzgx_obj_lbl_1_bss_6D774;
@@ -2955,7 +2966,12 @@ typedef struct fn_1_7B558_List {
 } fn_1_7B558_List;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u8 fn_1_7B558__fzgx_obj_lbl_1_bss_6D600[0x20];
+#else
+FZGX_OWNER(lbl_1_bss_6D600);
+#define fn_1_7B558__fzgx_obj_lbl_1_bss_6D600 (*(u8 (*)[32])(lbl_1_bss_6D600__fzgx_owner + 0x0))
+#endif
 u8 fn_1_7B558__lbl_1_bss_6D620__fzgx_offset_0[312];
 u8 fn_1_7B558__lbl_1_bss_6D758__fzgx_offset_0[24];
 u32 fn_1_7B558__lbl_1_bss_6D770;

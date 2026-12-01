@@ -138,6 +138,7 @@ extern u32 __cvt_fp2unsigned(f64);
 extern u32 fn_1_58C4(void);
 extern void fn_1_494DC(s16 index);
 #include "font_color.h"
+#include "fzgx_interior.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -316,6 +317,7 @@ char *fn_1_15BA78(char *name) {
 
 /* fzgx:begin fn_1_15BB34 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u8 fn_1_15BB34__fzgx_obj_lbl_1_bss_8F8E0;
 u8 fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_1;
 u16 fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_2;
@@ -324,19 +326,54 @@ u8 fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_20;
 u8 fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_21;
 u16 fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_22;
 u32 fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_24[31];
+#else
+FZGX_OWNER(lbl_1_bss_8F8E0);
+#define fn_1_15BB34__fzgx_obj_lbl_1_bss_8F8E0 (*(u8 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x0))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_1 (*(u8 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x1))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_2 (*(u16 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x2))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_4 (*(u32 (*)[7])(lbl_1_bss_8F8E0__fzgx_owner + 0x4))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_20 (*(u8 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x20))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_21 (*(u8 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x21))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_22 (*(u16 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x22))
+#define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_24 (*(u32 (*)[31])(lbl_1_bss_8F8E0__fzgx_owner + 0x24))
+#endif
 u8 fn_1_15BB34__lbl_1_bss_8F980;
+#ifdef __MWERKS__
 u8 fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_1;
 u16 fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_2;
 u32 fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_4[7];
+#else
+FZGX_OWNER(lbl_1_bss_8F980);
+#define fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_1 (*(u8 *)(lbl_1_bss_8F980__fzgx_owner + 0x1))
+#define fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_2 (*(u16 *)(lbl_1_bss_8F980__fzgx_owner + 0x2))
+#define fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_4 (*(u32 (*)[7])(lbl_1_bss_8F980__fzgx_owner + 0x4))
+#endif
 u8 fn_1_15BB34__lbl_1_bss_8F9A0;
+#ifdef __MWERKS__
 u8 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_1;
 u16 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_2;
 u32 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_4[239];
+#else
+FZGX_OWNER(lbl_1_bss_8F9A0);
+#define fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_1 (*(u8 *)(lbl_1_bss_8F9A0__fzgx_owner + 0x1))
+#define fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_2 (*(u16 *)(lbl_1_bss_8F9A0__fzgx_owner + 0x2))
+#define fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_4 (*(u32 (*)[239])(lbl_1_bss_8F9A0__fzgx_owner + 0x4))
+#endif
 uptr fn_1_15BB34__lbl_1_bss_8FD60;
+#ifdef __MWERKS__
 u16 fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_4;
 u16 fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_6;
 u32 fn_1_15BB34__fzgx_obj_lbl_1_bss_8FD68[16];
 u32 fn_1_15BB34__fzgx_obj_lbl_1_bss_8FDA8[53];
+#else
+FZGX_OWNER(lbl_1_bss_8FD60);
+#define fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_4 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x4))
+#define fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_6 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x6))
+FZGX_OWNER(lbl_1_bss_8FD68);
+#define fn_1_15BB34__fzgx_obj_lbl_1_bss_8FD68 (*(u32 (*)[16])(lbl_1_bss_8FD68__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8FDA8);
+#define fn_1_15BB34__fzgx_obj_lbl_1_bss_8FDA8 (*(u32 (*)[53])(lbl_1_bss_8FDA8__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_15BB34_fzgx_bss_layout(void) {
@@ -384,6 +421,7 @@ void fn_1_15BB34(void *value) {
 
 /* fzgx:begin fn_1_15BBC4 */
 /* the retail TU's .bss objects this function uses, in retail order, so MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u8 fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F8E0[0x20];
 WinEntry fn_1_15BBC4__lbl_1_bss_8F8E0__fzgx_offset_20[16];
 u16 fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F980[16];
@@ -391,6 +429,19 @@ u16 fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F9A0[15][32];
 u32 fn_1_15BBC4__fzgx_obj_lbl_1_bss_8FD60;
 u16 fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_4;
 u16 fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_6;
+#else
+FZGX_OWNER(lbl_1_bss_8F8E0);
+#define fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F8E0 (*(u8 (*)[32])(lbl_1_bss_8F8E0__fzgx_owner + 0x0))
+#define fn_1_15BBC4__lbl_1_bss_8F8E0__fzgx_offset_20 (*(WinEntry (*)[16])(lbl_1_bss_8F8E0__fzgx_owner + 0x20))
+FZGX_OWNER(lbl_1_bss_8F980);
+#define fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F980 (*(u16 (*)[16])(lbl_1_bss_8F980__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8F9A0);
+#define fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F9A0 (*(u16 (*)[15][32])(lbl_1_bss_8F9A0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8FD60);
+#define fn_1_15BBC4__fzgx_obj_lbl_1_bss_8FD60 (*(u32 *)(lbl_1_bss_8FD60__fzgx_owner + 0x0))
+#define fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_4 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x4))
+#define fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_6 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x6))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_15BBC4_fzgx_bss_layout(void) {
@@ -1449,10 +1500,20 @@ typedef struct {
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base */
+#ifdef __MWERKS__
 u32 fn_1_15E1E8__fzgx_obj_lbl_1_bss_8FD68[16];
 fn_1_15E27C_Entry fn_1_15E1E8__fzgx_obj_lbl_1_bss_8FDA8[4];
 f32 fn_1_15E1E8__lbl_1_bss_8FDA8__fzgx_offset_D0;
 u8 fn_1_15E1E8__fzgx_obj_lbl_1_bss_8FE7C;
+#else
+FZGX_OWNER(lbl_1_bss_8FD68);
+#define fn_1_15E1E8__fzgx_obj_lbl_1_bss_8FD68 (*(u32 (*)[16])(lbl_1_bss_8FD68__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8FDA8);
+#define fn_1_15E1E8__fzgx_obj_lbl_1_bss_8FDA8 (*(fn_1_15E27C_Entry (*)[4])(lbl_1_bss_8FDA8__fzgx_owner + 0x0))
+#define fn_1_15E1E8__lbl_1_bss_8FDA8__fzgx_offset_D0 (*(f32 *)(lbl_1_bss_8FDA8__fzgx_owner + 0xD0))
+FZGX_OWNER(lbl_1_bss_8FE7C);
+#define fn_1_15E1E8__fzgx_obj_lbl_1_bss_8FE7C (*(u8 *)(lbl_1_bss_8FE7C__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_15E27C_fzgx_bss_layout(void) {
@@ -1519,8 +1580,15 @@ void fn_1_15E434(u32 value) {
 
 /* fzgx:begin fn_1_15E44C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_15E44C__fzgx_obj_lbl_1_bss_8FD68[16];
 Obj_1_bss_8FDA8 fn_1_15E44C__fzgx_obj_lbl_1_bss_8FDA8;
+#else
+FZGX_OWNER(lbl_1_bss_8FD68);
+#define fn_1_15E44C__fzgx_obj_lbl_1_bss_8FD68 (*(u32 (*)[16])(lbl_1_bss_8FD68__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_8FDA8);
+#define fn_1_15E44C__fzgx_obj_lbl_1_bss_8FDA8 (*(Obj_1_bss_8FDA8 *)(lbl_1_bss_8FDA8__fzgx_owner + 0x0))
+#endif
 u8 fn_1_15E44C__lbl_1_bss_8FE7C;
 u8 fn_1_15E44C__fzgx_pool_lbl_1_bss_8FD68_gap_8FE7D;
 u16 fn_1_15E44C__fzgx_pool_lbl_1_bss_8FD68_gap_8FE7D_fill_8FE7E;

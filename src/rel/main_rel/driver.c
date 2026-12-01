@@ -660,6 +660,7 @@ extern void fn_1_A93C4(u32 arg0);
 extern void fn_1_4A0D8(const char *s);
 extern void fn_1_520CC(void);
 #include "font_color.h"
+#include "fzgx_interior.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
@@ -2130,9 +2131,21 @@ extern size_t strlen(const char *);
 
 /* fn_1_A8FA0__lbl_1_bss_6F648 heads a cluster of this TU's .bss objects addressed off one base */
 static fn_1_A8FA0_Header fn_1_A8FA0__lbl_1_bss_6F648;
+#ifdef __MWERKS__
 static char fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10[0x1000];
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_bss_6F648);
+#define fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10 (*(char (*)[4096])(lbl_1_bss_6F648__fzgx_owner + 0x10))
+#endif
 static fn_1_A8FA0_Entry fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[0x100];
+#ifdef __MWERKS__
 static s32 fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0;
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_bss_71658);
+#define fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x0))
+#endif
 
 void fn_1_A8FA0(void) {
     s32 dup[0x100];
@@ -2316,11 +2329,23 @@ u32 fn_1_A9250__fzgx_obj_lbl_1_data_35990[3] = {3, 3, 0};
 s32 fn_1_A9250__fzgx_obj_lbl_1_data_3599C = 1;
 
 fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_6F648;
+#ifdef __MWERKS__
 char fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10[0x1000];
+#else
+FZGX_OWNER(lbl_1_bss_6F648);
+#define fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10 (*(char (*)[4096])(lbl_1_bss_6F648__fzgx_owner + 0x10))
+#endif
 fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_70658[0x100];
+#ifdef __MWERKS__
 s32 fn_1_A9250__fzgx_obj_lbl_1_bss_71658;
 s32 fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4;
 s32 fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8;
+#else
+FZGX_OWNER(lbl_1_bss_71658);
+#define fn_1_A9250__fzgx_obj_lbl_1_bss_71658 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x0))
+#define fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x4))
+#define fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x8))
+#endif
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_A948C_fzgx_bss_prime(void) {
@@ -2398,9 +2423,18 @@ int fn_1_A948C(const char *str) {
 /* fzgx:begin fn_1_A96BC */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 uptr fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[4];
+#ifdef __MWERKS__
 u32 fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10[1024];
 u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_70658[1024];
 u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[6];
+#else
+FZGX_OWNER(lbl_1_bss_6F648);
+#define fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10 (*(u32 (*)[1024])(lbl_1_bss_6F648__fzgx_owner + 0x10))
+FZGX_OWNER(lbl_1_bss_70658);
+#define fn_1_A96BC__fzgx_obj_lbl_1_bss_70658 (*(u32 (*)[1024])(lbl_1_bss_70658__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_71658);
+#define fn_1_A96BC__fzgx_obj_lbl_1_bss_71658 (*(u32 (*)[6])(lbl_1_bss_71658__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_A96BC_fzgx_bss_prime(void) {

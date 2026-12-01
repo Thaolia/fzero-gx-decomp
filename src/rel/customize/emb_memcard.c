@@ -1742,12 +1742,26 @@ CustomizeSlot *fn_3_C400__fzgx_obj_lbl_3_bss_7EDC0;
 u32 fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_4;
 uptr fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
 Car *fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0;
+#ifdef __MWERKS__
 u32 fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
 u32 fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8;
 CustomizeHead fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0;
 Obj_3_bss_7EE40 fn_3_C400__fzgx_obj_lbl_3_bss_7EE40;
 u32 fn_3_C400__fzgx_obj_lbl_3_bss_87000[16];
 u32 fn_3_C400__fzgx_obj_lbl_3_bss_87040[0x81c0/4];
+#else
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x4))
+#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x8))
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0 (*(CustomizeHead *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_7EE40);
+#define fn_3_C400__fzgx_obj_lbl_3_bss_7EE40 (*(Obj_3_bss_7EE40 *)(lbl_3_bss_7EE40__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_87000);
+#define fn_3_C400__fzgx_obj_lbl_3_bss_87000 (*(u32 (*)[16])(lbl_3_bss_87000__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_87040);
+#define fn_3_C400__fzgx_obj_lbl_3_bss_87040 (*(u32 (*)[8304])(lbl_3_bss_87040__fzgx_owner + 0x0))
+#endif
 typedef struct { u8 bytes[0x1042c]; Callback draw; u8 tail[0x10]; } Context;
 Context fn_3_C400__fzgx_obj_lbl_3_bss_8F200;
 

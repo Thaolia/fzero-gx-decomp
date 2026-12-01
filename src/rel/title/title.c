@@ -7673,29 +7673,68 @@ static void fzgx_data_layout(void) {
 #pragma section code_type ".text"
 
 /* file-scope objects of the retail TU (from a matched sibling), in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u8 _prolog__fzgx_obj_lbl_8_bss_0;
+#else
+FZGX_OWNER(lbl_8_bss_0);
+#define _prolog__fzgx_obj_lbl_8_bss_0 (*(u8 *)(lbl_8_bss_0__fzgx_owner + 0x0))
+#endif
 u8 _prolog__fzgx_pool_lbl_8_bss_0_gap_1;
+#ifdef __MWERKS__
 u8 _prolog__fzgx_obj_lbl_8_bss_2;
+#else
+FZGX_OWNER(lbl_8_bss_2);
+#define _prolog__fzgx_obj_lbl_8_bss_2 (*(u8 *)(lbl_8_bss_2__fzgx_owner + 0x0))
+#endif
 u8 _prolog__fzgx_pool_lbl_8_bss_0_gap_3;
+#ifdef __MWERKS__
 f32 _prolog__fzgx_obj_lbl_8_bss_4;
 u32 _prolog__lbl_8_bss_4__fzgx_offset_4;
 u32 _prolog__fzgx_obj_lbl_8_bss_C[5];
 u32 _prolog__lbl_8_bss_20__fzgx_offset_0[128];
 f32 _prolog__lbl_8_bss_20__fzgx_offset_200;
 s16 _prolog__fzgx_obj_lbl_8_bss_224;
+#else
+FZGX_OWNER(lbl_8_bss_4);
+#define _prolog__fzgx_obj_lbl_8_bss_4 (*(f32 *)(lbl_8_bss_4__fzgx_owner + 0x0))
+#define _prolog__lbl_8_bss_4__fzgx_offset_4 (*(u32 *)(lbl_8_bss_4__fzgx_owner + 0x4))
+FZGX_OWNER(lbl_8_bss_C);
+#define _prolog__fzgx_obj_lbl_8_bss_C (*(u32 (*)[5])(lbl_8_bss_C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_20);
+#define _prolog__lbl_8_bss_20__fzgx_offset_0 (*(u32 (*)[128])(lbl_8_bss_20__fzgx_owner + 0x0))
+#define _prolog__lbl_8_bss_20__fzgx_offset_200 (*(f32 *)(lbl_8_bss_20__fzgx_owner + 0x200))
+FZGX_OWNER(lbl_8_bss_224);
+#define _prolog__fzgx_obj_lbl_8_bss_224 (*(s16 *)(lbl_8_bss_224__fzgx_owner + 0x0))
+#endif
 u16 _prolog__fzgx_pool_lbl_8_bss_0_gap_226;
+#ifdef __MWERKS__
 u32 _prolog__fzgx_obj_lbl_8_bss_228;
 u32 _prolog__fzgx_obj_lbl_8_bss_22C;
 u8 _prolog__fzgx_obj_lbl_8_bss_230;
+#else
+FZGX_OWNER(lbl_8_bss_228);
+#define _prolog__fzgx_obj_lbl_8_bss_228 (*(u32 *)(lbl_8_bss_228__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_22C);
+#define _prolog__fzgx_obj_lbl_8_bss_22C (*(u32 *)(lbl_8_bss_22C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_230);
+#define _prolog__fzgx_obj_lbl_8_bss_230 (*(u8 *)(lbl_8_bss_230__fzgx_owner + 0x0))
+#endif
 u8 _prolog__fzgx_pool_lbl_8_bss_0_gap_231;
 u16 _prolog__fzgx_pool_lbl_8_bss_0_gap_231_fill_232;
 uptr _prolog__fzgx_obj_lbl_8_bss_234;
 uptr _prolog__fzgx_obj_lbl_8_bss_238;
+#ifdef __MWERKS__
 u8 _prolog__lbl_8_bss_238__fzgx_offset_4;
 u8 _prolog__fzgx_obj_lbl_8_bss_23D;
+#else
+FZGX_OWNER(lbl_8_bss_238);
+#define _prolog__lbl_8_bss_238__fzgx_offset_4 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x4))
+#define _prolog__fzgx_obj_lbl_8_bss_23D (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x5))
+#endif
 u16 _prolog__fzgx_pool_lbl_8_bss_0_gap_23E;
 u8 _prolog__fzgx_pool_lbl_8_bss_0_gap_23E_fill_240;
 u8 _prolog__lbl_8_bss_238__fzgx_offset_9;
+#ifdef __MWERKS__
 u8 _prolog__fzgx_obj_lbl_8_bss_242;
 u8 _prolog__lbl_8_bss_242__fzgx_offset_1;
 s32 _prolog__lbl_8_bss_242__fzgx_offset_2;
@@ -7719,13 +7758,56 @@ u8 _prolog__lbl_8_bss_242__fzgx_offset_27;
 u16 _prolog__lbl_8_bss_242__fzgx_offset_28;
 u32 _prolog__lbl_8_bss_242__fzgx_offset_2A[15];
 u16 _prolog__fzgx_obj_lbl_8_bss_2A8;
+#else
+FZGX_OWNER(lbl_8_bss_238);
+#define _prolog__fzgx_obj_lbl_8_bss_242 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0xA))
+#define _prolog__lbl_8_bss_242__fzgx_offset_1 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0xB))
+#define _prolog__lbl_8_bss_242__fzgx_offset_2 (*(s32 *)(lbl_8_bss_238__fzgx_owner + 0xC))
+#define _prolog__lbl_8_bss_242__fzgx_offset_6 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x10))
+#define _prolog__lbl_8_bss_242__fzgx_offset_7 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x11))
+#define _prolog__lbl_8_bss_242__fzgx_offset_8 (*(u16 *)(lbl_8_bss_238__fzgx_owner + 0x12))
+#define _prolog__lbl_8_bss_242__fzgx_offset_A (*(u32 *)(lbl_8_bss_238__fzgx_owner + 0x14))
+#define _prolog__lbl_8_bss_242__fzgx_offset_E (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x18))
+#define _prolog__lbl_8_bss_242__fzgx_offset_F (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x19))
+#define _prolog__lbl_8_bss_242__fzgx_offset_10 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x1A))
+#define _prolog__lbl_8_bss_242__fzgx_offset_11 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x1B))
+#define _prolog__lbl_8_bss_242__fzgx_offset_12 (*(s32 *)(lbl_8_bss_238__fzgx_owner + 0x1C))
+#define _prolog__lbl_8_bss_242__fzgx_offset_16 (*(s32 *)(lbl_8_bss_238__fzgx_owner + 0x20))
+#define _prolog__lbl_8_bss_242__fzgx_offset_1A (*(s32 *)(lbl_8_bss_238__fzgx_owner + 0x24))
+#define _prolog__lbl_8_bss_242__fzgx_offset_1E (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x28))
+#define _prolog__lbl_8_bss_242__fzgx_offset_1F (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x29))
+#define _prolog__lbl_8_bss_242__fzgx_offset_20 (*(u16 *)(lbl_8_bss_238__fzgx_owner + 0x2A))
+#define _prolog__lbl_8_bss_242__fzgx_offset_22 (*(s32 *)(lbl_8_bss_238__fzgx_owner + 0x2C))
+#define _prolog__lbl_8_bss_242__fzgx_offset_26 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x30))
+#define _prolog__lbl_8_bss_242__fzgx_offset_27 (*(u8 *)(lbl_8_bss_238__fzgx_owner + 0x31))
+#define _prolog__lbl_8_bss_242__fzgx_offset_28 (*(u16 *)(lbl_8_bss_238__fzgx_owner + 0x32))
+#define _prolog__lbl_8_bss_242__fzgx_offset_2A (*(u32 (*)[15])(lbl_8_bss_238__fzgx_owner + 0x34))
+FZGX_OWNER(lbl_8_bss_2A8);
+#define _prolog__fzgx_obj_lbl_8_bss_2A8 (*(u16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
+#endif
 u16 _prolog__fzgx_pool_lbl_8_bss_0_gap_2AA;
+#ifdef __MWERKS__
 u32 _prolog__fzgx_obj_lbl_8_bss_2AC;
+#else
+FZGX_OWNER(lbl_8_bss_2AC);
+#define _prolog__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#endif
 u32 _prolog__fzgx_obj_lbl_8_bss_2B0;
+#ifdef __MWERKS__
 u32 _prolog__fzgx_obj_lbl_8_bss_2B4;
 u32 _prolog__fzgx_obj_lbl_8_bss_2B8;
 u32 _prolog__fzgx_obj_lbl_8_bss_2BC;
 u32 _prolog__fzgx_obj_lbl_8_bss_2C0[67];
+#else
+FZGX_OWNER(lbl_8_bss_2B4);
+#define _prolog__fzgx_obj_lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2B8);
+#define _prolog__fzgx_obj_lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2BC);
+#define _prolog__fzgx_obj_lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2C0);
+#define _prolog__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[67])(lbl_8_bss_2C0__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

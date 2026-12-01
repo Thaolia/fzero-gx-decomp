@@ -1,0 +1,577 @@
+#!/usr/bin/env python3
+"""Codemod: layout-scaffolding copies of retail objects -> views of the owning object outside MWCC.
+
+To match, blocks define private copies of retail objects (`fn_X__fn_X_fzgx_obj_lbl_M_SEC_ADDR`,
+`fn_X__lbl_M_SEC_ADDR__fzgx_offset_N`, `lbl_M_SEC_ADDR__fzgx_offset_N`, ...: a name containing
+`fzgx` that ends in `lbl_M_SEC_ADDR[__fzgx_offset_HEX]`, never a `fzgx_pool_*` primer). The matching
+build binds each copy to its retail address; any other compiler links them as separate storage.
+For each SAFE copy definition `T name[DIMS];` (or `T name;`) this rewrites
+
+    #ifdef __MWERKS__
+    T name[DIMS];                       <- the original text, unchanged
+    #else
+    FZGX_OWNER(OWNER);
+    #define name (*(T (*)[DIMS])(OWNER__fzgx_owner + 0xOFF))
+    #endif
+
+where OWNER is the retail symbol (config/GFZE01/<module>/symbols.txt) containing ADDR + N and OFF
+the copy's offset in it (include/fzgx_interior.h). A copy is safe when OWNER has exactly one
+non-static C definition outside MWCC that is not itself a copy, both types are free of pointers,
+`long` and `long double` (checked on the types, recursively), sizeof(OWNER) is its retail size and
+sizeof(copy) its PowerPC size on devkitA64 GCC (measured by compiling a probe per source file),
+the copy fits inside OWNER, has no initializer, is at file scope, is declared alone, every
+definition of the name in the file is rewritten the same way, the file does not otherwise
+declare or use the name before its definition, and no other file refers to it.
+PowerPC sizes come from libclang with a powerpc-eabi target. Everything else is reported.
+
+Run from the decomp root with the system python3:
+  python3 tools/portable/scaffold_alias.py [--apply] [--only SUBSTRING] [--jobs N]
+      [--exclude-file src/PATH.c]... [--exclude-range MODULE_NO:SECTION:START-END]...
+      [--json OUT.json] [--md OUT.md] [--port PORT_ROOT] [--probe-dir DIR] [--preview DIR]
+Dry run by default (--preview DIR writes the rewritten files under DIR); --apply writes them in place. A file that libclang or GCC cannot parse cleanly
+is skipped and reported. Then verify with tools/portable/mwcc_objs.py (docs/PORTABLE_TYPES.md).
+"""
+import collections
+import concurrent.futures
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import clang.cindex as ci
+
+import _clang
+from _clang import K, ROOT, scan, source_files
+
+SCAFFOLD = re.compile(r"(?:^|_)(?:fzgx_obj_)?lbl_(\d+)_(bss|data|rodata|sdata|sbss|sdata2|sbss2)_([0-9A-F]+)"
+                      r"(?:__fzgx_offset_([0-9A-Fa-f]+))?$")
+SYMBOL_LINE = re.compile(r"^(\S+) = (\.\w+):0x([0-9A-Fa-f]+); //(.*)$")
+UNSAFE = {ci.TypeKind.POINTER: "pointer", ci.TypeKind.BLOCKPOINTER: "pointer",
+          ci.TypeKind.MEMBERPOINTER: "pointer", ci.TypeKind.LONG: "long", ci.TypeKind.ULONG: "long",
+          ci.TypeKind.LONGDOUBLE: "long double", ci.TypeKind.INCOMPLETEARRAY: "incomplete array",
+          ci.TypeKind.VARIABLEARRAY: "variable array", ci.TypeKind.FUNCTIONPROTO: "function",
+          ci.TypeKind.FUNCTIONNOPROTO: "function"}
+INTERIOR = '#include "fzgx_interior.h"'
+DEVKIT = Path(os.environ.get("DEVKITA64", "/opt/devkitpro/devkitA64")) / "bin"
+
+
+def opt(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+def opts(name):
+    return [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == name and i + 1 < len(sys.argv)]
+
+
+def is_copy(name):
+    return "fzgx" in name and "fzgx_pool" not in name and SCAFFOLD.search(name) is not None
+
+
+def copy_address(name):
+    m = SCAFFOLD.search(name)
+    return int(m[1]), "." + m[2], int(m[3], 16) + (int(m[4], 16) if m[4] else 0)
+
+
+def unsafe_reason(t, depth=0):
+    """Why a type's bytes do not mean the same on PowerPC and LP64, or None."""
+    t = t.get_canonical()
+    if t.kind in UNSAFE:
+        return UNSAFE[t.kind]
+    if t.kind == ci.TypeKind.CONSTANTARRAY:
+        return unsafe_reason(t.element_type, depth)
+    if t.kind == ci.TypeKind.RECORD:
+        if depth > 32:
+            return "recursive type"
+        fields = list(t.get_fields())
+        if not fields and t.get_size() < 0:
+            return "incomplete type"
+        for f in fields:
+            r = unsafe_reason(f.type, depth + 1)
+            if r:
+                return f"{r} (field {f.spelling})"
+    return None
+
+
+def view_type(t):
+    """(element type spelling, [dims]) of a declared type; dims empty for a scalar."""
+    dims = []
+    while t.kind == ci.TypeKind.CONSTANTARRAY:
+        dims.append(t.element_count)
+        t = t.element_type
+    return t.spelling, dims
+
+
+def has_initializer(cur):
+    depth = 0
+    for tok in cur.get_tokens():
+        s = tok.spelling
+        if s in "([{":
+            depth += 1
+        elif s in ")]}":
+            depth -= 1
+        elif s == "=" and depth == 0:
+            return True
+    return False
+
+
+def per_file(tu, path):
+    """Every variable definition and every use of a copy name in `path` itself (pickled)."""
+    errors = [f"{d.location.line}: {d.spelling}" for d in tu.diagnostics
+              if d.severity >= ci.Diagnostic.Error and d.location.file is not None
+              and d.location.file.name == path]
+    errors += [d.spelling for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error
+               and (d.location.file is None or d.location.file.name != path)][:3]
+    defs, decls, refs = [], [], []
+    for c in tu.cursor.walk_preorder():
+        loc = c.location
+        if loc.file is None or loc.file.name != path:
+            continue
+        if c.kind == K.VAR_DECL:
+            name = c.spelling
+            file_scope = c.semantic_parent is not None and c.semantic_parent.kind == K.TRANSLATION_UNIT
+            # libclang calls a tentative definition (`T x;` at file scope) a declaration.
+            if c.storage_class == ci.StorageClass.EXTERN and not c.is_definition():
+                if is_copy(name):
+                    decls.append((name, c.extent.start.offset, c.extent.start.line))
+                continue
+            if not file_scope and not is_copy(name):
+                continue
+            spelled, dims = view_type(c.type)
+            defs.append({
+                "name": name, "line": loc.line, "start": c.extent.start.offset, "end": c.extent.end.offset,
+                "file_scope": file_scope, "static": c.storage_class == ci.StorageClass.STATIC,
+                "init": has_initializer(c), "type": c.type.spelling, "elem": spelled, "dims": dims,
+                "unsafe": unsafe_reason(c.type), "size": c.type.get_size(),
+                "copy": is_copy(name), "macro": c.extent.start.file is None
+                or c.extent.start.file.name != path})
+        elif c.kind == K.DECL_REF_EXPR and is_copy(c.spelling):
+            ref = c.referenced
+            local = ref is not None and ref.location.file is not None and ref.location.file.name == path
+            refs.append((c.spelling, loc.offset, loc.line, local))
+    return {"path": path, "errors": errors[:5], "defs": defs, "decls": decls, "refs": refs}
+
+
+def ppc_sizes(tu, path):
+    out = {}
+    for c in tu.cursor.walk_preorder():
+        if (c.kind == K.VAR_DECL and c.location.file is not None and c.location.file.name == path
+                and (c.is_definition() or c.storage_class != ci.StorageClass.EXTERN)):
+            out.setdefault(c.spelling, c.type.get_size())
+    return path, out
+
+
+def retail_symbols():
+    """(module number, section) -> sorted [(start, size, name)] of objects; module number from the
+    `lbl_M_` names each module's symbols.txt carries."""
+    table = collections.defaultdict(list)
+    for p in sorted((ROOT / "config/GFZE01").glob("*/symbols.txt")):
+        text = p.read_text(errors="replace")
+        nums = collections.Counter(re.findall(r"^lbl_(\d+)_", text, re.M))
+        if not nums:
+            continue
+        mod = int(nums.most_common(1)[0][0])
+        for line in text.splitlines():
+            m = SYMBOL_LINE.match(line)
+            if not m:
+                continue
+            attrs = dict(a.split(":", 1) for a in m[4].split() if ":" in a)
+            size = int(attrs.get("size", "0"), 16)
+            if attrs.get("type") == "object" and size:
+                table[(mod, m[2])].append((int(m[3], 16), size, m[1], p.parent.name))
+    for v in table.values():
+        v.sort()
+    return table
+
+
+def owner_of(table, mod, sec, addr):
+    hits = [s for s in table.get((mod, sec), ()) if s[0] <= addr < s[0] + s[1]]
+    return hits
+
+
+def gcc_cmd(port, out):
+    return [str(DEVKIT / "aarch64-none-elf-gcc"), "-std=gnu11", "-O2", "-g0", "-fsigned-char",
+            "-ffunction-sections", "-fdata-sections", "-march=armv8-a+crc+crypto", "-mtune=cortex-a57",
+            "-mtp=soft", "-fPIE", "-fcommon", "-D__SWITCH__", "-nostdinc", "-ffreestanding", "-fno-builtin",
+            "-w", "-Werror=implicit-function-declaration", "-include", f"{port}/src/compat/mwcc_intrinsics.h",
+            "-I", f"{port}/src/compat", "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"),
+            "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-c", "-o", str(out)]
+
+
+def gcc_probe(job):
+    """sizeof(name) on devkitA64 for each name, from one probe compile of the source file."""
+    path, names, port, probe_dir = job
+    names = sorted(names)
+    fd, src = tempfile.mkstemp(suffix=".c", dir=probe_dir)
+    obj = src[:-2] + ".o"
+    with os.fdopen(fd, "w") as f:
+        f.write(f'#include "{path}"\n')
+        for i, n in enumerate(names):
+            f.write(f"char fzgx_probe_{i}[sizeof({n})] = {{1}};\n")
+    r = subprocess.run(gcc_cmd(port, obj) + [src], capture_output=True, text=True, errors="replace")
+    sizes, err = {}, None
+    if r.returncode:
+        err = (r.stderr.strip().splitlines() or ["gcc failed"])[0][:300]
+    else:
+        nm = subprocess.run([str(DEVKIT / "aarch64-none-elf-nm"), "-P", "-S", obj],
+                            capture_output=True, text=True).stdout
+        for line in nm.splitlines():
+            p = line.split()
+            if len(p) >= 4 and p[0].startswith("fzgx_probe_"):
+                sizes[names[int(p[0][11:])]] = int(p[3], 16)
+    for f in (src, obj):
+        if os.path.exists(f):
+            os.unlink(f)
+    return path, sizes, err
+
+
+def rel(path):
+    return str(Path(path).resolve().relative_to(ROOT))
+
+
+def statement_region(text, d):
+    """(region start, region end, problem) of the full lines holding one definition."""
+    start, end = d["start"], d["end"]
+    ls = text.rfind("\n", 0, start) + 1
+    head = text[ls:start]
+    if re.search(r"[;{}]|\*/|fzgx:", head):
+        return None, None, "shares its line with other code"
+    prev = text[:ls].rstrip()
+    if prev and not (prev.endswith((";", "}", "{", "*/")) or prev.rsplit("\n", 1)[-1].lstrip().startswith("#")
+                     or prev.rsplit("\n", 1)[-1].lstrip().startswith("//")):
+        return None, None, "continues a previous line"
+    depth, i = 0, end
+    while i < len(text):
+        ch = text[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == ";" and depth <= 0:
+            break
+        elif ch == "," and depth <= 0:
+            return None, None, "several declarators"
+        i += 1
+    else:
+        return None, None, "no terminating ';'"
+    stmt = text[ls:i]
+    body = re.sub(r"/\*.*?\*/", " ", stmt, flags=re.S)
+    depth = 0
+    for ch in body:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            return None, None, "several declarators"
+    le = text.find("\n", i)
+    le = len(text) if le < 0 else le
+    tail = text[i + 1:le].strip()
+    if tail and not (re.fullmatch(r"(/\*.*?\*/\s*)+|//.*", tail) and "fzgx:" not in tail):
+        return None, None, "shares its line with other code"
+    return ls, le, None
+
+
+def replacement(d, owner, off):
+    if d["dims"]:
+        dims = "".join(f"[{n}]" for n in d["dims"])
+        expr = f"(*({d['elem']} (*){dims})({owner}__fzgx_owner + 0x{off:X}))"
+    else:
+        expr = f"(*({d['elem']} *)({owner}__fzgx_owner + 0x{off:X}))"
+    # fzgx lint S2 wants a reason next to every volatile.
+    note = " /* volatile as in the MWCC definition */" if re.search(r"\bvolatile\b", expr) else ""
+    return f"#define {d['name']} {expr}{note}"
+
+
+def include_point(text):
+    """Offset after the last top-level #include of the prologue (before the first block)."""
+    stop = text.find("/* fzgx:begin ")
+    stop = len(text) if stop < 0 else stop
+    depth, pos, off = 0, 0, 0
+    for line in text[:stop].splitlines(keepends=True):
+        s = line.strip()
+        if re.match(r"#\s*if", s):
+            depth += 1
+        elif re.match(r"#\s*endif", s):
+            depth -= 1
+        elif depth == 0 and re.match(r'#\s*include\s*[<"]', s):
+            pos = off + len(line)
+        off += len(line)
+    return pos
+
+
+def in_noprologue_block(text, offset):
+    """True when offset lies inside a block flagged `noprologue` (compiled without the prologue)."""
+    b = text.rfind("/* fzgx:begin ", 0, offset)
+    if b < 0 or text.rfind("/* fzgx:end ", 0, offset) > b:
+        return False
+    return " noprologue " in text[b:text.find("*/", b) + 2]
+
+
+def main():
+    apply_ = "--apply" in sys.argv
+    port = opt("--port", str(Path.home() / "dev/claude/fzero-gx-port"))
+    excl_files = {str(Path(f)) for f in opts("--exclude-file")}
+    excl_ranges = []
+    for r in opts("--exclude-range"):
+        mod, sec, span = r.split(":")
+        a, b = span.split("-")
+        excl_ranges.append((int(mod), "." + sec.lstrip("."), int(a, 16), int(b, 16)))
+    probe_dir = Path(opt("--probe-dir", tempfile.mkdtemp(prefix="scaffold_alias_")))
+    probe_dir.mkdir(parents=True, exist_ok=True)
+    _clang.ARGS += ["-include", f"{port}/src/compat/mwcc_intrinsics.h", "-I", f"{port}/src/compat"]
+
+    files = source_files(sys.argv, data=True)
+    allfiles = source_files([], data=True) if "--only" in sys.argv else files
+    absfiles = [str(ROOT / f) for f in allfiles]
+    scanned = {rel(r["path"]): r for r in scan(absfiles, per_file, label="files")}
+    table = retail_symbols()
+
+    # Every file-scope definition, copies or not, and every cross-file use of a copy name.
+    defs_by_name = collections.defaultdict(list)
+    users = collections.defaultdict(set)
+    for f, r in scanned.items():
+        for d in r["defs"]:
+            if d["file_scope"]:
+                defs_by_name[d["name"]].append((f, d))
+        own = {d["name"] for d in r["defs"]}
+        for name, _, _, local in r["refs"]:
+            if not local and name not in own:
+                users[name].add(f)
+        for name, _, _ in r["decls"]:
+            if name not in own:
+                users[name].add(f)
+
+    rows = []
+    for f in files:
+        r = scanned[f]
+        for d in r["defs"]:
+            if not d["copy"]:
+                continue
+            mod, sec, addr = copy_address(d["name"])
+            row = {"file": f, "line": d["line"], "name": d["name"], "module": mod, "section": sec,
+                   "address": f"0x{addr:X}", "owner": None, "offset": None, "verdict": "refused",
+                   "reason": None, "detail": None, "_d": d, "_addr": addr}
+            rows.append(row)
+            if f in excl_files or any(m == mod and s == sec and a <= addr < b for m, s, a, b in excl_ranges):
+                row["verdict"], row["reason"] = "excluded", "excluded"
+                continue
+            if r["errors"]:
+                row["reason"], row["detail"] = "other", "libclang errors: " + r["errors"][0]
+                continue
+            if not d["file_scope"]:
+                row["reason"] = "function_scope"
+                continue
+            if d["macro"]:
+                row["reason"], row["detail"] = "other", "defined by a macro"
+                continue
+            if d["init"]:
+                row["reason"] = "initializer"
+                continue
+            hits = owner_of(table, mod, sec, addr)
+            if len(hits) != 1:
+                row["reason"] = "no_owner_definition"
+                row["detail"] = "no retail object contains the address" if not hits else \
+                    "overlapping retail objects: " + ", ".join(h[2] for h in hits)
+                continue
+            ostart, osize, oname, _ = hits[0]
+            row["owner"], row["offset"] = oname, f"0x{addr - ostart:X}"
+            row["_owner"] = (oname, osize, addr - ostart)
+            odefs = [(of, od) for of, od in defs_by_name.get(oname, []) if not od["copy"]]
+            if not odefs:
+                others = [n for n, v in defs_by_name.items() if n != d["name"] and v and v[0][1]["copy"]
+                          and copy_address(n)[:2] == (mod, sec) and ostart <= copy_address(n)[2] < ostart + osize]
+                row["reason"] = "owner_only_copies" if others else "no_owner_definition"
+                continue
+            # Several tentative definitions (`T x;` without initializer) are one -fcommon object.
+            if len(odefs) > 1 and any(od["init"] for _, od in odefs):
+                row["reason"], row["detail"] = "other", "owner defined more than once: " + \
+                    ", ".join(sorted({of for of, _ in odefs}))
+                continue
+            row["_odefs"] = odefs
+            if any(od["static"] for _, od in odefs):
+                row["reason"], row["detail"] = "other", "owner is static in " + \
+                    ", ".join(sorted({of for of, od in odefs if od["static"]}))
+                continue
+            if any(of in excl_files for of, _ in odefs):
+                row["reason"], row["detail"] = "other", "owner defined in an excluded file"
+                continue
+            bad = next((od for _, od in odefs if od["unsafe"]), None)
+            if bad or d["unsafe"]:
+                row["reason"] = "pointer_or_size"
+                row["detail"] = (f"owner {oname} ({bad['type']}): {bad['unsafe']}" if bad
+                                 else f"copy ({d['type']}): {d['unsafe']}")
+                continue
+            if "(unnamed" in d["elem"] or "(anonymous" in d["elem"]:
+                row["reason"], row["detail"] = "other", "unnamed type cannot be spelled in a cast"
+                continue
+            if users.get(d["name"]):
+                row["reason"], row["detail"] = "other", "used by other files: " + \
+                    ", ".join(sorted(users[d["name"]])[:3])
+                continue
+            row["verdict"] = "candidate"
+
+    # Same-file checks: earlier uses, later declarations, every definition of the name rewritten alike.
+    texts = {}
+    for f in {row["file"] for row in rows if row["verdict"] == "candidate"}:
+        texts[f] = (ROOT / f).read_text()
+    by_file_name = collections.defaultdict(list)
+    for row in rows:
+        by_file_name[(row["file"], row["name"])].append(row)
+    for (f, name), group in by_file_name.items():
+        if not any(row["verdict"] == "candidate" for row in group):
+            continue
+        bad = next((row for row in group if row["verdict"] != "candidate"), None)
+        why = None
+        if bad:
+            why = f"another definition of the name in the file is refused (line {bad['line']})"
+        first = min(row["_d"]["start"] for row in group)
+        r = scanned[f]
+        if not why:
+            early = [ln for n, o, ln, _ in r["refs"] if n == name and o < first]
+            decl = [ln for n, o, ln in r["decls"] if n == name]
+            if early:
+                why = f"used before its definition (line {early[0]})"
+            elif decl:
+                why = f"also declared at line {decl[0]}"
+        if not why:
+            for row in group:
+                s, e, prob = statement_region(texts[f], row["_d"])
+                if prob:
+                    why = prob
+                    break
+                row["_region"] = (s, e)
+        if not why and len({replacement(row["_d"], *row["_owner"][::2]) for row in group}) != 1:
+            why = "definitions of the name in the file disagree"
+        if why:
+            for row in group:
+                if row["verdict"] == "candidate":
+                    row["verdict"], row["reason"], row["detail"] = "refused", "other", why
+
+    # Measured sizes: devkitA64 GCC probes (one compile per source file) and libclang powerpc-eabi.
+    need = collections.defaultdict(set)
+    for row in rows:
+        if row["verdict"] == "candidate":
+            need[row["file"]].add(row["name"])
+            for of, od in row["_odefs"]:
+                need[of].add(od["name"])
+    jobs = [(str(ROOT / f), names, port, str(probe_dir)) for f, names in sorted(need.items())]
+    gcc = {}
+    with concurrent.futures.ThreadPoolExecutor(int(opt("--jobs", os.cpu_count() or 4))) as ex:
+        for path, sizes, err in ex.map(gcc_probe, jobs):
+            gcc[rel(path)] = (sizes, err)
+    _clang.ARGS = [a if a != "--target=aarch64-none-elf" else "--target=powerpc-none-eabi"
+                   for a in _clang.ARGS]
+    ppc = {rel(p): s for p, s in scan([str(ROOT / f) for f in sorted(need)], ppc_sizes, label="ppc files")}
+    for row in rows:
+        if row["verdict"] != "candidate":
+            continue
+        d, (oname, osize, off) = row["_d"], row["_owner"]
+        csz, cerr = gcc[row["file"]]
+        oerr = next((gcc[of][1] for of, _ in row["_odefs"] if gcc[of][1]), None)
+        why = None
+        if cerr or oerr:
+            why = ("other", f"GCC probe failed: {cerr or oerr}")
+        else:
+            a64, cppc = csz.get(d["name"]), ppc[row["file"]].get(d["name"])
+            osizes = [(gcc[of][0].get(oname), ppc[of].get(oname)) for of, _ in row["_odefs"]]
+            oa64 = max((a or 0) for a, _ in osizes)
+            row["sizes"] = {"copy_a64": a64, "copy_ppc": cppc, "owner_a64_ppc": osizes, "owner_retail": osize}
+            if a64 is None or a64 != cppc:
+                why = ("pointer_or_size", f"copy is 0x{a64 or 0:X} bytes on AArch64, 0x{cppc or 0:X} on PowerPC")
+            elif any(a != p for a, p in osizes) or oa64 != osize:
+                why = ("pointer_or_size", f"owner {oname} is {osizes} bytes on (AArch64, PowerPC), "
+                       f"retail 0x{osize:X}")
+            elif off + a64 > osize:
+                why = ("pointer_or_size", f"copy 0x{off:X}+0x{a64:X} overruns {oname} (0x{osize:X})")
+        if why:
+            row["verdict"], (row["reason"], row["detail"]) = "refused", why
+    for (f, name), group in by_file_name.items():
+        if any(row["verdict"] == "candidate" for row in group) and \
+                any(row["verdict"] != "candidate" for row in group):
+            for row in group:
+                if row["verdict"] == "candidate":
+                    row["verdict"], row["reason"], row["detail"] = "refused", "other", \
+                        "another definition of the name in the file is refused"
+
+    # Rewrite.
+    edits = collections.defaultdict(list)
+    for row in rows:
+        if row["verdict"] == "candidate":
+            row["verdict"] = "aliased"
+            edits[row["file"]].append(row)
+    changed = []
+    for f, group in sorted(edits.items()):
+        text = (ROOT / f).read_text()
+        if text != texts[f]:
+            for row in group:
+                row["verdict"], row["reason"], row["detail"] = "refused", "other", "file changed during the run"
+            continue
+        # Adjacent definitions (only whitespace between them) share one #ifdef.
+        runs = []
+        for row in sorted(group, key=lambda x: x["_region"][0]):
+            if runs and not text[runs[-1][-1]["_region"][1]:row["_region"][0]].strip():
+                runs[-1].append(row)
+            else:
+                runs.append([row])
+        out = text
+        for run in reversed(runs):
+            s, e = run[0]["_region"][0], run[-1]["_region"][1]
+            # fzgx lint S2 reads a volatile's reason on the line above: keep that comment above it.
+            first = text[s:text.find("\n", s)]
+            ps = text.rfind("\n", 0, s - 1) + 1
+            if (s and re.search(r"\bvolatile\b", first) and not re.search(r"/\*|//", first)
+                    and re.fullmatch(r"\s*(/\*.*\*/|//.*)\s*", text[ps:s - 1]) and "fzgx:" not in text[ps:s]):
+                s = ps
+            alt = [INTERIOR] if in_noprologue_block(text, s) else []
+            for row in run:
+                oname, _, off = row["_owner"]
+                if f"FZGX_OWNER({oname});" not in alt:
+                    alt.append(f"FZGX_OWNER({oname});")
+                alt.append(replacement(row["_d"], oname, off))
+            new = "#ifdef __MWERKS__\n" + text[s:e] + "\n#else\n" + "\n".join(alt) + "\n#endif"
+            out = out[:s] + new + out[e:]
+        if not re.search(r'^\s*#\s*include\s+"fzgx_interior\.h"', out[:include_point(out)], re.M):
+            p = include_point(out)
+            out = out[:p] + INTERIOR + "\n" + out[p:]
+        changed.append(f)
+        if apply_:
+            (ROOT / f).write_text(out)
+        elif opt("--preview"):
+            dest = Path(opt("--preview")) / f
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(out)
+
+    counts = collections.Counter(row["verdict"] for row in rows)
+    reasons = collections.Counter(row["reason"] for row in rows if row["verdict"] == "refused")
+    details = collections.Counter(row["detail"].split(":")[0] for row in rows
+                                  if row["verdict"] == "refused" and row["reason"] == "other" and row["detail"])
+    hand = collections.defaultdict(set)
+    for row in rows:
+        if row["reason"] == "pointer_or_size" and row["owner"]:
+            hand[row["owner"]].add(row["detail"])
+    public = [{k: v for k, v in row.items() if not k.startswith("_")} for row in rows]
+    report = {"applied": apply_, "files_scanned": len(files), "copies": len(rows),
+              "verdicts": dict(counts), "refusals": dict(reasons), "other_details": dict(details),
+              "files_changed": changed, "owners_to_type_by_hand": sorted(hand),
+              "parse_errors": {f: scanned[f]["errors"][0] for f in files if scanned[f]["errors"]}, "rows": public}
+    if opt("--json"):
+        Path(opt("--json")).write_text(json.dumps(report, indent=1) + "\n")
+    if opt("--md"):
+        md = [f"# scaffold_alias {'(applied)' if apply_ else '(dry run)'}", "",
+              f"{len(rows)} copy definitions; verdicts {dict(counts)}; refusals {dict(reasons)}", "",
+              "| file | line | copy | owner | offset | verdict | reason | detail |", "|---|---|---|---|---|---|---|---|"]
+        for row in public:
+            md.append(f"| {row['file']} | {row['line']} | `{row['name']}` | {row['owner'] or ''} | "
+                      f"{row['offset'] or ''} | {row['verdict']} | {row['reason'] or ''} | "
+                      f"{(row['detail'] or '').replace('|', '/')} |")
+        Path(opt("--md")).write_text("\n".join(md) + "\n")
+    print(f"{len(files)} files; {len(rows)} copies; {dict(counts)}; refusals {dict(reasons)}; "
+          f"other {dict(details)}; {'changed' if apply_ else 'would change'} {len(changed)} files; "
+          f"{len(hand)} owners need hand typing")
+
+
+if __name__ == "__main__":
+    main()
