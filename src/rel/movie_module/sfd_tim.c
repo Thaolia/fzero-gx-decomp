@@ -623,6 +623,12 @@ void fn_12_2E334(s32 value, MovieTime *time, s32 *result, s32 *out_value) {
 /* --- rel/movie_module/fn_12_2E374.c --- */
 /* --- rel/movie_module/fn_12_2E374.c --- */
 typedef u32 (*fn_12_2E374_Fn0)(u32, u32, u32, u32);
+/* Slot i of row v1/8 of the [9][2] handler table lbl_12_rodata_E34. */
+#ifdef __MWERKS__
+#define FN_12_2E374_SLOT(v1, i) ((u8 *)((u8 *)&lbl_12_rodata_E34 + (v1)) + ((i) << 2))
+#else
+#define FN_12_2E374_SLOT(v1, i) ((u8 *)((void (**)(void))&lbl_12_rodata_E34 + ((v1) >> 2) + (i)))
+#endif
 
 
 void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
@@ -635,14 +641,14 @@ void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
     v1 = (v0 << 3);
     v2 = (v0 << 2);
     v3 = *(u32 *)((u8 *)&(*((u32 *)&lbl_12_rodata_E10)) + v2);
-    if (*(u32 *)((u8 *)((u8 *)&lbl_12_rodata_E34 + v1) + (*(u32 *)((u8 *)arg0 + 4) << 2)) == 0) {
+    if (*(uptr *)FN_12_2E374_SLOT(v1, *(u32 *)((u8 *)arg0 + 4)) == 0) {
     v3 = 0;
     fn_12_24A88( (uptr)(v3), (0xFF000000 + 545));
     v3 = 0;
     *(u32 *)((u8 *)arg1 + 0) = v3;
     *(u32 *)((u8 *)arg2 + 0) = 1;
     } else {
-    t1 = ((fn_12_2E374_Fn0)*(uptr *)((u8 *)((u8 *)&lbl_12_rodata_E34 + v1) + (*(u32 *)((u8 *)arg0 + 4) << 2)))(v3, arg0, arg1, arg2);
+    t1 = ((fn_12_2E374_Fn0)*(uptr *)FN_12_2E374_SLOT(v1, *(u32 *)((u8 *)arg0 + 4)))(v3, arg0, arg1, arg2);
     v3 = t1;
     }
 }

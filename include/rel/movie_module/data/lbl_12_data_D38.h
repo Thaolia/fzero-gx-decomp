@@ -3,10 +3,11 @@
 
 #include "types.h"
 
+/* Reserved interface slots: pointer-sized, as the readers declare them. */
 typedef struct {
-    u32 at_0;
-    u32 at_4;
-    u32 at_8;
+    void *at_0;
+    void *at_4;
+    void *at_8;
     void (*at_C)(void);
     void (*at_10)(void);
     void (*at_14)(void);

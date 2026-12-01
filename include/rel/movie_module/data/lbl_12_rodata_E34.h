@@ -3,9 +3,10 @@
 
 #include "types.h"
 
+/* fn_12_2E374's [9][2] handler table; row 0 is empty. */
 typedef struct {
-    u32 at_0;
-    u32 at_4;
+    void (*at_0)(void);
+    void (*at_4)(void);
     void (*at_8)(void);
     void (*at_C)(void);
     void (*at_10)(void);
