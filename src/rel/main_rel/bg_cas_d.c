@@ -120,7 +120,7 @@ extern void DCFlushRange(void *, u32);
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
 extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
 extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
-extern u32 GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern void GXLoadTexMtxImm(void *, u32, u32);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_1011CC(int, int);
@@ -162,7 +162,6 @@ extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80015C1C(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
-extern u32 fn_800371F8(u32, void *);
 extern void fn_8006E294(void *);
 extern void fn_8006EDBC(Vec3 *arg0, Vec3 *arg1, s16 *arg2, s16 *arg3);
 extern void fn_800720B0(s32 arg0);
@@ -1525,7 +1524,7 @@ void fn_1_10069C(void *obj_raw) {
     fn_800724C8();
     fn_8007245C(0x2200);
     lbl_8006D758();
-    GXLoadPosMtxImm((uptr)lbl_801A6D00, 0);
+    GXLoadPosMtxImm(lbl_801A6D00, 0);
 
     CUR(0) = 216;
     CUR(1) = 122;

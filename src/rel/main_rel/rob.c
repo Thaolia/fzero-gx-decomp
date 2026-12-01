@@ -4543,12 +4543,11 @@ extern void fn_1_43F4(void);
 extern int fn_1_45730(void *, Sig_fn_1_45730_LoadResult *);
 extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
 extern s32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void *fn_1_45D0(void *, s32, const char *, s32);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void *fn_1_4630(u32, u32, void *, u32);
 extern s32 fn_1_465D0(char *path, s32 arg1);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_46C70();
-extern void fn_1_49514(GXColor *);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495C8(u8);
 extern void fn_1_495D8(s32, s32, f32);
@@ -4700,7 +4699,7 @@ extern void fn_80073678(u32);
 extern void fn_800737E4(void *, s32);
 extern void fn_80073C6C(s32);
 extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_80074300();
+extern void fn_80074300(u16, u16, u16, u16);
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_80074660(u32);
 extern void fn_80074788(u32);
@@ -8657,7 +8656,7 @@ void fn_1_95EF0(void *arg0) {
     }
     temp_r4 = *(u32 *)((u8 *)(arg0) + 336);
     if (temp_r4 != 0) {
-        fn_1_46B4(lbl_801A6410, temp_r4, (void *)((const char *)("rob.c")), 0xB44);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4, (void *)((const char *)("rob.c")), 0xB44);
         (*(u32 *)((u8 *)(arg0) + 336)) = 0U;
     }
     temp_r3_2 = (*(void **)((u8 *)(arg0) + 364));
@@ -8667,7 +8666,7 @@ void fn_1_95EF0(void *arg0) {
     }
     temp_r4_2 = *(u32 *)((u8 *)(arg0) + 368);
     if (temp_r4_2 != 0) {
-        fn_1_46B4(lbl_801A6410, temp_r4_2, (void *)((const char *)("rob.c")), 0xB49);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4_2, (void *)((const char *)("rob.c")), 0xB49);
         (*(u32 *)((u8 *)(arg0) + 368)) = 0U;
     }
     temp_r3_3 = (*(void **)((u8 *)(arg0) + 396));
@@ -8677,7 +8676,7 @@ void fn_1_95EF0(void *arg0) {
     }
     temp_r4_3 = *(u32 *)((u8 *)(arg0) + 400);
     if (temp_r4_3 != 0) {
-        fn_1_46B4(lbl_801A6410, temp_r4_3, (void *)((const char *)("rob.c")), 0xB4B);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4_3, (void *)((const char *)("rob.c")), 0xB4B);
         (*(u32 *)((u8 *)(arg0) + 400)) = 0U;
     }
     temp_r3_4 = (*(void **)((u8 *)(arg0) + 428));
@@ -8687,7 +8686,7 @@ void fn_1_95EF0(void *arg0) {
     }
     temp_r4_4 = *(u32 *)((u8 *)(arg0) + 432);
     if (temp_r4_4 != 0) {
-        fn_1_46B4(lbl_801A6410, temp_r4_4, (void *)((const char *)("rob.c")), 0xB4D);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4_4, (void *)((const char *)("rob.c")), 0xB4D);
         (*(u32 *)((u8 *)(arg0) + 432)) = 0U;
     }
     temp_r3_5 = (*(void **)((u8 *)(arg0) + 460));
@@ -8697,7 +8696,7 @@ void fn_1_95EF0(void *arg0) {
     }
     temp_r4_5 = *(u32 *)((u8 *)(arg0) + 464);
     if (temp_r4_5 != 0) {
-        fn_1_46B4(lbl_801A6410, temp_r4_5, (void *)((const char *)("rob.c")), 0xB4F);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4_5, (void *)((const char *)("rob.c")), 0xB4F);
         (*(u32 *)((u8 *)(arg0) + 464)) = 0U;
     }
     temp_r3_6 = (*(void **)((u8 *)(arg0) + 492));
@@ -8707,7 +8706,7 @@ void fn_1_95EF0(void *arg0) {
     }
     temp_r4_6 = *(u32 *)((u8 *)(arg0) + 496);
     if (temp_r4_6 != 0) {
-        fn_1_46B4(lbl_801A6410, temp_r4_6, (void *)((const char *)("rob.c")), 0xB51);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4_6, (void *)((const char *)("rob.c")), 0xB51);
         (*(u32 *)((u8 *)(arg0) + 496)) = 0U;
     }
     var_r28 = arg0;
@@ -8720,7 +8719,7 @@ void fn_1_95EF0(void *arg0) {
         }
         temp_r4_7 = *(u32 *)((u8 *)(var_r28) + 528);
         if (temp_r4_7 != 0) {
-            fn_1_46B4(lbl_801A6410, temp_r4_7, (void *)((const char *)("rob.c")), 0xB54);
+            fn_1_46B4(lbl_801A6410, (void *)(uptr)temp_r4_7, (void *)((const char *)("rob.c")), 0xB54);
             (*(u32 *)((u8 *)(var_r28) + 528)) = 0U;
         }
         var_r27 += 1;
@@ -9600,7 +9599,7 @@ s16 fn_1_98104(Fn198104Obj *obj) {
 
     saved = ptr->value_1C;
     if (ptr->value_2C != 0) {
-        fn_1_46B4(lbl_801A6410, ptr->value_2C, (void *)"rob.c", 0xfc0);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)ptr->value_2C, (void *)"rob.c", 0xfc0);
         ptr->value_2C = 0;
     }
 

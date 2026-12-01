@@ -214,7 +214,11 @@ extern void fn_1_49748(f32);
 extern void fn_1_495C8(int);
 extern void fn_1_49590(f32);
 extern void fn_1_4955C(f32,f32);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32*);
+#endif
 extern void fn_1_494DC(s16);
 extern void fn_1_4965C(u8);
 extern void fn_1_51678(FontDrawPacket*,u32,s16,s16,s16,s16);
@@ -256,7 +260,7 @@ void fn_1_157950(void) {
                 fn_1_495C8((s8)v4->unk_8);
                 fn_1_49590(0.5f);
                 fn_1_4955C(v4->unk_C/24.0f,v4->unk_E/24.0f);
-                color = v4->unk_14; fn_1_49514(&color);
+                color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
                 break;
             }
             case 1: {
@@ -266,7 +270,7 @@ void fn_1_157950(void) {
                 fn_1_495C8((s8)v4->unk_8);
                 fn_1_49590(0.5f);
                 fn_1_4955C(v4->unk_C/18.0f,v4->unk_E/18.0f);
-                color = v4->unk_14; fn_1_49514(&color);
+                color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
                 break;
             }
             case 2: {
@@ -277,7 +281,7 @@ void fn_1_157950(void) {
                 fn_1_495C8((s8)v4->unk_8);
                 fn_1_49590(0.5f);
                 fn_1_4955C(v4->unk_C/24.0f,v4->unk_E/24.0f);
-                color = v4->unk_14; fn_1_49514(&color);
+                color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
                 break;
             }
             case 6: {
@@ -289,7 +293,7 @@ void fn_1_157950(void) {
                 fn_1_495C8((s8)v4->unk_8);
                 fn_1_49590(0.5f);
                 fn_1_4955C(v4->unk_C/24.0f,v4->unk_E/24.0f);
-                color = v4->unk_14; fn_1_49514(&color);
+                color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
                 break;
             }
             case 3: {
@@ -393,7 +397,11 @@ extern void fn_1_495B0(u32);
 extern void fn_1_49748(f32);
 extern void fn_1_49590(f32);
 extern void fn_1_4955C(f32, f32);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
+#endif
 extern void fn_1_494DC(s16);
 extern void fn_1_4965C(u8);
 extern void fn_1_51678(FontDrawPacket *, u32, s16, s16, s16, s16);
@@ -440,7 +448,7 @@ void fn_1_157FC8(void) {
                     fn_1_49590(0.5f);
                     fn_1_4955C(v2->unk_C / 24.0f, v2->unk_E / 24.0f);
                     color = v2->unk_14;
-                    fn_1_49514(&color);
+                    fn_1_49514(FONT_COLOR_WORD_AT(&color));
                     break;
                 }
                 case 1: {
@@ -452,7 +460,7 @@ void fn_1_157FC8(void) {
                     fn_1_49590(0.5f);
                     fn_1_4955C(v2->unk_C / 18.0f, v2->unk_E / 18.0f);
                     color = v2->unk_14;
-                    fn_1_49514(&color);
+                    fn_1_49514(FONT_COLOR_WORD_AT(&color));
                     break;
                 }
                 case 2: {
@@ -465,7 +473,7 @@ void fn_1_157FC8(void) {
                     fn_1_49590(0.5f);
                     fn_1_4955C(v2->unk_C / 24.0f, v2->unk_E / 24.0f);
                     color = v2->unk_14;
-                    fn_1_49514(&color);
+                    fn_1_49514(FONT_COLOR_WORD_AT(&color));
                     break;
                 }
                 case 6: {
@@ -479,7 +487,7 @@ void fn_1_157FC8(void) {
                     fn_1_49590(0.5f);
                     fn_1_4955C(v2->unk_C / 24.0f, v2->unk_E / 24.0f);
                     color = v2->unk_14;
-                    fn_1_49514(&color);
+                    fn_1_49514(FONT_COLOR_WORD_AT(&color));
                     break;
                 }
                 case 3: {

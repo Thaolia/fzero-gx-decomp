@@ -1141,15 +1141,19 @@ extern int fn_1_45730(void *arg0, LoadResult *result);
 extern void fn_1_45850(void *);
 extern void fn_1_458A0(void *, void *, void *, u32);
 extern u32 fn_1_45B2C(void *);
-extern s32 fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_485A8(s32 index);
 extern u16 fn_1_48690(u32 unused);
 extern u16 fn_1_486C4(u32 value);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 index);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
+#endif
 extern void fn_1_4954C(f32 value);
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_49590(f32 value);
@@ -1227,7 +1231,7 @@ extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void fn_8006E250(f32 *src, f32 *dst);
 extern void fn_8006E2B0(f32 *src, f32 *dst);
 extern void fn_8006F78C(Fn183D28Vec3 *, Sig_fn_8006F78C_Fn8006F78CData *, f32);
-extern u32 fn_80071100(u32 arg0, uptr arg1, u32 arg2);
+extern void *fn_80071100(void *arg0, void *arg1, void *arg2);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
@@ -2090,7 +2094,7 @@ s16 fn_1_C8294(const EnemyCtrlEntry *entries, u8 count, s32 flag) {
         fn_1_496FC(dx + entries[i].ofs_x, dy + entries[i].ofs_y);
         fn_1_4954C(i * 10 + 2);
         color = lbl_1_rodata_5C94;
-        fn_1_49514((u32 *)&color);
+        fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color));
         if (!flag) {
             fn_1_4955C(1.1f, 1.1f);
         }
@@ -3869,7 +3873,7 @@ void fn_1_CEB38(void) {
 
             color = clear_color;
         }
-        fn_1_49514((u32 *)&color);
+        fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color));
         fn_1_49590(0.5f);
         fn_1_4955C(1.5f, 1.5f);
         fn_1_4AE0C("CLEAR TIME");
@@ -3914,7 +3918,7 @@ void fn_1_CF5B0(s32 self) {
             fn_1_49410();
             if (var_r30 != 0) {
                 spC = lbl_1_rodata_5FF0;
-                fn_1_49514((u32 *)&spC);
+                fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&spC));
             }
             fn_1_494DC(0x10);
             fn_1_495C8(9);
@@ -3936,7 +3940,7 @@ void fn_1_CF5B0(s32 self) {
             fn_1_494DC(0x11);
             fn_1_495C8(9);
             sp8 = lbl_1_rodata_5FF4;
-            fn_1_49514((u32 *)&sp8);
+            fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&sp8));
             fn_1_495A0(0.5f);
             if (var_r31 > 0x63) {
                 fn_1_4955C(0.67f, 1.0f);
@@ -4117,19 +4121,19 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
         fn_1_495B0(0x80000000);
     }
     loc_14 = color0.unk_0;
-    fn_1_49514(&loc_14);
+    fn_1_49514(FONT_COLOR_WORD_AT(&loc_14));
     fn_1_49748(0.21f);
     fn_1_495A0(v0);
     v4 = arg1;
     v5 = arg2;
     fn_1_52968 FN_1_52968_ARGS(v4, v5, 4.0f, arg0);
     loc_10 = color1.unk_0;
-    fn_1_49514(&loc_10);
+    fn_1_49514(FONT_COLOR_WORD_AT(&loc_10));
     fn_1_49748(0.17f);
     fn_1_495A0(v1);
     fn_1_52968 FN_1_52968_ARGS(v4, v5, 3.0f, arg0);
     loc_C = color2.unk_0;
-    fn_1_49514(&loc_C);
+    fn_1_49514(FONT_COLOR_WORD_AT(&loc_C));
     fn_1_49748(0.12f);
     fn_1_495A0(v9);
     fn_1_52968 FN_1_52968_ARGS(v4, v5, 2.0f, arg0);
@@ -4140,7 +4144,7 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
     *(f32 *)&packet.a[2] = 1.0f;
     fn_1_51914( (const FontDrawPacket *)(const struct fn_1_CFCA4_Copy88 *)(&packet));
     loc_8 = color3.unk_0;
-    fn_1_49514(&loc_8);
+    fn_1_49514(FONT_COLOR_WORD_AT(&loc_8));
     fn_1_49748(0.0f);
     fn_1_495A0(arg3);
     fn_1_495B0(0x80000000);
@@ -4253,7 +4257,7 @@ void fn_1_D01B0(u32 unused1, s16 unused2, f32 farg0) {
     fn_1_4954C(4.0f);
     fn_1_495A0(farg0);
     *(GXColor *)&sp8[0] = lbl_1_rodata_6058;
-    fn_1_49514(sp8);
+    fn_1_49514(FONT_COLOR_BYTES_AT(sp8));
     fn_1_495FC();
     fn_1_4AE0C("%02d;%02d<%03d", (u8) (flags >> 0x14U), (u8) (flags >> 0xCU), flags & 0xFFF);
 }

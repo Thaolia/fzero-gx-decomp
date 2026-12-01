@@ -659,7 +659,11 @@ extern void fn_1_49680(f32 value1, f32 value2);
 extern void fn_1_A93C4(u32 arg0);
 extern void fn_1_4A0D8(const char *s);
 extern void fn_1_520CC(void);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
+#endif
 extern void fn_8006F6A8(void *arg0);
 extern void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side);
 extern void fn_1_A943C(u32 arg0, u32 arg1);
@@ -2236,7 +2240,7 @@ void fn_1_A93C4(u32 arg0) {
     loc_8[6] = v2;
     loc_8[7] = (((arg0 & 0x3) << 6) | 63);
     *(u32 *)&loc_8[0] = *(u32 *)&loc_8[4];
-    fn_1_49514((u32 *)loc_8);
+    fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)loc_8));
 }
 /* fzgx:end fn_1_A93C4 */
 

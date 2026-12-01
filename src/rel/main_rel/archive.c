@@ -278,7 +278,7 @@ extern void fn_1_C2454(void);
 extern s32 fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
 extern int lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 lbl_1_bss_8CA44[10];
 extern uptr fn_1_435C();
 extern s32 fn_1_45730(void *arg0, void *arg1);
@@ -537,7 +537,7 @@ uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
             *(u32 *)((u8 *)e + 0x68) = tmp2;
-            fn_1_46B4((uptr)lbl_801A6410, (u32)tmp, (const char *)(strings + 8), 0xC3);
+            fn_1_46B4((uptr)lbl_801A6410, (void *)(uptr)((u32)tmp), (const char *)(strings + 8), 0xC3);
         } else {
             tmp = (uptr)fn_1_45D0((uptr)lbl_801A6410, aligned, strings + 8, 0xC5);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
@@ -594,7 +594,7 @@ u32 handle;
 fzgx_elem_lbl_1_bss_897AC fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[0x40];
 void fn_1_12A734(s32 idx) {
 if (fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].state == 1) {
-fn_1_46B4(*(u32 *)&lbl_801A6410, fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].handle, (((char *)&lbl_1_data_40608)), 0x145);
+fn_1_46B4(*(u32 *)&lbl_801A6410, (void *)(uptr)fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].handle, (((char *)&lbl_1_data_40608)), 0x145);
 fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].state = 0;
 } else {
 OSPanic((((char *)&lbl_1_data_40608)), 0x149, (((char *)&lbl_1_data_40720)));
@@ -819,7 +819,7 @@ void fn_1_12AB38(void *arg0) {
 // Register the archive table only on its first use.
 void fn_1_12ABB4(void *archive) {
     if (lbl_1_bss_897A4 == 0) {
-        fn_1_46B4((uptr)lbl_801A6410, (uptr)archive, (const char *)lbl_1_data_40608, 0x1e0);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)archive, (const char *)lbl_1_data_40608, 0x1e0);
     }
 }
 /* fzgx:end fn_1_12ABB4 */

@@ -1174,13 +1174,12 @@ extern void fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u32 fn_1_45B2C(void *);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_485A8(s32 index);
 extern u16 fn_1_48690(u32 unused);
 extern u16 fn_1_486C4(u32 value);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 index);
-extern void fn_1_49514(u32 *value);
 extern void fn_1_4954C(f32 value);
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_49590(f32 value);
@@ -3016,11 +3015,11 @@ void fn_1_C42F4(Machine *cars)
 /* fzgx:begin fn_1_C47B4 */
 void fn_1_C47B4(void) {
     if (lbl_1_bss_7AC48 != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC48, (const char *)lbl_1_data_3D234, 0x4af);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC48, (const char *)lbl_1_data_3D234, 0x4af);
     }
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC58, (const char *)lbl_1_data_3D234, 0x4b0);
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC54, (const char *)lbl_1_data_3D234, 0x4b1);
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)lbl_1_bss_7AC50, (const char *)lbl_1_data_3D234, 0x4b2);
+    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC58, (const char *)lbl_1_data_3D234, 0x4b0);
+    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC54, (const char *)lbl_1_data_3D234, 0x4b1);
+    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC50, (const char *)lbl_1_data_3D234, 0x4b2);
     lbl_1_bss_7AC48 = NULL;
     lbl_1_bss_7AC58 = NULL;
     lbl_1_bss_7AC54 = NULL;

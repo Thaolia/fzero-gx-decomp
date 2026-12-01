@@ -73,7 +73,7 @@ extern u8 lbl_1_bss_A48[];
 extern uptr lbl_1_data_418D4[];
 
 extern void *fn_1_45D0(u32, u32, const char *, u32);
-extern void fn_1_46B4(u32, u32, const char *, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_435C(uptr);
 extern u32 fn_1_426C(u32);
@@ -102,28 +102,10 @@ extern void fn_1_49514();
 #define FONT_COLOR_BYTES(c) (&(c))
 #define FONT_COLOR_VALUE(c) (c)
 #else
-typedef struct OptFontColor { u8 r, g, b, a; } OptFontColor;
-extern void fn_1_49514(OptFontColor);
-static inline OptFontColor opt_font_color_word(u32 rgba) {
-    OptFontColor c;
-    c.r = rgba >> 24;
-    c.g = rgba >> 16;
-    c.b = rgba >> 8;
-    c.a = rgba;
-    return c;
-}
-static inline OptFontColor opt_font_color_bytes(const void *p) {
-    const u8 *b = p;
-    OptFontColor c;
-    c.r = b[0];
-    c.g = b[1];
-    c.b = b[2];
-    c.a = b[3];
-    return c;
-}
-#define FONT_COLOR_WORD(w) opt_font_color_word(w)
-#define FONT_COLOR_BYTES(c) opt_font_color_bytes(&(c))
-#define FONT_COLOR_VALUE(c) opt_font_color_bytes(&(c))
+#include "font_color.h"
+#define FONT_COLOR_WORD(w) font_color_word(w)
+#define FONT_COLOR_BYTES(c) font_color_bytes(&(c))
+#define FONT_COLOR_VALUE(c) font_color_bytes(&(c))
 #endif
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4955C(f32, f32);
@@ -280,7 +262,7 @@ u32 n2;
 s32 e;
 p = arg0;
 if (lbl_4_bss_5684 != 0) {
-fn_1_46B4(lbl_801A6410, (uptr)p, "name_entry.c", 0xFB);
+fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0xFB);
 fn_1_4060();
 return;
 }
@@ -393,7 +375,7 @@ fn_1_4955C(1.6666666f, 1.6666666f);
 break;
 case 4:
 if (p->unk_1 == 0) {
-fn_1_46B4(lbl_801A6410, (uptr)p, "name_entry.c", 0x169);
+fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0x169);
 fn_1_4060();
 return;
 }
@@ -483,7 +465,7 @@ v1 = (uptr)&lbl_801A6410;
 v3 = (sptr)"name_entry.c";
 v1 = *(u32 *)(v1);
 v4 = 465;
-fn_1_46B4(v1, v2, (const char *)v3, v4);
+fn_1_46B4(v1, (void *)(uptr)v2, (const char *)v3, v4);
 v1 = fn_1_4060();
 } else {
 fn_1_49410();
@@ -1491,7 +1473,7 @@ void fn_4_D760(void) {
 
     fn_1_435C(lbl_4_bss_5680->unk_8);
     fn_1_426C(lbl_4_bss_5680->unk_1C);
-    fn_1_46B4(lbl_801A6410, (uptr)lbl_4_bss_5680, "name_entry.c", 1378);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_4_bss_5680, "name_entry.c", 1378);
     lbl_4_bss_5680 = 0;
 }
 /* fzgx:end fn_4_D760 */

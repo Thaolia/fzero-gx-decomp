@@ -114,7 +114,7 @@ extern s32 fn_1_4C10(void);
 extern u32 fn_1_5370(s8, u32);
 extern s32 fn_1_3FC38(void);
 extern void fn_1_A5EFC(void);
-extern u32 fn_1_46B4();
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the prototype's u8 count adds a clrlwi before one call */
@@ -9638,7 +9638,7 @@ void fn_8_4E90(void) {
     p_lbl_8_bss_0->unk_242 = 0;
     fn_8_68D8();
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, &lbl_8_data_434, 3359);
+    fn_1_46B4((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, (void *)(uptr)p_lbl_8_bss_0->unk_8, (const char *)(&lbl_8_data_434), 3359);
     p_lbl_8_bss_0->unk_8 = 0;
     }
     t2 = fn_1_7BA08(32, 32, 64);
@@ -9734,7 +9734,7 @@ void fn_8_516C(void) {
     p_lbl_8_bss_0->unk_288 = 0;
     }
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_516C_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (uptr)&lbl_8_data_434, 3405);
+    fn_1_46B4((*(struct fn_8_516C_lbl_801A6410 *)&lbl_801A6410).unk_0, (void *)(uptr)p_lbl_8_bss_0->unk_8, (const char *)&lbl_8_data_434, 3405);
     p_lbl_8_bss_0->unk_8 = 0;
     }
     v0 = (*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
@@ -9796,7 +9796,7 @@ void fn_8_5218(void) {
         state->reset = 0;
         fn_8_6A50();
         if (state->resource != 0) {
-            fn_1_46B4(lbl_801A6410, state->resource, &data->unk0[0x434], 0xdb2);
+            fn_1_46B4(lbl_801A6410, state->resource, (const char *)(&data->unk0[0x434]), 0xdb2);
             state->resource = 0;
         }
         state->resource = (void *)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40),
@@ -9896,7 +9896,7 @@ void fn_8_5514(void) {
     p_lbl_8_bss_0->unk_288 = 0;
     }
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_5514_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (uptr)&lbl_8_data_434, 3560);
+    fn_1_46B4((*(struct fn_8_5514_lbl_801A6410 *)&lbl_801A6410).unk_0, (void *)(uptr)p_lbl_8_bss_0->unk_8, (const char *)&lbl_8_data_434, 3560);
     p_lbl_8_bss_0->unk_8 = 0;
     }
     v0 = (*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;

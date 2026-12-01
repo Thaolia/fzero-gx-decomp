@@ -6,6 +6,7 @@
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/bg_cas.h"
 #include "mathutil_lc.h"
+#include "font_color.h"
 
 
 
@@ -131,9 +132,7 @@ struct fn_1_FD3A8_fn_1_FD3A8_lbl_1_rodata_7600 {
  u8 pad_0[0xC]; f32 unk_C; u8 pad_10[4]; f32 unk_14; u8 pad_18[4]; f32 unk_1C; u8 pad_20[0x28]; u32 unk_48; f32 unk_4C;
 };
 
-typedef struct {
-    u8 r, g, b, a;
-} Sig_fn_800371F8_GXColor;
+typedef FontColorRGBA Sig_fn_800371F8_GXColor;
 
 typedef struct { f32 m[12]; } Mat;
 
@@ -217,7 +216,7 @@ extern void C_MTXFrustum(void *,f32,f32,f32,f32,f32,f32);
 extern void fn_800737E4(void *,s32);
 extern void fn_80038EEC(f32 left, f32 top, f32 width, f32 height, f32 near_z, f32 far_z);
 extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_80074300();
+extern void fn_80074300(u16, u16, u16, u16);
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the colour word is passed by address, which is how
@@ -237,7 +236,15 @@ extern void fn_80072270(void *);
 extern void fn_1_FF6B8(void *em_raw);
 extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
 extern void GXLoadTexMtxImm(void *, u32, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by
+   value (MWCC passes a pointer to a copy); this unit passes the address of its own copy */
 extern u32 fn_800371F8(u32, void *);
+#define TEV_COLOR_ARG(c) ((void *)(Sig_fn_800371F8_GXColor *)(&(c)))
+#else
+extern void fn_800371F8(s32, Sig_fn_800371F8_GXColor);
+#define TEV_COLOR_ARG(c) (c)
+#endif
 extern u32 lbl_8006DCA4(void);
 extern void fn_1_57720(u32 type, u32 src, u32 dst, u32 op);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
@@ -780,7 +787,7 @@ allowed:
     fn_80074788(1);
     fn_800747D0(4, 0, 0, 0, 0, 2, 2);
     c = *(Sig_fn_800371F8_GXColor *)&v;
-    fn_800371F8(0, (void *)(Sig_fn_800371F8_GXColor *)(&c));
+    fn_800371F8(0, TEV_COLOR_ARG(c));
     fn_80074918(1, 7, 0);
     fn_800720B0(0);
     fn_80072864(2);
@@ -964,7 +971,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  GXInitTexObj((void *)(lbl_1_data_3EFA8+0x20),(u8 *)arg0+0x60,64,64,5,0,0,0);
  {f32 z=p_pool->unk_C; GXInitTexObjLOD((void *)(lbl_1_data_3EFA8+0x20),1,1,z,z,z,0,0,0);}
  fn_800724C8(); fn_8007245C(0x2200); loc_10[0]=p_pool->unk_48;
- fn_80074788(1); fn_800747D0(4,0,0,0,0,2,2); loc_10[1]=loc_10[0]; lab_t1=&loc_10[1]; fn_800371F8(1,lab_t1);
+ fn_80074788(1); fn_800747D0(4,0,0,0,0,2,2); loc_10[1]=loc_10[0]; lab_t1=&loc_10[1]; fn_800371F8(1,FONT_COLOR_WORD_AT(lab_t1));
  fn_80074918(1,7,0); fn_800728A8(1,4,5,0); fn_800720B0(0); fn_80072864(2);
  fn_80073778((void *)(lbl_1_data_3EFA8+0x20),0);
  GXLoadTexMtxImm((void *)lbl_801A6D00.unk_0,30,0);

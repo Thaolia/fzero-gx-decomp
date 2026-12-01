@@ -135,23 +135,14 @@ extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f
 extern f32 lbl_8006D188(u32);
 extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_49410(void);
+#include "font_color.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
  * pointer to a copy); the callers keep it as an RGBA word, so MWCC keeps the word's address */
 extern void fn_1_49514(u32 *);
 #define FONT_COLOR_ARG(w) (&(w))
 #else
-typedef struct EmbFontColor { u8 r, g, b, a; } EmbFontColor;
-extern void fn_1_49514(EmbFontColor);
-static inline EmbFontColor emb_font_color(u32 rgba) {
-    EmbFontColor c;
-    c.r = rgba >> 24;
-    c.g = rgba >> 16;
-    c.b = rgba >> 8;
-    c.a = rgba;
-    return c;
-}
-#define FONT_COLOR_ARG(w) emb_font_color(w)
+#define FONT_COLOR_ARG(w) font_color_word(w)
 #endif
 extern void fn_1_495C8(u8 value);
 extern void fn_1_4954C(f32 value);

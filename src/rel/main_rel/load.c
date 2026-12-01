@@ -109,8 +109,8 @@ extern u8 lbl_1_bss_3E024[52];
 extern char lbl_1_data_1A3AC[5];
 extern char *strcpy(char *dst, const char *src);
 extern u32 lbl_801A6410;
-extern uptr fn_1_4630();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern char *strcat(char *dest, const char *src);
 extern void fn_1_48004(s32 index, s32 image);
 extern int fn_1_45D78(u32 start, u32 size, u32 *out_end, s32 mode);
@@ -188,7 +188,14 @@ extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
 extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_80072864(u32 arg0);
 extern void fn_8007245C(u32 value);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by
+   value (MWCC passes a pointer to a copy); this unit passes the address of its own copy */
 extern u32 fn_800371F8(u32, void *);
+#else
+extern void fn_800371F8(s32, FontColorRGBA);
+#endif
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 
 /* fzgx:begin fn_1_451E4 */
@@ -1130,7 +1137,7 @@ void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, u32 size) {
 
     base = object->unk_04;
     entry = &base[index];
-    result = ((void *)fn_1_4630(lbl_801A6410, size, (*(u8 (*)[76])&lbl_1_data_6730), 0x3f4));
+    result = ((void *)fn_1_4630(lbl_801A6410, size, (const char *)((*(u8 (*)[76])&lbl_1_data_6730)), 0x3f4));
     value = entry->unk_00;
     strcpy( (char *)(void *)(arg2), (const char *)(void *)(object->unk_10 + (value & 0x00ffffff)));
 
@@ -1148,7 +1155,7 @@ void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, u32 size) {
         }
     }
 
-    fn_1_46B4(lbl_801A6410, (uptr)(void *)(result), (const char *)(u8 *)((*(u8 (*)[76])&lbl_1_data_6730)), 0x402);
+    fn_1_46B4(lbl_801A6410, (void *)(result), (const char *)(u8 *)((*(u8 (*)[76])&lbl_1_data_6730)), 0x402);
 }
 /* fzgx:end fn_1_464BC */
 
@@ -1931,7 +1938,7 @@ void fn_1_47330(Pos *pos, f32 width, f32 height) {
     fn_8007245C(512);
     {
         Color color = { 0x00, 0x00, 0x00, 0xFF };
-        fn_800371F8(1, &color);
+        fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
     }
     fn_8003462C(128, 7, 4);
     VERT(pos->x, pos->y, pos->z);
@@ -1944,7 +1951,7 @@ void fn_1_47330(Pos *pos, f32 width, f32 height) {
     pos->y += 1.0f;
     {
         Color color = { 0x7F, 0x7F, 0x7F, 0xFF };
-        fn_800371F8(1, &color);
+        fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
     }
     fn_8003462C(128, 7, 4);
     VERT(pos->x, pos->y, pos->z - 0.001f);
@@ -1953,7 +1960,7 @@ void fn_1_47330(Pos *pos, f32 width, f32 height) {
     VERT(pos->x, pos->y + height, pos->z - 0.001f);
     {
         Color color = { 0x00, 0x00, 0xFF, 0xFF };
-        fn_800371F8(1, &color);
+        fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
     }
     fn_8003462C(128, 7, 4);
     VERT(pos->x + fn_1_47330_fzgx_obj_lbl_1_bss_3DCDC * width / 16777216.0f, pos->y, pos->z - 0.002f);
@@ -1966,39 +1973,39 @@ void fn_1_47330(Pos *pos, f32 width, f32 height) {
         draw = 0;
         if (entry->unk_0 == 0x40000000) {
             Color color = { 0xFF, 0x00, 0x00, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x50000000) {
             Color color = { 0xFF, 0x7F, 0xFF, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x20000000) {
             Color color = { 0x7F, 0x00, 0x00, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x30000000) {
             Color color = { 0x7F, 0x3F, 0x7F, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x80000000) {
             Color color = { 0xFF, 0xFF, 0x00, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x04000000) {
             Color color = { 0x7F, 0x7F, 0x7F, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x14000000) {
             Color color = { 0xFF, 0xFF, 0xFF, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x48000000) {
             Color color = { 0x4F, 0xFF, 0x4F, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         } else if (entry->unk_0 == 0x58000000) {
             Color color = { 0xAF, 0xFF, 0x4F, 0xFF };
-            fn_800371F8(1, &color);
+            fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
             draw = 1;
         }
         if (draw) {

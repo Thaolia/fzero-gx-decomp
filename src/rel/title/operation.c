@@ -51,7 +51,14 @@ extern void lbl_8006DBE4(void);
 extern void fn_1_14E198(void *parts, void *part, s16 index, f32 alpha);
 extern void lbl_8006DC20(void);
 extern f32 lbl_8_rodata_2FC[27];
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by
+   value (MWCC passes a pointer to a copy); this unit passes the address of its own copy */
 extern u32 fn_800371F8(u32, void *);
+#else
+extern void fn_800371F8(s32, FontColorRGBA);
+#endif
 extern void fn_8003462C(u32, u32, u32);
 extern void fn_8007245C(u32);
 extern void fn_80072864(u32);
@@ -5721,7 +5728,11 @@ struct fn_8_A3A4_data {
 };
 
 extern void fn_1_494DC(s16);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
+#endif
 
 
 void fn_8_A3A4(void) {
@@ -5779,7 +5790,7 @@ void fn_8_A3A4(void) {
     fn_1_4954C((0.0900000036f));
     fn_1_4955C((1.0f), (1.11111116f));
     v140 = fn_8_A3A4__fzgx_pool_table13[0];
-    fn_1_49514(&v140);
+    fn_1_49514(FONT_COLOR_WORD_AT(&v140));
 
     if (bss->unk_124 <= bss->unk_128 && bss->unk_124 > bss->unk_128 * 2 / 3) {
         t = (f32)(bss->unk_124 - bss->unk_128 * 2 / 3) / (bss->unk_128 / 3);
@@ -9052,7 +9063,7 @@ void fn_8_C7B0(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     fn_80072864(2);
     fn_8007245C(512);
     loc_8 = *(u32 *)(arg0);
-    fn_800371F8(1, &loc_8);
+    fn_800371F8(1, FONT_COLOR_BYTES_AT(&loc_8));
     fn_8003462C(128, 7, 4);
     GXPosition3f32(arg3, arg1, lbl_8_rodata_2FC[0]);
     GXPosition3f32(arg4, arg1, lbl_8_rodata_2FC[0]);
@@ -9066,7 +9077,11 @@ void fn_8_C7B0(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 /* fzgx:begin fn_8_C9A8 */
 
 
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
+#endif
 
 struct TitlePool { f32 values[123]; };
 
@@ -9086,7 +9101,7 @@ void fn_8_C9A8(s32 x, s32 y, f32 alpha) {
     color = fn_8_C7B0__fzgx_pool_table24[0];
     ((u8 *)&color)[3] = ((255.0f) * alpha);
     copy = color;
-    fn_1_49514(&copy);
+    fn_1_49514(FONT_COLOR_WORD_AT(&copy));
     fn_1_4955C((2.0f), (2.0f));
     fn_1_496FC((x + 100), (y + 240));
     fn_1_4AE0C((char *)data + 0x224c);

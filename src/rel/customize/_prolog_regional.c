@@ -32,7 +32,7 @@ extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern void fn_3_8F8(void);
 extern void fn_3_BA0(void);
-extern void fn_3_1308C(u32, u32, u32);
+extern void fn_3_1308C(uptr *, uptr, uptr);
 extern void fn_3_11F60(u32, u32);
 extern void fn_1_A0680(void);
 extern void fn_1_3CF0(u32, u32);

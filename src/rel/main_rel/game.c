@@ -4959,7 +4959,7 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern void fn_1_46A60(void);
 extern u32 fn_1_46A8C(u32);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_46B44(void (*)(void *), void *);
 extern u32 fn_1_46C60(void);
 extern void fn_1_46EA8(u32);
@@ -4979,7 +4979,11 @@ extern u16 fn_1_486C4(u32);
 extern s32 fn_1_48B0(u32 arg0, u32 arg1);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(GXColor *color);
+#endif
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_49590(f32 value);
@@ -7518,7 +7522,7 @@ void fn_1_2F294(void) {
             char *name;
             f32 name_width;
 
-            fn_1_49514(&color);
+            fn_1_49514(FONT_COLOR_BYTES_AT(&color));
             a = alpha;
             if (a < 0.0f) {
                 a = 0.0f;
@@ -7538,7 +7542,7 @@ void fn_1_2F294(void) {
     height = (n * 12 + 40);
     {
         GXColor white = {0xFF, 0xFF, 0xFF, 0x00};
-        fn_1_49514(&white);
+        fn_1_49514(FONT_COLOR_BYTES_AT(&white));
     }
     fade = 1.1f * (lbl_1_bss_25BF8 * (1.0f - lbl_1_bss_25BFC));
     if (fade > 1.0f) {
@@ -7586,7 +7590,7 @@ void fn_1_2F294(void) {
             fn_1_4954C(0.0002f);
             {
                 GXColor white = {0xFF, 0xFF, 0xFF, 0x00};
-                fn_1_49514(&white);
+                fn_1_49514(FONT_COLOR_BYTES_AT(&white));
             }
             fn_1_495A0(fade);
             shift = 1.0f - fade;
@@ -7598,7 +7602,7 @@ void fn_1_2F294(void) {
                 char *answers[2] = {"YES", "NO"};
                 GXColor color = lbl_1_bss_25C28[i];
 
-                fn_1_49514(&color);
+                fn_1_49514(FONT_COLOR_BYTES_AT(&color));
                 alpha = 2.0f * (fade * (lbl_1_bss_25C28[i].a / 255.0f) - 0.5f);
                 if (alpha < 0.0f) {
                     alpha = 0.0f;
@@ -7619,7 +7623,7 @@ void fn_1_2F294(void) {
     }
     {
         GXColor white = {0xFF, 0xFF, 0xFF, 0x00};
-        fn_1_49514(&white);
+        fn_1_49514(FONT_COLOR_BYTES_AT(&white));
     }
     fn_1_49614();
 }
@@ -10587,7 +10591,7 @@ void fn_1_37E98(void) {
             camera_set_state_flag(0);
             fn_1_F7308();
             fn_1_6400();
-            fn_1_46B4(lbl_801A6410, lbl_1_bss_3C24, "game.c", 6148);
+            fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_3C24, "game.c", 6148);
             lbl_1_bss_3C24 = 0;
             if (lbl_1_bss_25E88 != 0) {
                 fn_1_435C(lbl_1_bss_25B88);
@@ -10608,7 +10612,7 @@ void fn_1_37E98(void) {
             fn_1_982C4();
             fn_80008E84(saved);
             fn_80009064(lbl_1_bss_262F8);
-            fn_1_46B4(lbl_801A6410, lbl_1_bss_26C18, "game.c", 5986);
+            fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_26C18, "game.c", 5986);
             fn_1_58854();
             if (lbl_1_bss_960 != 10 && lbl_1_bss_960 != 12 && !(lbl_1_bss_3C30.unk_0 & 0x400000)) {
                 fn_80008BEC(lbl_1_bss_5480, 0, 0x20700);
@@ -10638,9 +10642,9 @@ void fn_1_37E98(void) {
         fn_1_41A8();
         fn_1_435C(lbl_1_bss_5100);
         fn_1_41A8();
-        fn_1_46B4(lbl_801A6410, lbl_1_bss_5100, "game.c", 7345);
-        fn_1_46B4(lbl_801A6410, lbl_1_bss_25B88, "game.c", 7346);
-        fn_1_46B4(lbl_801A6410, lbl_1_bss_25CA4, "game.c", 7347);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_5100, "game.c", 7345);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_25B88, "game.c", 7346);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_25CA4, "game.c", 7347);
         if (lbl_1_bss_3C30.unk_0 & 0x800000) {
             fn_1_F2DDC();
             lbl_1_bss_3C30.unk_0 &= ~0x800000;
@@ -10657,12 +10661,12 @@ void fn_1_37E98(void) {
         fn_1_4DE04();
         fn_1_A7024(lbl_1_bss_26C48, lbl_1_bss_26C4C, lbl_1_bss_26C50, lbl_1_bss_26C54);
         if (lbl_1_bss_3C1C != 0) {
-            fn_1_46B4(lbl_801A6410, (uptr)lbl_1_bss_3C1C, "game.c", 7380);
+            fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_3C1C, "game.c", 7380);
             lbl_1_bss_3C1C = 0;
         }
         fn_1_410A0();
         fn_80009064(lbl_1_bss_25CCC);
-        fn_1_46B4(lbl_801A6410, lbl_1_bss_26C40, "game.c", 7392);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_26C40, "game.c", 7392);
         fn_1_D17E8();
         if (lbl_1_bss_3C10 == 0) {
             fn_1_2DE00(0);
@@ -13557,7 +13561,7 @@ void fn_1_403D4(Fn40710Object *obj) {
     {
         GXColor color = {0xFF, 0xFF, 0xFF, 0x00};
 
-        fn_1_49514(&color);
+        fn_1_49514(FONT_COLOR_BYTES_AT(&color));
     }
     fn_1_495A0(obj->unk_8);
     fn_1_496FC(obj->unk_10, h + ((obj->unk_14 - lineH) + (1.0f - fade) * lineH));
@@ -13568,7 +13572,7 @@ void fn_1_403D4(Fn40710Object *obj) {
         GXColor color = (&obj->unk_28)[i];
         f32 alpha;
 
-        fn_1_49514(&color);
+        fn_1_49514(FONT_COLOR_BYTES_AT(&color));
         alpha = fade * ((&obj->unk_28)[i].a / 255.0f);
         if (alpha < 0.0f) {
             alpha = 0.0f;
@@ -13707,7 +13711,7 @@ void fn_1_408E8(Fn40710Object *obj) {
     {
         GXColor color = {0xFF, 0xFF, 0xFF, 0x00};
 
-        fn_1_49514(&color);
+        fn_1_49514(FONT_COLOR_BYTES_AT(&color));
     }
     fn_1_49614();
 }

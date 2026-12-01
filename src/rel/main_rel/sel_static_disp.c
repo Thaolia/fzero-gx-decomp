@@ -8,6 +8,7 @@
 #include "rel/main_rel/custom_memcard.h"
 #include "rel/main_rel/burner.h"
 #include "fpscr_trunc.h"
+#include "font_color.h"
 
 
 typedef struct {
@@ -318,12 +319,7 @@ typedef struct {
     u8 pad_81A1[0x1F];
 } MachineEntry;
 
-typedef struct Fn1_136174_Color {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Fn1_136174_Color;
+typedef FontColorRGBA Fn1_136174_Color;
 
 struct fn_1_1363F0_Color { u32 rgba; };
 
@@ -618,27 +614,8 @@ extern void fn_1_49528(u32 *);
 #define FONT_COLOR_WORD(w) ((u32 *)&(w))
 #define FONT_COLOR_BYTES(c) ((u32 *)&(c))
 #else
-extern void fn_1_49514(Fn1_136174_Color value);
-extern void fn_1_49528(Fn1_136174_Color value);
-static inline Fn1_136174_Color ssd_font_color_word(u32 rgba) {
-    Fn1_136174_Color c;
-    c.r = rgba >> 24;
-    c.g = rgba >> 16;
-    c.b = rgba >> 8;
-    c.a = rgba;
-    return c;
-}
-static inline Fn1_136174_Color ssd_font_color_bytes(const void *p) {
-    const u8 *b = p;
-    Fn1_136174_Color c;
-    c.r = b[0];
-    c.g = b[1];
-    c.b = b[2];
-    c.a = b[3];
-    return c;
-}
-#define FONT_COLOR_WORD(w) ssd_font_color_word((u32)(w))
-#define FONT_COLOR_BYTES(c) ssd_font_color_bytes(&(c))
+#define FONT_COLOR_WORD(w) font_color_word((u32)(w))
+#define FONT_COLOR_BYTES(c) font_color_bytes(&(c))
 #endif
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
@@ -719,7 +696,7 @@ extern u32 lbl_1_rodata_8E8C;
 extern u8 lbl_1_rodata_8EB4[];
 extern char *strcpy(char *dst, const char *src);
 extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_141338(u8 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
 extern void fn_1_141360(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
 extern void fn_1_494DC(s16 index);
@@ -740,7 +717,7 @@ extern s32 fn_1_131B90(void *obj);
 extern void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3, s16 arg4, int arg5, int arg6);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
-extern void *fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_FC414(void *arg0, int arg1);
 extern u32 fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_7F3AC(void *car);
@@ -995,7 +972,7 @@ extern void fn_800711A8(void *);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_1_9D360(void);
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern uptr fn_1_4630(u32 arg0, u32 arg1);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern const f32 lbl_1_rodata_4100;
 extern void *memset(void *dest, int value, u32 size);
 extern u32 fn_1_584AC(void);
@@ -5929,7 +5906,7 @@ void fn_1_13F848(u32 arg0) {
     u32* handles = (u32*)lbl_1_bss_8E3E4;
 
     handles[selected_slot] =
-        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x10440, lbl_1_data_419E0, 0x14F9));
+        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x10440, (const char *)lbl_1_data_419E0, 0x14F9));
     fn_1_FC414( (void *)FZGX_MMU_ADDR(handles[selected_slot]), 1);
 }
 /* fzgx:end fn_1_13F848 */
@@ -5954,7 +5931,7 @@ void fn_1_13F8C4(void) {
         temp_r27 = (var_r26 * 4) & 0x3FC;
         temp_r4 = (void *)FZGX_MMU_ADDR(*(u32 *)((&(((u8 *)&lbl_1_bss_8E3E4))[temp_r27])));
         if (temp_r4 != NULL) {
-            fn_1_46B4((*((struct fn_1_13F8C4_lbl_801A6410 *)&lbl_801A6410)).unk_0, (uptr)(temp_r4), (const char *)(&lbl_1_data_419E0), 0x150B);
+            fn_1_46B4((*((struct fn_1_13F8C4_lbl_801A6410 *)&lbl_801A6410)).unk_0, (void *)(temp_r4), (const char *)(&lbl_1_data_419E0), 0x150B);
         }
         (*(s32 *)((&(((u8 *)&lbl_1_bss_8E3E4))[temp_r27]))) = 0;
         var_r26 += 1;
@@ -5983,7 +5960,7 @@ u32 fn_1_13F974(u32 slot_arg) {
     u32* resource_slots = (u32*)lbl_1_bss_8E404;
 
     resource_slots[slot] =
-        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x440, lbl_1_data_419E0, 0x1528));
+        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x440, (const char *)lbl_1_data_419E0, 0x1528));
     return fn_80008BEC((void *)FZGX_MMU_ADDR(resource_slots[slot]), 0, 0x440);
 }
 /* fzgx:end fn_1_13F974 */
@@ -6010,7 +5987,7 @@ void fn_1_13F9F0(void) {
             if (((FnObject *)((uptr *)lbl_1_bss_8E404)[slot])->unk_3A4 != 0) {
                 fn_1_7F3AC((void *)((uptr *)lbl_1_bss_8E404)[slot]);
             }
-            fn_1_46B4(lbl_801A6410, (((u32 *)lbl_1_bss_8E404)[slot]), (const char *)(lbl_1_data_419E0), 0x153E);
+            fn_1_46B4(lbl_801A6410, (void *)(uptr)((((u32 *)lbl_1_bss_8E404)[slot])), (const char *)(lbl_1_data_419E0), 0x153E);
         }
         ((u32 *)lbl_1_bss_8E404)[slot] = 0;
     }

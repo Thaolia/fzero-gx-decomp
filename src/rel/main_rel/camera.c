@@ -77,7 +77,7 @@ extern f32 fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value, f32 arg1);
 extern s32 fn_1_6514(s32 value);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void *lbl_8006DD14(void *src, void *dst);
 extern s16 fn_1_3F0C8(void);
 extern void fn_1_862D4(s32, Vec *);
@@ -148,9 +148,9 @@ void fn_1_6400(void) {
     fn_1_6400_F68State *state;
 
     state = (fn_1_6400_F68State *)&lbl_1_bss_F68;
-    fn_1_46B4(lbl_801A6410.unk_0, state->unk_8, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x396);
-    fn_1_46B4(lbl_801A6410.unk_0, state->unk_4, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x397);
-    fn_1_46B4(lbl_801A6410.unk_0, state->unk_0, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x398);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)state->unk_8, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x396);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)state->unk_4, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x397);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)state->unk_0, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x398);
     state->unk_8 = 0;
     state->unk_4 = 0;
     state->unk_0 = 0;

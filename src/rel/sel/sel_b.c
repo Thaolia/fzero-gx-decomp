@@ -299,8 +299,9 @@ extern u8 jumptable_10_data_67FC[0x50];
 #include "runtime/va_list.h"
 #include "game/vec3.h"
 #include "game/pad.h"
+#include "font_color.h"
 
-typedef struct SelRGBA { u8 r, g, b, a; } SelRGBA;
+typedef FontColorRGBA SelRGBA;
 
 
 /* fn_10_D044 */
@@ -2709,7 +2710,7 @@ extern s16 lbl_1_bss_968;
 extern void fn_10_95A0(SelBlock *data);
 extern void fn_10_96F8(void *, void *);
 extern void fn_10_D2C(void);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_41A8(void);
 extern void fn_1_6400(void);
@@ -2829,7 +2830,7 @@ extern u32 fn_1_FA070(void);
 extern u32 fn_1_FA0BC(s32 mode);
 extern s16 fn_1_12EF24(s16 row, s16 column);
 extern s32 fn_1_F89E4(u8);
-extern uptr fn_1_4630();
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_130EE8(u32 arg0, u32 arg1);
 extern u32 fn_1_1317B4(void);
 extern int fn_1_B7C5C(void);
@@ -2866,26 +2867,8 @@ extern void fn_1_49514(u32 *);
 #define FONT_COLOR_WORD(w) ((u32 *)&(w))
 #define FONT_COLOR_BYTES(c) ((u32 *)&(c))
 #else
-extern void fn_1_49514(SelRGBA);
-static inline SelRGBA sel_font_color_word(u32 rgba) {
-    SelRGBA c;
-    c.r = rgba >> 24;
-    c.g = rgba >> 16;
-    c.b = rgba >> 8;
-    c.a = rgba;
-    return c;
-}
-static inline SelRGBA sel_font_color_bytes(const void *p) {
-    const u8 *b = p;
-    SelRGBA c;
-    c.r = b[0];
-    c.g = b[1];
-    c.b = b[2];
-    c.a = b[3];
-    return c;
-}
-#define FONT_COLOR_WORD(w) sel_font_color_word(w)
-#define FONT_COLOR_BYTES(c) sel_font_color_bytes(&(c))
+#define FONT_COLOR_WORD(w) font_color_word(w)
+#define FONT_COLOR_BYTES(c) font_color_bytes(&(c))
 #endif
 extern int sprintf(char *s, const char *format, ...);
 extern void fn_1_496FC(f32, f32);
@@ -3703,7 +3686,7 @@ extern void fn_10_22998(u32 * arg0);
 extern u32 fn_1_4060(void);
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
 extern char * strncpy(char *, const char *, size_t);
-extern s32 fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_14CEB8(u32);
 extern char *strcpy(char *dst, const char *src);
 extern void fn_10_2325C(struct fn_8_D630_obj *arg0);

@@ -3969,11 +3969,10 @@ extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
 extern void fn_1_469BC(void);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_485A8(s32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
-extern void fn_1_49514(void *);
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495A0(f32);
@@ -4905,15 +4904,15 @@ void fn_1_10846C(Obj10846C *obj) {
     obj->groupCount = 0;
     obj->unk_1C = 0;
     if (obj->groups != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (uptr)obj->groups, "accessory.c", 988);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)obj->groups, "accessory.c", 988);
         obj->groups = NULL;
     }
     if (obj->unk_28 != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (uptr)obj->unk_28, "accessory.c", 989);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)obj->unk_28, "accessory.c", 989);
         obj->unk_28 = NULL;
     }
     if (obj->positions != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (uptr)obj->positions, "accessory.c", 991);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)obj->positions, "accessory.c", 991);
         obj->positions = NULL;
     }
 
@@ -5029,22 +5028,22 @@ void fn_1_108920(uptr accessory) {
     }
     positions = *(u32 *)(accessory + 100);
     if (positions != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, positions, (void *)"accessory.c", 1154);
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)positions, (void *)"accessory.c", 1154);
         *(u32 *)((u8 *)accessory + 100) = 0;
     }
     entries = *(u32 *)(accessory + 36);
     if (entries != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, entries, (void *)"accessory.c", 1157);
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)entries, (void *)"accessory.c", 1157);
         *(u32 *)((u8 *)accessory + 36) = 0;
     }
     indices = *(u32 *)(accessory + 40);
     if (indices != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, indices, (void *)"accessory.c", 1158);
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)indices, (void *)"accessory.c", 1158);
         *(u32 *)((u8 *)accessory + 40) = 0;
     }
     extra_data = *(u32 *)(accessory + 44);
     if (extra_data != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, extra_data, (void *)"accessory.c", 1159);
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)extra_data, (void *)"accessory.c", 1159);
         *(u32 *)((u8 *)accessory + 44) = 0;
     }
     fn_80008BEC((void *)accessory, 0, 104);
@@ -9713,8 +9712,8 @@ void fn_1_113C58(AccessoryObjectLocal *arg0) {
             LIMIT(0x18,0x2BC,0x1F4,0x68,0x68);
         }
     }
-    if (sorted) fn_1_46B4(lbl_801A6410[0], (uptr)sorted, "accessory.c", 0x14F8);
-    if (weights) fn_1_46B4(lbl_801A6410[0], (uptr)weights, "accessory.c", 0x14F9);
+    if (sorted) fn_1_46B4(lbl_801A6410[0], (void *)sorted, "accessory.c", 0x14F8);
+    if (weights) fn_1_46B4(lbl_801A6410[0], (void *)weights, "accessory.c", 0x14F9);
     finalPoint = obj->unk_24;
     {
     f64 damping = D(0x190);
@@ -16932,7 +16931,7 @@ void fn_1_128884(void *arg0, void *arg1, int type) {
         fn_80008BA8(object, arg0, type);
         fn_80008BA8(arg0, arg1, type);
         fn_80008BA8(arg1, object, type);
-        fn_1_46B4((uptr)lbl_801A6410, (uptr)object, (void *)"accessory.c", 0x3091);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)object, (void *)"accessory.c", 0x3091);
         break;
     }
 }

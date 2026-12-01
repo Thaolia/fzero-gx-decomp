@@ -64,7 +64,7 @@ extern FontDrawPacket lbl_1_rodata_26F8;
 extern void **lbl_1_bss_6EAD0[];
 
 extern uptr fn_1_45D0(u32, u32, const char *, s32);
-extern void fn_1_46B4(u32, u32, const char *, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern uptr fn_1_435C(uptr);
 extern void fn_1_426C(u32);
@@ -158,7 +158,7 @@ static const char *lbl_3_data_345C[10][6] = {
 u32 lbl_3_bss_A1768 = 0;
 uptr *lbl_3_bss_A176C = 0;
 uptr *lbl_3_bss_A1770 = 0;
-u32 *lbl_3_bss_A1774 = 0;
+uptr *lbl_3_bss_A1774 = 0;
 u8 lbl_3_bss_A1778;
 uptr lbl_3_bss_A177C;
 uptr lbl_3_bss_A1780;
@@ -231,7 +231,7 @@ void fn_3_130C8(void) {
     lbl_3_bss_A17A0.unk_14 = 0;
     lbl_3_bss_A17A0.unk_28 = 0;
     lbl_3_bss_A17CC = 0;
-    lbl_3_bss_A176C = (uptr *)fn_1_45D0(lbl_801A6410, 0x3b8, "emblem.c", 0xa6);
+    lbl_3_bss_A176C = (uptr *)fn_1_45D0(lbl_801A6410, 0xee * sizeof(uptr), "emblem.c", 0xa6);
     n = (s16)fn_3_13D98("./emblem/sample.bin", lbl_3_bss_A176C);
     lbl_3_bss_A17CC = n + fn_3_13EA4("./emblem/chara.bin", lbl_3_bss_A176C + n);
     for (i = lbl_3_bss_A17CC; i < 0xee; i++) {
@@ -250,7 +250,7 @@ void fn_3_130C8(void) {
 /* fzgx:begin fn_3_1338C */
 void fn_3_1338C(void) {
     u8 i;
-    u32 v;
+    uptr v;
 
     fn_1_435C(lbl_3_bss_A177C);
     fn_1_426C(lbl_3_bss_A1788);
@@ -259,14 +259,14 @@ void fn_3_1338C(void) {
     fn_3_1563C();
     fn_3_19C50();
     fn_3_142C4();
-    fn_1_46B4(lbl_801A6410, lbl_3_bss_A17A0.unk_20, "emblem.c", 0xd1);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A17A0.unk_20, "emblem.c", 0xd1);
     for (i = 0; i < lbl_3_bss_A17CC; i++) {
         v = lbl_3_bss_A176C[i];
         if (v != 0) {
-            fn_1_46B4(lbl_801A6410, v, "emblem.c", 0xd6);
+            fn_1_46B4(lbl_801A6410, (void *)v, "emblem.c", 0xd6);
         }
     }
-    fn_1_46B4(lbl_801A6410, (uptr)lbl_3_bss_A176C, "emblem.c", 0xd8);
+    fn_1_46B4(lbl_801A6410, lbl_3_bss_A176C, "emblem.c", 0xd8);
     fn_1_48140(0x86);
 }
 /* fzgx:end fn_3_1338C */
@@ -604,8 +604,8 @@ void fn_3_14080(void) {
     EmblemEntry *entry;
 
     i = 0;
-    lbl_3_bss_A1770 = (uptr *)fn_1_45D0(lbl_801A6410, 0x200, "emblem.c", 0x2d1);
-    lbl_3_bss_A1774 = (u32 *)fn_1_45D0(lbl_801A6410, 0x200, "emblem.c", 0x2d2);
+    lbl_3_bss_A1770 = (uptr *)fn_1_45D0(lbl_801A6410, 0x80 * sizeof(uptr), "emblem.c", 0x2d1);
+    lbl_3_bss_A1774 = (uptr *)fn_1_45D0(lbl_801A6410, 0x80 * sizeof(uptr), "emblem.c", 0x2d2);
     for (; i < 0x80; i++) {
         lbl_3_bss_A1770[i] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x2d6);
         lbl_3_bss_A1774[i] = 0;
@@ -659,23 +659,23 @@ void fn_3_142C4(void) {
 
     for (i = 0; i < 0x80; i++) {
         if (lbl_3_bss_A1770[i] != 0) {
-            fn_1_46B4(lbl_801A6410, lbl_3_bss_A1770[i], "emblem.c", 0x321);
+            fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A1770[i], "emblem.c", 0x321);
             lbl_3_bss_A1770[i] = 0;
         }
 
         if (lbl_3_bss_A1774[i] != 0) {
-            fn_1_46B4(lbl_801A6410, lbl_3_bss_A1774[i], "emblem.c", 0x326);
+            fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A1774[i], "emblem.c", 0x326);
             lbl_3_bss_A1774[i] = 0;
         }
     }
 
     if (lbl_3_bss_A1774 != 0) {
-        fn_1_46B4(lbl_801A6410, (uptr)lbl_3_bss_A1774, "emblem.c", 0x32e);
+        fn_1_46B4(lbl_801A6410, lbl_3_bss_A1774, "emblem.c", 0x32e);
         lbl_3_bss_A1774 = 0;
     }
 
     if (lbl_3_bss_A1770 != 0) {
-        fn_1_46B4(lbl_801A6410, (uptr)lbl_3_bss_A1770, "emblem.c", 0x334);
+        fn_1_46B4(lbl_801A6410, lbl_3_bss_A1770, "emblem.c", 0x334);
         lbl_3_bss_A1770 = 0;
     }
 }

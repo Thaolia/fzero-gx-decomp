@@ -212,7 +212,6 @@ extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_520CC(void);
 extern u8 fn_1_149FB4(s32 index);
 extern u32 lbl_801A66A4;
-extern size_t strlen(const char *str);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
 extern void fn_1_144F40(u32 arg0, u32 arg1);
 extern u8 fn_1_155F8C(void);
@@ -799,7 +798,6 @@ typedef struct fn_1_151668_StaticDisp_fn_1_14328C {
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 __cvt_fp2unsigned(f64);
 extern int sprintf(char *s, const char *format, ...);
-extern size_t strlen(const char *str);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
 
 

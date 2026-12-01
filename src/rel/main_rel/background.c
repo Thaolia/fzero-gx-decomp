@@ -2933,12 +2933,12 @@ struct fn_1_9AA2C_data {
     char string_c[0x4];
 };
 
-/* the 0x10-byte string lbl_1_data_2A0C0 viewed as the whole table (pool key binds it) */
 #ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the 0x10-byte string lbl_1_data_2A0C0 viewed as
+   the whole .data block up to the format strings (pool key binds it); the objects it reaches are the
+   background name table (lbl_1_data_2AF68 + 0xC), the course-to-background indices
+   (lbl_1_data_2B0D4) and the strings of lbl_1_data_2CB60. Other compilers read those objects. */
 extern struct fn_1_9AA2C_data fn_1_9AA2C__lbl_1_data_2A0C0;
-#else
-extern struct fn_1_9AA2C_data fn_1_9AA2C__lbl_1_data_2A0C0 __asm__("lbl_1_data_2A0C0");
-#endif
 
 #pragma opt_dead_assignments off
 static inline void * * fn_1_9AA2C_read_pointer(struct fn_1_9AA2C_data * owner) { return owner->entries; }
@@ -2957,6 +2957,32 @@ void fn_1_9AA2C(int index) {
     }
 }
 #pragma opt_dead_assignments reset
+#else
+#include "rel/main_rel/data/lbl_1_data_2AF68.h"
+
+/* Name of background i: lbl_1_data_2AF68.at_C (0: none) for i == 0, then at_10, at_14, ... */
+static const char *fn_1_9AA2C_name(u8 i) {
+    if (i == 0) {
+        return (const char *)(uptr)lbl_1_data_2AF68.at_C;
+    }
+    return *(const char **)((u8 *)&lbl_1_data_2AF68 + __builtin_offsetof(Data_lbl_1_data_2AF68, at_10) +
+                            (i - 1) * sizeof(u8 *));
+}
+
+void fn_1_9AA2C(int index) {
+    const char *strings = (const char *)lbl_1_data_2CB60;
+    const char *entry = fn_1_9AA2C_name(((const u8 *)&lbl_1_data_2B0D4)[index]);
+    u8 buffer_b[0x20];
+    u8 buffer_a[0x20];
+
+    if (entry != 0) {
+        sprintf((char *)buffer_b, strings + 0x10, strings + 0x1C, entry);
+        sprintf((char *)buffer_a, strings + 0x20, strings + 0x1C, entry);
+        fn_1_46DC4((char *)buffer_b);
+        fn_1_46DC4((char *)buffer_a);
+    }
+}
+#endif
 /* fzgx:end fn_1_9AA2C */
 
 /* fzgx:begin fn_1_9AABC */

@@ -16,7 +16,11 @@ extern void fn_8_DD64(uptr arg0);
 extern void fn_8_E440(void);
 extern void fn_8_EFA4(void);
 extern void fn_1_49410(void);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
+#endif
 extern u32 fn_1_4060(void);
 extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
@@ -236,7 +240,7 @@ p->unk_6 = *(volatile u16 *)&p->unk_6 + e;
 }
 }
 col1 = p->unk_D;
-fn_1_49514(&col1);
+fn_1_49514(FONT_COLOR_WORD_AT(&col1));
 fn_1_496FC((f32)p->unk_4, (f32)p->unk_6);
 {
 f64 scale_d = 1.6666666666666667 * (0.5 + (f32)(0x18 - p->unk_1) / 48.0f);
@@ -264,7 +268,7 @@ ph[2] += (255 - ph[2]) * f;
 }
 }
 col2 = *(u32 *)ph;
-fn_1_49514(&col2);
+fn_1_49514(FONT_COLOR_WORD_AT(&col2));
 fn_1_496FC((f32)p->unk_4, (f32)p->unk_6);
 {
 f64 scale_d = 1.6666666666666667 * (1.0 + 0.5 * (f64)f);
@@ -289,7 +293,7 @@ name[1] = p->unk_3;
 break;
 case 3:
 col3 = p->unk_D;
-fn_1_49514(&col3);
+fn_1_49514(FONT_COLOR_WORD_AT(&col3));
 fn_1_496FC((f32)p->unk_4, (f32)p->unk_6);
 fn_1_4955C(1.6666666f, 1.6666666f);
 break;
@@ -300,7 +304,7 @@ fn_1_4060();
 return;
 }
 col4 = p->unk_D;
-fn_1_49514(&col4);
+fn_1_49514(FONT_COLOR_WORD_AT(&col4));
 fn_1_496FC((f32)p->unk_4, (f32)p->unk_6);
 {
 f64 scale_d = 1.6666666666666667 * (1.0 + 0.5 * (f32)(0x10 - p->unk_1));
@@ -418,7 +422,7 @@ extern void fn_1_496FC(f32, f32);
 struct Sig_fn_800081C8_Color { u8 r, g, b, a; };
 /* fn_1_49514 reads the color through a pointer; this caller hands it a copy */
 static inline void fn_8_DD64_set_color(Sig_fn_800081C8_Color color) {
-    fn_1_49514((u32 *)&color);
+    fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color));
 }
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
@@ -1629,7 +1633,7 @@ fn_1_49410();
 fn_1_494DC(0x2A);
 fn_1_496FC((140.0f), (118.0f));
 sp8 = fn_8_EFA4__fzgx_pool_table20[0];
-fn_1_49514(&sp8);
+fn_1_49514(FONT_COLOR_WORD_AT(&sp8));
 if (lbl_801A66B4 == 5) {
 fn_1_4955C((0.625f), (0.625f));
 } else {

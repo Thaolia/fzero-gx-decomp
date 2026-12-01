@@ -446,7 +446,11 @@ extern void fn_1_495C8(u8 value);
 extern void fn_1_495B0(u32 value);
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern f32 fn_1_4B068(const char *text);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
+#endif
 extern u16 fn_1_48690(u32 unused);
 extern u16 fn_1_486C4(u32 value);
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
@@ -1280,7 +1284,7 @@ void fn_1_E688(f32 alpha) {
 
         width = (16.0f + width) / 2.0f;
         fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10 +=0.2f * (width - fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10);
-        fn_1_49514((u32 *)&color);
+        fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color));
     }
     fn_1_496FC(320.0f + fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10, 62.0f);
     fn_1_4A0D8("]");

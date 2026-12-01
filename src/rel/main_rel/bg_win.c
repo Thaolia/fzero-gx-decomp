@@ -137,7 +137,11 @@ extern f64 lbl_1_rodata_DD60;
 extern u32 __cvt_fp2unsigned(f64);
 extern u32 fn_1_58C4(void);
 extern void fn_1_494DC(s16 index);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
+#endif
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_495A0(f32 value);
 extern void fn_1_495B0(u32 value);
@@ -2079,11 +2083,11 @@ void fn_1_15EC40(struct fn_1_15EC40_Arg0 *arg0) {
     }
     if (positive) {
         loc_10 = fn_1_15EC40_fzgx_pool_table12[0];
-        fn_1_49514(&loc_10);
+        fn_1_49514(FONT_COLOR_WORD_AT(&loc_10));
         v29 = 59;
     } else {
         loc_C = fn_1_15EC40_fzgx_pool_table13[0];
-        fn_1_49514(&loc_C);
+        fn_1_49514(FONT_COLOR_WORD_AT(&loc_C));
         v29 = 58;
     }
     fn_1_494DC(10);
@@ -2104,7 +2108,7 @@ void fn_1_15EC40(struct fn_1_15EC40_Arg0 *arg0) {
     fn_1_496FC(fn_1_519FC(fn_1_15EC40__fzgx_pool_lbl_1_rodata_DE50__fzgx_offset_90), v32.value);
     fn_1_4AE0C((const char *)"%c%02d<%02d=%03d", v29 & 0xFF, (v6 >> 20) & 0xFF, (v6 >> 12) & 0xFF, v6 & 0xFFF);
     loc_8 = fn_1_15EC40_fzgx_pool_table14[0];
-    fn_1_49514(&loc_8);
+    fn_1_49514(FONT_COLOR_WORD_AT(&loc_8));
 }
 /* fzgx:end fn_1_15EC40 */
 

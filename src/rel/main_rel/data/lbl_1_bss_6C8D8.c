@@ -3,7 +3,7 @@
 #include "rel/main_rel/screen_effect.h"
 
 extern u32 lbl_1_bss_6C8D8;
-extern u32 lbl_1_bss_6C8DC[2];
+extern void *lbl_1_bss_6C8DC[2];
 extern u32 lbl_1_bss_6C8E4;
 
 
@@ -12,7 +12,7 @@ __declspec(section ".data") u32 lbl_1_bss_6C8E4 __attribute__((aligned(4)));
 
 
 
-__declspec(section ".data") u32 lbl_1_bss_6C8DC[2] __attribute__((aligned(4)));
+__declspec(section ".data") void *lbl_1_bss_6C8DC[2] __attribute__((aligned(4)));
 
 
 

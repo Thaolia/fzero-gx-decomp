@@ -1819,7 +1819,7 @@ void fn_1_DA3A0(void *arg0) {
 /* fzgx:end fn_1_DA3A0 */
 
 /* fzgx:begin fn_1_DA6A8 */
-extern void fn_1_46B4(u32, u32, const char *, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 struct fn_1_DA6A8_Copy12 { u32 a[3]; };
 struct fn_1_DA6A8_lbl_801A6410 {
     u32 unk_0;
@@ -1850,15 +1850,15 @@ void fn_1_DA6A8(void *arg0, uptr arg1) {
                     }
         temp_r4 = *(u32 *)((u8 *)(arg0) + 20);
         if (temp_r4 != 0) {
-            fn_1_46B4(lbl_801A6410.unk_0, temp_r4, "bg_san.c", 0x6B6);
+            fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)temp_r4, "bg_san.c", 0x6B6);
         }
         temp_r4_2 = *(u32 *)((u8 *)(arg0) + 24);
         if (temp_r4_2 != 0) {
-            fn_1_46B4(lbl_801A6410.unk_0, temp_r4_2, "bg_san.c", 0x6B9);
+            fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)temp_r4_2, "bg_san.c", 0x6B9);
         }
         temp_r4_3 = *(u32 *)((u8 *)(arg0) + 28);
         if (temp_r4_3 != 0) {
-            fn_1_46B4(lbl_801A6410.unk_0, temp_r4_3, "bg_san.c", 0x6BC);
+            fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)temp_r4_3, "bg_san.c", 0x6BC);
         }
     }
 }

@@ -83,7 +83,14 @@ extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern void fn_80007C2C(void);
 extern void fn_8003462C(u32 size, u32 heap, u32 alignment);
 extern void fn_8003526C(void *, s32);
+#include "font_color.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by
+   value (MWCC passes a pointer to a copy); this unit passes the address of its own copy */
 extern u32 fn_800371F8(u32, void *);
+#else
+extern void fn_800371F8(s32, FontColorRGBA);
+#endif
 extern void fn_80038EEC(f32, f32, f32, f32, f32, f32);
 extern void fn_80038F10(void *);
 extern void lbl_8006D668(void *);
@@ -461,7 +468,7 @@ void fn_1_571E8(ShadowQuad *quad) {
     fn_800734A8(0, 0, 0, 0xFF);
     fn_80072AB0(0, 0, 0);
     color = quad->color;
-    fn_800371F8(1, &color);
+    fn_800371F8(1, FONT_COLOR_BYTES_AT(&color));
     fn_80072C24(0, 0xF, 0xF, 0xF, 2);
     fn_80072D64(0, 0, 0, 0, 1, 0);
     fn_80072CC4(0, 7, 7, 7, 4);

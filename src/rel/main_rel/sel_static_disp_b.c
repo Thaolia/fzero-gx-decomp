@@ -49,6 +49,7 @@ extern u8 lbl_1_bss_8E594;
 extern u8 lbl_1_bss_26B1E[0x2E];
 #include "psvec.h"
 #include "fpscr_trunc.h"
+#include "font_color.h"
 
 /* fn_1_1420A4 */
 typedef struct {
@@ -255,12 +256,7 @@ typedef struct fn_1_141F94_Entry {
 } fn_1_141F94_Entry;
 
 /* fn_1_14267C */
-typedef struct fn_1_568F8_Color {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} fn_1_568F8_Color;
+typedef FontColorRGBA fn_1_568F8_Color;
 
 /* fn_1_14267C */
 typedef struct fn_1_568F8_Pool {
@@ -1386,9 +1382,9 @@ extern u8* fn_1_36AD0();
 extern u8 fn_1_3F114(void);
 extern void fn_1_3F2A0(void);
 extern s32 fn_1_3F864(void);
-extern s32 fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_465D0(char *, int);
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern u16 fn_1_48690(u32);
 extern u16 fn_1_486C4(u32);
 extern void fn_1_49410(void);
@@ -1401,27 +1397,8 @@ extern void fn_1_49528(u32 *);
 #define FONT_COLOR_WORD(w) ((u32 *)&(w))
 #define FONT_COLOR_BYTES(c) ((u32 *)&(c))
 #else
-extern void fn_1_49514(fn_1_568F8_Color);
-extern void fn_1_49528(fn_1_568F8_Color);
-static inline fn_1_568F8_Color ssdb_font_color_word(u32 rgba) {
-    fn_1_568F8_Color c;
-    c.r = rgba >> 24;
-    c.g = rgba >> 16;
-    c.b = rgba >> 8;
-    c.a = rgba;
-    return c;
-}
-static inline fn_1_568F8_Color ssdb_font_color_bytes(const void *p) {
-    const u8 *b = p;
-    fn_1_568F8_Color c;
-    c.r = b[0];
-    c.g = b[1];
-    c.b = b[2];
-    c.a = b[3];
-    return c;
-}
-#define FONT_COLOR_WORD(w) ssdb_font_color_word(w)
-#define FONT_COLOR_BYTES(c) ssdb_font_color_bytes(&(c))
+#define FONT_COLOR_WORD(w) font_color_word(w)
+#define FONT_COLOR_BYTES(c) font_color_bytes(&(c))
 #endif
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);

@@ -704,7 +704,7 @@ typedef struct F65Mtx { f32 m[3][4]; } F65Mtx;
 
 extern f32 lbl_8006D668(void *);
 extern s32 fn_1_54E34(void *, f32);
-extern u32 GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern u32 fn_800720B0(u32);
 extern void fn_800736C0(u32, F65Color);
 extern s16 lbl_8006D24C(f32, f32);
@@ -862,7 +862,7 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
     fn_800724C8();
     fn_8007245C(0x2200);
     lbl_8006D758();
-    GXLoadPosMtxImm((uptr)lbl_801A6D00, 0);
+    GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
 
     CUR(0) = 216;
     CUR(1) = 122;

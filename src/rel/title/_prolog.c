@@ -10,7 +10,7 @@ struct fn_8_784_lbl_1_bss_6EAD0 {
 };
 
 struct fn_8_0_lbl_801A6D00 {
-    u32 unk_0;
+    f32 (*unk_0)[4];
 };
 
 typedef struct Sig_GXInitTexObj__GXTexObj {
@@ -169,7 +169,7 @@ extern int fn_8_4D8(u32 *obj);
 extern int fn_8_6FC(void);
 extern int fn_8_704(void);
 extern s32 fn_8_754(void);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
+extern void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, s32 type);
 extern u32 OSGetTick(void);
 extern void lbl_8006D7F4(f32, f32, f32);
 extern void lbl_8006DAEC(void);
