@@ -92,7 +92,7 @@ void *fn_80070F44(char *arg0, void *arg1) {
     return temp_r3;
 }
 
-void *fn_80071044(u32 arg0, u32 size, u32 arg2) {
+void *fn_80071044(u32 arg0, u32 size, void *arg2) {
     s32 rounded_size;
     void *buffer;
     void *data;
@@ -109,7 +109,7 @@ void *fn_80071044(u32 arg0, u32 size, u32 arg2) {
     ARStartDMA(1, data, arg0, size);
     while (ARGetDMAStatus() != 0) {
     }
-    fn_80078DA8(buffer, data, (void *)arg2);
+    fn_80078DA8(buffer, data, arg2);
     return buffer;
 }
 

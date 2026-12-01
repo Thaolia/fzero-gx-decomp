@@ -491,7 +491,7 @@ void fn_3_15F44(void) {
     loc_C.a[12] = 0x400000A;
     loc_C.named.callback = (void (*)(void))fn_1_52690;
     if (v36 > 1) fn_1_517EC((FontDrawPacket *)&loc_C, v30-v3, v33-v5, v3<<1, v5<<1, 64, 64);
-    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)*(u32 *)(t0 + 32));
+    fn_1_4FC50(&loc_C, 5, 64, 64, *(void **)(t0 + 32));
 
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;
     v42 = 480.0f;
@@ -501,7 +501,7 @@ void fn_3_15F44(void) {
     PF(4) = v42; PF(8) = v43; PF(12) = v44;
     PF(16) = v45; PF(20) = 1.0714285373687744f;
     loc_C.a[12] = 5;
-    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)*(u32 *)(t0 + 32));
+    fn_1_4FC50(&loc_C, 5, 64, 64, *(void **)(t0 + 32));
 
     t15 = fn_3_17820();
     v46 = lbl_801A66A0;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
 #include "rel/main_rel/phys.h"
@@ -1687,11 +1688,11 @@ void fn_1_E2DCC(void) {
                 mathutil_mtxA_rotate_z(182.04444885253906f * story->unk_20.z);
                 mathutil_mtxA_rotate_y(182.04444885253906f * story->unk_20.y);
                 mathutil_mtxA_rotate_x(182.04444885253906f * story->unk_20.x);
-                lbl_8006E0B4(FN_1_9E14C(curves[6], (void *)curves[7], 0.0f), FN_1_9E14C(curves[8], (void *)curves[9], 0.0f),
-                             FN_1_9E14C(curves[10], (void *)curves[11], 0.0f));
-                mathutil_mtxA_rotate_z(182.04444885253906f * FN_1_9E14C(curves[4], (void *)curves[5], 0.0f));
-                mathutil_mtxA_rotate_y(182.04444885253906f * FN_1_9E14C(curves[2], (void *)curves[3], 0.0f));
-                mathutil_mtxA_rotate_x(182.04444885253906f * FN_1_9E14C(curves[0], (void *)curves[1], 0.0f));
+                lbl_8006E0B4(FN_1_9E14C(curves[6], (void *)FZGX_MMU_ADDR(curves[7]), 0.0f), FN_1_9E14C(curves[8], (void *)FZGX_MMU_ADDR(curves[9]), 0.0f),
+                             FN_1_9E14C(curves[10], (void *)FZGX_MMU_ADDR(curves[11]), 0.0f));
+                mathutil_mtxA_rotate_z(182.04444885253906f * FN_1_9E14C(curves[4], (void *)FZGX_MMU_ADDR(curves[5]), 0.0f));
+                mathutil_mtxA_rotate_y(182.04444885253906f * FN_1_9E14C(curves[2], (void *)FZGX_MMU_ADDR(curves[3]), 0.0f));
+                mathutil_mtxA_rotate_x(182.04444885253906f * FN_1_9E14C(curves[0], (void *)FZGX_MMU_ADDR(curves[1]), 0.0f));
                 obj->unk_F4.x = story->unk_14.x * story->unk_4.x;
                 obj->unk_F4.y = story->unk_14.y * story->unk_4.y;
                 obj->unk_F4.z = story->unk_14.z * story->unk_4.z;

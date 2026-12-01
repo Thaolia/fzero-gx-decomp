@@ -132,7 +132,7 @@ extern s32 fn_8004F818(s32 arg0, s32 arg1, char *arg2, u32 *arg3, u32 *arg4, u32
 extern s32 fn_80056E9C(void *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);
 extern const char lbl_12_rodata_13C0[];
 extern const char lbl_12_rodata_13EC[];
-extern u32 fn_80056BE0(u32 arg0);
+extern s32 fn_80056BE0(void *lsc);
 extern char lbl_12_rodata_1338[46];
 extern u8 lbl_12_rodata_1368[88];
 extern s32 fn_80056B50(void* movies, int index);
@@ -203,7 +203,7 @@ int fn_12_342E4(fn_12_342E4_MovieModule* module, int index) {
         return 0;
     }
 
-    if (index >= ((int)fn_80056BE0( (uptr)(void*)(module->movies)))) {
+    if (index >= fn_80056BE0(module->movies)) {
         return 0;
     }
 
@@ -332,7 +332,7 @@ void fn_12_3454C(fn_12_3454C_MovieModule *self, const char *arg1, const char *ar
 /* --- rel/movie_module/fn_12_34610.c --- */
 
 void fn_12_34610(fn_12_3454C_MovieModule *module) {
-    fn_80056BE0( (uptr)(void *)(module->movie));
+    fn_80056BE0(module->movie);
 }
 /* fzgx:end fn_12_34610 */
 

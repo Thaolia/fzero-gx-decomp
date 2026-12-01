@@ -1116,7 +1116,7 @@ extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void fn_8006E250(f32 *src, f32 *dst);
 extern void fn_8006E2B0(f32 *src, f32 *dst);
 extern void fn_8006F78C(Fn183D28Vec3 *, Sig_fn_8006F78C_Fn8006F78CData *, f32);
-extern u32 fn_80071100(u32 arg0, uptr arg1, u32 arg2);
+extern void *fn_80071100(void *arg0, void *arg1, void *arg2);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
@@ -1599,7 +1599,7 @@ s32 fn_1_D123C(u32 arg0) {
     aligned2 = (u32 *)((u8 *)entry2 + 0x20);
     DCInvalidateRange(aligned2, size2);
     fn_1_458A0(&res, aligned2, size2, 0);
-    fn_80071100((uptr)aligned2, (uptr)entry2, (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
+    fn_80071100(aligned2, entry2, (void *)(uptr)(*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
     entry2[4] &= ~1;
     (*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] = (uptr)entry2;
     fn_80006E10((const char *)(base + 0x3B8));

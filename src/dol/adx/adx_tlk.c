@@ -162,7 +162,7 @@ extern void fn_80041700(void);
 extern void fn_8004EE44(void);
 extern s32 fn_8004ED84(AXRNAHandle *rna, s32 samples);
 extern void fn_8004D220(ADXTHandle *handle);
-extern u32 fn_80047548(void);
+extern void fn_80047548(void (*func)(void *obj, const char *msg), void *obj);
 extern void fn_800474E4(const char *message);
 extern void fn_8004EEA4(AXRNAHandle *rna, s32 enabled);
 extern void fn_8004EEC4(AXRNAHandle *rna, s32 enabled);
@@ -188,10 +188,10 @@ extern void fn_8004B1DC(ADXStream *stream);
 extern ADXStream *fn_8004B4E0(SJ *, s32);
 extern void fn_8004A550(ADXStream *, s32, s32);
 extern u32 fn_8004AC04(ADXStream *, u32);
-extern u32 fn_8004AC4C(ADXStream *, u32, u32);
+extern void fn_8004AC4C(ADXStream *, void (*)(void *), void *);
 extern u32 fn_8004AE94(ADXStream *, u32);
 extern void fn_8004AD84(ADXStream *);
-extern void fn_8004B180(ADXStream *, u32, u32, u32, u32);
+extern void fn_8004B180(ADXStream *, const char *, void *, s32, s32);
 extern s32 fn_8004ADF4(ADXStream *);
 extern void fn_80056CD0(LSCObject *controller);
 extern void fn_8005710C(LSCObject *, ADXStream *);
@@ -199,7 +199,7 @@ extern u32 fn_80057114(LSCObject *);
 extern LSCObject *fn_800571EC(SJ *);
 extern void fn_80046510(ADX_AMP *amplifier);
 extern void ADXAMP_Start(ADX_AMP *amplifier);
-extern u32 fn_800466D4(uptr);
+extern void fn_800466D4(ADX_AMP *);
 extern SJ *fn_80058498(void *, s32, s32);
 extern char *strcpy(char *, const char *);
 
@@ -408,8 +408,8 @@ s32 fn_8004BA40(ADXTHandle *handle, s32 samples) {
     return discarded;
 }
 
-void fn_8004BBA4(void) {
-    fn_80047548();
+void fn_8004BBA4(void (*func)(void *obj, const char *msg), void *obj) {
+    fn_80047548(func, obj);
 }
 
 void fn_8004BBC4(ADXTHandle *handle, s32 *left, s32 *right) {
@@ -750,7 +750,7 @@ void fn_8004C794(ADXTHandle *handle, SJ *input) {
     fn_80046718();
 }
 
-void fn_8004C980(ADXTHandle *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+void fn_8004C980(ADXTHandle *arg0, const char *arg1, void *arg2, s32 arg3, s32 arg4) {
     s32 v2;
     SJ *v0;
     ADXTHandle *v1;
@@ -856,7 +856,7 @@ void fn_8004CAC8(ADXTHandle *arg0) {
         if (arg0->amplifier != 0) {
             ADX_AMP *amp = arg0->amplifier;
             arg0->amplifier = 0;
-            fn_800466D4((uptr)amp);
+            fn_800466D4(amp);
         }
         memset(arg0, 0, 192);
         arg0->used = 0;

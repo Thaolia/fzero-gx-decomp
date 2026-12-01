@@ -14,7 +14,7 @@ extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
 extern void fn_80007AB4(u32 *arg0);
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void lbl_8006D7B0(s32);
+extern void lbl_8006D7B0(void);
 extern s32 lbl_8006D24C(f32, f32);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void mathutil_mtxA_rotate_y(s32);
@@ -26,8 +26,8 @@ extern s32 fn_1_3F0C8(void);
 extern u8 lbl_1_bss_8E51D;
 extern u8 fn_1_7B074(void);
 extern void fn_8006FDEC(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_80071718(void *);
+extern void fn_800711A8(void *);
 extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 extern void *fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
@@ -844,7 +844,7 @@ extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
 extern void fn_80007AB4(u32 *arg0);
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void lbl_8006D7B0(s32);
+extern void lbl_8006D7B0(void);
 extern s32 lbl_8006D24C(f32, f32);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void mathutil_mtxA_rotate_y(s32);
@@ -853,8 +853,8 @@ extern s32 fn_8006FC1C(const char *, const char *);
 extern u32 fn_1_9D260(void);
 extern u8 lbl_1_bss_8E51D;
 extern u8 fn_1_7B074(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_80071718(void *);
+extern void fn_800711A8(void *);
 extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 extern void * fn_1_12F118(void);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
@@ -980,7 +980,7 @@ extern void fn_1_9EA94(fn_1_98F28_Sprite *);
 extern void fn_1_6A0C(u8 value, void *output);
 extern u32 fn_800720B0(u32);
 extern s32 lbl_8006D9D8(void *);
-extern void lbl_8006D7B0(s32);
+extern void lbl_8006D7B0(void);
 extern void lbl_8006DCA4(void);
 extern void *memset(void *dest, int value, u32 size);
 extern void fn_80072864(u32);
@@ -1128,7 +1128,8 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
 
     if ((1.0f + fwd.z) * b->speed > 0.0f) {
         emit = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0x70);
-        lbl_8006D7B0(lbl_8006D9D8(&b->pos));
+        lbl_8006D9D8(&b->pos);
+        lbl_8006D7B0();
         sz = (1.7f * fade) * size;
         if (owner->kind == 4) {
             sz *= 0.6f;
@@ -1163,7 +1164,8 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
         if (speed > 1.2f) {
             f32 ex = speed - 1.2f;
             emit = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0xb8);
-            lbl_8006D7B0(lbl_8006D9D8(&b->pos));
+            lbl_8006D9D8(&b->pos);
+            lbl_8006D7B0();
             sz = 0.24f + (f32)(0.64f * fwd.z);
             psvec_set(&pos, LC_MTX[11], LC_MTX[7], LC_MTX[3]);
             if (pos.z < 0.0f) {

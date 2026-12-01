@@ -2,11 +2,10 @@
 #include "types.h"
 
 extern u8 AreWeInitialized[4];
-extern u8 OSExceptionTable[4];
+extern void *OSExceptionTable;
 
 
-/* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".sdata") u8 OSExceptionTable[4] __attribute__((aligned(4)));
+__declspec(section ".sdata") void *OSExceptionTable __attribute__((aligned(4)));
 
 
 /* Storage extent is known; element/field types are not recovered. */

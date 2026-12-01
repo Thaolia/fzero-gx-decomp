@@ -486,8 +486,8 @@ static inline CvFsInterface* addDevice(char* name,
 extern void *memset(void *, int, unsigned long);
 extern char lbl_80091C80[];
 extern char lbl_80091C9C[];
-extern u32 lbl_80091D54[];
-extern u32 lbl_80091D70[];
+extern char lbl_80091D54[];
+extern char lbl_80091D70[];
 extern u32 lbl_80091D88[];
 extern u32 lbl_80091DA4[];
 extern char lbl_80091E70[37];
@@ -596,47 +596,19 @@ int fn_80054930(CvFsObject *handle, int offset, int origin) {
     return result;
 }
 
-typedef u32 (*fn_800549F0_Fn0)(u32, u32, u32);
-typedef u32 (*fn_800549F0_Fn1)(u32);
-typedef u32 (*fn_800549F0_Fn2)(u32, u32, u32);
-s32 fn_800549F0(u32 arg0, u32 arg1, u32 arg2) {
-    uptr v0;
-    uptr v1;
-    uptr v2;
-    u32 v3;
-    u32 t0, t1, t2;
-    v0 = arg0;
-    if (arg0 == 0) {
-    v1 = arg1;
-    v2 = arg2;
-    if (((uptr)cvfs_errfn) != 0) {
-    v2 = (uptr)&lbl_80187434;
-    v1 = (uptr)&lbl_80091D54;
-    v0 = *(u32 *)(v2);
-    v2 = 0;
-    t0 = ((fn_800549F0_Fn0)((uptr)cvfs_errfn))(v0, v1, v2);
-    v0 = t0;
+int fn_800549F0(CvFsObject *handle) {
+    int result;
+    if (handle == ((void *)0)) {
+        cvFsError(lbl_80091D54);
+        return 0;
     }
-    v0 = 0;
+    if (handle->interface->Tell != ((void *)0)) {
+        result = handle->interface->Tell(handle->object);
     } else {
-    v1 = *(u32 *)(v0);
-    v2 = *(u32 *)(v1 + 28);
-    if (v2 != 0) {
-    v0 = *(u32 *)(v0 + 4);
-    t1 = ((fn_800549F0_Fn1)v2)(v0);
-    v0 = t1;
-    v3 = v0;
-    } else {
-    v3 = 0;
-    if (((uptr)cvfs_errfn) != 0) {
-    v0 = ((uptr)cvfs_errobj);
-    t2 = ((fn_800549F0_Fn2)((uptr)cvfs_errfn))(v0, (uptr)&lbl_80091D70, 0);
-    v0 = t2;
+        result = 0;
+        cvFsError(lbl_80091D70);
     }
-    }
-    v0 = v3;
-    }
-    return v0;
+    return result;
 }
 
 typedef u32 (*fn_80054AB0_Fn0)(u32, u32, u32);

@@ -78,7 +78,7 @@ void __OSEnableBarnacle(s32 chan, u32 dev) {
     }
 }
 
-int InitializeUART(void) {
+int InitializeUART(u32 baudRate) {
     if (lbl_801A684C == 0xA5FF005A) {
         return 0;
     }

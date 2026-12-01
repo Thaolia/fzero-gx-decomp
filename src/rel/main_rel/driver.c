@@ -598,7 +598,7 @@ extern u32 lbl_801A6410;
 extern void *fn_1_D3884(void *name);
 extern void fn_80006E10(const char *path);
 extern uptr fn_80077D40();
-extern uptr fn_80071470(u32, u32);
+extern void *fn_80071470(void *, u32);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80071718(void *value);
 extern void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1);
@@ -815,7 +815,7 @@ void fn_1_A744C(Entry *entries, u32 count) {
                             sprintf(lab_t0_, driver_texture_variant_format, ((char **)lbl_1_data_20D1C)[index], variantArg);
                         }
                         resource = fn_1_D3884(buffer);
-                        fn_80008BA8( (void *)(uptr)(fn_80071470((uptr)slot->unk_108->unk_8, 0)), (void *)(uptr)((fn_80071470((uptr)resource->unk_8, 0))), (fn_80077D40()));
+                        fn_80008BA8(fn_80071470(slot->unk_108->unk_8, 0), fn_80071470(resource->unk_8, 0), (fn_80077D40()));
                         fn_80071718(resource);
                     }
                 }
@@ -887,8 +887,8 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
                 }
                 result = fn_1_D3884(buffer);
                 other.value = (void *)fn_80077D40(result);
-                first_value = (void *)fn_80071470((uptr)result->unk_8, 0);
-                fn_80008BA8( (void *)(uptr)(fn_80071470((uptr)(item->unk_108)->unk_8, 0)), (void *)((uptr)first_value), (uptr)other.value);
+                first_value = fn_80071470(result->unk_8, 0);
+                fn_80008BA8(fn_80071470((item->unk_108)->unk_8, 0), first_value, (uptr)other.value);
                 fn_80071718(result);
             }
         }

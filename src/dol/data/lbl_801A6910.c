@@ -2,11 +2,10 @@
 #include "types.h"
 
 extern s32 lbl_801A6910;
-extern u8 bb2[4];
+extern void *bb2;
 
 
-/* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".sdata") u8 bb2[4] __attribute__((aligned(4)));
+__declspec(section ".sdata") void *bb2 __attribute__((aligned(4)));
 
 
 

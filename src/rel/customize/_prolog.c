@@ -106,7 +106,7 @@ extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern void fn_3_8F8(void);
 extern void fn_3_BA0(void);
-extern void fn_3_1308C(uptr *, u32, u32);
+extern void fn_3_1308C(uptr *, uptr, uptr);
 extern void fn_3_11F60(u32, u32);
 extern void fn_1_A0680(void);
 extern void fn_1_3CF0(void *, u32);
@@ -364,7 +364,7 @@ u8 _prolog__fzgx_pool_prolog_bss_14[0xF0 - 0x14];
 PrologF0 _prolog__fzgx_obj_lbl_3_bss_F0;
 u8 _prolog__fzgx_pool_prolog_bss_120[0x20];
 u8 _prolog__fzgx_pool_prolog_bss_140[0x20700];
-u32 _prolog__lbl_3_bss_140__fzgx_offset_20700;
+uptr *_prolog__lbl_3_bss_140__fzgx_offset_20700;
 u16 _prolog__fzgx_obj_lbl_3_bss_20844;
 u32 _prolog__fzgx_obj_lbl_3_bss_20848;
 uptr _prolog__fzgx_obj_lbl_3_bss_2084C;
@@ -483,7 +483,7 @@ void _prolog(void) {
     _prolog__fzgx_obj_lbl_3_bss_20860[2].unk_324 = -1;
     _prolog__fzgx_obj_lbl_3_bss_20860[3].unk_324 = -1;
     fn_80008BEC(_prolog__fzgx_obj_lbl_3_bss_21960, 0, sizeof(_prolog__fzgx_obj_lbl_3_bss_21960));
-    fn_3_1308C((uptr *)_prolog__lbl_3_bss_140__fzgx_offset_20700, _prolog__fzgx_obj_lbl_3_bss_2084C, _prolog__fzgx_obj_lbl_3_bss_20850);
+    fn_3_1308C(_prolog__lbl_3_bss_140__fzgx_offset_20700, _prolog__fzgx_obj_lbl_3_bss_2084C, _prolog__fzgx_obj_lbl_3_bss_20850);
     fn_3_11F60(_prolog__fzgx_obj_lbl_3_bss_2084C, _prolog__fzgx_obj_lbl_3_bss_20850);
     for (j = 0; j < sizeof(_prolog__fzgx_obj_lbl_3_bss_241E0) / sizeof(_prolog__fzgx_obj_lbl_3_bss_241E0[0]); j++) {
         fn_1_8CED0(&_prolog__fzgx_obj_lbl_3_bss_241E0[j], fn_1_A5D88(), fn_1_A5DB0());
@@ -1069,7 +1069,7 @@ extern void fn_3_65B0(u32);
 extern s16 fn_3_6AC4(void);
 extern void fn_1_FDFF4(void);
 extern void fn_1_FC4E0(void *arg0, int arg1);
-extern u32 lbl_3_bss_7EBA4;
+extern void *lbl_3_bss_7EBA4;
 extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_data_11DC[84];
 
@@ -5706,7 +5706,7 @@ extern void fn_1_4A00(s32, u8, void *);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_FDFF4(void);
 extern void fn_1_FC4E0(void *, s32);
-extern u32 lbl_3_bss_7EBA4;
+extern void *lbl_3_bss_7EBA4;
 extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_data_11DC[84];
 

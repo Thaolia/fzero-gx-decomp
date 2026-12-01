@@ -133,7 +133,7 @@ extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_960;
 extern SystemCursor lbl_1_bss_970;
-extern u32 *lbl_1_bss_6EAD0;
+extern void **lbl_1_bss_6EAD0;
 extern u32 lbl_1_bss_6EAB4;
 extern const PanelTemplate lbl_1_rodata_26F8;
 
@@ -516,7 +516,7 @@ void fn_13_BCC(void) {
     fn_1_411A4(1);
     fn_1_479F0(lbl_1_bss_960);
     fn_1_A0680();
-    fn_1_A1588((void *)*lbl_1_bss_6EAD0, 0x2E);
+    fn_1_A1588(*lbl_1_bss_6EAD0, 0x2E);
     lbl_13_bss_48 = 0xF;
     fn_1_48418(2);
     fn_1_159440(2, 0);

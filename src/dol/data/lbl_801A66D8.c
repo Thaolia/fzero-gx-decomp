@@ -5,11 +5,11 @@ extern u8 lbl_801A66D8;
 extern u8 lbl_801A66D9;
 extern u8 lbl_801A66DA;
 extern u8 lbl_801A66DB;
-extern u32 lbl_801A66DC;
+extern s32 (*lbl_801A66DC)(void);
 
 
 
-__declspec(section ".sdata") u32 lbl_801A66DC __attribute__((aligned(4)));
+__declspec(section ".sdata") s32 (*lbl_801A66DC)(void) __attribute__((aligned(4)));
 
 
 

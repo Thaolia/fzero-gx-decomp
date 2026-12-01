@@ -6,11 +6,11 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx_platform.h"
 
-extern u32 lbl_801A6BF0;
+extern void *lbl_801A6BF0;
 
 uptr fn_80032360(void);
 
-extern u32 lbl_801A6BF4;
+extern void *lbl_801A6BF4;
 
 u32 fn_80032368(void);
 

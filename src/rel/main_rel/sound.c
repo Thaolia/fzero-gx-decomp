@@ -223,12 +223,12 @@ extern ADXTHandle *fn_8004CD70(s32, void *, s32);
 extern void fn_8004E59C(void *params);
 extern void fn_8004EC34(u32 *p);
 extern s32 fn_80068BFC();
-extern sptr fn_1_45D0();
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void AIInit(u8 *stack);
 extern void fn_1_4438(void);
-extern u32 fn_1_9FE74(void *arg);
+extern void *fn_1_9FE74(u32 size);
 extern void fn_1_9FEE8(void *arg);
-extern void fn_1_9FF50(void);
+extern void fn_1_9FF50(void *obj, const char *msg);
 extern void fn_1_9FF54(s32 arg0, u32 arg1);
 extern void fn_1_9FF58(void);
 extern void fn_1_A04AC(u32 arg0, u32 arg1);
@@ -238,12 +238,12 @@ extern void fn_80020724(void);
 extern void AXARTInit(void);
 extern void fn_800411F4(void);
 extern void fn_8004B7D4();
-extern void fn_8004BBA4();
+extern void fn_8004BBA4(void (*func)(void *obj, const char *msg), void *obj);
 extern void fn_80065890();
 extern void fn_8006589C(void (*callback)(s32, u32));
 extern void fn_800658A8(void (*callback)(u32, u32));
 extern int fn_80008E84();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s8 lbl_1_bss_6EAA6;
 extern u8 lbl_1_bss_6EAA4;
 extern void fn_80067974(void);
@@ -400,12 +400,12 @@ extern s8 fn_1_84644(Fn183D28Body *);
 
 /* fzgx:begin fn_1_9FE74 */
 // Initialize the sound resource and register it with the sound system.
-u32 fn_1_9FE74(void *arg) {
-    u32 result;
+void *fn_1_9FE74(u32 size) {
+    void *result;
 
     fn_1_44A4();
     lbl_1_bss_6EA9C = (u32)fn_80008E84();
-    result = ((u32)fn_1_45D0(lbl_801A6410, arg, &lbl_1_data_33F1C, 0x94));
+    result = fn_1_45D0(lbl_801A6410, size, lbl_1_data_33F1C, 0x94);
     fn_80008E84(lbl_1_bss_6EA9C);
     return result;
 }
@@ -416,14 +416,14 @@ u32 fn_1_9FE74(void *arg) {
 void fn_1_9FEE8(void *arg) {
     fn_1_44A4();
     lbl_1_bss_6EA9C = (u32)fn_80008E84();
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)(void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), 0x9c);
+    fn_1_46B4((uptr)lbl_801A6410, (void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), 0x9c);
     fn_80008E84(lbl_1_bss_6EA9C);
 }
 /* fzgx:end fn_1_9FEE8 */
 
 /* fzgx:begin fn_1_9FF50 */
 // fn_1_9FF50: empty in retail (single blr).
-void fn_1_9FF50(void) {
+void fn_1_9FF50(void *obj, const char *msg) {
 }
 /* fzgx:end fn_1_9FF50 */
 
@@ -521,12 +521,12 @@ void fn_1_9FFD8(void) {
     f32 f0;
     uptr v0;
     uptr v1;
-    u32 t11;
+    uptr t11;
     u32 t12;
     u32 t17;
     uptr t19;
-    u32 t21;
-    u32 t22;
+    ADXTHandle *t21;
+    ADXTHandle *t22;
     u32 t23;
     
     AIInit(0);
@@ -540,7 +540,7 @@ void fn_1_9FFD8(void) {
     fn_8004EC34(0);
     fn_8004E59C(0);
     fn_800411F4();
-    fn_8004BBA4((uptr)fn_1_9FF50, 0);
+    fn_8004BBA4(fn_1_9FF50, 0);
     fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAB4 = 0;
     fn_1_9FFD8__lbl_1_bss_6EAB4__fzgx_offset_4 = 0;
     fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAB4 = 0;
@@ -552,7 +552,7 @@ void fn_1_9FFD8(void) {
     fn_1_9FFD8__lbl_1_bss_6EAB4__fzgx_offset_11 = 0;
     fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAC6 = 0;
     fn_1_4438();
-    t11 = fn_1_45D0(lbl_801A6410, 0x28000, &lbl_1_data_33F1C, 0xf4);
+    t11 = (uptr)fn_1_45D0(lbl_801A6410, 0x28000, lbl_1_data_33F1C, 0xf4);
     fn_1_9FFD8__lbl_1_bss_6EAC6__fzgx_offset_2 = t11;
     t12 = ARAlloc(0x6be000);
     fn_1_9FFD8__lbl_1_bss_6EAC6__fzgx_offset_6 = t12;
@@ -562,15 +562,15 @@ void fn_1_9FFD8(void) {
     fn_8006589C(fn_1_9FF54);
     t17 = fn_1_44A4();
     fn_80065890(t17);
-    t19 = fn_1_45D0(lbl_801A6410, 0x974a0, &lbl_1_data_33F1C, 0x10b);
+    t19 = (uptr)fn_1_45D0(lbl_801A6410, 0x974a0, lbl_1_data_33F1C, 0x10b);
     fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 = t19;
     fn_80008BEC((void *)t19, 0, 0x974a0);
-    t21 = (u32)fn_8004CD70(2, (void *)(fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 + 16), 0x4a248);
+    t21 = fn_8004CD70(2, (void *)(fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 + 16), 0x4a248);
     v0 = fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0;
-    *(u32 *)((u8 *)v0 + 0) = t21;
-    t22 = (u32)fn_8004CD70(2, (void *)((fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 + 0x50000) - 0x5da8), 0x4a248);
+    ((ADXTHandle **)v0)[0] = t21;
+    t22 = fn_8004CD70(2, (void *)((fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 + 0x50000) - 0x5da8), 0x4a248);
     v1 = fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0;
-    *(u32 *)((u8 *)v1 + 4) = t22;
+    ((ADXTHandle **)v1)[1] = t22;
     *(u32 *)((u8 *)fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 + 8) = 0;
     *(u32 *)((u8 *)fn_1_9FFD8__fzgx_obj_lbl_1_bss_6EAD0 + 12) = 0;
     t23 = OSGetSoundMode();
@@ -746,7 +746,7 @@ void fn_1_A02F0(void) {
     fn_1_A02F0_wait();
     fn_80065D70(0);
     fn_1_4438();
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)(void *)(fn_1_A02F0__lbl_1_bss_6EAC6__fzgx_offset_2), (const char *)(void *)(&lbl_1_data_33F1C), 0x1BF);
+    fn_1_46B4((uptr)lbl_801A6410, (void *)(fn_1_A02F0__lbl_1_bss_6EAC6__fzgx_offset_2), (const char *)(void *)(&lbl_1_data_33F1C), 0x1BF);
     fn_1_446C();
     fn_80067DE4();
     ARFree(&fn_1_A02F0__lbl_1_bss_6EAC6__fzgx_offset_6);
@@ -772,7 +772,7 @@ void fn_1_A02F0(void) {
     fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0[1] = NULL;
     ADXT_Finish();
     fn_8004E4DC();
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)(void *)(fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0), (const char *)(void *)(&lbl_1_data_33F1C), 0x1DA);
+    fn_1_46B4((uptr)lbl_801A6410, (void *)(fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0), (const char *)(void *)(&lbl_1_data_33F1C), 0x1DA);
     fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0 = NULL;
     fn_1_446C();
     AXARTQuit();
@@ -817,14 +817,14 @@ void fn_1_A04C4(void) {
     uptr v2;
     uptr v3;
     u32 v4;
-    u32 t15, t16, t17;
+    ADXTHandle *t15; ADXTHandle *t16; u32 t17;
     p_lbl_1_bss_6EA98 = (struct fn_1_A04C4_lbl_1_bss_6EA98 *)&lbl_1_bss_6EA98;
     p_lbl_1_bss_6EA98->unk_E = 0;
     AXFXSetHooks((AXFXAllocFunc)fn_1_9FE74, fn_1_9FEE8);
     AXRegisterCallback(fn_1_9FF58);
     fn_8004EC34(0);
     fn_8004E59C(0);
-    fn_8004BBA4((uptr)fn_1_9FF50, 0);
+    fn_8004BBA4(fn_1_9FF50, 0);
     p_lbl_1_bss_6EA98->unk_1C = 0;
     p_lbl_1_bss_6EA98->unk_20 = 0;
     p_lbl_1_bss_6EA98->unk_24 = lbl_1_rodata_42E0;
@@ -838,15 +838,15 @@ void fn_1_A04C4(void) {
     fn_80065890();
     ADXT_Stop(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38));
     fn_8004CAC8(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38));
-    ADXT_Stop(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38 + 4));
-    fn_8004CAC8(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38 + 4));
+    ADXT_Stop(((ADXTHandle **)p_lbl_1_bss_6EA98->unk_38)[1]);
+    fn_8004CAC8(((ADXTHandle **)p_lbl_1_bss_6EA98->unk_38)[1]);
     fn_80008BEC((void *)p_lbl_1_bss_6EA98->unk_38, 0, (0x90000 + 29856));
-    t15 = (u32)fn_8004CD70(2, (void *)(p_lbl_1_bss_6EA98->unk_38 + 16), (0x50000 - 23992));
+    t15 = fn_8004CD70(2, (void *)(p_lbl_1_bss_6EA98->unk_38 + 16), (0x50000 - 23992));
     v1 = p_lbl_1_bss_6EA98->unk_38;
-    *(u32 *)((u8 *)v1 + 0) = t15;
-    t16 = (u32)fn_8004CD70(2, (void *)((p_lbl_1_bss_6EA98->unk_38 + 0x50000) - 23976), (0x50000 - 23992));
+    ((ADXTHandle **)v1)[0] = t15;
+    t16 = fn_8004CD70(2, (void *)((p_lbl_1_bss_6EA98->unk_38 + 0x50000) - 23976), (0x50000 - 23992));
     v2 = p_lbl_1_bss_6EA98->unk_38;
-    *(u32 *)((u8 *)v2 + 4) = t16;
+    ((ADXTHandle **)v2)[1] = t16;
     *(u32 *)((u8 *)p_lbl_1_bss_6EA98->unk_38 + 8) = 0;
     v3 = p_lbl_1_bss_6EA98->unk_38;
     *(u32 *)((u8 *)v3 + 12) = 0;
@@ -880,9 +880,9 @@ typedef struct {
 } fn_1_A0680_Voice;
 
 typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u8 pad_8[0x8];
+    ADXTHandle *unk_0;
+    ADXTHandle *unk_4;
+    u8 pad_8[0x10 - 2 * sizeof(ADXTHandle *)];
     u8 unk_10[0x4A248];
     u8 unk_4A258[0x4A248];
 } fn_1_A0680_Players;
@@ -1002,11 +1002,11 @@ void fn_1_A0680(void) {
     if (fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0 != NULL) {
         if (fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_0 == 0) {
             fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_0 =
-                (u32)fn_8004CD70(2, (void *)(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_10), sizeof(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_10));
+                fn_8004CD70(2, (void *)(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_10), sizeof(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_10));
         }
         if (fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_4 == 0) {
             fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_4 =
-                (u32)fn_8004CD70(2, (void *)(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_4A258), sizeof(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_4A258));
+                fn_8004CD70(2, (void *)(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_4A258), sizeof(fn_1_A0680__fzgx_obj_lbl_1_bss_6EAD0->unk_4A258));
         }
     }
 
@@ -1538,8 +1538,8 @@ Obj_1_data_33F0C lbl_1_data_33F0C = {
     (uptr)lbl_1_data_33EF0
 };
 char lbl_1_data_33F1C[8] = "sound.c";
-extern sptr fn_1_45D0();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 void fn_1_A0D7C(void) {
     Sig_DVDOpen_DVDFileInfo loc_134;
     Sig_DVDOpen_DVDFileInfo loc_F8;
@@ -1568,7 +1568,7 @@ void fn_1_A0D7C(void) {
             fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_134, buffer_134, length_134, 0);
             DVDClose((DVDCommandBlock *)&loc_134);
             fn_80066C14(buffer_134, 0);
-            fn_1_46B4(lbl_801A6410, (uptr)buffer_134, lbl_1_data_33F1C, 791);
+            fn_1_46B4(lbl_801A6410, (void *)buffer_134, lbl_1_data_33F1C, 791);
         }
         fn_800658B4(0xA4000000, 0);
         break;
@@ -1580,7 +1580,7 @@ void fn_1_A0D7C(void) {
             fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_F8, buffer_F8, length_F8, 0);
             DVDClose((DVDCommandBlock *)&loc_F8);
             fn_80066C14(buffer_F8, 0);
-            fn_1_46B4(lbl_801A6410, (uptr)buffer_F8, lbl_1_data_33F1C, 791);
+            fn_1_46B4(lbl_801A6410, (void *)buffer_F8, lbl_1_data_33F1C, 791);
         }
         fn_800658B4(0xA4000000, 0);
         break;
@@ -1592,7 +1592,7 @@ void fn_1_A0D7C(void) {
             fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_BC, buffer_BC, length_BC, 0);
             DVDClose((DVDCommandBlock *)&loc_BC);
             fn_80066C14(buffer_BC, 1);
-            fn_1_46B4(lbl_801A6410, (uptr)buffer_BC, lbl_1_data_33F1C, 791);
+            fn_1_46B4(lbl_801A6410, (void *)buffer_BC, lbl_1_data_33F1C, 791);
         }
         break;
     case 1: case 5: case 13:
@@ -1603,7 +1603,7 @@ void fn_1_A0D7C(void) {
             fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_80, buffer_80, length_80, 0);
             DVDClose((DVDCommandBlock *)&loc_80);
             fn_80066C14(buffer_80, 2);
-            fn_1_46B4(lbl_801A6410, (uptr)buffer_80, lbl_1_data_33F1C, 791);
+            fn_1_46B4(lbl_801A6410, (void *)buffer_80, lbl_1_data_33F1C, 791);
         }
         break;
     case 4:
@@ -1615,7 +1615,7 @@ void fn_1_A0D7C(void) {
             fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_44, buffer_44, length_44, 0);
             DVDClose((DVDCommandBlock *)&loc_44);
             fn_80066C14(buffer_44, 3);
-            fn_1_46B4(lbl_801A6410, (uptr)buffer_44, lbl_1_data_33F1C, 791);
+            fn_1_46B4(lbl_801A6410, (void *)buffer_44, lbl_1_data_33F1C, 791);
         }
         break;
     case 14: case 16:
@@ -1626,7 +1626,7 @@ void fn_1_A0D7C(void) {
             fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_8, buffer_8, length_8, 0);
             DVDClose((DVDCommandBlock *)&loc_8);
             fn_80066C14(buffer_8, 3);
-            fn_1_46B4(lbl_801A6410, (uptr)buffer_8, lbl_1_data_33F1C, 791);
+            fn_1_46B4(lbl_801A6410, (void *)buffer_8, lbl_1_data_33F1C, 791);
         }
         break;
     }

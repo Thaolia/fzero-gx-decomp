@@ -607,13 +607,13 @@ s32 TRKTargetSupportRequest(void) {
     }
 
     if (state == 0xD2) {
-        result = fn_8008AA04((char *)gTRKCPUState.Default.GPR[4], (u8)gTRKCPUState.Default.GPR[5], (u32 *)gTRKCPUState.Default.GPR[6], &local_c);
+        result = fn_8008AA04((char *)(uptr)gTRKCPUState.Default.GPR[4], (u8)gTRKCPUState.Default.GPR[5], (u32 *)(uptr)gTRKCPUState.Default.GPR[6], &local_c);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }
         gTRKCPUState.Default.GPR[3] = local_c;
     } else if (state == 0xD3) {
-        result = fn_8008A91C((void *)gTRKCPUState.Default.GPR[4], (u32 *)&local_c);
+        result = fn_8008A91C((void *)(uptr)gTRKCPUState.Default.GPR[4], (u32 *)&local_c);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }
@@ -628,7 +628,7 @@ s32 TRKTargetSupportRequest(void) {
         *(s32 *)(uptr)gTRKCPUState.Default.GPR[5] = local_8;
     } else {
         p14 = (u32 *)(uptr)gTRKCPUState.Default.GPR[5];
-        result = fn_8008AD00(gTRKCPUState.Default.GPR[4], (u8 *)gTRKCPUState.Default.GPR[6], p14, &local_c, 1, state == 0xD1 ? 1 : 0);
+        result = fn_8008AD00(gTRKCPUState.Default.GPR[4], (u8 *)(uptr)gTRKCPUState.Default.GPR[6], p14, &local_c, 1, state == 0xD1 ? 1 : 0);
         if (local_c == 0 && result != 0) {
             local_c = 1;
         }

@@ -23,8 +23,8 @@ extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_D2F50(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_80071718(void *);
+extern void fn_800711A8(void *);
 extern void fn_1_D2F84(void);
 extern s16 fn_1_3F0C8();
 extern u32 fn_1_864E8(s32 value);
@@ -39,7 +39,7 @@ extern u32 lbl_1_bss_7AD24[9];
 extern u32 lbl_801A6CE0;
 extern uptr lbl_801A6CFC;
 extern void* fn_1_48E8(u32, u32);
-extern void OSLink(void*, void*);
+extern int OSLink(void *newModule, void *bss);
 extern void OSReport(const char*, ...);
 extern u32 fn_80008E84(u32);
 extern u8 lbl_1_bss_7ACF8[8];
@@ -287,8 +287,8 @@ extern s32 fn_1_D123C(u8);
 extern u32 fn_1_3F440(u8);
 extern void fn_1_D2F50(void);
 extern void fn_1_D2F84(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_80071718(void *);
+extern void fn_800711A8(void *);
 
 void fn_1_D1C94(void) {
     FaceMgrGlobal *p;
@@ -332,11 +332,11 @@ void fn_1_D1C94(void) {
             if (obj->unk_4 != 0xff) {
                 u32 off = obj->unk_4 & 0xFF;
                 if (p->list8[off] != NULL) {
-                    fn_80071718((uptr)p->list8[off]);
+                    fn_80071718(p->list8[off]);
                     p->list8[off] = NULL;
                 }
                 if (p->list4[off] != NULL) {
-                    fn_800711A8((uptr)p->list4[off]);
+                    fn_800711A8(p->list4[off]);
                     p->list4[off] = NULL;
                 }
             }
@@ -431,11 +431,11 @@ void fn_1_D1F88(void) {
             if (i < state->countD) {
                 index = obj->unk_4 & 0xFF;
                 if (state->list8[index] != NULL) {
-                    fn_80071718((uptr)state->list8[index]);
+                    fn_80071718(state->list8[index]);
                     state->list8[index] = NULL;
                 }
                 if (state->list4[index] != NULL) {
-                    fn_800711A8((uptr)state->list4[index]);
+                    fn_800711A8(state->list4[index]);
                     state->list4[index] = NULL;
                 }
             }
@@ -469,8 +469,8 @@ extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_D2F50(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_80071718(void *);
+extern void fn_800711A8(void *);
 extern void fn_1_D2F84(void);
 extern s16 fn_1_3F0C8();
 extern u32 fn_1_864E8(s32 value);
@@ -485,7 +485,7 @@ extern u32 lbl_1_bss_7AD24[9];
 extern u32 lbl_801A6CE0;
 extern uptr lbl_801A6CFC;
 extern void* fn_1_48E8(u32, u32);
-extern void OSLink(void*, void*);
+extern int OSLink(void *newModule, void *bss);
 extern void OSReport(const char*, ...);
 extern u32 fn_80008E84(u32);
 extern u8 lbl_1_bss_7ACF8[8];
@@ -636,11 +636,11 @@ void fn_1_D2404(void) {
                 if (mgr->unk10 == 0 && f->unk10 < 6 && f->unk14 >= 6) {
                     idx = (u8)f->id;
                     if (mgr->list8[idx] != NULL) {
-                        fn_80071718((uptr)mgr->list8[idx]);
+                        fn_80071718(mgr->list8[idx]);
                         mgr->list8[idx] = NULL;
                     }
                     if (mgr->list4[idx] != NULL) {
-                        fn_800711A8((uptr)mgr->list4[idx]);
+                        fn_800711A8(mgr->list4[idx]);
                         mgr->list4[idx] = NULL;
                     }
                 }

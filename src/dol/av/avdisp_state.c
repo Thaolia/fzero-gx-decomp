@@ -1121,7 +1121,7 @@ typedef struct {
 
 extern void GXSetTexCopySrc(u16, u16, u16, u16);
 
-void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3, u32 lab_unused0) {
+void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3) {
     if (((Fn80074300State *)((u8 *)lbl_801A6D38))->unk_b08 != arg0 ||
         ((Fn80074300State *)((u8 *)lbl_801A6D38))->unk_b0a != arg1 ||
         ((Fn80074300State *)((u8 *)lbl_801A6D38))->unk_b0c != arg2 ||

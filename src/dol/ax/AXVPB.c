@@ -289,7 +289,7 @@ struct Table54 { u8 pad[0x54]; u32 value; };
 struct Table14 { u8 pad[0x14]; u32 value; };
 
 extern u8 lbl_80124710[];
-extern u32 fn_800207E8(u32);
+extern uptr fn_800207E8(u32);
 extern u32 fn_800211F8(void);
 extern void fn_80022450(struct Sig_fn_80022450_fn_80022450_Arg0 *);
 extern void fn_800209FC(struct Sig_fn_800209FC_fn_800209FC_Arg0 *);
@@ -302,7 +302,7 @@ void fn_80022BF4(u32 arg0) {
     u32 acc;
     s32 i;
     uptr node;
-    u32 v6;
+    uptr v6;
     u32 v9;
     u32 z;
     u16 f;
@@ -384,8 +384,8 @@ void fn_80022BF4(u32 arg0) {
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 
-u32 fn_80022E5C(void) {
-    return (uptr)&lbl_80164D60;
+void *fn_80022E5C(void) {
+    return &lbl_80164D60;
 }
 
 struct fn_80022E68_Arg0 {
@@ -732,13 +732,13 @@ void fn_80023394(uptr arg0, uptr arg1) {
     OSRestoreInterrupts(level);
 }
 
-void fn_80023438(u32 arg0, u32 arg1) {
+void fn_80023438(void *arg0, void *arg1) {
     BOOL level;
     sptr v0;
     uptr v2;
     sptr v1;
-    v0 = arg1;
-    v1 = arg0;
+    v0 = (sptr)arg1;
+    v1 = (sptr)arg0;
     v2 = (v1 + 478);
     level = OSDisableInterrupts();
     *(u16 *)((u8 *)v2 + 0) = *(u16 *)((u8 *)v0 + 0);
@@ -782,13 +782,13 @@ void fn_800234D0(Fn800234D0State *state, f32 value) {
     OSRestoreInterrupts(level);
 }
 
-void fn_80023568(u32 arg0, u32 arg1) {
+void fn_80023568(void *arg0, void *arg1) {
     BOOL level;
     sptr v0;
     uptr v2;
     sptr v1;
-    v0 = arg1;
-    v1 = arg0;
+    v0 = (sptr)arg1;
+    v1 = (sptr)arg0;
     v2 = (v1 + 492);
     level = OSDisableInterrupts();
     *(u16 *)((u8 *)v2 + 0) = *(u16 *)((u8 *)v0 + 0);

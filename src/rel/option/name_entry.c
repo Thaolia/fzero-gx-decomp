@@ -93,7 +93,38 @@ extern int fn_1_4F734(FontDrawPacket *);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 extern void fn_1_495C8(u8);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); some callers keep it as an RGBA word or a byte union and pass its address, and a
+ * prototype changes this unit's calls */
 extern void fn_1_49514();
+#define FONT_COLOR_WORD(w) (&(w))
+#define FONT_COLOR_BYTES(c) (&(c))
+#define FONT_COLOR_VALUE(c) (c)
+#else
+typedef struct OptFontColor { u8 r, g, b, a; } OptFontColor;
+extern void fn_1_49514(OptFontColor);
+static inline OptFontColor opt_font_color_word(u32 rgba) {
+    OptFontColor c;
+    c.r = rgba >> 24;
+    c.g = rgba >> 16;
+    c.b = rgba >> 8;
+    c.a = rgba;
+    return c;
+}
+static inline OptFontColor opt_font_color_bytes(const void *p) {
+    const u8 *b = p;
+    OptFontColor c;
+    c.r = b[0];
+    c.g = b[1];
+    c.b = b[2];
+    c.a = b[3];
+    return c;
+}
+#define FONT_COLOR_WORD(w) opt_font_color_word(w)
+#define FONT_COLOR_BYTES(c) opt_font_color_bytes(&(c))
+#define FONT_COLOR_VALUE(c) opt_font_color_bytes(&(c))
+#endif
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495A0(f32);
@@ -104,7 +135,7 @@ extern void fn_1_495B0(u32);
 extern void fn_1_4A0D8(const char *);
 extern f32 lbl_8006D188(s16);
 extern u32 fn_800793D4(void *, s32, u32);
-extern u32 strcpy(void *, const void *);
+extern char *strcpy(char *, const char *);
 extern u8 *strstr(u8 *, const u8 *);
 extern char *strncat(char *, const char *, size_t);
 extern void *memset(void *, int, u32);
@@ -303,7 +334,7 @@ p->unk_6 = *(volatile u16 *)&p->unk_6 + e;
 }
 }
 col1 = p->unk_D;
-fn_1_49514(&col1);
+fn_1_49514(FONT_COLOR_WORD(col1));
 fn_1_496FC(p->unk_4, p->unk_6);
 {
 f64 scale_d = 1.6666666666666667 * (0.5 + (0x18 - p->unk_1) / 48.0f);
@@ -331,7 +362,7 @@ ph[2] += (255 - ph[2]) * f;
 }
 }
 col2 = *(u32 *)ph;
-fn_1_49514(&col2);
+fn_1_49514(FONT_COLOR_WORD(col2));
 fn_1_496FC(p->unk_4, p->unk_6);
 {
 f64 scale_d = 1.6666666666666667 * (1.0 + 0.5 * f);
@@ -356,7 +387,7 @@ name[1] = p->unk_3;
 break;
 case 3:
 col3 = p->unk_D;
-fn_1_49514(&col3);
+fn_1_49514(FONT_COLOR_WORD(col3));
 fn_1_496FC(p->unk_4, p->unk_6);
 fn_1_4955C(1.6666666f, 1.6666666f);
 break;
@@ -367,7 +398,7 @@ fn_1_4060();
 return;
 }
 col4 = p->unk_D;
-fn_1_49514(&col4);
+fn_1_49514(FONT_COLOR_WORD(col4));
 fn_1_496FC(p->unk_4, p->unk_6);
 {
 f64 scale_d = 1.6666666666666667 * (1.0 + 0.5 * (f32)(0x10 - p->unk_1));
@@ -482,7 +513,7 @@ v1 = v0;
 { s32 __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
-v1 = strcpy((void *)lab_t0, (const void *)lab_t1);
+v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
 { sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
 v1 = v0;
 v1 = (uptr)strcat((char *)v1, (const char *)v2);
@@ -496,7 +527,7 @@ v1 = v0;
 { s32 __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
-v1 = strcpy((void *)lab_t0, (const void *)lab_t1);
+v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
 v1 = v8->cursor;
 v10 = (v1 + 11);
 if (v10 > v8->length) {
@@ -520,7 +551,7 @@ v1 = v0;
 { s32 __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
-v1 = strcpy((void *)lab_t0, (const void *)lab_t1);
+v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
 { s32 __reg_value_v2 = v8->cursor; v2 = __reg_value_v2; }
 v1 = v0;
 v3 = v8->length;
@@ -685,7 +716,7 @@ fn_1_496FC(v5, v6);
 v18 = *(f32 *)(arg0 + 8) / 24.0;
 fn_1_4955C(v18, v18);
 {
-fn_1_49514(loc_14);
+fn_1_49514(FONT_COLOR_VALUE(loc_14));
 }
 fn_1_4954C(10.0f);
 fn_1_4A0D8((const char *)v0);
@@ -1240,7 +1271,7 @@ fn_1_494DC(0x2A);
 fn_1_496FC((140.0f), (118.0f));
 {
 union fn_4_C768_Clr sp8 = {{0, 255, 255, 0}};
-fn_1_49514(&sp8);
+fn_1_49514(FONT_COLOR_BYTES(sp8));
 }
 if (lbl_801A66B4 == 5) {
 fn_1_4955C((0.625f), (0.625f));
@@ -1303,9 +1334,9 @@ static void name_entry_set_default_name(void) {
     ptr = lbl_4_bss_5680->name;
     if (*ptr == 0) {
         if (lbl_801A66B4 == 5) {
-            strcpy(ptr, "\203G\203t\203[\203\215");
+            strcpy((char *)ptr, "\203G\203t\203[\203\215");
         } else {
-            strcpy(ptr, "\202e\201|\202y\202d\202q\202n");
+            strcpy((char *)ptr, "\202e\201|\202y\202d\202q\202n");
         }
         {
             MenuColor color = {0x00, 0xFF, 0xFF, 0x00};
@@ -1468,7 +1499,7 @@ void fn_4_D760(void) {
 /* fzgx:begin fn_4_D848 */
 // Copies the name-entry data into the active name-entry buffer.
 void fn_4_D848(uptr arg0) {
-    strcpy((void *)arg0, lbl_4_bss_5680->name);
+    strcpy((char *)arg0, (const char *)lbl_4_bss_5680->name);
 }
 /* fzgx:end fn_4_D848 */
 

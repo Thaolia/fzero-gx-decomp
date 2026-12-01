@@ -76,7 +76,7 @@ extern void fn_1_49514(NameEntryRGBA);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4955C(f32, f32);
 extern char *strcpy(char *, const char *);
-extern void *fn_800793D4(void *, s32, u32);
+extern u32 fn_800793D4(void *dst, u32 value, u32 size);
 void fn_10_2325C();
 /* Character pages of the name entry screen: the page title, then the letters of each case
    (Shift JIS, two bytes per letter). The Japanese pages come first, then the English pages. */

@@ -3558,13 +3558,13 @@ extern void fn_8006E250(void *, void *);
 extern s16 fn_8006F394(void);
 extern s32 fn_8006FDEC(void);
 extern void fn_8006FEFC(void);
-extern void fn_800711A8(u32);
+extern void fn_800711A8(void *);
 extern void *fn_80071268(void *, void *);
 extern void fn_800712E4(void *arg0, void *arg1, void *arg2);
-extern void fn_800713E0(u32, u32);
-extern uptr fn_80071470(void *, u32);
+extern void fn_800713E0(void *, void *);
+extern void *fn_80071470(void *, u32);
 extern void fn_80071718(void *);
-extern void fn_80071ED4(s32, f32, f32);
+extern void fn_80071ED4(f32, f32, s32);
 extern void fn_80072014(void *);
 extern void fn_800720B0(s32);
 extern void fn_80072270(void *);
@@ -5528,7 +5528,7 @@ static inline void fn_1_7F658_freeE2(Car *car) {
     while (i < 5) {
         v0 = (uptr)car->lods[i].info;
         if (v0 != 0) {
-            fn_800711A8(v0);
+            fn_800711A8((void *)v0);
             car->lods[i].info = 0;
         }
         v0 = (uptr)car->lods[i].models;
@@ -6299,7 +6299,7 @@ void fn_1_810E4(u32 arg0) {
     }
     v3 = *(u32 *)(v1);
     if (v3 != 0) {
-    fn_800711A8( (v3));
+    fn_800711A8((void *)(uptr)v3);
     *(u32 *)((u8 *)v1 + 0) = 0;
     }
     v1 += 8;
@@ -6384,7 +6384,7 @@ void fn_1_81164(Car *car, s16 from, s16 to) {
     model = fn_1_D3884(buf);
     fn_80006E10((char *)(((u8 *)lbl_1_data_20654)));
     car->unk_3A8 = fn_80077D40((void *)model);
-    a = fn_80071470((void *)(uptr)model->unk_8, 0);
+    a = (uptr)fn_80071470((void *)(uptr)model->unk_8, 0);
     fn_80008BA8((void *)(fn_80071470((void *)(uptr)car->tex[from]->unk_8, 0)), (void *)a, car->unk_3A8);
     fn_80071718(model);
     car->tex[toSlot] = car->tex[from];
@@ -6400,7 +6400,7 @@ static inline void fn81408Finish(Car *car, s16 from, s16 toSlot, s16 to, char *b
         model = fn_1_D3884(buf);
         fn_80006E10((char *)(((u8 *)lbl_1_data_20654)));
         car->unk_3A8 = fn_80077D40((void *)model);
-        a = fn_80071470((void *)(uptr)model->unk_8, 0);
+        a = (uptr)fn_80071470((void *)(uptr)model->unk_8, 0);
         fn_80008BA8((void *)(fn_80071470((void *)(uptr)car->tex[from]->unk_8, 0)), (void *)a, car->unk_3A8);
         fn_80071718(model);
         car->tex[toSlot] = car->tex[from];
@@ -6706,7 +6706,7 @@ static inline void fn_1_818BC_move(Car *car, s16 from, s16 to) {
     model = resource = fn_1_D3884(buf);
     fn_80006E10((char *)(lbl_1_data_20654));
     car->unk_3A8 = fn_80077D40((void *)model);
-    a = fn_80071470((void *)(uptr)model->unk_8, 0);
+    a = (uptr)fn_80071470((void *)(uptr)model->unk_8, 0);
     fn_80008BA8((void *)fn_80071470((void *)(uptr)car->tex[from]->unk_8, 0), (void *)a, car->unk_3A8);
     fn_80071718(resource);
     car->tex[toSlot] = car->tex[from];
@@ -8386,7 +8386,7 @@ loop1_test:
     lbl_1_bss_6D83C = 0;
     if (q->unk_4) {
         fn_80071718((void *)q->unk_4);
-        fn_800711A8(lbl_1_bss_6D85C.unk_0);
+        fn_800711A8((void *)lbl_1_bss_6D85C.unk_0);
         q->unk_4 = 0;
         lbl_1_bss_6D85C.unk_0 = 0;
     }
@@ -9195,7 +9195,7 @@ void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x)
         uptr v = (uptr)car->tex[i % 4];
         if (v != 0) {
             uptr s;
-            fn_800713E0((uptr)car->lods[signed_a].info, v);
+            fn_800713E0(car->lods[signed_a].info, (void *)v);
             s = (uptr)car->lods[signed_a].info;
             {
                 CarTexRemapTable remap = car_tex_remap;
@@ -13133,7 +13133,7 @@ void fn_1_8E188(void) {
 void fn_1_8E1E8(void) {
     if (lbl_1_bss_6E958.texture != 0) {
         fn_80071718((void *)lbl_1_bss_6E958.texture);
-        fn_800711A8((uptr)lbl_1_bss_6E958.list);
+        fn_800711A8(lbl_1_bss_6E958.list);
         lbl_1_bss_6E958.texture = 0;
         lbl_1_bss_6E958.list = 0;
     }

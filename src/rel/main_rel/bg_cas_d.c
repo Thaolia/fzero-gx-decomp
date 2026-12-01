@@ -245,7 +245,7 @@ extern void fn_1_10161C(void);
 extern void fn_1_1018BC(void);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_101BC4(uptr arg0);
-extern void *fn_80071484(u32 arg0);
+extern void *fn_80071484(char *arg0);
 extern void * fn_80070F44();
 extern void GXInvalidateTexAll(void);
 extern u8 lbl_1_data_3F0C0__fzgx_offset_0[];
@@ -1919,7 +1919,7 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
     p->unk_C = 0;
     p->unk_10 = 0;
     sprintf(buf, (const char *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_164)), ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + 4, ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + 4);
-    p->unk_C = (uptr)fn_80071484((uptr)buf);
+    p->unk_C = (uptr)fn_80071484(buf);
     sprintf(buf, (const char *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_17C)), ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4, ((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104 + 4);
     p->unk_10 = fn_80070F44(buf, (void *)p->unk_C);
     GXInvalidateTexAll();

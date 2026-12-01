@@ -2,11 +2,10 @@
 #include "types.h"
 
 extern u32 lbl_12_bss_6918;
-extern u8 lbl_12_bss_691C[4];
+extern s16 *lbl_12_bss_691C;
 
 
-/* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".data") u8 lbl_12_bss_691C[4] __attribute__((aligned(4)));
+__declspec(section ".data") s16 *lbl_12_bss_691C __attribute__((aligned(4)));
 
 
 

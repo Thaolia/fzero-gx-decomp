@@ -61,7 +61,7 @@ extern u16 lbl_1_bss_96A;
 /* lbl_1_bss_9F8: table of 0x14-byte entries with a u16 flag word at +8 */
 extern PadStatus lbl_1_bss_9F8[];
 extern FontDrawPacket lbl_1_rodata_26F8;
-extern u32 *lbl_1_bss_6EAD0[];
+extern void **lbl_1_bss_6EAD0[];
 
 extern uptr fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(u32, u32, const char *, int);
@@ -160,8 +160,8 @@ uptr *lbl_3_bss_A176C = 0;
 uptr *lbl_3_bss_A1770 = 0;
 u32 *lbl_3_bss_A1774 = 0;
 u8 lbl_3_bss_A1778;
-u32 lbl_3_bss_A177C;
-u32 lbl_3_bss_A1780;
+uptr lbl_3_bss_A177C;
+uptr lbl_3_bss_A1780;
 uptr *lbl_3_bss_A1784;
 u32 lbl_3_bss_A1788;
 u32 lbl_3_bss_A178C[3];
@@ -179,7 +179,7 @@ u8 fn_3_1307C(void) {
 /* fzgx:end fn_3_1307C */
 
 /* fzgx:begin fn_3_1308C */
-void fn_3_1308C(uptr *arg0, u32 arg1, u32 arg2) {
+void fn_3_1308C(uptr *arg0, uptr arg1, uptr arg2) {
     lbl_3_bss_A177C = arg1;
     lbl_3_bss_A1780 = arg2;
     lbl_3_bss_A176C = arg0;
@@ -216,7 +216,7 @@ void fn_3_130C8(void) {
     fn_3_14080();
     lbl_3_bss_A1784 = &lbl_3_bss_A17A0.unk_20;
     fn_1_47F74(0x86);
-    fn_1_A176C((void *)*lbl_1_bss_6EAD0[0], 8);
+    fn_1_A176C(*lbl_1_bss_6EAD0[0], 8);
     lbl_3_bss_A17A0.unk_20 = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x94);
     fn_80008BEC((void *)lbl_3_bss_A17A0.unk_20, 0, 0x2000);
     lbl_3_bss_A17A0.unk_C = 0;
@@ -572,13 +572,13 @@ void fn_3_14008(void) {
 /* fzgx:end fn_3_14008 */
 
 /* fzgx:begin fn_3_1401C */
-u32 fn_3_1401C(void) {
+uptr fn_3_1401C(void) {
     return lbl_3_bss_A17A0.unk_20;
 }
 /* fzgx:end fn_3_1401C */
 
 /* fzgx:begin fn_3_1402C */
-u32 fn_3_1402C(u8 index) {
+uptr fn_3_1402C(u8 index) {
     if (lbl_3_bss_A17CC <= index) {
         return 0;
     }

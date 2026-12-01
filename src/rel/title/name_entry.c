@@ -13,7 +13,7 @@ extern void fn_1_46B4(int, void *, const char *, int);
 extern u32 fn_1_48140(u32);
 extern u32 fn_1_A8F78(void);
 extern u8 lbl_8_bss_554;
-extern u32 strcpy(u32, u32);
+extern char *strcpy(char *, const char *);
 extern u8 lbl_8_bss_555;
 
 /* fzgx:begin fn_8_FF9C */
@@ -55,11 +55,11 @@ void fn_8_FF9C(void) {
 
 /* fzgx:begin fn_8_10084 */
 struct fn_8_10084_lbl_8_bss_550 {
-    u32 unk_0;
+    u8 *unk_0;
 };
 
-void fn_8_10084(u32 arg0) {
-    strcpy(arg0, ((*(struct fn_8_10084_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0 + 40));
+void fn_8_10084(char *arg0) {
+    strcpy(arg0, (const char *)((*(struct fn_8_10084_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0 + 40));
 }
 /* fzgx:end fn_8_10084 */
 

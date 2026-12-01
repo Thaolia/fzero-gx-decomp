@@ -8,9 +8,9 @@ struct fn_80058754_lbl_8018F2A8 {
 
 extern struct fn_80058754_lbl_8018F2A8 lbl_8018F2A8[];
 extern u32 lbl_8018F2AC[];
-extern u32 memset(u32, u32, u32);
+extern void *memset(void *, int, size_t);
 
-u32 fn_80058754(u32 arg0, u32 arg1);
+void fn_80058754(void);
 
 /* --- dol/SJ_SearchTag.c --- */
 typedef struct SJCK {

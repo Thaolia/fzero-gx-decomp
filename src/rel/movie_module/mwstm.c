@@ -4,7 +4,7 @@ extern void fn_8004AD84(void *stream);
 extern void fn_8004B0EC(void *);
 extern s32 fn_8004ADF4(uptr stream);
 extern void fn_8004AC04(void *stream, int end_sector);
-extern void fn_8004B180(uptr arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
+extern void fn_8004B180(void *stream, const char *filename, void *directory, s32 offset, s32 sectors);
 extern void fn_8004B1DC(void *stream);
 extern void *fn_8004B4E0(void *source, s32 kind);
 #ifdef __MWERKS__
@@ -42,9 +42,9 @@ s32 fn_12_34EE4(void *stream) {
 /* fzgx:begin fn_12_34F04 */
 /* --- rel/movie_module/fn_12_34F04.c --- */
 
-void fn_12_34F04(void *stream, const char *filename, int offset, int length, int end_position) {
+void fn_12_34F04(void *stream, const char *filename, void *directory, int offset, int end_position) {
     fn_8004B0EC(stream);
-    fn_8004B180((uptr)stream, (u32)(uptr)filename, offset, length, end_position);
+    fn_8004B180(stream, filename, directory, offset, end_position);
     fn_8004AC04(stream, end_position);
 }
 /* fzgx:end fn_12_34F04 */

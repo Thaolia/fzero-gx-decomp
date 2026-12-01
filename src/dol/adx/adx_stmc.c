@@ -382,13 +382,13 @@ void fn_8004AC04(AdxtVoice* p, int a)
 
 struct fn_8004AC4C_Arg0 {
     u8 pad_0[0x34];
-    u32 unk_34;
-    u32 unk_38;
+    void (*eos_func)(void *object);
+    void *eos_object;
 };
 
-void fn_8004AC4C(struct fn_8004AC4C_Arg0 *arg0, u32 arg1, u32 arg2) {
-    arg0->unk_34 = arg1;
-    arg0->unk_38 = arg2;
+void fn_8004AC4C(struct fn_8004AC4C_Arg0 *arg0, void (*func)(void *object), void *object) {
+    arg0->eos_func = func;
+    arg0->eos_object = object;
 }
 
 typedef struct StmA80C_Stream {
@@ -650,15 +650,13 @@ void fn_8004B0EC(Fn8004B0EC *self) {
     fn_80059AB4();
 }
 
-void fn_8004B180(uptr arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
-    u32 v0;
+void fn_8004B180(ADXStream *stream, const char *filename, void *directory, s32 offset, s32 sectors) {
     fn_80059B44();
-    *(u32 *)((u8 *)arg0 + 12) = arg3;
-    v0 = (arg4 << 11);
-    *(u32 *)((u8 *)arg0 + 16) = v0;
-    *(u32 *)((u8 *)arg0 + 76) = arg1;
-    *(u32 *)((u8 *)arg0 + 80) = arg2;
-    *(u8 *)((u8 *)arg0 + 65) = 1;
+    stream->file_offset = offset;
+    stream->file_size = sectors << 11;
+    stream->filename = (char *)filename;
+    stream->directory = directory;
+    stream->stop_requested = 1;
     fn_80059AB4();
 }
 

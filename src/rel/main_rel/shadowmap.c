@@ -133,7 +133,7 @@ extern void fn_80074660(u32);
 extern void fn_80074788(u32);
 extern void fn_800747D0(u32, u32, u32, u32, u32, u32, u32);
 extern void fn_80074918(u32, u32, u32);
-extern void fn_80077BAC(void *);
+extern void *fn_80077BAC(void *hook);
 extern void *fn_1_45D0(int, int, char *, int);
 extern void fn_1_46B4(int, void *, char *, int);
 extern void fn_1_5489C(void *, void *);

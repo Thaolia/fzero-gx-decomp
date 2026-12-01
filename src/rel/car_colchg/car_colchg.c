@@ -181,10 +181,10 @@ s32 fn_9_1310(ColchgCar *car);
 
 s16 lbl_9_data_0 = 5;
 
-u32 lbl_9_bss_0 = 0;
+void *lbl_9_bss_0 = 0;
 ColchgCar *lbl_9_bss_4 = NULL;
 ColchgSelect *lbl_9_bss_8;
-u32 lbl_9_bss_C;
+uptr lbl_9_bss_C;
 uptr lbl_9_bss_10;
 ColchgPanel lbl_9_bss_14[2];
 s16 lbl_9_bss_DC;
@@ -199,7 +199,7 @@ void _prolog(void) {
     for (i = 0; i < 0x29; i++) {
         lbl_9_bss_4[i].unk_324 = -1;
     }
-    lbl_9_bss_0 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "car_colchg.c", 0x96);
+    lbl_9_bss_0 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "car_colchg.c", 0x96);
     fn_1_7BA48((u8 *)lbl_9_bss_0);
     lbl_9_bss_C = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x97);
     fn_1_3CF0((void *)lbl_9_bss_C, 0x80);
@@ -212,7 +212,7 @@ void _prolog(void) {
     fn_8006CE1C(0.0f);
     fn_80074CF4(0.25f, 0.25f, 0.25f);
     fn_1_435C(lbl_9_bss_10);
-    fn_1_3F8C("LightMain", (void *)fn_1_7BAF8, (void *)lbl_9_bss_0, 2);
+    fn_1_3F8C("LightMain", (void *)fn_1_7BAF8, lbl_9_bss_0, 2);
     fn_1_3F8C("light_calc", (void *)fn_9_1AFC, 0, 3);
     for (i = 0; i < 2; i++) {
         fn_1_8CED0(&lbl_9_bss_14[i], 0x200, 0x200);
@@ -257,7 +257,7 @@ void _epilog(void) {
     fn_1_41A8();
     fn_1_435C(lbl_9_bss_10);
     fn_1_41A8();
-    fn_1_46B4(lbl_801A6410, (void *)lbl_9_bss_0, "car_colchg.c", 0xDA);
+    fn_1_46B4(lbl_801A6410, lbl_9_bss_0, "car_colchg.c", 0xDA);
     fn_1_6400();
     fn_1_46B4(lbl_801A6410, lbl_9_bss_8, "car_colchg.c", 0xDC);
 }

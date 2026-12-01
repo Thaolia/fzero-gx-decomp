@@ -621,7 +621,15 @@ extern void fn_1_49738(void *value);
 extern void fn_1_5233C(void *arg0, void *arg1);
 extern void fn_1_49748(f32 value);
 extern void fn_1_4AF10(const char *text);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); the callers below already make that copy, and a by-value call would add another */
 extern void fn_1_49514(const IvColor *);
+#define FONT_COLOR_ARG(c) ((const IvColor *)&(c))
+#else
+extern void fn_1_49514(IvColor);
+#define FONT_COLOR_ARG(c) (*(const IvColor *)&(c))
+#endif
 extern u32 fn_1_4AEC0(u32 value);
 extern void fn_1_50A90(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern void fn_1_49614(void);
@@ -2294,7 +2302,7 @@ extern void fn_17_3A28(s16 a, s16 b, s16 c);
 extern u32 lbl_17_bss_34[8];
 extern u32 lbl_801A63C0;
 extern void fn_17_4214(struct fn_17_4214_Arg0 *arg0);
-extern void *fn_80071268(void *arg0, u32 arg1);
+extern void *fn_80071268(void *arg0, char *arg1);
 extern void lbl_8006D9D8(fn_17_456C_Vec3 *);
 extern void *fn_1_5448C(void *);
 extern s32 fn_1_548EC(void *arg0);
@@ -4293,7 +4301,7 @@ void fn_17_2414(void) {
         {
             fn_17_2414_Color color = fn_17_2414__lbl_17_bss_FA__fzgx_offset_1E[i];
 
-            fn_1_49514((const IvColor *)&color);
+            fn_1_49514(FONT_COLOR_ARG(color));
         }
         fn_1_496FC(320.0f, 250.0f + (scale * (i * 38)));
         if (fn_17_2414__fzgx_obj_lbl_17_bss_54 == 5) {
@@ -4334,7 +4342,7 @@ void fn_17_2414(void) {
     {
         fn_17_2414_Color color = {0xFF, 0xFF, 0xFF, 0x00};
 
-        fn_1_49514((const IvColor *)&color);
+        fn_1_49514(FONT_COLOR_ARG(color));
     }
     fn_1_49614();
     fn_1_49410();
@@ -19195,7 +19203,7 @@ void fn_17_456C(void) {
     }
     if (mode == 7) {
         s32 i;
-        u8 *model = fn_80071268(state->entries[state->index], (uptr)lbl_17_data_640A0);
+        u8 *model = fn_80071268(state->entries[state->index], (char *)lbl_17_data_640A0);
         if (model != NULL) {
             for (i = 0; i < 30; i++) {
                 s32 row = (s16)(i / 10);
@@ -116259,9 +116267,9 @@ name = (((char * *)&lbl_1_data_20D1C))[fn_1_12C930((fn_17_58E0_s16)entry->unk_88
 name = "interviewer";
 }
 if (i == fn_17_50F0__lbl_17_bss_FA__fzgx_offset_3A) {
-{ IvColor arg = fn_17_58E0_array_read(cols.c, 0); fn_1_49514(&arg); }  /* passed by value: a copy per call */
+{ IvColor arg = fn_17_58E0_array_read(cols.c, 0); fn_1_49514(FONT_COLOR_ARG(arg)); }  /* passed by value: a copy per call */
 } else {
-{ IvColor arg = yellow; fn_1_49514(&arg); }  /* passed by value: a copy per call */
+{ IvColor arg = yellow; fn_1_49514(FONT_COLOR_ARG(arg)); }  /* passed by value: a copy per call */
 }
 if (i == 0) {
 fn_1_7F49C(fn_1_12C710(entry->unk_88), 5, (void *)(char *)(label));
@@ -116286,7 +116294,7 @@ fn_1_4AE0C("\x93\x9A\x82\xA6[%2d] \x81" "F %s \n", fn_17_50F0__lbl_17_bss_FA__fz
 break;
 case 4:
 fn_1_4AE0C("\x83\x82\x81[\x83V\x83\x87\x83\x93[%2d] \x81" "F %s ", entry->unk_148.unk_0, fn_1_41418(entry->unk_148.unk_C, entry->unk_148.unk_0));
-{ IvColor arg = white; fn_1_49514(&arg); }  /* passed by value: a copy per call */
+{ IvColor arg = white; fn_1_49514(FONT_COLOR_ARG(arg)); }  /* passed by value: a copy per call */
 fn_1_4AE0C("[%5.1f/%5.1f][%3d]\n", fn_17_50F0__lbl_17_bss_FA__fzgx_offset_4E, entry->unk_148.unk_8->unk_4C, entry->unk_148.unk_8->unk_50);
 break;
 case 5:
@@ -116301,7 +116309,7 @@ break;
 case 8:
 entry = fn_17_50F0__fzgx_obj_lbl_17_bss_D8[1];
 fn_1_4AE0C("INT\x83\x82\x81[\x83V\x83\x87\x83\x93[%2d]\x81" "F %s ", entry->unk_148.unk_0, fn_1_41418(entry->unk_148.unk_C, entry->unk_148.unk_0));
-{ IvColor arg = white; fn_1_49514(&arg); }  /* passed by value: a copy per call */
+{ IvColor arg = white; fn_1_49514(FONT_COLOR_ARG(arg)); }  /* passed by value: a copy per call */
 fn_1_4AE0C("[%5.1f/%5.1f][%3d]\n", fn_17_50F0__lbl_17_bss_FA__fzgx_offset_4E, entry->unk_148.unk_8->unk_4C, entry->unk_148.unk_8->unk_50);
 break;
 case 9:
@@ -129991,7 +129999,7 @@ void fn_17_613C(void) {
     base = work->models[work->index];
     for (i = 0; i < work->entry_counts[work->index]; i++) {
         entry = &work->entries[work->index][i];
-        model = ((InterviewModel *)fn_80071268(base, (uptr)(char *)(entry->name)));
+        model = ((InterviewModel *)fn_80071268(base, (char *)(entry->name)));
         if (strcmp(entry->name, (*(char (*)[])&lbl_17_data_6437C)) == 0) {
         f32 rate = lbl_8006D21C(0x71C);
         fn_17_613C_InterviewVec pos;

@@ -217,14 +217,14 @@ const char lbl_800900A0__fzgx_offset_858[] = "can't play AHX data by this handle
 extern AdxBasicDecoderExt lbl_8017A29C[16];
 
 extern void fn_8004251C(void *);
-extern u32 fn_800433A4(u32);
+extern void fn_800433A4(void *);
 extern void fn_8004342C(void *);
 extern void fn_80043FA4(void *);
 extern void ADXB_ExecOneSpsd(void *);
 extern s32 ADXPD_GetStat(void *xpd);
-extern void fn_8004E204(void *xpd, const u16 *input, s32 blocks, s16 *left, s16 *right);
+extern s32 fn_8004E204(void *xpd, const u16 *input, s32 blocks, s16 *left, s16 *right);
 extern void fn_8004E1E4(void *xpd);
-extern void fn_8004E238(void *xpd, const u16 *input, s32 blocks, s16 *output);
+extern s32 fn_8004E238(void *xpd, const u16 *input, s32 blocks, s16 *output);
 extern void ADXPD_ExecHndl(void *xpd);
 extern s32 fn_8004E190(void *xpd);
 extern void fn_8004E198(void *xpd);
@@ -294,7 +294,7 @@ void fn_80044E7C(AdxBasicDecoder *arg0) {
     if (v0 == 0) {
         fn_80044EF8(arg0);
     } else if (v0 == 10) {
-        fn_800433A4((uptr)arg0);
+        fn_800433A4(arg0);
     } else if (v0 == 2) {
         ADXB_ExecOneSpsd(arg0);
     } else if (v0 == 3) {

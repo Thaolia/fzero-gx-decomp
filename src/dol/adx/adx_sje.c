@@ -312,6 +312,9 @@ void ADXSJE_Start(AdxSjeHandle *encoder) {
     encoder->status = 1;
 }
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the natural body below compiles to the same
+   instructions but renumbers the TU's @N literal labels. */
 u32 fn_80047C08(uptr arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
@@ -353,6 +356,27 @@ u32 fn_80047C08(uptr arg0, u32 arg1, u32 arg2) {
     }
     return v0;
 }
+#else
+void fn_80047C08(AdxSjeHandle *encoder) {
+    struct AdxSjePredictorFilter *filter;
+
+    if (encoder != 0) {
+        fn_80046738();
+        filter = encoder->filter[0];
+        if (filter != 0) {
+            filter->used = 0;
+            memset(filter, 0, sizeof(*filter));
+        }
+        filter = encoder->filter[1];
+        if (filter != 0) {
+            filter->used = 0;
+            memset(filter, 0, sizeof(*filter));
+        }
+        memset(encoder, 0, sizeof(encoder));
+        fn_80046718();
+    }
+}
+#endif
 
 /* ADXSJE_Create, from the CC0 MK Deception decomp (adx_sje.c). GX's older SDK has
    no CINF fields, so the handle is 0x2F0 bytes. */

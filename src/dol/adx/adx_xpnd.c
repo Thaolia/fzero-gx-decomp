@@ -107,23 +107,25 @@ void fn_8004E1E4(struct fn_8004E1E4_Arg0 *arg0) {
 
 struct fn_8004E204_Arg0 {
     u8 pad_0[0xC];
-    u32 unk_C;
+    s32 stat;
+    u8 pad_10[0x4];
+    s32 mode;
+    const u16 *input;
+    s32 blocks;
+    s16 *left;
+    s16 *right;
 };
 
-s32 fn_8004E204(struct fn_8004E204_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
-    uptr v0;
-    v0 = (uptr)arg0;
-    if ((s32)arg0->unk_C == 0) {
-        *(u32 *)((u8 *)v0 + 20) = 2;
-        *(u32 *)((u8 *)v0 + 24) = arg1;
-        *(u32 *)((u8 *)v0 + 28) = arg2;
-        *(u32 *)((u8 *)v0 + 32) = arg3;
-        *(u32 *)((u8 *)v0 + 36) = arg4;
-        v0 = 1;
-        return v0;
+s32 fn_8004E204(struct fn_8004E204_Arg0 *arg0, const u16 *input, s32 blocks, s16 *left, s16 *right) {
+    if (arg0->stat == 0) {
+        arg0->mode = 2;
+        arg0->input = input;
+        arg0->blocks = blocks;
+        arg0->left = left;
+        arg0->right = right;
+        return 1;
     }
-    v0 = 0;
-    return v0;
+    return 0;
 }
 
 typedef struct {
@@ -131,13 +133,13 @@ typedef struct {
     s32 field_0c;
     u8 _pad_10[0x04];
     s32 field_14;
-    u32 field_18;
-    u32 field_1c;
-    u32 field_20;
-    s32 field_24;
+    const u16 *field_18;
+    s32 field_1c;
+    s16 *field_20;
+    s16 *field_24;
 } Fn8004E238Data;
 
-s32 fn_8004E238(Fn8004E238Data *data, u32 arg_1, u32 arg_2, u32 arg_3) {
+s32 fn_8004E238(Fn8004E238Data *data, const u16 *arg_1, s32 arg_2, s16 *arg_3) {
     if (data->field_0c == 0) {
         data->field_14 = 1;
         data->field_18 = arg_1;

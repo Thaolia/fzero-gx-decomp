@@ -76,7 +76,7 @@ extern u8 *fn_3_14074(void);
 extern u8 lbl_3_bss_A2458;
 extern u32 lbl_3_bss_A1798;
 extern s32 lbl_801A66B4[1];
-extern u32 fn_3_1402C(u8 index);
+extern uptr fn_3_1402C(u8 index);
 extern u32 fn_3_14064(void);
 extern void fn_3_146BC();
 #ifdef __MWERKS__
@@ -252,7 +252,7 @@ extern void fn_3_19CB8(void);
 extern void fn_3_15620(void);
 extern void fn_3_1560C(void);
 extern void fn_3_14008(void);
-extern u32 fn_3_1401C(void);
+extern uptr fn_3_1401C(void);
 extern void fn_3_152BC(u8 *, s16, s16, s16, s16, void *);
 extern f32 lbl_8006D118(f32, f32 *);
 #ifdef __MWERKS__
@@ -1253,7 +1253,7 @@ void fn_3_1A488(void) {
     u16 v0;
     u32 v2;
     struct { u32 a[4]; } loc_8;
-    u32 t3;
+    uptr t3;
     entries = (struct fn_3_1A488_lbl_1_bss_9F8_8_E20 *)((u8 *)&(*(struct fn_3_1A488_lbl_1_bss_9F8 *)&(*((struct fn_3_1A1D8_lbl_1_bss_9F8 *)&lbl_1_bss_9F8))) + 16);
     v0 = lbl_3_bss_A2438.unk_0;
     if ((entries[v0].unk_0 & 1) != 0 ||

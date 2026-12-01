@@ -3216,8 +3216,8 @@ int fn_12_2A434(fn_12_2A434_MovieModule *module, void *source, int count, int st
 /* fzgx:end fn_12_2A434 */
 
 /* fzgx:begin fn_12_2A508 */
-u32 fn_12_2A508(u32 arg0) {
-    u32 v0;
+u32 fn_12_2A508(uptr arg0) {
+    uptr v0;
     u32 t0, t1, t2;
     t0 = ((u32)fn_12_24990(arg0));
     v0 = t0;

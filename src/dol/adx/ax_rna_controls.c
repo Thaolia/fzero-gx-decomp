@@ -14,21 +14,9 @@ extern u8 lbl_801324F0[104];
 
 u8 *fn_8005A5A8(void);
 
-typedef void (*fn_8005A5BC_Fn0)(u32, u32);
-struct fn_8005A5BC_lbl_80190B70 {
-    u32 unk_0;
-    u32 unk_4;
-    char buffer[1];
-};
+void fn_8005A5BC(const char *message);
 
-extern u32 lbl_80190B70[];
-extern void strncpy(void *, void *, int);
-
-void fn_8005A5BC(uptr arg0);
-
-extern u32 lbl_80190B74[];
-
-void fn_8005A614(u32 arg0, u32 arg1);
+void fn_8005A614(void (*func)(void *object, const char *message), void *object);
 
 extern void fn_800576DC(void);
 

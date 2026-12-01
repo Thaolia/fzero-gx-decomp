@@ -65,8 +65,8 @@ u32 fn_8007785C();
 uptr fn_80077A18();
 u32 fn_80077AD0();
 sptr fn_80077B14();
-s32 fn_80077B64();
-u32 fn_80077BAC();
+void *fn_80077B64();
+void *fn_80077BAC();
 void fn_80077BBC();
 u32 fn_80077BD4();
 uptr fn_80077D40();
@@ -1006,7 +1006,7 @@ extern u32 fn_80072778(void);
 extern u32 fn_80074A8C(f32, f32, f32, f32);
 extern u32 fn_80074BC4(f32, f32, f32, f32);
 extern u32 fn_80075240(void);
-extern uptr lbl_801A6D90;
+extern void *lbl_801A6D90;
 extern u32 lbl_801A6D98;
 
 struct fn_800777D4_lbl_8019F130 {
@@ -1180,28 +1180,26 @@ sptr fn_80077B14(struct fn_80077B14_Arg0 *arg0) {
 struct fn_80077B64_Arg0 {
     u8 pad_0[0x4];
     u32 unk_4;
+    u8 pad_8[0x18];
+    u32 unk_20;
 };
 
 
-s32 fn_80077B64(struct fn_80077B64_Arg0 *arg0) {
-    uptr v0;
-    v0 = (uptr)arg0;
+void *fn_80077B64(struct fn_80077B64_Arg0 *arg0) {
     if ((arg0->unk_4 & 0x18) != 0) {
-    v0 = (v0 + *(u32 *)(v0 + 32));
-    } else {
-    OSReport(lbl_8015AD48.ineffectiveModel);
-    v0 = 0;
+        return (u8 *)arg0 + arg0->unk_20;
     }
-    return v0;
+    OSReport(lbl_8015AD48.ineffectiveModel);
+    return 0;
 }
 
 /* --- dol/fn_80077BAC.c --- */
 
-u32 fn_80077BAC(u32 arg0) {
-    u32 v0;
-    v0 = lbl_801A6D90;
-    lbl_801A6D90 = arg0;
-    return v0;
+void *fn_80077BAC(void *hook) {
+    void *previous;
+    previous = lbl_801A6D90;
+    lbl_801A6D90 = hook;
+    return previous;
 }
 
 /* --- dol/fn_80077BBC.c --- */
@@ -1269,7 +1267,8 @@ static inline u32 fn_80077BD4_entry(uptr entry) {
     return sum;
 }
 
-u32 fn_80077BD4(uptr arg0, u32 arg1, u32 arg2) {
+u32 fn_80077BD4(void *models) {
+    uptr arg0 = (uptr)models;
     u32 off;
     u32 i;
     u32 total;
@@ -1350,9 +1349,9 @@ extern u32 lbl_801A6D9C;
 void fn_80077E0C(struct fn_80077E0C_Arg0 *arg0) {
     u32 v1;
     u32 v2;
-    u32 v3;
-    u32 v0;
-    u32 v4;
+    uptr v3;
+    uptr v0;
+    uptr v4;
     v0 = ((uptr)arg0 + 64);
     v1 = arg0->unk_20;
     v2 = ((struct fn_80077E0C_lbl_801A6D38_T *)lbl_801A6D38)->unk_18;

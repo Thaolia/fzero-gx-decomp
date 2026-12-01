@@ -15,7 +15,7 @@ extern u8 lbl_12_rodata_1DAC[];
 extern u8 lbl_12_rodata_1DD0[];
 extern void fn_12_3901C(void *module);
 extern void fn_12_3916C(void *player, void *arg1);
-extern void fn_12_393F0(void *module, void *arg0, void *arg1);
+extern void fn_12_393F0(void *module, void *arg0, int arg1);
 extern void fn_12_39930(void *object, void *argument);
 extern s32 fn_12_39E00(void *object, void *arg);
 extern void fn_12_39E54(void *object, void *arg0, void *arg1);

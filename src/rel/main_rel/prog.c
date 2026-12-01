@@ -72,7 +72,6 @@ extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern s32 fn_1_4C10(void);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 size);
-extern void fn_1_49514(ProgColor *color);
 extern void fn_1_4954C(f32 value);
 extern void fn_1_495B0(u32 flags);
 extern void fn_1_495C8(u8 value);
@@ -86,9 +85,11 @@ extern void fn_1_A9868(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the colour goes by value (MWCC passes a pointer to a
  * copy); that spelling renumbers this unit's literal labels */
+extern void fn_1_49514(ProgColor *color);
 extern void fn_1_A9A28(int x0, int y0, int x1, int y1, ProgColor *color);
 #define PROG_COLOR_ARG(c) (&(c))
 #else
+extern void fn_1_49514(ProgColor color);
 extern void fn_1_A9A28(s16 x0, s16 y0, s16 x1, s16 y1, ProgColor color);
 #define PROG_COLOR_ARG(c) (c)
 #endif
@@ -196,7 +197,7 @@ void fn_1_A5F44(void) {
     fn_1_495B0(0x80000000);
     fn_1_4965C(0);
     color = (ProgColor){0xFF, 0xFF, 0xFF, 0x00};
-    fn_1_49514(&color);
+    fn_1_49514(PROG_COLOR_ARG(color));
     fn_1_4954C(0.1f);
     fn_1_495C8(9);
     switch (lbl_1_data_341B8->state) {

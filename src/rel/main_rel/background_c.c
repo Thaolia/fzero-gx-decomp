@@ -267,7 +267,7 @@ extern void fn_800724C8(void);
 extern void fn_8007245C(u32 value);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006D758(void);
-extern u32 GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern void lbl_8006DB30(void);
 /* The color is passed by value: MWCC copies it to the stack and passes the copy's address. */
 extern void fn_800736C0();
@@ -309,7 +309,7 @@ void fn_1_9E608(s32 count, BgSprite *list) {
     fn_8007245C(0x2200);
     lbl_8006DAEC();
     lbl_8006D758();
-    GXLoadPosMtxImm(lbl_801A6D00, 0);
+    GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
     lbl_8006DB30();
 
     sprites = list;
@@ -415,7 +415,7 @@ extern void fn_800724C8(void);
 extern void fn_8007245C(u32);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006D758(void);
-extern u32 GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern uptr lbl_801A6D00;
 extern void lbl_8006DB30(void);
 extern void fn_800736C0();
@@ -446,7 +446,7 @@ void fn_1_9EA94(Obj_1_9EA94_Target *arg0) {
     fn_8007245C(0x2200);
     lbl_8006DAEC();
     lbl_8006D758();
-    GXLoadPosMtxImm(lbl_801A6D00, 0);
+    GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
     lbl_8006DB30();
     loc_8 = arg0->unk_14;
     fn_800736C0(0, &loc_8);
@@ -546,7 +546,7 @@ extern void fn_800724C8(void);
 extern void fn_8007245C(u32);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006D758(void);
-extern u32 GXLoadPosMtxImm(u32, u32);
+extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern void lbl_8006DB30(void);
 extern void fn_800736C0();
 extern void fn_8003462C(u32, u32, u32);
@@ -589,7 +589,7 @@ void fn_1_9EDE8(BackgroundQuad *arg0) {
     fn_8007245C(0x2200);
     lbl_8006DAEC();
     lbl_8006D758();
-    GXLoadPosMtxImm(lbl_801A6D00, 0);
+    GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
     lbl_8006DB30();
     z = arg0->color.word;
     fn_800736C0(0, &z);

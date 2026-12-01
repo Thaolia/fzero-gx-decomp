@@ -219,7 +219,16 @@ extern void fn_80038EEC(f32 left, f32 top, f32 width, f32 height, f32 near_z, f3
 extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_80074300();
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the colour word is passed by address, which is how
+   MWCC lowers a by-value GXColor; the by-value spelling is in #else. */
 extern void fn_800744F8(void *,u32);
+#define BG_CAS_C_COLOR_ARG(w) (&(w))
+#else
+typedef struct { u8 r, g, b, a; } BgCasCColor;
+extern void fn_800744F8(BgCasCColor color, u32 arg1);
+#define BG_CAS_C_COLOR_ARG(w) (*(BgCasCColor *)&(w))
+#endif
 extern void fn_8003526C(void *,u8);
 extern void fn_80007C2C(void);
 extern void DCInvalidateRange(void *,u32);
@@ -461,7 +470,7 @@ fn_80074188(0,0,128,128);
 fn_80074300(0,0,128,128);
 fn_80074438(128,128,17,0);
 loc_10=p_ro->unk_10;
-fn_800744F8(&loc_10,0xffffff);
+fn_800744F8(BG_CAS_C_COLOR_ARG(loc_10),0xffffff);
 fn_8003526C(arg1->unk_E0,1);
 fn_80007C2C();
 lbl_8006DBAC(&arg1->unk_A0);

@@ -8,10 +8,13 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_6EA88: .bss size 0x8, 4 refs from ptclput.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6EA88
+#define FZGX_TYPEDEF_Obj_1_bss_6EA88
 typedef struct {
-    u32 unk_0;  // 3 loads, 1 stores
-    u32 unk_4;  // 3 loads, 1 stores
+    uptr unk_0;  // 3 loads, 1 stores
+    uptr unk_4;  // 3 loads, 1 stores
 } Obj_1_bss_6EA88;
+#endif
 extern Obj_1_bss_6EA88 lbl_1_bss_6EA88;
 
 // lbl_1_data_2CD20: .data size 0xA, 2 refs from ptclput.c (own data block)

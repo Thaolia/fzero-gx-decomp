@@ -207,7 +207,7 @@ typedef struct StageData {
 } StageData;
 
 typedef struct StageModel {
-    u32 model;
+    void *model;
     u32 unk_4;
 } StageModel;
 
@@ -288,8 +288,8 @@ extern void *memcpy(void *, const void *, u32);
 extern int sprintf(char *, const char *, ...);
 extern f64 __fabs(f64);
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern u32 fn_1_45D0(u32, u32, const char *, s32);
-extern void fn_1_46B4(u32, u32, const char *, int);
+extern void *fn_1_45D0(int, s32, const char *, int);
+extern void fn_1_46B4(int, void *, const char *, int);
 extern void fn_1_3CF0(void *, u32);
 extern u16 fn_1_3F8C(const char *, void (*)(), void *, s32);
 extern uptr fn_1_435C(uptr);
@@ -320,7 +320,17 @@ extern void fn_1_48140(u32);
 extern u16 fn_1_48690(u32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); the by-value calls change this unit's code */
 extern void fn_1_49514(GXColor *);
+#define FONT_COLOR_ARG(c) (&(c))
+#define FONT_COLOR_RGBA(r, g, b, a) (&(GXColor){r, g, b, a})
+#else
+extern void fn_1_49514(GXColor);
+#define FONT_COLOR_ARG(c) (c)
+#define FONT_COLOR_RGBA(r, g, b, a) ((GXColor){r, g, b, a})
+#endif
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_49590(f32);
@@ -471,10 +481,10 @@ void fn_15_11DC(void);
 void fn_15_1D7C(void);
 void fn_15_1DF4(void);
 void fn_15_1EE0(void);
-void fn_15_1F28(u32 arg0, u32 arg1);
+void fn_15_1F28(uptr arg0, uptr arg1);
 void fn_15_2228(void);
 void fn_15_2274(void);
-void fn_15_236C(u32 arg0, u32 arg1);
+void fn_15_236C(uptr arg0, uptr arg1);
 void fn_15_2458(s16 id, s16 slot, s16 index, u32 kind);
 void fn_15_2620(WinRob *rob);
 void fn_15_27D4(WinRob *rob);
@@ -516,8 +526,8 @@ WinningTimeline lbl_15_data_90 = {0, 4680, 4860, 4990, 6600};
 u32 lbl_15_bss_0 = 0;
 u8 lbl_15_bss_4 = 0;
 uptr lbl_15_bss_8 = 0;
-u32 lbl_15_bss_C;
-u32 lbl_15_bss_10;
+uptr lbl_15_bss_C;
+uptr lbl_15_bss_10;
 u32 lbl_15_bss_14;
 s32 lbl_15_bss_18;
 s32 lbl_15_bss_1C;
@@ -525,8 +535,8 @@ u8 lbl_15_bss_20;
 u8 lbl_15_bss_21;
 u8 lbl_15_bss_22;
 u8 lbl_15_bss_23;
-u32 lbl_15_bss_24;
-u32 lbl_15_bss_28;
+uptr lbl_15_bss_24;
+uptr lbl_15_bss_28;
 WinEntry *lbl_15_bss_2C;
 int lbl_15_bss_30;
 u8 lbl_15_bss_34;
@@ -549,8 +559,8 @@ u32 lbl_15_bss_64;
 s32 lbl_15_bss_68;
 int lbl_15_bss_6C;
 s32 lbl_15_bss_70;
-u32 lbl_15_bss_74;
-u32 lbl_15_bss_78;
+uptr lbl_15_bss_74;
+uptr lbl_15_bss_78;
 Vec3 lbl_15_bss_7C;
 Vec3 lbl_15_bss_88;
 s16 lbl_15_bss_94;
@@ -569,8 +579,8 @@ LightObj lbl_15_bss_3F8;
 u8 lbl_15_bss_438[0x48];
 
 void _prolog(void) {
-    lbl_15_bss_C = fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0x158);
-    lbl_15_bss_10 = fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0x159);
+    lbl_15_bss_C = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0x158);
+    lbl_15_bss_10 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0x159);
     fn_1_3CF0((void *)lbl_15_bss_C, 0x80);
     fn_1_3CF0((void *)lbl_15_bss_10, 0x80);
     fn_1_479F0(0xE);
@@ -604,8 +614,8 @@ void _epilog(void) {
     fn_1_47A60(0xE);
     fn_1_48140(0x8C);
     fn_1_48140(0xBB);
-    fn_1_46B4(lbl_801A6410, lbl_15_bss_C, "winning.c", 0x192);
-    fn_1_46B4(lbl_801A6410, lbl_15_bss_10, "winning.c", 0x193);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_15_bss_C, "winning.c", 0x192);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_15_bss_10, "winning.c", 0x193);
 }
 /* fzgx:end _epilog */
 
@@ -1445,7 +1455,7 @@ void fn_15_1EE0(void) {
 /* fzgx:end fn_15_1EE0 */
 
 /* fzgx:begin fn_15_1F28 */
-void fn_15_1F28(u32 arg0, u32 arg1) {
+void fn_15_1F28(uptr arg0, uptr arg1) {
     lbl_15_bss_64 = 0;
     lbl_15_bss_68 = 0;
     lbl_15_bss_6C = 0;
@@ -1459,7 +1469,7 @@ void fn_15_1F28(u32 arg0, u32 arg1) {
     if (!(lbl_15_bss_14 & 0x80)) {
         fn_15_2E8C();
     }
-    lbl_15_bss_8 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "winning.c", 0x647);
+    lbl_15_bss_8 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "winning.c", 0x647);
     fn_1_435C(arg0);
     fn_1_3F8C("WinningCalc", fn_15_2228, NULL, 5);
     fn_1_435C(arg1);
@@ -1580,7 +1590,7 @@ void fn_15_2274(void) {
 /* fzgx:end fn_15_2274 */
 
 /* fzgx:begin fn_15_236C */
-void fn_15_236C(u32 arg0, u32 arg1) {
+void fn_15_236C(uptr arg0, uptr arg1) {
     fn_1_469BC();
     ADXT_Stop(lbl_1_bss_6EAD0->adxt0);
     ADXT_Stop(lbl_1_bss_6EAD0->adxt1);
@@ -1594,7 +1604,7 @@ void fn_15_236C(u32 arg0, u32 arg1) {
         fn_15_4060();
     }
     if (lbl_15_bss_8 != 0) {
-        fn_1_46B4(lbl_801A6410, lbl_15_bss_8, "winning.c", 0x6E8);
+        fn_1_46B4(lbl_801A6410, (void *)lbl_15_bss_8, "winning.c", 0x6E8);
         lbl_15_bss_8 = 0;
     }
     fn_1_435C(arg0);
@@ -1852,7 +1862,7 @@ void fn_15_2CF0(void) {
     for (i = 0; i < 12; i++) {
         if (lbl_15_bss_9C[i] != NULL) {
             fn_1_8F494(lbl_15_bss_9C[i]);
-            fn_1_46B4(lbl_801A6410, (uptr)lbl_15_bss_9C[i], "winning.c", 0x8CF);
+            fn_1_46B4(lbl_801A6410, lbl_15_bss_9C[i], "winning.c", 0x8CF);
             lbl_15_bss_9C[i] = NULL;
         }
     }
@@ -1876,7 +1886,7 @@ void fn_15_2D74(void) {
         lbl_8006D7DC(&(*robs)->unk_A8);
         lbl_8006DFC4(motion + 0x214);
         lbl_8006DB74(mtx);
-        fn_1_129D9C(mtx, &pos, 0, (void *)lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model, 0, 0, 1, scale);
+        fn_1_129D9C(mtx, &pos, 0, lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model, 0, 0, 1, scale);
         robs++;
     }
 }
@@ -2087,7 +2097,7 @@ void fn_15_38FC(void) {
     for (i = 0; i < 29; i++) {
         if (lbl_15_bss_D4[i] != NULL) {
             fn_1_8F494(lbl_15_bss_D4[i]);
-            fn_1_46B4(lbl_801A6410, (uptr)lbl_15_bss_D4[i], "winning.c", 0x9DA);
+            fn_1_46B4(lbl_801A6410, lbl_15_bss_D4[i], "winning.c", 0x9DA);
             lbl_15_bss_D4[i] = NULL;
         }
     }
@@ -2186,8 +2196,8 @@ void fn_15_3B24(void) {
     win = lbl_15_bss_2C;
     racers = win->racers;
     lbl_15_bss_21 = 1;
-    lbl_15_bss_24 = fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0xA4E);
-    lbl_15_bss_28 = fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0xA4F);
+    lbl_15_bss_24 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0xA4E);
+    lbl_15_bss_28 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0xA4F);
     fn_1_3CF0((void *)lbl_15_bss_24, 128);
     fn_1_3CF0((void *)lbl_15_bss_28, 128);
     fn_1_981C4();
@@ -2358,13 +2368,13 @@ void fn_15_4060(void) {
     fn_1_58854();
     fn_1_C47B4();
     fn_1_C6F80(0);
-    fn_1_46B4(lbl_801A6410, (uptr)lbl_15_bss_150, "winning.c", 0xB21);
+    fn_1_46B4(lbl_801A6410, lbl_15_bss_150, "winning.c", 0xB21);
     fn_1_435C(lbl_15_bss_24);
     fn_1_41A8();
     fn_1_435C(lbl_15_bss_28);
     fn_1_41A8();
-    fn_1_46B4(lbl_801A6410, lbl_15_bss_24, "winning.c", 0xB26);
-    fn_1_46B4(lbl_801A6410, lbl_15_bss_28, "winning.c", 0xB27);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_15_bss_24, "winning.c", 0xB26);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_15_bss_28, "winning.c", 0xB27);
     lbl_15_bss_21 = 0;
 }
 /* fzgx:end fn_15_4060 */
@@ -2474,10 +2484,10 @@ void fn_15_435C(void) {
     while (i < lbl_15_bss_38 + 3) {
         if (i == lbl_15_bss_6C) {
             current = colors[0];
-            fn_1_49514(&current);
+            fn_1_49514(FONT_COLOR_ARG(current));
         } else {
             color = normal;
-            fn_1_49514(&color);
+            fn_1_49514(FONT_COLOR_ARG(color));
         }
 
         if (i < lbl_15_bss_38) {
@@ -2851,12 +2861,12 @@ void fn_15_4578(void) {
             y.value = 23.0f + y.value;
             fn_1_496FC(x,y.value);
             fn_1_495C8(18);
-            fn_1_49514(&(GXColor){0x00, 0xFF, 0xFF, 0xFF});
+            fn_1_49514(FONT_COLOR_RGBA(0x00, 0xFF, 0xFF, 0xFF));
             fn_1_4AE0C("%s", anim->label);
             fn_1_49590(0.5f);
             fn_1_496FC(x,y.value);
             fn_1_495C8(16);
-            fn_1_49514(&(GXColor){0xFF, 0xFF, 0xFF, 0xFF});
+            fn_1_49514(FONT_COLOR_RGBA(0xFF, 0xFF, 0xFF, 0xFF));
             fn_1_4AE0C(" : %s", anim->value);
             if ((s16)i == 1) {
                 result = &lbl_15_bss_2C->result;

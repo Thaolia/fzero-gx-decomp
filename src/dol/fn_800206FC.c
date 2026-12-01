@@ -3,6 +3,7 @@
 #include "types.h"
 #include <dolphin/ar.h>
 #include <dolphin/arq.h>
+#include "dol/data/lbl_801A64E8.h"
 
 
 /* --- dol/ARQPostRequest.c --- */
@@ -113,10 +114,9 @@ extern void fn_800218EC(void);
 extern void fn_80021C7C(void);
 extern void fn_80022420(void);
 extern void fn_80022EA4(void);
-extern u32 lbl_801A64E8;
 
 void fn_80020778(void) {
-    OSRegisterVersion((const char *)lbl_801A64E8);
+    OSRegisterVersion((const char *)lbl_801A64E8.at_0);
     fn_80020874();
     fn_80022EA4();
     fn_80022420();
@@ -143,24 +143,24 @@ void fn_800207B4(void) {
 }
 
 /* --- dol/fn_800207E8.c --- */
-extern u32 lbl_8015D100[32];
+extern void *lbl_8015D100[32];
 
-u32 fn_800207E8(u32 index) {
-    return lbl_8015D100[index];
+uptr fn_800207E8(u32 index) {
+    return (uptr)lbl_8015D100[index];
 }
 
 /* --- dol/fn_80020800.c --- */
 typedef struct Node Node;
 struct Node {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
+    Node *next;
+    Node *prev;
+    Node *free_next;
     u32 unk_0c;
     void (*callback)(Node *);
 };
 
 extern Node *fn_80020A0C(void);
-extern void fn_80020A28(Node *);
+extern Node *fn_80020A28(Node *);
 extern void fn_800209DC(Node *);
 
 void fn_80020800(void) {

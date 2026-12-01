@@ -10,10 +10,12 @@ void fn_8004ECF4(u32 arg0, u32 arg1);
 extern void fn_8004ED3C(void *, u32);
 
 struct fn_8004ED18_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
+    s8 pad_0[4];
+    void *decoder;
+    void *stream;
+    void *rna;
 };
 
 void fn_8004ED18(struct fn_8004ED18_Arg0 *arg0, u32 flag) {
-    fn_8004ED3C((void *)arg0->unk_C, flag);
+    fn_8004ED3C(arg0->rna, flag);
 }

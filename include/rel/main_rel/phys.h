@@ -72,6 +72,8 @@ extern u8 lbl_1_data_3E358[0xC];
 extern u32 lbl_1_data_3E52C;
 
 // lbl_1_bss_7AEB8: .bss size 0x294, 4 refs from phys.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_7AEB8
+#define FZGX_TYPEDEF_Obj_1_bss_7AEB8
 typedef struct {
     u32 unk_0;  // 2 loads, 0 stores
     u8 pad_4[0x1E0];
@@ -96,9 +98,10 @@ typedef struct {
     f32 unk_25C;  // 0 loads, 1 stores
     f32 unk_260;  // 0 loads, 1 stores
     u8 pad_264[0xC];
-    u32 unk_270;  // 1 loads, 0 stores
+    void *unk_270;  // 1 loads, 0 stores
     u8 pad_274[0x20];
 } Obj_1_bss_7AEB8;
+#endif
 extern Obj_1_bss_7AEB8 lbl_1_bss_7AEB8;
 
 // lbl_1_data_3DC98: .data size 0x6, 4 refs from phys.c

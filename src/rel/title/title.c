@@ -8963,7 +8963,7 @@ extern void fn_8_23AC(void *, fn_8_2660_f32);
 extern void fn_8_F9E4(uptr, uptr, fn_8_2660_u8);
 extern void fn_8_FF9C(void);
 extern fn_8_2660_s32 fn_8_FC5C(void);
-extern void fn_8_10084(fn_8_2660_u32);
+extern void fn_8_10084(char *);
 extern void fn_8_100B4(void);
 extern u8 *fn_8_5840(u8 *);
 void fn_8_2660(fn_8_2660_f32 arg0, fn_8_2660_f32 arg1, fn_8_2660_f32 arg2) {
@@ -9317,7 +9317,7 @@ fn_1_A2D84(0xA9011300);
 vHalf = p_lbl_1_bss_9F8->unk_8;
 if (((vHalf >> 8) & 1) || ((vHalf >> 9) & 1)) {
 if (_prolog__lbl_8_bss_242__fzgx_offset_1E == 0) {
-fn_8_10084((fn_8_2660_u32)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+fn_8_10084((char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 fn_8_FF9C();
 _prolog__lbl_8_bss_242__fzgx_offset_E = 0x18;
 } else {

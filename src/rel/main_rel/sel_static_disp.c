@@ -610,7 +610,36 @@ extern f32 lbl_1_rodata_8A44;
 extern s32 lbl_1_rodata_8A34;
 extern void fn_1_137288(s16 index, u8* value0, u8* value1, u8* value2, s16 selector);
 extern void fn_1_49748(f32 value);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514/fn_1_49528 take the colour by value (MWCC
+ * passes a pointer to a copy); the callers keep it as an RGBA word or bytes and pass its address */
 extern void fn_1_49514(u32 *value);
+extern void fn_1_49528(u32 *);
+#define FONT_COLOR_WORD(w) ((u32 *)&(w))
+#define FONT_COLOR_BYTES(c) ((u32 *)&(c))
+#else
+extern void fn_1_49514(Fn1_136174_Color value);
+extern void fn_1_49528(Fn1_136174_Color value);
+static inline Fn1_136174_Color ssd_font_color_word(u32 rgba) {
+    Fn1_136174_Color c;
+    c.r = rgba >> 24;
+    c.g = rgba >> 16;
+    c.b = rgba >> 8;
+    c.a = rgba;
+    return c;
+}
+static inline Fn1_136174_Color ssd_font_color_bytes(const void *p) {
+    const u8 *b = p;
+    Fn1_136174_Color c;
+    c.r = b[0];
+    c.g = b[1];
+    c.b = b[2];
+    c.a = b[3];
+    return c;
+}
+#define FONT_COLOR_WORD(w) ssd_font_color_word((u32)(w))
+#define FONT_COLOR_BYTES(c) ssd_font_color_bytes(&(c))
+#endif
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_5233C(void *arg0, void *arg1);
@@ -961,8 +990,8 @@ extern u32 fn_1_9D260(void);
 extern s16 fn_1_3F0C8(void);
 extern u8 fn_1_7B074(void);
 extern s32 fn_8006FDEC(void);
-extern void fn_80071718(u32);
-extern void fn_800711A8(u32);
+extern void fn_80071718(void *);
+extern void fn_800711A8(void *);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_1_9D360(void);
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
@@ -1027,7 +1056,6 @@ extern const f32 lbl_1_rodata_92B8;
 extern const f32 lbl_1_rodata_8D9C;
 extern const f32 lbl_1_rodata_87F4;
 extern u8 fn_1_F8CF0(s32 shift);
-extern void fn_1_49528(u32 *);
 extern u32 lbl_1_rodata_8744[4];
 extern const f32 lbl_1_rodata_8678;
 extern const f32 lbl_1_rodata_87A4;
@@ -2226,7 +2254,7 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
     {
         Fn1_136174_Color color = lbl_1_rodata_8A08;
 
-        fn_1_49514((u32 *)&color);
+        fn_1_49514(FONT_COLOR_BYTES(color));
     }
     fn_1_49738((void *)fn_1_5233C);
     fn_1_49748(1.0f);
@@ -2309,7 +2337,7 @@ void fn_1_1363F0(s16 arg0, s32 arg1, s32 arg2) {
     color = lbl_1_rodata_8A0C;
     fn_1_4966C(lbl_1_rodata_8A20, lbl_1_rodata_861C);
     color2 = color;
-    fn_1_49514(&color2.rgba);
+    fn_1_49514(FONT_COLOR_WORD(color2.rgba));
     if (arg1) {
         fn_1_49410();
         fn_1_4955C(lbl_1_rodata_8A24, lbl_1_rodata_8A28);
@@ -2391,7 +2419,7 @@ void fn_1_1368A0(s16 arg0, s16 arg1, s32 arg2, f32 farg0, f32 farg1, f32 farg2, 
         fn_1_49738( (void*)(uptr)((uptr)(void*)((void (*)(void))(&fn_1_5233C))));
         fn_1_49748(lbl_1_rodata_863C);
         spC = sp10.words[0];
-        fn_1_49514((u32 *)(&spC));
+        fn_1_49514(FONT_COLOR_WORD(spC));
         prod = (farg2 * farg3);
         temp_f29 = farg0 + prod;
         prod2 = farg4;
@@ -4209,7 +4237,7 @@ void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3,
     if (arg4 == 0) return;
     fn_1_49410();
     local = *(u32*)&lbl_1_rodata_8C10;
-    fn_1_49514(&local);
+    fn_1_49514(FONT_COLOR_WORD(local));
     fn_1_49738((void *)fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_4954C(lbl_1_rodata_87DC);
@@ -5115,7 +5143,7 @@ void fn_1_13D02C(void) {
         fn_1_495C8( (u8)9);
         fn_1_494DC(37);
         loc_14 = loc_24.a[4];
-        fn_1_49514(&loc_14);
+        fn_1_49514(FONT_COLOR_WORD(loc_14));
         v12 = lbl_1_rodata_8C9C;
         fn_1_4954C(v12);
         v21 = (v13 & 0xFF);
@@ -5124,7 +5152,7 @@ void fn_1_13D02C(void) {
         v12 = lbl_1_rodata_8DB4;
         fn_1_496FC(v12, lbl_1_rodata_8D94);
         loc_10 = loc_24.a[3];
-        fn_1_49514(&loc_10);
+        fn_1_49514(FONT_COLOR_WORD(loc_10));
         v12 = lbl_1_rodata_8A2C;
         fn_1_4954C(v12);
         v12 = lbl_1_rodata_87B4;
@@ -5138,7 +5166,7 @@ void fn_1_13D02C(void) {
         fn_1_495C8( (u8)9);
         fn_1_494DC(37);
         loc_C = loc_24.a[4];
-        fn_1_49514(&loc_C);
+        fn_1_49514(FONT_COLOR_WORD(loc_C));
         v12 = lbl_1_rodata_8C9C;
         fn_1_4954C(v12);
         v23 = (v14 & 0xFF);
@@ -5147,7 +5175,7 @@ void fn_1_13D02C(void) {
         v12 = lbl_1_rodata_8DB8;
         fn_1_496FC(v12, lbl_1_rodata_8D94);
         loc_8 = loc_24.a[3];
-        fn_1_49514(&loc_8);
+        fn_1_49514(FONT_COLOR_WORD(loc_8));
         v12 = lbl_1_rodata_8A2C;
         fn_1_4954C(v12);
         v12 = v22;
@@ -6157,7 +6185,7 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
     valueX = originX + 238;
     for (row = 0; row < 9; labelRow++, row++) {
         u32 color = lbl_1_rodata_9150;
-        fn_1_49514(&color);
+        fn_1_49514(FONT_COLOR_WORD(color));
         if (row == state->unk_92) {
             struct fn_1_13FB8C_Copy88 packet;
             packet = *(struct fn_1_13FB8C_Copy88 *)lbl_1_rodata_26F8;
@@ -6183,7 +6211,7 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
         } else {
             if (arg4 == 1 && fn_1_13FB8C_hidden(row, state) && row == 5) {
                 u32 disabledColor = lbl_1_rodata_9154;
-                fn_1_49514(&disabledColor);
+                fn_1_49514(FONT_COLOR_WORD(disabledColor));
             }
             fn_1_496FC(originX, originY);
             fn_1_495C8(0);
@@ -6756,7 +6784,7 @@ void fn_1_141C10(u8 arg0) {
         bytes[1] = level;
         bytes[0] = level;
         color = *(u32 *)bytes;
-        fn_1_49528(&color);
+        fn_1_49528(FONT_COLOR_BYTES(color));
     }
     fn_1_4A0D8((const char *)lbl_1_data_41B3C);
 }

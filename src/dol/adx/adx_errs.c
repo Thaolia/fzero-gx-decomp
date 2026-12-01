@@ -195,20 +195,20 @@ void fn_80046F88(int value1, int value2, signed char* string, int length)
 }
 
 /* --- dol/adx/adx_errs.c --- */
-typedef void (*AdxErrCallback)(u32, void *);
+typedef void (*AdxErrCallback)(void *, const char *);
 
 struct AdxErrState {
-    uptr unk_0;
-    u32 unk_4;
+    AdxErrCallback unk_0;
+    void *unk_4;
     u8 unk_8[32];
     u8 unk_28[256];
 };
 
 extern struct AdxErrState lbl_8017B030[];
-extern u32 lbl_8017B034[];
+extern void *lbl_8017B034[];
 extern void SVM_CallErr(const char *, ...);
 extern char *strncpy(char *, const char *, size_t);
-extern void fn_80058EF4(void *, void *);
+extern void fn_80058EF4(AdxErrCallback, void *);
 extern void *memset(void *, int, size_t);
 
 void fn_80047464(uptr arg0, uptr arg1) {
@@ -217,9 +217,9 @@ void fn_80047464(uptr arg0, uptr arg1) {
     strncpy((char *)&p_lbl_8017B030->unk_28, (const char *)arg0, 255);
     strncat((char *)&p_lbl_8017B030->unk_28, (const char *)arg1, 255);
     if (p_lbl_8017B030->unk_0 != 0) {
-        ((AdxErrCallback)p_lbl_8017B030->unk_0)(
+        p_lbl_8017B030->unk_0(
             p_lbl_8017B030->unk_4,
-            ((u8 *)p_lbl_8017B030 + 40));
+            (const char *)((u8 *)p_lbl_8017B030 + 40));
     }
     SVM_CallErr((const char *)((u8 *)p_lbl_8017B030 + 40));
 }
@@ -229,17 +229,17 @@ void fn_800474E4(uptr arg0) {
     p_lbl_8017B030 = (struct AdxErrState *)&lbl_8017B030;
     strncpy((char *)p_lbl_8017B030->unk_28, (const char *)arg0, 255);
     if (p_lbl_8017B030->unk_0 != 0) {
-        ((AdxErrCallback)p_lbl_8017B030->unk_0)(
+        p_lbl_8017B030->unk_0(
             p_lbl_8017B030->unk_4,
-            &p_lbl_8017B030->unk_28[0]);
+            (const char *)&p_lbl_8017B030->unk_28[0]);
     }
     SVM_CallErr((const char *)((u8 *)p_lbl_8017B030 + 40));
 }
 
-void fn_80047548(u32 arg0, u32 arg1) {
-    ((u32 *)&lbl_8017B030)[0] = arg0;
+void fn_80047548(AdxErrCallback arg0, void *arg1) {
+    lbl_8017B030[0].unk_0 = arg0;
     lbl_8017B034[0] = arg1;
-    fn_80058EF4((void *)arg0, (void *)arg1);
+    fn_80058EF4(arg0, arg1);
 }
 
 void fn_80047578(void) {

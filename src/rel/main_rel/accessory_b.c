@@ -3968,7 +3968,15 @@ extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern s32 fn_1_485A8(s32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
-extern void fn_1_49514(void *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); the by-value call adds that copy to this unit's frame */
+extern void fn_1_49514(Color_12907C *);
+#define FONT_COLOR_ARG(c) (&(c))
+#else
+extern void fn_1_49514(Color_12907C);
+#define FONT_COLOR_ARG(c) (c)
+#endif
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495A0(f32);
@@ -4839,8 +4847,8 @@ void fn_1_12A0E0(DisplayData *arg0)
     fn_1_49410();
     fn_1_494DC(5);
     if (strcmp((void *)arg0->unk_3C, (void *)("STAFF")) == 0) {
-        u8 color[4] = {0xFF, 0xFF, 0x10, 0xFF};
-        fn_1_49514((void *)color);
+        Color_12907C color = {0xFF, 0xFF, 0x10, 0xFF};
+        fn_1_49514(FONT_COLOR_ARG(color));
     }
     z = *(f32 *)(LC_BASE + 0x2C);
     x = *(f32 *)(LC_BASE + 0xC);

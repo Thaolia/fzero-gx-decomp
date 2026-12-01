@@ -36,11 +36,10 @@ extern void fn_12_6704(void);
 extern void fn_12_6A88(void);
 
 extern u32 lbl_12_bss_4DB0;
-extern u8 lbl_12_bss_4DB4[4];
+extern const char *lbl_12_bss_4DB4;
 
 
-/* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".data") u8 lbl_12_bss_4DB4[4] __attribute__((aligned(4)));
+__declspec(section ".data") const char *lbl_12_bss_4DB4 __attribute__((aligned(4)));
 
 
 

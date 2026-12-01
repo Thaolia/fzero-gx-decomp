@@ -501,7 +501,7 @@ extern f32 lbl_1_bss_17F4;
 extern void fn_1_8645C(int index, void *arg);
 extern void lbl_8006DBAC(void *);
 extern void lbl_8006DB74(void *);
-extern void fn_8006FA24(void *, void *, void *, f32);
+extern void fn_8006FA24(f32, void *, void *, void *);
 extern void lbl_8006E1F0(f32 *, f32, f32, f32);
 extern u8 fn_1_1350C(void *arg0, u8 *arg1);
 extern u8 fn_1_A5848(void);
@@ -3355,7 +3355,7 @@ void fn_1_1189C(LcState *state) {
         lbl_8006DB74(&state->unk_7C);
     } else {
         fn_1_8636C(state->unk_6, &mtx);
-        fn_8006FA24(&state->unk_7C, &mtx, &state->unk_7C, pool->unk_4C);
+        fn_8006FA24(pool->unk_4C, &state->unk_7C, &mtx, &state->unk_7C);
         lbl_8006DC6C(&state->unk_7C);
         mathutil_mtxA_set_translate((Vec3 *)&pos);
     }
@@ -3696,7 +3696,7 @@ void fn_1_1212C(Lc1212C *cam) {
     fn_1_862D4(lbl_1_bss_17F8, (Vec3 *)(void *)(&pt));
     fn_1_8636C(lbl_1_bss_17F8, mtx);
     dist = Lc1212C_Dist2(&eye, &pt);
-    fn_8006FA24(cam->mtx, mtx, cam->mtx, 0.2f);
+    fn_8006FA24(0.2f, cam->mtx, mtx, cam->mtx);
 
     switch (cam->state) {
     case 3:

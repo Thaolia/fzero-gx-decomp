@@ -77,7 +77,7 @@ extern f64 __fabs(f64);
 extern sptr fn_80077B14(struct Obj1024F8 *);
 extern void *fn_80077B64(struct Sig_fn_80077B64_fn_80077B64_Arg0 *);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_10240C(u32 arg0, u32 arg1, s32 arg2);
+extern void fn_1_10240C(uptr arg0, uptr arg1, s32 arg2);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern f64 lbl_1_rodata_7898;
 extern u32 lbl_801A66A0;
@@ -499,7 +499,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime_78A0(void) { volatil
 #pragma section code_type ".text"
 
 
-void fn_1_10240C(u32 arg0, u32 arg1, s32 arg2) {
+void fn_1_10240C(uptr arg0, uptr arg1, s32 arg2) {
     uptr t0;
     t0 = (uptr)fn_1_45D0(lbl_801A6410.unk_0, arg2, (const char *)&lbl_1_data_3F17C, 561);
     fn_80008BA8((void *)t0, (void *)arg0, arg2);

@@ -19,9 +19,9 @@ extern f64 __ieee754_log(f64);
 f64 fn_80088558(f64 x);
 
 /* --- dol/fn_80088578.c --- */
-extern u32 __ieee754_log10(void);
+extern f64 __ieee754_log10(f64 x);
 
-void fn_80088578(void);
+f64 fn_80088578(f64 x);
 
 /* --- dol/fn_80088598.c --- */
 extern f64 fn_80086008(f64, f64);

@@ -386,7 +386,7 @@ extern void fn_1_5616C(s32 index, f32 x, f32 y);
 extern void fn_80072558(void);
 extern void lbl_8006DC20(void);
 extern void lbl_8006DFE8(void *mtx);
-extern void lbl_8006E0A4(u32);
+extern void lbl_8006E0A4(const void *translation);
 extern void lbl_8006E13C(void *);
 extern void mathutil_mtxA_rotate_z(s16 angle);
 extern u32 lbl_1_bss_6C8DC[2];
@@ -444,7 +444,7 @@ extern void fn_1_46EA8(u32 value);
 extern void fn_1_12620(s32 arg0);
 extern s32 fn_1_46DC4(sptr value);
 extern u32 fn_8003526C(u32, u32);
-extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3, u32 lab_unused0);
+extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3);
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_51914(const FontDrawPacket *src);
@@ -985,7 +985,7 @@ void fn_1_78EBC(void) {
                 v19.value=0;
                 while(v19.value < ((fn_1_78EBC_Rec_D4 *)(*v0)->unk_1C)[v4].count) {
                     lbl_8006DBE4();
-                    lbl_8006E0A4((uptr)(v18+4));
+                    lbl_8006E0A4(v18+4);
                     mathutil_mtxA_rotate_z(*(s16 *)(v18+20));
                     mathutil_mtxA_rotate_y(*(s16 *)(v18+18));
                     mathutil_mtxA_rotate_x(*(s16 *)(v18+16));

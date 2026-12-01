@@ -36,11 +36,11 @@ u32 fn_80057DA8(struct fn_80057DA8_Arg0 *arg0) {
 
 struct fn_80057DB0_Arg0 {
     u8 pad_0[0x1C];
-    u32 unk_1C;
+    u8 *buffer;
 };
 
-u32 fn_80057DB0(struct fn_80057DB0_Arg0 *arg0) {
-    return arg0->unk_1C;
+u8 *fn_80057DB0(struct fn_80057DB0_Arg0 *arg0) {
+    return arg0->buffer;
 }
 
 typedef struct Fn80057DB8Object Fn80057DB8Object;
@@ -464,9 +464,9 @@ void fn_80058680(void) {
     fn_800576DC();
 }
 
-extern u32 fn_80058A20(u32);
+extern void fn_80058A20(const char *msg);
 extern u32 lbl_80092340[];
 
 void fn_800586E4(void) {
-    fn_80058A20((uptr)&lbl_80092340);
+    fn_80058A20((const char *)lbl_80092340);
 }

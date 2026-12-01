@@ -225,7 +225,15 @@ extern void fn_1_556B8(void *);
 extern void fn_1_A722C(void);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); the by-value call changes this unit's code */
 extern void fn_1_49514(GXColor *);
+#define FONT_COLOR_ARG(c) (&(c))
+#else
+extern void fn_1_49514(GXColor);
+#define FONT_COLOR_ARG(c) (c)
+#endif
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_49590(f32);
@@ -257,7 +265,7 @@ extern void fn_1_12F28C(void *, s32 *, s32, u8 *);
 extern void fn_1_12F30C(void *, s32 *);
 extern void fn_1_12F10C(void *);
 extern char *fn_1_12D254(s16, u32);
-extern u32 fn_1_45D0(u32, u32, const char *, s32);
+extern void *fn_1_45D0(int, s32, const char *, int);
 extern void fn_1_46B4(int, void *, const char *, int);
 extern void fn_1_3CF0(void *, u32);
 extern void fn_1_3CC4(void);
@@ -388,7 +396,7 @@ void fn_7_33F0(void);
 void fn_7_3AB0(s32 *timer);
 void fn_7_3FCC(void);
 void fn_7_4050(void);
-void fn_7_4094(u32 *handle);
+void fn_7_4094(uptr *handle);
 StoryTrigger lbl_7_data_0[28] = {
     {0, 16, 2, 0, 0, 0, 0.0f},
     {4, 1, 4, 0x50, 0, 0, 0.0f},
@@ -3733,7 +3741,7 @@ s32 lbl_7_data_12E6C = -1;
 
 u32 lbl_7_data_12E70 = -1;
 /* heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here */
-volatile u32 lbl_7_data_12E74 = -1;
+volatile uptr lbl_7_data_12E74 = -1;
 
 s32 lbl_7_data_12E78 = -1;
 
@@ -4078,8 +4086,8 @@ s32 lbl_7_bss_8 = 0;
 s32 lbl_7_bss_C = 0;
 StoryProgress *lbl_7_bss_10;
 const StoryChapter *lbl_7_bss_14;
-u32 lbl_7_bss_18;
-u32 lbl_7_bss_1C;
+uptr lbl_7_bss_18;
+uptr lbl_7_bss_1C;
 s32 lbl_7_bss_20;
 s32 lbl_7_bss_24;
 s32 lbl_7_bss_28;
@@ -4102,8 +4110,8 @@ void _prolog(void) {
     lbl_7_bss_14 = &lbl_7_rodata_0[lbl_7_bss_10->chapter];
     lbl_7_bss_10->unk_4 = 6;
     fn_1_A8F78();
-    lbl_7_bss_18 = fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 333);
-    lbl_7_bss_1C = fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 334);
+    lbl_7_bss_18 = (uptr)fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 333);
+    lbl_7_bss_1C = (uptr)fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 334);
     fn_1_3CF0((void *)lbl_7_bss_18, 4);
     fn_1_3CF0((void *)lbl_7_bss_1C, 4);
     lbl_7_bss_20 = 1;
@@ -4128,7 +4136,7 @@ void _prolog(void) {
         lbl_1_data_414 = lbl_1_bss_7F0C0.unk_64;
         lbl_1_bss_96A = 0x86;
     }
-    lbl_7_bss_0 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "story_mode.c", 390);
+    lbl_7_bss_0 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "story_mode.c", 390);
     fn_1_7BA48((u8 *)lbl_7_bss_0);
     fn_1_3F8C("LightMain", fn_1_7BAF8, (void *)lbl_7_bss_0, 2);
     lbl_1_bss_7167C = fn_7_244;
@@ -4276,7 +4284,7 @@ void fn_7_520(void) {
         if (lbl_1_bss_9C.cleared != 1) {
             u32 size = fn_800090A4(lbl_801A6410) - 0x10000;
 
-            lbl_7_data_12E74 = fn_1_45D0(lbl_801A6410, size, "story_mode.c", 607);
+            lbl_7_data_12E74 = (uptr)fn_1_45D0(lbl_801A6410, size, "story_mode.c", 607);
             fn_1_46BA0((void *)(uptr)lbl_7_data_12E74, size);
         }
         fn_1_47E54(0xBA);
@@ -5366,7 +5374,7 @@ void fn_7_2538(void) {
                 {
                     GXColor yellow = {0xFF, 0xFF, 0x00, 0x00};
 
-                    fn_1_49514(&yellow);
+                    fn_1_49514(FONT_COLOR_ARG(yellow));
                 }
                 fn_1_49590(0.5f);
                 fn_1_4AE0C("BEST TIME");
@@ -5666,7 +5674,7 @@ void fn_7_4050(void) {
 /* fzgx:end fn_7_4050 */
 
 /* fzgx:begin fn_7_4094 */
-void fn_7_4094(u32 *handle) {
+void fn_7_4094(uptr *handle) {
     u32 heap = fn_1_4404();
 
     if (*handle != -1) {

@@ -62,8 +62,8 @@ typedef struct ADX_AMP {
 typedef ADX_AMP *ADXAMP;
 
 extern void *memset(void *destination, int value, unsigned long size);
-extern u32 fn_80046718(u32);
-extern u32 fn_80046738(void);
+extern void fn_80046718(void);
+extern void fn_80046738(void);
 
 void ADXAMP_Start(ADXAMP amp) {
     SJCK chunk;
@@ -90,18 +90,10 @@ void ADXAMP_Start(ADXAMP amp) {
     amp->stat = 2;
 }
 
-u32 fn_800466D4(uptr arg0) {
-    uptr v0;
-    u32 t0, t1, t2;
-    v0 = arg0;
-    if (arg0 != 0) {
-        t0 = fn_80046738();
-        v0 = t0;
-        v0 = arg0;
-        t1 = (uptr)memset((void *)v0, 0, 48);
-        v0 = t1;
-        t2 = fn_80046718(v0);
-        v0 = t2;
+void fn_800466D4(ADX_AMP *amp) {
+    if (amp != 0) {
+        fn_80046738();
+        memset(amp, 0, sizeof(ADX_AMP));
+        fn_80046718();
     }
-    return v0;
 }

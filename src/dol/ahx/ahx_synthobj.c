@@ -130,7 +130,7 @@ void fn_80053BFC(void) {
     g->ref_count++;
 }
 
-void fn_80053DB4(AhxSynth *synth, u32 input, u32 channel, void *out) {
+void fn_80053DB4(AhxSynth *synth, void *input, u32 channel, void *out) {
     u32 *p;
     u8 *buf;
     s32 index;
@@ -144,11 +144,11 @@ void fn_80053DB4(AhxSynth *synth, u32 input, u32 channel, void *out) {
     transform = synth->transform;
     ring = (f32 *)(buf + 0x14 + (index << 2));
     lbl_801873C0[0] = fn_80053A30();
-    if ((input & 0x1F) != 0 || ((uptr)transform & 0x1F) != 0) {
+    if (((uptr)input & 0x1F) != 0 || ((uptr)transform & 0x1F) != 0) {
         while (1) {
         }
     }
-    fn_80051F38(input, transform, ring);
+    fn_80051F38((uptr)input, transform, ring);
     lbl_801873C0[4] = fn_80053A30();
     index = p[1];
     lbl_801873C0[0] = fn_80053A30();

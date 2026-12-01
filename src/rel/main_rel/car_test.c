@@ -38,7 +38,7 @@ typedef struct CarTest {
 extern int lbl_801A6410;
 
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void *fn_800793D4(void *dst, int value, u32 size);
+extern u32 fn_800793D4(void *dst, u32 value, u32 size);
 extern void *memset(void *dst, int value, u32 size);
 extern s8 fn_1_816E8(Car *car, s8 lod);
 extern void fn_1_495D8(s32, s32, f32);
@@ -99,7 +99,15 @@ extern char *lbl_1_data_1F318[];
 extern void fn_1_495C8(u8);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_496FC(f32, f32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); the by-value call renumbers this unit's @N literal labels */
 extern void fn_1_49514(GXColor *);
+#define FONT_COLOR_ARG(c) (&(c))
+#else
+extern void fn_1_49514(GXColor);
+#define FONT_COLOR_ARG(c) (c)
+#endif
 extern void fn_1_4AE0C(const char *, ...);
 extern void fn_1_8CB78(CarTexList *);
 extern void fn_1_8CC04(CarModel *, u8, s16, s16, u32, f32);
@@ -407,17 +415,17 @@ void fn_1_7C7CC(CarTest *test) {
             if (i != 0) {
                 if (test->sel == i) {
                     GXColor c = {0xFF, 0x00, 0x00, 0x00};
-                    fn_1_49514(&c);
+                    fn_1_49514(FONT_COLOR_ARG(c));
                 } else {
                     GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-                    fn_1_49514(&c);
+                    fn_1_49514(FONT_COLOR_ARG(c));
                 }
                 fn_1_4AE0C("%d %s\n", i, test->mode_names[i]);
             }
         }
         {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_496FC(120.0f, 300.0f);
         fn_1_4955C(0.5f, 1.0f);
@@ -432,34 +440,34 @@ void fn_1_7C7CC(CarTest *test) {
         fn_1_4AE0C("(Pad2 Didital)\n");
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 0) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "R", test->lights->color[0]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 1) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "G", test->lights->color[1]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 2) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "B", test->lights->color[2]);
         {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("\n[MoveLight]\n");
         fn_1_4AE0C("Pad2 C-STICK,L,R\n");
@@ -480,34 +488,34 @@ void fn_1_7C7CC(CarTest *test) {
         fn_1_4AE0C("[Spec]\n");
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 0) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "R", test->lights->color[0]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 1) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "G", test->lights->color[1]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 2) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "B", test->lights->color[2]);
         {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4955C(1.0f, 1.0f);
         break;
@@ -520,41 +528,41 @@ void fn_1_7C7CC(CarTest *test) {
         fn_1_4955C(0.5f, 0.5f);
         if (test->model == info->count) {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("[DISP OBEY FLAGS]\n");
         {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("-----------------\n");
         for (i = 0; i < info->count; i++) {
             if (!((1 << i) & test->disp_masks[test->car]) ||
                 strstr(info->entries[i].name, "pos_") == info->entries[i].name) {
                 GXColor c = {0x7F, 0x7F, 0x7F, 0x00};
-                fn_1_49514(&c);
+                fn_1_49514(FONT_COLOR_ARG(c));
             }
             if (i == test->model) {
                 GXColor c = {0xFF, 0x00, 0x00, 0x00};
-                fn_1_49514(&c);
+                fn_1_49514(FONT_COLOR_ARG(c));
             }
             if (strstr(info->entries[i].name, "pos_") == info->entries[i].name) {
                 fn_1_4AE0C("PosData\n");
                 {
                     GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-                    fn_1_49514(&c);
+                    fn_1_49514(FONT_COLOR_ARG(c));
                 }
             } else {
                 fn_1_4AE0C("%s[%s]\n", info->entries[i].name, ((1 << i) & test->disp_masks[test->car]) ? "ON" : "OFF");
                 {
                     GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-                    fn_1_49514(&c);
+                    fn_1_49514(FONT_COLOR_ARG(c));
                 }
             }
         }
         {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("\n\n\n(Y:Tggle)\n(X:All Tggle)\n");
         fn_1_4955C(1.0f, 1.0f);
@@ -586,43 +594,43 @@ void fn_1_7C7CC(CarTest *test) {
         fn_1_496FC(120.0f, 200.0f);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 0) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "R", test->bg_color[0]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 1) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "G", test->bg_color[1]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 2) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "B", test->bg_color[2]);
         {
             GXColor c = {0xFF, 0x00, 0x00, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         if (test->channel != 3) {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         fn_1_4AE0C("%s:%3d\n", "A", test->bg_color[3]);
         {
             GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
-            fn_1_49514(&c);
+            fn_1_49514(FONT_COLOR_ARG(c));
         }
         break;
     case 5:

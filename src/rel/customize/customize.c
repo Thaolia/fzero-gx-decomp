@@ -932,7 +932,7 @@ struct fn_3_B6E4_lbl_3_bss_20854 {
     uptr unk_0;
 };
 struct fn_3_B6E4_lbl_1_bss_6D82C {
-    u32 unk_0;
+    void *unk_0;
 };
 struct fn_3_B6E4_lbl_3_data_B8 {
     u32 unk_0;
@@ -963,7 +963,7 @@ extern void fn_80071718(void *);
 
 void fn_3_B6E4(void) {
     struct { s32 value; } v1;
-    u32 v2;
+    void *v2;
     u32 v3;
     if ((s32)lbl_3_bss_8 != 0 && (s32)lbl_3_bss_C != 0) {
     fn_1_F8030();
@@ -979,7 +979,7 @@ void fn_3_B6E4(void) {
     }
     v2 = (*(struct fn_3_B6E4_lbl_1_bss_6D82C *)&lbl_1_bss_6D82C).unk_0;
     if (v2 != 0) {
-    fn_80071718((void *)v2);
+    fn_80071718(v2);
     (*(struct fn_3_B6E4_lbl_1_bss_6D82C *)&lbl_1_bss_6D82C).unk_0 = 0;
     }
     v3 = lbl_3_data_11D4.unk_0;

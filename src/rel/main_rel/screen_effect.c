@@ -93,7 +93,7 @@ struct fn_1_761B8_Arg0 {
 
 typedef struct {
     u8 pad_0[0xa0];
-    u32 unk_a0[5];
+    void *unk_a0[5];
     u32 unk_b4[5];
     s32 unk_c8[5];
     u32 unk_dc;
@@ -257,7 +257,7 @@ typedef struct Node {
     Elem *elems;
 } Node;
 
-extern u32 lbl_1_bss_6C8DC[2];
+extern void *lbl_1_bss_6C8DC[2];
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_727BC(u8 slot, u8 index);
@@ -321,7 +321,16 @@ extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_800735C8(s32 index, s32 value);
 extern void fn_80073620(s32 index, s32 value);
 extern void fn_80073678(u32 arg0);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the colour words are passed by address, which is
+   how MWCC lowers a by-value GXColor; the by-value spelling is in #else. */
 extern void fn_800736C0(u32,void *);
+#define SCREEN_EFFECT_COLOR_ARG(w) (&(w))
+#else
+typedef struct { u8 r, g, b, a; } ScreenEffectColor;
+extern void fn_800736C0(s32 index, ScreenEffectColor color);
+#define SCREEN_EFFECT_COLOR_ARG(w) (*(ScreenEffectColor *)&(w))
+#endif
 extern void fn_80073898(u32 arg0);
 extern void fn_800738E0(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_800739E0(s32 index, s32 arg1, s32 arg2);
@@ -345,12 +354,18 @@ extern void fn_1_7880C(void);
 extern void fn_1_788B0();
 extern void GXInvalidateTexAll(void);
 extern u32 fn_8003526C(uptr, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: u32 parameters keep fn_1_727BC's retail
+   instruction order (the u16 prototype reschedules the masked loads). */
 extern void fn_80074300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+#else
+extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3);
+#endif
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_76DC0(s32 arg0);
 extern f32 fn_1_76704(void * arg0, void * arg1);
 extern void fn_1_76964(Fn1_76964Obj *obj);
-extern void fn_1_769FC(u32 *arg0, u8 index);
+extern void fn_1_769FC(FnScreenEffect *arg0, u8 index);
 extern u16 fn_1_A5D9C(void);
 extern const f32 lbl_1_rodata_31AC;
 extern const f32 lbl_1_rodata_31E8;
@@ -392,7 +407,7 @@ extern void fn_800384FC(u8 numMajor, u8 numMinor);
 /* fzgx:begin fn_1_72648 */
 void fn_1_72648(void) {
     if (lbl_1_bss_6C8DC[0] != 0) {
-        fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_6C8DC[0], (const char *)lbl_1_data_1DAC0, 0xf9);
+        fn_1_46B4(lbl_801A6410, lbl_1_bss_6C8DC[0], (const char *)lbl_1_data_1DAC0, 0xf9);
         lbl_1_bss_6C8DC[0] = 0;
     }
 }
@@ -1253,7 +1268,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         color84.bytes.r = 0xf0;
         color84.bytes.g = 0xff;
         s30 = color84.word;
-        fn_800736C0(0, &s30);
+        fn_800736C0(0, SCREEN_EFFECT_COLOR_ARG(s30));
         fn_800735C8(0, 12);
         fn_80072C24(0, 8, 14, 12, 15);
         fn_80072D64(0, 10, 0, 0, 1, 0);
@@ -1317,7 +1332,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         s2C = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s2C));
         s28 = color84.word;
-        fn_800736C0(0, &s28);
+        fn_800736C0(0, SCREEN_EFFECT_COLOR_ARG(s28));
         fn_800735C8(0, 12);
         fn_80072C24(0, 8, 14, 3, 15);
         fn_80072D64(0, 10, 0, 0, 1, 0);
@@ -1325,7 +1340,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         fn_80072E20(0, 0, 0, 0, 1, 0);
         color80.bytes.r = p_bss->unk_8D8;
         s24 = color80.word;
-        fn_800736C0(1, &s24);
+        fn_800736C0(1, SCREEN_EFFECT_COLOR_ARG(s24));
         fn_800735C8(1, 13);
         fn_80072C24(1, 8, 14, 0, 0);
         fn_80072D64(1, 8, 0, 0, 1, 0);
@@ -1396,13 +1411,13 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         { SeTevColorS10 c = {(s16)0xFF91, 0x0000, (s16)0xFF76, 0x0044}; fn_8003726C(1, c); } }
 #endif
         { union Color s1C = {{0x66,0x00,0xFF,0x32}};
-        fn_800736C0(0, &s1C); }
+        fn_800736C0(0, SCREEN_EFFECT_COLOR_ARG(s1C)); }
         { union Color s18 = {{0x94,0x00,0x94,0x94}};
-        fn_800736C0(1, &s18); }
+        fn_800736C0(1, SCREEN_EFFECT_COLOR_ARG(s18)); }
         { union Color s14 = {{0xCB,0x00,0x05,0xCF}};
-        fn_800736C0(2, &s14); }
+        fn_800736C0(2, SCREEN_EFFECT_COLOR_ARG(s14)); }
         { union Color s10 = {{0x00,0xFF,0x00,0x00}};
-        fn_800736C0(3, &s10); }
+        fn_800736C0(3, SCREEN_EFFECT_COLOR_ARG(s10)); }
         fn_800729B0(0, 0, 1, 2, 3);
         fn_800729B0(1, 0, 3, 3, 3);
         fn_800729B0(2, 0, 0, 3, 0);
@@ -1445,7 +1460,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         fn_80072CC4(1, 7, 7, 7, 7);
         fn_80072E20(1, 0, 0, 0, 1, 0);
         { union Color s08 = color84;
-        fn_800736C0(0, &s08); }
+        fn_800736C0(0, SCREEN_EFFECT_COLOR_ARG(s08)); }
         fn_800735C8(2, 12);
         fn_80072C24(2, 0, 14, 8, 15);
         fn_80072D64(2, 0, 0, 0, 1, 0);
@@ -1717,7 +1732,7 @@ found:
     for (j = 0; j < (data + 0x58)[effect->unk_DC * 6 + 5]; j++) {
 #endif
         if (flag != 0) {
-            fn_1_769FC((u32 *)effect, j);
+            fn_1_769FC((FnScreenEffect *)effect, j);
             fn_1_76A94((struct fn_1_76A94_Obj *)effect, j);
         } else {
             effect->unk_A0[j] = 0;
@@ -1849,14 +1864,14 @@ void fn_1_76964(Fn1_76964Obj *obj) {
 /* fzgx:begin fn_1_769FC */
 
 
-void fn_1_769FC(u32 *arg0, u8 index)
+void fn_1_769FC(FnScreenEffect *arg0, u8 index)
 {
     lbl_1_bss_6C8E8 = fn_80008E84(lbl_1_bss_6C8E4);
 
-    arg0[index + 0x28] =
-        (u32)fn_1_45D0(lbl_801A6410, arg0[index + 0x2D], (const char *)lbl_1_data_1DAC0, 0x919);
+    arg0->unk_a0[index] =
+        fn_1_45D0(lbl_801A6410, arg0->unk_b4[index], (const char *)lbl_1_data_1DAC0, 0x919);
 
-    arg0[index + 0x32] = 0;
+    arg0->unk_c8[index] = 0;
 
     fn_80008E84(lbl_1_bss_6C8E8);
 }
@@ -1945,7 +1960,7 @@ void fn_1_76C60(FnScreenEffect *arg) {
     i = 0;
     while (i < ((u8 *)&lbl_1_data_1D9B8)[arg->unk_dc * 6 + 5]) {
         if (arg->unk_c8[i] == 0) {
-            fn_1_46B4(lbl_801A6410, (void *)arg->unk_a0[i], (const char *)lbl_1_data_1DAC0, 0x9a1);
+            fn_1_46B4(lbl_801A6410, arg->unk_a0[i], (const char *)lbl_1_data_1DAC0, 0x9a1);
             arg->unk_a0[i] = 0;
         }
         i++;
@@ -2034,7 +2049,7 @@ void fn_1_76EB8(void) {
     u16 t29;
     p_lbl_1_data_1D960 = &lbl_1_data_1D960;
     loc_8 = ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_150;
-    fn_800736C0(0, &loc_8);
+    fn_800736C0(0, SCREEN_EFFECT_COLOR_ARG(loc_8));
     fn_800724C8();
     fn_8007245C(8704);
     fn_80074788(0);

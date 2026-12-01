@@ -82,6 +82,17 @@
    ]
   }
  },
+ "lbl_1_bss_6EA88": {
+  "fields": {
+   "0": "uptr",
+   "4": "uptr"
+  }
+ },
+ "lbl_1_bss_7AEB8": {
+  "fields": {
+   "270": "void *"
+  }
+ },
  "lbl_1_bss_7F0C0": {
   "fields": {
    "0": "u64",

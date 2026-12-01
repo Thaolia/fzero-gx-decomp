@@ -96,7 +96,7 @@ extern void *OSGetArenaHi(void);
 extern void OSSetArenaLo(void *);
 extern void OSSetArenaHi(void *);
 extern u32 OSGetTick(void);
-extern void OSLink(void *, u32);
+extern int OSLink(void *newModule, void *bss);
 extern s32 OSUnlink(void *);
 extern u32 fn_800793D4(void *, u32, u32);
 s32 fn_80005E0C(void);

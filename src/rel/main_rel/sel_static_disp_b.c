@@ -1393,8 +1393,36 @@ extern u16 fn_1_48690(u32);
 extern u16 fn_1_486C4(u32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514/fn_1_49528 take the colour by value (MWCC
+ * passes a pointer to a copy); the callers keep it as an RGBA word or bytes and pass its address */
 extern void fn_1_49514(u32 *);
 extern void fn_1_49528(u32 *);
+#define FONT_COLOR_WORD(w) ((u32 *)&(w))
+#define FONT_COLOR_BYTES(c) ((u32 *)&(c))
+#else
+extern void fn_1_49514(fn_1_568F8_Color);
+extern void fn_1_49528(fn_1_568F8_Color);
+static inline fn_1_568F8_Color ssdb_font_color_word(u32 rgba) {
+    fn_1_568F8_Color c;
+    c.r = rgba >> 24;
+    c.g = rgba >> 16;
+    c.b = rgba >> 8;
+    c.a = rgba;
+    return c;
+}
+static inline fn_1_568F8_Color ssdb_font_color_bytes(const void *p) {
+    const u8 *b = p;
+    fn_1_568F8_Color c;
+    c.r = b[0];
+    c.g = b[1];
+    c.b = b[2];
+    c.a = b[3];
+    return c;
+}
+#define FONT_COLOR_WORD(w) ssdb_font_color_word(w)
+#define FONT_COLOR_BYTES(c) ssdb_font_color_bytes(&(c))
+#endif
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_49590(f32);
@@ -1964,7 +1992,7 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
  fn_1_4966C(-4.0f,0.0f);
  {
   Color_144F40 loc_8 = {0xC0, 0xC0, 0xC0, 0x00};
-  fn_1_49514((u32 *)&loc_8);
+  fn_1_49514(FONT_COLOR_BYTES(loc_8));
  }
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+16));
  fn_1_4954C(40.0f);
@@ -2262,7 +2290,7 @@ static inline void draw_color(u32 a,u32 b,u32 c,u32 d,u32 e,u32 f,Color color) {
 }
 
 static inline void set_color(Color color) {
-    fn_1_49514((void *)((u32 *)&color));
+    fn_1_49514(FONT_COLOR_BYTES(color));
 }
 
 /* WARNING: compiler-diff device, not original code (carried from main) */
@@ -2417,10 +2445,10 @@ static void panel_placeholder_a(u32 *out) {
     u32 list1[6] = { 24, 33, 101, 110, 178, 187 };
     u32 shadow[9] = { 0x19FF1900, 0x19FF1900 };
 
-    fn_1_49514((u32 *)colors);
-    fn_1_49514(list0);
-    fn_1_49514(list1);
-    fn_1_49514(shadow);
+    fn_1_49514(FONT_COLOR_BYTES(colors[0]));
+    fn_1_49514(FONT_COLOR_WORD(list0[0]));
+    fn_1_49514(FONT_COLOR_WORD(list1[0]));
+    fn_1_49514(FONT_COLOR_WORD(shadow[0]));
     fn_1_496FC((f32)(*out * 255.0), 20.0f);
 }
 
@@ -2431,11 +2459,11 @@ static void panel_placeholder_b(void) {
     u32 list1[4] = { 26, 35, 316, 325 };
     u32 colors[4] = { 0x19FF1900, 0x00FFFFFF, 0x00FFFFFF, 0xFFFFFF00 };
 
-    fn_1_49514(list0);
-    fn_1_49514((u32 *)color0);
-    fn_1_49514((u32 *)shadow0);
-    fn_1_49514(list1);
-    fn_1_49514(colors);
+    fn_1_49514(FONT_COLOR_WORD(list0[0]));
+    fn_1_49514(FONT_COLOR_BYTES(color0));
+    fn_1_49514(FONT_COLOR_BYTES(shadow0));
+    fn_1_49514(FONT_COLOR_WORD(list1[0]));
+    fn_1_49514(FONT_COLOR_WORD(colors[0]));
     fn_1_49590(0.8f);
     fn_1_4AE0C("%-2d", 0);
 }
@@ -2449,7 +2477,7 @@ void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, voi
     fn_1_495B0((u32)0x8000 << 16);
     fn_1_495C8(2);
     local = *(u32*)arg6;
-    fn_1_49514((void *)&local);
+    fn_1_49514(FONT_COLOR_BYTES(local));
     fn_1_4966C(-2.0f, 0.0f);
     value = 0.75f;
     fn_1_4955C(value, value);
@@ -2509,7 +2537,7 @@ void fn_1_143F5C(s32 x, s32 y, s32 idx) {
     fn_1_495C8(2);
     fn_1_496FC((x + 0x14c - fn_1_48690(0x9904)), (y + 0x10));
     colorCopy = *(u32 *)color;
-    fn_1_49514((void *)&colorCopy);
+    fn_1_49514(FONT_COLOR_BYTES(colorCopy));
     fn_1_4955C(0.75f, 0.75f);
     fn_1_4AE0C("%4d", (s32)lbl_1_bss_26304[idx]);
 
@@ -3652,7 +3680,7 @@ static inline void fn_1_147508_setPacket(FontDrawPacket *p, u32 image, f32 x, f3
 }
 
 static inline void set_color_144F40(Color_144F40 color) {
-    fn_1_49514((u32 *)&color);
+    fn_1_49514(FONT_COLOR_BYTES(color));
 }
 
 void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
@@ -3814,7 +3842,7 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
         if (lbl_1_bss_8E51D == 6 && arg1->unk_20 == (s32)((u32)fn_1_155F8C())) {
             {
                 Color_144F40 loc_14 = { 0xFF, 0xFF, 0x00, 0xFF };
-                fn_1_49514((u32 *)&loc_14);
+                fn_1_49514(FONT_COLOR_BYTES(loc_14));
             }
             {
                 Color_144F40 loc_10;
@@ -3822,7 +3850,7 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
                 loc_C.g = (255.0f * lbl_8006D188((s16)(lbl_801A66A4 << 8)));
                 loc_C.b = (255.0f * lbl_8006D188((s16)(lbl_801A66A4 << 8)));
                 loc_10 = loc_C;
-                fn_1_49528((u32 *)&loc_10);
+                fn_1_49528(FONT_COLOR_BYTES(loc_10));
             }
             if (lbl_1_bss_8E594 != 0) {
                 if (lbl_801A66A4 % 60 > 10) {
@@ -3904,7 +3932,7 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
             loc_18.g = 255.0f * ((1.0f - lbl_8006D188((s32)(65536.0f * ((s32)lbl_801A66A4 % 60) / 60.0f))) / 2.0f);
             {
                 Color_144F40 loc_8 = loc_18;
-                fn_1_49514((u32 *)&loc_8);
+                fn_1_49514(FONT_COLOR_BYTES(loc_8));
             }
         }
         if (lbl_1_bss_8E52C != 0) {

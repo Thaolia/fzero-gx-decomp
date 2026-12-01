@@ -79,7 +79,7 @@ struct fn_12_3A888_MwsPlayer {
     const char *filename;
     int filename_capacity;
     int start_requested;
-    int file_offset;
+    void *directory;
     int file_length;
     int file_end_position;
     MwsSupply *supply;
@@ -275,7 +275,7 @@ struct MwsPlayer {
     const char *filename;
     int filename_capacity;
     int start_requested;
-    int file_offset;
+    void *directory;
     int file_length;
     int file_end_position;
     MwsSupply *supply;
@@ -309,7 +309,7 @@ extern void MWSST_Pause(MwsStHandle *handle, int paused);
 extern s32 fn_12_34E90(void *stream);
 extern s32 fn_12_34FD0(void *stream);
 extern s32 fn_12_34EE4(void *stream);
-extern void fn_12_34F04(void *stream, const char *filename, int offset, int length,
+extern void fn_12_34F04(void *stream, const char *filename, void *directory, int offset,
                         int end_position);
 extern int fn_12_2DA6C(SfdHandle *handle);
 extern int fn_12_23280(void *arg0);
@@ -661,7 +661,7 @@ int fn_12_3AE84(MwsPlayer *player) {
                 if (player->supply != 0) {
                     player->supply->interface->start(player->supply);
                 }
-                fn_12_34F04(player->stream, player->filename, player->file_offset,
+                fn_12_34F04(player->stream, player->filename, player->directory,
                             player->file_length, player->file_end_position);
                 if (fn_12_34EE4(player->stream) == -1) {
                     player->status = 4;

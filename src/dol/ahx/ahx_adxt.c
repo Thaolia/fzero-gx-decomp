@@ -34,8 +34,8 @@ typedef struct AhxAdxt {
 typedef void (*AhxAdxtHook)(AhxAdxt *adxt);
 
 extern AhxAdxtHook lbl_8017E58C;
-extern void (*lbl_8017A280)(AhxAdxDecoder *);
-extern void (*lbl_8017A284)(AhxPlayer *, void *);
+extern void (*lbl_8017A280[1])(AhxAdxDecoder *);
+extern void (*lbl_8017A284[1])(AhxPlayer *, void *);
 
 extern void ADXT_Stop(AhxAdxt *adxt);
 extern void fn_80047464(const char *, const char *);
@@ -126,8 +126,8 @@ void fn_80051E64(AhxAdxt *adxt, void *work, u32 size) {
     } else {
         decoder->player = player;
         lbl_8017E58C = fn_80051DC4;
-        lbl_8017A280 = fn_80051CC0;
-        lbl_8017A284 = fn_800542B4;
+        lbl_8017A280[0] = fn_80051CC0;
+        lbl_8017A284[0] = fn_800542B4;
         fn_8004EBB4();
     }
 }

@@ -520,7 +520,7 @@ extern void fn_1_46B4(u32 arg0, uptr arg1, const char *arg2, int arg3);
 extern void fn_1_14DBCC(void *);
 extern void fn_1_12A734(s32 idx);
 extern void fn_1_7F934(void *arg0);
-extern void fn_80071718(u32);
+extern void fn_80071718(void *);
 extern void fn_1_426C(u32 arg0);
 extern void fzgx_touch(void *);
 extern u8 *fn_1_3F0D8(u32, f32 *, u8 *);
@@ -1491,7 +1491,7 @@ void fn_1_E9CFC(void) {
     }
     if (lbl_1_bss_6D82C != 0) {
         tick = fn_80008E84(fn_1_3F8C0());
-        fn_80071718(lbl_1_bss_6D82C);
+        fn_80071718((void *)lbl_1_bss_6D82C);
         lbl_1_bss_6D82C = 0;
         fn_80008E84(tick);
     }

@@ -47,7 +47,7 @@ extern void fn_80056710(void *);
 extern void fn_80057114(void *);
 extern void *memset(void *, int, u32);
 extern void fn_800566BC(int, int);
-extern void fn_800566F0();
+extern void fn_800566F0(void *);
 extern void fn_800565FC(const char *format, ...);
 extern void fn_8005676C(void);
 extern s32 fn_80056E9C(LSCObject *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);

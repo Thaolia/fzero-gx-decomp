@@ -37,7 +37,7 @@ typedef struct {
     f32 fogStart;
     f32 fogEnd;
     u32 unk_20;
-    u32 unk_24;
+    void *unk_24;
 } ObjPutState;
 
 /* The object being drawn: a sphere tested against the frustum. */
@@ -108,8 +108,14 @@ extern void fn_80077B04(f32 value);
 extern void fn_80077BBC(u8 value);
 extern void fn_80037D40(u8 enable, u8 alpha); /* GXSetDstAlpha */
 extern void fn_80074A7C(u32 value);
-extern u32 fn_80077BAC(u32 value);
-extern void fn_80071ED4(s32 type, f32 start, f32 end); /* fog parameters (avdisp) */
+extern void *fn_80077BAC(void *hook);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the misordered prototype makes MWCC load the
+   fog type (r3) before the two floats, as retail does. */
+extern void fn_80071ED4(s32 type, f32 start, f32 end);
+#else
+extern void fn_80071ED4(f32 start, f32 end, s32 type); /* fog parameters (avdisp) */
+#endif
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: passing the fog colour by value renumbers the TU's
  * string literals */
@@ -707,18 +713,10 @@ void fn_1_5638C(u32 value) {
 /* fzgx:end fn_1_5638C */
 
 /* fzgx:begin fn_1_563B8 */
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: a pointer parameter renumbers the TU's @N literal labels */
-void *fn_1_563B8(u32 value) {
-    lbl_1_bss_6C7A4.unk_24 = value;
-    return (void *)fn_80077BAC(value);
-}
-#else
 void *fn_1_563B8(void *value) {
-    lbl_1_bss_6C7A4.unk_24 = (uptr)value;
-    return (void *)(uptr)fn_80077BAC((uptr)value);
+    lbl_1_bss_6C7A4.unk_24 = value;
+    return fn_80077BAC(value);
 }
-#endif
 /* fzgx:end fn_1_563B8 */
 
 /* fzgx:begin fn_1_563E4 */
@@ -730,7 +728,11 @@ void fn_1_563E4(ObjPutState *state) {
     fn_80074918(state->zCompareEnable, state->zCompareFunc, state->zUpdateEnable);
     if (state->unk_24 == 0) {
         if (state->fogEnable != 0) {
+#ifdef __MWERKS__
             fn_80071ED4(state->fogType, state->fogStart, state->fogEnd);
+#else
+            fn_80071ED4(state->fogStart, state->fogEnd, state->fogType);
+#endif
             color = state->fogColor;
 #ifdef __MWERKS__
             fn_80072014(&color); /* WARNING: compiler-diff device, not original code */
@@ -760,7 +762,11 @@ void fn_1_56470(ObjPutState *state) {
     fn_80077BAC(state->unk_24);
     if (state->unk_24 == 0) {
         if (state->fogEnable != 0) {
+#ifdef __MWERKS__
             fn_80071ED4(state->fogType, state->fogStart, state->fogEnd);
+#else
+            fn_80071ED4(state->fogStart, state->fogEnd, state->fogType);
+#endif
             color = state->fogColor;
 #ifdef __MWERKS__
             fn_80072014(&color); /* WARNING: compiler-diff device, not original code */

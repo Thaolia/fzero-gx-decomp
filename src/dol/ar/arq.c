@@ -4,7 +4,7 @@
 #include <dolphin/arq.h>
 
 extern void OSRegisterVersion(const char *id);
-extern void fn_8001E7E4(void (*)(void));
+extern void (*fn_8001E7E4(void (*callback)(void)))(void);
 extern const char *lbl_801A64E0;
 extern s32 lbl_801A6A24;
 extern struct ARQRequest *lbl_801A6A04;

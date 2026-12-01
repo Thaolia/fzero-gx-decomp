@@ -4,9 +4,9 @@ typedef struct AXVPBNode AXVPBNode;
 struct AXVPBNode {
     AXVPBNode *next;
     AXVPBNode *prev;
-    u32 unk_8;
+    AXVPBNode *free_next;
     u32 index;
-    uptr unk_10;
+    void (*callback)(void *vpb);
     u32 unk_14;
     u8 pad_18[0x8];
     u32 unk_20;
@@ -15,22 +15,22 @@ struct AXVPBNode {
 };
 
 struct AXAllocBlock {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u32 unk_3C;
+    AXVPBNode *unk_0;
+    AXVPBNode *unk_4;
+    AXVPBNode *unk_8;
+    AXVPBNode *unk_C;
+    AXVPBNode *unk_10;
+    AXVPBNode *unk_14;
+    AXVPBNode *unk_18;
+    AXVPBNode *unk_1C;
+    AXVPBNode *unk_20;
+    AXVPBNode *unk_24;
+    AXVPBNode *unk_28;
+    AXVPBNode *unk_2C;
+    AXVPBNode *unk_30;
+    AXVPBNode *unk_34;
+    AXVPBNode *unk_38;
+    AXVPBNode *unk_3C;
 };
 
 struct AXAllocStack {
@@ -40,7 +40,7 @@ struct AXAllocStack {
 
 extern AXVPBNode *lbl_8015D100[32];
 extern AXVPBNode *lbl_8015D180[32];
-extern uptr lbl_801A6AB8;
+extern AXVPBNode *lbl_801A6AB8[2];
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);
 extern void fn_80022E68(AXVPBNode *);
@@ -50,7 +50,7 @@ void fn_80020874(void) {
     struct AXAllocBlock *head = (struct AXAllocBlock *)lbl_8015D100;
     u32 i;
 
-    lbl_801A6AB8 = 0;
+    lbl_801A6AB8[0] = 0;
     for (i = 0; i < 2; i++) {
         tail[i].unk_0 = 0;
         head[i].unk_0 = 0;
@@ -92,7 +92,7 @@ void fn_80020928(void) {
     struct AXAllocBlock *head = (struct AXAllocBlock *)lbl_8015D100;
     u32 i;
 
-    lbl_801A6AB8 = 0;
+    lbl_801A6AB8[0] = 0;
     for (i = 0; i < 2; i++) {
         tail[i].unk_0 = 0;
         head[i].unk_0 = 0;
@@ -136,55 +136,52 @@ void fn_800209DC(AXVPBNode *arg0) {
 }
 
 void fn_800209FC(AXVPBNode *arg0) {
-    arg0->unk_8 = lbl_801A6AB8;
-    lbl_801A6AB8 = (uptr)arg0;
+    arg0->free_next = lbl_801A6AB8[0];
+    lbl_801A6AB8[0] = arg0;
 }
 
-u32 fn_80020A0C(u32 arg0) {
-    uptr ptr;
+AXVPBNode *fn_80020A0C(void) {
+    AXVPBNode *node;
 
-    ptr = lbl_801A6AB8;
-    if (ptr == 0) {
-        return ptr;
+    node = lbl_801A6AB8[0];
+    if (node == 0) {
+        return node;
     }
-    lbl_801A6AB8 = *(u32 *)(ptr + 8);
-    return ptr;
+    lbl_801A6AB8[0] = node->free_next;
+    return node;
 }
 
-u32 fn_80020A28(AXVPBNode *arg0) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    uptr v3;
-    uptr v4;
+AXVPBNode *fn_80020A28(AXVPBNode *arg0) {
+    u32 index;
+    AXVPBNode *head;
+    AXVPBNode *tail;
+    AXVPBNode *prev;
 
-    v0 = arg0->index;
-    v1 = *(u32 *)(((u8 *)&lbl_8015D100 + (v0 << 2)));
-    v2 = *(u32 *)(((u8 *)&lbl_8015D180 + (v0 << 2)));
-    if (v1 == v2) {
-        *(u32 *)((u8 *)((u8 *)&lbl_8015D180 + (v0 << 2)) + 0) = 0;
-        *(u32 *)((u8 *)((u8 *)&lbl_8015D100 + (v0 << 2)) + 0) = 0;
-        return (uptr)arg0;
+    index = arg0->index;
+    head = lbl_8015D100[index];
+    tail = lbl_8015D180[index];
+    if (head == tail) {
+        lbl_8015D180[index] = 0;
+        lbl_8015D100[index] = 0;
+        return arg0;
     }
-    if ((uptr)arg0 == v1) {
-        v3 = *(u32 *)(arg0);
-        *(u32 *)((u8 *)((u8 *)&lbl_8015D100 + (v0 << 2)) + 0) = v3;
-        v3 = *(u32 *)(((u8 *)&lbl_8015D100 + (v0 << 2)));
-        *(u32 *)((u8 *)v3 + 4) = 0;
-        return v3;
+    if (arg0 == head) {
+        lbl_8015D100[index] = arg0->next;
+        head = lbl_8015D100[index];
+        head->prev = 0;
+        return head;
     }
-    if ((uptr)arg0 == v2) {
-        v3 = *(u32 *)((u8 *)arg0 + 4);
-        *(u32 *)((u8 *)((u8 *)&lbl_8015D180 + (v0 << 2)) + 0) = v3;
-        v3 = *(u32 *)(((u8 *)&lbl_8015D180 + (v0 << 2)));
-        *(u32 *)((u8 *)v3 + 0) = 0;
-        return v3;
+    if (arg0 == tail) {
+        lbl_8015D180[index] = arg0->prev;
+        tail = lbl_8015D180[index];
+        tail->next = 0;
+        return tail;
     }
-    v4 = *(u32 *)((u8 *)arg0 + 4);
-    arg0 = (AXVPBNode *)*(uptr *)(arg0);
-    *(u32 *)((u8 *)v4 + 0) = (uptr)arg0;
-    *(u32 *)((u8 *)arg0 + 4) = v4;
-    return (uptr)arg0;
+    prev = arg0->prev;
+    arg0 = arg0->next;
+    prev->next = arg0;
+    arg0->prev = prev;
+    return arg0;
 }
 
 void fn_80020ABC(AXVPBNode *arg0) {
@@ -205,7 +202,7 @@ void fn_80020ABC(AXVPBNode *arg0) {
 
 static inline AXVPBNode **fn_80020B3C_array_read(AXVPBNode **array) { return array; }
 #pragma opt_common_subs off
-u32 fn_80020B3C(u32 arg0, u32 arg1, u32 arg2) {
+AXVPBNode *fn_80020B3C(u32 arg0, void (*arg1)(void *vpb), u32 arg2) {
     AXVPBNode *node;
     struct AXAllocStack *p;
     AXVPBNode *a;
@@ -249,8 +246,8 @@ u32 fn_80020B3C(u32 arg0, u32 arg1, u32 arg2) {
                 if (r->unk_146 == 1) {
                     r->unk_20 = 1;
                 }
-                if (r->unk_10 != 0) {
-                    ((void (*)(AXVPBNode *))r->unk_10)(node);
+                if (r->callback != 0) {
+                    r->callback(node);
                 }
                 break;
             }
@@ -271,12 +268,12 @@ u32 fn_80020B3C(u32 arg0, u32 arg1, u32 arg2) {
             *slot = node;
         }
         node->index = idx;
-        node->unk_10 = arg1;
+        node->callback = arg1;
         node->unk_14 = arg2;
         fn_80022E68(node);
     }
     OSRestoreInterrupts(irq);
-    return (uptr)node;
+    return node;
 }
 #pragma opt_common_subs reset
 

@@ -68,8 +68,8 @@ struct OptHandle {
 
 /* _epilog */
 struct OptSoundBank {
-    u32 unk_0;
-    u32 unk_4;
+    struct ADXTHandle *unk_0;
+    struct ADXTHandle *unk_4;
 };
 
 /* fn_4_9B0 */
@@ -696,7 +696,7 @@ struct fn_4_9B20_lbl_4_bss_0 {
 };
 
 
-extern void ADXT_Stop(u32);
+extern void ADXT_Stop(struct ADXTHandle *);
 extern int __cntlzw(unsigned int value);
 extern void fn_1_1280(u32);
 extern void fn_1_133DBC(s32);
@@ -753,13 +753,17 @@ extern f32 fn_1_4B068(const char *);
 extern f32 fn_1_4B090(const char *);
 extern int fn_1_4C10(void);
 extern void fn_1_4D0A0(void);
-extern void fn_1_4D274(GXColor *, f32);
 #ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: by-value calls renumber the TU's @N literal labels */
+/* WARNING: compiler-diff device, not original code: both take the colour by value (MWCC passes a pointer to a
+ * copy); by-value calls renumber the TU's @N literal labels (fn_1_4D2AC) and change fn_4_250 (fn_1_4D274) */
+extern void fn_1_4D274(GXColor *, f32);
 extern void fn_1_4D2AC(void *, f32, f32);
+#define FONT_COLOR_ARG(c) (&(c))
 #define FN_1_4D2AC_COLOR(c) (&(c))
 #else
+extern void fn_1_4D274(GXColor, f32);
 extern void fn_1_4D2AC(GXColor, f32, f32);
+#define FONT_COLOR_ARG(c) (c)
 #define FN_1_4D2AC_COLOR(c) (c)
 #endif
 extern void fn_1_4D494(void);
@@ -825,7 +829,7 @@ extern void fn_80008BEC(void *, int, u32);
 extern void fn_8003462C(u32, u32, u32);
 extern void fn_800371F8(s32, GXColor);
 extern void fn_8004BF0C(void *, s32);
-extern u32 fn_8004CD70(u32, u32, u32);
+extern struct ADXTHandle *fn_8004CD70(s32, void *, s32);
 extern void fn_8006CD20(f32, f32);
 extern void fn_8006CD2C(f32 *, f32 *);
 extern void fn_8006CD50(void);
@@ -1474,13 +1478,13 @@ void _prolog(void) {
     fn_1_48418(2);
     fn_1_159440(2, 0);
     if (lbl_1_bss_6EAD0.unk_0 != 0) {
-        if (*(u32 *)lbl_1_bss_6EAD0.unk_0 == 0) {
-            *(u32 *)lbl_1_bss_6EAD0.unk_0 = fn_8004CD70(2, lbl_1_bss_6EAD0.unk_0 + 0x10, 0x25124);
+        if (((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0 == 0) {
+            ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0 = fn_8004CD70(2, (void *)(lbl_1_bss_6EAD0.unk_0 + 0x10), 0x25124);
         }
-        if (*(u32 *)(lbl_1_bss_6EAD0.unk_0 + 4) == 0) {
-            *(u32 *)(lbl_1_bss_6EAD0.unk_0 + 4) = fn_8004CD70(2, lbl_1_bss_6EAD0.unk_0 + 0x4A258, 0x25124);
+        if (((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_4 == 0) {
+            ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_4 = fn_8004CD70(2, (void *)(lbl_1_bss_6EAD0.unk_0 + 0x4A258), 0x25124);
         }
-        fn_1_A176C((void *)(uptr)*(u32 *)lbl_1_bss_6EAD0.unk_0, 0x37);
+        fn_1_A176C(((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0, 0x37);
     }
 }
 
@@ -1565,8 +1569,8 @@ void _epilog(void) {
     fn_1_435C(((struct OptHandle *)&lbl_4_bss_8)->unk_0);
     fn_1_41A8();
     if (((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0 != 0) {
-        fn_8004BF0C((void *)(uptr)((struct OptSoundBank *)((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0)->unk_0, -999);
-        fn_8004BF0C((void *)(uptr)((struct OptSoundBank *)((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0)->unk_4, -999);
+        fn_8004BF0C(((struct OptSoundBank *)((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0)->unk_0, -999);
+        fn_8004BF0C(((struct OptSoundBank *)((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0)->unk_4, -999);
         ADXT_Stop(((struct OptSoundBank *)((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0)->unk_0);
         ADXT_Stop(((struct OptSoundBank *)((struct OptHandle *)&lbl_1_bss_6EAD0)->unk_0)->unk_4);
     }
@@ -4841,7 +4845,7 @@ void fn_4_8B3C(void) {
             fn_1_4A0D8(lbl_4_data_E30[lbl_801A66B4]);
             {
                 GXColor shadow = {0xFF, 0xFF, 0xFF, 0xFF};
-                fn_1_4D274(&shadow, 40.0f);
+                fn_1_4D274(FONT_COLOR_ARG(shadow), 40.0f);
             }
             if (lbl_4_bss_285 == 0) {
                 fn_1_496FC(320.0f, 220.0f);

@@ -207,7 +207,7 @@ extern s32 fn_80057DA8(SJ *sj);
 extern s32 fn_80057DA0(SJ *sj);
 extern void fn_80047464(const char *msg1, const char *msg2);
 extern u32 fn_800433D0(void *, u32);
-extern u32 fn_800433F4(void *, u32);
+extern void fn_800433F4(void *, void *);
 extern void fn_80046718(void);
 extern void fn_80046738(void);
 
@@ -626,7 +626,7 @@ void fn_80042170(AdxSjdHandle *arg0, u32 arg1) {
 
 void fn_80042198(AdxSjdHandle *arg0, uptr arg1) {
     arg0->input = (SJ *)arg1;
-    fn_800433F4(arg0->decoder, arg1);
+    fn_800433F4(arg0->decoder, (void *)arg1);
 }
 
 s32 fn_800421C0(AdxSjdHandle *arg0) {

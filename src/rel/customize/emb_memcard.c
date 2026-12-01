@@ -135,7 +135,24 @@ extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f
 extern f32 lbl_8006D188(u32);
 extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_49410(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_1_49514 takes the colour by value (MWCC passes a
+ * pointer to a copy); the callers keep it as an RGBA word, so MWCC keeps the word's address */
 extern void fn_1_49514(u32 *);
+#define FONT_COLOR_ARG(w) (&(w))
+#else
+typedef struct EmbFontColor { u8 r, g, b, a; } EmbFontColor;
+extern void fn_1_49514(EmbFontColor);
+static inline EmbFontColor emb_font_color(u32 rgba) {
+    EmbFontColor c;
+    c.r = rgba >> 24;
+    c.g = rgba >> 16;
+    c.b = rgba >> 8;
+    c.a = rgba;
+    return c;
+}
+#define FONT_COLOR_ARG(w) emb_font_color(w)
+#endif
 extern void fn_1_495C8(u8 value);
 extern void fn_1_4954C(f32 value);
 extern void fn_1_49590(f32 value);
@@ -1326,7 +1343,7 @@ void fn_3_CE94(s16 arg3) {
     }
     fn_1_49410();
     color0 = fn_3_C400__fzgx_pool_table2[0];
-    fn_1_49514(&color0);
+    fn_1_49514(FONT_COLOR_ARG(color0));
     fn_1_495C8(0);
     fn_1_4954C(10.0f);
     if (*(&lbl_3_bss_7EDC0.unk_0->unk_5 + p_lbl_3_bss_7EDD8->unk_46 * 0x81C0) >= 41) {
@@ -1371,7 +1388,7 @@ void fn_3_CE94(s16 arg3) {
         }
         if (((Obj_3_bss_7EE40 *)&lbl_3_bss_7EE40)->unk_8 >= 2) {
             color1 = fn_3_C400__fzgx_pool_table3[0];
-            fn_1_49514(&color1);
+            fn_1_49514(FONT_COLOR_ARG(color1));
             slot = (u8 *)&lbl_3_bss_7EE40 + 0x10000;
             if (((slot)[-0x7E60]) == 4) {
                 x2 = v0 + 40;
@@ -1394,7 +1411,7 @@ void fn_3_CE94(s16 arg3) {
         }
     }
     color2 = fn_3_C400__fzgx_pool_table4[0];
-    fn_1_49514(&color2);
+    fn_1_49514(FONT_COLOR_ARG(color2));
 }
 #undef fzgx_data_4
 #undef fzgx_text_240

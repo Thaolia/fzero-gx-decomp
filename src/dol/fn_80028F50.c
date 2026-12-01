@@ -12,7 +12,7 @@ u32 fn_80028DD0(void);
 extern u32 OSDisableInterrupts(void);
 extern void __DSP_insert_task(void *);
 extern void OSRestoreInterrupts(u32);
-extern u32 lbl_801A6BB8;
+extern void *lbl_801A6BB8;
 extern void __DSP_boot_task(void *);
 
 typedef struct {
@@ -52,5 +52,5 @@ extern u32 lbl_801A6BA8;
 Fn80028E88Data *fn_80028E88(Fn80028E88Data *data);
 
 /* --- dol/fn_80028F50.c --- */
-void fn_80028F50(u32 arg, ...) {
+void fn_80028F50(const char *fmt, ...) {
 }

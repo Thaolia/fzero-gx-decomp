@@ -5251,7 +5251,7 @@ extern void fn_8006FDEC(void);
 extern u32 fn_80070DE0(u32 arg0);
 extern void fn_800711A8(Obj_1_bss_38458_Target *target);
 extern void fn_800713E0(void *, void *);
-extern void fn_80071718(u32 value);
+extern void fn_80071718(void *value);
 extern void fn_80072558(void);
 extern void fn_80074D18(u32);
 extern void fn_800794F0(Obj_1_data_27DE0 *arg0, Obj_1_data_27DE0 *arg1, s32 arg2);

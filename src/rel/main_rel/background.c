@@ -1244,7 +1244,7 @@ extern u32 fn_1_9D260();
 extern s16 fn_1_3F0C8(void);
 extern u8 lbl_1_bss_8E51D;
 extern s32 fn_8006FDEC(void);
-extern void fn_80071718(u32);
+extern void fn_80071718(void *);
 extern void fn_800711A8(void *);
 extern uptr fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
@@ -5703,7 +5703,7 @@ void fn_1_9D2EC(void) {
     if (!fn_1_7B074()) {
         fn_8006FDEC();
         if (lbl_1_bss_384B8 != 0) {
-            fn_80071718(lbl_1_bss_384B8);
+            fn_80071718((void *)lbl_1_bss_384B8);
             lbl_1_bss_384B8 = 0;
         }
         if (lbl_1_bss_384B4 != 0) {

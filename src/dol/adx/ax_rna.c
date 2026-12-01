@@ -1000,7 +1000,7 @@ void fn_8005BE98(void *);
 u32 fn_8005BE80(RNAResource *resource);
 u32 fn_8005BE68(RNAResource *resource);
 SJ *fn_80058498(void *buffer, long size, long extra);
-AXVPB *fn_80020B3C(unsigned long priority, void (*callback)(void *), unsigned long user_context);
+AXVPB *fn_80020B3C(u32 priority, void (*callback)(void *), u32 user_context);
 void fn_80020ABC(void *);
 extern void fn_800230A4(void *, s32);
 extern void fn_80023438(void *, void *);
@@ -1277,8 +1277,8 @@ void AXRNA_Init(void) {
 /* --- dol/AXRNA_EntryErrFunc.c --- */
 /* --- dol/AXRNA_EntryErrFunc.c --- */
 /* --- dol/AXRNA_EntryErrFunc.c --- */
-extern u32 fn_8005A614(void);
+extern void fn_8005A614(void (*func)(void *object, const char *message), void *object);
 
-void AXRNA_EntryErrFunc(void *callback, void *object) {
-    fn_8005A614();
+void AXRNA_EntryErrFunc(void (*callback)(void *object, const char *message), void *object) {
+    fn_8005A614(callback, object);
 }

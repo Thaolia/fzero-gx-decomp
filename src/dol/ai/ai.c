@@ -234,7 +234,7 @@ void __AIDHandler(s16 interrupt, OSContext *context) {
     OSSetCurrentContext(context);
 }
 
-extern u32 lbl_801A69E0;
+extern void (*lbl_801A69E0)(void);
 extern u8 *lbl_801A69AC;
 
 /* Dolphin SDK ai/ai.c: __AICallbackStackSwitch is a CodeWarrior asm function in the
@@ -313,10 +313,8 @@ void __AI_SRC_INIT(void) {
         ;
 }
 
-extern u32 lbl_801A69E0;
-
-u32 fn_8001E7E4(u32 value) {
-    u32 previous = lbl_801A69E0;
+void (*fn_8001E7E4(void (*value)(void)))(void) {
+    void (*previous)(void) = lbl_801A69E0;
     BOOL state = OSDisableInterrupts();
     lbl_801A69E0 = value;
     OSRestoreInterrupts(state);

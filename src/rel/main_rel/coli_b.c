@@ -4128,7 +4128,7 @@ extern void lbl_8006DBE4(int, int);
 extern void * lbl_8006DC34(void *);
 extern void lbl_8006DC6C(void *);
 extern u32 lbl_8006DCA4(void);
-extern u32 lbl_8006DD14(u32, void *);
+extern void *lbl_8006DD14(void *src, void *dst);
 extern void * lbl_8006DD48(void *, void *);
 extern void lbl_8006DD7C(void);
 extern void lbl_8006DF44(void);
@@ -4744,7 +4744,7 @@ void fn_1_22F90(u8 *arg0, int arg1) {
     *(f32 *)((u8 *)arg0+1324)=*(f32 *)((u8 *)arg0+124);
     *(f32 *)((u8 *)arg0+1340)=*(f32 *)((u8 *)arg0+128);
     *(f32 *)((u8 *)arg0+1356)=*(f32 *)((u8 *)arg0+132);
-    lbl_8006DD14((uptr)(arg0+1312),(arg0+1428)); lbl_8006DB30(); lbl_8006DAEC();
+    lbl_8006DD14((arg0+1312),(arg0+1428)); lbl_8006DB30(); lbl_8006DAEC();
     if (*(s16 *)(arg0+6)>40) { v11=(0.0f); lbl_8006E0B4(v11,(0.5f),v11); }
     lbl_8006DB74((void *)((uptr)(arg0+332))); lbl_8006DB74((void *)((uptr)(arg0+1360))); lbl_8006DB30();
     v12=(0.0f); *(f32 *)(arg0+548)=0.0f; *(f32 *)(arg0+552)=0.0f;
@@ -7197,7 +7197,7 @@ void fn_1_289B4(Body *p, u32 *out, void *arg2) {
 
     lbl_8006DBAC(p->mtx11C);
     mathutil_mtxA_set_translate(&p->prevPos);
-    lbl_8006DD14((uptr)p->mtxEC, p->mtx11C);
+    lbl_8006DD14(p->mtxEC, p->mtx11C);
     p->pos4C8 = p->pos;
     p->prevPos = p->pos4C8;
 
@@ -9162,7 +9162,7 @@ s32 fn_1_2BF8C(uptr arg0) {
     *(f32 *)((u8 *)arg0 + 280) = v15;
     *(f32 *)((u8 *)arg0 + 264) = v15;
     *(f32 *)((u8 *)arg0 + 248) = v15;
-    lbl_8006DD14(v8, (void *)(arg0 + 332));
+    lbl_8006DD14((void *)v8, (void *)(arg0 + 332));
     *(f32 *)((u8 *)arg0 + 344) = *(f32 *)((u8 *)arg0 + 124);
     *(f32 *)((u8 *)arg0 + 360) = *(f32 *)((u8 *)arg0 + 128);
     *(f32 *)((u8 *)arg0 + 376) = *(f32 *)((u8 *)arg0 + 132);
@@ -9193,7 +9193,7 @@ s32 fn_1_2BF8C(uptr arg0) {
     *(f32 *)((u8 *)arg0 + 1324) = *(f32 *)((u8 *)arg0 + 124);
     *(f32 *)((u8 *)arg0 + 1340) = *(f32 *)((u8 *)arg0 + 128);
     *(f32 *)((u8 *)arg0 + 1356) = *(f32 *)((u8 *)arg0 + 132);
-    lbl_8006DD14(v8, (void *)(arg0 + 1360));
+    lbl_8006DD14((void *)v8, (void *)(arg0 + 1360));
     lbl_8006DAEC();
     v8 = arg0;
     fn_1_8A168((void *)v8);

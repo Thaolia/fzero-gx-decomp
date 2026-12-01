@@ -591,7 +591,7 @@ extern s32 fn_1_46B44(void (*callback)(void *), void *arg);
 extern s32 fn_1_80CC4(s32 id, s32 mode, s32 suffix, void *arg3);
 extern void fn_1_12AB38(void *arg0);
 extern void fn_1_80270(void *arg0, void *arg1);
-extern void fn_800713E0(void *,u32);
+extern void fn_800713E0(void *, void *);
 extern void fn_1_8019C(void *arg0);
 extern void fn_1_A1964(u8 arg);
 extern u32 lbl_801A66C0;
@@ -20126,7 +20126,7 @@ __declspec(section ".fzgxpool") void fn_16_1038_fzgx_pool_primer(volatile f32 *o
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-static inline void fn_16_1038_call_fn_800713E0(u32 a1, void * a0) { fn_800713E0(a0, a1); }
+static inline void fn_16_1038_call_fn_800713E0(u32 a1, void * a0) { fn_800713E0(a0, (void *)(uptr)a1); }
 void fn_16_1038(void) {
     u32 *fzgx_value;
     s16 index2;
@@ -37427,7 +37427,7 @@ fn_1_12AB38(data+0x2D30);
 struct fn_16_1D18_State *second = (struct fn_16_1D18_State *)&lbl_1_bss_8B614;
 s32 off = state->index*0x440;
 u8 *objects = (u8 *)lbl_16_bss_220+0x338;
-fn_800713E0(*(void **)(objects+off+second->slot*12),((struct Entry *)((u8 *)lbl_16_bss_220+off))->items[second->selection]);
+fn_800713E0(*(void **)(objects+off+second->slot*12),(void *)(uptr)((struct Entry *)((u8 *)lbl_16_bss_220+off))->items[second->selection]);
 fn_1_8019C(*(void **)(objects+state->index*0x440+second->slot*12));
 }
 {

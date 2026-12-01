@@ -348,8 +348,8 @@ extern struct fn_1_6AF70_lbl_1_bss_6F3A4 lbl_1_bss_6F3A4;
 extern u8 fn_1_5910(void);
 extern s16 fn_1_72318();
 extern void fn_1_71D0C();
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
-extern uptr fn_1_4630();
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern s16 fn_1_58E3C(void *source);
 extern void fn_1_71024(Fn1_71024Car *car, Vec3 *vel, u32 count, f32 scale);
 extern void fn_1_71768(uptr arg0, uptr arg1);
@@ -370,7 +370,7 @@ typedef struct Fn1_680F8Arg {
     s16 unk_18;
     u16 unk_1a;
     u8 pad_1c[0x18];
-    u32 unk_34;
+    void *unk_34;
     u8 *unk_38;
     u8 unk_3c[4];
 } Fn1_680F8Arg;
@@ -395,7 +395,7 @@ void fn_1_680F8(Fn1_680F8Arg *arg) {
 {
     u8 *base;
     base = arg->unk_38;
-    arg->unk_34 = fn_1_4630(lbl_801A6410, 0x300, lbl_1_data_1D8A8, 0xc7);
+    arg->unk_34 = fn_1_4630((uptr)lbl_801A6410, 0x300, lbl_1_data_1D8A8, 0xc7);
     fn_1_862D4(arg->unk_18, arg->unk_3c);
     memset( &entry, 0, 0xe8);
     entry.unk_18 = arg->unk_18;
@@ -422,7 +422,7 @@ typedef struct Fn1_68248Arg {
 
 // Register the effect resource with the shared effect manager.
 void fn_1_68248(Fn1_68248Arg *arg) {
-    fn_1_46B4((uptr)lbl_801A6410, (uptr)(arg->unk_34), lbl_1_data_1D8A8, 0xe2);
+    fn_1_46B4((uptr)lbl_801A6410, arg->unk_34, lbl_1_data_1D8A8, 0xe2);
 }
 /* fzgx:end fn_1_68248 */
 

@@ -320,7 +320,7 @@ extern s32 fn_12_39EA4(void *object);
 extern void fn_12_39E54(void *object, void *arg0, void *arg1);
 extern s32 fn_12_39E00(void *object, void *arg);
 extern void fn_12_3916C(void *player, void *arg1);
-extern void fn_12_393F0(void *module, void *arg0, void *arg1);
+extern void fn_12_393F0(void *module, void *arg0, int arg1);
 extern int fn_12_38340(MwsPlayer *player, MwsCreateParams *params, MwsReferenceBuffers *references);
 extern SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params);
 extern void fn_12_2A6FC(SfdMpvParameters *, void **, void **);

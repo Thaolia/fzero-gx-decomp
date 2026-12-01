@@ -16,7 +16,7 @@ extern void AXRNA_SetPlaySw(void *, int);
 extern void AXRNA_SetTransSw(void *, int);
 extern void AXRNA_Destroy(uptr);
 extern struct AXRNAHandle *AXRNA_Create(void **, long);
-extern void AXRNA_EntryErrFunc(void *, void *);
+extern void AXRNA_EntryErrFunc(void (*callback)(void *object, const char *message), void *object);
 extern void AXRNA_Finish(void);
 extern void AXRNA_Init(void);
 
@@ -87,7 +87,7 @@ struct AXRNAHandle *fn_8004EF28(void **inputs, s32 max_channels, void *work) {
     return AXRNA_Create(inputs, max_channels);
 }
 
-void fn_8004EF48(void *callback, void *object) {
+void fn_8004EF48(void (*callback)(void *object, const char *message), void *object) {
     AXRNA_EntryErrFunc(callback, object);
 }
 

@@ -198,19 +198,20 @@ s32 fn_80056B50(Fn80056B50Data *arg0, s32 arg1) {
     return arg0->values[0];
 }
 
-u32 fn_80056BE0(u32 arg0) {
-    uptr v0;
-    u32 t0;
-    v0 = arg0;
-    if (arg0 == 0) {
-    v0 = (uptr)&lbl_80092188;
-    t0 = fn_800565FC((const char *)v0);
-    v0 = t0;
-    v0 = -1;
+typedef struct Fn80056BE0Lsc {
+    u8 pad_0[0x24];
+    s32 stream_count;
+} Fn80056BE0Lsc;
+
+s32 fn_80056BE0(Fn80056BE0Lsc *lsc) {
+    s32 result;
+    if (lsc == 0) {
+        fn_800565FC((const char *)lbl_80092188);
+        result = -1;
     } else {
-    v0 = *(u32 *)(v0 + 36);
+        result = lsc->stream_count;
     }
-    return v0;
+    return result;
 }
 
 s32 fn_80056C20(uptr arg0) {
@@ -490,14 +491,14 @@ void fn_800570DC(uptr arg0, uptr arg1) {
 
 typedef struct {
     u8 pad_0x00[0x28];
-    int value;
+    struct ADXStream *stream;
 } Fn8005710CObject;
 
-void fn_8005710C(Fn8005710CObject *object, int value) {
-    object->value = value;
+void fn_8005710C(Fn8005710CObject *object, struct ADXStream *stream) {
+    object->stream = stream;
 }
 
-extern u32 memset(u32, u32, u32);
+extern void *memset(void *dest, int value, size_t n);
 
 u32 fn_80057114(uptr arg0) {
     uptr v0;
@@ -535,7 +536,7 @@ u32 fn_80057114(uptr arg0) {
     }
     v0 = arg0;
     *(u8 *)((u8 *)arg0 + 0) = 0;
-    t3 = memset(v0, 0, 568);
+    t3 = (uptr)memset((void *)v0, 0, 568);
     v0 = t3;
     }
     return v0;

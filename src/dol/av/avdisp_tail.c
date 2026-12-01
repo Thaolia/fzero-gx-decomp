@@ -64,12 +64,12 @@ typedef struct Model {
     u32 buf;
 } Model;
 
-extern uptr lbl_801A6D90;
+extern void *lbl_801A6D90;
 extern u32 lbl_801A6D94;
 extern u32 lbl_801A6D98;
 extern u32 lbl_801A6D9C;
 extern uptr lbl_801A6D00;
-extern uptr lbl_801A6DA4;
+extern void **lbl_801A6DA4;
 extern uptr lbl_801A6DA8;
 extern f32 lbl_8019F130[7];
 extern f32 lbl_801A74A8;
@@ -212,7 +212,7 @@ void fn_80078C28(Fn80078C28Arg0 *arg0) {
     index = 0;
     while (index < arg0->count) {
         lbl_8006DFFC((void *)lbl_801A6D00,
-                     (void *)*(u32 *)((u8 *)(uptr)lbl_801A6DA4 + index * 4),
+                     lbl_801A6DA4[index],
                      (void *)(lbl_801A6DA8 + index * 0x30));
         index++;
     }

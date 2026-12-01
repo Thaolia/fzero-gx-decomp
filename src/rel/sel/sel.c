@@ -2611,7 +2611,7 @@ extern s32 fn_1_12B3BC(void *, void *, void *, s32 *, void *, s32 *, s32);
 extern void fn_1_7B184(s32);
 extern void fn_1_9AA2C(s32);
 extern void fn_1_12E0B8(s16, s16, void *, void *, s32, const char * *, u32);
-extern void fn_800713E0(u32, u32);
+extern void fn_800713E0(void *, void *);
 extern void fn_1_8019C(void *);
 extern void fn_1_12B3F8(void *, void *, void *, s32 *, void *, s32 *);
 extern void fn_1_12C6BC(void *);
@@ -5860,9 +5860,9 @@ void fn_10_7130(void) {
             (s16)((lbl_10_data_45A) +
                   *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + 0x3b8) % 4)) {
             fn_800713E0(
-                *(u32 *)((u8 *)((uptr)lbl_10_bss_49380) + off +
+                *(void **)((u8 *)((uptr)lbl_10_bss_49380) + off +
                          (lbl_10_data_454) * 0xc + 0x338),
-                *(u32 *)((u8 *)((uptr)lbl_10_bss_49380) + off +
+                *(void **)((u8 *)((uptr)lbl_10_bss_49380) + off +
                          lbl_10_data_45A % 4 * 4 + 0x37c));
             fn_1_8019C((void *)(uptr)*(u32 *)((u8 *)(lbl_10_bss_49380) + off +
                                 (lbl_10_data_454) * 0xc + 0x338));

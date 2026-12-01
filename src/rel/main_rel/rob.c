@@ -4022,9 +4022,9 @@ typedef struct Fn1966A0Object Fn1966A0Object;
 /* fn_1_96630 */
 struct Fn1966A0Object {
     u32 entries[0x39];
-    u32 resource_e4;
+    void *resource_e4;
     u8 unk_E8[0x10];
-    u32 resource_f8;
+    void *resource_f8;
 };
 
 /* fn_1_967A8 */
@@ -4668,21 +4668,30 @@ extern void fn_8006E250(void *, void *);
 extern s16 fn_8006F394(void);
 extern s32 fn_8006FDEC(void);
 extern void fn_8006FEFC(void);
-extern void fn_800711A8(u32);
+extern void fn_800711A8(void *);
 extern void *fn_80071268(void *, void *);
 extern void fn_800712E4(void *arg0, u32 arg1, void *arg2);
-extern void fn_800713E0(u32, u32);
-extern uptr fn_80071470(u32, u32);
-extern u32 fn_80071718(u32);
-extern void fn_80071ED4(s32, f32, f32);
+extern void fn_800713E0(void *, void *);
+extern void *fn_80071470(void *, u32);
+extern void fn_80071718(void *);
+extern void fn_80071ED4(f32, f32, s32);
 extern void fn_80072014(void *);
 extern void fn_800720B0(s32);
 extern void fn_80072270(void *);
 extern void fn_8007245C(u32);
 extern void fn_800724C8(void);
 extern void fn_80072558(void);
-extern void fn_800725DC(GXColor *);
-extern void fn_80072614(GXColor *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: passing the colours by value compiles to the
+   same instructions but renumbers the TU's @N literal labels. */
+extern void fn_800725DC(GXColor *color);
+extern void fn_80072614(GXColor *color);
+#define ROB_COLOR_ARG(c) (&(c))
+#else
+extern void fn_800725DC(GXColor color);
+extern void fn_80072614(GXColor color);
+#define ROB_COLOR_ARG(c) (c)
+#endif
 extern void fn_80072864(u32);
 extern void fn_80072AB0(s32, s32, s32);
 extern void fn_80072EDC(s32, s32);
@@ -6076,7 +6085,7 @@ void fn_1_8E728(struct Unk_1_8E728 *p, u8 idx) {
                 uptr v0 = p->field_e4[i];
                 u32 v1 = p->field_f8[i][idx];
                 if (v0 != 0 && v1 != 0) {
-                    fn_800713E0((uptr)(v0), v1);
+                    fn_800713E0((void *)v0, (void *)(uptr)v1);
                 }
             }
             p->field_98 = idx;
@@ -9092,9 +9101,9 @@ void fn_1_96C40(void *arg0) {
     fn_8007245C(0x2200);
     fn_80074788(1);
     c0 = colA;
-    fn_800725DC(&c0);
+    fn_800725DC(ROB_COLOR_ARG(c0));
     c1 = colB;
-    fn_80072614(&c1);
+    fn_80072614(ROB_COLOR_ARG(c1));
     fn_800747D0(4, 0, 0, 0, 0, 0, 2);
     fn_80074660(0);
     fn_80073678(1);
@@ -9139,7 +9148,7 @@ void fn_1_96C40(void *arg0) {
         {
             GXColor colC = {0x00, 0x20, 0x40, 0x80};
 
-            fn_800725DC(&colC);
+            fn_800725DC(ROB_COLOR_ARG(colC));
         }
     }
 }

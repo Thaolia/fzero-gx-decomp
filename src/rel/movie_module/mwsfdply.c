@@ -60,7 +60,7 @@ typedef struct fn_12_393F0_MovieModule {
     u8 pad_12C[0x20];
     MovieEntry *field_14C;
     void *field_150;
-    void *field_154;
+    int field_154;
     u8 pad_158[0x94];
     MwsStHandle sound;
 } fn_12_393F0_MovieModule;
@@ -93,7 +93,7 @@ extern s32 fn_12_35418(void *);
 extern void fn_12_353FC(void *);
 extern s32 fn_12_2AD88(uptr arg0);
 extern void fn_12_3858C(void *);
-extern MovieEntry *fn_80057B9C(void *arg0, void *arg1);
+extern MovieEntry *fn_80057B9C(void *arg0, int arg1);
 
 /* fzgx:begin fn_12_38DC8 */
 /* --- rel/movie_module/fn_12_38D94.c --- */
@@ -399,7 +399,7 @@ finish:
 
 /* fzgx:begin fn_12_393F0 */
 
-void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, void *arg1) {
+void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, int arg1) {
     SfdHandle * fzgx_live;
     struct MovieModuleMessages *messages = &(*((struct MovieModuleMessages *)&lbl_12_rodata_2480));
     int paused;

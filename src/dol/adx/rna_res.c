@@ -2,15 +2,17 @@
 
 /* --- dol/fn_8005BE68.c --- */
 /* --- dol/fn_8005BE68.c --- */
-u32 fn_8005BE68(u32 arg0) {
-    uptr v0;
-    v0 = arg0;
-    if (arg0 == 0) {
-    v0 = 0;
-    return v0;
+typedef struct RNAResource {
+    int used;
+    u32 buffer;
+    u32 size;
+} RNAResource;
+
+u32 fn_8005BE68(RNAResource *resource) {
+    if (resource == 0) {
+        return 0;
     }
-    v0 = *(u32 *)((u8 *)v0 + 8);
-    return v0;
+    return resource->size;
 }
 
 /* --- dol/fn_8005BE80.c --- */
@@ -37,11 +39,6 @@ void fn_8005BE98(struct fn_8005BE98_Arg0 *arg0) {
 }
 
 /* --- dol/RNARES_Create.c --- */
-typedef struct RNAResource {
-    int used;
-    u32 buffer;
-    u32 size;
-} RNAResource;
 
 void fn_8005A5BC(const char *message);
 
