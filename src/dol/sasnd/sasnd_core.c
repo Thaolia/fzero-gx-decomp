@@ -1,4 +1,5 @@
 #include "sasnd/sasnd.h"
+#include "sasnd/sasnd_api.h"
 #include "dolphin/ax.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
@@ -1094,7 +1095,7 @@ u32 fn_80067DE4(void) {
 	return 0;
 }
 
-void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, uptr arg5) {
+void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4, uptr arg5) {
     u32 i;
     u32 j;
     u32 k;
@@ -1199,11 +1200,11 @@ void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, uptr arg5) {
 
 const s16 *const lbl_801A7348 = lbl_80092D40;
 
-s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,u32 arg3,u32 arg4,uptr arg5) {
+s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,uptr arg3,u32 arg4) {
     BOOL enabled;
     u32 *buffer;
     u32 i;
-    arg5 = (uptr)lbl_801A7328;
+    uptr arg5 = (uptr)lbl_801A7328;
     lbl_801A6C78 = 0;
     lbl_801A6C7C = 0;
     lbl_801A6C80 = &lbl_80193B48;

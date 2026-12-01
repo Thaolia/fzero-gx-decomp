@@ -144,7 +144,7 @@ extern u32 fn_80020778(void);
 extern ADXTHandle *fn_8004CD70(s32, void *, s32);
 extern void fn_8004E59C(void *params);
 extern void fn_8004EC34(u32 *p);
-extern s32 fn_80068BFC();
+#include "sasnd/sasnd_api.h"
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void AIInit(u8 *stack);
 extern void fn_1_4438(void);
