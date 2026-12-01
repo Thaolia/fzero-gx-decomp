@@ -1,8 +1,6 @@
 #include "types.h"
 
-typedef struct GXTexObj {
-    u32 dummy[8];
-} GXTexObj;
+#include "dolphin/gx/GXTexture.h"
 
 typedef struct Layer {
     u32 unk_0;
@@ -45,7 +43,7 @@ char lbl_8015ABD8[] __attribute__((aligned(8))) = "alloc: tex:<%s> not enough me
 char lbl_8015ABFC[] __attribute__((aligned(4))) = "avload.c";
 char lbl_8015AC08[] __attribute__((aligned(8))) = "invalid texture!\n";
 char lbl_8015AC1C[] __attribute__((aligned(4))) = "Warning: texture init : %dx%d texture not support repeat or mirror.\n";
-extern AvloadFreeFn lbl_801A6D08;
+extern uptr lbl_801A6D08;
 extern uptr lbl_801A6D0C;
 extern uptr lbl_801A6D10;
 extern uptr lbl_801A6D14;
@@ -64,7 +62,6 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern int sprintf(char *, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void GXInitTexObj(GXTexObj *, void *, u16, u16, s32, s32, s32, u8);
-extern void GXInitTexObjLOD(GXTexObj *, s32, s32, f32, f32, f32, u8, u8, s32);
 
 void fn_8007174C(char *fmt, char *arg);
 void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file);
@@ -161,17 +158,17 @@ void fn_800711A8(struct fn_800711A8_Arg0 *arg0) {
         if (arg0->field_14 == 0 && entry != 0) {
             void *p = entry->field_24;
             if (p != 0) {
-                lbl_801A6D08(p);
+                ((AvloadFreeFn)lbl_801A6D08)(p);
             }
         }
         offset += 8;
         i += 1;
     }
     if (arg0->field_14 != 0) {
-        lbl_801A6D08(arg0->field_14);
+        ((AvloadFreeFn)lbl_801A6D08)(arg0->field_14);
     }
     if (!(arg0->field_10 & 1)) {
-        lbl_801A6D08(arg0);
+        ((AvloadFreeFn)lbl_801A6D08)(arg0);
     }
 }
 
@@ -417,7 +414,7 @@ struct fn_80071718_Arg0 {
 
 void fn_80071718(struct fn_80071718_Arg0 *arg0) {
     if ((arg0->unk_C & 0x1) == 0) {
-        lbl_801A6D08(arg0);
+        ((AvloadFreeFn)lbl_801A6D08)(arg0);
     }
 }
 

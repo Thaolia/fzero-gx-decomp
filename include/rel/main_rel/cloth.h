@@ -136,7 +136,7 @@ extern Obj_1_data_3F2EC lbl_1_data_3F2EC;
 // lbl_1_data_3F244: .data size 0x40, 1 refs from cloth.c (own data block)
 extern u8 lbl_1_data_3F244[0x40];
 
-// lbl_1_data_3F284: .data size 0x8, 1 refs from cloth.c (own data block)
-extern u32 lbl_1_data_3F284[0x2];
+// lbl_1_data_3F284: .data size 0x8, 0 refs from cloth.c (own data block)
+extern uptr lbl_1_data_3F284[2];
 
 #endif  // REL_MAIN_REL_CLOTH_H

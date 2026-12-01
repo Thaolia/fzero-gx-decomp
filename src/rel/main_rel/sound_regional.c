@@ -706,16 +706,17 @@ void fn_1_A59AC(void) {
 #include "rel_module.h"
 #include "types.h"
 #include "rel/main_rel/sound.h"
+#include "dol/avfile.h"
 
 extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
 extern u8 *lbl_801A6410;
 
 extern s32 fn_1_45D0(void *, u32, const char *, u32);
-extern s32 fn_80006B70(const char *, void *);
-extern void *fn_80006DE8(void *);
-extern u32 fn_80006D1C(void *, u32, s32, u32);
-extern void fn_80006CE4(void *);
+extern s32 fn_80006B70(const char *, AvFile *);
+extern u32 fn_80006DE8(AvFile *);
+extern s32 fn_80006D1C(AvFile *, void *, s32, s32);
+extern s32 fn_80006CE4(AvFile *);
 extern s32 fn_80009CD4(void *, u32, const char *, u32);
 extern void OSReport(const char *, ...);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -738,7 +739,7 @@ typedef struct Fn1A5AA0Object {
 
 void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     u8 *p = (u8 *)&lbl_1_data_33FF0;
-    u32 buf[18];
+    AvFile buf;
     u32 count;
     s32 flag;
     u32 avail;
@@ -758,12 +759,12 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     arg1->unk0 = 0;
     arg1->unk4 = 0;
 
-    if (fn_80006B70(arg0, buf) != 0) {
-        avail = ((u32)fn_80006DE8(buf) + 0x1f) & ~0x1f;
+    if (fn_80006B70(arg0, &buf) != 0) {
+        avail = (fn_80006DE8(&buf) + 0x1f) & ~0x1f;
         flag = avail;
         arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)(p + 0x150), 0x48);
-        flag = fn_80006D1C(buf, (u32)arg1->unk0, flag, 0);
-        fn_80006CE4(buf);
+        flag = fn_80006D1C(&buf, arg1->unk0, flag, 0);
+        fn_80006CE4(&buf);
 
         if (flag != 0) {
             s = (Fn1A5AA0Section *)arg1->unk0;

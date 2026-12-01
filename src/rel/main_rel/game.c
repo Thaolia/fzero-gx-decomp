@@ -5252,7 +5252,7 @@ extern void fn_8006EF10(void *, s16 *, s16 *);
 extern s32 fn_8006FC1C(const char *, const char *);
 extern s32 fn_8006FC5C(const char *, const char *, s32);
 extern void fn_8006FDEC(void);
-extern u32 fn_80070DE0(u32 arg0);
+extern uptr fn_80070DE0(uptr arg0);
 extern void fn_800711A8(Obj_1_bss_38458_Target *target);
 extern void fn_800713E0(void *, void *);
 extern void fn_80071718(void *value);
@@ -5825,7 +5825,7 @@ u16 lbl_1_bss_50EC[4];
 u8 lbl_1_bss_50F4;
 s32 lbl_1_bss_50F8;
 s16 lbl_1_bss_50FC;
-extern u32 lbl_1_bss_5100;
+extern uptr lbl_1_bss_5100;
 extern s8 lbl_1_bss_5104;
 Fn40710Object lbl_1_bss_5108;
 Obj5138 lbl_1_bss_5138;
@@ -6094,7 +6094,7 @@ u32 fn_1_2C908(void) {
 /* fzgx:end fn_1_2C908 */
 
 /* fzgx:begin fn_1_2C97C */
-u32 lbl_1_bss_5100 = 0;
+uptr lbl_1_bss_5100 = 0;
 s8 lbl_1_bss_5104 = 0;
 
 s32 fn_1_2C97C(void) {

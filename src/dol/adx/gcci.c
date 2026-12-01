@@ -1,5 +1,6 @@
 #include "types.h"
 #include "dolphin/hw_regs.h"
+#include <dolphin/dvd.h>
 
 #define GCCI_MAX_HANDLES 40
 #define GCCI_DEFAULT_SECTOR_LENGTH 0x800
@@ -11,17 +12,6 @@
 #define DVD_STATE_CANCELED 10
 
 #define OSTicksToMilliseconds(ticks) ((ticks) / ((__OSBusClock / 4) / 1000))
-
-typedef struct DVDCommandBlock {
-    u8 pad[0x30];
-} DVDCommandBlock;
-
-typedef struct DVDFileInfo {
-    DVDCommandBlock cb;
-    u32 startAddr;
-    u32 length;
-    void *callback;
-} DVDFileInfo;
 
 typedef enum GcCiStatus {
     GCCI_STATUS_IDLE = 0,
@@ -124,10 +114,10 @@ static inline int gcci_is_dvd_finished(const GcCiObject *handle) {
 }
 
 
-extern u32 lbl_80091F7C[];
-extern u32 lbl_80091F94[];
-extern u32 lbl_80091FAC[];
-extern u32 lbl_80091FC8[];
+extern const char lbl_80091F7C[];
+extern const char lbl_80091F94[];
+extern const char lbl_80091FAC[];
+extern const u32 lbl_80091FC8[];
 extern char lbl_80091F50[];
 extern u32 lbl_80132260[];
 static inline int gcci_is_idle(const GcCiObject *handle) {
@@ -276,87 +266,48 @@ static inline GcCiObject *gcci_find_unused_handle(void) {
 void fn_800555C0(s32 result, DVDFileInfo *file_info) {
 }
 
-typedef u32 (*fn_800555C4_Fn0)(u32, u32, u32);
-u32 fn_800555C4(u32 arg0) {
-    uptr v0;
-    u32 t0;
-    v0 = arg0;
-    if (arg0 == 0) {
-    if (((uptr)lbl_801878C8) != 0) {
-    v0 = ((uptr)lbl_801878C4);
-    t0 = ((fn_800555C4_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091F7C, 0);
-    v0 = t0;
-    }
-    v0 = 0;
-    } else {
-    v0 = *(u32 *)(v0 + 32);
-    }
-    return v0;
-}
-
-typedef u32 (*fn_80055624_Fn0)(u32, u32, u32);
-typedef u32 (*fn_80055624_Fn1)(u32, u32, u32);
-void fn_80055624(u32 arg0, u32 arg1) {
-    uptr v0;
-    s32 v1;
-    u32 v4;
-    u32 v5;
-    u32 t0;
-
-    v0 = arg0;
-    if (arg0 == 0) {
-        if (((uptr)lbl_801878C8) != 0) {
-            v0 = ((uptr)lbl_801878C4);
-            t0 = ((fn_80055624_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091F94, 0);
-            v0 = t0;
-        }
-    } else {
-        v1 = *(s32 *)(v0 + 16);
-        if ((v1 % 32) != 0) {
-            if (((uptr)lbl_801878C8) != 0) {
-                v0 = ((uptr)lbl_801878C4);
-                t0 = ((fn_80055624_Fn1)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091FAC, 0);
-                v0 = t0;
-            }
-        } else {
-            v4 = *(u32 *)(v0 + 28);
-            v5 = v4 * v1;
-            *(u32 *)((u8 *)v0 + 16) = arg1;
-            *(u32 *)((u8 *)v0 + 24) = (*(s32 *)((u8 *)v0 + 16) - 1 + *(s32 *)((u8 *)v0 + 20)) / *(s32 *)((u8 *)v0 + 16);
-            *(u32 *)((u8 *)v0 + 28) = (s32)v5 / *(s32 *)((u8 *)v0 + 16);
-            *(u32 *)((u8 *)v0 + 32) = *(u32 *)((u8 *)v0 + 36) * arg1;
-        }
-    }
-}
-
-typedef u32 (*fn_80055708_Fn0)(u32, u32, u32);
-u32 fn_80055708(u32 arg0) {
-    uptr v0;
-    u32 t0;
-    v0 = arg0;
-    if (arg0 == 0) {
-        if (((uptr)lbl_801878C8) != 0) {
-            v0 = ((uptr)lbl_801878C4);
-            t0 = ((fn_80055708_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091FC8, 0);
-            v0 = t0;
-        }
-        v0 = 0;
-    } else {
-        v0 = *(u32 *)(v0 + 16);
-    }
-    return v0;
-}
-
-typedef u32 (*fn_80055768_Fn0)(u32, u32, u32);
-s32 fn_80055768(uptr arg0) {
-    if (arg0 == 0) {
-        if (((uptr)lbl_801878C8) != 0) {
-            ((fn_80055768_Fn0)((uptr)lbl_801878C8))(
-                ((uptr)lbl_801878C4), (uptr)&lbl_80091F7C, 0);
-        }
+long fn_800555C4(GcCiObject *handle) {
+    if (handle == 0) {
+        gcci_call_error(lbl_80091F7C, 0);
         return 0;
     }
-    return *(s8 *)(arg0 + 2);
+    return handle->transfer_length;
+}
+
+void fn_80055624(GcCiObject *handle, long sector_length) {
+    long old_length;
+    u32 position;
+
+    if (handle == 0) {
+        gcci_call_error(lbl_80091F94, 0);
+    } else {
+        old_length = handle->sector_length;
+        if ((old_length % 32) != 0) {
+            gcci_call_error(lbl_80091FAC, 0);
+        } else {
+            position = handle->sector_position * old_length;
+            handle->sector_length = sector_length;
+            handle->sector_count = (handle->sector_length - 1 + handle->file_size) / handle->sector_length;
+            handle->sector_position = (long)position / handle->sector_length;
+            handle->transfer_length = handle->request_sectors * sector_length;
+        }
+    }
+}
+
+long fn_80055708(GcCiObject *handle) {
+    if (handle == 0) {
+        gcci_call_error((const char *)lbl_80091FC8, 0);
+        return 0;
+    }
+    return handle->sector_length;
+}
+
+s32 fn_80055768(GcCiObject *handle) {
+    if (handle == 0) {
+        gcci_call_error(lbl_80091F7C, 0);
+        return 0;
+    }
+    return handle->status;
 }
 
 void fn_800557CC(void *object) {
@@ -468,60 +419,40 @@ int fn_8005596C(void *object, int sectors, void *buffer) {
     return handle->request_sectors;
 }
 
-typedef u32 (*fn_80055D94_Fn0)(u32, u32, u32);
-u32 fn_80055D94(u32 arg0) {
-    uptr v0;
-    u32 t0;
-    v0 = arg0;
-    if (arg0 == 0) {
-        if (((uptr)lbl_801878C8) != 0) {
-            v0 = ((uptr)lbl_801878C4);
-            t0 = ((fn_80055D94_Fn0)((uptr)lbl_801878C8))(v0, (uptr)&lbl_80091F7C, 0);
-            v0 = t0;
-        }
-        v0 = 0;
-    } else {
-        v0 = *(u32 *)(v0 + 28);
+long fn_80055D94(GcCiObject *handle) {
+    if (handle == 0) {
+        gcci_call_error(lbl_80091F7C, 0);
+        return 0;
     }
-    return v0;
+    return handle->sector_position;
 }
 
-typedef struct Fn80055DF4_Obj {
-    u8 pad18[0x18];
-    s32 max_value;
-    s32 value;
-} Fn80055DF4_Obj;
+long fn_80055DF4(GcCiObject *handle, long offset, long origin) {
+    long position;
+    long count;
 
-typedef u32 (*fn_80055DF4_Fn0)(u32, u32, u32);
-
-u32 fn_80055DF4(Fn80055DF4_Obj *arg0, s32 arg1, s32 arg2) {
-    s32 value;
-    s32 max_value;
-
-    if (arg0 == 0) {
-        if (((uptr)lbl_801878C8) != 0) {
-            ((fn_80055DF4_Fn0)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)&lbl_80091F7C, 0);
-        }
+    if (handle == 0) {
+        gcci_call_error(lbl_80091F7C, 0);
         return 0;
     }
 
-    if (arg2 == 0) {
-        arg0->value = arg1;
-    } else if (arg2 == 2) {
-        arg0->value = arg0->max_value + arg1;
-    } else if (arg2 == 1) {
-        arg0->value = arg0->value + arg1;
+    if (origin == 0) {
+        handle->sector_position = offset;
+    } else if (origin == 2) {
+        handle->sector_position = handle->sector_count + offset;
+    } else if (origin == 1) {
+        handle->sector_position = handle->sector_position + offset;
     }
 
-    max_value = arg0->max_value;
-    value = arg0->value;
-    if (value < max_value) {
-        max_value = value;
+    count = handle->sector_count;
+    position = handle->sector_position;
+    if (position < count) {
+        count = position;
     }
-    arg0->value = max_value;
+    handle->sector_position = count;
 
-    arg0->value = (arg0->value > 0) ? arg0->value : 0;
-    return arg0->value;
+    handle->sector_position = (handle->sector_position > 0) ? handle->sector_position : 0;
+    return handle->sector_position;
 }
 
 void fn_80055EC0(void *object) {

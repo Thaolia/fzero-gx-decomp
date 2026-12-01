@@ -2,11 +2,11 @@
 #include "types.h"
 
 extern u32 lbl_801A6C38;
-extern void (*lbl_801A6C3C)(u32);
+extern void (*lbl_801A6C3C)(u16);
 
 
 
-__declspec(section ".sdata") void (*lbl_801A6C3C)(u32) __attribute__((aligned(4)));
+__declspec(section ".sdata") void (*lbl_801A6C3C)(u16) __attribute__((aligned(4)));
 
 
 

@@ -2697,7 +2697,7 @@ extern void VIWaitForRetrace(void);
 extern s32 fn_1_13018(void);
 extern void fn_8006FDEC(void);
 extern u32 fn_1_46C60(void);
-u32 lbl_10_bss_5565C;
+uptr lbl_10_bss_5565C;
 s32 lbl_10_bss_55660;
 extern u32 lbl_1_bss_718E0;
 extern s32 fn_1_B7C6C(u32);
@@ -8359,7 +8359,7 @@ void fn_10_C2BC(void) {
     uptr value;
 
     value = ((uptr)fn_1_4630(lbl_801A6410, 0x20700, lbl_10_data_57C, 0x1766));
-    (*(u32 (*)[2])&lbl_10_bss_5565C)[0] = value;
+    (*(uptr (*)[2])&lbl_10_bss_5565C)[0] = value;
     fn_1_130EE8(lbl_10_bss_49384, lbl_10_bss_49388);
     lbl_10_bss_14 = (-1);
 }

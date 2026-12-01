@@ -24,7 +24,7 @@ extern char lbl_1_data_3F224[12];
 extern char lbl_1_data_3F230[5];
 extern char lbl_1_data_3F238[12];
 #include "rel/main_rel/data/lbl_1_data_3F244.h"
-extern u32 lbl_1_data_3F284[0x2];
+extern uptr lbl_1_data_3F284[0x2];
 #include "rel/main_rel/data/lbl_1_data_3F28C.h"
 #include "rel/main_rel/data/lbl_1_data_3F2EC.h"
 extern char lbl_1_data_3F34C[12];
@@ -235,7 +235,7 @@ __declspec(section ".data") ClothPartRule lbl_1_data_3F244[8] __attribute__((ali
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u32 lbl_1_data_3F284[0x2] __attribute__((aligned(4))) = {
+__declspec(section ".data") uptr lbl_1_data_3F284[0x2] __attribute__((aligned(4))) = {
     0x00000000U, 0x00000000U
 };
 #pragma explicit_zero_data reset

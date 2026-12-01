@@ -8,8 +8,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSContext.h>
 #include <dolphin/os.h>
-typedef void (*GXDrawSyncCallback)(u16 token);
-typedef void (*GXDrawDoneCallback)(void);
+#include <dolphin/gx/GXMisc.h>
 
 extern GXDrawSyncCallback lbl_801A6C10;
 extern GXDrawDoneCallback lbl_801A6C14;

@@ -12,7 +12,7 @@ typedef struct StringTable {
 } StringTable;
 
 extern void fn_1_48B0(u32 size, u32 align);
-extern u32 fn_80070DE0(u32 callback);
+extern uptr fn_80070DE0(uptr callback);
 extern void *fn_1_D3884(char *path);
 extern void *fn_1_D358C(const char *path, void *texture);
 extern void fn_1_465D0(char *path, u32 flag);
@@ -58,7 +58,7 @@ void fn_1_40F54(void *arg0) {
 /* fzgx:begin fn_1_40F78 */
 // Initializes the shared resource handles when the subsystem is enabled.
 void fn_1_40F78(void) {
-    u32 previous;
+    uptr previous;
     void *decoded_data;
     if ((lbl_801A6CE0 & 1) == 0) {
         lbl_1_bss_38450 = 0;

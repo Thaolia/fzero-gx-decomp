@@ -2,6 +2,7 @@
 #define DOL_GX_TABLES_H
 
 #include "types.h"
+#include "dolphin/gx/GXFifo.h"
 
 /* The Dolphin SDK render-mode descriptor (60 bytes). The enum fields of the SDK type
  * (VITVMode, VIXFBMode, GXBool) are spelled with their storage width here. */
@@ -34,12 +35,8 @@ typedef struct {
 
 extern GXTevData lbl_8012B368;
 
-/* The SDK's GXFifoObj is opaque storage. GXInit.c's static FifoObj follows gxData in .bss
- * (GXInit passes &gxData + 0x4F8 to GXSetGPFifo), so dtk had no symbol for it. */
-typedef struct {
-    u8 pad[128];
-} GXFifoObj;
-
+/* GXInit.c's static FifoObj follows gxData in .bss (GXInit passes &gxData + 0x4F8 to
+ * GXSetGPFifo), so dtk had no symbol for it. */
 extern GXFifoObj FifoObj;
 
 #endif

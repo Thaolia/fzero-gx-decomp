@@ -315,7 +315,7 @@ static void (*sPrevDisp)(void) = NULL;  /* 0x24 */
 static uptr sHeap0 = 0;                  /* 0x28 */
 static uptr sHeap1 = 0;                  /* 0x2C */
 static uptr sHeap2 = 0;                  /* 0x30 */
-static u32 sHeap3 = 0;                  /* 0x34 */
+static uptr sHeap3 = 0;                 /* 0x34 */
 static u8 sRelInfo[8];                  /* 0x38 */
 static s8 sMode;            /* 0x40 */
 static s8 sPauseReq;        /* 0x41 */

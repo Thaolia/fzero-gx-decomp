@@ -3,37 +3,7 @@
 /* Private GX types shared by the GX library translation units (SDK layout). */
 #include <types.h>
 #include "layout_check.h"
-
-typedef u8 GXBool;
-
-typedef enum _GXTexFilter {
-    GX_NEAR,
-    GX_LINEAR,
-    GX_NEAR_MIP_NEAR,
-    GX_LIN_MIP_NEAR,
-    GX_NEAR_MIP_LIN,
-    GX_LIN_MIP_LIN,
-} GXTexFilter;
-
-typedef enum _GXAnisotropy {
-    GX_ANISO_1,
-    GX_ANISO_2,
-    GX_ANISO_4,
-    GX_MAX_ANISOTROPY,
-} GXAnisotropy;
-
-typedef struct _GXTexObj {
-    u32 texture_filter;
-    u32 texture_lod;
-    u32 texture_size;
-    u32 texture_address;
-    u32 user_data;
-    u32 texture_format;
-    u32 tlut_name;
-    u16 texture_time_count;
-    u8 texture_tile_type;
-    u8 texture_flags;
-} GXTexObj;
+#include "dolphin/gx/GXTexture.h"
 
 struct fn_80036058_Arg0 {
     u8 pad_0[0xC];
@@ -857,20 +827,7 @@ typedef enum _GXBPFogRangeK {
     GX_BP_FOGRANGEK_LO_END = 19,
 } GXBPFogRangeK;
 
-typedef struct _GXFifoObj {
-    void *base;
-    void *end;
-    u32 size;
-    u32 high_wtrmark;
-    u32 low_wtrmark;
-    void *read_ptr;
-    void *write_ptr;
-    s32 rw_dst;
-    u8 fifo_wrap;
-    u8 cpu_fifo_ready;
-    u8 gp_fifo_ready;
-    u8 field_0x23[93];
-} GXFifoObj;
+#include "dolphin/gx/GXFifo.h"
 
 typedef volatile u16 vu16;
 

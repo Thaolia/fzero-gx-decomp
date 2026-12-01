@@ -229,8 +229,8 @@ extern SelRect lbl_10_bss_55B04[4];
 // lbl_10_bss_55CDC: .bss size 0x1, 2 refs from sel.c
 extern u8 lbl_10_bss_55CDC;
 
-// lbl_10_bss_5565C: .bss size 0x8, 2 refs from sel.c
-extern u32 lbl_10_bss_5565C;
+// lbl_10_bss_5565C: .bss size 0x4, 2 refs from sel.c
+extern uptr lbl_10_bss_5565C;
 
 // lbl_10_bss_5566C: .bss size 0x1, 2 refs from sel.c
 extern u8 lbl_10_bss_5566C;

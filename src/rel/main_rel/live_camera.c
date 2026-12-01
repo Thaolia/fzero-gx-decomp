@@ -3865,12 +3865,12 @@ u8 fn_1_12850(void) {
 /* fzgx:begin fn_1_12860 */
 // Initializes the live-camera state before returning the active camera result.
 u32 fn_1_12860(void *src, void *dst) {
-    u32 *state = (u32 *)lbl_1_bss_1800;
+    Obj_1_bss_1800 *state = &lbl_1_bss_1800;
 
-    state[0] = (uptr)src;
-    state[1] = (uptr)dst;
-    state[2] = 0;
-    return fn_1_1289C(state)[0];
+    state->unk_0 = src;
+    state->unk_4 = dst;
+    state->unk_8 = 0;
+    return fn_1_1289C((u32 *)state)[0];
 }
 /* fzgx:end fn_1_12860 */
 
@@ -4052,29 +4052,20 @@ u32 fn_1_12B88(char *path, u8 *out, u8 *ctx) {
 /* fzgx:begin fn_1_12F78 */
 u32 fn_1_12F78(const char *name, void *dst) {
     strcpy((char *)&lbl_1_bss_3B30, name);
-    lbl_1_bss_3B30.unk_80 = (uptr)dst;
+    lbl_1_bss_3B30.unk_80 = dst;
     lbl_1_bss_3B30.unk_84 = 0;
     return *fn_1_1304C(&lbl_1_bss_3B30, NULL);
 }
 /* fzgx:end fn_1_12F78 */
 
 /* fzgx:begin fn_1_12FD4 */
-/* lbl_1_bss_3B30 as this function writes it: a byte flag ahead of the request fields. */
-typedef struct {
-    u8 unk_0;
-    u8 pad_1[0x7F];
-    u32 unk_80;
-    u32 unk_84;
-    u8 pad_88[0x4];
-} LiveCameraRequest;
-
 u32 fn_1_12FD4(u32 arg0, u32 arg1, u32 arg2) {
     u32 *t0;
     /* Publish the cleared header before updating the request fields. */
     /* WARNING: compiler-diff device, not original code: volatile request pointer; a plain pointer changes 45 disassembly lines */
-    volatile LiveCameraRequest *obj = (LiveCameraRequest *)&lbl_1_bss_3B30;
+    volatile Obj_1_bss_3B30 *obj = &lbl_1_bss_3B30;
     obj->unk_0 = 0;
-    obj->unk_80 = arg1;
+    obj->unk_80 = (u8 *)(uptr)arg1;
     obj->unk_84 = 0;
     t0 = fn_1_1304C(&lbl_1_bss_3B30, (void *)(uptr)arg0);
     return *t0;

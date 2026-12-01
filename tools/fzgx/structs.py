@@ -347,14 +347,22 @@ def array_shapes(names: Dict[str, Dict], symbol: str, tname: str, info: Dict[str
 
 CTYPE_WIDTH = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "u64": 8, "s64": 8, "f64": 8,
                "uptr": 4, "sptr": 4,  # types.h: an integer holding an address, 4 bytes under MWCC
-               "Vec3": 12}  # Vec3: game/vec3.h, included by a header that declares one
+               "Vec3": 12,  # Vec3: game/vec3.h, included by a header that declares one
+               # SDK objects embedded in game data (MWCC sizes; their own headers give the layout elsewhere)
+               "OSThread": 0x318, "ARQRequest": 0x20}
+
+# The header a declared field type needs, included after "types.h".
+SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h", "ARQRequest": "dolphin/arq.h"}
 
 
 def _include_shared_types(out: List[str]) -> List[str]:
-    """A header whose declared field types name Vec3 includes game/vec3.h after its globals include."""
-    if any(re.search(r"^\s*Vec3 unk_", text, re.M) for text in out) and '#include "game/vec3.h"' not in out:
-        at = next(i for i, line in enumerate(out) if line.startswith('#include "types.h"'))
-        out.insert(at + 1, '#include "game/vec3.h"')
+    """A header whose declared field types name a shared type (Vec3, an SDK object) includes that
+    type's header after its types.h include."""
+    for ctype, inc in SHARED_TYPE_HEADERS.items():
+        line = f'#include "{inc}"'
+        if any(re.search(rf"^\s*{ctype} unk_", text, re.M) for text in out) and line not in out:
+            at = next(i for i, l in enumerate(out) if l.startswith('#include "types.h"'))
+            out.insert(at + 1, line)
     return out
 
 
@@ -708,7 +716,7 @@ def write_header(p, module: str, tu: Optional[str] = None, min_refs: int = 20) -
     out.write_text(text)
     chk = Path(".fzgx") / "header_selfcheck.c"
     chk.write_text(selfcheck(text, f"{p.module_src_prefix(module)}/{out.name}"))
-    cp = subprocess.run(["build/tools/wibo", "build/compilers/GC/1.3.2/mwcceppc.exe", "-nodefaults", "-proc", "gekko",
+    cp = subprocess.run(["build/tools/wibo", "build/compilers/GC/1.3.2/mwcceppc.exe", "-nodefaults", "-nosyspath", "-proc", "gekko",
                          "-i", "include", "-c", str(chk), "-o", str(chk.with_suffix(".o"))], text=True, capture_output=True)
     if cp.returncode != 0:
         if previous is None:
@@ -752,11 +760,11 @@ def refresh_symbols(p, module: str, tu: Optional[str], symbols) -> str:
     missing = set(symbols) - done
     if missing:
         return f"not declared in {out}: {sorted(missing)}"
-    text = "\n\n".join(parts)
+    text = "\n".join(_include_shared_types("\n\n".join(parts).split("\n")))
     out.write_text(text)
     chk = Path(".fzgx") / "header_selfcheck.c"
     chk.write_text(selfcheck(text, f"{p.module_src_prefix(module)}/{out.name}"))
-    cp = subprocess.run(["build/tools/wibo", "build/compilers/GC/1.3.2/mwcceppc.exe", "-nodefaults", "-proc", "gekko",
+    cp = subprocess.run(["build/tools/wibo", "build/compilers/GC/1.3.2/mwcceppc.exe", "-nodefaults", "-nosyspath", "-proc", "gekko",
                          "-i", "include", "-c", str(chk), "-o", str(chk.with_suffix(".o"))], text=True, capture_output=True)
     if cp.returncode != 0:
         out.write_text(old)

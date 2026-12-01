@@ -13,6 +13,7 @@
 #include "font.h"
 #include "dolphin/ar.h"
 #include "dolphin/arq.h"
+#include "dol/avfile.h"
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
 #include "mathutil_mtxA_translate_col.h"
@@ -199,12 +200,6 @@ typedef struct {
     u8 tail[0x24];
 } fn_1_4AC20_FontData;
 
-/* fn_1_4B83C */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-} MsgData;
-
 /* fn_1_4C16C */
 typedef struct FontViewer {
     s8 font;
@@ -300,9 +295,9 @@ extern s32 fn_1_A6F1C(void);
 extern void fn_1_A8DD4(const char *, ...);
 extern void fn_1_A8E78(const char *);
 extern void fn_1_A8EB0(int, int);
-extern s32 fn_80006B70(void *, void *);
-extern u32 fn_80006D1C(MsgData *, void *, u32, u32);
-extern u32 fn_80006DE8(MsgData *);
+extern s32 fn_80006B70(void *, AvFile *);
+extern u32 fn_80006D1C(AvFile *, void *, u32, u32);
+extern u32 fn_80006DE8(AvFile *);
 extern void *fn_80008BA8(void *, const void *, u32);
 extern void fn_80008BEC(void *dst, int value, u32 size);
 extern void fn_8003462C(u32, u32, u32);
@@ -2483,7 +2478,7 @@ void fn_1_4B8DC(void)
 {
     u32 size;
     char *src = "./font/fnt_asc_24x24.bin";
-    MsgData msg;
+    AvFile msg;
     void *arenaHi;
     void *p;
     u32 q;

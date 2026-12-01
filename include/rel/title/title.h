@@ -40,7 +40,7 @@ typedef struct {
 extern Obj_8_bss_242 lbl_8_bss_242;
 
 // lbl_8_bss_234: .bss size 0x4, 2 refs from title.c
-extern u32 lbl_8_bss_234;
+extern uptr lbl_8_bss_234;
 
 // lbl_8_bss_2: .bss size 0x1, 2 refs from title.c
 extern u8 lbl_8_bss_2;

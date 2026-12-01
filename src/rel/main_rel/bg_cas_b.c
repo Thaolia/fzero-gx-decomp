@@ -34,7 +34,7 @@ typedef struct SplineMain {
     f32 unk_168;
 } SplineMain;
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void GXInitTexObjLOD(void *texObj, int minFilter, int magFilter, f32 minLod, f32 maxLod, f32 lodBias, int biasClamp, int edgeLod, int maxAniso);
+#include "dolphin/gx/GXTexture.h"
 extern void lbl_8006D758(void);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
@@ -118,8 +118,7 @@ typedef struct {
 } CasEntry;
 
 extern void fn_80008BEC(void *dst, int value, u32 size);
-extern void GXInitTexObjLOD(void *texObj, int minFilter, int magFilter, f32 minLod,
-                            f32 maxLod, f32 lodBias, int biasClamp, int edgeLod, int maxAniso);
+#include "dolphin/gx/GXTexture.h"
 extern void lbl_8006D758(void);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);

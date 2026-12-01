@@ -1057,10 +1057,7 @@ u32 fn_1_D2FB0(void) {
 /* fzgx:end fn_1_D2FB0 */
 
 /* fzgx:begin fn_1_D2FC0 */
-typedef struct LocalData {
-    u8 unk_0[0x34];
-    u32 size;
-} LocalData;
+#include <dolphin/dvd.h>
 
 typedef struct Output {
     void* data;
@@ -1074,9 +1071,9 @@ typedef struct Allocated {
     void (*init)(void);
 } Allocated;
 
-extern int DVDOpen(void*, LocalData*);
-extern int fn_80006354(LocalData*, void*, u32, u32);
-extern void DVDClose(LocalData*);
+extern int DVDOpen(void*, DVDFileInfo*);
+extern int fn_80006354(DVDFileInfo*, void*, u32, u32);
+extern void DVDClose(DVDFileInfo*);
 void fn_1_D3020(void* unused, Output* output);
 
 void fn_1_D2FC0(void) {
@@ -1093,7 +1090,7 @@ void fn_1_D2FC0(void) {
 
 /* fzgx:begin fn_1_D3020 */
 void fn_1_D3020(void* unused, Output* output) {
-    LocalData local;
+    DVDFileInfo local;
     Allocated* object;
     s32 size;
 
@@ -1105,7 +1102,7 @@ void fn_1_D3020(void* unused, Output* output) {
     if (DVDOpen(unused, &local) == 0) {
         return;
     }
-    size = (local.size + 0x1f) & ~0x1f;
+    size = (local.length + 0x1f) & ~0x1f;
     if (lbl_801A6CFC < 0x82000000) {
         object = fn_1_48E8(size, 0x20);
         output->data = object;

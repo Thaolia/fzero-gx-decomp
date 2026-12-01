@@ -104,7 +104,7 @@ s32 fn_1_A6480(void);
 void fn_1_A6870(u32 *mode);
 
 u32 lbl_1_bss_6F5F0;
-u32 lbl_1_bss_6F5F4;
+uptr lbl_1_bss_6F5F4;
 s32 lbl_1_bss_6F600;
 static ProgScan lbl_1_bss_6F5F8;
 ProgScan *lbl_1_data_341B8 = &lbl_1_bss_6F5F8;
@@ -310,7 +310,7 @@ s32 fn_1_A6480(void) {
 
 /* fzgx:begin fn_1_A66FC */
 // Records the reset state and performs the appropriate relocation startup or recovery.
-s32 fn_1_A66FC(s32 value) {
+s32 fn_1_A66FC(uptr value) {
     s32 result;
 
     lbl_1_bss_6F5F4 = value;

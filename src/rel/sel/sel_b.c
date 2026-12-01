@@ -184,7 +184,7 @@ extern s16 lbl_10_data_45A;
 // lbl_10_bss_55CDC: .bss size 0x1, 2 refs from sel.c
 
 // lbl_10_bss_5565C: .bss size 0x8, 2 refs from sel.c
-extern u32 lbl_10_bss_5565C;
+extern uptr lbl_10_bss_5565C;
 
 // lbl_10_bss_5566C: .bss size 0x1, 2 refs from sel.c
 extern u8 lbl_10_bss_5566C;

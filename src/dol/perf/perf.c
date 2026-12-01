@@ -1,5 +1,7 @@
 #include "types.h"
 #include "dolphin/hw_regs.h"
+#include "dolphin/gx/GXMisc.h"
+#include "dolphin/os/OSAlarm.h"
 
 typedef struct PerfColor {
     u8 r, g, b, a;
@@ -76,7 +78,7 @@ extern volatile u32 lbl_801A6588;
 extern volatile u8 lbl_801A6C30;
 extern PerfAllocFn lbl_801A6C34;
 extern u32 lbl_801A6C38;
-extern void (*lbl_801A6C3C)(u32);
+extern GXDrawSyncCallback lbl_801A6C3C;
 /* Shared with token/timer handlers; counter rereads are observable. */
 extern volatile u32 lbl_801A6C40;
 extern u32 lbl_801A6C44;
@@ -88,7 +90,7 @@ extern u32 lbl_801A6C58[2];
 extern const PerfColor lbl_801A71B8;
 extern char lbl_8012B5F8[];
 extern char lbl_8012B624[];
-extern u8 lbl_80178BF0[40];
+extern OSAlarm lbl_80178BF0;
 
 extern void GXReadXfRasMetric(u32 *, u32 *, u32 *, u32 *);
 extern void GXClearGPMetric(void);
@@ -102,20 +104,18 @@ extern u32 PPCMfpmc1(void);
 extern u32 PPCMfpmc3(void);
 extern u32 PPCMfpmc4(void);
 extern void OSRegisterVersion(const char *);
-extern void fn_80034378(void (*func)(u32));
 extern s32 fn_8003401C(u32);
 extern void fn_80039B38(void);
 extern u32 OSDisableInterrupts(void);
 extern void OSRestoreInterrupts(u32 level);
 extern void OSReport(const char *, ...);
 extern void *memcpy(void *, const void *, u32);
-extern u64 OSGetTime(void);
-extern void OSSetPeriodicAlarm(void *, u64, u32, u32, void (*)(void));
-extern void OSCancelAlarm(void *);
+extern void OSSetPeriodicAlarm(OSAlarm *alarm, OSTime start, OSTime period, OSAlarmHandler handler);
+extern void OSCancelAlarm(OSAlarm *alarm);
 extern void fn_8003E9EC(uptr arg0);
 
 void fn_8003D588(void *arg0, u32 arg1);
-void fn_8003D698(u32 arg0);
+void fn_8003D698(u16 arg0);
 void fn_8003E13C(void);
 void fn_8003E284(void);
 
@@ -203,28 +203,28 @@ void fn_8003D588(void *arg0, u32 arg1) {
 }
 #pragma opt_propagation reset
 
-void fn_8003D690(void (*arg0)(u32)) {
+void fn_8003D690(GXDrawSyncCallback arg0) {
     lbl_801A6C3C = arg0;
 }
 
-void fn_8003D698(u32 arg0) {
+void fn_8003D698(u16 arg0) {
     s32 idx;
     s32 cur;
 
-    if (((arg0 & 0xFFFF) < 0xe000) ||
-        (((s32)((arg0 & 0xFFFF) >> 8) & 0xf) != lbl_801A6C30) || (s32)lbl_801A6C40 == 0) {
+    if (((u32)arg0 < 0xe000) ||
+        (((s32)((u32)arg0 >> 8) & 0xf) != lbl_801A6C30) || (s32)lbl_801A6C40 == 0) {
         if (lbl_801A6C3C != 0) {
             lbl_801A6C3C(arg0);
         }
         return;
     }
-    if ((arg0 & 0xFFFF) >= 0xf000) {
+    if ((u32)arg0 >= 0xf000) {
         if (lbl_801A6588 == 0xffff) {
             fn_8003E284();
             fn_8003E13C();
             return;
         }
-        idx = (u8)(arg0 & 0xFFFF);
+        idx = (u8)(u32)arg0;
         if ((u8)lbl_801A6588 != idx) {
             idx = (u8)lbl_801A6588;
         }
@@ -247,7 +247,7 @@ void fn_8003D698(u32 arg0) {
         } else {
             fn_8003E284();
         }
-        cur = (u8)(arg0 & 0xFFFF);
+        cur = (u8)(u32)arg0;
         lbl_801A6C4C[lbl_801A6C44].entries[cur].unk20 = PPCMfpmc3();
         lbl_801A6C4C[lbl_801A6C44].entries[cur].unk30 = PPCMfpmc1();
         lbl_801A6C4C[lbl_801A6C44].entries[cur].unk0C =
@@ -558,7 +558,7 @@ void fn_8003E8CC(f32 arg0) {
 
     v0 = OS_BUS_CLOCK;
     period = (arg0 * ((v0 >> 2) / 1000));
-    OSSetPeriodicAlarm(lbl_80178BF0, OSGetTime(), 0, period, fn_8003E344);
+    OSSetPeriodicAlarm(&lbl_80178BF0, OSGetTime(), period, (OSAlarmHandler)fn_8003E344);
 }
 
 void fn_8003E958(void) {
@@ -569,6 +569,6 @@ void fn_8003E958(void) {
         lbl_801A6C4C[lbl_801A6C44].entries[lbl_801A6584].unk10 = PPCMfpmc4();
         fn_8003D588(&lbl_801A6C4C[lbl_801A6C44].entries[lbl_801A6584], 1);
     }
-    OSCancelAlarm(lbl_80178BF0);
+    OSCancelAlarm(&lbl_80178BF0);
     OSRestoreInterrupts(level);
 }

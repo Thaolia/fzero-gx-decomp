@@ -5,6 +5,7 @@
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
 #include "psvec.h"
+#include "mmu_addr.h"
 #include "mathutil_mtxA_translate_col.h"
 #include "fpscr_floorf.h"
 #include "rel/main_rel/camera.h"
@@ -5932,17 +5933,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (uptr)(36));
         }
         if (v0->f3c != 0) {
-            a = fn_1_9E170(v0->f18, (const void *)(uptr)v0->f3c, (s32 *)(slot), t);
+            a = fn_1_9E170(v0->f18, (const void *)FZGX_MMU_ADDR(v0->f3c), (s32 *)(slot), t);
         } else {
             a = arg0->sxv;
         }
         if (v0->f40 != 0) {
-            b = fn_1_9E170(v0->f1c, (const void *)(uptr)v0->f40, (s32 *)(slot + 4), t);
+            b = fn_1_9E170(v0->f1c, (const void *)FZGX_MMU_ADDR(v0->f40), (s32 *)(slot + 4), t);
         } else {
             b = arg0->syv;
         }
         if (v0->f44 != 0) {
-            c = fn_1_9E170(v0->f20, (const void *)(uptr)v0->f44, (s32 *)(slot + 8), t);
+            c = fn_1_9E170(v0->f20, (const void *)FZGX_MMU_ADDR(v0->f44), (s32 *)(slot + 8), t);
         } else {
             c = arg0->szv;
         }
@@ -5950,17 +5951,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             lbl_8006E0B4(arg1[0] * a, arg1[1] * b, arg1[2] * c);
         }
         if (v0->f30 != 0) {
-            a = fn_1_9E170(v0->f0c, (const void *)(uptr)v0->f30, (s32 *)(slot + 12), t);
+            a = fn_1_9E170(v0->f0c, (const void *)FZGX_MMU_ADDR(v0->f30), (s32 *)(slot + 12), t);
         } else {
             a = arg0->rxv;
         }
         if (v0->f34 != 0) {
-            b = fn_1_9E170(v0->f10, (const void *)(uptr)v0->f34, (s32 *)(slot + 16), t);
+            b = fn_1_9E170(v0->f10, (const void *)FZGX_MMU_ADDR(v0->f34), (s32 *)(slot + 16), t);
         } else {
             b = arg0->ryv;
         }
         if (v0->f38 != 0) {
-            c = fn_1_9E170(v0->f14, (const void *)(uptr)v0->f38, (s32 *)(slot + 20), t);
+            c = fn_1_9E170(v0->f14, (const void *)FZGX_MMU_ADDR(v0->f38), (s32 *)(slot + 20), t);
         } else {
             c = arg0->rzv;
         }
@@ -5980,36 +5981,36 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             }
         }
         if (v0->f24 != 0) {
-            r = fn_1_9E170(v0->f00, (const void *)(uptr)v0->f24, (s32 *)(slot + 24), t);
+            r = fn_1_9E170(v0->f00, (const void *)FZGX_MMU_ADDR(v0->f24), (s32 *)(slot + 24), t);
         } else {
             r = arg0->fx;
         }
         arg1[0] = arg1[0] * r;
         if (v0->f28 != 0) {
-            r = fn_1_9E170(v0->f04, (const void *)(uptr)v0->f28, (s32 *)(slot + 28), t);
+            r = fn_1_9E170(v0->f04, (const void *)FZGX_MMU_ADDR(v0->f28), (s32 *)(slot + 28), t);
         } else {
             r = arg0->fy;
         }
         arg1[1] = arg1[1] * r;
         if (v0->f2c != 0) {
-            r = fn_1_9E170(v0->f08, (const void *)(uptr)v0->f2c, (s32 *)(slot + 32), t);
+            r = fn_1_9E170(v0->f08, (const void *)FZGX_MMU_ADDR(v0->f2c), (s32 *)(slot + 32), t);
         } else {
             r = arg0->fz;
         }
         arg1[2] = arg1[2] * r;
     } else {
         if (v0->f3c != 0) {
-            a = fn_1_9E14C(v0->f18, (void *)v0->f3c, t);
+            a = fn_1_9E14C(v0->f18, (void *)FZGX_MMU_ADDR(v0->f3c), t);
         } else {
             a = arg0->sxv;
         }
         if (v0->f40 != 0) {
-            b = fn_1_9E14C(v0->f1c, (void *)v0->f40, t);
+            b = fn_1_9E14C(v0->f1c, (void *)FZGX_MMU_ADDR(v0->f40), t);
         } else {
             b = arg0->syv;
         }
         if (v0->f44 != 0) {
-            c = fn_1_9E14C(v0->f20, (void *)v0->f44, t);
+            c = fn_1_9E14C(v0->f20, (void *)FZGX_MMU_ADDR(v0->f44), t);
         } else {
             c = arg0->szv;
         }
@@ -6017,17 +6018,17 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             lbl_8006E0B4(arg1[0] * a, arg1[1] * b, arg1[2] * c);
         }
         if (v0->f30 != 0) {
-            b = fn_1_9E14C(v0->f0c, (void *)v0->f30, t);
+            b = fn_1_9E14C(v0->f0c, (void *)FZGX_MMU_ADDR(v0->f30), t);
         } else {
             b = arg0->rxv;
         }
         if (v0->f34 != 0) {
-            a = fn_1_9E14C(v0->f10, (void *)v0->f34, t);
+            a = fn_1_9E14C(v0->f10, (void *)FZGX_MMU_ADDR(v0->f34), t);
         } else {
             a = arg0->ryv;
         }
         if (v0->f38 != 0) {
-            c = fn_1_9E14C(v0->f14, (void *)v0->f38, t);
+            c = fn_1_9E14C(v0->f14, (void *)FZGX_MMU_ADDR(v0->f38), t);
         } else {
             c = arg0->rzv;
         }
@@ -6047,19 +6048,19 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
             }
         }
         if (v0->f24 != 0) {
-            r = fn_1_9E14C(v0->f00, (void *)v0->f24, t);
+            r = fn_1_9E14C(v0->f00, (void *)FZGX_MMU_ADDR(v0->f24), t);
         } else {
             r = arg0->fx;
         }
         arg1[0] = arg1[0] * r;
         if (v0->f28 != 0) {
-            r = fn_1_9E14C(v0->f04, (void *)v0->f28, t);
+            r = fn_1_9E14C(v0->f04, (void *)FZGX_MMU_ADDR(v0->f28), t);
         } else {
             r = arg0->fy;
         }
         arg1[1] = arg1[1] * r;
         if (v0->f2c != 0) {
-            r = fn_1_9E14C(v0->f08, (void *)v0->f2c, t);
+            r = fn_1_9E14C(v0->f08, (void *)FZGX_MMU_ADDR(v0->f2c), t);
         } else {
             r = arg0->fz;
         }
@@ -6132,9 +6133,9 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
     }
     if ((a->f00 & 0x400000) != 0) {
         cf = a->cfg;
-        scx = (cf->f3c != 0) ? fn_1_9E14C(cf->f18, (void *)cf->f3c, d) : a->f2c;
+        scx = (cf->f3c != 0) ? fn_1_9E14C(cf->f18, (void *)FZGX_MMU_ADDR(cf->f3c), d) : a->f2c;
         scx = 2.0f * scx;
-        s2 = (cf->f28 != 0) ? fn_1_9E14C(cf->f04, (void *)cf->f28, d) : a->f18;
+        s2 = (cf->f28 != 0) ? fn_1_9E14C(cf->f04, (void *)FZGX_MMU_ADDR(cf->f28), d) : a->f18;
 {
     f32 bx;
         bx = b->x;
@@ -6158,7 +6159,7 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
         if ((a->f00 & 0x800000) != 0 && a->f0c == 1) {
             fn_1_18784_Cfg *c2 = ((Src *)a->f10)->cfg;
             p->d0 = b->x;
-            p->d1 = (c2->f28 != 0) ? fn_1_9E14C(c2->f04, (void *)c2->f28, d) : ((Src *)a->f10)->f18;
+            p->d1 = (c2->f28 != 0) ? fn_1_9E14C(c2->f04, (void *)FZGX_MMU_ADDR(c2->f28), d) : ((Src *)a->f10)->f18;
         } else if ((a->f00 & 0x200000) == 0) {
             p->d0 = (a->f00 & 0x400000) ? px : b->x;
             p->d1 = 1.0f;
@@ -8239,7 +8240,7 @@ static inline f32 fn_1_1DCD8_dist2(Vec3 *a, Vec3 *b)
 static inline f32 fn_1_1DCD8_seg_fraction(Segment_1DCD8 *seg, f32 t)
 {
     SegSrc *src = seg->unk_10;
-    return src->unk_4->unk_28 != 0 ? fn_1_9E14C(src->unk_4->unk_4, (void *)src->unk_4->unk_28, t) : src->unk_18;
+    return src->unk_4->unk_28 != 0 ? fn_1_9E14C(src->unk_4->unk_4, (void *)FZGX_MMU_ADDR(src->unk_4->unk_28), t) : src->unk_18;
 }
 
 static inline int fn_1_1DCD8_allowed(CollCtx *ctx, Segment_1DCD8 *seg, s32 id, int side)

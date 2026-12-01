@@ -3,11 +3,11 @@
 #include "rel/title/title.h"
 
 extern u8 lbl_8_bss_230;
-extern u32 lbl_8_bss_234;
+extern uptr lbl_8_bss_234;
 
 
 
-__declspec(section ".data") u32 lbl_8_bss_234 __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_8_bss_234 __attribute__((aligned(4)));
 
 
 

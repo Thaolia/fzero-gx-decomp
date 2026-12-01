@@ -327,7 +327,7 @@ extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 typedef struct lbl_1_bss_7EFD8_t {
     u8 pad_0[0x40];
-    u32 fzgx_u32_48;
+    uptr unk_40;
 } lbl_1_bss_7EFD8_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -340,9 +340,9 @@ void fn_1_F2DDC(void) {
     
 
     if ((fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 & 1) != 0) {
-        fn_1_46B4(lbl_801A6410, (void *)(*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48,
+        fn_1_46B4(lbl_801A6410, (void *)(*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).unk_40,
                    (const char *)lbl_1_data_3E8C8, 0x19d);
-        (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).fzgx_u32_48 = 0;
+        (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).unk_40 = 0;
         fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
         fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 = 0;
     }

@@ -45,7 +45,7 @@ extern void fn_1_A1360(void);
 extern u32 fn_1_48140(u32);
 extern void fn_1_A1364(void);
 extern const f32 lbl_8_rodata_8;
-extern s32 fn_1_A66FC(s32);
+extern s32 fn_1_A66FC(uptr);
 extern s32 lbl_1_bss_7180C;
 extern u32 fn_1_426C(u32);
 extern void fn_8_69D8(void);
@@ -150,8 +150,8 @@ extern void fn_8_954(void);
 
 struct _prolog_lbl_8_bss_0 {
     u8 pad_0[0x234];
-    u32 unk_234;
-    u32 unk_238;
+    uptr unk_234;
+    uptr unk_238;
     u8 unk_23C;
     u8 unk_23D;
 };
@@ -172,8 +172,8 @@ struct _prolog_lbl_1_bss_8B3A0 {
 
 void _prolog(void) {
     struct _prolog_lbl_8_bss_0 *p_lbl_8_bss_0;
-    s32 t0;
-    s32 t1;
+    uptr t0;
+    uptr t1;
     p_lbl_8_bss_0 = (struct _prolog_lbl_8_bss_0 *)&(*(struct _prolog_lbl_8_bss_0 *)&lbl_8_bss_0);
     t0 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, (const char *)&lbl_8_data_434, 0x2f1);
     p_lbl_8_bss_0->unk_234 = t0;
@@ -283,10 +283,10 @@ void fn_8_954(void) {
 
 /* fzgx:begin fn_8_AA8 */
 struct fn_8_AA8_lbl_8_bss_234 {
-    u32 unk_0;
+    uptr unk_0;
 };
 struct fn_8_AA8_lbl_8_bss_238 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 void fn_8_AA8(void) {
@@ -8568,7 +8568,7 @@ struct fn_8_1FB0_lbl_8_bss_224 {
 extern struct fn_8_1FB0_lbl_8_bss_224 lbl_8_bss_224;
 
 struct fn_8_1FB0_lbl_8_bss_238 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 f32 fn_8_1FB0(f32 arg0) {

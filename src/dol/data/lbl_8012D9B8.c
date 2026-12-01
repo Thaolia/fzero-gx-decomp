@@ -4316,14 +4316,14 @@ __declspec(section ".data") u8 lbl_801319E0[] __attribute__((aligned(8))) = {
 #pragma explicit_zero_data reset
 
 
-extern u32 fn_800555C4(u32);
-extern void fn_80055624(u32, u32);
-extern u32 fn_80055708(u32);
-extern s32 fn_80055768(uptr);
+extern long fn_800555C4(void *);
+extern void fn_80055624(void *, long);
+extern long fn_80055708(void *);
+extern s32 fn_80055768(void *);
 extern void fn_800557CC(void *);
 extern int fn_8005596C(void *, int, void *);
-extern u32 fn_80055D94(u32);
-extern u32 fn_80055DF4(void *, s32, s32);
+extern long fn_80055D94(void *);
+extern long fn_80055DF4(void *, long, long);
 extern void fn_80055EC0(void *);
 extern void * fn_80056084(void *, void *, int);
 extern u32 fn_80056294(void *, u32, u32);

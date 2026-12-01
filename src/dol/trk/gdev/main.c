@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dol/trk_comm.h"
 
 typedef struct CircleBuffer {
     u32 read_ptr;
@@ -85,7 +86,7 @@ u32 gdev_cc_write(void *buffer, s32 size) {
     return 0;
 }
 
-s32 gdev_cc_read(u32 arg0, s32 arg1) {
+s32 gdev_cc_read(uptr arg0, s32 arg1) {
     u8 buffer[0x500];
     struct { CircleBuffer *value; } table;
     u32 result = 0;
@@ -136,9 +137,9 @@ int gdev_cc_shutdown(void) {
     return 0;
 }
 
-s32 gdev_cc_initialize(u32 arg0, u32 arg1) {
+s32 gdev_cc_initialize(u8 **arg0, DBCommCallback arg1) {
     MWTRACE(1, "CALLING EXI2_Init\n");
-    fn_8008F838((u8 **)arg0, (void *)arg1);
+    fn_8008F838(arg0, (void *)arg1);
     MWTRACE(1, "DONE CALLING EXI2_Init\n");
     fn_8008E324(&lbl_801A6378, (uptr)lbl_801A5E78, 1280);
     return 0;

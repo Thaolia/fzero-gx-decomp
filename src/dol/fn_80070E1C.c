@@ -1,12 +1,13 @@
 #include "types.h"
+#include "dolphin/dvd.h"
 
-typedef u32 (*fn_80070E1C_Fn0)(char *, void *);
-typedef s32 (*fn_80070E1C_Fn1)(char *, u32);
-typedef u32 (*fn_80070E1C_Fn2)(u32);
+typedef DVDFileInfo *(*fn_80070E1C_Fn0)(char *, void *);
+typedef s32 (*fn_80070E1C_Fn1)(char *, DVDFileInfo *);
+typedef u32 (*fn_80070E1C_Fn2)(DVDFileInfo *);
 typedef void *(*fn_80070E1C_Fn3)(u32);
-typedef u32 (*fn_80070E1C_Fn4)(u32, void *, u32, u32);
-typedef u32 (*fn_80070E1C_Fn5)(u32);
-typedef u32 (*fn_80070E1C_Fn6)(u32);
+typedef u32 (*fn_80070E1C_Fn4)(DVDFileInfo *, void *, u32, u32);
+typedef u32 (*fn_80070E1C_Fn5)(DVDFileInfo *);
+typedef u32 (*fn_80070E1C_Fn6)(DVDFileInfo *);
 
 extern u32 fn_80078F0C(void *, void *, u32, u32);
 extern uptr lbl_801A6D0C;
@@ -22,7 +23,7 @@ extern void fn_8007174C(char *, char *);
 void *fn_80070E1C(char *arg0, void *arg1, u32 arg2, u32 arg3) {
     void *alloc;
     u32 size;
-    u32 t0;
+    DVDFileInfo *t0;
 
     
     t0 = ((fn_80070E1C_Fn0)lbl_801A6D24)(arg0, arg1);

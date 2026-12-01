@@ -91,7 +91,7 @@ struct FzgxCopy_88 { u32 words[22]; };
 extern void *lbl_801A6D00;
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
+#include "dolphin/gx/GXTexture.h"
 extern void OSReport(const char *format, ...);
 extern f32 fn_1_4B1D4(s32 mode, u8 *text);
 extern int fn_8008077C(char *buf, const char *format, __va_list args);

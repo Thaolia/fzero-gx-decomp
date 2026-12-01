@@ -42,15 +42,6 @@ typedef struct AvSysState {
     u8 unk_1af;
 } AvSysState;
 
-struct fn_80070D60_Arg0 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-};
-
 typedef enum AvSysPixelFmt {
     AVSYS_GX_PF_RGB8_Z24,
     AVSYS_GX_PF_RGBA6_Z24,

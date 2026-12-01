@@ -3,6 +3,7 @@
 #include <dolphin/os/OSReset.h>
 #include <dolphin/os/OSTime.h>
 #include "dolphin/gx_platform.h"
+#include <dolphin/gx/GXMisc.h>
 
 /* WARNING: compiler-diff device, not original code: peephole off for the whole file (the other GX files build with the -O4,p default); removing every peephole pragma differs over 2821 dump lines */
 #pragma peephole off
@@ -81,10 +82,8 @@ extern OSTime OSGetTime(void);
 
 
 extern u32 PPCSync(void);
-extern u32 fn_800321D8(u32);
-extern u32 fn_80033EB0(void);
-extern u32 fn_80034378(u32);
-extern u32 fn_80034444(u32);
+extern GXBreakPtCallback fn_800321D8(GXBreakPtCallback callback);
+extern void fn_80033EB0(void);
 
 /* WARNING: compiler-diff device, not original code: opt_propagation off around fn_8003086C: without it 16 diff lines */
 #pragma opt_propagation off
@@ -136,9 +135,9 @@ s32 fn_8003086C(s32 arg0) {
             return 0;
         }
     } else {
-        fn_800321D8(0);
-        fn_80034378(0);
-        fn_80034444(0);
+        fn_800321D8(NULL);
+        fn_80034378(NULL);
+        fn_80034444(NULL);
         GX_FIFO_LITERAL_U32(0);
         GX_FIFO_LITERAL_U32(0);
         GX_FIFO_LITERAL_U32(0);

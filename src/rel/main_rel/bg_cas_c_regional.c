@@ -163,7 +163,7 @@ extern const f32 lbl_1_rodata_76A8;
 extern void fn_1_FC60C(void);
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
-extern void GXInitTexObjLOD(void *, f32, f32, f32, u32, u32, u32, u32, u32);
+#include "dolphin/gx/GXTexture.h"
 
 #pragma opt_common_subs off
 void fn_1_FC51C(void) {
@@ -184,11 +184,11 @@ void fn_1_FC51C(void) {
     DCFlushRange(lbl_1_bss_851E0, 0x20);
 
     GXInitTexObj((*(u8 (*)[32])&lbl_1_bss_85204), lbl_1_bss_851E0, 8, 4, 1, 0, 0, 0);
-    GXInitTexObjLOD((*(u8 (*)[32])&lbl_1_bss_85204),
+    GXInitTexObjLOD((GXTexObj *)lbl_1_bss_85204, GX_LINEAR, GX_LINEAR,
                 *(const f32 *)&lbl_1_rodata_760C,
                 *(const f32 *)&lbl_1_rodata_760C,
                 *(const f32 *)&lbl_1_rodata_760C,
-                1, 1, 0, 0, 0);
+                0, 0, GX_ANISO_1);
 }
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_FC51C */
@@ -248,7 +248,7 @@ extern u8 lbl_1_bss_850E0[256];
 
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
+#include "dolphin/gx/GXTexture.h"
 extern void DCFlushRange(void *, u32);
 
 void fn_1_FC60C(void) {
@@ -271,7 +271,7 @@ void fn_1_FC60C(void) {
     }
 
     GXInitTexObj(tex, buf, 0x10, 0x10, 1, 0, 1, 0);
-    GXInitTexObjLOD(tex, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    GXInitTexObjLOD((GXTexObj *)tex, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
     DCFlushRange(buf, size);
 }
 /* fzgx:end fn_1_FC60C */
@@ -907,7 +907,7 @@ extern void fn_1_FC4E0(void *arg0, int arg1);
 extern void fn_1_FC51C(void);
 extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
 extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
-extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
+#include "dolphin/gx/GXTexture.h"
 extern void GXLoadTexMtxImm(void *, u32, u32);
 extern u32 fn_800371F8(u32, void *);
 extern u32 lbl_8006DCA4(void);
@@ -1143,7 +1143,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
             lbl_8006DB74(FD844_SLOT(ctx, i)->mtx);
             texobj = FD844_SLOT(ctx, i)->texobj;
             GXInitTexObj(texobj, FD844_SLOT(ctx, i)->tex->image, 0x40, 0x40, 5, 0, 0, 0);
-            GXInitTexObjLOD(texobj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            GXInitTexObjLOD((GXTexObj *)texobj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
         }
     }
 

@@ -99,13 +99,17 @@ typedef struct {
 extern Obj_1_bss_525C lbl_1_bss_525C;
 
 // lbl_1_bss_3B30: .bss size 0x8C, 2 refs from live_camera.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_3B30
+#define FZGX_TYPEDEF_Obj_1_bss_3B30
 typedef struct {
-    u32 unk_0;  // 1 loads, 0 stores
-    u8 pad_4[0x7C];
-    u32 unk_80;  // 0 loads, 1 stores
-    u32 unk_84;  // 0 loads, 1 stores
-    u8 pad_88[0x4];
+    u8 unk_0;  // 1 loads, 1 stores
+    u8 pad_1[0x7F];
+    u8 *unk_80;  // 0 loads, 1 stores
+    void (*unk_84)(u32);  // 0 loads, 1 stores
+    u8 unk_88;  // 0 loads, 0 stores
+    u8 pad_89[0x3];
 } Obj_1_bss_3B30;
+#endif
 extern Obj_1_bss_3B30 lbl_1_bss_3B30;
 
 // lbl_1_bss_3B28: .bss size 0x4, 2 refs from live_camera.c
@@ -137,8 +141,17 @@ extern Obj_1_bss_6EAD0 lbl_1_bss_6EAD0;
 // lbl_1_bss_115C: .bss size 0x1, 2 refs from live_camera.c
 extern u8 lbl_1_bss_115C;
 
-// lbl_1_bss_1800: .bss size 0x10, 2 refs from live_camera.c
-extern u8 lbl_1_bss_1800[0x10];
+// lbl_1_bss_1800: .bss size 0x10, 1 refs from live_camera.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_1800
+#define FZGX_TYPEDEF_Obj_1_bss_1800
+typedef struct {
+    u8 *unk_0;  // 0 loads, 1 stores
+    u8 *unk_4;  // 0 loads, 0 stores
+    void (*unk_8)(u32);  // 0 loads, 0 stores
+    u8 pad_C[0x4];
+} Obj_1_bss_1800;
+#endif
+extern Obj_1_bss_1800 lbl_1_bss_1800;
 
 // lbl_1_data_4440: .data size 0x44, 2 refs from live_camera.c (own data block)
 #include "rel/main_rel/data/lbl_1_data_4440.h"

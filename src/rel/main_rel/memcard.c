@@ -27,6 +27,7 @@
 #include "rel/main_rel/prog.h"
 #include "rel/main_rel/car.h"
 #include "dolphin/types.h"
+#include "dolphin/dvd.h"
 #include "font_color.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/card.h"
@@ -68,12 +69,10 @@ typedef struct Fn1969E8Owner Fn1969E8Owner;
 typedef struct Fn196BC0Object Fn196BC0Object;
 typedef struct Fn196A68Object Fn196A68Object;
 typedef struct MemcardState_ACD04 MemcardState_ACD04;
-typedef struct Sig_DVDOpen_DVDFileInfo Sig_DVDOpen_DVDFileInfo;
 typedef struct CardTask CardTask;
 typedef struct CardMgr CardMgr;
 typedef struct GhostFileNode GhostFileNode;
 
-typedef void (*Sig_DVDOpen_DVDCallback)(s32 result, Sig_DVDOpen_DVDFileInfo *fileInfo);
 typedef u32 (*fn_1_B4AC0_Fn0)(u32);
 typedef u32 (*fn_1_B4AC0_Fn1)(u32);
 typedef u32 (*fn_1_B4AC0_Fn2)(u32);
@@ -1593,22 +1592,6 @@ typedef struct Fn1AD1E4Object {
 } Fn1AD1E4Object;
 
 /* fn_1_AD264 */
-struct Sig_DVDOpen_DVDFileInfo {
-    DVDCommandBlock cb;
-    u32 startAddr;
-    u32 length;
-    Sig_DVDOpen_DVDCallback callback;
-};
-
-/* fn_1_AD264 */
-typedef struct Sig_fn_800174D0_Fn800174D0Object {
-    u8 pad30[0x30];
-    u32 field30;
-    u32 field34;
-    void *field38;
-} Sig_fn_800174D0_Fn800174D0Object;
-
-/* fn_1_AD264 */
 typedef struct CardSlotInfo {
     u16 unk_0;
     u16 unk_2;
@@ -1824,10 +1807,6 @@ typedef struct MemcardDvdState {
 } MemcardDvdState;
 
 /* fn_1_AECCC */
-typedef struct MemcardDvdFileInfo {
-    u8 pad_0[0x3C];
-} MemcardDvdFileInfo;
-
 /* fn_1_AECCC */
 typedef struct MemcardPathBuf {
     u32 w[0x13];
@@ -2905,8 +2884,8 @@ extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern f32 C_MTXOrtho(Sig_fn_80015EE8_Fn80015EE8Out *, f32, f32, f32, f32, f32, f32);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
-extern s32 DVDClose(void *);
-extern BOOL DVDOpen(const char *, Sig_DVDOpen_DVDFileInfo *);
+extern s32 DVDClose(DVDFileInfo *);
+extern BOOL DVDOpen(const char *, DVDFileInfo *);
 extern void GXGetProjectionv(f32* out);
 extern void GXGetScissor(u32 *left, u32 *top, u32 *width, u32 *height);
 extern u32 GXGetTexBufferSize(u16 width, u16 height, u32 arg2, u32 arg3, u32 arg4);
@@ -3124,7 +3103,7 @@ extern s32 fn_1_F7954(void);
 extern void fn_1_F79C8(void);
 extern s32 fn_1_F7BE4(s16 arg0);
 extern void fn_1_FDFF4(void);
-extern s32 fn_80006354(void *, void *, u32, u32);
+extern s32 fn_80006354(DVDFileInfo *, void *, u32, u32);
 extern void fn_80006E10(const char *path);
 extern void fn_80007AB4(u8 *arg0);
 extern u32 fn_80007CDC(f32 *arg0);
@@ -6014,15 +5993,15 @@ void fn_1_AD264(CardTask *a)
     s32 wait;
     s8 timer;
     char path1[0x40];
-    Sig_DVDOpen_DVDFileInfo info1;
+    DVDFileInfo info1;
     char path2[0x40];
-    Sig_DVDOpen_DVDFileInfo info2;
+    DVDFileInfo info2;
     char path3[0x40];
-    Sig_DVDOpen_DVDFileInfo info3;
+    DVDFileInfo info3;
     char path4[0x40];
-    Sig_DVDOpen_DVDFileInfo info4;
+    DVDFileInfo info4;
     char path5[0x40];
-    Sig_DVDOpen_DVDFileInfo info5;
+    DVDFileInfo info5;
 
     if (a->unk_04 == 0xFF) {
         return;
@@ -6382,11 +6361,11 @@ void fn_1_AD264(CardTask *a)
                     OSPanic(("memcard.c"), 1290, (lbl_1_data_3C7F8));
                 }
                 if (a->unk_24->unk_08 & 0x20) {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info1), a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
+                    if (fn_80006354(&info1, a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
                         OSPanic(("memcard.c"), 1295, (lbl_1_data_3C810));
                     }
                 } else {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info1), a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
+                    if (fn_80006354(&info1, a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
                         OSPanic(("memcard.c"), 1299, (lbl_1_data_3C810));
                     }
                 }
@@ -6416,11 +6395,11 @@ void fn_1_AD264(CardTask *a)
                         OSPanic(("memcard.c"), 1290, (lbl_1_data_3C7F8));
                     }
                     if (a->unk_24->unk_08 & 0x20) {
-                        if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info2), a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
+                        if (fn_80006354(&info2, a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
                             OSPanic(("memcard.c"), 1295, (lbl_1_data_3C810));
                         }
                     } else {
-                        if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info2), a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
+                        if (fn_80006354(&info2, a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
                             OSPanic(("memcard.c"), 1299, (lbl_1_data_3C810));
                         }
                     }
@@ -6484,11 +6463,11 @@ void fn_1_AD264(CardTask *a)
                     OSPanic(("memcard.c"), 1290, (lbl_1_data_3C7F8));
                 }
                 if (a->unk_24->unk_08 & 0x20) {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info3), a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
+                    if (fn_80006354(&info3, a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
                         OSPanic(("memcard.c"), 1295, (lbl_1_data_3C810));
                     }
                 } else {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info3), a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
+                    if (fn_80006354(&info3, a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
                         OSPanic(("memcard.c"), 1299, (lbl_1_data_3C810));
                     }
                 }
@@ -6512,11 +6491,11 @@ void fn_1_AD264(CardTask *a)
                     OSPanic(("memcard.c"), 1290, (lbl_1_data_3C7F8));
                 }
                 if (a->unk_24->unk_08 & 0x20) {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info4), a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
+                    if (fn_80006354(&info4, a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
                         OSPanic(("memcard.c"), 1295, (lbl_1_data_3C810));
                     }
                 } else {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info4), a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
+                    if (fn_80006354(&info4, a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
                         OSPanic(("memcard.c"), 1299, (lbl_1_data_3C810));
                     }
                 }
@@ -6555,11 +6534,11 @@ void fn_1_AD264(CardTask *a)
                     OSPanic(("memcard.c"), 1290, (lbl_1_data_3C7F8));
                 }
                 if (a->unk_24->unk_08 & 0x20) {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info5), a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
+                    if (fn_80006354(&info5, a->unk_24->unk_94 + 0x1860, 0x800, 0x1800) == 0) {
                         OSPanic(("memcard.c"), 1295, (lbl_1_data_3C810));
                     }
                 } else {
-                    if (fn_80006354((void *)((Sig_fn_800174D0_Fn800174D0Object *)&info5), a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
+                    if (fn_80006354(&info5, a->unk_24->unk_94 + 0x60, 0x2000, 0) == 0) {
                         OSPanic(("memcard.c"), 1299, (lbl_1_data_3C810));
                     }
                 }
@@ -7479,7 +7458,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 case 0: {
                     MemcardHeader *hdr;
-                    MemcardDvdFileInfo fileInfo;
+                    DVDFileInfo fileInfo;
                     MemcardPathBuf path;
 
                     if ((card->unk_8 & 4) || (card->unk_8 & 0x4000)) {
@@ -7494,15 +7473,15 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                         } else {
                             strcat((void *)((char *)path.w), (void *)((const char *)hdr->name));
                         }
-                        if (!((s32)DVDOpen((char *)path.w, (void *)&fileInfo))) {
+                        if (!((s32)DVDOpen((char *)path.w, &fileInfo))) {
                             OSPanic("memcard.c", 1290, lbl_1_data_3C7F8);
                         }
                         if (arg0->unk_24->unk_8 & 0x20) {
-                            if (!fn_80006354((void *)&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x1860), 0x800, 0x1800)) {
+                            if (!fn_80006354(&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x1860), 0x800, 0x1800)) {
                                 OSPanic("memcard.c", 1295, lbl_1_data_3C810);
                             }
                         } else {
-                            if (!fn_80006354((void *)&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x60), 0x2000, 0)) {
+                            if (!fn_80006354(&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x60), 0x2000, 0)) {
                                 OSPanic("memcard.c", 1299, lbl_1_data_3C810);
                             }
                         }

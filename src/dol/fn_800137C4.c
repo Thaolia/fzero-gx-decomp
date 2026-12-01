@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/os/OSContext.h"
 
 
 /* --- dol/fn_800137C4.c --- */
@@ -76,17 +77,16 @@ u32 fn_800137C4(u32 channel, struct SIOutput *response) {
 /* --- dol/SamplingHandler.c --- */
 typedef void (*PADSamplingCallback)(void);
 extern PADSamplingCallback lbl_801A6830;
-extern void OSClearContext(void *);
-extern void OSSetCurrentContext(void *);
+extern void OSClearContext(OSContext *);
 
 void SamplingHandler(u32 unused, void *context) {
-    u8 local_context[0x2c8];
+    OSContext local_context;
 
     if (lbl_801A6830 != 0) {
-        OSClearContext(local_context);
-        OSSetCurrentContext(local_context);
+        OSClearContext(&local_context);
+        OSSetCurrentContext(&local_context);
         lbl_801A6830();
-        OSClearContext(local_context);
+        OSClearContext(&local_context);
         OSSetCurrentContext(context);
     }
 }

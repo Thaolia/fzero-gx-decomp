@@ -4,12 +4,7 @@
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/vi.h"
 #include "dol/data/lbl_801A63D0.h"
-
-typedef struct {
-    u8 pad[0x34];
-    u32 length;
-    u8 tail[0x10];
-} DVDFileInfo;
+#include <dolphin/dvd.h>
 
 typedef struct Module {
     u8 pad[0x34];
@@ -253,20 +248,17 @@ void fn_800057F8(void) {
 }
 
 void fn_80005858(void) {
-    struct {
-        u8 pad[0x34];
-        u32 size;
-    } info;
+    DVDFileInfo info;
     void *buffer;
     u32 size;
 
-    if (DVDOpen(lbl_801A63C4, (DVDFileInfo *)&info)) {
-        size = (info.size + 0x1f) & ~0x1f;
+    if (DVDOpen(lbl_801A63C4, &info)) {
+        size = (info.length + 0x1f) & ~0x1f;
         buffer = OSAllocFromArenaHi(size, 0x20);
-        if (fn_80006354((DVDFileInfo *)&info, buffer, size, 0)) {
+        if (fn_80006354(&info, buffer, size, 0)) {
             fn_8000DD68(buffer);
         }
-        DVDClose((DVDFileInfo *)&info);
+        DVDClose(&info);
     }
 }
 

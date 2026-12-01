@@ -12,15 +12,13 @@
 #include "dolphin/axfx.h"
 #include "dolphin/mix.h"
 #include "dolphin/dvd.h"
+#include "dol/avfile.h"
 #include "rel/main_rel/ptclput.h"
 #include "sofdec/sj.h"
 #include "dolphin/os/OSFastCast.h"
 #include "game/vec3.h"
 #include "mathutil_vec_distance_sq.h"
 #include "rel/main_rel/car_test.h"
-
-/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
-#define SOUND_C_PROLOGUE
 
 
 
@@ -113,24 +111,6 @@ typedef struct {
     u8 unk_0;
     u8 unk_1;
 } CounterEntry;
-
-typedef struct Sig_DVDOpen_DVDFileInfo Sig_DVDOpen_DVDFileInfo;
-
-typedef void (*Sig_DVDOpen_DVDCallback)(s32 result, Sig_DVDOpen_DVDFileInfo *fileInfo);
-
-struct Sig_DVDOpen_DVDFileInfo {
-    DVDCommandBlock cb;
-    u32 startAddr;
-    u32 length;
-    Sig_DVDOpen_DVDCallback callback;
-};
-
-typedef struct Sig_fn_800174D0_Fn800174D0Object {
-    u8 pad30[0x30];
-    u32 field30;
-    u32 field34;
-    void *field38;
-} Sig_fn_800174D0_Fn800174D0Object;
 
 typedef struct {
     u8 b0 : 4;
@@ -300,9 +280,9 @@ extern void fn_1_A5590(void);
 extern void fn_1_A24CC(void);
 extern void fn_1_A116C(void);
 extern BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo);
-extern s32 DVDClose();
+extern s32 DVDClose(DVDFileInfo *fileInfo);
 extern s32 fn_800658B4(s32 arg0, u32 arg1);
-extern u32 fn_80006354(void *fileInfo, void *addr, u32 length, u32 offset);
+extern u32 fn_80006354(DVDFileInfo *fileInfo, void *addr, u32 length, u32 offset);
 extern u32 fn_80066C14(void *, u32);
 extern char lbl_1_data_33E9C[];
 extern char lbl_1_data_33EB8[];
@@ -376,10 +356,10 @@ extern s32 camera_get_state(void);
 extern f32 lbl_8006D0B4(f32);
 extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
-extern s32 fn_80006B70(const char *, void *);
-extern u32 fn_80006DE8(void *);
-extern s32 fn_80006D1C(void *, void *, s32, s32);
-extern s32 fn_80006CE4(void *);
+extern s32 fn_80006B70(const char *, AvFile *);
+extern u32 fn_80006DE8(AvFile *);
+extern s32 fn_80006D1C(AvFile *, void *, s32, s32);
+extern s32 fn_80006CE4(AvFile *);
 extern long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line);
 extern void OSReport(const char *msg, ...);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
@@ -1504,28 +1484,12 @@ void fn_1_A0D20(void) {
 #include "dolphin/dvd.h"
 #include "rel/main_rel/ptclput.h"
 
-#ifndef SOUND_C_PROLOGUE
-typedef struct Sig_DVDOpen_DVDFileInfo Sig_DVDOpen_DVDFileInfo;
-typedef void (*Sig_DVDOpen_DVDCallback)(s32 result, Sig_DVDOpen_DVDFileInfo *fileInfo);
-struct Sig_DVDOpen_DVDFileInfo {
-    DVDCommandBlock cb;
-    u32 startAddr;
-    u32 length;
-    Sig_DVDOpen_DVDCallback callback;
-};
-typedef struct Sig_fn_800174D0_Fn800174D0Object {
-    u8 pad30[0x30];
-    u32 field30;
-    u32 field34;
-    void *field38;
-} Sig_fn_800174D0_Fn800174D0Object;
-#endif
 extern BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo);
 extern s16 lbl_1_bss_962;
-extern s32 DVDClose(DVDCommandBlock *);
+extern s32 DVDClose(DVDFileInfo *fileInfo);
 extern s32 fn_800658B4(s32, u32);
 extern u32 lbl_801A6410;
-extern u32 fn_80006354(void *fileInfo, void *addr, u32 length, u32 offset);
+extern u32 fn_80006354(DVDFileInfo *fileInfo, void *addr, u32 length, u32 offset);
 extern u32 fn_80066C14(void *, u32);
 extern char lbl_1_data_33E9C[];
 extern char lbl_1_data_33EB8[];
@@ -1541,12 +1505,12 @@ char lbl_1_data_33F1C[8] = "sound.c";
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 void fn_1_A0D7C(void) {
-    Sig_DVDOpen_DVDFileInfo loc_134;
-    Sig_DVDOpen_DVDFileInfo loc_F8;
-    Sig_DVDOpen_DVDFileInfo loc_BC;
-    Sig_DVDOpen_DVDFileInfo loc_80;
-    Sig_DVDOpen_DVDFileInfo loc_44;
-    Sig_DVDOpen_DVDFileInfo loc_8;
+    DVDFileInfo loc_134;
+    DVDFileInfo loc_F8;
+    DVDFileInfo loc_BC;
+    DVDFileInfo loc_80;
+    DVDFileInfo loc_44;
+    DVDFileInfo loc_8;
     void *buffer_134;
     u32 length_134;
     u32 length_F8;
@@ -1561,70 +1525,70 @@ void fn_1_A0D7C(void) {
     void *buffer_8;
     switch (lbl_1_bss_960) {
     case 7:
-        DVDOpen((const char *)lbl_1_data_33F0C.unk_0, (DVDFileInfo *)&loc_134);
+        DVDOpen((const char *)lbl_1_data_33F0C.unk_0, &loc_134);
         length_134 = loc_134.length;
         buffer_134 = (void *)fn_1_45D0(lbl_801A6410, length_134 = (length_134 + 31) & ~31, lbl_1_data_33F1C, 766);
         if (buffer_134) {
-            fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_134, buffer_134, length_134, 0);
-            DVDClose((DVDCommandBlock *)&loc_134);
+            fn_80006354(&loc_134, buffer_134, length_134, 0);
+            DVDClose(&loc_134);
             fn_80066C14(buffer_134, 0);
             fn_1_46B4(lbl_801A6410, (void *)buffer_134, lbl_1_data_33F1C, 791);
         }
         fn_800658B4(0xA4000000, 0);
         break;
     case 10:
-        DVDOpen((const char *)lbl_1_data_33F0C.unk_0, (DVDFileInfo *)&loc_F8);
+        DVDOpen((const char *)lbl_1_data_33F0C.unk_0, &loc_F8);
         length_F8 = loc_F8.length;
         buffer_F8 = (void *)fn_1_45D0(lbl_801A6410, length_F8 = (length_F8 + 31) & ~31, lbl_1_data_33F1C, 766);
         if (buffer_F8) {
-            fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_F8, buffer_F8, length_F8, 0);
-            DVDClose((DVDCommandBlock *)&loc_F8);
+            fn_80006354(&loc_F8, buffer_F8, length_F8, 0);
+            DVDClose(&loc_F8);
             fn_80066C14(buffer_F8, 0);
             fn_1_46B4(lbl_801A6410, (void *)buffer_F8, lbl_1_data_33F1C, 791);
         }
         fn_800658B4(0xA4000000, 0);
         break;
     case 2: case 8: case 9: case 12:
-        DVDOpen((const char *)lbl_1_data_33F0C.unk_4, (DVDFileInfo *)&loc_BC);
+        DVDOpen((const char *)lbl_1_data_33F0C.unk_4, &loc_BC);
         length_BC = loc_BC.length;
         buffer_BC = (void *)fn_1_45D0(lbl_801A6410, length_BC = (length_BC + 31) & ~31, lbl_1_data_33F1C, 766);
         if (buffer_BC) {
-            fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_BC, buffer_BC, length_BC, 0);
-            DVDClose((DVDCommandBlock *)&loc_BC);
+            fn_80006354(&loc_BC, buffer_BC, length_BC, 0);
+            DVDClose(&loc_BC);
             fn_80066C14(buffer_BC, 1);
             fn_1_46B4(lbl_801A6410, (void *)buffer_BC, lbl_1_data_33F1C, 791);
         }
         break;
     case 1: case 5: case 13:
-        DVDOpen((const char *)lbl_1_data_33F0C.unk_8, (DVDFileInfo *)&loc_80);
+        DVDOpen((const char *)lbl_1_data_33F0C.unk_8, &loc_80);
         length_80 = loc_80.length;
         buffer_80 = (void *)fn_1_45D0(lbl_801A6410, length_80 = (length_80 + 31) & ~31, lbl_1_data_33F1C, 766);
         if (buffer_80) {
-            fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_80, buffer_80, length_80, 0);
-            DVDClose((DVDCommandBlock *)&loc_80);
+            fn_80006354(&loc_80, buffer_80, length_80, 0);
+            DVDClose(&loc_80);
             fn_80066C14(buffer_80, 2);
             fn_1_46B4(lbl_801A6410, (void *)buffer_80, lbl_1_data_33F1C, 791);
         }
         break;
     case 4:
         if (lbl_1_bss_962 == 61) break;
-        DVDOpen((const char *)lbl_1_data_33F0C.unk_C, (DVDFileInfo *)&loc_44);
+        DVDOpen((const char *)lbl_1_data_33F0C.unk_C, &loc_44);
         length_44 = loc_44.length;
         buffer_44 = (void *)fn_1_45D0(lbl_801A6410, length_44 = (length_44 + 31) & ~31, lbl_1_data_33F1C, 766);
         if (buffer_44) {
-            fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_44, buffer_44, length_44, 0);
-            DVDClose((DVDCommandBlock *)&loc_44);
+            fn_80006354(&loc_44, buffer_44, length_44, 0);
+            DVDClose(&loc_44);
             fn_80066C14(buffer_44, 3);
             fn_1_46B4(lbl_801A6410, (void *)buffer_44, lbl_1_data_33F1C, 791);
         }
         break;
     case 14: case 16:
-        DVDOpen((const char *)lbl_1_data_33F0C.unk_C, (DVDFileInfo *)&loc_8);
+        DVDOpen((const char *)lbl_1_data_33F0C.unk_C, &loc_8);
         length_8 = loc_8.length;
         buffer_8 = (void *)fn_1_45D0(lbl_801A6410, length_8 = (length_8 + 31) & ~31, lbl_1_data_33F1C, 766);
         if (buffer_8) {
-            fn_80006354((Sig_fn_800174D0_Fn800174D0Object *)&loc_8, buffer_8, length_8, 0);
-            DVDClose((DVDCommandBlock *)&loc_8);
+            fn_80006354(&loc_8, buffer_8, length_8, 0);
+            DVDClose(&loc_8);
             fn_80066C14(buffer_8, 3);
             fn_1_46B4(lbl_801A6410, (void *)buffer_8, lbl_1_data_33F1C, 791);
         }
@@ -5203,7 +5167,7 @@ typedef struct Fn1A5AA0Object {
 
 void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     u8 *p = (u8 *)&lbl_1_data_33FF0;
-    u32 buf[18];
+    AvFile buf;
     u32 count;
     s32 flag;
     u32 avail;
@@ -5223,12 +5187,12 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     arg1->unk0 = 0;
     arg1->unk4 = 0;
 
-    if (fn_80006B70(arg0, buf) != 0) {
-        avail = ((uptr)fn_80006DE8(buf) + 0x1f) & ~0x1f;
+    if (fn_80006B70(arg0, &buf) != 0) {
+        avail = ((uptr)fn_80006DE8(&buf) + 0x1f) & ~0x1f;
         flag = avail;
         arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)(p + 0x150), 0x48);
-        flag = fn_80006D1C(buf, arg1->unk0, flag, 0);
-        fn_80006CE4(buf);
+        flag = fn_80006D1C(&buf, arg1->unk0, flag, 0);
+        fn_80006CE4(&buf);
 
         if (flag != 0) {
             s = (Fn1A5AA0Section *)arg1->unk0;

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "rel/main_rel/live_camera.h"
 
-extern u8 lbl_1_bss_1800[0x10];
+extern Obj_1_bss_1800 lbl_1_bss_1800;
 extern u8 lbl_1_bss_1810[8984];
 
 
@@ -11,4 +11,4 @@ __declspec(section ".data") u8 lbl_1_bss_1810[8984] __attribute__((aligned(16)))
 
 
 
-__declspec(section ".data") u8 lbl_1_bss_1800[0x10] __attribute__((aligned(32)));
+__declspec(section ".data") Obj_1_bss_1800 lbl_1_bss_1800 __attribute__((aligned(32)));

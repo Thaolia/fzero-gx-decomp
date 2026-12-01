@@ -1,6 +1,7 @@
 #include "types.h"
 #include "dolphin/gx.h"
 #include "dolphin/dvd.h"
+#include "dol/avfile.h"
 
 typedef struct AvDispColor {
     u8 r, g, b, a;
@@ -45,11 +46,6 @@ typedef struct AvDispTexEntry {
     uptr data;
 } AvDispTexEntry;
 
-typedef struct AvDispFileInfo {
-    u8 pad_0[0x34];
-    u32 unk_34;
-} AvDispFileInfo;
-
 typedef struct AvDispProj {
     f32 unk_0;
     f32 unk_4;
@@ -66,7 +62,7 @@ u8 lbl_8019E308[0xD00];
 
 extern AvDispGXData *gx;
 extern u32 lbl_801A6410;
-extern u32 lbl_8019E210[];
+extern AvDispModelFile lbl_8019E210;
 extern AvDispColor lbl_801A7920;
 extern AvDispColor lbl_801A7448;
 extern AvDispEntry8 *lbl_801A6D2C;
@@ -127,15 +123,15 @@ void fn_80071C8C(void *arg0) {
 }
 
 void *fn_80071CB4(void) {
-    return lbl_8019E210;
+    return &lbl_8019E210.info;
 }
 
 s32 fn_80071CC0(const char *name, DVDFileInfo *info) {
     return DVDOpen(name, info);
 }
 
-u32 fn_80071CE0(AvDispFileInfo *arg0) {
-    return arg0->unk_34;
+u32 fn_80071CE0(DVDFileInfo *arg0) {
+    return arg0->length;
 }
 
 s32 fn_80071CE8(DVDFileInfo *info, void *addr, s32 length, s32 offset) {

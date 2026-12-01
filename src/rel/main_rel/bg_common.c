@@ -29,7 +29,7 @@ extern void lbl_8006DBAC(void *arg);
 extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern void fn_1_107F74(void *arg0, int arg1);
 extern u32 lbl_801A6410;
-extern u32 lbl_1_data_3F284[2];
+extern uptr lbl_1_data_3F284[2];
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_469BC(void);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
@@ -1211,6 +1211,7 @@ void fzgx_pool_fn_1_1049E0_d(f32 *o, int i) {
 #pragma section code_type ".text"
 
 /* The TU's .bss objects starting at lbl_1_bss_85280, in retail order. */
+#ifdef __MWERKS__
 u32 fn_1_104710__fzgx_obj_lbl_1_bss_85280;
 uptr fn_1_104710__lbl_1_bss_85280__fzgx_offset_4;
 u32 fn_1_104710__fzgx_obj_lbl_1_bss_85288[2];
@@ -1239,6 +1240,17 @@ void fzgx_bss_fn_1_1049E0(u32 *o) {
     o[9] = fn_1_104710__lbl_1_bss_854B8__fzgx_offset_37C[0];
 }
 #pragma section code_type ".text"
+#else
+/* The block's copies above lay out MWCC's section; elsewhere they are the real objects. */
+#define fn_1_104710__lbl_1_bss_85280__fzgx_offset_4 lbl_1_bss_85280.unk_4
+#define fn_1_104710__fzgx_obj_lbl_1_bss_85294 lbl_1_bss_85294
+#define fzgx_obj_lbl_1_bss_85298 ((struct fn_1_1049E0_record *)lbl_1_bss_85298)
+#define fzgx_obj_lbl_1_bss_854B8 lbl_1_bss_854B8
+#define fn_1_104710__lbl_1_bss_854B8__fzgx_offset_10 lbl_1_bss_854B8.unk_10
+#define fn_1_104710__lbl_1_bss_854B8__fzgx_offset_14 lbl_1_bss_854B8.unk_14
+#define fn_1_104710__lbl_1_bss_854B8__fzgx_offset_35C lbl_1_bss_854B8.unk_35C
+#define fn_1_104710__lbl_1_bss_854B8__fzgx_offset_37C lbl_1_bss_854B8.unk_37C
+#endif
 
 void fn_1_1049E0(void *arg0, f32 arg1) {
     s32 count;
@@ -2175,6 +2187,7 @@ typedef struct {
 
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them and this
  * function's strings off one section base */
+#ifdef __MWERKS__
 u8 fn_1_106084__fzgx_obj_lbl_1_data_3F188[0xC] = "OVERTAKE";
 u8 fn_1_106084__fzgx_pool_gap_3F194[0xF0] = {1};
 uptr fn_1_106084__fzgx_obj_lbl_1_data_3F284[2] = {1};
@@ -2229,6 +2242,22 @@ __declspec(section ".fzgxpool") static void fzgx_data_prime(void) {
     s = fn_1_106084__fzgx_obj_lbl_1_data_3F34C[0];
     s = fn_1_106084__fzgx_pool_gap_3F358[0];
 }
+#else
+/* The block's copies above lay out MWCC's sections; elsewhere they are the real objects. */
+#define fn_1_106084__fzgx_obj_lbl_1_data_3F284 lbl_1_data_3F284
+#define fn_1_106084__fzgx_obj_lbl_1_data_3F34C ((char *)lbl_1_data_3F34C)
+#define fn_1_106084__fzgx_obj_lbl_1_bss_85280 lbl_1_bss_85280.unk_0
+#define fn_1_106084__lbl_1_bss_85280__fzgx_offset_4 lbl_1_bss_85280.unk_4
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_10 lbl_1_bss_854B8.unk_10
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14 lbl_1_bss_854B8.unk_14
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C lbl_1_bss_854B8.unk_37C
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C4 lbl_1_bss_854B8.unk_6C4
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 lbl_1_bss_854B8.unk_6C8
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC lbl_1_bss_854B8.unk_6CC
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0 lbl_1_bss_854B8.unk_6D0
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1 lbl_1_bss_854B8.unk_6D1
+#define fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D4 lbl_1_bss_854B8.unk_6D4
+#endif
 #pragma section code_type ".text"
 
 void fn_1_10688C(void) {
@@ -2302,6 +2331,9 @@ void fn_1_10688C(void) {
 
 /* fzgx:begin fn_1_106B68 */
 void fn_1_106B68(void) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: lbl_1_bss_854B8's fields addressed from
+     * lbl_1_bss_85280, the base register MWCC keeps for the TU's .bss */
     u32 *data;
     Obj_1_bss_85280 *base;
     s32 i;
@@ -2332,6 +2364,31 @@ void fn_1_106B68(void) {
         data++;
     }
     fn_1_466B0(*(s32 *)((u8 *)base + 0x8fc), 1);
+#else
+    s32 i;
+
+    lbl_1_bss_854B8.unk_10 = 2;
+    if (OSIsThreadTerminated(&lbl_1_bss_854B8.unk_6E0) == 0) {
+        OSCancelThread(&lbl_1_bss_854B8.unk_6E0);
+    }
+
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_data_3F284[1], (const char *)lbl_1_data_3F34C, 0x8a5);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_data_3F284[0], (const char *)lbl_1_data_3F34C, 0x8a6);
+
+    lbl_1_data_3F284[1] = 0;
+    lbl_1_data_3F284[0] = 0;
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_85280.unk_0, (const char *)lbl_1_data_3F34C, 0x8a9);
+
+    lbl_1_bss_85280.unk_0 = 0;
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_85280.unk_4, (const char *)lbl_1_data_3F34C, 0x8ab);
+    lbl_1_bss_85280.unk_4 = 0;
+    fn_1_469BC();
+
+    for (i = 0; i < 0xd2; i++) {
+        fn_1_466B0(lbl_1_bss_854B8.unk_37C[i], 1);
+    }
+    fn_1_466B0(lbl_1_bss_854B8.unk_6C4, 1);
+#endif
 }
 /* fzgx:end fn_1_106B68 */
 
@@ -2339,6 +2396,8 @@ void fn_1_106B68(void) {
 extern s32 fn_1_151AF0(void *arg0, int arg1, void *arg2, void *arg3, void *arg4, void *arg5);
 
 s32 fn_1_106CAC(void) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: the .bss view of fn_1_106B68 */
     Obj_1_bss_85280 *base = &lbl_1_bss_85280;
 
     if (*(s32 *)((u8 *)base + 0x248) == 2) {
@@ -2349,6 +2408,17 @@ s32 fn_1_106CAC(void) {
     *(u8 *)((u8 *)base + 0x908) = 1 - *(u8 *)((u8 *)base + 0x908);
     *(s32 *)((u8 *)base + 0x248) = 1;
     return 0;
+#else
+    if (lbl_1_bss_854B8.unk_10 == 2) {
+        return 0;
+    }
+
+    fn_1_151AF0((void *)lbl_1_bss_85280.unk_4, 0, (void *)lbl_1_data_3F284[lbl_1_bss_854B8.unk_6D0], 0, 0,
+                (void *)lbl_1_bss_85280.unk_0);
+    lbl_1_bss_854B8.unk_6D0 = 1 - lbl_1_bss_854B8.unk_6D0;
+    lbl_1_bss_854B8.unk_10 = 1;
+    return 0;
+#endif
 }
 /* fzgx:end fn_1_106CAC */
 
@@ -2357,6 +2427,7 @@ extern s32 fn_1_106CAC(void);
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_106D30__fzgx_obj_lbl_1_bss_85280[2];
 u32 fn_1_106D30__lbl_1_bss_85288[2];
 u32 fn_1_106D30__fzgx_obj_lbl_1_bss_85290;
@@ -2399,6 +2470,13 @@ static void fzgx_bss_layout(void) {
     s = *(u8 *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_A0C;
 }
 #pragma section code_type ".text"
+#else
+/* The block's copies above lay out MWCC's section; elsewhere they are the real objects: the
+ * streaming thread, its state word and its 0x1000-byte stack inside lbl_1_bss_854B8. */
+#define fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_10 lbl_1_bss_854B8.unk_10
+#define fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0 lbl_1_bss_854B8.unk_6E0
+#define fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_A08 lbl_1_bss_854B8.unk_A08
+#endif
 
 void fn_1_106D30(void) {
     if (OSIsThreadTerminated((OSThread *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0)) {
@@ -2410,7 +2488,7 @@ void fn_1_106D30(void) {
 work:
     *(s32 *)((u8 *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_10) = 0;
     OSCreateThread((OSThread *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0, (OSThreadStartFunction)fn_1_106CAC, 0,
-                   (&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_A08) + 0x1000, 0x1000, 0x1E, 1);
+                   (u8 *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_A08 + 0x1000, 0x1000, 0x1E, 1);
     OSResumeThread((OSThread *)&fn_1_106D30__lbl_1_bss_854B8__fzgx_offset_6E0);
 }
 /* fzgx:end fn_1_106D30 */

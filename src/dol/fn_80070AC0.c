@@ -118,22 +118,13 @@ extern uptr lbl_801A6D1C;
 extern uptr lbl_801A6D20;
 extern uptr lbl_801A6D24;
 
-struct fn_80070D60_Arg0 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-};
-
-void fn_80070D60(struct fn_80070D60_Arg0 *arg0) {
-    lbl_801A6D24 = arg0->unk_0;
-    lbl_801A6D20 = arg0->unk_4;
-    lbl_801A6D1C = arg0->unk_8;
-    lbl_801A6D18 = arg0->unk_C;
-    lbl_801A6D14 = arg0->unk_10;
-    lbl_801A6D10 = arg0->unk_14;
+void fn_80070D60(void (**callbacks)(void)) {
+    lbl_801A6D24 = (uptr)callbacks[0];
+    lbl_801A6D20 = (uptr)callbacks[1];
+    lbl_801A6D1C = (uptr)callbacks[2];
+    lbl_801A6D18 = (uptr)callbacks[3];
+    lbl_801A6D14 = (uptr)callbacks[4];
+    lbl_801A6D10 = (uptr)callbacks[5];
 }
 
 /* --- dol/fn_80070D94.c --- */
@@ -158,8 +149,8 @@ void fn_80070D94(void) {
 /* --- dol/fn_80070DE0.c --- */
 extern uptr lbl_801A6D0C;
 
-u32 fn_80070DE0(u32 arg0) {
-    u32 v0;
+uptr fn_80070DE0(uptr arg0) {
+    uptr v0;
     v0 = lbl_801A6D0C;
     lbl_801A6D0C = arg0;
     return v0;
@@ -168,8 +159,8 @@ u32 fn_80070DE0(u32 arg0) {
 /* --- dol/fn_80070DF0.c --- */
 extern uptr lbl_801A6D08;
 
-u32 fn_80070DF0(u32 arg0) {
-    u32 v0;
+uptr fn_80070DF0(uptr arg0) {
+    uptr v0;
     v0 = lbl_801A6D08;
     lbl_801A6D08 = arg0;
     return v0;

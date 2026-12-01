@@ -5,6 +5,12 @@ extern int sprintf(char *, const char *, ...);
 #include "rel/main_rel/som.h"
 
 extern u32 lbl_1_bss_3BBC;
+#ifndef __MWERKS__
+/* The real objects behind the MWCC section views below (lbl_1_bss_3B28, lbl_1_bss_3B2C, lbl_1_bss_3B30). */
+#define lbl_1_data_5184 _lc_lbl_1_data_5184
+#include "rel/main_rel/live_camera.h"
+#undef lbl_1_data_5184
+#endif
 extern void fn_1_465D0(char *, int);
 
 extern int fn_1_458A0(void *, void *, u32, u32);
@@ -27,7 +33,9 @@ extern u8 fn_1_1361C(void *file, void *buffers);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern volatile int lbl_801A6410[1];  /* fzgx-allow: S2 volatile keeps the verified access order */
 extern volatile u32 lbl_1_data_5184;  /* fzgx-allow: S2 volatile keeps the verified access order */
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_1800[];
+#endif
 
 /* LZSS decoder: 4 KB ring buffer, 12-bit offsets, 4-bit lengths (threshold 2). */
 u32 *fn_1_1304C(SomSource *source, void *image) {
@@ -51,9 +59,17 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
 
     dst = source->dst;
     callback = source->callback;
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: lbl_1_bss_3B28, lbl_1_bss_3B2C and
+     * lbl_1_bss_3B30's byte at 0x88 addressed from lbl_1_bss_1800, the TU's .bss base */
     *(u32 *)(lbl_1_bss_1800 + 0x2328) = 0;
     *(u32 *)(lbl_1_bss_1800 + 0x232c) = 0;
     lbl_1_bss_1800[0x23b8] = 0;
+#else
+    lbl_1_bss_3B28 = 0;
+    lbl_1_bss_3B2C = 0;
+    lbl_1_bss_3B30.unk_88 = 0;
+#endif
     if (image != 0) {
         fn_80008BA8(file, image, 0x5c);
     } else if (fn_1_45730(source, file) == 0) {
@@ -138,8 +154,12 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
 
 /* fzgx:begin fn_1_1350C */
 #define lbl_1_data_5184 _lc_lbl_1_data_5184
+#ifdef __MWERKS__
+#define lbl_1_bss_1800 _lc_lbl_1_bss_1800
+#endif
 #include "rel/main_rel/live_camera.h"
 #undef lbl_1_data_5184
+#undef lbl_1_bss_1800
 
 extern u32 fn_80008E30(u32);
 extern u8 lbl_1_bss_17B4[12];
@@ -206,6 +226,9 @@ extern void VIWaitForRetrace(void);
 
 extern volatile u32 lbl_1_data_5184;  // volatile: retail reloads it on every access
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: lbl_1_bss_3B28, lbl_1_bss_3B2C, lbl_1_bss_3B30
+ * + 0x88 and lbl_1_bss_3BBC addressed from lbl_1_bss_1800, the TU's .bss base */
 typedef struct {
     u8 _0[0x2328];
     volatile u32 w2328;   // 0x2328  read cursor (active buffer)
@@ -215,53 +238,65 @@ typedef struct {
     u8 _pad2[3];
     volatile s32 w23bc;   // 0x23bc  DMA-ready flag
 } SomRing;
+#define SOM_READ_POS (s->w2328)
+#define SOM_WRITE_POS (s->w232c)
+#define SOM_BUFFER (s->b23b8)
+#define SOM_DMA_READY (s->w23bc)
+#else
+#define SOM_READ_POS (*(volatile u32 *)&lbl_1_bss_3B28)  /* fzgx-allow: S2 SomRing's volatile fields */
+#define SOM_WRITE_POS (*(volatile u32 *)&lbl_1_bss_3B2C)  /* fzgx-allow: S2 SomRing's volatile fields */
+#define SOM_BUFFER (*(volatile u8 *)&lbl_1_bss_3B30.unk_88)  /* fzgx-allow: S2 SomRing's volatile fields */
+#define SOM_DMA_READY (*(volatile s32 *)&lbl_1_bss_3BBC)  /* fzgx-allow: S2 set by the DMA callback fn_1_1383C */
+#endif
 
 
 u8 fn_1_1361C(void *a, void *b_ptr) {
     uptr *b = (uptr *)b_ptr;
+#ifdef __MWERKS__
     SomRing *s = (SomRing *)lbl_1_bss_1800;
+#endif
     int n;
 
-    if (s->w232c == 0) {
+    if (SOM_WRITE_POS == 0) {
         n = lbl_1_data_5184;
-        s->b23b8 = 0;
-        if (s->w232c + lbl_1_data_5184 > fn_1_45B2C(a)) {
-            n = ((fn_1_45B2C(a) - s->w232c) + 0x1f) & ~0x1f;
+        SOM_BUFFER = 0;
+        if (SOM_WRITE_POS + lbl_1_data_5184 > fn_1_45B2C(a)) {
+            n = ((fn_1_45B2C(a) - SOM_WRITE_POS) + 0x1f) & ~0x1f;
         }
         if (n > 0) {
-            DCInvalidateRange((void *)b[s->b23b8], lbl_1_data_5184);
-            s->w23bc = 0;
-            fn_1_45964(a, (void *)b[s->b23b8], n, s->w232c, fn_1_1383C);
+            DCInvalidateRange((void *)b[SOM_BUFFER], lbl_1_data_5184);
+            SOM_DMA_READY = 0;
+            fn_1_45964(a, (void *)b[SOM_BUFFER], n, SOM_WRITE_POS, fn_1_1383C);
         }
-        s->w232c += lbl_1_data_5184;
-        s->b23b8 = 1 - s->b23b8;
+        SOM_WRITE_POS += lbl_1_data_5184;
+        SOM_BUFFER = 1 - SOM_BUFFER;
     }
 
-    if (s->w2328 == 0) {
+    if (SOM_READ_POS == 0) {
         n = lbl_1_data_5184;
-        if (s->w232c + lbl_1_data_5184 > fn_1_45B2C(a)) {
-            n = ((fn_1_45B2C(a) - s->w232c) + 0x1f) & ~0x1f;
+        if (SOM_WRITE_POS + lbl_1_data_5184 > fn_1_45B2C(a)) {
+            n = ((fn_1_45B2C(a) - SOM_WRITE_POS) + 0x1f) & ~0x1f;
         }
-        while (s->w23bc == 0) {
+        while (SOM_DMA_READY == 0) {
             fn_8000659C();
             fn_1_3308();
             fn_1_D3214();
             VIWaitForRetrace();
         }
         if (n > 0) {
-            DCInvalidateRange((void *)b[s->b23b8], lbl_1_data_5184);
-            s->w23bc = 0;
-            fn_1_45964(a, (void *)b[s->b23b8], n, s->w232c, fn_1_1383C);
+            DCInvalidateRange((void *)b[SOM_BUFFER], lbl_1_data_5184);
+            SOM_DMA_READY = 0;
+            fn_1_45964(a, (void *)b[SOM_BUFFER], n, SOM_WRITE_POS, fn_1_1383C);
         }
-        s->w232c += lbl_1_data_5184;
-        s->b23b8 = 1 - s->b23b8;
+        SOM_WRITE_POS += lbl_1_data_5184;
+        SOM_BUFFER = 1 - SOM_BUFFER;
     }
 
     {
-        u8 *buf = (u8 *)b[s->b23b8];
-        u8 ret = buf[s->w2328];
-        s->w2328 = s->w2328 + 1;
-        if (s->w2328 >= lbl_1_data_5184) s->w2328 = 0;
+        u8 *buf = (u8 *)b[SOM_BUFFER];
+        u8 ret = buf[SOM_READ_POS];
+        SOM_READ_POS = SOM_READ_POS + 1;
+        if (SOM_READ_POS >= lbl_1_data_5184) SOM_READ_POS = 0;
         return ret;
     }
 }

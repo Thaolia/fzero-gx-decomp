@@ -20,7 +20,7 @@ typedef struct FontColor {
 } FontColor;
 
 /* fn_1_487EC */
-typedef struct { u32 dummy[8]; } GXTexObj;
+#include "dolphin/gx/GXTexture.h"
 
 /* fn_1_48C28 */
 typedef struct FontParams {
@@ -344,7 +344,6 @@ extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern void C_MTXPerspective(void *, f32, f32, f32, f32);
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, s32 type);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);

@@ -1,5 +1,6 @@
 #include "msl/file_callbacks.h"
 #include "types.h"
+#include "dol/trk_comm.h"
 
 typedef u32 file_handle;
 typedef u32 file_position;
