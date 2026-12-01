@@ -8,7 +8,7 @@ extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern u32 fn_80008E30(u32);
 extern u8 lbl_1_bss_17B4[12];
 extern void strcpy(Obj_1_bss_3B30 *, void *);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, u32);
+extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, struct LoadFile *);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
 

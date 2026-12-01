@@ -3,6 +3,7 @@
 #include "mmu_addr.h"
 #include "dolphin/os/OSArena.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "dolphin/hw_regs.h"
 
 extern struct ArenaData lbl_1_data_8;
@@ -572,10 +573,6 @@ struct fn_1_814_Arg0 {
 extern void fn_1_15B970(void *obj);
 extern void fn_80006E10(void *);
 extern u8 lbl_1_data_0[];
-extern s32 fn_1_45730(void *, void *);
-extern u32 fn_1_45850(void *);
-extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
-extern u32 fn_1_45B2C(void *);
 
 static u32 fn_1_634__fzgx_pool_fzgx_data_lbl_1_data_0[0x113] = {  /* fzgx-allow: A1 retail data bytes: the TU's .data objects before its string literals; dropped at integration */
     0x00800000, 0x7F7FFFFF, 0x00000000, 0x0001E000, 0x00000000, 0x00018000, 0x4E4F4E00, 0x4D415354,
@@ -628,7 +625,7 @@ void fn_1_814(struct fn_1_814_Arg0 *arg0) {
     u32 v2;
     u32 unk_4;
     uptr v3;
-    struct { u32 a[24]; } loc_8;
+    LoadFile file;
     uptr t3;
     struct fn_1_814_Arg0 *v0;
     struct fn_1_814_Arg0 *w;
@@ -639,16 +636,16 @@ void fn_1_814(struct fn_1_814_Arg0 *arg0) {
     w->unk_0 = arg0->unk_0;
     w->unk_1 = arg0->unk_1;
     fn_80006E10(((u8 *)"game"));
-    if (!fn_1_45730(v0, &loc_8)) {
+    if (!fn_1_45730((const char *)v0, &file)) {
         v3 = 0;
     } else {
-        v2 = fn_1_45B2C(&loc_8);
+        v2 = fn_1_45B2C(&file);
         unk_4 = v2 + 0x1f;
         v2 = unk_4 & ~0x1F;
         t3 = (uptr)OSGetArenaHi();
         v3 = t3 - v2;
-        fn_1_458A0(&loc_8, (void *)v3, v2, 0);
-        fn_1_45850(&loc_8);
+        fn_1_458A0(&file, (void *)v3, v2, 0);
+        fn_1_45850(&file);
         OSSetArenaHi((void *)v3);
     }
     fn_1_15B970((void *)v3);

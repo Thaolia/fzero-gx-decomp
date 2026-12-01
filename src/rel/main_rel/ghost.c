@@ -4,6 +4,7 @@
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ghost.h"
+#include "rel/main_rel/loadfile.h"
 #include "game/pad.h"
 #include "rel/main_rel/phys.h"
 #include "font.h"
@@ -508,10 +509,6 @@ extern void fn_1_E9C68(void);
 extern int sprintf(char *s, const char *format, ...);
 extern s32 DVDConvertPathToEntrynum(const char *pathPtr);
 extern void OSReport(const char *msg, ...);
-extern s32 fn_1_45730(const char *, void *);
-extern s32 fn_1_45B2C(void *);
-extern void fn_1_458A0(void *, void *, u32, u32);
-extern void fn_1_45850(void *);
 extern void DCFlushRange(void *addr, u32 size);
 extern void fn_1_F0508(void);
 extern void fn_1_F1D8C(s32 index);
@@ -1111,8 +1108,8 @@ __declspec(section ".fzgxpool") static void fn_1_E9770_fzgx_bss_prime(void) {
 #pragma section code_type ".text"
 
 void fn_1_E9770(u32 a, u32 b, u8 race_type, u8 course) {
-    u8 file1[0x5C];
-    u8 file2[0x5C];
+    LoadFile file1;
+    LoadFile file2;
     char path1[0x100];
     char path2[0x100];
     s32 size;
@@ -1155,13 +1152,13 @@ void fn_1_E9770(u32 a, u32 b, u8 race_type, u8 course) {
         fn_1_E9680__lbl_1_bss_7C584__fzgx_offset_2B0[0] = (void *)fn_1_4630(lbl_801A6410[0], 0x3EA8, "ghost.c", 0x25E);
         sprintf(path1, "story_ghost/%s", fn_1_E9680__fzgx_pool_data_3E3E4[fn_1_E9680__fzgx_obj_lbl_1_bss_7C848]);
         OSReport("StoryGhost : %s  %d\n", path1, DVDConvertPathToEntrynum(path1));
-        if (fn_1_45730(path1, file1) != 0) {
+        if (fn_1_45730(path1, &file1) != 0) {
             fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CE++;
-            size = (fn_1_45B2C(file1) + 0x1F) & ~0x1F;
+            size = (fn_1_45B2C(&file1) + 0x1F) & ~0x1F;
             fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2 = (void *)fn_1_4630(lbl_801A6410[0], (u32)size, "ghost.c", 0x264);
             DCFlushRange(fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2, size + 0x20);
-            fn_1_458A0(file1, fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2, size, 0);
-            fn_1_45850(file1);
+            fn_1_458A0(&file1, fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2, size, 0);
+            fn_1_45850(&file1);
             fn_1_F0508();
         }
     }
@@ -1169,12 +1166,12 @@ void fn_1_E9770(u32 a, u32 b, u8 race_type, u8 course) {
         fn_1_E9680__lbl_1_bss_7C584__fzgx_offset_2B0[fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CE - 1] =
             (void *)fn_1_4630(lbl_801A6410[0], 0x3EA8, "ghost.c", 0x27A);
         sprintf(path2, "./staff_ghost/ghost%d.dat", fn_1_E9680__lbl_1_bss_7C848__fzgx_offset_4);
-        if (fn_1_45730(path2, file2) != 0) {
-            size = (fn_1_45B2C(file2) + 0x1F) & ~0x1F;
+        if (fn_1_45730(path2, &file2) != 0) {
+            size = (fn_1_45B2C(&file2) + 0x1F) & ~0x1F;
             fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2 = (void *)fn_1_4630(lbl_801A6410[0], (u32)size, "ghost.c", 0x27E);
             DCFlushRange(fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2, size + 0x20);
-            fn_1_458A0(file2, fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2, size, 0);
-            fn_1_45850(file2);
+            fn_1_458A0(&file2, fn_1_E9680__lbl_1_bss_7C8CE__fzgx_offset_2, size, 0);
+            fn_1_45850(&file2);
             fn_1_F0508();
         } else {
             fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CE--;

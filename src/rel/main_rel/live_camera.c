@@ -1,6 +1,7 @@
 #include "types.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/live_camera.h"
 #include "font.h"
 #include "psvec.h"
@@ -11,22 +12,6 @@
 
 
 
-
-#ifndef FZGX_TYPEDEF_Sig_fn_1_45730_LoadResult
-#define FZGX_TYPEDEF_Sig_fn_1_45730_LoadResult
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} Sig_fn_1_45730_LoadEntry;
-
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    Sig_fn_1_45730_LoadEntry entry;
-} Sig_fn_1_45730_LoadResult;
-#endif
 
 #ifndef FZGX_TYPEDEF_fn_1_11544_LiveCamVec
 #define FZGX_TYPEDEF_fn_1_11544_LiveCamVec
@@ -399,7 +384,7 @@ extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 fn_80008E30(u32);
 extern u8 lbl_1_bss_17B4[12];
 extern char *strcpy(char *dst, const char *src);
-extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, void *image);
+extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, LoadFile *image);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
 extern void fn_1_6DD0(u8 index);
@@ -479,10 +464,6 @@ extern void fn_1_11C08(fn_1_11C08_Camera *cam);
 extern void fn_1_1212C(Lc1212C *cam);
 extern void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam);
 extern void fn_1_103B0(LiveCamState *cam);
-extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
 extern u8 fn_1_3F1F8(void);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_80006E10(const char *path);
@@ -507,7 +488,7 @@ extern void lbl_8006DBAC(void *);
 extern void lbl_8006DB74(void *);
 extern void fn_8006FA24(f32, void *, void *, void *);
 extern void lbl_8006E1F0(f32 *, f32, f32, f32);
-extern u8 fn_1_1350C(void *arg0, u8 *arg1);
+extern u8 fn_1_1350C(LoadFile *file, u8 *arg1);
 extern u8 fn_1_A5848(void);
 extern u8 lbl_1_bss_17C0;
 extern void fn_1_101D0(Fn_1_101D0_State *self);
@@ -1934,7 +1915,7 @@ void fn_1_F6A8(void) {
     s32 mode;
     u32 n;
     char path[128];
-    Sig_fn_1_45730_LoadResult file;
+    LoadFile file;
 
     if ((s32)dat->unk_13C >= 0 && (s32)dat->unk_140 >= 0 && (s32)dat->unk_144 >= 0) {
         return;
@@ -1983,7 +1964,7 @@ void fn_1_F6A8(void) {
         }
     }
 
-    dat->unk_13C = fn_1_45B2C(&file) / 84;
+    dat->unk_13C = (u32)fn_1_45B2C(&file) / 84;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
     st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, (const char *)dat + 0x68, 0x58D);
@@ -2000,7 +1981,7 @@ void fn_1_F6A8(void) {
         sprintf(path, (const char *)dat + 0x364);
         fn_1_45730(path, &file);
     }
-    dat->unk_140 = fn_1_45B2C(&file) / 40;
+    dat->unk_140 = (u32)fn_1_45B2C(&file) / 40;
     mode = ALIGN32(fn_1_45B2C(&file));
     size = mode;
     st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5A5);
@@ -2012,7 +1993,7 @@ void fn_1_F6A8(void) {
         sprintf(path, (const char *)dat + 0x388);
         fn_1_45730(path, &file);
     }
-    dat->unk_144 = fn_1_45B2C(&file) / 12;
+    dat->unk_144 = (u32)fn_1_45B2C(&file) / 12;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
     st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5B6);
@@ -3972,7 +3953,7 @@ u32 *fn_1_1289C(u32 *raw_args) {
 // followed by flag-byte coded literals and 12/4-bit back references.
 // Returns the decompressed size, or 0 on failure.
 u32 fn_1_12B88(char *path, u8 *out, u8 *ctx) {
-    Sig_fn_1_45730_LoadResult file;
+    LoadFile file;
     u32 hdr[2];
     u8 window[0x1000 + 18 - 1];
     u32 offset;
@@ -4067,15 +4048,15 @@ u32 fn_1_12F78(const char *name, void *dst) {
 /* fzgx:end fn_1_12F78 */
 
 /* fzgx:begin fn_1_12FD4 */
-u32 fn_1_12FD4(u32 arg0, u32 arg1, u32 arg2) {
+u32 fn_1_12FD4(LoadFile *file, u8 *dst) {
     u32 *t0;
     /* Publish the cleared header before updating the request fields. */
     /* WARNING: compiler-diff device, not original code: volatile request pointer; a plain pointer changes 45 disassembly lines */
     volatile Obj_1_bss_3B30 *obj = &lbl_1_bss_3B30;
     obj->unk_0 = 0;
-    obj->unk_80 = (u8 *)(uptr)arg1;
+    obj->unk_80 = dst;
     obj->unk_84 = 0;
-    t0 = fn_1_1304C(&lbl_1_bss_3B30, (void *)(uptr)arg0);
+    t0 = fn_1_1304C(&lbl_1_bss_3B30, file);
     return *t0;
 }
 /* fzgx:end fn_1_12FD4 */

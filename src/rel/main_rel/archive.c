@@ -2,6 +2,7 @@
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/archive.h"
+#include "rel/main_rel/loadfile.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "dolphin/os/OSTime.h"
@@ -282,11 +283,7 @@ extern int lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 lbl_1_bss_8CA44[10];
 extern uptr fn_1_435C();
-extern s32 fn_1_45730(void *arg0, void *arg1);
-extern s32 fn_1_45B2C(void *arg0);
 extern void *fn_1_45D0(u32 arg0, u32 arg1, void *arg2, u32 arg3);
-extern s32 fn_1_458A0(void *arg0, void *arg1, u32 arg2, u32 arg3);
-extern s32 fn_1_45850(void *arg0);
 extern void fn_8006A9B4(void *arg0, void *arg1);
 extern void fn_80006E10(const char *path);
 extern void fn_1_12DAEC(fn_1_12DAEC_2_Object *objs, fn_1_12DAEC_2_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked);
@@ -300,7 +297,7 @@ extern u8 lbl_1_bss_8B4EC[128];
 extern char *strcpy(char *dst, const char *src);
 extern char *strcat(char *dest, const char *src);
 extern s32 fn_1_F89E4(u8 value);
-extern u32 fn_1_12FD4();
+extern u32 fn_1_12FD4(LoadFile *file, u8 *dst);
 extern void DCFlushRange(void *arg0, u32 arg1);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
@@ -343,7 +340,7 @@ extern void fn_1_131000(void);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
 extern int sprintf(char *s, const char *format, ...);
-extern uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2);
+extern uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2);
 extern s32 fn_8006A3DC(void *, void *);
 extern size_t strlen(const char *str);
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
@@ -437,7 +434,7 @@ u32 fn_1_12A350(char *name, u32 arg1)
     int i;
     char *d = (char *)&lbl_1_data_40600;
     u8 *base = (u8 *)&lbl_1_bss_897AC;
-    u8 buf[0x60];
+    LoadFile file;
 
     for (i = 0; i < 64; i++) {
         if (*(s32 *)(base + i * 0x6c) == 0) {
@@ -447,7 +444,7 @@ u32 fn_1_12A350(char *name, u32 arg1)
     }
     OSPanic(d + 8, 0x7f, d + 0x38);
 found:
-    if (fn_1_45730(name, buf) == 1) {
+    if (fn_1_45730(name, &file) == 1) {
         int len = strlen(name);
         u32 flag;
         if (len >= 3 && strncmp(&name[len - 3], d + 0x58, 3) == 0) {
@@ -455,7 +452,7 @@ found:
         } else {
             flag = 0;
         }
-        if (fn_8006A3DC(((void *)fn_1_12A4B0(buf, flag, arg1)), (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * 0x6c + 0x4c) == 0) {
+        if (fn_8006A3DC(((void *)fn_1_12A4B0(&file, flag, arg1)), (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * 0x6c + 0x4c) == 0) {
             OSPanic(d + 8, 0x94, d + 0x5c);
         }
     } else {
@@ -507,7 +504,7 @@ static void fn_1_12A4B0_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 #pragma opt_common_subs off
-uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
+uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
     sptr tmp2;
     char *strings;
     fn_1_12A4B0_ArchiveEntry * e_2;
@@ -550,7 +547,7 @@ uptr fn_1_12A4B0(void *arg0, s32 arg1, s32 arg2) {
             return 0;
         }
         slot = ((&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC[0]) + 0x68);
-        fn_1_12FD4(arg0, *(u32 *)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * 0x6C));
+        fn_1_12FD4(arg0, (u8 *)(uptr)*(u32 *)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * 0x6C));
         lab_t0 = *(void **)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * 0x6C);
         DCFlushRange(lab_t0, aligned);
     } else {
@@ -642,7 +639,7 @@ s32 fn_1_12A7C4(const char *path, void *dest, u32 size) {
     u8 *entries;
     void *result;
     u8 work[12];
-    u8 info[0x60];
+    LoadFile info;
 
     
 
@@ -660,11 +657,11 @@ s32 fn_1_12A7C4(const char *path, void *dest, u32 size) {
             return 0;
         }
     } else {
-        if (fn_1_45730((void *)path, info) != 0) {
+        if (fn_1_45730(path, &info) != 0) {
             s32 aligned;
-            aligned = (fn_1_45B2C(info) + 0x1F) & ~0x1F;
-            fn_1_458A0(info, dest, aligned, 0);
-            fn_1_45850(info);
+            aligned = (fn_1_45B2C(&info) + 0x1F) & ~0x1F;
+            fn_1_458A0(&info, dest, aligned, 0);
+            fn_1_45850(&info);
         }
     }
 
@@ -685,7 +682,7 @@ s32 fn_1_12A8A4(uptr arg0, void *arg1) {
     u8 *entries;
     sptr result;
     u8 work[12];
-    u8 info[0x60];
+    LoadFile info;
     fn_1_12A8A4_ArchiveState *state;
 
     state = (fn_1_12A8A4_ArchiveState *)&lbl_1_bss_897A0;
@@ -704,13 +701,13 @@ s32 fn_1_12A8A4(uptr arg0, void *arg1) {
             return 0;
         }
     } else {
-        if (fn_1_45730((void *)arg0, info) != 0) {
+        if (fn_1_45730((const char *)arg0, &info) != 0) {
             s32 aligned;
-            aligned = (fn_1_45B2C(info) + 0x1F) & ~0x1F;
+            aligned = (fn_1_45B2C(&info) + 0x1F) & ~0x1F;
             *(void **)arg1 = (void *)fn_1_45D0((*(u32 *)&lbl_801A6410), aligned,
                                        lbl_1_data_40608, 0x188);
-            fn_1_458A0(info, *(void **)arg1, aligned, 0);
-            fn_1_45850(info);
+            fn_1_458A0(&info, *(void **)arg1, aligned, 0);
+            fn_1_45850(&info);
         } else {
             OSPanic((char *)lbl_1_data_40608, 0x18C, lbl_1_data_40750);
         }
@@ -736,7 +733,7 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
     sptr result;
     s32 ok = 1;
     u8 work[12];
-    u8 info[0x50];
+    LoadFile info;
     fn_1_12A9BC_ArchiveState *state;
 
     state = (fn_1_12A9BC_ArchiveState *)&lbl_1_bss_897A0;
@@ -755,15 +752,15 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
             ok = 0;
         }
     } else {
-        if (fn_1_45730(arg0, info) != 0) {
+        if (fn_1_45730(arg0, &info) != 0) {
 {
     s32 aligned;
-            aligned = (fn_1_45B2C(info) + 0x1F) & ~0x1F;
+            aligned = (fn_1_45B2C(&info) + 0x1F) & ~0x1F;
             *(void **)arg1 = (void *)fn_1_45D0((*(u32 *)&lbl_801A6410), aligned,
                                        lbl_1_data_40608, 0x1AC);
-            fn_1_458A0(info, *(void **)arg1, aligned, 0);
+            fn_1_458A0(&info, *(void **)arg1, aligned, 0);
 }
-            fn_1_45850(info);
+            fn_1_45850(&info);
         } else {
             ok = 0;
         }

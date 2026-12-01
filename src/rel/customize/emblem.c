@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 #include "font.h"
 
 typedef struct EmbColor {
@@ -83,10 +84,6 @@ extern s32 fn_1_1318D4(void);
 extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_134AD4(void);
 extern u32 fn_1_13ABA8(u32);
-extern s32 fn_1_45730(void *, void *);
-extern u32 fn_1_45B2C(void *);
-extern void fn_1_458A0(void *, void *, u32, u32);
-extern void fn_1_45850(void *);
 extern s32 fn_1_F7BE4(u32);
 extern u32 fn_1_50A90(void *, u32, u32, u32, u32);
 extern void fn_1_496FC(f32, f32);
@@ -501,14 +498,14 @@ void fn_3_139F0(void) {
 
 /* fzgx:begin fn_3_13D98 */
 u32 fn_3_13D98(const char *path, uptr *out) {
-    u8 header[0x60];
+    LoadFile header;
     u8 buffer[0x2000] __attribute__((aligned(32)));
     u8 i;
     u32 count;
     u32 size;
 
-    if (fn_1_45730((void *)path, header) != 0) {
-        size = fn_1_45B2C(header);
+    if (fn_1_45730(path, &header) != 0) {
+        size = fn_1_45B2C(&header);
         count = size >> 13;
         if (count >= 0xc2) {
             count = 0xc2;
@@ -517,10 +514,10 @@ u32 fn_3_13D98(const char *path, uptr *out) {
             for (i = 0; i < count; i++) {
                 lbl_3_bss_A176C[i] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x236);
                 fn_80008BEC((void *)lbl_3_bss_A176C[i], 0, 0x2000);
-                fn_1_458A0(header, buffer, 0x2000, ((i << 13) + 0x1f) & ~0x1f);
+                fn_1_458A0(&header, buffer, 0x2000, ((i << 13) + 0x1f) & ~0x1f);
                 fn_80008BA8((void *)lbl_3_bss_A176C[i], buffer, 0x2000);
             }
-            fn_1_45850(header);
+            fn_1_45850(&header);
         }
     }
     return count;
@@ -529,7 +526,7 @@ u32 fn_3_13D98(const char *path, uptr *out) {
 
 /* fzgx:begin fn_3_13EA4 */
 u32 fn_3_13EA4(const char *path, uptr *output) {
-    u8 header[0x60];
+    LoadFile header;
     u8 buffer[0x2000] __attribute__((aligned(32)));
     uptr *out;
     u8 i;
@@ -539,8 +536,8 @@ u32 fn_3_13EA4(const char *path, uptr *output) {
 
     out = output;
     count = 0;
-    if (fn_1_45730((void *)path, header) != 0) {
-        size = fn_1_45B2C(header);
+    if (fn_1_45730(path, &header) != 0) {
+        size = fn_1_45B2C(&header);
         limit = size >> 13;
         if (limit >= 0x2c) {
             limit = 0x2c;
@@ -553,13 +550,13 @@ u32 fn_3_13EA4(const char *path, uptr *output) {
                     (fn_1_F7BE4(i) != 0)) {
                     out[(u8)count] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x27b);
                     fn_80008BEC((void *)out[(u8)count], 0, 0x2000);
-                    fn_1_458A0(header, buffer, 0x2000, ((i << 13) + 0x1f) & ~0x1f);
+                    fn_1_458A0(&header, buffer, 0x2000, ((i << 13) + 0x1f) & ~0x1f);
                     fn_80008BA8((void *)out[(u8)count], buffer, 0x2000);
                     count++;
                 }
             }
         }
-        fn_1_45850(header);
+        fn_1_45850(&header);
     }
     return (u8)count;
 }

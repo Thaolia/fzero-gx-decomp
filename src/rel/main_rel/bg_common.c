@@ -3,6 +3,7 @@
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/cloth.h"
 #include "game/vec3.h"
 
@@ -2157,10 +2158,6 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_451E4(void);
 extern void fn_1_D3214(void);
 extern u32 fn_1_46C70(char *);
-extern s32 fn_1_45730(char *, void *);
-extern u32 fn_1_45B2C(void *);
-extern uptr fn_1_45B68(void *);
-extern void fn_1_45850(void *);
 extern uptr fn_1_4630(u32, u32, char *, s32);
 extern int sprintf(char *, const char *, ...);
 extern void OSReport(const char *, ...);
@@ -2262,7 +2259,7 @@ __declspec(section ".fzgxpool") static void fzgx_data_prime(void) {
 
 void fn_1_10688C(void) {
     char name[0x80];
-    u8 info[0x5C];
+    LoadFile info;
     fn_1_10688C_Model *models[2];
     s32 j;
     u32 *set;
@@ -2281,13 +2278,13 @@ void fn_1_10688C(void) {
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 = 0;
     for (i = 0; i < 210; i++) {
         sprintf(name, "jpeg/compo/compo%03d.jpg", i + 1);
-        if (fn_1_45730(name, info) == 0) {
+        if (fn_1_45730(name, &info) == 0) {
             OSReport("file '%s' ", name);
             OSPanic(fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x83A, "is not in ARAM");
         }
-        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i] = fn_1_45B2C(info);
-        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = fn_1_45B68(info);
-        fn_1_45850(info);
+        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i] = fn_1_45B2C(&info);
+        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = fn_1_45B68(&info);
+        fn_1_45850(&info);
         if (fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 < fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i]) {
             fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 = fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i];
         }

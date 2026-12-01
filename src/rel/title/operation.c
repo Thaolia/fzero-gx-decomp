@@ -2,6 +2,7 @@
 #include "fzgx_interior.h"
 #include "rel/title/globals.h"
 #include "rel/title/operation.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/title/title.h"
 #include "font.h"
 #include "rel/main_rel/game.h"
@@ -3890,11 +3891,7 @@ struct fn_8_988C_lbl_801A6410 {
 extern u32 lbl_1_bss_970;
 extern const f32 lbl_8_rodata_194;
 
-extern s32 fn_1_45730(const char *, void *);
-extern u32 fn_1_45B2C(void *);
 extern void DCFlushRange(void *, u32);
-extern void fn_1_458A0(void *, uptr, u32, u32);
-extern void fn_1_45850(void *);
 extern void fn_1_A8F78(void);
 extern void fn_1_4BB0(void);
 
@@ -3908,7 +3905,7 @@ void fn_8_988C(void) {
     uptr *v184;
     uptr *v1A8;
     uptr *v1CC;
-    u8 res[0x5c];
+    LoadFile res;
     u8 buf[0xfc];
     s32 i;
     uptr base;
@@ -3930,23 +3927,23 @@ void fn_8_988C(void) {
     v1CC = (uptr *)(ctx + 0x1cc);
     for (i = 0; i < 9; i++) {
         sprintf((char *)buf, (const char *)(data + 0xe78), src[0]);
-        if (fn_1_45730((const char *)buf, res) != 0) {
-            v25C[0] = fn_1_45B2C(res);
+        if (fn_1_45730((const char *)buf, &res) != 0) {
+            v25C[0] = fn_1_45B2C(&res);
             v13C[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, v25C[0], (const char *)(data + 0xc84), 2454);
             DCFlushRange((void *)v13C[0], v25C[0] + 32);
-            fn_1_458A0(res, v13C[0], (v25C[0] + 31) & ~31, 0);
-            fn_1_45850(res);
+            fn_1_458A0(&res, (void *)v13C[0], (v25C[0] + 31) & ~31, 0);
+            fn_1_45850(&res);
         }
         sprintf((char *)buf, (const char *)(data + 0xe90), src[0]);
-        if (fn_1_45730((const char *)buf, res) != 0) {
+        if (fn_1_45730((const char *)buf, &res) != 0) {
             v160[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x620, (const char *)(data + 0xc84), 2472);
             v184[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1fc, (const char *)(data + 0xc84), 2473);
             v1A8[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x194, (const char *)(data + 0xc84), 2474);
             for (j = 0; j < 4; j++) {
                 v1CC[j] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, (const char *)(data + 0xc84), 2476);
             }
-            fn_1_458A0(res, *(uptr *)(ctx + 0x8), (fn_1_45B2C(res) + 31) & ~31, 0);
-            fn_1_45850(res);
+            fn_1_458A0(&res, (void *)*(uptr *)(ctx + 0x8), (fn_1_45B2C(&res) + 31) & ~31, 0);
+            fn_1_45850(&res);
             base = *(uptr *)(ctx + 0x8);
             fn_80008BA8((void *)v160[0], (void *)base, 0x5a0);
             fn_80008BA8((void *)v184[0], (void *)(base + 0x5a0), 0x1fc);

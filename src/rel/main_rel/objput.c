@@ -1,5 +1,6 @@
 #include "types.h"
 #include "dolphin/types.h"
+#include "rel/main_rel/loadfile.h"
 
 /* Object put: queues model draws into the depth ordering table (ord_tbl.c) together with the render
  * state and light matrices that were current when they were queued. */
@@ -125,10 +126,6 @@ extern void fn_80072014(ObjPutColor color);
 #endif
 extern void fn_800720B0(int enable);
 extern void fn_80070D60(void (**callbacks)(void));
-extern s32 fn_1_45730(const char *path, void *result);
-extern s32 fn_1_45B2C(void *file);
-extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
-extern s32 fn_1_45850(void *file);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 

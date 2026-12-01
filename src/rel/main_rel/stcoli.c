@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 
 typedef struct Fn1_1384C_Found Fn1_1384C_Found;
 
@@ -297,9 +298,6 @@ extern void lbl_8006D758(void);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006E0C8(void *);
 extern u32 fn_1_12860(void *, void *);
-extern int fn_1_45730(void *, void *);
-extern int fn_1_45850(void *);
-extern int fn_1_458A0(void *, void *, u32, u32);
 extern void *fn_1_45D0(u32 heap, u32 size, char *file, s32 line);
 extern void fn_1_465D0(char *, int);
 extern void fn_1_46B4(u32 heap, void *ptr, const char *file, int line);
@@ -519,7 +517,7 @@ static inline void init_runtimes(void) {
 
 void fn_1_13B98(s32 course, s32 initModels) {
     char path[32];
-    u8 file[0x5C];
+    LoadFile file;
     u32 compSize;
     u32 uncompSize;
     void *compData;
@@ -531,18 +529,18 @@ void fn_1_13B98(s32 course, s32 initModels) {
         stcoli_debug_course = -1;
     }
     sprintf((void *)path, (void *)("stage/COLI_COURSE%02d.lz"), course);
-    if (fn_1_45730(path, file) == 0) {
-        fn_1_45730("stage/COLI_COURSE01.lz", file);
+    if (fn_1_45730(path, &file) == 0) {
+        fn_1_45730("stage/COLI_COURSE01.lz", &file);
     }
-    fn_1_458A0(file, lbl_1_bss_3BC0, 0x20, 0);
+    fn_1_458A0(&file, lbl_1_bss_3BC0, 0x20, 0);
     compSize = (__lwbrx(lbl_1_bss_3BC0, 0) + 0x27) & ~0x1F;
     uncompSize = (__lwbrx(lbl_1_bss_3BC0, 4) + 0x1F) & ~0x1F;
     uncompData = fn_1_45D0(lbl_801A6410, uncompSize, "stcoli.c", 0x181);
     compData = fn_1_45D0(lbl_801A6410, compSize, "stcoli.c", 0x182);
-    if (fn_1_458A0(file, compData, compSize, 0) < 0) {
+    if (fn_1_458A0(&file, compData, compSize, 0) < 0) {
         OSPanic((void *)("stcoli.c"), 0x184, (void *)("cannot Read"));
     }
-    if (fn_1_45850(file) == 0) {
+    if (fn_1_45850(&file) == 0) {
         OSPanic((void *)("stcoli.c"), 0x185, (void *)("cannot Close"));
     }
     fn_1_12860(compData, uncompData);

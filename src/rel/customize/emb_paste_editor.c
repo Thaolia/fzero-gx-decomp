@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
@@ -114,8 +115,6 @@ typedef struct {
 
 typedef struct { u32 x; u32 y; u32 z; } fn_3_12E4C_Vec3;
 
-typedef struct LoadResult { u8 bytes[0x5C]; } LoadResult;
-
 typedef struct {
     u32 x;
     u32 y;
@@ -215,10 +214,6 @@ extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern s32 fn_1_80CC4(s32 id, s32 mode, s32 suffix, void *arg3);
 extern void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2);
 extern void *fn_1_7F254(void *arg0, s16 arg1);
-extern int fn_1_45730(void *arg0, LoadResult *result);
-extern u32 fn_1_45B2C(LoadResult *);
-extern void fn_1_458A0(LoadResult *, void *, u32, u32);
-extern void fn_1_45850(LoadResult *);
 extern s32 fn_1_F7BE4(s16 arg0);
 #ifdef __MWERKS__
 extern u8 fn_3_10260__fzgx_offset_0[];
@@ -2375,8 +2370,8 @@ void fn_3_11FF0_fzgx_bss_order(void) {
 void fn_3_11FF0(void) {
     u8 buffer1[0x2000] __attribute__((aligned(32)));
     u8 buffer2[0x2000] __attribute__((aligned(32)));
-    LoadResult file1;
-    LoadResult file2;
+    LoadFile file1;
+    LoadFile file2;
     fn_3_11FF0_Vec3 pos = {0.0f, 0.0f, 5.0f};
     fn_3_11FF0_Vec3 target = {0.0f, 0.0f, 0.0f};
     fn_3_11FF0_Vec3 up = {0.0f, 1.0f, 0.0f};

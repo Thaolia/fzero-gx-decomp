@@ -3,6 +3,7 @@
 extern int sprintf(char *, const char *, ...);
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/som.h"
+#include "rel/main_rel/loadfile.h"
 
 extern u32 lbl_1_bss_3BBC;
 #ifndef __MWERKS__
@@ -13,23 +14,20 @@ extern u32 lbl_1_bss_3BBC;
 #endif
 extern void fn_1_465D0(char *, int);
 
-extern int fn_1_458A0(void *, void *, u32, u32);
 extern void OSPanic(const void *, int, const void *, ...);
 
 /* fzgx:begin fn_1_1304C */
 typedef void (*SomCallback)(u32);
 
 typedef struct SomSource {
-    u8 pad_0[0x80];
+    char path[0x80];
     u8 *dst;
     SomCallback callback;
 } SomSource;
 
-extern int fn_1_45730(void *source, void *file);
-extern int fn_1_45850(void *file);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern u8 fn_1_1361C(void *file, void *buffers);
+extern u8 fn_1_1361C(LoadFile *file, void *buffers);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern volatile int lbl_801A6410[1];  /* fzgx-allow: S2 volatile keeps the verified access order */
 extern volatile u32 lbl_1_data_5184;  /* fzgx-allow: S2 volatile keeps the verified access order */
@@ -38,11 +36,11 @@ extern u8 lbl_1_bss_1800[];
 #endif
 
 /* LZSS decoder: 4 KB ring buffer, 12-bit offsets, 4-bit lengths (threshold 2). */
-u32 *fn_1_1304C(SomSource *source, void *image) {
+u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     u32 size;
     void *buffers[2];
     u32 header[2];
-    u8 file[0x5c];
+    LoadFile file;
     u8 window[0x1000 + 0x12 - 1];
     int offset;
     int r;
@@ -71,22 +69,22 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
     lbl_1_bss_3B30.unk_88 = 0;
 #endif
     if (image != 0) {
-        fn_80008BA8(file, image, 0x5c);
-    } else if (fn_1_45730(source, file) == 0) {
+        fn_80008BA8(&file, image, sizeof(LoadFile));
+    } else if (fn_1_45730(source->path, &file) == 0) {
         return 0;
     }
 
     buffers[0] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x243);
     buffers[1] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x244);
 
-    header[0] = fn_1_1361C(file, buffers) << 24;
-    header[0] |= fn_1_1361C(file, buffers) << 16;
-    header[0] |= fn_1_1361C(file, buffers) << 8;
-    header[0] |= fn_1_1361C(file, buffers);
-    header[1] = fn_1_1361C(file, buffers) << 24;
-    header[1] |= fn_1_1361C(file, buffers) << 16;
-    header[1] |= fn_1_1361C(file, buffers) << 8;
-    header[1] |= fn_1_1361C(file, buffers);
+    header[0] = fn_1_1361C(&file, buffers) << 24;
+    header[0] |= fn_1_1361C(&file, buffers) << 16;
+    header[0] |= fn_1_1361C(&file, buffers) << 8;
+    header[0] |= fn_1_1361C(&file, buffers);
+    header[1] = fn_1_1361C(&file, buffers) << 24;
+    header[1] |= fn_1_1361C(&file, buffers) << 16;
+    header[1] |= fn_1_1361C(&file, buffers) << 8;
+    header[1] |= fn_1_1361C(&file, buffers);
 
     end = __lwbrx(header, 0) + 8;
     size = __lwbrx(header, 4);
@@ -107,14 +105,14 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
             if (pos >= end) {
                 break;
             }
-            flags = fn_1_1361C(file, buffers) | 0xff00;
+            flags = fn_1_1361C(&file, buffers) | 0xff00;
             pos++;
         }
         if (flags & 1) {
             if (pos >= end) {
                 break;
             }
-            c = fn_1_1361C(file, buffers);
+            c = fn_1_1361C(&file, buffers);
             *out++ = c;
             pos++;
             window[r] = c;
@@ -124,11 +122,11 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
             if (pos >= end) {
                 break;
             }
-            offset = fn_1_1361C(file, buffers);
+            offset = fn_1_1361C(&file, buffers);
             if (pos + 1 >= end) {
                 break;
             }
-            len = fn_1_1361C(file, buffers);
+            len = fn_1_1361C(&file, buffers);
             pos += 2;
             offset |= (len & 0xf0) << 4;
             len = (len & 0xf) + 2;
@@ -142,7 +140,7 @@ u32 *fn_1_1304C(SomSource *source, void *image) {
         }
     }
 
-    fn_1_45850(file);
+    fn_1_45850(&file);
     fn_1_46B4(lbl_801A6410[0], buffers[1], (const char *)&lbl_1_data_5188, 0x277);
     fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);
     if (callback != 0) {
@@ -196,9 +194,7 @@ extern void lbl_8006DC6C(void *);
 extern void lbl_8006E1B0(void *, void *);
 extern s32 lbl_8006D24C(f32, f32);
 
-extern s32 fn_1_45B2C(void *arg0);
-
-u8 fn_1_1350C(void *arg0, u8 *arg1) {
+u8 fn_1_1350C(LoadFile *arg0, u8 *arg1) {
     s32 size;
     u8 result;
     if (lbl_1_bss_3B28 == 0) {
@@ -226,8 +222,7 @@ u8 fn_1_1350C(void *arg0, u8 *arg1) {
 /* fzgx:end fn_1_1350C */
 
 /* fzgx:begin fn_1_1361C */
-extern void fn_1_45964(void *a, void *buf, int n, u32 off, void *cb);
-extern void fn_1_1383C(void);
+extern void fn_1_1383C(uptr request);
 extern void DCInvalidateRange(void *addr, u32 len);
 extern void fn_8000659C(void);
 extern void fn_1_3308(void);
@@ -260,7 +255,7 @@ typedef struct {
 #endif
 
 
-u8 fn_1_1361C(void *a, void *b_ptr) {
+u8 fn_1_1361C(LoadFile *a, void *b_ptr) {
     uptr *b = (uptr *)b_ptr;
 #ifdef __MWERKS__
     SomRing *s = (SomRing *)lbl_1_bss_1800;
@@ -313,7 +308,7 @@ u8 fn_1_1361C(void *a, void *b_ptr) {
 /* fzgx:end fn_1_1361C */
 
 /* fzgx:begin fn_1_1383C */
-void fn_1_1383C(void) {
+void fn_1_1383C(uptr request) {
     lbl_1_bss_3BBC = 1;
 }
 /* fzgx:end fn_1_1383C */

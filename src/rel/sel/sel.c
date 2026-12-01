@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/memcard_card.h"
 #include "sofdec/sj.h"
 
@@ -75,11 +76,6 @@ typedef struct {
 } SelState;
 
 typedef struct {
-    u8 pad_0[0x58];
-    void *value;
-} SelArcInfo;
-
-typedef struct {
     u8 pad_0[0x324];
     s32 unk_324;
     u8 pad_328[0x440 - 0x328];
@@ -128,10 +124,7 @@ extern void *lbl_1_bss_71684;
 extern u32 lbl_801A6410;
 
 extern s32 fn_1_152970(s16 *, s16 *, s16, u32, SelCell *, s16, s16);
-extern s32 fn_1_45730(const char *, SelArcInfo *);
 extern void OSPanic(const char *, int, const char *, ...);
-extern s32 fn_1_45B2C(SelArcInfo *);
-extern void fn_1_45850(SelArcInfo *);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_A0680(void);
 extern void *fn_1_4630(u32, u32, const char *, s32);
@@ -2721,7 +2714,7 @@ static inline void sel_reset_players(void) {
 }
 
 void _prolog(void) {
-    SelArcInfo info;
+    LoadFile info;
     SelState *state;
     u32 heap;
     u32 size;

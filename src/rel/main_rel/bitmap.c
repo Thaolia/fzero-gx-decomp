@@ -2,6 +2,7 @@
 #include "dolphin/os/OSArena.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bitmap.h"
+#include "rel/main_rel/loadfile.h"
 
 extern s32 lbl_801A6410;
 extern u32 lbl_801A66B4;
@@ -25,12 +26,8 @@ extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_4DDC0(void);
 extern void fn_1_4F724(void);
 extern void strcpy(void *arg0, void *arg1);
-extern s32 fn_1_45730(void *, void *);
 extern size_t strlen(const char *);
 extern s32 strncmp(const char *, const char *, size_t);
-extern s32 fn_1_45B2C(void *);
-extern s32 fn_1_458A0(void *, void *, u32, u32);
-extern s32 fn_1_45850(void *);
 extern u32 fn_1_12860(void *, void *);
 extern u32 fn_1_12F78(const char *, void *);
 extern void DCFlushRange(void *, u32);
@@ -63,12 +60,11 @@ typedef struct {
  u8 unk_24;
  u8 pad_25[3];
 } Obj_1_47AD4_Arg0;
-typedef struct { u32 unk_0; u8 pad_4[0x58]; } Sig_1_47AD4_Info;
 typedef struct { u32 unk_0; u32 unk_4; u16 unk_8; u16 unk_A; } Tex_1_47AD4_Entry;
 s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  Obj_1_47AD4_Arg0 *arg0 = (Obj_1_47AD4_Arg0 *)arg0_bmp;
  Tex_1_47AD4_Entry *entry;
- Sig_1_47AD4_Info info;
+ LoadFile info;
  uptr dst;
  uptr hdr;
  uptr arena;
@@ -83,7 +79,7 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  s32 tmp_fn_1_45850;
  fn_8006FDEC();
  name=*((lbl_801A66B4) + arg0->unk_4);
- if(fn_1_45730((void *)name,&info)==0) return 0;
+ if(fn_1_45730(name,&info)==0) return 0;
  if(arg1==0) *(&lbl_1_data_6CA0.unk_0+arg1*3)=lbl_801A6410;
  handle=*(&lbl_1_data_6CA0.unk_0+arg1*3);
  len=strlen(name);

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "game/vec3.h"
 
 /* A loaded model resource as the loader functions return it. */
@@ -64,9 +65,6 @@ extern void fn_800745A4(s32, s32, s32, s32, s32, s32);
 
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern int fn_1_45730(void *name, void *file);
-extern int fn_1_458A0(void *file, void *buffer, u32 size, u32 offset);
-extern int fn_1_45850(void *file);
 extern u32 fn_1_12860(void *src, void *dst);
 extern u32 fn_1_12F78(const char *name, void *dst);
 extern s32 fn_1_58C4(void);
@@ -134,7 +132,7 @@ s32 lbl_1_bss_7AD70;
 
 /* fzgx:begin fn_1_D35D4 */
 void *fn_1_D35D4(void *name, void *user) {
-    u8 local[0x58];
+    LoadFile file;
     u32 size1;
     u32 size0;
     void *buffer1;
@@ -142,10 +140,10 @@ void *fn_1_D35D4(void *name, void *user) {
     void *buffer0;
     MdlModel *object;
 
-    if (fn_1_45730(name, local) == 0) {
+    if (fn_1_45730(name, &file) == 0) {
         return 0;
     }
-    if (fn_1_458A0(local, lbl_1_bss_3BC0, 32, 0) < 0) {
+    if (fn_1_458A0(&file, lbl_1_bss_3BC0, 32, 0) < 0) {
         return 0;
     }
 
@@ -161,10 +159,10 @@ void *fn_1_D35D4(void *name, void *user) {
     if (buffer1 == 0) {
         return 0;
     }
-    if (fn_1_458A0(local, buffer1, size0, 0) < 0) {
+    if (fn_1_458A0(&file, buffer1, size0, 0) < 0) {
         return 0;
     }
-    if (fn_1_45850(local) == 0) {
+    if (fn_1_45850(&file) == 0) {
         return 0;
     }
     fn_1_12860(buffer1, data);
@@ -179,16 +177,16 @@ void *fn_1_D35D4(void *name, void *user) {
 /* fzgx:begin fn_1_D3768 */
 // Loads, prepares, and submits the owner's model payload.
 void *fn_1_D3768(void *name, void *user) {
-    u8 buffer[0x58];
+    LoadFile file;
     u32 data_size;
     MdlModel *result;
     u32 aligned_size;
     void *data;
 
-    if (fn_1_45730(name, buffer) == 0) {
+    if (fn_1_45730(name, &file) == 0) {
         return 0;
     }
-    if (fn_1_458A0(buffer, lbl_1_bss_3BC0, 32, 0) < 0) {
+    if (fn_1_458A0(&file, lbl_1_bss_3BC0, 32, 0) < 0) {
         return 0;
     }
 
@@ -200,7 +198,7 @@ void *fn_1_D3768(void *name, void *user) {
     if (result == 0) {
         return 0;
     }
-    if (fn_1_45850(buffer) == 0) {
+    if (fn_1_45850(&file) == 0) {
         return 0;
     }
 
@@ -226,7 +224,7 @@ void *fn_1_D38A4(void *data, void *base) {
 
 /* fzgx:begin fn_1_D38C4 */
 void *fn_1_D38C4(void *name) {
-    u8 path[96];
+    LoadFile file;
     u32 size2;
     u32 size;
     void *data2;
@@ -234,10 +232,10 @@ void *fn_1_D38C4(void *name) {
     void *data;
     MdlModel *result;
 
-    if (fn_1_45730(name, path) == 0) {
+    if (fn_1_45730(name, &file) == 0) {
         return 0;
     }
-    if (fn_1_458A0(path, lbl_1_bss_3BC0, 0x20, 0) < 0) {
+    if (fn_1_458A0(&file, lbl_1_bss_3BC0, 0x20, 0) < 0) {
         return 0;
     }
 
@@ -253,10 +251,10 @@ void *fn_1_D38C4(void *name) {
     if (data2 == 0) {
         return 0;
     }
-    if (fn_1_458A0(path, data2, size, 0) < 0) {
+    if (fn_1_458A0(&file, data2, size, 0) < 0) {
         return 0;
     }
-    if (fn_1_45850(path) == 0) {
+    if (fn_1_45850(&file) == 0) {
         return 0;
     }
 
@@ -272,17 +270,17 @@ void *fn_1_D38C4(void *name) {
 
 /* fzgx:begin fn_1_D3A4C */
 void *fn_1_D3A4C(void *name) {
-    u8 buffer[96];
+    LoadFile file;
     uptr result;
     u32 size;
     uptr ptr;
     u32 value0;
     u32 value1;
 
-    if (fn_1_45730(name, buffer) == 0) {
+    if (fn_1_45730(name, &file) == 0) {
         return 0;
     }
-    if (fn_1_458A0(buffer, lbl_1_bss_3BC0, 32, 0) < 0) {
+    if (fn_1_458A0(&file, lbl_1_bss_3BC0, 32, 0) < 0) {
         return 0;
     }
 
@@ -294,7 +292,7 @@ void *fn_1_D3A4C(void *name) {
     if (result == 0) {
         return 0;
     }
-    if (fn_1_45850(buffer) == 0) {
+    if (fn_1_45850(&file) == 0) {
         return 0;
     }
 

@@ -2,6 +2,7 @@
 #include "fzgx_interior.h"
 #include "rel/interview/globals.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/interview/interview.h"
 #include "font.h"
 #include "rel/interview/camera_track.h"
@@ -480,10 +481,6 @@ typedef struct fn_17_613C_InterviewTextParams {
     fn_17_613C_InterviewColor color;
     u8 pad_3C[0x1C];
 } fn_17_613C_InterviewTextParams;
-
-typedef struct {
-    u8 pad[0x5C];
-} File_72C0;
 
 struct fn_17_7728_Arg0 {
  f32 unk_0; u8 pad_4[0x1C]; s16 unk_20; s16 unk_22; s16 unk_24; u8 pad_26[2];
@@ -2529,10 +2526,6 @@ extern void *fn_80077A20(InterviewModel *, void **);
 extern u8 lbl_17_bss_2;
 extern u8 lbl_17_bss_3[9];
 extern f32 lbl_17_bss_160[4];
-extern int fn_1_45730(char *, File_72C0 *);
-extern s32 fn_1_45B2C(File_72C0 *);
-extern u32 fn_1_458A0(File_72C0 *, void *, u32, u32);
-extern u32 fn_1_45850(File_72C0 *);
 extern void fn_17_7728();
 extern void fn_17_7A74(fn_17_7A74_State *state);
 extern void lbl_8006D5A4(fn_17_7A74_Vec *a, fn_17_7A74_Vec *b, fn_17_7A74_Vec *out, f32 t);
@@ -143854,7 +143847,7 @@ uptr fn_17_72C0(u32 arg0) {
     char buf[128];
     Entry_72C0 *q;
     Entry_72C0 *p;
-    File_72C0 file;
+    LoadFile file;
     u32 name;
     int i;
     char * lab_t0;

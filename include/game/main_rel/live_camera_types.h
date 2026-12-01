@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/live_camera.h"
 #include "psvec.h"
 #include "dolphin/hw_regs.h"
@@ -23,19 +24,6 @@ struct fn_1_E174_lbl_1_rodata_4E0 {
 #include "game/main_rel/adxt_stop_types.h"
 
 #include "game/vec3.h"
-
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} Sig_fn_1_45730_LoadEntry;
-
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    Sig_fn_1_45730_LoadEntry entry;
-} Sig_fn_1_45730_LoadResult;
 
 typedef struct {
     u8 unk_0;
@@ -66,10 +54,6 @@ typedef struct {
 } LiveCamMtx;
 
 extern u32 fn_1_A1588(Sig_ADXT_Stop_ADXTHandle *, u32);
-extern int fn_1_45730(char *, Sig_fn_1_45730_LoadResult *);
-extern u32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
-extern void fn_1_458A0(Sig_fn_1_45730_LoadResult *, void *, u32, u32);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
 extern u32 fn_1_107B8(Sig_fn_1_101D0_Fn_1_101D0_State *);
 extern void fn_1_862D4(int, Vec3 *);
 /* returns a status in r3 (fn_1_648DC tests it; stcoli.c callers store it) */

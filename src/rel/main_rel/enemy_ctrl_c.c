@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/globals.h"
 
 #include "rel/main_rel/enemy_ctrl.h"
@@ -522,21 +523,6 @@ typedef struct {
     u8 a;
 } GXColor;
 
-/* _prologue */
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} LoadEntry;
-
-/* _prologue */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    LoadEntry entry;
-} LoadResult;
-
 /* fn_1_C489C */
 struct fn_1_C489C_p_lbl_1_rodata_5168_40_E12 {
     u8 unk_0;
@@ -1033,10 +1019,6 @@ extern u32 fn_1_3F7D0(void);
  * accessory.c declare u32 too. Retail's body (lbz, blr) fits both types. game.c still defines it as u8. */
 extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
-extern int fn_1_45730(void *arg0, LoadResult *result);
-extern void fn_1_45850(void *);
-extern s32 fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
-extern u32 fn_1_45B2C(void *);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
@@ -1488,7 +1470,7 @@ extern u32 lbl_1_bss_7ACDC;
 s32 fn_1_D123C(u32 arg0) {
     u8 *base = (u8 *)&lbl_1_data_3D670;
     char buf[0x78];
-    LoadResult res;
+    LoadFile res;
     s32 sid;
     void *ptr;
     s16 f;

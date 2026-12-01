@@ -2,6 +2,7 @@
 #include "font.h"
 #include "dolphin/gx.h"
 #include "dolphin/arq.h"
+#include "rel/main_rel/loadfile.h"
 
 /* main_rel and DOL interfaces used by the movie module */
 typedef struct GXTexObj { u32 dummy[8]; } GXTexObj;
@@ -58,8 +59,6 @@ typedef struct MovieConfig {
     u32 unk_20;
     u8 pad_24[0xC];
 } MovieConfig;
-
-typedef struct { u32 words[0x18]; } MovieLoadResult;
 
 typedef struct MovieSubtitle {
     s32 start;
@@ -203,9 +202,6 @@ extern void fn_1_4965C(u8);
 extern void fn_1_496FC(f32, f32);
 extern u32 fn_1_4AEC0(u32);
 extern u32 fn_1_4AEE8(u32);
-extern int fn_1_45730(const char *, MovieLoadResult *);
-extern u32 fn_1_45B2C(MovieLoadResult *);
-extern void fn_1_458A0(MovieLoadResult *, void *, u32, u32);
 extern u32 fn_1_A1588(void *, u32);
 extern void fn_1_A2A70(u32, s32);
 extern u32 fn_1_13ABA8(u32);
@@ -980,7 +976,7 @@ void fn_5_169C(void) {
     s16 pending;
     s8 i;
     u32 size;
-    MovieLoadResult result;
+    LoadFile result;
     MovieConfig config;
     MovieInit init;
     char path[32];

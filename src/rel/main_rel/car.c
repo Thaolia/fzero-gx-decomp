@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 #include "mmu_addr.h"
 #define lbl_1_bss_6D820 globals_h_6D820
 #define lbl_1_bss_6D838 globals_h_6D838
@@ -585,21 +586,6 @@ typedef struct {
     u8 pad_380[0x380];
     u32 unk_380;
 } Sig_fn_1_7F658_Sub;
-
-/* fn_1_7FAA8 */
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} Sig_fn_1_45730_LoadEntry;
-
-/* fn_1_7FAA8 */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    Sig_fn_1_45730_LoadEntry entry;
-} Sig_fn_1_45730_LoadResult;
 
 /* fn_1_7FAA8 */
 typedef struct {
@@ -3434,9 +3420,6 @@ extern void fn_1_43120(void *object, u32 index, Vec3 *vector);
 extern void *fn_1_435C(void *);
 extern void fn_1_43E8(u32);
 extern void fn_1_43F4(void);
-extern int fn_1_45730(void *, Sig_fn_1_45730_LoadResult *);
-extern void fn_1_45850(Sig_fn_1_45730_LoadResult *);
-extern s32 fn_1_45B2C(Sig_fn_1_45730_LoadResult *);
 extern void *fn_1_45D0(int, s32, const char *, s32);
 extern void *fn_1_4630(u32, u32, void *, u32);
 extern s32 fn_1_465D0(char *path, s32 arg1);
@@ -5677,7 +5660,7 @@ static inline s32 fn_1_7FAA8_impl(CarListEntry *list, s32 count, s32 initial) {
     s32 bit;
     s16 k;
     s32 flag;
-    Sig_fn_1_45730_LoadResult res;
+    LoadFile res;
     char buf[0x20];
 
     total = 0;

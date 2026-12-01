@@ -23,6 +23,7 @@
 #include "types.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/memcard.h"
 #include "rel/main_rel/driver.h"
@@ -1368,11 +1369,6 @@ typedef struct {
 
 /* fn_1_C062C */
 typedef struct {
-    u8 pad_0[0x5C];
-} FileInfo;
-
-/* fn_1_C062C */
-typedef struct {
     u8 pad_0[8];
     void *unk_8;
     u32 unk_C;
@@ -1610,9 +1606,6 @@ extern void fn_1_43E8(u32 arg0);
 extern void fn_1_43F4(void);
 extern u32 fn_1_44884(void *);
 extern u32 fn_1_451C(void);
-extern int fn_1_45730(void *, FileInfo *);
-extern int fn_1_45850(FileInfo *);
-extern int fn_1_458A0(FileInfo *, void *, u32, u32);
 
 extern s32 fn_1_465D0(char *, s32);
 
@@ -13703,7 +13696,7 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
     s32 size;
     void *icon;
     char date[0x100];
-    FileInfo file;
+    LoadFile file;
     MemcardRequest info;
     CalTime ct;
     char name[0x20];
@@ -13851,7 +13844,7 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
     u8 *buf;
     char name[0x100];
     char date[0x100];
-    FileInfo file;
+    LoadFile file;
     MemcardRequest info;
     CalTime ct;
 

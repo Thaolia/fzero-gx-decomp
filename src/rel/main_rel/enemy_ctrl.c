@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/loadfile.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 
@@ -637,27 +638,6 @@ typedef struct {
     u8 a;
 } GXColor;
 
-/* _prologue */
-#ifndef FZGX_TYPEDEF_LoadEntry
-#define FZGX_TYPEDEF_LoadEntry
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} LoadEntry;
-#endif
-
-/* _prologue */
-#ifndef FZGX_TYPEDEF_LoadResult
-#define FZGX_TYPEDEF_LoadResult
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    LoadEntry entry;
-} LoadResult;
-#endif
-
 /* fn_1_C489C */
 struct fn_1_C489C_p_lbl_1_rodata_5168_40_E12 {
     u8 unk_0;
@@ -1168,10 +1148,6 @@ extern u32 fn_1_3F7D0(void);
  * accessory.c declare u32 too. Retail's body (lbz, blr) fits both types. game.c still defines it as u8. */
 extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
-extern int fn_1_45730(void *arg0, LoadResult *result);
-extern void fn_1_45850(void *);
-extern void fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
-extern u32 fn_1_45B2C(void *);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_1_465D0(s32 arg0, s32 arg1);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
@@ -1684,24 +1660,8 @@ u32 fn_1_C39FC(void) {
 /* fzgx:begin fn_1_C3A0C noprologue */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 
-#ifndef FZGX_TYPEDEF_LoadEntry
-#define FZGX_TYPEDEF_LoadEntry
-typedef struct {
-    u32 flags;
-    s32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} LoadEntry;
-#endif
-#ifndef FZGX_TYPEDEF_LoadResult
-#define FZGX_TYPEDEF_LoadResult
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x48];
-    LoadEntry entry;
-} LoadResult;
-#endif
 #ifndef FZGX_TYPEDEF_CpuZone
 #define FZGX_TYPEDEF_CpuZone
 typedef struct {
@@ -2120,9 +2080,6 @@ extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern uptr fn_1_14DC4(void);
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern s32 fn_1_214C4(f32 *out, s32 start, f32 x);
-extern int fn_1_45730(void *arg0, LoadResult *result);
-extern void fn_1_45850(void *);
-extern void fn_1_458A0(void *file, void *dest, u32 size, u32 offset);
 extern u8 *fn_1_14F04(void);
 extern u8 fn_1_3F1F8(void);
 extern void fn_1_207DC(struct Sig_fn_1_207DC_A *, void *, f32);
@@ -2258,7 +2215,7 @@ void fn_1_C3A0C(Machine *arg0) {
     f32 mid;
     s32 index;
     EnemyTrack *t;
-    LoadResult res;
+    LoadFile res;
     char name[32];
     f32 tmp;
     f32 tmp2;

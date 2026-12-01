@@ -1,6 +1,7 @@
 #include "types.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/burner.h"
 #include "fpscr.h"
 #include "psvec.h"
@@ -1287,10 +1288,6 @@ extern void GXPeekZ(u32, u32, void *);
 extern void GXPokeAlphaRead(u32 arg0);
 extern void fn_8003432C(u32, u32, u32 *);
 extern void fn_80006E10(const char *path);
-extern s32 fn_1_45730(void *, void *);
-extern s32 fn_1_45B2C(void *);
-extern void fn_1_458A0(void *, void *, u32, u32);
-extern void fn_1_45850(void *);
 extern void fn_1_4247C(void *, void *, void *);
 extern void fn_1_426E4(void *, void *);
 extern s32 fn_1_9D93C(s32, u32 *);
@@ -5839,7 +5836,7 @@ static inline void fn_1_9D420_motion(fn_1_9D420_Animator *anim) {
 void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
     s32 skl_size;
     s32 mta_size;
-    u8 info[0x60];
+    LoadFile info;
     char path[0x80];
     s32 i;
     s32 j;
@@ -5868,12 +5865,12 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
                     skl = (void **)lbl_1_bss_6EA7C;
                     if (skl[j] == NULL) {
                         sprintf(path, "%s.skl", name);
-                        if (fn_1_45730(path, info) != 0) {
-                            skl_size = fn_1_45B2C(info);
+                        if (fn_1_45730(path, &info) != 0) {
+                            skl_size = fn_1_45B2C(&info);
                             skl_size = (skl_size + 0x1F) & ~0x1F;
                             skl[j] = fn_1_45D0(lbl_801A6410, skl_size, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8F5);
-                            fn_1_458A0(info, skl[j], skl_size, 0);
-                            fn_1_45850(info);
+                            fn_1_458A0(&info, skl[j], skl_size, 0);
+                            fn_1_45850(&info);
                         }
                     }
                     if (skl[j] != NULL) {
@@ -5885,12 +5882,12 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
                     mta = (void **)lbl_1_bss_6EA78;
                     if (mta[j] == NULL) {
                         sprintf(path, "%s_test.mta", name);
-                        if (fn_1_45730(path, info) != 0) {
-                            mta_size = fn_1_45B2C(info);
+                        if (fn_1_45730(path, &info) != 0) {
+                            mta_size = fn_1_45B2C(&info);
                             mta_size = (mta_size + 0x1F) & ~0x1F;
                             mta[j] = fn_1_45D0(lbl_801A6410, mta_size, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x907);
-                            fn_1_458A0(info, mta[j], mta_size, 0);
-                            fn_1_45850(info);
+                            fn_1_458A0(&info, mta[j], mta_size, 0);
+                            fn_1_45850(&info);
                         }
                     }
                     if (mta[j] != NULL) {

@@ -6,21 +6,7 @@
 #include "dol/avfile.h"
 #include "sdk_addresses.h"
 #include "dolphin/arq.h"
-
-/* one slot of the load table (lbl_1_bss_384D8) */
-typedef struct LoadEntry {
-    u32 flags;
-    s32 id;
-    uptr addr;
-    u32 size;
-} LoadEntry;
-
-/* a file opened by fn_1_45730: from an ARAM archive slot (kind 1) or from the disc */
-typedef struct LoadFile {
-    s32 kind;
-    AvFile file;
-    LoadEntry entry;
-} LoadFile;
+#include "rel/main_rel/loadfile.h"
 
 typedef struct Fn464BCEntry {
     u32 unk_00;
