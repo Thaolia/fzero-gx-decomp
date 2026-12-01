@@ -457,5 +457,17 @@
    "28": "u32",
    "2C": "void *"
   }
+ },
+ "lbl_1_bss_384D8": {
+  "type": "struct LoadTable"
+ },
+ "lbl_1_bss_3DFF4": {
+  "type": "struct LoadArenaEnd"
+ },
+ "lbl_1_bss_384D0": {
+  "type": "struct LoadArqState"
+ },
+ "lbl_1_bss_3DCDC": {
+  "type": "struct LoadArena"
  }
 }

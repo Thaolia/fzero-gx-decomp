@@ -11,28 +11,16 @@
 extern u32 lbl_1_bss_384C0;
 
 // lbl_1_bss_384D8: .bss size 0x5800, 8 refs from load.c
-typedef struct {
-    u32 unk_0;  // 6 loads, 8 stores
-    u32 unk_4;  // 12 loads, 0 stores
-    u32 unk_8;  // 12 loads, 0 stores
-    u32 unk_C;  // 24 loads, 0 stores
-    u32 unk_10;  // 26 loads, 0 stores
-    u8 pad_14[0x57EC];
-} Obj_1_bss_384D8;
-extern Obj_1_bss_384D8 lbl_1_bss_384D8;
+extern struct LoadTable lbl_1_bss_384D8;
 
 // lbl_1_bss_3DCDC: .bss size 0x8, 4 refs from load.c
-extern u32 lbl_1_bss_3DCDC;
+extern struct LoadArena lbl_1_bss_3DCDC;
 
 // lbl_1_bss_3DFF4: .bss size 0xC, 3 refs from load.c
-typedef struct {
-    u32 unk_0;  // 2 loads, 1 stores
-    u8 pad_4[0x8];
-} Obj_1_bss_3DFF4;
-extern Obj_1_bss_3DFF4 lbl_1_bss_3DFF4;
+extern struct LoadArenaEnd lbl_1_bss_3DFF4;
 
 // lbl_1_bss_384D0: .bss size 0x8, 3 refs from load.c
-extern u32 lbl_1_bss_384D0;
+extern struct LoadArqState lbl_1_bss_384D0;
 
 // lbl_1_data_6730: .data size 0x4C, 3 refs from load.c (own data block)
 extern u8 lbl_1_data_6730[0x4C];

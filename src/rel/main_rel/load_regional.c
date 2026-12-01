@@ -1,6 +1,7 @@
 /* Previously matched Japan/PAL units of load.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/load_state.h"
 #include "rel/main_rel/load.h"
 #include "dolphin/dvd.h"
 #include "sdk_addresses.h"
@@ -73,13 +74,11 @@ extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
 extern int fn_1_45AD4(void);
 extern void fn_1_45A58(uptr arg0);
-extern u32 lbl_1_bss_3DCE4[17];
 extern void fn_1_3BDC(u32 arg0);
 extern void fn_8000659C(void);
 extern u32 lbl_1_bss_384C4;
 extern u32 fn_1_46A8C(u32 value);
 extern u32 lbl_1_bss_3DCD8;
-extern u32 lbl_1_bss_3DD28[179];
 extern void fn_1_47EE4(s32 index);
 extern void fn_1_485C8(u32 arg0);
 extern void fn_1_48140(int index);
@@ -140,7 +139,7 @@ extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 
 /* fzgx:begin fn_1_46A60 */
 void fn_1_46A60(void) {
-    fn_1_46A8C(lbl_1_bss_3DCDC);
+    fn_1_46A8C(lbl_1_bss_3DCDC.start);
 }
 /* fzgx:end fn_1_46A60 */
 
@@ -200,7 +199,7 @@ int fn_1_45CD8(int index) {
 
     for (j = 0; j < 0x400; j++) {
         index++;
-        if ((&lbl_1_bss_384D8.unk_0)[index * 4] == 0) {
+        if (lbl_1_bss_384D8.entries[index].flags == 0) {
             return index;
         }
         if (index >= 0x400) {
@@ -213,39 +212,32 @@ int fn_1_45CD8(int index) {
 /* fzgx:end fn_1_45CD8 */
 
 /* fzgx:begin fn_1_45D78 */
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-} fn_1_45D78_LoadEntry;
-
 int fn_1_45D78(u32 start, u32 size, u32 *out_end, s32 mode) {
     u32 limit;
-    fn_1_45D78_LoadEntry *entry;
+    LoadEntry *entry;
     u32 i;
     u32 total;
     u32 end;
 
     limit = start + size;
-    entry = (fn_1_45D78_LoadEntry *)&lbl_1_bss_384D8;
+    entry = lbl_1_bss_384D8.entries;
     total = -1;
     for (i = 0; i < 0x400; i++, entry++) {
-        if (entry->unk_0 != 0) {
-            if (entry->unk_8 < limit) {
-                end = entry->unk_8 + entry->unk_C;
+        if (entry->flags != 0) {
+            if (entry->addr < limit) {
+                end = entry->addr + entry->size;
                 if (end > start) {
-                    if (mode == 0 && (entry->unk_0 & 0x10000000) != 0) {
+                    if (mode == 0 && (entry->flags & 0x10000000) != 0) {
                         if (out_end != 0) {
                             *out_end = end;
                         }
                         return 0;
                     }
-                    entry->unk_0 = 0;
+                    entry->flags = 0;
                     if (total == (u32)-1) {
                         total = 0;
                     }
-                    total += entry->unk_C;
+                    total += entry->size;
                 }
             }
         }
@@ -268,20 +260,20 @@ s32 fn_1_45E84(s32 value) {
 s32 fn_1_46C70(void) {
     s32 value;
     s32 i;
-    Obj_1_bss_384D8 *entry;
+    LoadEntry *entry;
 
     value = fn_8000700C();
     if (value == -1) {
         return -1;
     }
 
-    entry = &lbl_1_bss_384D8;
+    entry = lbl_1_bss_384D8.entries;
     for (i = 0; i < 0x400; ) {
-        if (entry->unk_0 != 0 && (s32)entry->unk_4 == value) {
-            return entry->unk_8;
+        if (entry->flags != 0 && entry->id == value) {
+            return entry->addr;
         }
         i++;
-        entry = (Obj_1_bss_384D8 *)((u8 *)entry + 0x10);
+        entry++;
     }
     return -1;
 }
@@ -289,17 +281,17 @@ s32 fn_1_46C70(void) {
 
 /* fzgx:begin fn_1_46DC4 */
 s32 fn_1_46DC4(s32 value) {
-    u8 *entry;
+    LoadEntry *entry;
     s32 count;
     s32 i;
 
     count = 0;
     value = fn_8000700C( (const char *)(s32)(value));
-    entry = (u8 *)&lbl_1_bss_384D8;
-    for (i = 0; i < 1024; i++, entry += 0x10) {
-        if ((((Obj_1_bss_384D8 *)entry)->unk_0 & 0x10000000) != 0 &&
-            (s32)((Obj_1_bss_384D8 *)entry)->unk_4 == value) {
-            ((Obj_1_bss_384D8 *)entry)->unk_0 &= ~0x10000000;
+    entry = lbl_1_bss_384D8.entries;
+    for (i = 0; i < 1024; i++, entry++) {
+        if ((entry->flags & 0x10000000) != 0 &&
+            entry->id == value) {
+            entry->flags &= ~0x10000000;
             count++;
         }
     }
@@ -309,26 +301,26 @@ s32 fn_1_46DC4(s32 value) {
 
 /* fzgx:begin fn_1_46EA8 */
 void fn_1_46EA8(u32 value) {
-    lbl_1_bss_3DD28[0] = value;
+    lbl_1_bss_3DD28.mode = value;
 }
 /* fzgx:end fn_1_46EA8 */
 
 /* fzgx:begin fn_1_46EB4 */
 void fn_1_46EB4(u32 value, u32 value2) {
-    lbl_1_bss_3DCDC = value;
-    lbl_1_bss_3DFF4.unk_0 = value2;
+    lbl_1_bss_3DCDC.start = value;
+    lbl_1_bss_3DFF4.end = value2;
 }
 /* fzgx:end fn_1_46EB4 */
 
 /* fzgx:begin fn_1_46EC8 */
 // Returns the current load-state value.
 u32 fn_1_46EC8(void) {
-    return lbl_1_bss_3DCDC;
+    return lbl_1_bss_3DCDC.start;
 }
 /* fzgx:end fn_1_46EC8 */
 
 /* fzgx:begin fn_1_46ED8 */
 u32 fn_1_46ED8(void) {
-    return lbl_1_bss_3DFF4.unk_0;
+    return lbl_1_bss_3DFF4.end;
 }
 /* fzgx:end fn_1_46ED8 */
