@@ -378,10 +378,10 @@ void _epilog(void) {
 /* fzgx:begin fn_8_B7C */
 typedef u32 (*fn_8_B7C_Fn0)(void);
 struct fn_8_B7C_lbl_8_data_318_0_E16 {
-    u8 pad_0[0x4];
-    uptr unk_4;
-    u32 unk_8;
-    u32 unk_C;
+    u8 *pad_0;
+    void (*unk_4)(void);
+    void (*unk_8)(void);
+    void (*unk_C)(void);
 };
 struct fn_8_B7C_lbl_8_data_318 {
     struct fn_8_B7C_lbl_8_data_318_0_E16 unk_0[1];
@@ -394,8 +394,8 @@ void fn_8_B7C(void) {
     p = (struct fn_8_B7C_lbl_8_data_318_0_E16 *)&lbl_8_data_318;
     idx = lbl_1_bss_962;
     p += idx - 153;
-    lbl_1_bss_71688 = p->unk_8;
-    lbl_1_bss_7168C = p->unk_C;
+    lbl_1_bss_71688 = (uptr)p->unk_8;
+    lbl_1_bss_7168C = (uptr)p->unk_C;
     ((fn_8_B7C_Fn0)p->unk_4)();
 }
 /* fzgx:end fn_8_B7C */
