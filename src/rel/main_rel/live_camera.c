@@ -4056,6 +4056,9 @@ u32 *fn_1_1289C(u32 *raw_args) {
 /* fzgx:end fn_1_1289C */
 
 /* fzgx:begin fn_1_12B88 */
+#ifndef __MWERKS__
+#include "fzgx_endian.h"
+#endif
 
 // Loads an LZSS-compressed file (Okumura layout: N = 4096 ring window, F = 18,
 // start position N - F): an 8-byte header (compressed size, decompressed size)
@@ -4083,7 +4086,7 @@ u32 fn_1_12B88(char *path, u8 *out, u8 *ctx) {
     if (fn_1_45730(path, &file) == 0) {
         return 0;
     }
-    // Header words are stored big-endian in the stream and read back little-endian.
+    // The 8-byte header is two little-endian words: assembled high byte first, read back with __lwbrx.
     hdr[0] = fn_1_1350C(&file, ctx) << 24;
     hdr[0] |= fn_1_1350C(&file, ctx) << 16;
     hdr[0] |= fn_1_1350C(&file, ctx) << 8;
@@ -4092,6 +4095,12 @@ u32 fn_1_12B88(char *path, u8 *out, u8 *ctx) {
     hdr[1] |= fn_1_1350C(&file, ctx) << 16;
     hdr[1] |= fn_1_1350C(&file, ctx) << 8;
     hdr[1] |= fn_1_1350C(&file, ctx);
+#ifndef __MWERKS__
+    /* hdr[] was assembled high byte first, which the console stores in stream order; store it the
+     * same way here so __lwbrx reads the stream's little-endian words. */
+    FZGX_BE32_STORE(&hdr[0], hdr[0]);
+    FZGX_BE32_STORE(&hdr[1], hdr[1]);
+#endif
     end = __lwbrx(hdr, 0) + 8;
     size = __lwbrx(hdr, 4);
     if (end == 0 || size == 0) {

@@ -17,6 +17,9 @@ extern void fn_1_465D0(char *, int);
 extern void OSPanic(const void *, int, const void *, ...);
 
 /* fzgx:begin fn_1_1304C */
+#ifndef __MWERKS__
+#include "fzgx_endian.h"
+#endif
 typedef void (*SomCallback)(u32);
 
 typedef struct SomSource {
@@ -85,6 +88,12 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     header[1] |= fn_1_1361C(&file, buffers) << 16;
     header[1] |= fn_1_1361C(&file, buffers) << 8;
     header[1] |= fn_1_1361C(&file, buffers);
+#ifndef __MWERKS__
+    /* header[] was assembled high byte first, which the console stores in stream order; store it the
+     * same way here so __lwbrx reads the stream's little-endian words. */
+    FZGX_BE32_STORE(&header[0], header[0]);
+    FZGX_BE32_STORE(&header[1], header[1]);
+#endif
 
     end = __lwbrx(header, 0) + 8;
     size = __lwbrx(header, 4);
