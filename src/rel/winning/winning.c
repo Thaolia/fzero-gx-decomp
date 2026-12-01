@@ -260,17 +260,20 @@ extern s32 lbl_801A66B4;
 extern PadInput lbl_1_bss_D58;
 extern PadInput lbl_1_bss_9F8[4];
 #include "game/pad.h"
+#include "rel/main_rel/game_mode.h"
 extern u8 lbl_1_bss_25E98;
 extern InputStatus lbl_1_bss_5138;
 extern WinEntry lbl_1_bss_525C;
 extern AdxWork *lbl_1_bss_6EAD0;
 extern StageModelList *lbl_1_bss_38458;
 extern u32 lbl_1_bss_6EAB4;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_964;
 extern u16 lbl_1_bss_968;
 extern u16 lbl_1_bss_96A;
+#endif
 extern void (*lbl_1_bss_7167C)(void);
 extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);

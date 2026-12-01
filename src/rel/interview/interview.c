@@ -171,6 +171,7 @@ typedef struct ADX_AMP ADX_AMP;
 typedef struct LSCObject LSCObject;
 
 #include "adx/adxt.h"
+#include "rel/main_rel/game_mode.h"
 
 typedef struct {
     u16 unk_0;
@@ -475,8 +476,10 @@ extern f32 lbl_17_rodata_0[];
 extern PrologState lbl_1_bss_525C;
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_964;
 extern s16 lbl_1_bss_96A;
+#endif
 extern uptr lbl_1_bss_7167C;
 extern uptr lbl_1_bss_71680;
 extern uptr lbl_1_bss_71684;
@@ -503,7 +506,9 @@ extern int sprintf(char *s, const char *format, ...);
 extern InterviewCfg lbl_1_bss_58;
 extern uptr lbl_1_bss_6EAD0;
 extern u8 lbl_1_bss_5138[0x104];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_968;
+#endif
 extern void fn_17_71C0(fn_17_71C0_InterviewState *self);
 extern void fn_17_3F0(void);
 extern void fn_1_9724C(void *rob);
@@ -2511,7 +2516,9 @@ extern void fn_8006F4E0(s16 *arg0);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_549F4(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 extern uptr lbl_1_bss_71688;
 extern uptr lbl_1_bss_7168C;
 extern const f32 lbl_17_rodata_18;
@@ -3308,7 +3315,12 @@ typedef struct {
 /* the retail TU's .data up to this function's strings, so MWCC addresses it off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables and strings this function reads and the data in
  * between (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_DB4__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_DB4__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_DB4__fzgx_pool_gap_1A4[0x628E8 - 0x1A4] = {1};
 char *fn_17_DB4__fzgx_pool_data_628E8[6][6] = {(char *)1};
 u8 fn_17_DB4__fzgx_pool_gap_62978[0x629B8 - 0x62978] = {1};
@@ -3679,7 +3691,12 @@ typedef struct {
 /* the retail TU's .data up to this function's strings, so MWCC addresses it off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables this function reads and the data in between
  * (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_1798__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_1798__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_1798__fzgx_pool_gap_1A4[0x5FB90 - 0x1A4] = {1};
 u8 fn_17_1798__fzgx_pool_data_5FB90[6][0x138] = {1};
 u8 fn_17_1798__fzgx_pool_gap_602E0[0x60454 - 0x602E0] = {1};
@@ -3693,7 +3710,12 @@ u8 fn_17_1798__fzgx_pool_data_61E54[6][0x138] = {1};
 u8 fn_17_1798__fzgx_pool_gap_625A4[0x62C34 - 0x625A4] = {1};
 s16 fn_17_1798__fzgx_pool_data_62C34[0x54] = {1};
 u8 fn_17_1798__fzgx_pool_gap_62CDC[0x63058 - 0x62CDC] = {1};
+#ifdef __MWERKS__
 fn_17_1798_Times fn_17_1798__fzgx_obj_lbl_17_data_63058 = {1};
+#else
+FZGX_OWNER(lbl_17_data_63058);
+#define fn_17_1798__fzgx_obj_lbl_17_data_63058 (*(fn_17_1798_Times *)(lbl_17_data_63058__fzgx_owner + 0x0))
+#endif
 u8 fn_17_1798__fzgx_pool_gap_6309C[0x63FAC - 0x6309C] = {1};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
@@ -4012,7 +4034,12 @@ typedef struct {
 /* the retail TU's .data up to this function's tables, so MWCC addresses it off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables this function reads and the data in between
  * (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_1DA4__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_1DA4__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_1DA4__fzgx_pool_gap_1A4[0x62D38 - 0x1A4] = {1};
 s16 fn_17_1DA4__fzgx_pool_data_62D38[5][4][4] = {1};
 s16 fn_17_1DA4__fzgx_pool_data_62DD8[5][4][4] = {1};
@@ -4271,7 +4298,12 @@ typedef struct {
 /* the retail TU's .data up to this function's string, so MWCC addresses it off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables and strings this function reads and the data in
  * between (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_2414__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_2414__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_2414__fzgx_pool_gap_1A4[0x5EED4 - 0x1A4] = {1};
 char fn_17_2414__fzgx_pool_data_5EED4[0x18] = {1};           /* the Japanese "Select a Question" */
 char *fn_17_2414__fzgx_pool_data_5EEEC[6] = {(char *)1};     /* "Select a Question" in each language */
@@ -4567,7 +4599,12 @@ typedef struct {
 /* the retail TU's .data up to this function's string, so MWCC addresses it off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables this function reads and the data in between
  * (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_2938__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_2938__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_2938__fzgx_pool_gap_1A4[0x62D38 - 0x1A4] = {1};
 s16 fn_17_2938__fzgx_pool_data_62D38[5][4][4] = {1};
 s16 fn_17_2938__fzgx_pool_data_62DD8[5][4][4] = {1};
@@ -19469,7 +19506,12 @@ typedef struct {
 
 /* the retail TU's .data up to this function's strings, so MWCC addresses them off one section base (nonzero
  * initialisers keep the gaps in .data) */
+#ifdef __MWERKS__
 u8 fn_17_424C__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_424C__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_424C__fzgx_pool_gap_1A4[0x6309C - 0x1A4] = {1};
 char fn_17_424C__fzgx_pool_data_6309C[12] = "INT_WAIT";
 u8 fn_17_424C__fzgx_pool_gap_630A8[0x63E50 - 0x630A8] = {1};
@@ -19988,7 +20030,12 @@ typedef struct {
 /* local view of the 0x10440-byte record fn_17_49DC allocates */
 
 /* the retail TU's .data up to this function's strings, so MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u8 fn_17_4858__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_4858__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_4858__fzgx_pool_gap_1A4[0x63E50 - 0x1A4] = {1};
 
 #pragma section code_type ".fzgxpool"
@@ -146098,7 +146145,12 @@ void fn_17_87C0(f32 value) {
 /* the retail TU's .data up to this function's strings, so MWCC addresses them off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables this function reads and the data in between
  * (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_8870__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_8870__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_8870__fzgx_pool_gap_1A4[0x6282C - 0x1A4] = {1};
 char *fn_17_8870__fzgx_pool_data_6282C[6] = {(char *)1};       /* "CONGRATULATIONS!!" in each language */
 u8 fn_17_8870__fzgx_pool_gap_62844[0x6288C - 0x62844] = {1};
@@ -146204,7 +146256,12 @@ void fn_17_8870(f32 alpha) {
 /* the retail TU's .data up to this function's strings, so MWCC addresses them off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables this function reads and the data in between
  * (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_8B44__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_8B44__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_8B44__fzgx_pool_gap_1A4[0x6282C - 0x1A4] = {1};
 char *fn_17_8B44__fzgx_pool_data_6282C[6] = {(char *)1};       /* "CONGRATULATIONS!!" in each language */
 u8 fn_17_8B44__fzgx_pool_gap_62844[0x6288C - 0x62844] = {1};
@@ -146739,7 +146796,12 @@ typedef struct {
 /* the retail TU's .data up to this function's strings, so MWCC addresses them off one section base; the
  * fzgx_pool_ objects stand at their retail offsets for the tables this function reads and the data in between
  * (nonzero initialisers keep them in .data) */
+#ifdef __MWERKS__
 u8 fn_17_8F84__fzgx_obj_lbl_17_data_0[0x1A4] = {1};
+#else
+FZGX_OWNER(lbl_17_data_0);
+#define fn_17_8F84__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
+#endif
 u8 fn_17_8F84__fzgx_pool_gap_1A4[0x5EF88 - 0x1A4] = {1};
 char *fn_17_8F84__fzgx_pool_data_5EF88[6] = {(char *)1};          /* "is the F-ZERO Grand Prix Champion" in each language */
 u8 fn_17_8F84__fzgx_pool_gap_5EFA0[0x5F2D8 - 0x5EFA0] = {1};

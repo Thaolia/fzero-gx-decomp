@@ -744,7 +744,12 @@ typedef struct {
 } Fn1DF74Rodata;
 
 /* the retail TU's .data before the strings this function prints, so the strings land at their retail offsets */
+#ifdef __MWERKS__
 u8 fn_1_DF74_fzgx_obj_lbl_1_data_43B8[0xC] = {1};
+#else
+FZGX_OWNER(lbl_1_data_43B8);
+#define fn_1_DF74_fzgx_obj_lbl_1_data_43B8 (*(u8 (*)[12])(lbl_1_data_43B8__fzgx_owner + 0x0))
+#endif
 u8 fn_1_DF74_fzgx_pool_gap_43C4[0x1CC] = {1};
 
 /* the strings this function prints, each led by the Shift-JIS note sign 0x81F4 (as bytes: MWCC re-encodes a
@@ -895,6 +900,7 @@ void fn_1_DF74(void) {
 
 /* fzgx:begin fn_1_E174 */
 #include "rel/main_rel/rob.h"
+#include "rel/main_rel/game_mode.h"
 
 struct fn_1_E174_lbl_1_bss_1148 {
     u8 pad_0[0x8];
@@ -1186,7 +1192,12 @@ typedef struct {
 } Fn1E688Color;
 
 /* the retail TU's .data before the strings this function prints, so the strings land at their retail offsets */
+#ifdef __MWERKS__
 u8 fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_data_43B8[0xC] = {1};
+#else
+FZGX_OWNER(lbl_1_data_43B8);
+#define fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_data_43B8 (*(u8 (*)[12])(lbl_1_data_43B8__fzgx_owner + 0x0))
+#endif
 u8 fn_1_E688_fzgx_pool_gap_43C4[0x220] = {1};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
@@ -1750,6 +1761,7 @@ typedef struct {
 
 /* file-scope .data objects of the retail TU (lbl_1_data_43B8 .. +0x39C), in retail order:
  * MWCC addresses them off one section base, and the name table at +0x1BC is its own object */
+#ifdef __MWERKS__
 char fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_43C4[5] = "JUMP";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_43CC[9] = "ENEMYHIT";
@@ -1758,6 +1770,24 @@ char fn_1_F3D0__fzgx_obj_lbl_1_data_43E0[11] = "SIDEBYSIDE";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_43EC[6] = "START";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_43F4[5] = "GOAL";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_43FC[4] = "LAP";
+#else
+FZGX_OWNER(lbl_1_data_43B8);
+#define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_43B8 (*(char (*)[12])(lbl_1_data_43B8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43C4);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43C4 (*(char (*)[5])(lbl_1_data_43C4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43CC);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43CC (*(char (*)[9])(lbl_1_data_43CC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43D8);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43D8 (*(char (*)[8])(lbl_1_data_43D8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43E0);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43E0 (*(char (*)[11])(lbl_1_data_43E0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43EC);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43EC (*(char (*)[6])(lbl_1_data_43EC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43F4);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43F4 (*(char (*)[5])(lbl_1_data_43F4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_43FC);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_43FC (*(char (*)[4])(lbl_1_data_43FC__fzgx_owner + 0x0))
+#endif
 const char *fn_1_F3D0__fzgx_pool_fzgx_obj_lbl_1_data_4400[8] = {
     fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_43B8, fn_1_F3D0__fzgx_obj_lbl_1_data_43C4, fn_1_F3D0__fzgx_obj_lbl_1_data_43CC,
     fn_1_F3D0__fzgx_obj_lbl_1_data_43D8, fn_1_F3D0__fzgx_obj_lbl_1_data_43E0, fn_1_F3D0__fzgx_obj_lbl_1_data_43EC,
@@ -1774,14 +1804,34 @@ u32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_4484[28] = {
     0x00010000, 0x1, 0x3, 0x5, 0x7, 0x8, 0x9, 0xA, 0xB, 0xD, 0xE, 0xF, 0x10, 0x11,
     0x15, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x1,
 };
+#ifdef __MWERKS__
 u32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_44F4[3] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+#else
+FZGX_OWNER(lbl_1_data_44F4);
+#define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_44F4 (*(u32 (*)[3])(lbl_1_data_44F4__fzgx_owner + 0x0))
+#endif
 u16 fn_1_F3D0__lbl_1_data_44F4__fzgx_offset_C[4] = { 0x2A, 0x2A, 0x3C, 0 };
+#ifdef __MWERKS__
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4508[12] = "AUTO CAMERA";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4514[14] = "COURSE CAMERA";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4524[11] = "CAR CAMERA";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4530[14] = "SELECT CAMERA";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4540[17] = "LIVECAM MODE MAX";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4554[18] = "OLD RANDOM CAMERA";
+#else
+FZGX_OWNER(lbl_1_data_4508);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_4508 (*(char (*)[12])(lbl_1_data_4508__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_4514);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_4514 (*(char (*)[14])(lbl_1_data_4514__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_4524);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_4524 (*(char (*)[11])(lbl_1_data_4524__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_4530);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_4530 (*(char (*)[14])(lbl_1_data_4530__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_4540);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_4540 (*(char (*)[17])(lbl_1_data_4540__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_4554);
+#define fn_1_F3D0__fzgx_obj_lbl_1_data_4554 (*(char (*)[18])(lbl_1_data_4554__fzgx_owner + 0x0))
+#endif
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4568[12] = "TABLE MODE";
 const char *fn_1_F3D0__lbl_1_data_4568__fzgx_offset_C[7] = {
     fn_1_F3D0__fzgx_obj_lbl_1_data_4508, fn_1_F3D0__fzgx_obj_lbl_1_data_4514, fn_1_F3D0__fzgx_obj_lbl_1_data_4524,
@@ -2591,13 +2641,30 @@ FZGX_OWNER(lbl_1_bss_17D0);
 #endif
 
 /* the retail TU's .data objects this function uses, likewise off one section base */
+#ifdef __MWERKS__
 char fn_1_107B8__fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
+#else
+FZGX_OWNER(lbl_1_data_43B8);
+#define fn_1_107B8__fzgx_obj_lbl_1_data_43B8 (*(char (*)[12])(lbl_1_data_43B8__fzgx_owner + 0x0))
+#endif
 u8 fn_1_107B8__fzgx_pool_gap_43C4[0xC0] = {1};
+#ifdef __MWERKS__
 u32 fn_1_107B8__fzgx_obj_lbl_1_data_4484[27] = {0x00010000};
+#else
+FZGX_OWNER(lbl_1_data_4484);
+#define fn_1_107B8__fzgx_obj_lbl_1_data_4484 (*(u32 (*)[27])(lbl_1_data_4484__fzgx_owner + 0x0))
+#endif
 u32 fn_1_107B8__lbl_1_data_4484__fzgx_offset_6C = 1;
+#ifdef __MWERKS__
 s32 fn_1_107B8__fzgx_obj_lbl_1_data_44F4 = -1;
 s32 fn_1_107B8__lbl_1_data_44F4__fzgx_offset_4 = -1;  /* livecam_N.bin record count */
 s32 fn_1_107B8__lbl_1_data_44F4__fzgx_offset_8 = -1;  /* livecam_ball_N.bin point count */
+#else
+FZGX_OWNER(lbl_1_data_44F4);
+#define fn_1_107B8__fzgx_obj_lbl_1_data_44F4 (*(s32 *)(lbl_1_data_44F4__fzgx_owner + 0x0))
+#define fn_1_107B8__lbl_1_data_44F4__fzgx_offset_4 (*(s32 *)(lbl_1_data_44F4__fzgx_owner + 0x4))
+#define fn_1_107B8__lbl_1_data_44F4__fzgx_offset_8 (*(s32 *)(lbl_1_data_44F4__fzgx_owner + 0x8))
+#endif
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fzgx_bss_prime(void) {
@@ -2836,13 +2903,30 @@ FZGX_OWNER(lbl_1_bss_17D0);
 #define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C (*(f32 *)(lbl_1_bss_17D0__fzgx_owner + 0x1C))
 #endif
 
+#ifdef __MWERKS__
 char fn_1_10AF0_fzgx_obj_lbl_1_data_43B8[12] = "OVERTAKE";
+#else
+FZGX_OWNER(lbl_1_data_43B8);
+#define fn_1_10AF0_fzgx_obj_lbl_1_data_43B8 (*(char (*)[12])(lbl_1_data_43B8__fzgx_owner + 0x0))
+#endif
 u8 fn_1_10AF0_fzgx_pool_gap_43C4[0xC0] = {1};
+#ifdef __MWERKS__
 LiveCamTiming fn_1_10AF0_fzgx_obj_lbl_1_data_4484 = {1};
+#else
+FZGX_OWNER(lbl_1_data_4484);
+#define fn_1_10AF0_fzgx_obj_lbl_1_data_4484 (*(LiveCamTiming *)(lbl_1_data_4484__fzgx_owner + 0x0))
+#endif
 u32 fn_1_10AF0__fn_1_10AF0_lbl_1_data_4484__fzgx_offset_6C = 1;
+#ifdef __MWERKS__
 s32 fn_1_10AF0_fzgx_obj_lbl_1_data_44F4 = -1;
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4 = -1;
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_8 = -1;
+#else
+FZGX_OWNER(lbl_1_data_44F4);
+#define fn_1_10AF0_fzgx_obj_lbl_1_data_44F4 (*(s32 *)(lbl_1_data_44F4__fzgx_owner + 0x0))
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4 (*(s32 *)(lbl_1_data_44F4__fzgx_owner + 0x4))
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_8 (*(s32 *)(lbl_1_data_44F4__fzgx_owner + 0x8))
+#endif
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_10AF0_fzgx_pool_prime1(void) {
     volatile f32 s;  /* fzgx-allow: S2 pool primer sink */

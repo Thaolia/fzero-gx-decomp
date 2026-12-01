@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_mode.h"
 
 /* replay_mode.c: the replay scene (fze.replay.rel, one translation unit) */
 
@@ -128,10 +129,12 @@ extern void (*lbl_1_bss_71684)(void);
 extern void (*lbl_1_bss_71688)(void);
 extern void (*lbl_1_bss_7168C)(void);
 extern void (*lbl_1_bss_26C60)(void);
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
 extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_960;
+#endif
 extern SystemCursor lbl_1_bss_970;
 extern void **lbl_1_bss_6EAD0;
 extern u32 lbl_1_bss_6EAB4;

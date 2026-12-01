@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_mode.h"
 
 /* The name-entry screen of the option menu: the character pages, the letter tasks, the input and the draw task. */
 
@@ -63,7 +64,9 @@ typedef struct {
     const char *label;
 } NameEntryPage;
 
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern s32 lbl_801A66B4;
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A6410;

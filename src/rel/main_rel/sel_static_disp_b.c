@@ -94,6 +94,7 @@ extern u8 lbl_1_bss_26B1E;
 #include "psvec.h"
 #include "fpscr_trunc.h"
 #include "font_color.h"
+#include "rel/main_rel/game_mode.h"
 
 /* fn_1_1420A4 */
 typedef struct {
@@ -2807,7 +2808,9 @@ void fn_1_144EE8(void) {
 /* fzgx:begin fn_1_144F40 */
 #define lbl_1_bss_3C30 (*(Setup *)&lbl_1_bss_3C30)
 #define lbl_1_bss_8EF68 ((Entry *)&lbl_1_bss_8EF68)
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_rodata_26F8 (*(const FontDrawPacket *)&lbl_1_rodata_26F8)
 /* one results row: the layout fn_1_145C6C .. fn_1_1498B8 read */
 
@@ -3049,7 +3052,9 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
 }
 #undef lbl_1_bss_3C30
 #undef lbl_1_bss_8EF68
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_rodata_26F8
 #undef MIN
 #undef CLAMP

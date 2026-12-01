@@ -3,8 +3,10 @@
 
 To match, blocks define private copies of retail objects (`fn_X__fn_X_fzgx_obj_lbl_M_SEC_ADDR`,
 `fn_X__lbl_M_SEC_ADDR__fzgx_offset_N`, `lbl_M_SEC_ADDR__fzgx_offset_N`, ...: a name containing
-`fzgx` that ends in `lbl_M_SEC_ADDR[__fzgx_offset_HEX]`, never a `fzgx_pool_*` primer). The matching
-build binds each copy to its retail address; any other compiler links them as separate storage.
+`fzgx` that ends in `lbl_M_SEC_ADDR[__fzgx_offset_HEX]`, never a `fzgx_pool_*` primer; or a name
+without the marker of the form `<function>__lbl_M_SEC_ADDR`, e.g. `fn_1_ECC__lbl_1_bss_968`). The
+matching build binds each copy to its retail address; any other compiler links them as separate
+storage.
 For each SAFE copy definition `T name[DIMS];` (or `T name;`) this rewrites
 
     #ifdef __MWERKS__
@@ -19,10 +21,16 @@ the copy's offset in it (include/fzgx_interior.h). A copy is safe when OWNER has
 non-static C definition outside MWCC that is not itself a copy, both types are free of pointers,
 `long` and `long double` (checked on the types, recursively), sizeof(OWNER) is its retail size and
 sizeof(copy) its PowerPC size on devkitA64 GCC (measured by compiling a probe per source file),
-the copy fits inside OWNER, has no initializer, is at file scope, is declared alone, every
+the copy fits inside OWNER, is at file scope, is declared alone, every
 definition of the name in the file is rewritten the same way, the file does not otherwise
 declare or use the name before its definition, and no other file refers to it.
-PowerPC sizes come from libclang with a powerpc-eabi target. Everything else is reported.
+PowerPC sizes come from libclang with a powerpc-eabi target. A copy with an initializer passes the
+same checks and its initial bytes are then compared with the owner's at the copy's offset (both read
+from the devkitA64 probe objects): equal and writable, it is aliased; equal and read-only (`const`),
+it is left as it is and reported as a kept read-only duplicate; different, it is aliased only when
+its unit's `pool` mapping in units.json rebinds the name to that owner and offset (the matching build
+then never uses its bytes: a layout primer such as `= {1}`), and refused otherwise.
+Everything else is reported.
 
 Run from the decomp root with the system python3:
   python3 tools/portable/scaffold_alias.py [--apply] [--only SUBSTRING] [--jobs N]
@@ -54,6 +62,8 @@ UNSAFE = {ci.TypeKind.POINTER: "pointer", ci.TypeKind.BLOCKPOINTER: "pointer",
           ci.TypeKind.LONGDOUBLE: "long double", ci.TypeKind.INCOMPLETEARRAY: "incomplete array",
           ci.TypeKind.VARIABLEARRAY: "variable array", ci.TypeKind.FUNCTIONPROTO: "function",
           ci.TypeKind.FUNCTIONNOPROTO: "function"}
+# `<function>__lbl_M_SEC_ADDR`: a per-block copy named without an fzgx marker (fn_1_ECC__lbl_1_bss_968).
+OWNED_COPY = re.compile(r"^\w+?__lbl_\d+_[a-z0-9]+_[0-9A-F]+$")
 INTERIOR = '#include "fzgx_interior.h"'
 DEVKIT = Path(os.environ.get("DEVKITA64", "/opt/devkitpro/devkitA64")) / "bin"
 
@@ -67,7 +77,8 @@ def opts(name):
 
 
 def is_copy(name):
-    return "fzgx" in name and "fzgx_pool" not in name and SCAFFOLD.search(name) is not None
+    return ("fzgx" in name or OWNED_COPY.match(name) is not None) and "fzgx_pool" not in name \
+        and SCAFFOLD.search(name) is not None
 
 
 def copy_address(name):
@@ -93,6 +104,56 @@ def unsafe_reason(t, depth=0):
             if r:
                 return f"{r} (field {f.spelling})"
     return None
+
+
+def read_only(t):
+    # The canonical type of `const T x[N]` may carry the const on the array or on its element.
+    t = t.get_canonical()
+    while t.kind == ci.TypeKind.CONSTANTARRAY and not t.is_const_qualified():
+        t = t.element_type.get_canonical()
+    return t.is_const_qualified()
+
+
+def scalar_layout(t, depth=0):
+    """Byte-order layout of a pointer-free type on the target: ("s", size) for a scalar,
+    ("a", count, element size, element layout), ("r", [(offset, layout)...]) for a struct;
+    None when it cannot be described (union, bit-field, incomplete)."""
+    t = t.get_canonical()
+    if t.kind == ci.TypeKind.CONSTANTARRAY:
+        e = scalar_layout(t.element_type, depth)
+        return e and ("a", t.element_count, t.element_type.get_size(), e)
+    if t.kind == ci.TypeKind.RECORD:
+        decl = t.get_declaration()
+        if depth > 32 or decl.kind != K.STRUCT_DECL:
+            return None
+        out = []
+        for f in t.get_fields():
+            if f.is_bitfield():
+                return None
+            sub = scalar_layout(f.type, depth + 1)
+            if sub is None:
+                return None
+            out.append((f.get_field_offsetof() // 8, sub))
+        return ("r", out)
+    size = t.get_size()
+    return ("s", size) if size > 0 else None
+
+
+def swap_order(data, layout, base=0, out=None):
+    """`data` with every scalar of `layout` (placed at `base`) byte-reversed."""
+    out = bytearray(data) if out is None else out
+    kind = layout[0]
+    if kind == "s":
+        if base + layout[1] <= len(out):
+            out[base:base + layout[1]] = out[base:base + layout[1]][::-1]
+    elif kind == "a":
+        if layout[3] != ("s", 1):
+            for i in range(layout[1]):
+                swap_order(data, layout[3], base + i * layout[2], out)
+    else:
+        for off, sub in layout[1]:
+            swap_order(data, sub, base + off, out)
+    return bytes(out)
 
 
 def view_type(t):
@@ -143,7 +204,8 @@ def per_file(tu, path):
             defs.append({
                 "name": name, "line": loc.line, "start": c.extent.start.offset, "end": c.extent.end.offset,
                 "file_scope": file_scope, "static": c.storage_class == ci.StorageClass.STATIC,
-                "init": has_initializer(c), "type": c.type.spelling, "elem": spelled, "dims": dims,
+                "init": has_initializer(c), "ro": read_only(c.type), "type": c.type.spelling,
+                "layout": scalar_layout(c.type) if file_scope else None, "elem": spelled, "dims": dims,
                 "unsafe": unsafe_reason(c.type), "size": c.type.get_size(),
                 "copy": is_copy(name), "macro": c.extent.start.file is None
                 or c.extent.start.file.name != path})
@@ -186,6 +248,81 @@ def retail_symbols():
     return table
 
 
+POOL_SECTION = re.compile(r"^\.\.\.(\w+)\.\d+$")
+
+
+def pool_bindings():
+    """From every unit's `pool` mapping in units.json, whose relocations the matching build rebinds
+    to retail objects (tools/fzgx/poolfix.py), so that the bound objects' own bytes never reach the
+    retail executables: {(source file, symbol): (retail symbol, offset)} for named symbols, and
+    {(source file, function): (unit, {section: (retail symbol, offset)})} for a unit's anonymous
+    sections (`...data.0`), which carry every object the unit defines in that section."""
+    names, sections = {}, {}
+    for u in json.loads((ROOT / "config/GFZE01/units.json").read_text()):
+        f = "src/" + (u.get("tu") or u.get("source", ""))
+        secs = collections.defaultdict(list)
+        for name, target in (u.get("pool") or {}).items():
+            sym, _, off = target.partition("+")
+            m = POOL_SECTION.match(name)
+            if m:
+                secs["." + m[1]].append((sym, int(off, 16) if off else 0))
+            else:
+                names[(f, name)] = (sym, int(off, 16) if off else 0)
+        bound = {s: v[0] for s, v in secs.items() if len(v) == 1}
+        for fn in u.get("symbols") or ():
+            sections[(f, fn)] = (u, bound)
+    return names, sections
+
+
+def block_function(name):
+    """The function whose block defines a per-block copy (`fn_X__...`, `fn_X_fzgx_obj_...`)."""
+    m = re.match(r"(.+?)(?:__|_fzgx_obj_)", name)
+    return m[1] if m else None
+
+
+def elf32be_symbols(path):
+    """name -> (section name, value) of the defined symbols of a big-endian ELF32 object."""
+    import struct
+    data = Path(path).read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 2:
+        return {}
+    shoff, = struct.unpack_from(">I", data, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from(">HHH", data, 0x2E)
+    secs = [struct.unpack_from(">IIIIIIIIII", data, shoff + i * shentsize) for i in range(shnum)]
+    def cstr(base, off):
+        return data[base + off:data.index(b"\0", base + off)].decode(errors="replace")
+    names = [cstr(secs[shstrndx][4], s[0]) for s in secs]
+    out = {}
+    for s in secs:
+        if s[1] != 2:
+            continue
+        for k in range(s[5] // s[9]):
+            st_name, st_value, _, _, _, st_shndx = struct.unpack_from(">IIIBBH", data, s[4] + k * s[9])
+            if 0 < st_shndx < len(secs):
+                out[cstr(secs[s[6]][4], st_name)] = (names[st_shndx], st_value)
+    return out
+
+
+def mwcc_section_offsets(job):
+    """Compile one unit as the matching build does, before its pool mapping is applied, and return
+    (unit source, name -> (section, offset)) for `names`; an empty map when it does not compile."""
+    u, tu_text, names, probe_dir = job
+    sys.path.insert(0, str(ROOT / "tools"))
+    from fzgx import tufile
+    import mwcc_objs
+    d = Path(tempfile.mkdtemp(prefix="mwcc_", dir=probe_dir)) / Path(u["source"]).parent
+    d.mkdir(parents=True, exist_ok=True)
+    src = d / Path(u["source"]).name
+    src.write_text(tufile.units_gen_text(tufile.parse(tu_text), u["symbols"]) if u.get("tu") else tu_text)
+    mw = u.get("mw_version") or ("GC/1.2.5n" if u["module"] == "main" else "GC/1.3.2")
+    r = subprocess.run([str(ROOT / "build/tools/wibo"), str(ROOT / f"build/compilers/{mw}/mwcceppc.exe"),
+                        *mwcc_objs.flags_for(u), "-c", str(src), "-o", str(d)],
+                       capture_output=True, text=True, errors="replace", cwd=ROOT)
+    obj = d / (src.stem + ".o")
+    syms = elf32be_symbols(obj) if r.returncode == 0 and obj.exists() else {}
+    return u["source"], {n: syms[n] for n in names if n in syms}
+
+
 def owner_of(table, mod, sec, addr):
     hits = [s for s in table.get((mod, sec), ()) if s[0] <= addr < s[0] + s[1]]
     return hits
@@ -200,18 +337,59 @@ def gcc_cmd(port, out):
             "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-c", "-o", str(out)]
 
 
+def elf_object_bytes(path, names):
+    """name -> initial bytes of each defined data symbol in a little-endian ELF64 relocatable object
+    (zeros for .bss and common symbols); None when the symbol is absent or has relocations."""
+    import struct
+    data = Path(path).read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        return {n: None for n in names}
+    shoff, = struct.unpack_from("<Q", data, 0x28)
+    shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
+    secs = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)]
+    relocated = set()
+    for s in secs:
+        if s[1] in (4, 9) and s[5]:  # SHT_RELA / SHT_REL: target section in sh_info
+            for k in range(s[5] // s[9]):
+                off, = struct.unpack_from("<Q", data, s[4] + k * s[9])
+                relocated.add((s[7], off))
+    out = {n: None for n in names}
+    for s in secs:
+        if s[1] != 2:  # SHT_SYMTAB
+            continue
+        strtab = secs[s[6]]
+        for k in range(s[5] // s[9]):
+            st_name, st_info, _, st_shndx, st_value, st_size = struct.unpack_from("<IBBHQQ", data, s[4] + k * s[9])
+            end = data.index(b"\0", strtab[4] + st_name)
+            name = data[strtab[4] + st_name:end].decode(errors="replace")
+            if name not in out or (st_info & 0xF) != 1 or st_shndx == 0:
+                continue
+            if st_shndx == 0xFFF2 or (st_shndx < len(secs) and secs[st_shndx][1] == 8):  # common / NOBITS
+                out[name] = bytes(st_size)
+            elif st_shndx < len(secs):
+                if any((st_shndx, o) in relocated for o in range(st_value, st_value + st_size)):
+                    continue
+                base = secs[st_shndx][4] + st_value
+                out[name] = data[base:base + st_size]
+    return out
+
+
 def gcc_probe(job):
-    """sizeof(name) on devkitA64 for each name, from one probe compile of the source file."""
-    path, names, port, probe_dir = job
+    """sizeof(name) on devkitA64 for each name, from one probe compile of the source file, and the
+    initial bytes of the names in `keep` (referenced so that GCC emits them)."""
+    path, names, port, probe_dir, keep = job
     names = sorted(names)
+    keep = sorted(keep)
     fd, src = tempfile.mkstemp(suffix=".c", dir=probe_dir)
     obj = src[:-2] + ".o"
     with os.fdopen(fd, "w") as f:
         f.write(f'#include "{path}"\n')
         for i, n in enumerate(names):
             f.write(f"char fzgx_probe_{i}[sizeof({n})] = {{1}};\n")
+        for i, n in enumerate(keep):
+            f.write(f"const void *fzgx_keep_{i} = (const void *)&{n};\n")
     r = subprocess.run(gcc_cmd(port, obj) + [src], capture_output=True, text=True, errors="replace")
-    sizes, err = {}, None
+    sizes, err, init = {}, None, {}
     if r.returncode:
         err = (r.stderr.strip().splitlines() or ["gcc failed"])[0][:300]
     else:
@@ -221,10 +399,11 @@ def gcc_probe(job):
             p = line.split()
             if len(p) >= 4 and p[0].startswith("fzgx_probe_"):
                 sizes[names[int(p[0][11:])]] = int(p[3], 16)
+        init = elf_object_bytes(obj, keep) if keep else {}
     for f in (src, obj):
         if os.path.exists(f):
             os.unlink(f)
-    return path, sizes, err
+    return path, sizes, err, init
 
 
 def rel(path):
@@ -328,6 +507,8 @@ def main():
     absfiles = [str(ROOT / f) for f in allfiles]
     scanned = {rel(r["path"]): r for r in scan(absfiles, per_file, label="files")}
     table = retail_symbols()
+    pool, pool_sections = pool_bindings()
+    retail_at = {(mod, sec, name): start for (mod, sec), v in table.items() for start, _, name, _ in v}
 
     # Every file-scope definition, copies or not, and every cross-file use of a copy name.
     defs_by_name = collections.defaultdict(list)
@@ -353,7 +534,8 @@ def main():
             mod, sec, addr = copy_address(d["name"])
             row = {"file": f, "line": d["line"], "name": d["name"], "module": mod, "section": sec,
                    "address": f"0x{addr:X}", "owner": None, "offset": None, "verdict": "refused",
-                   "reason": None, "detail": None, "_d": d, "_addr": addr}
+                   "reason": None, "detail": None, "_d": d, "_addr": addr, "_init": False, "_ro": False,
+                   "_rebound": False, "_block": None}
             rows.append(row)
             if f in excl_files or any(m == mod and s == sec and a <= addr < b for m, s, a, b in excl_ranges):
                 row["verdict"], row["reason"] = "excluded", "excluded"
@@ -367,9 +549,8 @@ def main():
             if d["macro"]:
                 row["reason"], row["detail"] = "other", "defined by a macro"
                 continue
-            if d["init"]:
-                row["reason"] = "initializer"
-                continue
+            # An initialized copy is compared with the owner's bytes after the probes.
+            row["_init"], row["_ro"] = d["init"], d["init"] and d["ro"]
             hits = owner_of(table, mod, sec, addr)
             if len(hits) != 1:
                 row["reason"] = "no_owner_definition"
@@ -412,6 +593,12 @@ def main():
                     ", ".join(sorted(users[d["name"]])[:3])
                 continue
             row["verdict"] = "candidate"
+            row["_rebound"] = pool.get((f, d["name"])) == (oname, addr - ostart)
+            unit, secs = pool_sections.get((f, block_function(d["name"])), (None, {}))
+            if d["init"] and not row["_rebound"] and sec in secs and (mod, sec, secs[sec][0]) in retail_at:
+                # Provisional: confirmed below from the unit's MWCC object (the copy's section offset).
+                row["_rebound"], row["_secbind"] = True, (unit, sec, retail_at[(mod, sec, secs[sec][0])]
+                                                          + secs[sec][1])
 
     # Same-file checks: earlier uses, later declarations, every definition of the name rewritten alike.
     texts = {}
@@ -421,9 +608,12 @@ def main():
     for row in rows:
         by_file_name[(row["file"], row["name"])].append(row)
     for (f, name), group in by_file_name.items():
-        if not any(row["verdict"] == "candidate" for row in group):
+        # A read-only initialized copy is rewritten only when the matching build rebinds it to its
+        # owner and its bytes differ; with equal bytes it is kept, so a failed check only blocks it.
+        if not any(row["verdict"] == "candidate" and (not row["_ro"] or row["_rebound"]) for row in group):
             continue
-        bad = next((row for row in group if row["verdict"] != "candidate"), None)
+        bad = next((row for row in group if row["verdict"] != "candidate"
+                    or (row["_ro"] and not row["_rebound"])), None)
         why = None
         if bad:
             why = f"another definition of the name in the file is refused (line {bad['line']})"
@@ -432,10 +622,13 @@ def main():
         if not why:
             early = [ln for n, o, ln, _ in r["refs"] if n == name and o < first]
             decl = [ln for n, o, ln in r["decls"] if n == name]
+            macro = re.search(rf"^[ \t]*#[ \t]*define[ \t]+{re.escape(name)}\b", texts[f], re.M)
             if early:
                 why = f"used before its definition (line {early[0]})"
             elif decl:
                 why = f"also declared at line {decl[0]}"
+            elif macro:
+                why = f"also a macro name in the file: line {texts[f].count(chr(10), 0, macro.start()) + 1}"
         if not why:
             for row in group:
                 s, e, prob = statement_region(texts[f], row["_d"])
@@ -447,21 +640,46 @@ def main():
             why = "definitions of the name in the file disagree"
         if why:
             for row in group:
-                if row["verdict"] == "candidate":
+                if row["verdict"] == "candidate" and row["_ro"]:
+                    row["_block"] = why
+                elif row["verdict"] == "candidate":
                     row["verdict"], row["reason"], row["detail"] = "refused", "other", why
 
+    # Section-bound copies: the copy's offset in the unit's MWCC section must be its retail offset.
+    secjobs = collections.defaultdict(set)
+    for row in rows:
+        if row["verdict"] == "candidate" and row.get("_secbind"):
+            secjobs[(row["file"], row["_secbind"][0]["source"])].add(row["name"])
+    units = {row["_secbind"][0]["source"]: row["_secbind"][0] for row in rows if row.get("_secbind")}
+    mwjobs = [(units[s], (ROOT / f).read_text(), names, str(probe_dir)) for (f, s), names in secjobs.items()]
+    with concurrent.futures.ThreadPoolExecutor(int(opt("--jobs", os.cpu_count() or 4))) as ex:
+        placed = dict(ex.map(mwcc_section_offsets, mwjobs))
+    for row in rows:
+        if row.get("_secbind"):
+            unit, sec, base = row["_secbind"]
+            got = placed.get(unit["source"], {}).get(row["name"])
+            if got != (sec, row["_addr"] - base):
+                row["_rebound"] = False
+                row["_secbind_fail"] = f"{unit['source']}: MWCC places it at {got}, retail wants " \
+                    f"({sec}, 0x{row['_addr'] - base:X})"
+
     # Measured sizes: devkitA64 GCC probes (one compile per source file) and libclang powerpc-eabi.
-    need = collections.defaultdict(set)
+    need, keep = collections.defaultdict(set), collections.defaultdict(set)
     for row in rows:
         if row["verdict"] == "candidate":
             need[row["file"]].add(row["name"])
             for of, od in row["_odefs"]:
                 need[of].add(od["name"])
-    jobs = [(str(ROOT / f), names, port, str(probe_dir)) for f, names in sorted(need.items())]
-    gcc = {}
+            if row["_init"]:
+                keep[row["file"]].add(row["name"])
+                for of, od in row["_odefs"]:
+                    keep[of].add(od["name"])
+    jobs = [(str(ROOT / f), names, port, str(probe_dir), keep[f]) for f, names in sorted(need.items())]
+    gcc, init = {}, {}
     with concurrent.futures.ThreadPoolExecutor(int(opt("--jobs", os.cpu_count() or 4))) as ex:
-        for path, sizes, err in ex.map(gcc_probe, jobs):
+        for path, sizes, err, data in ex.map(gcc_probe, jobs):
             gcc[rel(path)] = (sizes, err)
+            init[rel(path)] = data
     _clang.ARGS = [a if a != "--target=aarch64-none-elf" else "--target=powerpc-none-eabi"
                    for a in _clang.ARGS]
     ppc = {rel(p): s for p, s in scan([str(ROOT / f) for f in sorted(need)], ppc_sizes, label="ppc files")}
@@ -486,6 +704,38 @@ def main():
                        f"retail 0x{osize:X}")
             elif off + a64 > osize:
                 why = ("pointer_or_size", f"copy 0x{off:X}+0x{a64:X} overruns {oname} (0x{osize:X})")
+            elif row["_init"]:
+                # Both pointer-free and laid out alike: equal AArch64 bytes mean equal values.
+                mine = init[row["file"]].get(d["name"])
+                theirs = next((init[of].get(oname) for of, _ in row["_odefs"]
+                               if init[of].get(oname) is not None), None)
+                kind = "read-only" if row["_ro"] else "writable"
+                olayout = next((od["layout"] for _, od in row["_odefs"] if od["layout"]), None)
+                same_be = None
+                if mine is not None and theirs is not None and d["layout"] and olayout:
+                    # Big-endian (PowerPC) images: equal ones mean the same retail values typed differently.
+                    same_be = swap_order(mine, d["layout"]) == swap_order(theirs, olayout)[off:off + len(mine)]
+                if mine is not None and theirs is not None and mine == theirs[off:off + len(mine)]:
+                    if row["_ro"]:
+                        row["verdict"], row["reason"] = "kept", "read-only duplicate, kept"
+                elif same_be:
+                    why = ("initializer", f"{kind} copy: same values as {oname} at +0x{off:X} on PowerPC, but "
+                           "copy and owner are typed with different scalar widths (byte order differs on AArch64)")
+                elif row["_rebound"] and not row["_block"] and same_be is not None:
+                    # Under MWCC its relocations are rebound to the owner: the initializer is a layout
+                    # primer, and the owner holds the values the code reads.
+                    row["reason"] = "rebound by the unit's pool mapping" + \
+                        (" (anonymous section)" if row.get("_secbind") else "")
+                elif mine is None or theirs is None:
+                    why = ("initializer", f"{kind} copy: initial bytes not readable "
+                           f"({'copy' if mine is None else 'owner ' + oname})")
+                else:
+                    why = ("initializer", f"{kind} copy: initializer differs from {oname} at +0x{off:X}"
+                           + ("" if row["_rebound"] else ", not rebound by its unit's pool mapping")
+                           + (f" ({row['_secbind_fail']})" if row.get("_secbind_fail") else "")
+                           + ("; byte order of copy or owner not describable" if same_be is None and mine
+                              and theirs else "")
+                           + (f"; {row['_block']}" if row["_block"] else ""))
         if why:
             row["verdict"], (row["reason"], row["detail"]) = "refused", why
     for (f, name), group in by_file_name.items():

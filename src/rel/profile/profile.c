@@ -4,6 +4,7 @@
 #include "rel/profile/data/lbl_16_bss_B0B8.h"
 #include "font.h"
 #include "rel/profile/data/lbl_16_data_82F28.h"
+#include "rel/main_rel/game_mode.h"
 
 struct Entry {
     u8 pad0[0x324]; s32 handle; u8 pad328[0x10]; void *objects[5][3]; u8 pad374[8]; u32 items[49];
@@ -487,7 +488,9 @@ extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);
 extern u32 lbl_801A66B4;
 extern u32 lbl_801A6410;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern void fn_16_96C(u32);
 extern void fn_16_9EC(void);
 extern void fn_16_910(void);
@@ -539,11 +542,15 @@ extern void fn_1_48140(int index);
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern void fn_1_D3214(void);
 extern void VIWaitForRetrace(void);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 extern struct fn_16_910_lbl_16_data_82C1C lbl_16_data_82C1C;
 extern uptr lbl_1_bss_71688;
 extern uptr lbl_1_bss_7168C;
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_968;
+#endif
 extern u32 lbl_16_bss_14C;
 extern void fn_1_3CC4(void);
 extern void fn_1_407C(void);
@@ -612,7 +619,9 @@ FZGX_OWNER(lbl_16_data_82B28);
 #define lbl_16_data_82B1C__fzgx_offset_0 ((u8 *)(lbl_16_data_82B1C__fzgx_owner + 0x0))
 #define lbl_16_data_82B28__fzgx_offset_0 ((u8 *)(lbl_16_data_82B28__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_966;
+#endif
 extern s16 lbl_16_bss_860B8;
 extern u8 lbl_16_bss_220[];
 extern void fn_16_6508(void);
@@ -870,6 +879,7 @@ typedef struct {
 /* The TU's .data: each pilot's biography (6 languages x 2048) and machine text
  * ([2][6][64]) is its own object, so MWCC addresses them off one section base. */
 #pragma explicit_zero_data on
+#ifdef __MWERKS__
 static char _prolog__fzgx_obj_lbl_16_data_0[6][2048] = {
 "Sex:Male Age:37\nFour years ago, Mighty Gazelle was the pilot who took the worst damage in the h"
     "uge accident that led to the temporary suspension of the F-ZERO Grand Prix races. He just barely"
@@ -900,6 +910,10 @@ static char _prolog__fzgx_obj_lbl_16_data_0[6][2048] = {
     "\214o\202\311\212\326\230A\202\267\202\351\203\206\203j\203b\203g\202\360\221S\202\304\203O\203"
     "\214\201[\203h\203A\203b\203v\202\265\202\304\202\242\202\351\201B"
 };
+#else
+FZGX_OWNER(lbl_16_data_0);
+#define _prolog__fzgx_obj_lbl_16_data_0 (*(char (*)[6][2048])(lbl_16_data_0__fzgx_owner + 0x0))
+#endif
 static char bio01[6][2048] = {
 "Sex:Female Age:25\nJody Summer is a combat-machine pilot affiliated with the Galactic Space Fede"
     "ration. Her ability is highly regarded, and she is recognized as a hero by both her peers and su"
@@ -37147,16 +37161,41 @@ static void fn_16_14D4_fzgx_data_layout_lbl_16_data_0(void) {
 #define NEXT_INDEX(n) ((n) == 30 ? 0 : ((n) > 30 ? (n) : (n) + 1))
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_16_14D4__lbl_16_bss_0[42];
+#else
+FZGX_OWNER(lbl_16_bss_0);
+#define fn_16_14D4__lbl_16_bss_0 (*(u32 (*)[42])(lbl_16_bss_0__fzgx_owner + 0x0))
+#endif
 fn_16_3BCC_lbl_16_bss_A8_entry *fn_16_14D4__lbl_16_bss_A8[41];
+#ifdef __MWERKS__
 u32 fn_16_14D4__lbl_16_bss_14C;
+#else
+FZGX_OWNER(lbl_16_bss_14C);
+#define fn_16_14D4__lbl_16_bss_14C (*(u32 *)(lbl_16_bss_14C__fzgx_owner + 0x0))
+#endif
 uptr fn_16_14D4__lbl_16_bss_150;
+#ifdef __MWERKS__
 f32 fn_16_14D4__lbl_16_bss_154[50];
 s32 fn_16_14D4__lbl_16_bss_21C;
 u8 fn_16_14D4__lbl_16_bss_220[44608];
 s16 fn_16_14D4__lbl_16_bss_B060[41];
 s16 fn_16_14D4__lbl_16_bss_B0B2;
 u32 fn_16_14D4__lbl_16_bss_B0B4;
+#else
+FZGX_OWNER(lbl_16_bss_154);
+#define fn_16_14D4__lbl_16_bss_154 (*(f32 (*)[50])(lbl_16_bss_154__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_16_bss_21C);
+#define fn_16_14D4__lbl_16_bss_21C (*(s32 *)(lbl_16_bss_21C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_16_bss_220);
+#define fn_16_14D4__lbl_16_bss_220 (*(u8 (*)[44608])(lbl_16_bss_220__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_16_bss_B060);
+#define fn_16_14D4__lbl_16_bss_B060 (*(s16 (*)[41])(lbl_16_bss_B060__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_16_bss_B0B2);
+#define fn_16_14D4__lbl_16_bss_B0B2 (*(s16 *)(lbl_16_bss_B0B2__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_16_bss_B0B4);
+#define fn_16_14D4__lbl_16_bss_B0B4 (*(u32 *)(lbl_16_bss_B0B4__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_16_14D4_fzgx_bss_layout(void) {
@@ -38399,7 +38438,12 @@ void fn_16_3340(s16 arg0) {
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the table's contents do not matter here (nonzero so it stays in .data), and the string
  * literals below land after the last gap, at 0x688, 0x690 and 0x694 */
+#ifdef __MWERKS__
 char fn_16_3BCC__fzgx_obj_lbl_16_data_82DB0[4] = "NO.";
+#else
+FZGX_OWNER(lbl_16_data_82DB0);
+#define fn_16_3BCC__fzgx_obj_lbl_16_data_82DB0 (*(char (*)[4])(lbl_16_data_82DB0__fzgx_owner + 0x0))
+#endif
 u8 fn_16_3BCC__fzgx_pool_gap_82DB4[0x174] = {1};
 char *fn_16_3BCC__fzgx_obj_lbl_16_data_82F28[17][6] = {{(char *)1}};
 u8 fn_16_3BCC__fzgx_pool_gap_830C0[0x378] = {1};

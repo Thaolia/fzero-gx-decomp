@@ -2279,6 +2279,7 @@ void fn_1_F8DC4(s16 index0, s16 index1, void *arg0) {
 
 /* fzgx:begin fn_1_F8E30 */
 #include "rel/main_rel/burner.h"
+#include "rel/main_rel/game_mode.h"
 
 typedef struct {
     const char *entries[44][6];

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 
 struct fn_12_330E0_lbl_12_bss_1B75C {
     u8 pad_0[0x4];
@@ -191,7 +192,13 @@ typedef struct SFHObjectInfo {
 
 extern const char lbl_12_rodata_10A8[49];
 
+#ifdef __MWERKS__
 u32 fn_12_331A8__lbl_12_bss_1B758;
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_12_bss_1B758);
+#define fn_12_331A8__lbl_12_bss_1B758 (*(u32 *)(lbl_12_bss_1B758__fzgx_owner + 0x0))
+#endif
 SFHObjectInfo fn_12_331A8__lbl_12_bss_1B75C;
 uptr fn_12_331A8__lbl_12_bss_1B75C__fzgx_offset_C;
 

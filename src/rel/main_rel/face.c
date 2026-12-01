@@ -4,6 +4,7 @@
 #define lbl_1_bss_7ACD8 _face_h_lbl_1_bss_7ACD8
 #include "rel/main_rel/face.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 #undef lbl_1_bss_7ACD8
 typedef struct { Obj_1_bss_7ACD8_Target *entries; void **list4; void **list8; u8 countC; u8 countD; u8 padE[2]; s32 unk10; } FaceMgrGlobal;
 extern FaceMgrGlobal lbl_1_bss_7ACD8;

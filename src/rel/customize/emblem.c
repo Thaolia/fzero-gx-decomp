@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/loadfile.h"
 #include "font.h"
+#include "rel/main_rel/game_mode.h"
 
 typedef struct EmbColor {
     u8 r;
@@ -58,7 +59,9 @@ typedef struct PadStatus {
 
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
+#endif
 /* lbl_1_bss_9F8: table of 0x14-byte entries with a u16 flag word at +8 */
 extern PadStatus lbl_1_bss_9F8[];
 extern FontDrawPacket lbl_1_rodata_26F8;

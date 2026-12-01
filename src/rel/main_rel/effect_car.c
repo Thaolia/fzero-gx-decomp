@@ -9,6 +9,7 @@
 #include "rel/main_rel/effect.h"
 #include "rel/main_rel/car_test.h"
 #include "game/main_rel/effect_particle.h"
+#include "rel/main_rel/game_mode.h"
 
 struct fn_1_6F404_lbl_1_rodata_2D70 {
     f32 unk_0;

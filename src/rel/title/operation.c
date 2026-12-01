@@ -53,6 +53,7 @@ extern void fn_1_14E198(void *parts, void *part, s16 index, f32 alpha);
 extern void lbl_8006DC20(void);
 extern f32 lbl_8_rodata_2FC[1];
 #include "font_color.h"
+#include "rel/main_rel/game_mode.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by
    value (MWCC passes a pointer to a copy); this unit passes the address of its own copy */
@@ -428,10 +429,20 @@ FZGX_OWNER(lbl_8_bss_3D0);
 #define fn_8_6C90__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
 #endif
 u32 fn_8_6C90__fzgx_pool_lbl_8_bss_3D0_fill_3D4[91];
+#ifdef __MWERKS__
 u8 fn_8_6C90__lbl_8_bss_540;
+#else
+FZGX_OWNER(lbl_8_bss_540);
+#define fn_8_6C90__lbl_8_bss_540 (*(u8 *)(lbl_8_bss_540__fzgx_owner + 0x0))
+#endif
 u8 fn_8_6C90__fzgx_pool_lbl_8_bss_3D0_gap_541;
 u16 fn_8_6C90__fzgx_pool_lbl_8_bss_3D0_gap_541_fill_542;
+#ifdef __MWERKS__
 u32 fn_8_6C90__lbl_8_bss_544[3];
+#else
+FZGX_OWNER(lbl_8_bss_544);
+#define fn_8_6C90__lbl_8_bss_544 (*(u32 (*)[3])(lbl_8_bss_544__fzgx_owner + 0x0))
+#endif
 u32 fn_8_6C90__fzgx_obj_lbl_8_bss_550;
 
 #pragma section code_type ".fzgxpool"
@@ -1010,10 +1021,20 @@ FZGX_OWNER(lbl_8_bss_3D0);
 #define fn_8_71A8__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
 #endif
 u32 fn_8_71A8__fzgx_pool_lbl_8_bss_3D0_fill_3D4[91];
+#ifdef __MWERKS__
 u8 fn_8_71A8__lbl_8_bss_540;
+#else
+FZGX_OWNER(lbl_8_bss_540);
+#define fn_8_71A8__lbl_8_bss_540 (*(u8 *)(lbl_8_bss_540__fzgx_owner + 0x0))
+#endif
 u8 fn_8_71A8__fzgx_pool_lbl_8_bss_3D0_gap_541;
 u16 fn_8_71A8__fzgx_pool_lbl_8_bss_3D0_gap_541_fill_542;
+#ifdef __MWERKS__
 u32 fn_8_71A8__lbl_8_bss_544[3];
+#else
+FZGX_OWNER(lbl_8_bss_544);
+#define fn_8_71A8__lbl_8_bss_544 (*(u32 (*)[3])(lbl_8_bss_544__fzgx_owner + 0x0))
+#endif
 u32 fn_8_71A8__fzgx_obj_lbl_8_bss_550;
 
 #pragma section code_type ".fzgxpool"
@@ -2279,10 +2300,20 @@ FZGX_OWNER(lbl_8_bss_3D0);
 #define fn_8_7C4C__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
 #endif
 u32 fn_8_7C4C__fzgx_pool_lbl_8_bss_3D0_fill_3D4[91];
+#ifdef __MWERKS__
 u8 fn_8_7C4C__lbl_8_bss_540;
+#else
+FZGX_OWNER(lbl_8_bss_540);
+#define fn_8_7C4C__lbl_8_bss_540 (*(u8 *)(lbl_8_bss_540__fzgx_owner + 0x0))
+#endif
 u8 fn_8_7C4C__fzgx_pool_lbl_8_bss_3D0_gap_541;
 u16 fn_8_7C4C__fzgx_pool_lbl_8_bss_3D0_gap_541_fill_542;
+#ifdef __MWERKS__
 u32 fn_8_7C4C__lbl_8_bss_544[3];
+#else
+FZGX_OWNER(lbl_8_bss_544);
+#define fn_8_7C4C__lbl_8_bss_544 (*(u32 (*)[3])(lbl_8_bss_544__fzgx_owner + 0x0))
+#endif
 u32 fn_8_7C4C__fzgx_obj_lbl_8_bss_550;
 
 #pragma section code_type ".fzgxpool"
@@ -3547,7 +3578,9 @@ typedef struct {
 
 extern TitleMotion lbl_1_bss_C70;
 extern u8 lbl_1_bss_CC0;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern u32 fn_8_5C54(u32);
 extern void fn_1_3EF14(void *);
 extern void fn_1_3FBF4(u32);
@@ -4276,9 +4309,18 @@ FZGX_OWNER(lbl_8_bss_2AC);
 #define fn_8_9FB4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
 #endif
 u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2B0;
+#ifdef __MWERKS__
 u32 fn_8_9FB4__lbl_8_bss_2B4;
 u32 fn_8_9FB4__lbl_8_bss_2B8;
 u32 fn_8_9FB4__lbl_8_bss_2BC;
+#else
+FZGX_OWNER(lbl_8_bss_2B4);
+#define fn_8_9FB4__lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2B8);
+#define fn_8_9FB4__lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2BC);
+#define fn_8_9FB4__lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2C0[3];
 Sprite_8_9FB4 fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_C[2];
@@ -6708,9 +6750,18 @@ FZGX_OWNER(lbl_8_bss_2AC);
 #define fn_8_B380__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
 #endif
 u32 fn_8_B380__fzgx_obj_lbl_8_bss_2B0;
+#ifdef __MWERKS__
 u32 fn_8_B380__lbl_8_bss_2B4;
 u32 fn_8_B380__lbl_8_bss_2B8;
 u32 fn_8_B380__lbl_8_bss_2BC;
+#else
+FZGX_OWNER(lbl_8_bss_2B4);
+#define fn_8_B380__lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2B8);
+#define fn_8_B380__lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_2BC);
+#define fn_8_B380__lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_8_B380__fn_8_B380_fzgx_obj_lbl_8_bss_2C0[18];
 OpSprite fn_8_B380__fn_8_B380_lbl_8_bss_2C0__fzgx_offset_48;
@@ -8531,7 +8582,9 @@ struct fn_8_BD08_data {
 };
 
 extern BD08Packet lbl_1_rodata_26F8;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 
 struct OperationState;
 struct OperationValue;

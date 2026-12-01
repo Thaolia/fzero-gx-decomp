@@ -486,6 +486,7 @@ u32 fn_1_4AEC0(u32 value) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bitmap.h"
+#include "rel/main_rel/game_mode.h"
 
 extern void fn_1_48214(int index, int enabled);
 extern void fn_1_4DDC0(void);
@@ -833,7 +834,9 @@ typedef struct AppState {
 } AppState;
 
 extern u16 lbl_1_bss_D58[12];
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
+#endif
 extern void fn_1_48C28(int);
 extern u32 fn_1_48A0C(s32, s8, void *, u32);
 extern void fn_1_48140(u16);

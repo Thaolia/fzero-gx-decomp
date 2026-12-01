@@ -402,6 +402,7 @@ extern void lbl_8006E13C(void *);
 extern void fn_800384FC(u8 numMajor, u8 numMinor);
 
 #include "dolphin/gx_wgpipe.h"
+#include "fzgx_interior.h"
 
 
 /* fzgx:begin fn_1_72648 */
@@ -2324,13 +2325,31 @@ void fn_1_77B80(Sig_GXInitTexObj_GXTexObj *arg0) {
 
 /* fzgx:begin fn_1_77C5C */
 /* screen_effect.c .bss in retail order */
+#ifdef __MWERKS__
 u32 fn_1_77C5C__lbl_1_bss_6C8D8;
+#else
+FZGX_OWNER(lbl_1_bss_6C8D8);
+#define fn_1_77C5C__lbl_1_bss_6C8D8 (*(u32 *)(lbl_1_bss_6C8D8__fzgx_owner + 0x0))
+#endif
 u32 fn_1_77C5C__lbl_1_bss_6C8DC[2];
+#ifdef __MWERKS__
 u32 fn_1_77C5C__lbl_1_bss_6C8E4;
 u32 fn_1_77C5C__lbl_1_bss_6C8E8;
 Obj_1_bss_6C8EC fn_1_77C5C__lbl_1_bss_6C8EC;
 Obj_1_bss_6D14C fn_1_77C5C__lbl_1_bss_6D14C;
 u32 fn_1_77C5C__lbl_1_bss_6D1A8[3];
+#else
+FZGX_OWNER(lbl_1_bss_6C8E4);
+#define fn_1_77C5C__lbl_1_bss_6C8E4 (*(u32 *)(lbl_1_bss_6C8E4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_6C8E8);
+#define fn_1_77C5C__lbl_1_bss_6C8E8 (*(u32 *)(lbl_1_bss_6C8E8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_6C8EC);
+#define fn_1_77C5C__lbl_1_bss_6C8EC (*(Obj_1_bss_6C8EC *)(lbl_1_bss_6C8EC__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_6D14C);
+#define fn_1_77C5C__lbl_1_bss_6D14C (*(Obj_1_bss_6D14C *)(lbl_1_bss_6D14C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_6D1A8);
+#define fn_1_77C5C__lbl_1_bss_6D1A8 (*(u32 (*)[3])(lbl_1_bss_6D1A8__fzgx_owner + 0x0))
+#endif
 static BOOL sGridInit;
 static Node sGridNode;
 static Elem sGridElems[66];

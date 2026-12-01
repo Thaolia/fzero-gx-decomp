@@ -7,6 +7,7 @@
 #include "game/vec3.h"
 #include "mathutil_vec_dot_prod.h"
 #include "mathutil_lc.h"
+#include "rel/main_rel/game_mode.h"
 
 
 

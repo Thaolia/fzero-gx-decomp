@@ -1092,7 +1092,10 @@ return;
 
 /* fzgx:begin fn_8_EFA4 */
 #include "rel/title/name_entry.h"
+#include "rel/main_rel/game_mode.h"
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(s32);
 extern void fn_1_412A0(u32);
@@ -1673,7 +1676,9 @@ typedef struct {
 } Node;
 
 extern u32 lbl_801A6410;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern s32 lbl_801A66B4;
 #ifdef __MWERKS__
 const u8 lbl_8_rodata_408[8] = {0x89,0x70,0x90,0x94,0x00,0x00,0x00,0x00};
@@ -1745,6 +1750,7 @@ NameEntryOption fn_8_F9E4__lbl_8_data_A1E8__fzgx_offset_50[4] = {
     {0, 32, {lbl_8_rodata_A48, 0, 0, lbl_8_rodata_A40}},
     {0, 12, {lbl_8_rodata_A94, 0, 0, lbl_8_rodata_A8C}},
 };
+#ifdef __MWERKS__
 u8 fn_8_F9E4__fzgx_obj_lbl_8_data_A288[64] = "name_entry.c\000\000\000\000\201@\000\000\201\347\000\000%s\201@\201@\201@%s\000\000\201\350\000"
     "\000name_entry_fixed_letter";
 u8 fn_8_F9E4__fzgx_obj_lbl_8_data_A2C8[24] = "\226\274\221O\202\360\223\374\202\352\202\304\202\255\202\276\202\263\202\242\201B\000";
@@ -1753,6 +1759,17 @@ u8 fn_8_F9E4__fzgx_obj_lbl_8_data_A2E0[56] = "Please enter your name.  \000\000\
 u8 fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_38[16] = "name_entry_main";
 u8 fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_48[24] = "name_entry_disp_main\000\000\000";
 u8 fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_60[16] = "name_entry_line";
+#else
+FZGX_OWNER(lbl_8_data_A288);
+#define fn_8_F9E4__fzgx_obj_lbl_8_data_A288 (*(u8 (*)[64])(lbl_8_data_A288__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_data_A2C8);
+#define fn_8_F9E4__fzgx_obj_lbl_8_data_A2C8 (*(u8 (*)[24])(lbl_8_data_A2C8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_data_A2E0);
+#define fn_8_F9E4__fzgx_obj_lbl_8_data_A2E0 (*(u8 (*)[56])(lbl_8_data_A2E0__fzgx_owner + 0x0))
+#define fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_38 (*(u8 (*)[16])(lbl_8_data_A2E0__fzgx_owner + 0x38))
+#define fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_48 (*(u8 (*)[24])(lbl_8_data_A2E0__fzgx_owner + 0x48))
+#define fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_60 (*(u8 (*)[16])(lbl_8_data_A2E0__fzgx_owner + 0x60))
+#endif
 Obj *fn_8_F9E4__fzgx_obj_lbl_8_bss_550;
 #ifdef __MWERKS__
 u8 fn_8_F9E4__fzgx_obj_lbl_8_bss_554;

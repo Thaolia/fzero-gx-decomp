@@ -298,6 +298,7 @@ extern void lbl_8006D8E4(f32,f32);
 extern void mathutil_mtxA_rotate_x__fzgx_offset_C(f32,f32);
 #else
 #include "mathutil_entry.h"
+#include "rel/main_rel/game_mode.h"
 #define mathutil_mtxA_rotate_x__fzgx_offset_C mathutil_mtxA_rotate_x_s_c
 #endif
 extern s16 lbl_8006D24C(f32,f32);

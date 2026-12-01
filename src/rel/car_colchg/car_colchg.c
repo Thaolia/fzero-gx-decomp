@@ -93,10 +93,13 @@ typedef struct ColchgScene {
 extern PadInput lbl_1_bss_D58;
 
 #include "game/pad.h"
+#include "rel/main_rel/game_mode.h"
 extern SystemCursor lbl_1_bss_970;
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
 extern u16 lbl_1_bss_968;
 extern s16 lbl_1_bss_962;
+#endif
 extern void (*lbl_1_bss_7167C)(void);
 extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);

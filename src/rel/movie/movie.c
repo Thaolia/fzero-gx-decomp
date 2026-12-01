@@ -3,6 +3,7 @@
 #include "dolphin/gx.h"
 #include "dolphin/arq.h"
 #include "rel/main_rel/loadfile.h"
+#include "rel/main_rel/game_mode.h"
 
 /* main_rel and DOL interfaces used by the movie module */
 typedef struct GXTexObj { u32 dummy[8]; } GXTexObj;
@@ -125,10 +126,12 @@ typedef struct AdxHandleHolder {
 
 extern u32 lbl_801A6410;
 extern u32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_964;
 extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_96A;
+#endif
 extern SystemCursor lbl_1_bss_970;
 extern char lbl_1_bss_198[][64];
 extern MovieDisplay lbl_1_bss_58;

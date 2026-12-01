@@ -12,6 +12,7 @@
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "rel/main_rel/game_mode.h"
 #endif
 
 
@@ -1431,7 +1432,12 @@ typedef struct {
 
 
 
+#ifdef __MWERKS__
 u32 fn_1_9A1E8__fzgx_obj_lbl_1_data_2A0C0[4] = {1};
+#else
+FZGX_OWNER(lbl_1_data_2A0C0);
+#define fn_1_9A1E8__fzgx_obj_lbl_1_data_2A0C0 (*(u32 (*)[4])(lbl_1_data_2A0C0__fzgx_owner + 0x0))
+#endif
 u8 fn_1_9A1E8__fzgx_pool_gap_2A0D0[0x2A7E0 - 0x2A0D0] = {1};
 fn_1_9A1E8_BurnerState fn_1_9A1E8__fzgx_obj_lbl_1_data_2A7E0 = {1};
 BurnerParam fn_1_9A1E8__fzgx_obj_lbl_1_data_2A884[21] = {1};
@@ -1812,7 +1818,12 @@ typedef struct {
 
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base (lbl_1_data_2A0C0); the fzgx_pool_gap_ objects span the retail objects in between */
+#ifdef __MWERKS__
 u32 fn_1_9A5CC__fzgx_obj_lbl_1_data_2A0C0[4] = {1};
+#else
+FZGX_OWNER(lbl_1_data_2A0C0);
+#define fn_1_9A5CC__fzgx_obj_lbl_1_data_2A0C0 (*(u32 (*)[4])(lbl_1_data_2A0C0__fzgx_owner + 0x0))
+#endif
 u8 fn_1_9A5CC__fzgx_pool_gap_2A0D0[0x2A7E0 - 0x2A0D0] = {1};
 fn_1_9A5CC_Data2A7E0 fn_1_9A5CC__fzgx_obj_lbl_1_data_2A7E0 = {1};
 u8 fn_1_9A5CC__fzgx_pool_gap_2A8D8[0x2ABAC - 0x2A8D8] = {1};
@@ -5813,12 +5824,22 @@ typedef struct {
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base (lbl_1_data_2A0C0); the fzgx_pool_gap_ objects span the retail objects in between, and the
  * last gap ends where retail's string literals for this function start (0x2CC38) */
+#ifdef __MWERKS__
 u32 fn_1_9D420__fzgx_obj_lbl_1_data_2A0C0[4] = {1};
+#else
+FZGX_OWNER(lbl_1_data_2A0C0);
+#define fn_1_9D420__fzgx_obj_lbl_1_data_2A0C0 (*(u32 (*)[4])(lbl_1_data_2A0C0__fzgx_owner + 0x0))
+#endif
 u8 fn_1_9D420__fzgx_pool_gap_2A0D0[0x2C824 - 0x2A0D0] = {1};
 u8 fn_1_9D420__fzgx_obj_lbl_1_data_2C824[0xC] = {1};
 fn_1_9D420_Entry fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C[5] = {{NULL, 1}};
 u8 fn_1_9D420__fzgx_pool_gap_2C86C[0x2CB60 - 0x2C86C] = {1};
+#ifdef __MWERKS__
 char fn_1_9D420__fzgx_obj_lbl_1_data_2CB60[0x2C] = "background.c";
+#else
+FZGX_OWNER(lbl_1_data_2CB60);
+#define fn_1_9D420__fzgx_obj_lbl_1_data_2CB60 (*(char (*)[44])(lbl_1_data_2CB60__fzgx_owner + 0x0))
+#endif
 u8 fn_1_9D420__fzgx_pool_gap_2CB8C[0x2CC38 - 0x2CB8C] = {1};
 
 /* looks up the entry named "M<n>" (n from byte 8 of the animator's +0xC record) in its skeleton's +0x24 table
@@ -5996,7 +6017,12 @@ s32 fn_1_9D93C(s32 arg0, u32 *arg1) {
 
 /* Retail TU .data objects in retail order: MWCC addresses them off one section base
    lbl_1_data_2A0C0, so the unit defines them; its copy is dropped at integration. */
+#ifdef __MWERKS__
 u32 fn_1_9D77C__fzgx_obj_lbl_1_data_2A0C0[4] = {1};
+#else
+FZGX_OWNER(lbl_1_data_2A0C0);
+#define fn_1_9D77C__fzgx_obj_lbl_1_data_2A0C0 (*(u32 (*)[4])(lbl_1_data_2A0C0__fzgx_owner + 0x0))
+#endif
 u8 fn_1_9D77C__fzgx_pool_fzgx_gap_2A0D0[0x2A7E0 - 0x2A0D0] = {1};
 Obj_1_data_2A7E0 fn_1_9D77C__fzgx_obj_lbl_1_data_2A7E0 = {0};
 u8 fn_1_9D77C__fzgx_pool_fzgx_gap_2A8D8[0x2CC70 - 0x2A8D8] = {1};

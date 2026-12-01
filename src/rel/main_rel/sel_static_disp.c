@@ -12,6 +12,7 @@
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "rel/main_rel/game_mode.h"
 #define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
 #endif
 

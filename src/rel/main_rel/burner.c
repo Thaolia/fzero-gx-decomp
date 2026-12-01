@@ -8,6 +8,7 @@
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "rel/main_rel/game_mode.h"
 #endif
 
 extern u8 lbl_1_rodata_EB4[124];
@@ -520,7 +521,9 @@ extern void lbl_8006D668(void *dst);
 extern u32 fn_1_584AC(void);
 extern void lbl_8006DB74(void *arg0);
 extern void lbl_8006DD14(void *arg0, void *arg1);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern uptr lbl_801A6D00;
 
 

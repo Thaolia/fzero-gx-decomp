@@ -4,6 +4,7 @@
 #include "font.h"
 #include "game/pad.h"
 #include "dolphin/hw_regs.h"
+#include "rel/main_rel/game_mode.h"
 
 /* fn_4_250 */
 struct fn_4_250_Copy88 { u32 a[22]; };
@@ -883,10 +884,12 @@ typedef struct {
 extern OptionSave lbl_1_bss_718E0;
 extern u32 lbl_1_bss_7F0C0[0x14D8];
 extern u8 lbl_1_bss_8B3A0[];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_962;
 extern u16 lbl_1_bss_968;
 extern u16 lbl_1_bss_96A;
+#endif
 extern struct fn_4_D7C_lbl_1_bss_970 lbl_1_bss_970;
 extern u32 lbl_1_bss_980[4];
 extern CalPad lbl_1_bss_9C8[4];

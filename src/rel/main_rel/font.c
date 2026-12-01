@@ -17,6 +17,7 @@
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
 #include "mathutil_mtxA_translate_col.h"
+#include "rel/main_rel/game_mode.h"
 
 typedef struct FontColor {
     u8 r, g, b, a;
@@ -305,7 +306,9 @@ extern void fn_800371F8(u32, FontColor);
 extern void fn_80073778(void *, s32);
 extern u32 fn_80074188(u32, u32, u32, u32);
 extern int fn_8008077C(char *buf, const char *format, __va_list args);
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
+#endif
 extern u16 lbl_1_bss_D58[12];
 extern void lbl_8006D7F4(f32, f32, f32);
 extern void lbl_8006E0B4(f32, f32, f32);

@@ -4,6 +4,7 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/pad.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 
 
 
@@ -205,9 +206,13 @@ extern void fn_8006FFC4(u32 arg0);
 extern void fn_1_48780(void);
 extern u32 lbl_801A66B4;
 extern u32 lbl_801A66BC;
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
+#endif
 extern void fn_1_37E98(void);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_96C;
+#endif
 extern void camera_set_state_flag(u8 value);
 extern void fn_1_D31E0(void);
 extern u32 lbl_1_data_2A20;
@@ -296,6 +301,7 @@ typedef struct PadSrc {
 #ifndef PROLOG_B_TU_DATA
 #define PROLOG_B_TU_DATA
 /* TU .data, in retail order (addressed off one section base) */
+#ifdef __MWERKS__
 char fn_1_1304__lbl_1_data_2A40[] = "OVERTAKE";
 char fn_1_1304__lbl_1_data_2A4C[] = "JUMP";
 char fn_1_1304__lbl_1_data_2A54[] = "ENEMYHIT";
@@ -303,39 +309,92 @@ char fn_1_1304__lbl_1_data_2A60[] = "WALLHIT";
 char fn_1_1304__lbl_1_data_2A68[] = "SIDEBYSIDE";
 char fn_1_1304__lbl_1_data_2A74[] = "START";
 char fn_1_1304__lbl_1_data_2A7C[] = "GOAL";
+#else
+FZGX_OWNER(lbl_1_data_2A40);
+#define fn_1_1304__lbl_1_data_2A40 (*(char (*)[9])(lbl_1_data_2A40__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2A4C);
+#define fn_1_1304__lbl_1_data_2A4C (*(char (*)[5])(lbl_1_data_2A4C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2A54);
+#define fn_1_1304__lbl_1_data_2A54 (*(char (*)[9])(lbl_1_data_2A54__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2A60);
+#define fn_1_1304__lbl_1_data_2A60 (*(char (*)[8])(lbl_1_data_2A60__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2A68);
+#define fn_1_1304__lbl_1_data_2A68 (*(char (*)[11])(lbl_1_data_2A68__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2A74);
+#define fn_1_1304__lbl_1_data_2A74 (*(char (*)[6])(lbl_1_data_2A74__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2A7C);
+#define fn_1_1304__lbl_1_data_2A7C (*(char (*)[5])(lbl_1_data_2A7C__fzgx_owner + 0x0))
+#endif
 char fn_1_1304__fzgx_pool_lbl_1_data_2A84[0x3C] = "LAP";
+#ifdef __MWERKS__
 StickPoint fn_1_1304__lbl_1_data_2AC0[4][8] = {
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
 };
+#else
+FZGX_OWNER(lbl_1_data_2AC0);
+#define fn_1_1304__lbl_1_data_2AC0 (*(StickPoint (*)[4][8])(lbl_1_data_2AC0__fzgx_owner + 0x0))
+#endif
 StickPoint lbl_1_data_2B00[4][8] = {
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
         { { 75, 0 }, { 53, 53 }, { 0, 75 }, { -53, 53 }, { -75, 0 }, { -53, -53 }, { 0, -75 }, { 53, -53 } },
 };
+#ifdef __MWERKS__
 u8 fn_1_1304__lbl_1_data_2B40[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
+#else
+FZGX_OWNER(lbl_1_data_2B40);
+#define fn_1_1304__lbl_1_data_2B40 (*(u8 (*)[4][2])(lbl_1_data_2B40__fzgx_owner + 0x0))
+#endif
 u8 lbl_1_data_2B48[4][2] = { { 8, 8 }, { 8, 8 }, { 8, 8 }, { 8, 8 } };
+#ifdef __MWERKS__
 u8 fn_1_1304__lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 0x78 } };
 u8 fn_1_1304__lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
 u8 fn_1_1304__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
 u8 fn_1_1304__lbl_1_data_2B64 = 1;
 u32 fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 u8 fn_1_1304__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
+#else
+FZGX_OWNER(lbl_1_data_2B50);
+#define fn_1_1304__lbl_1_data_2B50 (*(u8 (*)[4][2])(lbl_1_data_2B50__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2B58);
+#define fn_1_1304__lbl_1_data_2B58 (*(u8 (*)[4][2])(lbl_1_data_2B58__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2B60);
+#define fn_1_1304__lbl_1_data_2B60 (*(u8 (*)[4])(lbl_1_data_2B60__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2B64);
+#define fn_1_1304__lbl_1_data_2B64 (*(u8 *)(lbl_1_data_2B64__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2B68);
+#define fn_1_1304__lbl_1_data_2B68 (*(u32 (*)[4])(lbl_1_data_2B68__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_2B78);
+#define fn_1_1304__lbl_1_data_2B78 (*(u8 (*)[4])(lbl_1_data_2B78__fzgx_owner + 0x0))
+#endif
 #endif
 
 /* TU .bss: reset/recalibrate masks, SI types, held buttons */
+#ifdef __MWERKS__
 u32 fn_1_1304__lbl_1_bss_978;
+#else
+FZGX_OWNER(lbl_1_bss_978);
+#define fn_1_1304__lbl_1_bss_978 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_1304__lbl_1_bss_978__fzgx_offset_4;
 #else
 FZGX_OWNER(lbl_1_bss_978);
 #define fn_1_1304__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_1304__lbl_1_bss_980[4];
 u16 fn_1_1304__lbl_1_bss_990[4];
+#else
+FZGX_OWNER(lbl_1_bss_980);
+#define fn_1_1304__lbl_1_bss_980 (*(u32 (*)[4])(lbl_1_bss_980__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_990);
+#define fn_1_1304__lbl_1_bss_990 (*(u16 (*)[4])(lbl_1_bss_990__fzgx_owner + 0x0))
+#endif
 #define PROLOG_B_BSS_1304
 
 #define resetBits fn_1_1304__lbl_1_bss_978
@@ -887,7 +946,12 @@ InputPad fn_1_21E4__lbl_1_bss_990__fzgx_offset_8[4];
 FZGX_OWNER(lbl_1_bss_990);
 #define fn_1_21E4__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
 #endif
+#ifdef __MWERKS__
 InputPad fn_1_21E4__lbl_1_bss_9C8[4];
+#else
+FZGX_OWNER(lbl_1_bss_9C8);
+#define fn_1_21E4__lbl_1_bss_9C8 (*(InputPad (*)[4])(lbl_1_bss_9C8__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 InputPortButtons fn_1_21E4__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_21E4__fzgx_obj_lbl_1_bss_A48[4];
@@ -1301,14 +1365,24 @@ FZGX_OWNER(lbl_1_bss_A88);
 FZGX_OWNER(lbl_1_bss_AA0);
 #define fn_1_2F04__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 InputAxisFloats fn_1_2F04__lbl_1_bss_BF0[4];
+#else
+FZGX_OWNER(lbl_1_bss_BF0);
+#define fn_1_2F04__lbl_1_bss_BF0 (*(InputAxisFloats (*)[4])(lbl_1_bss_BF0__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 InputControlFloats fn_1_2F04__fzgx_obj_lbl_1_bss_C70[4];
 #else
 FZGX_OWNER(lbl_1_bss_C70);
 #define fn_1_2F04__fzgx_obj_lbl_1_bss_C70 (*(InputControlFloats (*)[4])(lbl_1_bss_C70__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_2F04__lbl_1_bss_CC0[4];
+#else
+FZGX_OWNER(lbl_1_bss_CC0);
+#define fn_1_2F04__lbl_1_bss_CC0 (*(u8 (*)[4])(lbl_1_bss_CC0__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38[4][12];

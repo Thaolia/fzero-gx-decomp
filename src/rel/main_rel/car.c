@@ -4957,6 +4957,7 @@ static char lbl_1_data_207E0[16] = "pxl (%2.2f)\n";
 
 /* fzgx:begin fn_1_7EB8C */
 #include "mathutil_lc.h"
+#include "rel/main_rel/game_mode.h"
 /* Plain static helper that the retail link removed (strip.txt). Its literals are the only trace: .rodata 3528 f64 0.1,
    created after 7EB8C's 0.0f / 1.19e-7 and before 1.0f. Body inferred from the depth_fade family below (no retail copy). */
 static f32 depth_fade_far(f32 z, f64 absZ) {

@@ -274,9 +274,19 @@ extern u32 fzgx_sink_u;
 extern void fn_3_1ACE4(void *data, s32 first_a, s32 second_a, s32 first_b, s32 second_b, u32 *values);
 
 /* fzgx:begin fn_3_1857C */
+#ifdef __MWERKS__
 Obj_3_bss_A2438 fn_3_1857C__lbl_3_bss_A2438;
+#else
+FZGX_OWNER(lbl_3_bss_A2438);
+#define fn_3_1857C__lbl_3_bss_A2438 (*(Obj_3_bss_A2438 *)(lbl_3_bss_A2438__fzgx_owner + 0x0))
+#endif
 uptr fn_3_1857C__lbl_3_bss_A2454;
+#ifdef __MWERKS__
 u8 fn_3_1857C__lbl_3_bss_A2458;
+#else
+FZGX_OWNER(lbl_3_bss_A2458);
+#define fn_3_1857C__lbl_3_bss_A2458 (*(u8 *)(lbl_3_bss_A2458__fzgx_owner + 0x0))
+#endif
 
 static inline void InitCustomizeState(Obj_3_bss_A2438 *p) {
     p->unk_4 = 0x80000000;

@@ -4310,6 +4310,7 @@ void fn_1_128F54(void) {
 
 /* fzgx:begin fn_1_12907C */
 #include "mathutil_lc.h"
+#include "rel/main_rel/game_mode.h"
 /* VIEWS */
 #define lbl_1_bss_9C (*(s8 (*)[8])&lbl_1_bss_9C)
 /* Translate the locked-cache matrix along its y column: m[i][3] += m[i][1] * y. */

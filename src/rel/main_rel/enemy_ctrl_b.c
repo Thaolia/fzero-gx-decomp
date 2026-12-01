@@ -1132,6 +1132,7 @@ extern u16 fn_1_486C4(u32 value);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 index);
 #include "font_color.h"
+#include "rel/main_rel/game_mode.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);

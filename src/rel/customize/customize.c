@@ -3,6 +3,7 @@
 #define lbl_3_bss_2C584 _h_lbl_3_bss_2C584
 #include "rel/customize/customize.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 #undef lbl_3_bss_2C584
 typedef struct Sig_fn_1_152CB4_Fn152CB4Cell {
     s16 id;
@@ -15,7 +16,9 @@ extern Sig_fn_1_152CB4_Fn152CB4Cell lbl_3_bss_2C584[][7];
 extern s32 lbl_3_bss_120;
 extern s32 fn_1_4C10(void);
 extern s16 fn_3_B270(void);
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
+#endif
 extern u32 lbl_3_bss_243A8[6];
 extern void fn_1_4A00(s32, u8, void *);
 extern u16 lbl_3_bss_20[104];

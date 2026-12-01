@@ -22,6 +22,7 @@
 #include "mathutil_vec_cross_prod.h"
 #include "mathutil_vec_sq_distance.h"
 #include "font.h"
+#include "rel/main_rel/game_mode.h"
 
 /* fn_1_107900 */
 typedef struct {

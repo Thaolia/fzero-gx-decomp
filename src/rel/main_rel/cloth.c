@@ -5,6 +5,7 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx.h"
 #include "fpscr.h"
+#include "rel/main_rel/game_mode.h"
 
 
 

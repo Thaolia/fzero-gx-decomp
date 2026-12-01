@@ -330,8 +330,15 @@ FZGX_OWNER(lbl_1_bss_850D8);
 #define fn_1_FC414__fzgx_obj_lbl_1_bss_850D8 (*(f32 *)(lbl_1_bss_850D8__fzgx_owner + 0x0))
 #define fn_1_FC414__lbl_1_bss_850D8__fzgx_offset_4 (*(u32 *)(lbl_1_bss_850D8__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_FC414__lbl_1_bss_850E0[0x100];
 u8 fn_1_FC414__lbl_1_bss_851E0[0x20];
+#else
+FZGX_OWNER(lbl_1_bss_850E0);
+#define fn_1_FC414__lbl_1_bss_850E0 (*(u8 (*)[256])(lbl_1_bss_850E0__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_851E0);
+#define fn_1_FC414__lbl_1_bss_851E0 (*(u8 (*)[32])(lbl_1_bss_851E0__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20;
 #else

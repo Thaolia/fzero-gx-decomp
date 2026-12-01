@@ -67,6 +67,7 @@ extern PasteSlot lbl_3_bss_7EE40;
 extern PasteSlot lbl_3_bss_87040;
 
 #include "rel/customize/paste_banks.h"
+#include "rel/main_rel/game_mode.h"
 
 extern PasteBanks lbl_3_bss_87000;
 
@@ -401,7 +402,9 @@ extern void fn_1_80F1C(s32 arg0, void *arg1);
 extern void fn_1_426C(u32 arg0);
 extern void fn_1_FDFF4(void);
 extern u8 lbl_3_bss_8F200[];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 
 /* fzgx:begin fn_3_F984 */
 /* card row `row`: on its first pass fn_1_B9CCC(row, 16); once fn_1_B7CD4 reports done, copies each

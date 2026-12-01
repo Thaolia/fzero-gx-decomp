@@ -501,6 +501,7 @@ s32 fn_1_131B90(Obj* obj) {
 extern void fn_1_F7870(void *);
 extern void fn_8006F038(void *arg0, void *arg1, s16 arg2);
 #include "psvec.h"
+#include "rel/main_rel/game_mode.h"
 
 /* begin rel/main_rel/custom_memcard.h (fork-deltawave784/windows-and-types@4b722344) */
 #ifndef REL_MAIN_REL_CUSTOM_MEMCARD_H
@@ -516,7 +517,9 @@ extern void fn_8006F038(void *arg0, void *arg1, s16 arg2);
 // offsets and widths are facts, names are not. Regenerate rather than hand-edit padding.
 
 // lbl_1_bss_960: .bss size 0x2, referenced by 110 functions, shape {'object': 231}
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_960;
+#endif
 
 // lbl_1_bss_8B3A0: .bss size 0x14C, referenced by 87 functions, shape {'object': 253}
 // object reached through lbl_1_bss_8B3A0.unk_A4
@@ -621,7 +624,9 @@ typedef struct {
 extern Obj_1_data_1E5C0 lbl_1_data_1E5C0;  // typedefs.json decl override
 
 // lbl_1_bss_962: .bss size 0x2, 2 refs from custom_memcard.c
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 
 #endif  // REL_MAIN_REL_CUSTOM_MEMCARD_H
 #ifndef GAME_MAIN_REL_SHADOWMAP_TYPES_H
@@ -703,7 +708,9 @@ extern int fn_1_D6698(void);
 extern int fn_1_D66B0(void);
 extern u32 lbl_801A66A0;
 extern u8 lbl_1_bss_8E3C8[8];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern void *lbl_801A6D00;
 extern const f32 lbl_1_rodata_8620;
 extern const f64 lbl_1_rodata_8628;

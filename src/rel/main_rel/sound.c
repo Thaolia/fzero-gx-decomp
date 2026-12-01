@@ -42,6 +42,7 @@ typedef struct ADX_AMP ADX_AMP;
 typedef struct LSCObject LSCObject;
 
 #include "adx/adxt.h"
+#include "rel/main_rel/game_mode.h"
 
 typedef struct {
     u8 unk_0[0x3A0];
@@ -1582,7 +1583,9 @@ void fn_1_A0D20(void) {
 #include "rel/main_rel/ptclput.h"
 
 extern BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 extern s32 DVDClose(DVDFileInfo *fileInfo);
 extern s32 fn_800658B4(s32, u32);
 extern u32 lbl_801A6410;

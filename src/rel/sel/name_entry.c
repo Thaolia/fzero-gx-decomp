@@ -1,5 +1,6 @@
 #include "types.h"
 #include "font.h"
+#include "rel/main_rel/game_mode.h"
 
 typedef unsigned long size_t;
 
@@ -47,7 +48,9 @@ typedef struct NameEntryRGBA {
     u8 r, g, b, a;
 } NameEntryRGBA;
 
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern u8 lbl_1_bss_9F8[];
 extern u8 lbl_1_bss_A48[];
 extern s32 lbl_801A66B4;

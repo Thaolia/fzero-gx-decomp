@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_mode.h"
 
 /* replay data loaded from or saved to the memory card, 0x4C bytes */
 typedef struct {
@@ -43,7 +44,9 @@ typedef struct {
 } RepMemcardSource;
 
 extern int lbl_801A6410;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 
 extern void *memset(void *dest, int value, u32 size);
 extern s32 atoi(u8 *text);

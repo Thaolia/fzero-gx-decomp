@@ -2,7 +2,18 @@
 #include "types.h"
 #include "rel/main_rel/accessory.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/game_mode.h"
+#include "layout_check.h"
 
+CHECK_OFFSET_FIXED(GameModeState, submode, 0x2);
+CHECK_OFFSET_FIXED(GameModeState, prev_mode, 0x4);
+CHECK_OFFSET_FIXED(GameModeState, prev_submode, 0x6);
+CHECK_OFFSET_FIXED(GameModeState, next_mode, 0x8);
+CHECK_OFFSET_FIXED(GameModeState, next_submode, 0xA);
+CHECK_OFFSET_FIXED(GameModeState, unk_C, 0xC);
+CHECK_SIZE_FIXED(GameModeState, 0x10);
+
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_964;
@@ -23,3 +34,6 @@ __declspec(section ".data") s16 lbl_1_bss_962 __attribute__((aligned(2)));
 
 
 __declspec(section ".data") s16 lbl_1_bss_960 __attribute__((aligned(32)));
+#else
+GameModeState game_mode_state;
+#endif

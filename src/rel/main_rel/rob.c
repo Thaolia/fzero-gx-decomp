@@ -4220,6 +4220,7 @@ typedef struct ADX_AMP ADX_AMP;
 
 /* fn_1_97288 */
 #include "adx/adxt.h"
+#include "rel/main_rel/game_mode.h"
 
 /* fn_1_97288 */
 typedef struct {

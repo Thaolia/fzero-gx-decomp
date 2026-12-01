@@ -1,5 +1,6 @@
 #include "types.h"
 #include "font.h"
+#include "rel/main_rel/game_mode.h"
 
 /* one scenario trigger: type 0..3 are conditions, 4 is an action, 5 ends the list */
 typedef struct StoryTrigger {
@@ -185,10 +186,12 @@ extern u32 lbl_1_data_3D544[4];
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_964;
 extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_96A;
+#endif
 extern uptr lbl_1_bss_71688;
 extern uptr lbl_1_bss_7168C;
 extern void *lbl_1_bss_7167C;

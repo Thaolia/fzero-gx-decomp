@@ -6,6 +6,7 @@
 #include "rel/main_rel/loadfile.h"
 #include "dolphin/hw_regs.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 
 extern struct ArenaData lbl_1_data_8;
 extern u16 lbl_1_bss_990[28];
@@ -24,12 +25,18 @@ extern u32 lbl_801A66B4;
 extern u32 lbl_801A66BC;
 extern struct fn_1_904_lbl_1_bss_4 lbl_1_bss_4;
 extern struct fn_1_914_lbl_1_bss_0 lbl_1_bss_0;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern void fn_1_37E98(void);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_96C;
+#endif
 extern void camera_set_state_flag(u8);
 extern void fn_1_D31E0(void);
+#ifdef __MWERKS__
 extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
+#endif
 extern u32 lbl_1_data_2A20;
 typedef void (*Fn)(void);
 typedef struct { u8 pad[0x20]; Fn f20; Fn f24; Fn f28; } T28;
@@ -195,7 +202,9 @@ static u32 _prolog__fzgx_pool_fzgx_data_lbl_1_data_0[0x108] = {  /* fzgx-allow: 
 extern u8 lbl_1_bss_64710[];
 extern s32 lbl_1_bss_7180C;
 extern s32 lbl_1_bss_6F600;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_968;
+#endif
 extern u32 lbl_801A63C0;
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66A4;
@@ -837,31 +846,20 @@ void fn_1_E78(void) {
 /* fzgx:end fn_1_E78 */
 
 /* fzgx:begin fn_1_E9C */
-struct fn_1_E9C_lbl_1_bss_960 {
-    u16 unk_0;
-    u16 unk_2;
-    u16 unk_4;
-    u16 unk_6;
-    u16 unk_8;
-    u16 unk_A;
-    u32 unk_C;
-};
-
-
 #pragma peephole off
 #pragma opt_propagation off
 #pragma opt_common_subs off
 void fn_1_E9C(void) {
     s8 value = -1;
-    u8 *state = (u8 *)&lbl_1_bss_960;
+    GameModeState *state = (GameModeState *)&lbl_1_bss_960;
 
-    *(u16 *)(state + 0) = value;
-    *(u16 *)(state + 2) = value;
-    *(u16 *)(state + 4) = value;
-    *(u16 *)(state + 6) = value;
-    *(u16 *)(state + 8) = 0;
-    *(u16 *)(state + 0xa) = value;
-    *(u32 *)(state + 0xc) = 0;
+    state->mode = value;
+    state->submode = value;
+    state->prev_mode = value;
+    state->prev_submode = value;
+    state->next_mode = 0;
+    state->next_submode = value;
+    state->unk_C = 0;
 }
 #pragma opt_common_subs reset
 
@@ -881,17 +879,20 @@ extern u32 lbl_801A66C0;
 #ifdef __MWERKS__
 s16 fn_1_ECC__fzgx_obj_lbl_1_bss_960;
 s16 fn_1_ECC__fzgx_obj_lbl_1_bss_962;
-#else
-FZGX_OWNER(lbl_1_bss_960);
-#define fn_1_ECC__fzgx_obj_lbl_1_bss_960 (*(s16 *)(lbl_1_bss_960__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_1_bss_962);
-#define fn_1_ECC__fzgx_obj_lbl_1_bss_962 (*(s16 *)(lbl_1_bss_962__fzgx_owner + 0x0))
-#endif
 u16 fn_1_ECC__lbl_1_bss_964;
 u16 fn_1_ECC__lbl_1_bss_966;
 s16 fn_1_ECC__lbl_1_bss_968;
 s16 fn_1_ECC__lbl_1_bss_96A;
 s32 fn_1_ECC__lbl_1_bss_96C;
+#else
+#define fn_1_ECC__fzgx_obj_lbl_1_bss_960 lbl_1_bss_960
+#define fn_1_ECC__fzgx_obj_lbl_1_bss_962 lbl_1_bss_962
+#define fn_1_ECC__lbl_1_bss_964 lbl_1_bss_964
+#define fn_1_ECC__lbl_1_bss_966 lbl_1_bss_966
+#define fn_1_ECC__lbl_1_bss_968 lbl_1_bss_968
+#define fn_1_ECC__lbl_1_bss_96A lbl_1_bss_96A
+#define fn_1_ECC__lbl_1_bss_96C lbl_1_bss_96C
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_ECC_fzgx_bss_layout(void) {
@@ -1021,7 +1022,7 @@ struct fn_1_12B4_lbl_1_bss_962 {
 
 void fn_1_12B4(void) {
     s16 v0;
-    v0 = lbl_1_bss_962.unk_0;
+    v0 = *(s16 *)&lbl_1_bss_962;
     OSReport((const char *)&lbl_1_data_2A20, v0, ((u8 *)&lbl_1_data_7C0 + (v0 * 44)));
 }
 /* fzgx:end fn_1_12B4 */

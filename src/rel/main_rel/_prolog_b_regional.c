@@ -3,6 +3,7 @@
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/hw_regs.h"
+#include "rel/main_rel/game_mode.h"
 
 
 
@@ -196,9 +197,13 @@ extern void fn_8006FFC4(u32 arg0);
 extern void fn_1_48780(void);
 extern u32 lbl_801A66B4;
 extern u32 lbl_801A66BC;
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
+#endif
 extern void fn_1_37E98(void);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_96C;
+#endif
 extern void camera_set_state_flag(u8 value);
 extern void fn_1_D31E0(void);
 extern u32 lbl_1_data_2A20;

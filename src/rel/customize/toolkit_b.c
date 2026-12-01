@@ -5,6 +5,7 @@
 #include "font.h"
 #include "rel/main_rel/shadowmap.h"
 #include "game/vec3.h"
+#include "rel/main_rel/game_mode.h"
 
 
 
@@ -878,7 +879,9 @@ extern s32 fn_1_F965C(s16 arg0);
 extern s32 fn_1_F9028(s16 arg0);
 extern char *fn_1_F8DC4(s16 index0, s16 index1, void *arg0);
 extern char *fn_1_F8E30(s16 index, s16 category, char *buffer);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 extern size_t strlen(const char *str);
 extern f32 fn_1_4B040(const char *text);
 extern s16 lbl_3_bss_20844;
@@ -9779,7 +9782,12 @@ typedef struct {
 } fn_3_2C73C_Obj;
 
 #pragma force_active on
+#ifdef __MWERKS__
 Obj_3_bss_A2460 fn_3_2C73C__lbl_3_bss_A2460;
+#else
+FZGX_OWNER(lbl_3_bss_A2460);
+#define fn_3_2C73C__lbl_3_bss_A2460 (*(Obj_3_bss_A2460 *)(lbl_3_bss_A2460__fzgx_owner + 0x0))
+#endif
 static u8 fn_3_2C73C__fzgx_bss_gap_8[0x2C];
 s16 lbl_3_bss_A2494;
 fn_3_2C73C_Vec lbl_3_bss_A2498;
@@ -9873,7 +9881,12 @@ static void fzgx_pool_prime_6c8(volatile f32 *p) { *p = 4.30000019f; }  /* fzgx-
 #pragma force_active reset
 
 #pragma force_active on
+#ifdef __MWERKS__
 Obj_3_bss_A2460 fn_3_2C73C__lbl_3_bss_A2460;
+#else
+FZGX_OWNER(lbl_3_bss_A2460);
+#define fn_3_2C73C__lbl_3_bss_A2460 (*(Obj_3_bss_A2460 *)(lbl_3_bss_A2460__fzgx_owner + 0x0))
+#endif
 static u8 fn_3_2C73C__fzgx_bss_gap_8[0x2C];
 s16 lbl_3_bss_A2494;
 fn_3_2C73C_Vec lbl_3_bss_A2498;

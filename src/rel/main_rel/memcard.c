@@ -40,6 +40,7 @@
 #include "game/vec3.h"
 #include "psvec.h"
 #include "font.h"
+#include "rel/main_rel/game_mode.h"
 #undef lbl_1_bss_716C0
 #undef lbl_1_bss_716C8
 #undef lbl_1_bss_71810
@@ -4852,7 +4853,9 @@ void fn_1_AD1E4(MemcardRequest *state, fn_1_AAB98_Entry *object) {
 #define lbl_1_bss_772C8 (*(u8 *)&lbl_1_bss_772C8)
 #define lbl_1_bss_7730A (*(u8 *)&lbl_1_bss_7730A)
 /* VIEWS */
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_bss_9F8 (*(CardSlotInfo *)&lbl_1_bss_9F8)
 void fn_1_AD264(CardTask *a)
 {
@@ -5686,7 +5689,9 @@ void fn_1_AD264(CardTask *a)
         lbl_1_bss_718B4 = a->unk_24->unk_04;
     }
 }
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_bss_9F8
 #undef lbl_1_bss_718B4
 #undef lbl_1_bss_718E0
@@ -11590,7 +11595,9 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
 /* fzgx:begin fn_1_BA144 */
 /* VIEWS */
 /* VIEWS */
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
 
 #define gMeta (*(u8 (*)[2][127][8])&lbl_1_bss_7A39C)
@@ -11989,7 +11996,9 @@ break;
 return 2;
 }
 
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_bss_9F8
 #undef gMeta
 /* fzgx:end fn_1_BA144 */
@@ -14322,7 +14331,9 @@ void fn_1_C2454(void) {
 #define lbl_1_data_3B74C (*(Obj_1_data_3B74C_L *)&lbl_1_data_3B74C)
 /* VIEWS */
 #define lbl_1_bss_8B3A0 (*(Obj_1_bss_8B3A0_L *)&lbl_1_bss_8B3A0)
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
 #define lbl_1_rodata_26F8 (*(struct fn_1_C24A4_Copy88 *)&lbl_1_rodata_26F8)
 #define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
@@ -14698,7 +14709,9 @@ s32 fn_1_C24A4(void) {
     return 0;
 }
 #undef lbl_1_bss_8B3A0
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_bss_9F8
 #undef lbl_1_rodata_26F8
 #undef lbl_801A66B4

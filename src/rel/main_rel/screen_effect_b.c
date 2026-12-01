@@ -9,6 +9,7 @@
 #include "font.h"
 #include "fpscr.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define SCREEN_EFFECT_B_C_PROLOGUE
@@ -2866,9 +2867,19 @@ __declspec(section ".fzgxpool") void fn_1_7B2E8_fzgx_pool_primer_4(void) {
 
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them and the
  * string literals after them off one section base; the gaps span retail objects this function does not touch */
+#ifdef __MWERKS__
 char fn_1_7B054__fzgx_obj_lbl_1_data_1DCF0[4] = "NON";
+#else
+FZGX_OWNER(lbl_1_data_1DCF0);
+#define fn_1_7B054__fzgx_obj_lbl_1_data_1DCF0 (*(char (*)[4])(lbl_1_data_1DCF0__fzgx_owner + 0x0))
+#endif
 u8 fn_1_7B054__fzgx_pool_gap_1DCF4[0x2B0] = {1};
+#ifdef __MWERKS__
 fn_1_7B2E8_State fn_1_7B054__fzgx_obj_lbl_1_data_1DFA4 = {0.0f, 0, -1};
+#else
+FZGX_OWNER(lbl_1_data_1DFA4);
+#define fn_1_7B054__fzgx_obj_lbl_1_data_1DFA4 (*(fn_1_7B2E8_State *)(lbl_1_data_1DFA4__fzgx_owner + 0x0))
+#endif
 u8 fn_1_7B054__fzgx_pool_gap_1DFB0[0x508] = {1};
 
 #pragma section code_type ".fzgxpool"

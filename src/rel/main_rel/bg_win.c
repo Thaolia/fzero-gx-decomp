@@ -337,7 +337,12 @@ FZGX_OWNER(lbl_1_bss_8F8E0);
 #define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_22 (*(u16 *)(lbl_1_bss_8F8E0__fzgx_owner + 0x22))
 #define fn_1_15BB34__lbl_1_bss_8F8E0__fzgx_offset_24 (*(u32 (*)[31])(lbl_1_bss_8F8E0__fzgx_owner + 0x24))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_15BB34__lbl_1_bss_8F980;
+#else
+FZGX_OWNER(lbl_1_bss_8F980);
+#define fn_1_15BB34__lbl_1_bss_8F980 (*(u8 *)(lbl_1_bss_8F980__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_1;
 u16 fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_2;
@@ -348,7 +353,12 @@ FZGX_OWNER(lbl_1_bss_8F980);
 #define fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_2 (*(u16 *)(lbl_1_bss_8F980__fzgx_owner + 0x2))
 #define fn_1_15BB34__lbl_1_bss_8F980__fzgx_offset_4 (*(u32 (*)[7])(lbl_1_bss_8F980__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_15BB34__lbl_1_bss_8F9A0;
+#else
+FZGX_OWNER(lbl_1_bss_8F9A0);
+#define fn_1_15BB34__lbl_1_bss_8F9A0 (*(u8 *)(lbl_1_bss_8F9A0__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_1;
 u16 fn_1_15BB34__lbl_1_bss_8F9A0__fzgx_offset_2;
@@ -1589,12 +1599,27 @@ FZGX_OWNER(lbl_1_bss_8FD68);
 FZGX_OWNER(lbl_1_bss_8FDA8);
 #define fn_1_15E44C__fzgx_obj_lbl_1_bss_8FDA8 (*(Obj_1_bss_8FDA8 *)(lbl_1_bss_8FDA8__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_15E44C__lbl_1_bss_8FE7C;
+#else
+FZGX_OWNER(lbl_1_bss_8FE7C);
+#define fn_1_15E44C__lbl_1_bss_8FE7C (*(u8 *)(lbl_1_bss_8FE7C__fzgx_owner + 0x0))
+#endif
 u8 fn_1_15E44C__fzgx_pool_lbl_1_bss_8FD68_gap_8FE7D;
 u16 fn_1_15E44C__fzgx_pool_lbl_1_bss_8FD68_gap_8FE7D_fill_8FE7E;
+#ifdef __MWERKS__
 s32 fn_1_15E44C__lbl_1_bss_8FE80;
+#else
+FZGX_OWNER(lbl_1_bss_8FE80);
+#define fn_1_15E44C__lbl_1_bss_8FE80 (*(s32 *)(lbl_1_bss_8FE80__fzgx_owner + 0x0))
+#endif
 u32 fn_1_15E44C__fzgx_pool_lbl_1_bss_8FE80_fill_8FE84[7];
+#ifdef __MWERKS__
 u32 fn_1_15E44C__lbl_1_bss_8FEA0;
+#else
+FZGX_OWNER(lbl_1_bss_8FEA0);
+#define fn_1_15E44C__lbl_1_bss_8FEA0 (*(u32 *)(lbl_1_bss_8FEA0__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_15E44C_fzgx_bss_layout(void) {

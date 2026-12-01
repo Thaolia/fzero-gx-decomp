@@ -739,9 +739,18 @@ u32 camera_forward_status(void) {
 Obj_1_bss_F68_Target *fn_1_6D2C__fzgx_obj_lbl_1_bss_F68;
 GameCameraEntry *fn_1_6D2C__fzgx_obj_game_camera_entries;
 LiveCamera *fn_1_6D2C__fzgx_obj_live_camera;
+#ifdef __MWERKS__
 u8 fn_1_6D2C__lbl_1_bss_F74;
 u8 fn_1_6D2C__lbl_1_bss_F75;
 u8 fn_1_6D2C__lbl_1_bss_F76;
+#else
+FZGX_OWNER(lbl_1_bss_F74);
+#define fn_1_6D2C__lbl_1_bss_F74 (*(u8 *)(lbl_1_bss_F74__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_F75);
+#define fn_1_6D2C__lbl_1_bss_F75 (*(u8 *)(lbl_1_bss_F75__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_F76);
+#define fn_1_6D2C__lbl_1_bss_F76 (*(u8 *)(lbl_1_bss_F76__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_6D2C_fzgx_bss_layout(void) {

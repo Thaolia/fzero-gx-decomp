@@ -7,6 +7,7 @@
 #include "font.h"
 #include "dolphin/hw_regs.h"
 #include "lc_mtx.h"
+#include "rel/main_rel/game_mode.h"
 
 /* _prologue */
 typedef signed short s16;

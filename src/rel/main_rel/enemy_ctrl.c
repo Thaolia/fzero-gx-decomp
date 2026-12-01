@@ -1918,7 +1918,13 @@ const u8 fn_1_C3A0C__lbl_1_rodata_5168[0xD2][8] = {
     0x46, 0xa4, 0xd8, 0x00, 0xbf, 0x80, 0x00, 0x00, 0xbf, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0xff, 0xfe, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+#ifdef __MWERKS__
 u8 fn_1_C3A0C__lbl_1_data_3D138[0xC] = "OVERTAKE";
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_3D138);
+#define fn_1_C3A0C__lbl_1_data_3D138 (*(u8 (*)[12])(lbl_1_data_3D138__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 /* TU section layout: the matching unit places retail's objects at their .data offsets; the data
    units lbl_1_data_3D138.c and lbl_1_data_3D158.c own them. */
@@ -2041,8 +2047,16 @@ static union { uptr w[36]; uptr v[36]; } fzgx_pool_init_fn_1_C3A0C_data_table = 
     (uptr)lbl_1_rodata_556C__fzgx_offset_0, (uptr)lbl_1_rodata_55A4__fzgx_offset_0, (uptr)lbl_1_rodata_5624__fzgx_offset_0, (uptr)lbl_1_rodata_5634__fzgx_offset_0, (uptr)lbl_1_rodata_5684__fzgx_offset_0, (uptr)lbl_1_rodata_56DC__fzgx_offset_0, 0x0, 0x0,
     (uptr)lbl_1_rodata_570C__fzgx_offset_0, (uptr)lbl_1_rodata_5724__fzgx_offset_0, (uptr)lbl_1_rodata_5754__fzgx_offset_0, (uptr)lbl_1_rodata_579C__fzgx_offset_0
 }};
+#ifdef __MWERKS__
 u32 fn_1_C3A0C__fzgx_obj_lbl_1_data_3D230 = 1;
 u8 fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234[0x10] = "enemy_ctrl.c";
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_3D230);
+#define fn_1_C3A0C__fzgx_obj_lbl_1_data_3D230 (*(u32 *)(lbl_1_data_3D230__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_3D234);
+#define fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234 (*(u8 (*)[16])(lbl_1_data_3D234__fzgx_owner + 0x0))
+#endif
 static union { u32 w[4]; u8 v[0x10]; } fzgx_pool_init_lbl_1_data_3D244 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x6C696E65, 0x25303264, 0x2E62696E, 0x0
 }};
@@ -2065,6 +2079,7 @@ EnemyLine *fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48;
 u16 fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C;
 #else
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 FZGX_OWNER(lbl_1_bss_7AC4C);
 #define fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C (*(u16 *)(lbl_1_bss_7AC4C__fzgx_owner + 0x0))
 #endif
@@ -2763,13 +2778,34 @@ FZGX_OWNER(lbl_1_bss_7AC98);
 #define fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_8 (*(f32 *)(lbl_1_bss_7AC98__fzgx_owner + 0x0))
 #endif
 
+#ifdef __MWERKS__
 char fn_1_C42F4__fzgx_obj_lbl_1_data_3D138[0xC] = "OVERTAKE";
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_3D138);
+#define fn_1_C42F4__fzgx_obj_lbl_1_data_3D138 (*(char (*)[12])(lbl_1_data_3D138__fzgx_owner + 0x0))
+#endif
 u8 fn_1_C42F4__fzgx_pool_gap_3D144[0xEC] = { 0 };    /* the other behaviour names and their table at 0x3D180 */
+#ifdef __MWERKS__
 u32 fn_1_C42F4__fzgx_obj_lbl_1_data_3D230 = 1;      /* the CPU random generator */
 char fn_1_C42F4__fzgx_obj_lbl_1_data_3D234[0x10] = "enemy_ctrl.c";
 char fn_1_C42F4__lbl_1_data_3D234__fzgx_offset_10[0x10] = "line%02d.bin";
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_3D230);
+#define fn_1_C42F4__fzgx_obj_lbl_1_data_3D230 (*(u32 *)(lbl_1_data_3D230__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_data_3D234);
+#define fn_1_C42F4__fzgx_obj_lbl_1_data_3D234 (*(char (*)[16])(lbl_1_data_3D234__fzgx_owner + 0x0))
+#define fn_1_C42F4__lbl_1_data_3D234__fzgx_offset_10 (*(char (*)[16])(lbl_1_data_3D234__fzgx_owner + 0x10))
+#endif
 u8 fn_1_C42F4__fzgx_pool_gap_3D254[0x14] = { 0 };    /* "rb", "enemy_line", ".." */
+#ifdef __MWERKS__
 char fn_1_C42F4__lbl_1_data_3D234__fzgx_offset_34[4] = "wb";
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_3D234);
+#define fn_1_C42F4__lbl_1_data_3D234__fzgx_offset_34 (*(char (*)[4])(lbl_1_data_3D234__fzgx_owner + 0x34))
+#endif
 
 /* retail .rodata 0x5168..0x57E4 (the CPU tables), so the literals below land at retail's offsets */
 const u32 fn_1_C42F4__fzgx_pool_lbl_1_rodata_5168[415] = {

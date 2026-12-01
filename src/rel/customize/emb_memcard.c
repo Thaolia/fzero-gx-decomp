@@ -895,7 +895,12 @@ struct fn_3_CE94_lbl_3_rodata_288 {
     f32 unk_8C; f32 unk_90; f32 unk_94; f64 unk_98;
 };
 
+#ifdef __MWERKS__
 u16 fn_3_C400__lbl_3_data_1A40 = 0xFFFF;
+#else
+FZGX_OWNER(lbl_3_data_1A40);
+#define fn_3_C400__lbl_3_data_1A40 (*(u16 *)(lbl_3_data_1A40__fzgx_owner + 0x0))
+#endif
 static union { struct { u32 w_0[28]; void *p_70[6]; u32 w_88[52]; void *p_158[6]; u32 w_170[38]; void *p_208[6]; u32 w_220[7]; } s; u8 v[0x23C]; } fzgx_pool_init_fzgx_data_4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x53617669, 0x6E672063, 0x75727265, 0x6E742063, 0x68616E67, 0x65732E0A,
      0x20497320, 0x74686973, 0x204F4B3F, 0x20000000, 0x0, 0x8CBB5B82,

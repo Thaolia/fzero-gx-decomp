@@ -8,6 +8,7 @@
 #define REL_TITLE_GLOBALS_H
 #define lbl_8_bss_0 _title_h_lbl_8_bss_0
 #include "rel/title/title.h"
+#include "rel/main_rel/game_mode.h"
 #undef lbl_8_bss_0
 extern u8 lbl_8_bss_0[];
 extern u8 lbl_8_bss_2A8[];
@@ -19,9 +20,11 @@ extern u8 lbl_1_bss_7C850[0xc];
 #endif
 extern u8 lbl_1_bss_7EFD8[];
 extern u8 lbl_1_bss_8B3A0[0x14c];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_968;
 extern s16 lbl_1_bss_96A;
+#endif
 extern u32 lbl_1_bss_970;
 extern u8 lbl_1_bss_9F8[0x50];
 extern uptr lbl_1_rodata_26F8;
@@ -39,7 +42,9 @@ extern f32 lbl_8_rodata_C;
 extern uptr lbl_1_bss_7167C;
 extern uptr lbl_1_bss_71680;
 extern uptr lbl_1_bss_71684;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_964;
+#endif
 extern void fn_1_3CF0(void *, u32);
 extern void fn_1_479F0(s16);
 extern void fn_8_AA8(void);
@@ -50,7 +55,9 @@ extern void fn_1_407C(void);
 extern void fn_1_37E98(void);
 extern void fn_1_41A8(void);
 extern void fn_1_47A60(s16);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 extern uptr lbl_1_bss_71688;
 extern uptr lbl_1_bss_7168C;
 extern void fn_80005E0C(void);
@@ -1097,7 +1104,9 @@ struct fn_8_BE4_Bss58 {
 
 
 
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_966;
+#endif
 extern u8 lbl_801A66BA;
 
 

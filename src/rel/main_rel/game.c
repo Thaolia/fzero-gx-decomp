@@ -4984,6 +4984,7 @@ extern s32 fn_1_48B0(u32 arg0, u32 arg1);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 #include "font_color.h"
+#include "rel/main_rel/game_mode.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(GXColor *color);
@@ -5374,10 +5375,12 @@ extern u8 lbl_1_bss_8E51D;
 #else
 #define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
 #endif
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_968;
 extern u16 lbl_1_bss_96A;
+#endif
 extern char lbl_1_bss_9C;
 extern u8 lbl_1_data_1A2B4[];
 extern u8 lbl_1_data_1EA28[12];

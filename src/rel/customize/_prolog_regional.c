@@ -1,10 +1,13 @@
 /* Previously matched Japan/PAL units of _prolog.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
 #include "rel/customize/globals.h"
+#include "rel/main_rel/game_mode.h"
 extern u32 lbl_1_bss_6D82C;
 extern u32 lbl_1_bss_6EAD0;
 extern u8 lbl_1_bss_7F0C0[0x5360];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern s32 lbl_1_bss_970;
 extern u8 lbl_1_bss_9F8[];
 extern s32 lbl_3_bss_120;

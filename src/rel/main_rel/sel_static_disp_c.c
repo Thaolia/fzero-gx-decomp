@@ -13,6 +13,7 @@
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "rel/main_rel/game_mode.h"
 #define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
 #define lbl_1_bss_8E520 (lbl_1_bss_8E518.unk_8E520)
 #define lbl_1_bss_8E528 (lbl_1_bss_8E518.unk_8E528)
@@ -3704,7 +3705,12 @@ void fn_1_14CAC8(void) {
  * fzgx_pool_gap_ objects span the retail objects in between */
 char fn_1_14CEB8__fzgx_obj_lbl_1_data_42878[4] = "NON";
 u8 fn_1_14CEB8__fzgx_pool_gap_4287C[0x44C] = {1};
+#ifdef __MWERKS__
 u8 fn_1_14CEB8__fzgx_obj_lbl_1_data_42CC8[0x50] = {1};
+#else
+FZGX_OWNER(lbl_1_data_42CC8);
+#define fn_1_14CEB8__fzgx_obj_lbl_1_data_42CC8 (*(u8 (*)[80])(lbl_1_data_42CC8__fzgx_owner + 0x0))
+#endif
 u8 fn_1_14CEB8__fzgx_pool_gap_42D18[0x6F8] = {1};
 u8 *fn_1_14CEB8__lbl_1_data_4340C__fzgx_offset_4[130] = {0};
 u8 fn_1_14CEB8__fzgx_pool_gap_43618[0x618] = {1};

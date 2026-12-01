@@ -397,6 +397,7 @@ extern s16 fn_1_DF2A4(E5CC4Vec *pos, E5CC4Vec *prev, void *mtx, E5CC4Vec *point,
 extern u16 lbl_1_bss_7B14C[26];
 #include "font_color.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
@@ -1909,7 +1910,12 @@ u16 fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_2C;
 u16 fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_2E;
 u32 fn_1_E35F0__lbl_1_bss_7AEB8;
 u32 fn_1_E35F0__lbl_1_bss_7AEB8__fzgx_offset_4[164];
+#ifdef __MWERKS__
 u32 fn_1_E35F0__lbl_1_bss_7B14C[13];
+#else
+FZGX_OWNER(lbl_1_bss_7B14C);
+#define fn_1_E35F0__lbl_1_bss_7B14C (*(u32 (*)[13])(lbl_1_bss_7B14C__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_E35F0__lbl_1_bss_7B180[2];
 #else
@@ -4470,7 +4476,12 @@ u16 fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_2C;
 u16 fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_2E;
 u32 fn_1_E7E00__lbl_1_bss_7AEB8;
 u32 fn_1_E7E00__lbl_1_bss_7AEB8__fzgx_offset_4[164];
+#ifdef __MWERKS__
 u32 fn_1_E7E00__lbl_1_bss_7B14C[13];
+#else
+FZGX_OWNER(lbl_1_bss_7B14C);
+#define fn_1_E7E00__lbl_1_bss_7B14C (*(u32 (*)[13])(lbl_1_bss_7B14C__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_E7E00__lbl_1_bss_7B180[2];
 #else

@@ -5,8 +5,11 @@
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "rel/main_rel/game_mode.h"
 #endif
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern u16 lbl_1_bss_9F8[];
 extern s32 lbl_801A66B4;
 extern void fn_1_3EB78(u8, u8 *, u8 *, u32 *);
@@ -33,8 +36,15 @@ extern void fn_8_D020(void);
 typedef struct { u8 r, g, b, a; } fn_8_D034_Color8;
 typedef struct { const char *msg[6]; } MsgTable;
 
+#ifdef __MWERKS__
 u8 fn_8_D034__lbl_8_bss_540;
 s32 fn_8_D034__lbl_8_bss_544;
+#else
+FZGX_OWNER(lbl_8_bss_540);
+#define fn_8_D034__lbl_8_bss_540 (*(u8 *)(lbl_8_bss_540__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_8_bss_544);
+#define fn_8_D034__lbl_8_bss_544 (*(s32 *)(lbl_8_bss_544__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 s32 fn_8_D034__lbl_8_bss_544__fzgx_offset_4;
 s32 fn_8_D034__lbl_8_bss_544__fzgx_offset_8;

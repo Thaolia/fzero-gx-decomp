@@ -356,6 +356,7 @@ typedef struct LSCObject LSCObject;
 typedef struct ADX_AMP ADX_AMP;
 /* fn_10_D5D4 */
 #include "adx/adxt.h"
+#include "rel/main_rel/game_mode.h"
 /* fn_10_D5D4 */
 typedef struct {
     u8 pad[0x94];
@@ -2612,9 +2613,11 @@ extern u32 * lbl_1_bss_6EAD0;
 extern int lbl_1_bss_7180C;
 extern u32 lbl_1_bss_718E0;
 extern s16 lbl_1_bss_8CA26;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_966;
 extern s16 lbl_1_bss_96A;
+#endif
 extern s32 lbl_1_bss_980[4];
 extern s8 lbl_1_bss_9C;
 extern u8 lbl_1_bss_9C8[];
@@ -2646,7 +2649,9 @@ extern void fn_1_7B558(u32, uptr, u32, u32, u32, u32, f32);
 extern void fzgx_pool_sink_f32(f32);
 extern void fzgx_pool_sink_f64(f64);
 extern void fn_80074188(s16, s16, s16, s16);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_968;
+#endif
 extern void fn_10_95A0(SelBlock *data);
 extern void fn_10_96F8(void *, void *);
 extern void fn_10_D2C(void);
@@ -2663,7 +2668,9 @@ extern void fn_1_47A60(s16 index);
 extern void fn_1_484CC(s32 index);
 extern void fn_1_48140(int index);
 extern void fn_1_412A0(u32 index);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_964;
+#endif
 extern void fn_10_E294(void);
 extern sptr fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);

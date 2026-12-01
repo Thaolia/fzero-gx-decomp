@@ -3,12 +3,15 @@
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 #include "rel/customize/emb_paste_editor.h"
+#include "rel/main_rel/game_mode.h"
 
 
 extern u8 lbl_3_bss_8F200[];
 extern void fn_1_FC414(void *, int);
 extern u8 lbl_3_bss_A1778[12];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
+#endif
 extern void fn_1_4A00(int, int, u32);
 extern void fn_1_FDFF4(void);
 extern void fn_1_435C(uptr);

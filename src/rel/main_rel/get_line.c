@@ -44,7 +44,12 @@ extern void fn_1_A8EB0(s32, s32);
 extern void fn_1_A8DD4(const char *, ...);
 extern void fn_1_A8E78(const char *);
 
+#ifdef __MWERKS__
 s16 fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 = -1;
+#else
+FZGX_OWNER(lbl_1_data_3F428);
+#define fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 (*(s16 *)(lbl_1_data_3F428__fzgx_owner + 0x0))
+#endif
 
 #ifdef __MWERKS__
 u8 *fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0;

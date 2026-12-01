@@ -6,6 +6,7 @@
 #ifndef __MWERKS__
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
 #include "rel/main_rel/ghost_state.h"
+#include "rel/main_rel/game_mode.h"
 #endif
 
 extern void fn_1_F23E8(void);

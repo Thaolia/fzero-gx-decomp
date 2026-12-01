@@ -45,6 +45,7 @@ typedef struct PadInput {
 extern PadInput lbl_1_bss_9F8[4];
 
 #include "game/pad.h"
+#include "rel/main_rel/game_mode.h"
 extern f64 __fabs(f64);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DBE4(void);
@@ -94,8 +95,10 @@ extern void fn_1_14E054(void *parts, void *part, s16 index, f32 alpha);
 extern void fn_1_14E198(void *parts, void *part, s16 index, f32 alpha);
 extern void fn_1_A514C(s32);
 extern Obj_1_bss_8B3A0 lbl_1_bss_8B3A0;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_96A;
+#endif
 extern void *lbl_1_bss_7167C[];
 extern void *lbl_1_bss_71680;
 extern void *lbl_1_bss_71684[];
@@ -4900,7 +4903,9 @@ void fn_14_BCF8(void) {
 /* fzgx:begin fn_14_C4F4 */
 extern size_t strlen(const char *);
 extern char *strncpy(char *, const char *, size_t);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_968;
+#endif
 
 // fn_14_C4F4: empty in retail (single blr).
 void fn_14_C4F4(void) {

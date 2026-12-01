@@ -4849,6 +4849,7 @@ void fn_1_23640(Sig_fn_1_23640_Fn_1_23640 *self, int value) {
 
 /* fzgx:begin fn_1_236CC */
 #include "mathutil_lc.h"
+#include "rel/main_rel/game_mode.h"
 /* begin game/main_rel/stcoli_types.h (deltawave784/fzgx, CC0) */
 
 #define GAME_MAIN_REL_STCOLI_TYPES_H

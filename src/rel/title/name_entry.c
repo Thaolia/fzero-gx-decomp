@@ -1,7 +1,10 @@
 #include "types.h"
 #include "rel/title/globals.h"
 #include "rel/title/name_entry.h"
+#include "rel/main_rel/game_mode.h"
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern void fn_1_4A0D8(const char *);
 void fn_1_4AE0C(const char* format, ...);
 extern void fn_1_1380F0(void *);

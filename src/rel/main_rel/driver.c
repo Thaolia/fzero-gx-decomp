@@ -2326,7 +2326,12 @@ typedef struct {
 /* the retail TU's .data and .bss objects this function uses, at their retail offsets, so MWCC addresses them
  * off one section base each */
 u32 fn_1_A9250__fzgx_obj_lbl_1_data_35990[3] = {3, 3, 0};
+#ifdef __MWERKS__
 s32 fn_1_A9250__fzgx_obj_lbl_1_data_3599C = 1;
+#else
+FZGX_OWNER(lbl_1_data_3599C);
+#define fn_1_A9250__fzgx_obj_lbl_1_data_3599C (*(s32 *)(lbl_1_data_3599C__fzgx_owner + 0x0))
+#endif
 
 fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_6F648;
 #ifdef __MWERKS__
@@ -2468,6 +2473,7 @@ void fn_1_A96EC(void) {
 /* fzgx:begin fn_1_A96FC noprologue */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/game_mode.h"
 
 #ifndef DRIVER_C_PROLOGUE
 typedef struct RelModule {

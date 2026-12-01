@@ -8,6 +8,7 @@
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "rel/main_rel/game_mode.h"
 #endif
 
 extern char lbl_10_data_6BD0[9];
@@ -80,7 +81,9 @@ void fn_10_26554(void) {
 
 
 extern u8 lbl_10_bss_55CDC;
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
+#endif
 extern u32 lbl_801A6410;
 extern void fn_1_435C(uptr value);
 extern void fn_1_426C(u32 value);

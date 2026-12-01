@@ -7,6 +7,7 @@
 #include "psvec.h"
 #include "dolphin/os/OSTime.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/game_mode.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define ARCHIVE_C_PROLOGUE
@@ -640,8 +641,15 @@ s32 fn_1_12A7C4__fzgx_obj_lbl_1_bss_897A0;
 FZGX_OWNER(lbl_1_bss_897A0);
 #define fn_1_12A7C4__fzgx_obj_lbl_1_bss_897A0 (*(s32 *)(lbl_1_bss_897A0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 s32 fn_1_12A7C4__lbl_1_bss_897A4;
 s32 fn_1_12A7C4__lbl_1_bss_897A8;
+#else
+FZGX_OWNER(lbl_1_bss_897A4);
+#define fn_1_12A7C4__lbl_1_bss_897A4 (*(s32 *)(lbl_1_bss_897A4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_897A8);
+#define fn_1_12A7C4__lbl_1_bss_897A8 (*(s32 *)(lbl_1_bss_897A8__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_1_12A7C4__fzgx_obj_lbl_1_bss_897AC[1];
 u8 fn_1_12A7C4__lbl_1_bss_897AC__fzgx_offset_1;
@@ -892,8 +900,15 @@ s32 fn_1_12AC28__fzgx_obj_lbl_1_bss_897A0;
 FZGX_OWNER(lbl_1_bss_897A0);
 #define fn_1_12AC28__fzgx_obj_lbl_1_bss_897A0 (*(s32 *)(lbl_1_bss_897A0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 s32 fn_1_12AC28__lbl_1_bss_897A4;
 s32 fn_1_12AC28__lbl_1_bss_897A8;
+#else
+FZGX_OWNER(lbl_1_bss_897A4);
+#define fn_1_12AC28__lbl_1_bss_897A4 (*(s32 *)(lbl_1_bss_897A4__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_897A8);
+#define fn_1_12AC28__lbl_1_bss_897A8 (*(s32 *)(lbl_1_bss_897A8__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 fn_1_12AC28_bss_897AC fn_1_12AC28__fzgx_obj_lbl_1_bss_897AC;
 u32 fn_1_12AC28__fzgx_obj_lbl_1_bss_8B2E0[48];
@@ -1301,9 +1316,19 @@ typedef struct fn_1_12B664_bss_8B3A0 {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 fn_1_12B664_bss_8B3A0 fn_1_12B664__fzgx_obj_lbl_1_bss_8B3A0;
+#ifdef __MWERKS__
 u8 fn_1_12B664__lbl_1_bss_8B4EC[128];
+#else
+FZGX_OWNER(lbl_1_bss_8B4EC);
+#define fn_1_12B664__lbl_1_bss_8B4EC (*(u8 (*)[128])(lbl_1_bss_8B4EC__fzgx_owner + 0x0))
+#endif
 u32 fn_1_12B664__fzgx_obj_lbl_1_bss_8B56C[24];
+#ifdef __MWERKS__
 u8 fn_1_12B664__lbl_1_bss_8B5CC[32];
+#else
+FZGX_OWNER(lbl_1_bss_8B5CC);
+#define fn_1_12B664__lbl_1_bss_8B5CC (*(u8 (*)[32])(lbl_1_bss_8B5CC__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_12B664__fzgx_obj_lbl_1_bss_8B5EC;
 #else
@@ -2335,7 +2360,13 @@ extern Tbl lbl_1_rodata_8180;
 #endif
 
 
+#ifdef __MWERKS__
 u8 fn_1_12D404__lbl_1_data_40798[] = "SEL_WAIT";
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_40798);
+#define fn_1_12D404__lbl_1_data_40798 (*(u8 (*)[9])(lbl_1_data_40798__fzgx_owner + 0x0))
+#endif
 u8 fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_C[] = "SEL_WAIT_01";
 u8 fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_18[] = "SEL_WAIT_02";
 u32 fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_24[3] = { 0, 0, 0 };

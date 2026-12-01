@@ -8,6 +8,7 @@
 #include "rel/main_rel/custom_memcard.h"
 #include "rel/main_rel/burner.h"
 #include "fpscr_trunc.h"
+#include "rel/main_rel/game_mode.h"
 
 
 typedef struct {

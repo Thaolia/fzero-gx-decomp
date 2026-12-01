@@ -2,6 +2,7 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/os/OSTime.h"
 #include "dol/gx_tables.h"
+#include "rel/main_rel/game_mode.h"
 
 /* The progressive scan prompt. */
 typedef struct {
@@ -44,7 +45,9 @@ extern ProgDisplay *lbl_801A6D30;
 extern u8 lbl_801A66B0[];
 extern s32 lbl_801A66B4;
 extern ProgPad lbl_1_bss_9F8[4];
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
+#endif
 extern ProgPad lbl_1_bss_D58;
 
 #include "game/pad.h"

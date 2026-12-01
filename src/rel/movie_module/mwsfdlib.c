@@ -279,8 +279,16 @@ static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC[] = "1.852";
 /* incompatible_version */
 static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104[] = "E011081 mwPlySfdInit: Not compatible SFD Version.";
 
+#ifdef __MWERKS__
 static int fn_12_38AF0__lbl_12_bss_1B9D8;                       /* mwsfd_init_cnt */
 static int fn_12_38AF0__lbl_12_bss_1B9DC;                       /* mwsfd_init_flag */
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_12_bss_1B9D8);
+#define fn_12_38AF0__lbl_12_bss_1B9D8 (*(int *)(lbl_12_bss_1B9D8__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_12_bss_1B9DC);
+#define fn_12_38AF0__lbl_12_bss_1B9DC (*(int *)(lbl_12_bss_1B9DC__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 static unsigned char fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4[0xCC];
 #else
@@ -288,7 +296,13 @@ static unsigned char fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4[0xCC];
 FZGX_OWNER(lbl_12_bss_1B9DC);
 #define fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4 (*(unsigned char (*)[204])(lbl_12_bss_1B9DC__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 static MwsLibraryWork fn_12_38AF0__lbl_12_bss_1BAAC;            /* mwsfd_libwork */
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_12_bss_1BAAC);
+#define fn_12_38AF0__lbl_12_bss_1BAAC (*(MwsLibraryWork *)(lbl_12_bss_1BAAC__fzgx_owner + 0x0))
+#endif
 static const char *fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8; /* cri_verstr_ptr */
 
 extern int lbl_12_bss_1CC5C; /* mwg_vcnt */
