@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dol/av_callbacks.h"
 #include "dolphin/os/OSTime.h"
 #include "dolphin/vi.h"
 #include "dolphin/hw_regs.h"
@@ -307,11 +308,11 @@ void fn_8006FFC4(u32 arg0) {
     lbl_801A6CD0 = arg0;
 }
 
-u32 fn_8006FFCC(u32 arg0) {
-    u32 v0;
+AvFrameHook fn_8006FFCC(AvFrameHook arg0) {
+    uptr v0;
     v0 = lbl_801A6CB0;
-    lbl_801A6CB0 = arg0;
-    return v0;
+    lbl_801A6CB0 = (uptr)arg0;
+    return (AvFrameHook)v0;
 }
 
 u16 fn_8006FFDC(void) {

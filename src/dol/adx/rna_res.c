@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 
 /* --- dol/fn_8005BE68.c --- */
 /* --- dol/fn_8005BE68.c --- */
@@ -42,7 +43,14 @@ void fn_8005BE98(struct fn_8005BE98_Arg0 *arg0) {
 
 void fn_8005A5BC(const char *message);
 
+#ifdef __MWERKS__
 extern RNAResource lbl_80192BE4[32];
+#else
+/* Retail .bss places this table right after lbl_80192BD0's five words, and fn_8005BFB4_Globals
+ * reads it as that object's entries; elsewhere it is that member of the one definition below. */
+FZGX_OWNER(lbl_80192BD0);
+#define lbl_80192BE4 ((RNAResource *)(lbl_80192BD0__fzgx_owner + 0x14))
+#endif
 
 RNAResource *RNARES_Create(void) {
     int i;
@@ -78,6 +86,10 @@ typedef struct fn_8005BFB4_Globals {
 } fn_8005BFB4_Globals;
 
 extern fn_8005BFB4_Globals lbl_80192BD0;
+#ifndef __MWERKS__
+/* dol/data/lbl_80192BD0.c gives the PowerPC build its two objects; elsewhere they are one. */
+fn_8005BFB4_Globals lbl_80192BD0;
+#endif
 extern u32 ARFree(u32 *);
 extern void fn_8005A5BC(const char *message);
 extern char lbl_800929AC[43];

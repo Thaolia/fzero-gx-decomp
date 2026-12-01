@@ -318,7 +318,7 @@ extern int fn_12_2F210(void *, int, int, uptr, u32);
 extern int fn_12_2F264(struct Sig_fn_12_2F264_Movie *, int);
 extern void fn_12_24970();
 extern void fn_12_24950();
-extern uptr lbl_12_bss_7C64[137];
+extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_12_248D4(void *);
 extern void fn_12_22888(u8 *module);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
@@ -433,7 +433,7 @@ int fn_12_2B2E4(struct fn_12_2B2E4_MovieModule *module) {
 /* --- rel/movie_module/fn_12_2B348.c --- */
 
 u32 fn_12_2B348(void) {
-    return lbl_12_bss_7C64[127];
+    return lbl_12_bss_7C64.reset_in_progress;
 }
 /* fzgx:end fn_12_2B348 */
 
@@ -450,7 +450,7 @@ static inline s32 reset_state(uptr arg0) {
  return 0;
 }
 static inline s32 reset_body(uptr arg0) {
- uptr *p_lbl_12_bss_7C64;
+ SfdLibraryWork *p_lbl_12_bss_7C64;
  s32 v0;
  sptr v6;
  s32 v3;
@@ -465,8 +465,8 @@ static inline s32 reset_body(uptr arg0) {
  v0=reset_state(arg0);
  if(v0) return v0;
  fn_12_24970(&loc_8);
- lbl_12_bss_7C64[127]=1;
- p_lbl_12_bss_7C64=lbl_12_bss_7C64;
+ lbl_12_bss_7C64.reset_in_progress=1;
+ p_lbl_12_bss_7C64=&lbl_12_bss_7C64;
  v4=0;
  loc_28=*(struct fn_12_2B358_Copy64 *)arg0;
  v3=*(s32 *)(arg0+0x9c0);
@@ -504,7 +504,7 @@ static inline s32 reset_body(uptr arg0) {
  }
  v4=0;
 cleanup:
- p_lbl_12_bss_7C64[127]=0;
+ p_lbl_12_bss_7C64->reset_in_progress=0;
  fn_12_24950(&loc_8);
  if(v4) return v4;
  return 0;
@@ -543,7 +543,7 @@ int fn_12_2B634(struct fn_12_2B634_MovieModule *module) {
 
 struct fn_12_2B6B0_Copy64 { u32 a[17]; };
 
-static inline void setFlag(int value) { lbl_12_bss_7C64[127]=value; }
+static inline void setFlag(int value) { lbl_12_bss_7C64.reset_in_progress=value; }
 static inline int prepare(uptr arg0) {
  if (*(int *)(arg0+0x48)==4) {
   int result=fn_12_2F210((void *)arg0,7,7,0,0);
@@ -575,7 +575,7 @@ int fn_12_2B6B0(uptr arg0) {
   if (result==0) {
    fn_12_24970(&loc_8);
    setFlag(1);
-   p_lbl_12_bss_7C64=lbl_12_bss_7C64;
+   p_lbl_12_bss_7C64=(uptr *)&lbl_12_bss_7C64;
    saved.value=0;
    loc_28=*(struct fn_12_2B6B0_Copy64 *)arg0;
    v3=*(u32 *)(arg0+0x9c0);
@@ -613,7 +613,7 @@ int fn_12_2B6B0(uptr arg0) {
      }
     }
    }
-   p_lbl_12_bss_7C64[127]=0;
+   ((SfdLibraryWork *)p_lbl_12_bss_7C64)->reset_in_progress=0;
    fn_12_24950(&loc_8);
   }
  }
@@ -622,7 +622,7 @@ int fn_12_2B6B0(uptr arg0) {
  *(int *)(arg0+0x48)=0;
  *(int *)(arg0+0x4c)=0;
  result=fn_12_2F264( (struct Sig_fn_12_2F264_Movie *)((void *)arg0),4);
- p_lbl_12_bss_7C64=lbl_12_bss_7C64+129;
+ p_lbl_12_bss_7C64=(uptr *)lbl_12_bss_7C64.handles;
  zero=0;
  for (i=0;i<8;i++) {
   current=*p_lbl_12_bss_7C64;
@@ -731,8 +731,8 @@ sptr fn_12_2BAE0(void *arg0, s32 arg1) {
     } while (var_r28 < 5);
     fn_12_2FE30((struct Sig_fn_12_2FE30_fn_12_2FE30_Arg0 *)(temp_r31 + 0x29B8));
     fn_12_24B64((int *)(temp_r31 + 0x98C));
-    fn_12_57F0((void *)(temp_r31 + 0x9A0), (const void *)(&(*((u32 *)&lbl_12_bss_7C64))), (u32)(0x190U));
-    fn_12_57F0((void *)(temp_r31 + 0xB30), (const void *)(&(*((u32 *)&lbl_12_bss_7C64))), (u32)(0x190U));
+    fn_12_57F0((void *)(temp_r31 + 0x9A0), (const void *)lbl_12_bss_7C64.default_conditions, (u32)(0x190U));
+    fn_12_57F0((void *)(temp_r31 + 0xB30), (const void *)lbl_12_bss_7C64.default_conditions, (u32)(0x190U));
     fn_12_2EE7C((void *)(temp_r31), (void *)(temp_r31 + 0xCC0));
     if (fn_12_22954((void *)(temp_r31), (void *)(temp_r31 + 0x1140), (void *)(arg0)) != 0) {
         return 0;
@@ -766,7 +766,7 @@ void *fn_12_2BCF4(struct MovieModule *module, s32 arg) {
     int valid;
     void *movie;
 
-    table = &(((void * *)&lbl_12_bss_7C64))[129];
+    table = (void **)lbl_12_bss_7C64.handles;
     if (module->field_4 == 0) {
         valid = -1;
     } else if (module->field_40 < 0x29f8) {
@@ -1325,7 +1325,7 @@ int fn_12_2CC24(fn_12_2CC24_MovieModuleState *state) {
 
 
 int SFD_IsSvrWait(void) {
-    SfdHandle **handles = (*((SfdLibraryWork *)&lbl_12_bss_7C64)).handles;
+    SfdHandle **handles = lbl_12_bss_7C64.handles;
     int i;
     int waiting;
     SfdHandle *handle;

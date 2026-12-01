@@ -34,7 +34,12 @@ extern int fn_8004EFA8(const signed char *input, int num_blocks, short *output_l
                        short random_multiplier, short random_increment);
 
 extern int lbl_8017E5B8;
-extern AdxXpnd lbl_8017E5BC[16];
+#define ADXPD_MAX_HANDLES 16
+extern AdxXpnd lbl_8017E5BC[ADXPD_MAX_HANDLES];
+#ifndef __MWERKS__
+/* dol/data/lbl_8017E5B8.c gives the PowerPC build its extent; elsewhere the table is typed here. */
+AdxXpnd lbl_8017E5BC[ADXPD_MAX_HANDLES];
+#endif
 
 void ADXPD_ExecHndl(AdxXpnd *decoder) {
     if (decoder->status == 1) {
@@ -60,150 +65,77 @@ void ADXPD_ExecHndl(AdxXpnd *decoder) {
     }
 }
 
-struct Fn8004E190 {
-    u8 pad_0[0x10];
-    u32 field_10;
-};
-
-u32 fn_8004E190(struct Fn8004E190 *arg) {
-    return arg->field_10;
+u32 fn_8004E190(AdxXpnd *decoder) {
+    return decoder->num_decoded_blocks;
 }
 
-struct fn_8004E198_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-void fn_8004E198(struct fn_8004E198_Arg0 *arg0) {
-    if ((s32)arg0->unk_C != 3) {
+void fn_8004E198(AdxXpnd *decoder) {
+    if (decoder->status != 3) {
         return;
     }
-    arg0->unk_C = 0;
+    decoder->status = 0;
 }
 
-struct fn_8004E1B0_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-void fn_8004E1B0(struct fn_8004E1B0_Arg0 *arg0) {
-    arg0->unk_C = 0;
-    memset((u8 *)arg0 + 40, 0, 8);
+void fn_8004E1B0(AdxXpnd *decoder) {
+    decoder->status = 0;
+    memset(decoder->delay, 0, sizeof(decoder->delay));
 }
 
-struct fn_8004E1E4_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-    u32 unk_10;
-};
-
-void fn_8004E1E4(struct fn_8004E1E4_Arg0 *arg0) {
-    if ((s32)arg0->unk_C != 0) {
+void fn_8004E1E4(AdxXpnd *decoder) {
+    if (decoder->status != 0) {
         return;
     }
-    arg0->unk_10 = 0;
-    arg0->unk_C = 1;
+    decoder->num_decoded_blocks = 0;
+    decoder->status = 1;
 }
 
-struct fn_8004E204_Arg0 {
-    u8 pad_0[0xC];
-    s32 stat;
-    u8 pad_10[0x4];
-    s32 mode;
-    const u16 *input;
-    s32 blocks;
-    s16 *left;
-    s16 *right;
-};
-
-s32 fn_8004E204(struct fn_8004E204_Arg0 *arg0, const u16 *input, s32 blocks, s16 *left, s16 *right) {
-    if (arg0->stat == 0) {
-        arg0->mode = 2;
-        arg0->input = input;
-        arg0->blocks = blocks;
-        arg0->left = left;
-        arg0->right = right;
+s32 fn_8004E204(AdxXpnd *decoder, const u16 *input, s32 blocks, s16 *left, s16 *right) {
+    if (decoder->status == 0) {
+        decoder->params.channel_count = 2;
+        decoder->params.input = (const signed char *)input;
+        decoder->params.num_blocks = blocks;
+        decoder->params.output_left = left;
+        decoder->params.output_right = right;
         return 1;
     }
     return 0;
 }
 
-typedef struct {
-    u8 _pad[0x0c];
-    s32 field_0c;
-    u8 _pad_10[0x04];
-    s32 field_14;
-    const u16 *field_18;
-    s32 field_1c;
-    s16 *field_20;
-    s16 *field_24;
-} Fn8004E238Data;
-
-s32 fn_8004E238(Fn8004E238Data *data, const u16 *arg_1, s32 arg_2, s16 *arg_3) {
-    if (data->field_0c == 0) {
-        data->field_14 = 1;
-        data->field_18 = arg_1;
-        data->field_1c = arg_2;
-        data->field_20 = arg_3;
-        data->field_24 = 0;
+s32 fn_8004E238(AdxXpnd *decoder, const u16 *input, s32 blocks, s16 *output) {
+    if (decoder->status == 0) {
+        decoder->params.channel_count = 1;
+        decoder->params.input = (const signed char *)input;
+        decoder->params.num_blocks = blocks;
+        decoder->params.output_left = output;
+        decoder->params.output_right = 0;
         return 1;
     }
     return 0;
 }
 
-struct fn_8004E270_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-u32 ADXPD_GetStat(struct fn_8004E270_Arg0 *arg0) {
-    return arg0->unk_C;
+u32 ADXPD_GetStat(AdxXpnd *decoder) {
+    return decoder->status;
 }
 
-struct fn_8004E278_Arg0 {
-    u32 unk_0;
-};
-
-void fn_8004E278(struct fn_8004E278_Arg0 *arg0) {
-    if ((uptr)arg0 != 0) {
-        arg0->unk_0 = 0;
-        memset(arg0, 0, 60);
+void fn_8004E278(AdxXpnd *decoder) {
+    if ((uptr)decoder != 0) {
+        decoder->used = 0;
+        memset(decoder, 0, sizeof(AdxXpnd));
     }
 }
 
-typedef struct {
-    u8 _pad[0x34];
-    s16 field_34;
-    s16 field_36;
-    s16 field_38;
-} Fn8004E2B0Data;
-
-void fn_8004E2B0(Fn8004E2B0Data *data, s16 *value_1, s16 *value_2, s16 *value_3) {
-    *value_1 = data->field_34;
-    *value_2 = data->field_36;
-    *value_3 = data->field_38;
+void fn_8004E2B0(AdxXpnd *decoder, s16 *state, s16 *multiplier, s16 *increment) {
+    *state = decoder->random_state;
+    *multiplier = decoder->random_multiplier;
+    *increment = decoder->random_increment;
 }
 
-struct fn_8004E2CC_Arg0 {
-    u8 pad_0[0x34];
-    u16 unk_34;
-    u16 unk_36;
-    u16 unk_38;
-};
-
-void fn_8004E2CC(struct fn_8004E2CC_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    arg0->unk_34 = arg1;
-    arg0->unk_36 = arg2;
-    arg0->unk_38 = arg3;
+void fn_8004E2CC(AdxXpnd *decoder, u32 state, u32 multiplier, u32 increment) {
+    decoder->random_state = state;
+    decoder->random_multiplier = multiplier;
+    decoder->random_increment = increment;
 }
 
-struct fn_8004E2DC_Arg0 {
-    u8 pad_0[0x28];
-    s16 unk_28;
-    s16 unk_2A;
-    s16 unk_2C;
-    s16 unk_2E;
-};
 struct fn_8004E2DC_Arg1 {
     u16 unk_0;
     u16 unk_2;
@@ -213,31 +145,23 @@ struct fn_8004E2DC_Arg2 {
     u16 unk_2;
 };
 
-void fn_8004E2DC(struct fn_8004E2DC_Arg0 *arg0, struct fn_8004E2DC_Arg1 *arg1,
+void fn_8004E2DC(AdxXpnd *decoder, struct fn_8004E2DC_Arg1 *arg1,
                  struct fn_8004E2DC_Arg2 *arg2) {
-    arg1->unk_0 = arg0->unk_28;
-    arg2->unk_0 = arg0->unk_2A;
-    arg1->unk_2 = arg0->unk_2C;
-    arg2->unk_2 = arg0->unk_2E;
+    arg1->unk_0 = decoder->delay[0][0];
+    arg2->unk_0 = decoder->delay[0][1];
+    arg1->unk_2 = decoder->delay[1][0];
+    arg2->unk_2 = decoder->delay[1][1];
 }
 
-struct Fn8004E300 {
-    u8 pad_0[0x28];
-    s16 field_28;
-    s16 field_2A;
-    s16 field_2C;
-    s16 field_2E;
-};
-
-void fn_8004E300(struct Fn8004E300 *dst, s16 *value_1, s16 *value_2) {
-    dst->field_28 = value_1[0];
-    dst->field_2A = value_2[0];
-    dst->field_2C = value_1[1];
-    dst->field_2E = value_2[1];
+void fn_8004E300(AdxXpnd *decoder, s16 *value_1, s16 *value_2) {
+    decoder->delay[0][0] = value_1[0];
+    decoder->delay[0][1] = value_2[0];
+    decoder->delay[1][0] = value_1[1];
+    decoder->delay[1][1] = value_2[1];
 }
 
-void fn_8004E324(uptr arg0, u32 arg1, u32 arg2) {
-    fn_80046D94(arg2, arg1, (short *)(arg0 + 48), (short *)(arg0 + 50));
+void fn_8004E324(AdxXpnd *decoder, u32 arg1, u32 arg2) {
+    fn_80046D94(arg2, arg1, &decoder->coefficients[0], &decoder->coefficients[1]);
 }
 
 AdxXpnd *ADXPD_Create(void) {
@@ -245,12 +169,12 @@ AdxXpnd *ADXPD_Create(void) {
     AdxXpnd *candidate;
     AdxXpnd *decoder;
     candidate = lbl_8017E5BC;
-    for (index = 0; index < 16; candidate++, index++) {
+    for (index = 0; index < ADXPD_MAX_HANDLES; candidate++, index++) {
         if (candidate->used == 0) {
             break;
         }
     }
-    if (index == 16) {
+    if (index == ADXPD_MAX_HANDLES) {
         return 0;
     }
     decoder = &lbl_8017E5BC[index];
@@ -265,5 +189,5 @@ AdxXpnd *ADXPD_Create(void) {
 }
 
 void fn_8004E4AC(void) {
-    memset(lbl_8017E5BC, 0, 960);
+    memset(lbl_8017E5BC, 0, sizeof(lbl_8017E5BC));
 }

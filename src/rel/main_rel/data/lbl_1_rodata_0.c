@@ -64,7 +64,9 @@ extern const f64 lbl_1_rodata_4C0;
 extern const f64 lbl_1_rodata_4C8;
 extern const u32 lbl_1_rodata_4D0[3];
 extern const f32 lbl_1_rodata_4DC;
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_4E0[5];
+#endif
 extern const f32 lbl_1_rodata_4F4[19];
 extern const f64 lbl_1_rodata_540;
 extern const f64 lbl_1_rodata_548[2];
@@ -473,11 +475,41 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_4DC __attribute__((aligned(
 
 
 
+#ifdef __MWERKS__
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const f32 lbl_1_rodata_4E0[5] __attribute__((aligned(4))) = {
     1.0f, 300.0f, 320.0f, 234.0f, 230.0f
 };
 #pragma explicit_zero_data reset
+#else
+/* live_camera.c reads the literal pool 0x4E0..0x59F through one view: outside MWCC the pool
+   is one object here, so that view does not depend on how the linker places the separate literals. */
+const struct {
+    f32 v_4E0[5];
+    f32 v_4F4[19];
+    f64 v_540;
+    f64 v_548[2];
+    f64 v_558[5];
+    f64 v_580;
+    f64 v_588;
+    f64 v_590;
+    f32 v_598;
+    f32 v_59C;
+} lbl_1_rodata_4E0 = {
+    {1.0f, 300.0f, 320.0f, 234.0f, 230.0f},
+    {0.0f, 0.5f, 2.0f, 0.00999999978f, 0.0199999996f, 4.6836089e-39f, 3.57331108e-43f,
+     3.57331108e-43f, 0.0f, 1.57499993f, -1.58818684e-23f, 0.600000024f, 62.0f, 16.0f,
+     0.200000003f, 3.0f, 940.0f, 650.0f, 36.0f},
+    4503601774854144.0,
+    {4503599627370496.0, 3.5838372269097715e+29},
+    {210.0, 8589936766.25, 5.7646086925404078e+18, 8.5027972636328591e+18, 6.6292986514893701e+18},
+    0.75,
+    0.80000000000000004,
+    1.0,
+    9.99999975e-05f,
+    200.0f
+};
+#endif
 
 
 

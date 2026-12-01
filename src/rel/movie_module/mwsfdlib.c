@@ -2,23 +2,32 @@
 #include "fzgx_interior.h"
 typedef struct SfdTransportInterface SfdTransportInterface;
 
+/* The TU's string pool from lbl_12_rodata_2270. The messages read here all lie in the text words
+   of lbl_12_rodata_22C4 from at_40 on (0x94 bytes in): outside MWCC the view starts there, so it
+   does not rely on the link keeping 22C4 after 2270, nor on 22C4's pointer members being 4 bytes. */
+#ifdef __MWERKS__
+#define MWSFDLIB_POOL_SKIP 0
+#else
+#include "rel/movie_module/data/lbl_12_rodata_22C4.h"
+#define MWSFDLIB_POOL_SKIP 0x94
+#endif
 struct mwsfdlib____rodata_0 {
     union {
-        unsigned char padding_extent[429];
+        unsigned char padding_extent[429 - MWSFDLIB_POOL_SKIP];
         struct {
-            unsigned char padding_sdk_data_error[156];
+            unsigned char padding_sdk_data_error[156 - MWSFDLIB_POOL_SKIP];
             const char data_error[17];
         } view_sdk_data_error;
         struct {
-            unsigned char padding_sdk_creation_small[176];
+            unsigned char padding_sdk_creation_small[176 - MWSFDLIB_POOL_SKIP];
             const char creation_small[94];
         } view_sdk_creation_small;
         struct {
-            unsigned char padding_sdk_read_buffer_small[228];
+            unsigned char padding_sdk_read_buffer_small[228 - MWSFDLIB_POOL_SKIP];
             const char read_buffer_small[81];
         } view_sdk_read_buffer_small;
         struct {
-            unsigned char padding_sdk_frame_pool_invalid[320];
+            unsigned char padding_sdk_frame_pool_invalid[320 - MWSFDLIB_POOL_SKIP];
             const char frame_pool_invalid[109];
         } view_sdk_frame_pool_invalid;
     } fields;
@@ -53,7 +62,11 @@ struct mwsfdlibBss {
 };
 extern void MWSFSVM_Error(const char *format, ...);
 extern void *memset(void *, int, unsigned long);
+#ifdef __MWERKS__
 extern struct mwsfdlib____rodata_0 lbl_12_rodata_2270;
+#else
+#define lbl_12_rodata_2270 (*(struct mwsfdlib____rodata_0 *)&lbl_12_rodata_22C4.at_40)
+#endif
 extern u32 lbl_12_bss_1B9D8;
 extern int sprintf(char *s, const char *format, ...);
 extern u32 lbl_12_bss_1BAAC[1131];

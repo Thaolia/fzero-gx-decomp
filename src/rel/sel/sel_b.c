@@ -124,7 +124,7 @@ typedef struct {
     f32 unk_44;  // 0 loads, 4 stores
     u8 pad_48[0x18];
     u32 unk_60;  // 2 loads, 0 stores
-    u8 pad_64[0x19C];
+    u8 pad_64[0x12C];
 } Obj_10_bss_5197C;
 extern Obj_10_bss_5197C lbl_10_bss_5197C;
 
@@ -149,8 +149,8 @@ typedef struct {
 } Obj_10_bss_517EC;
 extern Obj_10_bss_517EC lbl_10_bss_517EC;
 
-// lbl_10_data_2B4: .data size 0x1A0, 3 refs from sel.c
-extern u8 lbl_10_data_2B4[0x1A0];
+// lbl_10_data_2B4: .data size 0x70 (sel.c's s8 table; dtk's 0x1A0 runs to lbl_10_data_454)
+extern s8 lbl_10_data_2B4[0x70];
 
 // lbl_10_bss_55670: .bss size 0x10, 3 refs from sel.c
 typedef struct {
@@ -162,12 +162,8 @@ extern Obj_10_bss_55670 lbl_10_bss_55670;
 // lbl_10_bss_49384: .bss size 0x4, 2 refs from sel.c
 extern uptr lbl_10_bss_49384;
 
-// lbl_10_bss_51752: .bss size 0x36, 2 refs from sel.c
-typedef struct {
-    u16 unk_0;  // 2 loads, 0 stores
-    u8 pad_2[0x34];
-} Obj_10_bss_51752;
-extern Obj_10_bss_51752 lbl_10_bss_51752;
+// lbl_10_bss_51752: .bss size 0x2 (sel.c's u16; dtk's 0x36 runs to lbl_10_bss_51788)
+extern u16 lbl_10_bss_51752;
 
 // lbl_10_bss_51750: .bss size 0x1, 2 refs from sel.c
 extern u8 lbl_10_bss_51750;
@@ -355,67 +351,7 @@ typedef struct LSCObject LSCObject;
 /* fn_10_D5D4 */
 typedef struct ADX_AMP ADX_AMP;
 /* fn_10_D5D4 */
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
+#include "adx/adxt.h"
 /* fn_10_D5D4 */
 typedef struct {
     u8 pad[0x94];
@@ -7404,8 +7340,8 @@ void fn_10_1615C(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1) {
 
     color = bannerColor;
     y = 38;
-    if (lbl_1_bss_8B3A0.unk_0 != 2 && lbl_1_bss_8B3A0.unk_0 != 10 && lbl_10_bss_51752.unk_0 != 0) {
-        y += (60 - lbl_10_bss_51752.unk_0) << 1;
+    if (lbl_1_bss_8B3A0.unk_0 != 2 && lbl_1_bss_8B3A0.unk_0 != 10 && lbl_10_bss_51752 != 0) {
+        y += (60 - lbl_10_bss_51752) << 1;
         y = y <= 168 ? y : 168;
     }
     if (lbl_10_bss_5174E != 0) {

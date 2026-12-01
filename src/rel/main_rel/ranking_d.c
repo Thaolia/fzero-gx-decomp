@@ -402,7 +402,7 @@ u8 *fn_1_15AC00(void) {
 /* fzgx:begin fn_1_15AC10 */
 extern u32 fn_1_B7FC8(void);
 extern u32 fn_8003D4C0(void);
-extern u8 lbl_1_bss_718E0[23016];
+extern u8 lbl_1_bss_718E0[23008];
 
 static inline void set_seed(u32 value) {
     ((u32 *)&lbl_801A63C0)[0] = value;

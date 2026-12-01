@@ -233,17 +233,17 @@ void fn_800643F4(u16 cmd) {
         lbl_801A6C80->curChan = slot;
         switch (c.value) {
         case 0x9000: {
-            chOffset = ((u8)ch) << 5;
-            if ((*(u8 *)((u8 *)lbl_801A6C80 + chOffset + 0x589) & 0x80) && (*(u8 **)((u8 *)lbl_801A6C80 + chOffset + 0x5A4)) != NULL) {
+            chOffset = ((u8)ch) * sizeof(SndSlot);
+            if ((*(u8 *)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].unk_1)) & 0x80) && (*(u8 **)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].seq))) != NULL) {
                 lab_t1 = ch;
                 lab_t1_ = lab_t1;
-                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + 0x5A4))[4], lab_t1 | lab_t1_);
+                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].seq)))[4], lab_t1 | lab_t1_);
                 lab_t1 = ch;
-                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + 0x5A4))[5], lab_t1);
+                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].seq)))[5], lab_t1);
                 lab_t1 = ch;
-                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + 0x5A4))[6], lab_t1);
+                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].seq)))[6], lab_t1);
                 lab_t1 = ch;
-                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + 0x5A4))[7], lab_t1);
+                fn_8005DCEC(&(*(u16 **)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].seq)))[7], lab_t1);
             }
             break;
         }
@@ -251,8 +251,8 @@ void fn_800643F4(u16 cmd) {
             SndState *chan;
             u8 *hdr;
 
-            chOffset = ((u8)ch) << 5;
-            *(u8 *)((u8 *)lbl_801A6C80 + chOffset + 0x58C) = value.data;
+            chOffset = ((u8)ch) * sizeof(SndSlot);
+            *(u8 *)((u8 *)lbl_801A6C80 + chOffset + SND_OFS(slot[0].unk_3[1])) = value.data;
             chan = (SndState *)((u8 *)lbl_801A6C80 + chOffset);
             hdr = (u8 *)lbl_801A6C80->chan[slot].bank;
             if (chan->slot[0].unk_1 & 2) {
@@ -607,68 +607,68 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
     rec = (u8 *)arg1 + 8;
     n = 0;
     count = arg1[0];
-    v1 = (u8 *)(uptr)(arg0 << 4);
-    v2 = arg0 << 6;
+    v1 = (u8 *)(uptr)(arg0 * sizeof(SndChan));
+    v2 = arg0 * sizeof(lbl_801A6C80->voiceMap[0]);
     while (n <= count) {
         v5 = 255;
         if (((rec)[0]) & 0x80) {
             for (v6 = 0; v6 < 64; v6++) {
-                if (*(u8 *)(((uptr)lbl_801A6C80) + (v6 << 5) + 0x588) == 0) {
+                if (*(u8 *)(((uptr)lbl_801A6C80) + (v6 * sizeof(SndSlot)) + SND_OFS(slot[0].unk_0)) == 0) {
                     v5 = v6;
                     break;
                 }
             }
-            v7 = v6 << 5;
-            v8 = v5 << 5;
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x588) = 1;
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x589) = ((rec)[0]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58c) = ((rec)[2]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58d) = ((rec)[3]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58e) = ((rec)[10]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58f) = ((rec)[9]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x590) = ((rec)[11]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x591) = ((rec)[12]);
+            v7 = v6 * sizeof(SndSlot);
+            v8 = v5 * sizeof(SndSlot);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_0)) = 1;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_1)) = ((rec)[0]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_3[1])) = ((rec)[2]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_3[2])) = ((rec)[3]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_6)) = ((rec)[10]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_7)) = ((rec)[9]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_8)) = ((rec)[11]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_9)) = ((rec)[12]);
             tmp_call9 = ((rec)[6]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x592) = tmp_call9;
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x593) = ((rec)[7]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x594) = ((rec)[8]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x595) = ((rec)[13]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x596) = ((rec)[13]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x597) = ((rec)[14]);
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x58b) = ((rec)[1]);
-            *(u32 *)(((uptr)lbl_801A6C80) + v7 + 0x5a0) = (uptr)rec;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_A)) = tmp_call9;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_B)) = ((rec)[7]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_C)) = ((rec)[8]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_D)) = ((rec)[13]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_E)) = ((rec)[13]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_F)) = ((rec)[14]);
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_3[0])) = ((rec)[1]);
+            *(uptr *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].split)) = (uptr)rec;
             adjustment = 0;
-            if (*(u8 *)(((uptr)lbl_801A6C80) + v8 + 0x589) & 2) {
+            if (*(u8 *)(((uptr)lbl_801A6C80) + v8 + SND_OFS(slot[0].unk_1)) & 2) {
                 v11 = v1 + ((uptr)lbl_801A6C80);
-                v12 = *(v11 + 0x495);
-                volume.value = *(v11 + 0x493);
+                v12 = *(v11 + SND_OFS(mix[0].unk_D));
+                volume.value = *(v11 + SND_OFS(mix[0].unk_B));
                 if (v12 != 64) adjustment = ((s8)v12 - 64) << 1;
             } else {
                 v11 = v1 + ((uptr)lbl_801A6C80);
-                v12 = *(v11 + 0x494);
-                volume.value = *(v11 + 0x492);
+                v12 = *(v11 + SND_OFS(mix[0].unk_C));
+                volume.value = *(v11 + SND_OFS(mix[0].unk_A));
                 if (v12 != 64) adjustment = ((s8)v12 - 64) << 1;
             }
             v15 = (s8)volume.value + adjustment;
             if (v15 < 0) v15 = 0;
             else if (v15 > 127) v15 = 127;
-            *(u8 *)(((uptr)lbl_801A6C80) + v7 + 0x598) = v15;
+            *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_10)) = v15;
             v17 = (u8 *)(((uptr)lbl_801A6C80) + v8);
-            v18 = *(u8 **)(v1 + ((uptr)lbl_801A6C80) + 8);
-            if (((v17)[0x589]) & 2) {
+            v18 = *(u8 **)(v1 + ((uptr)lbl_801A6C80) + SND_OFS(chan[0].bank));
+            if (((v17)[SND_OFS(slot[0].unk_1)]) & 2) {
                 v19 = *(u32 *)(v18 + 40);
-                if (v19 != 0) *(u8 **)(v17 + 0x5a4) = v18 + v19;
-                else *(u8 **)(v17 + 0x5a4) = 0;
+                if (v19 != 0) *(u8 **)(v17 + SND_OFS(slot[0].seq)) = v18 + v19;
+                else *(u8 **)(v17 + SND_OFS(slot[0].seq)) = 0;
             } else {
-                v22 = (*(v17 + 0x58c));
+                v22 = (*(v17 + SND_OFS(slot[0].unk_3[1])));
                 v23 = v18 + *(u32 *)(v18 + 28);
                 v30 = SndSkipOffsets(v23, v22);
-                v29 = ((v17)[0x58d]);
+                v29 = ((v17)[SND_OFS(slot[0].unk_3[2])]);
                 v31 = (u16 *)v30;
                 for (v32 = 0; v32 <= v29; v32++) v31++;
                 v36 = *v31;
-                if (v36 != 0) *(u8 **)(v17 + 0x5a4) = (u8 *)(v36 + (uptr)v30);
-                else *(u8 **)(v17 + 0x5a4) = 0;
+                if (v36 != 0) *(u8 **)(v17 + SND_OFS(slot[0].seq)) = (u8 *)(v36 + (uptr)v30);
+                else *(u8 **)(v17 + SND_OFS(slot[0].seq)) = 0;
             }
         }
         if (v5 != 255) {
@@ -678,8 +678,8 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
 for (k = 0; k < 4; k++) {
                 v43 = k;
                 v44 = ((rec)[1]) << 2;
-                if (((u8 *)(v11_2 + v2))[v44 + v43 + 0xd88] & 1) {
-                    *(u8 *)(v2 + v11_2 + v44 + v43 + 0xd88) = v5;
+                if (((u8 *)(v11_2 + v2))[v44 + v43 + SND_OFS(voiceMap)] & 1) {
+                    *(u8 *)(v2 + v11_2 + v44 + v43 + SND_OFS(voiceMap)) = v5;
                     break;
                 }
             }

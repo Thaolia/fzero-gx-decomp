@@ -21,7 +21,11 @@ extern u32 lbl_801A63C0;
 extern int lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern u8 lbl_8_rodata_0[0xC2C];
+#else
+extern const f32 lbl_8_rodata_0[2];
+#endif
 extern u8 lbl_8_rodata_160[0x28];
 extern f32 lbl_8_rodata_C;
 extern uptr lbl_1_bss_7167C;
@@ -88,6 +92,38 @@ struct TitleRodata {
     f32 unk34;
 };
 struct FzgxCopy88 { u32 words[22]; };
+/* fn_8_1C90 and the TitleRodata readers read the TU's literal pool through views based at
+   lbl_8_rodata_0; the data unit defines its words as separate objects, so outside MWCC each member
+   names its own object instead of relying on their link order. */
+#ifdef __MWERKS__
+#define TITLE_POOL(p, m) p->m
+#else
+#define TITLE_POOL(p, m) TITLE_POOL_##m
+extern const f32 lbl_8_rodata_1C;
+extern const f32 lbl_8_rodata_20;
+extern const f32 lbl_8_rodata_24;
+extern const f32 lbl_8_rodata_28;
+extern const f32 lbl_8_rodata_2C;
+extern const f32 lbl_8_rodata_30;
+extern const f32 lbl_8_rodata_34;
+#define TITLE_POOL_unk_0 lbl_8_rodata_0[0]
+#define TITLE_POOL_unk0 lbl_8_rodata_0[0]
+#define TITLE_POOL_unk_4 lbl_8_rodata_0[1]
+#define TITLE_POOL_unk4 lbl_8_rodata_0[1]
+#define TITLE_POOL_unk_8 lbl_8_rodata_8
+#define TITLE_POOL_unk8 lbl_8_rodata_8
+#define TITLE_POOL_unk_C lbl_8_rodata_C
+#define TITLE_POOL_unk_1C lbl_8_rodata_1C
+#define TITLE_POOL_unk_20 lbl_8_rodata_20
+#define TITLE_POOL_unk_24 lbl_8_rodata_24
+#define TITLE_POOL_unk_28 lbl_8_rodata_28
+#define TITLE_POOL_unk_2C lbl_8_rodata_2C
+#define TITLE_POOL_unk_30 lbl_8_rodata_30
+#define TITLE_POOL_unk_34 lbl_8_rodata_34
+#define TITLE_POOL_unk2c lbl_8_rodata_2C
+#define TITLE_POOL_unk30 lbl_8_rodata_30
+#define TITLE_POOL_unk34 lbl_8_rodata_34
+#endif
 extern u8 lbl_1_bss_9C8[];
 extern u8 lbl_801A66B8;
 extern u8 lbl_801A66BA;
@@ -8548,18 +8584,18 @@ void fn_8_1C90(void) {
     p_lbl_8_rodata_0 = (struct fn_8_1C90_lbl_8_rodata_0 *)&lbl_8_rodata_0;
     fn_1_52070(96);
     loc_B8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-    v0 = p_lbl_8_rodata_0->unk_2C;
-    v1 = p_lbl_8_rodata_0->unk_30;
+    v0 = TITLE_POOL(p_lbl_8_rodata_0, unk_2C);
+    v1 = TITLE_POOL(p_lbl_8_rodata_0, unk_30);
     loc_B8.image = 256;
     loc_B8.x = v0;
     loc_B8.y = v1;
-    loc_B8.z = p_lbl_8_rodata_0->unk_34;
+    loc_B8.z = TITLE_POOL(p_lbl_8_rodata_0, unk_34);
     loc_B8.flags = 13;
     fn_1_51678((FontDrawPacket *)&loc_B8, 256, 0, 0, 250, 34);
     fn_1_4F734((FontDrawPacket *)&loc_B8);
     fn_1_52088();
     fn_1_52070(544);
-    p_lbl_8_bss_0->unk_220 = p_lbl_8_rodata_0->unk_8;
+    p_lbl_8_bss_0->unk_220 = TITLE_POOL(p_lbl_8_rodata_0, unk_8);
     fn_1_52088();
     fn_1_52070(320);
     if (p_lbl_8_bss_0->unk_2 != 0 && (lbl_801A66A0 & 0x18) != 0) {
@@ -8570,38 +8606,38 @@ void fn_8_1C90(void) {
         fn_1_51678((FontDrawPacket *)&loc_8, loc_8.image, 0,
                    (((fn_1_486C4(loc_8.image) >> 2) & 0x3FFF) * 3),
                    v3, v2);
-        loc_8.x = p_lbl_8_rodata_0->unk_0;
-        loc_8.y = p_lbl_8_rodata_0->unk_4;
-        loc_8.z = p_lbl_8_rodata_0->unk_8;
+        loc_8.x = TITLE_POOL(p_lbl_8_rodata_0, unk_0);
+        loc_8.y = TITLE_POOL(p_lbl_8_rodata_0, unk_4);
+        loc_8.z = TITLE_POOL(p_lbl_8_rodata_0, unk_8);
         loc_8.flags = 6;
         fn_1_4F734((FontDrawPacket *)&loc_8);
     }
     fn_1_52088();
     fn_1_52070(320);
     loc_60 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-    v6 = p_lbl_8_rodata_0->unk_0;
-    v7 = p_lbl_8_rodata_0->unk_1C;
-    v8 = p_lbl_8_rodata_0->unk_20;
+    v6 = TITLE_POOL(p_lbl_8_rodata_0, unk_0);
+    v7 = TITLE_POOL(p_lbl_8_rodata_0, unk_1C);
+    v8 = TITLE_POOL(p_lbl_8_rodata_0, unk_20);
     loc_60.image = 768;
     loc_60.flags = 6;
-    loc_60.x = p_lbl_8_rodata_0->unk_0;
-    loc_60.y = p_lbl_8_rodata_0->unk_1C;
-    loc_60.z = p_lbl_8_rodata_0->unk_20;
+    loc_60.x = TITLE_POOL(p_lbl_8_rodata_0, unk_0);
+    loc_60.y = TITLE_POOL(p_lbl_8_rodata_0, unk_1C);
+    loc_60.z = TITLE_POOL(p_lbl_8_rodata_0, unk_20);
     loc_60.color[0] = 255;
     loc_60.color[1] = 255;
     loc_60.color[2] = 255;
-    loc_60.alpha = p_lbl_8_rodata_0->unk_8;
+    loc_60.alpha = TITLE_POOL(p_lbl_8_rodata_0, unk_8);
     loc_60.flags |= 0x4000000;
     loc_60.vertex_callback = (void (*)(const FontDrawPacket* packet, FontVertex* vertices))(fn_8_0);
     fn_1_4F734((FontDrawPacket *)&loc_60);
-    v10 = p_lbl_8_rodata_0->unk_24;
+    v10 = TITLE_POOL(p_lbl_8_rodata_0, unk_24);
     v11 = (loc_60.flags & 0xFBFFFFFF);
     loc_60.flags = v11;
     loc_60.image = 770;
     loc_60.alpha = v10;
-    loc_60.z = p_lbl_8_rodata_0->unk_28;
+    loc_60.z = TITLE_POOL(p_lbl_8_rodata_0, unk_28);
     fn_1_4F734((FontDrawPacket *)&loc_60);
-    p_lbl_8_bss_0->unk_220 = p_lbl_8_rodata_0->unk_C;
+    p_lbl_8_bss_0->unk_220 = TITLE_POOL(p_lbl_8_rodata_0, unk_C);
     fn_1_52088();
     p_bss_970 = (struct fn_8_1C90_lbl_1_bss_970 *)&lbl_1_bss_970;
     if (p_bss_970->unk_0 != 0) {
@@ -9753,15 +9789,15 @@ return;
 fn_1_52070(0x60);
 loc_60 = *(struct FzgxCopy88 *)&lbl_1_rodata_26F8;
 loc_60.words[0] = 0x100;
-*(f32 *) ((u8 *) &loc_60 + 4) = rodata->unk2c;
-*(f32 *) ((u8 *) &loc_60 + 8) = rodata->unk30;
-*(f32 *) ((u8 *) &loc_60 + 12) = rodata->unk34;
+*(f32 *) ((u8 *) &loc_60 + 4) = TITLE_POOL(rodata, unk2c);
+*(f32 *) ((u8 *) &loc_60 + 8) = TITLE_POOL(rodata, unk30);
+*(f32 *) ((u8 *) &loc_60 + 12) = TITLE_POOL(rodata, unk34);
 *(u32 *) ((u8 *) &loc_60 + 0x30) = 0xD;
 fn_1_51678((FontDrawPacket *) &loc_60, 0x100, 0, 0, 0xFA, 0x22);
 fn_1_4F734((FontDrawPacket *) &loc_60);
 fn_1_52088();
 fn_1_52070(0x220);
-state->unk220 = rodata->unk8;
+state->unk220 = TITLE_POOL(rodata, unk8);
 fn_1_52088();
 fn_1_52070(0x140);
 if (state->unk2 != 0 && (lbl_801A66A0 & 0x18)) {
@@ -9770,9 +9806,9 @@ loc_8.words[0] = 0x102;
 fn_1_51678((FontDrawPacket *) &loc_8, loc_8.words[0], 0,
 (((fn_1_486C4(loc_8.words[0]) >> 2) & 0x3FFF) * 3),
 (fn_1_48690(loc_8.words[0])), ((fn_1_486C4(0x102) >> 2) & 0x3FFF));
-*(f32 *) ((u8 *) &loc_8 + 4) = rodata->unk0;
-*(f32 *) ((u8 *) &loc_8 + 8) = rodata->unk4;
-*(f32 *) ((u8 *) &loc_8 + 12) = rodata->unk8;
+*(f32 *) ((u8 *) &loc_8 + 4) = TITLE_POOL(rodata, unk0);
+*(f32 *) ((u8 *) &loc_8 + 8) = TITLE_POOL(rodata, unk4);
+*(f32 *) ((u8 *) &loc_8 + 12) = TITLE_POOL(rodata, unk8);
 *(u32 *) ((u8 *) &loc_8 + 0x30) = 6;
 fn_1_4F734((FontDrawPacket *) &loc_8);
 }
@@ -9910,15 +9946,15 @@ void fn_8_530C(void) {
     fn_1_52070(0x60);
     loc_60 = *(struct FzgxCopy88 *)&lbl_1_rodata_26F8;
     loc_60.words[0] = 0x100;
-    *(f32 *) ((u8 *) &loc_60 + 4) = rodata->unk2c;
-    *(f32 *) ((u8 *) &loc_60 + 8) = rodata->unk30;
-    *(f32 *) ((u8 *) &loc_60 + 12) = rodata->unk34;
+    *(f32 *) ((u8 *) &loc_60 + 4) = TITLE_POOL(rodata, unk2c);
+    *(f32 *) ((u8 *) &loc_60 + 8) = TITLE_POOL(rodata, unk30);
+    *(f32 *) ((u8 *) &loc_60 + 12) = TITLE_POOL(rodata, unk34);
     *(u32 *) ((u8 *) &loc_60 + 0x30) = 0xD;
     fn_1_51678((FontDrawPacket *) &loc_60, 0x100, 0, 0, 0xFA, 0x22);
     fn_1_4F734((FontDrawPacket *) &loc_60);
     fn_1_52088();
     fn_1_52070(0x220);
-    state->unk220 = rodata->unk8;
+    state->unk220 = TITLE_POOL(rodata, unk8);
     fn_1_52088();
     fn_1_52070(0x140);
     if (state->unk2 != 0 && (lbl_801A66A0 & 0x18)) {
@@ -9927,9 +9963,9 @@ void fn_8_530C(void) {
         fn_1_51678((FontDrawPacket *) &loc_8, loc_8.words[0], 0,
                    (((fn_1_486C4(loc_8.words[0]) >> 2) & 0x3FFF) * 3),
                    (fn_1_48690(loc_8.words[0])), ((fn_1_486C4(0x102) >> 2) & 0x3FFF));
-        *(f32 *) ((u8 *) &loc_8 + 4) = rodata->unk0;
-        *(f32 *) ((u8 *) &loc_8 + 8) = rodata->unk4;
-        *(f32 *) ((u8 *) &loc_8 + 12) = rodata->unk8;
+        *(f32 *) ((u8 *) &loc_8 + 4) = TITLE_POOL(rodata, unk0);
+        *(f32 *) ((u8 *) &loc_8 + 8) = TITLE_POOL(rodata, unk4);
+        *(f32 *) ((u8 *) &loc_8 + 12) = TITLE_POOL(rodata, unk8);
         *(u32 *) ((u8 *) &loc_8 + 0x30) = 6;
         fn_1_4F734((FontDrawPacket *) &loc_8);
     }
@@ -10025,15 +10061,15 @@ void fn_8_5608(void) {
     fn_1_52070(0x60);
     loc_60 = *(struct FzgxCopy88 *)&lbl_1_rodata_26F8;
     loc_60.words[0] = 0x100;
-    *(f32 *)((u8 *)&loc_60 + 4) = rodata->unk2c;
-    *(f32 *)((u8 *)&loc_60 + 8) = rodata->unk30;
-    *(f32 *)((u8 *)&loc_60 + 12) = rodata->unk34;
+    *(f32 *)((u8 *)&loc_60 + 4) = TITLE_POOL(rodata, unk2c);
+    *(f32 *)((u8 *)&loc_60 + 8) = TITLE_POOL(rodata, unk30);
+    *(f32 *)((u8 *)&loc_60 + 12) = TITLE_POOL(rodata, unk34);
     *(u32 *)((u8 *)&loc_60 + 0x30) = 0xD;
     fn_1_51678((FontDrawPacket *)&loc_60, 0x100, 0, 0, 0xFA, 0x22);
     fn_1_4F734((FontDrawPacket *)&loc_60);
     fn_1_52088();
     fn_1_52070(0x220);
-    state->unk220 = rodata->unk8;
+    state->unk220 = TITLE_POOL(rodata, unk8);
     fn_1_52088();
     fn_1_52070(0x140);
     if (state->unk2 != 0 && (lbl_801A66A0 & 0x18)) {
@@ -10043,9 +10079,9 @@ void fn_8_5608(void) {
                    (((fn_1_486C4(loc_8.words[0]) >> 2) & 0x3FFF) * 3),
                    fn_1_48690(loc_8.words[0]),
                    ((fn_1_486C4(0x102) >> 2) & 0x3FFF));
-        *(f32 *)((u8 *)&loc_8 + 4) = rodata->unk0;
-        *(f32 *)((u8 *)&loc_8 + 8) = rodata->unk4;
-        *(f32 *)((u8 *)&loc_8 + 12) = rodata->unk8;
+        *(f32 *)((u8 *)&loc_8 + 4) = TITLE_POOL(rodata, unk0);
+        *(f32 *)((u8 *)&loc_8 + 8) = TITLE_POOL(rodata, unk4);
+        *(f32 *)((u8 *)&loc_8 + 12) = TITLE_POOL(rodata, unk8);
         *(u32 *)((u8 *)&loc_8 + 0x30) = 6;
         fn_1_4F734((FontDrawPacket *)&loc_8);
     }

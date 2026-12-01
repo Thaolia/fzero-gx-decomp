@@ -1103,7 +1103,7 @@ u32 unk_54;
 };
 
 typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
-extern u16 lbl_1_bss_50EC[10];
+extern u16 lbl_1_bss_50EC[4];
 extern u32 lbl_801A66A4;
 extern void fn_1_14A1AC(u8 arg);
 extern const f32 lbl_1_rodata_99A4;
@@ -2115,7 +2115,7 @@ u32 unk_54;
 };
 
 typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
-extern u16 lbl_1_bss_50EC[10];
+extern u16 lbl_1_bss_50EC[4];
 extern u32 lbl_801A66A4;
 extern void fn_1_14A1AC(u8 arg);
 extern const f32 lbl_1_rodata_99A4;

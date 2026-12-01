@@ -166,6 +166,6 @@ extern Obj_3_bss_9F690 lbl_3_bss_9F690;
 extern u8 lbl_3_data_3360[0xC];
 
 // lbl_3_data_32F0: .data size 0x1, 1 refs from emb_paste_editor.c (own data block)
-extern u8 lbl_3_data_32F0;
+extern u8 lbl_3_data_32F0[2];
 
 #endif  // REL_CUSTOMIZE_EMB_PASTE_EDITOR_H

@@ -40,6 +40,17 @@ typedef struct SFTST_Work {
     int field_0x1BC;
 } SFTST_Work;
 
+/* The debug log the time-stamp test writes (lbl_12_bss_1B740). */
+struct SFTST_DebugOutput {
+    int size;
+    char *buffer;
+    char *wrap;
+    char *cursor;
+    SFTST_Work *last;
+    int unk_14; /* the retail object is 0x18 bytes; nothing reads this word */
+};
+extern struct SFTST_DebugOutput lbl_12_bss_1B740;
+
 void SFTST_Create(SFTST_Work* work);
 
 #endif

@@ -386,6 +386,10 @@ typedef struct SndState {
     u8 pad_5B24[4];
 } SndState;
 
+/* Byte offset of a SndState member (an integer constant). The library's lifted bodies address the
+ * state as base + index * sizeof(element) + SND_OFS(member); never spell these as PowerPC numbers. */
+#define SND_OFS(member) LAYOUT_OFFSETOF(SndState, member)
+
 /* The four AX effect work areas; only the parameters sasnd writes are named. */
 typedef struct SndFx0 {
     u8 pad_0[0x13C];
@@ -435,6 +439,8 @@ CHECK_SIZE(SndFx3, 0x60);
 
 CHECK_SIZE(SndChan, 0x10);
 CHECK_SIZE(SndMix, 0x10);
+/* fn_80064FDC indexes chan[] and mix[] with one byte offset: their sizes must agree on every target. */
+typedef char snd_chan_mix_stride[(sizeof(SndChan) == sizeof(SndMix)) ? 1 : -1];
 CHECK_SIZE(SndTrack, 0x54);
 CHECK_SIZE(SndSplit, 0x10);
 CHECK_SIZE(SndSlot, 0x20);

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_interior.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/globals.h"
 
@@ -1464,8 +1465,16 @@ extern const f32 lbl_1_rodata_5E0C;
 
 
 
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7ACE0;
 extern u32 lbl_1_bss_7ACDC;
+#else
+/* Outside MWCC face.c's manager lbl_1_bss_7ACD8 owns both lists (see its data unit). */
+typedef struct { void *entries; void **list4; void **list8; u8 countC; u8 countD; u8 padE[2]; s32 unk10; } FaceMgrLists;
+FZGX_OWNER(lbl_1_bss_7ACD8);
+#define lbl_1_bss_7ACDC (((FaceMgrLists *)lbl_1_bss_7ACD8__fzgx_owner)->list4)
+#define lbl_1_bss_7ACE0 (((FaceMgrLists *)lbl_1_bss_7ACD8__fzgx_owner)->list8)
+#endif
 
 s32 fn_1_D123C(u32 arg0) {
     u8 *base = (u8 *)&lbl_1_data_3D670;

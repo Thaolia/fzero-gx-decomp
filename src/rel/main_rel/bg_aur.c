@@ -9,7 +9,7 @@ extern int fn_8003C1A4(void *arg0, void *arg1, void *arg2, void *arg3, void *arg
 extern void fn_8003C6D0(void *handle, u8 *dst, u32 width, u32 height);
 extern void fn_8003CBB0(void *arg0, void *arg1, void *arg2, void *arg3);
 extern void fn_8003CE74(void *arg0, void *arg1, int arg2);
-extern u32 fn_80074A7C(u32 arg0);
+#include "dol/av_callbacks.h"
 extern u32 fn_1_8D5F0(s16 index);
 extern s32 fn_1_8D690(s16 index);
 extern s32 fn_1_8D72C(s16 index);
@@ -308,7 +308,7 @@ u32 fn_1_151BE8(s16 row, s16 col) {
 void fn_1_151C3C(s16 index, s16 row) {
     lbl_1_bss_8ED8C = index;
     lbl_1_bss_8ED8E = row;
-    fn_80074A7C((uptr)fn_1_151C9C);
+    fn_80074A7C((AvMaterialHook)fn_1_151C9C);
 }
 /* fzgx:end fn_1_151C3C */
 

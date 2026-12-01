@@ -58,11 +58,11 @@ extern Obj_1_bss_6EAD0 lbl_1_bss_6EAD0;
 // lbl_1_data_4: .data size 0x4, 2 refs from stcoli.c
 extern f32 lbl_1_data_4;
 
-// lbl_1_bss_5138: .bss size 0x104, 2 refs from stcoli.c
+// lbl_1_bss_5138: .bss size 0xEC, 0 refs from stcoli.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_5138
 #define FZGX_TYPEDEF_Obj_1_bss_5138
 typedef struct {
-    u16 unk_0;  // 1 loads, 2 stores
+    u16 unk_0;  // 2 loads, 2 stores
     u8 unk_2;  // 4 loads, 3 stores
     u8 unk_3;  // 3 loads, 2 stores
     u8 pad_4[0x4];
@@ -83,7 +83,6 @@ typedef struct {
     u8 unk_E6;  // 0 loads, 1 stores
     u8 pad_E7[0x4];
     u8 unk_EB;  // 2 loads, 2 stores
-    u8 pad_EC[0x18];
 } Obj_1_bss_5138;
 #endif
 extern Obj_1_bss_5138 lbl_1_bss_5138;

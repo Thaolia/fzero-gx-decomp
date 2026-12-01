@@ -3,7 +3,7 @@
 #include "rel/title/globals.h"
 #include "rel/title/operation.h"
 #include "rel/main_rel/loadfile.h"
-extern u8 lbl_1_bss_38460[0x54];
+extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_data_1E5C0[0x34];
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66A0;
@@ -32,7 +32,7 @@ extern void fn_1_14E054(void *, void *, s32, f32);
 extern void lbl_8006DBE4(void);
 extern void fn_1_14E198(void *, void *, s32, f32);
 extern void lbl_8006DC20(void);
-extern f32 lbl_8_rodata_2FC[27];
+extern f32 lbl_8_rodata_2FC[1];
 extern u32 fn_800371F8(u32, void *);
 extern void fn_8003462C(u32, u32, u32);
 extern void fn_8007245C(u32);

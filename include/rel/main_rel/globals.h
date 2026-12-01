@@ -672,7 +672,7 @@ typedef struct {
 extern Obj_1_bss_4B9CC lbl_1_bss_4B9CC;
 
 // lbl_1_bss_6EA98: .bss size 0x4, referenced by 33 functions, shape {'object': 584}
-extern u8 lbl_1_bss_6EA98[0x8D0];
+extern struct SoundTuBss lbl_1_bss_6EA98;
 
 // lbl_1_bss_716C0: .bss size 0x1, referenced by 32 functions, shape {'object': 780}
 extern u8 lbl_1_bss_716C0;
@@ -699,10 +699,15 @@ extern Obj_1_data_3D544 lbl_1_data_3D544;
 extern u32 lbl_1_data_35AC8;
 
 // lbl_1_bss_6EAB4: .bss size 0x1C, referenced by 24 functions, shape {'object': 69}
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6EAB4
+#define FZGX_TYPEDEF_Obj_1_bss_6EAB4
 typedef struct {
     u32 unk_0;  // 43 loads, 26 stores
-    u8 pad_4[0x18];
+    u8 pad_4[0x10];
+    void *unk_14;  // 0 loads, 0 stores
+    u8 pad_18[0x4];
 } Obj_1_bss_6EAB4;
+#endif
 extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
 
 // lbl_1_bss_6D820: .bss size 0x1, referenced by 23 functions, shape {'object': 283}

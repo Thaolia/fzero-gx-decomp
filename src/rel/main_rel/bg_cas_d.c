@@ -194,7 +194,7 @@ extern const f32 lbl_1_rodata_7598;
 extern const f32 lbl_1_rodata_7600;
 extern const f32 lbl_1_rodata_7604;
 extern const f64 lbl_1_rodata_760C;
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006D1BC(s32, f32 *, f32 *);
 extern s32 lbl_8006D24C(f32, f32);

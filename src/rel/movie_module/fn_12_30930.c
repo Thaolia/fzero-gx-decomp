@@ -155,14 +155,6 @@ unsigned long strlen(const char *string);
 
 extern const SFTST_Header lbl_12_rodata_F00;
 
-struct SFTST_DebugOutput {
-    int size;
-    char *buffer;
-    char *wrap;
-    char *cursor;
-    SFTST_Work *last;
-};
-extern struct SFTST_DebugOutput lbl_12_bss_1B740;
 
 void SFTST_Create(SFTST_Work *work) {
     struct SFTST_DebugOutput *const debug = &lbl_12_bss_1B740;

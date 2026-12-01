@@ -2,11 +2,14 @@
 #include "types.h"
 
 extern int lbl_8017E5B8;
+
+
+/* Outside MWCC, dol/adx/adx_xpnd.c defines this table with its element type; this byte extent is the
+ * PowerPC build's definition only. */
+#ifdef __MWERKS__
 extern u8 lbl_8017E5BC[964];
-
-
-/* Storage extent is known; element/field types are not recovered. */
 __declspec(section ".data") u8 lbl_8017E5BC[964] __attribute__((aligned(4)));
+#endif
 
 
 

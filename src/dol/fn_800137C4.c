@@ -3,7 +3,6 @@
 
 
 /* --- dol/fn_800137C4.c --- */
-extern u8 lbl_8015CC10[160];
 extern u32 OSDisableInterrupts(void);
 extern u32 OSRestoreInterrupts(u32);
 extern s32 SIIsChanBusy(u32);
@@ -12,11 +11,19 @@ extern u32 SIGetStatus(u32);
 extern s32 SIGetResponse(u32, void *);
 extern u32 SIDisablePolling(u32);
 
+/* SISteering.c's SISteeringControl; status is its ret. */
 struct SIEntry {
-    u8 pad0[0x18];
+    u8 output[3];
+    u8 input[9];
+    u32 outputBytes;
+    u32 inputBytes;
+    void (*callback)(s32, s32);
     s32 status;
-    u8 pad1[0xc];
+    u8 pad1C[8];
+    void (*proc)(s32);
 };
+
+extern struct SIEntry lbl_8015CC10[4];
 
 struct SIResponse {
     u32 word0;
@@ -37,7 +44,7 @@ u32 fn_800137C4(u32 channel, struct SIOutput *response) {
     s32 status;
 
     interrupts = OSDisableInterrupts();
-    entry = (struct SIEntry *)lbl_8015CC10 + channel;
+    entry = &lbl_8015CC10[channel];
     mask = 0x80000000 >> channel;
 
     if (SIIsChanBusy(channel) != 0) {

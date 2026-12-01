@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dol/av_callbacks.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 
@@ -83,7 +84,7 @@ extern const f32 lbl_801A749C;
 extern const GXColor lbl_801A7928;
 extern const GXColor lbl_801A7498;
 extern uptr lbl_801A6D38;
-extern u32 lbl_801A6D40;
+extern uptr lbl_801A6D40;
 extern s32 lbl_801A6D44;
 extern s32 lbl_801A6D48;
 extern f32 lbl_801A6D4C;
@@ -222,11 +223,11 @@ void fn_80074A6C(void) {
 
 /* --- dol/fn_80074A7C.c --- */
 
-u32 fn_80074A7C(u32 arg0) {
-    u32 v0;
+AvMaterialHook fn_80074A7C(AvMaterialHook arg0) {
+    uptr v0;
     v0 = lbl_801A6D40;
-    lbl_801A6D40 = arg0;
-    return v0;
+    lbl_801A6D40 = (uptr)arg0;
+    return (AvMaterialHook)v0;
 }
 
 /* --- dol/fn_80074A8C.c --- */

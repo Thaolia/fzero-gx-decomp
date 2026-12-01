@@ -17,10 +17,7 @@ typedef struct SfdHandle {
     SfdPlaybackSettings playback_settings;
 } SfdHandle;
 
-typedef struct SfdLibraryWork {
-    u8 unknown_0000[0x204];
-    SfdHandle* handles[8];
-} SfdLibraryWork;
+#include "sofdec/sflib.h"
 
 typedef struct SfdTimerSummary {
     long long total;

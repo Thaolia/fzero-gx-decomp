@@ -2,11 +2,15 @@
 #include "types.h"
 
 extern u8 lbl_8018AE18[4];
+
+
+
+/* Outside MWCC, dol/adx/sj_mem.c defines this table with its element type; this byte extent is the
+ * PowerPC build's definition only. */
+#ifdef __MWERKS__
 extern u8 lbl_8018AE1C[1156];
-
-
-
 __declspec(section ".data") u8 lbl_8018AE1C[1156] __attribute__((aligned(4)));
+#endif
 
 
 /* Storage extent is known; element/field types are not recovered. */

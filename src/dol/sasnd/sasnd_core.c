@@ -115,7 +115,7 @@ extern u8 lbl_801A6608[8];
 
 void fn_80065AC4(uptr request);
 void fn_80065AD0(uptr request);
-s32 fn_80065B08(u32 arg0);
+s32 fn_80065B08(uptr arg0);
 void fn_80068EB4(void);
 void fn_800692A4(u32 arg0);
 void fn_8006953C(u32 cmd);
@@ -204,8 +204,12 @@ void fn_80065AD0(uptr request) {
     lbl_801A6C7C = 0;
 }
 
+/* WARNING: compiler-diff device, not original code. The MWCC body walks unk_104 (pointers) and
+ * unk_144 (sizes) off one shared byte offset, which only holds while both have 4-byte elements;
+ * the typed body below indexes each table. */
+#ifdef __MWERKS__
 #pragma opt_dead_assignments off
-s32 fn_80065B08(u32 arg0) {
+s32 fn_80065B08(uptr arg0) {
  u32 v0; s32 v1; uptr v2; s32 v3; s32 v4;
  u32 v5; uptr v6; u32 v7; s32 v8; u32 v9; u32 v10; u32 v11; u32 v12;
  u32 v13; u32 v14; u32 v15; u32 v16; u32 v17; u32 v18;
@@ -253,6 +257,43 @@ s32 fn_80065B08(u32 arg0) {
  return result;
 }
 #pragma opt_dead_assignments reset
+#else
+s32 fn_80065B08(uptr arg0) {
+    SndState *state = lbl_801A6C80;
+    const u32 *sizes = (const u32 *)arg0;
+    u32 total;
+    s32 i;
+
+    total = 0;
+    for (i = 1; i < 16; i++) {
+        uptr end = state->unk_104[i - 1] + *sizes;
+        total += *sizes;
+        state->unk_144[i - 1] = *sizes;
+        if (end > state->unk_104[0] + state->unk_194) {
+            return -1;
+        }
+        state->unk_104[i] = end;
+        sizes++;
+    }
+    total += *sizes;
+    state->unk_144[15] = *sizes;
+    state->unk_198 = (u8 *)(state->unk_104[0] + total);
+    sizes++;
+    state->unk_19C = state->unk_194 - total;
+    for (i = 1; i < 16; i++) {
+        u32 end = state->unk_1AC[i - 1] + *sizes;
+        state->unk_1EC[i - 1] = *sizes;
+        if (end > state->unk_1AC[0] + state->unk_23C) {
+            return -1;
+        }
+        state->unk_1AC[i] = end;
+        sizes++;
+    }
+    state->unk_1EC[15] = *sizes;
+    state->unk_45F = 1;
+    return 0;
+}
+#endif
 
 
 s32 fn_80065D70(u32 arg0) {
@@ -702,12 +743,12 @@ s32 fn_800672E4(u32 arg0, s32 arg1) {
     switch (arg1) {
     case (s32)0xA0040000:
         base = (u8 *)lbl_801A6C80;
-        offset = arg0 << 4;
-        return base[offset + 0x492];
+        offset = arg0 * sizeof(SndMix);
+        return base[offset + SND_OFS(mix[0].unk_A)];
     case (s32)0xA0100000:
         base = (u8 *)lbl_801A6C80;
-        offset = arg0 << 4;
-        return base[offset + 0x493];
+        offset = arg0 * sizeof(SndMix);
+        return base[offset + SND_OFS(mix[0].unk_B)];
     default:
         return -0x80;
     }
@@ -744,28 +785,28 @@ s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     }
     ret = 0;
     p = (u8 *)lbl_801A6C80;
-    if ((s8)p[0x464] != 0) {
+    if ((s8)p[SND_OFS(busy)] != 0) {
         ret = -3;
     } else {
-        *(s8 *)(p + 0x464) = -1;
+        *(s8 *)(p + SND_OFS(busy)) = -1;
         if ((val & 0x80000000) == 0) {
             ret = -2;
         } else {
             lbl_801A6C78 = OSDisableInterrupts();
             p = (u8 *)lbl_801A6C80;
-            if (p[0x441] < 0x40 && ((u32 *)(p + 0x240))[p[0x443]] == 0) {
-                ((u32 *)(p + 0x240))[p[0x443]] = val;
+            if (p[SND_OFS(inCount)] < 0x40 && ((u32 *)(p + SND_OFS(inQueue)))[p[SND_OFS(inWrite)]] == 0) {
+                ((u32 *)(p + SND_OFS(inQueue)))[p[SND_OFS(inWrite)]] = val;
                 p = (u8 *)lbl_801A6C80;
-                p[0x443] = (p[0x443] + 1) & 0x3F;
+                p[SND_OFS(inWrite)] = (p[SND_OFS(inWrite)] + 1) & 0x3F;
                 p = (u8 *)lbl_801A6C80;
-                p[0x441] = p[0x441] + 1;
+                p[SND_OFS(inCount)] = p[SND_OFS(inCount)] + 1;
             } else {
                 ret = -1;
             }
             OSRestoreInterrupts(lbl_801A6C78);
         }
         p = (u8 *)lbl_801A6C80;
-        p[0x464] = 0;
+        p[SND_OFS(busy)] = 0;
     }
     return ret;
 }

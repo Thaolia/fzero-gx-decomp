@@ -123,9 +123,10 @@ extern u16 fn_1_48690(u32 unused);
 extern void fzgx_pool_sink(f32);
 #endif
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern u32 lbl_3_bss_87000[16];
+#include "rel/customize/paste_banks.h"
+extern PasteBanks lbl_3_bss_87000;
 extern void fn_3_D9A0_primer_f(f32);
-extern f32 lbl_3_rodata_378[84];
+extern const f32 lbl_3_rodata_378;
 extern void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x);
 extern void fn_1_151BDC(void *arg0);
 extern void fn_1_14E2DC(void *parts, s16 index, f32 alpha);
@@ -1786,9 +1787,9 @@ void fn_3_E5D4() {
     u8 work[0x440] __attribute__((aligned(32)));
 
     if (fn_3_C400__fzgx_obj_lbl_3_bss_7EDC0[fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0.unk_46].field5 < 0x29) {
-        fn_1_870BC(fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, (sptr)fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, 1, lbl_3_rodata_378[0]);
+        fn_1_870BC(fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, (sptr)fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, 1, lbl_3_rodata_378);
         if (fn_3_F948((MemCardSlot *)((u8 *)lbl_3_bss_7EE40 + 0x20)) && fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0.unk_1c == 0) {
-            fn_1_87238(fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, lbl_3_rodata_378[0]);
+            fn_1_87238(fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, lbl_3_rodata_378);
         }
     } else {
         fn_80008BEC(work, 0, 0x440);
@@ -1797,7 +1798,7 @@ void fn_3_E5D4() {
         *(u32 *)(work + 0x3a4) = fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
         *(u16 *)(work + 0x3ba) = 0;
         fn_1_151BDC(lbl_3_bss_7EE40);
-        fn_1_14E2DC((void *)fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8, 0, lbl_3_rodata_378[0]);
+        fn_1_14E2DC((void *)fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8, 0, lbl_3_rodata_378);
     }
 }
 /* fzgx:end fn_3_E5D4 */

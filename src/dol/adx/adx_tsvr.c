@@ -32,67 +32,7 @@ typedef struct AXRNAHandle AXRNAHandle;
 typedef struct LSCObject LSCObject;
 typedef struct ADX_AMP ADX_AMP;
 
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
+#include "adx/adxt.h"
 
 enum {
     ADXT_STATUS_DECODING_HEADER = 1,
@@ -113,9 +53,9 @@ enum {
     ADXT_MIN_PLAY_DATA = 0x40
 };
 
-typedef s32 (*Fn1)(u32, s32);
-typedef s32 (*Fn2)(u32, s32, u32, void *);
-typedef s32 (*Fn3)(u32, s32, void *);
+typedef s32 (*Fn1)(uptr, s32);
+typedef s32 (*Fn2)(uptr, s32, u32, void *);
+typedef s32 (*Fn3)(uptr, s32, void *);
 
 struct Vec {
     u32 *a;
@@ -201,55 +141,55 @@ void fn_8004D220(uptr arg0) {
     if (arg0 == 0) {
         fn_800474E4(lbl_80091098);
     } else {
-        if (*(s8 *)(arg0 + 1) == 3) {
-            if (fn_800421C0((void *)*(uptr *)(arg0 + 4)) == 3) {
-                s32 n = fn_80041660((void *)*(uptr *)(arg0 + 4));
+        if (((ADXTHandle *)arg0)->status == 3) {
+            if (fn_800421C0(((ADXTHandle *)arg0)->decoder) == 3) {
+                s32 n = fn_80041660(((ADXTHandle *)arg0)->decoder);
                 s32 i;
                 uptr q = arg0;
 
                 *(u32 *)(g + 8) = n;
                 for (i = 0; i < n; i++) {
-                    uptr v = *(u32 *)(q + 0x18);
-                    s32 res = ((Fn1)*(uptr *)((u8 *)*(uptr *)v + 0x24))(v, 1);
+                    uptr v = (uptr)((ADXTHandle *)q)->output_sj[0];
+                    s32 res = ((Fn1)((SJ *)v)->interface->get_num_data)(v, 1);
 
                     *(u32 *)(g + 4) = res;
                     if (res >= 0x40) {
                         break;
                     }
-                    q += 4;
+                    q += sizeof(SJ *);
                 }
                 if (i == n) {
-                    fn_8004EEC4((void *)*(uptr *)(arg0 + 0xc), 0);
-                    *(u8 *)((u8 *)arg0 + 1) = 4;
+                    fn_8004EEC4(((ADXTHandle *)arg0)->rna, 0);
+                    ((ADXTHandle *)arg0)->status = 4;
                 }
             }
-        } else if (*(s8 *)(arg0 + 1) == 1) {
+        } else if (((ADXTHandle *)arg0)->status == 1) {
             fn_8004D528((ADXTHandle *)arg0);
-        } else if (*(s8 *)(arg0 + 1) == 2) {
+        } else if (((ADXTHandle *)arg0)->status == 2) {
             uptr b;
-            uptr a = *(u32 *)(arg0 + 0xc);
+            uptr a = (uptr)((ADXTHandle *)arg0)->rna;
             s32 n1;
             s32 n2;
 
-            b = *(u32 *)(arg0 + 4);
+            b = (uptr)((ADXTHandle *)arg0)->decoder;
             n1 = fn_8004EE84((void *)a);
             n2 = fn_8004EE64((void *)a);
-            if (n1 < (*(s32 *)(arg0 + 0x48) << 1) &&
+            if (n1 < (((ADXTHandle *)arg0)->maximum_decode_samples << 1) &&
                 n2 > fn_80041618((void *)b) &&
-                fn_800421C0((void *)*(uptr *)(arg0 + 4)) != 3) {
+                fn_800421C0(((ADXTHandle *)arg0)->decoder) != 3) {
                 goto L390; /* Keep the verified branch to L390. */
             }
-            if (*(s8 *)(arg0 + 0x70) == 0) {
-                if (*(s8 *)(arg0 + 0x72) == 0) {
+            if (((ADXTHandle *)arg0)->suppress_playback == 0) {
+                if (((ADXTHandle *)arg0)->paused == 0) {
                     fn_8004EEA4((void *)a, 1);
-                    *(u32 *)((u8 *)arg0 + 0x9c) = 0;
-                    *(u32 *)((u8 *)arg0 + 0xa0) = lbl_80178CB8[0];
+                    ((ADXTHandle *)arg0)->playback_time = 0;
+                    ((ADXTHandle *)arg0)->playback_start_vsync = lbl_80178CB8[0];
                 }
-                *(u8 *)((u8 *)arg0 + 1) = 3;
+                ((ADXTHandle *)arg0)->status = 3;
             }
-            *(u8 *)((u8 *)arg0 + 0x71) = 1;
+            ((ADXTHandle *)arg0)->decoder_ready = 1;
         L390:
-            if (fn_800421C0((void *)*(uptr *)(arg0 + 4)) == 3) {
+            if (fn_800421C0(((ADXTHandle *)arg0)->decoder) == 3) {
                 s32 cnt = fn_8004C05C((void *)arg0);
                 s32 i;
                 uptr v;
@@ -258,51 +198,51 @@ void fn_8004D220(uptr arg0) {
 
                 q = arg0;
                 i = 0;
-                sz = (*(s32 *)(arg0 + 0x48) * cnt) << 1;
+                sz = (((ADXTHandle *)arg0)->maximum_decode_samples * cnt) << 1;
                 while (i < cnt) {
-                    v = *(u32 *)(q + 0x18);
-                    ((Fn2)*(uptr *)((u8 *)*(uptr *)v + 0x18))(v, 0, sz, &loc);
+                    v = (uptr)((ADXTHandle *)q)->output_sj[0];
+                    ((Fn2)((SJ *)v)->interface->get_chunk)(v, 0, sz, &loc);
                     memset(loc.a, 0, loc.b);
-                    ((Fn3)*(uptr *)((u8 *)*(uptr *)v + 0x20))(v, 1, &loc);
-                    q += 4;
+                    ((Fn3)((SJ *)v)->interface->put_chunk)(v, 1, &loc);
+                    q += sizeof(SJ *);
                     i++;
                 }
             }
-        } else if (*(s8 *)(arg0 + 1) == 4) {
-            *(u32 *)(g + 0) = fn_8004EE84((void *)*(uptr *)((u8 *)arg0 + 0xc));
-            if (fn_8004EE84((void *)*(uptr *)(arg0 + 0xc)) <= 0) {
-                fn_8004EEA4((void *)*(uptr *)(arg0 + 0xc), 0);
-                *(u8 *)((u8 *)arg0 + 1) = 5;
+        } else if (((ADXTHandle *)arg0)->status == 4) {
+            *(u32 *)(g + 0) = fn_8004EE84(((ADXTHandle *)arg0)->rna);
+            if (fn_8004EE84(((ADXTHandle *)arg0)->rna) <= 0) {
+                fn_8004EEA4(((ADXTHandle *)arg0)->rna, 0);
+                ((ADXTHandle *)arg0)->status = 5;
             }
         }
 
-        if (*(u32 *)(arg0 + 8) != 0) {
+        if ((uptr)((ADXTHandle *)arg0)->stream != 0) {
             if (fn_8004C658((char *)arg0) != 0) {
-                switch (*(s8 *)(arg0 + 2)) {
+                switch (((ADXTHandle *)arg0)->stream_type) {
                 case 0:
                 case 1:
-                    if (fn_8004AEE4((void *)*(uptr *)(arg0 + 8)) == 3) {
-                        fn_8004216C((void *)*(uptr *)(arg0 + 4));
+                    if (fn_8004AEE4(((ADXTHandle *)arg0)->stream) == 3) {
+                        fn_8004216C(((ADXTHandle *)arg0)->decoder);
                     }
                     break;
                 case 2:
-                    fn_8004216C((void *)*(uptr *)(arg0 + 4));
+                    fn_8004216C(((ADXTHandle *)arg0)->decoder);
                     break;
                 case 3:
                     break;
                 }
             }
         }
-        if (*(u32 *)(arg0 + 8) != 0) {
-            if (fn_8004AEE4((void *)*(uptr *)(arg0 + 8)) == 4) {
-                *(s16 *)((u8 *)arg0 + 0x60) = -1;
-                *(u8 *)((u8 *)arg0 + 1) = 6;
+        if ((uptr)((ADXTHandle *)arg0)->stream != 0) {
+            if (fn_8004AEE4(((ADXTHandle *)arg0)->stream) == 4) {
+                ((ADXTHandle *)arg0)->error_code = -1;
+                ((ADXTHandle *)arg0)->status = 6;
             }
         }
-        if (*(u32 *)(arg0 + 0x94) != 0) {
-            if (fn_80056C20(*(uptr *)(arg0 + 0x94)) == 3) {
-                *(s16 *)((u8 *)arg0 + 0x60) = -1;
-                *(u8 *)((u8 *)arg0 + 1) = 6;
+        if ((uptr)((ADXTHandle *)arg0)->linked_stream_controller != 0) {
+            if (fn_80056C20((uptr)((ADXTHandle *)arg0)->linked_stream_controller) == 3) {
+                ((ADXTHandle *)arg0)->error_code = -1;
+                ((ADXTHandle *)arg0)->status = 6;
             }
         }
     }

@@ -4,7 +4,7 @@
 extern u8 lbl_16_bss_0[168];
 extern u8 lbl_16_bss_A8[164];
 extern u32 lbl_16_bss_14C;
-extern u32 lbl_16_bss_150;
+extern uptr lbl_16_bss_150;
 extern f32 lbl_16_bss_154[50];
 extern u32 lbl_16_bss_21C;
 extern u8 lbl_16_bss_220[44608];
@@ -53,7 +53,7 @@ __declspec(section ".data") f32 lbl_16_bss_154[50] __attribute__((aligned(4)));
 
 
 
-__declspec(section ".data") u32 lbl_16_bss_150 __attribute__((aligned(16)));
+__declspec(section ".data") uptr lbl_16_bss_150 __attribute__((aligned(16)));
 
 
 

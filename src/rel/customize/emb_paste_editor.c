@@ -66,21 +66,7 @@ typedef struct PasteSlot {
 extern PasteSlot lbl_3_bss_7EE40;
 extern PasteSlot lbl_3_bss_87040;
 
-/* lbl_3_bss_87000: the two memory card rows' emblem banks (fn_3_F984 fills them), then the loaded list */
-typedef struct PasteBank {
-    u16 count;
-    u8 pad_2[0x2];
-    u8 *data;
-    void **items;
-} PasteBank;
-
-typedef struct PasteBanks {
-    PasteBank banks[2];
-    u8 pad_18[0x4];
-    u8 *flags;
-    void **items;
-    u8 pad_24[0x1C];
-} PasteBanks;
+#include "rel/customize/paste_banks.h"
 
 extern PasteBanks lbl_3_bss_87000;
 

@@ -22,7 +22,11 @@ typedef struct AhxSynthGlobal {
 typedef void (*AhxSynthFn)(f32 *ring, f32 *window, void *out);
 
 extern AhxSynthGlobal lbl_80187370;
+#ifdef __MWERKS__
 extern AhxSynth *lbl_80187380[16];
+#else
+#define lbl_80187380 (lbl_80187370.slots)
+#endif
 extern u32 lbl_801873C0[6];
 extern u8 lbl_801319E0[];
 extern u8 lbl_8012B938[];

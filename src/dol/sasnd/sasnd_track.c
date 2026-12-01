@@ -900,7 +900,7 @@ s32 fn_80063094(s32 arg0, s32 arg1, s32 arg2) {
     case 0xA7200000: {
         u8 *q = (u8 *)lbl_801A6C80;
         q += (arg0 & 0xF) << 1;
-        *(u16 *)(q + 0x5AF4) = arg2;
+        *(u16 *)(q + SND_OFS(trackLevelInit)) = arg2;
         break;
     }
     default:

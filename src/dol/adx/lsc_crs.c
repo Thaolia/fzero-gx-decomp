@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 
 typedef struct SJ SJ;
 typedef struct ADXStream ADXStream;
@@ -22,8 +23,10 @@ typedef struct LSCObject {
     s8 paused;
     u8 reserved_05[3];
     SJ *sj;
-    s32 reserved_0C;
-    s32 reserved_10;
+    struct {
+        unsigned char *data;
+        int len;
+    } chunk; /* an SJCK, as in lsc.c */
     s32 minimum_buffer_size;
     s32 buffer_size;
     s32 write_position;
@@ -36,8 +39,17 @@ typedef struct LSCObject {
     LSCStreamInfo stream_info[16];
 } LSCObject;
 
+/* lsc.c shares this layout; its lifted accessors use offsetof. */
+CHECK_SIZE(LSCObject, 0x238);
+CHECK_OFFSET(LSCObject, minimum_buffer_size, 0x14);
+CHECK_OFFSET(LSCObject, buffer_size, 0x18);
+
 extern u32 lbl_80188A88[];
 extern LSCObject lbl_80188A8C[16];
+#ifndef __MWERKS__
+/* dol/data/lbl_80188A88.c gives the PowerPC build its extent; elsewhere the table is typed here. */
+LSCObject lbl_80188A8C[16];
+#endif
 /* read through a volatile lvalue so the access is not optimised away */
 extern volatile u32 lbl_800922C0[];
 extern s32 lbl_8018AE10[];
@@ -76,7 +88,7 @@ void fn_80057378(void) {
             }
             i++;
         } while (i < 0x10);
-        memset(lbl_80188A8C, 0, 0x2380);
+        memset(lbl_80188A8C, 0, sizeof(lbl_80188A8C));
         fn_800566BC(0, 0);
     }
     fn_800566F0(local);
@@ -89,7 +101,7 @@ void fn_8005741C(void) {
     (void)lbl_800922C0[0];
     fn_80056710((u32 *)&loc_8);
     if ((s32)lbl_80188A88[0] == 0) {
-        memset(&lbl_80188A8C, 0, 0x2380);
+        memset(&lbl_80188A8C, 0, sizeof(lbl_80188A8C));
         fn_800566BC(0, 0);
     }
     value = lbl_80188A88[0];

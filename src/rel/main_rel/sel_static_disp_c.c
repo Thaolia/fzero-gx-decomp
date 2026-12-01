@@ -386,7 +386,7 @@ u32 unk_54;
 };
 
 typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
-extern u16 lbl_1_bss_50EC[10];
+extern u16 lbl_1_bss_50EC[4];
 extern u32 lbl_801A66A4;
 extern void fn_1_14A1AC(u8 arg);
 extern const f32 lbl_1_rodata_99A4;
@@ -1341,7 +1341,7 @@ void fn_1_14A328(void) {
     int t4;
     int t5;
 
-    if ((s32)lbl_1_bss_25BA0.unk_0 == 0 && ((lbl_1_bss_9F8[0].unk_8 >> 8) & 0x1) != 0) {
+    if (lbl_1_bss_25BA0 == 0 && ((lbl_1_bss_9F8[0].unk_8 >> 8) & 0x1) != 0) {
     p_lbl_1_bss_3C30 = &lbl_1_bss_3C30;
     if ((p_lbl_1_bss_3C30->unk_0 & 0x4000000) != 0) {
     v2 = p_lbl_1_bss_3C30->unk_9;
@@ -2111,7 +2111,7 @@ void fn_1_14B1FC(void) {
     u8 mode;
 
     fn_1_3F2A0();
-    if ((s32)lbl_1_bss_25BA0.unk_0 != 0) {
+    if (lbl_1_bss_25BA0 != 0) {
         return;
     }
 
@@ -2450,7 +2450,7 @@ static inline void fn_1_14B62C_scroll_b(fn_1_14B62C_SelState *p, f32 *pos, s32 *
 void fn_1_14B62C(void) {
     fn_1_14B62C_SelState *p = (fn_1_14B62C_SelState *)(&fn_1_14B4FC__fzgx_obj_lbl_1_bss_8E518);
 
-    if ((s32)lbl_1_bss_25BA0.unk_0 != 0) {
+    if (lbl_1_bss_25BA0 != 0) {
         return;
     }
     fn_1_14A9D0(fn_1_14B62C_sel_count(p), 1, 30, 180, 1, 0);
@@ -2601,7 +2601,7 @@ void fn_1_14B93C(void) {
     u16 v16;
     u8 v17;
     fn_1_3F2A0();
-    if ((s32)lbl_1_bss_25BA0.unk_0 == 0) {
+    if (lbl_1_bss_25BA0 == 0) {
         if (fn_1_14B93C__fzgx_obj_lbl_1_bss_8E51D == 4) v0 = lbl_1_bss_3C30.unk_8;
         else v0 = lbl_1_bss_3C30.unk_9;
         fn_1_14A9D0(v0,1,30,180,0,1);
@@ -2802,7 +2802,7 @@ void fn_1_14BED0(void) {
     fn_1_14BFD8( (s16)(0), (u8 *)(void *)(0), 1);
     fn_1_14A9D0(10, 1, 30, 180, 1, 0);
 
-    if ((s32)lbl_1_bss_25BA0.unk_0 == 0) {
+    if (lbl_1_bss_25BA0 == 0) {
         obj_9f8 = lbl_1_bss_9F8;
         if (((obj_9f8->unk_8 >> 8) & 1) != 0
             && ((lbl_1_bss_D58.unk_8 >> 12) & 1) == 0) {
@@ -3264,7 +3264,7 @@ void fn_1_14C6F8(void)
 	s32 value;
 	f32 scale;
 
-	if ((s32)lbl_1_bss_25BA0.unk_0 != 0) {
+	if (lbl_1_bss_25BA0 != 0) {
 		return;
 	}
 	if (state->unk_74 != 0) {
@@ -3322,7 +3322,7 @@ void fn_1_14C864(void) {
     Obj_1_bss_9F8 *flags;
     u8 mode;
 
-    if ((s32)lbl_1_bss_25BA0.unk_0 != 0) {
+    if (lbl_1_bss_25BA0 != 0) {
         return;
     }
 

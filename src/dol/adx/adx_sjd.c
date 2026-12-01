@@ -167,6 +167,10 @@ typedef struct AdxSjdHandle {
 } AdxSjdHandle;
 
 extern AdxSjdHandle lbl_801798C0[ADXSJD_MAX_HANDLES];
+#ifndef __MWERKS__
+/* dol/data/lbl_801798C0.c gives the PowerPC build its extent; elsewhere the table is typed here. */
+AdxSjdHandle lbl_801798C0[ADXSJD_MAX_HANDLES];
+#endif
 
 extern void *memset(void *, int, u32);
 extern void *memcpy(void *, const void *, u32);
@@ -642,7 +646,7 @@ void fn_800421CC(AdxSjdHandle *arg0) {
             fn_80045D3C(v0);
         }
         fn_80046738();
-        memset(arg0, 0, 156);
+        memset(arg0, 0, sizeof(AdxSjdHandle));
         fn_80046718();
     }
 }
@@ -697,10 +701,10 @@ AdxSjdHandle *fn_80042228(SJ *input, s32 channel_count, SJ **output) {
 }
 
 void fn_800424B8(void) {
-    memset(&lbl_801798C0, 0, 2496);
+    memset(&lbl_801798C0, 0, sizeof(lbl_801798C0));
 }
 
 void fn_800424E8(void) {
     fn_80045FA4();
-    memset(&lbl_801798C0, 0, 2496);
+    memset(&lbl_801798C0, 0, sizeof(lbl_801798C0));
 }

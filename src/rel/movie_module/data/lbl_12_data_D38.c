@@ -4,7 +4,7 @@
 #include "rel/movie_module/data/lbl_12_data_E98.h"
 
 #include "rel/movie_module/data/lbl_12_data_D38.h"
-extern u32 lbl_12_data_E90[2];
+extern uptr lbl_12_data_E90[2];
 #include "rel/movie_module/data/lbl_12_data_E98.h"
 extern float lbl_12_data_EA0[3][3];
 extern float lbl_12_data_EC4[3][3];
@@ -121,7 +121,7 @@ __declspec(section ".data") Data_lbl_12_data_D38 lbl_12_data_D38 __attribute__((
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u32 lbl_12_data_E90[2] __attribute__((aligned(8))) = {
+__declspec(section ".data") uptr lbl_12_data_E90[2] __attribute__((aligned(8))) = {
     0x00000000U, 0x00000000U
 };
 #pragma explicit_zero_data reset

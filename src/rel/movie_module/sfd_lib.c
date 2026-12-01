@@ -2,41 +2,11 @@
 
 typedef void (*fn_12_24A88_MovieCallback)(void *, s32);
 
-/* SFLIB_libwork's types, shared with fn_12_24C48's block, which repeats them for its own unit */
+/* SFLIB_libwork's types (sofdec/sflib.h), also included by fn_12_24C48's block for its own unit */
 #define FZGX_SFD_LIB_TYPES
 typedef struct SfdHandle SfdHandle;
 
-typedef struct SfdTransportRegistry {
-    unsigned int entries[15];
-} SfdTransportRegistry;
-
-typedef void (*SfdErrorCallback)(void *object, int error);
-
-typedef struct SfdErrorInfo {
-    SfdErrorCallback callback;
-    void *callback_object;
-    int first_error;
-    int field_0C;
-    int field_10;
-} SfdErrorInfo;
-
-typedef struct SfdTimerLibraryWork {
-    int fields[3];
-} SfdTimerLibraryWork;
-
-typedef struct SfdLibraryWork {
-    int default_conditions[100];
-    const SfdTransportRegistry *transport_registry_source;
-    int timer_source;
-    int field_0198;
-    SfdErrorInfo error_info;
-    SfdTimerLibraryWork timer_work;
-    int buffer_work;
-    SfdTransportRegistry transport_registry;
-    int reset_in_progress;
-    int retained_adxt;
-    SfdHandle *handles[8];
-} SfdLibraryWork;
+#include "sofdec/sflib.h"
 
 typedef struct fn_12_24A88_MovieObject {
     u8 pad_0000[0x48];
@@ -232,39 +202,8 @@ int fn_12_24B80(void) {
 
 #ifndef FZGX_SFD_LIB_TYPES
 typedef struct SfdHandle SfdHandle;
-
-typedef struct SfdTransportRegistry {
-    unsigned int entries[15];
-} SfdTransportRegistry;
-
-typedef void (*SfdErrorCallback)(void *object, int error);
-
-typedef struct SfdErrorInfo {
-    SfdErrorCallback callback;
-    void *callback_object;
-    int first_error;
-    int field_0C;
-    int field_10;
-} SfdErrorInfo;
-
-typedef struct SfdTimerLibraryWork {
-    int fields[3];
-} SfdTimerLibraryWork;
-
-typedef struct SfdLibraryWork {
-    int default_conditions[100];
-    const SfdTransportRegistry *transport_registry_source;
-    int timer_source;
-    int field_0198;
-    SfdErrorInfo error_info;
-    SfdTimerLibraryWork timer_work;
-    int buffer_work;
-    SfdTransportRegistry transport_registry;
-    int reset_in_progress;
-    int retained_adxt;
-    SfdHandle *handles[8];
-} SfdLibraryWork;
 #endif
+#include "sofdec/sflib.h"
 
 typedef struct SfdLibraryConfig {
     const SfdTransportRegistry *transport_registry;

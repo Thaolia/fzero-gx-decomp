@@ -71,11 +71,11 @@ typedef struct {
 } Obj_1_bss_84_At0;
 typedef struct {
     Obj_1_bss_84_At0 *unk_0;  // 6 loads, 0 stores
-    u32 unk_4;  // 1 loads, 0 stores
-    u32 unk_8;  // 1 loads, 0 stores
-    u32 unk_C;  // 1 loads, 0 stores
-    u32 unk_10;  // 2 loads, 0 stores
-    u32 unk_14;  // 2 loads, 2 stores
+    uptr unk_4;  // 1 loads, 0 stores
+    uptr unk_8;  // 1 loads, 0 stores
+    uptr unk_C;  // 1 loads, 0 stores
+    uptr unk_10;  // 2 loads, 0 stores
+    uptr unk_14;  // 2 loads, 2 stores
 } Obj_1_bss_84;
 extern Obj_1_bss_84 lbl_1_bss_84;
 

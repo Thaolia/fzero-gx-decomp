@@ -806,7 +806,7 @@ struct fn_1_14328C_lbl_1_bss_26B04 {
     u8 unk_0[1];
 };
 
-extern u8 lbl_1_bss_26B04[20];
+extern u8 lbl_1_bss_26B04[4];
 extern const f32 lbl_1_rodata_9474;
 extern const f32 lbl_1_rodata_9478;
 

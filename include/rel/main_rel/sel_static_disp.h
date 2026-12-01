@@ -39,15 +39,8 @@ typedef struct {
 } Obj_1_bss_8CA28;
 extern Obj_1_bss_8CA28 lbl_1_bss_8CA28;
 
-// lbl_1_bss_25BA0: .bss size 0xA8, 7 refs from sel_static_disp.c
-#ifndef FZGX_TYPEDEF_Obj_1_bss_25BA0
-#define FZGX_TYPEDEF_Obj_1_bss_25BA0
-typedef struct {
-    u32 unk_0;  // 11 loads, 4 stores
-    u8 pad_4[0xA4];
-} Obj_1_bss_25BA0;
-#endif
-extern Obj_1_bss_25BA0 lbl_1_bss_25BA0;
+// lbl_1_bss_25BA0: .bss size 0x4, 0 refs from sel_static_disp.c
+extern s32 lbl_1_bss_25BA0;
 
 // lbl_1_data_2B0D4: .data size 0x70, 6 refs from sel_static_disp.c
 #ifndef FZGX_TYPEDEF_Obj_1_data_2B0D4
@@ -171,8 +164,8 @@ extern Obj_1_bss_8EF68 lbl_1_bss_8EF68;
 // lbl_1_data_45204: .data size 0xF, 2 refs from sel_static_disp.c (own data block)
 extern u8 lbl_1_data_45204[0xF];
 
-// lbl_1_data_45200: .data size 0x3, 2 refs from sel_static_disp.c (own data block)
-extern u32 lbl_1_data_45200;
+// lbl_1_data_45200: .data size 0x3, 0 refs from sel_static_disp.c
+extern char lbl_1_data_45200[3];
 
 // lbl_1_data_42488: .data size 0x18, 2 refs from sel_static_disp.c (own data block)
 extern u8 lbl_1_data_42488[0x18];
@@ -223,7 +216,7 @@ extern u32 lbl_1_data_41DEC;
 extern u32 lbl_1_data_41AB8;
 
 // lbl_1_data_41DE4: .data size 0x3, 1 refs from sel_static_disp.c (own data block)
-extern u32 lbl_1_data_41DE4;
+extern char lbl_1_data_41DE4[3];
 
 // jumptable_1_data_42174: .data size 0x20, 1 refs from sel_static_disp.c (own data block)
 extern u8 jumptable_1_data_42174[0x20];

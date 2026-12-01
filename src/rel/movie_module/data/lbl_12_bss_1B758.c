@@ -2,11 +2,11 @@
 #include "types.h"
 
 extern s32 lbl_12_bss_1B758;
-extern u32 lbl_12_bss_1B75C[5];
+extern uptr lbl_12_bss_1B75C[5];
 
 
 
-__declspec(section ".data") u32 lbl_12_bss_1B75C[5] __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_12_bss_1B75C[5] __attribute__((aligned(4)));
 
 
 

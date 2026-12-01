@@ -3159,67 +3159,7 @@ typedef struct LSCObject LSCObject;
 typedef struct ADX_AMP ADX_AMP;
 
 /* fn_1_97288 */
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
+#include "adx/adxt.h"
 
 /* fn_1_97288 */
 struct fn_1_97288_Arg0 {
@@ -3568,7 +3508,7 @@ extern void fn_80074660(u32);
 extern void fn_80074788(u32);
 extern void fn_800747D0(u32, u32, s32, s32, u32, s32, s32);
 extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
-extern u32 fn_80074A7C(u32 arg0);
+#include "dol/av_callbacks.h"
 extern void fn_80074CF4(f32 r, f32 g, f32 b);
 extern void fn_80074D68(f32, f32, f32);
 extern void fn_80074D78(u32);
@@ -3581,7 +3521,7 @@ extern u32 fn_800793D4(void *, u32, u32);
 extern char *strstr(const char *, const char *);
 extern int strcmp(const char *, const char *);
 extern char *strcpy(char *, const char *);
-extern u8 lbl_1_bss_26B80[168];
+extern u8 lbl_1_bss_26B80[150];
 extern BgState *lbl_1_bss_38454;
 extern Obj_1_bss_525C lbl_1_bss_525C;
 extern u32 lbl_1_bss_6D758[6];
@@ -13184,7 +13124,7 @@ void fn_1_8E448(Car *obj, u32 value) {
 /* fzgx:begin fn_1_8E450 */
 void fn_1_8E450(uptr value) {
     lbl_1_bss_6D824 = (Car *)value;
-    fn_80074A7C((uptr)fn_1_8E3A4);
+    fn_80074A7C((AvMaterialHook)fn_1_8E3A4);
 }
 /* fzgx:end fn_1_8E450 */
 

@@ -107,10 +107,10 @@ extern s32 strncmp(const char *s1, const char *s2, size_t n);
 void *memcpy(void *destination, const void *source, size_t size);
 extern const char lbl_12_rodata_87C[];
 extern const char lbl_12_rodata_884[];
-extern u8 *lbl_12_bss_6918;
-extern u8 *lbl_12_bss_6914;
-extern u8 *lbl_12_bss_6910;
-extern u8 *lbl_12_bss_690C;
+extern s8 *lbl_12_bss_6918;
+extern s8 *lbl_12_bss_6914;
+extern s8 *lbl_12_bss_6910;
+extern s8 *lbl_12_bss_690C;
 extern u32 lbl_12_bss_4DC0[];
 extern s8 lbl_12_bss_4E00[];
 extern MPVFunc const lbl_12_rodata_7A4[];
@@ -464,12 +464,12 @@ int fn_12_B254(MPVHandle *context, const u8 *data, int length) {
     }
     if (context->dc_mode == 0) {
         context->decode_intra_block = MPVABDEC_IntraBlock;
-        context->y_dc_size = lbl_12_bss_6918;
-        context->chroma_dc_size = lbl_12_bss_6914;
+        context->y_dc_size = (u8 *)lbl_12_bss_6918;
+        context->chroma_dc_size = (u8 *)lbl_12_bss_6914;
     } else {
         context->decode_intra_block = MPVABDEC_IntraBlockDc11;
-        context->y_dc_size = lbl_12_bss_6910;
-        context->chroma_dc_size = lbl_12_bss_690C;
+        context->y_dc_size = (u8 *)lbl_12_bss_6910;
+        context->chroma_dc_size = (u8 *)lbl_12_bss_690C;
     }
     if (context->stc_code[0] == 8) {
         result = -1;

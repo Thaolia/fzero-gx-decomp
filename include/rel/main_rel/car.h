@@ -153,8 +153,8 @@ extern u8 jumptable_1_data_207F0[0xA4];
 // lbl_1_data_26B60: .data size 0xB4, 1 refs from car.c (own data block)
 extern u8 lbl_1_data_26B60[0xB4];
 
-// lbl_1_data_26C14: .data size 0x13C, 1 refs from car.c (own data block)
-extern u8 lbl_1_data_26C14[0x13C];
+// lbl_1_data_26C14: .data size 0xB4, 0 refs from car.c
+extern u32 lbl_1_data_26C14[0x2D];
 
 // lbl_1_data_20D1C: .data size 0xB4, 1 refs from car.c (own data block)
 extern u8 lbl_1_data_20D1C[0xB4];

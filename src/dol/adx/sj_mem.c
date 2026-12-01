@@ -4,7 +4,9 @@ extern u32 fn_800576DC(void);
 extern u32 fn_80057728(void);
 extern void *memset(void *destination, int value, u32 size);
 extern u32 lbl_8018AE18[];
+#ifdef __MWERKS__
 extern u8 lbl_8018AE1C[1156];
+#endif
 
 
 typedef u32 (*fn_80057774_Fn0)(s32, s32);
@@ -79,6 +81,12 @@ typedef struct SJMemory {
     SJErrorCallback error_callback;
     void *error_object;
 } SJMemory;
+
+#define SJMEM_MAX_OBJECTS 32
+#ifndef __MWERKS__
+/* dol/data/lbl_8018AE18.c gives the PowerPC build its extent; elsewhere the table is typed here. */
+SJMemory lbl_8018AE1C[SJMEM_MAX_OBJECTS];
+#endif
 
 
 /* WARNING: compiler-diff device, not original code: opt_dead_assignments off keeps the chunk->len load ahead of read_position (retail lwz 4(r30) first); without it 4 diff lines (two loads swapped); no spelling tried (-len + pos, pos -= len, local len, direct) reorders them */
@@ -243,8 +251,8 @@ u32 fn_80057B54(struct fn_80057B54_Arg0 *arg0) {
 
 void fn_80057B5C(uptr arg0) {
     if (arg0 != 0) {
-    memset((void *)arg0, 0, 36);
-    *(u32 *)((u8 *)arg0 + 4) = 0;
+    memset((void *)arg0, 0, sizeof(SJMemory));
+    ((SJMemory *)arg0)->used = 0;
     }
 }
 
@@ -268,12 +276,12 @@ Fn80057B9CEntry *fn_80057B9C(void *arg0, int arg1) {
     Fn80057B9CEntry *entry;
     int count;
 
-    for (count = 0; count < 32; count++) {
+    for (count = 0; count < SJMEM_MAX_OBJECTS; count++) {
         if (((Fn80057B9CEntry *)lbl_8018AE1C)[count].active == 0) {
             break;
         }
     }
-    if (count == 32) {
+    if (count == SJMEM_MAX_OBJECTS) {
         return 0;
     }
     entry = &((Fn80057B9CEntry *)lbl_8018AE1C)[count];
@@ -291,7 +299,7 @@ Fn80057B9CEntry *fn_80057B9C(void *arg0, int arg1) {
 
 void fn_80057CC4(void) {
     if (--lbl_8018AE18[0] == 0) {
-        memset(lbl_8018AE1C, 0, 0x480);
+        memset(lbl_8018AE1C, 0, SJMEM_MAX_OBJECTS * sizeof(SJMemory));
     }
 }
 
@@ -302,7 +310,7 @@ u32 fn_80057D0C(void) {
     if ((s32)lbl_8018AE18[0] == 0) {
     v1 = 0;
     v0 = (uptr)&lbl_8018AE1C;
-    t0 = (uptr)memset((void *)v0, v1, 1152);
+    t0 = (uptr)memset((void *)v0, v1, SJMEM_MAX_OBJECTS * sizeof(SJMemory));
     v0 = t0;
     }
     v1 = (uptr)&lbl_8018AE18;

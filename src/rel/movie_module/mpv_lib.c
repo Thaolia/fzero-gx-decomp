@@ -13,15 +13,15 @@ struct fn_12_CCC4_lbl_12_bss_527C {
 };
 
 struct fn_12_CCC4_lbl_12_bss_6900 {
-    u32 unk_0;
+    u32 *unk_0;
 };
 
 struct fn_12_CCC4_lbl_12_bss_6904 {
-    u32 unk_0;
+    u32 *unk_0;
 };
 
 struct fn_12_CCC4_lbl_12_bss_6908 {
-    u32 unk_0;
+    u32 *unk_0;
 };
 
 typedef s32 MovieCallback;
@@ -38,20 +38,20 @@ extern uptr lbl_12_bss_528C[25];
 extern s32 fn_12_A660(void *, s32);
 extern void fn_12_20178();
 extern struct fn_12_CCC4_lbl_12_bss_527C lbl_12_bss_527C;
-extern struct fn_12_CCC4_lbl_12_bss_6900 lbl_12_bss_6900;
-extern struct fn_12_CCC4_lbl_12_bss_6904 lbl_12_bss_6904;
-extern struct fn_12_CCC4_lbl_12_bss_6908 lbl_12_bss_6908;
+extern u32 *lbl_12_bss_6900;
+extern u32 *lbl_12_bss_6904;
+extern u32 *lbl_12_bss_6908;
 extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
 extern void fn_12_8B4C(void *object);
 extern void fn_12_A774(void *movie);
 extern void fn_12_CA84(MovieObject *self, void *buffer, s32 capacity);
 extern void fn_12_CA98(void *self, s32 index, void *stream, void (*callback)(void *argument, int index), void *callback_argument);
-extern u32 lbl_12_bss_68F0;
-extern u32 lbl_12_bss_68F4;
-extern u32 lbl_12_bss_68F8;
-extern u32 lbl_12_bss_68FC;
-extern u32 lbl_12_bss_6914;
-extern u32 lbl_12_bss_6918;
+extern u32 *lbl_12_bss_68F0;
+extern u32 *lbl_12_bss_68F4;
+extern u32 *lbl_12_bss_68F8;
+extern u32 *lbl_12_bss_68FC;
+extern s8 *lbl_12_bss_6914;
+extern s8 *lbl_12_bss_6918;
 extern void fn_12_5548(void *dst);
 extern uptr fn_12_CCC4(uptr arg0);
 extern int fn_12_2017C(void);
@@ -352,13 +352,13 @@ uptr fn_12_CCC4(uptr arg0) {
     p_lbl_12_bss_6904 = (struct fn_12_CCC4_lbl_12_bss_6904 *)&lbl_12_bss_6904;
     p_lbl_12_bss_6908 = (struct fn_12_CCC4_lbl_12_bss_6908 *)&lbl_12_bss_6908;
     p_lbl_12_bss_527C = (struct fn_12_CCC4_lbl_12_bss_527C *)&lbl_12_bss_527C;
-    *(u32 *)((u8 *)arg0 + 16) = lbl_12_bss_68F0;
-    *(u32 *)((u8 *)arg0 + 20) = (lbl_12_bss_68F4 - 16);
-    *(u32 *)((u8 *)arg0 + 24) = (lbl_12_bss_68F8 - 32);
-    *(u32 *)((u8 *)arg0 + 28) = (lbl_12_bss_68FC - 32);
-    *(u32 *)((u8 *)arg0 + 32) = p_lbl_12_bss_6900->unk_0;
-    *(u32 *)((u8 *)arg0 + 36) = p_lbl_12_bss_6904->unk_0;
-    *(u32 *)((u8 *)arg0 + 40) = p_lbl_12_bss_6908->unk_0;
+    *(u32 *)((u8 *)arg0 + 16) = (u32)(uptr)lbl_12_bss_68F0;
+    *(u32 *)((u8 *)arg0 + 20) = ((u32)(uptr)lbl_12_bss_68F4 - 16);
+    *(u32 *)((u8 *)arg0 + 24) = ((u32)(uptr)lbl_12_bss_68F8 - 32);
+    *(u32 *)((u8 *)arg0 + 28) = ((u32)(uptr)lbl_12_bss_68FC - 32);
+    *(u32 *)((u8 *)arg0 + 32) = (u32)(uptr)p_lbl_12_bss_6900->unk_0;
+    *(u32 *)((u8 *)arg0 + 36) = (u32)(uptr)p_lbl_12_bss_6904->unk_0;
+    *(u32 *)((u8 *)arg0 + 40) = (u32)(uptr)p_lbl_12_bss_6908->unk_0;
     *(u32 *)((u8 *)arg0 + 56) = (v3 + 352);
     *(u32 *)((u8 *)arg0 + 60) = (v3 + 384);
     *(u32 *)((u8 *)arg0 + 44) = (v3 + 32);
@@ -408,8 +408,8 @@ uptr fn_12_CCC4(uptr arg0) {
     *(u32 *)((u8 *)arg0 + 540) = 1;
     *(u32 *)((u8 *)arg0 + 4800) = 0;
     *(u32 *)((u8 *)arg0 + 4804) = 0;
-    *(u32 *)((u8 *)arg0 + 4856) = lbl_12_bss_6918;
-    *(u32 *)((u8 *)arg0 + 4860) = lbl_12_bss_6914;
+    *(u32 *)((u8 *)arg0 + 4856) = (u32)(uptr)lbl_12_bss_6918;
+    *(u32 *)((u8 *)arg0 + 4860) = (u32)(uptr)lbl_12_bss_6914;
     *(u32 *)((u8 *)arg0 + 4820) = 0;
     *(u32 *)((u8 *)arg0 + 4824) = 0;
     *(u32 *)((u8 *)arg0 + 4828) = 0;

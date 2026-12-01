@@ -230,7 +230,12 @@ extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
 extern uptr lbl_801A6CFC;
 extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
+#ifdef __MWERKS__
 extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
+#else
+/* Outside MWCC lbl_1_bss_DB8 owns DB8..DCB: fn_1_44B4 and fn_1_451C reach DC0, DC4 and DC8 through it. */
+#define lbl_1_bss_DC4 (*(struct fn_1_4438_lbl_1_bss_DC4 *)&lbl_1_bss_DB8.unk_C)
+#endif
 extern u8 lbl_1_bss_8E6B0[308];
 extern void fn_1_14FCE4(uptr arg0, s16 arg1);
 extern u8 lbl_1_bss_AA0[336];
@@ -258,12 +263,16 @@ extern void OSReport(const char *msg, ...);
 extern long fn_800090A4(int heap);
 extern void *fn_80009830(int heap, u32 size, const char *file, int line);
 extern char lbl_1_data_2C74[];
-extern Fn1_4730Entry lbl_1_bss_DCC[32];
+extern Fn1_4730Entry lbl_1_bss_DCC[33];
 extern u8 lbl_1_rodata_C4[60];
 extern struct fn_1_3CF0_lbl_1_data_2B80 lbl_1_data_2B80;
 extern void fn_1_4370(void);
 extern void fn_1_4374(fn_1_4374_Node **list, fn_1_4374_Node *node);
+#ifdef __MWERKS__
 extern struct fn_1_4404_lbl_1_bss_DC0 lbl_1_bss_DC0;
+#else
+#define lbl_1_bss_DC0 (*(struct fn_1_4404_lbl_1_bss_DC0 *)&lbl_1_bss_DB8.unk_8)
+#endif
 
 /* fzgx:begin fn_1_1304 */
 extern const struct fn_1_1304_lbl_1_rodata_9C_pool {

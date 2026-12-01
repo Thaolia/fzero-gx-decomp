@@ -1,5 +1,10 @@
 #include "types.h"
 
+/* WARNING: compiler-diff device, not original code. Under MWCC the ADXF state is one view from
+ * lbl_80186630 to lbl_80186FA8, so both functions address every part off one base as retail does.
+ * The parts are separate objects (dol/data), and the tables hold pointers (include/adx/adxf.h):
+ * elsewhere the functions use those objects and clear them by their own size. */
+#ifdef __MWERKS__
 typedef struct {
     s32 counter;
     s32 field_04;
@@ -14,12 +19,24 @@ typedef struct {
 } AdxfState;
 
 extern AdxfState lbl_80186630;
+#else
+#include "adx/adxf.h"
+
+extern s32 lbl_80186630[4];
+extern s32 lbl_80186640;
+extern u16 lbl_80186644[ADXF_COMMAND_HISTORY];
+extern ADXFCommandRecord lbl_80186664[ADXF_COMMAND_HISTORY];
+extern s32 lbl_80186764;
+extern uptr lbl_80186768[ADXF_MAX_PARTITIONS];
+extern ADXFFile lbl_80186B68[ADXF_MAX_FILES];
+#endif
 
 // CRI build stamp: volatile keeps the pointer and its string in the image (ADXF_Init reads it).
 const char *const volatile lbl_80091250 = "\nADXF/GC Ver.7.07 Build:May  9 2003 17:10:05\n";
 extern void ADXF_CloseAll(void);
 extern void *memset(void *, int, u32);
 
+#ifdef __MWERKS__
 void ADXF_Finish(void) {
     AdxfState *state = &lbl_80186630;
 
@@ -54,3 +71,35 @@ void ADXF_Init(void) {
     }
     state->counter++;
 }
+#else
+void ADXF_Finish(void) {
+    if (--lbl_80186630[0] == 0) {
+        ADXF_CloseAll();
+        lbl_80186630[1] = -1;
+        lbl_80186630[2] = 0;
+        lbl_80186630[3] = 0;
+        lbl_80186764 = 0;
+        lbl_80186640 = 0;
+        memset(lbl_80186644, 0, sizeof(lbl_80186644));
+        memset(lbl_80186664, 0xff, sizeof(lbl_80186664));
+        memset(lbl_80186768, 0, sizeof(lbl_80186768));
+        memset(lbl_80186B68, 0, sizeof(lbl_80186B68));
+    }
+}
+
+void ADXF_Init(void) {
+    lbl_80091250;
+    if (lbl_80186630[0] == 0) {
+        memset(lbl_80186B68, 0, sizeof(lbl_80186B68));
+        memset(lbl_80186768, 0, sizeof(lbl_80186768));
+        memset(lbl_80186664, 0xff, sizeof(lbl_80186664));
+        memset(lbl_80186644, 0, sizeof(lbl_80186644));
+        lbl_80186640 = 0;
+        lbl_80186764 = 0;
+        lbl_80186630[3] = 0;
+        lbl_80186630[2] = 0;
+        lbl_80186630[1] = -1;
+    }
+    lbl_80186630[0]++;
+}
+#endif

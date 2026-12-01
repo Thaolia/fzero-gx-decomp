@@ -28,30 +28,14 @@ struct SJ {
 
 typedef struct ADXStream ADXStream;
 
-typedef struct ADXFCommandRecord {
-    u8 command;
-    u8 phase;
-    u16 sequence;
-    void *file;
-    s32 position;
-    s32 length;
-} ADXFCommandRecord;
+#include "adx/adxf.h"
 
-typedef struct ADXFFile {
-    s8 used;
-    s8 state;
-    s8 sjflag;
-    s8 stop_requested;
-    ADXStream *stm;
-    SJ *sj;
-    u8 reserved_0C[8];
-    s32 skpos;
-    u8 reserved_18[8];
-    s32 rdsct;
-    void *buf;
-    s32 bsize;
-    u8 reserved_2C[0x18];
-} ADXFFile;
+extern s32 lbl_80186640;
+extern u16 lbl_80186644[ADXF_COMMAND_HISTORY];
+extern ADXFCommandRecord lbl_80186664[ADXF_COMMAND_HISTORY];
+extern s32 lbl_80186764;
+extern uptr lbl_80186768[ADXF_MAX_PARTITIONS];
+extern ADXFFile lbl_80186B68[ADXF_MAX_FILES];
 
 typedef struct {
     u8 pad0[8];
@@ -63,9 +47,6 @@ typedef struct {
     u32 field_114;
 } AdxfPartitionEntry;
 
-extern s32 lbl_80186764;
-extern ADXFFile lbl_80186B68[16];
-extern uptr lbl_80186768[];
 
 extern void fn_80046738(void);
 extern void fn_80046718(void);
@@ -78,9 +59,6 @@ extern char *strncpy(char *, const char *, size_t);
 void ADXF_Ocbi(void *address, s32 size);
 
 void *memset(void *destination, int value, unsigned long size);
-extern s32 lbl_80186640;
-extern u16 lbl_80186644[16];
-extern ADXFCommandRecord lbl_80186664[16];
 extern void fn_8004AC58(ADXStream *stream);
 extern void fn_8004AEF0(ADXStream *stream);
 extern void fn_8004B1DC(ADXStream *stream);

@@ -723,7 +723,7 @@ extern void fn_3_BE88(void);
 extern void fn_3_156A8(void);
 extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_5233C(void *arg0, void *arg1);
-extern u8 lbl_1_bss_38460[0x54];
+extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_data_1E5C0[0x34];
 extern uptr lbl_1_rodata_26F8;
 extern u8 lbl_1_rodata_28B0[0x4];
@@ -904,7 +904,7 @@ extern s16 fn_1_14F118(s16 value, s16 kind);
 extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha);
 extern void fn_1_14E054(void *parts, void *color, s16 index, f32 alpha);
 extern void fn_1_14E198(void *parts, void *color, s16 index, f32 alpha);
-extern const f32 lbl_3_rodata_990[297];
+extern const f32 lbl_3_rodata_990;
 extern u32 fn_1_56018(s32 enable);
 extern void lbl_8006D784(void *);
 extern void fn_1_560F0(s32 index, void *mtx);
@@ -2380,7 +2380,7 @@ void fn_3_1F81C(void) {
             lbl_8006D784(&(*(fn_3_1F81C_CustomizeObject * *)&lbl_801A6D00)->pad2[0]);
             n = lbl_801A66A0;
             (*(fn_3_1F81C_CustomizeObject * *)&lbl_801A6D00)->value = (*(const f32 (*)[28])&lbl_3_rodata_8F0)[0] -
-                lbl_8006D188( (s16)(((s32)(lbl_3_rodata_990[0] * (n % 180)) + 0x4000)));
+                lbl_8006D188( (s16)(((s32)(lbl_3_rodata_990 * (n % 180)) + 0x4000)));
             fn_1_560F0(0, &(*(fn_3_1F81C_CustomizeObject * *)&lbl_801A6D00)->pad2[0]);
         }
     }

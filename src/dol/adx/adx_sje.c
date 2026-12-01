@@ -485,14 +485,14 @@ void fn_800482B8(void) {
     u32 v0;
     v0 = lbl_8017B5A8[0];
     lbl_8017B5A8[0] = (v0 - 1);
-    memset(lbl_8017BF78, 0, 6016);
+    memset(lbl_8017BF78, 0, sizeof(lbl_8017BF78));
 }
 
 void fn_800482FC(void) {
     u32 v0;
     v0 = lbl_8017B5A8[0];
     lbl_8017B5A8[0] = (v0 + 1);
-    memset(lbl_8017BF78, 0, 6016);
+    memset(lbl_8017BF78, 0, sizeof(lbl_8017BF78));
 }
 
 struct fn_80048340_block {

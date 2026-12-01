@@ -5,7 +5,7 @@
 #include "dol/data/lbl_801A6678.h"
 
 
-extern u8 lbl_801A6398[24];
+extern u8 lbl_801A6398[];
 #pragma explicit_zero_data on
 __declspec(section ".sdata") Data_lbl_801A6678 lbl_801A6678 __attribute__((aligned(8))) = {
     (u8 *)&lbl_801A6398,

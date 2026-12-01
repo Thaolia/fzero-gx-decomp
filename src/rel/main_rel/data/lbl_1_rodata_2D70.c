@@ -17,7 +17,9 @@ extern const f64 lbl_1_rodata_31D8[2];
 extern const f32 lbl_1_rodata_31E8;
 extern const f32 lbl_1_rodata_31EC[20];
 extern const f32 lbl_1_rodata_323C[15];
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_3278[20];
+#endif
 extern const f32 lbl_1_rodata_32C8;
 extern const f32 lbl_1_rodata_32CC;
 extern const f64 lbl_1_rodata_32D0;
@@ -153,11 +155,69 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_323C[15] __attribute__((ali
 #pragma explicit_zero_data reset
 
 
+#ifdef __MWERKS__
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const f32 lbl_1_rodata_3278[20] __attribute__((aligned(4))) = {
     1.56340749e-36f, -200.0f, 1000.0f, 1.01557144e-38f, 4.00232317e-34f, -200.0f, 2000.0f, 6.65198147e-33f, 9.93057628e-35f, 0.0f, 3000.0f, 4.97966869e-25f, 1.00148357e-31f, 0.0f, 820.0f, 1.92246406e+28f, -1.75458095e+38f, 0.0f, 100.0f, 0.0f
 };
 #pragma explicit_zero_data reset
+#else
+/* screen_effect_b.c reads the literal pool 0x3278..0x332B through one view: outside MWCC the pool
+   is one object here, so that view does not depend on how the linker places the separate literals. */
+const struct {
+    f32 v_3278[20];
+    f32 v_32C8;
+    f32 v_32CC;
+    f64 v_32D0;
+    f64 v_32D8;
+    f32 v_32E0;
+    u32 v_32E4;
+    f32 v_32E8;
+    f32 v_32EC;
+    f32 v_32F0;
+    f32 v_32F4;
+    f32 v_32F8;
+    f32 v_32FC;
+    f32 v_3300;
+    f32 v_3304;
+    f32 v_3308;
+    f32 v_330C;
+    f32 v_3310;
+    f32 v_3314;
+    f32 v_3318;
+    f32 v_331C;
+    f32 v_3320;
+    f32 v_3324;
+    f32 v_3328;
+} lbl_1_rodata_3278 = {
+    {1.56340749e-36f, -200.0f, 1000.0f, 1.01557144e-38f, 4.00232317e-34f, -200.0f, 2000.0f,
+     6.65198147e-33f, 9.93057628e-35f, 0.0f, 3000.0f, 4.97966869e-25f, 1.00148357e-31f, 0.0f,
+     820.0f, 1.92246406e+28f, -1.75458095e+38f, 0.0f, 100.0f, 0.0f},
+    0.03125f,
+    1.0f,
+    4503601774854144.0,
+    4503599627370496.0,
+    0.0166666675f,
+    0xFFFFFFFFU,
+    0.0f,
+    640.0f,
+    480.0f,
+    320.0f,
+    240.0f,
+    0.0299999993f,
+    0.75f,
+    0.0199999996f,
+    1.5f,
+    360.0f,
+    128.0f,
+    0.5f,
+    8.0f,
+    408.0f,
+    100.0f,
+    1.1920929e-07f,
+    2.0f
+};
+#endif
 
 
 #pragma explicit_zero_data on

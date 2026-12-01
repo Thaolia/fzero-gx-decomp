@@ -88,7 +88,7 @@ extern u8 lbl_801A66DA;
 extern const f64 lbl_801A6EC8;
 extern const f64 lbl_801A6EF8;
 extern u32 lbl_8015BD40[];
-extern u32 lbl_801A63F8;
+extern char lbl_801A63F8[2];
 extern uptr lbl_801A6708[2];
 
 extern void GXLoadPosMtxImm(const f32 (*)[4], u32);
@@ -138,7 +138,7 @@ extern void fn_8006FD1C(void);
 extern s32 fn_8000F5F0(void);
 extern void PADRead(void *);
 extern void fn_8006B470(void *);
-extern u32 fn_8006FFCC(u32);
+#include "dol/av_callbacks.h"
 extern void VIWaitForRetrace(void);
 extern void OSResetSystem(int, u32, int);
 extern void VISetBlack(u32);
@@ -617,7 +617,7 @@ u8 fn_80006AF4(void) {
 }
 
 void fn_80006AFC(void) {
-    strcpy((char *)lbl_8015BD40, (const char *)&lbl_801A63F8);
+    strcpy((char *)lbl_8015BD40, lbl_801A63F8);
     fn_80006B30(0);
 }
 

@@ -1819,7 +1819,6 @@ extern void fn_80074718(u8 value, s32 arg);
 extern void fn_80074788(u32 arg0);
 extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
 extern u32 fn_80074918(u32, u32, u32);
-extern u32 fn_80074A7C(u32 arg0);
 extern uptr fn_80077A18(void);
 extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
 extern uptr fn_80077D40();

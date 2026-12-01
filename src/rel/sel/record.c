@@ -106,15 +106,28 @@ extern void fn_1_15555C(void);
 extern void fn_1_14BD74(void);
 
 
+/* The TU's literal pool from lbl_10_rodata_1D70. Every literal read here lies in
+   lbl_10_rodata_1D8C, 0x1C bytes in: outside MWCC the view starts at that object, so it does not
+   rely on the link keeping 1D8C after 1D70. */
+#ifdef __MWERKS__
+#define FN_10_266AC_POOL_SKIP 0
+#else
+#define FN_10_266AC_POOL_SKIP 0x1C
+#endif
 struct fn_10_266AC_pool {
-    u8 pad_0[0x38];
+    u8 pad_0[0x38 - FN_10_266AC_POOL_SKIP];
     f32 unk_38, unk_3C, unk_40, unk_44, unk_48, unk_4C, unk_50;
     f32 unk_54, unk_58, unk_5C, unk_60, unk_64, unk_68, unk_6C;
     u8 pad_70[0x38];
     u32 unk_A8;
     f32 unk_AC, unk_B0, unk_B4;
 };
+#ifdef __MWERKS__
 extern struct fn_10_266AC_pool lbl_10_rodata_1D70;
+#else
+extern const u32 lbl_10_rodata_1D8C[39];
+#define lbl_10_rodata_1D70 (*(struct fn_10_266AC_pool *)lbl_10_rodata_1D8C)
+#endif
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern u32 lbl_801A66B4;
 extern u32 fn_10_261E4(u32, u32);

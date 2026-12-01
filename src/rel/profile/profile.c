@@ -402,6 +402,49 @@ struct fn_16_6CD8_lbl_16_rodata_58 {
     f32 unk_1A0;
 };
 
+/* fn_16_6834, fn_16_6B24 and fn_16_6CD8 read the TU's literal pool through views based at
+   lbl_16_rodata_58; the data unit defines its words as separate objects (0x58..0x23C), so outside
+   MWCC each member names its own object instead of relying on their link order. */
+#ifdef __MWERKS__
+#define PROFILE_POOL58(p, m) p->m
+#else
+#define PROFILE_POOL58(p, m) PROFILE_POOL58_##m
+extern const f32 lbl_16_rodata_60;
+extern const f32 lbl_16_rodata_8C;
+extern const f32 lbl_16_rodata_C8;
+extern const f32 lbl_16_rodata_110;
+extern const f32 lbl_16_rodata_1D8;
+extern const f32 lbl_16_rodata_68;
+extern const f32 lbl_16_rodata_84;
+extern const f32 lbl_16_rodata_C4;
+extern const f32 lbl_16_rodata_198;
+extern const f32 lbl_16_rodata_78;
+#define PROFILE_POOL58_WORD(i) (*(const f32 *)((const u8 *)&lbl_16_rodata_1DC + 4 * (i)))
+#define PROFILE_POOL58_unk_8 lbl_16_rodata_60
+#define PROFILE_POOL58_unk_10 lbl_16_rodata_68
+#define PROFILE_POOL58_unk_20 lbl_16_rodata_78
+#define PROFILE_POOL58_unk_2C lbl_16_rodata_84
+#define PROFILE_POOL58_unk_34 lbl_16_rodata_8C
+#define PROFILE_POOL58_unk_54 (*(const f32 *)lbl_16_rodata_AC)
+#define PROFILE_POOL58_unk_6C lbl_16_rodata_C4
+#define PROFILE_POOL58_unk_70 lbl_16_rodata_C8
+#define PROFILE_POOL58_unk_B8 lbl_16_rodata_110
+#define PROFILE_POOL58_unk_140 lbl_16_rodata_198
+#define PROFILE_POOL58_unk_180 lbl_16_rodata_1D8
+#define PROFILE_POOL58_unk_1A0 PROFILE_POOL58_WORD(7)
+#define PROFILE_POOL58_unk_1A4 PROFILE_POOL58_WORD(8)
+#define PROFILE_POOL58_unk_1B0 PROFILE_POOL58_WORD(11)
+#define PROFILE_POOL58_unk_1B4 PROFILE_POOL58_WORD(12)
+#define PROFILE_POOL58_unk_1B8 PROFILE_POOL58_WORD(13)
+#define PROFILE_POOL58_unk_1BC PROFILE_POOL58_WORD(14)
+#define PROFILE_POOL58_unk_1C0 PROFILE_POOL58_WORD(15)
+#define PROFILE_POOL58_unk_1C4 PROFILE_POOL58_WORD(16)
+#define PROFILE_POOL58_unk_1C8 PROFILE_POOL58_WORD(17)
+#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(18)
+#define PROFILE_POOL58_unk_1DC PROFILE_POOL58_WORD(22)
+#define PROFILE_POOL58_unk_1E0 PROFILE_POOL58_WORD(23)
+#endif
+
 struct ProfileMenuState {
     u8 pad0[0xA];
     s16 language;
@@ -604,7 +647,14 @@ extern int fn_1_41488(StringTable *table, const char *value);
 extern void fn_1_933D8(void *, Slot *, u16);
 extern void fn_1_8F62C(void *car);
 extern int sprintf(char *s, const char *format, ...);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: MWCC schedules fn_16_20F4's reads of words
+ * 20-21 (lbl_16_rodata_48) by this declared extent, so the matching build declares the pool. */
 extern const f32 lbl_16_rodata_0[22];
+#else
+extern const f32 lbl_16_rodata_0[18];
+extern const f32 lbl_16_rodata_48[4];
+#endif
 extern void fn_16_18CC(void);
 extern void fn_16_1D18(void);
 extern void fn_16_1F1C(void);
@@ -785,7 +835,11 @@ extern void lbl_8006DFE8(void *);
 extern void lbl_8006E14C(f32);
 extern f32 fn_16_6834();
 extern void lbl_8006E0A4(void *);
+#ifdef __MWERKS__
 extern struct fn_16_6834_lbl_16_rodata_58 lbl_16_rodata_58;
+#else
+extern const u32 lbl_16_rodata_58;
+#endif
 extern f32 lbl_16_bss_154[50];
 extern char lbl_16_data_83500[33];
 extern void fn_16_2560(s16 input);
@@ -37547,6 +37601,13 @@ void fn_16_2054(void) {
 /* --- rel/profile/fn_16_20F4.c --- */
 #pragma opt_propagation off
 static inline const f32 *fn_16_20F4_array_read(const f32 *array) { return array; }
+/* Words 18-21 of the TU's literal pool are lbl_16_rodata_48, an object of its own: outside MWCC
+   they are read from it rather than past the end of lbl_16_rodata_0. */
+#ifdef __MWERKS__
+#define FN_16_20F4_POOL(pool, i) fn_16_20F4_array_read(pool)[i]
+#else
+#define FN_16_20F4_POOL(pool, i) ((i) < 18 ? fn_16_20F4_array_read(pool)[i] : lbl_16_rodata_48[(i) - 18])
+#endif
 s32 fn_16_20F4(void) {
     u16 * p; /* Controller flags are read on each test. */
     volatile u16 *q;
@@ -37563,9 +37624,9 @@ s32 fn_16_20F4(void) {
     b = lbl_1_bss_8B614.unk_28 + lbl_1_bss_A48[idx].unk_1 / 20;
     b = (b > 0x168) ? 0 : (b < 0 ? 0x168 : b);
     lbl_1_bss_8B614.unk_28 = b;
-    v = lbl_1_bss_8B614.unk_18 + (f32)(lbl_1_bss_BF0[idx].unk_C * fn_16_20F4_array_read(pool)[6]);
-    v = (v < fn_16_20F4_array_read(pool)[20]) ? fn_16_20F4_array_read(pool)[20]
-      : (v > fn_16_20F4_array_read(pool)[21] ? fn_16_20F4_array_read(pool)[21] : v);
+    v = lbl_1_bss_8B614.unk_18 + (f32)(lbl_1_bss_BF0[idx].unk_C * FN_16_20F4_POOL(pool, 6));
+    v = (v < FN_16_20F4_POOL(pool, 20)) ? FN_16_20F4_POOL(pool, 20)
+      : (v > FN_16_20F4_POOL(pool, 21) ? FN_16_20F4_POOL(pool, 21) : v);
     lbl_1_bss_8B614.unk_18 = v;
     {
     s32 offset = idx * 20;
@@ -39704,50 +39765,50 @@ f32 arg1;
     f32 v;
     p = (struct fn_16_6834_lbl_16_rodata_58 *)&lbl_16_rodata_58;
     switch ((s16)arg0) {
-    case 0: v = p->unk_70; break;
-    case 1: v = p->unk_70; break;
-    case 2: v = p->unk_1B0; break;
-    case 3: v = p->unk_1B0; break;
-    case 4: v = p->unk_8; break;
-    case 5: v = p->unk_1B4; break;
-    case 6: v = p->unk_70; break;
-    case 7: v = p->unk_8; break;
-    case 8: v = p->unk_1B8; break;
-    case 9: v = p->unk_1B4; break;
-    case 10: v = p->unk_1BC; break;
-    case 11: v = p->unk_8; break;
-    case 12: v = p->unk_1C0; break;
-    case 13: v = p->unk_70; break;
-    case 14: v = p->unk_1B4; break;
-    case 15: v = p->unk_70; break;
-    case 16: v = p->unk_8; break;
-    case 17: v = p->unk_1B0; break;
-    case 18: v = p->unk_180; break;
-    case 19: v = p->unk_1B8; break;
-    case 20: v = p->unk_1B8; break;
-    case 21: v = p->unk_B8; break;
-    case 22: v = p->unk_70; break;
-    case 23: v = p->unk_1B4; break;
-    case 24: v = p->unk_B8; break;
-    case 25: v = p->unk_1BC; break;
-    case 26: v = p->unk_1B0; break;
-    case 27: v = p->unk_1B4; break;
-    case 28: v = p->unk_1BC; break;
-    case 29: v = p->unk_1B8; break;
-    case 30: v = p->unk_1C4; break;
-    case 31: v = p->unk_1C4; break;
-    case 32: v = p->unk_34; break;
-    case 33: v = p->unk_1B8; break;
-    case 34: v = p->unk_1B4; break;
-    case 35: v = p->unk_70; break;
-    case 36: v = p->unk_8; break;
-    case 37: v = p->unk_1BC; break;
-    case 38: v = p->unk_8; break;
-    case 39: v = p->unk_1C8; break;
-    case 40: v = p->unk_1C4; break;
-    default: v = p->unk_54; break;
+    case 0: v = PROFILE_POOL58(p, unk_70); break;
+    case 1: v = PROFILE_POOL58(p, unk_70); break;
+    case 2: v = PROFILE_POOL58(p, unk_1B0); break;
+    case 3: v = PROFILE_POOL58(p, unk_1B0); break;
+    case 4: v = PROFILE_POOL58(p, unk_8); break;
+    case 5: v = PROFILE_POOL58(p, unk_1B4); break;
+    case 6: v = PROFILE_POOL58(p, unk_70); break;
+    case 7: v = PROFILE_POOL58(p, unk_8); break;
+    case 8: v = PROFILE_POOL58(p, unk_1B8); break;
+    case 9: v = PROFILE_POOL58(p, unk_1B4); break;
+    case 10: v = PROFILE_POOL58(p, unk_1BC); break;
+    case 11: v = PROFILE_POOL58(p, unk_8); break;
+    case 12: v = PROFILE_POOL58(p, unk_1C0); break;
+    case 13: v = PROFILE_POOL58(p, unk_70); break;
+    case 14: v = PROFILE_POOL58(p, unk_1B4); break;
+    case 15: v = PROFILE_POOL58(p, unk_70); break;
+    case 16: v = PROFILE_POOL58(p, unk_8); break;
+    case 17: v = PROFILE_POOL58(p, unk_1B0); break;
+    case 18: v = PROFILE_POOL58(p, unk_180); break;
+    case 19: v = PROFILE_POOL58(p, unk_1B8); break;
+    case 20: v = PROFILE_POOL58(p, unk_1B8); break;
+    case 21: v = PROFILE_POOL58(p, unk_B8); break;
+    case 22: v = PROFILE_POOL58(p, unk_70); break;
+    case 23: v = PROFILE_POOL58(p, unk_1B4); break;
+    case 24: v = PROFILE_POOL58(p, unk_B8); break;
+    case 25: v = PROFILE_POOL58(p, unk_1BC); break;
+    case 26: v = PROFILE_POOL58(p, unk_1B0); break;
+    case 27: v = PROFILE_POOL58(p, unk_1B4); break;
+    case 28: v = PROFILE_POOL58(p, unk_1BC); break;
+    case 29: v = PROFILE_POOL58(p, unk_1B8); break;
+    case 30: v = PROFILE_POOL58(p, unk_1C4); break;
+    case 31: v = PROFILE_POOL58(p, unk_1C4); break;
+    case 32: v = PROFILE_POOL58(p, unk_34); break;
+    case 33: v = PROFILE_POOL58(p, unk_1B8); break;
+    case 34: v = PROFILE_POOL58(p, unk_1B4); break;
+    case 35: v = PROFILE_POOL58(p, unk_70); break;
+    case 36: v = PROFILE_POOL58(p, unk_8); break;
+    case 37: v = PROFILE_POOL58(p, unk_1BC); break;
+    case 38: v = PROFILE_POOL58(p, unk_8); break;
+    case 39: v = PROFILE_POOL58(p, unk_1C8); break;
+    case 40: v = PROFILE_POOL58(p, unk_1C4); break;
+    default: v = PROFILE_POOL58(p, unk_54); break;
     }
-    return p->unk_1CC * v;
+    return PROFILE_POOL58(p, unk_1CC) * v;
 }
 /* fzgx:end fn_16_6834 */
 
@@ -39924,12 +39985,12 @@ void fn_16_6B24(void) {
 
     p_lbl_16_rodata_58 = (struct fn_16_6B24_lbl_16_rodata_58 *)&lbl_16_rodata_58;
     loc_8 = lbl_1_rodata_26F8;
-    loc_8.x = p_lbl_16_rodata_58->unk_140;
-    loc_8.y = p_lbl_16_rodata_58->unk_1A0;
-    loc_8.z = p_lbl_16_rodata_58->unk_1A4;
+    loc_8.x = PROFILE_POOL58(p_lbl_16_rodata_58, unk_140);
+    loc_8.y = PROFILE_POOL58(p_lbl_16_rodata_58, unk_1A0);
+    loc_8.z = PROFILE_POOL58(p_lbl_16_rodata_58, unk_1A4);
     if ((s8)fn_1_A5DC4() != 0) {
-    loc_8.scale_x = loc_8.scale_x * p_lbl_16_rodata_58->unk_1DC;
-    loc_8.scale_y = loc_8.scale_y * p_lbl_16_rodata_58->unk_1DC;
+    loc_8.scale_x = loc_8.scale_x * PROFILE_POOL58(p_lbl_16_rodata_58, unk_1DC);
+    loc_8.scale_y = loc_8.scale_y * PROFILE_POOL58(p_lbl_16_rodata_58, unk_1DC);
     }
     loc_8.flags = 10;
     fn_1_8D3F8(lbl_16_bss_154, &loc_8, fn_16_69B8, &lbl_1_bss_8B614);
@@ -39947,13 +40008,13 @@ void fn_16_6B24(void) {
     fn_1_49410();
     fn_1_495B0(0x80000000);
     fn_1_4965C(2);
-    v1 = p_lbl_16_rodata_58->unk_2C;
+    v1 = PROFILE_POOL58(p_lbl_16_rodata_58, unk_2C);
     fn_1_4955C(v1, v1);
     fn_1_495C8(16);
     if ((s8)fn_1_A5DC4() != 0) {
-    fn_1_496FC(p_lbl_16_rodata_58->unk_1E0, p_lbl_16_rodata_58->unk_10);
+    fn_1_496FC(PROFILE_POOL58(p_lbl_16_rodata_58, unk_1E0), PROFILE_POOL58(p_lbl_16_rodata_58, unk_10));
     } else {
-    fn_1_496FC(p_lbl_16_rodata_58->unk_6C, p_lbl_16_rodata_58->unk_10);
+    fn_1_496FC(PROFILE_POOL58(p_lbl_16_rodata_58, unk_6C), PROFILE_POOL58(p_lbl_16_rodata_58, unk_10));
     }
     fn_1_4AE0C(lbl_16_data_83500,
     fn_16_6B24_array_read((u32 *)&lbl_16_data_82F28.at_C0, lbl_1_bss_8B614.unk_0a),
@@ -39971,9 +40032,9 @@ void fn_16_6CD8(void) {
     fn_1_49410();
     fn_1_495B0(0x80000000);
     fn_1_4965C(2);
-    v0 = p_lbl_16_rodata_58->unk_20;
+    v0 = PROFILE_POOL58(p_lbl_16_rodata_58, unk_20);
     fn_1_4955C(v0, v0);
-    fn_1_496FC(p_lbl_16_rodata_58->unk_140, p_lbl_16_rodata_58->unk_1A0);
+    fn_1_496FC(PROFILE_POOL58(p_lbl_16_rodata_58, unk_140), PROFILE_POOL58(p_lbl_16_rodata_58, unk_1A0));
     fn_1_4AE0C((const char *)&lbl_16_data_83524);
     fn_1_133DBC(0);
 }

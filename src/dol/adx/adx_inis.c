@@ -32,74 +32,18 @@ typedef struct AXRNAHandle AXRNAHandle;
 typedef struct LSCObject LSCObject;
 typedef struct ADX_AMP ADX_AMP;
 
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
+#include "adx/adxt.h"
 
 typedef int (*SVMServerFunction)(void *object);
 typedef void (*AdxErrorCallback)(void *object, const char *message);
 
 struct adx_inisBss {
     union {
+#ifdef __MWERKS__
         unsigned char padding_extent[3096];
+#else
+        unsigned char padding_extent[16];
+#endif
         struct {
             int adxt_init_cnt;
         } view_sdk_adxt_init_cnt;
@@ -111,6 +55,7 @@ struct adx_inisBss {
             unsigned char padding_sdk_adxt_svr_fs_id[12];
             int adxt_svr_fs_id;
         } view_sdk_adxt_svr_fs_id;
+#ifdef __MWERKS__
         struct {
             unsigned char padding_sdk_adxt_vsync_cnt[16];
             int adxt_vsync_cnt;
@@ -123,9 +68,17 @@ struct adx_inisBss {
             unsigned char padding_sdk_adxt_obj[20];
             ADXTHandle adxt_obj[16];
         } view_sdk_adxt_obj;
+#endif
     } fields;
 };
 extern struct adx_inisBss lbl_80178CA8;
+#ifndef __MWERKS__
+/* WARNING: compiler-diff device, not original code. Under MWCC the view spans lbl_80178CA8,
+ * lbl_80178CB8 and the handle table lbl_80178CBC, so fn_800411F4 addresses them off one base as
+ * retail does; elsewhere they are separate objects and the view covers lbl_80178CA8 only. */
+extern s32 lbl_80178CB8;
+extern ADXTHandle lbl_80178CBC[16];
+#endif
 
 extern void fn_80058630(void);
 extern void fn_80058B54(void);
@@ -215,8 +168,12 @@ void fn_800411F4(void) {
         fn_80058BFC();
         fn_8004EF48(fn_800413EC, 0);
         fn_800566BC(fn_800413C8, 0);
+#ifdef __MWERKS__
         memset(bss->fields.view_sdk_adxt_obj.adxt_obj, 0,
                sizeof(bss->fields.view_sdk_adxt_obj.adxt_obj));
+#else
+        memset(lbl_80178CBC, 0, sizeof(lbl_80178CBC));
+#endif
         if (fn_8004E580() == 1 && lbl_8012B6E8 == 1) {
             fn_8005912C(2, 1, fn_80041354, 0);
             bss->fields.view_sdk_adxt_svr_fs_id.adxt_svr_fs_id = fn_80059428(4, fn_80041330, 0);
@@ -226,7 +183,11 @@ void fn_800411F4(void) {
             bss->fields.view_sdk_adxt_svr_main_id.adxt_svr_main_id =
                 fn_80059428(5, fn_80041378, 0);
         }
+#ifdef __MWERKS__
         bss->fields.view_sdk_adxt_vsync_cnt.adxt_vsync_cnt = 0;
+#else
+        lbl_80178CB8 = 0;
+#endif
 
         fn_80046718();
     }

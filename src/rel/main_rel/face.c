@@ -79,24 +79,26 @@ typedef union {
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 uptr fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8;
 u32 lbl_1_bss_7ACDC;
 u32 lbl_1_bss_7ACE0;
-#ifdef __MWERKS__
 u8 fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4;
 u8 fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5;
-#else
-FZGX_OWNER(lbl_1_bss_7ACE0);
-#define fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 (*(u8 *)(lbl_1_bss_7ACE0__fzgx_owner + 0x4))
-FZGX_OWNER(lbl_1_bss_7ACE5);
-#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5 (*(u8 *)(lbl_1_bss_7ACE5__fzgx_owner + 0x0))
-#endif
 u16 fn_1_D1780__fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6;
-#ifdef __MWERKS__
 u32 fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8;
 #else
-FZGX_OWNER(lbl_1_bss_7ACE8);
-#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8 (*(u32 *)(lbl_1_bss_7ACE8__fzgx_owner + 0x0))
+/* Outside MWCC lbl_1_bss_7ACD8 is one FaceMgrGlobal (see its data unit); the retail objects
+   7ACDC..7ACE8 are its members. */
+#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8 (*(uptr *)&lbl_1_bss_7ACD8.entries)
+#define lbl_1_bss_7ACDC (*(uptr *)&lbl_1_bss_7ACD8.list4)
+#define lbl_1_bss_7ACE0 (*(uptr *)&lbl_1_bss_7ACD8.list8)
+#define fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 lbl_1_bss_7ACD8.countC
+#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE5 lbl_1_bss_7ACD8.countD
+#define lbl_1_bss_7ACE5 lbl_1_bss_7ACD8.countD
+#define fn_1_D1780__fzgx_pool_lbl_1_bss_7ACD8_gap_7ACE6 (*(u16 *)lbl_1_bss_7ACD8.padE)
+#define fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8 (*(u32 *)&lbl_1_bss_7ACD8.unk10)
+#define lbl_1_bss_7ACE8 (*(u32 *)&lbl_1_bss_7ACD8.unk10)
 #endif
 
 #pragma section code_type ".fzgxpool"

@@ -169,67 +169,7 @@ typedef struct ADX_AMP ADX_AMP;
 
 typedef struct LSCObject LSCObject;
 
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
+#include "adx/adxt.h"
 
 typedef struct {
     u16 unk_0;
@@ -675,7 +615,7 @@ extern void fn_17_3410(void);
 extern void fn_17_4E50(void);
 extern void fn_17_5C24(void);
 extern const f32 lbl_17_rodata_3C;
-extern f32 lbl_17_rodata_24[5];
+extern const f32 lbl_17_rodata_24;
 extern void fn_17_58E0(void);
 extern void fn_17_456C(void);
 extern void fn_17_5FA8(void);
@@ -2524,7 +2464,7 @@ extern s32 fn_1_4E724(fn_17_613C_InterviewTextParams *);
 extern int strcmp(const char *s1, const char *s2);
 extern void *fn_80077A20(InterviewModel *, void **);
 extern u8 lbl_17_bss_2;
-extern u8 lbl_17_bss_3[9];
+extern u8 lbl_17_bss_3;
 extern f32 lbl_17_bss_160[4];
 extern void fn_17_7728();
 extern void fn_17_7A74(fn_17_7A74_State *state);
@@ -5220,7 +5160,7 @@ void fn_17_3090(void) {
             fn_1_154F98(2);
         } else {
             fn_1_154F74(0x19, 0x17e);
-            fn_1_154F88(lbl_17_rodata_24[0]);
+            fn_1_154F88(lbl_17_rodata_24);
             fn_1_154F98(1);
             fn_1_49410();
             fn_1_495B0(-2147483647 - 1);
@@ -131098,7 +131038,7 @@ void fn_17_6B2C(void) {
         fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x4438)), lbl_17_rodata_1C);
         break;
     }
-    lbl_17_bss_3[0] = 1;
+    lbl_17_bss_3 = 1;
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_17_6B2C */

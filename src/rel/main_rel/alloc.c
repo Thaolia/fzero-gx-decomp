@@ -41,14 +41,14 @@ extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 typedef struct {
     u32 unk_00;
     u32 unk_04;
-    u32 unk_08;
+    uptr unk_08;
 } Fn1_4928Entry;
 
-extern Fn1_4928Entry lbl_1_bss_DCC[32];
+extern Fn1_4928Entry lbl_1_bss_DCC[33];
 
 void fn_1_4928(void) {
     u32 value;
-    u32 count;
+    uptr count;
     s32 remaining;
     Fn1_4928Entry *entry;
 

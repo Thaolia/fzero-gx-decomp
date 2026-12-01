@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern u8 lbl_1_bss_58[44];
-extern u8 lbl_1_bss_84[24];
+extern void *lbl_1_bss_84[6];
 extern u8 lbl_1_bss_9C[12];
 
 
@@ -10,8 +10,8 @@ extern u8 lbl_1_bss_9C[12];
 __declspec(section ".data") u8 lbl_1_bss_9C[12] __attribute__((aligned(4)));
 
 
-/* Storage extent is known; the header type does not reproduce the retail layout. */
-__declspec(section ".data") u8 lbl_1_bss_84[24] __attribute__((aligned(4)));
+/* Six pointer-sized slots: story_mode_b.c stores pointers and indices in them. */
+__declspec(section ".data") void *lbl_1_bss_84[6] __attribute__((aligned(4)));
 
 
 /* Storage extent is known; element/field types are not recovered. */

@@ -8,67 +8,10 @@ typedef struct AXRNAHandle AXRNAHandle;
 typedef struct LSCObject LSCObject;
 typedef struct ADX_AMP ADX_AMP;
 
-typedef struct ADXTHandle {
-    s8 used;
-    s8 status;
-    s8 stream_type;
-    s8 maximum_channels;
-    AdxSjdHandle *decoder;
-    ADXStream *stream;
-    AXRNAHandle *rna;
-    SJ *stream_sj;
-    SJ *input_sj;
-    SJ *output_sj[2];
-    u8 *input_buffer;
-    s32 input_buffer_size;
-    s32 input_extra_size;
-    u8 *output_buffer;
-    s32 output_buffer_size;
-    s32 output_buffer_distance;
-    s32 server_frequency;
-    s16 stream_buffer_sectors;
-    s16 minimum_buffer_sectors;
-    s16 output_volume;
-    s16 output_pan[2];
-    s16 field_46;
-    s32 maximum_decode_samples;
-    s32 loop_count;
-    s32 link_data_length;
-    s32 field_54;
-    s32 field_58;
-    s32 field_5C;
-    s16 error_code;
-    u8 reserved_62[2];
-    s32 field_64;
-    s16 field_68;
-    s16 field_6A;
-    s8 stream_loop_enabled;
-    s8 auto_receiver;
-    u8 reserved_6E[2];
-    s8 suppress_playback;
-    s8 decoder_ready;
-    s8 paused;
-    u8 reserved_73;
-    ADX_AMP *amplifier;
-    SJ *amplifier_input[2];
-    SJ *amplifier_output[2];
-    s32 time_offset;
-    s32 eos_sector;
-    s32 loop_sample_count;
-    LSCObject *linked_stream_controller;
-    s8 link_enabled;
-    u8 reserved_99[3];
-    u32 playback_time;
-    s32 playback_start_vsync;
-    s32 linked_decoded_samples;
-    s8 pending_stream_start;
-    u8 reserved_A9[3];
-    u8 *work_end;
-    const char *pending_filename;
-    void *pending_directory;
-    s32 pending_file_offset;
-    s32 pending_file_sectors;
-} ADXTHandle;
+#include "adx/adxt.h"
+#include "layout_check.h"
+
+CHECK_SIZE(ADXTHandle, 0xC0);
 
 enum {
     ADXT_MAX_HANDLES = 16,
@@ -727,7 +670,7 @@ void fn_8004C794(ADXTHandle *handle, SJ *input) {
     cursor = handle;
     for (channel = 0; channel < handle->maximum_channels; channel++) {
         cursor->output_sj[0]->interface->reset(cursor->output_sj[0]);
-        cursor = (ADXTHandle *)((u8 *)cursor + 4);
+        cursor = (ADXTHandle *)((u8 *)cursor + sizeof(SJ *));
     }
     fn_80042198(handle->decoder, input);
     handle->input_sj = input;
@@ -770,7 +713,7 @@ void fn_8004C980(ADXTHandle *arg0, const char *arg1, void *arg2, s32 arg3, s32 a
     v2 = 0;
     while (v2 < arg0->maximum_channels) {
         v1->output_sj[0]->interface->reset(v1->output_sj[0]);
-        v1 = (ADXTHandle *)((u8 *)v1 + 4);
+        v1 = (ADXTHandle *)((u8 *)v1 + sizeof(SJ *));
         v2++;
     }
     fn_80042198(arg0->decoder, v0);
@@ -850,7 +793,7 @@ void fn_8004CAC8(ADXTHandle *arg0) {
                 v7->amplifier_output[0] = 0;
                 sj->interface->destroy(sj);
             }
-            v7 = (ADXTHandle *)((u8 *)v7 + 4);
+            v7 = (ADXTHandle *)((u8 *)v7 + sizeof(SJ *));
             v6++;
         }
         if (arg0->amplifier != 0) {
@@ -858,7 +801,7 @@ void fn_8004CAC8(ADXTHandle *arg0) {
             arg0->amplifier = 0;
             fn_800466D4(amp);
         }
-        memset(arg0, 0, 192);
+        memset(arg0, 0, sizeof(ADXTHandle));
         arg0->used = 0;
         fn_80046718();
     }
@@ -880,7 +823,7 @@ ADXTHandle *fn_8004CD70(s32 arg0, void *arg1, s32 arg2) {
     }
     if (v5 == 16) return 0;
     v2 = &lbl_80178CBC[v5];
-    memset(v2, 0, 192);
+    memset(v2, 0, sizeof(ADXTHandle));
     v2->maximum_channels = channels;
     v2->input_buffer = v0 + ((channels * 12384) << 1);
     v2->input_buffer_size = ((v1 - ((channels * 12384) << 1) - 292) / 2048) << 11;

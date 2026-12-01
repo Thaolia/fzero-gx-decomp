@@ -46,7 +46,11 @@ extern void fn_1_A8E78(const char *);
 
 s16 fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 = -1;
 
+#ifdef __MWERKS__
 u8 *fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0;
+#else
+#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0 (*(u8 **)&lbl_1_bss_86EC0)
+#endif
 #ifdef __MWERKS__
 u8 fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4;
 #else
@@ -176,7 +180,7 @@ typedef struct Vec3 {
 
 /* end game/vec3.h */
 
-extern f32 lbl_1_bss_7AC88[2];
+extern f32 lbl_1_bss_7AC88;
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_86EC4__fzgx_offset_3[5];
 #else
@@ -229,7 +233,7 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
  f32 pos,sign,width,half;
  f32 (*m)[4]=(void*)LC_BASE;
  u32 t0;
- t0=fn_1_214C4(&loc_8,0,arg1*lbl_1_bss_7AC88[0]);
+ t0=fn_1_214C4(&loc_8,0,arg1*lbl_1_bss_7AC88);
  fn_1_17920(t0,loc_8,0);
  v1=*(s32*)(arg0+28);
  if(v1==1) v2=0;

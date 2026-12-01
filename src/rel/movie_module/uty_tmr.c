@@ -1,8 +1,12 @@
 #include "types.h"
 #include "ppc_ops.h"
 #include "dolphin/hw_regs.h"
-extern s64 lbl_12_bss_1B778;
 extern s32 lbl_12_bss_1B770[4];
+#ifdef __MWERKS__
+extern s64 lbl_12_bss_1B778;
+#else
+#define lbl_12_bss_1B778 (*(s64 *)&lbl_12_bss_1B770[2])
+#endif
 
 /* fzgx:begin fn_12_335A4 */
 /* --- rel/movie_module/fn_12_335A4.c --- */

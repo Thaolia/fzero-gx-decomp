@@ -2,11 +2,10 @@
 #include "types.h"
 
 extern u8 lbl_3_bss_A2438[28];
-extern u8 lbl_3_bss_A2454[4];
+extern uptr lbl_3_bss_A2454;
 
 
-/* Storage extent is known; the header type does not reproduce the retail layout. */
-__declspec(section ".data") u8 lbl_3_bss_A2454[4] __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_3_bss_A2454 __attribute__((aligned(4)));
 
 
 /* Storage extent is known; the header type does not reproduce the retail layout. */

@@ -145,7 +145,9 @@ extern u8 lbl_10_bss_51B7C[0x1380];
 // lbl_10_bss_52EFC: .bss size 0x2700, 4 refs from sel.c
 extern u8 lbl_10_bss_52EFC[0x2700];
 
-// lbl_10_bss_5197C: .bss size 0x200, 4 refs from sel.c
+// lbl_10_bss_5197C: .bss size 0x190, 0 refs from sel.c
+#ifndef FZGX_TYPEDEF_Obj_10_bss_5197C
+#define FZGX_TYPEDEF_Obj_10_bss_5197C
 typedef struct {
     u8 pad_0[0x30];
     u16 unk_30;  // 2 loads, 0 stores
@@ -155,9 +157,9 @@ typedef struct {
     f32 unk_44;  // 0 loads, 4 stores
     u8 pad_48[0x18];
     u32 unk_60;  // 2 loads, 0 stores
-    u8 pad_64[0x19C];
 } Obj_10_bss_5197C;
-extern Obj_10_bss_5197C lbl_10_bss_5197C;
+#endif
+extern Obj_10_bss_5197C lbl_10_bss_5197C[4];
 
 // lbl_10_data_454: .data size 0x2, 3 refs from sel.c
 extern s16 lbl_10_data_454;
@@ -180,8 +182,8 @@ typedef struct {
 } Obj_10_bss_517EC;
 extern Obj_10_bss_517EC lbl_10_bss_517EC;
 
-// lbl_10_data_2B4: .data size 0x1A0, 3 refs from sel.c
-extern u8 lbl_10_data_2B4[0x1A0];
+// lbl_10_data_2B4: .data size 0x1A0, 2 refs from sel.c
+extern s8 lbl_10_data_2B4[0x70];
 
 // lbl_10_bss_55670: .bss size 0x10, 3 refs from sel.c
 typedef struct {
@@ -196,12 +198,8 @@ extern u32 lbl_10_bss_49384;
 // lbl_10_data_1038: .data size 0x4, 2 refs from sel.c (own data block)
 extern u32 lbl_10_data_1038;
 
-// lbl_10_bss_51752: .bss size 0x36, 2 refs from sel.c
-typedef struct {
-    u16 unk_0;  // 2 loads, 0 stores
-    u8 pad_2[0x34];
-} Obj_10_bss_51752;
-extern Obj_10_bss_51752 lbl_10_bss_51752;
+// lbl_10_bss_51752: .bss size 0x2, 0 refs from sel.c
+extern u16 lbl_10_bss_51752;
 
 // lbl_10_bss_51750: .bss size 0x1, 2 refs from sel.c
 extern u8 lbl_10_bss_51750;

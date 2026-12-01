@@ -116,8 +116,8 @@ extern void fn_1_51564(s16 first, s16 second, s16 third, s16 fourth, s16 fifth, 
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern f32 lbl_8006D21C(s32);
 extern f32 lbl_8006D188(s32);
-extern f32 lbl_1_rodata_DD6C[11];
-extern f32 lbl_1_rodata_DE50[39];
+extern f32 lbl_1_rodata_DD6C;
+extern f32 lbl_1_rodata_DE50;
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern void fn_1_495FC(void);
 extern void fn_1_495C8(u8 value);
@@ -1407,7 +1407,7 @@ void fn_1_15DFD4(int index, int flags) {
         (&lbl_1_bss_8FDA8.unk_B)[index * 0x34] = 1;
     }
 
-    fn_1_496FC(lbl_1_rodata_DD6C[0], lbl_1_rodata_DE50[0]);
+    fn_1_496FC(lbl_1_rodata_DD6C, lbl_1_rodata_DE50);
     fn_1_49410();
     fn_1_49728(1);
     fn_1_495FC();

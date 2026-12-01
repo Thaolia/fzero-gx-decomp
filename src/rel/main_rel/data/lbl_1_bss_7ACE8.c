@@ -11,4 +11,7 @@ __declspec(section ".data") u32 lbl_1_bss_7ACEC __attribute__((aligned(4)));
 
 
 
+/* Outside MWCC this is lbl_1_bss_7ACD8.unk10 (see its data unit). */
+#ifdef __MWERKS__
 __declspec(section ".data") u32 lbl_1_bss_7ACE8 __attribute__((aligned(8)));
+#endif

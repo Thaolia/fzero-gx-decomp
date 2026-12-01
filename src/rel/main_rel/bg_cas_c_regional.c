@@ -61,7 +61,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -118,7 +118,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -201,7 +201,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -284,7 +284,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -340,7 +340,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -395,7 +395,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -441,7 +441,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
@@ -494,9 +494,9 @@ void fn_1_FD1D4(fn_1_FD1D4_Fn1FD27CArg0 *arg0, fn_1_FD1D4_Fn1FD27CArg1 *arg1) {
         result = fn_1_563B8(fn_1_FCF50);
         mode = *(s16 *)persistent->value;
         if (mode == 0) {
-            fn_1_7EB8C(value, lbl_1_rodata_761C[0]);
+            fn_1_7EB8C(value, lbl_1_rodata_761C);
         } else {
-            fn_1_7F230(value, mode, lbl_1_rodata_761C[0]);
+            fn_1_7F230(value, mode, lbl_1_rodata_761C);
         }
         lbl_8006DBAC(local);
         fn_1_563B8(result);
@@ -512,7 +512,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -577,9 +577,9 @@ void fn_1_FD27C(fn_1_FD27C_Fn1FD27CArg0 *arg0, fn_1_FD27C_Fn1FD27CArg1 *arg1) {
         result = fn_1_563B8(fn_1_FCF50);
         mode = *(s16 *)persistent->value;
         if (mode == 0) {
-            fn_1_7EB8C(value, lbl_1_rodata_761C[0]);
+            fn_1_7EB8C(value, lbl_1_rodata_761C);
         } else {
-            fn_1_7F20C(value, mode, lbl_1_rodata_761C[0]);
+            fn_1_7F20C(value, mode, lbl_1_rodata_761C);
         }
         lbl_8006DBAC(local);
         fn_1_563B8(result);
@@ -595,7 +595,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -673,7 +673,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -970,7 +970,7 @@ extern void *fn_1_14DDF4(void *);
 extern void lbl_8006E0A4(void *);
 extern int fn_1_FCF50(void);
 extern void fn_1_FCA10(void);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_FD3A8();
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(CasEmitter *em);
@@ -1173,7 +1173,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -1263,7 +1263,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -1315,7 +1315,7 @@ struct Sig_fn_1_87238_fn_1_87238_Car { char pad[0x328]; s8 field_0x328; char pad
 struct fn_1_FDC00_Arg1 { u8 pad_0[0x40F0]; s16 *unk_40F0; };
 struct fn_1_FDC00_lbl_1_rodata_7650 { u32 unk_0; u32 unk_4; u32 unk_8; };
 extern u32 lbl_1_rodata_7650[3];
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_14DE80(void *, void *, void *, s8, f32);
 extern void fn_1_14E054(Sig_fn_1_14E09C_Fn14E09CObj *, void *, s8, f32);
 extern void fn_1_14E198(void *, void *, s8, f32);
@@ -1339,19 +1339,19 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
             v0 = *(u8 **)(v0 + 928);
             switch (v4) {
             case 0:
-                fn_1_14DE80(v0, &loc_C, &loc_8, v3, lbl_1_rodata_761C[0]);
+                fn_1_14DE80(v0, &loc_C, &loc_8, v3, lbl_1_rodata_761C);
                 break;
             case 1:
-                fn_1_14E054((Sig_fn_1_14E09C_Fn14E09CObj *)v0, &loc_10, v3, lbl_1_rodata_761C[0]);
+                fn_1_14E054((Sig_fn_1_14E09C_Fn14E09CObj *)v0, &loc_10, v3, lbl_1_rodata_761C);
                 break;
             case 2:
-                fn_1_14E198(v0, &loc_10, v3, lbl_1_rodata_761C[0]);
+                fn_1_14E198(v0, &loc_10, v3, lbl_1_rodata_761C);
                 break;
             }
         } else {
             v4 = *arg1->unk_40F0;
             if (v4 == 0) {
-                fn_1_87238((struct Sig_fn_1_87238_fn_1_87238_Car *)v0, v3, lbl_1_rodata_761C[0]);
+                fn_1_87238((struct Sig_fn_1_87238_fn_1_87238_Car *)v0, v3, lbl_1_rodata_761C);
             } else if (*(s8 *)(v0 + 808) == 4) {
                 v0 += v3 * 12;
                 v0 = *(u8 **)(v0 + 820);
@@ -1381,7 +1381,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
@@ -1424,7 +1424,7 @@ extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
 extern f32 lbl_1_rodata_7614[2];
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
 extern void fn_1_566EC(s32, s32);
@@ -1469,7 +1469,7 @@ void fn_1_FDEC8(fn_1_FDEC8_Racer **arg0, fn_1_FDEC8_Scene *scene) {
         if (racer->unk_32C == NULL) {
             value = lbl_1_rodata_7614[0];
         } else {
-            value = lbl_1_rodata_761C[0];
+            value = lbl_1_rodata_761C;
         }
         saved = fn_1_563B8(fn_1_FCF50);
         mode = index;
@@ -1655,7 +1655,7 @@ extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
 extern void *fn_1_563B8(void *);
-extern f32 lbl_1_rodata_761C[13];
+extern f32 lbl_1_rodata_761C;
 extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);

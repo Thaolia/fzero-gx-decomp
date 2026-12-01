@@ -11,7 +11,21 @@
  "lbl_10_bss_49388": {
   "type": "uptr"
  },
+ "lbl_10_bss_51752": {
+  "type": "u16"
+ },
+ "lbl_10_bss_5197C": {
+  "array": {
+   "dims": [
+    4
+   ],
+   "size": 100
+  }
+ },
  "lbl_10_bss_5565C": {
   "type": "uptr"
+ },
+ "lbl_10_data_2B4": {
+  "type": "s8[0x70]"
  }
 }

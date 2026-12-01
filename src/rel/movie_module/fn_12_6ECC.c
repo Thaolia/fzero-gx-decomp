@@ -56,29 +56,14 @@ s32 fn_12_6ECC(s32 count, void *memory) {
 
 /* --- rel/movie_module/fn_12_6FEC.c --- */
 /* --- rel/movie_module/fn_12_6FEC.c --- */
-struct fn_12_6FEC_lbl_12_bss_68F8 {
-    u32 unk_0;
-};
-struct fn_12_6FEC_lbl_12_bss_68FC {
-    u32 unk_0;
-};
-struct fn_12_6FEC_lbl_12_bss_6900 {
-    u32 unk_0;
-};
-struct fn_12_6FEC_lbl_12_bss_6904 {
-    u32 unk_0;
-};
-struct fn_12_6FEC_lbl_12_bss_6908 {
-    u32 unk_0;
-};
 
-extern struct fn_12_6FEC_lbl_12_bss_68F8 lbl_12_bss_68F8;
-extern struct fn_12_6FEC_lbl_12_bss_68FC lbl_12_bss_68FC;
-extern struct fn_12_6FEC_lbl_12_bss_6900 lbl_12_bss_6900;
-extern struct fn_12_6FEC_lbl_12_bss_6904 lbl_12_bss_6904;
-extern struct fn_12_6FEC_lbl_12_bss_6908 lbl_12_bss_6908;
+extern u32 *lbl_12_bss_68F8;
+extern u32 *lbl_12_bss_68FC;
+extern u32 *lbl_12_bss_6900;
+extern u32 *lbl_12_bss_6904;
+extern u32 *lbl_12_bss_6908;
 extern u8 lbl_12_bss_4DC0[64];
-extern u32 lbl_12_bss_68F4;
+extern u32 *lbl_12_bss_68F4;
 extern u8 lbl_12_bss_4E00[64];
 extern void * memcpy(void *, const void *, u32);
 extern void DCT_FsriInitScanTbl(const signed char *, signed char *);
@@ -127,17 +112,17 @@ void fn_12_6FEC(u8 *arg0) {
         fn_12_33364((u32 *)arg0, (u32 *)fzgx_pool_bit_masks, 8);
     }
     memcpy(arg0 + 0x160, fzgx_pool_defaults, 32);
-    *(u32 *)(arg0 + 0x180) = lbl_12_bss_68F4 - 16;
+    *(u32 *)(arg0 + 0x180) = (u32)(uptr)lbl_12_bss_68F4 - 16;
     *(u32 *)(arg0 + 0x184) = 21;
-    *(u32 *)(arg0 + 0x188) = lbl_12_bss_68F8.unk_0 - 32;
+    *(u32 *)(arg0 + 0x188) = (u32)(uptr)lbl_12_bss_68F8 - 32;
     *(u32 *)(arg0 + 0x18c) = 19;
-    *(u32 *)(arg0 + 0x190) = lbl_12_bss_68FC.unk_0 - 32;
+    *(u32 *)(arg0 + 0x190) = (u32)(uptr)lbl_12_bss_68FC - 32;
     *(u32 *)(arg0 + 0x194) = 18;
-    *(u32 *)(arg0 + 0x198) = lbl_12_bss_6900.unk_0 - 32;
+    *(u32 *)(arg0 + 0x198) = (u32)(uptr)lbl_12_bss_6900 - 32;
     *(u32 *)(arg0 + 0x19c) = 17;
-    *(u32 *)(arg0 + 0x1a0) = lbl_12_bss_6904.unk_0 - 32;
+    *(u32 *)(arg0 + 0x1a0) = (u32)(uptr)lbl_12_bss_6904 - 32;
     *(u32 *)(arg0 + 0x1a4) = 16;
-    *(u32 *)(arg0 + 0x1a8) = lbl_12_bss_6908.unk_0 - 32;
+    *(u32 *)(arg0 + 0x1a8) = (u32)(uptr)lbl_12_bss_6908 - 32;
     *(u32 *)(arg0 + 0x1ac) = 15;
 }
 

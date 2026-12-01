@@ -425,13 +425,13 @@ void fn_8005CBF4(u32 arg0) {
     v3 = 0;
     while (v3 < 64) {
         if (arg0 + 0x60000000 == 256) {
-            v7 = (u32)v3 * 280;
+            v7 = (u32)v3 * sizeof(SndVoice);
             v8 = (uptr)lbl_801A6C80 + v7;
-            if ((*(u8 *)(v8 + 5136) & 0x80) == 0 && *(u8 *)(v8 + 5128) != 255) {
-                fn_80023168(*(void **)(v8 + 5172), 0);
+            if ((*(u8 *)(v8 + SND_OFS(voice[0].prio)) & 0x80) == 0 && *(u8 *)(v8 + SND_OFS(voice[0].state)) != 255) {
+                fn_80023168(*(void **)(v8 + SND_OFS(voice[0].obj)), 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
-                v9 = v7 + 5172;
+                v9 = v7 + SND_OFS(voice[0].obj);
                 lbl_801A6C80->voice[v3].obj = 0;
                 if (lbl_801A6C80->voice[v3].state == 3) {
                     fn_80060BDC(v3);
@@ -441,25 +441,25 @@ void fn_8005CBF4(u32 arg0) {
                 v4 = 255;
                 lbl_801A6C80->voice[v3].state = v4;
                 v5 = 0;
-                v10 = v7 + 5129;
+                v10 = v7 + SND_OFS(voice[0].active);
                 lbl_801A6C80->voice[v3].time = v5;
                 lbl_801A6C80->voice[v3].active = v5;
                 v11 = (uptr)lbl_801A6C80 + v7;
-                if (*(u8 *)(v11 + 5137) == (u32)v3) {
-                    *(u8 *)((u8 *)v11 + 5137) = v4;
-                } else if (*(u8 *)(v11 + 5138) == (u32)v3) {
-                    *(u8 *)((u8 *)v11 + 5138) = v4;
+                if (*(u8 *)(v11 + SND_OFS(voice[0].link0)) == (u32)v3) {
+                    *(u8 *)((u8 *)v11 + SND_OFS(voice[0].link0)) = v4;
+                } else if (*(u8 *)(v11 + SND_OFS(voice[0].link1)) == (u32)v3) {
+                    *(u8 *)((u8 *)v11 + SND_OFS(voice[0].link1)) = v4;
                 }
             }
         }
         else if (arg0 + 0x60000000 == 512) {
-            v14 = (u32)v3 * 280;
+            v14 = (u32)v3 * sizeof(SndVoice);
             v15 = (uptr)lbl_801A6C80 + v14;
-            if (*(u8 *)(v15 + 5128) == 1 && *(u8 *)(v15 + 5128) != 255) {
-                fn_80023168(*(void **)(v15 + 5172), 0);
+            if (*(u8 *)(v15 + SND_OFS(voice[0].state)) == 1 && *(u8 *)(v15 + SND_OFS(voice[0].state)) != 255) {
+                fn_80023168(*(void **)(v15 + SND_OFS(voice[0].obj)), 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
-                v16 = v14 + 5172;
+                v16 = v14 + SND_OFS(voice[0].obj);
                 lbl_801A6C80->voice[v3].obj = 0;
                 if (lbl_801A6C80->voice[v3].state == 3) {
                     fn_80060BDC(v3);
@@ -469,26 +469,26 @@ void fn_8005CBF4(u32 arg0) {
                 v4 = 255;
                 lbl_801A6C80->voice[v3].state = v4;
                 v5 = 0;
-                v17 = v14 + 5129;
+                v17 = v14 + SND_OFS(voice[0].active);
                 lbl_801A6C80->voice[v3].time = v5;
                 lbl_801A6C80->voice[v3].active = v5;
                 v18 = (uptr)lbl_801A6C80 + v14;
-                if (*(u8 *)(v18 + 5137) == (u32)v3) {
-                    *(u8 *)((u8 *)v18 + 5137) = v4;
-                } else if (*(u8 *)(v18 + 5138) == (u32)v3) {
-                    *(u8 *)((u8 *)v18 + 5138) = v4;
+                if (*(u8 *)(v18 + SND_OFS(voice[0].link0)) == (u32)v3) {
+                    *(u8 *)((u8 *)v18 + SND_OFS(voice[0].link0)) = v4;
+                } else if (*(u8 *)(v18 + SND_OFS(voice[0].link1)) == (u32)v3) {
+                    *(u8 *)((u8 *)v18 + SND_OFS(voice[0].link1)) = v4;
                 }
             }
         }
         else if (arg0 + 0x60000000 == 768) {
-            v21 = (u32)v3 * 280;
+            v21 = (u32)v3 * sizeof(SndVoice);
             v22 = (uptr)lbl_801A6C80 + v21;
             v19 = lbl_801A6C80->voice[v3].state;
             if (v19 == 2 && (lbl_801A6C80->voice[v3].prio & 0x80) == 0 && v19 != 255) {
                 fn_80023168(lbl_801A6C80->voice[v3].obj, 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
-                v23 = v21 + 5172;
+                v23 = v21 + SND_OFS(voice[0].obj);
                 lbl_801A6C80->voice[v3].obj = 0;
                 if (lbl_801A6C80->voice[v3].state == 3) {
                     fn_80060BDC(v3);
@@ -498,25 +498,25 @@ void fn_8005CBF4(u32 arg0) {
                 v4 = 255;
                 lbl_801A6C80->voice[v3].state = v4;
                 v5 = 0;
-                v24 = v21 + 5129;
+                v24 = v21 + SND_OFS(voice[0].active);
                 lbl_801A6C80->voice[v3].time = v5;
                 lbl_801A6C80->voice[v3].active = v5;
                 v25 = (uptr)lbl_801A6C80 + v21;
-                if (*(u8 *)(v25 + 5137) == (u32)v3) {
-                    *(u8 *)((u8 *)v25 + 5137) = v4;
-                } else if (*(u8 *)(v25 + 5138) == (u32)v3) {
-                    *(u8 *)((u8 *)v25 + 5138) = v4;
+                if (*(u8 *)(v25 + SND_OFS(voice[0].link0)) == (u32)v3) {
+                    *(u8 *)((u8 *)v25 + SND_OFS(voice[0].link0)) = v4;
+                } else if (*(u8 *)(v25 + SND_OFS(voice[0].link1)) == (u32)v3) {
+                    *(u8 *)((u8 *)v25 + SND_OFS(voice[0].link1)) = v4;
                 }
             }
         }
         else if (arg0 + 0x60000000 == 4352) {
-            v28 = (u32)v3 * 280;
+            v28 = (u32)v3 * sizeof(SndVoice);
             v29 = (uptr)lbl_801A6C80 + v28;
-            if ((*(u32 *)(v29 + 5152) & 0xF) == v2 && (*(u8 *)(v29 + 5136) & 0x80) == 0 && *(u8 *)(v29 + 5128) != 255) {
-                fn_80023168(*(void **)(v29 + 5172), 0);
+            if ((*(u32 *)(v29 + SND_OFS(voice[0].time)) & 0xF) == v2 && (*(u8 *)(v29 + SND_OFS(voice[0].prio)) & 0x80) == 0 && *(u8 *)(v29 + SND_OFS(voice[0].state)) != 255) {
+                fn_80023168(*(void **)(v29 + SND_OFS(voice[0].obj)), 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
-                v30 = v28 + 5172;
+                v30 = v28 + SND_OFS(voice[0].obj);
                 lbl_801A6C80->voice[v3].obj = 0;
                 if (lbl_801A6C80->voice[v3].state == 3) {
                     fn_80060BDC(v3);
@@ -526,26 +526,26 @@ void fn_8005CBF4(u32 arg0) {
                 v4 = 255;
                 lbl_801A6C80->voice[v3].state = v4;
                 v5 = 0;
-                v31 = v28 + 5129;
+                v31 = v28 + SND_OFS(voice[0].active);
                 lbl_801A6C80->voice[v3].time = v5;
                 lbl_801A6C80->voice[v3].active = v5;
                 v32 = (uptr)lbl_801A6C80 + v28;
-                if (*(u8 *)(v32 + 5137) == (u32)v3) {
-                    *(u8 *)((u8 *)v32 + 5137) = v4;
-                } else if (*(u8 *)(v32 + 5138) == (u32)v3) {
-                    *(u8 *)((u8 *)v32 + 5138) = v4;
+                if (*(u8 *)(v32 + SND_OFS(voice[0].link0)) == (u32)v3) {
+                    *(u8 *)((u8 *)v32 + SND_OFS(voice[0].link0)) = v4;
+                } else if (*(u8 *)(v32 + SND_OFS(voice[0].link1)) == (u32)v3) {
+                    *(u8 *)((u8 *)v32 + SND_OFS(voice[0].link1)) = v4;
                 }
             }
         }
         else if (arg0 + 0x60000000 == 4608) {
-            v35 = (u32)v3 * 280;
+            v35 = (u32)v3 * sizeof(SndVoice);
             v36 = (uptr)lbl_801A6C80 + v35;
             v33 = lbl_801A6C80->voice[v3].state;
             if (v33 == 1 && (lbl_801A6C80->voice[v3].time & 0xF) == v2 && v33 != 255) {
                 fn_80023168(lbl_801A6C80->voice[v3].obj, 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
-                v37 = v35 + 5172;
+                v37 = v35 + SND_OFS(voice[0].obj);
                 lbl_801A6C80->voice[v3].obj = 0;
                 if (lbl_801A6C80->voice[v3].state == 3) {
                     fn_80060BDC(v3);
@@ -555,26 +555,26 @@ void fn_8005CBF4(u32 arg0) {
                 v4 = 255;
                 lbl_801A6C80->voice[v3].state = v4;
                 v5 = 0;
-                v38 = v35 + 5129;
+                v38 = v35 + SND_OFS(voice[0].active);
                 lbl_801A6C80->voice[v3].time = v5;
                 lbl_801A6C80->voice[v3].active = v5;
                 v39 = (uptr)lbl_801A6C80 + v35;
-                if (*(u8 *)(v39 + 5137) == (u32)v3) {
-                    *(u8 *)((u8 *)v39 + 5137) = v4;
-                } else if (*(u8 *)(v39 + 5138) == (u32)v3) {
-                    *(u8 *)((u8 *)v39 + 5138) = v4;
+                if (*(u8 *)(v39 + SND_OFS(voice[0].link0)) == (u32)v3) {
+                    *(u8 *)((u8 *)v39 + SND_OFS(voice[0].link0)) = v4;
+                } else if (*(u8 *)(v39 + SND_OFS(voice[0].link1)) == (u32)v3) {
+                    *(u8 *)((u8 *)v39 + SND_OFS(voice[0].link1)) = v4;
                 }
             }
         }
         else if (arg0 + 0x60000000 == 4864) {
-            v42 = (u32)v3 * 280;
+            v42 = (u32)v3 * sizeof(SndVoice);
             v43 = (uptr)lbl_801A6C80 + v42;
             v40 = lbl_801A6C80->voice[v3].state;
             if (v40 == 2 && (lbl_801A6C80->voice[v3].time & 0xF) == v2 && (lbl_801A6C80->voice[v3].prio & 0x80) == 0 && v40 != 255) {
                 fn_80023168(lbl_801A6C80->voice[v3].obj, 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
-                v44 = v42 + 5172;
+                v44 = v42 + SND_OFS(voice[0].obj);
                 lbl_801A6C80->voice[v3].obj = 0;
                 if (lbl_801A6C80->voice[v3].state == 3) {
                     fn_80060BDC(v3);
@@ -584,14 +584,14 @@ void fn_8005CBF4(u32 arg0) {
                 v4 = 255;
                 lbl_801A6C80->voice[v3].state = v4;
                 v5 = 0;
-                v45 = v42 + 5129;
+                v45 = v42 + SND_OFS(voice[0].active);
                 lbl_801A6C80->voice[v3].time = v5;
                 lbl_801A6C80->voice[v3].active = v5;
                 v46 = (uptr)lbl_801A6C80 + v42;
-                if (*(u8 *)(v46 + 5137) == (u32)v3) {
-                    *(u8 *)((u8 *)v46 + 5137) = v4;
-                } else if (*(u8 *)(v46 + 5138) == (u32)v3) {
-                    *(u8 *)((u8 *)v46 + 5138) = v4;
+                if (*(u8 *)(v46 + SND_OFS(voice[0].link0)) == (u32)v3) {
+                    *(u8 *)((u8 *)v46 + SND_OFS(voice[0].link0)) = v4;
+                } else if (*(u8 *)(v46 + SND_OFS(voice[0].link1)) == (u32)v3) {
+                    *(u8 *)((u8 *)v46 + SND_OFS(voice[0].link1)) = v4;
                 }
             }
         }

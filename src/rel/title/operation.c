@@ -22,7 +22,7 @@ extern void fn_1_49738(void *);
 extern void fn_1_49748(f32);
 extern void fn_1_4D0D4(void *, f32);
 extern void fn_1_5233C(void *arg0, void *arg1);
-extern u8 lbl_1_bss_38460[0x54];
+extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_data_1E5C0[0x34];
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66A0;
@@ -51,7 +51,7 @@ extern void fn_1_14E054(void *parts, void *part, s16 index, f32 alpha);
 extern void lbl_8006DBE4(void);
 extern void fn_1_14E198(void *parts, void *part, s16 index, f32 alpha);
 extern void lbl_8006DC20(void);
-extern f32 lbl_8_rodata_2FC[27];
+extern f32 lbl_8_rodata_2FC[1];
 #include "font_color.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfd.h"
+#include "sofdec/sftst.h"
 
 /* --- rel/movie_module/fn_12_2FE60.c --- */
 typedef struct Sig_fn_12_2FE60_Int64Pair {
@@ -38,7 +39,6 @@ typedef struct Sig_fn_12_2FE60_State {
     s32 minActive;
 } Sig_fn_12_2FE60_State;
 
-extern u8 lbl_12_bss_1B740[];
 extern u32 lbl_12_bss_6988;
 extern const f64 lbl_12_rodata_1020;
 extern const f64 lbl_12_rodata_1018;
@@ -76,7 +76,7 @@ void fn_12_2FE60(Sig_fn_12_2FE60_State *state, Sig_fn_12_2FE60_Int64Pair *arg1, 
     s64 in;
     s64 maximum;
     s32 length;
-    u8 *p_lbl_12_bss_1B740 = (u8 *)&lbl_12_bss_1B740;
+    struct SFTST_DebugOutput *debug = &lbl_12_bss_1B740;
     s64 position;
     s64 magnitude;
     s32 difference;
@@ -191,8 +191,8 @@ void fn_12_2FE60(Sig_fn_12_2FE60_State *state, Sig_fn_12_2FE60_Int64Pair *arg1, 
         state->maxActive = state->maxActive > delta ? state->maxActive : delta;
         state->minActive = state->minActive < delta ? state->minActive : delta;
     }
-    *(void **)(p_lbl_12_bss_1B740 + 0x10) = state;
-    if (*(u32 *)(p_lbl_12_bss_1B740 + 4) != 0) {
+    debug->last = (SFTST_Work *)state;
+    if (debug->buffer != 0) {
         scale = state->external.b;
         denom = fn_80079D74(scale);
         time = state->external.a;
@@ -211,11 +211,10 @@ void fn_12_2FE60(Sig_fn_12_2FE60_State *state, Sig_fn_12_2FE60_Int64Pair *arg1, 
             state->maxInactive, state->minInactive, state->maxActive, state->minActive,
             state->mode, state->active, state->resets, state->jumps, state->resyncs,
             state->positive, state->negative, state->average, state->adjusted, lbl_12_bss_6988);
-        strcpy(*(char **)(p_lbl_12_bss_1B740 + 0xC), buffer);
-        *(char **)(p_lbl_12_bss_1B740 + 0xC) += length;
-        if (*(u32 *)(p_lbl_12_bss_1B740 + 0xC) >=
-            *(u32 *)(p_lbl_12_bss_1B740 + 4) + *(u32 *)p_lbl_12_bss_1B740 - 0x400) {
-            *(u32 *)(p_lbl_12_bss_1B740 + 0xC) = *(u32 *)(p_lbl_12_bss_1B740 + 8);
+        strcpy(debug->cursor, buffer);
+        debug->cursor += length;
+        if (debug->cursor >= debug->buffer + debug->size - 0x400) {
+            debug->cursor = debug->wrap;
         }
     }
 }

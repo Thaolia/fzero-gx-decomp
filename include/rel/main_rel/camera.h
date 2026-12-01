@@ -241,7 +241,9 @@ extern u8 lbl_1_data_406C[0x5B];
 // lbl_1_data_40C8: .data size 0x60, 1 refs from camera.c (own data block)
 extern u8 lbl_1_data_40C8[0x60];
 
-// lbl_1_data_36EC: .data size 0x2CC, 1 refs from camera.c (own data block)
+// lbl_1_data_36EC: .data size 0xD8, 0 refs from camera.c
+#ifndef FZGX_TYPEDEF_Obj_1_data_36EC
+#define FZGX_TYPEDEF_Obj_1_data_36EC
 typedef struct {
     u8 pad_0[0x4];
     f32 unk_4;  // 1 loads, 0 stores
@@ -254,8 +256,9 @@ typedef struct {
     f32 unk_18;  // 1 loads, 0 stores
     f32 unk_1C;  // 1 loads, 0 stores
     s16 unk_20;  // 1 loads, 0 stores
-    u8 pad_22[0x2AA];
+    u8 pad_22[0xB6];
 } Obj_1_data_36EC;
+#endif
 extern Obj_1_data_36EC lbl_1_data_36EC;
 
 // lbl_1_data_4128: .data size 0x1C, 1 refs from camera.c (own data block)

@@ -215,6 +215,10 @@ const char lbl_800900A0__fzgx_offset_838[] = "E1060101 ADXB_DecodeHeaderAdx: ";
 const char lbl_800900A0__fzgx_offset_858[] = "can't play AHX data by this handle";
 
 extern AdxBasicDecoderExt lbl_8017A29C[16];
+#ifndef __MWERKS__
+/* dol/data/lbl_8017A288.c gives the PowerPC build its extent; elsewhere the table is typed here. */
+AdxBasicDecoderExt lbl_8017A29C[16];
+#endif
 
 extern void fn_8004251C(void *);
 extern void fn_800433A4(void *);

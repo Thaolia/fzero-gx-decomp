@@ -34,15 +34,8 @@ typedef struct {
 } Obj_1_bss_3C12;
 extern Obj_1_bss_3C12 lbl_1_bss_3C12;
 
-// lbl_1_bss_25BA0: .bss size 0xA8, 5 refs from game.c
-#ifndef FZGX_TYPEDEF_Obj_1_bss_25BA0
-#define FZGX_TYPEDEF_Obj_1_bss_25BA0
-typedef struct {
-    u32 unk_0;  // 11 loads, 4 stores
-    u8 pad_4[0xA4];
-} Obj_1_bss_25BA0;
-#endif
-extern Obj_1_bss_25BA0 lbl_1_bss_25BA0;
+// lbl_1_bss_25BA0: .bss size 0x4, 5 refs from game.c
+extern s32 lbl_1_bss_25BA0;
 
 // lbl_1_data_5B84: .data size 0x1, 5 refs from game.c
 extern u8 lbl_1_data_5B84;
@@ -203,11 +196,11 @@ extern u16 lbl_1_bss_53F4;
 // lbl_1_bss_962: .bss size 0x2, 2 refs from game.c
 extern s16 lbl_1_bss_962;
 
-// lbl_1_bss_5138: .bss size 0x104, 2 refs from game.c
+// lbl_1_bss_5138: .bss size 0xEC, 4 refs from game.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_5138
 #define FZGX_TYPEDEF_Obj_1_bss_5138
 typedef struct {
-    u16 unk_0;  // 1 loads, 2 stores
+    u16 unk_0;  // 2 loads, 2 stores
     u8 unk_2;  // 4 loads, 3 stores
     u8 unk_3;  // 3 loads, 2 stores
     u8 pad_4[0x4];
@@ -228,7 +221,6 @@ typedef struct {
     u8 unk_E6;  // 0 loads, 1 stores
     u8 pad_E7[0x4];
     u8 unk_EB;  // 2 loads, 2 stores
-    u8 pad_EC[0x18];
 } Obj_1_bss_5138;
 #endif
 extern Obj_1_bss_5138 lbl_1_bss_5138;

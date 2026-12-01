@@ -46,7 +46,7 @@ extern u8 lbl_1_bss_8E550;
 extern u32 lbl_1_bss_8E554;
 extern s32 lbl_1_bss_8E570;
 extern u8 lbl_1_bss_8E594;
-extern u8 lbl_1_bss_26B1E[0x2E];
+extern u8 lbl_1_bss_26B1E;
 #include "psvec.h"
 #include "fpscr_trunc.h"
 #include "font_color.h"
@@ -1493,9 +1493,9 @@ extern u32 fn_80074188(u32,u32,u32,u32);
 extern void fn_800744F8(fn_1_568F8_Color, u32);
 extern u8 *lbl_1_bss_25CD0[];
 extern f32 lbl_1_bss_26304[4];
-extern u8 lbl_1_bss_26B04[20];
+extern u8 lbl_1_bss_26B04[4];
 extern u8 lbl_1_bss_38200;
-extern u16 lbl_1_bss_50EC[10];
+extern u16 lbl_1_bss_50EC[4];
 extern u8 lbl_1_bss_5138[260];
 extern u8 lbl_1_bss_718E0[];
 extern u8 lbl_1_bss_8B5F0;
@@ -1805,7 +1805,7 @@ void fn_1_1420E0(void) {
     v = fn_1_5910();
     flag = lbl_1_bss_3C30.unk_8;
     mask = (1 << v);
-    if (flag < 1 || !(lbl_1_bss_26B1E[0] & mask)) {
+    if (flag < 1 || !(lbl_1_bss_26B1E & mask)) {
         return;
     }
     fn_1_52070(0x140);

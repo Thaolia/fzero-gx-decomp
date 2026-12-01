@@ -2,11 +2,14 @@
 #include "types.h"
 
 extern u8 lbl_80188A88[4];
+
+
+/* Outside MWCC, dol/adx/lsc_crs.c defines this table with its element type; this byte extent is the
+ * PowerPC build's definition only. */
+#ifdef __MWERKS__
 extern u8 lbl_80188A8C[9092];
-
-
-/* Storage extent is known; element/field types are not recovered. */
 __declspec(section ".data") u8 lbl_80188A8C[9092] __attribute__((aligned(4)));
+#endif
 
 
 /* Storage extent is known; element/field types are not recovered. */

@@ -3,11 +3,11 @@
 
 extern u8 lbl_801873D8[4];
 extern u32 lbl_801873DC[4];
-extern u8 lbl_801873EC[68];
+extern struct AhxPlayer *lbl_801873EC[17];
 
 
-/* Storage extent is known; element/field types are not recovered. */
-__declspec(section ".data") u8 lbl_801873EC[68] __attribute__((aligned(4)));
+/* ahx_player.c's player table: 16 slots and one trailing word. */
+__declspec(section ".data") struct AhxPlayer *lbl_801873EC[17] __attribute__((aligned(4)));
 
 
 

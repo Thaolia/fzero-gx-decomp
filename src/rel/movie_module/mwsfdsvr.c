@@ -179,8 +179,16 @@ typedef struct fn_12_3AA58_MovieObject {
     s32 value;
 } fn_12_3AA58_MovieObject;
 
+/* The TU's string pool from lbl_12_rodata_2D28. The messages read here all lie in
+   lbl_12_rodata_2D5C, 0x34 bytes in: outside MWCC the view starts at that object, so it does not
+   rely on the link keeping 2D5C after 2D28. */
+#ifdef __MWERKS__
+#define MWSFDSVR_POOL_SKIP 0
+#else
+#define MWSFDSVR_POOL_SKIP 0x34
+#endif
 struct mwsfdsvr____rodata_0 {
-    unsigned char padding_0[92];
+    unsigned char padding_0[92 - MWSFDSVR_POOL_SKIP];
     const char start_failed[41];
     unsigned char padding_133[3];
     const char link_failed[42];
@@ -295,7 +303,11 @@ extern s32 fn_8004E580();
 extern u32 fn_12_3AB00(void *);
 extern int fn_12_34CC8(void);
 extern void fn_12_34CA8(int state);
+#ifdef __MWERKS__
 extern struct mwsfdsvr____rodata_0 lbl_12_rodata_2D28;
+#else
+#define lbl_12_rodata_2D28 (*(struct mwsfdsvr____rodata_0 *)lbl_12_rodata_2D5C)
+#endif
 extern int fn_12_34C84(void);
 extern void fn_12_34C64(int lock);
 extern int fn_80056BE0(LSC *loader);

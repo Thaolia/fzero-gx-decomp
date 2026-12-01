@@ -45,7 +45,7 @@ typedef struct {
 extern Obj_1_bss_6EAC6 lbl_1_bss_6EAC6;
 
 // lbl_1_bss_6EA9C: .bss size 0x8, 2 refs from sound.c
-extern u32 lbl_1_bss_6EA9C;
+extern struct SoundWait lbl_1_bss_6EA9C;
 
 // lbl_1_bss_6EAD0: .bss size 0x708, 2 refs from sound.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
