@@ -302,9 +302,9 @@ extern u32 lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern void fn_1_8D1C8(void *object, void *callback, void *arg);
-extern void lbl_8006DCA4();
+extern void lbl_8006DCA4(void);
 extern f32 fn_1_A71AC(void);
-extern void fn_8006F828();
+extern void fn_8006F828(void *arg0, Vec3 *arg1, f32 arg2);
 extern void fn_1_E4A38(uptr arg0, s16 arg1, s16 arg2, Cb arg3);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
@@ -348,7 +348,15 @@ extern void fn_1_1596DC(int index);
 extern void fn_1_484CC(s32 index);
 extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
 extern void fn_1_9C724(void);
-extern void fn_1_DD890();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail leaves f1 unset at these calls; the definition's f32
+ * parameter is overwritten before any read */
+extern void fn_1_DD890(void *obj);
+#define PHYS_DD890_CALL(obj) fn_1_DD890(obj)
+#else
+extern void fn_1_DD890(void *obj, f32 unused);
+#define PHYS_DD890_CALL(obj) fn_1_DD890(obj, 0.0f)
+#endif
 extern void fn_1_9CC40(void);
 extern const LocalStruct lbl_1_rodata_26F8;
 extern s8 fn_1_A5DC4(void);
@@ -1998,7 +2006,7 @@ void fn_1_E38D4(void) {
         }
         for (i = 0; i < count; i++, entry++) {
             if ((entry->flags_138 & 0x80000000000ULL) == 0) {
-                fn_1_DD890(entry);
+                PHYS_DD890_CALL(entry);
             }
         }
     }
@@ -2192,7 +2200,7 @@ void fn_1_E39F0(void) {
                 s16 j;
                 for (j = 0; j < count; j++, obj++) {
                     if (obj->unk_138 & (0x800ULL << 32)) {
-                        fn_1_DD890(obj);
+                        PHYS_DD890_CALL(obj);
                     }
                 }
             }
@@ -2732,9 +2740,8 @@ void fn_1_E50F0(void *base, void *arg) {
         u32 pad[2];
     } locals;
 
-    lbl_8006DCA4(base, arg);
-    fn_1_A71AC();
-    fn_8006F828((char *)base + 0x54, locals.values);
+    lbl_8006DCA4();
+    fn_8006F828((char *)base + 0x54, (Vec3 *)locals.values, fn_1_A71AC());
     fn_1_E4A38((uptr)base, locals.values[0], locals.values[1], (Cb)arg);
 }
 /* fzgx:end fn_1_E50F0 */
@@ -2757,9 +2764,8 @@ void fn_1_E5164(void *arg0, void *arg1) {
     s16 v1;
     s16 v0;
 
-    lbl_8006DCA4(arg0, arg1);
-    fn_1_A71AC();
-    fn_8006F828((u8 *)arg0 + 0x54, &out.v0);
+    lbl_8006DCA4();
+    fn_8006F828((u8 *)arg0 + 0x54, (Vec3 *)&out.v0, fn_1_A71AC());
     v1 = out.v1;
     v0 = out.v0;
     tab = *(Tab *)&lbl_1_rodata_69D0;
@@ -2909,9 +2915,8 @@ void fn_1_E52F8(Sig_fn_1_E52F8_Arg *arg0, void (*fmt)(const char *, ...))
     s16 b;
     s16 a;
 
-    lbl_8006DCA4(arg0, fmt);
-    fn_1_A71AC();
-    fn_8006F828(arg0->unk_54, &v);
+    lbl_8006DCA4();
+    fn_8006F828(arg0->unk_54, (Vec3 *)&v, fn_1_A71AC());
     b = v.value1;
     a = v.value0;
     if (fmt == fn_1_4AE0C) {
@@ -4632,7 +4637,7 @@ static inline void E7F88Objects(void) {
         }
         for (i = 0; i < count; i++, entry++) {
             if ((entry->unk_138 & 0x80000000000ULL) == 0) {
-                fn_1_DD890(entry);
+                PHYS_DD890_CALL(entry);
             }
         }
     }

@@ -118,10 +118,10 @@ extern void fn_1_A2D84(u32);
 extern f32 lbl_8006D188(u32);
 extern s32 fn_1_4FC50(void *, u32, u16, u16, void *);
 extern u16 fn_1_48690(u32);
-extern u32 fn_1_52690();
+extern void fn_1_52690(const FontDrawPacket *packet);
 extern void GXInvalidateTexAll(void);
 extern s32 fn_1_A5DC4(void);
-extern void fn_1_A9868();
+extern void fn_1_A9868(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_A9FFC(s16, s16, s16, s16, void *);

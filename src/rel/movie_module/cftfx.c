@@ -61,28 +61,28 @@ void fn_12_339B4(void *buffer, int width, int height, MwsYccPlane *output);
 /* --- rel/movie_module/fn_12_3D730.c --- */
 /* --- rel/movie_module/fn_12_3D730.c --- */
 // fn_12_3D730: empty in retail (single blr).
-void fn_12_3D730(void) {
+void fn_12_3D730(void *source, void *destination) {
 }
 /* fzgx:end fn_12_3D730 */
 
 /* fzgx:begin fn_12_3D734 */
 /* --- rel/movie_module/fn_12_3D734.c --- */
 // fn_12_3D734: empty in retail (single blr).
-void fn_12_3D734(void) {
+void fn_12_3D734(void *source, void *destination, void *table) {
 }
 /* fzgx:end fn_12_3D734 */
 
 /* fzgx:begin fn_12_3D738 */
 /* --- rel/movie_module/fn_12_3D738.c --- */
 // fn_12_3D738: empty in retail (single blr).
-void fn_12_3D738(void) {
+void fn_12_3D738(void *source, void *destination) {
 }
 /* fzgx:end fn_12_3D738 */
 
 /* fzgx:begin fn_12_3D73C */
 /* --- rel/movie_module/fn_12_3D73C.c --- */
 // fn_12_3D73C: empty in retail (single blr).
-void fn_12_3D73C(void) {
+void fn_12_3D73C(void *source, void *destination, void *table) {
 }
 /* fzgx:end fn_12_3D73C */
 
@@ -225,7 +225,7 @@ void fn_12_3D968(void* table)
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
 // fn_12_3DBDC: empty in retail (single blr).
-void fn_12_3DBDC(void) {
+void fn_12_3DBDC(void *source, void *destination, void *table) {
 }
 /* fzgx:end fn_12_3DBDC */
 
@@ -342,7 +342,7 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
 /* fzgx:begin fn_12_3DCEC */
 /* --- rel/movie_module/fn_12_3DCEC.c --- */
 // fn_12_3DCEC: empty in retail (single blr).
-void fn_12_3DCEC(void) {
+void fn_12_3DCEC(void *source, void *destination, void *table) {
 }
 /* fzgx:end fn_12_3DCEC */
 

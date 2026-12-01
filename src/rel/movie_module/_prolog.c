@@ -16,7 +16,7 @@ extern void *fn_12_364CC(void *params);
 extern void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out);
 extern void fn_12_3391C(void *self);
 extern void fn_12_341C4(void);
-extern void fn_12_3A52C(void *object);
+extern void fn_12_3A52C(void *object, int argument);
 extern void fn_12_3A82C(void *object, int argument);
 extern s32 fn_12_3379C(void *arg0);
 extern int fn_12_338C4(void *self);

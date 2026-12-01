@@ -4,7 +4,7 @@
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
 // fn_12_3DBDC: empty in retail (single blr).
-void fn_12_3DBDC(void);
+void fn_12_3DBDC(void *source, void *destination, void *table);
 
 /* --- rel/movie_module/fn_12_3DBE0.c --- */
 typedef struct MovieSrc {
@@ -36,7 +36,7 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette);
 
 /* --- rel/movie_module/fn_12_3DCEC.c --- */
 // fn_12_3DCEC: empty in retail (single blr).
-void fn_12_3DCEC(void);
+void fn_12_3DCEC(void *source, void *destination, void *table);
 
 /* --- rel/movie_module/fn_12_3DCF0.c --- */
 /* --- rel/movie_module/fn_12_3DCF0.c --- */

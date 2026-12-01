@@ -201,7 +201,7 @@ extern u32 lbl_1_data_2A20;
 extern u32 lbl_1_data_7C0;
 extern void fn_1_15659C(void);
 extern u32 lbl_1_bss_978;
-extern u32 OSGetTick();
+#include "dolphin/os/OSTime.h"
 extern u32 lbl_1_bss_D7C;
 extern u8 lbl_1_bss_DA4;
 extern char lbl_1_data_2C9C[20];
@@ -2038,7 +2038,7 @@ void fn_1_3BC0(void) {
 /* fzgx:begin fn_1_3BDC */
 void fn_1_3BDC(u32 arg0) {
     u32 t0;
-    t0 = OSGetTick(arg0);
+    t0 = OSGetTick();
     *(u32 *)((u8 *)&lbl_1_bss_D7C + (arg0 << 2)) = t0;
 }
 /* fzgx:end fn_1_3BDC */

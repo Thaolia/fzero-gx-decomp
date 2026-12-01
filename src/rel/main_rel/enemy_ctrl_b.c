@@ -1180,7 +1180,7 @@ extern u8 fn_1_5348(void);
 extern void fn_1_53830(u32, f32, u8, volatile u8 *, volatile u8 *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
 extern u32 fn_1_584AC(void);
 extern u32 fn_1_58C4(void);
-extern u32 fn_1_5910();
+extern u32 fn_1_5910(void);
 extern s16 fn_1_7B054(void);
 extern int fn_1_8623C(void);
 extern Progress *fn_1_8627C(s32 index);
@@ -1259,7 +1259,7 @@ extern void fn_1_CA218(EnemyCtrl_CA218 *self);
 extern void fn_1_CA2A4(int);
 void fn_1_CA440(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_1_CA690(int, int, int);
-extern void fn_1_CA8FC();
+extern void fn_1_CA8FC(s32 mode);
 extern void fn_1_CAB38(u32 arg0, u32 arg1, s32 y);
 extern void fn_1_CADC4(int);
 void fn_1_CAEBC(s32 arg0, s32 arg1, s32 arg2);
@@ -1276,7 +1276,7 @@ extern void fn_1_CD7BC(int);
 extern void fn_1_CDC8C(void);
 extern void fn_1_CEB38(void);
 extern void fn_1_CF5B0(s32);
-extern u32 fn_1_CFA0C();
+extern u32 fn_1_CFA0C(s32 x, s32 y);
 extern void fn_1_CFA4C(u32, u32);
 extern void fn_1_CFB28(s16 unused, f32 value);
 extern void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3);
@@ -2424,7 +2424,7 @@ void fn_1_CA2A4(int self) {
     s32 count;
     s32 max;
 
-    if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910(self)] >> 29) & 1) == 0) {
+    if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910()] >> 29) & 1) == 0) {
         return;
     }
     count = fn_1_86810( (int)(self)) + 1;
@@ -2509,7 +2509,7 @@ void fn_1_CA690(int self, int arg1, int arg2) {
     s32 count;
     s32 max;
 
-    if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910(self)] >> 29) & 1) == 0) {
+    if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910()] >> 29) & 1) == 0) {
         return;
     }
     count = fn_1_86810(self) + 1;
@@ -2542,7 +2542,7 @@ void fn_1_CA690(int self, int arg1, int arg2) {
 /* fzgx:begin fn_1_CA8FC */
 static const u32 lbl_1_rodata_5D94[10] = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};
 
-void fn_1_CA8FC(void) {
+void fn_1_CA8FC(s32 mode) {
     fn_1_CA8FC_Copy88 pat;
     u32 tbl[10];
     s32 id;
@@ -3229,7 +3229,7 @@ void fn_1_CD51C(int object) {
     Fn1Cd51cObject *state;
     f32 factor;
 
-    index = fn_1_5910(object);
+    index = fn_1_5910();
     if (((((u32 *)&lbl_1_data_3D544)[index] >> 19) & 1) == 0) {
         return;
     }
@@ -3891,7 +3891,7 @@ void fn_1_CF5B0(s32 self) {
     s32 var_r30;
     s32 var_r31;
 
-    if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910(self)]) >> 17) & 1) {
+    if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910()]) >> 17) & 1) {
         fn_1_3EF14(&lbl_1_bss_3C30);
         if (lbl_1_bss_3C30.unk_0 & 0x40000) {
             var_r30 = 0;
@@ -3952,7 +3952,7 @@ void fn_1_CF5B0(s32 self) {
 /* fzgx:end fn_1_CF5B0 */
 
 /* fzgx:begin fn_1_CFA0C */
-u32 fn_1_CFA0C(void) {
+u32 fn_1_CFA0C(s32 x, s32 y) {
     u32 bit = (((u32 *)&lbl_1_data_3D544)[fn_1_5910()] >> 16) & 1;
     return bit ? 0 : 0;
 }

@@ -1019,7 +1019,6 @@ void fn_1_433A4(Fn1433A4Object *dst, Fn1433A4Object *src) {
 #include "dolphin/hw_regs.h"
 
 
-extern void * fn_1_41BDC();
 extern f32 lbl_8006D188(s32);
 extern void lbl_8006DD7C(void);
 extern void lbl_8006E15C(f32, f32, f32);

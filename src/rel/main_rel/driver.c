@@ -597,7 +597,8 @@ extern void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *
 extern u32 lbl_801A6410;
 extern void *fn_1_D3884(void *name);
 extern void fn_80006E10(const char *path);
-extern uptr fn_80077D40();
+struct TextureList;
+extern uptr fn_80077D40(struct TextureList *arg0);
 extern void *fn_80071470(void *, u32);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80071718(void *value);
@@ -820,7 +821,7 @@ void fn_1_A744C(Entry *entries, u32 count) {
                             sprintf(lab_t0_, driver_texture_variant_format, ((char **)lbl_1_data_20D1C)[index], variantArg);
                         }
                         resource = fn_1_D3884(buffer);
-                        fn_80008BA8(fn_80071470(slot->unk_108->unk_8, 0), fn_80071470(resource->unk_8, 0), (fn_80077D40()));
+                        fn_80008BA8(fn_80071470(slot->unk_108->unk_8, 0), fn_80071470(resource->unk_8, 0), fn_80077D40((struct TextureList *)resource));
                         fn_80071718(resource);
                     }
                 }
@@ -891,7 +892,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
                         ((char **)lbl_1_data_20D1C)[slot], arg);
                 }
                 result = fn_1_D3884(buffer);
-                other.value = (void *)fn_80077D40(result);
+                other.value = (void *)fn_80077D40((struct TextureList *)result);
                 first_value = fn_80071470(result->unk_8, 0);
                 fn_80008BA8(fn_80071470((item->unk_108)->unk_8, 0), first_value, (uptr)other.value);
                 fn_80071718(result);

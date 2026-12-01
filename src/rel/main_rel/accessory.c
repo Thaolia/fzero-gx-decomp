@@ -4002,7 +4002,6 @@ extern s32 camera_get_state(void);
 extern f64 fabs(f64);
 extern void fn_1_103AA8(void);
 extern void fn_1_103AD4(void);
-extern void fn_1_103B00();
 extern void fn_1_103FCC(void);
 extern void fn_1_105744(void);
 extern void fn_1_105768(void);

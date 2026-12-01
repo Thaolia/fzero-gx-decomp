@@ -292,14 +292,14 @@ struct MwsPlayer {
     unsigned char reserved_2AC[0x0C];
 };
 extern s32 lbl_12_bss_1B9DC[52];
-extern void *fn_12_38DBC();
+extern u32 *fn_12_38DBC(void);
 extern s32 fn_12_34C44(s32 *state);
 extern u32 fn_12_3AA58(fn_12_3AA58_MovieObject *self);
 extern int SFD_IsSvrWait(void);
 extern u32 lbl_12_bss_1CC58;
 extern u32 lbl_12_bss_1CC5C;
 extern void fn_12_2CD6C(void);
-extern s32 fn_8004E580();
+extern u32 fn_8004E580(void);
 extern u32 fn_12_3AB00(void *);
 extern int fn_12_34CC8(void);
 extern void fn_12_34CA8(int state);
@@ -420,7 +420,7 @@ void fn_12_3A968(fn_12_3A968_MovieObject *self, s32 value) {
 
 void fn_12_3A970(u32 arg0) {
     uptr t0;
-    t0 = ((uptr)fn_12_38DBC(arg0));
+    t0 = ((uptr)fn_12_38DBC());
     *(u32 *)((u8 *)t0 + 84) = arg0;
 }
 /* fzgx:end fn_12_3A970 */
@@ -578,7 +578,7 @@ void fn_12_3ABE0(void) {
 s32 fn_12_3AC70(fn_12_3AC70_MovieObject *self) {
     s32 result = 0;
 
-    if (((s32)fn_8004E580(self)) == 1) {
+    if (((s32)fn_8004E580()) == 1) {
         if (((fn_12_3AC70_MovieObject *)fn_12_38DBC())->value != 1) {
             result = ((s32)fn_12_3AB00(self));
         }
@@ -596,7 +596,7 @@ s32 fn_12_3ACD0(fn_12_3ACD0_2_MovieObject *self) {
     register s32 result;
 
     result = 0;
-    if (((s32)fn_8004E580(self)) == 1) {
+    if (((s32)fn_8004E580()) == 1) {
         if (((fn_12_3ACD0_2_MovieObject *)fn_12_38DBC())->value == 1) {
             result = ((s32)fn_12_3AB00(self));
         }
@@ -632,12 +632,12 @@ s32 fn_12_3ADC4(fn_12_3ADC4_MovieObject *self) {
     int state;
     fn_12_3ADC4_MovieObject *manager;
 
-    if (fn_8004E580(self) == 1) {
+    if ((s32)fn_8004E580() == 1) {
         state = fn_12_34CC8();
         lbl_12_bss_1CC58++;
         lbl_12_bss_1CC5C++;
         if (lbl_12_bss_1B9DC[0] == 1) {
-            manager = fn_12_38DBC();
+            manager = (fn_12_3ADC4_MovieObject *)fn_12_38DBC();
             if (fn_12_34C44(&manager->state)) {
                 if (lbl_12_bss_1B9DC[0] == 1) {
                     fn_12_2CD6C();

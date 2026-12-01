@@ -57,7 +57,7 @@ typedef struct {
 
 extern void fn_1_BD54(void);
 extern void fn_1_B870(void);
-extern u8* camera_get_extended_state_storage();
+extern u8 *camera_get_extended_state_storage(void);
 extern void lbl_8006DBAC(void *);
 extern void fn_8006F038(void *, void *, s16);
 extern void lbl_8006DCDC(void);
@@ -65,7 +65,7 @@ extern s16 fn_1_6B48(s32 index);
 extern u32 fn_1_6D2C(u32 index);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(s32 arg0, u32 arg1, s32 arg2);
-extern s8 fn_1_86624();
+extern s8 fn_1_86624(void);
 extern u8 fn_1_86634(int index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern u8 lbl_1_bss_F74;
@@ -1653,7 +1653,7 @@ typedef struct {
 #ifdef __MWERKS__
 extern fn_1_847C_State lbl_1_bss_F68;
 #endif
-extern s8 fn_1_86624();
+extern s8 fn_1_86624(void);
 extern u8 fn_1_86634(int index);
 
 #ifdef __MWERKS__

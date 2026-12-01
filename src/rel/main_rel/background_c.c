@@ -270,7 +270,7 @@ extern void lbl_8006D758(void);
 extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern void lbl_8006DB30(void);
 /* The color is passed by value: MWCC copies it to the stack and passes the copy's address. */
-extern void fn_800736C0();
+extern void fn_800736C0(s32 index, BgColor color);
 extern void fn_8003462C(u32 arg0, u32 arg1, u32 arg2);
 extern void lbl_8006E1D8(void *, f32, f32, f32);
 extern void mathutil_mtxA_rotate_z(s32);
@@ -418,7 +418,7 @@ extern void lbl_8006D758(void);
 extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern uptr lbl_801A6D00;
 extern void lbl_8006DB30(void);
-extern void fn_800736C0();
+extern void fn_800736C0(s32 index, BgColor color);
 extern void fn_8003462C(u32, u32, u32);
 extern void lbl_8006E0A4(void *);
 extern void mathutil_mtxA_rotate_z(s32);
@@ -434,7 +434,6 @@ void fn_1_9EA94(Obj_1_9EA94_Target *arg0) {
     f32 loc_24[3];
     f32 loc_18[3];
     f32 loc_C[3];
-    u32 loc_8;
     void * lab_t0;
 
     if (fn_1_54E34(arg0, arg0->unk_C) == 0) {
@@ -448,8 +447,7 @@ void fn_1_9EA94(Obj_1_9EA94_Target *arg0) {
     lbl_8006D758();
     GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
     lbl_8006DB30();
-    loc_8 = arg0->unk_14;
-    fn_800736C0(0, &loc_8);
+    fn_800736C0(0, *(BgColor *)&arg0->unk_14);
     fn_8003462C(0x90, 0, 8);
     v0 = 0x80;
     GX_FIFO_LITERAL_F32(lbl_1_rodata_42D0);
@@ -548,7 +546,7 @@ extern void lbl_8006DAEC(void);
 extern void lbl_8006D758(void);
 extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
 extern void lbl_8006DB30(void);
-extern void fn_800736C0();
+extern void fn_800736C0(s32 index, BgColor color);
 extern void fn_8003462C(u32, u32, u32);
 extern void lbl_8006DFC4(void *);
 extern void lbl_8006E1D8(void *, f32, f32, f32);
@@ -567,7 +565,6 @@ typedef struct {
 
 void fn_1_9EDE8(BackgroundQuad *arg0) {
     Vec3 pos;
-    u32 z;
     Vec3 vtx[4];
     f32 radius;
     struct { f32 value; } neg;
@@ -591,8 +588,7 @@ void fn_1_9EDE8(BackgroundQuad *arg0) {
     lbl_8006D758();
     GXLoadPosMtxImm((const f32 (*)[4])lbl_801A6D00, 0);
     lbl_8006DB30();
-    z = arg0->color.word;
-    fn_800736C0(0, &z);
+    fn_800736C0(0, *(BgColor *)&arg0->color);
     fn_8003462C(0x90, 0, 8);
     FIFO(*(OrderedFifoConst *)&lbl_1_rodata_42D0);
     FIFO(*(OrderedFifoConst *)&lbl_1_rodata_42D0);
@@ -684,7 +680,7 @@ struct fn_1_9F164_Arg0 {
 extern f32 lbl_1_rodata_42D0;
 extern f32 lbl_1_rodata_42D4;
 extern s32 fn_1_54E34(void *, f32);
-extern void fn_800736C0();
+extern void fn_800736C0(s32 index, BgColor color);
 extern void fn_8003462C(u32, u32, u32);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DFC4(void *);
@@ -702,7 +698,6 @@ void fn_1_9F164(struct fn_1_9F164_Arg0 *arg0) {
     f32 loc_24[3];
     f32 loc_18[3];
     f32 loc_C[3];
-    u32 loc_8;
     void * lab_t0;
     loc_C[0] = arg0->unk_8[0].w;
     loc_C[1] = arg0->unk_8[1].w;
@@ -717,8 +712,7 @@ void fn_1_9F164(struct fn_1_9F164_Arg0 *arg0) {
         arg0->unk_38 |= 1;
     } else {
         arg0->unk_38 &= ~1;
-        loc_8 = arg0->unk_3C;
-        fn_800736C0(0, &loc_8);
+        fn_800736C0(0, *(BgColor *)&arg0->unk_3C);
         fn_8003462C(0x90, 0, 8);
         XF_PUT(lbl_1_rodata_42D0); XF_PUT(lbl_1_rodata_42D0); XF_PUT(lbl_1_rodata_42D0); XF_PUT(lbl_1_rodata_42D0);
         XF_PUT(lbl_1_rodata_42D0); XF_PUT(lbl_1_rodata_42D0); XF_PUT(lbl_1_rodata_42D0); XF_PUT(lbl_1_rodata_42D0);
@@ -792,7 +786,7 @@ extern f32 lbl_1_rodata_42D4;
 extern s32 fn_1_54E34(void *, f32);
 extern void mathutil_mtxA_rotate_z(s32);
 extern void fn_8003462C(u32, u32, u32);
-extern void fn_800736C0();
+extern void fn_800736C0(s32 index, BgColor color);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 extern void lbl_8006E0A4(void *);
@@ -804,7 +798,6 @@ void fn_1_9F4B4(struct fn_1_9F4B4_Arg0 *arg0) {
     f32 loc_24[3];
     f32 loc_18[3];
     f32 loc_C[3];
-    u32 loc_8;
     struct { f32 value; } f31;
     struct { f32 value; } f30;
     void *lab_t0;
@@ -815,8 +808,7 @@ void fn_1_9F4B4(struct fn_1_9F4B4_Arg0 *arg0) {
         arg0->unk_12 |= 1;
     } else {
         arg0->unk_12 &= 0xFFFE;
-        loc_8 = arg0->unk_14;
-        fn_800736C0(0, &loc_8);
+        fn_800736C0(0, *(BgColor *)&arg0->unk_14);
         fn_8003462C(0x90, 0, 8);
         GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);
         GX_FIFO_PLAIN_F32((*(struct fn_1_9F4B4_lbl_1_rodata_42D0 *)&lbl_1_rodata_42D0).unk_0);

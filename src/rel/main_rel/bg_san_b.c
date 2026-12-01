@@ -10,13 +10,14 @@ extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
 extern void fn_1_103D28(void *arg0, f32 arg1, u32 arg2);
 extern void fn_1_FB87C(u32 *, u32);
-extern u32 fn_1_FBFE4();
+struct CasState;
+extern void fn_1_FBFE4(struct CasState *state);
 extern void fn_1_FB96C(int);
 
 /* fzgx:begin fn_1_DA7B8 */
 #include "rel/main_rel/bg_san.h"
 
-extern void fn_1_DAAFC();
+extern void fn_1_DAAFC(Obj_1_data_2A7E0_At3C *state);
 
 // Forwards the active background state to the next processing stage.
 void fn_1_DA7B8(void) {
@@ -39,7 +40,7 @@ struct fn_1_DA7E4_lbl_1_data_2A7E0 {
     struct fn_1_DA7E4_Sub *unk_3C;
 };
 
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 
 void fn_1_DA7E4(void) {
     struct fn_1_DA7E4_Sub *obj;
@@ -72,8 +73,8 @@ void fn_1_DA7E4(void) {
 /* fzgx:begin fn_1_DA9F0 */
 #include "rel/main_rel/bg_san.h"
 
-extern u32 fn_1_58C4();
-extern void fn_1_DAB1C();
+extern u32 fn_1_58C4(void);
+extern void fn_1_DAB1C(Obj_1_data_2A7E0_At3C *state);
 
 // Applies the background transition after the scene reports readiness.
 void fn_1_DA9F0(void) {
@@ -97,7 +98,7 @@ void fn_1_DAA34(void) {
 
 extern void fn_1_FB9C0(u32 value);
 extern void fn_1_103F10(void *state);
-extern void fn_1_DAB3C();
+extern void fn_1_DAB3C(Obj_1_data_2A7E0_At3C *state);
 
 // Loads pending background resources before advancing the scene state.
 void fn_1_DAA58(void) {
@@ -132,21 +133,21 @@ void fn_1_DAAF8(void) {
 
 /* fzgx:begin fn_1_DAAFC */
 // Initialize the background-san subsystem through its shared setup routine.
-void fn_1_DAAFC(void) {
+void fn_1_DAAFC(Obj_1_data_2A7E0_At3C *state) {
     fn_1_58C4();
 }
 /* fzgx:end fn_1_DAAFC */
 
 /* fzgx:begin fn_1_DAB1C */
 // Runs the background sanitation update.
-void fn_1_DAB1C(void) {
+void fn_1_DAB1C(Obj_1_data_2A7E0_At3C *state) {
     fn_1_58C4();
 }
 /* fzgx:end fn_1_DAB1C */
 
 /* fzgx:begin fn_1_DAB3C */
 // Perform the background sanitation step.
-void fn_1_DAB3C(void) {
+void fn_1_DAB3C(Obj_1_data_2A7E0_At3C *state) {
     fn_1_58C4();
 }
 /* fzgx:end fn_1_DAB3C */

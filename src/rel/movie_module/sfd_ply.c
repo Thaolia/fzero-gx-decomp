@@ -312,12 +312,12 @@ struct fn_12_2C640_Arg0 {
     u32 unk_4C;
 };
 
-extern s32 fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 extern int fn_12_24A88(void *arg0, s32 arg1);
 extern int fn_12_2F210(void *, int, int, uptr, u32);
 extern int fn_12_2F264(struct Sig_fn_12_2F264_Movie *, int);
-extern void fn_12_24970();
-extern void fn_12_24950();
+extern void fn_12_24970(void *work);
+extern void fn_12_24950(void *work);
 extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_12_248D4(void *);
 extern void fn_12_22888(u8 *module);
@@ -360,7 +360,7 @@ extern void fn_12_2EBAC(void);
 u32 fn_12_2B138(uptr arg0) {
     u32 v0;
     u32 t0, t1;
-    t0 = ((u32)fn_12_24990(arg0));
+    t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
@@ -378,7 +378,7 @@ u32 fn_12_2B138(uptr arg0) {
 /* --- rel/movie_module/fn_12_2B188.c --- */
 
 s32 fn_12_2B188(void *arg0, void *arg1) {
-    if (fn_12_24990()) {
+    if (fn_12_24990((uptr)arg0)) {
         return fn_12_24A88(0, 0xff000139);
     } else {
         return fn_12_226D0( (SfdHandle *)(void *)(arg0), (SfdBufferSupply *)(void *)(arg1));
@@ -391,7 +391,7 @@ s32 fn_12_2B188(void *arg0, void *arg1) {
 
 
 void fn_12_2B1E8(struct fn_12_2B1E8_MovieModule *module, void *data) {
-    if (fn_12_24990()) {
+    if (fn_12_24990((uptr)module)) {
         fn_12_24A88(0, 0xff000137);
     } else {
         module->value_960 = 0;
@@ -403,7 +403,7 @@ void fn_12_2B1E8(struct fn_12_2B1E8_MovieModule *module, void *data) {
 /* fzgx:begin fn_12_2B25C */
 void fn_12_2B25C(struct fn_12_2B25C_MovieModule *module, void *data) {
     *(u32 *)data = 0;
-    if (fn_12_24990( (uptr)(struct fn_12_2B25C_MovieModule *)(module))) {
+    if (fn_12_24990((uptr)(struct fn_12_2B25C_MovieModule *)(module))) {
         fn_12_24A88(0, 0xff000136);
     } else {
         fn_12_2F210( (void *)(struct fn_12_2B25C_MovieModule *)(module), 6, 11, (uptr)(void *)(data), 0);
@@ -419,7 +419,7 @@ void fn_12_2B25C(struct fn_12_2B25C_MovieModule *module, void *data) {
 
 
 int fn_12_2B2E4(struct fn_12_2B2E4_MovieModule *module) {
-    if (fn_12_24990( (uptr)(struct fn_12_2B2E4_MovieModule *)(module))) {
+    if (fn_12_24990((uptr)(struct fn_12_2B2E4_MovieModule *)(module))) {
         return fn_12_24A88(0, 0xff000135);
     } else {
         fn_12_21D40( (void *)(struct fn_12_2B2E4_MovieModule *)(module), module->field_1ab4, 1);
@@ -471,7 +471,7 @@ static inline s32 reset_body(uptr arg0) {
  loc_28=*(struct fn_12_2B358_Copy64 *)arg0;
  v3=*(s32 *)(arg0+0x9c0);
  if(v3) {
-  if(fn_12_24990((u32)arg0)) fn_12_24A88(0,0xff000134);
+  if(fn_12_24990(arg0)) fn_12_24A88(0,0xff000134);
   else fn_12_2F210((void *)arg0,0,9,(uptr)&loc_C,0);
   v4=loc_C.a[5];
  }
@@ -489,14 +489,14 @@ static inline s32 reset_body(uptr arg0) {
  fn_12_57F0((void *)(v6+0x9a0),&loc_6C,0x190);
  fn_12_57F0((void *)(v6+0xb30),&loc_6C,0x190);
  if(v3) {
-  if(fn_12_24990((u32)v6)) v0=fn_12_24A88(0,0xff000134);
+  if(fn_12_24990(v6)) v0=fn_12_24A88(0,0xff000134);
   else v0=fn_12_2F210((void *)v6,0,9,(uptr)&loc_C,0);
   if(v0) { v4=v0; goto cleanup; } /* Shared cleanup restores the module lock. */
   v3=loc_C.a[5];
-  if(fn_12_24990((u32)v6)) v0=fn_12_24A88(0,0xff000135);
+  if(fn_12_24990(v6)) v0=fn_12_24A88(0,0xff000135);
   else v0=fn_12_2F210((void *)v6,0,10,(uptr)saved.value,v3);
   if(v0) { v4=v0; goto cleanup; } /* Shared cleanup restores the module lock. */
-  if(fn_12_24990((u32)v6)) fn_12_24A88(0,0xff000135);
+  if(fn_12_24990(v6)) fn_12_24A88(0,0xff000135);
   else {
    fn_12_21D40((void *)v6,*(s32 *)(v6+0x1ab4),1);
    *(s32 *)(v6+0x44)=1;
@@ -511,7 +511,7 @@ cleanup:
 }
 s32 fn_12_2B358(uptr arg0) {
  s32 result;
- if(fn_12_24990((u32)arg0)) return fn_12_24A88(0,0xff000133);
+ if(fn_12_24990(arg0)) return fn_12_24A88(0,0xff000133);
  result=reset_body(arg0);
  *(s32 *)(arg0+0x44)=1;
  return result;
@@ -523,7 +523,7 @@ s32 fn_12_2B358(uptr arg0) {
 int fn_12_2B634(struct fn_12_2B634_MovieModule *module) {
     int result;
 
-    if (fn_12_24990( (uptr)(struct fn_12_2B634_MovieModule *)(module))) {
+    if (fn_12_24990((uptr)(struct fn_12_2B634_MovieModule *)(module))) {
         return fn_12_24A88(0, 0xff000132);
     } else {
         if (((int)fn_12_2D73C( (u8 *)(struct fn_12_2B634_MovieModule *)(module), 0x2f)) == 1) {
@@ -1310,7 +1310,7 @@ void fn_12_2C9C4(SfplyHandle *handle)
 
 
 int fn_12_2CC24(fn_12_2CC24_MovieModuleState *state) {
-    if (fn_12_24990( (uptr)(fn_12_2CC24_MovieModuleState *)(state))) {
+    if (fn_12_24990((uptr)(fn_12_2CC24_MovieModuleState *)(state))) {
         return fn_12_24A88(0, 0xFF000138);
     }
     state->field_44 = 1;

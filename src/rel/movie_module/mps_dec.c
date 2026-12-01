@@ -39,7 +39,7 @@ extern s32 fn_12_6C78(void *arg0);
 extern s32 fn_12_6D5C(void *movie, s32 value);
 extern void fn_12_62F8(movie_bitstream_out *out, const u8 *data, u32 *kind);
 extern void fn_12_5FA0(void *, const void *, int *);
-extern void fn_12_5810();
+extern void fn_12_5810(struct fn_12_5810_Arg0 *arg0, const void *arg1, int *arg2, int arg3);
 
 /* fzgx:begin fn_12_5810 */
 
@@ -81,15 +81,11 @@ extern void fn_12_5810();
         (dst) |= v7 >> (64 - (n) - v5); \
     }
 
-void fn_12_5810(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+void fn_12_5810(arg0, arg1, arg2, arg3)
 struct fn_12_5810_Arg0 *arg0;
 const void *arg1;
 int *arg2;
 int arg3;
-u32 arg4;
-u32 arg5;
-u32 arg6;
-u32 arg7;
 {
     void *v0;
     uptr v1;
@@ -415,7 +411,7 @@ int fn_12_654C(MovieModule *movie, const u8 *data, int size, int *offset, int *f
             processed.value = 1;
             break;
         case 0x40000:
-            fn_12_5810(&movie->fielda0, data, &count, movie->field10);
+            fn_12_5810((struct fn_12_5810_Arg0 *)movie->fielda0, data, &count, movie->field10);
             break;
         case 0x80000:
             break;

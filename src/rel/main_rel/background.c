@@ -1179,7 +1179,7 @@ extern u8 fn_1_7B074(void);
 extern void *fn_1_D3A4C(void *name);
 extern void *fn_1_D3768(void *name, void *user);
 extern uptr fn_80077D40(void *archive);
-extern u32 fn_80077BD4();
+extern u32 fn_80077BD4(void *models);
 extern void fn_1_9CF78(void *arg0, FilterCallback arg1);
 extern void fn_1_9D994(s32 mode);
 extern void lbl_8006DFE8(Fn183D28Vec3 *);
@@ -1201,7 +1201,15 @@ extern s32 fn_1_6F84(void);
 extern u32 fn_1_20A5C(void *, void *);
 extern void *fn_1_79E54(void *, u32 *outId, f32 *outF, s32 advance, f32 scale);
 extern void *fn_1_7A240(void *, u32 *outId, f32 *outF, void *arg3, f32 scale);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail fn_1_9BBE4 loads *(u32 *)arg0 into r3 for its call,
+ * but the definition takes no parameter; the other callers pass nothing */
 extern s32 fn_1_9D230();
+#define FN_1_9D230_ARG(arg) fn_1_9D230(arg)
+#else
+extern s32 fn_1_9D230(void);
+#define FN_1_9D230_ARG(arg) fn_1_9D230()
+#endif
 extern void fn_800720B0(s32 arg0);
 extern void lbl_8006D1BC(s16, f32 *, f32 *);
 extern u32 lbl_8006D9E8(f32, f32, f32);
@@ -1260,7 +1268,7 @@ extern s32 lbl_8006D24C(f32, f32);
 extern size_t strlen(const char *str);
 extern s32 fn_8006FC5C(const char *, const char *, s32);
 extern s32 fn_8006FC1C(const char *, const char *);
-extern u32 fn_1_9D260();
+extern u32 fn_1_9D260(void);
 extern s16 fn_1_3F0C8(void);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
@@ -1391,7 +1399,7 @@ extern s32 fn_1_54E34(void *arg0, f32 arg1);
 extern void * fn_1_548AC(u32 amount);
 extern void fn_1_98F28(void);
 extern void fn_1_5489C(void **arg0, void **arg1);
-extern uptr fn_80077A18();
+extern uptr fn_80077A18(void);
 extern char *strcpy(char *dst, const char *src);
 extern s32 fn_1_465D0(char *path, s32 arg1);
 
@@ -3966,7 +3974,7 @@ void fn_1_9AABC(int mode) {
         sprintf((char *)buffer_b, fzgx_pool_init_fzgx_burner_string_a.v, fzgx_pool_init_fzgx_burner_string_b.v, entry);
         sprintf((char *)buffer_a, fzgx_pool_init_fzgx_burner_string_c.v, fzgx_pool_init_fzgx_burner_string_b.v, entry);
         lbl_1_bss_6EA50 = fn_80077D40((void *)(lbl_1_bss_384B8 = (uptr)fn_1_D3A4C(buffer_b)));
-        lbl_1_bss_6EA54 = fn_80077BD4(lbl_1_bss_384B4 = (uptr)fn_1_D3768(buffer_a, (void *)lbl_1_bss_384B8));
+        lbl_1_bss_6EA54 = fn_80077BD4((void *)(lbl_1_bss_384B4 = (uptr)fn_1_D3768(buffer_a, (void *)lbl_1_bss_384B8)));
         if (lbl_1_bss_384B8 == 0 || lbl_1_bss_384B4 == 0) {
             fn_1_9D2EC();
             index = 0;
@@ -4999,7 +5007,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     texture_active = 0;
     v14 = 0;
     v0 = 0;
-    if (fzgx_pool_init_fzgx_obj_burner_state.v.unk_90 != 0 && fn_1_9D230(*(u32 *)arg0) != 0) {
+    if (fzgx_pool_init_fzgx_obj_burner_state.v.unk_90 != 0 && FN_1_9D230_ARG(*(u32 *)arg0) != 0) {
         v0 = 1;
     }
     loc_54 = 0;
@@ -5410,7 +5418,7 @@ void fn_1_9C724(void) {
         draw_mask = 0x80000000;
     }
     lbl_1_data_2A7E0.unk_48 = bits;
-    lbl_1_data_2A7E0.unk_4C = (u32)fn_1_9D260(&lbl_1_data_2A7E0);
+    lbl_1_data_2A7E0.unk_4C = (u32)fn_1_9D260();
     data = &lbl_1_data_2A7E0;
     data->unk_50 = draw_mask;
     data->unk_54 = data->unk_88 > 1;
@@ -5776,7 +5784,7 @@ void fn_1_9D360(Burner *burner, fn_1_9D360_BurnerTable *table, u8 *indices) {
     void **out;
     s32 i;
 
-    out = (void **)fn_80077A18(burner);
+    out = (void **)fn_80077A18();
     i = 0;
     while (i < burner->count) {
         *out = table->entries + 0x88 + indices[i] * 0x18c;

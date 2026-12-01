@@ -8,7 +8,8 @@
 #include "game/vec3.h"
 
 extern f32 lbl_1_rodata_78E8[19];
-extern void fn_1_103B00();
+struct BgTexObj;
+extern void fn_1_103B00(struct BgTexObj *obj);
 extern f32 lbl_1_rodata_7934[11];
 extern void fn_1_9E5B8(void *);
 extern void *fn_1_54448(s32 arg0);
@@ -435,7 +436,7 @@ typedef struct {
     s32 unk_28;
 } BgTexState;
 
-typedef struct {
+typedef struct BgTexObj {
     u8 pad_0[0xC];
     BgTexState state;
 } BgTexObj;

@@ -78,7 +78,7 @@ extern void lbl_8006DB30(void);
 extern void lbl_8006DBE4(void);
 extern void lbl_8006DCA4(void);
 extern void *lbl_8006DFC4(void *mtx);
-extern void lbl_8006E0A4();
+extern void lbl_8006E0A4(const void *translation);
 extern void mathutil_mtxA_rotate_y(s32 angle);
 extern char *strstr(const char *, const char *);
 

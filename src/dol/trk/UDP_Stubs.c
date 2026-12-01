@@ -58,7 +58,7 @@ typedef struct FILE {
 } FILE;
 
 extern u8 lbl_801A5650[];
-extern s32 fn_8008A754();
+extern s32 fn_8008A754(void);
 extern u8 fn_8008CB38(u32 arg0, u32 arg1, uptr arg2, u8 arg3);
 extern u32 fn_8008CB30(u32, u32);
 extern u32 fn_8008CB28(u32, uptr, u32, uptr);
@@ -78,7 +78,7 @@ int fn_8008D7CC(u32 arg0, u32 *arg1, int arg2, void (*idle)(void)) {
     u8 value;
 
     mode = 0;
-    if (fn_8008A754(arg0) == 0) {
+    if (fn_8008A754() == 0) {
         return 1;
     }
 
@@ -106,7 +106,7 @@ int fn_8008D8A8(u32 arg0) {
     u32 v0;
     u32 v1;
     u32 t0, t1;
-    t0 = fn_8008A754(arg0);
+    t0 = fn_8008A754();
     v0 = t0;
     if ((s32)t0 == 0) {
         v0 = 1;
@@ -138,7 +138,7 @@ s32 fn_8008D92C(const char *arg0, FileMode *arg1, FILE *arg2) {
     u32 t0;
     u32 t1;
 
-    t0 = fn_8008A754(arg0);
+    t0 = fn_8008A754();
     v0 = t0;
     if ((s32)t0 == 0) {
         v0 = 1;
@@ -204,7 +204,7 @@ int fn_8008DAA8(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     u32 v0;
     u32 v1;
 
-    if (fn_8008A754(arg0) == 0) {
+    if (fn_8008A754() == 0) {
         return 1;
     }
     v0 = *arg2;
@@ -224,7 +224,7 @@ int fn_8008DB5C(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     u32 v0;
     u32 v1;
 
-    if (fn_8008A754(arg0) == 0) {
+    if (fn_8008A754() == 0) {
         return 1;
     }
     v0 = *arg2;

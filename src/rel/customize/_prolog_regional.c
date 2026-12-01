@@ -63,7 +63,7 @@ extern void fn_1_56298(f32, f32, f32, f32);
 extern void fn_1_A0AA4(void);
 extern s32 fn_1_46DC4(s32);
 extern void fn_1_53C9C(void *color, char *text, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
-extern void fn_3_968C();
+extern void fn_3_968C(void);
 extern void fn_3_60C8(void);
 extern u8 fn_1_F8C50(s32);
 extern void fn_3_7A30(void);

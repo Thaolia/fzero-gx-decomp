@@ -28,7 +28,6 @@ extern void fn_1_FC4E0(void *, s32);
 extern u32 lbl_801A6410;
 extern void fn_1_7F3AC(void *);
 extern void fn_1_46B4(int, void *, const char *, int);
-extern void fn_1_BC29C(u32 *arg0);
 extern void fn_1_B9C0C(void);
 extern u8 fn_1_B7C00(void);
 extern s32 fn_1_B7CD4(void);

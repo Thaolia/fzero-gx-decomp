@@ -93,7 +93,7 @@ extern u32 fn_1_542A8(void);
 extern f32 fn_1_542B8(void);
 extern u8 *lbl_801A66CC;
 extern const f32 lbl_1_rodata_2870;
-extern void lbl_8006E1B0();
+extern void lbl_8006E1B0(const void *src, void *dst);
 extern f32 lbl_8006D0B4(f32 value);
 extern void **fn_1_54448(s32 arg0);
 extern void * fn_1_548AC(u32 amount);

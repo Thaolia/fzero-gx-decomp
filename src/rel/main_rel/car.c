@@ -3290,7 +3290,8 @@ extern s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2);
 extern s32 fn_1_216F0(Vec3 *, s32, s32);
 extern s32 fn_1_224F8(Vec3 *, Vec3 *, u32 *);
 extern void fn_1_2277C(CarBody *, F83070Desc *);
-extern void fn_1_23500();
+struct Fn_1_23500;
+extern void fn_1_23500(struct Fn_1_23500 *self, f32 value);
 extern void fn_1_236CC(void *);
 extern s32 fn_1_239C4(CarBody *, CarBody *);
 extern void fn_1_24A4C(CarBody *);
@@ -3333,7 +3334,7 @@ extern void *fn_1_45D0(int, s32, const char *, s32);
 extern void *fn_1_4630(u32, u32, void *, u32);
 extern s32 fn_1_465D0(char *path, s32 arg1);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern s32 fn_1_46C70();
+extern s32 fn_1_46C70(const char *path);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495C8(u8);
 extern void fn_1_495D8(s32, s32, f32);
@@ -3441,7 +3442,7 @@ extern void fn_80035680(GXLightObj *lt, f32 x, f32 y, f32 z);
 extern void fn_80035690(GXLightObj *lt, f32 x, f32 y, f32 z);
 extern void fn_800356AC(GXLightObj *lt, GXColor c);
 extern void fn_80036070(Sig_fn_80036070_Fn80036070Data *, u32 *, u16 *, u16 *, u32 *, u32 *, u32 *, u8 *);
-extern u32 fn_80038EEC();
+extern void fn_80038EEC(f32 left, f32 top, f32 width, f32 height, f32 near_z, f32 far_z);
 extern void fn_80038F10(f32* out);
 extern void fn_8004D18C(ADXTHandle *, u32);
 extern void fn_8006E250(void *, void *);
@@ -8445,7 +8446,7 @@ void fn_1_85C58(s32 index, f32 arg1) {
 
 /* fzgx:begin fn_1_85F70 */
 void fn_1_85F70(void *car, f32 arg) {
-    fn_1_23500();
+    fn_1_23500(car, arg);
 }
 /* fzgx:end fn_1_85F70 */
 

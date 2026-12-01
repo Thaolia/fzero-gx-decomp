@@ -13,7 +13,7 @@ extern void fn_1_1030A4(void *);
 extern void *fn_1_54448(s32);
 extern void *fn_1_548AC(s32);
 extern void fn_1_5489C(void *, void *);
-extern void lbl_8006DCA4();
+extern void lbl_8006DCA4(void);
 extern void fn_1_103264(void *, void *);
 
 /* fzgx:begin fn_1_D720C */
@@ -29,7 +29,7 @@ extern u8 fn_1_76504(s32 kind, void *arg1, s32 flag);
 #endif
 extern void fn_1_7269C(u32 arg0, s32 arg1, void *arg2);
 extern void fn_1_5948(s32 index);
-extern void fn_1_D8388(void *obj);
+extern void fn_1_D8388(void *obj, s32 index);
 extern void fn_1_627C(s32 index);
 struct LigDrawEntry;
 extern void fn_1_D7B7C(struct LigDrawEntry *base);
@@ -40,8 +40,10 @@ extern void fn_1_D83E4(struct LigLightObj *obj, u32 index);
 struct LigSeg;
 extern void fn_1_D7A10(struct LigSeg *obj);
 
-extern void fn_1_D9224();
-extern void fn_1_D9D8C();
+struct fn_1_D9224_State;
+extern void fn_1_D9224(struct fn_1_D9224_State *state, void *model);
+struct fn_1_D9D8C_State;
+extern void fn_1_D9D8C(struct fn_1_D9D8C_State *state, void *model, s32 index);
 extern void fn_1_DA3A0(void *state);
 extern void fn_1_E87FC(void *obj);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
@@ -72,9 +74,11 @@ extern void fn_1_76BF8(void);
 
 extern u32 fn_1_4404(void);
 extern void fn_1_DA6A8(void *, uptr);
-extern void fn_1_D9224();
+struct fn_1_D9224_State;
+extern void fn_1_D9224(struct fn_1_D9224_State *state, void *model);
 extern void fn_1_446C(void);
-extern void fn_1_D9D8C();
+struct fn_1_D9D8C_State;
+extern void fn_1_D9D8C(struct fn_1_D9D8C_State *state, void *model, s32 index);
 extern void fn_1_DA3A0(void *state);
 extern void fn_80008BEC(void *, int, u32);
 
@@ -118,13 +122,13 @@ void fn_1_D7274(void) {
 
     if (obj->unk_1C58 != 0) {
         fn_80008BEC(&lbl_1_bss_7AD78, 0, 0x20);
-        fn_1_D9224(&lbl_1_bss_7AD78, obj->unk_1C58);
+        fn_1_D9224((struct fn_1_D9224_State *)&lbl_1_bss_7AD78, (void *)obj->unk_1C58);
     }
 
     if (obj->unk_1C5C) {
         state2 = (Obj_1_bss_7AD78 *)((u8 *)&lbl_1_bss_7AD78 + 0x20);
         fn_80008BEC(state2, 0, 0x20);
-        fn_1_D9224(state2, obj->unk_1C5C);
+        fn_1_D9224((struct fn_1_D9224_State *)state2, (void *)obj->unk_1C5C);
     }
 
     fn_1_446C();
@@ -132,11 +136,11 @@ void fn_1_D7274(void) {
     state2 = (Obj_1_bss_7AD78 *)((u8 *)state + 0x20);
     for (i = 0; i < 0x78; i++) {
         if (obj->unk_1C58 != 0) {
-            fn_1_D9D8C(state, obj->unk_1C58, 0);
+            fn_1_D9D8C((struct fn_1_D9D8C_State *)state, (void *)obj->unk_1C58, 0);
             fn_1_DA3A0(&lbl_1_bss_7AD78);
         }
         if (obj->unk_1C5C != 0) {
-            fn_1_D9D8C(state2, obj->unk_1C5C, 1);
+            fn_1_D9D8C((struct fn_1_D9D8C_State *)state2, (void *)obj->unk_1C5C, 1);
             fn_1_DA3A0(state2);
         }
     }
@@ -155,7 +159,7 @@ extern u8 fn_1_76504(s32 kind, void *arg1, s32 flag);
 #endif
 extern void fn_1_7269C(u32 arg0, s32 arg1, void *arg2);
 extern void fn_1_5948(s32 index);
-extern void fn_1_D8388(void *obj);
+extern void fn_1_D8388(void *obj, s32 index);
 extern void fn_1_627C(s32 index);
 struct LigDrawEntry;
 extern void fn_1_D7B7C(struct LigDrawEntry *base);
@@ -166,7 +170,7 @@ extern s32 fn_1_54E34(void *obj, f32 value);
 
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(s32 index);
-extern void fn_1_D8388();
+extern void fn_1_D8388(void *obj, s32 index);
 extern void fn_1_627C(s32 index);
 
 // Initializes each available background-light entry.
@@ -179,11 +183,7 @@ void fn_1_D744C(void) {
     count = fn_1_58C4();
     for (i = 0; i < count; i++) {
         fn_1_5948(i);
-#ifdef __MWERKS__
         fn_1_D8388(obj, i);
-#else
-        fn_1_D8388(obj);
-#endif
         fn_1_627C(i);
     }
 }
@@ -211,12 +211,12 @@ void fn_1_D74C4(void) {
     fn_1_D7A10((struct LigSeg *)obj);
     fn_1_D8D58((fn_1_D8D58_LigObject *)obj, arg);
     if (obj->unk_1C58 != 0) {
-        fn_1_D9D8C(&lbl_1_bss_7AD78, obj->unk_1C58, 0);
+        fn_1_D9D8C((struct fn_1_D9D8C_State *)&lbl_1_bss_7AD78, (void *)obj->unk_1C58, 0);
         fn_1_DA3A0(&lbl_1_bss_7AD78);
     }
     if (obj->unk_1C5C != 0) {
         tmp = (Obj_1_bss_7AD78 *)((u8 *)&lbl_1_bss_7AD78 + 0x20);
-        fn_1_D9D8C(tmp, obj->unk_1C5C, 1);
+        fn_1_D9D8C((struct fn_1_D9D8C_State *)tmp, (void *)obj->unk_1C5C, 1);
         fn_1_DA3A0(tmp);
     }
     lbl_1_data_2A7E0.unk_2C = (uptr)fn_1_E87FC;
@@ -702,7 +702,7 @@ void fn_1_D7EF4(LigParticle *e, u32 index) {
 extern s32 fn_1_58C4(void);
 
 // Initializes each lighting entry while the lighting system is available.
-void fn_1_D8388(void *obj) {
+void fn_1_D8388(void *obj, s32 index) {
     u8 *entry = obj;
     s32 i;
 
@@ -1315,7 +1315,7 @@ typedef struct {
     f32 unk_8;
 } fn_1_D9224_Link;
 
-typedef struct {
+typedef struct fn_1_D9224_State {
     u8 pad_0[0xC];
     u32 unk_C;
     u32 unk_10;
@@ -1595,7 +1595,7 @@ typedef struct {
     f32 unk_8;
 } fn_1_D9D8C_Link;
 
-typedef struct {
+typedef struct fn_1_D9D8C_State {
     u8 pad_0[0xC];
     u32 unk_C;
     u32 unk_10;

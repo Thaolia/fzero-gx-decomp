@@ -133,7 +133,9 @@ typedef struct Sig_fn_12_24A88_MovieObject {
     s32 callback_data;
 } Sig_fn_12_24A88_MovieObject;
 extern void fn_12_2D7DC(u8 *base, int index, sptr value);
-extern void fn_12_2F2F4();
+struct Movie_u6;
+struct MovieItem_u6;
+extern void fn_12_2F2F4(struct Movie_u6 *movie, struct MovieItem_u6 *item);
 extern int fn_12_2F474(struct fn_12_2F474_Movie *movie, struct MovieConfig *config);
 extern s32 fn_12_24A88(Sig_fn_12_24A88_MovieObject *, s32);
 
@@ -353,7 +355,7 @@ int fn_12_2F474(struct fn_12_2F474_Movie *movie, struct MovieConfig *config) {
     if (config->item0 != 0) {
         movie->value1ab4 = 0;
         movie->value118c = 0;
-        fn_12_2F2F4(movie);
+        fn_12_2F2F4((struct Movie_u6 *)movie, (struct MovieItem_u6 *)config);
     } else if (config->item1 != 0) {
         movie->value1ab4 = 1;
         movie->value1200 = 0;

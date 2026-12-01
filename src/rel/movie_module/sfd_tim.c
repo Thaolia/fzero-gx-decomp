@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfd.h"
+#include "sofdec/sflib.h"
 
 typedef struct MovieModuleSnapshot {
     s32 unk_00;
@@ -211,15 +212,15 @@ struct fn_12_2E490_Arg2 {
     u32 unk_0;
 };
 
-extern void fn_12_24970();
+extern void fn_12_24970(void *work);
 extern s32 fn_12_2D73C(void *, s32);
 extern s32 fn_12_2E6AC(fn_12_2E6AC_MovieModuleState *movie, s32 *result, s32 *flag);
-extern void fn_12_24950();
-extern int fn_12_332DC();
+extern void fn_12_24950(void *work);
+extern int fn_12_332DC(int a, int b, int c, int d);
 extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, int arg4);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
-extern s32 fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 extern u32 fn_12_24A88(uptr, u32);
 extern s32 fn_12_2DEB0(fn_12_2DEB0_MovieModule *module, int arg1, int arg2);
 extern const int lbl_12_rodata_E10[9];
@@ -413,7 +414,7 @@ s32 fn_12_2DF28(uptr arg0, struct fn_12_2DF28_Arg1 *arg1) {
     u32 v1;
     u32 t0, t1;
     arg1->unk_0 = -1;
-    t0 = ((u32)fn_12_24990(arg0, (uptr)arg1));
+    t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
@@ -937,7 +938,7 @@ static inline s32 fn_12_2E7C8_inline(fn_12_2E8C8_MovieModuleState *movie, s32 *t
 }
 
 s32 fn_12_2E8C8(fn_12_2E8C8_MovieModuleState *movie, s32 *time, s32 *unit) {
-    if (fn_12_24990(movie) != 0) {
+    if (fn_12_24990((uptr)movie) != 0) {
         return fn_12_24A88(0, 0xff000121);
     }
     return fn_12_2E7C8_inline(movie, time, unit);
@@ -1548,7 +1549,7 @@ arg1->unk_29C = 1;
 /* fzgx:begin fn_12_2F19C */
 /* --- rel/movie_module/fn_12_2F19C.c --- */
 // fn_12_2F19C: empty in retail (single blr).
-void fn_12_2F19C(void) {
+void fn_12_2F19C(SfdTimerLibraryWork *work) {
 }
 /* fzgx:end fn_12_2F19C */
 

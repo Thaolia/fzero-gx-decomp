@@ -104,9 +104,18 @@ extern u8 lbl_801A6D80[4];
 extern s32 lbl_801A6D84;
 extern s32 lbl_801A6D88[2];
 extern f32 *lbl_801A6D00;
-extern void GXLoadTexMtxImm();
+extern void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, s32 type);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: fn_800736C0 takes its colour by value (MWCC
+   passes the address of a copy); three calls here pass the address of a named local copy because
+   the by-value spelling homes the copy at another frame offset. */
 extern void fn_800736C0();
-extern void lbl_8006D668();
+#define AVDISP_COLOR_ARG(v) (&(v))
+#else
+extern void fn_800736C0(s32 index, GXColor color);
+#define AVDISP_COLOR_ARG(v) (*(GXColor *)&(v))
+#endif
+extern f32 lbl_8006D668(void *v);
 
 
 /* --- dol/fn_800747D0.c --- */
@@ -409,7 +418,7 @@ void fn_80074D88(uptr arg0, uptr arg1, void *lab_unused) {
 #else
     lbl_8006DAEC();
 #endif
-    GXLoadTexMtxImm(lbl_801A6D00, 30, 0);
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 30, 0);
     v1 = lbl_801A7488;
     lbl_801A6D00[8] = lbl_801A7480;
     lbl_801A6D00[9] = lbl_801A7480;
@@ -418,20 +427,20 @@ void fn_80074D88(uptr arg0, uptr arg1, void *lab_unused) {
     matrix[3] = lbl_801A7480;
     matrix[7] = lbl_801A7480;
     matrix[11] = v1;
-    GXLoadTexMtxImm(lbl_801A6D00, 45, 0);
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 45, 0);
     lbl_8006D758();
     v1 = lbl_801A748C;
     lbl_801A6D00[0] = (v1 * (-lbl_8019F008[0].unk_4));
     lbl_801A6D00[5] = (v1 * lbl_8019F008[0].unk_C);
     lbl_801A6D00[2] = v1;
     lbl_801A6D00[6] = v1;
-    GXLoadTexMtxImm(lbl_801A6D00, 76, 0);
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 76, 0);
     lbl_8006D758();
     lbl_801A6D00[0] = lbl_801A748C;
     lbl_801A6D00[5] = lbl_801A748C;
     lbl_801A6D00[2] = lbl_801A748C;
     lbl_801A6D00[6] = lbl_801A748C;
-    GXLoadTexMtxImm(lbl_801A6D00, 73, 0);
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 73, 0);
     lbl_8006DB30();
     fn_80073778(&lbl_8019F158, *(u32 *)((u8 *)arg1 + 12));
     fn_800738E0(*(u32 *)((u8 *)arg1 + 16), *(u32 *)((u8 *)arg1 + 4), *(u32 *)(arg1 + 12));
@@ -456,7 +465,7 @@ void fn_80074D88(uptr arg0, uptr arg1, void *lab_unused) {
     fn_80073778(lbl_8019F040, *(u32 *)(arg1 + 12));
     fn_800745A4(*(u32 *)(arg1 + 4), 0, 0, 30, 0, 76);
     loc_10 = lbl_801A6D50;
-    fn_800736C0(1, &loc_10);
+    fn_800736C0(1, AVDISP_COLOR_ARG(loc_10));
     fn_800735C8(*(u32 *)(arg1), 13);
     fn_80072AB0(*(u32 *)(arg1), 0, 0);
     fn_800734A8(*(u32 *)(arg1), *(u32 *)(arg1 + 4), *(u32 *)(arg1 + 12), 4);
@@ -718,11 +727,11 @@ void fn_800756B0(fn_800756B0_Arg0 *arg0, fn_800756B0_Arg1 *arg1) {
     lbl_801A3220.unk_C = 16;
     if (lbl_801A6D88[0] != 0) {
         color0 = *(u32 *)lbl_801A6D80;
-        fn_800736C0(2, &color0);
+        fn_800736C0(2, AVDISP_COLOR_ARG(color0));
     }
     if (lbl_801A6D84 != 0) {
         color1 = lbl_801A6D7C;
-        fn_800736C0(3, &color1);
+        fn_800736C0(3, AVDISP_COLOR_ARG(color1));
     }
     lbl_801A3220.unk_1C = 4;
     lbl_801A3220.unk_20 = 5;

@@ -650,7 +650,13 @@ extern void fn_1_A0AA4(void);
 extern void fn_17_416C(void);
 extern void fn_17_4858(void);
 extern void fn_17_49BC(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the MWCC body of fn_17_4FE0 keeps four
+   parameters for the lifter's register transcript (see its definition); the call passes none. */
 extern void fn_17_4FE0();
+#else
+extern void fn_17_4FE0(void);
+#endif
 extern uptr lbl_17_bss_C;
 extern void fn_1_410A0(void);
 extern void fn_17_602C(void);
@@ -2472,9 +2478,9 @@ FZGX_OWNER(fn_17_58E0);
 FZGX_OWNER(fn_17_58E0);
 #define fn_17_58E0__fzgx_offset_2F8 ((u8 *)(fn_17_58E0__fzgx_owner + 0x2F8))
 #endif
-extern void fn_17_66C0();
+extern void fn_17_66C0(void *obj);
 extern void fn_17_6848(void *arg0, u8 arg1, f32 arg2);
-extern void fn_17_6B2C();
+extern void fn_17_6B2C(void *obj);
 extern void fn_17_6C30(fn_17_6C30_InterviewEntry *entry);
 extern void fn_17_6D60(Event *event);
 extern void fn_17_6F30(fn_17_6F30_InterviewObject *object);
@@ -2492,7 +2498,8 @@ extern void *fn_80077A20(InterviewModel *, void **);
 extern u8 lbl_17_bss_2;
 extern u8 lbl_17_bss_3;
 extern f32 lbl_17_bss_160[4];
-extern void fn_17_7728();
+struct fn_17_7728_Arg0;
+extern void fn_17_7728(struct fn_17_7728_Arg0 *arg0);
 extern void fn_17_7A74(fn_17_7A74_State *state);
 extern void lbl_8006D5A4(fn_17_7A74_Vec *a, fn_17_7A74_Vec *b, fn_17_7A74_Vec *out, f32 t);
 extern void fn_17_849C(f32 value);
@@ -20418,7 +20425,7 @@ void fn_17_4FE0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 /* WARNING: compiler-diff device, not original code: the MWCC body above is the lifter's register
  * transcript, which carries the model and projector pointers in u32 temporaries; this is the same
  * teardown with their types. */
-void fn_17_4FE0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+void fn_17_4FE0(void) {
     u8 *model = lbl_17_bss_198.unk_170;
 
     if (model != 0) {
@@ -131127,7 +131134,7 @@ typedef struct fn_17_66C0_InterviewGlobals {
 
 
 #pragma opt_propagation off
-void fn_17_66C0(void) {
+void fn_17_66C0(void *obj) {
     u8 *table = (*(u8 (*)[420])&lbl_17_data_0) + 0x60000;
     fn_17_66C0_InterviewGlobals *globals = (fn_17_66C0_InterviewGlobals *)(*(u8 (*)[34])&lbl_17_bss_D8);
     s32 mode = ((fn_17_66C0_InterviewState *)globals->state)->mode;
@@ -131302,7 +131309,7 @@ void fn_17_69EC(void *arg0, f32 farg0) {
 
 /* fzgx:begin fn_17_6B2C */
 #pragma opt_propagation off
-void fn_17_6B2C(void) {
+void fn_17_6B2C(void *obj) {
     u8 *table = (u8 *)&lbl_17_data_0 + 0x60000;
     Obj_17_bss_D8 *globals = &lbl_17_bss_D8;
     u32 mode = globals->unk_0->unk_88;
@@ -144968,7 +144975,7 @@ void fn_17_74C0(Interview *interview) {
     interview->value_58 = 0;
     child->value_42 = interview->value_0c;
     child->value_44 = state->value_88;
-    fn_17_7728(child);
+    fn_17_7728((struct fn_17_7728_Arg0 *)child);
 }
 /* fzgx:end fn_17_74C0 */
 
@@ -145110,11 +145117,11 @@ void fn_17_750C(fn_17_750C_Interview *interview) {
     if (next == 0) {
         if (child->unk_22 == 0) {
             child->unk_40++;
-            fn_17_7728(child);
+            fn_17_7728((struct fn_17_7728_Arg0 *)child);
         }
     } else if (next == interview->unk_0) {
         child->unk_40++;
-        fn_17_7728(child);
+        fn_17_7728((struct fn_17_7728_Arg0 *)child);
     }
     if (child->unk_22 >= 0) {
         if ((u16)(fn_17_72BC__lbl_17_bss_58__fzgx_offset_4 - 4) <= 1) {
@@ -145246,10 +145253,8 @@ static inline struct Entry *get_entry(s32 mode,s32 kind,s32 index,u32 flags) {
  return v3;
 }
 static inline struct Details * fn_17_7728_read_pointer(struct Group * owner) { return owner->unk_14; }
-void fn_17_7728(arg0, lab_unused0, lab_unused1)
+void fn_17_7728(arg0)
 struct fn_17_7728_Arg0 *arg0;
-u32 lab_unused0;
-u32 lab_unused1;
 {
  struct Payload loc;
  struct Triple triple;

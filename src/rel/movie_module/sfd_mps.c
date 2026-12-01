@@ -415,7 +415,7 @@ extern int fn_12_22390(u8 *module, int index, u32 *out);
 extern u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct fn_12_26218_Arg3 *arg3, u32 arg4);
 extern int fn_12_22008(struct Movie *, int, int);
 extern void fn_12_252A0(struct fn_12_252A0_Arg0 *arg0);
-extern int fn_12_26534();
+extern int fn_12_26534(struct Movie *movie);
 extern void fn_12_6DE8(void);
 extern s32 fn_12_6ECC(s32 count, void *memory);
 extern u8 lbl_12_bss_7E8C[6164];
@@ -1418,8 +1418,8 @@ struct Movie *movie;
 
 /* --- rel/movie_module/fn_12_26664.c --- */
 
-void fn_12_26664(void) {
-    fn_12_26534();
+void fn_12_26664(struct Movie *movie) {
+    fn_12_26534(movie);
 }
 /* fzgx:end fn_12_26664 */
 

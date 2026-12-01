@@ -640,7 +640,7 @@ extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, 
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_5233C(void *arg0, void *arg1);
 extern uptr fn_1_12F118(void);
-extern u8* fn_1_36AD0();
+extern u8 *fn_1_36AD0(void);
 extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern const f32 lbl_1_rodata_8840;

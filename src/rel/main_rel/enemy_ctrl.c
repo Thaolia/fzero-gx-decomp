@@ -1190,7 +1190,6 @@ extern u8 fn_1_5348(void);
 extern void fn_1_53830(u32, f32, u8, volatile u8 *, volatile u8 *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
 extern u32 fn_1_584AC(void);
 extern u32 fn_1_58C4(void);
-extern u32 fn_1_5910();
 extern s16 fn_1_7B054(void);
 extern int fn_1_8623C(void);
 extern Progress *fn_1_8627C(s32 index);
@@ -1269,7 +1268,6 @@ extern void fn_1_CA218(EnemyCtrl_CA218 *self);
 extern void fn_1_CA2A4(int);
 void fn_1_CA440(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_1_CA690(int, int, int);
-extern void fn_1_CA8FC();
 extern void fn_1_CAB38(u32 arg0, u32 arg1, s32 y);
 extern void fn_1_CADC4(int);
 void fn_1_CAEBC(s32 arg0, s32 arg1, s32 arg2);
@@ -1286,7 +1284,6 @@ extern void fn_1_CD7BC(int);
 extern void fn_1_CDC8C(void);
 extern void fn_1_CEB38(void);
 extern void fn_1_CF5B0(s32);
-extern u32 fn_1_CFA0C();
 extern void fn_1_CFA4C(u32, u32);
 extern void fn_1_CFB28(s16 unused, f32 value);
 extern void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3);
@@ -1318,8 +1315,6 @@ void fn_1_D0E74(void);
 void fn_1_D0F60(void);
 
 extern void fn_1_C489C(void *arg0);
-extern void fn_1_CB424();
-extern void fn_1_CC280();
 
 /* main scaffold aliases (temporary) */
 extern u8 lbl_1_data_3D290__fzgx_offset_0[];

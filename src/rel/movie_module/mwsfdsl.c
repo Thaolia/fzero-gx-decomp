@@ -122,12 +122,12 @@ extern const u8 lbl_12_rodata_1420[];
 extern void MWSFSVM_Error(const char *format, ...);
 extern const u8 lbl_12_rodata_12E0[];
 extern s32 fn_800570DC(void *lsc, const char *filename);
-extern int fn_12_3A36C();
+extern s32 fn_12_3A36C(void *object);
 extern void fn_80056730(uptr arg0, u32 arg1);
 extern int fn_12_23280(void *arg0);
 extern char lbl_12_rodata_130C[42];
-extern void fn_800567EC();
-extern u32 fn_80056C20();
+extern void fn_800567EC(uptr arg0, u32 arg1);
+extern s32 fn_80056C20(uptr arg0);
 extern u8 lbl_12_bss_1B780[288];
 extern s32 fn_8004F818(s32 arg0, s32 arg1, char *arg2, u32 *arg3, u32 *arg4, u32 *arg5);
 extern s32 fn_80056E9C(void *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);
@@ -171,12 +171,12 @@ void fn_12_341E4(MovieState *movie, int value) {
 
 struct fn_12_3428C_Arg0 {
     u8 pad_0[0x4C];
-    u32 unk_4C;
+    uptr unk_4C;
 };
 
-void fn_12_3428C(struct fn_12_3428C_Arg0 *arg0) {
+void fn_12_3428C(struct fn_12_3428C_Arg0 *arg0, u32 value) {
     if (arg0->unk_4C != 0) {
-    fn_800567EC(arg0->unk_4C);
+    fn_800567EC(arg0->unk_4C, value);
     }
 }
 /* fzgx:end fn_12_3428C */
@@ -186,14 +186,14 @@ void fn_12_3428C(struct fn_12_3428C_Arg0 *arg0) {
 
 int fn_12_342B8(void *loader) {
     u32 t0;
-    t0 = fn_80056C20(loader);
+    t0 = fn_80056C20((uptr)loader);
     return ((u32)__cntlzw((3 - t0)) >> 5);
 }
 /* fzgx:end fn_12_342B8 */
 
 /* fzgx:begin fn_12_342E4 */
 const char *fn_12_342E4(MwsPlayer *player, int index) {
-    if (!fn_12_3A36C()) {
+    if (!fn_12_3A36C(player)) {
         MWSFSVM_Error(lbl_12_rodata_1338);
         return 0;
     }
@@ -500,7 +500,7 @@ struct fn_12_3496C_3_MovieModule {
 
 
 void fn_12_3496C(struct fn_12_3496C_3_MovieModule *self, void *arg) {
-    if (fn_12_3A36C(self, arg) == 0) {
+    if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error((const char *)lbl_12_rodata_1420);
     } else {
         fn_80056730((uptr)self->field_4c, (uptr)arg);
@@ -574,7 +574,7 @@ struct fn_12_34AB0_3_MovieModule {
 void fn_12_34AB0(struct fn_12_34AB0_3_MovieModule *self, void *arg) {
     const u8 *base = lbl_12_rodata_12E0;
 
-    if (fn_12_3A36C(self, arg) == 0) {
+    if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error((const char *)(base + 0x260));
     } else if (arg == 0) {
         MWSFSVM_Error((const char *)(base + 0x290));

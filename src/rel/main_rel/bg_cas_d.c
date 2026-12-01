@@ -237,7 +237,7 @@ extern void fn_1_FFE7C(void *);
 extern void fn_1_10069C(void *);
 extern void fn_800736C0(u32, F65Color);
 extern void fn_1_FD3A8(void *arg0, f32 arg1);
-extern void fn_1_9A508();
+extern void fn_1_9A508(void);
 extern const f32 lbl_1_rodata_76A8;
 extern int sprintf(char *s, const char *format, ...);
 extern uptr fn_1_435C(uptr value);
@@ -246,7 +246,7 @@ extern void fn_1_1018BC(void);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_101BC4(uptr arg0);
 extern void *fn_80071484(char *arg0);
-extern void * fn_80070F44();
+extern void *fn_80070F44(char *arg0, void *arg1);
 extern void GXInvalidateTexAll(void);
 extern u8 lbl_1_data_3F0C0__fzgx_offset_0[];
 extern u8 lbl_1_data_3F0DC__fzgx_offset_0[];
@@ -285,7 +285,7 @@ void fn_1_FE5E4(void) {
     Obj_1_data_2A7E0_At3C *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
-    fn_1_9A508(&lbl_1_data_2A7E0);
+    fn_1_9A508();
     fn_1_FFC60(obj);
     fn_1_FEC7C(obj);
     ((Obj_1_data_2A7E0_At3C_Ext *)obj)->unk_1B1E4 = 0;
@@ -1784,7 +1784,7 @@ void fn_1_1013C0(void) {
 
 void fn_1_1013C4(void) {
     Obj_1_data_2A7E0_At3C *ptr = lbl_1_data_2A7E0.unk_3C;
-    fn_1_9A508(&lbl_1_data_2A7E0);
+    fn_1_9A508();
     ptr->unk_0 = -1;
 }
 /* fzgx:end fn_1_1013C4 */

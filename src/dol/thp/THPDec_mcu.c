@@ -55,7 +55,8 @@ extern f32 lbl_801A7194;
 extern f32 lbl_801A7198;
 extern f32 lbl_801A719C;
 extern f32 lbl_801A71A0;
-extern s32 fn_8003D42C();
+struct fn_8003D42C_Arg0;
+extern u32 fn_8003D42C(struct fn_8003D42C_Arg0 *arg0);
 
 u32 fn_8003B798(uptr arg0, u32 arg1);
 s32 fn_8003B8A8(struct ThpRoot *self, u8 index);
@@ -128,26 +129,26 @@ u32 fn_8003B798(uptr arg0, u32 arg1) {
     u32 n;
     s32 i;
 
-    v = fn_8003D42C(arg0, arg1);
+    v = fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
     n = arg1 & 0xFF;
     if (n == 1) {
         return v;
     }
     if (n == 2) {
-        return (v << 1) + fn_8003D42C(arg0);
+        return (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
     }
     if (n == 3) {
-        v = (v << 1) + fn_8003D42C(arg0);
-        return (v << 1) + fn_8003D42C(arg0);
+        v = (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
+        return (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
     }
-    v = (v << 1) + fn_8003D42C(arg0);
-    v = (v << 1) + fn_8003D42C(arg0);
-    v = (v << 1) + fn_8003D42C(arg0);
+    v = (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
+    v = (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
+    v = (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
     if (n == 4) {
         return v;
     }
     for (i = 4; i < (s32)n; i++) {
-        v = (v << 1) + fn_8003D42C(arg0);
+        v = (v << 1) + fn_8003D42C((struct fn_8003D42C_Arg0 *)arg0);
     }
     return v;
 }
@@ -159,10 +160,10 @@ s32 fn_8003B8A8(struct ThpRoot *self, u8 index) {
 
     table = &self->table[index];
     i = 1;
-    value = fn_8003D42C(self);
+    value = fn_8003D42C((struct fn_8003D42C_Arg0 *)self);
     while (value > table->unk_14[i]) {
         value <<= 1;
-        value |= fn_8003D42C(self);
+        value |= fn_8003D42C((struct fn_8003D42C_Arg0 *)self);
         i++;
     }
     return ((u8 *)(value + table->unk_5c[i]))[table->unk_10];
@@ -173,12 +174,12 @@ s32 fn_8003B930(sptr value, struct ThpTable *data) {
     int result;
     int index;
     index = 1;
-    result = fn_8003D42C(value);
+    result = fn_8003D42C((struct fn_8003D42C_Arg0 *)value);
     cursor = (u8 *)data + 4;
 
     while (result > *(int *)(cursor + LAYOUT_OFFSETOF(struct ThpTable, unk_14))) {
         result <<= 1;
-        result |= fn_8003D42C(value);
+        result |= fn_8003D42C((struct fn_8003D42C_Arg0 *)value);
         cursor += 4;
         index += 1;
     }

@@ -467,13 +467,15 @@ extern u8 lbl_1_rodata_BD88[2400];
 extern u8 lbl_1_rodata_C6E8[1200];
 extern u8 lbl_1_rodata_CCDC[308];
 extern void fn_1_14FD7C(u32 *, u32);
-extern void fn_1_9A508();
+extern void fn_1_9A508(void);
 extern void fn_1_9AD54(void);
 extern u32 fn_1_9D260(void);
 extern void fn_1_150D3C(Object *obj, void *arg);
 extern void fn_1_150654(void);
-extern void fn_1_150CEC();
-extern void fn_1_150ED0();
+struct fn_1_150CEC_Object;
+extern void fn_1_150CEC(struct fn_1_150CEC_Object *obj);
+struct fn_1_150ED0_Object;
+extern void fn_1_150ED0(struct fn_1_150ED0_Object *obj, void *arg);
 extern void fn_1_9AD88(void);
 extern void fn_1_151054(State151054 *arg0);
 extern void fn_1_103090(void *entry);
@@ -507,7 +509,13 @@ extern const u8 lbl_1_rodata_9828[172];
 extern const u8 lbl_1_rodata_98D4[208];
 extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
 extern const f32 lbl_1_rodata_9C30;
-extern void fn_1_55FF0();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the K&R callers below pass an f64 parameter, which reaches
+ * the f32 parameter in f1 unconverted; an f32 prototype adds an frsp there */
+extern void fn_1_55FF0(f64 scale);
+#else
+extern void fn_1_55FF0(f32 scale);
+#endif
 extern void fn_80072558(void);
 extern void fn_1_151C3C(s16 index, s16 row);
 extern void fn_1_556B8(void *value);
@@ -1028,7 +1036,7 @@ FZGX_OWNER(lbl_1_data_44808);
 #define lbl_1_data_44808__fzgx_offset_0 ((u8 *)(lbl_1_data_44808__fzgx_owner + 0x0))
 #endif
 extern struct Names lbl_1_rodata_CE10;
-extern s16 fn_1_3F0C8();
+extern s16 fn_1_3F0C8(void);
 extern void fn_1_1507C4(Fn183D28Vec3 *pos, Fn183D28Vec3 *vel);
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(u32 arg0);
@@ -4389,7 +4397,7 @@ f64 arg4;
     same = lbl_1_rodata_9C30 == arg4;
     if (arg1 != 0) {
         if (!same) {
-            fn_1_55FF0();
+            fn_1_55FF0(arg4);
         }
 
         entry = (s16 *)arg0;
@@ -4467,7 +4475,7 @@ f64 arg4;
     same = (lbl_1_rodata_9C30 == arg4);
     if (arg1 != 0) {
         if (same == 0) {
-            fn_1_55FF0();
+            fn_1_55FF0(arg4);
         }
 
         p = (unsigned char *)arg0;
@@ -6335,7 +6343,7 @@ void fn_1_150518(void) {
 
     obj->unk_84 = 0;
     obj->unk_2724 = 0;
-    fn_1_9A508(&lbl_1_data_2A7E0);
+    fn_1_9A508();
     fn_1_150C8C( (fn_1_150C8C_Object *)(Obj_1_data_2A7E0_At3C *)(obj));
     fn_1_150F30( (fn_1_150F30_StaticDisp *)(Obj_1_data_2A7E0_At3C *)(obj));
     obj->unk_0 = 1;
@@ -6353,7 +6361,7 @@ void fn_1_150570(void) {
 void fn_1_150574(void) {
     Obj_1_data_2A7E0_At3C *display = lbl_1_data_2A7E0.unk_3C;
 
-    fn_1_150CEC(display);
+    fn_1_150CEC((struct fn_1_150CEC_Object *)display);
     fn_1_151668( (fn_1_151668_StaticDisp *)(display));
 }
 /* fzgx:end fn_1_150574 */
@@ -6382,7 +6390,7 @@ void fn_1_150608(void) {
     value = lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD88();
     result = fn_1_9D260();
-    fn_1_150ED0(value, result);
+    fn_1_150ED0((struct fn_1_150ED0_Object *)value, (void *)(uptr)result);
 }
 /* fzgx:end fn_1_150608 */
 
@@ -6422,7 +6430,7 @@ void fn_1_150654(void) {
     s32 x;
 
     base = (s32 *)lbl_1_data_2A7E0.unk_3C;
-    if (fn_1_3F0C8(&lbl_1_data_2A7E0) == 40) {
+    if (fn_1_3F0C8() == 40) {
         return;
     }
 

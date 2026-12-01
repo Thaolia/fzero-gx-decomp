@@ -6,8 +6,9 @@
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
-extern void fn_1_DAF94();
-extern s32 fn_1_5910();
+struct Obj;
+extern void fn_1_DAF94(struct Obj *obj);
+extern u32 fn_1_5910(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: retail loads &lbl_1_data_2A7E0 into r3 before this
  * call; fn_1_9D260 takes no argument and returns a mode mask */
@@ -22,7 +23,7 @@ extern s16 fn_1_3F0C8(void);
 extern void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2);
 extern void *fn_1_548AC(s32);
 extern void fn_1_5489C(void *, void *);
-extern void lbl_8006DCA4();
+extern void lbl_8006DCA4(void);
 extern void fn_1_DB53C(void *, f32);
 extern void fn_1_105AB8(u8 *base, s32 value);
 
@@ -40,14 +41,14 @@ void fn_1_DAD6C(void) {
 
     obj = lbl_1_data_2A7E0.unk_3C;
     fn_1_9A508();
-    fn_1_DAF94(obj);
+    fn_1_DAF94((struct Obj *)obj);
 }
 /* fzgx:end fn_1_DAD6C */
 
 /* fzgx:begin fn_1_DADA8 */
 #include "types.h"
 
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 extern void fn_1_5948(u32);
 extern void fn_1_627C(s32 index);
 
@@ -73,12 +74,13 @@ void fn_1_DADA8(void) {
 /* fzgx:end fn_1_DADA8 */
 
 /* fzgx:begin fn_1_DAE24 */
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 extern void fn_1_5948(u32);
 
 extern void fn_1_106084(void *target, s32 index, f32 x, f32 y, f32 z);
 extern void fn_1_627C(s32 index);
-extern void fn_1_DB138();
+struct BgSanContext;
+extern void fn_1_DB138(struct BgSanContext *context);
 
 void fn_1_DAE24(void) {
     s32 count;
@@ -101,7 +103,7 @@ void fn_1_DAE24(void) {
         fn_1_627C(index);
         value++;
     }
-    fn_1_DB138(object);
+    fn_1_DB138((struct BgSanContext *)object);
 }
 /* fzgx:end fn_1_DAE24 */
 
@@ -112,7 +114,8 @@ void fn_1_DAEF8(void) {
 /* fzgx:end fn_1_DAEF8 */
 
 /* fzgx:begin fn_1_DAEFC */
-extern void fn_1_DB198();
+struct BgSanObject;
+extern void fn_1_DB198(struct BgSanObject *object, void *arg1);
 
 // Initializes the current background object and updates it for the active state.
 void fn_1_DAEFC(void) {
@@ -121,7 +124,7 @@ void fn_1_DAEFC(void) {
 
     slot = fn_1_5910();
     background = lbl_1_data_2A7E0.unk_3C;
-    fn_1_DB198(background, FN_1_9D260());
+    fn_1_DB198((struct BgSanObject *)background, FN_1_9D260());
     fn_1_9AD88();
     if (fn_1_7B054() == 42) {
         if (fn_1_3F0C8() != 39) {
@@ -142,7 +145,7 @@ void fn_1_DAF90(void) {
 /* fzgx:end fn_1_DAF90 */
 
 /* fzgx:begin fn_1_DAF94 */
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Elem { V3 pos; f32 w; } Elem;
@@ -197,24 +200,25 @@ void fn_1_DAF94(Obj *obj) {
 /* fzgx:end fn_1_DAF94 */
 
 /* fzgx:begin fn_1_DB138 */
-typedef struct {
+typedef struct BgSanContext {
     u8 unk_00[0x10];
     s32 unk_10;
 } BgSanContext;
 
-extern u32 fn_1_58C4();
-extern void fn_1_DB268();
+extern u32 fn_1_58C4(void);
+struct Fn1DB268_Effect;
+extern void fn_1_DB268(struct Fn1DB268_Effect *effect);
 
 // Process each background-san entry when the object is in an eligible state.
 void fn_1_DB138(BgSanContext *context) {
     u8 *entry;
     s32 count;
 
-    if (fn_1_58C4(context) < 2) {
+    if (fn_1_58C4() < 2) {
         count = context->unk_10;
         entry = (u8 *)context + 0x14;
         while (count > 0) {
-            fn_1_DB268(entry);
+            fn_1_DB268((struct Fn1DB268_Effect *)entry);
             count -= 1;
             entry += 0x1020;
         }
@@ -245,7 +249,7 @@ typedef struct BgSanAllocation {
     void *unk_08;
 } BgSanAllocation;
 
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 extern void *fn_1_5448C(BgSanPosition *position);
 extern void fn_1_DB53C(void *, f32);
 
@@ -255,11 +259,11 @@ void fn_1_DB198(BgSanObject *object, void *arg1) {
     void *result;
     BgSanAllocation *allocation;
 
-    if (fn_1_58C4((Obj_1_data_2A7E0 *)object) < 2 && object->unk_10 != 0) {
+    if (fn_1_58C4() < 2 && object->unk_10 != 0) {
         position.unk_00 = (((f32 *)object->unk_14)[3] + object->unk_824) * 0.5f;
         position.unk_04 = (((f32 *)object->unk_14)[4] + object->unk_828) * 0.5f;
         position.unk_08 = (((f32 *)object->unk_14)[5] + object->unk_82c) * 0.5f;
-        lbl_8006DCA4(object->unk_14);
+        lbl_8006DCA4();
         result = fn_1_5448C(&position);
         allocation = (BgSanAllocation *)fn_1_548AC(12);
         if (allocation != 0) {
@@ -298,7 +302,7 @@ typedef struct {
     f32 scale;
 } Fn1DB268_Source;
 
-typedef struct {
+typedef struct Fn1DB268_Effect {
     Fn1DB268_Source *source;
     Fn1DB268_Vec pos;
     s32 age;
@@ -306,7 +310,7 @@ typedef struct {
     Fn1DB268_Trail trail;
 } Fn1DB268_Effect;
 
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 extern u32 lbl_801A66A0;
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006D7DC(void *);
@@ -456,10 +460,10 @@ typedef struct DB53CData2A7E0 {
 s32 lbl_1_data_3DC70 = -1;
 extern uptr lbl_801A6D00;
 
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 
 extern s32 fn_1_6F84(void);
-extern f32 fn_1_DC084();
+extern f32 fn_1_DC084(Vec3 *pos);
 extern s32 fn_1_54E34(DB53CVec *, f32);
 extern s16 camera_get_mode(void);
 extern s32 camera_get_flags(void);
@@ -468,7 +472,7 @@ extern void fn_1_862D4(s32, DB53CVec *);
 extern u32 fn_1_864E8(s32);
 extern u32 fn_1_1FC98(DB53CVec *, s32);
 extern u8 *fn_1_8627C(s32);
-extern void fn_1_DB9B0();
+extern void fn_1_DB9B0(void *arg0, void *arg1);
 
 extern void u_gxutil_upload_some_mtx(uptr, u32);
 extern void fn_80072864(s32);
@@ -539,7 +543,7 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
         mid.y = 0.5f * (a.y + b.y);
         mid.z = 0.5f * (a.z + b.z);
 
-        dist = fn_1_DC084(&mid);
+        dist = fn_1_DC084((Vec3 *)&mid);
         if (dist > 2000.0f) {
             if (dist > 2500.0f) {
                 item->alpha = 0.0f;
@@ -619,12 +623,12 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
 /* end game/main_rel/bg_san_types.h */
 /* takes the handler (reads handler->unk_08); non-prototype so Handler.unk_04 accepts it */
 
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 
 
 
 
-extern void fn_1_DB9B0();
+extern void fn_1_DB9B0(void *arg0, void *arg1);
 
 extern f32 lbl_8006D188(s32);
 extern f32 lbl_8006D534(Vec3 *, Vec3 *);
@@ -676,7 +680,7 @@ static inline void DB9B0_tex(f32 s, f32 t) {
 }
 
 #pragma opt_lifetimes off
-void fn_1_DB9B0(void *arg0) {
+void fn_1_DB9B0(void *arg0, void *arg1) {
     s32 v3_r2;
     Sig_fn_1_DB9B0_DB53CObj *v1;
     u8 *v0;
@@ -775,7 +779,7 @@ void fn_1_DB9B0(void *arg0) {
 /* fzgx:end fn_1_DB9B0 */
 
 /* fzgx:begin fn_1_DC084 */
-extern u32 fn_1_58C4();
+extern u32 fn_1_58C4(void);
 extern void fn_1_681C(u8, void *);
 extern f32 lbl_8006D0B4(f32 value);
 

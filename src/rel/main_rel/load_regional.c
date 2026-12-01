@@ -68,7 +68,7 @@ extern int fn_1_46144(LoadArchive *archive, s32 locked, s32 named);
 extern void *memset(void *, int, u32);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_45E98(u32 arg0, void *arg1);
-extern s32 fn_8000700C();
+extern s32 fn_8000700C(const char *path);
 extern void DCInvalidateRange(void *, u32);
 extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
@@ -88,7 +88,6 @@ extern u8 lbl_1_bss_3E024[52];
 extern char lbl_1_data_1A3AC[5];
 extern char *strcpy(char *dst, const char *src);
 extern u32 lbl_801A6410;
-extern u32 fn_1_4630();
 extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
 extern char *strcat(char *dest, const char *src);
 extern void fn_1_48004(s32 index, s32 image);
@@ -257,12 +256,12 @@ s32 fn_1_45E84(s32 value) {
 /* fzgx:end fn_1_45E84 */
 
 /* fzgx:begin fn_1_46C70 */
-s32 fn_1_46C70(void) {
+s32 fn_1_46C70(const char *path) {
     s32 value;
     s32 i;
     LoadEntry *entry;
 
-    value = fn_8000700C();
+    value = fn_8000700C(path);
     if (value == -1) {
         return -1;
     }
@@ -280,13 +279,14 @@ s32 fn_1_46C70(void) {
 /* fzgx:end fn_1_46C70 */
 
 /* fzgx:begin fn_1_46DC4 */
-s32 fn_1_46DC4(s32 value) {
+s32 fn_1_46DC4(const char *path) {
     LoadEntry *entry;
     s32 count;
     s32 i;
+    s32 value;
 
     count = 0;
-    value = fn_8000700C( (const char *)(s32)(value));
+    value = fn_8000700C(path);
     entry = lbl_1_bss_384D8.entries;
     for (i = 0; i < 1024; i++, entry++) {
         if ((entry->flags & 0x10000000) != 0 &&

@@ -686,9 +686,9 @@ typedef void (*MPVErrorCallback)(void *object, int error);
 extern s32 fn_12_C218(void *arg0, MovieArgs *args, s32 *result);
 extern s32 fn_12_24A88(void *object, s32 error);
 extern s32 fn_12_2D73C(u8 *base, int index);
-extern void fn_12_24970();
+extern void fn_12_24970(void *work);
 extern void fn_12_2AB00(void *);
-extern void fn_12_24950();
+extern void fn_12_24950(void *work);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern s32 fn_12_26D68(void *movie, MovieSetup *setup);
@@ -767,7 +767,7 @@ int fn_12_21C00(fn_12_298AC_SfdHandle *handle, int buffer_index);
 extern void fn_12_21F48(u8 *module, int index, void *movie, void *stream);
 void fn_12_21FA4(fn_12_298AC_SfdHandle *handle, int buffer_index, unsigned char **position, unsigned char **end_position);
 extern void *fn_12_23F00(fn_12_29FF8_MovieModule *module);
-extern s32 fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 extern int fn_12_298AC(fn_12_298AC_SfdHandle *handle, int *active_size, int *delimiter_type);
 extern int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_type, int *processed);
 extern int fn_12_21D50(fn_12_29FF8_MovieModule *module, int value);
@@ -776,7 +776,7 @@ extern int fn_12_21E94(fn_12_29FF8_MovieModule *module, int value);
 extern int fn_12_2F1B4(fn_12_29FF8_MovieModule *module, int value);
 extern void fn_12_21D60(fn_12_29FF8_MovieModule *module, int value, int flag);
 extern void fn_12_21D40(void *base, int index, int value);
-extern int fn_12_29FF8();
+extern int fn_12_29FF8(fn_12_29FF8_MovieModule *module);
 extern void fn_12_D038(void);
 extern u8 lbl_12_bss_9710[73760];
 extern s32 fn_12_D0B8(s32 id, void *buf);
@@ -3029,7 +3029,7 @@ fn_12_29FF8_MovieModule *module;
             if (module == 0) {
                 v = 0;
             } else {
-                if (fn_12_24990( (uptr)(fn_12_29FF8_MovieModule *)(module)) != 0) {
+                if (fn_12_24990((uptr)(fn_12_29FF8_MovieModule *)(module)) != 0) {
                     fn_12_24A88(0, (0xff00 << 16) | 0x181);
                     break;
                 }
@@ -3119,8 +3119,8 @@ done:
 /* --- rel/movie_module/fn_12_2A308.c --- */
 /* --- rel/movie_module/fn_12_2A308.c --- */
 
-void fn_12_2A308(void) {
-    fn_12_29FF8();
+void fn_12_2A308(fn_12_29FF8_MovieModule *module) {
+    fn_12_29FF8(module);
 }
 /* fzgx:end fn_12_2A308 */
 
@@ -3204,7 +3204,7 @@ int fn_12_2A434(fn_12_2A434_MovieModule *module, void *source, int count, int st
     MovieQueue *queue;
     int i;
 
-    if (fn_12_24990(module, source)) {
+    if (fn_12_24990((uptr)module)) {
         return fn_12_24A88(0, 0xff000185);
     }
 
@@ -3227,7 +3227,7 @@ int fn_12_2A434(fn_12_2A434_MovieModule *module, void *source, int count, int st
 u32 fn_12_2A508(uptr arg0) {
     uptr v0;
     u32 t0, t1, t2;
-    t0 = ((u32)fn_12_24990(arg0));
+    t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
@@ -3246,7 +3246,7 @@ u32 fn_12_2A508(uptr arg0) {
 /* fzgx:begin fn_12_2A55C */
 int fn_12_2A55C(void *arg0, int *arg1) {
     *arg1 = 0;
-    if (fn_12_24990(arg0, arg1)) {
+    if (fn_12_24990((uptr)arg0)) {
         return fn_12_24A88(0, 0xff000182);
     }
     *arg1 = fn_12_2ABF0(arg0);
@@ -3267,7 +3267,7 @@ int fn_12_2A5C8(fn_12_2A5C8_MovieModule *arg0, int arg1, int arg2) {
 
     if (arg0 == 0) {
         result = 0;
-    } else if (fn_12_24990(arg0, arg1)) {
+    } else if (fn_12_24990((uptr)arg0)) {
         return fn_12_24A88(0, 0xff000181);
     } else {
         result = *(void **)arg0->field_1b30;

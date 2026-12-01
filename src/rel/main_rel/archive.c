@@ -284,11 +284,11 @@ extern u8 fn_1_B7C00(void);
 extern int lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 lbl_1_bss_8CA44[10];
-extern uptr fn_1_435C();
+extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(u32 arg0, u32 arg1, void *arg2, u32 arg3);
 extern void fn_8006A9B4(void *arg0, void *arg1);
 extern void fn_80006E10(const char *path);
-extern void fn_1_12DAEC(fn_1_12DAEC_2_Object *objs, fn_1_12DAEC_2_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked);
+extern void fn_1_12DAEC(fn_1_12DAEC_2_Object *objs, fn_1_12DAEC_2_Object *subObjs, u32 arg2, uptr owner, s32 *handles, s32 *subHandles, s32 tracked);
 extern void fn_1_12C524(void *arg);
 extern void fn_1_12C000(void *arg, s16 count);
 extern void fn_1_8CED0(void *arg, u16 a, u16 b);
@@ -1209,13 +1209,13 @@ void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 
     s16 var_r30;
 
     if ((*arg5) != -1) {
-        fn_1_435C(arg2);
+        fn_1_435C((uptr)arg2);
         fn_1_426C((*arg5));
         (*arg5) = -1;
     }
     if (!(((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x80000000)) {
         var_r30 = 4;
-        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(*(void **)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(*(void **)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), arg1, arg3, (s32 *)arg4, *(u32 *)((u8 *)(arg0) + 52));
+        fn_1_12DAEC( (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(*(void **)((u8 *)(arg0) + 4))), (fn_1_12DAEC_2_Object *)((fn_1_12DAEC_Object *)(*(void **)((u8 *)(arg0) + 8))), *(u32 *)((u8 *)(arg0) + 24), (uptr)arg1, arg3, (s32 *)arg4, *(u32 *)((u8 *)(arg0) + 52));
         fn_1_12C524( *(void **)((u8 *)(arg0) + 12));
         if (((struct fn_1_12B3F8_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)->unk_94 & 0x20000000) {
             var_r30 = 1;
@@ -2439,7 +2439,7 @@ extern void fn_1_8F62C(void *car);
 #ifndef ARCHIVE_C_PROLOGUE
 extern void *fn_1_12F118(void);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
-extern void *fn_1_435C(void *);
+extern uptr fn_1_435C(uptr);
 extern sptr fn_1_3F8C(const char *, void (*)(void), void *, u32);
 extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
 extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
@@ -2510,7 +2510,7 @@ static inline void fn_1_12D404_alloc(void *p, u8 *data) {
 static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], uptr arg6, uptr arg3, s32 v1, s32 j) {
             for (j = 0; (s16)j < fn_1_12D404_count(v6); j++) {
                 if (fn_1_12D404_sub(v6, j) != -1) {
-                    fn_1_435C((void *)arg3);
+                    fn_1_435C(arg3);
                     arg5[v1][j] = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, (void (*)(void))fn_1_8F62C, arg1 + v1 * 0x9C0 + j * 0x4E0, arg6);
                 }
             }
@@ -2559,7 +2559,7 @@ void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)
             } else {
                 fn_1_8F45C((Fn1_8F45C_Object *)(p0), value, v12, arg7);
             }
-            fn_1_435C((void *)arg6);
+            fn_1_435C(arg6);
             *p4 = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, (void (*)(void))fn_1_8F62C, p0, saved_arg6);
             fn_1_12CEA8(v6, p1, v12, arg7, arg8);
             fn_1_12D404_children(v6, p1, p5, saved_arg6, arg6, 0, 0);
@@ -2641,7 +2641,7 @@ static inline void fn_1_12DAEC_release_object(u8 *strings, fn_1_12DAEC_2_Object 
     }
 }
 
-static inline void fn_1_12DAEC_release_handle(void *owner, s32 *handle) {
+static inline void fn_1_12DAEC_release_handle(uptr owner, s32 *handle) {
     if (*handle != -1) {
         fn_1_435C(owner);
         fn_1_426C(*handle);
@@ -2692,7 +2692,7 @@ static inline s16 fn_1_12DAEC_count(s16 id) {
 }
 
 #pragma opt_lifetimes off
-void fn_1_12DAEC(fn_1_12DAEC_2_Object *objs, fn_1_12DAEC_2_Object *subObjs, u32 arg2, void *owner, s32 *handles, s32 *subHandles, s32 tracked) {
+void fn_1_12DAEC(fn_1_12DAEC_2_Object *objs, fn_1_12DAEC_2_Object *subObjs, u32 arg2, uptr owner, s32 *handles, s32 *subHandles, s32 tracked) {
     struct { fn_1_12DAEC_Slot *value; } slot;
     s32 *handle;
     fn_1_12DAEC_2_Object *obj0;
@@ -3301,7 +3301,7 @@ s32 fn_1_12F258(void) {
 /* fzgx:begin fn_1_12F28C */
 void fn_1_12F28C(void *arg0, s32 *task, s32 priority, u8 *arg3) {
     fn_1_7B2E8(*arg3);
-    fn_1_435C(arg0);
+    fn_1_435C((uptr)arg0);
     *task = fn_1_3F8C((char *)lbl_1_data_40BC0, (void *)fn_1_13C1A0, arg3, priority);
 }
 /* fzgx:end fn_1_12F28C */
@@ -3316,7 +3316,7 @@ void fn_1_12F308(void) {
 // Resets the active archive entry before advancing archive processing.
 void fn_1_12F30C(void *arg0, s32 *task) {
     if (*task != -1) {
-        fn_1_435C(arg0, task);
+        fn_1_435C((uptr)arg0);
         fn_1_426C(*task);
         *task = -1;
     }

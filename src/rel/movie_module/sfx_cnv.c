@@ -273,16 +273,16 @@ extern void fn_12_3D740(void* buffer);
 extern void fn_12_309C(uptr a, uptr b, uptr c);
 extern void fn_12_34E4(void *arg0, void *arg1, void *arg2);
 extern void fn_12_3508(void *alpha, s32 adjustment, void *table);
-extern void fn_12_3D730();
-extern void fn_12_3D734();
-extern void fn_12_3D73C();
+extern void fn_12_3D730(void *source, void *destination);
+extern void fn_12_3D734(void *source, void *destination, void *table);
+extern void fn_12_3D73C(void *source, void *destination, void *table);
 extern u8 lbl_12_rodata_194[248];
 extern void fn_12_3710(void *object, s32 index, u32 *table);
-extern void fn_12_3DBDC();
-extern void fn_12_3DCEC();
+extern void fn_12_3DBDC(void *source, void *destination, void *table);
+extern void fn_12_3DCEC(void *source, void *destination, void *table);
 extern void fn_12_3DBE0(Fn12_A5C_3 *, Fn12_A5C_2 *, u32 *palette);
 extern void fn_12_3A64(void *object, s32 index, u16 *table);
-extern int fn_12_3074();
+extern int fn_12_3074(void *data, const void *table);
 extern s32 fn_12_3630(const MovieData *movie);
 extern void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3);
 extern void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3);
@@ -291,7 +291,7 @@ extern void fn_12_3C17C(fn_12_D88_Loc *, u8 *, u32 *, s32, s32);
 extern void fn_12_3C4A8(void *, void *, const u32 *);
 extern void fn_12_3C8CC(void *, void *);
 extern u32 lbl_12_rodata_28C;
-extern void fn_12_F70();
+extern void fn_12_F70(struct fn_12_F70_Arg0 *arg0, struct fn_12_F70_Arg1 *arg1, uptr arg2, s32 arg3);
 extern void fn_12_3D968(void* table);
 extern u8 lbl_12_rodata_C0[212];
 extern void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2);
@@ -307,9 +307,9 @@ extern void fn_12_3CB74(CFTYcc420Planar *source, CFTArgb8888Output *destination,
 extern void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height);
 extern void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2);
 extern void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output);
-extern void fn_12_1578();
-extern void fn_12_3D738();
-extern void fn_12_2F04();
+extern void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1, void *arg2);
+extern void fn_12_3D738(void *source, void *destination);
+extern void fn_12_2F04(MovieState *state, MovieData *data, void *arg);
 
 /* fzgx:begin fn_12_8E4 */
 /* --- rel/movie_module/fn_12_8E4.c --- */
@@ -623,12 +623,11 @@ typedef struct {
 } fn_12_F70_Loc8;
 
 
-void fn_12_F70(arg0, arg1, arg2, arg3, arg4)
+void fn_12_F70(arg0, arg1, arg2, arg3)
 struct fn_12_F70_Arg0 *arg0;
 struct fn_12_F70_Arg1 *arg1;
 uptr arg2;
 s32 arg3;
-s32 arg4;
 {
     fn_12_F70_Loc24 loc24;
     fn_12_F70_Loc8 loc8;
@@ -1649,7 +1648,7 @@ void *arg;
 /* --- rel/movie_module/fn_12_3054.c --- */
 /* --- rel/movie_module/fn_12_3054.c --- */
 
-void fn_12_3054(void) {
-    fn_12_2F04();
+void fn_12_3054(MovieState *state, MovieData *data, void *arg) {
+    fn_12_2F04(state, data, arg);
 }
 /* fzgx:end fn_12_3054 */

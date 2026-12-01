@@ -18,7 +18,7 @@ extern u8 lbl_8019E250[];
 extern u8 lbl_8019E308[];
 extern struct AvDispCache *lbl_801A6D38;
 extern void *memset(void *, int, u32);
-extern void GXSetTevSwapModeTable();
+extern void GXSetTevSwapModeTable(u32 table, u32 red, u32 green, u32 blue, u32 alpha);
 extern void GXSetTevIndirect(s32, s32, s32, s32, s32, s32, s32, u8, u8, s32);
 extern void fn_800794F0(void *, void *, int);
 extern int memcmp(void *, void *, int);
@@ -241,7 +241,7 @@ void fn_800729B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void fn_80072A50(u32 index, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     u32 *entry = (u32 *)(((u8 *)lbl_801A6D38) + (index << 4) + 0x2c);
 
-    GXSetTevSwapModeTable(index);
+    GXSetTevSwapModeTable(index, arg1, arg2, arg3, arg4);
     entry[0] = arg1;
     entry[1] = arg2;
     entry[2] = arg3;

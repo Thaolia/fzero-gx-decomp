@@ -276,7 +276,6 @@ extern f32 fn_1_A6FE8(void);
 extern void fn_1_862A8(int,void *);
 extern void fn_1_549F4(void *,void *,f32,f32,f32,f32);
 extern void fn_1_54DCC(u8 *data);
-extern void lbl_8006DAEC();
 extern void fn_80008C20(void *,void *,void *);
 extern void lbl_8006DB74(void *);
 extern void fn_8006E2B0(void *,void *);

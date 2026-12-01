@@ -599,7 +599,7 @@ extern const char lbl_12_rodata_17D0[252];
 extern void *fn_80058498(void *buffer, u32 size, u32 extra_size);
 extern void MWSFSVM_Error(const char *format, ...);
 extern void mwSfdDestroy(MwsPlayer *player);
-extern int fn_12_3A36C();
+extern s32 fn_12_3A36C(void *object);
 extern char lbl_12_rodata_18CC[51];
 extern void fn_12_8B4(void *movie, void *arg1, void *arg2);
 extern char lbl_12_rodata_1900[51];
@@ -607,7 +607,7 @@ extern void fn_12_8C8(void *movie, u32 value_08, u32 value_0c);
 extern void fn_12_750(void *movie, u32 value);
 extern u32 fn_12_8D4(void *movie);
 extern u32 lbl_12_rodata_1934;
-extern void fn_12_8DC();
+extern void fn_12_8DC(void *module, s32 value);
 extern u8 lbl_12_rodata_15D0[];
 extern void fn_12_35B08(MovieContext*, MovieData*, void*);
 extern void fn_12_D38(uptr arg0, uptr arg1, uptr arg2);
@@ -624,11 +624,11 @@ extern char lbl_12_rodata_1C5C[48];
 extern void fn_12_147C(void *value, void *arg, void *extra);
 extern char lbl_12_rodata_1C8C[51];
 extern u8 lbl_12_rodata_1CC0[200];
-extern void fn_12_3054();
+extern void fn_12_3054(void *state, void *data, void *arg);
 extern void fn_12_339B4(void *, int, int, Sig_fn_12_339B4_MovieOutput *);
 extern uptr fn_12_7E8(struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg1 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg2 *);
 extern void fn_12_30E8(void *movie);
-extern MovieModule_u1 * fn_12_3148();
+extern MovieModule_u1 *fn_12_3148(uptr arg0, s32 arg1);
 extern void fn_12_33D0(void);
 extern void fn_12_33BC(uptr a, uptr b);
 extern void fn_12_341C(void);
@@ -985,7 +985,7 @@ void fn_12_35670(fn_12_3556C_MovieModuleState *self, u32 value) {
 /* fzgx:begin fn_12_35694 */
 /* --- rel/movie_module/fn_12_35694.c --- */
 u32 fn_12_35694(uptr arg0) {
-    if (fn_12_3A36C(arg0) == 0) {
+    if (fn_12_3A36C((void *)arg0) == 0) {
         MWSFSVM_Error((const char *)&lbl_12_rodata_1934);
         return 0;
     }
@@ -995,8 +995,8 @@ u32 fn_12_35694(uptr arg0) {
 
 /* fzgx:begin fn_12_356E8 */
 /* --- rel/movie_module/fn_12_356E8.c --- */
-void fn_12_356E8(MovieModule_u1 *self) {
-    fn_12_8DC(self->field_a8);
+void fn_12_356E8(MovieModule_u1 *self, int mode) {
+    fn_12_8DC(self->field_a8, mode);
 }
 /* fzgx:end fn_12_356E8 */
 
@@ -1012,7 +1012,7 @@ typedef struct fn_12_3570C_MovieModuleState {
 void fn_12_3570C(fn_12_3570C_MovieModuleState *self, int mode) {
     const u8 *text = lbl_12_rodata_15D0;
 
-    if (fn_12_3A36C() == 0) {
+    if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error((const char *)(text + 0x398));
     } else if (self->value_e8 == 0 && mode == 0x101) {
         MWSFSVM_Error((const char *)(text + 0x3cc));
@@ -1031,7 +1031,7 @@ void fn_12_357BC(fn_12_357BC_MovieModuleState *self, void *arg, void *value) {
     u8 local[0x88];
     void *movie;
 
-    if (fn_12_3A36C(self, arg, value) == 0) {
+    if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A30);
     } else if (*(void **)arg == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A60);
@@ -1111,7 +1111,7 @@ void fn_12_35A5C(MovieContext* context, MovieData* data, void* arg) {
     u8 local[0x88];
     void* movie;
 
-    if (fn_12_3A36C() == 0) {
+    if (fn_12_3A36C(context) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1C8C);
     } else if (data->data == 0) {
         MWSFSVM_Error((const char*)lbl_12_rodata_1CC0);
@@ -1306,14 +1306,14 @@ void fn_12_35D74(void *sfx) {
 /* fzgx:begin fn_12_35D94 */
 /* --- rel/movie_module/fn_12_35D94.c --- */
 MovieModule_u1 *fn_12_35D94(void *work, int work_size, int width, int height) {
-    return fn_12_3148(work, work_size);
+    return fn_12_3148((uptr)work, work_size);
 }
 /* fzgx:end fn_12_35D94 */
 
 /* fzgx:begin fn_12_35DB4 */
 /* --- rel/movie_module/fn_12_35DB4.c --- */
 // fn_12_35DB4: returns a constant.
-int fn_12_35DB4(void) {
+int fn_12_35DB4(int width, int height) {
     return 12319;
 }
 /* fzgx:end fn_12_35DB4 */

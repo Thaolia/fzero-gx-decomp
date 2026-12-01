@@ -134,10 +134,10 @@ typedef struct fn_12_23BFC_MovieState {
     s32 unk_2c;
     u8 pad_30[0x10];
 } fn_12_23BFC_MovieState;
-extern void fn_12_24970();
-extern void fn_12_24950();
+extern void fn_12_24970(void *work);
+extern void fn_12_24950(void *work);
 extern u32 fn_12_2D73C(u8 *base, int index);
-extern s32 fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 extern int fn_12_24A88(void *arg0, int arg1);
 extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
@@ -293,7 +293,7 @@ u32 fn_12_23250(uptr arg0) {
 /* --- rel/movie_module/fn_12_23280.c --- */
 
 int fn_12_23280(void *arg0) {
-    if (fn_12_24990()) {
+    if (fn_12_24990((uptr)arg0)) {
         return fn_12_24A88(0, 0xff000161);
     }
     fn_12_2D7DC( (u8 *)(void *)(arg0), 0x31, 1);

@@ -463,9 +463,9 @@ extern void fn_8004C794(ADXTHandle *handle, SJ *input);
 extern s32 fn_12_205BC(MovieModule_u3 *arg0, s32 *arg1, s32 *arg2);
 extern void fn_12_2E41C(void *, void (*)(void), int);
 extern void fn_12_2D7DC(u8 *base, int index, sptr value);
-extern void fn_12_215CC(fn_12_215CC_MovieModule_u1 *movie);
-extern void fn_12_215A4(fn_12_215A4_MovieModule *this);
-extern void fn_12_2157C(fn_12_2157C_MovieModule *self);
+extern void fn_12_215CC(fn_12_215CC_MovieModule_u1 *movie, s32 channel, s32 pan);
+extern s16 fn_12_215A4(fn_12_215A4_MovieModule *this, s32 channel);
+extern void fn_12_2157C(fn_12_2157C_MovieModule *self, s32 volume);
 extern void fn_12_21554(fn_12_214B0_Movie *movie);
 extern void fn_12_214B0(fn_12_214B0_Movie *movie, int value);
 extern int fn_12_23F34(void *module);
@@ -494,7 +494,7 @@ extern s32 fn_8004BD9C(ADXTHandle *arg0);
 extern s32 fn_8004C10C(ADXTHandle *arg0);
 extern s32 fn_8004C05C(ADXTHandle *arg0);
 extern void fn_8004BE98(ADXTHandle *arg0, s32 arg1);
-extern int fn_12_2105C();
+extern int fn_12_2105C(fn_12_2105C_MovieModule_u1 *m);
 extern void fn_80047834(void);
 extern void ADXT_Finish(void);
 extern void fn_800411F4(void);
@@ -506,9 +506,9 @@ extern const f32 lbl_12_rodata_A6C;
 extern f64 fn_80088558(f64 x);
 extern void fn_8004BBC8(ADXTHandle *handle, s32 left, s32 right);
 extern s32 fn_8004BED0(ADXTHandle *arg0);
-extern void fn_8004BF0C();
-extern s16 fn_8004BF68();
-extern void ADXT_SetOutPan();
+extern void fn_8004BF0C(ADXTHandle *arg0, s32 arg1);
+extern s16 fn_8004BF68(ADXTHandle *arg0, s32 arg1);
+extern void ADXT_SetOutPan(ADXTHandle *handle, s32 channel, s32 pan);
 extern u32 lbl_12_rodata_A78;
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
 
@@ -1393,8 +1393,8 @@ fn_12_2105C_MovieModule_u1 *m;
 /* fzgx:end fn_12_2105C */
 
 /* fzgx:begin fn_12_213D8 */
-void fn_12_213D8(void) {
-    fn_12_2105C();
+void fn_12_213D8(fn_12_2105C_MovieModule_u1 *m) {
+    fn_12_2105C(m);
 }
 /* fzgx:end fn_12_213D8 */
 
@@ -1451,20 +1451,20 @@ void fn_12_21554(fn_12_214B0_Movie *movie) {
 /* fzgx:end fn_12_21554 */
 
 /* fzgx:begin fn_12_2157C */
-void fn_12_2157C(fn_12_2157C_MovieModule *self) {
-    fn_8004BF0C(*(void **)self->movie);
+void fn_12_2157C(fn_12_2157C_MovieModule *self, s32 volume) {
+    fn_8004BF0C(*(void **)self->movie, volume);
 }
 /* fzgx:end fn_12_2157C */
 
 /* fzgx:begin fn_12_215A4 */
-void fn_12_215A4(fn_12_215A4_MovieModule *this) {
-    fn_8004BF68(*this->movie);
+s16 fn_12_215A4(fn_12_215A4_MovieModule *this, s32 channel) {
+    return fn_8004BF68(*this->movie, channel);
 }
 /* fzgx:end fn_12_215A4 */
 
 /* fzgx:begin fn_12_215CC */
-void fn_12_215CC(fn_12_215CC_MovieModule_u1 *movie) {
-    ADXT_SetOutPan(*(void **)movie->field_1b74);
+void fn_12_215CC(fn_12_215CC_MovieModule_u1 *movie, s32 channel, s32 pan) {
+    ADXT_SetOutPan(*(void **)movie->field_1b74, channel, pan);
 }
 /* fzgx:end fn_12_215CC */
 

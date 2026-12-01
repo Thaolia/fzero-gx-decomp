@@ -771,8 +771,8 @@ u8 fn_3_14600(void) {
 /* fzgx:end fn_3_14600 */
 
 /* fzgx:begin fn_3_146BC */
-// fn_3_146BC: empty in retail (single blr).
-void fn_3_146BC(void) {
+// fn_3_146BC: empty in retail (single blr); its only caller (toolkit.c) passes one argument.
+void fn_3_146BC(u32 unused) {
 }
 /* fzgx:end fn_3_146BC */
 

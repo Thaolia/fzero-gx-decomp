@@ -67,7 +67,7 @@ typedef struct fn_12_393F0_MovieModule {
 extern void MWSFSVM_Error(const void *, ...);
 extern f64 lbl_12_rodata_24C8;
 extern void fn_12_3A384(Sig_fn_12_3A384_Fn12_3A384_Object *, u32, u32);
-extern s32 fn_12_3A36C();
+extern s32 fn_12_3A36C(void *object);
 extern u8 lbl_12_rodata_24D8[128];
 extern void *fn_12_39CA4(void *);
 extern u8 lbl_12_rodata_2480[];
@@ -222,7 +222,7 @@ typedef struct fn_12_3901C_MovieModule {
 void fn_12_3901C(fn_12_3901C_MovieModule *module) {
     void *movie;
 
-    if (fn_12_3A36C() == 0) {
+    if (fn_12_3A36C(module) == 0) {
         MWSFSVM_Error(lbl_12_rodata_2558);
     } else {
         movie = module->field40;

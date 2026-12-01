@@ -36,7 +36,7 @@ extern uptr lbl_12_bss_5280;
 extern void fn_12_CBC4(void);
 extern uptr lbl_12_bss_528C[25];
 extern s32 fn_12_A660(void *, s32);
-extern void fn_12_20178();
+extern void fn_12_20178(void *movie);
 extern struct fn_12_CCC4_lbl_12_bss_527C lbl_12_bss_527C;
 extern u32 *lbl_12_bss_6900;
 extern u32 *lbl_12_bss_6904;
@@ -302,7 +302,7 @@ s32 fn_12_CBC8(uptr arg0) {
     if (t0 != 0) {
         return fn_12_A660(0, 0xFF030201);
     }
-    fn_12_20178(movie);
+    fn_12_20178((void *)movie);
     if ((lbl_12_bss_528C[18] & 0x10000000) != 0) {
         v1 = 0;
         for (v0 = 256; v0 != 0; v0--) {

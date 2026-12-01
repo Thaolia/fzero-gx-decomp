@@ -105,7 +105,7 @@ extern Sig_fn_12_3310C_MovieEntry * fn_12_3310C(const void *, u32);
 extern int fn_12_32EAC(void *, u32 *);
 extern u32 fn_12_330E0(void *);
 extern void MWSFSVM_Error(const char *format, ...);
-extern int fn_12_3A36C();
+extern s32 fn_12_3A36C(void *object);
 extern u32 lbl_12_rodata_1118;
 extern char lbl_12_rodata_114C[50];
 extern sptr fn_12_3A7D8(void *);
@@ -174,7 +174,7 @@ s32 fn_12_3379C(void *arg0) {
 u32 fn_12_33874(uptr arg0) {
     uptr v0;
     u32 t0;
-    t0 = fn_12_3A36C(arg0);
+    t0 = fn_12_3A36C((void *)arg0);
     v0 = t0;
     if ((s32)t0 == 0) {
     v0 = (uptr)&lbl_12_rodata_1118;
@@ -624,7 +624,7 @@ void *fn_12_34084(fn_12_34084_MovieModule *module) {
 
 
 void fn_12_340D4(fn_12_340D4_MovieModule *self, void *value) {
-    if (fn_12_3A36C(self, value) == 0) {
+    if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_12B0);
     } else {
         self->field_54 = value;

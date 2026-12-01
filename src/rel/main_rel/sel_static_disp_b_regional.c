@@ -208,7 +208,7 @@ extern f32 lbl_1_rodata_93F0[15];
 extern f32 lbl_1_rodata_92C0[22];
 extern f32 lbl_1_rodata_970C[71];
 extern const f32 lbl_1_rodata_946C;
-extern void fn_1_149C2C();
+extern void fn_1_149C2C(void *display_state, void *display_context);
 extern struct fn_1_149C64_lbl_1_bss_8E43C lbl_1_bss_8E43C;
 extern struct fn_1_149C64_lbl_1_bss_8E440 lbl_1_bss_8E440;
 extern void fn_1_149CA4(u32, u32, u32, u32);
@@ -1991,7 +1991,7 @@ extern s32 fn_1_155F7C(void);
 extern s32 fn_1_155F8C(void);
 
 extern char *fn_1_7F49C(u8, void *, char *);
-extern void fn_1_149C2C(void);
+extern void fn_1_149C2C(void *display_state, void *display_context);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 extern void fn_1_49514(fn_1_147508_Color);
@@ -2000,7 +2000,7 @@ extern void fn_1_49590(f32);
 extern void fn_1_495B0(u32);
 extern void fn_1_4962C(void);
 extern void fn_1_496FC(f32, f32);
-extern void fn_1_49738(void (*)(void));
+extern void fn_1_49738(void *);
 
 #pragma opt_propagation off
 
@@ -2118,7 +2118,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
 
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
-extern void fn_1_149C2C(void);
+extern void fn_1_149C2C(void *display_state, void *display_context);
 extern void fn_1_49738(void *);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
@@ -2317,7 +2317,7 @@ extern void fn_1_495C8(u8);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
 extern void fn_1_49738(void *);
-extern void fn_1_149C2C(void);
+extern void fn_1_149C2C(void *display_state, void *display_context);
 
 /* retail .rodata (lbl_1_rodata_92C0) up to this function's constants, so the font packet template (0x58),
  * the int-to-float constant (0x128) and 44.0f, 46.0f, 45.0f land at their retail offsets */
@@ -2380,8 +2380,7 @@ extern void fn_1_149CA4(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern u32 fn_1_A5DB0(void);
 extern u32 fn_1_A5D88(void);
 extern void fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_149C2C(void);
-extern void fn_1_149C2C();
+extern void fn_1_149C2C(void *display_state, void *display_context);
 
 // Rebuild the display state and publish the current display and effect IDs.
 void fn_1_149B64(void* display_state, void* display_context) {
@@ -2416,7 +2415,7 @@ void fn_1_149BF4(void) {
 
 /* fzgx:begin fn_1_149C2C */
 // Forward the four current static-display values to the display-update routine.
-void fn_1_149C2C(void) {
+void fn_1_149C2C(void *display_state, void *display_context) {
     u8* table = (u8*)&lbl_1_bss_8E428;
     u32 position = *(u32*)(table + 0xC);
     u32 direction = *(u32*)(table + 0x14);

@@ -402,7 +402,7 @@ typedef struct {
     u8 id;
 } CasOwner;
 
-typedef struct {
+typedef struct CasState {
     u32 unk_0;
     CasOwner *owner; // 0x4
     u32 unk_8;

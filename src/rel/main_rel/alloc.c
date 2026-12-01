@@ -730,7 +730,7 @@ char lbl_1_data_3548[] = "   asp: %8.3f\n";
 /* fzgx:end fn_1_56B8 */
 
 /* fzgx:begin fn_1_58C4 */
-u8 fn_1_58C4(void) {
+u32 fn_1_58C4(void) {
     Obj_1_bss_F68_Target *obj = lbl_1_bss_F68;
 
     if (obj == 0) {

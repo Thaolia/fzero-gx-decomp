@@ -73,7 +73,15 @@ extern void fn_1_B9BE0(void);
 extern void fn_1_B9C0C(void);
 extern void fn_1_B9DE8(MemcardWork *);
 extern s8 fn_1_BA144(MemcardWork *);
-extern void fn_1_BC29C();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail loads &lbl_3_bss_7ED58 into r3 for these calls, but
+ * the definition (memcard.c) takes no parameter */
+extern void fn_1_BC29C(MemcardWork *work);
+#define EMB_BC29C_CALL(arg) fn_1_BC29C(arg)
+#else
+extern void fn_1_BC29C(void);
+#define EMB_BC29C_CALL(arg) fn_1_BC29C()
+#endif
 extern void fn_1_BC310(MemcardWork *);
 extern void fn_1_C0510(MemcardWork *);
 extern void fn_1_C1394(MemcardWork *);
@@ -450,7 +458,7 @@ void fn_3_BE88(void) {
 
 /* fzgx:begin fn_3_BEF0 */
 void fn_3_BEF0(void) {
-    fn_1_BC29C(&lbl_3_bss_7ED58);
+    EMB_BC29C_CALL(&lbl_3_bss_7ED58);
     fn_1_B9C0C();
 }
 /* fzgx:end fn_3_BEF0 */
@@ -584,7 +592,7 @@ void fn_3_C328(void) {
 
 /* fzgx:begin fn_3_C3B4 */
 void fn_3_C3B4(void) {
-    fn_1_BC29C(&lbl_3_bss_7ED58);
+    EMB_BC29C_CALL(&lbl_3_bss_7ED58);
     fn_1_B9C0C();
     lbl_3_bss_A179C = 1;
     lbl_3_data_1A14 = -1;

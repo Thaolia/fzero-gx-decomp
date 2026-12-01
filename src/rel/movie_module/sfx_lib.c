@@ -14,7 +14,7 @@ typedef struct MovieInner {
 } MovieInner;
 #endif
 extern u8 lbl_12_rodata_448[160];
-extern void fn_12_3D624();
+extern void fn_12_3D624(void);
 extern void fn_12_4A18(void);
 extern void fn_12_4938(void);
 extern void fn_12_35F0(void);
@@ -138,7 +138,7 @@ static inline MovieModule_u1 *find_slot(void) {
  }
  return 0;
 }
-MovieModule_u1 *fn_12_3148(u32 arg0, s32 arg1) {
+MovieModule_u1 *fn_12_3148(uptr arg0, s32 arg1) {
  u8 *p_lbl_12_rodata_448 = lbl_12_rodata_448;
  MovieModule_u1 *v1 = find_slot();
  void *v2;

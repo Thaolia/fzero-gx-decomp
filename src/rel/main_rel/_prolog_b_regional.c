@@ -191,7 +191,7 @@ extern u32 lbl_1_bss_DB0[2];
 extern u32 lbl_1_bss_DA8;
 extern void fn_1_43A4(void);
 extern u32 lbl_1_data_2C70;
-extern int fn_80008E84();
+extern int fn_80008E84(int heap);
 extern uptr lbl_1_bss_DAC;
 extern void fn_8006FFC4(u32 arg0);
 extern void fn_1_48780(void);
@@ -208,10 +208,9 @@ extern void camera_set_state_flag(u8 value);
 extern void fn_1_D31E0(void);
 extern u32 lbl_1_data_2A20;
 extern u32 lbl_1_data_7C0;
-extern void fn_1_15659C();
 extern u8 lbl_1_bss_978[];
 extern u32 lbl_1_data_2B78;
-extern u32 OSGetTick();
+#include "dolphin/os/OSTime.h"
 extern u32 lbl_1_bss_D7C;
 extern u8 lbl_1_bss_DA4;
 extern char lbl_1_data_2C9C[20];
@@ -262,7 +261,6 @@ extern long fn_80009FA4(int heap);
 extern void fn_80077848(void);
 extern void **fn_8007785C(u32 count, s32 useArena);
 extern long fn_800090A4(int heap);
-extern void * fn_80009830();
 extern u32 lbl_1_data_2C74;
 extern Fn1_4730Entry lbl_1_bss_DCC[32];
 
@@ -297,7 +295,7 @@ void fn_1_3BC0(void) {
 /* fzgx:begin fn_1_3BDC */
 void fn_1_3BDC(u32 arg0) {
     u32 t0;
-    t0 = OSGetTick(arg0);
+    t0 = OSGetTick();
     *(u32 *)((u8 *)&lbl_1_bss_D7C + (arg0 << 2)) = t0;
 }
 /* fzgx:end fn_1_3BDC */

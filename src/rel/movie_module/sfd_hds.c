@@ -81,7 +81,7 @@ extern int fn_12_24E94(fn_12_245C4_MovieModule *self);
 extern void fn_12_24570(fn_12_24570_MovieModule *self);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
 extern int fn_12_24670(fn_12_24670_MovieModule *self, void *arg, int size);
-extern void fn_12_33178();
+extern void fn_12_33178(void);
 extern u8 lbl_12_bss_7A50[520];
 extern void fn_12_331A8(s32, u8 *);
 

@@ -166,7 +166,7 @@ MovieEntry *fn_12_3310C(const void *arg0, u32 arg1) {
 /* fzgx:begin fn_12_33178 */
 /* --- rel/movie_module/fn_12_33178.c --- */
 
-void fn_12_33178(u32 arg0) {
+void fn_12_33178(void) {
     if (--lbl_12_bss_1B758 > 0) {
         return;
     }

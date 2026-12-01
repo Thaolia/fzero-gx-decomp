@@ -135,7 +135,8 @@ extern const u8 lbl_3_rodata_288[];
 extern void fn_1_A2D84(u32 arg0);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_1_FC414(void *arg0, int arg1);
-extern void fn_3_11994();
+/* int: the promoted types of the K&R definition's s16 parameters */
+extern void fn_3_11994(int arg0, int arg1, sptr arg2, sptr arg3);
 extern void fn_3_12FD4(u32 arg0, u32 arg1, u32 arg2, f32 *arg3, f32 *arg4);
 extern int fn_3_11930(void);
 extern void lbl_8006D5A4(Vec *a, Vec *b, Vec *out, f32 t);
@@ -154,7 +155,7 @@ extern void fn_1_131004(void);
 extern void fn_1_131050(void *value, u32 state);
 extern void fn_3_11974(void);
 extern void fn_3_131C(s32 arg0, void *arg1);
-extern void fn_3_14C4();
+extern void fn_3_14C4(u8 *arg0);
 #ifdef __MWERKS__
 extern u8 lbl_3_data_1A44__fzgx_offset_0[];
 extern u8 lbl_3_data_1A6C__fzgx_offset_0[];
@@ -775,7 +776,7 @@ void fn_3_FD30(void) {
             fn_80008BA8(&fn_3_FD30__fn_3_FD30_lbl_3_bss_87040.unk_20[idx], &lbl_3_bss_7EE40.unk_20[idx], 0x2060);
             fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_C = 0x2000000;
             fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_10 = 0;
-            fn_3_11994(fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_15, fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_1C, lbl_3_bss_7EE40.unk_20, fn_3_FD30__fn_3_FD30_lbl_3_bss_87040.unk_20);
+            fn_3_11994(fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_15, fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_1C, (sptr)lbl_3_bss_7EE40.unk_20, (sptr)fn_3_FD30__fn_3_FD30_lbl_3_bss_87040.unk_20);
             idx = fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_15;
             fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690.unk_4 = fn_3_FD30__fn_3_FD30_lbl_3_bss_87040.unk_20[idx].unk_28;
             fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8.unk_26 = fn_3_FD30__fn_3_FD30_lbl_3_bss_87040.unk_20[idx].unk_8;
@@ -1109,7 +1110,7 @@ void fn_3_106FC(void) {
                 *(s16 *)(recs + r->unk_15 * 0x2060) = r->unk_1C;
                 fn_80008BA8((u8 *)e.slot + 0x80,
                             lbl_3_bss_87000.banks[p->unk_3C].items[p->unk_1E + p->unk_1F], 0x2000);
-                fn_3_11994(r->unk_15, r->unk_1C, (u8 *)&lbl_3_bss_7EE40 + 0x20, recs);
+                fn_3_11994(r->unk_15, r->unk_1C, (sptr)((u8 *)&lbl_3_bss_7EE40 + 0x20), (sptr)recs);
             }
         }
     }
@@ -1784,12 +1785,11 @@ void fn_3_11974(void) {
 
 /* fzgx:begin fn_3_11994 */
 
-void fn_3_11994(arg0, arg1, arg2, arg3, arg_sp0)
+void fn_3_11994(arg0, arg1, arg2, arg3)
 s16 arg0;
 s16 arg1;
 sptr arg2;
 sptr arg3;
-s32 arg_sp0;
 {
     s32 temp_r5;
     u8 var_r30;

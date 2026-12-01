@@ -2,6 +2,9 @@
 #include "types.h"
 #include "rel/title/title.h"
 
+/* Outside MWCC these objects are members of TitleState (rel/title/title_state.h). */
+#ifdef __MWERKS__
+
 extern u8 lbl_8_bss_230;
 extern uptr lbl_8_bss_234;
 
@@ -12,3 +15,4 @@ __declspec(section ".data") uptr lbl_8_bss_234 __attribute__((aligned(4)));
 
 
 __declspec(section ".data") u8 lbl_8_bss_230 __attribute__((aligned(16)));
+#endif

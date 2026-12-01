@@ -79,7 +79,7 @@ extern u32 lbl_3_bss_A1798;
 extern s32 lbl_801A66B4[1];
 extern uptr fn_3_1402C(u8 index);
 extern u32 fn_3_14064(void);
-extern void fn_3_146BC();
+extern void fn_3_146BC(u32 unused);
 #ifdef __MWERKS__
 extern u8 fn_3_19D14__fzgx_offset_0[];
 extern u8 fn_3_19D88__fzgx_offset_0[];

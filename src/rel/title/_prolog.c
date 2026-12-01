@@ -1,10 +1,7 @@
 #include "types.h"
 #include "rel/title/globals.h"
 #include "rel/main_rel/game_task.h"
-
-struct fn_8_784_lbl_8_bss_22C {
-    u32 unk_0;
-};
+#include "rel/title/title_state.h"
 
 struct fn_8_784_lbl_1_bss_6EAD0 {
     uptr unk_0;
@@ -55,8 +52,10 @@ typedef enum Sig_GXInitTexObj__GXTexWrapMode {
 } Sig_GXInitTexObj_GXTexWrapMode;
 extern struct fn_8_0_lbl_801A6D00 lbl_801A6D00;
 extern void GXInitTexObj(Sig_GXInitTexObj_GXTexObj *, void *, u16, u16, Sig_GXInitTexObj_GXTexFmt, Sig_GXInitTexObj_GXTexWrapMode, Sig_GXInitTexObj_GXTexWrapMode, u8);
+#ifdef __MWERKS__
 extern u32 lbl_8_bss_228;
-extern struct fn_8_784_lbl_8_bss_22C lbl_8_bss_22C;
+extern u32 lbl_8_bss_22C;
+#endif
 extern f32 lbl_8_rodata_0[];
 extern u8 lbl_1_bss_9C8[];
 extern u8 lbl_1_bss_9F8[];
@@ -162,7 +161,9 @@ extern u8 lbl_8_data_E8__fzgx_offset_0[];
 extern u8 lbl_8_data_F0__fzgx_offset_0[];
 extern u8 lbl_8_data_FC__fzgx_offset_0[];
 extern void fn_1_D0790(void);
+#ifdef __MWERKS__
 extern u8 lbl_8_bss_230;
+#endif
 extern struct fn_8_784_lbl_1_bss_6EAD0 lbl_1_bss_6EAD0;
 extern s8 fn_1_5370(s8 arg0, s32 arg1);
 extern void fn_1_A1588(void *h, u8 track);
@@ -190,8 +191,10 @@ extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 ar
 extern void fn_80074660(u32 arg0);
 extern void lbl_8006DB30(void);
 extern void lbl_8006E15C(f32, f32, f32);
+#ifdef __MWERKS__
 extern u8 lbl_8_bss_C;
 extern u8 lbl_8_bss_20[];
+#endif
 
 /* fzgx:begin fn_8_0 */
 /* fzgx:begin fn_8_0 */
@@ -542,7 +545,9 @@ struct fn_8_704_lbl_1_bss_8B3A0 {
     s8 unk_9E;
 };
 
+#ifdef __MWERKS__
 extern u8 lbl_8_bss_0;
+#endif
 
 int fn_8_704(void) {
     u8 zero = 0;  /* WARNING: compiler-diff device, not original code (constant held in a local under opt_propagation off) */
@@ -576,7 +581,7 @@ void fn_8_784(GameTaskHooks *arg0) {
     arg0->unk_CC = (GameTaskHook)fn_8_6FC;
     arg0->unk_AC = fn_8_754;
     lbl_8_bss_228 = 0;
-    lbl_8_bss_22C.unk_0 = -1;
+    lbl_8_bss_22C = -1;
     fn_1_5370(1, 0);
     arg0->flags = ((arg0->flags | 0x8200000) | 33033);
     fn_1_A1588( (void *)(*(uptr *)(lbl_1_bss_6EAD0.unk_0)), 1);

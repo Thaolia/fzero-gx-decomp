@@ -95,11 +95,12 @@ int fn_12_A660(MPVHandle *handle, int error);
 extern s32 fn_12_CAB4(MPVHandle *handle);
 extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
 extern u32 fn_12_A2C4(const u8 *data);
-extern int fn_12_20170();
+extern int fn_12_20170(void *context, void *stream);
 extern void fn_12_9730(MPVHandle *handle);
 extern void fn_12_9744(MPVMotionCode *motion);
-extern s32 MPVCDEC_IntraBlocks();
-extern s32 fn_12_72F4();
+struct MPVContext;
+extern s32 MPVCDEC_IntraBlocks(struct MPVContext *context);
+extern s32 fn_12_72F4(void *o);
 extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern int atoi(const char *str);
@@ -116,74 +117,80 @@ extern s8 lbl_12_bss_4E00[];
 extern MPVFunc const lbl_12_rodata_7A4[];
 extern MPVFunc const lbl_12_rodata_7AC[];
 #ifdef __MWERKS__
-extern s32 fn_12_11188__fzgx_offset_0();
-extern s32 fn_12_11204__fzgx_offset_0();
-extern s32 fn_12_11254__fzgx_offset_0();
-extern s32 fn_12_11860__fzgx_offset_0();
-extern s32 fn_12_120E4__fzgx_offset_0();
-extern s32 fn_12_121BC__fzgx_offset_0();
-extern s32 fn_12_12270__fzgx_offset_0();
-extern s32 fn_12_124A0__fzgx_offset_0();
-extern s32 fn_12_77F4__fzgx_offset_0();
-extern s32 fn_12_7870__fzgx_offset_0();
-extern s32 fn_12_78C0__fzgx_offset_0();
-extern s32 fn_12_7940__fzgx_offset_0();
-extern s32 fn_12_86B8__fzgx_offset_0();
-extern s32 fn_12_873C__fzgx_offset_0();
-extern s32 fn_12_879C__fzgx_offset_0();
-extern s32 fn_12_87FC__fzgx_offset_0();
-extern s32 fn_12_89D4__fzgx_offset_0();
-extern s32 fn_12_8A10__fzgx_offset_0();
-extern s32 fn_12_8BD8__fzgx_offset_0();
-extern s32 fn_12_8F80__fzgx_offset_0();
-extern s32 fn_12_975C__fzgx_offset_0();
-extern s32 fn_12_9D08__fzgx_offset_0();
+extern s32 fn_12_11188__fzgx_offset_0(void);
+extern s32 fn_12_11204__fzgx_offset_0(void);
+extern s32 fn_12_11254__fzgx_offset_0(void);
+extern s32 fn_12_11860__fzgx_offset_0(void);
+extern s32 fn_12_120E4__fzgx_offset_0(void);
+extern s32 fn_12_121BC__fzgx_offset_0(void);
+extern s32 fn_12_12270__fzgx_offset_0(void);
+extern s32 fn_12_124A0__fzgx_offset_0(void);
+extern s32 fn_12_77F4__fzgx_offset_0(void);
+extern s32 fn_12_7870__fzgx_offset_0(void);
+extern s32 fn_12_78C0__fzgx_offset_0(void);
+extern s32 fn_12_7940__fzgx_offset_0(void);
+extern s32 fn_12_86B8__fzgx_offset_0(void);
+extern s32 fn_12_873C__fzgx_offset_0(void);
+extern s32 fn_12_879C__fzgx_offset_0(void);
+extern s32 fn_12_87FC__fzgx_offset_0(void);
+extern s32 fn_12_89D4__fzgx_offset_0(void);
+extern s32 fn_12_8A10__fzgx_offset_0(void);
+extern s32 fn_12_8BD8__fzgx_offset_0(void);
+extern s32 fn_12_8F80__fzgx_offset_0(void);
+extern s32 fn_12_975C__fzgx_offset_0(void);
+extern s32 fn_12_9D08__fzgx_offset_0(void);
 #else
-/* offset 0 of a function is the function itself */
-extern s32 fn_12_11188();
-extern s32 fn_12_11204();
-extern s32 fn_12_11254();
-extern s32 fn_12_11860();
-extern s32 fn_12_120E4();
-extern s32 fn_12_121BC();
-extern s32 fn_12_12270();
-extern s32 fn_12_124A0();
-extern s32 fn_12_77F4();
-extern s32 fn_12_7870();
-extern s32 fn_12_78C0();
-extern s32 fn_12_7940();
-extern s32 fn_12_86B8();
-extern s32 fn_12_873C();
-extern s32 fn_12_879C();
-extern s32 fn_12_87FC();
-extern s32 fn_12_89D4();
-extern s32 fn_12_8A10();
-extern s32 fn_12_8BD8();
-extern s32 fn_12_8F80();
-extern s32 fn_12_975C();
-extern s32 fn_12_9D08();
-#define fn_12_11188__fzgx_offset_0 fn_12_11188
-#define fn_12_11204__fzgx_offset_0 fn_12_11204
-#define fn_12_11254__fzgx_offset_0 fn_12_11254
-#define fn_12_11860__fzgx_offset_0 fn_12_11860
-#define fn_12_120E4__fzgx_offset_0 fn_12_120E4
-#define fn_12_121BC__fzgx_offset_0 fn_12_121BC
-#define fn_12_12270__fzgx_offset_0 fn_12_12270
-#define fn_12_124A0__fzgx_offset_0 fn_12_124A0
-#define fn_12_77F4__fzgx_offset_0 fn_12_77F4
-#define fn_12_7870__fzgx_offset_0 fn_12_7870
-#define fn_12_78C0__fzgx_offset_0 fn_12_78C0
-#define fn_12_7940__fzgx_offset_0 fn_12_7940
-#define fn_12_86B8__fzgx_offset_0 fn_12_86B8
-#define fn_12_873C__fzgx_offset_0 fn_12_873C
-#define fn_12_879C__fzgx_offset_0 fn_12_879C
-#define fn_12_87FC__fzgx_offset_0 fn_12_87FC
-#define fn_12_89D4__fzgx_offset_0 fn_12_89D4
-#define fn_12_8A10__fzgx_offset_0 fn_12_8A10
-#define fn_12_8BD8__fzgx_offset_0 fn_12_8BD8
-#define fn_12_8F80__fzgx_offset_0 fn_12_8F80
-#define fn_12_975C__fzgx_offset_0 fn_12_975C
-#define fn_12_9D08__fzgx_offset_0 fn_12_9D08
+/* offset 0 of a function is the function itself; the tables hold them as MPVFunc */
+struct fn_12_7870_Arg2;
+struct fn_12_7870_Arg3;
+struct fn_12_8A10_Arg0;
+struct fn_12_8BD8_ctx;
+struct fn_12_975C_Arg1;
+struct fn_12_9D08_ctx;
+extern void fn_12_11188(void *movie, u32 value, u32 *out, const void *dimensions);
+extern void fn_12_11204(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3);
+extern void fn_12_11254(void *movie, s32 frame);
+extern void fn_12_11860(void *context, s32 count);
+extern void fn_12_120E4(void *module);
+extern void fn_12_121BC(void *module);
+extern void fn_12_12270(void *module);
+extern void fn_12_124A0(void *context);
+extern void fn_12_77F4(void *movie, s32 arg1, int *out, const void *scale);
+extern void fn_12_7870(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3);
+extern void fn_12_78C0(void *movie, s32 frame);
+extern void fn_12_7940(void *m, s32 n);
+extern void fn_12_86B8(void *arg0);
+extern void fn_12_873C(void *module);
+extern void fn_12_879C(void *module);
+extern void fn_12_87FC(void *module);
+extern void fn_12_89D4(void *module);
+extern void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0);
+extern void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, void *arg1);
+extern void fn_12_8F80(void *context, void *stream);
+extern void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1);
+extern void fn_12_9D08(struct fn_12_9D08_ctx *arg0, void *arg1);
+#define fn_12_11188__fzgx_offset_0 ((MPVFunc)fn_12_11188)
+#define fn_12_11204__fzgx_offset_0 ((MPVFunc)fn_12_11204)
+#define fn_12_11254__fzgx_offset_0 ((MPVFunc)fn_12_11254)
+#define fn_12_11860__fzgx_offset_0 ((MPVFunc)fn_12_11860)
+#define fn_12_120E4__fzgx_offset_0 ((MPVFunc)fn_12_120E4)
+#define fn_12_121BC__fzgx_offset_0 ((MPVFunc)fn_12_121BC)
+#define fn_12_12270__fzgx_offset_0 ((MPVFunc)fn_12_12270)
+#define fn_12_124A0__fzgx_offset_0 ((MPVFunc)fn_12_124A0)
+#define fn_12_77F4__fzgx_offset_0 ((MPVFunc)fn_12_77F4)
+#define fn_12_7870__fzgx_offset_0 ((MPVFunc)fn_12_7870)
+#define fn_12_78C0__fzgx_offset_0 ((MPVFunc)fn_12_78C0)
+#define fn_12_7940__fzgx_offset_0 ((MPVFunc)fn_12_7940)
+#define fn_12_86B8__fzgx_offset_0 ((MPVFunc)fn_12_86B8)
+#define fn_12_873C__fzgx_offset_0 ((MPVFunc)fn_12_873C)
+#define fn_12_879C__fzgx_offset_0 ((MPVFunc)fn_12_879C)
+#define fn_12_87FC__fzgx_offset_0 ((MPVFunc)fn_12_87FC)
+#define fn_12_89D4__fzgx_offset_0 ((MPVFunc)fn_12_89D4)
+#define fn_12_8A10__fzgx_offset_0 ((MPVFunc)fn_12_8A10)
+#define fn_12_8BD8__fzgx_offset_0 ((MPVFunc)fn_12_8BD8)
+#define fn_12_8F80__fzgx_offset_0 ((MPVFunc)fn_12_8F80)
+#define fn_12_975C__fzgx_offset_0 ((MPVFunc)fn_12_975C)
+#define fn_12_9D08__fzgx_offset_0 ((MPVFunc)fn_12_9D08)
 #endif
 
 void fn_12_ABDC(MPVHandle *arg0, SJ *arg1);

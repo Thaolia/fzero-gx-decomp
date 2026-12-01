@@ -362,7 +362,7 @@ extern void fn_1_78EBC(void);
 extern u32 fn_1_79100(void);
 extern void fn_1_7ACDC(u32);
 extern void fn_1_7E9C4(void);
-extern void fn_1_7EAE8();
+extern void fn_1_7EAE8(void);
 extern void *fn_1_7F49C(s16, s16, void *);
 extern void fn_1_80058(s8, CarEntry *);
 extern void fn_1_817C0(void);

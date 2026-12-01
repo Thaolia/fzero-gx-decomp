@@ -43,7 +43,7 @@ typedef struct Sig_fn_12_2DFF0_MovieModule {
     s32 total_c;
     s32 movie_id;
 } Sig_fn_12_2DFF0_MovieModule;
-extern s32 fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 extern u32 fn_12_24A88(uptr, u32);
 extern void fn_12_2D7DC(u8 *base, int index, sptr value);
 extern u32 fn_12_2F210(struct Sig_fn_12_2F210_fn_12_2F210_Arg0 *, u32, u32, uptr, u32);
@@ -57,7 +57,7 @@ extern void fn_12_2DFF0(Sig_fn_12_2DFF0_MovieModule *, s32);
 /* --- rel/movie_module/fn_12_2ACA8.c --- */
 
 int fn_12_2ACA8(MovieModule_u5 *module, const char *name) {
-    if (fn_12_24990(module, name)) {
+    if (fn_12_24990((uptr)module)) {
         return ((int)fn_12_24A88(0, 0xff000146));
     }
 
@@ -70,7 +70,7 @@ int fn_12_2ACA8(MovieModule_u5 *module, const char *name) {
 /* --- rel/movie_module/fn_12_2AD10.c --- */
 
 int fn_12_2AD10(void *module, int argument) {
-    if (fn_12_24990( (uptr)(void *)(module))) {
+    if (fn_12_24990((uptr)(void *)(module))) {
         return ((int)fn_12_24A88(0, 0xff000145));
     }
     fn_12_2D7DC( (u8 *)(void *)(module), 0x1e, argument);
@@ -97,7 +97,7 @@ int fn_12_2AD78(struct fn_12_2AD78_MovieModule *module) {
 s32 fn_12_2AD88(uptr arg0) {
     u32 v0;
     u32 t0, t1;
-    t0 = ((u32)fn_12_24990(arg0));
+    t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
@@ -166,7 +166,7 @@ int fn_12_2AF5C(struct fn_12_2AF5C_MovieModule *module, int flag) {
     int v;
     int cur;
 
-    if (fn_12_24990( (uptr)(struct fn_12_2AF5C_MovieModule *)(module))) {
+    if (fn_12_24990((uptr)(struct fn_12_2AF5C_MovieModule *)(module))) {
         return ((int)fn_12_24A88(0, 0xff000142));
     }
 

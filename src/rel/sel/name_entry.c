@@ -1303,7 +1303,7 @@ extern void fn_1_435C(uptr);
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_47F74(s32);
 extern void fn_1_411A4(u32);
-extern void fn_10_23990();
+extern void fn_10_23990(fn_10_23990_u32 arg0);
 extern void fn_10_2406C(void);
 extern void fn_10_24BD0(void);
 

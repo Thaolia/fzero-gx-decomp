@@ -3950,7 +3950,6 @@ extern s32 camera_get_state(void);
 extern f64 fabs(f64);
 extern void fn_1_103AA8(void);
 extern void fn_1_103AD4(void);
-extern void fn_1_103B00();
 extern void fn_1_103FCC(void);
 extern void fn_1_105744(void);
 extern void fn_1_105768(void);
@@ -4722,7 +4721,7 @@ end:
 
 /* fzgx:begin fn_1_129D9C */
 #ifdef __MWERKS__
-extern void mathutil_mtxA_rotate_z__fzgx_offset_C();
+extern void mathutil_mtxA_rotate_z__fzgx_offset_C(f32 sine, f32 cosine);
 #else
 #include "mathutil_entry.h"
 #define mathutil_mtxA_rotate_z__fzgx_offset_C mathutil_mtxA_rotate_z_s_c

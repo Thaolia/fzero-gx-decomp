@@ -265,7 +265,7 @@ f32 y;
 f32 z;
 } fn_1_EEB44_2_Vec3;
 
-extern void lbl_8006DCA4();
+extern void lbl_8006DCA4(void);
 extern f32 fn_1_A71AC(void);
 extern void fn_8006F828(void *base, f32 *out);
 extern void fn_1_E4A38(uptr arg0, u16 arg1, u16 arg2, Cb arg3);
@@ -291,7 +291,15 @@ extern void fn_1_8D1C8(void *car, void *callback, void *arg);
 extern u32 fn_1_3F8C0(void);
 extern int fn_80008E84(int heap);
 extern void fn_1_EE530(void);
-extern void fn_1_BC29C();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail loads lbl_1_bss_7ECB4 into r3 for these calls, but
+ * the definition takes no parameter */
+extern void fn_1_BC29C(void *unused);
+#define GHOST_BC29C_CALL(arg) fn_1_BC29C(arg)
+#else
+extern void fn_1_BC29C(void);
+#define GHOST_BC29C_CALL(arg) fn_1_BC29C()
+#endif
 extern void fn_1_B9C0C(void);
 extern void fn_1_1596DC(int index);
 extern void fn_1_484CC(s32 index);
@@ -713,7 +721,7 @@ extern void fn_8006E5FC(f32 *arg0);
 extern void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void mathutil_mtxA_from_quat(Quat *q);
-extern void fn_1_F190C();
+extern void fn_1_F190C(s32 unused);
 extern void fn_1_48418(int index);
 extern void fn_1_159440(int index, int flag);
 extern s32 fn_1_BA144(fn_1_EF4F8_Obj_1_bss_7ECB4 *arg0);
@@ -6180,7 +6188,7 @@ void fn_1_EF4F8(void) {
         return;
     }
 
-    fn_1_BC29C(&(*(fn_1_EF4F8_Obj_1_bss_7ECB4 *)&lbl_1_bss_7ECB4));
+    GHOST_BC29C_CALL(&(*(fn_1_EF4F8_Obj_1_bss_7ECB4 *)&lbl_1_bss_7ECB4));
     fn_1_B9C0C();
     entries.value = (uptr *)&(*(fn_1_EF4F8_Obj_1_bss_7C584 *)&lbl_1_bss_7C584);
     global = &(*(u32 *)&lbl_801A6410);
@@ -6622,7 +6630,7 @@ void fn_1_EF920(void) {
 void fn_1_EF924(void) {
     fn_1_EE530();
     lbl_1_data_3E52C = lbl_1_data_3E538;
-    fn_1_BC29C((((u8 *)&lbl_1_bss_7ECB4)));
+    GHOST_BC29C_CALL((((u8 *)&lbl_1_bss_7ECB4)));
     fn_1_B9C0C();
     fn_1_1596DC(2);
     fn_1_484CC(2);
@@ -8406,7 +8414,7 @@ void fn_1_F18C0(const u32 *in, u32 *x, u32 *y, u32 *z) {
 /* fzgx:end fn_1_F18C0 */
 
 /* fzgx:begin fn_1_F190C */
-void fn_1_F190C(void) {
+void fn_1_F190C(s32 unused) {
     fn_80008BEC(&lbl_1_bss_7B1AC, 0, 0x13d8);
     fn_80008BEC(&lbl_1_bss_7C584, 0, GHOST_SIZE(unk_1404));
 }

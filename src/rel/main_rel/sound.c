@@ -159,12 +159,12 @@ extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80020724(void);
 extern void AXARTInit(void);
 extern void fn_800411F4(void);
-extern void fn_8004B7D4();
+extern void fn_8004B7D4(u32 value);
 extern void fn_8004BBA4(void (*func)(void *obj, const char *msg), void *obj);
-extern void fn_80065890();
+extern void fn_80065890(s32 value);
 extern void fn_8006589C(void (*callback)(s32, u32));
 extern void fn_800658A8(void (*callback)(u32, u32));
-extern int fn_80008E84();
+extern int fn_80008E84(int heap);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s8 lbl_1_bss_6EAA6;
 extern u8 lbl_1_bss_6EAA4;
@@ -213,7 +213,12 @@ extern void fn_8004E4DC(void);
 extern void AXARTQuit(void);
 extern void fn_800207B4(void);
 extern void fn_1_A0D7C(void);
-extern s32 fn_1_3F864();
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the u8 return adds a clrlwi at the call */
+extern s32 fn_1_3F864(void);
+#else
+extern u8 fn_1_3F864(void);
+#endif
 extern void fn_1_A3A1C(void);
 extern void fn_1_A31E4(void);
 extern u32 fn_1_864E8(s32 arg0);
@@ -343,8 +348,7 @@ extern s8 fn_1_84644(Fn183D28Body *);
 void *fn_1_9FE74(u32 size) {
     void *result;
 
-    fn_1_44A4();
-    lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84();
+    lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84(fn_1_44A4());
     result = fn_1_45D0(lbl_801A6410, size, lbl_1_data_33F1C, 0x94);
     fn_80008E84(lbl_1_bss_6EA9C.saved_heap);
     return result;
@@ -354,8 +358,7 @@ void *fn_1_9FE74(u32 size) {
 /* fzgx:begin fn_1_9FEE8 */
 // Initialize the sound resource and register it with the sound manager.
 void fn_1_9FEE8(void *arg) {
-    fn_1_44A4();
-    lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84();
+    lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84(fn_1_44A4());
     fn_1_46B4((uptr)lbl_801A6410, (void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), 0x9c);
     fn_80008E84(lbl_1_bss_6EA9C.saved_heap);
 }
@@ -811,8 +814,7 @@ void fn_1_A04C4(void) {
     fn_80008BEC((void *)p_lbl_1_bss_6EA98->unk_30, 0, (0x30000 + -32768));
     fn_800658A8(fn_1_A04AC);
     fn_8006589C(fn_1_9FF54);
-    fn_1_44A4();
-    fn_80065890();
+    fn_80065890(fn_1_44A4());
     ADXT_Stop(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38));
     fn_8004CAC8(*(ADXTHandle **)(p_lbl_1_bss_6EA98->unk_38));
     ADXT_Stop(((ADXTHandle **)p_lbl_1_bss_6EA98->unk_38)[1]);
@@ -860,8 +862,7 @@ void fn_1_A04C4(void) {
     fn_80008BEC(SND_CONTROL.work, 0, 0x28000);
     fn_800658A8(fn_1_A04AC);
     fn_8006589C(fn_1_9FF54);
-    fn_1_44A4();
-    fn_80065890();
+    fn_80065890(fn_1_44A4());
     streams = SND_SYSTEM.unk_0;
     ADXT_Stop(streams->unk_0);
     fn_8004CAC8(streams->unk_0);
@@ -4632,7 +4633,7 @@ void fn_1_A3C78(s32 arg0, s32 arg1) {
     u8 *entry;
 
     base = (u8 *)&lbl_1_bss_6EA98;
-    if (fn_1_3F864(arg0, arg1) != 0) {
+    if (fn_1_3F864() != 0) {
         switch (arg1) {
         case 0:
             if ((fn_1_864E8(arg0) & 0x280) == 0) {
@@ -4657,7 +4658,7 @@ void fn_1_A3C78(s32 arg0, s32 arg1) {
 void fn_1_A3C78(s32 arg0, s32 arg1) {
     SoundSlot *entry;
 
-    if (fn_1_3F864(arg0, arg1) != 0) {
+    if (fn_1_3F864() != 0) {
         switch (arg1) {
         case 0:
             if ((fn_1_864E8(arg0) & 0x280) == 0) {

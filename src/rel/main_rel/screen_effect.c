@@ -283,9 +283,9 @@ extern f32 *lbl_801A6D00;
 extern u32 lbl_801A66A0;
 extern void fn_1_75D84(const f32 *pos, const fn_1_75D84_Rect *rect, fn_1_75D84_Size *size);
 extern void fn_1_761B8(struct fn_1_761B8_Arg0 *arg0, u32 arg1);
-extern void fn_1_76C60();
+extern void fn_1_76C60(FnScreenEffect *arg);
 extern void fn_1_76EB8(void);
-extern void fn_1_77200();
+extern void fn_1_77200(void *arg);
 extern void fn_1_77C5C(const f32 *pos, const fn_1_77C5C_Rect *rect, const fn_1_77C5C_Size *size);
 extern u32 fn_1_4E220(void *, u32, u32, u32, u32);
 extern void lbl_8006D758(void);
@@ -709,7 +709,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         arg0->unk_E0++;
         arg0->unk_E4 -= 0.025f;
         if (arg0->unk_E4 < 0.025f)
-            fn_1_76C60(arg0);
+            fn_1_76C60((FnScreenEffect *)arg0);
         s78 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s78));
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -739,7 +739,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         arg0->unk_E0++;
         arg0->unk_E4 -= 0.025f;
         if (arg0->unk_E4 < 0.025f)
-            fn_1_76C60(arg0);
+            fn_1_76C60((FnScreenEffect *)arg0);
         s74 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s74));
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -801,7 +801,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         if (arg0->unk_E4 > 1.0f)
             arg0->unk_E4 = 1.0f;
         if (arg0->unk_E0 > 40.0f)
-            fn_1_76C60(arg0);
+            fn_1_76C60((FnScreenEffect *)arg0);
         s64 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s64));
         fn_800734A8(0, 0, 1, 255);
@@ -842,7 +842,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         if (arg0->unk_E4 > 1.0f)
             arg0->unk_E4 = 1.0f;
         if (arg0->unk_E0 > 40.0f)
-            fn_1_76C60(arg0);
+            fn_1_76C60((FnScreenEffect *)arg0);
         s5C = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s5C));
         fn_800734A8(0, 0, 1, 255);
@@ -1204,7 +1204,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         if (lbl_1_data_1DAB0[3] < 255)
             lbl_1_data_1DAB0[3]++;
         if (lbl_1_data_1DAB0[0] == 255 && lbl_1_data_1DAB0[1] == 255 && lbl_1_data_1DAB0[2] == 255 && lbl_1_data_1DAB0[3] == 255) {
-            fn_1_76C60(arg0);
+            fn_1_76C60((FnScreenEffect *)arg0);
         } else {
             lbl_1_data_1DAB4 = lbl_1_data_1DAB4 + 0.01f * (1.0f - lbl_1_data_1DAB4);
             lbl_1_data_1DAB8 = lbl_1_data_1DAB8 + 0.01f * (1.0f - lbl_1_data_1DAB4);
@@ -1238,7 +1238,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         v174[0] = v180[0] = arg0->unk_EC;
         v168[1] = v174[1] = 0.0f;
         v180[1] = v18C[1] = arg0->unk_EE;
-        fn_1_77200();
+        fn_1_77200(arg0);
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
         break;
 
@@ -1247,7 +1247,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         v174[0] = v180[0] = arg0->unk_EC;
         v168[1] = v174[1] = 0.0f;
         v180[1] = v18C[1] = arg0->unk_EE;
-        fn_1_77200();
+        fn_1_77200(arg0);
         fn_1_4E220((u8 *)&p_bss->unk_8D0 - 0x58, 1, 1, 2, 33);
         fn_80074660(2);
         fn_80073678(2);
@@ -1545,7 +1545,7 @@ void fn_1_761B8(struct fn_1_761B8_Arg0 *arg0, u32 arg1) {
     arg0->unk_E0 = v0;
     v1 = (s32)arg0->unk_E0;
     if (v1 > lbl_1_rodata_31A8) {
-        fn_1_76C60();
+        fn_1_76C60((FnScreenEffect *)arg0);
     }
 }
 /* fzgx:end fn_1_761B8 */
@@ -1944,7 +1944,7 @@ void fn_1_76BF8(void) {
     for (i = 0; i < 8; i++) {
         entry = (fn_1_76BF8_ScreenEffectEntry *)((u8 *)&lbl_1_bss_6C8EC + i * 0x10C);
         if (entry->unk_DC != 0) {
-            fn_1_76C60();
+            fn_1_76C60((FnScreenEffect *)entry);
         }
     }
 }

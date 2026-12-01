@@ -340,8 +340,8 @@ extern char lbl_12_rodata_1DF4[33];
 extern s32 fn_12_2B188(void *, void *);
 extern char lbl_12_rodata_221C[33];
 extern char lbl_12_rodata_2240[45];
-extern int fn_12_38704();
-extern int fn_12_35DB4();
+extern int fn_12_38704(MwsCreateParams *params);
+extern int fn_12_35DB4(int width, int height);
 extern s32 fn_12_35548(void *);
 extern char lbl_12_rodata_1E18[40];
 extern char lbl_12_rodata_1E40[41];
@@ -1463,7 +1463,7 @@ u32 fn_12_38680(MovieResource *movie) {
         return 0;
     }
 
-    base = ((u32)fn_12_38704());
+    base = ((u32)fn_12_38704((MwsCreateParams *)movie));
     return base + resource_offset(movie);
 }
 /* fzgx:end fn_12_38680 */

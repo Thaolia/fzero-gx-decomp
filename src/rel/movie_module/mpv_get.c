@@ -5,7 +5,7 @@ typedef struct MovieObject {
     u8 pad_0[0x278];
     u32 value_278;
 } MovieObject;
-extern s32 fn_12_CAB4();
+extern s32 fn_12_CAB4(void *arg0);
 extern u32 fn_12_A660(void *, s32);
 
 /* fzgx:begin fn_12_A9C4 */
@@ -13,7 +13,7 @@ extern u32 fn_12_A660(void *, s32);
 /* --- rel/movie_module/fn_12_A9C4.c --- */
 
 int fn_12_A9C4(void *movie, void *out_a, void *out_b) {
-    if (fn_12_CAB4(movie, out_a, out_b)) {
+    if (fn_12_CAB4(movie)) {
         return ((int)fn_12_A660(0, 0xff03020e));
     }
 
@@ -29,7 +29,7 @@ int fn_12_A9C4(void *movie, void *out_a, void *out_b) {
 int fn_12_AA38(void *movie, void *out_a, void *out_b, void *out_c) {
     s32 scale;
 
-    if (fn_12_CAB4(movie, out_a, out_b)) {
+    if (fn_12_CAB4(movie)) {
         return fn_12_A660(0, 0xff03020f);
     }
 
@@ -50,7 +50,7 @@ int fn_12_AA38(void *movie, void *out_a, void *out_b, void *out_c) {
 
 /* fzgx:begin fn_12_AB00 */
 s32 fn_12_AB00(MovieObject *movie, u32 *out) {
-    if (fn_12_CAB4(movie, out)) {
+    if (fn_12_CAB4(movie)) {
         return ((s32)fn_12_A660(0, 0xff03020d));
     }
     *out = movie->value_278;
@@ -67,7 +67,7 @@ struct fn_12_AB60_Copy80 { u32 a[20]; };
 s32 fn_12_AB60(uptr arg0, uptr arg1) {
     u32 v0;
     u32 t0, t1;
-    t0 = ((u32)fn_12_CAB4( (MovieObject *)(uptr)(arg0), (u32 *)(uptr)(arg1)));
+    t0 = ((u32)fn_12_CAB4((MovieObject *)(uptr)(arg0)));
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;

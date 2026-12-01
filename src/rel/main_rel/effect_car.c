@@ -272,13 +272,13 @@ extern f32 lbl_8006D668(void *);
 extern u32 fn_1_58C4(void);
 extern s32 fn_1_66B8(void *, f32);
 extern void fn_1_6C87C(EffectParticle *car, Vec3 *dir, f32 arg2);
-extern void fn_1_6D488();
+extern void fn_1_6D488(EffectParticle *arg0, Vec3 *unused_dir, f32 unused_speed);
 extern void fn_1_862A8(int, void *);
 extern u32 fn_1_864E8(int index);
 extern u32 fn_1_86514(int index);
 extern void *fn_1_868C0(s8 index);
 extern void fn_1_681C(u8 index, void *output);
-extern void fn_1_6D6A8();
+extern void fn_1_6D6A8(EffectParticle *car, f32 unused_speed);
 extern void fn_1_6F404(void *arg0, void *arg1);
 extern void fn_1_6F8D0(void *arg0, void *arg1);
 extern void fn_1_6F90C(struct fn_1_6F90C_EffectCar *self, void *arg1);
@@ -328,7 +328,7 @@ extern void fn_1_6D7BC(Source_6D7BC *src, void *arg1, f32 strength);
 extern void fn_1_6FFA0(EffectParticle *car, Vec3 *arg1, u32 arg2);
 extern void fn_1_714A8(struct Fn1_714A8Car *car, f32 *axis, u32 arg2, f32 size);
 extern void fn_1_7099C(EffectParticle *arg0, Vec3 *arg1, u32 arg2, f32 arg3, f32 arg4);
-extern void lbl_8006DC6C();
+extern void *lbl_8006DC6C(void *src);
 extern void *fn_1_E54A8(s16 type, s16 index);
 extern s16 fn_1_E5430(s16 index);
 extern void fn_1_A2FC8(s32, f32);
@@ -347,8 +347,8 @@ extern u32 lbl_801A63C0;
 extern u32 lbl_801A6410;
 extern struct fn_1_6AF70_lbl_1_bss_6F3A4 lbl_1_bss_6F3A4;
 extern u8 fn_1_5910(void);
-extern s16 fn_1_72318();
-extern void fn_1_71D0C();
+extern s16 fn_1_72318(EffectParticle *arg0);
+extern void fn_1_71D0C(EffectParticle *car, void *unused);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern s16 fn_1_58E3C(void *source);
@@ -556,7 +556,7 @@ void fn_1_68284(uptr arg0) {
     if ((fn_1_86514(id) >> 27) & 1) {
         if ((U32_AT(arg0,8) >> 18) & 1) {
             fn_1_6D6A8((EffectParticle *)arg0,F32_AT(data,0x184));
-            fn_1_6D488(arg0,&loc_38,F32_AT(data,0x184));
+            fn_1_6D488((EffectParticle *)arg0,(Vec3 *)&loc_38,F32_AT(data,0x184));
             U32_AT(arg0,8) &= ~0x40000;
         }
     } else {
@@ -2396,7 +2396,7 @@ void fn_1_6BFB8(uptr arg0) {
     loc_20.vel.x = FIELD(f32,arg0,0x48) + (f32)(v4 * (RAND() - 0.5f));
     loc_20.vel.y = FIELD(f32,arg0,0x4c) + (f32)(v4 * (RAND() - 0.5f));
     loc_20.vel.z = FIELD(f32,arg0,0x50) + (f32)(v4 * (RAND() - 0.5f));
-    lbl_8006DC6C(arg0 + 0xb8);
+    lbl_8006DC6C((void *)(arg0 + 0xb8));
     fn_8006E2B0(loc_68, &loc_14);
     loc_14.x *= -0.3;
     loc_14.y *= -0.3;
@@ -3034,7 +3034,7 @@ __declspec(section ".fzgxpool") static void fn_1_6D488_fzgx_pool_prime25(void) {
 #pragma opt_loop_invariants off
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 340 disassembly lines (effect_car/fn_1_6D488.c) */
 #pragma opt_propagation off
-void fn_1_6D488(EffectParticle *arg0) {
+void fn_1_6D488(EffectParticle *arg0, Vec3 *unused_dir, f32 unused_speed) {
     /* WARNING: compiler-diff device, not original code: pointer carrier; passing the address directly changes 340 disassembly lines */
     void * lab_t1;
     u16 count;
@@ -3097,7 +3097,7 @@ struct Fn1_6D6A8Work {
 
 
 // Spawn the car effect with a randomised brightness.
-void fn_1_6D6A8(EffectParticle *car) {
+void fn_1_6D6A8(EffectParticle *car, f32 unused_speed) {
     struct Fn1_6D6A8Work work;
     f32 ratio;
     f32 scale;
@@ -6333,7 +6333,7 @@ void fn_1_71CA0(void *arg0, void *arg1, u16 arg2) {
         ((struct {
             u8 pad[0x58];
             s16 field_58;
-        } *)arg0)->field_58 = fn_1_72318();
+        } *)arg0)->field_58 = fn_1_72318(arg0);
     }
     if (arg2 == 0xaa) {
         fn_1_71D0C(arg0, arg1);
@@ -6687,7 +6687,7 @@ static inline void cross_71D0C(const Vec3 *a, const Vec3 *b, f32 *out) {
 
 #include "mathutil_mtxA_set_translate.h"
 
-void fn_1_71D0C(EffectParticle *car) {
+void fn_1_71D0C(EffectParticle *car, void *unused) {
     Fn1_71D0CEffect work;
     Vec3 pos;
     /* side shares a home with dir, whose address escapes to lbl_8006E1B0 */
@@ -6802,7 +6802,7 @@ EffectParticle *arg0;
     data.field_0c = 0x25;
     data.field_38 = arg0->unk_38;
     data.field_1a = 0xffff;
-    lbl_8006DC6C(&arg0->mtx, data.field_38);
+    lbl_8006DC6C(&arg0->mtx);
 
     mathutil_mtxA_set_translate((Vec3 *)vec);
 

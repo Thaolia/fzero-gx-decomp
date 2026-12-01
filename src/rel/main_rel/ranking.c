@@ -21,8 +21,9 @@ extern f32 lbl_1_rodata_D8C8[18];
 extern void fn_80008BEC(void *dst, int value, int size);
 extern void fn_1_1568C4(void *);
 extern void fn_80008BA8(void *, void *, int);
-extern void fn_1_1574E0();
-extern void fn_8006B7B4();
+struct fn_1_1574E0_RankingState;
+extern void fn_1_1574E0(struct fn_1_1574E0_RankingState *state);
+extern s32 fn_8006B7B4(u32 value);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: retail passes state->value (already in r3), but naming the
  * argument renumbers this unit's literal labels */
@@ -928,12 +929,18 @@ typedef struct {
 
 extern void fn_1_156C08(void *);
 extern void fn_1_156D9C(void *);
-extern void fn_1_157070();
-extern void fn_1_156F54();
-extern void fn_1_157200();
-extern void fn_1_157358();
-extern void fn_1_1576B4();
-extern void fn_1_157598();
+struct State;
+extern void fn_1_157070(struct State *state);
+struct RankingState;
+extern void fn_1_156F54(struct RankingState *state);
+struct RankingState_7200;
+extern void fn_1_157200(struct RankingState_7200 *state);
+struct fn_1_157358_RankingState;
+extern void fn_1_157358(struct fn_1_157358_RankingState *state);
+struct RankingState_76B4;
+extern void fn_1_1576B4(struct RankingState_76B4 *state);
+struct fn_1_157598_RankingState;
+extern void fn_1_157598(struct fn_1_157598_RankingState *state);
 
 void fn_1_1567A8(s32 index) {
     fn_1_1567A8_Entry *entry;
@@ -959,13 +966,13 @@ void fn_1_1567A8(s32 index) {
             fn_1_1569A0(entry);
             fn_1_156C08(entry);
             fn_1_156D9C(entry);
-            fn_1_157070(entry);
-            fn_1_156F54(entry);
-            fn_1_157200(entry);
-            fn_1_157358(entry);
+            fn_1_157070((struct State *)entry);
+            fn_1_156F54((struct RankingState *)entry);
+            fn_1_157200((struct RankingState_7200 *)entry);
+            fn_1_157358((struct fn_1_157358_RankingState *)entry);
         }
-        fn_1_1576B4(entry);
-        fn_1_157598(entry);
+        fn_1_1576B4((struct RankingState_76B4 *)entry);
+        fn_1_157598((struct fn_1_157598_RankingState *)entry);
     }
 }
 /* fzgx:end fn_1_1567A8 */
@@ -979,7 +986,7 @@ void fn_1_156884(s32 index) {
     entry = (Obj_1_bss_8F428 *)((u8 *)&lbl_1_bss_8F428 + index * 0x50);
     value = entry->unk_4;
     if (value + 0x10000 != 0xffff) {
-        fn_1_1574E0(entry, value);
+        fn_1_1574E0((struct fn_1_1574E0_RankingState *)entry);
     }
 }
 /* fzgx:end fn_1_156884 */
@@ -1005,9 +1012,9 @@ typedef struct {
     u8 _pad1C[0x14];
 } fn_1_1568C4_RankingConfig;
 
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
 #pragma opt_propagation off
 void fn_1_1568C4(void *arg) {
@@ -1031,7 +1038,7 @@ void fn_1_1568C4(void *arg) {
     value = state->value;
     key = state->key;
     if (((0x10000) + key) == 0xffff) {
-        if (fn_8006B55C(value, &state->key, &config) >= 0) {
+        if (fn_8006B55C((void *)value, &state->key, &config) >= 0) {
             success = 1;
         }
     } else {
@@ -1052,7 +1059,7 @@ void fn_1_1568C4(void *arg) {
 typedef struct {
     u32 flags;
     u8 _pad04[4];
-    void *data;
+    u32 data;
 } fn_1_1569A0_State;
 
 void fn_1_1569A0(void *arg) {
@@ -1068,15 +1075,15 @@ void fn_1_1569A0(void *arg) {
 typedef struct {
     u32 flags;
     u8 _pad04[8];
-    void *data0;
-    void *data1;
-    void *data2;
+    u32 data0;
+    u32 data1;
+    u32 data2;
     s32 value;
-    void *data3;
-    void *data4;
+    u32 data3;
+    u32 data4;
     u8 _pad24[4];
-    void *data5;
-    void *data6;
+    u32 data5;
+    u32 data6;
 } fn_1_1569E8_State;
 
 /* Releases pending ranking resources and resets their status flags. */
@@ -1123,12 +1130,12 @@ void fn_1_1569E8(void *entry) {
 typedef struct {
     u32 flags;
     u8 _pad04[8];
-    void *data0;
-    void *data1;
-    void *data2;
+    u32 data0;
+    u32 data1;
+    u32 data2;
     s32 value;
-    void *data3;
-    void *data4;
+    u32 data3;
+    u32 data4;
 } fn_1_156B18_State;
 
 void fn_1_156B18(void *arg) {
@@ -1210,7 +1217,7 @@ void fn_1_156C08(void *arg0_p) {
     handle = arg0->handle; data = arg0->data;
     if (handle == (u32)-1) {
         ph = &arg0->handle;
-        if (fn_8006B55C((uptr)data, ph, &loc_8) < 0) {
+        if (fn_8006B55C(data, ph, &loc_8) < 0) {
         } else { v13 = 1; }
     } else {
         if (fn_8006B628(handle, &loc_8) < 0) {
@@ -1304,7 +1311,7 @@ void fn_1_156D9C(void *slot_p)
     id = slot->unk_18;
     data = slot->unk_04;
     if (id + 0x10000 == 0xffff) {
-        if (fn_8006B55C(data, (u32 *)&slot->unk_18, &entry) >= 0) {
+        if (fn_8006B55C((void *)data, (u32 *)&slot->unk_18, &entry) >= 0) {
             ok = 1;
         }
     } else {
@@ -1327,7 +1334,7 @@ void fn_1_156D9C(void *slot_p)
 /* fzgx:end fn_1_156D9C */
 
 /* fzgx:begin fn_1_156F54 */
-typedef struct {
+typedef struct RankingState {
     u32 flags;
     u32 resource;
     u8 _pad08[0xc];
@@ -1353,9 +1360,9 @@ typedef struct {
     u8 _pad21;
 } Request;
 
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
 static inline int OpenRequest(RankingState *state, Request *request) {
     int success = 0;
@@ -1363,7 +1370,7 @@ static inline int OpenRequest(RankingState *state, Request *request) {
     u32 resource = state->resource;
 
     if (key + 0x10000 == 0xffff) {
-        if (fn_8006B55C(resource, &state->key, request) >= 0) {
+        if (fn_8006B55C((void *)resource, &state->key, request) >= 0) {
             success = 1;
         }
     } else {
@@ -1406,11 +1413,11 @@ void fn_1_156F54(RankingState *state) {
 
 /* fzgx:begin fn_1_157070 */
 extern f32 lbl_1_rodata_D8C8[18];
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
-typedef struct {
+typedef struct State {
     u32 flags;
     u32 value04;
     u8 unk08[8];
@@ -1481,7 +1488,7 @@ void fn_1_157070(State *state) {
             u32 v = state->value04;
 
             if (h + 0x10000 == 0xffff) {
-                if (fn_8006B55C(v, &state->handle10, &request) >= 0) {
+                if (fn_8006B55C((void *)v, &state->handle10, &request) >= 0) {
                     success.value = 1;
                 }
             } else {
@@ -1507,11 +1514,11 @@ void fn_1_157070(State *state) {
 extern const f32 lbl_1_rodata_D910;
 extern f32 lbl_1_rodata_D914[3];
 
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
-typedef struct {
+typedef struct RankingState_7200 {
     u32 flags;
     void *arg04;
     u8 _pad08[0x14];
@@ -1593,16 +1600,16 @@ void fn_1_157200(RankingState_7200 *state) {
 
 /* fzgx:begin fn_1_157358 */
 extern f32 lbl_1_rodata_D8C8[18];
-extern void fn_8006B7B4();
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B7B4(u32 value);
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
-typedef struct {
+typedef struct fn_1_157358_RankingState {
     u32 flags;
     void *field04;
     u8 _pad08[0x18];
-    void *data;
+    u32 data;
     u8 _pad24[0x0c];
     u8 value30;
     u8 _pad31[0x0f];
@@ -1635,7 +1642,7 @@ void fn_1_157358(fn_1_157358_RankingState *state) {
     f32 value;
     Packet packet;
     s32 success;
-    void *data;
+    u32 data;
     void *node;
 
     if (state->enabled4c & 0x20) {
@@ -1677,7 +1684,7 @@ void fn_1_157358(fn_1_157358_RankingState *state) {
 
     data = state->data;
     node = state->field04;
-    if (data == (void *)-1) {
+    if (data == (u32)-1) {
         if (fn_8006B55C(node, &state->data, &packet) >= 0) {
             success = 1;
         }
@@ -1700,12 +1707,12 @@ void fn_1_157358(fn_1_157358_RankingState *state) {
 /* fzgx:begin fn_1_1574E0 */
 #include "types.h"
 
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern void fn_8006B7B4();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B7B4(u32 value);
+extern s32 fn_8006B6F8(u32 value);
 
-typedef struct {
+typedef struct fn_1_1574E0_RankingState {
     u8 _pad00[4];
     void *owner;
     u8 _pad08[0x1c];
@@ -1764,11 +1771,11 @@ void fn_1_1574E0(fn_1_1574E0_RankingState *state) {
 /* fzgx:end fn_1_1574E0 */
 
 /* fzgx:begin fn_1_157598 */
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
-typedef struct {
+typedef struct fn_1_157598_RankingState {
     u32 flags;
     void *owner;
     u8 _pad08[0x20];
@@ -1849,9 +1856,9 @@ void fn_1_157598(fn_1_157598_RankingState *state) {
 /* fzgx:end fn_1_157598 */
 
 /* fzgx:begin fn_1_1576B4 */
-extern s32 fn_8006B55C();
-extern s32 fn_8006B628();
-extern s32 fn_8006B6F8();
+extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
+extern s32 fn_8006B628(u32 value, void *param);
+extern s32 fn_8006B6F8(u32 value);
 
 typedef struct {
     u8 field00;
@@ -1870,11 +1877,11 @@ typedef struct {
     u8 field21;
 } RankingConfig_76B4;
 
-typedef struct {
+typedef struct RankingState_76B4 {
     u32 flags;
     u32 field04;
     u8 _pad08[0x24];
-    void *data;
+    u32 data;
     u8 _pad30[0x1c];
     u8 enabled;
 } RankingState_76B4;
@@ -1883,7 +1890,7 @@ typedef struct {
 void fn_1_1576B4(RankingState_76B4 *state) {
     RankingConfig_76B4 config;
     u32 field04;
-    void *data;
+    u32 data;
     s32 success;
 
     if (state->enabled & 2) {
@@ -1904,8 +1911,8 @@ void fn_1_1576B4(RankingState_76B4 *state) {
         if (!(((0x100) & state->flags))) {
             field04 = state->field04;
             data = state->data;
-            if ((uptr)data == 0xffffffffU) {
-                if (fn_8006B55C(field04, &state->data, &config) >= 0) {
+            if (data == 0xffffffffU) {
+                if (fn_8006B55C((void *)field04, &state->data, &config) >= 0) {
                     success = 1;
                 }
             } else if (fn_8006B628(data, &config) >= 0) {

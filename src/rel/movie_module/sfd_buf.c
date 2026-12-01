@@ -784,8 +784,8 @@ typedef struct SJ_u0 SJ_u0;
 struct SJ_u0 {
     const SJInterface_u0 *interface;
 };
-extern void fn_12_24970();
-extern void fn_12_24950();
+extern void fn_12_24970(void *work);
+extern void fn_12_24950(void *work);
 extern int fn_12_2F210(void *module, int index, int command, uptr value, int flags);
 extern int fn_12_24A88(void *module, int movie);
 void fn_12_2CFEC(SfdPtsQueue *queue);
@@ -2210,7 +2210,7 @@ int fn_12_22954(SfdHandle_u0 *handle, fn_12_22954_SfdBufferState *buffers, fn_12
 /* fzgx:begin fn_12_22FB4 */
 /* --- rel/movie_module/fn_12_22FB4.c --- */
 // fn_12_22FB4: empty in retail (single blr).
-void fn_12_22FB4(void) {
+void fn_12_22FB4(int *work) {
 }
 /* fzgx:end fn_12_22FB4 */
 

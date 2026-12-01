@@ -65,7 +65,7 @@ extern char lbl_12_rodata_2CC4[45];
 extern char lbl_12_rodata_28B0[46];
 extern char lbl_12_rodata_28E0[52];
 extern char lbl_12_rodata_2718[304];
-extern int fn_12_2D888();
+extern int fn_12_2D888(u8 *base, int index, int value);
 extern char lbl_12_rodata_287C[52];
 extern char lbl_12_rodata_2914[44];
 extern s32 fn_12_3412C(Fn12_39E00_Object *object, void *arg);
@@ -99,7 +99,7 @@ extern char lbl_12_rodata_2BE0[41];
 extern int fn_12_2ACA8(void *module, const char *name);
 extern char lbl_12_rodata_2C0C[48];
 extern char lbl_12_rodata_2C3C[45];
-extern int fn_12_2AD10();
+extern int fn_12_2AD10(void *module, int argument);
 extern char lbl_12_rodata_2C6C[40];
 extern char lbl_12_rodata_2C94[47];
 extern char lbl_12_rodata_2848[49];
@@ -577,7 +577,7 @@ typedef struct Fn12_3A36C_Object {
     u32 unk4;
 } Fn12_3A36C_Object;
 
-u32 fn_12_3A36C(Fn12_3A36C_Object *object) {
+s32 fn_12_3A36C(Fn12_3A36C_Object *object) {
     if (object == 0) {
         return 0;
     }
@@ -603,15 +603,15 @@ typedef struct Fn12_3A3CC_Object {
 } Fn12_3A3CC_Object;
 
 
-u32 fn_12_3A3CC(Fn12_3A3CC_Object *object) {
-    u32 value;
+u32 fn_12_3A3CC(Fn12_3A3CC_Object *object, int condition, int value) {
+    uptr sfd;
 
     if (object != 0) {
-        value = object->value;
+        sfd = object->value;
     } else {
-        value = 0;
+        sfd = 0;
     }
-    return ((u32)fn_12_2D888(value));
+    return ((u32)fn_12_2D888((u8 *)sfd, condition, value));
 }
 /* fzgx:end fn_12_3A3CC */
 
@@ -713,7 +713,7 @@ typedef struct Fn12_3A52C_Object {
 } Fn12_3A52C_Object;
 
 
-void fn_12_3A52C(Fn12_3A52C_Object *object) {
+void fn_12_3A52C(Fn12_3A52C_Object *object, int argument) {
     int value;
 
     if (object == 0) {
@@ -724,7 +724,7 @@ void fn_12_3A52C(Fn12_3A52C_Object *object) {
 
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2C3C);
-    } else if (fn_12_2AD10(object->movie) != 0) {
+    } else if (fn_12_2AD10(object->movie, argument) != 0) {
         MWSFSVM_Error(lbl_12_rodata_2C6C);
     }
 }

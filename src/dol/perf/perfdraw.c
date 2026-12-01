@@ -1,9 +1,15 @@
 #include "types.h"
 #include "sdk_addresses.h"
 
-typedef struct PerfColor {
-    u8 r, g, b, a;
-} PerfColor;
+/* The SDK GXColor (dolphin/gx/GXPriv.h conflicts with gx_wgpipe.h in this file). */
+typedef struct _GXColor {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} GXColor;
+
+typedef GXColor PerfColor;
 
 typedef struct PerfLines {
     u8 pad_0[0xC];
@@ -171,7 +177,16 @@ extern void fn_80037BC0(u8, s32, u8);
 extern void GXSetZCompLoc(u32);
 extern void GXGetProjectionv(f32 *);
 extern void GXLoadPosMtxImm(void *, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: MWCC passes a struct argument as the address of
+   a copy; fn_8003EC44 names its 14 copies as locals because by-value calls lay the temporaries out in
+   the opposite frame order. The by-value prototype is the definition's (GXLight.c). */
 extern void fn_80035828();
+#define PERF_COLOR_ARG(c) (&(c))
+#else
+extern void fn_80035828(s32 chan, GXColor color);
+#define PERF_COLOR_ARG(c) (c)
+#endif
 extern void fn_8003462C(u32, u32, u32);
 extern void GXSetLineWidth(u8, u32);
 
@@ -339,7 +354,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 68) - *(u32 *)((u8 *)arg0 + 64), v10);
         if (v18 > lbl_801A71E4) {
             c0 = lbl_801A65C0;
-            fn_80035828(4, &c0);
+            fn_80035828(4, PERF_COLOR_ARG(c0));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -360,7 +375,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 76) - *(u32 *)((u8 *)arg0 + 72), v10);
         if (v18 > lbl_801A71E4) {
             c1 = lbl_801A65C4;
-            fn_80035828(4, &c1);
+            fn_80035828(4, PERF_COLOR_ARG(c1));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -381,7 +396,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 84) - *(u32 *)((u8 *)arg0 + 80), v10);
         if (v18 > lbl_801A71E4) {
             c2 = lbl_801A65C8;
-            fn_80035828(4, &c2);
+            fn_80035828(4, PERF_COLOR_ARG(c2));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -402,7 +417,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 92) - *(u32 *)((u8 *)arg0 + 88), v10);
         if (v18 > lbl_801A71E4) {
             c3 = lbl_801A65CC;
-            fn_80035828(4, &c3);
+            fn_80035828(4, PERF_COLOR_ARG(c3));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -423,7 +438,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 100) - *(u32 *)((u8 *)arg0 + 96), v10);
         if (v18 > lbl_801A71E4) {
             c4 = lbl_801A65D0;
-            fn_80035828(4, &c4);
+            fn_80035828(4, PERF_COLOR_ARG(c4));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -444,7 +459,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 108) - *(u32 *)((u8 *)arg0 + 104), v10);
         if (v18 > lbl_801A71E4) {
             c5 = lbl_801A65D4;
-            fn_80035828(4, &c5);
+            fn_80035828(4, PERF_COLOR_ARG(c5));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -465,7 +480,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 116) - *(u32 *)((u8 *)arg0 + 112), v10);
         if (v18 > lbl_801A71E4) {
             c6 = lbl_801A65D8;
-            fn_80035828(4, &c6);
+            fn_80035828(4, PERF_COLOR_ARG(c6));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -486,7 +501,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 124) - *(u32 *)((u8 *)arg0 + 120), v10);
         if (v18 > lbl_801A71E4) {
             c7 = lbl_801A65DC;
-            fn_80035828(4, &c7);
+            fn_80035828(4, PERF_COLOR_ARG(c7));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -507,7 +522,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 132) - *(u32 *)((u8 *)arg0 + 128), v10);
         if (v18 > lbl_801A71E4) {
             c8 = lbl_801A65E0;
-            fn_80035828(4, &c8);
+            fn_80035828(4, PERF_COLOR_ARG(c8));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -531,7 +546,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v18 = fn_8003EC44_Height(*(u32 *)((u8 *)arg0 + 140) - *(u32 *)((u8 *)arg0 + 136), v10);
         if (v18 > lbl_801A71E4) {
             c9 = lbl_801A65E4;
-            fn_80035828(4, &c9);
+            fn_80035828(4, PERF_COLOR_ARG(c9));
             v15 = 4;
             fn_8003462C(128, 0, v15);
             PERF_WRITE_F32(v13);
@@ -555,7 +570,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v11 = lbl_801A71FC * (((f32)(*(u32 *)((u8 *)arg0 + 52) - *(u32 *)((u8 *)arg0 + 48)) / v2) / 2.0f);
         if (v11 > lbl_801A71E4) {
             c10 = lbl_801A65BC;
-            fn_80035828(4, &c10);
+            fn_80035828(4, PERF_COLOR_ARG(c10));
             fn_8003462C(128, 0, 4);
             PERF_WRITE_F32(v13);
             v14 = v18 + v11;
@@ -572,7 +587,7 @@ void fn_8003EC44(PerfRecord *arg0) {
             PERF_WRITE_F32(lbl_801A71F8);
         }
         c11 = lbl_801A65A8;
-            fn_80035828(4, &c11);
+            fn_80035828(4, PERF_COLOR_ARG(c11));
         fn_8003462C(128, 0, 4);
         v64 = lbl_801A71FC + v18;
         v65 = v64 - (lbl_801A71FC * v59) / v2;
@@ -599,7 +614,7 @@ void fn_8003EC44(PerfRecord *arg0) {
             v11 = (lbl_801A71FC * (v2 - v70)) / v2;
             if (v11 > lbl_801A71E4) {
                 c12 = lbl_801A65E8;
-            fn_80035828(4, &c12);
+            fn_80035828(4, PERF_COLOR_ARG(c12));
                 fn_8003462C(128, 0, 4);
                 PERF_WRITE_F32(v13);
                 v14 = v18 + v11;
@@ -623,7 +638,7 @@ void fn_8003EC44(PerfRecord *arg0) {
         v11 = (lbl_801A71FC * v72) / v2;
         if (v11 > lbl_801A71E4) {
             c13 = lbl_801A65EC;
-            fn_80035828(4, &c13);
+            fn_80035828(4, PERF_COLOR_ARG(c13));
             fn_8003462C(128, 0, 4);
             PERF_WRITE_F32(v13);
             v14 = v18 + v11;

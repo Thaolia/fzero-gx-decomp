@@ -138,7 +138,7 @@ extern void fn_1_56298(f32, f32, f32, f32);
 extern void fn_1_A0AA4(void);
 extern s32 fn_1_46DC4(sptr);
 extern void fn_1_53C9C(void *color, char *text, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
-extern void fn_3_968C();
+extern void fn_3_968C(void);
 extern void fn_3_60C8(void);
 extern u8 fn_1_F8C50(s32);
 extern void fn_3_7A30(void);
@@ -9139,7 +9139,7 @@ extern void fn_1_12A734(s32);
 extern void fn_1_14DC68(void *, s16);
 extern void fn_3_7B94(void);
 
-void fn_3_968C(u32 arg0) {
+void fn_3_968C(void) {
     s32 v1;
     if (lbl_3_data_11D8 != -1) {
         fn_1_12A2B8(1);

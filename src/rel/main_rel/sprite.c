@@ -356,7 +356,7 @@ extern u16 fn_1_486C4(u32);
 extern s32 fn_1_486F8(u32);
 extern u16 fn_1_A5D88(void);
 extern u16 fn_1_A5DB0(void);
-extern s32 fn_1_A5DC4();
+extern s8 fn_1_A5DC4(void);
 extern s32 fn_1_A6F1C(void);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_A71CC(void);
@@ -1935,7 +1935,7 @@ f32 fn_1_520F8(s32 value) {
     s32 base;
     f32 scaled;
 
-    if ((s8)fn_1_A5DC4(value) && lbl_1_bss_4E6A8 != 0) {
+    if (fn_1_A5DC4() && lbl_1_bss_4E6A8 != 0) {
         base = lbl_1_bss_4E6AC;
         scaled = (value - base) * 0.75f;
         return base + scaled;
@@ -1948,7 +1948,7 @@ f32 fn_1_520F8(s32 value) {
 // Convert a font value to its scaled coordinate when the font system is active.
 
 f32 fn_1_521B8(s32 value) {
-    if ((s8)fn_1_A5DC4(value) && lbl_1_bss_4E6A8 != 0) {
+    if (fn_1_A5DC4() && lbl_1_bss_4E6A8 != 0) {
         return 0.75f * value;
     }
 

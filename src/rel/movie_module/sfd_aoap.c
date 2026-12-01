@@ -51,7 +51,7 @@ extern void fn_12_2F200(MovieModule_u1 *module, int value, int flag);
 extern int fn_12_2F1D0(MovieModule_u1 *module, int value);
 extern int fn_12_21D30(MovieModule_u1 *module, int value);
 extern void fn_12_2F1E0(MovieModule_u1 *module, int value, int flag);
-extern s32 fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 
 /* fzgx:begin fn_12_2166C */
 /* --- rel/movie_module/fn_12_2166C.c --- */
@@ -269,7 +269,7 @@ typedef struct MovieModule_u2 {
 } MovieModule_u2;
 
 int fn_12_219E8(MovieModule_u2 *self) {
-    if (fn_12_24990() != 0) {
+    if (fn_12_24990((uptr)self) != 0) {
         fn_12_24A88(0, (int)(((0xff00 << 16) | 0x1a4)));
         return 0;
     }
@@ -283,7 +283,7 @@ int fn_12_219E8(MovieModule_u2 *self) {
 /* fzgx:begin fn_12_21A64 */
 
 void fn_12_21A64(fn_12_21A64_MovieModule *module, void *arg) {
-    if (fn_12_24990( (uptr)(fn_12_21A64_MovieModule *)(module)) != 0) {
+    if (fn_12_24990((uptr)(fn_12_21A64_MovieModule *)(module)) != 0) {
         fn_12_24A88(0, 0xff0001a3);
     } else if (fn_12_2D73C( (void *)(fn_12_21A64_MovieModule *)(module), 6) != 0) {
         module->ops->callback(module, arg);
@@ -294,7 +294,7 @@ void fn_12_21A64(fn_12_21A64_MovieModule *module, void *arg) {
 /* fzgx:begin fn_12_21AE4 */
 
 int fn_12_21AE4(Movie *movie, void *arg) {
-    if (fn_12_24990() != 0) {
+    if (fn_12_24990((uptr)movie) != 0) {
         fn_12_24A88(0, 0xff0001a2);
         return 0;
     }
@@ -312,7 +312,7 @@ int fn_12_21AE4(Movie *movie, void *arg) {
 /* --- rel/movie_module/fn_12_21B70.c --- */
 
 void fn_12_21B70(MovieModule_u0 *module, void *arg0, void *arg1) {
-    if (fn_12_24990( (uptr)(MovieModule_u0 *)(module)) != 0) {
+    if (fn_12_24990((uptr)(MovieModule_u0 *)(module)) != 0) {
         fn_12_24A88(0, 0xff0001a1);
     } else if (fn_12_2D73C( (void *)(MovieModule_u0 *)(module), 6) != 0) {
         module->ops->callback(module, arg0, arg1);

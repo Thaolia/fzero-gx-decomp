@@ -5,7 +5,7 @@ typedef struct MovieModule {
     u8 pad_0[0x48];
     u32 value;
 } MovieModule;
-extern int fn_12_24990();
+extern s32 fn_12_24990(uptr arg0);
 extern u32 fn_12_24A88(uptr, u32);
 extern SfdLibraryWork lbl_12_bss_7C64;
 extern int fn_12_2F1B4(u8 *base, int index);
@@ -15,7 +15,7 @@ extern int fn_12_2F1B4(u8 *base, int index);
 s32 fn_12_2D500(void *arg0, s32 arg1, void **arg2) {
     uptr v0;
     u32 t0, t1;
-    t0 = ((u32)fn_12_24990(arg0, arg1, arg2));
+    t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = 0;
@@ -41,7 +41,7 @@ struct fn_12_2D58C_Copy64 { u32 a[16]; };
 
 s32 fn_12_2D58C(void *arg0, void *arg1) {
     s32 t0;
-    t0 = fn_12_24990(arg0);
+    t0 = fn_12_24990((uptr)arg0);
     if (t0 != 0) {
     return ((s32)fn_12_24A88( (uptr)(0), 0xFF000000 + 281));
     }
@@ -58,7 +58,7 @@ typedef struct MovieData {
 } MovieData;
 
 int fn_12_2D664(u8 *base, u8 *out) {
-    if (fn_12_24990(base, out) != 0) {
+    if (fn_12_24990((uptr)base) != 0) {
         return ((int)fn_12_24A88(0, 0xff000114));
     } else {
         *(MovieData *)out = *(MovieData *)(base + 0x90c);
@@ -84,7 +84,7 @@ u32 fn_12_2D74C(u8 *base, int index, u32 *out) {
 
     if (base == 0) {
         *out = lbl_12_bss_7C64.default_conditions[index];
-    } else if (fn_12_24990(base, index, out)) {
+    } else if (fn_12_24990((uptr)base)) {
         return ((s32)fn_12_24A88(0, 0xff000113u));
     } else {
         entry += index << 2;
@@ -148,7 +148,7 @@ int fn_12_2D888(u8 *base, int index, int value) {
         }
         *(int *)((u8 *)lbl_12_bss_7C64.default_conditions + offset) = value;
     } else {
-        if (fn_12_24990() != 0) {
+        if (fn_12_24990((uptr)base) != 0) {
             return ((s32)fn_12_24A88(0, 0xff000112));
         } else {
             if (((6) == (index)) && value == 1 &&
@@ -191,7 +191,7 @@ int fn_12_2D888(u8 *base, int index, int value) {
 
 
 u32 fn_12_2DA6C(MovieModule *module) {
-    if (fn_12_24990(module) != 0) {
+    if (fn_12_24990((uptr)module) != 0) {
         fn_12_24A88(0, (int)0xff000111);
     }
     return module->value;

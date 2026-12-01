@@ -9,7 +9,7 @@ extern void fn_1_9AD54(void);
 extern void fn_1_103F58(void *arg);
 extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
-extern s32 fn_1_5910();
+extern u32 fn_1_5910(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: one retail call loads &lbl_1_data_2A7E0 into r3
  * before this call; fn_1_9D260 takes no argument and returns a mode mask */
@@ -25,7 +25,8 @@ extern void fn_1_103090(void *);
 extern void fn_1_1030A4(void *);
 extern void *fn_1_54448(s32);
 extern void *fn_1_548AC(s32);
-extern void fn_1_DC764();
+struct Handler;
+extern void fn_1_DC764(struct Handler *handler);
 extern void fn_1_5489C(void *, void *);
 extern void fn_1_103264(void *, void *);
 
@@ -38,7 +39,8 @@ void fn_1_DC204(void) {
 /* fzgx:begin fn_1_DC208 */
 #include "rel/main_rel/bg_san.h"
 
-extern void fn_1_DC3A4();
+struct fn_1_DC3A4_Container;
+extern void fn_1_DC3A4(struct fn_1_DC3A4_Container *container);
 
 void fn_1_DC208(void) {
     Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
@@ -46,7 +48,7 @@ void fn_1_DC208(void) {
     obj->unk_0 = 0;
     fn_1_9A508();
     fn_1_103D28((u8 *)obj + 0x1588, 0.5f, 0x14);
-    fn_1_DC3A4(obj);
+    fn_1_DC3A4((struct fn_1_DC3A4_Container *)obj);
 }
 /* fzgx:end fn_1_DC208 */
 
@@ -91,14 +93,15 @@ void fn_1_DC268(void) {
 void fn_1_103F10(void *arg);
 #include "rel/main_rel/bg_san.h"
 
-extern void fn_1_DC404();
+struct fn_1_DC404_Container;
+extern void fn_1_DC404(struct fn_1_DC404_Container *container);
 
 void fn_1_DC2F8(void) {
     Obj_1_data_2A7E0_At3C *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     fn_1_72648();
-    fn_1_DC404(obj);
+    fn_1_DC404((struct fn_1_DC404_Container *)obj);
     fn_1_103F10((u8 *)obj + 0x1588);
 }
 /* fzgx:end fn_1_DC2F8 */
@@ -286,7 +289,7 @@ void fn_1_DC648(void *object) {
 /* fzgx:begin fn_1_DC6FC */
 typedef struct Handler {
     u8 unk_00[4];
-    void (*unk_04)(void);
+    void (*unk_04)(struct Handler *handler);
     void *unk_08;
 } Handler;
 
