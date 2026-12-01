@@ -5774,6 +5774,7 @@ void fn_1_A59AC(void) {
 /* fzgx:end fn_1_A59AC */
 
 /* fzgx:begin fn_1_A5AA0 */
+#include "fzgx_endian.h"
 
 
 typedef struct Fn1A5AA0Section {
@@ -5826,13 +5827,14 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
 
         if (flag != 0) {
             s = (Fn1A5AA0Section *)arg1->unk0;
-            link = ((((0x1f) + ((uptr)s)) + s->unk48)) & ~0x1f;
-            sz = (link + s->unk20) - (uptr)s;
+            /* The REL header is big-endian disc data until OSLink. */
+            link = ((((0x1f) + ((uptr)s)) + FZGX_BE32_LOAD(&s->unk48))) & ~0x1f;
+            sz = (link + FZGX_BE32_LOAD(&s->unk20)) - (uptr)s;
 
             if (sz > avail) {
                 flag = ((s32)fn_80009CD4(s, sz, (const char *)(p + 0x150), 0x55));
                 if (flag == 0) {
-                    b = (void *)fn_1_45D0(lbl_801A6410, ((Fn1A5AA0Section *)arg1->unk0)->unk20, (const char *)(p + 0x150), 0x58);
+                    b = (void *)fn_1_45D0(lbl_801A6410, FZGX_BE32_LOAD(&((Fn1A5AA0Section *)arg1->unk0)->unk20), (const char *)(p + 0x150), 0x58);
                     arg1->unk4 = b;
                     link = (uptr)b;
                 }

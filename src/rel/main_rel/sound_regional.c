@@ -707,6 +707,7 @@ void fn_1_A59AC(void) {
 #include "types.h"
 #include "rel/main_rel/sound.h"
 #include "dol/avfile.h"
+#include "fzgx_endian.h"
 
 extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
@@ -768,13 +769,14 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
 
         if (flag != 0) {
             s = (Fn1A5AA0Section *)arg1->unk0;
-            link = ((((0x1f) + ((u32)s)) + s->unk48)) & ~0x1f;
-            sz = (link + s->unk20) - (u32)s;
+            /* The REL header is big-endian disc data until OSLink. */
+            link = ((((0x1f) + ((u32)s)) + FZGX_BE32_LOAD(&s->unk48))) & ~0x1f;
+            sz = (link + FZGX_BE32_LOAD(&s->unk20)) - (u32)s;
 
             if (sz > avail) {
                 flag = fn_80009CD4(s, sz, (const char *)(p + 0x150), 0x55);
                 if (flag == 0) {
-                    b = (void *)fn_1_45D0(lbl_801A6410, ((Fn1A5AA0Section *)arg1->unk0)->unk20, (const char *)(p + 0x150), 0x58);
+                    b = (void *)fn_1_45D0(lbl_801A6410, FZGX_BE32_LOAD(&((Fn1A5AA0Section *)arg1->unk0)->unk20), (const char *)(p + 0x150), 0x58);
                     arg1->unk4 = b;
                     link = (u32)b;
                 }
