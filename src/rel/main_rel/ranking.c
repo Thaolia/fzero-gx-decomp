@@ -2,6 +2,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 #include "fzgx_interior.h"
+#include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
 
 extern u32 lbl_801A6410[];
@@ -83,7 +84,7 @@ s32 fn_1_1555B0(s32 value) {
         return 0;
     }
 
-    *(u32 *)(state + 0x40) = value;
+    *(u32 *)(state + LAYOUT_OFFSETOF(Obj_1_bss_8EF20, unk_40)) = value;
     fn_1_12EF80(value, &index_0, &index_1);
     table = (uptr)&lbl_1_bss_7F0C0 + (index_1 + index_0 * 6) * 0x180;
 
@@ -822,7 +823,7 @@ void fn_1_15659C(void) {
     f32 value;
     int i;
 
-    fn_80008BEC(&lbl_1_bss_8F428, 0, 0x140);
+    fn_80008BEC(&lbl_1_bss_8F428, 0, sizeof(lbl_1_bss_8F428));
     obj = (fn_1_15659C_RankingEntry *)&lbl_1_bss_8F428;
     value = lbl_1_rodata_D8C8[0];
     for (i = 0; i < 2; i++) {

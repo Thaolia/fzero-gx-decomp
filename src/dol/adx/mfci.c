@@ -146,8 +146,8 @@ extern const char lbl_800925F8[];
 extern u8 lbl_801324F0[104];
 
 
-typedef u32 (*fn_80059BAC_Fn0)(u32, u32, u32);
-u32 fn_80059BAC(u32 arg0) {
+typedef u32 (*fn_80059BAC_Fn0)(uptr, uptr, u32);
+u32 fn_80059BAC(uptr arg0) {
     uptr v0;
     u32 t0;
     v0 = arg0;
@@ -164,7 +164,7 @@ u32 fn_80059BAC(u32 arg0) {
     return v0;
 }
 
-typedef void (*fn_80059C0C_Fn0)(u32, void *, u32);
+typedef void (*fn_80059C0C_Fn0)(uptr, void *, u32);
 
 struct fn_80059C0C_Data {
     s32 unk_0;
@@ -198,8 +198,8 @@ void fn_80059C0C(struct fn_80059C0C_Data *arg0, s32 arg1) {
     }
 }
 
-typedef u32 (*fn_80059CA4_Fn0)(u32, u32, u32);
-u32 fn_80059CA4(u32 arg0) {
+typedef u32 (*fn_80059CA4_Fn0)(uptr, uptr, u32);
+u32 fn_80059CA4(uptr arg0) {
     uptr v0;
     u32 t0;
     v0 = arg0;
@@ -216,7 +216,7 @@ u32 fn_80059CA4(u32 arg0) {
     return v0;
 }
 
-typedef u32 (*fn_80059D04_Fn0)(u32, u32, u32);
+typedef u32 (*fn_80059D04_Fn0)(uptr, uptr, u32);
 s32 fn_80059D04(s8 *arg0) {
     uptr v0;
     u32 t0;
@@ -231,7 +231,7 @@ s32 fn_80059D04(s8 *arg0) {
     return arg0[1];
 }
 
-typedef void (*fn_80059D68_Fn0)(u32, void *, u32);
+typedef void (*fn_80059D68_Fn0)(uptr, void *, u32);
 
 typedef struct Fn80059D68 {
     u8 unk00;
@@ -310,8 +310,8 @@ long fn_80059DD8(void *mfci, long nsct, void *buf) {
     return handle->request_sectors;
 }
 
-typedef u32 (*fn_8005A060_Fn0)(u32, u32, u32);
-u32 fn_8005A060(u32 arg0) {
+typedef u32 (*fn_8005A060_Fn0)(uptr, uptr, u32);
+u32 fn_8005A060(uptr arg0) {
     uptr v0;
     u32 t0;
     v0 = arg0;
@@ -328,11 +328,11 @@ u32 fn_8005A060(u32 arg0) {
     return v0;
 }
 
-typedef u32 (*fn_8005A0C0_Fn0)(u32, u32, u32);
+typedef u32 (*fn_8005A0C0_Fn0)(uptr, uptr, u32);
 
 #pragma opt_common_subs off
 u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
-    u32 v0;
+    uptr v0;
     uptr v1;
     uptr v2;
     u32 v3;
@@ -344,7 +344,7 @@ u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
         if (((uptr)lbl_80190178) != 0) {
             v2 = (uptr)&lbl_8019017C;
             v1 = (uptr)&lbl_800926F8;
-            v0 = *(u32 *)(v2);
+            v0 = *(uptr *)(v2);
             v2 = 0;
             t0 = ((fn_8005A0C0_Fn0)((uptr)lbl_80190178))(v0, v1, v2);
             v0 = t0;

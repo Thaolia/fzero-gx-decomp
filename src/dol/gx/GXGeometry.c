@@ -106,15 +106,8 @@ void fn_80034834(u32 arg0, u32 arg1, u32 arg2) {
     reg->bpSentNot = 0;
 }
 
-typedef struct {
-    u8 pad0[0x204];
-    u32 field204;
-    u8 pad208[0x2ec];
-    u32 field4f4;
-} GxState;
-
 void fn_80034890(s32 mode) {
-    GxState *state;
+    GXData *state;
 
     switch (mode) {
     case 1:
@@ -125,9 +118,9 @@ void fn_80034890(s32 mode) {
         break;
     }
 
-    state = (GxState *)gx;
-    state->field204 = (state->field204 & 0xffff3fff) | (mode << 14);
-    state->field4f4 |= 4;
+    state = gx;
+    state->genMode = (state->genMode & 0xffff3fff) | (mode << 14);
+    state->dirtyState |= 4;
 }
 
 void GXSetCoPlanar(u32 arg0) {

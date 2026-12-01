@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 
 typedef struct AhxBits AhxBits;
 
@@ -56,7 +57,7 @@ typedef struct AhxStreamInfo {
     u8 pad_8[8];
     s32 unk_10;
     s32 unk_14;
-    u32 unk_18;
+    AhxEntry *unk_18;
 } AhxStreamInfo;
 
 typedef struct AhxHeader {
@@ -109,12 +110,12 @@ s32 fn_800519B0(u8 *, u32, u32 *, AhxHeader *);
 void fn_80050698(AhxBits *arg0, AhxStreamInfo *arg1, void *arg2, void *arg3, s32 arg4, void *arg5) {
     void *v13, *v12, *v11;
     void *v9, *v8, *v7;
-    u32 v6;
+    uptr v6;
     s32 v5;
     s32 v10;
     s32 v20;
     s32 v1, v2, v3;
-    u32 v0;
+    uptr v0;
     void *v4;
     s32 v14;
     uptr v16;
@@ -127,7 +128,7 @@ void fn_80050698(AhxBits *arg0, AhxStreamInfo *arg1, void *arg2, void *arg3, s32
     s32 t0, t1, t2, t3, t4;
     s8 *tp;
     s32 b;
-    v0 = arg1->unk_18;
+    v0 = (uptr)arg1->unk_18;
     v1 = arg1->unk_4;
     v2 = arg1->unk_10;
     v3 = arg1->unk_14;
@@ -521,7 +522,7 @@ void fn_80051594(AhxDecoder *decoder, AhxBits *bits) {
     void *v;
 
     memset(&decoder->unk_354, 0, 48);
-    memset(&decoder->unk_384, 0, 52);
+    memset(&decoder->unk_384, 0, LAYOUT_OFFSETOF(AhxDecoder, unk_3B8) - LAYOUT_OFFSETOF(AhxDecoder, unk_384));
     memset(decoder->unk_3B8[0], 0, 256);
     memset(decoder->unk_3B8[2], 0, 256);
     memset(decoder->unk_3B8[4], 0, 768);
@@ -543,7 +544,7 @@ void fn_80051678(AhxDecoder *decoder) {
     void *v;
 
     memset(&decoder->unk_354, 0, 48);
-    memset(&decoder->unk_384, 0, 52);
+    memset(&decoder->unk_384, 0, LAYOUT_OFFSETOF(AhxDecoder, unk_3B8) - LAYOUT_OFFSETOF(AhxDecoder, unk_384));
     memset(decoder->unk_3B8[0], 0, 256);
     memset(decoder->unk_3B8[2], 0, 256);
     memset(decoder->unk_3B8[4], 0, 768);

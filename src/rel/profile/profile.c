@@ -76,7 +76,7 @@ struct fn_16_1038_State {
     s16 cursor;
     s32 slot;
     u8 pad60[4];
-    u32 arg64;
+    void *(*arg64)(void);
     u32 arg68;
     struct Sub subs[3];
 };
@@ -212,7 +212,7 @@ struct fn_16_910_lbl_16_data_82C1C {
 };
 
 struct fn_16_B24_lbl_1_bss_6EAD0 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 struct fn_16_E20_entry {
@@ -309,7 +309,7 @@ void (*vertex_callback)(fn_16_2560_FontDrawPacket* packet, fn_16_2560_FontVertex
 u32 unk_54;
 };
 
-typedef struct Packet { u32 id; f32 x,y,z,s; u8 pad[24]; f32 v; u8 tail[40]; } Packet;
+typedef struct Packet { u32 id; f32 x,y,z,s; u8 pad[24]; f32 v; u8 tail[24]; void *ptrs[3]; u32 last; } Packet;
 
 typedef struct {
     u32 unk_00;
@@ -38611,7 +38611,7 @@ void fn_16_3BCC(s16 arg0, s16 x, s16 y) {
 /* fzgx:end fn_16_3BCC */
 
 /* fzgx:begin fn_16_4490 */
-struct fn_16_4490_Copy88 { u32 a[22]; };
+struct fn_16_4490_Copy88 { u32 a[18]; void *ptrs[3]; u32 tail; };
 
 const u32 fn_16_4490__fzgx_pool_pool_0[8] = {0xFFFF0000,0x41A00000,0x41200000,0x3F19999A,0x43E40000,0x3E000000,0x40A00000,0x3FB8E38E};
 #pragma section code_type ".fzgxpool"
@@ -38665,31 +38665,31 @@ void fn_16_4490(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 
     packet = *(struct fn_16_4490_Copy88 *)&(*((uptr *)&lbl_1_rodata_26F8));
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x0400000f; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x0400000f; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PW(0x38)=fn_16_4490__fzgx_pool_pool_f4[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_16_4490_Copy88 *)&(*((uptr *)&lbl_1_rodata_26F8));
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x0408000d; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x0408000d; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PW(0x38)=fn_16_4490__fzgx_pool_pool_f8[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_16_4490_Copy88 *)&(*((uptr *)&lbl_1_rodata_26F8));
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x04100007; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x04100007; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PW(0x38)=fn_16_4490__fzgx_pool_pool_fc[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_16_4490_Copy88 *)&(*((uptr *)&lbl_1_rodata_26F8));
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x04180005; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x04180005; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PW(0x38)=fn_16_4490__fzgx_pool_pool_100[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_16_4490_Copy88 *)&(*((uptr *)&lbl_1_rodata_26F8));
     PW(0)=lbl_16_data_830C0[fn_1_12C930(arg0)][(*((struct fn_16_4490_lbl_1_bss_8B614 *)&lbl_1_bss_8B614)).unk_30];
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3-1;
-    PF(0x2c)=arg4; PW(0x30)=0x0400000a; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x0400000a; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PF(0x10)*=0.75f; PF(0x14)*=0.75f;
     PF(0x10)*=arg6; PF(0x14)*=arg6;
     fn_1_4F734((FontDrawPacket *)&packet);
@@ -38699,7 +38699,7 @@ void fn_16_4490(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 
     PF(4)=fn_16_4490_float(arg1)-(f32)(37.0f*arg5);
     y=fn_16_4490_float(arg2)-(f32)(74.0f*arg5);
     PF(8)=y; PF(12)=fn_16_4490_float(arg3);
-    PF(0x2c)=arg4; PW(0x30)=0x04000005; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x04000005; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PW(0x38)=fn_16_4490__fzgx_pool_pool_104[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_51564(0,0,12,16,10,1);
     fn_16_4490_digits((FontDrawPacket *)&packet,PW(0),number,1);
@@ -38708,7 +38708,7 @@ void fn_16_4490(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 
     packet = *(struct fn_16_4490_Copy88 *)&(*((uptr *)&lbl_1_rodata_26F8));
     PW(0)=0x891a;
     PF(4)=(s16)arg1-(f32)(26.0f*arg5); PF(8)=y; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x04000005; (*(void (**)(void))&PW(0x50))=fn_16_2528;
+    PF(0x2c)=arg4; PW(0x30)=0x04000005; (*(void (**)(void))&packet.ptrs[2])=fn_16_2528;
     PW(0x38)=fn_16_4490__fzgx_pool_pool_108[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_51564(0,0,12,16,10,1);
     fn_16_4490_digits((FontDrawPacket *)&packet,PW(0),number,0);

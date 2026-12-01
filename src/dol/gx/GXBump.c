@@ -186,17 +186,10 @@ void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map)
     GXSetWasteFlags();
 }
 
-struct GXState {
-    u8 pad_000[0x204];
-    u32 state_204;
-    u8 pad_208[0x2EC];
-    u32 state_4F4;
-};
-
 void GXSetNumIndStages(u32 arg0) {
-    struct GXState *state = (struct GXState *)gx;
-    state->state_204 = (state->state_204 & 0xFFF8FFFF) | ((arg0 & 0xFF) << 16);
-    state->state_4F4 |= 6;
+    GXData *state = gx;
+    state->genMode = (state->genMode & 0xFFF8FFFF) | ((arg0 & 0xFF) << 16);
+    state->dirtyState |= 6;
 }
 
 void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexFormat texFmt,

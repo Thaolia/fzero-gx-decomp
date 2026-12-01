@@ -59,10 +59,10 @@ typedef struct FILE {
 
 extern u8 lbl_801A5650[];
 extern s32 fn_8008A754();
-extern u8 fn_8008CB38(u32 arg0, u32 arg1, u32 arg2, u8 arg3);
+extern u8 fn_8008CB38(u32 arg0, u32 arg1, uptr arg2, u8 arg3);
 extern u32 fn_8008CB30(u32, u32);
-extern u32 fn_8008CB28(u32, u32, u32, u32);
-extern u32 fn_8008CB20(u32, u32, u32 *, u32);
+extern u32 fn_8008CB28(u32, uptr, u32, uptr);
+extern u32 fn_8008CB20(u32, u32, u32 *, uptr);
 #pragma dont_inline on
 u8 fn_8008D7B0(void) {
     return lbl_801A5650[0];

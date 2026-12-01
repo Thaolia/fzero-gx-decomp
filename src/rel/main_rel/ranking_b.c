@@ -202,14 +202,13 @@ extern u32 lbl_1_rodata_DAF8[16];
 extern void fn_1_9A508(void);
 
 
-struct fn_1_157950_Copy88 { u32 a[22]; };
 struct fn_1_157950_lbl_1_rodata_D920 {
     f32 unk_0;
     f32 unk_4;
     u8 pad_8[0x28];
     f64 unk_30;
 };
-extern struct fn_1_157950_Copy88 lbl_1_rodata_26F8;
+extern FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_49410(void);
 extern void fn_1_495B0(u32);
 enum { FONT_DRAW_FLAGS = 3u << 30 };
@@ -302,38 +301,38 @@ void fn_1_157950(void) {
                 break;
             }
             case 3: {
-                struct fn_1_157950_Copy88 packet = lbl_1_rodata_26F8;
-                *(f32*)&packet.a[1] = v4->unk_4;
-                *(f32*)&packet.a[2] = pos;
-                *(f32*)&packet.a[3] = 0.1f;
-                packet.a[12] = 5;
-                packet.a[0] = 0x100;
-                *(f32*)&packet.a[11] = alpha;
-                fn_1_51678((FontDrawPacket*)&packet,0x100,0,0,120,16);
-                fn_1_4F734((FontDrawPacket*)&packet);
+                FontDrawPacket packet = lbl_1_rodata_26F8;
+                packet.x = v4->unk_4;
+                packet.y = pos;
+                packet.z = 0.1f;
+                packet.flags = 5;
+                packet.image = 0x100;
+                packet.alpha = alpha;
+                fn_1_51678(&packet,0x100,0,0,120,16);
+                fn_1_4F734(&packet);
                 break;
             }
             case 4: {
-                struct fn_1_157950_Copy88 packet = lbl_1_rodata_26F8;
-                *(f32*)&packet.a[1] = v4->unk_4;
-                *(f32*)&packet.a[2] = pos;
-                *(f32*)&packet.a[3] = 0.1f;
-                packet.a[12] = 5;
-                packet.a[0] = 0x100;
-                *(f32*)&packet.a[11] = alpha;
-                fn_1_51678((FontDrawPacket*)&packet,0x100,0,18,248,16);
-                fn_1_4F734((FontDrawPacket*)&packet);
+                FontDrawPacket packet = lbl_1_rodata_26F8;
+                packet.x = v4->unk_4;
+                packet.y = pos;
+                packet.z = 0.1f;
+                packet.flags = 5;
+                packet.image = 0x100;
+                packet.alpha = alpha;
+                fn_1_51678(&packet,0x100,0,18,248,16);
+                fn_1_4F734(&packet);
                 break;
             }
             case 5: {
-                struct fn_1_157950_Copy88 packet = lbl_1_rodata_26F8;
-                *(f32*)&packet.a[1] = v4->unk_4;
-                *(f32*)&packet.a[2] = pos;
-                *(f32*)&packet.a[3] = 0.1f;
-                packet.a[12] = 5;
-                packet.a[0] = 0x8700;
-                *(f32*)&packet.a[11] = alpha;
-                fn_1_4F734((FontDrawPacket*)&packet);
+                FontDrawPacket packet = lbl_1_rodata_26F8;
+                packet.x = v4->unk_4;
+                packet.y = pos;
+                packet.z = 0.1f;
+                packet.flags = 5;
+                packet.image = 0x8700;
+                packet.alpha = alpha;
+                fn_1_4F734(&packet);
                 break;
             }
             }
@@ -498,38 +497,38 @@ void fn_1_157FC8(void) {
                     break;
                 }
                 case 3: {
-                    struct fn_1_157950_Copy88 packet = lbl_1_rodata_26F8;
-                    *(f32 *)&packet.a[1] = (f32)x;
-                    *(f32 *)&packet.a[2] = (f32)y;
-                    *(f32 *)&packet.a[3] = 0.1f;
-                    packet.a[12] = 10;
-                    packet.a[0] = 0x100;
-                    *(f32 *)&packet.a[11] = alpha;
-                    fn_1_51678((FontDrawPacket *)&packet, 0x100, 0, 0, 0x78, 0x10);
-                    fn_1_4F734((FontDrawPacket *)&packet);
+                    FontDrawPacket packet = lbl_1_rodata_26F8;
+                    packet.x = (f32)x;
+                    packet.y = (f32)y;
+                    packet.z = 0.1f;
+                    packet.flags = 10;
+                    packet.image = 0x100;
+                    packet.alpha = alpha;
+                    fn_1_51678(&packet, 0x100, 0, 0, 0x78, 0x10);
+                    fn_1_4F734(&packet);
                     break;
                 }
                 case 4: {
-                    struct fn_1_157950_Copy88 packet = lbl_1_rodata_26F8;
-                    *(f32 *)&packet.a[1] = (f32)x;
-                    *(f32 *)&packet.a[2] = (f32)y;
-                    *(f32 *)&packet.a[3] = 0.1f;
-                    packet.a[12] = 10;
-                    packet.a[0] = 0x100;
-                    *(f32 *)&packet.a[11] = alpha;
-                    fn_1_51678((FontDrawPacket *)&packet, 0x100, 0, 0x12, 0xF8, 0x10);
-                    fn_1_4F734((FontDrawPacket *)&packet);
+                    FontDrawPacket packet = lbl_1_rodata_26F8;
+                    packet.x = (f32)x;
+                    packet.y = (f32)y;
+                    packet.z = 0.1f;
+                    packet.flags = 10;
+                    packet.image = 0x100;
+                    packet.alpha = alpha;
+                    fn_1_51678(&packet, 0x100, 0, 0x12, 0xF8, 0x10);
+                    fn_1_4F734(&packet);
                     break;
                 }
                 case 5: {
-                    struct fn_1_157950_Copy88 packet = lbl_1_rodata_26F8;
-                    *(f32 *)&packet.a[1] = (f32)x;
-                    *(f32 *)&packet.a[2] = (f32)y;
-                    *(f32 *)&packet.a[3] = 0.1f;
-                    packet.a[12] = 10;
-                    packet.a[0] = 0x8700;
-                    *(f32 *)&packet.a[11] = alpha;
-                    fn_1_4F734((FontDrawPacket *)&packet);
+                    FontDrawPacket packet = lbl_1_rodata_26F8;
+                    packet.x = (f32)x;
+                    packet.y = (f32)y;
+                    packet.z = 0.1f;
+                    packet.flags = 10;
+                    packet.image = 0x8700;
+                    packet.alpha = alpha;
+                    fn_1_4F734(&packet);
                     break;
                 }
                 }

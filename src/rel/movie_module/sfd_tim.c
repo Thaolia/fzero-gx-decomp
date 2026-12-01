@@ -648,12 +648,12 @@ void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
 /* --- rel/movie_module/fn_12_2E41C.c --- */
 typedef struct MovieModuleEntry {
     u8 padding[0xcc0];
-    s32 value;
+    sptr value; /* slot `index` of the time function table at 0xCC0 */
 } MovieModuleEntry;
 
 void fn_12_2E41C(MovieModuleEntry *base, void (*value)(void), s32 index) {
-    base = (MovieModuleEntry *)((u8 *)base + (index << 2));
-    base->value = (s32)(uptr)value;
+    base = (MovieModuleEntry *)((u8 *)base + index * sizeof(sptr));
+    base->value = (sptr)value;
 }
 /* fzgx:end fn_12_2E41C */
 
@@ -1263,7 +1263,7 @@ void fn_12_2EE48(fn_12_2EE48_MovieModuleState_u1 *state, int value) {
 
 /* fzgx:begin fn_12_2EE7C */
 /* --- rel/movie_module/fn_12_2EE7C.c --- */
-struct fn_12_2EE7C_Arg0 { u8 pad_0[0xCC0]; u32 unk_CC0, unk_CC4, unk_CC8, unk_CCC, unk_CD0, unk_CD4; };
+struct fn_12_2EE7C_Arg0 { u8 pad_0[0xCC0]; uptr unk_CC0, unk_CC4, unk_CC8, unk_CCC, unk_CD0, unk_CD4; };
 struct fn_12_2EE7C_Arg1 { u8 pad_0[0x18];
 u32 unk_18;
 u32 unk_1C;

@@ -1767,7 +1767,7 @@ void fn_14_2C80(void) {
     lbl_14_bss_8344 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * 0xA20, "pilotpoint.c", 0x889);
     lbl_14_bss_8348 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_160 * 0x12C, "pilotpoint.c", 0x88A);
     lbl_14_bss_834C = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * 0x64, "pilotpoint.c", 0x88B);
-    lbl_14_bss_8350 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * 0xEA0, "pilotpoint.c", 0x88D);
+    lbl_14_bss_8350 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * sizeof(fn_14_2C80_Rec), "pilotpoint.c", 0x88D);
 
     word = lbl_14_data_2F38;
     for (j = 0; j < 3; j++) {

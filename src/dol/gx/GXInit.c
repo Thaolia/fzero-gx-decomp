@@ -289,7 +289,7 @@ void * GXInit(void *arg0, u32 arg1) {
         GXInitTlutRegion(&gx->TlutRegions[v106 + 16], (v106 << 15) + 0xE0000, 64);
     }
     __cpReg[3] = 0;
-    v110 = (uptr)gx + 1260;
+    v110 = (uptr)&gx->perfSel;
     *(u32 *)v110 = *(u32 *)v110 & 0xFFFFFF0F;
     GX_FIFO_LITERAL_U8(8);
     GX_FIFO_LITERAL_U8(32);

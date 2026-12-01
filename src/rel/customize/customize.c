@@ -370,8 +370,15 @@ FZGX_OWNER(lbl_3_bss_20848);
 FZGX_OWNER(lbl_3_bss_2084C);
 #define fn_3_ACF4__fzgx_obj_lbl_3_bss_2084C (*(u32 *)(lbl_3_bss_2084C__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 uptr fn_3_ACF4__fzgx_obj_lbl_3_bss_20850;
 fn_3_AE74_CustomizeEntry *fn_3_ACF4__fzgx_obj_lbl_3_bss_20854[3];
+#else
+FZGX_OWNER(lbl_3_bss_20850);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20850 (*(uptr *)(lbl_3_bss_20850__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_3_bss_20854);
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20854 (*(fn_3_AE74_CustomizeEntry *(*)[3])(lbl_3_bss_20854__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_20860[0x440];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_21960[0xA20];

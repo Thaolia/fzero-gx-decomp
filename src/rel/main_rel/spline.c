@@ -2744,7 +2744,7 @@ u32 fn_1_FA004(void) {
 
 /* fzgx:begin fn_1_FA01C */
 struct fn_1_FA01C_lbl_1_bss_84420 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 u32 fn_1_FA01C(void) {
@@ -2785,7 +2785,7 @@ u32 fn_1_FA088(void) {
 
 /* fzgx:begin fn_1_FA0A0 */
 struct fn_1_FA0A0_lbl_1_bss_84420 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 u32 fn_1_FA0A0(void) {

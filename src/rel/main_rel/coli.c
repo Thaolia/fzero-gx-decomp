@@ -8,6 +8,7 @@
 #include "mmu_addr.h"
 #include "mathutil_mtxA_translate_col.h"
 #include "fpscr_floorf.h"
+#include "layout_check.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #ifndef __MWERKS__
@@ -5543,14 +5544,14 @@ s32 fn_1_17A9C(const f32 *arg0)
     } else {
         bd = vec_dist(arg0, &obj->probes[1].v0.x);
         best = 1;
-        cur = (u8 *)obj + 0x2b0;
+        cur = (u8 *)obj + (LAYOUT_OFFSETOF(ColiWork, probes[2].v0) - 0x444);
         for (i = 2; i < n; i++) {
             d = vec_dist(arg0, (const f32 *)(cur + 0x444));
             if (bd > d) {
                 best = i;
                 bd = d;
             }
-            cur += 0x80;
+            cur += sizeof(ColiProbe);
         }
     }
     return best;

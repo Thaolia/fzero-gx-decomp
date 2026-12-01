@@ -7,6 +7,7 @@
 #include "game/vec3.h"
 #include "dolphin/gx.h"
 #include "lc_mtx.h"
+#include "mmu_addr.h"
 
 
 
@@ -1095,7 +1096,7 @@ void fn_1_FFC60(void *arg0) {
     v2 = (u8 *)arg0 + 20;
     v3 = 32767.0f;
     v4 = 6.0f;
-    v5 = *(u32 *)(lbl_1_bss_38458->unk_8 + 160);
+    v5 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
     v6 = 1.0f;
     v7 = 0.02f;
     v8 = 15.0f;
@@ -1988,7 +1989,7 @@ typedef struct {
 u32 unk_0;
 u32 unk_4;
 u32 unk_8;
-u32 unk_C;
+uptr unk_C;
 fn_1_10161C_Obj_1_bss_85250_At10 *unk_10;
 u32 unk_14;
 fn_1_10161C_Obj_1_bss_85250_At18 *unk_18;
@@ -2037,7 +2038,7 @@ typedef struct {
 u32 unk_0;
 u32 unk_4;
 u32 unk_8;
-u32 unk_C;
+uptr unk_C;
 CasTable *unk_10;
 s32 unk_14;
 fn_1_10161C_CasEntry *unk_18;
@@ -2135,10 +2136,10 @@ typedef struct {
     s32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_C;
+    uptr unk_C;
     fn_1_1018BC_Table *unk_10;
     u32 unk_14;
-    u32 unk_18;
+    uptr unk_18;
     u32 unk_1C;
     fn_1_1018BC_Edge *unk_20;
     u32 unk_24;

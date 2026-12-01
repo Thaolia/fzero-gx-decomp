@@ -18,7 +18,7 @@ typedef struct fn_12_24A88_MovieObject {
 } fn_12_24A88_MovieObject;
 extern void fn_8004EBB4(void);
 extern void fn_8004EBD4(void);
-extern u32 lbl_12_bss_7C5C;
+extern uptr lbl_12_bss_7C5C;
 extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_80058680(void);
 extern void fn_12_24924(void);
@@ -62,7 +62,7 @@ void fn_12_24970(void *work) {
 
 /* --- rel/movie_module/fn_12_24990.c --- */
 
-s32 fn_12_24990(u32 arg0) {
+s32 fn_12_24990(uptr arg0) {
     uptr v0;
     lbl_12_bss_7C5C = arg0;
     v0 = arg0;
@@ -91,7 +91,7 @@ s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
         lbl_12_bss_7C64.error_info.callback = (SfdErrorCallback)arg0;
         lbl_12_bss_7C64.error_info.callback_object = arg1;
     } else {
-        (((u32 *)&lbl_12_bss_7C5C))[0] = (uptr)obj;
+        (((uptr *)&lbl_12_bss_7C5C))[0] = (uptr)obj;
         if (obj == 0) {
             result = -1;
         } else if (obj->field48 == 0) {
@@ -228,7 +228,7 @@ extern const int lbl_12_rodata_C78[100];
 #define FZGX_SFD_LIB_SHARED static
 #endif
 static int lbl_12_bss_7C58;                       /* sflib_sizeof_sfdhn */
-FZGX_SFD_LIB_SHARED u32 lbl_12_bss_7C5C;
+FZGX_SFD_LIB_SHARED uptr lbl_12_bss_7C5C;
 static const char *fn_12_24C48__lbl_12_bss_7C5C__fzgx_offset_4; /* cri_verstr_ptr */
 FZGX_SFD_LIB_SHARED SfdLibraryWork lbl_12_bss_7C64; /* SFLIB_libwork */
 

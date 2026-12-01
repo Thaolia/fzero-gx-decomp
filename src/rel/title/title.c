@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
 #ifndef __MWERKS__
@@ -78,7 +79,8 @@ extern void fn_1_3F02C(void (*)(void *));
 extern void fn_1_F47A0(u32);
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_80008BEC(void *, int, u32);
-extern void fn_8_6594(uptr arg0);
+#include "rel/main_rel/game_task.h"
+extern void fn_8_6594(GameTaskHooks *arg0);
 extern void fn_8_67B0(void);
 extern void fn_1_F4794(u16);
 extern u32 fn_1_D0790(void);
@@ -106,7 +108,7 @@ struct TitleRodata {
     f32 unk30;
     f32 unk34;
 };
-struct FzgxCopy88 { u32 words[22]; };
+struct FzgxCopy88 { u32 words[sizeof(FontDrawPacket) / 4]; };
 /* fn_8_1C90 and the TitleRodata readers read the TU's literal pool through views based at
    lbl_8_rodata_0; the data unit defines its words as separate objects, so outside MWCC each member
    names its own object instead of relying on their link order. */
@@ -227,9 +229,9 @@ void _prolog(void) {
     uptr t0;
     uptr t1;
     p_lbl_8_bss_0 = (struct _prolog_lbl_8_bss_0 *)&(*(struct _prolog_lbl_8_bss_0 *)&lbl_8_bss_0);
-    t0 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, (const char *)&lbl_8_data_434, 0x2f1);
+    t0 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, TASK_POOL_SIZE(0x80), (const char *)&lbl_8_data_434, 0x2f1);
     p_lbl_8_bss_0->unk_234 = t0;
-    t1 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x173c, (const char *)&lbl_8_data_434, 0x2f2);
+    t1 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, TASK_POOL_SIZE(0x80), (const char *)&lbl_8_data_434, 0x2f2);
     p_lbl_8_bss_0->unk_238 = t1;
     fn_1_3CF0((void *)p_lbl_8_bss_0->unk_234, 0x80);
     fn_1_3CF0((void *)p_lbl_8_bss_0->unk_238, 0x80);
@@ -8148,7 +8150,7 @@ void fn_8_1344(void) {
 /* fzgx:end fn_8_1344 */
 
 /* fzgx:begin fn_8_1394 */
-struct fn_8_1394_Copy88 { u32 a[22]; };
+struct fn_8_1394_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct fn_8_1394_lbl_8_bss_0 {
     u8 unk_0;
     u8 unk_1;
@@ -8530,7 +8532,7 @@ void fn_8_1C18(void) {
 /* fzgx:end fn_8_1C18 */
 
 /* fzgx:begin fn_8_1C90 */
-struct fn_8_1C90_Copy88 { u32 a[22]; };
+struct fn_8_1C90_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct fn_8_1C90_lbl_8_rodata_0 {
     f32 unk_0;
     f32 unk_4;
@@ -10470,17 +10472,17 @@ extern u32 fn_1_3F8C0(void);
 extern u32 fn_80008E84(u32);
 extern u32 lbl_8_bss_2B4;
 
-void fn_8_6594(uptr arg0) {
+void fn_8_6594(GameTaskHooks *arg0) {
     u32 v0;
     u32 t1, t2;
-    *(u32 *)((u8 *)arg0 + 168) = (uptr)fn_8_6558;
-    *(u32 *)((u8 *)arg0 + 196) = (uptr)fn_8_6568;
-    *(u32 *)((u8 *)arg0 + 204) = (uptr)fn_8_6560;
-    *(u32 *)((u8 *)arg0 + 172) = (uptr)fn_8_6570;
+    arg0->unk_A8 = (GameTaskHook)fn_8_6558;
+    arg0->unk_C4 = (GameTaskHook)fn_8_6568;
+    arg0->unk_CC = (GameTaskHook)fn_8_6560;
+    arg0->unk_AC = fn_8_6570;
     fn_1_5370(0, 0);
-    *(u32 *)((u8 *)arg0 + 0) = (*(u32 *)((u8 *)arg0 + 0) | 513);
-    v0 = (*(u32 *)(arg0) | 0x800000);
-    *(u32 *)((u8 *)arg0 + 0) = v0;
+    arg0->flags = (arg0->flags | 513);
+    v0 = (arg0->flags | 0x800000);
+    arg0->flags = v0;
     lbl_8_bss_2B4 = 0;
     t1 = fn_1_3F8C0();
     t2 = fn_80008E84(t1);
@@ -10490,16 +10492,6 @@ void fn_8_6594(uptr arg0) {
 /* fzgx:end fn_8_6594 */
 
 /* fzgx:begin fn_8_663C */
-struct fn_8_663C_Arg0 {
-    u32 unk_0;
-    u8 pad_4[0xA4];
-    u32 unk_A8;
-    uptr unk_AC;
-    u8 pad_B0[0x14];
-    uptr unk_C4;
-    u8 pad_C8[0x4];
-    uptr unk_CC;
-};
 struct fn_8_663C_lbl_8_bss_2A8 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -10511,7 +10503,7 @@ struct fn_8_663C_lbl_801A6410 {
 };
 
 
-void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
+void fn_8_663C(GameTaskHooks *arg0) {
     u32 fzgx_value_;
     uptr fzgx_value;
     u8 *p_lbl_8_data_7E50;
@@ -10525,16 +10517,16 @@ void fn_8_663C(struct fn_8_663C_Arg0 *arg0) {
     p_lbl_8_data_7E50 = (u8 *)&lbl_8_data_7E50;
     p_lbl_8_bss_2A8 = (struct fn_8_663C_lbl_8_bss_2A8 *)&lbl_8_bss_2A8;
     fzgx_value = (uptr)(fn_8_6558);
-    arg0->unk_A8 = fzgx_value;
-    arg0->unk_C4 = (uptr)(fn_8_6568);
-    arg0->unk_CC = (uptr)(fn_8_6560);
-    arg0->unk_AC = (uptr)(fn_8_6570);
-    arg0->unk_0 = (arg0->unk_0 | 513);
-    fzgx_value_ = ((arg0->unk_0 | 0x200000) | 256);
-    arg0->unk_0 = fzgx_value_;
-    arg0->unk_0 = (arg0->unk_0 | 32768);
-    v0 = (arg0->unk_0 | 0x1000000);
-    arg0->unk_0 = v0;
+    arg0->unk_A8 = (GameTaskHook)fzgx_value;
+    arg0->unk_C4 = (GameTaskHook)(fn_8_6568);
+    arg0->unk_CC = (GameTaskHook)(fn_8_6560);
+    arg0->unk_AC = (fn_8_6570);
+    arg0->flags = (arg0->flags | 513);
+    fzgx_value_ = ((arg0->flags | 0x200000) | 256);
+    arg0->flags = fzgx_value_;
+    arg0->flags = (arg0->flags | 32768);
+    v0 = (arg0->flags | 0x1000000);
+    arg0->flags = v0;
     p_lbl_8_bss_2A8->unk_C = 0;
     fn_1_5370(1, 0);
     t1 = fn_1_3F8C0();

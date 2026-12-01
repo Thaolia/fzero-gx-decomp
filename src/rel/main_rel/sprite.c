@@ -187,7 +187,7 @@ typedef struct {
 } InputObject;
 
 /* fn_1_50190 */
-struct Pkt88 { u32 words[22]; };
+struct Pkt88 { u32 words[sizeof(FontDrawPacket) / 4]; };
 
 /* fn_1_508C4 */
 typedef struct fn_1_508C4_FontObject {
@@ -197,15 +197,15 @@ typedef struct fn_1_508C4_FontObject {
     f32 pos_x;
     f32 scale_x;
     f32 scale_y;
-    u8 data[0x40];
+    u8 data[sizeof(FontDrawPacket) - 0x18];
 } fn_1_508C4_FontObject;
 
 /* fn_1_508C4 */
-struct fn_1_50A90_Copy88 { u32 a[22]; };
+struct fn_1_50A90_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 
 /* fn_1_51914 */
 typedef struct {
-    u32 words[22];
+    u32 words[sizeof(FontDrawPacket) / 4];
 } fn_1_51914_state;
 
 /* fn_1_519FC */
@@ -226,7 +226,8 @@ typedef struct fn_1_547F8_node_fn_1_51E60 {
 
 /* fn_1_519FC */
 struct fn_1_52250_Arg0 {
-    u8 pad_0[0x54];
+    u8 pad_0[0x48];
+    void *pad_48[3];
     f32 unk_54;
 };
 
@@ -244,7 +245,7 @@ typedef struct fn_1_547F8_node_fn_1_5233C {
 } fn_1_547F8_node_fn_1_5233C;
 
 /* fn_1_5233C */
-struct fn_1_5233C_Copy88 { u32 a[22]; };
+struct fn_1_5233C_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 
 /* fn_1_5233C */
 struct ShadowEntry { FontColor color; f32 x, y; };
@@ -410,7 +411,7 @@ void fn_1_4954C(f32 value);
 void fn_1_4955C(f32 value1, f32 value2);
 void fn_1_495C8(u8 value);
 void fn_1_496FC(f32 value1, f32 value2);
-void fn_1_49738(u32 value);
+void fn_1_49738(void (*value)(void *, void *));
 f32 fn_1_4B068(const char *text);
 f32 fn_1_4B090(const char *text);
 f32 *fn_1_4DCD0(void);
@@ -479,7 +480,7 @@ void fn_1_52B68(void *arg0, void *arg1);
 void fn_1_52B8C(void *arg0, void *arg1);
 void fn_1_52BB0(void *arg0, void *arg1);
 void fn_1_52BD4(void *arg0, void *arg1);
-void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2);
+void fn_1_52BF8(void *arg0, void *arg1, s16 arg2);
 void fn_1_530C8(void * arg0);
 void fn_1_535A0(FontColor color, f32 x, f32 y, f32 z, f32 width, f32 height, f32 thickness);
 void fn_1_53830(u32 period, f32 x, u8 val, volatile u8 *a, volatile u8 *b); /* volatile: carried device, see the definition */
@@ -1211,7 +1212,7 @@ int fn_1_4F734(FontDrawPacket *input) {
             return 0;
         }
         dst = &lbl_1_data_1C504[count];
-        fn_80008BA8(dst, input, 0x58);
+        fn_80008BA8(dst, input, sizeof(FontDrawPacket));
         dst->x += fn_1_54298();
         dst->y += fn_1_542A8();
         dst->alpha *= fn_1_542B8();
@@ -1239,7 +1240,7 @@ s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, voi
     }
 
     entry = &lbl_1_data_1C504[index];
-    fn_80008BA8(entry, obj, 0x58);
+    fn_80008BA8(entry, obj, sizeof(FontDrawPacket));
     entry->flags |= (u32)1 << 23;
     entry->format = format;
     entry->width = width;
@@ -2140,7 +2141,7 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
 
     for (i = 0; i < 4; i++) {
         fn_1_496FC(x, y);
-        fn_1_49738((uptr)callbacks[i]);
+        fn_1_49738(callbacks[i]);
         step = 0.1f * (s32)i;
         fn_1_4954C(depth + step);
         fn_1_4A0D8(buffer);
@@ -2148,7 +2149,7 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
 
     if ((s32)(lbl_801A66B4) != 5) {
         fn_1_496FC(x, (y + 3));
-        fn_1_49738((uptr)fn_1_530C8);
+        fn_1_49738((void (*)(void *, void *))fn_1_530C8);
         fn_1_4954C(0.5f + depth);
         fn_1_4A0D8(buffer);
     }
@@ -2157,30 +2158,30 @@ void fn_1_52968(s32 x, s32 y, f32 depth, const char *format, ...) {
 
 /* fzgx:begin fn_1_52B68 */
 void fn_1_52B68(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (uptr)(arg1), 0);
+    fn_1_52BF8(arg0, arg1, 0);
 }
 /* fzgx:end fn_1_52B68 */
 
 /* fzgx:begin fn_1_52B8C */
 void fn_1_52B8C(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (uptr)(arg1), 0x1000);
+    fn_1_52BF8(arg0, arg1, 0x1000);
 }
 /* fzgx:end fn_1_52B8C */
 
 /* fzgx:begin fn_1_52BB0 */
 void fn_1_52BB0(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (uptr)(arg1), 0x2000);
+    fn_1_52BF8(arg0, arg1, 0x2000);
 }
 /* fzgx:end fn_1_52BB0 */
 
 /* fzgx:begin fn_1_52BD4 */
 void fn_1_52BD4(void *arg0, void *arg1) {
-    fn_1_52BF8(arg0, (uptr)(arg1), 0x3000);
+    fn_1_52BF8(arg0, arg1, 0x3000);
 }
 /* fzgx:end fn_1_52BD4 */
 
 /* fzgx:begin fn_1_52BF8 */
-void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2) {
+void fn_1_52BF8(void *arg0, void *arg1, s16 arg2) {
     s16 s = arg2;
     s32 t1;
     s32 t2;
@@ -2188,19 +2189,19 @@ void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2) {
     (void)arg1;
     lbl_8006D758();
     t1 = s + 0x4000;
-    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
-    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(arg2));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(arg2));
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x1EU), (1U));
     t2 = s + 0x8000;
-    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t2));
-    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t2));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1));
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x21U), (1U));
     t1 = s + 0xC000;
-    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
-    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t2));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t2));
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x24U), (1U));
-    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188((s + 0x10000)));
-    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)((u8 *)(arg0) + 84)) * lbl_8006D188(t1));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188((s + 0x10000)));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1));
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x27U), (1U));
     fn_8007245C((0x2200U));
     fn_80073678((5U));
@@ -2246,17 +2247,17 @@ void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2) {
 /* fzgx:begin fn_1_530C8 */
 void fn_1_530C8(void *arg0) {
     lbl_8006D758();
-    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-6144);
-    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-22528);
+    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(-6144);
+    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(-22528);
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 30, 1);
-    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-2048);
-    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-18432);
+    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(-2048);
+    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(-18432);
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 33, 1);
-    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(2048);
-    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-14336);
+    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(2048);
+    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(-14336);
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 36, 1);
-    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(6144);
-    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)((u8 *)arg0 + 84) * lbl_8006D188(-10240);
+    *(f32 *)((u8 *)lbl_801A6D00 + 12) = *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(6144);
+    *(f32 *)((u8 *)lbl_801A6D00 + 28) = 0.125f + *(f32 *)&((FontDrawPacket *)arg0)->unk_54 * lbl_8006D188(-10240);
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, 39, 1);
     fn_8007245C(8704);
     fn_80073678(5);

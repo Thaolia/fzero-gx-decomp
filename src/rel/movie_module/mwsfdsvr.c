@@ -432,12 +432,12 @@ void fn_12_3A970(u32 arg0) {
 #pragma opt_dead_assignments off
 #pragma opt_lifetimes off
 u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
-    u32 v0;
+    uptr v0;
     uptr v1;
     int t0;
     u32 t1;
     u32 t2;
-    v0 = *(u32 *)((u8 *)arg0 + 64);
+    v0 = (uptr)((MwsPlayer *)arg0)->sfd;
     ((Sig_fn_12_3A9A0_MovieObject *)(arg0))->value = 1;
     v1 = (uptr)(arg0);
     if (((Sig_fn_12_3A9A0_MovieObject *)(arg0))->state != 1) {

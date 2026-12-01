@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/title/globals.h"
+#include "rel/main_rel/game_task.h"
 
 struct fn_8_784_lbl_8_bss_22C {
     u32 unk_0;
@@ -569,15 +570,15 @@ s32 fn_8_754(void) {
 /* fzgx:begin fn_8_784 */
 
 
-void fn_8_784(uptr arg0) {
-    *(u32 *)((u8 *)arg0 + 168) = (uptr)fn_8_4D8;
-    *(u32 *)((u8 *)arg0 + 196) = (uptr)fn_8_704;
-    *(u32 *)((u8 *)arg0 + 204) = (uptr)fn_8_6FC;
-    *(u32 *)((u8 *)arg0 + 172) = (uptr)fn_8_754;
+void fn_8_784(GameTaskHooks *arg0) {
+    arg0->unk_A8 = (GameTaskHook)fn_8_4D8;
+    arg0->unk_C4 = (GameTaskHook)fn_8_704;
+    arg0->unk_CC = (GameTaskHook)fn_8_6FC;
+    arg0->unk_AC = fn_8_754;
     lbl_8_bss_228 = 0;
     lbl_8_bss_22C.unk_0 = -1;
     fn_1_5370(1, 0);
-    *(u32 *)((u8 *)arg0 + 0) = ((*(u32 *)((u8 *)arg0 + 0) | 0x8200000) | 33033);
+    arg0->flags = ((arg0->flags | 0x8200000) | 33033);
     fn_1_A1588( (void *)(*(uptr *)(lbl_1_bss_6EAD0.unk_0)), 1);
 }
 #undef steps

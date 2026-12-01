@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/memcard_card.h"
 #include "sofdec/sj.h"
@@ -2698,9 +2699,9 @@ void _prolog(void) {
     }
     lbl_10_bss_0 = (void *)fn_1_45D0(lbl_801A6410, fn_1_7BA08(32, 32, 64), lbl_10_data_57C, 0x2AC);
     fn_1_7BA48(lbl_10_bss_0);
-    lbl_10_bss_49384 = fn_1_45D0(lbl_801A6410, 0x173C, lbl_10_data_57C, 0x2AD);
+    lbl_10_bss_49384 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), lbl_10_data_57C, 0x2AD);
     fn_1_3CF0((void *)lbl_10_bss_49384, 0x80);
-    lbl_10_bss_49388 = fn_1_45D0(lbl_801A6410, 0x173C, lbl_10_data_57C, 0x2AE);
+    lbl_10_bss_49388 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), lbl_10_data_57C, 0x2AE);
     fn_1_3CF0((void *)lbl_10_bss_49388, 0x80);
     fn_1_5124(lbl_10_bss_49384, lbl_10_bss_49388);
     fn_1_411A4(1);
@@ -3184,13 +3185,13 @@ void fn_10_12D8(void) {
     audio = ((u8 *)lbl_1_bss_6EAD0);
     lbl_10_bss_51744 = 0;
     if (audio != 0) {
-        if (*(u32 *)audio == 0) {
-            *(u32 *)((u8 *)lbl_1_bss_6EAD0) = (uptr)fn_8004CD70(2, audio + 0x10, 0x25124);
+        if (((SelADXT *)audio)->a == 0) {
+            lbl_1_bss_6EAD0->a = fn_8004CD70(2, audio + 0x10, 0x25124);
         }
-        if (*(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) == 0) {
-            *(u32 *)(((u8 *)lbl_1_bss_6EAD0) + 4) = (uptr)fn_8004CD70(2, ((u8 *)lbl_1_bss_6EAD0) + 0x4A258, 0x25124);
+        if (lbl_1_bss_6EAD0->b == 0) {
+            lbl_1_bss_6EAD0->b = fn_8004CD70(2, ((u8 *)lbl_1_bss_6EAD0) + 0x4A258, 0x25124);
         }
-        fn_1_A176C( (void *)(*(uptr *)(lbl_1_bss_6EAD0)), 45);
+        fn_1_A176C(lbl_1_bss_6EAD0->a, 45);
     }
     state = (struct State *)&(*((struct State *)&lbl_1_bss_8B3A0));
     flags = state->flags;
@@ -7005,7 +7006,7 @@ static inline s16 countControllers(void) {
 }
 
 void fn_10_9788(void *argInput) {
-    u32 v0;
+    uptr v0;
     s16 v1;
     uptr v3;
     static const struct NavigationTable nav = {{
@@ -7031,7 +7032,7 @@ void fn_10_9788(void *argInput) {
     s16 direction;
     void *arg0 = argInput;
 
-    v0 = *(u32 *)((u8 *)arg0 + 164);
+    v0 = (uptr)((SelState *)arg0)->unk_A4;
     v1 = ((*((struct fn_10_9788_lbl_1_bss_962 *)&lbl_1_bss_962)).unk_0 - 14);
     v3 = v0 + v1 * 148;
     v4.value = *(s16 *)(v3 + 20) << 2;

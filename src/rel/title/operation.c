@@ -5,6 +5,7 @@
 #include "rel/main_rel/loadfile.h"
 #include "rel/title/title.h"
 #include "font.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/game.h"
 #include "game/main_rel/adxt_stop_types.h"
 #include "game/vec3.h"
@@ -3477,7 +3478,7 @@ extern void fn_1_469BC(void);
 extern u32 fn_1_46EE8(void);
 
 void fn_8_8C80(void) {
-    uptr base;
+    struct fn_8_8C80_ctx *base;
     uptr *v0;
     uptr *v1;
     uptr *v2;
@@ -3487,14 +3488,14 @@ void fn_8_8C80(void) {
     s32 v6;
     u32 v7;
 
-    base = (uptr)&(*(struct fn_8_8C80_ctx *)&lbl_8_bss_2A8);
+    base = &(*(struct fn_8_8C80_ctx *)&lbl_8_bss_2A8);
     fn_1_469BC();
     fn_1_46EE8();
-    v0 = (uptr *)(base + 0x13c);
-    v1 = (uptr *)(base + 0x160);
-    v2 = (uptr *)(base + 0x184);
-    v3 = (uptr *)(base + 0x1a8);
-    v4 = (uptr (*)[4])(base + 0x1cc);
+    v0 = base->unk_13C;
+    v1 = base->unk_160;
+    v2 = base->unk_184;
+    v3 = base->unk_1A8;
+    v4 = base->unk_1CC;
     for (v5 = 0; v5 < 9; v5++) {
         if (v0[0] != 0) {
             fn_1_46B4((*(struct fn_8_8C80_lbl_801A6410 *)&lbl_801A6410).unk_0, v0[0], (const char *)&(*(u8 (*)[])&lbl_8_data_8AD4), 1975);
@@ -3945,7 +3946,7 @@ extern void fn_1_4BB0(void);
 
 void fn_8_988C(void) {
     uptr data;
-    uptr ctx;
+    struct fn_8_988C_ctx *ctx;
     u32 *src;
     u32 *v25C;
     uptr *v13C;
@@ -3961,18 +3962,18 @@ void fn_8_988C(void) {
     uptr dest;
 
     data = (uptr)(*(u8 (*)[])&lbl_8_data_7E50);
-    ctx = (uptr)&(*(struct fn_8_988C_ctx *)&lbl_8_bss_2A8);
+    ctx = &(*(struct fn_8_988C_ctx *)&lbl_8_bss_2A8);
     fn_1_A8F78();
     fn_1_4BB0();
     fn_8006CE1C(lbl_8_rodata_194);
     lbl_1_bss_970 = 1200;
     src = (u32 *)(data + 0xe14);
-    v25C = (u32 *)(ctx + 0x25c);
-    v13C = (uptr *)(ctx + 0x13c);
-    v160 = (uptr *)(ctx + 0x160);
-    v184 = (uptr *)(ctx + 0x184);
-    v1A8 = (uptr *)(ctx + 0x1a8);
-    v1CC = (uptr *)(ctx + 0x1cc);
+    v25C = ctx->unk_25C;
+    v13C = ctx->unk_13C;
+    v160 = ctx->unk_160;
+    v184 = ctx->unk_184;
+    v1A8 = ctx->unk_1A8;
+    v1CC = ctx->unk_1CC[0];
     for (i = 0; i < 9; i++) {
         sprintf((char *)buf, (const char *)(data + 0xe78), src[0]);
         if (fn_1_45730((const char *)buf, &res) != 0) {
@@ -3990,9 +3991,9 @@ void fn_8_988C(void) {
             for (j = 0; j < 4; j++) {
                 v1CC[j] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, (const char *)(data + 0xc84), 2476);
             }
-            fn_1_458A0(&res, (void *)*(uptr *)(ctx + 0x8), (fn_1_45B2C(&res) + 31) & ~31, 0);
+            fn_1_458A0(&res, (void *)ctx->unk_8, (fn_1_45B2C(&res) + 31) & ~31, 0);
             fn_1_45850(&res);
-            base = *(uptr *)(ctx + 0x8);
+            base = ctx->unk_8;
             fn_80008BA8((void *)v160[0], (void *)base, 0x5a0);
             fn_80008BA8((void *)v184[0], (void *)(base + 0x5a0), 0x1fc);
             dest = base + 0x79c;
@@ -8549,7 +8550,7 @@ typedef struct {
     s32 unk_30;
     u32 unk_34;
     u32 unk_38;
-    u8 pad_3C[0x1C];
+    u8 pad_3C[sizeof(FontDrawPacket) - 0x3C];
 } BD08Packet;
 
 struct fn_8_BD08_bss {
@@ -9373,7 +9374,9 @@ f32 unk_B8; f32 unk_BC; f32 unk_C0; f32 unk_C4;
 u8 pad_C8[0xE8]; f32 unk_1B0; u8 pad_1B4[0x38];
 f32 unk_1EC; f32 unk_1F0; f32 unk_1F4; f32 unk_1F8; f32 unk_1FC; f64 unk_200;
 };
-struct fn_8_CC4C_lbl_1_bss_38460 { u8 pad_0[0x10]; uptr unk_10; uptr unk_14; };
+struct fn_8_CC4C_ModelEntry { uptr model; char *name; };
+struct fn_8_CC4C_Models { s32 count; void *base; struct fn_8_CC4C_ModelEntry *entries; };
+struct fn_8_CC4C_lbl_1_bss_38460 { uptr pad_0[4]; struct fn_8_CC4C_Models *unk_10; struct fn_8_CC4C_Models *unk_14; };
 struct fn_8_CC4C_lbl_801A66C8 { u32 unk_0; };
 
 extern struct fn_8_CC4C_lbl_801A66C8 lbl_801A66C8;
@@ -9402,9 +9405,9 @@ v0 = (*(struct fn_8_CC4C_lbl_801A66B4 *)&lbl_801A66B4).unk_0;
 if ((s32)v0 != 5 || (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10 != 0) {
 if ((s32)v0 == 5 || (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14 != 0) {
 if ((s32)v0 == 5) {
-v2 = *(u32 *)((u8 *)*(uptr *)((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10 + 8) + 8);
+v2 = (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10->entries[1].model;
 } else {
-v2 = *(u32 *)((u8 *)*(uptr *)((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14 + 8) + 8);
+v2 = (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14->entries[1].model;
 }
 fn_1_56000(1,7,1);
 v1 = lbl_8006D21C(4096);
@@ -9497,26 +9500,15 @@ s32 fn_8_CF70(void) {
 
 /* fzgx:begin fn_8_CF94 */
 
-struct fn_8_CF94_Arg0 {
-    u32 unk_0;
-    u8 pad_4[0xA4];
-    uptr unk_A8;
-    uptr unk_AC;
-    u8 pad_B0[0x14];
-    uptr unk_C4;
-    u8 pad_C8[0x4];
-    uptr unk_CC;
-};
-
-void fn_8_CF94(struct fn_8_CF94_Arg0 *arg0) {
-    arg0->unk_A8 = (uptr)fn_8_CF58;
-    arg0->unk_C4 = (uptr)fn_8_CF68;
-    arg0->unk_CC = (uptr)fn_8_CF60;
-    arg0->unk_AC = (uptr)fn_8_CF70;
-    arg0->unk_0 = (arg0->unk_0 | 513);
-    arg0->unk_0 = ((arg0->unk_0 | 0x200000) | 256);
-    arg0->unk_0 = (arg0->unk_0 | 32768);
-    arg0->unk_0 = (arg0->unk_0 | 0x1000000);
+void fn_8_CF94(GameTaskHooks *arg0) {
+    arg0->unk_A8 = (GameTaskHook)fn_8_CF58;
+    arg0->unk_C4 = (GameTaskHook)fn_8_CF68;
+    arg0->unk_CC = (GameTaskHook)fn_8_CF60;
+    arg0->unk_AC = (GameTaskHook)fn_8_CF70;
+    arg0->flags = (arg0->flags | 513);
+    arg0->flags = ((arg0->flags | 0x200000) | 256);
+    arg0->flags = (arg0->flags | 32768);
+    arg0->flags = (arg0->flags | 0x1000000);
     fn_1_5370(1, 0);
 }
 /* fzgx:end fn_8_CF94 */

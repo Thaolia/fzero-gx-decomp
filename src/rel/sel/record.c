@@ -230,7 +230,7 @@ void fn_10_266AC(void) {
     packet.z = p->unk_40;
     packet.flags = 10;
     fn_1_50164(&packet, p->unk_44, p->unk_48, p->unk_4C, p->unk_50);
-    str = ((u32 *)lbl_10_data_6B2C)[lbl_801A66B4];
+    str = (uptr)((u8 **)lbl_10_data_6B2C)[lbl_801A66B4];
     fn_1_4AEC0(1);
     fn_1_4AEB4(p->unk_54);
     fn_1_49410();

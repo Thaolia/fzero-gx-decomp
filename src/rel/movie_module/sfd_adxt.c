@@ -473,7 +473,7 @@ void fn_12_20B90(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int s
 extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern u8 lbl_12_rodata_A50[20];
 extern s32 ADXT_IsHeader(uptr arg0, s32 arg1, s32 *arg2);
-extern s32 ADXT_IsEndcode(u32 arg0, u32 arg1, u32 *arg2);
+extern s32 ADXT_IsEndcode(uptr arg0, u32 arg1, u32 *arg2);
 void fn_12_20CE8(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int size, int *consumed);
 void fn_12_2E9E4(fn_12_20CE8_SfdTimerState *state, int value, int scale);
 int fn_12_2E9F0(fn_12_20CE8_SfdTimerState *state, int sample_rate, int *using_time_unit);
@@ -689,7 +689,7 @@ int fn_12_204DC(MovieModule_u2 *arg0) {
         return 0;
     }
 
-    *(MovieHeader *)lbl_12_bss_6990 = *(MovieHeader *)((u8 *)movie_data + 8);
+    *(MovieHeader *)lbl_12_bss_6990 = *(MovieHeader *)&movie_data->field_0008;
 
     result = fn_12_2B348();
     if (result != 1) {
@@ -811,10 +811,7 @@ typedef struct fn_12_208C4_MovieData {
     uptr field_0020;
 } fn_12_208C4_MovieData;
 
-typedef struct fn_12_208C4_Movie {
-    u8 pad_0000[0xc];
-    uptr field_000c;
-} fn_12_208C4_Movie;
+typedef ADXTHandle fn_12_208C4_Movie;
 
 typedef struct fn_12_208C4_MovieModule {
     u8 pad_0000[0x50];
@@ -880,7 +877,7 @@ int fn_12_208C4(fn_12_208C4_MovieModule *arg0) {
     movie_data.value->field_0004 = movie_handle;
     arg0->field_1c84 = &arg0->field_28b8;
     fzgx_value = &arg0->field_28b8;
-    *fzgx_value = (void *)movie.value->field_000c;
+    *fzgx_value = (void *)movie.value->rna;
     arg0->field_28bc = (void *)fn_12_215CC;
     arg0->field_28c0 = (void *)fn_12_215A4;
     arg0->field_28c4 = (void *)fn_12_2157C;
@@ -955,7 +952,7 @@ void fn_12_20A7C(MovieModule_u1 *arg0, u8 *arg1, s32 arg2, s32 *arg3) {
     } else if (m->field_0040 > 0) {
         entry = 0;
     } else {
-        entry = (u8 *)data + 0xcfc;
+        entry = (u8 *)&data->field_0cfc;
     }
     if (entry == 0) {
         result = -1;
@@ -1419,7 +1416,7 @@ int fn_12_21420(void) {
 /* fzgx:end fn_12_21420 */
 
 /* fzgx:begin fn_12_2145C */
-u32 fn_12_2145C(SfdAdxtParameters *params) {
+uptr fn_12_2145C(SfdAdxtParameters *params) {
     ((SfdAdxtParameters *)lbl_12_bss_6990)->stream_buffer_size = params->stream_buffer_size;
     ((SfdAdxtParameters *)lbl_12_bss_6990)->stream_buffer_extra_size = params->stream_buffer_extra_size;
     ((SfdAdxtParameters *)lbl_12_bss_6990)->stream_buffer = (void *)(((uptr)params->stream_buffer + 31) & ~0x1F);
@@ -1476,7 +1473,7 @@ struct fn_12_215F4_Arg2 {
     u32 unk_0;
 };
 
-u32 fn_12_215F4(u32 arg0, u32 arg1, struct fn_12_215F4_Arg2 *arg2) {
+u32 fn_12_215F4(uptr arg0, u32 arg1, struct fn_12_215F4_Arg2 *arg2) {
     uptr v0;
     u32 t0;
     arg2->unk_0 = 288;

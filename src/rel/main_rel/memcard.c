@@ -1299,7 +1299,9 @@ struct BF198_Pkt {
 	f32 v1;
 	u8 pad_28[0x14];
 	s32 flag;
-	u8 pad_40[0x18];
+	u8 pad_40[0x8];
+	void *pad_48[3];
+	u32 pad_54;
 };
 
 /* fn_1_BF198 */
@@ -1321,7 +1323,7 @@ struct fn_1_BF520_lbl_1_rodata_4CB0 {
 };
 
 /* fn_1_BF600 */
-struct fn_1_BF600_Copy88 { u32 words[22]; };
+struct fn_1_BF600_Copy88 { u32 words[18]; void *ptrs[3]; u32 tail; };
 
 /* fn_1_BF9C4 */
 typedef struct {
@@ -1505,7 +1507,7 @@ typedef struct {
 } Obj_1_data_3B74C_L;
 
 /* fn_1_C24A4 */
-struct fn_1_C24A4_Copy88 { u32 a[22]; };
+struct fn_1_C24A4_Copy88 { u32 a[18]; void *ptrs[3]; u32 tail; };
 
 /* fn_1_C24A4 */
 struct fn_1_C24A4_Color { u8 r, g, b, a; };
@@ -2083,7 +2085,7 @@ void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2);
 void fn_1_C1394(McState *state);
 void fn_1_C17CC(void *unused0, void *unused1, void *unused2);
 void fn_1_C17D0(void *arg0, McFile *file, McFile *prev);
-void fn_1_C1ACC(u32 arg0, McFile *arg1, void *unused2);
+void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2);
 void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale);
 void fn_1_C23CC(void *base0, u32 stride0, u32 arg2, void *base1, u32 stride1, u32 count_add, u32 offset, u32 count);
 void fn_1_C2454(void);
@@ -3027,7 +3029,7 @@ void fn_1_AA6D8(u8 kind, u8 slot, MemcardRequest *param) {
         goto use_extra; /* fzgx-allow: S1 case 3 shares case 2's tail; retail jumps into it rather than duplicating the block */
     }
 
-    entry->unk_24 = ((void *)fn_1_4630((int)(uptr)lbl_801A6410, 0xF0, (void *)((char *)((u8 *)"memcard.c")), 0x33C));
+    entry->unk_24 = ((void *)fn_1_4630((int)(uptr)lbl_801A6410, sizeof(fn_1_AAB98_Obj), (void *)((char *)((u8 *)"memcard.c")), 0x33C));
     if (param->unk_0 == 0) {
         param->unk_4 = 4;
     }
@@ -9210,7 +9212,7 @@ void fn_1_B4AC0(void) {
     s32 v12;
     u32 unk_2;
     u8 v15;
-    u32 v16;
+    uptr v16;
     u32 v17;
     u8 v18;
     fn_1_AAB98_Entry *v20;
@@ -11349,7 +11351,7 @@ return 0;
 void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
     fn_1_AAB98_Obj *work;
 
-    lbl_1_bss_716C8[idx].unk_24 = (void *)fn_1_4630((int)(uptr)lbl_801A6410, 0xF0, "memcard.c", 0x2744);
+    lbl_1_bss_716C8[idx].unk_24 = (void *)fn_1_4630((int)(uptr)lbl_801A6410, sizeof(fn_1_AAB98_Obj), "memcard.c", 0x2744);
     lbl_1_bss_716C8[idx].unk_2 = state;
     lbl_1_bss_716C8[idx].unk_24->unk_4 = arg3;
     lbl_1_bss_716C8[idx].unk_24->unk_0 = type;
@@ -11516,7 +11518,7 @@ void fn_1_B9CCC(s32 index, u32 flags) {
 #define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
 #define FILE_STR ((const char *)"memcard.c")
 
-static inline s32 fn_1_B9DE8_mount(u32 data, s32 chan) {
+static inline s32 fn_1_B9DE8_mount(uptr data, s32 chan) {
     s32 result;
     fn_1_AAB98_Entry *slot = &lbl_1_bss_716C8[chan];
     slot->unk_C = fn_1_45D0(lbl_801A6410, 0xA000, FILE_STR, 0x256D);
@@ -11538,7 +11540,7 @@ static inline s32 fn_1_B9DE8_mount(u32 data, s32 chan) {
     return result;
 }
 
-static inline void fn_1_B9DE8_unmount(u32 data, s32 chan) {
+static inline void fn_1_B9DE8_unmount(uptr data, s32 chan) {
     fn_1_AAB98_Entry *slot = &lbl_1_bss_716C8[chan];
     do {
     } while (CARDUnmount(chan) == -1);
@@ -14128,7 +14130,7 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 
 /* fzgx:begin fn_1_C1ACC */
 /* VIEWS */
-void fn_1_C1ACC(u32 arg0, McFile *arg1, void *unused2) {
+void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2) {
     int i;
     int idx;
     int which;
@@ -14324,7 +14326,7 @@ void fn_1_C2454(void) {
 
 /* fzgx:begin fn_1_C24A4 */
 /* VIEWS */
-#define lbl_1_bss_718C0 (*(u32 *)&lbl_1_bss_718C0)
+#define lbl_1_bss_718C0 (*(uptr *)&lbl_1_bss_718C0)
 #define lbl_1_bss_718E0 (*(u8 (*)[0x59E8])&lbl_1_bss_718E0)
 #define lbl_1_bss_7ABBC (*(u8 *)&lbl_1_bss_7ABBC)
 #define lbl_1_bss_7ABCC (*(u8 *)&lbl_1_bss_7ABCC)
@@ -14345,7 +14347,7 @@ void fn_1_C2454(void) {
 
 #define REL_MAIN_REL_GLOBALS_H
 
-#define PCB (*(void (**)(void *, void *))((u8 *)&packet + 0x50))
+#define PCB (*(void (**)(void *, void *))((u8 *)&packet + LAYOUT_OFFSETOF(FontDrawPacket, vertex_callback)))
 
 #define PF(off) (*(f32 *)((u8 *)&packet + (off)))
 
@@ -14410,7 +14412,7 @@ s32 fn_1_C24A4(void) {
     static const u32 color_638[1] = {0x000000FF};
     static const u32 color_63C[1] = {0xFFFF00FF};
     f32 v2;
-    u32 v3;
+    uptr v3;
     uptr v4;
     struct { char text[256]; } loc_F4;
     struct fn_1_C24A4_Copy88 packet;

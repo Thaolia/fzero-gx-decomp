@@ -4,7 +4,8 @@
 extern s32 OSDisableInterrupts(void);
 extern void OSRestoreInterrupts(s32);
 extern void fn_80020ABC(void *);
-extern u32 fn_80026D70(void *);
+struct MIXChannel;
+extern struct MIXChannel *fn_80026D70(void *);
 extern void fn_80023168(void *, u16);
 extern void AXARTRemoveSound(void *);
 extern f64 fn_80088578(f64 x);

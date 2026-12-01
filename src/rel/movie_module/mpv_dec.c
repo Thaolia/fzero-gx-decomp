@@ -8,12 +8,12 @@ typedef void (*fn0_t)(u32);
 
 typedef struct fn_12_8F80_SJCK {
     union {
-        unsigned char padding_extent[8];
+        unsigned char padding_extent[2 * sizeof(unsigned char *)];
         struct {
             unsigned char *data;
         } view_data;
         struct {
-            unsigned char padding_len[4];
+            unsigned char padding_len[sizeof(unsigned char *)];
             int len;
         } view_len;
     } fields;
@@ -57,7 +57,7 @@ struct Sig_fn_800589BC_fn_800589BC_Arg2 { u8 lab_pad[8]; u32 unk_0, unk_4; };
 
 #ifndef FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
 #define FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
-struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
+struct Sig_fn_800589BC_fn_800589BC_Arg3 { unsigned char *unk_0; int unk_4; }; /* an SJCK */
 #endif
 
 #ifndef FZGX_TYPEDEF_MovieBits
@@ -79,12 +79,12 @@ typedef struct MovieCode {
 
 typedef struct fn_12_8F80_2_SJCK {
     union {
-        unsigned char padding_extent[8];
+        unsigned char padding_extent[2 * sizeof(unsigned char *)];
         struct {
             unsigned char *data;
         } fn_12_8F80_view_data;
         struct {
-            unsigned char padding_len[4];
+            unsigned char padding_len[sizeof(unsigned char *)];
             int len;
         } fn_12_8F80_view_len;
     } fn_12_8F80_fields;
@@ -965,7 +965,7 @@ struct Sig_fn_800589BC_fn_800589BC_Arg2 { u8 lab_pad[8]; u32 unk_0, unk_4; };
 #endif
 #ifndef FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
 #define FZGX_TYPEDEF_Sig_fn_800589BC_Arg3
-struct Sig_fn_800589BC_fn_800589BC_Arg3 { u32 unk_0, unk_4; };
+struct Sig_fn_800589BC_fn_800589BC_Arg3 { unsigned char *unk_0; int unk_4; }; /* an SJCK */
 #endif
 struct fn_12_975C_Arg1 { uptr unk_0; };
 extern uptr lbl_12_bss_693C, lbl_12_bss_6938, lbl_12_bss_692C;

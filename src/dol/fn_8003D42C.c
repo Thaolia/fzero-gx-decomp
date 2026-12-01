@@ -1,9 +1,11 @@
 #include "types.h"
 
+/* The JPEG decoder context (JpegDec in THPDec_draw.c): the bitstream cursor at 0x400 is a pointer. */
 struct fn_8003D42C_Arg0 {
     u8 pad_0[0x400];
-    u32 unk_400;
-    u8 pad_404[0xC];
+    u8 *unk_400;
+    u8 *unk_404;
+    u8 pad_408[0x8];
     u32 unk_410;
     u32 unk_414;
 };
@@ -14,10 +16,10 @@ u32 fn_8003D42C(struct fn_8003D42C_Arg0 *arg0, u32 arg1, u32 arg2) {
     u32 v0;
     u32 v1_2;
     uptr v1;
-    u32 v2;
+    uptr v2;
     v0 = arg2;
     if ((s32)arg0->unk_414 == 33) {
-        v1 = arg0->unk_400;
+        v1 = (uptr)arg0->unk_400;
         {
             u32 state = 26;
             v0 = *(u8 *)v1;
@@ -27,7 +29,7 @@ u32 fn_8003D42C(struct fn_8003D42C_Arg0 *arg0, u32 arg1, u32 arg2) {
             v2 = v1 + 1;
             arg0->unk_410 = v0;
             v0 = (v0 >> 7) & 1;
-            arg0->unk_400 = v2;
+            arg0->unk_400 = (u8 *)v2;
         } else {
             /* Resume marker scanning at its shared test. */
             goto test;
@@ -43,12 +45,12 @@ test:
                 }
                 arg0->unk_410 = v0;
                 v0 = (v0 >> 7) & 1;
-                arg0->unk_400 = v1;
+                arg0->unk_400 = (u8 *)v1;
             } else {
                 v1 += 2;
                 arg0->unk_410 = v0;
                 v0 = (v0 >> 7) & 1;
-                arg0->unk_400 = v1;
+                arg0->unk_400 = (u8 *)v1;
             }
         }
     } else {

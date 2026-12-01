@@ -4,6 +4,7 @@
 #include "dol/avdisp_state.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx_wgpipe.h"
+#include "dolphin/gx_platform.h"
 #include "game/vec3.h"
 #include "psvec.h"
 #include "mmu_addr.h"
@@ -106,7 +107,7 @@ extern void fn_80075080(void *);
 
 /* WARNING: compiler-diff device, not original code: without opt_common_subs off fn_80075908 differs by 16 instructions (lbl_801A3220 base and loc_8 load swap registers); the real AvDispMatState type does not change it */
 #pragma opt_common_subs off
-void fn_80075908(uptr arg0, u32 arg1) {
+void fn_80075908(uptr arg0, uptr arg1) {
     s32 v0;
     s32 v1;
     u32 v2;
@@ -731,7 +732,7 @@ s32 fn_80076CD4(void *arg0, void *arg1, sptr arg2, void *arg3, s32 arg_sp0) {
         temp_r30 = temp_r25 & 0x50A003;
         (*var_r28) = temp_r30;
         if (((*(u16 *)(var_r24)) != (*var_r26)) || ((*(s32 *)((u8 *)(temp_r27))) & 0x10000)) {
-            temp_r3 = (*(void **)((u8 *)(temp_r27) + 8));
+            temp_r3 = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)(temp_r27) + 8));
             if (temp_r3 != NULL) {
                 fn_80073778(temp_r3, (*(s32 *)((u8 *)(arg1) + 12)));
                 (*(u16 *)(var_r24)) = (*var_r26);
@@ -1162,7 +1163,7 @@ extern void OSReport(const char *, ...);
 
 sptr fn_80077B14(struct fn_80077B14_Arg0 *arg0) {
     u32 v0;
-    u32 v1;
+    uptr v1;
     uptr v2;
     v0 = arg0->unk_20;
     v1 = ((uptr)arg0 + v0);
@@ -1668,9 +1669,9 @@ asm void fn_80078344(register u32 list, register u32 nbytes) {
 }
 #else
 /* GX_CMD_CALL_DL: call the display list at `list`, `nbytes` long. */
-void fn_80078344(u32 list, u32 nbytes) {
+void fn_80078344(uptr list, u32 nbytes) {
     GX_WRITE_U8(0x40);
-    GX_WRITE_U32(list);
+    GX_WRITE_U32(FZGX_GX_POINTER(list));
     GX_WRITE_U32(nbytes);
 }
 #endif
@@ -1728,7 +1729,7 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
     u32 t;
     u8 *v2;
     u8 cond;
-    u32 loc_8[14];
+    struct { u32 unk_0; void *mesh; u8 *materials; u32 unk_C[11]; } loc_8;
     s32 tmp_ra3;
 
     v1 = arg2->offset;
@@ -1741,8 +1742,8 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
     flag = t ^ 0;
     fn_8007245C(arg0->unk_1c);
     if (lbl_801A6D90 != 0) {
-        loc_8[1] = (uptr)arg0;
-        loc_8[2] = (uptr)arg1;
+        loc_8.mesh = arg0;
+        loc_8.materials = arg1;
         cond = ((fn_80078360_Cb)lbl_801A6D90)(&loc_8);
     } else {
         if (lbl_801A6D94 == 0) {
@@ -1757,7 +1758,7 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
             if ((arg0->unk_13 & (1 << i)) != 0) {
                 fn_80078D60(flag);
                 if ((arg4->flags & 0x40) != 0) {
-                    fn_80078344(*(u32 *)(p + 0x48), *(u32 *)(p + 0x50));
+                    fn_80078344(FZGX_MMU_ADDR(*(u32 *)(p + 0x48)), *(u32 *)(p + 0x50));
                 } else {
                     tmp_ra3 = arg4->flags;
                     if ((tmp_ra3 & 0x20) != 0) {
@@ -1774,7 +1775,7 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
                     }
                     if ((arg4->flags & 0x20) != 0) {
                         *(u32 *)(p + 0x50) = fn_800723D8();
-                        fn_80078344(*(u32 *)(p + 0x48), *(u32 *)(p + 0x50));
+                        fn_80078344(FZGX_MMU_ADDR(*(u32 *)(p + 0x48)), *(u32 *)(p + 0x50));
                         arg4->unk_30 = *(u32 *)(p + 0x48) + *(u32 *)(p + 0x50);
                         (*( u32 * )(&arg4->unk_34) = (arg4->unk_34 + *(u32 *)(p + 0x50)));
                     }

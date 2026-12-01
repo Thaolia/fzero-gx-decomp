@@ -5,6 +5,7 @@
 #include "dolphin/hw_regs.h"
 #include "dol/av_vertex_format.h"
 #include "dol/globals.h"
+#include "dolphin/gx/GXMisc.h"
 
 typedef struct AvSysFifo {
     u32 unk_0;
@@ -86,7 +87,8 @@ extern u32 lbl_801A6CC8;
 extern u32 lbl_801A6CCC;
 extern u32 lbl_801A6CD0;
 extern u32 lbl_801A6CD4;
-extern u32 lbl_801A6CD8;
+/* The FIFO write pointer at the last draw start (fn_8006FD1C); its storage is 8 bytes. */
+extern uptr lbl_801A6CD8;
 extern u32 lbl_801A6CE0;
 extern u32 lbl_801A6CE4;
 extern u8 lbl_801A6CE8;
@@ -128,7 +130,6 @@ extern u32 GXSetDispCopyYScale(f32);
 extern void GXInitFifoBase(void *, void *, u32);
 extern void GXInitFifoPtrs(void *, void *, void *);
 extern void GXSetDispCopyGamma(u32);
-extern u32 fn_80034444(u32);
 extern void *fn_80032368(void);
 extern void *fn_80032360(void);
 extern void fn_80031FF4(void *);
@@ -203,7 +204,7 @@ char lbl_8015AA10[] = "\t[warning]\tGP WAIT Timeout... (sending object %d/%d)\n"
 
 void fn_8006FCB4(void) {
     VISetBlack(0);
-    fn_80034444((uptr)fn_800700F4);
+    fn_80034444(fn_800700F4);
     lbl_801A6CB4 = 0;
     GXDrawDone();
     lbl_801A6CD0 = 1;

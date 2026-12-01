@@ -96,7 +96,7 @@ u32 arg7;
     u32 v2;
     u32 v3;
     u32 v4;
-    s32 v5;
+    sptr v5;
     u32 v10;
     u32 v7;
     uptr v8;

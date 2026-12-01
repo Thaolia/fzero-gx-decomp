@@ -500,5 +500,25 @@
  },
  "lbl_1_data_45200": {
   "type": "char[3]"
+ },
+ "lbl_1_bss_7AD48": {
+  "fields": {
+   "4": "int (*)(void)"
+  }
+ },
+ "lbl_1_bss_6EA84": {
+  "type": "uptr"
+ },
+ "lbl_1_bss_6EA80": {
+  "target_fields": {
+   "0": "uptr",
+   "8": "uptr"
+  }
+ },
+ "lbl_1_bss_17C4": {
+  "fields": {
+   "4": "uptr",
+   "8": "uptr"
+  }
  }
 }

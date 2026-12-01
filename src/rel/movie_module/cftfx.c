@@ -259,7 +259,7 @@ static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top
 void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     s32 width;
     u32 i2;
-    s32 x;
+    sptr x;
     sptr rawHeight;
     u32 a;
     u32 b;

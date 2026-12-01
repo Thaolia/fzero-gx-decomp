@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_interior.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/globals.h"
 
@@ -1476,6 +1477,8 @@ FZGX_OWNER(lbl_1_bss_7ACD8);
 #define lbl_1_bss_7ACDC (((FaceMgrLists *)lbl_1_bss_7ACD8__fzgx_owner)->list4)
 #define lbl_1_bss_7ACE0 (((FaceMgrLists *)lbl_1_bss_7ACD8__fzgx_owner)->list8)
 #endif
+/* avload.c's TexFile: texture count, the texture headers after it, the file, owned-storage flag. */
+typedef struct FaceTexFile { u32 count; void *headers; u8 *file; u32 owned; } FaceTexFile;
 
 s32 fn_1_D123C(u32 arg0) {
     u8 *base = (u8 *)&lbl_1_data_3D670;
@@ -1487,7 +1490,7 @@ s32 fn_1_D123C(u32 arg0) {
     u32 v4;
     u8 v1;
     u8 v5;
-    u32 *entry;
+    FaceTexFile *entry;
     u32 *aligned;
     uptr size;
     u32 *aligned2;
@@ -1538,21 +1541,21 @@ s32 fn_1_D123C(u32 arg0) {
         return 0;
     }
     size = fn_1_45B2C(&res);
-    if ((*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0] != 0) {
-        entry = (u32 *)(*(uptr **)&lbl_1_bss_7ACE0)[(u8)arg0];
+    if ((*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0] != 0) {
+        entry = (FaceTexFile *)(*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0];
     } else {
-        entry = (u32 *)fn_1_45D0(lbl_801A6410,
+        entry = (FaceTexFile *)fn_1_45D0(lbl_801A6410,
                              (((size + 0x1F) & ~0x1F) + 0x20),
                              (const char *)(base + 0x3BC), 0xD2);
     }
     aligned = (u32 *)(((uptr)entry + 0x3F) & ~0x1F);
     DCInvalidateRange(aligned, size);
     fn_1_458A0(&res, aligned, size, 0);
-    entry[0] = aligned[0];
-    entry[1] = (uptr)&aligned[1];
-    entry[2] = (uptr)aligned;
-    entry[3] = 0;
-    (*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0] = (uptr)entry;
+    entry->count = FZGX_BE32_LOAD(aligned);
+    entry->headers = &aligned[1];
+    entry->file = (u8 *)aligned;
+    entry->owned = 0;
+    (*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0] = entry;
     sprintf(buf, (const char *)(base + 0x3C4), v4);
     if (lbl_1_bss_960 == 9) {
         switch ((s8)lbl_1_bss_9C) {
@@ -1580,8 +1583,8 @@ s32 fn_1_D123C(u32 arg0) {
         return 0;
     }
     size2 = fn_1_45B2C(&res);
-    if ((*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] != 0) {
-        entry2 = (u32 *)(*(uptr **)&lbl_1_bss_7ACDC)[(u8)arg0];
+    if ((*(void ***)&lbl_1_bss_7ACDC)[(u8)arg0] != 0) {
+        entry2 = (u32 *)(*(void ***)&lbl_1_bss_7ACDC)[(u8)arg0];
     } else {
         entry2 = (u32 *)fn_1_45D0(lbl_801A6410,
                              (((size2 + 0x1F) & ~0x1F) + 0x20),
@@ -1590,9 +1593,9 @@ s32 fn_1_D123C(u32 arg0) {
     aligned2 = (u32 *)((u8 *)entry2 + 0x20);
     DCInvalidateRange(aligned2, size2);
     fn_1_458A0(&res, aligned2, size2, 0);
-    fn_80071100(aligned2, entry2, (void *)(uptr)(*(u32 **)&lbl_1_bss_7ACE0)[(u8)arg0]);
+    fn_80071100(aligned2, entry2, (*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0]);
     entry2[4] &= ~1;
-    (*(u32 **)&lbl_1_bss_7ACDC)[(u8)arg0] = (uptr)entry2;
+    (*(void ***)&lbl_1_bss_7ACDC)[(u8)arg0] = entry2;
     fn_80006E10((const char *)(base + 0x3B8));
     return 1;
 }

@@ -126,7 +126,7 @@ void fn_80053F38(AhxPlayer *player) {
         lbl_801873DC[3] = fn_80053A30();
     }
     n = fn_80050F74(player->decoder);
-    memset(items, 0, 0x10);
+    memset(items, 0, sizeof(items));
     total = count.value * size;
     for (i = 0; i < n; i++) {
         list[i]->interface->get_chunk(list[i], 0, total, &items[i]);

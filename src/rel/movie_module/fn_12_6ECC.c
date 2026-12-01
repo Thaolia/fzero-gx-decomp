@@ -166,12 +166,12 @@ s32 fn_12_72F4(Obj *o) {
     u8 *flags;
     Obj * base;
 
-    flags = (u8 *)((uptr)o + 0x78);
+    flags = o->flags;
     req = &o->req;
     base = o;
     i = 0;
     o->f68 = o->f2bc;
-    *(void **)((u8 *)req + 0x20) = (u8 *)o + 0xc80;
+    *(void **)((u8 *)req + 0x20) = o->pad7 + (0xc80 - 0xc40);
     o->f74 = 1;
     mask = o->f314 << 2;
     o->fa0 = mask;

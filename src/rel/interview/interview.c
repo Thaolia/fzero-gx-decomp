@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_interior.h"
+#include "layout_check.h"
 #include "rel/interview/globals.h"
 #include "rel/interview/interview_state.h"
 #include "rel/main_rel/globals.h"
@@ -137,6 +138,17 @@ typedef struct IvSound {
     uptr first;
     uptr second;
 } IvSound;
+
+/* the block *lbl_1_bss_6EAD0 points to: main_rel's two ADX stream players and their work areas */
+typedef struct IvStreams {
+    struct ADXTHandle *first;
+    struct ADXTHandle *second;
+    u32 unk_8;
+    u32 unk_C;
+    u8 work0[0x4A248];
+    u8 work1[0x4A248];
+    u8 work2[0x3000];
+} IvStreams;
 
 typedef struct IvBss5138 {
     u8 pad[0xE2];
@@ -455,7 +467,9 @@ typedef struct {
 } fn_17_7A74_State;
 
 typedef struct {
-    u32 words[22];
+    u32 words[18];
+    void *ptrs[3];
+    u32 tail;
 } Sig_fn_1_51914_fn_1_51914_state;
 
 typedef s64 OSTime;
@@ -518,7 +532,7 @@ extern u8 fn_1_B7C00(void);
 extern int fn_1_4C10(void);
 extern void fn_1_A2A70(u32 arg0, s32 arg1);
 extern void ADXT_Stop(ADXTHandle *handle);
-extern void fn_1_3FDA8(u32 arg0, u32 arg1);
+extern void fn_1_3FDA8(uptr arg0, uptr arg1);
 extern void fn_1_3EF14(void *arg1);
 extern u8 fn_1_3FC9C(void);
 extern u32 fn_1_FA088(void);
@@ -5154,18 +5168,20 @@ void fn_17_2D5C(uptr arg0, uptr arg1) {
     fn_17_7F94();
     fn_17_2D24__lbl_17_bss_60__fzgx_offset_74 = -0x4B;
     fn_17_2D24__fzgx_obj_lbl_17_bss_D6 = -0x14;
-    if (*(u32 *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) == 0) {
-        *(u32 *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) = ((uptr)fn_8004CD70(2, *(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 0x10, 0x4A248));
+#define IV_STREAMS (*(IvStreams **)&lbl_1_bss_6EAD0)
+    if (IV_STREAMS->first == 0) {
+        IV_STREAMS->first = fn_8004CD70(2, IV_STREAMS->work0, sizeof(IV_STREAMS->work0));
     }
-    if (*(u32 *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4) == 0) {
-        *(u32 *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4) = ((uptr)fn_8004CD70(2, *(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 0x4A258, 0x4A248));
+    if (IV_STREAMS->second == 0) {
+        IV_STREAMS->second = fn_8004CD70(2, IV_STREAMS->work1, sizeof(IV_STREAMS->work1));
     }
-    fn_80051E64((void *)*(uptr *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4), *(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 0x944A0, 0x3000);
+    fn_80051E64(IV_STREAMS->second, IV_STREAMS->work2, sizeof(IV_STREAMS->work2));
     (*((u32 *)&lbl_1_bss_6EAB4)) &= 0xFFFFFFD3;
-    fn_1_A1588( (void *)(uptr)(*(uptr *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0)), 0x12);
-    fn_8004BF0C( (ADXTHandle *)(uptr)(*(uptr *)*(*(u8 * (*)[1])&lbl_1_bss_6EAD0)), fn_17_2D24__lbl_17_bss_60__fzgx_offset_74);
-    fn_8004BF0C( (ADXTHandle *)(uptr)(*(uptr *)(*(*(u8 * (*)[1])&lbl_1_bss_6EAD0) + 4)), fn_17_2D24__fzgx_obj_lbl_17_bss_D6);
-    memset(&fn_17_2D24__fzgx_obj_lbl_17_bss_60, 0, 0x74);
+    fn_1_A1588(IV_STREAMS->first, 0x12);
+    fn_8004BF0C(IV_STREAMS->first, fn_17_2D24__lbl_17_bss_60__fzgx_offset_74);
+    fn_8004BF0C(IV_STREAMS->second, fn_17_2D24__fzgx_obj_lbl_17_bss_D6);
+#undef IV_STREAMS
+    memset(&fn_17_2D24__fzgx_obj_lbl_17_bss_60, 0, sizeof(fn_17_2D24__fzgx_obj_lbl_17_bss_60));
     fn_17_71C0( (fn_17_71C0_InterviewState *)(void *)(&fn_17_2D24__fzgx_obj_lbl_17_bss_60));
     fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_8 = owner[5];
     fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_C = 0;
@@ -5915,7 +5931,7 @@ void fn_17_38C4(void) {
     if (!(*(fn_17_38C4_InterviewState *)&lbl_17_bss_170).initialized)
         return;
 
-    base = *(u8 **)((((u8 *)&lbl_1_data_2A7E0)) + 0x3c);
+    base = *(u8 **)((((u8 *)&lbl_1_data_2A7E0)) + LAYOUT_OFFSETOF(Obj_1_data_2A7E0, unk_3C));
 
     fn_1_56000(1, 7, 1);
     fn_1_A71CC();
@@ -146511,7 +146527,9 @@ __declspec(section ".fzgxpool") static void fn_17_8C7C_fzgx_pool_prime32(void) {
 #pragma section code_type ".text"
 
 struct Copy88 {
-    u32 a[22];
+    u32 a[18];
+    void *ptrs[3];
+    u32 tail;
 };
 
 struct RoData {
@@ -146549,7 +146567,7 @@ void fn_17_8C7C(s16 arg0) {
 /* fzgx:end fn_17_8C7C */
 
 /* fzgx:begin fn_17_8D28 */
-struct fn_17_8D28_Copy88 { u32 a[22]; };
+struct fn_17_8D28_Copy88 { u32 a[18]; void *ptrs[3]; u32 tail; };
 
 
 void fn_17_8D28(void) {
@@ -147206,7 +147224,9 @@ typedef struct fn_17_9314_InterviewTextParams {
     s32 unk_30;
     u8 pad_34[4];
     fn_17_9314_InterviewColor color;
-    u8 pad_3C[0x1C];
+    u8 pad_3C[0xC];
+    void *pad_48[3];
+    u32 pad_54;
 } fn_17_9314_InterviewTextParams;
 
 

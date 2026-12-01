@@ -202,9 +202,8 @@ typedef struct {
     f32 unk_4;
     f32 unk_8;
     f32 unk_C;
-    u8 pad_10[0xC];
-    u32 unk_1C;
-    u8 pad_20[0x2C];
+    f32 unk_10[3];
+    f32 unk_1C[3][4];
     f32 unk_4C;
 } Fn1DABB4_Entry;
 
@@ -257,13 +256,13 @@ u32 fn_1_DABB4(s32 mode, Fn1DABB4_Obj *arg1) {
             lbl_8006D91C(arg1->unk_1C);
             mathutil_mtxA_rotate_y(arg1->unk_1A);
             mathutil_mtxA_rotate_x(arg1->unk_18);
-            lbl_8006E1C0(&values, (u8 *)entry + 0x10);
+            lbl_8006E1C0(&values, entry->unk_10);
             lbl_8006D7DC(&arg1->unk_C);
             mathutil_mtxA_rotate_z(arg1->unk_1C);
             mathutil_mtxA_rotate_y(arg1->unk_1A);
             mathutil_mtxA_rotate_x(arg1->unk_18);
             lbl_8006E13C(&arg1->unk_20);
-            lbl_8006DB74((u8 *)entry + 0x1C);
+            lbl_8006DB74(entry->unk_1C);
             ((Fn1DABB4_Mgr *)manager)->count++;
             entry->unk_4C = MAX(arg1->unk_20, MAX(arg1->unk_24, arg1->unk_28));
         }

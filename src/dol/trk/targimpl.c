@@ -218,13 +218,13 @@ extern u32 fn_8008AA04(char *name, u8 type, u32 *status, s32 *length);
 extern s32 fn_8008A91C(void *, u32 *);
 extern u32 fn_8008A80C(u32, s32 *, u32, s32 *);
 extern int fn_8008AD00(u32, u8 *, u32 *, s32 *, BOOL, BOOL);
-extern void fn_8008AFF0(u32, u32);
+extern void fn_8008AFF0(uptr, u32);
 #ifndef __MWERKS__
 #include "platform/os_hooks.h"
 /* fn_8008AFF0 (an asm unit): makes code written to [addr, addr + size) visible to instruction
    fetch: store and flush the data cache lines, sync, invalidate the instruction cache lines. */
-void fn_8008AFF0(u32 addr, u32 size) {
-    void *p = (void *)(uptr)addr;
+void fn_8008AFF0(uptr addr, u32 size) {
+    void *p = (void *)addr;
 
     fzgx_platform_cache_range(FZGX_CACHE_DC_STORE, p, size);
     fzgx_platform_cache_range(FZGX_CACHE_DC_FLUSH, p, size);
@@ -304,11 +304,11 @@ L_8008B120:
 #else
 /* The MSR switches select the source and destination address translation; a host has one
  * address space, so only the byte copy remains. */
-void fn_8008B0F0(u32 dst, u32 src, u32 n, u32 writeMsr, u32 readMsr) {
+void fn_8008B0F0(uptr dst, uptr src, u32 n, u32 writeMsr, u32 readMsr) {
     u32 i;
 
     for (i = 0; i != n; i++) {
-        ((u8 *)(uptr)dst)[i] = ((const u8 *)(uptr)src)[i];
+        ((u8 *)dst)[i] = ((const u8 *)src)[i];
     }
 }
 #endif
@@ -571,7 +571,7 @@ void TRKInterruptHandlerEnableInterrupts(void) {
 #endif
 
 DSError fn_8008C6E4(void *data, u32 start);
-s32 fn_8008C730(u32 arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4);
+s32 fn_8008C730(uptr arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4);
 DSError fn_8008C87C(const void *addr, size_t length, ValidMemoryOptions readWriteable);
 
 void TRKTargetSetInputPendingPtr(void *ptr) {
@@ -1053,7 +1053,7 @@ DSError fn_8008C6E4(void *data, u32 start) {
     return (DSError)v0;
 }
 
-s32 fn_8008C730(u32 arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4) {
+s32 fn_8008C730(uptr arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4) {
     TRKExceptionStatus *status;
     TRKExceptionStatus save;
     uptr v0;
@@ -1132,7 +1132,7 @@ asm void fn_8008CB20(void) {
 /* Host I/O traps (twi 31) serviced by the attached debugger, which sets the result. With no
  * debugger, report the I/O error result (1) that the UDP_Stubs callers map to failure; the
  * signatures are the ones those callers use. */
-u32 fn_8008CB20(u32 command, u32 handle, u32 *length, u32 buffer) {
+u32 fn_8008CB20(u32 command, u32 handle, u32 *length, uptr buffer) {
     return 1;
 }
 #endif
@@ -1144,7 +1144,7 @@ asm void fn_8008CB28(void) {
     blr
 }
 #else
-u32 fn_8008CB28(u32 command, u32 name, u32 mode, u32 handle) {
+u32 fn_8008CB28(u32 command, uptr name, u32 mode, uptr handle) {
     return 1;
 }
 #endif
@@ -1168,7 +1168,7 @@ asm void fn_8008CB38(void) {
     blr
 }
 #else
-u8 fn_8008CB38(u32 command, u32 handle, u32 offset, u8 mode) {
+u8 fn_8008CB38(u32 command, u32 handle, uptr offset, u8 mode) {
     return 1;
 }
 #endif

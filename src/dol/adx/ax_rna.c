@@ -154,7 +154,8 @@ void AXRNA_SetOutPan(AXRNAHandle *handle, int channel, int pan) {
 }
 
 struct fn_80026D90_Arg0;
-extern u32 fn_80026D90(struct fn_80026D90_Arg0 *, u32);
+struct MIXChannel;
+extern struct MIXChannel *fn_80026D90(struct fn_80026D90_Arg0 *, u32);
 
 struct AXRNAHandle;
 

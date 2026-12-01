@@ -11,7 +11,7 @@ typedef struct StringTable {
     char *strings;
 } StringTable;
 
-extern void fn_1_48B0(u32 size, u32 align);
+extern sptr fn_1_48B0(u32 size, u32 align);
 extern uptr fn_80070DE0(uptr callback);
 extern void *fn_1_D3884(char *path);
 extern void *fn_1_D358C(const char *path, void *texture);
@@ -50,8 +50,8 @@ void fn_1_412A0(u32 index);
 
 /* fzgx:begin fn_1_40F54 */
 // Initializes the related game state with the standard allocation size.
-void fn_1_40F54(void *arg0) {
-    fn_1_48B0((uptr)arg0, 0x20);
+void fn_1_40F54(u32 size) {
+    fn_1_48B0(size, 0x20);
 }
 /* fzgx:end fn_1_40F54 */
 

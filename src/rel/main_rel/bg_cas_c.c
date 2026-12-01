@@ -7,6 +7,7 @@
 #include "rel/main_rel/bg_cas.h"
 #include "mathutil_lc.h"
 #include "font_color.h"
+#include "game/main_rel/car_types.h"
 
 
 
@@ -754,7 +755,7 @@ void fn_1_FCFA4(void *arg0) {
         return;
     }
     f0 = m->sub.unk_420;
-    if (f0 != 0 && f0(((u8 *)m + 0x10000)) != 0) {
+    if (f0 != 0 && f0(&m->sub) != 0) {
         return;
     }
     if (lbl_1_bss_850C0__fzgx_offset_6.unk_0 != 0) {
@@ -1027,22 +1028,14 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
 
 
 
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[8];
-} FD844_Elem12;
 
-/* the loaded cas object referenced by the context */
-typedef struct {
-    u8 pad_0[0x338];
-    FD844_Elem12 elems[7];  /* 0x338 */
-    u8 pad_38C[4];
-    u32 unk_390;
-    u8 pad_394[0xC];
-    u32 unk_3A0;            /* table base, 0x360-byte entries */
-    u8 pad_3A4[0x16];
-    s16 unk_3BA;
-} FD844_Obj;
+/* the machine referenced by the context */
+typedef Car FD844_Obj;
+enum FD844_Layout {
+    FD844_PTR = sizeof(void *),
+    FD844_PART = sizeof(CarPart),
+    FD844_PART_LODS = (sptr)&((CarPart *)0)->unk_344
+};
 
 /* texture descriptor at +0x20 of every 0x2060-byte source entry */
 typedef struct {
@@ -1131,18 +1124,18 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
     }
     if (obj->unk_390 & 0x4000000) {
         for (j = 0; j < 3; j++) {
-            table = obj->unk_3A0;
+            table = (uptr)obj->unk_3A0;
             if (table == 0) {
                 return 0;
             }
-            off = obj->unk_3BA << 2;
-            off += j * 0x360;
-            if (*(u32 *)(table + off + 0x344) == 0) {
+            off = obj->lod * FD844_PTR;
+            off += j * FD844_PART;
+            if (*(uptr *)(table + off + FD844_PART_LODS) == 0) {
                 return 0;
             }
         }
     } else {
-        if (obj->elems[obj->unk_3BA].unk_0 == 0) {
+        if (obj->lods[obj->lod].info == 0) {
             return 0;
         }
     }

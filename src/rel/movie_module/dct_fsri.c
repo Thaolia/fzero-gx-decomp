@@ -256,12 +256,12 @@ void DCT_FsriInitScanTbl(const signed char source[64], signed char destination[6
 /* --- rel/movie_module/fn_12_4F18.c --- */
 typedef struct MovieModule {
     u8 pad_28[0x28];
-    void *field_28;
+    s32 field_28; /* the coded-block mask */
 } MovieModule;
 
 
 void fn_12_4F18(MovieModule *module) {
-    fn_12_4F3C( (MPVBlockCtx *)(MovieModule *)(module), (sptr)(void *)(module->field_28));
+    fn_12_4F3C( (MPVBlockCtx *)(MovieModule *)(module), module->field_28);
 }
 /* fzgx:end fn_12_4F18 */
 

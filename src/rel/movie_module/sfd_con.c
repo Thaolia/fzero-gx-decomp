@@ -52,7 +52,9 @@ typedef struct Sig_fn_12_654C_MovieModule {
 } Sig_fn_12_654C_MovieModule;
 
 typedef struct fn_12_23410_MovieState {
-    u8 unk_00[0x0c];
+    u8 unk_00[4];
+    uptr unk_04;
+    void *unk_08;
     u8 *unk_0c;
     u8 unk_10[0x18];
     u8 unk_28;
@@ -80,16 +82,18 @@ typedef struct Sig_fn_12_6A18_MovieModule { u8 pad[0x14]; Sig_fn_12_6A18_MovieVa
 
 typedef struct fn_12_23700_MovieState {
     u8 unk_00; u8 unk_01; u8 pad_02[2];
-    u32 unk_04; void *unk_08; void *unk_0c;
+    uptr unk_04; void *unk_08; void *unk_0c;
     s32 unk_10; s32 unk_14; s32 unk_18;
     u32 unk_1c; u32 unk_20; u32 unk_24;
     u8 unk_28; u8 pad_29[3]; u32 unk_2c; u8 pad_30[16];
 } fn_12_23700_MovieState;
 
 typedef struct MovieInfo {
-    u8 unk_000[8];
+    u8 unk_000[4];
+    uptr unk_004;
     u8 *field_008;
-    u8 unk_00c[8];
+    void *unk_00c;
+    u8 unk_010[4];
     u32 field_014;
     u32 field_018;
     s32 field_01c;
@@ -117,7 +121,7 @@ typedef struct Sig_fn_12_2396C_MovieState {
 typedef struct fn_12_23BFC_MovieState {
     u8 unk_00;
     u8 unk_01;
-    s32 unk_04;
+    sptr unk_04;
     void *unk_08;
     void *unk_0c;
     s32 unk_10;
@@ -142,7 +146,7 @@ extern u8 lbl_12_rodata_BD8[56];
 extern u8 lbl_12_bss_7250[2048];
 extern u8 lbl_12_rodata_A18[56];
 extern void * memcpy(void *, const void *, u32);
-extern s32 fn_12_215F4(u32, u32, struct Sig_fn_12_215F4_Arg2 *);
+extern s32 fn_12_215F4(uptr, u32, struct Sig_fn_12_215F4_Arg2 *);
 extern u32 fn_12_67A4(const u8 *data);
 extern s32 fn_12_6A90(MovieModule_u1 *module);
 extern int fn_12_654C(MovieModule *movie, const u8 *data, int size, int *offset, int *flags);
@@ -632,7 +636,7 @@ static inline s32 detectAudio(u8 *data, s32 size, fn_12_23BFC_MovieState *movie)
 }
 
 void fn_12_23BFC(u8 *data, s32 size, fn_12_23BFC_MovieState *movie) {
-    memset(movie, 0, 0x40);
+    memset(movie, 0, sizeof(*movie));
     movie->unk_00 = 0;
     movie->unk_01 = 0;
     movie->unk_04 = 0;
@@ -665,7 +669,8 @@ void fn_12_23BFC(u8 *data, s32 size, fn_12_23BFC_MovieState *movie) {
 typedef struct fn_12_23E0C_MovieState {
     u8 unk_00;
     u8 unk_01;
-    u8 pad_02[0x06];
+    u8 pad_02[0x02];
+    uptr unk_04;
     void *unk_08;
     void *unk_0c;
     s32 unk_10;

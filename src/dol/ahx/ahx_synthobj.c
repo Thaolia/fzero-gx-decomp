@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 
 /* One synthesis object: a 1024-float ring per channel, addressed from a shared window and transform table. */
 typedef struct AhxSynth {
@@ -146,7 +147,7 @@ void fn_80053DB4(AhxSynth *synth, void *input, u32 channel, void *out) {
     p[1] = (p[1] - 0x40) & 0x3FF;
     index = p[1];
     transform = synth->transform;
-    ring = (f32 *)(buf + 0x14 + (index << 2));
+    ring = (f32 *)(buf + LAYOUT_OFFSETOF(AhxSynth, ring) + (index << 2));
     lbl_801873C0[0] = fn_80053A30();
     if (((uptr)input & 0x1F) != 0 || ((uptr)transform & 0x1F) != 0) {
         while (1) {
@@ -156,6 +157,6 @@ void fn_80053DB4(AhxSynth *synth, void *input, u32 channel, void *out) {
     lbl_801873C0[4] = fn_80053A30();
     index = p[1];
     lbl_801873C0[0] = fn_80053A30();
-    lbl_80130BC0[index >> 6]((f32 *)(buf + 0x14) + index, synth->window, out);
+    lbl_80130BC0[index >> 6]((f32 *)(buf + LAYOUT_OFFSETOF(AhxSynth, ring)) + index, synth->window, out);
     lbl_801873C0[4] = fn_80053A30();
 }

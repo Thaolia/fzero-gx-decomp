@@ -265,7 +265,7 @@ s32 fn_80089144(TRKBuffer *arg0, u32 arg1) {
     return v0;
 }
 
-u32 fn_80089174(TRKBuffer *arg0, u32 arg1) {
+uptr fn_80089174(TRKBuffer *arg0, u32 arg1) {
     arg0->length = 0;
     arg0->position = 0;
     if ((s32)arg1 == 0) {

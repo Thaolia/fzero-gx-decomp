@@ -270,7 +270,7 @@ extern int fn_12_34DC(void *alpha);
 extern int fn_12_748(Sig_fn_12_748_MovieModule *);
 extern f64 lbl_12_rodata_60[12];
 extern void fn_12_3D740(void* buffer);
-extern void fn_12_309C(u32 a, u32 b, u32 c);
+extern void fn_12_309C(uptr a, uptr b, uptr c);
 extern void fn_12_34E4(void *arg0, void *arg1, void *arg2);
 extern void fn_12_3508(void *alpha, s32 adjustment, void *table);
 extern void fn_12_3D730();
@@ -774,7 +774,7 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
     case 0xF1:
     case 0x21:
     case 0x31:
-        fn_12_309C((u32)((uptr)(arg0)), (u32)(arg1), (u32)((uptr)(&lbl_12_rodata_28C)));
+        fn_12_309C((uptr)(arg0), (uptr)(arg1), (uptr)(&lbl_12_rodata_28C));
         return;
     }
 }

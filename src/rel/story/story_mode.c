@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -4113,8 +4114,8 @@ void _prolog(void) {
     lbl_7_bss_14 = &lbl_7_rodata_0[lbl_7_bss_10->chapter];
     lbl_7_bss_10->unk_4 = 6;
     fn_1_A8F78();
-    lbl_7_bss_18 = (uptr)fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 333);
-    lbl_7_bss_1C = (uptr)fn_1_45D0(lbl_801A6410, 0x5CC, "story_mode.c", 334);
+    lbl_7_bss_18 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(4), "story_mode.c", 333);
+    lbl_7_bss_1C = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(4), "story_mode.c", 334);
     fn_1_3CF0((void *)lbl_7_bss_18, 4);
     fn_1_3CF0((void *)lbl_7_bss_1C, 4);
     lbl_7_bss_20 = 1;

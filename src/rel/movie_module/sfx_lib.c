@@ -48,12 +48,12 @@ u32 fn_12_308C(void) {
 
 /* fzgx:begin fn_12_309C */
 /* --- rel/movie_module/fn_12_309C.c --- */
-typedef void (*Fn12Callback)(u32, u32);
+typedef void (*Fn12Callback)(uptr, uptr);
 
-void fn_12_309C(u32 a, u32 b, u32 c) {
+void fn_12_309C(uptr a, uptr b, uptr c) {
     Fn12Callback callback;
     u32 count;
-    u32 value;
+    uptr value;
 
     callback = (Fn12Callback)lbl_12_bss_10[2];
     count = lbl_12_bss_10[4];
@@ -112,7 +112,7 @@ typedef struct MovieModule_u1 {
 static inline void report(u8 *text) {
  Fn12Callback callback;
  u32 count;
- u32 value;
+ uptr value;
  callback = (Fn12Callback)lbl_12_bss_10[2];
  count = lbl_12_bss_10[4];
  value = lbl_12_bss_10[3];
@@ -150,7 +150,7 @@ MovieModule_u1 *fn_12_3148(u32 arg0, s32 arg1) {
  case 1:
  break;
  }
- memset(v1, 0, 0x90);
+ memset(v1, 0, sizeof(MovieModule_u1));
  v1->field_04 = 0;
  v1->field_08 = 0;
  v1->field_0c = 0;
@@ -186,7 +186,7 @@ MovieModule_u1 *fn_12_3148(u32 arg0, s32 arg1) {
 
 /* fzgx:begin fn_12_33BC */
 /* --- rel/movie_module/fn_12_33BC.c --- */
-void fn_12_33BC(u32 a, u32 b) {
+void fn_12_33BC(uptr a, uptr b) {
     lbl_12_bss_10[2] = a;
     lbl_12_bss_10[3] = b;
 }

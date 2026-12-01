@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 
 typedef int DSError;
 typedef int MessageBufferID;
@@ -34,7 +35,7 @@ struct fn_8008A91C_buffer {
     u32 unk_0;
     u8 unk_4;
     u8 unk_5[3];
-    void *unk_8;
+    u32 unk_8;
     u8 unk_c[0x34];
 };
 
@@ -282,10 +283,10 @@ s32 fn_8008A91C(void *arg0, u32 *arg1) {
     s32 result;
     void *buffer_ptr;
 
-    memset(&buffer, 0, 0x40);
+    memset(&buffer, 0, sizeof(buffer));
     buffer.unk_4 = 0xd3;
     buffer.unk_0 = 0x40;
-    buffer.unk_8 = arg0;
+    buffer.unk_8 = FZGX_MMU_HANDLE(arg0);
     result = fn_80089244(&unk_c, &unk_8);
     if (!result) {
         result = (s32)TRKAppendBuffer_ui8(unk_8, (const u8 *)&buffer, 0x40);

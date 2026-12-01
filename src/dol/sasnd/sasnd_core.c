@@ -5,6 +5,7 @@
 #include "sdk_addresses.h"
 #include "dolphin/dvd.h"
 #include "dolphin/ar.h"
+#include "fzgx_endian.h"
 #pragma use_lmw_stmw on
 
 /* the AX voice block read by the sequencer tick */
@@ -266,30 +267,30 @@ s32 fn_80065B08(uptr arg0) {
 
     total = 0;
     for (i = 1; i < 16; i++) {
-        uptr end = state->unk_104[i - 1] + *sizes;
-        total += *sizes;
-        state->unk_144[i - 1] = *sizes;
+        uptr end = state->unk_104[i - 1] + FZGX_BE32_LOAD(sizes);
+        total += FZGX_BE32_LOAD(sizes);
+        state->unk_144[i - 1] = FZGX_BE32_LOAD(sizes);
         if (end > state->unk_104[0] + state->unk_194) {
             return -1;
         }
         state->unk_104[i] = end;
         sizes++;
     }
-    total += *sizes;
-    state->unk_144[15] = *sizes;
+    total += FZGX_BE32_LOAD(sizes);
+    state->unk_144[15] = FZGX_BE32_LOAD(sizes);
     state->unk_198 = (u8 *)(state->unk_104[0] + total);
     sizes++;
     state->unk_19C = state->unk_194 - total;
     for (i = 1; i < 16; i++) {
-        u32 end = state->unk_1AC[i - 1] + *sizes;
-        state->unk_1EC[i - 1] = *sizes;
+        u32 end = state->unk_1AC[i - 1] + FZGX_BE32_LOAD(sizes);
+        state->unk_1EC[i - 1] = FZGX_BE32_LOAD(sizes);
         if (end > state->unk_1AC[0] + state->unk_23C) {
             return -1;
         }
         state->unk_1AC[i] = end;
         sizes++;
     }
-    state->unk_1EC[15] = *sizes;
+    state->unk_1EC[15] = FZGX_BE32_LOAD(sizes);
     state->unk_45F = 1;
     return 0;
 }
@@ -396,9 +397,9 @@ s32 fn_80065F34(char *name, u32 slot) {
         len = DVDReadPrio(&fi, hdr, 0x20, 0, 2);
         off = len;
         DCInvalidateRange(hdr, len);
-        if (hdr[0] == 0x67636178) {
-            if (hdr[1] == 0x4454504B) {
-                if (hdr[2] >= 0x2280000) {
+        if (FZGX_BE32_LOAD(hdr + 0) == 0x67636178) {
+            if (FZGX_BE32_LOAD(hdr + 1) == 0x4454504B) {
+                if (FZGX_BE32_LOAD(hdr + 2) >= 0x2280000) {
                     if (lbl_801A6C80->unk_45F == 0) {
                         fn_80008E5C(lbl_801A6410, hdr);
                         SND_ALLOC(hdr, 0x80);
@@ -423,13 +424,13 @@ s32 fn_80065F34(char *name, u32 slot) {
             n.value = DVDReadPrio(&fi, hdr, 0x40, off, 2);
             off += 0x20;
             DCInvalidateRange(hdr, n.value);
-            if (hdr[1] == 0x54424C44 && ret == 0) {
+            if (FZGX_BE32_LOAD(hdr + 1) == 0x54424C44 && ret == 0) {
                 p = lbl_801A6C80;
                 idx = -1;
-                cnt = (hdr[10] >> 16) & 0xFF;
-                size = hdr[3];
-                key = hdr[8];
-                id = hdr[9];
+                cnt = (FZGX_BE32_LOAD(hdr + 10) >> 16) & 0xFF;
+                size = FZGX_BE32_LOAD(hdr + 3);
+                key = FZGX_BE32_LOAD(hdr + 8);
+                id = FZGX_BE32_LOAD(hdr + 9);
                 if (p->unk_460 + cnt <= 0x40) {
                     for (i = 0; i < 16; i++) {
                         if (lbl_801A6C80->unk_144[i] == key && lbl_801A6C80->unk_184[i] == 0) {
@@ -446,10 +447,10 @@ s32 fn_80065F34(char *name, u32 slot) {
                         lbl_801A6C80->chan[slot].bank = (SndBank *)bank;
                         lbl_801A6C80->chan[slot].unk_C = cnt;
                         lbl_801A6C80->chan[slot].unk_0 = id;
-                        lbl_801A6C80->chan[slot].id = hdr[11] >> 24;
-                        lbl_801A6C80->chan[slot].unk_E = (hdr[11] >> 16) & 0xFF;
-                        lbl_801A6C80->unk_478 = hdr[12];
-                        lbl_801A6C80->unk_47C = hdr[13];
+                        lbl_801A6C80->chan[slot].id = FZGX_BE32_LOAD(hdr + 11) >> 24;
+                        lbl_801A6C80->chan[slot].unk_E = (FZGX_BE32_LOAD(hdr + 11) >> 16) & 0xFF;
+                        lbl_801A6C80->unk_478 = FZGX_BE32_LOAD(hdr + 12);
+                        lbl_801A6C80->unk_47C = FZGX_BE32_LOAD(hdr + 13);
                         lbl_801A6C80->unk_460 += cnt;
                         fn_800657F4(slot);
                     } else {
@@ -467,10 +468,10 @@ s32 fn_80065F34(char *name, u32 slot) {
                 n.value = DVDReadPrio(&fi, hdr, 0x40, off, 2);
                 off += 0x20;
                 DCInvalidateRange(hdr, n.value);
-                if (hdr[1] == 0x50434D44) {
+                if (FZGX_BE32_LOAD(hdr + 1) == 0x50434D44) {
                     p = lbl_801A6C80;
-                    psize = hdr[3];
-                    key_2 = hdr[8];
+                    psize = FZGX_BE32_LOAD(hdr + 3);
+                    key_2 = FZGX_BE32_LOAD(hdr + 8);
                     for (i = 0; i < 16; i++) {
                         if (lbl_801A6C80->unk_1EC[i] == key_2 && lbl_801A6C80->unk_22C[i] == 0) {
                             pidx = i;
@@ -630,7 +631,7 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
     uptr dst;
     SndFileChunk *chunk;
     u32 length;
-    u32 src;
+    uptr src;
 
     ret = 0;
     if (arg1 >= 16) {
@@ -638,9 +639,9 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
     }
     if (lbl_801A6C80->chan[arg1].unk_0 == 0xFFFFFFFF) {
         off = 0x20;
-        if (data->unk_0 == 'gcax') {
-            if (data->unk_4 == 'DTPK') {
-                if (data->unk_8 >= 0x2280000) {
+        if (FZGX_BE32_LOAD(&data->unk_0) == 'gcax') {
+            if (FZGX_BE32_LOAD(&data->unk_4) == 'DTPK') {
+                if (FZGX_BE32_LOAD(&data->unk_8) >= 0x2280000) {
                     if (lbl_801A6C80->unk_45F == 0) {
                         off = 0xA0;
                         if (fn_80065B08((uptr)data + 0x20) != 0) {
@@ -656,12 +657,12 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
                 ret = -2;
             }
             off += 0x20;
-            if (data->unk_A4 == 'TBLD' && ret == 0) {
+            if (FZGX_BE32_LOAD(&data->unk_A4) == 'TBLD' && ret == 0) {
                 slot = -1;
                 count = data->unk_C9;
-                size = data->unk_AC;
-                key = data->unk_C0;
-                word = data->unk_C4;
+                size = FZGX_BE32_LOAD(&data->unk_AC);
+                key = FZGX_BE32_LOAD(&data->unk_C0);
+                word = FZGX_BE32_LOAD(&data->unk_C4);
                 if (lbl_801A6C80->unk_460 + count <= 0x40) {
                     for (i = 0; i < 16; i++) {
                         if (lbl_801A6C80->unk_144[i] == key && lbl_801A6C80->unk_184[i] == 0) {
@@ -679,8 +680,8 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
                         lbl_801A6C80->chan[arg1].unk_0 = word;
                         lbl_801A6C80->chan[arg1].id = data->unk_CC;
                         lbl_801A6C80->chan[arg1].unk_E = data->unk_CD;
-                        lbl_801A6C80->unk_478 = data->unk_D0;
-                        lbl_801A6C80->unk_47C = data->unk_D4;
+                        lbl_801A6C80->unk_478 = FZGX_BE32_LOAD(&data->unk_D0);
+                        lbl_801A6C80->unk_47C = FZGX_BE32_LOAD(&data->unk_D4);
                         lbl_801A6C80->unk_460 += count;
                         fn_800657F4(arg1);
                     } else {
@@ -693,9 +694,9 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
             slot2 = -1;
             if (ret == 0) {
                 chunk = (SndFileChunk *)((uptr)data + off);
-                if (chunk->unk_4 == 'PCMD') {
-                    length = chunk->unk_C;
-                    key = chunk->unk_20;
+                if (FZGX_BE32_LOAD(&chunk->unk_4) == 'PCMD') {
+                    length = FZGX_BE32_LOAD(&chunk->unk_C);
+                    key = FZGX_BE32_LOAD(&chunk->unk_20);
                     for (i = 0; i < 16; i++) {
                         if (lbl_801A6C80->unk_1EC[i] == key && lbl_801A6C80->unk_22C[i] == 0) {
                             slot2 = i;
@@ -1093,7 +1094,7 @@ u32 fn_80067DE4(void) {
 	return 0;
 }
 
-void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
+void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, uptr arg5) {
     u32 i;
     u32 j;
     u32 k;
@@ -1198,7 +1199,7 @@ void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
 
 const s16 *const lbl_801A7348 = lbl_80092D40;
 
-s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,u32 arg3,u32 arg4,u32 arg5) {
+s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,u32 arg3,u32 arg4,uptr arg5) {
     BOOL enabled;
     u32 *buffer;
     u32 i;

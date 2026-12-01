@@ -435,7 +435,7 @@ f64 v6;
 f32 v7;
 struct OptionNameEntry { u16 cursor, length; char *chars; u8 pad[12]; } *v8;
 u32 v9;
-s32 v10;
+sptr v10;
 u32 v12;
 u32 v13;
 u32 v14;
@@ -452,7 +452,11 @@ f32 v24;
 f64 v25;
 f32 v26;
 f32 v27;
+#ifdef __MWERKS__
 struct { u32 a[22]; } loc_18;
+#else
+union { u32 a[22]; FontDrawPacket packet; } loc_18;
+#endif
 Sig_fn_800081C8_Color loc_14;
 Sig_fn_800081C8_Color loc_10;
 Sig_fn_800081C8_Color loc_C;
@@ -487,7 +491,7 @@ v2 = ((uptr)v8->chars);
 v1 = v0;
 v9 = (v3 << 1);
 v3 = 42;
-{ s32 __reg_value_v2 = (v2 + v9); v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (v2 + v9); v2 = __reg_value_v2; }
 v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 } else if (v19 < 10) {
 v10 = v19 - 10;
@@ -495,7 +499,7 @@ v10 = v8->length + v10;
 if (v10 < 0) {
 v2 = ((uptr)v8->chars);
 v1 = v0;
-{ s32 __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
@@ -509,7 +513,7 @@ v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
 v2 = ((uptr)v8->chars);
 v1 = v0;
-{ s32 __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
@@ -533,7 +537,7 @@ v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
 v2 = ((uptr)v8->chars);
 v1 = v0;
-{ s32 __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
@@ -548,17 +552,17 @@ v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 v2 = (*(u8 *)(arg0));
 v1 = (uptr)lbl_4_bss_5680;
 if ((u32)v2 == *(u8 *)(v1 + 13)) {
-u32 b14;
+uptr b14;
 v2 = ((v0 + 6));
 v1 = (uptr)&lbl_801A63D0;
 v3 = 14;
-v1 = *(u32 *)(v1);
+v1 = *(uptr *)(v1);
 v10 = (v1 + 44);
 b14 = (v1 + 88);
 v1 = v10;
 v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 v1 = b14;
-{ s32 __reg_value_v2 = (v0 + 22); v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (v0 + 22); v2 = __reg_value_v2; }
 v3 = 14;
 v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 v1 = v0;
@@ -650,6 +654,7 @@ state_value = (u32)v3 >> 2;
 v1 >>= 1;
 v3 = (uptr)&loc_14;
 v2 = v1 - state_value;
+#ifdef __MWERKS__
 state_value = (uptr)p_lbl_1_rodata_26F8 - 4;
 for (v21 = 11; v21 != 0; v21--) {
 v1 = *(u32 *)(state_value + 4);
@@ -659,6 +664,10 @@ state_value += 8;
 *(u32 *)((u8 *)v3 + 8) = v22;
 v3 += 8;
 }
+#else
+/* The copy above writes past loc_14 into loc_18, which follows it in MWCC's frame. */
+loc_18.packet = *(const FontDrawPacket *)p_lbl_1_rodata_26F8;
+#endif
 loc_18.a[0] = v15;
 v3 = *(u8 *)(arg0 + 1);
 v1 = (s8)v3;
@@ -1344,8 +1353,8 @@ Node *n;
 u32 i;
 struct { u32 value; } j; /* WARNING: compiler-diff device, not original code (one-member carrier, carried from main) */
 u16 *clear;
-lbl_4_bss_5680 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, 0x40, "name_entry.c", 0x4ef);
-fn_800793D4(lbl_4_bss_5680, 0, 0x40);
+lbl_4_bss_5680 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", 0x4ef);
+fn_800793D4(lbl_4_bss_5680, 0, sizeof(Obj_4_bss_5680_Target));
 lbl_4_bss_5680->unk_4 = arg0;
 lbl_4_bss_5680->unk_8 = arg1;
 fn_1_435C(arg0);

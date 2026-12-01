@@ -469,9 +469,9 @@ struct Sig_fn_12_2F474_MovieConfig {
     char pad1[8];
     u32 item5;
 };
-struct fn_12_2F63C_Arg2 { u32 unk_0; };
+struct fn_12_2F63C_Arg2 { uptr unk_0; };
 #pragma opt_propagation off
-s32 fn_12_2F63C(sptr arg0, s32 arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
+s32 fn_12_2F63C(sptr arg0, sptr arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
     s32 neg = -1;
     u32 eight;
     s32 t1;

@@ -22,6 +22,8 @@ typedef struct {
 extern Obj_1_data_4484 lbl_1_data_4484;
 
 // lbl_1_bss_17C4: .bss size 0xC, 4 refs from live_camera.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_17C4_At0
+#define FZGX_TYPEDEF_Obj_1_bss_17C4_At0
 typedef struct {
     u32 unk_0;  // 3 loads, 0 stores
     f32 unk_4;  // 4 loads, 0 stores
@@ -45,10 +47,15 @@ typedef struct {
     u32 unk_4C;  // 1 loads, 0 stores
     s16 unk_50;  // 1 loads, 0 stores
 } Obj_1_bss_17C4_At0;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_1_bss_17C4
+#define FZGX_TYPEDEF_Obj_1_bss_17C4
 typedef struct {
     Obj_1_bss_17C4_At0 *unk_0;  // 4 loads, 0 stores
-    u8 pad_4[0x8];
+    uptr unk_4;  // 0 loads, 0 stores
+    uptr unk_8;  // 0 loads, 0 stores
 } Obj_1_bss_17C4;
+#endif
 extern Obj_1_bss_17C4 lbl_1_bss_17C4;
 
 // lbl_1_data_44F4: .data size 0x14, 3 refs from live_camera.c (own data block)

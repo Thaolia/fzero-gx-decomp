@@ -373,9 +373,9 @@ typedef struct {
     } *unk_8;
 } fn_1_7B2E8_List;
 extern f32 lbl_1_rodata_32E0;
-extern s32 fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value);
+extern sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value);
 extern u32 fn_1_56018(s32 enable);
-extern s32 fn_1_7A648(EffectManager *manager);
+extern sptr fn_1_7A648(EffectManager *manager);
 extern u32 lbl_8006DAEC(void);
 extern u32 lbl_8006DBE4(void);
 extern u32 lbl_8006DCA4(void);
@@ -1526,7 +1526,7 @@ typedef struct {
 
 
 static inline f32 fn_1_79C88_operand(f32 left, f32 right) { return left * right; }
-s32 fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
+sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
     void * fzgx_live;
     EffectData *data;
     f32 *rodata = (((f32 *)&lbl_1_rodata_3278));
@@ -1903,7 +1903,7 @@ return ((void *)0) ;
 /* fzgx:end fn_1_7A240 */
 
 /* fzgx:begin fn_1_7A648 */
-s32 fn_1_7A648(EffectManager *manager) {
+sptr fn_1_7A648(EffectManager *manager) {
     return fn_1_79C88(manager, 0, 0, lbl_1_rodata_32CC);
 }
 /* fzgx:end fn_1_7A648 */

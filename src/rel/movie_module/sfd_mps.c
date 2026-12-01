@@ -318,7 +318,7 @@ struct fn_12_2559C_Arg0 {
     u8 pad_0[0x28];
     u32 unk_28;
     u8 pad_2C[0x1AC0];
-    u32 unk_1AEC;
+    uptr unk_1AEC;
     u8 pad_1AF0[0x4];
     u32 unk_1AF4;
 };
@@ -419,7 +419,7 @@ extern int fn_12_26534();
 extern void fn_12_6DE8(void);
 extern s32 fn_12_6ECC(s32 count, void *memory);
 extern u8 lbl_12_bss_7E8C[6164];
-extern s32 fn_12_24990(u32 arg0);
+extern s32 fn_12_24990(uptr arg0);
 
 /* fzgx:begin fn_12_24E94 */
 struct fn_12_24E94_MovieModule {
@@ -1295,7 +1295,7 @@ u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct 
     u32 loc_C;
     u32 loc_8;
     arg3->unk_0 = 0;
-    base = *(u32 *)arg0->unk_1AEC;
+    base = *(uptr *)arg0->unk_1AEC;
     if (fn_12_2559C( (struct fn_12_2559C_Arg0 *)(struct fn_12_26218_Arg0 *)(arg0), (uptr)(const u8 *)(arg1), arg2_local, arg4) == 0) return 0;
     if (fn_12_654C((Sig_fn_12_654C_MovieModule *)base, arg1, arg2_local, (int *)&loc_10, (int *)&loc_14) != 0)
         result = fn_12_24A88( (void *)((Sig_fn_12_24A88_MovieObject *)arg0), 0xff000d03);

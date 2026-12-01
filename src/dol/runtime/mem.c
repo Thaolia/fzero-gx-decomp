@@ -9,8 +9,8 @@ extern void __copy_longs_aligned(void *destination, const void *source, size_t c
 extern void __copy_longs_rev_aligned(void *destination, const void *source, size_t count);
 
 s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
-s32 __memrchr(uptr arg0, u32 arg1, u32 arg2);
-s32 memchr(uptr arg0, u32 arg1, u32 arg2);
+void *__memrchr(uptr arg0, u32 arg1, u32 arg2);
+void *memchr(uptr arg0, u32 arg1, u32 arg2);
 void *memmove(void *destination, const void *source, size_t count);
 
 void *memmove(void *destination, const void *source, size_t count) {
@@ -46,7 +46,7 @@ void *memmove(void *destination, const void *source, size_t count) {
     return destination;
 }
 
-s32 memchr(uptr arg0, u32 arg1, u32 arg2) {
+void *memchr(uptr arg0, u32 arg1, u32 arg2) {
     u32 unk_1;
     u32 unk_2;
     u32 v2;
@@ -56,13 +56,13 @@ s32 memchr(uptr arg0, u32 arg1, u32 arg2) {
     while (((arg2) -= 1) != 0) {
         arg0 = (uptr)((u8 *)arg0 + 1);
         if (*(u8 *)arg0 == arg1) {
-            return arg0;
+            return (void *)arg0;
         }
     }
     return 0;
 }
 
-s32 __memrchr(uptr arg0, u32 arg1, u32 arg2) {
+void *__memrchr(uptr arg0, u32 arg1, u32 arg2) {
     u32 v1;
 
     arg1 = (u8)arg1;
@@ -71,7 +71,7 @@ s32 __memrchr(uptr arg0, u32 arg1, u32 arg2) {
     while (--arg2 != 0) {
         arg0--;
         if (*(u8 *)arg0 == arg1) {
-            return arg0;
+            return (void *)arg0;
         }
     }
     return 0;

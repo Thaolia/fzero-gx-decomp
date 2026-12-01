@@ -112,7 +112,7 @@ extern sptr fn_12_3A7D8(void *);
 extern u32 fn_12_2A508(u32 arg0);
 extern char lbl_12_rodata_1180[136];
 extern void fn_12_2B1E8(Sig_fn_12_2B25C_MovieModule *, struct fn_12_33C78_Movie *);
-extern void fn_12_2A674(u32, u32, u32, void *);
+extern void fn_12_2A674(uptr, u32, u32, void *);
 extern void fn_12_35670(void *, u32);
 extern char lbl_12_rodata_1208[37];
 extern u8 lbl_12_rodata_1230[80];
@@ -237,9 +237,9 @@ void fn_12_3391C(MovieState *self) {
 /* --- rel/movie_module/fn_12_339B4.c --- */
 
 typedef struct MovieResult {
-    u32 field_00;
-    u32 field_04;
-    u32 field_08;
+    uptr field_00;
+    uptr field_04;
+    uptr field_08;
     s16 field_0C;
     s16 field_0E;
 } MovieResult;
@@ -445,7 +445,9 @@ struct fn_12_33C78_Out {
     s32 unk_00;
     u8 pad_04[0x28];
     s32 unk_2c;
-    u8 pad_30[0x18];
+    u8 pad_30[0x10];
+    u8 *unk_40; /* SfdInfo.unk_40: fn_12_33A44 fills this object as an SfdInfo */
+    s32 unk_44;
     s32 unk_48;
 };
 

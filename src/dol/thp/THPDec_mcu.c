@@ -1,29 +1,54 @@
 #include "types.h"
 #include "psvec_quant.h"
+#include "layout_check.h"
 
+/* The decoder context (JpegDec in THPDec_draw.c): Huffman tables at 0x420, components at 0x6C0. */
 struct ThpTable {
-    u8 pad_0[0x10];
+    void *pad_0[3];
+    u16 pad_C;
+    u8 pad_E[0x2];
     uptr unk_10;
     s32 unk_14[0x12];
     u32 unk_5c[0x13];
 };
 
-struct ThpRoot {
-    u8 pad_0[0x420];
-    struct ThpTable table[0x100];
+struct ThpMcuComp {
+    u8 pad_0[4];
+    u8 dc_table;
+    u8 ac_table;
+    s16 predictor;
+    s32 pad_8[2];
+    u8 *pad_10[2];
+    s32 pad_18[6];
 };
+
+struct ThpRoot {
+    f32 quant[0x100];
+    u8 *ptr;
+    u8 *scan;
+    u8 pad_408[0x18];
+    struct ThpTable table[4];
+    struct ThpMcuComp comps[3];
+};
+
+#define THP_DC_OFS ((s32)LAYOUT_OFFSETOF(struct ThpRoot, comps[0].dc_table))
 
 struct BlockState {
     u8 dc_table;
     u8 ac_table;
     s16 predictor;
-    u8 pad_4[0x2c];
+    u8 pad_4[sizeof(struct ThpMcuComp) - 4];
 };
 
 struct BlockStates {
-    u8 pad_0[0x6c4];
+    u8 pad_0[LAYOUT_OFFSETOF(struct ThpRoot, comps[0].dc_table)];
     struct BlockState block[0x100];
 };
+
+#ifdef __MWERKS__
+typedef char thp_mcu_layout_check[(sizeof(struct ThpTable) == 0xA8 && sizeof(struct ThpMcuComp) == 0x30 &&
+                                   LAYOUT_OFFSETOF(struct ThpRoot, table) == 0x420 && THP_DC_OFS == 0x6C4) ? 1 : -1];
+#endif
 
 extern u8 lbl_8008FF50[];
 extern f32 lbl_801A7194;
@@ -32,7 +57,7 @@ extern f32 lbl_801A719C;
 extern f32 lbl_801A71A0;
 extern s32 fn_8003D42C();
 
-u32 fn_8003B798(u32 arg0, u32 arg1);
+u32 fn_8003B798(uptr arg0, u32 arg1);
 s32 fn_8003B8A8(struct ThpRoot *self, u8 index);
 s32 fn_8003B930(sptr value, struct ThpTable *data);
 
@@ -51,15 +76,16 @@ void fn_8003B63C(u8 *self, u8 idx, s16 *out) {
     u8 selector;
 
     __dcbz(out, 0);
-    off = idx * 0x30;
+    off = idx * (s32)sizeof(struct ThpMcuComp);
     tab = self + off;
-    selector = (tab[0x6c4] & 0x7F) << 1;
+    selector = (tab[THP_DC_OFS] & 0x7F) << 1;
     __dcbz(out, 0x20);
     n = fn_8003B8A8((struct ThpRoot *)self, selector);
     __dcbz(out, 0x40);
     v = 0;
     __dcbz(out, 0x60);
-    d = (struct ThpTable *)(self + (u8)((tab[0x6c5] << 1) + 1) * 0xa8 + 0x420);
+    d = (struct ThpTable *)(self + (u8)((tab[THP_DC_OFS + 1] << 1) + 1) * (s32)sizeof(struct ThpTable) +
+                             (s32)LAYOUT_OFFSETOF(struct ThpRoot, table));
     if (n != 0) {
         v = fn_8003B798((uptr)self, n & 0xFF);
         if (__cntlzw(v) > (32 - n)) {
@@ -97,7 +123,7 @@ void fn_8003B63C(u8 *self, u8 idx, s16 *out) {
     }
 }
 
-u32 fn_8003B798(u32 arg0, u32 arg1) {
+u32 fn_8003B798(uptr arg0, u32 arg1) {
     u32 v;
     u32 n;
     s32 i;
@@ -150,7 +176,7 @@ s32 fn_8003B930(sptr value, struct ThpTable *data) {
     result = fn_8003D42C(value);
     cursor = (u8 *)data + 4;
 
-    while (result > *(int *)(cursor + 0x14)) {
+    while (result > *(int *)(cursor + LAYOUT_OFFSETOF(struct ThpTable, unk_14))) {
         result <<= 1;
         result |= fn_8003D42C(value);
         cursor += 4;

@@ -4226,7 +4226,7 @@ extern int sprintf(char *s, const char *format, ...);
 extern char *strncpy(char *, const char *, unsigned long);
 
 void fn_1_1384C(Fn1_1384C_List **arg0);
-void fn_1_13A28(Fn1_13A28 *arg0, s32 arg1);
+void fn_1_13A28(Fn1_13A28 *arg0, sptr arg1);
 void fn_1_13B98(s32 course, s32 initModels);
 void fn_1_14CB4(void);
 void fn_1_14D5C(int arg0, int arg1);
@@ -4812,7 +4812,7 @@ void fn_1_23500(Fn_1_23500 *self, f32 value) {
 /* fzgx:begin fn_1_235C8 */
 void fn_1_235C8(Sig_fn_1_235C8_Fn_1_235C8 *self) {
     if (self != 0) {
-        memset(self, 0, 0xc0);
+        memset(self, 0, sizeof(*self));
         self->field00 = &self->data[0];
         self->field04 = &self->data[0x5c];
     }
@@ -4831,7 +4831,7 @@ void fn_1_23610(void *self) {
 void fn_1_23640(Sig_fn_1_23640_Fn_1_23640 *self, int value) {
     if (self != 0) {
         if (value != 0) {
-            memset(self, 0, 0x1fc);
+            memset(self, 0, sizeof(*self));
             self->field11c = -1;
             self->field15c = -1;
         } else {

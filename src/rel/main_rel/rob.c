@@ -3977,7 +3977,7 @@ typedef struct Fn196230Obj {
     u8 unk_00[0x4];
     s32 ids[5];
     u8 unk_18[0xE4 - 0x18];
-    u32 handles[5];
+    uptr handles[5];
     void *files[5][4];
 } Fn196230Obj;
 
@@ -4631,7 +4631,7 @@ extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern void fn_80074CF4(f32 r, f32 g, f32 b);
 extern void fn_80074D68(f32, f32, f32);
 extern void fn_80074D78(u32);
-extern u32 *fn_80077A18(void);
+extern void **fn_80077A18(void);
 extern void *fn_80077A20(Node92554 *, void **);
 extern u32 fn_80077BD4(void *);
 extern uptr fn_80077D40(void *);
@@ -7507,7 +7507,7 @@ static inline void fn_1_92554_mtxA(u8 **mtx) {
 }
 
 void fn_1_92554(Car92554 *car, s32 arg1) {
-    u32 *o;
+    void **o;
     s32 i;
     s32 j;
     s32 k;
@@ -7518,7 +7518,7 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
     Model92554 *model;
     Model92554 *a;
     Model92554 *b;
-    u32 *out;
+    void **out;
     u8 *p;
     u8 *base;
     s32 slot_part;
@@ -7660,7 +7660,7 @@ void fn_1_92554(Car92554 *car, s32 arg1) {
                 } else {
                     p = model->unk_8 + part->unk_8[k] * 0x18C;
                 }
-                *o = (uptr)(p + 0x88);
+                *o = p + 0x88;
             }
         } else if (node->unk_4 & 0xC) {
             fn_80077A20(node, 0);

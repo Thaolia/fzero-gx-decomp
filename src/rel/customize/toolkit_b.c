@@ -20,7 +20,9 @@ struct fn_3_1D338_sprite {
     u32 unk30;
     u8 pad34[4];
     u8 color[4];
-    u8 pad3C[0x14];
+    u8 pad3C[0xC];
+    void *pixels;
+    void *secondary;
     void (*draw)(void *, void *);
     u8 pad54[4];
 };
@@ -306,7 +308,7 @@ struct fn_3_2BFB4_lbl_3_rodata_768 {
     f32 unk_678;
 };
 
-typedef struct { u32 id; f32 x,y,z; u32 rest[18]; } Packet23524;
+typedef struct { u32 id; f32 x,y,z; u32 rest[14]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; } Packet23524;
 
 typedef struct Rgba {
     u8 r, g, b, a;
@@ -473,7 +475,7 @@ typedef struct {
 } fn_3_2C290_Bss38460;
 
 struct fn_3_1EFE4_lbl_1_bss_38460 {
-    u8 pad_0[0xC];
+    uptr pad_0[3];
     uptr unk_C;
 };
 
@@ -902,6 +904,7 @@ extern void fn_1_494DC(s16 index);
 extern void fn_1_4962C(void);
 #include "font_color.h"
 #include "fzgx_interior.h"
+#include "mmu_addr.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -2288,7 +2291,7 @@ s32 fn_3_1EFE4(void) {
         v23 = *(s16 *)((u8 *)v0 + 2);
         switch (v23) {
         case 0:
-            v24 = *(u32 *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8);
+            v24 = *(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8);
             v25 = *(u32 *)(v24 + 32);
             fn_1_56018(1);
             lbl_8006D784( (void *)(uptr)((*((struct fn_3_1EFE4_lbl_801A6D00 *)&lbl_801A6D00)).unk_0 + 96));
@@ -2325,7 +2328,7 @@ s32 fn_3_1EFE4(void) {
             t28 = 0.2f * t28;
             lbl_8006E0B4(0.0f, t28, 0.0f);
             fn_80072558();
-            fn_1_55210( (void *)((Sig_fn_1_55210_Fn55210Arg *)v25));
+            fn_1_55210( (void *)((Sig_fn_1_55210_Fn55210Arg *)FZGX_MMU_ADDR(v25)));
             break;
         case 1:
             lbl_8006DCA4();
@@ -2361,14 +2364,14 @@ s32 fn_3_1EFE4(void) {
             t28 = 0.2f * t28;
             lbl_8006E0B4(0.0f, t28, 0.0f);
             fn_80072558();
-            fn_1_55210( (void *)((Sig_fn_1_55210_Fn55210Arg *)*(uptr *)((u8 *)*(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8) + 16)));
+            fn_1_55210( (void *)((Sig_fn_1_55210_Fn55210Arg *)FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8) + 16))));
             lbl_8006DCA4();
             mathutil_mtxA_rotate_x(8192);
             v38 = (*((struct fn_3_1EFE4_lbl_801A66A0 *)&lbl_801A66A0)).unk_0 * 3;
             mathutil_mtxA_rotate_y((s32)(182.04444885253906f * (v38 % 360)));
             lbl_8006E14C(0.5f);
             fn_80072558();
-            fn_1_553C4( (void *)((Sig_fn_1_553C4_Fn1_553C4Input *)*(uptr *)((u8 *)*(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8) + 24)), 1);
+            fn_1_553C4( (void *)((Sig_fn_1_553C4_Fn1_553C4Input *)FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)((*((struct fn_3_1EFE4_lbl_1_bss_38460 *)&lbl_1_bss_38460)).unk_C + 8) + 24))), 1);
             break;
         }
     }
@@ -2382,7 +2385,7 @@ typedef struct fn_3_1F81C_CustomizeObject fn_3_1F81C_CustomizeObject;
 
 
 typedef struct {
-    fn_3_1F81C_CustomizeObject *object;
+    u32 object;
 } fn_3_1F81C_CustomizeSlot;
 
 typedef struct {
@@ -2391,7 +2394,7 @@ typedef struct {
 } fn_3_1F81C_CustomizeManager;
 
 typedef struct {
-    u8 pad0[0xc];
+    uptr pad0[3];
     fn_3_1F81C_CustomizeManager *manager;
 } fn_3_1F81C_CustomizeRoot;
 
@@ -2407,7 +2410,7 @@ void fn_3_1F81C(void) {
     u32 n;
 
     i = 0;
-    obj = (*(fn_3_1F81C_CustomizeRoot *)&lbl_1_bss_38460).manager->slot->object;
+    obj = (fn_3_1F81C_CustomizeObject *)FZGX_MMU_ADDR((*(fn_3_1F81C_CustomizeRoot *)&lbl_1_bss_38460).manager->slot->object);
     entry = obj->entries;
     for (; i < obj->count; i++, entry++) {
         if (entry->flags & 0x20000) {
@@ -2437,7 +2440,7 @@ struct fn_3_1F958_lbl_1_data_1E5C0 {
  u32 unk_18,unk_1C,unk_20,unk_24,unk_28,unk_2C,unk_30;
 };
 struct fn_3_1F958_lbl_801A66A0 {u32 unk_0;};
-struct fn_3_1F958_lbl_1_bss_38460 {u8 pad_0[12]; uptr unk_C;};
+struct fn_3_1F958_lbl_1_bss_38460 {uptr pad_0[3]; uptr unk_C;};
 
 static inline f32 uint_float(u32 x, f64 bias) {
  union { f64 d; struct { u32 hi,lo; } w; } v;
@@ -2548,7 +2551,7 @@ int fn_3_1F958(void) {
  mathutil_mtxA_rotate_x(8192);
  v19=(*(struct fn_3_1F958_lbl_801A66A0 *)&lbl_801A66A0).unk_0;
  mathutil_mtxA_rotate_y((s32)(182.04444885253906f*(360-v19%360)));
- v23=*(u32 *)(*(uptr *)((*(struct fn_3_1F958_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_C+8));
+ v23=FZGX_MMU_ADDR(*(u32 *)(*(uptr *)((*(struct fn_3_1F958_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_C+8)));
  v25=(u8 *)(v23+64);
  v27=0;
  while((s16)v27<*(u16 *)(v23+24)) {
@@ -2731,7 +2734,7 @@ __declspec(section ".fzgxpool") static void fn_3_1FF7C_fzgx_pool_prime15(void) {
 #pragma section code_type ".text"
 
 struct fn_3_1FF7C_Bss38460 {
-    u8 pad_0[0xC];
+    uptr pad_0[3];
     u8 *unk_C;
 };
 
@@ -2777,7 +2780,7 @@ s32 fn_3_1FF7C(void) {
     mathutil_mtxA_rotate_x(0x2000);
     mathutil_mtxA_rotate_y(182.04444885253906f * (360 - lbl_801A66A0 % 360));
 
-    model = *(Fn3_1FF7C_Model **)(*(u8 **)((*(struct fn_3_1FF7C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8));
+    model = (Fn3_1FF7C_Model *)FZGX_MMU_ADDR(*(u32 *)(*(u8 **)((*(struct fn_3_1FF7C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8)));
     entries = model->entries;
     for (i = 0; i < model->count; i++, entries++) {
         if (entries->flags & 0x20000) {
@@ -3282,7 +3285,7 @@ __declspec(section ".fzgxpool") static void fn_3_20B3C_fzgx_pool_keep8(void) { c
 #pragma section code_type ".text"
 
 struct fn_3_20B3C_Bss38460 {
-    u8 pad_0[0xC];
+    uptr pad_0[3];
     u8 *unk_C;
 };
 
@@ -3291,7 +3294,7 @@ static inline void fn_3_20B3C_model(void) {
     fn_3_20B3C_Model *model;
     fn_3_20B3C_Entry *entries;
 
-    model = *(fn_3_20B3C_Model **)(*(u8 **)((*(struct fn_3_20B3C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8));
+    model = (fn_3_20B3C_Model *)FZGX_MMU_ADDR(*(u32 *)(*(u8 **)((*(struct fn_3_20B3C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8)));
     entries = model->unk_40;
     for (j = 0; j < model->unk_18; j++, entries++) {
         if (entries->unk_0 & 0x20000) {
@@ -3599,7 +3602,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime32(void) {
 }
 #pragma section code_type ".text"
 
-struct fn_3_21300_Copy88 { u32 a[22]; };
+struct fn_3_21300_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; };
 struct fn_3_21300_Entry {
     s16 unk_0;
     s16 unk_2;
@@ -3614,7 +3617,7 @@ struct fn_3_21300_Entry {
 #define PC(off) (*(u8 *)((u8 *)&loc_60 + (off)))
 #define DRAW() fn_1_4F734((FontDrawPacket *)&loc_60)
 #define RESET() (loc_60 = *(struct fn_3_21300_Copy88 *)&lbl_1_rodata_26F8)
-#define CALLBACK() (*(void (**)(void))((u8 *)&loc_60 + 80) = fn_3_2406C)
+#define CALLBACK() (loc_60.callback = fn_3_2406C)
 #define STATE() fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(0.5f,0.5f)
 #define TEXTSTATE() fn_1_4954C(10.0f); fn_1_49738(fn_3_240DC); fn_1_49748(1.0f)
 
@@ -3958,7 +3961,7 @@ void fn_3_21300(s16 arg0, s16 arg1, s16 arg2) {
 /* fzgx:end fn_3_21300 */
 
 /* fzgx:begin fn_3_225F8 */
-struct fn_3_225F8_Copy88 { u32 a[22]; };
+struct fn_3_225F8_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; };
 struct fn_3_225F8_lbl_3_rodata_768 {
     u8 pad_0[0x28]; f32 unk_28;
     u8 pad_2C[0x20]; f32 unk_4C;
@@ -4313,7 +4316,7 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
                 PF(8) = v38 + (v49 + v55 * 20);
                 PF(12) = 10.0f;
                 loc_54.a[12] = 0x04000000;
-                PP(80) = fn_3_2406C;
+                loc_54.callback = fn_3_2406C;
                 fn_1_4F734((FontDrawPacket *)&loc_54);
             }
             fn_1_49410();
@@ -4337,7 +4340,7 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
             PF(8) = textY;
             PF(12) = 11.0f;
             loc_54.a[12] = 0x0400000A;
-            PP(80) = fn_3_2406C;
+            loc_54.callback = fn_3_2406C;
             fn_1_50164((FontDrawPacket *)&loc_54, 80.0f, 16.0f, 6.0f, 6.0f);
             fn_1_49410();
             fn_1_495B0(0x80000000);
@@ -4355,7 +4358,7 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
                 PF(8) = v38 + (v52 + v55 * 20);
                 PF(12) = 10.0f;
                 loc_54.a[12] = 0x0400000A;
-                PP(80) = fn_3_2406C;
+                loc_54.callback = fn_3_2406C;
                 fn_1_4F734((FontDrawPacket *)&loc_54);
             } else {
                 RESET_PACKET();
@@ -4365,7 +4368,7 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
                 PF(8) = textY;
                 PF(12) = 10.0f;
                 loc_54.a[12] = 0x04000000;
-                PP(80) = fn_3_2406C;
+                loc_54.callback = fn_3_2406C;
                 PF(20) = 0.8f;
                 PF(16) = 0.8f;
                 fn_1_4F734((FontDrawPacket *)&loc_54);
@@ -4377,7 +4380,7 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
                 PF(4) = xTens;
                 PF(12) = 10.0f;
                 loc_54.a[12] = 0x04000000;
-                PP(80) = fn_3_2406C;
+                loc_54.callback = fn_3_2406C;
                 fn_1_51564(0, 0, 12, 16, 10, 9);
                 fn_1_5158C((FontDrawPacket *)&loc_54, loc_54.a[0], (digit % 10), (digit / 10));
                 fn_1_4F734((FontDrawPacket *)&loc_54);
@@ -4387,7 +4390,7 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
                 PF(4) = xOnes;
                 PF(12) = 10.0f;
                 loc_54.a[12] = 0x04000000;
-                PP(80) = fn_3_2406C;
+                loc_54.callback = fn_3_2406C;
                 fn_1_51564(0, 0, 12, 16, 10, 9);
                 digit2 = number % 10;
                 fn_1_5158C((FontDrawPacket *)&loc_54, loc_54.a[0], (digit2 % 10), (digit2 / 10));
@@ -4822,7 +4825,8 @@ struct fn_3_23724_Unk88 {
     f32 field04;
     f32 field08;
     f32 field0C;
-    u32 field10[18];
+    u32 field10[14];
+    void *pixels; void *secondary; void (*callback)(void); u32 unk_54;
 };
 
 void fn_3_23724(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
@@ -4866,7 +4870,7 @@ void fn_3_23724(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 
 
 struct fn_3_23A1C_Copy88 {
  u32 id; f32 x,y,z; u8 pad_10[0x1c]; f32 alpha; u32 count;
- u8 pad_34[4]; u8 r,g,b,a; u8 pad_3C[0x1c];
+ u8 pad_34[4]; u8 r,g,b,a; u8 pad_3C[0xc]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54;
 };
 struct fn_3_23A1C_lbl_3_rodata_768 {
  u8 pad_0[0x98]; f64 unk_98; u8 pad_A0[0xE8]; f32 unk_188;
@@ -5086,7 +5090,8 @@ struct fn_3_24138_Copy88 {
     u32 flags;
     u32 unk_34;
     struct fn_3_24138_Color color;
-    u32 unk_3C[7];
+    u32 unk_3C[3];
+    void *pixels; void *secondary; void (*callback)(void); u32 unk_54;
 };
 
 
@@ -5380,7 +5385,7 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
 /* fzgx:end fn_3_24138 */
 
 /* fzgx:begin fn_3_24BC0 */
-struct fn_3_24BC0_Copy88 { u32 a[22]; };
+struct fn_3_24BC0_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; };
 struct fn_3_24BC0_Copy176 { u32 a[44]; };
 
 const u32 fn_3_24BC0__fzgx_pool_lbl_3_rodata_768[38] = {0x3F333333,0xFFFFFF00,0xFFFF0000,0xFF000000,0x0000FF00,0xFFF200FF,0xFFFF0000,0x3EEAAAAB,0x438E0000,0x43A48000,0x42C80000,0x3F6AAAAB,0x43B40000,0x3F0AAAAB,0x43DC8000,0x43A60000,0x43AC8000,0x43B30000,0x3EF99999,0x43C58000,0x43A58000,0x43B38000,0x43A00000,0x43B50000,0x43480000,0x43A18000,0x43BE8000,0x41500000,0x3C008081,0x40C00000,0x40E00000,0x3E189899,0x3E048485,0x43040000,0x43160000,0x3F4CCCCD,0x3E99999A,0x00000000};
@@ -5438,32 +5443,32 @@ void fn_3_24BC0(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 
     packet = *(struct fn_3_24BC0_Copy88 *)&lbl_1_rodata_26F8;
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x0400000f; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x0400000f; packet.callback=fn_3_2406C;
     PW(0x38)=fn_3_24BC0__fzgx_pool_pool_424[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_3_24BC0_Copy88 *)&lbl_1_rodata_26F8;
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x0408000d; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x0408000d; packet.callback=fn_3_2406C;
     PW(0x38)=fn_3_24BC0__fzgx_pool_pool_428[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_3_24BC0_Copy88 *)&lbl_1_rodata_26F8;
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x04100007; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x04100007; packet.callback=fn_3_2406C;
     PW(0x38)=fn_3_24BC0__fzgx_pool_pool_42c[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     packet = *(struct fn_3_24BC0_Copy88 *)&lbl_1_rodata_26F8;
     PW(0)=0x8919;
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x04180005; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x04180005; packet.callback=fn_3_2406C;
     PW(0x38)=fn_3_24BC0__fzgx_pool_pool_430[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_4F734((FontDrawPacket *)&packet);
     table = fn_3_24BC0__fzgx_pool_pool_434;
     packet = *(struct fn_3_24BC0_Copy88 *)&lbl_1_rodata_26F8;
     PW(0)=table.a[fn_1_12C930(arg0)];
     PF(4)=(s16)arg1; PF(8)=(s16)arg2; PF(12)=(s16)arg3-1;
-    PF(0x2c)=arg4; PW(0x30)=0x0400000a; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x0400000a; packet.callback=fn_3_2406C;
     PF(0x10)*=0.75f; PF(0x14)*=0.75f;
     PF(0x10)*=arg6; PF(0x14)*=arg6;
     fn_1_4F734((FontDrawPacket *)&packet);
@@ -5473,7 +5478,7 @@ void fn_3_24BC0(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 
     PF(4)=fn_3_24BC0_float(arg1)-(37.0f*arg5);
     y=fn_3_24BC0_float(arg2)-(74.0f*arg5);
     PF(8)=y; PF(12)=fn_3_24BC0_float(arg3);
-    PF(0x2c)=arg4; PW(0x30)=0x04000005; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x04000005; packet.callback=fn_3_2406C;
     PW(0x38)=fn_3_24BC0__fzgx_pool_pool_4e4[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_51564(0,0,12,16,10,1);
     fn_3_24BC0_digits((FontDrawPacket *)&packet,PW(0),number,1);
@@ -5482,7 +5487,7 @@ void fn_3_24BC0(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 
     packet = *(struct fn_3_24BC0_Copy88 *)&lbl_1_rodata_26F8;
     PW(0)=0x891a;
     PF(4)=(s16)arg1-(26.0f*arg5); PF(8)=y; PF(12)=(s16)arg3;
-    PF(0x2c)=arg4; PW(0x30)=0x04000005; (*(void (**)(void))&PW(0x50))=fn_3_2406C;
+    PF(0x2c)=arg4; PW(0x30)=0x04000005; packet.callback=fn_3_2406C;
     PW(0x38)=fn_3_24BC0__fzgx_pool_pool_4e8[0]; PF(0x10)*=arg5; PF(0x14)*=arg5;
     fn_1_51564(0,0,12,16,10,1);
     fn_3_24BC0_digits((FontDrawPacket *)&packet,PW(0),number,0);
@@ -6942,7 +6947,9 @@ typedef struct Packet {
     u8 pad10[0x1c];
     f32 unk2c;
     u32 unk30;
-    u8 pad34[0x1c];
+    u8 pad34[0x14];
+    void *pixels;
+    void *secondary;
     void *unk50;
     u8 pad54[4];
 } Packet;
@@ -7290,7 +7297,7 @@ __declspec(section ".fzgxpool") static void fn_3_286BC_fzgx_pool_prime39(void) {
 #pragma section code_type ".text"
 
 typedef struct { f32 x, y, z; } fn_3_286BC_Vec;
-struct fn_3_286BC_Copy88 { u32 a[22]; };
+struct fn_3_286BC_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; };
 
 struct Sig_fn_3_20374_fn_3_20374_Arg0 { u32 unk_0, unk_4, unk_8; };
 
@@ -7374,7 +7381,7 @@ void fn_3_286BC(void) {
     PACKF(packet1,3) = 80.0f;
     packet1.a[12] = 10;
     packet1.a[12] |= 0x04000000;
-    packet1.a[20] = (uptr)fn_3_2406C;
+    packet1.callback = fn_3_2406C;
     lbl_3_bss_241E0.unk_38 = 1;
     lbl_3_bss_241E0.unk_58 = 1;
     lbl_3_bss_241E0.unk_4 = 0.0f;
@@ -7478,7 +7485,9 @@ struct fn_3_28EBC_Copy88 {
     u8 pad2a[2];
     f32 alpha;
     u32 flags;
-    u8 pad34[0x1c];
+    u8 pad34[0x14];
+    void *pixels;
+    void *secondary;
     void (*callback)(void);
     u32 end;
 };
@@ -7691,7 +7700,7 @@ __declspec(section ".fzgxpool") static void fn_3_29508_fzgx_pool_prime14(void) {
 #pragma section code_type ".text"
 
 typedef struct { f32 x, y, z; } fn_3_29508_Vec;
-struct fn_3_29508_Copy88 { u32 a[22]; };
+struct fn_3_29508_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; };
 
 extern u16 fn_1_A5DB0(void);
 extern u32 fn_1_8D5F0(s16);
@@ -7797,7 +7806,7 @@ void fn_3_29508(void) {
     lbl_3_bss_241E0.unk_8 = lbl_3_bss_241E0.unk_20;
     lbl_3_bss_241E0.unk_C = lbl_3_bss_241E0.unk_24;
     packet1.a[12] |= 0x04000000;
-    packet1.a[20] = (uptr)fn_3_2406C;
+    packet1.callback = fn_3_2406C;
     lbl_3_bss_241E0.unk_48 = 1.3333333730697632f;
     fn_1_8D3F8(&lbl_3_bss_241E0, &packet1, fn_3_20748, &loc_14);
     }
@@ -8172,7 +8181,7 @@ void fn_3_2A2F8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
 /* fzgx:end fn_3_2A2F8 */
 
 /* fzgx:begin fn_3_2AAF4 */
-struct fn_3_2AAF4_Copy88 { u32 a[22]; };
+struct fn_3_2AAF4_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(void); u32 unk_54; };
 struct fn_3_2AAF4_Color { u8 r, g, b, a; };
 struct fn_3_2AAF4_lbl_3_rodata_768 {
     u8 pad_0[0x60]; f32 unk_60;

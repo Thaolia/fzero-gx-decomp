@@ -1,5 +1,6 @@
 #include "types.h"
 #include "gqr.h"
+#include "layout_check.h"
 
 extern void *memset(void *, int, u32);
 
@@ -28,6 +29,51 @@ typedef struct ImgComponent {
     u8 pad_2B[0x5];
 } ImgComponent;
 
+/* One Huffman table (0xA8 bytes on PowerPC), as THPDec_hdr.c builds it. */
+typedef struct ThpHuff {
+    u8 *bits;
+    s8 *huffsize;
+    s32 *huffcode;
+    u16 numVals;
+    u8 pad_E[0x2];
+    u8 *vals;
+    u8 pad_14[0x4];
+    s32 maxcode[16];
+    s32 sentinel;
+    s32 pad_5C;
+    s32 valptr[16];
+    u8 pad_A0[0x4];
+    u32 size_len;
+} ThpHuff;
+
+/* One image component (0x30 bytes on PowerPC); ImgComponent views it from w8 on. */
+typedef struct ThpComp {
+    u8 id;
+    u8 h;
+    u8 v;
+    u8 tq;
+    u8 dc;
+    u8 ac;
+    u16 pred;
+    s32 w8;
+    s32 hC;
+    u8 *buf;
+    u8 *dest;
+    s32 hs;
+    s32 vs;
+    s32 blocks;
+    s32 hpix;
+    s32 rows;
+    s32 cols;
+} ThpComp;
+
+/* ImgComponent starts at w8 and its hshift/vshift are the next component's h/v, on every ABI. */
+typedef char thp_comp_view_check[(sizeof(ImgComponent) == sizeof(ThpComp) &&
+                                  LAYOUT_OFFSETOF(ImgComponent, hshift) + LAYOUT_OFFSETOF(ThpComp, w8) ==
+                                      sizeof(ThpComp) + LAYOUT_OFFSETOF(ThpComp, h)) ? 1 : -1];
+CHECK_SIZE(ThpHuff, 0xA8);
+CHECK_SIZE(ThpComp, 0x30);
+
 typedef struct JpegDec {
     u8 pad_0[0x400];
     u8 *ptr;
@@ -46,7 +92,8 @@ typedef struct JpegDec {
     u8 unk_41D;
     u8 unk_41E;
     u8 format;
-    u8 pad_420[0x330];
+    ThpHuff huff[4];
+    ThpComp comps[3];
     u8 *blocks[16];
     u8 pad_790[0x10];
     u16 unk_7A0;
@@ -64,6 +111,9 @@ typedef struct JpegDec {
     u32 gqr6;
     u32 gqr7;
 } JpegDec;
+CHECK_OFFSET(JpegDec, comps, 0x6C0);
+CHECK_OFFSET(JpegDec, blocks, 0x750);
+CHECK_SIZE(JpegDec, 0x7C8);
 
 typedef struct JpegCtx {
     u8 *data;
@@ -107,7 +157,7 @@ extern void fn_8003BD78(u8 *out, u8 *y, u8 *u, u8 *v, u8 *alpha);
 extern void fn_8003BCE4(u8 *out, u8 *y, u8 *u, u8 *v, u8 *alpha);
 extern u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod);
 
-#define DEC_COMP(dec) ((ImgComponent *)((u8 *)(dec) + 0x6C8))
+#define DEC_COMP(dec) ((ImgComponent *)((u8 *)(dec)->comps + 8))
 
 int fn_8003BE1C(u8 *data, JpegInfo *info) {
     u8 hsamp[4];
@@ -184,7 +234,7 @@ static inline void JpegDecInit(JpegDec *dec) {
 
     memset(dec, 0, sizeof(JpegDec));
     dec->heap = (u8 *)dec;
-    dec->heap += 0x7E0;
+    dec->heap += sizeof(JpegDec) + 0x18;
     dec->ptr = dec->scan;
     dec->unk_414 = 0x21;
     dec->unk_7AA = 0;
@@ -793,12 +843,11 @@ static inline ThpPs thp_f32x2(const f32 *src) { return thp_ps(src[0], src[1]); }
 #define THP_K30 (-2.613126f)
 #define THP_BIAS 1024.0f
 
-/* Component fields the assembly reads at retail offsets 0x6C0 + 0x30 * c; DEC_COMP() starts 8 bytes in. */
-#define THP_COMP(dec, c) ((u8 *)&DEC_COMP(dec)[c] - 8)
-#define THP_COMP_V(dec, c) (THP_COMP(dec, c)[0x2])
-#define THP_COMP_TQ(dec, c) (THP_COMP(dec, c)[0x3])
-#define THP_COMP_PRED(dec, c) (*(u16 *)(THP_COMP(dec, c) + 0x6))
-#define THP_COMP_HPIX(dec, c) (*(s32 *)(THP_COMP(dec, c) + 0x24))
+/* Component fields the assembly reads at retail offsets 0x6C0 + 0x30 * c. */
+#define THP_COMP_V(dec, c) ((dec)->comps[c].v)
+#define THP_COMP_TQ(dec, c) ((dec)->comps[c].tq)
+#define THP_COMP_PRED(dec, c) ((dec)->comps[c].pred)
+#define THP_COMP_HPIX(dec, c) ((dec)->comps[c].hpix)
 #define THP_NBLOCKS(dec) (*(u16 *)&(dec)->pad_7A2[0])
 #define THP_MCUY(dec) (*(u16 *)&(dec)->pad_7A2[2])
 

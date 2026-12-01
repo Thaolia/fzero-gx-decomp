@@ -695,10 +695,10 @@ extern s32 fn_12_26D68(void *movie, MovieSetup *setup);
 extern void *fn_12_CF2C(void);
 extern void fn_12_26D24(void *movie, int code);
 extern int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, void *object);
-extern s32 fn_12_CBC8(u32 arg0);
+extern s32 fn_12_CBC8(uptr arg0);
 extern s32 fn_12_CAE4(void *mpv, s32 index, s32 value);
 fn_12_27C58_SfdMpvFrame *fn_12_2AB68(fn_12_27C58_SfdHandle *handle);
-extern u32 fn_12_2AAD4(struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *);
+extern uptr fn_12_2AAD4(struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *);
 extern s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg3);
 extern void fn_12_2E374(void *timecode, int *value, int *scale);
 extern s64 fn_12_335B8(void);
@@ -3286,14 +3286,14 @@ int fn_12_2A5C8(fn_12_2A5C8_MovieModule *arg0, int arg1, int arg2) {
 /* fzgx:begin fn_12_2A674 */
 /* --- rel/movie_module/fn_12_2A674.c --- */
 typedef struct MovieSize {
-    s32 value0;
-    s32 value1;
-    s32 value2;
+    sptr value0;
+    sptr value1;
+    sptr value2;
     s16 value3;
     s16 value4;
 } MovieSize;
 
-void fn_12_2A674(int arg0, int arg1, int arg2, MovieSize *out) {
+void fn_12_2A674(sptr arg0, int arg1, int arg2, MovieSize *out) {
     int a;
     int b;
     int c;

@@ -123,9 +123,8 @@ extern void *memset(void *, int, unsigned long);
 extern void *memcpy(void *, const void *, unsigned long);
 static inline void *adxsje_memcpy16(void *d, const void *s, u16 n) { return memcpy(d, s, n); }
 extern s32 fn_80046768(s32 a, s32 b, s32 c, s32 d);
-struct fn_80048340_data;
 struct fn_80048340_stream;
-s32 fn_80048340(struct fn_80048340_data *, struct fn_80048340_stream *);
+s32 fn_80048340(AdxSjeHandle *, struct fn_80048340_stream *);
 s32 fn_80049728(AdxSjeHandle *);
 s32 fn_80049958(AdxSjeHandle *);
 struct fn_80049BF4_Arg0;
@@ -217,7 +216,7 @@ static inline void adxsje_header_exec(AdxSjeHandle *encoder) {
         encoder->previous0[channel] = encoder->initial_previous0[channel];
         encoder->previous1[channel] = encoder->initial_previous1[channel];
     }
-    header_size = fn_80048340((struct fn_80048340_data *)encoder, (struct fn_80048340_stream *)output);
+    header_size = fn_80048340(encoder, (struct fn_80048340_stream *)output);
     if (header_size == 0) {
         return;
     }
@@ -508,36 +507,6 @@ struct fn_80048340_stream {
     uptr vtable;
 };
 
-struct fn_80048340_data {
-    u8 pad_00[0x48];
-    s32 unk_48;
-    s32 unk_4c;
-    s32 unk_50;
-    s32 unk_54;
-    s32 unk_58;
-    s32 unk_5c;
-    s32 unk_60;
-    s32 unk_64;
-    s32 unk_68;
-    s32 unk_6c;
-    s32 unk_70;
-    s32 unk_74;
-    s32 unk_78;
-    s32 unk_7c;
-    u8 pad_80[0x248];
-    s16 unk_2c8;
-    s16 unk_2ca;
-    s16 unk_2cc;
-    s16 unk_2ce;
-    s16 unk_2d0;
-    u8 pad_2d2[0x4];
-    s8 unk_2d6;
-    u8 unk_2d7[0x10];
-    s16 unk_2e8;
-    s16 unk_2ea;
-    s16 unk_2ec;
-};
-
 typedef u32 (*fn_80048340_FnA)(struct fn_80048340_stream *, u32, u32,
                                struct fn_80048340_block *);
 typedef u32 (*fn_80048340_FnB)(struct fn_80048340_stream *, u32,
@@ -624,7 +593,7 @@ static inline s32 fn_80048340_putBytes(struct fn_80048340_stream *arg1,
     return n;
 }
 
-s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) {
+s32 fn_80048340(AdxSjeHandle *arg0, struct fn_80048340_stream *arg1) {
     s32 len;
     s32 size;
     s32 count;
@@ -649,42 +618,42 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
     size = blk.size;
     (*(fn_80048340_FnB *)(((28) + arg1->vtable)))(arg1, 0, &blk);
 }
-    if (size < arg0->unk_48 + 4) {
+    if (size < arg0->header_length + 4) {
         return 0;
     }
     v1 = 0x8000;
     if (fn_80048340_put16(arg1, &v1) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    vi = arg0->unk_48;
+    vi = arg0->header_length;
     if (fn_80048340_put16(arg1, &vi) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    b = arg0->unk_4c;
+    b = arg0->encoding_type;
     if (fn_80048340_put8(arg1, &b) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    b = arg0->unk_50;
+    b = arg0->block_size;
     if (fn_80048340_put8(arg1, &b) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    b = arg0->unk_54;
+    b = arg0->bits_per_sample;
     if (fn_80048340_put8(arg1, &b) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    b = arg0->unk_58;
+    b = arg0->channel_count;
     if (fn_80048340_put8(arg1, &b) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    d = arg0->unk_5c;
+    d = arg0->sample_rate;
     if (fn_80048340_put32(arg1, &d) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    d = arg0->unk_60;
+    d = arg0->total_samples;
     if (fn_80048340_put32(arg1, &d) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    v = arg0->unk_64;
+    v = arg0->cutoff_frequency;
     if (fn_80048340_put16(arg1, &v) != 1) {
         goto fail; /* error: single shared failure exit */
     }
@@ -692,7 +661,7 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
     if (fn_80048340_put8(arg1, &b) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    if (arg0->unk_2d0 == 0) {
+    if (arg0->random_seed == 0) {
         b = 0;
     } else {
         b = 8;
@@ -704,35 +673,35 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
     if (fn_80048340_put32(arg1, &d) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    v = arg0->unk_2c8;
+    v = arg0->initial_previous0[0];
     if (fn_80048340_put16(arg1, &v) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    v = arg0->unk_2cc;
+    v = arg0->initial_previous1[0];
     if (fn_80048340_put16(arg1, &v) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    v = arg0->unk_2ca;
+    v = arg0->initial_previous0[1];
     if (fn_80048340_put16(arg1, &v) != 1) {
         goto fail; /* error: single shared failure exit */
     }
-    v = arg0->unk_2ce;
+    v = arg0->initial_previous1[1];
     if (fn_80048340_put16(arg1, &v) != 1) {
         goto fail; /* error: single shared failure exit */
     }
     count = 0x1c;
-    if (arg0->unk_6c > 0) {
-        v = arg0->unk_68;
+    if (arg0->loop_count > 0) {
+        v = arg0->alignment_samples;
         if (fn_80048340_put16(arg1, &v) != 1) {
             goto fail; /* error: single shared failure exit */
         }
-        v = arg0->unk_6c;
+        v = arg0->loop_count;
         if (fn_80048340_put16(arg1, &v) != 1) {
             goto fail; /* error: single shared failure exit */
         }
         i = 0;
         count = 0x20;
-        while (i < arg0->unk_6c) {
+        while (i < arg0->loop_count) {
             v = i;
             if (fn_80048340_put16n(arg1, &v) != 1) {
                 goto fail; /* error: single shared failure exit */
@@ -741,19 +710,19 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
             if (fn_80048340_put16(arg1, &v) != 1) {
                 goto fail; /* error: single shared failure exit */
             }
-            d = arg0->unk_70;
+            d = arg0->loop_start_sample;
             if (fn_80048340_put32(arg1, &d) != 1) {
                 goto fail; /* error: single shared failure exit */
             }
-            d = arg0->unk_74;
+            d = arg0->loop_start_offset;
             if (fn_80048340_put32(arg1, &d) != 1) {
                 goto fail; /* error: single shared failure exit */
             }
-            d = arg0->unk_78;
+            d = arg0->loop_end_sample;
             if (fn_80048340_put32(arg1, &d) != 1) {
                 goto fail; /* error: single shared failure exit */
             }
-            d = arg0->unk_7c;
+            d = arg0->loop_end_offset;
             if (fn_80048340_put32(arg1, &d) != 1) {
                 goto fail; /* error: single shared failure exit */
             }
@@ -761,8 +730,8 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
             i++;
         }
     }
-    if (arg0->unk_2d6 == 1) {
-        if (arg0->unk_6c == 0) {
+    if (arg0->ainf_enabled == 1) {
+        if (arg0->loop_count == 0) {
             d = 0;
             if (fn_80048340_put32(arg1, &d) != 1) {
                 goto fail; /* error: single shared failure exit */
@@ -777,11 +746,11 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
         if (fn_80048340_put32(arg1, &d) != 1) {
             goto fail; /* error: single shared failure exit */
         }
-        if (fn_80048340_putBytes(arg1, arg0->unk_2d7, sizeof(arg0->unk_2d7)) !=
-            sizeof(arg0->unk_2d7)) {
+        if (fn_80048340_putBytes(arg1, arg0->ainf, sizeof(arg0->ainf)) !=
+            sizeof(arg0->ainf)) {
             goto fail; /* error: single shared failure exit */
         }
-        v = arg0->unk_2e8;
+        v = arg0->ainf_front;
         if (fn_80048340_put16(arg1, &v) != 1) {
             goto fail; /* error: single shared failure exit */
         }
@@ -789,18 +758,18 @@ s32 fn_80048340(struct fn_80048340_data *arg0, struct fn_80048340_stream *arg1) 
         if (fn_80048340_put16(arg1, &v) != 1) {
             goto fail; /* error: single shared failure exit */
         }
-        v = arg0->unk_2ea;
+        v = arg0->ainf_center;
         if (fn_80048340_put16(arg1, &v) != 1) {
             goto fail; /* error: single shared failure exit */
         }
-        v = arg0->unk_2ec;
+        v = arg0->ainf_surround;
         if (fn_80048340_put16(arg1, &v) != 1) {
             goto fail; /* error: single shared failure exit */
         }
         count += 0x20;
     }
     b = 0;
-    pad = arg0->unk_48 - len;
+    pad = arg0->header_length - len;
     while (count < pad) {
         if (fn_80048340_put8(arg1, &b) != 1) {
             goto fail; /* error: single shared failure exit */

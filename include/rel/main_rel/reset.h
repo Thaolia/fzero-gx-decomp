@@ -8,17 +8,20 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_7AD48: .bss size 0x10, 4 refs from reset.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_7AD48
+#define FZGX_TYPEDEF_Obj_1_bss_7AD48
 typedef struct {
     u8 unk_0;  // 3 loads, 5 stores
     u8 unk_1;  // 1 loads, 0 stores
     u8 unk_2;  // 2 loads, 2 stores
     u8 pad_3[0x1];
-    u32 unk_4;  // 2 loads, 0 stores
+    int (*unk_4)(void);  // 2 loads, 0 stores
     u8 unk_8;  // 2 loads, 2 stores
     u8 unk_9;  // 1 loads, 2 stores
     u8 unk_A;  // 2 loads, 4 stores
     u8 pad_B[0x5];
 } Obj_1_bss_7AD48;
+#endif
 extern Obj_1_bss_7AD48 lbl_1_bss_7AD48;
 
 // lbl_1_data_3DBC0: .data size 0x8, 2 refs from reset.c (own data block)

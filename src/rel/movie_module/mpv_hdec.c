@@ -231,7 +231,7 @@ void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
  u32 v17;
  uptr v18;
  u32 v19;
- u32 v20;
+ uptr v20;
  SJCK chunk;
  arg1->interface->get_chunk(arg1, 1, 0x7fffffff, &arg0->header_chunk);
  v0 = (uptr)arg0->header_chunk.data;
@@ -862,10 +862,20 @@ int fn_12_BBC0(MPVHandle *context, SJ *stream) {
     u32 flag;
     u32 next;
     s32 shift;
-    uptr current;
+    u32 current;
     u32 *p;
     u32 value;
     u32 word;
+#ifdef __MWERKS__
+#define MB_CURSOR current
+#define MB_END word
+#else
+    /* current is a 32-bit bit window; the table cursor needs its own pointer-wide variables */
+    uptr mb_cursor;
+    uptr mb_end;
+#define MB_CURSOR mb_cursor
+#define MB_END mb_end
+#endif
 
     context->header_level = 1;
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
@@ -920,18 +930,18 @@ int fn_12_BBC0(MPVHandle *context, SJ *stream) {
     width = context->mb_width;
     next = context->conditions[6] != 3;
     if (width * context->mb_height < 0x654) {
-        current = (uptr)context->mb_position[0];
-        word = current + 0xca8;
+        MB_CURSOR = (uptr)context->mb_position[0];
+        MB_END = MB_CURSOR + 0xca8;
         j = 0;
         i = 0;
-        while (current < word) {
+        while (MB_CURSOR < MB_END) {
             if (i >= width) {
                 i = 0;
                 j++;
             }
-            ((u8 *)current)[0] = j;
-            ((u8 *)current)[1] = i;
-            current += 2;
+            ((u8 *)MB_CURSOR)[0] = j;
+            ((u8 *)MB_CURSOR)[1] = i;
+            MB_CURSOR += 2;
             i++;
         }
         context->func_290 = lbl_12_rodata_7A4[next];
@@ -948,6 +958,8 @@ int fn_12_BBC0(MPVHandle *context, SJ *stream) {
     stream->interface->unget_chunk(stream, 1, &remainder);
     return 0;
 }
+#undef MB_CURSOR
+#undef MB_END
 #undef GET_BITS
 #undef GET_BIT
 #undef SKIP_BITS

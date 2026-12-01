@@ -505,29 +505,19 @@ void fn_8005466C(uptr arg0, uptr arg1) {
     }
 }
 
-typedef u32 (*fn_800546A0_Fn0)(u32, u32, u32);
-typedef u32 (*fn_800546A0_Fn1)(u32);
-
-struct fn_800546A0_Object {
-    uptr vtable;
-    u32 value;
-};
-
 extern char lbl_80091C48[28];
 extern char lbl_80091C64[26];
 
-s32 fn_800546A0(struct fn_800546A0_Object *arg0) {
-    s32 result = 3;
+CvFsStatus fn_800546A0(CvFsObject *handle) {
+    CvFsStatus result = 3;
 
-    if (arg0 == 0) {
-        if (cvfs_errfn != 0) {
-            ((fn_800546A0_Fn0)cvfs_errfn)(((uptr)cvfs_errobj), (uptr)&lbl_80091C48, 0);
-        }
+    if (handle == NULL) {
+        cvFsError(lbl_80091C48);
         return 3;
-    } else if (*(u32 *)((u8 *)arg0->vtable + 44) != 0) {
-        result = ((fn_800546A0_Fn1)*(uptr *)((u8 *)arg0->vtable + 44))(arg0->value);
-    } else if (cvfs_errfn != 0) {
-        ((fn_800546A0_Fn0)cvfs_errfn)(((uptr)cvfs_errobj), (uptr)&lbl_80091C64, 0);
+    } else if (handle->interface->GetStat != NULL) {
+        result = handle->interface->GetStat(handle->object);
+    } else {
+        cvFsError(lbl_80091C64);
     }
 
     return result;
@@ -546,22 +536,13 @@ void cvFsExecServer(void) {
     }
 }
 
-typedef u32 (*fn_800547C8_Fn0)(u32, u32, u32);
-typedef u32 (*fn_800547C8_Fn1)(u32);
-
-void fn_800547C8(uptr arg0) {
-    if (arg0 == 0) {
-        if (((uptr)cvfs_errfn) != 0) {
-            ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C80, 0);
-        }
+void fn_800547C8(CvFsObject *handle) {
+    if (handle == NULL) {
+        cvFsError(lbl_80091C80);
+    } else if (handle->interface->StopTr != NULL) {
+        handle->interface->StopTr(handle->object);
     } else {
-        if (*(u32 *)((u8 *)*(uptr *)(arg0) + 40) != 0) {
-            ((fn_800547C8_Fn1)*(uptr *)((u8 *)*(uptr *)(arg0) + 40))(*(u32 *)(arg0 + 4));
-        } else {
-            if (((uptr)cvfs_errfn) != 0) {
-                ((fn_800547C8_Fn0)((uptr)cvfs_errfn))(((uptr)cvfs_errobj), (uptr)&lbl_80091C9C, 0);
-            }
-        }
+        cvFsError(lbl_80091C9C);
     }
 }
 
@@ -611,27 +592,14 @@ int fn_800549F0(CvFsObject *handle) {
     return result;
 }
 
-typedef u32 (*fn_80054AB0_Fn0)(u32, u32, u32);
-typedef u32 (*fn_80054AB0_Fn1)(u32);
-typedef u32 (*fn_80054AB0_Fn2)(u32, u32, u32);
-void fn_80054AB0(void *arg0) {
-    s32 (*temp_r12)(s32);
-
-    if (arg0 == NULL) {
-        if (((uptr)cvfs_errfn) != 0) {
-            ((s32 (*)(u32, u32 *, s32))(((uptr)cvfs_errfn)))(((uptr)cvfs_errobj), lbl_80091D88, 0);
-        }
+void fn_80054AB0(CvFsObject *handle) {
+    if (handle == NULL) {
+        cvFsError((const char *)lbl_80091D88);
+    } else if (handle->interface->Close != NULL) {
+        handle->interface->Close(handle->object);
+        releaseHandle(handle);
     } else {
-        temp_r12 = (s32 (*)(s32))(*(s32 (**)(s32))((u8 *)((*(void **)((u8 *)(arg0)))) + 20));
-        if (temp_r12 != NULL) {
-            temp_r12(*(s32 *)((u8 *)(arg0) + 4));
-            (*(s32 *)((u8 *)(arg0) + 4)) = 0;
-            (*(void **)((u8 *)(arg0))) = NULL;
-            return;
-        }
-        if (((uptr)cvfs_errfn) != 0) {
-            ((s32 (*)(u32, u32 *, s32))(((uptr)cvfs_errfn)))(((uptr)cvfs_errobj), lbl_80091DA4, 0);
-        }
+        cvFsError((const char *)lbl_80091DA4);
     }
 }
 
@@ -686,14 +654,18 @@ CvFsObject* fn_80054B6C(const char* filename, void* parameter, int mode)
     return handle;
 }
 
+/* WARNING: compiler-diff device, not original code. The MWCC body reads the error callback, the
+ * default device and the device table through one view of the statics from lbl_80187430 on, which
+ * only holds with retail's 4-byte pointers and contiguous statics; the portable body names them. */
+#ifdef __MWERKS__
 struct fn_800551D0_entry {
     u32 unk_0;
     char text[12];
 };
 
 struct fn_800551D0_state {
-    void (*callback)(u32, u32, u32);
-    u32 callback_arg;
+    void (*callback)(uptr, uptr, u32);
+    uptr callback_arg;
     u8 unk_8[0x130];
     char buffer[0xc];
     struct fn_800551D0_entry entries[0x20];
@@ -743,6 +715,39 @@ void fn_800551D0(char *arg0) {
         state->callback(state->callback_arg, (uptr)&lbl_80091E98, 0);
     }
 }
+#else
+static inline s32 fn_800551D0_find(char *name, CvFsDevice *device, u32 len) {
+    s32 i;
+
+    for (i = 0; i < 0x20; i++) {
+        if (strncmp(name, device->name, len) == 0) {
+            return 1;
+        }
+        device++;
+    }
+    return 0;
+}
+
+void fn_800551D0(char *name) {
+    u32 len;
+
+    if (name == NULL) {
+        cvFsError(lbl_80091E70);
+        return;
+    }
+    len = strlen(name);
+    if (len == 0) {
+        cvfs_defdev[0] = 0;
+        return;
+    }
+    toUpperStr(name);
+    if (fn_800551D0_find(name, cvfs_tbl, len) == 1) {
+        memcpy(cvfs_defdev, name, len + 1);
+        return;
+    }
+    cvFsError(lbl_80091E98);
+}
+#endif
 
 void fn_80055304(char* name, CvFsInterfaceFactory factory, void* init_parameter)
 {

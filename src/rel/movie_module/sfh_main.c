@@ -1,9 +1,11 @@
 #include "types.h"
 #include "fzgx_interior.h"
 
+/* SFHObjectInfo (fn_12_331A8): capacity, active count, the SFHHandle table */
 struct fn_12_330E0_lbl_12_bss_1B75C {
-    u8 pad_0[0x4];
+    s32 unk_0;
     u32 unk_4;
+    uptr unk_8;
 };
 extern const char lbl_12_rodata_10A8[49];
 extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
@@ -19,7 +21,7 @@ extern s32 lbl_12_bss_1B758;
 /* --- rel/movie_module/fn_12_32EAC.c --- */
 struct fn_12_32EAC_Arg0 {
     u32 unk_0;
-    u32 unk_4;
+    uptr unk_4;
     u32 unk_8;
     u32 unk_C;
 };
@@ -103,7 +105,7 @@ s32 fn_12_32EAC(struct fn_12_32EAC_Arg0 *arg0, struct fn_12_32EAC_Arg1 *arg1) {
 
 struct fn_12_330E0_Arg0 {
     u32 unk_0;
-    u32 unk_4;
+    uptr unk_4;
     u32 unk_8;
     u32 unk_C;
 };
@@ -125,7 +127,7 @@ u32 fn_12_330E0(struct fn_12_330E0_Arg0 *arg0) {
 
 typedef struct MovieEntry {
     s32 used;
-    u32 arg0;
+    uptr arg0;
     u32 arg1;
     u32 unk_0c;
 } MovieEntry;
@@ -137,10 +139,10 @@ MovieEntry *fn_12_3310C(const void *arg0, u32 arg1) {
     s32 index;
     s32 i;
 
-    count = (s32)lbl_12_bss_1B75C[0];
+    count = (*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_0;
     last = 0;
-    index = (s32)lbl_12_bss_1B75C[1];
-    entry = (MovieEntry *)lbl_12_bss_1B75C[2];
+    index = (s32)(*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_4;
+    entry = (MovieEntry *)(*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_8;
     if (index >= count) {
         return 0;
     }
@@ -154,9 +156,9 @@ MovieEntry *fn_12_3310C(const void *arg0, u32 arg1) {
     }
 
     last->used = 1;
-    last->arg0 = (u32)(uptr)arg0;
+    last->arg0 = (uptr)arg0;
     last->arg1 = arg1;
-    lbl_12_bss_1B75C[1]++;
+    (*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_4++;
     return last;
 }
 /* fzgx:end fn_12_3310C */
@@ -168,9 +170,9 @@ void fn_12_33178(u32 arg0) {
     if (--lbl_12_bss_1B758 > 0) {
         return;
     }
-    lbl_12_bss_1B75C[0] = 0;
-    lbl_12_bss_1B75C[1] = 0;
-    lbl_12_bss_1B75C[2] = 0;
+    (*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_0 = 0;
+    (*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_4 = 0;
+    (*((struct fn_12_330E0_lbl_12_bss_1B75C *)&lbl_12_bss_1B75C)).unk_8 = 0;
 }
 /* fzgx:end fn_12_33178 */
 
@@ -199,8 +201,16 @@ u32 fn_12_331A8__lbl_12_bss_1B758;
 FZGX_OWNER(lbl_12_bss_1B758);
 #define fn_12_331A8__lbl_12_bss_1B758 (*(u32 *)(lbl_12_bss_1B758__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 SFHObjectInfo fn_12_331A8__lbl_12_bss_1B75C;
 uptr fn_12_331A8__lbl_12_bss_1B75C__fzgx_offset_C;
+#else
+/* the owner lbl_12_bss_1B75C (uptr[5]): the object info, then the version string pointer */
+FZGX_OWNER(lbl_12_bss_1B75C);
+#define fn_12_331A8__lbl_12_bss_1B75C (*(SFHObjectInfo *)lbl_12_bss_1B75C__fzgx_owner)
+#define fn_12_331A8__lbl_12_bss_1B75C__fzgx_offset_C \
+    (*(uptr *)(lbl_12_bss_1B75C__fzgx_owner + sizeof(SFHObjectInfo)))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

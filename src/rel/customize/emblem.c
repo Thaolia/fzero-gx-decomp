@@ -612,7 +612,7 @@ void fn_3_14080(void) {
         fn_80008BEC((void *)lbl_3_bss_A1770[i], 0, 0x2000);
         entry = lbl_3_bss_A17D4;
         entry += i;
-        fn_80008BEC(entry, 0, 0x18);
+        fn_80008BEC(entry, 0, sizeof(EmblemEntry));
         entry->unk_14 = lbl_3_bss_A1770[i];
         entry->unk_6 = 0x1f;
         entry->unk_7 = 0x1f;

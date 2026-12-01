@@ -93,7 +93,7 @@ typedef struct fn_1_9AF80_Anim {
 } fn_1_9AF80_Anim;
 
 typedef struct fn_1_9AF80_Dest {
-    u8 pad_0[0x10];
+    void *unk_0[4];
     fn_1_9AF80_Vec pos;
     s16 rot[3];
     fn_1_9AF80_Vec scale;
@@ -133,8 +133,22 @@ typedef struct fn_1_9AF80_Obj {
     fn_1_9AF80_Anim *anim;          /* 0x30 */
     fn_1_9AF80_Dest *dest;          /* 0x34 */
     fn_1_9AF80_List *list;          /* 0x38 */
-    u32 unk_3C;
+    void *unk_3C;
 } fn_1_9AF80_Obj;
+
+/* fn_1_9BBE4 walks these records by byte offset; the offsets follow the record's own layout */
+enum fn_1_9AF80_ObjLayout {
+    BO_MASK = (sptr)&((fn_1_9AF80_Obj *)0)->unk_4,
+    BO_MODEL = (sptr)&((fn_1_9AF80_Obj *)0)->model,
+    BO_POS = (sptr)&((fn_1_9AF80_Obj *)0)->pos,
+    BO_ROT = (sptr)&((fn_1_9AF80_Obj *)0)->rot,
+    BO_SCALE = (sptr)&((fn_1_9AF80_Obj *)0)->scale,
+    BO_ALPHA = (sptr)&((fn_1_9AF80_Obj *)0)->alpha,
+    BO_DEST = (sptr)&((fn_1_9AF80_Obj *)0)->dest,
+    BO_LIST = (sptr)&((fn_1_9AF80_Obj *)0)->list,
+    BO_MTX = (sptr)&((fn_1_9AF80_Obj *)0)->unk_3C,
+    BO_SIZE = sizeof(fn_1_9AF80_Obj)
+};
 
 typedef struct Node {
     struct Node *prev;
@@ -4950,7 +4964,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     u32 previous;
     s32 v33;
     uptr v31;
-    u32 v32;
+    uptr v32;
     s32 v18;
 #define v19 arg1
     void *v10;
@@ -5005,7 +5019,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             RES_OBJ->b = fzgx_pool_init_fzgx_obj_burner_saved_b.v;
         }
     }
-    v10 = (u8 *)arg0 + (arg1 << 6);
+    v10 = (u8 *)arg0 + arg1 * BO_SIZE;
     state = &fzgx_pool_init_fzgx_obj_burner_state.v;
     light_table = state->lights;
     color = state->color;
@@ -5014,11 +5028,11 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     v15 = arg1;
     v16 = v12;
     while ((s32)v15 <= (s32)arg2) {
-        if ((*(u32 *)v13 & 0x40000) != 0 || *(u32 *)((u8 *)v13 + 0x38) != 0)
+        if ((*(u32 *)v13 & 0x40000) != 0 || *(uptr *)((u8 *)v13 + BO_LIST) != 0)
             fn_1_9AF80((fn_1_9AF80_Obj *)v13, 1, 0);
         v17 = *(u32 *)v13;
         if ((v17 & 0x800000) == 0) goto next; /* Keep the verified branch to next. */
-        if ((*(u32 *)((u8 *)v13 + 4) & STATE.unk_50) == 0) goto next; /* Keep the verified branch to next. */
+        if ((*(u32 *)((u8 *)v13 + BO_MASK) & STATE.unk_50) == 0) goto next; /* Keep the verified branch to next. */
         if ((v17 & 0xE0) != 0 && (v17 & STATE.unk_48) == 0) goto next; /* Keep the verified branch to next. */
         if ((v17 & 0x80000000) != 0) goto next; /* Keep the verified branch to next. */
         if (arg3 != 0) {
@@ -5031,26 +5045,26 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             } else {
                 lbl_8006DCA4();
             }
-            v21 = *(u32 *)((u8 *)v13 + 0x3C);
+            v21 = *(uptr *)((u8 *)v13 + BO_MTX);
             if (v21 != 0) {
                 lbl_8006DFC4((void *)v21);
             } else {
-                lbl_8006E0A4((u8 *)v13 + 0xC);
-                mathutil_mtxA_rotate_z(*(s16 *)((u8 *)v13 + 0x1C));
-                mathutil_mtxA_rotate_y(*(s16 *)((u8 *)v13 + 0x1A));
-                mathutil_mtxA_rotate_x(*(s16 *)((u8 *)v13 + 0x18));
-                lbl_8006E13C((u8 *)v13 + 0x20);
+                lbl_8006E0A4((u8 *)v13 + BO_POS);
+                mathutil_mtxA_rotate_z(*(s16 *)((u8 *)v13 + BO_ROT + 4));
+                mathutil_mtxA_rotate_y(*(s16 *)((u8 *)v13 + BO_ROT + 2));
+                mathutil_mtxA_rotate_x(*(s16 *)((u8 *)v13 + BO_ROT));
+                lbl_8006E13C((u8 *)v13 + BO_SCALE);
             }
             /* the field reads stay expression temporaries (CSE'd by the
                compiler) so the conditional result is copied into v20 */
-#define SCALE_X (*(f32 *)((u8 *)v13 + 0x20))
-#define SCALE_Y (*(f32 *)((u8 *)v13 + 0x24))
-#define SCALE_Z (*(f32 *)((u8 *)v13 + 0x28))
+#define SCALE_X (*(f32 *)((u8 *)v13 + BO_SCALE))
+#define SCALE_Y (*(f32 *)((u8 *)v13 + BO_SCALE + 4))
+#define SCALE_Z (*(f32 *)((u8 *)v13 + BO_SCALE + 8))
             v20 = BURNER_MAX(BURNER_MAX(SCALE_X, SCALE_Y), SCALE_Z);
             v26 = *(u32 *)v13;
             if ((v26 & 0x300) != 0) fn_1_9CCE8((v26 >> 8) & 3);
         }
-        v27 = *(u32 *)((u8 *)v13 + 8);
+        v27 = *(uptr *)((u8 *)v13 + BO_MODEL);
         if ((*(u32 *)v27 & 0x100) != 0) {
             v29 = STATE.unk_88;
             if (v29 == 1) v30 = fzgx_pool_init_fzgx_obj_burner_fx_27C0.v;
@@ -5076,22 +5090,22 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         }
         v31 = v28;
         if ((*(u32 *)v13 & 0x40000000) != 0)
-            v31 = *(u32 *)(*(uptr *)(lbl_1_bss_38460[2] + 8) + 0x100);
+            v31 = *(uptr *)(*(uptr *)(lbl_1_bss_38460[2] + 8) + 0x100);
         if (v31 == 0) goto next; /* Keep the verified branch to next. */
-        loc_2C = (f32)(loc_2C * ((*(f64 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_40.v))) - *(f32 *)((u8 *)v13 + 0x2C)));
+        loc_2C = (f32)(loc_2C * ((*(f64 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_40.v))) - *(f32 *)((u8 *)v13 + BO_ALPHA)));
         if ((*(u32 *)v13 & 0x400) != 0)
             fn_1_9CD6C((void *)(v31 + 8), *(f32 *)(v31 + 0x14) * v20);
-        v32 = *(u32 *)((u8 *)v13 + 0x34);
+        v32 = *(uptr *)((u8 *)v13 + BO_DEST);
         v33 = *(u32 *)(v31 + 4) & 0xC;
         if (v33 != 0) {
-            v35 = *(u32 *)((u8 *)v13 + 0x38);
+            v35 = *(uptr *)((u8 *)v13 + BO_LIST);
             if (*(u32 *)(v35 + 4) == 0) goto next; /* Keep the verified branch to next. */
             lbl_8006DAEC();
-            v36 = *(u32 *)((u8 *)v13 + 0x38);
+            v36 = *(uptr *)((u8 *)v13 + BO_LIST);
             if (*(s32 *)v36 == 1) {
                 if (v14 < 4) {
                     lbl_8006DAEC();
-                    lbl_8006DFC4((void *)(*(uptr *)(*(uptr *)(*(uptr *)((u8 *)v13 + 0x38) + 4) + 8) + 0x2D64));
+                    lbl_8006DFC4((void *)(*(uptr *)(*(uptr *)(*(uptr *)((u8 *)v13 + BO_LIST) + 4) + 8) + 0x2D64));
                     psvec_set(&loc_48, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
                     lbl_8006DCA4();
                     v37 = &loc_48;
@@ -5107,7 +5121,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             } else if (*(s32 *)v36 == 3) {
                 if (v14 < 4) {
                     lbl_8006DAEC();
-                    lbl_8006DFC4((void *)(*(uptr *)(*(uptr *)(*(uptr *)((u8 *)v13 + 0x38) + 4) + 8) + 0x844));
+                    lbl_8006DFC4((void *)(*(uptr *)(*(uptr *)(*(uptr *)((u8 *)v13 + BO_LIST) + 4) + 8) + 0x844));
                     psvec_set(&loc_48, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
                     lbl_8006DCA4();
                     fn_8006E250(&loc_48, &loc_48);
@@ -5120,7 +5134,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
                     lbl_8006DB30();
                 }
             }
-            v35 = *(u32 *)((u8 *)v13 + 0x38);
+            v35 = *(uptr *)((u8 *)v13 + BO_LIST);
             /* the scratch pointer walks from the model table to the entry; the
                in-place advance keeps the member offset out of the index product */
             v37 = (void *)*(uptr *)(*(uptr *)(v35 + 4) + 8);
@@ -5153,8 +5167,8 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         }
         if (v32 != 0 && (*(u32 *)v13 & 0x1E000) != 0) {
             f32 factor = (*(f32 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_5C.v)));
-            for (v19 = v32, v18 = 0; v18 < 4; v18++, v19 += 4) {
-                uptr p = *(u32 *)v19;
+            for (v19 = v32, v18 = 0; v18 < 4; v18++, v19 += sizeof(uptr)) {
+                uptr p = *(uptr *)v19;
                 if (p != 0) {
                     f32 t = factor * STATE.unk_1C;
                     fn_1_5616C(v18, *(f32 *)p * t, *(f32 *)(p + 4) * t);
@@ -5187,7 +5201,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             if (STATE.unk_64 != 0)
                 *(f32 *)((u8 *)lbl_801A66CC + 0x38) = (*(f32 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_60.v)));
             if (v33 != 0) {
-                v35 = *(u32 *)((u8 *)v13 + 0x38);
+                v35 = *(uptr *)((u8 *)v13 + BO_LIST);
                 fn_1_9D3E8((void *)v31, *(void **)(v35 + 4), (void *)fzgx_pool_init_fzgx_obj_burner_types.v[*(u32 *)v35].unk_8);
             } else fn_1_55210((void *)v31);
             fn_1_566EC(1, 255);
@@ -5201,13 +5215,13 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
                 fn_1_55678((void *)v31);
                 previous = v31;
             } else if (v33 != 0) {
-                v35 = *(u32 *)((u8 *)v13 + 0x38);
+                v35 = *(uptr *)((u8 *)v13 + BO_LIST);
                 fn_1_9D3E8((void *)v31, *(void **)(v35 + 4), (void *)fzgx_pool_init_fzgx_obj_burner_types.v[*(u32 *)v35].unk_8);
                 previous = 0;
             } else if ((*(u32 *)v13 & 0x200000) != 0) {
                 fn_1_556B8((void *)v31);
                 previous = 0;
-            } else if ((**(u32 **)((u8 *)v13 + 8) & 0x20) != 0) {
+            } else if ((**(u32 **)((u8 *)v13 + BO_MODEL) & 0x20) != 0) {
                 fn_80077E7C((void *)v31);
                 previous = 0;
             } else {
@@ -5224,7 +5238,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
 next:
         v16 += 0x1000;
         v15++;
-        v13 = (u8 *)v13 + 0x40;
+        v13 = (u8 *)v13 + BO_SIZE;
     }
     if (texture_active != 0) fn_1_56018(0);
     if (STATE.unk_64 != 0)

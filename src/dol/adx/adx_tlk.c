@@ -55,13 +55,10 @@ __declspec(section ".data") u32 lbl_8017E56C__fzgx_offset_8[6];
 FZGX_OWNER(lbl_8017E56C);
 #define lbl_8017E56C__fzgx_offset_8 ((u32 *)(lbl_8017E56C__fzgx_owner + 0x8))
 #endif
-__declspec(section ".data") u32 lbl_8017E58C;
-#ifdef __MWERKS__
+/* A callback address, pointer-wide off PowerPC; the float that follows it on the console is its
+ * own object everywhere so the wider slot cannot overlap it. */
+__declspec(section ".data") uptr lbl_8017E58C;
 __declspec(section ".data") f32 lbl_8017E58C__fzgx_offset_4;
-#else
-FZGX_OWNER(lbl_8017E58C);
-#define lbl_8017E58C__fzgx_offset_4 (*(f32 *)(lbl_8017E58C__fzgx_owner + 0x4))
-#endif
 __declspec(section ".data") s32 lbl_8017E594;
 #ifdef __MWERKS__
 __declspec(section ".data") u32 lbl_8017E594__fzgx_offset_4[4];

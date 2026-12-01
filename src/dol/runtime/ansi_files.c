@@ -92,9 +92,9 @@ AnsiFile *fn_8007B2A8(void) {
             file = file->next_file;
         }
     }
-    created = fn_8007A1C0(0x50);
+    created = fn_8007A1C0(sizeof(AnsiFile));
     if (created != 0) {
-        memset(created, 0, 0x50);
+        memset(created, 0, sizeof(AnsiFile));
         created->is_dynamically_allocated = 1;
         last->next_file = created;
         return created;

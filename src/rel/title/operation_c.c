@@ -3,7 +3,7 @@
 #include "rel/title/operation.h"
 #include "font.h"
 extern u16 lbl_1_bss_9F8[];
-extern u8 lbl_1_rodata_26F8[0x58];
+extern u8 lbl_1_rodata_26F8[sizeof(FontDrawPacket)];
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;
 extern const u8 lbl_8_rodata_408[0x8];
@@ -76,7 +76,7 @@ u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
 u8 unk_3A; /* 2 loads, 2 stores */
 u8 unk_3B; /* 5 loads, 2 stores */
-u32 unk_3C; /* 4 loads, 2 stores */
+uptr unk_3C; /* 4 loads, 2 stores */
 } fn_8_D630_Obj_4_bss_5680_Target;
 
 
@@ -357,7 +357,7 @@ u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
 u8 unk_3A; /* 2 loads, 2 stores */
 u8 unk_3B; /* 5 loads, 2 stores */
-u32 unk_3C; /* 4 loads, 2 stores */
+uptr unk_3C; /* 4 loads, 2 stores */
 } fn_8_DD64_Obj_4_bss_5680_Target;
 
 
@@ -478,7 +478,7 @@ f32 v24;
 f64 v25;
 f32 v26;
 f32 v27;
-struct { u32 a[22]; } loc_18;
+struct { u32 a[sizeof(FontDrawPacket) / 4]; } loc_18;
 Sig_fn_800081C8_Color loc_14;
 Sig_fn_800081C8_Color loc_10;
 Sig_fn_800081C8_Color loc_C;
@@ -575,11 +575,11 @@ v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 v2 = (sptr)(*(u8 *)((u8 *)arg0));
 v1 = (uptr)(*(fn_8_DD64_Obj_4_bss_5680_Target * *)&lbl_8_bss_550);
 if ((uptr)v2 == *(u8 *)((u8 *)v1 + 13)) {
-u32 b14;
+uptr b14;
 v2 = (sptr)((v0 + 6));
 v1 = (uptr)&lbl_801A63D0;
 v3 = 14;
-v1 = *(u32 *)((u8 *)v1);
+v1 = *(uptr *)((u8 *)v1);
 v10 = (v1 + 44);
 b14 = (v1 + 88);
 v1 = v10;
@@ -1312,7 +1312,7 @@ u32 unk_18; /* 3 loads, 1 stores */
 extern Obj_4_data_2F00 lbl_4_data_2F00;
 /* lbl_4_bss_5685: .bss size 0x1, referenced by 2 functions, shape {'object': 6} */
 extern u8 lbl_4_bss_5685;
-struct fn_4_C768_Copy88 { u32 a[22]; };
+struct fn_4_C768_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct fn_4_C768_Ro410 {
 u8 pad_0[0x6B8];
 f64 unk_6B8;
@@ -1846,8 +1846,8 @@ void fn_8_F9E4(uptr arg0, uptr arg1, u8 arg2) {
     Node *n;
     u32 i;
 
-    fn_8_F9E4__fzgx_obj_lbl_8_bss_550 = (Obj *)fn_1_45D0(lbl_801A6410, 0x40, (const char *)fn_8_F9E4__fzgx_obj_lbl_8_data_A288, 0x4ef);
-    fn_800793D4((u8 *)fn_8_F9E4__fzgx_obj_lbl_8_bss_550, 0, 0x40);
+    fn_8_F9E4__fzgx_obj_lbl_8_bss_550 = (Obj *)fn_1_45D0(lbl_801A6410, sizeof(Obj), (const char *)fn_8_F9E4__fzgx_obj_lbl_8_data_A288, 0x4ef);
+    fn_800793D4((u8 *)fn_8_F9E4__fzgx_obj_lbl_8_bss_550, 0, sizeof(Obj));
     fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_4 = (u32)arg0;
     fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_8 = (u32)arg1;
     fn_1_435C(arg0);

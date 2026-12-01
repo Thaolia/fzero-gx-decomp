@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "font.h"
 
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
@@ -582,8 +583,8 @@ LightObj lbl_15_bss_3F8;
 u8 lbl_15_bss_438[0x48];
 
 void _prolog(void) {
-    lbl_15_bss_C = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0x158);
-    lbl_15_bss_10 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0x159);
+    lbl_15_bss_C = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "winning.c", 0x158);
+    lbl_15_bss_10 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "winning.c", 0x159);
     fn_1_3CF0((void *)lbl_15_bss_C, 0x80);
     fn_1_3CF0((void *)lbl_15_bss_10, 0x80);
     fn_1_479F0(0xE);
@@ -2199,8 +2200,8 @@ void fn_15_3B24(void) {
     win = lbl_15_bss_2C;
     racers = win->racers;
     lbl_15_bss_21 = 1;
-    lbl_15_bss_24 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0xA4E);
-    lbl_15_bss_28 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "winning.c", 0xA4F);
+    lbl_15_bss_24 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "winning.c", 0xA4E);
+    lbl_15_bss_28 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "winning.c", 0xA4F);
     fn_1_3CF0((void *)lbl_15_bss_24, 128);
     fn_1_3CF0((void *)lbl_15_bss_28, 128);
     fn_1_981C4();

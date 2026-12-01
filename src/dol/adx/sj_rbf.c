@@ -358,7 +358,8 @@ void fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
     u32 v2;
-    u32 t0, t1;
+    u32 t0;
+    uptr t1;
     t0 = fn_80057728();
     v0 = t0;
     v1 = arg1;

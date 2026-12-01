@@ -929,7 +929,7 @@ typedef struct fn_10_E600_PanelPacket {
     u32 mode;
     u32 unknown_34;
     u8 color[4];
-    u8 pad_3c[0x1c];
+    u8 pad_3c[sizeof(FontDrawPacket) - 0x3C];
 } fn_10_E600_PanelPacket;
 /* fn_10_F050 */
 struct fn_10_F050_Copy88 { u32 a[22]; };
@@ -956,7 +956,7 @@ struct fn_10_F050_lbl_801A66A0 {
     u32 unk_0;
 };
 /* fn_10_F050 */
-struct fn_10_F050_FzgxCopy_88 { u32 words[22]; };
+struct fn_10_F050_FzgxCopy_88 { u32 words[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_F57C */
 typedef struct fn_10_F57C_SelState {
     s16 unk_0;
@@ -996,7 +996,7 @@ struct Pool {
     f32 f_264;
 };
 /* fn_10_F57C */
-struct Copy88 { u8 b[88]; };
+struct Copy88 { u8 b[sizeof(FontDrawPacket)]; };
 /* fn_10_FBEC */
 typedef struct fn_10_FBEC_SelPool {
     u8 pad_0[0x44];
@@ -1137,7 +1137,7 @@ struct fn_10_10168_SelEntry { s16 unk_0; u8 pad_2[2]; u32 unk_4; };
 /* fn_10_10168 */
 struct fn_10_10168_SelRow { struct fn_10_10168_SelEntry entry[19]; };
 /* fn_10_107D4 */
-struct fn_10_107D4_Copy88 { u32 a[22]; };
+struct fn_10_107D4_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_107D4 */
 struct fn_10_107D4_lbl_10_rodata_158 {
  u8 pad_0[0x2B0]; u32 unk_2B0; u32 unk_2B4;
@@ -1150,7 +1150,7 @@ typedef struct {
     f32 unk_0C;
     u8 pad_10[0x20];
     u32 unk_30;
-    u8 pad_34[0x24];
+    u8 pad_34[sizeof(FontDrawPacket) - 0x34];
 } SelFontPacket;
 /* fn_10_10E34 */
 typedef struct {
@@ -1180,7 +1180,7 @@ typedef struct {
     u32 unk_4;
 } fn_10_117D0_Sig_fn_1_B7F58_Result;
 /* fn_10_117D0 */
-struct fn_10_117D0_Copy88 { u32 a[22]; };
+struct fn_10_117D0_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_117D0 */
 typedef union {
     struct fn_10_117D0_Copy88 copy;
@@ -1993,7 +1993,7 @@ typedef struct {
     u32 f4C;
 } Obj;
 /* fn_10_1E9CC */
-struct fn_10_1E9CC_Copy88 { u32 a[22]; };
+struct fn_10_1E9CC_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_1E9CC */
 typedef struct { u8 r, g, b, a; } fn_10_1E9CC_Color;
 /* fn_10_1EF04 */
@@ -2037,7 +2037,7 @@ typedef struct {
     void *b;
 } fzgx_pool_row3;
 /* fn_10_1F688 */
-struct fn_10_1F688_Copy88 { u32 a[14]; u8 color[4]; u32 tail[7]; };
+struct fn_10_1F688_Copy88 { u32 a[14]; u8 color[4]; u32 tail[(sizeof(FontDrawPacket) - 0x3C) / 4]; };
 /* fn_10_1F688 */
 struct fn_10_1F688_lbl_10_rodata_158 {
     u8 pad_0[0x48];
@@ -2074,7 +2074,7 @@ struct fn_10_1F688_lbl_10_rodata_158 {
     f32 unk_1210;
 };
 /* fn_10_200D8 */
-struct fn_10_200D8_Copy88 { union { u32 a[22]; f32 f[22]; }; };
+struct fn_10_200D8_Copy88 { union { u32 a[sizeof(FontDrawPacket) / 4]; f32 f[sizeof(FontDrawPacket) / 4]; }; };
 /* fn_10_200D8 */
 struct fn_10_200D8_Offsets { s32 a[6]; };
 /* fn_10_210F0 */
@@ -6445,19 +6445,19 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
 
 /* fzgx:begin fn_10_139E4 */
 void fn_10_139E4(void) {
-fn_10_139E4_fn_10_139E4_FontDrawPacket packet;
+FontDrawPacket packet;
 fn_10_139E4_s32 i;
 fn_10_139E4_u16 id = 0x9D0B;
 for (i = 0; i < 4; i++) {
 fn_1_51564( (u16)(0), (u16)(0), (u16)(24), (u16)(20), (u16)(2), (u16)(2));
-packet = (*(fn_10_139E4_fn_10_139E4_FontDrawPacket *)&lbl_1_rodata_26F8);
-*(fn_10_139E4_u32 *)((fn_10_139E4_u8 *)&packet + 0) = id;
-*(fn_10_139E4_f32 *)((fn_10_139E4_u8 *)&packet + 4) = (fn_10_139E4_f32)(29 + i * 150);
-*(fn_10_139E4_f32 *)((fn_10_139E4_u8 *)&packet + 8) = 348.0f;
-*(fn_10_139E4_f32 *)((fn_10_139E4_u8 *)&packet + 12) = 2.0f;
-*(fn_10_139E4_u32 *)((fn_10_139E4_u8 *)&packet + 0x30) = 10;
-fn_1_5158C( (FontDrawPacket *)(fn_10_139E4_fn_10_139E4_FontDrawPacket *)(&packet), *(fn_10_139E4_u32 *)((fn_10_139E4_u8 *)&packet + 0), (fn_10_139E4_s16)(i % 2), (fn_10_139E4_s16)(i / 2));
-fn_1_4F734( (FontDrawPacket*)(fn_10_139E4_fn_10_139E4_FontDrawPacket*)(&packet));
+packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
+packet.image = id;
+packet.x = (fn_10_139E4_f32)(29 + i * 150);
+packet.y = 348.0f;
+packet.z = 2.0f;
+packet.flags = 10;
+fn_1_5158C(&packet, packet.image, (fn_10_139E4_s16)(i % 2), (fn_10_139E4_s16)(i / 2));
+fn_1_4F734(&packet);
 }
 }
 /* fzgx:end fn_10_139E4 */
@@ -7856,7 +7856,7 @@ void fn_10_17814(sptr arg0) {
     case 5:
         fn_1_496FC(350+(fn_1_48690(0x9f29)>>1),F(0x390));
         fn_1_495C8((s32)(1));
-        arg0=(s32)fn_10_21C20(ids[state->unk_9C],(s16)lbl_801A66B4);
+        arg0=(sptr)fn_10_21C20(ids[state->unk_9C],(s16)lbl_801A66B4);
         fn_1_4CF3C((const char *)arg0,(f32)((s32)fn_1_48690(0x9f29)-26));
         break;
     case 0:
@@ -8851,7 +8851,7 @@ void fn_10_1AD5C(void) {
     s16 car;
     fn_10_1AD5C_State *state;
 
-    fn_80008BEC(&config, 0, 0x68);
+    fn_80008BEC(&config, 0, sizeof(config));
     state = (fn_10_1AD5C_State *)&lbl_1_bss_8B3A0;
     config.id = state->id;
     config.a = lbl_10_bss_51B7C;
@@ -10142,7 +10142,7 @@ void fn_10_1E67C(const char *text) {
 
 /* fzgx:begin fn_10_1E6F4 */
 s32 fn_10_1E6F4(s32 arg0, Obj *arg1) {
-    fn_80008BEC(arg1, 0, 0x50);
+    fn_80008BEC(arg1, 0, sizeof(*arg1));
     if (((u32)(arg0 - 0x64) <= 1) || ((u32)(arg0 - 1) <= 2) || ((u32)(arg0 - 5) <= 1) || (arg0 == 7)) {
         switch (arg0) {
         case 1:

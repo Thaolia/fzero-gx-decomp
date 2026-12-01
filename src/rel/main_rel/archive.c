@@ -1121,12 +1121,6 @@ typedef struct {
     u32 unk18;
 } Sig_fn_1_12C0EC_FnData;
 
-struct fn_1_12B120_lbl_1_bss_8B3A0 {
-    u8 pad_0[0x94];
-    u32 unk_94;
-    u8 pad_98[0x91];
-    u8 unk_129;
-};
 
 
 
@@ -1152,14 +1146,14 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
         var_r22 += 0x1C;
         var_r21 += 1;
             }
-    if (!((*((struct fn_1_12B120_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)).unk_94 & 0x80000000)) {
+    if (!(lbl_1_bss_8B3A0.unk_94 & 0x80000000)) {
         var_r31_2 = 4;
-        if ((*((struct fn_1_12B120_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)).unk_94 & 0x20000000) {
+        if (lbl_1_bss_8B3A0.unk_94 & 0x20000000) {
             var_r31_2 = 1;
-        } else if ((*((struct fn_1_12B120_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)).unk_94 & 0x40000) {
+        } else if (lbl_1_bss_8B3A0.unk_94 & 0x40000) {
             var_r31_2 = 2;
         }
-        if ((*((struct fn_1_12B120_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)).unk_94 & 0x40000000) {
+        if (lbl_1_bss_8B3A0.unk_94 & 0x40000000) {
             temp_r24 = ((*(f32 *)(&lbl_1_rodata_8170)) / var_r31_2);
             fn_1_12BF7C((*(void **)((u8 *)(arg0) + 32)), var_r31_2, (fn_1_A5D88() / var_r31_2), temp_r24);
             fn_1_12BF7C(((u8 *)((*(void **)((u8 *)(arg0) + 32))) + 0x64), 3, (fn_1_A5D88() >> 2U) & 0x3FFF, 0x78U);
@@ -1184,7 +1178,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
     fn_1_435C( (uptr)(void *)(arg2));
     (*arg5) = fn_1_3F8C( (char *)((uptr)(&(*((u32 *)&lbl_1_data_40A7C)))), (void *)((uptr)(&fn_1_132488)), (void *)(u8 *)(arg0), (uptr)(void *)((*(void **)((arg0) + 44))));
     fn_1_12F1E8(0x1E0);
-    (*((struct fn_1_12B120_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0)).unk_129 = 1;
+    lbl_1_bss_8B3A0.unk_129 = 1;
 }
 /* fzgx:end fn_1_12B120 */
 
@@ -3032,9 +3026,9 @@ int fn_1_12E468(struct fn_1_12E468_Arg0 *arg0, void *arg1) {
             }
         } else {
             name = fn_1_41488(cars->first->unk_150->unk_24, (const char *)&lbl_1_data_40BB0);
-            fn_1_933D8( (Fn12E0B8_Car *)((Sig_fn_1_933D8_Fn933D8Car *)cars->first), (void *)((Sig_fn_1_933D8_Fn933D8Slot *)&cars->first->unk_148), name);
+            fn_1_933D8( (Fn12E0B8_Car *)cars->first, (void *)&cars->first->unk_148, name);
             for (i=0; i<count_extra(cars->first->unk_88); i++) {
-                fn_1_933D8( (Fn12E0B8_Car *)((Sig_fn_1_933D8_Fn933D8Car *)&cars->extra[i]), (void *)((Sig_fn_1_933D8_Fn933D8Slot *)&cars->extra[i].unk_148), name);
+                fn_1_933D8( (Fn12E0B8_Car *)&cars->extra[i], (void *)&cars->extra[i].unk_148, name);
             }
         }
     } else arg0->unk_0 = 2;

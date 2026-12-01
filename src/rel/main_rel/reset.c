@@ -37,7 +37,7 @@ extern void *fn_80071100(void *data, void *base, void *user);
 void fn_1_D3214(void) {
     Obj_1_bss_7AD48 *state = &lbl_1_bss_7AD48;
     int result;
-    uptr callback;
+    int (*callback)(void);
 
     if (state->unk_0 != 0 || state->unk_1 != 0) {
         result = fn_1_B7E48();
@@ -47,7 +47,7 @@ void fn_1_D3214(void) {
             VISetBlack(1);
             callback = state->unk_4;
             if (callback != 0) {
-                result = ((int (*)(void))callback)();
+                result = callback();
                 if (result == 0) {
                     return;
                 }
@@ -124,7 +124,7 @@ void fn_1_D332C(u16 *data) {
 void fn_1_D3474(void) {
     Obj_1_bss_7AD48 *state = &lbl_1_bss_7AD48;
     int result;
-    uptr callback;
+    int (*callback)(void);
 
     state->unk_0 = 1;
     result = fn_1_B7E48();
@@ -134,7 +134,7 @@ void fn_1_D3474(void) {
         VISetBlack(1);
         callback = state->unk_4;
         if (callback != 0) {
-            result = ((int (*)(void))callback)();
+            result = callback();
             if (result == 0) {
                 return;
             }

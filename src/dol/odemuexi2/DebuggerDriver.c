@@ -154,7 +154,7 @@ u32 fn_8008F748(void) {
 }
 
 extern u32 __OSMaskInterrupts(u32);
-extern u32 __OSSetInterruptHandler(u32, u32);
+extern uptr __OSSetInterruptHandler(u32, uptr);
 extern u32 __OSUnmaskInterrupts(u32);
 void fn_8008F8B0(s32 arg0, void *arg1);
 void fn_8008F8F0(void);

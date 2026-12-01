@@ -3,6 +3,7 @@
 #include "dol/globals.h"
 #include "dol/avdisp_diagnostics.h"
 #include "dolphin/gx_wgpipe.h"
+#include "mmu_addr.h"
 
 /* The two retail labels remain distinct: the material warnings address
  * lbl_8015AD48 directly, while the display tail uses the start of the pool. */
@@ -19,7 +20,7 @@ AvDispDiagnostics lbl_8015AD48 __attribute__((aligned(8))) = {
 
 typedef u32 (*fn_800789D8_Fn0)(void *);
 struct fn_800789D8_Arg0 { u8 pad_0[4]; u32 unk_4; };
-struct fn_800789D8_Arg1 { uptr unk_0; };
+struct fn_800789D8_Arg1 { u32 unk_0; };
 
 typedef struct {
     u8 pad_00[0x1e];
@@ -38,7 +39,9 @@ struct fn_80078D60_gx_T {
     u32 unk_204;
 };
 
-struct fn_80078DA8_entry { uptr unk_0; u32 unk_4; };
+/* A model table entry, relocated in place from file offsets: both words are 32-bit addresses
+   (FZGX_MMU_HANDLE of the model and of its name). */
+struct fn_80078DA8_entry { u32 unk_0; u32 unk_4; };
 struct fn_80078DA8_in { u32 unk_0; u32 unk_4; };
 struct fn_80078DA8_out {
     u32 unk_0;
@@ -79,8 +82,8 @@ extern uptr lbl_801A6DB0;
 extern s32 lbl_801A6DB8;
 extern u8 lbl_801A6DB4;
 
-extern u32 fn_80075908(uptr, u32);
-extern u32 fn_80078344(u32, u32);
+extern u32 fn_80075908(uptr, uptr);
+extern u32 fn_80078344(uptr, u32);
 extern void fn_8003458C(void);
 extern void fn_8007245C(u32);
 extern void u_gxutil_upload_some_mtx(uptr, s32);
@@ -102,10 +105,10 @@ extern void *memset(void *, int, u32);
 
 void fn_80078BC4(u8 *arg0);
 void fn_80078D60(s32 arg0);
-u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3);
+u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *arg3);
 void fn_800794F0(u8 *dst, u8 *src, s32 len);
 
-void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, u32 arg2) {
+void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry, uptr arg2) {
     uptr v0;
     u32 v1;
     uptr v2;
@@ -116,13 +119,13 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
     s32 v4;
     uptr v7;
     struct fn_800789D8_Arg1 *arg1 = entry;
-    u32 v8;
+    uptr v8;
     u32 v13;
     u32 v12;
-    u32 loc_8[16];
+    struct { u32 unk_0; void *mesh; void *materials; u32 unk_C[13]; } loc_8;
     v8 = arg2;
     arg2 = lbl_801A6D98 ^ 2;
-    entry = (struct fn_800789D8_Arg1 *)entry->unk_0;
+    entry = (struct fn_800789D8_Arg1 *)(uptr)entry->unk_0;
     v0 = (uptr)entry;
     v1 = arg2;
     if (v0 & 2) v1 = 0;
@@ -132,8 +135,8 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
     v7 = (uptr)arg1;
     v7 += 96;
     if (lbl_801A6D90 != 0) {
-        loc_8[1] = (uptr)arg1;
-        loc_8[2] = v8;
+        loc_8.mesh = arg1;
+        loc_8.materials = (void *)v8;
         v3 = ((fn_800789D8_Fn0)lbl_801A6D90)(&loc_8);
     } else {
         if ((s32)lbl_801A6D94 == 0) fn_80075908((uptr)arg1, v8);
@@ -278,9 +281,9 @@ static inline void fn_80078DA8_load(struct fn_80078DA8_out *out, void *p2, u32 t
         if (e->unk_0 == 0) {
             continue;
         }
-        fn_80078F0C((Model *)e->unk_0, (Sig_fn_80071C04_Entry *)p2, (uptr)cur, e->unk_4);
+        fn_80078F0C((Model *)FZGX_MMU_ADDR(e->unk_0), (Sig_fn_80071C04_Entry *)p2, FZGX_MMU_HANDLE(cur), (const char *)FZGX_MMU_ADDR(e->unk_4));
         if (total != 0) {
-            cur += *(u16 *)(e->unk_0 + 0x18) * 32;
+            cur += *(u16 *)(FZGX_MMU_ADDR(e->unk_0) + 0x18) * 32;
         }
     }
 }
@@ -292,9 +295,9 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
     uptr base;
 
     out->unk_0 = in->unk_0;
-    out->unk_4 = (uptr)in + in->unk_4;
+    out->unk_4 = FZGX_MMU_HANDLE(in) + in->unk_4;
     out->unk_8 = (struct fn_80078DA8_entry *)((u8 *)in + 8);
-    out->unk_C = ((in->unk_0 * 8) + ((uptr)out->unk_8));
+    out->unk_C = ((in->unk_0 * 8) + FZGX_MMU_HANDLE(out->unk_8));
     out->unk_10 = 0;
     out->unk_14 = 0;
     for (i = 0; i < out->unk_0; i++) {
@@ -307,7 +310,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
             base = out->unk_4 + v;
             en->unk_0 = base;
             en->unk_4 = out->unk_C + en->unk_4;
-            total += *(u16 *)(base + 0x18);
+            total += *(u16 *)(FZGX_MMU_ADDR(base) + 0x18);
         }
     }
     if (p2 != 0 && total != 0) {
@@ -318,7 +321,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
     fn_80078DA8_load(out, p2, total);
 }
 
-static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_fn_80071C04_Entry *entries, u32 id, uptr diagnosticsBase) {
+static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_fn_80071C04_Entry *entries, const char *id, uptr diagnosticsBase) {
     s32 i;
     Sig_fn_80071C04_Object *child;
     u32 off;
@@ -331,7 +334,7 @@ static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_f
     }
 }
 
-u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3) {
+u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *arg3) {
     Sig_fn_80071C04_Object *child;
     uptr diagnosticsBase;
     s32 reset;
@@ -368,7 +371,7 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3) {
             arg0->buf = arg2;
             arg2 += arg0->count << 5;
         } else {
-            arg0->buf = (u32)(uptr)fn_80071794(arg0->count * 0x20U);
+            arg0->buf = FZGX_MMU_HANDLE(fn_80071794(arg0->count * 0x20U));
         }
         if (arg0->buf == 0) {
             OSReport((const char *)(diagnosticsBase + 164), arg3);

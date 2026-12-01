@@ -28,7 +28,10 @@
 typedef struct {
     u8 pad_0[0xc];
     uptr unk_c;
-    u8 pad_10[0x58];
+    void *unk_10;
+    u8 pad_14[0x1C];
+    void *unk_30;
+    u8 pad_34[0x34];
 } Sig_fn_1_108870_fn_1_108870_AccessoryEntry;
 
 /* fn_1_107900 */
@@ -95,9 +98,52 @@ struct BgEntry {
     u8 pad_0[0x8];
     u32 unk_8;
     BgOwner *unk_C;
-    u8 pad_10[0x24];
+    void *unk_10;
+    u8 pad_14[0x1C];
+    void *unk_30;
     Vec3 unk_34;
     u8 pad_40[0x28];
+};
+
+/* an accessory record as the node-chain functions read it: count of 0x44-byte nodes at unk_24,
+   count of links at unk_28 */
+typedef struct {
+    u8 pad_0[0x8];
+    u32 unk_8;
+    void *unk_C;
+    void *unk_10;
+    u32 unk_14;
+    u32 unk_18;
+    u32 unk_1C;
+    u32 unk_20;
+    u8 *unk_24;
+    u8 *unk_28;
+    u32 unk_2C;
+    void *unk_30;
+    u8 pad_34[0x30];
+    Vec3 *unk_64;
+} AccessoryRaw;
+
+/* a link of fn_1_118D90's chain: two node addresses and their rest length */
+typedef struct {
+    uptr a;
+    uptr b;
+    f32 len;
+} AccessoryRawLink;
+enum AccessoryRawLayout {
+    ACC_KIND = (sptr)&((AccessoryRaw *)0)->unk_8,
+    ACC_OWNER = (sptr)&((AccessoryRaw *)0)->unk_C,
+    ACC_MODEL = (sptr)&((AccessoryRaw *)0)->unk_10,
+    ACC_COUNT = (sptr)&((AccessoryRaw *)0)->unk_18,
+    ACC_LINK_COUNT = (sptr)&((AccessoryRaw *)0)->unk_1C,
+    ACC_NODES = (sptr)&((AccessoryRaw *)0)->unk_24,
+    ACC_LINKS = (sptr)&((AccessoryRaw *)0)->unk_28,
+    ACC_POSITIONS = (sptr)&((AccessoryRaw *)0)->unk_64
+};
+enum AccessoryRawLinkLayout {
+    ACC_LINK_SIZE = sizeof(AccessoryRawLink),
+    ACC_LINK_B = sizeof(uptr),
+    ACC_LINK_LEN = 2 * sizeof(uptr)
 };
 
 /* fn_1_107C74 */
@@ -228,7 +274,7 @@ typedef struct {
 
 /* fn_1_10846C */
 typedef struct {
-    u8 pad_0[0x10];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; /* accessory record head */
     void *model;          /* 0x10 */
     u8 pad_14[4];
     u32 groupCount;       /* 0x18 */
@@ -483,7 +529,7 @@ typedef struct AccessoryEntry {
 
 /* fn_1_10A43C */
 typedef struct AccessoryObject {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 unk_18;
     u8 pad_1C[8];
     u8 *unk_24;
@@ -789,7 +835,7 @@ typedef struct fn_1_10D2F0_Link {
 
 /* fn_1_10BA00 */
 typedef struct fn_1_10D2F0_Obj {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 unk_18;
     u32 unk_1C;
     u8 pad_20[4];
@@ -874,7 +920,7 @@ typedef struct {
 
 /* fn_1_10BA00 */
 typedef struct {
-    u8 pad_0[0x10];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; /* accessory record head */
     void *model;
     u8 pad_14[4];
     u32 groupCount;
@@ -1016,7 +1062,7 @@ typedef struct {
 
 /* fn_1_10D2F0 */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 unk_18;
     u32 unk_1C;
     u32 pad_20;
@@ -3368,7 +3414,7 @@ typedef struct Link11B4E4 {
 
 /* fn_1_11B4E4 */
 typedef struct Obj11B4E4 {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 unk_18;
     u32 unk_1C;
     u8 pad_20[4];
@@ -3406,7 +3452,7 @@ typedef struct Edge11BFCC {
 
 /* fn_1_11BFCC */
 typedef struct Obj11BFCC {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 count;
     u32 edgeCount;
     u8 pad_20[4];
@@ -3480,7 +3526,7 @@ typedef struct {
 
 /* fn_1_11D1FC */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 groupCount;
     u32 linkCount;
     u32 nodeCount;
@@ -3667,7 +3713,7 @@ typedef struct {
 
 /* fn_1_1244F0 */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 groupCount;
     u32 linkCount;
     u8 pad_20[4];
@@ -3709,7 +3755,7 @@ typedef struct {
 
 /* fn_1_125CE8 */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 count;
     u8 pad_1c[0x08];
     fn_1_125CE8_AccessoryEntry *entries;
@@ -3745,7 +3791,7 @@ typedef struct ClothLink1262A4 {
 
 /* fn_1_1262A4 */
 typedef struct ClothObj1262A4 {
-    u8 pad_0[0x18];
+    u8 pad_0[0x8]; u32 unk_8; void *unk_C; void *unk_10; u32 unk_14; /* accessory record head */
     u32 nodeCount;
     u32 linkCount;
     u8 pad_20[4];
@@ -4466,7 +4512,7 @@ static Vec3 lbl_1_bss_89750;
 
 /* fzgx:begin fn_1_107900 */
 void fn_1_107900(void) {
-    fn_80008BEC(&lbl_1_bss_86ED0, 0, 0x1c70);
+    fn_80008BEC(&lbl_1_bss_86ED0, 0, sizeof(lbl_1_bss_86ED0));
 }
 /* fzgx:end fn_1_107900 */
 
@@ -4565,9 +4611,9 @@ void fn_1_107930(fn_1_107930_Object *arg) {
         if (v0) {
             *(u32 *)((u8 *)v0 + 8) = v17;
             v0->unk_c = (uptr)arg0;
-            *(void **)((u8 *)v0 + 0x10) = v19;
+            v0->unk_10 = v19;
             v0->pad_0[0] = 2;
-            *(void **)((u8 *)v0 + 0x30) = v25;
+            v0->unk_30 = v25;
             *(s32 *)((u8 *)v0 + 4) = arg0->unk_8C;
         }
         {
@@ -4698,7 +4744,6 @@ void fn_1_107F50(void *arg0) {
 
 /* fzgx:begin fn_1_107F74 */
 /* VIEWS */
-#define lbl_1_bss_86ED0 (*(Obj_1_bss_86ED0_L *)&lbl_1_bss_86ED0)
 /* begin rel/main_rel/globals.h (deltawave784/fzgx@7d73e43f (CC0)) */
 
 #define REL_MAIN_REL_GLOBALS_H
@@ -4727,7 +4772,7 @@ void fn_1_107F50(void *arg0) {
 
 void fn_1_107F74(BgObj *obj, int flag) {
     u32 i;
-    Obj_1_bss_86ED0_L *e;
+    BgEntry *e;
     u8 *ent;
     s32 r;
     u32 *ids;
@@ -4735,9 +4780,9 @@ void fn_1_107F74(BgObj *obj, int flag) {
     char **names2;
     u8 *model;
     if (obj == NULL) return;
-    e = &lbl_1_bss_86ED0;
-    for (i = 0; i < 0x46; i++, e = (Obj_1_bss_86ED0_L *)((u8 *)e + 0x68)) {
-        if (e == NULL || e->unk_C != (uptr)obj) continue;
+    e = lbl_1_bss_86ED0;
+    for (i = 0; i < 0x46; i++, e++) {
+        if (e == NULL || (uptr)e->unk_C != (uptr)obj) continue;
         ids = lbl_1_data_3FFBC;
         model = obj->unk_150;
         ent = *(u8 **)(model + 8) + ids[e->unk_8] * 0x18c;
@@ -4748,7 +4793,7 @@ void fn_1_107F74(BgObj *obj, int flag) {
         mathutil_mtxA_rotate_x(obj->ry);
         lbl_8006E14C(obj->scale);
         lbl_8006DFC4(ent + 0x88);
-        r = fn_1_54E34((u8 *)e->unk_10 + 8, *(f32 *)(e->unk_10 + 0x14)) ? 1 : 0;
+        r = fn_1_54E34((u8 *)e->unk_10 + 8, *(f32 *)((uptr)e->unk_10 + 0x14)) ? 1 : 0;
         if (flag != 0 && r == 0) continue;
         if ((void *)e->unk_10 == NULL) continue;
         if (lbl_1_bss_960 != 4) {
@@ -4773,7 +4818,6 @@ void fn_1_107F74(BgObj *obj, int flag) {
     }
 }
 
-#undef lbl_1_bss_86ED0
 #undef REL_MAIN_REL_GLOBALS_H
 #undef REL_MAIN_REL_BG_COMMON_H
 #undef FZGX_TYPES_LBL_1_BSS_86ED0
@@ -4849,7 +4893,7 @@ void fn_1_108128(Fn108128Context *context, u32 stride) {
 
 /* fzgx:begin fn_1_10846C */
 /* VIEWS */
-#define lbl_801A6410 (*(void * *)&lbl_801A6410)
+#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 #define REL_MAIN_REL_GLOBALS_H
 
 #define REL_MAIN_REL_ACCESSORY_H
@@ -5019,7 +5063,7 @@ void fn_1_108920(uptr accessory) {
     void * entry_count;
     sptr matrix_base;
     if (accessory != 0) {
-        resource = *(u32 *)(accessory + 16);
+        resource = *(uptr *)(accessory + ACC_MODEL);
         if (resource != 0) {
             entry_count = (fn_80077B64((void *)((struct Sig_fn_80077B64_fn_80077B64_Arg0 *)resource)));
             matrix_base = ((sptr)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0 *)resource)));
@@ -5028,7 +5072,7 @@ void fn_1_108920(uptr accessory) {
             source_offset = 0;
             while (entry_index < *(u32 *)(entry_count)) {
                 entry_index++;
-                source_address = (*(u32 *)(accessory + 100) + source_offset);
+                source_address = (*(uptr *)(accessory + ACC_POSITIONS) + source_offset);
                 *(struct fn_1_108920_Copy12 *)matrix_address = *(struct fn_1_108920_Copy12 *)source_address;
                 source_offset += 12;
                 matrix_address += 64;
@@ -5317,8 +5361,8 @@ void fn_1_1091D4(uptr arg0) {
     if (arg0 != 0) {
     fn_1_10846C((void *)v1);
     {
-    Group1091D4 *v6 = *(Group1091D4 **)(arg0 + 36);
-    for (v5 = 0; v5 < *(u32 *)(arg0 + 24); v5++, v6++) {
+    Group1091D4 *v6 = *(Group1091D4 **)(arg0 + ACC_NODES);
+    for (v5 = 0; v5 < *(u32 *)(arg0 + ACC_COUNT); v5++, v6++) {
     if (v6->flags & 1) {
     v6->unk_40 = -1.0f;
     v6->flags = 0;
@@ -5332,9 +5376,9 @@ void fn_1_1091D4(uptr arg0) {
     Group1091D4 *v16, *v10;
     Group1091D4 *v36;
     u32 v15;
-    for (v5 = 0, v10 = *(Group1091D4 **)(arg0 + 36); v5 < *(u32 *)(arg0 + 24); v5++, v10++) {
-    v16 = &(*(Group1091D4 **)(arg0 + 36))[v5] + 1;
-    for (v15 = v5 + 1; v15 < *(u32 *)(arg0 + 24); v15++, v16++) {
+    for (v5 = 0, v10 = *(Group1091D4 **)(arg0 + ACC_NODES); v5 < *(u32 *)(arg0 + ACC_COUNT); v5++, v10++) {
+    v16 = &(*(Group1091D4 **)(arg0 + ACC_NODES))[v5] + 1;
+    for (v15 = v5 + 1; v15 < *(u32 *)(arg0 + ACC_COUNT); v15++, v16++) {
     if ((v10->flags & 1) && !(v16->flags & 1)) {
     fn_1_128884((void *)v10, (void *)v16, 68);
     }
@@ -5343,9 +5387,9 @@ void fn_1_1091D4(uptr arg0) {
     {
     Group1091D4 *v23, *v18;
     u32 v24;
-    for (v5 = 0, v18 = *(Group1091D4 **)(arg0 + 36); v5 < *(u32 *)(arg0 + 24); v5++, v18++) {
-    v23 = &(*(Group1091D4 **)(arg0 + 36))[v5] + 1;
-    for (v24 = v5 + 1; v24 < *(u32 *)(arg0 + 24); v24++, v23++) {
+    for (v5 = 0, v18 = *(Group1091D4 **)(arg0 + ACC_NODES); v5 < *(u32 *)(arg0 + ACC_COUNT); v5++, v18++) {
+    v23 = &(*(Group1091D4 **)(arg0 + ACC_NODES))[v5] + 1;
+    for (v24 = v5 + 1; v24 < *(u32 *)(arg0 + ACC_COUNT); v24++, v23++) {
     if (v18->flags == v23->flags && v18->unk_18 > v23->unk_18) {
     fn_1_128884((void *)v18, (void *)v23, 68);
     }
@@ -5356,9 +5400,9 @@ void fn_1_1091D4(uptr arg0) {
     {
     Group1091D4 *v31, *v26;
     u32 v32;
-    for (v5 = 0, v26 = *(Group1091D4 **)(arg0 + 36); v5 < *(u32 *)(arg0 + 24); v5++, v26++) {
-    v31 = &(*(Group1091D4 **)(arg0 + 36))[v5] + 1;
-    for (v32 = v5 + 1; v32 < *(u32 *)(arg0 + 24); v32++, v31++) {
+    for (v5 = 0, v26 = *(Group1091D4 **)(arg0 + ACC_NODES); v5 < *(u32 *)(arg0 + ACC_COUNT); v5++, v26++) {
+    v31 = &(*(Group1091D4 **)(arg0 + ACC_NODES))[v5] + 1;
+    for (v32 = v5 + 1; v32 < *(u32 *)(arg0 + ACC_COUNT); v32++, v31++) {
     if (v26->flags == v31->flags) {
     if (v26->unk_14 < v31->unk_14 && v26->unk_18 > 0.0f && v31->unk_18 > 0.0f) {
     fn_1_128884((void *)v26, (void *)v31, 68);
@@ -5369,45 +5413,45 @@ void fn_1_1091D4(uptr arg0) {
     }
     }
     }
-    v34 = ((*(u32 *)(arg0 + 24) - 2) >> 1);
+    v34 = ((*(u32 *)(arg0 + ACC_COUNT) - 2) >> 1);
     t5 = ((v34 - 1) << 1) + 4;
-    *(u32 *)((u8 *)arg0 + 28) = v34 + t5;
+    *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = v34 + t5;
     v1 = lbl_801A6410;
-    t5 = ((uptr)fn_1_4630(v1, (*(u32 *)(arg0 + 28) * 12), "accessory.c", 0x666));
+    t5 = ((uptr)fn_1_4630(v1, (*(u32 *)(arg0 + ACC_LINK_COUNT) * sizeof(Link1091D4)), "accessory.c", 0x666));
     v1 = t5;
-    *(u32 *)((u8 *)arg0 + 40) = v1;
+    *(uptr *)((u8 *)arg0 + ACC_LINKS) = v1;
     {
     Group1091D4 *v46;
     u32 v37;
     Group1091D4 *v54;
-    for (v5 = 0, v37 = 0, v36 = *(Group1091D4 **)(arg0 + 36); v5 < *(u32 *)(arg0 + 24) - 1; v5++, v36++) {
+    for (v5 = 0, v37 = 0, v36 = *(Group1091D4 **)(arg0 + ACC_NODES); v5 < *(u32 *)(arg0 + ACC_COUNT) - 1; v5++, v36++) {
     if (v36->flags == v36[1].flags) {
-    (*(Link1091D4 **)(arg0 + 40))[v37].a = v36;
-    (*(Link1091D4 **)(arg0 + 40))[v37].b = v36 + 1;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].a = v36;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].b = v36 + 1;
     v0 = fn_1_1289BC((void *)((const Point1024C4 *)v36), (void *)((const Point1024C4 *)(v36 + 1)));
-    (*(Link1091D4 **)(arg0 + 40))[v37].distance = v0;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].distance = v0;
     v37++;
     }
     }
-    v46 = *(Group1091D4 **)((u8 *)arg0 + 36);
-    for (v5 = 0; v5 < *(u32 *)(arg0 + 24); v5++, v46++) {
+    v46 = *(Group1091D4 **)((u8 *)arg0 + ACC_NODES);
+    for (v5 = 0; v5 < *(u32 *)(arg0 + ACC_COUNT); v5++, v46++) {
     if (v46->flags != v46[1].flags) {
-    (*(Link1091D4 **)(arg0 + 40))[v37].a = *(Group1091D4 **)((u8 *)arg0 + 36);
-    (*(Link1091D4 **)(arg0 + 40))[v37].b = v46 + 1;
-    (*(Link1091D4 **)(arg0 + 40))[v37].distance = fn_1_1289BC((void *)(*(const Point1024C4 **)(arg0 + 36)), (void *)((const Point1024C4 *)(v46 + 1)));
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].a = *(Group1091D4 **)((u8 *)arg0 + ACC_NODES);
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].b = v46 + 1;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].distance = fn_1_1289BC((void *)(*(const Point1024C4 **)(arg0 + ACC_NODES)), (void *)((const Point1024C4 *)(v46 + 1)));
     v37++;
-    (*(Link1091D4 **)(arg0 + 40))[v37].a = &(*(Group1091D4 **)(arg0 + 36))[*(u32 *)(arg0 + 24) - 1];
-    (*(Link1091D4 **)(arg0 + 40))[v37].b = v46;
-    (*(Link1091D4 **)(arg0 + 40))[v37].distance = fn_1_1289BC((void *)((const Point1024C4 *)&(*(Group1091D4 **)(arg0 + 36))[*(u32 *)(arg0 + 24) - 1]), (void *)((const Point1024C4 *)v46));
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].a = &(*(Group1091D4 **)(arg0 + ACC_NODES))[*(u32 *)(arg0 + ACC_COUNT) - 1];
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].b = v46;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].distance = fn_1_1289BC((void *)((const Point1024C4 *)&(*(Group1091D4 **)(arg0 + ACC_NODES))[*(u32 *)(arg0 + ACC_COUNT) - 1]), (void *)((const Point1024C4 *)v46));
     v54 = v46 + 2;
     v37++;
     break;
     }
     }
-    for (v5 = 0, v36 = *(Group1091D4 **)(arg0 + 36); v5 < *(u32 *)(arg0 + 24); v5++, v36++, v54++) {
-    (*(Link1091D4 **)(arg0 + 40))[v37].a = v36;
-    (*(Link1091D4 **)(arg0 + 40))[v37].b = v54;
-    (*(Link1091D4 **)(arg0 + 40))[v37].distance = fn_1_1289BC((void *)((const Point1024C4 *)v36), (void *)((const Point1024C4 *)v54));
+    for (v5 = 0, v36 = *(Group1091D4 **)(arg0 + ACC_NODES); v5 < *(u32 *)(arg0 + ACC_COUNT); v5++, v36++, v54++) {
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].a = v36;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].b = v54;
+    (*(Link1091D4 **)(arg0 + ACC_LINKS))[v37].distance = fn_1_1289BC((void *)((const Point1024C4 *)v36), (void *)((const Point1024C4 *)v54));
     v37++;
     if (v36->flags != v36[1].flags) break;
     }
@@ -5423,9 +5467,9 @@ void fn_1_1091D4(uptr arg0) {
     do {
     v5 = 0;
     v75 = 0;
-    for (; v5 < *(u32 *)(arg0 + 28); v5++) {
-    v62 = (*(Link1091D4 **)(arg0 + 40))[v5].a;
-    v63 = (*(Link1091D4 **)(arg0 + 40))[v5].b;
+    for (; v5 < *(u32 *)(arg0 + ACC_LINK_COUNT); v5++) {
+    v62 = (*(Link1091D4 **)(arg0 + ACC_LINKS))[v5].a;
+    v63 = (*(Link1091D4 **)(arg0 + ACC_LINKS))[v5].b;
     v64 = v62->unk_40;
     if (v64 >= v2 && (v65 = v63->unk_40) < v2) {
     if (v64 < 0.00000011920929f) {
@@ -5453,9 +5497,9 @@ void fn_1_1091D4(uptr arg0) {
     }
     {
     Group1091D4 *v72, *v73;
-    for (v34 = 0; v34 < *(u32 *)(arg0 + 28); v34++) {
-    v72 = (*(Link1091D4 **)(arg0 + 40))[v34].a;
-    v73 = (*(Link1091D4 **)(arg0 + 40))[v34].b;
+    for (v34 = 0; v34 < *(u32 *)(arg0 + ACC_LINK_COUNT); v34++) {
+    v72 = (*(Link1091D4 **)(arg0 + ACC_LINKS))[v34].a;
+    v73 = (*(Link1091D4 **)(arg0 + ACC_LINKS))[v34].b;
     v74 = v72->unk_40;
     if (v74 < -1.0000001f) {
     v75 = 1;
@@ -7321,7 +7365,7 @@ void fn_1_10D2F0(Ctx *arg0) {
 
     q = arg0->unk_18 >> 2;
     arg0->unk_1C = q * 3 + (q - 1) * 4;
-    arg0->unk_28 = (Link_10D2F0 *)((uptr)fn_1_4630(lbl_801A6410, arg0->unk_1C * 12, "accessory.c", 0xDF0));
+    arg0->unk_28 = (Link_10D2F0 *)((uptr)fn_1_4630(lbl_801A6410, arg0->unk_1C * sizeof(Link_10D2F0), "accessory.c", 0xDF0));
 
     pairs = 0;
     for (i = 0, p = arg0->unk_24; i < arg0->unk_18 - 1; i++, p++) {
@@ -8820,7 +8864,7 @@ void fn_1_111980(Work_111980 *arg0) {
 #define lbl_1_data_3F28C (*(Obj_1_data_3F28C_L *)&lbl_1_data_3F28C)
 #define lbl_1_data_3F2EC (*(Obj_1_data_3F2EC_L *)&lbl_1_data_3F2EC)
 #define lbl_1_data_5730 (*(char (*)[0xC])&lbl_1_data_5730)
-#define lbl_801A6410 (*(void * *)&lbl_801A6410)
+#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 /* begin game/main_rel/accessory_types.h (fork-deltawave784/windows-and-types@f88123fa) */
 
 #define GAME_MAIN_REL_ACCESSORY_TYPES_H
@@ -10498,7 +10542,7 @@ void fn_1_11677C(void *arg0) {
     struct fn_1_11677C_Part { u8 pad_0[0x88]; Vec3 matrix; u8 pad_94[0xF8]; };
     Vec3 * lab_t0;
     u32 v16;
-    uptr v2; uptr v3, v4; u32 v5; uptr v6;
+    uptr v2; uptr v3, v4; uptr v5; uptr v6;
     u32 v7, v8, v9;
     f32 v1, v10, v11;
     uptr v13; u32 v14, v15;
@@ -10509,20 +10553,20 @@ void fn_1_11677C(void *arg0) {
     uptr v43; u32 v44;
     f32 v45, v47, v48, v49, v50, v52;
     f32 v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68;
-    u32 v69; uptr v72, v74, v75, v76;
+    uptr v69; uptr v72, v74, v75, v76;
     f64 v71, v70;
     s32 v77;
     uptr v0;
     struct { u32 a[12]; } loc_CC;
     struct { u32 a[12]; } loc_9C;
     if (lbl_1_bss_962 != 184 && arg0 != 0) {
-    v0 = *(u32 *)((u8 *)arg0 + 16);
+    v0 = (uptr)((AccessoryRaw *)arg0)->unk_10;
     if (v0 != 0) {
     ((sptr)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));
-    v5 = *(u32 *)((u8 *)arg0 + 36);
+    v5 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v6 = v5;
     v7 = 0;
-    while (v7 < (v8 = *(u32 *)((u8 *)arg0 + 24))) {
+    while (v7 < (v8 = ((AccessoryRaw *)arg0)->unk_18)) {
     if ((*(u8 *)(v6) & 1) == 0) {
     *(struct fn_1_11677C_Copy12 *)((u8 *)v6 + 28) =
         *(struct fn_1_11677C_Copy12 *)((u8 *)v6 + 16);
@@ -10535,11 +10579,11 @@ void fn_1_11677C(void *arg0) {
     v7++;
     v6 += 68;
     }
-    v13 = *(u32 *)((u8 *)arg0 + 12);
-    v2 = *(u32 *)((u8 *)arg0 + 36);
-    v14 = lbl_1_data_3FFBC[*(u32 *)((u8 *)arg0 + 8)];
-    v0 = *(u32 *)(v13 + 336);
-    v0 = *(u32 *)(v0 + 8);
+    v13 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v14 = lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->unk_8];
+    v0 = (uptr)((BgObj *)v13)->unk_150;
+    v0 = *(uptr *)(v0 + 8);
     v46 = (u8 *)(v0 + v14 * 396);
     for (v16 = 0; v16 < v8; v16++) {
     if ((*(u8 *)(v2) & 1) != 0) {
@@ -10576,9 +10620,9 @@ void fn_1_11677C(void *arg0) {
     loc_90 = loc_84;
     lab_t0 = (Vec3 *)&loc_9C;
     lbl_8006DBAC((void *)lab_t0);
-    v4 = *(u32 *)((u8 *)arg0 + 36);
+    v4 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v20 = 0;
-    while (v20 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v20 < ((AccessoryRaw *)arg0)->unk_18) {
     if ((*(u8 *)(v4) & 1) == 0) {
     v2++;
     loc_90.x += *(f32 *)(v4 + 16);
@@ -10616,9 +10660,9 @@ void fn_1_11677C(void *arg0) {
     u32 v4;
     {
     u8 *v4;
-    v4 = *(u8 **)((u8 *)arg0 + 36);
+    v4 = ((AccessoryRaw *)arg0)->unk_24;
     v41 = 0;
-    while (v41 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v41 < ((AccessoryRaw *)arg0)->unk_18) {
     if ((*(v4) & 1) == 0) {
     lbl_8006E1B0((void *)((Vec3 *)(v4 + 40)), (void *)((Vec3 *)(v4 + 16)));
     }
@@ -10632,9 +10676,9 @@ void fn_1_11677C(void *arg0) {
     }
     {
     u8 *v4;
-    v4 = *(u8 **)((u8 *)arg0 + 36);
+    v4 = ((AccessoryRaw *)arg0)->unk_24;
     v42 = 0;
-    while (v42 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v42 < ((AccessoryRaw *)arg0)->unk_18) {
     if ((*(v4) & 1) == 0) {
     lbl_8006E1B0((void *)((Vec3 *)(v4 + 16)), (void *)((Vec3 *)(v4 + 16)));
     }
@@ -10642,16 +10686,16 @@ void fn_1_11677C(void *arg0) {
     v4 += 68;
     }
     }
-    v43 = *(u32 *)((u8 *)arg0 + 12);
-    v3 = *(u32 *)((u8 *)arg0 + 36);
+    v43 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v3 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v4 = 0;
-    v44 = lbl_1_data_3FFBC[*(u32 *)((u8 *)arg0 + 8)];
-    v0 = *(u32 *)(v43 + 336);
+    v44 = lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->unk_8];
+    v0 = (uptr)((BgObj *)v43)->unk_150;
     v45 = 0.010000000707805157f;
-    v0 = *(u32 *)(v0 + 8);
+    v0 = *(uptr *)(v0 + 8);
     v46 = (u8 *)v0;
     v46 += v44 * 396;
-    while (v4 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v4 < ((AccessoryRaw *)arg0)->unk_18) {
     lbl_8006DBAC((void *)((Vec3 *)(v46 + 136)));
     lbl_8006E1B0((void *)((Vec3 *)(v3 + 40)), (void *)((Vec3 *)&loc_50));
     v47 = *(f32 *)(v3 + 16) - loc_50.a[0];
@@ -10682,15 +10726,15 @@ void fn_1_11677C(void *arg0) {
     loc_38.a[1] = v1;
     loc_38.a[0] = 0.12399999797344208f;
     loc_38.a[2] = v1;
-    v0 = *(u32 *)((u8 *)arg0 + 12);
-    v0 = *(u32 *)(v0 + 336);
-    v0 = *(u32 *)(v0 + 8);
+    v0 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v0 = (uptr)((BgObj *)v0)->unk_150;
+    v0 = *(uptr *)(v0 + 8);
     lab_t0 = (Vec3 *)(v0 + 532);
     lbl_8006DBAC((void *)lab_t0);
     lbl_8006E1B0((void *)((Vec3 *)&loc_38), (void *)((Vec3 *)&loc_38));
-    v2 = *(u32 *)((u8 *)arg0 + 36);
+    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v3 = 0;
-    while (v3 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v3 < ((AccessoryRaw *)arg0)->unk_18) {
     if ((*(u8 *)(v2) & 1) == 0) {
     v1 = *(f32 *)(v2 + 16) - loc_38.a[0];
     v55 = *(f32 *)(v2 + 20) - loc_38.a[1];
@@ -10710,15 +10754,15 @@ void fn_1_11677C(void *arg0) {
     loc_20.a[1] = v1;
     loc_20.a[0] = 0.06400000303983688f;
     loc_20.a[2] = v1;
-    v0 = *(u32 *)((u8 *)arg0 + 12);
-    v0 = *(u32 *)(v0 + 336);
-    v0 = *(u32 *)(v0 + 8);
+    v0 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v0 = (uptr)((BgObj *)v0)->unk_150;
+    v0 = *(uptr *)(v0 + 8);
     lab_t0 = (Vec3 *)(v0 + 532);
     lbl_8006DBAC((void *)lab_t0);
     lbl_8006E1B0((void *)((Vec3 *)&loc_20), (void *)((Vec3 *)&loc_20));
-    v2 = *(u32 *)((u8 *)arg0 + 36);
+    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v3 = 0;
-    while (v3 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v3 < ((AccessoryRaw *)arg0)->unk_18) {
     if ((*(u8 *)(v2) & 1) == 0) {
     v1 = *(f32 *)(v2 + 16) - loc_20.a[0];
     v57 = *(f32 *)(v2 + 20) - loc_20.a[1];
@@ -10738,15 +10782,15 @@ void fn_1_11677C(void *arg0) {
     loc_8.a[1] = v1;
     loc_8.a[0] = 0.01600000075995922f;
     loc_8.a[2] = v1;
-    v0 = *(u32 *)((u8 *)arg0 + 12);
-    v0 = *(u32 *)(v0 + 336);
-    v0 = *(u32 *)(v0 + 8);
+    v0 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v0 = (uptr)((BgObj *)v0)->unk_150;
+    v0 = *(uptr *)(v0 + 8);
     lab_t0 = (Vec3 *)(v0 + 532);
     lbl_8006DBAC((void *)lab_t0);
     lbl_8006E1B0((void *)((Vec3 *)&loc_8), (void *)((Vec3 *)&loc_8));
-    v2 = *(u32 *)((u8 *)arg0 + 36);
+    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v3 = 0;
-    while (v3 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v3 < ((AccessoryRaw *)arg0)->unk_18) {
     if ((*(u8 *)(v2) & 1) == 0) {
     v1 = *(f32 *)(v2 + 16) - loc_8.a[0];
     v59 = *(f32 *)(v2 + 20) - loc_8.a[1];
@@ -10778,12 +10822,12 @@ void fn_1_11677C(void *arg0) {
     fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.05999999865889549f, v67, v67);
     v68 = 0.0f;
     fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.09000000357627869f, v68, v68);
-    v69 = *(u32 *)((u8 *)arg0 + 36);
+    v69 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v0 = 0;
     v70 = 0.8;
     v71 = 0.2;
     v72 = v69;
-    while (v0 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v0 < ((AccessoryRaw *)arg0)->unk_18) {
     v0++;
     *(f32 *)((u8 *)v72 + 52) *= v70;
     *(f32 *)((u8 *)v72 + 56) *= v70;
@@ -10793,14 +10837,14 @@ void fn_1_11677C(void *arg0) {
     *(f32 *)((u8 *)v72 + 60) += (f64)(v71 * (f32)(*(f32 *)((u8 *)v72 + 24) - *(f32 *)((u8 *)v72 + 36)));
     v72 += 68;
     }
-    v0 = *(u32 *)((u8 *)arg0 + 16);
+    v0 = (uptr)((AccessoryRaw *)arg0)->unk_10;
     v3 = ((sptr)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));
-    v74 = *(u32 *)((u8 *)arg0 + 12);
-    v75 = *(u32 *)(v74 + 336);
-    lbl_8006DBAC((void *)((&((struct fn_1_11677C_Part *)*(uptr *)(v75 + 8))[lbl_1_data_3FFBC[*(u32 *)((u8 *)arg0 + 8)]].matrix)));
-    v2 = *(u32 *)((u8 *)arg0 + 36);
+    v74 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v75 = (uptr)((BgObj *)v74)->unk_150;
+    lbl_8006DBAC((void *)((&((struct fn_1_11677C_Part *)*(uptr *)(v75 + 8))[lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->unk_8]].matrix)));
+    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
     v77 = 0;
-    while (v77 < *(u32 *)((u8 *)arg0 + 24)) {
+    while (v77 < ((AccessoryRaw *)arg0)->unk_18) {
     v76 = v2;
     v4 = 0;
     while ((s32)v4 < (s32)*(u8 *)(v2 + 2)) {
@@ -11021,7 +11065,7 @@ void fn_1_117424(Rope_117424 *rope) {
 
 /* fzgx:begin fn_1_1177C4 */
 /* VIEWS */
-#define lbl_801A6410 ((void * *)&lbl_801A6410)
+#define lbl_801A6410 ((u32 *)&lbl_801A6410)
 /* fzgx-allow: S2 pool primer sink */
 
 /* (a - b) . (a - b): Super Monkey Ball's mathutil_vec_distance kernel without the sqrt. */
@@ -11648,19 +11692,19 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
     u32 v3;
     u32 v5;
     uptr v7;
-    u32 v10;
+    uptr v10;
     uptr v11;
     u32 v4;
-    u32 v12;
+    uptr v12;
     uptr v13;
-    u32 v14;
-    u32 v16;
-    u32 v19;
-    u32 v21;
-    u32 v23;
-    u32 v24;
+    uptr v14;
+    uptr v16;
+    uptr v19;
+    uptr v21;
+    uptr v23;
+    uptr v24;
     s32 v25;
-    u32 v26;
+    uptr v26;
     uptr v27;
     uptr v28;
     uptr v29;
@@ -11675,13 +11719,13 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
     v1 = arg0;
     if (arg0 != 0) {
         fn_1_10846C((void *)((Obj10846C *)v1));
-        v7 = *(u32 *)(arg0 + 36);
+        v7 = *(uptr *)(arg0 + ACC_NODES);
         v2 = 0;
         v0 = -1.0f;
         v5 = 0;
         v8 = 0.0f;
         v1 = 1;
-        while (v2 < *(u32 *)(arg0 + 24)) {
+        while (v2 < *(u32 *)(arg0 + ACC_COUNT)) {
             if ((*(u8 *)(v7) & 0x1) != 0) {
                 *(u8 *)((u8 *)v7 + 0) = v5;
                 *(f32 *)((u8 *)v7 + 64) = v0;
@@ -11693,14 +11737,14 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
             v7 += 68;
         }
         v2 = 0;
-        v10 = *(u32 *)(arg0 + 36);
+        v10 = *(uptr *)(arg0 + ACC_NODES);
         v11 = v10;
-        while (v2 < *(u32 *)(arg0 + 24)) {
+        while (v2 < *(u32 *)(arg0 + ACC_COUNT)) {
             v3 = v2 * 68;
             v4 = v2 + 1;
-            v12 = *(u32 *)(arg0 + 36) + v3 + 68;
+            v12 = *(uptr *)(arg0 + ACC_NODES) + v3 + 68;
             v13 = v12;
-            while (v4 < *(u32 *)(arg0 + 24)) {
+            while (v4 < *(u32 *)(arg0 + ACC_COUNT)) {
                 if (*(u8 *)v11 != 0 && *(u8 *)v13 == 0) {
                     fn_1_128884((void *)v11, (void *)v13, 68);
                 }
@@ -11711,14 +11755,14 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
             v11 += 68;
         }
         v2 = 0;
-        v14 = *(u32 *)(arg0 + 36);
+        v14 = *(uptr *)(arg0 + ACC_NODES);
         v11 = v14;
-        while (v2 < *(u32 *)(arg0 + 24)) {
+        while (v2 < *(u32 *)(arg0 + ACC_COUNT)) {
             v3 = v2 * 68;
             v4 = v2 + 1;
-            v16 = *(u32 *)(arg0 + 36) + v3 + 68;
+            v16 = *(uptr *)(arg0 + ACC_NODES) + v3 + 68;
             v13 = v16;
-            while (v4 < *(u32 *)(arg0 + 24)) {
+            while (v4 < *(u32 *)(arg0 + ACC_COUNT)) {
                 if (*(u8 *)v11 == *(u8 *)v13 &&
                     *(f32 *)((u8 *)v11 + 16) < *(f32 *)((u8 *)v13 + 16)) {
                     fn_1_128884((void *)v11, (void *)v13, 68);
@@ -11729,16 +11773,16 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
             v2++;
             v11 += 68;
         }
-        v1 = *(u32 *)(arg0 + 12);
+        v1 = *(uptr *)(arg0 + ACC_OWNER);
         if (*(s32 *)(v1 + 136) == 41) {
             v2 = 0;
-            v11 = *(u32 *)(arg0 + 36);
-            while (v2 < *(u32 *)(arg0 + 24)) {
+            v11 = *(uptr *)(arg0 + ACC_NODES);
+            while (v2 < *(u32 *)(arg0 + ACC_COUNT)) {
                 v3 = v2 * 68;
                 v4 = v2 + 1;
-                v19 = *(u32 *)(arg0 + 36) + v3 + 68;
+                v19 = *(uptr *)(arg0 + ACC_NODES) + v3 + 68;
                 v13 = v19;
-                while (v4 < *(u32 *)(arg0 + 24)) {
+                while (v4 < *(u32 *)(arg0 + ACC_COUNT)) {
                     if (*(u8 *)v11 == 0 && *(u8 *)v13 == 0 &&
                         *(f32 *)((u8 *)v11 + 20) < *(f32 *)((u8 *)v13 + 20)) {
                         fn_1_128884((void *)v11, (void *)v13, 68);
@@ -11761,13 +11805,13 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
             }
         } else {
             v2 = 0;
-            v11 = *(u32 *)(arg0 + 36);
-            while (v2 < *(u32 *)(arg0 + 24)) {
+            v11 = *(uptr *)(arg0 + ACC_NODES);
+            while (v2 < *(u32 *)(arg0 + ACC_COUNT)) {
                 v3 = v2 * 68;
                 v4 = v2 + 1;
-                v21 = *(u32 *)(arg0 + 36) + v3 + 68;
+                v21 = *(uptr *)(arg0 + ACC_NODES) + v3 + 68;
                 v13 = v21;
-                while (v4 < *(u32 *)(arg0 + 24)) {
+                while (v4 < *(u32 *)(arg0 + ACC_COUNT)) {
                     if (*(u8 *)v11 == 0 && *(u8 *)v13 == 0 &&
                         *(f32 *)((u8 *)v11 + 20) < *(f32 *)((u8 *)v13 + 20)) {
                         fn_1_128884((void *)v11, (void *)v13, 68);
@@ -11789,19 +11833,19 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
                 v11 += 68;
             }
         }
-        *(u32 *)((u8 *)arg0 + 28) = 20;
+        *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = 20;
         v1 = lbl_801A6410;
-        t9 = ((uptr)fn_1_4630(v1, *(u32 *)(arg0 + 28) * 12, "accessory.c", 0x1c51));
-        *(u32 *)((u8 *)arg0 + 40) = t9;
+        t9 = ((uptr)fn_1_4630(v1, *(u32 *)(arg0 + ACC_LINK_COUNT) * ACC_LINK_SIZE, "accessory.c", 0x1c51));
+        *(uptr *)((u8 *)arg0 + ACC_LINKS) = t9;
         {
             struct { uptr value; } val26;
             struct { u32 value; } val25;
-            struct { u32 value; } val24;
+            struct { uptr value; } val24;
             struct { u32 value; } index;
 #define v26 val26.value
 #define v25 val25.value
 #define v24 val24.value
-            u32 v23;
+            uptr v23;
             u32 v3;
 #define v4 index.value
         v26 = 0;
@@ -11810,32 +11854,32 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
         v4 = 0;
         v25 = v4;
         v3 = 0;
-        v23 = *(u32 *)(arg0 + 36);
+        v23 = *(uptr *)(arg0 + ACC_NODES);
         v26 = v23;
         v24 = v23;
         while (v4 < 4) {
             v27 = v24 + 272;
-            *(u32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v25) = v26;
-            v28 = *(u32 *)(arg0 + 40);
-            *(u32 *)((u8 *)v28 + v25 + 4) = v27;
+            *(uptr *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v25) = v26;
+            v28 = *(uptr *)(arg0 + ACC_LINKS);
+            *(uptr *)((u8 *)v28 + v25 + ACC_LINK_B) = v27;
             t10 = fn_1_1289BC((void *)((const Point1024C4 *)v26), (void *)((const Point1024C4 *)v27));
             v29 = v24 + 340;
-            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v25 + 8) = t10;
-            v2 = (v3 + 1) * 12;
-            *(u32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v2) = v26;
-            v30 = *(u32 *)(arg0 + 40);
-            *(u32 *)((u8 *)v30 + v2 + 4) = v29;
+            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v25 + ACC_LINK_LEN) = t10;
+            v2 = (v3 + 1) * ACC_LINK_SIZE;
+            *(uptr *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v2) = v26;
+            v30 = *(uptr *)(arg0 + ACC_LINKS);
+            *(uptr *)((u8 *)v30 + v2 + ACC_LINK_B) = v29;
             t11 = fn_1_1289BC((void *)((const Point1024C4 *)v26), (void *)((const Point1024C4 *)v29));
             v31 = v24 + 408;
-            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v2 + 8) = t11;
-            v2 = (v3 + 2) * 12;
-            *(u32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v2) = v26;
-            v32 = *(u32 *)(arg0 + 40);
-            *(u32 *)((u8 *)v32 + v2 + 4) = v31;
+            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v2 + ACC_LINK_LEN) = t11;
+            v2 = (v3 + 2) * ACC_LINK_SIZE;
+            *(uptr *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v2) = v26;
+            v32 = *(uptr *)(arg0 + ACC_LINKS);
+            *(uptr *)((u8 *)v32 + v2 + ACC_LINK_B) = v31;
             t12 = fn_1_1289BC((void *)((const Point1024C4 *)v26), (void *)((const Point1024C4 *)v31));
             v4++;
-            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v2 + 8) = t12;
-            v25 += 36;
+            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v2 + ACC_LINK_LEN) = t12;
+            v25 += 3 * ACC_LINK_SIZE;
             v3 += 3;
             v26 += 68;
             v24 += 136;
@@ -11843,14 +11887,14 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
         v4 = 4;
         while (v4 < 12) {
             v26 = v23 + v4 * 68;
-            v25 = v3 * 12;
+            v25 = v3 * ACC_LINK_SIZE;
             v27 = v26 + 68;
-            *(u32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v25) = v26;
-            v28 = *(u32 *)(arg0 + 40);
-            *(u32 *)((u8 *)v28 + v25 + 4) = v27;
+            *(uptr *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v25) = v26;
+            v28 = *(uptr *)(arg0 + ACC_LINKS);
+            *(uptr *)((u8 *)v28 + v25 + ACC_LINK_B) = v27;
             t10 = fn_1_1289BC((void *)((const Point1024C4 *)v26), (void *)((const Point1024C4 *)v27));
             v4++;
-            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + 40) + v25 + 8) = t10;
+            *(f32 *)((u8 *)*(uptr *)((u8 *)arg0 + ACC_LINKS) + v25 + ACC_LINK_LEN) = t10;
             v3++;
         }
         }
@@ -12454,7 +12498,7 @@ void fn_1_11A774(Work_11A774 *arg0) {
 
 /* fzgx:begin fn_1_11B4E4 */
 /* VIEWS */
-#define lbl_801A6410 (*(void * *)&lbl_801A6410)
+#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 void fn_1_11B4E4(Obj11B4E4 *obj) {
     u32 c0;
     Node11B4E4 *e4;
@@ -13328,7 +13372,7 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
 
 /* fzgx:begin fn_1_11D1FC */
 /* VIEWS */
-#define lbl_801A6410 (*(void * *)&lbl_801A6410)
+#define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 void fn_1_11D1FC(Obj_11D1FC *obj) {
     u32 i;
     u32 j;

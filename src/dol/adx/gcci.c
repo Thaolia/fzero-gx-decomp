@@ -508,7 +508,7 @@ void *fn_80056084(const char *filename, void *parameter, int mode) {
     return handle;
 }
 
-typedef void (*fn_80056294_Fn)(u32, u32, u32);
+typedef void (*fn_80056294_Fn)(uptr, uptr, u32);
 u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
     struct { u32 a[65]; } buf;
     DVDFileInfo info;

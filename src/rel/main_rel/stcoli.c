@@ -308,7 +308,7 @@ extern u8 lbl_1_bss_3BC0[32];
 extern f32 lbl_1_bss_7AC88;
 extern f32 lbl_1_bss_7AC9C;
 
-void fn_1_13A28(Fn1_13A28 *arg0, s32 arg1);
+void fn_1_13A28(Fn1_13A28 *arg0, sptr arg1);
 void fn_1_14DE8(u32 index);
 
 ColiHeader *lbl_1_bss_3BE0;
@@ -380,7 +380,7 @@ void fn_1_1384C(Fn1_1384C_List **arg0) {
 /* fzgx:end fn_1_1384C */
 
 /* fzgx:begin fn_1_13A28 */
-void fn_1_13A28(Fn1_13A28 *arg0, s32 arg1) {
+void fn_1_13A28(Fn1_13A28 *arg0, sptr arg1) {
     Fn1_13A28 *child;
 
     if (arg0->unk_04 != 0) {

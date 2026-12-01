@@ -49,7 +49,11 @@ typedef struct {
     f32 unk_28;
     f32 unk_2C;
     u32 unk_30;
-    u32 unk_34[9];
+    u32 unk_34[5];
+    void *pixels;
+    void *secondary;
+    void *callback;
+    u32 unk_54;
 } WinPacket;
 
 typedef struct { u8 m, s; u16 ms; u8 pad[0x14]; u16 valid; } Time;
@@ -843,7 +847,10 @@ void fn_1_15C36C(void) {
 
 /* fzgx:begin fn_1_15C4EC */
 struct fn_1_15C4EC_Arg {
-    u8 pad_0[0x54];
+    u8 pad_0[0x48];
+    void *pixels;
+    void *secondary;
+    void *callback;
     f32 unk_54;
 };
 
@@ -869,14 +876,14 @@ f32 fn_1_15C5A4(void *arg0, void *arg1) {
     f32 v3;
     f32 v4;
     f32 v5;
-    v0 = (*(f32 *)((u8 *)arg0 + 84) / lbl_1_rodata_DD58);
+    v0 = (*(f32 *)&((FontDrawPacket *)arg0)->unk_54 / lbl_1_rodata_DD58);
     v1 = (v0 << 4);
     fn_80074188(__cvt_fp2unsigned(*(f32 *)((u8 *)&lbl_1_bss_8FD68 + v1)),
         __cvt_fp2unsigned(*(f32 *)((u8 *)&lbl_1_bss_8FD68 + v1 + 4)),
         __cvt_fp2unsigned(*(f32 *)((u8 *)&lbl_1_bss_8FD68 + v1 + 8)),
         __cvt_fp2unsigned(*(f32 *)((u8 *)&lbl_1_bss_8FD68 + v1 + 12)));
     v2 = (v0 * (0xF0000 + 16960));
-    v3 = *(f32 *)((u8 *)arg0 + 84);
+    v3 = *(f32 *)&((FontDrawPacket *)arg0)->unk_54;
     v4 = *(f32 *)(arg1);
     *(f32 *)((u8 *)arg1 + 0) = (f32)(v4 + (f32)(v3 - (f32)(s32)v2));
     v5 = *(f32 *)((u8 *)arg1 + 12);
@@ -1831,7 +1838,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime30(void) {
 }
 #pragma section code_type ".text"
 
-struct fn_1_15E7F4_Copy88 { u32 a[22]; };
+struct fn_1_15E7F4_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(struct fn_1_15C4EC_Arg *); u32 unk_54; };
 
 void fn_1_15E7F4(void *arg0, s32 arg1) {
     struct fn_1_15E7F4_lbl_1_rodata_DD58 *p_lbl_1_rodata_DD58;
@@ -1879,8 +1886,8 @@ void fn_1_15E7F4(void *arg0, s32 arg1) {
     v3 = *(f32 *)((u8 *)&loc_58 + 20) * v1;
     (loc_58.a)[12] = 0x400000A;
     *(f32 *)((u8 *)&loc_58 + 20) = v3;
-    *(f32 *)((u8 *)&loc_58 + 84) = (f32)arg1;
-    (loc_58.a)[20] = (uptr)fn_1_15C4EC;
+    *(f32 *)&loc_58.unk_54 = (f32)arg1;
+    loc_58.callback = fn_1_15C4EC;
     if (*((u8 *)arg0 + 2) > 110) {
         v4 = (0.5f);
         v6 = v3 * v4;
@@ -2349,7 +2356,7 @@ void fn_1_15EFEC(s32 arg0) {
  loc_60.image = 0x9431;
  loc_60.flags = 0x400000A;
  loc_60.vertex_callback = (void (*)(const FontDrawPacket*,FontVertex*))fn_1_15C4EC;
- *(f32*)((u8*)&loc_60+84) = (f32)index;
+ *(f32*)&loc_60.unk_54 = (f32)index;
  v9 = fn_1_58C4() == 1 ? pool_1c : pool_20;
  loc_60.scale_x *= v9;
  v10 = fn_1_58C4() == 1 ? pool_1c : pool_20;
@@ -2388,7 +2395,7 @@ void fn_1_15EFEC(s32 arg0) {
  loc_8.image = 0x940B;
  loc_8.flags = 0x400000A;
  loc_8.vertex_callback = (void (*)(const FontDrawPacket*,FontVertex*))fn_1_15C4EC;
- *(f32*)((u8*)&loc_8+84) = (f32)index;
+ *(f32*)&loc_8.unk_54 = (f32)index;
  v23 = fn_1_58C4()==1 ? pool_1c : pool_20;
  loc_8.scale_x *= (pool_ec*v23);
  v24 = fn_1_58C4()==1 ? pool_1c : pool_20;

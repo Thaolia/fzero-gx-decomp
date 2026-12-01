@@ -193,9 +193,9 @@ typedef struct {
 
 typedef struct FnA7E60Object {
     u8 pad_fc[0xfc];
-    s32 unk_fc;
+    void *unk_fc;
     s32 unk_100;
-    s32 unk_104;
+    void *unk_104;
     void *unk_108;
 } FnA7E60Object;
 
@@ -229,7 +229,7 @@ struct fn_1_A8270_Arg0 {
 	u8 pad_F4[8];
 	struct fn_1_A8270_Entry *unk_FC;
 	s32 unk_100;
-	u32 unk_104;
+	uptr unk_104;
 	u8 pad_108[0x24];
 	u32 *unk_12C[12];
 };
@@ -1408,10 +1408,10 @@ typedef struct fn_1_95238_lbl_801A6D00 {
 void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4) {
     char buffer[0x80];
     s32 index;
-    s32 format_value;
+    char *format_value;
 
     index = arg1;
-    object->unk_fc = ((s32 *)lbl_1_data_26B60)[index];
+    object->unk_fc = ((void **)lbl_1_data_26B60)[index];
     object->unk_100 = ((s32 *)lbl_1_data_26C14)[index];
 
     if (arg3 != -1) {
@@ -1423,11 +1423,11 @@ void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4) {
     }
 
     fn_1_12AB38("chara");
-    format_value = ((s32 *)lbl_1_data_20D1C)[index];
+    format_value = ((char **)lbl_1_data_20D1C)[index];
     sprintf(buffer, driver_texture_format, format_value);
     object->unk_108 = fn_1_12AC00(buffer);
     sprintf(buffer, "%s_100.gma", format_value);
-    object->unk_104 = fn_1_12ADA0(buffer, object->unk_108);
+    object->unk_104 = (void *)fn_1_12ADA0(buffer, object->unk_108);
     fn_1_12AB38("..");
     fn_1_12A2B8( (0));
     fn_1_12A2C4( (0));
@@ -1557,7 +1557,7 @@ static inline s8 tab_index(s8 c) {
 #pragma opt_loop_invariants off
 void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 	s32 i;
-	u32 *out;
+	uptr *out;
 	uptr unk_104;
 	struct fn_1_A8270_Entry *ent;
 	struct fn_1_A8270_Rec *rec;
@@ -1565,7 +1565,7 @@ void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
     s32 lab_t0;
 
 	unk_104 = self->unk_104;
-	out = (u32 *)fn_80077A18();
+	out = (uptr *)fn_80077A18();
 	lbl_8006DAEC();
 	for (i = 0; i < self->unk_100; i++) {
 		ent = &self->unk_FC[i];

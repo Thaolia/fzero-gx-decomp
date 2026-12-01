@@ -745,7 +745,7 @@ void fn_12_89D4(fn_12_89D4_MovieModule *module) {
 
 /* fzgx:begin fn_12_8A10 */
 /* --- rel/movie_module/fn_12_8A10.c --- */
-typedef u32 (*fn_12_8A10_Fn0)(u32, u32, void *, u32);
+typedef u32 (*fn_12_8A10_Fn0)(uptr, u32, void *, uptr);
 struct fn_12_8A10_Arg0 {
     u8 pad_0[0x254];
     u32 unk_254;

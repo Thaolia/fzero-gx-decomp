@@ -325,7 +325,7 @@ extern s16 camera_get_entry_field_0xa4(u32 index);
 extern void fn_1_6E140(Vec3 *arg0, Vec3 *arg1, f32 arg2);
 extern void fn_1_A5594(u32 arg0, void *pos);
 extern void fn_1_6D7BC(Source_6D7BC *src, void *arg1, f32 strength);
-extern void fn_1_6FFA0(EffectParticle *car, u32 arg1, u32 arg2);
+extern void fn_1_6FFA0(EffectParticle *car, Vec3 *arg1, u32 arg2);
 extern void fn_1_714A8(struct Fn1_714A8Car *car, f32 *axis, u32 arg2, f32 size);
 extern void fn_1_7099C(EffectParticle *arg0, Vec3 *arg1, u32 arg2, f32 arg3, f32 arg4);
 extern void lbl_8006DC6C();
@@ -344,7 +344,7 @@ extern u32 lbl_8006E1C0(void *, void *);
 extern void fn_8006F1F0(void *arg0, void *arg1, void *arg2);
 extern void lbl_8006DB74(void *);
 extern u32 lbl_801A63C0;
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern struct fn_1_6AF70_lbl_1_bss_6F3A4 lbl_1_bss_6F3A4;
 extern u8 fn_1_5910(void);
 extern s16 fn_1_72318();
@@ -396,9 +396,9 @@ void fn_1_680F8(Fn1_680F8Arg *arg) {
 {
     u8 *base;
     base = arg->unk_38;
-    arg->unk_34 = fn_1_4630((uptr)lbl_801A6410, 0x300, lbl_1_data_1D8A8, 0xc7);
+    arg->unk_34 = fn_1_4630(lbl_801A6410, 0x300, lbl_1_data_1D8A8, 0xc7);
     fn_1_862D4(arg->unk_18, arg->unk_3c);
-    memset( &entry, 0, 0xe8);
+    memset( &entry, 0, sizeof(entry));
     entry.unk_18 = arg->unk_18;
     entry.unk_0c = 4;
     p = base;
@@ -423,7 +423,7 @@ typedef struct Fn1_68248Arg {
 
 // Register the effect resource with the shared effect manager.
 void fn_1_68248(Fn1_68248Arg *arg) {
-    fn_1_46B4((uptr)lbl_801A6410, arg->unk_34, lbl_1_data_1D8A8, 0xe2);
+    fn_1_46B4(lbl_801A6410, arg->unk_34, lbl_1_data_1D8A8, 0xe2);
 }
 /* fzgx:end fn_1_68248 */
 
@@ -714,7 +714,7 @@ void fn_1_68B6C(s8 a, s8 b) {
         if (state >= 3 && pa->camera == -1) return;
     }
 
-    memset(&effect, 0, 0xe8);
+    memset(&effect, 0, sizeof(effect));
     effect.flags = 0xffff;
     effect.color.x = 255.0f;
     effect.color.y = 102.0f;
@@ -790,7 +790,7 @@ void fn_1_68B6C(s8 a, s8 b) {
     c85 = 85.0f;
     c0_0 = 0.0f;
     for (effectType = 1; effectType < 2; effectType++) {
-    memset(&effect, 0, 0xe8);
+    memset(&effect, 0, sizeof(effect));
     {
         f32 v0, v1;
         f32 v2, v3;
@@ -971,7 +971,7 @@ void fn_1_694A4(s32 id, Vec3 *pos, Vec3 *up, f32 scale) {
     fn_1_6D7BC((Source_6D7BC *)&effect, &normal, 100.0f);
     fn_1_6D7BC((Source_6D7BC *)&effect, &normal, 100.0f);
     effect.tangent = zero;
-    fn_1_6FFA0((EffectParticle *)&effect, (uptr)&normal, 38);
+    fn_1_6FFA0((EffectParticle *)&effect, &normal, 38);
     fn_1_714A8((struct Fn1_714A8Car *)&effect, (f32 *)&normal, 22, 3.5f);
     fn_1_714A8((struct Fn1_714A8Car *)&effect, (f32 *)&normal, 22, 3.5f);
     fn_1_7099C((EffectParticle *)&effect, (Vec3 *)&normal, 0, 0.1f, 30.0f);
@@ -1258,7 +1258,7 @@ void fn_1_69BCC(Effect69BCC *effect) {
 
     if (effect->state & 1) {
         fn_1_862D4(effect->id, &carPos);
-        memset(&spark, 0, 0xe8);
+        memset(&spark, 0, sizeof(spark));
         spark.id = effect->id;
         spark.kind = 5;
         spark.flags = 1;
@@ -1309,7 +1309,7 @@ void fn_1_69BCC(Effect69BCC *effect) {
     if (power > 0.0f && speed > 0.0f) {
         f32 push;
         f32 width;
-        memset(&glow, 0, 0xe8);
+        memset(&glow, 0, sizeof(glow));
         glow.flags = 0xffff;
         glow.id = effect->id;
         fn_1_8636C(glow.id, glow.mtx);
@@ -1346,7 +1346,7 @@ void fn_1_69BCC(Effect69BCC *effect) {
     }
 
     if (power > 0.3f && speed > 0.3f && (fn_1_864E8(effect->id) & 0x800000)) {
-        memset(&trail, 0, 0xe8);
+        memset(&trail, 0, sizeof(trail));
         trail.flags = 1;
         trail.id = effect->id;
         fn_1_8636C(trail.id, trail.mtx);
@@ -1448,7 +1448,7 @@ void fn_1_6A7A4(uptr arg0, void *arg1) {
         break;
     }
     v2 = (u8 *)v0 + 0x244;
-    memset(&effect, 0, 0xe8);
+    memset(&effect, 0, sizeof(effect));
     effect.id = *(s16 *)((u8 *)arg0 + 0x18);
     effect.kind = 5;
     effect.flags = 0xffff;
@@ -2386,7 +2386,7 @@ void fn_1_6BFB8(uptr arg0) {
         }
         if (v4 > 100.0f) return;
     }
-    memset(&loc_20, 0, 0xe8);
+    memset(&loc_20, 0, sizeof(loc_20));
     loc_20.id = FIELD(s16,arg0,0x18);
     loc_20.kind = 12;
     loc_20.owner = 0xffff;
@@ -4508,7 +4508,7 @@ void fn_1_6F288(EffectParticle *arg0) {
 
     result = fn_1_864E8(arg0->id);
     fn_1_867CC(arg0->id, temp);
-    memset(&data, 0, 0xe8);
+    memset(&data, 0, sizeof(data));
     data.id = arg0->id;
     data.kind = 0x1c;
     data.owner = 0xffff;
@@ -5133,7 +5133,7 @@ void fn_1_6FD58(Struct_1_6FD58 *arg0, Vec3 *arg1, f32 arg2, f32 arg3) {
     (lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB, (s32)((lbl_801A63C0 >> 16) & 0x7FFF))
 
 #include "mathutil_mtxA_set_translate.h"
-void fn_1_6FFA0(EffectParticle *car, u32 arg1, u32 arg2) {
+void fn_1_6FFA0(EffectParticle *car, Vec3 *arg1, u32 arg2) {
     Vec3 pos;
     Vec3 dir;
     EffectParticle work;

@@ -297,38 +297,6 @@ typedef double fn_10_23990_f64;
 
 typedef unsigned long fn_10_23990_size_t;
 
-/* lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28} */
-typedef struct {
-fn_10_23990_u32 unk_0; /* 11 loads, 6 stores */
-fn_10_23990_u32 unk_4; /* 1 loads, 1 stores */
-fn_10_23990_u32 unk_8; /* 4 loads, 1 stores */
-fn_10_23990_u8 unk_C; /* 8 loads, 1 stores */
-fn_10_23990_u8 unk_D; /* 5 loads, 4 stores */
-fn_10_23990_u8 unk_E; /* 10 loads, 3 stores */
-fn_10_23990_u8 unk_F; /* 3 loads, 12 stores */
-fn_10_23990_u8 unk_10; /* 1 loads, 0 stores */
-fn_10_23990_u8 unk_11; /* 2 loads, 1 stores */
-fn_10_23990_u16 unk_12; /* 3 loads, 3 stores */
-fn_10_23990_u8 unk_14; /* 2 loads, 2 stores */
-fn_10_23990_u8 unk_15; /* 2 loads, 2 stores */
-fn_10_23990_u8 unk_16; /* 2 loads, 2 stores */
-fn_10_23990_u8 unk_17; /* 2 loads, 2 stores */
-fn_10_23990_u32 unk_18; /* 1 loads, 1 stores */
-fn_10_23990_u32 unk_1C; /* 1 loads, 1 stores */
-fn_10_23990_u32 unk_20; /* 3 loads, 2 stores */
-fn_10_23990_u8 pad_24[0x4];
-fn_10_23990_u8 unk_28; /* 1 loads, 0 stores */
-fn_10_23990_u8 pad_29[0xD];
-fn_10_23990_u8 unk_36; /* 2 loads, 1 stores */
-fn_10_23990_u8 unk_37; /* 0 loads, 1 stores */
-fn_10_23990_u8 pad_38[0x2];
-fn_10_23990_u8 unk_3A; /* 2 loads, 2 stores */
-fn_10_23990_u8 unk_3B; /* 5 loads, 2 stores */
-fn_10_23990_u32 unk_3C; /* 4 loads, 2 stores */
-} fn_10_23990_Obj_4_bss_5680_Target;
-
-
-
 /* lbl_4_data_2F78: .data size 0xA0, referenced by 5 functions, shape {} */
 
 /* lbl_4_bss_5684: .bss size 0x1, referenced by 3 functions, shape {'object': 3} */
@@ -423,7 +391,7 @@ fn_10_23990_f32 v24;
 fn_10_23990_f64 v25;
 fn_10_23990_f32 v26;
 fn_10_23990_f32 v27;
-struct { fn_10_23990_u32 a[22]; } loc_18;
+FontDrawPacket loc_18;
 Sig_fn_800081C8_Color loc_14;
 Sig_fn_800081C8_Color loc_10;
 Sig_fn_800081C8_Color loc_C;
@@ -446,7 +414,7 @@ fn_1_494DC(v1);
 v1 = 9;
 fn_1_495C8(v1);
 fn_1_4966C(12.0f, 0.0f);
-v1 = (*(fn_10_23990_Obj_4_bss_5680_Target * *)&lbl_10_bss_55CD8)->unk_3C;
+v1 = (*(Obj_4_bss_5680_Target **)&lbl_10_bss_55CD8)->unk_3C;
 v8 = (struct OptionNameEntry *)v1 + *(fn_10_23990_u8 *)arg0;
 v19 = v8->cursor;
 v3 = (v19 - 10);
@@ -515,7 +483,7 @@ v3 = ((v12 - v3) << 1);
 v1 = (fn_10_23990_u32)strncat((char *)v1, (const char *)v2, v3);
 }
 v2 = (fn_10_23990_s32)(*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0));
-v1 = (fn_10_23990_u32)(*(fn_10_23990_Obj_4_bss_5680_Target * *)&lbl_10_bss_55CD8);
+v1 = (fn_10_23990_u32)(*(Obj_4_bss_5680_Target **)&lbl_10_bss_55CD8);
 if ((fn_10_23990_u32)v2 == *(fn_10_23990_u8 *)((fn_10_23990_u8 *)v1 + 13)) {
 fn_10_23990_u32 b14;
 v2 = (fn_10_23990_s32)((v0 + 6));
@@ -536,7 +504,7 @@ v4 = b14;
 { fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)"%s\x81@\x81@\x81@%s"; v2 = __reg_value_v2; }
 v1 = sprintf((char *)v1, (const char *)(fn_10_23990_u32)v2, v3, v4);
 }
-v1 = (fn_10_23990_u32)(*(fn_10_23990_Obj_4_bss_5680_Target * *)&lbl_10_bss_55CD8);
+v1 = (fn_10_23990_u32)(*(Obj_4_bss_5680_Target **)&lbl_10_bss_55CD8);
 v1 = *(fn_10_23990_u8 *)((fn_10_23990_u8 *)v1 + 13);
 v1 = (*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0) - v1);
 if (v1 < 0) {
@@ -628,12 +596,12 @@ state_value += 8;
 *(fn_10_23990_u32 *)((fn_10_23990_u8 *)v3 + 8) = v22;
 v3 += 8;
 }
-loc_18.a[0] = v15;
+loc_18.image = v15;
 v3 = *(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 1);
 v1 = (fn_10_23990_s8)v3;
 v26 = (fn_10_23990_f32)(fn_10_23990_s32)v2 * *(fn_10_23990_f32 *)((fn_10_23990_u8 *)arg0 + 8);
 v5 = (fn_10_23990_f32)(v1 + 320);
-*(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 4) = v5 + v26;
+loc_18.x = v5 + v26;
 if (__abs((fn_10_23990_s32)v2) > 0) {
 v3 = 1;
 if ((fn_10_23990_s32)v2 < 0) v3 = -1;
@@ -641,16 +609,16 @@ state_value = (fn_10_23990_s32)v2 >> 31;
 v1 = state_value ^ (fn_10_23990_s32)v2;
 v1 -= state_value;
 v6 = 12.0;
-v7 = *(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 4);
-*(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 4) = v7 + v6 * (v3 * v1);
+v7 = loc_18.x;
+loc_18.x = v7 + v6 * (v3 * v1);
 }
-*(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 8) = (fn_10_23990_f32)(fn_10_23990_u32)*(fn_10_23990_u16 *)((fn_10_23990_u8 *)arg0 + 4);
-*(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 12) = v24;
-loc_18.a[12] = 10;
+loc_18.y = (fn_10_23990_f32)(fn_10_23990_u32)*(fn_10_23990_u16 *)((fn_10_23990_u8 *)arg0 + 4);
+loc_18.z = v24;
+loc_18.flags = 10;
 v5 = 1.0f;
 v27 = *(fn_10_23990_f32 *)((fn_10_23990_u8 *)arg0 + 8) / v25;
-*(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 20) = v27;
-*(fn_10_23990_f32 *)((fn_10_23990_u8 *)&loc_18 + 16) = v27;
+loc_18.scale_y = v27;
+loc_18.scale_x = v27;
 {
 Sig_fn_800081C8_Color black = {0, 0, 0, 255};
 Sig_fn_800081C8_Color white = {255, 255, 255, 255};
@@ -658,8 +626,8 @@ loc_10 = black;
 loc_C = white;
 v1 = fn_800081C8(loc_10, loc_C, v5);
 }
-loc_18.a[14] = v1;
-fn_1_4F734((FontDrawPacket *)&loc_18);
+*(u32 *)loc_18.color = v1;
+fn_1_4F734(&loc_18);
 v20 = strstr(v20 + 2, (const fn_10_23990_u8 *)"\x81\xe8");
 }
 v2 = (fn_10_23990_s8)*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 1);
@@ -1371,8 +1339,8 @@ Node *n;
 u32 i;
 struct { u32 value; } j;
 u16 *clear;
-lbl_10_bss_55CD8 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, 0x40, "name_entry.c", 0x4ef);
-fn_800793D4(lbl_10_bss_55CD8, 0, 0x40);
+lbl_10_bss_55CD8 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", 0x4ef);
+fn_800793D4(lbl_10_bss_55CD8, 0, sizeof(Obj_4_bss_5680_Target));
 lbl_10_bss_55CD8->unk_4 = arg0;
 lbl_10_bss_55CD8->unk_8 = arg1;
 fn_1_435C(arg0);

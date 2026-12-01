@@ -499,7 +499,7 @@ void fn_1_DCFA4(uptr arg0) {
         draw_vec(&out2, angles2, p_lbl_1_rodata_6780);
         fn_1_56298(*(f32 *)(p_lbl_1_rodata_6780+0x20), *(f32 *)(p_lbl_1_rodata_6780+0x20), *(f32 *)(p_lbl_1_rodata_6780+0x20), *(f32 *)(p_lbl_1_rodata_6780+0x20));
         if ((*(u64 *)(arg0+312) & 0x80000000ULL) != 0) {
-            v0 = *(u32 *)(arg0+0x144);
+            v0 = *(uptr *)(arg0+0x144);
             psvec_sub(&loc_74, (void *)(arg0+0x54), &delta2);
             lbl_8006D784(&m2);
             lbl_8006DBAC((void *)(v0+0x14c));
@@ -687,7 +687,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
     f32 v7;
     f32 v11;
     f32 v14;
-    u32 v17;
+    uptr v17;
     s16 i;
     uptr v18;
     s32 v19;

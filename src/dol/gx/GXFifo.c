@@ -172,14 +172,14 @@ void __GXSaveCPUFifoAux(GXFifoObj *fifo) {
     int interrupts = OSDisableInterrupts();
 
     GXFlush();
-    fifo->base = (void *)(uptr)(__piReg[3] + 0x80000000);
-    fifo->end = (void *)(uptr)(__piReg[4] + 0x80000000);
-    fifo->write_ptr = (void *)(uptr)((__piReg[5] & ~0x4000000) + 0x80000000);
+    fifo->base = FZGX_GX_CPU_POINTER(__piReg[3]);
+    fifo->end = FZGX_GX_CPU_POINTER(__piReg[4]);
+    fifo->write_ptr = FZGX_GX_CPU_POINTER(__piReg[5] & ~0x4000000);
     if (lbl_801A6BFC != 0) {
         do {
             uptr temp = __cpReg[29] << 16;
             temp |= __cpReg[28];
-            fifo->read_ptr = (void *)(temp + 0x80000000);
+            fifo->read_ptr = FZGX_GX_CPU_POINTER(temp);
         } while (0);
         do {
             u32 temp = __cpReg[25] << 16;

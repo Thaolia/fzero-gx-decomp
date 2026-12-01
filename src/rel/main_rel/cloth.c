@@ -111,12 +111,12 @@ extern void fn_80008BA8(void *dst, void *src, u32 size);
 /* fzgx:begin fn_1_101AE8 */
 struct fn_1_101AE8_lbl_1_bss_85250 {
     u8 pad_0[0xC];
-    u32 unk_C;
-    u32 unk_10;
+    uptr unk_C;
+    uptr unk_10;
     u8 pad_14[0x4];
-    u32 unk_18;
+    uptr unk_18;
     u8 pad_1C[0x4];
-    u32 unk_20;
+    uptr unk_20;
 };
 
 
@@ -124,11 +124,11 @@ void fn_1_101AE8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     struct fn_1_101AE8_lbl_1_bss_85250 *p_lbl_1_bss_85250;
     uptr v0;
     uptr v1;
-    u32 v2;
+    uptr v2;
     uptr v3;
     u32 v4;
     uptr v5;
-    u32 v6;
+    uptr v6;
     u32 v7;
     p_lbl_1_bss_85250 = (struct fn_1_101AE8_lbl_1_bss_85250 *)&(*((struct fn_1_101AE8_lbl_1_bss_85250 *)&lbl_1_bss_85250));
     fn_1_435C(arg0);
@@ -152,14 +152,14 @@ void fn_1_101AE8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     v3 = (uptr)&lbl_1_data_3F17C;
     v4 = *(u32 *)(v5);
     v5 = 257;
-    fn_1_46B4(v4, (void *)(uptr)v2, (const char *)v3, v5);
+    fn_1_46B4(v4, (void *)v2, (const char *)v3, v5);
     p_lbl_1_bss_85250->unk_18 = 0;
     }
     v6 = p_lbl_1_bss_85250->unk_20;
     v7 = v4;
     if (v6 != 0) {
     v7 = (*((struct fn_1_101AE8_lbl_801A6410 *)&lbl_801A6410)).unk_0;
-    fn_1_46B4(v7, (void *)(uptr)v6, (const char *)&lbl_1_data_3F17C, 258);
+    fn_1_46B4(v7, (void *)v6, (const char *)&lbl_1_data_3F17C, 258);
     p_lbl_1_bss_85250->unk_20 = 0;
     }
 }
@@ -194,6 +194,14 @@ typedef struct Sig_fn_1_1024C4_Point1024C4 {
 static inline void fn_1_101BC4_copy12(volatile struct fn_1_101BC4_Copy12 *dst, const volatile struct fn_1_101BC4_Copy12 *src) {
     *dst = *src;
 }
+
+/* an edge record at unk_20: the two node records it joins, its rest length and three constants */
+typedef struct {
+    uptr a;
+    uptr b;
+    f32 rest;
+    f32 k[3];
+} fn_1_101BC4_Edge;
 
 void fn_1_101BC4(uptr arg0) {
     const struct fn_1_101BC4_lbl_1_rodata_77F8 *p_lbl_1_rodata_77F8;
@@ -427,7 +435,7 @@ void fn_1_101BC4(uptr arg0) {
         v49 = v47 * (v48 + 1) + v48 * (v47 + 1);
         p_lbl_1_bss_85250->unk_24 = v49;
         p_lbl_1_bss_85250->unk_20 = (Obj_1_bss_85250_At20 *)
-            fn_1_4630(*(int *)&lbl_801A6410, v49 * 24, (const char *)&lbl_1_data_3F17C, 433);
+            fn_1_4630(*(int *)&lbl_801A6410, v49 * sizeof(fn_1_101BC4_Edge), (const char *)&lbl_1_data_3F17C, 433);
         v2 = 0;
         v4 = (uptr)p_lbl_1_bss_85250->unk_18;
         v6_2 = 0;
@@ -436,18 +444,18 @@ void fn_1_101BC4(uptr arg0) {
                 v50 = ((Obj_1_bss_85250_At18 *)v4)->unk_14;
                 if (__fabs((v50 - ((Obj_1_bss_85250_At18 *)v4)->unk_58)) < p_lbl_1_rodata_77F8->unk_88) {
                     v51 = v4 + 68;
-                    *(u32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24) = v4;
-                    *(u32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24 + 4) = v51;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].a = v4;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].b = v51;
                     v15 = fn_1_1024C4( (const Point1024C4 *)((const Sig_fn_1_1024C4_Point1024C4 *)v4), (const Point1024C4 *)((const Sig_fn_1_1024C4_Point1024C4 *)v51));
                     v0 = (uptr)p_lbl_1_bss_85250->unk_20;
                     v53 = p_lbl_1_rodata_77F8->unk_90;
-                    *(f32 *)(v0 + v6_2 * 24 + 8) = v15;
+                    ((fn_1_101BC4_Edge *)v0)[v6_2].rest = v15;
                     v16 = p_lbl_1_rodata_77F8->unk_94;
                     v52 = (uptr)p_lbl_1_bss_85250->unk_20;
                     v28 = p_lbl_1_rodata_77F8->unk_98;
-                    *(f32 *)(v52 + v6_2 * 24 + 12) = v53;
-                    *(f32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24 + 16) = v16;
-                    *(f32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24 + 20) = v28;
+                    ((fn_1_101BC4_Edge *)v52)[v6_2].k[0] = v53;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].k[1] = v16;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].k[2] = v28;
                     v6_2++;
                 }
             }
@@ -463,18 +471,18 @@ void fn_1_101BC4(uptr arg0) {
             for (; v60 < p_lbl_1_bss_85250->unk_1C; v60++, v59 += 68) {
                 if (((Obj_1_bss_85250_At18 *)v4)->unk_1 == 1 && ((Obj_1_bss_85250_At18 *)v59)->unk_1 == 1 &&
                     __fabs((((Obj_1_bss_85250_At18 *)v4)->unk_18 - ((Obj_1_bss_85250_At18 *)v59)->unk_18)) < v3) {
-                    *(u32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24) = v4;
-                    *(u32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24 + 4) = v59;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].a = v4;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].b = v59;
                     v15 = fn_1_1024C4( (const Point1024C4 *)((const Sig_fn_1_1024C4_Point1024C4 *)v4), (const Point1024C4 *)((const Sig_fn_1_1024C4_Point1024C4 *)v59));
                     v0 = (uptr)p_lbl_1_bss_85250->unk_20;
                     v62 = p_lbl_1_rodata_77F8->unk_90;
-                    *(f32 *)(v0 + v6_2 * 24 + 8) = v15;
+                    ((fn_1_101BC4_Edge *)v0)[v6_2].rest = v15;
                     v16 = p_lbl_1_rodata_77F8->unk_94;
                     v52 = (uptr)p_lbl_1_bss_85250->unk_20;
                     v28 = p_lbl_1_rodata_77F8->unk_98;
-                    *(f32 *)(v52 + v6_2 * 24 + 12) = v62;
-                    *(f32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24 + 16) = v16;
-                    *(f32 *)((uptr)p_lbl_1_bss_85250->unk_20 + v6_2 * 24 + 20) = v28;
+                    ((fn_1_101BC4_Edge *)v52)[v6_2].k[0] = v62;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].k[1] = v16;
+                    ((fn_1_101BC4_Edge *)p_lbl_1_bss_85250->unk_20)[v6_2].k[2] = v28;
                     v6_2++;
                     break;
                 }
@@ -643,7 +651,7 @@ typedef struct {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_C;
+    uptr unk_C;
     fn_1_102750_Table *unk_10;
     u32 unk_14;
     fn_1_102750_Node *unk_18;
@@ -835,7 +843,7 @@ typedef struct {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
-    u32 unk_C;
+    uptr unk_C;
     fn_1_102C08_Table *unk_10;
     u32 unk_14;
     fn_1_102C08_Node *unk_18;

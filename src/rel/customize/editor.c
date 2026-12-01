@@ -21,9 +21,11 @@ typedef struct { u32 c; } Col4;
 
 typedef struct EditPacket {
     union {
-        u32 a[22];
+        u32 a[18];
         struct {
-            u8 pad_0[0x50];
+            u8 pad_0[0x48];
+            void *pixels;
+            void *secondary;
             void (*callback)(void);
             u32 unk_54;
         } named;
@@ -41,7 +43,11 @@ typedef struct DrawPacket {
     u32 unk_30;
     u8 pad_34[0x8];
     u32 unk_3C;
-    u8 pad_40[0x18];
+    u8 pad_40[0x8];
+    void *pixels;
+    void *secondary;
+    void (*callback)(void);
+    u32 unk_54;
 } DrawPacket;
 
 typedef struct StickInput {
@@ -417,7 +423,7 @@ void fn_3_15F44(void) {
     PF(16) = v7; PF(20) = v7;
     loc_C.a[12] = v12;
     PF(44) = 0.0f;
-    loc_C.a[20] = (uptr)fn_3_1683C;
+    loc_C.named.callback = (void (*)(void))fn_3_1683C;
     fn_1_4F734((FontDrawPacket *)&loc_C);
 
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;

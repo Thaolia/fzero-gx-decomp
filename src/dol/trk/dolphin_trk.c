@@ -25,7 +25,7 @@ u8 gTRKInterruptVectorTable[0x1F34];
 #endif
 
 extern u32 fn_8008B0E0(void);
-extern void fn_8008AFF0(u32, u32);
+extern void fn_8008AFF0(uptr, u32);
 extern u32 fn_8008D440(void);
 
 void TRKSaveExtended1Block(void);

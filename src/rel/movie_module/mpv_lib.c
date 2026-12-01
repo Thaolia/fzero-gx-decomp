@@ -32,7 +32,7 @@ typedef struct MovieObject {
     u8 pad_018c[4];
     MovieCallback callbacks[1];
 } MovieObject;
-extern u32 lbl_12_bss_5280;
+extern uptr lbl_12_bss_5280;
 extern void fn_12_CBC4(void);
 extern uptr lbl_12_bss_528C[25];
 extern s32 fn_12_A660(void *, s32);
@@ -256,7 +256,7 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
         }
         callbacks = (MovieCallback *)lbl_12_bss_528C;
     } else {
-        (((u32 *)&lbl_12_bss_5280))[0] = (uptr)movie;
+        (((uptr *)&lbl_12_bss_5280))[0] = (uptr)movie;
         if (movie == 0) {
             result = -1;
         } else if (movie->state != 2) {
@@ -284,14 +284,14 @@ void fn_12_CBC4(void) {
 /* fzgx:begin fn_12_CBC8 */
 /* --- rel/movie_module/fn_12_CBC8.c --- */
 
-s32 fn_12_CBC8(u32 arg0) {
+s32 fn_12_CBC8(uptr arg0) {
     u32 v0;
     s32 v1;
     s32 t0;
     uptr movie;
 
     movie = arg0;
-    (((u32 *)&lbl_12_bss_5280))[0] = movie;
+    (((uptr *)&lbl_12_bss_5280))[0] = movie;
     if (movie == 0) {
         t0 = -1;
     } else if (*(s32 *)((u8 *)movie + 392) != 2) {

@@ -985,8 +985,8 @@ void fn_4_D878(void);
 /* .bss, in address order. Zero-initialized definitions keep their source order. */
 u16 lbl_4_bss_0 = 0;
 u8 lbl_4_bss_2 = 0;
-u32 lbl_4_bss_4 = 0;
-u32 lbl_4_bss_8 = 0;
+uptr lbl_4_bss_4 = 0;
+uptr lbl_4_bss_8 = 0;
 u8 lbl_4_bss_C = 0;
 u8 lbl_4_bss_D = 0;
 u8 lbl_4_bss_E = 0;

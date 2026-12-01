@@ -48,7 +48,7 @@ void fn_12_365C(const MovieData *movie, f32 *out0, f32 *out1) {
 /* --- rel/movie_module/fn_12_3670.c --- */
 extern f32 lbl_12_rodata_4EC;
 extern u32 lbl_12_rodata_4F0;
-extern void fn_12_309C(u32, u32, u32);
+extern void fn_12_309C(uptr, uptr, uptr);
 
 
 void fn_12_3670(void *arg0, f32 farg0, f32 farg1) {

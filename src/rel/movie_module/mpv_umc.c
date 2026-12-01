@@ -102,7 +102,7 @@ extern MPVMCFunction lbl_12_bss_6948[2][2][2];
 extern void fn_12_12324(u8 *src, u32 *table, void *unused);
 extern void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets, const MPVPlaneSet *planes, const MPVMotionInfo *motion);
 extern void fn_12_118E8(McBiSrc *src, McDst *out, s32 cbp);
-extern u32 fn_12_11CE0(McSrc *src, McDst *out, s32 cbp);
+extern uptr fn_12_11CE0(McSrc *src, McDst *out, s32 cbp);
 extern void fn_12_DC78(MPVMCContext *context);
 extern void fn_12_1FADC(MPVMCContext *context);
 extern void fn_12_D55C(MPVMCContext *context);
@@ -304,7 +304,7 @@ void fn_12_118E8(McBiSrc *src, McDst *out, s32 cbp) {
 /* Six 8x8 blocks: a coded block adds its residual to the prediction, an
  * uncoded one copies the prediction; aligned destinations are zeroed by line
  * first so the stores do not fetch them. */
-u32 fn_12_11CE0(McSrc *src, McDst *out, s32 cbp) {
+uptr fn_12_11CE0(McSrc *src, McDst *out, s32 cbp) {
     s16 * coef_base;
     u8 *d;
     s16 *coef;
@@ -518,7 +518,7 @@ struct fn_12_120E4_MovieModule {
     u8 unk_2c4[0x20];
     u32 unk_2e4;
     u8 unk_2e8[0x2c];
-    void *unk_314;
+    u32 unk_314; /* the coded block pattern */
 };
 
 
@@ -541,7 +541,7 @@ void fn_12_120E4(fn_12_120E4_MovieModule *module) {
 
     {
         u8 *p120 = (u8 *)module + 0x120;
-        fn_12_118E8( (McBiSrc *)(void *)(header), (McDst *)(void *)(p120), (sptr)(void *)(module->unk_314));
+        fn_12_118E8( (McBiSrc *)(void *)(header), (McDst *)(void *)(p120), module->unk_314);
     }
 }
 #pragma opt_propagation reset

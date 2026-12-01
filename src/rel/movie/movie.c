@@ -1016,7 +1016,7 @@ void fn_5_169C(void) {
     init.unk_8 = 1;
     init.unk_C = 0;
     lbl_1_bss_194(&init);
-    fn_80008BEC(&config, 0, 0x30);
+    fn_80008BEC(&config, 0, sizeof(config));
     config.unk_20 = 0;
     config.unk_0 = 1;
     config.unk_4 = 0xC00000;

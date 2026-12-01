@@ -9,6 +9,21 @@ extern void fn_1_9AD54(void);
 
 extern void fn_1_9A508(void);
 
+/* lbl_1_data_2A7E0.unk_3C while the ranking screen runs: three counters, a 20x20x40 occupancy
+   grid and 400 effect records whose last word is an object pointer */
+typedef struct {
+    u8 body[0x38];
+    void *obj;
+} RankingRecord;
+typedef struct {
+    u32 unk_0;
+    u32 unk_4;
+    u32 unk_8;
+    u32 grid[20][20][40];
+    RankingRecord records[400];
+} RankingWork;
+enum RankingLayout { RANKING_RECORD_SIZE = sizeof(RankingRecord), RANKING_RECORDS = (sptr)&((RankingWork *)0)->records };
+
 /* fzgx:begin fn_1_1586A8 */
 // fn_1_1586A8: empty in retail (single blr).
 void fn_1_1586A8(void) {
@@ -22,23 +37,24 @@ struct RankingResetRecord {
     u32 unk_4;
     struct RankingResetVector unk_8;
     struct RankingResetVector unk_14;
-    u8 pad_20[0x1C];
+    u8 pad_20[0x18];
+    void *unk_38;
 };
 extern u32 lbl_1_rodata_D978[3];
 extern u32 lbl_1_rodata_D984[39];
 extern void fn_1_9A508(void);
 
 void fn_1_1586AC(void) {
-    Obj_1_data_2A7E0_At3C *manager;
+    RankingWork *manager;
     s32 record_index;
     struct RankingResetRecord *record;
     s32 x;
     s32 y;
     s32 z;
-    manager = lbl_1_data_2A7E0.unk_3C;
+    manager = (RankingWork *)lbl_1_data_2A7E0.unk_3C;
     manager->unk_0 = 0;
     /* The 400-record effect pool follows the 20-by-20-by-40 occupancy grid. */
-    record = (struct RankingResetRecord *)((u8 *)manager + 0xFA0C);
+    record = (struct RankingResetRecord *)manager->records;
     for (record_index = 0; record_index < 400; record_index++, record++) {
         record->unk_0 = 0;
         record->unk_8 = *(struct RankingResetVector *)lbl_1_rodata_D978;
@@ -48,7 +64,7 @@ void fn_1_1586AC(void) {
     for (x = 0; x < 20; x++) {
         for (y = 0; y < 20; y++) {
             for (z = 0; z < 20; z++) {
-                *(u32 *)((u8 *)manager + x * 3200 + y * 160 + z * 4 + 12) = 0;
+                manager->grid[x][y][z] = 0;
             }
         }
     }
@@ -162,7 +178,7 @@ void fzgx_pool_primer_tail(f32 *f, f64 *d) {
 #pragma section code_type ".text"
 
 void fn_1_158984(void) {
-    Obj_1_data_2A7E0_At3C *data;
+    RankingWork *data;
     s32 count;
     s32 i;
     RankingSlot *slot;
@@ -181,7 +197,7 @@ void fn_1_158984(void) {
     f32 spin_y, spin_z;
     u32 color;
 
-    data = lbl_1_data_2A7E0.unk_3C;
+    data = (RankingWork *)lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD54();
     count = fn_1_58C4();
     for (i = 0; i < count; i++) {
@@ -196,7 +212,7 @@ void fn_1_158984(void) {
         }
         fn_1_627C(i);
     }
-    slot = (RankingSlot *)((u8 *)data + 0xFA0C);
+    slot = (RankingSlot *)data->records;
     for (i = 0; i < (s32)data->unk_0; i++, slot++) {
         if ((s32)data->unk_4 == 2) {
             slot->spin.x = lbl_8006D188((s32)(65536.0f * (lbl_801A66A0.unk_0 % 300) / 300.0f));
@@ -257,7 +273,7 @@ void fn_1_158984(void) {
             if (wrap_z > wrap_upper_z) slot->model->position.z = wrap_center_z - wrap_width_z;
             else if (wrap_z < wrap_center_z - wrap_width_z) slot->model->position.z = wrap_upper_z;
 no_wrap:
-            other = (RankingSlot *)(&data->unk_2724 + 0x34BA);
+            other = (RankingSlot *)data->records;
             collided = 0;
             for (j = 0; j < (s32)data->unk_0; j++, other++) {
                 if (i != j && slot->cooldown == 0) {
@@ -285,8 +301,8 @@ no_wrap:
             }
             if (collided) {
                 slot->active = 0;
-                *(s32 *)((u8 *)data + data->unk_8 * 0x3C + 0xFA0C) = 1;
-                *(s32 *)((u8 *)data + data->unk_8 * 0x3C + 0xFA10) = 60;
+                *(s32 *)((u8 *)data + data->unk_8 * RANKING_RECORD_SIZE + RANKING_RECORDS) = 1;
+                *(s32 *)((u8 *)data + data->unk_8 * RANKING_RECORD_SIZE + RANKING_RECORDS + 4) = 60;
                 data->unk_8++;
             }
         }
@@ -390,17 +406,17 @@ static inline s32 random15(void) {
 s8 fn_1_15906C(u32 arg0, struct RankingEffectObject *arg1, f32 arg2) {
     f32 *z_component;
     s32 *grid_x;
-    Obj_1_data_2A7E0_At3C *effects;
+    RankingWork *effects;
     struct RankingEffectRecord *record;
     f32 magnitude;
     s32 axis;
     struct RankingEffectObject *obj;
-    effects = lbl_1_data_2A7E0.unk_3C;
+    effects = (RankingWork *)lbl_1_data_2A7E0.unk_3C;
     switch (arg0) {
     case 0:
         if (arg1 == 0) break;
         arg1->unk_3C = 0;
-        record = (struct RankingEffectRecord *)((u8 *)effects + effects->unk_0 * 60 + 0xFA0C);
+        record = (struct RankingEffectRecord *)&effects->records[effects->unk_0];
         record->obj = arg1;
         clear_record_copy(record);
         if ((s32)effects->unk_0 < 50) {
@@ -446,9 +462,7 @@ s8 fn_1_15906C(u32 arg0, struct RankingEffectObject *arg1, f32 arg2) {
         }
         /* The grid begins after the three-word effect-manager header. */
         {
-            struct RankingGridRow { u32 cell[20][40]; };
-            ((struct RankingGridRow *)((u8 *)effects + 12))[record->ix]
-                .cell[record->iy][record->iz] = 1;
+            effects->grid[record->ix][record->iy][record->iz] = 1;
         }
         effects->unk_0++;
         effects->unk_8 = 50;

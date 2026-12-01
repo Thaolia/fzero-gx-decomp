@@ -535,7 +535,7 @@ struct fn_1_6D4_Data {
     u8 unk_A1;
     u8 unk_A2;
     u8 pad_A3;
-    u32 unk_A4;
+    void *unk_A4;
     u8 pad_A8[0x84];
     u16 unk_12C;
     u16 unk_12E;
@@ -549,7 +549,7 @@ struct fn_1_6D4_Data {
 };
 
 void fn_1_6D4(struct fn_1_6D4_Data *data) {
-    fn_80008BEC(data, 0, 0x14c);
+    fn_80008BEC(data, 0, sizeof(Obj_1_bss_8B3A0));
     data->unk_A4 = 0;
     fn_80008BEC(data->unk_C, 0, 0x80);
     data->unk_E = (u16)-1;
@@ -756,7 +756,7 @@ void fn_1_95C(void) {
     u8 *data;
     u32 *machine;
     u32 j;
-    char *name;
+    u32 name;
     u32 i;
     uptr size;
     u8 *group;
@@ -787,7 +787,7 @@ void fn_1_95C(void) {
         fn_800074C4(fn_1_15C35C(224, 0x280000, 0xFF953892, 0x153892), data, fn_1_15C35C(60, 400, 0, 576), 0, 0, 3);
 
         /* the 41 machines, last id first, each taking the next name from 0x23801CE0 */
-        name = (char *)(fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x1CE0);
+        name = fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x1CE0;
         for (i = 0; i < fn_1_15C35C(10, 8, 54, 15); i++) {
             machine = (u32 *)(data + fn_1_15C35C(3, 8, 4, 20) * 0xB4 - i * 0xB4);
             for (w = 0, dst = machine; w < 45; dst++, w++) {
@@ -795,12 +795,12 @@ void fn_1_95C(void) {
                     *dst = __lwbrx(machine, w * 4);
                 }
             }
-            machine[0] = (uptr)name;
+            machine[0] = name;
             name += strlen((char *)FZGX_MMU_ADDR(name)) + 1;
         }
 
         /* the custom parts from 0x1F04: 25 bodies, 25 cockpits, 25 boosters, all named 0x238053C0 */
-        name = (char *)(fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x53C0);
+        name = fn_1_15C35C(458, 0x140000, 0x645892, 0x1C5892) + 0x53C0;
         size = (uptr)data + 0x1F04; /* size is free again: it holds the parts base (retail register order) */
         for (j = 0; j < 3; j++) {
             group = (u8 *)size + j * fn_1_15C35C(6, 2, j + 7, j + 20) * 0xB4;
@@ -811,7 +811,7 @@ void fn_1_95C(void) {
                         *dst = __lwbrx(part, w * 4);
                     }
                 }
-                part[0] = (uptr)name;
+                part[0] = name;
             }
         }
 
@@ -1023,7 +1023,7 @@ struct fn_1_12B4_lbl_1_bss_962 {
 void fn_1_12B4(void) {
     s16 v0;
     v0 = *(s16 *)&lbl_1_bss_962;
-    OSReport((const char *)&lbl_1_data_2A20, v0, ((u8 *)&lbl_1_data_7C0 + (v0 * 44)));
+    OSReport((const char *)&lbl_1_data_2A20, v0, lbl_1_data_7C0[v0].pad);
 }
 /* fzgx:end fn_1_12B4 */
 

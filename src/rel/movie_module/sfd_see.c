@@ -326,7 +326,7 @@ extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern int fn_12_23F34(fn_12_2D008_SfdHandle *handle);
 extern u32 fn_12_23250(uptr arg0);
 extern void fn_12_2D008(fn_12_2D008_SfdHandle *handle);
-extern s32 fn_12_24990(u32 arg0);
+extern s32 fn_12_24990(uptr arg0);
 extern s32 fn_12_24A88(void *arg0, u32 arg1);
 
 /* fzgx:begin fn_12_2D008 */

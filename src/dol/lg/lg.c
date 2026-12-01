@@ -134,8 +134,9 @@ typedef struct Fn8006BE0CLight {
             s16 unk_10;
             s16 unk_12;
         } t7;
-        u8 raw[0x1C];
+        u8 raw[0x18];
     } u;
+    void *owner; /* LGEffect.owner: the record and this view share one layout */
     u32 flags;
     u8 pad_2C[0xC];
     s32 lo;
@@ -200,7 +201,7 @@ typedef struct LGFFData {
     /* WARNING: compiler-diff device, not original code: volatile pointer member orders the values load before the generation load in fn_8006BC84; plain u32 * 10 diff lines */
     u32 *volatile values;
     LGEffect *items[64];
-    u8 pad_1F4[0x1000];
+    LGEffect effects[64];
     s32 unk_11F4;
 } LGFFData;
 
@@ -805,7 +806,7 @@ s32 fn_8006BA74(LGFFData *arg0, u32 *out, u8 *status) {
     } else {
         index = value & 0x3F;
         state = *status;
-        record = (LGEffect *)((u8 *)arg0 + (index << 6) + 0x1F4);
+        record = &arg0->effects[index];
         switch (state) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
             fn_8006BCF8(record);

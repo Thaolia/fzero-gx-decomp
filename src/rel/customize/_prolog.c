@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 #include "rel/main_rel/game_mode.h"
@@ -499,8 +500,8 @@ void _prolog(void) {
     fn_80008BEC(&_prolog__fzgx_obj_lbl_3_bss_20844, 0, 2);
     _prolog__fzgx_obj_lbl_3_bss_20848 = 1;
     fn_1_A0680();
-    _prolog__fzgx_obj_lbl_3_bss_2084C = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BA);
-    _prolog__fzgx_obj_lbl_3_bss_20850 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], 0x9BC, _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BB);
+    _prolog__fzgx_obj_lbl_3_bss_2084C = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], TASK_POOL_SIZE(0x20), _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BA);
+    _prolog__fzgx_obj_lbl_3_bss_20850 = (uptr)fn_1_45D0((*(u32 (*)[])&lbl_801A6410)[0], TASK_POOL_SIZE(0x20), _prolog__lbl_3_data_11DC__fzgx_offset_0, 0x3BB);
     fn_1_3CF0((void *)_prolog__fzgx_obj_lbl_3_bss_2084C, 0x20);
     fn_1_3CF0((void *)_prolog__fzgx_obj_lbl_3_bss_20850, 0x20);
     lbl_1_bss_970.unk_0 = 0;
@@ -830,6 +831,22 @@ typedef struct CustomizePool {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #define PATH(data) (*(char **)(((u32)(data) + 0xe80) + (lbl_3_bss_2437C[0] * 0x18 + lbl_801A66B4 * 4)))
+#ifdef __MWERKS__
+#define CB4_PATHS(data) ((uptr)(data) + 0xe80)
+#define CB4_ROW 0x18
+#define CB4_SLOT 4
+#define CB4_SUFFIX(data) ((data)->suffix)
+#define CB4_NAMES(data) ((data)->names)
+#else
+/* Retail addresses the module's .data from one base (lbl_3_data_0); elsewhere the name table
+   (lbl_3_data_630), the path table (lbl_3_data_E80, [2][6]) and the suffix are separate objects. */
+extern char *lbl_3_data_630[6];
+#define CB4_PATHS(data) ((uptr)lbl_3_data_E80)
+#define CB4_ROW (6 * sizeof(char *))
+#define CB4_SLOT sizeof(char *)
+#define CB4_SUFFIX(data) lbl_3_data_15CC
+#define CB4_NAMES(data) lbl_3_data_630
+#endif
 
 extern f32 lbl_3_rodata_0[];
 extern u8 lbl_3_bss_2437C[44];
@@ -866,30 +883,30 @@ void fn_3_CB4(const char *name) {
         fn_1_49590(pool->values[0x14 / 4]);
         fn_1_4966C(pool->more[1], pool->more[3]);
     }
-    row = lbl_3_bss_2437C[0] * 0x18;
-    offset = row + lbl_801A66B4 * 4;
-    paths = (uptr)data + 0xe80;
-    fn_3_BFC(buffer, (void *)name, data->suffix, *(char **)(paths + offset));
+    row = lbl_3_bss_2437C[0] * CB4_ROW;
+    offset = row + lbl_801A66B4 * CB4_SLOT;
+    paths = CB4_PATHS(data);
+    fn_3_BFC(buffer, (void *)name, CB4_SUFFIX(data), *(char **)(paths + offset));
     {
         uptr paths;
         s32 row;
         s32 offset;
-        row = lbl_3_bss_2437C[0] * 0x18;
-        offset = row + lbl_801A66B4 * 4;
-        paths = (uptr)data + 0xe80;
-        fn_3_BFC(buffer, buffer, data->suffix, *(char **)(paths + offset));
+        row = lbl_3_bss_2437C[0] * CB4_ROW;
+        offset = row + lbl_801A66B4 * CB4_SLOT;
+        paths = CB4_PATHS(data);
+        fn_3_BFC(buffer, buffer, CB4_SUFFIX(data), *(char **)(paths + offset));
     }
     {
         uptr paths;
         s32 row;
         s32 offset;
-        row = lbl_3_bss_2437C[0] * 0x18;
-        offset = row + lbl_801A66B4 * 4;
-        paths = (uptr)data + 0xe80;
-        fn_3_BFC(buffer, buffer, data->suffix, *(char **)(paths + offset));
+        row = lbl_3_bss_2437C[0] * CB4_ROW;
+        offset = row + lbl_801A66B4 * CB4_SLOT;
+        paths = CB4_PATHS(data);
+        fn_3_BFC(buffer, buffer, CB4_SUFFIX(data), *(char **)(paths + offset));
     }
     {
-        names = data->names;
+        names = CB4_NAMES(data);
         if (name == names[lbl_801A66B4]) {
             names = (char **)&color;
             fn_1_53C9C(names, buffer, pool->values[1], pool->more[4], pool->more[5], pool->more[6], pool->more[7]);
@@ -902,6 +919,11 @@ void fn_3_CB4(const char *name) {
     fn_1_4AEB4(pool->values[0x44 / 4]);
 }
 #undef PATH
+#undef CB4_PATHS
+#undef CB4_ROW
+#undef CB4_SLOT
+#undef CB4_SUFFIX
+#undef CB4_NAMES
 /* fzgx:end fn_3_CB4 */
 
 /* fzgx:begin fn_3_E64 */
@@ -967,7 +989,7 @@ typedef struct {
 struct fn_3_E64_InitData { u32 words[41]; };
 
 struct fn_3_E64_fn_3_60C8_lbl_1_bss_6D82C {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 typedef struct {
@@ -1635,16 +1657,16 @@ void fn_3_131C(s32 arg0, void *arg1) {
 
     fn_3_BFC(scratch, arg1, (*(char (*)[])&lbl_3_data_15CC),
              *(const char **)((*(u8 (*)[])&lbl_3_data_E80) +
-                              (*(u8 (*)[])&lbl_3_bss_2437C)[0] * 0x18 +
-                              lbl_801A66B4 * 4));
+                              (*(u8 (*)[])&lbl_3_bss_2437C)[0] * (s32)(6 * sizeof(char *)) +
+                              lbl_801A66B4 * (s32)sizeof(char *)));
     fn_3_BFC(scratch, scratch, (*(char (*)[])&lbl_3_data_15CC),
              *(const char **)((*(u8 (*)[])&lbl_3_data_E80) +
-                              (*(u8 (*)[])&lbl_3_bss_2437C)[0] * 0x18 +
-                              lbl_801A66B4 * 4));
+                              (*(u8 (*)[])&lbl_3_bss_2437C)[0] * (s32)(6 * sizeof(char *)) +
+                              lbl_801A66B4 * (s32)sizeof(char *)));
     fn_3_BFC(scratch, scratch, (*(char (*)[])&lbl_3_data_15CC),
              *(const char **)((*(u8 (*)[])&lbl_3_data_E80) +
-                              (*(u8 (*)[])&lbl_3_bss_2437C)[0] * 0x18 +
-                              lbl_801A66B4 * 4));
+                              (*(u8 (*)[])&lbl_3_bss_2437C)[0] * (s32)(6 * sizeof(char *)) +
+                              lbl_801A66B4 * (s32)sizeof(char *)));
     fn_1_4A0D8(scratch);
     fn_1_4AEC0(0);
     fn_1_4AEB4(0.0f);
@@ -3721,8 +3743,8 @@ void fn_3_3E58(void) {
     p_lbl_3_data_0->unk_B8 = v1;
     }
     v0 = 46;
-    v1 = *(u32 *)&lbl_1_bss_6EAD0;
-    v1 = *(u32 *)(v1);
+    v1 = *(uptr *)&lbl_1_bss_6EAD0;
+    v1 = *(uptr *)(v1);
     fn_1_A176C((void *)v1, v0);
     v0 = (uptr)&lbl_3_bss_120;
     v1 = 133;
@@ -5494,7 +5516,7 @@ struct fn_3_60C8_fn_3_60C8_lbl_3_bss_20854 {
     uptr unk_0;
 };
 struct fn_3_60C8_fn_3_60C8_lbl_1_bss_6D82C {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 extern void fn_1_12A734(s32);
@@ -5507,7 +5529,7 @@ void fn_3_60C8(void) {
     struct fn_3_60C8_fn_3_60C8_lbl_3_bss_20854 *p_lbl_3_bss_20854;
     u32 v0;
     s32 v2;
-    u32 v3;
+    uptr v3;
     uptr v4;
     if ((s32)(*(struct fn_3_60C8_fn_3_60C8_lbl_3_data_11D4 *)&lbl_3_data_11D4).unk_0 != -1) {
     v0 = 1;

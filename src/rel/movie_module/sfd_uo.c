@@ -17,7 +17,9 @@ typedef struct MovieModule_u1 {
 struct Sig_fn_12_2269C_fn_12_2269C_Copy16 { u32 a[4]; };
 
 typedef struct MovieModule {
-    u8 pad_0000[0x1cd0];
+    u8 pad_0000[0x1cc8];
+    MovieEntry *entries; /* MovieModule_u1's layout: movie_state is its count */
+    u8 pad_1ccc[4];
     int movie_state;
 } MovieModule;
 extern void fn_12_24A88(void *, int);
@@ -28,7 +30,7 @@ extern void fn_12_2F1E0(MovieModule *, int, int);
 extern int fn_12_2F1F0(MovieModule *, int);
 extern int fn_12_21D50(MovieModule_u1 *module, int index);
 extern void fn_12_2F200(MovieModule *, int, int);
-extern s32 fn_12_24990(u32 arg0);
+extern s32 fn_12_24990(uptr arg0);
 
 /* fzgx:begin fn_12_2F8A0 */
 /* --- rel/movie_module/fn_12_2F8A0.c --- */

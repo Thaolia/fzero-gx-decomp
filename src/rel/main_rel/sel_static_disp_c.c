@@ -521,7 +521,7 @@ extern u8 lbl_1_bss_8E6B0[308];
 extern u16 lbl_1_bss_8E7E4[722];
 extern char * fn_1_14EBF8(s16, char *, s16);
 extern char * fn_1_14EA74(s16, char *, s16);
-extern s32 fn_1_14ED00(s16 arg0, char *arg1, s16 arg2);
+extern char *fn_1_14ED00(s16 arg0, char *arg1, s16 arg2);
 extern u32 fn_8007E96C(u32, u32, u32, u32, Sig_fn_8007E96C_fn_8007E96C_Compare);
 #ifdef __MWERKS__
 extern u8 fn_1_14E8A4__fzgx_offset_0[];
@@ -5062,7 +5062,7 @@ typedef struct {
 } Fn1_14ED00Blob;
 
 
-s32 fn_1_14ED00(s16 arg0, char *arg1, s16 arg2) {
+char *fn_1_14ED00(s16 arg0, char *arg1, s16 arg2) {
     u8 buffer[64];
     Fn1_14ED00Blob blob = *(const Fn1_14ED00Blob *)lbl_1_rodata_AF9C;
     s16 type;
@@ -5075,7 +5075,7 @@ s32 fn_1_14ED00(s16 arg0, char *arg1, s16 arg2) {
         sprintf(arg1, (const char *)(&lbl_1_data_462A4),
                     fn_1_14FDAC( (void *)(blob.rows[(s16)arg0].values[(s16)arg2]), &lbl_1_data_462A0, 2, buffer));
     }
-    return (sptr)arg1;
+    return arg1;
 }
 /* fzgx:end fn_1_14ED00 */
 
@@ -6114,7 +6114,7 @@ char *fn_1_14FEAC(s16 arg0, s16 arg1, s16 arg2, char *out, s16 arg4) {
     char *p2;
     u32 code;
     u32 flags;
-    s32 n;
+    sptr n;
     s16 j;
     char *tok;
     char *str;
@@ -6221,9 +6221,9 @@ found2:
         s2 = part0[1];
     }
     if (flags & 2) {
-        n = fn_1_14ED00(arg2, name2, arg4);
+        n = (sptr)fn_1_14ED00(arg2, name2, arg4);
     }
-    sprintf(out, (char *)((u8 *)fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_24E0), s1, s2, n);
+    sprintf(out, (char *)((u8 *)fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_24E0), s1, s2, (char *)n);
     strcpy(cache->entries[cache->next].str, out);
     cache->entries[cache->next].key = code;
     cache->entries[cache->next].id = arg4;

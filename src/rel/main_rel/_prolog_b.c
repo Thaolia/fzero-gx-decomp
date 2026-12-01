@@ -4,6 +4,7 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/pad.h"
 #include "fzgx_interior.h"
+#include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
 
 
@@ -81,49 +82,30 @@ typedef struct InputControlFloats {
 } InputControlFloats;
 
 typedef struct fn_1_426C_Node {
-    u32 field_0;
-    u32 field_4;
-    u8 pad_8[0x10];
-    void (*callback)(u32, u32);
-    u8 pad_1c[0x8];
+    void *field_0;
+    void *field_4;
+    void *next;
+    void *prev;
+    u32 id;
+    u32 unk_14;
+    void (*callback)(void *, u32);
+    u32 unk_1C;
+    void *data;
 } fn_1_426C_Node;
 
 typedef struct fn_1_426C_Manager {
-    u32 field_0;
+    void *field_0;
     fn_1_426C_Node *nodes;
 } fn_1_426C_Manager;
 
-typedef struct fn_1_3CF0_Node fn_1_3CF0_Node;
-
-struct fn_1_3CF0_Node {
-    void (*func)(void);
-    u32 unk_4;
-    struct fn_1_3CF0_Node *next;
-    struct fn_1_3CF0_Node *prev;
-    u32 id;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    void *data;
-};
-
-struct fn_1_3CF0_Mgr {
-    struct fn_1_3CF0_Node *free_list;
-    struct fn_1_3CF0_Node *fixed;
-    u32 unk_8;
-    u32 count;
-    u32 unk_10;
-    u32 unk_14;
-    struct fn_1_3CF0_Node *slots[32];
-    struct fn_1_3CF0_Node nodes[32];
-};
+#include "rel/main_rel/task_pool.h"
 
 struct fn_1_3C98_lbl_1_bss_DA5 {
     u8 unk_0;
 };
 
 struct fn_1_48B0_lbl_801A6CF8 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 struct fn_1_44B4_lbl_1_bss_DB8 {
@@ -159,8 +141,8 @@ struct fn_1_3CF0_lbl_1_data_2B80 {
 typedef struct fn_1_4374_Node fn_1_4374_Node;
 
 struct fn_1_4374_Node {
-    u32 field_0;
-    u32 field_4;
+    void *field_0;
+    void *field_4;
     fn_1_4374_Node *next;
     fn_1_4374_Node *prev;
 };
@@ -2106,7 +2088,7 @@ static inline void fn_1_3CF0_init_fixed(struct fn_1_3CF0_Mgr *mgr, struct fn_1_3
     struct fn_1_3CF0_Node *fixed_e;
     for (fixed_e = nodes; j < 32; j++, fixed_e++) {
         mgr->slots[0] = fixed_e;
-        mgr = (struct fn_1_3CF0_Mgr *)((u8 *)mgr + 4);
+        mgr = (struct fn_1_3CF0_Mgr *)((u8 *)mgr + sizeof(mgr->slots[0]));
         fixed_e->func = fn_1_4370;
         fixed_e->unk_18 = 0;
         fixed_e->next = NULL;
@@ -2174,14 +2156,19 @@ struct Fn1_3F8C_Entry {
     Fn1_3F8C_Entry *prev;
     s32 result;
     u32 stamp;
-    u32 reserved18;
+    void *reserved18;
     u32 reserved1c;
     char *name;
 };
 
 typedef struct Fn1_3F8C_Table {
     Fn1_3F8C_Entry *head;
-    u8 entries[0x14];
+    Fn1_3F8C_Entry *fixed;
+    Fn1_3F8C_Entry *current;
+    u32 count;
+    u32 unk_10;
+    u32 unk_14;
+    Fn1_3F8C_Entry *slots[32];
 } Fn1_3F8C_Table;
 
 // Retrieves an entry from the free list and links it into the indexed list.
@@ -2196,10 +2183,10 @@ sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
     }
 
     table->head = entry->next;
-    slot = (u8 *)table + priority * 4;
-    link = *(Fn1_3F8C_Entry **)(slot + 0x18);
+    slot = (u8 *)table + priority * sizeof(Fn1_3F8C_Entry *);
+    link = *(Fn1_3F8C_Entry **)(slot + LAYOUT_OFFSETOF(Fn1_3F8C_Table, slots));
     entry->next = link->next;
-    entry->prev = *(Fn1_3F8C_Entry **)(slot + 0x18);
+    entry->prev = *(Fn1_3F8C_Entry **)(slot + LAYOUT_OFFSETOF(Fn1_3F8C_Table, slots));
     entry->arg = arg;
     entry->func = func;
     entry->reserved18 = 0;
@@ -2211,7 +2198,7 @@ sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
         entry->next->prev = entry;
     }
 
-    link = *(Fn1_3F8C_Entry **)(slot + 0x18);
+    link = *(Fn1_3F8C_Entry **)(slot + LAYOUT_OFFSETOF(Fn1_3F8C_Table, slots));
     link->next = entry;
     return entry->result;
 }
@@ -2221,9 +2208,9 @@ sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
 // Store a value in the indexed entry of the active table.
 void *fn_1_4010(s32 arg0, void *arg1) {
     uptr *table = (uptr *)lbl_1_bss_DAC;
-    u8 *entry = (u8 *)table[1] + arg0 * 36;
+    u8 *entry = (u8 *)table[1] + arg0 * sizeof(struct fn_1_3CF0_Node);
 
-    *(void **)(entry + 24) = arg1;
+    *(void **)(entry + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, unk_18)) = arg1;
     return entry;
 }
 /* fzgx:end fn_1_4010 */
@@ -2251,12 +2238,12 @@ void *fn_1_4030(void *arg0) {
 /* fzgx:end fn_1_4030 */
 
 /* fzgx:begin fn_1_4060 */
-u32 fn_1_4060(void) {
+uptr fn_1_4060(void) {
     u32 *base;
-    u32 *slot;
+    uptr *slot;
 
     base = (u32 *)lbl_1_bss_DA8;
-    slot = *(u32 **)((u8 *)base + 8);
+    slot = *(uptr **)((u8 *)base + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_8));
     *slot = 0;
     return (uptr)slot;
 }
@@ -2265,10 +2252,10 @@ u32 fn_1_4060(void) {
 /* fzgx:begin fn_1_407C */
 typedef u32 (*fn_1_407C_Fn0)(u32);
 struct fn_1_407C_lbl_1_bss_DAC {
-    s32 unk_0;
+    uptr unk_0;
 };
 struct fn_1_407C_lbl_1_bss_DA8 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 
@@ -2279,30 +2266,30 @@ void fn_1_407C(void) {
     u8 temp_r28;
     s32 var_r27;
     void *var_r24;
-    s32 (*temp_r23)(s32);
+    s32 (*temp_r23)(void *);
 
     var_r27 = 0;
     temp_r30 = (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0;
     var_r31 = temp_r30;
-    temp_r29 = *(s32 *)((temp_r30) + 16);
-    temp_r28 = (*(s32 *)((temp_r30) + 20));
+    temp_r29 = *(s32 *)((temp_r30) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_10));
+    temp_r28 = (*(s32 *)((temp_r30) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_14)));
     do {
         if (!(temp_r29 & (1 << var_r27))) {
-            var_r24 = (*(void **)((u8 *)((*(void **)((var_r31) + 24))) + 8));
+            var_r24 = (*(void **)((u8 *)((*(void **)((var_r31) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, slots)))) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, next)));
             while (var_r24 != NULL) {
-                temp_r23 = (s32 (*)(s32))(*(s32 (**)(s32))(var_r24));
-                (*(void **)((temp_r30) + 8)) = var_r24;
+                temp_r23 = (s32 (*)(void *))(*(s32 (**)(void *))(var_r24));
+                (*(void **)((temp_r30) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_8))) = var_r24;
                 (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = temp_r30;
                 (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = temp_r30;
-                if (((temp_r28 == 0) || ((u8) (temp_r28 & (*(s32 *)((u8 *)(var_r24) + 20))) != 0)) && (temp_r23 != NULL)) {
+                if (((temp_r28 == 0) || ((u8) (temp_r28 & (*(s32 *)((u8 *)(var_r24) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, unk_14)))) != 0)) && (temp_r23 != NULL)) {
                     fn_1_3BDC(5U);
-                    temp_r23(*(s32 *)((u8 *)(var_r24) + 4));
-                    (*(s32 *)((u8 *)(var_r24) + 28)) = ((*(s32 *)((u8 *)(var_r24) + 28)) + fn_1_3C18(5));
+                    temp_r23(*(void **)((u8 *)(var_r24) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, unk_4)));
+                    (*(s32 *)((u8 *)(var_r24) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, unk_1C))) = ((*(s32 *)((u8 *)(var_r24) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, unk_1C))) + fn_1_3C18(5));
                 }
                 (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = temp_r30;
                 (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = temp_r30;
-                if ((*(void **)((temp_r30) + 8)) == var_r24) {
-                    var_r24 = (*(void **)((u8 *)(var_r24) + 8));
+                if ((*(void **)((temp_r30) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_8))) == var_r24) {
+                    var_r24 = (*(void **)((u8 *)(var_r24) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, next)));
                     if (temp_r23 == NULL) {
                         fn_1_43A4();
                     }
@@ -2312,9 +2299,9 @@ void fn_1_407C(void) {
                             }
         }
         var_r27 += 1;
-        var_r31 += 4;
+        var_r31 += sizeof(void *);
     } while (var_r27 < 0x20);
-    (*(void **)((temp_r30) + 8)) = NULL;
+    (*(void **)((temp_r30) + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_8))) = NULL;
     (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = temp_r30;
     (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = 0;
 }
@@ -2323,10 +2310,10 @@ void fn_1_407C(void) {
 /* fzgx:begin fn_1_41A8 */
 typedef struct fn_1_41A8_Node fn_1_41A8_Node;
 struct fn_1_41A8_Node {
-    u32 field_0;
+    void *field_0;
     void *field_4;
     fn_1_41A8_Node *next;
-    u32 field_c;
+    void *field_c;
     u32 field_10;
     u32 field_14;
     void (*callback)(void *, u32);
@@ -2334,15 +2321,15 @@ struct fn_1_41A8_Node {
 
 typedef struct List List;
 struct List {
-    u32 field_0;
-    u32 field_4;
+    void *field_0;
+    void *field_4;
     fn_1_41A8_Node *head;
 };
 
 typedef struct fn_1_41A8_Manager fn_1_41A8_Manager;
 struct fn_1_41A8_Manager {
-    u32 field_0;
-    u32 field_4;
+    void *field_0;
+    void *field_4;
     fn_1_41A8_Node *head;
 };
 
@@ -2362,7 +2349,7 @@ void fn_1_41A8(void) {
         entry = manager;
         i = 0;
         while (i < 32) {
-            node = (*(List **)((u8 *)entry + 0x18))->head;
+            node = (*(List **)((u8 *)entry + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, slots)))->head;
             while (node != 0) {
                 callback = node->callback;
                 manager->head = node;
@@ -2377,7 +2364,7 @@ void fn_1_41A8(void) {
                 fn_1_43A4();
             }
             i++;
-            entry = (fn_1_41A8_Manager *)((u8 *)entry + 4);
+            entry = (fn_1_41A8_Manager *)((u8 *)entry + sizeof(void *));
         }
         manager->head = 0;
         lbl_1_bss_DAC = (uptr)manager;
@@ -2390,7 +2377,7 @@ void fn_1_41A8(void) {
 void fn_1_426C(u32 arg0) {
     fn_1_426C_Manager *mgr = (*((fn_1_426C_Manager * *)&lbl_1_bss_DAC));
     fn_1_426C_Node *node = &mgr->nodes[arg0];
-    void (*callback)(u32, u32);
+    void (*callback)(void *, u32);
 
     if (arg0 < 32 || node->field_0 == 0) {
         return;
@@ -2411,20 +2398,22 @@ void fn_1_426C(u32 arg0) {
 /* fzgx:begin fn_1_4310 */
 // Store the value in the shared state object's field.
 void fn_1_4310(u32 arg0) {
-    *(u32 *)((u8 *)lbl_1_bss_DAC + 16) = arg0;
+    *(u32 *)((u8 *)lbl_1_bss_DAC + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_10)) = arg0;
 }
 /* fzgx:end fn_1_4310 */
 
 /* fzgx:begin fn_1_4324 */
 // Store the current value in the shared state block.
 void fn_1_4324(u32 arg0) {
-    *(u32 *)((u8 *)lbl_1_bss_DAC + 20) = arg0;
+    *(u32 *)((u8 *)lbl_1_bss_DAC + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_14)) = arg0;
 }
 /* fzgx:end fn_1_4324 */
 
 /* fzgx:begin fn_1_4338 */
 struct fn_1_4338_target {
-    u8 unk_0[20];
+    void *unk_0[3];
+    u32 unk_C;
+    u32 unk_10;
     u32 unk_14;
 };
 
@@ -2442,7 +2431,7 @@ u32 fn_1_4338(void) {
 
 /* fzgx:begin fn_1_434C */
 // fn_1_434C returns the current main-rel state value.
-u32 fn_1_434C(void) {
+uptr fn_1_434C(void) {
     return lbl_1_bss_DAC;
 }
 /* fzgx:end fn_1_434C */
@@ -2484,15 +2473,15 @@ void fn_1_4374(fn_1_4374_Node **list, fn_1_4374_Node *node) {
 typedef struct ListNode ListNode;
 
 struct ListNode {
-    u32 reserved;
-    u32 reserved2;
+    void *reserved;
+    void *reserved2;
     ListNode *next;
     ListNode *prev;
 };
 
 typedef struct ListManager {
     ListNode *head;
-    u32 reserved;
+    void *reserved;
     ListNode *current;
 } ListManager;
 
@@ -2691,8 +2680,8 @@ void fn_1_4730(int heap, void *ptr, u32 size, const char *file, int line) {
 /* fzgx:end fn_1_4730 */
 
 /* fzgx:begin fn_1_48B0 */
-s32 fn_1_48B0(u32 arg0, u32 arg1) {
-    s32 v0;
+sptr fn_1_48B0(u32 arg0, u32 arg1) {
+    sptr v0;
     v0 = (arg1 * ((lbl_801A6CF8.unk_0 - arg0) / arg1));
     if ((arg1 * ((lbl_801A6CF8.unk_0 - arg0) / arg1)) < lbl_801A6CFC) {
     v0 = 0;
@@ -2706,7 +2695,7 @@ s32 fn_1_48B0(u32 arg0, u32 arg1) {
 /* fzgx:begin fn_1_48E8 */
 #pragma opt_propagation off
 void *fn_1_48E8(u32 arg0, u32 arg1) {
-    u32 step;
+    uptr step;
     uptr *counter;
     uptr value;
     sptr result;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 #include "game/pad.h"
 #include "game/main_rel/car_types.h"
 
@@ -775,8 +776,8 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
     var_r5 = 0;
     var_r6 = 0;
     var_r4 = 0;
-    if (!((*(s32 *)((u8 *)(lbl_1_bss_6D7E8) + 32)) & 0x40000000)) {
-        temp_r0 = *((u8 *)(arg0) + 6);
+    if (!((*(s32 *)((u8 *)(lbl_1_bss_6D7E8) + LAYOUT_OFFSETOF(CarTest, flags))) & 0x40000000)) {
+        temp_r0 = *((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6));
         switch ((s8) temp_r0) {                     /* switch 1; irregular */
         case 0:                                     /* switch 1 */
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3)) {
@@ -785,15 +786,15 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 2)) {
                 var_r4 += 1;
             }
-            (*((u8 *)(arg0) + 4)) = ((*((u8 *)(arg0) + 4)) + var_r4);
-            if ((s8) (*((u8 *)(arg0) + 4)) < 1) {
-                (*((u8 *)(arg0) + 4)) = 4U;
+            (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4))) = ((*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4))) + var_r4);
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4))) < 1) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4))) = 4U;
             }
-            if ((s8) (*((u8 *)(arg0) + 4)) > 4) {
-                (*((u8 *)(arg0) + 4)) = 1U;
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4))) > 4) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4))) = 1U;
             }
             if ((lbl_1_bss_9F8[0].unk_8 >> 8U) & 1) {
-                (*((u8 *)(arg0) + 6)) = (*((u8 *)(arg0) + 4));
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6))) = (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_4)));
                 return;
             }
             break;
@@ -804,15 +805,15 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1)) {
                 var_r4 += 1;
             }
-            (*((u8 *)(arg0) + 7)) = ((*((u8 *)(arg0) + 7)) + var_r4);
-            if ((s8) (*((u8 *)(arg0) + 7)) < 0) {
-                (*((u8 *)(arg0) + 7)) = 0x28U;
+            (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) = ((*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) + var_r4);
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) < 0) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) = 0x28U;
             }
-            if ((s8) (*((u8 *)(arg0) + 7)) > 0x28) {
-                (*((u8 *)(arg0) + 7)) = 0U;
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) > 0x28) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) = 0U;
             }
-            block_entry = &((Fn1_7D6B8Block *)(arg0->base))[(s8) *((u8 *)arg0 + 7)];
-            temp_r0_2 = (s8) *block_entry->slots[(s8) *((u8 *)arg0 + 36)].count;
+            block_entry = &((Fn1_7D6B8Block *)(arg0->base))[(s8) *((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
+            temp_r0_2 = (s8) *block_entry->slots[(s8) *((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24))].count;
             if ((INPUT_14 >> 0xBU) & 1) {
                 if (PAD_BIT(INPUT_26, 3)) {
                     var_r6 = -1;
@@ -820,19 +821,19 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                 if (PAD_BIT(INPUT_26, 2)) {
                     var_r6 += 1;
                 }
-                block_entry2 = &((Fn1_7D6B8Block *)(((uptr)arg0->base)))[*(s8 *)((u8 *)arg0 + 7)];
-                temp_r10 = *(s8 *)((u8 *)(arg0) + 36);
+                block_entry2 = &((Fn1_7D6B8Block *)(((uptr)arg0->base)))[*(s8 *)((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
+                temp_r10 = *(s8 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24));
                 temp_r8 = (s8) (*(Fn1_7D6B8Info **)block_entry2->slots[temp_r10].info)->unk_18;
                 if (var_r6 != 0) {
                     temp_r9 = ((u8 *)(arg0) + temp_r10);
                     temp_r8 -= 1;
-                    var_r6_2 = (s8) (*((u8 *)(temp_r9) + 37)) + var_r6;
+                    var_r6_2 = (s8) (*((u8 *)(temp_r9) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_25))) + var_r6;
                     if (var_r6_2 > temp_r8) {
                         var_r6_2 = 0;
                     } else if (var_r6_2 < 0) {
                         var_r6_2 = temp_r8;
                     }
-                    (*((u8 *)(temp_r9) + 37)) = var_r6_2;
+                    (*((u8 *)(temp_r9) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_25))) = var_r6_2;
                 }
             }
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3)) {
@@ -841,30 +842,30 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 2) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 2)) {
                 var_r5 += 1;
             }
-            (*((u8 *)(arg0) + 8)) = ((*((u8 *)(arg0) + 8)) + var_r5);
-            if ((s8) (*((u8 *)(arg0) + 8)) < 0) {
-                (*((u8 *)(arg0) + 8)) = temp_r0_2;
+            (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) = ((*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) + var_r5);
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) < 0) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) = temp_r0_2;
             }
-            if ((s8) (*((u8 *)(arg0) + 8)) > temp_r0_2) {
-                (*((u8 *)(arg0) + 8)) = 0U;
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) > temp_r0_2) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) = 0U;
             }
             if (var_r4 != 0) {
-                (*((u8 *)(arg0) + 8)) = temp_r0_2;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) = temp_r0_2;
                 arg0->field_25 = 0;
                 arg0->field_26 = 0;
                 arg0->field_27 = 0;
                 arg0->field_28 = 0;
                 arg0->field_29 = 0;
             }
-            temp_r3 = *((u8 *)(arg0) + 8);
+            temp_r3 = *((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8));
             shift_idx = (s8) temp_r3;
             if ((shift_idx != temp_r0_2) && ((lbl_1_bss_9F8[0].unk_8 >> 0xBU) & 1)) {
                 temp_r5 = arg0->field_c;
-                temp_r4 = (s8) (*((u8 *)(arg0) + 7)) * 4;
+                temp_r4 = (s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) * 4;
                 (*(s32 *)(((temp_r5 + temp_r4)))) ^= (1 << shift_idx);
             }
             if ((lbl_1_bss_9F8[0].unk_8 >> 0xAU) & 1) {
-                temp_r3_2 = (s32 *)((arg0->field_c) + ((s8) (*((u8 *)(arg0) + 7)) * 4));
+                temp_r3_2 = (s32 *)((arg0->field_c) + ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) * 4));
                 if ((*temp_r3_2) & 0x80000000) {
                     memset(temp_r3_2, (0), (4U));
                 } else {
@@ -872,14 +873,14 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                 }
             }
             if ((lbl_1_bss_9F8[0].unk_8 >> 8U) & 1) {
-                (*((u8 *)(arg0) + 6)) = 2U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6))) = 2U;
             }
             if ((lbl_1_bss_9F8[0].unk_8 >> 9U) & 1) {
-                (*((u8 *)(arg0) + 6)) = 0U;
-                (*((u8 *)(arg0) + 5)) = 0U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6))) = 0U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 0U;
             }
             if (((*(u16 *)((u8 *)(&lbl_1_bss_9F8) + 28)) >> 4U) & 1) {
-                (*(s32 *)((u8 *)(arg0) + 32)) = ((*(s32 *)((u8 *)(arg0) + 32)) ^ 0x80000000);
+                (*(s32 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_20))) = ((*(s32 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_20))) ^ 0x80000000);
             }
             var_r4_2 = 0;
             if ((INPUT_14 >> 0xBU) & 1) {
@@ -896,7 +897,7 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (var_r4_2 != 0) {
                 u8 mask;
                 do {
-                    temp_r3_4 = (s8) (*((u8 *)(arg0) + 36)) + var_r4_2;
+                    temp_r3_4 = (s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24))) + var_r4_2;
                     if (temp_r3_4 > 4) {
                         var_r0.value = 0;
                     } else {
@@ -905,20 +906,20 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                             var_r0.value = temp_r3_4;
                         }
                     }
-                    (*((u8 *)(arg0) + 36)) = var_r0.value;
-                    temp_r4_2 = *(s8 *)((u8 *)(arg0) + 36);
+                    (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24))) = var_r0.value;
+                    temp_r4_2 = *(s8 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24));
                     mask = 1;
                     temp_r4 = mask << temp_r4_2;
                     mask = temp_r4;
-                    temp_r3_3 = (void *)((((sptr)arg0->base)) + ((s8) (*((u8 *)(arg0) + 7)) * 0x440));
+                    temp_r3_3 = (void *)((((sptr)arg0->base)) + ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) * 0x440));
                 } while (!(temp_r4 & (*((u8 *)(temp_r3_3) + 908))));
-                (*((u8 *)(arg0) + 8)) = fn_1_816E8(temp_r3_3, temp_r4_2);
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) = fn_1_816E8(temp_r3_3, temp_r4_2);
                 return;
             }
             break;
         case 2:                                     /* switch 1 */
             if ((lbl_1_bss_9F8[0].unk_8 >> 9U) & 1) {
-                (*((u8 *)(arg0) + 6)) = 1U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6))) = 1U;
             }
             if (PAD_BIT(INPUT_24, 3)) {
                 var_r4 = -1;
@@ -932,46 +933,46 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (PAD_BIT(INPUT_24, 1)) {
                 var_r5 += 1;
             }
-            (*((u8 *)(arg0) + 5)) = ((*((u8 *)(arg0) + 5)) + var_r4);
-            if ((s8) (*((u8 *)(arg0) + 5)) < 0) {
-                (*((u8 *)(arg0) + 5)) = 2U;
+            (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = ((*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) + var_r4);
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) < 0) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 2U;
             }
-            if ((s8) (*((u8 *)(arg0) + 5)) > 2) {
-                (*((u8 *)(arg0) + 5)) = 0U;
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) > 2) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 0U;
             }
-            temp_r0_3 = *((u8 *)(arg0) + 5);
+            temp_r0_3 = *((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5));
             switch ((s8) temp_r0_3) {               /* switch 2; irregular */
             case 0:                                 /* switch 2 */
-                temp_r4_3 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_3 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*temp_r4_3) = ((*temp_r4_3) + var_r5);
-                temp_r4_4 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_4 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r3_5 = *temp_r4_4;
                 (*temp_r4_4) = CLAMP_U8(temp_r3_5);
                 break;
             case 1:                                 /* switch 2 */
-                temp_r4_5 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_5 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*((u8 *)(temp_r4_5) + 1)) = ((*((u8 *)(temp_r4_5) + 1)) + var_r5);
-                temp_r3_6 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r3_6 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r4_6 = *((u8 *)(temp_r3_6) + 1);
                 (*((u8 *)(temp_r3_6) + 1)) = CLAMP_U8(temp_r4_6);
                 break;
             case 2:                                 /* switch 2 */
-                temp_r4_7 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_7 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*((u8 *)(temp_r4_7) + 2)) = ((*((u8 *)(temp_r4_7) + 2)) + var_r5);
-                temp_r3_7 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r3_7 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r4_8 = *((u8 *)(temp_r3_7) + 2);
                 (*((u8 *)(temp_r3_7) + 2)) = CLAMP_U8(temp_r4_8);
                 break;
             case 3:                                 /* switch 2 */
-                temp_r4_9 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_9 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*((u8 *)(temp_r4_9) + 3)) = ((*((u8 *)(temp_r4_9) + 3)) + var_r5);
-                temp_r3_8 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r3_8 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r4_10 = *((u8 *)(temp_r3_8) + 3);
                 (*((u8 *)(temp_r3_8) + 3)) = CLAMP_U8(temp_r4_10);
                 break;
             }
             if (((*(u16 *)((u8 *)(&lbl_1_bss_9F8) + 28)) >> 4U) & 1) {
-                (*(s32 *)((u8 *)(arg0) + 32)) = ((*(s32 *)((u8 *)(arg0) + 32)) ^ 0x80000000);
+                (*(s32 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_20))) = ((*(s32 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_20))) ^ 0x80000000);
                 return;
             }
             break;
@@ -988,57 +989,57 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1)) {
                 var_r5 += 1;
             }
-            (*((u8 *)(arg0) + 5)) = ((*((u8 *)(arg0) + 5)) + var_r4);
-            if ((s8) (*((u8 *)(arg0) + 5)) < 0) {
-                (*((u8 *)(arg0) + 5)) = 3U;
+            (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = ((*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) + var_r4);
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) < 0) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 3U;
             }
-            if ((s8) (*((u8 *)(arg0) + 5)) > 3) {
-                (*((u8 *)(arg0) + 5)) = 0U;
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) > 3) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 0U;
             }
-            temp_r0_4 = *((u8 *)(arg0) + 5);
+            temp_r0_4 = *((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5));
             switch ((s8) temp_r0_4) {               /* switch 3; irregular */
             case 0:                                 /* switch 3 */
-                temp_r4_11 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r4_11 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 (*(u8 *)(temp_r4_11)) = ((*(u8 *)(temp_r4_11)) + var_r5);
-                temp_r4_12 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r4_12 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 temp_r3_9 = *(u8 *)(temp_r4_12);
                 (*(u8 *)(temp_r4_12)) = CLAMP_U8(temp_r3_9);
                 break;
             case 1:                                 /* switch 3 */
-                temp_r4_13 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r4_13 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 (*((u8 *)(temp_r4_13) + 1)) = ((*((u8 *)(temp_r4_13) + 1)) + var_r5);
-                temp_r3_10 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r3_10 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 temp_r4_14 = *((u8 *)(temp_r3_10) + 1);
                 (*((u8 *)(temp_r3_10) + 1)) = CLAMP_U8(temp_r4_14);
                 break;
             case 2:                                 /* switch 3 */
-                temp_r4_15 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r4_15 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 (*((u8 *)(temp_r4_15) + 2)) = ((*((u8 *)(temp_r4_15) + 2)) + var_r5);
-                temp_r3_11 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r3_11 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 temp_r4_16 = *((u8 *)(temp_r3_11) + 2);
                 (*((u8 *)(temp_r3_11) + 2)) = CLAMP_U8(temp_r4_16);
                 break;
             case 3:                                 /* switch 3 */
-                temp_r4_17 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r4_17 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 (*((u8 *)(temp_r4_17) + 3)) = ((*((u8 *)(temp_r4_17) + 3)) + var_r5);
-                temp_r3_12 = (*(void **)((u8 *)(arg0) + 24));
+                temp_r3_12 = (*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18)));
                 temp_r4_18 = *((u8 *)(temp_r3_12) + 3);
                 (*((u8 *)(temp_r3_12) + 3)) = CLAMP_U8(temp_r4_18);
                 break;
             }
             if ((lbl_1_bss_9F8[0].unk_8 >> 0xBU) & 1) {
-                fn_800793D4((*(void **)((u8 *)(arg0) + 24)), (0), (4U));
+                fn_800793D4((*(void **)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_18))), (0), (4U));
             }
             if ((lbl_1_bss_9F8[0].unk_8 >> 9U) & 1) {
-                (*((u8 *)(arg0) + 6)) = 0U;
-                (*((u8 *)(arg0) + 5)) = 0U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6))) = 0U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 0U;
                 return;
             }
             break;
         case 3:                                     /* switch 1 */
             if ((lbl_1_bss_9F8[0].unk_8 >> 9U) & 1) {
-                (*((u8 *)(arg0) + 6)) = 0U;
-                (*((u8 *)(arg0) + 5)) = 0U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_6))) = 0U;
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 0U;
             }
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 3) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 3) || PAD_BIT(INPUT_24, 3) || PAD_BIT(INPUT_26, 3)) {
                 var_r4 = -1;
@@ -1052,40 +1053,40 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if (PAD_BIT(lbl_1_bss_9F8[0].unk_10, 1) || PAD_BIT(lbl_1_bss_9F8[0].unk_12, 1) || PAD_BIT(INPUT_24, 1) || PAD_BIT(INPUT_26, 1)) {
                 var_r5 += 1;
             }
-            (*((u8 *)(arg0) + 5)) = ((*((u8 *)(arg0) + 5)) + var_r4);
-            if ((s8) (*((u8 *)(arg0) + 5)) < 0) {
-                (*((u8 *)(arg0) + 5)) = 2U;
+            (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = ((*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) + var_r4);
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) < 0) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 2U;
             }
-            if ((s8) (*((u8 *)(arg0) + 5)) > 2) {
-                (*((u8 *)(arg0) + 5)) = 0U;
+            if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) > 2) {
+                (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5))) = 0U;
             }
-            temp_r0_5 = *((u8 *)(arg0) + 5);
+            temp_r0_5 = *((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_5));
             switch ((s8) temp_r0_5) {               /* switch 4; irregular */
             case 0:                                 /* switch 4 */
-                temp_r4_19 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_19 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*temp_r4_19) += var_r5;
-                temp_r4_20 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_20 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r3_13 = *temp_r4_20;
                 (*temp_r4_20) = CLAMP_U8(temp_r3_13);
                 return;
             case 1:                                 /* switch 4 */
-                temp_r4_21 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_21 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*((u8 *)(temp_r4_21) + 1)) = ((*((u8 *)(temp_r4_21) + 1)) + var_r5);
-                temp_r3_14 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r3_14 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r4_22 = *((u8 *)(temp_r3_14) + 1);
                 (*((u8 *)(temp_r3_14) + 1)) = CLAMP_U8(temp_r4_22);
                 return;
             case 2:                                 /* switch 4 */
-                temp_r4_23 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_23 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*((u8 *)(temp_r4_23) + 2)) = ((*((u8 *)(temp_r4_23) + 2)) + var_r5);
-                temp_r3_15 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r3_15 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r4_24 = *((u8 *)(temp_r3_15) + 2);
                 (*((u8 *)(temp_r3_15) + 2)) = CLAMP_U8(temp_r4_24);
                 return;
             case 3:                                 /* switch 4 */
-                temp_r4_25 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r4_25 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 (*((u8 *)(temp_r4_25) + 3)) = ((*((u8 *)(temp_r4_25) + 3)) + var_r5);
-                temp_r3_16 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + 28)))));
+                temp_r3_16 = (*(u8 **)(((*(u8 ***)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, unk_1c))))));
                 temp_r4_26 = *((u8 *)(temp_r3_16) + 3);
                 (*((u8 *)(temp_r3_16) + 3)) = CLAMP_U8(temp_r4_26);
                 break;

@@ -864,102 +864,8 @@ u32 unk_2260;
 u8 pad_2264[0x4C0];
 u32 unk_2724;
 } fn_1_E1E9C_Obj_1_data_2A7E0_At3C;
-typedef struct {
-s16 unk_0;
-u8 unk_2;
-u8 pad_3[0x11];
-u32 unk_14;
-u8 pad_18[0x4];
-f32 unk_1C;
-u8 pad_20[0xC];
-u32 unk_2C;
-u8 pad_30[0x4];
-u32 unk_34;
-u32 unk_38;
-fn_1_E1E9C_Obj_1_data_2A7E0_At3C *unk_3C;
-u8 pad_40[0x8];
-u32 unk_48;
-u32 unk_4C;
-u32 unk_50;
-u32 unk_54;
-u32 unk_58;
-u32 unk_5C;
-u32 unk_60;
-u32 unk_64;
-u32 unk_68;
-u32 unk_6C;
-u8 unk_70;
-u8 pad_71[0x3];
-u32 unk_74;
-u32 unk_78;
-u32 unk_7C;
-u32 unk_80;
-u8 pad_84[0x4];
-u32 unk_88;
-u32 unk_8C;
-u8 pad_90[0xC];
-f32 unk_9C;
-u16 unk_A0;
-u8 pad_A2[0x56];
-} fn_1_E1E9C_Obj_1_data_2A7E0;
 
 
-typedef struct {
-u32 unk_0;
-f32 unk_4;
-u32 unk_8;
-u32 unk_C;
-u8 pad_10[0x4];
-u32 unk_14;
-u32 unk_18;
-u32 unk_1C;
-u8 pad_20[0x4];
-u32 unk_24;
-u8 pad_28[0x4];
-u32 unk_2C;
-u8 pad_30[0xC];
-u32 unk_3C;
-u8 pad_40[0x4];
-u32 unk_44;
-u32 unk_48;
-u32 unk_4C;
-u32 unk_50;
-uptr unk_54;
-u8 pad_58[0x4];
-u32 unk_5C;
-u32 unk_60;
-u32 unk_64;
-u32 unk_68;
-u32 unk_6C;
-u32 unk_70;
-u32 unk_74;
-u32 unk_78;
-u8 pad_7C[0x1];
-u8 unk_7D;
-u8 pad_7E[0x2];
-u32 unk_80;
-u32 unk_84;
-u32 unk_88;
-u32 unk_8C;
-u32 unk_90;
-u32 unk_94;
-u32 unk_98;
-u32 unk_9C;
-u32 unk_A0;
-u32 unk_A4;
-u32 unk_A8;
-u32 unk_AC;
-u32 unk_B0;
-u32 unk_B4;
-u32 unk_B8;
-u32 unk_BC;
-f32 unk_C0;
-f32 unk_C4;
-f32 unk_C8;
-f32 unk_CC;
-u32 unk_D0;
-u32 unk_D4;
-} fn_1_E1E9C_Obj_1_bss_3BE0_Target;
 
 
 
@@ -975,6 +881,13 @@ u32 flags;
 u8 pad_4[0x4];
 PhysEntryInfo *info;
 } fn_1_E1E9C_PhysEntry;
+/* one 0x40-byte (PowerPC) record of the course's object table (lbl_1_bss_3BE0->unk_54) */
+typedef struct {
+u32 flags;
+u8 pad_4[0x4];
+fn_1_E1E9C_PhysEntry *model;
+u8 pad_C[0x34];
+} fn_1_E1E9C_Entry;
 void fn_1_E1E9C(fn_1_E1E9C_PhysObj *obj) {
 char buf[0x20];
 const char * strtab;
@@ -983,7 +896,7 @@ fn_1_E1E9C_Obj_1_data_2A7E0_At3C *state;
 s32 i;
 fn_1_E1E9C_PhysEntry *entry;
 s16 j;
-state = (*((fn_1_E1E9C_Obj_1_data_2A7E0 *)&lbl_1_data_2A7E0)).unk_3C;
+state = (fn_1_E1E9C_Obj_1_data_2A7E0_At3C *)lbl_1_data_2A7E0.unk_3C;
 strtab = (const char *)&lbl_1_data_3DC98;
 if ((obj->flags & 0x2000000ULL) != 0) {
 switch ((((u8 *)&lbl_1_data_2B0D4))[fn_1_7B054()]) {
@@ -1042,27 +955,27 @@ obj->slots[3] = -1;
 switch (obj->kind) {
 case 5:
 strcpy(buf, strtab + 0x124);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { result = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { result = i; break; } } ;
 strcpy(buf, strtab + 0x134);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { obj->slots[0] = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[0] = i; break; } } ;
 strcpy(buf, strtab + 0x14C);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { obj->slots[1] = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[1] = i; break; } } ;
 strcpy(buf, strtab + 0x164);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { obj->slots[2] = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[2] = i; break; } } ;
 break;
 case 1:
 strcpy(buf, strtab + 0x17C);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { result = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { result = i; break; } } ;
 strcpy(buf, strtab + 0x180);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { obj->slots[0] = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[0] = i; break; } } ;
 strcpy(buf, strtab + 0x18C);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { obj->slots[1] = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[1] = i; break; } } ;
 strcpy(buf, strtab + 0x198);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { obj->slots[2] = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[2] = i; break; } } ;
 break;
 case 4:
 strcpy(buf, strtab + 0x20);
-for (i = 0; i < (s32)((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) { if (fn_8006FC5C((*(fn_1_E1E9C_PhysEntry **)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + i * 0x40 + 8))->info->name, buf, strlen(buf))) { result = i; break; } } ;
+for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { result = i; break; } } ;
 break;
 }
 }
@@ -1070,7 +983,7 @@ if (result == -1) {
 obj->flags &= ~0x2000000ULL;
 } else {
 obj->index = result;
-entry = (fn_1_E1E9C_PhysEntry *)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + (obj->index << 6));
+entry = (fn_1_E1E9C_PhysEntry *)&((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[obj->index];
 switch (obj->kind) {
 case 4:
 entry->info->flags |= 0x20;
@@ -1079,7 +992,7 @@ break;
 entry->flags |= 0x80000000;
 for (j = 0; j < 4; j++) {
 if (obj->slots[j] != -1) {
-*(u32 *)(((fn_1_E1E9C_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54 + (obj->slots[j] << 6)) |= 0x80000000;
+((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[obj->slots[j]].flags |= 0x80000000;
 }
 }
 }
@@ -5048,7 +4961,7 @@ void fn_1_E87FC(PhysObj *obj) {
     fn_800734A8(obj->unk_C, obj->unk_10, obj->unk_18, 4);
     fn_80072EDC(obj->unk_C, 1);
     fn_800745A4(obj->unk_10, 0, 0, obj->unk_14, 0, 0x7d);
-    fn_80073778((u8 *)&lbl_1_bss_7AEB8 + 0x274, obj->unk_18);
+    fn_80073778(lbl_1_bss_7AEB8.pad_274, obj->unk_18);
     global = &lbl_1_bss_7AEB8;
 
     i = 0;
@@ -5149,63 +5062,7 @@ s16 unk_146; /* 4 loads, 0 stores */
 s16 unk_148; /* 2 loads, 0 stores */
 u8 pad_14A[0x2];
 } fn_1_E8938_Obj_1_bss_8B3A0;
-/* ((fn_1_E8938_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0): .bss size 0x4, referenced by 77 functions, shape {'object': 259, 'pointer': 61} */
-typedef struct {
-u32 unk_0; /* 7 loads, 0 stores */
-f32 unk_4; /* 1 loads, 0 stores */
-u32 unk_8; /* 28 loads, 0 stores */
-u32 unk_C; /* 40 loads, 0 stores */
-u8 pad_10[0x4];
-u32 unk_14; /* 2 loads, 1 stores */
-u32 unk_18; /* 9 loads, 0 stores */
-u32 unk_1C; /* 11 loads, 1 stores */
-u8 pad_20[0x4];
-u32 unk_24; /* 2 loads, 1 stores */
-u8 pad_28[0x4];
-u32 unk_2C; /* 1 loads, 1 stores */
-u8 pad_30[0xC];
-u32 unk_3C; /* 1 loads, 1 stores */
-u8 pad_40[0x4];
-u32 unk_44; /* 1 loads, 1 stores */
-u32 unk_48; /* 22 loads, 0 stores */
-u32 unk_4C; /* 1 loads, 0 stores */
-u32 unk_50; /* 1 loads, 0 stores */
-uptr unk_54; /* 40 loads, 1 stores */
-u8 pad_58[0x4];
-u32 unk_5C; /* 1 loads, 0 stores */
-u32 unk_60; /* 1 loads, 1 stores */
-u32 unk_64; /* 3 loads, 0 stores */
-u32 unk_68; /* 6 loads, 1 stores */
-u32 unk_6C; /* 1 loads, 0 stores */
-u32 unk_70; /* 2 loads, 1 stores */
-u32 unk_74; /* 1 loads, 0 stores */
-u32 unk_78; /* 1 loads, 1 stores */
-u8 pad_7C[0x1];
-u8 unk_7D; /* 11 loads, 0 stores */
-u8 pad_7E[0x2];
-u32 unk_80; /* 5 loads, 1 stores */
-u32 unk_84; /* 2 loads, 1 stores */
-u32 unk_88; /* 1 loads, 0 stores */
-u32 unk_8C; /* 1 loads, 1 stores */
-u32 unk_90; /* 10 loads, 1 stores */
-u32 unk_94; /* 1 loads, 0 stores */
-u32 unk_98; /* 2 loads, 1 stores */
-u32 unk_9C; /* 1 loads, 0 stores */
-u32 unk_A0; /* 2 loads, 1 stores */
-u32 unk_A4; /* 7 loads, 0 stores */
-u32 unk_A8; /* 7 loads, 1 stores */
-u32 unk_AC; /* 1 loads, 0 stores */
-u32 unk_B0; /* 2 loads, 1 stores */
-u32 unk_B4; /* 6 loads, 0 stores */
-u32 unk_B8; /* 4 loads, 1 stores */
-u32 unk_BC; /* 5 loads, 1 stores */
-f32 unk_C0; /* 1 loads, 0 stores */
-f32 unk_C4; /* 1 loads, 0 stores */
-f32 unk_C8; /* 1 loads, 0 stores */
-f32 unk_CC; /* 1 loads, 0 stores */
-u32 unk_D0; /* 3 loads, 0 stores */
-u32 unk_D4; /* 2 loads, 0 stores */
-} fn_1_E8938_Obj_1_bss_3BE0_Target;
+/* lbl_1_bss_3BE0: .bss size 0x4, referenced by 77 functions, shape {'object': 259, 'pointer': 61} */
 
 /* Generated by `fzgx headers --module main_rel --tu phys.c`: globals of phys.c (referenced by its */
 /* functions or living in its .data block), layouts recovered from every access in the module. */
@@ -5288,10 +5145,10 @@ typedef struct E8938Angles { s16 x,y,z; } E8938Angles;
 typedef struct E8938Mtx { f32 m[12]; } E8938Mtx;
 static inline E8938Entry *E8938_find(char *name) {
 s16 i;
-for (i=0; i < (s32)((fn_1_E8938_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_48; i++) {
-if (fn_8006FC5C(((E8938Entry *)((fn_1_E8938_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54)[i].model->frames->name,
+for (i=0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) {
+if (fn_8006FC5C(((E8938Entry *)lbl_1_bss_3BE0->unk_54)[i].model->frames->name,
 name,((u32)strlen(name))))
-return &((E8938Entry *)((fn_1_E8938_Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0)->unk_54)[i];
+return &((E8938Entry *)lbl_1_bss_3BE0->unk_54)[i];
 }
 return 0;
 }

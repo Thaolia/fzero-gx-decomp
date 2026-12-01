@@ -590,7 +590,7 @@ int fn_12_2B6B0(uptr arg0) {
    *(int *)(arg0+0x4c)=0;
    if (fn_12_2F264( (struct Sig_fn_12_2F264_Movie *)((void *)arg0),4)==0) {
     fn_12_57F0(loc_6C,(void *)(arg0+0xb30),400);
-    v5=((u32)fn_12_2BAE0(&loc_28,0));
+    v5=((uptr)fn_12_2BAE0(&loc_28,0));
     if (!v5) fn_12_24A88( (void *)(0),0xff000202);
     else {
      fn_12_57F0((void *)(v5+0x9a0),loc_6C,400);
@@ -678,7 +678,7 @@ struct Sig_fn_12_2F264_Movie;
 struct FzgxCopy_68 { u32 words[17]; };
 int fn_12_22954(void *, void *, void *);                  /* extern */
 void fn_12_2EE7C(void *, void *);                      /* extern */
-s32 fn_12_2F63C(sptr, s32, void *, s32);         /* extern */
+s32 fn_12_2F63C(sptr, sptr, void *, s32);         /* extern */
 
 sptr fn_12_2BAE0(void *arg0, s32 arg1) {
     sptr temp_r31;
@@ -737,7 +737,7 @@ sptr fn_12_2BAE0(void *arg0, s32 arg1) {
     if (fn_12_22954((void *)(temp_r31), (void *)(temp_r31 + 0x1140), (void *)(arg0)) != 0) {
         return 0;
     }
-    fn_12_2F63C((s32)(temp_r31), (s32)(temp_r31 + 0x1AA0), (void *)(arg0), (s32)(arg1));
+    fn_12_2F63C((sptr)(temp_r31), (sptr)(temp_r31 + 0x1AA0), (void *)(arg0), (s32)(arg1));
     fn_12_2D450((Sig_fn_12_2D450_MovieModuleState *)(temp_r31 + 0x2908));
     if (fn_12_2F264((struct Sig_fn_12_2F264_Movie *)((struct Sig_fn_12_2F264_Movie *)(temp_r31)), (s32)(3)) != 0) {
         return 0;

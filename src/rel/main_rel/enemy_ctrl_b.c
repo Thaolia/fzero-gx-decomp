@@ -156,7 +156,7 @@ typedef struct Sprite {
 } Sprite;
 
 /* _prologue */
-struct FzgxCopy_88 { u32 words[22]; };
+struct FzgxCopy_88 { u32 words[18]; void *pixels; void *secondary; void *callback; u32 unk_54; };
 
 /* _prologue */
 typedef struct {
@@ -280,11 +280,13 @@ struct CB6D8Packet {
     u32 mode, unk34;
     struct CB6D8Color color;
     u32 flags;
-    u32 unk40, unk44, unk48, unk4C, unk50, unk54;
+    u32 unk40, unk44;
+    void *unk48, *unk4C, *unk50;
+    u32 unk54;
 };
 
 /* _prologue */
-struct fn_1_CBC24_Copy88 { u32 a[1]; f32 x, y, z; u32 rest[18]; };
+struct fn_1_CBC24_Copy88 { u32 a[1]; f32 x, y, z; u32 rest[14]; void *pixels; void *secondary; void *callback; u32 unk_54; };
 
 /* _prologue */
 typedef struct fn_1_D07E0_FontVertex {
@@ -499,7 +501,7 @@ typedef struct EnemyCtrlFace {
 } EnemyCtrlFace;
 
 /* _prologue */
-struct fn_1_CFCA4_Copy88 { u32 a[22]; };
+struct fn_1_CFCA4_Copy88 { u32 a[18]; void *pixels; void *secondary; void *callback; u32 unk_54; };
 
 /* _prologue */
 typedef struct EnemyCtrl_CA218 {

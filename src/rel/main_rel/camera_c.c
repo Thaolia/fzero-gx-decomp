@@ -65,8 +65,8 @@ extern void camera_snapshot(void);
 extern void fn_1_C10C(u8 idx);
 extern void fn_1_C178(void *self);
 extern void camera_report_position(void);
-extern void fn_1_C268(s32 arg);
-extern void fn_1_C304(s32 arg);
+extern void fn_1_C268(const char *arg);
+extern void fn_1_C304(const char *arg);
 extern void fn_1_C3B8(void);
 extern void fn_1_49410(void);
 extern void fn_1_49514(fn_1_CC5C_Color);
@@ -717,7 +717,7 @@ void camera_report_position(void) {
 /* fzgx:end camera_report_position */
 
 /* fzgx:begin fn_1_C268 */
-void fn_1_C268(s32 arg) {
+void fn_1_C268(const char *arg) {
     if ((55.0) == lbl_1_bss_10D8.unk_1C) {
         OSReport((char *)lbl_1_data_4144, lbl_1_bss_10D8.unk_4,
                  lbl_1_bss_10D8.unk_8, lbl_1_bss_10D8.unk_C,
@@ -736,7 +736,7 @@ void fn_1_C268(s32 arg) {
 
 /* fzgx:begin fn_1_C304 */
 // Reports the camera parameters and caller-supplied value for debugging.
-void fn_1_C304(s32 arg) {
+void fn_1_C304(const char *arg) {
     OSReport((char *)lbl_1_data_4198,
              lbl_1_bss_10D8.unk_4, lbl_1_bss_10D8.unk_8,
              lbl_1_bss_10D8.unk_C, lbl_1_bss_10D8.unk_10,
@@ -1162,10 +1162,10 @@ void fn_1_C770(void) {
         camera_report_position();
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 17 && dir != 0) {
-        fn_1_C268((sptr)"STATIC_MOVE_PERS");
+        fn_1_C268("STATIC_MOVE_PERS");
     }
     if ((s32)fn_1_C770_fzgx_pool_data_406B == 18 && dir != 0) {
-        fn_1_C304((sptr)"STATIC_FIX");
+        fn_1_C304("STATIC_FIX");
     }
 
     if ((pad->unk_10 >> 3) & 1) {

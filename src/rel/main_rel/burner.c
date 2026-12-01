@@ -135,10 +135,11 @@ struct BurnerNode {
     u32 index;
 };
 
+/* BurnerType seen through its f8 slot */
 struct BurnerEntry {
-    u8 pad_0[0x8];
+    void *pad_0[2];
     BurnerCallback callback;
-    u8 pad_C[0x8];
+    void *pad_C[2];
 };
 
 /* Dispatchs each queued burner callback, then advances the burner frame. */
@@ -148,7 +149,7 @@ void fn_1_98230(void) {
     while (node != 0) {
         BurnerNode *next = node->next;
         BurnerEntry *entry =
-            (BurnerEntry *)((u8 *)&lbl_1_data_27DE0 + node->index * 0x14);
+            (BurnerEntry *)&lbl_1_data_27DE0[node->index];
 
         entry->callback(node, entry);
         node = next;
@@ -205,10 +206,11 @@ struct BurnerNode_9835C {
 
 typedef void (*BurnerCallback_9835C)(BurnerNode_9835C *, BurnerEntry_9835C *);
 
+/* BurnerType seen through its draw slot */
 struct BurnerEntry_9835C {
-    u8 pad_0[0xC];
+    void *pad_0[3];
     BurnerCallback_9835C callback;
-    u8 pad_10[0x4];
+    void *pad_10[1];
 };
 
 void fn_1_9835C(void) {
@@ -217,7 +219,7 @@ void fn_1_9835C(void) {
     while (node != 0) {
         BurnerNode_9835C *next = node->next;
         BurnerEntry_9835C *entry =
-            (BurnerEntry_9835C *)((u8 *)&lbl_1_data_27DE0 + node->index * 0x14);
+            (BurnerEntry_9835C *)&lbl_1_data_27DE0[node->index];
         entry->callback(node, entry);
         node = next;
     }
@@ -249,7 +251,7 @@ typedef struct {
 } Fn1983CCEntry;
 
 typedef struct {
-    u8 unk_00[0x08];
+    void *unk_00[2]; /* BurnerObj prev/next */
     s32 unk_08;
     Fn1983CCVec3 unk_0C;
     Fn1983CCVec3 unk_18;
@@ -320,8 +322,8 @@ void fn_1_984F0(void *object) {
         BurnerNode_984F0 *next = node->next;
 
         if (node->key == (uptr)object) {
-            BurnerCallback_984F0 callback = *(BurnerCallback_984F0 *)(table + node->index * 0x14 + 0x4);
-            callback(node, table + node->index * 0x14);
+            BurnerCallback_984F0 callback = *(BurnerCallback_984F0 *)&((BurnerType *)table)[node->index].remove;
+            callback(node, &((BurnerType *)table)[node->index]);
             fn_1_98840((BurnerObj *)node);
             fn_1_987D0((BurnerObj *)node);
         }

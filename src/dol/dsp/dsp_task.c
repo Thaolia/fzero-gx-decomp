@@ -5,6 +5,7 @@
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
+#include "mmu_addr.h"
 
 u32 DSPCheckMailToDSP(void);
 
@@ -178,7 +179,7 @@ void __DSPHandler(__OSInterrupt, OSContext *context) {
 
 void __DSP_exec_task(DSPTaskInfo *task, DSPTaskInfo *next) {
     if (task != 0) {
-        DSPSendMailToDSP((uptr)task->dram_mmem_addr);
+        DSPSendMailToDSP(FZGX_MMU_HANDLE(task->dram_mmem_addr));
         while (DSPCheckMailToDSP() != 0) {
         }
         DSPSendMailToDSP(task->dram_length);
@@ -199,7 +200,7 @@ void __DSP_exec_task(DSPTaskInfo *task, DSPTaskInfo *next) {
         }
     }
 
-    DSPSendMailToDSP((uptr)next->iram_mmem_addr);
+    DSPSendMailToDSP(FZGX_MMU_HANDLE(next->iram_mmem_addr));
     while (DSPCheckMailToDSP() != 0) {
     }
     DSPSendMailToDSP(next->iram_length);
@@ -226,7 +227,7 @@ void __DSP_exec_task(DSPTaskInfo *task, DSPTaskInfo *next) {
         DSPSendMailToDSP(next->dsp_resume_vector);
         while (DSPCheckMailToDSP() != 0) {
         }
-        DSPSendMailToDSP((uptr)next->dram_mmem_addr);
+        DSPSendMailToDSP(FZGX_MMU_HANDLE(next->dram_mmem_addr));
         while (DSPCheckMailToDSP() != 0) {
         }
         DSPSendMailToDSP(next->dram_length);
@@ -286,7 +287,7 @@ void __DSP_boot_task(DSPTaskInfo_u1 *task) {
     DSPSendMailToDSP(0x80F30000 | 0xA001); // fzgx-allow: A1 DSP mailbox command, not an address
     while (DSPCheckMailToDSP()) {
     }
-    DSPSendMailToDSP((uptr)(task->iram_mmem_addr));
+    DSPSendMailToDSP(FZGX_MMU_HANDLE(task->iram_mmem_addr));
     while (DSPCheckMailToDSP()) {
     }
     DSPSendMailToDSP(0x80F30000 | 0xC002); // fzgx-allow: A1 DSP mailbox command, not an address

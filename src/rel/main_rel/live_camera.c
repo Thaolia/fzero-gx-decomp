@@ -1995,13 +1995,21 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
 
 /* fzgx:begin fn_1_F6A8 */
 
-/* the TU's .bss run from lbl_1_bss_1148 as fn_1_F6A8 addresses it: the three file buffers at +0x67C */
+/* the TU's .bss run from lbl_1_bss_1148 as fn_1_F6A8 addresses it: the three file buffers at +0x67C
+   are lbl_1_bss_17C4, which is a separate object outside the matching build */
 typedef struct {
+#ifdef __MWERKS__
     u8 pad_0[0x67C];
+#endif
     uptr unk_67C;
     uptr unk_680;
     uptr unk_684;
 } fn_1_F6A8_Bss1148;
+#ifdef __MWERKS__
+#define LIVECAM_BUFFERS lbl_1_bss_1148
+#else
+#define LIVECAM_BUFFERS lbl_1_bss_17C4
+#endif
 
 #define ALIGN32(n) (((n) + 0x1F) & ~0x1F)
 
@@ -2014,7 +2022,7 @@ typedef struct {
 /* Load the three live-camera data files into freshly allocated buffers. */
 void fn_1_F6A8(void) {
     Obj_1_data_43B8 *dat = (Obj_1_data_43B8 *)&lbl_1_data_43B8;
-    fn_1_F6A8_Bss1148 *st = (fn_1_F6A8_Bss1148 *)&lbl_1_bss_1148;
+    fn_1_F6A8_Bss1148 *st = (fn_1_F6A8_Bss1148 *)&LIVECAM_BUFFERS;
     u32 size;
     s32 mode;
     u32 n;
@@ -2109,15 +2117,23 @@ void fn_1_F6A8(void) {
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 #undef ALIGN32
+#undef LIVECAM_BUFFERS
 /* fzgx:end fn_1_F6A8 */
 
 /* fzgx:begin fn_1_FA84 */
 struct fn_1_FA84_lbl_1_bss_1148 {
+#ifdef __MWERKS__
     u8 pad_0[0x67C];
-    u32 unk_67C;
-    u32 unk_680;
+#endif
+    uptr unk_67C;
+    uptr unk_680;
     uptr unk_684;
 };
+#ifdef __MWERKS__
+#define LIVECAM_BUFFERS lbl_1_bss_1148
+#else
+#define LIVECAM_BUFFERS lbl_1_bss_17C4
+#endif
 struct fn_1_FA84_lbl_1_data_43B8 {
     u8 pad_0[0x13C];
     u32 unk_13C;
@@ -2139,7 +2155,7 @@ void fn_1_FA84(void) {
     s32 v7;
     u32 v8;
     p_lbl_1_data_43B8 = (struct fn_1_FA84_lbl_1_data_43B8 *)&lbl_1_data_43B8;
-    p_lbl_1_bss_1148 = (struct fn_1_FA84_lbl_1_bss_1148 *)&lbl_1_bss_1148;
+    p_lbl_1_bss_1148 = (struct fn_1_FA84_lbl_1_bss_1148 *)&LIVECAM_BUFFERS;
     v1 = 0;
     v3 = 0;
     if ((s32)p_lbl_1_data_43B8->unk_13C > 0) {
@@ -2169,6 +2185,7 @@ void fn_1_FA84(void) {
     fn_1_46B4(v8, (void *)p_lbl_1_bss_1148->unk_684, (const char *)((u8 *)p_lbl_1_data_43B8 + 104), 1474);
     }
 }
+#undef LIVECAM_BUFFERS
 /* fzgx:end fn_1_FA84 */
 
 /* fzgx:begin fn_1_FB50 */
@@ -2626,9 +2643,15 @@ FZGX_OWNER(lbl_1_bss_17B4);
 #define fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_8 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x8))
 #endif
 u8 fn_1_107B8__fzgx_pool_gap_17C0[4];
+#ifdef __MWERKS__
 u32 fn_1_107B8__fzgx_obj_lbl_1_bss_17C4;
 fn_1_107B8_Record *fn_1_107B8__lbl_1_bss_17C4__fzgx_offset_4;  /* livecam_N.bin records */
 Vec3 *fn_1_107B8__lbl_1_bss_17C4__fzgx_offset_8;               /* livecam_ball_N.bin points */
+#else
+#define fn_1_107B8__fzgx_obj_lbl_1_bss_17C4 (*(uptr *)&lbl_1_bss_17C4.unk_0)
+#define fn_1_107B8__lbl_1_bss_17C4__fzgx_offset_4 (*(fn_1_107B8_Record **)&lbl_1_bss_17C4.unk_4)
+#define fn_1_107B8__lbl_1_bss_17C4__fzgx_offset_8 (*(Vec3 **)&lbl_1_bss_17C4.unk_8)
+#endif
 #ifdef __MWERKS__
 fn_1_107B8_Obj17D0 fn_1_107B8__fzgx_obj_lbl_1_bss_17D0;
 f32 fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_18;
@@ -2889,9 +2912,15 @@ FZGX_OWNER(lbl_1_bss_17B4);
 #define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x8))
 #endif
 u8 fn_1_10AF0_fzgx_pool_gap_17C0[4];
+#ifdef __MWERKS__
 u32 fn_1_10AF0_fzgx_obj_lbl_1_bss_17C4;
 LiveCamRecord *fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4;
 Vec3 *fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_8;
+#else
+#define fn_1_10AF0_fzgx_obj_lbl_1_bss_17C4 (*(uptr *)&lbl_1_bss_17C4.unk_0)
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_4 (*(LiveCamRecord **)&lbl_1_bss_17C4.unk_4)
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17C4__fzgx_offset_8 (*(Vec3 **)&lbl_1_bss_17C4.unk_8)
+#endif
 #ifdef __MWERKS__
 LiveCamSway fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0;
 f32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18;

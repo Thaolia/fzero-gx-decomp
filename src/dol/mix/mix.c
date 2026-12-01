@@ -163,22 +163,6 @@ static inline u32 __MIXGetVolume(s32 attenuation) {
 
 
 typedef struct {
-    u8 pad0[0x14];
-    u32 x;
-    u32 y;
-    u32 pad1c;
-    u32 unk20;
-    u32 unk24;
-    u32 unk28;
-    u32 unk2c;
-    u32 unk30;
-    u32 unk34;
-    u8 pad1[0x950];
-    s16 half[128];
-    s16 extra[128];
-} Fn80025D5CObject;
-
-typedef struct {
     u8 pad0[0x78c];
     u32 words[128];
     s16 half[128];
@@ -236,25 +220,24 @@ typedef struct SoundEntry {
 
 
 void fn_80025D5C(struct MIXChannel *channel) {
-    Fn80025D5CObject *obj = (Fn80025D5CObject *)channel;
     Fn80025D5CTable *table = (Fn80025D5CTable *)lbl_80128990;
-    u32 x = obj->x;
-    u32 y = obj->y;
+    u32 x = channel->pan;
+    u32 y = channel->surround_pan;
     u32 dx = 0x7f - x;
     u32 dy = 0x7f - y;
 
     if (lbl_801A6B88 == 3) {
-        obj->unk20 = table->half[x];
-        obj->unk24 = table->half[dx];
-        obj->unk28 = table->half[dy];
-        obj->unk2c = table->half[y];
-        obj->unk30 = table->extra[dx];
-        obj->unk34 = table->extra[x];
+        channel->volumes[0] = table->half[x];
+        channel->volumes[1] = table->half[dx];
+        channel->volumes[2] = table->half[dy];
+        channel->volumes[3] = table->half[y];
+        channel->volumes[4] = table->extra[dx];
+        channel->volumes[5] = table->extra[x];
     } else {
-        obj->unk20 = table->words[x];
-        obj->unk24 = table->words[dx];
-        obj->unk28 = table->words[dy];
-        obj->unk2c = table->words[y];
+        channel->volumes[0] = table->words[x];
+        channel->volumes[1] = table->words[dx];
+        channel->volumes[2] = table->words[dy];
+        channel->volumes[3] = table->words[y];
     }
 }
 
@@ -477,23 +460,24 @@ struct fn_80026DB8_Arg0 {
     u32 unk_18;
 };
 
-u32 fn_80026D70(struct fn_80026D70_Arg0 *arg0) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 0) = 0;
+struct MIXChannel *fn_80026D70(struct fn_80026D70_Arg0 *arg0) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->voice = 0;
     return v0;
 }
 
-u32 fn_80026D90(struct fn_80026D90_Arg0 *arg0, u32 arg1) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 8) = arg1;
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x10000000);
+struct MIXChannel *fn_80026D90(struct fn_80026D90_Arg0 *arg0, u32 arg1) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->input = arg1;
+    v0->mode = (v0->mode | 0x10000000);
     return v0;
 }
 
 u32 fn_80026DB8(struct fn_80026DB8_Arg0 *arg0) {
-    return *(u32 *)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96) + 8);
+    struct MIXChannel *c = &lbl_80176160[arg0->unk_18];
+    return c->input;
 }
 
 struct fn_80026DD4_Arg0 {
@@ -501,11 +485,11 @@ struct fn_80026DD4_Arg0 {
     u32 unk_18;
 };
 
-u32 fn_80026DD4(struct fn_80026DD4_Arg0 *arg0) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 4) = (lbl_80176160[arg0->unk_18].mode & ~0x1);
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
+struct MIXChannel *fn_80026DD4(struct fn_80026DD4_Arg0 *arg0) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->mode = (lbl_80176160[arg0->unk_18].mode & ~0x1);
+    v0->mode = (v0->mode | 0x40000000);
     return v0;
 }
 
@@ -514,10 +498,10 @@ struct fn_80026E04_Arg0 {
     u32 unk_18;
 };
 
-u32 fn_80026E04(struct fn_80026E04_Arg0 *arg0) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 4) = ((lbl_80176160[arg0->unk_18].mode | 0x40000000) | 1);
+struct MIXChannel *fn_80026E04(struct fn_80026E04_Arg0 *arg0) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->mode = ((lbl_80176160[arg0->unk_18].mode | 0x40000000) | 1);
     return v0;
 }
 
@@ -526,11 +510,11 @@ struct fn_80026E2C_Arg0 {
     u32 unk_18;
 };
 
-u32 fn_80026E2C(struct fn_80026E2C_Arg0 *arg0, u32 arg1) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 12) = arg1;
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
+struct MIXChannel *fn_80026E2C(struct fn_80026E2C_Arg0 *arg0, u32 arg1) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->aux_a = arg1;
+    v0->mode = (v0->mode | 0x40000000);
     return v0;
 }
 
@@ -545,10 +529,10 @@ struct fn_80026E84_Arg0 {
     u32 unk_18;
 };
 
-u32 fn_80026E84(struct fn_80026E84_Arg0 *arg0) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 4) = ((lbl_80176160[arg0->unk_18].mode | 0x40000000) | 2);
+struct MIXChannel *fn_80026E84(struct fn_80026E84_Arg0 *arg0) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->mode = ((lbl_80176160[arg0->unk_18].mode | 0x40000000) | 2);
     return v0;
 }
 
@@ -557,12 +541,12 @@ struct fn_80026EAC_Arg0 {
     u32 unk_18;
 };
 
-u32 fn_80026EAC(struct fn_80026EAC_Arg0 *arg0, u32 arg1) {
-    uptr v0;
-    if (lbl_801A6B88 == 3) { return (uptr)arg0; }
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 16) = arg1;
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
+struct MIXChannel *fn_80026EAC(struct fn_80026EAC_Arg0 *arg0, u32 arg1) {
+    struct MIXChannel *v0;
+    if (lbl_801A6B88 == 3) { return (struct MIXChannel *)arg0; }
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->aux_b = arg1;
+    v0->mode = (v0->mode | 0x40000000);
     return v0;
 }
 
@@ -582,37 +566,37 @@ struct fn_80026FB8_Arg0 {
 };
 
 void fn_80026EE0(struct fn_80026EE0_Arg0 *arg0, s32 arg1) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
     if (arg1 < 0) {
         arg1 = 0;
     } else if (arg1 > 127) {
         arg1 = 127;
     }
-    *(u32 *)((u8 *)v0 + 20) = arg1;
-    fn_80025D5C((struct MIXChannel *)v0);
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
+    v0->pan = arg1;
+    fn_80025D5C(v0);
+    v0->mode = (v0->mode | 0x40000000);
 }
 
 void fn_80026F4C(struct fn_80026F4C_Arg0 *arg0, s32 arg1) {
-    uptr v0;
+    struct MIXChannel *v0;
 
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
+    v0 = &lbl_80176160[arg0->unk_18];
     if (arg1 < 0) {
         arg1 = 0;
     } else if (arg1 > 0x7f) {
         arg1 = 0x7f;
     }
-    *(s32 *)((u8 *)v0 + 24) = arg1;
-    fn_80025D5C((struct MIXChannel *)v0);
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
+    v0->surround_pan = arg1;
+    fn_80025D5C(v0);
+    v0->mode = (v0->mode | 0x40000000);
 }
 
-u32 fn_80026FB8(struct fn_80026FB8_Arg0 *arg0, u32 arg1) {
-    uptr v0;
-    v0 = (uptr)((u8 *)&lbl_80176160 + (arg0->unk_18 * 96));
-    *(u32 *)((u8 *)v0 + 28) = arg1;
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v0 + 4) | 0x40000000);
+struct MIXChannel *fn_80026FB8(struct fn_80026FB8_Arg0 *arg0, u32 arg1) {
+    struct MIXChannel *v0;
+    v0 = &lbl_80176160[arg0->unk_18];
+    v0->fader = arg1;
+    v0->mode = (v0->mode | 0x40000000);
     return v0;
 }
 

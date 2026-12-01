@@ -1,5 +1,6 @@
 #include "types.h"
 #include "dolphin/dvd.h"
+#include "fzgx_endian.h"
 
 typedef DVDFileInfo *(*fn_80070E1C_Fn0)(char *, void *);
 typedef s32 (*fn_80070E1C_Fn1)(char *, DVDFileInfo *);
@@ -9,7 +10,7 @@ typedef u32 (*fn_80070E1C_Fn4)(DVDFileInfo *, void *, u32, u32);
 typedef u32 (*fn_80070E1C_Fn5)(DVDFileInfo *);
 typedef u32 (*fn_80070E1C_Fn6)(DVDFileInfo *);
 
-extern u32 fn_80078F0C(void *, void *, u32, u32);
+extern u32 fn_80078F0C(void *, void *, u32, const char *);
 extern uptr lbl_801A6D0C;
 extern uptr lbl_801A6D10;
 extern uptr lbl_801A6D14;
@@ -38,10 +39,10 @@ void *fn_80070E1C(char *arg0, void *arg1, u32 arg2, u32 arg3) {
     ((fn_80070E1C_Fn4)lbl_801A6D18)(t0, alloc, size, 0);
     ((fn_80070E1C_Fn5)lbl_801A6D14)(t0);
     ((fn_80070E1C_Fn6)lbl_801A6D10)(t0);
-    if (*(u32 *)alloc != 0x47434D46) {
+    if (FZGX_BE32_LOAD(alloc) != 0x47434D46) {
         OSReport(("invalid model format<%s>\n"), arg0);
         return 0;
     }
-    fn_80078F0C(alloc, arg1, 0, (uptr)("Single Load Model"));
+    fn_80078F0C(alloc, arg1, 0, "Single Load Model");
     return alloc;
 }

@@ -8,11 +8,11 @@ extern void GXPokeAlphaRead(u32);
 extern void fn_8003432C(u32, u32, u32 *);
 
 extern Obj_1_bss_6EA80_Target *lbl_1_bss_6EA80;
-extern u32 lbl_1_bss_6EA84;
+extern uptr lbl_1_bss_6EA84;
 
 
 
-__declspec(section ".data") u32 lbl_1_bss_6EA84 __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_1_bss_6EA84 __attribute__((aligned(4)));
 
 
 

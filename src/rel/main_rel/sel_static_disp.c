@@ -8,6 +8,7 @@
 #include "rel/main_rel/custom_memcard.h"
 #include "rel/main_rel/burner.h"
 #include "fpscr_trunc.h"
+#include "layout_check.h"
 #include "font_color.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
@@ -57,7 +58,9 @@ struct Struct_26F8 {
     u32 unk30;
     u8 pad34[4];
     u32 unk38;
-    u8 pad3C[0x1C];
+    u8 pad3C[0xC];
+    void *pad48[3];
+    u32 pad54;
 };
 
 typedef struct {
@@ -244,7 +247,9 @@ typedef struct {
     u32 flags;
     u32 pad_34;
     u32 color;
-    u8 pad_3C[0x1C];
+    u8 pad_3C[0xC];
+    void *pad_48[3];
+    u32 pad_54;
 } FontPkt;
 
 typedef struct {
@@ -260,7 +265,9 @@ typedef struct {
     u8  f38;
     u8  f39;
     u8  f3A;
-    u8  f3B[0x15];
+    u8  f3B[0xD];
+    void *f48;
+    void *f4C;
     uptr f50;
     u32 f54;
 } fn_1_141360_Pkt;
@@ -272,13 +279,17 @@ struct fn_1_1418EC_Pkt {
 	f32 z;
 	u8 pad[32];
 	u32 flags;
-	u8 tail[36];
+	u8 tail[0x14];
+	void *ptrs[3];
+	u32 last;
 };
 
 struct fn_1_13ABA8_packet {
     u32 flags;
     f32 x, y, z;
-    u32 tail[18];
+    u32 tail[14];
+    void *ptrs[3];
+    u32 last;
 };
 
 struct fn_1_13A460_Loc {
@@ -480,7 +491,9 @@ struct fn_1_13B548_lbl_1_rodata_8C88 { u32 unk_0; };
 typedef struct { u8 r, g, b, a; } fn_1_13C5EC_Color;
 
 typedef struct {
-    u32 words[22];
+    u32 words[18];
+    void *ptrs[3];
+    u32 tail;
 } FnData;
 
 typedef struct {
@@ -2268,7 +2281,7 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
 /* fzgx:end fn_1_136174 */
 
 /* fzgx:begin fn_1_1363F0 */
-struct fn_1_1363F0_Copy88 { u32 a[22]; };
+struct fn_1_1363F0_Copy88 { u32 a[18]; void *ptrs[3]; u32 tail; };
 extern const f32 lbl_1_rodata_8A10, lbl_1_rodata_8A14, lbl_1_rodata_8A18, lbl_1_rodata_8A1C;
 extern const f32 lbl_1_rodata_8A20, lbl_1_rodata_8668;
 
@@ -2655,7 +2668,9 @@ typedef struct {
     u32 a[5];
     f32 alpha;
     u32 flags;
-    u32 b[7];
+    u32 b[5];
+    void *pixels;
+    void *secondary;
     void (*callback)(void *, void *);
     f32 user;
 } PanelPacket;
@@ -3269,7 +3284,7 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
         if (i % 10 == 0 || i == 749) {
             phase = lbl_1_rodata_863C + lbl_1_rodata_85F0 * (i / lbl_1_rodata_8B98) - (frame % 220) / lbl_1_rodata_88B8;
             phase = phase - fpscr_trunc(phase);
-            if (active != 0 && (frame - *(u32 *)((u8 *)&lbl_1_bss_8B3A0 + slot * 4 + 0xF0) > i / 50 || *(s32 *)((u8 *)&lbl_1_bss_8B3A0 + slot * 4 + 0x100) == 9)) {
+            if (active != 0 && (frame - *(u32 *)((u8 *)&lbl_1_bss_8B3A0 + slot * 4 + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_F0)) > i / 50 || *(s32 *)((u8 *)&lbl_1_bss_8B3A0 + slot * 4 + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_100)) == 9)) {
                 if (phase < lbl_1_rodata_85F0) {
                     {
                         fn_1_139440_Color a;
@@ -3345,16 +3360,16 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
 int fn_1_139A3C(s16 arg0) {
     s32 index = arg0;
 
-    if (((u32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0xF0))[index] == 0) {
+    if (((u32 *)((u8 *)(&lbl_1_bss_8B3A0) + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_F0)))[index] == 0) {
         lbl_1_bss_8E3D0[index] = 0;
     }
 
-    if (((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0x100))[index] == 7 &&
-        ((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0x110))[index] != 0) {
+    if (((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_100)))[index] == 7 &&
+        ((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_110)))[index] != 0) {
         lbl_1_bss_8E3D0[index] = 1;
-    } else if (((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0x100))[index] == 8 ||
-               ((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0x100))[index] == 9) {
-        if (((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + 0x110))[index] == 0) {
+    } else if (((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_100)))[index] == 8 ||
+               ((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_100)))[index] == 9) {
+        if (((s32 *)((u8 *)(&lbl_1_bss_8B3A0) + LAYOUT_OFFSETOF(Obj_1_bss_8B3A0, unk_110)))[index] == 0) {
             lbl_1_bss_8E3D0[index] = 0;
         }
     }
@@ -3753,7 +3768,9 @@ struct Struct_26F8_fn_1_13A21C {
     u32 unk30;
     u8 pad34[4];
     u32 unk38;
-    u8 pad3C[0x1C];
+    u8 pad3C[0xC];
+    void *pad48[3];
+    u32 pad54;
 };
 
 typedef struct {
@@ -4644,7 +4661,7 @@ void fn_1_13C16C(void) {
 /* fzgx:end fn_1_13C16C */
 
 /* fzgx:begin fn_1_13C1A0 */
-struct Copy88 { u32 words[22]; };
+struct Copy88 { u32 words[18]; void *ptrs[3]; u32 tail; };
 struct Copy200 { u32 words[10][5]; };
 
 void fn_1_13C1A0(u8 *arg0) {
@@ -4908,7 +4925,9 @@ struct Struct_26F8_np_fn_1_13D02C {
     u32 unk30;
     u8 pad34[4];
     u32 unk38;
-    u8 pad3C[0x1C];
+    u8 pad3C[0xC];
+    void *pad48[3];
+    u32 pad54;
 };
 
 typedef struct {
@@ -5376,7 +5395,9 @@ typedef struct {
 	u8 pad1[4];
 	u32 unk_38;
 	u8 color_add[3];
-	u8 pad2[0x19];
+	u8 pad2[0x9];
+	void *pad48[3];
+	u32 pad54;
 } fn_1_13DDB8_Packet;
 
 
@@ -6049,7 +6070,7 @@ int fn_1_13FB24(u32 arg0) {
 /* fzgx:end fn_1_13FB24 */
 
 /* fzgx:begin fn_1_13FB8C */
-struct fn_1_13FB8C_Copy88 { u32 a[22]; };
+struct fn_1_13FB8C_Copy88 { u32 a[18]; void *ptrs[3]; u32 tail; };
 struct fn_1_13FB8C_Copy96 { u32 a[24]; };
 struct fn_1_13FB8C_Copy216 { u32 a[54]; };
 
@@ -6434,7 +6455,9 @@ typedef struct {
     f32 unk14;     // 0x14
     u32 unk18[6];  // 0x18
     u32 unk30;     // 0x30
-    u32 unk34[9];  // 0x34
+    u32 unk34[5];  // 0x34
+    void *unk48[3];
+    u32 unk54;
 } fn_1_14108C_Packet;
 
 void fn_1_14108C(s16 arg0, s32 arg1, s32 arg2) {
