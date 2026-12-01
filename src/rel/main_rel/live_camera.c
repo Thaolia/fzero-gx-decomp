@@ -3951,9 +3951,17 @@ u32 *fn_1_1289C(u32 *raw_args) {
     if (callback != NULL) {
         callback(size);
     }
-    /* Retail returns this stack-slot address; fn_1_12860 immediately reads it.
-     * Preserve the original lifetime bug rather than inventing static storage. */
+#ifdef __MWERKS__
     return &size;
+#else
+    /* Retail returns the address of the dead local `size` and the caller reads it right after; a
+     * host compiler treats that address as invalid, so outside MWCC the value outlives the call. */
+    {
+        static u32 fn_1_1289C_size;
+        fn_1_1289C_size = size;
+        return &fn_1_1289C_size;
+    }
+#endif
 }
 /* fzgx:end fn_1_1289C */
 

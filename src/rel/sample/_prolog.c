@@ -183,5 +183,15 @@ u32 *fn_18_444(Fn18_444_Args *args) {
     if (callback != NULL) {
         callback(size);
     }
+#ifdef __MWERKS__
     return &size;
+#else
+    /* Retail returns the address of the dead local `size` and the caller reads it right after; a
+     * host compiler treats that address as invalid, so outside MWCC the value outlives the call. */
+    {
+        static u32 fn_18_444_size;
+        fn_18_444_size = size;
+        return &fn_18_444_size;
+    }
+#endif
 }

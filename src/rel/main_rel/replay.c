@@ -261,8 +261,16 @@ void fn_1_F2820(ReplayInput *inputs, u8 *out, u8 *mask) {
 /* fzgx:end fn_1_F2820 */
 
 /* fzgx:begin fn_1_F2CD8 */
+/* The caller's cursor is a ReplayEntry *; outside MWCC the byte-pointer view must be allowed to
+ * alias it, or the caller's reload after the call is folded away. */
+#ifdef __MWERKS__
+typedef u8 *ReplayCursor;
+#else
+typedef u8 *__attribute__((__may_alias__)) ReplayCursor;
+#endif
+
 void fn_1_F2CD8(void *value_v, void *cursor_v, u8 index) {
-    u8 *value = (u8 *)value_v; u8 **cursor = (u8 **)cursor_v;
+    u8 *value = (u8 *)value_v; ReplayCursor *cursor = (ReplayCursor *)cursor_v;
     s32 target;
     Obj_1_bss_7EFD8_At40 *entries_end;
     u8 *entry;
