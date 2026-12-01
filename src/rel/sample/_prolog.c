@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel_module.h"
+#include "fzgx_endian.h"
 #include "dolphin/os/OSArena.h"
 #include <dolphin/dvd.h>
 
@@ -44,7 +45,7 @@ uptr _prolog(void) {
     name = (u8 *)(((uptr)&loc_47.a[3] & ~0x3));
     lab_t0 = name;
     t3 = memset(lab_t0, 98, 40);
-    __stwbrx(*(u32 *)magic ^ 11566, name, 0);
+    __stwbrx(FZGX_BE32_LOAD(magic) ^ 11566, name, 0);
     key = v1 - 0x461CB145;
     name[2] += 0x10;
     name[3] += 0x27;
@@ -53,13 +54,13 @@ uptr _prolog(void) {
     name[11] = name[6];
     name[12] = name[7];
     half = __lhbrx(name,10) + 0x203;
-    *(u16 *)(name+8) = half;
+    FZGX_BE16_STORE(name+8, half);
     name[14] = half;
     name[13] = half >> 8;
     name[10] -= 0x33;
     name[17] -= 0x34;
     name[20] += 12;
-    *(u32 *)(name+20) ^= 0x62A782;
+    FZGX_BE32_XOR(name+20, 0x62A782);
     name[19] ^= 11;
     DVDOpen((char *)name,&file);
     lab_t0 = name;
@@ -70,14 +71,14 @@ uptr _prolog(void) {
     DVDClose(&file);
     for(i=0;i<size/4;i++) {
         v1 = next_key((u32)v1);
-        data[i] ^= v1;
+        FZGX_BE32_XOR(&data[i], v1);
     }
 {
     struct PrologModule *module;
     module = (struct PrologModule *)(v0 + (uptr)OSGetArenaLo());
     sample_lz_decode(data,module);
-    bss = (void *)((((((uptr)module) + (31)) + module->offset)) & ~31);
-    moduleSize = (uptr)bss + module->size - (uptr)module;
+    bss = (void *)((((((uptr)module) + (31)) + FZGX_BE32_LOAD(&module->offset))) & ~31);
+    moduleSize = (uptr)bss + FZGX_BE32_LOAD(&module->size) - (uptr)module;
     OSSetArenaLo(module);
     module = OSAllocFromArenaLo(moduleSize,32);
     OSLinkFixed(module,bss);
