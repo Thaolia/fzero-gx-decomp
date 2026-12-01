@@ -469,5 +469,8 @@
  },
  "lbl_1_bss_3DCDC": {
   "type": "struct LoadArena"
+ },
+ "lbl_1_data_6CA0": {
+  "type": "struct BitmapHeaps"
  }
 }

@@ -11,6 +11,7 @@
 
 #ifdef __MWERKS__
 #define FZGX_BE32_LOAD(p) (*(u32 *)(p))
+#define FZGX_BE16_LOAD(p) (*(u16 *)(p))
 #define FZGX_BE32_STORE(p, v) (*(u32 *)(p) = (v))
 #define FZGX_BE32_XOR(p, v) (*(u32 *)(p) ^= (v))
 #define FZGX_BE16_STORE(p, v) (*(u16 *)(p) = (v))
@@ -18,6 +19,11 @@
 static inline u32 fzgx_be32_load(const void *p) {
     const u8 *b = (const u8 *)p;
     return ((u32)b[0] << 24) | ((u32)b[1] << 16) | ((u32)b[2] << 8) | b[3];
+}
+
+static inline u16 fzgx_be16_load(const void *p) {
+    const u8 *b = (const u8 *)p;
+    return (u16)((b[0] << 8) | b[1]);
 }
 
 static inline void fzgx_be32_store(void *p, u32 v) {
@@ -35,6 +41,7 @@ static inline void fzgx_be16_store(void *p, u32 v) {
 }
 
 #define FZGX_BE32_LOAD(p) fzgx_be32_load(p)
+#define FZGX_BE16_LOAD(p) fzgx_be16_load(p)
 #define FZGX_BE32_STORE(p, v) fzgx_be32_store((p), (v))
 #define FZGX_BE32_XOR(p, v) fzgx_be32_store((p), fzgx_be32_load(p) ^ (u32)(v))
 #define FZGX_BE16_STORE(p, v) fzgx_be16_store((p), (v))

@@ -33,4 +33,16 @@ typedef struct BitmapResource {
 
 extern BitmapResource lbl_1_data_FCD4[188];
 
+/* lbl_1_data_6CA0: the three heaps texture banks are loaded into (BitmapResource.heap). handle is
+ * the heap handle (-1: not created), base the heap's memory, size its byte size. */
+typedef struct BitmapHeap {
+    s32 handle;
+    uptr base;
+    u32 size;
+} BitmapHeap;
+
+typedef struct BitmapHeaps {
+    BitmapHeap slot[3];
+} BitmapHeaps;
+
 #endif

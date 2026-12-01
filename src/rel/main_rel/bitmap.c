@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bitmap.h"
 #include "rel/main_rel/loadfile.h"
+#include "fzgx_endian.h"
 
 extern s32 lbl_801A6410;
 extern u32 lbl_801A66B4;
@@ -52,21 +53,11 @@ extern u8 lbl_1_bss_3E000[32];
 __declspec(section ".data") u8 lbl_1_bss_3E000[32] __attribute__((aligned(32)));
 
 /* fzgx:begin fn_1_47AD4 */
-typedef struct {
- u32 unk_0;
- char *unk_4[1];
- u8 pad_8[0x18];
- u32 unk_20;
- u8 unk_24;
- u8 pad_25[3];
-} Obj_1_47AD4_Arg0;
-typedef struct { u32 unk_0; u32 unk_4; u16 unk_8; u16 unk_A; } Tex_1_47AD4_Entry;
-s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
- Obj_1_47AD4_Arg0 *arg0 = (Obj_1_47AD4_Arg0 *)arg0_bmp;
- Tex_1_47AD4_Entry *entry;
+s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
+ BitmapImageInfo *entry;
  LoadFile info;
- uptr dst;
- uptr hdr;
+ BitmapImages *dst;
+ u8 *hdr;
  uptr arena;
  const char *name;
  u32 sizeA;
@@ -78,10 +69,10 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
  sptr len;
  s32 tmp_fn_1_45850;
  fn_8006FDEC();
- name=*((lbl_801A66B4) + arg0->unk_4);
+ name=arg0->paths[lbl_801A66B4];
  if(fn_1_45730(name,&info)==0) return 0;
- if(arg1==0) *(&lbl_1_data_6CA0.unk_0+arg1*3)=lbl_801A6410;
- handle=*(&lbl_1_data_6CA0.unk_0+arg1*3);
+ if(arg1==0) lbl_1_data_6CA0.slot[arg1].handle=lbl_801A6410;
+ handle=lbl_1_data_6CA0.slot[arg1].handle;
  len=strlen(name);
  if(len>=3 && (len += (uptr)name, strncmp((const char *)len-3,lbl_1_data_1A364,3)==0)) {
   if(fn_1_458A0(&info,lbl_1_bss_3E000,0x20,0)<0) return 0;
@@ -90,47 +81,59 @@ s32 fn_1_47AD4(BitmapResource *arg0_bmp,s32 arg1,s32 arg2,s32 arg3) {
   if(arg3!=0) {
    if(arg2!=0) {
     arena=(uptr)OSGetArenaHi();
-    dst=(uptr)OSAllocFromArenaLo(sizeB+0x10,0x20);
+    dst=OSAllocFromArenaLo(sizeB+0x10,0x20);
     tmp=(uptr)OSAllocFromArenaHi(sizeA,0x20);
-   } else dst=(uptr)fn_1_45D0(handle,sizeB+0x10,(const char *)lbl_1_data_1A368,0x12F);
-  } else dst=arg0->unk_20;
-  hdr=(dst+0x2F)&~0x1F;
+   } else dst=fn_1_45D0(handle,sizeB+0x10,(const char *)lbl_1_data_1A368,0x12F);
+  } else dst=arg0->images;
+  hdr=(u8 *)(((uptr)dst+0x2F)&~0x1F);
   if(arg2!=0) {
    if(fn_1_458A0(&info,(void *)tmp,sizeA,0)<0) return 0;
    tmp_fn_1_45850 = fn_1_45850(&info);
    if(tmp_fn_1_45850==0) return 0;
-   fn_1_12860((void *)tmp,(void *)hdr);
-  } else if(fn_1_12F78(name,(void *)hdr)==0) return 0;
-  DCFlushRange((void *)hdr,sizeB);
+   fn_1_12860((void *)tmp,hdr);
+  } else if(fn_1_12F78(name,hdr)==0) return 0;
+  DCFlushRange(hdr,sizeB);
   if(arg2!=0) OSSetArenaHi((void *)arena);
  } else {
   sizeC=(fn_1_45B2C(&info)+0x1F)&~0x1F;
   if(arg3!=0) {
-   if(arg2!=0) dst=(uptr)OSAllocFromArenaLo(sizeC+0x20,0x20);
-   else dst=(uptr)fn_1_45D0(handle,sizeC+0x20,(const char *)lbl_1_data_1A368,0x156);
-  } else dst=arg0->unk_20;
-  hdr=(dst+0x2F)&~0x1F;
-  fn_1_458A0(&info,(void *)hdr,sizeC,0);
+   if(arg2!=0) dst=OSAllocFromArenaLo(sizeC+0x20,0x20);
+   else dst=fn_1_45D0(handle,sizeC+0x20,(const char *)lbl_1_data_1A368,0x156);
+  } else dst=arg0->images;
+  hdr=(u8 *)(((uptr)dst+0x2F)&~0x1F);
+  fn_1_458A0(&info,hdr,sizeC,0);
   tmp_fn_1_45850 = fn_1_45850(&info);
   tmp_fn_1_45850;
  }
- *(u32 *)dst=*(u32 *)hdr;
- *(u32 *)(dst+4)=hdr+4;
- if(arg2!=0) *(u32 *)(dst+0xC)=(uptr)OSAllocFromArenaLo(*(u32 *)dst<<5,0x20);
- else *(u32 *)(dst+0xC)=(uptr)fn_1_45D0(handle,*(u32 *)dst<<5,(const char *)lbl_1_data_1A368,0x168);
- for(i=0;i<*(u32 *)dst;i++) {
+ dst->count=FZGX_BE32_LOAD(hdr);
+ dst->info=(BitmapImageInfo *)(hdr+4);
+#ifndef __MWERKS__
+ /* The bank's 16-byte texture headers are big-endian disc data; every reader goes through
+  * dst->info, so they are put in host order once, here. */
+ for(i=0;i<dst->count;i++) {
+  entry=&dst->info[i];
+  entry->flags=FZGX_BE32_LOAD(&entry->flags);
+  entry->offset=FZGX_BE32_LOAD(&entry->offset);
+  entry->width=FZGX_BE16_LOAD(&entry->width);
+  entry->height=FZGX_BE16_LOAD(&entry->height);
+  entry->unk_C=FZGX_BE32_LOAD(&entry->unk_C);
+ }
+#endif
+ if(arg2!=0) dst->textures=OSAllocFromArenaLo(dst->count<<5,0x20);
+ else dst->textures=fn_1_45D0(handle,dst->count<<5,(const char *)lbl_1_data_1A368,0x168);
+ for(i=0;i<dst->count;i++) {
   u32 flags;
   u8 *data;
-  entry=(Tex_1_47AD4_Entry *)(*(uptr *)(dst+4)+i*0x10);
-  flags=entry->unk_0;
-  data=(u8 *)hdr+entry->unk_4;
-  if((flags&0x100)==0 && entry->unk_8!=0 && entry->unk_A!=0)
-   GXInitTexObj((GXTexObj *)(*(uptr *)(dst+0xC)+i*0x20),data,entry->unk_8,entry->unk_A,(GXTexFmt)(flags&0x1F),GX_CLAMP,GX_CLAMP,0);
+  entry=&dst->info[i];
+  flags=entry->flags;
+  data=hdr+entry->offset;
+  if((flags&0x100)==0 && entry->width!=0 && entry->height!=0)
+   GXInitTexObj((GXTexObj *)dst->textures[i],data,entry->width,entry->height,(GXTexFmt)(flags&0x1F),GX_CLAMP,GX_CLAMP,0);
  }
  GXInvalidateTexAll();
- arg0->unk_24=arg1;
- arg0->unk_0=1;
- arg0->unk_20=dst;
+ arg0->heap=arg1;
+ arg0->loaded=1;
+ arg0->images=dst;
  fn_1_4877C();
  return 1;
 }
@@ -267,12 +270,6 @@ void fn_1_481E8(int arg0) {
 /* fzgx:end fn_1_481E8 */
 
 /* fzgx:begin fn_1_48214 */
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    s32 unk_8;
-} BitmapEntry;
-
 // Iterates texture records in a range, tearing down bitmap references and
 // releasing dependent texture state.
 void fn_1_48214(s32 index, s32 enabled) {
@@ -309,13 +306,11 @@ void fn_1_48214(s32 index, s32 enabled) {
                           (char *)lbl_1_data_1A368, 0x21f);
                 record->loaded = 0;
             } else {
-                BitmapEntry *bitmap =
-                    (BitmapEntry *)((u8 *)&lbl_1_data_6CA0 +
-                                    record->heap * 12);
+                BitmapHeap *bitmap = &lbl_1_data_6CA0.slot[record->heap];
 
-                fn_1_46B4(bitmap->unk_0, record->images->textures,
+                fn_1_46B4(bitmap->handle, record->images->textures,
                           (char *)lbl_1_data_1A368, 0x223);
-                fn_1_46B4(bitmap->unk_0, record->images,
+                fn_1_46B4(bitmap->handle, record->images,
                           (char *)lbl_1_data_1A368, 0x224);
                 record->loaded = 0;
                 if (enabled == 0) {
@@ -347,14 +342,8 @@ void fn_1_48214(s32 index, s32 enabled) {
 /* fzgx:end fn_1_48214 */
 
 /* fzgx:begin fn_1_48418 */
-typedef struct {
-    s32 unk_0;
-    s32 unk_4;
-    s32 unk_8;
-} BitmapSlot;
-
 void fn_1_48418(int index) {
-    BitmapSlot *obj = (BitmapSlot *)&lbl_1_data_6CA0 + index;
+    BitmapHeap *obj = &lbl_1_data_6CA0.slot[index];
     int valid;
     if (index > 2) {
         valid = 0;
@@ -364,9 +353,9 @@ void fn_1_48418(int index) {
     if (valid == 0) {
         OSPanic(lbl_1_data_1A368, 0x248, lbl_1_data_1A390);
     }
-    if (obj->unk_0 == -1) {
-        obj->unk_4 = (sptr)fn_1_45D0(lbl_801A6410, obj->unk_8, (const char *)lbl_1_data_1A368, 0x250);
-        obj->unk_0 = fn_80008F88((void *)(sptr)obj->unk_4, (void *)(sptr)(obj->unk_4 + obj->unk_8));
+    if (obj->handle == -1) {
+        obj->base = (uptr)fn_1_45D0(lbl_801A6410, obj->size, (const char *)lbl_1_data_1A368, 0x250);
+        obj->handle = fn_80008F88((void *)obj->base, (void *)(obj->base + obj->size));
     }
 }
 /* fzgx:end fn_1_48418 */
@@ -376,10 +365,10 @@ void fn_1_48418(int index) {
 void fn_1_484CC(s32 index) {
     BitmapResource *texture_record;
     s16 texture_index;
-    u32 *bitmap_entry;
+    BitmapHeap *bitmap_entry;
 
-    bitmap_entry = (u32 *)((u8 *)&lbl_1_data_6CA0 + index * 12);
-    if (*(s32 *)bitmap_entry == -1) {
+    bitmap_entry = &lbl_1_data_6CA0.slot[index];
+    if (bitmap_entry->handle == -1) {
         return;
     }
 
@@ -394,10 +383,10 @@ void fn_1_484CC(s32 index) {
         texture_record++;
     }
 
-    fn_80009064(bitmap_entry[0]);
-    fn_1_46B4(lbl_801A6410, (void *)(uptr)bitmap_entry[1],
+    fn_80009064(bitmap_entry->handle);
+    fn_1_46B4(lbl_801A6410, (void *)bitmap_entry->base,
               (char *)lbl_1_data_1A368, 0x265);
-    bitmap_entry[0] = (u32)-1;
+    bitmap_entry->handle = -1;
 }
 /* fzgx:end fn_1_484CC */
 

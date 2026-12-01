@@ -2,6 +2,7 @@
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/load_state.h"
+#include "rel/main_rel/bitmap_resource.h"
 #include "rel/main_rel/load.h"
 #include "dolphin/dvd.h"
 #include "dol/avfile.h"
@@ -2152,9 +2153,9 @@ void fn_1_47330(Pos *pos, f32 width, f32 height) {
 void fn_1_479B0(void) {
     fn_1_47EE4(0);
     fn_1_485C8(0);
-    lbl_1_data_6CA0.unk_0 = -1;
-    *(u32 *)&lbl_1_data_6CA0.pad_C[0] = -1;
-    *(u32 *)&lbl_1_data_6CA0.pad_C[0xc] = -1;
+    lbl_1_data_6CA0.slot[0].handle = -1;
+    lbl_1_data_6CA0.slot[1].handle = -1;
+    lbl_1_data_6CA0.slot[2].handle = -1;
 }
 /* fzgx:end fn_1_479B0 */
 
