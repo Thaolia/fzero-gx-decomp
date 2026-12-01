@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
 #define REL_TITLE_GLOBALS_H
 #define lbl_8_bss_0 _title_h_lbl_8_bss_0
@@ -8887,14 +8888,6 @@ fn_8_2660_u8 pad_A[0x6];
 fn_8_2660_u16 unk_10;
 fn_8_2660_u16 unk_12;
 };
-struct TitleTrans {
-fn_8_2660_u8 unk0;
-fn_8_2660_u8 pad1[3];
-fn_8_2660_u32 unk4;
-fn_8_2660_u32 unk8;
-fn_8_2660_u32 unkC;
-fn_8_2660_u8 pad10[0x14];
-};
 struct Title8B3A0 {
 fn_8_2660_u8 pad_0[0x9E];
 fn_8_2660_u8 unk_9E;
@@ -8974,7 +8967,7 @@ fn_8_2660_u32 loc_38, loc_34, loc_30, loc_2C, loc_28, loc_24, loc_20, loc_1C, lo
 fn_8_2660_u32 loc_10, loc_C, loc_8;
 fn_8_2660_u32 buf84[8];
 fn_8_2660_u32 buf64[8];
-struct TitleTrans args;
+MemcardRequest args;
 fn_8_2660_u32 bufC8[256];
 void **title_formats;
 void **title_names;
@@ -9005,7 +8998,7 @@ fn_1_5428C(f * f);
 fn_1_54278(0, 0);
 fn_1_5428C((1.0f));
 }
-memset(&args, 0, 36);
+memset(&args, 0, sizeof(args));
 switch (_prolog__lbl_8_bss_242__fzgx_offset_E) {
 case 0:
 _prolog__lbl_8_bss_242__fzgx_offset_10 = 0;
@@ -9036,9 +9029,9 @@ _prolog__lbl_8_bss_242__fzgx_offset_E = 5;
 break;
 case 2:
 if (fn_1_B7C00() == 0) {
-args.unk0 = 0;
-args.unk4 = 0x104;
-args.unkC = (fn_8_2660_u32)&lbl_1_bss_7AC40;
+args.unk_0 = 0;
+args.unk_4 = 0x104;
+args.unk_C = &lbl_1_bss_7AC40;
 fn_1_AA6D8(2, 0, &args);
 _prolog__lbl_8_bss_242__fzgx_offset_E = 3;
 }
@@ -9051,12 +9044,12 @@ if (ret == 0) {
 fn_1_5104();
 _prolog__lbl_8_bss_242__fzgx_offset_E = 5;
 } else if (ret == -4 || ret == -121 || ret == -122) {
-args.unk0 = 0;
+args.unk_0 = 0;
 fn_1_B7CE4(0, buf84);
-args.unk8 = (fn_8_2660_u32)buf84;
+args.unk_8 = buf84;
 fn_1_509C();
-args.unkC = (fn_8_2660_u32)&lbl_1_bss_7AC40;
-args.unk4 = 0x14000;
+args.unk_C = &lbl_1_bss_7AC40;
+args.unk_4 = 0x14000;
 fn_1_AA6D8(0, 0, &args);
 } else {
 _prolog__lbl_8_bss_242__fzgx_offset_E = 5;
@@ -9191,9 +9184,9 @@ case 15:
 if (fn_1_B7C00() != 0) {
 break;
 }
-args.unk0 = 1;
-args.unk4 = 0x104;
-args.unkC = (fn_8_2660_u32)&lbl_1_bss_718E0;
+args.unk_0 = 1;
+args.unk_4 = 0x104;
+args.unk_C = &lbl_1_bss_718E0;
 fn_1_AA6D8(2, 0, &args);
 _prolog__lbl_8_bss_242__fzgx_offset_E = 0x10;
 break;
@@ -9391,10 +9384,10 @@ fn_1_B7CE4(1, buf84);
 strcat((char *)buf84, (char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 fn_1_B7E14(buf84);
 *lbl_1_bss_718C0 = fn_1_C3688();
-args.unk0 = 1;
-args.unk8 = (fn_8_2660_u32)buf84;
-args.unkC = (fn_8_2660_u32)&lbl_1_bss_718E0;
-args.unk4 = 0x14000;
+args.unk_0 = 1;
+args.unk_8 = buf84;
+args.unk_C = &lbl_1_bss_718E0;
+args.unk_4 = 0x14000;
 fn_1_AA6D8(0, 0, &args);
 _prolog__lbl_8_bss_242__fzgx_offset_E = 0x1d;
 break;

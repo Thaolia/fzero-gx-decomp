@@ -8,101 +8,84 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_716C8: .bss size 0x140, 17 refs from memcard.c
-#ifndef FZGX_TYPEDEF_Obj_1_bss_716C8_At24
-#define FZGX_TYPEDEF_Obj_1_bss_716C8_At24
+#ifndef FZGX_TYPEDEF_fn_1_AAB98_Obj
+#define FZGX_TYPEDEF_fn_1_AAB98_Obj
 typedef struct {
     u8 unk_0;  // 1 loads, 0 stores
     u8 unk_1;  // 4 loads, 0 stores
-    u8 pad_2[0x6];
+    u16 unk_2;  // 0 loads, 0 stores
+    s32 unk_4;  // 0 loads, 0 stores
     u32 unk_8;  // 1 loads, 0 stores
-    u8 pad_C[0x80];
-    uptr unk_8C;  // 1 loads, 0 stores
-} Obj_1_bss_716C8_At24;
+    u32 unk_C;  // 0 loads, 0 stores
+    s32 unk_10;  // 0 loads, 0 stores
+    s32 unk_14;  // 0 loads, 0 stores
+    u32 unk_18;  // 0 loads, 0 stores
+    u32 unk_1C;  // 0 loads, 0 stores
+    u8 pad_20[0x6C];
+    const struct MemcardKind *unk_8C;  // 1 loads, 0 stores
+    uptr unk_90;  // 0 loads, 0 stores
+    void *unk_94;  // 0 loads, 0 stores
+    char unk_98[0x20];  // 0 loads, 0 stores
+    u32 unk_B8;  // 0 loads, 0 stores
+    char unk_BC[0x20];  // 0 loads, 0 stores
+    void *unk_DC;  // 0 loads, 0 stores
+    s32 unk_E0;  // 0 loads, 0 stores
+    u32 unk_E4;  // 0 loads, 0 stores
+    u32 unk_E8;  // 0 loads, 0 stores
+    u32 unk_EC;  // 0 loads, 0 stores
+} fn_1_AAB98_Obj;
 #endif
-#ifndef FZGX_TYPEDEF_Obj_1_bss_716C8
-#define FZGX_TYPEDEF_Obj_1_bss_716C8
+#ifndef FZGX_TYPEDEF_fn_1_AAB98_Entry
+#define FZGX_TYPEDEF_fn_1_AAB98_Entry
 typedef struct {
     u8 unk_0;  // 6 loads, 0 stores
-    u8 unk_1;  // 5 loads, 0 stores
+    s8 unk_1;  // 5 loads, 0 stores
     u8 unk_2;  // 2 loads, 0 stores
-    u8 pad_3[0x1];
+    u8 unk_3;  // 0 loads, 0 stores
     u8 unk_4;  // 2 loads, 0 stores
-    u8 pad_5[0x2];
+    u8 unk_5;  // 0 loads, 0 stores
+    u8 unk_6;  // 0 loads, 0 stores
     u8 unk_7;  // 0 loads, 1 stores
-    u8 pad_8[0x4];
-    u32 unk_C;  // 9 loads, 9 stores
-    u8 pad_10[0x14];
-    Obj_1_bss_716C8_At24 *unk_24;  // 8 loads, 0 stores
-    u8 pad_28[0x2];
+    s16 unk_8;  // 0 loads, 0 stores
+    s16 unk_A;  // 0 loads, 0 stores
+    void *unk_C;  // 9 loads, 9 stores
+    u8 unk_10[0x14];  // 0 loads, 0 stores
+    fn_1_AAB98_Obj *unk_24;  // 8 loads, 0 stores
+    s8 unk_28;  // 0 loads, 0 stores
+    u8 pad_29[0x1];
     u8 unk_2A;  // 2 loads, 0 stores
-    u8 pad_2B[0x1D];
-    u32 unk_48;  // 1 loads, 2 stores
-    u32 unk_4C;  // 1 loads, 2 stores
-    u32 unk_50;  // 1 loads, 2 stores
-    u8 pad_54[0x44];
-    u32 unk_98;  // 2 loads, 2 stores
-    u32 unk_9C;  // 2 loads, 2 stores
-    u8 pad_A0[0xA0];
-} Obj_1_bss_716C8;
+    s8 unk_2B;  // 0 loads, 0 stores
+    u8 unk_2C;  // 0 loads, 0 stores
+    u8 unk_2D;  // 0 loads, 0 stores
+    u8 pad_2E[0x2];
+    s32 unk_30;  // 0 loads, 0 stores
+    f32 unk_34;  // 0 loads, 0 stores
+    f32 unk_38;  // 0 loads, 0 stores
+    s32 unk_3C;  // 0 loads, 0 stores
+    s32 unk_40;  // 0 loads, 0 stores
+    u8 pad_44[0x4];
+    s64 unk_48;  // 1 loads, 2 stores
+    s32 unk_50;  // 1 loads, 2 stores
+    char unk_54[32];  // 0 loads, 0 stores
+    u8 pad_74[0x24];
+    u64 unk_98;  // 2 loads, 2 stores
+} fn_1_AAB98_Entry;
 #endif
-extern Obj_1_bss_716C8 lbl_1_bss_716C8;
+extern fn_1_AAB98_Entry lbl_1_bss_716C8[2];
 
 // lbl_1_bss_77380: .bss size 0x3000, 6 refs from memcard.c
-#ifndef FZGX_TYPEDEF_Obj_1_bss_77380
-#define FZGX_TYPEDEF_Obj_1_bss_77380
+#ifndef FZGX_TYPEDEF_McFile
+#define FZGX_TYPEDEF_McFile
 typedef struct {
-    u32 unk_0;  // 10 loads, 11 stores
-    u32 unk_4;  // 10 loads, 11 stores
-    u32 unk_8;  // 10 loads, 11 stores
-    u32 unk_C;  // 10 loads, 11 stores
-    u32 unk_10;  // 10 loads, 11 stores
-    u32 unk_14;  // 10 loads, 11 stores
-    u32 unk_18;  // 10 loads, 11 stores
-    u32 unk_1C;  // 10 loads, 11 stores
-    u32 unk_20;  // 10 loads, 11 stores
-    u32 unk_24;  // 12 loads, 12 stores
-    u32 unk_28;  // 16 loads, 12 stores
-    u32 unk_2C;  // 15 loads, 13 stores
-    u32 unk_30;  // 1 loads, 1 stores
-    u32 unk_34;  // 1 loads, 1 stores
-    u32 unk_38;  // 1 loads, 1 stores
-    u32 unk_3C;  // 1 loads, 1 stores
-    u32 unk_40;  // 1 loads, 1 stores
-    u32 unk_44;  // 1 loads, 1 stores
-    u32 unk_48;  // 1 loads, 1 stores
-    u32 unk_4C;  // 1 loads, 1 stores
-    u32 unk_50;  // 1 loads, 1 stores
-    u32 unk_54;  // 1 loads, 1 stores
-    u32 unk_58;  // 1 loads, 1 stores
-    u32 unk_5C;  // 1 loads, 1 stores
-    u32 unk_60;  // 1 loads, 1 stores
-    u32 unk_64;  // 1 loads, 1 stores
-    u32 unk_68;  // 1 loads, 1 stores
-    u32 unk_6C;  // 1 loads, 1 stores
-    u32 unk_70;  // 1 loads, 1 stores
-    u32 unk_74;  // 1 loads, 1 stores
-    u32 unk_78;  // 1 loads, 1 stores
-    u32 unk_7C;  // 1 loads, 1 stores
-    u32 unk_80;  // 1 loads, 1 stores
-    u32 unk_84;  // 1 loads, 1 stores
-    u32 unk_88;  // 1 loads, 1 stores
-    u32 unk_8C;  // 1 loads, 1 stores
-    u32 unk_90;  // 1 loads, 0 stores
-    u32 unk_94;  // 1 loads, 0 stores
-    u32 unk_98;  // 1 loads, 0 stores
-    u32 unk_9C;  // 1 loads, 0 stores
-    u32 unk_A0;  // 1 loads, 0 stores
-    u32 unk_A4;  // 1 loads, 0 stores
-    u32 unk_A8;  // 1 loads, 0 stores
-    u32 unk_AC;  // 1 loads, 0 stores
-    u32 unk_B0;  // 1 loads, 0 stores
-    u32 unk_B4;  // 1 loads, 0 stores
-    u32 unk_B8;  // 1 loads, 0 stores
-    u32 unk_BC;  // 1 loads, 0 stores
-    u8 pad_C0[0x2F40];
-} Obj_1_bss_77380;
+    u8 unk_0;  // 13 loads, 13 stores
+    u8 unk_1;  // 9 loads, 1 stores
+    u8 unk_2[0x22];  // 2 loads, 1 stores
+    u32 unk_24;  // 15 loads, 14 stores
+    u32 unk_28;  // 19 loads, 14 stores
+    void *unk_2C;  // 18 loads, 15 stores
+} McFile;
 #endif
-extern Obj_1_bss_77380 lbl_1_bss_77380;
+extern McFile lbl_1_bss_77380[2][128];
 
 // lbl_1_data_3C7C4: .data size 0xD8, 5 refs from memcard.c (own data block)
 extern u8 lbl_1_data_3C7C4[0xD8];

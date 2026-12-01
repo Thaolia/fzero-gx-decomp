@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "font.h"
 
 /* pilotpoint.c: the pilot point screen after a race (fze.pilotpoint.rel, one translation unit) */
@@ -4199,14 +4200,6 @@ extern s32 fn_1_B7CD4(void);
 extern u8 lbl_1_bss_718E0;
 void fn_14_A3DC(void);
 
-typedef struct PPMemcardCfg {
-    u8 enabled;
-    u8 pad[3];
-    u32 fn;
-    void *state_ptr;
-    void *table;
-    u8 pad_10[0x14];
-} PPMemcardCfg;
 
 void fn_14_A1F4(void) {
     fn_1_48140(151);
@@ -4230,7 +4223,7 @@ void fn_14_A244(void) {
 
 /* fzgx:begin fn_14_A2A4 */
 void fn_14_A2A4(void) {
-    PPMemcardCfg cfg;
+    MemcardRequest cfg;
     u8 state[64];
 
     fn_1_133DBC(0);
@@ -4245,10 +4238,10 @@ void fn_14_A2A4(void) {
         if (fn_1_B7C6C(1) == 0 && lbl_14_bss_9454 == 0) {
             fn_1_F7954();
             fn_1_B7CE4(1, state);
-            cfg.enabled = 1;
-            cfg.state_ptr = state;
-            cfg.table = &lbl_1_bss_718E0;
-            cfg.fn = 0xA004;
+            cfg.unk_0 = 1;
+            cfg.unk_8 = state;
+            cfg.unk_C = &lbl_1_bss_718E0;
+            cfg.unk_4 = 0xA004;
             fn_1_AA6D8(0, 1, &cfg);
             lbl_14_bss_9454 = 1;
             return;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "sofdec/sj.h"
 
 /* ---- sel.c: character, course and machine select (fze.sel.rel, first translation unit) ---- */
@@ -2256,16 +2257,6 @@ typedef struct {
     u32 unk_0;  
     u8 pad_4[0xC];
 } Obj_10_bss_55670;
-
-/* fn_10_C958 */
-typedef struct Fn10C958Data {
-    u8 unk00;
-    u8 unk01[3];
-    u32 unk04;
-    u8 unk08[4];
-    void *unk0c;
-    u8 unk10[20];
-} Fn10C958Data;
 
 /* fn_10_CB20 */
 typedef struct fn_10_CB20_S9F8 {
@@ -8509,7 +8500,7 @@ u8 fn_10_C694(void) {
 
 /* fzgx:begin fn_10_C6A4 */
 void fn_10_C6A4(void) {
-    struct { u8 type; u8 pad[3]; u32 code; u32 unk_8; void *data; u8 rest[20]; } loc_8;
+    MemcardRequest loc_8;
     if (fn_1_B7C00() != 0) return;
     if ((lbl_1_bss_7180C) != 0 && fn_1_B7E98(1) != 0) {
         if (__rlwnm(lbl_10_bss_55664, 5, 31, 31)) return;
@@ -8521,10 +8512,10 @@ void fn_10_C6A4(void) {
             case 0:
                 if (fn_1_B7C6C(1) == 0) {
                     lbl_10_bss_5566C = 1;
-                    fn_80008BEC(&loc_8, 0, 36);
-                    loc_8.type = 1;
-                    loc_8.code = 0xA004;
-                    loc_8.data = &lbl_1_bss_718E0;
+                    fn_80008BEC(&loc_8, 0, sizeof(loc_8));
+                    loc_8.unk_0 = 1;
+                    loc_8.unk_4 = 0xA004;
+                    loc_8.unk_C = &lbl_1_bss_718E0;
                     fn_1_AA6D8(2, 4, &loc_8);
                     lbl_10_bss_55664 &= 0x7FFFFFFF;
                     lbl_10_bss_55664 |= 0x20000000;
@@ -8534,10 +8525,10 @@ void fn_10_C6A4(void) {
                 lbl_10_bss_55668 = fn_1_B7CD4();
                 fn_1_F79C8();
                 if (fn_1_B7C5C() == 0) {
-                    fn_80008BEC(&loc_8, 0, 36);
-                    loc_8.type = 3;
-                    loc_8.code = 0xA004;
-                    loc_8.data = (u8 *)&(*(u32 (*)[74736])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0))) + 0x20700;
+                    fn_80008BEC(&loc_8, 0, sizeof(loc_8));
+                    loc_8.unk_0 = 3;
+                    loc_8.unk_4 = 0xA004;
+                    loc_8.unk_C = (u8 *)&(*(u32 (*)[74736])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0))) + 0x20700;
                     fn_1_AA6D8(2, 4, &loc_8);
                     lbl_10_bss_55664 &= 0xDFFFFFFF;
                     lbl_10_bss_55664 |= 0x10000000;
@@ -8587,12 +8578,12 @@ void fn_10_C954(void) {
 
 /* fzgx:begin fn_10_C958 */
 void fn_10_C958(void) {
-    Fn10C958Data data;
+    MemcardRequest data;
 
-    fn_80008BEC(&data, 0, 0x24);
-    data.unk00 = 1;
-    data.unk04 = 0x2004;
-    data.unk0c = &lbl_1_bss_718E0;
+    fn_80008BEC(&data, 0, sizeof(data));
+    data.unk_0 = 1;
+    data.unk_4 = 0x2004;
+    data.unk_C = &lbl_1_bss_718E0;
     fn_1_AA6D8(2, 4, &data);
 }
 /* fzgx:end fn_10_C958 */
@@ -8616,19 +8607,12 @@ void fn_10_C9F4(void) {
 
 /* fzgx:begin fn_10_C9F8 */
 void fn_10_C9F8(void) {
-    struct {
-        u8 kind;
-        u8 pad[3];
-        u32 value;
-        u8 pad2[4];
-        uptr buffer;
-        u8 tail[0x18];
-    } local;
+    MemcardRequest local;
 
-    fn_80008BEC(&local, 0, 0x24);
-    local.kind = 3;
-    local.value = 0x2004;
-    local.buffer = (uptr)((u8 *)(*(u32 (*)[74736])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0))) + 0x20700);
+    fn_80008BEC(&local, 0, sizeof(local));
+    local.unk_0 = 3;
+    local.unk_4 = 0x2004;
+    local.unk_C = (u8 *)(*(u32 (*)[74736])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0))) + 0x20700;
     fn_1_AA6D8(2, 1, &local);
 }
 /* fzgx:end fn_10_C9F8 */

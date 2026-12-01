@@ -2,9 +2,10 @@
 #include "types.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/memcard.h"
 #include "dolphin/card.h"
-extern void* lbl_801A6410;
+extern u32 lbl_801A6410;
 extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
 extern void fn_1_AB45C(void);
 extern const f32 lbl_1_rodata_4CA8;
@@ -14,7 +15,6 @@ extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);
 extern const f64 lbl_1_rodata_4CC8;
 extern s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback); /* CARDSetAttributesAsync */
-extern u8 lbl_1_bss_71810[161];
 extern u8 lbl_1_bss_718B8;
 extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
 extern int fn_8002A744(void);
@@ -29,7 +29,7 @@ extern void fn_1_F755C(u8 value);
 extern void fn_1_A6840(u8 value);
 extern void OSPanic(void *arg0, u32 arg1, ...);
 extern void fn_1_F79C8(void);
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern void strncpy(void *arg0, void *arg1, int arg2);
 extern u32 lbl_1_bss_77310[28];
 extern u32 lbl_1_bss_7730C;
@@ -59,25 +59,13 @@ u8 pad_14[0x3C];
 } Obj_1_bss_9F8_fn_1_ABB4C;
 
 extern void fn_1_A2DC4(u32);
-typedef struct {
-u8 pad_0[0x24];
-void *unk_24;
-u8 pad_28[0x2];
-u8 unk_2A;
-} MemcardArg;
-typedef struct {
-u8 pad_0[0x1];
-u8 unk_1;
-u8 pad_2[0x2];
-s32 unk_4;
-} MemcardState;
 /* fzgx-allow: A1 absolute retail data address */
 /* fzgx-allow: A1 absolute retail data address */
-void fn_1_ABB4C(MemcardArg *arg) {
-MemcardState *state;
+void fn_1_ABB4C(fn_1_AAB98_Entry *arg) {
+fn_1_AAB98_Obj *state;
 s32 value;
 if ((arg->unk_2A & 1) == 0) {
-state = (MemcardState *)arg->unk_24;
+state = arg->unk_24;
 if (((((Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)->unk_10 & 1) != 0 ||
 (((Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)->unk_12 & 1) != 0) &&
 state->unk_1 == 1) {
@@ -96,9 +84,9 @@ value = 1;
 } else {
 value = 0;
 }
-state = (MemcardState *)arg->unk_24;
+state = arg->unk_24;
 state->unk_4 = value;
-state = (MemcardState *)arg->unk_24;
+state = arg->unk_24;
 if (state->unk_4 == 2) {
 state->unk_1 = 1;
 }
@@ -107,175 +95,73 @@ state->unk_1 = 1;
 /* fzgx:end fn_1_ABB4C */
 
 /* fzgx:begin fn_1_ABC5C */
-typedef struct {
-    u8 byte_0;
-    u8 pad_0x1[0x13];
-    s32 field_0x14;
-} fn_1_ABC5C_ArgStruct;
+void fn_1_ABC5C(fn_1_AAB98_Entry *arg) {
+    fn_1_AAB98_Entry *state;
 
-typedef struct {
-    u8 pad[0x2];
-    u16 field_0x2;
-} fn_1_ABC5C_ResultStruct;
-
-typedef struct {
-    u8 pad[0x24];
-    fn_1_ABC5C_ResultStruct *ptr_0x24;
-} StateStruct;
-
-void fn_1_ABC5C(fn_1_ABC5C_ArgStruct *arg) {
-    StateStruct *state;
-
-    state = (StateStruct *)arg;
-    state->ptr_0x24->field_0x2 = 0x12c;
-    CARDFastDeleteAsync(arg->byte_0, arg->field_0x14, NULL);
+    state = arg;
+    state->unk_24->unk_2 = 0x12c;
+    CARDFastDeleteAsync(arg->unk_0, arg->unk_10.fileNo, NULL);
 }
 /* fzgx:end fn_1_ABC5C */
 
 /* fzgx:begin fn_1_ABC98 */
-typedef struct {
-    u8 pad[0x2];
-    u16 field_0x2;
-    s32 field_0x4;
-} fn_1_ABC98_ResultStruct;
-
-typedef struct {
-    u8 byte_0;
-    u8 pad_0x1[0x23];
-    fn_1_ABC98_ResultStruct *ptr_0x24;
-} fn_1_ABC98_ArgStruct;
-
-void fn_1_ABC98(fn_1_ABC98_ArgStruct *arg) {
-    arg->ptr_0x24->field_0x4 = CARDGetResultCode(arg->byte_0);
-    if (arg->ptr_0x24->field_0x4 != -1) {
-        arg->ptr_0x24->field_0x2 = 0;
+void fn_1_ABC98(fn_1_AAB98_Entry *arg) {
+    arg->unk_24->unk_4 = CARDGetResultCode(arg->unk_0);
+    if (arg->unk_24->unk_4 != -1) {
+        arg->unk_24->unk_2 = 0;
     }
 }
 /* fzgx:end fn_1_ABC98 */
 
 /* fzgx:begin fn_1_ABCE8 */
-typedef struct {
-    u8 pad[0x2];
-    u16 field_0x2;
-    u8 pad_0x4[0x8];
-    u32 size_0xc;
-} fn_1_ABCE8_ResultStruct;
-
-typedef struct {
-    u8 byte_0;
-    u8 pad_0x1[0xf];
-    u8 data_0x10[0x14];
-    fn_1_ABCE8_ResultStruct *ptr_0x24;
-} fn_1_ABCE8_ArgStruct;
-
-void fn_1_ABCE8(fn_1_ABCE8_ArgStruct *arg) {
+void fn_1_ABCE8(fn_1_AAB98_Entry *arg) {
     u8 local[0x40];
 
-    strcpy(local, (u8 *)arg->ptr_0x24 + 0x98);
+    strcpy(local, arg->unk_24->unk_98);
     strcat(local, lbl_1_data_3C89C);
-    arg->ptr_0x24->field_0x2 = 0x12c;
-    CARDCreateAsync(arg->byte_0, (const char *)local, arg->ptr_0x24->size_0xc,
-        (CARDFileInfo *)arg->data_0x10, NULL);
+    arg->unk_24->unk_2 = 0x12c;
+    CARDCreateAsync(arg->unk_0, (const char *)local, arg->unk_24->unk_C,
+        &arg->unk_10, NULL);
 }
 /* fzgx:end fn_1_ABCE8 */
 
 /* fzgx:begin fn_1_ABD58 */
-typedef struct {
-    u8 pad[0x2];
-    u16 field_0x2;
-    s32 field_0x4;
-} fn_1_ABD58_ResultStruct;
-
-typedef struct {
-    u8 byte_0;
-    u8 pad_0x1[0x23];
-    fn_1_ABD58_ResultStruct *ptr_0x24;
-} fn_1_ABD58_ArgStruct;
-
-void fn_1_ABD58(fn_1_ABD58_ArgStruct *arg) {
-    arg->ptr_0x24->field_0x4 = CARDGetResultCode(arg->byte_0);
-    if (arg->ptr_0x24->field_0x4 != -1) {
-        arg->ptr_0x24->field_0x2 = 0;
+void fn_1_ABD58(fn_1_AAB98_Entry *arg) {
+    arg->unk_24->unk_4 = CARDGetResultCode(arg->unk_0);
+    if (arg->unk_24->unk_4 != -1) {
+        arg->unk_24->unk_2 = 0;
     }
 }
 /* fzgx:end fn_1_ABD58 */
 
 /* fzgx:begin fn_1_ABDA8 */
-typedef struct {
-    u8 pad[0x2];
-    u16 field_0x2;
-} fn_1_ABDA8_OffsetStruct;
-
-typedef struct {
-    u8 pad[0x24];
-    fn_1_ABDA8_OffsetStruct *ptr_0x24;
-} fn_1_ABDA8_ArgStruct;
-
-void fn_1_ABDA8(fn_1_ABDA8_ArgStruct *arg) {
-    arg->ptr_0x24->field_0x2 = 0x12c;
+void fn_1_ABDA8(fn_1_AAB98_Entry *arg) {
+    arg->unk_24->unk_2 = 0x12c;
 }
 /* fzgx:end fn_1_ABDA8 */
 
 /* fzgx:begin fn_1_ABDB8 */
 #include "rel/main_rel/globals.h"
 
-typedef struct {
-    u8 pad_0x0[0x2];
-    u16 unk_0x2;
-    s32 unk_0x4;
-    u8 pad_0x8[0x18];
-    u8 unk_0x20[1];
-} fn_1_ABDB8_ResultStruct;
-
-typedef struct {
-    u8 byte_0x0;
-    u8 pad_0x1[0x13];
-    s32 file_0x14;
-    u8 pad_0x18[0xc];
-    fn_1_ABDB8_ResultStruct *ptr_0x24;
-} fn_1_ABDB8_ArgStruct;
-
 // Loads the payload into its result buffer and clears the stale offset on success.
-void fn_1_ABDB8(fn_1_ABDB8_ArgStruct *arg) {
-    arg->ptr_0x24->unk_0x4 =
-        CARDGetStatus(arg->byte_0x0, arg->file_0x14, (CARDStat *)arg->ptr_0x24->unk_0x20);
-    if (arg->ptr_0x24->unk_0x4 != -1) {
-        arg->ptr_0x24->unk_0x2 = 0;
+void fn_1_ABDB8(fn_1_AAB98_Entry *arg) {
+    arg->unk_24->unk_4 =
+        CARDGetStatus(arg->unk_0, arg->unk_10.fileNo, &arg->unk_24->unk_20);
+    if (arg->unk_24->unk_4 != -1) {
+        arg->unk_24->unk_2 = 0;
     }
 }
 /* fzgx:end fn_1_ABDB8 */
 
 /* fzgx:begin fn_1_ABE14 */
-typedef struct Fn1ABE14Sub {
-    u8 pad_00[0x2];
-    u16 value;
-    u8 pad_04[0x8];
-    s32 arg_0xC;
-    u8 pad_10[0x84];
-    void *arg_0x94;
-} Fn1ABE14Sub;
-
-typedef struct Fn1ABE14Arg {
-    u8 id;
-    u8 pad_01[0x23];
-    Fn1ABE14Sub *sub;
-    u8 pad_28[0x2];
-    u8 flags;
-    u8 pad_2B[0x4];
-    s32 result;
-    u8 pad_34[0x4];
-    f32 value;
-    u8 pad_3C[0x58];
-} Fn1ABE14Arg;
-
 extern s32 fn_8002C0A0(u8 id);
 
-void fn_1_ABE14(Fn1ABE14Arg *arg) {
-    arg->sub->value = 300;
-    arg->result = fn_8002C0A0(arg->id);
-    arg->value = lbl_1_rodata_4CA8;
-    arg->flags |= 2;
-    CARDWriteAsync((CARDFileInfo *)((u8 *)arg + 0x10), arg->sub->arg_0x94, arg->sub->arg_0xC, 0, NULL);
+void fn_1_ABE14(fn_1_AAB98_Entry *arg) {
+    arg->unk_24->unk_2 = 300;
+    arg->unk_30 = fn_8002C0A0(arg->unk_0);
+    arg->unk_38 = lbl_1_rodata_4CA8;
+    arg->unk_2A |= 2;
+    CARDWriteAsync(&arg->unk_10, arg->unk_24->unk_94, arg->unk_24->unk_C, 0, NULL);
 }
 /* fzgx:end fn_1_ABE14 */
 
@@ -293,114 +179,73 @@ extern s32 CARDGetResultCode(s32);
 extern u32 fn_8002C0A0(u32);
 
 
-void fn_1_ABE88(void *arg0) {
+void fn_1_ABE88(fn_1_AAB98_Entry *arg0) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: the typed body below compiles to the
+     * same instructions but numbers fewer compiler temporaries, which renames later @N literals */
     (*(u32 *)((u8 *)((*(void **)((u8 *)(arg0) + 36))) + 4)) = CARDGetResultCode(((*(u8 *)(arg0))));
     (*(f32 *)((u8 *)(arg0) + 56)) = (f32) (s32) (fn_8002C0A0(((*(u8 *)(arg0)))) - (*(s32 *)((u8 *)(arg0) + 48))) / (u32) ((*(s32 *)((u8 *)((*(void **)((u8 *)(arg0) + 36))) + 12)) + 0x2000);
     if ((s32) (*(u32 *)((u8 *)((*(void **)((u8 *)(arg0) + 36))) + 4)) != -1) {
         (*((u8 *)(arg0) + 42)) = ((*((u8 *)(arg0) + 42)) & 0xFFFFFFFD);
         (*(s16 *)((u8 *)((*(void **)((u8 *)(arg0) + 36))) + 2)) = 0;
     }
+#else
+    arg0->unk_24->unk_4 = CARDGetResultCode(arg0->unk_0);
+    arg0->unk_38 = (f32)(s32)(fn_8002C0A0(arg0->unk_0) - arg0->unk_30) / (u32)(arg0->unk_24->unk_C + 0x2000);
+    if (arg0->unk_24->unk_4 != -1) {
+        arg0->unk_2A &= ~2;
+        arg0->unk_24->unk_2 = 0;
+    }
+#endif
 }
 /* fzgx:end fn_1_ABE88 */
 
 /* fzgx:begin fn_1_ABF44 */
-typedef struct {
-    u8 pad_00[0x2];
-    u16 field_0x2;
-    s32 field_0x4;
-    u8 pad_08[0x84];
-    void *field_0x8c;
-    s32 field_0x90;
-    u8 *field_0x94;
-    u8 field_0x98[0x10];
-} Fn1ABF44State;
-
-typedef struct {
-    u8 id;
-    u8 pad_01[0xF];
-    u8 data_0x10[0x14];
-    Fn1ABF44State *state;
-    u8 pad_28[0x2];
-    u8 flags_0x2a;
-    u8 pad_2b[0x5];
-    s32 value_0x30;
-    u8 pad_34[0x4];
-    f32 value_0x38;
-} Fn1ABF44Object;
-
-void fn_1_ABF44(Fn1ABF44Object *arg) {
+void fn_1_ABF44(fn_1_AAB98_Entry *arg) {
     u8 work[0x40];
     s32 value;
     const u8 *buf;
     s32 aligned;
 
-    arg->state->field_0x2 = 300;
-    strcpy(work, (u8 *)arg->state + 0x98);
+    arg->unk_24->unk_2 = 300;
+    strcpy(work, arg->unk_24->unk_98);
     strcat(work, lbl_1_data_3C7C4);
-    value = CARDOpen(arg->id, (const char *)work, (CARDFileInfo *)arg->data_0x10);
-    arg->state->field_0x4 = value;
-    arg->value_0x30 = fn_8002C0A0(arg->id);
-    arg->value_0x38 = lbl_1_rodata_4CA8;
-    arg->flags_0x2a |= 2;
-    buf = arg->state->field_0x94 +
-        *(s32 *)((u8 *)arg->state->field_0x8c + 0x44);
-    aligned = (*(s32 *)((u8 *)arg->state->field_0x8c + 0x48) + 0x1fff) &
-        ~0x1fff;
-    CARDWriteAsync((CARDFileInfo *)arg->data_0x10, buf, aligned,
-                *(s32 *)((u8 *)arg->state->field_0x8c + 0x44), NULL);
+    value = CARDOpen(arg->unk_0, (const char *)work, &arg->unk_10);
+    arg->unk_24->unk_4 = value;
+    arg->unk_30 = fn_8002C0A0(arg->unk_0);
+    arg->unk_38 = lbl_1_rodata_4CA8;
+    arg->unk_2A |= 2;
+    buf = (const u8 *)arg->unk_24->unk_94 + arg->unk_24->unk_8C->unk_44;
+    aligned = (arg->unk_24->unk_8C->unk_48 + 0x1fff) & ~0x1fff;
+    CARDWriteAsync(&arg->unk_10, buf, aligned, arg->unk_24->unk_8C->unk_44, NULL);
 }
 /* fzgx:end fn_1_ABF44 */
 
 /* fzgx:begin fn_1_AC000 */
-typedef struct Fn1AC000Table {
-    u8 pad_00[0x48];
-    u32 value_0x48;
-} Fn1AC000Table;
-
-typedef struct Fn1AC000State {
-    u8 pad_00[0x2];
-    u16 value_0x2;
-    s32 value_0x4;
-    u8 pad_08[0x84];
-    Fn1AC000Table *table;
-} Fn1AC000State;
-
-typedef struct Fn1AC000Target {
-    u8 id;
-    u8 pad_01[0x23];
-    Fn1AC000State *state;
-    u8 pad_28[0x2];
-    u8 flags;
-    u8 pad_2b[0x5];
-    s32 start;
-    u8 pad_34[0x4];
-    f32 ratio;
-} Fn1AC000Target;
-
 
 
 
 extern s32 CARDGetResultCode(s32);
 extern u32 fn_8002C0A0(u32);
 
-void fn_1_AC000(Fn1AC000Target *target) {
+void fn_1_AC000(fn_1_AAB98_Entry *target) {
     f32 numerator;
     f32 denominator;
     f32 ratio;
 
-    target->state->value_0x4 = CARDGetResultCode(target->id);
+    target->unk_24->unk_4 = CARDGetResultCode(target->unk_0);
 
-    ratio = ((target->state->table->value_0x48 + 0x1fff) & ~0x1fff);
-    denominator = (((target->state->table->value_0x48 + 0x1fff) & ~0x1fff) + 0x4000);
+    ratio = (((u32)target->unk_24->unk_8C->unk_48 + 0x1fff) & ~0x1fff);
+    denominator = ((((u32)target->unk_24->unk_8C->unk_48 + 0x1fff) & ~0x1fff) + 0x4000);
     ratio = ratio / denominator;
 
-    numerator = (s32)(fn_8002C0A0(target->id) - target->start);
-    denominator = (((target->state->table->value_0x48 + 0x1fff) & ~0x1fff) + 0x2000);
-    target->ratio = ratio * numerator / denominator;
+    numerator = (s32)(fn_8002C0A0(target->unk_0) - target->unk_30);
+    denominator = ((((u32)target->unk_24->unk_8C->unk_48 + 0x1fff) & ~0x1fff) + 0x2000);
+    target->unk_38 = ratio * numerator / denominator;
 
-    if (target->state->value_0x4 != -1 && target->state->value_0x4 != 0) {
-        target->flags = target->flags & 0xfffffffd;
-        target->state->value_0x2 = 0;
+    if (target->unk_24->unk_4 != -1 && target->unk_24->unk_4 != 0) {
+        target->unk_2A = target->unk_2A & 0xfffffffd;
+        target->unk_24->unk_2 = 0;
     }
 }
 /* fzgx:end fn_1_AC000 */
@@ -419,29 +264,13 @@ extern void fn_1_F79C8(void);
 extern void strncpy(void *arg0, void *arg1, int arg2);
 extern u32 lbl_1_bss_7730C;
 
-typedef struct MemcardRequestState {
-    u8 pad_00[0x2];
-    u16 value;
-    u8 pad_04[0x90];
-    void *data;
-} MemcardRequestState;
-
-typedef struct fn_1_AC12C_MemcardRequest {
-    u8 id;
-    u8 pad_01[0xF];
-    u8 buffer[0x14];
-    MemcardRequestState *state;
-    u8 pad_28[0x8];
-    void *result;
-} fn_1_AC12C_MemcardRequest;
-
 extern void *fn_8002C0A0(u8 id);
 
 // Initializes the request state, records the backing resource, and starts its transfer.
-void fn_1_AC12C(fn_1_AC12C_MemcardRequest *request) {
-    request->state->value = 300;
-    request->result = fn_8002C0A0(request->id);
-    CARDWriteAsync((CARDFileInfo *)request->buffer, request->state->data, 0x4000, 0, NULL);
+void fn_1_AC12C(fn_1_AAB98_Entry *request) {
+    request->unk_24->unk_2 = 300;
+    request->unk_30 = (sptr)fn_8002C0A0(request->unk_0);
+    CARDWriteAsync(&request->unk_10, request->unk_24->unk_94, 0x4000, 0, NULL);
 }
 /* fzgx:end fn_1_AC12C */
 
@@ -449,17 +278,17 @@ void fn_1_AC12C(fn_1_AC12C_MemcardRequest *request) {
 #include "types.h"
 #include "dolphin/card.h"
 #include "dolphin/card/CARDPriv.h"
+#include "rel/main_rel/memcard_card.h"
 
-struct fn_1_AD0A0_Arg0 {
-    u8 pad_0[0x2C];
-    u8 unk_2C;
-};
 extern f32 lbl_1_rodata_4CD0;
 extern f64 lbl_1_rodata_4CB8;
 extern s32 CARDGetStatus(s32, s32, CARDStat *);
 
 
-void fn_1_AD0A0(void *arg0) {
+void fn_1_AD0A0(fn_1_AAB98_Entry *arg0) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: the typed body below compiles to the
+     * same instructions but numbers fewer compiler temporaries, which renames later @N literals */
     u8 temp_r4;
 
     temp_r4 = *((u8 *)(arg0) + 44);
@@ -471,43 +300,34 @@ void fn_1_AD0A0(void *arg0) {
         (*((u8 *)(arg0) + 42)) = ((*((u8 *)(arg0) + 42)) & 0xFFFFFFFD);
         (*(s16 *)((u8 *)((*(void **)((u8 *)(arg0) + 36))) + 2)) = 0;
     }
+#else
+    u8 temp_r4;
+
+    temp_r4 = arg0->unk_2C;
+    if (temp_r4 < 0x7FU) {
+        arg0->unk_24->unk_4 = CARDGetStatus(arg0->unk_0, temp_r4, &arg0->unk_24->unk_20);
+    }
+    arg0->unk_38 = arg0->unk_2C / lbl_1_rodata_4CD0;
+    if (arg0->unk_2C == 0x7E) {
+        arg0->unk_2A = arg0->unk_2A & 0xFFFFFFFD;
+        arg0->unk_24->unk_2 = 0;
+    }
+#endif
 }
 /* fzgx:end fn_1_AD0A0 */
 
 /* fzgx:begin fn_1_AEC34 */
-typedef struct Fn1AEC34A {
-    u8 pad0[8];
-    void *payload;
-    void *result;
-} Fn1AEC34A;
-
-typedef struct Fn1AEC34P {
-    u8 pad0[8];
-    u32 flags;
-    u8 padC[0x88];
-    void *buffer;
-    u8 pad98[0x4c];
-    void *length;
-} Fn1AEC34P;
-
-typedef struct Fn1AEC34B {
-    u8 pad0[3];
-    u8 state;
-    u8 pad4[0x20];
-    Fn1AEC34P *card;
-} Fn1AEC34B;
-
 // Finalize the card operation and publish its completion state.
-void fn_1_AEC34(Fn1AEC34A *request, Fn1AEC34B *operation) {
-    if ((operation->card->flags & 0x20) == 0) {
-        if (request->payload != 0) {
-            strncpy((u8 *)operation->card->buffer + 0x24,
-                        request->payload, 0x20);
+void fn_1_AEC34(MemcardRequest *request, fn_1_AAB98_Entry *operation) {
+    if ((operation->unk_24->unk_8 & 0x20) == 0) {
+        if (request->unk_8 != 0) {
+            strncpy((u8 *)operation->unk_24->unk_94 + 0x24,
+                        request->unk_8, 0x20);
         }
-        fn_80008BA8((u8 *)operation->card->buffer + 0x2060,
-                    request->result, operation->card->length);
+        fn_80008BA8((u8 *)operation->unk_24->unk_94 + 0x2060,
+                    request->unk_C, operation->unk_24->unk_E4);
     }
-    operation->state = 3;
+    operation->unk_3 = 3;
     lbl_1_bss_77310[0] = 1;
     lbl_1_bss_7730C = 0;
 }
@@ -549,8 +369,8 @@ void fn_1_B5258(char *destination, void *unused, const char *source, const char 
 
 /* fzgx:begin fn_1_B7C6C noprologue */
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 
-extern s8 lbl_1_bss_716C8[320];
 extern u8 lbl_1_bss_718B1;
 
 s32 fn_1_B7C6C(u32 arg0) {
@@ -558,7 +378,7 @@ s32 fn_1_B7C6C(u32 arg0) {
     switch (index) {
     case 0:
     case 1:
-        return lbl_1_bss_716C8[index * 0xa0 + 1];
+        return lbl_1_bss_716C8[index].unk_1;
     default:
         break;
     }
@@ -566,15 +386,16 @@ s32 fn_1_B7C6C(u32 arg0) {
     if (lbl_1_bss_718B1 == 5) {
         return 0;
     }
-    return lbl_1_bss_716C8[lbl_1_bss_718B1 * 0xa0 + 1];
+    return lbl_1_bss_716C8[lbl_1_bss_718B1].unk_1;
 }
 /* fzgx:end fn_1_B7C6C */
 
 /* fzgx:begin fn_1_B8170 noprologue */
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/memcard.h"
 
-extern f32 lbl_1_rodata_4AE0[114];
+extern const MemcardKind lbl_1_rodata_4AE0[6];
 extern u8 lbl_1_data_3C7C4[216];
 extern u8 lbl_1_data_3C89C[68];
 
@@ -582,20 +403,20 @@ extern void strcpy(void *dst, const void *src);
 extern void strcat(void *dst, const void *src);
 #include "dolphin/card.h"
 
-static inline s32 wait_card(s32 card, void *work, void *entry) {
+static inline s32 wait_card(s32 card, void *work, CARDFileInfo *info) {
     s32 result;
 
     do {
-        result = CARDOpen(card, (const char *)work, (CARDFileInfo *)entry);
+        result = CARDOpen(card, (const char *)work, info);
     } while (result == -1);
     return result;
 }
 
-static inline s32 wait_write(void *entry) {
+static inline s32 wait_write(CARDFileInfo *info) {
     s32 result;
 
     do {
-        result = CARDClose((CARDFileInfo *)entry);
+        result = CARDClose(info);
     } while (result == -1);
     return result;
 }
@@ -603,41 +424,41 @@ static inline s32 wait_write(void *entry) {
 u32 fn_1_B8170(s32 card) {
     u8 work1[0x40];
     u8 work2[0x40];
-    const f32 *table;
+    const char *table;
     u32 flags;
-    u8 *entry;
+    fn_1_AAB98_Entry *entry;
 
-    entry = (u8 *)&lbl_1_bss_716C8 + card * 0xa0;
-    table = lbl_1_rodata_4AE0 + 19;
+    entry = &lbl_1_bss_716C8[card];
+    table = lbl_1_rodata_4AE0[1].name;
     flags = 0;
 
     strcpy(work1, table);
     strcat(work1, lbl_1_data_3C7C4);
-    if (wait_card(card, work1, entry + 0x10) == 0) {
-        wait_write(entry + 0x10);
+    if (wait_card(card, work1, &entry->unk_10) == 0) {
+        wait_write(&entry->unk_10);
         flags |= 2;
     } else {
         strcpy(work2, table);
         strcat(work2, lbl_1_data_3C89C);
-        if (wait_card(card, work2, entry + 0x10) == 0) {
-            wait_write(entry + 0x10);
+        if (wait_card(card, work2, &entry->unk_10) == 0) {
+            wait_write(&entry->unk_10);
             flags |= 2;
         } else {
             flags &= ~2;
         }
     }
 
-    table = lbl_1_rodata_4AE0 + 57;
+    table = lbl_1_rodata_4AE0[3].name;
     strcpy(work1, table);
     strcat(work1, lbl_1_data_3C7C4);
-    if (wait_card(card, work1, entry + 0x10) == 0) {
-        wait_write(entry + 0x10);
+    if (wait_card(card, work1, &entry->unk_10) == 0) {
+        wait_write(&entry->unk_10);
         flags |= 8;
     } else {
         strcpy(work2, table);
         strcat(work2, lbl_1_data_3C89C);
-        if (wait_card(card, work2, entry + 0x10) == 0) {
-            wait_write(entry + 0x10);
+        if (wait_card(card, work2, &entry->unk_10) == 0) {
+            wait_write(&entry->unk_10);
             flags |= 8;
         } else {
             flags &= ~8;
@@ -649,22 +470,12 @@ u32 fn_1_B8170(s32 card) {
 
 /* fzgx:begin fn_1_BB974 noprologue */
 #include "types.h"
-
-/* one save file in a card's directory listing */
-typedef struct {
-    u8 used;            /* 0x00 */
-    u8 type;            /* 0x01 */
-    u8 pad_2[0x22];
-    u32 size;           /* 0x24 */
-    u32 time;           /* 0x28: seconds */
-    void *info;         /* 0x2C */
-} McFile;
+#include "rel/main_rel/memcard_card.h"
 
 typedef struct {
     u8 unk_0, unk_1, unk_2, unk_3, unk_4, unk_5, unk_6, unk_7;
 } McFileKey;
 
-extern McFile lbl_1_bss_77380[2][128];
 extern McFileKey lbl_1_bss_7A39C[2][127];
 
 // Sorts both cards' directory listings: type 2 files first, then type 4, then the rest;
@@ -834,12 +645,12 @@ typedef struct {
 } Fn1C132CObject;
 
 void fn_1_C132C(Fn1C132CObject *object, u8 *data) {
-    u8 local[0x24];
+    MemcardRequest local;
 
-    fn_80008BEC(local, 0, 0x24);
-    local[0] = data[1];
-    *(u8 **)(local + 0x14) = data + 2;
-    fn_1_AA6D8(5, (u8)object->unk16, local);
+    fn_80008BEC(&local, 0, sizeof(local));
+    local.unk_0 = data[1];
+    local.unk_14 = (char *)(data + 2);
+    fn_1_AA6D8(5, (u8)object->unk16, &local);
 }
 /* fzgx:end fn_1_C132C */
 

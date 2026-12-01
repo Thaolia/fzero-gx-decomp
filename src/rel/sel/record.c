@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "dolphin/gx_wgpipe.h"
 #include "types.h"
 #include "rel/sel/globals.h"
@@ -59,13 +60,13 @@ void fn_10_26554(void) {
         }
         fn_1_B7CE4(1, work);
 {
-    u8 data[0x24];
-        memset(data, 0, 0x24);
-        data[0] = 1;
-        *(u32 *)(data + 4) = 4;
-        *(void **)(data + 0xc) = &lbl_1_bss_718E0;
-        *(void **)(data + 8) = work;
-        fn_1_AA6D8(0, 0, data);
+    MemcardRequest data;
+        memset(&data, 0, sizeof(data));
+        data.unk_0 = 1;
+        data.unk_4 = 4;
+        data.unk_C = &lbl_1_bss_718E0;
+        data.unk_8 = work;
+        fn_1_AA6D8(0, 0, &data);
 }
     }
 }

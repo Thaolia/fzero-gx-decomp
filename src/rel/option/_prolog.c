@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "dolphin/gx_wgpipe.h"
 #include "font.h"
 #include "game/pad.h"
@@ -267,7 +268,6 @@ struct fn_4_9C14_lbl_1_bss_9F8 {
 };
 
 /* fn_4_3568 */
-struct fn_4_9C14_Request { u8 unk_0; u8 pad_1[3]; u32 unk_4; void *unk_8; void *unk_C; u8 pad_10[0x14]; };
 
 /* fn_4_3568 */
 typedef struct { u8 pad_0[8]; u16 unk_8; } CalD58;
@@ -4897,7 +4897,7 @@ static void option_card_yes_no_input(u8 *no) {
 
 /* Runs the controller-setup save screen: checks the memory card and saves the option data. */
 void fn_4_8E38(void) {
-    struct fn_4_9C14_Request request;
+    MemcardRequest request;
     char comment[0x20];
     Sig_fn_1_B7F58_Result card;
 
@@ -4932,7 +4932,7 @@ void fn_4_8E38(void) {
             break;
         }
         if (lbl_4_bss_286 == 0) {
-            fn_80008BEC(&request, 0, 0x24);
+            fn_80008BEC(&request, 0, sizeof(request));
             request.unk_0 = 1;
             request.unk_4 = 0;
             request.unk_C = &lbl_1_bss_718E0;
@@ -4994,7 +4994,7 @@ void fn_4_8E38(void) {
     case 4:
         *(struct fn_4_9C14_Save *)lbl_4_bss_2B8 = *(struct fn_4_9C14_Save *)lbl_1_bss_7F0C0;
         fn_1_F7954();
-        fn_80008BEC(&request, 0, 0x24);
+        fn_80008BEC(&request, 0, sizeof(request));
         fn_80008BEC(comment, 0, 0x20);
         request.unk_0 = 1;
         request.unk_8 = comment;
@@ -5154,7 +5154,7 @@ void fn_4_9B20(void) {
 /* fzgx:begin fn_4_9C14 */
 /* Runs the save-wait screen: asks to overwrite or create the save file, then writes the option data. */
 void fn_4_9C14(void) {
-    struct fn_4_9C14_Request request;
+    MemcardRequest request;
     char comment[0x20];
     Sig_fn_1_B7F58_Result card;
 
@@ -5253,7 +5253,7 @@ void fn_4_9C14(void) {
     if (lbl_4_bss_5620 != 0) {
         *(struct fn_4_9C14_Save *)lbl_4_bss_2B8 = *(struct fn_4_9C14_Save *)lbl_1_bss_7F0C0;
         fn_1_F7954();
-        fn_80008BEC(&request, 0, 0x24);
+        fn_80008BEC(&request, 0, sizeof(request));
         fn_80008BEC(comment, 0, 0x20);
         request.unk_0 = 1;
         request.unk_8 = comment;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #define lbl_1_bss_8CA40 _cm_lbl_1_bss_8CA40
 #include "rel/main_rel/custom_memcard.h"
@@ -57,15 +58,6 @@ void fn_1_1312F0(void) {
 #include "dolphin/os/OSTime.h"
 
 typedef struct {
-    u8 unk_0;
-    u8 pad_1[3];
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u8 pad_10[0x14];
-} Fn131390MemcardRequest;
-
-typedef struct {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
@@ -87,7 +79,7 @@ extern void fn_1_AA6D8(s32 arg0, u8 arg1, void* arg2);
 void fn_1_131390(void) {
     Fn131390MemcardState* state = (Fn131390MemcardState*)&lbl_1_bss_8CA40;
     OSCalendarTime cal;
-    Fn131390MemcardRequest request;
+    MemcardRequest request;
     u8* buf;
 
     if (state->unk_10 == 0) {
@@ -102,10 +94,10 @@ void fn_1_131390(void) {
         state->unk_18 = (uptr)buf;
         fn_80008BEC(buf, 0, 0x20700);
         OSTicksToCalendarTime(OSGetTime(), &cal);
-        fn_80008BEC(&request, 0, 0x24);
+        fn_80008BEC(&request, 0, sizeof(request));
         request.unk_4 = 0x104;
         request.unk_0 = 3;
-        request.unk_C = state->unk_18;
+        request.unk_C = (void *)state->unk_18;
         request.unk_8 = 0;
         fn_1_AA6D8(2, state->unk_08, &request);
         state->unk_04 = 5;
@@ -149,7 +141,7 @@ typedef struct {
     u8 pad_0C[8];
     u32 unk_14;
     u8 pad_18[0x128];
-    u8 unk_140[0x1800];
+    McFile unk_140[128];
 } CustomMemcardState;
 
 extern u8 lbl_1_data_40EA4[84];
@@ -158,7 +150,7 @@ extern void OSPanic(const char* arg0, s32 arg1, const char* arg2, ...);
 
 void fn_1_131558(void) {
     CustomMemcardState* state = (CustomMemcardState*)&lbl_1_bss_8CA40;
-    u8 request[0x24];
+    MemcardRequest request;
 
     if (state->unk_14 == 0) {
         OSPanic((const char*)lbl_1_data_40EA4, 0x197, (const char*)lbl_1_data_40F30);
@@ -167,11 +159,11 @@ void fn_1_131558(void) {
     } else if (state->unk_08 == -1) {
         state->unk_00 = -1;
     } else {
-        fn_80008BEC(state->unk_140, 0, 0x1800);
-        fn_80008BEC(request, 0, 0x24);
-        request[0] = 3;
-        *(void**)((u8*)request + 0x0C) = state->unk_140;
-        fn_1_AA6D8(4, state->unk_08, request);
+        fn_80008BEC(state->unk_140, 0, sizeof(state->unk_140));
+        fn_80008BEC(&request, 0, sizeof(request));
+        request.unk_0 = 3;
+        request.unk_C = state->unk_140;
+        fn_1_AA6D8(4, state->unk_08, &request);
         state->unk_04 = 7;
     }
 }
@@ -189,19 +181,13 @@ extern u32 lbl_801A6410;
 extern void OSReport(const char*, ...);
 
 typedef struct {
-    u8 pad_00[0x24];
-    u32 unk_24;
-    u32 unk_28;
-    void* unk_2C;
-} MemcardEntry;
-typedef struct {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
     u8 pad_0C[8];
     void** unk_14;
     u8 pad_18[0x128];
-    MemcardEntry unk_140[128];
+    McFile unk_140[128];
 } MemcardState;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -212,7 +198,7 @@ u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_8[2];
 void**fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10;
 u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_14[5];
 u32 fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_0[69];
-MemcardEntry fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114[128];
+McFile fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114[128];
 u8 fn_1_1312F0__fzgx_obj_lbl_1_bss_8E380;
 u8 fn_1_1312F0__fzgx_pool_lbl_1_bss_8CA40_gap_8E381;
 u16 fn_1_1312F0__fzgx_pool_lbl_1_bss_8CA40_gap_8E381_fill_8E382;
@@ -241,7 +227,7 @@ void fn_1_131620(void) {
     /* WARNING: compiler-diff device, not original code. One-field carrier i and the lab_t1 carrier keep retail
      * register numbering (7 / 18 words without; removing the anonymous struct also shifts the @N pool map). */
     struct { u32 value; } i;
-    MemcardEntry* entry;
+    McFile* entry;
     u32 lab_t1;
     if (fn_1_B7C00() == 0) {
         if (fn_1_B7CD4() == 0) {
@@ -249,16 +235,16 @@ void fn_1_131620(void) {
             OSReport((const char*)lbl_1_data_40EF8, lab_t1);
             entry = fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114;
             for (i.value = 0; i.value < 128; i.value++) {
-                if (entry[i.value].unk_24 != 0) {
-                    fn_1_46B4(lbl_801A6410, entry[i.value].unk_2C, lbl_1_data_40EA4, 0x1c9);
+                if (entry[i.value].size != 0) {
+                    fn_1_46B4(lbl_801A6410, entry[i.value].info, lbl_1_data_40EA4, 0x1c9);
                 }
             }
             fn_1_1312F0__fzgx_obj_lbl_1_bss_8CA40 = -1;
         } else {
             entry = fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114;
             for (i.value = 0; i.value < 128; i.value++, entry++) {
-                if (entry->unk_24 != 0) {
-                    fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10[i.value] = entry->unk_2C;
+                if (entry->size != 0) {
+                    fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10[i.value] = entry->info;
                 } else {
                     fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10[i.value] = 0;
                 }
@@ -282,27 +268,18 @@ extern u32 lbl_801A6410;
 
 extern s32 fn_1_B7E98(s32 arg0);
 
-typedef struct {
-    u8 unk_0;
-    u8 pad_1[3];
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u8 pad_10[0x14];
-} MemcardRequest;
-
 void fn_1_1317C4(void) {
     MemcardRequest request;
 
     lbl_1_bss_8E384.unk_0 = fn_1_4630(
         lbl_801A6410, 0x20700, lbl_1_data_40EA4, 0x1f3);
 
-    fn_80008BEC(&request, 0, 0x24);
+    fn_80008BEC(&request, 0, sizeof(request));
     request.unk_4 = 4;
     request.unk_4 |= 0x4000;
     request.unk_4 |= 0x2000;
     request.unk_0 = 3;
-    request.unk_C = lbl_1_bss_8E384.unk_0;
+    request.unk_C = (void *)lbl_1_bss_8E384.unk_0;
     request.unk_8 = 0;
 
     if (fn_1_B7E98(0) != 0) {

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
@@ -2338,7 +2339,7 @@ void fn_1_EB330(void) {
     
     u8 *entry = &fn_1_EB330__fzgx_obj_lbl_1_bss_7C584;
     s32 i;
-    u8 local[0x2c];
+    MemcardRequest local;
 
     for (i = 0; i < 0x7f; i++, entry += 4) {
         if (*(u32 *)entry != 0) {
@@ -2358,16 +2359,16 @@ void fn_1_EB330(void) {
 
     fn_1_B9C0C();
     fn_1_B9BE0();
-    fn_80008BEC(local, 0, 0x24);
-    fn_80008BEC(&lbl_1_bss_77380, 0, 0x30);
-    local[0] = 2;
-    *(u32 *)(local + 0xc) = (uptr)&lbl_1_bss_77380;
-    *(u32 *)(local + 0x20) = 4;
+    fn_80008BEC(&local, 0, sizeof(local));
+    fn_80008BEC(&lbl_1_bss_77380, 0, sizeof(McFile));
+    local.unk_0 = 2;
+    local.unk_C = &lbl_1_bss_77380;
+    local.unk_20 = 4;
 
     if (fn_1_B7E98(0) != 0 && fn_1_B7E98(1) != 0) {
-        fn_1_AA6D8(4, 2, local);
+        fn_1_AA6D8(4, 2, &local);
     } else {
-        fn_1_AA6D8(4, 4, local);
+        fn_1_AA6D8(4, 4, &local);
     }
 
     fn_1_EB330__lbl_1_bss_7E9E8__fzgx_offset_14 = 1;
@@ -2387,13 +2388,6 @@ typedef struct {
 	u8 unk_25;
 	u16 unk_26;
 } Entry_28;
-
-typedef struct {
-	u32 unk_0[9];
-	void* unk_24;
-	u32 pad_28;
-	void* unk_2C;
-} Slot_30;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 fn_1_EB4BC__fzgx_obj_lbl_1_bss_7B180[2];
@@ -2490,8 +2484,8 @@ s32 fn_1_EB4BC(void) {
 	}
 
 	for (i = 0; i < 127; i++) {
-		if ((*((i) + ((Slot_30 *)&lbl_1_bss_77380))).unk_24 != 0 && ((Slot_30 *)&lbl_1_bss_77380)[i].unk_2C != 0) {
-			void* src = (*((i) + ((Slot_30 *)&lbl_1_bss_77380))).unk_2C;
+		if (lbl_1_bss_77380[0][i].size != 0 && lbl_1_bss_77380[0][i].info != 0) {
+			void* src = lbl_1_bss_77380[0][i].info;
 			void* buf;
 
 			fn_80008BA8(&fn_1_EB4BC__fzgx_obj_lbl_1_bss_7B1AC[i], src, 0x28);
@@ -2502,8 +2496,8 @@ s32 fn_1_EB4BC(void) {
 
 			buf = (void *)fn_1_4630(lbl_801A6410[0], 0x3e80, "ghost.c", 0x67e);
 			fn_80008BA8(buf, (u8*)src + 0x28, 0x3e80);
-			fn_1_46B4(lbl_801A6410[0], (uptr)(*((i) + ((Slot_30 *)&lbl_1_bss_77380))).unk_2C, "ghost.c", 0x682);
-			(*((i) + ((Slot_30 *)&lbl_1_bss_77380))).unk_2C = 0;
+			fn_1_46B4(lbl_801A6410[0], (uptr)lbl_1_bss_77380[0][i].info, "ghost.c", 0x682);
+			lbl_1_bss_77380[0][i].info = 0;
 
 			fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584[i] = (void *)fn_1_4630(lbl_801A6410[0], 0x3e80, "ghost.c", 0x685);
 			fn_80008BA8((*((i) + fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584)), buf, 0x3e80);

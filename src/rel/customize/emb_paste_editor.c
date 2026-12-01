@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 /* symbols.txt sizes lbl_3_data_32F0 as one byte; retail reads and writes 0x32F0 and 0x32F1, the
@@ -28,13 +29,6 @@ extern u8 lbl_3_data_32F0[2];
 struct Sig_fn_8004E278_fn_8004E278_Arg0 {
     u32 unk_0;
 };
-
-typedef struct {
-    u8 pad_0[0x24];
-    u32 unk_24;
-    u8 pad_28[0x4];
-    void *unk_2C;
-} Entry_1_bss_77380;
 
 typedef struct { f32 x, y, z; } Vec;
 
@@ -134,7 +128,6 @@ typedef struct {
     u8 pad_394[0xC];
     void *disp;
 } Car;
-extern Entry_1_bss_77380 lbl_1_bss_77380[2][128];
 extern u8 lbl_3_bss_9F664;
 #ifdef __MWERKS__
 extern u8 lbl_3_bss_9F664__fzgx_offset_1[43];
@@ -446,11 +439,11 @@ static inline u8 copy_row(s32 row, u8 *state) {
         } else if (fn_1_B7CD4() != 0 && *state == 1) {
             count = 0;
             for (i = 0; i < 128; i++) {
-                if (lbl_1_bss_77380[row][i].unk_24 == 0 || lbl_1_bss_77380[row][i].unk_2C == NULL) {
+                if (lbl_1_bss_77380[row][i].size == 0 || lbl_1_bss_77380[row][i].info == NULL) {
                     lbl_3_bss_87000.banks[row].items[i] = NULL;
                 } else {
                     lbl_3_bss_87000.banks[row].items[i] = fn_1_45D0(lbl_801A6410, 0x2000, (char *)lbl_3_data_32DC, 0x61B);
-                    fn_80008BA8(lbl_3_bss_87000.banks[row].items[i], lbl_1_bss_77380[row][i].unk_2C, 0x2000);
+                    fn_80008BA8(lbl_3_bss_87000.banks[row].items[i], lbl_1_bss_77380[row][i].info, 0x2000);
                     lbl_3_bss_87000.banks[row].data[i] = 1;
                     count++;
                 }

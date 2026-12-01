@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/archive.h"
 #include "dolphin/hw_regs.h"
@@ -4425,6 +4426,7 @@ void fn_1_131154(void) {
 
 /* fzgx:begin fn_1_131194 noprologue */
 #include "types.h"
+#include "rel/main_rel/memcard_card.h"
 #include "dolphin/os/OSTime.h"
 
 typedef struct {
@@ -4437,15 +4439,6 @@ typedef struct {
     u8 pad_1C[0x18];
     char unk_34[0x1C];
 } MemcardState;
-
-typedef struct {
-    u8 unk_0;
-    u8 pad_1[3];
-    u32 unk_4;
-    uptr unk_8;
-    uptr unk_C;
-    u8 pad_10[0x14];
-} MemcardRequest;
 
 typedef struct {
     s32 unk_00;
@@ -4493,11 +4486,11 @@ void fn_1_131194(void) {
         state->unk_18 = (uptr)buf;
         fn_80008BA8(buf, (void *)state->unk_0C, 0x20700);
         OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime *)&cal);
-        fn_80008BEC(&request, 0, 0x24);
+        fn_80008BEC(&request, 0, sizeof(request));
         request.unk_4 = 0;
         request.unk_0 = 3;
-        request.unk_C = state->unk_18;
-        request.unk_8 = (uptr)&state->unk_34[0];
+        request.unk_C = (void *)state->unk_18;
+        request.unk_8 = &state->unk_34[0];
         sprintf(&state->unk_34[0], (const char *)(data + 0x18C), cal.unk_14 % 100, cal.unk_10 + 1, cal.unk_0C, cal.unk_08, cal.unk_04);
         fn_1_AA6D8(0, state->unk_08, &request);
         state->unk_04 = 3;
