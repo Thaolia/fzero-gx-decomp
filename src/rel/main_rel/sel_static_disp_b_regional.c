@@ -4,6 +4,14 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "font.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#define lbl_1_bss_8E524 (lbl_1_bss_8E518.unk_8E524)
+#define lbl_1_bss_8E52C (lbl_1_bss_8E518.unk_8E52C)
+#define lbl_1_bss_8E548 (lbl_1_bss_8E518.unk_8E548)
+#endif
 
 typedef struct {
     u32 v[8];

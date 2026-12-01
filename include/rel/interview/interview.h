@@ -48,7 +48,37 @@ typedef struct {
     uptr unk_4;  // 2 loads, 0 stores
     Obj_17_bss_D8_At8 *unk_8;  // 10 loads, 0 stores
     Obj_17_bss_D8_AtC *unk_C;  // 5 loads, 0 stores
-    u8 pad_10[0x64];
+    void *unk_10;  // 0 loads, 0 stores
+    void *unk_14;  // 0 loads, 0 stores
+    void *unk_18;  // 0 loads, 0 stores
+    void *unk_1C;  // 0 loads, 0 stores
+    u8 unk_20;  // 0 loads, 0 stores
+    u8 unk_21;  // 0 loads, 0 stores
+    u8 unk_22;  // 0 loads, 0 stores
+    u8 unk_23;  // 0 loads, 0 stores
+    s16 unk_24;  // 0 loads, 0 stores
+    s16 unk_26;  // 0 loads, 0 stores
+    u8 unk_28;  // 0 loads, 0 stores
+    u8 unk_29;  // 0 loads, 0 stores
+    u8 unk_2A;  // 0 loads, 0 stores
+    u8 unk_2B;  // 0 loads, 0 stores
+    s32 unk_2C;  // 0 loads, 0 stores
+    s16 unk_30;  // 0 loads, 0 stores
+    u8 pad_32[0x2];
+    f32 unk_34;  // 0 loads, 0 stores
+    f32 unk_38;  // 0 loads, 0 stores
+    f32 unk_3C;  // 0 loads, 0 stores
+    u8 unk_40[0x10];  // 0 loads, 0 stores
+    u8 unk_50;  // 0 loads, 0 stores
+    u8 pad_51[0x3];
+    u32 unk_54;  // 0 loads, 0 stores
+    s32 unk_58;  // 0 loads, 0 stores
+    s32 unk_5C;  // 0 loads, 0 stores
+    s32 unk_60;  // 0 loads, 0 stores
+    s32 unk_64;  // 0 loads, 0 stores
+    s32 unk_68;  // 0 loads, 0 stores
+    s32 unk_6C;  // 0 loads, 0 stores
+    s32 unk_70;  // 0 loads, 0 stores
 } Obj_17_bss_D8;
 #endif
 extern Obj_17_bss_D8 lbl_17_bss_D8;
@@ -89,21 +119,31 @@ typedef struct {
 extern Obj_17_data_63D20 lbl_17_data_63D20;
 
 // lbl_17_bss_60: .bss size 0x76, 4 refs from interview.c
+#ifndef FZGX_TYPEDEF_Obj_17_bss_60_At14
+#define FZGX_TYPEDEF_Obj_17_bss_60_At14
 typedef struct {
     u8 pad_0[0x84];
     s16 unk_84;  // 2 loads, 0 stores
     u8 pad_86[0x12];
     s16 unk_98;  // 2 loads, 0 stores
 } Obj_17_bss_60_At14;
+#endif
+#ifndef FZGX_TYPEDEF_Obj_17_bss_60
+#define FZGX_TYPEDEF_Obj_17_bss_60
 typedef struct {
     s32 unk_0;  // 3 loads, 0 stores
-    u8 pad_4[0x8];
+    u32 unk_4;  // 0 loads, 0 stores
+    s16 unk_8;  // 0 loads, 0 stores
+    u8 pad_A[0x2];
     s16 unk_C;  // 2 loads, 0 stores
     u8 pad_E[0x2];
-    u32 unk_10;  // 1 loads, 0 stores
+    void *unk_10;  // 1 loads, 0 stores
     Obj_17_bss_60_At14 *unk_14;  // 2 loads, 0 stores
-    u8 pad_18[0x5E];
+    u8 unk_18[0x44];  // 0 loads, 0 stores
+    u8 pad_5C[0x18];
+    s16 unk_74;  // 0 loads, 0 stores
 } Obj_17_bss_60;
+#endif
 extern Obj_17_bss_60 lbl_17_bss_60;
 
 // lbl_17_data_63190: .data size 0xA40, 3 refs from interview.c
@@ -113,10 +153,10 @@ extern u8 lbl_17_data_63190[0xA40];
 extern u32 lbl_17_bss_58;
 
 // lbl_17_bss_14: .bss size 0x4, 3 refs from interview.c
-extern u32 lbl_17_bss_14;
+extern uptr lbl_17_bss_14;
 
 // lbl_17_bss_18: .bss size 0x8, 3 refs from interview.c
-extern uptr lbl_17_bss_18;
+extern struct InterviewBss18 lbl_17_bss_18;
 
 // lbl_17_bss_54: .bss size 0x4, 3 refs from interview.c
 extern u32 lbl_17_bss_54;

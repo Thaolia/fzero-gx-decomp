@@ -49,7 +49,7 @@ extern void fn_12_34634(struct fn_12_34634_MovieModule *self);
 extern void fn_12_3496C(struct fn_12_3496C_3_MovieModule *self, void *arg);
 extern void fn_12_3454C(void *self, const char *arg1, const char *arg2);
 extern void fn_12_34610(void *module);
-extern int fn_12_342E4(void *module, int index);
+extern const char *fn_12_342E4(struct MwsPlayer *player, int index);
 extern void fn_12_38E24(void *movie, void *arg1, void *arg2);
 extern void fn_12_35A5C(void *context, void *data, void *arg);
 extern void fn_12_359B0(void *self, void *arg, void *extra);

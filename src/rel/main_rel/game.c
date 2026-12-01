@@ -6,6 +6,10 @@
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "game/pad.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#endif
 
 /* Accepted shortcut (for now): the prototypes of functions of other translation units in this file follow the
  * retail call sites of game.c. Some differ from the definition that main has in the other file:
@@ -5265,7 +5269,7 @@ extern u8 lbl_1_A9011000;
 extern u8 lbl_1_A9011100;
 extern u8 lbl_1_A9011300;
 extern u8 lbl_1_bss_17AC;
-extern uptr lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[7];
 extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
 extern Obj_1_bss_6EAD0 lbl_1_bss_6EAD0;
 typedef struct {
@@ -5365,7 +5369,11 @@ extern Obj_1_bss_8B3A0 lbl_1_bss_8B3A0;
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
 extern BurnerWork lbl_1_bss_8B5F4;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_968;
@@ -13124,7 +13132,7 @@ void fn_1_3F8EC(f32 arg0) {
                         }
                         fn_1_56018(1);
                         fn_1_560F0(0, lbl_801A6D00 + 0x60);
-                        fn_1_556B8(*(void **)((u8 *)(*(u32 **)((*(uptr *)((u8 *)lbl_1_bss_38460 + 8)) + 8)) + 0x108));
+                        fn_1_556B8(*(void **)((u8 *)(*(u32 **)(lbl_1_bss_38460[2] + 8)) + 0x108));
                         fn_1_56018(0);
                     }
                 }

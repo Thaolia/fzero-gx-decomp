@@ -1,5 +1,9 @@
 #include "types.h"
 #include "dolphin/os/OSThread.h"
+#ifndef __MWERKS__
+/* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
+#include "rel/main_rel/ghost_state.h"
+#endif
 #define lbl_1_data_3FFBC globals_h_3FFBC
 #define lbl_1_data_40530 globals_h_40530
 #include "rel/main_rel/globals.h"
@@ -2599,10 +2603,10 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u8 pad_0[0x4];
+    uptr pad_0[1];
     Obj_1_bss_38458_Target_L *unk_4;  // 13 loads, 0 stores
     Obj_1_bss_38458_Target_L *unk_8;  // 14 loads, 0 stores
-    u8 pad_C[0x48];
+    uptr pad_C[4];
 } Obj_1_bss_38460_L;
 
 /* fn_1_112F40 */
@@ -4040,7 +4044,11 @@ extern Obj_1_bss_6D620 lbl_1_bss_6D620;
 extern u32 lbl_1_bss_6D7E8;
 extern u8 lbl_1_bss_6D7F0;
 extern Obj_1_bss_6D7F4 lbl_1_bss_6D7F4;
+#ifdef __MWERKS__
 extern struct E30 lbl_1_bss_7CA58[168];
+#else
+#define lbl_1_bss_7CA58 (*(struct E30 (*)[168])&GHOST_BSS.arr_18D8)
+#endif
 extern u32 lbl_1_bss_85288[2];
 extern u8 lbl_1_bss_86EC4;
 extern u16 lbl_1_bss_86ECC;

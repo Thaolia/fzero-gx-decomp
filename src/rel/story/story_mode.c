@@ -72,7 +72,7 @@ typedef struct ModelSet {
 } ModelSet;
 
 typedef struct Struct38460 {
-    u8 pad_0[0x18];
+    uptr pad_0[6];
     ModelSet *unk_18;
 } Struct38460;
 

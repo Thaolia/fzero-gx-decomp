@@ -3,11 +3,11 @@
 #include "rel/interview/interview.h"
 
 extern uptr lbl_17_bss_10;
-extern u32 lbl_17_bss_14;
+extern uptr lbl_17_bss_14;
 
 
 
-__declspec(section ".data") u32 lbl_17_bss_14 __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_17_bss_14 __attribute__((aligned(4)));
 
 
 

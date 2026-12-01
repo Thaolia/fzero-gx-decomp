@@ -9,6 +9,11 @@
 #include "rel/main_rel/burner.h"
 #include "fpscr_trunc.h"
 #include "font_color.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 
 
 typedef struct {
@@ -1049,7 +1054,7 @@ extern const f32 lbl_1_rodata_8800;
 extern const f32 lbl_1_rodata_8804;
 extern const f32 lbl_1_rodata_8824;
 extern const f32 lbl_1_rodata_8828;
-extern uptr lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[7];
 extern u32 lbl_1_rodata_877C[3];
 extern u32 lbl_1_rodata_8788[3];
 extern u32 lbl_1_rodata_8798;

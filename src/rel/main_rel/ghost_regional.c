@@ -1,17 +1,30 @@
 /* Previously matched Japan/PAL units of ghost.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/ghost_state.h"
 #include "rel/main_rel/ghost.h"
+#ifndef __MWERKS__
+/* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
+#include "rel/main_rel/ghost_state.h"
+#endif
 
 extern void fn_1_F23E8(void);
 extern void fn_1_EE530(void);
 extern u8 fn_1_B7C00(void);
 extern void fn_1_B9BE0(void);
 extern void fn_1_B9DE8(Obj_1_bss_7ECB4 *obj);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_7EA00[56];
+#else
+#define lbl_1_bss_7EA00 (*(u8 (*)[56])&GHOST_BSS.unk_3880)
+#endif
 extern int fn_1_B7CD4(void);
 extern int fn_1_B7C5C(void);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7B19C[2];
+#else
+#define lbl_1_bss_7B19C (*(uptr (*)[2])&GHOST_BSS.unk_1C)
+#endif
 extern u32 lbl_801A6410[];
 extern void fn_1_46B4(u32, u32, void *, u32);
 extern void fn_1_C1394(void);
@@ -22,11 +35,19 @@ extern const f32 lbl_1_rodata_6D20;
 extern const f32 lbl_1_rodata_6D24;
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_495C8(s32);
+#ifdef __MWERKS__
 extern s32 lbl_1_bss_7B198;
+#else
+#define lbl_1_bss_7B198 (*(s32 *)&GHOST_BSS.unk_18)
+#endif
 extern void fn_1_4AE0C(void *, ...);
 extern u8 lbl_1_bss_7C85C__fzgx_offset_72[70];
 extern void fn_1_F1D70(void);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7EA38[159];
+#else
+#define lbl_1_bss_7EA38 (*(u32 (*)[159])&GHOST_BSS.unk_38B8)
+#endif
 extern const f64 lbl_1_rodata_6B68;
 extern const f32 lbl_1_rodata_6D10;
 extern const f32 lbl_1_rodata_6D44;
@@ -36,12 +57,28 @@ extern u32 fn_8002071C(void *arg);
 extern void fn_800206FC(u32 arg);
 extern u32 ARGetDMAStatus(void);
 extern void DCFlushRange(void *addr, u32 size);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7C848[2];
+#else
+#define lbl_1_bss_7C848 (*(u32 (*)[2])&GHOST_BSS.unk_16C8)
+#endif
 extern u8 lbl_1_bss_7C85C__fzgx_offset_71;
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7C948;
+#else
+#define lbl_1_bss_7C948 (*(u32 *)&GHOST_BSS.unk_17C8)
+#endif
 extern void fn_1_12EF80(s16 arg, s16 *out_a, s16 *out_b);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7B190[2];
+#else
+#define lbl_1_bss_7B190 (*(u32 (*)[2])&GHOST_BSS.unk_10)
+#endif
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7ED58[158];
+#else
+#define lbl_1_bss_7ED58 (*(u32 (*)[158])&GHOST_BSS.unk_3BD8)
+#endif
 
 extern void fn_1_12EF80(s16 arg, s16 *out_a, s16 *out_b);
 
@@ -61,7 +98,11 @@ extern s32 fn_1_3F164(void);
 extern void fn_1_B9C0C(void);
 extern void fn_1_1596DC(s32);
 extern void fn_1_484CC(s32);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_7C914[13];
+#else
+#define lbl_1_bss_7C914 (*(uptr (*)[13])&GHOST_BSS.unk_1794[0])
+#endif
 extern const f32 lbl_1_rodata_6D38;
 extern const f32 lbl_1_rodata_6D3C;
 extern const f32 lbl_1_rodata_6D40;
@@ -323,9 +364,9 @@ u8 *cur;
 u32 t0;
 u32 t1;
 if (lbl_1_bss_960 == 9) {
-if (*(s32 *)(base + 0x16c8) >= 0) {
+if (*(s32 *)(base + GHOST_OFS(unk_16C8)) >= 0) {
 rec = fn_1_3F0D8(0, &a, &b);
-cur = *(u8 **)(base + 0x16b4);
+cur = *(u8 **)(base + GHOST_OFS(unk_16B4));
 result = 1;
 t0 = rec[0x1e0] * 60000 + rec[0x1e1] * 1000 + *(u16 *)(rec + 0x1e2);
 t1 = cur[0x24] * 60000 + cur[0x25] * 1000 + *(u16 *)(cur + 0x26);
@@ -336,6 +377,6 @@ return result;
 }
 return 0;
 }
-return *(base + 0x174c);
+return *(base + GHOST_OFS(unk_174C));
 }
 /* fzgx:end fn_1_F1B94 */

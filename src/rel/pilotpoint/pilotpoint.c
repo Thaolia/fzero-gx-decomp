@@ -368,7 +368,7 @@ struct fn_14_8600_Inner {
     u32 unk_50;
 };
 struct fn_14_8600_Mgr {
-    u8 pad_0[0x10];
+    uptr pad_0[4];
     struct fn_14_8600_Obj *unk_10;
     struct fn_14_8600_Obj *unk_14;
 };

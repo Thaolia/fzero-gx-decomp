@@ -1,6 +1,10 @@
 #include "types.h"
 #include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
+#ifndef __MWERKS__
+/* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
+#include "rel/main_rel/ghost_state.h"
+#endif
 #define REL_TITLE_GLOBALS_H
 #define lbl_8_bss_0 _title_h_lbl_8_bss_0
 #include "rel/title/title.h"
@@ -8,7 +12,11 @@
 extern u8 lbl_8_bss_0[];
 extern u8 lbl_8_bss_2A8[];
 extern u8 lbl_1_bss_58[0x2c];
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_7C850[0xc];
+#else
+#define lbl_1_bss_7C850 (*(u8 (*)[0xc])&GHOST_BSS.unk_16D0)
+#endif
 extern u8 lbl_1_bss_7EFD8[];
 extern u8 lbl_1_bss_8B3A0[0x14c];
 extern s16 lbl_1_bss_960;

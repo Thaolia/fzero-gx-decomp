@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mwsfd.h"
 
 typedef struct MovieState {
     u8 pad0[0x40];
@@ -136,7 +137,7 @@ extern s32 fn_80056BE0(void *lsc);
 extern char lbl_12_rodata_1338[46];
 extern u8 lbl_12_rodata_1368[88];
 extern s32 fn_80056B50(void* movies, int index);
-extern u32 fn_80056A50(s32 *arg0, s32 arg1);
+extern uptr fn_80056A50(struct LSCObject *lsc, s32 id);
 extern void fn_80056CD0(void *);
 extern void fn_12_3916C(fn_12_34798_MovieModule *, void *);
 extern void fn_12_38DC8(fn_12_34798_MovieModule *);
@@ -191,19 +192,13 @@ int fn_12_342B8(void *loader) {
 /* fzgx:end fn_12_342B8 */
 
 /* fzgx:begin fn_12_342E4 */
-typedef struct fn_12_342E4_MovieModule {
-    u8 pad_00[0x4c];
-    void* movies;
-} fn_12_342E4_MovieModule;
-
-
-int fn_12_342E4(fn_12_342E4_MovieModule* module, int index) {
+const char *fn_12_342E4(MwsPlayer *player, int index) {
     if (!fn_12_3A36C()) {
         MWSFSVM_Error(lbl_12_rodata_1338);
         return 0;
     }
 
-    if (index >= fn_80056BE0(module->movies)) {
+    if (index >= fn_80056BE0(player->lsc)) {
         return 0;
     }
 
@@ -212,7 +207,7 @@ int fn_12_342E4(fn_12_342E4_MovieModule* module, int index) {
         return 0;
     }
 
-    return ((int)fn_80056A50( (s32 *)(void*)(module->movies), fn_80056B50(module->movies, index)));
+    return (const char *)fn_80056A50(player->lsc, fn_80056B50(player->lsc, index));
 }
 /* fzgx:end fn_12_342E4 */
 

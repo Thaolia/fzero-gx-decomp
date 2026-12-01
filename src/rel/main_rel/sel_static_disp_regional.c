@@ -574,7 +574,7 @@ extern const f32 lbl_1_rodata_8804;
 extern const f32 lbl_1_rodata_8808;
 extern const f32 lbl_1_rodata_8824;
 extern const f32 lbl_1_rodata_8828;
-extern u32 lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[7];
 extern const f32 lbl_1_rodata_85F0;
 extern const f64 lbl_1_rodata_8600;
 extern const f64 lbl_1_rodata_8608;

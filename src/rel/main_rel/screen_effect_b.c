@@ -485,7 +485,7 @@ extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
 extern void lbl_8006D7DC(void *);
 extern ScreenFx lbl_1_bss_6D758;
 extern LoadArgs lbl_1_rodata_3344;
-extern uptr lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_bss_384B4;
 extern void *fn_1_D3A4C(void *name);
 extern void *fn_1_D3768(void *name, void *user);
@@ -2455,7 +2455,7 @@ typedef struct {
     u8 pad108[0x3A8];
 } CourseItem;
 extern LoadArgs lbl_1_rodata_3344;
-extern uptr lbl_1_bss_38460[21];
+extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_bss_384B4;
 extern void fn_1_9A864(void);
 extern u8 fn_1_7B074(void);

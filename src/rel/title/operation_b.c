@@ -2,6 +2,10 @@
 #include "rel/title/globals.h"
 #include "rel/title/operation.h"
 #include "fzgx_interior.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#endif
 extern s16 lbl_1_bss_96A;
 extern u16 lbl_1_bss_9F8[];
 extern s32 lbl_801A66B4;
@@ -130,7 +134,11 @@ struct fn_8_D034_lbl_8_rodata_368 {
 struct fn_8_D034_lbl_8_data_A0C0 { u8 unk_0; };
 struct fn_8_D034_lbl_1_bss_8E51D { u8 unk_0; };
 
+#ifdef __MWERKS__
 extern struct fn_8_D034_lbl_1_bss_8E51D lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (*(struct fn_8_D034_lbl_1_bss_8E51D *)&lbl_1_bss_8E518.unk_8E51D)
+#endif
 
 extern struct fn_8_D034_lbl_8_rodata_368 lbl_8_rodata_368;
 

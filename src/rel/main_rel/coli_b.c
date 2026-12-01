@@ -10,6 +10,10 @@
 #include "fpscr_floorf.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#endif
 
 /* fn_1_1384C */
 typedef struct Fn1_1384C_Found Fn1_1384C_Found;
@@ -4092,7 +4096,11 @@ extern CellMtx *lbl_1_bss_3BE4;
 extern u8 lbl_1_bss_6F316;
 extern f32 lbl_1_bss_7AC88;
 extern f32 lbl_1_bss_7AC9C;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 extern char lbl_1_bss_9C;
 extern char *lbl_1_data_2BD54[][6];
 extern f32 lbl_1_data_4;

@@ -13,6 +13,10 @@
 #include "mathutil_vec_cross_prod.h"
 #include "mathutil_vec_sq_distance.h"
 #include "font.h"
+#ifndef __MWERKS__
+/* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
+#include "rel/main_rel/ghost_state.h"
+#endif
 
 /* fn_1_107900 */
 typedef struct {
@@ -4044,7 +4048,11 @@ extern Obj_1_bss_6D620 lbl_1_bss_6D620;
 extern u32 lbl_1_bss_6D7E8;
 extern u8 lbl_1_bss_6D7F0;
 extern Obj_1_bss_6D7F4 lbl_1_bss_6D7F4;
+#ifdef __MWERKS__
 extern struct E30 lbl_1_bss_7CA58[168];
+#else
+#define lbl_1_bss_7CA58 (*(struct E30 (*)[168])&GHOST_BSS.arr_18D8)
+#endif
 extern u32 lbl_1_bss_85288[2];
 extern u8 lbl_1_bss_86EC4;
 extern u16 lbl_1_bss_86ECC;

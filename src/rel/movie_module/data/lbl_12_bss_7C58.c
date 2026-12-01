@@ -2,6 +2,10 @@
 #include "types.h"
 
 extern u8 lbl_12_bss_7C58[4];
+
+#ifdef __MWERKS__
+/* Outside MWCC the sfd_lib.c TU defines these two with their real types (u32 and SfdLibraryWork),
+ * so they have one definition. */
 extern u8 lbl_12_bss_7C5C[8];
 extern u8 lbl_12_bss_7C64[548];
 
@@ -12,6 +16,7 @@ __declspec(section ".data") u8 lbl_12_bss_7C64[548] __attribute__((aligned(4)));
 
 /* Storage extent is known; the header type does not reproduce the retail layout. */
 __declspec(section ".data") u8 lbl_12_bss_7C5C[8] __attribute__((aligned(4)));
+#endif
 
 
 /* Storage extent is known; element/field types are not recovered. */

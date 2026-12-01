@@ -154,11 +154,6 @@ typedef struct fn_12_2E6AC_MovieModuleState {
     s32 state;
 } fn_12_2E6AC_MovieModuleState;
 
-struct fn_12_2E63C_lbl_12_bss_7C64 {
-    u8 pad_0[0x1B8];
-    u32 unk_1B8;
-};
-
 typedef struct fn_12_2DEB0_MovieModule {
     u8 pad_0[0x9d8];
     s32 state;
@@ -221,7 +216,7 @@ extern s32 fn_12_2D73C(void *, s32);
 extern s32 fn_12_2E6AC(fn_12_2E6AC_MovieModuleState *movie, s32 *result, s32 *flag);
 extern void fn_12_24950();
 extern int fn_12_332DC();
-extern uptr lbl_12_bss_7C64[137];
+extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, int arg4);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
 extern s32 fn_12_24990();
@@ -293,14 +288,9 @@ extern const struct fn_12_2DBD4_lbl_12_rodata_E88_pool {
     f32 unk_0;
 } lbl_12_rodata_E88;
 
-typedef struct MovieGlobals {
-    u8 pad_0[0x1b8];
-    int rate;
-} MovieGlobals;
-
 static inline int fn_12_2DBD4_is_ntsc(fn_12_2DBD4_MovieModule *module) {
     int flag = 0;
-    if (((MovieGlobals *)lbl_12_bss_7C64)->rate == 59940 && module->data.fields.field_920 <= 2 &&
+    if (lbl_12_bss_7C64.timer_work.fields[2] == 59940 && module->data.fields.field_920 <= 2 &&
         module->data.fields.field_f28 == 1000) {
         flag = 1;
     }
@@ -310,7 +300,7 @@ static inline int fn_12_2DBD4_is_ntsc(fn_12_2DBD4_MovieModule *module) {
 static inline fn_12_2DBD4_MovieCallback fn_12_2DBD4_array_read(fn_12_2DBD4_MovieCallback *array, s32 index) { return array[index]; }
 #pragma opt_common_subs off
 void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, int arg4) {
-    struct { MovieGlobals *value; } gs;
+    struct { SfdLibraryWork *value; } gs;
     int work[3];
 #define g gs.value
     struct { fn_12_2DBD4_MovieCallback value; } callback;
@@ -319,7 +309,7 @@ void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, 
     f32 y;
     int count;
 
-    g = (MovieGlobals *)lbl_12_bss_7C64;
+    g = &lbl_12_bss_7C64;
     if (module->data.fields.field_f08 == -5) {
         fn_12_24970(&work[0]);
         callback.value = fn_12_2DBD4_array_read(module->data.callback_data.callbacks, fn_12_2D73C(module, 15));
@@ -338,14 +328,14 @@ void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, 
         } else if (*(volatile int *)&module->data.fields.field_f48 < 0) { /* volatile preserves the separate status read before the call's reload. */
             module->data.fields.field_f48 = 0;
             *out = 1;
-        } else if (fn_12_332DC(arg1, arg2, module->data.fields.field_f48, g->rate) != 0) {
+        } else if (fn_12_332DC(arg1, arg2, module->data.fields.field_f48, g->timer_work.fields[2]) != 0) {
             *out = 1;
         } else {
             *out = 0;
         }
         return;
     }
-    work[2] += (work[1] * arg4) / g->rate;
+    work[2] += (work[1] * arg4) / g->timer_work.fields[2];
     x = lbl_12_rodata_E88.unk_0 * (f32)arg1 / (f32)arg2;
     y = lbl_12_rodata_E88.unk_0 * (f32)work[2] / (f32)work[1];
     if (module->data.fields.field_9dc != 1) {
@@ -488,7 +478,7 @@ void fn_12_2DFF0(fn_12_2DFF0_MovieModule *module, s32 mode) {
             duration = (((u32 *)&(*((u32 *)&lbl_12_rodata_E10))))[module->movie_index];
         }
 
-        result = ((s32)UTY_MulDiv(lbl_12_bss_7C64[0x6e], value, duration));
+        result = ((s32)UTY_MulDiv(lbl_12_bss_7C64.timer_work.fields[2], value, duration));
         module->total_a += result;
         module->total_b += result;
         result = ((s32)UTY_MulDiv(module->movie_id, value, duration));
@@ -810,7 +800,7 @@ s32 fn_12_2E63C(struct fn_12_2E63C_Arg0 *arg0, struct fn_12_2E63C_Arg1 *arg1, st
     return v2;
     }
     arg1->unk_0 = *(u32 *)((u8 *)v2 + 3876);
-    arg2->unk_0 = (*((struct fn_12_2E63C_lbl_12_bss_7C64 *)&lbl_12_bss_7C64)).unk_1B8;
+    arg2->unk_0 = lbl_12_bss_7C64.timer_work.fields[2];
     return 0;
 }
 /* fzgx:end fn_12_2E63C */
@@ -1054,11 +1044,11 @@ int fn_12_2EAC4(fn_12_2EAC4_MovieObject *obj) {
         if (!result) {
             flag = 0;
         } else {
-            table = (u32 *)&lbl_12_bss_7C64[0];
+            table = (u32 *)lbl_12_bss_7C64.timer_work.fields;
 
             if (fn_12_2D73C( (void *)(fn_12_2EAC4_MovieObject *)(obj), 0x47) == 1) {
                 num = obj->field_f24 - obj->field_f4c;
-                den = ((table)[110]);
+                den = ((table)[2]);
             } else {
                 s32 a = obj->field_f58;
                 s32 b = obj->field_f4c;
@@ -1088,7 +1078,7 @@ int fn_12_2EAC4(fn_12_2EAC4_MovieObject *obj) {
 
 /* fzgx:begin fn_12_2EBAC */
 void fn_12_2EBAC(void) {
-    fn_12_2EBAC_MovieObject **table = (fn_12_2EBAC_MovieObject **)&lbl_12_bss_7C64[129];
+    fn_12_2EBAC_MovieObject **table = (fn_12_2EBAC_MovieObject **)lbl_12_bss_7C64.handles;
     s32 i;
     s32 flag;
     fn_12_2EBAC_MovieObject *obj;
@@ -1098,7 +1088,7 @@ void fn_12_2EBAC(void) {
     s32 index;
     struct { fn_12_2EBAC_MovieCallback value; } callback;
 
-    lbl_12_bss_7C64[108]++;
+    lbl_12_bss_7C64.timer_work.fields[0]++;
 
     for (i = 0; i < 8; i++) {
         obj = table[i];

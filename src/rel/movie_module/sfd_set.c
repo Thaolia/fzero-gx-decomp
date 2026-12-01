@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sflib.h"
 
 typedef struct MovieModule {
     u8 pad_0[0x48];
@@ -6,7 +7,7 @@ typedef struct MovieModule {
 } MovieModule;
 extern int fn_12_24990();
 extern u32 fn_12_24A88(uptr, u32);
-extern uptr lbl_12_bss_7C64[137];
+extern SfdLibraryWork lbl_12_bss_7C64;
 extern int fn_12_2F1B4(u8 *base, int index);
 
 /* fzgx:begin fn_12_2D500 */
@@ -82,7 +83,7 @@ u32 fn_12_2D74C(u8 *base, int index, u32 *out) {
     u8 *entry = base;
 
     if (base == 0) {
-        *out = lbl_12_bss_7C64[index];
+        *out = lbl_12_bss_7C64.default_conditions[index];
     } else if (fn_12_24990(base, index, out)) {
         return ((s32)fn_12_24A88(0, 0xff000113u));
     } else {
@@ -127,7 +128,7 @@ int fn_12_2D888(u8 *base, int index, int value) {
         int offset;
 
         offset = index << 2;
-        p = (u8 **)((u8 *)&lbl_12_bss_7C64 + 0x204);
+        p = (u8 **)lbl_12_bss_7C64.handles;
         for (i = 0; i < 8; i++, p++) {
             entry = (uptr)*p;
             if (entry != 0) {
@@ -145,7 +146,7 @@ int fn_12_2D888(u8 *base, int index, int value) {
                 }
             }
         }
-        *(int *)((u8 *)lbl_12_bss_7C64 + offset) = value;
+        *(int *)((u8 *)lbl_12_bss_7C64.default_conditions + offset) = value;
     } else {
         if (fn_12_24990() != 0) {
             return ((s32)fn_12_24A88(0, 0xff000112));

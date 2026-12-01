@@ -2,6 +2,10 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/burner.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#endif
 
 extern u8 lbl_1_rodata_EB4[124];
 extern void *lbl_801A6410;
@@ -14,7 +18,11 @@ extern void mathutil_mtxA_rotate_x(s16);
 extern void mathutil_mtxA_rotate_y(s32);
 extern s32 fn_8006FC5C(const char *, const char *, s32);
 extern s32 fn_8006FC1C(const char *, const char *);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 extern u8 fn_1_7B074(void);
 extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 extern void *fn_1_36AD0(void);

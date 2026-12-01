@@ -728,8 +728,40 @@ extern u8 lbl_1_data_1E5C0[0x34];
 extern uptr lbl_1_rodata_26F8;
 extern u8 lbl_1_rodata_28B0[0x4];
 extern u32 lbl_3_rodata_744[9];
+#ifdef __MWERKS__
 extern const struct fn_3_2C73C_Pool lbl_3_rodata_768;
+#else
+extern const f32 lbl_3_rodata_768[1];
+#endif
 extern const f32 lbl_3_rodata_8F0;
+/* fn_3_2BFB4, fn_3_2C164 and fn_3_2C73C read the TU's literal pool through views based at
+   lbl_3_rodata_768 (0x768..0xE34); the data unit defines the literals as separate objects, so
+   outside MWCC each member names its own object instead of relying on their link order. */
+#ifndef TOOLKIT_B_POOL768_DEFINED
+#define TOOLKIT_B_POOL768_DEFINED
+#ifdef __MWERKS__
+#define TOOLKIT_B_POOL768(p, m) (p)->m
+#else
+extern const f32 lbl_3_rodata_994;
+extern const f32 lbl_3_rodata_B80;
+extern const f32 lbl_3_rodata_CE0;
+extern const f32 lbl_3_rodata_DE0;
+extern const u32 lbl_3_rodata_E20[3];
+extern const f32 lbl_3_rodata_E2C;
+extern const f32 lbl_3_rodata_E30;
+#define TOOLKIT_B_POOL768(p, m) TOOLKIT_B_POOL768_##m
+#define TOOLKIT_B_POOL768_one ((const f32 *)&lbl_3_rodata_8F0)[0]
+#define TOOLKIT_B_POOL768_zero ((const f32 *)&lbl_3_rodata_8F0)[18]
+#define TOOLKIT_B_POOL768_ten lbl_3_rodata_994
+#define TOOLKIT_B_POOL768_unk_22C lbl_3_rodata_994
+#define TOOLKIT_B_POOL768_unk_418 lbl_3_rodata_B80
+#define TOOLKIT_B_POOL768_fourteen lbl_3_rodata_CE0
+#define TOOLKIT_B_POOL768_unk_678 lbl_3_rodata_DE0
+#define TOOLKIT_B_POOL768_init (*(const fn_3_2C73C_Word3 *)lbl_3_rodata_E20)
+#define TOOLKIT_B_POOL768_base_y lbl_3_rodata_E2C
+#define TOOLKIT_B_POOL768_scale_y lbl_3_rodata_E30
+#endif
+#endif
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66A8;
 extern u8 lbl_801A66B4[0x4];
@@ -9228,9 +9260,9 @@ void fn_3_2BFB4(void) {
     loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
 
 
-    v0 = p_lbl_3_rodata_768->unk_678;
-    v1 = p_lbl_3_rodata_768->unk_418;
-    v4 = p_lbl_3_rodata_768->unk_22C;
+    v0 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_678);
+    v1 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_418);
+    v4 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_22C);
     loc_8.image = (0x10000 - 31485);
     loc_8.x = v0;
     loc_8.y = v1;
@@ -9283,6 +9315,10 @@ struct fn_3_2C164_Pool768 {
     f32 unk_678;
 };
 
+#ifndef TOOLKIT_B_POOL768_DEFINED
+#define TOOLKIT_B_POOL768(p, m) (p)->m
+#endif
+
 /* fn_3_2C73C_Pool as the prologue defines it (guarded: the whole-file compile keeps one copy) */
 #ifndef FZGX_TYPEDEF_fn_3_2C73C_Pool
 #define FZGX_TYPEDEF_fn_3_2C73C_Pool
@@ -9303,7 +9339,11 @@ struct fn_3_2C73C_Pool {
     f32 scale_y;        /* 0x6C8 */
 };
 #endif
+#ifdef __MWERKS__
 extern const struct fn_3_2C73C_Pool lbl_3_rodata_768;
+#else
+extern const f32 lbl_3_rodata_768[1];
+#endif
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 /* Caller-side prototype: retail extends x as s16 and passes idx unextended, the reverse of the
@@ -9343,13 +9383,13 @@ void fn_3_2C164(void) {
     fn_1_134AD4();
     fn_1_13ABA8(0x28000000);
     loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-    v2 = p_lbl_3_rodata_768->unk_678;
-    fzgx_live = p_lbl_3_rodata_768->unk_418;
+    v2 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_678);
+    fzgx_live = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_418);
     v3 = fzgx_live;
     loc_8.image = (0x10000 - 31485);
     loc_8.x = v2;
     loc_8.y = v3;
-    loc_8.z = p_lbl_3_rodata_768->unk_22C;
+    loc_8.z = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_22C);
     loc_8.flags = 10;
     fn_1_4F734((FontDrawPacket *)&loc_8);
     fn_1_138120((void *)((uptr *)&lbl_3_data_4648.pad_4[0x494])[lbl_3_bss_F0.unk_A]);
@@ -9877,29 +9917,31 @@ void fn_3_2C73C(uptr arg0, fn_3_2C73C_Obj **ctx, fn_3_2C73C_Vec *a, fn_3_2C73C_V
     f32 inv;
     f32 clamped_y;
 
+#ifdef __MWERKS__
     pool = &lbl_3_rodata_768;
+#endif
     obj = *ctx;
 
-    t = pool->zero;
+    t = TOOLKIT_B_POOL768(pool, zero);
     t = CLAMP(value, t, max);
     ratio = t / max;
-    inv = pool->one - ratio;
+    inv = TOOLKIT_B_POOL768(pool, one) - ratio;
     fn_3_2C73C_lerp(a, b, src, inv, ratio);
-    lbl_3_bss_A24A4 = pool->init;
+    lbl_3_bss_A24A4 = TOOLKIT_B_POOL768(pool, init);
     lbl_3_bss_A2494 = t;
     lbl_3_bss_241E0.unk_38 = 0;
     lbl_3_bss_241E0.unk_58 = 0;
 
     {
-        f32 scale = pool->fourteen;
-        value = pool->zero;
-        value = CLAMP(t, value, pool->ten);
+        f32 scale = TOOLKIT_B_POOL768(pool, fourteen);
+        value = TOOLKIT_B_POOL768(pool, zero);
+        value = CLAMP(t, value, TOOLKIT_B_POOL768(pool, ten));
         value = scale * value;
         lbl_3_bss_241E0.unk_0 = value;
     }
-    base_y = pool->base_y;
-    scale_y = pool->scale_y;
-    clamped_y = CLAMP(t, pool->zero, max);
+    base_y = TOOLKIT_B_POOL768(pool, base_y);
+    scale_y = TOOLKIT_B_POOL768(pool, scale_y);
+    clamped_y = CLAMP(t, TOOLKIT_B_POOL768(pool, zero), max);
     lbl_3_bss_241E0.unk_4 = base_y + scale_y * clamped_y;
 
     if (obj->flags & 0x04000000) {

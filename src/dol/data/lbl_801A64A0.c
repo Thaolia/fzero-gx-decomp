@@ -21,8 +21,6 @@ extern u32 lbl_801A64B8;
 extern u32 lbl_801A64BC;
 extern u32 lbl_801A64C0;
 #include "dol/data/lbl_801A64C4.h"
-extern char lbl_801A64C8[2];
-extern char lbl_801A64CC[2];
 #include "dol/data/lbl_801A64D0.h"
 #include "dol/data/lbl_801A64D8.h"
 #include "dol/data/lbl_801A64E0.h"
@@ -134,6 +132,9 @@ __declspec(section ".sdata") Data_lbl_801A64C4 lbl_801A64C4 __attribute__((align
 
 
 
+/* Pad.c's SI command words (origin, calibrate): SITransfer sends up to three bytes of them.
+ * dtk sized the strings at two bytes; elsewhere the objects carry the whole word. */
+#ifdef __MWERKS__
 #pragma explicit_zero_data on
 __declspec(section ".sdata") char lbl_801A64C8[2] __attribute__((aligned(8))) = "A";
 #pragma explicit_zero_data reset
@@ -143,6 +144,10 @@ __declspec(section ".sdata") char lbl_801A64C8[2] __attribute__((aligned(8))) = 
 #pragma explicit_zero_data on
 __declspec(section ".sdata") char lbl_801A64CC[2] __attribute__((aligned(4))) = "B";
 #pragma explicit_zero_data reset
+#else
+char lbl_801A64C8[4] = "A";
+char lbl_801A64CC[4] = "B";
+#endif
 
 
 extern char lbl_801245F0[];

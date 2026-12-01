@@ -3525,7 +3525,7 @@ typedef struct {
     void *g;
 } TitleModels;
 typedef struct { u32 a,b; TitleModels *models; } TitleResource;
-typedef struct { u8 pad[0x10]; TitleResource *a,*b; } TitleResources;
+typedef struct { uptr pad[4]; TitleResource *a,*b; } TitleResources;
 typedef struct { f32 a,b,c,d,e; } TitleMotion;
 typedef struct {
     s32 unk_0;
@@ -8894,7 +8894,7 @@ typedef struct TitleScene {
 } TitleScene;
 
 typedef struct TitleScenes {
-    u8 pad_0[0x10];
+    uptr pad_0[4];
     TitleScene *unk_10;
     TitleScene *unk_14;
 } TitleScenes;

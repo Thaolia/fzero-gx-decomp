@@ -8,7 +8,7 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_8E518: .bss size 0x5, 0 refs from sel_static_disp.c
-extern u8 lbl_1_bss_8E518[0x78];
+extern struct SelStaticDispBss lbl_1_bss_8E518;
 
 // lbl_1_bss_8E51D: .bss size 0x1, 13 refs from sel_static_disp.c
 extern u8 lbl_1_bss_8E51D;

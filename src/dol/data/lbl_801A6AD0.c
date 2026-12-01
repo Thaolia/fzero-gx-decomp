@@ -3,11 +3,11 @@
 
 extern u8 *lbl_801A6AD0;
 extern u8 lbl_801A6AD4[8];
-extern u32 lbl_801A6ADC;
+extern uptr lbl_801A6ADC;
 
 
 
-__declspec(section ".sdata") u32 lbl_801A6ADC __attribute__((aligned(4)));
+__declspec(section ".sdata") uptr lbl_801A6ADC __attribute__((aligned(4)));
 
 
 /* Storage extent is known; element/field types are not recovered. */

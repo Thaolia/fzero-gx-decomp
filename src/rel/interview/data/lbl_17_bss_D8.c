@@ -2,12 +2,17 @@
 #include "types.h"
 #include "rel/interview/interview.h"
 
+#ifdef __MWERKS__
 extern u8 lbl_17_bss_14C[4];
 
 
 
 /* Storage extent is known; the header type does not reproduce the retail layout. */
 __declspec(section ".data") u8 lbl_17_bss_14C[4] __attribute__((aligned(4)));
+#else
+/* fn_17_2D5C's first buffer (lbl_17_bss_14's), released by fn_17_424C */
+uptr lbl_17_bss_14C;
+#endif
 
 
 

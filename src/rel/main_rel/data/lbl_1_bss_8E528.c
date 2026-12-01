@@ -2,6 +2,8 @@
 #include "types.h"
 #include "rel/main_rel/sel_static_disp.h"
 
+/* Outside MWCC these objects are members of lbl_1_bss_8E518 (sel_static_disp_bss.h). */
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_8E528;
 extern u8 lbl_1_bss_8E52C;
 
@@ -12,3 +14,4 @@ __declspec(section ".data") u8 lbl_1_bss_8E52C __attribute__((aligned(4)));
 
 
 __declspec(section ".data") u32 lbl_1_bss_8E528 __attribute__((aligned(8)));
+#endif

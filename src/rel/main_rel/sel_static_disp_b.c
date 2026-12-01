@@ -19,6 +19,7 @@
 #define lbl_1_data_425C8 sel_h_lbl_1_data_425C8
 #define lbl_1_data_425D8 sel_h_lbl_1_data_425D8
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/sel_static_disp_bss.h"
 #undef lbl_1_bss_8E428
 #undef lbl_1_data_42198
 #undef lbl_1_data_42478
@@ -35,17 +36,60 @@
 #undef lbl_1_data_422B0
 #undef lbl_1_data_425C8
 #undef lbl_1_data_425D8
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#define lbl_1_bss_8E520 (lbl_1_bss_8E518.unk_8E520)
+#define lbl_1_bss_8E524 (lbl_1_bss_8E518.unk_8E524)
+#define lbl_1_bss_8E528 (lbl_1_bss_8E518.unk_8E528)
+#define lbl_1_bss_8E52C (lbl_1_bss_8E518.unk_8E52C)
+#define lbl_1_bss_8E548 (lbl_1_bss_8E518.unk_8E548)
+#define lbl_1_bss_8E559 (lbl_1_bss_8E518.unk_8E559)
+#endif
 #include "game/vec3.h"
 #include "font.h"
 /* TU2b (sel_static_disp mode state) globals read here */
+#ifdef __MWERKS__
 extern f32 lbl_1_bss_8E530;
+#else
+#define lbl_1_bss_8E530 (lbl_1_bss_8E518.unk_8E530)
+#endif
+#ifdef __MWERKS__
 extern f32 lbl_1_bss_8E534;
+#else
+#define lbl_1_bss_8E534 (lbl_1_bss_8E518.unk_8E534)
+#endif
+#ifdef __MWERKS__
 extern s32 lbl_1_bss_8E538;
+#else
+#define lbl_1_bss_8E538 (lbl_1_bss_8E518.unk_8E538)
+#endif
+#ifdef __MWERKS__
 extern s32 lbl_1_bss_8E53C;
+#else
+#define lbl_1_bss_8E53C (lbl_1_bss_8E518.unk_8E53C)
+#endif
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E550;
+#else
+#define lbl_1_bss_8E550 (lbl_1_bss_8E518.unk_8E550)
+#endif
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_8E554;
+#else
+#define lbl_1_bss_8E554 (lbl_1_bss_8E518.unk_8E554)
+#endif
+#ifdef __MWERKS__
 extern s32 lbl_1_bss_8E570;
+#else
+#define lbl_1_bss_8E570 (*(s32 *)&lbl_1_bss_8E518.unk_8E570)
+#endif
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E594;
+#else
+#define lbl_1_bss_8E594 (lbl_1_bss_8E518.unk_8E594)
+#endif
 extern u8 lbl_1_bss_26B1E;
 #include "psvec.h"
 #include "fpscr_trunc.h"

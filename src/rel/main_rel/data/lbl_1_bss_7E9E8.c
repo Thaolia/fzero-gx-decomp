@@ -2,8 +2,11 @@
 #include "types.h"
 #include "rel/main_rel/ghost.h"
 
+/* Outside MWCC these objects are members of lbl_1_bss_7B180 (ghost_state.h). */
+#ifdef __MWERKS__
 extern Obj_1_bss_7E9E8 lbl_1_bss_7E9E8;
 
 
 
 __declspec(section ".data") Obj_1_bss_7E9E8 lbl_1_bss_7E9E8 __attribute__((aligned(8)));
+#endif

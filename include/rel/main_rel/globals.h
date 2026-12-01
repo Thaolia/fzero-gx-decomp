@@ -681,7 +681,7 @@ extern u8 lbl_1_bss_716C0;
 extern u32 lbl_1_data_3FFBC[0x62];
 
 // lbl_1_bss_7B180: .bss size 0x8, referenced by 29 functions, shape {'object': 873}
-extern u8 lbl_1_bss_7B180[0x3BDC];
+extern struct GhostBss lbl_1_bss_7B180;
 
 // lbl_1_data_40530: .data size 0xC, referenced by 26 functions, shape {}
 extern char lbl_1_data_40530[0xC];  // 'accessory.c'

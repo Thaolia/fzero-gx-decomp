@@ -1,6 +1,10 @@
 #include "types.h"
 #include "rel/sel/globals.h"
 #include "rel/sel/name_entry.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#endif
 
 
 extern void fn_1_48140(int value);
@@ -13,7 +17,11 @@ extern u16 lbl_1_bss_9F8[5];
 extern u8 lbl_1_bss_8B3A0[0x9f];
 extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 extern u8 lbl_1_data_2B0D4[];
 extern u8 lbl_1_data_2B144[];
 extern s16 fn_1_12EF24(s16, s16);
@@ -291,7 +299,11 @@ extern u16 lbl_1_bss_9F8[5];
 extern u8 lbl_1_bss_8B3A0[0x9f];
 extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 extern u8 lbl_1_data_2B0D4[];
 extern u8 lbl_1_data_2B144[];
 extern s16 fn_1_12EF24(s16, s16);

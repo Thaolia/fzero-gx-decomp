@@ -9,6 +9,10 @@
 #include "rel/main_rel/screen_effect.h"
 #include "rel/main_rel/background.h"
 #include "mathutil_lc.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#endif
 
 
 
@@ -1243,7 +1247,11 @@ extern s32 fn_8006FC5C(const char *, const char *, s32);
 extern s32 fn_8006FC1C(const char *, const char *);
 extern u32 fn_1_9D260();
 extern s16 fn_1_3F0C8(void);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
+#else
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#endif
 extern s32 fn_8006FDEC(void);
 extern void fn_80071718(void *);
 extern void fn_800711A8(void *);

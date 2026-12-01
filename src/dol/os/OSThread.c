@@ -5,6 +5,7 @@
 #include <dolphin/os/OSThread.h>
 #include <dolphin/types.h>
 #include "sdk_addresses.h"
+#include "dol/os_thread_statics.h"
 
 typedef volatile s32 vs32; /* fzgx-allow: S2 SDK state mutated by exception handlers */
 typedef void (*OSSwitchThreadCallback)(OSThread *from, OSThread *to);
@@ -17,20 +18,12 @@ enum OS_THREAD_STATE {
     OS_THREAD_STATE_MORIBUND = 8,
 };
 
-struct SDK_OSThread____bss_0 {
-    OSThreadQueue sdk_RunQueue[32];
-    unsigned char sdk_padding_256[792];
-    OSThread sdk_DefaultThread;
-    OSContext sdk_IdleContext;
-};
-
 extern vu32 RunQueueBits;
 extern volatile BOOL RunQueueHint; /* fzgx-allow: S2 SDK asynchronous state */
 extern vs32 Reschedule;
 extern OSSwitchThreadCallback SwitchThreadCallback;
 extern u8 _stack_addr[];
 extern u8 _stack_end[];
-extern struct SDK_OSThread____bss_0 RunQueue;
 extern OSErrorHandler __OSErrorTable[17];
 #ifdef __MWERKS__
 extern u32 lbl_801A6430;
