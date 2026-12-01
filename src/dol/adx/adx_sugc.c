@@ -21,15 +21,15 @@ static const u32 fzgx_pool_rodata_lbl_80091198_44[1] = {  /* fzgx-allow: A1 reta
     0x47434400
 };
 
-extern void fn_8005466C(void (*)(u32, u32), uptr);
+extern void fn_8005466C(void (*)(void *, const char *), uptr);
 extern u8 *fn_8005A5A8(void);
 extern void *fn_80056584(void);
 extern void fn_80055304(char *, void *, void *);
 extern void fn_800551D0(u32 *);
 extern void fn_800565F0(u32, u32, u32, u32);
-extern u32 fn_800474E4(uptr, u32);
+extern void fn_800474E4(const char *message);
 
-void fn_8004ECF4(u32 arg0, u32 arg1);
+void fn_8004ECF4(void *object, const char *message);
 
 void fn_8004EC34(u32 *p) {
     /* retail keeps this dead load of f3c (lwz r0, 0x3c): a volatile read reproduces it */
@@ -46,6 +46,6 @@ void fn_8004EC34(u32 *p) {
     }
 }
 
-void fn_8004ECF4(u32 arg0, u32 arg1) {
-    fn_800474E4(arg1, arg1);
+void fn_8004ECF4(void *object, const char *message) {
+    fn_800474E4(message);
 }

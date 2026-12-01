@@ -6,11 +6,11 @@ extern void fn_1_4A0D8(const char *);
 void fn_1_4AE0C(const char* format, ...);
 extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(s32);
-extern u32 fn_1_412A0(u32);
+extern void fn_1_412A0(u32);
 extern u32 fn_1_426C(u32);
 extern uptr fn_1_435C(uptr);
 extern void fn_1_46B4(int, void *, const char *, int);
-extern u32 fn_1_48140(u32);
+extern void fn_1_48140(int);
 extern u32 fn_1_A8F78(void);
 extern u8 lbl_8_bss_554;
 extern char *strcpy(char *, const char *);
@@ -28,7 +28,6 @@ extern struct fn_8_FF9C_lbl_801A6410 lbl_801A6410;
 
 void fn_8_FF9C(void) {
     u32 v1;
-    u32 t4, t5;
     lbl_8_bss_554 = 1;
     fn_1_435C(*(u32 *)(((*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0) + 4));
     fn_1_426C(*(u32 *)((*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0 + 24));
@@ -37,11 +36,9 @@ void fn_8_FF9C(void) {
     if (lbl_1_bss_960 != 1) {
     if (lbl_1_bss_960 != 3) {
     v1 = 1;
-    t4 = fn_1_412A0(v1);
-    v1 = t4;
+    fn_1_412A0(v1);
     v1 = 154;
-    t5 = fn_1_48140(v1);
-    v1 = t5;
+    fn_1_48140(v1);
     }
     v1 = 158;
     fn_1_48140(v1);

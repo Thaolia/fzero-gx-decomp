@@ -8,7 +8,7 @@ extern int MPV_GoNextDelimSj(SJ *sj);
 extern int MPV_MoveChunk(SJ *sj, int count, int size);
 
 #pragma opt_propagation off
-void fn_12_A7B0(void *movie, SJ *sj) {
+int fn_12_A7B0(void *movie, SJ *sj) {
     s32 tmp_fn_12_A660;
     void *movie_local = movie;
     u32 state;
@@ -17,8 +17,7 @@ void fn_12_A7B0(void *movie, SJ *sj) {
     if (fn_12_CAB4(movie_local)) {
         lab_t1 = 0xFF03020A;
         tmp_fn_12_A660 = fn_12_A660(0, lab_t1);
-        tmp_fn_12_A660;
-        return;
+        return tmp_fn_12_A660;
     }
 
     state = 0xFF030305;
@@ -39,7 +38,7 @@ void fn_12_A7B0(void *movie, SJ *sj) {
 
     lab_t1 = state;
     tmp_fn_12_A660 = fn_12_A660(movie_local, lab_t1);
-    tmp_fn_12_A660;
+    return tmp_fn_12_A660;
 }
 #pragma opt_propagation reset
 

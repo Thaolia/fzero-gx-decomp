@@ -724,7 +724,7 @@ extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_13E080(s32 x, s32 y, u32 image, s32 height);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_FC414(void *arg0, int arg1);
-extern u32 fn_80008BEC(void *arg0, int arg1, int arg2);
+extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_1_7F3AC(void *car);
 extern fn_1_1358BC_Table lbl_1_rodata_88BC;
 extern const f32 lbl_1_rodata_8960;
@@ -1188,7 +1188,7 @@ extern const f32 lbl_1_rodata_8E80;
 extern const f32 lbl_1_rodata_8E84;
 extern const f32 lbl_1_rodata_8E88;
 extern int fn_1_8623C(void);
-extern u32 fn_1_53FE4(FontDrawPacket *, u32);
+extern void fn_1_53FE4(FontDrawPacket *, u8);
 extern Tbl lbl_1_rodata_91F4;
 extern const f32 lbl_1_rodata_8A24;
 extern void fn_1_52718(const FontDrawPacket *packet);
@@ -5960,13 +5960,13 @@ void fn_1_13F948(void) {
 
 /* fzgx:begin fn_1_13F974 */
 // Allocate and initialize the static-display resource for a byte-sized slot.
-u32 fn_1_13F974(u32 slot_arg) {
+void fn_1_13F974(u32 slot_arg) {
     u32 slot = slot_arg & 0xFF;
     u32* resource_slots = (u32*)lbl_1_bss_8E404;
 
     resource_slots[slot] =
         FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x440, (const char *)lbl_1_data_419E0, 0x1528));
-    return fn_80008BEC((void *)FZGX_MMU_ADDR(resource_slots[slot]), 0, 0x440);
+    fn_80008BEC((void *)FZGX_MMU_ADDR(resource_slots[slot]), 0, 0x440);
 }
 /* fzgx:end fn_1_13F974 */
 

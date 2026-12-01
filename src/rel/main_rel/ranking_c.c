@@ -120,7 +120,7 @@ extern s32 fn_1_58C4(void);
 extern struct fn_1_158984_lbl_1_rodata_D958 lbl_1_rodata_D958;
 extern struct fn_1_158984_lbl_801A66A0 lbl_801A66A0;
 extern RankingScratch *lbl_801A66CC;
-extern u32 fn_1_5948(u32);
+extern void fn_1_5948(u32);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: this spelling keeps MWCC's @N literal numbering */
 extern u32 fn_1_627C(u32);

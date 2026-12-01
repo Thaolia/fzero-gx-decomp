@@ -4370,8 +4370,8 @@ __declspec(section ".data") u32 lbl_801322C8[] __attribute__((aligned(8))) = {
 
 
 extern u32 fn_80057774(uptr, s32, s32, void *);
-extern u32 fn_8005782C(void *, int, void *);
-extern u32 fn_8005795C(uptr, u32, void *);
+extern void fn_8005782C(void *, int, void *);
+extern void fn_8005795C(uptr, u32, void *);
 extern void fn_800579F0(void *, s32, s32, void *);
 extern s32 fn_80057AD8(void *, s32);
 extern void fn_80057B34(void *);
@@ -4397,14 +4397,14 @@ __declspec(section ".data") Data_lbl_801322D0 lbl_801322D0 __attribute__((aligne
 
 
 extern int fn_80057DB8(void *, int, int, void *);
-extern u32 fn_80057EC4(void *, s32, void *);
+extern void fn_80057EC4(void *, s32, void *);
 extern void fn_80058070(void *, int, void *);
 extern void fn_800581CC(void *, s32, s32, void *);
 extern int fn_80058380(void *, int);
 extern void fn_800583DC(uptr);
 extern void fn_80058434(void *, u32, u32);
 extern u32 fn_80058440(void *);
-extern u32 fn_80058448(uptr, u32, u32);
+extern void fn_80058448(uptr, u32, u32);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_80132300 lbl_80132300 __attribute__((aligned(8))) = {
     0x00000000U,

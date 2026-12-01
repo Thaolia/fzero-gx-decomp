@@ -6,7 +6,7 @@
 typedef u32 (*__init_cpp_Fn)(void);
 
 extern u32 _ctors[];
-extern u32 PPCHalt(void);
+extern void PPCHalt(void);
 extern void __OSPSInit(void);
 extern void __OSFPRInit(void);
 extern void __OSCacheInit(void);
@@ -72,6 +72,6 @@ void __init_cpp(void) {
     }
 }
 
-u32 _ExitProcess(void) {
-    return PPCHalt();
+void _ExitProcess(void) {
+    PPCHalt();
 }

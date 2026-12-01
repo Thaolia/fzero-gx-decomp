@@ -17,7 +17,7 @@ extern void *fn_1_9D260();
 extern u32 fn_1_9D260(void);
 #define FN_1_9D260() ((void *)(uptr)fn_1_9D260())
 #endif
-extern s16 fn_1_7B054();
+extern s16 fn_1_7B054(void);
 extern s16 fn_1_3F0C8(void);
 extern void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2);
 extern void *fn_1_548AC(s32);
@@ -48,7 +48,7 @@ void fn_1_DAD6C(void) {
 #include "types.h"
 
 extern u32 fn_1_58C4();
-extern s32 fn_1_5948();
+extern void fn_1_5948(u32);
 extern void fn_1_627C(s32 index);
 
 struct fn_1_DADA8_lbl_1_data_2A7E0 {
@@ -74,7 +74,7 @@ void fn_1_DADA8(void) {
 
 /* fzgx:begin fn_1_DAE24 */
 extern u32 fn_1_58C4();
-extern s32 fn_1_5948();
+extern void fn_1_5948(u32);
 
 extern void fn_1_106084(void *target, s32 index, f32 x, f32 y, f32 z);
 extern void fn_1_627C(s32 index);
@@ -91,7 +91,8 @@ void fn_1_DAE24(void) {
     count = fn_1_58C4();
     value = (f32 *)object;
     for (index = 0; index < count; index++) {
-        if (fn_1_7B054(fn_1_5948(index)) == 42) {
+        fn_1_5948(index);
+        if (fn_1_7B054() == 42) {
             if (fn_1_3F0C8() != 39) {
                 fn_1_106084((void *)(object + 0x142a0), index,
                     0.0f, *value, 30.0f);
@@ -633,7 +634,7 @@ extern void lbl_8006D5F0(Vec3 *, Vec3 *, f32);
 extern void fn_1_681C(u8, void *);
 extern void fn_8003462C(u32 arg0, u32 arg1, u32 arg2);
 
-s32 fn_1_5948();
+void fn_1_5948(u32);
 
 typedef struct Sig_fn_1_DB9B0_DB53CVec {
     f32 x; f32 y; f32 z;

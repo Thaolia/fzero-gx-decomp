@@ -117,7 +117,7 @@ extern const f64 lbl_80090010;
 extern u32 fn_80047608(void);
 extern u32 fn_8004BDD8(void);
 extern u32 fn_80056C64(void);
-extern u32 fn_800474E4(const char *, const char *);
+extern void fn_800474E4(const char *message);
 
 int fn_80041330(void *object);
 int fn_80041354(void *object);
@@ -217,9 +217,9 @@ int fn_800413A4(void *object) {
 }
 
 void fn_800413C8(void *object, const char *message) {
-    fn_800474E4(message, message);
+    fn_800474E4(message);
 }
 
 void fn_800413EC(void *object, const char *message) {
-    fn_800474E4(message, message);
+    fn_800474E4(message);
 }

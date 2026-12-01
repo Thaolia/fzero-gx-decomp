@@ -121,12 +121,12 @@ struct fn_12_34AB0_2_MovieModule {
 extern const u8 lbl_12_rodata_1420[];
 extern void MWSFSVM_Error(const char *format, ...);
 extern const u8 lbl_12_rodata_12E0[];
-extern int fn_800570DC(void *, void *);
+extern s32 fn_800570DC(void *lsc, const char *filename);
 extern int fn_12_3A36C();
-extern u32 fn_80056730(u32 arg0, u32 arg1);
+extern void fn_80056730(uptr arg0, u32 arg1);
 extern int fn_12_23280(void *arg0);
 extern char lbl_12_rodata_130C[42];
-extern u32 fn_800567EC();
+extern void fn_800567EC();
 extern u32 fn_80056C20();
 extern u8 lbl_12_bss_1B780[288];
 extern s32 fn_8004F818(s32 arg0, s32 arg1, char *arg2, u32 *arg3, u32 *arg4, u32 *arg5);
@@ -367,7 +367,6 @@ void fn_12_346BC(uptr arg0) {
     uptr v0;
     u32 t0;
     u32 t2;
-    u32 t4;
     s32 t5;
     u32 t7;
     
@@ -385,8 +384,7 @@ void fn_12_346BC(uptr arg0) {
     MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     v0 = *(u32 *)((u8 *)arg0 + 76);
-    t4 = fn_80056730(v0, 0);
-    v0 = t4;
+    fn_80056730(v0, 0);
     }
     v0 = arg0;
     t5 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)v0));

@@ -104,7 +104,7 @@ extern u32 PPCMfpmc1(void);
 extern u32 PPCMfpmc3(void);
 extern u32 PPCMfpmc4(void);
 extern void OSRegisterVersion(const char *);
-extern s32 fn_8003401C(u32);
+extern void fn_8003401C(u16);
 extern void fn_80039B38(void);
 extern u32 OSDisableInterrupts(void);
 extern void OSRestoreInterrupts(u32 level);

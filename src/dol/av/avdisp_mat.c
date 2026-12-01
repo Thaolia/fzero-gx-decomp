@@ -61,7 +61,7 @@ void fn_80077654();
 void fn_80077714();
 void fn_800777D4();
 void fn_80077848();
-u32 fn_8007785C();
+void **fn_8007785C();
 uptr fn_80077A18();
 u32 fn_80077AD0();
 sptr fn_80077B14();
@@ -93,7 +93,7 @@ struct fn_80075908_State { u32 a[11]; };
 struct fn_80075908_Callback { u32 a[3]; struct fn_80075908_State state; };
 typedef void (*fn_80075908_Fn0)(void *);
 extern u32 fn_80072168(u32);
-extern u32 fn_80074D88(uptr, void *, void *);
+extern void fn_80074D88(uptr, uptr, void *);
 extern fn_80075908_Fn0 lbl_801A6D40;
 extern u32 lbl_801A6D58;
 extern u32 lbl_801A6D84;
@@ -163,7 +163,7 @@ void fn_80075908(uptr arg0, u32 arg1) {
         }
     }
     if ((*(u32 *)arg0 & 0x200) != 0) {
-        fn_80074D88(arg0, &loc_54, &loc_8);
+        fn_80074D88(arg0, (uptr)&loc_54, &loc_8);
     }
     if (lbl_801A6D40 != 0) {
         loc_1C.a[0] = lbl_801A3220.unk_0;
@@ -1032,7 +1032,7 @@ void fn_800777D4(void) {
 
 /* --- dol/fn_80077848.c --- */
 extern u32 lbl_801A6DA0;
-extern uptr lbl_801A6DA4;
+extern void **lbl_801A6DA4;
 extern uptr lbl_801A6DA8;
 
 void fn_80077848(void) {
@@ -1042,9 +1042,9 @@ void fn_80077848(void) {
 }
 
 /* --- dol/fn_8007785C.c --- */
-extern u32 fn_80071794(u32);
+extern void *fn_80071794(u32);
 
-u32 fn_8007785C(u32 count, s32 useArena) {
+void **fn_8007785C(u32 count, s32 useArena) {
     u32 i;
     uptr top;
 
@@ -1052,16 +1052,16 @@ u32 fn_8007785C(u32 count, s32 useArena) {
         top = (uptr)OSGetArenaHi();
         top -= (count * 48) & 0xFFFFFFE0;
         lbl_801A6DA8 = top;
-        top -= (count * 4) & 0xFFFFFFE0;
-        lbl_801A6DA4 = top;
+        top -= (count * sizeof(void *)) & 0xFFFFFFE0;
+        lbl_801A6DA4 = (void **)top;
         lbl_801A6DA0 = 0;
-        OSSetArenaHi((void *)lbl_801A6DA4);
+        OSSetArenaHi(lbl_801A6DA4);
     } else {
-        lbl_801A6DA8 = fn_80071794(count * 48);
-        lbl_801A6DA4 = fn_80071794(count * 4);
+        lbl_801A6DA8 = (uptr)fn_80071794(count * 48);
+        lbl_801A6DA4 = fn_80071794(count * sizeof(void *));
         lbl_801A6DA0 = 1;
         for (i = 0; i < count; i++) {
-            ((u32 *)lbl_801A6DA4)[i] = lbl_801A6DA8 + i * 48;
+            lbl_801A6DA4[i] = (void *)(lbl_801A6DA8 + i * 48);
         }
     }
     return lbl_801A6DA4;
@@ -1071,7 +1071,7 @@ u32 fn_8007785C(u32 count, s32 useArena) {
 /* --- dol/fn_80077A18.c --- */
 
 uptr fn_80077A18(void) {
-    return lbl_801A6DA4;
+    return (uptr)lbl_801A6DA4;
 }
 
 /* --- dol/fn_80077A20.c --- */
@@ -1099,7 +1099,7 @@ void *fn_80077A20(struct fn_80077A20_Arg0 *arg0, void **table) {
     entry += 0x40;
     data = entry;
     if (table == 0) {
-        table = (void **)lbl_801A6DA4;
+        table = lbl_801A6DA4;
         i = 0;
         while (i < arg0->count) {
             *table = entry;
@@ -1126,8 +1126,8 @@ struct fn_80077AD0_Arg0 {
 };
 
 
-u32 fn_80077AD0(struct fn_80077AD0_Arg0 *arg0, u32 arg1) {
-    u32 v0;
+u32 fn_80077AD0(struct fn_80077AD0_Arg0 *arg0, uptr arg1) {
+    uptr v0;
     s32 v1;
     s32 v2;
 
@@ -1136,9 +1136,9 @@ u32 fn_80077AD0(struct fn_80077AD0_Arg0 *arg0, u32 arg1) {
     v1 = 0;
     while (v2 < arg0->unk_1E) {
         v2++;
-        *(u32 *)((u8 *)lbl_801A6DA4 + v1) = v0;
+        *(void **)((u8 *)lbl_801A6DA4 + v1) = (void *)v0;
         v0 += 48;
-        v1 += 4;
+        v1 += sizeof(void *);
     }
     return arg0->unk_1E;
 }
@@ -1796,7 +1796,7 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
 /* Envelope skinning. hdr: +0 output vertex count, +4 offset of the influence records,
    +8 offset of the 0x40-byte output vertices (+0 position, +0xC normal, +0x34 u8 record
    count). A record (0x20 bytes) holds a position, a normal, a u16 index into the matrix
-   table at lbl_801A6DA4 (32-bit matrix addresses) and an f32 weight; positions are summed
+   table at lbl_801A6DA4 (matrix pointers) and an f32 weight; positions are summed
    weighted, normals rotated and summed unweighted. Retail streams the records through a
    0x800-byte ring at locked cache + 0x3800 by DMA; the ring holds the same bytes in order,
    so the records are read in place. Returns the ring offset of the next record, as retail. */
@@ -1804,7 +1804,7 @@ s32 fn_80078538(u8 *hdr) {
     u32 count = *(u32 *)(hdr + 0x0);
     const u8 *rec = hdr + *(u32 *)(hdr + 0x4);
     u8 *out = hdr + *(u32 *)(hdr + 0x8);
-    const u32 *table = (const u32 *)lbl_801A6DA4;
+    void *const *table = lbl_801A6DA4;
     u32 cursor = 0;
 
     do {
@@ -1814,7 +1814,7 @@ s32 fn_80078538(u8 *hdr) {
 
         do {
             const f32 *v = (const f32 *)rec;
-            const f32 *m = (const f32 *)(uptr)table[*(const u16 *)(rec + 0x18)];
+            const f32 *m = (const f32 *)table[*(const u16 *)(rec + 0x18)];
             f32 w = *(const f32 *)(rec + 0x1C);
 
             px += ((m[0] * v[0] + m[2] * v[2]) + (m[1] * v[1] + m[3])) * w;

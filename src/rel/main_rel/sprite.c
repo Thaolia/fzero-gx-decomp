@@ -400,7 +400,7 @@ extern u32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
 extern u8 *lbl_801A66CC;
 extern u8 *lbl_801A6D00;
-extern u32 mathutil_mtxA_rotate_y(s32);
+extern void mathutil_mtxA_rotate_y(s16);
 extern void mathutil_mtxA_rotate_z(s16);
 extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
 

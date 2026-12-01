@@ -8,7 +8,7 @@ extern u32 lbl_80188974[65];
 void fn_800566BC(u32 arg0, u32 arg1);
 
 /* --- dol/fn_800566F0.c --- */
-extern u32 fn_800576DC(void);
+extern void fn_800576DC(void);
 
 void fn_800566F0(void *lock) {
     fn_800576DC();

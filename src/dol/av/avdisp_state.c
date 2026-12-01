@@ -167,15 +167,13 @@ struct fn_80072864_lbl_801A6D38_T {
     u32 unk_18;
 };
 
-extern u32 fn_80034890(u32);
+extern void fn_80034890(u32);
 
 void fn_80072864(u32 arg0) {
     uptr v0;
-    u32 t0;
     v0 = arg0;
     if ((s32)arg0 != (s32)((struct fn_80072864_lbl_801A6D38_T *)lbl_801A6D38)->unk_18) {
-    t0 = fn_80034890(v0);
-    v0 = t0;
+    fn_80034890(v0);
     v0 = (uptr)((struct fn_80072864_lbl_801A6D38_T *)lbl_801A6D38);
     *(u32 *)((u8 *)v0 + 24) = arg0;
     }
@@ -564,19 +562,17 @@ struct fn_80073678_lbl_801A6D38_T {
     u8 unk_6F0;
 };
 
-extern u32 GXSetNumTevStages(u32);
+extern void GXSetNumTevStages(u32);
 
 void fn_80073678(u32 arg0) {
     u32 v0;
     u8 v1;
     uptr v2;
-    u32 t0;
     v0 = (arg0 & 0xFF);
     v1 = ((struct fn_80073678_lbl_801A6D38_T *)lbl_801A6D38)->unk_6F0;
     v2 = arg0;
     if (v1 != v0) {
-    t0 = GXSetNumTevStages(v2);
-    v2 = t0;
+    GXSetNumTevStages(v2);
     v2 = (uptr)((struct fn_80073678_lbl_801A6D38_T *)lbl_801A6D38);
     *(u8 *)((u8 *)v2 + 1776) = arg0;
     }
@@ -690,19 +686,17 @@ struct fn_80073898_lbl_801A6D38_T {
     u8 unk_840;
 };
 
-extern u32 GXSetNumIndStages(u32);
+extern void GXSetNumIndStages(u32);
 
 void fn_80073898(u32 arg0) {
     u32 v0;
     u8 v1;
     uptr v2;
-    u32 t0;
     v0 = (arg0 & 0xFF);
     v1 = ((struct fn_80073898_lbl_801A6D38_T *)lbl_801A6D38)->unk_840;
     v2 = arg0;
     if (v1 != v0) {
-    t0 = GXSetNumIndStages(v2);
-    v2 = t0;
+    GXSetNumIndStages(v2);
     v2 = (uptr)((struct fn_80073898_lbl_801A6D38_T *)lbl_801A6D38);
     *(u8 *)((u8 *)v2 + 2112) = arg0;
     }
@@ -1057,16 +1051,14 @@ struct fn_80074188_lbl_801A6D38_T {
     u32 unk_AF4;
 };
 
-extern u32 GXSetScissor(u32, u32, u32, u32);
+extern void GXSetScissor(u32, u32, u32, u32);
 
 u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     uptr v0;
-    u32 t0;
     v0 = arg0;
     if (((struct fn_80074188_lbl_801A6D38_T *)lbl_801A6D38)->unk_AE8 != arg0 || ((struct fn_80074188_lbl_801A6D38_T *)lbl_801A6D38)->unk_AEC != arg1 || ((struct fn_80074188_lbl_801A6D38_T *)lbl_801A6D38)->unk_AF0 != arg2 || ((struct fn_80074188_lbl_801A6D38_T *)lbl_801A6D38)->unk_AF4 != arg3) {
     v0 = arg0;
-    t0 = GXSetScissor(v0, arg1, arg2, arg3);
-    v0 = t0;
+    GXSetScissor(v0, arg1, arg2, arg3);
     v0 = (uptr)((struct fn_80074188_lbl_801A6D38_T *)lbl_801A6D38);
     *(u32 *)((u8 *)v0 + 2792) = arg0;
     v0 = (uptr)((struct fn_80074188_lbl_801A6D38_T *)lbl_801A6D38);
@@ -1089,18 +1081,16 @@ struct fn_8007423C_lbl_801A6D38_T {
     u16 unk_B02;
 };
 
-extern u32 GXSetDispCopySrc(u32, u32, u32, u32);
+extern void GXSetDispCopySrc(u32, u32, u32, u32);
 
 void fn_8007423C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     u32 v0;
     uptr v1;
-    u32 t0;
     v0 = (arg0 & 0xFFFF);
     v1 = ((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38)->unk_B02;
     if (((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38)->unk_AFC != v0 || ((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38)->unk_AFE != (arg1 & 0xFFFF) || ((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38)->unk_B00 != (arg2 & 0xFFFF) || ((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38)->unk_B02 != (arg3 & 0xFFFF)) {
     v1 = arg0;
-    t0 = GXSetDispCopySrc(v1, arg1, arg2, arg3);
-    v1 = t0;
+    GXSetDispCopySrc(v1, arg1, arg2, arg3);
     v1 = (uptr)((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38);
     *(u16 *)((u8 *)v1 + 2812) = arg0;
     *(u16 *)((u8 *)((uptr)((struct fn_8007423C_lbl_801A6D38_T *)lbl_801A6D38)) + 2814) = arg1;
@@ -1163,18 +1153,16 @@ struct fn_80074438_lbl_801A6D38_T {
     u8 unk_B18;
 };
 
-extern u32 fn_80034BB8(u32, u32, u32, u32);
+extern void fn_80034BB8(u32, u32, u32, u32);
 
 void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     u32 v0;
     uptr v1;
-    u32 t0;
     v0 = (arg0 & 0xFFFF);
     v1 = ((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38)->unk_B18;
     if (((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38)->unk_B10 != v0 || ((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38)->unk_B12 != (arg1 & 0xFFFF) || (s32)((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38)->unk_B14 != (s32)arg2 || ((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38)->unk_B18 != (arg3 & 0xFF)) {
     v1 = arg0;
-    t0 = fn_80034BB8(v1, arg1, arg2, arg3);
-    v1 = t0;
+    fn_80034BB8(v1, arg1, arg2, arg3);
     v1 = (uptr)((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38);
     *(u16 *)((u8 *)v1 + 2832) = arg0;
     *(u16 *)((u8 *)((uptr)((struct fn_80074438_lbl_801A6D38_T *)lbl_801A6D38)) + 2834) = arg1;
@@ -1249,19 +1237,17 @@ struct fn_80074660_lbl_801A6D38_T {
     u8 unk_C28;
 };
 
-extern u32 GXSetNumTexGens(u32);
+extern void GXSetNumTexGens(u32);
 
 void fn_80074660(u32 arg0) {
     u32 v0;
     u8 v1;
     uptr v2;
-    u32 t0;
     v0 = (arg0 & 0xFF);
     v1 = ((struct fn_80074660_lbl_801A6D38_T *)lbl_801A6D38)->unk_C28;
     v2 = arg0;
     if (v1 != v0) {
-    t0 = GXSetNumTexGens(v2);
-    v2 = t0;
+    GXSetNumTexGens(v2);
     v2 = (uptr)((struct fn_80074660_lbl_801A6D38_T *)lbl_801A6D38);
     *(u8 *)((u8 *)v2 + 3112) = arg0;
     }
@@ -1312,19 +1298,17 @@ struct fn_80074788_lbl_801A6D38_T {
     u8 unk_C2E;
 };
 
-extern u32 fn_8003591C(u32);
+extern void fn_8003591C(u32);
 
 void fn_80074788(u32 arg0) {
     u32 v0;
     u8 v1;
     uptr v2;
-    u32 t0;
     v0 = (arg0 & 0xFF);
     v1 = ((struct fn_80074788_lbl_801A6D38_T *)lbl_801A6D38)->unk_C2E;
     v2 = arg0;
     if (v1 != v0) {
-    t0 = fn_8003591C(v2);
-    v2 = t0;
+    fn_8003591C(v2);
     v2 = (uptr)((struct fn_80074788_lbl_801A6D38_T *)lbl_801A6D38);
     *(u8 *)((u8 *)v2 + 3118) = arg0;
     }

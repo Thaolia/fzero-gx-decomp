@@ -58,7 +58,7 @@ extern u32 fn_8006CCC8(void);
 extern f32 fn_8006CD40(f32);
 extern u32 fn_80070158(u32);
 extern u32 fn_80070538(void);
-extern u32 fn_80070620(u32);
+extern void fn_80070620(s32);
 extern u32 fn_80070774(u32, u32, u32);
 extern u32 fn_80070AC0(u32, u32);
 extern s32 fn_80006354(DVDFileInfo *, void *, u32, u32);
@@ -69,8 +69,8 @@ extern void fn_8007075C(u32);
 extern void fn_800721FC(f32, f32, f32, f32);
 extern u32 fn_80072BD0(u32);
 extern u32 fn_800728A8(s32, s32, s32, s32);
-extern u32 GXSetAlphaCompare(u32, u32, u32, u32, u32);
-extern u32 fn_80037D40(u32, u32);
+extern void GXSetAlphaCompare(s32, u8, s32, s32, u8);
+extern void fn_80037D40(u8, u8);
 extern void fn_80007A44(void);
 extern void fn_8006CDFC(void *);
 extern void fn_8006CE1C(f32);
@@ -84,8 +84,8 @@ extern void *OSAllocFromArenaHi(u32, u32);
 extern void fn_8000DD68(void *);
 extern s32 DVDClose(DVDFileInfo *);
 extern u32 PADInit(void);
-extern u32 PADSetAnalogMode(u32);
-extern u32 fn_8006B188(void);
+extern void PADSetAnalogMode(u32);
+extern void fn_8006B188(void);
 extern void *OSGetArenaLo(void);
 extern void *OSGetArenaHi(void);
 extern void OSSetArenaLo(void *);
@@ -93,7 +93,7 @@ extern void OSSetArenaHi(void *);
 extern u32 OSGetTick(void);
 extern int OSLink(void *newModule, void *bss);
 extern s32 OSUnlink(void *);
-extern u32 fn_800793D4(void *, u32, u32);
+extern void fn_800793D4(void *, u32, u32);
 s32 fn_80005E0C(void);
 extern void fn_8006FD1C(void);
 extern s32 fn_8006FDEC(void);
@@ -133,7 +133,7 @@ void fn_80005738(void);
 void fn_800057CC(void);
 void fn_800057F8(void);
 void fn_80005858(void);
-u8 fn_800058D8(void);
+void fn_800058D8(void);
 void fn_8000591C(void);
 void fn_80005A08(void);
 void fn_80005AD0(GXTexObj *arg0);
@@ -176,7 +176,6 @@ void fn_80005660(void) {
     u32 reset_code;
     u32 reset_match;
     u32 v1;
-    u32 t12, t13;
 
     OSInit();
     DVDInit();
@@ -193,12 +192,10 @@ void fn_80005660(void) {
     reset_match = (u32)__cntlzw(((u32)1 << 31) - reset_code) >> 5;
     if (reset_match && OSGetProgressiveMode() != 0) {
         v1 = 1;
-        t12 = fn_80070620(v1);
-        v1 = t12;
+        fn_80070620(v1);
     } else {
         v1 = 0;
-        t13 = fn_80070620(v1);
-        v1 = t13;
+        fn_80070620(v1);
     }
     fn_80070774(1, 0xC0000, 1);
     fn_8006FCB4();
@@ -262,21 +259,13 @@ void fn_80005858(void) {
     }
 }
 
-u8 fn_800058D8(void) {
-    u32 v0;
-    u32 t0, t1, t2;
+void fn_800058D8(void) {
     if (lbl_801A66AC == 0) {
-        t0 = PADInit();
-        v0 = t0;
-        v0 = 3;
-        t1 = PADSetAnalogMode(v0);
-        v0 = t1;
-        t2 = fn_8006B188();
-        v0 = t2;
-        v0 = lbl_801A66AC;
-        lbl_801A66AC = (v0 + 1);
+        PADInit();
+        PADSetAnalogMode(3);
+        fn_8006B188();
+        lbl_801A66AC++;
     }
-    return v0;
 }
 
 void fn_8000591C(void) {

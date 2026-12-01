@@ -1,6 +1,6 @@
 #include "types.h"
 
-extern u32 fn_800576DC(void);
+extern void fn_800576DC(void);
 extern u32 fn_80057728(void);
 extern void *memset(void *destination, int value, u32 size);
 extern u32 lbl_8018AE18[];
@@ -91,7 +91,14 @@ SJMemory lbl_8018AE1C[SJMEM_MAX_OBJECTS];
 
 /* WARNING: compiler-diff device, not original code: opt_dead_assignments off keeps the chunk->len load ahead of read_position (retail lwz 4(r30) first); without it 4 diff lines (two loads swapped); no spelling tried (-len + pos, pos -= len, local len, direct) reorders them */
 #pragma opt_dead_assignments off
-u32 fn_8005782C(SJ *sj, int channel, SJCK *chunk) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: SJ's unget_chunk returns nothing, but only a
+   value-returning early exit keeps retail's `bne; b` branch pair (`return;` folds it into one beq). */
+u32 fn_8005782C(SJ *sj, int channel, SJCK *chunk)
+#else
+void fn_8005782C(SJ *sj, int channel, SJCK *chunk)
+#endif
+{
     int chunk_len;
     int position;
     int clamped_position;
@@ -101,7 +108,11 @@ u32 fn_8005782C(SJ *sj, int channel, SJCK *chunk) {
     memory = (SJMemory *)sj;
     if (chunk->len > 0) {
         if (chunk->data == 0) {
+#ifdef __MWERKS__
             return (uptr)memory;
+#else
+            return;
+#endif
         }
         fn_80057728();
         if (channel == 0) {
@@ -127,9 +138,8 @@ u32 fn_8005782C(SJ *sj, int channel, SJCK *chunk) {
                 memory->error_callback(memory->error_object, -3);
             }
         }
-        return fn_800576DC();
+        fn_800576DC();
     }
-    return (uptr)memory;
 }
 #pragma opt_dead_assignments reset
 
@@ -140,11 +150,22 @@ struct fn_8005795C_Arg2 {
 };
 
 
-u32 fn_8005795C(uptr arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2) {
-    u32 t1, t2;
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: SJ's put_chunk returns nothing, but only a
+   value-returning early exit keeps retail's `bne; b` branch pair (`return;` folds it into one beq). */
+u32 fn_8005795C(uptr arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2)
+#else
+void fn_8005795C(uptr arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2)
+#endif
+{
+    u32 t1;
     if ((s32)arg2->unk_4 > 0) {
     if (*(u32 *)(arg2) == 0) {
+#ifdef __MWERKS__
     return arg0;
+#else
+    return;
+#endif
     }
     fn_80057728();
     if (arg1 > 1) {
@@ -154,10 +175,8 @@ u32 fn_8005795C(uptr arg0, u32 arg1, struct fn_8005795C_Arg2 *arg2) {
     t1 = ((fn_8005795C_Fn0)*(uptr *)(arg0 + 28))(*(u32 *)(arg0 + 32), -3);
     }
     }
-    t2 = fn_800576DC();
-    return t2;
+    fn_800576DC();
     }
-    return arg0;
 }
 
 typedef u32 (*fn_800579F0_Fn0)(u32, u32);

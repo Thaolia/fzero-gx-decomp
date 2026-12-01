@@ -22,20 +22,20 @@ typedef struct MovieModule {
     void *field_a8;
 } MovieModule;
 
-extern void fn_12_49AC(void *);
+extern int fn_12_49AC(void *);
 
-void fn_12_35018(MovieModule *self) {
-    fn_12_49AC(self->field_a8);
+int fn_12_35018(MovieModule *self) {
+    return fn_12_49AC(self->field_a8);
 }
 
 /* --- rel/movie_module/fn_12_3503C.c --- */
-extern void fn_12_4980(void *);
+extern int fn_12_4980(void *);
 
 struct Fn12_3503C_Context {
     u8 pad_a8[0xa8];
     void *field_a8;
 };
 
-void fn_12_3503C(struct Fn12_3503C_Context *self) {
-    fn_12_4980(self->field_a8);
+int fn_12_3503C(struct Fn12_3503C_Context *self) {
+    return fn_12_4980(self->field_a8);
 }

@@ -202,7 +202,7 @@ extern void fn_1_4965C(u8);
 extern void fn_1_496FC(f32, f32);
 extern u32 fn_1_4AEC0(u32);
 extern u32 fn_1_4AEE8(u32);
-extern u32 fn_1_A1588(void *, u32);
+extern void fn_1_A1588(void *, u8);
 extern void fn_1_A2A70(u32, s32);
 extern u32 fn_1_13ABA8(u32);
 extern void fn_1_133DBC(s32);

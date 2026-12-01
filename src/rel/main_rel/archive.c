@@ -424,8 +424,8 @@ void fn_1_12A2D0(s32 value) {
 /* fzgx:end fn_1_12A2D0 */
 
 /* fzgx:begin fn_1_12A32C */
-void fn_1_12A32C(void *arg0) {
-    fn_1_12A350( (char *)(void *)(arg0), 0);
+u32 fn_1_12A32C(void *arg0) {
+    return fn_1_12A350( (char *)(void *)(arg0), 0);
 }
 /* fzgx:end fn_1_12A32C */
 
@@ -811,7 +811,7 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
 /* fzgx:end fn_1_12A9BC */
 
 /* fzgx:begin fn_1_12AAC8 */
-void fn_1_12AAC8(void *arg0) {
+u32 fn_1_12AAC8(void *arg0) {
     u8 local_8[0x18];
     u8 *obj;
 
@@ -819,7 +819,7 @@ void fn_1_12AAC8(void *arg0) {
     if (fn_8006A480(obj, arg0, local_8) == 0) {
         OSPanic((char *)lbl_1_data_40608, 0x1BE, lbl_1_data_4076C);
     }
-    fn_8006A9AC(local_8);
+    return fn_8006A9AC(local_8);
 }
 /* fzgx:end fn_1_12AAC8 */
 

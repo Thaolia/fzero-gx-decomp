@@ -104,8 +104,8 @@ s32 fn_8008D3D4(void *arg0, u32 arg1) {
     return ((s32)((-t0) | t0) >> 31);
 }
 
-void fn_8008D410(void) {
-    gDBCommTable[0].peek();
+s32 fn_8008D410(void) {
+    return gDBCommTable[0].peek();
 }
 
 void fn_8008D440(void) {

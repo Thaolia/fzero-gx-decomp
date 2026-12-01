@@ -103,7 +103,7 @@ extern void fn_80008BA8(void *, void *, u32);
 
 extern void fn_3_1857C(void);
 extern void fn_3_18614(void);
-extern u32 fn_3_18960(s16);
+extern void fn_3_18960(s16);
 extern void fn_3_19C50(void);
 extern u8 fn_3_19C94(void);
 extern u32 fn_3_19CE0(void);

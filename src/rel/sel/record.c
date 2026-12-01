@@ -31,7 +31,7 @@ extern u8 lbl_10_bss_55CE0;
 extern char lbl_10_data_6BD0[9];
 extern char lbl_10_data_6BDC[19];
 
-extern void fn_1_12EF80(u8, s16 *, s16 *);
+extern void fn_1_12EF80(s16, s16 *, s16 *);
 extern void fn_1_FA1D8(s16, s16, void *);
 extern int fn_1_B7E98(int);
 extern void fn_1_F7954(void);
@@ -138,7 +138,7 @@ extern const u32 lbl_10_rodata_1D8C[39];
 #endif
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern u32 lbl_801A66B4;
-extern u32 fn_10_261E4(u32, u32);
+extern void fn_10_261E4(s32, u8);
 extern u32 fn_1_4AEC0(u32);
 extern u8 fn_1_B7C00(void);
 extern void fn_1_49410(void);

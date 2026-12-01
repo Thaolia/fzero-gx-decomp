@@ -1383,7 +1383,7 @@ extern u32 fn_1_13C5EC(u8);
 extern void fn_1_13D460(s32, s32, s32, s32);
 extern void fn_1_13E080(void* arg0, void* arg1, void* arg2, int arg3);
 extern void fn_1_13EE60();
-extern u32 fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
+extern void fn_1_13EF64(u32, u32, u32, void *, u32, void *, u32, f32);
 extern u32 fn_1_13F72C(s16 arg0, u32 arg1, f32 farg0);
 extern uptr fn_1_13F7F8(s16 arg0, s16 arg1);
 extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);

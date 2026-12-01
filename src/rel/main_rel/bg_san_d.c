@@ -62,7 +62,7 @@ void fn_1_9AD54(void);
 void fn_1_DCB10(void);
 void fn_1_DC454();
 s32 fn_1_58C4(void);
-s32 fn_1_5948();
+void fn_1_5948(u32);
 void fn_1_DC648();
 void fn_1_627C(s32);
 

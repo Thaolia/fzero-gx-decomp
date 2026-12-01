@@ -1,6 +1,6 @@
 #include "types.h"
 
-extern u32 fn_800576DC(void);
+extern void fn_800576DC(void);
 extern u32 fn_80057728(void);
 extern void *memset(void *dst, int val, u32 n);
 extern u32 lbl_8018B2A0[];
@@ -105,7 +105,14 @@ struct fn_80057EC4_Arg2 {
 };
 
 
-u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: SJ's unget_chunk returns nothing, but only a
+   value-returning early exit keeps retail's `bne; b` branch pair (`return;` folds it into one beq). */
+u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2)
+#else
+void fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2)
+#endif
+{
     s32 (*temp_r12)(s32, s32);
     s32 t;
     s32 a;
@@ -113,7 +120,11 @@ u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2) {
 
     if ((s32)arg2->unk_4 > 0) {
         if (*(u32 *)(arg2) == 0) {
+#ifdef __MWERKS__
             return (uptr)arg0;
+#else
+            return;
+#endif
         }
         fn_80057728();
         if (arg1 == 0) {
@@ -152,9 +163,8 @@ u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2) {
                 temp_r12(*(s32 *)(arg0 + 0x3c), -3);
             }
         }
-        return fn_800576DC();
+        fn_800576DC();
     }
-    return (uptr)arg0;
 }
 
 typedef struct SjRing {
@@ -344,11 +354,11 @@ u32 fn_80058440(struct fn_80058440_Arg0 *arg0) {
     return arg0->unk_8;
 }
 
-u32 fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
+void fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
     u32 v2;
-    u32 t0, t1, t2;
+    u32 t0, t1;
     t0 = fn_80057728();
     v0 = t0;
     v1 = arg1;
@@ -361,9 +371,7 @@ u32 fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
     v0 = t1;
     *(u32 *)((u8 *)arg0 + 4) = 0;
     }
-    t2 = fn_800576DC();
-    v0 = t2;
-    return v0;
+    fn_800576DC();
 }
 
 struct SjRingObj {

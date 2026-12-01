@@ -87,14 +87,14 @@ extern void u_gxutil_upload_some_mtx(uptr, s32);
 extern void lbl_8006DFFC(void *, void *, void *);
 extern void GXSetCurrentMtx(s32);
 extern void fn_8007264C(s32, s32, s32, s32, s32);
-extern u32 fn_80071794(u32);
+extern void *fn_80071794(u32);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void fn_80071C04(Sig_fn_80071C04_Object *, Sig_fn_80071C04_Entry *);
 extern u32 fn_800702E4(u32);
 extern u32 fn_8007048C(void);
 extern u32 LCStoreBlocks(void *, void *, u32);
-extern u32 LCQueueWait(u32);
+extern void LCQueueWait(u32);
 extern void DCFlushRange(void *, u32);
 extern void DCFlushRangeNoSync(void *, u32);
 extern void LCLoadBlocks(void *, void *, u32);
@@ -311,7 +311,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
         }
     }
     if (p2 != 0 && total != 0) {
-        out->unk_14 = fn_80071794(total * 32);
+        out->unk_14 = (uptr)fn_80071794(total * 32);
     } else {
         total = 0;
     }
@@ -368,7 +368,7 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, u32 arg3) {
             arg0->buf = arg2;
             arg2 += arg0->count << 5;
         } else {
-            arg0->buf = fn_80071794(arg0->count * 0x20U);
+            arg0->buf = (u32)(uptr)fn_80071794(arg0->count * 0x20U);
         }
         if (arg0->buf == 0) {
             OSReport((const char *)(diagnosticsBase + 164), arg3);
@@ -492,7 +492,7 @@ void fn_800791E8(u8 *dst, u8 *src, u32 nBytes) {
     LCQueueWait(0);
 }
 
-u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2) {
+void fn_800793D4(u8 *arg0, u32 arg1, u32 arg2) {
     u32 i;
     u32 blocks;
     u32 tail;
@@ -501,7 +501,8 @@ u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2) {
 
     did = 0;
     if (lbl_801A6DB8 == 0) {
-        return (uptr)memset(arg0, arg1 & 0xFF, arg2);
+        memset(arg0, arg1 & 0xFF, arg2);
+        return;
     }
     tail = arg2 & 0x1F;
     blocks = arg2 >> 10;
@@ -527,7 +528,7 @@ u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2) {
     if (tail != 0) {
         memset(arg0, arg1 & 0xFF, tail);
     }
-    return LCQueueWait(0);
+    LCQueueWait(0);
 }
 
 void fn_800794F0(u8 *dst, u8 *src, s32 len) {

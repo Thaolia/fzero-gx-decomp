@@ -138,7 +138,7 @@ extern void fn_8004B180(ADXStream *, const char *, void *, s32, s32);
 extern s32 fn_8004ADF4(ADXStream *);
 extern void fn_80056CD0(LSCObject *controller);
 extern void fn_8005710C(LSCObject *, ADXStream *);
-extern u32 fn_80057114(LSCObject *);
+extern void fn_80057114(LSCObject *);
 extern LSCObject *fn_800571EC(SJ *);
 extern void fn_80046510(ADX_AMP *amplifier);
 extern void ADXAMP_Start(ADX_AMP *amplifier);

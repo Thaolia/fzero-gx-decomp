@@ -46,7 +46,7 @@ extern void fn_1_DA3A0(void *state);
 extern void fn_1_E87FC(void *obj);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 lbl_801A66A0;
-extern void fn_1_4404(void);
+extern u32 fn_1_4404(void);
 extern void fn_1_DA6A8(void *, uptr);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_446C(void);
@@ -70,7 +70,7 @@ extern u8 fn_1_5300(void);
 extern void fn_1_77B80(void *arg0);
 extern void fn_1_76BF8(void);
 
-extern void fn_1_4404(void);
+extern u32 fn_1_4404(void);
 extern void fn_1_DA6A8(void *, uptr);
 extern void fn_1_D9224();
 extern void fn_1_446C(void);

@@ -1190,7 +1190,7 @@ extern s32 fn_1_9D230();
 extern void fn_800720B0(s32 arg0);
 extern void lbl_8006D1BC(s16, f32 *, f32 *);
 extern u32 lbl_8006D9E8(f32, f32, f32);
-extern u32 mathutil_mtxA_rotate_z(u32);
+extern void mathutil_mtxA_rotate_z(s16);
 extern void GXInvalidateTexAll(void);
 extern void fn_1_566EC(int enable, u8 alpha);
 extern void fn_1_9AF80(fn_1_9AF80_Obj *obj, s32 count, s32 reset);

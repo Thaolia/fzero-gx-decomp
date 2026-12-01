@@ -101,7 +101,7 @@ extern void fn_800371F8(s32, GameMainColor);
 #endif
 extern void fn_80071ED4(f32, f32, s32);
 extern u32 fn_80072CC4(u32, u32, u32, u32, u32);
-extern u32 fn_80072D64(u32, u32, u32, u32, u32, u32);
+extern void fn_80072D64(s32, s32, s32, s32, u8, s32);
 extern u32 fn_80072EDC(u32, u32);
 extern u32 fn_800734A8(u32, u32, u32, u32);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);

@@ -911,7 +911,7 @@ extern void fn_1_51914(const FontDrawPacket *src);
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_51990(void *obj);
-extern u32 fn_1_13EF64(u32, u32, u32, char *, u32, fn_3_1C278_Fn3_1C278_Rgba *, void *, f32);
+extern void fn_1_13EF64(u32, u32, u32, char *, u32, fn_3_1C278_Fn3_1C278_Rgba *, void *, f32);
 extern Fn3_1C8D0_Entry lbl_1_data_28060[];
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u16 fn_1_A5DB0(void);

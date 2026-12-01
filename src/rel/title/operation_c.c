@@ -27,13 +27,13 @@ extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
+extern void fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern char *strcpy(char *dst, const char *src);
 
 /* fzgx:begin fn_8_D5F4 */
 extern void fn_1_14BD74(void);
 extern void fn_1_15555C(void);
-extern u32 fn_1_48140(u32);
+extern void fn_1_48140(u32);
 
 void fn_8_D5F4(void) {
     fn_1_48140(149);
@@ -1095,9 +1095,9 @@ return;
 extern s16 lbl_1_bss_960;
 extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(s32);
-extern u32 fn_1_412A0(u32);
+extern void fn_1_412A0(u32);
 extern u32 fn_1_426C(u32);
-extern u32 fn_1_48140(u32);
+extern void fn_1_48140(u32);
 extern u32 fn_1_A8F78(void);
 extern u8 lbl_8_bss_554;
 extern u8 lbl_8_bss_555;

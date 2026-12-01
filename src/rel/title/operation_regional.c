@@ -10,7 +10,7 @@ extern s32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
 extern f32 lbl_8_rodata_160[10];
 extern f32 lbl_8_rodata_198;
-extern u32 fn_1_412A0(u32);
+extern void fn_1_412A0(u32);
 extern u32 fn_1_3EB78(u32, u32, u32, u32);
 extern u32 fn_1_3ED8C(u32, u32, u32, u32, u32, u32, u32);
 extern void fn_8_663C(void);

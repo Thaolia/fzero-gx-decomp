@@ -69,14 +69,14 @@ extern void fn_1_435C(uptr);
 extern void fn_1_A2D84(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern u32 fn_1_4060(void);
-extern u32 fn_1_49410(void);
+extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 extern void fn_1_495C8(u8);
 extern void fn_1_49514(NameEntryRGBA);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4955C(f32, f32);
 extern char *strcpy(char *, const char *);
-extern u32 fn_800793D4(void *dst, u32 value, u32 size);
+extern void fn_800793D4(void *dst, u32 value, u32 size);
 void fn_10_2325C();
 /* Character pages of the name entry screen: the page title, then the letters of each case
    (Shift JIS, two bytes per letter). The Japanese pages come first, then the English pages. */
@@ -437,7 +437,7 @@ v4 = 465;
 fn_1_46B4(v1, (void *)(uptr)v2, (const char *)v3, v4);
 v1 = fn_1_4060();
 } else {
-v1 = fn_1_49410();
+fn_1_49410();
 v1 = 42;
 fn_1_494DC(v1);
 v1 = 9;

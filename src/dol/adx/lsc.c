@@ -72,23 +72,20 @@ extern void fn_80056710(void *);
 extern void fn_800566F0(void *);
 extern void fn_8004AC58(void *);
 
-extern u32 fn_800565FC(const char *, ...);
+extern void fn_800565FC(const char *, ...);
 extern u32 lbl_80092188[];
 extern u32 lbl_800921D0[];
 
 
-u32 fn_80056730(uptr arg0, u32 arg1) {
+void fn_80056730(uptr arg0, u32 arg1) {
     uptr v0;
-    u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
     v0 = (uptr)&lbl_80092188;
-    t0 = fn_800565FC((const char *)v0);
-    v0 = t0;
+    fn_800565FC((const char *)v0);
     } else {
     *(u8 *)((u8 *)v0 + 3) = arg1;
     }
-    return v0;
 }
 
 typedef u32 (*fn_8005676C_Fn0)(u32, u32);
@@ -116,8 +113,7 @@ u32 fn_800567AC(uptr arg0) {
     v0 = arg0;
     if (arg0 == 0) {
     v0 = (uptr)&lbl_80092188;
-    t0 = fn_800565FC((const char *)v0);
-    v0 = t0;
+    fn_800565FC((const char *)v0);
     v0 = -1;
     } else {
     v0 = *(u32 *)(v0 + LAYOUT_OFFSETOF(LSCObject, minimum_buffer_size));
@@ -127,24 +123,20 @@ u32 fn_800567AC(uptr arg0) {
 
 extern u32 lbl_800921AC[];
 
-u32 fn_800567EC(uptr arg0, u32 arg1) {
+void fn_800567EC(uptr arg0, u32 arg1) {
     uptr v0;
-    u32 t0, t1;
     v0 = arg0;
     if (arg0 == 0) {
     v0 = (uptr)&lbl_80092188;
-    t0 = fn_800565FC((const char *)v0);
-    v0 = t0;
+    fn_800565FC((const char *)v0);
     } else {
     if ((s32)arg1 < 0 || (s32)arg1 > (s32)*(u32 *)(v0 + LAYOUT_OFFSETOF(LSCObject, buffer_size))) {
     v0 = (uptr)&lbl_800921AC;
-    t1 = fn_800565FC((const char *)v0, arg1);
-    v0 = t1;
+    fn_800565FC((const char *)v0, arg1);
     } else {
     *(u32 *)((u8 *)v0 + LAYOUT_OFFSETOF(LSCObject, minimum_buffer_size)) = arg1;
     }
     }
-    return v0;
 }
 
 u32 fn_80056850(uptr arg0, u32 arg1) {
@@ -248,13 +240,11 @@ s32 fn_80056BE0(LSCObject *lsc) {
 
 s32 fn_80056C20(uptr arg0) {
     uptr v0;
-    u32 t0;
 
     v0 = arg0;
     if (arg0 == 0) {
         v0 = (uptr)&lbl_80092188;
-        t0 = fn_800565FC((const char *)v0);
-        v0 = t0;
+        fn_800565FC((const char *)v0);
         v0 = -1;
     } else {
         v0 = *(s8 *)(v0 + 1);
@@ -417,8 +407,8 @@ s32 fn_80056E9C(LSCObject_u1 *lsc, const char *filename, void *directory, s32 of
     return stream_id;
 }
 
-void fn_800570DC(uptr arg0, uptr arg1) {
-    fn_80056E9C((void *)arg0, (void *)arg1, 0, 0, (0x100000 - 1));
+s32 fn_800570DC(LSCObject_u1 *lsc, const char *filename) {
+    return fn_80056E9C(lsc, filename, 0, 0, 0x100000 - 1);
 }
 
 void fn_8005710C(LSCObject *object, struct ADXStream *stream) {
@@ -427,30 +417,26 @@ void fn_8005710C(LSCObject *object, struct ADXStream *stream) {
 
 extern void *memset(void *dest, int value, size_t n);
 
-u32 fn_80057114(uptr arg0) {
+void fn_80057114(uptr arg0) {
     uptr v0;
-    u32 t0, t1, t2, t3;
     v0 = arg0;
     if (arg0 != 0) {
     if (arg0 == 0) {
     v0 = (uptr)&lbl_80092188;
-    t0 = fn_800565FC((const char *)v0);
-    v0 = t0;
+    fn_800565FC((const char *)v0);
     } else {
     if (((LSCObject *)arg0)->state != 0) {
     ((LSCObject *)arg0)->state = 0;
     v0 = (uptr)((LSCObject *)arg0)->stream;
     if (v0 != 0 && (s32)(u8)((LSCObject *)arg0)->reading == 1) {
     fn_8004AC58((void *)v0);
-    v0 = t1;
     ((LSCObject *)arg0)->reading = 0;
     }
     v0 = 0;
     ((LSCObject *)arg0)->file_sectors = v0;
     if (arg0 == 0) {
     v0 = (uptr)&lbl_80092188;
-    t2 = fn_800565FC((const char *)v0);
-    v0 = t2;
+    fn_800565FC((const char *)v0);
     } else {
     if (((LSCObject *)arg0)->state == 0) {
     ((LSCObject *)arg0)->write_position = v0;
@@ -463,10 +449,8 @@ u32 fn_80057114(uptr arg0) {
     }
     v0 = arg0;
     ((LSCObject *)arg0)->used = 0;
-    t3 = (uptr)memset((void *)v0, 0, sizeof(LSCObject));
-    v0 = t3;
+    memset((void *)v0, 0, sizeof(LSCObject));
     }
-    return v0;
 }
 
 typedef struct Fn800571EC_Stream Fn800571EC_Stream;

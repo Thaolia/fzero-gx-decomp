@@ -718,7 +718,7 @@ void camera_set_result(s16 value) {
 
 /* fzgx:begin camera_forward_status */
 // Forward the camera state's status to the next update stage.
-void camera_forward_status(void) {
+u32 camera_forward_status(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
     u32 value;
 
@@ -730,7 +730,7 @@ void camera_forward_status(void) {
         value = state->unk_4A;
     }
 
-    fn_1_6D2C(value);
+    return fn_1_6D2C(value);
 }
 /* fzgx:end camera_forward_status */
 

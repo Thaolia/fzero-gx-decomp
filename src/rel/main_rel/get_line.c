@@ -297,7 +297,7 @@ extern u16 lbl_1_bss_86ECC;
 extern u32 fn_1_1071E8(u8 *, u32, void *, void *, void *);
 extern u8 *fn_1_14F04(void);
 
-void fn_1_10780C(void *arg0, void *arg1, u32 *arg2, void *arg3) {
+u32 fn_1_10780C(void *arg0, void *arg1, u32 *arg2, void *arg3) {
     u8 *t0;
     struct { u32 a[3]; } loc_14;
     u32 loc_8[3];
@@ -311,7 +311,7 @@ void fn_1_10780C(void *arg0, void *arg1, u32 *arg2, void *arg3) {
     fn_1_1071E8(t0, v1 < 512 ? v1 : 0, loc_8, 0, 0);
     psvec_sub(loc_8, &loc_14, arg2);
     lbl_8006D668(arg2);
-    fn_1_1071E8(t0, lbl_1_bss_86ECC, arg0, arg1, arg3);
+    return fn_1_1071E8(t0, lbl_1_bss_86ECC, arg0, arg1, arg3);
 }
 #undef normal_out
 #undef TRANSLATE_COL

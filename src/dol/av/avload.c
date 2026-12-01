@@ -27,6 +27,7 @@ typedef struct TexFile {
 } TexFile;
 
 typedef void (*AvloadFreeFn)(void *);
+typedef void *(*AvloadAllocFn)(u32);
 typedef void *(*fn_80071100_Fn0)(u32);
 typedef u32 (*fn_800715A0_Fn0)(u32, u32);
 
@@ -424,8 +425,8 @@ void fn_8007174C(char *fmt, char *arg) {
     OSPanic((const char *)&lbl_8015ABFC, 498, buf);
 }
 
-void fn_80071794(u32 lab_unused0) {
-    ((void (*)(void))lbl_801A6D0C)();
+void *fn_80071794(u32 size) {
+    return ((AvloadAllocFn)lbl_801A6D0C)(size);
 }
 
 u32 fn_800717BC(u32 arg0, u32 arg1) {

@@ -3710,7 +3710,7 @@ extern f32 fn_1_9E194(f32, u32, void *);
 #else
 extern f32 fn_1_9E194(s32 count, void *keys, f32 t);
 #endif
-extern u32 fn_1_A1588(void *, u32);
+extern void fn_1_A1588(void *, u8);
 extern void fn_1_A2D84(u32);
 extern void fn_1_A2DC4(u32 arg0);
 extern void fn_1_A33F0(s32, f32);
@@ -3874,8 +3874,8 @@ typedef struct {
 extern ColiWork *lbl_801A66CC;
 extern f32 *lbl_801A6D00;
 extern void mathutil_mtxA_from_quat(void *);
-extern u32 mathutil_mtxA_rotate_x(u32);
-extern u32 mathutil_mtxA_rotate_y(u32);
+extern void mathutil_mtxA_rotate_x(s16);
+extern void mathutil_mtxA_rotate_y(s16);
 extern void mathutil_mtxA_rotate_z(s16);
 /* rotation by (sin, cos): entry 0xC bytes into mathutil_mtxA_rotate_z */
 extern void mathutil_mtxA_rotate_z_s_c(f32, f32);
@@ -3905,8 +3905,8 @@ int fn_1_17C6C(int current, int next, int limit);
 void fn_1_17D5C(Node *node, u32 *acc);
 int fn_1_17FCC(int a, int b, int c);
 int fn_1_180F4(int first, int second, int count, int ascending);
-void fn_1_181CC(int a, int b, int c);
-void fn_1_181F0(int a, int b, int c);
+int fn_1_181CC(int a, int b, int c);
+int fn_1_181F0(int a, int b, int c);
 void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t);
 void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d);
 void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9);
@@ -5912,14 +5912,14 @@ int fn_1_180F4(int first, int second, int count, int ascending) {
 
 // Wrapper function that passes first three arguments through and sets fourth to 1
 
-void fn_1_181CC(int a, int b, int c) {
-    fn_1_180F4(a, b, c, 1);
+int fn_1_181CC(int a, int b, int c) {
+    return fn_1_180F4(a, b, c, 1);
 }
 /* fzgx:end fn_1_181CC */
 
 /* fzgx:begin fn_1_181F0 */
-void fn_1_181F0(int a, int b, int c) {
-    fn_1_180F4(a, b, c, 0);
+int fn_1_181F0(int a, int b, int c) {
+    return fn_1_180F4(a, b, c, 0);
 }
 /* fzgx:end fn_1_181F0 */
 

@@ -53,7 +53,7 @@ typedef struct {
     f32 m[3][4];
 } LiveCamMtx;
 
-extern u32 fn_1_A1588(Sig_ADXT_Stop_ADXTHandle *, u32);
+extern void fn_1_A1588(void *, u8);
 extern u32 fn_1_107B8(Sig_fn_1_101D0_Fn_1_101D0_State *);
 extern void fn_1_862D4(int, Vec3 *);
 /* returns a status in r3 (fn_1_648DC tests it; stcoli.c callers store it) */

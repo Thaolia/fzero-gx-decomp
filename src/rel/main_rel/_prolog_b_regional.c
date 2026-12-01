@@ -255,7 +255,7 @@ extern u32 fn_1_566DC(void);
 extern void fn_80009064(int heap);
 extern long fn_80009FA4(int heap);
 extern void fn_80077848(void);
-extern u32 fn_8007785C(u32 count, s32 useArena);
+extern void **fn_8007785C(u32 count, s32 useArena);
 extern long fn_800090A4(int heap);
 extern void * fn_80009830();
 extern u32 lbl_1_data_2C74;
@@ -647,10 +647,11 @@ void fn_1_426C(u32 arg0) {
 /* fzgx:end fn_1_426C */
 
 /* fzgx:begin fn_1_4404 */
-void fn_1_4404(void) {
+u32 fn_1_4404(void) {
     u32 t0;
     t0 = ((u32)fn_80008E84(lbl_1_bss_DC0.unk_0));
     lbl_1_data_2C70 = t0;
+    return t0;
 }
 /* fzgx:end fn_1_4404 */
 

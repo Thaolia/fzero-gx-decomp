@@ -9,8 +9,8 @@ struct fn_12_4980_Arg0 {
     void *unk_58;
 };
 
-void fn_12_4980(struct fn_12_4980_Arg0 *arg0) {
-    fn_12_59C(arg0->unk_58, *(s32 *)((u8 *)arg0 + 92));
+int fn_12_4980(struct fn_12_4980_Arg0 *arg0) {
+    return fn_12_59C(arg0->unk_58, *(s32 *)((u8 *)arg0 + 92));
 }
 
 /* --- rel/movie_module/fn_12_49AC.c --- */
@@ -21,8 +21,8 @@ struct fn_12_49AC_Arg0 {
     u32 unk_58;
 };
 
-void fn_12_49AC(struct fn_12_49AC_Arg0 *arg0) {
-    fn_12_5EC(arg0->unk_58, *(u32 *)((u8 *)arg0 + 92));
+int fn_12_49AC(struct fn_12_49AC_Arg0 *arg0) {
+    return fn_12_5EC(arg0->unk_58, *(u32 *)((u8 *)arg0 + 92));
 }
 
 /* --- rel/movie_module/fn_12_49D8.c --- */

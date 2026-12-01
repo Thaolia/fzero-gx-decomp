@@ -377,11 +377,11 @@ u32 fn_12_2B138(uptr arg0) {
 /* fzgx:begin fn_12_2B188 */
 /* --- rel/movie_module/fn_12_2B188.c --- */
 
-void fn_12_2B188(void *arg0, void *arg1) {
+s32 fn_12_2B188(void *arg0, void *arg1) {
     if (fn_12_24990()) {
-        fn_12_24A88(0, 0xff000139);
+        return fn_12_24A88(0, 0xff000139);
     } else {
-        fn_12_226D0( (SfdHandle *)(void *)(arg0), (SfdBufferSupply *)(void *)(arg1));
+        return fn_12_226D0( (SfdHandle *)(void *)(arg0), (SfdBufferSupply *)(void *)(arg1));
     }
 }
 /* fzgx:end fn_12_2B188 */

@@ -3882,7 +3882,7 @@ extern s16 lbl_1_bss_966;
 extern sptr fn_1_3F8C(char *, void *, void *, u32);
 extern s32 fn_8006FDEC(void);
 extern struct fn_3_4380_lbl_1_bss_8B3A0 lbl_1_bss_8B3A0;
-extern u32 fn_1_152208(void *, u32, void *, u32, u32);
+extern void fn_1_152208(void *, u32, void *, u32, u32);
 extern u32 lbl_3_bss_2C584[98];
 extern void fn_1_4A00(s32, u8, void *);
 extern void fn_3_29508(void);

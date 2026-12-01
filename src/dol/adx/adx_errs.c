@@ -235,7 +235,7 @@ void fn_80047464(uptr arg0, uptr arg1) {
     SVM_CallErr((const char *)p_lbl_8017B030->unk_28);
 }
 
-void fn_800474E4(uptr arg0) {
+void fn_800474E4(const char *arg0) {
     struct AdxErrState *p_lbl_8017B030;
     p_lbl_8017B030 = (struct AdxErrState *)&lbl_8017B030;
     strncpy((char *)p_lbl_8017B030->unk_28, (const char *)arg0, 255);

@@ -88,7 +88,7 @@ extern void fn_80008E5C(int, void *);
 extern s32 DVDOpen(const char *, DVDFileInfo *);
 extern s32 DVDReadPrio(DVDFileInfo *, void *, s32, s32, s32);
 extern s32 DVDClose(DVDFileInfo *);
-extern u32 fn_800793D4(void *, u32, u32);
+extern void fn_800793D4(void *, u32, u32);
 extern void fn_800725DC(AvDispColor);
 extern void fn_80072614(AvDispColor);
 extern void fn_800377F8(s32, f32, f32, f32, f32, AvDispColor);

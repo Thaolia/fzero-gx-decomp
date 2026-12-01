@@ -25,9 +25,9 @@ extern u32 lbl_801A66BC;
 extern struct fn_1_904_lbl_1_bss_4 lbl_1_bss_4;
 extern struct fn_1_914_lbl_1_bss_0 lbl_1_bss_0;
 extern s16 lbl_1_bss_96A;
-extern u32 fn_1_37E98(void);
+extern void fn_1_37E98(void);
 extern u32 lbl_1_bss_96C;
-extern u32 camera_set_state_flag(u32);
+extern void camera_set_state_flag(u8);
 extern void fn_1_D31E0(void);
 extern struct fn_1_12B4_lbl_1_bss_962 lbl_1_bss_962;
 extern u32 lbl_1_data_2A20;
@@ -702,9 +702,9 @@ u32 fn_1_914(void) {
 /* fzgx:end fn_1_914 */
 
 /* fzgx:begin fn_1_924 */
-u32 fn_1_924(void) {
+void fn_1_924(void) {
     lbl_1_bss_96A = 36;
-    return fn_1_37E98();
+    fn_1_37E98();
 }
 /* fzgx:end fn_1_924 */
 

@@ -189,7 +189,13 @@ extern u32 fn_80045514(void *);
 extern u32 fn_8004551C(void *);
 extern s32 fn_80045588(void *);
 extern u32 fn_80045594(void *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the s16 the definition returns adds sign
+ * extensions to the callers */
 extern s32 fn_8004559C(void *);
+#else
+extern s16 fn_8004559C(void *);
+#endif
 extern s16 *fn_800455A4(void *);
 extern void fn_800455AC(AdxBasicDecoderExt *decoder, AdxGetWriteInfo function, void *object);
 extern s32 fn_800455B8(void *adxb, u8 *data, sptr len);
@@ -259,12 +265,12 @@ s32 fn_800414D0(AdxSjdHandle *arg0) {
     return v0;
 }
 
-void fn_80041530(AdxSjdHandle *arg0) {
-    fn_800454D4(arg0->decoder);
+s32 fn_80041530(AdxSjdHandle *arg0) {
+    return fn_800454D4(arg0->decoder);
 }
 
-void fn_80041554(AdxSjdHandle *arg0) {
-    fn_800454DC(arg0->decoder);
+s32 fn_80041554(AdxSjdHandle *arg0) {
+    return fn_800454DC(arg0->decoder);
 }
 
 u32 fn_80041578(AdxSjdHandle *arg0) {
@@ -277,36 +283,36 @@ u32 fn_80041578(AdxSjdHandle *arg0) {
     return v0;
 }
 
-void fn_800415AC(AdxSjdHandle *arg0) {
-    fn_800454FC(arg0->decoder);
+s32 fn_800415AC(AdxSjdHandle *arg0) {
+    return fn_800454FC(arg0->decoder);
 }
 
-void fn_800415D0(AdxSjdHandle *arg0) {
-    fn_80045504(arg0->decoder);
+s32 fn_800415D0(AdxSjdHandle *arg0) {
+    return fn_80045504(arg0->decoder);
 }
 
-void fn_800415F4(AdxSjdHandle *arg0) {
-    fn_8004550C(arg0->decoder);
+s32 fn_800415F4(AdxSjdHandle *arg0) {
+    return fn_8004550C(arg0->decoder);
 }
 
-void fn_80041618(AdxSjdHandle *arg0) {
-    fn_80045514(arg0->decoder);
+s32 fn_80041618(AdxSjdHandle *arg0) {
+    return fn_80045514(arg0->decoder);
 }
 
-void fn_8004163C(AdxSjdHandle *arg0) {
-    fn_8004551C(arg0->decoder);
+s32 fn_8004163C(AdxSjdHandle *arg0) {
+    return fn_8004551C(arg0->decoder);
 }
 
-void fn_80041660(AdxSjdHandle *arg0) {
-    fn_80045588(arg0->decoder);
+s32 fn_80041660(AdxSjdHandle *arg0) {
+    return fn_80045588(arg0->decoder);
 }
 
-void fn_80041684(AdxSjdHandle *arg0) {
-    fn_80045594(arg0->decoder);
+s32 fn_80041684(AdxSjdHandle *arg0) {
+    return fn_80045594(arg0->decoder);
 }
 
-void fn_800416A8(AdxSjdHandle *arg0) {
-    fn_8004559C(arg0->decoder);
+s32 fn_800416A8(AdxSjdHandle *arg0) {
+    return fn_8004559C(arg0->decoder);
 }
 
 void fn_800416CC(AdxSjdHandle *arg0, u32 arg1) {

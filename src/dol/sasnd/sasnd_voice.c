@@ -60,7 +60,7 @@ static const u8 lbl_80092AB8[128] = {
 };
 
 extern void fn_80060BDC(u32);
-extern u32 fn_80063F38(u32, u32);
+extern void fn_80063F38(u16 event, u8 channel);
 extern u32 fn_8006953C(u32);
 extern void fn_8006413C(u16);
 void fn_8005DB68(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4);

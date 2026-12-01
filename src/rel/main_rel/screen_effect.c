@@ -353,7 +353,7 @@ extern void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1);
 extern void fn_1_7880C(void);
 extern void fn_1_788B0();
 extern void GXInvalidateTexAll(void);
-extern u32 fn_8003526C(uptr, u32);
+extern void fn_8003526C(void *, u8);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: u32 parameters keep fn_1_727BC's retail
    instruction order (the u16 prototype reschedules the masked loads). */
@@ -1676,7 +1676,7 @@ void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1) {
     v3 = (uptr)((u8 *)&lbl_1_data_1D960 + (v2 << 3));
     fn_80074300((arg0->unk_F8 & 0xFFFF), (*(s16 *)((uptr)arg0 + 250) & 0xFFFF), (*(s16 *)((uptr)arg0 + 252) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 254) & 0xFFFF));
     fn_80074438((*(s16 *)((u8 *)arg0 + 256) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 258) & 0xFFFF), *(u32 *)(v3 + 4), (*(u32 *)((u8 *)arg0 + 244) & 0xFF));
-    fn_8003526C(arg0->unk_A0[v0], 0);
+    fn_8003526C((void *)arg0->unk_A0[v0], 0);
 }
 /* fzgx:end fn_1_76448 */
 

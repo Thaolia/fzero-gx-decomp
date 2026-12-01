@@ -122,8 +122,6 @@ typedef struct AdxSjeHandle {
 extern void *memset(void *, int, unsigned long);
 extern void *memcpy(void *, const void *, unsigned long);
 static inline void *adxsje_memcpy16(void *d, const void *s, u16 n) { return memcpy(d, s, n); }
-extern u32 fn_80046718(void);
-extern u32 fn_80046738(void);
 extern s32 fn_80046768(s32 a, s32 b, s32 c, s32 d);
 struct fn_80048340_data;
 struct fn_80048340_stream;
@@ -314,7 +312,10 @@ void ADXSJE_Start(AdxSjeHandle *encoder) {
 
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the natural body below compiles to the same
-   instructions but renumbers the TU's @N literal labels. */
+   instructions but renumbers the TU's @N literal labels. The device reads r3 after the ADX
+   lock/unlock calls, which really return nothing, so only it declares them u32. */
+extern u32 fn_80046718(void);
+extern u32 fn_80046738(void);
 u32 fn_80047C08(uptr arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
@@ -357,6 +358,8 @@ u32 fn_80047C08(uptr arg0, u32 arg1, u32 arg2) {
     return v0;
 }
 #else
+extern void fn_80046718(void);
+extern void fn_80046738(void);
 void fn_80047C08(AdxSjeHandle *encoder) {
     struct AdxSjePredictorFilter *filter;
 
