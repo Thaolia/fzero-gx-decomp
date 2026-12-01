@@ -1,5 +1,5 @@
 #include "types.h"
-#include "fzgx_interior.h"
+#include "sofdec/sfd_mpv_defaults.h"
 
 
 /* --- rel/movie_module/fn_12_2A6FC.c --- */
@@ -16,22 +16,22 @@ typedef struct MovieParams {
 } MovieParams;
 
 typedef struct MovieSize {
-    u32 width;
-    u32 height;
+    uptr width;
+    uptr height;
 } MovieSize;
 
 
-/* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-u32 lbl_12_bss_96A0;
+/* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base.
+ * Outside MWCC the range is the one object defined in sfd_mpv.c. */
 #ifdef __MWERKS__
-u32 lbl_12_bss_96A0__fzgx_offset_4[16];
+u32 lbl_12_bss_96A0;
+uptr lbl_12_bss_96A0__fzgx_offset_4[16];
 MovieSize lbl_12_bss_96A0__fzgx_offset_44;
 MovieParams lbl_12_bss_96A0__fzgx_offset_4C;
 #else
-FZGX_OWNER(lbl_12_bss_96A0);
-#define lbl_12_bss_96A0__fzgx_offset_4 (*(u32 (*)[16])(lbl_12_bss_96A0__fzgx_owner + 0x4))
-#define lbl_12_bss_96A0__fzgx_offset_44 (*(MovieSize *)(lbl_12_bss_96A0__fzgx_owner + 0x44))
-#define lbl_12_bss_96A0__fzgx_offset_4C (*(MovieParams *)(lbl_12_bss_96A0__fzgx_owner + 0x4C))
+#define lbl_12_bss_96A0__fzgx_offset_4 (lbl_12_bss_96A0.buffers)
+#define lbl_12_bss_96A0__fzgx_offset_44 (*(MovieSize *)lbl_12_bss_96A0.pair)
+#define lbl_12_bss_96A0__fzgx_offset_4C (*(MovieParams *)&lbl_12_bss_96A0.info)
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -44,11 +44,11 @@ static void fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-void fn_12_2A6FC(MovieParams *arg0, MovieSize *arg1, u32 *arg2) {
+void fn_12_2A6FC(MovieParams *arg0, MovieSize *arg1, uptr *arg2) {
     MovieParams *params = &lbl_12_bss_96A0__fzgx_offset_4C;
     MovieSize *size = &lbl_12_bss_96A0__fzgx_offset_44;
-    u32 *dst = lbl_12_bss_96A0__fzgx_offset_4;
-    u32 *src = arg2;
+    uptr *dst = lbl_12_bss_96A0__fzgx_offset_4;
+    uptr *src = arg2;
     s32 i;
 
     lbl_12_bss_96A0__fzgx_offset_4C = *arg0;

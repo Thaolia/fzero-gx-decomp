@@ -292,7 +292,7 @@ extern void fn_1_3EFF0(void (*)(void *), u8);
 extern s32 fn_1_3F038(void);
 extern s16 fn_1_3F0C8(void);
 extern StoryClock *fn_1_3F0D8(u8, u8 *, f32 *);
-extern void fn_1_3FDA8(u32, u32);
+extern void fn_1_3FDA8(uptr, uptr);
 extern u8 *fn_1_40B14(void);
 extern void fn_1_41104(s32);
 extern void fn_1_411A4(s32);

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_interior.h"
+#include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 #include "psvec.h"
@@ -138,9 +139,9 @@ extern void lbl_8006DB30(void);
 
 /* fzgx:begin fn_1_6400 */
 typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
+    void *unk_0;
+    void *unk_4;
+    void *unk_8;
 } fn_1_6400_F68State;
 
 // Report and clear the three pending camera state values.
@@ -148,12 +149,12 @@ void fn_1_6400(void) {
     fn_1_6400_F68State *state;
 
     state = (fn_1_6400_F68State *)&lbl_1_bss_F68;
-    fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)state->unk_8, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x396);
-    fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)state->unk_4, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x397);
-    fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)state->unk_0, (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x398);
-    state->unk_8 = 0;
-    state->unk_4 = 0;
-    state->unk_0 = 0;
+    fn_1_46B4(lbl_801A6410.unk_0, FZGX_RUN(state->unk_8, live_camera), (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x396);
+    fn_1_46B4(lbl_801A6410.unk_0, FZGX_RUN(state->unk_4, game_camera_entries), (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x397);
+    fn_1_46B4(lbl_801A6410.unk_0, FZGX_RUN(state->unk_0, lbl_1_bss_F68), (const char *)(void *)((*(u8 (*)[180])&lbl_1_data_3318)), 0x398);
+    FZGX_RUN(state->unk_8, live_camera) = 0;
+    FZGX_RUN(state->unk_4, game_camera_entries) = 0;
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68) = 0;
 }
 /* fzgx:end fn_1_6400 */
 
@@ -290,7 +291,7 @@ s32 fn_1_66B8(void *arg0, f32 arg1) {
 	u8 *sel;
 	s32 ret = 0;
 
-	if (g->unk_0 == 0) {
+	if (FZGX_RUN(g->unk_0, lbl_1_bss_F68) == 0) {
 		return 0;
 	}
 	if (arg0 == 0) {
@@ -300,18 +301,18 @@ s32 fn_1_66B8(void *arg0, f32 arg1) {
 	}
 	fn_1_550A8();
 	lbl_8006DAEC();
-	for (i = 0, off = 0; i < ((fn_1_66B8_Obj *)g->unk_0)->unk_49; i++) {
-		if ((i == 0 && ((s8)((fn_1_66B8_Obj *)g->unk_0)->unk_48 == 9
-					  || (s8)((fn_1_66B8_Obj *)g->unk_0)->unk_48 == 10))
-			|| (i == 3 && (s32)((fn_1_66B8_Obj *)g->unk_0)->unk_48 == 6)) {
-			sel = g->unk_8 + 0x12C;
-			a = g->unk_8 + 0x15C;
-		} else if (i == 1 && (s32)((fn_1_66B8_Obj *)g->unk_0)->unk_48 == 10) {
-			sel = g->unk_4 + 0xDC;
-			a = g->unk_4 + 0x15C;
+	for (i = 0, off = 0; i < ((fn_1_66B8_Obj *)FZGX_RUN(g->unk_0, lbl_1_bss_F68))->unk_49; i++) {
+		if ((i == 0 && ((s8)((fn_1_66B8_Obj *)FZGX_RUN(g->unk_0, lbl_1_bss_F68))->unk_48 == 9
+					  || (s8)((fn_1_66B8_Obj *)FZGX_RUN(g->unk_0, lbl_1_bss_F68))->unk_48 == 10))
+			|| (i == 3 && (s32)((fn_1_66B8_Obj *)FZGX_RUN(g->unk_0, lbl_1_bss_F68))->unk_48 == 6)) {
+			sel = FZGX_RUN(g->unk_8, live_camera) + 0x12C;
+			a = FZGX_RUN(g->unk_8, live_camera) + 0x15C;
+		} else if (i == 1 && (s32)((fn_1_66B8_Obj *)FZGX_RUN(g->unk_0, lbl_1_bss_F68))->unk_48 == 10) {
+			sel = FZGX_RUN(g->unk_4, game_camera_entries) + 0xDC;
+			a = FZGX_RUN(g->unk_4, game_camera_entries) + 0x15C;
 		} else {
-			sel = g->unk_4 + off + 0xDC;
-			a = g->unk_4 + off + 0x15C;
+			sel = FZGX_RUN(g->unk_4, game_camera_entries) + off + 0xDC;
+			a = FZGX_RUN(g->unk_4, game_camera_entries) + off + 0x15C;
 		}
 		fn_1_54E00(a);
 		lbl_8006DBAC(sel);
@@ -346,7 +347,7 @@ struct fn_1_681C_Other {
 };
 
 struct fn_1_681C_Globals {
-    u32 state;
+    u8 *state;
     struct fn_1_681C_Entry *entries;
     struct fn_1_681C_Other *other;
 };
@@ -356,7 +357,7 @@ struct fn_1_681C_Globals {
 #pragma peephole off
 void fn_1_681C(u32 index, u32 *output) {
     struct fn_1_681C_Globals *globals = &(*(struct fn_1_681C_Globals *)&lbl_1_bss_F68);
-    uptr state = globals->state;
+    uptr state = (uptr)FZGX_RUN(globals->state, lbl_1_bss_F68);
     s8 mode;
 
     if (state == 0) {
@@ -368,10 +369,10 @@ void fn_1_681C(u32 index, u32 *output) {
     switch (mode) {
     case 9:
     case 10:
-        *(struct fn_1_681C_Copy12 *)output = globals->other->unk_1C;
+        *(struct fn_1_681C_Copy12 *)output = FZGX_RUN(globals->other, live_camera)->unk_1C;
         return;
     default:
-        *(struct fn_1_681C_Copy12 *)output = globals->entries[index & 0xff].unk_10;
+        *(struct fn_1_681C_Copy12 *)output = FZGX_RUN(globals->entries, game_camera_entries)[index & 0xff].unk_10;
         return;
     }
 }
@@ -397,7 +398,7 @@ struct fn_1_6898_Other {
 };
 
 struct fn_1_6898_Globals {
-    u32 state;
+    u8 *state;
     struct fn_1_6898_Entry *entries;
     struct fn_1_6898_Other *other;
 };
@@ -407,7 +408,7 @@ struct fn_1_6898_Globals {
 #pragma peephole off
 void fn_1_6898(u32 index, u32 *output) {
     struct fn_1_6898_Globals *globals = &(*(struct fn_1_6898_Globals *)&lbl_1_bss_F68);
-    uptr state = globals->state;
+    uptr state = (uptr)FZGX_RUN(globals->state, lbl_1_bss_F68);
     s8 mode;
 
     if (state == 0) {
@@ -419,10 +420,10 @@ void fn_1_6898(u32 index, u32 *output) {
     switch (mode) {
     case 9:
     case 10:
-        *(struct fn_1_6898_Copy12 *)output = globals->other->unk_28;
+        *(struct fn_1_6898_Copy12 *)output = FZGX_RUN(globals->other, live_camera)->unk_28;
         return;
     default:
-        *(struct fn_1_6898_Copy12 *)output = globals->entries[index & 0xff].unk_1C;
+        *(struct fn_1_6898_Copy12 *)output = FZGX_RUN(globals->entries, game_camera_entries)[index & 0xff].unk_1C;
         return;
     }
 }
@@ -448,7 +449,7 @@ struct fn_1_6914_Other {
 };
 
 struct fn_1_6914_Globals {
-    u32 state;
+    u8 *state;
     struct fn_1_6914_Entry *entries;
     struct fn_1_6914_Other *other;
 };
@@ -458,7 +459,7 @@ struct fn_1_6914_Globals {
 #pragma peephole off
 void fn_1_6914(u32 index, u32 *output) {
     struct fn_1_6914_Globals *globals = &(*(struct fn_1_6914_Globals *)&lbl_1_bss_F68);
-    uptr state = globals->state;
+    uptr state = (uptr)FZGX_RUN(globals->state, lbl_1_bss_F68);
     s8 mode;
 
     if (state == 0) {
@@ -470,10 +471,10 @@ void fn_1_6914(u32 index, u32 *output) {
     switch (mode) {
     case 9:
     case 10:
-        *(struct fn_1_6914_Copy12 *)output = globals->other->unk_4C;
+        *(struct fn_1_6914_Copy12 *)output = FZGX_RUN(globals->other, live_camera)->unk_4C;
         return;
     default:
-        *(struct fn_1_6914_Copy12 *)output = globals->entries[index & 0xff].unk_28;
+        *(struct fn_1_6914_Copy12 *)output = FZGX_RUN(globals->entries, game_camera_entries)[index & 0xff].unk_28;
         return;
     }
 }
@@ -499,7 +500,7 @@ struct fn_1_6990_Other {
 };
 
 struct fn_1_6990_Globals {
-    u32 state;
+    u8 *state;
     struct fn_1_6990_Entry *entries;
     struct fn_1_6990_Other *other;
 };
@@ -509,7 +510,7 @@ struct fn_1_6990_Globals {
 #pragma peephole off
 void fn_1_6990(u32 index, u32 *output) {
     struct fn_1_6990_Globals *globals = &(*(struct fn_1_6990_Globals *)&lbl_1_bss_F68);
-    uptr state = globals->state;
+    uptr state = (uptr)FZGX_RUN(globals->state, lbl_1_bss_F68);
     s8 mode;
 
     if (state == 0) {
@@ -521,10 +522,10 @@ void fn_1_6990(u32 index, u32 *output) {
     switch (mode) {
     case 9:
     case 10:
-        *(struct fn_1_6990_Copy12 *)output = globals->other->unk_70;
+        *(struct fn_1_6990_Copy12 *)output = FZGX_RUN(globals->other, live_camera)->unk_70;
         return;
     default:
-        *(struct fn_1_6990_Copy12 *)output = globals->entries[index & 0xff].unk_64;
+        *(struct fn_1_6990_Copy12 *)output = FZGX_RUN(globals->entries, game_camera_entries)[index & 0xff].unk_64;
         return;
     }
 }
@@ -533,9 +534,15 @@ void fn_1_6990(u32 index, u32 *output) {
 
 /* fzgx:begin fn_1_6A0C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_F68_Target *fn_1_681C__fzgx_obj_lbl_1_bss_F68;
 GameCameraEntry *fn_1_681C__fzgx_obj_game_camera_entries;
 LiveCamera *fn_1_681C__fzgx_obj_live_camera;
+#else
+#define fn_1_681C__fzgx_obj_lbl_1_bss_F68 lbl_1_bss_F68
+#define fn_1_681C__fzgx_obj_game_camera_entries game_camera_entries
+#define fn_1_681C__fzgx_obj_live_camera live_camera
+#endif
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -621,9 +628,15 @@ s16 camera_get_output(void) {
 
 /* fzgx:begin fn_1_6B48 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_F68_Target *fn_1_6B48__fzgx_obj_lbl_1_bss_F68;
 GameCameraEntry *fn_1_6B48__fzgx_obj_game_camera_entries;
 LiveCamera *fn_1_6B48__fzgx_obj_live_camera;
+#else
+#define fn_1_6B48__fzgx_obj_lbl_1_bss_F68 lbl_1_bss_F68
+#define fn_1_6B48__fzgx_obj_game_camera_entries game_camera_entries
+#define fn_1_6B48__fzgx_obj_live_camera live_camera
+#endif
 u8 lbl_1_bss_F74;
 u8 lbl_1_bss_F75;
 u8 lbl_1_bss_F76;
@@ -736,9 +749,15 @@ u32 camera_forward_status(void) {
 
 /* fzgx:begin fn_1_6D2C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_F68_Target *fn_1_6D2C__fzgx_obj_lbl_1_bss_F68;
 GameCameraEntry *fn_1_6D2C__fzgx_obj_game_camera_entries;
 LiveCamera *fn_1_6D2C__fzgx_obj_live_camera;
+#else
+#define fn_1_6D2C__fzgx_obj_lbl_1_bss_F68 lbl_1_bss_F68
+#define fn_1_6D2C__fzgx_obj_game_camera_entries game_camera_entries
+#define fn_1_6D2C__fzgx_obj_live_camera live_camera
+#endif
 #ifdef __MWERKS__
 u8 fn_1_6D2C__lbl_1_bss_F74;
 u8 fn_1_6D2C__lbl_1_bss_F75;
@@ -823,21 +842,21 @@ void fn_1_6DD0(u8 index) {
     s8 mode;
 
     lbl_8006DD14((u8 *)lbl_801A6D00 + 0x30, lbl_801A66CC);
-    if (bss->state == 0) {
+    if (FZGX_RUN(bss->state, lbl_1_bss_F68) == 0) {
         OSPanic(lbl_1_data_3318, 0x564, (u8 *)&lbl_1_data_35B0);
     }
-    if ((bss->state->unk_0 & ((u32)1 << 31)) != 0) {
+    if ((FZGX_RUN(bss->state, lbl_1_bss_F68)->unk_0 & ((u32)1 << 31)) != 0) {
         *(u32 *)camera_get_state_object() |= ((u32)1 << 31);
     }
-    mode = bss->state->unk_48;
+    mode = FZGX_RUN(bss->state, lbl_1_bss_F68)->unk_48;
     switch (mode) {
     case 9:
     case 10:
-        bss->other->unk_C |= ((u32)1 << 31);
+        FZGX_RUN(bss->other, live_camera)->unk_C |= ((u32)1 << 31);
         break;
     default: {
         /* volatile: retail preserves this byte read/modify/write for a zero mask. */
-        F6DD0SetFlag((F6DD0Entry *)(bss->entries + index * 0x1FC), 0);
+        F6DD0SetFlag((F6DD0Entry *)(FZGX_RUN(bss->entries, game_camera_entries) + index * 0x1FC), 0);
         break;
     }
     }
@@ -940,9 +959,15 @@ typedef struct {
 } fn_1_707C_Flag;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_F68_Target *fn_1_6DD0__fzgx_obj_lbl_1_bss_F68;
 GameCameraEntry *fn_1_6DD0__fzgx_obj_game_camera_entries;
 LiveCamera *fn_1_6DD0__fzgx_obj_live_camera;
+#else
+#define fn_1_6DD0__fzgx_obj_lbl_1_bss_F68 lbl_1_bss_F68
+#define fn_1_6DD0__fzgx_obj_game_camera_entries game_camera_entries
+#define fn_1_6DD0__fzgx_obj_live_camera live_camera
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_707C_fzgx_bss_layout(void) {
@@ -1059,8 +1084,8 @@ void fn_1_727C(void) {
 
     globals = (Fn1_727C_Globals *)&lbl_1_bss_F68;
     index = fn_1_86624();
-    camera_index = globals->state->unk_4A;
-    if (!(globals->state != 0 && index != 0 && (lbl_1_bss_6EAB4.unk_0 & 0x20) == 0
+    camera_index = FZGX_RUN(globals->state, lbl_1_bss_F68)->unk_4A;
+    if (!(FZGX_RUN(globals->state, lbl_1_bss_F68) != 0 && index != 0 && (lbl_1_bss_6EAB4.unk_0 & 0x20) == 0
         && fn_1_3F864() != 0 && fn_1_4C10() == 0 && lbl_1_bss_6F244[0] != 0
         && lbl_1_bss_6EAB4__fzgx_offset_12[0] != 0)) {
         return;
@@ -1073,16 +1098,16 @@ void fn_1_727C(void) {
         }
         return;
     ok:
-        status = globals->state->unk_48;
+        status = FZGX_RUN(globals->state, lbl_1_bss_F68)->unk_48;
         switch (status) {
         case 0: case 1: case 2: case 3: case 4:
         case 5: case 6: case 7: case 8: case 10:
             lab_t1 = index;
-            fn_1_739C( (Vec *)(void *)(globals->table_1 + camera_index * 0x1fc + 0x10), lab_t1, 4);
+            fn_1_739C( (Vec *)(void *)(FZGX_RUN(globals->table_1, game_camera_entries) + camera_index * 0x1fc + 0x10), lab_t1, 4);
             break;
         case 9:
             lab_t1 = index;
-            fn_1_739C( (Vec *)(void *)(globals->table_2 + 0x1c), lab_t1, 4);
+            fn_1_739C( (Vec *)(void *)(FZGX_RUN(globals->table_2, live_camera) + 0x1c), lab_t1, 4);
             break;
         }
     }
@@ -1091,9 +1116,15 @@ void fn_1_727C(void) {
 
 /* fzgx:begin fn_1_739C */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_F68_Target *fn_1_739C__fzgx_obj_lbl_1_bss_F68;
 GameCameraEntry *fn_1_739C__fzgx_obj_game_camera_entries;
 LiveCamera *fn_1_739C__fzgx_obj_live_camera;
+#else
+#define fn_1_739C__fzgx_obj_lbl_1_bss_F68 lbl_1_bss_F68
+#define fn_1_739C__fzgx_obj_game_camera_entries game_camera_entries
+#define fn_1_739C__fzgx_obj_live_camera live_camera
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_739C_fzgx_bss_layout(void) {

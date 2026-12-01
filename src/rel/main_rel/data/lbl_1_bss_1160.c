@@ -2,6 +2,8 @@
 #include "types.h"
 #include "rel/main_rel/game.h"
 
+/* Outside MWCC lbl_1_bss_1160 and lbl_1_bss_17AC are members of live_camera_state (data/lbl_1_bss_1148.c). */
+#ifdef __MWERKS__
 extern f32 lbl_1_bss_1160[403];
 extern u8 lbl_1_bss_17AC;
 
@@ -12,3 +14,4 @@ __declspec(section ".data") u8 lbl_1_bss_17AC __attribute__((aligned(4)));
 
 
 __declspec(section ".data") f32 lbl_1_bss_1160[403] __attribute__((aligned(4)));
+#endif

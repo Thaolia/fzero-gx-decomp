@@ -2,6 +2,13 @@
 #include "types.h"
 #include "dol/globals.h"
 #include "dolphin/ax.h"
+#include "dolphin/ax_out.h"
+
+CHECK_OFFSET(AXOutTask, dram_image, 0x50);
+CHECK_OFFSET(AXOutTask, unk_2050, 0x2050);
+CHECK_OFFSET(AXOutTask, profile, 0x4050);
+CHECK_OFFSET(AXOutTask, profile.axNumVoices, 0x4080);
+CHECK_SIZE(AXOutTask, 0x40A0);
 
 /* mix.c's per-voice mixer channels. */
 struct MIXChannel {
@@ -38,13 +45,21 @@ struct MIXChannel {
 
 extern u8 lbl_8015D0B0[16];
 extern u8 lbl_8015D0C0[64];
+#ifdef __MWERKS__
 extern void *lbl_8015D100[32];
 extern void *lbl_8015D180[32];
+#else
+extern void *lbl_8015D100[64];
+#endif
 extern u8 lbl_8015D200[5760];
 extern u32 lbl_8015E880[1440];
 extern u8 lbl_8015FF00[1536];
 extern u32 lbl_80160500[480];
+#ifdef __MWERKS__
 extern u8 lbl_80160C80[16544];
+#else
+extern AXOutTask lbl_80160C80;
+#endif
 extern u8 lbl_80164D20[64];
 extern u16 lbl_80164D60[35328];
 extern struct MIXChannel lbl_80176160[64];
@@ -72,7 +87,11 @@ __declspec(section ".data") u8 lbl_80164D20[64] __attribute__((aligned(8)));
 
 
 
+#ifdef __MWERKS__
 __declspec(section ".data") u8 lbl_80160C80[16544] __attribute__((aligned(8)));
+#else
+AXOutTask lbl_80160C80 __attribute__((aligned(8)));
+#endif
 
 
 
@@ -91,12 +110,17 @@ __declspec(section ".data") u32 lbl_8015E880[1440] __attribute__((aligned(8)));
 __declspec(section ".data") u8 lbl_8015D200[5760] __attribute__((aligned(8)));
 
 
+#ifdef __MWERKS__
 /* Storage extent is known; element/field types are not recovered. */
 __declspec(section ".data") void *lbl_8015D180[32] __attribute__((aligned(8)));
 
 
 
 __declspec(section ".data") void *lbl_8015D100[32] __attribute__((aligned(8)));
+#else
+/* AXAlloc's head stack (lbl_8015D100) and tail stack (lbl_8015D180), one object (AXAlloc.c). */
+void *lbl_8015D100[64] __attribute__((aligned(8)));
+#endif
 
 
 

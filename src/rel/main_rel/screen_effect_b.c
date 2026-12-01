@@ -2542,6 +2542,22 @@ static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7D0[0x7E0 - 0x7D0]
 static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E0[0x7E8 - 0x7E0] = {0x73, 0x74, 0x61, 0x67, 0x65, 0x2F, 0x00, 0x00}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8[0x7F0 - 0x7E8] = {0x25, 0x73, 0x73, 0x74, 0x25, 0x30, 0x32, 0x64}; /* fzgx-allow: A1 measured pool bytes and bindings */
 
+/* LoadState views lbl_1_bss_6D600 (0x20 bytes) and runs on over lbl_1_bss_6D770 (textures),
+ * lbl_1_bss_6D774 (maps) and lbl_1_bss_6D778, which retail defines separately: outside MWCC the
+ * members past the header name those objects. */
+#ifdef __MWERKS__
+#define fn_1_7ACDC_textures(state) ((state)->textures)
+#define fn_1_7ACDC_maps(state) ((state)->maps)
+#define fn_1_7ACDC_map(state) ((state)->map)
+#define fn_1_7ACDC_texture_size(state) ((state)->texture_size)
+#define fn_1_7ACDC_map_size(state) ((state)->map_size)
+#else
+#define fn_1_7ACDC_textures(state) (*(void **)&lbl_1_bss_6D770)
+#define fn_1_7ACDC_maps(state) (*(MapList **)&lbl_1_bss_6D774)
+#define fn_1_7ACDC_map(state) (*(u32 *)&lbl_1_bss_6D778)
+#define fn_1_7ACDC_texture_size(state) (*(s32 *)((u8 *)&lbl_1_bss_6D778 + 0x20))
+#define fn_1_7ACDC_map_size(state) (*(u32 *)((u8 *)&lbl_1_bss_6D778 + 0x24))
+#endif
 static inline void fn_1_7ACDC_find_map(LoadState *state, MapList *maps) {
     s32 off;
     s32 i;
@@ -2549,7 +2565,7 @@ static inline void fn_1_7ACDC_find_map(LoadState *state, MapList *maps) {
         const u8 *name = ((struct MapEntry *)((u8 *)maps->entries + off))->name;
         if (name[0] == 'C' && name[3] == '_' && name[4] == 'M' &&
             name[5] == 'A' && name[6] == 'P' && name[7] == 0) {
-            state->map = maps->entries[i].data;
+            fn_1_7ACDC_map(state) = maps->entries[i].data;
             return;
         }
     }
@@ -2576,17 +2592,17 @@ void fn_1_7ACDC(u32 course)
     if (previous_course != course_local) {
         fn_1_9A864();
         if (!fn_1_7B074()) {
-            if (state->textures || state->maps) {
+            if (fn_1_7ACDC_textures(state) || fn_1_7ACDC_maps(state)) {
                 fn_8006FDEC();
             }
-            if (state->textures) {
-                lab_t0_ = state->textures;
+            if (fn_1_7ACDC_textures(state)) {
+                lab_t0_ = fn_1_7ACDC_textures(state);
                 fn_80071718(lab_t0_);
-                state->textures = 0;
+                fn_1_7ACDC_textures(state) = 0;
             }
-            if (state->maps) {
-                fn_800711A8(state->maps);
-                state->maps = 0;
+            if (fn_1_7ACDC_maps(state)) {
+                fn_800711A8(fn_1_7ACDC_maps(state));
+                fn_1_7ACDC_maps(state) = 0;
             }
         }
         fn_1_14CB4();
@@ -2595,11 +2611,11 @@ void fn_1_7ACDC(u32 course)
         if (!fn_1_7B074()) {
             sprintf((lab_t0 = texture_file), fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7D0, fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E0, course_local);
             sprintf((file), fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8, fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E0, course_local);
-            state->textures = fn_1_D3A4C(texture_file);
-            state->texture_size = fn_80077D40(state->textures);
-            tmp_call11 = fn_1_D3768(file, state->textures);
-            state->maps = tmp_call11;
-            state->map_size = fn_80077BD4(tmp_call11);
+            fn_1_7ACDC_textures(state) = fn_1_D3A4C(texture_file);
+            fn_1_7ACDC_texture_size(state) = fn_80077D40(fn_1_7ACDC_textures(state));
+            tmp_call11 = fn_1_D3768(file, fn_1_7ACDC_textures(state));
+            fn_1_7ACDC_maps(state) = tmp_call11;
+            fn_1_7ACDC_map_size(state) = fn_80077BD4(tmp_call11);
         }
         fn_1_13B98(course_local, 1);
         fn_1_F6A8();
@@ -2607,7 +2623,7 @@ void fn_1_7ACDC(u32 course)
     if (!state->header.unk_1) {
         fn_1_9AABC(course_local);
     }
-    args.a = (uptr)&state->maps;
+    args.a = (uptr)&fn_1_7ACDC_maps(state);
     args.b = (uptr)&lbl_1_bss_38460[2];
     if (!state->header.unk_1) {
         args.c = (uptr)&lbl_1_bss_384B4;
@@ -2650,8 +2666,8 @@ void fn_1_7ACDC(u32 course)
 }
     }
     fn_1_79948();
-    state->map = 0;
-    if (control->course >= 0 && (maps = state->maps) != 0) {
+    fn_1_7ACDC_map(state) = 0;
+    if (control->course >= 0 && (maps = fn_1_7ACDC_maps(state)) != 0) {
         fn_1_7ACDC_find_map(state, maps);
     }
     fn_1_9A1E8();
@@ -2774,11 +2790,36 @@ FZGX_OWNER(lbl_1_bss_6D600);
 #define fn_1_7B054__fzgx_obj_lbl_1_bss_6D600 (*(u8 (*)[32])(lbl_1_bss_6D600__fzgx_owner + 0x0))
 #endif
 u8 fn_1_7B054__fzgx_pool_gap_6D620[0x150];
+#ifdef __MWERKS__
 void *fn_1_7B054__fzgx_obj_lbl_1_bss_6D770;
+#else
+FZGX_OWNER(lbl_1_bss_6D770);
+#define fn_1_7B054__fzgx_obj_lbl_1_bss_6D770 (*(void * *)(lbl_1_bss_6D770__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 fn_1_7B2E8_List *fn_1_7B054__fzgx_obj_lbl_1_bss_6D774;
+#else
+FZGX_OWNER(lbl_1_bss_6D774);
+#define fn_1_7B054__fzgx_obj_lbl_1_bss_6D774 (*(fn_1_7B2E8_List * *)(lbl_1_bss_6D774__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_7B054__fzgx_obj_lbl_1_bss_6D778;
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B054__fzgx_obj_lbl_1_bss_6D778 (*(u32 *)(lbl_1_bss_6D778__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_7B054__lbl_1_bss_6D778__fzgx_offset_4[4];
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B054__lbl_1_bss_6D778__fzgx_offset_4 (*(f32 (*)[4])(lbl_1_bss_6D778__fzgx_owner + 0x4))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_7B054__lbl_1_bss_6D778__fzgx_offset_14[5];
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B054__lbl_1_bss_6D778__fzgx_offset_14 (*(f32 (*)[5])(lbl_1_bss_6D778__fzgx_owner + 0x14))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_7B2E8_fzgx_bss_layout(void) {
@@ -2984,12 +3025,42 @@ FZGX_OWNER(lbl_1_bss_6D600);
 #endif
 u8 fn_1_7B558__lbl_1_bss_6D620__fzgx_offset_0[312];
 u8 fn_1_7B558__lbl_1_bss_6D758__fzgx_offset_0[24];
+#ifdef __MWERKS__
 u32 fn_1_7B558__lbl_1_bss_6D770;
+#else
+FZGX_OWNER(lbl_1_bss_6D770);
+#define fn_1_7B558__lbl_1_bss_6D770 (*(uptr *)(lbl_1_bss_6D770__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 uptr fn_1_7B558__lbl_1_bss_6D774;
+#else
+FZGX_OWNER(lbl_1_bss_6D774);
+#define fn_1_7B558__lbl_1_bss_6D774 (*(uptr *)(lbl_1_bss_6D774__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_7B558__fzgx_obj_lbl_1_bss_6D778;
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B558__fzgx_obj_lbl_1_bss_6D778 (*(u32 *)(lbl_1_bss_6D778__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_4[4];
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_4 (*(f32 (*)[4])(lbl_1_bss_6D778__fzgx_owner + 0x4))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_14[0x14];
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_14 (*(u8 (*)[0x14])(lbl_1_bss_6D778__fzgx_owner + 0x14))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_28;
+#else
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_28 (*(u32 *)(lbl_1_bss_6D778__fzgx_owner + 0x28))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_7B558_fzgx_bss_layout(void) {

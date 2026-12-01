@@ -280,7 +280,12 @@ Obj_3_bss_A2438 fn_3_1857C__lbl_3_bss_A2438;
 FZGX_OWNER(lbl_3_bss_A2438);
 #define fn_3_1857C__lbl_3_bss_A2438 (*(Obj_3_bss_A2438 *)(lbl_3_bss_A2438__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 uptr fn_3_1857C__lbl_3_bss_A2454;
+#else
+FZGX_OWNER(lbl_3_bss_A2454);
+#define fn_3_1857C__lbl_3_bss_A2454 (*(uptr *)(lbl_3_bss_A2454__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_3_1857C__lbl_3_bss_A2458;
 #else
@@ -1079,7 +1084,12 @@ Obj_3_bss_A2438 fn_3_19C50__fzgx_obj_lbl_3_bss_A2438;
 FZGX_OWNER(lbl_3_bss_A2438);
 #define fn_3_19C50__fzgx_obj_lbl_3_bss_A2438 (*(Obj_3_bss_A2438 *)(lbl_3_bss_A2438__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 uptr fn_3_19C50__fzgx_obj_lbl_3_bss_A2454;
+#else
+FZGX_OWNER(lbl_3_bss_A2454);
+#define fn_3_19C50__fzgx_obj_lbl_3_bss_A2454 (*(uptr *)(lbl_3_bss_A2454__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_3_19C50__fzgx_obj_lbl_3_bss_A2458;
 #else
@@ -1109,7 +1119,7 @@ void fn_3_1A0F4(u8 *arg0) {
         fn_3_19C50__fzgx_obj_lbl_3_bss_A2438.unk_4 = 0x40000000;
         fn_3_19C50__fzgx_obj_lbl_3_bss_A2438.unk_E = 0;
         lbl_3_bss_A179C = 0;
-        if (memcmp(fn_3_19C50__fzgx_obj_lbl_3_bss_A2454, *(u32 *)(arg0 + 0x20), 0x2000) != 0) {
+        if (memcmp(fn_3_19C50__fzgx_obj_lbl_3_bss_A2454, *(uptr *)(arg0 + 0x20), 0x2000) != 0) {
             fn_3_1445C();
         }
     } else {

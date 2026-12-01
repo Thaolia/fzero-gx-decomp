@@ -471,7 +471,7 @@ typedef struct fn_1_8D210_car {
     u8 pad_56[2];
     s32 field_58;
     u8 field_5c[4];
-    u32 field_60;
+    uptr field_60;  /* the panel's texture buffer (fn_1_8D0A4): a pointer, wider than 0x4 on LP64 */
 } fn_1_8D210_car;
 
 /* fn_1_7F3AC */
@@ -1737,7 +1737,7 @@ typedef struct {
 /* fn_1_8CC04 */
 typedef struct Fn1_8D168State {
     u8 pad[0x60];
-    u32 field_60;
+    uptr field_60;  /* the panel's texture buffer (fn_1_8D0A4): a pointer, wider than 0x4 on LP64 */
 } Fn1_8D168State;
 
 /* fn_1_8D210 */
@@ -1773,7 +1773,7 @@ typedef struct Fn1_8D3F8Car {
     u8 pad_56[2];
     s32 field_58;
     u8 field_5c[4];
-    u32 field_60;
+    uptr field_60;  /* the panel's texture buffer (fn_1_8D0A4): a pointer, wider than 0x4 on LP64 */
 } Fn1_8D3F8Car;
 
 /* fn_1_8D210 */
@@ -8073,6 +8073,24 @@ void fn_1_84860(Car *car) {
 /* Unknown retail object: .data 2089C, a debug format string no retail function reads (after fn_1_84860's literal) */
 static char lbl_1_data_2089C[12] = "%2.2f m/f\n";
 
+/* The race state lies in the separate objects 6D838..6D97C after lbl_1_bss_6D820: under MWCC the
+ * code reads them through a view of 6D820, elsewhere by name. */
+#ifdef __MWERKS__
+#define CAR_850C4_CARS (state->cars)
+#define CAR_850C4_COUNT state->count
+#define CAR_850C4_F158 state->f158
+#define CAR_850C4_F15C state->f15C
+#define CAR_850C4_RACER_HOOK state->racerHook
+#define CAR_850C4_CAR_HOOK state->carHook
+#else
+#define CAR_850C4_CARS lbl_1_bss_6D838
+#define CAR_850C4_COUNT lbl_1_bss_6D84A
+#define CAR_850C4_F158 lbl_1_bss_6D978
+#define CAR_850C4_F15C lbl_1_bss_6D97C
+#define CAR_850C4_RACER_HOOK (*(void (**)(Race8B9B8 *))&lbl_1_bss_6D974)
+#define CAR_850C4_CAR_HOOK (*(void (**)(CarBody *))&lbl_1_bss_6D970)
+#endif
+
 void fn_1_850C4(Race8B9B8 *racer) {
 State850C4 *state;
 u32 i;
@@ -8100,56 +8118,56 @@ forced = 1;
 racer->flags |= 0x200000;
 }
 }
-for (i = 0; i < state->count; i++) {
-for (j = i + 1; j < state->count; j++) {
-if (fn_1_239C4(&state->cars[i], &state->cars[j]) != 0) {
-a = fn_1_868C0((state->cars)[i].index);
-b = fn_1_868C0((state->cars)[j].index);
+for (i = 0; i < CAR_850C4_COUNT; i++) {
+for (j = i + 1; j < CAR_850C4_COUNT; j++) {
+if (fn_1_239C4(&CAR_850C4_CARS[i], &CAR_850C4_CARS[j]) != 0) {
+a = fn_1_868C0(CAR_850C4_CARS[i].index);
+b = fn_1_868C0(CAR_850C4_CARS[j].index);
 if (a->unk_390 & 0x200000) {
-fn_1_25004((void *)&state->cars[i]);
+fn_1_25004((void *)&CAR_850C4_CARS[i]);
 }
 if (b->unk_390 & 0x200000) {
-fn_1_25004((void *)&state->cars[j]);
+fn_1_25004((void *)&CAR_850C4_CARS[j]);
 }
 fn_1_68B6C(i, j);
 }
 }
 }
-for (car = (state->cars), j = 0; j < state->count; j++, car++) {
+for (car = CAR_850C4_CARS, j = 0; j < CAR_850C4_COUNT; j++, car++) {
 if (car->unk_58C & 8) {
 lbl_8006DBAC((void *)car->unk_EC);
 mathutil_mtxA_set_translate(&car->pos);
 fn_1_266A8(car);
 }
 }
-for (car = state->cars, i = 0; i < state->count; i++, car++) {
+for (car = CAR_850C4_CARS, i = 0; i < CAR_850C4_COUNT; i++, car++) {
 fn_1_24A4C(car);
 }
-for (car = state->cars, i = 0; i < state->count; i++, car++) {
+for (car = CAR_850C4_CARS, i = 0; i < CAR_850C4_COUNT; i++, car++) {
 fn_1_8A1B4((void *)car, (sptr)((0)), (void *)racer);
 }
-if (!forced && state->f158 == 0) {
-for (car = state->cars, i = 0; i < state->count; i++, car++) {
+if (!forced && CAR_850C4_F158 == 0) {
+for (car = CAR_850C4_CARS, i = 0; i < CAR_850C4_COUNT; i++, car++) {
 CarProgress *info = car->unk_49C;
 if (!(car->unk_0 & 0x08010000) && racer != ((void *)0) ) {
 s32 ok = info->unk_118 >= racer->lap;
-ok &= state->f158 == 0 && !(racer->flags & 0x40);
+ok &= CAR_850C4_F158 == 0 && !(racer->flags & 0x40);
 if (ok) {
 fn_1_250F8(car);
 }
 }
 }
 } else {
-for (car = state->cars, i = 0; i < state->count; i++, car++) {
+for (car = CAR_850C4_CARS, i = 0; i < CAR_850C4_COUNT; i++, car++) {
 car->unk_184 = 100.0f;
 }
 }
 if (racer != ((void *)0) ) {
-state->racerHook(racer);
-state->racerHook = fn_1_8B9B8;
+CAR_850C4_RACER_HOOK(racer);
+CAR_850C4_RACER_HOOK = fn_1_8B9B8;
 racer->slotMask = 0;
-best = state->count;
-for (car = state->cars, i = 0; i < state->count; i++, car++) {
+best = CAR_850C4_COUNT;
+for (car = CAR_850C4_CARS, i = 0; i < CAR_850C4_COUNT; i++, car++) {
 slot = -1;
 if (!(car->unk_0 & 0x20000000)) {
 if (i < ((u32)fn_1_3F854())) {
@@ -8168,12 +8186,12 @@ racer->slots[slot] = car->pos;
 }
 }
 }
-if (state->carHook != ((void *)0) ) {
-for (car = state->cars, i = 0; i < state->count; i++, car++) {
-state->carHook(car);
+if (CAR_850C4_CAR_HOOK != ((void *)0) ) {
+for (car = CAR_850C4_CARS, i = 0; i < CAR_850C4_COUNT; i++, car++) {
+CAR_850C4_CAR_HOOK(car);
 }
 }
-state->f158 = state->f15C != 0;
+CAR_850C4_F158 = CAR_850C4_F15C != 0;
 if (racer != ((void *)0) && wasSet == 0) {
 racer->flags &= ~0x200000;
 }

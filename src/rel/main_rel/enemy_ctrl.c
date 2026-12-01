@@ -2069,14 +2069,16 @@ static union { u32 w[1]; u8 v[4]; } fzgx_pool_init_lbl_1_data_3D268 = {{  /* fzg
 }};
 
 /* retail keeps the line table pointer and its count as two objects (dtk merges them into lbl_1_bss_7AC48) */
-EnemyLine *fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48;
 #ifdef __MWERKS__
+EnemyLine *fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48;
 u16 fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C;
 #else
 #include "fzgx_interior.h"
 #include "rel/main_rel/game_mode.h"
 FZGX_OWNER(lbl_1_bss_7AC4C);
 #define fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC4C (*(u16 *)(lbl_1_bss_7AC4C__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_7AC48);
+#define fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48 (*(EnemyLine **)(lbl_1_bss_7AC48__fzgx_owner + 0x0))
 #endif
 CpuPairs *lbl_1_bss_7AC50;
 s8 *lbl_1_bss_7AC54;
@@ -2742,8 +2744,13 @@ typedef struct {
 /* the retail TU's .bss and .data objects this function uses, at their retail offsets, so MWCC
    addresses them off one section base */
 u8 fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC48[8];
+#ifdef __MWERKS__
 CpuPairs *fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50;
 void *fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC54[4];
+#else
+#define fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC50 lbl_1_bss_7AC50
+#define fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC54 (&lbl_1_bss_7AC54)
+#endif
 #ifdef __MWERKS__
 CpuLevel fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC64;
 #else

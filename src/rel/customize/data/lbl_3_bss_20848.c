@@ -3,11 +3,11 @@
 #include "rel/customize/toolkit.h"
 
 extern u32 lbl_3_bss_20848;
-extern u32 lbl_3_bss_2084C;
+extern uptr lbl_3_bss_2084C;
 
 
 
-__declspec(section ".data") u32 lbl_3_bss_2084C __attribute__((aligned(4)));
+__declspec(section ".data") uptr lbl_3_bss_2084C __attribute__((aligned(4)));
 
 
 

@@ -88,6 +88,16 @@
    "4": "uptr"
   }
  },
+ "lbl_1_bss_7AD78": {
+  "fields": {
+   "14": "void *",
+   "18": "void *",
+   "1C": "void *",
+   "34": "void *",
+   "38": "void *",
+   "3C": "void *"
+  }
+ },
  "lbl_1_bss_7AEB8": {
   "fields": {
    "270": "void *"
@@ -519,6 +529,35 @@
   "fields": {
    "4": "uptr",
    "8": "uptr"
+  }
+ },
+ "lbl_1_bss_6F648": {
+  "fields": {
+   "C": "char *",
+   "10": "char[0x1000]"
+  }
+ },
+ "lbl_1_data_35990": {
+  "type": "u32[3]"
+ },
+ "lbl_1_data_2ABAC": {
+  "fields": {
+   "8": "uptr"
+  }
+ },
+ "lbl_1_data_44F4": {
+  "fields": {
+   "4": "s32",
+   "8": "s32",
+   "C": "s16",
+   "E": "s16",
+   "10": "s16"
+  }
+ },
+ "lbl_1_data_4484": {
+  "fields": {
+   "4": "s32[26]",
+   "6C": "u32"
   }
  }
 }

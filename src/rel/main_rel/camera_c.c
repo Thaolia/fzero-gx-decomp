@@ -109,15 +109,60 @@ u32 fn_1_B724__fn_1_B724_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_B724__fn_1_B724_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_B724__fn_1_B724_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_B724__fn_1_B724_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_B724_fzgx_pool_gap_1015;  /* retail writes this byte (stb at 0x1015); symbols.txt names no object there */
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_B724_fzgx_pool_gap_1015 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_B724_fzgx_pool_gap_1016;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_B724_fzgx_pool_gap_1016 (*(u16 *)(lbl_1_bss_1014__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 CamKey fn_1_B724__fn_1_B724_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_B724__fn_1_B724_fzgx_obj_camera_state (*(CamKey *)(camera_state__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_B724__fn_1_B724_lbl_1_bss_103C;
+#else
+FZGX_OWNER(lbl_1_bss_103C);
+#define fn_1_B724__fn_1_B724_lbl_1_bss_103C (*(f32 *)(lbl_1_bss_103C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_B724__fn_1_B724_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_B724__fn_1_B724_lbl_1_bss_1040 (*(f32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_B724__fn_1_B724_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_B724__fn_1_B724_lbl_1_bss_1044 (*(f32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1;
+#else
+FZGX_OWNER(camera_flag_1);
+#define fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
+#endif
 u16 fn_1_B724_fzgx_pool_gap_104A;
 CamCtl fn_1_B724__fn_1_B724_lbl_1_bss_104C;
 
@@ -223,18 +268,48 @@ u32 fn_1_B870_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_B870_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_B870_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_B870_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 B870Camera fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0 (*(B870Camera *)(camera_state__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 f32 fn_1_B870_fzgx_obj_lbl_1_bss_103C;
 #else
 FZGX_OWNER(lbl_1_bss_103C);
 #define fn_1_B870_fzgx_obj_lbl_1_bss_103C (*(f32 *)(lbl_1_bss_103C__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 f32 fn_1_B870_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_B870_lbl_1_bss_1040 (*(f32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_B870_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_B870_lbl_1_bss_1044 (*(f32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_B870__fn_1_B870_camera_flag_0__fzgx_offset_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_B870__fn_1_B870_camera_flag_0__fzgx_offset_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0;
+#else
+FZGX_OWNER(camera_flag_1);
+#define fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
+#endif
 
 /* Primer: the .bss order and the literals of earlier camera.c functions, as in retail. */
 #ifdef __MWERKS__
@@ -417,7 +492,12 @@ FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_1010 (*(f32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
 u8 fn_1_BD54_fzgx_pool_gap_1014[4];
+#ifdef __MWERKS__
 BD54Camera fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_BD54__fn_1_BD54_fzgx_obj_camera_state (*(BD54Camera *)(camera_state__fzgx_owner + 0x0))
+#endif
 u8 fn_1_BD54_fzgx_pool_gap_103C[0x10];
 #ifdef __MWERKS__
 u8 fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_104C[0x10];
@@ -522,17 +602,72 @@ u32 fn_1_BFA0_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_BFA0_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_BFA0_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_BFA0_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_BFA0_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016 (*(u16 *)(lbl_1_bss_1014__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_BFA0_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_BFA0_fzgx_obj_camera_state (*(u8 (*)[0x24])(camera_state__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_1;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_1 (*(u8 *)(camera_state__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_2;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_2 (*(u16 *)(camera_state__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_4[8];
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_BFA0__fn_1_BFA0_camera_state__fzgx_offset_4 (*(u32 (*)[8])(camera_state__fzgx_owner + 0x4))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_BFA0_lbl_1_bss_103C[4];
+#else
+FZGX_OWNER(lbl_1_bss_103C);
+#define fn_1_BFA0_lbl_1_bss_103C (*(u8 (*)[4])(lbl_1_bss_103C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_BFA0_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_BFA0_lbl_1_bss_1040 (*(f32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_BFA0_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_BFA0_lbl_1_bss_1044 (*(f32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_BFA0_fzgx_obj_camera_flag_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_BFA0_fzgx_obj_camera_flag_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
@@ -643,15 +778,60 @@ u32 fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_C10C__fn_1_C10C_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_C10C__fn_1_C10C_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C10C__fn_1_C10C_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016 (*(u16 *)(lbl_1_bss_1014__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 CameraPreset fn_1_C10C__fn_1_C10C_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_C10C__fn_1_C10C_fzgx_obj_camera_state (*(CameraPreset *)(camera_state__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C10C__fn_1_C10C_lbl_1_bss_103C[4];
+#else
+FZGX_OWNER(lbl_1_bss_103C);
+#define fn_1_C10C__fn_1_C10C_lbl_1_bss_103C (*(u8 (*)[4])(lbl_1_bss_103C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_C10C__fn_1_C10C_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_C10C__fn_1_C10C_lbl_1_bss_1040 (*(f32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_C10C__fn_1_C10C_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_C10C__fn_1_C10C_lbl_1_bss_1044 (*(f32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_1;
+#else
+FZGX_OWNER(camera_flag_1);
+#define fn_1_C10C__fn_1_C10C_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
+#endif
 u16 fn_1_C10C_fzgx_pool_lbl_1_bss_1010_gap_104A;
 u32 fn_1_C10C__fn_1_C10C_lbl_1_bss_104C[16];
 u8 fn_1_C10C__fn_1_C10C_lbl_1_bss_108C[52];
@@ -844,15 +1024,60 @@ u32 fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016 (*(u16 *)(lbl_1_bss_1014__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 C3B8CamKey fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_state (*(C3B8CamKey *)(camera_state__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_103C;
+#else
+FZGX_OWNER(lbl_1_bss_103C);
+#define fn_1_C3B8__fn_1_C3B8_lbl_1_bss_103C (*(u32 *)(lbl_1_bss_103C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1040 (*(u32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_C3B8__fn_1_C3B8_lbl_1_bss_1044 (*(u32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_1;
+#else
+FZGX_OWNER(camera_flag_1);
+#define fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
+#endif
 u16 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_104A;
 C3B8CamCtl fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C;
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_108C[13];
@@ -955,15 +1180,60 @@ u32 fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_C770__fn_1_C770_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_C770__fn_1_C770_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C770__fn_1_C770_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016 (*(u16 *)(lbl_1_bss_1014__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 C770CamKey fn_1_C770__fn_1_C770_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_C770__fn_1_C770_fzgx_obj_camera_state (*(C770CamKey *)(camera_state__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C770__fn_1_C770_lbl_1_bss_103C[4];
+#else
+FZGX_OWNER(lbl_1_bss_103C);
+#define fn_1_C770__fn_1_C770_lbl_1_bss_103C (*(u8 (*)[4])(lbl_1_bss_103C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_C770__fn_1_C770_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_C770__fn_1_C770_lbl_1_bss_1040 (*(f32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_C770__fn_1_C770_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_C770__fn_1_C770_lbl_1_bss_1044 (*(f32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_1;
+#else
+FZGX_OWNER(camera_flag_1);
+#define fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
+#endif
 u16 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_104A;
 C770CamCtl fn_1_C770__fn_1_C770_lbl_1_bss_104C;
 u8 fn_1_C770__fn_1_C770_lbl_1_bss_108C[52];
@@ -1258,18 +1528,78 @@ u32 fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_1010;
 FZGX_OWNER(lbl_1_bss_1010);
 #define fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_1010 (*(u32 *)(lbl_1_bss_1010__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1014;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1014 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015 (*(u8 *)(lbl_1_bss_1014__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016;
+#else
+FZGX_OWNER(lbl_1_bss_1014);
+#define fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_1015_fill_1016 (*(u16 *)(lbl_1_bss_1014__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_state;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_state (*(u8 (*)[0x24])(camera_state__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_1;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_1 (*(u8 *)(camera_state__fzgx_owner + 0x1))
+#endif
+#ifdef __MWERKS__
 u16 fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_2;
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_2 (*(u16 *)(camera_state__fzgx_owner + 0x2))
+#endif
+#ifdef __MWERKS__
 u32 fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_4[8];
+#else
+FZGX_OWNER(camera_state);
+#define fn_1_CC5C__fn_1_CC5C_camera_state__fzgx_offset_4 (*(u32 (*)[8])(camera_state__fzgx_owner + 0x4))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_103C[4];
+#else
+FZGX_OWNER(lbl_1_bss_103C);
+#define fn_1_CC5C__fn_1_CC5C_lbl_1_bss_103C (*(u8 (*)[4])(lbl_1_bss_103C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1040;
+#else
+FZGX_OWNER(lbl_1_bss_1040);
+#define fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1040 (*(f32 *)(lbl_1_bss_1040__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 f32 fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1044;
+#else
+FZGX_OWNER(lbl_1_bss_1044);
+#define fn_1_CC5C__fn_1_CC5C_lbl_1_bss_1044 (*(f32 *)(lbl_1_bss_1044__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_0;
+#else
+FZGX_OWNER(camera_flag_0);
+#define fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_0 (*(u8 *)(camera_flag_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_1;
+#else
+FZGX_OWNER(camera_flag_1);
+#define fn_1_CC5C__fn_1_CC5C_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
+#endif
 u16 fn_1_CC5C_fzgx_pool_lbl_1_bss_1010_gap_104A;
 #ifdef __MWERKS__
 u32 fn_1_CC5C__fn_1_CC5C_fzgx_obj_lbl_1_bss_104C;

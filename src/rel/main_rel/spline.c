@@ -1045,11 +1045,19 @@ int fn_1_F70C8(void) {
 
 /* fzgx:begin fn_1_F70D0 */
 // Clear the spline state buffers and mark the state as initialized.
+/* WARNING: compiler-diff device, not original code: the MWCC body clears lbl_1_bss_7F02C and
+   lbl_1_bss_7F03C from lbl_1_bss_7F028, as retail does off one base register; elsewhere they are
+   separate objects, so the other compilers name them. */
+#ifdef __MWERKS__
+#define FN_1_F70D0_AT(state, off, obj) ((u8 *)(state) + (off))
+#else
+#define FN_1_F70D0_AT(state, off, obj) ((u8 *)&(obj))
+#endif
 void fn_1_F70D0(void) {
     u32 *state = (u32 *)&lbl_1_bss_7F028;
 
-    fn_80008BEC((u8 *)state + 4, 0, 0x10);
-    fn_80008BEC((u8 *)state + 0x14, 0, 0x10);
+    fn_80008BEC(FN_1_F70D0_AT(state, 4, lbl_1_bss_7F02C), 0, 0x10);
+    fn_80008BEC(FN_1_F70D0_AT(state, 0x14, lbl_1_bss_7F03C), 0, 0x10);
     *(u8 *)state |= 1;
 }
 /* fzgx:end fn_1_F70D0 */
@@ -1537,7 +1545,9 @@ typedef struct lbl_1_bss_7F0C0_t {
 
 typedef struct lbl_1_bss_84420_t {
     void *p;
+#ifdef __MWERKS__
     u8 pad_4[0x4];
+#endif
 } lbl_1_bss_84420_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -1548,11 +1558,13 @@ lbl_1_bss_7F0C0_t fn_1_F7870__fzgx_obj_lbl_1_bss_7F0C0;
 FZGX_OWNER(lbl_1_bss_7F0C0);
 #define fn_1_F7870__fzgx_obj_lbl_1_bss_7F0C0 (*(lbl_1_bss_7F0C0_t *)(lbl_1_bss_7F0C0__fzgx_owner + 0x0))
 #endif
-lbl_1_bss_84420_t fn_1_F7870__fzgx_obj_lbl_1_bss_84420;
 #ifdef __MWERKS__
+lbl_1_bss_84420_t fn_1_F7870__fzgx_obj_lbl_1_bss_84420;
 u32 fn_1_F7870__fzgx_obj_lbl_1_bss_84428[10];
 u8 fn_1_F7870__fzgx_obj_lbl_1_bss_84450;
 #else
+FZGX_OWNER(lbl_1_bss_84420);
+#define fn_1_F7870__fzgx_obj_lbl_1_bss_84420 (*(lbl_1_bss_84420_t *)(lbl_1_bss_84420__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_bss_84428);
 #define fn_1_F7870__fzgx_obj_lbl_1_bss_84428 (*(u32 (*)[10])(lbl_1_bss_84428__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_bss_84450);
@@ -2269,11 +2281,11 @@ struct Table {
     const char *values[4][6];
 };
 
-void fn_1_F8DC4(s16 index0, s16 index1, void *arg0) {
+char *fn_1_F8DC4(s16 index0, s16 index1, void *arg0) {
     struct Table table;
 
     table = lbl_1_rodata_6FF0;
-    strcpy(arg0, table.values[index0][index1]);
+    return strcpy(arg0, table.values[index0][index1]);
 }
 /* fzgx:end fn_1_F8DC4 */
 

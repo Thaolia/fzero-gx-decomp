@@ -1664,6 +1664,7 @@ void fn_1_E2DCC(void) {
 
 /* fzgx:begin fn_1_E3324 */
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u8 *fn_1_E3324__fzgx_obj_lbl_1_bss_7AE88;
 s16 fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_4;
 s16 fn_1_E3324__fzgx_pool_gap_7AE8E;
@@ -1683,6 +1684,27 @@ u8 *fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_28;
 s16 fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_2C;
 s16 fn_1_E3324__fzgx_pool_gap_7AEB6;
 u32 fn_1_E3324__fzgx_obj_lbl_1_bss_7AEB8;
+#else
+#define fn_1_E3324__fzgx_obj_lbl_1_bss_7AE88 (*(u8 **)&lbl_1_bss_7AE88.unk_0)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_4 (lbl_1_bss_7AE88.unk_4)
+#define fn_1_E3324__fzgx_pool_gap_7AE8E (*(s16 *)&lbl_1_bss_7AE88.pad_6)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_8 (*(u8 **)&lbl_1_bss_7AE88.unk_8)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_C (lbl_1_bss_7AE88.unk_C)
+#define fn_1_E3324__fzgx_pool_gap_7AE96 (*(s16 *)&lbl_1_bss_7AE88.pad_E)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_10 (*(u8 **)&lbl_1_bss_7AE88.unk_10)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_14 (lbl_1_bss_7AE88.unk_14)
+#define fn_1_E3324__fzgx_pool_gap_7AE9E (*(s16 *)&lbl_1_bss_7AE88.pad_16)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_18 (*(u8 **)&lbl_1_bss_7AE88.unk_18)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_1C (lbl_1_bss_7AE88.unk_1C)
+#define fn_1_E3324__fzgx_pool_gap_7AEA6 (*(s16 *)&lbl_1_bss_7AE88.pad_1E)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_20 (*(u8 **)&lbl_1_bss_7AE88.unk_20)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_24 (lbl_1_bss_7AE88.unk_24)
+#define fn_1_E3324__fzgx_pool_gap_7AEAE (*(s16 *)&lbl_1_bss_7AE88.pad_26)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_28 (*(u8 **)&lbl_1_bss_7AE88.unk_28)
+#define fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_2C (lbl_1_bss_7AE88.unk_2C)
+#define fn_1_E3324__fzgx_pool_gap_7AEB6 (*(s16 *)&lbl_1_bss_7AE88.pad_2E)
+#define fn_1_E3324__fzgx_obj_lbl_1_bss_7AEB8 (lbl_1_bss_7AEB8.unk_0)
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_E3324_fzgx_bss_layout(void) {
@@ -1811,6 +1833,7 @@ void fn_1_E3324(void) {
 /* fzgx:begin fn_1_E35F0 */
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_E35F0__lbl_1_bss_7AE88;
 u16 fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_4;
 u16 fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_6;
@@ -1831,6 +1854,28 @@ u16 fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_2C;
 u16 fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_2E;
 u32 fn_1_E35F0__lbl_1_bss_7AEB8;
 u32 fn_1_E35F0__lbl_1_bss_7AEB8__fzgx_offset_4[164];
+#else
+#define fn_1_E35F0__lbl_1_bss_7AE88 (lbl_1_bss_7AE88.unk_0)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_4 (*(u16 *)&lbl_1_bss_7AE88.unk_4)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_6 (*(u16 *)&lbl_1_bss_7AE88.pad_6)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_8 (lbl_1_bss_7AE88.unk_8)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_C (*(u16 *)&lbl_1_bss_7AE88.unk_C)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_E (*(u16 *)&lbl_1_bss_7AE88.pad_E)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_10 (*(uptr *)&lbl_1_bss_7AE88.unk_10)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_14 (*(u16 *)&lbl_1_bss_7AE88.unk_14)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_16 (*(u16 *)&lbl_1_bss_7AE88.pad_16)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_18 (lbl_1_bss_7AE88.unk_18)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_1C (*(u16 *)&lbl_1_bss_7AE88.unk_1C)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_1E (*(u16 *)&lbl_1_bss_7AE88.pad_1E)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_20 (lbl_1_bss_7AE88.unk_20)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_24 (*(u16 *)&lbl_1_bss_7AE88.unk_24)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_26 (*(u16 *)&lbl_1_bss_7AE88.pad_26)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_28 (lbl_1_bss_7AE88.unk_28)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_2C (*(u16 *)&lbl_1_bss_7AE88.unk_2C)
+#define fn_1_E35F0__lbl_1_bss_7AE88__fzgx_offset_2E (*(u16 *)&lbl_1_bss_7AE88.pad_2E)
+#define fn_1_E35F0__lbl_1_bss_7AEB8 (lbl_1_bss_7AEB8.unk_0)
+#define fn_1_E35F0__lbl_1_bss_7AEB8__fzgx_offset_4 (*(u32 (*)[164])lbl_1_bss_7AEB8.pad_4)
+#endif
 #ifdef __MWERKS__
 u32 fn_1_E35F0__lbl_1_bss_7B14C[13];
 #else
@@ -1884,12 +1929,12 @@ static void fn_1_E35F0_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 void fn_1_E35F0(void) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
+    uptr v0;
+    uptr v1;
+    uptr v2;
+    uptr v3;
+    uptr v4;
+    uptr v5;
     
     if ((fn_1_E35F0__lbl_1_bss_7AEB8 & ~0x7FFFFFFF) != 0) {
     fn_1_8D168((Sig_fn_1_8D168_Fn1_8D168State *)(&fn_1_E35F0__lbl_1_bss_7AEB8 + 132));
@@ -3991,6 +4036,8 @@ void fn_1_E733C(u8 *obj, s16 count) {
 /* fzgx:end fn_1_E733C */
 
 /* fzgx:begin fn_1_E7524 */
+/* The fields lie in lbl_1_bss_7B14C (0x2C4 past lbl_1_bss_7AE88): outside MWCC the view starts there. */
+#ifdef __MWERKS__
 typedef struct {
     u8 pad_0[0x2C4];
     s16 unk_2C4;
@@ -3999,6 +4046,17 @@ typedef struct {
     u8 pad_2E4[0xC];
     s16 unk_2F0;
 } PhysDebugState;
+#define PHYS_DEBUG_STATE_BASE lbl_1_bss_7AE88
+#else
+typedef struct {
+    s16 unk_2C4;
+    u8 pad_2C6[0x1A];
+    f32 unk_2E0;
+    u8 pad_2E4[0xC];
+    s16 unk_2F0;
+} PhysDebugState;
+#define PHYS_DEBUG_STATE_BASE lbl_1_bss_7B14C
+#endif
 
 typedef struct {
     u8 *v[5];
@@ -4080,7 +4138,7 @@ static u8 fn_1_E733C__fzgx_pool_native_lbl_1_data_3DC98_s66c[0x10] = {0x25, 0x33
 #pragma opt_common_subs off
 void fn_1_E7524(PhysDebugObj *obj) {
     f32 fzgx_live;
-    PhysDebugState *state = (PhysDebugState *)((PhysDebugState *)&lbl_1_bss_7AE88);
+    PhysDebugState *state = (PhysDebugState *)((PhysDebugState *)&PHYS_DEBUG_STATE_BASE);
     PhysDebugPool *pool = (PhysDebugPool *)&lbl_1_rodata_6780;
     PhysDebugWords words;
     u32 color0;
@@ -4374,6 +4432,7 @@ void fn_1_E7764(void) {
 /* fzgx:begin fn_1_E7E00 */
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_E7E00__lbl_1_bss_7AE88;
 u16 fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_4;
 u16 fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_6;
@@ -4394,6 +4453,28 @@ u16 fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_2C;
 u16 fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_2E;
 u32 fn_1_E7E00__lbl_1_bss_7AEB8;
 u32 fn_1_E7E00__lbl_1_bss_7AEB8__fzgx_offset_4[164];
+#else
+#define fn_1_E7E00__lbl_1_bss_7AE88 (lbl_1_bss_7AE88.unk_0)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_4 (*(u16 *)&lbl_1_bss_7AE88.unk_4)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_6 (*(u16 *)&lbl_1_bss_7AE88.pad_6)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_8 (lbl_1_bss_7AE88.unk_8)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_C (*(u16 *)&lbl_1_bss_7AE88.unk_C)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_E (*(u16 *)&lbl_1_bss_7AE88.pad_E)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_10 (*(uptr *)&lbl_1_bss_7AE88.unk_10)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_14 (*(u16 *)&lbl_1_bss_7AE88.unk_14)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_16 (*(u16 *)&lbl_1_bss_7AE88.pad_16)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_18 (lbl_1_bss_7AE88.unk_18)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_1C (*(u16 *)&lbl_1_bss_7AE88.unk_1C)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_1E (*(u16 *)&lbl_1_bss_7AE88.pad_1E)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_20 (lbl_1_bss_7AE88.unk_20)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_24 (*(u16 *)&lbl_1_bss_7AE88.unk_24)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_26 (*(u16 *)&lbl_1_bss_7AE88.pad_26)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_28 (lbl_1_bss_7AE88.unk_28)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_2C (*(u16 *)&lbl_1_bss_7AE88.unk_2C)
+#define fn_1_E7E00__lbl_1_bss_7AE88__fzgx_offset_2E (*(u16 *)&lbl_1_bss_7AE88.pad_2E)
+#define fn_1_E7E00__lbl_1_bss_7AEB8 (lbl_1_bss_7AEB8.unk_0)
+#define fn_1_E7E00__lbl_1_bss_7AEB8__fzgx_offset_4 (*(u32 (*)[164])lbl_1_bss_7AEB8.pad_4)
+#endif
 #ifdef __MWERKS__
 u32 fn_1_E7E00__lbl_1_bss_7B14C[13];
 #else
@@ -4447,12 +4528,12 @@ static void fn_1_E7E00_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 void fn_1_E7E00(void) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    u32 v3;
-    u32 v4;
-    u32 v5;
+    uptr v0;
+    uptr v1;
+    uptr v2;
+    uptr v3;
+    uptr v4;
+    uptr v5;
     
     if ((fn_1_E7E00__lbl_1_bss_7AEB8 & ~0x7FFFFFFF) != 0) {
     fn_1_8D168((Sig_fn_1_8D168_Fn1_8D168State *)((u8 *)(&fn_1_E7E00__lbl_1_bss_7AEB8) + 528));
@@ -4500,6 +4581,7 @@ void fn_1_E7E00(void) {
 /* fzgx:begin fn_1_E7F88 */
 /* the retail TU's .bss words this function uses, at their retail offsets, so MWCC addresses them off one section
  * base; the fzgx_pool_gap_ objects span the retail data in between, which this function does not touch */
+#ifdef __MWERKS__
 u8 *fn_1_E7F88__fzgx_obj_lbl_1_bss_7AE88;
 s16 fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_4;
 s16 fn_1_E7F88__fzgx_pool_gap_7AE8E;
@@ -4519,6 +4601,27 @@ u8 *fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_28;
 s16 fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_2C;
 s16 fn_1_E7F88__fzgx_pool_gap_7AEB6;
 u8 fn_1_E7F88__fzgx_pool_gap_7AEB8[0x294];
+#else
+#define fn_1_E7F88__fzgx_obj_lbl_1_bss_7AE88 (*(u8 **)&lbl_1_bss_7AE88.unk_0)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_4 (lbl_1_bss_7AE88.unk_4)
+#define fn_1_E7F88__fzgx_pool_gap_7AE8E (*(s16 *)&lbl_1_bss_7AE88.pad_6)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_8 (*(u8 **)&lbl_1_bss_7AE88.unk_8)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_C (lbl_1_bss_7AE88.unk_C)
+#define fn_1_E7F88__fzgx_pool_gap_7AE96 (*(s16 *)&lbl_1_bss_7AE88.pad_E)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_10 (*(u8 **)&lbl_1_bss_7AE88.unk_10)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_14 (lbl_1_bss_7AE88.unk_14)
+#define fn_1_E7F88__fzgx_pool_gap_7AE9E (*(s16 *)&lbl_1_bss_7AE88.pad_16)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_18 (*(u8 **)&lbl_1_bss_7AE88.unk_18)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_1C (lbl_1_bss_7AE88.unk_1C)
+#define fn_1_E7F88__fzgx_pool_gap_7AEA6 (*(s16 *)&lbl_1_bss_7AE88.pad_1E)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_20 (*(u8 **)&lbl_1_bss_7AE88.unk_20)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_24 (lbl_1_bss_7AE88.unk_24)
+#define fn_1_E7F88__fzgx_pool_gap_7AEAE (*(s16 *)&lbl_1_bss_7AE88.pad_26)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_28 (*(u8 **)&lbl_1_bss_7AE88.unk_28)
+#define fn_1_E7F88__lbl_1_bss_7AE88__fzgx_offset_2C (lbl_1_bss_7AE88.unk_2C)
+#define fn_1_E7F88__fzgx_pool_gap_7AEB6 (*(s16 *)&lbl_1_bss_7AE88.pad_2E)
+#define fn_1_E7F88__fzgx_pool_gap_7AEB8 (*(u8 (*)[0x294])&lbl_1_bss_7AEB8)
+#endif
 #ifdef __MWERKS__
 s16 fn_1_E7F88__fzgx_obj_lbl_1_bss_7B14C;
 s16 fn_1_E7F88__lbl_1_bss_7B14C__fzgx_offset_2;

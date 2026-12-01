@@ -5,7 +5,9 @@ extern const u8 lbl_1_rodata_D5B8[];
 extern const u32 lbl_1_rodata_D870[];
 #include "rel/main_rel/data/lbl_1_rodata_D888.h"
 extern const u16 lbl_1_rodata_D8B8[];
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_D8C8[18];
+#endif
 extern const f32 lbl_1_rodata_D910;
 extern const f32 lbl_1_rodata_D914[3];
 extern const f32 lbl_1_rodata_D920[14];
@@ -153,11 +155,20 @@ __declspec(section ".rodata") const u16 lbl_1_rodata_D8B8[] __attribute__((align
 #pragma explicit_zero_data reset
 
 
+#ifdef __MWERKS__
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const f32 lbl_1_rodata_D8C8[18] __attribute__((aligned(4))) = {
     0.0f, -1.89999998f, 25.0f, -25.0f, 30.0f, 1.5f, 170.0f, 0.5f, 248.0f, 10.0f, 60.0f, 1.0f, 1000.0f, 0.100000001f, 2.0f, 2.80000019f, 600.0f, 140.0f
 };
 #pragma explicit_zero_data reset
+#else
+/* ranking.c's fn_1_157358 reads table[18..21] through this array: lbl_1_rodata_D910 and
+ * lbl_1_rodata_D914, which follow it in retail and keep their own (read-only) definitions below. */
+const f32 lbl_1_rodata_D8C8[22] = {
+    0.0f, -1.89999998f, 25.0f, -25.0f, 30.0f, 1.5f, 170.0f, 0.5f, 248.0f, 10.0f, 60.0f, 1.0f, 1000.0f, 0.100000001f, 2.0f, 2.80000019f, 600.0f, 140.0f,
+    5.0f, -5.0f, 700.0f, 150.0f
+};
+#endif
 
 
 #pragma explicit_zero_data on

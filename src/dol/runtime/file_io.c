@@ -84,7 +84,14 @@ enum {
 void __stdio_atexit(void);
 int __flush_buffer(FILE *file, size_t *bytes_flushed);
 int fn_8007B0B4(void);
+/* WARNING: compiler-diff device, not original code: MWCC passes a FileMode by value as a pointer
+   to a copy, so retail's call through &init_mode shares the definition's (ansi_files.c) ABI; the
+   by-value spelling moves init_mode's frame slot. */
+#ifdef __MWERKS__
 void fn_8007B1CC(FILE *file, const FileMode *mode, char *buffer, size_t buffer_size);
+#else
+void fn_8007B1CC(FILE *file, FileMode mode, char *buffer, size_t buffer_size);
+#endif
 FILE *fn_8007B2A8(void);
 int fn_8008D92C(const char *name, FileMode *mode, FILE *file);
 int fseek(FILE *file, u32 offset, int origin);
@@ -163,7 +170,11 @@ FILE *fopen(const char *name, const char *mode_string) {
             file = 0;
         } else {
             init_mode = mode;
+#ifdef __MWERKS__
             fn_8007B1CC(file, &init_mode, 0, 0x400);
+#else
+            fn_8007B1CC(file, init_mode, 0, 0x400);
+#endif
             open_mode = mode;
             if (fn_8008D92C(name, &open_mode, file) != 0) {
                 file->mode.bits.file_kind = FILE_KIND_CLOSED;

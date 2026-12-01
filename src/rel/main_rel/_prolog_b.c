@@ -1543,7 +1543,19 @@ axes += 16;
 
 /* fzgx:begin fn_1_3238 */
 
+/* WARNING: compiler-diff device, not original code: the MWCC body clears the retail objects
+   0x990..0xD58 off lbl_1_bss_978 (retail addresses them off one base register); they are separate
+   objects elsewhere (all pointer-free), so the other compilers name them. */
+#ifndef __MWERKS__
+FZGX_OWNER(lbl_1_bss_990);
+FZGX_OWNER(lbl_1_bss_9C8);
+FZGX_OWNER(lbl_1_bss_9F8);
+FZGX_OWNER(lbl_1_bss_A48);
+FZGX_OWNER(lbl_1_bss_A88);
+FZGX_OWNER(lbl_1_bss_CC0);
+#endif
 void fn_1_3238(void) {
+#ifdef __MWERKS__
     u8 *p_lbl_1_bss_978;
     p_lbl_1_bss_978 = (u8 *)&lbl_1_bss_978;
     fn_80008BEC((p_lbl_1_bss_978 + 80), 0, 48);
@@ -1556,6 +1568,18 @@ void fn_1_3238(void) {
     fn_80008BEC((p_lbl_1_bss_978 + 896), 0, 48);
     fn_80008BEC((p_lbl_1_bss_978 + 944), 0, 48);
     fn_80008BEC((p_lbl_1_bss_978 + 24), 0, 8);
+#else
+    fn_80008BEC(lbl_1_bss_9C8__fzgx_owner, 0, 0x30);
+    fn_80008BEC(lbl_1_bss_990__fzgx_owner + 0x8, 0, 0x30);
+    fn_80008BEC(lbl_1_bss_9F8__fzgx_owner, 0, 0x50);
+    fn_80008BEC(lbl_1_bss_A48__fzgx_owner, 0, 0x40);
+    fn_80008BEC(lbl_1_bss_A88__fzgx_owner, 0, 0x18);
+    fn_80008BEC(lbl_1_bss_CC0__fzgx_owner, 0, 0x4);
+    fn_80008BEC(lbl_1_bss_CC0__fzgx_owner + 0x4, 0, 0x34);
+    fn_80008BEC(lbl_1_bss_CC0__fzgx_owner + 0x38, 0, 0x30);
+    fn_80008BEC(lbl_1_bss_CC0__fzgx_owner + 0x68, 0, 0x30);
+    fn_80008BEC(lbl_1_bss_990__fzgx_owner, 0, 0x8);
+#endif
     fn_1_15659C();
 }
 /* fzgx:end fn_1_3238 */

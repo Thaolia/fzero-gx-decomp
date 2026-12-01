@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/alloc.h"
 #define LiveCamera _cam_LiveCamera
@@ -355,34 +356,34 @@ void fn_1_5124(u32 arg0, u32 arg1) {
     u8 *data = lbl_1_data_32A8;
     Obj_1_bss_F68_Target *allocated;
 
-    if (state->unk_0 != 0) {
-        OSPanic((const char *)(data + 0x70), 0x69, (const char *)(data + 0x7c));
+    if (FZGX_RUN(state->unk_0, lbl_1_bss_F68) != 0) {
+        OSPanic((const char *)(FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318)), 0x69, (const char *)(FZGX_RUN_ADDR(data + 0x7c, lbl_1_data_3318 + 0xc)));
     }
-    state->unk_0 = fn_1_45D0(lbl_801A6410, 0x78, data + 0x70, 0x6b);
-    fn_800793D4(state->unk_0, 0, 0x78);
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68) = fn_1_45D0(lbl_801A6410, 0x78, FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318), 0x6b);
+    fn_800793D4(FZGX_RUN(state->unk_0, lbl_1_bss_F68), 0, 0x78);
 
-    if (state->unk_4 != 0) {
-        OSPanic((const char *)(data + 0x70), 0x70, (const char *)(data + 0xac));
+    if (FZGX_RUN(state->unk_4, game_camera_entries) != 0) {
+        OSPanic((const char *)(FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318)), 0x70, (const char *)(FZGX_RUN_ADDR(data + 0xac, lbl_1_data_3318 + 0x3c)));
     }
-    state->unk_4 = fn_1_45D0(lbl_801A6410, 0x7f0, data + 0x70, 0x72);
-    fn_800793D4(state->unk_4, 0, 0x7f0);
+    FZGX_RUN(state->unk_4, game_camera_entries) = fn_1_45D0(lbl_801A6410, 0x7f0, FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318), 0x72);
+    fn_800793D4(FZGX_RUN(state->unk_4, game_camera_entries), 0, 0x7f0);
 
-    if (state->unk_8 != 0) {
-        OSPanic((const char *)(data + 0x70), 0x78, (const char *)(data + 0xdc));
+    if (FZGX_RUN(state->unk_8, live_camera) != 0) {
+        OSPanic((const char *)(FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318)), 0x78, (const char *)(FZGX_RUN_ADDR(data + 0xdc, lbl_1_data_3318 + 0x6c)));
     }
-    allocated = fn_1_45D0(lbl_801A6410, 0x1e0, data + 0x70, 0x7a);
-    state->unk_8 = allocated;
+    allocated = fn_1_45D0(lbl_801A6410, 0x1e0, FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318), 0x7a);
+    FZGX_RUN(state->unk_8, live_camera) = allocated;
     fn_800793D4(allocated, 0, 0x1e0);
 
-    state->unk_0->unk_50 = arg0;
-    state->unk_0->unk_54 = arg1;
-    state->unk_0->unk_4B = state->unk_E;
-    state->unk_0->unk_4C = data[0x6c];
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_50 = arg0;
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_54 = arg1;
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_4B = FZGX_RUN(state->unk_E, lbl_1_bss_F76);
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_4C = FZGX_RUN(data[0x6c], lbl_1_data_3314);
 
-    fn_1_435C(state->unk_0->unk_50);
-    state->unk_0->unk_24 = fn_1_3F8C((char *)(data + 0x10c), fn_1_6394, 0, 0x15);
-    fn_1_435C(state->unk_0->unk_54);
-    state->unk_0->unk_46 = fn_1_3F8C((char *)(data + 0x118), fn_1_63D4, 0, 0x18);
+    fn_1_435C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_50);
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_24 = fn_1_3F8C((char *)(FZGX_RUN_ADDR(data + 0x10c, lbl_1_data_3318 + 0x9c)), fn_1_6394, 0, 0x15);
+    fn_1_435C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_54);
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_46 = fn_1_3F8C((char *)(FZGX_RUN_ADDR(data + 0x118, lbl_1_data_3318 + 0xa8)), fn_1_63D4, 0, 0x18);
     fn_1_DF74();
 }
 /* fzgx:end fn_1_5124 */
@@ -501,25 +502,25 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
     u32 kind;
     f32 f;
 
-    if (state->unk_0 == 0) {
+    if (FZGX_RUN(state->unk_0, lbl_1_bss_F68) == 0) {
         return -1;
     }
     t = fn_1_434C();
     fn_1_86624();
-    old = state->unk_0->unk_4D;
-    state->unk_0->unk_4D = arg0;
-    fn_1_435C(state->unk_0->unk_50);
+    old = FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_4D;
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_4D = arg0;
+    fn_1_435C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_50);
 
-    for (i = 0; i < state->unk_0->num0; i++) {
-        fn_1_426C(state->unk_0->list0[i]);
+    for (i = 0; i < FZGX_RUN(state->unk_0, lbl_1_bss_F68)->num0; i++) {
+        fn_1_426C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->list0[i]);
     }
-    state->unk_0->num0 = 0;
-    fn_1_435C(state->unk_0->unk_54);
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->num0 = 0;
+    fn_1_435C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_54);
 
-    for (i = 0; i < state->unk_0->num1; i++) {
-        fn_1_426C(state->unk_0->list1[i]);
+    for (i = 0; i < FZGX_RUN(state->unk_0, lbl_1_bss_F68)->num1; i++) {
+        fn_1_426C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->list1[i]);
     }
-    state->unk_0->num1 = 0;
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->num1 = 0;
 
     switch (arg0) {
     case 0:
@@ -535,7 +536,7 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
         break;
     }
 
-    switch (state->unk_0->unk_48) {
+    switch (FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_48) {
     case 0:
         num = 1;
         break;
@@ -568,12 +569,12 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
         flag = 0;
         break;
     }
-    state->unk_0->unk_49 = num + flag;
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_49 = num + flag;
 
-    for (i = 0, item = state->unk_4; i < num;
+    for (i = 0, item = FZGX_RUN(state->unk_4, game_camera_entries); i < num;
          i++, item = (Item *)((u8 *)item + 0x1FC)) {
         f = fn_1_A6FE8();
-        kind = (u8)(state->unk_0->unk_48);
+        kind = (u8)(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_48);
         if ((s8)kind == 1 || (i == 0 && (s8)kind == 3) ||
             (i == 1 && (s8)kind == 4) || (i == 2 && (s8)kind == 5)) {
             f *= 2.0;
@@ -585,21 +586,21 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
             item->unk_2 = arg1;
         }
         fn_1_8D08(item, f);
-        fn_1_435C(state->unk_0->unk_50);
-        state->unk_0->list0[state->unk_0->num0++] =
+        fn_1_435C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_50);
+        FZGX_RUN(state->unk_0, lbl_1_bss_F68)->list0[FZGX_RUN(state->unk_0, lbl_1_bss_F68)->num0++] =
             fn_1_3F8C((char *)(lbl_1_data_33CC), fn_1_90E0, item, 0x14);
     }
 
     if (flag) {
         f = fn_1_A6FE8();
         if (arg0 == 4) {
-            fn_1_EBE4(state->unk_8, -1, 1, f);
+            fn_1_EBE4(FZGX_RUN(state->unk_8, live_camera), -1, 1, f);
         } else {
-            fn_1_EBE4(state->unk_8, arg1, 0, f);
+            fn_1_EBE4(FZGX_RUN(state->unk_8, live_camera), arg1, 0, f);
         }
-        fn_1_435C(state->unk_0->unk_50);
-        state->unk_0->list0[state->unk_0->num0++] =
-            fn_1_3F8C((char *)(lbl_1_data_33DC), fn_1_EE44, state->unk_8, 0x14);
+        fn_1_435C(FZGX_RUN(state->unk_0, lbl_1_bss_F68)->unk_50);
+        FZGX_RUN(state->unk_0, lbl_1_bss_F68)->list0[FZGX_RUN(state->unk_0, lbl_1_bss_F68)->num0++] =
+            fn_1_3F8C((char *)(lbl_1_data_33DC), fn_1_EE44, FZGX_RUN(state->unk_8, live_camera), 0x14);
     }
 
     fn_1_435C(t);
@@ -644,7 +645,7 @@ void fn_1_56B8(void) {
     f32 scale;
     reset = 0;
 
-    switch ((s8)c->target->unk_48) {
+    switch ((s8)FZGX_RUN(c->target, lbl_1_bss_F68)->unk_48) {
     case 0:
         count = 1;
         break;
@@ -678,10 +679,10 @@ void fn_1_56B8(void) {
         break;
     }
 
-    entry = c->entries;
+    entry = FZGX_RUN(c->entries, game_camera_entries);
     for (i = 0; i < count; i++, entry++) {
         scale = fn_1_A6FE8();
-        mode = c->target->unk_48;
+        mode = FZGX_RUN(c->target, lbl_1_bss_F68)->unk_48;
         if ((s8)mode == 1 || (i == 0 && (s8)mode == 3) ||
             (i == 1 && (s8)mode == 4) ||
             (i == 2 && (s8)mode == 5)) {
@@ -699,18 +700,18 @@ void fn_1_56B8(void) {
         fn_1_56B8_Camera *live;
 
         scale = fn_1_A6FE8();
-        live = c->live;
+        live = FZGX_RUN(c->live, live_camera);
         saved = *live;
         fn_1_EBE4(live, 0, 0, scale);
-        c->live->unk_0 = saved.unk_0;
-        c->live->unk_1 = saved.unk_1;
-        c->live->unk_2 = saved.unk_2;
-        c->live->unk_4 = saved.unk_4;
-        c->live->unk_6 = saved.unk_6;
-        c->live->unk_8 = saved.unk_8;
-        c->live->unk_12 = saved.unk_12;
-        c->live->unk_14 = saved.unk_14;
-        fn_1_EE04(c->live);
+        FZGX_RUN(c->live, live_camera)->unk_0 = saved.unk_0;
+        FZGX_RUN(c->live, live_camera)->unk_1 = saved.unk_1;
+        FZGX_RUN(c->live, live_camera)->unk_2 = saved.unk_2;
+        FZGX_RUN(c->live, live_camera)->unk_4 = saved.unk_4;
+        FZGX_RUN(c->live, live_camera)->unk_6 = saved.unk_6;
+        FZGX_RUN(c->live, live_camera)->unk_8 = saved.unk_8;
+        FZGX_RUN(c->live, live_camera)->unk_12 = saved.unk_12;
+        FZGX_RUN(c->live, live_camera)->unk_14 = saved.unk_14;
+        fn_1_EE04(FZGX_RUN(c->live, live_camera));
     }
 }
 

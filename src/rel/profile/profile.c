@@ -5,6 +5,8 @@
 #include "font.h"
 #include "rel/profile/data/lbl_16_data_82F28.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/profile/profile_state.h"
+#include "rel/profile/profile_scene.h"
 
 struct Entry {
     u8 pad0[0x324]; s32 handle; u8 pad328[0x10]; void *objects[5][3]; u8 pad374[8]; u32 items[49];
@@ -188,18 +190,12 @@ struct Unk8B3A0 {
     u8 unk_9E;
 };
 
-struct _epilog_lbl_16_bss_0 {
-    u32 unk_0;
-    u8 pad_4[0x148];
-    u32 unk_14C;
-    u32 unk_150;
-};
-
 typedef struct Sig_fn_1_8D168_Fn1_8D168State {
     u8 pad[0x60];
-    u32 field_60;
+    uptr field_60;
 } Sig_fn_1_8D168_Fn1_8D168State;
 
+#ifdef __MWERKS__
 struct fn_16_910_lbl_16_data_82C1C_0_E44 {
     u8 pad_0[0x20];
     uptr unk_20;
@@ -210,6 +206,11 @@ struct fn_16_910_lbl_16_data_82C1C_0_E44 {
 struct fn_16_910_lbl_16_data_82C1C {
     struct fn_16_910_lbl_16_data_82C1C_0_E44 unk_0[1];
 };
+#else
+struct fn_16_910_lbl_16_data_82C1C {
+    ProfileScene unk_0[1];
+};
+#endif
 
 struct fn_16_B24_lbl_1_bss_6EAD0 {
     uptr unk_0;
@@ -334,10 +335,7 @@ typedef struct {
     u8 fields_8[0xAC];
 } MachineParameterRecord;
 
-typedef struct {
-    char unk_0[6][0x40];
-    char unk_180[6][0x40];
-} fn_16_3BCC_lbl_16_bss_A8_entry;
+typedef ProfileMachineText fn_16_3BCC_lbl_16_bss_A8_entry;
 
 struct fn_16_607C_lbl_801A6D00 {
     uptr unk_0;
@@ -513,7 +511,9 @@ extern void fn_1_8CED0(void *, u16, u16);
 extern void fn_1_8D0A4(void *);
 extern void fn_1_545B8(void);
 extern void fn_1_7BAF8(u8 *buf);
+#ifdef __MWERKS__
 extern uptr lbl_16_bss_150;
+#endif
 extern s32 lbl_16_bss_21C;
 extern s16 lbl_16_bss_B060[41];
 extern s16 lbl_16_bss_B0B2;
@@ -528,7 +528,9 @@ extern s16 fn_16_E20(void);
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern int fn_1_4C10(void);
 extern s32 fn_1_F7BE4(s32 arg0);
+#ifdef __MWERKS__
 extern u32 lbl_16_bss_0[42];
+#endif
 extern void fn_1_412A0(u32 index);
 extern u32 fn_1_467F4(void);
 extern void fn_1_A0AA4(void);
@@ -551,7 +553,9 @@ extern uptr lbl_1_bss_7168C;
 #ifdef __MWERKS__
 extern u16 lbl_1_bss_968;
 #endif
+#ifdef __MWERKS__
 extern u32 lbl_16_bss_14C;
+#endif
 extern void fn_1_3CC4(void);
 extern void fn_1_407C(void);
 extern struct fn_16_B24_lbl_1_bss_6EAD0 lbl_1_bss_6EAD0;
@@ -818,7 +822,9 @@ extern u32 lbl_16_data_83380[44];
 extern void *fn_1_7F49C(s16 arg0, s16 arg1, void *arg2);
 extern MachineParameterRecord lbl_1_data_28060[];
 extern s32 lbl_1_data_416B8[][3];
+#ifdef __MWERKS__
 extern fn_16_3BCC_lbl_16_bss_A8_entry *lbl_16_bss_A8[];
+#endif
 extern void fn_1_50164(FontDrawPacket *, f32, f32, f32, f32);
 extern int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
 extern u32 lbl_16_data_830C0[][4];
@@ -858,7 +864,9 @@ extern struct fn_16_6834_lbl_16_rodata_58 lbl_16_rodata_58;
 #else
 extern const u32 lbl_16_rodata_58;
 #endif
+#ifdef __MWERKS__
 extern f32 lbl_16_bss_154[50];
+#endif
 extern char lbl_16_data_83500[33];
 extern void fn_16_2560(s16 input);
 extern void fn_16_2EEC(s16 index, s16 x, s16 y);
@@ -881,9 +889,7 @@ extern void fn_16_3340(s16 arg0);
 /* fzgx:begin _prolog */
 
 /* one 0x64-byte record per player panel, set up by fn_1_8CED0 */
-typedef struct {
-    u8 pad_0[0x64];
-} ProfileSlot;
+typedef CarPanel ProfileSlot;
 
 /* The TU's .data: each pilot's biography (6 languages x 2048) and machine text
  * ([2][6][64]) is its own object, so MWCC addresses them off one section base. */
@@ -2814,12 +2820,22 @@ static u8 _prolog__fzgx_pool_gap_82B00[0xF8] = {0};
 #pragma explicit_zero_data reset
 
 /* The TU's own .bss objects (lbl_16_bss_0 is their section base in retail). */
+#ifdef __MWERKS__
 static uptr _prolog__fzgx_obj_lbl_16_bss_0;
 static char *bioText[41];
 static char *machineText[41];
 static uptr drawOrdHeap;
 static uptr lightHeap;
 static ProfileSlot slots[2];
+#else
+/* Outside MWCC these copies name the ProfileState members (rel/profile/profile_state.h). */
+#define _prolog__fzgx_obj_lbl_16_bss_0 (PROFILE_STATE.unk_0)
+#define bioText (PROFILE_STATE.unk_4)
+#define machineText (*(char *(*)[41])PROFILE_STATE.unk_A8)
+#define drawOrdHeap (PROFILE_STATE.unk_14C)
+#define lightHeap (PROFILE_STATE.unk_150)
+#define slots (PROFILE_STATE.unk_154)
+#endif
 
 #ifdef __MWERKS__
 #pragma section RX ".fzgxpool"
@@ -3010,15 +3026,15 @@ void _prolog(void) {
 
 /* fzgx:begin _epilog */
 void _epilog(void) {
-    struct _epilog_lbl_16_bss_0 *p_lbl_16_bss_0;
+    ProfileState *p_lbl_16_bss_0;
     Sig_fn_1_8D168_Fn1_8D168State * v2;
     s16 v1;
-    p_lbl_16_bss_0 = (struct _epilog_lbl_16_bss_0 *)&lbl_16_bss_0;
+    p_lbl_16_bss_0 = &PROFILE_STATE;
     v1 = 0;
-    v2 = (Sig_fn_1_8D168_Fn1_8D168State *)(((u8 *)p_lbl_16_bss_0 + 0x154));
+    v2 = (Sig_fn_1_8D168_Fn1_8D168State *)p_lbl_16_bss_0->unk_154;
     while ((u32)v1 < 2) {
         fn_1_8D168(v2);
-        v2 = (Sig_fn_1_8D168_Fn1_8D168State *)(((u8 *)v2 + 0x64));
+        v2 = (Sig_fn_1_8D168_Fn1_8D168State *)(((u8 *)v2 + sizeof(CarPanel)));
         v1++;
     }
     fn_1_412A0(1);
@@ -3091,8 +3107,8 @@ void fn_16_910(void) {
     s32 idx;
     p = (struct fn_16_910_lbl_16_data_82C1C *)&lbl_16_data_82C1C;
     idx = lbl_1_bss_962 - 190;
-    lbl_1_bss_71688 = p->unk_0[idx].unk_24;
-    lbl_1_bss_7168C = p->unk_0[idx].unk_28;
+    lbl_1_bss_71688 = (uptr)p->unk_0[idx].unk_24;
+    lbl_1_bss_7168C = (uptr)p->unk_0[idx].unk_28;
     ((fn_16_910_Fn0)p->unk_0[idx].unk_20)();
 }
 /* fzgx:end fn_16_910 */
@@ -3294,11 +3310,11 @@ void fn_16_CAC(void) {
 /* --- rel/profile/fn_16_DC8.c --- */
 
 void fn_16_DC8(u32 arg0) {
-    u32 v0;
-    u32 t0;
+    uptr v0;
+    uptr t0;
     v0 = arg0;
     if ((s32)lbl_16_data_82B00 != -1) {
-    v0 = *(u32 *)&lbl_16_bss_150;
+    v0 = lbl_16_bss_150;
     t0 = fn_1_435C(v0);
     v0 = t0;
     v0 = *(u32 *)&lbl_16_data_82B00;
@@ -3374,7 +3390,8 @@ s16 fn_16_E20(void) {
 /* held view of the state block (keeps the address a variable, not a constant) */
 struct fn_16_1038_StateRef { struct fn_16_1038_State *p; };
 struct fn_16_1038_Params { s16 a, b; u32 c; u8 d; u8 pad[23]; };
-struct fn_16_1038_Panel { u8 pad0[0xA8]; f32 depth; };
+struct fn_16_1038_Panel { u8 pad0[sizeof(CarPanel) + 0x44]; f32 depth; };
+#ifdef __MWERKS__
 static u32 fn_16_1038__fzgx_pool_data_lbl_16_data_0[133824] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x5365783A, 0x4D616C65, 0x20416765, 0x3A33370A, 0x466F7572, 0x20796561, 0x72732061, 0x676F2C20,
     0x4D696768, 0x74792047, 0x617A656C, 0x6C652077, 0x61732074, 0x68652070, 0x696C6F74, 0x2077686F,
@@ -20105,14 +20122,30 @@ static u32 fn_16_1038__fzgx_pool_data_lbl_16_data_0[133824] = {  /* fzgx-allow: 
     0x957396BE, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0
 };
+#else
+FZGX_OWNER(lbl_16_data_0);
+#define fn_16_1038__fzgx_pool_data_lbl_16_data_0 ((u32 *)(lbl_16_data_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_82B00[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF
 };
+#else
+/* the save handles are written here and read back by name: outside MWCC this copy is the object */
+FZGX_OWNER(lbl_16_data_82B00);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_82B00 ((u32 *)(lbl_16_data_82B00__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static uptr fn_16_1038_fzgx_pool_data_lbl_16_data_82B10[17] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x53454C5F, 0x57414954, 0x0, 0x53454C5F, 0x57414954, 0x5F303100, 0x53454C5F, 0x57414954,
     0x5F303200, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B1C__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0,
     (uptr)lbl_16_data_82B28__fzgx_offset_0
 };
+#else
+FZGX_OWNER(lbl_16_data_82B10);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_82B10 ((uptr *)(lbl_16_data_82B10__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_82B54[41] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4A, 0x54, 0x38, 0x3E, 0x37, 0x55, 0x30, 0x35,
     0x3A, 0x40, 0x44, 0x50, 0x33, 0x2E, 0x31, 0x4F,
@@ -20121,6 +20154,11 @@ static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_82B54[41] = {  /* fzgx-allow: A
     0x4D, 0x46, 0x41, 0x51, 0x4E, 0x47, 0x3B, 0x4B,
     0x49
 };
+#else
+FZGX_OWNER(lbl_16_data_82B54);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_82B54 ((u32 *)(lbl_16_data_82B54__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static uptr fn_16_1038_fzgx_pool_data_lbl_16_data_82BF8[75] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x70726F66, 0x696C652E, 0x63000000, 0x44726177, 0x4F726453, 0x79730000, 0x4C696768, 0x744D6169,
     0x6E000000, 0x534D445F, 0x50524F46, 0x494C455F, 0x544F5000, 0x0, 0x0, 0x0,
@@ -20133,20 +20171,44 @@ static uptr fn_16_1038_fzgx_pool_data_lbl_16_data_82BF8[75] = {  /* fzgx-allow: 
     0x534D445F, 0x50524F46, 0x494C455F, 0x424F5454, 0x4F4D0000, 0x0, 0x0, 0x0,
     (uptr)fn_1_12B4__fzgx_offset_0, (uptr)fn_1_12FC__fzgx_offset_0, (uptr)fn_1_1300__fzgx_offset_0
 };
+#else
+FZGX_OWNER(lbl_16_data_82BF8);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_82BF8 ((uptr *)(lbl_16_data_82BF8__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D24[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x76656869, 0x636C652F, 0x0
 };
+#else
+FZGX_OWNER(lbl_16_data_82D24);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D24 ((u32 *)(lbl_16_data_82D24__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D30[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x2E2E0000, 0x526F6245, 0x78656300
 };
+#else
+FZGX_OWNER(lbl_16_data_82D30);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D30 ((u32 *)(lbl_16_data_82D30__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_82D3C[13] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x50726F66, 0x696C654D, 0x656E7544, 0x69737000, 0x424D5025, 0x3032645F, 0x30333030, 0x0,
     0x6D6F7669, 0x652F656E, 0x64696E67, 0x2F257300, 0x656E6400
 };
+#else
+FZGX_OWNER(lbl_16_data_82D3C);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_82D3C ((u32 *)(lbl_16_data_82D3C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D70[10] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x44726976, 0x65725072, 0x6F66696C, 0x65446973, 0x70000000, 0x4D616368, 0x696E6550, 0x726F6669,
     0x6C654469, 0x73700000
 };
+#else
+FZGX_OWNER(lbl_16_data_82D3C);
+#define fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D70 ((u32 *)(lbl_16_data_82D3C__fzgx_owner + 0x34))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_16_1038_fzgx_data_layout_lbl_16_data_0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -20168,18 +20230,17 @@ static void fn_16_1038_fzgx_data_layout_lbl_16_data_0(void) {
 /* The TU's own .bss objects (lbl_16_bss_0 is their section base in retail). */
 #ifdef __MWERKS__
 static u32 fn_16_1038__fn_16_1038_fzgx_obj_lbl_16_bss_0;
-#else
-FZGX_OWNER(lbl_16_bss_0);
-#define fn_16_1038__fn_16_1038_fzgx_obj_lbl_16_bss_0 (*(u32 *)(lbl_16_bss_0__fzgx_owner + 0x0))
-#endif
 static char *fn_16_1038__lbl_16_bss_0__fzgx_offset_4[41];
 static u8 fn_16_1038_fzgx_pool_fzgx_bss_A8[0xA8];
 static uptr fn_16_1038__lbl_16_bss_150__fzgx_offset_0;
-#ifdef __MWERKS__
 static struct fn_16_1038_Panel fn_16_1038__lbl_16_bss_154__fzgx_offset_0;
 #else
-FZGX_OWNER(lbl_16_bss_154);
-#define fn_16_1038__lbl_16_bss_154__fzgx_offset_0 (*(struct fn_16_1038_Panel *)(lbl_16_bss_154__fzgx_owner + 0x0))
+/* Outside MWCC these copies name the ProfileState members (rel/profile/profile_state.h). */
+#define fn_16_1038__fn_16_1038_fzgx_obj_lbl_16_bss_0 (PROFILE_STATE.unk_0)
+#define fn_16_1038__lbl_16_bss_0__fzgx_offset_4 (PROFILE_STATE.unk_4)
+static u8 fn_16_1038_fzgx_pool_fzgx_bss_A8[0xA8];
+#define fn_16_1038__lbl_16_bss_150__fzgx_offset_0 (PROFILE_STATE.unk_150)
+#define fn_16_1038__lbl_16_bss_154__fzgx_offset_0 (*(struct fn_16_1038_Panel *)PROFILE_STATE.unk_154)
 #endif
 static u8 fn_16_1038_fzgx_pool_fzgx_bss_200[0x1C];
 #ifdef __MWERKS__
@@ -20370,6 +20431,7 @@ struct fn_16_14D4_Bss0 {
     s32 next21C;
 };
 
+#ifdef __MWERKS__
 static u32 fn_16_14D4__fn_16_14D4_fzgx_pool_data_lbl_16_data_0[133825] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x5365783A, 0x4D616C65, 0x20416765, 0x3A33370A, 0x466F7572, 0x20796561, 0x72732061, 0x676F2C20,
     0x4D696768, 0x74792047, 0x617A656C, 0x6C652077, 0x61732074, 0x68652070, 0x696C6F74, 0x2077686F,
@@ -37101,19 +37163,41 @@ static u32 fn_16_14D4__fn_16_14D4_fzgx_pool_data_lbl_16_data_0[133825] = {  /* f
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0xFFFFFFFF
 };
+#else
+FZGX_OWNER(lbl_16_data_0);
+#define fn_16_14D4__fn_16_14D4_fzgx_pool_data_lbl_16_data_0 ((u32 *)(lbl_16_data_0__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82B04[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF
 };
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82B08[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF, 0xFFFFFFFF
 };
+#else
+/* the save handles are written here and read back by name: outside MWCC these copies are the object */
+FZGX_OWNER(lbl_16_data_82B00);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82B04 ((u32 *)(lbl_16_data_82B00__fzgx_owner + 0x4))
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82B08 ((u32 *)(lbl_16_data_82B00__fzgx_owner + 0x8))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_82B10[9] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x53454C5F, 0x57414954, 0x0, 0x53454C5F, 0x57414954, 0x5F303100, 0x53454C5F, 0x57414954,
     0x5F303200
 };
+#else
+FZGX_OWNER(lbl_16_data_82B10);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_82B10 ((u32 *)(lbl_16_data_82B10__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static uptr fn_16_14D4_fzgx_pool_data_lbl_16_data_82B34[8] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B1C__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B10__fzgx_offset_0, (uptr)lbl_16_data_82B28__fzgx_offset_0
 };
+#else
+FZGX_OWNER(lbl_16_data_82B34);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_82B34 ((uptr *)(lbl_16_data_82B34__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static uptr fn_16_14D4_fzgx_pool_data_lbl_16_data_82B54[120] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4A, 0x54, 0x38, 0x3E, 0x37, 0x55, 0x30, 0x35,
     0x3A, 0x40, 0x44, 0x50, 0x33, 0x2E, 0x31, 0x4F,
@@ -37131,22 +37215,51 @@ static uptr fn_16_14D4_fzgx_pool_data_lbl_16_data_82B54[120] = {  /* fzgx-allow:
     (uptr)fn_16_24A4__fzgx_offset_0, 0x534D445F, 0x50524F46, 0x494C455F, 0x424F5454, 0x4F4D0000, 0x0, 0x0,
     0x0, (uptr)fn_1_12B4__fzgx_offset_0, (uptr)fn_1_12FC__fzgx_offset_0, (uptr)fn_1_1300__fzgx_offset_0, 0x76656869, 0x636C652F, 0x0, 0x2E2E0000
 };
+#else
+FZGX_OWNER(lbl_16_data_82B54);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_82B54 ((uptr *)(lbl_16_data_82B54__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D34[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x526F6245, 0x78656300
 };
+#else
+FZGX_OWNER(lbl_16_data_82D34);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D34 ((u32 *)(lbl_16_data_82D34__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_82D3C[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x50726F66, 0x696C654D, 0x656E7544, 0x69737000
 };
+#else
+FZGX_OWNER(lbl_16_data_82D3C);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_82D3C ((u32 *)(lbl_16_data_82D3C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D4C[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x424D5025, 0x3032645F, 0x30333030, 0x0
 };
+#else
+FZGX_OWNER(lbl_16_data_82D3C);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D4C ((u32 *)(lbl_16_data_82D3C__fzgx_owner + 0x10))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D5C[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x6D6F7669, 0x652F656E, 0x64696E67, 0x2F257300
 };
+#else
+FZGX_OWNER(lbl_16_data_82D3C);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D5C ((u32 *)(lbl_16_data_82D3C__fzgx_owner + 0x20))
+#endif
+#ifdef __MWERKS__
 static u32 fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D6C[11] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x656E6400, 0x44726976, 0x65725072, 0x6F66696C, 0x65446973, 0x70000000, 0x4D616368, 0x696E6550,
     0x726F6669, 0x6C654469, 0x73700000
 };
+#else
+FZGX_OWNER(lbl_16_data_82D3C);
+#define fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D6C ((u32 *)(lbl_16_data_82D3C__fzgx_owner + 0x30))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_16_14D4_fzgx_data_layout_lbl_16_data_0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -37172,19 +37285,9 @@ static void fn_16_14D4_fzgx_data_layout_lbl_16_data_0(void) {
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
 u32 fn_16_14D4__lbl_16_bss_0[42];
-#else
-FZGX_OWNER(lbl_16_bss_0);
-#define fn_16_14D4__lbl_16_bss_0 (*(u32 (*)[42])(lbl_16_bss_0__fzgx_owner + 0x0))
-#endif
 fn_16_3BCC_lbl_16_bss_A8_entry *fn_16_14D4__lbl_16_bss_A8[41];
-#ifdef __MWERKS__
 u32 fn_16_14D4__lbl_16_bss_14C;
-#else
-FZGX_OWNER(lbl_16_bss_14C);
-#define fn_16_14D4__lbl_16_bss_14C (*(u32 *)(lbl_16_bss_14C__fzgx_owner + 0x0))
-#endif
 uptr fn_16_14D4__lbl_16_bss_150;
-#ifdef __MWERKS__
 f32 fn_16_14D4__lbl_16_bss_154[50];
 s32 fn_16_14D4__lbl_16_bss_21C;
 u8 fn_16_14D4__lbl_16_bss_220[44608];
@@ -37192,8 +37295,12 @@ s16 fn_16_14D4__lbl_16_bss_B060[41];
 s16 fn_16_14D4__lbl_16_bss_B0B2;
 u32 fn_16_14D4__lbl_16_bss_B0B4;
 #else
-FZGX_OWNER(lbl_16_bss_154);
-#define fn_16_14D4__lbl_16_bss_154 (*(f32 (*)[50])(lbl_16_bss_154__fzgx_owner + 0x0))
+/* Outside MWCC the copies of .bss 0x0-0x21C name the ProfileState members (rel/profile/profile_state.h). */
+#define fn_16_14D4__lbl_16_bss_0 (PROFILE_STATE.unk_0)
+#define fn_16_14D4__lbl_16_bss_A8 (PROFILE_STATE.unk_A8)
+#define fn_16_14D4__lbl_16_bss_14C (PROFILE_STATE.unk_14C)
+#define fn_16_14D4__lbl_16_bss_150 (PROFILE_STATE.unk_150)
+#define fn_16_14D4__lbl_16_bss_154 (PROFILE_STATE.unk_154)
 FZGX_OWNER(lbl_16_bss_21C);
 #define fn_16_14D4__lbl_16_bss_21C (*(s32 *)(lbl_16_bss_21C__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_16_bss_220);
@@ -37329,18 +37436,25 @@ void fn_16_14D4(void) {
 /* fzgx:end fn_16_14D4 */
 
 /* fzgx:begin fn_16_18CC */
-struct fn_16_18CC_Tbl {
-    u32 unk_0[1];
-};
-
 /* save handles after the profile text data; retail addresses them off one base (data_0 + 0x80000) */
+/* WARNING: compiler-diff device, not original code: the MWCC body reaches the handles
+   (lbl_16_data_82B00) and the BGM table (lbl_16_data_82B54) from lbl_16_data_0 + 0x80000, as retail
+   does off one base register; elsewhere they are separate objects, so the other compilers name them. */
 struct fn_16_18CC_ProfileHandles {
+#ifdef __MWERKS__
     u8 pad_0[0x2B00];
+#endif
     s32 bioHandle;      /* 0x2B00 */
     s32 machineHandle;  /* 0x2B04 */
-    s32 entryHandle[19];/* 0x2B08 */
-    struct fn_16_18CC_Tbl tbl; /* 0x2B54 */
+    s32 entryHandle[2]; /* 0x2B08 */
 };
+#ifdef __MWERKS__
+#define FN_16_18CC_HANDLES ((u8 *)&lbl_16_data_0 + 0x80000)
+#define FN_16_18CC_TABLE(d) ((uptr)(d) + 0x2B54)
+#else
+#define FN_16_18CC_HANDLES ((u8 *)&lbl_16_data_82B00)
+#define FN_16_18CC_TABLE(d) ((uptr)&lbl_16_data_82B54)
+#endif
 
 /* one 0x4E8-byte entry; the first one starts at the head of lbl_1_bss_8B614 */
 struct fn_16_18CC_Entry {
@@ -37366,7 +37480,7 @@ void fn_16_18CC(void) {
     uptr tb;
     Sig_fn_1_8F494_Fn1_8F494_Object * lab_t0;
 
-    d = (struct fn_16_18CC_ProfileHandles *)((u8 *)&lbl_16_data_0 + 0x80000);
+    d = (struct fn_16_18CC_ProfileHandles *)FN_16_18CC_HANDLES;
     if (d->bioHandle != -1) {
         fn_1_435C(lbl_16_bss_150);
         fn_1_426C(d->bioHandle);
@@ -37397,7 +37511,7 @@ void fn_16_18CC(void) {
         }
         p->unk_58 = 0;
     }
-    tb = (uptr)d + 0x2B54;
+    tb = FN_16_18CC_TABLE(d);
     fn_1_48140(*(s32 *)(tb + p->unk_C * 4));
     e = &((struct ProfileBss220Elem *)lbl_16_bss_220)[p->unk_C];
     fn_1_80F1C((s16)e->unk_324, e);
@@ -37506,6 +37620,14 @@ u8 pad0[12]; s16 index; u8 padE[2];
 f32 a,b,c,d,e,f; s16 g,h; u32 i; s16 selection; u8 pad32[0x1A]; u32 flags; s16 j,k,l; u8 pad56[6]; s32 slot;
 };
 struct fn_16_1D18_Params { s16 a,b; u32 c; u8 d; u8 pad[23]; };
+/* WARNING: compiler-diff device, not original code: the MWCC body reaches the handles (lbl_16_data_82B00),
+   the BGM table (lbl_16_data_82B54) and the strings dtk files under lbl_16_data_82C1C/82D3C from
+   lbl_16_data_0 + 0x80000, as retail does off one base register; elsewhere they are separate objects. */
+#ifdef __MWERKS__
+#define FN_16_1D18_DATA(off, place) (data + (off))
+#else
+#define FN_16_1D18_DATA(off, place) ((u8 *)(place))
+#endif
 #pragma opt_common_subs off
 #pragma opt_propagation off
 #define lbl_1_bss_8B614 (*(struct fn_16_1D18_State *)&lbl_1_bss_8B614)
@@ -37521,7 +37643,7 @@ data = (u8 *)&lbl_16_data_0 + 0x80000;
 fn_1_435C(lbl_16_bss_150);
 fn_1_4A00(1,15,(void *)lbl_16_bss_150);
 lbl_16_bss_B0B4=0;
-*(s32 *)(data+0x2B00)=fn_1_3F8C((char *)(data+0x2D84),(void *)fn_16_6B24,0,8);
+*(s32 *)FN_16_1D18_DATA(0x2B00, &lbl_16_data_82B00)=fn_1_3F8C((char *)FN_16_1D18_DATA(0x2D84, "MachineProfileDisp"),(void *)fn_16_6B24,0,8);
 state=(struct fn_16_1D18_State *)&lbl_1_bss_8B614;
 index=state->index;
 lbl_16_bss_21C=-1;
@@ -37541,9 +37663,9 @@ params.b=index;
 params.c=0;
 params.d=15;
 params.a=index;
-fn_1_12AB38(data+0x2D24);
+fn_1_12AB38(FN_16_1D18_DATA(0x2D24, "vehicle/"));
 fn_1_80270(&params,entry);
-fn_1_12AB38(data+0x2D30);
+fn_1_12AB38(FN_16_1D18_DATA(0x2D30, ".."));
 {
 struct fn_16_1D18_State *second = (struct fn_16_1D18_State *)&lbl_1_bss_8B614;
 s32 off = state->index*0x440;
@@ -37552,7 +37674,7 @@ fn_800713E0(*(void **)(objects+off+second->slot*12),(void *)(uptr)((struct Entry
 fn_1_8019C(*(void **)(objects+state->index*0x440+second->slot*12));
 }
 {
-s32 *handles = (s32 *)(data+0x2B54);
+s32 *handles = (s32 *)FN_16_1D18_DATA(0x2B54, &lbl_16_data_82B54);
 fn_1_47F74(handles[state->index]);
 }
 lbl_1_bss_8B614.flags=0;
@@ -37771,11 +37893,11 @@ void fn_16_23A8(void) {
 /* --- rel/profile/fn_16_24A4.c --- */
 
 void fn_16_24A4(u32 arg0) {
-    u32 v0;
-    u32 t0;
+    uptr v0;
+    uptr t0;
     v0 = arg0;
     if ((s32)lbl_16_data_82B00 != -1) {
-    v0 = *(u32 *)&lbl_16_bss_150;
+    v0 = lbl_16_bss_150;
     t0 = fn_1_435C(v0);
     v0 = t0;
     v0 = *(u32 *)&lbl_16_data_82B00;
@@ -38454,7 +38576,12 @@ FZGX_OWNER(lbl_16_data_82DB0);
 #define fn_16_3BCC__fzgx_obj_lbl_16_data_82DB0 (*(char (*)[4])(lbl_16_data_82DB0__fzgx_owner + 0x0))
 #endif
 u8 fn_16_3BCC__fzgx_pool_gap_82DB4[0x174] = {1};
+#ifdef __MWERKS__
 char *fn_16_3BCC__fzgx_obj_lbl_16_data_82F28[17][6] = {{(char *)1}};
+#else
+/* a layout primer under MWCC (units.json binds it to the table): elsewhere it is the table itself */
+#define fn_16_3BCC__fzgx_obj_lbl_16_data_82F28 (*(char *(*)[17][6])&lbl_16_data_82F28)
+#endif
 u8 fn_16_3BCC__fzgx_pool_gap_830C0[0x378] = {1};
 
 #pragma push
@@ -39485,7 +39612,7 @@ void fn_16_61D4(void) {
         pkt.unk_0c = 3.0f;
         pkt.unk_2c = val.value;
         pkt.unk_30 = 14;
-        fn_1_8D3F8(&lbl_16_bss_154[25], &pkt, (void *)(s32 (*)(u32))(fn_16_607C), &lbl_1_bss_8B614);
+        fn_1_8D3F8((f32 *)((u8 *)lbl_16_bss_154 + sizeof(CarPanel)), &pkt, (void *)(s32 (*)(u32))(fn_16_607C), &lbl_1_bss_8B614);
         pkt = (*((const ProfilePacket *)&lbl_1_rodata_26F8));
         pkt.unk_00 = *(u32 *)(&(((u8 *)&lbl_16_data_830C0))[(s16)fn_1_12C930(lbl_1_bss_8B614.unk_0c) * 16]
                              + lbl_1_bss_8B614.unk_30 * 4);
@@ -39507,7 +39634,7 @@ void fn_16_61D4(void) {
         pkt.unk_0c = 3.0f;
         pkt.unk_2c = 1.0f;
         pkt.unk_30 = 14;
-        fn_1_8D3F8(&lbl_16_bss_154[25], &pkt, (void *)(s32 (*)(u32))(fn_16_607C), &lbl_1_bss_8B614);
+        fn_1_8D3F8((f32 *)((u8 *)lbl_16_bss_154 + sizeof(CarPanel)), &pkt, (void *)(s32 (*)(u32))(fn_16_607C), &lbl_1_bss_8B614);
         return;
     }
     pkt = (*((const ProfilePacket *)&lbl_1_rodata_26F8));

@@ -57,6 +57,13 @@ extern u32 lbl_8_bss_228;
 extern u32 lbl_8_bss_22C;
 #endif
 extern f32 lbl_8_rodata_0[];
+#ifndef __MWERKS__
+extern const f32 lbl_8_rodata_1C;
+extern const f32 lbl_8_rodata_38;
+extern const f32 lbl_8_rodata_3C;
+extern const f32 lbl_8_rodata_40;
+extern const f32 lbl_8_rodata_44;
+#endif
 extern u8 lbl_1_bss_9C8[];
 extern u8 lbl_1_bss_9F8[];
 extern u8 lbl_1_bss_8B3A0[];
@@ -451,7 +458,17 @@ static void fzgx_data_layout_lbl_8_data_0(void) {
 
 int fn_8_4D8(u32 *obj) {
     
+#ifdef __MWERKS__
     f32 *pool = lbl_8_rodata_0;
+#else
+    /* the data unit defines the literal pool's words as separate objects */
+    f32 pool[18] = {lbl_8_rodata_0[0]};
+    pool[7] = lbl_8_rodata_1C;
+    pool[14] = lbl_8_rodata_38;
+    pool[15] = lbl_8_rodata_3C;
+    pool[16] = lbl_8_rodata_40;
+    pool[17] = lbl_8_rodata_44;
+#endif
 #define steps ((s16 *)fn_8_0__fzgx_pool_data_lbl_8_data_0_3D8)  /* {wait, cmd} pairs */
     s16 *cmds;
     s16 cmd;

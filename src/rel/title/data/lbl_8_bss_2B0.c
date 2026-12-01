@@ -2,6 +2,9 @@
 #include "types.h"
 #include "rel/title/operation.h"
 
+/* Outside MWCC these objects are members of TitleOperationState (rel/title/operation_state.h). */
+#ifdef __MWERKS__
+
 extern uptr lbl_8_bss_2B0;
 extern u32 lbl_8_bss_2B4;
 
@@ -12,3 +15,4 @@ __declspec(section ".data") u32 lbl_8_bss_2B4 __attribute__((aligned(4)));
 
 
 __declspec(section ".data") uptr lbl_8_bss_2B0 __attribute__((aligned(16)));
+#endif

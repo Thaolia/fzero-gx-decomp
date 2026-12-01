@@ -44,7 +44,7 @@ extern void* fn_1_48E8(u32, u32);
 extern int OSLink(void *newModule, void *bss);
 extern void OSReport(const char*, ...);
 extern u32 fn_80008E84(u32);
-extern u8 lbl_1_bss_7ACF8[8];
+extern void *lbl_1_bss_7ACF8[2];
 extern void strcpy(void *, const void *);
 extern void strcat(void *, const void *);
 
@@ -504,7 +504,7 @@ extern void* fn_1_48E8(u32, u32);
 extern int OSLink(void *newModule, void *bss);
 extern void OSReport(const char*, ...);
 extern u32 fn_80008E84(u32);
-extern u8 lbl_1_bss_7ACF8[8];
+extern void *lbl_1_bss_7ACF8[2];
 extern void strcpy(void *, const void *);
 extern void strcat(void *, const void *);
 
@@ -1100,7 +1100,7 @@ void fn_1_D2FC0(void) {
     strcpy(&loc_8, "fze.");
     strcat(&loc_8, "window");
     strcat(&loc_8, ".rel");
-    fn_1_D3020(&loc_8, (Output *)&lbl_1_bss_7ACF8);
+    fn_1_D3020(&loc_8, (Output *)lbl_1_bss_7ACF8);
 }
 /* fzgx:end fn_1_D2FC0 */
 

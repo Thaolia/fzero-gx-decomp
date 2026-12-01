@@ -571,6 +571,9 @@ void fn_1_72980(Fn_1_72980_Obj *arg0) {
 /* fzgx:end fn_1_72980 */
 
 /* fzgx:begin fn_1_729F8 */
+/* The fields lie in lbl_1_bss_6D1A8 (0x8D0 past lbl_1_bss_6C8D8): outside MWCC the view starts
+ * there, and the font packet 0x58 bytes before it is lbl_1_bss_6D14C + 4. */
+#ifdef __MWERKS__
 struct fn_1_729F8_Bss {
     u8 pad_0[0x8D0];
     uptr unk_8D0;
@@ -579,6 +582,19 @@ struct fn_1_729F8_Bss {
     u16 unk_8D8;
     u8 unk_8DA;
 };
+#define SCREEN_EFFECT_729F8_BSS lbl_1_bss_6C8D8
+#define SCREEN_EFFECT_729F8_PACKET ((u8 *)&p_bss->unk_8D0 - 0x58)
+#else
+struct fn_1_729F8_Bss {
+    uptr unk_8D0;
+    u16 unk_8D4;
+    u16 unk_8D6;
+    u16 unk_8D8;
+    u8 unk_8DA;
+};
+#define SCREEN_EFFECT_729F8_BSS lbl_1_bss_6D1A8
+#define SCREEN_EFFECT_729F8_PACKET ((u8 *)&lbl_1_bss_6D14C + 4)
+#endif
 
 struct fn_1_729F8_Data {
     u8 pad_0[0x150];
@@ -656,7 +672,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
     i = 0;
     id = 0;
 
-    p_bss = (struct fn_1_729F8_Bss *)&lbl_1_bss_6C8D8;
+    p_bss = (struct fn_1_729F8_Bss *)&SCREEN_EFFECT_729F8_BSS;
 
     { const union Color initial = {{0xFF,0xFF,0xFF,0xFF}}; color80 = initial; }
     v18C[0] = 0.0f;
@@ -1248,7 +1264,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         v168[1] = v174[1] = 0.0f;
         v180[1] = v18C[1] = arg0->unk_EE;
         fn_1_77200(arg0);
-        fn_1_4E220((u8 *)&p_bss->unk_8D0 - 0x58, 1, 1, 2, 33);
+        fn_1_4E220(SCREEN_EFFECT_729F8_PACKET, 1, 1, 2, 33);
         fn_80074660(2);
         fn_80073678(2);
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -2037,7 +2053,17 @@ void fn_1_76DC0(s32 arg0) {
 /* fzgx:end fn_1_76DC0 */
 
 /* fzgx:begin fn_1_76EB8 */
+/* lbl_1_data_1DAB0/1DAB4/1DAB8, 0x150 past lbl_1_data_1D960: outside MWCC they are read by name. */
+#ifdef __MWERKS__
 struct EffectTail { u32 unk_150; f32 unk_154; f32 unk_158; };
+#define SCREEN_EFFECT_TAIL_COLOR ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_150
+#define SCREEN_EFFECT_TAIL_154 ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_154
+#define SCREEN_EFFECT_TAIL_158 ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_158
+#else
+#define SCREEN_EFFECT_TAIL_COLOR (*(u32 *)lbl_1_data_1DAB0)
+#define SCREEN_EFFECT_TAIL_154 lbl_1_data_1DAB4
+#define SCREEN_EFFECT_TAIL_158 lbl_1_data_1DAB8
+#endif
 void fn_1_76EB8(void) {
     Obj_1_data_1D960 *p_lbl_1_data_1D960;
     s32 lab_t1;
@@ -2049,7 +2075,7 @@ void fn_1_76EB8(void) {
     u32 loc_8;
     u16 t29;
     p_lbl_1_data_1D960 = &lbl_1_data_1D960;
-    loc_8 = ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_150;
+    loc_8 = SCREEN_EFFECT_TAIL_COLOR;
     fn_800736C0(0, SCREEN_EFFECT_COLOR_ARG(loc_8));
     fn_800724C8();
     fn_8007245C(8704);
@@ -2081,8 +2107,8 @@ void fn_1_76EB8(void) {
     fn_800728A8(1, 1, lab_t2, 0);
     fn_80072864(2);
     v0 = 0.5f;
-    v1 = (v0 * ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_154);
-    v2 = (v0 * ((struct EffectTail *)((u8 *)p_lbl_1_data_1D960 + 0x150))->unk_158);
+    v1 = (v0 * SCREEN_EFFECT_TAIL_154);
+    v2 = (v0 * SCREEN_EFFECT_TAIL_158);
     v3 = (v0-v1);
     v4 = (v0-v2);
     v5 = (v0+v1);
@@ -2337,7 +2363,7 @@ u32 fn_1_77C5C__lbl_1_bss_6C8E4;
 u32 fn_1_77C5C__lbl_1_bss_6C8E8;
 Obj_1_bss_6C8EC fn_1_77C5C__lbl_1_bss_6C8EC;
 Obj_1_bss_6D14C fn_1_77C5C__lbl_1_bss_6D14C;
-u32 fn_1_77C5C__lbl_1_bss_6D1A8[3];
+uptr fn_1_77C5C__lbl_1_bss_6D1A8[3];
 #else
 FZGX_OWNER(lbl_1_bss_6C8E4);
 #define fn_1_77C5C__lbl_1_bss_6C8E4 (*(u32 *)(lbl_1_bss_6C8E4__fzgx_owner + 0x0))
@@ -2348,7 +2374,7 @@ FZGX_OWNER(lbl_1_bss_6C8EC);
 FZGX_OWNER(lbl_1_bss_6D14C);
 #define fn_1_77C5C__lbl_1_bss_6D14C (*(Obj_1_bss_6D14C *)(lbl_1_bss_6D14C__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_bss_6D1A8);
-#define fn_1_77C5C__lbl_1_bss_6D1A8 (*(u32 (*)[3])(lbl_1_bss_6D1A8__fzgx_owner + 0x0))
+#define fn_1_77C5C__lbl_1_bss_6D1A8 (*(uptr (*)[3])(lbl_1_bss_6D1A8__fzgx_owner + 0x0))
 #endif
 static BOOL sGridInit;
 static Node sGridNode;

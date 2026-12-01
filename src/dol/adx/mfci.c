@@ -47,7 +47,7 @@ unsigned long strtoul(const char *str, char **endptr, int base);
 void *memcpy(void *dst, const void *src, unsigned long n);
 void *memset(void *dst, int c, unsigned long n);
 char *strcpy(char *dst, const char *src);
-u32 fn_80059B44(void);
+void fn_80059B44(void);
 void fn_80059AE0(void);
 
 #pragma section code_type ".fzgxpool"
@@ -135,7 +135,7 @@ static inline unsigned char *mfci_get_adr_size(const char *filename, int *file_s
 }
 
 
-u32 fn_80059AB4(void);
+void fn_80059AB4(void);
 extern u32 lbl_80092634[];
 extern u32 lbl_8009264C[];
 extern u32 lbl_80092664[];
@@ -336,7 +336,7 @@ u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
     uptr v1;
     uptr v2;
     u32 v3;
-    u32 t0, t1, t2;
+    u32 t0;
     v0 = arg0;
     if (arg0 == 0) {
         v1 = arg1;
@@ -351,8 +351,7 @@ u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
         }
         v0 = 0;
     } else {
-        t1 = fn_80059B44();
-        v0 = t1;
+        fn_80059B44();
         if ((s32)arg2 == 0) {
             *(u32 *)((u8 *)arg0 + 16) = arg1;
         } else {
@@ -371,8 +370,7 @@ u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
         }
         *(u32 *)((u8 *)arg0 + 16) = v3;
         *(u32 *)((u8 *)arg0 + 16) = (s32)*(u32 *)((u8 *)arg0 + 16) > 0 ? *(u32 *)((u8 *)arg0 + 16) : 0;
-        t2 = fn_80059AB4();
-        v0 = t2;
+        fn_80059AB4();
         v0 = *(u32 *)(arg0 + 16);
     }
     return v0;

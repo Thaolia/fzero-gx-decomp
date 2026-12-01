@@ -3,16 +3,17 @@
 
 #include "types.h"
 
+/* 22 entries of nine handlers (0x24 bytes); entries 0 and 21 are empty */
 typedef struct {
-    u32 at_0;
-    u32 at_4;
-    u32 at_8;
-    u32 at_C;
-    u32 at_10;
-    u32 at_14;
-    u32 at_18;
-    u32 at_1C;
-    u32 at_20;
+    void (*at_0)(void);
+    void (*at_4)(void);
+    void (*at_8)(void);
+    void (*at_C)(void);
+    void (*at_10)(void);
+    void (*at_14)(void);
+    void (*at_18)(void);
+    void (*at_1C)(void);
+    void (*at_20)(void);
     void (*at_24)(void);
     void (*at_28)(void);
     void (*at_2C)(void);
@@ -193,15 +194,15 @@ typedef struct {
     void (*at_2E8)(void);
     void (*at_2EC)(void);
     void (*at_2F0)(void);
-    u32 at_2F4;
-    u32 at_2F8;
-    u32 at_2FC;
-    u32 at_300;
-    u32 at_304;
-    u32 at_308;
-    u32 at_30C;
-    u32 at_310;
-    u32 at_314;
+    void (*at_2F4)(void);
+    void (*at_2F8)(void);
+    void (*at_2FC)(void);
+    void (*at_300)(void);
+    void (*at_304)(void);
+    void (*at_308)(void);
+    void (*at_30C)(void);
+    void (*at_310)(void);
+    void (*at_314)(void);
 } Data_lbl_1_data_2ABAC;
 extern Data_lbl_1_data_2ABAC lbl_1_data_2ABAC;
 

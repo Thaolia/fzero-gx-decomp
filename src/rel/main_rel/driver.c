@@ -2131,15 +2131,15 @@ extern char *strcpy(char *, const char *);
 extern size_t strlen(const char *);
 
 /* fn_1_A8FA0__lbl_1_bss_6F648 heads a cluster of this TU's .bss objects addressed off one base */
-static fn_1_A8FA0_Header fn_1_A8FA0__lbl_1_bss_6F648;
 #ifdef __MWERKS__
+static fn_1_A8FA0_Header fn_1_A8FA0__lbl_1_bss_6F648;
 static char fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10[0x1000];
-#else
-#include "fzgx_interior.h"
-FZGX_OWNER(lbl_1_bss_6F648);
-#define fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10 (*(char (*)[4096])(lbl_1_bss_6F648__fzgx_owner + 0x10))
-#endif
 static fn_1_A8FA0_Entry fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[0x100];
+#else
+#define fn_1_A8FA0__lbl_1_bss_6F648 (*(fn_1_A8FA0_Header *)&lbl_1_bss_6F648)
+#define fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10 (lbl_1_bss_6F648.unk_10)
+#define fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0 (*(fn_1_A8FA0_Entry (*)[0x100])lbl_1_bss_70658)
+#endif
 #ifdef __MWERKS__
 static s32 fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0;
 #else
@@ -2326,27 +2326,26 @@ typedef struct {
 
 /* the retail TU's .data and .bss objects this function uses, at their retail offsets, so MWCC addresses them
  * off one section base each */
-u32 fn_1_A9250__fzgx_obj_lbl_1_data_35990[3] = {3, 3, 0};
 #ifdef __MWERKS__
+u32 fn_1_A9250__fzgx_obj_lbl_1_data_35990[3] = {3, 3, 0};
 s32 fn_1_A9250__fzgx_obj_lbl_1_data_3599C = 1;
 #else
+#define fn_1_A9250__fzgx_obj_lbl_1_data_35990 lbl_1_data_35990
 FZGX_OWNER(lbl_1_data_3599C);
 #define fn_1_A9250__fzgx_obj_lbl_1_data_3599C (*(s32 *)(lbl_1_data_3599C__fzgx_owner + 0x0))
 #endif
 
+#ifdef __MWERKS__
 fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_6F648;
-#ifdef __MWERKS__
 char fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10[0x1000];
-#else
-FZGX_OWNER(lbl_1_bss_6F648);
-#define fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10 (*(char (*)[4096])(lbl_1_bss_6F648__fzgx_owner + 0x10))
-#endif
 fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_70658[0x100];
-#ifdef __MWERKS__
 s32 fn_1_A9250__fzgx_obj_lbl_1_bss_71658;
 s32 fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4;
 s32 fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8;
 #else
+#define fn_1_A9250__fzgx_obj_lbl_1_bss_6F648 (*(fn_1_A948C_Header *)&lbl_1_bss_6F648)
+#define fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10 (lbl_1_bss_6F648.unk_10)
+#define fn_1_A9250__fzgx_obj_lbl_1_bss_70658 (*(fn_1_A948C_Header (*)[0x100])lbl_1_bss_70658)
 FZGX_OWNER(lbl_1_bss_71658);
 #define fn_1_A9250__fzgx_obj_lbl_1_bss_71658 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x0))
 #define fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x4))
@@ -2428,16 +2427,16 @@ int fn_1_A948C(const char *str) {
 
 /* fzgx:begin fn_1_A96BC */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-uptr fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[4];
 #ifdef __MWERKS__
+uptr fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[4];
 u32 fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10[1024];
 u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_70658[1024];
 u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[6];
+#define FN_1_A96BC_BUF_SLOT fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[3]
 #else
-FZGX_OWNER(lbl_1_bss_6F648);
-#define fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10 (*(u32 (*)[1024])(lbl_1_bss_6F648__fzgx_owner + 0x10))
-FZGX_OWNER(lbl_1_bss_70658);
-#define fn_1_A96BC__fzgx_obj_lbl_1_bss_70658 (*(u32 (*)[1024])(lbl_1_bss_70658__fzgx_owner + 0x0))
+/* retail word 3 of the print header is its string cursor */
+#define FN_1_A96BC_BUF_SLOT (*(uptr *)&lbl_1_bss_6F648.unk_C)
+#define fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10 (lbl_1_bss_6F648.unk_10)
 FZGX_OWNER(lbl_1_bss_71658);
 #define fn_1_A96BC__fzgx_obj_lbl_1_bss_71658 (*(u32 (*)[6])(lbl_1_bss_71658__fzgx_owner + 0x0))
 #endif
@@ -2445,16 +2444,18 @@ FZGX_OWNER(lbl_1_bss_71658);
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_A96BC_fzgx_bss_prime(void) {
     volatile u32 s;  /* fzgx-allow: S2 primer sink */
+#ifdef __MWERKS__
     s = fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[0];
     s = fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10[0];
     s = fn_1_A96BC__fzgx_obj_lbl_1_bss_70658[0];
+#endif
     s = fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[0];
 }
 #pragma section code_type ".text"
 
 void fn_1_A96BC(void) {
     fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[0] = 0;
-    fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[3] = (uptr)fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10;
+    FN_1_A96BC_BUF_SLOT = (uptr)fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10;
 }
 /* fzgx:end fn_1_A96BC */
 

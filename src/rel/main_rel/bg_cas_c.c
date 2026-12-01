@@ -5,6 +5,7 @@
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_state.h"
 #include "mathutil_lc.h"
 #include "font_color.h"
 #include "game/main_rel/car_types.h"
@@ -197,7 +198,9 @@ extern void lbl_8006D758(void);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
+#endif
 extern void fn_1_7F230(void *arg0, u32 arg1, f32 arg2);
 extern void fn_1_FFC60(void *arg0);
 extern void fn_1_FEC7C(void *object);
@@ -206,7 +209,9 @@ extern void fn_1_FC60C(void);
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
 extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_850E0[256];
+#endif
 extern void fn_80038F10(f32* out);
 extern void GXGetScissor(u32 *left, u32 *top, u32 *width, u32 *height);
 extern void GXGetProjectionv(f32* out);
@@ -288,8 +293,7 @@ extern void fn_1_FBC5C(u8 idx);
 #ifdef __MWERKS__
 extern Obj_1_bss_850C6 lbl_1_bss_850C0__fzgx_offset_6;
 #else
-FZGX_OWNER(lbl_1_bss_850C0);
-#define lbl_1_bss_850C0__fzgx_offset_6 (*(Obj_1_bss_850C6 *)(lbl_1_bss_850C0__fzgx_owner + 0x6))
+#define lbl_1_bss_850C0__fzgx_offset_6 (*(Obj_1_bss_850C6 *)&bg_cas_state.unk_6)
 #endif
 extern s16 camera_get_output(void);
 extern s32 camera_get_state(void);
@@ -319,32 +323,26 @@ f32 fn_1_FC414__fzgx_obj_lbl_1_bss_850D4;
 f32 fn_1_FC414__fzgx_obj_lbl_1_bss_850D8;
 u32 fn_1_FC414__lbl_1_bss_850D8__fzgx_offset_4;
 #else
-FZGX_OWNER(lbl_1_bss_850C0);
-#define fn_1_FC414__fzgx_obj_lbl_1_bss_850C0 (*(u32 *)(lbl_1_bss_850C0__fzgx_owner + 0x0))
-#define fn_1_FC414__lbl_1_bss_850C0__fzgx_offset_4 (*(u16 *)(lbl_1_bss_850C0__fzgx_owner + 0x4))
-#define fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_0 (*(u16 *)(lbl_1_bss_850C0__fzgx_owner + 0x6))
-#define fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_2 (*(u32 (*)[2])(lbl_1_bss_850C0__fzgx_owner + 0x8))
-#define fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_A (*(u32 *)(lbl_1_bss_850C0__fzgx_owner + 0x10))
-FZGX_OWNER(lbl_1_bss_850D4);
-#define fn_1_FC414__fzgx_obj_lbl_1_bss_850D4 (*(f32 *)(lbl_1_bss_850D4__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_1_bss_850D8);
-#define fn_1_FC414__fzgx_obj_lbl_1_bss_850D8 (*(f32 *)(lbl_1_bss_850D8__fzgx_owner + 0x0))
-#define fn_1_FC414__lbl_1_bss_850D8__fzgx_offset_4 (*(u32 *)(lbl_1_bss_850D8__fzgx_owner + 0x4))
+#define fn_1_FC414__fzgx_obj_lbl_1_bss_850C0 (bg_cas_state.unk_0)
+#define fn_1_FC414__lbl_1_bss_850C0__fzgx_offset_4 (*(u16 *)&bg_cas_state.unk_4)
+#define fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_0 (*(u16 *)&bg_cas_state.unk_6)
+#define fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_2 (bg_cas_state.unk_8)
+#define fn_1_FC414__lbl_1_bss_850C6__fzgx_offset_A (bg_cas_state.unk_10)
+#define fn_1_FC414__fzgx_obj_lbl_1_bss_850D4 (bg_cas_state.unk_14)
+#define fn_1_FC414__fzgx_obj_lbl_1_bss_850D8 (bg_cas_state.unk_18)
+#define fn_1_FC414__lbl_1_bss_850D8__fzgx_offset_4 (bg_cas_state.unk_1C)
 #endif
 #ifdef __MWERKS__
 u8 fn_1_FC414__lbl_1_bss_850E0[0x100];
 u8 fn_1_FC414__lbl_1_bss_851E0[0x20];
 #else
-FZGX_OWNER(lbl_1_bss_850E0);
-#define fn_1_FC414__lbl_1_bss_850E0 (*(u8 (*)[256])(lbl_1_bss_850E0__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_1_bss_851E0);
-#define fn_1_FC414__lbl_1_bss_851E0 (*(u8 (*)[32])(lbl_1_bss_851E0__fzgx_owner + 0x0))
+#define fn_1_FC414__lbl_1_bss_850E0 (bg_cas_state.unk_20)
+#define fn_1_FC414__lbl_1_bss_851E0 (bg_cas_state.unk_120)
 #endif
 #ifdef __MWERKS__
 u32 fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20;
 #else
-FZGX_OWNER(lbl_1_bss_851E0);
-#define fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20 (*(u32 *)(lbl_1_bss_851E0__fzgx_owner + 0x20))
+#define fn_1_FC414__lbl_1_bss_851E0__fzgx_offset_20 (bg_cas_state.unk_140)
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -451,13 +449,6 @@ void fn_1_FC60C(void) {
 
 
 
-typedef struct {
-    u8 pad_0[0x14];
-    f32 unk_14;
-    f32 unk_18;
-    u8 pad_1C[0x124];
-    u32 unk_140;
-} BssPool;
 
 typedef struct { f32 m[16]; } Mat44;
 typedef struct { f32 m[6]; } View;
@@ -466,7 +457,7 @@ typedef struct {u8 pad[0x10428]; void (*unk_10428)(void *,Texture *); } Owner;
 
 void fn_1_FC760(void *arg0, Texture *arg1) {
 Pool *p_ro = (Pool *)&lbl_1_rodata_7600;
-BssPool *p_bss = (BssPool *)&lbl_1_bss_850C0;
+BgCasState *p_bss = &BG_CAS_STATE;
 f32 v0,v1,v2;
 f32 near,far,range;
 f32 scale,ratio;
@@ -1560,11 +1551,11 @@ cas_draw_nested(ref, ctx);
 /* fzgx:begin fn_1_FE5C4 */
 
 
-void fn_1_FE5C4(u8 arg0, u32 arg1, u32 arg2, u8 arg3) {
+void fn_1_FE5C4(u8 arg0, uptr arg1, uptr arg2, u8 arg3) {
     lbl_1_bss_850C0.unk_4 = arg3;
     lbl_1_bss_850C0.unk_5 = arg0;
-    *(u32 *)((u8 *)&lbl_1_bss_850C0 + 0x8) = arg2;
-    *(u32 *)((u8 *)&lbl_1_bss_850C0 + 0xc) = arg1;
+    BG_CAS_STATE.unk_8 = (void *)arg2;
+    BG_CAS_STATE.unk_C = (u8 *)arg1;
 }
 #undef FD844_SLOT
 /* fzgx:end fn_1_FE5C4 */

@@ -309,7 +309,7 @@ extern u32 fn_1_58C4(void);
 extern void fn_1_5948(s16);
 extern void fn_1_627C(s32 index);
 extern void fn_1_6400(void);
-extern void fn_1_3FDA8(u32, u32);
+extern void fn_1_3FDA8(uptr, uptr);
 extern u32 fn_1_3FC9C(void);
 extern void fn_1_3EF14(void *);
 extern void fn_1_41048(void);

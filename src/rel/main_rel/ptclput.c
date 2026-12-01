@@ -1,6 +1,8 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ptclput.h"
+#include "rel/main_rel/ptclput_state.h"
+#include "layout_check.h"
 #include "psvec.h"
 #include "dolphin/hw_regs.h"
 
@@ -8,7 +10,9 @@ extern Obj_1_bss_6EA88 lbl_1_bss_6EA88;
 
 
 
+#ifdef __MWERKS__
 __declspec(section ".data") Obj_1_bss_6EA88 lbl_1_bss_6EA88 __attribute__((aligned(8)));
+#endif
 
 struct fn_1_9F870_lbl_801A6410 {
     u32 unk_0;
@@ -45,25 +49,24 @@ extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006D848(f32);
 extern void lbl_8006DFC4(void *);
+#ifdef __MWERKS__
 extern u16 lbl_1_bss_6EA94;
+#endif
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_6EA90;
+#endif
 
 /* fzgx:begin fn_1_9F7DC */
-struct fn_1_9F7DC_lbl_1_bss_6EA88 {
-    uptr unk_0;
-    uptr unk_4;
-    uptr unk_8;
-};
 struct fn_1_9F7DC_lbl_801A6410 {
     u32 unk_0;
 };
 
 void fn_1_9F7DC(void) {
-    struct fn_1_9F7DC_lbl_1_bss_6EA88 *p_lbl_1_bss_6EA88;
-    p_lbl_1_bss_6EA88 = (struct fn_1_9F7DC_lbl_1_bss_6EA88 *)&lbl_1_bss_6EA88;
+    PtclPutState *p_lbl_1_bss_6EA88;
+    p_lbl_1_bss_6EA88 = &PTCLPUT_STATE;
 
     p_lbl_1_bss_6EA88->unk_0 =
         (uptr)fn_1_45D0((*(struct fn_1_9F7DC_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x4000, (const char *)&lbl_1_data_2CD20, 0x4c1);
@@ -75,15 +78,9 @@ void fn_1_9F7DC(void) {
 /* fzgx:end fn_1_9F7DC */
 
 /* fzgx:begin fn_1_9F870 */
-struct fn_1_9F870_lbl_1_bss_6EA88 {
-    uptr unk_0;
-    uptr unk_4;
-    uptr unk_8;
-};
-
 void fn_1_9F870(void) {
-    struct fn_1_9F870_lbl_1_bss_6EA88 *p_lbl_1_bss_6EA88;
-    p_lbl_1_bss_6EA88 = (struct fn_1_9F870_lbl_1_bss_6EA88 *)&lbl_1_bss_6EA88;
+    PtclPutState *p_lbl_1_bss_6EA88;
+    p_lbl_1_bss_6EA88 = &PTCLPUT_STATE;
     fn_1_46B4(lbl_801A6410.unk_0, (void *)p_lbl_1_bss_6EA88->unk_0, (const char *)(&lbl_1_data_2CD20), 1226);
     fn_1_46B4(lbl_801A6410.unk_0, (void *)p_lbl_1_bss_6EA88->unk_4, (const char *)(&lbl_1_data_2CD20), 1227);
     fn_1_46B4(lbl_801A6410.unk_0, (void *)p_lbl_1_bss_6EA88->unk_8, (const char *)(&lbl_1_data_2CD20), 1228);
@@ -98,17 +95,19 @@ void fn_1_9F8FC(void) {
 /* fzgx:end fn_1_9F8FC */
 
 /* fzgx:begin fn_1_9F914 */
+/* Reached through the two-pointer view: MWCC keeps the 16-bit mask only when the counter is not a member. */
+#define QUEUED(o) (*(u16 *)((u8 *)(o) + LAYOUT_OFFSETOF(PtclPutState, unk_C)))
 int fn_1_9F914(const void *src0, const void *src1) {
-    Obj_1_bss_6EA88 *obj = &lbl_1_bss_6EA88;
+    Obj_1_bss_6EA88 *obj = PTCLPUT_BUFFERS;
 
-    if (*(u16 *)((u8 *)obj + 0xc) == 0x100) {
+    if (QUEUED(obj) == 0x100) {
         return 0;
     }
     fn_80008BA8((void *)(obj->unk_0 +
-                    ((*(u16 *)((u8 *)obj + 0xc) & 0xffff) << 6)), (void *)src0, 0x40);
+                    ((QUEUED(obj) & 0xffff) << 6)), (void *)src0, 0x40);
     fn_80008BA8((void *)(obj->unk_4 +
-                    (*(u16 *)((u8 *)obj + 0xc) << 6)), (void *)src1, 0x40);
-    *(u16 *)((u8 *)obj + 0xc) = *(u16 *)((u8 *)obj + 0xc) + 1;
+                    (QUEUED(obj) << 6)), (void *)src1, 0x40);
+    QUEUED(obj) = QUEUED(obj) + 1;
     return 1;
 }
 /* fzgx:end fn_1_9F914 */
@@ -156,13 +155,7 @@ s32 fn_1_9F9A4(void *arg0) {
 
 /* end game/main_rel/ptclput_types.h */
 
-typedef struct {
-    uptr unk_0;
-    uptr unk_4;
-    uptr unk_8;
-    u16 unk_C;
-    u16 unk_E;
-} fn_1_9FA18_Mgr;
+typedef PtclPutState fn_1_9FA18_Mgr;
 
 typedef struct {
     f32 x;
@@ -206,7 +199,7 @@ void fn_1_9FA18(void) {
     fn_1_9FA18_Entry e;
     f32 m[3][4];
 
-    mgr = (fn_1_9FA18_Mgr *)&lbl_1_bss_6EA88;
+    mgr = &PTCLPUT_STATE;
     fn_80074788(0);
     fn_80072864(0);
     fn_800745A4(0, 1, 4, 60, 0, 125);

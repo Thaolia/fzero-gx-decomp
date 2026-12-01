@@ -3058,6 +3058,7 @@ typedef struct {
 
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between */
+#ifdef __MWERKS__
 char fn_1_14C35C__fzgx_obj_lbl_1_data_42878[4] = "NON";
 u8 fn_1_14C35C__fzgx_pool_gap_4[0x5FC] = {1};
 /* Shift-JIS full-width letters, punctuation and digits, two bytes per character */
@@ -3096,12 +3097,32 @@ fn_1_14C35C_Table fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_B4 = {
      {(char *)fn_1_14C35C__fzgx_obj_lbl_1_data_42F34, 0xC}},
     4,
 };
+#else
+/* Outside MWCC the names are the retail objects, so the table pointers are retail's and the
+ * returned characters point into the shared tables. */
+#include "rel/main_rel/data/lbl_1_data_42F34.h"
+extern char lbl_1_data_42E78[60];
+extern char lbl_1_data_42EB4[60];
+extern char lbl_1_data_42EF0[68];
+#define fn_1_14C35C__fzgx_obj_lbl_1_data_42E78 (*(u16 (*)[30])lbl_1_data_42E78)
+#define fn_1_14C35C__fzgx_obj_lbl_1_data_42EB4 (*(u16 (*)[30])lbl_1_data_42EB4)
+#define fn_1_14C35C__fzgx_obj_lbl_1_data_42EF0 (*(u16 (*)[34])lbl_1_data_42EF0)
+#define fn_1_14C35C__fzgx_obj_lbl_1_data_42F34 (*(u16 (*)[14])&lbl_1_data_42F34)
+#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_1C (*(u8 (*)[29])&lbl_1_data_42F34.at_1C)
+#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_3C (*(u8 (*)[29])&lbl_1_data_42F34.at_3C)
+#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_5C (*(u8 (*)[33])&lbl_1_data_42F34.at_5C)
+#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_80 (*(u8 (*)[13])&lbl_1_data_42F34.at_80)
+#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_90 (*(fn_1_14C35C_Table *)&lbl_1_data_42F34.at_90)
+#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_B4 (*(fn_1_14C35C_Table *)&lbl_1_data_42F34.at_B4)
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink */
+#ifdef __MWERKS__
     s = *(u8 *)&fn_1_14C35C__fzgx_obj_lbl_1_data_42878;
     s = *(u8 *)&fn_1_14C35C__fzgx_pool_gap_4;
+#endif
     s = *(u8 *)&fn_1_14C35C__fzgx_obj_lbl_1_data_42E78;
     s = *(u8 *)&fn_1_14C35C__fzgx_obj_lbl_1_data_42EB4;
     s = *(u8 *)&fn_1_14C35C__fzgx_obj_lbl_1_data_42EF0;
@@ -3542,6 +3563,7 @@ typedef struct {
 
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between */
+#ifdef __MWERKS__
 char fn_1_14C7F4__fzgx_obj_lbl_1_data_42878[4] = "NON";
 u8 fn_1_14C7F4__fzgx_pool_gap_4287C[0x6B8] = {1};
 u8 fn_1_14C7F4__fzgx_obj_lbl_1_data_42F34[0x90] = {1};
@@ -3549,6 +3571,13 @@ fn_1_14CAC8_Page fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90[4] = {{0, 1}};
 s32 fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0 = 4;
 fn_1_14CAC8_Page fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4[4] = {{0, 1}};
 u32 fn_1_14C7F4__fzgx_pool_gap_43008[2] = {4};
+#else
+/* the page tables are the retail objects inside lbl_1_data_42F34 */
+#include "rel/main_rel/data/lbl_1_data_42F34.h"
+#define fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90 (*(fn_1_14CAC8_Page (*)[4])&lbl_1_data_42F34.at_90)
+#define fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0 (*(s32 *)&lbl_1_data_42F34.at_B0)
+#define fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4 (*(fn_1_14CAC8_Page (*)[4])&lbl_1_data_42F34.at_B4)
+#endif
 
 /* the retail TU's .bss objects this function uses (lbl_1_bss_8E518 is the section base) */
 #ifdef __MWERKS__
@@ -3599,6 +3628,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_keep_17C(void) { const u32
 
 __declspec(section ".fzgxpool") static void fzgx_pool_data_prime(void) {
     void *volatile p;  /* fzgx-allow: S2 pool primer sink */
+#ifdef __MWERKS__
     p = fn_1_14C7F4__fzgx_obj_lbl_1_data_42878;
     p = fn_1_14C7F4__fzgx_pool_gap_4287C;
     p = fn_1_14C7F4__fzgx_obj_lbl_1_data_42F34;
@@ -3606,6 +3636,11 @@ __declspec(section ".fzgxpool") static void fzgx_pool_data_prime(void) {
     p = &fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0;
     p = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4;
     p = fn_1_14C7F4__fzgx_pool_gap_43008;
+#else
+    p = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90;
+    p = &fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0;
+    p = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4;
+#endif
 }
 __declspec(section ".fzgxpool") static void fn_1_14CAC8_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */

@@ -260,7 +260,7 @@ s32 ADXT_InsertSilence(ADXTHandle *handle, s32 channels, s32 samples) {
     return ((written_bytes + usable_bytes) / block_bytes) * 32;
 }
 
-s32 ADXT_IsEndcode(u32 arg0, u32 arg1, u32 *arg2) {
+s32 ADXT_IsEndcode(uptr arg0, u32 arg1, u32 *arg2) {
     uptr v0;
     v0 = arg0;
     if ((s32)arg1 < 2) {

@@ -5,7 +5,10 @@
 #include "rel/main_rel/custom_memcard.h"
 #include "fzgx_interior.h"
 #undef lbl_1_bss_8CA40
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_8CA40[];
+#endif
+#include "rel/main_rel/memcard_task.h"
 
 extern u32 lbl_801A6410;
 extern u8 fn_1_B7C00(void);
@@ -14,7 +17,9 @@ extern s32 fn_1_B7C5C(void);
 extern void OSReport(const char* format, ...);
 extern void fn_1_46B4(u32 arg0, void* arg1, u8* arg2, s32 arg3);
 extern void fn_80008BA8(void*, void*, s32);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_8CA6C[1605];
+#endif
 extern void fn_1_1324C4(void *arg0);
 extern void fn_1_132774(void *arg0);
 
@@ -35,7 +40,7 @@ __declspec(section ".data") u8 lbl_1_data_41930[0x10] __attribute__((aligned(8))
 // Reset the memcard state after reporting an unavailable card.
 
 void fn_1_1312F0(void) {
-    u8* state = (u8*)&lbl_1_bss_8CA40;
+    MemcardTask* state = &MEMCARD_TASK;
     void* memcard;
 
     if (fn_1_B7C00() == 0) {
@@ -43,13 +48,13 @@ void fn_1_1312F0(void) {
             OSReport((const char*)lbl_1_data_40EF8, fn_1_B7C5C());
         }
 
-        memcard = *(void**)(state + 0x18);
-        *(s32*)(state + 0x00) = -1;
-        *(s32*)(state + 0x08) = -1;
-        *(s32*)(state + 0x0c) = 0;
+        memcard = (void*)state->unk_18;
+        state->unk_0 = -1;
+        state->unk_8 = -1;
+        state->unk_C = 0;
         if (memcard != 0) {
             fn_1_46B4(lbl_801A6410, memcard, lbl_1_data_40EA4, 0x136);
-            *(void**)(state + 0x18) = 0;
+            state->unk_18 = 0;
         }
     }
 }
@@ -57,16 +62,6 @@ void fn_1_1312F0(void) {
 
 /* fzgx:begin fn_1_131390 */
 #include "dolphin/os/OSTime.h"
-
-typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[4];
-    u32 unk_10;
-    u8 pad_14[4];
-    uptr unk_18;
-} Fn131390MemcardState;
 
 extern u32 lbl_801A6410;
 extern u8 lbl_1_data_40EA4[0x54];
@@ -78,18 +73,18 @@ extern void fn_80008BEC(void* dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void* arg2);
 
 void fn_1_131390(void) {
-    Fn131390MemcardState* state = (Fn131390MemcardState*)&lbl_1_bss_8CA40;
+    MemcardTask* state = &MEMCARD_TASK;
     OSCalendarTime cal;
     MemcardRequest request;
     u8* buf;
 
     if (state->unk_10 == 0) {
         OSPanic((const char*)lbl_1_data_40EA4, 0x147, (const char*)lbl_1_data_40F0C);
-        state->unk_00 = -1;
-        state->unk_08 = -1;
+        state->unk_0 = -1;
+        state->unk_8 = -1;
         state->unk_10 = 0;
-    } else if (state->unk_08 == -1) {
-        state->unk_00 = -1;
+    } else if (state->unk_8 == -1) {
+        state->unk_0 = -1;
     } else {
         buf = (u8*)fn_1_4630(lbl_801A6410, 0x20700, lbl_1_data_40EA4, 0x154);
         state->unk_18 = (uptr)buf;
@@ -100,8 +95,8 @@ void fn_1_131390(void) {
         request.unk_0 = 3;
         request.unk_C = (void *)state->unk_18;
         request.unk_8 = 0;
-        fn_1_AA6D8(2, state->unk_08, &request);
-        state->unk_04 = 5;
+        fn_1_AA6D8(2, state->unk_8, &request);
+        state->unk_4 = 5;
     }
 }
 /* fzgx:end fn_1_131390 */
@@ -109,7 +104,7 @@ void fn_1_131390(void) {
 /* fzgx:begin fn_1_1314A4 */
 // Reset the card state and release the card after an unavailable-card report.
 void fn_1_1314A4(void) {
-    u8* state = (u8*)&lbl_1_bss_8CA40;
+    MemcardTask* state = &MEMCARD_TASK;
     void* card;
 
     if (fn_1_B7C00() == 0) {
@@ -117,55 +112,45 @@ void fn_1_1314A4(void) {
             OSReport((const char*)lbl_1_data_40EF8, fn_1_B7C5C());
         }
 
-        fn_80008BA8(*(void**)(state + 0x10),
-                    *(void**)(state + 0x18),
+        fn_80008BA8((void*)state->unk_10,
+                    (void*)state->unk_18,
                     0x20700);
 
-        card = *(void**)(state + 0x18);
-        *(s32*)(state + 0x00) = -1;
-        *(s32*)(state + 0x08) = -1;
-        *(void**)(state + 0x10) = 0;
+        card = (void*)state->unk_18;
+        state->unk_0 = -1;
+        state->unk_8 = -1;
+        state->unk_10 = 0;
 
         if (card != 0) {
             fn_1_46B4(lbl_801A6410, card, lbl_1_data_40EA4, 0x188);
-            *(void**)(state + 0x18) = 0;
+            state->unk_18 = 0;
         }
     }
 }
 /* fzgx:end fn_1_1314A4 */
 
 /* fzgx:begin fn_1_131558 */
-typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[8];
-    u32 unk_14;
-    u8 pad_18[0x128];
-    McFile unk_140[128];
-} CustomMemcardState;
-
 extern u8 lbl_1_data_40EA4[84];
 
 extern void OSPanic(const char* arg0, s32 arg1, const char* arg2, ...);
 
 void fn_1_131558(void) {
-    CustomMemcardState* state = (CustomMemcardState*)&lbl_1_bss_8CA40;
+    MemcardTask* state = &MEMCARD_TASK;
     MemcardRequest request;
 
     if (state->unk_14 == 0) {
         OSPanic((const char*)lbl_1_data_40EA4, 0x197, (const char*)lbl_1_data_40F30);
-        state->unk_00 = -1;
-        state->unk_08 = -1;
-    } else if (state->unk_08 == -1) {
-        state->unk_00 = -1;
+        state->unk_0 = -1;
+        state->unk_8 = -1;
+    } else if (state->unk_8 == -1) {
+        state->unk_0 = -1;
     } else {
         fn_80008BEC(state->unk_140, 0, sizeof(state->unk_140));
         fn_80008BEC(&request, 0, sizeof(request));
         request.unk_0 = 3;
         request.unk_C = state->unk_140;
-        fn_1_AA6D8(4, state->unk_08, &request);
-        state->unk_04 = 7;
+        fn_1_AA6D8(4, state->unk_8, &request);
+        state->unk_4 = 7;
     }
 }
 /* fzgx:end fn_1_131558 */
@@ -173,7 +158,9 @@ void fn_1_131558(void) {
 /* fzgx:begin fn_1_131620 */
 extern u32 lbl_801A6410;
 extern void OSReport(const char* format, ...);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_8CA6C[1605];
+#endif
 
 extern u32 lbl_801A6410;
 extern void OSReport(const char* format, ...);
@@ -198,24 +185,28 @@ u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_0;
 s32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_4;
 u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_8[2];
 #else
-FZGX_OWNER(lbl_1_bss_8CA40);
-#define fn_1_1312F0__fzgx_obj_lbl_1_bss_8CA40 (*(s32 *)(lbl_1_bss_8CA40__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_1_bss_8CA44);
-#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_0 (*(u32 *)(lbl_1_bss_8CA44__fzgx_owner + 0x0))
-#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_4 (*(s32 *)(lbl_1_bss_8CA44__fzgx_owner + 0x4))
-#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_8 (*(u32 (*)[2])(lbl_1_bss_8CA44__fzgx_owner + 0x8))
+#define fn_1_1312F0__fzgx_obj_lbl_1_bss_8CA40 (memcard_task.unk_0)
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_0 (memcard_task.unk_4)
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_4 (memcard_task.unk_8)
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_8 (memcard_task.unk_C)
 #endif
+#ifdef __MWERKS__
 void**fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10;
+#else
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10 (memcard_task.unk_14)
+#endif
 #ifdef __MWERKS__
 u32 fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_14[5];
 u32 fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_0[69];
 #else
-FZGX_OWNER(lbl_1_bss_8CA44);
-#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_14 (*(u32 (*)[5])(lbl_1_bss_8CA44__fzgx_owner + 0x14))
-FZGX_OWNER(lbl_1_bss_8CA6C);
-#define fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_0 (*(u32 (*)[69])(lbl_1_bss_8CA6C__fzgx_owner + 0x0))
+#define fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_14 (memcard_task.unk_18)
+#define fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_0 (memcard_task.unk_2C)
 #endif
+#ifdef __MWERKS__
 McFile fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114[128];
+#else
+#define fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114 (memcard_task.unk_140)
+#endif
 #ifdef __MWERKS__
 u8 fn_1_1312F0__fzgx_obj_lbl_1_bss_8E380;
 #else
@@ -1030,7 +1021,9 @@ void fn_1_1324C4(void *arg0) {
 
 extern u32 lbl_801A6410;
 extern void OSReport(const char* format, ...);
+#ifdef __MWERKS__
 extern u32 lbl_1_bss_8CA6C[1605];
+#endif
 
 extern u32 lbl_801A6410;
 extern void OSReport(const char* format, ...);

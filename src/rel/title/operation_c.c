@@ -18,6 +18,15 @@ extern void fn_8_EFA4(void);
 extern void fn_1_49410(void);
 #include "font_color.h"
 #include "fzgx_interior.h"
+
+/* Retail reads the name-entry strings as lbl_8_data_A1E8 + 0xA0 and beyond, which is lbl_8_data_A288
+   (the option table is 0xA0 bytes there, larger elsewhere). */
+#ifdef __MWERKS__
+#define NAME_ENTRY_TEXT(base, off) ((u8 *)(base) + (off))
+#else
+extern u8 lbl_8_data_A288[0x40];
+#define NAME_ENTRY_TEXT(base, off) ((u8 *)lbl_8_data_A288 + ((off) - 0xA0))
+#endif
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
@@ -190,7 +199,7 @@ p = arg0;
 r = &(*(struct fn_8_D630_rodata *)&lbl_8_rodata_408);
 d = (*(u8 (*)[])&lbl_8_data_A1E8);
 if ((*(u8 *)&lbl_8_bss_554) != 0) {
-fn_1_46B4((*(u32 *)&lbl_801A6410), (void *)p, (const char *)(d + 0xA0), 0xFB);
+fn_1_46B4((*(u32 *)&lbl_801A6410), (void *)p, (const char *)NAME_ENTRY_TEXT(d, 0xA0), 0xFB);
 fn_1_4060();
 return;
 }
@@ -300,7 +309,7 @@ fn_1_4955C(1.6666666f, 1.6666666f);
 break;
 case 4:
 if (p->unk_1 == 0) {
-fn_1_46B4((*(u32 *)&lbl_801A6410), (void *)p, (const char *)(d + 0xA0), 0x169);
+fn_1_46B4((*(u32 *)&lbl_801A6410), (void *)p, (const char *)NAME_ENTRY_TEXT(d, 0xA0), 0x169);
 fn_1_4060();
 return;
 }
@@ -492,7 +501,7 @@ v0 = lbl_801A63D0.unk_0;
 if ((*(u8 *)&lbl_8_bss_554) != 0) {
 v2 = (sptr)(arg0);
 v1 = (uptr)&(*(u32 *)&lbl_801A6410);
-v3 = (uptr)((u8 *)(uptr)p_lbl_8_data_A1E8 + 160);
+v3 = (uptr)NAME_ENTRY_TEXT(p_lbl_8_data_A1E8, 160);
 v1 = *(u32 *)((u8 *)v1);
 v4 = 465;
 fn_1_46B4(v1, (void *)v2, (const char *)v3, v4);
@@ -591,7 +600,7 @@ v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 v1 = v0;
 v3 = v10;
 v4 = b14;
-{ sptr __reg_value_v2 = (uptr)((u8 *)(uptr)p_lbl_8_data_A1E8 + 184); v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)NAME_ENTRY_TEXT(p_lbl_8_data_A1E8, 184); v2 = __reg_value_v2; }
 v1 = sprintf((char *)v1, (const char *)(uptr)v2, v3, v4);
 }
 v1 = (uptr)(*(fn_8_DD64_Obj_4_bss_5680_Target * *)&lbl_8_bss_550);
@@ -659,7 +668,7 @@ v1 = v3 > 0;
 *(u8 *)((u8 *)arg0 + 1) += v1;
 }
 v1 = v0;
-v2 = (uptr)(p_lbl_8_data_A1E8 + 196);
+v2 = (uptr)NAME_ENTRY_TEXT(p_lbl_8_data_A1E8, 196);
 *(u8 *)((u8 *)arg0 + 2) = v8->cursor;
 v1 = (uptr)strstr((u8 *)v1, (const u8 *)v2);
 p_lbl_1_rodata_26F8 = (*(u8 (*)[])&lbl_1_rodata_26F8);
@@ -717,7 +726,7 @@ loc_C = white;
 *(Sig_fn_800081C8_Color *)&loc_18.a[14] = fn_800081C8(loc_10, loc_C, v5);
 }
 fn_1_4F734((FontDrawPacket *)&loc_18);
-v20 = strstr(v20 + 2, p_lbl_8_data_A1E8 + 196);
+v20 = strstr(v20 + 2, NAME_ENTRY_TEXT(p_lbl_8_data_A1E8, 196));
 }
 v2 = (s8)*(u8 *)((u8 *)arg0 + 1);
 v2 += 320;
@@ -1737,7 +1746,8 @@ extern void fn_1_47F74(s32);
 extern void fn_1_411A4(u32);
 extern void fn_1_A2D84(u32);
 
-typedef struct { u16 cleared; u16 code; const u8 *text[4]; } NameEntryOption;
+#include "rel/title/name_entry_option.h"
+#ifdef __MWERKS__
 NameEntryOption fn_8_F9E4__fzgx_obj_lbl_8_data_A1E8[4] __attribute__((aligned(8))) = {
     {0, 64, {lbl_8_rodata_410, lbl_8_rodata_494, 0, lbl_8_rodata_408}},
     {0, 38, {lbl_8_rodata_520, 0, 0, lbl_8_rodata_518}},
@@ -1750,6 +1760,12 @@ NameEntryOption fn_8_F9E4__lbl_8_data_A1E8__fzgx_offset_50[4] = {
     {0, 32, {lbl_8_rodata_A48, 0, 0, lbl_8_rodata_A40}},
     {0, 12, {lbl_8_rodata_A94, 0, 0, lbl_8_rodata_A8C}},
 };
+#else
+/* The two option tables are lbl_8_data_A1E8 itself (rel/title/name_entry_option.h). */
+FZGX_OWNER(lbl_8_data_A1E8);
+#define fn_8_F9E4__fzgx_obj_lbl_8_data_A1E8 (*(NameEntryOption (*)[4])lbl_8_data_A1E8__fzgx_owner)
+#define fn_8_F9E4__lbl_8_data_A1E8__fzgx_offset_50 (*(NameEntryOption (*)[4])(lbl_8_data_A1E8__fzgx_owner + 4 * sizeof(NameEntryOption)))
+#endif
 #ifdef __MWERKS__
 u8 fn_8_F9E4__fzgx_obj_lbl_8_data_A288[64] = "name_entry.c\000\000\000\000\201@\000\000\201\347\000\000%s\201@\201@\201@%s\000\000\201\350\000"
     "\000name_entry_fixed_letter";
@@ -1770,7 +1786,11 @@ FZGX_OWNER(lbl_8_data_A2E0);
 #define fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_48 (*(u8 (*)[24])(lbl_8_data_A2E0__fzgx_owner + 0x48))
 #define fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_60 (*(u8 (*)[16])(lbl_8_data_A2E0__fzgx_owner + 0x60))
 #endif
+#ifdef __MWERKS__
 Obj *fn_8_F9E4__fzgx_obj_lbl_8_bss_550;
+#else
+#define fn_8_F9E4__fzgx_obj_lbl_8_bss_550 (*(Obj **)&lbl_8_bss_550)
+#endif
 #ifdef __MWERKS__
 u8 fn_8_F9E4__fzgx_obj_lbl_8_bss_554;
 u8 fn_8_F9E4__fzgx_obj_lbl_8_bss_555;
@@ -1951,7 +1971,7 @@ s32 fn_8_FC5C(void) {
         n.value = 0;
         i = 0;
         while (src = (u8 *)lbl_8_bss_550 + 0x28 + i, src[0] != 0) {
-            t = (Entry_4_D420 *)fn_1_45D0((*(struct fn_8_FC5C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x12, (const char *)((0xA0) + data), 0xD4);
+            t = (Entry_4_D420 *)fn_1_45D0((*(struct fn_8_FC5C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x12, (const char *)NAME_ENTRY_TEXT(data, 0xA0), 0xD4);
             t->unk_8 = (u8)n.value * 0x38 + 0x7E;
             t->unk_A = 0x17A;
             t->unk_0 = 2;
@@ -1962,7 +1982,7 @@ s32 fn_8_FC5C(void) {
             t->unk_3 = src[1];
             *(u32 *)((u8 *)t + 0xD) = c.v;
             t->unk_C = n.value;
-            fn_1_3F8C((char *)(data + 0xC8), (void *)fn_8_D630, t, 0xB);
+            fn_1_3F8C((char *)NAME_ENTRY_TEXT(data, 0xC8), (void *)fn_8_D630, t, 0xB);
             i += 2;
             n.value += 1;
         }
@@ -1997,7 +2017,7 @@ s32 fn_8_FC5C(void) {
             n.value = 0;
             while (src2 = (u8 *)lbl_8_bss_550 + 0x28 + n.value * 2, src2[0] != 0) {
                 k.value = n.value;
-                t = (Entry_4_D420 *)fn_1_45D0((*(struct fn_8_FC5C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x12, (const char *)((0xA0) + data), 0xD4);
+                t = (Entry_4_D420 *)fn_1_45D0((*(struct fn_8_FC5C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x12, (const char *)NAME_ENTRY_TEXT(data, 0xA0), 0xD4);
                 t->unk_8 = k.value * 0x38 + 0x7E;
                 t->unk_A = 0x17A;
                 t->unk_0 = 2;
@@ -2008,7 +2028,7 @@ s32 fn_8_FC5C(void) {
                 t->unk_3 = src2[1];
                 *(u32 *)((u8 *)t + 0xD) = c2.v;
                 t->unk_C = k.value;
-                fn_1_3F8C((char *)(data + 0xC8), (void *)fn_8_D630, t, 0xB);
+                fn_1_3F8C((char *)NAME_ENTRY_TEXT(data, 0xC8), (void *)fn_8_D630, t, 0xB);
                 n.value += 1;
             }
             lbl_8_bss_550->unk_E = n.value;

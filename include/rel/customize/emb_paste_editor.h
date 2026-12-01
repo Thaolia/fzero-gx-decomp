@@ -66,7 +66,7 @@ typedef struct {
 typedef struct {
     Obj_3_bss_7EDC0_At0 *unk_0;  // 20 loads, 1 stores
     u8 pad_4[0x4];
-    u32 unk_8;  // 4 loads, 2 stores
+    uptr unk_8;  // 4 loads, 2 stores
 } Obj_3_bss_7EDC0;
 #endif
 extern Obj_3_bss_7EDC0 lbl_3_bss_7EDC0;

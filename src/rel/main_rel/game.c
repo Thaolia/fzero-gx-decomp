@@ -5206,7 +5206,11 @@ extern s32 ghost_test_record_flag0(s32 arg);
 extern u8 lbl_1_A9011000;
 extern u8 lbl_1_A9011100;
 extern u8 lbl_1_A9011300;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_17AC;
+#else
+#include "rel/main_rel/live_camera_state.h"
+#endif
 extern uptr lbl_1_bss_38460[7];
 extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
 extern Obj_1_bss_6EAD0 lbl_1_bss_6EAD0;

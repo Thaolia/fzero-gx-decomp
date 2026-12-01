@@ -13,8 +13,9 @@ extern const f32 lbl_1_rodata_7604;
 __declspec(section ".rodata") const f32 lbl_1_rodata_7600 __attribute__((aligned(4))) = 2.0f;
 #pragma explicit_zero_data reset
 #else
-/* bg_cas_c.c reads the literal pool 0x7600..0x7623 through one view: outside MWCC the pool
-   is one object here, so that view does not depend on how the linker places the separate literals. */
+/* bg_cas_c.c reads the literal pool 0x7600..0x764F through views (fn_1_FC760, fn_1_FD3A8): outside
+   MWCC the pool is one object here, so those views do not depend on how the linker places the
+   separate literals. */
 const struct {
     f32 v_7600;
     f32 v_7604;
@@ -23,6 +24,12 @@ const struct {
     f32 v_7614[2];
     f32 v_761C;
     f32 v_7620;
+    u32 v_7624[4];
+    f32 v_7634;
+    u32 v_7638;
+    f32 v_763C[3];
+    u32 v_7648;
+    f32 v_764C;
 } lbl_1_rodata_7600 = {
     2.0f,
     8.0f,
@@ -30,7 +37,13 @@ const struct {
     {0.0f, 0.0f},
     {0.5f, 16.0f},
     1.0f,
-    128.0f
+    128.0f,
+    {0xFFFFFFFFU, 0x00000000U, 0x00000000U, 0x00000000U},
+    -1.0f,
+    0xFFFFFFFFU,
+    {0.0f, 1.0f, 0.0f},
+    0x80808080U,
+    5.0f
 };
 #endif
 

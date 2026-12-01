@@ -3,6 +3,7 @@
 #include "layout_check.h"
 #include "rel/interview/globals.h"
 #include "rel/interview/interview_state.h"
+#include "rel/interview/interview_rodata.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/interview/interview.h"
@@ -486,7 +487,9 @@ typedef struct OSCalendarTime {
     s32 msec;
     s32 usec;
 } OSCalendarTime;
+#ifdef __MWERKS__
 extern f32 lbl_17_rodata_0[];
+#endif
 extern PrologState lbl_1_bss_525C;
 extern u32 lbl_801A6410;
 extern s32 lbl_801A66B4;

@@ -43,7 +43,7 @@ GXTlutRegion *fn_80030848(u32 index) {
 }
 
 extern volatile u16 *__cpReg; /* hardware register */
-extern u32 GXResetFuncInfo[];
+extern OSResetFunctionInfo GXResetFuncInfo;
 extern void GXSetCPUFifo(struct __GXFifoObj *);
 extern u32 PPCMfhid2(void);
 extern u32 __GXFifoInit(void);
@@ -205,7 +205,7 @@ void * GXInit(void *arg0, u32 arg1) {
     GXSetCPUFifo(GX_INIT_FIFO);
     GXSetGPFifo(GX_INIT_FIFO_GP);
     if (resetFuncRegistered == 0) {
-        OSRegisterResetFunction((OSResetFunctionInfo *)&GXResetFuncInfo);
+        OSRegisterResetFunction(&GXResetFuncInfo);
         resetFuncRegistered = 1;
     }
     __GXPEInit();

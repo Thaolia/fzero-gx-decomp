@@ -10,6 +10,7 @@
 #include "rel/main_rel/car_test.h"
 #include "game/main_rel/effect_particle.h"
 #include "rel/main_rel/game_mode.h"
+#include "fzgx_interior.h"
 
 struct fn_1_6F404_lbl_1_rodata_2D70 {
     f32 unk_0;
@@ -291,7 +292,7 @@ extern void fn_1_6BFB8(uptr arg0);
 extern uptr fn_1_8627C(s32 index);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
 extern void fn_1_6DD68(EffectParticle *car, void *unused, u32 count);
-extern void fn_1_6E62C();
+extern void fn_1_6E62C(uptr arg0, void *arg1);
 extern s16 camera_get_mode(void);
 extern void fn_1_6ED40(EffectParticle *arg0, void *arg1);
 extern void fn_1_723E0(EffectParticle *car);
@@ -4127,10 +4128,17 @@ __declspec(section ".fzgxpool") static void fn_1_6E62C_fzgx_pool_prime43(void) {
 
 /* WARNING: compiler-diff device, not original code: opt_loop_invariants off; removal changes 366 disassembly lines (effect_car/fn_1_6E62C.c) */
 #pragma opt_loop_invariants off
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the unread third parameter keeps the @N numbering */
 void fn_1_6E62C(arg0, arg1, arg2)
 uptr arg0;
 void * arg1;
 f32 arg2;
+#else
+void fn_1_6E62C(arg0, arg1)
+uptr arg0;
+void * arg1;
+#endif
 {
     u32 v0;
     sptr v1;
@@ -4205,7 +4213,6 @@ f32 arg2;
     loc_50.owner = 0;
     t1 = fn_1_58C4();
     v1 = t1;
-    v4 = arg2;
     if ((u32)t1 < 2) {
     t2 = camera_get_mode();
     v1 = t2;
@@ -5681,7 +5688,12 @@ const u32 fn_1_7099C_pool_table_390[1] = {0x3DCCCCCD};
 const u32 fn_1_7099C_pool_table_394[1] = {0x3FC00000};
 
 #pragma pool_data on
+#ifdef __MWERKS__
 static Obj_1_bss_38458_Target *fn_1_7099C__fzgx_obj_lbl_1_bss_38458[1];
+#else
+FZGX_OWNER(lbl_1_bss_38458);
+#define fn_1_7099C__fzgx_obj_lbl_1_bss_38458 (*(Obj_1_bss_38458_Target *(*)[1])lbl_1_bss_38458__fzgx_owner)
+#endif
 static u32 fn_1_7099C__fzgx_pool_bss_next[1];
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"

@@ -2154,7 +2154,11 @@ typedef struct {
 /* the TU's .data from lbl_1_data_3EFB8, at retail offsets, so MWCC addresses it off one section base: the
  * model entry, the three mode names and their table at +0x158, then this function's two formats at +0x1AC and
  * +0x1B0; the gap objects stand for the retail data in between, which this function does not touch */
+#ifdef __MWERKS__
 fn_1_1018BC_Entry fn_1_10161C__fzgx_obj_lbl_1_data_3EFB8[1] = { { 0x23, "m_fut2" } };
+#else
+#define fn_1_10161C__fzgx_obj_lbl_1_data_3EFB8 ((fn_1_1018BC_Entry *)lbl_1_data_3EFB8)
+#endif
 u32 fn_1_10161C__fzgx_pool_gap_104 = 1;
 /* the cloth test's three mode names, in Shift-JIS: "uneune (wavy) mode (no control)",
  * "buranburan (dangling) mode (PAD0)", "guruguru (spinning) mode (PAD1)" */

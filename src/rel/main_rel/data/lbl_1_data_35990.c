@@ -2,14 +2,14 @@
 #include "types.h"
 #include "rel/main_rel/driver.h"
 
-extern u8 lbl_1_data_35990[0xC];
+extern u32 lbl_1_data_35990[3];
 extern Obj_1_data_3599C lbl_1_data_3599C;
 
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u8 lbl_1_data_35990[0xC] __attribute__((aligned(8))) = {
-    0x00U, 0x00U, 0x00U, 0x03U, 0x00U, 0x00U, 0x00U, 0x03U, 0x00U, 0x00U, 0x00U, 0x00U
+__declspec(section ".data") u32 lbl_1_data_35990[3] __attribute__((aligned(8))) = {
+    0x00000003U, 0x00000003U, 0x00000000U
 };
 #pragma explicit_zero_data reset
 

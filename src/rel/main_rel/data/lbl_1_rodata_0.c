@@ -46,7 +46,9 @@ extern const f32 lbl_1_rodata_1F0;
 extern const f32 lbl_1_rodata_1F4;
 extern const f32 lbl_1_rodata_1F8;
 extern const f32 lbl_1_rodata_1FC;
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_200;
+#endif
 extern const f32 lbl_1_rodata_204[11];
 extern const f32 lbl_1_rodata_230[44];
 extern const f32 lbl_1_rodata_2E0[32];
@@ -351,9 +353,65 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_1FC __attribute__((aligned(
 
 
 
+#ifdef __MWERKS__
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const f32 lbl_1_rodata_200 __attribute__((aligned(8))) = 0.300000012f;
 #pragma explicit_zero_data reset
+#else
+/* camera_b.c (fn_1_A888) reads the literal pool 0x200..0x3AF through one view: outside MWCC the pool
+   is one object here, so that view does not depend on how the linker places the separate literals.
+   The members follow the values' real widths (the separate objects type some doubles as float
+   pairs and some float pairs as doubles), so the view reads them on a little-endian host too. */
+const struct {
+    f32 v_200[12];
+    f32 v_230[4];
+    f64 v_240;
+    f32 v_248[22];
+    f64 v_2A0;
+    f32 v_2A8[8];
+    f64 v_2C8;
+    f32 v_2D0[2];
+    f64 v_2D8;
+    f32 v_2E0[4];
+    f64 v_2F0;
+    f32 v_2F8[2];
+    f64 v_300[6];
+    f32 v_330[2];
+    f64 v_338;
+    f32 v_340[4];
+    f64 v_350[3];
+    f32 v_368[4];
+    f64 v_378;
+    f32 v_380[2];
+    f64 v_388;
+    f32 v_390[4];
+    f64 v_3A0[2];
+} lbl_1_rodata_200 __attribute__((aligned(8))) = {
+    {0.3f, 1.1f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 55.0f},
+    {0.0f, -10.0f, 1.75f, 0.0f},
+    4503601774854144.0,
+    {0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 1500.0f, 53.0f, 3.0f, 0.01f},
+    0.05,
+    {4e-05f, 80.0f, 108.0f, 1.35f, 90.0f, 1.2f, 0.2f, 0.0f},
+    0.01,
+    {0.05f, 0.1f},
+    0.15,
+    {1.0f, 182.04445f, 0.4f, 0.0f},
+    0.12,
+    {5000.0f, 0.0f},
+    {1.2, 1.4, 1.7, 0.08, 0.2, 0.04},
+    {0.5f, 0.0f},
+    0.1,
+    {1.5f, 2.3f, 0.7f, 0.0f},
+    {0.3, 55.0, 150.0},
+    {65.0f, 0.00023668639f, 60.0f, 0.00027777778f},
+    7.19,
+    {5.0f, 2.94f},
+    4503599627370496.0,
+    {-13.0f, -20.0f, 13.0f, 0.0f},
+    {0.0, 3.0}
+};
+#endif
 
 
 

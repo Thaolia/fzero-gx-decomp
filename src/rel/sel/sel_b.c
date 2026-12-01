@@ -290,6 +290,7 @@ extern u8 jumptable_10_data_67FC[0x50];
 
 #include "font.h"
 #include "rel/main_rel/globals.h"
+#include "rel/sel/sel_state.h"
 #include "sofdec/sj.h"
 #include "rel/main_rel/car_test.h"
 #include "rel/main_rel/shadowmap.h"
@@ -798,17 +799,6 @@ u32 unk_D;
 typedef struct fn_10_D5D4_SelColor {
     u8 r, g, b, a;
 } fn_10_D5D4_SelColor;
-/* fn_10_D5D4 */
-typedef struct fn_10_D5D4_SelState {
-    s16 unk_0;
-    u8 pad_2[6];
-    s16 unk_8;
-    u8 pad_a[0x136];
-    u32 flags;
-    s16 step;
-    s16 value;
-    s16 limit;
-} fn_10_D5D4_SelState;
 /* fn_10_DAF8 */
 typedef struct SelDrawState {
     s16 unk_0;
@@ -830,14 +820,6 @@ typedef struct { s16 values[8]; } Options;
 typedef u32 Color;
 /* fn_10_E034 */
 typedef struct { s16 unk_0; u8 pad_2[0x92]; u32 flags; } State;
-/* fn_10_E294 */
-typedef struct SelState {
-    s16 mode;
-    u8 pad_02[0x92];
-    u32 flags_94;
-    u8 pad_98[0xa8];
-    u32 options_140;
-} SelState;
 /* fn_10_E600 */
 typedef struct fn_10_E600_AdxSjdHandle fn_10_E600_AdxSjdHandle;
 /* fn_10_E600 */
@@ -1305,13 +1287,13 @@ typedef struct {
 /* fn_10_139E4 */
 typedef signed short fn_10_139E4_s16;
 /* fn_10_139E4 */
-typedef signed long fn_10_139E4_s32;
+typedef sptr fn_10_139E4_s32;
 /* fn_10_139E4 */
 typedef unsigned char fn_10_139E4_u8;
 /* fn_10_139E4 */
 typedef unsigned short fn_10_139E4_u16;
 /* fn_10_139E4 */
-typedef unsigned long fn_10_139E4_u32;
+typedef uptr fn_10_139E4_u32;
 /* fn_10_139E4 */
 typedef float fn_10_139E4_f32;
 /* fn_10_139E4 */
@@ -1770,13 +1752,6 @@ typedef struct Sig_fn_10_C258_SelContext {
     u8 pad[0xa4];
     u8 *entries;
 } Sig_fn_10_C258_SelContext;
-/* fn_10_1A8B0 */
-typedef struct SelInfo {
-    u8 pad_0[0x9E];
-    u8 player;
-    u8 pad_9F[0x51];
-    u32 startTime[4];
-} SelInfo;
 /* fn_10_1AD5C */
 typedef struct { u32 flags; f32 x,y,z,sx,sy; u8 pad18[0x18]; u32 mode; u8 pad34[0x24]; } Desc;
 /* fn_10_1AD5C */
@@ -4316,17 +4291,17 @@ void fn_10_D5D4(void) {
     static const SelRGBA cyan = {0x00, 0xF0, 0xF0, 0xFF};
 
     show_last = SelLastRowVisible();
-    flags = (*((fn_10_D5D4_SelState *)&lbl_1_bss_8B3A0)).flags;
+    flags = SEL_STATE.unk_140;
     alpha = 1.0f;
     if ((flags & 0x80000000u) && (flags & 4)) {
-        half = (f32)(*((fn_10_D5D4_SelState *)&lbl_1_bss_8B3A0)).limit / 2.0f;
+        half = (f32)SEL_STATE.unk_148 / 2.0f;
         if (flags & 2) {
-            alpha = CLAMP(MAX((f32)(*((fn_10_D5D4_SelState *)&lbl_1_bss_8B3A0)).value - half, 0.0f) / half, 0.0f, 1.0f);
+            alpha = CLAMP(MAX((f32)SEL_STATE.unk_146 - half, 0.0f) / half, 0.0f, 1.0f);
         } else if (flags & 1) {
-            clamped = CLAMP((f32)(*((fn_10_D5D4_SelState *)&lbl_1_bss_8B3A0)).value / half, 0.0f, alpha);
+            clamped = CLAMP((f32)SEL_STATE.unk_146 / half, 0.0f, alpha);
             alpha = 1.0f - clamped;
         }
-    } else if ((*((fn_10_D5D4_SelState *)&lbl_1_bss_8B3A0)).unk_0 == -1) {
+    } else if (SEL_STATE.unk_0 == -1) {
         return;
     }
 
@@ -4369,7 +4344,7 @@ void fn_10_D5D4(void) {
         fn_1_51678(&packet, packet.image, 0, i * 0x28, fn_1_48690(0xA114), 0x28);
         fn_1_4F734(&packet);
 
-        if (i == (*((fn_10_D5D4_SelState *)&lbl_1_bss_8B3A0)).unk_8) {
+        if (i == SEL_STATE.unk_8) {
             packet = (*((const FontDrawPacket *)&(*((FontDrawPacket *)&lbl_1_rodata_26F8))));
             packet.image = 0xA127;
             packet.flags = 0xA;
@@ -4557,7 +4532,7 @@ __declspec(section ".fzgxpool") static void fzgx_data_prime_5E30(void) {  /* fzg
 /* fzgx:end fn_10_E034 */
 
 /* fzgx:begin fn_10_E294 */
-#define SEL ((SelState *)&lbl_1_bss_8B3A0)
+#define SEL (&SEL_STATE)
 
 
 void fn_10_E294(void) {
@@ -4573,27 +4548,27 @@ void fn_10_E294(void) {
     fn_1_4955C((0.5f), (0.7f));
     fn_10_E034((Panel *)SEL);
 
-    if (SEL->flags_94 & 0x40000000u) {
+    if (SEL->unk_94 & 0x40000000u) {
         fn_10_E600();
     } else {
         active = 0;
         random = (((s32)fn_1_F9FEC()) != 0);
-        mode = SEL->mode;
+        mode = SEL->unk_0;
         if (mode == 0 || mode == -1) {
             fn_10_D044();
         }
-        mode = SEL->mode;
+        mode = SEL->unk_0;
         if (mode == 1 || mode == 11 || mode == -1) {
             fn_10_D5D4();
         }
-        mode = SEL->mode;
+        mode = SEL->unk_0;
         if (mode == 2 || mode == -1) {
             fn_10_DAF8();
         }
 
         arg6 = 0x9e;
         arg4 = 0xf0;
-        mode = SEL->mode;
+        mode = SEL->unk_0;
         switch (mode) {
         case 1:
         case 11:
@@ -4612,7 +4587,7 @@ void fn_10_E294(void) {
             break;
         default:
             if (mode == -1) {
-                flags = SEL->options_140;
+                flags = SEL->unk_140;
                 hi = flags & 0x80000000u;
                 if (hi && (flags & 4)) {
                     if (random == 1) {
@@ -8763,7 +8738,7 @@ void fn_10_1A8B0(s16 x, s16 y) {
     static const SelRGBA yellow = {0xFF, 0xFF, 0xFF, 0x00};
 
     c = b = a = 1.0f;
-    player = (*((SelInfo *)&lbl_1_bss_8B3A0)).player;
+    player = SEL_STATE.unk_9E;
     if ((s32)lbl_10_bss_555FC == 0) {
         return;
     }
@@ -8785,7 +8760,7 @@ void fn_10_1A8B0(s16 x, s16 y) {
         }
     }
 
-    if (fn_10_C258( (SelContext *)((Sig_fn_10_C258_SelContext *)&(*((SelInfo *)&lbl_1_bss_8B3A0))), lbl_1_bss_962) == 1) {
+    if (fn_10_C258( (SelContext *)((Sig_fn_10_C258_SelContext *)&SEL_STATE), lbl_1_bss_962) == 1) {
         t = (f32)(lbl_801A66A0 - lbl_1_bss_8B3A0.unk_F0[(s16)player]) / 15.0f;
         if (t < 0.25f) {
             k = 4.0f * t;
@@ -8812,7 +8787,7 @@ void fn_10_1A8B0(s16 x, s16 y) {
         }
     }
 
-    if (fn_10_C258( (SelContext *)((Sig_fn_10_C258_SelContext *)&(*((SelInfo *)&lbl_1_bss_8B3A0))), lbl_1_bss_962) < 2) {
+    if (fn_10_C258( (SelContext *)((Sig_fn_10_C258_SelContext *)&SEL_STATE), lbl_1_bss_962) < 2) {
         fn_1_49410();
         sprite = (*((const fn_10_1A8B0_SelSprite *)&lbl_1_rodata_26F8));
         t = 1.0f;

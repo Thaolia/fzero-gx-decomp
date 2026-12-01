@@ -60,7 +60,12 @@ FZGX_OWNER(lbl_1_bss_7EFD4);
 #endif
 u8 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5;
 u16 fn_1_F2780__fzgx_pool_lbl_1_bss_7EFD0_gap_7EFD5_fill_7EFD6;
+#ifdef __MWERKS__
 State fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8;
+#else
+FZGX_OWNER(lbl_1_bss_7EFD8);
+#define fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8 (*(State *)(lbl_1_bss_7EFD8__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u16 fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C;
 #else
@@ -873,7 +878,7 @@ extern void fn_1_F3574(ReplayState_F3574 *state, u8 index, u8 value, u8 kind, u8
 void fn_1_F37F4(void) {
     s32 index;
 
-    if (*(u16 *)((*(uptr (*)[17])&lbl_1_bss_7EFD8)[16] + 0xfef0) == 0) {
+    if (*(u16 *)((u8 *)lbl_1_bss_7EFD8.unk_40 + 0xfef0) == 0) {
         return;
     }
 

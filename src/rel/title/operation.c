@@ -131,6 +131,8 @@ extern void fn_8_9B04(void);
 extern void fn_8_BD08(void);
 extern void fn_8_67F8(u32, u32, u32, u32);
 extern void fn_8_CC4C(u32, u32);
+#include "rel/title/operation_state.h"
+#include "rel/title/title_data_views.h"
 
 /* fzgx:begin fn_8_67F8 */
 extern u32 fn_1_3F8C0(void);
@@ -143,13 +145,13 @@ extern void fn_1_14DBCC(void *);
 extern void fn_1_48140(int);
 
 void fn_8_67F8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    u32 v0;
-    u32 v1;
+    uptr v0;
+    uptr v1;
     uptr v2;
     uptr v3;
     uptr v4;
-    u32 v5;
-    u32 v6;
+    uptr v5;
+    uptr v6;
     uptr v7;
     uptr v8;
     sptr v9;
@@ -168,7 +170,7 @@ void fn_8_67F8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     v4 = (uptr)&lbl_8_bss_2B8;
     v2 = *(u32 *)(v3);
     v3 = (uptr)&lbl_8_data_8AD4;
-    v1 = *(u32 *)(v4);
+    v1 = *(uptr *)(v4);
     v4 = 1035;
     fn_1_46B4(v2, v1, (const char *)v3, v4);
     lbl_8_bss_2B8 = 0;
@@ -184,7 +186,7 @@ void fn_8_67F8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     v9 = (uptr)&lbl_8_bss_2BC;
     v7 = *(u32 *)(v8);
     v8 = (uptr)&lbl_8_data_8AD4;
-    v6 = *(u32 *)(v9);
+    v6 = *(uptr *)(v9);
     v9 = 1040;
     fn_1_46B4(v7, v6, (const char *)v8, v9);
     lbl_8_bss_2BC = 0;
@@ -252,18 +254,9 @@ void fn_8_69D8(void) {
 /* fzgx:end fn_8_69D8 */
 
 /* fzgx:begin fn_8_6A50 */
-struct fn_8_6A50_lbl_8_bss_2A8 {
-    u32 unk_0;
-    u8 pad_4[0x14];
-    u32 unk_18;
-    u32 unk_1C;
-};
-
-
-
 void fn_8_6A50(void) {
-    struct fn_8_6A50_lbl_8_bss_2A8 *p_lbl_8_bss_2A8;
-    p_lbl_8_bss_2A8 = (struct fn_8_6A50_lbl_8_bss_2A8 *)&(*(struct fn_8_6A50_lbl_8_bss_2A8 *)&lbl_8_bss_2A8);
+    TitleOperationState *p_lbl_8_bss_2A8;
+    p_lbl_8_bss_2A8 = &TITLE_OPERATION;
     p_lbl_8_bss_2A8->unk_1C = 0;
     p_lbl_8_bss_2A8->unk_18 = 4;
     p_lbl_8_bss_2A8->unk_0 = 0;
@@ -271,18 +264,6 @@ void fn_8_6A50(void) {
 /* fzgx:end fn_8_6A50 */
 
 /* fzgx:begin fn_8_6A70 */
-struct fn_8_6A70_lbl_8_bss_2A8 {
-    u8 pad_0[0x18];
-    u32 unk_18;
-    u8 pad_1C[0x4];
-    u32 unk_20;
-    u8 pad_24[0xF0];
-    u32 unk_114;
-    u32 unk_118;
-    u32 unk_11C;
-    u32 unk_120;
-};
-
 struct fn_8_6A70_lbl_801A63C0 {
     u32 unk_0;
 };
@@ -291,7 +272,7 @@ extern struct fn_8_6A70_lbl_801A63C0 lbl_801A63C0;
 
 
 void fn_8_6A70(void) {
-    struct fn_8_6A70_lbl_8_bss_2A8 *p_lbl_8_bss_2A8;
+    TitleOperationState *p_lbl_8_bss_2A8;
     uptr v0;
     u32 v1;
     u32 v2;
@@ -301,7 +282,7 @@ void fn_8_6A70(void) {
     u32 v6;
     u32 v7;
 
-    p_lbl_8_bss_2A8 = (struct fn_8_6A70_lbl_8_bss_2A8 *)&(*(struct fn_8_6A70_lbl_8_bss_2A8 *)&lbl_8_bss_2A8);
+    p_lbl_8_bss_2A8 = &TITLE_OPERATION;
     v0 = p_lbl_8_bss_2A8->unk_18;
     if ((s32)v0 == 1) {
         v0 = 0x2AAB0000;
@@ -354,12 +335,12 @@ void fn_8_6A70(void) {
         }
         v7 = p_lbl_8_bss_2A8->unk_18;
         p_lbl_8_bss_2A8->unk_18 = (v7 - 1);
-        fn_80008BEC(((u8 *)p_lbl_8_bss_2A8 + 36), 0, 60);
-        v0 = (uptr)((u8 *)p_lbl_8_bss_2A8 + 96);
+        fn_80008BEC(&p_lbl_8_bss_2A8->unk_24, 0, 60);
+        v0 = (uptr)&p_lbl_8_bss_2A8->unk_60;
         fn_80008BEC((void *)v0, 0, 60);
-        v0 = (uptr)((u8 *)p_lbl_8_bss_2A8 + 156);
+        v0 = (uptr)&p_lbl_8_bss_2A8->unk_9C;
         fn_80008BEC((void *)v0, 0, 60);
-        v0 = (uptr)((u8 *)p_lbl_8_bss_2A8 + 216);
+        v0 = (uptr)&p_lbl_8_bss_2A8->unk_D8;
         fn_80008BEC((void *)v0, 0, 60);
         p_lbl_8_bss_2A8->unk_114 = 0;
         p_lbl_8_bss_2A8->unk_118 = 0;
@@ -426,8 +407,7 @@ __declspec(section ".fzgxpool") static void fn_8_6C90_fzgx_pool_keep4(void) { co
 #ifdef __MWERKS__
 s32 fn_8_6C90__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_6C90__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_6C90__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 u32 fn_8_6C90__fzgx_pool_lbl_8_bss_3D0_fill_3D4[91];
 #ifdef __MWERKS__
@@ -1018,8 +998,7 @@ __declspec(section ".fzgxpool") void fn_8_71A8_fzgx_pool_primer5(Color8_71A8 *ou
 #ifdef __MWERKS__
 s32 fn_8_71A8__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_71A8__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_71A8__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 u32 fn_8_71A8__fzgx_pool_lbl_8_bss_3D0_fill_3D4[91];
 #ifdef __MWERKS__
@@ -2297,8 +2276,7 @@ typedef struct {
 #ifdef __MWERKS__
 s32 fn_8_7C4C__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_7C4C__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_7C4C__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 u32 fn_8_7C4C__fzgx_pool_lbl_8_bss_3D0_fill_3D4[91];
 #ifdef __MWERKS__
@@ -3431,21 +3409,11 @@ void fn_8_8C44(void) {
 
 /* fzgx:begin fn_8_8C48 */
 
-struct fn_8_8C48_lbl_8_bss_2A8 {
-    u8 pad_0[0x124];
-    u32 unk_124;
-    u8 pad_128[0x4];
-    u32 unk_12C;
-    u32 unk_130;
-    u32 unk_134;
-    u32 unk_138;
-};
-
 extern void fn_8_5FD4(void);
 
 void fn_8_8C48(void) {
-    struct fn_8_8C48_lbl_8_bss_2A8 *p_lbl_8_bss_2A8;
-    p_lbl_8_bss_2A8 = (struct fn_8_8C48_lbl_8_bss_2A8 *)&lbl_8_bss_2A8;
+    TitleOperationState *p_lbl_8_bss_2A8;
+    p_lbl_8_bss_2A8 = &TITLE_OPERATION;
     lbl_1_bss_26C60 = fn_8_5FD4;
     p_lbl_8_bss_2A8->unk_12C = 0;
     p_lbl_8_bss_2A8->unk_124 = 0;
@@ -3456,15 +3424,6 @@ void fn_8_8C48(void) {
 /* fzgx:end fn_8_8C48 */
 
 /* fzgx:begin fn_8_8C80 */
-struct fn_8_8C80_ctx {
-    u8 pad_0[0x13c];
-    uptr unk_13C[9];
-    uptr unk_160[9];
-    uptr unk_184[9];
-    uptr unk_1A8[9];
-    uptr unk_1CC[9][4];
-};
-
 struct fn_8_8C80_lbl_801A6410 {
     u32 unk_0;
 };
@@ -3478,7 +3437,7 @@ extern void fn_1_469BC(void);
 extern u32 fn_1_46EE8(void);
 
 void fn_8_8C80(void) {
-    struct fn_8_8C80_ctx *base;
+    TitleOperationState *base;
     uptr *v0;
     uptr *v1;
     uptr *v2;
@@ -3488,7 +3447,7 @@ void fn_8_8C80(void) {
     s32 v6;
     u32 v7;
 
-    base = &(*(struct fn_8_8C80_ctx *)&lbl_8_bss_2A8);
+    base = &TITLE_OPERATION;
     fn_1_469BC();
     fn_1_46EE8();
     v0 = base->unk_13C;
@@ -3559,16 +3518,10 @@ typedef struct {
 typedef struct { u32 a,b; TitleModels *models; } TitleResource;
 typedef struct { uptr pad[4]; TitleResource *a,*b; } TitleResources;
 typedef struct { f32 a,b,c,d,e; } TitleMotion;
-typedef struct {
-    s32 unk_0;
-    u32 unk_4; uptr unk_8;
-    u8 pad_C[0x118];
-    s32 unk_124, unk_128, unk_12C, unk_130, unk_134, unk_138;
-    uptr unk_13C[9], unk_160[9], unk_184[9], unk_1A8[9], unk_1CC[9][4]; u32 unk_25C[9];
-    s32 unk_280;
-} TitleCtx;
+typedef TitleOperationState TitleCtx;
 typedef struct { s32 unk_0, unk_4, unk_8, unk_C; } TitleCue;
 typedef struct { s32 unk_0, unk_4; } TitleStep;
+#ifdef __MWERKS__
 typedef struct {
     u8 pad[0xca4];
     void (*unk_CA4[13])(void);
@@ -3576,6 +3529,18 @@ typedef struct {
     u32 pad_DA8[27];
     TitleStep unk_E14[9];
 } TitleData;
+#define TITLE_8E00_DATA(data) TitleData *data = (TitleData *)&lbl_8_data_7E50
+#define TITLE_8E00_STEPS(data) (data)->unk_E14
+#define TITLE_8E00_STEP_KEY(step, i) (step)->unk_4
+#define TITLE_8E00_CUES(data) (data)->unk_CD8
+#define TITLE_8E00_CALLBACKS(data) (data)->unk_CA4
+#else
+#define TITLE_8E00_DATA(data) (void)0
+#define TITLE_8E00_STEPS(data) ((TitleStep *)0)
+#define TITLE_8E00_STEP_KEY(step, i) title_step_key(i)
+#define TITLE_8E00_CUES(data) ((TitleCue *)title_data_8AD4_cues())
+#define TITLE_8E00_CALLBACKS(data) title_data_8AD4_callbacks()
+#endif
 
 extern TitleMotion lbl_1_bss_C70;
 extern u8 lbl_1_bss_CC0;
@@ -3669,11 +3634,10 @@ void fzgx_fn_8_8E00_pool_d(void) {
 #pragma opt_propagation off
 void fn_8_8E00(void) {
     f32 *pool = lbl_8_rodata_160;
-    TitleData *data = (TitleData *)&lbl_8_data_7E50;
-    TitleCtx *ctx = (TitleCtx *)&lbl_8_bss_2A8;
+    TITLE_8E00_DATA(data);
+    TitleCtx *ctx = &TITLE_OPERATION;
     u32 w12,w11,w10,w9,w8,w7,w6,w5,w4,w3,w2,w1,w0;
     s32 count;
-#define lbl_8_bss_2A8 (*ctx)
     TitleWork work;
     TitleMtx m1, m0;
     TitleView view;
@@ -3700,17 +3664,17 @@ void fn_8_8E00(void) {
     f32 v;
     TitleView *src;
     fn_1_3EF14(&work);
-    if (lbl_8_bss_2A8.unk_124 <= 0) fn_1_3FBF4(0);
+    if (ctx->unk_124 <= 0) fn_1_3FBF4(0);
     {
         p25C=ctx->unk_25C;
         p13C=ctx->unk_13C;
         p160=ctx->unk_160;
-        step=data->unk_E14;
+        step=TITLE_8E00_STEPS(data);
         p1CC=ctx->unk_1CC;
         p1A8=ctx->unk_1A8;
         p184=ctx->unk_184;
         for (i=0; i<9; i++, step++, p25C++, p13C++, p160++, p1CC++, p1A8++, p184++) {
-            if (ctx->unk_12C == step->unk_4) {
+            if (ctx->unk_12C == TITLE_8E00_STEP_KEY(step, i)) {
                 fn_80008BA8((void *)ctx->unk_8, (void *)p13C[0], p25C[0]);
                 fn_8_5C54(0);
                 machine=fn_1_86254(0);
@@ -3737,12 +3701,12 @@ void fn_8_8E00(void) {
     if (fn_1_3F038()) { lbl_1_bss_96A=0xa3; return; }
     lbl_1_data_3D544.unk_0 |= 0x40000000;
     fn_1_D0D68(0);
-    if (lbl_8_bss_2A8.unk_12C>3 && lbl_8_bss_2A8.unk_0==0) {
+    if (ctx->unk_12C>3 && ctx->unk_0==0) {
         fn_1_A1588((Sig_ADXT_Stop_ADXTHandle *)lbl_1_bss_6EAD0.unk_0->unk_0,0x34);
-        lbl_8_bss_2A8.unk_0=1;
+        ctx->unk_0=1;
     }
     {
-        cue=data->unk_CD8;
+        cue=TITLE_8E00_CUES(data);
         for (j=0;j<13;j++,cue++) {
             if (ctx->unk_12C==cue->unk_0 && cue->unk_4==-1) {
                 ctx->unk_12C=59940;
@@ -3760,8 +3724,8 @@ void fn_8_8E00(void) {
             }
         }
     }
-    if (lbl_8_bss_2A8.unk_130 && lbl_8_bss_2A8.unk_280<=0) {
-        fn_1_3FBF4(0); lbl_8_bss_2A8.unk_130=0; lbl_8_bss_2A8.unk_280=0;
+    if (ctx->unk_130 && ctx->unk_280<=0) {
+        fn_1_3FBF4(0); ctx->unk_130=0; ctx->unk_280=0;
     }
     {
         s32 timer=ctx->unk_280;
@@ -3771,14 +3735,14 @@ void fn_8_8E00(void) {
             s32 index=ctx->unk_134;
             ctx->unk_124=count-1;
             if (index>=0 && index<13) {
-                void (**callbacks)(void) = data->unk_CA4;
+                void (**callbacks)(void) = TITLE_8E00_CALLBACKS(data);
                 callbacks[index]();
             }
         }
     }
-    if (lbl_8_bss_2A8.unk_12C>59940)
-        fn_8006CE1C((lbl_8_bss_2A8.unk_12C-59940)/RF(0xac));
-    if (lbl_8_bss_2A8.unk_12C>60000) { fn_8006CE1C(RF(0x38)); fn_1_3F894(); }
+    if (ctx->unk_12C>59940)
+        fn_8006CE1C((ctx->unk_12C-59940)/RF(0xac));
+    if (ctx->unk_12C>60000) { fn_8006CE1C(RF(0x38)); fn_1_3F894(); }
     {
         src=(TitleView *)&lbl_1_data_1E5C0;
         mode=lbl_801A66B4;
@@ -3867,20 +3831,19 @@ void fn_8_8E00(void) {
     if (c<RF(0x34)) mathutil_mtxA_rotate_y((RF(0x100)*c));
     if (model7) fn_1_556B8(model7);
     v=RF(0x38); fn_1_5621C(v,v,v,v);
-    if ((lbl_1_bss_CC0>>6)&1) lbl_8_bss_2A8.unk_138=5;
-    if (lbl_8_bss_2A8.unk_138>0) { v=RF(0x108); fn_1_56298(v,v,v,v); lbl_8_bss_2A8.unk_138--; }
+    if ((lbl_1_bss_CC0>>6)&1) ctx->unk_138=5;
+    if (ctx->unk_138>0) { v=RF(0x108); fn_1_56298(v,v,v,v); ctx->unk_138--; }
     lbl_8006DBAC((Vec3 *)&m1);
     fn_80072558();
     if (model1) fn_1_556B8(model1);
     lbl_8006DBAC((Vec3 *)&m1);
     fn_80072558();
-    if (lbl_8_bss_2A8.unk_138>0) { v=RF(0x108); fn_1_56298(v,v,v,v); }
+    if (ctx->unk_138>0) { v=RF(0x108); fn_1_56298(v,v,v,v); }
     fn_1_556B8(model2);
     v=RF(0x34); fn_1_56298(v,v,v,v);
     fn_1_A722C();
 }
 #pragma opt_propagation reset
-#undef lbl_8_bss_2A8
 #undef RF
 #undef RD
 #undef RV
@@ -3916,18 +3879,6 @@ void fn_8_8E00(void) {
 /* fzgx:begin fn_8_988C */
 extern int sprintf(char *, const char *, ...);
 
-struct fn_8_988C_ctx {
-    u8 pad_0[0x8];
-    uptr unk_8;
-    u8 pad_C[0x130];
-    uptr unk_13C[9];
-    uptr unk_160[9];
-    uptr unk_184[9];
-    uptr unk_1A8[9];
-    uptr unk_1CC[9][4];
-    u32 unk_25C[9];
-};
-
 struct fn_8_988C_lbl_801A6410 {
     u32 unk_0;
 };
@@ -3944,10 +3895,32 @@ extern void DCFlushRange(void *, u32);
 extern void fn_1_A8F78(void);
 extern void fn_1_4BB0(void);
 
+#ifdef __MWERKS__
+#define T988C_DATA(data) uptr data
+#define T988C_DATA_INIT(data) data = (uptr)(*(u8 (*)[])&lbl_8_data_7E50)
+#define T988C_SRC_DECL(src) u32 *src
+#define T988C_SRC_INIT(src, data) src = (u32 *)((data) + 0xe14)
+#define T988C_SRC_NEXT(src) src += 2
+#define T988C_NAME(src, i) (src)[0]
+#define T988C_FMT_REP(data) ((const char *)((data) + 0xe78))
+#define T988C_FMT_FZC(data) ((const char *)((data) + 0xe90))
+#define T988C_FILE(data) ((const char *)((data) + 0xc84))
+#else
+#define T988C_DATA(data) (void)0
+#define T988C_DATA_INIT(data) (void)0
+#define T988C_SRC_DECL(src) (void)0
+#define T988C_SRC_INIT(src, data) (void)0
+#define T988C_SRC_NEXT(src) (void)0
+#define T988C_NAME(src, i) title_step_name(i)
+#define T988C_FMT_REP(data) title_data_8C5C_rep_format()
+#define T988C_FMT_FZC(data) title_data_8C5C_fzc_format()
+#define T988C_FILE(data) title_data_8AD4_text(0)
+#endif
+
 void fn_8_988C(void) {
-    uptr data;
-    struct fn_8_988C_ctx *ctx;
-    u32 *src;
+    T988C_DATA(data);
+    TitleOperationState *ctx;
+    T988C_SRC_DECL(src);
     u32 *v25C;
     uptr *v13C;
     uptr *v160;
@@ -3961,13 +3934,13 @@ void fn_8_988C(void) {
     s32 j;
     uptr dest;
 
-    data = (uptr)(*(u8 (*)[])&lbl_8_data_7E50);
-    ctx = &(*(struct fn_8_988C_ctx *)&lbl_8_bss_2A8);
+    T988C_DATA_INIT(data);
+    ctx = &TITLE_OPERATION;
     fn_1_A8F78();
     fn_1_4BB0();
     fn_8006CE1C(lbl_8_rodata_194);
     lbl_1_bss_970 = 1200;
-    src = (u32 *)(data + 0xe14);
+    T988C_SRC_INIT(src, data);
     v25C = ctx->unk_25C;
     v13C = ctx->unk_13C;
     v160 = ctx->unk_160;
@@ -3975,21 +3948,21 @@ void fn_8_988C(void) {
     v1A8 = ctx->unk_1A8;
     v1CC = ctx->unk_1CC[0];
     for (i = 0; i < 9; i++) {
-        sprintf((char *)buf, (const char *)(data + 0xe78), src[0]);
+        sprintf((char *)buf, T988C_FMT_REP(data), T988C_NAME(src, i));
         if (fn_1_45730((const char *)buf, &res) != 0) {
             v25C[0] = fn_1_45B2C(&res);
-            v13C[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, v25C[0], (const char *)(data + 0xc84), 2454);
+            v13C[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, v25C[0], T988C_FILE(data), 2454);
             DCFlushRange((void *)v13C[0], v25C[0] + 32);
             fn_1_458A0(&res, (void *)v13C[0], (v25C[0] + 31) & ~31, 0);
             fn_1_45850(&res);
         }
-        sprintf((char *)buf, (const char *)(data + 0xe90), src[0]);
+        sprintf((char *)buf, T988C_FMT_FZC(data), T988C_NAME(src, i));
         if (fn_1_45730((const char *)buf, &res) != 0) {
-            v160[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x620, (const char *)(data + 0xc84), 2472);
-            v184[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1fc, (const char *)(data + 0xc84), 2473);
-            v1A8[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x194, (const char *)(data + 0xc84), 2474);
+            v160[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x620, T988C_FILE(data), 2472);
+            v184[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1fc, T988C_FILE(data), 2473);
+            v1A8[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x194, T988C_FILE(data), 2474);
             for (j = 0; j < 4; j++) {
-                v1CC[j] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, (const char *)(data + 0xc84), 2476);
+                v1CC[j] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, T988C_FILE(data), 2476);
             }
             fn_1_458A0(&res, (void *)ctx->unk_8, (fn_1_45B2C(&res) + 31) & ~31, 0);
             fn_1_45850(&res);
@@ -4003,7 +3976,7 @@ void fn_8_988C(void) {
             }
             fn_80008BA8((void *)v1A8[0], (void *)dest, 0x194);
         }
-        src += 2;
+        T988C_SRC_NEXT(src);
         v25C++;
         v13C++;
         v160++;
@@ -4017,17 +3990,8 @@ void fn_8_988C(void) {
 /* fzgx:begin fn_8_9B04 */
 extern u32 fn_8_5C54(u32);
 
-struct fn_8_9B04_lbl_8_bss_2A8 {
-    u8 pad_0[0x8];
-    uptr unk_8;
-    u8 pad_C[0x130];
-    uptr unk_13C;
-    u8 pad_140[0x11C];
-    u32 unk_25C;
-};
-
 void fn_8_9B04(void) {
-    fn_80008BA8((void *)(*(struct fn_8_9B04_lbl_8_bss_2A8 *)&lbl_8_bss_2A8).unk_8, (void *)(*(struct fn_8_9B04_lbl_8_bss_2A8 *)&lbl_8_bss_2A8).unk_13C, (*(struct fn_8_9B04_lbl_8_bss_2A8 *)&lbl_8_bss_2A8).unk_25C);
+    fn_80008BA8((void *)TITLE_OPERATION.unk_8, (void *)TITLE_OPERATION.unk_13C[0], TITLE_OPERATION.unk_25C[0]);
     fn_8_5C54(1);
 }
 /* fzgx:end fn_8_9B04 */
@@ -4059,10 +4023,8 @@ typedef struct {
 s16 fn_8_988C__fzgx_obj_lbl_8_bss_2A8;
 s32 fn_8_9B44_fzgx_obj_lbl_8_bss_2AC;
 #else
-FZGX_OWNER(lbl_8_bss_2A8);
-#define fn_8_988C__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2AC);
-#define fn_8_9B44_fzgx_obj_lbl_8_bss_2AC (*(s32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#define fn_8_988C__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
+#define fn_8_9B44_fzgx_obj_lbl_8_bss_2AC (*(s32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
 s32 fn_8_9B44_fzgx_obj_lbl_8_bss_2B0;
 #ifdef __MWERKS__
@@ -4078,23 +4040,17 @@ s32 fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_FC[4];
 s32 fn_8_988C__fzgx_obj_lbl_8_bss_3CC;
 s32 fn_8_988C__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_2B4);
-#define fn_8_9B44_fzgx_obj_lbl_8_bss_2B4 (*(s32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2B8);
-#define fn_8_9B44_fzgx_obj_lbl_8_bss_2B8 (*(s32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2BC);
-#define fn_8_9B44_fzgx_obj_lbl_8_bss_2BC (*(s32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2C0);
-#define fn_8_9B44_fzgx_obj_lbl_8_bss_2C0 (*(u8 (*)[12])(lbl_8_bss_2C0__fzgx_owner + 0x0))
-#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C (*(fn_8_9B44_Sub *)(lbl_8_bss_2C0__fzgx_owner + 0xC))
-#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_48 (*(fn_8_9B44_Sub *)(lbl_8_bss_2C0__fzgx_owner + 0x48))
-#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_84 (*(fn_8_9B44_Sub *)(lbl_8_bss_2C0__fzgx_owner + 0x84))
-#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C0 (*(fn_8_9B44_Sub *)(lbl_8_bss_2C0__fzgx_owner + 0xC0))
-#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_FC (*(s32 (*)[4])(lbl_8_bss_2C0__fzgx_owner + 0xFC))
-FZGX_OWNER(lbl_8_bss_3CC);
-#define fn_8_988C__fzgx_obj_lbl_8_bss_3CC (*(s32 *)(lbl_8_bss_3CC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_988C__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_9B44_fzgx_obj_lbl_8_bss_2B4 (*(s32 *)((u8 *)&lbl_8_bss_2B4 + 0x0))
+#define fn_8_9B44_fzgx_obj_lbl_8_bss_2B8 (*(s32 *)((u8 *)&lbl_8_bss_2B8 + 0x0))
+#define fn_8_9B44_fzgx_obj_lbl_8_bss_2BC (*(s32 *)((u8 *)&lbl_8_bss_2BC + 0x0))
+#define fn_8_9B44_fzgx_obj_lbl_8_bss_2C0 (*(u8 (*)[12])((u8 *)&lbl_8_bss_2C0 + 0x0))
+#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C (*(fn_8_9B44_Sub *)((u8 *)&lbl_8_bss_2C0 + 0xC))
+#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_48 (*(fn_8_9B44_Sub *)((u8 *)&lbl_8_bss_2C0 + 0x48))
+#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_84 (*(fn_8_9B44_Sub *)((u8 *)&lbl_8_bss_2C0 + 0x84))
+#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_C0 (*(fn_8_9B44_Sub *)((u8 *)&lbl_8_bss_2C0 + 0xC0))
+#define fn_8_988C__fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_FC (*(s32 (*)[4])((u8 *)&lbl_8_bss_2C0 + 0xFC))
+#define fn_8_988C__fzgx_obj_lbl_8_bss_3CC (*(s32 *)((u8 *)&lbl_8_bss_3CC + 0x0))
+#define fn_8_988C__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 
 
@@ -4299,15 +4255,13 @@ typedef struct {
 #ifdef __MWERKS__
 s16 fn_8_9FB4__fzgx_obj_lbl_8_bss_2A8;
 #else
-FZGX_OWNER(lbl_8_bss_2A8);
-#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
+#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
 #endif
 u16 fn_8_9FB4__fzgx_pool_lbl_8_bss_2A8_gap_2AA;
 #ifdef __MWERKS__
 u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2AC;
 #else
-FZGX_OWNER(lbl_8_bss_2AC);
-#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
 u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2B0;
 #ifdef __MWERKS__
@@ -4315,12 +4269,9 @@ u32 fn_8_9FB4__lbl_8_bss_2B4;
 u32 fn_8_9FB4__lbl_8_bss_2B8;
 u32 fn_8_9FB4__lbl_8_bss_2BC;
 #else
-FZGX_OWNER(lbl_8_bss_2B4);
-#define fn_8_9FB4__lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2B8);
-#define fn_8_9FB4__lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2BC);
-#define fn_8_9FB4__lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
+#define fn_8_9FB4__lbl_8_bss_2B4 (*(u32 *)((u8 *)&lbl_8_bss_2B4 + 0x0))
+#define fn_8_9FB4__lbl_8_bss_2B8 (*(u32 *)((u8 *)&lbl_8_bss_2B8 + 0x0))
+#define fn_8_9FB4__lbl_8_bss_2BC (*(u32 *)((u8 *)&lbl_8_bss_2BC + 0x0))
 #endif
 #ifdef __MWERKS__
 u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2C0[3];
@@ -4332,17 +4283,14 @@ s32 fn_8_9FB4__fzgx_obj_lbl_8_bss_3CC;
 s32 fn_8_9FB4__fzgx_obj_lbl_8_bss_3D0;
 u32 fn_8_9FB4__lbl_8_bss_3D0__fzgx_offset_4[91];
 #else
-FZGX_OWNER(lbl_8_bss_2C0);
-#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[3])(lbl_8_bss_2C0__fzgx_owner + 0x0))
-#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_C (*(Sprite_8_9FB4 (*)[2])(lbl_8_bss_2C0__fzgx_owner + 0xC))
-#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84 (*(Sprite_8_9FB4 *)(lbl_8_bss_2C0__fzgx_owner + 0x84))
-#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_C0 (*(Sprite_8_9FB4 *)(lbl_8_bss_2C0__fzgx_owner + 0xC0))
-#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_FC (*(u32 (*)[4])(lbl_8_bss_2C0__fzgx_owner + 0xFC))
-FZGX_OWNER(lbl_8_bss_3CC);
-#define fn_8_9FB4__fzgx_obj_lbl_8_bss_3CC (*(s32 *)(lbl_8_bss_3CC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_9FB4__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
-#define fn_8_9FB4__lbl_8_bss_3D0__fzgx_offset_4 (*(u32 (*)[91])(lbl_8_bss_3D0__fzgx_owner + 0x4))
+#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[3])((u8 *)&lbl_8_bss_2C0 + 0x0))
+#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_C (*(Sprite_8_9FB4 (*)[2])((u8 *)&lbl_8_bss_2C0 + 0xC))
+#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_84 (*(Sprite_8_9FB4 *)((u8 *)&lbl_8_bss_2C0 + 0x84))
+#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_C0 (*(Sprite_8_9FB4 *)((u8 *)&lbl_8_bss_2C0 + 0xC0))
+#define fn_8_9FB4__lbl_8_bss_2C0__fzgx_offset_FC (*(u32 (*)[4])((u8 *)&lbl_8_bss_2C0 + 0xFC))
+#define fn_8_9FB4__fzgx_obj_lbl_8_bss_3CC (*(s32 *)((u8 *)&lbl_8_bss_3CC + 0x0))
+#define fn_8_9FB4__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
+#define fn_8_9FB4__lbl_8_bss_3D0__fzgx_offset_4 (*(u32 (*)[91])((u8 *)&lbl_8_bss_3D0 + 0x4))
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -5785,16 +5733,6 @@ static const u32 fn_8_A3A4_fzgx_pool_table15[1] = {0xFFFFFF00};  /* fzgx-allow: 
 __declspec(section ".fzgxpool") static void fn_8_A3A4_fzgx_pool_keep15(void) { const u32 *volatile cp; cp = fn_8_A3A4_fzgx_pool_table15; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 
-struct fn_8_A3A4_bss {
-    u8 pad_0[0x24];
-    u16 unk_24;
-    u8 pad_26[0x76];
-    s16 unk_9C;
-    u8 pad_9E[0x86];
-    s32 unk_124;
-    s32 unk_128;
-};
-
 struct fn_8_A3A4_rodata {
     f64 unk_0;
     f32 unk_8;
@@ -5846,7 +5784,7 @@ void fn_8_A3A4(void) {
     u32 arg;
     u32 tmp;
     u32 v140;
-    struct fn_8_A3A4_bss *bss = &(*(struct fn_8_A3A4_bss *)&lbl_8_bss_2A8);
+    TitleOperationState *bss = &TITLE_OPERATION;
     f32 t;
     f32 u;
     f32 lab_t0;
@@ -5931,8 +5869,8 @@ void fn_8_A3A4(void) {
         fn_1_4AE0C(fn_8_A3A4__fzgx_pool_native_lbl_8_data_7E50_points3);
     }
 
-    bss->unk_24 = 0;
-    bss->unk_9C = lbl_801A66A0 << 9;
+    bss->unk_24.unk_0 = 0;
+    bss->unk_9C.unk_0 = lbl_801A66A0 << 9;
 }
 /* fzgx:end fn_8_A3A4 */
 
@@ -6030,14 +5968,8 @@ __declspec(section ".fzgxpool") static void fn_8_A954_fzgx_pool_keep14(void) { c
 
 
 
-struct TitleAnimationState {
-    u8 pad0[0x24]; s16 unk_24;
-    u8 pad26[0x76]; s16 unk_9C;
-    u8 pad9E[0x7E]; s32 unk_11C; s32 unk_120;
-    s32 unk_124; s32 unk_128;
-};
 void fn_8_A954(void) {
-    struct TitleAnimationState *s = (struct TitleAnimationState *)&lbl_8_bss_2A8;
+    TitleOperationState *s = &TITLE_OPERATION;
     s32 position;
     f32 t;
     f32 opacity;
@@ -6077,8 +6009,8 @@ void fn_8_A954(void) {
         s->unk_120 = 120;
         s->unk_11C = 1;
     }
-    s->unk_24 = 0;
-    s->unk_9C = (lbl_801A66A0 << 9);
+    s->unk_24.unk_0 = 0;
+    s->unk_9C.unk_0 = (lbl_801A66A0 << 9);
 }
 /* fzgx:end fn_8_A954 */
 
@@ -6172,16 +6104,6 @@ static const u32 fn_8_ABBC_fzgx_pool_table14[1] = {0xFFFFFF00};  /* fzgx-allow: 
 __declspec(section ".fzgxpool") static void fn_8_ABBC_fzgx_pool_keep14(void) { const u32 *volatile cp; cp = fn_8_ABBC_fzgx_pool_table14; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 
-struct fn_8_ABBC_bss {
-    u8 pad_0[0x24];
-    s16 unk_24;
-    u8 pad_26[0x76];
-    s16 unk_9C;
-    u8 pad_9E[0x86];
-    s32 unk_124;
-    s32 unk_128;
-};
-
 typedef struct {
     u8 r, g, b, a;
 } fn_8_ABBC_Color;
@@ -6195,12 +6117,12 @@ typedef struct {
 
 
 void fn_8_ABBC(void) {
-    struct fn_8_ABBC_bss *p;
+    TitleOperationState *p;
     s32 x;
     f32 t;
     f32 alpha;
 
-    p = (struct fn_8_ABBC_bss *)&(*(struct fn_8_ABBC_bss *)&lbl_8_bss_2A8);
+    p = &TITLE_OPERATION;
     if (p->unk_124 < 15.0) {
         t = 1.0 - (f32)p->unk_124 / 15.0;
         x = 320.0f + (640.0f * t);
@@ -6232,8 +6154,8 @@ void fn_8_ABBC(void) {
         color2 = color;
         fn_1_4D0D4(&color2, 20.0f);
     }
-    p->unk_24 = 0;
-    p->unk_9C = lbl_801A66A0 << 9;
+    p->unk_24.unk_0 = 0;
+    p->unk_9C.unk_0 = lbl_801A66A0 << 9;
 }
 /* fzgx:end fn_8_ABBC */
 
@@ -6252,10 +6174,8 @@ struct fn_8_ADF4_sub {
 s16 fn_8_ADF4__fzgx_obj_lbl_8_bss_2A8;
 u32 fn_8_ADF4__fzgx_obj_lbl_8_bss_2AC;
 #else
-FZGX_OWNER(lbl_8_bss_2A8);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2AC);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
 u32 fn_8_ADF4__fzgx_obj_lbl_8_bss_2B0;
 #ifdef __MWERKS__
@@ -6271,23 +6191,17 @@ u32 fn_8_ADF4__lbl_8_bss_2C0__fzgx_offset_FC[4];
 s32 fn_8_ADF4__fzgx_obj_lbl_8_bss_3CC;
 s32 fn_8_ADF4__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_2B4);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2B8);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2BC);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2C0);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[3])(lbl_8_bss_2C0__fzgx_owner + 0x0))
-#define fn_8_ADF4__fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_C (*(struct fn_8_ADF4_sub *)(lbl_8_bss_2C0__fzgx_owner + 0xC))
-#define fn_8_ADF4__lbl_8_bss_2C0__fzgx_offset_48 (*(struct fn_8_ADF4_sub *)(lbl_8_bss_2C0__fzgx_owner + 0x48))
-#define fn_8_ADF4__fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_84 (*(struct fn_8_ADF4_sub *)(lbl_8_bss_2C0__fzgx_owner + 0x84))
-#define fn_8_ADF4__fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_C0 (*(struct fn_8_ADF4_sub *)(lbl_8_bss_2C0__fzgx_owner + 0xC0))
-#define fn_8_ADF4__lbl_8_bss_2C0__fzgx_offset_FC (*(u32 (*)[4])(lbl_8_bss_2C0__fzgx_owner + 0xFC))
-FZGX_OWNER(lbl_8_bss_3CC);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_3CC (*(s32 *)(lbl_8_bss_3CC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_ADF4__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2B4 (*(u32 *)((u8 *)&lbl_8_bss_2B4 + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2B8 (*(u32 *)((u8 *)&lbl_8_bss_2B8 + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2BC (*(u32 *)((u8 *)&lbl_8_bss_2BC + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[3])((u8 *)&lbl_8_bss_2C0 + 0x0))
+#define fn_8_ADF4__fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_C (*(struct fn_8_ADF4_sub *)((u8 *)&lbl_8_bss_2C0 + 0xC))
+#define fn_8_ADF4__lbl_8_bss_2C0__fzgx_offset_48 (*(struct fn_8_ADF4_sub *)((u8 *)&lbl_8_bss_2C0 + 0x48))
+#define fn_8_ADF4__fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_84 (*(struct fn_8_ADF4_sub *)((u8 *)&lbl_8_bss_2C0 + 0x84))
+#define fn_8_ADF4__fn_8_ADF4_lbl_8_bss_2C0__fzgx_offset_C0 (*(struct fn_8_ADF4_sub *)((u8 *)&lbl_8_bss_2C0 + 0xC0))
+#define fn_8_ADF4__lbl_8_bss_2C0__fzgx_offset_FC (*(u32 (*)[4])((u8 *)&lbl_8_bss_2C0 + 0xFC))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_3CC (*(s32 *)((u8 *)&lbl_8_bss_3CC + 0x0))
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -6496,10 +6410,8 @@ struct fn_8_B138_layer {
 s16 fn_8_B138__fzgx_obj_lbl_8_bss_2A8;
 u32 fn_8_B138__fzgx_obj_lbl_8_bss_2AC;
 #else
-FZGX_OWNER(lbl_8_bss_2A8);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2AC);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
 u32 fn_8_B138__fzgx_obj_lbl_8_bss_2B0;
 #ifdef __MWERKS__
@@ -6512,20 +6424,14 @@ u32 fn_8_B138__lbl_8_bss_2C0__fzgx_offset_FC[4];
 s32 fn_8_B138__fzgx_obj_lbl_8_bss_3CC;
 s32 fn_8_B138__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_2B4);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2B8);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2BC);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2C0);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[3])(lbl_8_bss_2C0__fzgx_owner + 0x0))
-#define fn_8_B138__fn_8_B138_lbl_8_bss_2C0__fzgx_offset_C (*(struct fn_8_B138_layer (*)[4])(lbl_8_bss_2C0__fzgx_owner + 0xC))
-#define fn_8_B138__lbl_8_bss_2C0__fzgx_offset_FC (*(u32 (*)[4])(lbl_8_bss_2C0__fzgx_owner + 0xFC))
-FZGX_OWNER(lbl_8_bss_3CC);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_3CC (*(s32 *)(lbl_8_bss_3CC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_B138__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2B4 (*(u32 *)((u8 *)&lbl_8_bss_2B4 + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2B8 (*(u32 *)((u8 *)&lbl_8_bss_2B8 + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2BC (*(u32 *)((u8 *)&lbl_8_bss_2BC + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[3])((u8 *)&lbl_8_bss_2C0 + 0x0))
+#define fn_8_B138__fn_8_B138_lbl_8_bss_2C0__fzgx_offset_C (*(struct fn_8_B138_layer (*)[4])((u8 *)&lbl_8_bss_2C0 + 0xC))
+#define fn_8_B138__lbl_8_bss_2C0__fzgx_offset_FC (*(u32 (*)[4])((u8 *)&lbl_8_bss_2C0 + 0xFC))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_3CC (*(s32 *)((u8 *)&lbl_8_bss_3CC + 0x0))
+#define fn_8_B138__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -6740,15 +6646,13 @@ extern void fn_1_53B14(void *, f32, f32, f32, f32, f32);
 #ifdef __MWERKS__
 s16 fn_8_B380__fzgx_obj_lbl_8_bss_2A8;
 #else
-FZGX_OWNER(lbl_8_bss_2A8);
-#define fn_8_B380__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
+#define fn_8_B380__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
 #endif
 u16 fn_8_B380__fzgx_pool_gap_bss_2AA;
 #ifdef __MWERKS__
 u32 fn_8_B380__fzgx_obj_lbl_8_bss_2AC;
 #else
-FZGX_OWNER(lbl_8_bss_2AC);
-#define fn_8_B380__fzgx_obj_lbl_8_bss_2AC (*(u32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#define fn_8_B380__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
 u32 fn_8_B380__fzgx_obj_lbl_8_bss_2B0;
 #ifdef __MWERKS__
@@ -6756,12 +6660,9 @@ u32 fn_8_B380__lbl_8_bss_2B4;
 u32 fn_8_B380__lbl_8_bss_2B8;
 u32 fn_8_B380__lbl_8_bss_2BC;
 #else
-FZGX_OWNER(lbl_8_bss_2B4);
-#define fn_8_B380__lbl_8_bss_2B4 (*(u32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2B8);
-#define fn_8_B380__lbl_8_bss_2B8 (*(u32 *)(lbl_8_bss_2B8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2BC);
-#define fn_8_B380__lbl_8_bss_2BC (*(u32 *)(lbl_8_bss_2BC__fzgx_owner + 0x0))
+#define fn_8_B380__lbl_8_bss_2B4 (*(u32 *)((u8 *)&lbl_8_bss_2B4 + 0x0))
+#define fn_8_B380__lbl_8_bss_2B8 (*(u32 *)((u8 *)&lbl_8_bss_2B8 + 0x0))
+#define fn_8_B380__lbl_8_bss_2BC (*(u32 *)((u8 *)&lbl_8_bss_2BC + 0x0))
 #endif
 #ifdef __MWERKS__
 u32 fn_8_B380__fn_8_B380_fzgx_obj_lbl_8_bss_2C0[18];
@@ -6775,19 +6676,16 @@ s32 fn_8_B380__fzgx_obj_lbl_8_bss_3CC;
 s32 fn_8_B380__fzgx_obj_lbl_8_bss_3D0;
 u32 fn_8_B380__lbl_8_bss_3D0__fzgx_offset_4[91];
 #else
-FZGX_OWNER(lbl_8_bss_2C0);
-#define fn_8_B380__fn_8_B380_fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[18])(lbl_8_bss_2C0__fzgx_owner + 0x0))
-#define fn_8_B380__fn_8_B380_lbl_8_bss_2C0__fzgx_offset_48 (*(OpSprite *)(lbl_8_bss_2C0__fzgx_owner + 0x48))
-#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_60 (*(u32 (*)[24])(lbl_8_bss_2C0__fzgx_owner + 0x60))
-#define fn_8_B380__fn_8_B380_lbl_8_bss_2C0__fzgx_offset_C0 (*(OpSprite *)(lbl_8_bss_2C0__fzgx_owner + 0xC0))
-#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_D8 (*(u32 (*)[10])(lbl_8_bss_2C0__fzgx_owner + 0xD8))
-#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_100 (*(s32 *)(lbl_8_bss_2C0__fzgx_owner + 0x100))
-#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_104 (*(u32 (*)[2])(lbl_8_bss_2C0__fzgx_owner + 0x104))
-FZGX_OWNER(lbl_8_bss_3CC);
-#define fn_8_B380__fzgx_obj_lbl_8_bss_3CC (*(s32 *)(lbl_8_bss_3CC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_B380__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
-#define fn_8_B380__lbl_8_bss_3D0__fzgx_offset_4 (*(u32 (*)[91])(lbl_8_bss_3D0__fzgx_owner + 0x4))
+#define fn_8_B380__fn_8_B380_fzgx_obj_lbl_8_bss_2C0 (*(u32 (*)[18])((u8 *)&lbl_8_bss_2C0 + 0x0))
+#define fn_8_B380__fn_8_B380_lbl_8_bss_2C0__fzgx_offset_48 (*(OpSprite *)((u8 *)&lbl_8_bss_2C0 + 0x48))
+#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_60 (*(u32 (*)[24])((u8 *)&lbl_8_bss_2C0 + 0x60))
+#define fn_8_B380__fn_8_B380_lbl_8_bss_2C0__fzgx_offset_C0 (*(OpSprite *)((u8 *)&lbl_8_bss_2C0 + 0xC0))
+#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_D8 (*(u32 (*)[10])((u8 *)&lbl_8_bss_2C0 + 0xD8))
+#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_100 (*(s32 *)((u8 *)&lbl_8_bss_2C0 + 0x100))
+#define fn_8_B380__lbl_8_bss_2C0__fzgx_offset_104 (*(u32 (*)[2])((u8 *)&lbl_8_bss_2C0 + 0x104))
+#define fn_8_B380__fzgx_obj_lbl_8_bss_3CC (*(s32 *)((u8 *)&lbl_8_bss_3CC + 0x0))
+#define fn_8_B380__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
+#define fn_8_B380__lbl_8_bss_3D0__fzgx_offset_4 (*(u32 (*)[91])((u8 *)&lbl_8_bss_3D0 + 0x4))
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -8367,19 +8265,11 @@ void fn_8_B840(void) {
 /* fzgx:begin fn_8_BAEC */
 
 
-struct fn_8_BAEC_lbl_8_bss_2A8 {
-    u8 pad_0[0x9C];
-    s16 unk_9C;
-    u8 pad_9E[0x86];
-    s32 unk_124;
-    s32 unk_128;
-};
-
 
 void fn_8_BAEC(void) {
-    struct fn_8_BAEC_lbl_8_bss_2A8 *base;
+    TitleOperationState *base;
 
-    base = (struct fn_8_BAEC_lbl_8_bss_2A8 *)&lbl_8_bss_2A8;
+    base = &TITLE_OPERATION;
     if (base->unk_124 == base->unk_128 / 2) {
         fn_80008BEC((u8 *)base + 0x24, 0, 60);
         fn_80008BEC((u8 *)base + 0x60, 0, 60);
@@ -8388,27 +8278,21 @@ void fn_8_BAEC(void) {
         fn_1_5370(1, 0);
     }
 
-    base->unk_9C = lbl_801A66A0 * 512;
+    base->unk_9C.unk_0 = lbl_801A66A0 * 512;
     fn_8006CE1C(lbl_8_rodata_198 - (f32)__fabs((f32)(base->unk_128 / 2 - base->unk_124)) / (base->unk_128 / 2));
 }
 /* fzgx:end fn_8_BAEC */
 
 /* fzgx:begin fn_8_BC04 */
 
-struct fn_8_BC04_lbl_8_bss_2A8 {
-    u8 pad_0[0x124];
-    s32 unk_124;
-    s32 unk_128;
-};
-
 
 
 
 
 void fn_8_BC04(void) {
-    struct fn_8_BC04_lbl_8_bss_2A8 *p;
+    TitleOperationState *p;
 
-    p = &(*(struct fn_8_BC04_lbl_8_bss_2A8 *)&lbl_8_bss_2A8);
+    p = &TITLE_OPERATION;
     if (p->unk_124 == p->unk_128 / 2) {
         fn_80008BEC((u8 *)p + 36, 0, 60);
         fn_80008BEC((u8 *)p + 96, 0, 60);
@@ -8553,23 +8437,7 @@ typedef struct {
     u8 pad_3C[sizeof(FontDrawPacket) - 0x3C];
 } BD08Packet;
 
-struct fn_8_BD08_bss {
-    s32 unk_0;
-    u8 pad_4[0x18];
-    s32 unk_1C;
-    s32 unk_20;
-    s16 unk_24;
-    u8 pad_26[0x3A];
-    s16 unk_60;
-    u8 pad_62[0x3A];
-    s16 unk_9C;
-    u8 pad_9E[0x86];
-    s32 unk_124;
-    s32 unk_128;
-    u8 pad_12C[8];
-    s32 unk_134;
-};
-
+#ifdef __MWERKS__
 struct fn_8_BD08_data {
     u8 pad_0[0x1790];
     void (*funcs[11])(void);
@@ -8581,6 +8449,20 @@ struct fn_8_BD08_data {
     char str1[0x14];
     char str2[0x14];
 };
+#define BD08_DATA(data) struct fn_8_BD08_data *data = (struct fn_8_BD08_data *)&lbl_8_data_7E50
+#define BD08_STR(data, n) (data)->str##n
+#define BD08_COUNT(data) (data)->count
+#define BD08_DURS(data) (data)->durs
+#define BD08_LENS(data) (data)->lens
+#define BD08_FUNCS(data) (void (**)(void))(0x1790 + (u8 *)(data))
+#else
+#define BD08_DATA(data) (void)0
+#define BD08_STR(data, n) title_data_A01C_text(n)
+#define BD08_COUNT(data) title_data_95B8_count()
+#define BD08_DURS(data) title_data_95B8_durs()
+#define BD08_LENS(data) title_data_95B8_lens()
+#define BD08_FUNCS(data) title_data_95B8_funcs()
+#endif
 
 extern BD08Packet lbl_1_rodata_26F8;
 #ifdef __MWERKS__
@@ -8601,8 +8483,8 @@ extern void fn_1_3F894(void);
 void fn_8_BD08(void) {
     u8 buf[0x14B8];
     BD08Packet pkt;
-    struct fn_8_BD08_data *data = (struct fn_8_BD08_data *)&lbl_8_data_7E50;
-    struct fn_8_BD08_bss *bss = (struct fn_8_BD08_bss *)&lbl_8_bss_2A8;
+    BD08_DATA(data);
+    TitleOperationState *bss = &TITLE_OPERATION;
     s32 *durs;
     s32 *lens;
     s32 frame;
@@ -8634,11 +8516,11 @@ void fn_8_BD08(void) {
     fn_1_4954C(0.09f);
     fn_1_4955C(1.1111112f, 1.1111112f);
     if (bss->unk_20 < 0x96F) {
-        fn_1_4CF3C(data->str0, 620.0f);
+        fn_1_4CF3C(BD08_STR(data, 0), 620.0f);
     } else if (bss->unk_20 < 0xBE5) {
-        fn_1_4CF3C(data->str1, 620.0f);
+        fn_1_4CF3C(BD08_STR(data, 1), 620.0f);
     } else if (bss->unk_20 < 0xFB4) {
-        fn_1_4CF3C(data->str2, 620.0f);
+        fn_1_4CF3C(BD08_STR(data, 2), 620.0f);
     }
     if (fn_1_3F038() != 0) {
         lbl_1_bss_96A = 0xA3;
@@ -8648,9 +8530,9 @@ void fn_8_BD08(void) {
         fn_1_A1588((void *)lbl_1_bss_6EAD0.unk_0->unk_0, 0x34);
         bss->unk_0 = 1;
     }
-    count = data->count;
-    durs = data->durs;
-    lens = data->lens;
+    count = BD08_COUNT(data);
+    durs = BD08_DURS(data);
+    lens = BD08_LENS(data);
     frame = bss->unk_20;
     sum = 0;
     for (i = 0; i < count; i++) {
@@ -8667,14 +8549,14 @@ void fn_8_BD08(void) {
         bss->unk_128 = 0;
         bss->unk_134 = -1;
     }
-    bss->unk_9C = bss->unk_24 = bss->unk_60 = lbl_801A66A0 << 9;
+    bss->unk_9C.unk_0 = bss->unk_24.unk_0 = bss->unk_60.unk_0 = lbl_801A66A0 << 9;
     if (bss->unk_124 > 0) {
         bss->unk_124--;
         idx = bss->unk_134;
         if (idx >= 0 && idx < count) {
             {
-                s32 off4 = idx * 4;
-                funcs = (void (**)(void))(0x1790 + (u8 *)data);
+                s32 off4 = idx * (s32)sizeof(void (*)(void));
+                funcs = BD08_FUNCS(data);
                 (*(void (**)(void))((u8 *)funcs + off4))();
             }
         }
@@ -8714,20 +8596,22 @@ typedef struct TitlePart {
 s16 fn_8_C038__fzgx_obj_lbl_8_bss_2A8;
 s32 fn_8_C038_fzgx_obj_lbl_8_bss_2AC;
 #else
-FZGX_OWNER(lbl_8_bss_2A8);
-#define fn_8_C038__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)(lbl_8_bss_2A8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_2AC);
-#define fn_8_C038_fzgx_obj_lbl_8_bss_2AC (*(s32 *)(lbl_8_bss_2AC__fzgx_owner + 0x0))
+#define fn_8_C038__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
+#define fn_8_C038_fzgx_obj_lbl_8_bss_2AC (*(s32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
 s32 fn_8_C038_fzgx_obj_lbl_8_bss_2B0;
 #ifdef __MWERKS__
 s32 fn_8_C038_fzgx_obj_lbl_8_bss_2B4;
 #else
-FZGX_OWNER(lbl_8_bss_2B4);
-#define fn_8_C038_fzgx_obj_lbl_8_bss_2B4 (*(s32 *)(lbl_8_bss_2B4__fzgx_owner + 0x0))
+#define fn_8_C038_fzgx_obj_lbl_8_bss_2B4 (*(s32 *)((u8 *)&lbl_8_bss_2B4 + 0x0))
 #endif
+#ifdef __MWERKS__
 void *fn_8_C038_fzgx_obj_lbl_8_bss_2B8;
 void *fn_8_C038_fzgx_obj_lbl_8_bss_2BC;
+#else
+#define fn_8_C038_fzgx_obj_lbl_8_bss_2B8 (*(void **)&lbl_8_bss_2B8)
+#define fn_8_C038_fzgx_obj_lbl_8_bss_2BC (*(void **)&lbl_8_bss_2BC)
+#endif
 #ifdef __MWERKS__
 u8 fn_8_C038_fzgx_obj_lbl_8_bss_2C0[0xC];
 TitlePart fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_C;
@@ -8741,20 +8625,17 @@ s32 fn_8_C038__lbl_8_bss_2C0__fzgx_offset_108;
 s32 fn_8_C038__fzgx_obj_lbl_8_bss_3CC;
 s32 fn_8_C038__fzgx_obj_lbl_8_bss_3D0;
 #else
-FZGX_OWNER(lbl_8_bss_2C0);
-#define fn_8_C038_fzgx_obj_lbl_8_bss_2C0 (*(u8 (*)[12])(lbl_8_bss_2C0__fzgx_owner + 0x0))
-#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_C (*(TitlePart *)(lbl_8_bss_2C0__fzgx_owner + 0xC))
-#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_48 (*(TitlePart *)(lbl_8_bss_2C0__fzgx_owner + 0x48))
-#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_84 (*(TitlePart *)(lbl_8_bss_2C0__fzgx_owner + 0x84))
-#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_C0 (*(TitlePart *)(lbl_8_bss_2C0__fzgx_owner + 0xC0))
-#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_FC (*(s32 *)(lbl_8_bss_2C0__fzgx_owner + 0xFC))
-#define fn_8_C038__lbl_8_bss_2C0__fzgx_offset_100 (*(s32 *)(lbl_8_bss_2C0__fzgx_owner + 0x100))
-#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_104 (*(s32 *)(lbl_8_bss_2C0__fzgx_owner + 0x104))
-#define fn_8_C038__lbl_8_bss_2C0__fzgx_offset_108 (*(s32 *)(lbl_8_bss_2C0__fzgx_owner + 0x108))
-FZGX_OWNER(lbl_8_bss_3CC);
-#define fn_8_C038__fzgx_obj_lbl_8_bss_3CC (*(s32 *)(lbl_8_bss_3CC__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_8_bss_3D0);
-#define fn_8_C038__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)(lbl_8_bss_3D0__fzgx_owner + 0x0))
+#define fn_8_C038_fzgx_obj_lbl_8_bss_2C0 (*(u8 (*)[12])((u8 *)&lbl_8_bss_2C0 + 0x0))
+#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_C (*(TitlePart *)((u8 *)&lbl_8_bss_2C0 + 0xC))
+#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_48 (*(TitlePart *)((u8 *)&lbl_8_bss_2C0 + 0x48))
+#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_84 (*(TitlePart *)((u8 *)&lbl_8_bss_2C0 + 0x84))
+#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_C0 (*(TitlePart *)((u8 *)&lbl_8_bss_2C0 + 0xC0))
+#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_FC (*(s32 *)((u8 *)&lbl_8_bss_2C0 + 0xFC))
+#define fn_8_C038__lbl_8_bss_2C0__fzgx_offset_100 (*(s32 *)((u8 *)&lbl_8_bss_2C0 + 0x100))
+#define fn_8_C038__fn_8_C038_lbl_8_bss_2C0__fzgx_offset_104 (*(s32 *)((u8 *)&lbl_8_bss_2C0 + 0x104))
+#define fn_8_C038__lbl_8_bss_2C0__fzgx_offset_108 (*(s32 *)((u8 *)&lbl_8_bss_2C0 + 0x108))
+#define fn_8_C038__fzgx_obj_lbl_8_bss_3CC (*(s32 *)((u8 *)&lbl_8_bss_3CC + 0x0))
+#define fn_8_C038__fzgx_obj_lbl_8_bss_3D0 (*(s32 *)((u8 *)&lbl_8_bss_3D0 + 0x0))
 #endif
 
 #pragma section code_type ".fzgxpool"

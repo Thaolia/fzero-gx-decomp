@@ -9,6 +9,22 @@
 #include "game/vec3.h"
 #include "mathutil_lc.h"
 #include "mathutil_mtxA_set_translate.h"
+#include "fzgx_run.h"
+#include "rel/main_rel/data/lbl_1_data_4568.h"
+#include "rel/main_rel/live_camera_state.h"
+
+/* Retail addresses lbl_1_data_44F4 (the three file counts and the current track, +0x13C..+0x14E) off
+ * lbl_1_data_43B8. Elsewhere the views start at lbl_1_data_44F4 and the offsets drop the 0x13C. */
+#ifdef __MWERKS__
+#define LIVECAM_DATA_BASE lbl_1_data_43B8
+#define LIVECAM_44F4_OFS(offset) (offset)
+#else
+#define LIVECAM_DATA_BASE lbl_1_data_44F4
+#define LIVECAM_44F4_OFS(offset) ((offset) - 0x13C)
+#endif
+/* The file-name strings that fn_1_F6A8 and fn_1_12620 address as lbl_1_data_43B8 + offset are in
+ * lbl_1_data_4568 (+0x28 is lbl_1_data_43B8 + 0x1D8). */
+#define LIVECAM_STR(access, offset) FZGX_RUN_ADDR(access, lbl_1_data_4568.at_28 + ((offset) - 0x1D8))
 
 
 
@@ -25,7 +41,9 @@ typedef struct {
 #ifndef FZGX_TYPEDEF_Obj_1_data_43B8
 #define FZGX_TYPEDEF_Obj_1_data_43B8
 typedef struct {
+#ifdef __MWERKS__
     u8 pad_0[0x13C];
+#endif
     u32 unk_13C;
     u32 unk_140;
     u32 unk_144;
@@ -382,7 +400,9 @@ typedef struct {
 } LiveCamState;
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 fn_80008E30(u32);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_17B4[12];
+#endif
 extern char *strcpy(char *dst, const char *src);
 extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, LoadFile *image);
 extern u8 lbl_1_bss_1810[8984];
@@ -395,7 +415,9 @@ extern u32 fn_1_F2F34(void);
 extern u32 fn_1_F45A4(void);
 extern u32 fn_1_F4594(void);
 extern const struct fn_1_107B8_lbl_1_rodata_4E0 lbl_1_rodata_4E0;
+#ifdef __MWERKS__
 extern f32 lbl_1_bss_1160[403];
+#endif
 extern s8 fn_1_5370(s8 arg0, s32 arg1);
 extern f32 lbl_1_rodata_4F4[19];
 extern const f64 lbl_1_rodata_548[2];
@@ -491,7 +513,9 @@ extern void fn_8006FA24(f32, void *, void *, void *);
 extern void lbl_8006E1F0(f32 *, f32, f32, f32);
 extern u8 fn_1_1350C(LoadFile *file, u8 *arg1);
 extern u8 fn_1_A5848(void);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_17C0;
+#endif
 extern void fn_1_101D0(Fn_1_101D0_State *self);
 extern void fn_1_FCB0();
 extern void fn_1_A5858(u8 value);
@@ -779,7 +803,6 @@ f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8;
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C;
 f32 fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_10;
 #else
-FZGX_OWNER(lbl_1_bss_1148);
 #define fn_1_DF74_fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[8])(lbl_1_bss_1148__fzgx_owner + 0x0))
 #define fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_8 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x8))
 #define fn_1_DA34__fn_1_DF74_lbl_1_bss_1148__fzgx_offset_C (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0xC))
@@ -795,7 +818,6 @@ s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_16;
 char fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_18[44][0x22];
 s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F0;
 #else
-FZGX_OWNER(lbl_1_bss_1160);
 #define fn_1_DF74_fzgx_obj_lbl_1_bss_1160 (*(Fn1DF74Vec *)(lbl_1_bss_1160__fzgx_owner + 0x0))
 #define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_C (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0xC))
 #define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0x10))
@@ -808,7 +830,6 @@ s16 fn_1_DF74_fzgx_pool_gap_1752;
 #ifdef __MWERKS__
 s16 fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4[44];
 #else
-FZGX_OWNER(lbl_1_bss_1160);
 #define fn_1_DA34__fn_1_DF74_lbl_1_bss_1160__fzgx_offset_5F4 (*(s16 (*)[44])(lbl_1_bss_1160__fzgx_owner + 0x5F4))
 #endif
 
@@ -919,7 +940,7 @@ struct fn_1_E174_lbl_1_bss_1148 {
     u8 unk_664;
 };
 struct fn_1_E174_lbl_1_data_43B8 {
-    u8 pad_0[0x148];
+    u8 pad_0[LIVECAM_44F4_OFS(0x148)];
     s16 unk_148;
     s16 unk_14A;
     s16 unk_14C;
@@ -990,7 +1011,7 @@ void fn_1_E174(void) {
     f32 v15;
     f32 v16;
     s32 v17;
-    p_lbl_1_data_43B8 = (struct fn_1_E174_lbl_1_data_43B8 *)&lbl_1_data_43B8;
+    p_lbl_1_data_43B8 = (struct fn_1_E174_lbl_1_data_43B8 *)&LIVECAM_DATA_BASE;
     p_lbl_1_bss_1148 = (struct fn_1_E174_lbl_1_bss_1148 *)&lbl_1_bss_1148;
     p_lbl_1_rodata_4E0 = (struct fn_1_E174_lbl_1_rodata_4E0 *)&lbl_1_rodata_4E0;
     if (((10) == lbl_1_bss_960)) {
@@ -1207,7 +1228,6 @@ u8 fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1148[0xC];
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_C;
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10;
 #else
-FZGX_OWNER(lbl_1_bss_1148);
 #define fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[12])(lbl_1_bss_1148__fzgx_owner + 0x0))
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_C (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0xC))
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1148__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x10))
@@ -1218,7 +1238,6 @@ u8 fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1160[0xC];
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_C;
 f32 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_10;
 #else
-FZGX_OWNER(lbl_1_bss_1160);
 #define fn_1_E688__fn_1_E688_fzgx_obj_lbl_1_bss_1160 (*(u8 (*)[12])(lbl_1_bss_1160__fzgx_owner + 0x0))
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_C (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0xC))
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_10 (*(f32 *)(lbl_1_bss_1160__fzgx_owner + 0x10))
@@ -1229,7 +1248,6 @@ s16 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_16;
 char fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_18[44][0x22];
 s16 fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0;
 #else
-FZGX_OWNER(lbl_1_bss_1160);
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_16 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x16))
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_18 (*(char (*)[44][34])(lbl_1_bss_1160__fzgx_owner + 0x18))
 #define fn_1_E688__fn_1_E688_lbl_1_bss_1160__fzgx_offset_5F0 (*(s16 *)(lbl_1_bss_1160__fzgx_owner + 0x5F0))
@@ -1393,7 +1411,7 @@ struct fn_1_EBE4_lbl_1_bss_1148 {
     u8 unk_678;
 };
 struct fn_1_EBE4_lbl_1_data_43B8 {
-    u8 pad_0[0x148];
+    u8 pad_0[LIVECAM_44F4_OFS(0x148)];
     s16 unk_148;
     u16 unk_14A;
     u16 unk_14C;
@@ -1422,11 +1440,11 @@ void fn_1_EBE4(struct fn_1_EBE4_Arg0 *arg0, s32 arg1, u32 arg2, f32 arg3) {
     u32 v1;
     uptr v6;
     s16 t0;
-    p_lbl_1_data_43B8 = (struct fn_1_EBE4_lbl_1_data_43B8 *)&lbl_1_data_43B8;
+    p_lbl_1_data_43B8 = (struct fn_1_EBE4_lbl_1_data_43B8 *)&LIVECAM_DATA_BASE;
     p_lbl_1_bss_1148 = (struct fn_1_EBE4_lbl_1_bss_1148 *)&lbl_1_bss_1148;
     p_lbl_1_bss_1148->unk_666 = 0;
     p_lbl_1_bss_1148->unk_668 = -1;
-    v0 = (((u8 *)p_lbl_1_data_43B8 + 208));
+    v0 = FZGX_RUN_ADDR(((u8 *)p_lbl_1_data_43B8 + 208), lbl_1_data_4484.unk_4);
     p_lbl_1_data_43B8->unk_14C = 60;
     p_lbl_1_bss_1148->unk_C = lbl_1_rodata_4F4[0];
     p_lbl_1_bss_1148->unk_14 = 0;
@@ -1602,6 +1620,9 @@ struct fn_1_EE44_Object {
     f32 unk_100;
 };
 typedef void (*Fn1EE44Handler)(struct fn_1_EE44_Arg0 *, void *);
+/* retail: the handler tables are lbl_1_data_4440 (+0x88 of lbl_1_data_43B8) and its entry 7 (+0xA4) */
+#define LIVECAM_HANDLERS_88 FZGX_RUN_ADDR((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0x88), (Fn1EE44Handler *)&lbl_1_data_4440)
+#define LIVECAM_HANDLERS_A4 FZGX_RUN_ADDR((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0xA4), (Fn1EE44Handler *)&lbl_1_data_4440 + 7)
 
 static inline void update_mode(struct fn_1_EE44_Arg0 *arg0, u8 *pool) {
     struct fn_1_EE44_Object *obj;
@@ -1653,7 +1674,7 @@ void fn_1_EE44(struct fn_1_EE44_Arg0 *arg0, f32 arg1) {
     arg0->unk_28 = arg0->unk_1C;
     v1 = arg0->unk_64;
     if (v1 != 0)
-        arg0->unk_64 = v1 - *(s16 *)((u8 *)p_lbl_1_data_43B8 + 0xCC);
+        arg0->unk_64 = v1 - FZGX_RUN(*(s16 *)((u8 *)p_lbl_1_data_43B8 + 0xCC), lbl_1_data_4484.unk_0);
     v2 = arg0->unk_0;
     switch (v2) {
     case 3:
@@ -1720,20 +1741,20 @@ mode_done:
     if (arg0->unk_2 != arg0->unk_12) {
         update_mode(arg0, p_lbl_1_rodata_4E0);
         arg0->unk_2 = arg0->unk_12;
-        ((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0x88))[arg0->unk_2](arg0, (u8 *)p_lbl_1_data_43B8 + 0x88);
+        LIVECAM_HANDLERS_88[arg0->unk_2](arg0, FZGX_RUN_ADDR((u8 *)p_lbl_1_data_43B8 + 0x88, &lbl_1_data_4440));
         fn_1_6DD0( (u8)(0));
     }
     if (arg0->unk_4 != arg0->unk_14) {
         update_mode(arg0, p_lbl_1_rodata_4E0);
         arg0->unk_4 = arg0->unk_14;
-        ((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0x88))[arg0->unk_2](arg0, (u8 *)p_lbl_1_data_43B8 + 0x88);
+        LIVECAM_HANDLERS_88[arg0->unk_2](arg0, FZGX_RUN_ADDR((u8 *)p_lbl_1_data_43B8 + 0x88, &lbl_1_data_4440));
         fn_1_6DD0( (u8)(0));
     }
     if (arg0->unk_2 == 5 || arg0->unk_2 == -1)
         arg0->unk_6 = -1;
     else
         arg0->unk_6 = arg0->unk_8;
-    ((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0xA4))[arg0->unk_2](arg0, (u8 *)p_lbl_1_data_43B8 + 0xA4);
+    LIVECAM_HANDLERS_A4[arg0->unk_2](arg0, FZGX_RUN_ADDR((u8 *)p_lbl_1_data_43B8 + 0xA4, (Fn1EE44Handler *)&lbl_1_data_4440 + 7));
     fn_1_FB50( (fn_1_FB50_LiveCamera *)(void *)(arg0));
     lbl_8006DD14(arg0->unk_12C, arg0->unk_FC);
     if (arg0->unk_2 == 1 || arg0->unk_2 == 2)
@@ -1873,11 +1894,9 @@ f32 fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_8;
 u32 fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_C[2];
 u8 fn_1_F3D0__fzgx_obj_lbl_1_bss_115C;
 #else
-FZGX_OWNER(lbl_1_bss_1148);
 #define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1148 (*(u32 (*)[2])(lbl_1_bss_1148__fzgx_owner + 0x0))
 #define fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_8 (*(f32 *)(lbl_1_bss_1148__fzgx_owner + 0x8))
 #define fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_C (*(u32 (*)[2])(lbl_1_bss_1148__fzgx_owner + 0xC))
-FZGX_OWNER(lbl_1_bss_115C);
 #define fn_1_F3D0__fzgx_obj_lbl_1_bss_115C (*(u8 *)(lbl_1_bss_115C__fzgx_owner + 0x0))
 #endif
 u8 fn_1_F3D0__fzgx_pool_gap_bss_115D;
@@ -1887,10 +1906,8 @@ f32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[3];
 u32 fn_1_F3D0__lbl_1_bss_1160__fzgx_offset_C[400];
 u8 fn_1_F3D0__fzgx_obj_lbl_1_bss_17AC;
 #else
-FZGX_OWNER(lbl_1_bss_1160);
 #define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160 (*(f32 (*)[3])(lbl_1_bss_1160__fzgx_owner + 0x0))
 #define fn_1_F3D0__lbl_1_bss_1160__fzgx_offset_C (*(u32 (*)[400])(lbl_1_bss_1160__fzgx_owner + 0xC))
-FZGX_OWNER(lbl_1_bss_17AC);
 #define fn_1_F3D0__fzgx_obj_lbl_1_bss_17AC (*(u8 *)(lbl_1_bss_17AC__fzgx_owner + 0x0))
 #endif
 u8 fn_1_F3D0__fzgx_pool_gap_bss_17AD;
@@ -2021,7 +2038,7 @@ typedef struct {
 #pragma opt_propagation off
 /* Load the three live-camera data files into freshly allocated buffers. */
 void fn_1_F6A8(void) {
-    Obj_1_data_43B8 *dat = (Obj_1_data_43B8 *)&lbl_1_data_43B8;
+    Obj_1_data_43B8 *dat = (Obj_1_data_43B8 *)&LIVECAM_DATA_BASE;
     fn_1_F6A8_Bss1148 *st = (fn_1_F6A8_Bss1148 *)&LIVECAM_BUFFERS;
     u32 size;
     s32 mode;
@@ -2033,7 +2050,7 @@ void fn_1_F6A8(void) {
         return;
     }
 
-    fn_80006E10((const char *)dat + 0x280);
+    fn_80006E10(LIVECAM_STR((const char *)dat + 0x280, 0x280));
     dat->unk_13C = 0;
     st->unk_67C = 0;
     dat->unk_140 = 0;
@@ -2043,35 +2060,35 @@ void fn_1_F6A8(void) {
 
     mode = *(s16 *)&lbl_1_bss_960;
     if (mode == 10) {
-        sprintf(path, (const char *)dat + 0x284, fn_1_3F1F8());
+        sprintf(path, LIVECAM_STR((const char *)dat + 0x284, 0x284), fn_1_3F1F8());
         if (fn_1_45730(path, &file) == 0) {
-            sprintf(path, (const char *)dat + 0x2A0);
+            sprintf(path, LIVECAM_STR((const char *)dat + 0x2A0, 0x2A0));
             fn_1_45730(path, &file);
         }
     } else if (mode == 14) {
         if (lbl_1_bss_525C.unk_191 & 2) {
             switch (lbl_1_bss_525C.unk_192) {
             case 4:
-                sprintf(path, (const char *)dat + 0x2BC);
+                sprintf(path, LIVECAM_STR((const char *)dat + 0x2BC, 0x2BC));
                 break;
             case 3:
-                sprintf(path, (const char *)dat + 0x2D4);
+                sprintf(path, LIVECAM_STR((const char *)dat + 0x2D4, 0x2D4));
                 break;
             case 2:
-                sprintf(path, (const char *)dat + 0x2EC);
+                sprintf(path, LIVECAM_STR((const char *)dat + 0x2EC, 0x2EC));
                 break;
             default:
-                sprintf(path, (const char *)dat + 0x2EC);
+                sprintf(path, LIVECAM_STR((const char *)dat + 0x2EC, 0x2EC));
                 break;
             }
         } else {
-            sprintf(path, (const char *)dat + 0x304);
+            sprintf(path, LIVECAM_STR((const char *)dat + 0x304, 0x304));
         }
         fn_1_45730(path, &file);
     } else {
-        sprintf(path, (const char *)dat + 0x324, fn_1_3F1F8());
+        sprintf(path, LIVECAM_STR((const char *)dat + 0x324, 0x324), fn_1_3F1F8());
         if (fn_1_45730(path, &file) == 0) {
-            sprintf(path, (const char *)dat + 0x33C);
+            sprintf(path, LIVECAM_STR((const char *)dat + 0x33C, 0x33C));
             fn_1_45730(path, &file);
         }
     }
@@ -2079,40 +2096,40 @@ void fn_1_F6A8(void) {
     dat->unk_13C = (u32)fn_1_45B2C(&file) / 84;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, (const char *)dat + 0x68, 0x58D);
+    st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x58D);
     fn_1_458A0(&file, (void *)st->unk_67C, size, 0);
     fn_1_45850(&file);
 
     if (fn_1_7B054() == 50) {
-        fn_80006E10((const char *)dat + 0x350);
+        fn_80006E10(LIVECAM_STR((const char *)dat + 0x350, 0x350));
         return;
     }
 
-    sprintf(path, (const char *)dat + 0x354, fn_1_3F1F8());
+    sprintf(path, LIVECAM_STR((const char *)dat + 0x354, 0x354), fn_1_3F1F8());
     if (fn_1_45730(path, &file) == 0) {
-        sprintf(path, (const char *)dat + 0x364);
+        sprintf(path, LIVECAM_STR((const char *)dat + 0x364, 0x364));
         fn_1_45730(path, &file);
     }
     dat->unk_140 = (u32)fn_1_45B2C(&file) / 40;
     mode = ALIGN32(fn_1_45B2C(&file));
     size = mode;
-    st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5A5);
+    st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x5A5);
     fn_1_458A0(&file, (void *)st->unk_680, size, 0);
     fn_1_45850(&file);
 
-    sprintf(path, (const char *)dat + 0x374, fn_1_3F1F8());
+    sprintf(path, LIVECAM_STR((const char *)dat + 0x374, 0x374), fn_1_3F1F8());
     if (fn_1_45730(path, &file) == 0) {
-        sprintf(path, (const char *)dat + 0x388);
+        sprintf(path, LIVECAM_STR((const char *)dat + 0x388, 0x388));
         fn_1_45730(path, &file);
     }
     dat->unk_144 = (u32)fn_1_45B2C(&file) / 12;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, (const char *)dat + 0x68, 0x5B6);
+    st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x5B6);
     fn_1_458A0(&file, (void *)st->unk_684, size, 0);
     fn_1_45850(&file);
 
-    fn_80006E10((const char *)dat + 0x350);
+    fn_80006E10(LIVECAM_STR((const char *)dat + 0x350, 0x350));
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
@@ -2135,7 +2152,9 @@ struct fn_1_FA84_lbl_1_bss_1148 {
 #define LIVECAM_BUFFERS lbl_1_bss_17C4
 #endif
 struct fn_1_FA84_lbl_1_data_43B8 {
+#ifdef __MWERKS__
     u8 pad_0[0x13C];
+#endif
     u32 unk_13C;
     u32 unk_140;
     u32 unk_144;
@@ -2154,14 +2173,14 @@ void fn_1_FA84(void) {
     uptr v6;
     s32 v7;
     u32 v8;
-    p_lbl_1_data_43B8 = (struct fn_1_FA84_lbl_1_data_43B8 *)&lbl_1_data_43B8;
+    p_lbl_1_data_43B8 = (struct fn_1_FA84_lbl_1_data_43B8 *)&LIVECAM_DATA_BASE;
     p_lbl_1_bss_1148 = (struct fn_1_FA84_lbl_1_bss_1148 *)&LIVECAM_BUFFERS;
     v1 = 0;
     v3 = 0;
     if ((s32)p_lbl_1_data_43B8->unk_13C > 0) {
     p_lbl_1_data_43B8->unk_13C = -1;
     v0 = *(u32 *)&lbl_801A6410;
-    v1 = (uptr)((u8 *)p_lbl_1_data_43B8 + 104);
+    v1 = (uptr)FZGX_RUN_ADDR((u8 *)p_lbl_1_data_43B8 + 104, lbl_1_data_4420);
     v2 = p_lbl_1_bss_1148->unk_67C;
     v3 = 1472;
     fn_1_46B4(v0, (void *)v2, (const char *)v1, v3);
@@ -2173,7 +2192,7 @@ void fn_1_FA84(void) {
     if ((s32)p_lbl_1_data_43B8->unk_140 > 0) {
     p_lbl_1_data_43B8->unk_140 = -1;
     v4 = *(u32 *)&lbl_801A6410;
-    v5 = (uptr)((u8 *)p_lbl_1_data_43B8 + 104);
+    v5 = (uptr)FZGX_RUN_ADDR((u8 *)p_lbl_1_data_43B8 + 104, lbl_1_data_4420);
     v6 = p_lbl_1_bss_1148->unk_680;
     v7 = 1473;
     fn_1_46B4(v4, (void *)v6, (const char *)v5, v7);
@@ -2182,7 +2201,7 @@ void fn_1_FA84(void) {
     if ((s32)p_lbl_1_data_43B8->unk_144 > 0) {
     p_lbl_1_data_43B8->unk_144 = -1;
     v8 = *(u32 *)&lbl_801A6410;
-    fn_1_46B4(v8, (void *)p_lbl_1_bss_1148->unk_684, (const char *)((u8 *)p_lbl_1_data_43B8 + 104), 1474);
+    fn_1_46B4(v8, (void *)p_lbl_1_bss_1148->unk_684, FZGX_RUN_ADDR((const char *)((u8 *)p_lbl_1_data_43B8 + 104), lbl_1_data_4420), 1474);
     }
 }
 #undef LIVECAM_BUFFERS
@@ -2621,14 +2640,12 @@ typedef struct {
 #ifdef __MWERKS__
 u8 fn_1_107B8__fzgx_obj_lbl_1_bss_1148[0x14];
 #else
-FZGX_OWNER(lbl_1_bss_1148);
 #define fn_1_107B8__fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[20])(lbl_1_bss_1148__fzgx_owner + 0x0))
 #endif
 u8 fn_1_107B8__fzgx_pool_gap_115C[0x658];
 #ifdef __MWERKS__
 u8 fn_1_107B8__fzgx_obj_lbl_1_bss_17B4;
 #else
-FZGX_OWNER(lbl_1_bss_17B4);
 #define fn_1_107B8__fzgx_obj_lbl_1_bss_17B4 (*(u8 *)(lbl_1_bss_17B4__fzgx_owner + 0x0))
 #endif
 u8 fn_1_107B8__fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
@@ -2638,7 +2655,6 @@ u8 fn_1_107B8__fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
 s32 fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_4;
 s32 fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_8;
 #else
-FZGX_OWNER(lbl_1_bss_17B4);
 #define fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_4 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x4))
 #define fn_1_107B8__lbl_1_bss_17B4__fzgx_offset_8 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x8))
 #endif
@@ -2890,14 +2906,12 @@ typedef struct {
 #ifdef __MWERKS__
 u8 fn_1_10AF0_fzgx_obj_lbl_1_bss_1148[0x14];
 #else
-FZGX_OWNER(lbl_1_bss_1148);
 #define fn_1_10AF0_fzgx_obj_lbl_1_bss_1148 (*(u8 (*)[20])(lbl_1_bss_1148__fzgx_owner + 0x0))
 #endif
 u8 fn_1_10AF0_fzgx_pool_gap_115C[0x658];
 #ifdef __MWERKS__
 u8 fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4;
 #else
-FZGX_OWNER(lbl_1_bss_17B4);
 #define fn_1_10AF0_fzgx_obj_lbl_1_bss_17B4 (*(u8 *)(lbl_1_bss_17B4__fzgx_owner + 0x0))
 #endif
 u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b1;
@@ -2907,7 +2921,6 @@ u8 fn_1_10AF0_fzgx_pool_fzgx_obj_lbl_1_bss_17B4__b3;
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4;
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8;
 #else
-FZGX_OWNER(lbl_1_bss_17B4);
 #define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_4 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x4))
 #define fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17B4__fzgx_offset_8 (*(s32 *)(lbl_1_bss_17B4__fzgx_owner + 0x8))
 #endif
@@ -3998,55 +4011,55 @@ void fn_1_12620(s32 arg0) {
     u8 *base = lbl_1_data_43B8;
     char buf[0x74];
 
-    fn_80006E10((const char *)(base + 0x280));
+    fn_80006E10(LIVECAM_STR((const char *)(base + 0x280), 0x280));
     if (lbl_1_bss_960 == 0xA) {
-        sprintf(buf, (const char *)(base + 0x284), arg0);
+        sprintf(buf, LIVECAM_STR((const char *)(base + 0x284), 0x284), arg0);
         if (fn_1_465D0(buf, 1) == -1) {
-            sprintf(buf, (const char *)(base + 0x2A0));
+            sprintf(buf, LIVECAM_STR((const char *)(base + 0x2A0), 0x2A0));
             fn_1_465D0(buf, 1);
         }
     } else if (lbl_1_bss_960 == 0xE) {
         if (lbl_1_bss_525C.unk_191 & 2) {
             switch (lbl_1_bss_525C.unk_192) {
             case 4:
-                sprintf(buf, (const char *)(base + 0x2BC));
+                sprintf(buf, LIVECAM_STR((const char *)(base + 0x2BC), 0x2BC));
                 break;
             case 3:
-                sprintf(buf, (const char *)(base + 0x2D4));
+                sprintf(buf, LIVECAM_STR((const char *)(base + 0x2D4), 0x2D4));
                 break;
             case 2:
-                sprintf(buf, (const char *)(base + 0x2EC));
+                sprintf(buf, LIVECAM_STR((const char *)(base + 0x2EC), 0x2EC));
                 break;
             default:
-                sprintf(buf, (const char *)(base + 0x2EC));
+                sprintf(buf, LIVECAM_STR((const char *)(base + 0x2EC), 0x2EC));
                 break;
             }
         } else {
-            sprintf(buf, (const char *)(base + 0x304));
+            sprintf(buf, LIVECAM_STR((const char *)(base + 0x304), 0x304));
         }
         fn_1_465D0(buf, 1);
     } else {
-        sprintf(buf, (const char *)(base + 0x324), arg0);
+        sprintf(buf, LIVECAM_STR((const char *)(base + 0x324), 0x324), arg0);
         if (fn_1_465D0(buf, 1) == -1) {
-            sprintf(buf, (const char *)(base + 0x33C));
+            sprintf(buf, LIVECAM_STR((const char *)(base + 0x33C), 0x33C));
             fn_1_465D0(buf, 1);
         }
     }
     if (arg0 == 0x32) {
-        fn_80006E10((const char *)(base + 0x350));
+        fn_80006E10(LIVECAM_STR((const char *)(base + 0x350), 0x350));
         return;
     }
-    sprintf(buf, (const char *)(base + 0x354), arg0);
+    sprintf(buf, LIVECAM_STR((const char *)(base + 0x354), 0x354), arg0);
     if (fn_1_465D0(buf, 1) == -1) {
-        sprintf(buf, (const char *)(base + 0x364));
+        sprintf(buf, LIVECAM_STR((const char *)(base + 0x364), 0x364));
         fn_1_465D0(buf, 1);
     }
-    sprintf(buf, (const char *)(base + 0x374), arg0);
+    sprintf(buf, LIVECAM_STR((const char *)(base + 0x374), 0x374), arg0);
     if (fn_1_465D0(buf, 1) == -1) {
-        sprintf(buf, (const char *)(base + 0x388));
+        sprintf(buf, LIVECAM_STR((const char *)(base + 0x388), 0x388));
         fn_1_465D0(buf, 1);
     }
-    fn_80006E10((const char *)(base + 0x350));
+    fn_80006E10(LIVECAM_STR((const char *)(base + 0x350), 0x350));
 }
 /* fzgx:end fn_1_12620 */
 

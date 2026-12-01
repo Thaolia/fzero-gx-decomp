@@ -5,6 +5,8 @@
 /* the header types lbl_3_bss_7EE40 as one 0x81C0-byte object; this TU indexes its four 0x2060-byte slots */
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
 #include "rel/customize/emb_memcard.h"
+#include "rel/customize/emb_preview.h"
+#include "rel/customize/customize_slot.h"
 #undef lbl_3_bss_7EE40
 #include "font.h"
 
@@ -1752,11 +1754,11 @@ typedef struct CustomizeHead {
 } CustomizeHead;
 
 typedef void (*Callback)(void);
+#ifdef __MWERKS__
 CustomizeSlot *fn_3_C400__fzgx_obj_lbl_3_bss_7EDC0;
 u32 fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_4;
 uptr fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
 Car *fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0;
-#ifdef __MWERKS__
 u32 fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
 u32 fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8;
 CustomizeHead fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0;
@@ -1764,9 +1766,13 @@ Obj_3_bss_7EE40 fn_3_C400__fzgx_obj_lbl_3_bss_7EE40;
 u32 fn_3_C400__fzgx_obj_lbl_3_bss_87000[16];
 u32 fn_3_C400__fzgx_obj_lbl_3_bss_87040[0x81c0/4];
 #else
-FZGX_OWNER(lbl_3_bss_7EDCC);
-#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x4))
-#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x8))
+/* lbl_3_bss_7EDC0 and lbl_3_bss_7EDCC hold pointers: outside MWCC the copies name their members */
+#define fn_3_C400__fzgx_obj_lbl_3_bss_7EDC0 (*(CustomizeSlot **)&lbl_3_bss_7EDC0.unk_0)
+#define fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_4 (*(u32 *)lbl_3_bss_7EDC0.pad_4)
+#define fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8 (lbl_3_bss_7EDC0.unk_8)
+#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0 (*(Car **)&EMB_PREVIEW_CAR.unk_0)
+#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4 (*(uptr *)&EMB_PREVIEW_CAR.unk_4)
+#define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)&EMB_PREVIEW_CAR.unk_8)
 FZGX_OWNER(lbl_3_bss_7EDD8);
 #define fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0 (*(CustomizeHead *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_7EE40);
@@ -1776,9 +1782,16 @@ FZGX_OWNER(lbl_3_bss_87000);
 FZGX_OWNER(lbl_3_bss_87040);
 #define fn_3_C400__fzgx_obj_lbl_3_bss_87040 (*(u32 (*)[8304])(lbl_3_bss_87040__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 typedef struct { u8 bytes[0x1042c]; Callback draw; u8 tail[0x10]; } Context;
 Context fn_3_C400__fzgx_obj_lbl_3_bss_8F200;
+#else
+/* the projection context is a CustomizeMachineSlot, whose callbacks widen outside MWCC */
+FZGX_OWNER(lbl_3_bss_8F200);
+#define fn_3_C400__fzgx_obj_lbl_3_bss_8F200 (*(CustomizeMachineSlot *)lbl_3_bss_8F200__fzgx_owner)
+#endif
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void bss_prime(void) {
     volatile u32 sink; /* fzgx-allow: S2 preserve native BSS first-use layout */
@@ -1795,6 +1808,7 @@ static void bss_prime(void) {
     sink = *(u8 *)&fn_3_C400__fzgx_obj_lbl_3_bss_8F200;
 }
 #pragma section code_type ".text"
+#endif
 
 void fn_3_E5D4() {
     u8 work[0x440] __attribute__((aligned(32)));
@@ -1807,8 +1821,14 @@ void fn_3_E5D4() {
     } else {
         fn_80008BEC(work, 0, 0x440);
         *(u32 *)(work + 0x390) |= 0x4000000;
+#ifdef __MWERKS__
         *(u32 *)(work + 0x3a0) = fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
         *(u32 *)(work + 0x3a4) = fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
+#else
+        /* nothing reads this record: keep the whole pointers, one pointer slot apart */
+        *(uptr *)(work + 0x3a0) = fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
+        *(uptr *)(work + 0x3a8) = fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
+#endif
         *(u16 *)(work + 0x3ba) = 0;
         fn_1_151BDC(lbl_3_bss_7EE40);
         fn_1_14E2DC((void *)fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8, 0, lbl_3_rodata_378);
@@ -1847,6 +1867,11 @@ void fzgx_pool_primer_3(volatile f32 *f, volatile f64 *d) { /* fzgx-allow: S2 pr
 #define CAR fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0
 #define SRC ((u8 *)fn_3_C400__fzgx_obj_lbl_3_bss_87040)
 #define CTX ((u8 *)&fn_3_C400__fzgx_obj_lbl_3_bss_8F200)
+#ifdef __MWERKS__
+#define CTX_DRAW MEM(Callback, CTX, 0x1042c)
+#else
+#define CTX_DRAW (*(Callback *)&fn_3_C400__fzgx_obj_lbl_3_bss_8F200.unk_1042C)
+#endif
 
 #define SLOT(i) ((u8 *)&lbl_3_bss_7EE40[i])
 #define BIT(v,n) __rlwnm(v,n,31,31)
@@ -1882,7 +1907,7 @@ void fn_3_E6F8(void) {
     if ((BIT(state->unk_C, 7) && state->unk_24 <= -15) ||
         (BIT(STATE->unk_10, 8) && BIT(state->unk_C, 7))) {
         fn_1_FD844(SRC, CTX);
-        MEM(Callback, CTX, 0x1042c) = (Callback)fn_1_FD1D4;
+        CTX_DRAW = (Callback)fn_1_FD1D4;
     } else {
         u8 *src;
         u8 *source_base;
@@ -1902,7 +1927,7 @@ void fn_3_E6F8(void) {
             }
         }
         fn_1_FD844(&lbl_3_bss_7EE40, CTX);
-        MEM(Callback, CTX, 0x1042c) = (Callback)fn_1_FD27C;
+        CTX_DRAW = (Callback)fn_1_FD27C;
     }
     fn_1_133DBC(0);
     if (!(state->unk_C & 0x01000000)) {
@@ -2057,6 +2082,7 @@ void fn_3_E6F8(void) {
 #undef CAR
 #undef SRC
 #undef CTX
+#undef CTX_DRAW
 #undef SLOT
 #undef BIT
 #undef clamp_fade
@@ -2230,6 +2256,19 @@ struct CustomizeData {
     f32 value1c0;
 };
 
+/* data-> reads the TU's literal pool through a view based at lbl_3_rodata_288; past its 0xF0 bytes
+   the data unit defines the literals as separate objects, so outside MWCC those reads name them. */
+#ifdef __MWERKS__
+#define FN_3_F878_POOL(p, m) (p)->m
+#else
+extern const f32 lbl_3_rodata_434;
+extern const u32 lbl_3_rodata_444;
+extern const f32 lbl_3_rodata_448;
+#define FN_3_F878_POOL(p, m) FN_3_F878_POOL_##m
+#define FN_3_F878_POOL_value1ac lbl_3_rodata_434
+#define FN_3_F878_POOL_value1bc lbl_3_rodata_444
+#define FN_3_F878_POOL_value1c0 lbl_3_rodata_448
+#endif
 void fn_3_F878(void) {
     struct GXLightObj second;
     struct Vec3 first;
@@ -2239,18 +2278,18 @@ void fn_3_F878(void) {
 
     data = (struct CustomizeData *)lbl_3_rodata_288;
     lbl_8006DCA4();
-    scale = data->value1c0;
+    scale = FN_3_F878_POOL(data, value1c0);
     lbl_8006E1D8(&first, scale, scale, scale);
     fn_1_7BCCC(&first);
     fn_80035680(&second, first.x, first.y, first.z);
     fn_80035690(&second, first.x, first.y, first.z);
     fn_80035420(&second, data->value34, 0);
-    value = *(EmbLightColor *)&data->value1bc;
+    value = *(EmbLightColor *)&FN_3_F878_POOL(data, value1bc);
     fn_800356AC(&second, value);
     GXInitLightDistAttn(&second, data->value34, data->value34, 0);
     fn_1_7BB80(&second, 1);
     fn_1_7BD6C(1);
-    scale = data->value1ac;
+    scale = FN_3_F878_POOL(data, value1ac);
     fn_80074CF4(scale, scale, scale);
 }
 /* fzgx:end fn_3_F878 */

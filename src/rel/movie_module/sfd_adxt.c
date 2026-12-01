@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_adxt.h"
 typedef struct ADXStream ADXStream;
 typedef struct ADX_AMP ADX_AMP;
 typedef struct AXRNAHandle AXRNAHandle;
@@ -121,16 +122,6 @@ struct fn_12_202FC_SfdHandle {
         } view_transports;
     } fields;
 };
-
-typedef struct SfdAdxtParameters {
-    int stream_buffer_size;
-    int stream_buffer_extra_size;
-    void *stream_buffer;
-    int maximum_channels;
-    int decoder_work_size;
-    int decoder_buffer_size;
-    void *decoder_buffer;
-} SfdAdxtParameters;
 
 typedef struct MovieData_u3 {
     void *movie;
@@ -432,7 +423,6 @@ extern s32 fn_8004C0B4(ADXTHandle *arg0);
 extern s32 fn_8004BA40(ADXTHandle *handle, s32 samples);
 extern void fn_12_309B8(void *, int);
 extern void ADXT_Stop(ADXTHandle *handle);
-extern u32 lbl_12_bss_6990[8];
 extern u32 fn_12_2B348(void);
 #include "sofdec/sflib.h"
 extern SfdLibraryWork lbl_12_bss_7C64;
@@ -648,24 +638,8 @@ typedef struct MovieModule_u2 {
 typedef struct fn_12_204DC_MovieData {
     void *movie;
     void *movie_controller;
-    u32 field_0008;
-    u32 field_000c;
-    u32 field_0010;
-    u32 field_0014;
-    u32 field_0018;
-    u32 field_001c;
-    u32 field_0020;
+    SfdAdxtParameters para;
 } fn_12_204DC_MovieData;
-
-typedef struct MovieHeader {
-    u32 field_0008;
-    u32 field_000c;
-    u32 field_0010;
-    u32 field_0014;
-    u32 field_0018;
-    u32 field_001c;
-    u32 field_0020;
-} MovieHeader;
 
 typedef struct MovieControllerVtable {
     u8 pad_0000[0xc];
@@ -689,7 +663,7 @@ int fn_12_204DC(MovieModule_u2 *arg0) {
         return 0;
     }
 
-    *(MovieHeader *)lbl_12_bss_6990 = *(MovieHeader *)&movie_data->field_0008;
+    *(SfdAdxtParameters *)lbl_12_bss_6990 = movie_data->para;
 
     result = fn_12_2B348();
     if (result != 1) {
@@ -1410,7 +1384,7 @@ int fn_12_213F8(void) {
 int fn_12_21420(void) {
     fn_800411F4();
     fn_8004784C();
-    fn_12_33428(lbl_12_bss_6990, 0, 7);
+    fn_12_33428(lbl_12_bss_6990, 0, sizeof(SfdAdxtParameters) / 4);
     return 0;
 }
 /* fzgx:end fn_12_21420 */

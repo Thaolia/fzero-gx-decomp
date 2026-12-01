@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/mwsst.h"
+#include "sofdec/sfd_adxt.h"
 #include "fzgx_interior.h"
 
 typedef void *SfdCallbackObject;
@@ -89,15 +90,6 @@ typedef struct SfdMpvParameters {
     s32 frame_buffer;
 } SfdMpvParameters;
 
-typedef struct SfdAdxtParameters {
-    int stream_buffer_size;
-    int stream_buffer_extra_size;
-    void *stream_buffer;
-    int maximum_channels;
-    int decoder_work_size;
-    int decoder_buffer_size;
-    void *decoder_buffer;
-} SfdAdxtParameters;
 
 typedef struct MovieRequest {
     u32 flags;
@@ -324,7 +316,7 @@ extern void fn_12_3916C(void *player, void *arg1);
 extern void fn_12_393F0(void *module, void *arg0, int arg1);
 extern int fn_12_38340(MwsPlayer *player, MwsCreateParams *params, MwsReferenceBuffers *references);
 extern SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params);
-extern void fn_12_2A6FC(SfdMpvParameters *, void **, void **);
+extern void fn_12_2A6FC(SfdMpvParameters *, uptr *, uptr *);
 extern void fn_12_2145C(SfdAdxtParameters *);
 extern SfdHandle *fn_12_2BCF4(SfdCreateConfig *config, int arg);
 extern int fn_12_249BC(SfdHandle *handle, SfdErrorCallback callback, SfdCallbackObject object);
@@ -1316,7 +1308,7 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
     create.video_output_format = output_format;
     create.handle_memory = decoder_work;
     create.handle_memory_size = 0x4000;
-    fn_12_2A6FC(&fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110, references.buffers, frame_buffers);
+    fn_12_2A6FC(&fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110, (uptr *)references.buffers, (uptr *)frame_buffers);
     switch (file_type) {
     case 1:
         fn_12_2145C(&fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134);

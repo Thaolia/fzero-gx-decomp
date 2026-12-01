@@ -2,7 +2,6 @@
 #include "types.h"
 #include "rel/main_rel/live_camera.h"
 
-extern u8 lbl_1_bss_17C0;
 extern Obj_1_bss_17C4 lbl_1_bss_17C4;
 
 
@@ -10,5 +9,9 @@ extern Obj_1_bss_17C4 lbl_1_bss_17C4;
 __declspec(section ".data") Obj_1_bss_17C4 lbl_1_bss_17C4 __attribute__((aligned(4)));
 
 
+/* Outside MWCC lbl_1_bss_17C0 is a member of live_camera_state (data/lbl_1_bss_1148.c). */
+#ifdef __MWERKS__
+extern u8 lbl_1_bss_17C0;
 
 __declspec(section ".data") u8 lbl_1_bss_17C0 __attribute__((aligned(32)));
+#endif

@@ -291,7 +291,13 @@ struct MwsPlayer {
     MwsStHandle sound;
     unsigned char reserved_2AC[0x0C];
 };
+#ifdef __MWERKS__
 extern s32 lbl_12_bss_1B9DC[52];
+#define MWSFD_INIT_FLAG (lbl_12_bss_1B9DC[0])
+#else
+#include "sofdec/mwsfdlib_state.h"
+#define MWSFD_INIT_FLAG (lbl_12_bss_1B9DC.fields.mwsfd_init_flag)
+#endif
 extern u32 *fn_12_38DBC(void);
 extern s32 fn_12_34C44(s32 *state);
 extern u32 fn_12_3AA58(fn_12_3AA58_MovieObject *self);
@@ -474,7 +480,7 @@ u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
 
 /* fzgx:begin fn_12_3AA58 */
 u32 fn_12_3AA58(fn_12_3AA58_MovieObject *self) {
-    if (lbl_12_bss_1B9DC[0] != 1) {
+    if (MWSFD_INIT_FLAG != 1) {
         return 0;
     }
     if (self == 0) {
@@ -510,7 +516,7 @@ u32 fn_12_3AB00(void *unused) {
     void (*callback)(void *);
     void *arg;
 
-    if (lbl_12_bss_1B9DC[0] != 1) {
+    if (MWSFD_INIT_FLAG != 1) {
         return 0;
     }
 
@@ -562,10 +568,10 @@ void fn_12_3ABE0(void) {
     lbl_12_bss_1CC58++;
     lbl_12_bss_1CC5C++;
 
-    if (lbl_12_bss_1B9DC[0] == 1) {
+    if (MWSFD_INIT_FLAG == 1) {
         movie = ((fn_12_3ABE0_2_MovieObject *)fn_12_38DBC());
         if (fn_12_34C44(&movie->state)) {
-            if (lbl_12_bss_1B9DC[0] == 1) {
+            if (MWSFD_INIT_FLAG == 1) {
                 fn_12_2CD6C();
             }
             movie->state = 0;
@@ -606,11 +612,11 @@ s32 fn_12_3ACD0(fn_12_3ACD0_2_MovieObject *self) {
         lbl_12_bss_1CC58++;
         lbl_12_bss_1CC5C++;
 
-        if (lbl_12_bss_1B9DC[0] == 1) {
+        if (MWSFD_INIT_FLAG == 1) {
             fn_12_3ACD0_2_MovieObject *movie;
             movie = ((fn_12_3ACD0_2_MovieObject *)fn_12_38DBC());
             if (fn_12_34C44(&movie->state)) {
-                if (lbl_12_bss_1B9DC[0] == 1) {
+                if (MWSFD_INIT_FLAG == 1) {
                     fn_12_2CD6C();
                 }
                 movie->state = 0;
@@ -636,10 +642,10 @@ s32 fn_12_3ADC4(fn_12_3ADC4_MovieObject *self) {
         state = fn_12_34CC8();
         lbl_12_bss_1CC58++;
         lbl_12_bss_1CC5C++;
-        if (lbl_12_bss_1B9DC[0] == 1) {
+        if (MWSFD_INIT_FLAG == 1) {
             manager = (fn_12_3ADC4_MovieObject *)fn_12_38DBC();
             if (fn_12_34C44(&manager->state)) {
-                if (lbl_12_bss_1B9DC[0] == 1) {
+                if (MWSFD_INIT_FLAG == 1) {
                     fn_12_2CD6C();
                 }
                 manager->state = 0;

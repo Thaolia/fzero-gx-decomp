@@ -1,38 +1,15 @@
+#include "mmu_addr.h"
 #include "types.h"
 #include "dolphin/os/OSTime.h"
 
-typedef struct DSPTaskInfo DSPTaskInfo;
-typedef void (*DSPCallback)(DSPTaskInfo *task);
-
-struct DSPTaskInfo {
-    /* Hardware or OS state can change asynchronously. */
-    volatile unsigned long state;
-    /* Hardware or OS state can change asynchronously. */
-    volatile unsigned long priority;
-    /* Hardware or OS state can change asynchronously. */
-    volatile unsigned long flags;
-    unsigned short *iramMemoryAddress;
-    unsigned long iramLength;
-    unsigned long iramAddress;
-    unsigned short *dramMemoryAddress;
-    unsigned long dramLength;
-    unsigned long dramAddress;
-    unsigned short initVector;
-    unsigned short resumeVector;
-    DSPCallback initCallback;
-    DSPCallback resumeCallback;
-    DSPCallback doneCallback;
-    DSPCallback requestCallback;
-    struct DSPTaskInfo *next;
-    struct DSPTaskInfo *previous;
-    OSTime contextTime;
-    OSTime taskTime;
-};
+#include "dolphin/ax_out.h"
 
 typedef u32 (*fn_80021930_Fn0)(void);
 
 typedef struct fn_80021930_State {
+#ifdef __MWERKS__
     u8 pad_0[0x47D0];
+#endif
     OSTime unk_47D0;
     OSTime unk_47D8;
     OSTime unk_47E0;
@@ -42,8 +19,22 @@ typedef struct fn_80021930_State {
     u32 unk_4800;
 } fn_80021930_State;
 
+/* Retail addresses the profile in lbl_80160C80 and the DSP task off the output buffers' base;
+   outside MWCC they are lbl_80160C80's own members (dolphin/ax_out.h). */
+#ifdef __MWERKS__
+#define AXOUT_PROFILE(p) (p)
+#define AXOUT_STATE ((State *)lbl_80160500)
+#define AXOUT_DRAM_IMAGE ((uptr)(lbl_80160500 + 0x1f4))
+#else
+#define AXOUT_PROFILE(p) ((fn_80021930_State *)&lbl_80160C80.profile)
+#define AXOUT_STATE ((State *)&lbl_80160C80.task)
+#define AXOUT_DRAM_IMAGE ((uptr)lbl_80160C80.dram_image)
+#endif
+
 typedef struct {
+#ifdef __MWERKS__
     u8 unk0[0x780];
+#endif
     u32 unk780;
     u32 unk784;
     u32 unk788;
@@ -58,13 +49,17 @@ typedef struct {
     uptr unk7a8;
     uptr unk7ac;
     uptr unk7b0;
-    u32 unk7b4;
+    uptr unk7b4;
 } State;
 
 extern u32 lbl_8015FF00[];
 extern u8 lbl_80126240[7968];
 extern u32 lbl_80160500[480];
+#ifdef __MWERKS__
 extern u8 lbl_80160C80[16544];
+#else
+extern AXOutTask lbl_80160C80;
+#endif
 extern u16 lbl_801A64F0[4];
 extern u32 lbl_801A6AF8;
 extern uptr lbl_801A6AFC;
@@ -136,35 +131,35 @@ void fn_80021930(u32 arg0) {
     u32 i;
 
     p = (fn_80021930_State *)lbl_80160500;
-    p->unk_47D0 = OSGetTime();
+    AXOUT_PROFILE(p)->unk_47D0 = OSGetTime();
     fn_80022BF4(arg0);
     fn_80022028();
     ptr = fn_80021200();
     DSPSendMailToDSP(0xBABE0180);
     while (DSPCheckMailToDSP())
         ;
-    DSPSendMailToDSP((uptr)ptr);
+    DSPSendMailToDSP(FZGX_MMU_HANDLE(ptr));
     while (DSPCheckMailToDSP())
         ;
     fn_80020800();
-    p->unk_47D8 = OSGetTime();
+    AXOUT_PROFILE(p)->unk_47D8 = OSGetTime();
     fn_80020FA4();
-    p->unk_47E0 = OSGetTime();
-    p->unk_47E8 = OSGetTime();
+    AXOUT_PROFILE(p)->unk_47E0 = OSGetTime();
+    AXOUT_PROFILE(p)->unk_47E8 = OSGetTime();
     if (lbl_801A6B20 != 0) {
         ((fn_80021930_Fn0)lbl_801A6B20)();
     }
-    p->unk_47F0 = OSGetTime();
+    AXOUT_PROFILE(p)->unk_47F0 = OSGetTime();
     fn_8002123C((u8 *)p + 0x500, (u8 *)p + lbl_801A6B10 * 640);
     v = lbl_801A6B10;
     lbl_801A6B10 = v + 1;
     lbl_801A6B10 &= 1;
-    AIInitDMA((uptr)((u8 *)p + lbl_801A6B10 * 640), 640);
-    p->unk_47F8 = OSGetTime();
-    p->unk_4800 = fn_800224E4();
+    AIInitDMA(FZGX_MMU_HANDLE((u8 *)p + lbl_801A6B10 * 640), 640);
+    AXOUT_PROFILE(p)->unk_47F8 = OSGetTime();
+    AXOUT_PROFILE(p)->unk_4800 = fn_800224E4();
     dst = (u8 *)fn_800235D4();
     if (dst != 0) {
-        u8 *s = (u8 *)p + 0x47D0;
+        u8 *s = (u8 *)&AXOUT_PROFILE(p)->unk_47D0;
         for (i = 0; i < 56; i++) {
             *dst++ = *s++;
         }
@@ -204,12 +199,12 @@ void cbForCancelAllSync(void) {
 }
 
 void fn_80021BB0(void) {
-    State *state = (State *)lbl_80160500;
+    State *state = AXOUT_STATE;
 
     state->unk78c = (uptr)lbl_80126240;
     state->unk790 = lbl_801A64F0[0];
     state->unk794 = 0;
-    state->unk798 = (uptr)(lbl_80160500 + 0x1f4);
+    state->unk798 = AXOUT_DRAM_IMAGE;
     state->unk79c = 0x2000;
     state->unk7a0 = 0;
     state->unk7a4 = 0x10;
@@ -231,8 +226,13 @@ void fn_80021BB0(void) {
     }
 }
 
+#ifdef __MWERKS__
 u32 fzgx_obj_lbl_80160500[2][160];
 u32 lbl_80160500__fzgx_offset_500[160];
+#else
+#define fzgx_obj_lbl_80160500 (*(u32 (*)[2][160])lbl_80160500)
+#define lbl_80160500__fzgx_offset_500 (*(u32 (*)[160])&lbl_80160500[320])
+#endif
 
 /* WARNING: compiler-diff device, not original code: this unit builds with -opt nodeadstore (config/GFZE01/units.json) and this pragma turns dead-store elimination back on for fn_80021C7C only. Without the pragma fn_80021C7C frame 32 -> 16 (10 diff lines); without both the flag and the pragma fn_80021930 frame 24 -> 32 (14 diff lines; ++ on the frame counter instead of the v copy is the same) */
 #pragma opt_dead_assignments on
@@ -259,7 +259,7 @@ void fn_80021C7C(void) {
     fn_8002123C(lbl_80160500__fzgx_offset_500, &fzgx_obj_lbl_80160500[1][0]);
     lbl_801A6B14 = 1;
     lbl_801A6B20 = 0;
-    AIInitDMA((uptr)&fzgx_obj_lbl_80160500[lbl_801A6B10][0], sizeof(fzgx_obj_lbl_80160500[0]));
+    AIInitDMA(FZGX_MMU_HANDLE(&fzgx_obj_lbl_80160500[lbl_801A6B10][0]), sizeof(fzgx_obj_lbl_80160500[0]));
     AIStartDMA();
 }
 #pragma opt_dead_assignments reset

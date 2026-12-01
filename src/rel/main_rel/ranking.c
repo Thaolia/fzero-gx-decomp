@@ -72,6 +72,14 @@ void fn_1_15555C(void) {
 /* fzgx:end fn_1_15555C */
 
 /* fzgx:begin fn_1_1555B0 */
+/* the ten entries copied after lbl_1_bss_8EF20: lbl_1_bss_8EF68, its own object outside MWCC */
+#ifdef __MWERKS__
+#define fn_1_1555B0_ENTRIES(state) ((state) + 0x48)
+#else
+FZGX_OWNER(lbl_1_bss_8EF68);
+#define fn_1_1555B0_ENTRIES(state) ((uptr)lbl_1_bss_8EF68__fzgx_owner)
+#endif
+
 s32 fn_1_1555B0(s32 value) {
     uptr state = (uptr)&lbl_1_bss_8EF20;
     s16 index_0;
@@ -93,8 +101,8 @@ s32 fn_1_1555B0(s32 value) {
         fn_80008BA8((void *)(*(uptr *)state + i * 0x38), (void *)(table + i * 0x20 + 0xf8), 0x20);
     }
 
-    fn_80008BEC((void *)(state + 0x48), 0, 0x230);
-    dst = (u8 *)state + 0x48;
+    fn_80008BEC((void *)fn_1_1555B0_ENTRIES(state), 0, 0x230);
+    dst = (u8 *)fn_1_1555B0_ENTRIES(state);
 
     for (j = 0; j < 10; j++, dst += 0x38) {
         fn_80008BA8(dst, (void *)(*(uptr *)state + j * 0x38), 0x38);
@@ -152,9 +160,17 @@ typedef struct {
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 RankEntry *fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20;
+#else
+#define fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20 (*(RankEntry **)&lbl_1_bss_8EF20.unk_0)
+#endif
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_4[15];
+#ifdef __MWERKS__
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_40;
+#else
+#define fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_40 (lbl_1_bss_8EF20.unk_40)
+#endif
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_44;
 #ifdef __MWERKS__
 RankEntry fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68[10];

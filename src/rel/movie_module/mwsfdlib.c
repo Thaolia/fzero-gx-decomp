@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_interior.h"
+#include "sofdec/mwsfdlib_state.h"
 typedef struct SfdTransportInterface SfdTransportInterface;
 
 /* The TU's string pool from lbl_12_rodata_2270. The messages read here all lie in the text words
@@ -35,31 +36,6 @@ struct mwsfdlib____rodata_0 {
 
 typedef struct SfdHandle SfdHandle;
 
-struct mwsfdlibBss {
-    union {
-        unsigned char padding_extent[212];
-        struct {
-            unsigned char padding_sdk_mwsfd_err_sfdhn[8];
-            SfdHandle *mwsfd_err_sfdhn;
-        } view_sdk_mwsfd_err_sfdhn;
-        struct {
-            unsigned char padding_sdk_mwsfd_err_mwsfdhn[12];
-            void *mwsfd_err_mwsfdhn;
-        } view_sdk_mwsfd_err_mwsfdhn;
-        struct {
-            unsigned char padding_sdk_mwg_sfd_errstr[16];
-            char mwg_sfd_errstr[128];
-        } view_sdk_mwg_sfd_errstr;
-        struct {
-            unsigned char padding_sdk_mwg_sfd_errcnt[144];
-            int mwg_sfd_errcnt;
-        } view_sdk_mwg_sfd_errcnt;
-        struct {
-            unsigned char padding_sdk_mwg_sfd_errcode[148];
-            int mwg_sfd_errcode[16];
-        } view_sdk_mwg_sfd_errcode;
-    } fields;
-};
 extern void MWSFSVM_Error(const char *format, ...);
 extern void *memset(void *, int, unsigned long);
 #ifdef __MWERKS__
@@ -69,7 +45,7 @@ extern struct mwsfdlib____rodata_0 lbl_12_rodata_2270;
 #endif
 extern u32 lbl_12_bss_1B9D8;
 extern int sprintf(char *s, const char *format, ...);
-extern u32 lbl_12_bss_1BAAC[1131];
+extern u32 lbl_12_bss_1BAAC[MWSFDLIB_WORK_WORDS];
 extern void mwSfdDestroy(void *);
 extern void fn_12_34DB4(void);
 extern void fn_12_34CEC(void);
@@ -97,7 +73,7 @@ extern SfdHandle *fn_12_3A7D8(void *player);
 void fn_12_388C4(SfdCallbackObject object, int error) {
     struct mwsfdlib____rodata_0 *data = &lbl_12_rodata_2270;
 
-    struct mwsfdlibBss *bss = &(*((struct mwsfdlibBss *)&lbl_12_bss_1B9D8));
+    MwsfdLibBss *bss = MWSFDLIB_BSS;
 
     void *player = (void *)object;
     if (player != 0) {
@@ -286,8 +262,7 @@ static int fn_12_38AF0__lbl_12_bss_1B9DC;                       /* mwsfd_init_fl
 #include "fzgx_interior.h"
 FZGX_OWNER(lbl_12_bss_1B9D8);
 #define fn_12_38AF0__lbl_12_bss_1B9D8 (*(int *)(lbl_12_bss_1B9D8__fzgx_owner + 0x0))
-FZGX_OWNER(lbl_12_bss_1B9DC);
-#define fn_12_38AF0__lbl_12_bss_1B9DC (*(int *)(lbl_12_bss_1B9DC__fzgx_owner + 0x0))
+#define fn_12_38AF0__lbl_12_bss_1B9DC (lbl_12_bss_1B9DC.fields.mwsfd_init_flag)
 #endif
 #ifdef __MWERKS__
 static unsigned char fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4[0xCC];
@@ -303,7 +278,11 @@ static MwsLibraryWork fn_12_38AF0__lbl_12_bss_1BAAC;            /* mwsfd_libwork
 FZGX_OWNER(lbl_12_bss_1BAAC);
 #define fn_12_38AF0__lbl_12_bss_1BAAC (*(MwsLibraryWork *)(lbl_12_bss_1BAAC__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 static const char *fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8; /* cri_verstr_ptr */
+#else
+#define fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8 (*(const char **)(lbl_12_bss_1BAAC__fzgx_owner + MWSFDLIB_WORK_VERSTR_OFFSET))
+#endif
 
 extern int lbl_12_bss_1CC5C; /* mwg_vcnt */
 

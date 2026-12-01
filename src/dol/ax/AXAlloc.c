@@ -38,8 +38,15 @@ struct AXAllocStack {
     AXVPBNode *tail[32];
 };
 
+#ifdef __MWERKS__
 extern AXVPBNode *lbl_8015D100[32];
 extern AXVPBNode *lbl_8015D180[32];
+#else
+/* The head stack and the tail stack after it are one object (data/lbl_8015CF68.c): fn_80020B3C
+   reaches the tail stack through a view of the head stack. */
+extern AXVPBNode *lbl_8015D100[64];
+#define lbl_8015D180 (&lbl_8015D100[32])
+#endif
 extern AXVPBNode *lbl_801A6AB8[2];
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);

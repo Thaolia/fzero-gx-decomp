@@ -260,7 +260,12 @@ typedef struct lbl_1_bss_6D7F4_t {
 } lbl_1_bss_6D7F4_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 lbl_1_bss_6D620_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620;
+#else
+FZGX_OWNER(lbl_1_bss_6D620);
+#define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620 (*(lbl_1_bss_6D620_t *)(lbl_1_bss_6D620__fzgx_owner + 0x0))
+#endif
 extern u32 lbl_1_bss_6D758[6];
 #ifdef __MWERKS__
 lbl_1_bss_6D7F4_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4;

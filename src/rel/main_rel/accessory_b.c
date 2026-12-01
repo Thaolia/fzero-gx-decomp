@@ -4900,9 +4900,12 @@ extern u32 lbl_1_bss_897A4;
 
 
 
+/* Outside MWCC these two objects are members of ArchiveState (rel/main_rel/archive_state.h). */
+#ifdef __MWERKS__
 __declspec(section ".data") u32 lbl_1_bss_897A4 __attribute__((aligned(4)));
 
 
 
 __declspec(section ".data") u32 lbl_1_bss_897A0 __attribute__((aligned(32)));
+#endif
 /* fzgx:end fn_1_12A24C */

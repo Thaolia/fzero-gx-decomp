@@ -48,10 +48,10 @@ __declspec(section ".data") f32 lbl_8012AD14[] __attribute__((aligned(4))) = {
 
 extern s32 fn_8003086C(s32);
 #pragma explicit_zero_data on
-__declspec(section ".data") Data_GXResetFuncInfo GXResetFuncInfo __attribute__((aligned(16))) = {
-    (void (*)(void))fn_8003086C,
+__declspec(section ".data") OSResetFunctionInfo GXResetFuncInfo __attribute__((aligned(16))) = {
+    (OSResetFunction)fn_8003086C,
     0x0000007FU,
-    0x00000000U,
-    0x00000000U
+    NULL,
+    NULL
 };
 #pragma explicit_zero_data reset

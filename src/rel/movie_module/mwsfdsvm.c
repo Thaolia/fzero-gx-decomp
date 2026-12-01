@@ -39,6 +39,14 @@ u32 lbl_12_bss_1B9A4;
 u32 lbl_12_bss_1B9A0 __attribute__((aligned(32)));
 u32 lbl_12_bss_1B9A8[2] __attribute__((aligned(8)));
 
+/* fn_12_34E4C clears the server ids through a view based at lbl_12_bss_1B8A0; the objects are
+   defined separately, so outside MWCC each store names its own object. */
+#ifdef __MWERKS__
+#define MWSFSVM_BSS(view, object) (view)
+#else
+#define MWSFSVM_BSS(view, object) (object)
+#endif
+
 /* fzgx:begin fn_12_34B64 */
 /* --- rel/movie_module/fn_12_34B64.c --- */
 
@@ -175,9 +183,9 @@ void fn_12_34E4C(void) {
     struct fn_12_34E4C_lbl_12_bss_1B8A0 *p_lbl_12_bss_1B8A0;
     p_lbl_12_bss_1B8A0 = (struct fn_12_34E4C_lbl_12_bss_1B8A0 *)&(*((struct fn_12_34E4C_lbl_12_bss_1B8A0 *)&lbl_12_bss_1B8A0));
     fn_80058BFC();
-    p_lbl_12_bss_1B8A0->unk_10C = 0;
-    p_lbl_12_bss_1B8A0->unk_108 = 0;
-    p_lbl_12_bss_1B8A0->unk_104 = 0;
-    p_lbl_12_bss_1B8A0->unk_100 = 0;
+    MWSFSVM_BSS(p_lbl_12_bss_1B8A0->unk_10C, lbl_12_bss_1B9A8[1]) = 0;
+    MWSFSVM_BSS(p_lbl_12_bss_1B8A0->unk_108, lbl_12_bss_1B9A8[0]) = 0;
+    MWSFSVM_BSS(p_lbl_12_bss_1B8A0->unk_104, lbl_12_bss_1B9A4) = 0;
+    MWSFSVM_BSS(p_lbl_12_bss_1B8A0->unk_100, lbl_12_bss_1B9A0) = 0;
 }
 /* fzgx:end fn_12_34E4C */

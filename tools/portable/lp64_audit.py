@@ -1215,6 +1215,19 @@ def is_sizeof(n):
     return n is not None and n.k.name in ("CXX_UNARY_EXPR", "UNARY_EXPR")
 
 
+def unevaluated(n):
+    """n sits in a sizeof operand or in the type of a cast (`(__typeof__(e) *)p`: libclang lists e
+    among the cast's children before its operand), so it is never loaded or stored."""
+    c, p = n, n.p
+    while p is not None:
+        if p.k == K.CXX_UNARY_EXPR:
+            return True
+        if p.k == K.CSTYLE_CAST_EXPR and p.ch and c is not p.ch[-1]:
+            return True
+        c, p = p, p.p
+    return False
+
+
 def asm_label(c):
     for x in c.get_children():
         if x.kind == K.ASM_LABEL_ATTR:
@@ -1367,6 +1380,8 @@ class XScan:
         """x is only an address computation or a sub-object of a larger access (never a load/store
         of its own extent): operand of &, base of `.`/subscript, an array, sizeof."""
         if is_array(x.t):
+            return True
+        if unevaluated(x):
             return True
         n, p = up(x)
         if p is None:

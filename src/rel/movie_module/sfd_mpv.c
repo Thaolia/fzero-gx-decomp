@@ -6,8 +6,8 @@ typedef struct fn_12_26C0C_SfdHandle fn_12_26C0C_SfdHandle;
 typedef struct fn_12_27C58_SJ fn_12_27C58_SJ;
 typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
 #include "sofdec/sj.h"
+#include "sofdec/sfd_mpv_defaults.h"
 #include "rel/movie_module/data/lbl_12_rodata_A18.h"
-#include "fzgx_interior.h"
 
 typedef struct MovieArgs {
     u32 field_0000;
@@ -385,18 +385,9 @@ typedef struct fn_12_28CC4_SfdHandle {
 
 typedef struct MovieEntry {
     void *data;
-    u32 field04;
-    u32 field08;
-    u32 field0c;
-    u32 field10;
-    u32 field14;
-    u32 field18;
-    u32 field1c;
-    u32 field20;
-    u32 field24;
-    u32 field28;
-    u32 field2c;
-    u8 payload[0x40];
+    SfdMpvInfo info;    /* 0x04 */
+    uptr pair[2];       /* 0x28 */
+    uptr payload[16];   /* 0x30 */
 } MovieEntry;
 
 typedef struct fn_12_26C2C_MovieModule {
@@ -486,21 +477,11 @@ struct fn_12_269E4_Arg2 {
     uptr unk_0;
 };
 
-typedef struct MovieInfo {
-    u32 field00;
-    u32 field04;
-    u32 field08;
-    u32 field0c;
-    u32 buf0;      /* 0x10 */
-    u32 field14;
-    u32 field18;
-    s32 count;     /* 0x1c */
-    u32 buf1;      /* 0x20 */
-} MovieInfo;
+typedef SfdMpvInfo MovieInfo;
 
 typedef struct MovieChannel {
     u32 field00;
-    u32 buf;
+    uptr buf;
     u32 field08;
     u32 field0c;
     u32 field10;
@@ -515,8 +496,8 @@ typedef struct MovieChannel {
 typedef struct MovieSetup {
     u32 field000;
     MovieInfo info;        /* 0x004 */
-    u32 pair[2];           /* 0x028 */
-    u32 bufs[16];          /* 0x030 */
+    uptr pair[2];          /* 0x028 */
+    uptr bufs[16];         /* 0x030 */
     u32 field070;
     u32 field074;
     u32 field078;
@@ -720,7 +701,27 @@ extern int fn_12_A9C4(void *movie, void *out_a, void *out_b);
 extern int fn_12_2ABF0(void *);
 extern fn_12_26B18_MovieData *fn_12_2A9DC(void *, int *);
 extern void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, struct fn_12_269E4_Arg1 *arg1, struct fn_12_269E4_Arg2 *arg2);
+#ifdef __MWERKS__
 extern u32 lbl_12_bss_96A0;
+/* fn_12_26C2C and fn_12_2A34C reach the objects after lbl_12_bss_96A0 from its address */
+#define SFDMPV_DEFAULTS_PTR u32 *
+#define SFDMPV_DEFAULTS_ADDR ((u32 *)&lbl_12_bss_96A0)
+#define SFDMPV_DEF_BUFFERS(g) (&(g)[1])
+#define SFDMPV_DEF_PAIR(g) (&(g)[17])
+#define SFDMPV_DEF_INFO0(g) (&(g)[19])
+#define SFDMPV_DEF_INFO8(g) (&(g)[21])
+#define SFDMPV_DEF_INFO(g) ((u8 *)(g) + 0x4c)
+#define SFDMPV_DEF_HEAD(g) ((g)[0])
+#else
+#define SFDMPV_DEFAULTS_PTR SfdMpvDefaults *
+#define SFDMPV_DEFAULTS_ADDR (&lbl_12_bss_96A0)
+#define SFDMPV_DEF_BUFFERS(g) ((g)->buffers)
+#define SFDMPV_DEF_PAIR(g) ((g)->pair)
+#define SFDMPV_DEF_INFO0(g) (&(g)->info.field00)
+#define SFDMPV_DEF_INFO8(g) (&(g)->info.field08)
+#define SFDMPV_DEF_INFO(g) ((u8 *)&(g)->info)
+#define SFDMPV_DEF_HEAD(g) ((g)->head)
+#endif
 extern int fn_12_27C58(fn_12_27C58_SfdHandle *, SfdMpvPlaybackSettings *);
 void SFTIM_InitTtu(SfdTimerTimeUnit *unit, int scale);
 extern const int lbl_12_rodata_E10[];
@@ -1039,23 +1040,23 @@ struct Copy28 {
 
 
 int fn_12_26C2C(fn_12_26C2C_MovieModule *module) {
-    u32 *globals;
+    SFDMPV_DEFAULTS_PTR globals;
     MovieEntry *entry;
     void *movie;
     u32 value1;
     u32 value0;
 
-    globals = &lbl_12_bss_96A0;
+    globals = SFDMPV_DEFAULTS_ADDR;
     entry = module->entry;
     movie = entry->data;
     if (movie == 0) {
         return 0;
     }
 
-    *(struct Copy8 *)&globals[19] = *(struct Copy8 *)&entry->field04;
-    *(struct Copy28 *)&globals[21] = *(struct Copy28 *)&entry->field0c;
-    memcpy(&globals[17], &entry->field28, 8);
-    memcpy(&globals[1], entry->payload, 0x40);
+    *(struct Copy8 *)SFDMPV_DEF_INFO0(globals) = *(struct Copy8 *)&entry->info.field00;
+    *(struct Copy28 *)SFDMPV_DEF_INFO8(globals) = *(struct Copy28 *)&entry->info.field08;
+    memcpy(SFDMPV_DEF_PAIR(globals), entry->pair, sizeof(entry->pair));
+    memcpy(SFDMPV_DEF_BUFFERS(globals), entry->payload, sizeof(entry->payload));
 
     if (fn_12_CBC8((uptr)movie) != 0) {
         return fn_12_24A88(module, 0xff000f0c);
@@ -1083,16 +1084,15 @@ void fn_12_26D24(void *movie, int code) {
 /* fzgx:begin fn_12_26D68 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base
  * (dtk's lbl_12_bss_96A0 covers the first four objects) */
-u32 lbl_12_bss_96A0;
 #ifdef __MWERKS__
-u32 fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[16];   /* 0x96A4 */
-u32 fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[2];    /* 0x96E4 */
+u32 lbl_12_bss_96A0;
+uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[16];   /* 0x96A4 */
+uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[2];    /* 0x96E4 */
 MovieInfo fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C; /* 0x96EC */
 #else
-FZGX_OWNER(lbl_12_bss_96A0);
-#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4 (*(u32 (*)[16])(lbl_12_bss_96A0__fzgx_owner + 0x4))
-#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44 (*(u32 (*)[2])(lbl_12_bss_96A0__fzgx_owner + 0x44))
-#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C (*(MovieInfo *)(lbl_12_bss_96A0__fzgx_owner + 0x4C))
+#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4 (lbl_12_bss_96A0.buffers)
+#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44 (lbl_12_bss_96A0.pair)
+#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C (lbl_12_bss_96A0.info)
 #endif
 u8 lbl_12_bss_9710[73760];
 
@@ -1110,7 +1110,7 @@ static void fzgx_bss_layout(void) {
 s32 fn_12_26D68(void *movie, MovieSetup *setup) {
     s32 i;
     MovieChannel *ch;
-    u32 *bp;
+    uptr *bp;
     u32 j;
     u32 k;
     s32 err;
@@ -1143,8 +1143,8 @@ done:
     }
 
     setup->info = fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C;
-    memcpy(setup->pair, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44, 8);
-    memcpy(setup->bufs, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4, 0x40);
+    memcpy(setup->pair, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44, sizeof(setup->pair));
+    memcpy(setup->bufs, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4, sizeof(setup->bufs));
     setup->field000 = 0;
     setup->field070 = 0;
     setup->field074 = 5;
@@ -1156,7 +1156,7 @@ done:
     setup->field128 = 0;
     setup->field12c = 0;
     setup->field130 = 0;
-    for (i = 0, bp = (u32 *)setup, ch = setup->ch; i < 16; i++, bp++, ch++) {
+    for (i = 0, bp = (uptr *)setup, ch = setup->ch; i < 16; i++, bp++, ch++) {
         ch->field00 = 0;
         ch->buf = bp[12];
         ch->field08 = 0;
@@ -3137,12 +3137,12 @@ int fn_12_2A328(void) {
 /* --- rel/movie_module/fn_12_2A34C.c --- */
 
 s32 fn_12_2A34C(void) {
-    u32 *state;
+    SFDMPV_DEFAULTS_PTR state;
     s32 a;
     s32 b;
     s32 err;
 
-    state = &lbl_12_bss_96A0;
+    state = SFDMPV_DEFAULTS_ADDR;
     a = 0x50;
     b = 0x204;
 
@@ -3163,10 +3163,10 @@ s32 fn_12_2A34C(void) {
     if (err != 0) {
         fn_12_24A88(0, err == 0xff03ff05 ? 0xff000f13 : 0xff000f01);
     } else {
-        memset((u8 *)state + 0x4c, 0, 0x24);
-        memset((u8 *)state + 0x44, 0, 8);
-        memset((u8 *)state + 4, 0, 0x40);
-        state[0] = 0;
+        memset(SFDMPV_DEF_INFO(state), 0, sizeof(SfdMpvInfo));
+        memset(SFDMPV_DEF_PAIR(state), 0, sizeof(uptr[2]));
+        memset(SFDMPV_DEF_BUFFERS(state), 0, sizeof(uptr[16]));
+        SFDMPV_DEF_HEAD(state) = 0;
         return 0;
     }
 }

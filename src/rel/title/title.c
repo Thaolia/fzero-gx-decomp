@@ -16,6 +16,8 @@ extern u8 lbl_8_bss_0[];
 #endif
 #include "rel/title/title_state.h"
 extern u8 lbl_8_bss_2A8[];
+#include "rel/title/operation_state.h"
+#include "rel/title/title_data_views.h"
 extern u8 lbl_1_bss_58[0x2c];
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_7C850[0xc];
@@ -8741,11 +8743,11 @@ void fn_8_25F8(void) {
 /* fzgx:begin fn_8_2660 */
 typedef signed char fn_8_2660_s8;
 typedef signed short fn_8_2660_s16;
-typedef signed long fn_8_2660_s32;
+typedef s32 fn_8_2660_s32;
 
 typedef unsigned char fn_8_2660_u8;
 typedef unsigned short fn_8_2660_u16;
-typedef unsigned long fn_8_2660_u32;
+typedef u32 fn_8_2660_u32;
 
 typedef float fn_8_2660_f32;
 typedef double fn_8_2660_f64;
@@ -10260,7 +10262,9 @@ s32 fn_8_6570(void) {
 /* fzgx:begin fn_8_6594 */
 extern u32 fn_1_3F8C0(void);
 extern u32 fn_80008E84(u32);
+#ifdef __MWERKS__
 extern u32 lbl_8_bss_2B4;
+#endif
 
 void fn_8_6594(GameTaskHooks *arg0) {
     u32 v0;
@@ -10282,30 +10286,34 @@ void fn_8_6594(GameTaskHooks *arg0) {
 /* fzgx:end fn_8_6594 */
 
 /* fzgx:begin fn_8_663C */
-struct fn_8_663C_lbl_8_bss_2A8 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-    uptr unk_10;
-    uptr unk_14;
-};
 struct fn_8_663C_lbl_801A6410 {
     u32 unk_0;
 };
 
 
+#ifdef __MWERKS__
+#define T663C_DATA(p) u8 *p
+#define T663C_DATA_INIT(p) p = (u8 *)&lbl_8_data_7E50
+#define T663C_TEXT(p, off) ((p) + (off))
+#else
+#define T663C_DATA(p) (void)0
+#define T663C_DATA_INIT(p) (void)0
+#define T663C_TEXT(p, off) ((u8 *)title_data_8AD4_text((off) - 3204))
+#endif
+
 void fn_8_663C(GameTaskHooks *arg0) {
     u32 fzgx_value_;
     uptr fzgx_value;
-    u8 *p_lbl_8_data_7E50;
-    struct fn_8_663C_lbl_8_bss_2A8 *p_lbl_8_bss_2A8;
+    T663C_DATA(p_lbl_8_data_7E50);
+    TitleOperationState *p_lbl_8_bss_2A8;
     u32 v0;
     struct { u32 a[3]; } loc_18;
     struct { u32 a[4]; } loc_8;
     u32 t1;
     u32 t2;
 
-    p_lbl_8_data_7E50 = (u8 *)&lbl_8_data_7E50;
-    p_lbl_8_bss_2A8 = (struct fn_8_663C_lbl_8_bss_2A8 *)&lbl_8_bss_2A8;
+    T663C_DATA_INIT(p_lbl_8_data_7E50);
+    p_lbl_8_bss_2A8 = &TITLE_OPERATION;
     fzgx_value = (uptr)(fn_8_6558);
     arg0->unk_A8 = (GameTaskHook)fzgx_value;
     arg0->unk_C4 = (GameTaskHook)(fn_8_6568);
@@ -10321,8 +10329,8 @@ void fn_8_663C(GameTaskHooks *arg0) {
     fn_1_5370(1, 0);
     t1 = fn_1_3F8C0();
     t2 = fn_80008E84(t1);
-    p_lbl_8_bss_2A8->unk_10 = fn_1_4630(lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 985);
-    p_lbl_8_bss_2A8->unk_14 = fn_1_4630(lbl_801A6410, 2592, p_lbl_8_data_7E50 + 3204, 986);
+    p_lbl_8_bss_2A8->unk_10 = fn_1_4630(lbl_801A6410, 2592, T663C_TEXT(p_lbl_8_data_7E50, 3204), 985);
+    p_lbl_8_bss_2A8->unk_14 = fn_1_4630(lbl_801A6410, 2592, T663C_TEXT(p_lbl_8_data_7E50, 3204), 986);
     loc_18.a[2] = 2;
     *(u16 *)((u8 *)&loc_18 + 0) = 7;
     *(u16 *)((u8 *)&loc_18 + 2) = 31;
@@ -10331,10 +10339,10 @@ void fn_8_663C(GameTaskHooks *arg0) {
     *(u16 *)((u8 *)&loc_8 + 0) = 7;
     *(u16 *)((u8 *)&loc_8 + 2) = 27;
     *(u16 *)((u8 *)&loc_8 + 4) = 59;
-    fn_80006E10((const char *)(p_lbl_8_data_7E50 + 3216));
+    fn_80006E10((const char *)T663C_TEXT(p_lbl_8_data_7E50, 3216));
     fn_1_14D728(&loc_18, p_lbl_8_bss_2A8->unk_10);
     fn_1_14D728(&loc_8, p_lbl_8_bss_2A8->unk_14);
-    fn_80006E10((const char *)(p_lbl_8_data_7E50 + 3232));
+    fn_80006E10((const char *)T663C_TEXT(p_lbl_8_data_7E50, 3232));
     fn_80008E84(t2);
 }
 /* fzgx:end fn_8_663C */

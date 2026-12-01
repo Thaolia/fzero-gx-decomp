@@ -286,11 +286,11 @@ p->unk_1--;
 /* fzgx:begin fn_10_23990 */
 typedef signed char fn_10_23990_s8;
 typedef signed short fn_10_23990_s16;
-typedef signed long fn_10_23990_s32;
+typedef sptr fn_10_23990_s32;
 
 typedef unsigned char fn_10_23990_u8;
 typedef unsigned short fn_10_23990_u16;
-typedef unsigned long fn_10_23990_u32;
+typedef uptr fn_10_23990_u32;
 
 typedef float fn_10_23990_f32;
 typedef double fn_10_23990_f64;
@@ -403,9 +403,9 @@ if ((*(fn_10_23990_u8 *)&lbl_10_bss_55CDC) != 0) {
 v2 = (fn_10_23990_s32)(arg0);
 v1 = (fn_10_23990_u32)&(*(fn_10_23990_u32 *)&lbl_801A6410);
 v3 = (fn_10_23990_u32)"name_entry.c";
-v1 = *(fn_10_23990_u32 *)((fn_10_23990_u8 *)v1);
+v1 = *(u32 *)((fn_10_23990_u8 *)v1);
 v4 = 465;
-fn_1_46B4(v1, (void *)(uptr)v2, (const char *)v3, v4);
+fn_1_46B4((u32)v1, (void *)(uptr)v2, (const char *)v3, v4);
 v1 = fn_1_4060();
 } else {
 fn_1_49410();
@@ -596,13 +596,13 @@ state_value += 8;
 *(fn_10_23990_u32 *)((fn_10_23990_u8 *)v3 + 8) = v22;
 v3 += 8;
 }
-loc_18.image = v15;
+loc_18.image = (u32)v15;
 v3 = *(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 1);
 v1 = (fn_10_23990_s8)v3;
 v26 = (fn_10_23990_f32)(fn_10_23990_s32)v2 * *(fn_10_23990_f32 *)((fn_10_23990_u8 *)arg0 + 8);
 v5 = (fn_10_23990_f32)(v1 + 320);
 loc_18.x = v5 + v26;
-if (__abs((fn_10_23990_s32)v2) > 0) {
+if (__abs((s32)v2) > 0) {
 v3 = 1;
 if ((fn_10_23990_s32)v2 < 0) v3 = -1;
 state_value = (fn_10_23990_s32)v2 >> 31;
@@ -626,7 +626,7 @@ loc_10 = black;
 loc_C = white;
 v1 = fn_800081C8(loc_10, loc_C, v5);
 }
-*(u32 *)loc_18.color = v1;
+*(u32 *)loc_18.color = (u32)v1;
 fn_1_4F734(&loc_18);
 v20 = strstr(v20 + 2, (const fn_10_23990_u8 *)"\x81\xe8");
 }
@@ -1404,11 +1404,11 @@ lbl_10_bss_55CDD = 0;
 /* fzgx:begin fn_10_25888 */
 typedef signed char fn_10_25888_s8;
 typedef signed short fn_10_25888_s16;
-typedef signed long fn_10_25888_s32;
+typedef sptr fn_10_25888_s32;
 typedef signed long long fn_10_25888_s64;
 typedef unsigned char fn_10_25888_u8;
 typedef unsigned short fn_10_25888_u16;
-typedef unsigned long fn_10_25888_u32;
+typedef uptr fn_10_25888_u32;
 typedef unsigned long long fn_10_25888_u64;
 typedef float fn_10_25888_f32;
 typedef double fn_10_25888_f64;

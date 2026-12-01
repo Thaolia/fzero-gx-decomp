@@ -41,5 +41,10 @@
    "4": "uptr",
    "8": "uptr"
   }
+ },
+ "lbl_3_bss_7EDC0": {
+  "fields": {
+   "8": "uptr"
+  }
  }
 }

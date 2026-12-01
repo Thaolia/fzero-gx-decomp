@@ -2,8 +2,12 @@
 #include "types.h"
 #include "rel/title/operation.h"
 
+/* Outside MWCC these objects are members of TitleOperationState (rel/title/operation_state.h). */
+#ifdef __MWERKS__
+
 extern Obj_8_bss_3D0 lbl_8_bss_3D0;
 
 
 
 __declspec(section ".data") Obj_8_bss_3D0 lbl_8_bss_3D0 __attribute__((aligned(16)));
+#endif

@@ -3,11 +3,20 @@
 #include "rel/main_rel/camera.h"
 
 extern f32 lbl_1_bss_1010;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_1014;
+#else
+/* retail code also uses the bytes 0x1015..0x1017 behind this symbol (no object of their own) */
+extern u8 lbl_1_bss_1014[4];
+#endif
 
 
 
+#ifdef __MWERKS__
 __declspec(section ".data") u8 lbl_1_bss_1014 __attribute__((aligned(4)));
+#else
+__declspec(section ".data") u8 lbl_1_bss_1014[4] __attribute__((aligned(4)));
+#endif
 
 
 

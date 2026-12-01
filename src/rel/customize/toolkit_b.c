@@ -2,6 +2,13 @@
 #include "rel/customize/globals.h"
 #include "rel/main_rel/globals.h"
 #include "rel/customize/toolkit.h"
+#include "rel/customize/customize_slot.h"
+/* the stride between lbl_3_bss_2C7C0's machine slots: retail's 0x10440, wider where the slot's pointers are */
+#ifdef __MWERKS__
+#define MACHINE_SLOT_STRIDE 0x10440
+#else
+#define MACHINE_SLOT_STRIDE ((s32)sizeof(CustomizeMachineSlot))
+#endif
 #include "font.h"
 #include "rel/main_rel/shadowmap.h"
 #include "game/vec3.h"
@@ -2606,7 +2613,7 @@ int fn_3_1F958(void) {
  }
  if(state->unk_18<3) {
   lbl_8006DBAC((Vec3 *)matrix);fn_80072558();
-  fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0+v0*0x10440);
+  fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0+v0*MACHINE_SLOT_STRIDE);
  }
  return 0;
 }
@@ -2802,7 +2809,7 @@ s32 fn_3_1FF7C(void) {
     fn_1_14E2DC(lbl_3_bss_21960 + idx * 0xA20, lbl_3_bss_20848, 1.0f);
     lbl_8006DBAC(&(*(Fn3_1FF7C_Mtx **)&lbl_801A6D00)->pos);
     fn_80072558();
-    fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + state->unk_8 * 0x10440);
+    fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + state->unk_8 * MACHINE_SLOT_STRIDE);
     return 0;
 }
 /* fzgx:end fn_3_1FF7C */
@@ -3389,12 +3396,12 @@ s32 fn_3_20B3C(s16 *arg0) {
             fn_1_14E2DC(lbl_3_bss_21960 + i * 0xA20, lbl_3_bss_20848, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
-                part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * 0x10440))->unk_0;
+                part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;
                 if (part != NULL && part->unk_3A4 != 0) {
                     part->unk_3A0 = (uptr)(lbl_3_bss_21960 + i * 0xA20);
                     part->unk_390 |= 0x04000000;
                     lbl_8006DBAC((Vec3 *)mtx);
-                    fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * 0x10440);
+                    fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE);
                     part->unk_390 &= ~0x04000000;
                     part->unk_3A0 = 0;
                 }
@@ -3404,9 +3411,9 @@ s32 fn_3_20B3C(s16 *arg0) {
             fn_1_870BC((fn_1_568F8_Data *)(lbl_3_bss_20860 + i * 0x440), 1, (fn_1_568F8_Data *)(lbl_3_bss_20860 + i * 0x440), 0, 4, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
-                part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * 0x10440))->unk_0;
+                part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;
                 if (part != NULL && part->unk_3A4 != 0) {
-                    fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * 0x10440);
+                    fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE);
                 }
             }
         }
@@ -6031,6 +6038,16 @@ typedef union Color {
     u32 word;
 } Color;
 
+/* table[] reads the TU's literal pool from lbl_3_rodata_768; the data unit defines the literals as
+   separate objects, so outside MWCC each read names its own object. */
+#ifdef __MWERKS__
+#define FN_3_268D0_POOL(table, i, obj) (table)[i]
+#else
+extern const f32 lbl_3_rodata_7DC;
+extern const f32 lbl_3_rodata_C5C;
+extern const f32 lbl_3_rodata_CB0;
+#define FN_3_268D0_POOL(table, i, obj) (obj)
+#endif
 void fn_3_268D0(fn_3_268D0_CustomizeObject *self) {
     f32 *table = (((f32 *)&lbl_3_rodata_768));
     Color color;
@@ -6048,8 +6065,8 @@ void fn_3_268D0(fn_3_268D0_CustomizeObject *self) {
         u32 c;
         u32 d;
 
-        f32 fx = self->x - table[317];
-        f32 fy = self->y - table[29];
+        f32 fx = self->x - FN_3_268D0_POOL(table, 317, lbl_3_rodata_C5C);
+        f32 fy = self->y - FN_3_268D0_POOL(table, 29, lbl_3_rodata_7DC);
         d = self->resource;
         c = color.word;
         b = c;
@@ -6065,8 +6082,8 @@ void fn_3_268D0(fn_3_268D0_CustomizeObject *self) {
         u32 c;
         u32 d;
 
-        f32 fx = self->x - table[338];
-        f32 fy = self->y - table[29];
+        f32 fx = self->x - FN_3_268D0_POOL(table, 338, lbl_3_rodata_CB0);
+        f32 fy = self->y - FN_3_268D0_POOL(table, 29, lbl_3_rodata_7DC);
         d = self->resource;
         c = color.word;
         b = c;
@@ -6368,6 +6385,65 @@ struct Sig_fn_1_8D1EC_fn_1_8D210_car;
 
 #pragma opt_common_subs off
 
+/* pool-> reads the TU's literal pool through a view based at lbl_3_rodata_768; the data unit defines
+   the literals as separate objects, so outside MWCC each member names its own object. */
+#ifdef __MWERKS__
+#define FN_3_273F4_POOL(p, m) (p)->m
+#else
+extern const f32 lbl_3_rodata_784;
+extern const f32 lbl_3_rodata_7C8;
+extern const f32 lbl_3_rodata_8E8;
+extern const f32 lbl_3_rodata_994;
+extern const f32 lbl_3_rodata_AE4;
+extern const f32 lbl_3_rodata_B5C;
+extern const f32 lbl_3_rodata_B6C;
+extern const f32 lbl_3_rodata_B80;
+extern const f32 lbl_3_rodata_C7C;
+extern const f32 lbl_3_rodata_C84;
+extern const f32 lbl_3_rodata_CAC;
+extern const f32 lbl_3_rodata_CCC;
+extern const u32 lbl_3_rodata_D04;
+extern const u32 lbl_3_rodata_D08;
+extern const u32 lbl_3_rodata_D0C;
+extern const u32 lbl_3_rodata_D10;
+extern const f32 lbl_3_rodata_D14;
+extern const f32 lbl_3_rodata_D18;
+extern const f32 lbl_3_rodata_D1C;
+extern const f32 lbl_3_rodata_D20;
+extern const f32 lbl_3_rodata_D24;
+extern const f32 lbl_3_rodata_D28;
+extern const f32 lbl_3_rodata_D2C;
+extern const f32 lbl_3_rodata_D30;
+extern const f32 lbl_3_rodata_D34;
+#define FN_3_273F4_POOL(p, m) FN_3_273F4_POOL_##m
+#define FN_3_273F4_POOL_unk_1C lbl_3_rodata_784
+#define FN_3_273F4_POOL_unk_60 lbl_3_rodata_7C8
+#define FN_3_273F4_POOL_unk_180 lbl_3_rodata_8E8
+#define FN_3_273F4_POOL_unk_188 ((const f32 *)&lbl_3_rodata_8F0)[0]
+#define FN_3_273F4_POOL_unk_1D0 ((const f32 *)&lbl_3_rodata_8F0)[18]
+#define FN_3_273F4_POOL_unk_22C lbl_3_rodata_994
+#define FN_3_273F4_POOL_unk_37C lbl_3_rodata_AE4
+#define FN_3_273F4_POOL_unk_3F4 lbl_3_rodata_B5C
+#define FN_3_273F4_POOL_unk_404 lbl_3_rodata_B6C
+#define FN_3_273F4_POOL_unk_418 lbl_3_rodata_B80
+#define FN_3_273F4_POOL_unk_514 lbl_3_rodata_C7C
+#define FN_3_273F4_POOL_unk_51C lbl_3_rodata_C84
+#define FN_3_273F4_POOL_unk_544 lbl_3_rodata_CAC
+#define FN_3_273F4_POOL_unk_564 lbl_3_rodata_CCC
+#define FN_3_273F4_POOL_unk_59C lbl_3_rodata_D04
+#define FN_3_273F4_POOL_unk_5A0 lbl_3_rodata_D08
+#define FN_3_273F4_POOL_unk_5A4 lbl_3_rodata_D0C
+#define FN_3_273F4_POOL_unk_5A8 lbl_3_rodata_D10
+#define FN_3_273F4_POOL_unk_5AC lbl_3_rodata_D14
+#define FN_3_273F4_POOL_unk_5B0 lbl_3_rodata_D18
+#define FN_3_273F4_POOL_unk_5B4 lbl_3_rodata_D1C
+#define FN_3_273F4_POOL_unk_5B8 lbl_3_rodata_D20
+#define FN_3_273F4_POOL_unk_5BC lbl_3_rodata_D24
+#define FN_3_273F4_POOL_unk_5C0 lbl_3_rodata_D28
+#define FN_3_273F4_POOL_unk_5C4 lbl_3_rodata_D2C
+#define FN_3_273F4_POOL_unk_5C8 lbl_3_rodata_D30
+#define FN_3_273F4_POOL_unk_5CC lbl_3_rodata_D34
+#endif
 void fn_3_273F4(void) {
 f32 h;
 f32 w;
@@ -6390,8 +6466,8 @@ state = &lbl_3_bss_F0;
 mode = state->unk_A;
 pool = ((fn_3_273F4_Pool *)&lbl_3_rodata_768);
 fn_1_133DBC(1);
-x = pool->unk_514;
-y = pool->unk_1D0;
+x = FN_3_273F4_POOL(pool, unk_514);
+y = FN_3_273F4_POOL(pool, unk_1D0);
 w = lbl_3_bss_241E0.unk_20;
 h = lbl_3_bss_241E0.unk_24;
 lbl_3_bss_241E0.unk_38 = 0;
@@ -6418,69 +6494,69 @@ id = entry->unk_8;
 value = entry->unk_4;
 pkt = (*((const FontDrawPacket *)&lbl_1_rodata_26F8));
 pkt.image = 0x8904;
-pkt.x = pool->unk_5AC;
-pkt.y = pool->unk_51C;
-pkt.z = pool->unk_60;
-fn_1_50190(&pkt, pool->unk_3F4, pool->unk_5B0, pool->unk_180, pool->unk_180, pool->unk_564,
-pool->unk_180);
-fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(pool->unk_1C, pool->unk_1C) ;
-fn_1_496FC(pool->unk_418, pool->unk_5B4);
-fn_1_4954C(pool->unk_5B8); fn_1_49738(fn_1_5233C); fn_1_49748(pool->unk_188) ;
-color0 = pool->unk_59C;
+pkt.x = FN_3_273F4_POOL(pool, unk_5AC);
+pkt.y = FN_3_273F4_POOL(pool, unk_51C);
+pkt.z = FN_3_273F4_POOL(pool, unk_60);
+fn_1_50190(&pkt, FN_3_273F4_POOL(pool, unk_3F4), FN_3_273F4_POOL(pool, unk_5B0), FN_3_273F4_POOL(pool, unk_180), FN_3_273F4_POOL(pool, unk_180), FN_3_273F4_POOL(pool, unk_564),
+FN_3_273F4_POOL(pool, unk_180));
+fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_418), FN_3_273F4_POOL(pool, unk_5B4));
+fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
+color0 = FN_3_273F4_POOL(pool, unk_59C);
 fn_1_49514(FONT_COLOR_WORD_AT(&color0));
 fn_1_4AE0C((const char *)lbl_3_data_4B84, fn_1_14EEC4(cfg->unk_18, buf, mode));
-fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(pool->unk_1C, pool->unk_1C) ;
+fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
 switch (state->unk_A) {
 default:
 case 5:
-fn_1_496FC(pool->unk_5BC, pool->unk_5B4);
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5BC), FN_3_273F4_POOL(pool, unk_5B4));
 break;
 case 0:
-fn_1_496FC(pool->unk_5C0, pool->unk_5B4);
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C0), FN_3_273F4_POOL(pool, unk_5B4));
 break;
 }
-fn_1_4954C(pool->unk_5B8); fn_1_49738(fn_1_5233C); fn_1_49748(pool->unk_188) ;
-color1 = pool->unk_5A0;
+fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
+color1 = FN_3_273F4_POOL(pool, unk_5A0);
 fn_1_49514(FONT_COLOR_WORD_AT(&color1));
 fn_1_4AE0C((const char *)fn_3_2B750(0x20, mode));
-fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(pool->unk_1C, pool->unk_1C) ;
+fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
 switch (state->unk_A) {
 default:
 case 5:
-fn_1_496FC(pool->unk_404, pool->unk_5B4);
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_404), FN_3_273F4_POOL(pool, unk_5B4));
 break;
 case 0:
-fn_1_496FC(pool->unk_5C4, pool->unk_5B4);
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C4), FN_3_273F4_POOL(pool, unk_5B4));
 break;
 }
-fn_1_4954C(pool->unk_5B8); fn_1_49738(fn_1_5233C); fn_1_49748(pool->unk_188) ;
-color2 = pool->unk_5A4;
+fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
+color2 = FN_3_273F4_POOL(pool, unk_5A4);
 fn_1_49514(FONT_COLOR_WORD_AT(&color2));
 fn_1_4AE0C((const char *)fn_3_2B750(0x21, mode));
-fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(pool->unk_1C, pool->unk_1C) ;
-fn_1_496FC(pool->unk_418, pool->unk_5C8);
-fn_1_4954C(pool->unk_5B8); fn_1_49738(fn_1_5233C); fn_1_49748(pool->unk_188) ;
+fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_418), FN_3_273F4_POOL(pool, unk_5C8));
+fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
 fn_1_4AE0C((const char *)lbl_3_data_4B84, fn_1_14EA74(slot, buf, mode));
-fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(pool->unk_1C, pool->unk_1C) ;
-fn_1_496FC(pool->unk_5BC, pool->unk_5C8);
-fn_1_4954C(pool->unk_5B8); fn_1_49738(fn_1_5233C); fn_1_49748(pool->unk_188) ;
+fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5BC), FN_3_273F4_POOL(pool, unk_5C8));
+fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
 fn_1_4AE0C((const char *)&lbl_3_data_4B98, value);
-fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(pool->unk_1C, pool->unk_1C) ;
-fn_1_496FC(pool->unk_5CC, pool->unk_5C8);
-fn_1_4954C(pool->unk_5B8); fn_1_49738(fn_1_5233C); fn_1_49748(pool->unk_188) ;
-color3 = pool->unk_5A8;
+fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5CC), FN_3_273F4_POOL(pool, unk_5C8));
+fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
+color3 = FN_3_273F4_POOL(pool, unk_5A8);
 fn_1_49514(FONT_COLOR_WORD_AT(&color3));
 fn_1_4AE0C((const char *)lbl_3_data_4B84, fn_1_14EE00(id, buf, mode));
 }
 fn_3_26A34(0xa6, 0xf8, 0xc8);
 pkt = (*((const FontDrawPacket *)&lbl_1_rodata_26F8));
 pkt.image = 0x890c;
-pkt.x = pool->unk_544;
-pkt.y = pool->unk_37C;
-pkt.z = pool->unk_22C;
+pkt.x = FN_3_273F4_POOL(pool, unk_544);
+pkt.y = FN_3_273F4_POOL(pool, unk_37C);
+pkt.z = FN_3_273F4_POOL(pool, unk_22C);
 fn_1_4F734(&pkt);
 fn_3_1C278(*(s16 *)((u8 *)&lbl_3_bss_20 + 0xce), lbl_3_bss_20.unk_0, lbl_3_bss_20.unk_8,
-lbl_3_bss_20.unk_10, 0, pool->unk_188);
+lbl_3_bss_20.unk_10, 0, FN_3_273F4_POOL(pool, unk_188));
 }
 
 #pragma opt_common_subs reset

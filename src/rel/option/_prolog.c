@@ -3112,6 +3112,13 @@ void fn_4_4834(void) {
 /* fzgx:end fn_4_4834 */
 
 /* fzgx:begin fn_4_4B10 */
+/* fn_4_4B10 releases the task pools and ids through a view based at lbl_4_bss_0; the objects are
+   defined separately, so outside MWCC each use names its own object. */
+#ifdef __MWERKS__
+#define OPTION_BSS(view, object) (view)
+#else
+#define OPTION_BSS(view, object) (object)
+#endif
 /* Stop active option sounds and clear the pending sound handle. */
 
 void fn_4_4B10(void) {
@@ -3119,12 +3126,12 @@ void fn_4_4B10(void) {
 
     state = (struct fn_4_4B10_state *)&lbl_4_bss_0;
     fn_1_F7308();
-    fn_1_435C(state->unk_4);
-    fn_1_426C(state->unk_C0);
-    if (state->unk_0 != 0) {
-        fn_1_435C(state->unk_8);
-        fn_1_426C(state->unk_0);
-        state->unk_0 = 0;
+    fn_1_435C(OPTION_BSS(state->unk_4, lbl_4_bss_4));
+    fn_1_426C(OPTION_BSS(state->unk_C0, lbl_4_bss_C0));
+    if (OPTION_BSS(state->unk_0, lbl_4_bss_0) != 0) {
+        fn_1_435C(OPTION_BSS(state->unk_8, lbl_4_bss_8));
+        fn_1_426C(OPTION_BSS(state->unk_0, lbl_4_bss_0));
+        OPTION_BSS(state->unk_0, lbl_4_bss_0) = 0;
     }
 }
 /* fzgx:end fn_4_4B10 */

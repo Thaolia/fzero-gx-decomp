@@ -19,6 +19,9 @@ extern void fn_1_103264(void *, void *);
 /* fzgx:begin fn_1_D720C */
 #include "rel/main_rel/bg_lig.h"
 
+/* lbl_1_bss_7AD78 holds two equal light states back to back */
+#define BG_SAN_STATE_SIZE (sizeof(Obj_1_bss_7AD78) / 2)
+
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
 #ifdef __MWERKS__
@@ -110,30 +113,30 @@ void fn_1_D7274(void) {
 
     if (lbl_1_bss_7AD78.unk_14 != 0) {
         fn_1_DA6A8(&lbl_1_bss_7AD78, obj->unk_1C58);
-        fn_80008BEC(&lbl_1_bss_7AD78, 0, 0x20);
+        fn_80008BEC(&lbl_1_bss_7AD78, 0, BG_SAN_STATE_SIZE);
     }
 
     if (lbl_1_bss_7AD78.unk_34 != 0) {
         state = &lbl_1_bss_7AD78;
-        state2 = (Obj_1_bss_7AD78 *)((u8 *)state + 0x20);
+        state2 = (Obj_1_bss_7AD78 *)((u8 *)state + BG_SAN_STATE_SIZE);
         fn_1_DA6A8(state2, obj->unk_1C5C);
-        fn_80008BEC(state2, 0, 0x20);
+        fn_80008BEC(state2, 0, BG_SAN_STATE_SIZE);
     }
 
     if (obj->unk_1C58 != 0) {
-        fn_80008BEC(&lbl_1_bss_7AD78, 0, 0x20);
+        fn_80008BEC(&lbl_1_bss_7AD78, 0, BG_SAN_STATE_SIZE);
         fn_1_D9224((struct fn_1_D9224_State *)&lbl_1_bss_7AD78, (void *)obj->unk_1C58);
     }
 
     if (obj->unk_1C5C) {
-        state2 = (Obj_1_bss_7AD78 *)((u8 *)&lbl_1_bss_7AD78 + 0x20);
-        fn_80008BEC(state2, 0, 0x20);
+        state2 = (Obj_1_bss_7AD78 *)((u8 *)&lbl_1_bss_7AD78 + BG_SAN_STATE_SIZE);
+        fn_80008BEC(state2, 0, BG_SAN_STATE_SIZE);
         fn_1_D9224((struct fn_1_D9224_State *)state2, (void *)obj->unk_1C5C);
     }
 
     fn_1_446C();
     state = &lbl_1_bss_7AD78;
-    state2 = (Obj_1_bss_7AD78 *)((u8 *)state + 0x20);
+    state2 = (Obj_1_bss_7AD78 *)((u8 *)state + BG_SAN_STATE_SIZE);
     for (i = 0; i < 0x78; i++) {
         if (obj->unk_1C58 != 0) {
             fn_1_D9D8C((struct fn_1_D9D8C_State *)state, (void *)obj->unk_1C58, 0);
@@ -215,7 +218,7 @@ void fn_1_D74C4(void) {
         fn_1_DA3A0(&lbl_1_bss_7AD78);
     }
     if (obj->unk_1C5C != 0) {
-        tmp = (Obj_1_bss_7AD78 *)((u8 *)&lbl_1_bss_7AD78 + 0x20);
+        tmp = (Obj_1_bss_7AD78 *)((u8 *)&lbl_1_bss_7AD78 + BG_SAN_STATE_SIZE);
         fn_1_D9D8C((struct fn_1_D9D8C_State *)tmp, (void *)obj->unk_1C5C, 1);
         fn_1_DA3A0(tmp);
     }
@@ -224,31 +227,26 @@ void fn_1_D74C4(void) {
 /* fzgx:end fn_1_D74C4 */
 
 /* fzgx:begin fn_1_D75CC */
-struct fn_1_D75CC_lbl_1_data_2A7E0 {
-    u8 pad_0[0x3C];
-    u32 unk_3C;
-};
-
 void fn_1_D75CC(void) {
-    u32 *temp_r31;
+    Obj_1_bss_7AD78 *temp_r31;
     uptr temp_r30;
-    u32 temp_r4;
-    u32 temp_r4_2;
+    uptr temp_r4;
+    uptr temp_r4_2;
 
-    temp_r30 = (*(struct fn_1_D75CC_lbl_1_data_2A7E0 *)&lbl_1_data_2A7E0).unk_3C;
+    temp_r30 = (uptr)lbl_1_data_2A7E0.unk_3C;
     fn_1_4404();
-    temp_r4 = *(u32 *)((u8 *)(temp_r30) + 7256);
+    temp_r4 = ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C58;
     if (temp_r4 != 0) {
         fn_1_DA6A8(&lbl_1_bss_7AD78, temp_r4);
-        fn_80008BEC(&lbl_1_bss_7AD78, 0, 0x20U);
-        (*(u32 *)((u8 *)(temp_r30) + 7256)) = 0U;
+        fn_80008BEC(&lbl_1_bss_7AD78, 0, BG_SAN_STATE_SIZE);
+        ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C58 = 0U;
     }
-    temp_r4_2 = *(u32 *)((u8 *)(temp_r30) + 7260);
+    temp_r4_2 = ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C5C;
     if (temp_r4_2 != 0) {
-        temp_r31 = (u32 *)((u8 *)(&lbl_1_bss_7AD78) + 0x20);
+        temp_r31 = (Obj_1_bss_7AD78 *)((u8 *)(&lbl_1_bss_7AD78) + BG_SAN_STATE_SIZE);
         fn_1_DA6A8(temp_r31, temp_r4_2);
-        fn_80008BEC(temp_r31, 0, 0x20U);
-        (*(u32 *)((u8 *)(temp_r30) + 7260)) = 0U;
+        fn_80008BEC(temp_r31, 0, BG_SAN_STATE_SIZE);
+        ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C5C = 0U;
     }
     fn_1_446C();
     fn_1_76BF8();
@@ -1758,6 +1756,7 @@ void fn_1_DA3A0(void *arg0) {
  sptr v1;
  u32 v2;
  u8 *v3;
+ fn_1_D9224_State *state = arg0;
  u8 *v16;
  u32 v17;
  s32 v18;
@@ -1770,9 +1769,9 @@ void fn_1_DA3A0(void *arg0) {
   if (v0 != 0) {
    v1 = (sptr)fn_80077B14((void *)v0);
    v2 = 0;
-   v3 = (u8 *)(*(uptr *)((u8 *)arg0 + 20) + 2108);
-   while (v2 < (*(u32 *)((u8 *)arg0 + 12) - 31)) {
-    if (v2 > (*(u32 *)((u8 *)arg0 + 12) - 12)) {
+   v3 = (u8 *)((uptr)state->unk_14 + 2108);
+   while (v2 < (state->unk_C - 31)) {
+    if (v2 > (state->unk_C - 12)) {
      if (v2 + 1 == 11) {
       psvec_sub(v3 + -52, v3 + 16, &loc_20);
       psvec_sub(v3 + -732, v3 + 16, &loc_14);
@@ -1835,6 +1834,7 @@ void fn_1_DA6A8(void *arg0, uptr arg1) {
     u32 temp_r4_2;
     u32 temp_r4_3;
     u32 var_r7;
+    fn_1_D9224_State *state = arg0;
 
     if (arg0 != NULL) {
         temp_r30 = (fn_80077B64((void *)arg1));
@@ -1843,20 +1843,20 @@ void fn_1_DA6A8(void *arg0, uptr arg1) {
         var_r6 = 0;
         while (var_r7 < (*temp_r30)) {
             var_r7 += 1;
-            temp_r5 = (*(u32 *)((u8 *)(arg0) + 28)) + var_r6;
+            temp_r5 = (uptr)state->unk_1C + var_r6;
             var_r6 += 0xC;
             *(struct FzgxCopy_12 *)(var_r3) = *(const struct FzgxCopy_12 *)(temp_r5);
             var_r3 += 0x40;
                     }
-        temp_r4 = *(u32 *)((u8 *)(arg0) + 20);
+        temp_r4 = (uptr)state->unk_14;
         if (temp_r4 != 0) {
             fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)temp_r4, "bg_san.c", 0x6B6);
         }
-        temp_r4_2 = *(u32 *)((u8 *)(arg0) + 24);
+        temp_r4_2 = (uptr)state->unk_18;
         if (temp_r4_2 != 0) {
             fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)temp_r4_2, "bg_san.c", 0x6B9);
         }
-        temp_r4_3 = *(u32 *)((u8 *)(arg0) + 28);
+        temp_r4_3 = (uptr)state->unk_1C;
         if (temp_r4_3 != 0) {
             fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)temp_r4_3, "bg_san.c", 0x6BC);
         }

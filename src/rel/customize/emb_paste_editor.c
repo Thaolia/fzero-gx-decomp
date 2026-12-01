@@ -16,6 +16,8 @@
 #include "rel/customize/emb_paste_editor.h"
 #include "psvec.h"
 #include "rel/customize/emb_memcard.h"
+#include "rel/customize/emb_preview.h"
+#include "rel/customize/customize_slot.h"
 #undef lbl_3_data_32F0
 #undef lbl_3_bss_7EE40
 #undef lbl_3_bss_87040
@@ -630,8 +632,14 @@ typedef struct {
     f32 unk_1C4;
 } fn_3_FD30_EditorConsts;
 
+#ifdef __MWERKS__
 static fn_3_FD30_EditorSlots fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDC0;
 static u8 *fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC;
+#else
+/* the retail objects, not copies: lbl_3_bss_7EDC0 and 7EDCC hold pointers that widen */
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDC0 (*(fn_3_FD30_EditorSlots *)&lbl_3_bss_7EDC0)
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC (*(u8 **)&EMB_PREVIEW_CAR.unk_0)
+#endif
 static u8 fn_3_FD30_fzgx_pool_fzgx_bss_gap_7EDD0[0x4];
 static u8 fn_3_FD30_fzgx_pool_lbl_3_bss_7EDD4;
 static u8 fn_3_FD30_fzgx_pool_lbl_3_bss_7EDD5;
@@ -639,13 +647,27 @@ static u8 fn_3_FD30_fzgx_pool_lbl_3_bss_7EDD5;
 static u8 fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC__fzgx_offset_A;
 #else
 FZGX_OWNER(lbl_3_bss_7EDCC);
-#define fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC__fzgx_offset_A (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0xA))
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDCC__fzgx_offset_A (EMB_PREVIEW_CAR.unk_A)
 #endif
+#ifdef __MWERKS__
 static fn_3_FD30_EditorSave fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8;
+#else
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_7EDD8 (*(fn_3_FD30_EditorSave *)lbl_3_bss_7EDD8__fzgx_owner)
+#endif
 static u8 fn_3_FD30_fzgx_pool_fzgx_bss_gap_7EE40[0x8200];
+#ifdef __MWERKS__
 static PasteSlot fn_3_FD30__fn_3_FD30_lbl_3_bss_87040;
 static u8 fn_3_FD30__fn_3_FD30_lbl_3_bss_8F200[0x10440];
 static fn_3_FD30_EditorView fn_3_FD30__fn_3_FD30_lbl_3_bss_9F640;
+#else
+FZGX_OWNER(lbl_3_bss_87040);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_87040 (*(PasteSlot *)lbl_3_bss_87040__fzgx_owner)
+FZGX_OWNER(lbl_3_bss_8F200);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_8F200 (*(u8 (*)[0x10440])lbl_3_bss_8F200__fzgx_owner)
+FZGX_OWNER(lbl_3_bss_9F640);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F640 (*(fn_3_FD30_EditorView *)lbl_3_bss_9F640__fzgx_owner)
+#endif
 static u8 fn_3_FD30_fzgx_pool_fzgx_bss_gap_9F664[0x4];
 #ifdef __MWERKS__
 static f32 fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_3;
@@ -655,11 +677,12 @@ FZGX_OWNER(lbl_3_bss_9F664);
 #define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_3 (*(f32 *)(lbl_3_bss_9F664__fzgx_owner + 0x4))
 #define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F665__fzgx_offset_7 (*(fn_3_FD30_EditorView *)(lbl_3_bss_9F664__fzgx_owner + 0x8))
 #endif
-static fn_3_FD30_EditorLight fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690;
 #ifdef __MWERKS__
+static fn_3_FD30_EditorLight fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690;
 static u8 fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690__fzgx_offset_24;
 #else
 FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690 (*(fn_3_FD30_EditorLight *)lbl_3_bss_9F690__fzgx_owner)
 #define fn_3_FD30__fn_3_FD30_lbl_3_bss_9F690__fzgx_offset_24 (*(u8 *)(lbl_3_bss_9F690__fzgx_owner + 0x24))
 #endif
 
@@ -860,13 +883,16 @@ typedef struct {
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the parts this function does not touch */
+#ifdef __MWERKS__
 fn_3_10260_Slot *fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDC0;
 u8 fn_3_10260_fzgx_pool_gap_7EDC4[0x8];
 fn_3_10260_Car *fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDCC;
 u8 fn_3_10260_fzgx_pool_gap_7EDD0[0x8];
-#ifdef __MWERKS__
 fn_3_10260_State fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDD8;
 #else
+/* the two pointers widen outside MWCC: name their members */
+#define fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDC0 (*(fn_3_10260_Slot **)&lbl_3_bss_7EDC0.unk_0)
+#define fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDCC (*(fn_3_10260_Car **)&EMB_PREVIEW_CAR.unk_0)
 FZGX_OWNER(lbl_3_bss_7EDD8);
 #define fn_3_10260__fn_3_10260_fzgx_obj_lbl_3_bss_7EDD8 (*(fn_3_10260_State *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
 #endif
@@ -1009,6 +1035,15 @@ typedef struct {
     f32 scale;   /* 0x1C8: 0.35f */
 } fn_3_106FC_Pool;
 
+/* scale lies past lbl_3_rodata_288's 0xF0 bytes, in the TU's literal pool; the data unit defines
+   that literal as its own object, so outside MWCC the read names it. */
+#ifdef __MWERKS__
+#define FN_3_106FC_POOL_SCALE(p) (p)->scale
+#else
+extern const f32 lbl_3_rodata_450;
+#define FN_3_106FC_POOL_SCALE(p) lbl_3_rodata_450
+#endif
+
 void fn_3_106FC(void) {
     const fn_3_106FC_Pool *pool = (const fn_3_106FC_Pool *)&lbl_3_rodata_288;
 
@@ -1097,7 +1132,7 @@ void fn_3_106FC(void) {
                 e.view->at.x = pool->zero;
                 e.view->at.y = pool->zero;
                 e.view->at.z = pool->zero;
-                e.slot->unk_60 = e.slot->unk_64 = pool->scale;
+                e.slot->unk_60 = e.slot->unk_64 = FN_3_106FC_POOL_SCALE(pool);
                 *(fn_3_106FC_ViewVecs *)&e.slot->unk_48 = *e.view;
                 r->unk_10 = e.zero;
                 r->unk_C = e.state;
@@ -1212,13 +1247,14 @@ typedef struct {
 } fn_3_10CB8_State;
 
 /* The TU's .bss from lbl_3_bss_7EDC0 to lbl_3_bss_9F6BC: retail addresses these off one base. */
-fn_3_10CB8_Slots fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDC0;
 #ifdef __MWERKS__
+fn_3_10CB8_Slots fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDC0;
 u8 fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDCC[0xC];
 fn_3_10CB8_State fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDD8;
 #else
+#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDC0 (*(fn_3_10CB8_Slots *)&lbl_3_bss_7EDC0)
 FZGX_OWNER(lbl_3_bss_7EDCC);
-#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDCC (*(u8 (*)[12])(lbl_3_bss_7EDCC__fzgx_owner + 0x0))
+#define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDCC (*(u8 (*)[sizeof(EmbPreviewCar)])&EMB_PREVIEW_CAR)
 FZGX_OWNER(lbl_3_bss_7EDD8);
 #define fn_3_10CB8__fn_3_10CB8_fzgx_obj_lbl_3_bss_7EDD8 (*(fn_3_10CB8_State *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
 #endif
@@ -1511,20 +1547,26 @@ typedef struct {
     u8 pad_48[0x20];
 } fn_3_113AC_Save;
 
-static fn_3_113AC_Slots fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDC0;
 #ifdef __MWERKS__
+static fn_3_113AC_Slots fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDC0;
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_0[0x8];
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_8;
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_9;
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_A;
 #else
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDC0 (*(fn_3_113AC_Slots *)&lbl_3_bss_7EDC0)
 FZGX_OWNER(lbl_3_bss_7EDCC);
-#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_0 (*(u8 (*)[8])(lbl_3_bss_7EDCC__fzgx_owner + 0x0))
-#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_8 (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x8))
-#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_9 (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x9))
-#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_A (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0xA))
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_0 (*(u8 (*)[8])&EMB_PREVIEW_CAR.unk_0)
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_8 (EMB_PREVIEW_CAR.unk_8)
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_9 (EMB_PREVIEW_CAR.unk_9)
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDCC__fzgx_offset_A (EMB_PREVIEW_CAR.unk_A)
 #endif
+#ifdef __MWERKS__
 static fn_3_113AC_Save fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8;
+#else
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_113AC__fn_3_113AC_lbl_3_bss_7EDD8 (*(fn_3_113AC_Save *)lbl_3_bss_7EDD8__fzgx_owner)
+#endif
 static u8 fn_3_113AC_fzgx_pool_fzgx_bss_gap_7EE40[0x208F4 - 0x80];
 #ifdef __MWERKS__
 static u8 fn_3_113AC__fn_3_113AC_lbl_3_bss_9F690__fzgx_offset_24;
@@ -2042,9 +2084,10 @@ struct fn_3_11F60_Fn3State {
     u32 value1;
 };
 
-void fn_3_11F60(u32 value0, u32 value1) {
-    (*(struct fn_3_11F60_Fn3State *)&lbl_3_bss_7EDD8).value1 = value1;
-    (*(struct fn_3_11F60_Fn3State *)&lbl_3_bss_7EDD8).value0 = value0;
+/* the two task pools are pointers, but lbl_3_bss_7EDD8 still has retail's 32-bit slots: they truncate on LP64 */
+void fn_3_11F60(uptr value0, uptr value1) {
+    (*(struct fn_3_11F60_Fn3State *)&lbl_3_bss_7EDD8).value1 = (u32)value1;
+    (*(struct fn_3_11F60_Fn3State *)&lbl_3_bss_7EDD8).value0 = (u32)value0;
     fn_1_FC414(lbl_3_bss_8F200, 1);
 }
 /* fzgx:end fn_3_11F60 */
@@ -2057,9 +2100,9 @@ void fn_3_11FA0(void) {
 /* fzgx:end fn_3_11FA0 */
 
 /* fzgx:begin fn_3_11FB4 */
-void fn_3_11FB4(u8 value_47, u8 value_46, u32 value_7EDC0) {
+void fn_3_11FB4(u8 value_47, u8 value_46, uptr value_7EDC0) {
     (*(u8 (*)[0x68])&lbl_3_bss_7EDD8)[0x47] = value_47;
-    (*(u32 (*)[3])&lbl_3_bss_7EDC0)[0] = value_7EDC0;
+    lbl_3_bss_7EDC0.unk_0 = (Obj_3_bss_7EDC0_At0 *)value_7EDC0;
     (*(u8 (*)[0x68])&lbl_3_bss_7EDD8)[0x46] = value_46;
 }
 /* fzgx:end fn_3_11FB4 */
@@ -2116,7 +2159,7 @@ typedef struct fn_3_11FF0_Model {
 
 typedef struct fn_3_11FF0_EditorState {
     u32 unk_0;
-    uptr unk_4;
+    u32 unk_4;
     u16 unk_8;
     s16 unk_A;
     u32 unk_C;
@@ -2168,6 +2211,7 @@ typedef struct fn_3_11FF0_Slots {
     u8 pad_24[0x1C];
 } fn_3_11FF0_Slots;
 
+#ifdef __MWERKS__
 typedef struct fn_3_11FF0_Work {
     fn_3_11FF0_Model *model;
     u8 unk_4;
@@ -2180,6 +2224,10 @@ typedef struct fn_3_11FF0_Work {
     void (*unk_1042C)(void);
     u8 pad_10430[0x10];
 } fn_3_11FF0_Work;
+#else
+/* the projection context is a CustomizeMachineSlot (its callbacks widen) */
+typedef CustomizeMachineSlot fn_3_11FF0_Work;
+#endif
 
 typedef struct fn_3_11FF0_Camera {
     u32 unk_0;
@@ -2215,6 +2263,7 @@ typedef struct fn_3_11FF0_Parts {
 } fn_3_11FF0_Parts;
 
 /* .bss of emb_paste_editor.c: static objects are addressed off the section base */
+#ifdef __MWERKS__
 static fn_3_11FF0_Entry *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0;
 #define s_entries fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0
 static u32 fn_3_11FF0_fzgx_pool_s_unk_7EDC4;
@@ -2222,12 +2271,7 @@ static void *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8;          /* 
 static fn_3_11FF0_Model *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0;            /* lbl_3_bss_7EDCC */
 static void *fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_4;
 static u16 fn_3_11FF0_fzgx_pool_s_unk_7EDD4;
-#ifdef __MWERKS__
 static u8 fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_A;
-#else
-FZGX_OWNER(lbl_3_bss_7EDCC);
-#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_A (*(u8 *)(lbl_3_bss_7EDCC__fzgx_owner + 0xA))
-#endif
 static fn_3_11FF0_EditorState fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDD8;
 fn_3_11FF0_Entry fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EE40;
 static fn_3_11FF0_Slots fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000;
@@ -2236,6 +2280,33 @@ static fn_3_11FF0_Work fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200;
 static fn_3_11FF0_Camera fn_3_11FF0__fn_3_11FF0_lbl_3_bss_9F640;
 static u8 fn_3_11FF0_fzgx_pool_lbl_3_bss_9F664[0x2C];
 static fn_3_11FF0_Camera2 fn_3_11FF0__fn_3_11FF0_lbl_3_bss_9F690;
+#else
+/* the retail objects, not copies: the pointers widen, so name the members */
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0 (*(fn_3_11FF0_Entry **)&lbl_3_bss_7EDC0.unk_0)
+#define s_entries fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0
+static u32 fn_3_11FF0_fzgx_pool_s_unk_7EDC4;
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8 (*(void **)&lbl_3_bss_7EDC0.unk_8)
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0 (*(fn_3_11FF0_Model **)&EMB_PREVIEW_CAR.unk_0)
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_4 (*(void **)&EMB_PREVIEW_CAR.unk_4)
+static u16 fn_3_11FF0_fzgx_pool_s_unk_7EDD4;
+FZGX_OWNER(lbl_3_bss_7EDCC);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_A (EMB_PREVIEW_CAR.unk_A)
+FZGX_OWNER(lbl_3_bss_7EDD8);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDD8 (*(fn_3_11FF0_EditorState *)lbl_3_bss_7EDD8__fzgx_owner)
+FZGX_OWNER(lbl_3_bss_7EE40);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EE40 (*(fn_3_11FF0_Entry *)lbl_3_bss_7EE40__fzgx_owner)
+/* Slots and PasteBanks have the same layout on both targets */
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000 (*(fn_3_11FF0_Slots *)&lbl_3_bss_87000)
+FZGX_OWNER(lbl_3_bss_87040);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87040 (*(fn_3_11FF0_Entry *)lbl_3_bss_87040__fzgx_owner)
+FZGX_OWNER(lbl_3_bss_8F200);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200 (*(fn_3_11FF0_Work *)lbl_3_bss_8F200__fzgx_owner)
+FZGX_OWNER(lbl_3_bss_9F640);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_9F640 (*(fn_3_11FF0_Camera *)lbl_3_bss_9F640__fzgx_owner)
+static u8 fn_3_11FF0_fzgx_pool_lbl_3_bss_9F664[0x2C];
+FZGX_OWNER(lbl_3_bss_9F690);
+#define fn_3_11FF0__fn_3_11FF0_lbl_3_bss_9F690 (*(fn_3_11FF0_Camera2 *)lbl_3_bss_9F690__fzgx_owner)
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
@@ -2438,7 +2509,7 @@ void fn_3_11FF0(void) {
     s32 count;
     u32 packed;
 
-    fn_1_4A00(1, 15, (void *)fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDD8.unk_4);
+    fn_1_4A00(1, 15, (void *)(uptr)fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDD8.unk_4);
     fn_1_A176C((void *)lbl_1_bss_6EAD0.unk_0->unk_0, 8);
     fn_80008BA8(&fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EE40, &CUR, sizeof(fn_3_11FF0_Entry));
     fn_80008BA8(&fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87040, &CUR, sizeof(fn_3_11FF0_Entry));
@@ -2523,10 +2594,17 @@ void fn_3_11FF0(void) {
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_4 = fn_1_7F254(&CUR, mode);
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0->unk_3A4 = fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_4;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_4 = 4;
+#ifdef __MWERKS__
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.model = fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10424 = fn_1_FD324;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10428 = (void (*)(void))fn_1_FDC00;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_1042C = (void (*)(void))fn_1_FD27C;
+#else
+    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.obj = fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0;
+    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10424 = (void *)fn_1_FD324;
+    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10428 = (void *)fn_1_FDC00;
+    fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_1042C = (void *)fn_1_FD27C;
+#endif
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10420 = 0;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_C = 0x20000000;
     for (i = 0; i < 2; i++) {
@@ -2725,26 +2803,30 @@ typedef struct {
 } fn_3_12B14_Cam;
 
 /* The TU's .bss objects in retail order, addressed off one section base. */
+#ifdef __MWERKS__
 static void *fn_3_12910__fzgx_obj_lbl_3_bss_7EDC0;
 static u32 fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_4;
 static u32 fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_8;
 static Car *fn_3_12910__fzgx_obj_lbl_3_bss_7EDCC;
-#ifdef __MWERKS__
 static u32 fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_4;
 static u32 fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_8;
 static Sound fn_3_12910__fzgx_obj_lbl_3_bss_7EDD8;
 static u8 fn_3_12910__fzgx_obj_lbl_3_bss_7EE40[0x81C0];
 #else
+#define fn_3_12910__fzgx_obj_lbl_3_bss_7EDC0 (*(void **)&lbl_3_bss_7EDC0.unk_0)
+#define fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_4 (*(u32 *)lbl_3_bss_7EDC0.pad_4)
+#define fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_8 (lbl_3_bss_7EDC0.unk_8)
+#define fn_3_12910__fzgx_obj_lbl_3_bss_7EDCC (*(Car **)&EMB_PREVIEW_CAR.unk_0)
 FZGX_OWNER(lbl_3_bss_7EDCC);
-#define fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_4 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x4))
-#define fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)(lbl_3_bss_7EDCC__fzgx_owner + 0x8))
+#define fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_4 (*(uptr *)&EMB_PREVIEW_CAR.unk_4)
+#define fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)&EMB_PREVIEW_CAR.unk_8)
 FZGX_OWNER(lbl_3_bss_7EDD8);
 #define fn_3_12910__fzgx_obj_lbl_3_bss_7EDD8 (*(Sound *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_7EE40);
 #define fn_3_12910__fzgx_obj_lbl_3_bss_7EE40 (*(u8 (*)[33216])(lbl_3_bss_7EE40__fzgx_owner + 0x0))
 #endif
-static Pool fn_3_12910__fzgx_obj_lbl_3_bss_87000;
 #ifdef __MWERKS__
+static Pool fn_3_12910__fzgx_obj_lbl_3_bss_87000;
 static u8 fn_3_12910__fzgx_obj_lbl_3_bss_87040[0x81C0];
 static u8 fn_3_12910__fzgx_obj_lbl_3_bss_8F200[0x10440];
 static fn_3_12B14_Cam fn_3_12910__fzgx_obj_lbl_3_bss_9F640;
@@ -2758,6 +2840,8 @@ static u8 fn_3_12910__lbl_3_bss_9F690__fzgx_offset_24[0x14];
 static Vec3u fn_3_12910__lbl_3_bss_9F690__fzgx_offset_38;
 static Vec3u fn_3_12910__lbl_3_bss_9F690__fzgx_offset_44;
 #else
+/* Pool and PasteBanks have the same layout on both targets */
+#define fn_3_12910__fzgx_obj_lbl_3_bss_87000 (*(Pool *)&lbl_3_bss_87000)
 FZGX_OWNER(lbl_3_bss_87040);
 #define fn_3_12910__fzgx_obj_lbl_3_bss_87040 (*(u8 (*)[33216])(lbl_3_bss_87040__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_8F200);

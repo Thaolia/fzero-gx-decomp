@@ -109,7 +109,7 @@ extern s32 fn_12_3A36C(void *object);
 extern u32 lbl_12_rodata_1118;
 extern char lbl_12_rodata_114C[50];
 extern sptr fn_12_3A7D8(void *);
-extern u32 fn_12_2A508(u32 arg0);
+extern u32 fn_12_2A508(uptr arg0);
 extern char lbl_12_rodata_1180[136];
 extern void fn_12_2B1E8(Sig_fn_12_2B25C_MovieModule *, struct fn_12_33C78_Movie *);
 extern void fn_12_2A674(uptr, u32, u32, void *);

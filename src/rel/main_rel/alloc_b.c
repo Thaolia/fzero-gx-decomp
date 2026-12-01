@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/alloc.h"
 #define LiveCamera _cam_LiveCamera
@@ -55,6 +56,19 @@ extern void fn_1_727C(void);
 extern void lbl_8006DD14(void *, void *);
 extern void *lbl_8006D784(void *);
 extern void OSReport(const char *, ...);
+extern u8 lbl_1_bss_F75;
+extern char lbl_1_data_344C[];
+extern char lbl_1_data_3460[];
+extern char lbl_1_data_3484[];
+extern char lbl_1_data_34A8[];
+extern char lbl_1_data_34CC[];
+extern char lbl_1_data_34E8[];
+extern char lbl_1_data_34F8[];
+extern char lbl_1_data_3508[];
+extern char lbl_1_data_3518[];
+extern char lbl_1_data_3528[];
+extern char lbl_1_data_3538[];
+extern char lbl_1_data_3548[];
 extern void OSPanic(const char *, int, const char *, ...);
 extern u32 fn_80038EEC(f32, f32, f32, f32, f32, f32);
 extern u32 fn_80074188(u32, u32, u32, u32);
@@ -165,8 +179,8 @@ void fn_1_5948(u32 arg0) {
             v14 = v11;
             break;
         default:
-            OSReport((char *)p_lbl_1_data_32A8 + 0x1A4, arg0, CAM_MODE);
-            OSPanic((char *)p_lbl_1_data_32A8 + 0x70, 0x252, (char *)p_lbl_1_data_32A8 + 0x1B8);
+            OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1A4, lbl_1_data_344C), arg0, CAM_MODE);
+            OSPanic(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x70, lbl_1_data_3318), 0x252, FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1B8, lbl_1_data_3460));
             break;
         }
         v16 = lbl_1_rodata_194;
@@ -216,8 +230,8 @@ void fn_1_5948(u32 arg0) {
             v14 = v11;
             break;
         default:
-            OSReport((char *)p_lbl_1_data_32A8 + 0x1A4, arg0, CAM_MODE);
-            OSPanic((char *)p_lbl_1_data_32A8 + 0x70, 0x28E, (char *)p_lbl_1_data_32A8 + 0x1B8);
+            OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1A4, lbl_1_data_344C), arg0, CAM_MODE);
+            OSPanic(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x70, lbl_1_data_3318), 0x28E, FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1B8, lbl_1_data_3460));
             break;
         }
         v15 = lbl_1_rodata_188;
@@ -243,8 +257,8 @@ void fn_1_5948(u32 arg0) {
             v12 = v11;
             break;
         default:
-            OSReport((char *)p_lbl_1_data_32A8 + 0x1A4, arg0, CAM_MODE);
-            OSPanic((char *)p_lbl_1_data_32A8 + 0x70, 0x2B1, (char *)p_lbl_1_data_32A8 + 0x1DC);
+            OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1A4, lbl_1_data_344C), arg0, CAM_MODE);
+            OSPanic(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x70, lbl_1_data_3318), 0x2B1, FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1DC, lbl_1_data_3484));
             break;
         }
         v15 = lbl_1_rodata_188;
@@ -259,8 +273,8 @@ void fn_1_5948(u32 arg0) {
             v12 = v11;
             break;
         default:
-            OSReport((char *)p_lbl_1_data_32A8 + 0x1A4, arg0, CAM_MODE);
-            OSPanic((char *)p_lbl_1_data_32A8 + 0x70, 0x2C6, (char *)p_lbl_1_data_32A8 + 0x200);
+            OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x1A4, lbl_1_data_344C), arg0, CAM_MODE);
+            OSPanic(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x70, lbl_1_data_3318), 0x2C6, FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x200, lbl_1_data_34A8));
             break;
         }
         v15 = lbl_1_rodata_188;
@@ -294,7 +308,7 @@ void fn_1_5948(u32 arg0) {
     }
     if ((arg0 == 0 && (CAM_MODE == 9 || (u8)(CAM_MODE - 9) <= 1)) ||
         (arg0 == 3 && CAM_MODE == 6)) {
-        v1 = (u8 *)p_lbl_1_bss_F68[2];
+        v1 = (u8 *)FZGX_RUN(p_lbl_1_bss_F68[2], live_camera);
         v38 = *(f32 *)(v1 + 0x58);
         v39 = (f32 *)(v1 + 0xFC);
         v40 = *(f32 *)(v1 + 0x60);
@@ -302,7 +316,7 @@ void fn_1_5948(u32 arg0) {
         v42 = (f32 *)(v1 + 0x1C);
         v43 = v1 + 0x15C;
     } else if (arg0 == 1 && CAM_MODE == 10) {
-        v1 = (u8 *)p_lbl_1_bss_F68[1];
+        v1 = (u8 *)FZGX_RUN(p_lbl_1_bss_F68[1], game_camera_entries);
         v38 = *(f32 *)(v1 + 8);
         v39 = (f32 *)(v1 + 0xAC);
         v40 = *(f32 *)(v1 + 0xC);
@@ -310,7 +324,7 @@ void fn_1_5948(u32 arg0) {
         v42 = (f32 *)(v1 + 0x10);
         v43 = v1 + 0x15C;
     } else {
-        v1 = (u8 *)p_lbl_1_bss_F68[1] + arg0 * 0x1FC;
+        v1 = (u8 *)FZGX_RUN(p_lbl_1_bss_F68[1], game_camera_entries) + arg0 * 0x1FC;
         v38 = *(f32 *)(v1 + 8);
         v39 = (f32 *)(v1 + 0xAC);
         v40 = *(f32 *)(v1 + 0xC);
@@ -321,14 +335,14 @@ void fn_1_5948(u32 arg0) {
     if (fn_80007CDC(v42) != 0 || fn_80007D58(v41) != 0 ||
         (loc_C = v38, (*(u32 *)&loc_C & 0x7F800000) == 0x7F800000) ||
         (loc_8 = v40, (*(u32 *)&loc_8 & 0x7F800000) == 0x7F800000)) {
-        OSReport((char *)p_lbl_1_data_32A8 + 0x224);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x240, CAM_MODE);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x250, arg0);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x260, v42[0]);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x270, v42[1]);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x280, v42[2]);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x290, v38);
-        OSReport((char *)p_lbl_1_data_32A8 + 0x2A0, v40);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x224, lbl_1_data_34CC));
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x240, lbl_1_data_34E8), CAM_MODE);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x250, lbl_1_data_34F8), arg0);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x260, lbl_1_data_3508), v42[0]);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x270, lbl_1_data_3518), v42[1]);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x280, lbl_1_data_3528), v42[2]);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x290, lbl_1_data_3538), v38);
+        OSReport(FZGX_RUN_ADDR((char *)p_lbl_1_data_32A8 + 0x2A0, lbl_1_data_3548), v40);
         v42[0] = lbl_1_rodata_188;
         v42[1] = lbl_1_rodata_188;
         v42[2] = lbl_1_rodata_188;
@@ -344,7 +358,7 @@ void fn_1_5948(u32 arg0) {
     else if (v38 < lbl_1_rodata_1B8) v47 = (v47 * lbl_1_rodata_1C0);
     else if (v38 < lbl_1_rodata_1C8) v47 = (v47 * lbl_1_rodata_1D0);
     if ((s8)fn_1_A5DC4() != 0) {
-        switch (*((u8 *)p_lbl_1_bss_F68 + 0xD)) {
+        switch (FZGX_RUN(*((u8 *)p_lbl_1_bss_F68 + 0xD), lbl_1_bss_F75)) {
         case 0: break;
         case 1: v38 *= lbl_1_rodata_1D8; break;
         case 2: v38 *= lbl_1_rodata_1A0; break;

@@ -17,8 +17,11 @@ __declspec(section ".data") u8 lbl_1_bss_85204[0x20] __attribute__((aligned(4)))
 
 
 
+/* Outside MWCC these two objects are members of BgCasState (rel/main_rel/bg_cas_state.h). */
+#ifdef __MWERKS__
 __declspec(section ".data") u8 lbl_1_bss_851E0[36] __attribute__((aligned(32)));
 
 
 
 __declspec(section ".data") u8 lbl_1_bss_850E0[256] __attribute__((aligned(32)));
+#endif

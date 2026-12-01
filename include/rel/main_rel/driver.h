@@ -8,6 +8,8 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_6F648: .bss size 0x1010, 7 refs from driver.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6F648
+#define FZGX_TYPEDEF_Obj_1_bss_6F648
 typedef struct {
     u8 unk_0;  // 3 loads, 1 stores
     u8 unk_1;  // 0 loads, 1 stores
@@ -17,9 +19,10 @@ typedef struct {
     s16 unk_6;  // 1 loads, 3 stores
     s16 unk_8;  // 2 loads, 4 stores
     u8 pad_A[0x2];
-    u32 unk_C;  // 6 loads, 6 stores
-    u8 pad_10[0x1000];
+    char *unk_C;  // 6 loads, 6 stores
+    char unk_10[0x1000];  // 0 loads, 0 stores
 } Obj_1_bss_6F648;
+#endif
 extern Obj_1_bss_6F648 lbl_1_bss_6F648;
 
 // lbl_1_bss_71690: .bss size 0x30, 7 refs from driver.c
@@ -72,7 +75,7 @@ typedef struct {
 extern Obj_1_data_3599C lbl_1_data_3599C;
 
 // lbl_1_data_35990: .data size 0xC, 2 refs from driver.c (own data block)
-extern u8 lbl_1_data_35990[0xC];
+extern u32 lbl_1_data_35990[3];
 
 // lbl_1_data_20D1C: .data size 0xB4, 2 refs from driver.c
 extern u8 lbl_1_data_20D1C[0xB4];
