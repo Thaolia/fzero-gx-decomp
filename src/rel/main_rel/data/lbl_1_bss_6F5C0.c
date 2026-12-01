@@ -2,11 +2,20 @@
 #include "types.h"
 
 extern u32 lbl_1_bss_6F5C0;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_6F5C4[44];
+#else
+extern void *lbl_1_bss_6F5C4[11];
+#endif
 
 
 
+#ifdef __MWERKS__
 __declspec(section ".data") u8 lbl_1_bss_6F5C4[44] __attribute__((aligned(4)));
+#else
+/* The stack of loaded modules (fn_1_A5AA0 pushes, fn_1_A5C98 pops): pointer slots. */
+__declspec(section ".data") void *lbl_1_bss_6F5C4[11];
+#endif
 
 
 

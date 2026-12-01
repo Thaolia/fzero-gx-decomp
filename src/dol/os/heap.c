@@ -406,111 +406,49 @@ long fn_80009CAC(void *ptr, u32 size) {
     return fn_80009CD4(ptr, size, "", 0);
 }
 
-static inline u32 find_block(uptr link, u32 address) {
-    while (link) {
-        if (link == address) return link;
-        link = *(u32 *)(link + 4);
+static inline Cell *find_block(Cell *list, Cell *cell) {
+    while (list) {
+        if (list == cell) return list;
+        list = list->next;
     }
-    return 0;
+    return NULL;
 }
 
-long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line) {
-    uptr arg0 = (uptr)ptr;
-    u32 v0;
-    u32 v7, v11, v14, v16; uptr v13, v15; u32 v20; uptr v21; u32 v23, v24, v28; uptr v29, v30, v31;
-    uptr v19; u32 v17, v9; uptr v18; u32 v25; uptr v26, v12, v8; u32 v27, v22, v10;
+long fn_80009CD4(void *ptr, u32 size, const char *file, int line) {
+    int heap;
+    HeapDesc *hd;
+    Cell *cell;
+    long oldSize;
+    long leftover;
+    long newSize;
+    Cell *newCell;
+    long freed;
+
     /* WARNING: compiler-diff device, not original code: the volatile read keeps the current heap */
     /* loaded before the context switch, as retail does. */
-    v0 = *(volatile int *)&lbl_801A6410;
+    heap = *(volatile int *)&CurrHeap;
     fn_8000951C(0);
-    v7 = v0 * 12;
-    v8 = arg0 - 32;
-    v9 = *(u32 *)(v8 + 8);
-    v12 = (uptr)lbl_801A6744 + v7;
-    v10 = v8 + v9;
-    v11 = find_block(*(u32 *)(v12 + 4), v10);
-    if (!v11 && v9 <= arg1 + 64) return 0;
-    v13 = *(u32 *)(v8 + 4);
-    v14 = *(u32 *)(v12 + 8);
-    if (v13 != 0) {
-        *(u32 *)v13 = *(u32 *)v8;
-    }
-    v15 = *(u32 *)v8;
-    v16 = v14;
-    if (v15 == 0) {
-        v16 = *(u32 *)(v8 + 4);
-    } else {
-        *(u32 *)(v15 + 4) = *(u32 *)(v8 + 4);
-    }
-    *(u32 *)(v12 + 8) = v16;
-    v17 = *(u32 *)(v12 + 4);
-    v18 = v17;
-    v19 = 0;
-    while (v18 != 0) {
-        if (v8 <= v18) break;
-        v19 = v18;
-        v18 = *(u32 *)(v18 + 4);
-    }
-    v20 = v17;
-    *(u32 *)(v8 + 4) = v18;
-    *(u32 *)v8 = v19;
-    v21 = v18;
-    if (v18 != 0) {
-        *(u32 *)v21 = v8;
-        v24 = *(u32 *)(v8 + 8);
-        v22 = v8 + v24;
-        if (v22 == v21) {
-            *(u32 *)(v8 + 8) = v24 + *(u32 *)(v21 + 8);
-            v21 = *(u32 *)(v21 + 4);
-            *(u32 *)(v8 + 4) = v21;
-            if (v21 != 0) *(u32 *)v21 = v8;
-        }
-    }
-    v17 = v20;
-    if (v19 != 0) {
-        *(u32 *)(v19 + 4) = v8;
-        v24 = *(u32 *)(v19 + 8);
-        v22 = v19 + v24;
-        if (v22 == v8) {
-            *(u32 *)(v19 + 8) = v24 + *(u32 *)(v8 + 8);
-            *(u32 *)(v19 + 4) = v21;
-            if (v21 != 0) *(u32 *)v21 = v19;
-        }
-    } else {
-        v17 = v8;
-    }
-    *(u32 *)(v12 + 4) = v17;
-    v25 = (arg1 + 63) & ~31;
-    v26 = v8 + v25;
-    v27 = v9 - v25;
-    v28 = *(u32 *)(v8 + 8);
-    *(u32 *)(v8 + 8) = v25;
-    *(u32 *)(v26 + 8) = v28 - v25;
-    *(u32 *)v26 = *(u32 *)v8;
-    *(u32 *)(v26 + 4) = *(u32 *)(v8 + 4);
-    v29 = *(u32 *)(v26 + 4);
-    if (v29 != 0) *(u32 *)v29 = v26;
-    v30 = *(u32 *)v26;
-    if (v30 != 0) *(u32 *)(v30 + 4) = v26;
-    else *(u32 *)(v12 + 4) = v26;
-    v31 = *(u32 *)(v12 + 8);
-    *(u32 *)(v8 + 4) = v31;
-    *(u32 *)v8 = 0;
-    if (v31 != 0) *(u32 *)v31 = v8;
-    *(u32 *)(v12 + 8) = v8;
-    if (lbl_801A6730 != -1) {
-        lbl_8015BE40[lbl_801A6730].currHeap = lbl_801A6410;
-        lbl_8015BE40[lbl_801A6730].heapArray = lbl_801A6744;
-        lbl_8015BE40[lbl_801A6730].numHeaps = lbl_801A6740;
-        lbl_8015BE40[lbl_801A6730].arenaStart = (void *)lbl_801A673C;
-        lbl_8015BE40[lbl_801A6730].arenaEnd = (void *)lbl_801A6738;
-        lbl_801A6410 = lbl_8015BEE0.currHeap;
-        lbl_801A6744 = lbl_8015BEE0.heapArray;
-        lbl_801A6740 = lbl_8015BEE0.numHeaps;
-        lbl_801A673C = lbl_8015BEE0.arenaStart;
-        lbl_801A6738 = lbl_8015BEE0.arenaEnd;
-    }
-    return -v27;
+    cell = (Cell *)((u8 *)ptr - HEADERSIZE);
+    oldSize = cell->size;
+    hd = &HeapArray[heap];
+    /* Shrink only when the remainder can hold a cell header (64 bytes on retail, MINOBJSIZE there). */
+    if (!find_block(hd->free, (Cell *)((u8 *)cell + oldSize)) && oldSize <= size + 2 * HEADERSIZE) return 0;
+    hd->allocated = DLExtract(hd->allocated, cell);
+    hd->free = DLInsert(hd->free, cell);
+    newSize = (size + HEADERSIZE + ALIGNMENT - 1) & ~(ALIGNMENT - 1);
+    newCell = (Cell *)((u8 *)cell + newSize);
+    freed = oldSize - newSize;
+    leftover = cell->size;
+    cell->size = newSize;
+    newCell->size = leftover - newSize;
+    newCell->prev = cell->prev;
+    newCell->next = cell->next;
+    if (newCell->next != NULL) newCell->next->prev = newCell;
+    if (newCell->prev != NULL) newCell->prev->next = newCell;
+    else hd->free = newCell;
+    hd->allocated = DLAddFront(hd->allocated, cell);
+    fn_800095A4();
+    return -freed;
 }
 
 

@@ -5808,7 +5808,12 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
 
     count = lbl_1_bss_6F5C0;
     lbl_1_bss_6F5C0 = count + 1;
+#ifdef __MWERKS__
     *(u32 *)((u8 *)&lbl_1_bss_6F5C4 + (count << 2)) = (uptr)arg1;
+#else
+    /* The stack of loaded modules holds full pointers (lbl_1_bss_6F5C0.c). */
+    ((void **)lbl_1_bss_6F5C4)[count] = arg1;
+#endif
     arg1->unk0 = 0;
     arg1->unk4 = 0;
 

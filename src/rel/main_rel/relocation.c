@@ -36,9 +36,15 @@ void fn_1_A5C98(Fn1A5C98Object *self) {
                           ((Fn1A5C98Object *)self->unk0)->unk38)(self->unk0);
         OSUnlink(self->unk0);
 
+#ifdef __MWERKS__
         v1 = (uptr)lbl_1_bss_6F5C4;
         v1 = (v1 + (lbl_1_bss_6F5C0 << 2));
-        if (*(u32 *)(v1 - 4) != (uptr)self) {
+#define FN_1_A5C98_NOT_TOP (*(u32 *)(v1 - 4) != (uptr)self)
+#else
+        /* The stack of loaded modules holds full pointers (lbl_1_bss_6F5C0.c). */
+#define FN_1_A5C98_NOT_TOP (((void **)lbl_1_bss_6F5C4)[lbl_1_bss_6F5C0 - 1] != (void *)self)
+#endif
+        if (FN_1_A5C98_NOT_TOP) {
             OSPanic((*(u8 (*)[84])&lbl_1_data_34140), 0x78, (*(char (*)[31])&lbl_1_data_34194));
         }
 
