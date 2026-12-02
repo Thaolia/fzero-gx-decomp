@@ -6187,8 +6187,14 @@ FZGX_OWNER(lbl_3_data_B8);
 #endif
 u8 fn_3_679C__fzgx_pool_gap_BC[0x1134 - 0xBC] = {1};
 u8 fn_3_679C__fzgx_obj_lbl_3_data_1134[0x30] = {1};
+#ifdef __MWERKS__
 u8 fn_3_679C__lbl_3_data_1134__fzgx_offset_30[0x6C] = {1};
 s16 fn_3_679C__lbl_3_data_1134__fzgx_offset_9C = 1;
+#else
+/* the retail bytes are the members of lbl_3_data_1134: file names and the part-mask shift */
+#define fn_3_679C__lbl_3_data_1134__fzgx_offset_30 (lbl_3_data_1134.vehicle_archive)
+#define fn_3_679C__lbl_3_data_1134__fzgx_offset_9C (lbl_3_data_1134.at_9C)
+#endif
 u8 fn_3_679C__fzgx_pool_gap_11D2 = 1;
 u8 fn_3_679C__fzgx_pool_gap_11D3 = 1;
 #ifdef __MWERKS__
@@ -6827,7 +6833,11 @@ FZGX_OWNER(lbl_3_data_B8);
 #endif
 u8 fn_3_7038__fzgx_pool_gap_BC[0x1134 - 0xBC] = {1};
 u8 fn_3_7038__fzgx_obj_lbl_3_data_1134[0x4C] = {1};
+#ifdef __MWERKS__
 u8 fn_3_7038__lbl_3_data_1134__fzgx_offset_4C[0x54] = {1};
+#else
+#define fn_3_7038__lbl_3_data_1134__fzgx_offset_4C (lbl_3_data_1134.parts_archive)
+#endif
 u32 fn_3_7038__fzgx_pool_gap_11D4 = 1;
 #ifdef __MWERKS__
 u32 fn_3_7038__fzgx_obj_lbl_3_data_11D8 = 1;
@@ -7644,7 +7654,11 @@ FZGX_OWNER(lbl_3_data_B8);
 #endif
 u8 fn_3_7CF8__fzgx_pool_gap_BC[0x1134 - 0xBC] = {1};
 u8 fn_3_7CF8__fzgx_obj_lbl_3_data_1134[0x4C] = {1};
+#ifdef __MWERKS__
 u8 fn_3_7CF8__lbl_3_data_1134__fzgx_offset_4C[0x54] = {1};
+#else
+#define fn_3_7CF8__lbl_3_data_1134__fzgx_offset_4C (lbl_3_data_1134.parts_archive)
+#endif
 u32 fn_3_7CF8__fzgx_pool_gap_11D4 = 1;
 #ifdef __MWERKS__
 u32 fn_3_7CF8__fzgx_obj_lbl_3_data_11D8 = 1;

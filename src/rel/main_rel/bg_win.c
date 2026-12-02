@@ -72,7 +72,7 @@ struct fn_1_15EC40_Arg0 {
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern u32 lbl_1_bss_8FD60[2];
 extern s32 fn_1_15BCDC(u32 *commands);
-extern u32 fn_1_4060(void);
+extern uptr fn_1_4060(void);
 extern u32 lbl_1_bss_8FE80[8];
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_15E220(u8 *value);

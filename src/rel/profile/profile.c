@@ -818,7 +818,7 @@ extern s32 lbl_1_data_416B8[][3];
 extern fn_16_3BCC_lbl_16_bss_A8_entry *lbl_16_bss_A8[];
 #endif
 extern void fn_1_50164(FontDrawPacket *, f32, f32, f32, f32);
-extern int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
+extern sptr fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
 extern u32 lbl_16_data_830C0[][4];
 extern u8 lbl_16_data_83440[];
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);

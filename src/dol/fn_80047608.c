@@ -9,7 +9,7 @@ struct fn_800475C0_lbl_8017B030 {
 };
 
 extern struct fn_800475C0_lbl_8017B030 lbl_8017B030[];
-extern u32 memset(u32, u32, u32);
+extern void *memset(void *, u32, u32);
 
 void fn_800475C0(void);
 

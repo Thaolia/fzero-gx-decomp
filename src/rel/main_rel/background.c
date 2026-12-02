@@ -1189,7 +1189,7 @@ extern u32 fn_80077BD4(void *models);
 extern void fn_1_9CF78(void *arg0, FilterCallback arg1);
 extern void fn_1_9D994(s32 mode);
 extern void lbl_8006DFE8(Fn183D28Vec3 *);
-extern s32 fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value);
+extern sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value);
 #ifdef __MWERKS__
 extern u8 lbl_1_data_2CB8C__fzgx_offset_0[];
 extern u8 lbl_1_data_2CBDC__fzgx_offset_0[];
@@ -1392,7 +1392,7 @@ extern void fn_80077F8C(Burner *);
 extern const struct FormatTable lbl_1_rodata_7050;
 extern const struct EntryTable lbl_1_rodata_6E38;
 extern void fn_1_98640(Obj_1_data_27DE0 *obj);
-extern void fn_1_987D0(u32 address);
+extern void fn_1_987D0(void *address);
 extern void fn_1_8645C(int index, void *arg);
 extern s16 fn_1_58E3C(void *source);
 extern void lbl_8006DBAC(void *arg0);
@@ -1475,7 +1475,12 @@ fn_1_9A1E8_BurnerState fn_1_9A1E8__fzgx_obj_lbl_1_data_2A7E0 = {1};
 #else
 #define fn_1_9A1E8__fzgx_obj_lbl_1_data_2A7E0 (*(fn_1_9A1E8_BurnerState *)&lbl_1_data_2A7E0)
 #endif
+#ifdef __MWERKS__
 BurnerParam fn_1_9A1E8__fzgx_obj_lbl_1_data_2A884[21] = {1};
+#else
+/* lbl_1_data_2A884 is the tail of lbl_1_data_2A7E0 (retail +0xA4), which is pad_A2 + 2 in the widened layout */
+#define fn_1_9A1E8__fzgx_obj_lbl_1_data_2A884 (*(BurnerParam (*)[21])(lbl_1_data_2A7E0.pad_A2 + 2))
+#endif
 u8 fn_1_9A1E8__fzgx_pool_gap_2A8D8[0x2ABAC - 0x2A8D8] = {1};
 #ifdef __MWERKS__
 Data2ABAC fn_1_9A1E8__fzgx_obj_lbl_1_data_2ABAC[22] = {1};
@@ -1485,8 +1490,15 @@ FZGX_OWNER(lbl_1_data_2ABAC);
 #endif
 u8 fn_1_9A1E8__fzgx_pool_gap_2AEC4[0x2C8D0 - 0x2AEC4] = {1};
 Data2C8D0 fn_1_9A1E8__fzgx_obj_lbl_1_data_2C8D0 = {1};
+#ifdef __MWERKS__
 BurnerColor fn_1_9A1E8__fzgx_obj_lbl_1_data_2C900 = {1};
 BurnerColor fn_1_9A1E8__fzgx_obj_lbl_1_data_2C910[37] = {1};
+#else
+/* at_30 .. at_28C of lbl_1_data_2C8D0 are one run of u32 in both layouts (the pointer members all precede at_30) */
+#include "rel/main_rel/data/lbl_1_data_2C8D0.h"
+#define fn_1_9A1E8__fzgx_obj_lbl_1_data_2C900 (*(BurnerColor *)&lbl_1_data_2C8D0.at_30)
+#define fn_1_9A1E8__fzgx_obj_lbl_1_data_2C910 ((BurnerColor *)&lbl_1_data_2C8D0.at_40)
+#endif
 
 static inline s32 rand(void)
 {
@@ -5977,8 +5989,17 @@ FZGX_OWNER(lbl_1_data_2A0C0);
 #define fn_1_9D420__fzgx_obj_lbl_1_data_2A0C0 (*(u32 (*)[4])(lbl_1_data_2A0C0__fzgx_owner + 0x0))
 #endif
 u8 fn_1_9D420__fzgx_pool_gap_2A0D0[0x2C824 - 0x2A0D0] = {1};
+#ifdef __MWERKS__
 u8 fn_1_9D420__fzgx_obj_lbl_1_data_2C824[0xC] = {1};
 fn_1_9D420_Entry fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C[5] = {{NULL, 1}};
+#else
+/* the owner's at_C..at_44 members are the five entries; on LP64 they start at 0x10 and are 24 bytes each */
+#include "rel/main_rel/data/lbl_1_data_2C824.h"
+#define fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C ((fn_1_9D420_Entry *)&lbl_1_data_2C824.at_C)
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(Data_lbl_1_data_2C824) == 0x10 + 5 * sizeof(fn_1_9D420_Entry), "lbl_1_data_2C824 entries");
+#endif
+#endif
 u8 fn_1_9D420__fzgx_pool_gap_2C86C[0x2CB60 - 0x2C86C] = {1};
 #ifdef __MWERKS__
 char fn_1_9D420__fzgx_obj_lbl_1_data_2CB60[0x2C] = "background.c";
@@ -6177,10 +6198,25 @@ Obj_1_data_2A7E0 fn_1_9D77C__fzgx_obj_lbl_1_data_2A7E0 = {0};
 #endif
 u8 fn_1_9D77C__fzgx_pool_fzgx_gap_2A8D8[0x2CC70 - 0x2A8D8] = {1};
 u8 fn_1_9D77C__fzgx_obj_lbl_1_data_2CC70[0x8] = {1};
+#ifdef __MWERKS__
 u8 fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CC78[0x18] = {1};
+#else
+/* retail's {type, str} entries at lbl_1_data_2CC70 + 8, rebuilt with pointer members (the owner keeps 32-bit words) */
+#include "rel/main_rel/data/lbl_1_data_2CC70.h"
+#include "rel/main_rel/data/lbl_1_data_2CC9C.h"
+extern char lbl_1_data_2CC68[8];
+extern char lbl_1_data_2CC90[9];
+static TblEntry fn_1_9D77C__fzgx_tbl_2CC78[3] = {{1, lbl_1_data_2CC68}, {1, (const char *)&lbl_1_data_2CC70}, {3, NULL}};
+static TblEntry fn_1_9D77C__fzgx_tbl_2CCA4[3] = {{1, lbl_1_data_2CC90}, {1, (const char *)&lbl_1_data_2CC9C}, {3, NULL}};
+#define fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CC78 fn_1_9D77C__fzgx_tbl_2CC78
+#endif
 u8 fn_1_9D77C__fzgx_pool_fzgx_gap_2CC90[0xC] = {1};
 u8 fn_1_9D77C__fzgx_obj_lbl_1_data_2CC9C[0x8] = {1};
+#ifdef __MWERKS__
 u8 fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CCA4[0x18] = {1};
+#else
+#define fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CCA4 fn_1_9D77C__fzgx_tbl_2CCA4
+#endif
 
 void fn_1_9D994(s32 arg0) {
     void *table;

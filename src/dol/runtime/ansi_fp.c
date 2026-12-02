@@ -48,7 +48,7 @@ extern int setvbuf(FILE *, char *, int, size_t);
 void fn_8007B1CC(FILE *file, FileMode mode, char *buf, u32 size);
 
 /* --- dol/fn_8007B2A8.c --- */
-extern u32 fn_8007A1C0(u32);
+extern void *fn_8007A1C0(u32);
 extern void *memset(void *, u32, u32);
 
 typedef struct FileNode {
@@ -65,7 +65,7 @@ typedef struct FileRoot {
     FileNode *next;
 } FileRoot;
 
-u32 fn_8007B2A8(void);
+void *fn_8007B2A8(void);
 
 /* --- dol/fn_8007B338.c --- */
 f64 fn_8007B338(const decimal *d);

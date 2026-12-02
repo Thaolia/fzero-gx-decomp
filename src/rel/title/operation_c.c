@@ -52,7 +52,7 @@ extern u8 lbl_8_data_A2E0[0x70];
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
 #endif
-extern u32 fn_1_4060(void);
+extern uptr fn_1_4060(void);
 extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);

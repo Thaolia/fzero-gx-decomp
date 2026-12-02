@@ -1324,138 +1324,6 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u32 unk_0;  // 35 loads, 5 stores
-    u8 unk_4;  // 3 loads, 0 stores
-    u8 unk_5;  // 34 loads, 2 stores
-    u8 unk_6;  // 12 loads, 0 stores
-    u8 unk_7;  // 1 loads, 0 stores
-    u8 unk_8;  // 47 loads, 0 stores
-    u8 unk_9;  // 55 loads, 0 stores
-    u8 pad_A[0x3];
-    u8 unk_D;  // 1 loads, 0 stores
-    u8 unk_E;  // 4 loads, 0 stores
-    u8 unk_F;  // 1 loads, 0 stores
-    u8 pad_10[0x1C];
-    u32 unk_2C;  // 1 loads, 0 stores
-    u8 pad_30[0x74];
-    u16 unk_A4;  // 2 loads, 0 stores
-    u8 unk_A6;  // 3 loads, 0 stores
-    u8 unk_A7;  // 39 loads, 0 stores
-    u8 pad_A8[0x2C];
-    u32 unk_D4;  // 2 loads, 0 stores
-    u16 unk_D8;  // 5 loads, 6 stores
-    u16 unk_DA;  // 1 loads, 2 stores
-    u8 unk_DC;  // 7 loads, 3 stores
-    u8 unk_DD;  // 2 loads, 3 stores
-    u8 unk_DE;  // 1 loads, 0 stores
-    u8 unk_DF;  // 1 loads, 0 stores
-    u8 unk_E0;  // 1 loads, 0 stores
-    u8 unk_E1;  // 1 loads, 0 stores
-    u8 unk_E2;  // 1 loads, 2 stores
-    u8 pad_E3[0x4];
-    u8 unk_E7;  // 0 loads, 2 stores
-    u8 pad_E8[0x4];
-    u16 unk_EC;  // 1 loads, 2 stores
-    u8 pad_EE[0xA];
-    u32 unk_F8;  // 2 loads, 1 stores
-    u8 pad_FC[0x10];
-    u32 unk_10C;  // 1 loads, 1 stores
-    u8 pad_110[0x10];
-    u16 unk_120;  // 3 loads, 3 stores
-    u16 unk_122;  // 1 loads, 0 stores
-    u16 unk_124;  // 1 loads, 0 stores
-    u16 unk_126;  // 1 loads, 0 stores
-    u16 unk_128;  // 1 loads, 0 stores
-    u8 pad_12A[0x2];
-    u32 unk_12C;  // 0 loads, 1 stores
-    u8 pad_130[0x1C];
-    u32 unk_14C;  // 2 loads, 3 stores
-    u8 pad_150[0x4];
-    u8 unk_154;  // 4 loads, 0 stores
-    u8 unk_155;  // 2 loads, 0 stores
-    u8 unk_156;  // 3 loads, 0 stores
-    u8 unk_157;  // 1 loads, 3 stores
-    u8 pad_158[0x1A];
-    u16 unk_172;  // 1 loads, 2 stores
-    u8 pad_174[0x4];
-    u16 unk_178;  // 0 loads, 1 stores
-    u8 pad_17A[0x1];
-    u8 unk_17B;  // 7 loads, 0 stores
-    u8 unk_17C;  // 0 loads, 1 stores
-    u8 pad_17D[0x7A];
-    u8 unk_1F7;  // 0 loads, 1 stores
-    u8 pad_1F8[0x20];
-    u16 unk_218;  // 0 loads, 1 stores
-    u8 pad_21A[0x2];
-    u8 unk_21C;  // 0 loads, 1 stores
-    u8 pad_21D[0x7A];
-    u8 unk_297;  // 0 loads, 1 stores
-    u8 pad_298[0x20];
-    u16 unk_2B8;  // 0 loads, 1 stores
-    u8 pad_2BA[0x2];
-    u8 unk_2BC;  // 0 loads, 1 stores
-    u8 pad_2BD[0x7A];
-    u8 unk_337;  // 0 loads, 1 stores
-    u8 pad_338[0x20];
-    u16 unk_358;  // 0 loads, 1 stores
-    u8 pad_35A[0x2];
-    u8 unk_35C;  // 0 loads, 1 stores
-    u8 pad_35D[0x7A];
-    u8 unk_3D7;  // 0 loads, 1 stores
-    u8 pad_3D8[0x20];
-    u16 unk_3F8;  // 0 loads, 1 stores
-    u8 pad_3FA[0x2];
-    u8 unk_3FC;  // 0 loads, 1 stores
-    u8 pad_3FD[0x7A];
-    u8 unk_477;  // 0 loads, 1 stores
-    u8 pad_478[0xF1C];
-    u8 unk_1394;  // 1 loads, 0 stores
-    u8 pad_1395[0x1F];
-    u32 unk_13B4;  // 2 loads, 1 stores
-    u8 pad_13B8[0x1C];
-    u32 unk_13D4;  // 1 loads, 1 stores
-    u8 pad_13D8[0x1C];
-    u8 unk_13F4;  // 4 loads, 1 stores
-    u8 unk_13F5;  // 3 loads, 1 stores
-    u8 unk_13F6;  // 2 loads, 0 stores
-    u8 pad_13F7[0x1];
-    u16 unk_13F8;  // 0 loads, 1 stores
-    u16 unk_13FA;  // 0 loads, 1 stores
-    u16 unk_13FC;  // 0 loads, 1 stores
-    u16 unk_13FE;  // 0 loads, 1 stores
-    u16 unk_1400;  // 0 loads, 1 stores
-    u8 unk_1402;  // 0 loads, 1 stores
-    u8 pad_1403[0x2];
-    u8 unk_1405;  // 2 loads, 0 stores
-    u8 pad_1406[0x5E];
-    u32 unk_1464;  // 5 loads, 1 stores
-    u8 pad_1468[0x4];
-    u8 unk_146C;  // 1 loads, 1 stores
-    u8 unk_146D;  // 1 loads, 1 stores
-    u16 unk_146E;  // 1 loads, 1 stores
-    u8 unk_1470;  // 1 loads, 1 stores
-    u8 pad_1471[0x3];
-    u32 unk_1474;  // 3 loads, 1 stores
-    u16 unk_1478;  // 2 loads, 1 stores
-    u16 unk_147A;  // 0 loads, 1 stores
-    u16 unk_147C;  // 0 loads, 1 stores
-    u16 unk_147E;  // 0 loads, 1 stores
-    u32 unk_1480;  // 3 loads, 1 stores
-    u32 unk_1484;  // 0 loads, 1 stores
-    u32 unk_1488;  // 0 loads, 1 stores
-    u32 unk_148C;  // 0 loads, 1 stores
-    u32 unk_1490;  // 0 loads, 1 stores
-    u32 unk_1494;  // 0 loads, 1 stores
-    u32 unk_1498;  // 0 loads, 1 stores
-    u32 unk_149C;  // 0 loads, 1 stores
-    u32 unk_14A0;  // 0 loads, 1 stores
-    u32 unk_14A4;  // 0 loads, 1 stores
-    u32 unk_14A8;  // 1 loads, 1 stores
-    u8 pad_14AC[0x10];
-} Obj_1_bss_3C30_L;
-
-/* fn_1_112F40 */
-typedef struct {
     u8 pad_0[0x19];
     u8 unk_19;  // 1 loads, 0 stores
 } Obj_1_bss_8B3A0_AtA4_L;
@@ -3958,7 +3826,7 @@ extern u32 fn_1_86810(s32);
 extern f32 fn_1_8CAF4(s16, u32);
 extern void fn_1_8E084(Car *, u32 *, s32);
 extern const char *fn_1_950E8(void *);
-extern void fn_1_9D0EC(u32, u32, void*, void*);
+extern void fn_1_9D0EC(void *, u32, void*, void*);
 extern void fn_1_9E5B8(void *);
 extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern f32 fn_1_A71AC(void);
@@ -4065,7 +3933,7 @@ void fn_1_1088B8(void *arg);
 void fn_1_108920(uptr accessory);
 void fn_1_108A90(fn_1_108A90_Self *self, s32 idx, f32 radius, f32 cx, f32 cy, f32 cz);
 void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f32 y, f32 z);
-void fn_1_108EEC(fn_1_108EEC_Arg *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6);
+void fn_1_108EEC(fn_1_108EEC_Arg *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 void fn_1_109114(fn_1_109114_AccessoryObject *self);
 void fn_1_1091D4(uptr arg0);
 void fn_1_10976C(RopeWork *arg0);

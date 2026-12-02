@@ -1,4 +1,6 @@
 #include "types.h"
+#include "fzgx_endian.h"
+#include "adx/adx_be.h"
 
 /* --- dol/fn_80046768.c --- */
 /* --- dol/fn_80046718.c --- */
@@ -43,11 +45,11 @@ s32 fn_80046804(void *arg0, u32 arg1, struct fn_80046804_Arg2 *arg2) {
     v0 = -1;
     return v0;
     }
-    if (*(u16 *)(v0) != 32769) {
+    if (FZGX_BE16_LOAD((void *)v0) != 32769) {
     v0 = -2;
     return v0;
     }
-    v1 = *(s16 *)(v0 + 2);
+    v1 = ADX_BE16S_LOAD((void *)(v0 + 2));
     v0 = 0;
     arg2->unk_0 = (v1 + 4);
     return v0;
@@ -93,9 +95,9 @@ static inline int decode_info_header(AdxHeader *header, int buffer_len, u32 *ver
     int result = 0;
     if (buffer_len < 0x14) {
         result = -1;
-    } else if (header->magic.value != 0x8000) {
+    } else if (FZGX_BE16_LOAD(&header->magic.value) != 0x8000) {
         result = -2;
-    } else if (header->copyright_offset.value < 0x10) {
+    } else if (ADX_BE16S_LOAD(&header->copyright_offset.value) < 0x10) {
         result = -1;
     } else {
         *version = header->version;
@@ -122,10 +124,10 @@ int fn_8004683C(u8 *buffer, int buffer_len, int *ainf_len, u8 ainf[16],
     if (buffer_len < required_len) {
         return -1;
     }
-    if (*(u16 *)base != 0x8000) {
+    if (FZGX_BE16_LOAD(base) != 0x8000) {
         return -2;
     }
-    if (*(s16 *)(base + 2) < required_len - 4) {
+    if (ADX_BE16S_LOAD(base + 2) < required_len - 4) {
         return -1;
     }
     ainf_offset = version == 4 ? 0x20 : 0x14;
@@ -136,11 +138,11 @@ int fn_8004683C(u8 *buffer, int buffer_len, int *ainf_len, u8 ainf[16],
     if (tag != 0x41494E46) {
         return -2;
     }
-    *ainf_len = *(u32 *)((((8) + (ainf_offset)) + (base)));
+    *ainf_len = FZGX_BE32_LOAD((((8) + (ainf_offset)) + (base)));
     memcpy(ainf, ((base) + ((ainf_offset) + (0xc))), 16);
-    *default_out_volume = *(s16 *)(base + (ainf_offset + 0x1c));
-    default_pan[0] = *(s16 *)(base + (ainf_offset + 0x20));
-    default_pan[1] = *(s16 *)(base + (ainf_offset + 0x22));
+    *default_out_volume = ADX_BE16S_LOAD(base + (ainf_offset + 0x1c));
+    default_pan[0] = ADX_BE16S_LOAD(base + (ainf_offset + 0x20));
+    default_pan[1] = ADX_BE16S_LOAD(base + (ainf_offset + 0x22));
     return 0;
 }
 
@@ -167,33 +169,33 @@ int ADX_DecodeInfoExLoop(signed char *buffer, int buffer_len, int *inserted_samp
     if (buffer_len < required_len) {
         return -1;
     }
-    if (*(const unsigned short *)buffer != 0x8000) {
+    if (FZGX_BE16_LOAD(buffer) != 0x8000) {
         return -2;
     }
-    if (*(const short *)(buffer + 2) < required_len - 4) {
+    if (ADX_BE16S_LOAD(buffer + 2) < required_len - 4) {
         return -1;
     }
     loop_offset = 0x14;
     if (version == 4) {
         loop_offset = 0x20;
     }
-    *inserted_samples = *(const short *)(buffer + loop_offset);
+    *inserted_samples = ADX_BE16S_LOAD(buffer + loop_offset);
     loop_offset += 2;
-    *num_loops = *(const short *)(buffer + loop_offset);
+    *num_loops = ADX_BE16S_LOAD(buffer + loop_offset);
     loop_offset += 2;
     if (*num_loops != 1) {
         return -2;
     }
     loop_offset += 2;
-    *loop_type = *(const short *)(buffer + loop_offset);
+    *loop_type = ADX_BE16S_LOAD(buffer + loop_offset);
     loop_offset += 2;
-    *start_sample = *(const int *)(buffer + loop_offset);
+    *start_sample = FZGX_BE32_LOAD(buffer + loop_offset);
     loop_offset += 4;
-    *start_offset = *(const int *)(buffer + loop_offset);
+    *start_offset = FZGX_BE32_LOAD(buffer + loop_offset);
     loop_offset += 4;
-    *end_sample = *(const int *)(buffer + loop_offset);
+    *end_sample = FZGX_BE32_LOAD(buffer + loop_offset);
     loop_offset += 4;
-    *end_offset = *(const int *)(buffer + loop_offset);
+    *end_offset = FZGX_BE32_LOAD(buffer + loop_offset);
     return 0;
 }
 
@@ -214,10 +216,10 @@ s32 fn_80046AC0(struct fn_80046AC0_Arg0 *arg0, s32 arg1, u16 *arg2, u16 *arg3) {
     if (arg1 < 20) {
         v0 = -1;
     } else {
-        if (arg0->unk_0 != 32768) {
+        if (FZGX_BE16_LOAD(&arg0->unk_0) != 32768) {
             v0 = -2;
         } else {
-            if (arg0->unk_2 < 16) {
+            if (ADX_BE16S_LOAD(&arg0->unk_2) < 16) {
                 v0 = -1;
             } else {
                 v1 = arg0->unk_12;
@@ -232,16 +234,16 @@ s32 fn_80046AC0(struct fn_80046AC0_Arg0 *arg0, s32 arg1, u16 *arg2, u16 *arg3) {
         if (arg1 < 32) {
             return -1;
         }
-        if (arg0->unk_0 != 32768) {
+        if (FZGX_BE16_LOAD(&arg0->unk_0) != 32768) {
             return -2;
         }
-        if (arg0->unk_2 < 28) {
+        if (ADX_BE16S_LOAD(&arg0->unk_2) < 28) {
             return -1;
         }
-        arg2[0] = *(u16 *)((u8 *)arg0 + 0x18);
-        arg3[0] = *(u16 *)((u8 *)arg0 + 0x1A);
-        arg2[1] = *(u16 *)((u8 *)arg0 + 0x1C);
-        arg3[1] = *(u16 *)((u8 *)arg0 + 0x1E);
+        arg2[0] = FZGX_BE16_LOAD((u8 *)arg0 + 0x18);
+        arg3[0] = FZGX_BE16_LOAD((u8 *)arg0 + 0x1A);
+        arg2[1] = FZGX_BE16_LOAD((u8 *)arg0 + 0x1C);
+        arg3[1] = FZGX_BE16_LOAD((u8 *)arg0 + 0x1E);
     } else {
         arg3[1] = 0;
         arg2[1] = 0;
@@ -268,11 +270,11 @@ s32 fn_80046B90(s8 *arg0, s32 arg1, struct fn_80046B90_Arg2 *arg2, struct fn_800
     v0 = -1;
     return v0;
     }
-    if (*(u16 *)((u8 *)v0 + 0) != 32768) {
+    if (FZGX_BE16_LOAD((u8 *)v0 + 0) != 32768) {
     v0 = -2;
     return v0;
     }
-    if (*(s16 *)((u8 *)v0 + 2) < 16) {
+    if (ADX_BE16S_LOAD((u8 *)v0 + 2) < 16) {
     v0 = -1;
     return v0;
     }
@@ -297,15 +299,15 @@ s32 fn_80046BE0(s8 *arg0, s32 arg1, struct fn_80046BE0_Arg2 *arg2) {
     v0 = -1;
     return v0;
     }
-    if (*(u16 *)((u8 *)v0 + 0) != 32768) {
+    if (FZGX_BE16_LOAD((u8 *)v0 + 0) != 32768) {
     v0 = -2;
     return v0;
     }
-    if (*(s16 *)((u8 *)v0 + 2) < 14) {
+    if (ADX_BE16S_LOAD((u8 *)v0 + 2) < 14) {
     v0 = -1;
     return v0;
     }
-    v1 = *(u16 *)((u8 *)v0 + 16);
+    v1 = FZGX_BE16_LOAD((u8 *)v0 + 16);
     v0 = 0;
     arg2->unk_0 = v1;
     return v0;
@@ -382,7 +384,7 @@ int ADX_ScanInfoCode(signed char *buffer, int buffer_len, short *data_len) {
     minimum = 0x7FFFFFFF;
     code = (short)0x8000;
     for (offset = 0; offset < buffer_len - 1; offset += 2) {
-        if (*(short *)&buffer[offset] == code) {
+        if (ADX_BE16S_LOAD(&buffer[offset]) == code) {
             minimum = offset < minimum ? offset : minimum;
             break;
         }

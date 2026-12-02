@@ -1,4 +1,5 @@
 #include "types.h"
+#include "adx/adx_be.h"
 #include "adx_compiler_diff.h"
 
 extern int lbl_8017B028;
@@ -108,12 +109,12 @@ int fn_8004F00C(const signed char *input, int num_samples, short *output_left,
     for (block = 0; block < num_samples / 2; block++) {
         short code;
 
-        code = *(const short *)input;
+        code = ADX_BE16S_LOAD(input);
         if (code & 0x8000) return block * 2;
         gain_left = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
         *state &= 0x7fff;
-        code = *(const short *)(input + 18);
+        code = ADX_BE16S_LOAD(input + 18);
         if (code & 0x8000) return block * 2;
         gain_right = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
@@ -234,12 +235,12 @@ int fn_8004F26C(const signed char *input, int num_samples, short *output_left,
     for (block = 0; block < num_blocks; block++) {
         short code;
 
-        code = *(const short *)input;
+        code = ADX_BE16S_LOAD(input);
         if (code & 0x8000) return block * 2;
         gain_left = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
         *state &= 0x7fff;
-        code = *(const short *)(input + 18);
+        code = ADX_BE16S_LOAD(input + 18);
         if (code & 0x8000) return block * 2;
         gain_right = ((code ^ *state) & 0x1fff) + 1;
         *state = increment + *state * multiplier;
@@ -343,7 +344,7 @@ int fn_8004F55C(const signed char *input, int num_blocks, short *output, short d
     previous = delay[0];
     older = delay[1];
     for (block = 0; block < num_blocks; block++) {
-        short code = *(const short *)input;
+        short code = ADX_BE16S_LOAD(input);
 
         if (code & 0x8000) return block;
         gain = ((code ^ *random_state) & 0x1fff) + 1;

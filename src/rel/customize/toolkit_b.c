@@ -924,7 +924,7 @@ extern void fn_1_4962C(void);
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
 #endif
-extern int fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
+extern sptr fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
 extern s16 fn_1_14EF40(s16 arg0, s16 arg1, s16 arg2);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_1_136714(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, void* arg7);
@@ -1010,7 +1010,7 @@ extern void fn_1_54278(u32 arg0, u32 arg1);
 extern void fn_1_5428C(f32 value);
 extern void fn_1_53BD8(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
 extern void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected);
-extern f32 lbl_8006D118(f32 *, f32);
+extern f32 lbl_8006D118(f32, f32 *);
 extern void fzgx_usef(f32);
 extern void fzgx_used(f64);
 extern void fzgx_usep(void *);
@@ -1024,7 +1024,7 @@ extern void fn_3_1AEE4(void *data, u32 x1, u32 y1, u32 x2, u32 y2);
 extern void fn_3_1B008(void *data, u32 x1, u32 y1, u32 x2, u32 y2);
 extern u8 fn_3_1441C(void);
 extern void fn_3_14008(void);
-extern void fn_3_152BC(u32, s32, s32, s32, s32, QColor);
+extern void fn_3_152BC(u8 *, s16, s16, s16, s16, void *);
 extern void fn_3_14E18(u8 *canvas, s16 x0, s16 y0, s16 x1, s16 y1);
 extern void fn_1_870BC(fn_1_568F8_Data *, s8, fn_1_568F8_Data *, s32, u8, f32);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);

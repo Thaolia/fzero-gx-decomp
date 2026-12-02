@@ -12,7 +12,7 @@ uptr fn_80032360(void);
 
 extern void *lbl_801A6BF4;
 
-u32 fn_80032368(void);
+GXFifoObj *fn_80032368(void);
 
 void __GXXfVtxSpecs(void) {
     u32 nCols = 0;

@@ -97,7 +97,7 @@ extern void fn_1_14BD94(void *);
 extern void fn_10_26424(void);
 extern u16 lbl_1_bss_9F8[5];
 extern u8 lbl_1_bss_8B3A0[0x9f];
-extern void fn_1_A2D84(void *);
+extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;

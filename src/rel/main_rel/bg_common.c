@@ -1616,7 +1616,7 @@ void fn_1_105768(void) {
 extern s16 camera_get_mode(void);
 extern s16 fn_1_3F0C8(void);
 extern s32 fn_1_58C4(void);
-extern u32 fn_1_86244(void);
+extern uptr fn_1_86244(void);
 extern u8 fn_1_3F114(void);
 extern uptr fn_1_8627C(s32);
 

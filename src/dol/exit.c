@@ -7,10 +7,10 @@ extern u32 lbl_801A6410;
 extern char lbl_80094E48[54];
 extern void OSReport(const char *, ...);
 extern char lbl_80094E80[57];
-extern u32 fn_80008EC8(u32, u32, u32);
-extern u32 fn_80008F60(u32, u32);
+extern void *fn_80008EC8(void *, void *, u32);
+extern u32 fn_80008F60(void *, void *);
 extern u32 fn_80008E84(void);
-extern u32 fn_80008E34(u32, u32);
+extern void *fn_80008E34(u32, u32);
 
 void *fn_80079FA8(u32 arg0);
 

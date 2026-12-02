@@ -1,4 +1,5 @@
 #include "types.h"
+#include "adx/adx_be.h"
 
 typedef struct AdxXpndParams {
     int channel_count;
@@ -512,7 +513,7 @@ void fn_80041BF8(AdxSjdHandle *arg0) {
     }
     obj8->interface->get_chunk(obj8, 1, 0x7FFFFFFF, &arg0->input_chunk);
     if (fn_8004559C(obj4) == 0 && arg0->input_chunk.len >= 2 &&
-        (u16)*(s16 *)arg0->input_chunk.data == 0x8001) {
+        (u16)ADX_BE16S_LOAD(arg0->input_chunk.data) == 0x8001) {
         arg0->status = 3;
         obj8->interface->unget_chunk(obj8, 1, &arg0->input_chunk);
         return;

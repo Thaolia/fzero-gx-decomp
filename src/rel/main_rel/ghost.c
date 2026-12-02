@@ -366,10 +366,10 @@ extern u8 lbl_1_bss_7C85C__fzgx_offset_72;
 #endif
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern f32 lbl_1_rodata_26F8[22];
-extern s32 fn_1_4E92C(s32 arg0, u32 arg1, s16 arg2, s16 arg3, u32 arg4);
+extern s32 fn_1_4E92C(const FontDrawPacket *arg0, u32 arg1, s16 arg2, s16 arg3, void *arg4);
 extern s16 fn_1_E573C(E573CObj *self);
 extern Camera *game_camera_get(void);
-extern u32 fn_1_E3C38(u32, u32);
+extern u32 fn_1_E3C38(void *, u32);
 extern s16 fn_1_E5430(s16 index);
 extern void * fn_1_E54A8(s16 type, s16 index);
 extern s16 fn_1_7B054(void);

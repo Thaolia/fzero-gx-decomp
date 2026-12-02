@@ -39,7 +39,7 @@ extern void fn_12_340D4(void *self, void *value);
 extern void fn_12_3A598(void *object, s32 value);
 extern s32 fn_12_39CF8(void *object, s32 mode);
 extern void fn_12_3A300(void *object, u32 value);
-extern void fn_12_3A460(void *object, const char *name);
+extern void fn_12_3A460(void *object, s32 video_id);
 extern void fn_12_34798(void *self, void *arg);
 extern void fn_12_346BC(uptr arg0);
 extern void fn_12_34390(struct MwsPlayer *module, s32 arg1, s32 arg2);

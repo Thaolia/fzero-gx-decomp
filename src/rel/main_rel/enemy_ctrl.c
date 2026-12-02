@@ -721,12 +721,6 @@ typedef struct {
 /* fn_1_C4ABC */
 #include "rel/main_rel/coli_course.h"
 
-/* fn_1_C4ABC */
-typedef struct {
-    u32 unk_0;
-    u8 unk_4;
-} GameState;
-
 /* fn_1_C6ED4 */
 typedef struct Fn1C6ED4Data {
     u32 flags;
@@ -963,138 +957,6 @@ struct fn_1_D07C4_lbl_1_bss_7ACA0 {
     struct fn_1_D07C4_lbl_1_bss_7ACA0_0_E12 unk_0[1];
 };
 
-/* fn_1_D07E0 */
-typedef struct {
-u32 unk_0;
-u8 unk_4;
-u8 unk_5;
-u8 unk_6;
-u8 unk_7;
-u8 unk_8;
-u8 unk_9;
-u8 pad_A[0x3];
-u8 unk_D;
-u8 unk_E;
-u8 unk_F;
-u8 pad_10[0x1C];
-u32 unk_2C;
-u8 pad_30[0x74];
-u16 unk_A4;
-u8 unk_A6;
-u8 unk_A7;
-u8 pad_A8[0x2C];
-u32 unk_D4;
-u16 unk_D8;
-u16 unk_DA;
-u8 unk_DC;
-u8 unk_DD;
-u8 unk_DE;
-u8 unk_DF;
-u8 unk_E0;
-u8 unk_E1;
-u8 unk_E2;
-u8 pad_E3[0x4];
-u8 unk_E7;
-u8 pad_E8[0x4];
-u16 unk_EC;
-u8 pad_EE[0xA];
-u32 unk_F8;
-u8 pad_FC[0x10];
-u32 unk_10C;
-u8 pad_110[0x10];
-u16 unk_120;
-u16 unk_122;
-u16 unk_124;
-u16 unk_126;
-u16 unk_128;
-u8 pad_12A[0x2];
-u32 unk_12C;
-u8 pad_130[0x1C];
-u32 unk_14C;
-u8 pad_150[0x4];
-u8 unk_154;
-u8 unk_155;
-u8 unk_156;
-u8 unk_157;
-u8 pad_158[0x1A];
-u16 unk_172;
-u8 pad_174[0x4];
-u16 unk_178;
-u8 pad_17A[0x1];
-u8 unk_17B;
-u8 unk_17C;
-u8 pad_17D[0x7A];
-u8 unk_1F7;
-u8 pad_1F8[0x20];
-u16 unk_218;
-u8 pad_21A[0x2];
-u8 unk_21C;
-u8 pad_21D[0x7A];
-u8 unk_297;
-u8 pad_298[0x20];
-u16 unk_2B8;
-u8 pad_2BA[0x2];
-u8 unk_2BC;
-u8 pad_2BD[0x7A];
-u8 unk_337;
-u8 pad_338[0x20];
-u16 unk_358;
-u8 pad_35A[0x2];
-u8 unk_35C;
-u8 pad_35D[0x7A];
-u8 unk_3D7;
-u8 pad_3D8[0x20];
-u16 unk_3F8;
-u8 pad_3FA[0x2];
-u8 unk_3FC;
-u8 pad_3FD[0x7A];
-u8 unk_477;
-u8 pad_478[0xF1C];
-u8 unk_1394;
-u8 pad_1395[0x1F];
-u32 unk_13B4;
-u8 pad_13B8[0x1C];
-u32 unk_13D4;
-u8 pad_13D8[0x1C];
-u8 unk_13F4;
-u8 unk_13F5;
-u8 unk_13F6;
-u8 pad_13F7[0x1];
-u16 unk_13F8;
-u16 unk_13FA;
-u16 unk_13FC;
-u16 unk_13FE;
-u16 unk_1400;
-u8 unk_1402;
-u8 pad_1403[0x2];
-u8 unk_1405;
-u8 pad_1406[0x5E];
-u32 unk_1464;
-u8 pad_1468[0x4];
-u8 unk_146C;
-u8 unk_146D;
-u16 unk_146E;
-u8 unk_1470;
-u8 pad_1471[0x3];
-u32 unk_1474;
-u16 unk_1478;
-u16 unk_147A;
-u16 unk_147C;
-u16 unk_147E;
-u32 unk_1480;
-u32 unk_1484;
-u32 unk_1488;
-u32 unk_148C;
-u32 unk_1490;
-u32 unk_1494;
-u32 unk_1498;
-u32 unk_149C;
-u32 unk_14A0;
-u32 unk_14A4;
-u32 unk_14A8;
-u8 pad_14AC[0x10];
-} fn_1_D07E0_Obj_1_bss_3C30;
-
 /* fn_1_D0E74 */
 struct fn_1_D0E74_lbl_1_data_3D648 {
     u8 pad_0[0x4];
@@ -1108,7 +970,7 @@ struct fn_1_D0E74_lbl_1_data_3D648 {
     u8 unk_23;
 };
 
-extern void DCInvalidateRange(void *, void *);
+extern void DCInvalidateRange(void *, u32);
 extern u32 GXPeekZ(u32, u32, struct Sig_GXPeekZ_GXPeekZ_Arg2 *);
 extern void GXPokeAlphaRead(u32 arg0);
 extern void OSReport(const char *msg, ...);
@@ -1146,7 +1008,7 @@ extern u32 fn_1_3F7D0(void);
 extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern s32 fn_1_465D0(s32 arg0, s32 arg1);
+extern s32 fn_1_465D0(char *arg0, s32 arg1);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_485A8(s32 index);
 extern u16 fn_1_48690(u32 unused);
@@ -1222,7 +1084,7 @@ extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void fn_8006E250(f32 *src, f32 *dst);
 extern void fn_8006E2B0(f32 *src, f32 *dst);
 extern void fn_8006F78C(Fn183D28Vec3 *, Sig_fn_8006F78C_Fn8006F78CData *, f32);
-extern u32 fn_80071100(u32 arg0, uptr arg1, u32 arg2);
+extern void *fn_80071100(void *arg0, uptr arg1, void *arg2);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
@@ -3338,7 +3200,7 @@ void fn_1_C4ABC(Machine *car) {
         }
         if (ai->start_delay != 0) {
             ai->throttle = 0.0f;
-            if ((*((GameState *)&lbl_1_bss_3C30)).unk_0 & 0x4000) {
+            if (lbl_1_bss_3C30.unk_0 & 0x4000) {
                 ai->start_delay--;
             }
         } else {
@@ -3884,7 +3746,7 @@ void fn_1_C4ABC(Machine *car) {
             }
         }
         if (none) {
-            if (prog->unk_118 == (*((GameState *)&lbl_1_bss_3C30)).unk_4 - 1 && cpu_level.unk_0 > 1 && cpu_level.unk_0 < 5) {
+            if (prog->unk_118 == lbl_1_bss_3C30.unk_4 - 1 && cpu_level.unk_0 > 1 && cpu_level.unk_0 < 5) {
                 tmp = *((ColiHeader *)lbl_1_bss_3BE0)->unk_90 - prog->unk_100;
             } else if (!first) {
                 tmp = *((ColiHeader *)lbl_1_bss_3BE0)->unk_90 + first_start - prog->unk_100;

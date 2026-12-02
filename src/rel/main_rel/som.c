@@ -184,7 +184,7 @@ extern void strcpy(Obj_1_bss_3B30 *, void *);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
 
-extern void fn_1_6DD0(void *);
+extern void fn_1_6DD0(u8);
 extern u32 *fn_1_1289C(u32 *);
 extern s32 fn_1_4C10(void);
 extern s32 fn_1_40BB4(void);

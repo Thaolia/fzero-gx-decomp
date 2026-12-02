@@ -2067,7 +2067,7 @@ def fsig(c, node=None, shown=""):
             "ptypes": [p.type.spelling for p in params],
             "reads": [(p.location.line, p.location.column) in read for p in params] if node is not None else None,
             "variadic": proto and canon(c.type).is_function_variadic(), "knr": knr,
-            "ret": pcls(rt), "rtype": rt.spelling, "static": c.storage_class == ci.StorageClass.STATIC}
+            "ret": pcls(rt), "rtype": c.result_type.spelling, "static": c.storage_class == ci.StorageClass.STATIC}
 
 
 def knr_definition(c):
@@ -2124,6 +2124,7 @@ def scan_P(fs, pairs, a64_tu, path):
             continue
         node = nodes.get((c.location.line, c.location.column, c.spelling))
         defs[c.spelling] = fsig(c, node, fs.report_as)
+    decls = scan_P_decl(fs, a64_tu, path)
     calls = []
     for fn, f in pairs:
         for x in walk(fn):
@@ -2169,7 +2170,95 @@ def scan_P(fs, pairs, a64_tu, path):
                           "dret": pcls(dt.get_result()), "drtype": dt.get_result().spelling,
                           "decl_at": f"{dshown}:{dl.line}" if dfn else "",
                           "used": value_used(x), "local_def": local})
-    return defs, calls
+    return defs, calls, decls
+
+
+def decl_cls(t, promote=False):
+    return pcls(t, promote)
+
+
+def pointerish(cls, tname):
+    return cls == "ptr" or any(re.search(rf"\b{n}\b", tname) for n in POINTERISH_TYPEDEFS)
+
+
+def decl_differs(a, ta, b, tb):
+    """Why declared class `a` (type spelling ta) disagrees with defined class `b` (tb), or ''.
+    32-bit against 64-bit integers only counts when an address travels (a size or a count is
+    zero-extended and fits)."""
+    if a == b:
+        return ""
+    wide = ("ptr", "i8")
+    if a in wide and b in wide:
+        return ""
+    if a.startswith(("rec", "hfa")) or b.startswith(("rec", "hfa")):
+        return "struct by value against another class" if p_record(a, b, False) else ""
+    if a.startswith("f") or b.startswith("f"):
+        return "floating class or width differs"
+    if {a in wide, b in wide} == {True, False}:
+        return "an address is carried in 32 bits" if pointerish(a, ta) or pointerish(b, tb) else ""
+    return ""
+
+
+def scan_P_decl(fs, a64_tu, path):
+    """P-decl material: every function declaration (extern / prototype, not a definition) written in
+    this repository, with the classes of its return and parameters. Compared in eval_P_decl with the
+    definition of the same name (M-078: `extern u32 f(u32)` kept while the definition became uptr)."""
+    out, seen = [], set()
+    root = str(_clang.ROOT)
+    for c in a64_tu.cursor.get_children():
+        if c.kind != K.FUNCTION_DECL or c.is_definition() or c.location.file is None:
+            continue
+        fname = c.location.file.name
+        if not fname.startswith(root) or c.spelling.startswith("__builtin"):
+            continue
+        key = (fname, c.location.line, c.spelling)
+        if key in seen:
+            continue
+        seen.add(key)
+        t = canon(c.type)
+        proto = t.kind == TK.FUNCTIONPROTO
+        params = list(c.get_arguments()) if proto else []
+        rt = t.get_result()
+        shown = fs.report_as if fname == path else (_clang.rel(fname) or fname)
+        out.append({"name": c.spelling, "file": shown, "line": c.location.line,
+                    "code": fs.text(fname, c.location.line), "proto": proto,
+                    "params": [decl_cls(p.type) for p in params], "ptypes": [p.type.spelling for p in params],
+                    "ret": decl_cls(rt), "rtype": c.result_type.spelling,
+                    "variadic": proto and t.is_function_variadic()})
+    return out
+
+
+def eval_P_decl(decls, pdefs, report_module):
+    out = []
+    for dc in decls:
+        cands = pdefs.get(dc["name"]) or []
+        if not cands:
+            continue
+        mod = report_module(dc["file"])
+        d = next((x for x in cands if report_module(x["file"]) == mod), None) or \
+            next((x for x in cands if report_module(x["file"]) == "main(dol)"), None) or \
+            (cands[0] if len(cands) == 1 else None)
+        if d is None or (d["file"], d["line"]) == (dc["file"], dc["line"]):
+            continue
+        why = []
+        if dc["ret"] != "void" and d["ret"] != "void":
+            r = decl_differs(dc["ret"], dc["rtype"], d["ret"], d["rtype"])
+            if r:
+                why.append(f"returns `{dc['rtype']}` ({dc['ret']}) here, `{d['rtype']}` ({d['ret']}) in the "
+                           f"definition: {r}")
+        if dc["proto"] and not d["knr"] and not dc["variadic"] and not d["variadic"]:
+            for i, (a, b) in enumerate(zip(dc["params"], d["params"])):
+                r = decl_differs(a, dc["ptypes"][i], b, d["ptypes"][i])
+                if r and not (d["reads"] is not None and not d["reads"][i]):
+                    why.append(f"parameter {i + 1} is `{dc['ptypes'][i]}` ({a}) here, `{d['ptypes'][i]}` ({b}) "
+                               f"in the definition: {r}")
+        if why:
+            out.append({"check": "P-decl", "file": dc["file"], "line": dc["line"], "function": dc["name"],
+                        "code": dc["code"], "mode": "decl", "callee": dc["name"],
+                        "definition": f"{d['file']}:{d['line']}",
+                        "why": f"declaration of `{dc['name']}` disagrees with its definition at "
+                               f"{d['file']}:{d['line']}: " + "; ".join(why)})
+    return out
 
 
 def p_arg(eff, d, ptr, dtype=""):
@@ -2511,12 +2600,12 @@ def per_file(job):
             types[f"{k}:{':'.join(key.split(':')[1:])}"] = {"name": lay.name(key), "ppc_size": ps,
                                                             "lp64_size": as_, "moved_fields": moved}
     xdefs, xcopies, xuses = scan_X(fs, pairs, a64_tu, ppc_tu, lay, path)
-    pdefs, pcalls = scan_P(fs, pairs, a64_tu, path)
+    pdefs, pcalls, pdecls = scan_P(fs, pairs, a64_tu, path)
     ires = scan_I(fs, pairs, a64_tu, lay)
     ires.update(scan_C_infer(fs, pairs, lay))
     return dict({"path": report_as, "errors": errors[:5], "findings": fs.findings, "types": types,
                  "globals": variant_globals, "xdefs": xdefs, "xcopies": xcopies, "xuses": xuses,
-                 "pdefs": pdefs, "pcalls": pcalls, "iacc": fs.iacc}, **ires)
+                 "pdefs": pdefs, "pcalls": pcalls, "pdecls": pdecls, "iacc": fs.iacc}, **ires)
 
 
 _worker = {}
@@ -2668,6 +2757,7 @@ def report(results):
     xp = eval_X([u for r in results for u in r.get("xuses") or []],
                 [c for r in results for c in r.get("xcopies") or []], xdefs, module_of)
     xp += eval_P([c for r in results for c in r.get("pcalls") or []], pdefs, module_of)
+    xp += eval_P_decl([d for r in results for d in r.get("pdecls") or []], pdefs, module_of)
     xp += eval_I(results + headers)
     xp += eval_C_infer(results)
     for row in xp:
@@ -2696,7 +2786,7 @@ def report(results):
     if opt("--json"):
         Path(opt("--json")).write_text(json.dumps(rep, indent=1) + "\n")
     xp_checks = ["X-retail", "X-def", "X-lp64", "X-copy", "P-trunc", "P-widen", "P-float", "P-struct", "P-count",
-                 "P-ret"]
+                 "P-ret", "P-decl"]
     order = ["A", "I", "C-infer", "A-view", "A-stride", "A-beyond", "I-beyond", "C", "B:pointer", "B-widen", "B:uptr", "D", "A-same", "A-untyped",
              "B:integer", "B:unresolved", "I-same", "I-ambiguous"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
                                                           "P-unread"]
@@ -2740,6 +2830,8 @@ def report(results):
                    "P-struct": "struct by value against pointer/scalar (or another struct size)",
                    "P-count": "fewer arguments than parameters, and the definition reads a missing one",
                    "P-ret": "result used with a class the definition does not return (void, int/pointer...)",
+                   "P-decl": "extern/prototype of a function disagreeing with its definition in return or "
+                             "parameter class/width (pointer vs 32-bit, float vs double, struct vs scalar: M-078)",
                    "P-count-info": "argument count differs, missing parameters unread or extras (JSON only)",
                    "P-int64": "32-bit integer into a 64-bit integer parameter (zero-extended: sizes; JSON only)",
                    "P-struct-reg": "struct of <= 8 bytes against an integer in the same register "

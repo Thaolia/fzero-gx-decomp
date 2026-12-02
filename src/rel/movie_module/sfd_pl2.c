@@ -49,12 +49,12 @@ extern void fn_12_2DFF0(Sig_fn_12_2DFF0_MovieModule *, s32);
 
 /* --- rel/movie_module/fn_12_2ACA8.c --- */
 
-int fn_12_2ACA8(MovieModule_u5 *module, const char *name) {
+int fn_12_2ACA8(MovieModule_u5 *module, s32 video_id) {
     if (fn_12_24990((uptr)module)) {
         return ((int)fn_12_24A88(0, 0xff000146));
     }
 
-    fn_12_2D7DC( (u8 *)(MovieModule_u5 *)(module), 0x1d, (sptr)(name));
+    fn_12_2D7DC( (u8 *)(MovieModule_u5 *)(module), 0x1d, video_id);
     return 0;
 }
 /* fzgx:end fn_12_2ACA8 */

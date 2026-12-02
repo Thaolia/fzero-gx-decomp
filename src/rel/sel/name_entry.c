@@ -73,7 +73,7 @@ extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_435C(uptr);
 extern void fn_1_A2D84(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern u32 fn_1_4060(void);
+extern uptr fn_1_4060(void);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 extern void fn_1_495C8(u8);

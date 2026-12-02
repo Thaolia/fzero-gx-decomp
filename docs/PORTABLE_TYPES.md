@@ -163,6 +163,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `PENDING` | M-079 and the pending R2 items, six `port-fixer` lots. M-079: background.c `fn_1_9D420` read its motion names from the per-function copy `fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C`, defined outside MWCC as its own storage `{{NULL, 1}}` (every name NULL): outside MWCC it is now a view of `lbl_1_data_2C824` (+0xC, the owner already holds `u8 *` members; size checked), and the other read copies of the TU (`..._2A884`, `..._2C900`, `..._2C910`) are views of their owners; `fn_1_9D77C`'s two `TblEntry` tables are real `{s32, const char *}` tables with the retail addresses. New `tools/portable/scaffold_audit.py` (`X-scaffold`): per-function scaffolding copies defined as storage outside MWCC and read by game code, classified bad / const-shared / header-only / private / no-owner (finds M-079 at `a259a58`); fixed with it: customize `_prolog.c`'s three archive-name copies of `lbl_3_data_1134` (were `{1}`), phys.c's `lbl_1_bss_7AE88` clusters of `fn_1_E7764`/`fn_1_E828C` (setter and getters used separate copies). `lp64_audit.py` gains `P-decl`: every function declaration compared with its definition (return and parameter class on LP64; finds M-078 at `6b66f65~1`); 150 declarations in 41 files now follow their definitions. ADX: the decoder reads the big-endian stream through `FZGX_BE16_LOAD`/`FZGX_BE32_LOAD` and the new `include/adx/adx_be.h` `ADX_BE16S_LOAD` (header magic and copyright offset, AINF, loop info, delays, highpass, end code, and each frame's 16-bit scale in adx_dcd5.c's three decoders). sfd_pl2.c `fn_12_2ACA8`/`fn_12_3A460` take the video stream id as `s32` (it was declared `const char *` and stored truncated in the 32-bit slot table, where readers use it as an integer). `lbl_1_bss_3C30`'s scaffolded views in accessory*.c, enemy_ctrl.c and sel_static_disp*.c read `Obj3C30`/`GamePlayer` members. Devices 810 (unchanged). Audit 1,672 -> 1,659 (A-view 23 -> 7, A 42 -> 38; new P-decl 13 left). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01 |
 | `6b66f65` | M-078 (a regression of `8e58e3a`, which made `fn_800702E4` return `uptr`): avdisp_tail.c still declared `extern u32 fn_800702E4(u32)` and kept the result in a `u32` local before storing it in `lbl_801A6DB0` (the locked-cache clear buffer `fn_800793D4` writes): the declaration is `uptr` and the local `uptr`. game_main.c declares `fn_80070158` as defined (`void`, `s32`). MWCC unchanged, no device |
 | `28aea28` | M-077: background.c `fn_1_9D420` allocated the motion tables `lbl_1_bss_6EA78` (.mta) and `lbl_1_bss_6EA7C` (.skl) as 0x14 bytes and indexed them as `void *[5]`: they are `5 * sizeof(void *)` (same constant under MWCC); the same function read the `.skl` bone count natively, now `FZGX_BE16_LOAD`. MWCC unchanged, no device |
 | `8e58e3a` | M-076 and the last R2 item, five `port-fixer` lots. M-076: screen_effect_b.c `fn_1_7ACDC` formats the course map name with the pool copy `..._str_7E8`, measured up to the next copy (8 bytes, `"%sst%02d"`, no NUL); retail's string (`lbl_1_data_1E4B8 + 0x20`) is `"%sst%02d.gma.lz"`: outside MWCC the copy is the whole string (device: MWCC keeps the 8-byte scaffold). A scan of `src/` finds no other unterminated `char` pool copy. The port confirmed the race set-up hang was the `fn_1_3EF14` copy fixed in `a602694`. `lbl_1_bss_3C30` is declared `struct Obj3C30` everywhere (typedefs.json; the PowerPC-layout `Obj_1_bss_3C30` view is gone), readers in enemy_ctrl_b.c/bg_win.c/sel_static_disp_*.c use members (`unk_1408[5]` named in game_task.h). Audit triage of B/A/I rows in 30 files: real defects fixed — option/name_entry.c `fn_4_B528` passed a truncated object pointer to `sprintf("%s")`; avdisp_mat.c's material-hook record held the material and argument pointers in `u32` (car.c/bg_aur.c read them as pointers); avsystem.c `fn_80070158` truncated an LC/arena address and the block allocator `fn_800702E4` returned a pointer in `s32`; archive.c's 41-entry allocation is `41 * sizeof(fn_1_12C5E4_FnData)`; `SfdRingChunks.len0/len1` are 4-byte `int`; sound.c command words `u32`; several mixed pointer/int scratch locals split (sfd_lib.c, sfd_set.c, sfd_mps.c, sfd_adxt.c); `fn_12_21DD4` takes `uptr`. The rest are listed false positives (counters, ids, ARAM/console addresses, pointer differences, files the port replaces). Devices 809 -> 810. Audit 1,672 -> 1,672 (B 408 -> 379; A/A-view rise from the now-visible `Obj3C30` member reads in scaffolded views). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01 |
@@ -268,15 +269,20 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- sfd_pl2.c:57 stores a name pointer `(sptr)name` into `SfdMovie`'s 32-bit slot table at
-  `entry + 0x9a0` (read by sfd_set.c `fn_12_2D7DC`): the slot table needs a host-side pointer slot.
-- The ADX decoder (adx_dcd.c `fn_80046804`, `fn_8004683C`'s `AdxHeader`, adx_tlk.c) reads the
-  big-endian ADX header natively (magic 0x8001/0x8000, copyright offset, rates, sample counts);
-  the port links this decoder, so its header and frame reads need `FZGX_BE*_LOAD`.
-- sfx_cnv.c `v1` (one pointer store among integer uses; splitting it renumbers `@N`), mpv_lib.c
-  `lbl_12_bss_528C[]` (pointers and integers in one `uptr` table), accessory.c `fn_1_1091D4`.
-- Scaffolded views of `lbl_1_bss_3C30` in accessory*.c, sel_static_disp_*.c, enemy_ctrl.c,
-  bg_common.c still use PowerPC offsets (the declaration is now `Obj3C30`).
+- screen_effect_b.c's fade channels (`fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_0/60/C0/120`,
+  `..._6D758__fzgx_offset_0`) are own storage outside MWCC while car_test_b.c, accessory_b.c, car.c
+  and rob.c read `lbl_1_bss_6D620`/`6D758`; `ScreenFadeChannel` holds a pointer (24 bytes PowerPC,
+  32 LP64), so the owner `Obj_1_bss_6D620` (car_test.h, data unit) needs a host layout first.
+- P-decl, 13 rows: struct-by-value definitions called through pointer declarations
+  (`fn_80007AB4(GXColor)`, `fn_800725DC`/`fn_80072614(AvDispCacheColor)`, `fn_80072014`,
+  `fn_3_1B130(EmbColor)`): AArch64 passes the 4-byte struct in a register; fix on the
+  definition side (render_clear.c, avdisp_state.c, avdisp_head.c, toolkit.c).
+- `SfdMovie` slot table indices 0x24/0x25 are read as callbacks by sfd_ply.c; no writer found.
+- Non-ADX audio formats read natively: adx_bwav.c (WAV swaps assume a big-endian host),
+  adx_baif.c/adx_bau.c/adx_bsps.c (big-endian PCM).
+- scaffold_audit.py: 47 const-shared copies not byte-compared, 108 header-only and 266 private
+  not triaged row by row.
+- sfx_cnv.c, mpv_lib.c, accessory.c `fn_1_1091D4`: cleared as false positives or MWCC-bound.
 - K&R kept for MWCC: profile.c `fn_16_6834`, sel_b.c `fn_10_1D314`.
 
 ## Platform hooks the port implements

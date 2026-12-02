@@ -442,7 +442,7 @@ u8 fn_1_5348(void) {
 /* fzgx:begin fn_1_5370 */
 extern void fn_1_426C(s16);
 extern uptr fn_1_435C(uptr);
-extern u32 fn_1_434C(void);
+extern uptr fn_1_434C(void);
 extern u8 fn_1_86624(void);
 extern void fn_1_8298(s8);
 extern void fn_1_847C(s8);

@@ -80,7 +80,7 @@ extern char lbl_12_rodata_2B80[48];
 extern int fn_12_2D664(u8 *base, u8 *out);
 extern char lbl_12_rodata_2BB0[45];
 extern char lbl_12_rodata_2BE0[41];
-extern int fn_12_2ACA8(void *module, const char *name);
+extern int fn_12_2ACA8(void *module, s32 video_id);
 extern char lbl_12_rodata_2C0C[48];
 extern char lbl_12_rodata_2C3C[45];
 extern int fn_12_2AD10(void *module, int argument);
@@ -543,7 +543,7 @@ s32 fn_12_3A400(MwsPlayer *object) {
 /* --- rel/movie_module/fn_12_3A460.c --- */
 
 
-void fn_12_3A460(MwsPlayer *object, const char *name) {
+void fn_12_3A460(MwsPlayer *object, s32 video_id) {
     s32 value;
 
     if (object == 0) {
@@ -554,7 +554,7 @@ void fn_12_3A460(MwsPlayer *object, const char *name) {
 
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2BB0);
-    } else if (fn_12_2ACA8(object->sfd, name) != 0) {
+    } else if (fn_12_2ACA8(object->sfd, video_id) != 0) {
         MWSFSVM_Error(lbl_12_rodata_2BE0);
     }
 }

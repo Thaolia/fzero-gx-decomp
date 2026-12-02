@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "fzgx_interior.h"
 #include "sofdec/sj.h"
 
@@ -267,7 +268,7 @@ s32 ADXT_IsEndcode(uptr arg0, u32 arg1, u32 *arg2) {
         v0 = 0;
         return v0;
     }
-    if (*(u16 *)(v0) != 32769) {
+    if (FZGX_BE16_LOAD((void *)v0) != 32769) {
         v0 = 0;
         return v0;
     }
@@ -289,7 +290,7 @@ s32 ADXT_IsHeader(uptr arg0, s32 arg1, s32 *arg2) {
     if (arg1 < 2) {
         return 0;
     }
-    if (*(u16 *)arg0 != 32768) {
+    if (FZGX_BE16_LOAD((void *)arg0) != 32768) {
         return 0;
     }
     if (fn_80046C28((void *)arg0, arg1, &local_14, &local_13, &local_12, &local_11, &local_10, &local_20, &local_1c, &local_18) < 0) {

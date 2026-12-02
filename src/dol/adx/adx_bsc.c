@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #pragma use_lmw_stmw on
 
 typedef void (*AdxGetWriteInfo)(void *, s32 *, s32 *, s32 *);
@@ -596,7 +597,7 @@ void fn_800455AC(AdxBasicDecoder *arg0, AdxGetWriteInfo arg1, void *arg2) {
 }
 
 s32 fn_800455B8(AdxBasicDecoderExt *arg0, u16 *arg1, sptr arg2) {
-    if (*arg1 == 0x8000) {
+    if (FZGX_BE16_LOAD(arg1) == 0x8000) {
         return fn_800456A0(arg0, (s8 *)arg1, arg2);
     }
     if (ADXB_CheckSpsd(arg1)) {

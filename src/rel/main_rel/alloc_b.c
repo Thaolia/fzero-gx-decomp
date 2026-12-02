@@ -10,7 +10,7 @@
 
 extern char lbl_1_data_2C9C[20];
 extern void OSPanic(const char *message, int line, const char *file, ...);
-extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
+extern void fn_80009AA8(u32 value, void *count, const char *file, int line);
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_426C(s16 value);
 extern u32 lbl_1_bss_F5C;
@@ -399,7 +399,7 @@ void fn_1_5948(u32 arg0) {
 /* fzgx:begin fn_1_627C */
 extern char lbl_1_data_2C9C[20];
 extern void OSPanic(const char *message, int line, const char *file, ...);
-extern void fn_80009AA8(u32 value, u32 count, const char *file, int line);
+extern void fn_80009AA8(u32 value, void *count, const char *file, int line);
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_426C(s16 value);
 extern u32 lbl_1_bss_F5C;
