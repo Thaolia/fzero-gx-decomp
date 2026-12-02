@@ -4375,8 +4375,8 @@ extern void fn_8005795C(uptr, u32, void *);
 extern void fn_800579F0(void *, s32, s32, void *);
 extern s32 fn_80057AD8(void *, s32);
 extern void fn_80057B34(void *);
-extern void fn_80057B48(void *, u32, u32);
-extern u32 fn_80057B54(void *);
+extern void fn_80057B48(void *, void *, void *);
+extern const void *fn_80057B54(void *);
 extern void fn_80057B5C(uptr);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_801322D0 lbl_801322D0 __attribute__((aligned(8))) = {
@@ -4402,8 +4402,8 @@ extern void fn_80058070(void *, int, void *);
 extern void fn_800581CC(void *, s32, s32, void *);
 extern int fn_80058380(void *, int);
 extern void fn_800583DC(uptr);
-extern void fn_80058434(void *, u32, u32);
-extern u32 fn_80058440(void *);
+extern void fn_80058434(void *, void *, void *);
+extern const void *fn_80058440(void *);
 extern void fn_80058448(uptr, u32, u32);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_80132300 lbl_80132300 __attribute__((aligned(8))) = {
