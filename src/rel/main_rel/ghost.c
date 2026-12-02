@@ -3720,10 +3720,10 @@ void fn_1_EB8F4(void)
                     if ((s32)lbl_801A66B4 != 5) fn_1_4966C(lbl_1_rodata_6B60, lbl_1_rodata_6B60);
                     if ((s32)ghost_test_flag(0) != 0) {
                         staffOnColor = lbl_1_rodata_6B80;
-                        fn_1_49514(FONT_COLOR_WORD_AT(&staffOnColor));
+                        fn_1_49514(FONT_COLOR_BYTES_AT(&staffOnColor));
                     } else {
                         staffOffColor = lbl_1_rodata_6B84;
-                        fn_1_49514(FONT_COLOR_WORD_AT(&staffOffColor));
+                        fn_1_49514(FONT_COLOR_BYTES_AT(&staffOffColor));
                     }
                     fn_1_496FC(lbl_1_rodata_6C40, (row + 92));
                     fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E4DC.v[lbl_801A66B4]);
@@ -3774,10 +3774,10 @@ void fn_1_EB8F4(void)
                     if (index < 127) {
                         if ((s32)ghost_test_flag(index) != 0) {
                             ghostOnColor = lbl_1_rodata_6B8C;
-                            fn_1_49514(FONT_COLOR_WORD_AT(&ghostOnColor));
+                            fn_1_49514(FONT_COLOR_BYTES_AT(&ghostOnColor));
                         } else {
                             ghostOffColor = lbl_1_rodata_6B90;
-                            fn_1_49514(FONT_COLOR_WORD_AT(&ghostOffColor));
+                            fn_1_49514(FONT_COLOR_BYTES_AT(&ghostOffColor));
                         }
                         entry = (u8 *)&((GhostRow *)(&fn_1_EB8F4__fzgx_obj_lbl_1_bss_7B1AC))[index];
                         if (entry[-0x25]) {

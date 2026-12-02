@@ -2724,7 +2724,7 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_91F0 __attribute__((aligned
 
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const u32 lbl_1_rodata_91F4[5] __attribute__((aligned(4))) = {
-    0xFF83F200U, 0x00CAFF00U, 0x00F0AE00U, 0xF0ECAA00U, 0xD4189300U
+    FZGX_BE32_WORD(0xFF83F200U), FZGX_BE32_WORD(0x00CAFF00U), FZGX_BE32_WORD(0x00F0AE00U), FZGX_BE32_WORD(0xF0ECAA00U), FZGX_BE32_WORD(0xD4189300U)
 };
 #pragma explicit_zero_data reset
 

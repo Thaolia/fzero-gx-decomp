@@ -907,6 +907,7 @@ extern void fn_1_229EC(MachineParameterRecord *, f32 *, f32 *);
 /* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_539CC(void *, void *, f32);
 #define FN_1_539CC_WORD(a, b, t) fn_1_539CC((a), (b), (t))
+#define FN_1_539CC_NUMERIC(a, b, t) FN_1_539CC_WORD(a, b, t)
 #else
 /* sprite.c returns the colour as a four-byte structure; AAPCS64 passes it in a register as the
    byte image the callers store */
@@ -918,6 +919,15 @@ static inline u32 fn_1_539CC_word(void *a, void *b, f32 t) {
     return w.word;
 }
 #define FN_1_539CC_WORD(a, b, t) fn_1_539CC_word((a), (b), (t))
+/* fn_1_13D02C keeps its colours as the numbers 0xRRGGBBAA (font_color_word) and blends them with the byte
+   routine: the numbers go in as bytes and the result comes back as a number. */
+static inline u32 fn_1_539CC_numeric(const u32 *a, const u32 *b, f32 t) {
+    FontColorRGBA ca = font_color_word(*a);
+    FontColorRGBA cb = font_color_word(*b);
+    FontColorRGBA c = fn_1_539CC(&ca, &cb, t);
+    return ((u32)c.r << 24) | ((u32)c.g << 16) | ((u32)c.b << 8) | c.a;
+}
+#define FN_1_539CC_NUMERIC(a, b, t) fn_1_539CC_numeric((a), (b), (t))
 #endif
 extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_1_A9868(void);
@@ -5147,13 +5157,13 @@ void fn_1_13D02C(void) {
             v12 = (lbl_1_rodata_863C - t3);
             loc_20 = loc_24.a[2];
             loc_24.a[0] = loc_24.a[1];
-            t4 = FN_1_539CC_WORD(&loc_24, &loc_20, v12);
+            t4 = FN_1_539CC_NUMERIC((u32 *)&loc_24, &loc_20, v12);
             loc_24.a[4] = t4;
         } else {
             v12 = (lbl_1_rodata_863C - t3);
             loc_18 = loc_24.a[2];
             loc_1C = loc_24.a[3];
-            t5 = FN_1_539CC_WORD(&loc_1C, &loc_18, v12);
+            t5 = FN_1_539CC_NUMERIC(&loc_1C, &loc_18, v12);
             loc_24.a[4] = t5;
         }
         loc_38 = *(FontDrawPacket *)&lbl_1_rodata_26F8;

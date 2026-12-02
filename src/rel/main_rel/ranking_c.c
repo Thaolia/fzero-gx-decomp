@@ -1,3 +1,4 @@
+#include "fzgx_endian.h"
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
@@ -166,7 +167,7 @@ void fzgx_pool_primer_head(f32 *f, f64 *d) {
 }
 #pragma section code_type ".text"
 const u32 fn_1_1586A8__fzgx_pool_table_20[6] = { 0, 0, 0, 0, 0, 0 };
-const u32 fn_1_1586A8__fzgx_pool_table_38[1] = { 0x64646400 };
+const u32 fn_1_1586A8__fzgx_pool_table_38[1] = { FZGX_BE32_WORD(0x64646400) };
 #pragma section code_type ".fzgxpool"
 void fzgx_pool_primer_tail(f32 *f, f64 *d) {
     f[0] = 65536.0f;

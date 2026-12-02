@@ -3,6 +3,7 @@
  * fn_1_4C16C fuse multiply-adds that retail does not have (57, 646, 36, 36 and 709 words off), and no
  * function of the TU needs it on. sprite.c shows the same (fn_1_530C8, fn_1_539CC). */
 #include "types.h"
+#include "fzgx_endian.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/os/OSArena.h"
 #include "dolphin/types.h"
@@ -22,6 +23,14 @@
 typedef struct FontColor {
     u8 r, g, b, a;
 } FontColor;
+
+/* flags holds the colour as the number 0xRRGGBBAA, which retail stores as its four bytes in that order. */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: a word store instead of this copy moves the frame and the register order of fn_1_49B70 */
+#define FONT_ESCAPE_COLOR(dst) ((dst) = *(FontColor *)&flags)
+#else
+#define FONT_ESCAPE_COLOR(dst) FZGX_BE32_STORE(&(dst), flags)
+#endif
 
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: fn_1_49514/fn_1_49528/fn_1_4D274/fn_1_4D4C8 take
@@ -1531,12 +1540,12 @@ s32 fn_1_49B70(u8 *arg0, FontState *arg1) {
     switch (mode) {
     case 0:
         if (arg1 != NULL) {
-            arg1->color = *(FontColor *)&flags;
+            FONT_ESCAPE_COLOR(arg1->color);
         }
         break;
     case 1:
         if (arg1 != NULL) {
-            arg1->color_add = *(FontColor *)&flags;
+            FONT_ESCAPE_COLOR(arg1->color_add);
         }
         break;
     case 2:
