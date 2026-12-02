@@ -474,11 +474,11 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[0x8];
-    fn_3_2C290_Model **model;
+    u32 *model;
 } fn_3_2C290_Holder;
 
 typedef struct {
-    u8 pad_0[0xC];
+    uptr pad_0[3];
     fn_3_2C290_Holder *holder;
 } fn_3_2C290_Bss38460;
 
@@ -3392,7 +3392,7 @@ s32 fn_3_20B3C(s16 *arg0) {
             lbl_8006E14C(0.5f);
             lbl_8006E0B4(0.0f, 0.2f * lbl_8006D188(182.04444885253906f * ((lbl_801A66A0 * 4) % 360)), 0.0f);
             fn_80072558();
-            fn_1_55210(*(fn_3_20B3C_Model **)(*(u8 **)((*(struct fn_3_20B3C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8) + 8));
+            fn_1_55210((fn_3_20B3C_Model *)FZGX_MMU_ADDR(*(u32 *)(*(u8 **)((*(struct fn_3_20B3C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8) + 8)));
         } else if (entry->unk_0 & 0x40000000) {
             fn_1_151BDC(entry);
             mathutil_mtxA_rotate_y(182.04444885253906f * (lbl_801A66A0 % 360));
@@ -9812,7 +9812,7 @@ void fn_3_2C290(fn_3_2C290_Arg *arg0) {
     fn_80077B04(1.0f - fade / 15.0f);
 
     if (fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_8 >= -1) {
-        model = *(*(fn_3_2C290_Bss38460 *)&lbl_1_bss_38460).holder->model;
+        model = (fn_3_2C290_Model *)FZGX_MMU_ADDR(*(*(fn_3_2C290_Bss38460 *)&lbl_1_bss_38460).holder->model);
         entry = model->entries;
         for (i = 0; i < model->count; i++, entry++) {
             if (entry->flags & 0x20000) {

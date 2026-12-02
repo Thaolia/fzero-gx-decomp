@@ -5028,11 +5028,11 @@ void fn_1_7EB8C(Car *arg0) {
     }
 
     if (arg0->unk_390 & 0x04000000) {
-        value = ((CarModelInfo *)table[index].f_0)->entries[0].unk_0;
+        value = FZGX_MMU_ADDR(((CarModelInfo *)table[index].f_0)->entries[0].unk_0);
     } else if (arg0->kind == 4) {
-        value = ((CarModelInfo *)table[index].f_0)->entries[1].unk_0;
+        value = FZGX_MMU_ADDR(((CarModelInfo *)table[index].f_0)->entries[1].unk_0);
     } else {
-        value = ((CarModelInfo *)table[index].f_0)->entries[0].unk_0;
+        value = FZGX_MMU_ADDR(((CarModelInfo *)table[index].f_0)->entries[0].unk_0);
     }
 
 
@@ -5118,7 +5118,7 @@ void fn_1_7ECB8(Car *car, u32 part, u32 flags, f32 arg3) {
         fn_1_7ECB8_light(fn_1_7ECB8_fade(HW_F32(0x2C), 0.15000000074505807, 0.05000000074505806f));
         fn_80072558();
         fn_80072558();
-        fn_1_556B8((void *)models[(s16)part][car->lod].set->entries[0].unk_0);
+        fn_1_556B8((void *)FZGX_MMU_ADDR(models[(s16)part][car->lod].set->entries[0].unk_0));
     } else if (car->kind == 4) {
         if (flags & 0x80000000) {
             Vec3 pos;
@@ -5139,7 +5139,7 @@ void fn_1_7ECB8(Car *car, u32 part, u32 flags, f32 arg3) {
         fn_1_7ECB8_light(fn_1_7ECB8_fade(HW_F32(0x2C), 0.15000000074505807, 0.05000000074505806f));
         fn_80072558();
         fn_80072558();
-        fn_1_556B8((void *)models[0][car->lod].set->entries[0].unk_0);
+        fn_1_556B8((void *)FZGX_MMU_ADDR(models[0][car->lod].set->entries[0].unk_0));
     } else if (car->kind == 40) {
         if (flags & 0xC0000000) {  /* fzgx-allow: A1 flag bits, not an address */
             Vec3 pos;
@@ -5166,11 +5166,11 @@ void fn_1_7ECB8(Car *car, u32 part, u32 flags, f32 arg3) {
         }
         if (car->lod == 0) {
             z = HW_F32(0x2C);
-            model = (void *)models[0][car->lod].set->entries[(s16)part].unk_0;
+            model = (void *)FZGX_MMU_ADDR(models[0][car->lod].set->entries[(s16)part].unk_0);
             fn_1_7ECB8_light(fn_1_7ECB8_fade(z, 0.12999999932944775, 0.029999999329447746f));
             fn_80072558();
         } else {
-            model = (void *)car->lods[car->lod].info->entries[(s16)part].unk_0;
+            model = (void *)FZGX_MMU_ADDR(car->lods[car->lod].info->entries[(s16)part].unk_0);
         }
         fn_80072558();
         fn_1_556B8(model);
@@ -5902,7 +5902,7 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
     void *texture;
     s32 common;
     CarModelInfo *model;
-    u32 *list;
+    CarModel **list;
     s8 count;
     s8 m;
 
@@ -5999,14 +5999,14 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
         car->unk_3B0 = fn_80077BD4((void *)model);
         car->unk_3B4 = fn_1_80294_share(&car->unk_3B0);
         count = model->count;
-        list = fn_1_45D0(lbl_801A6410, count * 4, (void *)lbl_1_data_1FFF0, 0x49B);
+        list = fn_1_45D0(lbl_801A6410, count * sizeof(CarModel *), (void *)lbl_1_data_1FFF0, 0x49B);
         for (m = 0; m < count; m++) {
-            list[m] = model->entries[m].unk_0;
+            list[m] = (CarModel *)FZGX_MMU_ADDR(model->entries[m].unk_0);
         }
         fn_1_80294_table(model);
         car->kind = id;
         car->lods[i].info = model;
-        car->lods[i].models = (CarModel **)list;
+        car->lods[i].models = list;
     }
     if (!(car->unk_390 & 0x400000)) {
         fn_1_80294_name(fmi, id, common);
@@ -8039,7 +8039,7 @@ void fn_1_84860(Car *car) {
             }
             if (car->unk_390 & 0x200000) {
                 fn_80072558();
-                fn_1_55210((void *)((CarModelInfo *)lbl_1_bss_6D85C.unk_0)->entries[fn_1_847A8(car->kind, ((CarModelInfo *)lbl_1_bss_6D85C.unk_0)->count)].unk_0);
+                fn_1_55210((void *)FZGX_MMU_ADDR(((CarModelInfo *)lbl_1_bss_6D85C.unk_0)->entries[fn_1_847A8(car->kind, ((CarModelInfo *)lbl_1_bss_6D85C.unk_0)->count)].unk_0));
             } else {
                 if (fn_1_A728C(body->index)) {
                     idx = burner_pick_slot(car);
@@ -9210,7 +9210,7 @@ void fn_1_87448(Car *self, Fn1_87448_Arg1 *arg1, s8 arg2, int flag, f32 f) {
         if (n > lim - 1) {
             break;
         }
-        if (((u8 *)strstr((void *)((*((k) + tab->entries)).name), (void *)((u8 *)"pos_"))) != (u8 *)tab->entries[k].name) {
+        if (((u8 *)strstr((void *)FZGX_MMU_ADDR((*((k) + tab->entries)).name), (void *)((u8 *)"pos_"))) != (u8 *)FZGX_MMU_ADDR(tab->entries[k].name)) {
             row = self->lods[arg2].models;
             p = row[k];
             if (p == 0) {
@@ -13074,7 +13074,7 @@ void fn_1_8E244(void *arg0) {
                     mathutil_mtxA_rotate_y((182.04444885253906f * (*q % 360)));
                 }
                 fn_80072558();
-                fn_1_55210((void *)lbl_1_bss_6E958.list->entries[i].unk_0);
+                fn_1_55210((void *)FZGX_MMU_ADDR(lbl_1_bss_6E958.list->entries[i].unk_0));
             }
         }
         lbl_8006DC20();

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/cloth.h"
@@ -3200,8 +3201,8 @@ typedef struct HairVtxCount {
 
 /* fn_1_1177C4 */
 typedef struct ModelEntry {
-    void *model;
-    char *name;
+    u32 model;
+    u32 name;
 } ModelEntry;
 
 /* fn_1_1177C4 */
@@ -3925,9 +3926,9 @@ struct Pool_12907C {
 /* fn_1_12907C */
 struct fn_1_129D9C_chain {
     u8 pad_0[0x38];
-    uptr unk_38;
+    u32 unk_38;
     u8 pad_3C[0xC];
-    uptr unk_48;
+    u32 unk_48;
 };
 
 /* fn_1_12907C */
@@ -4683,13 +4684,13 @@ void fn_1_12999C(void) {
  continue;
  }
  }
- fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)(*(void **)(lbl_1_bss_38458->unk_8+t2C[idx]*8)),0,self,0,val);
+ fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8+t2C[idx]*8)),0,self,0,val);
  continue;
  }
  if(mode!=0) {
  u8 lvl=sub[0x115];
  if(lvl<3) {
- fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)(*(void **)(lbl_1_bss_38458->unk_8+t3C[lvl]*8)),0,self,0,val);
+ fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8+t3C[lvl]*8)),0,self,0,val);
  continue;
  }
  }
@@ -4777,14 +4778,14 @@ void fn_1_129D9C(void *arg0, struct Vec3 *arg1, u8 *arg2, void *arg4,
     }
     lbl_8006E0B4(0.0f, 1.0f, 0.0f);
     fn_80072558();
-    fn_1_55210((void *)((struct fn_1_129D9C_chain *)lbl_1_bss_38458->unk_8)->unk_38);
+    fn_1_55210((void *)FZGX_MMU_ADDR(((struct fn_1_129D9C_chain *)lbl_1_bss_38458->unk_8)->unk_38));
     if (arg6) {
         lbl_8006E0B4(0.0f, 1.0f, 0.0f);
         lbl_8006D7B0();
         lbl_8006E14C(v1);
         lbl_8006E14C(v2);
         fn_80072558();
-        fn_1_55210((void *)((struct fn_1_129D9C_chain *)lbl_1_bss_38458->unk_8)->unk_48);
+        fn_1_55210((void *)FZGX_MMU_ADDR(((struct fn_1_129D9C_chain *)lbl_1_bss_38458->unk_8)->unk_48));
         lbl_8006E0B4(0.0f, 0.4f, 0.0f);
         if (arg4 == 0) {
             return;

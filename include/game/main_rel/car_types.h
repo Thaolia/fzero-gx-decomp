@@ -27,14 +27,15 @@ typedef struct CarModel {
     CarModelItem items[1];
 } CarModel;
 
+/* Words relocated in place by fn_80078DA8: 32-bit handles read through FZGX_MMU_ADDR. */
 typedef struct CarModelEntry {
-    uptr unk_0;
-    char *name;
+    u32 unk_0;
+    u32 name;
 } CarModelEntry;
 
 typedef struct CarModelInfo {
     s32 count;
-    CarModel *model;
+    u32 model;
     CarModelEntry *entries;
 } CarModelInfo;
 

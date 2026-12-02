@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "psvec.h"
 #include "dolphin/hw_regs.h"
@@ -953,7 +954,7 @@ typedef struct {
     u8 pad_0[0x8];
     fn_1_98F28_Vec pos;
     u8 pad_14[0x10];
-    void *tex;
+    u32 tex;
 } fn_1_98F28_Emitter;
 
 typedef struct {
@@ -1112,7 +1113,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
         }
     }
 
-    emit = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0x88);
+    emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x88));
     if (b->speed > 1.0f) {
         lbl_8006DCA4();
         lbl_8006DFC4(b->mtx);
@@ -1124,7 +1125,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
         if (fn_1_54E34(&emit->pos, sz)) {
             fn_1_98F28_Sprite p;
             fn_1_98F28_Vec c;
-            fn_80073778(emit->tex, 0);
+            fn_80073778((void *)FZGX_MMU_ADDR(emit->tex), 0);
             p.flags = 0;
             p.pos = emit->pos;
             p.size = 0.70710677f * sz;
@@ -1143,7 +1144,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
     }
 
     if ((1.0f + fwd.z) * b->speed > 0.0f) {
-        emit = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0x70);
+        emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x70));
         lbl_8006D9D8(&b->pos);
         lbl_8006D7B0();
         sz = (1.7f * fade) * size;
@@ -1156,7 +1157,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             z = LC_MTX[11];
             psvec_set(&pos, z, LC_MTX[7], LC_MTX[3]);
             fn_1_98F28_near_clip(z, 1.7f);
-            fn_80073778(emit->tex, 0);
+            fn_80073778((void *)FZGX_MMU_ADDR(emit->tex), 0);
             p.flags = 0;
             p.pos = emit->pos;
             p.size = 0.70710677f * sz;
@@ -1179,7 +1180,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
         speed = b->speed;
         if (speed > 1.2f) {
             f32 ex = speed - 1.2f;
-            emit = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0xb8);
+            emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0xb8));
             lbl_8006D9D8(&b->pos);
             lbl_8006D7B0();
             sz = 0.24f + (f32)(0.64f * fwd.z);
@@ -1191,7 +1192,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                     fn_1_98F28_Vec c;
                     z = pos.z;
                     fn_1_98F28_near_clip(z, 2.0f);
-                    fn_80073778(emit->tex, 0);
+                    fn_80073778((void *)FZGX_MMU_ADDR(emit->tex), 0);
                     p.flags = 0;
                     p.pos = emit->pos;
                     p.size = 0.70710677f * sz;
@@ -1250,7 +1251,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             cz = color.z;
             sz = 0.11313709f * (1.0f + (f32)(0.9f * rem));
             sz *= size;
-            em = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0x168);
+            em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
             c.x = bright * (color.x * g);
             c.y = bright * (cy * g);
             c.z = bright * (cz * g);
@@ -1293,7 +1294,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                 ang += 0x2345;
                 sz *= 0.95f;
             }
-            fn_80073778(em->tex, 0);
+            fn_80073778((void *)FZGX_MMU_ADDR(em->tex), 0);
             lbl_8006DCA4();
             if (n > 0) {
                 fn_1_9E608(n, buf);
@@ -1328,7 +1329,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                         lbl_8006E1B0(&b->pos, &pos);
                         rem = b->speed;
                         g = 1.0f;
-                        em = *(fn_1_98F28_Emitter **)(lbl_1_bss_38458->unk_8 + 0x168);
+                        em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
                         sz = 0.11313709f * (1.0f + (f32)(0.9f * rem));
             sz *= size;
                         if (i < (s32)lbl_1_bss_6EA08) {
@@ -1397,7 +1398,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                                 sz *= 0.95f;
                             }
                         }
-                        fn_80073778(em->tex, 0);
+                        fn_80073778((void *)FZGX_MMU_ADDR(em->tex), 0);
                         lbl_8006DCA4();
                         if (n > 0) {
                             fn_1_9E608(n, buf2);

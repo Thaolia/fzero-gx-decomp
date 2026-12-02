@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
 #include "game/vec3.h"
@@ -6,7 +7,7 @@
 /* A loaded model resource as the loader functions return it. */
 typedef struct {
     u32 unk_00;
-    void *resource;
+    u32 resource; /* 32-bit handle, see FZGX_MMU_ADDR */
 } MdlEntry;
 
 typedef struct {
@@ -312,7 +313,7 @@ void *fn_1_D3B6C(MdlModel *model) {
 
     if (model != 0 && model > (MdlModel *)OSGetArenaHi()) {
         for (index = 0; index < model->count; index++) {
-            fn_1_D3BE8(model->entries[index].resource);
+            fn_1_D3BE8((void *)FZGX_MMU_ADDR(model->entries[index].resource));
         }
     }
 

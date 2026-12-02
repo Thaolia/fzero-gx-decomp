@@ -441,7 +441,7 @@ static inline void draw_vec(DCFA4Vec *v, s16 *angles, u8 *pool) {
         scale = scale < min ? min : scale > max ? max : scale;
         lbl_8006E15C(*(f32 *)(pool+0x28), *(f32 *)(pool+0x28), scale);
         fn_80072558();
-        fn_1_556B8(*(void **)(lbl_1_bss_38454->unk_8 + 0x38));
+        fn_1_556B8((void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38454->unk_8 + 0x38)));
     }
 }
 
@@ -521,11 +521,11 @@ void fn_1_DCFA4(uptr arg0) {
 /* fzgx:begin fn_1_DD4DC */
 typedef struct {
     u8 pad0[0x20];
-    void *p20;
+    u32 p20;
     u8 pad24[4];
-    void *p28;
+    u32 p28;
     u8 pad2C[0xC];
-    void *p38;
+    u32 p38;
 } DDModels;
 
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 24 disassembly lines (bg_for/fn_1_DCBF4.c) */
@@ -563,7 +563,7 @@ void fn_1_DD4DC(DDObj *obj) {
         limit = scaled < pool[8] ? pool[8] : scaled > pool[9] ? pool[9] : scaled;
         lbl_8006E15C(pool[10], pool[10], limit);
         fn_80072558();
-        fn_1_556B8(((DDModels *)lbl_1_bss_38454->unk_8)->p38);
+        fn_1_556B8((void *)FZGX_MMU_ADDR(((DDModels *)lbl_1_bss_38454->unk_8)->p38));
     }
     fn_1_56298(pool[10], pool[10], pool[8], pool[10]);
     lbl_8006DFE8(&matrix);
@@ -587,7 +587,7 @@ void fn_1_DD4DC(DDObj *obj) {
         limit = scaled < pool[8] ? pool[8] : scaled > pool[9] ? pool[9] : scaled;
         lbl_8006E15C(pool[10], pool[10], limit);
         fn_80072558();
-        fn_1_556B8(((DDModels *)lbl_1_bss_38454->unk_8)->p38);
+        fn_1_556B8((void *)FZGX_MMU_ADDR(((DDModels *)lbl_1_bss_38454->unk_8)->p38));
     }
     fn_1_56298(pool[8], pool[8], pool[8], pool[8]);
     fn_1_DCFA4((uptr)obj);
@@ -624,7 +624,7 @@ void fn_1_DD4DC(DDObj *obj) {
         limit = scaled < pool[8] ? pool[8] : scaled > pool[9] ? pool[9] : scaled;
         lbl_8006E15C(pool[10], pool[10], limit);
         fn_80072558();
-        fn_1_556B8(((DDModels *)lbl_1_bss_38454->unk_8)->p38);
+        fn_1_556B8((void *)FZGX_MMU_ADDR(((DDModels *)lbl_1_bss_38454->unk_8)->p38));
     }
     fn_1_56298(pool[8], pool[8], pool[8], pool[8]);
     lbl_8006DFE8(&obj->mC4);
@@ -633,7 +633,7 @@ void fn_1_DD4DC(DDObj *obj) {
     fn_80072558();
     fn_1_55FF0(pool[13]);
     fn_1_56298(pool[10], pool[8], pool[8], pool[8]);
-    fn_1_556B8(((DDModels *)lbl_1_bss_38454->unk_8)->p20);
+    fn_1_556B8((void *)FZGX_MMU_ADDR(((DDModels *)lbl_1_bss_38454->unk_8)->p20));
     fn_1_56298(pool[8], pool[8], pool[8], pool[8]);
     lbl_8006D784(&matrix);
     lbl_8006D7DC(&obj->m110);
@@ -642,7 +642,7 @@ void fn_1_DD4DC(DDObj *obj) {
     mathutil_mtxA_rotate_x(0xC000);
     lbl_8006E14C(pool[14]);
     fn_80072558();
-    fn_1_556B8(((DDModels *)lbl_1_bss_38454->unk_8)->p28);
+    fn_1_556B8((void *)FZGX_MMU_ADDR(((DDModels *)lbl_1_bss_38454->unk_8)->p28));
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_1_DD4DC */
@@ -784,14 +784,14 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
             lbl_8006E15C(v1, F(0x1a4), v1);
             fn_80072558();
             fn_1_55FF0(0.5f);
-            fn_1_556B8(*(void **)(lbl_1_bss_38454->unk_8 + 0x18));
+            fn_1_556B8((void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38454->unk_8 + 0x18)));
             break;
         case 0:
         default:
             lbl_8006E14C(F(0x84));
             fn_80072558();
             fn_1_55FF0(0.5f);
-            fn_1_556B8(*(void **)(lbl_1_bss_38454->unk_8 + 0x20));
+            fn_1_556B8((void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38454->unk_8 + 0x20)));
             break;
         }
     }
@@ -825,7 +825,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
             v1 = 1.0f;
             lbl_8006E15C(v1, v1, v14);
             fn_80072558();
-            fn_1_556B8(*(void **)(lbl_1_bss_38454->unk_8 + 0x38));
+            fn_1_556B8((void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38454->unk_8 + 0x38)));
         }
         v1 = 0.0f;
         fn_1_56298(v1, v1, v1, v1);

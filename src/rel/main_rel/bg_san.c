@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
@@ -546,7 +547,7 @@ void fn_1_D7C44(LigEvt *arg0) {
 	uptr handle;
 
 	src = arg0->unk_8;
-	unk = *(u32 **)(lbl_1_bss_38458->unk_8 + 0x170);
+	unk = (u32 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x170));
 	lbl_8006DCA4();
 	lbl_8006E1B0(src, stackbuf);
 	lbl_8006D7DC(stackbuf);
@@ -560,7 +561,7 @@ void fn_1_D7C44(LigEvt *arg0) {
 	obj.color.bytes[3] = 0xFF;
 	obj.flags |= 2;
 	obj.height = 2.0 * obj.width;
-	handle = fn_1_D7C44_array_read(9, unk);
+	handle = FZGX_MMU_ADDR(fn_1_D7C44_array_read(9, unk));
 	fn_80074788(0);
 	fn_80072864(1);
 	fn_80073778((void *)handle, 0);
@@ -1030,7 +1031,7 @@ void fn_1_D8878(LigSource *src) {
     s16 fade;
 
     env = lbl_1_data_2A7E0.unk_3C;
-    scene = *(void **)(lbl_1_bss_38458->unk_8 + 0x170);
+    scene = (void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x170));
     src = ((LigObject *)src)->source;
 
     lbl_8006DCA4();
@@ -1076,7 +1077,7 @@ void fn_1_D8878(LigSource *src) {
 
     packet.flags |= 2;
     packet.height = 2.0 * packet.width;
-    view = *(void **)((u8 *)scene + 0x24);
+    view = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)scene + 0x24));
     fn_80074788(0);
     fn_80072864(1);
     fn_80073778(view, 0);

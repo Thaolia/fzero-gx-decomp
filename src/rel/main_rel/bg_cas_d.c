@@ -90,7 +90,7 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[0x20];
-    void *unk_20;
+    u32 unk_20;
 } fn_1_1018BC_Models;
 
 typedef struct {
@@ -1017,7 +1017,7 @@ void fn_1_FFA0C(void *em_raw) {
     f32 shade;
 
     p = em->particles;
-    obj = *(u8 **)(lbl_1_bss_38458->unk_8 + 0x168);
+    obj = (u8 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
     for (i = 0; i < 20; i++, p++) {
         if (p->life > 0) {
             size = p->size;
@@ -1049,7 +1049,7 @@ void fn_1_FFA0C(void *em_raw) {
                 fn_1_1011CC(0, 1);
                 fn_800728A8(1, 4, 1, 0);
                 lbl_8006D758();
-                fn_80073778(*(void **)(obj + 0x24), 0);
+                fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)(obj + 0x24)), 0);
                 fn_1_9EDE8(&params);
             }
         }
@@ -2212,7 +2212,7 @@ void fn_1_1018BC(void) {
     lbl_8006E0A4(cam->unk_10);
     lbl_8006E14C(0.5f);
     fn_80072558();
-    fn_1_556B8(lbl_1_bss_38454->unk_8->unk_20);
+    fn_1_556B8((void *)FZGX_MMU_ADDR(lbl_1_bss_38454->unk_8->unk_20));
     lbl_8006DCA4();
     fn_80072558();
     fn_1_556B8(model);

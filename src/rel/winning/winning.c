@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/task_pool.h"
 #include "font.h"
 
@@ -208,7 +209,7 @@ typedef struct StageData {
 } StageData;
 
 typedef struct StageModel {
-    void *model;
+    u32 model;
     u32 unk_4;
 } StageModel;
 
@@ -1890,7 +1891,7 @@ void fn_15_2D74(void) {
         lbl_8006D7DC(&(*robs)->unk_A8);
         lbl_8006DFC4(motion + 0x214);
         lbl_8006DB74(mtx);
-        fn_1_129D9C(mtx, &pos, 0, lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model, 0, 0, 1, scale);
+        fn_1_129D9C(mtx, &pos, 0, (void *)FZGX_MMU_ADDR(lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model), 0, 0, 1, scale);
         robs++;
     }
 }

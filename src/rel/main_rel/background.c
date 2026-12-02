@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
@@ -5178,7 +5179,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         }
         v31 = v28;
         if ((*(u32 *)v13 & 0x40000000) != 0)
-            v31 = *(uptr *)(*(uptr *)(lbl_1_bss_38460[2] + 8) + 0x100);
+            v31 = FZGX_MMU_ADDR(*(u32 *)(*(uptr *)(lbl_1_bss_38460[2] + 8) + 0x100));
         if (v31 == 0) goto next; /* Keep the verified branch to next. */
         loc_2C = (f32)(loc_2C * ((*(f64 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_40.v))) - *(f32 *)((u8 *)v13 + BO_ALPHA)));
         if ((*(u32 *)v13 & 0x400) != 0)

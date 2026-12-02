@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -701,7 +702,7 @@ void fn_1_BFA0(void) {
         fn_80072558();
         fn_1_55FF0(fn_1_BFA0_lbl_1_bss_1040);
         if (lbl_801A6CE0 & 1) {
-            fn_1_55210( (void *)(uptr)(*(uptr *)(*(uptr *)(lbl_1_bss_38454 + 8) + 0x20)));
+            fn_1_55210( (void *)FZGX_MMU_ADDR(*(u32 *)(*(uptr *)(lbl_1_bss_38454 + 8) + 0x20)));
         }
     }
 }

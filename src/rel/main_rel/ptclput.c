@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ptclput.h"
 #include "rel/main_rel/ptclput_state.h"
@@ -174,14 +175,14 @@ typedef struct {
     u8 pad_0[0x8];
     fn_1_9FA18_Vec pos;
     u8 pad_14[0x10];
-    void *unk_24;
+    u32 unk_24;
 } fn_1_9FA18_Model;
 
 typedef struct {
     u8 pad_0[0x8];
     struct {
         u8 pad_0[0xA0];
-        fn_1_9FA18_Model *unk_A0;
+        u32 unk_A0;
     } *unk_8;
 } fn_1_9FA18_Obj38458;
 
@@ -222,7 +223,7 @@ void fn_1_9FA18(void) {
     fn_800724C8();
     fn_8007245C(0x2200);
     for (i = 0, off = 0; i < mgr->unk_C; off += 0x40, i++) {
-        fn_80073778(*(void **)(mgr->unk_4 + off + 0x24), 0);
+        fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)(mgr->unk_4 + off + 0x24)), 0);
         fn_1_9F164((void *)(mgr->unk_0 + off));
     }
     mgr->unk_C = 0;
@@ -245,8 +246,8 @@ void fn_1_9FA18(void) {
     fn_800720B0(0);
     fn_800728A8(1, 4, 1, 0);
     if (mgr->unk_E != 0) {
-        model = ((fn_1_9FA18_Obj38458 *)lbl_1_bss_38458)->unk_8->unk_A0;
-        fn_80073778(model->unk_24, 0);
+        model = (fn_1_9FA18_Model *)FZGX_MMU_ADDR(((fn_1_9FA18_Obj38458 *)lbl_1_bss_38458)->unk_8->unk_A0);
+        fn_80073778((void *)FZGX_MMU_ADDR(model->unk_24), 0);
     }
     for (i = 0, off = 0; i < mgr->unk_E; off += 0x18, i++) {
         e = *(fn_1_9FA18_Entry *)(mgr->unk_8 + off);

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "font.h"
 
@@ -3749,12 +3750,12 @@ void fn_14_8600(void) {
     if (lbl_801A66B4 == 5) {
         fn_1_411A4(4);
         if (lbl_1_bss_38460.unk_10 != NULL) {
-            lbl_14_bss_18 = lbl_1_bss_38460.unk_10->unk_8->unk_50;
+            lbl_14_bss_18 = FZGX_MMU_ADDR(lbl_1_bss_38460.unk_10->unk_8->unk_50);
         }
     } else {
         fn_1_411A4(5);
         if (lbl_1_bss_38460.unk_14 != NULL) {
-            lbl_14_bss_18 = lbl_1_bss_38460.unk_14->unk_8->unk_50;
+            lbl_14_bss_18 = FZGX_MMU_ADDR(lbl_1_bss_38460.unk_14->unk_8->unk_50);
         }
     }
 }

@@ -1262,8 +1262,8 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
                 if (v3 == 0) {
                     v0 += v3 * 12;
                     v0 = *(u8 **)(v0 + 820);
-                    v0 += v4 * 4;
-                    fn_1_55210(*(void **)(v0 + 8));
+                    v0 += v4 * sizeof(void *);
+                    fn_1_55210(*(void **)(v0 + 2 * sizeof(void *)));
                 } else {
                     v0 += v3 * 12;
                     v0 = *(u8 **)(v0 + 820);

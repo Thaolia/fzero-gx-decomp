@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/title/globals.h"
 #include "rel/title/operation.h"
@@ -3499,21 +3500,21 @@ typedef struct {
     void *b, *c, *d, *e, *f, *g;
 } TitleMachine;
 typedef struct {
-    void *a;
+    u32 a;
     u8 pad4[0xc];
-    void *b;
+    u32 b;
     u32 pad14;
-    void *c;
+    u32 c;
     u32 pad1c;
-    void *d;
+    u32 d;
     u32 pad24;
-    void *e;
+    u32 e;
     u32 pad2c;
-    void *f;
+    u32 f;
     u8 pad34[0x24];
-    void *h;
+    u32 h;
     u32 pad5c;
-    void *g;
+    u32 g;
 } TitleModels;
 typedef struct { u32 a,b; TitleModels *models; } TitleResource;
 typedef struct { uptr pad[4]; TitleResource *a,*b; } TitleResources;
@@ -3756,15 +3757,15 @@ void fn_8_8E00(void) {
     if (mode==5 && !(*(TitleResources *)&lbl_1_bss_38460).a) return;
     if (mode!=5 && !(*(TitleResources *)&lbl_1_bss_38460).b) return;
     if (mode==5) {
-        model0=(*(TitleResources *)&lbl_1_bss_38460).a->models->a; model1=(*(TitleResources *)&lbl_1_bss_38460).a->models->b;
-        model2=(*(TitleResources *)&lbl_1_bss_38460).a->models->c; model3=(*(TitleResources *)&lbl_1_bss_38460).a->models->d;
-        model4=(*(TitleResources *)&lbl_1_bss_38460).a->models->e; model5=(*(TitleResources *)&lbl_1_bss_38460).a->models->f;
-        model6=(*(TitleResources *)&lbl_1_bss_38460).a->models->g; model7=(*(TitleResources *)&lbl_1_bss_38460).a->models->h;
+        model0=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->a); model1=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->b);
+        model2=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->c); model3=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->d);
+        model4=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->e); model5=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->f);
+        model6=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->g); model7=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).a->models->h);
     } else {
-        model0=(*(TitleResources *)&lbl_1_bss_38460).b->models->a; model1=(*(TitleResources *)&lbl_1_bss_38460).b->models->b;
-        model2=(*(TitleResources *)&lbl_1_bss_38460).b->models->c; model3=(*(TitleResources *)&lbl_1_bss_38460).b->models->d;
-        model4=(*(TitleResources *)&lbl_1_bss_38460).b->models->e; model5=(*(TitleResources *)&lbl_1_bss_38460).b->models->f;
-        model6=(*(TitleResources *)&lbl_1_bss_38460).b->models->g; model7=(*(TitleResources *)&lbl_1_bss_38460).b->models->h;
+        model0=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->a); model1=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->b);
+        model2=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->c); model3=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->d);
+        model4=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->e); model5=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->f);
+        model6=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->g); model7=(void *)FZGX_MMU_ADDR((*(TitleResources *)&lbl_1_bss_38460).b->models->h);
     }
     {
         f32 input3 = src->v[3];
@@ -8814,13 +8815,13 @@ typedef struct TitleCamera {
 
 typedef struct fn_8_C038_TitleModels {
     u8 pad_0[0x38];
-    void *unk_38;
+    u32 unk_38;
     u8 pad_3C[4];
-    void *unk_40;
+    u32 unk_40;
     u8 pad_44[4];
-    void *unk_48;
+    u32 unk_48;
     u8 pad_4C[4];
-    void *unk_50;
+    u32 unk_50;
 } fn_8_C038_TitleModels;
 
 typedef struct TitleScene {
@@ -8921,15 +8922,15 @@ void fn_8_C038(void) {
         return;
     }
     if (lbl_801A66B4 == 5) {
-        ring0 = (*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_40;
-        ring1 = (*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_50;
-        logo = (*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_38;
-        band = (*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_48;
+        ring0 = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_40);
+        ring1 = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_50);
+        logo = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_38);
+        band = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_10->models->unk_48);
     } else {
-        ring0 = (*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_40;
-        ring1 = (*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_50;
-        logo = (*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_38;
-        band = (*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_48;
+        ring0 = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_40);
+        ring1 = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_50);
+        logo = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_38);
+        band = (void *)FZGX_MMU_ADDR((*(TitleScenes *)&lbl_1_bss_38460).unk_14->models->unk_48);
     }
     GXGetProjectionv(projection);
     C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 100.0f);
@@ -9255,8 +9256,8 @@ f32 unk_B8; f32 unk_BC; f32 unk_C0; f32 unk_C4;
 u8 pad_C8[0xE8]; f32 unk_1B0; u8 pad_1B4[0x38];
 f32 unk_1EC; f32 unk_1F0; f32 unk_1F4; f32 unk_1F8; f32 unk_1FC; f64 unk_200;
 };
-struct fn_8_CC4C_ModelEntry { uptr model; char *name; };
-struct fn_8_CC4C_Models { s32 count; void *base; struct fn_8_CC4C_ModelEntry *entries; };
+struct fn_8_CC4C_ModelEntry { u32 model; u32 name; };
+struct fn_8_CC4C_Models { s32 count; u32 base; struct fn_8_CC4C_ModelEntry *entries; };
 struct fn_8_CC4C_lbl_1_bss_38460 { uptr pad_0[4]; struct fn_8_CC4C_Models *unk_10; struct fn_8_CC4C_Models *unk_14; };
 struct fn_8_CC4C_lbl_801A66C8 { u32 unk_0; };
 
@@ -9286,9 +9287,9 @@ v0 = (*(struct fn_8_CC4C_lbl_801A66B4 *)&lbl_801A66B4).unk_0;
 if ((s32)v0 != 5 || (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10 != 0) {
 if ((s32)v0 == 5 || (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14 != 0) {
 if ((s32)v0 == 5) {
-v2 = (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10->entries[1].model;
+v2 = FZGX_MMU_ADDR((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_10->entries[1].model);
 } else {
-v2 = (*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14->entries[1].model;
+v2 = FZGX_MMU_ADDR((*(struct fn_8_CC4C_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_14->entries[1].model);
 }
 fn_1_56000(1,7,1);
 v1 = lbl_8006D21C(4096);

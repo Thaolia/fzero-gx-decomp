@@ -1,5 +1,6 @@
 #include "types.h"
 #include "layout_check.h"
+#include "mmu_addr.h"
 #include "game/pad.h"
 #include "game/main_rel/car_types.h"
 
@@ -131,7 +132,7 @@ typedef struct BgState {
     u8 pad_0[0x8];
     struct {
         u8 pad_0[0x20];
-        void *unk_20;
+        u32 unk_20;
     } *unk_8;
 } BgState;
 
@@ -249,9 +250,9 @@ static void disp_model_info(CarTest *test, CarModelInfo *info) {
         m = info->count;
         fn_1_A8DD4("nmodel    :%d\n", info->count);
         for (i = 0; i < m; i++) {
-            fn_1_A8DD4("%s\n", info->entries[i].name);
+            fn_1_A8DD4("%s\n", ((char *)FZGX_MMU_ADDR(info->entries[i].name)));
         }
-        model = info->model;
+        model = (CarModel *)FZGX_MMU_ADDR(info->model);
         fn_1_A8DD4("center    :%2.2f %2.2f %2.2f\n", model->center.x, model->center.y, model->center.z);
         fn_1_A8DD4("radius    :%2.2f\n", model->radius);
         fn_1_A8DD4("ntex      :%d\n", model->ntex);
@@ -338,8 +339,8 @@ void fn_1_7C2A0(Car *car) {
                     if ((s16)k > car->limit - 1) {
                         break;
                     }
-                    if (strstr(car->lods[lbl_1_bss_6D7E8->lod].info->entries[i].name, "pos_")
-                        != car->lods[lbl_1_bss_6D7E8->lod].info->entries[i].name) {
+                    if (strstr(((char *)FZGX_MMU_ADDR(car->lods[lbl_1_bss_6D7E8->lod].info->entries[i].name)), "pos_")
+                        != ((char *)FZGX_MMU_ADDR(car->lods[lbl_1_bss_6D7E8->lod].info->entries[i].name))) {
                         if (car->lods[lbl_1_bss_6D7E8->lod].models[i] == NULL) {
                             k++;
                         } else {
@@ -539,7 +540,7 @@ void fn_1_7C7CC(CarTest *test) {
         fn_1_4AE0C("-----------------\n");
         for (i = 0; i < info->count; i++) {
             if (!((1 << i) & test->disp_masks[test->car]) ||
-                strstr(info->entries[i].name, "pos_") == info->entries[i].name) {
+                strstr(((char *)FZGX_MMU_ADDR(info->entries[i].name)), "pos_") == ((char *)FZGX_MMU_ADDR(info->entries[i].name))) {
                 GXColor c = {0x7F, 0x7F, 0x7F, 0x00};
                 fn_1_49514(FONT_COLOR_ARG(c));
             }
@@ -547,14 +548,14 @@ void fn_1_7C7CC(CarTest *test) {
                 GXColor c = {0xFF, 0x00, 0x00, 0x00};
                 fn_1_49514(FONT_COLOR_ARG(c));
             }
-            if (strstr(info->entries[i].name, "pos_") == info->entries[i].name) {
+            if (strstr(((char *)FZGX_MMU_ADDR(info->entries[i].name)), "pos_") == ((char *)FZGX_MMU_ADDR(info->entries[i].name))) {
                 fn_1_4AE0C("PosData\n");
                 {
                     GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
                     fn_1_49514(FONT_COLOR_ARG(c));
                 }
             } else {
-                fn_1_4AE0C("%s[%s]\n", info->entries[i].name, ((1 << i) & test->disp_masks[test->car]) ? "ON" : "OFF");
+                fn_1_4AE0C("%s[%s]\n", ((char *)FZGX_MMU_ADDR(info->entries[i].name)), ((1 << i) & test->disp_masks[test->car]) ? "ON" : "OFF");
                 {
                     GXColor c = {0xFF, 0xFF, 0xFF, 0x00};
                     fn_1_49514(FONT_COLOR_ARG(c));
@@ -1172,7 +1173,7 @@ void fn_1_7E1DC(void) {
         lbl_8006E0A4(&v);
         fn_80072558();
         if (lbl_801A6CE0 & 1) {
-            fn_80077F8C(lbl_1_bss_38454->unk_8->unk_20);
+            fn_80077F8C((void *)FZGX_MMU_ADDR(lbl_1_bss_38454->unk_8->unk_20));
         }
         /* a 20-point circle about each axis, closed by repeating the first point */
         for (i = 0; i < 20; i++) {

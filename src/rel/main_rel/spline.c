@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "fzgx_interior.h"
 extern void fn_1_F5D94(void *);
 #include "rel/main_rel/globals.h"
@@ -408,7 +409,7 @@ typedef struct {
 
 typedef struct {
     u8 pad[0xA0];
-    NodeTarget *unk_A0;
+    u32 unk_A0;
 } NodeContainer;
 
 static inline int rand_next(void) {
@@ -432,7 +433,7 @@ void fn_1_F5B88(Obj_1_data_2A7E0_At3C *arg0) {
     *(f32 *)&arg0->unk_C = 0.0f;
     node = (SplineNode *)&arg0->unk_14;
     c = (NodeContainer *)lbl_1_bss_38458->unk_8;
-    target = c->unk_A0;
+    target = (NodeTarget *)FZGX_MMU_ADDR(c->unk_A0);
     arg0->unk_0 = target->unk_24;
     arg0->unk_4 = target->unk_24;
 

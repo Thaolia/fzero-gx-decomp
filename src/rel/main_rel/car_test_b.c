@@ -22,12 +22,12 @@ typedef struct CarModel {
 
 typedef struct CarModelEntry {
     u32 unk_0;
-    char *name;
+    u32 name;
 } CarModelEntry;
 
 typedef struct CarModelInfo {
     s32 count;
-    CarModel *model;
+    u32 model;
     CarModelEntry *entries;
 } CarModelInfo;
 

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "mmu.h"
 #include "dolphin/types.h"
 #include "dolphin/arq.h"
@@ -13075,7 +13076,7 @@ void fn_1_3F8EC(f32 arg0) {
                         }
                         fn_1_56018(1);
                         fn_1_560F0(0, lbl_801A6D00 + 0x60);
-                        fn_1_556B8(*(void **)((u8 *)(*(u32 **)(lbl_1_bss_38460[2] + 8)) + 0x108));
+                        fn_1_556B8((void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)(*(u32 **)(lbl_1_bss_38460[2] + 8)) + 0x108)));
                         fn_1_56018(0);
                     }
                 }

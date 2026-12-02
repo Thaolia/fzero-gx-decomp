@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
@@ -439,12 +440,12 @@ typedef struct DB53CGlobal3BE0 {
 
 typedef struct DB53CTexHolder {
     u8 pad_0[0x24];
-    void *tex;
+    u32 tex;
 } DB53CTexHolder;
 
 typedef struct DB53CScene {
     u8 pad_0[0x1C0];
-    DB53CTexHolder *holder;
+    u32 holder;
 } DB53CScene;
 
 typedef struct DB53CRoot {
@@ -516,7 +517,7 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
     ctx = *(void **)((u8 *)arg0 + 8);
     group = (DB53CGroup *)lbl_1_data_2A7E0.unk_3C;
     item = group->items;
-    tex = ((DB53CRoot *)lbl_1_bss_38458)->scene->holder->tex;
+    tex = (void *)FZGX_MMU_ADDR(((DB53CTexHolder *)FZGX_MMU_ADDR(((DB53CRoot *)lbl_1_bss_38458)->scene->holder))->tex);
 
     lbl_8006DCA4();
     u_gxutil_upload_some_mtx(lbl_801A6D00, 0);

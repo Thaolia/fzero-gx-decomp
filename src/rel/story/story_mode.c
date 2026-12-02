@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/task_pool.h"
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
@@ -64,7 +65,7 @@ typedef struct Vec {
 } Vec;
 
 typedef struct ModelEntry {
-    void *model;
+    u32 model;
     u32 unk_4;
 } ModelEntry;
 
@@ -5272,7 +5273,7 @@ void fn_7_2538(void) {
         fn_1_56018(1);
         fn_1_560F0(0, mtx);
         fn_1_55FF0(0.5f);
-        fn_1_556B8(lbl_1_bss_38460.unk_18->entries[(s8)courses[chapter]].model);
+        fn_1_556B8((void *)FZGX_MMU_ADDR(lbl_1_bss_38460.unk_18->entries[(s8)courses[chapter]].model));
         fn_1_56018(0);
         fn_1_56000(1, 3, 1);
         fn_1_A722C();

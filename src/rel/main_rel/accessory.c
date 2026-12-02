@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
 #ifndef __MWERKS__
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
@@ -3252,8 +3253,8 @@ typedef struct HairVtxCount {
 
 /* fn_1_1177C4 */
 typedef struct ModelEntry {
-    void *model;
-    char *name;
+    u32 model;
+    u32 name;
 } ModelEntry;
 
 /* fn_1_1177C4 */
@@ -11102,12 +11103,12 @@ void fn_1_1177C4(Rope_1177C4 *rope) {
                     sprintf(name, "PLISIA_HAIR_R_%d_vtx", i);
                 }
                 for (j = 0, e = list->entries; j < list->count; j++, e++) {
-                    if (strcmp((void *)e->name, (void *)name) == 0) {
+                    if (strcmp((void *)FZGX_MMU_ADDR(e->name), (void *)name) == 0) {
                         break;
                     }
                 }
-                info = ((HairVtxCount *)fn_80077B64(e->model));
-                v = fn_80077B14(e->model);
+                info = ((HairVtxCount *)fn_80077B64((void *)FZGX_MMU_ADDR(e->model)));
+                v = fn_80077B14((void *)FZGX_MMU_ADDR(e->model));
                 for (k = 0; k < info->count; k++, v++) {
                     if (v->flags & 1) {
                         for (m = 0, n = rope->nodes; m < rope->count; m++, n++) {

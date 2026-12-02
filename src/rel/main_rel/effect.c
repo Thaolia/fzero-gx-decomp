@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
@@ -399,7 +400,7 @@ typedef struct {
 /* fn_1_59B90 */
 typedef struct {
     u8 pad_0[0x90];
-    NodeObj *unk_90;
+    u32 unk_90; /* model handle */
 } MgrObj;
 
 /* fn_1_59B90 */
@@ -784,7 +785,7 @@ typedef struct {
 /* fn_1_5B578 */
 typedef struct {
     u8 pad_0[0x70];
-    uptr unk_70;
+    u32 unk_70;
 } Obj_1_5B578_World_T;
 
 /* fn_1_5B578 */
@@ -1487,15 +1488,15 @@ typedef struct {
     u8 pad_0[0x8];
     fn_1_5F9B8_Vec pos;
     u8 pad_14[0x10];
-    void *tex;
+    u32 tex;
 } fn_1_5F9B8_Model;
 
 /* fn_1_5F9B8 */
 typedef struct {
     u8 pad_0[0xA0];
-    fn_1_5F9B8_Model *glow;
+    u32 glow;
     u8 pad_A4[0x7C];
-    void *model;
+    u32 model;
 } fn_1_5F9B8_Assets;
 
 /* fn_1_5FE30 */
@@ -2869,7 +2870,7 @@ typedef struct {
 /* fn_1_652F4 */
 typedef struct {
     u8 pad_00[0x120];
-    void *unk_120;
+    u32 unk_120;
 } EffectRoot;
 
 /* fn_1_652F4 */
@@ -2964,13 +2965,13 @@ typedef struct {
     u8 pad_0[0x8];
     fn_1_65748_Vec pos;
     u8 pad_14[0x10];
-    void *tex;
+    u32 tex;
 } fn_1_65748_Model;
 
 /* fn_1_65748 */
 typedef struct {
     u8 pad_0[0xA8];
-    fn_1_65748_Model *unk_A8;
+    u32 unk_A8;
 } fn_1_65748_Assets;
 
 /* fn_1_65AB0 */
@@ -4766,7 +4767,7 @@ void fn_1_59B90(SelfObj *arg0) {
     f32 t;
 
     mgr = (MgrObj *)lbl_1_bss_38458->unk_8;
-    r = mgr->unk_90;
+    r = (NodeObj *)FZGX_MMU_ADDR(mgr->unk_90);
     lbl_8006D9D8(&arg0->unk_3C);
     mathutil_mtxA_rotate_y(arg0->unk_56);
     mathutil_mtxA_rotate_x(arg0->unk_54);
@@ -5401,7 +5402,7 @@ void fn_1_5B578(Obj_1_5B578_T *p)
     if (fn_1_54E34(&child->vec, p->unk_28) == 0) {
         return;
     }
-    entity = (Obj_1_5B578_Entity_T *)((Obj_1_5B578_World_T *)((Obj_1_5B578_Scene_T *)lbl_1_bss_38458->pad_0)->unk_8)->unk_70;
+    entity = (Obj_1_5B578_Entity_T *)FZGX_MMU_ADDR(((Obj_1_5B578_World_T *)((Obj_1_5B578_Scene_T *)lbl_1_bss_38458->pad_0)->unk_8)->unk_70);
     lbl_8006D7B0();
     d = p->unk_28 / entity->unk_14;
     lbl_8006E14C(d * t);
@@ -6805,7 +6806,7 @@ v52=lbl_1_data_1D628;
 v52*=0x41C64E6D;
 v52+=12345;
 v60=((v52>>16)&0x7FFF)/32767.0f;
-v54=(uptr)((void **)(lbl_1_bss_38458->unk_8))[40];
+v54=FZGX_MMU_ADDR(*(u32 *)((lbl_1_bss_38458->unk_8)+160));
 v55=0.25f*(*(f32 *)((v0)+(180))) ;
 lbl_1_data_1D628 =v52;
 v61=1.0f+v55;
@@ -6818,7 +6819,7 @@ fn_800735C8(0,12); fn_80073620(0,28); fn_80073C6C(0);
 fn_80072C24(0,15,15,15,14); fn_80072D64(0,0,0,0,1,0);
 fn_80072CC4(0,7,6,4,7); fn_80072E20(0,0,0,0,1,0);
 fn_80073678(1); fn_80074660(1); fn_80074918(1,3,0);
-fn_800720B0(0); fn_800728A8(1,4,1,0); fn_80073778((void *)(*(uptr *)((v54)+(36))) ,0);
+fn_800720B0(0); fn_800728A8(1,4,1,0); fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)((v54)+(36))) ,0);
 memset(&loc_54,0,24);
 colorR=v63*(*(f32 *)((v0)+(28))) ; colorG=v63*(*(f32 *)((v0)+(32))) ; colorB=v63*(*(f32 *)((v0)+(36))) ;
 loc_54.a[20]=__OSf32tou8(colorR); loc_54.a[21]=__OSf32tou8(colorG); loc_54.a[22]=__OSf32tou8(colorB); loc_54.a[23]=255;
@@ -6845,7 +6846,7 @@ lbl_8006DB74(&loc_AC); lbl_8006D848((t41-v61)/t41); lbl_8006DFC4(&loc_AC);
 fn_1_9EA94((struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0 *)&loc_54);
 }
 if((*(u16 *)((v0)+(178))) ==1) {
-v76=(*(u32 *)((lbl_1_bss_38458->unk_8)+(288))) ;
+v76=FZGX_MMU_ADDR(*(u32 *)((lbl_1_bss_38458->unk_8)+(288))) ;
 lbl_8006D9D8((CamEntry *)&loc_48);
 lbl_8006D95C((*(s16 *)((v0)+(86))) ); mathutil_mtxA_rotate_x((*(s16 *)((v0)+(84))) );
 memset(&loc_6C,0,64); lbl_8006DB74(&loc_6C.a[8]);
@@ -7008,7 +7009,7 @@ void fn_1_5F9B8(fn_1_5F9B8_Effect *effect) {
     }
 
     pos = effect->pos;
-    model = ((fn_1_5F9B8_Assets *)lbl_1_bss_38458->unk_8)->model;
+    model = (void *)FZGX_MMU_ADDR(((fn_1_5F9B8_Assets *)lbl_1_bss_38458->unk_8)->model);
     lbl_8006D9D8(camera);
     lbl_8006D95C(effect->rot_y);
     mathutil_mtxA_rotate_x(effect->rot_x);
@@ -7024,7 +7025,7 @@ void fn_1_5F9B8(fn_1_5F9B8_Effect *effect) {
     *(f32 *)(data + 4) = size;
     fn_1_9F914(data, model);
 
-    glow = ((fn_1_5F9B8_Assets *)lbl_1_bss_38458->unk_8)->glow;
+    glow = (fn_1_5F9B8_Model *)FZGX_MMU_ADDR(((fn_1_5F9B8_Assets *)lbl_1_bss_38458->unk_8)->glow);
     base = 0.1f * effect->scale;
     radius = 1.0f + base;
     half = 0.5f * base;
@@ -7047,7 +7048,7 @@ void fn_1_5F9B8(fn_1_5F9B8_Effect *effect) {
     fn_80074918(1, 3, 0);
     fn_800720B0(0);
     fn_800728A8(1, 4, 1, 0);
-    fn_80073778(glow->tex, 0);
+    fn_80073778((void *)FZGX_MMU_ADDR(glow->tex), 0);
 
     memset(&light, 0, sizeof(light));
     red = brightness * effect->red;
@@ -8881,7 +8882,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         v41 = v35 / *(u32 *)(v0 + 20);
         v50 = v48 * (v31 - v41);
         v37 = lbl_1_bss_38458->unk_8;
-        v42 = *(u32 *)(v37 + 112);
+        v42 = FZGX_MMU_ADDR(*(u32 *)(v37 + 112));
         v37 = lbl_1_data_1D628 * v33 + 12345;
         v49 = (v37 >> 16) & 0x7FFF;
         lbl_1_data_1D628 = v37;
@@ -8912,7 +8913,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         fn_80074918(1, 3, 0);
         fn_800720B0(0);
         fn_800728A8(1, 4, 1, 0);
-        fn_80073778(*(void **)(v42 + 36), 0);
+        fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)(v42 + 36)), 0);
         memset(&loc_38, 0, 24);
         v57 = v55 * *(f32 *)(v0 + 28);
         v58 = v55 * *(f32 *)(v0 + 32);
@@ -9478,7 +9479,7 @@ void fn_1_652F4(fn_1_652F4_Effect *effect) {
     if (level >= 3 && *(s8 *)((u8 *)owner + 0x475) == -1) {
         return;
     }
-    manager = ((EffectRoot *)lbl_1_bss_38458->unk_8)->unk_120;
+    manager = (void *)FZGX_MMU_ADDR(((EffectRoot *)lbl_1_bss_38458->unk_8)->unk_120);
     lbl_8006D9D8(temp);
     lbl_8006D95C(object->unk_56);
     mathutil_mtxA_rotate_x(object->unk_54);
@@ -9625,7 +9626,7 @@ void fn_1_65748(fn_1_65748_Event *event) {
     u8 b;
 
     effect = event->unk_8;
-    model = ((fn_1_65748_Assets *)lbl_1_bss_38458->unk_8)->unk_A8;
+    model = (fn_1_65748_Model *)FZGX_MMU_ADDR(((fn_1_65748_Assets *)lbl_1_bss_38458->unk_8)->unk_A8);
     base = 0.1f * effect->unk_B4;
     brightness = 255.0f * ((0.125f + (f32)(0.5f * base)) * (1.0f + (((lbl_1_data_1D628 = lbl_1_data_1D628 * 0x41c64e6d + 0x3039) >> 16) & 0x7fff) / 32767.0f));
 
@@ -9646,7 +9647,7 @@ void fn_1_65748(fn_1_65748_Event *event) {
     fn_80074918(1, 3, 0);
     fn_800720B0(0);
     fn_800728A8(1, 4, 1, 0);
-    fn_80073778(model->tex, 0);
+    fn_80073778((void *)FZGX_MMU_ADDR(model->tex), 0);
 
     memset(&light, 0, sizeof(light));
     red = brightness * effect->unk_1C;
@@ -9870,7 +9871,7 @@ void fn_1_660EC(ObjFx_T *this)
     scale = (this->unk_10 < 0x14) ? 0.05f * this->unk_10 : 1.0f;
     lbl_8006D7F4(((lbl_801A66A0 % 30)) / 29.0f, 0.0f, 0.0f);
     lbl_8006DB74(buf);
-    g = *(u32 *)(lbl_1_bss_38458->unk_8 + 0x1F0);
+    g = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x1F0));
     lbl_8006D9D8(&this->pad_3C[0]);
     lbl_8006DFC4(sub + 0xEC);
     mathutil_mtxA_rotate_y(this->unk_56);
@@ -10239,7 +10240,7 @@ void fn_1_67294(Obj_67294 *arg0)
 	Obj_67294 *t = arg0;
 
 	ctx = *(Ctx **)&lbl_1_bss_38458->unk_8;
-	g = ctx->unk_168;
+	g = FZGX_MMU_ADDR(ctx->unk_168);
 	a = t->unk_28;
 	lbl_8006D9D8(&t->unk_3C);
 	lbl_8006D7B0();
@@ -10316,7 +10317,7 @@ void fn_1_6755C(FnObj_6755C *obj) {
     f32 s;
     uptr manager;
 
-    manager = ((Root_6755C *)lbl_1_bss_38458->unk_8)->unk_120;
+    manager = FZGX_MMU_ADDR(((Root_6755C *)lbl_1_bss_38458->unk_8)->unk_120);
     fn_1_8636C(obj->unk_18, temp);
     lbl_8006D9D8((u8 *)obj + 0x3c);
     lbl_8006DFC4(temp);
@@ -10473,7 +10474,7 @@ void fn_1_67D0C(Obj_67D0C *arg0)
 	Obj_67D0C *t = arg0;
 
 	ctx = (*(Mid **)&lbl_1_bss_38458)->unk_8;
-	g = ctx->unk_50;
+	g = FZGX_MMU_ADDR(ctx->unk_50);
 	a = 0.3f * t->unk_B4;
 	lbl_8006D9D8(&t->unk_3C);
 	lbl_8006D7B0();
