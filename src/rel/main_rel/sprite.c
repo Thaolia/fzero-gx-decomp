@@ -1278,7 +1278,7 @@ s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, voi
 void fn_1_4FD64(void) {
     u16 *a;
     s32 i;
-    a = lbl_801A66CC->order;
+    a = ORD_TBL_ORDER(lbl_801A66CC);
     for (i = 0; i < lbl_1_bss_646D2; i++) {
         a[i] = i;
     }

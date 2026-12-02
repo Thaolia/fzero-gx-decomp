@@ -6326,10 +6326,11 @@ void fn_1_9D77C(Fn1_9D77C_Item *items, s32 count) {
 
 /* fzgx:begin fn_1_9D93C */
 s32 fn_1_9D93C(s32 arg0, u32 *arg1) {
+    /* *arg1 is the stage object's 32-bit handle in its record; the readers dereference unk_7C/unk_80 */
     if (arg0 == 0) {
-        lbl_1_data_2A7E0.unk_80 = *arg1;
+        lbl_1_data_2A7E0.unk_80 = FZGX_MMU_ADDR(*arg1);
     } else {
-        lbl_1_data_2A7E0.unk_7C = *arg1;
+        lbl_1_data_2A7E0.unk_7C = FZGX_MMU_ADDR(*arg1);
     }
     {
         s32 result;

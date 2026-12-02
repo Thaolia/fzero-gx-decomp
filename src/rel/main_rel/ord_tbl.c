@@ -24,6 +24,11 @@ void fn_1_54848(void);
  * 16-byte aligned: sprite.c's .bss ends at 0x64708 and retail places this array at 0x64710. */
 OrdTblNode lbl_1_bss_64710[0x1000] __attribute__((aligned(16)));
 
+#if !FZGX_RETAIL_LAYOUT
+/* sprite.c's draw order list, kept out of the shared cache block on the host (ord_tbl_work.h) */
+u16 fzgx_ord_tbl_order[0x400];
+#endif
+
 /* fzgx:begin fn_1_542C4 */
 /* Sets the table buffer and depth range, then resets the table (SMB1 ord_tbl_init). */
 void fn_1_542C4(OrdTblNode *buffer, s32 maxEntries, f32 depthOffset, f32 minDepth, f32 maxDepth) {

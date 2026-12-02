@@ -69,10 +69,21 @@ typedef struct OrdTblWork {
     OrdTblNode *firstEntry;
     u8 *currPtr;
     u8 *initPtr;
-    u16 order[0x400]; /* draw order of sprite.c's packets, sorted by fn_1_4FD64 */
 } OrdTblWork;
 _Static_assert(__builtin_offsetof(OrdTblWork, currSize) + 4 <= __builtin_offsetof(ColiWork, radius), "ord_tbl sizes overlap ColiWork");
 _Static_assert(__builtin_offsetof(OrdTblWork, entries) >= sizeof(ColiWork), "ord_tbl pointers overlap ColiWork");
+/* The block is three 0x400-byte locked-cache blocks (fn_800702E4(3) in game_main.c); retail already
+ * lets the order list run past them, and on the host it would start 0xA0 later, over the next block
+ * (avdisp's buffer). The host keeps the order list in its own storage (ord_tbl.c). */
+_Static_assert(sizeof(OrdTblWork) <= 0xC00, "ord_tbl work exceeds its three cache blocks");
+extern u16 fzgx_ord_tbl_order[0x400];
+#endif
+
+/* sprite.c's draw order list (u16[0x400]) */
+#if FZGX_RETAIL_LAYOUT
+#define ORD_TBL_ORDER(work) ((work)->order)
+#else
+#define ORD_TBL_ORDER(work) ((void)(work), fzgx_ord_tbl_order)
 #endif
 
 CHECK_OFFSET(OrdTblWork, entries, 0x30);
