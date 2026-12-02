@@ -35,4 +35,44 @@ typedef struct SFXZPool {
     u32 unk_22C;
 } SFXZPool;
 
+/* The pool of alpha-table objects (`lbl_12_bss_4C0`, retail 0xA8 bytes: two header words, eight 0x14-byte
+ * objects; no pointers, so retail's layout holds everywhere). fn_12_35F0 sets it up, fn_12_3570 hands out
+ * a free object, fn_12_354C releases it. The layout checks are in data/lbl_12_bss_4C0.c. */
+typedef struct SFXAlphaObject {
+    s32 active;
+    s32 changed; /* 1: the table must be rebuilt (fn_12_3508 clears it) */
+    s32 mode;
+    s32 low;
+    s32 high;
+} SFXAlphaObject;
+
+typedef struct SFXAlphaPool {
+    s32 count;       /* objects in use */
+    s32 max_objects; /* 8 */
+    SFXAlphaObject objects[8];
+} SFXAlphaPool;
+
+/* One plane of a decoded frame / output buffer. */
+typedef struct SFXPlaneBuffer {
+    void *pixels;
+    s32 width;
+    s32 height;
+    s32 pitch;
+} SFXPlaneBuffer;
+
+/* The frame block the converters read (retail 0x78 bytes; `mode` 3 is the planar YCbCr frame). The
+ * plane addresses are pointers, so on LP64 the block is wider and no raw offset reaches its fields. */
+typedef struct SFXFrameInfo {
+    s32 format;
+    SFXPlaneBuffer y;
+    SFXPlaneBuffer cb;
+    SFXPlaneBuffer cr;
+    u8 reserved_34[0x10];
+    s32 field_44;
+    s32 field_48;
+    s32 color_adjustment;
+    u8 reserved_50[0x24];
+    s32 field_74;
+} SFXFrameInfo;
+
 #endif

@@ -11,12 +11,12 @@ void fn_12_35EC(void) {
 }
 
 /* --- rel/movie_module/fn_12_35F0.c --- */
-extern u32 lbl_12_bss_4C0[42];
-extern void *memset(void *dest, int value, u32 size);
+extern SFXAlphaPool lbl_12_bss_4C0;
+extern void *memset(void *dest, int value, size_t size);
 
 void fn_12_35F0(void) {
-    memset(lbl_12_bss_4C0, 0, 0xa8);
-    lbl_12_bss_4C0[1] = 8;
+    memset(&lbl_12_bss_4C0, 0, sizeof(SFXAlphaPool));
+    lbl_12_bss_4C0.max_objects = 8;
 }
 
 /* --- rel/movie_module/fn_12_3630.c --- */
@@ -63,7 +63,7 @@ void fn_12_3670(SFXZObject *arg0, f32 farg0, f32 farg1) {
 }
 
 /* --- rel/movie_module/fn_12_3710.c --- */
-extern void *memset(void *destination, int value, u32 size);
+extern void *memset(void *destination, int value, size_t size);
 extern unsigned char *SJ_SearchTag(const SJCK *source, const char *tag, const char *terminator, SJCK *result);
 extern s32 sscanf(char *dst, const char *fmt, ...);
 extern s32 fn_12_308C(void);

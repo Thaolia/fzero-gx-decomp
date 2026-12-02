@@ -2,11 +2,20 @@
 #include "types.h"
 
 extern u8 lbl_12_bss_4E78[1028];
+#ifdef __MWERKS__
 extern u8 lbl_12_bss_527C[4];
+#else
+extern u8 *lbl_12_bss_527C;
+#endif
 
 
 /* Storage extent is known; element/field types are not recovered. */
+#ifdef __MWERKS__
 __declspec(section ".data") u8 lbl_12_bss_527C[4] __attribute__((aligned(4)));
+#else
+/* The clamp-table pointer of mpv_lib.c: pointer-wide outside MWCC. */
+__declspec(section ".data") u8 *lbl_12_bss_527C __attribute__((aligned(4)));
+#endif
 
 
 /* Storage extent is known; element/field types are not recovered. */

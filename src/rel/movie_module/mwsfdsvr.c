@@ -387,6 +387,9 @@ void fn_12_3A970(u32 arg0) {
 #pragma opt_dead_assignments off
 #pragma opt_lifetimes off
 u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: one register carries both the pointer and the
+   32-bit value here; split apart (the #else) MWCC swaps r30/r31. */
     uptr v0;
     uptr v1;
     int t0;
@@ -420,6 +423,37 @@ u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
     v1 = t2;
     v1 = ((u32)((1 - v1) | (v1 - 1)) >> 31);
     }
+#else
+    uptr v0;
+    u32 v1;
+    int t0;
+    u32 t1;
+    u32 t2;
+    v0 = (uptr)((MwsPlayer *)arg0)->sfd;
+    arg0->in_mwply_server = 1;
+    if (arg0->active != 1) {
+    v1 = 0;
+    arg0->in_mwply_server = 0;
+    } else {
+    lbl_12_bss_1CC60 = (uptr)(arg0);
+    arg0->in_sfd_server = 1;
+    t0 = fn_12_2CC24((Sig_fn_12_2CC24_MovieModuleState *)v0);
+    v1 = t0;
+    v1 = 0;
+    arg0->in_sfd_server = v1;
+    if ((s32)arg0->status == 0) {
+    arg0->decoder_server_active = v1;
+    } else {
+    arg0->decoder_server_active = 1;
+    t1 = ((u32)fn_12_3AE84( (MwsPlayer *)arg0));
+    v1 = t1;
+    }
+    arg0->in_mwply_server = 0;
+    t2 = fn_12_2CD44((Sig_fn_12_2CD44_MovieModuleState *)v0);
+    v1 = t2;
+    v1 = ((u32)((1 - v1) | (v1 - 1)) >> 31);
+    }
+#endif
     return v1;
 }
 #pragma opt_lifetimes reset

@@ -12,11 +12,11 @@ typedef struct SfdMpvInfo {
     u32 field04;
     u32 field08;
     u32 field0c;
-    u32 buf0;      /* 0x10 */
+    u8 *buf0;      /* 0x10 */
     u32 field14;
     u32 field18;
     s32 count;     /* 0x1c */
-    u32 buf1;      /* 0x20 */
+    u8 *buf1;      /* 0x20 */
 } SfdMpvInfo;
 
 #ifndef __MWERKS__

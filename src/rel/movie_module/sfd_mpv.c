@@ -11,11 +11,6 @@ typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
 #include "fzgx_run.h"
 #include "rel/movie_module/data/lbl_12_rodata_A18.h"
 
-typedef struct MovieArgs {
-    u32 field_0000;
-    u32 field_0004;
-} MovieArgs;
-
 typedef struct fn_12_270AC_MovieObject {
     u8 pad_0038[0x38];
     int field_0038;
@@ -224,7 +219,11 @@ typedef struct fn_12_28CC4_SfdMpvDecodeTimer {
 } fn_12_28CC4_SfdMpvDecodeTimer;
 
 typedef struct fn_12_28CC4_SfdHandle {
+#if FZGX_RETAIL_LAYOUT
     SfdTransportSetup *transport_setup;
+#else
+    u8 reserved_0000[4];
+#endif
     u8 reserved_0004[0x968];
     s32 decode_wait;
     u8 reserved_0970[0x350];
@@ -233,7 +232,15 @@ typedef struct fn_12_28CC4_SfdHandle {
     s32 video_buffer;
     u8 reserved_1B3C[0xC];
     s32 video_total;
+    u8 reserved_1B4C[SFD_MOVIE_BODY_SIZE - 0x1B4C];
 } fn_12_28CC4_SfdHandle;
+
+/* the audio entry of the transport setup the movie was created with */
+#if FZGX_RETAIL_LAYOUT
+#define SFMPV_AUDIO_TRANSPORT(h) ((h)->transport_setup->audio_transport)
+#else
+#define SFMPV_AUDIO_TRANSPORT(h) SFD_TRANSPORT_INTERFACE(h, 3)
+#endif
 
 typedef struct fn_12_29FF8_MovieModule {
     u8 pad_0000[0x2c];
@@ -327,7 +334,7 @@ typedef struct fn_12_28304_SfdHandle {
 
 typedef struct SfdBufferChunk {
     unsigned char *data;
-    long len;
+    s32 len;
 } SfdBufferChunk;
 
 typedef struct SfdBufferTransfer {
@@ -352,7 +359,7 @@ typedef struct SfdBufferTransfer {
 
 
 
-extern s32 fn_12_C218(void *arg0, MovieArgs *args, s32 *result);
+extern s32 fn_12_C218(void *arg0, SJCK *args, s32 *result);
 extern s32 fn_12_24A88(void *object, s32 error);
 extern s32 fn_12_2D73C(u8 *base, int index);
 extern void fn_12_24970(void *work);
@@ -396,8 +403,6 @@ extern u32 lbl_12_bss_96A0;
 #define SFDMPV_DEFAULTS_ADDR ((u32 *)&lbl_12_bss_96A0)
 #define SFDMPV_DEF_BUFFERS(g) (&(g)[1])
 #define SFDMPV_DEF_PAIR(g) (&(g)[17])
-#define SFDMPV_DEF_INFO0(g) (&(g)[19])
-#define SFDMPV_DEF_INFO8(g) (&(g)[21])
 #define SFDMPV_DEF_INFO(g) ((u8 *)(g) + 0x4c)
 #define SFDMPV_DEF_HEAD(g) ((g)[0])
 #else
@@ -405,8 +410,6 @@ extern u32 lbl_12_bss_96A0;
 #define SFDMPV_DEFAULTS_ADDR (&lbl_12_bss_96A0)
 #define SFDMPV_DEF_BUFFERS(g) ((g)->buffers)
 #define SFDMPV_DEF_PAIR(g) ((g)->pair)
-#define SFDMPV_DEF_INFO0(g) (&(g)->info.field00)
-#define SFDMPV_DEF_INFO8(g) (&(g)->info.field08)
 #define SFDMPV_DEF_INFO(g) ((u8 *)&(g)->info)
 #define SFDMPV_DEF_HEAD(g) ((g)->head)
 #endif
@@ -483,12 +486,12 @@ extern int fn_12_2A85C(void *);
 #pragma opt_propagation off
 int fn_12_267C0(fn_12_267C0_MovieObject *self) {
     MovieData * fzgx_live;
-    uptr fzgx_value;
+    u8 *fzgx_value;
     MovieData *movie;
     SfmpvWork *state;
     MovieData *data;
     void *ctx;
-    MovieArgs args;
+    SJCK args;
     s32 out;
     s32 result;
     s32 success;
@@ -511,9 +514,9 @@ int fn_12_267C0(fn_12_267C0_MovieObject *self) {
     } else {
         ctx = state->decoder;
         self->blob = data->blob;
-        fzgx_value = (uptr)((u8 *)data + 0x34);
-        args.field_0000 = fzgx_value;
-        args.field_0004 = (u32)data->field_0234;
+        fzgx_value = (u8 *)data + 0x34;
+        args.data = fzgx_value;
+        args.len = data->field_0234;
         if (fn_12_C218(ctx, &args, &out) != 0) {
             result = fn_12_24A88(self, 0xff000f1b);
         } else {
@@ -694,13 +697,6 @@ int fn_12_26C24(void) {
 /* fzgx:begin fn_12_26C2C */
 /* --- rel/movie_module/fn_12_26C2C.c --- */
 
-struct Copy8 {
-    u32 a[2];
-};
-
-struct Copy28 {
-    u32 a[7];
-};
 
 
 
@@ -719,8 +715,7 @@ int fn_12_26C2C(void *module) {
         return 0;
     }
 
-    *(struct Copy8 *)SFDMPV_DEF_INFO0(globals) = *(struct Copy8 *)&entry->info.field00;
-    *(struct Copy28 *)SFDMPV_DEF_INFO8(globals) = *(struct Copy28 *)&entry->info.field08;
+    *(SfdMpvInfo *)SFDMPV_DEF_INFO(globals) = entry->info;
     memcpy(SFDMPV_DEF_PAIR(globals), entry->pair, sizeof(entry->pair));
     memcpy(SFDMPV_DEF_BUFFERS(globals), entry->bufs, sizeof(entry->bufs));
 
@@ -921,7 +916,7 @@ s32 fn_12_27224(void *arg0, MPVPictureAttributes *arg1, MPVFrameBuffers *arg2, S
     s32 h_align16;
     s32 offset_cur;
     s32 offset_half;
-    u8 *table;
+    MPVPlaneSet *table;
     MPVPlaneSet *row_cur;
     SfmpvFrame *t0;
 
@@ -983,10 +978,10 @@ s32 fn_12_27224(void *arg0, MPVPictureAttributes *arg1, MPVFrameBuffers *arg2, S
             list_bits->plane_index[1] = (list_bits->plane_index[1] ^ 1);
         }
 
-        table = (u8 *)list_bits->planes;
-        row_cur = (MPVPlaneSet *)(table + (list_bits->plane_index[0] << 4));
+        table = list_bits->planes;
+        row_cur = &table[list_bits->plane_index[0]];
         arg2->forward = *row_cur;
-        row_half = (MPVPlaneSet *)(table + (list_bits->plane_index[1] << 4));
+        row_half = &table[list_bits->plane_index[1]];
         arg2->backward = *row_half;
     }
 
@@ -1298,7 +1293,7 @@ int fn_12_27884(MovieModule *arg0, int *arg1) {
 /* --- rel/movie_module/fn_12_27C58.c --- */
 typedef struct fn_12_27C58_SJCK {
     unsigned char *data;
-    long len;
+    s32 len;
 } fn_12_27C58_SJCK;
 
 typedef struct fn_12_27C58_SJ fn_12_27C58_SJ;
@@ -1312,7 +1307,7 @@ struct fn_12_27C58_SJInterface {
     void (*destroy)(fn_12_27C58_SJ *sj);
     const void *(*get_uuid)(fn_12_27C58_SJ *sj);
     void (*reset)(fn_12_27C58_SJ *sj);
-    void (*get_chunk)(fn_12_27C58_SJ *sj, long channel, long max_size, fn_12_27C58_SJCK *chunk);
+    void (*get_chunk)(fn_12_27C58_SJ *sj, s32 channel, s32 max_size, fn_12_27C58_SJCK *chunk);
     void (*unget_chunk)(fn_12_27C58_SJ *sj, int channel, fn_12_27C58_SJCK *chunk);
     void (*put_chunk)(fn_12_27C58_SJ *sj, int channel, fn_12_27C58_SJCK *chunk);
     int (*get_num_data)(fn_12_27C58_SJ *sj, int channel);
@@ -1423,7 +1418,7 @@ int fn_12_27C58(fn_12_27C58_SfdHandle *handle, SfdMpvPlaybackSettings *settings)
     if (frame_size * 2 > configured_size * 2) {
         return fn_12_24A88(handle, 0xFF000F17);
     }
-    frame_buffer = (unsigned char *)(uptr)work->info.buf1;
+    frame_buffer = work->info.buf1;
     if (frame_buffer == 0) {
         frame_count = requested_count;
     } else {
@@ -1439,7 +1434,7 @@ int fn_12_27C58(fn_12_27C58_SfdHandle *handle, SfdMpvPlaybackSettings *settings)
         if (frame_count < requested_count) {
             return fn_12_24A88(handle, 0xFF000F17);
         }
-        reference_buffer = (unsigned char *)(uptr)work->info.buf0;
+        reference_buffer = work->info.buf0;
         work->pair[0] = reference_buffer;
         work->pair[1] = reference_buffer + frame_size;
         for (i = 0; i < frame_count; i++) {
@@ -1911,7 +1906,7 @@ static inline s32 sfmpv_GetAudioConcatTime(fn_12_28CC4_SfdHandle *handle) {
     s32 sample_rate;
     s32 concat_time;
 
-    if (handle->transport_setup->audio_transport != &lbl_12_rodata_A18) {
+    if (SFMPV_AUDIO_TRANSPORT(handle) != &lbl_12_rodata_A18) {
         samples = 0;
         sample_rate = 44100;
     } else if (fn_12_22FBC(handle, &samples, &sample_rate) == 0) {
@@ -2035,8 +2030,8 @@ static inline const u8 *sfmpv_SearchTransferDelimiter(SfdBufferTransfer *transfe
                                                       int delimiter_mask, int *code) {
     u8 boundary[8];
     const u8 *delimiter;
-    long tail;
-    long head;
+    s32 tail;
+    s32 head;
     int i;
     int found_code;
     delimiter = fn_12_A0D8(transfer->chunks[0].data, transfer->chunks[0].len, delimiter_mask);
@@ -2069,11 +2064,11 @@ static inline const u8 *sfmpv_SearchTransferDelimiter(SfdBufferTransfer *transfe
 static inline int sfmpv_DelimiterOffset(const SfdBufferTransfer *transfer, const u8 *delimiter) {
     if (transfer->chunks[0].data <= delimiter &&
         delimiter < transfer->chunks[0].data + transfer->chunks[0].len) {
-        return delimiter - transfer->chunks[0].data;
+        return (int)(delimiter - transfer->chunks[0].data);
     }
     if (transfer->chunks[1].data <= delimiter &&
         delimiter < transfer->chunks[1].data + transfer->chunks[1].len) {
-        return transfer->chunks[0].len + (delimiter - transfer->chunks[1].data);
+        return transfer->chunks[0].len + (int)(delimiter - transfer->chunks[1].data);
     }
     return 0;
 }
@@ -2194,8 +2189,8 @@ int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_ty
 
 static inline const unsigned char *fn_12_29524_sfmpv_SearchTransferDelimiter(SfdBufferTransfer *transfer, int delimiter_mask, int *code) { unsigned char boundary[8];
     const unsigned char *delimiter;
-    long tail;
-    long head;
+    s32 tail;
+    s32 head;
     int i;
     int found_code;
     delimiter = ((const unsigned char *)fn_12_A0D8((u8 *)(transfer->chunks[0].data), transfer->chunks[0].len, delimiter_mask));
@@ -2299,11 +2294,11 @@ typedef struct SfdTransportInterface SfdTransportInterface;
 
 
 
-static inline int fn_12_298AC_sfmpv_DelimiterOffset(const SfdBufferTransfer *transfer, const unsigned char *delimiter) { if (transfer->chunks[0].data <= delimiter && delimiter < transfer->chunks[0].data + transfer->chunks[0].len) { return delimiter - transfer->chunks[0].data;
+static inline int fn_12_298AC_sfmpv_DelimiterOffset(const SfdBufferTransfer *transfer, const unsigned char *delimiter) { if (transfer->chunks[0].data <= delimiter && delimiter < transfer->chunks[0].data + transfer->chunks[0].len) { return (int)(delimiter - transfer->chunks[0].data);
     }
     if (transfer->chunks[1].data <= delimiter &&
         delimiter < transfer->chunks[1].data + transfer->chunks[1].len) {
-        return transfer->chunks[0].len + (delimiter - transfer->chunks[1].data);
+        return transfer->chunks[0].len + (int)(delimiter - transfer->chunks[1].data);
     }
     return 0;
 }
@@ -2311,8 +2306,8 @@ static inline int fn_12_298AC_sfmpv_DelimiterOffset(const SfdBufferTransfer *tra
 static inline const unsigned char *sfmpv_BsearchTransferDelimiter(const SfdBufferTransfer *transfer, int delimiter_mask, int *code) { const unsigned char *delimiter;
     if (transfer->chunks[1].len != 0) {
         unsigned char boundary[8];
-        long tail;
-        long head;
+        s32 tail;
+        s32 head;
         int i;
         delimiter = ((void *)fn_12_A1C4((char *)(transfer->chunks[1].data + transfer->chunks[1].len),
                                transfer->chunks[1].len, delimiter_mask));
@@ -2633,7 +2628,7 @@ int fn_12_2A434(void *module, void *source, int count, int stride) {
 
 /* fzgx:begin fn_12_2A508 */
 u32 fn_12_2A508(uptr arg0) {
-    uptr v0;
+    u32 v0;
     u32 t0, t1, t2;
     t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
@@ -2643,8 +2638,7 @@ u32 fn_12_2A508(uptr arg0) {
     v0 = t1;
     v0 = 0;
     } else {
-    v0 = arg0;
-    t2 = fn_12_2A85C((void *)v0);
+    t2 = fn_12_2A85C((void *)arg0);
     v0 = t2;
     }
     return v0;

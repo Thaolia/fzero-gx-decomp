@@ -177,6 +177,36 @@ typedef struct SfdBufferCreateConfig {
     int ring_alignment;
 } SfdBufferCreateConfig;
 
+/* The whole create configuration handed to fn_12_2BCF4 (retail 0x44 bytes): the buffer part, the
+ * decoder's limits and the memory the movie object lives in. The movie keeps a copy of it (reset
+ * re-creates a movie from it): retail in the first 0x44 bytes of the body, elsewhere in
+ * SfdMovie.host with the integer words also stored in the body (SfdCreateConfigBody). */
+typedef struct SfdMovieCreateConfig {
+    SfdBufferCreateConfig buffer;
+    int picture_user_buffer_minimum;
+    int maximum_width;
+    int maximum_height;
+    int video_output_format;
+    unsigned char *handle_memory;
+    int handle_memory_size;
+} SfdMovieCreateConfig;
+
+/* The configuration copy in the movie body (first 0x44 bytes), the words views of the body read:
+ * retail's layout with a 4-byte slot where the configuration holds a pointer. */
+typedef struct SfdCreateConfigBody {
+    SFD_SLOT(const SfdTransportSetupTable *, transport_setup);
+    SFD_SLOT(unsigned char *, memory);
+    int buffer_sizes[7];
+    int field_24;
+    int ring_alignment;
+    int picture_user_buffer_minimum;
+    int maximum_width;
+    int maximum_height;
+    int video_output_format;
+    SFD_SLOT(unsigned char *, handle_memory);
+    int handle_memory_size;
+} SfdCreateConfigBody;
+
 /* The transport setup (SfdTransportSetup of mwsfdcre.c): the interface of each entry, or null for
  * a transport the movie does not use. It is the first member of the create configuration. */
 struct SfdTransportSetupTable {
@@ -220,6 +250,8 @@ CHECK_SIZE(SfdAdxtWork, 0x50);
 CHECK_SIZE(SfdRingChunks, 0x1C);
 CHECK_SIZE(SfdSupply, 0x18);
 CHECK_SIZE(SfdBufferCreateConfig, 0x2C);
+CHECK_SIZE(SfdMovieCreateConfig, 0x44);
+CHECK_SIZE(SfdCreateConfigBody, 0x44);
 
 /* A buffer seen from the address of its slot-sized stride (movie object + i * SFD_BUFFER_SIZE). */
 typedef struct SfdBufferSlotView {

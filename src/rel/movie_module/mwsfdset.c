@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mws_player.h"
 
 typedef struct Fn12_3A600_Result {
     u8 _pad0[0x04];
@@ -27,15 +28,7 @@ typedef struct Fn12_39DA0_Result {
     u8 _tail[0x2c];
 } Fn12_39DA0_Result;
 
-typedef struct Fn12_39E00_Object {
-    u32 unk0;
-    s32 unk4;
-} Fn12_39E00_Object;
 
-typedef struct Fn12_3A384_Object {
-    u8 _pad[0x44];
-    uptr value;
-} Fn12_3A384_Object;
 
 typedef struct Fn12_3A400_Result {
     u8 _pad0[0x28];
@@ -49,15 +42,6 @@ typedef struct Fn12_3A4CC_Result {
     u8 _pad28[0x20];
 } Fn12_3A4CC_Result;
 
-#ifndef FZGX_TYPEDEF_Fn12_39A68_Object
-#define FZGX_TYPEDEF_Fn12_39A68_Object
-typedef struct Fn12_39A68_Object {
-    u8 _pad0[4];
-    s32 unk4;
-    u8 _pad8[0x38];
-    uptr unk40;
-} Fn12_39A68_Object;
-#endif
 extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);
@@ -68,7 +52,7 @@ extern char lbl_12_rodata_2718[304];
 extern int fn_12_2D888(u8 *base, int index, int value);
 extern char lbl_12_rodata_287C[52];
 extern char lbl_12_rodata_2914[44];
-extern s32 fn_12_3412C(Fn12_39E00_Object *object, void *arg);
+extern s32 fn_12_3412C(MwsPlayer *object, void *arg);
 extern char lbl_12_rodata_2940[44];
 extern void fn_12_34150(void *object, void *arg0, void *arg1);
 extern char lbl_12_rodata_296C[44];
@@ -91,7 +75,7 @@ extern const char lbl_12_rodata_2B28[38];
 extern s32 fn_12_2DA6C(void *module);
 extern char lbl_12_rodata_2B50[48];
 extern void fn_12_34FA8(void *arg);
-extern void fn_12_3428C(Fn12_3A384_Object *object, u32 value);
+extern void fn_12_3428C(MwsPlayer *object, u32 value);
 extern char lbl_12_rodata_2B80[48];
 extern int fn_12_2D664(u8 *base, u8 *out);
 extern char lbl_12_rodata_2BB0[45];
@@ -108,21 +92,15 @@ extern char lbl_12_rodata_2CF4[45];
 /* fzgx:begin fn_12_39CA4 */
 /* --- rel/movie_module/fn_12_39CA4.c --- */
 /* --- rel/movie_module/fn_12_39CA4.c --- */
-typedef struct MovieObject {
-    u8 pad0[4];
-    s32 value;
-    u8 pad8[0x124];
-    void *result;
-} MovieObject;
 
 
-void *fn_12_39CA4(MovieObject *object) {
+void *fn_12_39CA4(MwsPlayer *object) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -130,28 +108,22 @@ void *fn_12_39CA4(MovieObject *object) {
         return 0;
     }
 
-    return object->result;
+    return object->input_sj;
 }
 /* fzgx:end fn_12_39CA4 */
 
 /* fzgx:begin fn_12_39CF8 */
 /* --- rel/movie_module/fn_12_39CF8.c --- */
-typedef struct Fn12_39CF8_Object {
-    u8 _pad0[4];
-    s32 unk4;
-    u8 _pad8[0x38];
-    u32 unk40;
-} Fn12_39CF8_Object;
 
 
-s32 fn_12_39CF8(Fn12_39CF8_Object *object, s32 mode) {
+s32 fn_12_39CF8(MwsPlayer *object, s32 mode) {
     s32 state;
     uptr resource;
 
     if (object == 0) {
         state = 0;
     } else {
-        state = object->unk4;
+        state = object->active;
     }
 
     if (state == 0) {
@@ -167,14 +139,14 @@ s32 fn_12_39CF8(Fn12_39CF8_Object *object, s32 mode) {
     if (object == 0) {
         state = 0;
     } else {
-        state = object->unk4;
+        state = object->active;
     }
 
     if (state == 0) {
         MWSFSVM_Error(lbl_12_rodata_2718);
         resource = 0;
     } else {
-        resource = object->unk40;
+        resource = (uptr)object->sfd;
     }
 
     return fn_12_2D888( (u8 *)(uptr)(resource), 7, mode != 1);
@@ -183,29 +155,23 @@ s32 fn_12_39CF8(Fn12_39CF8_Object *object, s32 mode) {
 
 /* fzgx:begin fn_12_39DA0 */
 /* --- rel/movie_module/fn_12_39DA0.c --- */
-typedef struct Fn12_39DA0_Object {
-    u32 unk0;
-    s32 unk4;
-    u8 _pad[0x38];
-    void *unk40;
-} Fn12_39DA0_Object;
 
 
 
-u32 fn_12_39DA0(Fn12_39DA0_Object *object) {
+u32 fn_12_39DA0(MwsPlayer *object) {
     s32 valid;
     Fn12_39DA0_Result result;
 
     if (object == 0) {
         valid = 0;
     } else {
-        valid = object->unk4;
+        valid = object->active;
     }
     if (valid == 0) {
         MWSFSVM_Error(lbl_12_rodata_287C);
         return 0;
     }
-    fn_12_2D58C((void *)(object->unk40), &result);
+    fn_12_2D58C((void *)(object->sfd), &result);
     return result.value;
 }
 /* fzgx:end fn_12_39DA0 */
@@ -215,13 +181,13 @@ u32 fn_12_39DA0(Fn12_39DA0_Object *object) {
 /* --- rel/movie_module/fn_12_39E00.c --- */
 
 
-s32 fn_12_39E00(Fn12_39E00_Object *object, void *arg) {
+s32 fn_12_39E00(MwsPlayer *object, void *arg) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -235,19 +201,15 @@ s32 fn_12_39E00(Fn12_39E00_Object *object, void *arg) {
 
 /* fzgx:begin fn_12_39E54 */
 /* --- rel/movie_module/fn_12_39E54.c --- */
-typedef struct Fn12_39E54_Object {
-    u32 unk0;
-    u32 unk4;
-} Fn12_39E54_Object;
 
 
-void fn_12_39E54(Fn12_39E54_Object *object, void *arg0, void *arg1) {
+void fn_12_39E54(MwsPlayer *object, void *arg0, void *arg1) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -260,19 +222,15 @@ void fn_12_39E54(Fn12_39E54_Object *object, void *arg0, void *arg1) {
 
 /* fzgx:begin fn_12_39EA4 */
 /* --- rel/movie_module/fn_12_39EA4.c --- */
-typedef struct Fn12_39EA4_Object {
-    u32 unk0;
-    u32 unk4;
-} Fn12_39EA4_Object;
 
 
-s32 fn_12_39EA4(Fn12_39EA4_Object *object) {
+s32 fn_12_39EA4(MwsPlayer *object) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -286,19 +244,15 @@ s32 fn_12_39EA4(Fn12_39EA4_Object *object) {
 
 /* fzgx:begin fn_12_39EF8 */
 /* --- rel/movie_module/fn_12_39EF8.c --- */
-typedef struct Fn12_39EF8_Object {
-    u32 unk0;
-    s32 unk4;
-} Fn12_39EF8_Object;
 
 
-void fn_12_39EF8(Fn12_39EF8_Object *object, void *arg) {
+void fn_12_39EF8(MwsPlayer *object, void *arg) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -311,21 +265,15 @@ void fn_12_39EF8(Fn12_39EF8_Object *object, void *arg) {
 
 /* fzgx:begin fn_12_39F48 */
 /* --- rel/movie_module/fn_12_39F48.c --- */
-typedef struct Fn12_39F48_Object {
-    u32 unk0;
-    s32 unk4;
-    u8 _pad[0x38];
-    void *unk40;
-} Fn12_39F48_Object;
 
 
-void fn_12_39F48(Fn12_39F48_Object *object, s32 *result, s32 *status) {
+void fn_12_39F48(MwsPlayer *object, s32 *result, s32 *status) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_29C4);
@@ -334,7 +282,7 @@ void fn_12_39F48(Fn12_39F48_Object *object, s32 *result, s32 *status) {
         return;
     }
 
-    if (fn_12_2E8C8(object->unk40, result, status) != 0) {
+    if (fn_12_2E8C8(object->sfd, result, status) != 0) {
         fn_12_38A0C(-0x135);
         MWSFSVM_Error(lbl_12_rodata_29F0);
         *result = 0;
@@ -348,28 +296,22 @@ void fn_12_39F48(Fn12_39F48_Object *object, s32 *result, s32 *status) {
 /* fzgx:end fn_12_39F48 */
 
 /* fzgx:begin fn_12_3A018 */
-typedef struct Fn12_3A018_Object {
-    u32 unk0;
-    s32 unk4;
-    u8 _pad[0x38];
-    uptr unk40;
-} Fn12_3A018_Object;
 
 
-u32 fn_12_3A018(Fn12_3A018_Object *object) {
+u32 fn_12_3A018(MwsPlayer *object) {
     s32 value;
     u8 local[0x3c];
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2A14);
         return 0;
     }
-    fn_12_2D58C((void *)object->unk40, local);
+    fn_12_2D58C((void *)object->sfd, local);
     return *(u32 *)local;
 }
 /* fzgx:end fn_12_3A018 */
@@ -377,29 +319,23 @@ u32 fn_12_3A018(Fn12_3A018_Object *object) {
 /* fzgx:begin fn_12_3A078 */
 /* --- rel/movie_module/fn_12_3A078.c --- */
 /* --- rel/movie_module/fn_12_3A078.c --- */
-typedef struct Fn12_3A078_Object {
-    u32 unk0;
-    s32 unk4;
-    u8 _pad[0x38];
-    uptr unk40;
-} Fn12_3A078_Object;
 
 
-u32 fn_12_3A078(Fn12_3A078_Object *object) {
+u32 fn_12_3A078(MwsPlayer *object) {
     s32 value;
     u32 result;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2A48);
         return 0;
     }
 
-    if (fn_12_2A55C( (void *)(uptr)(object->unk40), (int *)(u32 *)(&result)) != 0) {
+    if (fn_12_2A55C( (void *)(uptr)(object->sfd), (int *)(u32 *)(&result)) != 0) {
         MWSFSVM_Error(lbl_12_rodata_2A7C);
     }
     return result;
@@ -408,29 +344,23 @@ u32 fn_12_3A078(Fn12_3A078_Object *object) {
 
 /* fzgx:begin fn_12_3A0F0 */
 /* --- rel/movie_module/fn_12_3A0F0.c --- */
-typedef struct Fn12_3A0F0_Object {
-    u32 unk0;
-    s32 unk4;
-    u8 _pad[0x38];
-    uptr unk40;
-} Fn12_3A0F0_Object;
 
 
-s32 fn_12_3A0F0(Fn12_3A0F0_Object *object) {
+s32 fn_12_3A0F0(MwsPlayer *object) {
     s32 value;
     s32 result;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2A98);
         return -1;
     }
 
-    fn_12_2D74C( (u8 *)(uptr)(object->unk40), 15, (u32 *)(s32 *)(&result));
+    fn_12_2D74C( (u8 *)(uptr)(object->sfd), 15, (u32 *)(s32 *)(&result));
     switch (result) {
     case 0:
         return 0;
@@ -447,24 +377,16 @@ s32 fn_12_3A0F0(Fn12_3A0F0_Object *object) {
 
 /* fzgx:begin fn_12_3A1A4 */
 /* --- rel/movie_module/fn_12_3A1A4.c --- */
-typedef struct Fn12_3A1A4_Object {
-    u8 _pad0[4];
-    s32 unk4;
-    u8 _pad8[4];
-    s32 unkC;
-    u8 _pad10[0x30];
-    u32 unk40;
-} Fn12_3A1A4_Object;
 
 
-void fn_12_3A1A4(Fn12_3A1A4_Object *object, s32 mode) {
+void fn_12_3A1A4(MwsPlayer *object, s32 mode) {
     s32 state;
     uptr resource;
 
     if (object == 0) {
         state = 0;
     } else {
-        state = object->unk4;
+        state = object->active;
     }
 
     if (state == 0) {
@@ -472,7 +394,7 @@ void fn_12_3A1A4(Fn12_3A1A4_Object *object, s32 mode) {
         return;
     }
 
-    resource = object->unk40;
+    resource = (uptr)object->sfd;
     if (mode == 0) {
         fn_12_2D888( (u8 *)(uptr)(resource), 15, 0);
         return;
@@ -484,7 +406,7 @@ void fn_12_3A1A4(Fn12_3A1A4_Object *object, s32 mode) {
     }
 
     if (mode == 2) {
-        if (object->unkC == 1) {
+        if (object->create.file_type == 1) {
             fn_12_2D888( (u8 *)(uptr)(resource), 15, 2);
         } else {
             fn_12_2D888( (u8 *)(uptr)(resource), 15, 1);
@@ -495,22 +417,15 @@ void fn_12_3A1A4(Fn12_3A1A4_Object *object, s32 mode) {
 
 /* fzgx:begin fn_12_3A264 */
 /* --- rel/movie_module/fn_12_3A264.c --- */
-typedef struct Fn12_3A264_Object {
-    u8 _pad0[4];
-    s32 unk4;
-    s32 unk8;
-    u8 _padC[0x34];
-    void *unk40;
-} Fn12_3A264_Object;
 
 
-s32 fn_12_3A264(Fn12_3A264_Object *object) {
+s32 fn_12_3A264(MwsPlayer *object) {
     s32 state;
 
     if (object == 0) {
         state = 0;
     } else {
-        state = object->unk4;
+        state = object->active;
     }
 
     if (state == 0) {
@@ -519,8 +434,8 @@ s32 fn_12_3A264(Fn12_3A264_Object *object) {
         return 0;
     }
 
-    if (object->unk8 == 2) {
-        state = fn_12_2DA6C(object->unk40);
+    if (object->status == 2) {
+        state = fn_12_2DA6C(object->sfd);
         if (state == 4 || state == 6) {
             return 2;
         }
@@ -530,22 +445,16 @@ s32 fn_12_3A264(Fn12_3A264_Object *object) {
         return 1;
     }
 
-    return object->unk8;
+    return object->status;
 }
 /* fzgx:end fn_12_3A264 */
 
 /* fzgx:begin fn_12_3A300 */
 /* --- rel/movie_module/fn_12_3A300.c --- */
 /* --- rel/movie_module/fn_12_3A300.c --- */
-typedef struct Fn12_3A300_Object {
-    u8 _pad0[4];
-    u32 unk4;
-    u8 _pad8[0x38];
-    u32 unk40;
-} Fn12_3A300_Object;
 
 
-void fn_12_3A300(Fn12_3A300_Object *object, u32 value) {
+void fn_12_3A300(MwsPlayer *object, u32 value) {
     int state;
     u32 duration;
     uptr resource;
@@ -553,7 +462,7 @@ void fn_12_3A300(Fn12_3A300_Object *object, u32 value) {
     if (object == 0) {
         state = 0;
     } else {
-        state = object->unk4;
+        state = object->active;
     }
 
     if (state == 0) {
@@ -561,7 +470,7 @@ void fn_12_3A300(Fn12_3A300_Object *object, u32 value) {
     } else {
         duration = value * 1000;
         if (object) {
-            resource = object->unk40;
+            resource = (uptr)object->sfd;
         } else {
             resource = 0;
         }
@@ -572,16 +481,12 @@ void fn_12_3A300(Fn12_3A300_Object *object, u32 value) {
 
 /* fzgx:begin fn_12_3A36C */
 /* --- rel/movie_module/fn_12_3A36C.c --- */
-typedef struct Fn12_3A36C_Object {
-    u32 unk0;
-    u32 unk4;
-} Fn12_3A36C_Object;
 
-s32 fn_12_3A36C(Fn12_3A36C_Object *object) {
+s32 fn_12_3A36C(MwsPlayer *object) {
     if (object == 0) {
         return 0;
     }
-    return object->unk4;
+    return object->active;
 }
 /* fzgx:end fn_12_3A36C */
 
@@ -589,25 +494,21 @@ s32 fn_12_3A36C(Fn12_3A36C_Object *object) {
 /* --- rel/movie_module/fn_12_3A384.c --- */
 
 
-void fn_12_3A384(Fn12_3A384_Object *object, u32 value) {
-    fn_12_34FA8( (void *)(uptr)(object->value));
+void fn_12_3A384(MwsPlayer *object, u32 value) {
+    fn_12_34FA8( (void *)(uptr)(object->stream));
     fn_12_3428C(object, value);
 }
 /* fzgx:end fn_12_3A384 */
 
 /* fzgx:begin fn_12_3A3CC */
 /* --- rel/movie_module/fn_12_3A3CC.c --- */
-typedef struct Fn12_3A3CC_Object {
-    u8 _pad[0x40];
-    u32 value;
-} Fn12_3A3CC_Object;
 
 
-u32 fn_12_3A3CC(Fn12_3A3CC_Object *object, int condition, int value) {
+u32 fn_12_3A3CC(MwsPlayer *object, int condition, int value) {
     uptr sfd;
 
     if (object != 0) {
-        sfd = object->value;
+        sfd = (uptr)object->sfd;
     } else {
         sfd = 0;
     }
@@ -617,55 +518,43 @@ u32 fn_12_3A3CC(Fn12_3A3CC_Object *object, int condition, int value) {
 
 /* fzgx:begin fn_12_3A400 */
 /* --- rel/movie_module/fn_12_3A400.c --- */
-typedef struct Fn12_3A400_Object {
-    u32 _pad0;
-    u32 value;
-    u8 _pad8[0x38];
-    void *data;
-} Fn12_3A400_Object;
 
 
 
-s32 fn_12_3A400(Fn12_3A400_Object *object) {
+s32 fn_12_3A400(MwsPlayer *object) {
     Fn12_3A400_Result result;
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2B80);
         return -1;
     }
-    fn_12_2D664( (u8 *)(void *)(object->data), (u8 *)(Fn12_3A400_Result *)(&result));
+    fn_12_2D664( (u8 *)(void *)(object->sfd), (u8 *)(Fn12_3A400_Result *)(&result));
     return result.value;
 }
 /* fzgx:end fn_12_3A400 */
 
 /* fzgx:begin fn_12_3A460 */
 /* --- rel/movie_module/fn_12_3A460.c --- */
-typedef struct Fn12_3A460_Object {
-    u32 unk0;
-    s32 unk4;
-    u8 _pad[0x38];
-    void *unk40;
-} Fn12_3A460_Object;
 
 
-void fn_12_3A460(Fn12_3A460_Object *object, const char *name) {
+void fn_12_3A460(MwsPlayer *object, const char *name) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->unk4;
+        value = object->active;
     }
 
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2BB0);
-    } else if (fn_12_2ACA8(object->unk40, name) != 0) {
+    } else if (fn_12_2ACA8(object->sfd, name) != 0) {
         MWSFSVM_Error(lbl_12_rodata_2BE0);
     }
 }
@@ -674,23 +563,17 @@ void fn_12_3A460(Fn12_3A460_Object *object, const char *name) {
 /* fzgx:begin fn_12_3A4CC */
 /* --- rel/movie_module/fn_12_3A4CC.c --- */
 /* --- rel/movie_module/fn_12_3A4CC.c --- */
-typedef struct Fn12_3A4CC_Object {
-    u8 _pad0[0x04];
-    s32 value;
-    u8 _pad8[0x38];
-    void *data;
-} Fn12_3A4CC_Object;
 
 
 
-s32 fn_12_3A4CC(Fn12_3A4CC_Object *object) {
+s32 fn_12_3A4CC(MwsPlayer *object) {
     s32 value;
     Fn12_3A4CC_Result result;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -698,33 +581,27 @@ s32 fn_12_3A4CC(Fn12_3A4CC_Object *object) {
         return -1;
     }
 
-    fn_12_2D664( (u8 *)(void *)(object->data), (u8 *)(Fn12_3A4CC_Result *)(&result));
+    fn_12_2D664( (u8 *)(void *)(object->sfd), (u8 *)(Fn12_3A4CC_Result *)(&result));
     return result.value;
 }
 /* fzgx:end fn_12_3A4CC */
 
 /* fzgx:begin fn_12_3A52C */
 /* --- rel/movie_module/fn_12_3A52C.c --- */
-typedef struct Fn12_3A52C_Object {
-    u8 _pad0[0x04];
-    u32 value;
-    u8 _pad8[0x38];
-    void *movie;
-} Fn12_3A52C_Object;
 
 
-void fn_12_3A52C(Fn12_3A52C_Object *object, int argument) {
+void fn_12_3A52C(MwsPlayer *object, int argument) {
     int value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
 
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2C3C);
-    } else if (fn_12_2AD10(object->movie, argument) != 0) {
+    } else if (fn_12_2AD10(object->sfd, argument) != 0) {
         MWSFSVM_Error(lbl_12_rodata_2C6C);
     }
 }
@@ -732,28 +609,22 @@ void fn_12_3A52C(Fn12_3A52C_Object *object, int argument) {
 
 /* fzgx:begin fn_12_3A598 */
 /* --- rel/movie_module/fn_12_3A598.c --- */
-typedef struct Fn12_3A598_Object {
-    u32 unk0;
-    u32 unk4;
-    u8 _pad[0x38];
-    u32 unk40;
-} Fn12_3A598_Object;
 
 
 #pragma opt_propagation off
-void fn_12_3A598(Fn12_3A598_Object *object, s32 value) {
+void fn_12_3A598(MwsPlayer *object, s32 value) {
     int status;
     uptr resource;
 
     if (object == 0) {
         status = 0;
     } else {
-        status = object->unk4;
+        status = object->active;
     }
     if (status == 0) {
         MWSFSVM_Error(lbl_12_rodata_2C94);
     } else {
-        resource = object->unk40;
+        resource = (uptr)object->sfd;
         fn_12_2D888( (u8 *)(uptr)(resource), 4, value != 1);
     }
 }
@@ -763,16 +634,10 @@ void fn_12_3A598(Fn12_3A598_Object *object, s32 value) {
 #pragma opt_propagation reset
 
 /* --- rel/movie_module/fn_12_3A600.c --- */
-typedef struct Fn12_3A600_Object {
-    u8 _pad0[0x04];
-    s32 value;
-    u8 _pad8[0x38];
-    void *data;
-} Fn12_3A600_Object;
 
 
 
-s32 fn_12_3A600(Fn12_3A600_Object *object) {
+s32 fn_12_3A600(MwsPlayer *object) {
     s32 value;
     Fn12_3A600_Result result;
     void *data;
@@ -780,7 +645,7 @@ s32 fn_12_3A600(Fn12_3A600_Object *object) {
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -791,14 +656,14 @@ s32 fn_12_3A600(Fn12_3A600_Object *object) {
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
 
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2718);
         data = 0;
     } else {
-        data = object->data;
+        data = object->sfd;
     }
 
     fn_12_2D58C((void *)(data), &result);
@@ -808,17 +673,9 @@ s32 fn_12_3A600(Fn12_3A600_Object *object) {
 
 /* fzgx:begin fn_12_3A69C noprologue */
 #include "types.h"
+#include "sofdec/mws_player.h"
 
 /* --- rel/movie_module/fn_12_3A69C.c --- */
-#ifndef FZGX_TYPEDEF_Fn12_39A68_Object
-#define FZGX_TYPEDEF_Fn12_39A68_Object
-typedef struct Fn12_39A68_Object {
-    u8 _pad0[4];
-    s32 unk4;
-    u8 _pad8[0x38];
-    uptr unk40;
-} Fn12_39A68_Object;
-#endif
 
 #ifndef FZGX_TYPEDEF_Fn12_39A68_Result
 #define FZGX_TYPEDEF_Fn12_39A68_Result
@@ -846,20 +703,20 @@ extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);
 
-static inline s32 ply_is_valid(Fn12_39A68_Object *object) {
+static inline s32 ply_is_valid(MwsPlayer *object) {
     if (object == 0) return 0;
-    return object->unk4;
+    return object->active;
 }
 
-static inline void *ply_get_stream(Fn12_39A68_Object *object) {
+static inline void *ply_get_stream(MwsPlayer *object) {
     if (!ply_is_valid(object)) {
         MWSFSVM_Error(lbl_12_rodata_2718);
         return 0;
     }
-    return (void *)object->unk40;
+    return (void *)object->sfd;
 }
 
-static inline s32 ply_get_skip_dec(Fn12_39A68_Object *object) {
+static inline s32 ply_get_skip_dec(MwsPlayer *object) {
     Fn12_39A68_Result result;
     if (!ply_is_valid(object)) {
         MWSFSVM_Error(lbl_12_rodata_2848);
@@ -869,7 +726,7 @@ static inline s32 ply_get_skip_dec(Fn12_39A68_Object *object) {
     return result.f04 - result.f10;
 }
 
-s32 fn_12_3A69C(Fn12_39A68_Object *object) {
+s32 fn_12_3A69C(MwsPlayer *object) {
     s32 skipped;
     if (!ply_is_valid(object)) {
         MWSFSVM_Error(fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100);
@@ -882,22 +739,16 @@ s32 fn_12_3A69C(Fn12_39A68_Object *object) {
 
 /* fzgx:begin fn_12_3A784 noprologue */
 /* --- rel/movie_module/fn_12_3A784.c --- */
-typedef struct Fn12_3A784_Object {
-    u8 _pad0[0x4];
-    s32 value;
-    u8 _pad8[0x40];
-    u32 result;
-} Fn12_3A784_Object;
 
 extern char lbl_12_rodata_2CC4[45];
 
-u32 fn_12_3A784(Fn12_3A784_Object *object) {
+void *fn_12_3A784(MwsPlayer *object) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
 
     if (value == 0) {
@@ -905,59 +756,47 @@ u32 fn_12_3A784(Fn12_3A784_Object *object) {
         return 0;
     }
 
-    return object->result;
+    return object->transport;
 }
 /* fzgx:end fn_12_3A784 */
 
 /* fzgx:begin fn_12_3A7D8 */
 /* --- rel/movie_module/fn_12_3A7D8.c --- */
 /* --- rel/movie_module/fn_12_3A7D8.c --- */
-typedef struct Fn12_3A7D8_Object {
-    u32 _pad0;
-    s32 value;
-    u8 _pad8[0x38];
-    void *result;
-} Fn12_3A7D8_Object;
 
 
-void *fn_12_3A7D8(Fn12_3A7D8_Object *object) {
+void *fn_12_3A7D8(MwsPlayer *object) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error((const char *)((u8 *)&lbl_12_rodata_2718));
         return 0;
     }
-    return object->result;
+    return object->sfd;
 }
 /* fzgx:end fn_12_3A7D8 */
 
 /* fzgx:begin fn_12_3A82C */
 /* --- rel/movie_module/fn_12_3A82C.c --- */
-typedef struct Fn12_3A82C_Object {
-    u8 _pad0[4];
-    s32 value;
-    u8 _pad1[0x38];
-    void *target;
-} Fn12_3A82C_Object;
 
 
-void fn_12_3A82C(Fn12_3A82C_Object *object, int argument) {
+void fn_12_3A82C(MwsPlayer *object, int argument) {
     s32 value;
 
     if (object == 0) {
         value = 0;
     } else {
-        value = object->value;
+        value = object->active;
     }
     if (value == 0) {
         MWSFSVM_Error(lbl_12_rodata_2CF4);
     } else {
-        fn_12_2D888( (u8 *)(void *)(object->target), 6, argument);
+        fn_12_2D888( (u8 *)(void *)(object->sfd), 6, argument);
     }
 }
 /* fzgx:end fn_12_3A82C */

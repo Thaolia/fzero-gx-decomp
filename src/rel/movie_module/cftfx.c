@@ -233,7 +233,8 @@ void fn_12_3DBDC(void *source, void *destination, void *table) {
 /* --- rel/movie_module/fn_12_3DBE0.c --- */
 typedef struct MovieSrc {
     u32 *data;
-    u8 pad4[8];
+    void *cb;
+    void *cr;
     s32 stride;
 } MovieSrc;
 
@@ -256,15 +257,23 @@ static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top
 }
 
 
+/* WARNING: compiler-diff device, not original code: MWCC keeps these two as pointer-width values and the
+ * height is routed through `dest`; elsewhere both are plain ints (the value is a row count, not an address). */
+#ifdef __MWERKS__
+typedef sptr CFTRowCount;
+#else
+typedef s32 CFTRowCount;
+#endif
+
 void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     s32 width;
     u32 i2;
     sptr x;
-    sptr rawHeight;
+    CFTRowCount rawHeight;
     u32 a;
     u32 b;
     s32 y;
-    sptr height;
+    CFTRowCount height;
     s32 row;
     sptr src;
     sptr top;
@@ -294,8 +303,12 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     rawHeight = dest->height;
     src = (uptr)source->data;
     rawHeight /= 4;
+#ifdef __MWERKS__
     dest = (MovieDst *)rawHeight;
     height = (sptr)dest;
+#else
+    height = rawHeight;
+#endif
     bottom = top + 32;
     stride.value = b & ~3;
     stride4.value = (b << 2) & ~15;
@@ -353,7 +366,7 @@ void fn_12_3DCEC(void *source, void *destination, void *table) {
 
 typedef float CFTArgbTable[3][256][4];
 
-u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table) { s32 rewind;
+u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table) { sptr rewind;
     s32 output_skip;
     const u8 *y = source->y;
     const u8 *row4;
@@ -365,7 +378,7 @@ u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destinat
     sptr y_stride = source->y_stride;
     u32 *output = (u32 *)destination->data;
     const u8 *row2;
-    s32 y_skip;
+    sptr y_skip;
     u32 v0;
     u32 v1;
     rewind = y_stride * 4;

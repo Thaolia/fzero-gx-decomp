@@ -115,7 +115,7 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
     arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->header_chunk);
 
     ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
-    sh = ((uptr)arg0->header_chunk.data - (uptr)ptr) * 8;
+    sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
     w0 = ptr[0] << sh;
     w1 = ptr[1];
     ptr += 2;
@@ -174,7 +174,7 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
             v_2 = -2;
         } else {
             arg0->macroblock_index += len;
-            arg0->field_344 = t >> 10;
+            arg0->field_310 = t >> 10;
             if (arg0->macroblock_index > arg0->last_macroblock_index) {
                 v_2 = -2;
             } else {
@@ -226,7 +226,7 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
         arg1->interface->unget_chunk(arg1, 1, &localA);
         arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->header_chunk);
         ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
-        sh = ((uptr)arg0->header_chunk.data - (uptr)ptr) * 8;
+        sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
         w0 = ptr[0] << sh;
         w1 = ptr[1];
         ptr += 2;
@@ -245,7 +245,7 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
     ptr = (u32 *)((u8 *)ptr + ((sh - arg0->field_12d0 + 7) >> 3));
     ptr = (u32 *)((u8 *)ptr - 8);
     lab_t1 = (uptr)arg0->header_chunk.data;
-    fn_800589BC(&arg0->header_chunk, ((uptr)ptr - lab_t1), &arg0->header_chunk, &localB);
+    fn_800589BC(&arg0->header_chunk, (s32)((u8 *)ptr - (u8 *)lab_t1), &arg0->header_chunk, &localB);
     arg1->interface->put_chunk(arg1, 0, &arg0->header_chunk);
     arg1->interface->unget_chunk(arg1, 1, &localB);
     MPV_GoNextDelimSj( (SJ *)((fn_12_8F80_SJ *)(SJ *)(arg1)));
@@ -339,7 +339,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
                 delta = (u32)-2;
             } else {
                 context->macroblock_index += increment;
-                context->field_344 = (u32)descriptor >> 10;
+                context->field_310 = (u32)descriptor >> 10;
                 if (context->macroblock_index >
                     context->last_macroblock_index) {
                     delta = (u32)-2;
@@ -358,14 +358,14 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
             context->dc_predictor_cr = 0x400;
             context->dc_predictor_cb = 0x400;
         }
-        if ((context->field_344 & 0x20) == 0) {
+        if ((context->field_310 & 0x20) == 0) {
             int descriptor;
             peek = bits >> 26;
             if (bit_offset > 26) {
                 peek |= next_bits >> (58 - bit_offset);
             }
             descriptor = lbl_12_bss_6928[peek];
-            context->field_344 = (u32)descriptor >> 8;
+            context->field_310 = (u32)descriptor >> 8;
             bit_offset += ((0xff) & (descriptor));
             if (bit_offset >= 32) {
                 bit_offset -= 32;
@@ -375,7 +375,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
                 bits <<= descriptor & 0xff;
             }
         }
-        if ((context->field_344 & 0x10) != 0) {
+        if ((context->field_310 & 0x10) != 0) {
             if (bit_offset >= 27) {
                 bit_offset -= 27;
                 if (bit_offset != 0) {
@@ -394,7 +394,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
             }
             context->quantizer_scale = quantizer;
         }
-        if ((context->field_344 & 8) != 0) {
+        if ((context->field_310 & 8) != 0) {
             int horizontal_result;
             int vertical_result;
             context->bit_reader.bits = bits;
@@ -418,7 +418,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
                 break;
             }
         }
-        if ((context->field_344 & 4) != 0) {
+        if ((context->field_310 & 4) != 0) {
             int horizontal_result;
             int vertical_result;
             context->bit_reader.bits = bits;
@@ -442,7 +442,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
                 break;
             }
         }
-        if ((context->field_344 & 2) != 0) {
+        if ((context->field_310 & 2) != 0) {
             s16 descriptor;
             u8 code_length;
             peek = bits >> 23;
@@ -466,7 +466,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
         context->bit_reader.next_bits = next_bits;
         context->bit_reader.bit_offset = bit_offset;
         context->bit_reader.words = words;
-        if ((context->field_344 & 1) != 0) {
+        if ((context->field_310 & 1) != 0) {
             context->decode_intra_blocks(context);
             context->motion_intra(context);
             context->forward_motion.previous_horizontal = 0;
@@ -483,7 +483,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
             void (**motion_modes)(MPVContext_u1 *) =
                 &context->motion_skipped;
             context->motion_skipped =
-                motion_modes[(context->field_344 & 0xC) >> 2];
+                motion_modes[(context->field_310 & 0xC) >> 2];
             if (context->cbp_mask != 0) {
                 context->decode_nonintra_blocks(context);
             }
@@ -505,8 +505,8 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
         bit_offset = context->bit_reader.bit_offset;
         words = context->bit_reader.words;
         residual_offset = ((7) & (bit_offset));
-        consumed = ((const u8 *)(words - 2) + ((bit_offset - residual_offset + 7) >> 3)) -
-                   (const u8 *)context->header_chunk.data;
+        consumed = (s32)(((const u8 *)(words - 2) + ((bit_offset - residual_offset + 7) >> 3)) -
+                   (const u8 *)context->header_chunk.data);
         if (context->header_chunk.len - consumed <=
             0x800) {
             fn_800589BC( (const SJCK *)(const SJCK *)(&context->header_chunk), consumed, (SJCK *)(SJCK *)(&context->header_chunk), (SJCK *)(SJCK *)(&refill_remainder));
@@ -523,9 +523,9 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
         first_macroblock = 0;
     }
     context->field_12d0 = ((7) & (bit_offset));
-    consumed = ((const u8 *)(words - 2) +
+    consumed = (s32)(((const u8 *)(words - 2) +
                 ((bit_offset - context->field_12d0 + 7) >> 3)) -
-               (const u8 *)context->header_chunk.data;
+               (const u8 *)context->header_chunk.data);
     fn_800589BC( (const SJCK *)(const SJCK *)(&context->header_chunk), consumed, (SJCK *)(SJCK *)(&context->header_chunk), (SJCK *)(SJCK *)(&final_remainder));
     stream->interface->put_chunk(
         stream, 0, &context->header_chunk);
@@ -696,7 +696,7 @@ extern int MPV_GoNextDelimSj(SJ *);
 #define ADV(n) { v11 += (n); if(v11>=32) { v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4; } else v12<<=(n); }
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-static inline void fn_12_975C_call_fn_800589BC(SJCK *a0, u32 a1, SJCK *a2, SJCK *a3) { fn_800589BC(a0,a1,a2,a3); }
+static inline void fn_12_975C_call_fn_800589BC(SJCK *a0, s32 a1, SJCK *a2, SJCK *a3) { fn_800589BC(a0,a1,a2,a3); }
 void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  s32 v11;
  u32 v12;
@@ -704,7 +704,7 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  u32 v35_2;
  uptr v14;
  s32 v15=1;
- SJCK *lab_t0; uptr v0, v2; u32 v10, v16, v18, v19, v22, v23, v25, v28, v32, v34; uptr v35; SJCK *v40;
+ SJCK *lab_t0; uptr v0; s32 v2; u32 v10, v16, v18, v19, v22, v23, v25, v28, v32, v34; uptr v35; SJCK *v40;
  s32 v20;
  u32 v21;
  s32 v24, v33;
@@ -715,7 +715,7 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  {
  u32 v1;
  v0=(uptr)arg0->header_chunk.data; v1=arg0->field_12d0; v14=v0&~3;
- v12=*(u32 *)v14; v11=(v0-v14)<<3; v13=*(u32 *)(v14+4);
+ v12=*(u32 *)v14; v11=(s32)(((u8 *)v0-(u8 *)v14)<<3); v13=*(u32 *)(v14+4);
  v12<<=v11; v14+=8; v11+=v1;
  if(v11>=32) {v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4;}
  else v12<<=v1;
@@ -737,7 +737,7 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  if(v20==36) v22=-2;
  else {
  arg0->macroblock_index=arg0->macroblock_index+v20;
- arg0->field_344=v18>>10;
+ arg0->field_310=v18>>10;
  v22=arg0->macroblock_index;
  if((s32)v22>arg0->last_macroblock_index) v22=-2; else v22-=v21;
  }
@@ -746,14 +746,14 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  arg0->skip_macroblocks(arg0,v22); arg0->forward_motion.previous_horizontal=0; arg0->forward_motion.previous_vertical=0; arg0->forward_motion.horizontal=0; arg0->forward_motion.vertical=0;
  arg0->dc_predictor_y=1024; arg0->dc_predictor_cr=1024; arg0->dc_predictor_cb=1024;
  }
- if(!(arg0->field_344&32)) {
+ if(!(arg0->field_310&32)) {
  v23=v12>>27; if(v11>27) v23|=v13>>(59-v11);
  v24=*(s16 *)(lbl_12_bss_692C+(v23<<1));
- v25=v24&255; v24=(u32)v24>>8; v11+=v25; arg0->field_344=v24;
+ v25=v24&255; v24=(u32)v24>>8; v11+=v25; arg0->field_310=v24;
  if(v11>=32) {v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4;}
  else v12<<=v25;
  }
- if(arg0->field_344&16) {
+ if(arg0->field_310&16) {
  if(v11>=27) {
  v11-=27;
  if(v11!=0) {v12|=v13>>(5-v11); v28=v12>>27; v12=v13<<v11;}
@@ -762,14 +762,14 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  } else {v28=v12>>27; v12<<=5; v11+=5; }
  arg0->quantizer_scale=v28;
  }
- if(arg0->field_344&8) {
+ if(arg0->field_310&8) {
  arg0->bit_reader.bits=v12; arg0->bit_reader.next_bits=v13; arg0->bit_reader.bit_offset=v11; arg0->bit_reader.words=(const u32 *)v14;
  v15=fn_12_9594((MovieBits *)&arg0->bit_reader,(MovieCode *)&arg0->forward_motion,&arg0->forward_motion.horizontal,&arg0->forward_motion.previous_horizontal);
  t3=fn_12_9594((MovieBits *)&arg0->bit_reader,(MovieCode *)&arg0->forward_motion,&arg0->forward_motion.vertical,&arg0->forward_motion.previous_vertical);
  v12=arg0->bit_reader.bits; v13=arg0->bit_reader.next_bits; v11=arg0->bit_reader.bit_offset; v14=(uptr)arg0->bit_reader.words;
  if(v15|t3) break;
  } else {arg0->forward_motion.previous_horizontal=0;arg0->forward_motion.previous_vertical=0;arg0->forward_motion.horizontal=0;arg0->forward_motion.vertical=0;}
- if(arg0->field_344&2) {
+ if(arg0->field_310&2) {
  v32=v12>>23; if(v11>23) v32|=v13>>(55-v11);
  v33=*(s16 *)((u8 *)lbl_12_bss_691C+(v32<<1));
  v34=v33&255; v33=(u32)v33<<16; v33&=0xfff00000; v11+=v34; arg0->cbp_mask=v33;
@@ -777,25 +777,26 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  else v12<<=v34;
  } else arg0->cbp_mask=0;
  arg0->bit_reader.bits=v12;arg0->bit_reader.next_bits=v13;arg0->bit_reader.bit_offset=v11;arg0->bit_reader.words=(const u32 *)v14;
- if(arg0->field_344&1) {arg0->decode_intra_blocks(arg0);arg0->motion_intra(arg0);}
+ if(arg0->field_310&1) {arg0->decode_intra_blocks(arg0);arg0->motion_intra(arg0);}
  else {if(arg0->cbp_mask!=0) arg0->decode_nonintra_blocks(arg0);arg0->motion_forward(arg0);arg0->dc_predictor_y=1024;arg0->dc_predictor_cr=1024;arg0->dc_predictor_cb=1024;}
  if(--arg0->field_12f4<=0) {arg0->field_12f4=arg0->condition_state.decoder.field_1AC;arg0->condition_state.decoder.callback(arg0->condition_state.decoder.callback_argument);}
  v11=arg0->bit_reader.bit_offset;v14=(uptr)arg0->bit_reader.words;v15=v11&7;
  v12=arg0->bit_reader.bits;v13=arg0->bit_reader.next_bits;
  {
  uptr end;
+ u8 *dp;
  end=v14+((v11-v15+7)>>3);
- v2=(uptr)arg0->header_chunk.data;
+ dp=arg0->header_chunk.data;
  end-=8;
- v2=end-v2;
+ v2=(s32)((u8 *)end-dp);
  }
- if((s32)((arg0->header_chunk.len)-v2)<=2048) {
+ if((arg0->header_chunk.len-v2)<=2048) {
  v40=&arg0->header_chunk;
  lab_t0=v40;
  fn_12_975C_call_fn_800589BC(lab_t0,v2,v40,&loc_10);
  SJPUT();SJRET(&loc_10);SJGET();
  v0=(uptr)arg0->header_chunk.data;v14=v0&~3;
- v12=*(u32 *)v14;v11=(v0-v14)<<3;v13=*(u32 *)(v14+4);
+ v12=*(u32 *)v14;v11=(s32)(((u8 *)v0-(u8 *)v14)<<3);v13=*(u32 *)(v14+4);
  v12<<=v11;v14+=8;v11+=v15;
  if(v11>=32) {v11-=32;v12=v13<<v11;v13=*(u32 *)v14;v14+=4;}
  else v12<<=v15;
@@ -807,12 +808,13 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  v0=arg0->field_12d0;
  {
  uptr v21_2;
+ s32 v35_b;
  v21_2=(uptr)arg0->header_chunk.data;
- v35=v11-v0;
- v0=(s32)(v35+7)>>3;
+ v35_b=v11-arg0->field_12d0;
+ v0=(v35_b+7)>>3;
  v35=v14+v0;
  v0=v35-8;
- v35_2=v0-v21_2;
+ v35_2=(s32)((u8 *)v0-(u8 *)v21_2);
  }
  fn_800589BC(lab_t0,v35_2,v40,&loc_8);
  SJPUT();SJRET(&loc_8);MPV_GoNextDelimSj(arg1);
@@ -851,7 +853,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
     arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->header_chunk);
 
     ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
-    sh = ((uptr)arg0->header_chunk.data - (uptr)ptr) * 8;
+    sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
     w0 = ptr[0] << sh;
     w1 = ptr[1];
     ptr += 2;
@@ -910,7 +912,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
             v_2 = -2;
         } else {
             arg0->macroblock_index += len;
-            arg0->field_344 = t >> 10;
+            arg0->field_310 = t >> 10;
             if (arg0->macroblock_index > arg0->last_macroblock_index) {
                 v_2 = -2;
             } else {
@@ -921,7 +923,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
         if ((u32)v_2 == 0xFFFE) {
             break;
         }
-        if (arg0->field_344 & 0x10) {
+        if (arg0->field_310 & 0x10) {
             if (sh >= 27) {
                 sh -= 27;
                 if (sh != 0) {
@@ -969,7 +971,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
         arg1->interface->unget_chunk(arg1, 1, &localA);
         arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->header_chunk);
         ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
-        sh = ((uptr)arg0->header_chunk.data - (uptr)ptr) * 8;
+        sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
         w0 = ptr[0] << sh;
         w1 = ptr[1];
         ptr += 2;
@@ -988,7 +990,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
     ptr = (u32 *)((u8 *)ptr + ((sh - arg0->field_12d0 + 7) >> 3));
     ptr = (u32 *)((u8 *)ptr - 8);
     lab_t1 = (uptr)arg0->header_chunk.data;
-    fn_800589BC(&arg0->header_chunk, ((uptr)ptr - lab_t1), &arg0->header_chunk, &localB);
+    fn_800589BC(&arg0->header_chunk, (s32)((u8 *)ptr - (u8 *)lab_t1), &arg0->header_chunk, &localB);
     arg1->interface->put_chunk(arg1, 0, &arg0->header_chunk);
     arg1->interface->unget_chunk(arg1, 1, &localB);
     MPV_GoNextDelimSj( (SJ *)((fn_12_8F80_SJ *)(SJ *)(arg1)));

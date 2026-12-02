@@ -16,7 +16,10 @@ typedef struct SfxHandle {
     s32 stream_info;           /* 0x04: the compo/format the converters switch on */
     s32 field_count;           /* 0x08 */
     s32 field_0c;
-    u8 reserved_10[0x10];
+    u32 tag_state;             /* 0x10: fn_12_818 */
+    u8 *tag_src;               /* 0x14: the tag source as given */
+    s32 tag_src_size;          /* 0x18 */
+    u8 reserved_1c[4];
     SFXZObject *zobject;       /* 0x20: fn_12_48C4's object (z clip and tag state) */
     u32 unk_24;
     u32 unk_28;
@@ -33,7 +36,8 @@ typedef struct SfxHandle {
     u8 *unk_58;                /* fn_12_49EC */
     s32 unk_5c;
     s32 unk_60;                /* -1 until set */
-    u8 reserved_64[0x2c];
+    s32 unk_64;
+    u8 reserved_68[0x28];
 } SfxHandle;
 
 #define SFX_SLOT_COUNT 8

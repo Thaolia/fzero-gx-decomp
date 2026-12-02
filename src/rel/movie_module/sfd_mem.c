@@ -1,7 +1,8 @@
 #include "types.h"
+#include "sofdec/sfd_transport.h"
 extern void fn_12_24A88(void *arg0, int arg1);
 extern int fn_12_22254(void *handle, int buffer_index, int amount, int value);
-extern s32 fn_12_224FC(u8 *arg0, int arg1, u32 *arg2);
+extern s32 fn_12_224FC(u8 *arg0, int arg1, SfdRingChunks *arg2);
 extern void fn_12_21D60(void *module, int index, int value);
 
 /* fzgx:begin fn_12_24D78 */
@@ -50,7 +51,7 @@ typedef struct MovieContext {
 
 
 void fn_12_24E00(MovieContext *context, void *argument) {
-    fn_12_224FC( (u8 *)(void *)(context), context->movie, (u32 *)(void *)(argument));
+    fn_12_224FC( (u8 *)(void *)(context), context->movie, (SfdRingChunks *)(argument));
 }
 /* fzgx:end fn_12_24E00 */
 

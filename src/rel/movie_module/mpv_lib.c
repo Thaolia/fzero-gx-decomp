@@ -3,6 +3,7 @@
 #include "sofdec/mpvabdec.h"
 #include "ppc_lc.h"
 #include "sofdec/mpv_context.h"
+#include "fzgx_layout.h"
 
 struct fn_12_CCC4_lbl_12_bss_528C {
     u8 pad_0[0x50];
@@ -10,7 +11,7 @@ struct fn_12_CCC4_lbl_12_bss_528C {
 };
 
 struct fn_12_CCC4_lbl_12_bss_527C {
-    u32 unk_0;
+    u8 *unk_0;
 };
 
 struct fn_12_CCC4_lbl_12_bss_6900 {
@@ -179,10 +180,10 @@ s32 fn_12_D0B8(s32 id, void *buf) {
     for (i = 0; i < 0x180; i++) {
         *p++ = 0xFF;
     }
-    lbl_12_bss_527C.unk_0 = (u32)(uptr)(lbl_12_bss_4E78 + 4 + 0x180);
+    lbl_12_bss_527C.unk_0 = lbl_12_bss_4E78 + 4 + 0x180;
     if (shared + 0x760 != 0) {
         fn_12_33364((u32 *)(shared + 0x760), (u32 *)(lbl_12_bss_4E78 + 4), 0x100);
-        lbl_12_bss_527C.unk_0 = (u32)(uptr)(shared + 0x8E0);
+        lbl_12_bss_527C.unk_0 = shared + 0x8E0;
     }
 
     n = (s32)lbl_12_bss_528C[21];
@@ -202,15 +203,14 @@ s32 fn_12_D0B8(s32 id, void *buf) {
 /* --- rel/movie_module/fn_12_CAB4.c --- */
 
 s32 fn_12_CAB4(void *arg0) {
-    uptr v0;
+    u32 v0;
     u32 v1;
     lbl_12_bss_5280 = (uptr)arg0;
-    v0 = (uptr)arg0;
     if (arg0 == 0) {
     v0 = -1;
     return v0;
     }
-    v1 = ((MPVContext_u1 *)v0)->state;
+    v1 = ((MPVContext_u1 *)arg0)->state;
     v0 = (v1 - 2);
     v0 = ((s32)(v0 | (2 - v1)) >> 31);
     return v0;
@@ -376,92 +376,110 @@ uptr fn_12_CCC4(uptr arg0) {
     struct fn_12_CCC4_lbl_12_bss_6904 *p_lbl_12_bss_6904;
     struct fn_12_CCC4_lbl_12_bss_6908 *p_lbl_12_bss_6908;
     struct fn_12_CCC4_lbl_12_bss_527C *p_lbl_12_bss_527C;
-    u32 v3;
-    u32 v6;
+    uptr v3;
+    uptr v6;
     uptr v7;
     s32 v8;
+#define MPV_CTX ((MPVContext_u1 *)arg0)
+/* arg0 plus a member's offset: retail computes these addresses as integer sums. */
+#define MPV_AT(member) (arg0 + LAYOUT_OFFSETOF(MPVContext_u1, member))
 #ifdef __MWERKS__
-    v3 = (*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C)).unk_50;
+    v3 = (uptr)(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C)).unk_50;
 #else
-    v3 = (u32)lbl_12_bss_528C[0x50 / 4]; /* the work area, slot 20 */
+    v3 = (uptr)lbl_12_bss_528C[0x50 / 4]; /* the work area, slot 20 */
 #endif
     p_lbl_12_bss_6900 = (struct fn_12_CCC4_lbl_12_bss_6900 *)&lbl_12_bss_6900;
     p_lbl_12_bss_6904 = (struct fn_12_CCC4_lbl_12_bss_6904 *)&lbl_12_bss_6904;
     p_lbl_12_bss_6908 = (struct fn_12_CCC4_lbl_12_bss_6908 *)&lbl_12_bss_6908;
     p_lbl_12_bss_527C = (struct fn_12_CCC4_lbl_12_bss_527C *)&lbl_12_bss_527C;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_8) = (u32)(uptr)lbl_12_bss_68F0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_4) = ((u32)(uptr)lbl_12_bss_68F4 - 16);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_2) = ((u32)(uptr)lbl_12_bss_68F8 - 32);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_1) = ((u32)(uptr)lbl_12_bss_68FC - 32);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_0a) = (u32)(uptr)p_lbl_12_bss_6900->unk_0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_0b) = (u32)(uptr)p_lbl_12_bss_6904->unk_0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->run_level_0c) = (u32)(uptr)p_lbl_12_bss_6908->unk_0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->index_1260) = (v3 + 352);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->index_1280) = (v3 + 384);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->index_1120) = (v3 + 32);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->index_1100) = v3;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->index_1160) = (v3 + 96);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->clip_base) = p_lbl_12_bss_527C->unk_0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->sources.field_00) = *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->clip_base);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->sources.residual) = (arg0 + 832);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->sources.prediction0) = (arg0 + 3264);
-    v6 = (*(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->sources.prediction0) + 384);
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->sources.prediction1) = v6;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_324[0]) = (arg0 + 1088);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_324[4]) = (arg0 + 1216);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_324[8]) = (arg0 + 1344);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_324[12]) = (arg0 + 1472);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_324[16]) = (arg0 + 832);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->macroblock_row) = (arg0 + 960);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_2E4) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_18C) = 0;
-    fn_12_33364( (u32 *)(uptr)((arg0 + 400)), (u32 *)((uptr)&(*((struct fn_12_CCC4_lbl_12_bss_528C *)&lbl_12_bss_528C))), 16);
-    fn_12_A774((void *)(arg0 + (uptr)&((struct MPVContext_u1 *)0)->error_info.callback));
+    MPV_CTX->run_level_8 = lbl_12_bss_68F0;
+    MPV_CTX->run_level_4 = (s16 *)((u8 *)lbl_12_bss_68F4 - 16);
+    MPV_CTX->run_level_2 = (s16 *)((u8 *)lbl_12_bss_68F8 - 32);
+    MPV_CTX->run_level_1 = (s16 *)((u8 *)lbl_12_bss_68FC - 32);
+    MPV_CTX->run_level_0a = (s16 *)p_lbl_12_bss_6900->unk_0;
+    MPV_CTX->run_level_0b = (s16 *)p_lbl_12_bss_6904->unk_0;
+    MPV_CTX->run_level_0c = (s16 *)p_lbl_12_bss_6908->unk_0;
+    MPV_CTX->index_1260 = (void *)(v3 + 352);
+    MPV_CTX->index_1280 = (void *)(v3 + 384);
+    MPV_CTX->index_1120 = (void *)(v3 + 32);
+    MPV_CTX->index_1100 = (void *)v3;
+    MPV_CTX->index_1160 = (void *)(v3 + 96);
+    MPV_CTX->clip_base = p_lbl_12_bss_527C->unk_0;
+    MPV_CTX->sources.field_00 = MPV_CTX->clip_base;
+    MPV_CTX->sources.residual = (s16 *)MPV_AT(transform.blocks[0]);
+    MPV_CTX->sources.prediction0 = (u8 *)MPV_AT(field_CC0);
+    v6 = (uptr)MPV_CTX->sources.prediction0 + 384;
+    MPV_CTX->sources.prediction1 = (u8 *)v6;
+    MPV_CTX->block_list[0] = (DctFsriBlock *)MPV_AT(transform.blocks[2]);
+    MPV_CTX->block_list[1] = (DctFsriBlock *)MPV_AT(transform.blocks[3]);
+    MPV_CTX->block_list[2] = (DctFsriBlock *)MPV_AT(transform.blocks[4]);
+    MPV_CTX->block_list[3] = (DctFsriBlock *)MPV_AT(transform.blocks[5]);
+    MPV_CTX->block_list[4] = (DctFsriBlock *)MPV_AT(transform.blocks[0]);
+    MPV_CTX->block_list[5] = (DctFsriBlock *)MPV_AT(transform.blocks[1]);
+    MPV_CTX->field_2B8 = 0;
+    MPV_CTX->field_18C = 0;
+#if FZGX_RETAIL_LAYOUT
+    fn_12_33364((u32 *)MPV_AT(condition_state), (u32 *)&lbl_12_bss_528C, 16);
+#else
+    {
+        /* The defaults are pointer-wide slots: copy them member by member, then the two that
+           are pointers (decoder callback and its argument) over the ints they overlap. */
+        s32 k;
+
+        for (k = 0; k < 16; k++) {
+            MPV_CTX->condition_state.conditions[k] = (s32)lbl_12_bss_528C[k];
+        }
+        MPV_CTX->condition_state.decoder.callback = (void (*)(void *))lbl_12_bss_528C[8];
+        MPV_CTX->condition_state.decoder.callback_argument = (void *)lbl_12_bss_528C[9];
+    }
+#endif
+    fn_12_A774((void *)MPV_AT(error_info.callback));
     fn_12_8B4C((void *)arg0);
-    v7 = (arg0 + 120);
+    v7 = MPV_AT(dct_state);
     fn_12_5548((void *)v7);
-    *(u32 *)((u8 *)v7 + 72) = (arg0 + 3264);
-    *(u32 *)((u8 *)v7 + 44) = (arg0 + 1600);
-    *(u32 *)((u8 *)v7 + 48) = (arg0 + 804);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.conditions[16]) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.height) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.macroblocks_per_row) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.macroblock_rows) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.frame_rate_code) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.temporal_reference) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.picture_type) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.drop_frame_flag) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.time_code_hours) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.time_code_minutes) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.time_code_seconds) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.time_code_pictures) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.group_count) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_34) = 3;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_38) = 1;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_3C) = -1;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_40) = -1;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_44) = -1;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_48) = 1;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.decoder.picture.field_4C) = 1;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_12c0) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_12c4) = 0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->y_dc_size) = (u32)(uptr)lbl_12_bss_6918;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->chroma_dc_size) = (u32)(uptr)lbl_12_bss_6914;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_12d4) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->stc_code[0]) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->stc_code[1]) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->stc_code[2]) = 0;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->dc_mode) = 0;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->decode_intra_block) = (uptr)MPVABDEC_IntraBlock;
-    *(uptr *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->decode_nonintra_block) = (uptr)MPVABDEC_NintraBlock;
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->field_12f4) = *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->condition_state.conditions[7]);
+    ((DctFsriParams *)v7)->workspace = (float *)MPV_AT(field_CC0);
+    ((DctFsriParams *)v7)->coefficients = (float *)MPV_AT(transform.coefficients[3]);
+    ((DctFsriParams *)v7)->output_blocks = (DctFsriBlock **)MPV_AT(block_list);
+    MPV_CTX->condition_state.conditions[16] = 0;
+    MPV_CTX->condition_state.decoder.picture.height = 0;
+    MPV_CTX->condition_state.decoder.picture.macroblocks_per_row = 0;
+    MPV_CTX->condition_state.decoder.picture.macroblock_rows = 0;
+    MPV_CTX->condition_state.decoder.picture.frame_rate_code = 0;
+    MPV_CTX->condition_state.decoder.picture.temporal_reference = 0;
+    MPV_CTX->condition_state.decoder.picture.picture_type = 0;
+    MPV_CTX->condition_state.decoder.picture.drop_frame_flag = 0;
+    MPV_CTX->condition_state.decoder.picture.time_code_hours = 0;
+    MPV_CTX->condition_state.decoder.picture.time_code_minutes = 0;
+    MPV_CTX->condition_state.decoder.picture.time_code_seconds = 0;
+    MPV_CTX->condition_state.decoder.picture.time_code_pictures = 0;
+    MPV_CTX->condition_state.decoder.picture.group_count = 0;
+    MPV_CTX->condition_state.decoder.picture.field_34 = 3;
+    MPV_CTX->condition_state.decoder.picture.field_38 = 1;
+    MPV_CTX->condition_state.decoder.picture.field_3C = -1;
+    MPV_CTX->condition_state.decoder.picture.field_40 = -1;
+    MPV_CTX->condition_state.decoder.picture.field_44 = -1;
+    MPV_CTX->condition_state.decoder.picture.field_48 = 1;
+    MPV_CTX->condition_state.decoder.picture.field_4C = 1;
+    MPV_CTX->field_12c0 = 0;
+    MPV_CTX->field_12c4 = 0;
+    MPV_CTX->y_dc_size = (u8 *)lbl_12_bss_6918;
+    MPV_CTX->chroma_dc_size = (u8 *)lbl_12_bss_6914;
+    MPV_CTX->field_12d4 = 0;
+    MPV_CTX->stc_code[0] = 0;
+    MPV_CTX->stc_code[1] = 0;
+    MPV_CTX->stc_code[2] = 0;
+    MPV_CTX->dc_mode = 0;
+    MPV_CTX->decode_intra_block = (int (*)(void *, void *))MPVABDEC_IntraBlock;
+    MPV_CTX->decode_nonintra_block = (int (*)(void *, void *))MPVABDEC_NintraBlock;
+    MPV_CTX->field_12f4 = MPV_CTX->condition_state.conditions[7];
     v8 = 0;
     do {
     fn_12_CA98((void *)arg0, v8, 0, 0, 0);
     v8++;
     } while ((s32)v8 < 4);
     fn_12_CA84( (MovieObject *)(uptr)(arg0), 0, 0);
-    *(u32 *)((u8 *)arg0 + (uptr)&((struct MPVContext_u1 *)0)->state) = 2;
+    MPV_CTX->state = 2;
+#undef MPV_CTX
     return arg0;
 }
 /* fzgx:end fn_12_CCC4 */

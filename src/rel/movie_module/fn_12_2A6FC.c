@@ -1,5 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd_mpv_defaults.h"
+#include "sofdec/sfd_movie.h"
+#include "sofdec/sfmpv_work.h"
 
 
 /* --- rel/movie_module/fn_12_2A6FC.c --- */
@@ -31,7 +33,7 @@ MovieParams lbl_12_bss_96A0__fzgx_offset_4C;
 #else
 #define lbl_12_bss_96A0__fzgx_offset_4 (lbl_12_bss_96A0.buffers)
 #define lbl_12_bss_96A0__fzgx_offset_44 (*(MovieSize *)lbl_12_bss_96A0.pair)
-#define lbl_12_bss_96A0__fzgx_offset_4C (*(MovieParams *)&lbl_12_bss_96A0.info)
+#define lbl_12_bss_96A0__fzgx_offset_4C (lbl_12_bss_96A0.info)
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -44,16 +46,36 @@ static void fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
+#ifdef __MWERKS__
+typedef MovieParams MovieDescription;
+#else
+typedef SfdMpvInfo MovieDescription;
+#endif
+
 void fn_12_2A6FC(MovieParams *arg0, MovieSize *arg1, uptr *arg2) {
-    MovieParams *params = &lbl_12_bss_96A0__fzgx_offset_4C;
+    MovieDescription *params = &lbl_12_bss_96A0__fzgx_offset_4C;
     MovieSize *size = &lbl_12_bss_96A0__fzgx_offset_44;
     uptr *dst = lbl_12_bss_96A0__fzgx_offset_4;
     uptr *src = arg2;
     s32 i;
 
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
     lbl_12_bss_96A0__fzgx_offset_4C = *arg0;
     params->field4 = 0;
     params->field8 = 0;
+#else
+    /* the description holds addresses, so it is wider than the 9-word parameter block */
+    params->field00 = arg0->field0;
+    params->field04 = arg0->field1;
+    params->field08 = arg0->field2;
+    params->field0c = arg0->field3;
+    params->buf0 = 0;
+    params->field14 = arg0->field5;
+    params->field18 = arg0->field6;
+    params->count = arg0->field7;
+    params->buf1 = 0;
+#endif
     lbl_12_bss_96A0__fzgx_offset_44.width = (arg1->width + 31) & ~31;
     size->height = (arg1->height + 31) & ~31;
 
@@ -74,52 +96,35 @@ extern int fn_12_2D73C(void *arg0, int arg1);
 extern int fn_12_2DEB0(void *arg0, int arg1, int arg2);
 extern void fn_12_24950(void *arg0);
 
-typedef struct MovieEntry {
-    int type;
-    unsigned char _pad[4];
-    int value;
-    int value2;
-    unsigned char _pad2[0x68];
-} MovieEntry;
-
-typedef struct MovieList {
-    unsigned char _pad0[0x7c];
-    int flag;
-    unsigned char _pad1[0xb4];
-    int count;
-    MovieEntry entries[1];
-} MovieList;
-
 typedef struct MovieModule {
     unsigned char _pad0[0x48];
     int state;
-    unsigned char _pad1[0x1ae4];
-    MovieList *movie_list;
 } MovieModule;
 
 int fn_12_2A85C(MovieModule *arg0) {
     unsigned char local[8];
     int matches;
-    MovieEntry *entry;
-    MovieEntry *previous;
-    MovieEntry *current;
+    SfmpvFrame *entry;
+    SfmpvFrame *previous;
+    SfmpvFrame *current;
     int count;
-    MovieList *list;
+    SfmpvWork *list;
     int choose;
+    int result;
 
     fn_12_24970(local);
-    list = arg0->movie_list;
+    list = SFD_MOVIE_MPV(arg0);
     previous = 0;
     current = 0;
     matches = 0;
-    count = list->count;
-    entry = list->entries;
+    count = list->frame_count;
+    entry = list->frames;
     for (; count > 0; count--) {
-        if (entry->type == 2 || entry->type == 4) {
+        if (entry->state == 2 || entry->state == 4) {
             matches++;
             if (current == 0) {
                 choose = 1;
-            } else if (current->value > entry->value) {
+            } else if (current->display_time_value > entry->display_time_value) {
                 choose = 1;
             } else {
                 choose = 0;
@@ -130,7 +135,7 @@ int fn_12_2A85C(MovieModule *arg0) {
             } else {
                 if (previous == 0) {
                     choose = 1;
-                } else if (previous->value > entry->value) {
+                } else if (previous->display_time_value > entry->display_time_value) {
                     choose = 1;
                 } else {
                     choose = 0;
@@ -144,18 +149,18 @@ int fn_12_2A85C(MovieModule *arg0) {
     }
 
     if (arg0->state != 4) {
-        previous = 0;
+        result = 0;
     } else if (matches <= 1) {
-        previous = 0;
-    } else if (matches == 2 && list->flag == 0) {
-        previous = 0;
+        result = 0;
+    } else if (matches == 2 && list->field_7C == 0) {
+        result = 0;
     } else if (fn_12_2D73C(arg0, 15) == 0) {
-        previous = (MovieEntry *)1;
-    } else if (fn_12_2DEB0(arg0, previous->value, previous->value2) != 0) {
-        previous = (MovieEntry *)1;
+        result = 1;
+    } else if (fn_12_2DEB0(arg0, previous->display_time_value, previous->display_time_scale) != 0) {
+        result = 1;
     } else {
-        previous = 0;
+        result = 0;
     }
     fn_12_24950(local);
-    return (int)(sptr)previous;
+    return result;
 }

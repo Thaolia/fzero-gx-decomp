@@ -1,556 +1,28 @@
 #include "types.h"
 #include "sofdec/sfx_handle.h"
 
-typedef struct MovieModule_u2 {
-    u8 pad[0xa8];
-    SfxHandle *movie;
-} MovieModule_u2;
-
-typedef struct SJCK {
-    unsigned char *data;
-    int len;
-} SJCK;
-
-typedef struct MovieModule_u1 {
-    u8 pad[0xa8];
-    SfxHandle *field_a8;
-} MovieModule_u1;
-
-typedef struct SfdHandle SfdHandle;
-
-typedef int (*SfdTransportLifecycleFn)(SfdHandle *handle);
-
-typedef int (*SfdTransportPauseFn)(SfdHandle *handle, int state);
-
-typedef int (*SfdTransportBufferFn)(SfdHandle *handle, void *buffer);
-
-typedef int SfdTransportValue;
-
-typedef int (*SfdTransportTransferFn)(SfdHandle *handle, SfdTransportValue parameter, int value);
-
-typedef struct SfdTransportInterface SfdTransportInterface;
-
-struct SfdTransportInterface {
-    SfdTransportLifecycleFn init;
-    SfdTransportLifecycleFn finish;
-    SfdTransportLifecycleFn exec_server;
-    SfdTransportLifecycleFn create;
-    SfdTransportLifecycleFn destroy;
-    SfdTransportLifecycleFn standby;
-    SfdTransportLifecycleFn start;
-    SfdTransportLifecycleFn stop;
-    SfdTransportPauseFn pause;
-    SfdTransportBufferFn get_write;
-    SfdTransportTransferFn add_write;
-    SfdTransportBufferFn get_read;
-    SfdTransportTransferFn add_read;
-    SfdTransportTransferFn seek;
-};
-
-typedef struct SfdTransportSetup SfdTransportSetup;
-
-struct SfdTransportSetup {
-    const SfdTransportInterface *entries[9];
-};
-
-typedef struct SfdBufferCreateConfig {
-    const SfdTransportSetup *transport_setup;
-    unsigned char *memory;
-    int buffer_sizes[7];
-    int field_24;
-    int ring_alignment;
-} SfdBufferCreateConfig;
-
-typedef struct SfdCreateConfig {
-    SfdBufferCreateConfig buffer;
-    int picture_user_buffer_minimum;
-    int maximum_width;
-    int maximum_height;
-    int video_output_format;
-    unsigned char *handle_memory;
-    int handle_memory_size;
-} SfdCreateConfig;
-
-typedef struct SfdHeaderState {
-    int field_00;
-    int field_04;
-    int field_08;
-    int field_0C;
-    unsigned char unknown_0010[0x6C];
-    int field_7C;
-    unsigned char unknown_0080[0x10];
-    int field_90;
-} SfdHeaderState;
-
-typedef struct SfdPlaybackSettings {
-    int values_00[5];
-    int frame_rate_code;
-    int values_18[10];
-} SfdPlaybackSettings;
-
-typedef struct SfdPlaybackRuntime {
-    int decoded_pictures;
-    int skipped_pictures;
-    int field_08;
-    int field_0C;
-    int field_10;
-    int field_14;
-    int frame_outstanding;
-    int field_1C;
-    int field_20;
-    int field_24;
-    int field_28;
-    int field_2C;
-    union {
-        long long time_values[12];
-        struct {
-            long long reserved_time_values[3];
-            struct {
-                int high;
-                unsigned int low;
-            } input_flow;
-            long long remaining_time_values[8];
-        } timing;
-    };
-    int tail_values[4];
-} SfdPlaybackRuntime;
-
-typedef int SfdCallbackObject;
-
-typedef void (*SfdErrorCallback)(SfdCallbackObject object, int error);
-
-typedef struct SfdErrorInfo {
-    SfdErrorCallback callback;
-    SfdCallbackObject callback_object;
-    int first_error;
-    int field_0C;
-    int field_10;
-} SfdErrorInfo;
-
-typedef int SfdConditionValue;
-
-typedef int (*SfdTimeSourceFn)(SfdHandle *handle, int *value, int *scale);
-
-typedef int (*SfdUserIsSkipFn)(SfdHandle *handle, int picture_type, int value, int scale);
-
-typedef struct SfdTimerSkipState {
-    SfdUserIsSkipFn callback;
-    int fields_04[7];
-    unsigned short field_20;
-    unsigned short field_22;
-    int value;
-    int scale;
-} SfdTimerSkipState;
-
-typedef struct SfdTimerCompactTimeUnit {
-    int fields_00[6];
-    unsigned short field_18;
-    unsigned short field_1A;
-    int value;
-    int scale;
-} SfdTimerCompactTimeUnit;
-
-typedef struct SfdTimerTimeUnit {
-    int active;
-    int fields_04[7];
-    unsigned short field_20;
-    unsigned short field_22;
-    int value;
-    int scale;
-} SfdTimerTimeUnit;
-
-typedef struct SfdTimerStreamTimeUnit {
-    int active;
-    int field_04;
-    int file_size;
-    int total_time_value;
-    int total_time_scale;
-    int byte_rate;
-    int seek_position;
-    int field_1C;
-    unsigned short field_20;
-    unsigned short field_22;
-    int value;
-    int scale;
-} SfdTimerStreamTimeUnit;
-
-typedef struct SfdTimerSampleHistory {
-    int fields_00[3];
-    int samples[32];
-} SfdTimerSampleHistory;
-
-typedef struct SfdTimerSampleWindow {
-    int enabled;
-    int fields_04[3];
-    int samples[32];
-} SfdTimerSampleWindow;
-
-typedef int (*SfdExternalClockFn)(SfdCallbackObject object, int *value, int *scale);
-
-typedef struct SfdTimerState {
-    SfdTimeSourceFn time_sources[6];
-    SfdTimerSkipState skip_state;
-    SfdTimerCompactTimeUnit compact_time;
-    SfdTimerTimeUnit field_0068;
-    SfdTimerStreamTimeUnit stream_time;
-    SfdTimerTimeUnit field_00C0;
-    SfdTimerTimeUnit video_start_time;
-    SfdTimerTimeUnit elapsed_time;
-    int start_time_value;
-    int start_time_scale;
-    int field_014C;
-    long long field_0150;
-    long long audio_start_pts;
-    SfdTimerSampleHistory sample_history;
-    SfdTimerSampleWindow sample_window;
-    int video_end_time_value;
-    int video_end_time_scale;
-    int field_0284;
-    int field_0288;
-    int current_time_value;
-    int current_time_scale;
-    int interval_time_last;
-    int interval_time_estimate;
-    int interval_time_max;
-    int interval_time_min;
-    int field_02A4;
-    int video_clock_sample;
-    int speed;
-    int field_02B0;
-    int field_02B4;
-    int field_02B8;
-    int frame_time_repeat_count;
-    float previous_frame_time;
-    int previous_frame_ready;
-    float last_frame_time;
-    int field_02CC;
-    int previous_clock_sample;
-    SfdExternalClockFn external_clock_callback;
-    int previous_external_sample;
-    int current_clock_sample;
-    int clock_sample_scale;
-    int external_clock_wrap;
-    SfdCallbackObject external_clock_object;
-    unsigned char unknown_02EC[0x2C4];
-    unsigned int video_pts[3];
-    unsigned char unknown_05BC[0x24];
-} SfdTimerState;
-
-typedef void (*SJErrorCallback)(void *object, int error);
-
-typedef struct SJInterface SJInterface;
-
-typedef struct SJ SJ;
-
-struct SJInterface {
-    void *reserved[3];
-    void (*destroy)(SJ *sj);
-    const void *(*get_uuid)(SJ *sj);
-    void (*reset)(SJ *sj);
-    void (*get_chunk)(SJ *sj, int channel, int max_size, SJCK *chunk);
-    void (*unget_chunk)(SJ *sj, int channel, SJCK *chunk);
-    void (*put_chunk)(SJ *sj, int channel, SJCK *chunk);
-    int (*get_num_data)(SJ *sj, int channel);
-    int (*is_get_chunk)(SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(SJ *sj, SJErrorCallback callback, void *object);
-};
-
-struct SJ {
-    const SJInterface *interface;
-};
-
-typedef struct SfdPtsEntry {
-    long long pts;
-    unsigned char *data;
-    int size;
-} SfdPtsEntry;
-
-typedef struct SfdPtsQueue {
-    SfdPtsEntry *entries;
-    int capacity;
-    int count;
-    int write_index;
-    int read_index;
-} SfdPtsQueue;
-
-typedef struct SfdBufferRingWork {
-    int field_00;
-    SJ *stream_joint;
-    unsigned char *buffer;
-    int buffer_size;
-    int field_10;
-    int field_14;
-    unsigned char *delimiter_position;
-    unsigned char *delimiter_end;
-    int write_total;
-    int read_total;
-    SfdPtsQueue pts_queue;
-} SfdBufferRingWork;
-
-typedef struct SfdVideoFrameInfo {
-    int width, height, macroblocks_per_row, macroblock_rows;
-    int picture_type;
-    int display_time_value, display_time_scale;
-    int output_format;
-    void *frame_buffer;
-    int field_24, field_28, picture_order, field_30, field_34;
-    void *picture_user_buffer;
-    int field_3C, field_40, reserved_44, display_mode, reserved_4C;
-    int field_50, field_54, field_58, field_5C, field_60, field_64;
-    short field_68, field_6A;
-    unsigned char fields_6C[0x0F];
-    unsigned char reserved_7B[5];
-} SfdVideoFrameInfo;
-
-typedef struct SfdVideoFrameState SfdVideoFrameState;
-
-struct SfdVideoFrameState {
-    int state;
-    int field_04;
-    union {
-        unsigned char payload[0x80];
-        SfdVideoFrameInfo info;
-    } data;
-};
-
-typedef struct SfdBufferLinearWork {
-    unsigned char *buffer;
-    int buffer_size;
-    int field_08;
-    int field_0C;
-    SfdVideoFrameState *video_frames;
-    int field_14;
-    int field_18;
-    int field_1C;
-    int field_20;
-    int field_24;
-    int field_28;
-    int field_2C;
-    int field_30;
-    int field_34;
-    int field_38;
-} SfdBufferLinearWork;
-
-typedef void (*SfdBufferHandleCallback)(SfdHandle *handle, int stream_index);
-
-typedef void (*SfdBufferObjectCallback)(SfdCallbackObject object, int stream_index);
-
-typedef struct SfdBufferChannel {
-    SJ *stream_joint;
-    SfdCallbackObject object;
-    SfdBufferHandleCallback handle_callback;
-    SfdBufferObjectCallback object_callback;
-} SfdBufferChannel;
-
-typedef union SfdBufferWork {
-    SfdBufferRingWork ring;
-    SfdBufferLinearWork linear;
-    SfdBufferChannel user_channels[3];
-    unsigned char raw[0x3C];
-} SfdBufferWork;
-
-typedef struct SfdBufferState {
-    int storage_mode;
-    int active;
-    int prepared;
-    int terminated;
-    SfdBufferWork work;
-    int input_transport;
-    int output_transport;
-    unsigned char unknown_0054[0x20];
-} SfdBufferState;
-
-typedef struct SfdTransportState {
-    int prepared;
-    int terminated;
-    void *context;
-    const SfdTransportInterface *interface;
-    int parameter_10;
-    int parameter_14;
-    int parameter_18;
-    int parameter_1C;
-    int state;
-    unsigned char unknown_0024[0x20];
-} SfdTransportState;
-
-typedef struct SfdAudioOutputCallbacks SfdAudioOutputCallbacks;
-
-typedef void (*SfdAudioSetPanFn)(SfdHandle *, int, int, SfdAudioOutputCallbacks *);
-
-typedef int (*SfdAudioGetPanFn)(SfdHandle *, int, SfdAudioOutputCallbacks *);
-
-typedef void (*SfdAudioSetVolumeFn)(SfdHandle *, int, SfdAudioOutputCallbacks *);
-
-typedef int (*SfdAudioGetVolumeFn)(SfdHandle *, SfdAudioOutputCallbacks *);
-
-typedef void (*SfdAudioSetSpeedFn)(SfdHandle *, int);
-
-struct SfdAudioOutputCallbacks {
-    int reserved_00;
-    SfdAudioSetPanFn set_pan;
-    SfdAudioGetPanFn get_pan;
-    SfdAudioSetVolumeFn set_volume;
-    SfdAudioGetVolumeFn get_volume;
-    SfdAudioSetSpeedFn set_speed;
-    int reserved_18;
-};
-
-typedef struct SfdUserOutputWork {
-    int state;
-    SfdBufferChannel channels[3];
-} SfdUserOutputWork;
-
-typedef struct SfdSeekState {
-    SfdHandle *source_handle;
-    int field_04;
-    int field_08;
-    int field_0C;
-} SfdSeekState;
-
-typedef struct SfdTimerSummary {
-    long long total;
-    long long minimum;
-    long long maximum;
-    int count;
-    int field_1C;
-} SfdTimerSummary;
-
-struct SfdHandle {
-    SfdCreateConfig create_config;
-    int field_0044;
-    int playback_state;
-    int requested_state;
-    int field_0050;
-    int field_0054;
-    unsigned char unknown_0058[0x20];
-    SfdHeaderState header_state;
-    unsigned char unknown_010C[0x800];
-    SfdPlaybackSettings playback_settings;
-    int field_094C;
-    SfdPlaybackRuntime playback_runtime;
-    SfdErrorInfo error_info;
-    SfdConditionValue conditions_primary[100];
-    SfdConditionValue conditions_secondary[100];
-    int field_0D24;
-    SfdTimerState timer_state;
-    SfdBufferState buffers[8];
-    SfdVideoFrameState video_frames[16];
-    SfdTransportState transports[9];
-    unsigned char unknown_218C[4];
-    unsigned char mps_work_storage[0x168];
-    unsigned char unknown_22F8[0xA8];
-    unsigned char mpv_work_storage[0xF80];
-    unsigned char unknown_3320[0x154];
-    SfdAudioOutputCallbacks audio_output_callbacks;
-    SfdUserOutputWork user_output_work;
-    int field_34C4;
-    SfdSeekState seek_state;
-    SfdTimerSummary timer_summaries[6];
-};
-
-typedef struct SfxEffect SfxEffect;
-
-typedef struct SfxTagInfo {
-    int field_0x00;
-    int composition_mode;
-    int effect_type;
-    int output_buffer_size;
-    int output_buffer_count;
-    int unit_width;
-    int tag_info_set;
-    union {
-        int tag_start;
-        void *tag_data;
-    };
-    int tag_size;
-    char pad24[4];
-    SfxEffect *effect;
-    char pad2C[0x0C];
-    int color_adjustment;
-} SfxTagInfo;
-
-typedef struct MwsSfxHandleView {
-    SfxTagInfo tag_info;
-    unsigned char reserved_03C[0x24];
-    const char *picture_user_data;
-    int picture_user_size;
-} MwsSfxHandleView;
-
-typedef struct MwsPlayer {
-    unsigned char reserved_000[0x0C];
-    int playback_state;
-    unsigned char reserved_010[0x10];
-    int field_020;
-    unsigned char reserved_024[8];
-    int field_02C;
-    unsigned char reserved_030[0x10];
-    SfdHandle *sfd;
-    unsigned char reserved_044[0x0C];
-    int composition_initialized;
-    int composition_mode;
-    unsigned char reserved_058[0x34];
-    int picture_structure;
-    int chroma_format;
-    int field_094;
-    int field_098;
-    int field_09C;
-    int chroma_position_0;
-    int chroma_position_1;
-    unsigned char reserved_0A8[4];
-    MwsSfxHandleView *sfx;
-    unsigned char reserved_0B0[56];
-    SJ *additional_info_sj;
-    void *additional_info_buffer;
-    int additional_info_buffer_size;
-    void *additional_info_copy;
-    unsigned char reserved_1A0[4];
-    int previous_tag_number;
-    int tag_state;
-    unsigned char *tag_data;
-    int tag_size;
-} MwsPlayer;
-
-typedef struct fn_12_354BC_MovieModuleState_u1 {
-    u8 pad_2c[0x2c];
-    s32 state;
-    u8 pad_30[0xbc];
-    void *resource;
-    u32 resource_size;
-} fn_12_354BC_MovieModuleState_u1;
-
-typedef struct fn_12_3556C_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *movie;
-} fn_12_3556C_MovieModuleState;
-
-typedef struct fn_12_35868_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *value_a8;
-} fn_12_35868_MovieModuleState;
-
-typedef struct fn_12_35914_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *movie;
-} fn_12_35914_MovieModuleState;
-
-typedef struct fn_12_359B0_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *value_a8;
-} fn_12_359B0_MovieModuleState;
-
-typedef struct fn_12_357BC_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *value_a8;
-} fn_12_357BC_MovieModuleState;
-
-typedef struct MovieContext {
-    u8 pad[0xa8];
-    SfxHandle *movie;
-} MovieContext;
-
+#include "sofdec/mws_player.h"
+#include "fzgx_interior.h"
+
+/* The frame the caller hands in (retail: data at 0, format, width, height at 4..0xC, the colour
+ * adjustment at 0x30). */
 typedef struct MovieData {
-    void* data;
+    void *data;
+    s32 format;
+    s32 width;
+    s32 height;
+    u8 reserved_10[0x20];
+    s32 color_adjustment;
 } MovieData;
+CHECK_OFFSET(MovieData, color_adjustment, 0x30);
+
+/* What fn_12_35B08 builds for the converters: the frame block and, past it, its last word (retail
+ * 0x7C bytes; the callers keep a larger buffer, MWS_FRAME_LOCAL). */
+typedef struct MwsFrameBlock {
+    SFXFrameInfo info;
+    s32 field_78;
+} MwsFrameBlock;
+#define MWS_FRAME_LOCAL(name, size) union { MwsFrameBlock block; u8 raw[size]; } name
 
 typedef struct Sig_fn_12_339B4_MovieOutput {
     void *field_00;
@@ -589,7 +61,7 @@ extern void fn_12_7A0(void *self, f32 *out0, f32 *out1);
 extern void fn_12_7C4(void *self, f32 farg0, f32 farg1);
 extern unsigned char *SJ_SearchTag(const SJCK *source, const char *tag, const char *terminator, SJCK *result);
 void *memcpy(void *destination, const void *source, unsigned long size);
-extern int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2);
+extern int fn_12_2FA90(SfdHandle *module, int index, void *arg1, void *arg2);
 extern const char lbl_12_rodata_17C0[8];
 extern const char lbl_12_rodata_17C8[8];
 extern void mwsftag_GetAinfFromSj(MwsPlayer *player);
@@ -610,7 +82,7 @@ extern u32 fn_12_8D4(void *movie);
 extern u32 lbl_12_rodata_1934;
 extern void fn_12_8DC(void *module, s32 value);
 extern u8 lbl_12_rodata_15D0[];
-extern void fn_12_35B08(MovieContext*, MovieData*, void*);
+extern void fn_12_35B08(MwsPlayer *, MovieData *, void *);
 extern void fn_12_D38(SfxHandle *arg0, void *arg1, void *arg2);
 extern char lbl_12_rodata_1A30[47];
 extern char lbl_12_rodata_1A60[46];
@@ -649,20 +121,20 @@ void fn_12_35E84(uptr arg0, sptr arg1, void *arg2);
 /* --- rel/movie_module/fn_12_35060.c --- */
 
 
-void fn_12_35060(MovieModule_u1 *self, u8 *value_58, s32 value_5c) {
-    fn_12_49EC(self->field_a8, value_58, value_5c);
+void fn_12_35060(MwsPlayer *self, u8 *value_58, s32 value_5c) {
+    fn_12_49EC(self->sfx, value_58, value_5c);
 }
 /* fzgx:end fn_12_35060 */
 
 /* fzgx:begin fn_12_35084 */
 /* --- rel/movie_module/fn_12_35084.c --- */
 
-void fn_12_35084(MovieModule_u1 *self, int *out_a, int *out_b, int *out_c) {
+void fn_12_35084(MwsPlayer *self, int *out_a, int *out_b, int *out_c) {
     int value_a;
     int value_b;
     int value_c;
 
-    fn_12_758(self->field_a8, (u32 *)&value_a, (u32 *)&value_b, (u32 *)&value_c);
+    fn_12_758(self->sfx, (u32 *)&value_a, (u32 *)&value_b, (u32 *)&value_c);
     if (value_c == 1) {
         *out_c = 1;
     } else {
@@ -676,21 +148,17 @@ void fn_12_35084(MovieModule_u1 *self, int *out_a, int *out_b, int *out_c) {
 /* fzgx:begin fn_12_35108 */
 /* --- rel/movie_module/fn_12_35108.c --- */
 
-struct fn_12_35108_Arg0 {
-    u8 pad_0[0xA8];
-    SfxHandle *unk_A8;
-};
 
-void fn_12_35108(struct fn_12_35108_Arg0 *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    fn_12_77C(arg0->unk_A8, arg1, arg2, ((u32)__cntlzw((1 - arg3)) >> 5));
+void fn_12_35108(MwsPlayer *arg0, u32 arg1, u32 arg2, u32 arg3) {
+    fn_12_77C(arg0->sfx, arg1, arg2, ((u32)__cntlzw((1 - arg3)) >> 5));
 }
 /* fzgx:end fn_12_35108 */
 
 /* fzgx:begin fn_12_35138 */
 /* --- rel/movie_module/fn_12_35138.c --- */
 
-void fn_12_35138(MovieModule_u1 *self, f32 *out0, f32 *out1) {
-    fn_12_7A0(self->field_a8, out0, out1);
+void fn_12_35138(MwsPlayer *self, f32 *out0, f32 *out1) {
+    fn_12_7A0(self->sfx, out0, out1);
 }
 /* fzgx:end fn_12_35138 */
 
@@ -699,8 +167,8 @@ void fn_12_35138(MovieModule_u1 *self, f32 *out0, f32 *out1) {
 /* --- rel/movie_module/fn_12_3515C.c --- */
 
 
-void fn_12_3515C(MovieModule_u2 *module, f32 farg0, f32 farg1) {
-    fn_12_7C4(module->movie, farg0, farg1);
+void fn_12_3515C(MwsPlayer *module, f32 farg0, f32 farg1) {
+    fn_12_7C4(module->sfx, farg0, farg1);
 }
 /* fzgx:end fn_12_3515C */
 
@@ -750,47 +218,36 @@ void mwsftag_GetAinfFromSj(MwsPlayer *player) {
     player->tag_data = result.data;
     player->tag_size = result.len;
     player->tag_state = 1;
-    if (player->playback_state == 2) {
+    if (player->create.file_type == 2) {
         stopped = 1;
     } else {
         stopped = 0;
     }
     if (stopped != 1 && player->additional_info_sj != 0) {
-        fn_12_2FA90( (MovieModule_u1 *)(SfdHandle *)(player->sfd), 2, (void *)(SJ *)(0), 0);
+        fn_12_2FA90(player->sfd, 2, (void *)(SJ *)(0), 0);
     }
 }
 /* fzgx:end mwsftag_GetAinfFromSj */
 
 /* fzgx:begin fn_12_3530C */
 /* --- rel/movie_module/fn_12_3530C.c --- */
-typedef struct fn_12_3530C_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *movie_resource;
-    u8 pad_ac[0x3c];
-    u8 *movie_data;
-    u8 pad_ec[0x18];
-    u32 value_104;
-    u32 value_108;
-} fn_12_3530C_MovieModuleState;
-
-
-void fn_12_3530C(fn_12_3530C_MovieModuleState *self) {
-    uptr output[2];
-    uptr input[2];
+void fn_12_3530C(MwsPlayer *self) {
+    SJCK output;
+    SJCK input;
     void *resource;
 
-    if (self->movie_data != 0) {
-        mwsftag_GetAinfFromSj( (MwsPlayer *)(fn_12_3530C_MovieModuleState *)(self));
-        resource = self->movie_resource;
-        if (self->value_104 == 0) {
+    if (self->additional_info_sj != 0) {
+        mwsftag_GetAinfFromSj(self);
+        resource = self->sfx;
+        if (self->tag_data == 0) {
             fn_12_818(resource, 0, 0);
         } else {
-            input[0] = self->value_104;
-            input[1] = self->value_108;
-            if (((void *)SJ_SearchTag( (const SJCK *)(void *)(input), (const char *)(const f64 *)(&lbl_12_rodata_1778), (const char *)(u8 *)(lbl_12_rodata_1780), (SJCK *)(void *)(output))) == 0) {
+            input.data = self->tag_data;
+            input.len = self->tag_size;
+            if (((void *)SJ_SearchTag( (const SJCK *)(&input), (const char *)(const f64 *)(&lbl_12_rodata_1778), (const char *)(u8 *)(lbl_12_rodata_1780), (SJCK *)(&output))) == 0) {
                 fn_12_818(resource, 0, 0);
             } else {
-                fn_12_818(resource, output[0], output[1]);
+                fn_12_818(resource, (uptr)output.data, output.len);
             }
         }
     }
@@ -799,102 +256,50 @@ void fn_12_3530C(fn_12_3530C_MovieModuleState *self) {
 
 /* fzgx:begin fn_12_353C4 */
 /* --- rel/movie_module/fn_12_353C4.c --- */
-typedef struct fn_12_353C4_Movie fn_12_353C4_Movie;
-typedef struct fn_12_353C4_MovieVTable fn_12_353C4_MovieVTable;
-
-struct fn_12_353C4_MovieVTable {
-    u8 pad_00[0x14];
-    void (*method_14)(fn_12_353C4_Movie *self);
-};
-
-struct fn_12_353C4_Movie {
-    fn_12_353C4_MovieVTable *vtable;
-};
-
-typedef struct fn_12_353C4_MovieModuleState_u1 {
-    u8 pad_e8[0xe8];
-    fn_12_353C4_Movie *movie;
-} fn_12_353C4_MovieModuleState_u1;
-
-void fn_12_353C4(fn_12_353C4_MovieModuleState_u1 *self) {
-    fn_12_353C4_Movie *movie = self->movie;
+void fn_12_353C4(MwsPlayer *self) {
+    SJ *movie = self->additional_info_sj;
 
     if (movie != 0) {
-        movie->vtable->method_14(movie);
+        movie->interface->reset(movie);
     }
 }
 /* fzgx:end fn_12_353C4 */
 
 /* fzgx:begin fn_12_353FC */
 /* --- rel/movie_module/fn_12_353FC.c --- */
-typedef struct fn_12_353FC_MovieModuleState_u2 {
-    u8 pad_fc[0xfc];
-    s32 status;
-    s32 value_100;
-    s32 value_104;
-    s32 value_108;
-} fn_12_353FC_MovieModuleState_u2;
-
-void fn_12_353FC(fn_12_353FC_MovieModuleState_u2 *self) {
-    self->value_100 = 0;
-    self->value_104 = 0;
-    self->value_108 = 0;
-    self->status = -1;
+void fn_12_353FC(MwsPlayer *self) {
+    self->tag_state = 0;
+    self->tag_data = 0;
+    self->tag_size = 0;
+    self->previous_tag_number = -1;
 }
 /* fzgx:end fn_12_353FC */
 
 /* fzgx:begin fn_12_35418 */
 /* --- rel/movie_module/fn_12_35418.c --- */
-typedef struct MovieModuleState_u3 {
-    u8 pad_0c[0x0c];
-    s32 status;
-    u8 pad_10[0x30];
-    sptr value_40;
-    u8 pad_44[0xa4];
-    void *movie;
-} MovieModuleState_u3;
-
-
-s32 fn_12_35418(MovieModuleState_u3 *self) {
+s32 fn_12_35418(MwsPlayer *self) {
     s32 status_eq;
 
-    status_eq = self->status == 2;
+    status_eq = self->create.file_type == 2;
     if (status_eq == 1) {
         return 0;
     }
 
-    if (self->movie == 0) {
+    if (self->additional_info_sj == 0) {
         return 0;
     }
 
-    return fn_12_2FA90((MovieModule_u1 *)self->value_40, 2, self->movie, 0) ? -1 : 0;
+    return fn_12_2FA90(self->sfd, 2, self->additional_info_sj, 0) ? -1 : 0;
 }
 /* fzgx:end fn_12_35418 */
 
 /* fzgx:begin fn_12_35484 */
 /* --- rel/movie_module/fn_12_35484.c --- */
-typedef struct fn_12_35484_Movie fn_12_35484_Movie;
-typedef void (*MovieCallback)(fn_12_35484_Movie *);
-
-typedef struct fn_12_35484_MovieVTable {
-    u8 pad_0c[0x0c];
-    MovieCallback callback;
-} fn_12_35484_MovieVTable;
-
-struct fn_12_35484_Movie {
-    fn_12_35484_MovieVTable *vtable;
-};
-
-typedef struct fn_12_35484_MovieModuleState {
-    u8 pad_e8[0xe8];
-    fn_12_35484_Movie *movie;
-} fn_12_35484_MovieModuleState;
-
-void fn_12_35484(fn_12_35484_MovieModuleState *self) {
-    fn_12_35484_Movie *movie = self->movie;
+void fn_12_35484(MwsPlayer *self) {
+    SJ *movie = self->additional_info_sj;
 
     if (movie != 0) {
-        movie->vtable->callback(movie);
+        movie->interface->destroy(movie);
     }
 }
 /* fzgx:end fn_12_35484 */
@@ -903,11 +308,11 @@ void fn_12_35484(fn_12_35484_MovieModuleState *self) {
 /* --- rel/movie_module/fn_12_354BC.c --- */
 
 
-void *fn_12_354BC(fn_12_354BC_MovieModuleState_u1 *self) {
+void *fn_12_354BC(MwsPlayer *self) {
     s32 valid;
     void *sj;
 
-    if (self->state == 0 || self->state == 0x101) {
+    if (self->create.composition_mode == 0 || self->create.composition_mode == 0x101) {
         valid = 1;
     } else {
         valid = 0;
@@ -917,10 +322,10 @@ void *fn_12_354BC(fn_12_354BC_MovieModuleState_u1 *self) {
         return 0;
     }
 
-    sj = fn_80058498(self->resource, self->resource_size, 0);
+    sj = fn_80058498(self->additional_info_buffer, self->additional_info_buffer_size, 0);
     if (sj == 0) {
         MWSFSVM_Error(lbl_12_rodata_17D0);
-        mwSfdDestroy( (MwsPlayer *)(fn_12_354BC_MovieModuleState_u1 *)(self));
+        mwSfdDestroy(self);
         return 0;
     }
     return sj;
@@ -929,13 +334,8 @@ void *fn_12_354BC(fn_12_354BC_MovieModuleState_u1 *self) {
 
 /* fzgx:begin fn_12_35548 */
 /* --- rel/movie_module/fn_12_35548.c --- */
-typedef struct fn_12_35548_MovieModuleState_u2 {
-    u8 pad_20[0x20];
-    s32 state;
-} fn_12_35548_MovieModuleState_u2;
-
-u32 fn_12_35548(fn_12_35548_MovieModuleState_u2 *self) {
-    if (self->state == 0 || self->state == 0x101) {
+u32 fn_12_35548(MwsPlayer *self) {
+    if (self->create.decoder_count == 0 || self->create.decoder_count == 0x101) {
         return 1;
     }
     return 0;
@@ -946,11 +346,11 @@ u32 fn_12_35548(fn_12_35548_MovieModuleState_u2 *self) {
 /* --- rel/movie_module/fn_12_3556C.c --- */
 
 
-void fn_12_3556C(fn_12_3556C_MovieModuleState *self, void *arg1, void *arg2) {
+void fn_12_3556C(MwsPlayer *self, void *arg1, void *arg2) {
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_18CC);
     } else {
-        fn_12_8B4(self->movie, arg1, arg2);
+        fn_12_8B4(self->sfx, arg1, arg2);
     }
 }
 /* fzgx:end fn_12_3556C */
@@ -958,11 +358,11 @@ void fn_12_3556C(fn_12_3556C_MovieModuleState *self, void *arg1, void *arg2) {
 /* fzgx:begin fn_12_355DC */
 /* --- rel/movie_module/fn_12_355DC.c --- */
 
-void fn_12_355DC(fn_12_3556C_MovieModuleState *self, u32 arg1, u32 arg2) {
+void fn_12_355DC(MwsPlayer *self, u32 arg1, u32 arg2) {
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1900);
     } else {
-        fn_12_8C8(self->movie, arg1, arg2);
+        fn_12_8C8(self->sfx, arg1, arg2);
     }
 }
 /* fzgx:end fn_12_355DC */
@@ -970,15 +370,15 @@ void fn_12_355DC(fn_12_3556C_MovieModuleState *self, u32 arg1, u32 arg2) {
 /* fzgx:begin fn_12_3564C */
 /* --- rel/movie_module/fn_12_3564C.c --- */
 
-void fn_12_3564C(fn_12_3556C_MovieModuleState *self, u32 value) {
-    fn_12_750(self->movie, value);
+void fn_12_3564C(MwsPlayer *self, u32 value) {
+    fn_12_750(self->sfx, value);
 }
 /* fzgx:end fn_12_3564C */
 
 /* fzgx:begin fn_12_35670 */
 /* --- rel/movie_module/fn_12_35670.c --- */
-void fn_12_35670(fn_12_3556C_MovieModuleState *self, u32 value) {
-    fn_12_750(self->movie, value);
+void fn_12_35670(MwsPlayer *self, u32 value) {
+    fn_12_750(self->sfx, value);
 }
 #pragma dont_inline reset
 /* fzgx:end fn_12_35670 */
@@ -990,37 +390,29 @@ u32 fn_12_35694(uptr arg0) {
         MWSFSVM_Error((const char *)&lbl_12_rodata_1934);
         return 0;
     }
-    return fn_12_8D4(*(void **)((u8 *)arg0 + 168));
+    return fn_12_8D4(((MwsPlayer *)arg0)->sfx);
 }
 /* fzgx:end fn_12_35694 */
 
 /* fzgx:begin fn_12_356E8 */
 /* --- rel/movie_module/fn_12_356E8.c --- */
-void fn_12_356E8(MovieModule_u1 *self, int mode) {
-    fn_12_8DC(self->field_a8, mode);
+void fn_12_356E8(MwsPlayer *self, int mode) {
+    fn_12_8DC(self->sfx, mode);
 }
 /* fzgx:end fn_12_356E8 */
 
 /* fzgx:begin fn_12_3570C */
-typedef struct fn_12_3570C_MovieModuleState {
-    u8 pad_a8[0xa8];
-    SfxHandle *movie;
-    u8 pad_ac[0x3c];
-    void *value_e8;
-} fn_12_3570C_MovieModuleState;
-
-
-void fn_12_3570C(fn_12_3570C_MovieModuleState *self, int mode) {
+void fn_12_3570C(MwsPlayer *self, int mode) {
     const u8 *text = lbl_12_rodata_15D0;
 
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error((const char *)(text + 0x398));
-    } else if (self->value_e8 == 0 && mode == 0x101) {
+    } else if (self->additional_info_sj == 0 && mode == 0x101) {
         MWSFSVM_Error((const char *)(text + 0x3cc));
-    } else if (self->value_e8 == 0 && mode == 0) {
+    } else if (self->additional_info_sj == 0 && mode == 0) {
         MWSFSVM_Error((const char *)(text + 0x414));
     } else {
-        fn_12_8DC(self->movie, mode);
+        fn_12_8DC(self->sfx, mode);
     }
 }
 /* fzgx:end fn_12_3570C */
@@ -1028,8 +420,8 @@ void fn_12_3570C(fn_12_3570C_MovieModuleState *self, int mode) {
 /* fzgx:begin fn_12_357BC */
 
 
-void fn_12_357BC(fn_12_357BC_MovieModuleState *self, void *arg, void *value) {
-    u8 local[0x88];
+void fn_12_357BC(MwsPlayer *self, void *arg, void *value) {
+    MWS_FRAME_LOCAL(local, 0x88);
     SfxHandle *movie;
 
     if (fn_12_3A36C(self) == 0) {
@@ -1037,9 +429,9 @@ void fn_12_357BC(fn_12_357BC_MovieModuleState *self, void *arg, void *value) {
     } else if (*(void **)arg == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A60);
     } else {
-        movie = self->value_a8;
-        fn_12_35B08( (MovieContext*)(fn_12_357BC_MovieModuleState *)(self), (MovieData*)(void *)(arg), local);
-        fn_12_D38(movie, local, value);
+        movie = self->sfx;
+        fn_12_35B08(self, (MovieData*)(void *)(arg), &local.block);
+        fn_12_D38(movie, &local.block, value);
     }
 }
 /* fzgx:end fn_12_357BC */
@@ -1047,17 +439,17 @@ void fn_12_357BC(fn_12_357BC_MovieModuleState *self, void *arg, void *value) {
 /* fzgx:begin fn_12_35868 */
 
 
-void fn_12_35868(fn_12_35868_MovieModuleState *self, void *movie, void *arg) {
-    u8 result[0x80];
+void fn_12_35868(MwsPlayer *self, void *movie, void *arg) {
+    MWS_FRAME_LOCAL(result, 0x80);
 
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A90);
     } else if (*(void **)movie == 0) {
         MWSFSVM_Error((const char *)lbl_12_rodata_1AC0);
     } else {
-        SfxHandle *value = self->value_a8;
-        fn_12_35B08( (MovieContext*)(fn_12_35868_MovieModuleState *)(self), (MovieData*)(void *)(movie), result);
-        fn_12_D60(value, result, arg);
+        SfxHandle *value = self->sfx;
+        fn_12_35B08(self, (MovieData*)(void *)(movie), &result.block);
+        fn_12_D60(value, &result.block, arg);
     }
 }
 /* fzgx:end fn_12_35868 */
@@ -1069,18 +461,18 @@ typedef struct fn_12_35914_Movie {
 
 
 
-void fn_12_35914(fn_12_35914_MovieModuleState *self, fn_12_35914_Movie *movie, u8 *arg2, u32 *arg3) {
+void fn_12_35914(MwsPlayer *self, fn_12_35914_Movie *movie, u8 *arg2, u32 *arg3) {
     SfxHandle *movie_data;
-    u8 local[0x90];
+    MWS_FRAME_LOCAL(local, 0x90);
 
     if (!fn_12_3A36C(self)) {
         MWSFSVM_Error(lbl_12_rodata_1BC0);
     } else if (movie->value == 0) {
         MWSFSVM_Error(lbl_12_rodata_1BF4);
     } else {
-        movie_data = self->movie;
-        fn_12_35B08( (MovieContext*)(fn_12_35914_MovieModuleState *)(self), (MovieData*)(fn_12_35914_Movie *)(movie), local);
-        fn_12_D88(movie_data, local, arg2, arg3);
+        movie_data = self->sfx;
+        fn_12_35B08(self, (MovieData*)(fn_12_35914_Movie *)(movie), &local.block);
+        fn_12_D88(movie_data, &local.block, arg2, arg3);
     }
 }
 /* fzgx:end fn_12_35914 */
@@ -1088,8 +480,8 @@ void fn_12_35914(fn_12_35914_MovieModuleState *self, fn_12_35914_Movie *movie, u
 /* fzgx:begin fn_12_359B0 */
 
 
-void fn_12_359B0(fn_12_359B0_MovieModuleState *self, void *arg, void *extra) {
-    u8 local[0x80];
+void fn_12_359B0(MwsPlayer *self, void *arg, void *extra) {
+    MWS_FRAME_LOCAL(local, 0x80);
     SfxHandle *value_a8;
 
     if (fn_12_3A36C(self) == 0) {
@@ -1097,9 +489,9 @@ void fn_12_359B0(fn_12_359B0_MovieModuleState *self, void *arg, void *extra) {
     } else if (*(void **)arg == 0) {
         MWSFSVM_Error(lbl_12_rodata_1C5C);
     } else {
-        value_a8 = self->value_a8;
-        fn_12_35B08( (MovieContext*)(fn_12_359B0_MovieModuleState *)(self), (MovieData*)(void *)(arg), local);
-        fn_12_147C(value_a8, local, extra);
+        value_a8 = self->sfx;
+        fn_12_35B08(self, (MovieData*)(void *)(arg), &local.block);
+        fn_12_147C(value_a8, &local.block, extra);
     }
 }
 /* fzgx:end fn_12_359B0 */
@@ -1108,8 +500,8 @@ void fn_12_359B0(fn_12_359B0_MovieModuleState *self, void *arg, void *extra) {
 
 
 
-void fn_12_35A5C(MovieContext* context, MovieData* data, void* arg) {
-    u8 local[0x88];
+void fn_12_35A5C(MwsPlayer *context, MovieData* data, void* arg) {
+    MWS_FRAME_LOCAL(local, 0x88);
     SfxHandle *movie;
 
     if (fn_12_3A36C(context) == 0) {
@@ -1117,15 +509,17 @@ void fn_12_35A5C(MovieContext* context, MovieData* data, void* arg) {
     } else if (data->data == 0) {
         MWSFSVM_Error((const char*)lbl_12_rodata_1CC0);
     } else {
-        movie = context->movie;
-        fn_12_35B08(context, data, local);
-        fn_12_3054(movie, local, arg);
+        movie = context->sfx;
+        fn_12_35B08(context, data, &local.block);
+        fn_12_3054(movie, &local.block, arg);
     }
 }
 /* fzgx:end fn_12_35A5C */
 
 /* fzgx:begin fn_12_35B08 */
 /* --- rel/movie_module/fn_12_35B08.c --- */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 static const char fn_12_35B08__lbl_12_rodata_15D0[424] = "E211054: MWSFD_CnvFrmLowHalfARGB8888: handle is invalid.\000\000\000\000E211055: MWSFD_CnvFrmLow"
     "HalfARGB8888: getfrm is failed.\000E211052: MWSFD_CnvFrmLowHalfARGB8888: handle is invalid.\000"
     "\000\000\000E211053: MWSFD_CnvFrmLowHalfARGB8888: getfrm is failed.\000E202285: MWSFD_MakeTblZ32"
@@ -1189,6 +583,15 @@ static void fn_12_35B08__movie_format_literal_layout(void) {
     object = fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0;
 }
 #pragma section code_type ".text"
+#else
+/* The scaffolding above only fixes the rodata order under MWCC; elsewhere the strings are the retail
+ * object's interior. */
+FZGX_OWNER(lbl_12_rodata_1CC0);
+#define fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_34 ((const char *)(lbl_12_rodata_1CC0__fzgx_owner + 0x34))
+#define fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_54 ((const char *)(lbl_12_rodata_1CC0__fzgx_owner + 0x54))
+#define fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_78 ((const char *)(lbl_12_rodata_1CC0__fzgx_owner + 0x78))
+#define fn_12_35B08__lbl_12_rodata_1CC0__fzgx_offset_A0 ((const char *)(lbl_12_rodata_1CC0__fzgx_owner + 0xA0))
+#endif
 
 #pragma opt_propagation off
 static inline s32 movie_buffer_format(s32 value) {
@@ -1237,59 +640,59 @@ static inline s32 movie_chroma_position(s32 value) {
     return result;
 }
 
-void fn_12_35B08(MovieContext *input0, MovieData *arg1, void *input2) {
-    uptr arg2 = (uptr)input2;
-    uptr arg0 = (uptr)input0;
-    u32 v0;
+void fn_12_35B08(MwsPlayer *input0, MovieData *arg1, void *input2) {
+    MwsFrameBlock *arg2 = (MwsFrameBlock *)input2;
+    s32 *tail = (s32 *)arg2->info.reserved_50;
+    uptr v0;
     u32 width;
     u32 height;
     s32 mode;
     Sig_fn_12_339B4_MovieOutput planes;
     struct Sig_fn_12_7E8_fn_12_7E8_Arg2 b;
     struct Sig_fn_12_7E8_fn_12_7E8_Arg1 a;
-    v0 = movie_buffer_format(*(s32 *)((u8 *)arg1 + 4));
-    *(u32 *)arg2 = v0;
-    width = *(u32 *)((u8 *)arg1 + 8);
-    height = *(u32 *)((u8 *)arg1 + 12);
-    *(u32 *)((u8 *)arg2 + 0x44) = width;
-    *(u32 *)((u8 *)arg2 + 0x48) = height;
-    if (*(s32 *)((u8 *)arg1 + 4) != 3) {
-    *(u32 *)((u8 *)arg2 + 4) = *(u32 *)arg1;
-    *(u32 *)((u8 *)arg2 + 8) = width;
-    *(u32 *)((u8 *)arg2 + 12) = height;
+    v0 = movie_buffer_format(arg1->format);
+    arg2->info.format = (s32)v0;
+    width = arg1->width;
+    height = arg1->height;
+    arg2->info.field_44 = width;
+    arg2->info.field_48 = height;
+    if (arg1->format != 3) {
+    arg2->info.y.pixels = arg1->data;
+    arg2->info.y.width = width;
+    arg2->info.y.height = height;
     } else {
-    fn_12_339B4((void *)(uptr)*(u32 *)arg1, width, height, &planes);
+    fn_12_339B4(arg1->data, width, height, &planes);
     width = planes.field_0C;
-    *(u32 *)((u8 *)arg2 + 4) = (u32)(uptr)planes.field_00;
-    *(u32 *)((u8 *)arg2 + 8) = width;
-    *(u32 *)((u8 *)arg2 + 12) = height;
-    v0 = (u32)(uptr)planes.field_04;
+    arg2->info.y.pixels = planes.field_00;
+    arg2->info.y.width = width;
+    arg2->info.y.height = height;
+    v0 = (uptr)planes.field_04;
     width = planes.field_10;
-    *(u32 *)((u8 *)arg2 + 0x14) = v0;
-    *(u32 *)((u8 *)arg2 + 0x18) = width;
-    *(u32 *)((u8 *)arg2 + 0x1c) = height;
+    arg2->info.cb.pixels = (void *)v0;
+    arg2->info.cb.width = width;
+    arg2->info.cb.height = height;
     width = planes.field_14;
-    *(u32 *)((u8 *)arg2 + 0x24) = (u32)(uptr)planes.field_08;
-    *(u32 *)((u8 *)arg2 + 0x28) = width;
-    *(u32 *)((u8 *)arg2 + 0x2c) = height;
+    arg2->info.cr.pixels = planes.field_08;
+    arg2->info.cr.width = width;
+    arg2->info.cr.height = height;
     }
-    *(u32 *)((u8 *)arg2 + 0x4c) = *(u32 *)((u8 *)arg1 + 0x30);
-    fn_12_7E8(*(struct Sig_fn_12_7E8_fn_12_7E8_Arg0 **)((u8 *)arg0 + 0xa8), &a, &b);
-    *(u32 *)((u8 *)arg2 + 0x50) = a.unk_0;
-    *(u32 *)((u8 *)arg2 + 0x54) = b.unk_0;
-    *(u32 *)((u8 *)arg2 + 0x58) = 0;
-    *(u32 *)((u8 *)arg2 + 0x5c) = 0;
-    mode = movie_picture_structure(*(s32 *)((u8 *)arg0 + 0x88));
-    *(u32 *)((u8 *)arg2 + 0x60) = mode;
-    mode = movie_chroma_format(*(s32 *)((u8 *)arg0 + 0x8c));
-    *(u32 *)((u8 *)arg2 + 0x64) = mode;
-    *(u32 *)((u8 *)arg2 + 0x68) = *(u32 *)((u8 *)arg0 + 0x90);
-    *(u32 *)((u8 *)arg2 + 0x6c) = *(u32 *)((u8 *)arg0 + 0x94);
-    *(u32 *)((u8 *)arg2 + 0x70) = *(u32 *)((u8 *)arg0 + 0x98);
-    mode = movie_chroma_position(*(s32 *)((u8 *)arg0 + 0x9c));
-    *(u32 *)((u8 *)arg2 + 0x74) = mode;
-    mode = movie_chroma_position(*(s32 *)((u8 *)arg0 + 0xa0));
-    *(u32 *)((u8 *)arg2 + 0x78) = mode;
+    arg2->info.color_adjustment = arg1->color_adjustment;
+    fn_12_7E8((struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *)input0->sfx, &a, &b);
+    tail[0] = a.unk_0;
+    tail[1] = b.unk_0;
+    tail[2] = 0;
+    tail[3] = 0;
+    mode = movie_picture_structure(input0->picture_structure);
+    tail[4] = mode;
+    mode = movie_chroma_format(input0->chroma_format);
+    tail[5] = mode;
+    tail[6] = input0->field_090;
+    tail[7] = input0->field_094;
+    tail[8] = input0->field_098;
+    mode = movie_chroma_position(input0->chroma_position_0);
+    arg2->info.field_74 = mode;
+    mode = movie_chroma_position(input0->chroma_position_1);
+    arg2->field_78 = mode;
 }
 /* fzgx:end fn_12_35B08 */
 

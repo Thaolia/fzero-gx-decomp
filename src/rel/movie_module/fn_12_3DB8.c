@@ -180,7 +180,7 @@ void fn_12_4934(void) {
 }
 
 /* --- rel/movie_module/fn_12_4938.c --- */
-extern void *memset(void *dest, int value, u32 size);
+extern void *memset(void *dest, int value, size_t size);
 
 void fn_12_4938(void) {
     memset(&lbl_12_bss_568, 0, sizeof(SFXZPool) - sizeof(u32));

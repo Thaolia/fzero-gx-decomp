@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 typedef struct MovieEntry {
     u32 unk00;
@@ -9,7 +10,7 @@ typedef struct MovieEntry {
 
 typedef struct MovieModule_u1 {
     u8 unk0000[0x1cc8];
-    MovieEntry *entries;
+    SFD_SLOT(MovieEntry *, entries);
     u8 unk1ccc[4];
     int count;
 } MovieModule_u1;
@@ -18,12 +19,12 @@ struct Sig_fn_12_2269C_fn_12_2269C_Copy16 { u32 a[4]; };
 
 typedef struct MovieModule {
     u8 pad_0000[0x1cc8];
-    MovieEntry *entries; /* MovieModule_u1's layout: movie_state is its count */
+    SFD_SLOT(MovieEntry *, entries); /* MovieModule_u1's layout: movie_state is its count */
     u8 pad_1ccc[4];
     int movie_state;
 } MovieModule;
 extern void fn_12_24A88(void *, int);
-extern void fn_12_2269C(MovieModule_u1 *, int, int, void *);
+extern void fn_12_2269C(u8 *, int, int, SfdUserChannel *);
 extern int fn_12_2F1D0(MovieModule *, int);
 extern int fn_12_21D30(MovieModule *, int);
 extern void fn_12_2F1E0(MovieModule *, int, int);
@@ -114,10 +115,11 @@ int fn_12_2F968(void) {
 
 /* fzgx:begin fn_12_2F970 */
 struct MovieSlot { u32 pre; struct Sig_fn_12_2269C_fn_12_2269C_Copy16 copy; };
-struct MovieState { u8 pad[0x1cc8]; struct MovieSlot *slots; u8 pad2[4]; s32 value; };
+struct MovieState { u8 pad[0x1cc8]; SFD_SLOT(struct MovieSlot *, slots); u8 pad2[4]; s32 value; };
 typedef struct Fn122F970Loop { u32 zero; int index; } Fn122F970Loop;
 #pragma opt_loop_invariants off
 int fn_12_2F970(struct MovieState *arg0) {
+#if FZGX_RETAIL_LAYOUT
     Fn122F970Loop s;
     struct MovieSlot *p;
     u32 *fzgx_live;
@@ -137,10 +139,22 @@ int fn_12_2F970(struct MovieState *arg0) {
         fzgx_live[2] = s.zero;
         fzgx_live = p->copy.a;
         fzgx_live[3] = s.zero;
-        fn_12_2269C( (MovieModule_u1 *)((u8 *)arg0), v, s.index, (void *)(struct Sig_fn_12_2269C_fn_12_2269C_Copy16 *)(&p->copy));
+        fn_12_2269C((u8 *)arg0, v, s.index, (SfdUserChannel *)(&p->copy));
         s.index++;
         p = (struct MovieSlot *)((u8 *)p + 0x10);
     } while (s.index < 3);
+#else
+    SfdUserChannel *channels = SFD_MOVIE_USER_OUTPUT(arg0);
+    int index;
+    SFD_TRANSPORT_CONTEXT(arg0, 8) = channels;
+    for (index = 0; index < 3; index++) {
+        channels[index].stream_joint = 0;
+        channels[index].handle_callback = 0;
+        channels[index].object_callback = 0;
+        channels[index].object = 0;
+        fn_12_2269C((u8 *)arg0, arg0->value, index, &channels[index]);
+    }
+#endif
     return 0;
 }
 #pragma opt_loop_invariants reset
@@ -190,21 +204,37 @@ int fn_12_2FA88(void) {
 
 int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2) {
     int count;
+#if FZGX_RETAIL_LAYOUT
     MovieEntry *entries;
+#else
+    SfdUserChannel *entries;
+#endif
 
     if (fn_12_24990( (uptr)(MovieModule_u1 *)(module)) != 0) {
         fn_12_24A88(0, 0xff000191);
     } else {
         count = module->count;
+#if FZGX_RETAIL_LAYOUT
         entries = module->entries;
+#else
+        entries = (SfdUserChannel *)SFD_TRANSPORT_CONTEXT(module, 8);
+#endif
         if (count == 8) {
             fn_12_24A88(module, 0xff000602);
         } else {
+#if FZGX_RETAIL_LAYOUT
             entries[index].unk04 = arg1;
             entries[index].unk08 = arg2;
             entries[index].unk0c = 0;
             entries[index + 1].unk00 = 0;
-            fn_12_2269C(module, count, index, &entries[index].unk04);
+            fn_12_2269C((u8 *)module, count, index, (SfdUserChannel *)&entries[index].unk04);
+#else
+            entries[index].stream_joint = arg1;
+            entries[index].handle_callback = (SfdBufferHandleCallbackFn)arg2;
+            entries[index].object_callback = 0;
+            entries[index].object = 0;
+            fn_12_2269C((u8 *)module, count, index, &entries[index]);
+#endif
             return 0;
         }
     }

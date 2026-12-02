@@ -20,9 +20,11 @@
  * Also moved (sfd_transport.h): the pointers of the 9 transports at 0x1AA0 (context, interface; the
  * contexts above are transports 1, 2, 3 and 7), of the 8 buffers at 0x1140 (stream joint, memory,
  * delimiters, user channels), the ADXT work (0x280C) and the seek source (0x2908, never written).
+ * Also moved: the user output channels transport 8's context points at (0x28D8, SFD_MOVIE_USER_OUTPUT)
+ * and the copy of the create configuration (first 0x44 bytes, SFD_MOVIE_CREATE_CONFIG: its three
+ * pointers are in `host`, its integer words are also stored in the body, SfdCreateConfigBody).
  * Still in the body as 32-bit slots although they hold or are used as pointers (need the same
- * treatment, in files this lot does not own): the user output slots of transport 8 (0x1CC8,
- * sfd_uo.c), 0x2918... */
+ * treatment): 0x2918... */
 typedef struct MpsHandle MpsHandle;
 
 typedef struct SfmpsWork {
@@ -82,6 +84,10 @@ typedef struct SfdMovie {
     u8 mpv_work_storage[SFD_MOVIE_MPV_SIZE];
     u8 pad_280C[SFD_MOVIE_BODY_SIZE - SFD_MOVIE_MPV_STORAGE - SFD_MOVIE_MPV_SIZE];
 } SfdMovie;
+#define SFD_MOVIE_CREATE_CONFIG(m) (*(SfdMovieCreateConfig *)(m))
+/* The user output channels transport 8's context (0x1CC8) points at: retail keeps them at 0x28D8,
+ * after a word at 0x28D4 that fn_12_2F970 clears. */
+#define SFD_MOVIE_USER_OUTPUT(m) ((SfdUserChannel *)((u8 *)(m) + 0x28D8))
 #define SFD_MOVIE_WORK(m) (((SfdMovie *)(m))->work)
 #define SFD_MOVIE_WORK_STORE(m) (((SfdMovie *)(m))->mps_work_storage)
 #define SFD_MOVIE_SET_WORK(m, w) (SFD_MOVIE_WORK(m) = (w))
@@ -110,8 +116,12 @@ typedef struct SfdMovie {
         SfdBufferHost buffers[SFD_BUFFER_COUNT];
         SfdAdxtWork adxt_work;
         void *seek_source;
+        SfdUserChannel user_output[3];
+        SfdMovieCreateConfig create_config;
     } host;
 } SfdMovie;
+#define SFD_MOVIE_CREATE_CONFIG(m) (((SfdMovie *)(m))->host.create_config)
+#define SFD_MOVIE_USER_OUTPUT(m) (((SfdMovie *)(m))->host.user_output)
 #define SFD_MOVIE_WORK(m) (&((SfdMovie *)(m))->host.mps_work)
 #define SFD_MOVIE_WORK_STORE(m) (((SfdMovie *)(m))->host.mps_work)
 #define SFD_MOVIE_SET_WORK(m, w) (SFD_TRANSPORT_CONTEXT(m, 1) = (w))

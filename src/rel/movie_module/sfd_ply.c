@@ -6,6 +6,7 @@ typedef struct SfdHandle SfdHandle;
 typedef struct SfdTransportInterface SfdTransportInterface;
 #include "sofdec/sfd.h"
 #include "sofdec/sj.h"
+#include "sofdec/sfd_movie.h"
 
 typedef struct fn_12_2CC24_MovieModuleState {
     u8 _pad_0[0x44];
@@ -322,9 +323,9 @@ extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_12_248D4(void *);
 extern void fn_12_22888(u8 *module);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
-extern sptr fn_12_2BAE0(void *arg0, s32 arg1);
+extern sptr fn_12_2BAE0(SfdMovieCreateConfig *arg0, s32 arg1);
 extern void fn_12_21D40(void *base, int index, int value);
-extern uptr fn_12_2D73C(u8 *base, int index);
+extern u32 fn_12_2D73C(u8 *base, int index);
 extern int fn_12_2F1D0(void *, int);
 extern int fn_12_21D30(MovieModule_u1 *module, int value);
 extern int fn_12_21C00(MovieModule_u1 *module, int value);
@@ -438,7 +439,6 @@ u32 fn_12_2B348(void) {
 /* fzgx:end fn_12_2B348 */
 
 /* fzgx:begin fn_12_2B358 */
-struct fn_12_2B358_Copy64 { u32 a[17]; };
 static inline s32 reset_state(uptr arg0) {
  s32 result;
  if (*(s32 *)(arg0+0x48)==4) {
@@ -458,8 +458,8 @@ static inline s32 reset_body(uptr arg0) {
  s32 final_result;
 #define v4 saved.value
  struct { u32 a[100]; } loc_6C;
- struct fn_12_2B358_Copy64 loc_28;
- struct { u32 a[7]; } loc_C;
+ SfdMovieCreateConfig loc_28;
+ SfdRingChunks loc_C;
  u32 loc_8;
  if (*(s32 *)(arg0+0x48)==1) return 0;
  v0=reset_state(arg0);
@@ -468,12 +468,12 @@ static inline s32 reset_body(uptr arg0) {
  lbl_12_bss_7C64.reset_in_progress=1;
  p_lbl_12_bss_7C64=&lbl_12_bss_7C64;
  v4=0;
- loc_28=*(struct fn_12_2B358_Copy64 *)arg0;
+ loc_28=SFD_MOVIE_CREATE_CONFIG(arg0);
  v3=*(s32 *)(arg0+0x9c0);
  if(v3) {
   if(fn_12_24990(arg0)) fn_12_24A88(0,0xff000134);
   else fn_12_2F210((void *)arg0,0,9,(uptr)&loc_C,0);
-  v4=loc_C.a[5];
+  v4=loc_C.reserved[1];
  }
  fn_12_248D4((void *)(arg0+0x78));
  fn_12_22888((u8 *)arg0);
@@ -492,7 +492,7 @@ static inline s32 reset_body(uptr arg0) {
   if(fn_12_24990(v6)) v0=fn_12_24A88(0,0xff000134);
   else v0=fn_12_2F210((void *)v6,0,9,(uptr)&loc_C,0);
   if(v0) { v4=v0; goto cleanup; } /* Shared cleanup restores the module lock. */
-  v3=loc_C.a[5];
+  v3=loc_C.reserved[1];
   if(fn_12_24990(v6)) v0=fn_12_24A88(0,0xff000135);
   else v0=fn_12_2F210((void *)v6,0,10,(uptr)saved.value,v3);
   if(v0) { v4=v0; goto cleanup; } /* Shared cleanup restores the module lock. */
@@ -541,8 +541,6 @@ int fn_12_2B634(struct fn_12_2B634_MovieModule *module) {
 /* fzgx:begin fn_12_2B6B0 */
 #pragma use_lmw_stmw on
 
-struct fn_12_2B6B0_Copy64 { u32 a[17]; };
-
 static inline void setFlag(int value) { lbl_12_bss_7C64.reset_in_progress=value; }
 static inline int prepare(uptr arg0) {
  if (*(int *)(arg0+0x48)==4) {
@@ -555,8 +553,8 @@ static inline int prepare(uptr arg0) {
 }
 int fn_12_2B6B0(uptr arg0) {
  u8 loc_6C[400];
- struct fn_12_2B6B0_Copy64 loc_28;
- u32 loc_C[7];
+ SfdMovieCreateConfig loc_28;
+ SfdRingChunks loc_C;
  u32 loc_8;
  uptr current;
  uptr *p_lbl_12_bss_7C64;
@@ -577,12 +575,12 @@ int fn_12_2B6B0(uptr arg0) {
    setFlag(1);
    p_lbl_12_bss_7C64=(uptr *)&lbl_12_bss_7C64;
    saved.value=0;
-   loc_28=*(struct fn_12_2B6B0_Copy64 *)arg0;
+   loc_28=SFD_MOVIE_CREATE_CONFIG(arg0);
    v3=*(u32 *)(arg0+0x9c0);
    if ((int)v3!=0) {
     if (fn_12_24990(arg0)) fn_12_24A88( (void *)(0),0xff000134);
-    else fn_12_2F210((void *)arg0,0,9,(uptr)loc_C,0);
-    saved.value=loc_C[5];
+    else fn_12_2F210((void *)arg0,0,9,(uptr)&loc_C,0);
+    saved.value=loc_C.reserved[1];
    }
    fn_12_248D4((void *)(arg0+0x78));
    fn_12_22888( (u8 *)(uptr)(arg0));
@@ -597,9 +595,9 @@ int fn_12_2B6B0(uptr arg0) {
      fn_12_57F0((void *)(v5+0xb30),loc_6C,400);
      if ((int)v3!=0) {
       if (fn_12_24990(v5)) result=fn_12_24A88( (void *)(0),0xff000134);
-      else result=fn_12_2F210((void *)v5,0,9,(uptr)loc_C,0);
+      else result=fn_12_2F210((void *)v5,0,9,(uptr)&loc_C,0);
       if (!result) {
-       v3=loc_C[5];
+       v3=loc_C.reserved[1];
        if (fn_12_24990(v5)) result=fn_12_24A88( (void *)(0),0xff000135);
        else result=fn_12_2F210((void *)v5,0,10,saved.value,v3);
        if (!result) {
@@ -644,7 +642,7 @@ void fn_12_2B9F8(struct fn_12_2B9F8_MovieModule *module, int delta, int context)
 
     state = &module->state;
     module->state.value += delta;
-    callback = ((fn_12_2B9F8_MovieCallback)fn_12_2D73C( (u8 *)(struct fn_12_2B9F8_MovieModule *)(module), 0x25));
+    callback = ((fn_12_2B9F8_MovieCallback)(uptr)fn_12_2D73C( (u8 *)(struct fn_12_2B9F8_MovieModule *)(module), 0x25));
     if (callback != 0) {
         callback(module, context, state);
     }
@@ -660,7 +658,7 @@ void fn_12_2BA6C(struct fn_12_2BA6C_MovieModule *module, int delta, int arg) {
     fn_12_2BA6C_MovieCallback callback;
 
     *value += delta;
-    callback = ((fn_12_2BA6C_MovieCallback)fn_12_2D73C( (u8 *)(struct fn_12_2BA6C_MovieModule *)(module), 0x24));
+    callback = ((fn_12_2BA6C_MovieCallback)(uptr)fn_12_2D73C( (u8 *)(struct fn_12_2BA6C_MovieModule *)(module), 0x24));
     if (callback != 0) {
         callback(module, arg, value);
     }
@@ -675,24 +673,43 @@ void fn_12_2BA6C(struct fn_12_2BA6C_MovieModule *module, int delta, int arg) {
 
 struct Sig_fn_12_2F264_Movie;
 
-struct FzgxCopy_68 { u32 words[17]; };
 int fn_12_22954(void *, void *, void *);                  /* extern */
 void fn_12_2EE7C(void *, void *);                      /* extern */
 s32 fn_12_2F63C(sptr, sptr, void *, s32);         /* extern */
 
-sptr fn_12_2BAE0(void *arg0, s32 arg1) {
+#if !FZGX_RETAIL_LAYOUT
+/* The body's words of the configuration copy (the pointers are in SfdMovie.host). */
+static void sfply_StoreCreateBody(SfdCreateConfigBody *body, const SfdMovieCreateConfig *config) {
+    int i;
+    for (i = 0; i < 7; i++) {
+        body->buffer_sizes[i] = config->buffer.buffer_sizes[i];
+    }
+    body->field_24 = config->buffer.field_24;
+    body->ring_alignment = config->buffer.ring_alignment;
+    body->picture_user_buffer_minimum = config->picture_user_buffer_minimum;
+    body->maximum_width = config->maximum_width;
+    body->maximum_height = config->maximum_height;
+    body->video_output_format = config->video_output_format;
+    body->handle_memory_size = config->handle_memory_size;
+}
+#endif
+
+sptr fn_12_2BAE0(SfdMovieCreateConfig *arg0, s32 arg1) {
     sptr temp_r31;
     s32 var_r28;
     struct Sig_fn_12_2FE30_fn_12_2FE30_Arg0 *var_r27;
     u32 *temp_r27;
 
-    temp_r27 = (u32 *)(*(u32 **)((u8 *)(arg0) + 60));
-    fn_12_33428((u32 *)(temp_r27), (u32)(0U), (u32)((u32) (*(u32 *)((u8 *)(arg0) + 64)) >> 2U));
-    temp_r31 = ((sptr)(((u8 *)(temp_r27) + 0x1F))) & 0xFFFFFFE0;
+    temp_r27 = (u32 *)arg0->handle_memory;
+    fn_12_33428((u32 *)(temp_r27), (u32)(0U), (u32)((u32)arg0->handle_memory_size >> 2U));
+    temp_r31 = ((sptr)(((u8 *)(temp_r27) + 0x1F))) & ~(sptr)0x1F;
     (*(s32 *)((u8 *)(temp_r31) + 76)) = 0;
     (*(s32 *)((u8 *)(temp_r31) + 72)) = 0;
-    (*(s32 *)((u8 *)(arg0) + 4)) = (s32) (((*(s32 *)((u8 *)(arg0) + 4)) + 0x1F) & 0xFFFFFFE0);
-    *(struct FzgxCopy_68 *)(temp_r31) = *(const struct FzgxCopy_68 *)(arg0);
+    arg0->buffer.memory = (unsigned char *)(((uptr)arg0->buffer.memory + 0x1F) & ~(uptr)0x1F);
+    SFD_MOVIE_CREATE_CONFIG(temp_r31) = *arg0;
+#if !FZGX_RETAIL_LAYOUT
+    sfply_StoreCreateBody((SfdCreateConfigBody *)temp_r31, arg0);
+#endif
     (*(s32 *)((u8 *)(temp_r31) + 68)) = 1;
     (*(s32 *)((u8 *)(temp_r31) + 80)) = 0;
     (*(s32 *)((u8 *)(temp_r31) + 84)) = 0;
@@ -750,15 +767,9 @@ sptr fn_12_2BAE0(void *arg0, s32 arg1) {
 
 /* fzgx:begin fn_12_2BCF4 */
 /* --- rel/movie_module/fn_12_2BCF4.c --- */
-struct MovieModule {
-    u32 pad_0;
-    void *field_4;
-    char pad_8[0x38];
-    u32 field_40;
-};
 
 
-void *fn_12_2BCF4(struct MovieModule *module, s32 arg) {
+void *fn_12_2BCF4(SfdMovieCreateConfig *module, s32 arg) {
     int index;
     int i;
     void **table;
@@ -767,9 +778,9 @@ void *fn_12_2BCF4(struct MovieModule *module, s32 arg) {
     void *movie;
 
     table = (void **)lbl_12_bss_7C64.handles;
-    if (module->field_4 == 0) {
+    if (module->buffer.memory == 0) {
         valid = -1;
-    } else if (module->field_40 < 0x29f8) {
+    } else if ((u32)module->handle_memory_size < (u32)SFD_MOVIE_SIZEOF + 0x20) {
         valid = -1;
     } else {
         valid = 0;
@@ -791,7 +802,7 @@ found:
     if (index == -1) {
         return 0;
     }
-    movie = ((void *)fn_12_2BAE0( (void *)(struct MovieModule *)(module), arg));
+    movie = ((void *)fn_12_2BAE0(module, arg));
     table[index] = movie;
     return movie;
 }

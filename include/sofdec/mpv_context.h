@@ -62,9 +62,10 @@ typedef void (*MPVMCFunction)(MPVMCContext_u1 *context);
 
 struct MPVMCContext_u1 {
     MPVMCFunction functions08[4];
-    u8 field_10[8];
+    u8 field_10[4];
+    f64 *block_destination; /* output cursor of the block-copy routines (mpv_cdec.c) */
     u8 *destination;
-    u32 field_1c;
+    s32 stride;
     s32 reference_stride;
     const u8 *reference0;
     const u8 *reference1;
@@ -245,10 +246,10 @@ struct MPVContext_u1 {
     MPVErrorInfo error_info;
     MPVFrameBuffers frame_buffers;
     MPVPlaneSet output;
-    u32 field_2A4;
+    u32 field_274;
     s32 bit_rate;
     s32 vbv_buffer_units;
-    u32 field_2B0;
+    u32 field_280;
     s32 link_flag_0;
     s32 link_flag_1;
     s32 vbv_delay;
@@ -262,19 +263,18 @@ struct MPVContext_u1 {
     void (*motion_backward)(MPVContext_u1 *);
     void (*motion_forward)(MPVContext_u1 *);
     void (*motion_bidirect)(MPVContext_u1 *);
-    s32 field_2E4;
+    s32 field_2B8;
     u32 quantizer_scale;
     MPVMotionInfo forward_motion;
     MPVMotionInfo backward_motion;
     s32 macroblock_index;
     s32 last_macroblock_index;
-    u32 field_344;
+    u32 field_310;
     s32 cbp_mask;
     s32 dc_predictor_y;
     s32 dc_predictor_cb;
     s32 dc_predictor_cr;
-    u8 field_324[0x338 - 0x324];
-    s32 macroblock_row;
+    DctFsriBlock *block_list[6]; /* the six transform blocks, in decode order */
     s32 macroblock_column;
     MPVTransformWorkspace transform;
     s8 intra_quant_matrix[64];
@@ -310,6 +310,8 @@ struct MPVContext_u1 {
 CHECK_SIZE(MPVContext_u1, 0x2000);
 CHECK_OFFSET(MPVContext_u1, clip_base, 0x40);
 CHECK_OFFSET(MPVContext_u1, mc, 0xCC);
+CHECK_OFFSET(MPVContext_u1, mc.block_destination, 0xE0);
+CHECK_OFFSET(MPVContext_u1, mc.stride, 0xE8);
 CHECK_OFFSET(MPVContext_u1, sources, 0x110);
 CHECK_OFFSET(MPVContext_u1, output_blocks, 0x120);
 CHECK_OFFSET(MPVContext_u1, state, 0x188);
@@ -320,14 +322,19 @@ CHECK_OFFSET(MPVContext_u1, frame_buffers.output_rfb, 0x254);
 CHECK_OFFSET(MPVContext_u1, output, 0x264);
 CHECK_OFFSET(MPVContext_u1, get_offsets, 0x290);
 CHECK_OFFSET(MPVContext_u1, skip_macroblocks, 0x298);
+CHECK_OFFSET(MPVContext_u1, field_274, 0x274);
+CHECK_OFFSET(MPVContext_u1, field_280, 0x280);
 CHECK_OFFSET(MPVContext_u1, motion_intra, 0x2A4);
+CHECK_OFFSET(MPVContext_u1, field_2B8, 0x2B8);
 CHECK_OFFSET(MPVContext_u1, quantizer_scale, 0x2BC);
 CHECK_OFFSET(MPVContext_u1, forward_motion, 0x2C0);
 CHECK_OFFSET(MPVContext_u1, backward_motion, 0x2E4);
 CHECK_OFFSET(MPVContext_u1, macroblock_index, 0x308);
+CHECK_OFFSET(MPVContext_u1, field_310, 0x310);
 CHECK_OFFSET(MPVContext_u1, cbp_mask, 0x314);
 CHECK_OFFSET(MPVContext_u1, dc_predictor_y, 0x318);
-CHECK_OFFSET(MPVContext_u1, macroblock_row, 0x338);
+CHECK_OFFSET(MPVContext_u1, block_list, 0x324);
+CHECK_OFFSET(MPVContext_u1, macroblock_column, 0x33C);
 CHECK_OFFSET(MPVContext_u1, transform, 0x340);
 CHECK_OFFSET(MPVContext_u1, intra_quant_matrix, 0xC40);
 CHECK_OFFSET(MPVContext_u1, field_CC0, 0xCC0);

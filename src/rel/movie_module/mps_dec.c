@@ -47,7 +47,7 @@ extern void fn_12_5810(struct fn_12_5810_Arg0 *arg0, const void *arg1, int *arg2
 
 #undef READ_BITS
 #define READ_BITS(n, dst) \
-    if ((s32)v5 >= 32 - (n)) { \
+    if (v5 >= 32 - (n)) { \
         v5 -= 32 - (n); \
         if (v5 != 0) { \
             v10 |= v7 >> ((n) - v5); \
@@ -67,7 +67,7 @@ extern void fn_12_5810(struct fn_12_5810_Arg0 *arg0, const void *arg1, int *arg2
 #undef SKIP_BITS
 #define SKIP_BITS(n) \
     v5 += (n); \
-    if ((s32)v5 >= 32) { \
+    if (v5 >= 32) { \
         v5 -= 32; \
         v10 = v7 << v5; \
         v7 = *(u32 *)v8; \
@@ -77,7 +77,7 @@ extern void fn_12_5810(struct fn_12_5810_Arg0 *arg0, const void *arg1, int *arg2
     }
 #define PEEK_BITS(n, dst) \
     (dst) = v10 >> (32 - (n)); \
-    if ((s32)v5 > 32 - (n)) { \
+    if (v5 > 32 - (n)) { \
         (dst) |= v7 >> (64 - (n) - v5); \
     }
 
@@ -114,7 +114,7 @@ int arg3;
     u32 v24;
     v0 = (u8 *)arg1 + 3;
     v1 = (uptr)v0 & ~3;
-    v2 = ((uptr)v0 - v1) << 3;
+    v2 = (u32)(((u8 *)v0 - (u8 *)v1) << 3);
     v10 = *(u32 *)v1;
     v5 = v2;
     v7 = *(u32 *)(v1 + 4);
@@ -219,7 +219,7 @@ int arg3;
             *(u32 *)&arg0->pad_10[8] = -1;
         }
         v5 = v8 + ((v5 + 7) >> 3);
-        *arg2 = (v5 - 8) - (uptr)arg1;
+        *arg2 = (s32)((u8 *)(v5 - 8) - (const u8 *)arg1);
         arg0->unk_1C = arg0->unk_C + v14 - *arg2;
     }
 }
@@ -279,7 +279,7 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
     out = (u32 *)output;
     address = (uptr)data + 4;
     words = (const u32 *)(address & ~3);
-    bits = (address - (uptr)words) * 8;
+    bits = (s32)(((u8 *)address - (u8 *)words) * 8);
     current = *words++;
     next = *words++;
     current <<= bits;
@@ -302,7 +302,7 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
         SKIP_BITS(24);
     }
     end = (const u8 *)(words - 2) + ((bits + 7) >> 3);
-    *count = end - (const u8 *)data;
+    *count = (s32)(end - (const u8 *)data);
     if (fn_12_670C( (const u8 *)(const void *)(end)) == 0 && fn_12_670C( (const u8 *)(const void *)(end + 1)) == 0x40000) {
         (*count)++;
     }
@@ -344,7 +344,7 @@ void fn_12_62F8(movie_bitstream_out *out, const u8 *data, u32 *kind)
 {
     const u8 *start = data + 4;
     const u32 *p = (const u32 *)((uptr)start & ~3);
-    int bits = ((uptr)start - (uptr)p) * 8;
+    int bits = (s32)((start - (const u8 *)p) * 8);
     u32 word = *p++;
     u32 next = *p++;
     u32 a, c, e, g, j;

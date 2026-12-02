@@ -153,12 +153,12 @@ void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
  u32 v17;
  uptr v18;
  u32 v19;
- uptr v20;
+ u8 *v20;
  SJCK chunk;
  arg1->interface->get_chunk(arg1, 1, 0x7fffffff, &arg0->header_chunk);
  v0 = (uptr)arg0->header_chunk.data;
  v1 = (u8 *)(v0 & ~3);
- v2 = (v0 - (uptr)v1) << 3;
+ v2 = (u32)(((u8 *)v0 - v1) << 3);
  v5 = *(u32 *)v1;
  v6 = *(u32 *)(v1 + 4);
  v1 += 8;
@@ -222,13 +222,13 @@ void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
   v0 = (uptr)v1 + (((s32)v2 + 7) >> 3);
   v19 = arg0->header_chunk.len;
   v18 = (uptr)arg0->header_chunk.data;
-  v20 = v0 - 8 - v18;
-  if ((s32)v19 <= (s32)v20) return;
+  v20 = (u8 *)(v0 - 8);
+  if ((s32)v19 <= (s32)(v20 - (u8 *)v18)) return;
  }
  arg0->field_12d0 = v2 & 7;
- v20 = (uptr)v1 + (((s32)(v2 - arg0->field_12d0) + 7) >> 3);
+ v20 = v1 + (((s32)(v2 - arg0->field_12d0) + 7) >> 3);
  v18 = (uptr)arg0->header_chunk.data;
- fn_800589BC(&arg0->header_chunk, (s32)(v20 - 8 - v18), &arg0->header_chunk, &chunk);
+ fn_800589BC(&arg0->header_chunk, (s32)(v20 - 8 - (u8 *)v18), &arg0->header_chunk, &chunk);
  arg1->interface->put_chunk(arg1, 0, &arg0->header_chunk);
  arg1->interface->unget_chunk(arg1, 1, &chunk);
  arg0->decode_macroblock(arg0, (SJ_u1 *)arg1);
@@ -296,7 +296,7 @@ int fn_12_AE70(MPVContext_u1 *context, SJ *stream) {
                 }
                 delimiter_type.value = (int)fn_12_A2C4(delimiter);
                 fzgx_live = chunk.data;
-                fn_800589BC(&chunk, delimiter - fzgx_live, &chunk, &remainder);
+                fn_800589BC(&chunk, (s32)(delimiter - fzgx_live), &chunk, &remainder);
                 stream->interface->put_chunk(stream, 0, &chunk);
                 stream->interface->unget_chunk(stream, 1, &remainder);
             }
@@ -348,7 +348,7 @@ int MPV_GoNextDelimSj(SJ *stream) {
             continue;
         }
         delimiter_type = (int)fn_12_A2C4(delimiter);
-        fn_800589BC(&chunk, delimiter - chunk.data, &chunk, &remainder);
+        fn_800589BC(&chunk, (s32)(delimiter - chunk.data), &chunk, &remainder);
         stream->interface->put_chunk(stream, 0, &chunk);
         stream->interface->unget_chunk(stream, 1, &remainder);
         break;
@@ -557,7 +557,7 @@ s32 fn_12_B598(MPVContext_u1 *ctx, SJ *movie) {
     ctx->header_level = 3;
     movie->interface->get_chunk(movie, 1, 0x7fffffff, &ctx->header_chunk);
     p = (u32 *)((uptr)ctx->header_chunk.data & ~3);
-    shift = ((uptr)ctx->header_chunk.data - (uptr)p) * 8;
+    shift = (s32)((ctx->header_chunk.data - (u8 *)p) * 8);
     word = p[1];
     p += 2;
     if (shift >= 32) { word = *p++; shift -= 32; }
@@ -631,8 +631,7 @@ s32 fn_12_B598(MPVContext_u1 *ctx, SJ *movie) {
     base = (uptr)ctx->header_chunk.data;
     whole = shift - ctx->field_12d0;
     p = (u32 *)((u8 *)p + ((whole + 7) >> 3));
-    p = (u32 *)((u8 *)p - 8 - (u8 *)base);
-    fn_800589BC(&ctx->header_chunk, (sptr)p, &ctx->header_chunk, &result);
+    fn_800589BC(&ctx->header_chunk, (s32)((u8 *)p - 8 - (u8 *)base), &ctx->header_chunk, &result);
     movie->interface->put_chunk(movie, 0, &ctx->header_chunk);
     movie->interface->unget_chunk(movie, 1, &result);
     return 0;
@@ -661,7 +660,7 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     sj->interface->get_chunk(sj, 1, 0x7FFFFFFF, &arg0->header_chunk);
     v1 = (((~0x3) & ((uptr)arg0->header_chunk.data)));
     v2 = *(u32 *)((u8 *)v1 + 4);
-    v3 = (s32)(((uptr)arg0->header_chunk.data - v1) << 3);
+    v3 = (s32)((arg0->header_chunk.data - (u8 *)v1) << 3);
     v1 = v1 + 8;
     if (v3 >= 32) {
     v2 = *(u32 *)((u8 *)v1 + 0);
@@ -716,7 +715,7 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     v8 = (uptr)arg0->header_chunk.data;
     v9 = (v3 - arg0->field_12d0);
     v1 = (v1 + ((s32)(v9 + 7) >> 3));
-    fn_800589BC(&arg0->header_chunk, ((v1 - 8) - v8), &arg0->header_chunk, &loc_8);
+    fn_800589BC(&arg0->header_chunk, (s32)((u8 *)(v1 - 8) - (u8 *)v8), &arg0->header_chunk, &loc_8);
     /* retail reuses the data-pointer temporary for the interface pointer */
     v8 = (uptr)sj->interface;
     v10 = v8;
@@ -802,7 +801,7 @@ int fn_12_BBC0(MPVContext_u1 *context, SJ *stream) {
     context->header_level = 1;
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
     p = (u32 *)((uptr)context->header_chunk.data & ~3);
-    shift = ((uptr)context->header_chunk.data - (uptr)p) * 8;
+    shift = (s32)((context->header_chunk.data - (u8 *)p) * 8);
     word = p[1];
     p += 2;
     if (shift >= 32) {
@@ -817,13 +816,13 @@ int fn_12_BBC0(MPVContext_u1 *context, SJ *stream) {
 
     GET_BITS(12, context->condition_state.decoder.picture.width)
     GET_BITS(12, context->condition_state.decoder.picture.height)
-    GET_BITS(4, context->field_2A4)
+    GET_BITS(4, context->field_274)
     GET_BITS(4, value)
     context->condition_state.decoder.picture.frame_rate_code = value;
     GET_BITS(18, context->bit_rate)
     SKIP_BITS(1)
     GET_BITS(10, context->vbv_buffer_units)
-    GET_BIT(context->field_2B0)
+    GET_BIT(context->field_280)
     GET_BIT(flag)
     if (flag != 0) {
         for (i = 0; i < 64; i++) {
@@ -875,7 +874,7 @@ int fn_12_BBC0(MPVContext_u1 *context, SJ *stream) {
     data = context->header_chunk.data;
     whole = shift - context->field_12d0;
     p = (u32 *)((uptr)p + ((whole + 7) >> 3));
-    fn_800589BC(&context->header_chunk, ((uptr)p - 8) - (uptr)data, &context->header_chunk, &remainder);
+    fn_800589BC(&context->header_chunk, (s32)(((u8 *)p - 8) - data), &context->header_chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &context->header_chunk);
     stream->interface->unget_chunk(stream, 1, &remainder);
     return 0;
@@ -931,7 +930,7 @@ static inline int mpvhdec_ReadDelimSj(SJ *stream) {
         stream->interface->unget_chunk(stream, 1, &remainder);
     }
     delimiter_type = fn_12_A2C4(delimiter);
-    fn_800589BC(&chunk, delimiter - chunk.data, &chunk, &remainder);
+    fn_800589BC(&chunk, (s32)(delimiter - chunk.data), &chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &chunk);
     stream->interface->unget_chunk(stream, 1, &remainder);
     return delimiter_type;
@@ -948,7 +947,7 @@ static inline int mpvhdec_DetectDecoderMode(MPVContext_u1 *context, const u8 *da
         return context->field_12d4;
     }
     delimiter += 4;
-    delimiter = fn_12_A0D8((u8 *)delimiter, length - (delimiter - data), -1);
+    delimiter = fn_12_A0D8((u8 *)delimiter, (int)(length - (delimiter - data)), -1);
     if (delimiter == 0) {
         return context->field_12d4;
     }
@@ -1017,7 +1016,7 @@ static inline int mpvhdec_GoNextDelimSj(SJ *stream) {
             continue;
         }
         delimiter_type = fn_12_A2C4(delimiter);
-        fn_800589BC(&chunk, delimiter - chunk.data, &chunk, &remainder);
+        fn_800589BC(&chunk, (s32)(delimiter - chunk.data), &chunk, &remainder);
         stream->interface->put_chunk(stream, 0, &chunk);
         stream->interface->unget_chunk(stream, 1, &remainder);
         break;
@@ -1035,7 +1034,7 @@ static inline void mpvhdec_ConsumeDelim(MPVContext_u1 *context, SJ *stream) {
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
     p = (u32 *)((uptr)context->header_chunk.data & ~3);
     initial = p[1];
-    bits = ((uptr)context->header_chunk.data - (uptr)p) * 8;
+    bits = (s32)((context->header_chunk.data - (u8 *)p) * 8);
     p += 2;
     if (bits >= 32) {
         bits -= 32;
@@ -1047,7 +1046,7 @@ static inline void mpvhdec_ConsumeDelim(MPVContext_u1 *context, SJ *stream) {
     context->field_12d0 = bits & 7;
     cnt = (bits - context->field_12d0 + 7) >> 3;
     cursor = (u8 *)(p - 1) + cnt;
-    fn_800589BC(&context->header_chunk, cursor - context->header_chunk.data, &context->header_chunk, &remainder);
+    fn_800589BC(&context->header_chunk, (s32)(cursor - context->header_chunk.data), &context->header_chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &context->header_chunk);
     stream->interface->unget_chunk(stream, 1, &remainder);
     mpvhdec_GoNextDelimSj(stream);
@@ -1063,7 +1062,7 @@ static inline void mpvhdec_ConsumeUserData(MPVContext_u1 *context, SJ *stream) {
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
     p = (u32 *)((uptr)context->header_chunk.data & ~3);
     initial = p[1];
-    bits = ((uptr)context->header_chunk.data - (uptr)p) * 8;
+    bits = (s32)((context->header_chunk.data - (u8 *)p) * 8);
     p += 2;
     if (bits >= 32) {
         bits -= 32;
@@ -1076,7 +1075,7 @@ static inline void mpvhdec_ConsumeUserData(MPVContext_u1 *context, SJ *stream) {
     context->field_12d0 = bits & 7;
     cnt = (bits - context->field_12d0 + 7) >> 3;
     cursor = (u8 *)(p - 1) + cnt;
-    fn_800589BC(&context->header_chunk, cursor - context->header_chunk.data, &context->header_chunk, &remainder);
+    fn_800589BC(&context->header_chunk, (s32)(cursor - context->header_chunk.data), &context->header_chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &context->header_chunk);
     stream->interface->unget_chunk(stream, 1, &remainder);
     mpvhdec_GoNextDelimSj(stream);

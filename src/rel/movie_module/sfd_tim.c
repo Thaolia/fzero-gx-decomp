@@ -613,7 +613,7 @@ void fn_12_2E334(s32 value, MovieTime *time, s32 *result, s32 *out_value) {
 /* fzgx:begin fn_12_2E374 */
 /* --- rel/movie_module/fn_12_2E374.c --- */
 /* --- rel/movie_module/fn_12_2E374.c --- */
-typedef u32 (*fn_12_2E374_Fn0)(u32, u32, u32, u32);
+typedef u32 (*fn_12_2E374_Fn0)(u32, uptr, uptr, uptr);
 /* Slot i of row v1/8 of the [9][2] handler table lbl_12_rodata_E34. */
 #ifdef __MWERKS__
 #define FN_12_2E374_SLOT(v1, i) ((u8 *)((u8 *)&lbl_12_rodata_E34 + (v1)) + ((i) << 2))
@@ -626,7 +626,7 @@ void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
     u32 v0;
     u32 v1;
     u32 v2;
-    uptr v3;
+    u32 v3;
     u32 t1;
     v0 = *(u32 *)((u8 *)arg0 + 0);
     v1 = (v0 << 3);
@@ -681,9 +681,8 @@ struct fn_12_2E44C_Arg2 {
 
 s32 fn_12_2E44C(struct fn_12_2E44C_Arg0 *arg0, struct fn_12_2E44C_Arg1 *arg1, struct fn_12_2E44C_Arg2 *arg2) {
     u32 v0;
-    uptr v1;
+    s32 v1;
     v0 = arg0->unk_48;
-    v1 = (uptr)arg0;
     if ((s32)v0 != 4) {
     if ((s32)v0 != -4) {
     if ((s32)v0 != 6) {
@@ -757,9 +756,8 @@ s32 fn_12_2E490(MovieModuleEntry_u1 *arg0, struct fn_12_2E490_Arg1 *arg1, struct
 
 s32 fn_12_2E5E4(struct fn_12_2E5E4_Arg0 *arg0, struct fn_12_2E5E4_Arg1 *arg1, struct fn_12_2E5E4_Arg2 *arg2) {
     u32 v0;
-    sptr v1;
+    s32 v1;
     v0 = arg0->unk_48;
-    v1 = (uptr)arg0;
     if ((s32)v0 != 4 && (s32)v0 != -4 && (s32)v0 != 6 && (s32)v0 != -6) {
     v1 = -1;
     arg1->unk_0 = v1;
@@ -784,7 +782,7 @@ s32 fn_12_2E5E4(struct fn_12_2E5E4_Arg0 *arg0, struct fn_12_2E5E4_Arg1 *arg1, st
 s32 fn_12_2E63C(struct fn_12_2E63C_Arg0 *arg0, struct fn_12_2E63C_Arg1 *arg1, struct fn_12_2E63C_Arg2 *arg2, u32 arg3) {
     u32 v0;
     s32 v1;
-    uptr v2;
+    s32 v2;
     v0 = arg0->unk_48;
     v1 = arg3;
     if ((s32)v0 != 4 && (s32)v0 != -4 && (s32)v0 != 6 && (s32)v0 != -6) {
@@ -795,12 +793,11 @@ s32 fn_12_2E63C(struct fn_12_2E63C_Arg0 *arg0, struct fn_12_2E63C_Arg1 *arg1, st
     } else {
     v1 = 1;
     }
-    v2 = (uptr)arg0;
     if (v1 == 0) {
     v2 = 0;
     return v2;
     }
-    arg1->unk_0 = *(u32 *)((u8 *)v2 + 3876);
+    arg1->unk_0 = *(u32 *)((u8 *)arg0 + 3876);
     arg2->unk_0 = lbl_12_bss_7C64.timer_work.fields[2];
     return 0;
 }
@@ -975,20 +972,18 @@ struct fn_12_2E9F0_Arg2 {
 
 u32 fn_12_2E9F0(struct fn_12_2E9F0_Arg0 *arg0, u32 arg1, struct fn_12_2E9F0_Arg2 *arg2) {
     u32 v0;
-    uptr v1;
-    uptr v2;
+    u32 v1;
+    u32 v2;
     u32 v3;
     u32 t0;
     arg2->unk_0 = arg0->unk_E4;
-    v1 = (uptr)arg2;
-    v2 = (uptr)arg0;
     if ((s32)arg2->unk_0 != 0) {
-    v0 = *(u32 *)((u8 *)v2 + 260);
-    v1 = *(u32 *)((u8 *)v2 + 264);
+    v0 = *(u32 *)((u8 *)arg0 + 260);
+    v1 = *(u32 *)((u8 *)arg0 + 264);
     } else {
-    v3 = *(u32 *)((u8 *)v2 + 220);
+    v3 = *(u32 *)((u8 *)arg0 + 220);
     if ((s32)v3 >= 0) {
-    v1 = *(u32 *)((u8 *)v2 + 224);
+    v1 = *(u32 *)((u8 *)arg0 + 224);
     v0 = v3;
     } else {
     v2 = -1;

@@ -2,10 +2,6 @@
 #include "sofdec/mwsfd.h"
 #include "sofdec/mwsst.h"
 
-typedef struct Sig_fn_12_3A384_Fn12_3A384_Object {
-    u8 _pad[0x44];
-    u32 value;
-} Sig_fn_12_3A384_Fn12_3A384_Object;
 
 struct MwsPauseMessages {
     char unknown_000[0x84];
@@ -32,41 +28,19 @@ struct MovieModuleMessages {
     char no_player[0x40];
 };
 
-typedef struct MovieEntryVTable {
-    void *pad_00[3];
-    void (*method_0C)(void *self);
-} MovieEntryVTable;
 
-typedef struct MovieEntry {
-    MovieEntryVTable *vtable;
-} MovieEntry;
 
-typedef struct fn_12_393F0_MovieModule {
-    u8 pad_00[0x08];
-    s32 field_08;
-    s32 field_0C;
-    u8 pad_10[0x30];
-    SfdHandle *sfd;
-    void *field_44;
-    u8 pad_48[0x29];
-    u8 field_71;
-    s8 paused;
-    u8 pad_73[0x09];
-    s32 field_7C;
-    s32 field_80;
-    s32 field_84;
-    u8 pad_88[0xA0];
-    MovieEntry *field_128;
-    u8 pad_12C[0x20];
-    MovieEntry *field_14C;
-    void *field_150;
-    int field_154;
-    u8 pad_158[0x94];
-    MwsStHandle sound;
-} fn_12_393F0_MovieModule;
 extern void MWSFSVM_Error(const void *, ...);
 extern f64 lbl_12_rodata_24C8;
-extern void fn_12_3A384(Sig_fn_12_3A384_Fn12_3A384_Object *, u32, u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail passes a third word the callee never
+   reads (the register still holds the buffer size). */
+extern void fn_12_3A384(MwsPlayer *, u32, u32);
+#define FN_12_3A384_LIVE(value) , (u32)(value)
+#else
+extern void fn_12_3A384(MwsPlayer *, u32);
+#define FN_12_3A384_LIVE(value)
+#endif
 extern s32 fn_12_3A36C(void *object);
 extern u8 lbl_12_rodata_24D8[128];
 extern void *fn_12_39CA4(void *);
@@ -93,7 +67,7 @@ extern s32 fn_12_35418(void *);
 extern void fn_12_353FC(void *);
 extern s32 fn_12_2AD88(uptr arg0);
 extern void fn_12_3858C(void *);
-extern MovieEntry *fn_80057B9C(void *arg0, int arg1);
+extern SJ *fn_80057B9C(void *arg0, int arg1);
 
 /* fzgx:begin fn_12_38DC8 */
 /* --- rel/movie_module/fn_12_38D94.c --- */
@@ -101,37 +75,22 @@ extern MovieEntry *fn_80057B9C(void *arg0, int arg1);
 
 /* --- rel/movie_module/fn_12_38DC8.c --- */
 
-void fn_12_38DC8(Sig_fn_12_3A384_Fn12_3A384_Object *arg0) {
+void fn_12_38DC8(MwsPlayer *arg0) {
     s32 temp_r5;
 
-    temp_r5 = *(s32 *)((u8 *)(arg0) + 308);
-    fn_12_3A384((Sig_fn_12_3A384_Fn12_3A384_Object *)(arg0), (u32)((u32) (s32) ((*(f64 *)((u8 *)(&lbl_12_rodata_24C8) + 0)) * (f64) temp_r5)), (u32)((u32) temp_r5));
+    temp_r5 = arg0->input_buffer_size;
+    fn_12_3A384(arg0, (u32)((u32) (s32) ((*(f64 *)((u8 *)(&lbl_12_rodata_24C8) + 0)) * (f64) temp_r5)) FN_12_3A384_LIVE(temp_r5));
 }
 /* fzgx:end fn_12_38DC8 */
 
 /* fzgx:begin fn_12_38E24 */
 /* --- rel/movie_module/fn_12_38E24.c --- */
-typedef struct MovieVTable MovieVTable;
-typedef struct Movie Movie;
-
-struct MovieVTable {
-    u8 pad[0x3c];
-    void (*update)(Movie *, void *);
-};
-
-struct Movie {
-    MovieVTable *vtable;
-    u8 pad_004[0x10c];
-    void *resource;
-    u8 pad_114[4];
-    u32 loaded;
-    u32 value0;
-    u32 value1;
-    u32 value2;
-};
 
 
-void fn_12_38E24(Movie *movie, void *arg1, void *arg2) {
+
+typedef void (*MwsUpdateFn)(MwsPlayer *, void *);
+
+void fn_12_38E24(MwsPlayer *movie, s32 arg1, s32 arg2) {
     u32 value0;
     u32 value2;
     u32 value1;
@@ -139,16 +98,16 @@ void fn_12_38E24(Movie *movie, void *arg1, void *arg2) {
     if (fn_12_3A36C(movie) == 0) {
         MWSFSVM_Error(lbl_12_rodata_24D8);
     } else {
-        movie->vtable->update(movie, fn_12_39CA4(movie));
-        if (fn_8004F818( (sptr)(void *)(arg1), (sptr)(void *)(arg2), (char *)(void *)(movie->resource), &value0, &value1, &value2) == 0) {
-            movie->value0 = value0;
-            movie->value1 = value1;
-            movie->value2 = value2;
-            movie->loaded = 1;
+        ((MwsUpdateFn)((void **)movie->interface)[15])(movie, fn_12_39CA4(movie));
+        if (fn_8004F818(arg1, arg2, (char *)(void *)(movie->filename), &value0, &value1, &value2) == 0) {
+            movie->file_offset = value0;
+            movie->file_length = value1;
+            movie->file_end_position = value2;
+            movie->start_requested = 1;
         } else {
             MWSFSVM_Error((((u8 *)&lbl_12_rodata_2480)));
         }
-        movie->loaded = 1;
+        movie->start_requested = 1;
     }
 }
 /* fzgx:end fn_12_38E24 */
@@ -177,7 +136,7 @@ void mwSfdPause(MwsPlayer *player, int paused) {
     if (player->paused == 0 && paused == 0) {
         return;
     }
-    if (((int)fn_12_38AD0()) == 1 && player->playback_mode == 1) {
+    if (((int)fn_12_38AD0()) == 1 && player->create.file_type == 1) {
         if (((int)fn_12_2D74C( (u8 *)(SfdHandle *)(sfd), 6, (u32 *)(int *)(&pause_status))) == 0) {
             if (pause_status == 1) {
                 fn_12_3A888(player);
@@ -205,72 +164,50 @@ void mwSfdPause(MwsPlayer *player, int paused) {
 /* fzgx:begin fn_12_3901C */
 /* --- rel/movie_module/fn_12_3901C.c --- */
 
-typedef struct fn_12_3901C_MovieModule {
-    u8 pad0[0x8];
-    void *field8;
-    u8 padc[0x34];
-    void *field40;
-    void *field44;
-    void *field48;
-    void *field4c;
-    u8 pad50[0x24];
-    u32 field74;
-    u8 pad78[0x174];
-    u8 field1ec;
-} fn_12_3901C_MovieModule;
 
-void fn_12_3901C(fn_12_3901C_MovieModule *module) {
+void fn_12_3901C(MwsPlayer *module) {
     void *movie;
 
     if (fn_12_3A36C(module) == 0) {
         MWSFSVM_Error(lbl_12_rodata_2558);
     } else {
-        movie = module->field40;
+        movie = module->sfd;
         if (movie != 0) {
             fn_12_3A888( (MwsPlayer *)(void *)(module));
-            module->field8 = 0;
+            module->status = 0;
             if (fn_12_2B358( (uptr)(void *)(movie)) != 0) {
                 fn_12_38A0C(-0x134);
                 MWSFSVM_Error(lbl_12_rodata_2580);
             }
-            fn_12_3B540(&module->field1ec);
-            movie = module->field44;
+            fn_12_3B540(&module->sound);
+            movie = module->stream;
             if (movie != 0) {
                 fn_12_34EB0(movie);
             }
         }
         fn_12_341E4(module, 0);
-        module->field74 = 0;
-        fn_80056CD0(module->field4c);
+        module->entry_count = 0;
+        fn_80056CD0(module->loader);
     }
 }
 /* fzgx:end fn_12_3901C */
 
 /* fzgx:begin fn_12_390E4 */
 /* --- rel/movie_module/fn_12_390E4.c --- */
-typedef struct MovieModule_u1 {
-    u8 pad0[0x8];
-    void *field8;
-    u8 padc[0x34];
-    void *field40;
-    void *field44;
-    u8 pad48[0x1a4];
-    u8 field1ec;
-} MovieModule_u1;
 
-void fn_12_390E4(MovieModule_u1 *module) {
+void fn_12_390E4(MwsPlayer *module) {
     void *movie;
 
-    movie = module->field40;
+    movie = module->sfd;
     if (movie != 0) {
         fn_12_3A888( (MwsPlayer *)(void *)(module));
-        module->field8 = 0;
+        module->status = 0;
         if (fn_12_2B358( (uptr)(void *)(movie)) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error(lbl_12_rodata_2580);
         }
-        fn_12_3B540(&module->field1ec);
-        movie = module->field44;
+        fn_12_3B540(&module->sound);
+        movie = module->stream;
         if (movie != 0) {
             fn_12_34EB0(movie);
         }
@@ -279,37 +216,12 @@ void fn_12_390E4(MovieModule_u1 *module) {
 /* fzgx:end fn_12_390E4 */
 
 /* fzgx:begin fn_12_3916C */
-typedef struct fn_12_3916C_MovieModule {
-    u8 pad00[0x8];
-    s32 field08;
-    s32 field0c;
-    u8 pad10[0x30];
-    void *sfd;
-    void *stream;
-    u8 pad48[0x28];
-    u8 field70;
-    u8 field71;
-    s8 paused;
-    u8 pad73[0x9];
-    s32 field7c;
-    s32 field80;
-    s32 field84;
-    u8 pad88[0xa0];
-    void *field128;
-    u8 pad12c[0x10];
-    s32 field13c;
-    s32 field140;
-    s32 field144;
-    s32 field148;
-    u8 pad14c[0xa0];
-    MwsStHandle sound;
-} fn_12_3916C_MovieModule;
 
 
 
-void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
+void fn_12_3916C(MwsPlayer *player, void *arg1) {
     u8 *messages = (u8 *)&lbl_12_rodata_2480;
-    void *sfd;
+    SfdHandle *sfd;
     s32 old;
     s32 pause_status;
     const char *state;
@@ -321,7 +233,7 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
     sfd = player->sfd;
     if (sfd != 0) {
         fn_12_3A888( (MwsPlayer *)(void *)(player));
-        player->field08 = 0;
+        player->status = 0;
         if (fn_12_2B358( (uptr)(void *)(sfd)) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error((const char *)(messages + 0x100));
@@ -331,11 +243,11 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
             fn_12_34EB0(player->stream);
         }
     }
-    player->field128 = arg1;
-    player->field13c = 2;
-    player->field140 = 0;
-    player->field144 = 0;
-    player->field148 = 0;
+    player->supply_sj = arg1;
+    player->supply_mode = 2;
+    player->supply_buffer = 0;
+    player->supply_buffer_size = 0;
+    player->supply_buffer_extra_size = 0;
     fn_12_38DBC();
     if (player->sfd != 0) {
         if (MWSFCRE_ResetSfdHn( (MwsPlayer *)(void *)(player)) != 0) {
@@ -351,8 +263,8 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
         }
         fn_12_353FC(player);
     }
-    player->field7c = 0;
-    player->field80 = 0;
+    player->field_07C = 0;
+    player->field_080 = 0;
     if (fn_12_2AD88((uptr)player->sfd) != 0) {
         fn_12_38A0C(-0x137);
         MWSFSVM_Error((const char *)(messages + 0x1a4));
@@ -363,7 +275,7 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
     } else {
         sfd = player->sfd;
         if (player->paused != 0 || old != 0) {
-            if (((s32)fn_12_38AD0()) == 1 && player->field0c == 1) {
+            if (((s32)fn_12_38AD0()) == 1 && player->create.file_type == 1) {
                 if (((s32)fn_12_2D74C((u8 *)sfd, 6, (u32 *)&pause_status)) == 0) {
                     if (pause_status == 1) {
                         fn_12_3A888( (MwsPlayer *)(void *)(player));
@@ -372,7 +284,7 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
                     fn_12_3A888( (MwsPlayer *)(void *)(player));
                 }
             }
-            if (fn_12_2AF5C((SfdHandle *)sfd, old) != 0) {
+            if (fn_12_2AF5C(sfd, old) != 0) {
                 const char *state;
                 const char *msg;
                 fn_12_38A0C(-0x136);
@@ -389,9 +301,9 @@ void fn_12_3916C(fn_12_3916C_MovieModule *player, void *arg1) {
     }
     MWSST_Pause(&player->sound, 1);
     MWSST_StartSj(&player->sound);
-    player->field84 = 0;
-    player->field71 = 0;
-    player->field08 = 1;
+    player->field_084 = 0;
+    player->concat_stopped = 0;
+    player->status = 1;
 finish:
     fn_12_3858C(player);
 }
@@ -399,7 +311,7 @@ finish:
 
 /* fzgx:begin fn_12_393F0 */
 
-void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, int arg1) {
+void fn_12_393F0(MwsPlayer *module, void *arg0, int arg1) {
     SfdHandle * fzgx_live;
     struct MovieModuleMessages *messages = &(*((struct MovieModuleMessages *)&lbl_12_rodata_2480));
     int paused;
@@ -413,21 +325,21 @@ void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, int arg1) {
     sfd = fzgx_live;
     if (sfd != 0) {
         fn_12_3A888( (MwsPlayer *)(void *)(module));
-        module->field_08 = 0;
+        module->status = 0;
         if (fn_12_2B358( (uptr)(void *)(sfd)) != 0) {
             fn_12_38A0C(-0x134);
             MWSFSVM_Error(messages->finalize_failed);
         }
         fn_12_3B540(&module->sound);
-        if (module->field_44 != 0) {
-            fn_12_34EB0(module->field_44);
+        if (module->stream != 0) {
+            fn_12_34EB0(module->stream);
         }
     }
-    module->field_14C->vtable->method_0C(module->field_14C);
-    module->field_14C = fn_80057B9C(arg0, arg1);
-    module->field_128 = module->field_14C;
-    module->field_150 = arg0;
-    module->field_154 = arg1;
+    module->memory_sj->interface->destroy(module->memory_sj);
+    module->memory_sj = fn_80057B9C(arg0, arg1);
+    module->supply_sj = module->memory_sj;
+    module->memory_buffer = arg0;
+    module->memory_buffer_size = arg1;
     fn_12_38DBC();
     if (module->sfd != 0) {
         if (MWSFCRE_ResetSfdHn((MwsPlayer *)module) != 0) {
@@ -443,8 +355,8 @@ void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, int arg1) {
         }
         fn_12_353FC(module);
     }
-    module->field_7C = 0;
-    module->field_80 = 0;
+    module->field_07C = 0;
+    module->field_080 = 0;
     if (fn_12_2AD88( (uptr)(void *)(module->sfd)) != 0) {
         fn_12_38A0C(-0x137);
         MWSFSVM_Error(messages->state_failed);
@@ -456,7 +368,7 @@ void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, int arg1) {
         fzgx_live = module->sfd;
         sfd = fzgx_live;
         if (module->paused == 0 && paused == 0) goto start_sound; /* Keep the verified branch to start_sound. */
-        if (((s32)fn_12_38AD0()) == 1 && module->field_0C == 1) {
+        if (((s32)fn_12_38AD0()) == 1 && module->create.file_type == 1) {
             if (((int)fn_12_2D74C( (u8 *)(SfdHandle *)(sfd), 6, (u32 *)(int *)(&pause_status))) == 0) {
                 if (pause_status == 1) {
                     fn_12_3A888( (MwsPlayer *)(void *)(module));
@@ -482,10 +394,10 @@ void fn_12_393F0(fn_12_393F0_MovieModule *module, void *arg0, int arg1) {
 start_sound:
     MWSST_Pause(&module->sound, 1);
     MWSST_StartSj(&module->sound);
-    module->field_84 = 0;
-    module->field_71 = 0;
-    module->field_08 = 1;
+    module->field_084 = 0;
+    module->concat_stopped = 0;
+    module->status = 1;
 finish:
-    fn_12_3858C( (void *)(fn_12_393F0_MovieModule *)(module));
+    fn_12_3858C( (void *)(module));
 }
 /* fzgx:end fn_12_393F0 */

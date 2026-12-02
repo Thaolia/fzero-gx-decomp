@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mws_player.h"
 
 typedef struct Sig_fn_12_2D470_MovieModuleState {
     u8 pad_0[0x78];
@@ -129,8 +130,8 @@ extern void fn_12_3530C(void *);
 extern int fn_12_3503C(void *);
 extern void fn_12_3564C(void *, u32);
 extern int fn_12_35018(void *);
-extern void * memset(void *, int, u32);
-extern void * memcpy(void *, const void *, u32);
+extern void * memset(void *, int, size_t);
+extern void * memcpy(void *, const void *, size_t);
 extern char lbl_12_rodata_1280[46];
 extern char lbl_12_rodata_12B0[46];
 
@@ -172,16 +173,15 @@ s32 fn_12_3379C(void *arg0) {
 /* fzgx:begin fn_12_33874 */
 /* --- rel/movie_module/fn_12_33874.c --- */
 u32 fn_12_33874(uptr arg0) {
-    uptr v0;
+    u32 v0;
     u32 t0;
     t0 = fn_12_3A36C((void *)arg0);
     v0 = t0;
     if ((s32)t0 == 0) {
-    v0 = (uptr)&lbl_12_rodata_1118;
-    MWSFSVM_Error((const char *)v0);
+    MWSFSVM_Error((const char *)&lbl_12_rodata_1118);
     v0 = 0;
     } else {
-    v0 = *(u32 *)((u8 *)arg0 + 132);
+    v0 = ((MwsPlayer *)arg0)->field_084;
     }
     return v0;
 }

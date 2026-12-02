@@ -51,15 +51,13 @@ s32 fn_12_59C(void *movie, s32 index) {
 /* --- rel/movie_module/fn_12_5EC.c --- */
 /* --- rel/movie_module/fn_12_5EC.c --- */
 
-u32 fn_12_5EC(u32 arg0, u32 arg1) {
-    uptr v0;
+u32 fn_12_5EC(uptr arg0, u32 arg1) {
+    u32 v0;
     u32 t0;
-    v0 = arg0;
     if (arg0 == 0 || (s32)arg1 < 0) {
     v0 = 0;
     } else {
-    v0 += 18;
-    t0 = ((u32)strncmp( (const char *)(uptr)(v0), lbl_12_rodata_34, 1));
+    t0 = ((u32)strncmp( (const char *)(arg0 + 18), lbl_12_rodata_34, 1));
     v0 = t0;
     v0 = ((u32)__cntlzw(v0) >> 5);
     }

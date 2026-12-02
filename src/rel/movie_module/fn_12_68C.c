@@ -1,162 +1,101 @@
 #include "types.h"
+#include "sofdec/sfx_handle.h"
 
 /* --- rel/movie_module/fn_12_68C.c --- */
-struct fn_12_68C_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-    u8 pad_10[0xC];
-    u32 unk_1C;
-    u8 pad_20[0xC];
-    u32 unk_2C;
-};
-
-void fn_12_68C(struct fn_12_68C_Arg0 *arg0, u32 arg1) {
+void fn_12_68C(SFXFrameInfo *arg0, u32 arg1) {
     s32 v0;
     u32 v1;
     s32 v2;
     v0 = ((s32)(((u32)arg1 >> 31) + arg1) >> 1);
     v1 = (v0 << 1);
-    arg0->unk_C = v1;
+    arg0->y.height = v1;
     v2 = ((s32)(((v0 >> 30) & 0x1) + v1) >> 1);
-    arg0->unk_1C = v2;
-    arg0->unk_2C = v2;
+    arg0->cb.height = v2;
+    arg0->cr.height = v2;
 }
 
 /* --- rel/movie_module/fn_12_6B8.c --- */
-struct fn_12_6B8_Arg0 {
-    u8 pad_0[4];
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-    u8 pad_10[4];
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    u8 pad_20[4];
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
-};
-
-void fn_12_6B8(struct fn_12_6B8_Arg0 *arg0, u32 arg1) {
+void fn_12_6B8(SFXFrameInfo *arg0, u32 arg1) {
     s32 v0;
     s32 v2;
-    s32 t8;
-    s32 t4;
+    uptr t8;
+    uptr t4;
     s32 tc;
     s32 t18;
     s32 t1c;
-    s32 t14;
+    uptr t14;
     s32 t28;
     s32 t2c;
-    s32 t24;
-    t8 = arg0->unk_8;
-    t4 = arg0->unk_4;
-    tc = arg0->unk_C;
+    uptr t24;
+    t8 = arg0->y.width;
+    t4 = (uptr)arg0->y.pixels;
+    tc = arg0->y.height;
     v0 = ((s32)(((u32)arg1 >> 31) + arg1) >> 1);
 {
     s32 v1;
     v1 = (v0 << 1);
-    arg0->unk_4 = t4 + v1 * t8;
-    arg0->unk_C = tc - v1;
+    arg0->y.pixels = (void *)(t4 + v1 * t8);
+    arg0->y.height = tc - v1;
     v2 = ((s32)(((v0 >> 30) & 0x1) + v1) >> 1);
 }
-    t18 = arg0->unk_18;
-    t1c = arg0->unk_1C;
-    t14 = arg0->unk_14;
-    arg0->unk_14 = t14 + v2 * t18;
-    arg0->unk_1C = t1c - v2;
-    t28 = arg0->unk_28;
-    t2c = arg0->unk_2C;
-    t24 = arg0->unk_24;
-    arg0->unk_24 = t24 + v2 * t28;
-    arg0->unk_2C = t2c - v2;
+    t18 = arg0->cb.width;
+    t1c = arg0->cb.height;
+    t14 = (uptr)arg0->cb.pixels;
+    arg0->cb.pixels = (void *)(t14 + v2 * t18);
+    arg0->cb.height = t1c - v2;
+    t28 = arg0->cr.width;
+    t2c = arg0->cr.height;
+    t24 = (uptr)arg0->cr.pixels;
+    arg0->cr.pixels = (void *)(t24 + v2 * t28);
+    arg0->cr.height = t2c - v2;
 }
 
 /* --- rel/movie_module/fn_12_738.c --- */
-struct MovieData {
-    u8 pad[0x64];
-    int value;
-};
-
-int fn_12_738(struct MovieData *movie) {
-    return movie->value;
+int fn_12_738(SfxHandle *movie) {
+    return movie->unk_64;
 }
 
 /* --- rel/movie_module/fn_12_740.c --- */
-typedef struct MovieModule {
-    u8 pad[0x60];
-    int value;
-} MovieModule;
-
-int fn_12_740(MovieModule *self) {
-    return self->value;
+int fn_12_740(SfxHandle *self) {
+    return self->unk_60;
 }
 
 /* --- rel/movie_module/fn_12_748.c --- */
-/* --- rel/movie_module/fn_12_748.c --- */
-typedef struct MovieModule_u1 {
-    u8 pad30[0x30];
-    int value;
-} MovieModule_u1;
-
-int fn_12_748(MovieModule_u1 *self) {
-    return self->value;
+int fn_12_748(SfxHandle *self) {
+    return self->unk_30;
 }
 
 /* --- rel/movie_module/fn_12_750.c --- */
-typedef struct Fn12750Object {
-    u8 _pad30[0x30];
-    u32 value;
-} Fn12750Object;
-
-void fn_12_750(Fn12750Object *self, u32 value) {
-    self->value = value;
+void fn_12_750(SfxHandle *self, u32 value) {
+    self->unk_30 = value;
 }
 
 /* --- rel/movie_module/fn_12_758.c --- */
-/* --- rel/movie_module/fn_12_758.c --- */
 extern void fn_12_34A8(void *self, u32 *value_c, u32 *value_10, u32 *value_8);
 
-typedef struct MovieModule_u2 {
-    u8 pad2c[0x2c];
-    void *value;
-} MovieModule_u2;
-
-void fn_12_758(MovieModule_u2 *self, u32 *value_c, u32 *value_10, u32 *value_8) {
-    fn_12_34A8(self->value, value_c, value_10, value_8);
+void fn_12_758(SfxHandle *self, u32 *value_c, u32 *value_10, u32 *value_8) {
+    fn_12_34A8(self->alpha, value_c, value_10, value_8);
 }
 
 /* --- rel/movie_module/fn_12_77C.c --- */
 extern void fn_12_34C4(void *self, u32 value4, u32 value5, u32 value8);
 
-void fn_12_77C(MovieModule_u2 *self, u32 value4, u32 value5, u32 value8) {
-    fn_12_34C4(self->value, value4, value5, value8);
+void fn_12_77C(SfxHandle *self, u32 value4, u32 value5, u32 value8) {
+    fn_12_34C4(self->alpha, value4, value5, value8);
 }
 
 /* --- rel/movie_module/fn_12_7A0.c --- */
-typedef struct Fn127A0Object {
-    u8 _pad20[0x20];
-    void *value;
-} Fn127A0Object;
-
 extern void fn_12_365C(const void *movie, f32 *out0, f32 *out1);
 
-void fn_12_7A0(Fn127A0Object *self, f32 *out0, f32 *out1) {
-    fn_12_365C(self->value, out0, out1);
+void fn_12_7A0(SfxHandle *self, f32 *out0, f32 *out1) {
+    fn_12_365C(self->zobject, out0, out1);
 }
 
 /* --- rel/movie_module/fn_12_7C4.c --- */
-/* --- rel/movie_module/fn_12_7C4.c --- */
-typedef struct MovieModule_u3 {
-    u8 pad20[0x20];
-    void *value;
-} MovieModule_u3;
-
 extern void fn_12_3670(void *movie, f32 farg0, f32 farg1);
 
-void fn_12_7C4(MovieModule_u3 *self, f32 farg0, f32 farg1) {
-    fn_12_3670(self->value, farg0, farg1);
+void fn_12_7C4(SfxHandle *self, f32 farg0, f32 farg1) {
+    fn_12_3670(self->zobject, farg0, farg1);
 }
 
 /* --- rel/movie_module/fn_12_7E8.c --- */
@@ -185,15 +124,6 @@ uptr fn_12_7E8(struct fn_12_7E8_Arg0 *arg0, struct fn_12_7E8_Arg1 *arg1, struct 
 
 /* --- rel/movie_module/fn_12_818.c --- */
 /* --- rel/movie_module/fn_12_818.c --- */
-typedef struct MovieModule_u4 {
-    u8 pad10[0x10];
-    u32 state;
-    u32 arg1;
-    u32 arg2;
-    u8 pad1c[4];
-    void *value;
-} MovieModule_u4;
-
 extern char lbl_12_rodata_58[8];
 extern char lbl_12_rodata_50[5];
 
@@ -203,23 +133,23 @@ typedef struct Sig_SJ_SearchTag_SJCK {
 } Sig_SJ_SearchTag_SJCK;
 
 extern unsigned char *SJ_SearchTag(const Sig_SJ_SearchTag_SJCK *needle, const char *name, const char *tag, Sig_SJ_SearchTag_SJCK *out);
-extern void fn_12_47C8(void *value, u32 arg1, u32 arg2);
+extern void fn_12_47C8(SFXZObject *movie, u8 *source, u32 size);
 
-void fn_12_818(MovieModule_u4 *self, uptr arg1, u32 arg2) {
-    void *value = self->value;
+void fn_12_818(SfxHandle *self, uptr arg1, u32 arg2) {
+    SFXZObject *value = self->zobject;
     Sig_SJ_SearchTag_SJCK tag;
     Sig_SJ_SearchTag_SJCK out;
 
-    self->arg1 = arg1;
-    self->arg2 = arg2;
+    self->tag_src = (u8 *)arg1;
+    self->tag_src_size = arg2;
     tag.data = (unsigned char *)arg1;
     tag.len = arg2;
     if (SJ_SearchTag(&tag, lbl_12_rodata_50, lbl_12_rodata_58, &out) == 0) {
         fn_12_47C8(value, 0, 0);
     } else {
-        fn_12_47C8(value, (uptr)out.data, (u32)out.len);
+        fn_12_47C8(value, out.data, (u32)out.len);
     }
-    self->state = 1;
+    self->tag_state = 1;
 }
 
 /* --- rel/movie_module/fn_12_8B4.c --- */

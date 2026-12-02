@@ -145,7 +145,7 @@ extern u8 lbl_12_rodata_AB8[36];
 extern u8 lbl_12_rodata_BD8[56];
 extern u8 lbl_12_bss_7250[2048];
 extern u8 lbl_12_rodata_A18[56];
-extern void * memcpy(void *, const void *, u32);
+extern void * memcpy(void *, const void *, size_t);
 extern s32 fn_12_215F4(uptr, u32, struct Sig_fn_12_215F4_Arg2 *);
 extern u32 fn_12_67A4(const u8 *data);
 extern s32 fn_12_6A90(MovieModule_u1 *module);
@@ -162,7 +162,7 @@ extern void *fn_12_57F0(void *dst, const void *src, u32 size);
 extern void fn_12_24570(void *);
 extern void fn_12_23700(u8 *data, s32 size, fn_12_23700_MovieState *state);
 extern int fn_12_232DC(u8 *data, int size, MovieInfo *info);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern int fn_12_2396C(u8 *arg0, s32 arg1, Sig_fn_12_2396C_MovieState *arg2);
 extern void fn_12_23BFC(u8 *data, s32 size, fn_12_23BFC_MovieState *movie);
 
@@ -325,7 +325,7 @@ int fn_12_232DC(u8 *data, int size, MovieInfo *info) {
         b7 = entry[7];
 {
     int offset;
-        offset = entry - data;
+        offset = (s32)(entry - data);
         data = (u8 *)(offset + (uptr)data);
         b4 = entry[4];
         b6 = entry[6];
@@ -369,7 +369,7 @@ static inline int find_entry(u8 *data, s32 size, fn_12_23410_MovieState *st) {
     struct Sig_fn_12_215F4_Arg2 arg;
 
     n = (size < 0x800) ? size : 0x800;
-    memcpy(lbl_12_bss_7250, data, (u32)n);
+    memcpy(lbl_12_bss_7250, data, (size_t)n);
     p = lbl_12_bss_7250;
     while (n > 0) {
         if (fn_12_215F4((uptr)p, (u32)n, &arg)) {
@@ -442,10 +442,10 @@ static inline u8 *prepare_packet(u8 *packet, u8 *end) {
     int used, unused;
     decoder = fn_12_6B28();
     if (!decoder) {
-        s32 remain = end - packet;
+        s32 remain = (s32)(end - packet);
         audio = packet + (remain > 6 ? 6 : remain);
     } else {
-        fn_12_654C((MovieModule *)decoder, packet, end - packet, &used, &unused);
+        fn_12_654C((MovieModule *)decoder, packet, (int)(end - packet), &used, &unused);
         fn_12_6A90((MovieModule_u1 *)decoder);
         audio = packet + used;
     }
@@ -476,12 +476,12 @@ void fn_12_23700(u8 *data, s32 size, fn_12_23700_MovieState *state) {
         if (!packet) break;
         if (packet[3] >= 0xc0 && packet[3] <= 0xdf) {
             u8 *audio = prepare_packet(packet, end);
-            s32 amount = minimum(end - audio, max);
+            s32 amount = minimum((s32)(end - audio), max);
             if (fn_12_23410(audio, amount, (fn_12_23410_MovieState *)(fn_12_23700_MovieState *)(state)) != 0) break;
             if (inspect_audio(audio, amount, state)) break;
         }
         {
-            s32 skipped = packet - data;
+            s32 skipped = (s32)(packet - data);
             data = (u8 *)(skipped + (uptr)data);
             size -= skipped + 1;
             data++;
@@ -543,14 +543,14 @@ static inline int detect_stride(u8 *data, int length, int *duration) {
     int loc_8;
     int loc_C;
     if (first == 0) return 0;
-    offset.value = first - data;
+    offset.value = (int)(first - data);
     remaining.value = length - offset.value;
     second = find_start(first + 1, remaining.value - 1);
     if (second == 0) return 0;
-    third = find_start(second + 1, length - (second - data) - 1);
+    third = find_start(second + 1, length - (int)(second - data) - 1);
     if (third == 0) return 0;
-    stride = second - first;
-    if (stride != third - second) return -1;
+    stride = (int)(second - first);
+    if (stride != (int)(third - second)) return -1;
     if (offset.value % stride != 0) return -1;
     third = (u8 *)fn_12_6B28();
     handle = (struct MovieEntry *)third;
@@ -679,11 +679,11 @@ typedef struct fn_12_23E0C_MovieState {
 } fn_12_23E0C_MovieState;
 
 
-void fn_12_23E0C(void *arg0, void *arg1, fn_12_23E0C_MovieState *movie) {
+void fn_12_23E0C(void *arg0, s32 arg1, fn_12_23E0C_MovieState *movie) {
     u8 state[8];
 
     fn_12_24970(state);
-    fn_12_23BFC( (u8 *)(void *)(arg0), (sptr)(void *)(arg1), (fn_12_23BFC_MovieState *)(fn_12_23E0C_MovieState *)(movie));
+    fn_12_23BFC( (u8 *)(void *)(arg0), arg1, (fn_12_23BFC_MovieState *)(fn_12_23E0C_MovieState *)(movie));
     if (movie->unk_08 != 0 || movie->unk_0c != 0 || movie->unk_10 == -1) {
         movie->unk_00 = 1;
     }
