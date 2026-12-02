@@ -1,5 +1,10 @@
 #include "types.h"
 
+/* The block headers are two words (size, owner) and the user area follows them; every offset is
+ * a multiple of the word, so the same code lays out 4-byte words under MWCC and 8-byte words on
+ * LP64. */
+#define WORD sizeof(unsigned long)
+
 typedef struct Block Block;
 typedef struct SubBlock SubBlock;
 typedef struct FixBlock FixBlock;
@@ -136,7 +141,7 @@ static inline void Block_link(Block *bp, SubBlock *sb) {
 static inline int Block_empty(Block *bp) {
     SubBlock *sb = (SubBlock *)((char *)bp + sizeof(Block));
 
-    return SubBlock_is_free(sb) && SubBlock_size(sb) == Block_size(bp) - 0x18;
+    return SubBlock_is_free(sb) && SubBlock_size(sb) == Block_size(bp) - 6 * WORD;
 }
 
 static inline void SubBlock_construct(SubBlock *ths, unsigned long size_, Block *bp_, int prev_alloc, int this_alloc) {
@@ -197,10 +202,10 @@ void fn_8007ADF0(uptr arg0, u32 arg1);
 
 extern void __begin_critical_region(s32);
 extern void __end_critical_region(s32);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, unsigned long);
 MemPoolObj lbl_801A3380 __attribute__((aligned(8)));
 u8 lbl_801A6DD8 __attribute__((aligned(8)));
-extern const unsigned long lbl_80094EC0[];
+extern const u32 lbl_80094EC0[];
 
 void deallocate_from_fixed_pools(MemPoolObj *pool, void *ptr, unsigned long size);
 void *fn_8007A440(MemPoolObj *pool, unsigned long size);
@@ -237,11 +242,11 @@ void fn_8007A23C(MemPoolObj *pool, void *ptr) {
     unsigned long size;
 
     if (ptr != 0) {
-        size = *(unsigned long *)((u8 *)ptr - 4);
+        size = *(unsigned long *)((u8 *)ptr - WORD);
         if ((size & 1) == 0) {
             size = ((Block *)size)->max_size;
         } else {
-            size = (*(unsigned long *)((u8 *)ptr - 8) & ~7) - 8;
+            size = (*(unsigned long *)((u8 *)ptr - 2 * WORD) & ~7) - 2 * WORD;
         }
         if (size <= 68) {
             deallocate_from_fixed_pools(pool, ptr, size);
@@ -273,7 +278,7 @@ void deallocate_from_fixed_pools(MemPoolObj *pool, void *ptr, unsigned long size
         index++;
     }
     start = &pool->fixed[index];
-    subblock = (FixSubBlock *)((unsigned char *)ptr - 4);
+    subblock = (FixSubBlock *)((unsigned char *)ptr - WORD);
     block = subblock->block;
     if (block->free == ((void *)0) && start->head != block) {
         if (start->tail == block) {
@@ -312,12 +317,12 @@ void deallocate_from_fixed_pools(MemPoolObj *pool, void *ptr, unsigned long size
 
 static inline void FixBlock_construct(FixBlock *ths, FixBlock *prev, FixBlock *next, unsigned long index, unsigned long size) {
     unsigned long csize = lbl_80094EC0[index];
-    unsigned long stride = csize + 4;
+    unsigned long stride = csize + WORD;
     unsigned long n;
     unsigned long i;
     char *p;
-    n = (size - 20) / stride;
-    p = (char *)ths + 20;
+    n = (size - sizeof(FixBlock)) / stride;
+    p = (char *)ths + sizeof(FixBlock);
     ths->prev = prev;
     ths->next = next;
     prev->next = ths;
@@ -350,28 +355,28 @@ void *fn_8007A440(MemPoolObj *pool, unsigned long size) {
     }
     fs = &pool->fixed[i];
     if (fs->head == 0 || fs->head->free == 0) {
-        unsigned long n = 4076 / (lbl_80094EC0[i] + 4);
+        unsigned long n = (4096 - sizeof(FixBlock)) / (lbl_80094EC0[i] + WORD);
         unsigned long n_used, avail;
         unsigned long bsize;
         if (n > 256) n = 256;
         n_used = n;
         while (n >= 10) {
-            b = (FixBlock *)fn_8007A9A4(&pool->start, n * (lbl_80094EC0[i] + 4) + 20, &avail);
+            b = (FixBlock *)fn_8007A9A4(&pool->start, n * (lbl_80094EC0[i] + WORD) + sizeof(FixBlock), &avail);
             if (b != 0) break;
-            if (avail > 20)
-                n = (avail - 20) / (lbl_80094EC0[i] + 4);
+            if (avail > sizeof(FixBlock))
+                n = (avail - sizeof(FixBlock)) / (lbl_80094EC0[i] + WORD);
             else
                 n = 0;
         }
         if (b == 0 && n < n_used) {
-            b = (FixBlock *)fn_8007AA7C(pool, n_used * (lbl_80094EC0[i] + 4) + 20);
+            b = (FixBlock *)fn_8007AA7C(pool, n_used * (lbl_80094EC0[i] + WORD) + sizeof(FixBlock));
             if (b == 0) return 0;
         }
-        bsize = *(unsigned long *)((unsigned char *)b - 4);
+        bsize = *(unsigned long *)((unsigned char *)b - WORD);
         if ((bsize & 1) == 0)
             bsize = ((Block *)bsize)->max_size;
         else
-            bsize = (*(unsigned long *)((unsigned char *)b - 8) & ~7) - 8;
+            bsize = (*(unsigned long *)((unsigned char *)b - 2 * WORD) & ~7) - 2 * WORD;
         if (fs->head == 0) {
             fs->head = b;
             fzgx_value = &(fs->tail);
@@ -392,11 +397,11 @@ void *fn_8007A440(MemPoolObj *pool, unsigned long size) {
         fs->head = fzgx_live->next;
         fs->tail = fn_8007A440_read_pointer(fs);
     }
-    return (unsigned char *)p + 4;
+    return (unsigned char *)p + WORD;
 }
 
 void fn_8007A710(MemPoolObj *pool, void *ptr) {
-    SubBlock *sb = (SubBlock *)((char *)ptr - 8);
+    SubBlock *sb = (SubBlock *)((char *)ptr - 2 * WORD);
     Block *bp = SubBlock_block(sb);
     Block *next;
 
@@ -423,7 +428,7 @@ uptr fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining) {
     Block *node;
     uptr result;
 
-    size = (size + 15) & ~7;
+    size = (size + 2 * WORD + 7) & ~7;
     if (size < 0x50) {
         size = 0x50;
     }
@@ -441,14 +446,14 @@ uptr fn_8007A9A4(Block **head, unsigned long size, unsigned long *remaining) {
                 goto found;
             }
         }
-        if (node->max_size > 8 && *remaining < node->max_size - 8) {
-            *remaining = node->max_size - 8;
+        if (node->max_size > 2 * WORD && *remaining < node->max_size - 2 * WORD) {
+            *remaining = node->max_size - 2 * WORD;
         }
         node = node->next;
     } while (node != *head);
     return 0;
 found:
-    return result + 8;
+    return result + 2 * WORD;
 }
 
 uptr fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
@@ -456,7 +461,7 @@ uptr fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
     u32 size;
     uptr result;
 
-    size = (arg1 + 15) & ~7;
+    size = (u32)((arg1 + 2 * WORD + 7) & ~7);
     if (size < 80) {
         size = 80;
     }
@@ -485,9 +490,10 @@ uptr fn_8007AA7C(MemPoolObj *pool, unsigned long arg1) {
     }
     result = (uptr)fn_8007AC0C(block, size);
 found:
-    return result + 8;
+    return result + 2 * WORD;
 }
 
+#ifdef __MWERKS__
 Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
     uptr arg0 = (uptr)pool;
     uptr v2;
@@ -522,6 +528,36 @@ Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
     return (Block *)v2;
 }
 
+#else
+/* The byte-offset body above keeps the block links in 32-bit words: written with the header types. */
+Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
+    u32 size;
+    Block *block;
+
+    size = (arg1 + 6 * WORD + 7) & ~0x7;
+    if (size < 0x10000) {
+        size = 0x10000;
+    }
+    block = (Block *)fn_80079FA8(size);
+    if (block == 0) {
+        return 0;
+    }
+    fn_8007ADF0((uptr)block, size);
+    if (pool->start != 0) {
+        block->prev = pool->start->prev;
+        block->prev->next = block;
+        block->next = pool->start;
+        pool->start->prev = block;
+        pool->start = block;
+    } else {
+        pool->start = block;
+        block->prev = block;
+        block->next = block;
+    }
+    return block;
+}
+#endif
+
 SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
     SubBlock *st;
     SubBlock *sb;
@@ -555,6 +591,7 @@ SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
     return sb;
 }
 
+#ifdef __MWERKS__
 #pragma opt_propagation off
 void fn_8007ADF0(uptr arg0, u32 arg1) {
     u32 total;
@@ -662,3 +699,20 @@ void fn_8007ADF0(uptr arg0, u32 arg1) {
     }
 }
 #pragma opt_propagation reset
+#else
+/* Block_construct and Block_link of the original, which the byte-offset body above inlines. */
+void fn_8007ADF0(uptr arg0, u32 arg1) {
+    Block *ths = (Block *)arg0;
+    SubBlock *sb = (SubBlock *)(ths + 1);
+    unsigned long sb_size = arg1 - 6 * WORD;
+
+    ths->size = arg1 | 3;
+    *(unsigned long *)((char *)ths + arg1 - 2 * WORD) = ths->size;
+    sb->block = (Block *)((uptr)ths | 1);
+    sb->size = sb_size;
+    *(unsigned long *)((char *)sb + sb_size - WORD) = sb_size;
+    ths->max_size = sb_size;
+    Block_start(ths) = 0;
+    Block_link(ths, sb);
+}
+#endif

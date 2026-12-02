@@ -163,6 +163,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| PENDING-A | DOL: MSL's `malloc` (alloc.c) uses word and `FixBlock` sizes instead of PowerPC byte offsets and reads `lbl_80094EC0` as `u32[]` (it was read at an 8-byte stride on LP64): two devices; `fn_8002C0A0` (CARDRdwr.c) returns `s32` |
 | `3440709` | M-068: the four track-query records `car->unk_488[j]` were allocated at 0xC0 (PowerPC) and cleared by `fn_1_235C8` with `sizeof(*self)` (0xC8 on LP64), 8 bytes into the next heap cell. One type `TrackQuery` (`track_query.h`, CHECK_SIZE 0xC0 under the 32-bit layout) replaces the two local copies and sizes the allocation; `fn_1_2C688` writes its cursors by member; the 0x118-byte record is `CarProgress`. `ppcoffset_fix.py` rewrote 99 sites found by the audit's checks I and C-infer, MWCC-checked file by file: `fn_12_CCC4`'s MPV context init (62, pointer members written at pointer width), `SelState` in sel.c (28), `CarBody` in car.c (7), `FontDrawPacket` in sprite.c (1), and car_colchg.c's 41 `Car` allocated as `41 * sizeof(struct Car)`. MWCC unchanged, no device |
 | `a8dca28` | Tools for the M-051/M-060/M-064/M-067 and M-054/M-066/M-068 classes: `lp64_audit.py` checks I (raw offsets from an untyped base, record inferred from callers, prototypes and the globals' declarations in `include/rel` headers) and C-infer (constant allocation sizes against the record a callee uses the buffer as); `ppcoffset_fix.py` applies them with a unitcheck per file; `unitcheck.py` regenerates only the checked files' units and compiles in parallel (one file: 16 s -> 0.35 s). `port-fixer` runs them first |
 | `f566a7f` | M-067 and pending R2 items in main_rel. M-067: the machine reset `fn_1_22F90` (coli_b.c) wrote the body at PowerPC offsets and walked its pointer slots at 0x488 with a 4-byte stride; it writes through `CarBody` members, the slot loop steps by `sizeof(void *)`, and offsets past the 0x484..0x4A0 pointer slots go through `BODY_TAIL` (offset of `unk_4A0`), also in `stcoli_restart`, `fn_1_278B8`, `fn_1_2BF8C`, `fn_1_2A500`, `fn_1_2B478`, `fn_1_2C688`. `stcoli.c` builds a host `ColiHeader` with real pointers outside the retail layout (big-endian reads once, `coli_course.h`). rob.c's remaining Rob views use `Fn8E7D0Car`; `Fn195158Car`/`Fn935E4Car` are replaced by `rob_object.h` forward declarations in car.c, driver*.c, effect.c, memcard.c, screen_effect_b.c, whose prototypes now match rob.c; the `.ltt` track count is read big-endian; the `fn_1_95238` device is gone. Devices 759 -> 758 here |
@@ -255,30 +256,33 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Course collision (`stcoli.c` builds a host `ColiHeader` outside the retail layout, types in
-  `coli_course.h`): about twenty readers (coli.c, coli_b.c, phys.c, background.c, accessory*.c,
-  bg_*.c, mdlload.c, cloth.c, enemy_ctrl.c, ranking_d.c, sel_static_disp_c.c, car_test_b.c) still
-  view `sub54` elements, the `unk_C` table and the cells through local PowerPC-offset structs and
-  read the big-endian blobs natively; the model trees (`fn_1_13A28`) are not relocated on the host
-  path. coli.c/coli_b.c's `Sig_fn_1_23640` record (0x118) grows on LP64 and its allocation size
-  is unchecked.
-- Sofdec: `sfd_uo.c` (transport 8 context, `fn_12_2269C` call), `sfd_ply.c` / `mwsfdsfx.c`
-  (`MwsPlayer` views, `fn_12_2BAE0` config by raw offsets), `sfd_mem.c` (`fn_12_224FC` with
-  `u32 *`), `fn_12_68C.c` (SFX handle at raw 0x30/0x60/0x64), `sud_lib.c` (`fn_12_5EC` takes a
-  pointer as `u32`), the alpha-object pool `lbl_12_bss_4C0` (`u32[42]`), `sfx_cnv.c`'s frame
-  layer (`SFXFrameInfo`, plane pointers read as `s32`), `fn_12_CCC4` (MPV context init by
-  PowerPC offsets), `fn_12_269E4`'s 32-bit output record (frame/user buffer addresses),
-  `SfdMpvInfo.buf0/buf1`, `fn_12_2A6FC.c`'s `MovieList` view of the Sfmpv work; some
-  `MPVContext_u1` member names do not match their offsets.
-- Audit checks I / C-infer leftovers (`lp64_audit.py` then `ppcoffset_fix.py`): sites whose
-  inferred record is a file-local view (`--local-types`), whose record is not visible in the
-  block's unit (needs an include in the block), with a stride or a partial member; C-infer
-  allocations of local types (car.c `fn_1_7F254` x3 `fn_1_1502BC_Group`, `fn_1_82724`
-  `Fn1_82C70_Work`, title.c `fn_8_663C`'s two `StaticDispSet`). Stores of `(u32)(uptr)p` into the
-  now pointer-width members of `fn_12_CCC4` still truncate the value (check B). `CarProgress`
-  readers in car.c (~8077, ~8838) assume PowerPC offsets.
-- rob.c: partial views not tied to the Rob object (`EventNode` on the engine side,
-  `Fn1956B8Data`, `EventList`, `Config`).
+- Course collision: the record behind `ColiNode.unk_8` (except its f32 at +0x30) and the
+  `ColiSub54.unk_8` chain (ref, model, its polygons) stay big-endian and unconverted on the host
+  path (list in `coli_course.h`'s header comment); `mdlload.c` reads its item words natively.
+- `lbl_1_data_2A7E0.unk_3C` is generated as `Obj_1_data_2A7E0_At3C *`, but each `bg_*` (and
+  mdlload, ranking, sel_static_disp_c, spline, accessory, interview, phys, effect_car) stores a
+  different object there: make it `void *` in `typedefs.json` and give each user its own sized
+  view. The audit's check I infers this generated type for those accesses: wrong inferences
+  (none applied: they did not compile in the blocks).
+- Shared objects still seen through PowerPC-offset views: the motasglist skeleton object (+8, +36,
+  0x44, stride 0x18C; motasglist_b.c, accessory*.c), `OrdTblWork` (sprite.c `lbl_801A66CC + 0x8B8`),
+  cloth.c's `Obj_1_bss_85250_At20` (generated 0xC), `lbl_1_bss_525C` (`GameSlotTable`: car.c,
+  winning.c, rob.c, live_camera.c), rob.c's `EventNode` (really `MotaList`: `motasglist.h`'s
+  `unk_08`, `unk_1C`, `unk_34` must become pointers first).
+- Sofdec: `mwsfdcre.c` should include `mws_player.h` instead of its own `MwsPlayer`; `mwsfdsvr.c`'s
+  two local player structs; `fn_12_269E4`'s `video_frames` records (pointers in a 0x5C body
+  array); `check_time`'s callback table (`movie + 0xCC0 + 0x18`, 32-bit function slots);
+  `fn_12_1EF80.c`/`fn_12_D42C.c` keep copies of the old `MPVMCContext`.
+- Signatures: `fn_1_154708` (rep_memcard.c) and `fn_1_15E434` (bg_win.c) take a heap pointer as
+  `u32`; `fn_1_7BA08`, `fn_8006A9AC`, `fn_80077D40` return sizes as `uptr`; `DVDClose(void)`
+  (dvdfs.c) is called with a `DVDFileInfo *`; winning.c declares `fn_1_8E4A4(sptr, uptr, void *)`;
+  car.h declares `lbl_1_data_27920` `u32` (rob.c: `EventList *`); car.c keeps copies of rob.c's
+  `EventList` views; `LoadEntry::addr` (`loadfile.h`) mixes ARAM addresses and pointers;
+  `lbl_1_bss_9C` has no C definition; som.c declares `lbl_1_rodata_4E0` as `f32[5]`.
+- Devices went 759 -> 774 in this round (rob.c 4, live_camera.c 2, alloc.c 2, bg_cas_c.c,
+  story_mode_b.c, ghost.c, fn_12_2A6FC.c, cftfx.c, sfx_cnv.c, mwsfdsvr.c, mwsfdply.c, mwsfdsfx.c):
+  each keeps retail's text under MWCC where a typed spelling renumbers `@N` or reallocates
+  registers. Worth a later pass to bring them back to one spelling.
 
 ## Platform hooks the port implements
 

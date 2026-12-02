@@ -180,7 +180,7 @@ s32 __CARDWrite(s32 chan, u32 addr, s32 length, void *dst, CARDCallback callback
     return __CARDWritePage(chan, BlockWriteCallback);
 }
 
-sptr fn_8002C0A0(s32 chan) {
+s32 fn_8002C0A0(s32 chan) {
     return lbl_80177960[chan].xferred;
 }
 
