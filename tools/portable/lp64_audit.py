@@ -51,6 +51,24 @@ M-040..M-051). This tool parses every source the port compiles twice with libcla
      declaration), `proto` (prototype that disagrees with the definition), `knr` (K&R definition
      in scope), `cast` (call through a cast of the function).
 
+Verdicts. Every row has a `severity`: `defect` (A, I, A-view, A-stride, C, C-infer, B:pointer,
+B-widen, B:uptr, D, X-*, P-trunc/widen/float/struct/count/ret, P-decl) or `info` (A-same, I-same,
+I-ambiguous, I-beyond, A-beyond, A-untyped, B:integer, B:uptr-int, B:unresolved, P-int64,
+P-count-info, P-struct-reg, P-unread, X-copy-const: INFO_BUCKETS). The summary prints the defect
+count and the informational count apart; the JSON keeps every row (`--defects-only` drops the
+informational ones). False-positive patterns handled, each with its precise condition:
+  - `B:uptr-int`: a uptr/sptr-typed value that is not an address, so truncating it loses nothing:
+    every assignment reaching it (position-sensitive, local variables only; parameters are unknown)
+    is a literal, a value of at most 32 bits, a value masked to 32 bits, a difference of two
+    addresses or arithmetic of those; or an explicit cast only compared with constants / switched on.
+    A difference of two addresses is also not B:pointer.
+  - A: `(uptr)&((T *)0)->member` (offsetof spelled as a null-pointer member address) is evaluated
+    by libclang for the AArch64 layout only and is portable by construction: such a term makes the
+    expression a typed offset (like sizeof). Gap: its record type is not compared with the base's.
+  - A-view: the operand is an expansion of FZGX_RUN / FZGX_RUN_ADDR (it names the real object).
+  - B-widen: `v = 32-bit value; v += address` (a later compound assignment of an address-like
+    value makes the variable an address, not a 32-bit value).
+
 Allocator and loader lists (name -> size / buffer argument index) are ALLOCATORS, MEMFUNCS and
 LOADERS below; a callee whose name matches ALLOC_RE / LOADER_RE is also treated as one (its size
 argument found by parameter name). Code under `#ifdef __MWERKS__` is not seen (no __MWERKS__), and
@@ -60,6 +78,9 @@ Run from the decomp root with the system python3:
   python3 tools/portable/lp64_audit.py [--compile-game PATH] [--port PORT_ROOT] [--port-include DIR]
       [--only SUBSTRING] [--jobs N] [--file COPY.c[=REL/PATH.c]]... [--root DIR]
       [--index REPORT.json] [--raw OUT.pickle | --from-raw IN.pickle] [--json OUT.json] [--md OUT.md]
+      [--defects-only]
+`--defects-only` drops the informational rows (INFO_BUCKETS) from the JSON and the Markdown; the counts
+and the `defects` / `info` totals always cover every row. Every row carries `severity`.
 `--compile-game` is the port's compile_game.json: its `ok` entries (`source` relative to src/) are
 the files scanned (default: every C file of config/GFZE01/units.json). `--port-include` is the
 port's generated include directory (default: `include/` next to compile_game.json). `--file`
@@ -207,8 +228,22 @@ def bop(n):
 SIZEOF_KINDS = {"CXX_UNARY_EXPR", "UNARY_EXPR", "OFFSET_OF_EXPR", "MEMBER_REF"}  # MEMBER_REF: offsetof
 
 
+def null_offsetof(x):
+    """`&((T *)0)->member[...]`: the offset of a member, evaluated by libclang for the AArch64 layout
+    only, so it is portable by construction (the constant is the layout's own, on every target)."""
+    if x.k != K.UNARY_OPERATOR or uop(x) != UO_ADDROF or not x.ch:
+        return False
+    y = strip(x.ch[0])
+    while y is not None and y.k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) and y.ch:
+        y = strip(y.ch[0])
+    while y is not None and y.k in (K.CSTYLE_CAST_EXPR, K.UNEXPOSED_EXPR, K.PAREN_EXPR) and y.ch:
+        y = y.ch[-1]
+    return y is not None and y.k == K.INTEGER_LITERAL and any(
+        t.spelling == "0" for t in y.c.get_tokens())
+
+
 def has_sizeof(n):
-    return any(x.k.name in SIZEOF_KINDS for x in walk(n))
+    return any(x.k.name in SIZEOF_KINDS or null_offsetof(x) for x in walk(n))
 
 
 def const(n):
@@ -459,11 +494,19 @@ class Func:
         self.assigns = collections.defaultdict(list)   # var -> [(offset, rhs node)]
         self.vtype = {}
         self.locals = set()
+        self.params = set()
+        self.compound = collections.defaultdict(list)   # var -> [rhs of `v op= rhs`]
         for x in walk(fn):
+            if x.k == K.COMPOUND_ASSIGNMENT_OPERATOR and len(x.ch) == 2:
+                v = var_of(x.ch[0])
+                if v:
+                    self.compound[v].append(x.ch[1])
             if x.k in (K.VAR_DECL, K.PARM_DECL):
                 key = x.c.get_usr() or f"{x.c.location.line}:{x.c.location.column}:{x.c.spelling}"
                 self.vtype[key] = x.t
                 self.locals.add(key)
+                if x.k == K.PARM_DECL:
+                    self.params.add(key)
                 if x.k == K.VAR_DECL and x.ch and x.ch[-1].k not in (K.TYPE_REF, K.INIT_LIST_EXPR) \
                         and x.ch[-1].k.is_expression():
                     self.assigns[key].append((x.c.extent.end.offset, x.ch[-1], x))
@@ -499,7 +542,9 @@ class Func:
         f32 = None
         if int_bits(self.vtype.get(v, r.t)) == 64 and not e:
             s_ = strip(r)
-            if s_ is not None and s_.k != K.INTEGER_LITERAL and int_bits(s_.t) == 32 and const(s_) is None:
+            if s_ is not None and s_.k != K.INTEGER_LITERAL and int_bits(s_.t) == 32 and const(s_) is None \
+                    and not any(self.addr_like(c) and not self.int_origin(c) for c in self.compound.get(v, ())):
+                # (`v = 32-bit; v += 64-bit address`: the compound assignment makes v the address)
                 f32 = r.c.location.line
         self._busy.discard(key)
         self._memo[key] = (e, rec, f32, arr)
@@ -603,6 +648,86 @@ class Func:
             return ""
         name = typedef_name(n.t)
         return name if name in POINTERISH_TYPEDEFS else ""
+
+    def addr_like(self, n):
+        n = strip(n)
+        if n is None:
+            return False
+        return bool(is_ptr(n.t) or self.ptr_evidence(n) or self.uptr_typed(n))
+
+    def addr_diff(self, n):
+        """`a - b` with both operands addresses: a distance, not an address."""
+        n = strip(n)
+        while n is not None and n.k == K.CSTYLE_CAST_EXPR and n.ch:
+            n = strip(operand(n))
+        if n is None or n.k != K.BINARY_OPERATOR or bop(n) != BO.Sub or len(n.ch) != 2:
+            return False
+        # each side one address (plus offsets): `base + p - base2` is an address, not a distance
+        def one_address(x):
+            ts = [t for _, t in self.terms(x)]
+            return self.addr_like(x) and sum(1 for t in ts if self.addr_like(t)) <= 1 and \
+                all(self.addr_like(t) or const(t) is not None for t in ts)
+        return all(one_address(x) for x in n.ch)
+
+    def int_origin(self, n, depth=0, busy=None):
+        """True when a uptr/sptr-typed value provably is not an address: every value that reaches it
+        is a literal, a value of at most 32 bits, a masked value (`& 0xFFFF`), a difference of two
+        addresses or arithmetic of such. A parameter, a uptr field/call result or a pointer is unknown
+        (False). Truncating such a value to 32 bits loses nothing."""
+        n = strip(n)
+        if n is None or depth > 14:
+            return False
+        busy = set() if busy is None else busy
+        if const(n) is not None:
+            return True
+        t = canon(n.t)
+        if t.kind in (TK.POINTER, TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.FUNCTIONPROTO, TK.FUNCTIONNOPROTO):
+            return False
+        k = n.k
+        if k == K.CSTYLE_CAST_EXPR:
+            o = strip(operand(n))
+            if o is None or is_ptr(o.t):
+                return False
+            if 0 < int_bits(o.t) <= 32 and not typedef_name(o.t) in POINTERISH_TYPEDEFS:
+                return True
+            return self.int_origin(o, depth + 1, busy)
+        b = bop(n)
+        if k == K.BINARY_OPERATOR and b is not None and len(n.ch) == 2:
+            l, r = n.ch
+            if b == BO.And:
+                for c in (const(l), const(r)):
+                    if c is not None and 0 <= c < 1 << 32:
+                        return True
+            if b == BO.Sub and self.addr_diff(n):
+                return True
+            if b in (BO.Assign, BO.Comma):
+                return self.int_origin(r, depth + 1, busy)
+            if b in (BO.Add, BO.Sub, BO.Mul, BO.Div, BO.Rem, BO.Shl, BO.Shr, BO.And, BO.Or, BO.Xor):
+                return self.int_origin(l, depth + 1, busy) and self.int_origin(r, depth + 1, busy)
+            return False
+        if k == K.CONDITIONAL_OPERATOR and len(n.ch) == 3:
+            return self.int_origin(n.ch[1], depth + 1, busy) and self.int_origin(n.ch[2], depth + 1, busy)
+        if k == K.UNARY_OPERATOR and uop(n) in (UO_MINUS, 7, 9, 10):   # + - ~ !
+            return bool(n.ch) and self.int_origin(n.ch[0], depth + 1, busy)
+        if k == K.DECL_REF_EXPR:
+            v = var_of(n)
+            if v is None:
+                return False
+            if v in self.params or v not in self.locals:
+                return False
+            if v in busy:
+                return True
+            rows = self.assigns.get(v)
+            if not rows:
+                return False
+            rows = [rows[i] for i in self.reaching(v, n.c.extent.start.offset)]
+            busy = busy | {v}
+            return all(self.int_origin(r, depth + 1, busy) for _, r, _ in rows) and \
+                all(self.int_origin(c, depth + 1, busy) for c in self.compound.get(v, ()))
+        if k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR, K.CALL_EXPR, K.UNARY_OPERATOR):
+            nm = typedef_name(n.t)
+            return 0 < int_bits(n.t) <= 32 and nm not in POINTERISH_TYPEDEFS
+        return 0 < int_bits(n.t) <= 32 and typedef_name(n.t) not in POINTERISH_TYPEDEFS
 
     def terms(self, n, sign=1, out=None, depth=0):
         """Additive terms of an address expression: [(sign, node)]; implicit casts stripped."""
@@ -890,6 +1015,17 @@ def check_A(fs, f, n):
            type=lay.name(key), offset=off, field=field, lp64_offset=lp64, strides=strides)
 
 
+def from_run_macro(fs, o):
+    """The operand is an expansion of FZGX_RUN / FZGX_RUN_ADDR (include/fzgx_run.h): its location is
+    the macro invocation."""
+    loc = o.c.location
+    if loc.file is None:
+        return False
+    fs.text(loc.file.name, loc.line)
+    ls = fs._lines.get(loc.file.name) or []
+    return 0 < loc.line <= len(ls) and ls[loc.line - 1][loc.column - 1:].startswith("FZGX_RUN")
+
+
 def check_view(fs, f, n):
     """A C-style cast of a typed object to a pointer to another record type."""
     lay = f.lay
@@ -902,6 +1038,8 @@ def check_view(fs, f, n):
     o = strip(operand(n))
     if o is None:
         return
+    if from_run_macro(fs, o):
+        return  # FZGX_RUN(access, object): the value is `object`, not the view's base type
     if o.k == K.UNARY_OPERATOR and uop(o) == UO_ADDROF and o.ch:
         src_t = strip_arrays(strip(o.ch[0]).t) if strip(o.ch[0]) is not None else None
     else:
@@ -1562,19 +1700,38 @@ def check_D(fs, f):
                loader=hit[1][0])
 
 
+def compared_with_constant(x):
+    """The cast value is only compared with / switched on integer constants: a truncated address
+    cannot be misused there (the defect classes are dereferences and stores of the narrow value)."""
+    p = x.p
+    while p is not None and p.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+        x, p = p, p.p
+    if p is None:
+        return False
+    if p.k == K.SWITCH_STMT:
+        return bool(p.ch) and p.ch[0] is x
+    if bop(p) in (BO.EQ, BO.NE, BO.LT, BO.GT, BO.LE, BO.GE) and len(p.ch) == 2:
+        other = p.ch[1] if p.ch[0] is x else p.ch[0]
+        return const(strip(other)) is not None
+    return False
+
+
 def check_B_ast(fs, f, x):
     """Explicit truncation `(u32)(uptr)p` and addresses rebuilt from 32-bit values."""
     if x.k == K.CSTYLE_CAST_EXPR:
         if int_bits(x.t) == 32 and x.ch:
             o = strip(operand(x))
             if o is not None and int_bits(o.t) == 64:
-                e = f.ptr_evidence(o)
+                e = None if f.addr_diff(o) else f.ptr_evidence(o)
                 if e:
                     fs.add("B", x, f.name, f"explicit cast to `{x.t.spelling}` of a pointer value ({e})",
                            cls="pointer", how="explicit")
                 elif f.uptr_typed(o):
-                    fs.add("B", x, f.name, f"explicit cast to `{x.t.spelling}` of a `{f.uptr_typed(o)}` value",
-                           cls="uptr", how="explicit")
+                    note = " (integer origin)" if f.int_origin(o) else \
+                        " (only compared with constants)" if compared_with_constant(x) else ""
+                    cls = "uptr-int" if note else "uptr"
+                    fs.add("B", x, f.name, f"explicit cast to `{x.t.spelling}` of a `{f.uptr_typed(o)}` value"
+                           + note, cls=cls, how="explicit")
         if is_ptr(x.t) and x.ch:
             o = strip(operand(x))
             terms = f.terms(o) if o is not None else []
@@ -1623,6 +1780,12 @@ def sink_kind(n):
         return "initializer"
     return p.k.name.lower()
 
+
+# rows that are not defects: same offset and width on both targets, integer values, widening that
+# AArch64 zero-extends, views the tool cannot verify; kept in the JSON, never counted as defects
+INFO_BUCKETS = {"A-same", "I-same", "I-ambiguous", "A-untyped", "A-beyond", "I-beyond", "B:integer",
+                "B:uptr-int", "B:unresolved", "P-count-info", "P-int64", "P-struct-reg", "P-unread",
+                "X-copy-const"}
 
 PAD_RE = re.compile(r"(?i)^_?pad|^reserved|^unused|^filler")
 DIAG_SHORTEN = re.compile(r"implicit conversion loses integer precision")
@@ -2209,7 +2372,7 @@ def scan_P_decl(fs, a64_tu, path):
         if c.kind != K.FUNCTION_DECL or c.is_definition() or c.location.file is None:
             continue
         fname = c.location.file.name
-        if not fname.startswith(root) or c.spelling.startswith("__builtin"):
+        if not (fname == path or fname.startswith(root)) or c.spelling.startswith("__builtin"):
             continue
         key = (fname, c.location.line, c.spelling)
         if key in seen:
@@ -2575,12 +2738,14 @@ def per_file(job):
                 hit = (x, f)
             if hit:
                 x, f = hit
-                e = f.ptr_evidence(x.ch[0])
+                e = None if f.addr_diff(x.ch[0]) else f.ptr_evidence(x.ch[0])
                 sink = sink_kind(x)
                 if e:
                     cls, why = "pointer", e
                 elif f.uptr_typed(x.ch[0]):
                     cls, why = "uptr", f"`{f.uptr_typed(x.ch[0])}`-typed value"
+                    if f.int_origin(x.ch[0]):
+                        cls, why = "uptr-int", why + " of integer origin"
                 else:
                     why = f"`{x.ch[0].t.spelling}` value"
             else:
@@ -2774,26 +2939,40 @@ def report(results):
             return f"B:{row.get('class')}"
         return row["check"]
 
+    for r in findings:
+        r["severity"] = "info" if bucket(r) in INFO_BUCKETS else "defect"
+    if "--defects-only" in sys.argv:
+        shown = [r for r in findings if r["severity"] == "defect"]
+    else:
+        shown = findings
     counts = collections.Counter(bucket(r) for r in findings)
     per_mod = collections.defaultdict(collections.Counter)
     per_file_ = collections.defaultdict(collections.Counter)
     for r in findings:
         per_mod[r["module"]][bucket(r)] += 1
         per_file_[r["file"]][bucket(r)] += 1
-    rep = {"files": sum(1 for r in results if not r.get("defs_only")), "counts": dict(counts), "per_module": {m: dict(c) for m, c in per_mod.items()},
-           "variant_types": types, "variant_globals": globs, "parse_errors": errs, "findings": findings,
+    rep = {"files": sum(1 for r in results if not r.get("defs_only")), "counts": dict(counts),
+           "defects": sum(v for k, v in counts.items() if k not in INFO_BUCKETS),
+           "info": sum(v for k, v in counts.items() if k in INFO_BUCKETS),
+           "per_module": {m: dict(c) for m, c in per_mod.items()},
+           "variant_types": types, "variant_globals": globs, "parse_errors": errs, "findings": shown,
            "x_defs": xdefs, "p_defs": pdefs}
     if opt("--json"):
         Path(opt("--json")).write_text(json.dumps(rep, indent=1) + "\n")
     xp_checks = ["X-retail", "X-def", "X-lp64", "X-copy", "P-trunc", "P-widen", "P-float", "P-struct", "P-count",
                  "P-ret", "P-decl"]
     order = ["A", "I", "C-infer", "A-view", "A-stride", "A-beyond", "I-beyond", "C", "B:pointer", "B-widen", "B:uptr", "D", "A-same", "A-untyped",
-             "B:integer", "B:unresolved", "I-same", "I-ambiguous"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
+             "B:uptr-int", "B:integer", "B:unresolved", "I-same", "I-ambiguous"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
                                                           "P-unread"]
     main_checks = ["A", "I", "C-infer", "A-view", "A-stride", "C", "B:pointer", "B-widen"]
     print(f"{sum(1 for r in results if not r.get('defs_only'))} files, {len(types)} layout-variant types, {len(globs)} variant globals")
+    print(f"defects: {rep['defects']}   (informational rows, JSON only: {rep['info']})")
     for k in order:
-        if counts.get(k):
+        if counts.get(k) and k not in INFO_BUCKETS:
+            print(f"  {k:12} {counts[k]}")
+    print("informational (same offset on both targets, integer values, ABI-neutral widening, unverifiable views):")
+    for k in order:
+        if counts.get(k) and k in INFO_BUCKETS:
             print(f"  {k:12} {counts[k]}")
     if opt("--md"):
         md = ["# LP64 audit (tools/portable/lp64_audit.py)", "",
@@ -2818,6 +2997,8 @@ def report(results):
                    "A-beyond": "offset past the end of the base's declared type (partial view; JSON only)",
                    "A-same": "raw offset into a variant object that lands on the same field (harmless)",
                    "A-untyped": "raw offset from an integer address of unknown type (JSON only)",
+                   "B:uptr-int": "uptr/sptr-typed value truncated, every value reaching it is an integer of "
+                                 "at most 32 bits, a masked value or an address difference, or an explicit cast only compared with constants (JSON only)",
                    "B:integer": "64->32 truncation of a non-pointer value (JSON only)",
                    "B:unresolved": "diagnostic not mapped to the AST (JSON only)",
                    "X-retail": "address of a global reaching past its retail symbol (spans other retail objects: R2)",
@@ -2838,9 +3019,11 @@ def report(results):
                                    "(member byte order; JSON only)",
                    "P-unread": "argument class mismatch on a parameter the definition never reads (JSON only)",
                    "X-copy-const": "const copy of a retail object (same bytes, read-only: harmless; JSON only)"}
+        md[4:4] = [f"{rep['defects']} defect rows (checks below); {rep['info']} informational rows "
+                   "(marked `info`, JSON `severity`), not counted as defects.", ""]
         for k in order:
             if counts.get(k):
-                md.append(f"| {k} | {counts[k]} | {meaning[k]} |")
+                md.append(f"| {k}{' (info)' if k in INFO_BUCKETS else ''} | {counts[k]} | {meaning[k]} |")
         md += ["", "## Per module", "", "| module | " + " | ".join(main_checks + ["D"]) + " |",
                "|---|" + "---|" * (len(main_checks) + 1)]
         for m, c in sorted(per_mod.items(), key=lambda kv: -sum(kv[1][k] for k in main_checks)):
@@ -2851,7 +3034,7 @@ def report(results):
         for fl, c in top:
             md.append(f"| {fl} | {sum(c[k] for k in main_checks)} | " + " | ".join(str(c.get(k, 0)) for k in main_checks) + " |")
         for k in main_checks + ["D"]:
-            rows = [r for r in findings if bucket(r) == k]
+            rows = [r for r in shown if bucket(r) == k]
             if not rows:
                 continue
             if k == "A-view":
