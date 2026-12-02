@@ -13,6 +13,7 @@
 #include "fpscr_floorf.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
+#include "rel/main_rel/coli_work.h"
 #include "fzgx_layout.h"
 /* A CarBody offset at or past 0x4A0, written as retail's byte offset: the body's six pointer slots
    widen, which moves everything behind them. */
@@ -946,7 +947,7 @@ typedef struct {
 } fn_1_1C0D0_List;
 
 /* fn_1_1C0D0 */
-typedef struct {
+typedef struct fn_1_1C0D0_Ctx {
     fn_1_1C0D0_List *unk_0;
     fn_1_1C0D0_List *unk_4;
 } fn_1_1C0D0_Ctx;
@@ -1156,20 +1157,6 @@ typedef struct {
     f64 oneD;      /* 0xE8 */
     f64 minusOneD; /* 0xF0 */
 } fn_1_203E4_Pool;
-
-/* fn_1_207DC */
-struct fn_1_207DC_obj {
-    u8 pad_0[0x30];
-    f32 unk_30;
-    f32 unk_34;
-    u8 pad_38[4];
-    f32 unk_3C;
-    u8 pad_40[0x28];
-    f32 unk_68;
-    f32 unk_6C;
-    u8 pad_70[0xC];
-    u32 unk_7C;
-};
 
 /* fn_1_20A5C */
 typedef struct {
@@ -2246,23 +2233,8 @@ typedef struct {
 } Ctx_27E34;
 
 /* fn_1_27E34 */
-typedef struct {
-    u8 pad_0[0x47c];
-    u32 f_47c;
-} MgrEntry;
-
-/* fn_1_27E34 */
-typedef struct {
-    u8 pad_0[0x24];
-    u32 f_24;
-    u8 pad_28[0xe4];
-    u32 f_10c;
-    u32 f_110;
-    f32 f_114;
-    u32 f_118;
-    u8 pad_11c[0x5e4];
-    uptr f_700;
-} Mgr_27E34;
+/* the collision area fn_1_14F04 returns; hits[3] is the nearest hit */
+typedef ColiArea Mgr_27E34;
 
 /* fn_1_27E34 */
 typedef struct {
@@ -2679,7 +2651,7 @@ struct CalcOut {
 typedef struct O { u32 flags; s16 id; u8 p[0x46e]; u8 v474; u8 p2[0xf]; CarBodyLinks links; u8 p3[0xec]; u32 field58c; } O;
 
 /* fn_1_2A694 */
-typedef struct R { u8 p[0x160]; u32 flags160; u8 p2[0x1c]; u32 v180; u32 v184; u32 v188; } R;
+typedef ColiArea R;
 
 /* fn_1_2A694 */
 typedef struct P { u32 x; u32 y; } P;
@@ -3137,68 +3109,6 @@ extern void lbl_8006E1F0(void *, f32, f32, f32);
 extern s32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
 extern s32 lbl_801A66C8[];
-/* One collision contact (hit or candidate) of the collision work area, 0x48 bytes. */
-typedef struct {
-    s32 unk_0;
-    s32 unk_4;
-    f32 unk_8;
-    u32 flags;
-    f32 t;
-    Vec3 point;
-    Vec3 normal;
-    Vec3 correction;
-    Vec3 position;
-    u32 *link;
-} ColiContact;
-
-/* One probe record of the collision work area, 0x80 bytes. */
-typedef struct {
-    u8 pad_0[0x30];
-    Vec3 pos;
-    f32 ax;
-    f32 ay;
-    Vec3 v0;
-    Vec3 e;
-    Vec3 m;
-    f32 d0;
-    f32 d1;
-    Vec3 o;
-    u32 mask;
-} ColiProbe;
-
-/* One box volume of the collision work area, 0x40 bytes. */
-typedef struct {
-    f32 mtx[3][4];
-    Vec3 scale;
-    f32 height;
-} ColiVolume;
-
-/* The collision work area that lbl_801A66CC points to. */
-typedef struct {
-    u8 pad_0[0xD4];
-    Vec3 delta;
-    u8 pad_e0[0x1B0 - 0xE0];
-    f32 radius;
-    f32 unk_1B4;
-    s32 count;
-    s32 index;
-    s32 segment;
-    f32 time;
-    u32 unk_1C8;
-    s32 total;
-    s32 num_volumes;
-    u32 flags;
-    s32 enabled;
-    f32 unk_1DC;
-    f32 unk_1E0;
-    ColiContact hits[5];
-    ColiContact contacts[8];
-    s32 contact_ids[8];
-    s32 num_contacts;
-    ColiProbe probes[4];
-    ColiVolume volumes[4];
-    fn_1_1C0D0_Ctx *ctx;
-} ColiWork;
 
 extern ColiWork *lbl_801A66CC;
 extern f32 *lbl_801A6D00;
@@ -3255,7 +3165,7 @@ f32 fn_1_1FDB0(struct fn_1_1FDB0_Arg0 *arg0, struct fn_1_1FDB0_Arg1 *arg1, struc
 f32 fn_1_1FFA0(Vec3 *p1, Vec3 *p2, Vec3 *p3, Vec3 *p4, Vec3 *outA, Vec3 *outB);
 f32 fn_1_20258(Fn_1_20258 *self, f32 *out_ratio);
 void fn_1_203E4(fn_1_203E4_Obj *obj, s32 noOut, Vec3 *out, f32 pos, f32 scale, f32 dir);
-void fn_1_207DC(struct fn_1_207DC_obj *obj, void *out, f32 x);
+void fn_1_207DC(ColiProbe *obj, void *out, f32 x);
 int fn_1_20994(void *arg, f32 *out);
 s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos);
@@ -3318,7 +3228,7 @@ s32 fn_1_2A500(void *self, Vec3 *out, Vec3 *pos, void *a, u32 b, f32 *outF);
 void fn_1_2A638(void *arg0, Fn_1_2A638 *self);
 void fn_1_2A678(Fn_1_2A678_Source *self, Fn_1_2A678_Dest *dest);
 int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1);
-int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 * arg5, u32 * arg6, u32 arg7);
+int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7);
 void fn_1_2ABD4(fn_1_2ABD4_Body *body, fn_1_2ABD4_Wheel *wheel);
 s32 fn_1_2AF0C(HoverMachine *racer, Vec3 *normal);
 f32 fn_1_2B478(void *arg0);
@@ -5772,12 +5682,12 @@ s32 fn_1_27E34(Object *arg0)
     Vec3 cur;
     f32 dist;
     Mgr_27E34 *mgr;
+    ColiArea *ent;
     u32 mode;
     Object *obj = arg0;
     s32 ret;
     s32 a;
     s32 b;
-    MgrEntry *ent;
 
     mode = 0x04060005;
     a = fn_1_8C704(obj->f_4);
@@ -5813,18 +5723,18 @@ s32 fn_1_27E34(Object *arg0)
         k = (Group *)obj->links.unk_488[3];
         ctx.b->m_3c &= k->b->m_3c;
         ctx.a->m_3c &= k->a->m_3c;
-        ((Mgr_27E34 *)fn_1_14F04())->f_700 = (uptr)&ctx;
+        ((Mgr_27E34 *)fn_1_14F04())->ctx = (struct fn_1_1C0D0_Ctx *)&ctx;
     }
 
     if (fn_1_2A500((void *)obj, (void *)&obj->v_1d4, (void *)&cur, (void *)&out, mode, (void *)&dist)) {
         dist = 20.0f + (dist - 2000.0f);
         if (dist <= 0.0f && !(obj->flags & 0x800)
-            && (mgr->f_118 & 0x1C00000) != 0 && (mode & 0x200000) != 0) {
-            if (!(mgr->f_118 & 0x800000) || fn_1_7B054() != 15) {
+            && (mgr->hits[3].flags & 0x1C00000) != 0 && (mode & 0x200000) != 0) {
+            if (!(mgr->hits[3].flags & 0x800000) || fn_1_7B054() != 15) {
                 dist = 1.1920928955078125e-07f;
             }
         }
-        obj->v_4fc = mgr->f_24;
+        obj->v_4fc = mgr->flags;
     } else {
         dist = 0.0f;
     }
@@ -5843,11 +5753,12 @@ s32 fn_1_27E34(Object *arg0)
         ret = 1;
         obj->v_1bc = out;
         obj->v_1c8 = dist;
-        obj->v_1cc = mgr->f_110;
-        obj->v_1d0 = mgr->f_114;
-        ent = (MgrEntry *)((u8 *)mgr + (mgr->f_10c << 7));
-        obj->v_21c = ent->f_47c;
-        obj->v_61c = mgr->f_118;
+        obj->v_1cc = mgr->hits[3].unk_4;
+        obj->v_1d0 = mgr->hits[3].unk_8;
+        /* ent->probes[0] is probes[hits[3].unk_0]: the probe stride is 1 << 7 */
+        ent = (ColiArea *)((u8 *)mgr + (mgr->hits[3].unk_0 << 7));
+        obj->v_21c = ent->probes[0].mask;
+        obj->v_61c = mgr->hits[3].flags;
     }
     return ret;
 }
@@ -7193,26 +7104,26 @@ int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1
  { psvec_set(&local.x, *(const f32 *)(LC_BASE + 0x2C), *(const f32 *)(LC_BASE + 0x1C), *(const f32 *)(LC_BASE + 0xC)); } lbl_8006DAEC();
  status=((int)fn_1_15578((void *)&local,(void *)arg1,(void *)&work[0],(void *)&work[1],mask,(void *)&((CarProgress *)self->links.unk_49C)->unk_9C,(s32)(((CarProgress *)self->links.unk_49C)->unk_98),(sptr)swap,(sptr)self->links.unk_498,(void *)self)); lbl_8006DB30();
  if(((0) != swap)){u32 t=*(u32 *)swap;*(u32 *)swap=*(((1) + ((u32 *)swap)));*(((1) + ((u32 *)swap)))=t;}
- if(status!=0){result=(R *)((void *)fn_1_14F04()); if(result->flags160==0x100){self->flags|=0x800;status=0;}else{
-  *(P *)out0=*(P *)&result->v180;*(u32 *)((u8 *)out0+8)=result->v188; *(P *)out1=*(P *)&local;*(u32 *)((u8 *)out1+8)=*(u32 *)&local.z;
-  if((result->flags160&0x600)!=0){actor=((sptr)fn_1_868C0(self->id));if((self->field58c&0x10)==0){if((s8)self->v474!=-1)fn_1_F7338((s8)self->v474, 2, 30);
+ if(status!=0){result=(R *)((void *)fn_1_14F04()); if(result->hits[4].flags==0x100){self->flags|=0x800;status=0;}else{
+  *(P *)out0=*(P *)&result->hits[4].correction;*(u32 *)((u8 *)out0+8)=*(u32 *)&result->hits[4].correction.z; *(P *)out1=*(P *)&local;*(u32 *)((u8 *)out1+8)=*(u32 *)&local.z;
+  if((result->hits[4].flags&0x600)!=0){actor=((sptr)fn_1_868C0(self->id));if((self->field58c&0x10)==0){if((s8)self->v474!=-1)fn_1_F7338((s8)self->v474, 2, 30);
    self->flags|=0x800;self->flags|=0x80;self->flags|=0x00800000;self->flags|=0x40000000;self->field58c|=0x10;
    *(f32 *)((u8 *)self+0x184)=0.0f;*(f32 *)((u8 *)self+0x224)=0.0f;
    *(f32 *)((u8 *)self+0x94)=0.0f;*(f32 *)((u8 *)self+0x98)=0.0f;*(f32 *)((u8 *)self+0x9c)=0.0f;*(f32 *)((u8 *)self+0xa0)=0.0f;*(f32 *)((u8 *)self+0xa4)=0.0f;*(f32 *)((u8 *)self+0xa8)=0.0f;*(f32 *)((u8 *)self+0x17c)=0.0f;
-   self->field58c&=~0x80;*(u32 *)(actor+(sptr)&((Car *)0)->unk_390)&=~0x200000;*(u32 *)(actor+(sptr)&((Car *)0)->unk_390)|=0x01000000;}} if((result->flags160&0x100)!=0)self->flags|=0x800;}}
+   self->field58c&=~0x80;*(u32 *)(actor+(sptr)&((Car *)0)->unk_390)&=~0x200000;*(u32 *)(actor+(sptr)&((Car *)0)->unk_390)|=0x01000000;}} if((result->hits[4].flags&0x100)!=0)self->flags|=0x800;}}
  if(status==0){f32 z=0.0f;out0->x=z;out0->y=z;out0->z=z;out1->x=z;out1->y=z;out1->z=z;} return status;
 }
 /* fzgx:end fn_1_2A694 */
 
 /* fzgx:begin fn_1_2A8D0 */
-int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 * arg5, u32 * arg6, u32 arg7) {
+int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7) {
     uptr loc_20[3];
     struct fn_1_2A8D0_Copy12 loc_14;
     u32 loc_10;
     u32 v1;
     u32 v3;
     int v2;
-    u8 * t4;
+    ColiArea * t4;
     u8 * t5;
     CarProgress *v0;
 
@@ -7244,24 +7155,24 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
     arg5[1] = 0;
     arg5[0] = 0;
     if (v2 != 0) {
-        t4 = fn_1_14F04();
-        if (*(u32 *)(t4 + 208) != 0) {
-            *(struct fn_1_2A8D0_Copy12 *)&arg4[0] = *(struct fn_1_2A8D0_Copy12 *)(t4 + 240);
-            arg5[0] = *(u32 *)(t4 + 264);
+        t4 = COLI_AREA(fn_1_14F04());
+        if (t4->hits[2].flags != 0) {
+            *(struct fn_1_2A8D0_Copy12 *)&arg4[0] = *(struct fn_1_2A8D0_Copy12 *)&t4->hits[2].correction;
+            arg5[0] = t4->hits[2].link;
             arg6[0] |= arg7;
         }
-        if (*(u32 *)(t4 + 136) != 0) {
-            *(struct fn_1_2A8D0_Copy12 *)&arg4[1] = *(struct fn_1_2A8D0_Copy12 *)(t4 + 168);
-            arg5[1] = *(u32 *)(t4 + 192);
+        if (t4->hits[1].flags != 0) {
+            *(struct fn_1_2A8D0_Copy12 *)&arg4[1] = *(struct fn_1_2A8D0_Copy12 *)&t4->hits[1].correction;
+            arg5[1] = t4->hits[1].link;
             arg6[1] |= arg7;
         }
-        v3 = *(u32 *)(t4 + 352);
+        v3 = t4->hits[4].flags;
         if (v3 != 0) {
             if (v3 & 0x100) {
                 arg0->flags |= 0x800;
                 v2 = 0;
             } else if (v3 & 0x600) {
-                *(struct fn_1_2A8D0_Copy12 *)&arg4[2] = *(struct fn_1_2A8D0_Copy12 *)(t4 + 384);
+                *(struct fn_1_2A8D0_Copy12 *)&arg4[2] = *(struct fn_1_2A8D0_Copy12 *)&t4->hits[4].correction;
                 t5 = fn_1_868C0(arg0->id);
                 if (!(arg0->field58c & 0x10)) {
                     if (arg0->v474 != -1) {
@@ -7286,13 +7197,13 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
                     *(u32 *)(t5 + (uptr)&((Car *)0)->unk_390) |= 0x1000000;
                 }
             } else {
-                *(struct fn_1_2A8D0_Copy12 *)&arg4[2] = *(struct fn_1_2A8D0_Copy12 *)(t4 + 384);
+                *(struct fn_1_2A8D0_Copy12 *)&arg4[2] = *(struct fn_1_2A8D0_Copy12 *)&t4->hits[4].correction;
             }
             arg6[2] |= arg7;
         }
-        if (*(u32 *)(t4 + 64) != 0) {
-            *(struct fn_1_2A8D0_Copy12 *)&arg4[3] = *(struct fn_1_2A8D0_Copy12 *)(t4 + 96);
-            arg5[3] = *(u32 *)(t4 + 120);
+        if (t4->hits[0].flags != 0) {
+            *(struct fn_1_2A8D0_Copy12 *)&arg4[3] = *(struct fn_1_2A8D0_Copy12 *)&t4->hits[0].correction;
+            arg5[3] = t4->hits[0].link;
             arg6[3] |= arg7;
         }
     }
@@ -7459,7 +7370,7 @@ s32 fn_1_2AF0C(HoverMachine *racer, Vec3 *normal) {
     u32 probed;
     CornerQuad *quad;
     u8 no_static;
-    u8 *area;
+    ColiArea *area;
     u32 flags;
     u32 bit;
 
@@ -7477,19 +7388,19 @@ s32 fn_1_2AF0C(HoverMachine *racer, Vec3 *normal) {
     for (i = 0, c = racer->unk_244; i < 4; i++, c++) {
         entry[i] = 4;
         /* the pointer the modulated-road shape function reads */
-        *(void **)(fn_1_14F04() + 0x700) = racer->links.unk_488[i];
+        COLI_AREA(fn_1_14F04())->ctx = (struct fn_1_1C0D0_Ctx *)racer->links.unk_488[i];
         fn_1_2ABD4((void *)racer, (void *)c);
         if (!(c->unk_0 & 2) || (modulated.value && !(c->unk_0 & 8) && racer->unk_1C8 > 0.0f)) {
-            area = fn_1_14F04();
+            area = COLI_AREA(fn_1_14F04());
             /* slot 4 of the query area holds no hit: the probe met no static collision */
             if (lbl_801A66CC->hits[4].flags == 0) {
                 no_static++;
             }
-            flags = *(u32 *)(area + 0x118);
+            flags = area->hits[3].flags;
             if (flags & 0xC00) {
                 strip_hits++;
             } else if (flags & 0x3E00000) {
-                entry[i] = *(u32 *)(area + 0x10C);
+                entry[i] = (u32)area->hits[3].unk_0;
             }
             bit = 1 << i;
             probed |= bit;

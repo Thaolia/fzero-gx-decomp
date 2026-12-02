@@ -1,6 +1,7 @@
 #include "types.h"
 #include "font.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/coli_work.h"
 
 typedef struct GXColor {
     u8 r;
@@ -1062,7 +1063,7 @@ for(j=first;j<=end;j++) {
         flags=fn_1_864E8(index);
         entry=fn_1_214C4(&result,0,x);
         fn_1_17920(entry,result,0);
-        fn_1_207DC((fn_1_14F04()+0x400),&pos,z);
+        fn_1_207DC(COLI_AREA(fn_1_14F04())->probes,&pos,z);
         fn_1_85F90(car,y,pos.x,pos.y,pos.z,entry);
         fn_1_8B880();
         car->flags=flags|(car->flags&0x400);

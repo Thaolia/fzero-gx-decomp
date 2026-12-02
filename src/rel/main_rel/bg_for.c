@@ -3,6 +3,7 @@
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
+#include "rel/main_rel/coli_work.h"
 #include "rel/main_rel/bg_for.h"
 #include "psvec.h"
 #include "rel/main_rel/car_test.h"
@@ -2526,7 +2527,7 @@ s32 fn_1_E07B8(Obj *obj) {
     f32 t;
     f32 sc;
     f32 scale;
-    void *p;
+    ColiArea *p;
     s32 ret;
     s16 r;
     u32 now;
@@ -2544,7 +2545,7 @@ s32 fn_1_E07B8(Obj *obj) {
     psvec_scale(&ofs, -sc, &ofs);
     psvec_add(&cur, &ofs, &cur);
     psvec_add(&prev, &ofs, &prev);
-    p = ((void *)fn_1_14F04());
+    p = COLI_AREA(fn_1_14F04());
     obj->unk_100 = fn_1_20A5C( (Vec3 *)(Vec *)(&cur), &info);
     obj->unk_104 = obj->unk_108 = obj->unk_10C = obj->unk_100;
     switch (obj->mode) {
@@ -2576,7 +2577,7 @@ s32 fn_1_E07B8(Obj *obj) {
         if (obj->unk_100 >= 0 &&
             fn_1_15578(&cur, &prev, &t, &hit, 5, &obj->unk_100,
                        COLI_HDR->models[obj->unk_100].count, 0, 0, NULL) != 0) {
-            if ((*(u32 *)((u8 *)p + 0x118) & 4) != 0) {
+            if ((p->hits[3].flags & 4) != 0) {
                 slide(pool, obj, (Vec *)&hit, pool[63] * obj->unk_18);
             }
             ret = 1;

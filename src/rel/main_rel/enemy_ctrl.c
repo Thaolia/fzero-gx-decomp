@@ -1514,6 +1514,7 @@ u32 fn_1_C39FC(void) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
+#include "rel/main_rel/coli_work.h"
 
 #ifndef FZGX_TYPEDEF_CpuZone
 #define FZGX_TYPEDEF_CpuZone
@@ -1618,11 +1619,6 @@ typedef struct {
 } CpuLevel;
 #endif
 
-struct Sig_fn_1_207DC_A {
-    u8 pad_0[0x30]; f32 unk_30; f32 unk_34; u8 pad_38[4]; f32 unk_3C;
-    u8 pad_40[0x28]; f32 unk_68; f32 unk_6C; u8 pad_70[0xC]; u32 unk_7C;
-};
-
 /* One output record per enemy line (0x14 bytes). */
 typedef struct {
     s32 index;
@@ -1656,12 +1652,8 @@ typedef struct {
     LineEntry *entries;    /* 0x44 */
 } EnemyCtrl;
 
-typedef struct {
-    u8 pad_0[0x1C];
-    s32 laneCount;
-    u8 pad_20[0x3E0];
-    struct Sig_fn_1_207DC_A lanes[1];
-} EnemyTrack;
+/* The collision area fn_1_14F04 returns: total lanes, probes[] one record per lane. */
+typedef ColiArea EnemyTrack;
 
 #pragma pool_data on
 #ifdef __MWERKS__
@@ -1957,7 +1949,7 @@ extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern s32 fn_1_214C4(f32 *out, s32 start, f32 x);
 extern u8 *fn_1_14F04(void);
 extern u8 fn_1_3F1F8(void);
-extern void fn_1_207DC(struct Sig_fn_1_207DC_A *, void *, f32);
+extern void fn_1_207DC(ColiProbe *, void *, f32);
 extern void fn_80006E10(const char *path);
 extern void fn_1_C40A0(Machine *racer);
 
@@ -2038,7 +2030,7 @@ static inline f32 LineMidpoint(f32 start, f32 end) {
 }
 
 static inline void MakePoint(EnemyTrack *track, s32 lane, u32 index, s8 offset) {
-    fn_1_207DC(&track->lanes[lane], lbl_1_bss_7AC58[index], offset / 256.0);
+    fn_1_207DC(&track->probes[lane], lbl_1_bss_7AC58[index], offset / 256.0);
 }
 
 #pragma opt_dead_assignments off
@@ -2064,10 +2056,10 @@ static inline void GenerateLines(s32 index) {
         sublane = e->lane;
         fn_1_17920(fn_1_214C4(&tmp2, 0, e->unk_0), tmp2, NULL);
         t = (EnemyTrack *)fn_1_14F04();
-        if (sublane == 0 && t->laneCount > 1) {
+        if (sublane == 0 && t->total > 1) {
             sublane = 1;
         }
-        fn_1_207DC(&t->lanes[sublane], dest, mid);
+        fn_1_207DC(&t->probes[sublane], dest, mid);
         ((EnemyLine *)((u8 *)fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48 + k))->index = index;
         ((EnemyLine *)((u8 *)fn_1_C3A0C__fzgx_obj_lbl_1_bss_7AC48 + k))->unk_10 = 0;
         k += sizeof(EnemyLine);
@@ -2132,10 +2124,10 @@ void fn_1_C3A0C(Machine *arg0) {
         prev = fn_1_214C4(&tmp, prev, i * lbl_1_bss_7AC88);
         fn_1_17920(prev, tmp, NULL);
         for (j = 0; j < 4; j++) {
-            if (track->laneCount == 1) {
+            if (track->total == 1) {
                 lane = 0;
             } else {
-                lane = j % (track->laneCount - 1) + 1;
+                lane = j % (track->total - 1) + 1;
             }
             {
                 u32 point = j * 512 + i;

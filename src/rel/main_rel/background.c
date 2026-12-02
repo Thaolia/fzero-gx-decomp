@@ -6353,10 +6353,9 @@ void fn_1_9D994(s32 arg0) {
 /* fzgx:end fn_1_9D994 */
 
 /* fzgx:begin fn_1_9D9E4 */
-typedef struct {
-    u8 pad[0x468];
-    f32 value;
-} Fn14F04Result;
+#include "rel/main_rel/coli_work.h"
+
+typedef ColiArea Fn14F04Result;
 
 void fn_1_9D9E4(void) {
     f32 value;
@@ -6382,7 +6381,7 @@ void fn_1_9D9E4(void) {
             count = 0;
         }
         fn_1_17920(count, lbl_1_rodata_4244[0], NULL);
-        value = result->value;
+        value = result->probes[0].d0;
     }
 
     i = 0;

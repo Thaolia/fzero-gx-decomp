@@ -24,6 +24,7 @@
 #include "rel/main_rel/game_slot.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/driver_model.h"
+#include "rel/main_rel/coli_work.h"
 
 /* fn_1_7EB8C */
 typedef struct GXColor {
@@ -1078,10 +1079,7 @@ typedef struct {
 } Fn858A8Data;
 
 /* fn_1_85934 */
-typedef struct {
-    u8 pad[0x468];
-    f32 value;
-} Fn14F04Result;
+typedef ColiArea Fn14F04Result;
 
 /* fn_1_8623C */
 struct fn_1_862A8_Arg1 {
@@ -1326,16 +1324,8 @@ typedef struct {
 } Entry892FC;
 
 /* fn_1_892FC */
-typedef struct {
-    u8 pad_0[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xEC];
-    s32 unk_10C;
-    s32 unk_110;
-    f32 unk_114;
-    u8 pad_118[0x2E8];
-    u8 unk_400[1][0x80];
-} Frame892FC;
+/* the collision area fn_1_14F04 returns: total lanes, hits[3] the nearest hit, probes[] the lane records */
+typedef ColiArea Frame892FC;
 
 /* fn_1_892FC */
 typedef struct {
@@ -8006,7 +7996,7 @@ void fn_1_85934(f32 arg) {
             count = 0;
         }
         fn_1_17920(count, 1.0f, 0);
-        value = result->value;
+        value = result->probes[0].d0;
     }
 
     for (i = 0; i < lbl_1_bss_6D84A; i++) {
@@ -8036,7 +8026,7 @@ void fn_1_85C58(s32 index, f32 arg1) {
     f32 scale[5] = {0.5f, 0.5f, 0.5f, 0.5f, 0.2f};
     f32 sign[5] = {1.0f, 1.0f, -1.0f, -1.0f, 1.0f};
     u8 kind;
-    u8 *p;
+    ColiProbe *p;
     int hit;
     f32 z;
     u8 n;
@@ -8060,7 +8050,7 @@ void fn_1_85C58(s32 index, f32 arg1) {
     }
 
     if (lbl_1_bss_3BE0 != NULL) {
-        p = ((u8 *)fn_1_14F04()) + 0x400;
+        p = COLI_AREA(fn_1_14F04())->probes;
         k = 0.0f;
         px = (f32 *)&pos;
         px[0] = 0.0f;
@@ -8076,7 +8066,7 @@ void fn_1_85C58(s32 index, f32 arg1) {
         }
         n = count[kind];
         if (n > 1) {
-            f32 drift = k * (*(f32 *)(p + 0x68) - arg1);
+            f32 drift = k * (p->d0 - arg1);
             f32 spread = sign[kind] * (scale[kind] * (arg1 * (0.5f - (f32)(index % n) / (n - 1))));
             lbl_8006E0B4(drift + spread, 0.1f, 0.0f);
         } else {
@@ -8102,7 +8092,7 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
     f32 value;
     f32 *base;
     f32 dd;
-    u8 *p;
+    ColiProbe *p;
     CarProgress *child;
 
     child = ((CarBody *)obj)->unk_49C;
@@ -8124,10 +8114,10 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
         child->unk_140 = result;
         child->unk_144 = value;
         if (lbl_1_bss_3BE0->unk_7D != 0 && ((0) == result) && value < 0.0f) {
-            p = ((u8 *)fn_1_14F04()) + 0x400;
+            p = COLI_AREA(fn_1_14F04())->probes;
             fn_1_17920(0, 0.0f, 0);
             lbl_8006DBAC( (void *)((Vec3 *)(p)));
-            lbl_8006E0A4(p + 0x70);
+            lbl_8006E0A4(&p->o);
             lbl_8006E0B4(b, (lbl_1_bss_960 == 9 && !(*(u32 *)obj & (1 << 10))) ? 0.1f : 1.0f, d);
             active = 0;
         } else {
@@ -10282,14 +10272,14 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     if (fn_1_7B054() == 0x1B && branch == 2) {
         branch = 1;
     }
-    lbl_8006DBAC(frame->unk_400[branch]);
+    lbl_8006DBAC(&frame->probes[branch]);
     if (out_c != NULL) {
         ((f32 *)lbl_801A6D00)[3] = *out_c;
     }
     if (out_2c != NULL) {
         ((f32 *)lbl_801A6D00)[11] = *out_2c;
     }
-    for (i = 0; i < frame->unk_1C; i++) {
+    for (i = 0; i < frame->total; i++) {
         p->unk_120[i] = cp;
         p->unk_130[i] = frac;
     }
@@ -10304,18 +10294,18 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             mask |= 0x80000000 >> branch;
         }
         lbl_8006DAEC();
-        hit = fn_1_15578(&v[0], &up, &out1c, &out60, mask, p->unk_120, frame->unk_1C, 0, 0, car);
+        hit = fn_1_15578(&v[0], &up, &out1c, &out60, mask, p->unk_120, frame->total, 0, 0, car);
         lbl_8006DBE4();
         if (hit == 0) {
-            hit = fn_1_15578(&v[0], &up, &out1c, &out60, mask & 0x07FFFFFF, p->unk_120, frame->unk_1C, 0, 0, car);
+            hit = fn_1_15578(&v[0], &up, &out1c, &out60, mask & 0x07FFFFFF, p->unk_120, frame->total, 0, 0, car);
         }
         lbl_8006DB30();
 
         if (hit != 0) {
-            lbl_8006DC6C(frame->unk_400[frame->unk_10C]);
+            lbl_8006DC6C(&frame->probes[frame->hits[3].unk_0]);
             fn_1_892FC_set_translate(&v[0]);
-            p->unk_140 = frame->unk_110;
-            p->unk_144 = frame->unk_114;
+            p->unk_140 = frame->hits[3].unk_4;
+            p->unk_144 = frame->hits[3].unk_8;
             {
                 u8 tbl[5][4] = {{2, 1, 0, 3}, {2, 3, 1, 3}, {0, 2, 3, 2}, {3, 1, 0, 1}, {1, 0, 2, 0}};
 
@@ -10326,7 +10316,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
                     lbl_8006E1D8(pv, c->unk_8.x, c->unk_8.y - 100.0f, c->unk_8.z);
                     lbl_8006E1D8(&up, c->unk_8.x, 100.0f + c->unk_8.y, c->unk_8.z);
                     lbl_8006DAEC();
-                    if (fn_1_15578(pv, &up, &out1c, &out60, 0x880001, p->unk_120, frame->unk_1C, 0, 0, car) != 0) {
+                    if (fn_1_15578(pv, &up, &out1c, &out60, 0x880001, p->unk_120, frame->total, 0, 0, car) != 0) {
                         bits |= 1 << corner;
                     }
                     lbl_8006DB30();
@@ -10862,9 +10852,9 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
         fn_1_17920(p->unk_B8[0], t, (void *)car->unk_498);
     }
     branch = fn_1_17A9C(&car->pos);
-    p->unk_88 = frame->unk_1C;
+    p->unk_88 = frame->total;
     p->unk_8C = branch;
-    memcpy(p, frame->unk_400[branch], 0x80);
+    memcpy(p, &frame->probes[branch], 0x80);
 
     if (!(car->unk_0 & 0x20002)) {
         lbl_8006DAEC();

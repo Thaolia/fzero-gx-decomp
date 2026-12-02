@@ -14,6 +14,7 @@
 #include "layout_check.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
+#include "rel/main_rel/coli_work.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -674,7 +675,7 @@ typedef struct {
 } fn_1_1C0D0_List;
 
 /* fn_1_1C0D0 */
-typedef struct {
+typedef struct fn_1_1C0D0_Ctx {
     fn_1_1C0D0_List *unk_0;
     fn_1_1C0D0_List *unk_4;
 } fn_1_1C0D0_Ctx;
@@ -833,20 +834,6 @@ typedef struct {
     f64 oneD;      /* 0xE8 */
     f64 minusOneD; /* 0xF0 */
 } fn_1_203E4_Pool;
-
-/* fn_1_207DC */
-struct fn_1_207DC_obj {
-    u8 pad_0[0x30];
-    f32 unk_30;
-    f32 unk_34;
-    u8 pad_38[4];
-    f32 unk_3C;
-    u8 pad_40[0x28];
-    f32 unk_68;
-    f32 unk_6C;
-    u8 pad_70[0xC];
-    u32 unk_7C;
-};
 
 /* fn_1_20A5C */
 typedef struct {
@@ -2830,68 +2817,6 @@ extern void lbl_8006E1F0(void *, f32, f32, f32);
 extern s32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
 extern s32 lbl_801A66C8[];
-/* One collision contact (hit or candidate) of the collision work area, 0x48 bytes. */
-typedef struct {
-    s32 unk_0;
-    s32 unk_4;
-    f32 unk_8;
-    u32 flags;
-    f32 t;
-    Vec3 point;
-    Vec3 normal;
-    Vec3 correction;
-    Vec3 position;
-    u32 *link;
-} ColiContact;
-
-/* One probe record of the collision work area, 0x80 bytes. */
-typedef struct {
-    u8 pad_0[0x30];
-    Vec3 pos;
-    f32 ax;
-    f32 ay;
-    Vec3 v0;
-    Vec3 e;
-    Vec3 m;
-    f32 d0;
-    f32 d1;
-    Vec3 o;
-    u32 mask;
-} ColiProbe;
-
-/* One box volume of the collision work area, 0x40 bytes. */
-typedef struct {
-    f32 mtx[3][4];
-    Vec3 scale;
-    f32 height;
-} ColiVolume;
-
-/* The collision work area that lbl_801A66CC points to. */
-typedef struct {
-    u8 pad_0[0xD4];
-    Vec3 delta;
-    u8 pad_e0[0x1B0 - 0xE0];
-    f32 radius;
-    f32 unk_1B4;
-    s32 count;
-    s32 index;
-    s32 segment;
-    f32 time;
-    u32 unk_1C8;
-    s32 total;
-    s32 num_volumes;
-    u32 flags;
-    s32 enabled;
-    f32 unk_1DC;
-    f32 unk_1E0;
-    ColiContact hits[5];
-    ColiContact contacts[8];
-    s32 contact_ids[8];
-    s32 num_contacts;
-    ColiProbe probes[4];
-    ColiVolume volumes[4];
-    fn_1_1C0D0_Ctx *ctx;
-} ColiWork;
 
 extern ColiWork *lbl_801A66CC;
 extern f32 *lbl_801A6D00;
@@ -2950,7 +2875,7 @@ f32 fn_1_1FDB0(struct fn_1_1FDB0_Arg0 *arg0, struct fn_1_1FDB0_Arg1 *arg1, struc
 f32 fn_1_1FFA0(Vec3 *p1, Vec3 *p2, Vec3 *p3, Vec3 *p4, Vec3 *outA, Vec3 *outB);
 f32 fn_1_20258(Fn_1_20258 *self, f32 *out_ratio);
 void fn_1_203E4(fn_1_203E4_Obj *obj, s32 noOut, Vec3 *out, f32 pos, f32 scale, f32 dir);
-void fn_1_207DC(struct fn_1_207DC_obj *obj, void *out, f32 x);
+void fn_1_207DC(ColiProbe *obj, void *out, f32 x);
 int fn_1_20994(void *arg, f32 *out);
 s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
 s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos);
@@ -8399,8 +8324,8 @@ static inline void set_f32(f32 *dst, f32 v) {
     }
 }
 
-void fn_1_207DC(struct fn_1_207DC_obj *obj, void *out, f32 x) {
-    u32 flags = obj->unk_7C;
+void fn_1_207DC(ColiProbe *obj, void *out, f32 x) {
+    u32 flags = obj->mask;
     u32 flags2;
     f32 t;
     f32 val;
@@ -8409,7 +8334,7 @@ void fn_1_207DC(struct fn_1_207DC_obj *obj, void *out, f32 x) {
     f32 arg6;
 
     if (flags & 0x1C00000) {
-        t = obj->unk_34 / obj->unk_30;
+        t = obj->pos.y / obj->pos.x;
         if (t < 0.05) {
             t = 0.0f;
         }
@@ -8420,16 +8345,16 @@ void fn_1_207DC(struct fn_1_207DC_obj *obj, void *out, f32 x) {
         OSPanic("coli.c", 0x1650, "???");
     }
 
-    flags2 = obj->unk_7C;
+    flags2 = obj->mask;
     if ((flags2 & 0x2200000) || 0.0f == t) {
-        val = obj->unk_68;
+        val = obj->d0;
     } else if (flags2 & 0x1800000) {
         prod = 2.1415927f * t;
-        val = (1.0f + prod) * (obj->unk_6C * obj->unk_68);
+        val = (1.0f + prod) * (obj->d1 * obj->d0);
     } else if (flags2 & 0x400000) {
         prod = 2.1415927f * t;
-        d2 = 2.0 * obj->unk_3C;
-        val = d2 + (1.0f + prod) * (obj->unk_68 - obj->unk_3C);
+        d2 = 2.0 * obj->ax;
+        val = d2 + (1.0f + prod) * (obj->d0 - obj->ax);
     } else {
         OSReport("ERROR in coli.c (1) m_search: %08x\n", flags2);
         OSPanic("coli.c", 0x1661, "???\n");

@@ -8,6 +8,7 @@
 #include "psvec.h"
 #include "game/pad.h"
 #include "layout_check.h"
+#include "rel/main_rel/coli_work.h"
 #include "rel/main_rel/sound_system.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/game_slot.h"
@@ -2747,7 +2748,7 @@ typedef s32 (*RaceRuleFn)(void);
 
 /* fn_1_36330 */
 typedef struct {
-    u8 pad_0[0x8B4];
+    u8 pad_0[LAYOUT_OFFSETOF(ColiWork, unk_8B4)];
     u8 unk_8B4;
     u8 unk_8B5;
     u16 unk_8B6;

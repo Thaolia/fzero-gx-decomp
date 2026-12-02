@@ -165,6 +165,7 @@ void fn_1_1071C0(void) {
 /* fzgx:begin fn_1_1071E8 */
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
+#include "rel/main_rel/coli_work.h"
 
 /* begin game/vec3.h (fork-deltawave784/windows-and-types@b1e6f2df) */
 #ifndef GAME_VEC3_H
@@ -240,10 +241,10 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
  u32 t0;
  t0=fn_1_214C4(&loc_8,0,arg1*lbl_1_bss_7AC88);
  fn_1_17920(t0,loc_8,0);
- v1=*(s32*)(arg0+28);
+ v1=COLI_AREA(arg0)->total;
  if(v1==1) v2=0;
  else v2=lbl_1_bss_86EC4__fzgx_offset_3[0]%(v1-1)+1;
- v4=(void*)(arg0+(v2<<7)+1024);
+ v4=(void*)COLI_AREA_PROBE(arg0, v2);
  t2=fn_1_20258(v4,&loc_C);
  if(*(s8*)(lbl_1_bss_86EC0+(arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9)))==-128) {
   while(arg1!=0 && *(s8*)(lbl_1_bss_86EC0+(arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9)))==-128) --arg1;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/coli_course.h"
+#include "rel/main_rel/coli_work.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -1218,7 +1219,7 @@ void fn_1_E2AE8(void) {
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         list = (fn_1_E2AE8_Obj *)fn_1_E54A8(i, 0);
-        str = fn_1_14F04() + 0x45c;
+        str = (u8 *)&COLI_AREA(fn_1_14F04())->probes[0].m;
         obj = list;
         for (j = 0; j < n; ) {
             a = ((u32)fn_1_20A5C( (Vec3 *)(void *)(&obj->v_54.x), (f32 *)(void *)(&ftmp)));
