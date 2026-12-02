@@ -109,10 +109,8 @@ typedef struct fn_1_9AF80_Dest {
     fn_1_9AF80_Vec scale;
 } fn_1_9AF80_Dest;
 
-typedef struct fn_1_9AF80_Owner {
-    u8 pad_0[0x4C];
-    f32 frame;
-} fn_1_9AF80_Owner;
+/* a skeleton (frame is at 0x4C on the console; its pointers move it where they widen) */
+typedef MotaSkel fn_1_9AF80_Owner;
 
 typedef struct fn_1_9AF80_Entry {
     s32 lo;
@@ -2066,9 +2064,9 @@ typedef struct {
 } Fn9A7BCB;
 
 typedef struct {
-    u8 pad[0x14];
+    u8 pad[5 * sizeof(void *)];
     void (*fn)(void);
-    u8 pad2[0xc];
+    u8 pad2[3 * sizeof(void *)];
 } Fn9A7BCC;
 
 
@@ -2211,6 +2209,7 @@ static union { struct { void *p_0[42]; u32 w_A8[41]; void *p_14C[21]; u32 w_1A0[
     lbl_1_data_2AABC__fzgx_offset_0, lbl_1_data_2AAD0__fzgx_offset_0, lbl_1_data_2AAE4__fzgx_offset_0, lbl_1_data_2AAE4__fzgx_offset_0, lbl_1_data_2AAF8__fzgx_offset_0, lbl_1_data_2AB08__fzgx_offset_0, lbl_1_data_2AB1C__fzgx_offset_0, lbl_1_data_2AB2C__fzgx_offset_0,
     lbl_1_data_2AA7C__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0, lbl_1_data_2AB40__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0}, {0x0}
 }};
+#ifdef __MWERKS__
 static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[9]; } r; u32 w[198]; } fn_1_9A770__fzgx_pool_data_lbl_1_data_2ABAC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0}, {fn_1_1013C0__fzgx_offset_0, fn_1_1013C4__fzgx_offset_0, fn_1_101400__fzgx_offset_0, fn_1_101404__fzgx_offset_0, fn_1_101424__fzgx_offset_0, fn_1_101428__fzgx_offset_0, fn_1_101448__fzgx_offset_0,
@@ -2238,6 +2237,11 @@ static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[9]; } r; u32 w[19
     fn_1_15B51C__fzgx_offset_0, fn_1_15B520__fzgx_offset_0, fn_1_15B540__fzgx_offset_0, fn_1_15B698__fzgx_offset_0, fn_1_15B70C__fzgx_offset_0}, {0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0}
 }};
+#else
+/* fn_1_9A7BC reads the hook table through the copy: nine 8-byte slots per stage, the one table the other burner units use */
+FZGX_OWNER(lbl_1_data_2ABAC);
+#define fn_1_9A770__fzgx_pool_data_lbl_1_data_2ABAC (*(Fn9A770PoolWords *)lbl_1_data_2ABAC__fzgx_owner)
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[45]; void *p_B4[20]; u32 w_104[24]; void *p_164[20]; u32 w_1B4[2]; void *p_1BC[20];
@@ -2608,9 +2612,9 @@ typedef struct {
 } BurnS;
 
 typedef struct {
-    u8 pad[0x10];
+    u8 pad[4 * sizeof(void *)];
     void (*fn)(void);
-    u8 pad2[0x10];
+    u8 pad2[4 * sizeof(void *)];
 } Ent;
 
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
@@ -2745,6 +2749,7 @@ static union { struct { void *p_0[42]; u32 w_A8[41]; void *p_14C[21]; u32 w_1A0[
     lbl_1_data_2AABC__fzgx_offset_0, lbl_1_data_2AAD0__fzgx_offset_0, lbl_1_data_2AAE4__fzgx_offset_0, lbl_1_data_2AAE4__fzgx_offset_0, lbl_1_data_2AAF8__fzgx_offset_0, lbl_1_data_2AB08__fzgx_offset_0, lbl_1_data_2AB1C__fzgx_offset_0, lbl_1_data_2AB2C__fzgx_offset_0,
     lbl_1_data_2AA7C__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0, lbl_1_data_2AB40__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0}, {0x0}
 }};
+#ifdef __MWERKS__
 static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[9]; } r; u32 w[198]; } fn_1_9A864_fzgx_pool_data_lbl_1_data_2ABAC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0}, {fn_1_1013C0__fzgx_offset_0, fn_1_1013C4__fzgx_offset_0, fn_1_101400__fzgx_offset_0, fn_1_101404__fzgx_offset_0, fn_1_101424__fzgx_offset_0, fn_1_101428__fzgx_offset_0, fn_1_101448__fzgx_offset_0,
@@ -2772,6 +2777,10 @@ static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[9]; } r; u32 w[19
     fn_1_15B51C__fzgx_offset_0, fn_1_15B520__fzgx_offset_0, fn_1_15B540__fzgx_offset_0, fn_1_15B698__fzgx_offset_0, fn_1_15B70C__fzgx_offset_0}, {0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0}
 }};
+#else
+/* fn_1_9A864 reads the hook table through the copy: see fn_1_9A770's */
+#define fn_1_9A864_fzgx_pool_data_lbl_1_data_2ABAC (*(Fn9A770PoolWords *)lbl_1_data_2ABAC__fzgx_owner)
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[45]; void *p_B4[20]; u32 w_104[24]; void *p_164[20]; u32 w_1B4[2]; void *p_1BC[20];
@@ -4266,17 +4275,15 @@ typedef struct {
     s32 slots[4];
 } BurnerEntry;
 
-typedef struct {
-    u8 pad_0[0x24];
-    void *unk_24;
-} BurnerParent;
+/* the list owner is a skeleton: its motion pointer (retail 0x24) moves where pointers widen */
+typedef MotaSkel BurnerParent;
 
 void fn_1_9ADCC(Obj_1_data_2A7E0_At3C *arg0, s32 arg1) {
     s32 i;
     BurnerEntry *entry;
     s32 *slotp;
     s32 value;
-    u32 temp_word;
+    u32 temp_word[3];  /* fn_1_862D4 stores a whole Vec3 */
     u8 temp[3];
     u32 ret;
     BurnerParent *parent;
@@ -4295,8 +4302,8 @@ void fn_1_9ADCC(Obj_1_data_2A7E0_At3C *arg0, s32 arg1) {
                         value = 0;
                     }
                 } else {
-                    fn_1_862D4(lbl_1_data_2A7E0.unk_5C, &temp_word);
-                    if ((1 << (entry->unk_B + 0x10)) & fn_1_1FB80(&temp_word, -65536)) {
+                    fn_1_862D4(lbl_1_data_2A7E0.unk_5C, temp_word);
+                    if ((1 << (entry->unk_B + 0x10)) & fn_1_1FB80(temp_word, -65536)) {
                         value = 1;
                     } else {
                         value = 0;
@@ -4328,7 +4335,7 @@ void fn_1_9ADCC(Obj_1_data_2A7E0_At3C *arg0, s32 arg1) {
                     temp[0] = 0x4d;
                     temp[1] = (c + 0x30);
                     temp[2] = 0;
-                    ret = fn_1_41488(parent->unk_24, (const char *)temp);
+                    ret = fn_1_41488(parent->motion, (const char *)temp);
                     if (ret == 0xffffffff) {
                         ret = 0;
                     }
@@ -4421,7 +4428,7 @@ static inline s32 fn_1_9AF80_restart(fn_1_9AF80_List *list) {
     for (; j < list->count; j++, entry++) {
         frame = &entry->frame[lbl_1_data_2A7E0.unk_60];
         if (*frame >= 0) {
-            owner->frame = (f32)entry->lo + (*frame % (entry->hi - entry->lo));
+            owner->anim.position = (f32)entry->lo + (*frame % (entry->hi - entry->lo));
             fn_1_42E74(owner);
             found = 1;
             break;
@@ -4525,7 +4532,7 @@ void fn_1_9AF80(fn_1_9AF80_Obj *obj, s32 count, s32 reset) {
                     if (lbl_1_data_2A7E0.pad_3[((obj->mode >> 14) & 3) + 3] != 0) {
                         if (list->entries->lo == 0 && list->entries->hi == 0) {
                             if (list->owner) {
-                                frame = (s32)list->owner->frame + 1;
+                                frame = (s32)list->owner->anim.position + 1;
                                 entry->frame[0] = entry->frame[1] = entry->frame[2] = entry->frame[3] = frame;
                             }
                         } else if (anim) {
@@ -6246,12 +6253,25 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
 /* fzgx:begin fn_1_9D77C */
 
 
+/* The items are ColiSub54 records: where pointers widen the pads grow so `link` (unk_38) and the
+ * stride match. */
+#if FZGX_RETAIL_LAYOUT
+#define FN1_9D77C_PAD 0x34
+#define FN1_9D77C_TAIL 4
+#else
+#define FN1_9D77C_PAD 0x44
+#define FN1_9D77C_TAIL 8
+#endif
 typedef struct {
     u32 flags;
-    u8 _pad[0x34];
+    u8 _pad[FN1_9D77C_PAD];
     void *link;
-    u8 _tail[4];
+    u8 _tail[FN1_9D77C_TAIL];
 } Fn1_9D77C_Item;
+#if !FZGX_RETAIL_LAYOUT
+typedef char Fn1_9D77C_Item_size_check[sizeof(Fn1_9D77C_Item) == sizeof(ColiSub54) ? 1 : -1];
+typedef char Fn1_9D77C_Item_link_check[__builtin_offsetof(Fn1_9D77C_Item, link) == __builtin_offsetof(ColiSub54, unk_38) ? 1 : -1];
+#endif
 
 typedef struct {
     u8 _pad[4];

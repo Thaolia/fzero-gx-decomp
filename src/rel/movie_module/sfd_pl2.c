@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_timer_state.h"
 
 struct fn_12_2AF5C_MovieModule {
     char pad_44[0x44];
@@ -28,13 +29,8 @@ struct Sig_fn_12_2F210_fn_12_2F210_Arg0 {
 typedef struct Sig_fn_12_2DFF0_MovieModule {
     u8 pad_0[0x920];
     s32 movie_index;
-    u8 pad_924[0xF24 - 0x924];
-    s32 total_a;
-    u8 pad_F28[0xF48 - 0xF28];
-    s32 total_b;
-    u8 pad_F4C[0xF58 - 0xF4C];
-    s32 total_c;
-    s32 movie_id;
+    u8 pad_924[0xcc0 - 0x924];
+    fn_12_20CE8_SfdTimerState timer;
 } Sig_fn_12_2DFF0_MovieModule;
 extern s32 fn_12_24990(uptr arg0);
 extern u32 fn_12_24A88(uptr, u32);

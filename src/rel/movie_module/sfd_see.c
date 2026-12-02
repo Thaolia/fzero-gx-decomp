@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_timer_state.h"
 
 typedef int SfdConditionValue;
 
@@ -8,50 +9,6 @@ typedef struct fn_12_2D008_SfdHandle fn_12_2D008_SfdHandle;
 struct fn_12_2D008_SfdHandle {
     unsigned char padding_extent[1];
 };
-
-typedef struct SfdTimerStreamTimeUnit {
-    union {
-        unsigned char padding_extent[44];
-        struct {
-            unsigned char padding_file_size[8];
-            int file_size;
-        } view_file_size;
-        struct {
-            unsigned char padding_total_time_value[12];
-            int total_time_value;
-        } view_total_time_value;
-        struct {
-            unsigned char padding_total_time_scale[16];
-            int total_time_scale;
-        } view_total_time_scale;
-        struct {
-            unsigned char padding_byte_rate[20];
-            int byte_rate;
-        } view_byte_rate;
-        struct {
-            unsigned char padding_seek_position[24];
-            int seek_position;
-        } view_seek_position;
-        struct {
-            unsigned char padding_value[36];
-            int value;
-        } view_value;
-        struct {
-            unsigned char padding_scale[40];
-            int scale;
-        } view_scale;
-    } fields;
-} SfdTimerStreamTimeUnit;
-
-typedef struct SfdTimerState {
-    union {
-        unsigned char padding_extent[1504];
-        struct {
-            unsigned char padding_stream_time[148];
-            SfdTimerStreamTimeUnit stream_time;
-        } view_stream_time;
-    } fields;
-} SfdTimerState;
 
 typedef struct fn_12_2D288_SfdHandle fn_12_2D288_SfdHandle;
 
@@ -146,8 +103,8 @@ struct fn_12_2D288_SfdHandle {
     union {
         unsigned char padding_extent[13720];
         struct {
-            unsigned char padding_timer_state[3220];
-            SfdTimerState timer_state;
+            unsigned char padding_timer_state[0xCC0];
+            fn_12_20CE8_SfdTimerState timer_state;
         } view_timer_state;
         struct {
             unsigned char padding_seek_state[10504];
@@ -411,7 +368,7 @@ static inline void sfsee_ExecEstimate(fn_12_2D288_SfdHandle *handle, fn_12_2D288
     int transport_position;
     SfdSeeWork *source;
     SfdSeekRequest *request;
-    SfdTimerStreamTimeUnit *timer;
+    SfdTimerUnit *timer;
     source = (SfdSeeWork *)SFD_MOVIE_SEEK_SOURCE(handle);
     request = &seek->fields.view_request.request;
     if (((int)fn_12_23250( (uptr)(fn_12_2D288_SfdHandle *)(handle))) != 0) {
@@ -436,13 +393,13 @@ static inline void sfsee_ExecEstimate(fn_12_2D288_SfdHandle *handle, fn_12_2D288
     }
     if (source->fields.view_timing.timing.fields.view_discovered_total_time_value
             .discovered_total_time_value <= 0) {
-        timer = &handle->fields.view_timer_state.timer_state.fields.view_stream_time.stream_time;
-        if (timer->fields.view_value.value > 0) {
+        timer = &handle->fields.view_timer_state.timer_state.stream_time;
+        if (timer->value > 0) {
             source->fields.view_timing.timing.fields.view_discovered_total_time_value
-                .discovered_total_time_value = timer->fields.view_value.value;
+                .discovered_total_time_value = timer->value;
             changed = 1;
             source->fields.view_timing.timing.fields.view_discovered_total_time_scale
-                .discovered_total_time_scale = timer->fields.view_scale.scale;
+                .discovered_total_time_scale = timer->scale;
         }
     }
     if (changed != 0) {

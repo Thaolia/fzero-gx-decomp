@@ -254,13 +254,13 @@ extern s32 fn_1_1FB80(u8 *, s32);
 void fn_1_DC648(BgSanDWork *object) {
     u32 index;
     u32 direction;
-    u8 local;
+    u8 local[12];  /* fn_1_681C stores a whole Vec3 */
     s32 value;
     u32 offset;
 
     index = fn_1_5910();
-    fn_1_681C(index, &local);
-    direction = fn_1_1FB80(&local, 1);
+    fn_1_681C(index, local);
+    direction = fn_1_1FB80(local, 1);
     offset = (index << 1) + (uptr)&((BgSanDWork *)0)->unk_2264[0];
     if ((direction & 1) != 0) {
         value = *(s16 *)((u8 *)object + offset);

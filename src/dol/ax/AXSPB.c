@@ -40,7 +40,7 @@ void fn_80022014(AXCallback arg0) {
 /* --- dol/fn_8002201C.c --- */
 
 u32 fn_8002201C(void) {
-    return (uptr)&lbl_80164D20;
+    return FZGX_MMU_HANDLE(&lbl_80164D20);
 }
 
 

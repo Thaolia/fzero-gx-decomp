@@ -7,6 +7,7 @@ typedef struct SfdTransportInterface SfdTransportInterface;
 #include "sofdec/sfd.h"
 #include "sofdec/sj.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_timer_state.h"
 
 /* The buffer array of the movie object, reached through the handle fn_12_2C0F8_SfdHandle views. */
 typedef struct SfdBufferView {
@@ -47,11 +48,9 @@ typedef struct SfplyHandle {
     int requested_state;
     u8 unknown_0050[0x9A0 - 0x50];
     int conditions_primary[64];
-    u8 unknown_0AA0[0xF2C - 0xAA0];
-    int timer_field_02B0;
-    u8 unknown_0F30[0xF48 - 0xF30];
-    int timer_field_02CC;
-    u8 unknown_0F4C[0x2918 - 0xF4C];
+    u8 unknown_0AA0[0xCC0 - 0xAA0];
+    fn_12_20CE8_SfdTimerState timer;
+    u8 unknown_timer_end[0x2918 - 0xCC0 - sizeof(fn_12_20CE8_SfdTimerState)];
     SfdTimerSummary timer_summaries[8];
 } SfplyHandle;
 
@@ -75,20 +74,6 @@ typedef struct SfdPlaybackRuntime {
 } SfdPlaybackRuntime;
 
 typedef int SfdConditionValue;
-
-typedef struct SfdTimerState {
-    union {
-        unsigned char padding_extent[1504];
-        struct {
-            unsigned char padding_field_0284[644];
-            int field_0284;
-        } view_field_0284;
-        struct {
-            unsigned char padding_field_0288[648];
-            int field_0288;
-        } view_field_0288;
-    } fields;
-} SfdTimerState;
 
 typedef struct fn_12_2C0F8_SfdHandle fn_12_2C0F8_SfdHandle;
 
@@ -158,8 +143,8 @@ struct fn_12_2C0F8_SfdHandle {
             SfdConditionValue conditions_primary[100];
         } view_conditions_primary;
         struct {
-            unsigned char padding_timer_state[3196];
-            SfdTimerState timer_state;
+            unsigned char padding_timer_state[0xCC0];
+            fn_12_20CE8_SfdTimerState timer_state;
         } view_timer_state;
         struct {
             unsigned char padding_transports[6816];
@@ -193,10 +178,9 @@ typedef struct MovieModule_u1 {
     int field_50;
     u8 pad_0054[0x96c - 0x54];
     int field_96c;
-    u8 pad_0970[0xf00 - 0x970];
-    int field_f00;
-    int field_f04;
-    u8 pad_0f08[0x1b38 - 0xf08];
+    u8 pad_0970[0xcc0 - 0x970];
+    fn_12_20CE8_SfdTimerState timer;
+    u8 pad_timer_end[0x1b38 - 0xcc0 - sizeof(fn_12_20CE8_SfdTimerState)];
     int field_1b38;
 } MovieModule_u1;
 
@@ -618,7 +602,7 @@ void fn_12_2BA6C(struct fn_12_2BA6C_MovieModule *module, int delta, int arg) {
 struct Sig_fn_12_2F264_Movie;
 
 int fn_12_22954(void *, void *, void *);                  /* extern */
-void fn_12_2EE7C(void *, void *);                      /* extern */
+void fn_12_2EE7C(void *, fn_12_20CE8_SfdTimerState *);                      /* extern */
 s32 fn_12_2F63C(sptr, sptr, void *, s32);         /* extern */
 
 #if !FZGX_RETAIL_LAYOUT
@@ -694,7 +678,7 @@ sptr fn_12_2BAE0(SfdMovieCreateConfig *arg0, s32 arg1) {
     fn_12_24B64((int *)(temp_r31 + 0x98C));
     fn_12_57F0((void *)(temp_r31 + 0x9A0), (const void *)lbl_12_bss_7C64.default_conditions, (u32)(0x190U));
     fn_12_57F0((void *)(temp_r31 + 0xB30), (const void *)lbl_12_bss_7C64.default_conditions, (u32)(0x190U));
-    fn_12_2EE7C((void *)(temp_r31), (void *)(temp_r31 + 0xCC0));
+    fn_12_2EE7C((void *)(temp_r31), &((SfdTimerHandle *)temp_r31)->timer);
     if (fn_12_22954((void *)(temp_r31), (void *)(temp_r31 + 0x1140), (void *)(arg0)) != 0) {
         return 0;
     }
@@ -822,8 +806,8 @@ int fn_12_2BE3C(MovieModule_u1 *module) {
         return 0;
     }
     fn_12_2E714(module, &a, &b);
-    total = module->field_f00;
-    rate = module->field_f04;
+    total = module->timer.time_0240.value;
+    rate = module->timer.time_0240.scale;
     total -= ((int)UTY_MulDiv(((int)fn_12_2D73C( (u8 *)(MovieModule_u1 *)(module), 0x44)), rate, 1000000));
     if (a <= 0 || total <= 0) {
         return 0;
@@ -978,8 +962,8 @@ static inline int sfply_IsBpaOff(fn_12_2C0F8_SfdHandle *handle) {
     }
     fn_12_2E714( (MovieModule_u1 *)(fn_12_2C0F8_SfdHandle *)(handle), &current_seconds, &current_subsecond);
     reference_seconds =
-        handle->fields.view_timer_state.timer_state.fields.view_field_0284.field_0284;
-    reference_scale = handle->fields.view_timer_state.timer_state.fields.view_field_0288.field_0288;
+        handle->fields.view_timer_state.timer_state.time_0240.value;
+    reference_scale = handle->fields.view_timer_state.timer_state.time_0240.scale;
     reference_seconds -= UTY_MulDiv(((int)fn_12_2D73C( (u8 *)(fn_12_2C0F8_SfdHandle *)(handle), 0x45)), reference_scale, 1000000);
     if (fn_12_2E42C(current_seconds, current_subsecond, reference_seconds, reference_scale) != 0)
         return 1;
@@ -1110,9 +1094,9 @@ s32 fn_12_2C640(struct fn_12_2C640_Arg0 *arg0) {
             ready = 1;
         } else if (FIELD(0x9b4) == 0) {
             ready = 1;
-        } else if (FIELD(0xf2c) != 0) {
+        } else if (((SfdTimerHandle *)arg0)->timer.field_026C != 0) {
             ready = 1;
-        } else if (FIELD(0xf48) >= FIELD(0xa54)) {
+        } else if (((SfdTimerHandle *)arg0)->timer.field_0288 >= FIELD(0xa54)) {
             ready = 1;
         } else {
             if (FIELD(0x9b8) == 0 && FIELD(0x9b4) == 0) {
@@ -1177,8 +1161,8 @@ static inline int sfply_IsStartable(SfplyHandle *handle)
 {
     if (handle->conditions_primary[14] == 0) return 1;
     if (handle->conditions_primary[5] == 0) return 1;
-    if (handle->timer_field_02B0 != 0) return 1;
-    if (handle->timer_field_02CC >= handle->conditions_primary[45]) return 1;
+    if (handle->timer.field_026C != 0) return 1;
+    if (handle->timer.field_0288 >= handle->conditions_primary[45]) return 1;
     if (fn_12_2C9C4_sfply_IsTermAll(handle) != 0) return 1;
     return 0;
 }

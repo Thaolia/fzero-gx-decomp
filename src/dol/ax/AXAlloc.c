@@ -1,18 +1,9 @@
 #include "types.h"
+#include "dolphin/ax.h"
 
-typedef struct AXVPBNode AXVPBNode;
-struct AXVPBNode {
-    AXVPBNode *next;
-    AXVPBNode *prev;
-    AXVPBNode *free_next;
-    u32 index;
-    void (*callback)(void *vpb);
-    u32 unk_14;
-    u8 pad_18[0x8];
-    u32 unk_20;
-    u8 pad_24[0x122];
-    u16 unk_146;
-};
+/* The allocator's view of a voice of the table at lbl_80164D60+0x8B00: next/prev chain the
+   allocation lists, next1 the free list, priority the list index. */
+typedef AXVPB AXVPBNode;
 
 struct AXAllocBlock {
     AXVPBNode *unk_0;
@@ -137,13 +128,13 @@ void fn_80020928(void) {
 }
 
 void fn_800209DC(AXVPBNode *arg0) {
-    arg0->next = lbl_8015D100[0];
+    AXVPB_LINK_SET(arg0->next, lbl_8015D100[0]);
     lbl_8015D100[0] = arg0;
-    arg0->index = 0;
+    arg0->priority = 0;
 }
 
 void fn_800209FC(AXVPBNode *arg0) {
-    arg0->free_next = lbl_801A6AB8[0];
+    AXVPB_LINK_SET(arg0->next1, lbl_801A6AB8[0]);
     lbl_801A6AB8[0] = arg0;
 }
 
@@ -154,7 +145,7 @@ AXVPBNode *fn_80020A0C(void) {
     if (node == 0) {
         return node;
     }
-    lbl_801A6AB8[0] = node->free_next;
+    lbl_801A6AB8[0] = AXVPB_LINK(node->next1);
     return node;
 }
 
@@ -164,7 +155,7 @@ AXVPBNode *fn_80020A28(AXVPBNode *arg0) {
     AXVPBNode *tail;
     AXVPBNode *prev;
 
-    index = arg0->index;
+    index = arg0->priority;
     head = lbl_8015D100[index];
     tail = lbl_8015D180[index];
     if (head == tail) {
@@ -173,21 +164,21 @@ AXVPBNode *fn_80020A28(AXVPBNode *arg0) {
         return arg0;
     }
     if (arg0 == head) {
-        lbl_8015D100[index] = arg0->next;
+        lbl_8015D100[index] = AXVPB_LINK(arg0->next);
         head = lbl_8015D100[index];
         head->prev = 0;
         return head;
     }
     if (arg0 == tail) {
-        lbl_8015D180[index] = arg0->prev;
+        lbl_8015D180[index] = AXVPB_LINK(arg0->prev);
         tail = lbl_8015D180[index];
         tail->next = 0;
         return tail;
     }
-    prev = arg0->prev;
-    arg0 = arg0->next;
-    prev->next = arg0;
-    arg0->prev = prev;
+    prev = AXVPB_LINK(arg0->prev);
+    arg0 = AXVPB_LINK(arg0->next);
+    AXVPB_LINK_SET(prev->next, arg0);
+    AXVPB_LINK_SET(arg0->prev, prev);
     return arg0;
 }
 
@@ -196,14 +187,14 @@ void fn_80020ABC(AXVPBNode *arg0) {
     AXVPBNode *v1;
     v0 = OSDisableInterrupts();
     fn_80020A28(arg0);
-    if (arg0->unk_146 == 1) {
-        arg0->unk_20 = 1;
+    if (arg0->pb.state == 1) {
+        arg0->depop = 1;
     }
     fn_80022E68(arg0);
     v1 = lbl_8015D100[0];
-    arg0->next = v1;
+    AXVPB_LINK_SET(arg0->next, v1);
     lbl_8015D100[0] = arg0;
-    arg0->index = 0;
+    arg0->priority = 0;
     OSRestoreInterrupts(v0);
 }
 
@@ -227,7 +218,7 @@ AXVPBNode *fn_80020B3C(u32 arg0, void (*arg1)(void *vpb), u32 arg2) {
     irq = OSDisableInterrupts();
     r = fn_80020B3C_array_read(p->head)[0];
     if (r != 0) {
-        p->head[0] = r->next;
+        p->head[0] = AXVPB_LINK(r->next);
     }
     node = r;
     if (node == 0) {
@@ -244,17 +235,17 @@ AXVPBNode *fn_80020B3C(u32 arg0, void (*arg1)(void *vpb), u32 arg2) {
                     *hp = 0;
                 } else if (b != 0) {
                     r = b;
-                    *tp = b->prev;
+                    *tp = AXVPB_LINK(b->prev);
                     (*tp)->next = 0;
                 }
             }
             node = r;
             if (r != 0) {
-                if (r->unk_146 == 1) {
-                    r->unk_20 = 1;
+                if (r->pb.state == 1) {
+                    r->depop = 1;
                 }
                 if (r->callback != 0) {
-                    r->callback(node);
+                    AXVPB_CALLBACK(r->callback)(node);
                 }
                 break;
             }
@@ -265,18 +256,18 @@ AXVPBNode *fn_80020B3C(u32 arg0, void (*arg1)(void *vpb), u32 arg2) {
     if (node != 0) {
         slot = &p->head[idx];
         (void) slot;  /* fzgx: keeps the web at its definition */
-        node->next = *slot;
+        AXVPB_LINK_SET(node->next, *slot);
         node->prev = 0;
         if (node->next != 0) {
-            (*slot)->prev = node;
+            AXVPB_LINK_SET((*slot)->prev, node);
             *slot = node;
         } else {
             p->tail[idx] = node;
             *slot = node;
         }
-        node->index = idx;
-        node->callback = arg1;
-        node->unk_14 = arg2;
+        node->priority = idx;
+        AXVPB_CALLBACK_SET(node->callback, arg1);
+        node->userContext = arg2;
         fn_80022E68(node);
     }
     OSRestoreInterrupts(irq);
@@ -291,15 +282,15 @@ void fn_80020CB0(AXVPBNode *arg0, u32 arg1) {
     v0 = OSDisableInterrupts();
     fn_80020A28(arg0);
     slot = &lbl_8015D100[arg1];
-    arg0->next = *slot;
+    AXVPB_LINK_SET(arg0->next, *slot);
     arg0->prev = 0;
     if (arg0->next != 0) {
-        (*slot)->prev = arg0;
+        AXVPB_LINK_SET((*slot)->prev, arg0);
         *slot = arg0;
     } else {
         lbl_8015D180[arg1] = arg0;
         *slot = arg0;
     }
-    arg0->index = arg1;
+    arg0->priority = arg1;
     OSRestoreInterrupts(v0);
 }

@@ -15,6 +15,7 @@
 #include "rel/main_rel/archive_state.h"
 #include "rel/main_rel/car_panel.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/game_link.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define ARCHIVE_C_PROLOGUE
@@ -30,16 +31,7 @@ typedef unsigned char u8;
 
 typedef signed short s16;
 
-typedef struct {
-    u16 unk0;
-    u32 unk4;
-    u8 unk8;
-    u8 pad9[3];
-    u32 unkC;
-    u32 unk10;
-    u32 unk14;
-    u32 unk18;
-} fn_1_12C0EC_FnData;
+typedef GameLinkSlot fn_1_12C0EC_FnData;
 
 typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 count;
@@ -86,10 +78,7 @@ typedef struct {
     u8 level[4];
 } fn_1_12BB18_Data;
 
-typedef struct {
-    s16 state;
-    u8 pad_2[0x1A];
-} fn_1_12BB18_State;
+typedef GameLinkSlot fn_1_12BB18_State;
 
 struct Table {
     s16 values[66];
@@ -120,10 +109,7 @@ typedef struct {
     u32 unk_94;
 } Menu_12B664;
 
-typedef struct {
-    s16 unk_0;
-    u8 pad_2[0x1A];
-} Slot_12B664;
+typedef GameLinkSlot Slot_12B664;
 
 typedef struct {
     s16 unk_0;
@@ -370,7 +356,7 @@ extern void fn_80071718(void *arg);
 extern int fn_1_41488(Sig_fn_1_41488_Fn41488Data *, const char *);
 extern void fn_1_933D8(Fn12E0B8_Car *, void *, u16);
 extern void fn_1_934CC(void *arg0, void *arg1, void *arg2);
-extern u8 lbl_1_bss_8B5CC[32];
+extern GameLinkCars lbl_1_bss_8B5CC[4];
 extern u8 fn_1_12E424(void *arg0, u8 *arg1);
 extern int fn_1_12E468(struct fn_1_12E468_Arg0 *arg0, void *arg1);
 extern s8 lbl_1_bss_9C[8];
@@ -1122,40 +1108,12 @@ void fn_1_12AF7C(void) {
 /* fzgx:end fn_1_12AF7C */
 
 /* fzgx:begin fn_1_12B120 */
-typedef struct {
-    u16 unk0;
-    u32 unk4;
-    u8 unk8;
-    u8 pad9[3];
-    u32 unkC;
-    u32 unk10;
-    u32 unk14;
-    u32 unk18;
-} Sig_fn_1_12C0EC_FnData;
+typedef GameLinkSlot Sig_fn_1_12C0EC_FnData;
 
 
 
 
-/* the leading members of game.c's GameLink (lbl_1_bss_26C70); pointer members keep their place on LP64 */
-typedef struct ArchiveGameLink {
-    u32 unk_0;
-    u8 *unk_4;
-    u8 *unk_8;
-    void *unk_C;
-    void *unk_10;
-    s16 unk_14;
-    s16 unk_16;
-    u32 unk_18;
-    u8 *unk_1C;
-    u8 *unk_20;
-    u8 *unk_24;
-    s32 unk_28;
-    s32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-} ArchiveGameLink;
-
-#define LINK ((ArchiveGameLink *)arg0)
+#define LINK ((GameLink *)arg0)
 
 void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *arg5) {
     s32 *var_r31;
@@ -1173,10 +1131,10 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
         (*var_r31) = -1;
         (*(s32 *)(var_r23)) = -1;
         (*(s32 *)((u8 *)(var_r23) + 4)) = -1;
-        fn_1_12C0EC( (fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((LINK->unk_1C) + var_r22)));
+        fn_1_12C0EC( (fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((u8 *)(LINK->unk_1C) + var_r22)));
         var_r31 = (s32 *)((u8 *)(var_r31) + 4);
         var_r23 = ((u8 *)(var_r23) + 8);
-        var_r22 += 0x1C;
+        var_r22 += sizeof(GameLinkSlot);
         var_r21 += 1;
             }
     if (!(lbl_1_bss_8B3A0.unk_94 & 0x80000000)) {
@@ -1217,19 +1175,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
 /* fzgx:end fn_1_12B120 */
 
 /* fzgx:begin fn_1_12B3BC */
-typedef struct {
-    u8 pad_0[0x4];
-    void *unk_4;
-    void *unk_8;
-#if FZGX_RETAIL_LAYOUT
-    u8 pad_C[0x10];
-#else
-    u8 pad_C[0x18]; /* GameLink (game.c) holds pointers at +0xC and +0x10 */
-#endif
-    void *unk_1C;
-} FnObj;
-
-s32 fn_1_12B3BC(void *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *arg5, s32 arg6) { return fn_1_12BB18( (Fn12E0B8_Car *)(void *)(((FnObj *)arg0)->unk_4), (fn_1_12BB18_Car2 *)(void *)(((FnObj *)arg0)->unk_8), (fn_1_12BB18_Data *)(void *)(&lbl_1_bss_8B3A0), (fn_1_12BB18_State *)(void *)(((FnObj *)arg0)->unk_1C), arg6);
+s32 fn_1_12B3BC(void *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *arg5, s32 arg6) { return fn_1_12BB18( (Fn12E0B8_Car *)(void *)(((GameLink *)arg0)->unk_4), (fn_1_12BB18_Car2 *)(void *)(((GameLink *)arg0)->unk_8), (fn_1_12BB18_Data *)(void *)(&lbl_1_bss_8B3A0), (fn_1_12BB18_State *)(void *)(((GameLink *)arg0)->unk_1C), arg6);
 }
 /* fzgx:end fn_1_12B3BC */
 
@@ -1243,7 +1189,7 @@ struct fn_1_12B3F8_lbl_1_bss_8B3A0 {
 };
 
 
-#define LINK ((ArchiveGameLink *)arg0)
+#define LINK ((GameLink *)arg0)
 void fn_1_12B3F8(void *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *arg5) {
     s16 var_r30;
 
@@ -1457,7 +1403,7 @@ void fn_1_12B664(s16 idx, Menu_12B664 *obj, Slot_12B664 *slots)
         for (j = 0; (t = j) <= 3; j++) {
             for (k = 0; k < 4; k++) {
                 if (k != idx) {
-                    if (slots[k].unk_0 == 2 || slots[k].unk_0 == 1) {
+                    if (slots[k].state == 2 || slots[k].state == 1) {
                         if (obj->ents[k].unk_E == obj->ents[idx].unk_E) {
                             n = obj->ents[k].unk_14;
                             if (n == (1 << t)) {
@@ -1687,42 +1633,31 @@ void fn_1_12C000(void *arg, s16 count) {
 /* fzgx:end fn_1_12C000 */
 
 /* fzgx:begin fn_1_12C060 */
-typedef struct fn_1_12C060_FnData fn_1_12C060_FnData;
-
-struct fn_1_12C060_FnData {
-    u16 unk0;
-    u32 unk4;
-    u8 unk8;
-    u8 pad9[3];
-    u8 (*unkC)(fn_1_12C060_FnData *, u32);
-    u32 unk10;
-    s32 (*unk14)(fn_1_12C060_FnData *, u32);
-    u32 unk18;
-};
+typedef GameLinkSlot fn_1_12C060_FnData;
 
 s32 fn_1_12C060(fn_1_12C060_FnData *arg) {
-    if (arg->unk8 == 0) {
+    if (arg->armed == 0) {
         return 0;
     }
-    if (arg->unkC(arg, arg->unk10) == 1) {
-        arg->unk8 = 0;
-        arg->unk4 = 0;
-        return arg->unk14(arg, arg->unk18);
+    if (arg->test(arg, arg->test_arg) == 1) {
+        arg->armed = 0;
+        arg->ticks = 0;
+        return arg->done(arg, arg->done_arg);
     }
-    arg->unk4++;
+    arg->ticks++;
     return 0;
 }
 /* fzgx:end fn_1_12C060 */
 
 /* fzgx:begin fn_1_12C0EC */
 void fn_1_12C0EC(fn_1_12C0EC_FnData *arg) {
-    arg->unk18 = 0;
-    arg->unk14 = 0;
-    arg->unk10 = 0;
-    arg->unkC = 0;
-    arg->unk8 = 0;
-    arg->unk4 = 0;
-    arg->unk0 = 0;
+    arg->done_arg = 0;
+    arg->done = 0;
+    arg->test_arg = 0;
+    arg->test = 0;
+    arg->armed = 0;
+    arg->ticks = 0;
+    arg->state = 0;
 }
 /* fzgx:end fn_1_12C0EC */
 
@@ -3175,15 +3110,15 @@ void fn_1_12ECA8(s16 arg0, s16 arg1, void *arg2, void *arg3, void *arg4) {
         }
     }
 
-    p = lbl_1_bss_8B5CC + (arg0 << 3);
-    *(void **)p = arg2;
-    *(void **)((u8 *)p + 4) = arg3;
-    *(void **)((u8 *)arg4 + 0xc) = (void *)fn_1_12E424;
-    *(void **)((u8 *)arg4 + 0x10) = arg2;
-    *(void **)((u8 *)arg4 + 0x14) = (void *)fn_1_12E468;
-    *(void **)((u8 *)arg4 + 0x18) = p;
-    *(u8 *)((u8 *)arg4 + 8) = 1;
-    *(u32 *)((u8 *)arg4 + 4) = 0;
+    p = &lbl_1_bss_8B5CC[arg0];
+    ((GameLinkCars *)p)->first = arg2;
+    ((GameLinkCars *)p)->extra = arg3;
+    ((GameLinkSlot *)arg4)->test = (GameLinkTest)fn_1_12E424;
+    ((GameLinkSlot *)arg4)->test_arg = arg2;
+    ((GameLinkSlot *)arg4)->done = (GameLinkDone)fn_1_12E468;
+    ((GameLinkSlot *)arg4)->done_arg = p;
+    ((GameLinkSlot *)arg4)->armed = 1;
+    ((GameLinkSlot *)arg4)->ticks = 0;
 }
 /* fzgx:end fn_1_12ECA8 */
 

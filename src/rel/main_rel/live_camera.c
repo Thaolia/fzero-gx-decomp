@@ -1667,9 +1667,9 @@ void fn_1_EE44(struct fn_1_EE44_Arg0 *arg0, f32 arg1) {
     u8 v2;
     u16 v3;
     f64 value;
-    s16 rotation;
     /* WARNING: compiler-diff device, not original code: hand-built int-to-double conversion against the rodata pool base; not rewritten (pool-mapped constants) */
     FzgxF64Words conversion;
+    struct { s16 x, y, z; } rotation;  /* fn_8006F4E0 writes three angles, fn_1_549F4 reads them */
     p_lbl_1_data_43B8 = (Obj_1_data_43B8 *)&lbl_1_data_43B8;
     p_lbl_1_rodata_4E0 = (u8 *)((f32 *)&lbl_1_rodata_4E0);
     arg0->unk_C &= 0x7FFFFFFF;
@@ -1764,7 +1764,7 @@ mode_done:
     else
         fn_8006F038( (Vec3 *)(void *)(&arg0->unk_1C), (Vec3 *)(void *)(arg0->unk_4C), arg0->unk_5C);
     lbl_8006DB74(arg0->unk_12C);
-    fn_8006F4E0(&rotation);
+    fn_8006F4E0(&rotation.x);
     fn_1_549F4(&arg0->unk_1C, &rotation, arg0->unk_58, arg0->unk_60,
         *(f32 *)(p_lbl_1_rodata_4E0 + 0x14), *(f32 *)(p_lbl_1_rodata_4E0 + 0x14));
     fn_1_54DCC(arg0->unk_15C);

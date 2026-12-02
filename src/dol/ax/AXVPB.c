@@ -2,10 +2,11 @@
 #include "types.h"
 #include "fzgx_endian.h"
 #include "fzgx_interior.h"
+#include "dolphin/ax.h"
 
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);
-extern u32 lbl_80164D60[];
+extern u16 lbl_80164D60[35328];
 extern u32 lbl_801A6B60;
 extern u32 lbl_801A6B64;
 extern u32 lbl_801A6B68;
@@ -386,108 +387,43 @@ void fn_80022BF4(u32 arg0) {
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 
-void *fn_80022E5C(void) {
-    return &lbl_80164D60;
+AXPB *fn_80022E5C(void) {
+    return (AXPB *)&lbl_80164D60;
 }
 
-struct fn_80022E68_Arg0 {
-    u8 pad_0[0x1C];
-    u32 unk_1C;
-    u8 pad_20[0x4];
-    u32 unk_24;
-    u32 unk_28;
-    u8 pad_2C[0x4];
-    u32 unk_30;
-    u8 pad_34[0x112];
-    u16 unk_146;
-    u8 pad_148[0x26];
-    u16 unk_16E;
-    u8 pad_170[0xC];
-    u16 unk_17C;
-    u16 unk_17E;
-    u16 unk_180;
-    u16 unk_182;
-    u16 unk_184;
-};
-
-void fn_80022E68(struct fn_80022E68_Arg0 *arg0) {
-    arg0->unk_146 = 0;
-    arg0->unk_16E = 0;
-    arg0->unk_1C = 164;
-    arg0->unk_28 = 0;
-    arg0->unk_24 = 0;
-    arg0->unk_30 = ((uptr)arg0 + 52);
-    arg0->unk_184 = 0;
-    arg0->unk_182 = 0;
-    arg0->unk_180 = 0;
-    arg0->unk_17E = 0;
-    arg0->unk_17C = 0;
+void fn_80022E68(AXVPB *arg0) {
+    arg0->pb.state = 0;
+    arg0->pb.itd.flag = 0;
+    arg0->sync = 164;
+    arg0->updateCounter = 0;
+    arg0->updateMS = 0;
+    AXVPB_BUF_SET(arg0->updateWrite, arg0->updateData);
+    arg0->pb.update.updNum[4] = 0;
+    arg0->pb.update.updNum[3] = 0;
+    arg0->pb.update.updNum[2] = 0;
+    arg0->pb.update.updNum[1] = 0;
+    arg0->pb.update.updNum[0] = 0;
 }
 
-/* one 0xEC-byte entry of the table at lbl_80164D60 */
-struct fn_80022EA4_Block {
-    u16 unk_0;
-    u16 unk_2;
-    u16 unk_4;
-    u16 unk_6;
-    u8 pad_8[0x30];
-    u16 unk_38;
-    u16 unk_3A;
-    u8 pad_3C[0x12];
-    u16 unk_4E;
-    u16 unk_50;
-    u8 pad_52[0x9A];
-};
-
-/* one 0x224-byte entry of the table at lbl_80164D60+0x8B00 */
-struct fn_80022EA4_Entry {
-    u8 pad_0[0xC];
-    u32 unk_C;
-    u8 pad_10[0x8];
-    u32 unk_18;
-    u32 unk_1C;
-    u8 pad_20[0x4];
-    u32 unk_24;
-    u32 unk_28;
-    u8 pad_2C[0x4];
-    void *unk_30;
-    u8 unk_34[0x100];
-    void *unk_134;
-    u16 unk_138;
-    u16 unk_13A;
-    u16 unk_13C;
-    u16 unk_13E;
-    u8 pad_140[0x6];
-    u16 unk_146;
-    u8 pad_148[0x26];
-    u16 unk_16E;
-    u16 unk_170;
-    u16 unk_172;
-    u8 pad_174[0x8];
-    u16 unk_17C;
-    u16 unk_17E;
-    u16 unk_180;
-    u16 unk_182;
-    u16 unk_184;
-    u16 unk_186;
-    u16 unk_188;
-    u8 pad_18A[0x9A];
-};
+/* one 0xEC-byte parameter block of the table at lbl_80164D60 is the AXPB the DSP reads, and one
+   0x224-byte entry of the table at lbl_80164D60+0x8B00 is the AXVPB (dolphin/ax.h) that owns it */
+typedef AXPB fn_80022EA4_Block;
+typedef AXVPB fn_80022EA4_Entry;
 
 /* lbl_80164D60 is four tables that the retail TU defined, so MWCC addresses them off one section base:
  * 0x40 blocks of 0xEC bytes, 0x40 buffers of 0x40 and of 0x100 bytes, then 0x40 entries of 0x224 bytes */
 #ifdef __MWERKS__
-struct fn_80022EA4_Block fzgx_obj_lbl_80164D60[0x40];
+fn_80022EA4_Block fzgx_obj_lbl_80164D60[0x40];
 u8 fzgx_obj_lbl_80164D60__fzgx_offset_3B00[0x40][0x40];
 u8 fzgx_obj_lbl_80164D60__fzgx_offset_4B00[0x40][0x100];
-struct fn_80022EA4_Entry fzgx_obj_lbl_80164D60__fzgx_offset_8B00[0x40];
+fn_80022EA4_Entry fzgx_obj_lbl_80164D60__fzgx_offset_8B00[0x40];
 #else
 /* the tables are views of lbl_80164D60, which the other AX code reads and writes */
 FZGX_OWNER(lbl_80164D60);
-#define fzgx_obj_lbl_80164D60 (*(struct fn_80022EA4_Block (*)[0x40])(lbl_80164D60__fzgx_owner + 0x0))
+#define fzgx_obj_lbl_80164D60 (*(fn_80022EA4_Block (*)[0x40])(lbl_80164D60__fzgx_owner + 0x0))
 #define fzgx_obj_lbl_80164D60__fzgx_offset_3B00 (*(u8 (*)[0x40][0x40])(lbl_80164D60__fzgx_owner + 0x3B00))
 #define fzgx_obj_lbl_80164D60__fzgx_offset_4B00 (*(u8 (*)[0x40][0x100])(lbl_80164D60__fzgx_owner + 0x4B00))
-#define fzgx_obj_lbl_80164D60__fzgx_offset_8B00 (*(struct fn_80022EA4_Entry (*)[0x40])(lbl_80164D60__fzgx_owner + 0x8B00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_8B00 (*(fn_80022EA4_Entry (*)[0x40])(lbl_80164D60__fzgx_owner + 0x8B00))
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -500,29 +436,29 @@ static void layout____bss_0(void) {
 }
 #pragma section code_type ".text"
 
-extern void fn_800209DC(struct fn_80022EA4_Entry *entry);
+extern void fn_800209DC(fn_80022EA4_Entry *entry);
 /* fn_80022E68, which retail inlines here */
-static inline void fn_80022E68_inline(struct fn_80022EA4_Entry *entry) {
-    entry->unk_146 = 0;
-    entry->unk_16E = 0;
-    entry->unk_1C = 164;
-    entry->unk_28 = 0;
-    entry->unk_24 = 0;
-    entry->unk_30 = entry->unk_34;
-    entry->unk_184 = 0;
-    entry->unk_182 = 0;
-    entry->unk_180 = 0;
-    entry->unk_17E = 0;
-    entry->unk_17C = 0;
+static inline void fn_80022E68_inline(fn_80022EA4_Entry *entry) {
+    entry->pb.state = 0;
+    entry->pb.itd.flag = 0;
+    entry->sync = 164;
+    entry->updateCounter = 0;
+    entry->updateMS = 0;
+    AXVPB_BUF_SET(entry->updateWrite, entry->updateData);
+    entry->pb.update.updNum[4] = 0;
+    entry->pb.update.updNum[3] = 0;
+    entry->pb.update.updNum[2] = 0;
+    entry->pb.update.updNum[1] = 0;
+    entry->pb.update.updNum[0] = 0;
 }
 
 void fn_80022EA4(void) {
     u32 i;
     s32 j;
-    struct fn_80022EA4_Block *block;
+    fn_80022EA4_Block *block;
     u8 *buf40;
     u8 *buf100;
-    struct fn_80022EA4_Entry *entry;
+    fn_80022EA4_Entry *entry;
 
     lbl_801A6B60 = OS_BUS_CLOCK / 400;
     lbl_801A6B64 = 0;
@@ -544,33 +480,34 @@ void fn_80022EA4(void) {
         buf100 = fzgx_obj_lbl_80164D60__fzgx_offset_4B00[i];
         entry = &fzgx_obj_lbl_80164D60__fzgx_offset_8B00[i];
 
-        entry->unk_18 = i;
-        entry->unk_30 = entry->unk_34;
-        entry->unk_134 = buf40;
+        entry->index = i;
+        AXVPB_BUF_SET(entry->updateWrite, entry->updateData);
+        AXVPB_BUF_SET(entry->itdBuffer, buf40);
         fn_80022E68_inline(entry);
 
-        /* the blocks form a chain: each holds the next one's address as two halves, the last holds 0 */
+        /* the blocks form a chain: each holds the next one's address as two halves, the last holds 0;
+           the halves are DSP-visible 32-bit addresses, so they come from the MMU handle of the block */
         if (i == 0x3F) {
-            entry->unk_138 = entry->unk_13A = block->unk_0 = block->unk_2 = 0;
+            entry->pb.nextHi = entry->pb.nextLo = block->nextHi = block->nextLo = 0;
         } else {
-            entry->unk_138 = (uptr)(block + 1) >> 16;
-            entry->unk_13A = (uptr)(block + 1);
-            block->unk_0 = (uptr)(block + 1) >> 16;
-            block->unk_2 = (uptr)(block + 1);
+            entry->pb.nextHi = FZGX_MMU_HANDLE(block + 1) >> 16;
+            entry->pb.nextLo = FZGX_MMU_HANDLE(block + 1);
+            block->nextHi = FZGX_MMU_HANDLE(block + 1) >> 16;
+            block->nextLo = FZGX_MMU_HANDLE(block + 1);
         }
-        entry->unk_13C = (uptr)block >> 16;
-        entry->unk_13E = (uptr)block;
-        block->unk_4 = (uptr)block >> 16;
-        block->unk_6 = (uptr)block;
-        entry->unk_170 = (uptr)buf40 >> 16;
-        entry->unk_172 = (uptr)buf40;
-        block->unk_38 = (uptr)buf40 >> 16;
-        block->unk_3A = (uptr)buf40;
-        entry->unk_186 = (uptr)buf100 >> 16;
-        entry->unk_188 = (uptr)buf100;
-        block->unk_4E = (uptr)buf100 >> 16;
-        block->unk_50 = (uptr)buf100;
-        entry->unk_C = 1;
+        entry->pb.currHi = FZGX_MMU_HANDLE(block) >> 16;
+        entry->pb.currLo = FZGX_MMU_HANDLE(block);
+        block->currHi = FZGX_MMU_HANDLE(block) >> 16;
+        block->currLo = FZGX_MMU_HANDLE(block);
+        entry->pb.itd.bufferHi = FZGX_MMU_HANDLE(buf40) >> 16;
+        entry->pb.itd.bufferLo = FZGX_MMU_HANDLE(buf40);
+        block->itd.bufferHi = FZGX_MMU_HANDLE(buf40) >> 16;
+        block->itd.bufferLo = FZGX_MMU_HANDLE(buf40);
+        entry->pb.update.dataHi = FZGX_MMU_HANDLE(buf100) >> 16;
+        entry->pb.update.dataLo = FZGX_MMU_HANDLE(buf100);
+        block->update.dataHi = FZGX_MMU_HANDLE(buf100) >> 16;
+        block->update.dataLo = FZGX_MMU_HANDLE(buf100);
+        entry->priority = 1;
         fn_800209DC(entry);
     }
     DCFlushRange(fzgx_obj_lbl_80164D60, sizeof(fzgx_obj_lbl_80164D60));
@@ -580,7 +517,7 @@ void fn_80022EA4(void) {
 void fn_800230A0(void) {
 }
 
-void fn_800230A4(void *arg0, s32 arg1) {
+void fn_800230A4(AXVPB *arg0, s32 arg1) {
     s32 temp_r3;
     void *temp_r4;
 
@@ -610,73 +547,40 @@ void fn_800230A4(void *arg0, s32 arg1) {
     OSRestoreInterrupts(temp_r3);
 }
 
-typedef struct Fn80023168State {
-    u8 pad_000[0x1c];
-    u32 flags;
-    u32 state;
-    u8 pad_024[0x122];
-    u16 value;
-} Fn80023168State;
-
-void fn_80023168(Fn80023168State *state, u16 value) {
+void fn_80023168(AXVPB *state, u16 value) {
     u32 level = OSDisableInterrupts();
 
-    state->value = value;
-    state->flags |= 4;
+    state->pb.state = value;
+    state->sync |= 4;
     if (value == 0) {
-        state->state = 1;
+        state->depop = 1;
     }
 
     OSRestoreInterrupts(level);
 }
 
-typedef struct Fn800231C4Work {
-    u8 _pad0[0x1c];
-    u32 flags;
-    u8 _pad1[0x14e];
-    s16 field_16e;
-    u8 _pad2[4];
-    s16 field_174;
-    s16 field_176;
-    s16 field_178;
-    s16 field_17a;
-} Fn800231C4Work;
-
-void fn_800231C4(Fn800231C4Work *work) {
+void fn_800231C4(AXVPB *work) {
     u32 interrupts = OSDisableInterrupts();
-    work->field_16e = 1;
-    work->field_17a = 0;
-    work->field_178 = 0;
-    work->field_176 = 0;
-    work->field_174 = 0;
-    work->flags = work->flags & ~0x40;
-    work->flags = work->flags | 0x20;
+    work->pb.itd.flag = 1;
+    work->pb.itd.targetShiftR = 0;
+    work->pb.itd.targetShiftL = 0;
+    work->pb.itd.shiftR = 0;
+    work->pb.itd.shiftL = 0;
+    work->sync = work->sync & ~0x40;
+    work->sync = work->sync | 0x20;
     OSRestoreInterrupts(interrupts);
 }
 
-typedef struct Fn80023228Work {
-    u8 _pad0[0x1c];
-    u32 flags;
-    u8 _pad1[0x158];
-    s16 field_178;
-    s16 field_17a;
-} Fn80023228Work;
-
-void fn_80023228(Fn80023228Work *work, s16 field_178, s16 field_17a) {
+void fn_80023228(AXVPB *work, s16 field_178, s16 field_17a) {
     u32 interrupts;
     interrupts = OSDisableInterrupts();
-    work->field_178 = field_178;
-    work->field_17a = field_17a;
-    work->flags = work->flags | 0x40;
+    work->pb.itd.targetShiftL = field_178;
+    work->pb.itd.targetShiftR = field_17a;
+    work->sync = work->sync | 0x40;
     OSRestoreInterrupts(interrupts);
 }
 
-typedef struct fn_80023284_Work {
-    u8 _pad0[0x1c];
-    u32 flags;
-} fn_80023284_Work;
-
-void fn_80023284(fn_80023284_Work *work, u8 *src) {
+void fn_80023284(AXVPB *work, u8 *src) {
     BOOL old;
     u8 *dst;
     dst = (u8 *)work + 0x1a6;
@@ -716,8 +620,8 @@ void fn_80023284(fn_80023284_Work *work, u8 *src) {
         break;
     }
 
-    work->flags = work->flags & 0xFFFE1FFF;
-    work->flags = (work->flags | 0x20000) | 0x1000;
+    work->sync = work->sync & 0xFFFE1FFF;
+    work->sync = (work->sync | 0x20000) | 0x1000;
     OSRestoreInterrupts(old);
 }
 

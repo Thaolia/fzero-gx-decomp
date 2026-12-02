@@ -7,6 +7,7 @@ typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
 #include "sofdec/sj.h"
 #include "sofdec/sfd_mpv_defaults.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_timer_state.h"
 #include "sofdec/sfmpv_work.h"
 #include "fzgx_run.h"
 #include "rel/movie_module/data/lbl_12_rodata_A18.h"
@@ -836,9 +837,9 @@ done:
     setup->field_E8 = 0;
     setup->field_EC = 0;
     setup->field_F0 = 0;
-    setup->pts_entry.field_00 = -1;
-    setup->pts_entry.field_04 = 0;
-    setup->pts_entry.field_08 = -1;
+    setup->pts_entry.pts = -1;
+    setup->pts_entry.address = 0;
+    setup->pts_entry.length = -1;
     setup->user_queue.source = 0;
     setup->user_queue.count = 0;
     setup->user_queue.capacity = 0;
@@ -1150,21 +1151,9 @@ typedef char SfdWorkCheck[(int)&((SfmpvWork *)0)->user_queue.buffer == 0x8C4 ? 1
 #endif
 
 /* --- rel/movie_module/fn_12_27884.c --- */
-typedef struct MovieTimeCode {
-    int valid;
-    u8 pad_04[0x1C];
-    int value;
-    int scale;
-} MovieTimeCode;
-typedef struct MovieDecodeTimer {
-    u8 pad_00[0x94];
-    MovieTimeCode current;
-    u8 pad_bc[0x28];
-    MovieTimeCode output_start;
-} MovieDecodeTimer;
 struct fn_12_27884_Arg0 {
     u8 pad_0[0xCC0];
-    MovieDecodeTimer timer;
+    fn_12_20CE8_SfdTimerState timer;
 };
 typedef struct fn_12_27884_Arg0 MovieModule;
 #define I(p, o) (*(int *)((u8 *)(p) + (o)))
@@ -1173,11 +1162,11 @@ extern int fn_12_2E714(MovieModule *, int *, int *);
 typedef int (*MovieCallback)(MovieModule *, int, int, int);
 
 static inline int ready(MovieModule *movie) {
-    MovieDecodeTimer *timer = &movie->timer;
-    MovieTimeCode *current = &timer->current;
-    MovieTimeCode *output_start = &timer->output_start;
+    fn_12_20CE8_SfdTimerState *timer = &movie->timer;
+    SfdTimerUnit *current = &timer->unit_0094;
+    SfdTimerUnit *output_start = &timer->video_start;
     if (I(movie, 0x2910) < 0) return 0;
-    if (output_start->valid != 0) return 0;
+    if (output_start->active != 0) return 0;
     if (fn_12_332DC(I(movie, 0x2910), I(movie, 0x2914), current->value, current->scale) != 0) return 0;
     return 1;
 }
@@ -1225,18 +1214,18 @@ static inline int check_time(MovieModule *movie, int mode) {
     SfmpvWork *data = SFD_MOVIE_MPV(movie);
     int time;
     int duration;
-    u8 *p = (u8 *)movie + 0xcc0;
+    fn_12_20CE8_SfdTimerState *p = &movie->timer;
     MovieCallback callback;
     struct { int value; } state;
     int value;
-    if (I(p, 0xe4) == 0) time = 0;
-    else time = I(p, 0x120) + (I(p, 0xb4) - I(p, 0x104));
+    if (p->video_start.active == 0) time = 0;
+    else time = p->sample_total + (p->unit_0094.value - p->video_start.value);
 #if FZGX_RETAIL_LAYOUT
-    callback = *(MovieCallback *)(p + 0x18);
+    callback = (MovieCallback)p->time_function_slots[6];
 #else
     callback = SFD_MOVIE_TIME_FUNCTION(movie, MovieCallback, 6);
 #endif
-    duration = I(p, 0xb8);
+    duration = p->unit_0094.scale;
     if (callback != 0) return callback(movie, mode, time, duration);
     if (mode == 1) fn_12_2EDAC(p, time);
     if (mode == 1 || mode == 2) time = fn_12_2ED74(p, time);
@@ -1652,10 +1641,10 @@ static inline void calc_pts(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes 
     rate = lbl_12_rodata_E10[picture->frame_rate_code];
     count = picture->temporal_reference;
     if (handle->unk_DD4 < 0) {
-        *pts = entry->field_00 - UTY_MulDiv(count, 22500000, rate);
+        *pts = entry->pts - UTY_MulDiv(count, 22500000, rate);
         handle->unk_DD4 = *pts > 0 ? *pts : 0;
     }
-    span = entry->field_00 - handle->unk_DD4;
+    span = entry->pts - handle->unk_DD4;
     *pts = span > 0 ? span : 0;
     if (memcmp( (const void *)(&work->pts_entry), (const void *)(entry), 4) != 0) {
         work->pts_entry = *entry;
@@ -1694,7 +1683,7 @@ static inline int get_pts(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes *p
     delimiter = ((const unsigned char *)fn_12_A0D8((u8 *)(chunk->data), chunk->len, 4));
     if (delimiter != 0) {
         fn_12_2CDD0(handle, parameter, delimiter, &entry);
-        if (entry.field_00 >= 0) {
+        if (entry.pts >= 0) {
             calc_pts(handle, picture, work, &entry, changed, &pts);
         }
     }

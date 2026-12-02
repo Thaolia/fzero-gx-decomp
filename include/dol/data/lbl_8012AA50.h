@@ -6,8 +6,8 @@
 typedef struct {
     void (*at_0)(void);
     u32 at_4;
-    u32 at_8;
-    u32 at_C;
+    uptr at_8;  /* OSResetFunctionInfo next */
+    uptr at_C;  /* OSResetFunctionInfo prev */
 } Data_lbl_8012AA50;
 extern Data_lbl_8012AA50 lbl_8012AA50;
 

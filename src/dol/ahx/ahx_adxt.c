@@ -1,22 +1,11 @@
 #include "types.h"
 #include "fzgx_layout.h"
+#include "adx/adx_bsc.h"
 
 typedef struct AhxPlayer AhxPlayer;
 
-/* The decoder work area of an ADXT object, as far as the AHX hooks use it. */
-typedef struct AhxAdxDecoder {
-    u8 pad_0[4];
-    s32 state;
-    u8 pad_8[0x80];
-    u32 decoded;
-    u8 pad_8C[4];
-    u32 delta;
-    u32 consumed;
-    u8 pad_98[0x18];
-    AhxPlayer *player;
-    u8 pad_B4[4];
-    s32 steps;
-} AhxAdxDecoder;
+/* The decoder of an ADXT object (adx_bsc.c's), as far as the AHX hooks use it. */
+typedef AdxBasicDecoderExt AhxAdxDecoder;
 
 typedef struct AhxAdxSjd {
     u8 pad_0[4];
@@ -67,25 +56,25 @@ void fn_80051CC0(AhxAdxDecoder *decoder) {
     AhxPlayer *player;
 
     fn_8004EBD4();
-    player = decoder->player;
+    player = (AhxPlayer *)decoder->ahx_decoder;
     if (fn_800542BC(player) == 0) {
-        decoder->decoded = 0;
+        decoder->base.total_decoded_samples = 0;
         fn_800541EC(player);
     }
-    if (decoder->state == 1) {
-        decoder->decoded = 0;
+    if (decoder->base.status == 1) {
+        decoder->base.total_decoded_samples = 0;
         fn_80054224(player);
-        decoder->state = 2;
-    } else if (decoder->state == 2) {
-        for (i = 0; i < decoder->steps; i++) {
+        decoder->base.status = 2;
+    } else if (decoder->base.status == 2) {
+        for (i = 0; i < decoder->ahx_max_decoded_blocks; i++) {
             fn_80053EB0(player);
         }
-        decoder->delta = fn_80053EA0(player) - decoder->decoded;
-        decoder->decoded += decoder->delta;
-        decoder->consumed = fn_80053EA8(player);
+        decoder->base.decoded_samples = fn_80053EA0(player) - decoder->base.total_decoded_samples;
+        decoder->base.total_decoded_samples += decoder->base.decoded_samples;
+        decoder->base.decoded_data_length = fn_80053EA8(player);
         if (fn_800542BC(player) == 3) {
             fn_800541EC(player);
-            decoder->state = 0;
+            decoder->base.status = 0;
         }
     }
     fn_8004EBB4();
@@ -97,12 +86,12 @@ void fn_80051DC4(AhxAdxt *adxt) {
 
     ADXT_Stop(adxt);
     decoder = adxt->sjd->decoder;
-    player = decoder->player;
+    player = (AhxPlayer *)decoder->ahx_decoder;
     if (player != 0) {
         fn_8004EBD4();
         fn_800541EC(player);
         fn_800542C8(player);
-        decoder->player = 0;
+        decoder->ahx_decoder = 0;
         fn_8004EBB4();
         fn_800545B0();
     }
@@ -133,7 +122,7 @@ void fn_80051E64(AhxAdxt *adxt, void *work, u32 size) {
     if (player == 0) {
         fn_80047464("E1052501 ADXT_AttachAHX", "can not attach AHX.");
     } else {
-        decoder->player = player;
+        decoder->ahx_decoder = player;
         lbl_8017E58C = fn_80051DC4;
         lbl_8017A280[0] = fn_80051CC0;
         lbl_8017A284[0] = fn_800542B4;

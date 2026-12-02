@@ -1583,7 +1583,7 @@ typedef struct CarDbgEntry {
     u32 flags;
     u16 id;
     u8 pad_06[2];
-    Sig_fn_80036070_Fn80036070Data *data;
+    u32 data; /* console address of the texture (the 0x20-byte item holds no host pointer) */
     u8 pad_0C[0x14];
 } CarDbgEntry;
 
@@ -2863,7 +2863,7 @@ extern u32 fn_1_12AAC8(void *);
 extern void fn_1_12AB38(void *);
 extern void fn_1_12ABB4(void *);
 extern uptr fn_1_12AC00(unsigned char *value);
-extern void *fn_1_12AC28(const char *path, u32 *arg1, u32 *arg2);
+extern void *fn_1_12AC28(const char *path, void **arg1, void **arg2);
 extern CarModelInfo *fn_1_12ADA0(const char *path, void *texture);
 extern void *fn_1_12ADC8(const char *path, void *texture, void **buffer, u32 *size);
 extern void fn_1_14D728(s16 *ids, CarPart *parts);
@@ -5582,7 +5582,7 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
                 sprintf((void *)buf, (void *)lbl_1_data_20548, buf);
             }
             if (arg2 != 0) {
-                texture = fn_1_12AC28(buf, &car->unk_3C0[n], &car->unk_3E0[n]);
+                texture = fn_1_12AC28(buf, (void **)&car->unk_3C0[n], (void **)&car->unk_3E0[n]);
             } else {
                 car->unk_3C0[n] = 0;
                 texture = ((void *)fn_1_12AC00((void *)buf));
@@ -7043,7 +7043,7 @@ s8 fn_1_83D28(Car *car, f32 scale)
 
     level = fn_1_84124(car, 1, 0, (void *)&value);
     if (car->unk_390 & 0x04000000) {
-        object = *car->unk_3A0->unk_344[level]->unk_8;
+        object = (CarModel *)FZGX_MMU_ADDR(car->unk_3A0->unk_344[level]->unk_8->unk_0);
     } else {
         object = *car->lods[level].models;
     }
@@ -7119,7 +7119,7 @@ f32 fn_1_84038(Car *obj, s16 index, u8 use_table, f32 value) {
     Fn184038Result result;
 
     if (use_table != 0) {
-        model = obj->unk_3A0->unk_344[index]->unk_4;
+        model = (CarModel *)FZGX_MMU_ADDR(obj->unk_3A0->unk_344[index]->unk_4);
     } else {
         model = obj->lods[index].models[0];
     }
@@ -7579,7 +7579,7 @@ void fn_1_84860(Car *car) {
         return;
     }
     if (flags & 0x4000000) {
-        target = *car->unk_3A0->unk_344[idx]->unk_8;
+        target = (CarModel *)FZGX_MMU_ADDR(car->unk_3A0->unk_344[idx]->unk_8->unk_0);
     } else {
         target = *car->lods[idx].models;
     }
@@ -12064,12 +12064,12 @@ void fn_1_8CC04(CarDbgObj *obj, s8 sel, s16 x, s16 y, u32 value, f32 scale) {
         if (e != NULL) {
             fn_1_A8DD4("texno[%2d]\n", e->id);
         }
-        if (e == NULL || e->data == NULL) {
+        if (e == NULL || e->data == 0) {
             fn_1_A8DD4("NULL\n");
         } else if (e->flags & 0x200000) {
             fn_1_A8DD4("CmnTex\n");
         } else {
-            fn_80036070(e->data, &w20, &width, &height, &w1C, &w18, &w14, &b0C);
+            fn_80036070((Sig_fn_80036070_Fn80036070Data *)FZGX_MMU_ADDR(e->data), &w20, &width, &height, &w1C, &w18, &w14, &b0C);
             rect.x0 = cx;
             rect.y0 = cy;
             t = scale * ((f32)width / height);
@@ -12078,7 +12078,7 @@ void fn_1_8CC04(CarDbgObj *obj, s8 sel, s16 x, s16 y, u32 value, f32 scale) {
             rect.y1 = cy + ((t < scale) ? t : scale);
             rect.z = -1.0f;
             fn_1_A8DD4("%3dX%3d\n", width, height);
-            fn_800084E8(e->data, &rect);
+            fn_800084E8((Sig_fn_80036070_Fn80036070Data *)FZGX_MMU_ADDR(e->data), &rect);
         }
     }
 }

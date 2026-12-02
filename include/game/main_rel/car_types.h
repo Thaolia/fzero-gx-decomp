@@ -65,8 +65,8 @@ typedef struct CarTexList {
 /* one level of detail of a part set */
 typedef struct CarPartLod {
     u32 unk_0;
-    CarModel *unk_4;
-    CarModel **unk_8;
+    u32 unk_4;                /* console address of the models' base (fn_80078DA8_out.unk_4) */
+    CarModelEntry *unk_8;     /* the model table: entries[i].unk_0 is a console address */
 } CarPartLod;
 
 /* one of the three part sets a machine's unk_3A0 points to (fn_1_818BC hands each machine
@@ -275,9 +275,9 @@ typedef struct Car {
     s16 cv;
     s16 lod;
     s32 unk_3BC;
-    u32 unk_3C0[8];
-    u32 unk_3E0[8];
-    u32 unk_400[5];
+    uptr unk_3C0[8]; /* heap buffers (fn_1_12AC28 stores a pointer through *arg1) */
+    uptr unk_3E0[8]; /* their sizes, stored through a pointer-sized slot */
+    uptr unk_400[5]; /* heap buffers (fn_1_12ADC8) */
     u32 unk_414[5];
     u8 pad_428[0x18];
 } Car;

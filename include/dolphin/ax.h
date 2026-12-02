@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "layout_check.h"
+#include "mmu_addr.h"
 #include "dolphin/ax_profile.h"
 
 typedef struct AXPBMIX {
@@ -78,12 +79,12 @@ typedef struct AXPB {
     AXPBSRC src;
     AXPBADPCMLOOP adpcmLoop;
     AXPBLPF lpf;
-    u16 pad[25];
+    u16 pad[21];
 } AXPB;
 
 CHECK_OFFSET_FIXED(AXPB, state, 0xE);
 CHECK_OFFSET_FIXED(AXPB, addr, 0x6E);
-CHECK_SIZE_FIXED(AXPB, 0xF4);
+CHECK_SIZE_FIXED(AXPB, 0xEC);
 
 typedef void (*AXVoiceCallback)(void *voice);
 
@@ -132,7 +133,25 @@ CHECK_OFFSET_FIXED(AXVPB, index, 0x18);
 CHECK_OFFSET_FIXED(AXVPB, updateData, 0x34);
 CHECK_OFFSET_FIXED(AXVPB, pb, 0x138);
 CHECK_OFFSET_FIXED(AXVPB, pb.state, 0x146);
-CHECK_SIZE_FIXED(AXVPB, 0x22C);
+CHECK_SIZE_FIXED(AXVPB, 0x224);
+
+/* The CPU-side links of a voice (next, prev, next1, callback, updateWrite, itdBuffer) are the
+ * 32-bit words retail stores; the port's sasnd/AX layer reads this block by offset, so they stay
+ * words on a 64-bit host and go through the MMU handle table. Under MWCC they are the pointers
+ * themselves. The table lbl_80164D60+0x8B00 holds 0x40 of these, 0x224 bytes apart. */
+#ifdef __MWERKS__
+#define AXVPB_LINK(field) (field)
+#define AXVPB_LINK_SET(field, vpb) ((field) = (vpb))
+#define AXVPB_CALLBACK(field) (field)
+#define AXVPB_CALLBACK_SET(field, fn) ((field) = (fn))
+#define AXVPB_BUF_SET(field, buf) ((field) = (buf))
+#else
+#define AXVPB_LINK(field) ((struct _AXVPB *)FZGX_MMU_ADDR(field))
+#define AXVPB_LINK_SET(field, vpb) ((field) = FZGX_MMU_HANDLE(vpb))
+#define AXVPB_CALLBACK(field) ((AXVoiceCallback)FZGX_MMU_ADDR(field))
+#define AXVPB_CALLBACK_SET(field, fn) ((field) = FZGX_MMU_HANDLE((const void *)(fn)))
+#define AXVPB_BUF_SET(field, buf) ((field) = FZGX_MMU_HANDLE(buf))
+#endif
 
 CHECK_SIZE_FIXED(AXPROFILE, 0x38);
 

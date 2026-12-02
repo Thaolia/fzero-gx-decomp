@@ -29,73 +29,42 @@ typedef struct fn_12_20CE8_SfdHandle fn_12_20CE8_SfdHandle;
 
 #include "adx/adxt.h"
 
-typedef struct fn_12_206B8_SfdTimerState {
-    union {
-        unsigned char padding_extent[1504];
-        struct {
-            unsigned char padding_unknown_02EC[748];
-            unsigned char unknown_02EC[0x2C4];
-        } view_unknown_02EC;
-    } fields;
-} fn_12_206B8_SfdTimerState;
+#include "sofdec/sfd_timer_state.h"
 
 struct fn_12_206B8_SfdHandle {
-    union {
-        unsigned char padding_extent[13720];
-        struct {
-            unsigned char padding_timer_state[3184];
-            fn_12_206B8_SfdTimerState timer_state;
-        } view_timer_state;
-    } fields;
+    unsigned char unknown_0000[0xCC0];
+    fn_12_20CE8_SfdTimerState timer_state;
 };
 
 typedef struct fn_12_2105C_MovieModule_u1 fn_12_2105C_MovieModule_u1;
 
 struct fn_12_2105C_MovieModule_u1 {
-    u8 pad0000[0xe70];
-    int fieldE70;
-    int fieldE74;
-    u8 padE78[0x1b78 - 0xe78];
+    u8 pad0000[0xcc0];
+    fn_12_20CE8_SfdTimerState timer;
+    u8 pad_timer_end[0x1b78 - 0xcc0 - sizeof(fn_12_20CE8_SfdTimerState)];
     int field1b78;
     int field1b7c;
     int field1b80;
 };
 
-typedef struct fn_12_202FC_SfdTimerState {
-    union {
-        unsigned char padding_extent[1504];
-        struct {
-            unsigned char padding_unknown_02EC[748];
-            unsigned char unknown_02EC[0x2C4];
-        } view_unknown_02EC;
-    } fields;
-} fn_12_202FC_SfdTimerState;
-
 typedef struct fn_12_202FC_SfdHandle fn_12_202FC_SfdHandle;
 
 struct fn_12_202FC_SfdHandle {
-    union {
-        unsigned char padding_extent[13720];
-        struct {
-            unsigned char padding_timer_state[3184];
-            fn_12_202FC_SfdTimerState timer_state;
-        } view_timer_state;
-    } fields;
+    unsigned char unknown_0000[0xCC0];
+    fn_12_20CE8_SfdTimerState timer_state;
 };
 
 typedef struct MovieModule_u3 {
     u8 pad_0[0x48];
     s32 unk_48;
-    u8 pad_4C[0xF60 - 0x4C];
-    u8 unk_F60[1];
+    u8 pad_4C[0xcc0 - 0x4C];
+    fn_12_20CE8_SfdTimerState timer;
 } MovieModule_u3;
 
 typedef struct Pair64 {
     s64 a;
     s64 b;
 } Pair64;
-
-#include "sofdec/sfd_timer_state.h"
 
 struct fn_12_20CE8_SfdHandle {
     unsigned char unknown_0000[0xCC0];
@@ -218,9 +187,7 @@ static inline SfdAdxtWork *fn_12_202FC_sfadxt_GetWork(fn_12_202FC_SfdHandle *han
 }
 
 static inline SfdTestWork *fn_12_202FC_sfadxt_GetTestWork(fn_12_202FC_SfdHandle *handle) {
-    return (SfdTestWork *)(handle->fields.view_timer_state.timer_state.fields.view_unknown_02EC
-                               .unknown_02EC +
-                           4);
+    return (SfdTestWork *)handle->timer_state.unknown_02A0;
 }
 
 int fn_12_202FC(fn_12_202FC_SfdHandle *handle, int state) {
@@ -284,12 +251,12 @@ int fn_12_20448(SfdMovie *arg0) {
 typedef struct fn_12_20474_MovieModule_u1 {
     u8 pad_0000[0x50];
     int field_0050;
-    u8 pad_0054[0xf0c];
-    u8 field_0f60[1];
+    u8 pad_0054[0xcc0 - 0x54];
+    fn_12_20CE8_SfdTimerState timer;
 } fn_12_20474_MovieModule_u1;
 
 int fn_12_20474(fn_12_20474_MovieModule_u1 *arg0) {
-    void *movie_module = (u8 *)arg0 + 0xf60;
+    void *movie_module = arg0->timer.unknown_02A0;
     void *movie;
     SfdAdxtWork *movie_data;
 
@@ -354,7 +321,7 @@ s32 fn_12_205BC(MovieModule_u3 *arg0, s32 *arg1, s32 *arg2) {
     void *movie;
     void *obj;
 
-    obj = arg0->unk_F60;
+    obj = arg0->timer.unknown_02A0;
     md = SFD_MOVIE_ADXT_WORK(arg0);
     movie = md->decoder;
 
@@ -384,9 +351,7 @@ s32 fn_12_205BC(MovieModule_u3 *arg0, s32 *arg1, s32 *arg2) {
 
 /* fzgx:begin fn_12_206B8 */
 static inline SfdTestWork *sfadxt_GetTestWork(fn_12_206B8_SfdHandle *handle) {
-    return (SfdTestWork *)(handle->fields.view_timer_state.timer_state.fields.view_unknown_02EC
-                               .unknown_02EC +
-                           4);
+    return (SfdTestWork *)handle->timer_state.unknown_02A0;
 }
 
 int fn_12_206B8(fn_12_206B8_SfdHandle *handle, SfdAdxtWork *work) {
@@ -439,8 +404,8 @@ typedef ADXTHandle fn_12_208C4_Movie;
 typedef struct fn_12_208C4_MovieModule {
     u8 pad_0000[0x50];
     int field_0050;
-    u8 pad_0054[0xf0c];
-    u8 field_0f60[1];
+    u8 pad_0054[0xcc0 - 0x54];
+    fn_12_20CE8_SfdTimerState timer;
 } fn_12_208C4_MovieModule;
 
 #pragma opt_propagation off
@@ -498,7 +463,7 @@ int fn_12_208C4(fn_12_208C4_MovieModule *arg0) {
     movie_handle = movie_data.value->decoder;
     movie_data.value->paused = 1;
     ADXT_Pause(movie_handle, 1);
-    fn_12_309B8(arg0->field_0f60, 1);
+    fn_12_309B8(arg0->timer.unknown_02A0, 1);
     fn_12_2E41C(arg0, (void (*)(void))fn_12_205BC, 2);
     fn_12_2D7DC((u8 *)arg0, 15, 2);
     return 0;
@@ -872,7 +837,7 @@ static inline void fn_12_2105C_step3(fn_12_2105C_MovieModule_u1 *m, int flag) {
     void *movie = s->decoder;
     int st;
     int err;
-    void *obj = (u8 *)m + 0xf60;
+    void *obj = ((SfdTimerHandle *)m)->timer.unknown_02A0;
 
     st = fn_8004C658( (ADXTHandle *)(void *)(movie));
     err = fn_8004BD9C( (ADXTHandle *)(void *)(movie));
@@ -956,7 +921,7 @@ static inline void fn_12_2105C_step5(fn_12_2105C_MovieModule_u1 *m) {
 static inline void fn_12_2105C_step6(fn_12_2105C_MovieModule_u1 *m) {
     void *movie = SFD_MOVIE_ADXT_WORK(m)->decoder;
 
-    if (m->fieldE70 == m->fieldE74) {
+    if (m->timer.window_head == m->timer.window_tail) {
         int h = fn_8004C10C( (ADXTHandle *)(void *)(movie));
         int w = fn_8004C0B4( (ADXTHandle *)(void *)(movie));
         if (h > 0 && w > 0) {

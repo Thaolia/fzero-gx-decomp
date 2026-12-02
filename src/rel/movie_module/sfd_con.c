@@ -1,38 +1,21 @@
 #include "types.h"
 #include "sofdec/sfd_media_info.h"
+#include "sofdec/sfd_timer_state.h"
 
 struct Sig_fn_12_215F4_Arg2 {
     u32 unk_0;
 };
 
-typedef struct MovieState_u1 {
-    u8 unk_000[0x1a8];
-    int pending;
-    u8 unk_1ac[4];
-    s32 head;
-    s32 tail;
-    int entries[0x20];
-} MovieState_u1;
-
 typedef struct MovieModule_u1 {
     u8 unk_000[0xcc0];
-    MovieState_u1 state;
+    fn_12_20CE8_SfdTimerState state;
 } MovieModule_u1;
 
 typedef struct Sig_fn_12_6A90_MovieModule { s32 state; } Sig_fn_12_6A90_MovieModule;
 
-typedef struct fn_12_22FBC_MovieState {
-    u8 pad_0[0x1a8];
-    s32 value_1a8;
-    u8 pad_1ac[4];
-    s32 count_1b0;
-    s32 index_1b4;
-    s32 entries_1b8[1];
-} fn_12_22FBC_MovieState;
-
 typedef struct MovieModule {
     u8 pad_cc0[0xcc0];
-    fn_12_22FBC_MovieState state;
+    fn_12_20CE8_SfdTimerState state;
 } MovieModule;
 
 typedef struct Sig_fn_12_654C_MovieValues {
@@ -185,18 +168,18 @@ __declspec(section ".data") u8 lbl_12_bss_69B0[12] __attribute__((aligned(16)));
 
 s32 fn_12_22FBC(MovieModule *module, s32 *out_entry, s32 *out_value) {
     u8 local[8];
-    fn_12_22FBC_MovieState *state = &module->state;
+    fn_12_20CE8_SfdTimerState *state = &module->state;
     s32 result;
 
     fn_12_24970(local);
-    if (state->count_1b0 - state->index_1b4 <= 0) {
+    if (state->window_head - state->window_tail <= 0) {
         result = 0;
         *out_entry = -1;
     } else {
         result = 1;
-        *out_value = state->value_1a8;
-        *out_entry = state->entries_1b8[state->index_1b4 % 32];
-        state->index_1b4++;
+        *out_value = state->window_value;
+        *out_entry = state->window_samples[state->window_tail % 32];
+        state->window_tail++;
     }
     fn_12_24950(local);
     return result;
@@ -209,17 +192,17 @@ s32 fn_12_22FBC(MovieModule *module, s32 *out_entry, s32 *out_value) {
 
 int fn_12_23078(MovieModule_u1 *module, int entry, int value) {
     u8 local[8];
-    MovieState_u1 *state = &module->state;
+    fn_12_20CE8_SfdTimerState *state = &module->state;
     int pending = value;
 
     fn_12_24970(local);
-    if (state->head - state->tail >= 0x20) {
+    if (state->window_head - state->window_tail >= 0x20) {
         pending = 0;
     } else {
-        state->pending = pending;
-        state->entries[state->head % 0x20] = entry;
+        state->window_value = pending;
+        state->window_samples[state->window_head % 0x20] = entry;
         pending = 1;
-        state->head++;
+        state->window_head++;
     }
     fn_12_24950(local);
     return pending;
@@ -230,26 +213,19 @@ int fn_12_23078(MovieModule_u1 *module, int entry, int value) {
 /* --- rel/movie_module/fn_12_23120.c --- */
 /* --- rel/movie_module/fn_12_23120.c --- */
 
-typedef struct MovieModuleState {
-    u8 pad_000[0x120];
-    int field_120;
-    int field_124;
-    int field_128[32];
-} MovieModuleState;
-
 void fn_12_23120(void *arg0, int arg1) {
-    MovieModuleState *state = (MovieModuleState *)((u8 *)arg0 + 0xcc0);
+    fn_12_20CE8_SfdTimerState *state = &((SfdTimerHandle *)arg0)->timer;
     int local;
     int next;
     int total;
 
     fn_12_24970(&local);
-    state->field_120 += arg1;
-    next = state->field_124;
+    state->sample_total += arg1;
+    next = state->sample_index;
     next = next + 1;
-    total = state->field_120;
-    state->field_128[next % 32] = total;
-    state->field_124 = next;
+    total = state->sample_total;
+    state->sample_history[next % 32] = total;
+    state->sample_index = next;
     fn_12_24950(&local);
 }
 /* fzgx:end fn_12_23120 */

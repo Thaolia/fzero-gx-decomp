@@ -1,4 +1,5 @@
 #include "types.h"
+#include "adx/adx_bsc.h"
 
 
 /* --- dol/fn_800433A4.c --- */
@@ -12,30 +13,19 @@ void fn_800433A4(void *arg0) {
 }
 
 /* --- dol/fn_800433D0.c --- */
-struct fn_800433D0_Arg0 {
-    u8 pad_0[0xB4];
-    s32 unk_B4;
-    s32 unk_B8;
-};
-
-void fn_800433D0(struct fn_800433D0_Arg0 *arg0, s32 value) {
-    arg0->unk_B4 = value;
-    arg0->unk_B8 = value / 96;
+void fn_800433D0(AdxBasicDecoderExt *arg0, s32 value) {
+    arg0->ahx_max_decoded_samples = value;
+    arg0->ahx_max_decoded_blocks = value / 96;
 }
 
 /* --- dol/fn_800433F4.c --- */
 /* --- dol/fn_800433F4.c --- */
 extern void (*lbl_8017A284[])(struct AhxPlayer *, void *);
 
-struct fn_800433F4_Arg0 {
-    u8 pad_0[0xB0];
-    struct AhxPlayer *player;
-};
-
-void fn_800433F4(struct fn_800433F4_Arg0 *arg0, void *arg1) {
+void fn_800433F4(AdxBasicDecoderExt *arg0, void *arg1) {
     struct AhxPlayer *player;
 
-    player = arg0->player;
+    player = (struct AhxPlayer *)arg0->ahx_decoder;
     if (player != 0) {
         lbl_8017A284[0](player, arg1);
     }

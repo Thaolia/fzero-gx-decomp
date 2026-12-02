@@ -3,6 +3,7 @@
 #include "psvec.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
+#include "mmu_addr.h"
 
 typedef struct {
     f32 x;
@@ -10,19 +11,29 @@ typedef struct {
     f32 z;
 } BgTowVec;
 
-/* A stage object handed to the background (0x40 bytes). */
+/* A stage object handed to the background (0x40 bytes): a course placement (ColiSub54), whose
+ * pointers (unk_8, then the four after the scale) the background reads where they widen. */
 typedef struct {
     u32 flags;
     u32 unk_4;
-    u32 unk_8;
+    uptr unk_8;
     BgTowVec pos;
     s16 rotX;
     s16 rotY;
     s16 rotZ;
     s16 unk_1E;
     BgTowVec scale;
-    u8 pad_2C[0x14];
+    u8 pad_2C[4];
+    uptr unk_30;
+    uptr unk_34;
+    uptr unk_38;
+    uptr unk_3C;
 } BgTowObj;
+CHECK_SIZE(BgTowObj, 0x40);
+CHECK_OFFSET(BgTowObj, unk_38, 0x38);
+#if !FZGX_RETAIL_LAYOUT
+typedef char bg_tow_obj_host_check[(sizeof(BgTowObj) == 0x58 && __builtin_offsetof(BgTowObj, unk_38) == 0x48) ? 1 : -1];
+#endif
 
 /* The search lights: the main object, the other parts and one camera setup per viewport. */
 typedef struct {
@@ -411,12 +422,13 @@ void fn_1_154164(BgTowWork *work, const BgTowVec *offset, void *rotation, s32 al
 /* fzgx:end fn_1_154164 */
 
 /* fzgx:begin fn_1_1543E8 */
-u32 fn_1_1543E8(s32 kind, void **source) {
+/* source points at the 32-bit model handle of the course's model record (fn_1_9CF78) */
+u32 fn_1_1543E8(s32 kind, u32 *source) {
     BgTowWork *work = (BgTowWork *)lbl_1_data_2A7E0.unk_3C;
 
     switch (kind) {
     case 0:
-        work->model = *source;
+        work->model = (void *)FZGX_MMU_ADDR(*source);
         break;
     default:
         break;

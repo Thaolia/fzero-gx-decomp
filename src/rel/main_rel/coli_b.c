@@ -5343,14 +5343,14 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
  f32 v5, v16, v36, v41, v2, v45, v49, v52, v54, v60, v66;
  f32 v6, v7, v28, v30, v31, v32;
  s32 v14;
- if ((v0&0x80) && H(0x4e0)<120) {
+ if ((v0&0x80) && H(BODY_TAIL(0x4e0))<120) {
   v1=B(0x197);
   if(v1>60) { F(0x200)=K(C); F(0x204)=K(24C); }
   else B(0x197)=v1+1;
   return K(C);
  }
  v5=F(0x200);
- if(U(0x58c)&4) {
+ if(U(BODY_TAIL(0x58c))&4) {
   if(v5<K(C) || B(0x197)>=30) v5=K(C);
  } else {
   if(v5<K(C) || F(0x204)>K(C)) v5=K(C);
@@ -5376,8 +5376,8 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
  arg1=(arg1/F(8));
  if((s8)B(0x474)!=-1) {
   v9=(v1>>6)&1;
-  if(H(0x4c6)) { U(0)=v1&~0x40; H(0x4c6)--; }
-  if(v9 != 0) { if(H(0x4c6)) H(0x4c6)++; else H(0x4c6)=6; }
+  if(H(BODY_TAIL(0x4c6))) { U(0)=v1&~0x40; H(BODY_TAIL(0x4c6))--; }
+  if(v9 != 0) { if(H(BODY_TAIL(0x4c6))) H(BODY_TAIL(0x4c6))++; else H(BODY_TAIL(0x4c6))=6; }
  }
  v1=U(0);
  if(v1&0x400000) {
@@ -5389,7 +5389,7 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
   if(v16<K(68)) v16=K(68);
   F(0x228)=(F(0x228)+(f32)((K(78)*F(0x230))*v16));
   fn_1_F7338(*(s8 *)(arg0+0x474), 3, 15);
-  if(B(0x4b2)<100) B(0x4b2)++;
+  if(B(BODY_TAIL(0x4b2))<100) B(BODY_TAIL(0x4b2))++;
  } else if(B(0x18a)) {
   U(0)=v1&~0x40; U(0)|=0x20;
  } else if((v1&0x40) && F(0x184)>K(14) && v5>K(C)) {
@@ -5417,11 +5417,11 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
  if(F(0x228)<K(C)) F(0x228)=K(C);
  v5 *= (K(28)*F(0x220));
  if(U(0)&0x20) {
-  if(B(0x18b)) { F(0x184)=(F(0x184)-(f32)(K(260)*F(0x4dc))); B(0x18b)--; }
+  if(B(0x18b)) { F(0x184)=(F(0x184)-(f32)(K(260)*F(BODY_TAIL(0x4dc)))); B(0x18b)--; }
   if(--B(0x18a)==0 && F(0x17c)>K(264)) {
    v36=((F(0x17c)-K(264))/K(258));
    if(v36>K(168)) v36=K(168);
-   if(v36>H(0x4c6)) H(0x4c6)=v36;
+   if(v36>H(BODY_TAIL(0x4c6))) H(BODY_TAIL(0x4c6))=v36;
   }
   if(F(0x184)<K(C8)) {
    F(0x184)=K(C8); B(0x18b)=0;
@@ -5454,7 +5454,7 @@ f32 fn_1_26F34(uptr arg0, f32 arg1, f32 arg2, f32 arg3) {
  if(F(0x200)<K(14)) v52=(v52*(K(40)+(f32)(K(11C)*F(0x200))));
  F(0x224)=(v41-v52);
  if(F(0x204)>K(40)) { if(B(0x197)<30) B(0x197)++; } else B(0x197)=0;
- if(U(0x58c)&4) {
+ if(U(BODY_TAIL(0x58c))&4) {
   if(B(0x197)>=15) v54=(F(0x204)*(K(1C)*v49)); else v54=K(C);
  } else v54=(F(0x204)*(K(1C)*v49));
  if(v54>K(A4)) v54=K(A4);

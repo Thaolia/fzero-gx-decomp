@@ -9,6 +9,7 @@
 #include "rel/main_rel/bg_cas.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
+#include "mmu_addr.h"
 
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(s32);
@@ -708,7 +709,7 @@ int fn_1_FB770(int flag, u32 *value) {
 
     switch (flag) {
     case 0:
-        object->unk_170 = *value;
+        object->unk_170 = FZGX_MMU_ADDR(*value);
         break;
     default:
         break;

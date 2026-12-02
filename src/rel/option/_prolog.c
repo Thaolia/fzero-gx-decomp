@@ -5401,11 +5401,16 @@ u8 *fn_4_A82C(u8 *s) {
 
 /* fzgx:begin fn_4_AB30 noprologue */
 #include "types.h"
+#include "rel/main_rel/card_request.h"
 
+/* the memory card menu record memcard.c's views (McMenu, McState, ...) share: its buffer pointer
+ * moves what follows where pointers widen */
 typedef struct {
     u32 unk_0;
     u8 unk_4;
-    u8 pad_5[0x1D];
+    u8 pad_5[3];
+    CardRequestBuf buf;
+    u8 pad_14[0xE];
     u8 unk_22;
     u8 pad_23[0x25];
 } Obj_4_bss_5630;

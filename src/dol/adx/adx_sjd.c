@@ -217,8 +217,8 @@ extern u8 *fn_80057DB0(SJ *sj);
 extern s32 fn_80057DA8(SJ *sj);
 extern s32 fn_80057DA0(SJ *sj);
 extern void fn_80047464(const char *msg1, const char *msg2);
-extern u32 fn_800433D0(void *, u32);
-extern void fn_800433F4(void *, void *);
+extern void fn_800433D0(AdxBasicDecoderExt *, s32);
+extern void fn_800433F4(AdxBasicDecoderExt *, void *);
 extern void fn_80046718(void);
 extern void fn_80046738(void);
 

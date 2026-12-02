@@ -411,7 +411,7 @@ typedef struct EnemyCtrlFace {
     u32 unk_38;
     u32 unk_3C;
     u8 pad_40[0x20];
-    u32 unk_60;
+    uptr unk_60;
 } EnemyCtrlFace;
 
 /* _prologue */

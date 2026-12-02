@@ -507,7 +507,7 @@ extern void fn_80072558(void);
 extern void fn_1_A8DD4(const char *format, ...);
 extern void fn_1_A8F40(u8 arg0);
 extern FnA8528Config *lbl_801A6D00;
-extern u32 mathutil_mtxA_rotate_y(u32);
+extern void mathutil_mtxA_rotate_y(u32);
 extern void mathutil_mtxA_rotate_z(s32);
 extern void lbl_8006D758(void);
 extern void lbl_8006E14C(f32);

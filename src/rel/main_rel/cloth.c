@@ -7,6 +7,8 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx.h"
 #include "fpscr.h"
+#include "mmu_addr.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/game_mode.h"
 
 
@@ -268,11 +270,11 @@ void fn_1_101BC4(uptr arg0) {
         v1 = (uptr)fn_80077B64((struct Sig_fn_80077B64_fn_80077B64_Arg0 *)arg0);
         v2 = fn_80077B14( (struct Obj1024F8 *)((struct fn_1_101BC4_Sig_fn_80077B14_fn_80077B14_Arg0 *)arg0));
         p_lbl_1_bss_85250->unk_18 = (Obj_1_bss_85250_At18 *)
-            fn_1_4630(*(int *)&lbl_801A6410, *(u32 *)v1 * 68, (const char *)&lbl_1_data_3F17C, 287);
+            fn_1_4630(*(int *)&lbl_801A6410, FZGX_BE32_LOAD((u32 *)v1) * 68, (const char *)&lbl_1_data_3F17C, 287);
         v3 = p_lbl_1_rodata_77F8->unk_48;
         v4 = 0;
         p_lbl_1_bss_85250->unk_1C = 0;
-        while (v4 < *(u32 *)v1) {
+        while (v4 < FZGX_BE32_LOAD((u32 *)v1)) {
             v10 = (uptr)p_lbl_1_bss_85250->unk_18;
             v0 = p_lbl_1_bss_85250->unk_1C;
             v14 = -1;
@@ -300,7 +302,13 @@ void fn_1_101BC4(uptr arg0) {
             } else {
                 v20 = v0 * 68;
                 v6 = v10 + v20;
+#ifdef __MWERKS__
+                /* WARNING: compiler-diff device, not original code: the volatile copy, the other branch byte-swaps */
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 40), (struct fn_1_101BC4_Copy12 *)v2);
+#else
+                /* the vertex is big-endian in the model, the node record host data */
+                FZGX_BE_WORD3_COPY(struct fn_1_101BC4_Copy12, v6 + 40, v2);
+#endif
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 28), (struct fn_1_101BC4_Copy12 *)(v6 + 40));
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 16), (struct fn_1_101BC4_Copy12 *)(v6 + 28));
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 52), &p_lbl_1_rodata_77F8->unk_38);
@@ -592,12 +600,12 @@ void fn_1_1024F8(void) {
         return;
     }
     out = (Dst1024F8 *)fn_80077B14(obj);
-    if (obj->unk_4 & 0x10) {
+    if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
         for (i = 0; i < p->unk_1C; i++) {
             Node1024F8 *n = (Node1024F8 *)B;
             n->pos = n->vel;
             for (j = 0; j < N->unk_2; j++) {
-                out[N->unk_4[j]].v = N->pos;
+                FZGX_BE_WORD3_ASSIGN(out[N->unk_4[j]].v, N->pos);
             }
         }
     }
@@ -610,7 +618,7 @@ void fn_1_1024F8(void) {
             t = lbl_1_rodata_7898 * lbl_8006D188((s16)((lbl_801A66A0 + i * i * i) << 9));
             NF->z += t;
             for (j = 0; j < N->unk_2; j++) {
-                out[N->unk_4[j]].v = N->pos;
+                FZGX_BE_WORD3_ASSIGN(out[N->unk_4[j]].v, N->pos);
             }
         }
     }
@@ -802,7 +810,7 @@ void fn_1_102750(void) {
     for (i = 0, n = st->unk_18; i < st->unk_1C; i++, n++) {
         if (n->unk_1 == 1 && (n->unk_0 & 1) == 0) {
             for (j = 0; j < n->unk_2; j++) {
-                out[n->unk_4[j]].unk_0 = n->unk_10;
+                FZGX_BE_VEC3_STORE(&out[n->unk_4[j]].unk_0, &n->unk_10);
             }
         }
     }
@@ -950,7 +958,7 @@ void fn_1_102C08(void) {
     }
     for (i = 0, n = st->unk_18; i < st->unk_1C; i++, n++) {
         for (j = 0; j < n->unk_2; j++) {
-            out[n->unk_4[j]].unk_0 = n->unk_10;
+            FZGX_BE_VEC3_STORE(&out[n->unk_4[j]].unk_0, &n->unk_10);
         }
     }
 }
@@ -1087,13 +1095,13 @@ void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
     t += anim->start;
     t /= lbl_1_rodata_78D0;
     if (anim->count_x != 0) {
-        obj->rot_x = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_x, (void *)(uptr)anim->count_x, t);
+        obj->rot_x = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_x, (void *)FZGX_MMU_ADDR(anim->count_x), t);
     }
     if (anim->count_y != 0) {
-        obj->rot_y = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_y, (void *)(uptr)anim->count_y, t);
+        obj->rot_y = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_y, (void *)FZGX_MMU_ADDR(anim->count_y), t);
     }
     if (anim->count_z != 0) {
-        obj->rot_z = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_z, (void *)(uptr)anim->count_z, t);
+        obj->rot_z = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_z, (void *)FZGX_MMU_ADDR(anim->count_z), t);
     }
 }
 #undef v1

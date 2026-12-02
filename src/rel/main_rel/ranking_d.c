@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 #include "layout_check.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/stage_object.h"
 
 extern void fn_80008BEC(void *dst, int value, int size);
@@ -686,25 +687,26 @@ void fn_1_15B654(void) {
 /* fzgx:end fn_1_15B654 */
 
 /* fzgx:begin fn_1_15B698 */
-u32 fn_1_15B698(s32 kind, void **value) {
+/* value points at the 32-bit model handle of the model record (fn_1_9CF78) */
+u32 fn_1_15B698(s32 kind, u32 *value) {
     StageObject *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     switch (kind) {
     case 3:
-        obj->models[0] = *value;
+        obj->models[0] = (void *)FZGX_MMU_ADDR(*value);
         break;
     case 1:
-        obj->models[3] = *value;
+        obj->models[3] = (void *)FZGX_MMU_ADDR(*value);
         break;
     case 2:
-        obj->models[4] = *value;
+        obj->models[4] = (void *)FZGX_MMU_ADDR(*value);
         break;
     case 4:
-        obj->models[1] = *value;
+        obj->models[1] = (void *)FZGX_MMU_ADDR(*value);
         break;
     case 0:
-        obj->models[2] = *value;
+        obj->models[2] = (void *)FZGX_MMU_ADDR(*value);
         break;
     default:
         break;

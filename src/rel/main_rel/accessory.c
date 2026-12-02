@@ -1290,8 +1290,8 @@ typedef struct {
     u8 pad_158C[0x320];
     uptr unk_18AC;  // 0 loads, 1 stores
     u8 pad_18B0[0x3A8];
-    u32 unk_1C58;  // 7 loads, 2 stores
-    u32 unk_1C5C;  // 7 loads, 2 stores
+    uptr unk_1C58;  // 7 loads, 2 stores
+    uptr unk_1C5C;  // 7 loads, 2 stores
     u8 pad_1C60[0x5FC];
     u32 unk_225C;  // 0 loads, 1 stores
     u32 unk_2260;  // 0 loads, 1 stores
@@ -1425,51 +1425,51 @@ typedef struct {
     u32 unk_0;  // 7 loads, 0 stores
     f32 unk_4;  // 1 loads, 0 stores
     u32 unk_8;  // 28 loads, 0 stores
-    u32 unk_C;  // 40 loads, 0 stores
+    uptr unk_C;  // 40 loads, 0 stores
     u8 pad_10[0x4];
-    u32 unk_14;  // 2 loads, 1 stores
+    uptr unk_14;  // 2 loads, 1 stores
     u32 unk_18;  // 9 loads, 0 stores
-    u32 unk_1C;  // 11 loads, 1 stores
+    uptr unk_1C;  // 11 loads, 1 stores
     u8 pad_20[0x4];
-    u32 unk_24;  // 2 loads, 1 stores
+    uptr unk_24;  // 2 loads, 1 stores
     u8 pad_28[0x4];
-    u32 unk_2C;  // 1 loads, 1 stores
+    uptr unk_2C;  // 1 loads, 1 stores
     u8 pad_30[0xC];
-    u32 unk_3C;  // 1 loads, 1 stores
+    uptr unk_3C;  // 1 loads, 1 stores
     u8 pad_40[0x4];
-    u32 unk_44;  // 1 loads, 1 stores
+    uptr unk_44;  // 1 loads, 1 stores
     u32 unk_48;  // 22 loads, 0 stores
     u32 unk_4C;  // 1 loads, 0 stores
     u32 unk_50;  // 1 loads, 0 stores
-    u32 unk_54;  // 40 loads, 1 stores
+    uptr unk_54;  // 40 loads, 1 stores
     u8 pad_58[0x4];
     u32 unk_5C;  // 1 loads, 0 stores
-    u32 unk_60;  // 1 loads, 1 stores
+    uptr unk_60;  // 1 loads, 1 stores
     u32 unk_64;  // 3 loads, 0 stores
-    u32 unk_68;  // 6 loads, 1 stores
+    uptr unk_68;  // 6 loads, 1 stores
     u32 unk_6C;  // 1 loads, 0 stores
-    u32 unk_70;  // 2 loads, 1 stores
+    uptr unk_70;  // 2 loads, 1 stores
     u32 unk_74;  // 1 loads, 0 stores
-    u32 unk_78;  // 1 loads, 1 stores
+    uptr unk_78;  // 1 loads, 1 stores
     u8 pad_7C[0x1];
     u8 unk_7D;  // 11 loads, 0 stores
     u8 pad_7E[0x2];
-    u32 unk_80;  // 5 loads, 1 stores
-    u32 unk_84;  // 2 loads, 1 stores
+    uptr unk_80;  // 5 loads, 1 stores
+    uptr unk_84;  // 2 loads, 1 stores
     u32 unk_88;  // 1 loads, 0 stores
-    u32 unk_8C;  // 1 loads, 1 stores
-    u32 unk_90;  // 10 loads, 1 stores
+    uptr unk_8C;  // 1 loads, 1 stores
+    uptr unk_90;  // 10 loads, 1 stores
     u32 unk_94;  // 1 loads, 0 stores
-    u32 unk_98;  // 2 loads, 1 stores
+    uptr unk_98;  // 2 loads, 1 stores
     u32 unk_9C;  // 1 loads, 0 stores
-    u32 unk_A0;  // 2 loads, 1 stores
+    uptr unk_A0;  // 2 loads, 1 stores
     u32 unk_A4;  // 7 loads, 0 stores
-    u32 unk_A8;  // 7 loads, 1 stores
+    uptr unk_A8;  // 7 loads, 1 stores
     u32 unk_AC;  // 1 loads, 0 stores
-    u32 unk_B0;  // 2 loads, 1 stores
+    uptr unk_B0;  // 2 loads, 1 stores
     u32 unk_B4;  // 6 loads, 0 stores
-    u32 unk_B8;  // 4 loads, 1 stores
-    u32 unk_BC;  // 5 loads, 1 stores
+    uptr unk_B8;  // 4 loads, 1 stores
+    uptr unk_BC;  // 5 loads, 1 stores
     f32 unk_C0;  // 1 loads, 0 stores
     f32 unk_C4;  // 1 loads, 0 stores
     f32 unk_C8;  // 1 loads, 0 stores
@@ -2028,7 +2028,7 @@ typedef struct {
 /* fn_1_112F40 */
 typedef struct {
     u8 pad_0[0x8];
-    u32 unk_8;  // 58 loads, 0 stores
+    uptr unk_8;  // 58 loads, 0 stores
 } Obj_1_bss_38458_Target_L;
 
 /* fn_1_112F40 */
@@ -2319,8 +2319,8 @@ typedef struct {
     u8 pad_17[0x1];
     u32 unk_18;  // 5 loads, 1 stores
     u32 unk_1C;  // 5 loads, 1 stores
-    u32 unk_20;  // 6 loads, 1 stores
-    u32 unk_24;  // 6 loads, 1 stores
+    uptr unk_20;  // 6 loads, 1 stores
+    uptr unk_24;  // 6 loads, 1 stores
 } Obj_1_bss_6C7A4_L;
 
 /* fn_1_112F40 */
@@ -2369,7 +2369,9 @@ typedef struct {
 /* fn_1_112F40 */
 typedef struct {
     u32 unk_0;  // 43 loads, 26 stores
-    u8 pad_4[0xE];
+    u8 pad_4[0x10];
+    void *unk_14;  // 0 loads, 0 stores
+    u8 pad_18[0x4];
 } Obj_1_bss_6EAB4_L;
 
 /* fn_1_112F40 */
@@ -2458,8 +2460,8 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u32 unk_0;  // 3 loads, 0 stores
-    u32 unk_4;  // 3 loads, 0 stores
+    uptr unk_0;  // 3 loads, 0 stores
+    uptr unk_4;  // 3 loads, 0 stores
     f32 unk_8;  // 4 loads, 0 stores
 } Obj_1_bss_85250_At20_L;
 
@@ -2468,7 +2470,7 @@ typedef struct {
     u32 unk_0;  // 2 loads, 1 stores
     u32 unk_4;  // 7 loads, 2 stores
     u32 unk_8;  // 3 loads, 1 stores
-    u32 unk_C;  // 2 loads, 3 stores
+    uptr unk_C;  // 2 loads, 3 stores
     Obj_1_bss_38458_Target_L *unk_10;  // 7 loads, 3 stores
     u32 unk_14;  // 4 loads, 3 stores
     Obj_1_bss_85250_At18_L *unk_18;  // 35 loads, 3 stores
@@ -2481,8 +2483,8 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u32 unk_0;  // 3 loads, 2 stores
-    u32 unk_4;  // 5 loads, 2 stores
+    uptr unk_0;  // 3 loads, 2 stores
+    uptr unk_4;  // 5 loads, 2 stores
 } Obj_1_bss_85280_L;
 
 /* fn_1_112F40 */
@@ -4653,6 +4655,7 @@ void fn_1_108128(Fn108128Context *context, u32 stride) {
 /* fzgx:end fn_1_108128 */
 
 /* fzgx:begin fn_1_10846C */
+#include "fzgx_endian.h"
 /* VIEWS */
 #define lbl_801A6410 (*(u32 *)&lbl_801A6410)
 #define REL_MAIN_REL_GLOBALS_H
@@ -4675,14 +4678,34 @@ static inline f32 distSq10846C(Vec3 *a, Vec3 *b) {
     f32 dx = a->x;
     f32 dy = a->y;
     f32 dz = a->z;
-    dx -= b->x;
-    dy -= b->y;
-    dz -= b->z;
+    dx -= FZGX_BE_F32_LOAD(&b->x);
+    dy -= FZGX_BE_F32_LOAD(&b->y);
+    dz -= FZGX_BE_F32_LOAD(&b->z);
     dx = dx * dx;
     dx += dy * dy;
     dx += dz * dz;
     return dx;
 }
+
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: a second inline renumbers the TU's @N literals;
+   under MWCC both vectors are already native, so the one-helper original is kept */
+#define distSqModel10846C distSq10846C
+#else
+/* both vectors in a big-endian model buffer */
+static inline f32 distSqModel10846C(Vec3 *a, Vec3 *b) {
+    f32 dx = FZGX_BE_F32_LOAD(&a->x);
+    f32 dy = FZGX_BE_F32_LOAD(&a->y);
+    f32 dz = FZGX_BE_F32_LOAD(&a->z);
+    dx -= FZGX_BE_F32_LOAD(&b->x);
+    dy -= FZGX_BE_F32_LOAD(&b->y);
+    dz -= FZGX_BE_F32_LOAD(&b->z);
+    dx = dx * dx;
+    dx += dy * dy;
+    dx += dz * dz;
+    return dx;
+}
+#endif
 
 void fn_1_10846C(Obj10846C *obj) {
     void *model = obj->model;
@@ -4703,11 +4726,11 @@ void fn_1_10846C(Obj10846C *obj) {
 
         Vert10846C *d;
         Vert10846C *s = src;
-        for (i = 0; i < *srcCount; i++, s++) {
+        for (i = 0; i < FZGX_BE32_LOAD(srcCount); i++, s++) {
             if (s->flags & 1) {
                 d = dst;
-                for (j = 0; j < *dstCount; j++, d++) {
-                    if (distSq10846C(&s->pos, &d->pos) < 0.0000001) {
+                for (j = 0; j < FZGX_BE32_LOAD(dstCount); j++, d++) {
+                    if (distSqModel10846C(&s->pos, &d->pos) < 0.0000001) {
                         d->attr = s->attr;
                     }
                 }
@@ -4732,16 +4755,16 @@ void fn_1_10846C(Obj10846C *obj) {
 
     count = fn_80077B64((void *)model);
     verts = fn_80077B14(model);
-    obj->groups = (Group10846C *)((uptr)fn_1_4630(lbl_801A6410, (u32)(*count * sizeof(Group10846C)), "accessory.c", (s32)998));
-    obj->positions = (Vec3 *)((uptr)fn_1_4630(lbl_801A6410, (u32)(*count * sizeof(Vec3)), "accessory.c", (s32)999));
-    for (i = 0; i < *count; i++) {
-        obj->positions[i] = verts->pos;
+    obj->groups = (Group10846C *)((uptr)fn_1_4630(lbl_801A6410, (u32)(FZGX_BE32_LOAD(count) * sizeof(Group10846C)), "accessory.c", (s32)998));
+    obj->positions = (Vec3 *)((uptr)fn_1_4630(lbl_801A6410, (u32)(FZGX_BE32_LOAD(count) * sizeof(Vec3)), "accessory.c", (s32)999));
+    for (i = 0; i < FZGX_BE32_LOAD(count); i++) {
+        FZGX_BE_VEC3_LOAD(&obj->positions[i], &verts->pos);
         verts++;
     }
 
     verts = fn_80077B14(model);
     obj->groupCount = 0;
-    for (i = 0; i < *count; i++, verts++) {
+    for (i = 0; i < FZGX_BE32_LOAD(count); i++, verts++) {
         Group10846C *groups = obj->groups;
         u32 k;
         u32 found = -1;
@@ -4761,7 +4784,7 @@ void fn_1_10846C(Obj10846C *obj) {
             obj->groups[found].count++;
         } else {
             g = &groups[obj->groupCount];
-            g->p28 = verts->pos;
+            FZGX_BE_VEC3_LOAD(&g->p28, &verts->pos);
             g->p1C = g->p28;
             g->p10 = g->p1C;
             { Word3_10846C zero = {0, 0, 0}; g->c34 = zero; }

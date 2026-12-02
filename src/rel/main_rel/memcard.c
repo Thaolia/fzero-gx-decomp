@@ -1185,10 +1185,8 @@ typedef struct {
 } Fn1C0510Obj;
 
 /* fn_1_BED04 */
-typedef struct {
-    u8 unk0[0x16];
-    s16 unk16;
-} Fn1C132CObject;
+/* the request fn_1_C0510 dispatches (first is at 0x16 on the console) */
+typedef Fn1C0510Obj Fn1C132CObject;
 
 /* fn_1_BED04 */
 typedef struct TimeParts {
@@ -13845,7 +13843,7 @@ void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
     fn_80008BEC(&local, 0, sizeof(local));
     local.unk_0 = data[1];
     local.unk_14 = (char *)(data + 2);
-    fn_1_AA6D8(5, (u8)object->unk16, &local);
+    fn_1_AA6D8(5, (u8)object->first, &local);
 }
 /* fzgx:end fn_1_C132C */
 

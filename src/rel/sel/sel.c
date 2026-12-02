@@ -12,6 +12,7 @@
 #include "rel/sel/sel_state.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/static_disp_record.h"
+#include "rel/main_rel/game_link.h"
 /* retail strides as literals where pointers are 4 bytes: MWCC schedules a literal multiplier differently from a sizeof expression */
 #if FZGX_RETAIL_LAYOUT
 #define STATIC_DISP_SET_STRIDE 0xA20
@@ -40,9 +41,7 @@ typedef struct {
 typedef struct {
     void *a;
     void *b;
-#if FZGX_RETAIL_LAYOUT
-    u8 pad_8[8];
-#endif
+    u8 pad_8[8]; /* sound.c's SoundStreams keeps two words here on every target */
     u8 work_a[0x4A248]; /* the first area spans two ADXT work sizes */
     u8 work_b[0x25124];
 } SelADXT;
@@ -736,26 +735,7 @@ typedef struct {
 } fn_10_5230_Record;
 
 /* fn_10_5230 */
-typedef struct {
-    u32 unk_0;
-    u8 *unk_4;
-    u8 *unk_8;
-    uptr unk_C;
-    u8 *unk_10;
-    s16 unk_14;
-    s16 unk_16;
-    u32 unk_18;
-    u8 *unk_1C;
-    u8 *unk_20;
-    u8 *unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u8 pad_38[0x28];
-    u32 unk_60;
-    u8 pad_64[0x4];
-} fn_10_5230_Desc;
+typedef GameLink fn_10_5230_Desc;
 
 /* fn_10_5230 */
 typedef struct {
@@ -1020,26 +1000,7 @@ typedef struct {
 } Obj_1_bss_6EAB4;
 
 /* fn_10_6518 */
-typedef struct {
-    u32 unk_0;
-    u8 *unk_4;
-    u8 *unk_8;
-    uptr unk_C;
-    u8 *unk_10;
-    s16 unk_14;
-    s16 unk_16;
-    u32 unk_18;
-    u8 *unk_1C;
-    u8 *unk_20;
-    u8 *unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u8 pad_38[0x28];
-    u32 unk_60;
-    u8 pad_64[0x4];
-} fn_10_6518_Desc;
+typedef GameLink fn_10_6518_Desc;
 
 /* fn_10_6518 */
 typedef struct {
@@ -1879,16 +1840,10 @@ typedef struct fn_10_AE14_Pad {
 } fn_10_AE14_Pad;
 
 /* fn_10_B2C8 */
-typedef struct {
-    s16 unk_0;
-    u8 pad_2[0x1A];
-} fn_10_B2C8_Record;
+typedef GameLinkSlot fn_10_B2C8_Record;
 
 /* fn_10_B2C8 */
-typedef struct {
-    u8 pad_0[0x24];
-    fn_10_B2C8_Record unk_24[4];
-} fn_10_B2C8_Course;
+typedef GameLinkRec fn_10_B2C8_Course;
 
 /* fn_10_B2C8 */
 typedef struct {
@@ -2015,8 +1970,8 @@ typedef struct fn_10_C210_SelOwner {
 typedef struct fn_10_C210_SelEntry {
     unsigned char pad_0014[0x14];
     short value;
-    unsigned char pad_0024[0x0E];
-    unsigned char pad_0032[0x70];
+    unsigned char pad_0016[0x0E];
+    GameLinkSlot slots[4];
 } fn_10_C210_SelEntry;
 
 /* fn_10_C258 */
@@ -2567,7 +2522,7 @@ void _prolog(void) {
     lbl_1_bss_8B5F4[7] = 0;
     fn_80008BEC(lbl_10_bss_3C0, 0, sizeof(lbl_10_bss_3C0));
     fn_1_A0680();
-    lbl_10_bss_4 = fn_1_4630(lbl_801A6410, 0xC24, lbl_10_data_57C, 0x2A9);
+    lbl_10_bss_4 = fn_1_4630(lbl_801A6410, GAME_LINK_RECS * sizeof(GameLinkRec), lbl_10_data_57C, 0x2A9);
     lbl_10_bss_49380 = fn_1_4630(lbl_801A6410, 41 * (s32)sizeof(Car), lbl_10_data_57C, 0x2AA);
     for (i = 0; i < 41; i++) {
         lbl_10_bss_49380[i].unk_324 = -1;
@@ -2755,10 +2710,10 @@ void fn_10_834(void) {
             else active = 0;
         }
         if (active == 0) {
-            entry = (u8 *)lbl_1_bss_8B3A0.unk_A4 + (s16)(lbl_1_bss_962 - 14) * 148;
+            entry = (u8 *)lbl_1_bss_8B3A0.unk_A4 + (s16)(lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE;
             for (i = 0; i < 4; i++) {
-                fn_1_12C060(entry + 36);
-                entry += 28;
+                fn_1_12C060(entry + GAME_LINK_SLOT_OFF);
+                entry += GAME_LINK_SLOT_SIZE;
             }
             if (lbl_1_bss_962 != 20) {
                 if (fn_1_4C10() == 0) {
@@ -3073,7 +3028,7 @@ void fn_10_12D8(void) {
     state->flags = flags & 0xFFBFFFFF;
     if (0x40000000 & flags) {
         entries = state->entries;
-        high = (lbl_1_bss_962 - 14) * 148;
+        high = (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE;
         offset = high;
         value = *(s16 *)(entries + offset);
         result = lbl_1_bss_962;
@@ -3086,7 +3041,7 @@ void fn_10_12D8(void) {
         *(s16 *)(entries + offset) = result;
     } else {
         entries = state->entries;
-        offset = (lbl_1_bss_962 - 14) * 148;
+        offset = (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE;
         if ((s16)*(s16 *)(entries + offset) < 0 || *(s16 *)(entries + offset) > 8) {
             *(s16 *)(entries + offset) = 1;
             switch (lbl_1_bss_964) {
@@ -3106,8 +3061,8 @@ void fn_10_12D8(void) {
     state->flags &= 0xFFFFFFFB;
     if (finalValue != -1) {
         fzgx_live = (*((struct State *)&lbl_1_bss_8B3A0)).entries;
-        finalAddress = (uptr)fzgx_live + lbl_1_bss_962 * 148;
-        *(s16 *)((u8 *)finalAddress - 0x818) = finalValue;
+        finalAddress = (uptr)fzgx_live + lbl_1_bss_962 * GAME_LINK_REC_SIZE;
+        *(s16 *)((u8 *)finalAddress - 14 * GAME_LINK_REC_SIZE) = finalValue;
     }
 }
 
@@ -3986,7 +3941,7 @@ fn_10_924C( (u8 *)(lbl_10_bss_49380));
 if (lbl_1_bss_966 != 20 && lbl_1_bss_966 != 16) {
 for (j = 0; j < 4; j++) {
 fn_80008BEC(fn_1_36AD0() + j * 0x81c0 , 0, 0x81c0 );
-fn_1_12C0EC((*((Global *)&lbl_1_bss_8B3A0)).data + (lbl_1_bss_962 - 14) * 0x94 + j * 0x1c + 0x24);
+fn_1_12C0EC((*((Global *)&lbl_1_bss_8B3A0)).data + (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + j * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF);
 }
 for (i = 0; i < 9; i++) {
 fn_80008BEC(lbl_10_bss_3C0 + i * 0x81c0 , 0, 0x81c0 );
@@ -4438,8 +4393,8 @@ void fn_10_436C(void) {
         ids = (*(s16 (*)[4])&lbl_1_bss_962);
         offset = 0;
         while (i < 4) {
-            fn_1_12C0EC(s->items + (*ids - 0xe) * 0x94 + offset + 0x24);
-            offset += 0x1c;
+            fn_1_12C0EC(s->items + (*ids - 0xe) * GAME_LINK_REC_SIZE + offset + GAME_LINK_SLOT_OFF);
+            offset += GAME_LINK_SLOT_SIZE;
             i++;
         }
     }
@@ -4709,12 +4664,12 @@ u32 fn_10_4AE0(u32 arg0, u32 initial_count) {
         } else {
             *slot = -1;
             fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)(*(u8 **)((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0xA4) +
-                (lbl_1_bss_962 - 14) * 0x94 + v0 * 0x1C + 0x24)));
+                (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + v0 * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF)));
         }
     } else {
         *slot = -1;
         fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)(*(u8 **)((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0xA4) +
-            (lbl_1_bss_962 - 14) * 0x94 + v0 * 0x1C + 0x24)));
+            (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + v0 * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF)));
     }
     return arg1;
 }
@@ -4918,9 +4873,9 @@ void fn_10_5230(void) {
     desc = &lbl_10_bss_51B14;
     desc->unk_4 = lbl_10_bss_51B7C;
     desc->unk_8 = lbl_10_bss_52EFC;
-    desc->unk_C = ((uptr)lbl_10_bss_49380);
+    desc->unk_C = (void *)lbl_10_bss_49380;
     desc->unk_10 = lbl_10_bss_493A0;
-    desc->unk_1C = (u8 *)gs2->unk_A4 + (lbl_1_bss_962 - 14) * 0x94 + 0x24;
+    desc->unk_1C = (GameLinkSlot *)((u8 *)gs2->unk_A4 + (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + GAME_LINK_SLOT_OFF);
     desc->unk_14 = lbl_10_data_454;
     desc->unk_16 = lbl_10_data_45A;
     desc->unk_18 = lbl_10_data_45C;
@@ -5507,7 +5462,7 @@ void fn_10_6518(void) {
 
                             fn_1_12E0B8(i, players[i].unk_E, (*((fn_10_6518_Desc *)&lbl_10_bss_51B14)).unk_4 + i * ROB_SZ, (*((fn_10_6518_Desc *)&lbl_10_bss_51B14)).unk_8 + i * (2 * ROB_SZ), 0,
                                         names, 1);
-                            fn_1_12C0EC((u8 *)lbl_1_bss_8B3A0.unk_A4 + (lbl_1_bss_962 - 14) * 0x94 + i * 0x1C + 0x24);
+                            fn_1_12C0EC((u8 *)lbl_1_bss_8B3A0.unk_A4 + (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + i * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF);
                         }
                     }
                     fn_10_C298( (fn_10_C298_SelObject *)&lbl_1_bss_8B3A0, lbl_1_bss_962);
@@ -5582,7 +5537,7 @@ void fn_10_6518(void) {
 
                             fn_1_12E0B8(k, players[k].unk_E, (*((fn_10_6518_Desc *)&lbl_10_bss_51B14)).unk_4 + k * ROB_SZ, (*((fn_10_6518_Desc *)&lbl_10_bss_51B14)).unk_8 + k * (2 * ROB_SZ), 0,
                                         names, 1);
-                            fn_1_12C0EC((u8 *)lbl_1_bss_8B3A0.unk_A4 + (lbl_1_bss_962 - 14) * 0x94 + k * 0x1C + 0x24);
+                            fn_1_12C0EC((u8 *)lbl_1_bss_8B3A0.unk_A4 + (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + k * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF);
                         }
                     }
                     fn_10_C298( (fn_10_C298_SelObject *)&lbl_1_bss_8B3A0, lbl_1_bss_962);
@@ -5688,7 +5643,7 @@ skip:
                 (*(u8 (*)[0x20])&lbl_10_bss_51768),
                 &lbl_10_bss_51740);
     {
-        fn_1_12C6BC((void *)(uptr)((u32 *)(*(u8 (*)[0x14])&lbl_10_bss_51B14))[4]);
+        fn_1_12C6BC(((fn_10_6518_Desc *)&lbl_10_bss_51B14)->unk_10);
     }
     if (((*(fn_10_7130_SelGlobals *)&lbl_1_bss_8B3A0.unk_0).flags_94 & 0x40000000) != 0) {
         fn_1_13F8C4();
@@ -6909,7 +6864,7 @@ void fn_10_9788(void *argInput) {
 
     v0 = (uptr)((SelState *)arg0)->unk_A4;
     v1 = ((*((struct fn_10_9788_lbl_1_bss_962 *)&lbl_1_bss_962)).unk_0 - 14);
-    v3 = v0 + v1 * 148;
+    v3 = v0 + v1 * GAME_LINK_REC_SIZE;
     v4.value = *(s16 *)(v3 + 20) << 2;
     loc_4 = nav;
 
@@ -7722,7 +7677,7 @@ s16 fn_10_B2C8(fn_10_B2C8_Obj_1_bss_8B3A0 *arg0) {
         dy = 0;
         pad = &(*(fn_10_B2C8_Pad (*)[4])&(*(u8 (*)[])&lbl_1_bss_9F8))[i];
         kind = &lbl_10_bss_5560C[i];
-        if ((rec = &course->unk_24[i])->unk_0 == 0) {
+        if ((rec = &course->slots[i])->state == 0) {
             if (__rlwnm((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_98, (i + 1) & 31, 31, 31) && ((pad->unk_8 >> 9) & 1) &&
                 (!((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_94 & 0x40000000) || ((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_94 & 0x4000))) {
                 fn_1_A2D84(0xA9010200);
@@ -7737,7 +7692,7 @@ s16 fn_10_B2C8(fn_10_B2C8_Obj_1_bss_8B3A0 *arg0) {
                             lbl_1_data_407BC, 4);
             }
         } else if (((pad->unk_8 >> 9) & 1) && (!((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_94 & 0x40000000) || ((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_94 & 0x4000))) {
-            fn_1_12C0EC(&rec->unk_0);
+            fn_1_12C0EC(&rec->state);
             fn_1_12F150(i, 0, 0);
             fn_1_A2D84(0xA9010200);
             who = i;
@@ -7767,13 +7722,13 @@ s16 fn_10_B2C8(fn_10_B2C8_Obj_1_bss_8B3A0 *arg0) {
                 fn_10_B2C8_start();
             }
         } else {
-            if (rec->unk_0 == 2) {
+            if (rec->state == 2) {
                 ready++;
                 continue;
             }
-            if (rec->unk_0 == 1) {
+            if (rec->state == 1) {
                 if (((*(fn_10_B2C8_Pad (*)[4])&(*(u8 (*)[])&lbl_1_bss_9F8))[i].unk_8 >> 8) & 1) {
-                    rec->unk_0 = 2;
+                    rec->state = 2;
                 }
                 continue;
             }
@@ -7866,13 +7821,13 @@ s16 fn_10_B2C8(fn_10_B2C8_Obj_1_bss_8B3A0 *arg0) {
         fn_1_152970(&row, &col, arg0->u.players[i].unk_E, 0, lbl_10_bss_1C[0], lbl_10_bss_1A, lbl_10_bss_18);
         if (!((*(fn_10_B2C8_Cell (*)[6][19])&lbl_10_bss_1C)[row][col].mask & 0xC0000000)) {  /* fzgx-allow: A1 entry state flag bits, not an address */
             if (((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_94 & 0x40000000) && ((*(fn_10_B2C8_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0.unk_0).unk_94 & 0x1000)) {
-                fn_1_12ECA8(i, machine, (*(u8 (*)[4][ROB_SZ])&lbl_10_bss_51B7C)[i], (*(u8 (*)[4][(2 * ROB_SZ)])&lbl_10_bss_52EFC)[i], &rec->unk_0);
-                rec->unk_0 = 1;
+                fn_1_12ECA8(i, machine, (*(u8 (*)[4][ROB_SZ])&lbl_10_bss_51B7C)[i], (*(u8 (*)[4][(2 * ROB_SZ)])&lbl_10_bss_52EFC)[i], &rec->state);
+                rec->state = 1;
             } else {
-                if (rec->unk_0 != 2) {
+                if (rec->state != 2) {
                     ready++;
                 }
-                rec->unk_0 = 2;
+                rec->state = 2;
             }
             fn_1_12F150(i, 0, 1);
             custom = arg0->u.players[i].unk_E - 41;
@@ -8137,26 +8092,26 @@ void fn_10_C084(fn_10_C084_SelState *state) {
 void fn_10_C210(fn_10_C210_SelOwner *owner, s16 index) {
     fn_10_C210_SelEntry *entry = (fn_10_C210_SelEntry *)owner->entries + (short)(index - 0xE);
     entry->value = 0;
-    fn_80008BEC((unsigned char *)entry + 0x24, 0, 0x70);
+    fn_80008BEC((unsigned char *)entry + GAME_LINK_SLOT_OFF, 0, 4 * GAME_LINK_SLOT_SIZE);
 }
 /* fzgx:end fn_10_C210 */
 
 /* fzgx:begin fn_10_C258 */
 s16 fn_10_C258(fn_10_C258_SelContext *self, s32 index) {
-    return *(s16 *)(self->entries + (s16)(index - 14) * 0x94 + 0x14);
+    return *(s16 *)(self->entries + (s16)(index - 14) * GAME_LINK_REC_SIZE + 0x14);
 }
 /* fzgx:end fn_10_C258 */
 
 /* fzgx:begin fn_10_C274 */
 void fn_10_C274(fn_10_C274_SelObject *object, int index) {
     index = (s16)(index - 0xe);
-    *(s16 *)(object->entries + index * 0x94 + 0x14) += 1;
+    *(s16 *)(object->entries + index * GAME_LINK_REC_SIZE + 0x14) += 1;
 }
 /* fzgx:end fn_10_C274 */
 
 /* fzgx:begin fn_10_C298 */
 void fn_10_C298(fn_10_C298_SelObject *self, int index) {
-    s16 *value = (s16 *)(self->entries + (s16)(index - 0xe) * 0x94 + 0x14);
+    s16 *value = (s16 *)(self->entries + (s16)(index - 0xe) * GAME_LINK_REC_SIZE + 0x14);
     (*value)--;
 }
 /* fzgx:end fn_10_C298 */

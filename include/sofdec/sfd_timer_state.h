@@ -1,162 +1,94 @@
 #ifndef SOFDEC_SFD_TIMER_STATE_H
 #define SOFDEC_SFD_TIMER_STATE_H
 
-#include "fzgx_layout.h"
+#include "types.h"
 #include "layout_check.h"
 
-/* Hand-owned: the SFD timer state at 0xCC0 of the movie object (retail 0x5E0 bytes; the time sources and
- * the external clock callback are pointers, so elsewhere it is larger). One definition for sfd_adxt.c
- * (the ADXT clock) and sfd_tim.c (the timer functions), which used to read it at PowerPC offsets.
- * Needs fn_12_20CE8_SfdHandle declared by the includer. */
+/* Hand-owned: the SFD timer state at 0xCC0 of the movie object (SfdHandle). Every offset below is the
+ * retail one, on every target: the state holds no pointer (the time function table at its start is the
+ * movie's host.time_functions outside MWCC, and the external clock callback slot at 0x290 is never
+ * written), so the typed members and the raw readers of the movie body (mpv, ply, see, con, pl2)
+ * agree. Offsets are those written by fn_12_2EE7C (the initialiser) and read by the functions of
+ * sfd_tim.c; the CHECK_OFFSETs below keep them. */
 
-typedef int (*SfdTimeSourceFn)(fn_12_20CE8_SfdHandle *handle, int *value, int *scale);
+/* A time unit: a flag, seven words, then a value and the scale it is measured in. */
+typedef struct SfdTimerUnit {
+    s32 active;
+    s32 fields_04[7];
+    s32 value;
+    s32 scale;
+} SfdTimerUnit;
 
-typedef int (*SfdUserIsSkipFn)(fn_12_20CE8_SfdHandle *handle, int picture_type, int value, int scale);
-
-typedef struct SfdTimerSkipState {
-    SfdUserIsSkipFn callback;
-    int fields_04[7];
-    unsigned short field_20;
-    unsigned short field_22;
-} SfdTimerSkipState;
-
-typedef struct SfdTimerTimeUnit {
-    int active;
-    int fields_04[7];
-    unsigned int field_20;
-    int value;
-    int scale;
-} SfdTimerTimeUnit;
-
-typedef struct SfdTimerStreamTimeUnit {
-    int active;
-    int field_04;
-    int file_size;
-    int total_time_value;
-    int total_time_scale;
-    int byte_rate;
-    int seek_position;
-    int field_1C;
-    unsigned short field_20;
-    unsigned short field_22;
-    int value;
-    int scale;
-} SfdTimerStreamTimeUnit;
-
-typedef struct SfdTimerSampleHistory {
-    int fields_00[3];
-    int samples[32];
-} SfdTimerSampleHistory;
-
-typedef struct SfdTimerSampleWindow {
-    int enabled;
-    int fields_04[3];
-    int samples[32];
-} SfdTimerSampleWindow;
-
-typedef void *SfdCallbackObject;
-
-typedef int (*SfdExternalClockFn)(SfdCallbackObject object, int *value, int *scale);
-
-typedef struct SfdTimerTestTime {
-    long long value;
-    long long scale;
-} SfdTimerTestTime;
-
-typedef struct SfdTimerTestWork {
-    int test_enabled;
-    int paused;
-    int reset_history;
-    int adjust_enabled;
-    int average_count;
-    int average_index;
-    int errors[60];
-    SfdTimerTestTime input_time;
-    SfdTimerTestTime sample_time;
-    SfdTimerTestTime output_time;
-    SfdTimerTestTime tolerance;
-    SfdTimerTestTime excess_error;
-    SfdTimerTestTime adjustment_start;
-    SfdTimerTestTime adjustment_offset;
-    long long previous_sample;
-    long long adjusted_time;
-    long long maximum_time;
-    int adjustment_count;
-    int positive_adjustments;
-    int negative_adjustments;
-    int history_resets;
-    int excess_resets;
-    int average;
-    int adjusted_average;
-    int front_max;
-    int front_min;
-    int rear_max;
-    int rear_min;
-    int field_0x1BC;
-} SfdTimerTestWork;
-
-typedef struct SfdPtsManager {
-    void *field_00;
-    int field_04;
-    int field_08;
-} SfdPtsManager;
+typedef struct SfdTimerPair {
+    s32 value;
+    s32 scale;
+} SfdTimerPair;
 
 typedef struct fn_12_20CE8_SfdTimerState {
-    SfdTimeSourceFn time_sources[6];
-    SfdTimerSkipState skip_state;
-    SfdTimerTimeUnit field_003C;
-    SfdTimerTimeUnit field_0068;
-    SfdTimerStreamTimeUnit stream_time;
-    SfdTimerTimeUnit field_00C0;
-    SfdTimerTimeUnit video_start_time;
-    SfdTimerTimeUnit elapsed_time;
-    int start_time_value;
-    int start_time_scale;
-    int field_014C;
-    long long field_0150;
-    long long audio_start_pts;
-    SfdTimerSampleHistory sample_history;
-    SfdTimerSampleWindow sample_window;
-    int video_end_time_value;
-    int video_end_time_scale;
-    int field_0284;
-    int field_0288;
-    int current_time_value;
-    int current_time_scale;
-    int interval_time_last;
-    int interval_time_estimate;
-    int interval_time_max;
-    int interval_time_min;
-    int field_02A4;
-    int video_clock_sample;
-    int speed;
-    int field_02B0;
-    int field_02B4;
-    int field_02B8;
-    int frame_time_repeat_count;
-    float previous_frame_time;
-    int previous_frame_ready;
-    float last_frame_time;
-    volatile int field_02CC; // fzgx-allow: S2 SDK state shared with the decoder/interrupt context
-    int previous_clock_sample;
-    SfdExternalClockFn external_clock_callback;
-    int previous_external_sample;
-    int current_clock_sample;
-    int clock_sample_scale;
-    int external_clock_wrap;
-    SfdCallbackObject external_clock_object;
-    int field_02EC;
-    SfdTimerTestWork test_work;
-    unsigned char unknown_04B0[0x100];
-    SfdPtsManager video_pts;
-    unsigned char unknown_05BC[0x24];
+    u32 time_function_slots[7]; /* retail's time function table; host.time_functions elsewhere */
+    SfdTimerUnit unit_001C;
+    SfdTimerUnit unit_0044;
+    SfdTimerUnit stream_time;
+    SfdTimerUnit unit_0094;
+    SfdTimerUnit audio_start;
+    SfdTimerUnit video_start;
+    s32 start_time_value;
+    s32 start_time_scale;
+    s32 field_0114;
+    s32 elapsed_time;
+    s32 field_011C;
+    s32 sample_total;
+    s32 sample_index;
+    s32 sample_history[32];
+    s32 window_value;
+    s32 field_01AC;
+    s32 window_head;
+    s32 window_tail;
+    s32 window_samples[32];
+    SfdTimerPair time_0238;
+    SfdTimerPair time_0240;
+    SfdTimerPair current_time;
+    s32 interval_time_last;
+    s32 interval_time_estimate;
+    s32 interval_time_max;
+    s32 interval_time_min;
+    s32 field_0260;
+    s32 field_0264;
+    s32 field_0268;
+    s32 field_026C;
+    s32 field_0270;
+    s32 field_0274;
+    s32 field_0278;
+    float field_027C;
+    s32 field_0280;
+    float field_0284;
+    s32 field_0288;
+    s32 field_028C;
+    u32 external_clock_slot; /* a callback in retail; the game never installs one (always 0) */
+    s32 field_0294;
+    s32 field_0298;
+    s32 field_029C;
+    unsigned char unknown_02A0[0x2FC];
 } fn_12_20CE8_SfdTimerState;
 
-#if FZGX_RETAIL_LAYOUT
-CHECK_OFFSET(fn_12_20CE8_SfdTimerState, field_00C0, 0xC0);
-CHECK_OFFSET(fn_12_20CE8_SfdTimerState, video_start_time, 0xEC);
-CHECK_OFFSET(fn_12_20CE8_SfdTimerState, elapsed_time, 0x118);
-CHECK_SIZE(SfdTimerTimeUnit, 0x2C);
-#endif
+/* The movie object up to and including its timer state, for the readers that get the whole movie. */
+typedef struct SfdTimerHandle {
+    unsigned char pad_0000[0xCC0];
+    fn_12_20CE8_SfdTimerState timer;
+} SfdTimerHandle;
+
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, unit_001C, 0x1C);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, stream_time, 0x6C);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, audio_start, 0xBC);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, video_start, 0xE4);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, start_time_value, 0x10C);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, sample_history, 0x128);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, window_samples, 0x1B8);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, current_time, 0x248);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, interval_time_last, 0x250);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, field_027C, 0x27C);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, external_clock_slot, 0x290);
+CHECK_OFFSET_FIXED(fn_12_20CE8_SfdTimerState, unknown_02A0, 0x2A0);
+CHECK_SIZE_FIXED(SfdTimerUnit, 0x28);
 
 #endif

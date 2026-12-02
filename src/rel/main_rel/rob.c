@@ -2896,7 +2896,7 @@ extern u32 fn_1_12AAC8(void *);
 extern void fn_1_12AB38(void *);
 extern void fn_1_12ABB4(void *);
 extern uptr fn_1_12AC00(unsigned char *value);
-extern void *fn_1_12AC28(const char *path, u32 *arg1, u32 *arg2);
+extern void *fn_1_12AC28(const char *path, void **arg1, void **arg2);
 extern Fn80294Model *fn_1_12ADA0(const char *path, void *texture);
 extern void *fn_1_12ADC8(const char *path, void *texture, void **buffer, u32 *size);
 extern void fn_1_14D728(s16 *ids, Fn80294Part *parts);
@@ -4741,7 +4741,8 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
     car->unk_4B8 = 0;
     car->unk_4BC[0] = 0;
     car->unk_4BC[1] = 0;
-    *(u8 *)&car->unk_4BC[2] = 0;
+    /* retail clears the most significant byte of the word (offset 0 of a big-endian u32) */
+    *((u8 *)&car->unk_4BC[2] + (FZGX_BE32_WORD(1) == 1 ? 0 : 3)) = 0;
     if (handle != -1) {
         fn_1_12A2B8(0);
     }

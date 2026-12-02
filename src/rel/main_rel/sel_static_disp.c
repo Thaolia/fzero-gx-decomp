@@ -6,6 +6,7 @@
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/car_panel.h"
+#include "rel/main_rel/game_link.h"
 #include "rel/customize/customize_slot.h"
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
@@ -542,18 +543,7 @@ typedef struct {
     StatVec unk_6C;
 } StatRecord;
 
-typedef struct {
-    u16 unk_00;
-    u8 unk_02[0x1E];
-    uptr unk_20;
-    u8 unk_24[0x14];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-} StatDispCar;
+typedef GameLink StatDispCar;
 
 struct fn_1_1363F0_2_Color { u32 rgba; };
 
@@ -3414,19 +3404,7 @@ int fn_1_139A3C(s16 arg0) {
 /* fzgx:end fn_1_139A3C */
 
 /* fzgx:begin fn_1_139AEC */
-typedef struct {
-    u8 pad0[0x20];
-    void *unk_20;
-    u8 pad24[0x14];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-    u8 pad50[0x14];
-    s16 unk_64;
-} Arg0Struct;
+typedef GameLink Arg0Struct;
 
 
 
@@ -3497,23 +3475,7 @@ typedef struct {
     u8 pad_10[0x10];
 } BssEntry20;
 
-typedef struct {
-    u8 pad_0[0x18];
-    f32 unk_18;
-    f32 unk_1C;
-    void *unk_20;
-    u8 pad_24[0x14];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-    u8 pad_50[0x14];
-    u16 unk_64;
-    u8 pad_66[0x1A];
-    void *unk_80;
-} StaticDispObj;
+typedef GameLink StaticDispObj;
 
 void fn_1_139D60(StaticDispObj *self) {
     BssEntry20 *entries = (BssEntry20 *)&lbl_1_bss_8B3A0;
@@ -3573,17 +3535,7 @@ typedef struct {
     f32 unk_44;
 } Fn139F18Child;
 
-typedef struct {
-    u8 pad_0[0x24];
-    Fn139F18Child* unk_24;
-    u8 pad_28[0x10];
-    f32 unk_38;
-    f32 unk_3c;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4c;
-} Fn139F18Obj;
+typedef GameLink Fn139F18Obj;
 
 
 
@@ -3591,11 +3543,11 @@ void fn_1_139F18(Fn139F18Obj* self) {
     Fn139F18Data local;
 
     self->unk_38 = lbl_1_rodata_861C;
-    self->unk_3c = lbl_1_rodata_85F0;
+    self->unk_3C = lbl_1_rodata_85F0;
     self->unk_40 = lbl_1_rodata_8BB8;
     self->unk_44 = lbl_1_rodata_861C;
     self->unk_48 = lbl_1_rodata_85F0;
-    self->unk_4c = lbl_1_rodata_861C;
+    self->unk_4C = lbl_1_rodata_861C;
 
     local = (*((Fn139F18Data *)&lbl_1_rodata_26F8));
     ((f32*)local.value)[1] = lbl_1_rodata_8BBC;
@@ -3609,7 +3561,7 @@ void fn_1_139F18(Fn139F18Obj* self) {
     }
 
     fn_1_8CED0(self->unk_24, 0x280, 0x18c);
-    self->unk_24->unk_44 = lbl_1_rodata_87D0;
+    ((Fn139F18Child *)self->unk_24)->unk_44 = lbl_1_rodata_87D0;
     fn_1_8D3F8(self->unk_24, &local, fn_1_131B90, self);
 }
 /* fzgx:end fn_1_139F18 */
@@ -3729,7 +3681,7 @@ void fn_1_13A038(StatDispCar *car)
         if (kind == -1)
             continue;
 
-        car->unk_00 = i;
+        car->unk_0 = i;
 
         if (kind == 0x20)
             car->unk_48 = lbl_1_rodata_8BC8;
@@ -3935,18 +3887,7 @@ typedef struct fn_1_13A21C_Player {
     u8 pad_10[0x10];
 } fn_1_13A21C_Player;
 
-typedef struct fn_1_13A21C_Obj {
-    s16 player;
-    u8 pad_2[0x1E];
-    u8 *icons;
-    u8 pad_24[0x14];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-} fn_1_13A21C_Obj;
+typedef GameLink fn_1_13A21C_Obj;
 
 
 
@@ -3969,7 +3910,7 @@ void fn_1_13A21C(fn_1_13A21C_Obj *obj) {
         if (character == -1) {
             continue;
         }
-        obj->player = i;
+        obj->unk_0 = i;
         if (character == 0x20) {
             obj->unk_48 = 1.12f;
         } else if (character == 0x27) {
@@ -3990,27 +3931,16 @@ void fn_1_13A21C(fn_1_13A21C_Obj *obj) {
         }
         packet.scale_x *= 1.1f;
         packet.scale_y *= 1.1f;
-        fn_1_8CED0(obj->icons + offset, 0xA0, 0x78);
-        *(f32 *)(obj->icons + offset + 0x44) = 30.0f;
-        fn_1_8D3F8(obj->icons + offset, &packet, fn_1_131C08, obj);
+        fn_1_8CED0(obj->unk_20 + offset, 0xA0, 0x78);
+        *(f32 *)(obj->unk_20 + offset + 0x44) = 30.0f;
+        fn_1_8D3F8(obj->unk_20 + offset, &packet, fn_1_131C08, obj);
         offset += sizeof(CarPanel);
     }
 }
 /* fzgx:end fn_1_13A21C */
 
 /* fzgx:begin fn_1_13A460 */
-struct fn_1_13A460_Arg0 {
-    u16 unk_0;
-    u8 pad_2[0x22];
-    uptr unk_24;
-    u8 pad_28[0x10];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-};
+typedef GameLink fn_1_13A460_Arg0_t;
 
 
 struct fn_1_13A460_Ent {
@@ -4026,7 +3956,7 @@ struct fn_1_13A460_Ent {
 
 #pragma opt_loop_invariants off
 static inline f32 fn_1_13A460_read_pointer(struct fn_1_13A460_Loc * owner) { return owner->f_10; }
-void fn_1_13A460(struct fn_1_13A460_Arg0 *arg0) {
+void fn_1_13A460(fn_1_13A460_Arg0_t *arg0) {
     f32 *fzgx_value_;
     struct fn_1_13A460_Loc loc;
     s32 stepC9;
@@ -4177,7 +4107,7 @@ u8 pad_1[0x17];
 
 
 struct Elem { u8 pad_0[0xe]; s16 unk_E; u8 pad_10[0x10]; };
-struct Arg { s16 index; u8 pad_2[0x22]; u8 *unk_24; u8 pad_28[0x10]; f32 f[6]; };
+typedef GameLink Arg;
 
 
 struct fn_1_13A654_Copy88 { f32 a[22]; };
@@ -4195,23 +4125,23 @@ struct fn_1_13A654_Copy88 { f32 a[22]; };
 
 
 
-void fn_1_13A654(struct Arg *arg0) {
+void fn_1_13A654(Arg *arg0) {
 s32 off;
 s32 i;
 struct fn_1_13A654_Copy88 loc;
 i = 0;
-arg0->f[0] = lbl_1_rodata_861C;
-arg0->f[1] = lbl_1_rodata_8C00;
-arg0->f[2] = lbl_1_rodata_8C04;
-arg0->f[3] = lbl_1_rodata_8C08;
-arg0->f[4] = lbl_1_rodata_864C;
-arg0->f[5] = lbl_1_rodata_861C;
+arg0->unk_38 = lbl_1_rodata_861C;
+arg0->unk_3C = lbl_1_rodata_8C00;
+arg0->unk_40 = lbl_1_rodata_8C04;
+arg0->unk_44 = lbl_1_rodata_8C08;
+arg0->unk_48 = lbl_1_rodata_864C;
+arg0->unk_4C = lbl_1_rodata_861C;
 off = 0;
 for (; i < 4; i++) {
 s16 v = (((struct Elem *)&(*((fn_1_13A654_Obj_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))))[i].unk_E;
 u8 k = fn_1_141F94((u8)i);
 if (v != -1) {
-arg0->index = i;
+arg0->unk_0 = i;
 loc = (*((struct fn_1_13A654_Copy88 *)&lbl_1_rodata_26F8));
 loc.a[1] = ((k % 2) * 300 + 224);
 loc.a[2] = (((k >> 1) & 0x7f) * 200 + 176);

@@ -5467,7 +5467,7 @@ __declspec(section ".fzgxpool") static void fn_1_702A0_fzgx_pool_keep52(void) { 
 struct CarData702A0 { u32 flags; u8 pad4[0x471]; s8 unk475; };
 struct Car702A0 {
     u8 pad0[0x18]; s16 unk18; u8 pad1a[0x1e];
-    struct CarData702A0 *unk38;
+    u32 unk38; /* console address of the car data */
     Vec3 unk3c, unk48;
 };
 struct Effect702A0 {
@@ -5490,7 +5490,7 @@ void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3) {
     struct fn_1_702A0_lbl_1_rodata_2D70 *p_lbl_1_rodata_2D70;
     u32 *p_lbl_801A63C0;
     struct Car702A0 *self = arg0;
-    struct CarData702A0 *v0 = self->unk38;
+    struct CarData702A0 *v0 = (struct CarData702A0 *)FZGX_MMU_ADDR(self->unk38);
     u8 arg2 = count_arg;
     struct Effect702A0 loc_8;
     f32 v21;

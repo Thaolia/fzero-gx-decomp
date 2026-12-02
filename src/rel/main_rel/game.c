@@ -15,6 +15,7 @@
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/game_slot.h"
 #include "rel/main_rel/game_task.h"
+#include "rel/main_rel/game_link.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -3048,37 +3049,27 @@ struct fn_1_385A4_sub {
     u8 unk_8;
 };
 
-/* fn_1_3867C */
-typedef struct GameLinkSlot {
-    u8 data[0x1C];
-} GameLinkSlot;
+CHECK_SIZE(GameLinkSlot, 0x1C);
+CHECK_SIZE(GameLinkRec, 0x94);
+CHECK_SIZE(GameLinkCars, 0x8);
+CHECK_SIZE(GameLink, 0x68);
+CHECK_OFFSET(GameLink, unk_4, 0x4);
+CHECK_OFFSET(GameLink, unk_C, 0xC);
+CHECK_OFFSET(GameLink, unk_14, 0x14);
+CHECK_OFFSET(GameLink, unk_1C, 0x1C);
+CHECK_OFFSET(GameLink, unk_20, 0x20);
+CHECK_OFFSET(GameLink, unk_24, 0x24);
+CHECK_OFFSET(GameLink, unk_38, 0x38);
+CHECK_OFFSET(GameLink, unk_4C, 0x4C);
+CHECK_OFFSET(GameLink, unk_50, 0x50);
+CHECK_OFFSET(GameLink, unk_60, 0x60);
+CHECK_OFFSET(GameLink, unk_64, 0x64);
+
 
 /* fn_1_3867C */
 typedef struct GameCarData {
     CarPart parts[3];
 } GameCarData;
-
-/* fn_1_3867C */
-typedef struct GameLink {
-    u32 unk_0;
-    u8 *unk_4;
-    u8 *unk_8;
-    GameCar *unk_C;
-    GameCarData *unk_10;
-    s16 unk_14;
-    s16 unk_16;
-    u32 unk_18;
-    GameLinkSlot *unk_1C;
-    u8 *unk_20;
-    u8 *unk_24;
-    s32 unk_28;
-    s32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u8 pad_38[0x28];
-    u32 unk_60;
-    u8 pad_64[0x4];
-} GameLink;
 
 /* fn_1_3867C */
 typedef struct GameRecord {
@@ -5239,9 +5230,9 @@ extern Obj_801A66CC *lbl_801A66CC;
 extern u32 lbl_801A6CE0;
 extern u8 *lbl_801A6D00;
 extern void mathutil_mtxA_from_quat(void *);
-extern u32 mathutil_mtxA_rotate_x(u32);
-extern u32 mathutil_mtxA_rotate_y(u32);
-extern u32 mathutil_mtxA_rotate_z(u32);
+extern void mathutil_mtxA_rotate_x(u32);
+extern void mathutil_mtxA_rotate_y(u32);
+extern void mathutil_mtxA_rotate_z(u32);
 extern void *memset(void *, int, unsigned int);
 struct fn_1_40BE4_lbl_1_rodata_BD8_pool { u8 pad_0[0x30]; f32 unk_30; u8 pad_34[0xF8]; f32 unk_12C; u8 pad_130[0x214]; u32 unk_344; u32 unk_348; u32 unk_34C; u32 unk_350; f32 unk_354; };
 extern int sprintf(char *s, const char *format, ...);

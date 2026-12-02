@@ -470,10 +470,19 @@ void fn_1_571E8(ShadowQuad *quad) {
 /* WARNING: compiler-diff device, not original code. The volatile camera read keeps the retail lwzu form. */
 static inline void ShadowCam_set_lc(void) {
     ShadowCam *cam;
+#ifdef __MWERKS__
     psvec_set(&cam->pos,
               (cam = *(ShadowCam *volatile *)&lbl_801A66CC, *(f32 *)(LC_BASE + 0x2C)),  /* fzgx-allow: S2 volatile keeps the verified access order */
               *(f32 *)(LC_BASE + 0x1C),
               *(f32 *)(LC_BASE + 0x0C));
+#else
+    /* Argument evaluation order is unspecified: GCC computes &cam->pos before the comma expression sets cam. */
+    cam = lbl_801A66CC;
+    psvec_set(&cam->pos,
+              *(f32 *)(LC_BASE + 0x2C),
+              *(f32 *)(LC_BASE + 0x1C),
+              *(f32 *)(LC_BASE + 0x0C));
+#endif
 }
 
 /* WARNING: compiler-diff device, not original code. */

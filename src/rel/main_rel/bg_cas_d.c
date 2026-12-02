@@ -1396,7 +1396,7 @@ typedef struct F65Node {
 } F65Node; /* 0x34 */
 
 struct fn_1_10069C_Arg0 {
-    void *unk_0;
+    u32 unk_0; /* the texture object's console address (BgCasDWork::unk_0) */
     u8 pad_4[4];
     f32 unk_8;
     u8 pad_C[8];
@@ -1467,7 +1467,7 @@ void fn_1_10069C(void *obj_raw) {
     scale = F65Scale(0.049999997f, arg0->unk_8);
     scale = scale < 0.8f ? 0.8f : scale > 1.0f ? 1.0f : scale;
 
-    fn_80073778(arg0->unk_0, 0);
+    fn_80073778((void *)FZGX_MMU_ADDR(arg0->unk_0), 0);
     fn_800728A8(1, 1, 1, 0);
     fn_80074918(1, 3, 0);
     fn_800720B0(0);

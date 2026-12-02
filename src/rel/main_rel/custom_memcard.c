@@ -2,6 +2,7 @@
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/game_link.h"
 #define lbl_1_bss_8CA40 _cm_lbl_1_bss_8CA40
 #include "rel/main_rel/custom_memcard.h"
 #include "fzgx_interior.h"
@@ -462,16 +463,7 @@ void fn_1_13198C(s16 idx, void *a1, void *a2, EntryObj *a3, EntryObj *a4, s32 mo
 /* fzgx:begin fn_1_131B90 */
 typedef struct Obj Obj;
 
-struct Obj {
-    s16 index;
-    u8 pad_2[2];
-    uptr field_4;
-    uptr field_8;
-    u8 pad_c[0x2c];
-    Vec3 field_38;
-    Vec3 field_44;
-    u32 field_50[1];
-};
+struct Obj { GameLink link; };
 
 
 s32 fn_1_131B90(Obj* obj) {
@@ -479,11 +471,11 @@ s32 fn_1_131B90(Obj* obj) {
     Vec3 local_b;
     s16 index;
 
-    local_b = obj->field_44;
-    local_a = obj->field_38;
-    index = obj->index;
-    fn_1_13198C(index, &local_a, &local_b, (void *)obj->field_4, (void *)obj->field_8,
-                obj->field_50[index]);
+    local_b = *(Vec3 *)&obj->link.unk_44;
+    local_a = *(Vec3 *)&obj->link.unk_38;
+    index = obj->link.unk_0;
+    fn_1_13198C(index, &local_a, &local_b, (void *)obj->link.unk_4, (void *)obj->link.unk_8,
+                obj->link.unk_50[index]);
     return 0;
 }
 /* fzgx:end fn_1_131B90 */
@@ -646,21 +638,7 @@ struct fn_1_131C08_lbl_1_bss_8B3A0_0_E32 {
     u8 unk_14;
     u8 pad_15[0xB];
 };
-struct fn_1_131C08_Arg0 {
-    s16 unk_0;
-    u8 pad_2[0xA];
-    Car *unk_C;
-    void *unk_10;
-    s16 unk_14;
-    u8 pad_16[6];
-    void *unk_1C;
-    u8 pad_20[0x18];
-    Sig_fn_8006F038_Vec3 unk_38;
-    Sig_fn_8006F038_Vec3 unk_44;
-    u32 unk_50[4];
-    u8 pad_60[4];
-    s16 unk_64;
-};
+typedef GameLink fn_1_131C08_Arg0_t;
 
 typedef struct {
     u8 unk_0[0x40F0];
@@ -726,7 +704,7 @@ static inline void fn_1_131C08_update(u32 index, s32 active)
     }
 }
 
-s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
+s32 fn_1_131C08(fn_1_131C08_Arg0_t *arg0)
 {
     Obj_1_bss_8B3A0 *p_lbl_1_bss_8B3A0;
     s16 v0;
@@ -782,10 +760,10 @@ s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
         if (v12 == (u8)fn_1_D66B0()) {
             s16 active;
             if (*(s16 *)&lbl_1_bss_960 == 1) {
-                s32 activeOffset = lbl_1_bss_962 * 0x94;
+                s32 activeOffset = lbl_1_bss_962 * GAME_LINK_REC_SIZE;
                 u8 *activeData = (u8 *)lbl_1_bss_8B3A0.unk_A4;
                 activeData += activeOffset;
-                active = *(s16 *)(activeData - 0x7F4);
+                active = *(s16 *)(activeData - (14 * GAME_LINK_REC_SIZE - GAME_LINK_SLOT_OFF));
             } else {
                 active = *(s16 *)arg0->unk_1C;
             }
@@ -796,13 +774,13 @@ s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
         s16 active;
         v12 = v0;
         if (*(s16 *)&lbl_1_bss_960 == 1) {
-            s32 activeOffset = lbl_1_bss_962 * 0x94;
+            s32 activeOffset = lbl_1_bss_962 * GAME_LINK_REC_SIZE;
             u8 *activeData = (u8 *)lbl_1_bss_8B3A0.unk_A4;
             u8 *activeAddress = activeData + activeOffset;
-            activeAddress += v0 * 0x1C;
-            active = *(s16 *)(activeAddress - 0x7F4);
+            activeAddress += v0 * GAME_LINK_SLOT_SIZE;
+            active = *(s16 *)(activeAddress - (14 * GAME_LINK_REC_SIZE - GAME_LINK_SLOT_OFF));
         } else {
-            active = *(s16 *)((u8 *)arg0->unk_1C + v0 * 0x1C);
+            active = *(s16 *)((u8 *)arg0->unk_1C + v0 * GAME_LINK_SLOT_SIZE);
         }
         fn_1_131C08_update(v12, active);
     }
@@ -1076,7 +1054,8 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x14];
     s16 unk_14;
-    u8 pad_16[0x7E];
+    u8 pad_16[0xE];
+    GameLinkSlot slots[4];
 } Rec94;
 
 /* WARNING: compiler-diff device, not original code. 375 words without. */
@@ -1255,7 +1234,7 @@ void fn_1_132774(void *arg0) {
         s16 cur = lbl_1_bss_962;
 
         car = lbl_1_bss_8B3A0.unk_0;
-        time = ((Rec94 *)((u8 *)lbl_1_bss_8B3A0.unk_A4 - 0x818))[cur].unk_14;
+        time = ((Rec94 *)((u8 *)lbl_1_bss_8B3A0.unk_A4 - 14 * GAME_LINK_REC_SIZE))[cur].unk_14;
         count = 0x9E;
         if ((s16)car == 0) {
             if (lbl_1_bss_8B3A0.unk_4 == 4) {

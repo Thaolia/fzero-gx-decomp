@@ -1274,8 +1274,8 @@ typedef struct {
     u8 pad_158C[0x320];
     uptr unk_18AC;  // 0 loads, 1 stores
     u8 pad_18B0[0x3A8];
-    u32 unk_1C58;  // 7 loads, 2 stores
-    u32 unk_1C5C;  // 7 loads, 2 stores
+    uptr unk_1C58;  // 7 loads, 2 stores
+    uptr unk_1C5C;  // 7 loads, 2 stores
     u8 pad_1C60[0x5FC];
     u32 unk_225C;  // 0 loads, 1 stores
     u32 unk_2260;  // 0 loads, 1 stores
@@ -1409,51 +1409,51 @@ typedef struct {
     u32 unk_0;  // 7 loads, 0 stores
     f32 unk_4;  // 1 loads, 0 stores
     u32 unk_8;  // 28 loads, 0 stores
-    u32 unk_C;  // 40 loads, 0 stores
+    uptr unk_C;  // 40 loads, 0 stores
     u8 pad_10[0x4];
-    u32 unk_14;  // 2 loads, 1 stores
+    uptr unk_14;  // 2 loads, 1 stores
     u32 unk_18;  // 9 loads, 0 stores
-    u32 unk_1C;  // 11 loads, 1 stores
+    uptr unk_1C;  // 11 loads, 1 stores
     u8 pad_20[0x4];
-    u32 unk_24;  // 2 loads, 1 stores
+    uptr unk_24;  // 2 loads, 1 stores
     u8 pad_28[0x4];
-    u32 unk_2C;  // 1 loads, 1 stores
+    uptr unk_2C;  // 1 loads, 1 stores
     u8 pad_30[0xC];
-    u32 unk_3C;  // 1 loads, 1 stores
+    uptr unk_3C;  // 1 loads, 1 stores
     u8 pad_40[0x4];
-    u32 unk_44;  // 1 loads, 1 stores
+    uptr unk_44;  // 1 loads, 1 stores
     u32 unk_48;  // 22 loads, 0 stores
     u32 unk_4C;  // 1 loads, 0 stores
     u32 unk_50;  // 1 loads, 0 stores
-    u32 unk_54;  // 40 loads, 1 stores
+    uptr unk_54;  // 40 loads, 1 stores
     u8 pad_58[0x4];
     u32 unk_5C;  // 1 loads, 0 stores
-    u32 unk_60;  // 1 loads, 1 stores
+    uptr unk_60;  // 1 loads, 1 stores
     u32 unk_64;  // 3 loads, 0 stores
-    u32 unk_68;  // 6 loads, 1 stores
+    uptr unk_68;  // 6 loads, 1 stores
     u32 unk_6C;  // 1 loads, 0 stores
-    u32 unk_70;  // 2 loads, 1 stores
+    uptr unk_70;  // 2 loads, 1 stores
     u32 unk_74;  // 1 loads, 0 stores
-    u32 unk_78;  // 1 loads, 1 stores
+    uptr unk_78;  // 1 loads, 1 stores
     u8 pad_7C[0x1];
     u8 unk_7D;  // 11 loads, 0 stores
     u8 pad_7E[0x2];
-    u32 unk_80;  // 5 loads, 1 stores
-    u32 unk_84;  // 2 loads, 1 stores
+    uptr unk_80;  // 5 loads, 1 stores
+    uptr unk_84;  // 2 loads, 1 stores
     u32 unk_88;  // 1 loads, 0 stores
-    u32 unk_8C;  // 1 loads, 1 stores
-    u32 unk_90;  // 10 loads, 1 stores
+    uptr unk_8C;  // 1 loads, 1 stores
+    uptr unk_90;  // 10 loads, 1 stores
     u32 unk_94;  // 1 loads, 0 stores
-    u32 unk_98;  // 2 loads, 1 stores
+    uptr unk_98;  // 2 loads, 1 stores
     u32 unk_9C;  // 1 loads, 0 stores
-    u32 unk_A0;  // 2 loads, 1 stores
+    uptr unk_A0;  // 2 loads, 1 stores
     u32 unk_A4;  // 7 loads, 0 stores
-    u32 unk_A8;  // 7 loads, 1 stores
+    uptr unk_A8;  // 7 loads, 1 stores
     u32 unk_AC;  // 1 loads, 0 stores
-    u32 unk_B0;  // 2 loads, 1 stores
+    uptr unk_B0;  // 2 loads, 1 stores
     u32 unk_B4;  // 6 loads, 0 stores
-    u32 unk_B8;  // 4 loads, 1 stores
-    u32 unk_BC;  // 5 loads, 1 stores
+    uptr unk_B8;  // 4 loads, 1 stores
+    uptr unk_BC;  // 5 loads, 1 stores
     f32 unk_C0;  // 1 loads, 0 stores
     f32 unk_C4;  // 1 loads, 0 stores
     f32 unk_C8;  // 1 loads, 0 stores
@@ -2012,7 +2012,7 @@ typedef struct {
 /* fn_1_112F40 */
 typedef struct {
     u8 pad_0[0x8];
-    u32 unk_8;  // 58 loads, 0 stores
+    uptr unk_8;  // 58 loads, 0 stores
 } Obj_1_bss_38458_Target_L;
 
 /* fn_1_112F40 */
@@ -2303,8 +2303,8 @@ typedef struct {
     u8 pad_17[0x1];
     u32 unk_18;  // 5 loads, 1 stores
     u32 unk_1C;  // 5 loads, 1 stores
-    u32 unk_20;  // 6 loads, 1 stores
-    u32 unk_24;  // 6 loads, 1 stores
+    uptr unk_20;  // 6 loads, 1 stores
+    uptr unk_24;  // 6 loads, 1 stores
 } Obj_1_bss_6C7A4_L;
 
 /* fn_1_112F40 */
@@ -2353,7 +2353,9 @@ typedef struct {
 /* fn_1_112F40 */
 typedef struct {
     u32 unk_0;  // 43 loads, 26 stores
-    u8 pad_4[0xE];
+    u8 pad_4[0x10];
+    void *unk_14;  // 0 loads, 0 stores
+    u8 pad_18[0x4];
 } Obj_1_bss_6EAB4_L;
 
 /* fn_1_112F40 */
@@ -2442,8 +2444,8 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u32 unk_0;  // 3 loads, 0 stores
-    u32 unk_4;  // 3 loads, 0 stores
+    uptr unk_0;  // 3 loads, 0 stores
+    uptr unk_4;  // 3 loads, 0 stores
     f32 unk_8;  // 4 loads, 0 stores
 } Obj_1_bss_85250_At20_L;
 
@@ -2452,7 +2454,7 @@ typedef struct {
     u32 unk_0;  // 2 loads, 1 stores
     u32 unk_4;  // 7 loads, 2 stores
     u32 unk_8;  // 3 loads, 1 stores
-    u32 unk_C;  // 2 loads, 3 stores
+    uptr unk_C;  // 2 loads, 3 stores
     Obj_1_bss_38458_Target_L *unk_10;  // 7 loads, 3 stores
     u32 unk_14;  // 4 loads, 3 stores
     Obj_1_bss_85250_At18_L *unk_18;  // 35 loads, 3 stores
@@ -2465,8 +2467,8 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u32 unk_0;  // 3 loads, 2 stores
-    u32 unk_4;  // 5 loads, 2 stores
+    uptr unk_0;  // 3 loads, 2 stores
+    uptr unk_4;  // 5 loads, 2 stores
 } Obj_1_bss_85280_L;
 
 /* fn_1_112F40 */

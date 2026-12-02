@@ -68,6 +68,28 @@ static inline void fzgx_be_f32_store(void *p, f32 v) {
 #define FZGX_BE32_FIELD(lv) fzgx_be32_load(&(lv))
 #endif
 
+/* Three floats (x, y, z members) between a big-endian model buffer and host data. The original code
+ * copies the struct; component-wise accesses schedule differently under MWCC. */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the struct copy */
+#define FZGX_BE_VEC3_LOAD(dst, src) (*(dst) = *(src))
+#define FZGX_BE_VEC3_STORE(dst, src) (*(dst) = *(src))
+/* Three words copied between a big-endian buffer and host data (either direction: the swap is its own
+ * inverse); T is the 12-byte struct the original copies as a whole. */
+#define FZGX_BE_WORD3_COPY(T, dst, src) (*(T *)(dst) = *(const T *)(src))
+/* the same for two struct lvalues of one 12-byte type */
+#define FZGX_BE_WORD3_ASSIGN(dst, src) ((dst) = (src))
+#else
+#define FZGX_BE_WORD3_ASSIGN(dst, src) FZGX_BE_WORD3_COPY(void, &(dst), &(src))
+#define FZGX_BE_WORD3_COPY(T, dst, src) \
+    do { FZGX_BE32_STORE((u32 *)(dst) + 0, ((const u32 *)(src))[0]); FZGX_BE32_STORE((u32 *)(dst) + 1, ((const u32 *)(src))[1]); \
+         FZGX_BE32_STORE((u32 *)(dst) + 2, ((const u32 *)(src))[2]); } while (0)
+#define FZGX_BE_VEC3_LOAD(dst, src) \
+    do { (dst)->x = FZGX_BE_F32_LOAD(&(src)->x); (dst)->y = FZGX_BE_F32_LOAD(&(src)->y); (dst)->z = FZGX_BE_F32_LOAD(&(src)->z); } while (0)
+#define FZGX_BE_VEC3_STORE(dst, src) \
+    do { FZGX_BE_F32_STORE(&(dst)->x, (src)->x); FZGX_BE_F32_STORE(&(dst)->y, (src)->y); FZGX_BE_F32_STORE(&(dst)->z, (src)->z); } while (0)
+#endif
+
 /* A retail data word written as a number (`0x8080`, `0x63757374`) in an initialiser whose bytes are also read
  * through a narrower view (s16/u8/char). Under MWCC and on a big-endian target it is the literal itself; on a
  * little-endian host it is byte-swapped so the object holds retail's bytes. Pointers and floats stay words. */

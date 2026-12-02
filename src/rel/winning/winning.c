@@ -259,7 +259,7 @@ extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);
 extern void (*lbl_1_bss_71688)(void);
 extern void (*lbl_1_bss_7168C)(void);
-extern u32 lbl_1_data_20B14[];
+extern char *lbl_1_data_20B14[];
 #include "rel/main_rel/data/lbl_1_data_28060.h"
 extern struct MachineParameterTable lbl_1_data_28060;
 extern StageData lbl_1_data_2A7E0;
@@ -770,8 +770,8 @@ void fn_15_644(void) {
     s16 id;
     /* WARNING: compiler-diff device, not original code: one-field carriers of j and flags (as main) */
     struct { s16 value; } j;
-    u32 color;
-    u32 *colors;
+    char *color;
+    char **colors;
     struct { u32 value; } flags;
 
     if (!(lbl_15_bss_14 & 0x20000000)) {
@@ -2475,7 +2475,7 @@ void fn_15_435C(void) {
 
         if (i < lbl_15_bss_38) {
             WinRob *rob = *robs;
-            u32 char_color = lbl_1_data_20B14[fn_1_12C930(rob->unk_88)];
+            char *char_color = lbl_1_data_20B14[fn_1_12C930(rob->unk_88)];
 
             fn_1_7F49C(fn_1_12C710(rob->unk_88), 5, name);
             fn_1_4AE0C("%1d\x88\xCA : %s(%s) \n", i + 1, char_color, name);

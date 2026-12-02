@@ -17,7 +17,7 @@ extern FaceMgrGlobal lbl_1_bss_7ACD8;
 
 extern u32 lbl_801A6410;
 extern u8 lbl_1_data_3D670[];
-extern u32 lbl_1_data_20D1C[];
+extern char *lbl_1_data_20D1C[];
 extern u32 lbl_1_bss_7ACEC;
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: casting the pointer result renumbers MWCC's @N literals */
@@ -211,7 +211,7 @@ extern void fn_80006E10(const char *path);
 void fn_1_D19B8(u8 *arg0) {
     u8 *p_lbl_1_data_3D670;
     s32 v2;
-    u32 v1;
+    char *v1;
     u8 v3;
     s8 v6;
     s32 i;

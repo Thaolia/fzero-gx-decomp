@@ -29,9 +29,16 @@ typedef struct Obj_1_bss_8B3A0 {
     u8 pad_98[0x4];
     s16 unk_9C;
     u8 unk_9E;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_9F[0x85];
+#else
+    u8 pad_9F[0x85 + 8]; /* the owner's pointer at 0xA4 widens by 8 (globals.h), so unk_124 sits at 0x12C */
+#endif
     u32 unk_124;
 } Obj_1_bss_8B3A0;
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(__builtin_offsetof(Obj_1_bss_8B3A0, unk_124) == 0x12C, "unk_124 follows the owner's host layout");
+#endif
 
 extern struct {
     u32 unk_0;

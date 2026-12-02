@@ -7,6 +7,7 @@
 #include "sofdec/mpv_context.h"
 #include "sofdec/sfd_mpv_defaults.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_pts.h"
 
 /* Hand-owned: the Sfmpv work, embedded in the movie object (sfd_movie.h). It holds the MPV decoder, the description copied from
  * the defaults (fn_12_26D68), the frame planes and the 16 frames the decoder fills. */
@@ -39,11 +40,7 @@ typedef struct SfmpvPictureQueue {
     SfdMpvPictureUserData entries[16];      /* 0x8CC */
 } SfmpvPictureQueue;
 
-typedef struct SfmpvPtsEntry {
-    int field_00;
-    int field_04;
-    int field_08;
-} SfmpvPtsEntry;
+typedef SfdPtsEntry SfmpvPtsEntry;
 
 typedef struct SfmpvWork {
     MPVContext_u1 *decoder;                 /* 0x000 */

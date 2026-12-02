@@ -60,7 +60,7 @@ struct fn_80078DA8_out {
     uptr unk_14;
 };
 
-typedef struct Sig_fn_80071C04_Entry { u32 pad00; u32 data; } Sig_fn_80071C04_Entry;
+typedef struct Sig_fn_80071C04_Entry { u32 pad00; uptr data; } Sig_fn_80071C04_Entry;
 typedef struct Sig_fn_80071C04_Object { u32 flags; u16 index; u16 pad06; u32 value; u8 pad0C[0x14]; } Sig_fn_80071C04_Object;
 
 typedef struct Model {

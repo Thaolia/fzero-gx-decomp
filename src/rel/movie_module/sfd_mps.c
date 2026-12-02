@@ -1,5 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_timer_state.h"
+#include "sofdec/sfd_pts.h"
 typedef struct fn_12_24E94_MovieModule fn_12_24E94_MovieModule;
 typedef struct fn_12_24E94_MovieState fn_12_24E94_MovieState;
 
@@ -28,9 +30,9 @@ struct MovieEntry {
 typedef struct fn_12_24EA0_MovieModule fn_12_24EA0_MovieModule;
 
 struct fn_12_24EA0_MovieModule {
-    u8 pad_0000[0xdd4];
-    u32 field_0dd4;
-    u8 pad_0dd8[0xd14];
+    u8 pad_0000[0xcc0];
+    fn_12_20CE8_SfdTimerState timer;
+    u8 pad_timer_end[0x1aec - 0xcc0 - sizeof(fn_12_20CE8_SfdTimerState)];
     u32 work_slot;
     u8 pad_0x1af0[0xe18];
     MovieEntry *entry;
@@ -109,12 +111,6 @@ struct Movie {
 
 typedef SfdMovie SfdHandle_u3;
 
-
-typedef struct PtsInfo {
-    s32 pts;
-    u8 *ptr;
-    s32 len;
-} PtsInfo;
 
 typedef struct MovieValues {
     u32 value_00;
@@ -199,7 +195,7 @@ extern void fn_12_245C4(fn_12_24EA0_MovieModule *module);
 extern int fn_12_654C(Sig_fn_12_654C_MovieModule *, const u8 *, int, int *, int *);
 extern s32 fn_12_224FC(u8 *arg0, int arg1, SfdRingChunks *arg2);
 extern int fn_12_22254(SfdHandle *handle, int buffer_index, int amount, int value);
-extern s32 fn_12_2CF20(void *movie, s32 index, int *cmd);
+extern s32 fn_12_2CF20(void *movie, s32 index, SfdPtsEntry *cmd);
 extern int fn_12_683C(void *arg0, MovieValues *arg1);
 extern void *lbl_12_rodata_BC8[4];
 extern int fn_12_68D4(Sig_fn_12_68D4_MovieModule *, Sig_fn_12_68D4_MovieValues *);
@@ -279,7 +275,7 @@ s32 fn_12_24EA0(fn_12_24EA0_MovieModule *module) {
     }
     state->first_video_stream = movie->field_001c;
     state->first_audio_stream = movie->field_0020;
-    module->field_0dd4 = movie->field_0014;
+    module->timer.field_0114 = movie->field_0014;
     state->video_pts_baseline = movie->field_0018;
     return 0;
 }
@@ -506,13 +502,13 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     if (v14 != 0) {
         v17 = WORK(arg0);
         if (v17->audio_pts_baseline != 0x7fffffff) {
-            FIELD(arg0,0xdd8) = v17->audio_pts_baseline - v14[6];
+            ((SfdTimerHandle *)arg0)->timer.elapsed_time = v17->audio_pts_baseline - v14[6];
             if (v14[0] == 0) {
                 v14[1] = FIELD(arg0,0x924)*50;
                 v14[2] = FIELD(arg0,0x928);
                 v14[3] = v17->max_video_bound;
                 v14[4] = v17->max_audio_bound;
-                v14[5] = FIELD(arg0,0xdd4);
+                v14[5] = ((SfdTimerHandle *)arg0)->timer.field_0114;
                 v14[6] = v17->video_pts_baseline;
                 v14[7] = v17->first_video_stream;
                 v14[8] = v17->first_audio_stream;
@@ -792,7 +788,7 @@ static inline s32 is_changed(fn_12_25AAC_SfdHandle *handle, fn_12_25AAC_SfmpsWor
 }
 
 static inline s32 write_data(fn_12_25AAC_SfdHandle *handle, u8 *buf, s32 len, s32 pts) {
-    PtsInfo pi;
+    SfdPtsEntry pi;
     int stream;
     s32 err;
     SfdRingChunks info;
@@ -825,9 +821,9 @@ static inline s32 write_data(fn_12_25AAC_SfdHandle *handle, u8 *buf, s32 len, s3
     }
     if (pts >= 0) {
         pi.pts = pts;
-        pi.ptr = ptr0;
-        pi.len = len;
-        err = fn_12_2CF20( (fn_12_25DA8_MovieModule *)(fn_12_25AAC_SfdHandle *)(handle), stream, (int *)(PtsInfo *)(&pi));
+        pi.address = (uptr)ptr0;
+        pi.length = len;
+        err = fn_12_2CF20( (fn_12_25DA8_MovieModule *)(fn_12_25AAC_SfdHandle *)(handle), stream, &pi);
         if (err != 0) {
             return err;
         }
@@ -879,7 +875,7 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
     int result_start;
     void *result_buffer;
     int stream;
-    PtsInfo args;
+    SfdPtsEntry args;
 
     if (((int)fn_12_2D73C( (u8 *)(fn_12_25DA8_MovieModule *)(module), 6)) == 0) {
         return 1;
@@ -955,9 +951,9 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
 
     if (limit >= 0) {
         args.pts = limit;
-        args.ptr = (u8 *)result_buffer;
-        args.len = length;
-        status = fn_12_2CF20(module, stream, (int *)(PtsInfo *)(&args));
+        args.address = (uptr)result_buffer;
+        args.length = length;
+        status = fn_12_2CF20(module, stream, &args);
         if (status != 0) {
             return status;
         }

@@ -105,7 +105,7 @@ void fn_1_D7274(void) {
 
     if (obj->unk_6CC != 0
         && (mode == 1 || (mode == 2 && fn_1_5300() == 1))) {
-        fn_1_77B80((void *)(uptr)obj->unk_6CC);
+        fn_1_77B80((void *)FZGX_MMU_ADDR(obj->unk_6CC));
     } else {
         fn_1_76BF8();
         fn_1_72648();
@@ -1193,11 +1193,11 @@ typedef struct {
 } FnInputData;
 
 typedef struct {
-    FnInputData *unk_0;
+    u32 unk_0;  /* the model's 32-bit handle (TblObject.object, fn_1_9CF78) */
 } FnInput;
 
 u32 fn_1_D8F4C(s32 index, FnInput *input) {
-    FnInputData *data = input->unk_0;
+    FnInputData *data = (FnInputData *)FZGX_MMU_ADDR(input->unk_0);
     BgSanWork *state = lbl_1_data_2A7E0.unk_3C;
     u32 value = data->unk_24;
 
@@ -1283,6 +1283,7 @@ s32 fn_1_D8FC4(s32 arg0, void *arg1) {
 
 /* fzgx:begin fn_1_D9224 */
 #include "mathutil.h"
+#include "fzgx_endian.h"
 
 typedef struct {
     f32 x;
@@ -1344,9 +1345,9 @@ static inline f32 sqdist_D9224(fn_1_D9224_Vec *a, fn_1_D9224_Vec *b) {
     f32 dx = a->x;
     f32 dy = a->y;
     f32 dz = a->z;
-    dx -= b->x;
-    dy -= b->y;
-    dz -= b->z;
+    dx -= FZGX_BE_F32_LOAD(&b->x);
+    dy -= FZGX_BE_F32_LOAD(&b->y);
+    dz -= FZGX_BE_F32_LOAD(&b->z);
     dx = dx * dx;
     dx += dy * dy;
     dx += dz * dz;
@@ -1384,16 +1385,16 @@ void fn_1_D9224(fn_1_D9224_State *state, void *model) {
         state->unk_10 = 0;
         count = fn_80077B64(model);
         verts = fn_80077B14(model);
-        state->unk_14 = fn_1_4630(lbl_801A6410.unk_0, *count * sizeof(fn_1_D9224_Node), "bg_san.c", 0x516);
-        state->unk_1C = fn_1_4630(lbl_801A6410.unk_0, *count * sizeof(fn_1_D9224_Vec), "bg_san.c", 0x517);
-        for (i = 0; i < *count; i++) {
-            state->unk_1C[i] = verts->unk_0;
+        state->unk_14 = fn_1_4630(lbl_801A6410.unk_0, FZGX_BE32_LOAD(count) * sizeof(fn_1_D9224_Node), "bg_san.c", 0x516);
+        state->unk_1C = fn_1_4630(lbl_801A6410.unk_0, FZGX_BE32_LOAD(count) * sizeof(fn_1_D9224_Vec), "bg_san.c", 0x517);
+        for (i = 0; i < FZGX_BE32_LOAD(count); i++) {
+            FZGX_BE_VEC3_LOAD(&state->unk_1C[i], &verts->unk_0);
             verts++;
         }
 
         verts = fn_80077B14(model);
         state->unk_C = 0;
-        for (i = 0; i < *count; i++, verts++) {
+        for (i = 0; i < FZGX_BE32_LOAD(count); i++, verts++) {
             fn_1_D9224_Node *nodes = state->unk_14;
             u32 found = -1;
             u32 m = state->unk_C;
@@ -1412,7 +1413,7 @@ void fn_1_D9224(fn_1_D9224_State *state, void *model) {
                 state->unk_14[found].unk_2++;
             } else {
                 g = &nodes[state->unk_C];
-                g->unk_28 = verts->unk_0;
+                FZGX_BE_VEC3_LOAD(&g->unk_28, &verts->unk_0);
                 g->unk_1C = g->unk_28;
                 g->unk_10 = g->unk_1C;
                 {
@@ -1565,6 +1566,7 @@ void fn_1_D9224(fn_1_D9224_State *state, void *model) {
 /* fzgx:end fn_1_D9224 */
 
 /* fzgx:begin fn_1_D9D8C */
+#include "fzgx_endian.h"
 typedef struct {
     f32 x;
     f32 y;
@@ -1716,7 +1718,7 @@ void fn_1_D9D8C(fn_1_D9D8C_State *state, void *model, s32 index) {
 
         for (i = 0, node = state->unk_14; i < state->unk_C; i++, node++) {
             for (j = 0; j < node->unk_2; j++) {
-                verts[node->unk_4[j]].unk_0 = node->unk_10;
+                FZGX_BE_VEC3_STORE(&verts[node->unk_4[j]].unk_0, &node->unk_10);
             }
         }
     }
@@ -1817,6 +1819,7 @@ void fn_1_DA3A0(void *arg0) {
 /* fzgx:end fn_1_DA3A0 */
 
 /* fzgx:begin fn_1_DA6A8 */
+#include "fzgx_endian.h"
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 struct fn_1_DA6A8_Copy12 { u32 a[3]; };
 struct fn_1_DA6A8_lbl_801A6410 {
@@ -1840,11 +1843,12 @@ void fn_1_DA6A8(void *arg0, uptr arg1) {
         var_r3 = (sptr)fn_80077B14((void *)arg1);
         var_r7 = 0U;
         var_r6 = 0;
-        while (var_r7 < (*temp_r30)) {
+        while (var_r7 < FZGX_BE32_LOAD(temp_r30)) {
             var_r7 += 1;
             temp_r5 = (uptr)state->unk_1C + var_r6;
             var_r6 += 0xC;
-            *(struct FzgxCopy_12 *)(var_r3) = *(const struct FzgxCopy_12 *)(temp_r5);
+            /* the saved positions are host words, the model's vertices stay big-endian */
+            FZGX_BE_WORD3_COPY(struct FzgxCopy_12, var_r3, temp_r5);
             var_r3 += 0x40;
                     }
         temp_r4 = (uptr)state->unk_14;

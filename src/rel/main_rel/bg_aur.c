@@ -2,6 +2,8 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_aur.h"
 #include "rel/main_rel/sel_static_disp_work.h"
+#include "rel/main_rel/coli_course.h"
+#include "layout_check.h"
 
 extern void OSPanic(const char *, int, const char *, ...);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
@@ -62,13 +64,14 @@ typedef struct {
     f32 unk_4;
 } AurParam;
 
+/* a course placement (ColiSub54): its pointers move the fields after unk_8 where they widen */
 typedef struct {
-    u8 pad_0[0x10];
+    u8 pad_0[LAYOUT_OFFSETOF(ColiSub54, pos) + sizeof(f32)];
     f32 unk_10;
-    u8 pad_14[0x20];
+    u8 pad_14[LAYOUT_OFFSETOF(ColiSub54, unk_34) - LAYOUT_OFFSETOF(ColiSub54, pos) - 2 * sizeof(f32)];
     AurParam **unk_34;
-    u8 pad_38[0x4];
-    u32 unk_3C;
+    u8 pad_38[LAYOUT_OFFSETOF(ColiSub54, unk_3C) - LAYOUT_OFFSETOF(ColiSub54, unk_34) - sizeof(void *)];
+    uptr unk_3C;
 } AurObj;
 
 /* the work object is SelStaticDispWork (sel_static_disp_work.h): light entries at 0x88, display records at 0x1824 */

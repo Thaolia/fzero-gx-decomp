@@ -25,6 +25,16 @@ typedef struct {
     u32 flags; /* 0x10 */
 } MdlModel;
 
+/* The model table fn_80071100 builds (avdisp_tail.c's fn_80078DA8_out): its pointer is the only one
+ * of the header, so entries stay at host offset 8 and the words after it are at 0x10 and 0x14. */
+typedef struct {
+    s32 count; /* 0x00 */
+    u32 unk_04;
+    MdlEntry *entries; /* 0x08 */
+    u32 unk_0C;
+    u32 flags; /* 0x10 */
+} MdlModelTable;
+
 typedef struct { u32 dummy[8]; } MdlTexObj;
 
 typedef struct {
@@ -126,7 +136,7 @@ extern void fn_1_1067A8(void *obj, f32 value, f32 limit);
 extern s16 camera_get_mode(void);
 extern void fn_1_D6748(void *obj, void *arg1, s16 arg2);
 
-void *fn_1_D3B6C(MdlModel *model);
+void *fn_1_D3B6C(MdlModelTable *model);
 void fn_1_D3BE8(void *resource);
 void fn_1_D3F24(void *base);
 void fn_1_D3F88(void *base);
@@ -162,7 +172,7 @@ void *fn_1_D35D4(void *name, void *user) {
     void *buffer1;
     u8 *data;
     void *buffer0;
-    MdlModel *object;
+    MdlModelTable *object;
 
     if (fn_1_45730(name, &file) == 0) {
         return 0;
@@ -203,7 +213,7 @@ void *fn_1_D35D4(void *name, void *user) {
 void *fn_1_D3768(void *name, void *user) {
     LoadFile file;
     u32 data_size;
-    MdlModel *result;
+    MdlModelTable *result;
     u32 aligned_size;
     void *data;
 
@@ -218,7 +228,7 @@ void *fn_1_D3768(void *name, void *user) {
     data_size = __lwbrx(lbl_1_bss_3BC0, 4);
     aligned_size = (data_size + 0x1f) & ~0x1f;
     data = fn_1_45D0(lbl_801A6410, ((aligned_size + 0x1f) & ~0x1f) + 0x20, "mdlload.c", 0x7a);
-    result = (MdlModel *)((u8 *)data + 0x20);
+    result = (MdlModelTable *)((u8 *)data + 0x20);
     if (result == 0) {
         return 0;
     }
@@ -331,10 +341,10 @@ void *fn_1_D3A4C(void *name) {
 /* fzgx:begin fn_1_D3B6C */
 /* Release the model's resources only when it resides above the arena high-water mark. */
 // Release the list's resources only when it resides above the arena high-water mark.
-void *fn_1_D3B6C(MdlModel *model) {
+void *fn_1_D3B6C(MdlModelTable *model) {
     s32 index;
 
-    if (model != 0 && model > (MdlModel *)OSGetArenaHi()) {
+    if (model != 0 && model > (MdlModelTable *)OSGetArenaHi()) {
         for (index = 0; index < model->count; index++) {
             fn_1_D3BE8((void *)FZGX_MMU_ADDR(model->entries[index].resource));
         }
@@ -370,8 +380,14 @@ void fn_1_D3C04(void) {
 
 /* fzgx:begin fn_1_D3C58 */
 /* Initializes the model-loader state for every available entry. */
+/* the scene object seen at its retail offset 0x20 (the generic Obj_1_data_2A7E0_At3C view widens its pointer members) */
+typedef struct {
+    u8 pad_0[0x20];
+    u32 unk_20;
+} D3C58_Scene;
+
 void fn_1_D3C58(void) {
-    Obj_1_data_2A7E0_At3C *state;
+    D3C58_Scene *state;
     s32 count;
     s32 index;
 
@@ -425,9 +441,15 @@ void fn_1_D3DDC(void) {
 
 /* fzgx:begin fn_1_D3E08 */
 /* Refreshes the model state and applies the indexed limit when loading is inactive. */
+/* the scene object seen at its retail offset 0x20 (the generic Obj_1_data_2A7E0_At3C view widens its pointer members) */
+typedef struct {
+    u8 pad_0[0x20];
+    u32 unk_20;
+} D3E08_Scene;
+
 void fn_1_D3E08(void) {
     u32 model_index;
-    Obj_1_data_2A7E0_At3C *model;
+    D3E08_Scene *model;
     void *update_value;
 
     model_index = fn_1_5910();
@@ -452,7 +474,7 @@ void fn_1_D3E8C(void) {
 /* fzgx:begin fn_1_D3E90 */
 s32 fn_1_D3E90(void) {
     s16 value;
-    u8 data[8];
+    u8 data[12];  /* fn_1_681C stores a whole Vec3 */
 
     value = camera_get_mode();
     if (value != -1 && fn_1_6EC0(fn_1_5910()) != 0 &&

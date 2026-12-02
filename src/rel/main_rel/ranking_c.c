@@ -4,6 +4,7 @@
 #include "rel/main_rel/ranking.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
+#include "rel/main_rel/coli_course.h"
 #include "game/main_rel/car_types.h"
 
 extern void fn_1_9AD88(void);
@@ -344,13 +345,14 @@ int fn_1_159064(void) {
 /* fzgx:end fn_1_159064 */
 
 /* fzgx:begin fn_1_15906C */
+/* a course placement (ColiSub54): its pointers move pos and unk_3C where they widen */
 struct RankingEffectObject {
-    u8 pad_0[0xC];
+    u8 pad_0[LAYOUT_OFFSETOF(ColiSub54, pos)];
     f32 x;
     f32 y;
     f32 z;
-    u8 pad_18[0x24];
-    u32 unk_3C;
+    u8 pad_18[LAYOUT_OFFSETOF(ColiSub54, unk_3C) - LAYOUT_OFFSETOF(ColiSub54, pos) - 3 * sizeof(f32)];
+    uptr unk_3C;
 };
 struct RankingVector_906C { f32 a[3]; };
 struct RankingEffectRecord {

@@ -11,7 +11,8 @@
 typedef struct StageObject {
     s32 unk_0;
     u32 words[15];
-    u8 pad_40[0x1C];
+    u8 pad_40[0xC];
+    u32 *held[4]; /* fn_1_15B70C: the four single placements (retail 0x4C..0x58) */
     u8 count_a;
     u8 count_b;
     u8 count_c;

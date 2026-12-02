@@ -2,11 +2,12 @@
 #include "types.h"
 #include "rel/main_rel/archive.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/game_link.h"
 
 extern Obj_1_bss_8B3A0 lbl_1_bss_8B3A0;
 extern u8 lbl_1_bss_8B4EC[128];
 extern Obj_1_bss_8B56C lbl_1_bss_8B56C;
-extern u8 lbl_1_bss_8B5CC[32];
+extern GameLinkCars lbl_1_bss_8B5CC[4];
 extern uptr lbl_1_bss_8B5EC;
 
 
@@ -15,7 +16,7 @@ __declspec(section ".data") uptr lbl_1_bss_8B5EC __attribute__((aligned(4)));
 
 
 
-__declspec(section ".data") u8 lbl_1_bss_8B5CC[32] __attribute__((aligned(4)));
+__declspec(section ".data") GameLinkCars lbl_1_bss_8B5CC[4] __attribute__((aligned(4)));
 
 
 

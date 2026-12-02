@@ -7036,7 +7036,7 @@ void fn_1_5FE2C(void) {
 
 /* fzgx:begin fn_1_5FE30 */
 void fn_1_5FE30(fn_1_5FE30_FZeroObject *object) {
-    u8 result[8];
+    u8 result[12];  /* fn_1_862D4 writes a whole Vec3 */
     void *callback;
     FZeroEvent *event;
 
@@ -9385,7 +9385,7 @@ void fn_1_64FB8(void *arg0) {
 
 /* fzgx:begin fn_1_65268 */
 void fn_1_65268(Object *object) {
-    u8 local[4];
+    u8 local[12];  /* fn_1_862D4 writes a whole Vec3 */
     void *result;
     Event *event;
 

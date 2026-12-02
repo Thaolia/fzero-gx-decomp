@@ -597,6 +597,8 @@ extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
 extern u8 lbl_1_bss_6D820;
 
 // lbl_1_bss_6C7A4: .bss size 0x28, referenced by 23 functions, shape {'object': 84}
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6C7A4
+#define FZGX_TYPEDEF_Obj_1_bss_6C7A4
 typedef struct {
     u32 unk_0;  // 5 loads, 1 stores
     u8 unk_4;  // 5 loads, 2 stores
@@ -618,9 +620,10 @@ typedef struct {
     u8 pad_17[0x1];
     u32 unk_18;  // 5 loads, 1 stores
     u32 unk_1C;  // 5 loads, 1 stores
-    u32 unk_20;  // 6 loads, 1 stores
-    u32 unk_24;  // 6 loads, 1 stores
+    uptr unk_20;  // 6 loads, 1 stores
+    uptr unk_24;  // 6 loads, 1 stores
 } Obj_1_bss_6C7A4;
+#endif
 extern Obj_1_bss_6C7A4 lbl_1_bss_6C7A4;
 
 // lbl_1_bss_7EFD8: .bss size 0x44, referenced by 22 functions, shape {'object': 121}

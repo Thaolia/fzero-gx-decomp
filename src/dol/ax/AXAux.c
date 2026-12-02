@@ -119,15 +119,15 @@ struct fn_80020E4C_Arg0 {
 
 u32 fn_80020E4C(struct fn_80020E4C_Arg0 *arg0) {
     if (lbl_801A6AC0 != 0) {
-    arg0->unk_0 = (uptr)((u8 *)&lbl_8015D200 + (lbl_801A6AE0 * 1920));
-    return (uptr)arg0;
+    arg0->unk_0 = FZGX_MMU_HANDLE((u8 *)&lbl_8015D200 + (lbl_801A6AE0 * 1920));
+    return FZGX_MMU_HANDLE(arg0);
     }
     arg0->unk_0 = 0;
 }
 
 
 void fn_80020E80(u32 *out) {
-    *out = (uptr)((u8 *)lbl_8015E880 + lbl_801A6AE0 * 0x780 + 0x500);
+    *out = FZGX_MMU_HANDLE((u8 *)lbl_8015E880 + lbl_801A6AE0 * 0x780 + 0x500);
 }
 
 struct fn_80020EA0_Arg0 {
@@ -137,7 +137,7 @@ struct fn_80020EA0_Arg0 {
 extern u32 lbl_801A6AE4;
 
 void fn_80020EA0(struct fn_80020EA0_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920));
+    arg0->unk_0 = FZGX_MMU_HANDLE((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920));
 }
 
 struct fn_80020EBC_Arg0 {
@@ -146,7 +146,7 @@ struct fn_80020EBC_Arg0 {
 
 
 void fn_80020EBC(struct fn_80020EBC_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 640);
+    arg0->unk_0 = FZGX_MMU_HANDLE(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 640);
 }
 
 struct fn_80020EDC_Arg0 {
@@ -155,7 +155,7 @@ struct fn_80020EDC_Arg0 {
 
 
 void fn_80020EDC(struct fn_80020EDC_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 1280);
+    arg0->unk_0 = FZGX_MMU_HANDLE(((u8 *)&lbl_8015D200 + (lbl_801A6AE4 * 1920)) + 1280);
 }
 
 struct fn_80020EFC_Arg0 {
@@ -164,7 +164,7 @@ struct fn_80020EFC_Arg0 {
 
 
 void fn_80020EFC(struct fn_80020EFC_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)(((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920)) + 1280);
+    arg0->unk_0 = FZGX_MMU_HANDLE(((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920)) + 1280);
 }
 
 struct fn_80020F1C_Arg0 {
@@ -173,8 +173,8 @@ struct fn_80020F1C_Arg0 {
 
 u32 fn_80020F1C(struct fn_80020F1C_Arg0 *arg0) {
     if (lbl_801A6AC4 != 0) {
-    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AE0 * 1920));
-    return (uptr)arg0;
+    arg0->unk_0 = FZGX_MMU_HANDLE((u8 *)&lbl_8015E880 + (lbl_801A6AE0 * 1920));
+    return FZGX_MMU_HANDLE(arg0);
     }
     arg0->unk_0 = 0;
 }
@@ -185,7 +185,7 @@ struct fn_80020F50_Arg0 {
 
 
 void fn_80020F50(struct fn_80020F50_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920));
+    arg0->unk_0 = FZGX_MMU_HANDLE((u8 *)&lbl_8015E880 + (lbl_801A6AE4 * 1920));
 }
 
 struct fn_80020F6C_Arg0 {
@@ -195,7 +195,7 @@ struct fn_80020F6C_Arg0 {
 extern u32 lbl_801A6AE8;
 
 void fn_80020F6C(struct fn_80020F6C_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AE8 * 1920));
+    arg0->unk_0 = FZGX_MMU_HANDLE((u8 *)&lbl_8015E880 + (lbl_801A6AE8 * 1920));
 }
 
 struct fn_80020F88_Arg0 {
@@ -205,7 +205,7 @@ struct fn_80020F88_Arg0 {
 extern u32 lbl_801A6AEC;
 
 void fn_80020F88(struct fn_80020F88_Arg0 *arg0) {
-    arg0->unk_0 = (uptr)((u8 *)&lbl_8015E880 + (lbl_801A6AEC * 1920));
+    arg0->unk_0 = FZGX_MMU_HANDLE((u8 *)&lbl_8015E880 + (lbl_801A6AEC * 1920));
 }
 
 extern u8 *lbl_801A6AD0;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfd_pts.h"
 
 /* --- rel/movie_module/fn_12_2CD8C.c --- */
 extern const u32 lbl_12_rodata_C78[102];
@@ -12,8 +13,6 @@ void fn_12_2CD8C(void) {
 }
 
 /* --- rel/movie_module/fn_12_2CDD0.c --- */
-struct fn_12_2CDD0_Arg3 { u32 unk_0; };
-struct fn_12_2CDD0_Copy12 { u32 a[3]; };
 
 static inline s32 find_entry(uptr v1, uptr v2, u32 v3, uptr arg2, s32 v8, s32 v9, s32 v7, uptr v5) {
     /* WARNING: compiler-diff device, not original code: one-field carriers result/entry (with the v12 alias macro); plain s32 result 34 diff lines, plain u32 entry 40 */
@@ -24,9 +23,9 @@ static inline s32 find_entry(uptr v1, uptr v2, u32 v3, uptr arg2, s32 v8, s32 v9
     uptr v4, v14;
     s32 v15;
     for (v12 = 0; v12 < v7; v12++) {
-        entry.value = v1 + v11 * 12;
-        v4 = *(u32 *)((u8 *)entry.value + 4);
-        v14 = v4 + *(u32 *)((u8 *)entry.value + 8);
+        entry.value = v1 + v11 * sizeof(SfdPtsEntry);
+        v4 = ((SfdPtsEntry *)entry.value)->address;
+        v14 = v4 + ((SfdPtsEntry *)entry.value)->length;
         if (v14 <= v5) {
             if (v4 <= arg2 && arg2 < v14) return v12;
         } else {
@@ -41,7 +40,7 @@ static inline s32 find_entry(uptr v1, uptr v2, u32 v3, uptr arg2, s32 v8, s32 v9
 }
 #undef v12
 
-s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, struct fn_12_2CDD0_Arg3 *arg3) {
+s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, SfdPtsEntry *arg3) {
     uptr arg2 = (uptr)delimiter;
     uptr v4;
     s32 v11;
@@ -62,7 +61,7 @@ s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, struct fn_12_2CDD0_Ar
     s32 v16;
     s32 v17;
     uptr v18;
-    arg3->unk_0 = -1;
+    arg3->pts = -1;
     v0 = (uptr)((u8 *)arg0 + arg1 * 116);
     v1 = (uptr)SFD_BUFFER_PTS_ENTRIES_OF((u8 *)v0, arg0, arg1);
     v2 = (uptr)SFD_BUFFER_DATA_OF((u8 *)v0, arg0, arg1);
@@ -81,20 +80,14 @@ s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, struct fn_12_2CDD0_Ar
             if (v16 < v9) v17 = v16;
             *(s32 *)((u8 *)v0 + 4480) -= v12;
             *(s32 *)((u8 *)v0 + 4488) = v17;
-            v18 = (uptr)SFD_BUFFER_PTS_ENTRIES_OF((u8 *)v0, arg0, arg1) + v17 * 12;
-            *(struct fn_12_2CDD0_Copy12 *)arg3 = *(struct fn_12_2CDD0_Copy12 *)v18;
+            v18 = (uptr)SFD_BUFFER_PTS_ENTRIES_OF((u8 *)v0, arg0, arg1) + v17 * sizeof(SfdPtsEntry);
+            *arg3 = *(SfdPtsEntry *)v18;
         }
     }
     return 0;
 }
 
 /* --- rel/movie_module/fn_12_2CF20.c --- */
-typedef struct MovieCmd {
-    s32 f_0;
-    s32 f_4;
-    s32 f_8;
-} MovieCmd;
-
 typedef struct MovieEntry {
     u8 pad_00[0x117C];
     s32 capacity;
@@ -102,11 +95,11 @@ typedef struct MovieEntry {
     s32 tail;
 } MovieEntry;
 
-s32 fn_12_2CF20(SfdMovie *movie, s32 index, MovieCmd *cmd) {
+s32 fn_12_2CF20(SfdMovie *movie, s32 index, SfdPtsEntry *cmd) {
     s32 result;
     MovieEntry *entry;
     s32 value;
-    s32 v4;
+    uptr v4;
     s32 tail;
     u8 *buffer;
     s32 next;
@@ -114,7 +107,7 @@ s32 fn_12_2CF20(SfdMovie *movie, s32 index, MovieCmd *cmd) {
     /* WARNING: compiler-diff device, not original code: one-field carrier; plain s32 newtail 12 diff lines */
     struct { s32 value; } newtail;
 
-    value = cmd->f_0;
+    value = cmd->pts;
     if (value < 0) {
         return 0;
     }
@@ -127,10 +120,10 @@ s32 fn_12_2CF20(SfdMovie *movie, s32 index, MovieCmd *cmd) {
         result = -1;
     } else {
         tail = entry->tail;
-        v4 = cmd->f_4;
+        v4 = cmd->address;
         {
-            MovieCmd *slot;
-            slot = (MovieCmd *)((u8 *)buffer + tail * 0xc);
+            SfdPtsEntry *slot;
+            slot = (SfdPtsEntry *)((u8 *)buffer + tail * sizeof(SfdPtsEntry));
             *slot = *cmd;
         }
         next = tail;

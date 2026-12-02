@@ -1,78 +1,7 @@
 
 #include "types.h"
 
-typedef struct AXPBMIX {
-    unsigned short vL, vDeltaL, vR, vDeltaR;
-    unsigned short vAuxAL, vDeltaAuxAL, vAuxAR, vDeltaAuxAR;
-    unsigned short vAuxBL, vDeltaAuxBL, vAuxBR, vDeltaAuxBR;
-    unsigned short vAuxBS, vDeltaAuxBS, vS, vDeltaS;
-    unsigned short vAuxAS, vDeltaAuxAS;
-} AXPBMIX;
-
-typedef struct AXPBITD {
-    unsigned short flag, bufferHi, bufferLo, shiftL, shiftR;
-    unsigned short targetShiftL, targetShiftR;
-} AXPBITD;
-
-typedef struct AXPBUPDATE {
-    unsigned short updNum[5];
-    unsigned short dataHi, dataLo;
-} AXPBUPDATE;
-
-typedef struct AXPBDPOP {
-    short aL, aAuxAL, aAuxBL, aR, aAuxAR, aAuxBR, aS, aAuxAS, aAuxBS;
-} AXPBDPOP;
-
-typedef struct AXPBVE {
-    unsigned short currentVolume;
-    short currentDelta;
-} AXPBVE;
-
-typedef struct AXPBFIR {
-    unsigned short numCoefs, coefsHi, coefsLo;
-} AXPBFIR;
-
-typedef struct AXPBADDR {
-    unsigned short loopFlag, format;
-    unsigned short loopAddressHi, loopAddressLo;
-    unsigned short endAddressHi, endAddressLo;
-    unsigned short currentAddressHi, currentAddressLo;
-} AXPBADDR;
-
-typedef struct AXPBADPCM {
-    unsigned short a[8][2];
-    unsigned short gain, pred_scale, yn1, yn2;
-} AXPBADPCM;
-
-typedef struct AXPBSRC {
-    unsigned short ratioHi, ratioLo, currentAddressFrac;
-    unsigned short last_samples[4];
-} AXPBSRC;
-
-typedef struct AXPBADPCMLOOP {
-    unsigned short loop_pred_scale, loop_yn1, loop_yn2;
-} AXPBADPCMLOOP;
-
-typedef struct AXPBLPF {
-    unsigned short on, yn1, a0, b0;
-} AXPBLPF;
-
-typedef struct AXPB {
-    unsigned short nextHi, nextLo, currHi, currLo;
-    unsigned short srcSelect, coefSelect, mixerCtrl, state, type;
-    AXPBMIX mix;
-    AXPBITD itd;
-    AXPBUPDATE update;
-    AXPBDPOP dpop;
-    AXPBVE ve;
-    AXPBFIR fir;
-    AXPBADDR addr;
-    AXPBADPCM adpcm;
-    AXPBSRC src;
-    AXPBADPCMLOOP adpcmLoop;
-    AXPBLPF lpf;
-    unsigned short pad[25];
-} AXPB;
+#include "dolphin/ax.h"
 
 void fn_8002123C(void *sbuffer, void *buffer);
 
@@ -132,20 +61,20 @@ void fn_8002123C(void *sbuffer, void *buffer) {
     switch (lbl_801A6B08) {
     case 0:
         __AXWriteToCommandList(7);
-        __AXWriteToCommandList((unsigned short)((uptr)sbuffer >> 16));
-        __AXWriteToCommandList((uptr)sbuffer);
+        __AXWriteToCommandList((unsigned short)(FZGX_MMU_HANDLE(sbuffer) >> 16));
+        __AXWriteToCommandList(FZGX_MMU_HANDLE(sbuffer));
         lbl_801A6B00 += 0x546;
         break;
     case 1:
         __AXWriteToCommandList(0x11);
-        __AXWriteToCommandList((unsigned short)((uptr)sbuffer >> 16));
-        __AXWriteToCommandList((uptr)sbuffer);
+        __AXWriteToCommandList((unsigned short)(FZGX_MMU_HANDLE(sbuffer) >> 16));
+        __AXWriteToCommandList(FZGX_MMU_HANDLE(sbuffer));
         lbl_801A6B00 += 0x5E6;
         break;
     case 2:
         break;
     }
-    data = (uptr)fn_80022E5C();
+    data = FZGX_MMU_HANDLE(fn_80022E5C());
     __AXWriteToCommandList(2);
     __AXWriteToCommandList((unsigned short)(data >> 16));
     __AXWriteToCommandList((unsigned short)data);
@@ -207,15 +136,15 @@ void fn_8002123C(void *sbuffer, void *buffer) {
         __AXWriteToCommandList(0x12);
         __AXWriteToCommandList(0x8000);
         __AXWriteToCommandList(0xA);
-        __AXWriteToCommandList((uptr)lbl_80124800 >> 16);
-        __AXWriteToCommandList((uptr)lbl_80124800);
+        __AXWriteToCommandList(FZGX_MMU_HANDLE(lbl_80124800) >> 16);
+        __AXWriteToCommandList(FZGX_MMU_HANDLE(lbl_80124800));
         lbl_801A6B00 += 0xBB8;
     }
     __AXWriteToCommandList(0xE);
-    __AXWriteToCommandList((unsigned short)((uptr)sbuffer >> 16));
-    __AXWriteToCommandList((uptr)sbuffer);
-    __AXWriteToCommandList((unsigned short)((uptr)buffer >> 16));
-    __AXWriteToCommandList((uptr)buffer);
+    __AXWriteToCommandList((unsigned short)(FZGX_MMU_HANDLE(sbuffer) >> 16));
+    __AXWriteToCommandList(FZGX_MMU_HANDLE(sbuffer));
+    __AXWriteToCommandList((unsigned short)(FZGX_MMU_HANDLE(buffer) >> 16));
+    __AXWriteToCommandList(FZGX_MMU_HANDLE(buffer));
     lbl_801A6B00 += 0x2710;
     __AXWriteToCommandList(0xF);
     lbl_801A6B00 += 2;

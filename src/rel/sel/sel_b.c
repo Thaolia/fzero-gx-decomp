@@ -5,6 +5,7 @@
 #include "rel/main_rel/car_panel.h"
 #include "rel/sel/globals.h"
 #include "rel/main_rel/static_disp_record.h"
+#include "rel/main_rel/game_link.h"
 #include "game/main_rel/car_types.h"
 /* sel.h without the objects this TU defines */
 
@@ -1278,17 +1279,7 @@ struct fn_10_13128_lbl_1_bss_8B3A0 {
     u8 *unk_A4;
 };
 /* fn_10_13128 */
-typedef struct {
-    u8 pad_0[0x10];
-    s16 state;
-    u8 pad_12[0xA];
-} SelTblEntry;
-/* fn_10_13128 */
-typedef struct {
-    u8 pad_0[0x14];
-    SelTblEntry entries[4];
-    u8 pad_84[0x10];
-} SelTbl;
+typedef GameLinkRec SelTbl;
 /* fn_10_139E4 */
 typedef signed short fn_10_139E4_s16;
 /* fn_10_139E4 */
@@ -1576,18 +1567,7 @@ typedef struct SelDesc {
     u8 pad_54[0x4];
 } SelDesc;
 /* fn_10_18DD0 */
-typedef struct SelParam {
-    s16 id;
-    u8 pad_2[0xA];
-    uptr unk_C;
-    void *unk_10;
-    s16 unk_14;
-    u8 pad_16[0x6];
-    void *unk_1C;
-    u8 pad_20[0x18];
-    f32 f38[6];
-    u32 bits[6];
-} SelParam;
+typedef GameLink SelParam;
 /* fn_10_19040 */
 typedef struct {
     u8 pad_0[0xE];
@@ -1617,25 +1597,7 @@ typedef struct {
     u32 pad_54;
 } SelCarInit;
 /* fn_10_19040 */
-typedef struct {
-    s16 idx;
-    u8 pad_2[0xA];
-    uptr unk_0C;
-    void *unk_10;
-    s16 unk_14;
-    u8 pad_16[0x6];
-    void *unk_1C;
-    u8 pad_20[0x18];
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-    u32 flags[5];
-    u16 unk_64;
-    u8 pad_66[2];
-} SelCarDesc;
+typedef GameLink SelCarDesc;
 /* fn_10_19040 */
 typedef struct {
     SelCell cells[19];
@@ -1766,7 +1728,7 @@ typedef struct Sig_fn_10_C258_SelContext {
 /* fn_10_1AD5C */
 typedef struct { u32 flags; f32 x,y,z,sx,sy; u8 pad18[0x18]; u32 mode; u8 pad34[0x24]; } Desc;
 /* fn_10_1AD5C */
-typedef struct { u16 id; u16 pad2; void *a,*b; u32 padc; void *c; u8 pad14[0x24]; f32 a38,a3c,a40,a44,a48,a4c; u8 pad50[0x14]; u16 flag; u16 pad66; } Config;
+typedef GameLink Config;
 /* fn_10_1AD5C */
 struct fn_10_1BFC4_arg2 {
     f32 unk_0;
@@ -2418,10 +2380,6 @@ typedef struct fn_10_18DD0_SelRow {
     fn_10_18DD0_SelSlot slots[19];
 } fn_10_18DD0_SelRow;
 /* fn_10_19040 (renamed) */
-typedef struct {
-    u8 pad_0[0x24];
-    u8 unk_24[0x70];
-} fn_10_19040_SelRow;
 /* fn_10_19040 (renamed) */
 typedef struct {
     s16 unk_0;
@@ -4471,7 +4429,7 @@ static const u32 fn_10_D044__fzgx_pool_table_B8[6] = {0x00010002, 0x00030004, 0x
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_B8(void) { const u32 *volatile cp; cp = fn_10_D044__fzgx_pool_table_B8; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 void fn_10_E034(Panel *arg) {
-    s16 page = *(s16 *)(arg->items + (s16)(lbl_1_bss_962 - 14) * 0x94 + 0x14);
+    s16 page = *(s16 *)(arg->items + (s16)(lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + 0x14);
     s16 options[8] = {0x11, 0x12, 0x13, 0x14, 0x15, 0x12, 0x13, 0x14};
     char buf[32];
     s16 i;
@@ -4630,7 +4588,7 @@ void fn_10_E45C(void) {
     s32 found;
 
     item = (*((fn_10_E45C_SelState *)&lbl_1_bss_8B3A0)).items +
-        ((s32)lbl_1_bss_962 - 0xe) * 0x94;
+        ((s32)lbl_1_bss_962 - 0xe) * GAME_LINK_REC_SIZE;
     fn_1_134AD4();
     fn_10_13ECC();
     fn_10_10C24();
@@ -4715,7 +4673,7 @@ void fn_10_E600(void) {
     s32 angle;
     f32 wave;
     selected = 0;
-    item = (*(fn_10_E600_SelState *)&(*((s16 *)&lbl_1_bss_8B3A0))).items + (s16)(lbl_1_bss_962 - 14) * 0x94;
+    item = (*(fn_10_E600_SelState *)&(*((s16 *)&lbl_1_bss_8B3A0))).items + (s16)(lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE;
     kind = *(s16 *)(item + *(s16 *)(item + 0x14) * 4);
     if (kind == 9) selected = 1;
     else if (kind == 10) selected = 0;
@@ -6292,9 +6250,9 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
             if (cell->flags & 0x80000000) {
                 flag = 1;
             }
-            tbl = (SelTbl *)(lbl_1_bss_8B3A0.unk_A4 + (lbl_1_bss_962 - 14) * 0x94);
+            tbl = (SelTbl *)(lbl_1_bss_8B3A0.unk_A4 + (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE);
             for (b = 0; b < 4; b++) {
-                s16 *state = &tbl->entries[b].state;
+                s16 *state = &tbl->slots[b].state;
                 s16 slotId = lbl_1_bss_8B3A0.slots[b].unk_E;
                 if (slotId == id && *state == 0) {
                     mask = mask | (1 << b);
@@ -6306,7 +6264,7 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                 sel9E = lbl_1_bss_8B3A0.unk_9E;
                 scale = 1.0f;
                 selectedId = lbl_1_bss_8B3A0.slots[sel9E].unk_E;
-                state = &tbl->entries[sel9E].state;
+                state = &tbl->slots[sel9E].state;
                 if (selectedId != id && *state == 2) {
                     scale = 0.75f;
                 }
@@ -6593,7 +6551,7 @@ void fn_10_13ECC(void) {
     s16 v57;
     s32 v58, v26;
     s32 v24, v12, v18;
-    s16 v1 = *(s16 *)((u8 *)(*(struct fn_10_13ECC_lbl_1_bss_8B3A0 *)&(*((s16 *)&lbl_1_bss_8B3A0))).unk_A4 + ((*(struct fn_10_13ECC_lbl_1_bss_962 *)&lbl_1_bss_962).unk_0 - 14) * 148);
+    s16 v1 = *(s16 *)((u8 *)(*(struct fn_10_13ECC_lbl_1_bss_8B3A0 *)&(*((s16 *)&lbl_1_bss_8B3A0))).unk_A4 + ((*(struct fn_10_13ECC_lbl_1_bss_962 *)&lbl_1_bss_962).unk_0 - 14) * GAME_LINK_REC_SIZE);
     s16 v35, v36;
     s32 v25;
     struct fn_10_13ECC_Entry *v27;
@@ -8149,26 +8107,26 @@ void fn_10_18DD0(void) {
     u16 h;
     s16 kind;
 
-    param.f38[0] = 0.0f;
-    param.f38[1] = 0.0f;
-    param.f38[2] = -15.0f;
-    param.f38[3] = 0.0f;
-    param.f38[4] = 0.0f;
-    param.f38[5] = 0.0f;
-    param.unk_C = lbl_10_bss_49380;
+    param.unk_38 = 0.0f;
+    param.unk_3C = 0.0f;
+    param.unk_40 = -15.0f;
+    param.unk_44 = 0.0f;
+    param.unk_48 = 0.0f;
+    param.unk_4C = 0.0f;
+    param.unk_C = (void *)lbl_10_bss_49380;
     param.unk_10 = lbl_10_bss_493A0;
     param.unk_14 = lbl_10_data_454;
-    param.unk_1C = (*((SelGlobal *)&lbl_1_bss_8B3A0)).unk_A4 + (s16)(lbl_1_bss_962 - 14) * 0x94 + 0x24;
-    param.id = (*((SelGlobal *)&lbl_1_bss_8B3A0)).unk_9E;
+    param.unk_1C = (GameLinkSlot *)((*((SelGlobal *)&lbl_1_bss_8B3A0)).unk_A4 + (s16)(lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + GAME_LINK_SLOT_OFF);
+    param.unk_0 = (*((SelGlobal *)&lbl_1_bss_8B3A0)).unk_9E;
 
-    kind = lbl_1_bss_8B3A0.unk_C[param.id].unk_2;
+    kind = lbl_1_bss_8B3A0.unk_C[param.unk_0].unk_2;
     if (kind >= 41 && kind <= 48 && lbl_1_bss_962 == 20) {
         return;
     }
 
     desc = (*((const SelDesc *)&lbl_1_rodata_26F8));
     desc.x = (s32)(fn_1_A5DC4() ? 72 : 88);
-    kind = lbl_1_bss_8B3A0.unk_C[param.id].unk_2;
+    kind = lbl_1_bss_8B3A0.unk_C[param.unk_0].unk_2;
     desc.y = 366.0f;
     if (kind == 32) {
         desc.y += 19.0f;
@@ -8186,8 +8144,8 @@ void fn_10_18DD0(void) {
 
     fn_1_8CED0( (void *)((Sig_fn_1_8CED0_Fn8CED0Window *)&lbl_10_bss_517EC), fn_1_A5D88() >> 1, fn_1_A5D9C() >> 1);
     lbl_10_bss_517EC.unk_44 = 55.0f;
-    fn_10_0(&col, &row, lbl_1_bss_8B3A0.unk_C[param.id].unk_2, 0);
-    param.bits[param.id] = !!(lbl_10_bss_1C[row][col].unk_4 & 0x80000000);
+    fn_10_0(&col, &row, lbl_1_bss_8B3A0.unk_C[param.unk_0].unk_2, 0);
+    param.unk_50[param.unk_0] = !!(lbl_10_bss_1C[row][col].unk_4 & 0x80000000);
     fn_1_8D3F8(&lbl_10_bss_517EC, &desc, fn_1_131C08, &param);
 }
 /* fzgx:end fn_10_18DD0 */
@@ -8206,13 +8164,13 @@ void fn_10_19040(void) {
     desc.unk_44 = 0.5f;
     desc.unk_48 = 0.0f;
     desc.unk_4C = 0.0f;
-    desc.unk_0C = lbl_10_bss_49380;
+    desc.unk_C = (void *)lbl_10_bss_49380;
     desc.unk_10 = lbl_10_bss_493A0;
     desc.unk_14 = lbl_10_data_454;
-    desc.unk_1C = ((fn_10_19040_SelRow *)((Sel8B3A0 *)&lbl_1_bss_8B3A0)->unk_A4)[(s16)(lbl_1_bss_962 - 14)].unk_24;
-    desc.idx = ((Sel8B3A0 *)&lbl_1_bss_8B3A0)->unk_9E;
+    desc.unk_1C = ((GameLinkRec *)((Sel8B3A0 *)&lbl_1_bss_8B3A0)->unk_A4)[(s16)(lbl_1_bss_962 - 14)].slots;
+    desc.unk_0 = ((Sel8B3A0 *)&lbl_1_bss_8B3A0)->unk_9E;
     desc.unk_64 = (u8)fn_1_D66B0();
-    kind = lbl_1_bss_8B3A0.unk_C[desc.idx].unk_2;
+    kind = lbl_1_bss_8B3A0.unk_C[desc.unk_0].unk_2;
     init = *(const SelCarInit *)&lbl_1_rodata_26F8;
     init.unk_04 = 320.0f;
     init.unk_08 = (f32)(kind < 41 ? lbl_1_rodata_8558[kind] + 0xCD : 0xCD);
@@ -8227,7 +8185,7 @@ void fn_10_19040(void) {
     fn_1_8CED0(&lbl_10_bss_517EC, 640, 400);
     lbl_10_bss_517EC.unk_44 = 30.0f;
     fn_10_0(&a, &b, kind, 0);
-    desc.flags[desc.idx] = (lbl_10_bss_1C[b][a].unk_4 & 0x80000000) != 0;
+    desc.unk_50[desc.unk_0] = (lbl_10_bss_1C[b][a].unk_4 & 0x80000000) != 0;
     fn_1_8D3F8(&lbl_10_bss_517EC, &init, fn_1_131C08, &desc);
 }
 /* fzgx:end fn_10_19040 */
@@ -8838,10 +8796,10 @@ void fn_10_1AD5C(void) {
 
     fn_80008BEC(&config, 0, sizeof(config));
     state = (fn_10_1AD5C_State *)&lbl_1_bss_8B3A0;
-    config.id = state->id;
-    config.a = lbl_10_bss_51B7C;
-    config.b = lbl_10_bss_52EFC;
-    config.c = lbl_10_bss_493A0;
+    config.unk_0 = state->id;
+    config.unk_4 = lbl_10_bss_51B7C;
+    config.unk_8 = lbl_10_bss_52EFC;
+    config.unk_10 = lbl_10_bss_493A0;
     fn_10_1A8B0(320, 200);
     if (((fn_10_1AD5C_State *)&lbl_1_bss_8B3A0)->flags & 0x80000000) {
         return;
@@ -8855,13 +8813,13 @@ void fn_10_1AD5C(void) {
         desc.sx *= 2.0f;
         desc.sy *= 2.0f;
     }
-    config.a38 = 0.5f;
-    config.a3c = -4.5f;
-    config.a40 = -17.5f;
-    config.a44 = 0.5f;
-    config.a48 = 0.0f;
-    config.a4c = 0.0f;
-    config.flag = (u8)fn_1_D66B0();
+    config.unk_38 = 0.5f;
+    config.unk_3C = -4.5f;
+    config.unk_40 = -17.5f;
+    config.unk_44 = 0.5f;
+    config.unk_48 = 0.0f;
+    config.unk_4C = 0.0f;
+    config.unk_64 = (u8)fn_1_D66B0();
     fn_1_8D3F8(&lbl_10_bss_517EC, &desc, fn_1_131C08, &config);
     desc = *(const Desc *)&lbl_1_rodata_26F8;
     desc.x = 442.0f;
@@ -8872,12 +8830,12 @@ void fn_10_1AD5C(void) {
         desc.sx *= 2.0f;
         desc.sy *= 2.0f;
     }
-    config.a38 = 0.0f;
-    config.a3c = 0.5f;
-    config.a40 = -2.9f;
-    config.a44 = 0.0f;
-    config.a48 = 0.5f;
-    config.a4c = 0.0f;
+    config.unk_38 = 0.0f;
+    config.unk_3C = 0.5f;
+    config.unk_40 = -2.9f;
+    config.unk_44 = 0.0f;
+    config.unk_48 = 0.5f;
+    config.unk_4C = 0.0f;
     fn_1_8CED0(&lbl_10_bss_5197C, 640, 396);
     lbl_10_bss_5197C.unk_44 = 30.0f;
     fn_1_8D3F8(&lbl_10_bss_5197C, &desc, fn_1_131B90, &config);
