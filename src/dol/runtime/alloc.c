@@ -493,6 +493,7 @@ found:
     return result + 2 * WORD;
 }
 
+/* WARNING: compiler-diff device, not original code */
 #ifdef __MWERKS__
 Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
     uptr arg0 = (uptr)pool;
@@ -591,6 +592,7 @@ SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
     return sb;
 }
 
+/* WARNING: compiler-diff device, not original code */
 #ifdef __MWERKS__
 #pragma opt_propagation off
 void fn_8007ADF0(uptr arg0, u32 arg1) {
