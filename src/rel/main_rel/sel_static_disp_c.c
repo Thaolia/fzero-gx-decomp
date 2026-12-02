@@ -1305,7 +1305,16 @@ static void fn_1_14A328_fzgx_bss_layout(void) {
 void fn_1_14A328(void) {
     Obj_1_bss_3C30 *p_lbl_1_bss_3C30;
     f32 v0;
+    /* WARNING: compiler-diff device, not original code: MWCC keeps the address and the value in
+       one variable (a second one renumbers the literals); elsewhere the address is its own. */
+#ifdef __MWERKS__
     sptr v1;
+#define FN_14A328_V1_ADDR v1
+#else
+    s32 v1;
+    uptr v1_addr;
+#define FN_14A328_V1_ADDR v1_addr
+#endif
     u8 v2;
     void * v3;
     void * v4;
@@ -1402,8 +1411,8 @@ void fn_1_14A328(void) {
     }
     v17 = v16;
     if (fn_1_14A328__fzgx_obj_lbl_1_bss_8E51D == 4) {
-    v1 = (uptr)&lbl_1_bss_3C30;
-    v17 = *(u8 *)(v1 + 8);
+    FN_14A328_V1_ADDR = (uptr)&lbl_1_bss_3C30;
+    v17 = *(u8 *)(FN_14A328_V1_ADDR + 8);
     } else {
     v17 = p_lbl_1_bss_3C30->unk_9;
     }
@@ -1465,11 +1474,11 @@ void fn_1_14A328(void) {
     }
     v33 = v32;
     if (fn_1_14A328__fzgx_obj_lbl_1_bss_8E51D == 4) {
-    v1 = (uptr)&lbl_1_bss_3C30;
-    v33 = *(u8 *)(v1 + 8);
+    FN_14A328_V1_ADDR = (uptr)&lbl_1_bss_3C30;
+    v33 = *(u8 *)(FN_14A328_V1_ADDR + 8);
     } else {
-    v1 = (uptr)&lbl_1_bss_3C30;
-    v33 = *(u8 *)(v1 + 9);
+    FN_14A328_V1_ADDR = (uptr)&lbl_1_bss_3C30;
+    v33 = *(u8 *)(FN_14A328_V1_ADDR + 9);
     }
     v1 = 0x43300000;
     v0 = ((u32)(v33 & 0xFF));
@@ -1485,8 +1494,8 @@ case 6:
     if (lbl_1_bss_960 == 1) {
     fn_1_14A328__fzgx_obj_lbl_1_bss_8E548 = 4;
     } else {
-    v1 = (uptr)&lbl_1_bss_3C30;
-    v1 = *(u8 *)(v1 + 9);
+    FN_14A328_V1_ADDR = (uptr)&lbl_1_bss_3C30;
+    v1 = *(u8 *)(FN_14A328_V1_ADDR + 9);
     fn_1_14A328__fzgx_obj_lbl_1_bss_8E548 = (u32)v1 < 6 ? v1 : 6;
     }
     if ((s32)fn_1_14A328__fzgx_obj_lbl_1_bss_8E540 != 0) {
@@ -1528,11 +1537,11 @@ case 6:
     }
     v48 = v47;
     if (fn_1_14A328__fzgx_obj_lbl_1_bss_8E51D == 4) {
-    v1 = (uptr)&lbl_1_bss_3C30;
-    v48 = *(u8 *)(v1 + 8);
+    FN_14A328_V1_ADDR = (uptr)&lbl_1_bss_3C30;
+    v48 = *(u8 *)(FN_14A328_V1_ADDR + 8);
     } else {
-    v1 = (uptr)&lbl_1_bss_3C30;
-    v48 = *(u8 *)(v1 + 9);
+    FN_14A328_V1_ADDR = (uptr)&lbl_1_bss_3C30;
+    v48 = *(u8 *)(FN_14A328_V1_ADDR + 9);
     }
     v1 = 0x43300000;
     *(f32 *)((u8 *)v42 + 0) = (f32)(((f32)((f32)(u32)(v48 & 0xFF))) - (f32)(u32)fn_1_14A328__fzgx_obj_lbl_1_bss_8E548);
@@ -1546,6 +1555,7 @@ case 6:
     }
     return;
 }
+#undef FN_14A328_V1_ADDR
 /* fzgx:end fn_1_14A328 */
 
 /* fzgx:begin fn_1_14A9CC */
@@ -3278,9 +3288,9 @@ void fn_1_14C35C(void) {
 
     name = (char *)&lbl_1_bss_718E0[0x5522];
     strncpy(fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_8, name, ((unsigned long)strlen(name)));
-    fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 = ((unsigned long)strlen(name)) / 2;
+    fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 = ((u32)strlen(name)) / 2;
     if ((*((s32 *)&lbl_801A66B4)) != 5) {
-        fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 = ((unsigned long)strlen(name));
+        fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 = ((u32)strlen(name));
         strcpy((char *)buf, fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_8);
         src = buf;
         dst = fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_8;
@@ -5440,7 +5450,7 @@ typedef struct {
     u32 flags;
 } DisplayState;
 
-void fn_1_14F46C(DisplayState *state) {
+void fn_1_14F46C(DisplayState *state, void *unused) {
     StaticDisplayStrings strings;
     char buffer0[32];
     char buffer1[32];

@@ -44,7 +44,7 @@ extern u32 fn_1_584AC(void);
 extern s16 fn_1_58E3C(void *source);
 extern f32 lbl_8006D0B4(f32);
 extern f32 lbl_8006D668(void *);
-extern void *memset(void *dst, int value, u32 size);
+extern void *memset(void *dst, int value, size_t size);
 extern u32 lbl_801A63C0;
 
 /* one step of the executable's random generator, lbl_801A63C0 */
@@ -213,7 +213,7 @@ extern s32 fn_1_58C4(void);
 extern u32 fn_1_584AC(void);
 extern s32 fn_1_66B8(void *, f32);
 
-extern void * memset(void *, int, u32);
+extern void * memset(void *, int, size_t);
 extern void fn_1_681C(u8 index, void *out);
 
 typedef struct {

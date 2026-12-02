@@ -3,6 +3,7 @@
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
+#include "rel/main_rel/bg_san_work.h"
 
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
@@ -37,7 +38,7 @@ extern void fn_1_D8388(void *obj, s32 index);
 extern void fn_1_627C(s32 index);
 struct LigDrawEntry;
 extern void fn_1_D7B7C(struct LigDrawEntry *base);
-extern void *memset(void *dst, int value, u32 size);
+extern void *memset(void *dst, int value, size_t size);
 extern s32 fn_1_54E34(void *obj, f32 value);
 struct LigLightObj;
 extern void fn_1_D83E4(struct LigLightObj *obj, u32 index);
@@ -88,7 +89,7 @@ extern void fn_80008BEC(void *, int, u32);
 
 #pragma opt_pointer_analysis on
 void fn_1_D7274(void) {
-    Obj_1_data_2A7E0_At3C *obj;
+    BgSanWork *obj;
     Obj_1_bss_7AD78 *state;
     Obj_1_bss_7AD78 *state2;
     s32 i;
@@ -167,7 +168,7 @@ extern void fn_1_D8388(void *obj, s32 index);
 extern void fn_1_627C(s32 index);
 struct LigDrawEntry;
 extern void fn_1_D7B7C(struct LigDrawEntry *base);
-extern void *memset(void *dst, int value, u32 size);
+extern void *memset(void *dst, int value, size_t size);
 
 
 extern s32 fn_1_54E34(void *obj, f32 value);
@@ -179,7 +180,7 @@ extern void fn_1_627C(s32 index);
 
 // Initializes each available background-light entry.
 void fn_1_D744C(void) {
-    Obj_1_data_2A7E0_At3C *obj;
+    BgSanWork *obj;
     s32 count;
     s32 i;
 
@@ -197,13 +198,13 @@ void fn_1_D744C(void) {
 // Initializes background-light data and installs the completion callback.
 void fn_1_D74C4(void) {
     Obj_1_bss_7AD78 *tmp;
-    Obj_1_data_2A7E0_At3C *obj;
-    Obj_1_data_2A7E0_At3C *arg;
+    BgSanWork *obj;
+    BgSanWork *arg;
     s32 count;
     s32 i;
 
     obj = lbl_1_data_2A7E0.unk_3C;
-    arg = (Obj_1_data_2A7E0_At3C *)(uptr)fn_1_9D260();
+    arg = (BgSanWork *)(uptr)fn_1_9D260();
     fn_1_9AD54();
     count = fn_1_58C4();
     for (i = 0; i < count; i++) {
@@ -236,18 +237,18 @@ void fn_1_D75CC(void) {
 
     temp_r30 = (uptr)lbl_1_data_2A7E0.unk_3C;
     fn_1_4404();
-    temp_r4 = ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C58;
+    temp_r4 = ((BgSanWork *)temp_r30)->unk_1C58;
     if (temp_r4 != 0) {
         fn_1_DA6A8(&lbl_1_bss_7AD78, temp_r4);
         fn_80008BEC(&lbl_1_bss_7AD78, 0, BG_SAN_STATE_SIZE);
-        ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C58 = 0U;
+        ((BgSanWork *)temp_r30)->unk_1C58 = 0U;
     }
-    temp_r4_2 = ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C5C;
+    temp_r4_2 = ((BgSanWork *)temp_r30)->unk_1C5C;
     if (temp_r4_2 != 0) {
         temp_r31 = (Obj_1_bss_7AD78 *)((u8 *)(&lbl_1_bss_7AD78) + BG_SAN_STATE_SIZE);
         fn_1_DA6A8(temp_r31, temp_r4_2);
         fn_80008BEC(temp_r31, 0, BG_SAN_STATE_SIZE);
-        ((Obj_1_data_2A7E0_At3C *)temp_r30)->unk_1C5C = 0U;
+        ((BgSanWork *)temp_r30)->unk_1C5C = 0U;
     }
     fn_1_446C();
     fn_1_76BF8();
@@ -258,7 +259,7 @@ void fn_1_D75CC(void) {
 
 /* fzgx:begin fn_1_D7688 */
 void fn_1_D7688(void) {
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
+    BgSanWork *obj = lbl_1_data_2A7E0.unk_3C;
     void *value = (void *)(uptr)fn_1_9D260();
     fn_1_D8784((fn_1_D8784_LigObject *)obj);
     fn_1_D7B7C((struct LigDrawEntry *)obj);
@@ -505,7 +506,7 @@ typedef struct LigEvt {
 	LigSrc *unk_8;
 } LigEvt;
 
-extern void *memset(void *dst, int value, u32 size);
+extern void *memset(void *dst, int value, size_t size);
 extern void lbl_8006E1B0(void *a, void *b);
 extern void lbl_8006D7DC(void *a);
 extern void lbl_8006DB74(void *a);
@@ -957,7 +958,7 @@ extern s32 fn_1_58C4(void);
 extern void fn_1_681C(u8 index, void *out);
 extern void lbl_8006DB74(void *matrix);
 extern void lbl_8006D758(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_80074788(u32);
 extern void fn_80072864(u32);
 extern void fn_80073778(void *, s32);
@@ -1023,7 +1024,7 @@ void fn_1_D8878(LigSource *src) {
     int count;
     u32 i;
     void *view;
-    Obj_1_data_2A7E0_At3C *env;
+    BgSanWork *env;
     f32 dist;
     f32 size;
     f32 bright;
@@ -1196,7 +1197,7 @@ typedef struct {
 
 u32 fn_1_D8F4C(s32 index, FnInput *input) {
     FnInputData *data = input->unk_0;
-    Obj_1_data_2A7E0_At3C *state = lbl_1_data_2A7E0.unk_3C;
+    BgSanWork *state = lbl_1_data_2A7E0.unk_3C;
     u32 value = data->unk_24;
 
     switch (index) {

@@ -365,7 +365,7 @@ extern s32 fn_12_2D73C(u8 *base, int index);
 extern void fn_12_24970(void *work);
 extern SfmpvFrame *fn_12_2AB00(SfmpvFrame *);
 extern void fn_12_24950(void *work);
-extern void *memcpy(void *dst, const void *src, u32 size);
+extern void *memcpy(void *dst, const void *src, size_t size);
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern s32 fn_12_26D68(void *movie, SfmpvWork *setup);
 extern void *fn_12_CF2C(void);
@@ -472,7 +472,7 @@ extern int fn_12_29FF8(fn_12_29FF8_MovieModule *module);
 extern void fn_12_D038(void);
 extern u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];
 extern s32 fn_12_D0B8(s32 id, void *buf);
-extern void *memset(void *dst, int c, u32 n);
+extern void *memset(void *dst, int c, size_t n);
 extern int fn_12_2A85C(void *);
 
 /* fzgx:begin fn_12_267C0 */
@@ -571,40 +571,38 @@ int fn_12_2692C(void *arg0, void *arg1) {
 
 /* fzgx:begin fn_12_269E4 */
 /* --- rel/movie_module/fn_12_269E4.c --- */
-
-
 void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, SfmpvFrame *arg1, struct fn_12_269E4_Arg2 *arg2) {
     SfmpvWork *work;
-    uptr v0;
-    uptr v2;
-    v0 = (uptr)SFD_BUFFER_VIDEO_FRAMES(arg0, arg0->unk_1B3C);
+    SfdVideoFrameRecord *v0;
+    SfdVideoFrameRecord *v2;
+    v0 = (SfdVideoFrameRecord *)SFD_BUFFER_VIDEO_FRAMES(arg0, arg0->unk_1B3C);
     work = SFD_MOVIE_MPV(arg0);
-    arg2->unk_0 = (v0 + 4);
-    *(u32 *)((u8 *)v0 + 0) = 1;
+    arg2->unk_0 = (uptr)&v0->width;
+    v0->state = 1;
     work->current_frame = arg1;
-    *(u32 *)((u8 *)arg2->unk_0 + 0) = arg1->picture.width;
-    *(u32 *)((u8 *)arg2->unk_0 + 4) = arg1->picture.height;
-    *(u32 *)((u8 *)arg2->unk_0 + 8) = arg1->picture.macroblocks_per_row;
-    *(u32 *)((u8 *)arg2->unk_0 + 12) = arg1->picture.macroblock_rows;
-    *(u32 *)((u8 *)arg2->unk_0 + 16) = arg1->picture.picture_type;
-    *(u32 *)((u8 *)arg2->unk_0 + 20) = arg1->display_time_value;
-    *(u32 *)((u8 *)arg2->unk_0 + 24) = arg1->display_time_scale;
-    *(u32 *)((u8 *)arg2->unk_0 + 28) = arg0->unk_38;
-    *(u32 *)((u8 *)arg2->unk_0 + 32) = (uptr)arg1->frame_buffer;
-    *(u32 *)((u8 *)arg2->unk_0 + 36) = arg1->decoded_dct_count;
-    *(u32 *)((u8 *)arg2->unk_0 + 40) = arg1->skipped_dct_count;
-    *(u32 *)((u8 *)arg2->unk_0 + 44) = arg1->picture_order;
-    *(u32 *)((u8 *)arg2->unk_0 + 48) = arg1->field_4C;
-    *(u32 *)((u8 *)arg2->unk_0 + 52) = arg1->field_50;
-    *(u32 *)((u8 *)arg2->unk_0 + 56) = (uptr)arg1->picture_user_buffer;
-    *(u32 *)((u8 *)arg2->unk_0 + 60) = arg1->picture.field_34;
-    *(u32 *)((u8 *)arg2->unk_0 + 64) = arg1->picture.field_38;
-    *(u32 *)((u8 *)arg2->unk_0 + 68) = arg1->picture.field_3C;
-    *(u32 *)((u8 *)arg2->unk_0 + 72) = arg1->picture.field_40;
-    *(u32 *)((u8 *)arg2->unk_0 + 76) = arg1->picture.field_44;
-    *(u32 *)((u8 *)arg2->unk_0 + 80) = arg1->picture.field_48;
-    v2 = arg2->unk_0;
-    *(u32 *)((u8 *)v2 + 84) = arg1->picture.field_4C;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->width = arg1->picture.width;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->height = arg1->picture.height;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->macroblocks_per_row = arg1->picture.macroblocks_per_row;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->macroblock_rows = arg1->picture.macroblock_rows;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_type = arg1->picture.picture_type;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->display_time_value = arg1->display_time_value;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->display_time_scale = arg1->display_time_scale;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->field_20 = arg0->unk_38;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->frame_buffer = arg1->frame_buffer;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->decoded_dct_count = arg1->decoded_dct_count;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->skipped_dct_count = arg1->skipped_dct_count;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_order = arg1->picture_order;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->field_34 = arg1->field_4C;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->field_38 = arg1->field_50;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_user_buffer = arg1->picture_user_buffer;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_field_34 = arg1->picture.field_34;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_field_38 = arg1->picture.field_38;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_field_3C = arg1->picture.field_3C;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_field_40 = arg1->picture.field_40;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_field_44 = arg1->picture.field_44;
+    SFD_VIDEO_FRAME_OF(arg2->unk_0)->picture_field_48 = arg1->picture.field_48;
+    v2 = SFD_VIDEO_FRAME_OF(arg2->unk_0);
+    v2->picture_field_4C = arg1->picture.field_4C;
 }
 /* fzgx:end fn_12_269E4 */
 
@@ -1233,7 +1231,11 @@ static inline int check_time(MovieModule *movie, int mode) {
     int value;
     if (I(p, 0xe4) == 0) time = 0;
     else time = I(p, 0x120) + (I(p, 0xb4) - I(p, 0x104));
+#if FZGX_RETAIL_LAYOUT
     callback = *(MovieCallback *)(p + 0x18);
+#else
+    callback = SFD_MOVIE_TIME_FUNCTION(movie, MovieCallback, 6);
+#endif
     duration = I(p, 0xb8);
     if (callback != 0) return callback(movie, mode, time, duration);
     if (mode == 1) fn_12_2EDAC(p, time);
@@ -2233,8 +2235,8 @@ int fn_12_29524(SfdBufferTransfer *transfer, int current_type, const unsigned ch
     if ((uptr)delimiter >= (uptr)transfer->chunks[0].data &&
         (uptr)delimiter <
             (uptr)transfer->chunks[0].data + transfer->chunks[0].len) {
-        int overflow = (uptr)delimiter + 4 -
-                       ((uptr)transfer->chunks[0].data + transfer->chunks[0].len);
+        int overflow = (int)((uptr)delimiter + 4 -
+                       ((uptr)transfer->chunks[0].data + transfer->chunks[0].len));
         if (overflow > 0) {
             if (overflow > transfer->chunks[1].len) {
                 return 1;
@@ -2247,8 +2249,8 @@ int fn_12_29524(SfdBufferTransfer *transfer, int current_type, const unsigned ch
     } else if ((uptr)delimiter >= (uptr)transfer->chunks[1].data &&
                (uptr)delimiter <
                    (uptr)transfer->chunks[1].data + transfer->chunks[1].len) {
-        int overflow = (uptr)delimiter + 4 -
-                       ((uptr)transfer->chunks[1].data + transfer->chunks[1].len);
+        int overflow = (int)((uptr)delimiter + 4 -
+                       ((uptr)transfer->chunks[1].data + transfer->chunks[1].len));
         if (overflow > 0) {
             return 1;
         }

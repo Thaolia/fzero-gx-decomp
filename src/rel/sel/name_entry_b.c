@@ -13,7 +13,7 @@ extern u8 fn_10_26434(void);
 extern void fn_10_26554(void);
 extern void fn_1_14BD94(void *);
 extern void fn_10_26424(void);
-extern u16 lbl_1_bss_9F8[5];
+extern u16 lbl_1_bss_9F8[40];
 extern u8 lbl_1_bss_8B3A0[0x9f];
 extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);
@@ -295,7 +295,7 @@ void fn_10_261E4(s32 arg0, u8 arg1) {
 
 /* fzgx:begin fn_10_26424 */
 void fn_10_26424(void);
-extern u16 lbl_1_bss_9F8[5];
+extern u16 lbl_1_bss_9F8[40];
 extern u8 lbl_1_bss_8B3A0[0x9f];
 extern void fn_1_A2D84(u32);
 extern void fn_1_14BCBC(void *, u8);

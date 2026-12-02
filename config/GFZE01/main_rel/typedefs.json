@@ -379,6 +379,11 @@
   "at_10_fields": {
    "8": "uptr"
   },
+  "at_20_fields": {
+   "0": "uptr",
+   "4": "uptr",
+   "14": "f32"
+  },
   "fields": {
    "C": "uptr"
   }
@@ -395,6 +400,7 @@
    "8": "uptr"
   },
   "fields": {
+   "0": "uptr",
    "10": "s32",
    "14": "u32[210]",
    "35C": "ARQRequest",

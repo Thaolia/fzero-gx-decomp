@@ -10,6 +10,10 @@
 #include "rel/main_rel/burner.h"
 #include "fpscr_trunc.h"
 #include "layout_check.h"
+#include "fzgx_layout.h"
+#ifndef __MWERKS__
+#include "rel/main_rel/data/lbl_1_rodata_8F40.h"
+#endif
 #include "font_color.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
@@ -1010,7 +1014,9 @@ extern const f32 lbl_1_rodata_8EA8;
 extern const f32 lbl_1_rodata_8EAC;
 extern const f32 lbl_1_rodata_8EB0;
 extern const f32 lbl_1_rodata_8B6C;
+#ifdef __MWERKS__
 extern u32 lbl_1_rodata_8F40;
+#endif
 extern u8 lbl_1_rodata_9018[216];
 extern u8 lbl_1_rodata_90F0[96];
 extern u32 lbl_801A66A8;
@@ -6044,8 +6050,14 @@ int fn_1_13FB24(u32 arg0) {
 
 /* fzgx:begin fn_1_13FB8C */
 struct fn_1_13FB8C_Copy88 { u32 a[18]; void *ptrs[3]; u32 tail; };
+#if FZGX_RETAIL_LAYOUT
 struct fn_1_13FB8C_Copy96 { u32 a[24]; };
 struct fn_1_13FB8C_Copy216 { u32 a[54]; };
+#else
+/* the tables copied here (lbl_1_rodata_8F40, 9018, 90F0) hold 24 and 54 pointers */
+struct fn_1_13FB8C_Copy96 { char *a[24]; };
+struct fn_1_13FB8C_Copy216 { char *a[54]; };
+#endif
 
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off

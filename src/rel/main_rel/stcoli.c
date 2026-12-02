@@ -759,8 +759,8 @@ static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
 }
 
 /* The 0x50-byte nodes of a segment's collider tree (retail: fn_1_13A28 relocates their pointers in
- * place). Each node's `cfg` is rebuilt with its key tables converted; the record at `unk_8` is only
- * read at +0x30 by the retail readers, so that word is converted and the rest of it is not. */
+ * place). Each node's `cfg` is rebuilt with its key tables converted; the record at `unk_8` (a matrix
+ * and a scale) is converted in place. */
 static void coli_build_node(ColiNode *dst, const ColiDiscNode *src, s32 depth) {
     s32 count = DS(src->count);
     u32 k;
@@ -784,7 +784,7 @@ static void coli_build_node(ColiNode *dst, const ColiDiscNode *src, s32 depth) {
     dst->unk_4C = DS(src->unk_4C);
     dst->unk_8 = COLI_RP(DU(src->unk_8));
     if (dst->unk_8 != NULL) {
-        coli_w32((u8 *)dst->unk_8 + 0x30);
+        coli_words(dst->unk_8, sizeof(ColiNodeInfo) / 4);
     }
     if (DU(src->cfg) != 0) {
         const u32 *c = COLI_P(DU(src->cfg));
@@ -966,6 +966,18 @@ static void coli_build_host(void *disc, u32 size) {
             coli_w16(rec + 0x10);
             coli_w16(rec + 0x12);
             coli_words(rec + 0x14, 4);
+        }
+    }
+    {
+        ColiEmitter *em = dst->unk_A8;
+        u32 k;
+
+        for (k = 0; em != NULL && k < dst->unk_A4; k++, em++) {
+            coli_words(&em->from, 3);
+            coli_w16(&em->unk_C);
+            coli_w16(&em->unk_E);
+            coli_words(&em->to, 3);
+            coli_w32(&em->flags);
         }
     }
     if (DU(src->rec38) != 0) {

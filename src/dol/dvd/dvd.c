@@ -71,15 +71,24 @@ extern const char lbl_801A6484[8];
 extern const char *lbl_801A6474;
 
 struct dvdBss {
-    unsigned char BB2[32];
+    unsigned char BB2_buf[32];
     DVDDiskID CurrDiskID;
     DVDCommandBlock DummyCommandBlock;
     OSAlarm ResetAlarm;
 };
 
+#ifdef __MWERKS__
 static unsigned char BB2_8015CE40[32];
 static unsigned char lbl_8015CE60__fzgx_offset_0[32];
 static DVDCommandBlock DummyCommandBlock;
+#else
+/* The four retail objects (BB2, lbl_8015CE60, DummyCommandBlock, lbl_8015CEB0) are read through
+ * one struct view: outside MWCC they are one object. */
+static struct dvdBss fzgx_dvd_bss;
+#define BB2_8015CE40 (fzgx_dvd_bss.BB2_buf)
+#define lbl_8015CE60__fzgx_offset_0 ((unsigned char *)&fzgx_dvd_bss.CurrDiskID)
+#define DummyCommandBlock (fzgx_dvd_bss.DummyCommandBlock)
+#endif
 
 typedef void (*stateFunc)(DVDCommandBlock *block);
 extern stateFunc lbl_801A6904;

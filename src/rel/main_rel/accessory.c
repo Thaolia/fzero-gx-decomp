@@ -7573,7 +7573,7 @@ void fn_1_10DDE4(Rope_10DDE4 *rope) {
     }
     p++;
 
-    rows = (rope->unk_18 - (p - rope->unk_24)) / cols.value;
+    rows = (rope->unk_18 - (s32)(p - rope->unk_24)) / cols.value;
     for (j = 0; j < rows; j++) {
         for (c = 0; c < cols.value; c++) {
             p[c].unk_40 = -(f32)(j + 1) / (rows + 1);
@@ -8023,7 +8023,7 @@ void fn_1_110008(fn_1_10D2F0_Obj *obj) {
             }
         }
         a++;
-        rows = (n - (a - obj->unk_24)) / 9;
+        rows = (n - (s32)(a - obj->unk_24)) / 9;
 
         for (k = 0; k < rows; k++, a += 9) {
             for (i = 0; i < 9; i++) {
@@ -8442,7 +8442,7 @@ void fn_1_111510(fn_1_10D2F0_Obj *obj) {
             }
         }
         a++;
-        rows = (n - (a - obj->unk_24)) / 9;
+        rows = (n - (s32)(a - obj->unk_24)) / 9;
 
         for (k = 0; k < rows; k++, a += 9) {
             for (i = 0; i < 9; i++) {
@@ -12184,7 +12184,7 @@ void fn_1_11A158(fn_1_10D2F0_Obj *obj) {
             p++;
         }
         p++;
-        rows = (count - (p - base)) / 13;
+        rows = (count - (s32)(p - base)) / 13;
         div = rows + 1;
         for (i = 0; i < rows; i++, p += 13) {
             num = -(f32)(i + 1);
@@ -13897,7 +13897,7 @@ void fn_1_11ED0C(fn_1_10D2F0_Obj *obj) {
             }
         }
         a++;
-        rows = (n - (a - obj->unk_24)) / 11;
+        rows = (n - (s32)(a - obj->unk_24)) / 11;
 
         for (k = 0; k < rows; k++, a += 11) {
             for (i = 0; i < 11; i++) {
@@ -14286,7 +14286,7 @@ void fn_1_1201E4(Rope_10DDE4 *rope) {
     }
     p++;
 
-    rows = (rope->unk_18 - (p - rope->unk_24)) / cols;
+    rows = (rope->unk_18 - (s32)(p - rope->unk_24)) / cols;
     for (j = 0; j < rows; j++) {
         for (c = 0; c < cols; c++) {
             p[c].unk_40 = -(f32)(j + 1) / (rows + 1);
@@ -14714,7 +14714,7 @@ void fn_1_122348(Obj122348 *obj) {
         start++;
     }
     start++;
-    rounds = (obj->count - (start - obj->groups)) / n;
+    rounds = (obj->count - (s32)(start - obj->groups)) / n;
 
     for (k = 0; k < rounds; k++) {
         for (i = 0; i < n; i++) {
@@ -14879,7 +14879,7 @@ void fn_1_12295C(Rope_10DDE4 *rope) {
     }
     p++;
 
-    rows = (rope->unk_18 - (p - rope->unk_24)) / cols;
+    rows = (rope->unk_18 - (s32)(p - rope->unk_24)) / cols;
     for (j = 0; j < rows; j++) {
         for (i = 0; i < cols; i++) {
             p[i].unk_40 = -(f32)(j + 1) / (rows + 1);
@@ -15328,7 +15328,7 @@ void fn_1_1244F0(Obj1244F0 *obj) {
             }
         }
         p++;
-        rows = (obj->groupCount - (p - obj->groups)) / 9;
+        rows = (obj->groupCount - (s32)(p - obj->groups)) / 9;
 
         for (i = 0; i < rows; i++, p += 9) {
             for (j = 0; j < 9; j += 3) {
@@ -15637,7 +15637,7 @@ void fn_1_1250D0(fn_1_10D2F0_Obj *obj) {
             p++;
         }
         p++;
-        rows = (count - (p - base)) / 13;
+        rows = (count - (s32)(p - base)) / 13;
         div = rows + 1;
         for (i = 0; i < rows; i++, p += 13) {
             num = -(f32)(i + 1);
@@ -16122,7 +16122,7 @@ void fn_1_1262A4(ClothObj1262A4 *obj) {
             break;
         }
     }
-    for (c0 = pb - nodes; c0 < obj->nodeCount - 1; c0++, pb++) {
+    for (c0 = (s32)(pb - nodes); c0 < obj->nodeCount - 1; c0++, pb++) {
         fn_1_128884((void *)pb, (void *)(pb + 1), sizeof(ClothNode1262A4));
     }
 
@@ -16472,7 +16472,7 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
  for(i=0,yzRow[0]=obj->groups;i<obj->groupCount;i++,yzRow[0]++)
   if(yzRow[0]->flags!=0 && yzRow[0][1].flags==0) break;
  yzRow[0]++;
- nn[0]=(obj->groupCount-(yzRow[0]-obj->groups))/width;
+ nn[0]=(obj->groupCount-(s32)(yzRow[0]-obj->groups))/width;
  for(k=0;k<nn[0];k++,yzRow[0]+=width) {
   for(i=0;i<width;i++) yzRow[0][i].weight=-(f32)(k+1)/(nn[0]+1);
   for(h[0]=0,p=yzRow[0];h[0]<width;h[0]++,p++) {

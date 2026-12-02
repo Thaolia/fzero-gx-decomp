@@ -32,7 +32,6 @@ typedef struct fn_1_442D8_Key {
     f32 tanOut;
 } fn_1_442D8_Key;
 struct fn_1_442D8_Arg0 { f32 unk_0, unk_4, unk_8; };
-struct fn_1_442D8_Arg1 { u8 pad_0[0xD4]; u16 unk_D4[36]; fn_1_442D8_Key *unk_11C[1]; };
 extern const f32 lbl_1_rodata_F50, lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rodata_F78, lbl_1_rodata_F7C;
 extern const f64 lbl_1_rodata_F58, lbl_1_rodata_F60;
 
@@ -40,9 +39,9 @@ extern const f64 lbl_1_rodata_F58, lbl_1_rodata_F60;
 #define EVAL_TRACK(idx, dst)                                                                        \
     {                                                                                               \
         s32 i;                                                                                      \
-        u32 count = arg1->unk_D4[idx];                                                              \
+        u32 count = ((u16 *)arg1->counts)[idx];                                                              \
         if (count != 0) {                                                                           \
-            fn_1_442D8_Key *keys = arg1->unk_11C[idx];                                              \
+            fn_1_442D8_Key *keys = (fn_1_442D8_Key *)((void **)arg1->keys)[idx];                                              \
             fn_1_442D8_Key *key;                                                                    \
             u32 start;                                                                              \
             f32 c, b, a, value, duration, t, t3, t2, three, negprod;                                \
@@ -88,7 +87,7 @@ extern const f64 lbl_1_rodata_F58, lbl_1_rodata_F60;
         }                                                                                           \
     }
 
-s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, struct fn_1_442D8_Arg1 *arg1, u32 arg2, f32 arg3) {
+s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, MotaBone *arg1, u32 arg2, f32 arg3) {
     s32 result = 0;
 
     EVAL_TRACK((u16)arg2, arg0->unk_0)

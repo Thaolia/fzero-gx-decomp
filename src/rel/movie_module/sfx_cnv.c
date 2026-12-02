@@ -708,7 +708,7 @@ static inline void fn_12_1578_MakeTable(u8 *v30) {
 #define SFX1578_HANDLE ((SfxHandle *)arg0)
 void fn_12_1578(void *arg0, SFXFrameInfo *arg1, void *arg2) {
     int v0;
-    u32 v1;
+    uptr v1;
     f32 v2;
     u32 unk_1;
     int v4;
@@ -919,13 +919,8 @@ case 257:
     if ((s32)v12 == 100) {
     v13 = 0;
     } else if ((s32)v12 == 2) {
-    #ifdef __MWERKS__
-    /* WARNING: compiler-diff device, not original code: the pointer through v1 keeps MWCC's anonymous-symbol numbering (@N) */
     v1 = (uptr)SFX1578_HANDLE->alpha;
     t9 = fn_12_34DC((void *)v1);
-#else
-    t9 = fn_12_34DC(SFX1578_HANDLE->alpha);
-#endif
     v1 = t9;
     if ((s32)v1 != 1) {
     v13 = 0;

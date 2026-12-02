@@ -60,7 +60,7 @@ extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void *arg0, f32 arg1);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *arg0, s32 arg1);
 extern void fn_1_FF420(void *em_raw);
 extern void fn_80074788(u32 arg0);

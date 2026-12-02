@@ -257,13 +257,7 @@ static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top
 }
 
 
-/* WARNING: compiler-diff device, not original code: MWCC keeps these two as pointer-width values and the
- * height is routed through `dest`; elsewhere both are plain ints (the value is a row count, not an address). */
-#ifdef __MWERKS__
 typedef sptr CFTRowCount;
-#else
-typedef s32 CFTRowCount;
-#endif
 
 void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     s32 width;

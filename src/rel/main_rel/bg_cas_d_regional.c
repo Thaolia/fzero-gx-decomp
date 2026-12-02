@@ -5,6 +5,7 @@
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 
 
 
@@ -57,6 +58,7 @@ Obj_1_data_3EF30 lbl_1_data_3EF30 = {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -67,7 +69,7 @@ extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
 extern void fn_80074788(int);
@@ -89,8 +91,8 @@ extern void fn_800720B0(int);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
+extern void fn_1_10069C(void *);
+extern void fn_1_FF038(BgCasDWork *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006D758(void);
@@ -99,7 +101,7 @@ extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern u8 lbl_1_bss_851E0[36];
 extern void fn_1_7F230(void *, s32, f32);
-extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
+extern void fn_1_FFC60(BgCasDWork *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
@@ -135,6 +137,7 @@ void fn_1_1011CC(int arg0, int arg1) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -145,7 +148,7 @@ extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
 extern void fn_80074788(int);
@@ -167,8 +170,8 @@ extern void fn_800720B0(int);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
+extern void fn_1_10069C(void *);
+extern void fn_1_FF038(BgCasDWork *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006D758(void);
@@ -177,14 +180,15 @@ extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern u8 lbl_1_bss_851E0[36];
 extern void fn_1_7F230(void *, s32, f32);
-extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
+extern void fn_1_FFC60(BgCasDWork *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 
 void fn_1_1013C4(void) {
-    Obj_1_data_2A7E0_At3C *ptr = lbl_1_data_2A7E0.unk_3C;
+    BgCasDWork *ptr = lbl_1_data_2A7E0.unk_3C;
     fn_1_9A508(&lbl_1_data_2A7E0);
     ptr->unk_0 = -1;
 }
@@ -194,6 +198,7 @@ void fn_1_1013C4(void) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -204,7 +209,7 @@ extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
 extern void fn_80074788(int);
@@ -226,8 +231,8 @@ extern void fn_800720B0(int);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
+extern void fn_1_10069C(void *);
+extern void fn_1_FF038(BgCasDWork *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006D758(void);
@@ -236,7 +241,7 @@ extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern u8 lbl_1_bss_851E0[36];
 extern void fn_1_7F230(void *, s32, f32);
-extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
+extern void fn_1_FFC60(BgCasDWork *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
@@ -251,6 +256,7 @@ int fn_1_10144C(void) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -261,7 +267,7 @@ extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
 extern void fn_80074788(int);
@@ -283,8 +289,8 @@ extern void fn_800720B0(int);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
+extern void fn_1_10069C(void *);
+extern void fn_1_FF038(BgCasDWork *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006D758(void);
@@ -293,12 +299,12 @@ extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern u8 lbl_1_bss_851E0[36];
 extern void fn_1_7F230(void *, s32, f32);
-extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
+extern void fn_1_FFC60(BgCasDWork *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
 int fn_1_101454(int arg0, u32 *arg1) {
-    Obj_1_data_2A7E0_At3C *entry;
+    BgCasDWork *entry;
     u8 *cursor;
 
     entry = lbl_1_data_2A7E0.unk_3C;
@@ -509,6 +515,7 @@ break;
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -519,7 +526,7 @@ extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
 extern void fn_80074788(int);
@@ -541,8 +548,8 @@ extern void fn_800720B0(int);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
+extern void fn_1_10069C(void *);
+extern void fn_1_FF038(BgCasDWork *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006D758(void);
@@ -551,14 +558,15 @@ extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern u8 lbl_1_bss_851E0[36];
 extern void fn_1_7F230(void *, s32, f32);
-extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
+extern void fn_1_FFC60(BgCasDWork *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 
 int fn_1_101348(int index, u32 *value) {
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
+    BgCasDWork *obj = lbl_1_data_2A7E0.unk_3C;
 
     switch (index) {
     case 0:
@@ -582,6 +590,7 @@ int fn_1_101348(int index, u32 *value) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -592,7 +601,7 @@ extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
 extern void fn_80074788(int);
@@ -614,8 +623,8 @@ extern void fn_800720B0(int);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *arg0);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
-extern void fn_1_10069C(Obj_1_data_2A7E0_At3C *);
-extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
+extern void fn_1_10069C(void *);
+extern void fn_1_FF038(BgCasDWork *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006D758(void);
@@ -624,7 +633,7 @@ extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern u8 lbl_1_bss_851E0[36];
 extern void fn_1_7F230(void *, s32, f32);
-extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
+extern void fn_1_FFC60(BgCasDWork *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 

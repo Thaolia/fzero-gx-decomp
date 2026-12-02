@@ -751,7 +751,7 @@ extern const struct fn_3_2C73C_Pool lbl_3_rodata_768;
 #else
 extern const f32 lbl_3_rodata_768[1];
 #endif
-extern const f32 lbl_3_rodata_8F0;
+extern const f32 lbl_3_rodata_8F0[28];
 /* fn_3_2BFB4, fn_3_2C164 and fn_3_2C73C read the TU's literal pool through views based at
    lbl_3_rodata_768 (0x768..0xE34); the data unit defines the literals as separate objects, so
    outside MWCC each member names its own object instead of relying on their link order. */

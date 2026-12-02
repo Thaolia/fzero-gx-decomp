@@ -27,7 +27,7 @@ M-040..M-051). This tool parses every source the port compiles twice with libcla
      decompressor or DVD read, without FZGX_BE* / __lwbrx / __lhbrx.
   X  cross-object views (the port's M-050, M-056): an access through the address of a global
      (`&g`, an array global, `&g[k]`, `&g.m`, casts, `+ C`, and locals assigned from those) whose
-     extent (offset + width; a member's offset + size; a memset/memcpy constant size; a record view
+     extent (offset + width, 1 for an address `&g + C` passed to a call; a member's offset + size; a memset/memcpy constant size; a record view
      passed on whole) passes the object. The object's size is its C definition in the scanned files
      (or `--index`) and its retail size from config/GFZE01/**/symbols.txt. `X-retail`: the PowerPC
      extent passes the retail symbol, i.e. the code relies on the next retail objects being
@@ -1897,6 +1897,13 @@ class XScan:
                     yield x, "view passed on", x.t.spelling, r, sizes2(lay, to)
             elif k == K.CALL_EXPR:
                 name = callee_name(x)
+                # An address `&g + C` handed to any callee has no known access width (strcmp,
+                # OSPanic, sprintf...), but C >= the object's size is already past it: a width
+                # of 1 makes the extent C + 1 and lets eval_X compare it with the definition.
+                for a in x.ch[1:]:
+                    r = self.gref(a)
+                    if r and (r[1] != 0 or r[2] != 0):
+                        yield x, "address passed", f"{name or 'call'} argument `{a.t.spelling}`", r, (1, 1)
                 if name not in MEMFUNCS:
                     continue
                 args = x.ch[1:]

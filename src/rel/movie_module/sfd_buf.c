@@ -676,9 +676,13 @@ static inline void sfbuf_InitVideo(SfdVideoFramesView *handle, SFD_BUFFER_INDEX_
     buffer->work.video.buffer_size = *size;
     buffer->work.video.reserved_08 = 0;
     buffer->work.video.reserved_0C = 0;
+#if FZGX_RETAIL_LAYOUT
     SFD_BUFFER_VIDEO_FRAMES_B(buffer, handle, index) = handle->fields.view_video_frames.video_frames;
-    for (i = 0; i < 16; i++) {
-        *(int *)((u8 *)SFD_BUFFER_VIDEO_FRAMES_B(buffer, handle, index) + i * 0x5C) = 0;
+#else
+    SFD_BUFFER_VIDEO_FRAMES_B(buffer, handle, index) = ((SfdMovie *)handle)->host.video_frames;
+#endif
+    for (i = 0; i < SFD_VIDEO_FRAME_COUNT; i++) {
+        ((SfdVideoFrameRecord *)SFD_BUFFER_VIDEO_FRAMES_B(buffer, handle, index))[i].state = 0;
     }
 }
 

@@ -2,9 +2,10 @@
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
+#include "rel/main_rel/bg_san_d_work.h"
 
 extern void fn_1_DC6FC(void *context);
-extern void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *, sptr);
+extern void fn_1_DC5E8(BgSanDWork *, sptr);
 extern void fn_1_9AD54(void);
 extern void fn_1_103F58(void *arg);
 extern void fn_1_9AD88(void);
@@ -43,11 +44,11 @@ struct fn_1_DC3A4_Container;
 extern void fn_1_DC3A4(struct fn_1_DC3A4_Container *container);
 
 void fn_1_DC208(void) {
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
+    BgSanDWork *obj = lbl_1_data_2A7E0.unk_3C;
 
-    obj->unk_0 = 0;
+    obj->count = 0;
     fn_1_9A508();
-    fn_1_103D28((u8 *)obj + 0x1588, 0.5f, 0x14);
+    fn_1_103D28(obj->sub, 0.5f, 0x14);
     fn_1_DC3A4((struct fn_1_DC3A4_Container *)obj);
 }
 /* fzgx:end fn_1_DC208 */
@@ -70,7 +71,7 @@ void fn_1_627C(s32);
 
 // Initializes scene data and updates each active scene entry.
 void fn_1_DC268(void) {
-    Obj_1_data_2A7E0_At3C *scene_data;
+    BgSanDWork *scene_data;
     s32 entry_index;
     sptr entry_count;
 
@@ -97,24 +98,24 @@ struct fn_1_DC404_Container;
 extern void fn_1_DC404(struct fn_1_DC404_Container *container);
 
 void fn_1_DC2F8(void) {
-    Obj_1_data_2A7E0_At3C *obj;
+    BgSanDWork *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     fn_1_72648();
     fn_1_DC404((struct fn_1_DC404_Container *)obj);
-    fn_1_103F10((u8 *)obj + 0x1588);
+    fn_1_103F10(obj->sub);
 }
 /* fzgx:end fn_1_DC2F8 */
 
 /* fzgx:begin fn_1_DC33C */
 // Builds the active background scene and publishes it to the renderer.
 void fn_1_DC33C(void) {
-    Obj_1_data_2A7E0_At3C *background;
+    BgSanDWork *background;
     sptr scene_data;
 
     background = lbl_1_data_2A7E0.unk_3C;
     scene_data = (sptr)FN_1_9D260_SCENE();
-    fn_1_103F58(&background->unk_1588);
+    fn_1_103F58(background->sub);
     fn_1_DC6FC(background);
     fn_1_DC5E8(background, scene_data);
     fn_1_9AD88();
@@ -243,7 +244,7 @@ typedef struct fn_1_DC5E8_Container {
 } fn_1_DC5E8_Container;
 
 // Apply the supplied argument to each active entry in the container.
-void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *container, sptr arg) {
+void fn_1_DC5E8(BgSanDWork *container, sptr arg) {
     s32 count;
     fn_1_DC5E8_Entry *entry;
     fn_1_DC5E8_Container *data;
@@ -263,17 +264,17 @@ void fn_1_DC5E8(Obj_1_data_2A7E0_At3C *container, sptr arg) {
 extern void fn_1_681C(u8, void *);
 extern s32 fn_1_1FB80(u8 *, s32);
 
-void fn_1_DC648(void *object) {
+void fn_1_DC648(BgSanDWork *object) {
     u32 index;
     u32 direction;
-    u32 offset;
     u8 local;
     s32 value;
+    u32 offset;
 
     index = fn_1_5910();
     fn_1_681C(index, &local);
     direction = fn_1_1FB80(&local, 1);
-    offset = (index << 1) + 0x2264;
+    offset = (index << 1) + (uptr)&((BgSanDWork *)0)->unk_2264[0];
     if ((direction & 1) != 0) {
         value = *(s16 *)((u8 *)object + offset);
         value += 1;
@@ -317,12 +318,6 @@ typedef struct {
     f32 y;
     f32 z;
 } SanVec;
-
-typedef struct {
-    u8 pad_0[0x2260];
-    void *unk_2260;
-    s16 unk_2264[4];
-} SanObj;
 
 typedef struct {
     u8 pad_0[0x108];
@@ -404,8 +399,8 @@ static inline void lc_translate(f32 t) {
 /* retail translates mtxA in place (each fmadds result in its column-0 load register), as in fn_1_44A74 */
 #pragma opt_lifetimes off
 void fn_1_DC764(Handler *handler) {
-    SanObj *obj = handler->unk_08;
-    void *model = obj->unk_2260;
+    BgSanDWork *obj = handler->unk_08;
+    void *model = (void *)obj->unk_2260;
     s32 port;
     s32 mode;
     SanVec from;
@@ -509,7 +504,7 @@ void fn_1_DCB10(void) {
 #include "rel/main_rel/bg_san.h"
 
 s32 fn_1_DCB9C(s32 value, u32 *data) {
-    Obj_1_data_2A7E0_At3C *obj;
+    BgSanDWork *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     switch (value) {

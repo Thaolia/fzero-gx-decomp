@@ -1,6 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd.h"
 #include "sofdec/sflib.h"
+#include "sofdec/sfd_movie.h"
 
 typedef struct MovieModuleSnapshot {
     s32 unk_00;
@@ -266,7 +267,7 @@ int fn_12_2DABC(MovieModule_u2 *module) {
     if (module->data.fields.field_f08 == -5) {
         fn_12_24970(&work[0]);
         index = fn_12_2D73C(module, 15);
-        callback.value = module->data.callback_data.callbacks[index];
+        callback.value = SFD_MOVIE_TIME_FUNCTION(module, fn_12_2DABC_MovieCallback, index);
         if (callback.value == 0) {
             callback.value = (fn_12_2DABC_MovieCallback)fn_12_2E6AC;
         }
@@ -298,7 +299,7 @@ static inline int fn_12_2DBD4_is_ntsc(fn_12_2DBD4_MovieModule *module) {
     return flag != 0;
 }
 
-static inline fn_12_2DBD4_MovieCallback fn_12_2DBD4_array_read(fn_12_2DBD4_MovieCallback *array, s32 index) { return array[index]; }
+static inline fn_12_2DBD4_MovieCallback fn_12_2DBD4_array_read(fn_12_2DBD4_MovieModule *module, s32 index) { return SFD_MOVIE_TIME_FUNCTION(module, fn_12_2DBD4_MovieCallback, index); }
 #pragma opt_common_subs off
 void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, int arg4) {
     struct { SfdLibraryWork *value; } gs;
@@ -313,7 +314,7 @@ void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, 
     g = &lbl_12_bss_7C64;
     if (module->data.fields.field_f08 == -5) {
         fn_12_24970(&work[0]);
-        callback.value = fn_12_2DBD4_array_read(module->data.callback_data.callbacks, fn_12_2D73C(module, 15));
+        callback.value = fn_12_2DBD4_array_read(module, fn_12_2D73C(module, 15));
         if (callback.value == 0) {
             callback.value = (fn_12_2DBD4_MovieCallback)fn_12_2E6AC;
         }
@@ -647,14 +648,8 @@ void fn_12_2E374(uptr arg0, uptr arg1, uptr arg2) {
 
 /* fzgx:begin fn_12_2E41C */
 /* --- rel/movie_module/fn_12_2E41C.c --- */
-typedef struct MovieModuleEntry {
-    u8 padding[0xcc0];
-    sptr value; /* slot `index` of the time function table at 0xCC0 */
-} MovieModuleEntry;
-
-void fn_12_2E41C(MovieModuleEntry *base, void (*value)(void), s32 index) {
-    base = (MovieModuleEntry *)((u8 *)base + index * sizeof(sptr));
-    base->value = (sptr)value;
+void fn_12_2E41C(void *base, SfdTimeFunction value, s32 index) {
+    SFD_MOVIE_SET_TIME_FUNCTION(base, index, value);
 }
 /* fzgx:end fn_12_2E41C */
 
@@ -840,7 +835,7 @@ s32 fn_12_2E714(fn_12_2E714_MovieModuleState *movie, s32 *result, s32 *flag) {
     if (state == -5) {
         fn_12_24970(&local);
         index = fn_12_2D73C(movie, 15);
-        callback.value = movie->callbacks[index];
+        callback.value = SFD_MOVIE_TIME_FUNCTION(movie, fn_12_2E714_MovieCallback, index);
         if (callback.value == 0) {
             callback.value = (fn_12_2E714_MovieCallback)fn_12_2E6AC;
         }
@@ -871,7 +866,7 @@ s32 fn_12_2E7C8(fn_12_2E7C8_MovieModuleState *movie, s32 *time, s32 *unit) {
     if (state == -5) {
         fn_12_24970(&local);
         index = fn_12_2D73C(movie, 15);
-        callback.value = movie->unk_cc0.callbacks[index];
+        callback.value = SFD_MOVIE_TIME_FUNCTION(movie, fn_12_2E7C8_MovieCallback, index);
         if (callback.value == 0) {
             callback.value = (fn_12_2E7C8_MovieCallback)fn_12_2E6AC;
         }
@@ -912,7 +907,7 @@ static inline s32 fn_12_2E7C8_inline(fn_12_2E8C8_MovieModuleState *movie, s32 *t
     if (state == -5) {
         fn_12_24970(&local);
         index = fn_12_2D73C(movie, 15);
-        callback.value = movie->unk_cc0.callbacks[index];
+        callback.value = SFD_MOVIE_TIME_FUNCTION(movie, fn_12_2E8C8_MovieCallback, index);
         if (callback.value == 0) {
             callback.value = (fn_12_2E8C8_MovieCallback)fn_12_2E6AC;
         }
@@ -1114,7 +1109,7 @@ void fn_12_2EBAC(void) {
             if (fn_12_2D73C(obj, 0x47) == 1) {
                 fn_12_24970(&w0);
                 index = fn_12_2D73C(obj, 15);
-                callback.value = obj->callbacks[index];
+                callback.value = SFD_MOVIE_TIME_FUNCTION_FOLDED(obj, fn_12_2EBAC_MovieCallback, index);
                 if (callback.value == 0) {
                     callback.value = (fn_12_2EBAC_MovieCallback)fn_12_2E6AC;
                 }
@@ -1259,7 +1254,7 @@ void fn_12_2EE48(fn_12_2EE48_MovieModuleState_u1 *state, int value) {
 
 /* fzgx:begin fn_12_2EE7C */
 /* --- rel/movie_module/fn_12_2EE7C.c --- */
-struct fn_12_2EE7C_Arg0 { u8 pad_0[0xCC0]; uptr unk_CC0, unk_CC4, unk_CC8, unk_CCC, unk_CD0, unk_CD4; };
+struct fn_12_2EE7C_Arg0 { u8 pad_0[0xCC0]; };
 struct fn_12_2EE7C_Arg1 { u8 pad_0[0x18];
 u32 unk_18;
 u32 unk_1C;
@@ -1364,13 +1359,16 @@ u32 unk_29C;
 };
 void fn_12_2EE7C(struct fn_12_2EE7C_Arg0 *arg0, struct fn_12_2EE7C_Arg1 *arg1) {
 int i;
-arg0->unk_CC0 = (uptr)fn_12_2E6AC;
-arg0->unk_CC4 = (uptr)fn_12_2E63C;
-arg0->unk_CC8 = 0;
-arg0->unk_CCC = (uptr)fn_12_2E5E4;
-arg0->unk_CD0 = 0;
-arg0->unk_CD4 = (uptr)fn_12_2E490;
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 0, (SfdTimeFunction)fn_12_2E6AC);
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 1, (SfdTimeFunction)fn_12_2E63C);
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 2, 0);
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 3, (SfdTimeFunction)fn_12_2E5E4);
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 4, 0);
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 5, (SfdTimeFunction)fn_12_2E490);
 arg1->unk_18 = 0;
+#if !FZGX_RETAIL_LAYOUT
+SFD_MOVIE_SET_TIME_FUNCTION(arg0, 6, 0); /* the video time callback (sfd_mpv.c check_time), retail's word above */
+#endif
 arg1->unk_94 = 0;
 arg1->unk_98 = 0;
 arg1->unk_9C = 0;

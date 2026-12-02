@@ -163,6 +163,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `PENDING` | M-071 and the pending R2 items, ten `port-fixer` lots. M-071: `archive.c`'s `fn_1_12A350`/`fn_1_12A4B0` found the archive suffix, panic file name and messages at offsets from the 4-byte `lbl_1_data_40600`; the same base+offset pattern from `lbl_1_data_40798` (9 bytes, offsets to 0x3E0: `fn_1_12C110`, `12D254`, `12D354`, `12DAEC`'s helpers) and `lbl_1_data_40D50` (0x20 bytes: `fn_1_131194`). `ARCHIVE_FILE`/`ARCHIVE_MSG`/`ARCHIVE_DATA_40A7C`/`ARCHIVE_DATA_40EA4` keep `base + off` under MWCC and name the object reached (`lbl_1_data_40608`, `40614`, `40A7C`, `40EA4`) elsewhere. `lp64_audit.py` check X: `&g + C` passed to a call gets width 1, so an offset at or past the object's size is reported even when the access width is unknown (finds every M-071 site at `ae49964`; 69 new findings in 34 files, untriaged). Collision: `ColiNodeInfo` (`f32 mtx[12]` + scale) converted whole in `coli_build_node`; `ColiHeader.unk_A8` is `ColiEmitter *` (0x24 records, converted in `coli_build_host`), `mdlload.c` drops `MdlloadItem`. `unk_3C` objects get sized types: `BgCasWork`, new `bg_cas_d_work.h`, `bg_san_work.h`, `bg_san_b_work.h`, `bg_san_c_work.h`, `bg_san_d_work.h`, `stage_object.h` (`StageObject`, ranking_d.c and interview.c), spline.c's effect object, ranking_b.c's credit record (`u8 *unk_18`). `motasglist.h`: `MotaSkel` (0x70), `MotaBone` (0x18C), keys and tracks with real pointers; `MotaList.unk_08`/`unk_1C`/`unk_34` pointers; motasglist*.c and rob.c (`EventNode`, `RobSkel`... gone) use them; `fn_1_8E4A4`/`fn_1_96664` take `(s32, u32, u32)` (rob.c, car.c, winning.c). New `game_slot.h` (`GameSlotTable` with a pointer per entry) used by game.c, car.c, winning.c, rob.c. New `ord_tbl_work.h` (`OrdTblWork`, sprite.c reads `->order`); cloth's `Obj_1_bss_85250_At20` typed through `typedefs.json`; `LoadEntry::addr` is a `u32` ARAM address and `fn_1_45B68` returns `u32`. Sofdec: `SfdVideoFrameRecord` and `SfdMovie.host.video_frames[16]` with pointer members; `host.time_functions[16]` real function pointers for `check_time` and sfd_tim.c (the old table wrote 0x40 bytes past 0xD00 on LP64); `fn_12_1EF80.c`/`fn_12_D42C.c` use `MPVMCContext_u1`. DOL: `dvd.c`'s statics one `fzgx_dvd_bss` object outside MWCC, `lbl_80177960` is `CARDControl[2]` and `__CARDSetDiskID` names `__CARDDiskNone` (`CARD_DISK_NONE`), `lbl_801A6890` is `OSTime`; `toolkit_b.c`, `name_entry_b.c`, `interview.c` declare objects at their defined sizes. Devices 776 -> 773: removed alloc.c 2, story_mode_b.c, cftfx.c, sfx_cnv.c, mwsfdsvr.c, ghost.c and mwsfdply.c (the callees `fn_1_14F46C`/`fn_12_3A384` take the dead argument retail passes), live_camera.c 2, bg_cas_c.c `fn_1_FD844`, rob.c 3; added archive.c 3, CARDBios.c, motasglist.c `fn_1_41850`, motasglist_b.c `fn_1_4270C`/`fn_1_438AC`, sel_static_disp_c.c `fn_1_14A328`, effect_car.c 3 (`fn_1_6B8A4` and its K&R definition, `fn_1_6E62C`): a typed spelling renumbered `@N` or one variable holds an address and a value under MWCC. Audit (whole tree, `ae49964` -> this): 2,334 -> 2,200 findings, I 72 -> 10, A-view 50 -> 19, B-widen 49 -> 37, X-def 16 -> 10; X-retail 136 -> 193 and A 58 -> 78 come from the wider check X and from type-built `(uptr)&((T *)0)->m` offsets the audit reads as PowerPC constants. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01 |
 | `5aff19a` | M-070: `ARCInitHandle` (dol/arc.c) compared the archive magic and read every `ARCHeader`/`ARCEntry` word natively; they are big-endian on disc and read through `FZGX_BE32_FIELD` (new in `fzgx_endian.h`: the field itself under MWCC, where `FZGX_BE32_LOAD(&x.f)` changed `lwzx` into `add`+`lwz`). The port's six abi-check pointer lines: `fn_12_23E0C` (mwsfdcre.c) and `fn_12_34390`/`3454C`/`3496C`/`38E24`/`3A784` (movie_module `_prolog.c`) declared as defined; mwsfdcre.c and mwsfdsvr.c use `mws_player.h`'s `MwsPlayer`. Pending signatures: `fn_1_154708`/`fn_1_15E434` take `uptr`; `fn_1_7BA08`, `fn_8006A9AC`, `fn_80077D40` return `u32`; `DVDClose(DVDFileInfo *)`; `lbl_1_data_27920` is `void *` in car.h; `lbl_1_data_2A7E0.unk_3C` is `void *` in globals.h. MWCC unchanged, no device |
 | `766bb28` | M-069 and the pending R2 items, twelve `port-fixer` lots. M-069: `fn_1_C489C` (enemy_ctrl.c) read `CarBody.unk_484` and `unk_50E` at PowerPC offsets 1156/1294; it reads the members. Course collision: `coli_course.h` types the cells, polygons, segments, keys, model nodes, `sub54` records, trigger volumes and gates; `coli_build_host` converts the big-endian blobs once and rebuilds the model trees; coli.c, coli_b.c, phys.c, background.c, cloth.c, ranking_d.c, the `bg_*` files and enemy_ctrl.c read them through `COLI_HDR` and the types; `car->unk_498` is a `ColiMotionStack` sized by `sizeof`. Real LP64 overruns fixed: effect.c's order-table nodes (12 bytes allocated, 24 needed), burner.c's event, rob.c's `RobSkel` header (0x78), MSL's `malloc` (alloc.c raw offsets and a table read at an 8-byte stride). Typed: `EventList` (rob.c), `StoryWord` (story_mode_b.c), car.c / title.c allocations by `sizeof`, `Row`, `GameLink`, `SelState`; `fn_1_150464` takes `uptr`; heap handles are no longer cast through `uptr`. MWCC unchanged, devices 765 -> 774 here |
 | `f1cf751` | Sofdec R2: `MwsPlayer` has one type (`mws_player.h`, pointer members; `mwsfd.h`'s old view was wrong on LP64) for sfd_ply.c, mwsfdsfx.c, mwsfdsl.c, mwsfdply.c, mwsfdset.c; sfd_uo.c reads transport 8 and user channels through `sfd_transport.h`; `fn_12_2BAE0` takes a typed `SfdMovieCreateConfig`; `fn_12_CCC4` initialises the MPV context through its members with real pointer values; `MPVContext_u1` members renamed to their offsets; the SFX frame layer is `SFXFrameInfo`, the alpha pool `SFXAlphaPool`, `fn_12_47C8`'s declaration matches its definition (the port's abi-check pointer line); `fn_12_28CC4_SfdHandle` no longer shifts the movie body by 4 bytes on LP64; `SfdMpvInfo.buf0/buf1` are pointers. Devices 759 -> 765 here |
@@ -259,27 +260,25 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Course collision: the record behind `ColiNode.unk_8` (except its f32 at +0x30) and the
-  `ColiSub54.unk_8` chain (ref, model, its polygons) stay big-endian and unconverted on the host
-  path (list in `coli_course.h`'s header comment); `mdlload.c` reads its item words natively.
-- `lbl_1_data_2A7E0.unk_3C` is now `void *` (each `bg_*`, mdlload, ranking, sel_static_disp_c,
-  spline, accessory, interview, phys, effect_car stores a different object there); the users still
-  view it through their own PowerPC-offset structs and need sized views of their objects. The
-  audit's check I may still infer `Obj_1_data_2A7E0_At3C` from older casts: do not apply those.
-- Shared objects still seen through PowerPC-offset views: the motasglist skeleton object (+8, +36,
-  0x44, stride 0x18C; motasglist_b.c, accessory*.c), `OrdTblWork` (sprite.c `lbl_801A66CC + 0x8B8`),
-  cloth.c's `Obj_1_bss_85250_At20` (generated 0xC), `lbl_1_bss_525C` (`GameSlotTable`: car.c,
-  winning.c, rob.c, live_camera.c), rob.c's `EventNode` (really `MotaList`: `motasglist.h`'s
-  `unk_08`, `unk_1C`, `unk_34` must become pointers first).
-- Sofdec: `fn_12_269E4`'s `video_frames` records (pointers in a 0x5C body array); `check_time`'s
-  callback table (`movie + 0xCC0 + 0x18`, 32-bit function slots); `fn_12_1EF80.c`/`fn_12_D42C.c`
-  keep copies of the old `MPVMCContext`.
-- `LoadEntry::addr` (`loadfile.h`) mixes ARAM addresses and pointers; `fn_1_8E4A4`/`fn_1_96664`
-  pass ids and flags through `sptr`/`uptr`/`void *` parameters.
-- Devices went 759 -> 776 in the M-069 round (rob.c 4, live_camera.c 2, alloc.c 2, bg_cas_c.c,
-  story_mode_b.c, ghost.c, fn_12_2A6FC.c, cftfx.c, sfx_cnv.c, mwsfdsvr.c, mwsfdply.c, mwsfdsfx.c):
-  each keeps retail's text under MWCC where a typed spelling renumbers `@N` or reallocates
-  registers. Worth a later pass to bring them back to one spelling.
+- Course collision: the `ColiSub54.unk_8` chain (ref, model, its 0x58/0x70 polygons) stays
+  big-endian and unconverted on the host path; no writer of its pointers exists in `src/` (see
+  `coli_course.h`'s header comment).
+- `unk_3C` stage objects are larger on LP64 (`BgCasDWork` 0x1B1F8, `BgSanCWork` 0x14308): the
+  allocator must size them by type. Still raw: effect_car.c `unk_1584`, phys.c `+0xFD64`, the
+  0xAC light/cloth entry (bg_common.c `fn_1_103264`, bg_lig, bg_san, sel_static_disp_c.c 7 A-view),
+  bg_common.c's MMU pointer chains.
+- Motion skeleton: accessory.c/accessory_b.c keep ~50 PowerPC views (`AccessoryModel`, `RopeModel`,
+  `*0x18c`); background.c, driver.c and car.c size or walk it with `+0x70`/`*0x18c` (must become
+  `sizeof(MotaSkel)`/`sizeof(MotaBone)`); motion data is relocated in place in 32-bit words
+  (game_b.c `fn_1_41328`) and its tables are big-endian disc data read natively.
+- Sofdec: `mwsfdfrm.c` `fn_12_33A44` must read `picture_user_buffer` through
+  `SFD_VIDEO_FRAME_OF`; `fn_12_7E8` (`fn_12_68C.c`) must take `SfxHandle *`.
+- Prototypes: `fn_8007E96C` (`uptr` key/base/result), `fn_1_7EB8C(Car *, f32)`, `fn_1_1030D4`
+  second argument (bg_san, bg_san_d), `fn_1_8A190` (coli_b.c).
+- Link adjacency: interview.c's `lbl_17_data_0 + 0x60000` views need a range owner;
+  `lbl_17_bss_58` and `lbl_1_bss_9C` are declared smaller than defined in generated headers; the 69
+  findings of the wider check X (interview.c, sel_static_disp_c.c, car.c, msghndlr.c, title.c...)
+  are not triaged yet.
 
 ## Platform hooks the port implements
 

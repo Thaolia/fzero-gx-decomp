@@ -391,6 +391,22 @@ extern f32 lbl_8006D0B4(f32);
 extern f64 __fabs(f64);
 extern int __abs(int);
 
+/* The string block at lbl_1_data_40600 is a run of separate objects. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define ARCHIVE_FILE(base) ((base) + 8)
+#define ARCHIVE_MSG(base, off) ((base) + (off))
+#else
+#define ARCHIVE_FILE(base) ((void)(base), (char *)lbl_1_data_40608)
+#define ARCHIVE_MSG(base, off) ((void)(base), (char *)lbl_1_data_40614 + ((off) - 0x14))
+#endif
+
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define ARCHIVE_DATA_40A7C(base, off) ((base) + (off))
+#else
+/* Strings at lbl_1_data_40798 + 0x2E4 and up are lbl_1_data_40A7C. */
+#define ARCHIVE_DATA_40A7C(base, off) ((void)(base), (char *)lbl_1_data_40A7C + ((off) - 0x2E4))
+#endif
+
 /* fzgx:begin fn_1_12A290 */
 void *fn_1_12A290(s32 index) {
     if (index == -1) {
@@ -452,21 +468,21 @@ u32 fn_1_12A350(char *name, u32 arg1)
             goto found; /* skip panic when a free slot exists */
         }
     }
-    OSPanic(d + 8, 0x7f, d + 0x38);
+    OSPanic(ARCHIVE_FILE(d), 0x7f, ARCHIVE_MSG(d, 0x38));
 found:
     if (fn_1_45730(name, &file) == 1) {
         int len = strlen(name);
         u32 flag;
-        if (len >= 3 && strncmp(&name[len - 3], d + 0x58, 3) == 0) {
+        if (len >= 3 && strncmp(&name[len - 3], ARCHIVE_MSG(d, 0x58), 3) == 0) {
             flag = 1;
         } else {
             flag = 0;
         }
         if (fn_8006A3DC(((void *)fn_1_12A4B0(&file, flag, arg1)), (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + 0x4c) == 0) {
-            OSPanic(d + 8, 0x94, d + 0x5c);
+            OSPanic(ARCHIVE_FILE(d), 0x94, ARCHIVE_MSG(d, 0x5c));
         }
     } else {
-        OSPanic(d + 8, 0x97, d + 0x84);
+        OSPanic(ARCHIVE_FILE(d), 0x97, ARCHIVE_MSG(d, 0x84));
     }
     {
         u32 *s = &lbl_1_bss_897A0;
@@ -549,7 +565,7 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
         u32 aligned;
 
         if (fn_1_458A0(arg0, fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1B14, 0x20, 0) < 0) {
-            OSPanic(strings + 8, 0xB9, strings + 0xA8);
+            OSPanic(ARCHIVE_FILE(strings), 0xB9, ARCHIVE_MSG(strings, 0xA8));
         }
         /* The archive header stores two little-endian 32-bit words. */
         hp = &fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1B14[0];
@@ -557,20 +573,20 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
         size = __lwbrx(hp, 4);
         aligned = (size + 0x1F) & ~0x1F;
         if (arg2 != 0) {
-            tmp = (uptr)fn_1_45D0(lbl_801A6410, aligned, strings + 8, 0xC1);
-            tmp2 = (uptr)fn_1_45D0(lbl_801A6410, aligned, strings + 8, 0xC2);
+            tmp = (uptr)fn_1_45D0(lbl_801A6410, aligned, ARCHIVE_FILE(strings), 0xC1);
+            tmp2 = (uptr)fn_1_45D0(lbl_801A6410, aligned, ARCHIVE_FILE(strings), 0xC2);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
             *(uptr *)((u8 *)e + 0x68) = tmp2;
-            fn_1_46B4(lbl_801A6410, (void *)tmp, (const char *)(strings + 8), 0xC3);
+            fn_1_46B4(lbl_801A6410, (void *)tmp, (const char *)(ARCHIVE_FILE(strings)), 0xC3);
         } else {
-            tmp = (uptr)fn_1_45D0(lbl_801A6410, aligned, strings + 8, 0xC5);
+            tmp = (uptr)fn_1_45D0(lbl_801A6410, aligned, ARCHIVE_FILE(strings), 0xC5);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
             *(uptr *)((u8 *)e + 0x68) = tmp;
         }
         if (fn_1_45850(arg0) == 0) {
-            OSPanic(strings + 8, 0xD2, strings + 0xD0);
+            OSPanic(ARCHIVE_FILE(strings), 0xD2, ARCHIVE_MSG(strings, 0xD0));
             return 0;
         }
         slot = ((&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC[0]) + 0x68);
@@ -581,12 +597,12 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
         u32 aligned;
 
         aligned = ((u32)fn_1_45B2C(arg0) + 0x1F) & ~0x1F;
-        tmp = (uptr)fn_1_45D0(lbl_801A6410, (aligned + 0x1F) & ~0x1F, strings + 8, 0xF2);
+        tmp = (uptr)fn_1_45D0(lbl_801A6410, (aligned + 0x1F) & ~0x1F, ARCHIVE_FILE(strings), 0xF2);
         e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
         e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
         *(uptr *)((u8 *)e + 0x68) = tmp;
         if (fn_1_458A0(arg0, *(void **)((u8 *)e + 0x68), aligned, 0) < 0) {
-            OSPanic(strings + 8, 0xF5, strings + 0xF8);
+            OSPanic(ARCHIVE_FILE(strings), 0xF5, ARCHIVE_MSG(strings, 0xF8));
         }
         fn_1_45850(arg0);
     }
@@ -1765,12 +1781,12 @@ void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2) {
                 fn_1_12A2D0(car->unk_324);
                 fn_1_12A2B8(1);
             }
-            fn_1_12AB38(archive_data + 0x2FC);
+            fn_1_12AB38(ARCHIVE_DATA_40A7C(archive_data, 0x2FC));
             if (lbl_1_bss_6D82C == NULL) {
-                lbl_1_bss_6D82C = fn_1_12AC00(archive_data + 0x308);
+                lbl_1_bss_6D82C = fn_1_12AC00(ARCHIVE_DATA_40A7C(archive_data, 0x308));
             }
             fn_1_80270( (void *)(Slot_12C110 *)(&slot), (void *)(Car_12C110 *)(car));
-            fn_1_12AB38(archive_data + 0x318);
+            fn_1_12AB38(ARCHIVE_DATA_40A7C(archive_data, 0x318));
             fn_1_12A2B8(0);
         }
     }
@@ -1817,9 +1833,9 @@ void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2) {
                 slot.unk_8 |= 1 << (arg1 + k);
             }
             slot.unk_4 = 0;
-            fn_1_12AB38(archive_data + 0x2FC);
+            fn_1_12AB38(ARCHIVE_DATA_40A7C(archive_data, 0x2FC));
             fn_1_80270( (void *)(Slot_12C110 *)(&slot), (void *)(Car_12C110 *)(&cars[found]));
-            fn_1_12AB38(archive_data + 0x318);
+            fn_1_12AB38(ARCHIVE_DATA_40A7C(archive_data, 0x318));
         }
     }
 }
@@ -2293,23 +2309,23 @@ u8 *fn_1_12D254(s32 arg0, s32 arg1) {
 
     base = (*(char (*)[9])&lbl_1_data_40798);
     value = ((void **)lbl_1_data_20D1C)[arg0];
-    strcpy((char *)lbl_1_bss_8B4EC, base + 0x324);
+    strcpy((char *)lbl_1_bss_8B4EC, ARCHIVE_DATA_40A7C(base, 0x324));
     strcat((char *)lbl_1_bss_8B4EC, value);
-    strcat((char *)lbl_1_bss_8B4EC, base + 0x330);
+    strcat((char *)lbl_1_bss_8B4EC, ARCHIVE_DATA_40A7C(base, 0x330));
 
     switch (arg1) {
     case 0x40000000:
-        strcat((char *)lbl_1_bss_8B4EC, base + 0x338);
+        strcat((char *)lbl_1_bss_8B4EC, ARCHIVE_DATA_40A7C(base, 0x338));
         break;
     case 0x20000000:
-        strcat((char *)lbl_1_bss_8B4EC, base + 0x340);
+        strcat((char *)lbl_1_bss_8B4EC, ARCHIVE_DATA_40A7C(base, 0x340));
         break;
     case 0x10000000:
-        strcat((char *)lbl_1_bss_8B4EC, base + 0x348);
+        strcat((char *)lbl_1_bss_8B4EC, ARCHIVE_DATA_40A7C(base, 0x348));
         break;
     }
 
-    strcat((char *)lbl_1_bss_8B4EC, base + 0x350);
+    strcat((char *)lbl_1_bss_8B4EC, ARCHIVE_DATA_40A7C(base, 0x350));
     return lbl_1_bss_8B4EC;
 }
 /* fzgx:end fn_1_12D254 */
@@ -2321,7 +2337,7 @@ void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
     u32 slot;
 
     if (arg2 == 0) {
-        OSPanic(archive_data + 0x358, 0x388, archive_data + 0x368);
+        OSPanic(ARCHIVE_DATA_40A7C(archive_data, 0x358), 0x388, ARCHIVE_DATA_40A7C(archive_data, 0x368));
     }
 
     for (slot = 0; slot < 12; slot++) {
@@ -2332,7 +2348,7 @@ void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
         }
     }
 
-    OSPanic(archive_data + 0x358, 0x394, archive_data + 0x390);
+    OSPanic(ARCHIVE_DATA_40A7C(archive_data, 0x358), 0x394, ARCHIVE_DATA_40A7C(archive_data, 0x390));
 }
 /* fzgx:end fn_1_12D354 */
 
@@ -2629,7 +2645,7 @@ static inline s32 fn_1_12DAEC_find(u8 *strings, void *key) {
     int i;
 
     if (key == NULL) {
-        OSPanic((char *)(strings + 0x358), 0x39D, (const char *)(strings + 0x3B8));
+        OSPanic((char *)(ARCHIVE_DATA_40A7C(strings, 0x358)), 0x39D, (const char *)(ARCHIVE_DATA_40A7C(strings, 0x3B8)));
     }
     for (i = 0; i < 12; i++) {
         if (FN_1_12DAEC_HANDLES[i].key == key) {
@@ -2643,7 +2659,7 @@ static inline void fn_1_12DAEC_clear(u8 *strings, void *key) {
     int i;
 
     if (key == NULL) {
-        OSPanic((char *)(strings + 0x358), 0x3B2, (const char *)(strings + 0x3E0));
+        OSPanic((char *)(ARCHIVE_DATA_40A7C(strings, 0x358)), 0x3B2, (const char *)(ARCHIVE_DATA_40A7C(strings, 0x3E0)));
     }
     for (i = 0; i < 12; i++) {
         if (FN_1_12DAEC_HANDLES[i].key == key) {
@@ -4586,6 +4602,14 @@ extern void fn_80008BEC(void *dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
 extern int sprintf(char *dst, const char *fmt, ...);
 
+/* The memory-card strings at lbl_1_data_40D50 + 0x154 and up are lbl_1_data_40EA4. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define ARCHIVE_DATA_40EA4(base, off) ((base) + (off))
+#else
+extern u8 lbl_1_data_40EA4[0x54];
+#define ARCHIVE_DATA_40EA4(base, off) ((void)(base), (char *)lbl_1_data_40EA4 + ((off) - 0x154))
+#endif
+
 void fn_1_131194(void) {
     u8 *data = (u8 *)&lbl_1_data_40D50;
     MemcardTask *state = &MEMCARD_TASK;
@@ -4597,11 +4621,11 @@ void fn_1_131194(void) {
         state->unk_0 = -1;
         state->unk_8 = -1;
         state->unk_C = 0;
-        OSPanic((const char *)(data + 0x154), 0xF5, (const char *)(data + 0x168));
+        OSPanic((const char *)ARCHIVE_DATA_40EA4(data, 0x154), 0xF5, (const char *)ARCHIVE_DATA_40EA4(data, 0x168));
     } else if (state->unk_8 == -1) {
         state->unk_0 = -1;
     } else {
-        buf = fn_1_4630(lbl_801A6410, 0x20700, (const char *)(data + 0x154), 0xFF);
+        buf = fn_1_4630(lbl_801A6410, 0x20700, (const char *)ARCHIVE_DATA_40EA4(data, 0x154), 0xFF);
         state->unk_18 = (uptr)buf;
         fn_80008BA8(buf, (void *)state->unk_C, 0x20700);
         OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime *)&cal);
@@ -4610,7 +4634,7 @@ void fn_1_131194(void) {
         request.unk_0 = 3;
         request.unk_C = (void *)state->unk_18;
         request.unk_8 = &state->unk_34[0];
-        sprintf(&state->unk_34[0], (const char *)(data + 0x18C), cal.unk_14 % 100, cal.unk_10 + 1, cal.unk_0C, cal.unk_08, cal.unk_04);
+        sprintf(&state->unk_34[0], (const char *)ARCHIVE_DATA_40EA4(data, 0x18C), cal.unk_14 % 100, cal.unk_10 + 1, cal.unk_0C, cal.unk_08, cal.unk_04);
         fn_1_AA6D8(0, state->unk_8, &request);
         state->unk_4 = 3;
     }

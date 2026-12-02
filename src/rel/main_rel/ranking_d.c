@@ -2,6 +2,8 @@
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
+#include "layout_check.h"
+#include "rel/main_rel/stage_object.h"
 
 extern void fn_80008BEC(void *dst, int value, int size);
 extern void fn_80008BA8(void *, void *, int);
@@ -19,6 +21,14 @@ extern u32 lbl_1_rodata_DAF8[16];
 extern void fn_1_9A508(void);
 
 extern u8 lbl_1_bss_8F588[0x2F0];
+
+CHECK_OFFSET(StageObject, words, 0x4);
+CHECK_OFFSET(StageObject, count_a, 0x5C);
+CHECK_OFFSET(StageObject, table_a, 0x60);
+CHECK_OFFSET(StageObject, table_b, 0x74);
+CHECK_OFFSET(StageObject, table_c, 0xC4);
+CHECK_OFFSET(StageObject, models, 0x114);
+CHECK_SIZE(StageObject, 0x128);
 
 
 
@@ -536,17 +546,17 @@ typedef struct {
 
 void fn_1_15B42C(void) {
     Fn_1_15B42C_Chunk *src = (Fn_1_15B42C_Chunk *)lbl_1_rodata_DAF8;
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
-    Fn_1_15B42C_Chunk *dst = (Fn_1_15B42C_Chunk *)&obj->unk_4;
+    StageObject *obj = lbl_1_data_2A7E0.unk_3C;
+    Fn_1_15B42C_Chunk *dst = (Fn_1_15B42C_Chunk *)&obj->words[0];
 
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
     dst[3] = src[3];
     dst[4] = src[4];
-    obj->unk_5D = 0;
-    obj->unk_5E = 0;
-    obj->unk_5C = 0;
+    obj->count_b = 0;
+    obj->count_c = 0;
+    obj->count_a = 0;
     fn_1_9A508();
     obj->unk_0 = -1;
 }
@@ -603,15 +613,15 @@ void fn_1_15B544(void) {
 void fn_1_15B588(void) {
     u8 *entry;
     s16 i;
-    Obj_1_data_2A7E0_At3C *obj;
+    StageObject *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     entry = (u8 *)obj;
     i = 0;
-    while (i < obj->unk_5E) {
-        u32 *value = *(u32 **)(entry + 0xc4);
+    while (i < obj->count_c) {
+        u32 *value = *(u32 **)(entry + LAYOUT_OFFSETOF(StageObject, table_c));
 
-        entry += 4;
+        entry += sizeof(u32 *);
         i++;
         *value &= 0x7fffffff;
     }
@@ -622,15 +632,15 @@ void fn_1_15B588(void) {
 void fn_1_15B5CC(void) {
     u8 *entry;
     s16 i;
-    Obj_1_data_2A7E0_At3C *obj;
+    StageObject *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     entry = (u8 *)obj;
     i = 0;
-    while (i < obj->unk_5D) {
-        u32 *value = *(u32 **)(entry + 0x74);
+    while (i < obj->count_b) {
+        u32 *value = *(u32 **)(entry + LAYOUT_OFFSETOF(StageObject, table_b));
 
-        entry += 4;
+        entry += sizeof(u32 *);
         i++;
         *value &= 0x7fffffff;
     }
@@ -641,15 +651,15 @@ void fn_1_15B5CC(void) {
 void fn_1_15B610(void) {
     u8 *entry;
     s16 i;
-    Obj_1_data_2A7E0_At3C *obj;
+    StageObject *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     entry = (u8 *)obj;
     i = 0;
-    while (i < *((u8 *)obj + 0x5d)) {
-        u32 *value = *(u32 **)(entry + 0x74);
+    while (i < obj->count_b) {
+        u32 *value = *(u32 **)(entry + LAYOUT_OFFSETOF(StageObject, table_b));
 
-        entry += 4;
+        entry += sizeof(u32 *);
         i++;
         *value |= 0x80000000u;
     }
@@ -660,15 +670,15 @@ void fn_1_15B610(void) {
 void fn_1_15B654(void) {
     u8 *entry;
     s16 i;
-    Obj_1_data_2A7E0_At3C *obj;
+    StageObject *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     entry = (u8 *)obj;
     i = 0;
-    while (i < obj->unk_5C) {
-        u32 *value = *(u32 **)(entry + 0x60);
+    while (i < obj->count_a) {
+        u32 *value = *(u32 **)(entry + LAYOUT_OFFSETOF(StageObject, table_a));
 
-        entry += 4;
+        entry += sizeof(u32 *);
         i++;
         *value |= 0x80000000u;
     }
@@ -676,25 +686,25 @@ void fn_1_15B654(void) {
 /* fzgx:end fn_1_15B654 */
 
 /* fzgx:begin fn_1_15B698 */
-u32 fn_1_15B698(s32 kind, u32 *value) {
-    Obj_1_data_2A7E0_At3C *obj;
+u32 fn_1_15B698(s32 kind, void **value) {
+    StageObject *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     switch (kind) {
     case 3:
-        obj->unk_114 = *value;
+        obj->models[0] = *value;
         break;
     case 1:
-        obj->unk_120 = *value;
+        obj->models[3] = *value;
         break;
     case 2:
-        obj->unk_124 = *value;
+        obj->models[4] = *value;
         break;
     case 4:
-        obj->unk_118 = *value;
+        obj->models[1] = *value;
         break;
     case 0:
-        obj->unk_11C = *value;
+        obj->models[2] = *value;
         break;
     default:
         break;

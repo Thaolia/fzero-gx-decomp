@@ -2,6 +2,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 #include "rel/main_rel/game_mode.h"
+#include "layout_check.h"
 
 extern u32 lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
@@ -51,8 +52,10 @@ extern u8 lbl_1_data_4A430[];
 extern u8 lbl_1_data_4B368[];
 extern u8 lbl_1_data_4BDCC[];
 
+/* One credits record: 0x1C bytes on the console, with its text pointer last (the data units
+   hold the tables flat, so the stride follows the pointer width). */
 typedef struct {
-    u8 pad_0[0x2];
+    s16 unk_0;
     s16 unk_2;
     s16 unk_4;
     s16 unk_6;
@@ -61,12 +64,9 @@ typedef struct {
     s16 unk_E;
     u32 unk_10;
     u32 unk_14;
-    uptr unk_18;
-    s16 unk_1C;
-    u8 pad_1E[0x2];
-    s16 unk_20;
-    s16 unk_22;
+    u8 *unk_18;
 } Obj_1_bss_8F574_At0;
+CHECK_SIZE(Obj_1_bss_8F574_At0, 0x1C);
 
 u8 lbl_1_bss_8F568;
 f32 lbl_1_bss_8F56C;
@@ -241,8 +241,8 @@ void fn_1_157950(void) {
     v4 = v1;
     v3 = 0.0f;
     v2 = (v0 - (448.0f / lbl_1_bss_8F570));
-    while (*(s16 *)v4 != -2) {
-        v3 += (f32)*(s16*)v4 / lbl_1_bss_8F570;
+    while (v4->unk_0 != -2) {
+        v3 += (f32)v4->unk_0 / lbl_1_bss_8F570;
         if (v3 >= v2 && v3 <= lbl_1_bss_8F56C) {
             pos = lbl_1_bss_8F570 * (v3-v2);
             alpha = 1.0f;
@@ -337,7 +337,7 @@ void fn_1_157950(void) {
             if ((s32)v4->unk_10 != 6) fn_1_4CF3C((const char*)v4->unk_18,284.0f-v4->unk_4);
             else fn_1_4AE0C((const char*)v4->unk_18);
         }
-        v4 = (Obj_1_bss_8F574_At0*)((u8*)v4+0x1c);
+        v4++;
     }
     if (v4->unk_2 < lbl_1_bss_8F56C)
         lbl_1_bss_8F57C = 1;
@@ -421,7 +421,7 @@ void fn_1_157FC8(void) {
     f32 elapsed;
     f32 remaining;
     v2 = lbl_1_bss_8F574;
-    while ((v3 = *(s16 *)v2->pad_0) != -2) {
+    while ((v3 = v2->unk_0) != -2) {
         v4 = lbl_1_bss_8F56C;
         if (v3 <= v4 && (end = v3 + v2->unk_2) > v4) {
             x = v2->unk_4;
@@ -528,12 +528,12 @@ void fn_1_157FC8(void) {
                 }
                 fn_1_495A0(alpha);
                 fn_1_4A0D8((const char *)v2->unk_18);
-                x += v2->unk_20;
-                y += v2->unk_22;
-                v2 = (Obj_1_bss_8F574_At0 *)((u8 *)v2 + 0x1C);
-            } while (*(s16 *)v2->pad_0 == -1);
+                x += v2[1].unk_4;
+                y += v2[1].unk_6;
+                v2++;
+            } while (v2->unk_0 == -1);
         } else {
-            v2 = (Obj_1_bss_8F574_At0 *)((u8 *)v2 + 0x1C);
+            v2++;
         }
     }
     if (v2->unk_2 < lbl_1_bss_8F56C) {

@@ -3,6 +3,7 @@
 #include "rel/main_rel/task_pool.h"
 #include "font.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/game_slot.h"
 
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
@@ -52,41 +53,6 @@ typedef struct WinMachine {
     u8 pad_81AD[7];
     u8 unk_81B4;
 } WinMachine;
-
-/* one racer of the result list (8 bytes) */
-typedef struct WinRacer {
-    WinMachine *machine;
-    u8 unk_4;
-    u8 id;
-    u8 color;
-    u8 pad_7;
-} WinRacer;
-
-/* the race result snapshot (0xA0 bytes) */
-typedef struct WinResult {
-    u8 pad_0[4];
-    u16 unk_4;
-    u16 unk_6;
-    u8 rank;
-    u8 unk_9[5];
-    u8 unk_E[5];
-    u8 unk_13[5];
-    u16 unk_18[6];
-    u32 unk_24[5];
-    u32 unk_38[5];
-    u8 pad_4C[0x54];
-} WinResult;
-
-/* the winning run entry (lbl_1_bss_525C, 0x198 bytes) */
-typedef struct WinEntry {
-    WinRacer racers[30];
-    WinResult result;
-    u8 unk_190;
-    u8 unk_191;
-    u8 unk_192;
-    u8 pad_193;
-    u8 order[4];
-} WinEntry;
 
 typedef struct RobMotion {
     u8 pad_0[0x8];
@@ -255,7 +221,6 @@ extern PadInput lbl_1_bss_9F8[4];
 #include "rel/main_rel/game_mode.h"
 extern u8 lbl_1_bss_25E98;
 extern InputStatus lbl_1_bss_5138;
-extern WinEntry lbl_1_bss_525C;
 extern AdxWork *lbl_1_bss_6EAD0;
 extern StageModelList *lbl_1_bss_38458;
 extern u32 lbl_1_bss_6EAB4;
@@ -367,7 +332,7 @@ extern void fn_1_861B4(void);
 extern void *fn_1_86254(u32);
 extern RaceCar *fn_1_868C0(s8);
 extern s32 fn_1_8DB94(void);
-extern void fn_1_8E4A4(sptr, uptr, void *);
+extern void fn_1_8E4A4(s32 id, u32 flags, u32 arg);
 extern void fn_1_8E728(WinRob *, u8);
 extern void fn_1_8F198(WinRob *, s32, u32, u32);
 extern void fn_1_8F45C(WinRob *, s32, u32, u32);
@@ -532,7 +497,7 @@ u8 lbl_15_bss_22;
 u8 lbl_15_bss_23;
 uptr lbl_15_bss_24;
 uptr lbl_15_bss_28;
-WinEntry *lbl_15_bss_2C;
+GameSlotTable *lbl_15_bss_2C;
 int lbl_15_bss_30;
 u8 lbl_15_bss_34;
 u8 lbl_15_bss_35;
@@ -687,15 +652,15 @@ void fn_15_350(void) {
 /* fzgx:begin fn_15_3AC */
 void fn_15_3AC(void) {
     u32 r;
-    WinRacer *slot;
+    GameSlotEntry *slot;
     s32 i;
     u64 mask;
-    WinEntry *entry;
+    GameSlotTable *entry;
     s16 idx;
 
     lbl_15_bss_2C = &lbl_1_bss_525C;
     entry = lbl_15_bss_2C;
-    slot = entry->racers;
+    slot = entry->entries;
     mask = 0;
     lbl_15_bss_30 = 0;
     lbl_15_bss_20 = 1;
@@ -708,7 +673,7 @@ void fn_15_3AC(void) {
     fn_1_469BC();
     fn_1_4706C();
     if (lbl_1_bss_964 == 10) {
-        memset(lbl_15_bss_2C, 0, sizeof(WinEntry));
+        memset(lbl_15_bss_2C, 0, sizeof(GameSlotTable));
         lbl_15_bss_3A = 3;
         lbl_15_bss_14 |= 0x20000000;
         lbl_15_bss_2C->unk_192 = 3;
@@ -718,9 +683,9 @@ void fn_15_3AC(void) {
         lbl_15_bss_36 = 1;
         for (i = 0; (s16)i < 4; i++, slot++) {
             slot->unk_4 = i;
-            slot->id = i;
-            slot->color = 0x10;
-            idx = fn_1_12C7B8(slot->id);
+            slot->unk_5 = i;
+            slot->unk_6 = 0x10;
+            idx = fn_1_12C7B8(slot->unk_5);
             mask |= (u64)1 << idx;
         }
         for (; (s16)i < 30; i++, slot++) {
@@ -732,8 +697,8 @@ void fn_15_3AC(void) {
             lbl_801A63C0 = r;
             mask |= (u64)1 << idx;
             slot->unk_4 = idx;
-            slot->id = idx;
-            slot->color = 0x10;
+            slot->unk_5 = idx;
+            slot->unk_6 = 0x10;
         }
     } else {
         lbl_15_bss_14 &= ~0xFE;
@@ -743,7 +708,7 @@ void fn_15_3AC(void) {
             lbl_15_bss_14 |= 0x80;
             lbl_15_bss_38 = lbl_15_bss_2C->unk_192;
         } else {
-            switch (entry->result.rank) {
+            switch (entry->player.unk_8) {
             case 0:
                 lbl_15_bss_14 |= 0x8;
                 break;
@@ -774,8 +739,8 @@ static inline s32 cursor_move(s32 *cursor, s32 dir, s32 count) {
 }
 
 void fn_15_644(void) {
-    WinEntry *entry;
-    WinRacer *racer;
+    GameSlotTable *entry;
+    GameSlotEntry *racer;
     u16 name[18];
     s16 dir;
     s16 i;
@@ -809,8 +774,8 @@ void fn_15_644(void) {
 
     if (dir != 0) {
         if (lbl_15_bss_30 >= 0 && lbl_15_bss_30 < 4) {
-            entry->racers[lbl_15_bss_30].unk_4 = (entry->racers[lbl_15_bss_30].unk_4 + dir + 41) % 41;
-            entry->racers[lbl_15_bss_30].id = entry->racers[lbl_15_bss_30].unk_4;
+            entry->entries[lbl_15_bss_30].unk_4 = (entry->entries[lbl_15_bss_30].unk_4 + dir + 41) % 41;
+            entry->entries[lbl_15_bss_30].unk_5 = entry->entries[lbl_15_bss_30].unk_4;
         } else {
             switch (lbl_15_bss_30 - 4) {
             case 0:
@@ -831,7 +796,7 @@ void fn_15_644(void) {
         }
     }
 
-    racer = lbl_15_bss_2C->racers;
+    racer = lbl_15_bss_2C->entries;
     fn_1_A8EB0(10, 19);
     fn_1_A8F40(255);
     fn_1_A8E78("Push <A> to winning run mode!\n");
@@ -897,7 +862,7 @@ void fn_15_644(void) {
             lbl_1_bss_96A = 0xB8;
             lbl_15_bss_20 = 1;
             for (j.value = 0; j.value < lbl_15_bss_38; j.value++) {
-                lbl_15_bss_2C->order[j.value] = j.value;
+                lbl_15_bss_2C->unk_194[j.value] = j.value;
             }
             break;
         case 3:
@@ -938,9 +903,9 @@ void fn_15_B8C(void) {
 
 /* fzgx:begin fn_15_B90 */
 void fn_15_B90(void) {
-    WinResult result;
+    GamePlayer result;
     u32 flags;
-    WinEntry *entry;
+    GameSlotTable *entry;
 
     flags = lbl_15_bss_14;
     lbl_1_bss_6EAB4 &= ~0x28;
@@ -949,8 +914,8 @@ void fn_15_B90(void) {
             lbl_1_bss_968 = lbl_15_bss_2C->unk_190;
         } else {
             entry = lbl_15_bss_2C;
-            result = entry->result;
-            if (result.rank == 0 && lbl_15_bss_3E == 0) {
+            result = entry->player;
+            if (result.unk_8 == 0 && lbl_15_bss_3E == 0) {
                 lbl_1_bss_968 = 0x10;
             } else if (lbl_15_bss_40 < 1) {
                 lbl_15_bss_40 = 1;
@@ -995,7 +960,7 @@ void fn_15_DD8(void) {
     s32 time;
     u32 flags;
     u32 busy;
-    WinResult result;
+    GamePlayer result;
 
     if (fn_1_4C10() != 0) {
         return;
@@ -1006,9 +971,9 @@ void fn_15_DD8(void) {
         if ((lbl_15_bss_34 != 0 || lbl_15_bss_35 != 0) && lbl_15_bss_36 != 0 && lbl_15_bss_40 >= 1) {
             return;
         }
-        result = lbl_15_bss_2C->result;
+        result = lbl_15_bss_2C->player;
         time = (lbl_15_bss_23 != 0) ? 480 : 30;
-        if ((result.rank == 0 && lbl_15_bss_3E == 0) || lbl_15_bss_40 < 1 || (flags & 0x80) != 0) {
+        if ((result.unk_8 == 0 && lbl_15_bss_3E == 0) || lbl_15_bss_40 < 1 || (flags & 0x80) != 0) {
             if (busy == 0) {
                 lbl_15_bss_1C = (s16)time;
                 lbl_15_bss_14 |= 0x10000000;
@@ -1123,7 +1088,7 @@ void fn_15_11DC(void) {
     s32 first_index;
     WinCar *first_car;
     FontDrawPacket packet;
-    WinResult result;
+    GamePlayer result;
     CameraState *camera;
     LiveCamera *live;
     f32 fade;
@@ -1270,8 +1235,8 @@ void fn_15_11DC(void) {
         s32 trigger_frame = timeline->results_start;
         s32 current_frame = lbl_15_bss_18;
         if (current_frame == trigger_frame) {
-            result = lbl_15_bss_2C->result;
-            if (result.rank == 0 && lbl_15_bss_3E == 0 && !(lbl_15_bss_14 & 0x20000000)) {
+            result = lbl_15_bss_2C->player;
+            if (result.unk_8 == 0 && lbl_15_bss_3E == 0 && !(lbl_15_bss_14 & 0x20000000)) {
                 lbl_15_bss_23 = 1;
                 fn_15_DD8();
             } else {
@@ -1616,7 +1581,7 @@ void fn_15_2458(s16 id, s16 slot, s16 index, u32 kind) {
     u32 color;
     WinRob *rob;
 
-    switch ((31 - __cntlzw(lbl_15_bss_2C->racers[index].color)) & 3) {
+    switch ((31 - __cntlzw(lbl_15_bss_2C->entries[index].unk_6)) & 3) {
     case 0:
         color = 0x80000000;
         break;
@@ -1694,7 +1659,7 @@ void fn_15_2620(WinRob *rob) {
     } else {
         rob->flags |= 0x20000000;
     }
-    switch ((31 - __cntlzw(lbl_15_bss_2C->racers[rob->unk_4C4].color)) & 3) {
+    switch ((31 - __cntlzw(lbl_15_bss_2C->entries[rob->unk_4C4].unk_6)) & 3) {
     case 0:
         color = 0;
         break;
@@ -1795,7 +1760,7 @@ void fn_15_27D4(WinRob *rob) {
 
 /* fzgx:begin fn_15_2AE4 */
 void fn_15_2AE4(void) {
-    WinRacer *racers;
+    GameSlotEntry *racers;
     s16 i;
     s16 k;
 
@@ -1803,7 +1768,7 @@ void fn_15_2AE4(void) {
     lbl_15_bss_54 = 1;
     lbl_15_bss_5C = 1;
     lbl_15_bss_4 = 0;
-    racers = lbl_15_bss_2C->racers;
+    racers = lbl_15_bss_2C->entries;
     for (i = 0; i < 12; i++) {
         lbl_15_bss_9C[i] = NULL;
     }
@@ -1812,7 +1777,7 @@ void fn_15_2AE4(void) {
 
         if (c >= 41) {
             // Wide codes collapse to one representative byte.
-            c = racers[i].machine->unk_81A0;
+            c = ((WinMachine *)racers[i].unk_0)->unk_81A0;
         }
         if (c == 34) {
             lbl_15_bss_4++;
@@ -1822,7 +1787,7 @@ void fn_15_2AE4(void) {
         s16 c = racers[i].unk_4;
 
         if (c >= 41) {
-            c = racers[i].machine->unk_81A0;
+            c = ((WinMachine *)racers[i].unk_0)->unk_81A0;
         }
         switch (fn_1_12CB04(c)) {
         case 2:
@@ -1881,7 +1846,7 @@ void fn_15_2D74(void) {
         lbl_8006D7DC(&(*robs)->unk_A8);
         lbl_8006DFC4(motion + 0x214);
         lbl_8006DB74(mtx);
-        fn_1_129D9C(mtx, &pos, 0, (void *)FZGX_MMU_ADDR(lbl_1_bss_38458->models[table[lbl_15_bss_2C->order[i]]].model), 0, 0, 1, scale);
+        fn_1_129D9C(mtx, &pos, 0, (void *)FZGX_MMU_ADDR(lbl_1_bss_38458->models[table[lbl_15_bss_2C->unk_194[i]]].model), 0, 0, 1, scale);
         robs++;
     }
 }
@@ -1889,21 +1854,21 @@ void fn_15_2D74(void) {
 
 /* fzgx:begin fn_15_2E8C */
 void fn_15_2E8C(void) {
-    WinRacer *racers;
+    GameSlotEntry *racers;
     s16 c;
     s16 i;
     u8 bonus;
     s16 j;
 
     lbl_15_bss_CC = lbl_15_bss_CE = 0;
-    racers = lbl_15_bss_2C->racers;
+    racers = lbl_15_bss_2C->entries;
     lbl_15_bss_D0 = 0;
     for (i = 0; i < 29; i++) {
         lbl_15_bss_D4[i] = NULL;
     }
     bonus = 0;
     for (i = 0; i < lbl_15_bss_38; i++) {
-        switch (racers[i].id) {
+        switch (racers[i].unk_5) {
         case 19:
             bonus += 3;
             break;
@@ -1927,23 +1892,23 @@ void fn_15_2E8C(void) {
     }
     lbl_15_bss_14C = 26 - bonus;
     for (j = 0; j < lbl_15_bss_14C; j++) {
-        c = racers[j + lbl_15_bss_38].id;
+        c = racers[j + lbl_15_bss_38].unk_5;
         if (c >= 41) {
-            c = racers[j + lbl_15_bss_38].machine->unk_81A0;
+            c = ((WinMachine *)racers[j + lbl_15_bss_38].unk_0)->unk_81A0;
         }
         switch (fn_1_12CB04(c)) {
         case 2:
             lbl_15_bss_D0 = 1;
-            fn_1_8E4A4(c, 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
-            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
-            fn_1_8E4A4(fn_1_12CCB0(c, 1), 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
+            fn_1_8E4A4(c, 0x10000000, 0x80000000u);
+            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, 0x80000000u);
+            fn_1_8E4A4(fn_1_12CCB0(c, 1), 0x10000000, 0x80000000u);
             break;
         case 1:
-            fn_1_8E4A4(c, 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
-            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
+            fn_1_8E4A4(c, 0x10000000, 0x80000000u);
+            fn_1_8E4A4(fn_1_12CCB0(c, 0), 0x10000000, 0x80000000u);
             break;
         case 0:
-            fn_1_8E4A4(c, 0x10000000, (void *)0x80000000);  /* fzgx-allow: A2 a flag word passed through the void * parameter, not an address */
+            fn_1_8E4A4(c, 0x10000000, 0x80000000u);
             break;
         }
     }
@@ -1952,15 +1917,15 @@ void fn_15_2E8C(void) {
 
 /* fzgx:begin fn_15_30E8 */
 void fn_15_30E8(void) {
-    WinRacer *racers;
+    GameSlotEntry *racers;
     s32 i;
     s16 id;
 
-    racers = lbl_15_bss_2C->racers;
+    racers = lbl_15_bss_2C->entries;
     for (i = 0; i < lbl_15_bss_14C; i++) {
-        id = racers[i + lbl_15_bss_38].id;
+        id = racers[i + lbl_15_bss_38].unk_5;
         if (id >= 41) {
-            id = racers[i + lbl_15_bss_38].machine->unk_81A0;
+            id = ((WinMachine *)racers[i + lbl_15_bss_38].unk_0)->unk_81A0;
         }
         fn_15_3368(id);
     }
@@ -2171,11 +2136,11 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime_suffix(void) {
 #pragma opt_propagation off
 void fn_15_3B24(void) {
     CarEntry *entry;
-    WinRacer *racer;
-    WinEntry *win;
-    WinRacer *racers;
+    GameSlotEntry *racer;
+    GameSlotTable *win;
+    GameSlotEntry *racers;
     s16 i;
-    WinRacer *src;
+    GameSlotEntry *src;
     WinModel *model;
     RaceCar *rcar;
     WinCar *car;
@@ -2189,7 +2154,7 @@ void fn_15_3B24(void) {
     CarParam param;
 
     win = lbl_15_bss_2C;
-    racers = win->racers;
+    racers = win->entries;
     lbl_15_bss_21 = 1;
     lbl_15_bss_24 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "winning.c", 0xA4E);
     lbl_15_bss_28 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "winning.c", 0xA4F);
@@ -2207,16 +2172,16 @@ void fn_15_3B24(void) {
     racer = racers;
     entry = entries;
     for (i = 0; i < lbl_15_bss_3A; i++) {
-        fn_1_80058(racer->id, entry);
+        fn_1_80058(racer->unk_5, entry);
         if (lbl_15_bss_14 & 0x40) {
-            slot = win->result.rank;
+            slot = win->player.unk_8;
         } else {
             slot = i;
         }
         entry->index = i;
         src = &racers[slot];
-        entry->id = src->id;
-        entry->color = src->color;
+        entry->id = src->unk_5;
+        entry->color = src->unk_6;
         switch ((31 - __cntlzw(entry->color)) & 3) {
         case 0:
             entry->color = 0x10;
@@ -2236,7 +2201,7 @@ void fn_15_3B24(void) {
         }
         entry->type = 2;
         if (entry->id >= 41) {
-            machine = src->machine;
+            machine = (WinMachine *)src->unk_0;
             if (machine != NULL && (machine->flags & 0x80000000)) {
                 fn_80008BEC(entry->parts, 0, 16);
                 if (machine->flags & 0x40000000) {
@@ -2656,8 +2621,8 @@ void fn_15_4578(void) {
     s32 i;
     s32 timeline_i;
     s32 fade_start;
-    WinResult *course; /* Declaration order sets allocation priority: after count/fade_start, before result/image/anim. */
-    WinResult *result;
+    GamePlayer *course; /* Declaration order sets allocation priority: after count/fade_start, before result/image/anim. */
+    GamePlayer *result;
     s32 image;
     s32 icon; /* Valid course IDs map to switch cases; retail has no default store. */
     s16 racer;
@@ -2757,8 +2722,8 @@ void fn_15_4578(void) {
             memcpy(lbl_15_bss_158, lbl_15_data_132C[lbl_801A66B4], (s16)count * sizeof(ResultRow));
             sprintf(lbl_15_bss_158[0].anim.label, "%s", lbl_15_data_1C80[lbl_801A66B4][racer]);
             if (!(lbl_15_bss_14 & 0x20000000)) {
-                result = &lbl_15_bss_2C->result;
-                sprintf(lbl_15_bss_158[1].anim.value, "%d", result->rank + 1);
+                result = &lbl_15_bss_2C->player;
+                sprintf(lbl_15_bss_158[1].anim.value, "%d", result->unk_8 + 1);
                 sprintf(lbl_15_bss_158[2].anim.value, "%d", result->unk_4);
                 sprintf(lbl_15_bss_158[3].anim.value, "%d", result->unk_6);
             }
@@ -2766,7 +2731,7 @@ void fn_15_4578(void) {
             memcpy(lbl_15_bss_158, lbl_15_data_36C[lbl_801A66B4], (s16)count * sizeof(ResultRow));
             sprintf(lbl_15_bss_158[0].anim.label, "%s", lbl_1_data_2BD54[fn_1_12EF24(racer,lbl_15_bss_154)][lbl_801A66B4]);
             if (!(lbl_15_bss_14 & 0x20000000)) {
-                course = &lbl_15_bss_2C->result;
+                course = &lbl_15_bss_2C->player;
                 sprintf(lbl_15_bss_158[1].anim.value, "%d", course->unk_E[lbl_15_bss_154] + 1);
                 time = course->unk_24[lbl_15_bss_154];
                 sprintf(lbl_15_bss_158[2].anim.value, "%02d'%02d\"%03d", (time>>20)&255, (time>>12)&255, time&0xFFF);
@@ -2864,11 +2829,11 @@ void fn_15_4578(void) {
             fn_1_49514(FONT_COLOR_RGBA(0xFF, 0xFF, 0xFF, 0xFF));
             fn_1_4AE0C(" : %s", anim->value);
             if ((s16)i == 1) {
-                result = &lbl_15_bss_2C->result;
+                result = &lbl_15_bss_2C->player;
                 fn_1_4962C();
                 fn_1_4955C(1.04f, 1.04f);
                 if (lbl_15_bss_154 == 5) {
-                    rank = result->rank + 1;
+                    rank = result->unk_8 + 1;
                     if (lbl_801A66B4 == 5) suffix = fn_1_5415C(rank, 0);
                     else suffix = fn_1_5415C(rank, lbl_801A66B4);
                     fn_1_4AE0C(" %s", suffix);

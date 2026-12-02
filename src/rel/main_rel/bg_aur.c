@@ -184,7 +184,8 @@ s32 fn_1_15176C(s32 type, AurObj *obj) {
 /* fzgx:end fn_1_15176C */
 
 /* fzgx:begin fn_1_151AF0 */
-int fn_1_151AF0(void *arg0, int mode, void *arg2, void *arg3, void *arg4, void *arg5) {
+/* arg3/arg4: the two pointers of mode 1, the width and height of mode 2 */
+int fn_1_151AF0(void *arg0, int mode, void *arg2, uptr arg3, uptr arg4, void *arg5) {
     u8 local_8[4];
     u8 local_c[8];
     u8 local_14[12];
@@ -200,10 +201,10 @@ int fn_1_151AF0(void *arg0, int mode, void *arg2, void *arg3, void *arg4, void *
         fn_8003CE74(local_14, arg2, 0xff);
         break;
     case 1:
-        fn_8003CBB0(local_14, arg2, arg3, arg4);
+        fn_8003CBB0(local_14, arg2, (void *)arg3, (void *)arg4);
         break;
     case 2:
-        fn_8003C6D0(local_14, arg2, (u32)(uptr)arg3, (u32)(uptr)arg4);
+        fn_8003C6D0(local_14, arg2, (u32)arg3, (u32)arg4);
         break;
     }
     return 1;

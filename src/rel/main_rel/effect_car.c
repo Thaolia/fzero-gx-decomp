@@ -295,7 +295,7 @@ extern s32 fn_1_6EC0(u8);
 extern s16 fn_1_6E320(void *, void *, u8, f32);
 extern void fn_1_6A7A4(uptr arg0, void *arg1);
 extern void fn_1_6AF70(uptr arg0, void * arg1);
-extern void fn_1_6B8A4();
+extern void fn_1_6B8A4(uptr arg0, void *arg1);
 extern void fn_1_6F288(EffectParticle *arg0);
 extern void fn_1_106EA4(f32 arg0);
 extern f64 __fabs(f64);
@@ -1999,13 +1999,29 @@ __declspec(section ".fzgxpool") static void fn_1_6B8A4_fzgx_pool_prime7(void) {
 
 /* WARNING: compiler-diff device, not original code: opt_loop_invariants off; removal changes 366 disassembly lines (effect_car/fn_1_6B8A4.c) */
 #pragma opt_loop_invariants off
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the unread third parameter keeps the @N numbering */
 void fn_1_6B8A4(arg0, arg1, arg2)
 uptr arg0;
 void * arg1;
 f32 arg2;
+#else
+void fn_1_6B8A4(arg0, arg1)
+uptr arg0;
+void * arg1;
+#endif
 {
     uptr v0;
+    /* WARNING: compiler-diff device, not original code: MWCC keeps the addresses and the values in
+       one variable; elsewhere the addresses are their own. */
+#ifdef __MWERKS__
     sptr v1;
+#define FN_6B8A4_V1P v1
+#else
+    s32 v1;
+    sptr v1_ptr;
+#define FN_6B8A4_V1P v1_ptr
+#endif
     uptr v2;
     s32 v3;
     f32 v4;
@@ -2094,15 +2110,15 @@ f32 arg2;
     v5 = v25;
     }
     if (loc_50.owner == 0) {
-    v1 = (uptr)&loc_50;
-    t3 = (memset( (void *)(v1), 0, 232));
-    v1 = (sptr)(t3);
+    FN_6B8A4_V1P = (uptr)&loc_50;
+    t3 = (memset( (void *)(FN_6B8A4_V1P), 0, 232));
+    FN_6B8A4_V1P = (sptr)(t3);
     v26 = *(s16 *)(arg0 + 24);
     loc_50.id = v26;
     loc_50.kind = 24;
     loc_50.owner = 1;
-    v1 = lbl_1_bss_38458->unk_8;
-    loc_50.model = *(u32 *)((u8 *)v1 + 160);
+    FN_6B8A4_V1P = lbl_1_bss_38458->unk_8;
+    loc_50.model = *(u32 *)((u8 *)FN_6B8A4_V1P + 160);
     }
     v4 = 0.8f;
     loc_50.vel.x = (f32)(*(f32 *)((u8 *)arg0 + 72) * v4);
@@ -2256,7 +2272,7 @@ f32 arg2;
     t15 = fn_1_584AC();
     v1 = t15;
     v59 = (v1 & 0xFFFF);
-    v1 = (uptr)&loc_50;
+    FN_6B8A4_V1P = (uptr)&loc_50;
     v47 = v59;
     v47 = ((v47 / 32767.0f));
     v47 = ((0.5f * v47));
@@ -2265,7 +2281,7 @@ f32 arg2;
     loc_50.color.x = v47;
     loc_50.color.y = v47;
     loc_50.color.z = v47;
-    t16 = fn_1_58F50((const void *)v1);
+    t16 = fn_1_58F50((const void *)FN_6B8A4_V1P);
     v1 = t16;
     v47 = 2.0f;
     v9 = (v9 - v47);
@@ -2281,6 +2297,7 @@ f32 arg2;
     return;
 }
 #pragma opt_loop_invariants reset
+#undef FN_6B8A4_V1P
 /* fzgx:end fn_1_6B8A4 */
 
 /* fzgx:begin fn_1_6BFB8 */
@@ -4134,13 +4151,22 @@ void * arg1;
 #endif
 {
     uptr v0;
+    /* WARNING: compiler-diff device, not original code: MWCC keeps the addresses and the values in
+       one variable; elsewhere the addresses are their own. */
+#ifdef __MWERKS__
     sptr v1;
+#define FN_6E62C_V1P v1
+#else
+    s32 v1;
+    sptr v1_ptr;
+#define FN_6E62C_V1P v1_ptr
+#endif
     uptr v2;
     s32 v3;
     f32 v4;
     f32 v5;
     f32 v6;
-    u32 v8;
+    uptr v8;
     f32 v9;
     f32 v12;
     f32 v11;
@@ -4229,15 +4255,15 @@ void * arg1;
     v5 = v25;
     }
     if (loc_50.owner == 0) {
-    v1 = (uptr)&loc_50;
-    t3 = (memset( (void *)(v1), 0, 232));
-    v1 = (sptr)(t3);
+    FN_6E62C_V1P = (uptr)&loc_50;
+    t3 = (memset( (void *)(FN_6E62C_V1P), 0, 232));
+    FN_6E62C_V1P = (sptr)(t3);
     v26 = *(s16 *)((u8 *)arg0 + 24);
     loc_50.id = v26;
     loc_50.kind = 24;
     loc_50.owner = 1;
-    v1 = lbl_1_bss_38458->unk_8;
-    loc_50.model = *(u32 *)((u8 *)v1 + 160);
+    FN_6E62C_V1P = lbl_1_bss_38458->unk_8;
+    loc_50.model = *(u32 *)((u8 *)FN_6E62C_V1P + 160);
     }
     v4 = 0.9f;
     loc_50.vel.x = (f32)(*(f32 *)((u8 *)arg0 + 72) * v4);
@@ -4391,7 +4417,7 @@ void * arg1;
     t15 = fn_1_584AC();
     v1 = t15;
     v59 = (v1 & 0xFFFF);
-    v1 = (uptr)&loc_50;
+    FN_6E62C_V1P = (uptr)&loc_50;
     v47 = v59;
     v47 = (f32)((v47 / 32767.0f));
     v47 = ((0.5f * v47));
@@ -4400,7 +4426,7 @@ void * arg1;
     loc_50.color.x = v47;
     loc_50.color.y = v47;
     loc_50.color.z = v47;
-    t16 = fn_1_58F50((const void *)v1);
+    t16 = fn_1_58F50((const void *)FN_6E62C_V1P);
     v1 = t16;
     v47 = 2.0f;
     v9 = (v9 - v47);
@@ -4415,6 +4441,7 @@ void * arg1;
     }
     return;
 }
+#undef FN_6E62C_V1P
 /* fzgx:end fn_1_6E62C */
 
 /* fzgx:begin fn_1_6ED40 */

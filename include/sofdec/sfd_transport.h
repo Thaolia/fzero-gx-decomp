@@ -129,6 +129,50 @@ typedef struct SfdUserChannel {
     void *object;
 } SfdUserChannel;
 
+/* One of the 16 video frame records (0x5C bytes) of the video decoder buffers (fn_12_269E4 fills
+ * one and hands out the address of `width`; fn_12_2692C releases it). Retail keeps them in the
+ * movie body from 0x14E0; elsewhere they are in SfdMovie.host, with the two pointers the record
+ * holds (the frame buffer and the picture user data) in members of their own after the words,
+ * reached from the handed-out address by SFD_VIDEO_FRAME_OF. */
+typedef struct SfdVideoFrameRecord {
+    int state;                          /* 0x00: 1 while handed out */
+    int width;                          /* 0x04 */
+    int height;
+    int macroblocks_per_row;
+    int macroblock_rows;
+    int picture_type;
+    int display_time_value;
+    int display_time_scale;
+    int field_20;
+    SFD_SLOT(unsigned char *, frame_buffer);           /* 0x24 */
+    int decoded_dct_count;
+    int skipped_dct_count;
+    int picture_order;
+    int field_34;
+    int field_38;
+    SFD_SLOT(void *, picture_user_buffer);             /* 0x3C */
+    int picture_field_34;
+    int picture_field_38;
+    int picture_field_3C;
+    int picture_field_40;
+    int picture_field_44;
+    int picture_field_48;
+    int picture_field_4C;               /* 0x58 */
+#if !FZGX_RETAIL_LAYOUT
+    unsigned char *frame_buffer;
+    void *picture_user_buffer;
+#endif
+} SfdVideoFrameRecord;
+#define SFD_VIDEO_FRAME_COUNT 16
+#define SFD_VIDEO_FRAME_BODY_SIZE 0x5C
+/* The record whose `width` member is at `payload`, the address fn_12_269E4 hands out. */
+#define SFD_VIDEO_FRAME_OF(payload) ((SfdVideoFrameRecord *)((unsigned char *)(payload) - 4))
+#if FZGX_RETAIL_LAYOUT
+CHECK_SIZE(SfdVideoFrameRecord, SFD_VIDEO_FRAME_BODY_SIZE);
+CHECK_OFFSET(SfdVideoFrameRecord, frame_buffer, 0x24);
+CHECK_OFFSET(SfdVideoFrameRecord, picture_user_buffer, 0x3C);
+#endif
+
 /* The pointers of one buffer and of one transport, in SfdMovie.host. */
 typedef struct SfdBufferHost {
     void *stream_joint;                 /* ring */

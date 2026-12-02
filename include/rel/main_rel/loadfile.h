@@ -14,7 +14,7 @@
 typedef struct LoadEntry {
     u32 flags;
     s32 id;
-    uptr addr;
+    u32 addr; /* ARAM address of the slot, not a host pointer */
     u32 size;
 } LoadEntry;
 
@@ -35,6 +35,6 @@ s32 fn_1_45850(LoadFile *file);
 s32 fn_1_458A0(LoadFile *file, void *dest, u32 size, u32 offset);
 s32 fn_1_45964(LoadFile *file, void *dest, u32 size, u32 offset, ARQCallback callback);
 s32 fn_1_45B2C(LoadFile *file);
-uptr fn_1_45B68(LoadFile *file);
+u32 fn_1_45B68(LoadFile *file);
 
 #endif  // REL_MAIN_REL_LOADFILE_H

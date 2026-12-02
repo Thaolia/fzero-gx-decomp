@@ -5,6 +5,7 @@
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
+#include "game/vec3.h"
 #include "rel/main_rel/bg_cas.h"
 
 extern s32 fn_1_58C4(void);
@@ -37,31 +38,42 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
 
-typedef struct SplineEntry {
-    u8 pad0[0x104];
-    u32 f104;
-    u8 pad1[0xC];
-    u32 f114;
-    u8 pad2[0xC];
-    u32 f124;
-    u8 pad3[0xC];
-    u32 f134;
-    u8 pad4[0xC];
-    u32 f144;
-    u8 pad5[0xC];
-    u32 f154;
-    u8 pad6[0xC];
-    f32 f164;
-} SplineEntry;
+typedef struct DrawRecord {
+    u32 flags;
+    u32 mask;
+    u32 unk8;
+    Vec3 origin;
+    s16 rx, ry, rz;
+    s16 pad1e;
+    Vec3 scale;
+} DrawRecord;
 
-typedef struct SplineMain {
-    u8 pad0[4];
-    u8 unk_4;
-    u8 pad5[0x163];
-    f32 unk_168;
-} SplineMain;
+/* Records are pointers (4 bytes on PowerPC: 0x16C bytes, 0x1B0 on LP64). */
+#define DRAW_LIST_HEAD \
+    u8 count; \
+    u8 pad1[3]; \
+    DrawRecord *records[16]; \
+    f32 matrix[4][12];
 
-void fn_1_FA89C(SplineMain *arg0);
+typedef struct DrawListHead {
+    DRAW_LIST_HEAD
+} DrawListHead;
+
+typedef struct DrawList {
+    DRAW_LIST_HEAD
+    u32 rect[6][4];
+    f32 scale;
+    u32 image;
+} DrawList;
+
+/* The stage object lbl_1_data_2A7E0.unk_3C points to. */
+typedef struct BgCasWork {
+    s32 unk_0;
+    DrawList list;
+    uptr unk_170;
+} BgCasWork;
+
+void fn_1_FA89C(BgCasWork *arg0);
 
 Obj_1_bss_84428 lbl_1_bss_84428;
 
@@ -89,11 +101,11 @@ extern void fn_1_FAB40(void);
 
 void fn_1_FA6C0(void) {
     u32 local[4] = {0, 0x028001E0, 0, 1};
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
+    BgCasWork *obj = lbl_1_data_2A7E0.unk_3C;
 
-    obj->unk_16C = (u8)fn_1_76504(35, local, 0);
-    fn_1_7269C((u8)obj->unk_16C, 0, (void *)lbl_801A63D0);
-    fn_1_72768((u8)obj->unk_16C, (void (*)(void *))fn_1_FAB40);
+    obj->list.image = (u8)fn_1_76504(35, local, 0);
+    fn_1_7269C((u8)obj->list.image, 0, (void *)lbl_801A63D0);
+    fn_1_72768((u8)obj->list.image, (void (*)(void *))fn_1_FAB40);
 }
 /* fzgx:end fn_1_FA6C0 */
 
@@ -107,19 +119,19 @@ extern void fn_1_FB180(int *value);
 // Reset spline state while preserving the active spline entry.
 void fn_1_FA75C(void) {
     s32 spline_index;
-    Obj_1_data_2A7E0_At3C *obj;
+    BgCasWork *obj;
     u8 *status;
     uptr saved_entry;
 
     spline_index = fn_1_58C4();
     obj = lbl_1_data_2A7E0.unk_3C;
-    status = (u8 *)&obj->unk_4;
+    status = &obj->list.count;
     saved_entry = obj->unk_170;
-    fn_80008BEC(obj, 0, 0x174);
+    fn_80008BEC(obj, 0, sizeof(BgCasWork));
     obj->unk_170 = saved_entry;
 
     if (obj->unk_170 != 0 && spline_index <= 1) {
-        fn_1_FA89C((SplineMain *)obj);
+        fn_1_FA89C(obj);
     } else {
         fn_1_76BF8();
         fn_1_72648();
@@ -178,7 +190,25 @@ extern void C_MTXLightPerspective(f32 *, f32, f32, f32, f32, f32, f32);
 extern void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
 
 
-void fn_1_FA89C(SplineMain *arg0) {
+/* Scissor rectangles of the viewports, stride 4 inside DrawList.rect. */
+typedef struct SplineEntry {
+    u8 pad0[sizeof(DrawListHead)];
+    u32 f104;
+    u8 pad1[0xC];
+    u32 f114;
+    u8 pad2[0xC];
+    u32 f124;
+    u8 pad3[0xC];
+    u32 f134;
+    u8 pad4[0xC];
+    u32 f144;
+    u8 pad5[0xC];
+    u32 f154;
+    u8 pad6[0xC];
+    f32 f164;
+} SplineEntry;
+
+void fn_1_FA89C(BgCasWork *arg0) {
     SplineEntry *v4;
     u8 *v3;
     f32 v1;
@@ -205,10 +235,10 @@ void fn_1_FA89C(SplineMain *arg0) {
     u32 t4;
 
     t0 = fn_1_58C4();
-    v0 = (SplineEntry *)((u8 *)arg0 + 4);
+    v0 = (SplineEntry *)&arg0->list;
     v1 = 1.0f;
-    arg0->unk_4 = 0;
-    arg0->unk_168 = v1;
+    arg0->list.count = 0;
+    arg0->list.scale = v1;
     v2 = 0;
     v4 = v0;
     v3 = (u8 *)v0;
@@ -232,10 +262,10 @@ void fn_1_FA89C(SplineMain *arg0) {
         fn_1_A714C(&sp14, &sp10, &spC, &sp8);
         v15 = ((((f32)(s16)(v8 + v6) / v10) - v1) - v14);
         v16 = ((((f32)(s16)(v7 + v5) / v9) - v1) - v13);
-        C_MTXLightPerspective((f32 *)(((0x44) + v3)), sp14, sp10, (v1 / v16), (-1.0f / v15), ((-v13) / v16), ((-v14) / v15));
+        C_MTXLightPerspective((f32 *)((((uptr)&((DrawList *)0)->matrix) + v3)), sp14, sp10, (v1 / v16), (-1.0f / v15), ((-v13) / v16), ((-v14) / v15));
         fn_1_627C(v2);
         v4 = (SplineEntry *)((u8 *)v4 + 4);
-        v3 += 0x30;
+        v3 += sizeof(arg0->list.matrix[0]);
         v2++;
     }
 }
@@ -286,25 +316,6 @@ extern void fn_8003462C(u32, u32, u32);
 extern void lbl_8006DC20(void);
 
 
-typedef struct {
-    u32 flags;
-    u32 mask;
-    u32 unk8;
-    Vec3 origin;
-    s16 rx, ry, rz;
-    s16 pad1e;
-    Vec3 scale;
-} DrawRecord;
-
-typedef struct {
-    u8 count;
-    u8 pad1[3];
-    DrawRecord *records[16];
-    f32 matrix[4][12];
-    u8 pad104[0x64];
-    u32 image;
-} DrawList;
-
 /* WARNING: compiler-diff device, not original code */
 /* Preserve the retail multiply operand order after inlining. */
 static inline f32 fn_1_FAB40_operand(f32 right, f32 left) { return left * right; }
@@ -349,7 +360,7 @@ void fn_1_FAB40(void) {
     Vec3 pos;
     Sig_fn_8006F900_Fn8006F900Data transformed;
     Vec3 center;
-    Obj_1_data_2A7E0_At3C *obj;
+    BgCasWork *obj;
     /* WARNING: compiler-diff device, not original code */
     struct { u8 value; } selected;
     s32 count;
@@ -363,7 +374,7 @@ void fn_1_FAB40(void) {
     s32 k;
 
     obj = lbl_1_data_2A7E0.unk_3C;
-    list = (DrawList *)((u8 *)obj + 4);
+    list = &obj->list;
     fn_1_5910();
     if (list->count == 0)
         return;
@@ -371,7 +382,7 @@ void fn_1_FAB40(void) {
         return;
     selected.value = 1;
     visibility(&selected.value, list, &pos);
-    fn_1_76BD0(obj->unk_16C, selected.value);
+    fn_1_76BD0(obj->list.image, selected.value);
     count = fn_1_58C4();
     for (i = 0; (s32)i < count; i++) {
         fn_1_5948(i);
@@ -686,7 +697,7 @@ void fn_1_FB18C(void) {
 
 /* fzgx:begin fn_1_FB770 */
 int fn_1_FB770(int flag, u32 *value) {
-    Obj_1_data_2A7E0_At3C *object = lbl_1_data_2A7E0.unk_3C;
+    BgCasWork *object = lbl_1_data_2A7E0.unk_3C;
 
     switch (flag) {
     case 0:
@@ -703,7 +714,7 @@ int fn_1_FB770(int flag, u32 *value) {
 
 /* fzgx:begin fn_1_FB798 */
 int fn_1_FB798(int mode, u32 *value) {
-    Obj_1_data_2A7E0_At3C *entry = lbl_1_data_2A7E0.unk_3C;
+    BgCasWork *entry = lbl_1_data_2A7E0.unk_3C;
 
     switch (mode) {
     case 0: {
@@ -719,8 +730,8 @@ int fn_1_FB798(int mode, u32 *value) {
     }
 
     case 1: {
-        u8 *p = (u8 *)entry + 4;
-        ((uptr *)(p + 4))[*p] = (uptr)value;
+        u8 *p = (u8 *)entry + (uptr)&((BgCasWork *)0)->list;
+        ((DrawRecord **)(p + (uptr)&((DrawList *)0)->records[0]))[*p] = (DrawRecord *)value;
         *(u8 *)p = *(u8 *)p + 1;
         *value |= 0x80000000;
         if (*p >= 0x10) {

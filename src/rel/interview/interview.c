@@ -7,6 +7,7 @@
 #include "rel/interview/interview_rodata.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
+#include "rel/main_rel/stage_object.h"
 #include "rel/interview/interview.h"
 #include "font.h"
 #include "rel/interview/camera_track.h"
@@ -508,7 +509,7 @@ extern void *fn_1_45D0(int, s32, const char *, int);
 extern void fn_1_3CF0(void *buf, u32 count);
 extern void fn_1_47F74(s32 index);
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern void fn_1_B724(void *pos, void *at, s16 roll, f32 fov);
 extern const f32 lbl_17_rodata_20;
@@ -540,9 +541,9 @@ extern void fn_1_3FDA8(uptr arg0, uptr arg1);
 extern void fn_1_3EF14(void *arg1);
 extern u8 fn_1_3FC9C(void);
 extern u32 fn_1_FA088(void);
-extern u32 fn_1_FA0A0(void);
+extern uptr fn_1_FA0A0(void);
 extern u32 fn_1_FA004(void);
-extern u32 fn_1_FA01C(void);
+extern uptr fn_1_FA01C(void);
 extern void fzgx_touch(const void *);
 extern u8 lbl_1_bss_25E98;
 extern u8 lbl_1_bss_D58[0x18];
@@ -574,7 +575,7 @@ extern void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2);
 extern void fn_1_A2D84(u32 arg0);
 extern void fn_1_15B654(void);
 extern void fn_17_7098(fn_17_7098_Interview *interview);
-extern u32 fn_1_FA5E0(s16 arg0, u8 arg1);
+extern uptr fn_1_FA5E0(s16 arg0, u8 arg1);
 extern void fn_1_FA5A8(s16 index, u8 bit);
 extern void fn_1_495FC(void);
 extern void fn_1_4954C(f32 value);
@@ -2514,7 +2515,7 @@ extern void fn_17_86C4(f32, f32, f32, f32);
 extern void fn_17_87C0(f32);
 extern void fn_17_8D28(void);
 extern s32 lbl_17_bss_20;
-extern uptr lbl_1_rodata_26F8;
+extern u8 lbl_1_rodata_26F8[0x58];
 extern int fn_1_FA638(void);
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
 #ifdef __MWERKS__
@@ -2570,7 +2571,7 @@ extern void fn_1_A722C(void);
 extern void fn_1_8F62C(void *);
 extern s32 fn_1_9818C(u32 arg0);
 extern void fn_1_8F494(void *arg0);
-extern u32 lbl_17_rodata_1B8;
+extern u32 lbl_17_rodata_1B8[23];
 extern void fn_1_8F45C(void *, s32, u32, u32);
 extern void fn_1_789E8(void);
 extern void fn_1_9A5CC(void);
@@ -5937,12 +5938,12 @@ void fn_17_38C4(void) {
     f32 *rodata = (*(f32 (*)[])((f32 *)&lbl_17_rodata_0));
     void *object;
     s16 i;
-    u8 *base;
+    StageObject *base;
 
     if (!(*(fn_17_38C4_InterviewState *)&lbl_17_bss_170).initialized)
         return;
 
-    base = *(u8 **)((((u8 *)&lbl_1_data_2A7E0)) + LAYOUT_OFFSETOF(Obj_1_data_2A7E0, unk_3C));
+    base = lbl_1_data_2A7E0.unk_3C;
 
     fn_1_56000(1, 7, 1);
     fn_1_A71CC();
@@ -5950,7 +5951,7 @@ void fn_17_38C4(void) {
 
     i = 0;
     while (i < 5) {
-        object = *(void **)(base + 0x114 + i * 4);
+        object = base->models[i];
         if (object != 0) {
             lbl_8006D758();
             lbl_8006E0A4((u8 *)&(*(fn_17_38C4_InterviewState *)&lbl_17_bss_170) + 8);
@@ -144945,7 +144946,7 @@ uptr fn_17_72C0(u32 arg0) {
         fn_1_45730((char *)(base + 0x44c4), &file);
     }
     {
-        const u32 size = ((uptr)fn_1_45B2C(&file) + 0x1f) & ~0x1f;
+        const u32 size = ((u32)fn_1_45B2C(&file) + 0x1f) & ~0x1f;
         p = (Entry_72C0 *)fn_1_4630(lbl_801A6410, size, (void *)((char *)(base + 0x3e50)), 0x118f);
         fn_1_458A0(&file, (void *)p, size, 0);
     }

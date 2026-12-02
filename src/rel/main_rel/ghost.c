@@ -719,12 +719,7 @@ extern const f64 lbl_1_rodata_6D48;
 extern const f32 lbl_1_rodata_6D50;
 extern f64 fn_80088598(f64 x, f64 y);
 extern s32 fn_1_465D0(char *path, s32 arg1);
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: retail passes a second argument (the buffer) that fn_1_14F46C never reads */
 extern void fn_1_14F46C(GhostDisplayState *, void *);
-#else
-extern void fn_1_14F46C(GhostDisplayState *);
-#endif
 extern void fn_1_F4F08(u32 count, f32 *x, f32 *z, f32 *y);
 extern void fn_1_F1300(u32 count, GhostVec4 *records, const u8 *xbytes, const s16 *values, const u8 *zbytes);
 extern V3 lbl_1_rodata_6D28;
@@ -7421,11 +7416,7 @@ void fn_1_F0168(void)
             state.g = (*colors)[1];
             state.b = (*colors)[2];
             fn_80006E10(((char *)fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_364));
-#ifdef __MWERKS__
             fn_1_14F46C(&state, buf);
-#else
-            fn_1_14F46C(&state);
-#endif
             fn_80006E10(((char *)fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_374));
         }
 

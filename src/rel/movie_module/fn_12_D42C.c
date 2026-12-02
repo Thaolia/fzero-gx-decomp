@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mpv_context.h"
 #ifdef __MWERKS__
 #include "sofdec/mpvmc_ppc_h2.h"
 #include "sofdec/mpvmc_ppc.h"
@@ -55,21 +56,7 @@ static void mpvmc08_copy(u8 *d, const u8 *s, s32 pitch) {
 
 /* --- rel/movie_module/fn_12_D42C.c --- */
 /* --- rel/movie_module/fn_12_D42C.c --- */
-typedef struct MPVMCContext MPVMCContext;
-
-typedef void (*MPVMCFunction)(MPVMCContext *context);
-
-struct MPVMCContext {
-    MPVMCFunction functions08[4];
-    u8 field_10[8];
-    u8 *destination;
-    u32 field_1c;
-    s32 reference_stride;
-    const u8 *reference0;
-    const u8 *reference1;
-    u8 field_2c[8];
-    MPVMCFunction functions16[4];
-};
+typedef MPVMCContext_u1 MPVMCContext;
 
 void fn_12_D42C(MPVMCContext *context) {
     s32 row;

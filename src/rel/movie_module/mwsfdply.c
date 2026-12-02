@@ -32,15 +32,7 @@ struct MovieModuleMessages {
 
 extern void MWSFSVM_Error(const void *, ...);
 extern f64 lbl_12_rodata_24C8;
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: retail passes a third word the callee never
-   reads (the register still holds the buffer size). */
 extern void fn_12_3A384(MwsPlayer *, u32, u32);
-#define FN_12_3A384_LIVE(value) , (u32)(value)
-#else
-extern void fn_12_3A384(MwsPlayer *, u32);
-#define FN_12_3A384_LIVE(value)
-#endif
 extern s32 fn_12_3A36C(void *object);
 extern u8 lbl_12_rodata_24D8[128];
 extern void *fn_12_39CA4(void *);
@@ -79,7 +71,7 @@ void fn_12_38DC8(MwsPlayer *arg0) {
     s32 temp_r5;
 
     temp_r5 = arg0->input_buffer_size;
-    fn_12_3A384(arg0, (u32)((u32) (s32) ((*(f64 *)((u8 *)(&lbl_12_rodata_24C8) + 0)) * (f64) temp_r5)) FN_12_3A384_LIVE(temp_r5));
+    fn_12_3A384(arg0, (u32)((u32) (s32) ((*(f64 *)((u8 *)(&lbl_12_rodata_24C8) + 0)) * (f64) temp_r5)), (u32)temp_r5);
 }
 /* fzgx:end fn_12_38DC8 */
 

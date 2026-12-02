@@ -19,6 +19,7 @@
 #include "mathutil_vec_cross_prod.h"
 #include "fpscr_floorf.h"
 #include "sofdec/sj.h"
+#include "rel/main_rel/game_slot.h"
 
 /* fn_1_7EB8C */
 typedef struct GXColor {
@@ -723,21 +724,6 @@ typedef struct {
 } Obj_1_bss_8B3A0_L;
 
 /* fn_1_82724 */
-typedef struct {
-    u32 unk_0;  // 1 loads, 0 stores
-    u8 pad_4[0x1];
-    u8 unk_5;  // 1 loads, 0 stores
-    u8 pad_6[0x1];
-    u8 unk_7;  // 1 loads, 0 stores
-    u8 pad_8[0xF0];
-    u8 unk_F8;  // 2 loads, 0 stores
-    u8 pad_F9[0x98];
-    u8 unk_191;  // 2 loads, 0 stores
-    u8 unk_192;  // 2 loads, 0 stores
-    u8 pad_193[0x5];
-} Obj_1_bss_525C;
-
-/* fn_1_82724 */
 typedef struct CarInitInput {
     u8 pad0[0xc];
     u32 flags;
@@ -785,19 +771,6 @@ typedef struct {
     void (*unk_1042C)(void *, void *);
     u8 pad_10430[0x10];
 } Fn1_82C70_Work;
-
-/* fn_1_82C70 */
-typedef struct {
-    Fn1_82C70_Record *unk_0;
-    u8 pad_4[0x4];
-} Fn1_82C70_RecordSlot;
-
-/* fn_1_82C70 */
-typedef struct {
-    Fn1_82C70_RecordSlot unk_0[0x1F];
-    u8 unk_F8;
-    u8 pad_F9[0x9F];
-} Fn1_82C70_Obj_525C;
 
 /* fn_1_83070 */
 typedef struct F83070Desc {
@@ -1116,19 +1089,6 @@ typedef struct {
     u8 pad[0x468];
     f32 value;
 } Fn14F04Result;
-
-/* fn_1_85F70 */
-typedef struct {
-    u8 pad_0[0x118];
-    u32 unk_118;
-    u32 unk_11c;
-    u8 pad_120[0x20];
-    u32 unk_140;
-    f32 unk_144;
-    f32 unk_148;
-    f32 unk_14c;
-    f32 unk_150;
-} FzgxChild;
 
 /* fn_1_8623C */
 struct fn_1_862A8_Arg1 {
@@ -3404,7 +3364,6 @@ extern int strcmp(const char *, const char *);
 extern char *strcpy(char *, const char *);
 extern u8 lbl_1_bss_26B80[150];
 extern BgState *lbl_1_bss_38454;
-extern Obj_1_bss_525C lbl_1_bss_525C;
 extern u32 lbl_1_bss_6D758[6];
 extern struct fn_1_900C4_lbl_1_bss_6E960 lbl_1_bss_6E960;
 extern u32 lbl_1_bss_6E978[3];
@@ -4377,7 +4336,7 @@ void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 void fn_1_8E448(Car *obj, u32 value);
 void fn_1_8E450(uptr value);
 void fn_1_8E480(void);
-void fn_1_8E4A4(sptr id, uptr flags, void *arg);
+void fn_1_8E4A4(s32 id, u32 flags, u32 arg);
 void fn_1_8E728(Fn8E7D0Car *p, u8 arg1);
 void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2);
 void fn_1_8F198(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2);
@@ -4414,7 +4373,7 @@ void fn_1_9617C(Fn8E7D0Part *car, void *resource);
 void fn_1_961F0(Fn8E7D0Part *owner);
 void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag);
 void fn_1_96630(Fn8E7D0Car *object, u32 arg1, u32 arg2);
-void fn_1_96664(void *arg0, void *arg1, void *arg2);
+void fn_1_96664(s32 arg0, u32 arg1, u32 arg2);
 void fn_1_966A0(Fn8E7D0Car *object);
 void fn_1_967A8(Fn8E7D0Car *arg0, void *arg1);
 void fn_1_968FC(Fn8E7D0Car *object);
@@ -4430,7 +4389,7 @@ s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
 void fn_1_97204(void *arg0, void *arg1);
 void fn_1_9724C(Fn8E7D0Car *rob);
 void fn_1_97288(Fn8E7D0Car *arg0);
-void fn_1_977BC(Rob *rob, RobView *arg1);
+void fn_1_977BC(Fn8E7D0Car *rob, void *arg1);
 s16 fn_1_97F1C(Fn8E7D0Car *object, s16 index);
 u8 fn_1_97F80(Fn8E7D0Car *rob, const char *name);
 s16 fn_1_98104(Fn8E7D0Car *obj);
@@ -5757,7 +5716,7 @@ static inline void fn_1_80294_table(CarModelInfo *model) {
 }
 
 static inline f32 fn_1_80294_share(u32 *size) {
-    return 100.0f * (s32)*size / (u32)((uptr)OSGetArenaHi() - (uptr)OSGetArenaLo());
+    return 100.0f * (s32)*size / (u32)((u8 *)OSGetArenaHi() - (u8 *)OSGetArenaLo());
 }
 
 static inline void fn_1_80294_name(char *buf, s16 id, s32 common) {
@@ -6835,9 +6794,9 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
         if (lbl_1_bss_960 == 2 || lbl_1_bss_960 == 14 || lbl_1_bss_960 == 12) {
             if (lbl_1_bss_960 == 14) {
                 /* The selected car and the single-car fallback share setup. */
-                if (i == lbl_1_bss_525C.unk_F8)
+                if (i == lbl_1_bss_525C.player.unk_8)
                     goto setupEffects; /* fzgx-allow: S1 shared setup tail; retail keeps this exact branch chain */
-                if (lbl_1_bss_525C.unk_F8 < 3)
+                if (lbl_1_bss_525C.player.unk_8 < 3)
                     continue;
                 if (count == 1)
                     goto setupEffects; /* fzgx-allow: S1 single-car fallback joins the shared setup tail */
@@ -6861,7 +6820,6 @@ setupEffects:
 /* fzgx:begin fn_1_82C70 */
 /* VIEWS2 */
 /* VIEWS */
-#define lbl_1_bss_525C (*(Fn1_82C70_Obj_525C *)&lbl_1_bss_525C)
 /* the racer block (0x620 bytes); +0x474 is the controller port, -1 when none */
 
 /* the car object (0x440 bytes a machine) */
@@ -6869,8 +6827,6 @@ setupEffects:
 /* a garage record (0x81C0 bytes) */
 
 /* the emblem projection work area (0x10440 bytes a machine) */
-
-/* lbl_1_bss_525C as this function reads it: a table of 8-byte entries led by a record pointer, and a byte at +0xF8 */
 
 void fn_1_82C70(void *manager, u8 index, Car *car, Fn1_82C70_Work *work_base, u8 flag) {
     u8 port;
@@ -6894,10 +6850,10 @@ void fn_1_82C70(void *manager, u8 index, Car *car, Fn1_82C70_Work *work_base, u8
         }
         record = (Fn1_82C70_Record *)((u8 *)fn_1_36AD0() + port * 0x81C0);
     } else if (lbl_1_bss_960 == 14) {
-        if (lbl_1_bss_525C.unk_F8 >= 3) {
-            record = lbl_1_bss_525C.unk_0[lbl_1_bss_525C.unk_F8].unk_0;
+        if (lbl_1_bss_525C.player.unk_8 >= 3) {
+            record = (Fn1_82C70_Record *)lbl_1_bss_525C.entries[lbl_1_bss_525C.player.unk_8].unk_0;
         } else {
-            record = lbl_1_bss_525C.unk_0[index].unk_0;
+            record = (Fn1_82C70_Record *)lbl_1_bss_525C.entries[index].unk_0;
         }
         if (record == NULL) {
             return;
@@ -6953,7 +6909,6 @@ void fn_1_82C70(void *manager, u8 index, Car *car, Fn1_82C70_Work *work_base, u8
     }
     lbl_1_bss_6D854 = ok;
 }
-#undef lbl_1_bss_525C
 /* fzgx:end fn_1_82C70 */
 
 /* fzgx:begin fn_1_82EDC */
@@ -8398,19 +8353,19 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
     f32 *base;
     f32 dd;
     u8 *p;
-    FzgxChild *child;
+    CarProgress *child;
 
-    child = (FzgxChild *)((CarBody *)obj)->unk_49C;
+    child = ((CarBody *)obj)->unk_49C;
     if (((0) == lbl_1_bss_3BE0) || ((0) == child)) {
         lbl_8006D7F4(0.0f, 1.0f, -0.1f);
         active = 1;
     } else {
-        pos = &child->unk_148;
+        pos = &child->unk_148.x;
         dd = d;
         *pos = b;
         pos[1] = c;
         pos[2] = dd;
-        base = &child->unk_148;
+        base = &child->unk_148.x;
         if (mode < 0) {
             result = fn_1_20A5C(base, &value);
         } else {
@@ -8436,7 +8391,7 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
     }
     fn_1_23500(obj, a);
     if (child != 0 && active) {
-        (child->unk_11c = (0));
+        (child->unk_11C = (0));
         child->unk_118 = 0;
     }
 }

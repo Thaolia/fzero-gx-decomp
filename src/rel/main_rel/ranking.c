@@ -3,6 +3,7 @@
 #include "rel/main_rel/ranking.h"
 #include "rel/main_rel/ranking_entries.h"
 #include "fzgx_interior.h"
+#include "fzgx_run.h"
 #include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -853,7 +854,7 @@ void fn_1_15665C(void *owner, s32 index) {
     RankingEntry *entry;
 
     entry = RANKING_ENTRIES + index;
-    fn_80008BEC(entry, 0, 0x50);
+    fn_80008BEC(entry, 0, sizeof(*entry));
     entry->unk_0 = 0;
     entry->unk_4 = (uptr)owner;
     entry->unk_8 = -1;
@@ -1626,11 +1627,11 @@ void fn_1_157358(fn_1_157358_RankingState *state) {
     void *node;
 
     if (state->enabled4c & 0x20) {
-        value = state->value40 / table[20];
+        value = state->value40 / FZGX_RUN(table[20], lbl_1_rodata_D914[1]);
         if (value > table[11]) {
             value = table[11];
         }
-        value *= table[21];
+        value *= FZGX_RUN(table[21], lbl_1_rodata_D914[2]);
 
         if (state->flags & 0x40) {
             u8 converted = value;

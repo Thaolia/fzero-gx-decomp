@@ -25,8 +25,13 @@ typedef struct StaticDispSet {
 
 /* Retail offsets 0x23C and 0x228 of a record, inside `text` (fn_1_14DD68 / fn_1_14DDF4 and the draw
  * routines return their addresses). */
+#ifdef __MWERKS__
 #define STATIC_DISP_POINT_A ((int)(uptr)&((StaticDispRecord *)0)->text[0x21C])
 #define STATIC_DISP_POINT_B ((int)(uptr)&((StaticDispRecord *)0)->text[0x208])
+#else
+#define STATIC_DISP_POINT_A ((int)(__builtin_offsetof(StaticDispRecord, text) + 0x21C))
+#define STATIC_DISP_POINT_B ((int)(__builtin_offsetof(StaticDispRecord, text) + 0x208))
+#endif
 
 #if FZGX_RETAIL_LAYOUT
 #ifdef __MWERKS__

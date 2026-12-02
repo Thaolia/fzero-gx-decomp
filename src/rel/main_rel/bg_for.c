@@ -690,7 +690,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
         v18 = (uptr)&COLI_HDR->sub54[S(14)];
         *(u32 *)v18 &= 0x7FFFFFFF;
         t6 = fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0);
-        *(f32 *)(v18 + 44) = 1.0f - t6;
+        *(f32 *)((ColiSub54 *)v18)->pad_2C = 1.0f - t6;
         lbl_8006DBAC((Vec3 *)&arg0->mC4);
         if (S(10) == 5 || S(10) == 1) {
             v19 = (lbl_801A66A0 * 6) % 360;
@@ -705,7 +705,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
                 v18 = (uptr)&COLI_HDR->sub54[*(s16 *)((u8 *)arg0 + i * 2 + 0x10)];
                 *(u32 *)v18 &= 0x7FFFFFFF;
                 t6 = fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0);
-                *(f32 *)(v18 + 44) = 1.0f - t6;
+                *(f32 *)((ColiSub54 *)v18)->pad_2C = 1.0f - t6;
                 lbl_8006DBAC((Vec3 *)&arg0->mC4);
                 lbl_8006DB74(&mtx);
                 fn_1_9BBE4((void *)COLI_HDR->sub54, *(s16 *)((u8 *)arg0 + i * 2 + 0x10), *(s16 *)((u8 *)arg0 + i * 2 + 0x10), (Fn183D28Vec3 *)&mtx);
@@ -2739,7 +2739,7 @@ s32 fn_1_E1408(E1408Object *a, E1408Object *b) {
     lbl_8006D5A4( (Vec3 *)(void *)(&b->vel), (Vec3 *)(void *)(&b->pos), (Vec3 *)(void *)(&b->pos), t);
     psvec_sub(&b->pos, &a->pos, &n);
 
-    fa = E1408_flags(0, 0, b->f138.flags, (u64)(u32)a->f138.flags);
+    fa = E1408_flags(0, 0, (u32)b->f138.flags, (u64)(u32)a->f138.flags);
     pushA = (u32)(fa >> 32);
     pushB = (u32)fa;
 

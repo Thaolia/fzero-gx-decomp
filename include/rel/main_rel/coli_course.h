@@ -14,11 +14,17 @@
  * converts each of them to native byte order once, after loading, so readers use plain members.
  *
  * Still big-endian in the buffer (their layout is not shown by the retail readers): the records
- * ColiSub54.unk_8 points to (and the model they name), ColiSub54Anim's tables, the targets of
+ * ColiSub54.unk_8 points to (see below), ColiSub54Anim's tables, the targets of
  * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_E8 and its unnamed pads, ColiExtra,
- * ColiHeader.unk_20/unk_2C/unk_3C/unk_44/unk_A8/unk_14, rec24/rec70/recA0/words, the group elements'
- * strings and ColiGroupC, and ColiNode.unk_8's record beyond +0x30. Their host records hold
- * pointers into the buffer. */
+ * ColiHeader.unk_20/unk_2C/unk_3C/unk_44/unk_14, rec24/rec70/recA0/words, the group elements'
+ * strings and ColiGroupC. Their host records hold pointers into the buffer.
+ *
+ * ColiSub54.unk_8 (not derivable from the tree): retail only adds the buffer base to the offset and
+ * never relocates what that record holds, yet five readers follow pointers out of it (coli.c: the
+ * word at +0xC is a model {flags, center, radius, n58, n70, polys58, polys70} of 0x58/0x70-byte
+ * polygons; phys.c: +8 -> +8 -> name; background.c: +8 -> +4 name, +0xC -> flags). Who stores those
+ * pointers (a loader outside main_rel/the sources we have) and the disc encoding of the model and
+ * polygons are missing, so the host path leaves the chain as loaded. */
 
 /* One animation key (0x14 bytes). */
 typedef struct ColiKey {
@@ -128,16 +134,17 @@ typedef struct ColiNodeCfg {
     ColiKey *keys[9];
 } ColiNodeCfg;
 
-/* The record a node's `unk_8` points to; only the f32 at +0x30 is known. */
+/* The record a node's `unk_8` points to: the node's placement matrix (read with lbl_8006DBAC) and,
+ * at +0x30, the scale its probes divide by. Nothing else of it is read. */
 typedef struct ColiNodeInfo {
-    u8 pad_0[0x30];
+    f32 mtx[12];
     f32 unk_30;
 } ColiNodeInfo;
 
 /* A node of a segment's collider tree (0x50 bytes): its flags, an animation (`cfg`: nine key tracks
  * whose defaults are the nine floats at +0x14), its children and a collision half-extent pair.
- * On the host stcoli.c builds the nodes themselves, their `cfg` with its key tables, and the f32 at
- * +0x30 of `unk_8`'s record; the rest of that record is not converted. */
+ * On the host stcoli.c builds the nodes themselves, their `cfg` with its key tables, and converts
+ * `unk_8`'s whole record in place. */
 typedef struct ColiNode {
     u32 flags;
     ColiNodeCfg *cfg;
@@ -286,6 +293,19 @@ typedef struct ColiRec38 {
     u8 pad_14[0x24];
 } ColiRec38;
 
+/* A point emitter of the course (0x24 bytes; ColiHeader.unk_A8, count unk_A4): a segment from `from`
+ * to `to`, two halfword parameters (fn_1_FE7D8 scales a particle's speed by unk_E >> 7 and its size
+ * by unk_C >> 7; mdlload.c passes unk_E to fn_1_D6748) and flags (bit 0: spark, bit 1: light).
+ * The word at +0x10 is read by nobody and stays as loaded. */
+typedef struct ColiEmitter {
+    Vec3 from;
+    s16 unk_C;
+    s16 unk_E;
+    u8 pad_10[4];
+    Vec3 to;
+    u32 flags;
+} ColiEmitter;
+
 /* A trigger volume (0x24 bytes): a box of half-size 5 * size around pos, rotated by rx/ry/rz. */
 typedef struct ColiTriggerVolume {
     Vec3 pos;
@@ -351,7 +371,7 @@ typedef struct ColiHeader {
     u32 unk_9C;
     ColiTriggerVolume *unk_A0;
     u32 unk_A4;
-    void *unk_A8;
+    ColiEmitter *unk_A8;
     u32 unk_AC;
     ColiGate *unk_B0;
     s32 rec38Count;
@@ -393,6 +413,8 @@ CHECK_SIZE_FIXED(ColiPoly4, 0x70);
 CHECK_SIZE_FIXED(ColiSegment, 0x50);
 CHECK_SIZE_FIXED(ColiTriggerVolume, 0x24);
 CHECK_SIZE_FIXED(ColiGate, 0x24);
+CHECK_SIZE_FIXED(ColiEmitter, 0x24);
+CHECK_SIZE_FIXED(ColiNodeInfo, 0x34);
 CHECK_SIZE_FIXED(ColiRuntime, 0xA0);
 CHECK_SIZE(ColiAnim, 0x30);
 CHECK_SIZE(ColiNodeCfg, 0x48);

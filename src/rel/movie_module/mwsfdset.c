@@ -494,7 +494,7 @@ s32 fn_12_3A36C(MwsPlayer *object) {
 /* --- rel/movie_module/fn_12_3A384.c --- */
 
 
-void fn_12_3A384(MwsPlayer *object, u32 value) {
+void fn_12_3A384(MwsPlayer *object, u32 value, u32 unused) {
     fn_12_34FA8( (void *)(uptr)(object->stream));
     fn_12_3428C(object, value);
 }

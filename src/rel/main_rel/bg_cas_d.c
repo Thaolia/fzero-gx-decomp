@@ -9,6 +9,7 @@
 #include "dolphin/gx.h"
 #include "lc_mtx.h"
 #include "mmu_addr.h"
+#include "rel/main_rel/bg_cas_d_work.h"
 
 
 
@@ -224,17 +225,17 @@ extern void mathutil_mtxA_rotate_x(s32);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void mathutil_mtxA_rotate_z(s16);
 extern void mathutil_mtxA_rotate_z_s_c(f32, f32);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern void fn_1_FE7D8(u8 *, s32);
-extern void fn_1_FEC7C(void *);
-extern void fn_1_FED34(void *);
-extern void fn_1_FF038(void *);
+extern void fn_1_FEC7C(BgCasDWork *);
+extern void fn_1_FED34(BgCasDWork *);
+extern void fn_1_FF038(BgCasDWork *);
 extern void fn_1_FF420(void *);
 extern void fn_1_FF6B8(void *);
 extern void fn_1_FFA0C(void *);
-extern void fn_1_FFC60(void *);
-extern void fn_1_FFE7C(void *);
+extern void fn_1_FFC60(BgCasDWork *);
+extern void fn_1_FFE7C(BgCasDWork *);
 extern void fn_1_10069C(void *);
 extern void fn_800736C0(u32, F65Color);
 extern void fn_1_FD3A8(void *arg0, f32 arg1);
@@ -277,19 +278,14 @@ void fn_1_FE5E0(void) {
 /* fzgx:end fn_1_FE5E0 */
 
 /* fzgx:begin fn_1_FE5E4 */
-typedef struct {
-    u8 pad_0[0x1B1E4];
-    u16 unk_1B1E4;
-} Obj_1_data_2A7E0_At3C_Ext;
-
 void fn_1_FE5E4(void) {
-    Obj_1_data_2A7E0_At3C *obj;
+    BgCasDWork *obj;
 
     obj = lbl_1_data_2A7E0.unk_3C;
     fn_1_9A508();
     fn_1_FFC60(obj);
     fn_1_FEC7C(obj);
-    ((Obj_1_data_2A7E0_At3C_Ext *)obj)->unk_1B1E4 = 0;
+    obj->frames = 0;
     obj->unk_430 = 0.0f;
 }
 /* fzgx:end fn_1_FE5E4 */
@@ -302,11 +298,6 @@ void fn_1_FE640(void) {
 
 /* fzgx:begin fn_1_FE644 */
 #define BG_CAS_CLAMP(lo, hi, v) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
-typedef struct {
-    u8 pad_0[0x1B1E4];
-    s16 unk_1B1E4;
-} Obj_1_FE644_Ext;
-
 typedef union {
     u32 unk_0;
     struct {
@@ -322,25 +313,23 @@ typedef struct {
 } Obj_1_FE644_Out;
 
 void fn_1_FE644(void) {
-    Obj_1_FE644_Ext *ext;
     u32 *fzgx_value;
-    Obj_1_data_2A7E0_At3C *obj;
+    BgCasDWork *obj;
     Obj_1_FE644_Out out;
     struct { f32 value; } f;
 
     obj = lbl_1_data_2A7E0.unk_3C;
-    ext = (Obj_1_FE644_Ext *)obj;
     fn_1_9AD54();
     if ((s32)obj->unk_10 != 0) {
         fn_1_FFE7C(obj);
     }
     fn_1_FED34(obj);
     f.value = 0.0f;
-    if (ext->unk_1B1E4 < 0x1E78) {
-        ext->unk_1B1E4++;
+    if (obj->frames < 0x1E78) {
+        obj->frames++;
     }
-    if (ext->unk_1B1E4 > 0x4B0) {
-        f.value = BG_CAS_CLAMP(0.0f, 1.0f, (s16)(ext->unk_1B1E4 - 0x4B0) / 6600.0f);
+    if (obj->frames > 0x4B0) {
+        f.value = BG_CAS_CLAMP(0.0f, 1.0f, (s16)(obj->frames - 0x4B0) / 6600.0f);
     }
     { Obj_1_FE644_Pack zero = {0}; out.unk_0 = zero; }
     out.unk_0.unk_4.unk_0 = (110.0f * f.value);
@@ -361,7 +350,7 @@ void fn_1_FE780(void) {
 /* fzgx:begin fn_1_FE784 */
 // Update the background object and process it when its active state is set.
 void fn_1_FE784(void) {
-    Obj_1_data_2A7E0_At3C *background_object = lbl_1_data_2A7E0.unk_3C;
+    BgCasDWork *background_object = lbl_1_data_2A7E0.unk_3C;
 
     fn_1_9AD88();
     if ((s32)background_object->unk_10 != 0) {
@@ -458,25 +447,25 @@ void fn_1_FE7D8(u8 *arg0, s32 arg1) {
 /* fzgx:end fn_1_FE7D8 */
 
 /* fzgx:begin fn_1_FEC7C */
-void fn_1_FEC7C(void *object) {
+void fn_1_FEC7C(BgCasDWork *object) {
     s32 count;
     s32 index;
-    u8 *entry;
+    BgCasDEntry *entry;
 
-    entry = (u8 *)object + 0x434;
-    memset(entry, 0, 0x1ADB0);
+    entry = object->entries;
+    memset(entry, 0, sizeof(object->entries));
     index = 0;
     while (index < (count = COLI_HDR->unk_A4)) {
-        fn_1_FE7D8(entry, 1);
+        fn_1_FE7D8((u8 *)entry, 1);
         fn_1_FF420(entry);
         index++;
-        entry += 0x44C;
+        entry++;
     }
     while (count < 0x64) {
-        fn_1_FE7D8(entry, 0);
+        fn_1_FE7D8((u8 *)entry, 0);
         fn_1_FF420(entry);
         count++;
-        entry += 0x44C;
+        entry++;
     }
 }
 /* fzgx:end fn_1_FEC7C */
@@ -502,7 +491,7 @@ typedef struct {
     f32 unk_A0;
 } RoData_76A8;
 static inline f32 fn_1_FED34_operand(f32 right, f32 left) { return left + right; }
-void fn_1_FED34(void *arg0) {
+void fn_1_FED34(BgCasDWork *arg0) {
     u8 sp8[16];
     s32 var_r30;
     s32 var_r29;
@@ -514,7 +503,7 @@ void fn_1_FED34(void *arg0) {
     f32 temp_f1;
     f32 temp_f3;
 
-    var_r28 = (u8 *)arg0 + 0x434;
+    var_r28 = (u8 *)arg0->entries;
     temp_r3 = fn_1_904();
     if (temp_r3 < 0xDACU) {
         var_f31 = (0.100000001f);
@@ -539,12 +528,12 @@ void fn_1_FED34(void *arg0) {
     if (var_f31 > var_f0) {
         var_f31 = var_f0;
     }
-    temp_f3 = *(f32 *)((u8 *)arg0 + 0x430);
+    temp_f3 = BG_CAS_D_MEMBER(arg0, f32, unk_430);
     var_r30 = 0;
     temp_delta = (0.100000001f) * (var_f31 - temp_f3);
     temp_f1 = (100.0f);
-    *(f32 *)((u8 *)arg0 + 0x430) = temp_f3 + temp_delta;
-    var_r29 = (temp_f1 * *(f32 *)((u8 *)arg0 + 0x430));
+    BG_CAS_D_MEMBER(arg0, f32, unk_430) = temp_f3 + temp_delta;
+    var_r29 = (temp_f1 * BG_CAS_D_MEMBER(arg0, f32, unk_430));
     do {
         s32 count = *(s32 *)(var_r28 + 4);
         if (count != 0) {
@@ -590,45 +579,18 @@ void fn_1_FED34(void *arg0) {
             fn_1_FF6B8(var_r28);
         }
         var_r30 += 1;
-        var_r28 += 0x44C;
+        var_r28 += sizeof(BgCasDEntry);
     } while (var_r30 < 0x64);
 }
 /* fzgx:end fn_1_FED34 */
 
 /* fzgx:begin fn_1_FF038 */
-typedef struct FF038Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} FF038Vec;
-
-typedef struct FF038Entry {
-    s32 active;      /* 0x00 */
-    s32 count;       /* 0x04 */
-    FF038Vec pos;    /* 0x08 */
-    u8 pad_14[0x0C];
-    FF038Vec dir;    /* 0x20 */
-    s16 rotX;        /* 0x2C */
-    s16 rotY;        /* 0x2E */
-    u8 pad_30[0x04];
-    f32 alpha;       /* 0x34 */
-    f32 scale;       /* 0x38 */
-    u8 pad_3C[0x44C - 0x3C];
-} FF038Entry;
+typedef BgCasDVec FF038Vec;
 
 typedef struct FF038Tex {
     u8 pad[0x24];
     void *texobj;
 } FF038Tex;
-
-typedef struct FF038Owner {
-    u8 pad_000[0x424];
-    void *unk424;
-    FF038Tex *unk428;
-    FF038Tex *unk42C;
-    u8 pad_430[0x04];
-    FF038Entry entries[100];
-} FF038Owner;
 
 typedef struct FF038Sprite {
     f32 unk0;
@@ -640,10 +602,9 @@ typedef struct FF038Sprite {
 /* Literal pool of the retail TU (lbl_1_rodata_76A8): MWCC pools literals in
  * first-use order across the TU, so the earlier functions' literals come first. */
 
-void fn_1_FF038(void *owner_raw) {
-    FF038Owner *owner = (FF038Owner *)owner_raw;
+void fn_1_FF038(BgCasDWork *owner) {
     s32 i;
-    FF038Entry *e;
+    BgCasDEntry *e;
     f32 width;
     f32 len;
     f32 dist;
@@ -665,17 +626,17 @@ void fn_1_FF038(void *owner_raw) {
 
     e = owner->entries;
     for (i = 0; i < 100; i++, e++) {
-        if (e->count > 0) {
+        if (e->life > 0) {
             lbl_8006DCA4();
-            width = 22.0f * e->scale;
+            width = 22.0f * e->size;
             if (e->active) {
-                len = 15.0f * e->scale / 4.0f;
+                len = 15.0f * e->size / 4.0f;
             } else {
-                len = 30.0f * e->scale / 4.0f;
+                len = 30.0f * e->size / 4.0f;
             }
-            end.x = e->pos.x - (f32)(e->dir.x * len);
-            end.y = e->pos.y - (f32)(e->dir.y * len);
-            end.z = e->pos.z - (f32)(e->dir.z * len);
+            end.x = e->pos.x - (f32)(e->vel.x * len);
+            end.y = e->pos.y - (f32)(e->vel.y * len);
+            end.z = e->pos.z - (f32)(e->vel.z * len);
             a = end;
             b = e->pos;
             mid.x = 0.5f * (a.x + b.x);
@@ -719,25 +680,25 @@ void fn_1_FF038(void *owner_raw) {
                     sprite.unk4 = width;
                     sprite.unk0 = 1.3f * (0.70710677f * width);
                     lbl_8006D758();
-                    fn_80073778(owner->unk428->texobj, 0);
+                    fn_80073778(((FF038Tex *)owner->unk_428)->texobj, 0);
                     fn_1_9EDE8(&sprite);
                 } else {
                     sprite.unk4 = width;
                     sprite.unk0 = 0.6f * (0.70710677f * width);
                     lbl_8006D758();
-                    fn_80073778(owner->unk42C->texobj, 0);
+                    fn_80073778(((FF038Tex *)owner->unk_42C)->texobj, 0);
                     fn_1_9EDE8(&sprite);
                 }
                 lbl_8006DCA4();
                 if (e->active) {
                     lbl_8006D9D8(&e->pos);
-                    lbl_8006E14C(e->scale);
-                    fn_1_55FC4(e->scale);
-                    mathutil_mtxA_rotate_y(e->rotY);
-                    mathutil_mtxA_rotate_x(e->rotX);
+                    lbl_8006E14C(e->size);
+                    fn_1_55FC4(e->size);
+                    mathutil_mtxA_rotate_y(e->rot_y);
+                    mathutil_mtxA_rotate_x(e->rot_x);
                     fn_80072558();
                     fn_1_55FF0(e->alpha);
-                    fn_1_55210(owner->unk424);
+                    fn_1_55210((void *)owner->unk_424);
                     fn_1_FFA0C(e);
                 }
             }
@@ -1073,7 +1034,7 @@ struct fn_1_FFC60_lbl_1_rodata_76A8 {
     f32 unk_F8;
     f32 unk_FC;
 };
-void fn_1_FFC60(void *arg0) {
+void fn_1_FFC60(BgCasDWork *arg0) {
     s32 v11;
     void *v2;
     f32 v3;
@@ -1087,22 +1048,22 @@ void fn_1_FFC60(void *arg0) {
     s32 t3;
     u32 t5;
     if ((u32)fn_1_58C4() < 2) {
-        *(u32 *)((u8 *)arg0 + 16) = 1;
+        arg0->unk_10 = 1;
     } else {
-        *(u32 *)((u8 *)arg0 + 16) = 0;
+        arg0->unk_10 = 0;
         return;
     }
     v0 = 0.0f;
-    *(f32 *)((u8 *)arg0 + 12) = v0;
-    v2 = (u8 *)arg0 + 20;
+    arg0->unk_C = v0;
+    v2 = arg0->sparks;
     v3 = 32767.0f;
     v4 = 6.0f;
     v5 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
     v6 = 1.0f;
     v7 = 0.02f;
     v8 = 15.0f;
-    *(u32 *)((u8 *)arg0 + 0) = *(u32 *)((u8 *)v5 + 36);
-    *(u32 *)((u8 *)arg0 + 4) = *(u32 *)((u8 *)v5 + 36);
+    arg0->unk_0 = *(u32 *)((u8 *)v5 + 36);
+    arg0->unk_4 = *(u32 *)((u8 *)v5 + 36);
     v11 = 20;
     do {
         *(f32 *)((u8 *)v2 + 0) = v4 * ((f32)(u32)((fn_1_584AC()) & 0xFFFF) / v3);
@@ -1123,7 +1084,7 @@ void fn_1_FFC60(void *arg0) {
         t5 = fn_1_584AC();
         --v11;
         *(u32 *)((u8 *)v2 + 48) = (s32)(v8 * ((f32)(u32)(t5 & 0xFFFF) / v3));
-        v2 = (u8 *)v2 + 52;
+        v2 = (u8 *)v2 + sizeof(BgCasDSpark);
     } while (v11 > 0);
 }
 /* fzgx:end fn_1_FFC60 */
@@ -1214,7 +1175,7 @@ static inline s32 fn_1_FFE7C_less_equal(s32 quota, s32 index) {
     return quota <= index;
 }
 
-void fn_1_FFE7C(void *arg0) {
+void fn_1_FFE7C(BgCasDWork *arg0) {
     f32 v0;
     f32 v1;
     f32 v2;
@@ -1269,7 +1230,7 @@ void fn_1_FFE7C(void *arg0) {
     v0 = v2 * v2 + v0;
     v0 = v1 * v1 + v0;
     t4 = lbl_8006D0B4(v0);
-    *(f32 *)((u8 *)arg0 + 8) = t4;
+    BG_CAS_D_MEMBER(arg0, f32, unk_8) = t4;
     fn_1_681C(0, (u32 *)(void *)(loc_8));
     t6 = fn_1_1FB80(loc_8, 4096);
     if (t6 != 0) {
@@ -1277,14 +1238,14 @@ void fn_1_FFE7C(void *arg0) {
     } else {
         v6 = 1.0f;
     }
-    v2 = *(f32 *)((u8 *)arg0 + 12);
+    v2 = BG_CAS_D_MEMBER(arg0, f32, unk_C);
     v3 = 0.5;
     v4 = 20.0f;
-    *(f32 *)((u8 *)arg0 + 12) = (f32)(v2 + (f32)(0.15f * (f32)(v6 - v2)));
-    v5 = *(f32 *)((u8 *)arg0 + 8);
-    v6 = (v4 * *((u8 *)arg0 + 12));
+    BG_CAS_D_MEMBER(arg0, f32, unk_C) = (f32)(v2 + (f32)(0.15f * (f32)(v6 - v2)));
+    v5 = BG_CAS_D_MEMBER(arg0, f32, unk_8);
+    v6 = (v4 * *(u8 *)&BG_CAS_D_MEMBER(arg0, f32, unk_C));
     v7 = t6;
-    v8 = (v4 * *(f32 *)((u8 *)arg0 + 12));
+    v8 = (v4 * BG_CAS_D_MEMBER(arg0, f32, unk_C));
     if (v5 > v3) {
     v9 = 2.0f;
     v6 = 1.5f;
@@ -1295,7 +1256,7 @@ void fn_1_FFE7C(void *arg0) {
     v6 = v8;
     v8 = (v6 * v12);
     }
-    v14 = (((u8 *)arg0 + 20));
+    v14 = arg0->sparks;
     v13 = 20;
     do {
     /* Skip spawning when the active-particle quota is exhausted. */
@@ -1384,7 +1345,7 @@ active:
     *(u32 *)((u8 *)v14 + 48) = 0;
     }
     }
-    v14 = (u8 *)v14 + 0x34;
+    v14 = (u8 *)v14 + sizeof(BgCasDSpark);
     } while (--v13 > 0);
     return;
 }
@@ -1736,7 +1697,7 @@ void fn_1_1011CC(int arg0, int arg1) {
 
 
 int fn_1_101348(int index, u32 *value) {
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
+    BgCasDWork *obj = lbl_1_data_2A7E0.unk_3C;
 
     switch (index) {
     case 0:
@@ -1784,7 +1745,7 @@ void fn_1_1013C0(void) {
 
 
 void fn_1_1013C4(void) {
-    Obj_1_data_2A7E0_At3C *ptr = lbl_1_data_2A7E0.unk_3C;
+    BgCasDWork *ptr = lbl_1_data_2A7E0.unk_3C;
     fn_1_9A508();
     ptr->unk_0 = -1;
 }
@@ -1836,7 +1797,7 @@ int fn_1_10144C(void) {
 /* fzgx:begin fn_1_101454 */
 
 int fn_1_101454(int arg0, u32 *arg1) {
-    Obj_1_data_2A7E0_At3C *entry;
+    BgCasDWork *entry;
     u8 *cursor;
 
     entry = lbl_1_data_2A7E0.unk_3C;
@@ -1862,6 +1823,7 @@ done:
 
 
 
+#ifdef __MWERKS__
 static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x23
 };
@@ -1876,6 +1838,11 @@ static u32 fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_4[65] = {  /* fzgx-allow
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x1
 };
+#else
+/* retail's object lbl_1_data_3EFB8 (0x108 bytes: a word, then the 0x104-byte name table fn_1_1014B4 walks) is one object */
+#define fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8 ((u32 *)lbl_1_data_3EFB8)
+#define fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_4 ((u32 *)(lbl_1_data_3EFB8 + 4))
+#endif
 static uptr fn_1_101348__fzgx_pool_data_lbl_1_data_3F0C0[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x82A482CB, 0x82A482CB, 0x8382815B, 0x83682882, 0xBB82A482, 0xB382C882, 0xB5290000, 0x82D482E7,
     0x82F182D4, 0x82E782F1, 0x8382815B, 0x83682850, 0x41443029, 0x0, 0x82AE82E9, 0x82AE82E9,

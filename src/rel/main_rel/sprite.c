@@ -14,6 +14,7 @@
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/bitmap_resource.h"
 #include "psvec_fill.h"
+#include "rel/main_rel/ord_tbl_work.h"
 
 typedef struct FontColor {
     u8 r, g, b, a;
@@ -399,8 +400,18 @@ extern void lbl_8006E15C(f32, f32, f32);
 extern void lbl_8006E1B0(Vec3 *, Vec3 *);
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
-extern u8 *lbl_801A66CC;
-extern u8 *lbl_801A6D00;
+extern OrdTblWork *lbl_801A66CC;
+/* The 2D draw state of the AV system (dol/av/avsystem.c); only the members this TU touches. */
+typedef struct SpriteAvState {
+    u8 unk_0[0x98];
+    Vec3 origin;
+    f32 unk_A4;
+    u8 unk_A8[0xC8 - 0xA8];
+    f32 projection[4][4];
+    u8 unk_108[0x197 - 0x108];
+    u8 perspective;
+} SpriteAvState;
+extern SpriteAvState *lbl_801A6D00;
 extern void mathutil_mtxA_rotate_y(s16);
 extern void mathutil_mtxA_rotate_z(s16);
 extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
@@ -848,14 +859,14 @@ void fn_1_4E500(void) {
 void fn_1_4E638(s32 arg) {
 
     if (arg != 0) {
-        C_MTXPerspective( (void *)((f32 *)((u8 *)lbl_801A6D00 + 0xc8)),
+        C_MTXPerspective(lbl_801A6D00->projection,
                     55.0f, fn_1_A6FE8(), 0.1f, 90000.0f);
-        fn_800737E4((u8 *)lbl_801A6D00 + 0xc8, 0);
+        fn_800737E4(lbl_801A6D00->projection, 0);
     } else {
-        C_MTXOrtho((u8 *)lbl_801A6D00 + 0xc8,
+        C_MTXOrtho(lbl_801A6D00->projection,
                     0.0f, 480.0f, 0.0f, 640.0f,
                     0.0f, 90000.0f);
-        fn_800737E4((u8 *)lbl_801A6D00 + 0xc8, 1);
+        fn_800737E4(lbl_801A6D00->projection, 1);
     }
 }
 /* fzgx:end fn_1_4E638 */
@@ -879,7 +890,7 @@ s32 fn_1_4E724(FontDrawPacket *arg) {
         local.depth = lbl_1_bss_4E6AC;
     }
 
-    ((u8 *)lbl_801A6D00)[0x197] = 0xff;
+    lbl_801A6D00->perspective = 0xff;
 
     if (local.flags & 0x00800000) {
         ret = fn_1_4EC74(&local);
@@ -977,7 +988,6 @@ static inline u8 draw_min255(s32 value) {
 }
 
 void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
-    uptr v0;
     f32 v1;
     Vec3 *v2;
     u8 perspective;
@@ -986,21 +996,20 @@ void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
     u32 flags;
     DrawFields *packet = (DrawFields *)arg0;
     perspective = draw_perspective(arg0);
-    v0 = (uptr)lbl_801A6D00;
     v1 = 0.0f;
-    v2 = (Vec3 *)(v0 + 152);
+    v2 = &lbl_801A6D00->origin;
     psvec_fill4(v2, v1);
     if (perspective) {
-        C_MTXPerspective((void *)((uptr)lbl_801A6D00 + 0xc8), 55.0f, fn_1_A6FE8(),
+        C_MTXPerspective(lbl_801A6D00->projection, 55.0f, fn_1_A6FE8(),
             0.1f, 90000.0f);
-        fn_800737E4((void *)((uptr)lbl_801A6D00 + 0xc8), 0);
+        fn_800737E4(lbl_801A6D00->projection, 0);
     } else {
-        C_MTXOrtho((void *)((uptr)lbl_801A6D00 + 0xc8), v1, 480.0f,
+        C_MTXOrtho(lbl_801A6D00->projection, v1, 480.0f,
             v1, 640.0f, v1, 90000.0f);
-        fn_800737E4((void *)((uptr)lbl_801A6D00 + 0xc8), 1);
+        fn_800737E4(lbl_801A6D00->projection, 1);
     }
     flags = arg0->flags;
-    *(u8 *)((uptr)lbl_801A6D00 + 0x197) = perspective;
+    lbl_801A6D00->perspective = perspective;
     if ((flags & 0x1000000) && packet->texture) {
         fn_80074660(2);
         fn_80073678(2);
@@ -1261,13 +1270,13 @@ s32 fn_1_4FC50(const FontDrawPacket *obj, u32 format, u16 width, u16 height, voi
 void fn_1_4FD64(void) {
     u16 *a;
     s32 i;
-    a = (u16 *)(lbl_801A66CC + 0x8B8);
+    a = lbl_801A66CC->order;
     for (i = 0; i < lbl_1_bss_646D2; i++) {
         a[i] = i;
     }
     qsort(a, lbl_1_bss_646D2, 2, (int (*)(const void *, const void *))fn_1_4E0A4);
     fn_1_4E500();
-    lbl_801A6D00[0x197] = 0xFF;
+    lbl_801A6D00->perspective = 0xFF;
     for (i = 0; i < lbl_1_bss_646D2; i++) {
         FontDrawPacket *e = &lbl_1_data_1C504[a[i]];
         if (e->flags & 0x2000000) continue;

@@ -168,7 +168,7 @@ extern void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void *arg0, f32 arg1);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *arg0, s32 arg1);
 extern void fn_1_FF420(void *em_raw);
 extern void fn_80074788(u32 arg0);
@@ -1130,12 +1130,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
 
     for (i = 0; i < ctx->count; i++) {
         if (!(src[i].tex.flags & 0x80000000)) {
-#ifdef __MWERKS__
-            /* WARNING: compiler-diff device, not original code */
-            *(u32 *)((uptr)ctx + i * 0x4100 + 0x4110) = 0;
-#else
-            FD844_SLOT(ctx, i)->tex = 0;
-#endif
+            *(FD844_Tex **)((uptr)ctx + i * 0x4100 + (uptr)&((FD844_Slot *)0)->tex) = 0;
         } else {
             FD844_Vec up;
             FD844_SLOT(ctx, i)->obj = ctx->obj;

@@ -493,47 +493,9 @@ found:
     return result + 2 * WORD;
 }
 
-/* WARNING: compiler-diff device, not original code */
-#ifdef __MWERKS__
 Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
-    uptr arg0 = (uptr)pool;
-    uptr v2;
-    uptr t0;
-    u32 v1;
-    v1 = (arg1 + 0x1f) & ~0x7;
-    if (v1 < 0x10000) {
-        v1 = 0x10000;
-    }
-    t0 = fn_80079FA8(v1);
-    v2 = t0;
-    if (t0 == 0) {
-        v2 = 0;
-    } else {
-        fn_8007ADF0(v2, v1);
-        v2 = *(u32 *)(arg0);
-        if (v2 != 0) {
-            *(u32 *)((u8 *)t0 + 0) = *(u32 *)((u8 *)v2 + 0);
-            v2 = *(u32 *)(t0);
-            *(u32 *)((u8 *)v2 + 4) = t0;
-            *(u32 *)((u8 *)t0 + 4) = *(u32 *)((u8 *)arg0 + 0);
-            v2 = *(u32 *)(arg0);
-            *(u32 *)((u8 *)v2 + 0) = t0;
-            *(u32 *)((u8 *)arg0 + 0) = t0;
-        } else {
-            *(u32 *)((u8 *)arg0 + 0) = t0;
-            *(u32 *)((u8 *)t0 + 0) = t0;
-            *(u32 *)((u8 *)t0 + 4) = t0;
-        }
-        v2 = t0;
-    }
-    return (Block *)v2;
-}
-
-#else
-/* The byte-offset body above keeps the block links in 32-bit words: written with the header types. */
-Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
-    u32 size;
     Block *block;
+    u32 size;
 
     size = (arg1 + 6 * WORD + 7) & ~0x7;
     if (size < 0x10000) {
@@ -557,7 +519,6 @@ Block *fn_8007AB58(MemPoolObj *pool, u32 arg1) {
     }
     return block;
 }
-#endif
 
 SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
     SubBlock *st;
@@ -591,130 +552,114 @@ SubBlock *fn_8007AC0C(Block *ths, unsigned long size) {
     Block_unlink(ths, sb);
     return sb;
 }
-
-/* WARNING: compiler-diff device, not original code */
 #ifdef __MWERKS__
 #pragma opt_propagation off
+#endif
 void fn_8007ADF0(uptr arg0, u32 arg1) {
-    u32 total;
+    unsigned long total;
     uptr next;
-    u32 size;
+    unsigned long size;
     uptr previous;
-    u32 size_2;
+    unsigned long size_2;
     uptr current;
-    u32 off;
+    unsigned long off;
     uptr end;
     uptr block;
-    block = arg0 + 0x10;
-    *(u32 *)(arg0 + 0xc) = arg1 | 3;
-    *(u32 *)(arg0 + arg1 - 8) = *(u32 *)(arg0 + 0xc);
-    *(u32 *)(arg0 + 0x14) = arg0 | 1;
-    *(u32 *)(arg0 + 0x10) = arg1 - 0x18;
+    block = arg0 + 4 * WORD;
+    *(unsigned long *)(arg0 + 3 * WORD) = arg1 | 3;
+    *(unsigned long *)(arg0 + arg1 - 2 * WORD) = *(unsigned long *)(arg0 + 3 * WORD);
+    *(unsigned long *)(arg0 + 5 * WORD) = arg0 | 1;
+    *(unsigned long *)(arg0 + 4 * WORD) = arg1 - 6 * WORD;
     end = ((arg1) + block);
-    *(u32 *)(end - 0x1c) = arg1 - 0x18;
-    *(u32 *)(arg0 + 8) = arg1 - 0x18;
-    *(u32 *)(arg0 + (*(u32 *)(arg0 + 0xc) & ~7) - 4) = 0;
-    size = *(u32 *)(0x10 + arg0) & ~7;
-    *(u32 *)(arg0 + 0x10) &= ~2;
+    *(unsigned long *)(end - 7 * WORD) = arg1 - 6 * WORD;
+    *(unsigned long *)(arg0 + 2 * WORD) = arg1 - 6 * WORD;
+    *(unsigned long *)(arg0 + (*(unsigned long *)(arg0 + 3 * WORD) & ~7) - WORD) = 0;
+    size = *(unsigned long *)(4 * WORD + arg0) & ~7;
+    *(unsigned long *)(arg0 + 4 * WORD) &= ~2;
     {
         uptr end_2;
         end_2 = block + size;
-        *(u32 *)end_2 &= ~4;
-        *(u32 *)(end_2 - 4) = size;
+        *(unsigned long *)end_2 &= ~4;
+        *(unsigned long *)(end_2 - WORD) = size;
     }
-    off = (*(u32 *)(arg0 + 0xc) & ~7) - 4;
-    if (*(u32 *)(arg0 + off) != 0) {
-        *(u32 *)(block + 8) = *(u32 *)(*(uptr *)(arg0 + off) + 8);
-        *(u32 *)(*(uptr *)(block + 8) + 0xc) = block;
-        *(u32 *)(block + 0xc) = *(u32 *)(arg0 + off);
-        *(u32 *)(*(uptr *)(arg0 + off) + 8) = block;
-        *(u32 *)(arg0 + off) = block;
-        current = *(u32 *)(arg0 + off);
-        if (!(*(u32 *)current & 4)) {
-            size_2 = *(u32 *)(current - 4);
+    off = (*(unsigned long *)(arg0 + 3 * WORD) & ~7) - WORD;
+    if (*(unsigned long *)(arg0 + off) != 0) {
+        *(unsigned long *)(block + 2 * WORD) = *(unsigned long *)(*(uptr *)(arg0 + off) + 2 * WORD);
+        *(unsigned long *)(*(uptr *)(block + 2 * WORD) + 3 * WORD) = block;
+        *(unsigned long *)(block + 3 * WORD) = *(unsigned long *)(arg0 + off);
+        *(unsigned long *)(*(uptr *)(arg0 + off) + 2 * WORD) = block;
+        *(unsigned long *)(arg0 + off) = block;
+        current = *(unsigned long *)(arg0 + off);
+        if (!(*(unsigned long *)current & 4)) {
+            size_2 = *(unsigned long *)(current - WORD);
             if (size_2 & 2) {
                 previous = current;
             } else {
                 previous = current - size_2;
-                *(u32 *)previous &= 7;
-                *(u32 *)previous |= (size_2 + (*(u32 *)current & ~7)) & ~7;
-                if (!(*(u32 *)previous & 2)) {
-                    total = size_2 + (*(u32 *)current & ~7);
-                    *(u32 *)(previous + total - 4) = total;
+                *(unsigned long *)previous &= 7;
+                *(unsigned long *)previous |= (size_2 + (*(unsigned long *)current & ~7)) & ~7;
+                if (!(*(unsigned long *)previous & 2)) {
+                    total = size_2 + (*(unsigned long *)current & ~7);
+                    *(unsigned long *)(previous + total - WORD) = total;
                 }
                 {
-                    u32 head = *(u32 *)(arg0 + off);
+                    unsigned long head = *(unsigned long *)(arg0 + off);
                     if (head == current) {
-                        *(u32 *)(arg0 + off) = *(u32 *)(*(uptr *)(arg0 + off) + 0xc);
+                        *(unsigned long *)(arg0 + off) = *(unsigned long *)(*(uptr *)(arg0 + off) + 3 * WORD);
                     }
                 }
-                *(u32 *)(*(uptr *)(current + 0xc) + 8) = *(u32 *)(current + 8);
-                *(u32 *)(*(uptr *)(*(uptr *)(current + 0xc) + 8) + 0xc) = *(u32 *)(current + 0xc);
+                *(unsigned long *)(*(uptr *)(current + 3 * WORD) + 2 * WORD) = *(unsigned long *)(current + 2 * WORD);
+                *(unsigned long *)(*(uptr *)(*(uptr *)(current + 3 * WORD) + 2 * WORD) + 3 * WORD) = *(unsigned long *)(current + 3 * WORD);
             }
         } else {
             previous = current;
         }
-        *(u32 *)(arg0 + off) = previous;
-        current = *(u32 *)(arg0 + off);
-        size_2 = *(u32 *)current & ~7;
+        *(unsigned long *)(arg0 + off) = previous;
+        current = *(unsigned long *)(arg0 + off);
+        size_2 = *(unsigned long *)current & ~7;
         size = current + size_2;
         next = size;
-        if (!(*(u32 *)next & 2)) {
-            total = size_2 + (*(u32 *)next & ~7);
-            *(u32 *)current &= 7;
-            *(u32 *)current |= total & ~7;
-            if (!(*(u32 *)current & 2)) {
-                *(u32 *)(current + total - 4) = total;
+        if (!(*(unsigned long *)next & 2)) {
+            total = size_2 + (*(unsigned long *)next & ~7);
+            *(unsigned long *)current &= 7;
+            *(unsigned long *)current |= total & ~7;
+            if (!(*(unsigned long *)current & 2)) {
+                *(unsigned long *)(current + total - WORD) = total;
             }
-            if (!(*(u32 *)current & 2)) {
-                *(u32 *)(current + total) &= ~4;
+            if (!(*(unsigned long *)current & 2)) {
+                *(unsigned long *)(current + total) &= ~4;
             } else {
-                *(u32 *)(current + total) |= 4;
+                *(unsigned long *)(current + total) |= 4;
             }
             {
-                u32 head = *(u32 *)(arg0 + off);
+                unsigned long head = *(unsigned long *)(arg0 + off);
                 if (head == next) {
-                    *(u32 *)(arg0 + off) = *(u32 *)(*(uptr *)(arg0 + off) + 0xc);
+                    *(unsigned long *)(arg0 + off) = *(unsigned long *)(*(uptr *)(arg0 + off) + 3 * WORD);
                 }
             }
             {
-                u32 head = *(u32 *)(arg0 + off);
+                unsigned long head = *(unsigned long *)(arg0 + off);
                 if (head == next) {
-                    *(u32 *)(arg0 + off) = 0;
+                    *(unsigned long *)(arg0 + off) = 0;
                 }
             }
-            *(u32 *)(*(uptr *)(next + 0xc) + 8) = *(u32 *)(next + 8);
-            *(u32 *)(*(uptr *)(next + 8) + 0xc) = *(u32 *)(next + 0xc);
+            *(unsigned long *)(*(uptr *)(next + 3 * WORD) + 2 * WORD) = *(unsigned long *)(next + 2 * WORD);
+            *(unsigned long *)(*(uptr *)(next + 2 * WORD) + 3 * WORD) = *(unsigned long *)(next + 3 * WORD);
         }
     } else {
-        *(u32 *)(arg0 + off) = block;
-        *(u32 *)(block + 8) = block;
-        *(u32 *)(block + 0xc) = block;
+        *(unsigned long *)(arg0 + off) = block;
+        *(unsigned long *)(block + 2 * WORD) = block;
+        *(unsigned long *)(block + 3 * WORD) = block;
     }
     {
-        uptr head = *(u32 *)(arg0 + off);
-        u32 maximum = *(u32 *)(arg0 + 8);
-        u32 available = *(u32 *)head & ~7;
+        uptr head = *(unsigned long *)(arg0 + off);
+        unsigned long maximum = *(unsigned long *)(arg0 + 2 * WORD);
+        unsigned long available = *(unsigned long *)head & ~7;
         if (maximum < available) {
-            *(u32 *)(arg0 + 8) = available;
+            *(unsigned long *)(arg0 + 2 * WORD) = available;
         }
     }
 }
+#ifdef __MWERKS__
 #pragma opt_propagation reset
-#else
-/* Block_construct and Block_link of the original, which the byte-offset body above inlines. */
-void fn_8007ADF0(uptr arg0, u32 arg1) {
-    Block *ths = (Block *)arg0;
-    SubBlock *sb = (SubBlock *)(ths + 1);
-    unsigned long sb_size = arg1 - 6 * WORD;
-
-    ths->size = arg1 | 3;
-    *(unsigned long *)((char *)ths + arg1 - 2 * WORD) = ths->size;
-    sb->block = (Block *)((uptr)ths | 1);
-    sb->size = sb_size;
-    *(unsigned long *)((char *)sb + sb_size - WORD) = sb_size;
-    ths->max_size = sb_size;
-    Block_start(ths) = 0;
-    Block_link(ths, sb);
-}
 #endif

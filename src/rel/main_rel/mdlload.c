@@ -1,6 +1,7 @@
 #include "types.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/loadfile.h"
 #include "game/vec3.h"
 
@@ -101,7 +102,7 @@ extern void fn_1_105AB8(void *base, s32 index);
 extern void fn_1_106084(u8 *base, s32 index, f32 t, f32 num, f32 den);
 extern void fn_1_1067A8(void *obj, f32 value, f32 limit);
 extern s16 camera_get_mode(void);
-extern void fn_1_D6748(void *obj, u32 *arg1, s16 arg2);
+extern void fn_1_D6748(void *obj, void *arg1, s16 arg2);
 
 void *fn_1_D3B6C(MdlModel *model);
 void fn_1_D3BE8(void *resource);
@@ -539,30 +540,20 @@ void fn_1_D4174(void *base, void *arg) {
 /* fzgx:end fn_1_D4174 */
 
 /* fzgx:begin fn_1_D41D8 */
-typedef struct {
-    u8 pad_0[0xC];
-    s16 unk_C;
-    s16 unk_E;
-    u8 pad_10[0x4];
-    u32 unk_14;
-    u8 pad_18[0x8];
-    u32 unk_20;
-} MdlloadItem;
-
 void fn_1_D41D8(void) {
-    Obj_1_bss_3BE0_Target **root;
+    ColiHeader **root;
     s32 i;
-    MdlloadItem *item;
+    ColiEmitter *item;
 
     if (fn_1_3F0C8() == 0x28) {
         return;
     }
 
-    root = &lbl_1_bss_3BE0;
+    root = (ColiHeader **)&lbl_1_bss_3BE0;
     i = 0;
-    item = (MdlloadItem *)(*root)->unk_A8;
+    item = (*root)->unk_A8;
     while (i < (s32)(*root)->unk_A4) {
-        if (item->unk_20 & 1) {
+        if (item->flags & 1) {
             s32 random_value;
             s32 divisor;
             s32 remainder;
@@ -573,7 +564,7 @@ void fn_1_D41D8(void) {
             divisor = (u16)item->unk_C;
             remainder = random_value % divisor;
             if ((remainder >> 7) == 0) {
-                fn_1_D6748(item, &item->unk_14, item->unk_E);
+                fn_1_D6748(&item->from, &item->to, item->unk_E);
             }
         }
         i++;

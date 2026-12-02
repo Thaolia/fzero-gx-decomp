@@ -736,19 +736,14 @@ static inline void clear_object_flags(StoryEventObject *obj,u32 high,u32 low) {
 }
 /* WARNING: compiler-diff device, not original code (opt_dead_assignments off) */
 #pragma opt_dead_assignments off
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: reading the operand again changes register use */
 #define STORY_INDEX_PTR ((void *)index)
-#else
-#define STORY_INDEX_PTR ((void *)arg1->unk_8.p)
-#endif
 void fn_7_4FD0(StoryContext *arg0,StoryTrigger *arg1) {
     s32 i;
     s32 j;
     s32 end;
     s32 first;
     s32 op;
-    s32 index;
+    sptr index;
     s32 value;
     s32 extra;
     if ((fn_1_4C10()!=0 && fn_1_4CAC()==0) || fn_1_40F44()!=0)
@@ -1112,7 +1107,7 @@ for(i=first;i<=end;i++) {
         break;
     }
     case 17:
-        op=arg1->unk_4.i; index=arg1->unk_8.i;
+        op=arg1->unk_4.i; index=arg1->unk_8.p;
         switch(op) {
         case 0:
             if(index<8) lbl_1_bss_84[0]=&arg0->timers[index];

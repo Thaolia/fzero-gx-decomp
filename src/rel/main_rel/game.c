@@ -10,6 +10,7 @@
 #include "layout_check.h"
 #include "rel/main_rel/sound_system.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/game_slot.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -874,68 +875,6 @@ typedef u32 (*GameStepFn)(struct Obj3C30 *gs);
 /* fn_1_2DE00 */
 typedef int (*GameModeFn)(struct Obj3C30 *gs);
 
-/* fn_1_2DE00 */
-typedef struct GamePlayer {
-    uptr unk_0;
-    u16 unk_4;
-    u16 unk_6;
-    u8 unk_8;
-    u8 unk_9[5];
-    u8 unk_E[5];
-    u8 unk_13[5];
-    u16 unk_18[5];
-    u16 unk_22;
-    u32 unk_24[5];
-    u32 unk_38[5];
-    u16 unk_4C[5];
-    u8 pad_56[0x2];
-    u32 unk_58;
-    u8 pad_5C[0x1C];
-    u32 unk_78;
-    u8 unk_7C;
-    u8 unk_7D;
-    u8 unk_7E;
-    u8 pad_7F[0x1];
-    u8 unk_80;
-    u8 unk_81;
-    u8 unk_82;
-    u8 unk_83;
-    u16 unk_84;
-    s16 unk_86;
-    u16 unk_88;
-    u16 unk_8A;
-    s16 unk_8C;
-    s16 unk_8E;
-    u32 unk_90;
-    u32 unk_94;
-    s16 unk_98;
-    u16 unk_9A;
-    s16 unk_9C;
-    u16 unk_9E;
-} GamePlayer;
-
-/* fn_1_2DE00 */
-/* Obj3C30: see Obj3C30 */
-
-/* fn_1_2DE00 */
-typedef struct GameSlotEntry {
-    void *unk_0;
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6;
-    u8 pad_7[0x1];
-} GameSlotEntry;
-
-/* fn_1_2DE00 */
-typedef struct GameSlotTable {
-    GameSlotEntry entries[30];
-    GamePlayer player;
-    u8 unk_190;
-    u8 unk_191;
-    u8 unk_192;
-    u8 pad_193[0x1];
-    u8 unk_194[4];
-} GameSlotTable;
 
 /* fn_1_2DE00 */
 typedef struct {
@@ -5990,7 +5929,7 @@ void fn_1_2C7C4(u8 *value, const u8 *target, int step) {
 /* fzgx:begin fn_1_2C908 */
 uptr fn_1_2C908(void) {
     uptr result = fn_1_4C10();
-    if ((s32)result == 0) {
+    if ((sptr)result == 0) {
         lbl_1_bss_50E8 = 42;
         lbl_1_bss_3C30.unk_0 |= 0x1000;
         lbl_1_bss_50EC[0] = 0;

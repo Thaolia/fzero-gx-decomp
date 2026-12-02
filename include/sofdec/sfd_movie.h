@@ -23,6 +23,8 @@
  * Also moved: the user output channels transport 8's context points at (0x28D8, SFD_MOVIE_USER_OUTPUT)
  * and the copy of the create configuration (first 0x44 bytes, SFD_MOVIE_CREATE_CONFIG: its three
  * pointers are in `host`, its integer words are also stored in the body, SfdCreateConfigBody).
+ * Also moved: the 16 video frame records (0x14E0, SfdVideoFrameRecord: their frame buffer and picture
+ * user data pointers) and the time function table (0xCC0, SFD_MOVIE_TIME_FUNCTION).
  * Still in the body as 32-bit slots although they hold or are used as pointers (need the same
  * treatment): 0x2918... */
 typedef struct MpsHandle MpsHandle;
@@ -72,6 +74,9 @@ typedef struct SfmpvWork SfmpvWork;
 #define SFD_MOVIE_MPV_HOST_SLOTS 0x180
 #define SFD_MOVIE_BODY_SIZE 0x29D8
 
+typedef void (*SfdTimeFunction)(void);
+#define SFD_TIME_FUNCTION_COUNT 16
+
 #if FZGX_RETAIL_LAYOUT
 typedef struct SfdMovie {
     u8 pad_0000[SFD_MOVIE_WORK_SLOT];
@@ -118,6 +123,10 @@ typedef struct SfdMovie {
         void *seek_source;
         SfdUserChannel user_output[3];
         SfdMovieCreateConfig create_config;
+        /* the 16 video frame records retail keeps in the body at 0x14E0 (SfdVideoFrameRecord) */
+        SfdVideoFrameRecord video_frames[SFD_VIDEO_FRAME_COUNT];
+        /* the time function table retail keeps at 0xCC0 (SFD_MOVIE_TIME_FUNCTION) */
+        SfdTimeFunction time_functions[SFD_TIME_FUNCTION_COUNT];
     } host;
 } SfdMovie;
 #define SFD_MOVIE_CREATE_CONFIG(m) (((SfdMovie *)(m))->host.create_config)
@@ -139,6 +148,22 @@ typedef struct SfdMovie {
 #define SFD_MOVIE_WORK_REL(work, m, off) ((u8 *)(work) + (off))
 #else
 #define SFD_MOVIE_WORK_REL(work, m, off) ((u8 *)(m) + SFD_MOVIE_WORK_SLOT + (off))
+#endif
+
+/* The time function table at 0xCC0 (sfd_tim.c; slot 6, 0xCD8, is the video time callback sfd_mpv.c
+ * reads): function pointers retail keeps as 4-byte slots in the body, so that the next 0x40 bytes
+ * of body words stay where they are; elsewhere they are in SfdMovie.host. `T` is the function
+ * type the reader calls, SFD_MOVIE_SET_TIME_FUNCTION stores one. */
+#define SFD_MOVIE_TIME_FUNCTION_OFFSET 0xCC0
+#if FZGX_RETAIL_LAYOUT
+#define SFD_MOVIE_TIME_FUNCTION(m, T, i) (((T *)((u8 *)(m) + SFD_MOVIE_TIME_FUNCTION_OFFSET))[i])
+/* the same read where MWCC folds the table offset into the load displacement (fn_12_2EBAC) */
+#define SFD_MOVIE_TIME_FUNCTION_FOLDED(m, T, i) (*(T *)((u8 *)(m) + (i) * sizeof(T) + SFD_MOVIE_TIME_FUNCTION_OFFSET))
+#define SFD_MOVIE_SET_TIME_FUNCTION(m, i, f) (((SfdTimeFunction *)((u8 *)(m) + SFD_MOVIE_TIME_FUNCTION_OFFSET))[i] = (f))
+#else
+#define SFD_MOVIE_TIME_FUNCTION(m, T, i) ((T)((SfdMovie *)(m))->host.time_functions[i])
+#define SFD_MOVIE_TIME_FUNCTION_FOLDED(m, T, i) SFD_MOVIE_TIME_FUNCTION(m, T, i)
+#define SFD_MOVIE_SET_TIME_FUNCTION(m, i, f) (((SfdMovie *)(m))->host.time_functions[i] = (f))
 #endif
 
 #define SFD_MOVIE_SIZEOF ((int)sizeof(SfdMovie))

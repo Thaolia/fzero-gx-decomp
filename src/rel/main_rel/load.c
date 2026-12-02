@@ -300,7 +300,8 @@ void fn_1_451E4(void) {
     case 8:
     transfer:
         file = (void *)(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_4 + HALF * (fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index & 1));
-        block = (LoadEntry *)(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.block->addr + fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF);
+        /* ARAM address of this chunk; ARQPostRequest takes it as an integer */
+        block = (LoadEntry *)(uptr)(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.block->addr + fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF);
         fn_1_451E4__lbl_1_bss_384CC__fzgx_offset_0 = 1;
         ARQPostRequest(&fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_6C, 0, 0, 1, (uptr)file, (uptr)block, fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.chunk, (ARQCallback)fn_1_451D4);
         fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index++;
@@ -643,12 +644,12 @@ s32 fn_1_45B2C(LoadFile *file) {
 /* fzgx:end fn_1_45B2C */
 
 /* fzgx:begin fn_1_45B68 */
-uptr fn_1_45B68(LoadFile *file) {
+u32 fn_1_45B68(LoadFile *file) {
     switch (file->kind) {
     case 1:
         return file->entry.addr;
     default:
-        return (uptr)fn_80006DFC(&file->file);
+        return (u32)(uptr)fn_80006DFC(&file->file);
     }
 }
 /* fzgx:end fn_1_45B68 */

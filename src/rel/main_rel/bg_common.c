@@ -565,7 +565,7 @@ __declspec(section ".fzgxpool") static void fn_1_103D28_fzgx_pool_prime4(void) {
 }
 #pragma section code_type ".text"
 
-extern void *memset(void *dst, int c, u32 n);
+extern void *memset(void *dst, int c, size_t n);
 extern u32 __cvt_fp2unsigned(f64 x);
 extern void lbl_8006D91C(s32 arg0);
 
@@ -786,7 +786,7 @@ void fn_1_103FCC(void *arg0) {
     f32 v10;
     f32 v11;
     f32 v12;
-    u32 v16;
+    uptr v16;
     s32 v19;
     uptr v20;
     uptr v21;
@@ -872,7 +872,7 @@ void fn_1_103FCC(void *arg0) {
         v14 = loc_24.a[2] + v12;
         v15 = loc_24.a[4] + (f32)(v10 * v11);
         t11 = fn_1_9E514(v7 + *(f32 *)(v3 + 20));
-        v16 = *(u32 *)(v13 + 8);
+        v16 = FZGX_MMU_ADDR(*(u32 *)(v13 + 8));
         v18 = (f32 *)(v0 + t0 * 80 + 964);
         v20 = (uptr)v18;
         v21 = v16;
@@ -1590,7 +1590,7 @@ void fn_1_10576C(void) {
     void *v7;
     uptr v8;
     uptr v9;
-    sptr v5;
+    uptr v5;
     uptr v10;
     s32 i;
     u32 v4;
@@ -1638,7 +1638,7 @@ void fn_1_10576C(void) {
                 }
             }
             v5 = lbl_1_bss_854B8.unk_0;
-            if ((u32)v5 != 0) {
+            if (v5 != 0) {
                 v12 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)((u8 *)*(uptr *)(v5 + 8) + 8) + 8));
                 v13 = v12 + 64;
                 loc_8 = p_lbl_1_rodata_78D0->table;
@@ -1649,10 +1649,10 @@ void fn_1_10576C(void) {
                     v21 = loc_8.a[v21];
                 } else v21 = loc_8.a[9];
                 v10 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + (v21 << 3)));
-                v10 = *(u32 *)(v10 + 36);
+                v4 = *(u32 *)(v10 + 36);
                 v11 = 0;
                 while (v11 < *(u16 *)(v12 + 24)) {
-                    if (*(u8 *)(v13 + 13) == 1) *(u32 *)(v13 + 8) = v10;
+                    if (*(u8 *)(v13 + 13) == 1) *(u32 *)(v13 + 8) = v4;
                     v13 += 32;
                     v11++;
                 }
@@ -2285,7 +2285,7 @@ void fn_1_10688C(void) {
             OSPanic(fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x83A, "is not in ARAM");
         }
         fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i] = fn_1_45B2C(&info);
-        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = (u32)fn_1_45B68(&info);
+        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = fn_1_45B68(&info);
         fn_1_45850(&info);
         if (fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 < fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i]) {
             fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 = fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i];
@@ -2392,7 +2392,7 @@ void fn_1_106B68(void) {
 /* fzgx:end fn_1_106B68 */
 
 /* fzgx:begin fn_1_106CAC */
-extern s32 fn_1_151AF0(void *arg0, int arg1, void *arg2, void *arg3, void *arg4, void *arg5);
+extern s32 fn_1_151AF0(void *arg0, int arg1, void *arg2, uptr arg3, uptr arg4, void *arg5);
 
 s32 fn_1_106CAC(void) {
 #ifdef __MWERKS__

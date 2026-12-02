@@ -1,7 +1,9 @@
 #include "types.h"
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
+#include "layout_check.h"
 extern void fn_1_F5D94(void *);
+struct fn_1_F65A0_Arg0;
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 
@@ -36,9 +38,35 @@ extern f32 lbl_8006D0B4(f32);
 extern f64 fn_80087E80(f64);
 extern void fn_8006E8DC(void *);
 extern void fn_1_9A508(void);
-extern void fn_1_F5B88(Obj_1_data_2A7E0_At3C *arg0);
+typedef struct F65Vec { f32 x, y, z; } F65Vec;
+
+typedef struct F65Node {
+    F65Vec pos;     /* 0x00 */
+    F65Vec unk_C;   /* 0x0C */
+    F65Vec prev;    /* 0x18 */
+    f32 alpha;      /* 0x24 */
+    f32 size;       /* 0x28 */
+    f32 unk_2C;
+    s32 unk_30;
+} F65Node; /* 0x34 */
+
+/* lbl_1_data_2A7E0.unk_3C while the spline effect runs: the sprite's two texture pointers, the
+   viewer distance, the visible fraction, an enable flag and 36 particles. */
+struct fn_1_F65A0_Arg0 {
+    void *unk_0;
+    void *unk_4;
+    f32 unk_8;
+    f32 unk_C;
+    s32 unk_10;
+    F65Node nodes[36];
+};
+typedef struct fn_1_F65A0_Arg0 SplineEffect;
+CHECK_SIZE(F65Node, 0x34);
+CHECK_OFFSET(SplineEffect, nodes, 0x14);
+CHECK_SIZE(SplineEffect, 0x764);
+
+extern void fn_1_F5B88(struct fn_1_F65A0_Arg0 *arg0);
 extern void fn_1_9AD88(void);
-struct fn_1_F65A0_Arg0;
 extern void fn_1_F65A0(struct fn_1_F65A0_Arg0 *effect);
 extern void fn_1_F7578(void);
 extern void fn_8001D32C(u32 *);
@@ -335,7 +363,7 @@ void fn_1_F5AAC(void) {
 
 /* fzgx:begin fn_1_F5AB0 */
 void fn_1_F5AB0(void) {
-    Obj_1_data_2A7E0_At3C *arg0 = lbl_1_data_2A7E0.unk_3C;
+    struct fn_1_F65A0_Arg0 *arg0 = lbl_1_data_2A7E0.unk_3C;
     fn_1_9A508();
     fn_1_F5B88(arg0);
 }
@@ -350,7 +378,7 @@ void fn_1_F5AEC(void) {
 /* fzgx:begin fn_1_F5AF0 */
 // Update the spline state after refreshing the shared data.
 void fn_1_F5AF0(void) {
-    Obj_1_data_2A7E0_At3C *state;
+    struct fn_1_F65A0_Arg0 *state;
 
     state = lbl_1_data_2A7E0.unk_3C;
     fn_1_9AD54();
@@ -368,11 +396,11 @@ void fn_1_F5B38(void) {
 
 /* fzgx:begin fn_1_F5B3C */
 void fn_1_F5B3C(void) {
-    Obj_1_data_2A7E0_At3C *obj = lbl_1_data_2A7E0.unk_3C;
+    struct fn_1_F65A0_Arg0 *obj = lbl_1_data_2A7E0.unk_3C;
 
     fn_1_9AD88();
     if ((s32)obj->unk_10 != 0) {
-        fn_1_F65A0((struct fn_1_F65A0_Arg0 *)obj);
+        fn_1_F65A0(obj);
     }
 }
 /* fzgx:end fn_1_F5B3C */
@@ -417,7 +445,7 @@ static inline int rand_next(void) {
     return (lbl_801A63C0 >> 16) & 0x7FFF;
 }
 
-void fn_1_F5B88(Obj_1_data_2A7E0_At3C *arg0) {
+void fn_1_F5B88(struct fn_1_F65A0_Arg0 *arg0) {
     s32 i;
     SplineNode *node;
     NodeContainer *c;
@@ -430,12 +458,12 @@ void fn_1_F5B88(Obj_1_data_2A7E0_At3C *arg0) {
         return;
     }
 
-    *(f32 *)&arg0->unk_C = 0.0f;
-    node = (SplineNode *)&arg0->unk_14;
+    arg0->unk_C = 0.0f;
+    node = (SplineNode *)((u8 *)arg0 + LAYOUT_OFFSETOF(SplineEffect, nodes));
     c = (NodeContainer *)lbl_1_bss_38458->unk_8;
     target = (NodeTarget *)FZGX_MMU_ADDR(c->unk_A0);
-    arg0->unk_0 = target->unk_24;
-    arg0->unk_4 = target->unk_24;
+    arg0->unk_0 = (void *)FZGX_MMU_ADDR(target->unk_24);
+    arg0->unk_4 = (void *)FZGX_MMU_ADDR(target->unk_24);
 
     for (i = 0; i < 36; i++, node++) {
         node->unk_0.x = 6.0f * (rand_next() / 32767.0f);
@@ -504,6 +532,7 @@ void fzgx_fn_1_F5D94_pool_primer(volatile f32 *p, volatile f64 *q) {  /* fzgx-al
 }
 #pragma section code_type ".text"
 
+#define HEAD(m) (((struct fn_1_F65A0_Arg0 *)v13)->m)
 #define F(o) (*(f32 *)((u8 *)v13 + (o)))
 #define I(o) (*(s32 *)((u8 *)v13 + (o)))
 static inline s32 fn_1_F5D94_rnd(void) {
@@ -549,11 +578,11 @@ void fn_1_F5D94(void *arg0) {
     fn_8006E294(&loc_8);
     lbl_8006DBAC((Vec3 *)((u8 *)lbl_801A6D00 + 48));
     fn_8006E294(&loc_14);
-    F(8) = fn_1_F5D94_distance(&loc_14, &loc_8);
-    v2 = F(12);
-    F(12) = v2 + (f32)(0.1f * (1.0f - v2));
-    v5 = F(8);
-    v8 = (36.0f * F(12));
+    HEAD(unk_8) = fn_1_F5D94_distance(&loc_14, &loc_8);
+    v2 = HEAD(unk_C);
+    HEAD(unk_C) = v2 + (f32)(0.1f * (1.0f - v2));
+    v5 = HEAD(unk_8);
+    v8 = (36.0f * HEAD(unk_C));
     if (v5 > 0.5) {
         v9 = 2.0f;
         v6 = 1.5f;
@@ -562,7 +591,7 @@ void fn_1_F5D94(void *arg0) {
         v11 = 1.0f / v6;
         v8 = (v8 * v11);
     }
-    v13 = (u8 *)v13 + 20;
+    v13 = (u8 *)v13 + LAYOUT_OFFSETOF(SplineEffect, nodes);
     for (v12 = 36; v12 > 0; v12--) {
         if (v8 > v12 && I(48) == 0) {
             v21 = 0.0f;
@@ -623,9 +652,10 @@ void fn_1_F5D94(void *arg0) {
                 I(48) = 0;
             }
         }
-        v13 = (u8 *)v13 + 52;
+        v13 = (u8 *)v13 + sizeof(F65Node);
     }
 }
+#undef HEAD
 #undef F
 #undef I
 #undef RND
@@ -680,25 +710,6 @@ extern CameraStateLocal *lbl_801A66CC;
 
 /* end game/main_rel/camera_types.h */
 
-typedef struct F65Vec { f32 x, y, z; } F65Vec;
-
-typedef struct F65Node {
-    F65Vec pos;     /* 0x00 */
-    F65Vec unk_C;   /* 0x0C */
-    F65Vec prev;    /* 0x18 */
-    f32 alpha;      /* 0x24 */
-    f32 size;       /* 0x28 */
-    f32 unk_2C;
-    s32 unk_30;
-} F65Node; /* 0x34 */
-
-struct fn_1_F65A0_Arg0 {
-    void *unk_0;
-    u8 pad_4[4];
-    f32 unk_8;
-    u8 pad_C[8];
-    F65Node nodes[36]; /* 0x14 */
-};
 
 typedef struct F65Color { u8 r, g, b, a; } F65Color;
 typedef struct F65Mtx { f32 m[3][4]; } F65Mtx;
@@ -2760,7 +2771,7 @@ struct fn_1_FA01C_lbl_1_bss_84420 {
     uptr unk_0;
 };
 
-u32 fn_1_FA01C(void) {
+uptr fn_1_FA01C(void) {
     uptr v0;
     v0 = ((struct fn_1_FA01C_lbl_1_bss_84420 *)&lbl_1_bss_84420)->unk_0;
     *(u8 *)((u8 *)v0 + 1) = (*(u8 *)((u8 *)v0 + 1) & 0xFFFFFFFD);
@@ -2801,7 +2812,7 @@ struct fn_1_FA0A0_lbl_1_bss_84420 {
     uptr unk_0;
 };
 
-u32 fn_1_FA0A0(void) {
+uptr fn_1_FA0A0(void) {
     uptr v0;
     v0 = ((struct fn_1_FA0A0_lbl_1_bss_84420 *)&lbl_1_bss_84420)->unk_0;
     *(u8 *)((u8 *)v0 + 2) = (*(u8 *)((u8 *)v0 + 2) & 0xFFFFFFFD);
@@ -3172,10 +3183,10 @@ void fn_1_FA5A8(s16 index, u8 bit) {
 /* fzgx:begin fn_1_FA5E0 */
 extern uptr lbl_1_bss_84420;
 
-u32 fn_1_FA5E0(u32 arg0, u32 arg1) {
+uptr fn_1_FA5E0(u32 arg0, u32 arg1) {
     s16 v0;
     uptr v1;
-    u32 v2;
+    uptr v2;
     v0 = arg0;
     v1 = arg0;
     if (v0 >= 41) {

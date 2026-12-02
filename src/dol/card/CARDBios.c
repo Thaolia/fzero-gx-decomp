@@ -25,6 +25,14 @@ s32 CARDUnmount(s32 chan);
 u16 *fn_8002C0B8(CARDControl *card);
 CARDDir *fn_8002C4BC(CARDControl *card);
 u16 fn_8002A744(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+#define CARD_DISK_NONE(storage) ((const DVDDiskID *)&(storage)[2]) /* retail's __CARDDiskNone follows the control blocks */
+#else
+extern DVDDiskID lbl_80177B80; /* the port links each object alone */
+#define CARD_DISK_NONE(storage) (&lbl_80177B80)
+#endif
+
 void __CARDSetDiskID(const DVDDiskID *id);
 
 void __CARDSyncCallback(s32 chan, s32 result) {
@@ -482,8 +490,8 @@ u16 fn_8002A74C(u16 encode) {
 
 void __CARDSetDiskID(const DVDDiskID *id) {
     CARDControl *storage = lbl_80177960;
-    storage[0].diskID = id ? id : (const DVDDiskID *)&storage[2];
-    storage[1].diskID = id ? id : (const DVDDiskID *)&storage[2];
+    storage[0].diskID = id ? id : CARD_DISK_NONE(storage);
+    storage[1].diskID = id ? id : CARD_DISK_NONE(storage);
 }
 
 const DVDDiskID *fn_8002A7AC(s32 chan) {

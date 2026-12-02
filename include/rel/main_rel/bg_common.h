@@ -43,7 +43,7 @@ typedef struct {
 #ifndef FZGX_TYPEDEF_Obj_1_bss_854B8
 #define FZGX_TYPEDEF_Obj_1_bss_854B8
 typedef struct {
-    u32 unk_0;  // 1 loads, 2 stores
+    uptr unk_0;  // 1 loads, 2 stores
     Obj_1_bss_854B8_At4 *unk_4;  // 2 loads, 2 stores
     Obj_1_bss_854B8_At8 *unk_8;  // 1 loads, 2 stores
     s16 unk_C;  // 1 loads, 1 stores
