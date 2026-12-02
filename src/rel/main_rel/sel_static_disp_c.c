@@ -3755,9 +3755,19 @@ FZGX_OWNER(lbl_1_data_42CC8);
 #define fn_1_14CEB8__fzgx_obj_lbl_1_data_42CC8 (*(u8 (*)[80])(lbl_1_data_42CC8__fzgx_owner + 0x0))
 #endif
 u8 fn_1_14CEB8__fzgx_pool_gap_42D18[0x6F8] = {1};
+#ifdef __MWERKS__
 u8 *fn_1_14CEB8__lbl_1_data_4340C__fzgx_offset_4[130] = {0};
+#else
+FZGX_OWNER(lbl_1_data_43410);
+#define fn_1_14CEB8__lbl_1_data_4340C__fzgx_offset_4 (*(u8 *(*)[130])(lbl_1_data_43410__fzgx_owner + 0x0))
+#endif
 u8 fn_1_14CEB8__fzgx_pool_gap_43618[0x618] = {1};
+#ifdef __MWERKS__
 u8 *fn_1_14CEB8__lbl_1_data_43C28__fzgx_offset_8[145] = {0};
+#else
+FZGX_OWNER(lbl_1_data_43C28);
+#define fn_1_14CEB8__lbl_1_data_43C28__fzgx_offset_8 (*(u8 *(*)[145])(lbl_1_data_43C28__fzgx_owner + 0x8))
+#endif
 
 #pragma section code_type ".fzgxpool"
 __declspec(section ".fzgxpool") static void fn_1_14CEB8_fzgx_pool_data_prime(void) {
