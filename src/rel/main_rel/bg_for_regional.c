@@ -15,13 +15,10 @@ typedef struct {
     f32 z;
 } BgForVec;
 
-/* A spot light of the course light list (0xAC bytes). */
-typedef struct {
-    s32 data; /* 0x00 */
-    u32 unk_04;
-    u32 flags; /* 0x08 */
-    u8 unk_0C[0xA0];
-} BgForSpotLight;
+/* A spot light of the course light list: the shared 0xAC-byte light entry, whose light pointer takes an
+   8-byte slot on LP64 (cloth.c reads it through LightClothEntry). */
+#include "rel/main_rel/cloth_entry.h"
+typedef LightClothEntry BgForSpotLight;
 
 typedef struct {
     s32 count; /* 0x0000 */

@@ -23,13 +23,10 @@ typedef struct {
     f32 z;
 } BgForVec;
 
-/* A spot light of the course light list (0xAC bytes). */
-typedef struct {
-    s32 data; /* 0x00 */
-    u32 unk_04;
-    u32 flags; /* 0x08 */
-    u8 unk_0C[0xA0];
-} BgForSpotLight;
+/* A spot light of the course light list: the shared 0xAC-byte light entry, whose light pointer takes an
+   8-byte slot on LP64 (cloth.c reads it through LightClothEntry). */
+#include "rel/main_rel/cloth_entry.h"
+typedef LightClothEntry BgForSpotLight;
 
 typedef struct {
     s32 count; /* 0x0000 */
@@ -255,17 +252,17 @@ extern BgForCamera lbl_1_bss_7ADE8;
 
 /* fzgx:begin fn_1_DCBF4 */
 BgForCamera lbl_1_bss_7ADE8;
-s32 fn_1_DCBF4(s32 type, s32 data) {
+s32 fn_1_DCBF4(s32 type, void *data) {
     BgForLightList *list = (BgForLightList *)lbl_1_data_2A7E0.unk_3C;
 
     switch (type) {
     case 0:
-        list->unk_1588 = data;
+        list->unk_1588 = (sptr)data; /* never read */
         break;
     case 1:
         list->lights[list->count].flags |= 0x40000000;
         list->lights[list->count].flags |= 0x10000000;
-        list->lights[list->count].data = data;
+        list->lights[list->count].light.ptr = data;
         list->count++;
         if (list->count >= 32) {
             OSPanic("bg_for.c", 0x21D, "SPOT LIGHT OVER!");
@@ -274,7 +271,7 @@ s32 fn_1_DCBF4(s32 type, s32 data) {
     case 2:
         list->lights[list->count].flags |= 0x40000000;
         list->lights[list->count].flags |= 0x20000000;
-        list->lights[list->count].data = data;
+        list->lights[list->count].light.ptr = data;
         list->count++;
         if (list->count >= 32) {
             OSPanic("bg_for.c", 0x224, "SPOT LIGHT OVER!");
@@ -284,7 +281,7 @@ s32 fn_1_DCBF4(s32 type, s32 data) {
         list->lights[list->count].flags |= 0x40000000;
         list->lights[list->count].flags |= 0x10000000;
         list->lights[list->count].flags |= 0x08000000;
-        list->lights[list->count].data = data;
+        list->lights[list->count].light.ptr = data;
         list->count++;
         if (list->count >= 32) {
             OSPanic("bg_for.c", 0x22C, "SPOT LIGHT OVER!");
@@ -294,7 +291,7 @@ s32 fn_1_DCBF4(s32 type, s32 data) {
         list->lights[list->count].flags |= 0x40000000;
         list->lights[list->count].flags |= 0x20000000;
         list->lights[list->count].flags |= 0x08000000;
-        list->lights[list->count].data = data;
+        list->lights[list->count].light.ptr = data;
         list->count++;
         if (list->count >= 32) {
             OSPanic("bg_for.c", 0x234, "SPOT LIGHT OVER!");
