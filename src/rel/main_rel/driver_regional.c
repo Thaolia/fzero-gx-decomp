@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of driver.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "rel/main_rel/rob_object.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/driver.h"
@@ -320,23 +321,6 @@ struct Fn195158Data {
     Fn195158Object *unk_08;
 };
 
-typedef struct Fn195158Car Fn195158Car;
-
-struct Fn195158Car {
-    u8 unk_00[0xA0];
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 unk_A6[0x02];
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-    f32 unk_B4;
-    f32 unk_B8;
-    u8 unk_BC[0x94];
-    Fn195158Data *unk_150;
-};
-
 typedef struct {
     u8 pad0[0x12];
     u16 field_12;
@@ -470,11 +454,6 @@ typedef struct Fn935E4Node {
     u8 pad38[0x14];
     u8 field_4c;
 } Fn935E4Node;
-
-typedef struct Fn935E4Car {
-    u8 pad0[0x1c];
-    Fn935E4Node *field_1c;
-} Fn935E4Car;
 
 typedef struct A7B5C_Mtx {
 u8 pad[0x30];

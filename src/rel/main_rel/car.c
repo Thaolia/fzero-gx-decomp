@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/loadfile.h"
 #include "mmu_addr.h"
 #define lbl_1_bss_6D820 globals_h_6D820
@@ -298,25 +299,6 @@ struct Fn195158Data {
 };
 
 /* fn_1_7F3AC */
-typedef struct Fn195158Car Fn195158Car;
-
-/* fn_1_7F3AC */
-struct Fn195158Car {
-    u8 unk_00[0xA0];
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 unk_A6[0x02];
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-    f32 unk_B4;
-    f32 unk_B8;
-    u8 unk_BC[0x94];
-    Fn195158Data *unk_150;
-};
-
-/* fn_1_7F3AC */
 typedef struct Fn935E4Slot {
     u8 pad0[0xa];
     u16 field_a;
@@ -350,12 +332,6 @@ typedef struct {
     u8 pad38[0x14];
     u8 field_4c;
 } Node;
-
-/* fn_1_7F3AC */
-typedef struct Fn935E4Car {
-    u8 pad0[0x1c];
-    Fn935E4Node *field_1c;
-} Fn935E4Car;
 
 /* fn_1_7F3AC */
 typedef struct {
@@ -2186,56 +2162,6 @@ struct Unk_1_8E728 {
     u32 field_e4[5];
     u32 field_f8[5][4];
 };
-
-/* fn_1_8E7D0 */
-typedef struct Fn8E7D0Part {
-    u8 pad_0[0x8];
-    void *unk_8;
-    void *unk_C;
-    u8 pad_10[0x10];
-} Fn8E7D0Part;
-
-/* fn_1_8E7D0 */
-typedef struct Fn8E7D0Car {
-    s32 unk_0;
-    s32 unk_4[5];
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    u32 unk_28;
-    u8 pad_2C[0x5C];
-    u32 unk_88;
-    s32 unk_8C;
-    s32 unk_90;
-    u32 unk_94;
-    u8 unk_98;
-    u8 pad_99[0x3];
-    u32 unk_9C;
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 pad_A6[0x2];
-    Vec3 unk_A8;
-    f32 unk_B4;
-    f32 unk_B8;
-    u32 unk_BC[5];
-    u32 unk_D0[5];
-    u32 unk_E4[5];
-    u32 unk_F8[5][4];
-    Fn8E7D0Part unk_148;
-    Fn8E7D0Part unk_168;
-    Fn8E7D0Part unk_188;
-    Fn8E7D0Part unk_1A8;
-    Fn8E7D0Part unk_1C8;
-    Fn8E7D0Part unk_1E8;
-    Fn8E7D0Part unk_208[20];
-    u8 unk_488[0x30];
-    u32 unk_4B8;
-    u32 unk_4BC;
-    u32 unk_4C0;
-    u8 unk_4C4;
-} Fn8E7D0Car;
 
 /* fn_1_8E7D0 */
 typedef struct Fn8E7D0Rec {
@@ -4467,14 +4393,14 @@ void fn_1_8E448(Car *obj, u32 value);
 void fn_1_8E450(uptr value);
 void fn_1_8E480(void);
 void fn_1_8E4A4(sptr id, uptr flags, void *arg);
-void fn_1_8E728(struct Unk_1_8E728 *p, u8 arg1);
+void fn_1_8E728(Fn8E7D0Car *p, u8 arg1);
 void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2);
-void fn_1_8F198(Fn1_8F198_Object *obj, s32 idx, u32 mask, u32 mask2);
-void fn_1_8F45C(Fn1_8F45C_Object *obj);
-void fn_1_8F494(Fn1_8F494_Object *obj);
-void fn_1_8F5A4(Fn1_8F5A4_Object *obj);
-void fn_1_8F62C(Fn8F62CCar *car);
-void fn_1_8FE74(Fn8FE74Obj *arg0, Fn8FE74Entry *arg1, s32 arg2);
+void fn_1_8F198(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2);
+void fn_1_8F45C(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2);
+void fn_1_8F494(Fn8E7D0Car *obj);
+void fn_1_8F5A4(Fn8E7D0Car *obj);
+void fn_1_8F62C(Fn8E7D0Car *car);
+void fn_1_8FE74(Fn8E7D0Car *arg0, Fn8E7D0Part *arg1, s32 arg2);
 u32 fn_1_900B4(void);
 void fn_1_900C4(void);
 void fn_1_9012C(Fn9012CCar *car);
@@ -4482,47 +4408,47 @@ void fn_1_913FC(Fn1913FCCar *car);
 void fn_1_924CC(void);
 void fn_1_9250C(void *arg0);
 void fn_1_92530(void *arg0);
-void fn_1_92554(Car92554 *car, s32 arg1);
-void fn_1_933D8(CarObject *arg0, EventObject *arg1, u32 arg2);
-void fn_1_934CC(CarObject *arg0, EventObject *arg1, u32 arg2);
-void fn_1_935E4(Fn935E4Car *arg0, void *arg1, void *arg2, f32 arg3);
-void fn_1_93734(CarObject_93734 *car, void *name);
-void fn_1_943F8(CarObject *car, void *name, f32 blend);
+void fn_1_92554(Fn8E7D0Car *car, s32 arg1);
+void fn_1_933D8(Fn8E7D0Car *arg0, Fn8E7D0Part *arg1, s32 arg2);
+void fn_1_934CC(Fn8E7D0Car *arg0, Fn8E7D0Part *arg1, char *name);
+void fn_1_935E4(Fn8E7D0Car *arg0, void *arg1, void *arg2, f32 arg3);
+void fn_1_93734(Fn8E7D0Car *car, void *name);
+void fn_1_943F8(Fn8E7D0Car *car, void *name, f32 blend);
 const char *fn_1_950E8(Fn1950E8Data *data);
-s32 fn_1_95120(Fn195120Owner *owner);
-void fn_1_95158(Fn195158Car *car);
+s32 fn_1_95120(Fn8E7D0Part *owner);
+void fn_1_95158(Fn8E7D0Car *car);
 void fn_1_95210(void *arg0);
 void fn_1_95238(uptr arg0, EventList_95158 *arg1);
-void fn_1_9550C(Owner *owner, Config *config);
+void fn_1_9550C(Fn8E7D0Car *owner, Config *config);
 void fn_1_956B8(Fn1956B8Data *data);
 void fn_1_956EC(s32 id, u32 mask);
-void fn_1_95950(uptr arg0);
-void fn_1_95EF0(void *arg0, s32 arg_sp0);
+void fn_1_95950(Fn8E7D0Car *arg0);
+void fn_1_95EF0(Fn8E7D0Car *arg0);
 void fn_1_96130(void *arg0);
-void fn_1_9617C(CarResourceState *car, void *resource);
-void fn_1_961F0(Fn1961F0Owner *owner);
-void fn_1_96230(Fn196230Obj *obj, s32 idx, u32 mask1, u32 mask2, s32 flag);
-void fn_1_96630(Fn196630Object *object, u32 arg1, u32 arg2);
+void fn_1_9617C(Fn8E7D0Part *car, void *resource);
+void fn_1_961F0(Fn8E7D0Part *owner);
+void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag);
+void fn_1_96630(Fn8E7D0Car *object, u32 arg1, u32 arg2);
 void fn_1_96664(void *arg0, void *arg1, void *arg2);
-void fn_1_966A0(Fn1966A0Object *object);
-void fn_1_967A8(Fn1967A8Object *arg0, void *arg1);
-void fn_1_968FC(Fn1968FCObject *object);
-u16 fn_1_96968(Fn196968Object *object, void *arg1);
-u16 fn_1_969E8(Fn1969E8Owner *owner, void *arg1);
-u16 fn_1_96A68(Fn196A68Object *object, void *arg1);
-void fn_1_96AE8(void *base, void *arg1);
+void fn_1_966A0(Fn8E7D0Car *object);
+void fn_1_967A8(Fn8E7D0Car *arg0, void *arg1);
+void fn_1_968FC(Fn8E7D0Car *object);
+u16 fn_1_96968(void *arg, void *arg1);
+u16 fn_1_969E8(void *arg, void *arg1);
+u16 fn_1_96A68(void *arg, void *arg1);
+u16 fn_1_96AE8(void *base, void *arg1);
 u16 fn_1_96B14(void *base, void *arg1, s32 index);
-u16 fn_1_96BC0(Fn196BC0Object *object, void *arg1);
+u16 fn_1_96BC0(void *arg, void *arg1);
 void fn_1_96C40(void *arg0);
-void fn_1_96F20(CarData_96F20 *car);
-s32 fn_1_97174(Fn197174Owner *owner, void *arg1, void *arg2);
+void fn_1_96F20(Fn8E7D0Car *car);
+s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
 void fn_1_97204(void *arg0, void *arg1);
-void fn_1_9724C(void);
-void fn_1_97288(struct fn_1_97288_Arg0 *arg0);
+void fn_1_9724C(Fn8E7D0Car *rob);
+void fn_1_97288(Fn8E7D0Car *arg0);
 void fn_1_977BC(Rob *rob, RobView *arg1);
-s16 fn_1_97F1C(Fn197F1CObject *object, s16 index);
-u32 fn_1_97F80(Fn197F80Object *rob, const char *name);
-s32 fn_1_98104(Fn198104Obj *obj);
+s16 fn_1_97F1C(Fn8E7D0Car *object, s16 index);
+u8 fn_1_97F80(Fn8E7D0Car *rob, const char *name);
+s16 fn_1_98104(Fn8E7D0Car *obj);
 s32 fn_1_9818C(u32 arg0);
 
 /* TU A data */

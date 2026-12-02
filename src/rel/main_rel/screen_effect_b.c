@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
@@ -109,23 +110,6 @@ typedef struct Fn195158Data Fn195158Data;
 struct Fn195158Data {
     u8 unk_00[0x08];
     Fn195158Object *unk_08;
-};
-
-typedef struct Fn195158Car Fn195158Car;
-
-struct Fn195158Car {
-    u8 unk_00[0xA0];
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 unk_A6[0x02];
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-    f32 unk_B4;
-    f32 unk_B8;
-    u8 unk_BC[0x94];
-    Fn195158Data *unk_150;
 };
 
 typedef struct {
@@ -272,11 +256,6 @@ typedef struct Fn935E4Node {
     u8 pad38[0x14];
     u8 field_4c;
 } Fn935E4Node;
-
-typedef struct Fn935E4Car {
-    u8 pad0[0x1c];
-    Fn935E4Node *field_1c;
-} Fn935E4Car;
 
 typedef struct {
     u32 flags;
@@ -563,9 +542,9 @@ extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_556B8(void *value);
 extern void fn_1_A722C(void);
 extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
-extern void fn_1_95158(Fn195158Car *car);
-extern s32 fn_1_97174(EventNode *arg0, s32 arg1, void *arg2);
-extern void fn_1_93734(CarObject *arg0, void *arg1);
+extern void fn_1_95158(Fn8E7D0Car *car);
+extern s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
+extern void fn_1_93734(Fn8E7D0Car *car, void *name);
 extern Fn1967A8Resource *fn_1_41518(void *arg0);
 extern void fn_1_41C18(Fn1967A8Resource *arg0, void *arg1);
 extern u16 fn_1_96968(void *arg, void *arg1);
@@ -581,10 +560,10 @@ extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 extern f32 lbl_8006D534(Vec3 *a, Vec3 *b);
 extern Triple lbl_1_rodata_3BE8;
 extern void fn_1_55210(void *value);
-extern void fn_1_966A0(Fn1_8F494_Object *obj);
-extern void fn_1_8F5A4(Fn1_8F5A4_Object *obj);
-extern void fn_1_968FC(Fn1_8F5A4_Object *obj);
-extern void fn_1_943F8(Fn935E4Car *, f32, void *);
+extern void fn_1_966A0(Fn8E7D0Car *object);
+extern void fn_1_8F5A4(Fn8E7D0Car *obj);
+extern void fn_1_968FC(Fn8E7D0Car *object);
+extern void fn_1_943F8(Fn8E7D0Car *car, void *name, f32 blend);
 extern s16 fn_1_6B48(s32 index);
 extern s32 fn_1_6F84(void);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
@@ -690,8 +669,6 @@ typedef struct {
 
 typedef struct Fn195158Data Fn195158Data;
 
-
-typedef struct Fn195158Car Fn195158Car;
 
 
 

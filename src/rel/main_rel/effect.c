@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
 #include "game/main_rel/car_types.h"
 #include "dolphin/gx_wgpipe.h"
@@ -2410,12 +2411,6 @@ typedef struct {
 } Node;
 
 /* fn_1_635BC */
-typedef struct Fn935E4Car {
-    u8 pad0[0x1c];
-    Fn935E4Node *field_1c;
-} Fn935E4Car;
-
-/* fn_1_635BC */
 typedef struct {
     u8 pad0[0x24];
     void *field_24;
@@ -3367,17 +3362,17 @@ extern s32 fn_1_8C66C(s16 index);
 extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
 extern void fn_1_8E084(Car *, u32 *, s32);
 extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
-extern void fn_1_8F5A4(Fn1_8F5A4_Object *obj);
-extern void fn_1_93734(CarObject *arg0, void *arg1);
-extern void fn_1_943F8(Fn935E4Car *, f32, void *);
-extern void fn_1_95158(Fn195158Car_635BC *car);
-extern void fn_1_966A0(Fn1_8F494_Object *obj);
-extern void fn_1_968FC(Fn1_8F5A4_Object *obj);
-extern u16 fn_1_96968(Fn196968Object_635BC *object, void *arg1);
-extern u16 fn_1_969E8(Fn1969E8Owner_635BC *owner, void *arg1);
-extern u16 fn_1_96A68(Fn196A68Object_635BC *object, void *arg1);
-extern u16 fn_1_96BC0(Fn196BC0Object_635BC *object, void *arg1);
-extern s32 fn_1_97174(EventNode *arg0, s32 arg1, void *arg2);
+extern void fn_1_8F5A4(Fn8E7D0Car *obj);
+extern void fn_1_93734(Fn8E7D0Car *car, void *name);
+extern void fn_1_943F8(Fn8E7D0Car *car, void *name, f32 blend);
+extern void fn_1_95158(Fn8E7D0Car *car);
+extern void fn_1_966A0(Fn8E7D0Car *object);
+extern void fn_1_968FC(Fn8E7D0Car *object);
+extern u16 fn_1_96968(void *arg, void *arg1);
+extern u16 fn_1_969E8(void *arg, void *arg1);
+extern u16 fn_1_96A68(void *arg, void *arg1);
+extern u16 fn_1_96BC0(void *arg, void *arg1);
+extern s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
 extern void *fn_1_9CE1C(const char *, s32);
 extern f32 fn_1_9E14C(s32, void *, f32);
 extern void fn_1_9EA94(void *);

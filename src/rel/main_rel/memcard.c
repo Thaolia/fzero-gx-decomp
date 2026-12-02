@@ -21,6 +21,7 @@
 #define lbl_1_data_3D11C hdr_data_3D11C
 #define lbl_1_data_3D124 hdr_data_3D124
 #include "types.h"
+#include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/card_request.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
@@ -68,7 +69,6 @@ typedef f32 Mtx[3][4];
 
 typedef struct Fn195158Object Fn195158Object;
 typedef struct Fn195158Data Fn195158Data;
-typedef struct Fn195158Car Fn195158Car;
 typedef struct Fn1967A8Resource Fn1967A8Resource;
 typedef struct Fn196968Object Fn196968Object;
 typedef struct Fn1969E8Owner Fn1969E8Owner;
@@ -418,22 +418,6 @@ struct Fn195158Data {
 };
 
 /* fn_1_AA590 */
-struct Fn195158Car {
-    u8 unk_00[0xA0];
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 unk_A6[0x02];
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-    f32 unk_B4;
-    f32 unk_B8;
-    u8 unk_BC[0x94];
-    Fn195158Data *unk_150;
-};
-
-/* fn_1_AA590 */
 typedef struct {
     u8 pad0[0x12];
     u16 field_12;
@@ -578,12 +562,6 @@ typedef struct Fn935E4Node {
     u8 pad38[0x14];
     u8 field_4c;
 } Fn935E4Node;
-
-/* fn_1_AA590 */
-typedef struct Fn935E4Car {
-    u8 pad0[0x1c];
-    Fn935E4Node *field_1c;
-} Fn935E4Car;
 
 /* fn_1_AA590 */
 typedef struct A7B5C_Mtx {
@@ -1707,24 +1685,24 @@ extern void fn_1_8B9B8(void *);
 extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
 extern void fn_1_8E1E8(void);
 extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
-extern void fn_1_8E7D0(Fn1_8F45C_Object *obj);
-extern void fn_1_8F5A4(Fn1_8F5A4_Object *obj);
-extern void fn_1_92554(void *arg0, s32 arg1);
-extern void fn_1_93734(CarObject *car, void *name);
-extern void fn_1_943F8(Fn935E4Car *, f32, void *);
-extern void fn_1_95158(Fn195158Car *car);
+extern void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2);
+extern void fn_1_8F5A4(Fn8E7D0Car *obj);
+extern void fn_1_92554(Fn8E7D0Car *car, s32 arg1);
+extern void fn_1_93734(Fn8E7D0Car *car, void *name);
+extern void fn_1_943F8(Fn8E7D0Car *car, void *name, f32 blend);
+extern void fn_1_95158(Fn8E7D0Car *car);
 extern void fn_1_95210(void *arg0);
-extern void fn_1_95EF0(void *arg0, s32 arg_sp0);
-extern void fn_1_961F0(void *obj);
-extern void fn_1_966A0(Fn1_8F494_Object *obj);
-extern void fn_1_968FC(Fn1_8F5A4_Object *obj);
-extern u16 fn_1_96968(Fn196968Object *object, void *arg1);
-extern u16 fn_1_969E8(Fn1969E8Owner *owner, void *arg1);
-extern u16 fn_1_96A68(Fn196A68Object *object, void *arg1);
-extern void fn_1_96AE8(void *base, void *arg1);
-extern u16 fn_1_96BC0(Fn196BC0Object *object, void *arg1);
-extern s32 fn_1_97174(EventNode *arg0, s32 arg1, void *arg2);
-extern void fn_1_9724C(void);
+extern void fn_1_95EF0(Fn8E7D0Car *arg0);
+extern void fn_1_961F0(Fn8E7D0Part *owner);
+extern void fn_1_966A0(Fn8E7D0Car *object);
+extern void fn_1_968FC(Fn8E7D0Car *object);
+extern u16 fn_1_96968(void *arg, void *arg1);
+extern u16 fn_1_969E8(void *arg, void *arg1);
+extern u16 fn_1_96A68(void *arg, void *arg1);
+extern u16 fn_1_96AE8(void *base, void *arg1);
+extern u16 fn_1_96BC0(void *arg, void *arg1);
+extern s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
+extern void fn_1_9724C(Fn8E7D0Car *rob);
 extern void fn_1_A2DC4(u32);
 extern void fn_1_A5AA0(void *buffer, void *destination);
 extern void fn_1_A5C98(void *);
