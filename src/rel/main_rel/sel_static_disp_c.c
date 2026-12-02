@@ -6,6 +6,7 @@
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/sel_static_disp_bss.h"
 #include "font.h"
 #include "rel/main_rel/game.h"
@@ -95,14 +96,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -155,11 +148,6 @@ typedef struct Fn14E09CRef {
     Fn14E09CValue *value;
 } Fn14E09CRef;
 
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
 typedef struct DispNode {
     u8 pad[4];
     f32 value;
@@ -208,11 +196,6 @@ typedef struct {
 u8 pad8[8];
 Val *value;
 } Ref;
-
-typedef struct {
-u8 pad344[0x344];
-Ref *ref;
-} Obj;
 
 typedef struct CompareEntry {
     s16 index;
@@ -432,7 +415,7 @@ extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_D3884(void *name);
-extern void fn_1_14D728(Source *source, Display *displays);
+extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);
@@ -4009,10 +3992,10 @@ u32 fn_1_14D6D8(s16 index) {
 /* fzgx:begin fn_1_14D728 */
 typedef struct { uptr values[75]; } InitTable;
 
-void fn_1_14D728(Source *source, Display *displays) {
+void fn_1_14D728(Source *source, StaticDispRecord *displays) {
     char * data = (((char *)&lbl_1_data_43E78));
     InitTable table;
-    struct { Display * value; } current;
+    struct { StaticDispRecord * value; } current;
     Source * base;
     struct { s16 * value; } index_ptr;
     s16 group;
@@ -4047,11 +4030,11 @@ void fn_1_14D728(Source *source, Display *displays) {
             {
                 char buffer[0x20];
                 sprintf(buffer, data + 0x135c, ((table.values)[index]));
-                fn_1_12A7C4( (const char *)(buffer), (void *)((char *)current.value + 0x20), 0x320);
+                fn_1_12A7C4( (const char *)(buffer), (void *)(current.value->text), 0x320);
             }
         }
         index_ptr.value++;
-        current.value = (Display *)((u8 *)current.value + 0x360);
+        current.value = (StaticDispRecord *)((u8 *)current.value + sizeof(StaticDispRecord));
     }
 }
 /* fzgx:end fn_1_14D728 */
@@ -4075,8 +4058,8 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
     p1 = arg1;
     p0 = arg0;
     for (i = 0; i < arg2; i++) {
-        fn_1_14D728( (Source *)(p0), (Display *)(p1));
-        p1 += 0xa20;
+        fn_1_14D728( (Source *)(p0), (StaticDispRecord *)(p1));
+        p1 += sizeof(StaticDispSet);
         p0 += 0x10;
     }
 
@@ -4128,8 +4111,8 @@ void fn_1_14D994(u8 *arg0, u32 arg1, int flag)
         j.value = 0;
         q.ptr = arg0;
         for (; j.value < 25; j.value++) {
-            fn_1_14D728((Source *)p, (Display *)q.ptr);
-            q.ptr += 0xa20;
+            fn_1_14D728((Source *)p, (StaticDispRecord *)q.ptr);
+            q.ptr += sizeof(StaticDispSet);
             p++;
         }
         fn_1_12AB38(d + 0x1388);
@@ -4137,8 +4120,8 @@ void fn_1_14D994(u8 *arg0, u32 arg1, int flag)
         fn_1_12AB38(d + 0x138c);
         q_else = arg0;
         for (k = 0; k < 25; k++) {
-            fn_1_14D728((Source *)p, (Display *)q_else);
-            q_else += 0xa20;
+            fn_1_14D728((Source *)p, (StaticDispRecord *)q_else);
+            q_else += sizeof(StaticDispSet);
             p++;
         }
         fn_1_12AB38(d + 0x1388);
@@ -4168,38 +4151,31 @@ void fn_1_14DB48(u32 *state, void *arg1, u32 arg2) {
         packet.values[1] = base[0x81ac - 0x10000];
         packet.values[2] = base[0x81b4 - 0x10000];
         fn_1_12AB38(lbl_1_data_45204);
-        fn_1_14D728( (Source *)(&packet), (Display *)(arg1));
+        fn_1_14D728( (Source *)(&packet), (StaticDispRecord *)(arg1));
         fn_1_12AB38(&lbl_1_data_45200);
     }
 }
 /* fzgx:end fn_1_14DB48 */
 
 /* fzgx:begin fn_1_14DBCC */
-typedef struct {
-    u8 pad[0x340];
-    void *field_340;
-    void *fields_344[4];
-    u8 tail[0xc];
-} Fn1_14DBCC_Item;
-
-void fn_1_14DBCC(Fn1_14DBCC_Item *arg0) {
-    Fn1_14DBCC_Item *base;
+void fn_1_14DBCC(StaticDispRecord *arg0) {
+    StaticDispRecord *base;
     s16 i;
     s16 j;
-    Fn1_14DBCC_Item *item;
+    StaticDispRecord *item;
 
     base = arg0;
     for (i = 0; (u32)i < 3; i++) {
         item = base;
         for (j = 0; j < 4; j++) {
-            if (item->fields_344[j] != 0) {
-                fn_800711A8(item->fields_344[j]);
-                item->fields_344[j] = 0;
+            if (item->handle[j] != 0) {
+                fn_800711A8(item->handle[j]);
+                item->handle[j] = 0;
             }
         }
-        if (base->field_340 != 0) {
-            fn_80071718(base->field_340);
-            base->field_340 = 0;
+        if (base->object != 0) {
+            fn_80071718(base->object);
+            base->object = 0;
         }
         base++;
     }
@@ -4207,19 +4183,12 @@ void fn_1_14DBCC(Fn1_14DBCC_Item *arg0) {
 /* fzgx:end fn_1_14DBCC */
 
 /* fzgx:begin fn_1_14DC68 */
-typedef struct {
-    u8 pad_0[0x340];
-    void *unk_340;
-    void *unk_344;
-    u8 pad_348[0x18];
-} fn_1_14DC68_StaticDispEntry;
-
-void fn_1_14DC68(fn_1_14DC68_StaticDispEntry *arg0, s16 arg1) {
+void fn_1_14DC68(StaticDispRecord *arg0, s16 arg1) {
     struct { s16 value; } k;
     s16 j;
-    fn_1_14DC68_StaticDispEntry *cursor;
-    fn_1_14DC68_StaticDispEntry *base;
-    fn_1_14DC68_StaticDispEntry *p;
+    StaticDispRecord *cursor;
+    StaticDispRecord *base;
+    StaticDispRecord *p;
     s16 i;
 
     if (lbl_1_bss_6D82C != 0) {
@@ -4236,19 +4205,19 @@ void fn_1_14DC68(fn_1_14DC68_StaticDispEntry *arg0, s16 arg1) {
         for (j = 0; j < 3u; j++) {
             cursor = base;
             for (k.value = 0; k.value < 4; k.value++) {
-                if (cursor->unk_344 != 0) {
-                    fn_800711A8(cursor->unk_344);
-                    cursor->unk_344 = 0;
+                if (cursor->handle[0] != 0) {
+                    fn_800711A8(cursor->handle[0]);
+                    cursor->handle[0] = 0;
                 }
-                cursor = (fn_1_14DC68_StaticDispEntry *)((u8 *)cursor + 4);
+                cursor = (StaticDispRecord *)((u8 *)cursor + sizeof(void *));
             }
-            if (base->unk_340 != 0) {
-                fn_80071718(base->unk_340);
-                base->unk_340 = 0;
+            if (base->object != 0) {
+                fn_80071718(base->object);
+                base->object = 0;
             }
-            base = (fn_1_14DC68_StaticDispEntry *)((u8 *)base + 0x360);
+            base = (StaticDispRecord *)((u8 *)base + sizeof(StaticDispRecord));
         }
-        p = (fn_1_14DC68_StaticDispEntry *)((u8 *)p + 0xa20);
+        p = (StaticDispRecord *)((u8 *)p + sizeof(StaticDispSet));
     }
 
     fn_1_12AB38(&lbl_1_data_45200);
@@ -4267,10 +4236,10 @@ static inline u8 *fn_1_14DD68_find(u8 *base) {
 
     for (; (u32)i < 3; i++) {
         if (((s16)fn_1_14F344( (s16)((s16)(*(s16 *)p)))) == 0) {
-            result = base + i * 0x360 + 0x23c;
+            result = base + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_A;
             break;
         }
-        p += 0x360;
+        p += sizeof(StaticDispRecord);
     }
     return result;
 }
@@ -4292,10 +4261,10 @@ static inline u8 *fn_1_14DDF4_find(u8 *base) {
 
     for (; (u32)i < 3; i++) {
         if (((s16)fn_1_14F344( (s16)((s16)(*(s16 *)p)))) == 0) {
-            result = base + i * 0x360 + 0x228;
+            result = base + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_B;
             break;
         }
-        p += 0x360;
+        p += sizeof(StaticDispRecord);
     }
     return result;
 }
@@ -4336,10 +4305,10 @@ void *r = 0;
 s16 i;
 for (i = 0; (u32)i < 3; i++) {
 if (fn_1_14F344(*entry) == 0) {
-r = (u8 *)base + i * 0x360 + off;
+r = (u8 *)base + i * sizeof(StaticDispRecord) + off;
 break;
 }
-entry = (s16 *)((u8 *)entry + 0x360);
+entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
 }
 return r;
 }
@@ -4351,10 +4320,10 @@ i = 0;
 entry = base;
 for (; (u32)i < 3; i++) {
 if (fn_1_14F344(*entry) == 0) {
-r = (u8 *)base + i * 0x360 + off;
+r = (u8 *)base + i * sizeof(StaticDispRecord) + off;
 break;
 }
-entry = (s16 *)((u8 *)entry + 0x360);
+entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
 }
 return r;
 }
@@ -4367,7 +4336,7 @@ int arg4;
 f64 arg5;
 {
 s16 *entry;
-Obj *obj;
+StaticDispRecord *obj;
 s16 i;
 int same;
 void *value;
@@ -4377,26 +4346,26 @@ fn_1_55FF0(arg5);
 }
 i = 0;
 entry = arg0;
-obj = (Obj *)((u8 *)arg0 + (arg3 << 2));
+obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
 for (; (u32)i < 3; i++) {
 if (fn_1_14F344(*entry) == 0) {
-value = obj->ref->value->value;
+value = ((Ref *)obj->handle[0])->value->value;
 if (value != 0) {
 fn_80072558();
-fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * 0x360));
+fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
 if (same || arg4 != 0) {
 fn_1_556B8(value);
 } else {
 fn_1_55210(value);
 }
 fn_1_151C78();
-*arg1 = fn_1_14DEC8_find(arg0, 0x23c);
-*arg2 = fn_1_14DEC8_find2(arg0, 0x228);
+*arg1 = fn_1_14DEC8_find(arg0, STATIC_DISP_POINT_A);
+*arg2 = fn_1_14DEC8_find2(arg0, STATIC_DISP_POINT_B);
 break;
 }
 }
-entry = (s16 *)((u8 *)entry + 0x360);
-obj = (Obj *)((u8 *)obj + 0x360);
+entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
 }
 }
 /* fzgx:end fn_1_14DEC8 */
@@ -4427,14 +4396,14 @@ void fn_1_14E078(void *parts, void *part, s16 index, f32 alpha)
 
 /* fzgx:begin fn_1_14E09C */
 void fn_1_14E09C(arg0, arg1, arg2, arg3, arg4)
-Fn14E09CObj *arg0;
+StaticDispRecord *arg0;
 void *arg1;
 s16 arg2;
 int arg3;
 f64 arg4;
 {
     s16 *entry;
-    Fn14E09CObj *obj;
+    StaticDispRecord *obj;
     s16 i;
     int same;
     void *value;
@@ -4446,10 +4415,10 @@ f64 arg4;
         }
 
         entry = (s16 *)arg0;
-        obj = (Fn14E09CObj *)((u8 *)arg0 + (arg2 << 2));
+        obj = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = obj->ref->value->value;
+                value = ((Fn14E09CRef *)obj->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(arg1);
                     fn_80072558();
@@ -4462,8 +4431,8 @@ f64 arg4;
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj = (Fn14E09CObj *)((u8 *)obj + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
         }
     }
 }
@@ -4499,11 +4468,6 @@ typedef struct {
     void **value;
 } fn_1_14E1E0_Inner;
 
-typedef struct {
-    unsigned char pad[0x344];
-    fn_1_14E1E0_Inner *inner;
-} fn_1_14E1E0_Record;
-
 void fn_1_14E1E0(arg0, arg1, arg2, arg3, arg4)
 void *arg0;
 void *arg1;
@@ -4512,7 +4476,7 @@ int arg3;
 f64 arg4;
 {
     unsigned char *p;
-    fn_1_14E1E0_Record *q;
+    StaticDispRecord *q;
     s16 i;
     int same;
     void *value;
@@ -4524,11 +4488,11 @@ f64 arg4;
         }
 
         p = (unsigned char *)arg0;
-        q = (fn_1_14E1E0_Record *)(p + arg2 * 4);
+        q = (StaticDispRecord *)(p + arg2 * sizeof(void *));
         i = 0;
         while ((u32)i < 3) {
             if (fn_1_14F344(*(s16 *)p) == 2) {
-                value = *q->inner->value;
+                value = *((fn_1_14E1E0_Inner *)q->handle[0])->value;
                 if (value != 0) {
                     lbl_8006E0A4(arg1);
                     fn_80072558();
@@ -4541,8 +4505,8 @@ f64 arg4;
                     fn_1_151C78();
                 }
             }
-            p += 0x360;
-            q = (fn_1_14E1E0_Record *)((unsigned char *)q + 0x360);
+            p += sizeof(StaticDispRecord);
+            q = (StaticDispRecord *)((unsigned char *)q + sizeof(StaticDispRecord));
             i++;
         }
     }
@@ -4558,15 +4522,10 @@ typedef struct {
     u8 pad_0[0x8];
     fn_1_14E2DC_Val *value;
 } fn_1_14E2DC_Ref;
-typedef struct {
-    u8 pad_0[0x344];
-    fn_1_14E2DC_Ref *ref;
-} fn_1_14E2DC_Obj;
 
-
-/* fn_1_14DEC8 (the body), inlined with arg4 = 0, its two searches for the record + 0x23C / + 0x228 written out */
+/* fn_1_14DEC8 (the body), inlined with arg4 = 0, its two searches for the record + STATIC_DISP_POINT_A / + STATIC_DISP_POINT_B written out */
 static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 arg3, f32 arg5) {
-    fn_1_14E2DC_Obj *obj;
+    StaticDispRecord *obj;
     s16 *entry;
     void *r;
     s16 *p;
@@ -4582,13 +4541,13 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
         fn_1_55FF0(arg5);
     }
     entry = arg0;
-    obj = (fn_1_14E2DC_Obj *)((u8 *)arg0 + (arg3 << 2));
+    obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
     for (i = 0; (u32)i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            value = obj->ref->value->value;
+            value = ((fn_1_14E2DC_Ref *)obj->handle[0])->value->value;
             if (value != 0) {
                 fn_80072558();
-                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * 0x360));
+                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
                 if (same) {
                     fn_1_556B8(value);
                 } else {
@@ -4599,10 +4558,10 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
                 p1 = arg0;
                 for (j = 0; (u32)j < 3; j++) {
                     if (fn_1_14F344(*p1) == 0) {
-                        r1 = (u8 *)arg0 + j * 0x360 + 0x23C;
+                        r1 = (u8 *)arg0 + j * sizeof(StaticDispRecord) + STATIC_DISP_POINT_A;
                         break;
                     }
-                    p1 = (s16 *)((u8 *)p1 + 0x360);
+                    p1 = (s16 *)((u8 *)p1 + sizeof(StaticDispRecord));
                 }
                 *arg1 = r1;
                 r = 0;
@@ -4610,17 +4569,17 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
                 p = arg0;
                 for (; (u32)j < 3; j++) {
                     if (fn_1_14F344(*p) == 0) {
-                        r = (u8 *)arg0 + j * 0x360 + 0x228;
+                        r = (u8 *)arg0 + j * sizeof(StaticDispRecord) + STATIC_DISP_POINT_B;
                         break;
                     }
-                    p = (s16 *)((u8 *)p + 0x360);
+                    p = (s16 *)((u8 *)p + sizeof(StaticDispRecord));
                 }
                 *arg2 = r;
                 break;
             }
         }
-        entry = (s16 *)((u8 *)entry + 0x360);
-        obj = (fn_1_14E2DC_Obj *)((u8 *)obj + 0x360);
+        entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+        obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
     }
 }
 
@@ -4632,14 +4591,14 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
     void *cockpit_point = 0;
     void *booster_point = 0;
     s16 *entry;
-    fn_1_14E2DC_Obj *slot;
-    fn_1_14E2DC_Obj *obj;
+    StaticDispRecord *slot;
+    StaticDispRecord *obj;
     void *value;
     int same;
     s16 i;
 
     fn_1_14E2DC_body(parts, &cockpit_point, &booster_point, index, alpha);
-    slot = (fn_1_14E2DC_Obj *)((u8 *)parts + (index << 2));
+    slot = (StaticDispRecord *)((u8 *)parts + index * sizeof(void *));
     lbl_8006DAEC();
     same = lbl_1_rodata_9C30 == alpha;
     if (cockpit_point != 0) {
@@ -4650,7 +4609,7 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
         obj = slot;
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = obj->ref->value->value;
+                value = ((fn_1_14E2DC_Ref *)obj->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(cockpit_point);
                     fn_80072558();
@@ -4663,8 +4622,8 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj = (fn_1_14E2DC_Obj *)((u8 *)obj + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
         }
     }
     lbl_8006DBE4();
@@ -4676,7 +4635,7 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
         entry = parts;
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 2) {
-                value = slot->ref->value->value;
+                value = ((fn_1_14E2DC_Ref *)slot->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(booster_point);
                     fn_80072558();
@@ -4689,8 +4648,8 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            slot = (fn_1_14E2DC_Obj *)((u8 *)slot + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            slot = (StaticDispRecord *)((u8 *)slot + sizeof(StaticDispRecord));
         }
     }
     lbl_8006DC20();
@@ -4705,17 +4664,17 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
 
 #pragma opt_lifetimes off
 
-/* Returns base + i * 0x360 + off for the first of three entries whose kind is 0. */
+/* Returns base + i * sizeof(StaticDispRecord) + off for the first of three entries whose kind is 0. */
 static inline void *fn_1_14E5E4_find(void *base, int off) {
     s16 i;
     s16 *entry = base;
     void *r = 0;
     for (i = 0; i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            r = (u8 *)base + i * 0x360 + off;
+            r = (u8 *)base + i * sizeof(StaticDispRecord) + off;
             break;
         }
-        entry = (entry + 0x360);
+        entry = ((s16 *)((u8 *)entry + sizeof(StaticDispRecord)));
     }
     return r;
 }
@@ -4728,17 +4687,17 @@ static inline void *fn_1_14E5E4_find2(void *base, int off) {
     entry = base;
     for (; i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            r = (u8 *)base + i * 0x360 + off;
+            r = (u8 *)base + i * sizeof(StaticDispRecord) + off;
             break;
         }
-        entry = (entry + 0x360);
+        entry = ((s16 *)((u8 *)entry + sizeof(StaticDispRecord)));
     }
     return r;
 }
 
 /* Same-TU siblings fn_1_14DEC8 / fn_1_14E09C (and its kind-2 twin), inlined here by retail. */
 static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int arg4, f32 arg5) {
-    Obj *obj;
+    StaticDispRecord *obj;
     s16 *entry;
     s16 i;
     int same;
@@ -4753,13 +4712,13 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
 
     i = 0;
     entry = arg0;
-    obj = (Obj *)((u8 *)arg0 + (arg3 << 2));
+    obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
     for (; (u32)i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            value = obj->ref->value->value;
+            value = ((Ref *)obj->handle[0])->value->value;
             if (value != 0) {
                 fn_80072558();
-                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * 0x360));
+                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
                 if (same || arg4 != 0) {
                     fn_1_556B8(value);
                 } else {
@@ -4770,10 +4729,10 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
                 second = arg0;
                 for (i = 0; (u32)i < 3; i++) {
                     if (fn_1_14F344(*(s16 *)second) == 0) {
-                        value = (u8 *)arg0 + i * 0x360 + 0x23c;
+                        value = (u8 *)arg0 + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_A;
                         break;
                     }
-                    second = (u8 *)second + 0x360;
+                    second = (u8 *)second + sizeof(StaticDispRecord);
                 }
                 second = 0;
                 *arg1 = value;
@@ -4781,16 +4740,16 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
                 value = arg0;
                 for (; (u32)i < 3; i++) {
                     if (fn_1_14F344(*(s16 *)value) == 0) {
-                        second = (u8 *)arg0 + i * 0x360 + 0x228;
+                        second = (u8 *)arg0 + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_B;
                         break;
                     }
-                    value = (u8 *)value + 0x360;
+                    value = (u8 *)value + sizeof(StaticDispRecord);
                 }
                 break;
             }
         }
-        entry = (s16 *)((u8 *)entry + 0x360);
-        obj = (Obj *)((u8 *)obj + 0x360);
+        entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+        obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
     }
     *argB = second;
 }
@@ -4798,8 +4757,8 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
 static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int arg3, f32 arg4) {
     s16 i;
     void *value;
-    Obj *obj;
-    Obj *obj2;
+    StaticDispRecord *obj;
+    StaticDispRecord *obj2;
     s16 *entry;
     int same;
 
@@ -4810,10 +4769,10 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
         }
 
         entry = arg0;
-        obj = (Obj *)((u8 *)arg0 + (arg2 << 2));
+        obj = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = obj->ref->value->value;
+                value = ((Ref *)obj->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(arg1);
                     fn_80072558();
@@ -4826,8 +4785,8 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj = (Obj *)((u8 *)obj + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
         }
     }
     lbl_8006DBE4();
@@ -4838,10 +4797,10 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
         }
 
         entry = arg0;
-        obj2 = (Obj *)((u8 *)arg0 + (arg2 << 2));
+        obj2 = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 2) {
-                value = obj2->ref->value->value;
+                value = ((Ref *)obj2->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(argB);
                     fn_80072558();
@@ -4854,8 +4813,8 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj2 = (Obj *)((u8 *)obj2 + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj2 = (StaticDispRecord *)((u8 *)obj2 + sizeof(StaticDispRecord));
         }
     }
 }

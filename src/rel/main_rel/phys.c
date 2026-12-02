@@ -4,6 +4,7 @@
 #include "game/pad.h"
 #include "rel/main_rel/phys.h"
 #include "psvec.h"
+#include "game/main_rel/car_types.h"
 #include "rel/main_rel/bg_for.h"
 #include "rel/main_rel/spline.h"
 #include "mathutil_lc.h"
@@ -220,8 +221,8 @@ unsigned char pad216[0x0e];
 f32 field224;
 unsigned char pad228[0x24d];
 u8 field475;
-unsigned char pad476[0x26];
-E8938State *field49c;
+unsigned char pad476[0xe];
+CarBodyLinks links;
 unsigned char pad4a0[0xc];
 f32 field4ac;
 unsigned char pad4b0[0xe3];
@@ -5441,7 +5442,7 @@ fn_80072558();
 f=(*(f32 *)(((u8 *)fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_6780_20))) ;
 fn_1_5621C(f,f,f,f);
 for (i=2;i<=34;i++) {
-if (*v2->field49c->current+3 < i || *v2->field49c->current-2 > i) continue;
+if (*((E8938State *)v2->links.unk_49C)->current+3 < i || *((E8938State *)v2->links.unk_49C)->current-2 > i) continue;
 sprintf(name,(char *)(p_lbl_1_data_3DC98+0x680),i);
 if (i==11) sprintf(name,(char *)(p_lbl_1_data_3DC98+0x68c));
 entry=E8938_find(name);
@@ -5463,7 +5464,7 @@ visible=0; near=0; middle=0;
 p=E8938_get_impl(p_lbl_1_bss_7AE88,i,k) ;
 lbl_8006DFE8(&p->matrix);
 if(fn_1_54F5C(&p->render->center,p->render->radius,(((p->sx>p->sy?p->sx:p->sy))>p->sz?((p->sx>p->sy?p->sx:p->sy)):p->sz) )) visible=1;
-difference=p->sector-*v2->field49c->current;
+difference=p->sector-*((E8938State *)v2->links.unk_49C)->current;
 distance=difference < 0 ? -difference : difference;
 if(distance<2) near=1;
 else if(distance<4) middle=1;

@@ -6,6 +6,7 @@
 #include "rel/customize/customize_callback.h"
 #include "rel/customize/customize_files.h"
 #include "rel/customize/customize_entry.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/game_mode.h"
 
 typedef struct Fn3AF8Arg {
@@ -95,7 +96,7 @@ extern s32 lbl_3_bss_120[8];
 extern CustomizePanel lbl_3_bss_20;
 extern uptr lbl_3_bss_20854[3];
 extern CustomizeEntry lbl_3_bss_20860[4];
-extern u8 lbl_3_bss_21960[10368];
+extern u8 lbl_3_bss_21960[4 * sizeof(StaticDispSet)];
 extern u8 lbl_3_bss_2437C[44];
 extern u32 lbl_3_bss_243A8[6];
 extern u32 lbl_3_bss_243C0[0x2070];
@@ -425,7 +426,7 @@ u32 _prolog__lbl_3_bss_24370__fzgx_offset_0;
 #else
 #define _prolog__fzgx_obj_lbl_3_bss_20860 lbl_3_bss_20860
 FZGX_OWNER(lbl_3_bss_21960);
-#define _prolog__fzgx_obj_lbl_3_bss_21960 (*(u8 (*)[10368])(lbl_3_bss_21960__fzgx_owner + 0x0))
+#define _prolog__fzgx_obj_lbl_3_bss_21960 (*(u8 (*)[4 * sizeof(StaticDispSet)])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
 #define _prolog__fzgx_obj_lbl_3_bss_241E0 (*(PrologSlot (*)[4])(lbl_3_bss_241E0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_24370);
@@ -3148,7 +3149,7 @@ FZGX_OWNER(lbl_3_bss_20854);
 #define fn_3_381C__fzgx_obj_lbl_3_bss_20854 (*(u32 (*)[3])(lbl_3_bss_20854__fzgx_owner + 0x0))
 #define fn_3_381C__fzgx_obj_lbl_3_bss_20860 (*(u32 (*)[sizeof(lbl_3_bss_20860) / sizeof(u32)])lbl_3_bss_20860)
 FZGX_OWNER(lbl_3_bss_21960);
-#define fn_3_381C__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[2592])(lbl_3_bss_21960__fzgx_owner + 0x0))
+#define fn_3_381C__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[4 * sizeof(StaticDispSet) / 4])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
 #define fn_3_381C__fzgx_obj_lbl_3_bss_241E0 (*(u32 (*)[100])(lbl_3_bss_241E0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_24370);
@@ -3411,7 +3412,7 @@ FZGX_OWNER(lbl_3_bss_20854);
 #define fn_3_39F0__fzgx_obj_lbl_3_bss_20854 (*(u32 (*)[3])(lbl_3_bss_20854__fzgx_owner + 0x0))
 #define fn_3_39F0__fzgx_obj_lbl_3_bss_20860 (*(u32 (*)[sizeof(lbl_3_bss_20860) / sizeof(u32)])lbl_3_bss_20860)
 FZGX_OWNER(lbl_3_bss_21960);
-#define fn_3_39F0__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[2592])(lbl_3_bss_21960__fzgx_owner + 0x0))
+#define fn_3_39F0__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[4 * sizeof(StaticDispSet) / 4])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
 #define fn_3_39F0__fzgx_obj_lbl_3_bss_241E0 (*(u32 (*)[100])(lbl_3_bss_241E0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_24370);
@@ -4124,7 +4125,7 @@ FZGX_OWNER(lbl_3_bss_20854);
 #define fn_3_4380__lbl_3_bss_20854 (*(u32 (*)[3])(lbl_3_bss_20854__fzgx_owner + 0x0))
 #define fn_3_4380__lbl_3_bss_20860 (*(u32 (*)[sizeof(lbl_3_bss_20860) / sizeof(u32)])lbl_3_bss_20860)
 FZGX_OWNER(lbl_3_bss_21960);
-#define fn_3_4380__lbl_3_bss_21960 (*(u8 (*)[10368])(lbl_3_bss_21960__fzgx_owner + 0x0))
+#define fn_3_4380__lbl_3_bss_21960 (*(u8 (*)[4 * sizeof(StaticDispSet)])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
 #define fn_3_4380__lbl_3_bss_241E0 (*(f32 (*)[100])(lbl_3_bss_241E0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_24370);
@@ -4373,7 +4374,7 @@ FZGX_OWNER(lbl_3_bss_20854);
 FZGX_OWNER(lbl_3_bss_20860);
 #define fn_3_48E0__lbl_3_bss_20860 (*(CustomizeEntry (*)[4])(lbl_3_bss_20860__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_21960);
-#define fn_3_48E0__lbl_3_bss_21960 (*(u8 (*)[10368])(lbl_3_bss_21960__fzgx_owner + 0x0))
+#define fn_3_48E0__lbl_3_bss_21960 (*(u8 (*)[4 * sizeof(StaticDispSet)])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
 #define fn_3_48E0__lbl_3_bss_241E0 (*(f32 (*)[100])(lbl_3_bss_241E0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_24370);

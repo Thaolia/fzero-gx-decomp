@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
@@ -2652,67 +2653,12 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u8 pad_0[0x14c];
-    Vec3 pos;
-    u8 pad_158[0x200 - 0x158];
-    f32 unk_200;
-} Fn183D28Body;
-
-/* fn_1_112F40 */
-typedef struct {
-    u8 pad_0[0x8];
-    Vec3 dir;
-    f32 radius;
-} Fn183D28Target;
-
-/* fn_1_112F40 */
-typedef struct {
-    s16 limit;
-    s16 pad_2;
-    Fn183D28Target **target;
-    u8 pad_8[4];
-} Fn183D28Entry;
-
-/* fn_1_112F40 */
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Target **target;
-} Fn183D28Slot;
-
-/* fn_1_112F40 */
-typedef struct {
-    u8 pad_0[0x344];
-    Fn183D28Slot *slots[1];
-} Fn183D28Alt;
-
-/* fn_1_112F40 */
-typedef struct {
-    u8 pad_0[0x320];
-    s16 index;
-    u8 pad_322[0xa];
-    Fn183D28Body *body;
-    Fn183D28Entry entries[6];
-    u8 pad_378[0x18];
-    u32 flags;
-    u8 pad_394[0xc];
-    Fn183D28Alt *alt;
-} Fn183D28Car;
-
-/* fn_1_112F40 */
-typedef struct {
     u32 flags;
     u8 pad_4[0x5];
     u8 count;
     u8 pad_A[0x14AE];
     f64 pad_14B8;
 } CarTestInfo;
-
-/* fn_1_112F40 */
-typedef struct {
-    u8 pad_0[0x3ba];
-    s16 state;
-    u8 pad_3BC[0x84];
-} CarTestCar;
 
 /* fn_1_112F40 */
 typedef struct RopeMtx {
@@ -4008,9 +3954,9 @@ extern u32 fn_1_58C4(void);
 extern u32 fn_1_5910(void);
 extern s32 fn_1_6B48(u32 index);
 extern s32 fn_1_6EC0(u8);
-extern s8 fn_1_84124(Fn183D28Car *, s8, s8, u8 *);
-extern s8 fn_1_84408(CarTestCar *);
-extern s8 fn_1_84644(Fn183D28Body *);
+extern s8 fn_1_84124(Car *, s8, s8, u8 *);
+extern s8 fn_1_84408(Car *);
+extern s8 fn_1_84644(CarBody *);
 extern void *fn_1_86254(s32);
 extern Car_12907C *fn_1_8627C(s32);
 extern void fn_1_862A8(s32, struct Vec3 *);
@@ -4020,7 +3966,7 @@ extern s8 fn_1_86624(void);
 extern s32 fn_1_86678(s32 arg);
 extern u32 fn_1_86810(s32);
 extern f32 fn_1_8CAF4(s16, u32);
-extern void fn_1_8E084(CarTestCar *, u32 *, s32);
+extern void fn_1_8E084(Car *, u32 *, s32);
 extern const char *fn_1_950E8(void *);
 extern void fn_1_9D0EC(u32, u32, void*, void*);
 extern void fn_1_9E5B8(void *);

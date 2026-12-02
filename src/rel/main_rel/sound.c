@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "fzgx_interior.h"
 #include "rel_module.h"
 #include "dolphin/types.h"
@@ -67,10 +68,7 @@ typedef struct {
     u8 b5 : 3;
 } BssCC0;
 
-typedef struct SoundCar {
-    u8 pad_0[0x4B0];
-    s16 unk_4B0;
-} SoundCar;
+typedef CarBody SoundCar;
 
 typedef struct {
     f32 x, y, z;
@@ -89,53 +87,6 @@ typedef struct {
     f32 pitch;
 } SndSlot;
 
-typedef struct {
-    u8 pad_0[0x3ba];
-    s16 state;
-    u8 pad_3BC[0x84];
-} CarTestCar;
-
-typedef struct {
-    u8 pad_0[0x14c];
-    Fn183D28Vec3 pos;
-    u8 pad_158[0x200 - 0x158];
-    f32 unk_200;
-} Fn183D28Body;
-
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Vec3 dir;
-    f32 radius;
-} Fn183D28Target;
-
-typedef struct {
-    s16 limit;
-    s16 pad_2;
-    Fn183D28Target **target;
-    u8 pad_8[4];
-} Fn183D28Entry;
-
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Target **target;
-} Fn183D28Slot;
-
-typedef struct {
-    u8 pad_0[0x344];
-    Fn183D28Slot *slots[1];
-} Fn183D28Alt;
-
-typedef struct {
-    u8 pad_0[0x320];
-    s16 index;
-    u8 pad_322[0xa];
-    Fn183D28Body *body;
-    Fn183D28Entry entries[6];
-    u8 pad_378[0x18];
-    u32 flags;
-    u8 pad_394[0xc];
-    Fn183D28Alt *alt;
-} Fn183D28Car;
 extern const f32 lbl_1_rodata_42E0;
 extern u32 lbl_801A6410;
 extern u32 OSGetSoundMode(void);
@@ -337,11 +288,11 @@ extern const f32 lbl_1_rodata_4530;
 extern const f32 lbl_1_rodata_4534;
 extern const f32 lbl_1_rodata_4538;
 extern const f32 lbl_1_rodata_453C;
-extern s8 fn_1_84408(CarTestCar *);
-extern void fn_1_8E084(CarTestCar *, u32 *, s32);
-extern s8 fn_1_84124(Fn183D28Car *, s8, s8, u8 *);
+extern s8 fn_1_84408(Car *);
+extern void fn_1_8E084(Car *, u32 *, s32);
+extern s8 fn_1_84124(Car *, s8, s8, u8 *);
 extern void lbl_8006DFE8(Fn183D28Vec3 *);
-extern s8 fn_1_84644(Fn183D28Body *);
+extern s8 fn_1_84644(CarBody *);
 
 /* fzgx:begin fn_1_9FE74 */
 // Initialize the sound resource and register it with the sound system.
@@ -4861,10 +4812,10 @@ void fzgx_bss_order(void) {
 /* Number of the car's four units with bit 2 set. */
 #define FN_1_A4268_COUNT(n, car)                                   \
     n = 0;                                                         \
-    if ((*(u32 *)((u8 *)(car) + 0x244) & 0x4) != 0) { n = 1; }     \
-    if ((*(u32 *)((u8 *)(car) + 0x2A0) & 0x4) != 0) { n++; }       \
-    if ((*(u32 *)((u8 *)(car) + 0x2FC) & 0x4) != 0) { n++; }       \
-    if ((*(u32 *)((u8 *)(car) + 0x358) & 0x4) != 0) { n++; }
+    if ((((CarBody *)(car))->unk_244[0].unk_0 & 0x4) != 0) { n = 1; }     \
+    if ((((CarBody *)(car))->unk_244[1].unk_0 & 0x4) != 0) { n++; }       \
+    if ((((CarBody *)(car))->unk_244[2].unk_0 & 0x4) != 0) { n++; }       \
+    if ((((CarBody *)(car))->unk_244[3].unk_0 & 0x4) != 0) { n++; }
 
 static inline u8 fn_1_A4268_CountUnits(void *id) {
     u8 count = 0;

@@ -597,7 +597,7 @@ v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
 v2 = (sptr)(*(u8 *)((u8 *)arg0));
 v1 = (uptr)(*(fn_8_DD64_Obj_4_bss_5680_Target * *)&lbl_8_bss_550);
-if ((uptr)v2 == *(u8 *)((u8 *)v1 + 13)) {
+if ((uptr)v2 == ((fn_8_DD64_Obj_4_bss_5680_Target *)v1)->unk_D) {
 uptr b14;
 v2 = (sptr)((v0 + 6));
 v1 = (uptr)&lbl_801A63D0;
@@ -618,7 +618,7 @@ v4 = b14;
 v1 = sprintf((char *)v1, (const char *)(uptr)v2, v3, v4);
 }
 v1 = (uptr)(*(fn_8_DD64_Obj_4_bss_5680_Target * *)&lbl_8_bss_550);
-v1 = *(u8 *)((u8 *)v1 + 13);
+v1 = ((fn_8_DD64_Obj_4_bss_5680_Target *)v1)->unk_D;
 v1 = (*(u8 *)((u8 *)arg0) - v1);
 if (v1 < 0) {
 v1 += 4;

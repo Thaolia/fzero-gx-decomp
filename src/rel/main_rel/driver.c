@@ -419,27 +419,12 @@ typedef struct CarR29 {
     f32 unk_14;
 } CarR29;
 
-typedef struct Vec3f {
-    f32 x, y, z;
-} Vec3f;
-
 typedef struct {
     u32 x;
     u32 y;
     u32 z;
 } Triple;
 
-typedef struct {
-    u8 **unk_00;
-    void *unk_04;
-    u32 pad_08;
-} Fn1_87448_Slot;
-
-typedef struct {
-    u8 pad_00[0x330];
-    u32 unk_330;
-    Fn1_87448_Slot unk_334[1];
-} Fn1_87448_Obj;
 
 typedef struct {
     u8 pad_00[2];
@@ -575,11 +560,9 @@ typedef struct RelModule {
     void *bss;
 } RelModule;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
+#include "game/main_rel/car_types.h"
+/* the three consecutive pointers at Car::unk_394 */
+#define CAR_SLOT(c, i) (*(void **)((u8 *)(c) + (i) * (s32)sizeof(void *) + (uptr)&((Car *)0)->unk_394))
 extern char *strcpy(char *dst, const char *src);
 extern size_t strlen(const char *str);
 extern u32 fn_1_451C(void);
@@ -686,19 +669,9 @@ typedef struct {
     f32 x, y, z;
 } fn_1_A7294_Vec3;
 
-typedef struct {
-    u8 pad_0[0x324];
-    u32 unk_324;
-    s8 unk_328;
-    u8 pad_329[0x67];
-    u32 unk_390;
-    void *unk_394[3];
-    uptr unk_3a0;
-    u8 pad_3a4[0x9C];
-} A7294Elem;
 
-void fn_1_A7294(A7294Elem *arg0, u32 count) {
-    A7294Elem *e;
+void fn_1_A7294(Car *arg0, u32 count) {
+    Car *e;
     u32 i;
     s32 t;
     s32 j;
@@ -709,13 +682,13 @@ void fn_1_A7294(A7294Elem *arg0, u32 count) {
     for (i = 0; i < count; i++) {
         e = arg0 + i;
         for (t = 0; t < 3; t++) {
-            e->unk_394[t] = 0;
+            CAR_SLOT(e, t) = 0;
         }
     }
 
     e = arg0;
     for (i = 0; i < count; i++, e++) {
-        c = e->unk_328;
+        c = e->kind;
         if (c < 0) {
             continue;
         }
@@ -732,10 +705,10 @@ void fn_1_A7294(A7294Elem *arg0, u32 count) {
                 v = fn_1_12CCB0(c, (j - 1));
             }
             if (v >= 0) {
-                if (!(c >= 0x29 && e->unk_3a0 != 0)) {
+                if (!(c >= 0x29 && e->unk_3A0 != 0)) {
                     vec = 0;
                 } else {
-                    s16 k = *(s16 *)(e->unk_3a0 + 0x360);
+                    s16 k = e->unk_3A0[1].unk_0;
                     if (k >= 0x19 && k <= 0x31) {
                         vec = &lbl_1_data_35864[(k - 0x19) * 0xC];
                     } else {
@@ -744,12 +717,12 @@ void fn_1_A7294(A7294Elem *arg0, u32 count) {
                 }
                 if (vec) {
                     fn_1_A7294_Vec3 tmp;
-                    psvec_add(vec, fn_1_14DD68((void *)e->unk_3a0), &tmp);
+                    psvec_add(vec, fn_1_14DD68((void *)e->unk_3A0), &tmp);
                     vec = &tmp;
                 }
-                e->unk_394[j] = (void *)fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x9e);
-                if (e->unk_394[j] != 0) {
-                    fn_1_A7E60(c, v, e->unk_394[j], e->unk_324, vec);
+                CAR_SLOT(e, j) = (void *)fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x9e);
+                if (CAR_SLOT(e, j) != 0) {
+                    fn_1_A7E60(c, v, CAR_SLOT(e, j), e->unk_324, vec);
                 }
             }
         }
@@ -766,24 +739,15 @@ typedef struct Slot {
     u8 pad_0[0x108];
     Resource *unk_108;
 } Slot;
-typedef struct Entry {
-    u8 pad_0[0x328];
-    s8 unk_328;
-    u8 pad_329[0x6B];
-    Slot *unk_394[3];
-    u8 pad_3A0[0x18];
-    s16 unk_3B8;
-    u8 pad_3BA[0x86];
-} Entry;
 
 
 #pragma opt_common_subs off
 static inline Slot * fn_1_A744C_array_read(Slot * *array, s32 index) { return array[index]; }
-void fn_1_A744C(Entry *entries, u32 count) {
+void fn_1_A744C(Car *entries, u32 count) {
     char buffer[128];
     s16 variant;
     s32 j;
-    Entry *subentry;
+    Car *subentry;
     s32 driver;
     char * lab_t0;
     s32 variantArg;
@@ -792,18 +756,18 @@ void fn_1_A744C(Entry *entries, u32 count) {
     Resource *resource;
     s32 variantChoice;
     u32 i;
-    Entry *entry;
+    Car *entry;
     char * lab_t0_;
     fn_80006E10( (const char *)((uptr)"chara/"));
-    for (i = 0, entry = entries; i < count; i++, entry = (Entry *)((char *)entry + 0x440)) {
-        variant = entry->unk_3B8 % 4;
+    for (i = 0, entry = entries; i < count; i++, entry = (Car *)((char *)entry + sizeof(Car))) {
+        variant = entry->cv % 4;
         if (variant != 0) {
             subentry = entry;
             variantChoice = variant;
             variantArg = variant;
-            driver = entry->unk_328;
-            for (j = 0; j < 3; j++, subentry = (Entry *)((char *)subentry + 4)) {
-                slot = fn_1_A744C_array_read(subentry->unk_394, 0);
+            driver = entry->kind;
+            for (j = 0; j < 3; j++, subentry = (Car *)((char *)subentry + sizeof(void *))) {
+                slot = fn_1_A744C_array_read((Slot **)&subentry->unk_394, 0);
                 if (slot != 0) {
                     if (j == 0) {
                         index = fn_1_12C930(driver);
@@ -834,12 +798,7 @@ void fn_1_A744C(Entry *entries, u32 count) {
 /* fzgx:end fn_1_A744C */
 
 /* fzgx:begin fn_1_A75DC */
-typedef struct {
-    u8 pad_0[0x328];
-    s8 unk_328;
-    u8 pad_329[0x6b];
-    void *unk_394;
-} Fn1A75dcObject;
+typedef Car Fn1A75dcObject;
 
 typedef struct {
     u8 pad_0[0x108];
@@ -869,7 +828,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
     char buffer[0x80];
 
     fn_80006E10( (const char *)((uptr)"chara/"));
-    index = obj->unk_328;
+    index = obj->kind;
     entry = obj;
     i = 0;
     while (i < 3) {
@@ -899,7 +858,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
             }
         }
         i++;
-        entry = (Fn1A75dcObject *)((u8 *)entry + 4);
+        entry = (Fn1A75dcObject *)((u8 *)entry + sizeof(void *));
     }
     fn_80006E10( (const char *)((uptr)".."));
 }
@@ -914,10 +873,8 @@ typedef struct FnA7728Resource {
     void *field_108;
 } FnA7728Resource;
 
-typedef struct FnA7728Object {
-    u8 pad_394[0x394];
-    FnA7728Resource *field_394;
-} FnA7728Object;
+typedef Car FnA7728Object;
+#define A7728_RES(o) ((FnA7728Resource *)((FnA7728Object *)(o))->unk_394)
 
 void fn_1_A7728(FnA7728Object *objects) {
     u8 *object;
@@ -926,20 +883,20 @@ void fn_1_A7728(FnA7728Object *objects) {
     object = (u8 *)objects;
     index = 0;
     for (;;) {
-        if (((FnA7728Object *)object)->field_394 != 0) {
-            if (((FnA7728Object *)object)->field_394->field_108 != 0) {
-                fn_80071718(((FnA7728Object *)object)->field_394->field_108);
-                ((FnA7728Object *)object)->field_394->field_108 = 0;
+        if (A7728_RES(object) != 0) {
+            if (A7728_RES(object)->field_108 != 0) {
+                fn_80071718(A7728_RES(object)->field_108);
+                A7728_RES(object)->field_108 = 0;
             }
-            if (((FnA7728Object *)object)->field_394->field_104 != 0) {
-                fn_800711A8(((FnA7728Object *)object)->field_394->field_104);
-                ((FnA7728Object *)object)->field_394->field_104 = 0;
+            if (A7728_RES(object)->field_104 != 0) {
+                fn_800711A8(A7728_RES(object)->field_104);
+                A7728_RES(object)->field_104 = 0;
             }
-            fn_1_46B4(lbl_801A6410, ((FnA7728Object *)object)->field_394, "driver.c", 0x115);
-            ((FnA7728Object *)object)->field_394 = 0;
+            fn_1_46B4(lbl_801A6410, A7728_RES(object), "driver.c", 0x115);
+            ((FnA7728Object *)object)->unk_394 = 0;
         }
         index++;
-        object += 4;
+        object += sizeof(void *);
         if (index >= 3) {
             break;
         }
@@ -948,22 +905,15 @@ void fn_1_A7728(FnA7728Object *objects) {
 /* fzgx:end fn_1_A7728 */
 
 /* fzgx:begin fn_1_A77DC */
-typedef struct FnA77DCObject {
-    u8 pad_32c[0x32c];
-    void *field_32c;
-    u8 pad_330[0x64];
-    void *field_394[3];
-    u8 pad_3a0[0x1a];
-    s16 field_3ba;
-} FnA77DCObject;
+typedef Car FnA77DCObject;
 
 void fn_1_A77DC(FnA77DCObject *object) {
     s32 index;
 
-    if (object->field_3ba == 0 || object->field_3ba == 1) {
+    if (object->lod == 0 || object->lod == 1) {
         for (index = 0; index < 3; index++) {
-            if (object->field_394[index] != 0) {
-                fn_1_A8528(object->field_394[index], object->field_32c);
+            if (CAR_SLOT(object, index) != 0) {
+                fn_1_A8528(CAR_SLOT(object, index), object->body);
             }
         }
     }
@@ -971,26 +921,21 @@ void fn_1_A77DC(FnA77DCObject *object) {
 /* fzgx:end fn_1_A77DC */
 
 /* fzgx:begin fn_1_A7854 */
-typedef struct FnA7854Object {
-    u8 pad_394[0x394];
-    void *item;
-    u8 pad_398[0x22];
-    s16 field_3ba;
-} FnA7854Object;
+typedef Car FnA7854Object;
 
 void fn_1_A7854(FnA7854Object *object, s32 arg1) {
     FnA7854Object *cursor;
     s32 index;
 
-    if (object->field_3ba == 0 || object->field_3ba == 1) {
+    if (object->lod == 0 || object->lod == 1) {
         index = 0;
         cursor = object;
         do {
-            if (cursor->item != 0) {
-                fn_1_A8270(cursor->item, arg1);
+            if (CAR_SLOT(cursor, 0) != 0) {
+                fn_1_A8270((struct fn_1_A8270_Arg0 *)CAR_SLOT(cursor, 0), arg1);
             }
             index++;
-            cursor = (FnA7854Object *)((u8 *)cursor + 4);
+            cursor = (FnA7854Object *)((u8 *)cursor + sizeof(void *));
         } while (index < 3);
     }
 }
@@ -1381,12 +1326,6 @@ typedef struct Sig_fn_1_41418_Fn41418Data {
 
 
 
-typedef struct fn_1_8D988_CarObject { u8 pad_0[0x40]; void *unk_40; } fn_1_8D988_CarObject;
-
-typedef struct fn_1_8D988_Car {
-    u32 unk_0; s16 unk_4; u8 pad_6[0x46e]; s8 unk_474; u8 pad_475[0xf];
-    fn_1_8D988_CarObject *unk_484; u8 pad_488[0x86]; u8 unk_50e; u8 pad_50f[0x111];
-} fn_1_8D988_Car;
 
 
 

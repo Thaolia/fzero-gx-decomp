@@ -4,6 +4,7 @@
 #include "rel/main_rel/effect_car.h"
 #include "game/vec3.h"
 #include "rel/main_rel/car.h"
+#include "game/main_rel/car_types.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "lc_mtx.h"
@@ -51,17 +52,8 @@ struct fn_1_6AF70_lbl_801A66A0 {
 
 
 
-typedef struct Car68B6C {
-    u8 pad0[0x390];
-    u32 flags;
-    u8 pad394[0x26];
-    s16 state;
-} Car68B6C;
-
-typedef struct Car69BCC {
-    u8 pad0[0x390];
-    u32 flags;
-} Car69BCC;
+typedef Car Car68B6C;
+typedef Car Car69BCC;
 
 
 
@@ -504,7 +496,7 @@ void fn_1_68284(uptr arg0) {
     data = FZGX_MMU_ADDR(U32_AT(arg0,0x38));
     active = 0;
     state = fn_1_868C0(id);
-    level = S16_AT(state,0x3ba);
+    level = ((Car *)state)->lod;
     fn_1_862D4(id, &loc_5C);
     count = fn_1_58C4();
     fn_1_681C(0,loc_8);
@@ -549,8 +541,8 @@ void fn_1_68284(uptr arg0) {
         fn_1_6F404((void *)arg0,&loc_38);
         return;
     }
-    U32_AT(state,0x390) &= ~0x200000;
-    U32_AT(state,0x390) &= ~0x1000000;
+    ((Car *)state)->unk_390 &= ~0x200000;
+    ((Car *)state)->unk_390 &= ~0x1000000;
     S16_AT(arg0,0x5c) = 0;
     S16_AT(arg0,0xb2) = 0;
     if (level >= 5 && S8_AT(data,0x475) == -1) return;
@@ -710,9 +702,9 @@ void fn_1_68B6C(s8 a, s8 b) {
     carA = fn_1_868C0(a);
     carB = fn_1_868C0(b);
     {
-        s32 state = carA->state;
-        if (carA->flags & 0x1000000) return;
-        if (carB->flags & 0x1000000) return;
+        s32 state = carA->lod;
+        if (carA->unk_390 & 0x1000000) return;
+        if (carB->unk_390 & 0x1000000) return;
         if (state >= 3 && pa->camera == -1) return;
     }
 
@@ -1193,7 +1185,7 @@ void fn_1_69BCC(Effect69BCC *effect) {
     if (source == NULL) {
         return;
     }
-    if (((Car69BCC *)fn_1_868C0(effect->id))->flags & 0x1000000) {
+    if (((Car69BCC *)fn_1_868C0(effect->id))->unk_390 & 0x1000000) {
         return;
     }
     prev = effect->offset;
@@ -4568,7 +4560,7 @@ void fn_1_6F404(void *arg0, void *arg1) {
         fn_1_71768( (uptr)(arg0), (uptr)(arg1));
         fn_1_702A0(arg0, arg1, (0x14U), (1U));
     }
-    if (!((*(s32 *)((u8 *)(temp_r27) + 912)) & 0x01000000) && !((*(s32 *)((u8 *)(temp_r30) + 1420)) & 0x10)) {
+    if (!((((Car *)temp_r27)->unk_390) & 0x01000000) && !((*(s32 *)((u8 *)(temp_r30) + 1420)) & 0x10)) {
         if (!((*(s32 *)(temp_r30)) & 2)) {
             temp_f1 = *(f32 *)((u8 *)(temp_r30) + 380);
             if (temp_f1 > tbl->unk_320) {

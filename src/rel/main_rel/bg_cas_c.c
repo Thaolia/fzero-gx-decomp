@@ -695,10 +695,7 @@ void fn_1_FCF74(void) {
 typedef s32 (*Fn)(void *);
 typedef void (*DrawFn)(void *, void *);
 
-typedef struct {
-    u8 pad_0[0x320];
-    s16 unk_320;
-} Ctx;
+typedef Car Ctx;
 
 typedef struct {
     u8 pad_0[0x40F0];
@@ -760,10 +757,10 @@ void fn_1_FCFA4(void *arg0) {
         if (p == 0) {
             ok = 0;
         } else {
-            cur = ((u8 *)&lbl_1_data_3EFB0)[p->unk_320];
+            cur = ((u8 *)&lbl_1_data_3EFB0)[p->index];
             if ((s16)status == 2 && state == 6) {
                 tmp_call4 = camera_get_output();
-                if (!(tmp_call4 == p->unk_320)) {
+                if (!(tmp_call4 == p->index)) {
                     ok = 0;
                 } else {
                     goto allowed; /* fzgx-allow: S1 shared success block matches retail control flow */
@@ -772,12 +769,12 @@ void fn_1_FCFA4(void *arg0) {
                 goto allowed; /* fzgx-allow: S1 shared success block matches retail control flow */
             } else {
                 /* fzgx-allow: S2 retail reloads the counter independently of the saved value */
-                nxt = (u8)(((volatile u8 *)&lbl_1_data_3EFB0)[p->unk_320] + 1);
-                ((u8 *)&lbl_1_data_3EFB0)[p->unk_320] = nxt;
+                nxt = (u8)(((volatile u8 *)&lbl_1_data_3EFB0)[p->index] + 1);
+                ((u8 *)&lbl_1_data_3EFB0)[p->index] = nxt;
                 if (nxt >= lim) {
-                    ((u8 *)&lbl_1_data_3EFB0)[p->unk_320] = 0;
+                    ((u8 *)&lbl_1_data_3EFB0)[p->index] = 0;
                 }
-                if (!(cur == p->unk_320)) {
+                if (!(cur == p->index)) {
                     ok = 0;
                 } else {
                     goto allowed; /* fzgx-allow: S1 shared success block matches retail control flow */
@@ -1496,20 +1493,20 @@ if (obj == ((void *)0) || obj->unk_3A4 == 0 || (tbl = obj->unk_3A0) == ((void *)
 (sel = base->unk_8) == ((void *)0) ) {
 return;
 }
-a = *(s16 *)&tbl[0];
+a = tbl[0].unk_0;
 b = sel[0].unk_0;
-if (a == b && *(s16 *)&tbl[1] == sel[1].unk_0 && *(s16 *)&tbl[2] == sel[2].unk_0 && base->unk_4 == 0) {
+if (a == b && tbl[1].unk_0 == sel[1].unk_0 && tbl[2].unk_0 == sel[2].unk_0 && base->unk_4 == 0) {
 if (base->unk_5 == *ctx->view) {
 cas_draw_nested(ref, ctx);
 }
 } else if (base->unk_4 != 0) {
 idx = *ctx->view;
-if (*(s16 *)&tbl[idx] == sel[idx].unk_0) {
+if (tbl[idx].unk_0 == sel[idx].unk_0) {
 cas_draw_single(ref, ctx, base);
 }
 } else {
 idx = *ctx->view;
-if (base->unk_5 == idx && *(s16 *)&tbl[idx] == sel[idx].unk_0) {
+if (base->unk_5 == idx && tbl[idx].unk_0 == sel[idx].unk_0) {
 if (a != b) {
 cas_draw_single(ref, ctx, base);
 } else {

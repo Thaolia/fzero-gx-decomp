@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "game/main_rel/car_types.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
@@ -516,12 +517,6 @@ typedef struct {
     u8 pad_ae[0x6];
     f32 scale;
 } Fn59EE4Effect;
-
-/* fn_1_59EE4 */
-typedef struct {
-    u8 pad_0[0x3ba];
-    s16 mode;
-} Fn59EE4Racer;
 
 /* fn_1_59EE4 */
 typedef struct {
@@ -1211,67 +1206,12 @@ typedef struct {
 
 /* fn_1_5DFA4 */
 typedef struct {
-    u8 pad_0[0x14c];
-    Fn183D28Vec3 pos;
-    u8 pad_158[0x200 - 0x158];
-    f32 unk_200;
-} Fn183D28Body;
-
-/* fn_1_5DFA4 */
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Vec3 dir;
-    f32 radius;
-} Fn183D28Target;
-
-/* fn_1_5DFA4 */
-typedef struct {
-    s16 limit;
-    s16 pad_2;
-    Fn183D28Target **target;
-    u8 pad_8[4];
-} Fn183D28Entry;
-
-/* fn_1_5DFA4 */
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Target **target;
-} Fn183D28Slot;
-
-/* fn_1_5DFA4 */
-typedef struct {
-    u8 pad_0[0x344];
-    Fn183D28Slot *slots[1];
-} Fn183D28Alt;
-
-/* fn_1_5DFA4 */
-typedef struct {
-    u8 pad_0[0x320];
-    s16 index;
-    u8 pad_322[0xa];
-    Fn183D28Body *body;
-    Fn183D28Entry entries[6];
-    u8 pad_378[0x18];
-    u32 flags;
-    u8 pad_394[0xc];
-    Fn183D28Alt *alt;
-} Fn183D28Car;
-
-/* fn_1_5DFA4 */
-typedef struct {
     u32 flags;
     u8 pad_4[0x5];
     u8 count;
     u8 pad_A[0x14AE];
     f64 pad_14B8;
 } CarTestInfo;
-
-/* fn_1_5DFA4 */
-typedef struct {
-    u8 pad_0[0x3ba];
-    s16 state;
-    u8 pad_3BC[0x84];
-} CarTestCar;
 
 /* fn_1_5DFA4 */
 struct fn_1_5DFA4_lbl_1_rodata_2950 {
@@ -3408,9 +3348,9 @@ extern void fn_1_69BBC(void *car);
 extern void fn_1_69BCC(void *effect);
 extern s32 fn_1_6EC0(u8);
 extern u32 fn_1_707C(u32);
-extern s8 fn_1_84124(Fn183D28Car *, s8, s8, u8 *);
-extern s8 fn_1_84408(CarTestCar *);
-extern s8 fn_1_84644(Fn183D28Body *);
+extern s8 fn_1_84124(Car *, s8, s8, u8 *);
+extern s8 fn_1_84408(Car *);
+extern s8 fn_1_84644(CarBody *);
 extern void *fn_1_86254(int);
 extern u32 fn_1_862A8(u32, struct Sig_fn_1_862A8_fn_1_862A8_Arg1 *);
 extern void fn_1_862D4(int, void *);
@@ -3425,7 +3365,7 @@ extern u32 fn_1_867CC(u32, void *);
 extern void *fn_1_868C0(s8);
 extern s32 fn_1_8C66C(s16 index);
 extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
-extern void fn_1_8E084(CarTestCar *, u32 *, s32);
+extern void fn_1_8E084(Car *, u32 *, s32);
 extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
 extern void fn_1_8F5A4(Fn1_8F5A4_Object *obj);
 extern void fn_1_93734(CarObject *arg0, void *arg1);
@@ -4913,7 +4853,7 @@ void fn_1_59EE4(Fn59EE4Effect *effect) {
     s32 n;
     s16 count;
 
-    if (((Fn59EE4Racer *)fn_1_868C0(effect->id))->mode >= 5) {
+    if (((Car *)fn_1_868C0(effect->id))->lod >= 5) {
         Fn59EE4Owner *owner = fn_1_86254(effect->id);
         if ((s8)owner->camera == -1 || fn_1_6EC0(owner->camera) == 0 ||
             camera_get_entry_field_0xa4(owner->camera) != 0) {
@@ -7002,7 +6942,7 @@ void fn_1_5F9B8(fn_1_5F9B8_Effect *effect) {
     f32 dist;
 
     fn_1_867CC(effect->id, camera);
-    players = *(s16 *)((u8 *)fn_1_868C0(effect->id) + 0x3ba);
+    players = ((Car *)fn_1_868C0(effect->id))->lod;
     player = fn_1_86254(effect->id);
     if (players >= 3 && *(s8 *)((u8 *)player + 0x475) == -1) {
         return;
@@ -9474,7 +9414,7 @@ void fn_1_652F4(fn_1_652F4_Effect *effect) {
 
     object = effect->unk_08;
     fn_1_867CC(object->unk_18, temp);
-    level = *(s16 *)((u8 *)fn_1_868C0(object->unk_18) + 0x3ba);
+    level = ((Car *)fn_1_868C0(object->unk_18))->lod;
     owner = fn_1_86254(object->unk_18);
     if (level >= 3 && *(s8 *)((u8 *)owner + 0x475) == -1) {
         return;

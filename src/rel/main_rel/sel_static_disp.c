@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
@@ -85,14 +86,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -144,11 +137,6 @@ typedef struct Fn14E09CRef {
     u8 pad8[8];
     Fn14E09CValue *value;
 } Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
 
 typedef struct DispNode {
     u8 pad[4];
@@ -556,7 +544,7 @@ typedef struct {
     f32 unk_44;
     f32 unk_48;
     f32 unk_4C;
-} Car;
+} StatDispCar;
 
 struct fn_1_1363F0_2_Color { u32 rgba; };
 
@@ -3669,7 +3657,7 @@ typedef struct {
 } fn_1_13A038_Sig_fn_1_8D3F8_Fn1_8D3F8Car;
 
 
-void fn_1_13A038(Car *car)
+void fn_1_13A038(StatDispCar *car)
 {
     f32 *fzgx_value;
     Track v;
@@ -3854,11 +3842,6 @@ typedef struct Fn14E09CRef_fn_1_13A21C {
     u8 pad8[8];
     Fn14E09CValue_fn_1_13A21C *value;
 } Fn14E09CRef_fn_1_13A21C;
-
-typedef struct Fn14E09CObj_fn_1_13A21C {
-    u8 pad344[0x344];
-    Fn14E09CRef_fn_1_13A21C *ref;
-} Fn14E09CObj_fn_1_13A21C;
 
 typedef struct DispNode_fn_1_13A21C {
     u8 pad[4];
@@ -5012,11 +4995,6 @@ typedef struct Fn14E09CRef_np_fn_1_13D02C {
     Fn14E09CValue_np_fn_1_13D02C *value;
 } Fn14E09CRef_np_fn_1_13D02C;
 
-typedef struct Fn14E09CObj_np_fn_1_13D02C {
-    u8 pad344[0x344];
-    Fn14E09CRef_np_fn_1_13D02C *ref;
-} Fn14E09CObj_np_fn_1_13D02C;
-
 typedef struct DispNode_np_fn_1_13D02C {
     u8 pad[4];
     f32 value;
@@ -5987,8 +5965,8 @@ void fn_1_13F974(u32 slot_arg) {
     u32* resource_slots = (u32*)lbl_1_bss_8E404;
 
     resource_slots[slot] =
-        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x440, (const char *)lbl_1_data_419E0, 0x1528));
-    fn_80008BEC((void *)FZGX_MMU_ADDR(resource_slots[slot]), 0, 0x440);
+        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, sizeof(Car), (const char *)lbl_1_data_419E0, 0x1528));
+    fn_80008BEC((void *)FZGX_MMU_ADDR(resource_slots[slot]), 0, sizeof(Car));
 }
 /* fzgx:end fn_1_13F974 */
 
@@ -6000,21 +5978,16 @@ uptr fn_1_13F9DC(u32 slot) {
 /* fzgx:end fn_1_13F9DC */
 
 /* fzgx:begin fn_1_13F9F0 */
-typedef struct {
-    char pad[0x3A4];
-    u32 unk_3A4;
-} FnObject;
-
 // Releases each active static-display object before clearing its slot.
 void fn_1_13F9F0(void) {
     u8 slot;
 
     for (slot = 0; slot < 8; slot++) {
         if (((u32 *)lbl_1_bss_8E404)[slot] != 0) {
-            if (((FnObject *)((uptr *)lbl_1_bss_8E404)[slot])->unk_3A4 != 0) {
-                fn_1_7F3AC((void *)((uptr *)lbl_1_bss_8E404)[slot]);
+            if (((Car *)FZGX_MMU_ADDR(((u32 *)lbl_1_bss_8E404)[slot]))->unk_3A4 != 0) {
+                fn_1_7F3AC((void *)FZGX_MMU_ADDR(((u32 *)lbl_1_bss_8E404)[slot]));
             }
-            fn_1_46B4(lbl_801A6410, (void *)(uptr)((((u32 *)lbl_1_bss_8E404)[slot])), (const char *)(lbl_1_data_419E0), 0x153E);
+            fn_1_46B4(lbl_801A6410, (void *)FZGX_MMU_ADDR(((u32 *)lbl_1_bss_8E404)[slot]), (const char *)(lbl_1_data_419E0), 0x153E);
         }
         ((u32 *)lbl_1_bss_8E404)[slot] = 0;
     }

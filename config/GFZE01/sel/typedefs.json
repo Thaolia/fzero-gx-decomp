@@ -34,5 +34,11 @@
  },
  "lbl_10_data_2B4": {
   "type": "s8[0x70]"
+ },
+ "lbl_10_bss_493A0": {
+  "type": "u8[9 * sizeof(StaticDispSet)]"
+ },
+ "lbl_10_bss_4EEC0": {
+  "type": "u8[4 * sizeof(StaticDispSet)]"
  }
 }

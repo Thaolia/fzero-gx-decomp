@@ -1,5 +1,6 @@
 #include "types.h"
 #include "font.h"
+#include "game/main_rel/car_types.h"
 
 typedef struct GXColor {
     u8 r;
@@ -133,7 +134,7 @@ typedef struct {
     u8 pad240[0x244]; CarControl *field484; u8 pad488[0x14]; void *field49c;
     u8 pad4a0[0x13a]; u16 field5da;
 } ActionCar;
-typedef struct { u8 pad[0x390]; u32 flags390; } Racer;
+typedef Car Racer;
 
 extern int fn_1_4C10(void);
 extern int fn_1_4CAC(void);
@@ -999,11 +1000,11 @@ for(j=first;j<=end;j++) {
         for(i=first;i<=end;i++) {
             Racer *racer=(Racer *)fn_1_868C0(i);
             switch(op) {
-            case 0: racer->flags390=value; break;
-            case 1: racer->flags390|=mask; break;
-            case 2: racer->flags390&=notmask; break;
-            case 3: racer->flags390|=value; break;
-            case 4: racer->flags390&=notvalue; break;
+            case 0: racer->unk_390=value; break;
+            case 1: racer->unk_390|=mask; break;
+            case 2: racer->unk_390&=notmask; break;
+            case 3: racer->unk_390|=value; break;
+            case 4: racer->unk_390&=notvalue; break;
             default: OSReport("Action Error\n"); break;
             }
         }

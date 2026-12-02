@@ -8,6 +8,7 @@
 #include "psvec.h"
 #include "game/pad.h"
 #include "layout_check.h"
+#include "game/main_rel/car_types.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -19,7 +20,7 @@
  * fn_1_F22D4), u8 fn_1_F45B4, s8 parameter of fn_1_86900 (each call sign-extends the argument), int parameter of
  * fn_1_8627C, GXColor * parameter of fn_1_49F0 and fn_1_49514, char * result of fn_1_7F58C, typed parameters of
  * fn_1_3F8C, fn_1_45D0, fn_1_12F28C, fn_1_12F30C, fn_800713E0 and fn_8004CD70. */
-typedef struct GameCar GameCar;
+typedef Car GameCar;
 typedef struct RaceBuf RaceBuf;
 typedef struct BurnerSlot BurnerSlot;
 typedef struct Racer Racer;
@@ -373,13 +374,6 @@ typedef struct {
 struct fn_1_2B478_lbl_801A6D00 {
     u32 unk_0;
 };
-
-/* _prologue */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 /* _prologue */
 typedef struct {
@@ -3186,7 +3180,7 @@ typedef struct GameLinkSlot {
 
 /* fn_1_3867C */
 typedef struct GameCarData {
-    u8 data[0xA20];
+    CarPart parts[3];
 } GameCarData;
 
 /* fn_1_3867C */
@@ -3236,20 +3230,7 @@ typedef struct {
 } Obj_1_bss_6EAB4;
 
 /* fn_1_38CF4 */
-typedef struct {
-    u8 pad_0[0x8];
-    void *obj;
-} fn_1_38CF4_Part;
-
-/* fn_1_38CF4 */
 /* GameCar: see GameCar */
-
-/* fn_1_38CF4 */
-typedef struct {
-    u8 pad_0[0x3B8];
-    s16 unk_3B8;
-    u8 pad_3BA[0x440 - 0x3BA];
-} fn_1_38CF4_Slot;
 
 /* fn_1_3908C */
 struct fn_1_3908C_lbl_1_bss_25B88 {
@@ -5576,22 +5557,6 @@ struct RaceBuf {
     u8 pad_81B5[0xB];
 };
 
-struct GameCar {
-    u8 pad_0[0x324];
-    s32 unk_324;
-    s8 unk_328;
-    u8 pad_329[0x7];
-    fn_1_38CF4_Part unk_330[6]; /* 0xC each, the object pointer is the last word (0x338 + k * 0xC) */
-    u8 pad_378[4];
-    void *unk_37C[4];
-    u8 pad_38C[4];
-    u32 unk_390;
-    u8 pad_394[0xC];
-    void *unk_3A0;
-    u8 pad_3A4[0x14];
-    s16 unk_3B8;
-    u8 pad_3BA[0x86];
-};
 
 /* Objects of other translation units that this file reads. */
 // lbl_1_bss_7EFD8: .bss size 0x44, referenced by 22 functions, shape {'object': 121}
@@ -8040,7 +8005,7 @@ static void game_goto_setting(void)
         if (car == NULL) {
             car = fn_1_868C0(0);
         }
-        fn_1_4811C(((u32 *)lbl_1_data_1A2B4)[fn_1_12C930(car->unk_328)]);
+        fn_1_4811C(((u32 *)lbl_1_data_1A2B4)[fn_1_12C930(car->kind)]);
         fn_1_4811C(0x97);
         fn_1_4811C(0x99);
         fn_1_48004(0x94, 1);
@@ -8139,7 +8104,7 @@ static void game_goto_next_stage(void)
         if (car == NULL) {
             car = fn_1_868C0(0);
         }
-        fn_1_4811C(((u32 *)lbl_1_data_1A2B4)[fn_1_12C930(car->unk_328)]);
+        fn_1_4811C(((u32 *)lbl_1_data_1A2B4)[fn_1_12C930(car->kind)]);
         fn_1_4811C(0x97);
         fn_1_4811C(0x99);
         fn_1_48004(0x94, 1);
@@ -8240,7 +8205,7 @@ static void game_restart(sptr mode)
         if (car == NULL) {
             car = fn_1_868C0(0);
         }
-        fn_1_4811C(((u32 *)lbl_1_data_1A2B4)[fn_1_12C930(car->unk_328)]);
+        fn_1_4811C(((u32 *)lbl_1_data_1A2B4)[fn_1_12C930(car->kind)]);
         fn_1_4811C(0x97);
         fn_1_4811C(0x99);
         fn_1_48004(0x94, 1);
@@ -10793,7 +10758,7 @@ void fn_1_3867C(void) {
     fn_80008BEC(lbl_1_bss_35620, 0, sizeof(lbl_1_bss_35620));
     for (i = 0; i < 41; i++) {
         lbl_1_bss_2A7E0[i].unk_324 = -1;
-        lbl_1_bss_2A7E0[i].unk_328 = -1;
+        lbl_1_bss_2A7E0[i].kind = -1;
     }
     lbl_1_bss_26C70.unk_C = lbl_1_bss_2A7E0;
     lbl_1_bss_26C70.unk_14 = players;
@@ -10814,16 +10779,16 @@ void fn_1_3867C(void) {
         car = fn_1_86900(i);
         fn_1_12C0EC(&lbl_1_bss_26C70.unk_1C[i]);
         if (car != NULL) {
-            if (car->unk_328 == records[i].unk_2 && lbl_1_bss_960 != 9) {
+            if (car->kind == records[i].unk_2 && lbl_1_bss_960 != 9) {
                 lbl_1_bss_8B3A0.unk_C[i].unk_8 = records[i].unk_8;
             } else {
-                lbl_1_bss_8B3A0.unk_C[i].unk_8 = 1 << (car->unk_3B8 % 4);
+                lbl_1_bss_8B3A0.unk_C[i].unk_8 = 1 << (car->cv % 4);
             }
             if (!(car->unk_390 & 0x04000000)) {
                 if (car->unk_324 != -1) {
-                    fn_1_81164(car, car->unk_3B8, lbl_1_bss_26C70.unk_16);
+                    fn_1_81164(car, car->cv, lbl_1_bss_26C70.unk_16);
                 }
-                fn_80008BA8(&lbl_1_bss_2A7E0[car->unk_328], car, sizeof(GameCar));
+                fn_80008BA8(&lbl_1_bss_2A7E0[car->kind], car, sizeof(GameCar));
             } else {
                 for (j = 0; j < 8; j++) {
                     u8 bits = lbl_1_bss_8B3A0.unk_C[i].unk_8;
@@ -10964,11 +10929,11 @@ void fn_1_38CF4(void) {
     for (i = 0; i < 4; i++) {
         drv = fn_1_86900(i);
         if (drv != NULL && !(drv->unk_390 & 0x04000000)) {
-            lbl_1_bss_2A7E0[drv->unk_328].unk_3B8 = drv->unk_3B8;
+            lbl_1_bss_2A7E0[drv->kind].cv = drv->cv;
             for (k = 0; k < 6; k++) {
-                obj = drv->unk_330[k].obj;
+                obj = drv->lods[k].info;
                 if (obj != NULL) {
-                    fn_800713E0(obj, drv->unk_37C[drv->unk_3B8 % 4]);
+                    fn_800713E0(obj, drv->tex[drv->cv % 4]);
                     fn_1_8019C(obj);
                 }
             }
@@ -10983,16 +10948,16 @@ void fn_1_38CF4(void) {
     for (i = 0; i < 4; i++) {
         car = fn_1_86900(i);
         if (car != NULL) {
-            if (lbl_1_bss_8B3A0.unk_C[i].unk_8 != (u8)(1 << car->unk_3B8)) {
+            if (lbl_1_bss_8B3A0.unk_C[i].unk_8 != (u8)(1 << car->cv)) {
                 if (car->unk_390 & 0x04000000) {
                     for (k = 0; k < 8; k++) {
                         if ((1 << k) == lbl_1_bss_8B3A0.unk_C[i].unk_8) {
                             break;
                         }
                     }
-                    car->unk_3B8 = k;
+                    car->cv = k;
                 } else {
-                    fn_1_81408(car, 1 << car->unk_3B8, lbl_1_bss_8B3A0.unk_C[i].unk_8 << (single ? 0 : 4));
+                    fn_1_81408(car, 1 << car->cv, lbl_1_bss_8B3A0.unk_C[i].unk_8 << (single ? 0 : 4));
                 }
             }
             for (k = 0; k < 32; k++) {
@@ -11001,7 +10966,7 @@ void fn_1_38CF4(void) {
                 }
             }
             fn_1_A75DC(car, k);
-            lbl_1_bss_523C[i] = 1 << car->unk_3B8;
+            lbl_1_bss_523C[i] = 1 << car->cv;
         }
     }
 
@@ -11739,7 +11704,7 @@ void fn_1_3B11C(void)
         if (car == NULL) {
             car = fn_1_868C0(0);
         }
-        v = fn_1_12C930(car->unk_328);
+        v = fn_1_12C930(car->kind);
         fn_1_4811C(0x94);
         fn_1_48004(0x97, 1);
         fn_1_48004(0x99, 1);

@@ -598,17 +598,17 @@ typedef struct Fn1_103D28_S4 {
 
 typedef struct Fn1_103D28_S3 {
     u8 pad0[8];
-    Fn1_103D28_S4 *link;
+    u32 link;
 } Fn1_103D28_S3;
 
 typedef struct Fn1_103D28_S2 {
     u8 pad0[8];
-    Fn1_103D28_S3 *link;
+    u32 link;
 } Fn1_103D28_S2;
 
 typedef struct Fn1_103D28_S1 {
     u8 pad0[8];
-    Fn1_103D28_S2 *link;
+    u32 link;
 } Fn1_103D28_S1;
 
 typedef struct Fn1_103D28_S0 {
@@ -643,7 +643,7 @@ void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
             count = (value < 0x14) ? value : 0x14;
             arg0->g[i] = (s32)count;
             entry = &arg0->groups[i].item;
-            node = ((Fn1_103D28_S3 *)((Fn1_103D28_S2 *)((Fn1_103D28_S1 *)FZGX_MMU_ADDR(((Fn1_103D28_S0 *)arg0)->link))->link)->link)->link;
+            node = (Fn1_103D28_S4 *)FZGX_MMU_ADDR(((Fn1_103D28_S3 *)FZGX_MMU_ADDR(((Fn1_103D28_S2 *)FZGX_MMU_ADDR(((Fn1_103D28_S1 *)FZGX_MMU_ADDR(((Fn1_103D28_S0 *)arg0)->link))->link))->link))->link);
             j = arg0->g[i];
             while (j > 0) {
                 lbl_8006D91C(((4.0f * j) / arg0->g[i] * 65536.0f));

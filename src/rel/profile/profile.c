@@ -7,10 +7,7 @@
 #include "rel/main_rel/game_mode.h"
 #include "rel/profile/profile_state.h"
 #include "rel/profile/profile_scene.h"
-
-struct Entry {
-    u8 pad0[0x324]; s32 handle; u8 pad328[0x10]; void *objects[5][3]; u8 pad374[8]; u32 items[49];
-};
+#include "game/main_rel/car_types.h"
 
 struct fn_16_2528_lbl_16_bss_860C0 {
     s16 unk_0;
@@ -103,7 +100,7 @@ typedef struct {
     u8 obj[0x148];
     Slot slot;
     u8 pad[0x4E8 - 0x148 - sizeof(Slot)];
-} Car;
+} ProfileObjSlot;
 
 struct fn_16_14D4_State {
     u8 pad0[0x4];
@@ -119,8 +116,8 @@ struct fn_16_14D4_State {
     u32 arg5C;
     u32 arg60;
     u8 pad64[0x10];
-    Car car0;
-    Car cars[4];
+    ProfileObjSlot car0;
+    ProfileObjSlot cars[4];
 };
 
 typedef struct fn_16_6508_ProfileState {
@@ -225,12 +222,6 @@ struct fn_16_E20_entry {
     u8 pad_C[4];
     volatile u16 unk_10; // fzgx-allow: S2 retail reloads this field on every read
     volatile u16 unk_12; // fzgx-allow: S2 retail reloads this field on every read
-};
-
-struct ProfileBss220Elem {
-    u8 pad_0[0x324];
-    u32 unk_324;
-    u8 pad_328[0x118];
 };
 
 struct Screen {
@@ -20283,7 +20274,7 @@ __declspec(section ".fzgxpool") void fn_16_1038_fzgx_pool_primer(volatile f32 *o
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-static inline void fn_16_1038_call_fn_800713E0(u32 a1, void * a0) { fn_800713E0(a0, (void *)(uptr)a1); }
+static inline void fn_16_1038_call_fn_800713E0(void * a1, void * a0) { fn_800713E0(a0, a1); }
 void fn_16_1038(void) {
     u32 *fzgx_value;
     s16 index2;
@@ -20296,7 +20287,7 @@ void fn_16_1038(void) {
     s16 j;
     s32 offset;
     s32 count;
-    struct Entry *entry;
+    Car *entry;
     struct fn_16_1038_StateRef state2;
     struct fn_16_1038_StateRef state4;
     struct fn_16_1038_StateRef state;
@@ -20367,9 +20358,9 @@ void fn_16_1038(void) {
     *(s32 *)(((u8 *)fn_16_1038_fzgx_pool_data_lbl_16_data_82B00)) = fn_1_3F8C(((char *)fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D70), (void *)fn_16_6508, 0, 8);
     index2 = state2.p->index;
     fn_16_1038__lbl_16_bss_21C__fzgx_offset_0 = -1;
-    offset = index2 * 0x440;
-    entry = (struct Entry *)(lbl_16_bss_220 + offset);
-    ((struct Entry *)(lbl_16_bss_220 + offset))->handle = (s16)fn_1_80CC4(index2, 0, 0, entry);
+    offset = index2 * (s32)sizeof(Car);
+    entry = (Car *)(lbl_16_bss_220 + offset);
+    ((Car *)(lbl_16_bss_220 + offset))->unk_324 = (s16)fn_1_80CC4(index2, 0, 0, entry);
     fn_80008BEC(&params, 0, 32);
     params.b = index2;
     params.c = 0;
@@ -20380,11 +20371,11 @@ void fn_16_1038(void) {
     fn_1_12AB38(((u8 *)fn_16_1038_fzgx_pool_data_lbl_16_data_0_82D30));
     {
         struct fn_16_1038_State *second = (struct fn_16_1038_State *)&lbl_1_bss_8B614;
-        s32 off = state2.p->index * 0x440;
-        u8 *objects = lbl_16_bss_220 + 0x338;
+        s32 off = state2.p->index * (s32)sizeof(Car);
+        u8 *objects = lbl_16_bss_220 + (uptr)&((Car *)0)->lods[0].info;
         s32 slot = state7.p->slot;
-        fn_16_1038_call_fn_800713E0(((struct Entry *)(lbl_16_bss_220 + off))->items[second->selection], *(void **)(objects + off + slot * 12));
-        fn_1_8019C(*(void **)(objects + state2.p->index * 0x440 + state7.p->slot * 12));
+        fn_16_1038_call_fn_800713E0(((Car *)(lbl_16_bss_220 + off))->tex[second->selection], *(void **)(objects + off + slot * (s32)sizeof(CarLod)));
+        fn_1_8019C(*(void **)(objects + state2.p->index * (s32)sizeof(Car) + state7.p->slot * (s32)sizeof(CarLod)));
     }
     {
         s32 *handles = (s32 *)(((u8 *)fn_16_1038_fzgx_pool_data_lbl_16_data_82B54));
@@ -37346,7 +37337,7 @@ void fn_16_14D4(void) {
     index = state->index;
     if (state->mode == 2 && lbl_801A66C0 >= 120) {
         s32 t = fn_1_12C930(index);
-        Car *car;
+        ProfileObjSlot *car;
         s2 = (struct fn_16_14D4_State *)&lbl_1_bss_8B614;
         car = &s2->car0;
         fn_1_8F198(car, t, s2->arg5C, s2->arg60);
@@ -37473,7 +37464,7 @@ void fn_16_18CC(void) {
     struct fn_16_18CC_ProfileHandles *d;
     struct { s32 value; } i;
     struct { s16 value; } idx;
-    struct ProfileBss220Elem *e;
+    Car *e;
     /* one-member carriers: a constant address in a plain pointer is rematerialised */
     struct { struct fn_16_18CC_Entry *value; } ent;
     s32 *handles;
@@ -37513,7 +37504,7 @@ void fn_16_18CC(void) {
     }
     tb = FN_16_18CC_TABLE(d);
     fn_1_48140(*(s32 *)(tb + p->unk_C * 4));
-    e = &((struct ProfileBss220Elem *)lbl_16_bss_220)[p->unk_C];
+    e = &((Car *)lbl_16_bss_220)[p->unk_C];
     fn_1_80F1C((s16)e->unk_324, e);
 }
 #pragma opt_propagation reset
@@ -37634,7 +37625,7 @@ struct fn_16_1D18_Params { s16 a,b; u32 c; u8 d; u8 pad[23]; };
 void fn_16_1D18(void) {
 struct fn_16_1D18_State *state;
 u8 *data;
-struct Entry *entry;
+Car *entry;
 s16 index;
 s32 offset;
 struct fn_16_1D18_Params params;
@@ -37655,9 +37646,9 @@ state->e=pool[16];
 state->f=pool[0];
 state->g=330;
 state->h=330;
-offset=index*0x440;
-entry=(struct Entry *)((u8 *)lbl_16_bss_220+offset);
-((struct Entry *)((u8 *)lbl_16_bss_220+offset))->handle=(s16)fn_1_80CC4(index,0,0,entry);
+offset=index*(s32)sizeof(Car);
+entry=(Car *)((u8 *)lbl_16_bss_220+offset);
+((Car *)((u8 *)lbl_16_bss_220+offset))->unk_324=(s16)fn_1_80CC4(index,0,0,entry);
 fn_80008BEC(&params,0,32);
 params.b=index;
 params.c=0;
@@ -37668,10 +37659,10 @@ fn_1_80270(&params,entry);
 fn_1_12AB38(FN_16_1D18_DATA(0x2D30, ".."));
 {
 struct fn_16_1D18_State *second = (struct fn_16_1D18_State *)&lbl_1_bss_8B614;
-s32 off = state->index*0x440;
-u8 *objects = (u8 *)lbl_16_bss_220+0x338;
-fn_800713E0(*(void **)(objects+off+second->slot*12),(void *)(uptr)((struct Entry *)((u8 *)lbl_16_bss_220+off))->items[second->selection]);
-fn_1_8019C(*(void **)(objects+state->index*0x440+second->slot*12));
+s32 off = state->index*(s32)sizeof(Car);
+u8 *objects = (u8 *)lbl_16_bss_220+(uptr)&((Car *)0)->lods[0].info;
+fn_800713E0(*(void **)(objects+off+second->slot*(s32)sizeof(CarLod)),((Car *)((u8 *)lbl_16_bss_220+off))->tex[second->selection]);
+fn_1_8019C(*(void **)(objects+state->index*(s32)sizeof(Car)+second->slot*(s32)sizeof(CarLod)));
 }
 {
 s32 *handles = (s32 *)FN_16_1D18_DATA(0x2B54, &lbl_16_data_82B54);
@@ -37754,7 +37745,7 @@ void fn_16_1F1C(void) {
 
 /* --- rel/profile/fn_16_2054.c --- */
 void fn_16_2054(void) {
-    struct ProfileBss220Elem *temp_r4;
+    Car *temp_r4;
 
     if ((s32) lbl_16_data_82B00 != -1) {
         fn_1_435C(lbl_16_bss_150);
@@ -37762,7 +37753,7 @@ void fn_16_2054(void) {
         lbl_16_data_82B00 = -1U;
     }
     fn_1_48140((*(s32 *)&((&lbl_16_data_82B54)[lbl_1_bss_8B614.unk_0c])));
-    temp_r4 = &((struct ProfileBss220Elem *)lbl_16_bss_220)[lbl_1_bss_8B614.unk_0c];
+    temp_r4 = &((Car *)lbl_16_bss_220)[lbl_1_bss_8B614.unk_0c];
     fn_1_80F1C(((s16) temp_r4->unk_324), temp_r4);
 }
 /* fzgx:end fn_16_2054 */
@@ -39410,7 +39401,7 @@ s32 fn_16_5F18(uptr arg0) {
     lbl_8006DB74((void *)(lbl_801A6D00[0] + 96));
     lbl_8006DFE8((void *)(lbl_801A6D00[0] + 96));
     fn_80072558();
-    v6 = ((u8 *)&lbl_16_bss_220 + (*(s16 *)(arg0 + 12) * 1088));
+    v6 = (u8 *)((Car *)lbl_16_bss_220 + *(s16 *)(arg0 + 12));
     fn_1_870BC(v6, 0, v6, 0, (*((struct fn_16_5F18_lbl_1_bss_8B614 *)&lbl_1_bss_8B614)).unk_30 & 0xFF, 1.0f);
     return 0;
 }
@@ -40148,7 +40139,7 @@ s32 fn_16_69B8(uptr arg0) {
     lbl_8006DB74((void *)(lbl_801A6D00[0] + 96));
     lbl_8006DFE8((void *)(lbl_801A6D00[0] + 96));
     fn_80072558();
-    v5 = (lbl_16_bss_220 + (*(s16 *)(arg0 + 12) * 1088));
+    v5 = (u8 *)((Car *)lbl_16_bss_220 + *(s16 *)(arg0 + 12));
     fn_1_870BC(v5, 0, v5, 0, (lbl_1_bss_8B614.unk_30 & 0xFF), 1.0f);
     return 0;
 }

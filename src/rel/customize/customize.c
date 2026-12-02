@@ -2,6 +2,7 @@
 #include "rel/customize/globals.h"
 #define lbl_3_bss_2C584 _h_lbl_3_bss_2C584
 #include "rel/customize/customize_entry.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "rel/customize/customize.h"
 #include "fzgx_interior.h"
 #include "rel/customize/customize_files.h"
@@ -248,7 +249,7 @@ typedef struct {
 #endif
 
 extern CustomizeEntry lbl_3_bss_20860[4];
-extern u8 lbl_3_bss_21960[10368];
+extern u8 lbl_3_bss_21960[4 * sizeof(StaticDispSet)];
 extern uptr lbl_3_bss_20850;
 extern uptr lbl_1_bss_6D82C;
 typedef struct {
@@ -278,7 +279,7 @@ void fn_3_ACF4(void) {
             fn_1_80F1C((s16)lbl_3_bss_20860[index].unk_324, &lbl_3_bss_20860[index]);
             lbl_3_bss_20860[index].unk_324 = -1;
         }
-        fn_1_14DBCC(lbl_3_bss_21960 + index * 0xa20);
+        fn_1_14DBCC(lbl_3_bss_21960 + index * (s32)sizeof(StaticDispSet));
         if (lbl_1_bss_6D82C != 0) {
             fn_80071718((void *)lbl_1_bss_6D82C);
             lbl_1_bss_6D82C = 0;
@@ -393,7 +394,7 @@ s32 fn_3_ACF4__fzgx_obj_lbl_3_bss_243A8[6];
 #else
 #define fn_3_ACF4__fzgx_obj_lbl_3_bss_20860 (*(u32 (*)[sizeof(lbl_3_bss_20860) / sizeof(u32)])lbl_3_bss_20860)
 FZGX_OWNER(lbl_3_bss_21960);
-#define fn_3_ACF4__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[2592])(lbl_3_bss_21960__fzgx_owner + 0x0))
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[4 * sizeof(StaticDispSet) / 4])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
 #define fn_3_ACF4__fzgx_obj_lbl_3_bss_241E0 (*(u32 (*)[100])(lbl_3_bss_241E0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_24370);
@@ -1178,7 +1179,7 @@ void fn_3_B984(void *entries, u8 *table) {
 
 /* fzgx:begin fn_3_BA74 */
 
-extern u8 lbl_3_bss_6DE20[64832];
+extern u8 lbl_3_bss_6DE20[25 * sizeof(StaticDispSet) + 0x20];
 extern void *fn_1_45D0(u32, u32, void *, u32);
 extern void fn_80008BEC(void *, s32, s32);
 extern void fn_80008BA8(void *, void *, u32);
@@ -1224,17 +1225,17 @@ void fn_3_BA74(void)
 
     idx = fzgx_obj_lbl_3_bss_F0.unk_8;
     lbl_3_bss_7EBA4 = fn_1_45D0(lbl_801A6410, CUSTOMIZE_ENTRY_SIZE, lbl_3_data_11DC, 0x1281);
-    lbl_3_bss_7EBA8 = (uptr)fn_1_45D0(lbl_801A6410, 0xA20, lbl_3_data_11DC, 0x1282);
+    lbl_3_bss_7EBA8 = (uptr)fn_1_45D0(lbl_801A6410, (s32)sizeof(StaticDispSet), lbl_3_data_11DC, 0x1282);
     fn_80008BEC(lbl_3_bss_7EBA4, 0, CUSTOMIZE_ENTRY_SIZE);
-    fn_80008BEC((void *)lbl_3_bss_7EBA8, 0, 0xA20);
+    fn_80008BEC((void *)lbl_3_bss_7EBA8, 0, (s32)sizeof(StaticDispSet));
     buf = &lbl_3_bss_7EBA8;
     lbl_3_bss_7EBA4->unk_3A0 = CUSTOMIZE_ENTRY_PTR(*buf);
     base = (u8 *)&fn_3_ACF4__fzgx_obj_lbl_3_bss_140 + idx * 0x81C0;
     for (i = 0; i < 3; i++) {
-        tmp_cse1 = i * 0x360;
+        tmp_cse1 = i * (s32)sizeof(StaticDispRecord);
         fn_80008BA8((u8 *)*buf + tmp_cse1,
-                    lbl_3_bss_6DE20 + ((*((0x81A4 + i * 8) + base)) - i * 25) * 0xA20 + tmp_cse1,
-                    0x360);
+                    lbl_3_bss_6DE20 + ((*((0x81A4 + i * 8) + base)) - i * 25) * (s32)sizeof(StaticDispSet) + tmp_cse1,
+                    (s32)sizeof(StaticDispRecord));
     }
     lbl_3_bss_7EBA4->unk_390 = 0x4000000;
     lbl_3_bss_7EBA4->unk_3A4 = CUSTOMIZE_ENTRY_PTR((uptr)fn_1_7F254(base, 2));

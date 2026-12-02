@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
@@ -269,7 +270,7 @@ u32 fn_1_DABB4(s32 mode, Fn1DABB4_Obj *arg1) {
         }
         break;
     case 8:
-        manager->unk_BD8 = (uptr)arg1;
+        manager->unk_BD8 = FZGX_MMU_HANDLE(arg1);
         break;
     }
     return 1;

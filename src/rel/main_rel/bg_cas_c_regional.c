@@ -1594,20 +1594,20 @@ if (obj == ((void *)0) || obj->unk_3A4 == 0 || (tbl = obj->unk_3A0) == ((void *)
 (sel = base->unk_8) == ((void *)0) ) {
 return;
 }
-a = *(s16 *)&tbl[0];
+a = tbl[0].unk_0;
 b = sel[0].unk_0;
-if (a == b && *(s16 *)&tbl[1] == sel[1].unk_0 && *(s16 *)&tbl[2] == sel[2].unk_0 && base->unk_4 == 0) {
+if (a == b && tbl[1].unk_0 == sel[1].unk_0 && tbl[2].unk_0 == sel[2].unk_0 && base->unk_4 == 0) {
 if (base->unk_5 == *ctx->view) {
 cas_draw_nested(ref, ctx);
 }
 } else if (base->unk_4 != 0) {
 idx = *ctx->view;
-if (*(s16 *)&tbl[idx] == sel[idx].unk_0) {
+if (tbl[idx].unk_0 == sel[idx].unk_0) {
 cas_draw_single(ref, ctx, base);
 }
 } else {
 idx = *ctx->view;
-if (base->unk_5 == idx && *(s16 *)&tbl[idx] == sel[idx].unk_0) {
+if (base->unk_5 == idx && tbl[idx].unk_0 == sel[idx].unk_0) {
 if (a != b) {
 cas_draw_single(ref, ctx, base);
 } else {

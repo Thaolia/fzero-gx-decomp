@@ -421,17 +421,6 @@ typedef struct {
     u32 z;
 } Triple;
 
-typedef struct {
-    u8 **unk_00;
-    void *unk_04;
-    u32 pad_08;
-} Fn1_87448_Slot;
-
-typedef struct {
-    u8 pad_00[0x330];
-    u32 unk_330;
-    Fn1_87448_Slot unk_334[1];
-} Fn1_87448_Obj;
 
 typedef struct {
     u8 pad_00[2];

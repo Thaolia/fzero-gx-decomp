@@ -5,15 +5,17 @@
 #include "sofdec/sj.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/sel/sel_state.h"
+#include "game/main_rel/car_types.h"
+#include "rel/main_rel/static_disp_record.h"
+/* retail strides as literals where pointers are 4 bytes: MWCC schedules a literal multiplier differently from a sizeof expression */
+#if FZGX_RETAIL_LAYOUT
+#define STATIC_DISP_SET_STRIDE 0xA20
+#else
+#define STATIC_DISP_SET_STRIDE ((s32)sizeof(StaticDispSet))
+#endif
 
 /* ---- sel.c: character, course and machine select (fze.sel.rel, first translation unit) ---- */
 
-
-typedef struct {
-    u8 pad_0[0x324];
-    s32 unk_324;
-    u8 pad_328[0x440 - 0x328];
-} SelCarEntry;
 
 typedef struct {
     u32 unk_0;
@@ -225,15 +227,15 @@ SelCell lbl_10_bss_1C[6][19];
 /* 9 records of 0x81C0 bytes, each a multiple of 32. The buffer starts at a 32-byte boundary
    (0x3C0, after the 0x390-byte grid). */
 u8 lbl_10_bss_3C0[0x48FC0] __attribute__((aligned(32)));
-SelCarEntry *lbl_10_bss_49380;
+Car *lbl_10_bss_49380;
 uptr lbl_10_bss_49384;
 uptr lbl_10_bss_49388;
 s16 lbl_10_bss_4938C;
 s8 lbl_10_bss_4938E;
 u8 lbl_10_bss_4938F;
 u8 lbl_10_bss_49390[0x10];
-u8 lbl_10_bss_493A0[0x5B20];
-u8 lbl_10_bss_4EEC0[0x2880];
+u8 lbl_10_bss_493A0[9 * sizeof(StaticDispSet)];
+u8 lbl_10_bss_4EEC0[4 * sizeof(StaticDispSet)];
 
 /* fn_10_3A98, fn_10_436C, fn_10_4D78 and fn_10_7E84 read the module's .bss through views based at
    lbl_10_bss_0; the objects are defined separately, so outside MWCC each use names its own object. */
@@ -565,19 +567,8 @@ typedef struct fn_10_3DE0_SelEntry {
 } fn_10_3DE0_SelEntry;
 
 /* fn_10_3DE0 */
-typedef struct fn_10_3DE0_SelObject {
-    u8 pad000[0x390];
-    u32 flags390;               /* 0x390 */
-    u8 pad394[0xc];
-    void *data3a0;              /* 0x3a0 */
-    void *result3a4;            /* 0x3a4: fn_1_7F254's result */
-    u8 pad3a8[0x12];
-    s16 slot3ba;                /* 0x3ba */
-} fn_10_3DE0_SelObject;
-
-/* fn_10_3DE0 */
 typedef struct SelResult {
-    fn_10_3DE0_SelObject *object;          /* 0x0 */
+    Car *object;          /* 0x0 */
     u8 kind4;                   /* 0x4 */
     u8 pad05[0x10420 - 0x5];
     u32 zero10420;              /* 0x10420 */
@@ -588,7 +579,7 @@ typedef struct SelResult {
 
 /* fn_10_3DE0 */
 typedef struct CopyData {
-    u32 words[0x110];           /* 0x440 bytes */
+    u32 words[0x110];           /* 0x440 bytes: a Car in retail layout */
 } CopyData;
 
 /* fn_10_3F54 */
@@ -1361,13 +1352,6 @@ typedef struct {
     u8 pad[0x17];
 } SelEnt;
 
-/* fn_10_924C */
-typedef struct {
-    u8 pad324[0x324];
-    u32 f324;
-    u8 pad[0x118];
-} fn_10_924C_SelCell;
-
 /* fn_10_948C */
 typedef struct {
     u32 flags;
@@ -1379,27 +1363,6 @@ typedef struct {
     u8 pad[0x94];
     u32 flags;
 } fn_10_95A0_SelGlobal;
-
-/* fn_10_95A0 */
-typedef struct {
-    u8 pad[0x324];
-    u32 a;
-    u8 pad0[0x43c];
-    u32 b;
-    u8 pad1[0x43c];
-    u32 c;
-    u8 pad2[0x43c];
-    u32 d;
-    u8 pad3[0x43c];
-    u32 e;
-    u8 pad4[0x43c];
-    u32 f;
-    u8 pad5[0x43c];
-    u32 g;
-    u8 pad6[0x43c];
-    u32 h;
-    u8 tail[0x11c];
-} fn_10_95A0_SelBlock;
 
 /* fn_10_9788 */
 struct fn_10_9788_lbl_1_bss_962 {
@@ -2218,7 +2181,7 @@ void fn_10_9154(void);
 int fn_10_91E8(void);
 void fn_10_924C(u8 *arg0);
 void fn_10_948C(void *context, void *arg);
-void fn_10_95A0(fn_10_95A0_SelBlock *data);
+void fn_10_95A0(Car *data);
 void fn_10_96F8(void *first, void *second);
 void fn_10_9788(void *argInput);
 s16 fn_10_A0E8(SelState *state);
@@ -2365,7 +2328,7 @@ extern int fn_1_B7E98(int);
 extern void fn_1_13F848(u8);
 extern void fn_1_13F974(u8);
 extern SelResult *fn_1_13F8B0(u8);
-extern fn_10_3DE0_SelObject *fn_1_13F9DC(u8);
+extern Car *fn_1_13F9DC(u8);
 extern void *fn_1_7F254(fn_10_3DE0_SelEntry *, s16);
 extern int fn_1_FD324(void *arg0);
 extern void fn_1_FDC00(void *arg0, void *arg1, f32 arg2);
@@ -2579,7 +2542,7 @@ void _prolog(void) {
     fn_80008BEC(lbl_10_bss_3C0, 0, sizeof(lbl_10_bss_3C0));
     fn_1_A0680();
     lbl_10_bss_4 = fn_1_4630(lbl_801A6410, 0xC24, lbl_10_data_57C, 0x2A9);
-    lbl_10_bss_49380 = fn_1_4630(lbl_801A6410, 41 * sizeof(SelCarEntry), lbl_10_data_57C, 0x2AA);
+    lbl_10_bss_49380 = fn_1_4630(lbl_801A6410, 41 * (s32)sizeof(Car), lbl_10_data_57C, 0x2AA);
     for (i = 0; i < 41; i++) {
         lbl_10_bss_49380[i].unk_324 = -1;
     }
@@ -2823,7 +2786,7 @@ void _epilog(void) {
     lbl_1_bss_8B3A0.unk_94 = f & 0xFFFFFFEF;
     lbl_1_bss_8B3A0.unk_94 = f & 0xFFFFFFCF;
     if (!(f & 0x80000000)) {
-        fn_10_95A0((fn_10_95A0_SelBlock *)lbl_10_bss_49380);
+        fn_10_95A0(lbl_10_bss_49380);
         fn_10_96F8(lbl_10_bss_493A0, lbl_10_bss_4EEC0);
     }
 
@@ -4249,7 +4212,7 @@ s16 fn_10_3D64(void) {
 void fn_10_3DE0(u8 index, fn_10_3DE0_SelEntry *entries, s16 slot) {
     u32 i = index & 0xff;
     fn_10_3DE0_SelEntry *entry = (fn_10_3DE0_SelEntry *)((u8 *)entries + i * 0x81c0);
-    fn_10_3DE0_SelObject *object;
+    Car *object;
     SelResult *result;
     u8 old_value;
     u8 value;
@@ -4264,16 +4227,15 @@ void fn_10_3DE0(u8 index, fn_10_3DE0_SelEntry *entries, s16 slot) {
         value = entry->source_index;
 
         if (entry->flags & 0x40000000) {
-            object->flags390 |= 0x04000000;
-            object->data3a0 = &(*(u8 (*)[23328])&lbl_10_bss_493A0)[i * 0xa20];
+            object->unk_390 |= 0x04000000;
+            object->unk_3A0 = (CarPart *)&(*(u8 (*)[9 * sizeof(StaticDispSet)])&lbl_10_bss_493A0)[i * STATIC_DISP_SET_STRIDE];
         } else {
             entry->value5 = value;
-            *(CopyData *)object =
-                *(CopyData *)((u8 *)((uptr)lbl_10_bss_49380) + value * 0x440);
+            *(CopyData *)object = *(CopyData *)&lbl_10_bss_49380[value];
         }
 
-        object->slot3ba = slot;
-        object->result3a4 = fn_1_7F254(entry, (1 << object->slot3ba));
+        object->lod = slot;
+        object->unk_3A4 = fn_1_7F254(entry, (1 << object->lod));
         result->object = object;
         result->kind4 = 4;
         result->cb10424 = (void (*)(void))fn_1_FD324;
@@ -5674,18 +5636,18 @@ void fn_10_7130(void) {
                 goto skip; /* skip this entry: shared loop tail advances to the next one */
             value = ((p)[0x81a0]);
         }
-        off = value * 0x440;
+        off = value * (s32)sizeof(Car);
         if ((lbl_10_data_45A) !=
             (s16)((lbl_10_data_45A) +
-                  *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + 0x3b8) % 4)) {
+                  *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + (uptr)&((Car *)0)->cv) % 4)) {
             fn_800713E0(
                 *(void **)((u8 *)((uptr)lbl_10_bss_49380) + off +
-                         (lbl_10_data_454) * 0xc + 0x338),
+                         (lbl_10_data_454) * sizeof(CarLod) + (uptr)&((Car *)0)->lods[0].info),
                 *(void **)((u8 *)((uptr)lbl_10_bss_49380) + off +
-                         lbl_10_data_45A % 4 * 4 + 0x37c));
-            fn_1_8019C((void *)(uptr)*(u32 *)((u8 *)(lbl_10_bss_49380) + off +
-                                (lbl_10_data_454) * 0xc + 0x338));
-            *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + 0x3b8) =
+                         lbl_10_data_45A % 4 * sizeof(void *) + (uptr)&((Car *)0)->tex[0]));
+            fn_1_8019C(*(void **)((u8 *)((uptr)lbl_10_bss_49380) + off +
+                                (lbl_10_data_454) * sizeof(CarLod) + (uptr)&((Car *)0)->lods[0].info));
+            *(s16 *)((u8 *)((uptr)lbl_10_bss_49380) + off + (uptr)&((Car *)0)->cv) =
                 lbl_10_data_45A;
         }
 skip:
@@ -6754,17 +6716,17 @@ void fn_10_924C(u8 *arg0) {
             fn_1_80C18(arg0, (u8 *)entries, 41);
             fn_1_12A2B8(0);
             for (i = 0; i < 33; i += 8) {
-                ((fn_10_924C_SelCell *)arg0 + i)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 1)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 2)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 3)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 4)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 5)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 6)->f324 = lbl_10_data_564[0];
-                ((fn_10_924C_SelCell *)arg0 + i + 7)->f324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 1)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 2)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 3)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 4)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 5)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 6)->unk_324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i + 7)->unk_324 = lbl_10_data_564[0];
             }
             for (; i < 41; i++) {
-                ((fn_10_924C_SelCell *)arg0 + i)->f324 = lbl_10_data_564[0];
+                ((Car *)arg0 + i)->unk_324 = lbl_10_data_564[0];
             }
         }
     }
@@ -6787,7 +6749,7 @@ void fn_10_948C(void *context, void *arg) {
         entry = &(*(fn_10_948C_SelEntry (*)[])&(*((Obj_10_bss_3C0 *)&lbl_10_bss_3C0)))[i];
         if ((entry->flags & ((u32)1 << 31)) &&
             (entry->flags & ((u32)1 << 30))) {
-            fn_1_14DB48(entry, (u8 *)context + i * 0xa20, one << lbl_10_data_456);
+            fn_1_14DB48(entry, (u8 *)context + i * STATIC_DISP_SET_STRIDE, one << lbl_10_data_456);
         }
         i++;
     }
@@ -6799,7 +6761,7 @@ void fn_10_948C(void *context, void *arg) {
             entry = &((fn_10_948C_SelEntry *)fn_1_36AD0())[i];
             if ((entry->flags & ((u32)1 << 31)) &&
                 (entry->flags & ((u32)1 << 30))) {
-                fn_1_14DB48(entry, (u8 *)arg + i * 0xa20, one << lbl_10_data_456);
+                fn_1_14DB48(entry, (u8 *)arg + i * STATIC_DISP_SET_STRIDE, one << lbl_10_data_456);
             }
             i++;
         }
@@ -6808,9 +6770,9 @@ void fn_10_948C(void *context, void *arg) {
 /* fzgx:end fn_10_948C */
 
 /* fzgx:begin fn_10_95A0 */
-void fn_10_95A0(fn_10_95A0_SelBlock *data) {
+void fn_10_95A0(Car *data) {
     s16 i;
-    fn_10_95A0_SelBlock *block;
+    Car *block;
     s32 value = (*(u32 (*)[])&lbl_10_data_564)[0];
 
     if (((*(fn_10_95A0_SelGlobal *)&lbl_1_bss_8B3A0.unk_0).flags & ((u32)1 << 31)) == 0) {
@@ -6837,23 +6799,23 @@ void fn_10_95A0(fn_10_95A0_SelBlock *data) {
         block = data;
         i = 0;
         while (i < 0x21) {
-            block->a = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->b = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->c = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->d = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->e = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->f = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->g = (*(u32 (*)[])&lbl_10_data_564)[0];
-            block->h = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[0].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[1].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[2].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[3].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[4].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[5].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[6].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block[7].unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
             i += 8;
-            block = (fn_10_95A0_SelBlock *)((u8 *)block + 0x2200);
+            block += 8;
         }
 
-        block = (fn_10_95A0_SelBlock *)((u8 *)data + i * 0x440);
+        block = data + i;
         while (i < 0x29) {
-            block->a = (*(u32 (*)[])&lbl_10_data_564)[0];
+            block->unk_324 = (*(u32 (*)[])&lbl_10_data_564)[0];
             i++;
-            block = (fn_10_95A0_SelBlock *)((u8 *)block + 0x440);
+            block++;
         }
     }
 }
@@ -6867,7 +6829,7 @@ void fn_10_96F8(void *first, void *second) {
     ptr = first;
     for (i = 0; i < 9U; i++) {
         fn_1_14DBCC(ptr);
-        ptr += 0xa20;
+        ptr += STATIC_DISP_SET_STRIDE;
     }
 
     if (second != 0) {
@@ -6875,7 +6837,7 @@ void fn_10_96F8(void *first, void *second) {
         i = 0;
         for (; i < 4; i++) {
             fn_1_14DBCC(ptr);
-            ptr += 0xa20;
+            ptr += STATIC_DISP_SET_STRIDE;
         }
     }
 }

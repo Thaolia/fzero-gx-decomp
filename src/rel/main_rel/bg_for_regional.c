@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of bg_for.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_for.h"
 #include "psvec.h"
@@ -100,58 +101,10 @@ typedef struct E1408Object {
 } E1408Object;
 
 typedef struct {
-    u8 pad_0[0x3ba];
-    s16 state;
-    u8 pad_3BC[0x84];
-} CarTestCar;
-
-typedef struct {
     f32 x;
     f32 y;
     f32 z;
 } Fn183D28Vec3;
-
-typedef struct {
-    u8 pad_0[0x14c];
-    Fn183D28Vec3 pos;
-    u8 pad_158[0x200 - 0x158];
-    f32 unk_200;
-} Fn183D28Body;
-
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Vec3 dir;
-    f32 radius;
-} Fn183D28Target;
-
-typedef struct {
-    s16 limit;
-    s16 pad_2;
-    Fn183D28Target **target;
-    u8 pad_8[4];
-} Fn183D28Entry;
-
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Target **target;
-} Fn183D28Slot;
-
-typedef struct {
-    u8 pad_0[0x344];
-    Fn183D28Slot *slots[1];
-} Fn183D28Alt;
-
-typedef struct {
-    u8 pad_0[0x320];
-    s16 index;
-    u8 pad_322[0xa];
-    Fn183D28Body *body;
-    Fn183D28Entry entries[6];
-    u8 pad_378[0x18];
-    u32 flags;
-    u8 pad_394[0xc];
-    Fn183D28Alt *alt;
-} Fn183D28Car;
 
 typedef struct {
     u32 unk0;
@@ -225,10 +178,10 @@ extern void fn_1_55FF0(f32 scale);
 extern void lbl_8006E0A4(void *);
 extern void lbl_8006E14C(f32);
 extern void lbl_8006D7DC(const void *);
-extern s8 fn_1_84408(CarTestCar *);
-extern void fn_1_8E084(CarTestCar *, u32 *, s32);
-extern s8 fn_1_84124(Fn183D28Car *, s8, s8, u8 *);
-extern s8 fn_1_84644(Fn183D28Body *);
+extern s8 fn_1_84408(Car *);
+extern void fn_1_8E084(Car *, u32 *, s32);
+extern s8 fn_1_84124(Car *, s8, s8, u8 *);
+extern s8 fn_1_84644(CarBody *);
 extern f32 fn_1_E5734(Sig_fn_1_E5734_E5734Obj *);
 extern u32 lbl_801A66A0;
 extern void lbl_8006DB74(void *);

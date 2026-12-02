@@ -2,14 +2,9 @@
 #include "mmu_addr.h"
 #include "rel/main_rel/task_pool.h"
 #include "font.h"
+#include "game/main_rel/car_types.h"
 
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct GXColor {
     u8 r;
@@ -158,12 +153,7 @@ typedef struct CarParam {
     u8 data[0xB4];
 } CarParam;
 
-typedef struct RaceCar {
-    u8 pad_0[0x390];
-    u32 unk_390;
-    u8 pad_394[0x26];
-    s16 unk_3BA;
-} RaceCar;
+typedef Car RaceCar;
 
 /* one machine entry for fn_1_80058 / fn_1_83070 (0x20 bytes) */
 typedef struct CarEntry {
@@ -2304,7 +2294,7 @@ void fn_15_3B24(void) {
     for (j = 0; j < lbl_15_bss_3A; j++, car++) {
         model = car->model;
         rcar = fn_1_868C0(j);
-        rcar->unk_3BA = 1;
+        rcar->lod = 1;
         if (!(lbl_15_bss_14 & 0x78)) {
             model->unk_C = 0.0f;
         }

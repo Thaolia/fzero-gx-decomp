@@ -21,6 +21,7 @@
 #define lbl_1_data_3D11C hdr_data_3D11C
 #define lbl_1_data_3D124 hdr_data_3D124
 #include "types.h"
+#include "rel/main_rel/card_request.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
@@ -1123,7 +1124,9 @@ typedef struct {
 
 /* fn_1_B9DE8 */
 typedef struct {
-    u8 pad_0[0x1A];
+    u8 pad_0[8];
+    CardRequestBuf buf;
+    u8 pad_14[6];
     s16 unk_1A;
     s16 unk_1C;
     u8 pad_1E[4];
@@ -1131,6 +1134,7 @@ typedef struct {
     u8 pad_23[0x19];
     u8 unk_3C;
     u8 unk_3D;
+    u8 pad_3E[0xA];
 } MemcardArg_B9DE8;
 
 /* fn_1_BA144 */
@@ -1140,7 +1144,8 @@ typedef unsigned long long u64_L;
 typedef struct {
 u32 unk_0;
 u8 unk_4;
-u8 pad_5[0xF];
+u8 pad_5[3];
+CardRequestBuf buf;
 u8 unk_14;
 u8 pad_15[0x33];
 } fn_1_EF4F8_Obj_1_bss_7ECB4;
@@ -1194,7 +1199,8 @@ typedef struct BAState {
 u32 unk_0;
 u8 unk_4;
 s8 unk_5;
-u8 pad_6[0xE];
+u8 pad_6[2];
+CardRequestBuf buf;
 s8 unk_14;
 u8 pad_15;
 s16 unk_16, unk_18, unk_1A, unk_1C;
@@ -1236,7 +1242,8 @@ typedef struct {
 typedef struct {
     u32 flags;                  /* 0x00 */
     s8 options;                 /* 0x04 */
-    u8 pad_5[0xF];
+    u8 pad_5[3];
+    CardRequestBuf buf;
     s8 option_lit;              /* 0x14 */
     u8 pad_15;
     s16 card;                   /* 0x16 */
@@ -1259,7 +1266,8 @@ typedef struct {
 
 /* fn_1_BED04 */
 typedef struct {
-    u8 pad_0[0x14];
+    u8 pad_0[8];
+    CardRequestBuf buf;
     s8 type;
     s16 first;
     s16 second;
@@ -1406,7 +1414,8 @@ typedef struct McName {
 typedef struct McState {
     u8 pad_0[5];
     u8 unk_5;
-    u8 pad_6[0xE];
+    u8 pad_6[2];
+    CardRequestBuf buf;
     s8 unk_14;
     u8 pad_15;
     s16 unk_16;
@@ -9472,13 +9481,12 @@ void fn_1_B4AC0(void) {
     }
     if (v20->unk_3 != 255) {
     v22 = v20->unk_4;
-    v27 = (uptr)((uptr)((u8 *)((u32 *)&lbl_1_data_3C670)));
     v26 = (uptr)v20;
     v20->unk_5 = v22;
     v22 = v20->unk_3;
     v20->unk_4 = v22;
     v20->unk_3 = 255;
-    t12 = ((fn_1_B4AC0_Fn1)*(uptr *)(v27 + (v20->unk_4 << 2)))((fn_1_AAB98_Entry *)v26);
+    t12 = ((fn_1_B4AC0_Fn1)lbl_1_data_3C670[v20->unk_4])((fn_1_AAB98_Entry *)v26);
     v26 = t12;
     }
     v30 = v20->unk_4;
@@ -11566,7 +11574,7 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
     u32 *lang = &lbl_801A66B4;
     u32 *flag = &lbl_1_bss_7A380;
     u64 *serial;
-    fn_80008BEC((void *)arg0, 0, 0x48);
+    fn_80008BEC((void *)arg0, 0, sizeof(MemcardArg_B9DE8));
     arg0->unk_22 = 3;
     arg0->unk_1A = -1;
     arg0->unk_1C = -1;

@@ -14,7 +14,9 @@
 #define lbl_3_bss_87000 _h_lbl_3_bss_87000
 #define lbl_3_bss_9F640 _h_lbl_3_bss_9F640
 #include "rel/customize/customize_entry.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "rel/customize/emb_paste_editor.h"
+#include "game/main_rel/car_types.h"
 #include "psvec.h"
 #include "rel/customize/emb_memcard.h"
 #include "rel/customize/emb_preview.h"
@@ -104,18 +106,7 @@ typedef struct {
     u8 pad_18[0x8];
 } AnalogPad;
 
-#ifdef __MWERKS__
-typedef struct {
-    u8 pad_000[0x328];
-    s8 kind;
-    u8 pad_329[0x67];
-    u32 unk_390;
-    u8 pad_394[0xc];
-    s16 *unk_3A0;
-} Customize;
-#else
-typedef CustomizeEntry Customize;
-#endif
+typedef Car Customize;
 
 typedef struct { u32 x; u32 y; u32 z; } fn_3_12E4C_Vec3;
 
@@ -125,14 +116,6 @@ typedef struct {
     u32 z;
 } Vec3u;
 
-#ifdef __MWERKS__
-typedef struct {
-    u8 pad_0[0x390];
-    u32 unk_390;
-    u8 pad_394[0xC];
-    void *unk_3A0;
-} Car;
-#endif
 extern u8 lbl_3_bss_9F664;
 #ifdef __MWERKS__
 extern u8 lbl_3_bss_9F664__fzgx_offset_1[43];
@@ -749,7 +732,7 @@ static inline s16 fn_3_FD30_count_used(PasteSlot *slot) {
 
 static inline void fn_3_FD30_initialize_entry(PasteSlot *slot, fn_3_FD30_EditorSave *state, u8 *character) {
     state->unk_C = 0x8000000;
-    fn_3_12FD4(0, state->unk_1C & 0xFF, character[0x328], &slot->unk_20[0].unk_10, &slot->unk_20[0].unk_14);
+    fn_3_12FD4(0, state->unk_1C & 0xFF, *(u8 *)(character + (uptr)&((Car *)0)->kind), &slot->unk_20[0].unk_10, &slot->unk_20[0].unk_14);
 }
 
 void fn_3_FD30(void) {
@@ -870,16 +853,7 @@ void fn_3_FD30(void) {
 /* fzgx:end fn_3_FD30 */
 
 /* fzgx:begin fn_3_10260 */
-#ifdef __MWERKS__
-typedef struct {
-    u8 pad_0[0x328];
-    s8 kind; /* signed: as u8 the else call's registers differ from retail */
-    u8 pad_329[0x67];
-    u32 unk_390;
-} fn_3_10260_Car;
-#else
-typedef CustomizeEntry fn_3_10260_Car;
-#endif
+typedef Car fn_3_10260_Car;
 
 typedef struct {
     u8 unk_0;
@@ -2160,17 +2134,7 @@ typedef struct fn_3_11FF0_Entry {
     u8 pad_81BC[4];
 } fn_3_11FF0_Entry;
 
-#ifdef __MWERKS__
-typedef struct fn_3_11FF0_Model {
-    u8 pad_0[0x390];
-    u32 unk_390;
-    u8 pad_394[0xC];
-    void *unk_3A0;
-    void *unk_3A4;
-} fn_3_11FF0_Model;
-#else
-typedef CustomizeEntry fn_3_11FF0_Model;
-#endif
+typedef Car fn_3_11FF0_Model;
 
 #ifdef __MWERKS__
 typedef struct fn_3_11FF0_EditorState {
@@ -2594,8 +2558,8 @@ void fn_3_11FF0(void) {
             fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87040.parts[i].unk_34 = CUR.parts[i].unk_34;
         }
     } else {
-        fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8 = fn_1_45D0(HEAP, 0xA20, fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xA5F);
-        fn_80008BEC(fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8, 0, 0xA20);
+        fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8 = fn_1_45D0(HEAP, sizeof(StaticDispSet), fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xA5F);
+        fn_80008BEC(fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8, 0, sizeof(StaticDispSet));
         fn_80008BEC(&parts, 0, sizeof(fn_3_11FF0_Parts));
         {
             for (j = 0; j < 3; j++) {
@@ -2605,7 +2569,7 @@ void fn_3_11FF0(void) {
             mode = 1;
             fn_1_14D8DC((u8 *)&parts, fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8, 1);
         }
-        fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0->unk_3A0 = fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8;
+        fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0->unk_3A0 = (CarPart *)fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDC0__fzgx_offset_8;
         fn_3_11FF0__fn_3_11FF0_lbl_3_bss_7EDCC__fzgx_offset_0->unk_390 |= 0x04000000;
         for (i = 0; i < 4; i++) {
             fn_3_12FD4(5, (u8)CUR.parts[i].unk_20, CUR.sel[CUR.parts[i].unk_20].id, &CUR.parts[i].unk_30, &CUR.parts[i].unk_34);

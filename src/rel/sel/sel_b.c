@@ -1,6 +1,8 @@
 #include "types.h"
 #include "fzgx_interior.h"
 #include "rel/sel/globals.h"
+#include "rel/main_rel/static_disp_record.h"
+#include "game/main_rel/car_types.h"
 /* sel.h without the objects this TU defines */
 
 #include "types.h"
@@ -64,7 +66,7 @@ extern s16 lbl_10_bss_18;
 extern s16 lbl_10_bss_1A;
 
 // lbl_10_bss_493A0: .bss size 0x5B20, 5 refs from sel.c
-extern u8 lbl_10_bss_493A0[0x5B20];
+extern u8 lbl_10_bss_493A0[9 * sizeof(StaticDispSet)];
 
 // lbl_10_bss_55CD8: .bss size 0x4, 5 refs from sel.c
 typedef struct {
@@ -1648,7 +1650,7 @@ typedef struct {
     u32 pad_34[7];
     uptr field_50;
     f32 field_54;
-} Car;
+} SelFontCar;
 /* fn_10_1973C */
 typedef struct {
     u8 pad_0[0x9e];
@@ -3646,7 +3648,7 @@ extern void fn_1_870BC(fn_1_568F8_Data *, s8, fn_1_568F8_Data *, s32, u8, f32);
 extern s16 lbl_10_data_458;
 extern s32 memcmp(void *, void *, u32);
 extern void fn_1_14E2DC(void *, s16, f32);
-extern u8 lbl_10_bss_4EEC0[10368];
+extern u8 lbl_10_bss_4EEC0[4 * sizeof(StaticDispSet)];
 extern u32 lbl_1_data_1E5C0;
 extern void lbl_8006D7DC(fn_10_13128_SelVec *);
 extern void lbl_8006DB74(void *);
@@ -6351,14 +6353,14 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                 if (*(u32 *)obj & 0x40000000) {
                     fn_1_151BDC(obj);
                     if (id >= 54) {
-                        e = lbl_10_bss_4EEC0 + idx * 0xA20;
+                        e = lbl_10_bss_4EEC0 + idx * (s32)sizeof(StaticDispSet);
                         if (*(u32 *)(e + 0x348) == 0 && (*(u32 *)obj & 0x80000000) &&
                             (*(u32 *)obj & 0x40000000)) {
                             s16 k;
                             for (k = 0; k < 9; k++) {
                                 other = fn_1_12F118();
                                 if (memcmp( (void *)((uptr)(fn_1_36AD0() + idx * 0x81C0)), (void *)((uptr)(other + k * 0x81C0)), 0x81C0) == 0) {
-                                    fn_1_14E2DC(lbl_10_bss_493A0 + k * 0xA20,
+                                    fn_1_14E2DC(lbl_10_bss_493A0 + k * (s32)sizeof(StaticDispSet),
                                                 lbl_10_data_456, scale);
                                     break;
                                 }
@@ -6367,7 +6369,7 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                             fn_1_14E2DC(e, lbl_10_data_456, scale);
                         }
                     } else {
-                        fn_1_14E2DC(lbl_10_bss_493A0 + idx * 0xA20, lbl_10_data_456, scale);
+                        fn_1_14E2DC(lbl_10_bss_493A0 + idx * (s32)sizeof(StaticDispSet), lbl_10_data_456, scale);
                     }
                     if (idx >= 8 || obj[7] == 0 || id >= 54) {
                         continue;
@@ -6378,7 +6380,7 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                         fn_1_FCFA4(((void *)fn_1_13F8B0(idx)));
                     }
                 } else {
-                    model = (u8 *)(lbl_10_bss_49380 + obj[0x81A0] * 0x440);
+                    model = (u8 *)(lbl_10_bss_49380 + obj[0x81A0] * (s32)sizeof(Car));
                     fn_1_870BC((fn_1_568F8_Data *)model, (s8)lbl_10_data_458,
                                (fn_1_568F8_Data *)model, 0, (u8)lbl_10_data_45A, scale);
                     if (idx >= 8 || obj[7] == 0 || id >= 54) {
@@ -6395,7 +6397,7 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                 }
             } else {
                 colorIdx = lbl_10_data_45A;
-                model = (u8 *)(lbl_10_bss_49380 + id * 0x440);
+                model = (u8 *)(lbl_10_bss_49380 + id * (s32)sizeof(Car));
                 if (model == NULL) {
                     return 0;
                 }
@@ -8346,7 +8348,7 @@ void fn_10_1973C(void) {
     s8 *tab;
     Obj_5197C *p;
     s16 idx;
-    Car car;
+    SelFontCar car;
     Packet pkt;
 
     idx = (*(Obj_8B3A0 *)&(*((s16 *)&lbl_1_bss_8B3A0))).unk_9e;
@@ -8355,7 +8357,7 @@ void fn_10_1973C(void) {
     pkt.w[0] = 0x9E1F;
     fn_1_51914(&pkt);
 
-    car = *(Car *)(*(u32 (*)[])&lbl_1_rodata_26F8);
+    car = *(SelFontCar *)(*(u32 (*)[])&lbl_1_rodata_26F8);
     tab = &lbl_10_bss_5560C[0].kind;
     car.pos[1] = 586.0f;
     car.pos[2] = 172.0f;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 
 /* car_colchg.c: the machine color-change test scene (fze.car_colchg.rel, one translation unit) */
 
@@ -19,14 +20,6 @@ typedef struct SystemCursor {
     u8 unk_4;
 } SystemCursor;
 
-/* one machine of the car table (0x440 bytes) */
-typedef struct ColchgCar {
-    u8 pad_0[0x324];
-    s32 unk_324;
-    u8 pad_328[0x90];
-    s16 unk_3B8;
-    u8 pad_3BA[0x86];
-} ColchgCar;
 
 /* one color entry of a machine's color list (lbl_1_data_1FB6C): id -1 ends the list */
 typedef struct ColorEntry {
@@ -65,12 +58,6 @@ typedef struct CarEntry {
     u32 unk_4;
     u8 pad_8[0x18];
 } CarEntry;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct GXColor {
     u8 r;
@@ -145,7 +132,7 @@ extern void *fn_1_7F49C(s16, s16, void *);
 extern unsigned long strlen(const char *);
 extern char *strcpy(char *, const char *);
 extern int sprintf(char *, const char *, ...);
-extern void fn_1_870BC(ColchgCar *, s8, ColchgCar *, s32, u8, f32);
+extern void fn_1_870BC(Car *, s8, Car *, s32, u8, f32);
 extern void lbl_8006D7F4(f32, f32, f32);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void mathutil_mtxA_rotate_x(s32);
@@ -172,20 +159,20 @@ void fn_9_2E0(void);
 void fn_9_1AFC(void);
 void fn_9_1C54(void);
 void colchg_menu_disp(void);
-void colchg_selcar_disp(ColchgCar *cars);
-void colchg_selmate_disp(ColchgCar *cars);
-void colchg_chgcol_disp(ColchgCar *cars);
+void colchg_selcar_disp(Car *cars);
+void colchg_selmate_disp(Car *cars);
+void colchg_chgcol_disp(Car *cars);
 void colchg_ezsel_disp(void);
 void colchg_save_disp(void);
 void fn_9_1AC4(void);
 void fn_9_1BCC(void);
-s32 fn_9_120C(ColchgCar *car);
-s32 fn_9_1310(ColchgCar *car);
+s32 fn_9_120C(Car *car);
+s32 fn_9_1310(Car *car);
 
 s16 lbl_9_data_0 = 5;
 
 void *lbl_9_bss_0 = 0;
-ColchgCar *lbl_9_bss_4 = NULL;
+Car *lbl_9_bss_4 = NULL;
 ColchgSelect *lbl_9_bss_8;
 uptr lbl_9_bss_C;
 uptr lbl_9_bss_10;
@@ -633,7 +620,7 @@ void colchg_menu_disp(void) {
 /* fzgx:end colchg_menu_disp */
 
 /* fzgx:begin fn_9_120C */
-s32 fn_9_120C(ColchgCar *car) {
+s32 fn_9_120C(Car *car) {
     s16 color = lbl_9_bss_8->unk_C;
 
     lbl_8006D7F4(0.0f, 0.0f, -10.0f);
@@ -642,13 +629,13 @@ s32 fn_9_120C(ColchgCar *car) {
     mathutil_mtxA_rotate_y(((lbl_801A66A0 % 360) * 182.04444885253906f));
     lbl_8006E14C(2.0f);
     fn_80072558();
-    fn_1_870BC(car, color, car, 0, car->unk_3B8, 1.0f);
+    fn_1_870BC(car, color, car, 0, car->cv, 1.0f);
     return 0;
 }
 /* fzgx:end fn_9_120C */
 
 /* fzgx:begin fn_9_1310 */
-s32 fn_9_1310(ColchgCar *car) {
+s32 fn_9_1310(Car *car) {
     s16 color = lbl_9_bss_8->unk_C;
 
     lbl_8006D7F4(0.0f, 0.0f, -10.0f);
@@ -657,13 +644,13 @@ s32 fn_9_1310(ColchgCar *car) {
     mathutil_mtxA_rotate_y((182.04444885253906f * (lbl_801A66A0 % 360)));
     lbl_8006E14C(2.0f);
     fn_80072558();
-    fn_1_870BC(car, color, car, 0, car->unk_3B8, 1.0f);
+    fn_1_870BC(car, color, car, 0, car->cv, 1.0f);
     return 0;
 }
 /* fzgx:end fn_9_1310 */
 
 /* fzgx:begin colchg_selcar_disp */
-void colchg_selcar_disp(ColchgCar *cars) {
+void colchg_selcar_disp(Car *cars) {
     char format[32];
     char longest[32];
     char text[32];
@@ -713,7 +700,7 @@ void colchg_selcar_disp(ColchgCar *cars) {
 /* fzgx:end colchg_selcar_disp */
 
 /* fzgx:begin colchg_selmate_disp */
-void colchg_selmate_disp(ColchgCar *cars) {
+void colchg_selmate_disp(Car *cars) {
     PanelTemplate panel;
     /* WARNING: compiler-diff device, not original code (one-field carrier for the loop counter) */
     struct { s16 value; } i;
@@ -748,7 +735,7 @@ void colchg_selmate_disp(ColchgCar *cars) {
 /* fzgx:end colchg_selmate_disp */
 
 /* fzgx:begin colchg_chgcol_disp */
-void colchg_chgcol_disp(ColchgCar *cars) {
+void colchg_chgcol_disp(Car *cars) {
     PanelTemplate panel;
     s16 car_id = lbl_9_bss_8->car;
     s16 i;

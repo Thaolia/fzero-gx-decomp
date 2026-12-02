@@ -482,9 +482,9 @@ void fn_8_6C90(void) {
     fn_1_4D0A0();
     fn_1_49738(fn_1_5233C);
     fn_1_49748(PF(0x44));
-    fn_1_4AE0C(*(const char **)(lbl_8_data_81BC + (lbl_801A66B4) * 4));
+    fn_1_4AE0C(((const char **)lbl_8_data_81BC)[lbl_801A66B4]);
     fn_1_49738(0);
-    fn_1_4AE0C(*(const char **)(lbl_8_data_81F0 + (lbl_801A66B4) * 4));
+    fn_1_4AE0C(((const char **)lbl_8_data_81F0)[lbl_801A66B4]);
     u.w = fn_8_6C90_fzgx_pool_table2[0];
     u.b[3] = (PF(0x48) * (f32)sq);
     p = u.w;
@@ -1078,10 +1078,10 @@ void fn_8_71A8(void)
     fn_1_4D0A0();
     fn_1_49738(fn_1_5233C);
     fn_1_49748(5.0f);
-    fn_1_4AE0C(*(char **)((uptr)((u8 *)&fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_43C) + (*(u32 *)&lbl_801A66B4) * 4));
+    fn_1_4AE0C((char *)fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_43C.p_0[*(u32 *)&lbl_801A66B4]);
     fn_1_49738(0);
-    fn_1_4AE0C(*(char **)((uptr)((u8 *)&fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_494) + (*(u32 *)&lbl_801A66B4) * 4));
-    fn_1_4AE0C(*(char **)((uptr)((u8 *)&fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_4F4) + (*(u32 *)&lbl_801A66B4) * 4));
+    fn_1_4AE0C((char *)fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_494.p_0[*(u32 *)&lbl_801A66B4]);
+    fn_1_4AE0C((char *)fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_4F4.p_0[*(u32 *)&lbl_801A66B4]);
     {
         Color8_71A8 c = { 0xFF, 0xFF, 0xFF, 0x00 };
         c.a = 255.0f * sq;
@@ -2344,7 +2344,7 @@ void fn_8_7C4C(void)
     fn_1_4D0A0();
     fn_1_49738(fn_1_5233C);
     fn_1_49748(5.0f);
-    fn_1_4AE0C(*(const char **)((((u8 *)&fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_738)) + lbl_801A66B4 * 4));
+    fn_1_4AE0C((const char *)fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_738.p_0[lbl_801A66B4]);
     fn_1_49738(0);
     fn_1_4AE0C(((const char **)(((u8 *)&fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_7B0)))[lbl_801A66B4]);
     fn_1_4AE0C(((const char **)(((u8 *)&fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_824)))[lbl_801A66B4]);
@@ -6597,7 +6597,7 @@ void fn_8_B138(void) {
     fn_1_4D0A0();
     fn_1_49738(fn_1_5233C);
     fn_1_49748((5.0f));
-    fn_1_4AE0C(*(const char **)(lbl_8_data_9B8C + (lbl_801A66B4 << 2)));
+    fn_1_4AE0C(((const char **)lbl_8_data_9B8C)[lbl_801A66B4]);
     fn_1_49738(0);
     color = ((0)[fn_8_B138_fzgx_pool_table16]);
     ((u8 *)&color)[3] = ((255.0f) * alpha);

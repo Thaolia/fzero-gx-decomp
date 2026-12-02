@@ -4,6 +4,7 @@
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
+#include "game/main_rel/car_types.h"
 #include "psvec.h"
 #include "mmu_addr.h"
 #include "mathutil_mtxA_translate_col.h"
@@ -645,37 +646,7 @@ typedef struct {
 } Fn183D28Target;
 
 /* fn_1_15248 */
-typedef struct {
-    s16 limit;
-    s16 pad_2;
-    Fn183D28Target **target;
-    u8 pad_8[4];
-} Fn183D28Entry;
-
-/* fn_1_15248 */
-typedef struct {
-    u8 pad_0[0x8];
-    Fn183D28Target **target;
-} Fn183D28Slot;
-
-/* fn_1_15248 */
-typedef struct {
-    u8 pad_0[0x344];
-    Fn183D28Slot *slots[1];
-} Fn183D28Alt;
-
-/* fn_1_15248 */
-typedef struct {
-    u8 pad_0[0x320];
-    s16 index;
-    u8 pad_322[0xa];
-    Fn183D28Body *body;
-    Fn183D28Entry entries[6];
-    u8 pad_378[0x18];
-    u32 flags;
-    u8 pad_394[0xc];
-    Fn183D28Alt *alt;
-} Fn183D28Car;
+typedef Car Fn183D28Car;
 
 /* fn_1_15248 */
 typedef struct {
@@ -687,11 +658,7 @@ typedef struct {
 } CarTestInfo;
 
 /* fn_1_15248 */
-typedef struct {
-    u8 pad_0[0x3ba];
-    s16 state;
-    u8 pad_3BC[0x84];
-} CarTestCar;
+typedef Car CarTestCar;
 
 /* fn_1_15248 */
 typedef struct {
@@ -772,7 +739,9 @@ typedef struct {
 
 /* fn_1_15578 */
 typedef struct {
-    u8 pad_0[0x584];
+    u8 pad_0[0x484];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_0[0xe4];
     f32 radius;
     f32 unk588;
 } Racer;
@@ -872,7 +841,9 @@ typedef struct Fn_1_28660 {
     short field04;
     unsigned char pad06[0x212];
     int field218;
-    unsigned char pad21c[0x2e0];
+    unsigned char pad21c[0x268];
+    CarBodyLinks links;
+    unsigned char pad_4A0_pad21c[0x5c];
     int field4fc;
     unsigned char pad500[0x8c];
     int field58c;
@@ -894,7 +865,9 @@ struct fn_1_287E8_Arg0 {
     u8 unk_212;
     u8 pad_213[0x26D];
     u8 unk_480;
-    u8 pad_481[0x43];
+    u8 pad_481[0x3];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_481[0x24];
     u8 unk_4C4;
 };
 
@@ -978,7 +951,8 @@ typedef struct Body {
     u8 b481;
     u8 pad_482[0x1];
     u8 b483;
-    u8 pad_484[0x30];
+    CarBodyLinks links;
+    u8 pad_4A0[0x14];
     Vec3 v4B4;
     u8 b4C0;
     u8 pad_4C1[0x2];
@@ -1023,24 +997,17 @@ typedef struct Sig_fn_1_2A694_O {
     f32 f224;
     u8 p2[0x24c];
     u8 v474;
-    u8 p3[0x23];
-    u32 field498;
-    Sig_fn_1_2A694_N *field49c;
+    u8 p3[0xf];
+    CarBodyLinks links;
     u8 p4[0xec];
     u32 field58c;
 } Sig_fn_1_2A694_O;
 
 /* fn_1_17098 */
-typedef struct ColiTarget {
-    u8 p[0x390];
-    u32 flags390;
-} ColiTarget;
+typedef Car ColiTarget;
 
 /* fn_1_17098 */
-typedef struct {
-    u8 pad[0x390];
-    u32 f390;
-} Fn2BA48_Other;
+typedef Car Fn2BA48_Other;
 
 /* fn_1_17098 */
 struct fn_1_2D038_Text {
@@ -2161,7 +2128,7 @@ typedef struct Fn_1_22E8COutput {
 } Fn_1_22E8COutput;
 
 /* fn_1_22F90 */
-typedef struct { u8 pad_0[0x254]; f32 unk_254; u8 pad_258[0xB4]; f32 unk_30C; u8 pad_310[0x2D0]; Mtx unk_5E0; } Sig_fn_1_29968_Owner;
+typedef struct { u8 pad_0[0x254]; f32 unk_254; u8 pad_258[0xB4]; f32 unk_30C; u8 pad_310[0x174]; CarBodyLinks links; u8 pad_4A0_pad_310[0x140]; Mtx unk_5E0; } Sig_fn_1_29968_Owner;
 
 /* fn_1_22F90 */
 typedef struct { unsigned char *field00; unsigned char *field04; unsigned char data[0xb8]; } Sig_fn_1_235C8_Fn_1_235C8;
@@ -2259,26 +2226,64 @@ typedef struct Sig_fn_1_2A41C_Fn_1_2A41C {
 
 /* fn_1_239C4 */
 typedef struct Sig_fn_1_24F10_Fn_1_24F10 {
-    int flags; u8 pad04[0x2c]; f32 field30; u8 pad34[0x150];
-    f32 field184; u8 pad188[0x8c]; u16 field214; u8 pad216[0xe];
-    f32 field224; u8 pad228[0x284]; f32 field4ac;
-    u8 pad4b0[0xe3]; u8 field593; u8 pad594[0x46]; u16 field5da;
+    int flags;
+    u8 pad04[0x2c];
+    f32 field30;
+    u8 pad34[0x150];
+    f32 field184;
+    u8 pad188[0x8c];
+    u16 field214;
+    u8 pad216[0xe];
+    f32 field224;
+    u8 pad228[0x25c];
+    CarBodyLinks links;
+    u8 pad_4A0_pad228[0xc];
+    f32 field4ac;
+    u8 pad4b0[0xe3];
+    u8 field593;
+    u8 pad594[0x46];
+    u16 field5da;
 } Sig_fn_1_24F10_Fn_1_24F10;
 
 /* fn_1_239C4 */
 typedef struct Sig_fn_1_2A318_Fn_1_2A318 {
-    u8 pad000[0x184]; f32 field184; u8 pad188[2]; u8 field18a;
-    u8 pad18b[0x85]; u16 field210; u8 field212; u8 pad213[0x26f];
-    u8 field482; u8 pad483[0x10f]; u8 field592;
-    u8 pad593[0x47]; u16 field5da;
+    u8 pad000[0x184];
+    f32 field184;
+    u8 pad188[2];
+    u8 field18a;
+    u8 pad18b[0x85];
+    u16 field210;
+    u8 field212;
+    u8 pad213[0x26f];
+    u8 field482;
+    u8 pad483[0x1];
+    CarBodyLinks links;
+    u8 pad_4A0_pad483[0xf2];
+    u8 field592;
+    u8 pad593[0x47];
+    u16 field5da;
 } Sig_fn_1_2A318_Fn_1_2A318;
 
 /* fn_1_239C4 */
 struct fn_1_239C4_Arg0 {
-    u32 flags; s16 id; s16 type; f32 scale; u8 pad0C[0x70];
-    Vec3 pos; u8 pad88[0xc]; Vec3 vel; u8 padA0[0x4c];
-    Vec3 vecEC; u8 padF8[0x3d0]; Vec3 prevPos; u8 pad4D4[0x2c];
-    Vec3 impulse; u8 pad50C[0x80]; u32 unk_58C;
+    u32 flags;
+    s16 id;
+    s16 type;
+    f32 scale;
+    u8 pad0C[0x70];
+    Vec3 pos;
+    u8 pad88[0xc];
+    Vec3 vel;
+    u8 padA0[0x4c];
+    Vec3 vecEC;
+    u8 padF8[0x38c];
+    CarBodyLinks links;
+    u8 pad_4A0_padF8[0x28];
+    Vec3 prevPos;
+    u8 pad4D4[0x2c];
+    Vec3 impulse;
+    u8 pad50C[0x80];
+    u32 unk_58C;
 };
 
 /* fn_1_239C4 */
@@ -2298,7 +2303,9 @@ typedef struct Fn_1_248C0 {
     u32 unk_00;
     unsigned char pad04[0x471];
     signed char unk_475;
-    unsigned char pad476[0x3d];
+    unsigned char pad476[0xe];
+    CarBodyLinks links;
+    unsigned char pad_4A0_pad476[0x13];
     unsigned char unk_4b3;
 } Fn_1_248C0;
 
@@ -2348,7 +2355,9 @@ typedef struct {
     fn_1_24A4C_Spring spring[4];
     u8 pad474;
     s8 s475;
-    u8 pad476[0x4b4 - 0x476];
+    u8 pad476[0xe];
+    CarBodyLinks links;
+    u8 pad_4A0_pad476[0x14];
     Vec3 v4b4;
     u8 u4c0;
     u8 pad4c1[0x4e0 - 0x4c1];
@@ -2358,10 +2367,7 @@ typedef struct {
 } fn_1_24A4C_Car;
 
 /* fn_1_24A4C */
-typedef struct {
-    u8 pad[0x390];
-    u32 flags390;
-} fn_1_24A4C_Other;
+typedef Car fn_1_24A4C_Other;
 
 /* fn_1_24A4C */
 typedef struct {
@@ -2406,7 +2412,9 @@ typedef struct Fn_1_24F10 {
     u16 field214;
     unsigned char pad216[0x0e];
     f32 field224;
-    unsigned char pad228[0x284];
+    unsigned char pad228[0x25c];
+    CarBodyLinks links;
+    unsigned char pad_4A0_pad228[0xc];
     f32 field4ac;
     unsigned char pad4b0[0xe3];
     u8 field593;
@@ -2433,15 +2441,14 @@ typedef struct Fn_1_25004_Obj {
     f32 field224;
     u8 pad228[0x24c];
     u8 field474;
-    u8 pad475[0x117];
+    u8 pad475[0xf];
+    CarBodyLinks links;
+    u8 pad_4A0_pad475[0xec];
     u32 flags58c;
 } Fn_1_25004_Obj;
 
 /* fn_1_24F10 */
-typedef struct Fn_1_25004_Result {
-    u8 pad390[0x390];
-    u32 flags390;
-} Fn_1_25004_Result;
+typedef Car Fn_1_25004_Result;
 
 /* fn_1_24F10 */
 typedef struct Fn_1_250F8 {
@@ -2454,7 +2461,9 @@ typedef struct Fn_1_250F8 {
     u8 field213;
     u8 pad214[0x03];
     u8 field217;
-    u8 pad218[0x29A];
+    u8 pad218[0x26c];
+    CarBodyLinks links;
+    u8 pad_4A0_pad218[0x12];
     u8 field4b2;
     u8 pad4b3[0xD9];
     u32 field58c;
@@ -2654,10 +2663,8 @@ typedef struct fn_1_25A14_Machine {
     u8 pad_21C[0x28];
     fn_1_25A14_Corner5C unk_244[4];
     fn_1_25A14_Corner30 unk_3B4[4];
-    u8 pad_474[0x14];
-    fn_1_25A14_Result **unk_488[4];
-    u8 pad_498[0x4];
-    fn_1_25A14_Course *unk_49C;
+    u8 pad_474[0x10];
+    CarBodyLinks links;
     u8 pad_4A0[0x6C];
     u8 unk_50C;
     u8 pad_50D[0x2];
@@ -2742,10 +2749,7 @@ struct fn_1_6400_lbl_801A6410 {
 };
 
 /* fn_1_278B8 */
-typedef struct CameraTarget {
-    u8 pad_000[0x394];
-    void *data;
-} CameraTarget;
+typedef Car CameraTarget;
 
 /* fn_1_278B8 */
 struct fn_1_AA54_lbl_1_rodata_388 {
@@ -2887,12 +2891,9 @@ typedef struct {
     Vec3 v_1d4;
     u8 pad_1e0[0x3c];
     u32 v_21c;
-    u8 pad_220[0x268];
-    Group *g_488;
-    Group *g_48c;
-    Group *g_490;
-    Group *g_494;
-    u8 pad_498[0x64];
+    u8 pad_220[0x264];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_498[0x5c];
     u32 v_4fc;
     u8 pad_500[0x11c];
     s32 v_61c;
@@ -2983,7 +2984,9 @@ typedef struct Fn_1_287E8 {
     s8 field212;
     unsigned char pad213[0x26d];
     unsigned char field480;
-    unsigned char pad481[0x43];
+    unsigned char pad481[0x3];
+    CarBodyLinks links;
+    unsigned char pad_4A0_pad481[0x24];
     unsigned char field4c4;
 } Fn_1_287E8;
 
@@ -3175,7 +3178,8 @@ struct S {
     u8 b481;
     u8 pad_482[0x1];
     u8 b483;
-    u8 pad_484[0x108];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_484[0xec];
     u32 f58C;
 };
 
@@ -3256,10 +3260,7 @@ typedef struct {
 } Machine;
 
 /* fn_1_29A0C */
-typedef struct {
-    u8 pad_0[0x390];
-    u32 unk_390;
-} Other;
+typedef Car Other;
 
 /* fn_1_2A214 */
 typedef struct {
@@ -3290,7 +3291,9 @@ typedef struct Fn_1_2A318 {
     unsigned char field212;
     unsigned char pad213[0x26f];
     unsigned char field482;
-    unsigned char pad483[0x10f];
+    unsigned char pad483[0x1];
+    CarBodyLinks links;
+    unsigned char pad_4A0_pad483[0xf2];
     unsigned char field592;
     unsigned char pad593[0x47];
     u16 field5da;
@@ -3312,7 +3315,7 @@ struct CalcOut {
 };
 
 /* fn_1_2A694 */
-typedef struct O { u32 flags; s16 id; u8 p[0x46e]; u8 v474; u8 p2[0x23]; u32 field498; Sig_fn_1_2A694_N *field49c; u8 p3[0xec]; u32 field58c; } O;
+typedef struct O { u32 flags; s16 id; u8 p[0x46e]; u8 v474; u8 p2[0xf]; CarBodyLinks links; u8 p3[0xec]; u32 field58c; } O;
 
 /* fn_1_2A694 */
 typedef struct R { u8 p[0x160]; u32 flags160; u8 p2[0x1c]; u32 v180; u32 v184; u32 v188; } R;
@@ -3321,7 +3324,7 @@ typedef struct R { u8 p[0x160]; u32 flags160; u8 p2[0x1c]; u32 v180; u32 v184; u
 typedef struct P { u32 x; u32 y; } P;
 
 /* fn_1_2A8D0 */
-typedef struct Sig_fn_1_2A694_O_2A8D0 { u32 flags; s16 id; u8 p[0x46e]; s8 v474; u8 p2[0x23]; u32 field498; Sig_fn_1_2A694_N *field49c; u8 p3[0xec]; u32 field58c; } Sig_fn_1_2A694_O_2A8D0;
+typedef struct Sig_fn_1_2A694_O_2A8D0 { u32 flags; s16 id; u8 p[0x46e]; s8 v474; u8 p2[0xf]; CarBodyLinks links; u8 p3[0xec]; u32 field58c; } Sig_fn_1_2A694_O_2A8D0;
 
 /* fn_1_2A8D0 */
 struct fn_1_2A8D0_Copy12 { u32 a[3]; };
@@ -3383,9 +3386,9 @@ typedef struct HoverMachine {
     u32 unk_218;          /* 0x218 */
     u8 pad_21C[0x28];
     HoverCorner unk_244[4];     /* 0x244 */
-    u8 pad_3B4[0xD4];
-    void *unk_488[4];     /* 0x488 track-query records (0xC0 each) */
-    u8 pad_498[0x74];
+    u8 pad_3B4[0xD0];
+    CarBodyLinks links;   /* links.unk_488: 0x488 track-query records (0xC0 each) */
+    u8 pad_4A0[0x6C];
     u8 unk_50C;
     u8 pad_50D[0x7F];
     u32 unk_58C;                 /* 0x58C */
@@ -3415,8 +3418,8 @@ struct fn_1_2AF0C_pool {
 struct fn_1_2B478_Arg0 {
     u8 pad_0[0x1C8];
     f32 unk_1C8;
-    u8 pad_1CC[0x2D0];
-    u32 unk_49C;
+    u8 pad_1CC[0x2b8];
+    CarBodyLinks links;
 };
 
 /* fn_1_2B478 */
@@ -3545,25 +3548,27 @@ typedef struct {
 
 /* fn_1_2BA48 */
 typedef struct {
-	u32 unk_0;
-	s16 unk_4;
-	u8 pad_6[0x76];
-	U24 unk_7c;
-	U24 unk_88;
-	f32 unk_94;
-	f32 unk_98;
-	f32 unk_9c;
-	u8 pad_a0[0x3d4];
-	u8 unk_474;
-	u8 unk_475;
-	u8 pad_476[0x6a];
-	u16 unk_4e0;
-	Vec3 unk_4e4;
-	Vec3 unk_4f0;
-	u8 pad_4fc[0x11];
-	u8 unk_50d;
-	u8 pad_50e[0x7e];
-	u32 unk_58c;
+    u32 unk_0;
+    s16 unk_4;
+    u8 pad_6[0x76];
+    U24 unk_7c;
+    U24 unk_88;
+    f32 unk_94;
+    f32 unk_98;
+    f32 unk_9c;
+    u8 pad_a0[0x3d4];
+    u8 unk_474;
+    u8 unk_475;
+    u8 pad_476[0xe];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_476[0x40];
+    u16 unk_4e0;
+    Vec3 unk_4e4;
+    Vec3 unk_4f0;
+    u8 pad_4fc[0x11];
+    u8 unk_50d;
+    u8 pad_50e[0x7e];
+    u32 unk_58c;
 } St;
 
 /* fn_1_2BA48 */
@@ -3572,7 +3577,9 @@ typedef struct Fn_1_2BBD0 {
     f32 field7c;
     f32 field80;
     f32 field84;
-    unsigned char pad88[0x42c];
+    unsigned char pad88[0x3fc];
+    CarBodyLinks links;
+    unsigned char pad_4A0_pad88[0x14];
     Vec3 position;
     u8 active;
     u8 value4c1;

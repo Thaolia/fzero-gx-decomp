@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/screen_effect.h"
+#include "rel/main_rel/screen_effect_slot.h"
 #include "dolphin/hw_regs.h"
 
 
@@ -10,65 +11,6 @@
 typedef struct {
     f32 x, y, z;
 } Vec3;
-
-typedef struct fn_1_76650_ScreenEffect {
-    u8 pad_00[0xa0];
-    s32 field_a0;
-    s32 field_a4;
-    s32 field_a8;
-    s32 field_ac;
-    s32 field_b0;
-    u8 pad_b4[0x14];
-    s32 field_c8;
-    s32 field_cc;
-    s32 field_d0;
-    s32 field_d4;
-    s32 field_d8;
-    s32 field_dc;
-    s32 field_e0;
-    f32 field_e4;
-    s16 field_e8;
-    s16 field_ea;
-    s16 field_ec;
-    s16 field_ee;
-    s16 field_f0;
-    s16 field_f2;
-    s32 field_f4;
-    s16 field_f8;
-    s16 field_fa;
-    s16 field_fc;
-    s16 field_fe;
-    s16 field_100;
-    s16 field_102;
-    s32 field_104;
-    u8 field_108;
-} fn_1_76650_ScreenEffect;
-
-typedef struct Fn_1_72980_Obj {
-    u8 pad_0[0xdc];
-    u32 unk_dc;
-} Fn_1_72980_Obj;
-
-struct fn_1_729F8_Arg0 {
-    u8 pad_0[0xDC];
-    s32 unk_DC;
-    s32 unk_E0;
-    f32 unk_E4;
-    u16 unk_E8;
-    u16 unk_EA;
-    s16 unk_EC;
-    s16 unk_EE;
-    u16 unk_F0;
-    u16 unk_F2;
-    u32 unk_F4;
-    u16 unk_F8;
-    u16 unk_FA;
-    u16 unk_FC;
-    u16 unk_FE;
-    u16 unk_100;
-    u16 unk_102;
-    u32 unk_104;
-};
 
 typedef struct fn_1_75D84_Rect {
     s16 unk_0;
@@ -86,36 +28,6 @@ typedef struct fn_1_75D84_Size {
     s16 unk_6;
 } fn_1_75D84_Size;
 
-struct fn_1_761B8_Arg0 {
-    u8 pad_0[0xE0];
-    u32 unk_E0;
-};
-
-typedef struct {
-    u8 pad_0[0xa0];
-    void *unk_a0[5];
-    u32 unk_b4[5];
-    s32 unk_c8[5];
-    u32 unk_dc;
-    u32 unk_e0;
-    f32 unk_e4;
-    u16 unk_e8;
-    u16 unk_ea;
-    u16 unk_ec;
-    u16 unk_ee;
-    u16 unk_f0;
-    u16 unk_f2;
-    u32 unk_f4;
-    u16 unk_f8;
-    u16 unk_fa;
-    u16 unk_fc;
-    u16 unk_fe;
-    u16 unk_100;
-    u16 unk_102;
-    u32 unk_104;
-    u8 unk_108;
-} FnScreenEffect;
-
 typedef struct {
     s16 unk_0;
     s16 unk_2;
@@ -131,38 +43,6 @@ typedef struct {
     s16 unk_4;
     s16 unk_6;
 } fn_1_77C5C_Size;
-
-struct Sig_fn_8004E278_fn_8004E278_Arg0 {
-    u32 unk_0;
-};
-
-struct fn_1_76448_Arg0 {
-    u8 pad_0[0xA0];
-    uptr unk_A0[1];
-    u8 pad_A4[0x38];
-    u32 unk_DC;
-    u8 pad_E0[0x18];
-    s16 unk_F8;
-};
-
-typedef struct Fn1_76964Obj {
-    u8 pad_0[0xB4];
-    u32 unk_B4[6];
-    u8 pad_CC[0x10];
-    u32 unk_DC;
-    u8 pad_E0[0x20];
-    s16 unk_100;
-    s16 unk_102;
-} Fn1_76964Obj;
-
-struct fn_1_76A94_Obj {
-    u8 pad_0[0xA0];
-    uptr unk_A0[15];
-    u32 unk_DC;
-    u8 pad_E0[0x20];
-    s16 unk_100;
-    s16 unk_102;
-};
 
 typedef u8 Sig_GXGetTexBufferSize_GXBool;
 
@@ -237,13 +117,6 @@ typedef enum Sig_GXInitTexObjLOD__GXAnisotropy {
     Sig_GXInitTexObjLOD_GX_MAX_ANISOTROPY,
 } Sig_GXInitTexObjLOD_GXAnisotropy;
 
-typedef struct fn_1_77384_Work {
-    u8 pad_0[0xA0];
-    uptr unk_A0[2];
-    u8 pad_A8[0x38];
-    s32 unk_E0;
-} fn_1_77384_Work;
-
 typedef struct Elem {
     s16 x;
     s16 y;
@@ -261,7 +134,7 @@ extern void *lbl_1_bss_6C8DC[2];
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_727BC(u8 slot, u8 index);
-extern void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1);
+extern void fn_1_76A94(ScreenEffectSlot *obj, u8 arg1);
 extern void fn_1_76DBC(void);
 extern void fn_80072864(u32 arg0);
 extern s32 fn_8006FDEC(void);
@@ -272,18 +145,18 @@ extern void fn_1_79948(void);
 extern void fn_1_791B0(void);
 extern void fn_1_9A1E8(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_76650(fn_1_76650_ScreenEffect *effect);
+extern void fn_1_76650(ScreenEffectSlot *effect);
 extern void fn_1_4E500(void);
 extern void fn_1_4E638(s32 arg);
 extern void fn_1_4E6F4(void);
-extern void fn_1_72980(Fn_1_72980_Obj *arg0);
-extern void * fn_1_729F8(struct fn_1_729F8_Arg0 *);
+extern void fn_1_72980(ScreenEffectSlot *arg0);
+extern void * fn_1_729F8(ScreenEffectSlot *);
 extern void fn_80073778(void *obj, s32 index);
 extern f32 *lbl_801A6D00;
 extern u32 lbl_801A66A0;
 extern void fn_1_75D84(const f32 *pos, const fn_1_75D84_Rect *rect, fn_1_75D84_Size *size);
-extern void fn_1_761B8(struct fn_1_761B8_Arg0 *arg0, u32 arg1);
-extern void fn_1_76C60(FnScreenEffect *arg);
+extern void fn_1_761B8(ScreenEffectSlot *arg0, u32 arg1);
+extern void fn_1_76C60(ScreenEffectSlot *arg);
 extern void fn_1_76EB8(void);
 extern void fn_1_77200(void *arg);
 extern void fn_1_77C5C(const f32 *pos, const fn_1_77C5C_Rect *rect, const fn_1_77C5C_Size *size);
@@ -348,8 +221,8 @@ extern u16 fn_1_A5DB0(void);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 extern const f32 lbl_1_rodata_31A8;
 extern const f64 lbl_1_rodata_31D8[2];
-extern void DCInvalidateRange(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, u32);
-extern void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1);
+extern void DCInvalidateRange(void *, u32);
+extern void fn_1_76448(ScreenEffectSlot *arg0, u32 arg1);
 extern void fn_1_7880C(void);
 extern void fn_1_788B0();
 extern void GXInvalidateTexAll(void);
@@ -363,9 +236,9 @@ extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3);
 #endif
 extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_76DC0(s32 arg0);
-extern f32 fn_1_76704(void * arg0, void * arg1);
-extern void fn_1_76964(Fn1_76964Obj *obj);
-extern void fn_1_769FC(FnScreenEffect *arg0, u8 index);
+extern f32 fn_1_76704(ScreenEffectSlot *arg0, void *arg1);
+extern void fn_1_76964(ScreenEffectSlot *obj);
+extern void fn_1_769FC(ScreenEffectSlot *arg0, u8 index);
 extern u16 fn_1_A5D9C(void);
 extern const f32 lbl_1_rodata_31AC;
 extern const f32 lbl_1_rodata_31E8;
@@ -380,7 +253,7 @@ extern void fn_80038EEC(f32 left, f32 top, f32 width, f32 height, f32 near_z, f3
 extern void fn_80038F10(f32* out);
 extern void fn_1_77238(void);
 extern void fn_1_772E0(void);
-extern void fn_1_77384(fn_1_77384_Work *work);
+extern void fn_1_77384(ScreenEffectSlot *work);
 extern f32 lbl_1_rodata_31B0[10];
 extern s32 lbl_8006D2AC(f32);
 extern f32 lbl_8006D188(s32);
@@ -415,21 +288,14 @@ void fn_1_72648(void) {
 /* fzgx:end fn_1_72648 */
 
 /* fzgx:begin fn_1_7269C */
-typedef struct {
-    u8 pad_0[0xa0];
-    uptr unk_A0;
-    u8 pad_A4[0x24];
-    u32 unk_C8;
-} fn_1_7269C_ScreenEffectEntry;
-
 void fn_1_7269C(u8 arg0, u8 arg1, void *arg2) {
-    fn_1_7269C_ScreenEffectEntry *object;
+    ScreenEffectSlot *object;
 
-    object = (fn_1_7269C_ScreenEffectEntry *)((u8 *)&lbl_1_bss_6C8EC + (arg0 & 0xff) * 0x10c);
+    object = &SCREEN_EFFECT_SLOTS[arg0 & 0xff];
     fn_1_727BC(arg0, arg1);
-    ((fn_1_7269C_ScreenEffectEntry *)((u8 *)object + (arg1 & 0xff) * 4))->unk_A0 = (uptr)arg2;
-    ((fn_1_7269C_ScreenEffectEntry *)((u8 *)object + (arg1 & 0xff) * 4))->unk_C8 = 1;
-    fn_1_76A94((struct fn_1_76A94_Obj *)object, arg1);
+    object->unk_A0[arg1 & 0xff] = arg2;
+    object->unk_C8[arg1 & 0xff] = 1;
+    fn_1_76A94(object, arg1);
     fn_1_76DBC();
 }
 /* fzgx:end fn_1_7269C */
@@ -437,11 +303,11 @@ void fn_1_7269C(u8 arg0, u8 arg1, void *arg2) {
 /* fzgx:begin fn_1_72714 */
 // Initialize the effect system and return the requested slot subregion.
 void *fn_1_72714(u8 slot, u8 subregion) {
-    Obj_1_bss_6C8EC *entry;
+    ScreenEffectSlot *entry;
     u32 offset;
 
     fn_1_727BC(slot, subregion);
-    entry = (Obj_1_bss_6C8EC *)((u8 *)&lbl_1_bss_6C8EC + slot * 0x10c);
+    entry = &SCREEN_EFFECT_SLOTS[slot];
     offset = (subregion & 0xff) * 0x20;
     return (u8 *)entry + offset;
 }
@@ -449,13 +315,13 @@ void *fn_1_72714(u8 slot, u8 subregion) {
 
 /* fzgx:begin fn_1_72768 */
 // Initialize the selected screen-effect slot with its requested value.
-void fn_1_72768(u8 arg0, u32 arg1) {
-    Obj_1_bss_6C8EC *entry;
+void fn_1_72768(u8 arg0, void (*arg1)(void *)) {
+    ScreenEffectSlot *entry;
     u32 index;
 
     fn_1_727BC(arg0, 0);
     index = (u8)arg0;
-    entry = (Obj_1_bss_6C8EC *)((u8 *)&lbl_1_bss_6C8EC + index * 0x10c);
+    entry = &SCREEN_EFFECT_SLOTS[index];
     entry->unk_104 = arg1;
 }
 /* fzgx:end fn_1_72768 */
@@ -482,11 +348,11 @@ void fn_1_727BC(u8 arg0, u8 arg1) {
     s32 v1;
     s32 v2;
     s32 v3;
-    Obj_1_bss_6C8EC *obj;
+    ScreenEffectSlot *obj;
     struct fn_1_727BC_lbl_1_data_1D960_58_E6 *table;
     s32 valid;
     v0 = (arg0 & 0xFF);
-    obj = (Obj_1_bss_6C8EC *)((u8 *)&lbl_1_bss_6C8EC + v0 * 0x10C);
+    obj = &SCREEN_EFFECT_SLOTS[v0];
     if (v0 <= 7) {
         v1 = obj->unk_DC;
         v2 = (arg1 & 0xFF);
@@ -506,7 +372,7 @@ void fn_1_72848(void) {
 
     // Reset each screen-effect entry before clearing the active-effect flag.
     for (i = 0; i < 8; i++) {
-        fn_1_76650((struct fn_1_76650_ScreenEffect *)((u8 *)&lbl_1_bss_6C8EC + i * 0x10c));
+        fn_1_76650(&SCREEN_EFFECT_SLOTS[i]);
     }
     lbl_1_bss_6D14C.unk_0 = 0;
 }
@@ -514,32 +380,22 @@ void fn_1_72848(void) {
 
 /* fzgx:begin fn_1_728B0 */
 
-typedef struct {
-    u8 pad_0[0xdc];
-    s32 unk_DC;
-    s32 unk_E0;
-    u8 pad_E4[0x20];
-    void (*unk_104)(void *);
-} fn_1_728B0_ScreenEffectEntry;
-
 void fn_1_728B0(void) {
     u8 i;
-    u8 *base;
-    fn_1_728B0_ScreenEffectEntry *obj;
+    ScreenEffectSlot *obj;
     void *result;
 
     if (lbl_1_bss_6D14C.unk_0 == 0) {
         fn_1_4E500();
         fn_1_4E638(0);
-        base = (u8 *)&lbl_1_bss_6C8EC;
         for (i = 0; i < 8; i++) {
-            obj = (fn_1_728B0_ScreenEffectEntry *)(base + i * 0x10c);
+            obj = &SCREEN_EFFECT_SLOTS[i];
             if (obj->unk_DC != 0) {
                 if (obj->unk_DC == 0xe && obj->unk_E0 == 0) {
                     obj->unk_E0 = obj->unk_E0 + 1;
                 } else {
-                    fn_1_72980((struct Fn_1_72980_Obj *)obj);
-                    result = fn_1_729F8((struct fn_1_729F8_Arg0 *)obj);
+                    fn_1_72980(obj);
+                    result = fn_1_729F8(obj);
                     if (obj->unk_104 != 0) {
                         obj->unk_104(result);
                     }
@@ -553,7 +409,7 @@ void fn_1_728B0(void) {
 
 /* fzgx:begin fn_1_72980 */
 
-void fn_1_72980(Fn_1_72980_Obj *arg0) {
+void fn_1_72980(ScreenEffectSlot *arg0) {
     int index;
     u8 *entry;
     int i;
@@ -561,7 +417,7 @@ void fn_1_72980(Fn_1_72980_Obj *arg0) {
     entry = (u8 *)arg0;
     i = 0;
     index = 0;
-    while (i < ((u8 *)&lbl_1_data_1D9B8)[arg0->unk_dc * 6 + 5]) {
+    while (i < ((u8 *)&lbl_1_data_1D9B8)[arg0->unk_DC * 6 + 5]) {
         fn_80073778(entry, index);
         index++;
         entry += 0x20;
@@ -624,7 +480,7 @@ union Color { struct {u8 r, g, b, a;} bytes; u32 word; };
 #define v18C (vbuf + 9)
 #define w88 color88
 
-void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
+void *fn_1_729F8(ScreenEffectSlot *arg0)
 {
     struct fn_1_729F8_Bss *p_bss;
     f32 vbuf[12];
@@ -702,7 +558,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         color84.bytes.a = (255.0f - (arg0->unk_E0 * 255) / 40.0f);
         color7c = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(color7c));
-        fn_1_761B8((struct fn_1_761B8_Arg0 *)arg0, mode);
+        fn_1_761B8(arg0, mode);
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
         break;
 
@@ -725,7 +581,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         arg0->unk_E0++;
         arg0->unk_E4 -= 0.025f;
         if (arg0->unk_E4 < 0.025f)
-            fn_1_76C60((FnScreenEffect *)arg0);
+            fn_1_76C60(arg0);
         s78 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s78));
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -755,7 +611,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         arg0->unk_E0++;
         arg0->unk_E4 -= 0.025f;
         if (arg0->unk_E4 < 0.025f)
-            fn_1_76C60((FnScreenEffect *)arg0);
+            fn_1_76C60(arg0);
         s74 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s74));
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -766,7 +622,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         v174[0] = v180[0] = arg0->unk_EC + arg0->unk_E0 * ((-arg0->unk_EC) / 40.0f);
         v168[1] = v174[1] = 0.0f;
         v180[1] = v18C[1] = arg0->unk_EE;
-        fn_1_761B8((struct fn_1_761B8_Arg0 *)arg0, 1);
+        fn_1_761B8(arg0, 1);
         s70 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s70));
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -783,7 +639,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         lbl_8006E1B0(v174, v174);
         lbl_8006E1B0(v180, v180);
         lbl_8006E1B0(v18C, v18C);
-        fn_1_761B8((struct fn_1_761B8_Arg0 *)arg0, 1);
+        fn_1_761B8(arg0, 1);
         s6C = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s6C));
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
@@ -817,7 +673,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         if (arg0->unk_E4 > 1.0f)
             arg0->unk_E4 = 1.0f;
         if (arg0->unk_E0 > 40.0f)
-            fn_1_76C60((FnScreenEffect *)arg0);
+            fn_1_76C60(arg0);
         s64 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s64));
         fn_800734A8(0, 0, 1, 255);
@@ -858,7 +714,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         if (arg0->unk_E4 > 1.0f)
             arg0->unk_E4 = 1.0f;
         if (arg0->unk_E0 > 40.0f)
-            fn_1_76C60((FnScreenEffect *)arg0);
+            fn_1_76C60(arg0);
         s5C = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s5C));
         fn_800734A8(0, 0, 1, 255);
@@ -878,7 +734,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         v174[0] = v180[0] = arg0->unk_EC + (40.0f - arg0->unk_E0) * ((-arg0->unk_EC) / 40.0f);
         v168[1] = v174[1] = 0.0f;
         v180[1] = v18C[1] = arg0->unk_EE;
-        fn_1_761B8((struct fn_1_761B8_Arg0 *)arg0, 1);
+        fn_1_761B8(arg0, 1);
         s54 = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s54));
         fn_800734A8(0, 0, 1, 255);
@@ -900,7 +756,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         lbl_8006E1B0(v174, v174);
         lbl_8006E1B0(v180, v180);
         lbl_8006E1B0(v18C, v18C);
-        fn_1_761B8((struct fn_1_761B8_Arg0 *)arg0, 1);
+        fn_1_761B8(arg0, 1);
         s4C = color84.word;
         fn_800371F8(1, SE_TEV_COLOR(s4C));
         fn_800734A8(0, 0, 1, 255);
@@ -1220,7 +1076,7 @@ void *fn_1_729F8(struct fn_1_729F8_Arg0 *arg0)
         if (lbl_1_data_1DAB0[3] < 255)
             lbl_1_data_1DAB0[3]++;
         if (lbl_1_data_1DAB0[0] == 255 && lbl_1_data_1DAB0[1] == 255 && lbl_1_data_1DAB0[2] == 255 && lbl_1_data_1DAB0[3] == 255) {
-            fn_1_76C60((FnScreenEffect *)arg0);
+            fn_1_76C60(arg0);
         } else {
             lbl_1_data_1DAB4 = lbl_1_data_1DAB4 + 0.01f * (1.0f - lbl_1_data_1DAB4);
             lbl_1_data_1DAB8 = lbl_1_data_1DAB8 + 0.01f * (1.0f - lbl_1_data_1DAB4);
@@ -1554,45 +1410,36 @@ void fn_1_75D84(const f32 *pos, const fn_1_75D84_Rect *rect, fn_1_75D84_Size *si
 /* fzgx:end fn_1_75D84 */
 
 /* fzgx:begin fn_1_761B8 */
-void fn_1_761B8(struct fn_1_761B8_Arg0 *arg0, u32 arg1) {
+void fn_1_761B8(ScreenEffectSlot *arg0, u32 arg1) {
     u32 v0;
     f32 v1;
     v0 = (arg0->unk_E0 + arg1);
     arg0->unk_E0 = v0;
     v1 = (s32)arg0->unk_E0;
     if (v1 > lbl_1_rodata_31A8) {
-        fn_1_76C60((FnScreenEffect *)arg0);
+        fn_1_76C60(arg0);
     }
 }
 /* fzgx:end fn_1_761B8 */
 
 /* fzgx:begin fn_1_76218 */
-struct Sig_fn_1_76448_fn_1_76448_Arg0 {
-    u8 pad_0[0xA0];
-    uptr unk_A0[1];
-    u8 pad_A4[0x38];
-    u32 unk_DC;
-    u8 pad_E0[0x18];
-    s16 unk_F8;
-};
-
 void fn_1_76218(s32 arg0) {
     s32 temp_r4;
     s32 var_r5;
     u8 var_r29;
     u8 var_r29_2;
-    struct Sig_fn_1_76448_fn_1_76448_Arg0 *temp_r28;
-    struct Sig_fn_1_76448_fn_1_76448_Arg0 *temp_r28_2;
+    ScreenEffectSlot *temp_r28;
+    ScreenEffectSlot *temp_r28_2;
 
     var_r5 = 0;
     if (arg0 != 0) {
         var_r29 = 0;
         while (var_r29 < 8U) {
-            temp_r28 = (struct Sig_fn_1_76448_fn_1_76448_Arg0 *)((u8 *)&lbl_1_bss_6C8EC + (var_r29 * 0x10C));
-            if ((s32) temp_r28->unk_DC == 0x25) {
-                DCInvalidateRange((struct Sig_fn_8004E278_fn_8004E278_Arg0 *)(*(struct Sig_fn_8004E278_fn_8004E278_Arg0 **)((u8 *)(temp_r28) + 160)), (*(u32 *)((u8 *)(temp_r28) + 180)));
-                fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28), (0U));
-                fn_1_76C60((FnScreenEffect *)temp_r28);
+            temp_r28 = &SCREEN_EFFECT_SLOTS[var_r29];
+            if (temp_r28->unk_DC == 0x25) {
+                DCInvalidateRange(temp_r28->unk_A0[0], temp_r28->unk_B4[0]);
+                fn_1_76448(temp_r28, (0U));
+                fn_1_76C60(temp_r28);
                 var_r5 = 1;
             }
             var_r29 += 1;
@@ -1600,18 +1447,18 @@ void fn_1_76218(s32 arg0) {
     }
     var_r29_2 = 0;
     while (var_r29_2 < 8U) {
-        temp_r28_2 = (struct Sig_fn_1_76448_fn_1_76448_Arg0 *)((u8 *)&lbl_1_bss_6C8EC + (var_r29_2 * 0x10C));
+        temp_r28_2 = &SCREEN_EFFECT_SLOTS[var_r29_2];
         temp_r4 = temp_r28_2->unk_DC;
-        if ((temp_r4 != 0) && ((*((u8 *)(temp_r28_2) + 264)) == 0)) {
+        if ((temp_r4 != 0) && (temp_r28_2->unk_108 == 0)) {
             if (arg0 != 0) {
                 switch (temp_r4) {
                 case 0xE:
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (2U));
+                    fn_1_76448(temp_r28_2, (2U));
                     break;
                 case 0x17:
                 case 0x18:
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (1U));
+                    fn_1_76448(temp_r28_2, (0U));
+                    fn_1_76448(temp_r28_2, (1U));
                     break;
                 }
             } else {
@@ -1624,20 +1471,20 @@ void fn_1_76218(s32 arg0) {
                 case 29:
                 case 33:
                 case 35:
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
+                    fn_1_76448(temp_r28_2, (0U));
                     break;
                 case 14:
                 case 30:
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (1U));
+                    fn_1_76448(temp_r28_2, (0U));
+                    fn_1_76448(temp_r28_2, (1U));
                     break;
                 case 12:
                 case 13:
                 case 15:
                 case 36:
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (1U));
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (2U));
+                    fn_1_76448(temp_r28_2, (0U));
+                    fn_1_76448(temp_r28_2, (1U));
+                    fn_1_76448(temp_r28_2, (2U));
                     break;
                 case 1:
                 case 2:
@@ -1646,25 +1493,25 @@ void fn_1_76218(s32 arg0) {
                 case 5:
                 case 6:
                 case 7:
-                    if ((*(s32 *)((u8 *)(temp_r28_2) + 224)) == 0) {
-                        fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
+                    if (temp_r28_2->unk_E0 == 0) {
+                        fn_1_76448(temp_r28_2, (0U));
                     }
                     break;
                 case 8:
                 case 9:
                 case 10:
                 case 11:
-                    if ((*(s32 *)((u8 *)(temp_r28_2) + 224)) == 0) {
-                        fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
+                    if (temp_r28_2->unk_E0 == 0) {
+                        fn_1_76448(temp_r28_2, (0U));
                     }
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (1U));
+                    fn_1_76448(temp_r28_2, (1U));
                     break;
                 case 34:
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (2U));
+                    fn_1_76448(temp_r28_2, (2U));
                     fn_1_7880C();
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (0U));
+                    fn_1_76448(temp_r28_2, (0U));
                     fn_1_788B0();
-                    fn_1_76448((struct fn_1_76448_Arg0 *)(temp_r28_2), (1U));
+                    fn_1_76448(temp_r28_2, (1U));
                     break;
                 }
             }
@@ -1682,7 +1529,7 @@ char lbl_1_data_1DC54[] = "Error!: ScrefcSetMode   Manager is Full\n";
 
 /* fzgx:begin fn_1_76448 */
 
-void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1) {
+void fn_1_76448(ScreenEffectSlot *arg0, u32 arg1) {
     u32 v0;
     s32 v1;
     u8 v2;
@@ -1691,20 +1538,13 @@ void fn_1_76448(struct fn_1_76448_Arg0 *arg0, u32 arg1) {
     v1 = (arg0->unk_DC * 6);
     v2 = *(((u8 *)&lbl_1_data_1D9B8 + v1) + v0);
     v3 = (uptr)((u8 *)&lbl_1_data_1D960 + (v2 << 3));
-    fn_80074300((arg0->unk_F8 & 0xFFFF), (*(s16 *)((uptr)arg0 + 250) & 0xFFFF), (*(s16 *)((uptr)arg0 + 252) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 254) & 0xFFFF));
-    fn_80074438((*(s16 *)((u8 *)arg0 + 256) & 0xFFFF), (*(s16 *)((u8 *)arg0 + 258) & 0xFFFF), *(u32 *)(v3 + 4), (*(u32 *)((u8 *)arg0 + 244) & 0xFF));
-    fn_8003526C((void *)arg0->unk_A0[v0], 0);
+    fn_80074300((arg0->unk_F8 & 0xFFFF), (arg0->unk_FA & 0xFFFF), (arg0->unk_FC & 0xFFFF), (arg0->unk_FE & 0xFFFF));
+    fn_80074438((arg0->unk_100 & 0xFFFF), (arg0->unk_102 & 0xFFFF), *(u32 *)(v3 + 4), (arg0->unk_F4 & 0xFF));
+    fn_8003526C(arg0->unk_A0[v0], 0);
 }
 /* fzgx:end fn_1_76448 */
 
 /* fzgx:begin fn_1_76504 */
-typedef struct fn_1_76504_Effect {
-    u8 pad_0[0xA0];
-    uptr unk_A0[15];
-    s32 unk_DC;
-    u8 pad_E0[0x2C];
-} fn_1_76504_Effect;
-
 typedef struct fn_1_76504_Kind {
     u8 pad_0[0x5];
     u8 count;
@@ -1719,7 +1559,7 @@ u8 fn_1_76504(s32 kind, void *arg1, s32 flag)
 #endif
 {
     u8 *data = (u8 *)&lbl_1_data_1D960;
-    fn_1_76504_Effect *effect;
+    ScreenEffectSlot *effect;
     u8 i;
     u8 j;
 
@@ -1730,18 +1570,18 @@ u8 fn_1_76504(s32 kind, void *arg1, s32 flag)
         return 0xFF;
     }
     for (i = 0; i < 8; i++) {
-        effect = (fn_1_76504_Effect *)((u8 *)&lbl_1_bss_6C8EC + i * 0x10C);
+        effect = &SCREEN_EFFECT_SLOTS[i];
         if (effect->unk_DC == 0) {
             goto found;  /* fzgx-allow: S1 retail falls from the exhausted loop straight into OSPanic */
         }
     }
     OSPanic((const char *)data + 0x160, 0x879, (const char *)data + 0x2F4);
 found:
-    fn_1_76650((struct fn_1_76650_ScreenEffect *)effect);
+    fn_1_76650(effect);
     effect->unk_DC = kind;
     fn_1_76DC0(effect->unk_DC);
     fn_1_76704(effect, arg1);
-    fn_1_76964((struct Fn1_76964Obj *)effect);
+    fn_1_76964(effect);
 #ifdef __MWERKS__
     kind = (sptr)(data + 0x58);
     for (j = 0; j < ((u8 *)kind)[effect->unk_DC * 6 + 5]; j++) {
@@ -1749,8 +1589,8 @@ found:
     for (j = 0; j < (data + 0x58)[effect->unk_DC * 6 + 5]; j++) {
 #endif
         if (flag != 0) {
-            fn_1_769FC((FnScreenEffect *)effect, j);
-            fn_1_76A94((struct fn_1_76A94_Obj *)effect, j);
+            fn_1_769FC(effect, j);
+            fn_1_76A94(effect, j);
         } else {
             effect->unk_A0[j] = 0;
         }
@@ -1761,38 +1601,38 @@ found:
 /* fzgx:end fn_1_76504 */
 
 /* fzgx:begin fn_1_76650 */
-void fn_1_76650(fn_1_76650_ScreenEffect *effect) {
+void fn_1_76650(ScreenEffectSlot *effect) {
     s32 value;
 
-    effect->field_f2 = 0;
-    effect->field_f0 = 0;
-    effect->field_ea = 0;
-    effect->field_e8 = 0;
-    effect->field_ec = 0x280;
-    effect->field_ee = 0x1e0;
-    effect->field_f4 = 0;
-    effect->field_fa = 0;
-    effect->field_f8 = 0;
-    effect->field_100 = 0x280;
-    effect->field_fc = 0x280;
+    effect->unk_F2 = 0;
+    effect->unk_F0 = 0;
+    effect->unk_EA = 0;
+    effect->unk_E8 = 0;
+    effect->unk_EC = 0x280;
+    effect->unk_EE = 0x1e0;
+    effect->unk_F4 = 0;
+    effect->unk_FA = 0;
+    effect->unk_F8 = 0;
+    effect->unk_100 = 0x280;
+    effect->unk_FC = 0x280;
     value = fn_1_A5D9C();
-    effect->field_102 = value;
-    effect->field_fe = value;
-    effect->field_dc = 0;
-    effect->field_e0 = 0;
-    effect->field_e4 = lbl_1_rodata_31AC;
-    effect->field_104 = 0;
-    effect->field_108 = 0;
-    effect->field_a0 = 0;
-    effect->field_c8 = 0;
-    effect->field_a4 = 0;
-    effect->field_cc = 0;
-    effect->field_a8 = 0;
-    effect->field_d0 = 0;
-    effect->field_ac = 0;
-    effect->field_d4 = 0;
-    effect->field_b0 = 0;
-    effect->field_d8 = 0;
+    effect->unk_102 = value;
+    effect->unk_FE = value;
+    effect->unk_DC = 0;
+    effect->unk_E0 = 0;
+    effect->unk_E4 = lbl_1_rodata_31AC;
+    effect->unk_104 = 0;
+    effect->unk_108 = 0;
+    effect->unk_A0[0] = 0;
+    effect->unk_C8[0] = 0;
+    effect->unk_A0[1] = 0;
+    effect->unk_C8[1] = 0;
+    effect->unk_A0[2] = 0;
+    effect->unk_C8[2] = 0;
+    effect->unk_A0[3] = 0;
+    effect->unk_C8[3] = 0;
+    effect->unk_A0[4] = 0;
+    effect->unk_C8[4] = 0;
 }
 /* fzgx:end fn_1_76650 */
 
@@ -1801,8 +1641,7 @@ struct fn_1_76704_Copy16 { u32 a[4]; };
 
 u8 lbl_1_data_1DC80[] = "Error!: ScrefcSetModeLocsize   Copy size is zero.\n";
 
-f32 fn_1_76704(void * arg0, void * arg1) {
-    u8 *p = arg0;
+f32 fn_1_76704(ScreenEffectSlot *p, void *arg1) {
     s32 a;
     s32 b;
     f32 v8;
@@ -1813,45 +1652,45 @@ f32 fn_1_76704(void * arg0, void * arg1) {
         if (*(s16 *)((u8 *)arg1 + 4) <= 1 || *(s16 *)((u8 *)arg1 + 6) <= 1) {
             OSPanic((const char *)lbl_1_data_1DAC0, 2262, (const char *)lbl_1_data_1DC80);
         }
-        *(struct fn_1_76704_Copy16 *)(p + 232) = *(struct fn_1_76704_Copy16 *)arg1;
+        *(struct fn_1_76704_Copy16 *)&p->unk_E8 = *(struct fn_1_76704_Copy16 *)arg1;
     } else {
-        *(u16 *)(p + 232) = 0;
-        *(u16 *)(p + 234) = 0;
-        *(u16 *)(p + 236) = 640;
-        *(u16 *)(p + 238) = 480;
-        *(u16 *)(p + 240) = 0;
-        *(u16 *)(p + 242) = 0;
-        *(u32 *)(p + 244) = 0;
+        p->unk_E8 = 0;
+        p->unk_EA = 0;
+        p->unk_EC = 640;
+        p->unk_EE = 480;
+        p->unk_F0 = 0;
+        p->unk_F2 = 0;
+        p->unk_F4 = 0;
     }
-    *(u16 *)(p + 248) = *(s16 *)(p + 232);
+    p->unk_F8 = p->unk_E8;
     t1 = (fn_1_A5DB0());
-    *(u16 *)(p + 250) = (s32)((f32)(*(s16 *)(p + 234) * (s32)(t1 & 0xFFFF)) / lbl_1_rodata_31E8);
-    a = *(s16 *)(p + 248);
+    p->unk_FA = (s32)((f32)(p->unk_EA * (s32)(t1 & 0xFFFF)) / lbl_1_rodata_31E8);
+    a = p->unk_F8;
     t1 = a - (((a & 1) ^ ((u32)a >> 31)) - ((u32)a >> 31));
     a = t1;
-    *(u16 *)(p + 248) = a;
-    b = *(s16 *)(p + 250);
+    p->unk_F8 = a;
+    b = p->unk_FA;
     b = b - (((b & 1) ^ ((u32)b >> 31)) - ((u32)b >> 31));
-    *(u16 *)(p + 250) = b;
-    *(u16 *)(p + 252) = (*(s16 *)(p + 236) + *(s16 *)(p + 232)) - *(s16 *)(p + 248);
-    v8 = (((*(s16 *)(p + 238) + *(s16 *)(p + 234)) - *(s16 *)(p + 250)) * (((fn_1_A5DB0())) & 0xFFFF));
-    *(u16 *)(p + 254) = (s32)(v8 / lbl_1_rodata_31E8);
-    v9 = *(s16 *)(p + 252);
+    p->unk_FA = b;
+    p->unk_FC = (p->unk_EC + p->unk_E8) - p->unk_F8;
+    v8 = (((p->unk_EE + p->unk_EA) - p->unk_FA) * (((fn_1_A5DB0())) & 0xFFFF));
+    p->unk_FE = (s32)(v8 / lbl_1_rodata_31E8);
+    v9 = p->unk_FC;
     if ((v9 % 8) > 0) {
         v9 = (v9 / 8 + 1) * 8;
-        *(u16 *)(p + 252) = v9;
+        p->unk_FC = v9;
     }
-    v11 = *(s16 *)(p + 254);
+    v11 = p->unk_FE;
     if ((v11 % 8) > 0) {
         v11 = (v11 / 8 + 1) * 8;
-        *(u16 *)(p + 254) = v11;
+        p->unk_FE = v11;
     }
-    if (*(s32 *)(p + 244) != 0) {
-        *(u16 *)(p + 256) = *(s16 *)(p + 252) / 2;
-        *(u16 *)(p + 258) = *(s16 *)(p + 254) / 2;
+    if (*(s32 *)&p->unk_F4 != 0) {
+        p->unk_100 = p->unk_FC / 2;
+        p->unk_102 = p->unk_FE / 2;
     } else {
-        *(u16 *)(p + 256) = *(s16 *)(p + 252);
-        *(u16 *)(p + 258) = *(s16 *)(p + 254);
+        p->unk_100 = p->unk_FC;
+        p->unk_102 = p->unk_FE;
     }
     return v8;
 }
@@ -1863,7 +1702,7 @@ typedef struct {
     u8 unk_5;
 } Fn1_76964Record;
 
-void fn_1_76964(Fn1_76964Obj *obj) {
+void fn_1_76964(ScreenEffectSlot *obj) {
     int i;
 
     for (i = 0; i < ((Fn1_76964Record *)&lbl_1_data_1D9B8)[obj->unk_DC].unk_5; i++) {
@@ -1881,14 +1720,14 @@ void fn_1_76964(Fn1_76964Obj *obj) {
 /* fzgx:begin fn_1_769FC */
 
 
-void fn_1_769FC(FnScreenEffect *arg0, u8 index)
+void fn_1_769FC(ScreenEffectSlot *arg0, u8 index)
 {
     lbl_1_bss_6C8E8 = fn_80008E84(lbl_1_bss_6C8E4);
 
-    arg0->unk_a0[index] =
-        fn_1_45D0(lbl_801A6410, arg0->unk_b4[index], (const char *)lbl_1_data_1DAC0, 0x919);
+    arg0->unk_A0[index] =
+        fn_1_45D0(lbl_801A6410, arg0->unk_B4[index], (const char *)lbl_1_data_1DAC0, 0x919);
 
-    arg0->unk_c8[index] = 0;
+    arg0->unk_C8[index] = 0;
 
     fn_80008E84(lbl_1_bss_6C8E8);
 }
@@ -1897,8 +1736,8 @@ void fn_1_769FC(FnScreenEffect *arg0, u8 index)
 /* fzgx:begin fn_1_76A94 */
 
 #pragma opt_dead_assignments off
-void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1) {
-    uptr * fzgx_live;
+void fn_1_76A94(ScreenEffectSlot *obj, u8 arg1) {
+    void **fzgx_live;
     u32 i;
     u32 fmt;
     u32 w;
@@ -1924,10 +1763,10 @@ void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1) {
     }
     if (fmt != 3) {
         fzgx_live = obj->unk_A0;
-        GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)((u8 *)obj + i * 32), (void *)fzgx_live[i], w, h, *(u32 *)((u8 *)tbl + fidx), Sig_GXInitTexObj_GX_CLAMP, Sig_GXInitTexObj_GX_CLAMP, 0);
+        GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)((u8 *)obj + i * 32), fzgx_live[i], w, h, *(u32 *)((u8 *)tbl + fidx), Sig_GXInitTexObj_GX_CLAMP, Sig_GXInitTexObj_GX_CLAMP, 0);
     } else {
         fzgx_live = obj->unk_A0;
-        GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)((u8 *)obj + i * 32), (void *)fzgx_live[i], w, h, *(u32 *)((u8 *)tbl + fidx), Sig_GXInitTexObj_GX_REPEAT, Sig_GXInitTexObj_GX_REPEAT, 0);
+        GXInitTexObj((Sig_GXInitTexObj_GXTexObj *)((u8 *)obj + i * 32), fzgx_live[i], w, h, *(u32 *)((u8 *)tbl + fidx), Sig_GXInitTexObj_GX_REPEAT, Sig_GXInitTexObj_GX_REPEAT, 0);
     }
     GXInitTexObjLOD((Sig_GXInitTexObjLOD_GXTexObj *)((u8 *)obj + i * 32), Sig_GXInitTexObjLOD_GX_LINEAR, Sig_GXInitTexObjLOD_GX_LINEAR, lbl_1_rodata_31A0, lbl_1_rodata_31A0, lbl_1_rodata_31A0, 0, 0, Sig_GXInitTexObjLOD_GX_ANISO_1);
 }
@@ -1936,31 +1775,24 @@ void fn_1_76A94(struct fn_1_76A94_Obj *obj, u8 arg1) {
 
 /* fzgx:begin fn_1_76BD0 */
 void fn_1_76BD0(u8 index, u8 value) {
-    Obj_1_bss_6C8EC *obj =
-        (Obj_1_bss_6C8EC *)((u8 *)&lbl_1_bss_6C8EC + index * 0x10c);
+    ScreenEffectSlot *obj = &SCREEN_EFFECT_SLOTS[index];
 
-    if ((s32)obj->unk_DC != 0) {
+    if (obj->unk_DC != 0) {
         obj->unk_108 = value;
     }
 }
 /* fzgx:end fn_1_76BD0 */
 
 /* fzgx:begin fn_1_76BF8 */
-typedef struct {
-    u8 pad_0[0xDC];
-    s32 unk_DC;
-    u8 pad_E0[0x2C];
-} fn_1_76BF8_ScreenEffectEntry;
-
 void fn_1_76BF8(void) {
     u8 i;
-    fn_1_76BF8_ScreenEffectEntry *entry;
+    ScreenEffectSlot *entry;
 
-    entry = (fn_1_76BF8_ScreenEffectEntry *)&lbl_1_bss_6C8EC;
+    entry = SCREEN_EFFECT_SLOTS;
     for (i = 0; i < 8; i++) {
-        entry = (fn_1_76BF8_ScreenEffectEntry *)((u8 *)&lbl_1_bss_6C8EC + i * 0x10C);
+        entry = &SCREEN_EFFECT_SLOTS[i];
         if (entry->unk_DC != 0) {
-            fn_1_76C60((FnScreenEffect *)entry);
+            fn_1_76C60(entry);
         }
     }
 }
@@ -1969,49 +1801,49 @@ void fn_1_76BF8(void) {
 /* fzgx:begin fn_1_76C60 */
 
 // Clears the active screen-effect state and resets its rendering parameters.
-void fn_1_76C60(FnScreenEffect *arg) {
+void fn_1_76C60(ScreenEffectSlot *arg) {
     u8 i;
     u16 value;
 
     lbl_1_bss_6C8E8 = fn_80008E84(lbl_1_bss_6C8E4);
     i = 0;
-    while (i < ((u8 *)&lbl_1_data_1D9B8)[arg->unk_dc * 6 + 5]) {
-        if (arg->unk_c8[i] == 0) {
-            fn_1_46B4(lbl_801A6410, arg->unk_a0[i], (const char *)lbl_1_data_1DAC0, 0x9a1);
-            arg->unk_a0[i] = 0;
+    while (i < ((u8 *)&lbl_1_data_1D9B8)[arg->unk_DC * 6 + 5]) {
+        if (arg->unk_C8[i] == 0) {
+            fn_1_46B4(lbl_801A6410, arg->unk_A0[i], (const char *)lbl_1_data_1DAC0, 0x9a1);
+            arg->unk_A0[i] = 0;
         }
         i++;
     }
     fn_80008E84(lbl_1_bss_6C8E8);
-    arg->unk_f2 = 0;
-    arg->unk_f0 = 0;
-    arg->unk_ea = 0;
-    arg->unk_e8 = 0;
-    arg->unk_ec = 0x280;
-    arg->unk_ee = 0x1e0;
-    arg->unk_f4 = 0;
-    arg->unk_fa = 0;
-    arg->unk_f8 = 0;
+    arg->unk_F2 = 0;
+    arg->unk_F0 = 0;
+    arg->unk_EA = 0;
+    arg->unk_E8 = 0;
+    arg->unk_EC = 0x280;
+    arg->unk_EE = 0x1e0;
+    arg->unk_F4 = 0;
+    arg->unk_FA = 0;
+    arg->unk_F8 = 0;
     arg->unk_100 = 0x280;
-    arg->unk_fc = 0x280;
+    arg->unk_FC = 0x280;
     value = fn_1_A5D9C();
     arg->unk_102 = value;
-    arg->unk_fe = value;
-    arg->unk_dc = 0;
-    arg->unk_e0 = 0;
-    arg->unk_e4 = lbl_1_rodata_31AC;
+    arg->unk_FE = value;
+    arg->unk_DC = 0;
+    arg->unk_E0 = 0;
+    arg->unk_E4 = lbl_1_rodata_31AC;
     arg->unk_104 = 0;
     arg->unk_108 = 0;
-    arg->unk_a0[0] = 0;
-    arg->unk_c8[0] = 0;
-    arg->unk_a0[1] = 0;
-    arg->unk_c8[1] = 0;
-    arg->unk_a0[2] = 0;
-    arg->unk_c8[2] = 0;
-    arg->unk_a0[3] = 0;
-    arg->unk_c8[3] = 0;
-    arg->unk_a0[4] = 0;
-    arg->unk_c8[4] = 0;
+    arg->unk_A0[0] = 0;
+    arg->unk_C8[0] = 0;
+    arg->unk_A0[1] = 0;
+    arg->unk_C8[1] = 0;
+    arg->unk_A0[2] = 0;
+    arg->unk_C8[2] = 0;
+    arg->unk_A0[3] = 0;
+    arg->unk_C8[3] = 0;
+    arg->unk_A0[4] = 0;
+    arg->unk_C8[4] = 0;
     fn_1_76DBC();
 }
 /* fzgx:end fn_1_76C60 */
@@ -2204,7 +2036,7 @@ static inline s32 fn_1_77384_rand(void) {
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-void fn_1_77384(fn_1_77384_Work *work) {
+void fn_1_77384(ScreenEffectSlot *work) {
     u16 shift;
     s32 i;
     s32 n;

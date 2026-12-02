@@ -2,6 +2,13 @@
 #include "rel/customize/globals.h"
 #include "rel/main_rel/globals.h"
 #include "rel/customize/customize_entry.h"
+#include "rel/main_rel/static_disp_record.h"
+/* retail strides as literals where pointers are 4 bytes: MWCC schedules a literal multiplier differently from a sizeof expression */
+#if FZGX_RETAIL_LAYOUT
+#define STATIC_DISP_SET_STRIDE 0xA20
+#else
+#define STATIC_DISP_SET_STRIDE ((s32)sizeof(StaticDispSet))
+#endif
 #include "rel/customize/toolkit.h"
 #include "rel/customize/customize_slot.h"
 /* the stride between lbl_3_bss_2C7C0's machine slots: retail's 0x10440, wider where the slot's pointers are */
@@ -2087,15 +2094,15 @@ s32 fn_3_1EC2C(void) {
     s16 kind = entry->unk_2;
     switch (kind) {
     case 0:
-        fn_1_14DE80(&(*(u8 (*)[])&lbl_3_bss_6DE20)[fn_1_14F118(entry->unk_0, kind) * 0xA20], &out1, &out0,
+        fn_1_14DE80(&(*(u8 (*)[])&lbl_3_bss_6DE20)[fn_1_14F118(entry->unk_0, kind) * sizeof(StaticDispSet)], &out1, &out0,
                     lbl_3_bss_20848, 1.0f);
         break;
     case 1:
-        fn_1_14E054(&(*(u8 (*)[])&lbl_3_bss_6DE20)[fn_1_14F118(entry->unk_0, kind) * 0xA20], &color,
+        fn_1_14E054(&(*(u8 (*)[])&lbl_3_bss_6DE20)[fn_1_14F118(entry->unk_0, kind) * sizeof(StaticDispSet)], &color,
                     lbl_3_bss_20848, 1.0f);
         break;
     case 2:
-        fn_1_14E198(&(*(u8 (*)[])&lbl_3_bss_6DE20)[fn_1_14F118(entry->unk_0, kind) * 0xA20], &color,
+        fn_1_14E198(&(*(u8 (*)[])&lbl_3_bss_6DE20)[fn_1_14F118(entry->unk_0, kind) * sizeof(StaticDispSet)], &color,
                     lbl_3_bss_20848, 1.0f);
         break;
     }
@@ -2599,21 +2606,21 @@ int fn_3_1F958(void) {
    if(state->unk_18==0) alpha=amount;
    else if(special) alpha=1.0f;
    else alpha=0.25f;
-   fn_1_14DEA4(lbl_3_bss_6DE20+state->unk_1A*0xA20,&part1,&part2,lbl_3_bss_20848,alpha);
+   fn_1_14DEA4(lbl_3_bss_6DE20+state->unk_1A*STATIC_DISP_SET_STRIDE,&part1,&part2,lbl_3_bss_20848,alpha);
    lbl_8006DAEC();
    fn_1_151BDC(0);
    if(enabled==1 && state->unk_8==*key1) fn_1_151BDC(entry);
    if(state->unk_18==1) alpha=amount;
    else if(special) alpha=1.0f;
    else alpha=0.25f;
-   fn_1_14E078(lbl_3_bss_6DE20+state->unk_1C*0xA20,part1,lbl_3_bss_20848,alpha);
+   fn_1_14E078(lbl_3_bss_6DE20+state->unk_1C*STATIC_DISP_SET_STRIDE,part1,lbl_3_bss_20848,alpha);
    lbl_8006DB30();
    fn_1_151BDC(0);
    if(enabled==1 && state->unk_10==*key2) fn_1_151BDC(entry);
    if(state->unk_18==2) alpha=amount;
    else if(special) alpha=1.0f;
    else alpha=0.25f;
-   fn_1_14E1BC(lbl_3_bss_6DE20+state->unk_1E*0xA20,part2,lbl_3_bss_20848,alpha);
+   fn_1_14E1BC(lbl_3_bss_6DE20+state->unk_1E*STATIC_DISP_SET_STRIDE,part2,lbl_3_bss_20848,alpha);
   }
  }
  if(state->unk_18<3) {
@@ -2811,7 +2818,7 @@ s32 fn_3_1FF7C(void) {
     mathutil_mtxA_rotate_y(182.04444885253906f * (lbl_801A66A0 % 360));
     lbl_8006DB74(&(*(Fn3_1FF7C_Mtx **)&lbl_801A6D00)->pos);
     fn_1_151BDC((u8 *)&lbl_3_bss_140 + idx * 0x81C0);
-    fn_1_14E2DC(lbl_3_bss_21960 + idx * 0xA20, lbl_3_bss_20848, 1.0f);
+    fn_1_14E2DC(lbl_3_bss_21960 + idx * STATIC_DISP_SET_STRIDE, lbl_3_bss_20848, 1.0f);
     lbl_8006DBAC(&(*(Fn3_1FF7C_Mtx **)&lbl_801A6D00)->pos);
     fn_80072558();
     fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + state->unk_8 * MACHINE_SLOT_STRIDE);
@@ -3398,12 +3405,12 @@ s32 fn_3_20B3C(s16 *arg0) {
             mathutil_mtxA_rotate_y(182.04444885253906f * (lbl_801A66A0 % 360));
             lbl_8006DB74(mtx);
             fn_1_55FF0(lbl_3_bss_18 / 10.0f);
-            fn_1_14E2DC(lbl_3_bss_21960 + i * 0xA20, lbl_3_bss_20848, 1.0f);
+            fn_1_14E2DC(lbl_3_bss_21960 + i * STATIC_DISP_SET_STRIDE, lbl_3_bss_20848, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
                 part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;
                 if (part != NULL && part->unk_3A4 != 0) {
-                    part->unk_3A0 = CUSTOMIZE_ENTRY_PTR((uptr)(lbl_3_bss_21960 + i * 0xA20));
+                    part->unk_3A0 = CUSTOMIZE_ENTRY_PTR((uptr)(lbl_3_bss_21960 + i * STATIC_DISP_SET_STRIDE));
                     part->unk_390 |= 0x04000000;
                     lbl_8006DBAC((Vec3 *)mtx);
                     fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE);

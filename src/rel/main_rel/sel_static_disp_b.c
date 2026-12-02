@@ -20,6 +20,7 @@
 #define lbl_1_data_425C8 sel_h_lbl_1_data_425C8
 #define lbl_1_data_425D8 sel_h_lbl_1_data_425D8
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/sel_static_disp_bss.h"
 #undef lbl_1_bss_8E428
 #undef lbl_1_data_42198
@@ -173,14 +174,6 @@ typedef struct {
 } Source;
 
 /* fn_1_1420A4 */
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 /* fn_1_1420A4 */
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
@@ -243,11 +236,6 @@ typedef struct Fn14E09CRef {
 } Fn14E09CRef;
 
 /* fn_1_1420A4 */
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
 /* fn_1_1420A4 */
 typedef struct DispNode {
     u8 pad[4];
@@ -321,14 +309,6 @@ typedef struct fn_1_568F8_Pool {
     f32 hundred;                 // 0x50
     f32 size;                    // 0x54
 } fn_1_568F8_Pool;
-
-/* fn_1_14267C */
-typedef struct fn_1_568F8_Data {
-    u8 pad_0[0x38c];
-    u8 light_mask;               // 0x38c
-    u8 pad_38d[0x2b];
-    s16 light_param;             // 0x3b8
-} fn_1_568F8_Data;
 
 /* fn_1_14267C */
 typedef struct fn_1_568F8_Mtx44 {
@@ -1389,7 +1369,7 @@ extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
 extern void fn_1_141338(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4);
 extern u32 fn_1_141360(u32, u32, u32, u32, f32, f32);
 extern u32 fn_1_14D6D8(s16 index);
-extern void fn_1_14D728(Source *source, Display *displays);
+extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern void fn_1_14DEC8(void *arg0, void *arg1, void *arg2, void *arg3, int arg4);
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern s16 fn_1_14F01C(s16);
@@ -1491,7 +1471,7 @@ extern void *fn_1_8472C(Sig_fn_1_8472C_Fn18472CObject *);
 extern int fn_1_8623C(void);
 extern void *fn_1_868C0(s8);
 extern void *fn_1_86900(s32);
-extern void fn_1_870BC(fn_1_568F8_Data *, s8, fn_1_568F8_Data *, s32, u8, f32);
+extern void fn_1_870BC(Car *, s8, Car *, s32, u8, f32);
 extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
 extern u32 fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
 extern void fn_1_9A508(Obj_1_data_2A7E0 *state);
@@ -1819,7 +1799,7 @@ static char *lbl_1_data_42398[45] = {
     "LINKSEL", "LINKDELIVERYSTART", "LINKDELIVERY", "LINKDELIVERYOK", "LINKSELOK", "COURSEVIEW", "COURSEVIEW_OK",
     "LINKREQ", "LINKSTANDBY", "LINKOK", "LINK", "PAUSE", "ERROR"
 };
-/* Display handlers of the result screens, indexed by lbl_1_bss_8E51D. */
+/* StaticDispRecord handlers of the result screens, indexed by lbl_1_bss_8E51D. */
 void (*lbl_1_data_4244C[11])(void) = {
     fn_1_1420E0, fn_1_144E90, fn_1_144EE8, fn_1_149E2C, fn_1_149F04, fn_1_149DA4,
     fn_1_149DE8, fn_1_149F5C, fn_1_14A000, fn_1_14A004, fn_1_14A008,
@@ -2002,7 +1982,7 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
   for(v3=0;v3<4;v3++) { v2=(uptr)fn_1_86900((s8)v3); if(v2) break; }
   if(!v2) return;
  }
- v5=*(s8 *)(v2+0x328);
+ v5=*(s8 *)(v2+(uptr)&((Car *)0)->kind);
  t3=fn_1_12C930(v5);
  fn_1_49410(); fn_1_494DC(4); fn_1_4962C();
  fn_1_4966C(-4.0f,0.0f);
@@ -2021,9 +2001,9 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
  fn_1_496FC((s32)(arg0+15),(s32)(arg1+70));
  fn_1_4962C();
  if(v5>40) {
-  fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+812));
+  fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+(uptr)&((Car *)0)->body));
   if(v2) {
-   t19=fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+812));
+   t19=fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+(uptr)&((Car *)0)->body));
    if(t19) fn_1_4A0D8(fn_1_14FEAC(t19[0x81A4],t19[0x81AC],t19[0x81B4],loc_48,0));
   }
  } else fn_1_4A0D8(fn_1_7F49C(v5,0,loc_68));
@@ -2045,12 +2025,12 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
   { f32 t34=fn_1_521B8(1); lbl_8006E15C(t34,1.0f,1.0f); }
   mathutil_mtxA_rotate_z(32768); mathutil_mtxA_rotate_x(-16384);
   fn_80072558(); fn_80074918(1,3,0);
-  fn_1_151BDC(fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+812)));
-  fn_1_870BC((void *)v2,t24,(void *)v2,0,*(s16 *)(v2+952),1.0f);
+  fn_1_151BDC(fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+(uptr)&((Car *)0)->body)));
+  fn_1_870BC((void *)v2,t24,(void *)v2,0,*(s16 *)(v2+(uptr)&((Car *)0)->cv),1.0f);
   fn_80074188(loc_18,loc_14,loc_10,loc_C);
   fn_80072270(&loc_2C);
  }
- { s16 rawLevel = *(s16 *)(v2+952);
+ { s16 rawLevel = *(s16 *)(v2+(uptr)&((Car *)0)->cv);
  if(rawLevel<0) level=0; else { level=3; if(rawLevel<=3) level=rawLevel; }
  }
  packet=lbl_1_rodata_26F8;

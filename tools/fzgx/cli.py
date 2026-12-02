@@ -543,14 +543,18 @@ def cmd_headers(a, p):
         print(f"({len(rows)} under-sized globals)")
         return 0
     if a.only:
-        err = structs.refresh_symbols(p, a.module, a.tu, [x for x in a.only.split(",") if x])
+        err = structs.refresh_symbols(p, a.module, a.tu, [x for x in a.only.split(",") if x], dry_run=a.dry_run)
         if err:
             print("SELF-CHECK FAILED:\n" + err); return 1
+        if a.dry_run:
+            return 0
         print("refreshed " + a.only + "; self-check: every field offset verified under MWCC"); return 0
     if a.write:
-        err = structs.write_header(p, a.module, a.tu, a.min_refs)
+        err = structs.write_header(p, a.module, a.tu, a.min_refs, dry_run=a.dry_run)
         if err:
             print("SELF-CHECK FAILED:\n" + err); return 1
+        if a.dry_run:
+            return 0
         print("self-check: every field offset verified under MWCC"); return 0
     print(structs.tu_header(p, a.module, a.tu) if a.tu else structs.header(p, a.module, a.min_refs))
     return 0

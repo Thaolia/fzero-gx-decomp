@@ -3249,7 +3249,7 @@ extern void fn_1_12A2B8(u32 value);
 extern void fn_1_12A2C4(u32);
 extern void fn_1_12A2D0(s32);
 extern u32 fn_1_12A32C(void *);
-extern u32 fn_1_12A6D8(char *);
+extern uptr fn_1_12A6D8(char *);
 extern void fn_1_12A734(s32 value);
 extern s32 fn_1_12A7C4(const char *path, void *dest, u32 size);
 extern s32 fn_1_12A8A4(void *, void *);

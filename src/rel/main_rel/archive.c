@@ -10,6 +10,7 @@
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/memcard_task.h"
 #include "rel/main_rel/archive_state.h"
+#include "game/main_rel/car_types.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define ARCHIVE_C_PROLOGUE
@@ -93,11 +94,7 @@ struct fn_1_12B120_lbl_1_rodata_8178 {
     f64 unk_0;
 };
 
-typedef struct {
-    u8 pad_0[0x324];
-    s32 unk_324;
-    u8 pad_328[0x118];
-} Car_12C110;
+typedef Car Car_12C110;
 
 typedef struct {
     u8 pad_0[0xE];
@@ -602,7 +599,7 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
 /* fzgx:end fn_1_12A4B0 */
 
 /* fzgx:begin fn_1_12A6D8 */
-s32 fn_1_12A6D8(void *arg0) {
+uptr fn_1_12A6D8(void *arg0) {
     u8 local[0x10];
     if (fn_8006A480((u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + 0x4c, arg0, local) != 0) {
         return fn_8006A998(local);
@@ -1831,6 +1828,8 @@ void fn_1_12C47C(void *arg0, void *arg1, s32 arg2) {
 /* fzgx:end fn_1_12C47C */
 
 /* fzgx:begin fn_1_12C524 */
+/* a field of the Car at byte pointer p */
+#define CAR_AT(T, p, member) (*(T *)((u8 *)(p) + (uptr)&((Car *)0)->member))
 void fn_1_12C524(void *arg) {
     struct { s16 value; } j;
     u8 *q;
@@ -1839,36 +1838,28 @@ void fn_1_12C524(void *arg) {
     p = arg;
     i = 0;
     while (i < 41) {
-        if (*(s8 *)(p + 0x328) >= 0 && *(s8 *)(p + 0x328) <= 40) {
+        if (CAR_AT(s8, p, kind) >= 0 && CAR_AT(s8, p, kind) <= 40) {
             j.value = 0;
             q = p;
             while (j.value < 4) {
-                if (*(s16 *)(p + 0x3b8) % 4 != j.value) {
-                    if (*(struct Sig_fn_80071718_fn_80071718_Arg0 **)(q + 0x37c)) {
-                        fn_80071718( (void *)(struct Sig_fn_80071718_fn_80071718_Arg0 *)(*(struct Sig_fn_80071718_fn_80071718_Arg0 **)(q + 0x37c)));
-                        *(struct Sig_fn_80071718_fn_80071718_Arg0 **)(q + 0x37c) = 0;
+                if (CAR_AT(s16, p, cv) % 4 != j.value) {
+                    if (CAR_AT(struct Sig_fn_80071718_fn_80071718_Arg0 *, q, tex)) {
+                        fn_80071718( (void *)(struct Sig_fn_80071718_fn_80071718_Arg0 *)(CAR_AT(struct Sig_fn_80071718_fn_80071718_Arg0 *, q, tex)));
+                        CAR_AT(struct Sig_fn_80071718_fn_80071718_Arg0 *, q, tex) = 0;
                     }
                 }
-                q += 4;
+                q += sizeof(void *);
                 j.value++;
             }
         }
-        p += 0x440;
+        p += sizeof(Car);
         i++;
     }
 }
 /* fzgx:end fn_1_12C524 */
 
 /* fzgx:begin fn_1_12C5E4 */
-typedef struct {
-    u8 pad0[0x328];
-    s8 flag;
-    u8 pad329[0x37c - 0x329];
-    void *items[4];
-    u8 pad38c[0x3b8 - 0x38c];
-    s16 values[4];
-    u8 pad3c0[0x440 - 0x3c0];
-} fn_1_12C5E4_FnData;
+typedef Car fn_1_12C5E4_FnData;
 
 
 void fn_1_12C5E4(fn_1_12C5E4_FnData *arg) {
@@ -1885,14 +1876,14 @@ void fn_1_12C5E4(fn_1_12C5E4_FnData *arg) {
     p = base;
     zero = 0;
     while (outer.value < 0x29) {
-        tmp_ra2 = p->flag;
+        tmp_ra2 = p->kind;
         if (tmp_ra2 >= 0 && tmp_ra2 <= 0x28) {
             inner.value = 0;
             q = p;
             while (inner.value < 4) {
-                if ((p->values[0] % 4) != inner.value && q->items[inner.value] != 0) {
-                    fn_80071718(q->items[inner.value]);
-                    q->items[inner.value] = zero;
+                if ((p->cv % 4) != inner.value && q->tex[inner.value] != 0) {
+                    fn_80071718(q->tex[inner.value]);
+                    q->tex[inner.value] = zero;
                 }
                 inner.value++;
             }
@@ -2950,13 +2941,13 @@ u8 fn_1_12E424(void *arg0, u8 *arg1) {
 struct fn_1_12E468_Copy160 { u32 a[40]; };
 struct fn_1_12E468_Table { s32 a[41]; };
 typedef struct CarData { u8 pad0[0x24]; void *unk_24; } CarData;
-typedef struct Car {
+typedef struct Car_12E468 {
     u8 pad0[0x18]; u32 unk_18;
     u8 pad1c[0x6c]; s32 unk_88;
     u8 pad8c[0xbc]; u8 unk_148[8];
     CarData *unk_150; u8 pad154[0x38c];
-} Car;
-typedef struct Cars { Car *first; Car *extra; } Cars;
+} Car_12E468;
+typedef struct Cars { Car_12E468 *first; Car_12E468 *extra; } Cars;
 
 
 typedef struct TypeRecord {

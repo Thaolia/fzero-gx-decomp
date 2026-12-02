@@ -352,7 +352,8 @@ CTYPE_WIDTH = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32":
                "OSThread": 0x318, "ARQRequest": 0x20}
 
 # The header a declared field type needs, included after "types.h".
-SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h", "ARQRequest": "dolphin/arq.h"}
+SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h", "ARQRequest": "dolphin/arq.h",
+                       "StaticDispSet": "rel/main_rel/static_disp_record.h"}
 
 
 def _include_shared_types(out: List[str]) -> List[str]:
@@ -360,7 +361,8 @@ def _include_shared_types(out: List[str]) -> List[str]:
     type's header after its types.h include."""
     for ctype, inc in SHARED_TYPE_HEADERS.items():
         line = f'#include "{inc}"'
-        if any(re.search(rf"^\s*{ctype} unk_", text, re.M) for text in out) and line not in out:
+        # a field of the type, or a typedefs.json "type" sizing an array with sizeof(type)
+        if any(re.search(rf"^\s*{ctype} unk_|sizeof\({ctype}\)", text, re.M) for text in out) and line not in out:
             at = next(i for i, l in enumerate(out) if l.startswith('#include "types.h"'))
             out.insert(at + 1, line)
     return out
@@ -701,16 +703,25 @@ def tu_header(p: Project, module: str, tu: str, min_refs: int = 2, only=None) ->
     return "\n".join(_include_shared_types(out)) + "\n"
 
 
-def write_header(p, module: str, tu: Optional[str] = None, min_refs: int = 20) -> str:
+def _show_diff(out, old: str, new: str) -> None:
+    import difflib
+    d = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"a/{out}", f"b/{out}"))
+    print(d if d else f"{out}: unchanged (dry run)")
+
+
+def write_header(p, module: str, tu: Optional[str] = None, min_refs: int = 20, dry_run: bool = False) -> str:
     """Generate one header (globals.h or the TU's), write it, and prove every field offset under
     MWCC. Returns "" on success or the self-check failure text."""
     import subprocess
     if tu and not (Path('include') / p.module_src_prefix(module) / 'globals.h').exists():
-        error = write_header(p, module, min_refs=min_refs)
+        error = write_header(p, module, min_refs=min_refs, dry_run=dry_run)
         if error:
             return error
     text = tu_header(p, module, tu) if tu else header(p, module, min_refs)
     out = Path("include") / p.module_src_prefix(module) / (f"{tu.rsplit('.', 1)[0]}.h" if tu else "globals.h")
+    if dry_run:
+        _show_diff(out, out.read_text() if out.exists() else "", text)
+        return ""
     out.parent.mkdir(parents=True, exist_ok=True)
     previous = out.read_bytes() if out.exists() else None
     out.write_text(text)
@@ -734,7 +745,7 @@ def _guard_typedefs(block: str) -> str:
                   lambda m: f"#ifndef FZGX_TYPEDEF_{m.group(2)}\n#define FZGX_TYPEDEF_{m.group(2)}\n{m.group(1)}#endif\n", block)
 
 
-def refresh_symbols(p, module: str, tu: Optional[str], symbols) -> str:
+def refresh_symbols(p, module: str, tu: Optional[str], symbols, dry_run: bool = False) -> str:
     """Regenerate only the declaration blocks of `symbols` inside an existing header (globals.h or the
     TU's), leaving every other line as committed: a per-TU header drifts from the generator as data
     ownership moves, and a whole-file rewrite would drop declarations other blocks still use. A block
@@ -761,6 +772,9 @@ def refresh_symbols(p, module: str, tu: Optional[str], symbols) -> str:
     if missing:
         return f"not declared in {out}: {sorted(missing)}"
     text = "\n".join(_include_shared_types("\n\n".join(parts).split("\n")))
+    if dry_run:
+        _show_diff(out, old, text)
+        return ""
     out.write_text(text)
     chk = Path(".fzgx") / "header_selfcheck.c"
     chk.write_text(selfcheck(text, f"{p.module_src_prefix(module)}/{out.name}"))

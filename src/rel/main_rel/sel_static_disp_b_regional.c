@@ -78,14 +78,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -137,11 +129,6 @@ typedef struct Fn14E09CRef {
     u8 pad8[8];
     Fn14E09CValue *value;
 } Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
 
 typedef struct DispNode {
     u8 pad[4];
@@ -760,11 +747,6 @@ typedef struct Fn14E09CRef_fn_1_14328C {
     u8 pad8[8];
     Fn14E09CValue_fn_1_14328C *value;
 } Fn14E09CRef_fn_1_14328C;
-
-typedef struct Fn14E09CObj_fn_1_14328C {
-    u8 pad344[0x344];
-    Fn14E09CRef_fn_1_14328C *ref;
-} Fn14E09CObj_fn_1_14328C;
 
 typedef struct DispNode_fn_1_14328C {
     u8 pad[4];

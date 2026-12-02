@@ -3,6 +3,7 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx.h"
 #include "game/vec3.h"
+#include "game/main_rel/car_types.h"
 #include "mathutil_mtxA_set_translate.h"
 #include "mathutil_vec_cross_prod.h"
 
@@ -27,12 +28,7 @@ typedef struct {
     ShadowVec pos; /* 0x1D4 */
 } ShadowTarget;
 
-typedef struct {
-    u8 pad_0[0x38C];
-    u8 parts; /* 0x38C */
-    u8 pad_38D[0x2B];
-    s16 unk_3B8; /* 0x3B8 */
-} ShadowModel;
+typedef Car ShadowModel;
 
 /* A shadow map (0x4C bytes). */
 typedef struct {
@@ -308,8 +304,8 @@ void fn_1_568F8(ShadowMap *map) {
 
     model = map->model;
     for (i = 0; i < 6; i++) {
-        if (i != 5 && (model->parts & (1 << i))) {
-            fn_1_870BC(model, (s8)i, model, 0, model->unk_3B8 & 0xFF, 1.0f);
+        if (i != 5 && (model->lod_mask & (1 << i))) {
+            fn_1_870BC(model, (s8)i, model, 0, model->cv & 0xFF, 1.0f);
             break;
         }
     }

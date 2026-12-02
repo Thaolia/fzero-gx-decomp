@@ -51,8 +51,8 @@ extern struct SoundWait lbl_1_bss_6EA9C;
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
 #define FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
 typedef struct {
-    uptr unk_0;  // 23 loads, 0 stores
-    uptr unk_4;  // 9 loads, 0 stores
+    void *unk_0;  // 23 loads, 0 stores
+    void *unk_4;  // 9 loads, 0 stores
 } Obj_1_bss_6EAD0_At0;
 #endif
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0

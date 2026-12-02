@@ -5,6 +5,7 @@
 /* the header types lbl_3_bss_7EE40 as one 0x81C0-byte object; this TU indexes its four 0x2060-byte slots */
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
 #include "rel/customize/customize_entry.h"
+#include "game/main_rel/car_types.h"
 #include "rel/customize/emb_memcard.h"
 #include "rel/customize/emb_preview.h"
 #include "rel/customize/customize_slot.h"
@@ -30,14 +31,6 @@ typedef struct EmbColor {
     u8 a;
 } EmbColor;
 
-#ifdef __MWERKS__
-struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-};
-#endif
-
 struct GXLightObj {
     u32 dummy[16];
 };
@@ -46,11 +39,6 @@ typedef struct {
     u8 r, g, b, a;
 } EmbLightColor;
 
-#ifdef __MWERKS__
-typedef struct { void **models; u32 unk4, unk8; } PartSlot;
-
-typedef struct { u8 pad0[0x328]; s8 kind; u8 pad329[0xb]; PartSlot lods[7]; u8 pad388[8]; u32 unk_390; u8 pad394[0xc]; void *unk_3A0; u8 pad3a4[0x16]; s16 lod; } Car;
-#endif
 
 typedef struct MemCardSlot {
     u32 unk0;

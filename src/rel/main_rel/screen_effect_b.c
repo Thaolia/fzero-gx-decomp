@@ -2555,13 +2555,20 @@ static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8[0x7F0 - 0x7E8]
 #define fn_1_7ACDC_textures(state) (*(void **)&lbl_1_bss_6D770)
 #define fn_1_7ACDC_maps(state) (*(MapList **)&lbl_1_bss_6D774)
 #define fn_1_7ACDC_map(state) (*(u32 *)&lbl_1_bss_6D778)
-#define fn_1_7ACDC_texture_size(state) (*(s32 *)((u8 *)&lbl_1_bss_6D778 + 0x20))
-#define fn_1_7ACDC_map_size(state) (*(u32 *)((u8 *)&lbl_1_bss_6D778 + 0x24))
+/* lbl_1_bss_6D778's head is a pointer, so the members at retail's +0x20/+0x24 move on LP64 */
+struct fn_1_7ACDC_Bss6D778 {
+    void *unk_0;
+    u8 pad_4[0x1C];
+    s32 texture_size;
+    u32 map_size;
+};
+#define fn_1_7ACDC_texture_size(state) (*(s32 *)((u8 *)&lbl_1_bss_6D778 + __builtin_offsetof(struct fn_1_7ACDC_Bss6D778, texture_size)))
+#define fn_1_7ACDC_map_size(state) (*(u32 *)((u8 *)&lbl_1_bss_6D778 + __builtin_offsetof(struct fn_1_7ACDC_Bss6D778, map_size)))
 #endif
 static inline void fn_1_7ACDC_find_map(LoadState *state, MapList *maps) {
     s32 off;
     s32 i;
-    for (i = 0, off = 0; i < maps->count; off += 8, i++) {
+    for (i = 0, off = 0; i < maps->count; off += sizeof(struct MapEntry), i++) {
         const u8 *name = ((struct MapEntry *)((u8 *)maps->entries + off))->name;
         if (name[0] == 'C' && name[3] == '_' && name[4] == 'M' &&
             name[5] == 'A' && name[6] == 'P' && name[7] == 0) {

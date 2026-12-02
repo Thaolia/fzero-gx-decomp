@@ -83,7 +83,7 @@ Obj_1_data_3EF30 lbl_1_data_3EF30 = {
 extern u8 fn_1_76504(s32 kind, void *arg1, s32 flag);
 extern uptr lbl_801A63D0;
 extern void fn_1_7269C(u32, u32, void *);
-extern void fn_1_72768(u32, u32);
+extern void fn_1_72768(u8, void (*)(void *));
 extern void fn_1_FAB40(void);
 
 void fn_1_FA6C0(void) {
@@ -92,7 +92,7 @@ void fn_1_FA6C0(void) {
 
     obj->unk_16C = (u8)fn_1_76504(35, local, 0);
     fn_1_7269C((u8)obj->unk_16C, 0, (void *)lbl_801A63D0);
-    fn_1_72768((u8)obj->unk_16C, (uptr)fn_1_FAB40);
+    fn_1_72768((u8)obj->unk_16C, (void (*)(void *))fn_1_FAB40);
 }
 /* fzgx:end fn_1_FA6C0 */
 
@@ -255,7 +255,7 @@ extern s16 fn_1_3F0C8(void);
 extern void fn_1_681C(u32, Vec3 *);
 extern s32 fn_1_54E34(void *, f32);
 extern void fn_1_76BD0(u8, u8);
-extern void *fn_1_72714(u8, u32);
+extern void *fn_1_72714(u8, u8);
 extern f32 fn_1_A71AC(void);
 extern void fn_1_55FF0(f32);
 extern void fn_1_556B8(void *);

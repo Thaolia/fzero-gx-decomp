@@ -266,8 +266,8 @@
  },
  "lbl_1_bss_6EAD0": {
   "at_0_fields": {
-   "0": "uptr",
-   "4": "uptr"
+   "0": "void *",
+   "4": "void *"
   }
  },
  "lbl_1_bss_716C8": {

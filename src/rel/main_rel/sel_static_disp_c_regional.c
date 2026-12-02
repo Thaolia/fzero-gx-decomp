@@ -3,6 +3,7 @@
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "font.h"
 
 typedef struct {
@@ -70,14 +71,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -129,11 +122,6 @@ typedef struct Fn14E09CRef {
     u8 pad8[8];
     Fn14E09CValue *value;
 } Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
 
 typedef struct DispNode {
     u8 pad[4];
@@ -196,7 +184,7 @@ extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_D3884(void *arg0);
-extern void fn_1_14D728(Source *source, Display *displays);
+extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);
@@ -352,6 +340,7 @@ s16 fn_1_14F090(s16 value, s16 occurrence) {
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "font.h"
 
 typedef struct {
@@ -419,14 +408,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -478,11 +459,6 @@ typedef struct Fn14E09CRef {
     u8 pad8[8];
     Fn14E09CValue *value;
 } Fn14E09CRef;
-
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
 
 typedef struct DispNode {
     u8 pad[4];
@@ -545,7 +521,7 @@ extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_D3884(void *arg0);
-extern void fn_1_14D728(Source *source, Display *displays);
+extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);
@@ -641,10 +617,10 @@ u32 fn_1_14D6D8(s16 index) {
 /* fzgx:begin fn_1_14D728 noprologue */
 typedef struct { uptr values[75]; } InitTable;
 
-void fn_1_14D728(Source *source, Display *displays) {
+void fn_1_14D728(Source *source, StaticDispRecord *displays) {
     char * data = (((char *)&lbl_1_data_43E78));
     InitTable table;
-    struct { Display * value; } current;
+    struct { StaticDispRecord * value; } current;
     Source * base;
     struct { s16 * value; } index_ptr;
     s16 group;
@@ -679,11 +655,11 @@ void fn_1_14D728(Source *source, Display *displays) {
             {
                 char buffer[0x20];
                 sprintf(buffer, data + 0x135c, ((table.values)[index]));
-                fn_1_12A7C4(buffer, (char *)current.value + 0x20, 0x320);
+                fn_1_12A7C4(buffer, current.value->text, 0x320);
             }
         }
         index_ptr.value++;
-        current.value = (Display *)((u8 *)current.value + 0x360);
+        current.value = (StaticDispRecord *)((u8 *)current.value + sizeof(StaticDispRecord));
     }
 }
 /* fzgx:end fn_1_14D728 */
@@ -707,8 +683,8 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
     p1 = arg1;
     p0 = arg0;
     for (i = 0; i < arg2; i++) {
-        fn_1_14D728( (Source *)(p0), (Display *)(p1));
-        p1 += 0xa20;
+        fn_1_14D728( (Source *)(p0), (StaticDispRecord *)(p1));
+        p1 += sizeof(StaticDispSet);
         p0 += 0x10;
     }
 
@@ -722,6 +698,7 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "font.h"
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/car_test.h"
@@ -798,14 +775,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -858,11 +827,6 @@ typedef struct Fn14E09CRef {
     Fn14E09CValue *value;
 } Fn14E09CRef;
 
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
 typedef struct DispNode {
     u8 pad[4];
     f32 value;
@@ -911,11 +875,6 @@ typedef struct {
 u8 pad8[8];
 Val *value;
 } Ref;
-
-typedef struct {
-u8 pad344[0x344];
-Ref *ref;
-} Obj;
 
 typedef struct CompareEntry {
     s16 index;
@@ -1129,7 +1088,7 @@ extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_D3884(void *name);
-extern void fn_1_14D728(Source *source, Display *displays);
+extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);
@@ -1410,15 +1369,10 @@ typedef struct {
     u8 pad_0[0x8];
     fn_1_14E2DC_Val *value;
 } fn_1_14E2DC_Ref;
-typedef struct {
-    u8 pad_0[0x344];
-    fn_1_14E2DC_Ref *ref;
-} fn_1_14E2DC_Obj;
 
-
-/* fn_1_14DEC8 (the body), inlined with arg4 = 0, its two searches for the record + 0x23C / + 0x228 written out */
+/* fn_1_14DEC8 (the body), inlined with arg4 = 0, its two searches for the record + STATIC_DISP_POINT_A / + STATIC_DISP_POINT_B written out */
 static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 arg3, f32 arg5) {
-    fn_1_14E2DC_Obj *obj;
+    StaticDispRecord *obj;
     s16 *entry;
     void *r;
     s16 *p;
@@ -1434,13 +1388,13 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
         fn_1_55FF0(arg5);
     }
     entry = arg0;
-    obj = (fn_1_14E2DC_Obj *)((u8 *)arg0 + (arg3 << 2));
+    obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
     for (i = 0; (u32)i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            value = obj->ref->value->value;
+            value = ((fn_1_14E2DC_Ref *)obj->handle[0])->value->value;
             if (value != 0) {
                 fn_80072558();
-                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * 0x360));
+                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
                 if (same) {
                     fn_1_556B8(value);
                 } else {
@@ -1451,10 +1405,10 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
                 p1 = arg0;
                 for (j = 0; (u32)j < 3; j++) {
                     if (fn_1_14F344(*p1) == 0) {
-                        r1 = (u8 *)arg0 + j * 0x360 + 0x23C;
+                        r1 = (u8 *)arg0 + j * sizeof(StaticDispRecord) + STATIC_DISP_POINT_A;
                         break;
                     }
-                    p1 = (s16 *)((u8 *)p1 + 0x360);
+                    p1 = (s16 *)((u8 *)p1 + sizeof(StaticDispRecord));
                 }
                 *arg1 = r1;
                 r = 0;
@@ -1462,17 +1416,17 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
                 p = arg0;
                 for (; (u32)j < 3; j++) {
                     if (fn_1_14F344(*p) == 0) {
-                        r = (u8 *)arg0 + j * 0x360 + 0x228;
+                        r = (u8 *)arg0 + j * sizeof(StaticDispRecord) + STATIC_DISP_POINT_B;
                         break;
                     }
-                    p = (s16 *)((u8 *)p + 0x360);
+                    p = (s16 *)((u8 *)p + sizeof(StaticDispRecord));
                 }
                 *arg2 = r;
                 break;
             }
         }
-        entry = (s16 *)((u8 *)entry + 0x360);
-        obj = (fn_1_14E2DC_Obj *)((u8 *)obj + 0x360);
+        entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+        obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
     }
 }
 
@@ -1484,14 +1438,14 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
     void *cockpit_point = 0;
     void *booster_point = 0;
     s16 *entry;
-    fn_1_14E2DC_Obj *slot;
-    fn_1_14E2DC_Obj *obj;
+    StaticDispRecord *slot;
+    StaticDispRecord *obj;
     void *value;
     int same;
     s16 i;
 
     fn_1_14E2DC_body(parts, &cockpit_point, &booster_point, index, alpha);
-    slot = (fn_1_14E2DC_Obj *)((u8 *)parts + (index << 2));
+    slot = (StaticDispRecord *)((u8 *)parts + index * sizeof(void *));
     lbl_8006DAEC();
     same = lbl_1_rodata_9C30 == alpha;
     if (cockpit_point != 0) {
@@ -1502,7 +1456,7 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
         obj = slot;
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = obj->ref->value->value;
+                value = ((fn_1_14E2DC_Ref *)obj->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(cockpit_point);
                     fn_80072558();
@@ -1515,8 +1469,8 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj = (fn_1_14E2DC_Obj *)((u8 *)obj + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
         }
     }
     lbl_8006DBE4();
@@ -1528,7 +1482,7 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
         entry = parts;
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 2) {
-                value = slot->ref->value->value;
+                value = ((fn_1_14E2DC_Ref *)slot->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(booster_point);
                     fn_80072558();
@@ -1541,8 +1495,8 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            slot = (fn_1_14E2DC_Obj *)((u8 *)slot + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            slot = (StaticDispRecord *)((u8 *)slot + sizeof(StaticDispRecord));
         }
     }
     lbl_8006DC20();
@@ -1553,17 +1507,17 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
 /* fzgx:begin fn_1_14E5E4 noprologue */
 #pragma opt_lifetimes off
 
-/* Returns base + i * 0x360 + off for the first of three entries whose kind is 0. */
+/* Returns base + i * sizeof(StaticDispRecord) + off for the first of three entries whose kind is 0. */
 static inline void *fn_1_14E5E4_find(void *base, int off) {
     s16 i;
     s16 *entry = base;
     void *r = 0;
     for (i = 0; i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            r = (u8 *)base + i * 0x360 + off;
+            r = (u8 *)base + i * sizeof(StaticDispRecord) + off;
             break;
         }
-        entry = (entry + 0x360);
+        entry = ((s16 *)((u8 *)entry + sizeof(StaticDispRecord)));
     }
     return r;
 }
@@ -1576,17 +1530,17 @@ static inline void *fn_1_14E5E4_find2(void *base, int off) {
     entry = base;
     for (; i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            r = (u8 *)base + i * 0x360 + off;
+            r = (u8 *)base + i * sizeof(StaticDispRecord) + off;
             break;
         }
-        entry = (entry + 0x360);
+        entry = ((s16 *)((u8 *)entry + sizeof(StaticDispRecord)));
     }
     return r;
 }
 
 /* Same-TU siblings fn_1_14DEC8 / fn_1_14E09C (and its kind-2 twin), inlined here by retail. */
 static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int arg4, f32 arg5) {
-    Obj *obj;
+    StaticDispRecord *obj;
     s16 *entry;
     s16 i;
     int same;
@@ -1601,13 +1555,13 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
 
     i = 0;
     entry = arg0;
-    obj = (Obj *)((u8 *)arg0 + (arg3 << 2));
+    obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
     for (; (u32)i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            value = obj->ref->value->value;
+            value = ((Ref *)obj->handle[0])->value->value;
             if (value != 0) {
                 fn_80072558();
-                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * 0x360));
+                fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
                 if (same || arg4 != 0) {
                     fn_1_556B8(value);
                 } else {
@@ -1618,10 +1572,10 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
                 second = arg0;
                 for (i = 0; (u32)i < 3; i++) {
                     if (fn_1_14F344(*(s16 *)second) == 0) {
-                        value = (u8 *)arg0 + i * 0x360 + 0x23c;
+                        value = (u8 *)arg0 + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_A;
                         break;
                     }
-                    second = (u8 *)second + 0x360;
+                    second = (u8 *)second + sizeof(StaticDispRecord);
                 }
                 second = 0;
                 *arg1 = value;
@@ -1629,16 +1583,16 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
                 value = arg0;
                 for (; (u32)i < 3; i++) {
                     if (fn_1_14F344(*(s16 *)value) == 0) {
-                        second = (u8 *)arg0 + i * 0x360 + 0x228;
+                        second = (u8 *)arg0 + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_B;
                         break;
                     }
-                    value = (u8 *)value + 0x360;
+                    value = (u8 *)value + sizeof(StaticDispRecord);
                 }
                 break;
             }
         }
-        entry = (s16 *)((u8 *)entry + 0x360);
-        obj = (Obj *)((u8 *)obj + 0x360);
+        entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+        obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
     }
     *argB = second;
 }
@@ -1646,8 +1600,8 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
 static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int arg3, f32 arg4) {
     s16 i;
     void *value;
-    Obj *obj;
-    Obj *obj2;
+    StaticDispRecord *obj;
+    StaticDispRecord *obj2;
     s16 *entry;
     int same;
 
@@ -1658,10 +1612,10 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
         }
 
         entry = arg0;
-        obj = (Obj *)((u8 *)arg0 + (arg2 << 2));
+        obj = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = obj->ref->value->value;
+                value = ((Ref *)obj->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(arg1);
                     fn_80072558();
@@ -1674,8 +1628,8 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj = (Obj *)((u8 *)obj + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj = (StaticDispRecord *)((u8 *)obj + sizeof(StaticDispRecord));
         }
     }
     lbl_8006DBE4();
@@ -1686,10 +1640,10 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
         }
 
         entry = arg0;
-        obj2 = (Obj *)((u8 *)arg0 + (arg2 << 2));
+        obj2 = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 2) {
-                value = obj2->ref->value->value;
+                value = ((Ref *)obj2->handle[0])->value->value;
                 if (value != 0) {
                     lbl_8006E0A4(argB);
                     fn_80072558();
@@ -1702,8 +1656,8 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
                     fn_1_151C78();
                 }
             }
-            entry = (s16 *)((u8 *)entry + 0x360);
-            obj2 = (Obj *)((u8 *)obj2 + 0x360);
+            entry = (s16 *)((u8 *)entry + sizeof(StaticDispRecord));
+            obj2 = (StaticDispRecord *)((u8 *)obj2 + sizeof(StaticDispRecord));
         }
     }
 }
@@ -1727,6 +1681,7 @@ void fn_1_14E5E4(void *arg0, s16 arg1, f32 arg2) {
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "font.h"
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/car_test.h"
@@ -1803,14 +1758,6 @@ typedef struct {
     u32 flags;
 } Source;
 
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display;
-
 struct Sig_fn_80071718_fn_80071718_Arg0 {
     u8 pad_0[0xC];
     u32 unk_C;
@@ -1863,11 +1810,6 @@ typedef struct Fn14E09CRef {
     Fn14E09CValue *value;
 } Fn14E09CRef;
 
-typedef struct Fn14E09CObj {
-    u8 pad344[0x344];
-    Fn14E09CRef *ref;
-} Fn14E09CObj;
-
 typedef struct DispNode {
     u8 pad[4];
     f32 value;
@@ -1916,11 +1858,6 @@ typedef struct {
 u8 pad8[8];
 Val *value;
 } Ref;
-
-typedef struct {
-u8 pad344[0x344];
-Ref *ref;
-} Obj;
 
 typedef struct CompareEntry {
     s16 index;
@@ -2134,7 +2071,7 @@ extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
 extern void *fn_1_D3884(void *name);
-extern void fn_1_14D728(Source *source, Display *displays);
+extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);

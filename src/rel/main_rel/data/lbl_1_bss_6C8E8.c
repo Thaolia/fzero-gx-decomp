@@ -3,8 +3,19 @@
 #include "rel/main_rel/screen_effect.h"
 
 extern u32 lbl_1_bss_6C8E8;
-extern Obj_1_bss_6C8EC lbl_1_bss_6C8EC;
 extern Obj_1_bss_6D14C lbl_1_bss_6D14C;
+
+#ifdef __MWERKS__
+extern Obj_1_bss_6C8EC lbl_1_bss_6C8EC;
+#else
+#include "rel/main_rel/screen_effect_slot.h"
+#include "layout_check.h"
+
+CHECK_SIZE(ScreenEffectSlot, 0x10C);
+CHECK_OFFSET(ScreenEffectSlot, unk_A0, 0xA0);
+CHECK_OFFSET(ScreenEffectSlot, unk_DC, 0xDC);
+CHECK_OFFSET(ScreenEffectSlot, unk_104, 0x104);
+#endif
 
 
 
@@ -12,7 +23,13 @@ __declspec(section ".data") Obj_1_bss_6D14C lbl_1_bss_6D14C __attribute__((align
 
 
 
+/* The slots hold pointers, so outside MWCC the table is eight ScreenEffectSlots (0x860 bytes on
+   PowerPC) under the retail symbol. */
+#ifdef __MWERKS__
 __declspec(section ".data") Obj_1_bss_6C8EC lbl_1_bss_6C8EC __attribute__((aligned(4)));
+#else
+__declspec(section ".data") ScreenEffectSlot screen_effect_slots[8] __asm__("lbl_1_bss_6C8EC") __attribute__((aligned(4)));
+#endif
 
 
 

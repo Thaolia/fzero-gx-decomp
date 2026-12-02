@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #define lbl_1_bss_8CA40 _cm_lbl_1_bss_8CA40
@@ -345,11 +346,6 @@ s32 fn_1_1318D4(void) {
 /* fzgx:begin fn_1_13198C */
 extern void fn_1_F7870(void *);
 extern void fn_8006F038(void *arg0, void *arg1, s16 arg2);
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct {
     u8 pad_0[0x98];
@@ -627,14 +623,7 @@ extern s16 lbl_1_bss_962;
 
 #endif  // REL_MAIN_REL_SHADOWMAP_H
 
-typedef struct fn_1_568F8_Data {
-    u8 pad_0[0x38c];
-    u8 light_mask;               // 0x38c
-    u8 pad_38d[0x2b];
-    s16 light_param;             // 0x3b8
-} fn_1_568F8_Data;
-
-extern void fn_1_870BC(fn_1_568F8_Data *, s8, fn_1_568F8_Data *, s32, u8, f32);
+extern void fn_1_870BC(Car *, s8, Car *, s32, u8, f32);
 
 #endif  // GAME_MAIN_REL_SHADOWMAP_TYPES_H
 
@@ -656,7 +645,7 @@ struct fn_1_131C08_lbl_1_bss_8B3A0_0_E32 {
 struct fn_1_131C08_Arg0 {
     s16 unk_0;
     u8 pad_2[0xA];
-    fn_1_568F8_Data *unk_C;
+    Car *unk_C;
     void *unk_10;
     s16 unk_14;
     u8 pad_16[6];
@@ -670,20 +659,12 @@ struct fn_1_131C08_Arg0 {
 };
 
 typedef struct {
-    u8 pad_0[0x320];
-    s16 unk_320;
-    u8 pad_322[0x6E];
-    u32 unk_390;
-    u8 pad_394[0x26];
-    s16 unk_3BA;
-} Sig_fn_1_FCFA4_CasTarget;
-typedef struct {
     u8 unk_0[0x40F0];
     u32 unk_40F0;
     u8 pad_40F4[0xC];
 } Sig_fn_1_FCFA4_CasEntry;
 typedef struct Sig_fn_1_FCFA4_CasObj {
-    Sig_fn_1_FCFA4_CasTarget *unk_0;
+    Car *unk_0;
     u8 unk_4;
     u8 pad_5[7];
     u32 unk_C;
@@ -753,13 +734,13 @@ s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
     u8 loc_9;
     s8 loc_8;
     f32 matrix[3][4];
-    fn_1_568F8_Data *model;
+    Car *model;
     u8 *pool;
     u8 *entry;
     s16 index;
     s16 selected;
     Sig_fn_1_FCFA4_CasObj *object;
-    Sig_fn_1_FCFA4_CasTarget *target;
+    Car *target;
     u8 oldMode;
     u32 flags;
     u32 bit = 1;
@@ -828,7 +809,7 @@ s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
     lbl_8006DB74((u8 *)lbl_801A6D00 + 0x60);
     lbl_8006DB74(matrix);
     if (v7 < 0x29) {
-        model = (fn_1_568F8_Data *)((u8 *)arg0->unk_C + v7 * 0x440);
+        model = (Car *)((u8 *)arg0->unk_C + v7 * sizeof(Car));
         if (!model) return 0;
         lbl_8006DFE8((u8 *)lbl_801A6D00 + 0x60);
         fn_80072558();
@@ -852,7 +833,7 @@ s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
             fn_1_151BDC(entry);
             fn_1_14E2DC((u8 *)arg0->unk_10 + index * 0xA20, arg0->unk_14, lbl_1_rodata_863C);
         } else {
-            model = (fn_1_568F8_Data *)((u8 *)arg0->unk_C + entry[0x81A0] * 0x440);
+            model = (Car *)((u8 *)arg0->unk_C + entry[0x81A0] * sizeof(Car));
             fn_1_870BC(model, arg0->unk_14, model, 0, v6, lbl_1_rodata_863C);
         }
     }
@@ -884,22 +865,22 @@ s32 fn_1_131C08(struct fn_1_131C08_Arg0 *arg0)
             if (entry[7] == 0) return 0;
             if (!target) return 0;
             if (object) {
-                oldMode = target->unk_3BA;
+                oldMode = target->lod;
                 flags = object->unk_C;
                 lbl_8006DFE8(matrix);
                 fn_80072558();
                 if (lbl_1_bss_8B3A0.unk_0 == 0) {
-                    target->unk_3BA = 1;
+                    target->lod = 1;
                 } else {
                     target->unk_390 &= ~0x200000;
-                    target->unk_3BA = 0;
+                    target->lod = 0;
                 }
                 object->unk_1042C = fn_1_FD27C;
                 object->unk_C = 0x20000000;
                 fn_1_FCFA4(object);
                 object->unk_1042C = fn_1_FDD7C;
                 object->unk_C = flags;
-                target->unk_3BA = oldMode;
+                target->lod = oldMode;
             }
         }
     }

@@ -2,6 +2,7 @@
 #include "mmu_addr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "font.h"
+#include "rel/main_rel/static_disp_record.h"
 
 /* pilotpoint.c: the pilot point screen after a race (fze.pilotpoint.rel, one translation unit) */
 
@@ -209,16 +210,6 @@ typedef struct fn_14_2590_Record {
     fn_14_2590_Part unk_81A4[3];
     u8 pad_81BC[0x4];
 } fn_14_2590_Record;
-
-/* one machine part record (0xA20 bytes) */
-typedef struct PPPart {
-    s16 id;
-    u8 pad_2[0x35E];
-} PPPart;
-
-struct PilotPoint {
-    PPPart part[3];
-};
 
 typedef struct fn_14_2C80_Data {
     u8 pad_0[0x24];
@@ -669,8 +660,8 @@ s16 lbl_14_bss_162;
 s16 lbl_14_bss_164;
 s16 lbl_14_bss_166;
 fn_14_2590_Record lbl_14_bss_180 __attribute__((aligned(32)));
-struct PilotPoint *lbl_14_bss_8340;
-struct PilotPoint *lbl_14_bss_8344;
+StaticDispSet *lbl_14_bss_8340;
+StaticDispSet *lbl_14_bss_8344;
 void *lbl_14_bss_8348;
 void *lbl_14_bss_834C;
 fn_14_2C80_Rec *lbl_14_bss_8350;
@@ -1697,7 +1688,7 @@ void fn_14_2590(void) {
 
 /* fzgx:begin fn_14_2AFC */
 void fn_14_2AFC(void) {
-    struct PilotPoint *v0;
+    StaticDispSet *v0;
     s32 v5;
     s16 loc_10[6];
     s16 loc_C[2];
@@ -1706,19 +1697,19 @@ void fn_14_2AFC(void) {
     u8 * t9;
     fn_14_316C(loc_C, &loc_A, &loc_8);
     v0 = lbl_14_bss_8340;
-    loc_C[0] = v0[loc_C[0]].part[0].id;
-    loc_A = v0[loc_A].part[1].id;
-    loc_8 = v0[loc_8].part[2].id;
+    loc_C[0] = v0[loc_C[0]].records[0].index;
+    loc_A = v0[loc_A].records[1].index;
+    loc_8 = v0[loc_8].records[2].index;
     fn_14_342C();
     fn_14_3230(loc_C, &loc_A, &loc_8);
     if (loc_C[0] != 15) {
-        loc_C[0] = lbl_14_bss_8340[loc_C[0]].part[0].id;
+        loc_C[0] = lbl_14_bss_8340[loc_C[0]].records[0].index;
     }
     if (loc_A != 15) {
-        loc_A = lbl_14_bss_8340[loc_A].part[1].id;
+        loc_A = lbl_14_bss_8340[loc_A].records[1].index;
     }
     if (loc_8 != 15) {
-        loc_8 = lbl_14_bss_8340[loc_8].part[2].id;
+        loc_8 = lbl_14_bss_8340[loc_8].records[2].index;
     }
     fn_14_34A8();
     loc_10[0] = 75;
@@ -1764,8 +1755,8 @@ void fn_14_2C80(void) {
     fn_14_2C80_Elem *elem;
 
     mask = lbl_14_data_2F30;
-    lbl_14_bss_8340 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * 0xA20, "pilotpoint.c", 0x888);
-    lbl_14_bss_8344 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * 0xA20, "pilotpoint.c", 0x889);
+    lbl_14_bss_8340 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * sizeof(StaticDispSet), "pilotpoint.c", 0x888);
+    lbl_14_bss_8344 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * sizeof(StaticDispSet), "pilotpoint.c", 0x889);
     lbl_14_bss_8348 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_160 * 0x12C, "pilotpoint.c", 0x88A);
     lbl_14_bss_834C = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * 0x64, "pilotpoint.c", 0x88B);
     lbl_14_bss_8350 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * sizeof(fn_14_2C80_Rec), "pilotpoint.c", 0x88D);
@@ -2343,7 +2334,7 @@ s32 fn_14_4008(void) {
         }
     }
 
-    if (lbl_14_bss_8340[a].part[0].id == fn_1_14F270(fn_1_128B00(0), 0, 0x80000000)) {
+    if (lbl_14_bss_8340[a].records[0].index == fn_1_14F270(fn_1_128B00(0), 0, 0x80000000)) {
         fn_1_151BDC(fn_1_36AD0() + fn_14_DC2C() * sizeof(fn_14_2590_Record));
     } else {
         fn_1_151BDC(&lbl_14_bss_180);
@@ -2352,20 +2343,20 @@ s32 fn_14_4008(void) {
     lbl_8006DAEC();
 
     /* WARNING: compiler-diff device, not original code (part-array view: retail adds the part offset to the record index) */
-    if (((PPPart (*)[3])lbl_14_bss_8340)[b][1].id == fn_1_14F270(fn_1_128B00(1), 1, 0x80000000)) {
+    if (((StaticDispRecord (*)[3])lbl_14_bss_8340)[b][1].index == fn_1_14F270(fn_1_128B00(1), 1, 0x80000000)) {
         fn_1_151BDC(fn_1_36AD0() + fn_14_DC2C() * sizeof(fn_14_2590_Record));
     } else {
         fn_1_151BDC(&lbl_14_bss_180);
     }
-    fn_1_14E054(&((PPPart (*)[3])lbl_14_bss_8340)[b], sel0, lbl_14_data_2F36, 1.0f);
+    fn_1_14E054(&lbl_14_bss_8340[b], sel0, lbl_14_data_2F36, 1.0f);
     lbl_8006DBE4();
 
-    if (((PPPart (*)[3])lbl_14_bss_8340)[c][2].id == fn_1_14F270(fn_1_128B00(2), 2, 0x80000000)) {
+    if (((StaticDispRecord (*)[3])lbl_14_bss_8340)[c][2].index == fn_1_14F270(fn_1_128B00(2), 2, 0x80000000)) {
         fn_1_151BDC(fn_1_36AD0() + fn_14_DC2C() * sizeof(fn_14_2590_Record));
     } else {
         fn_1_151BDC(&lbl_14_bss_180);
     }
-    fn_1_14E198(&((PPPart (*)[3])lbl_14_bss_8340)[c], sel1, lbl_14_data_2F36, 1.0f);
+    fn_1_14E198(&lbl_14_bss_8340[c], sel1, lbl_14_data_2F36, 1.0f);
     lbl_8006DC20();
     return 0;
 }
@@ -3123,14 +3114,14 @@ void fn_14_6758(s16 x, s16 y) {
     s16 a1, b1, c1;
 
     fn_14_6758_GetSelected(&a0, &b0, &c0);
-    a0 = lbl_14_bss_8340[a0].part[0].id;
-    b0 = lbl_14_bss_8340[b0].part[1].id;
-    c0 = lbl_14_bss_8340[c0].part[2].id;
+    a0 = lbl_14_bss_8340[a0].records[0].index;
+    b0 = lbl_14_bss_8340[b0].records[1].index;
+    c0 = lbl_14_bss_8340[c0].records[2].index;
 
     fn_14_6758_GetActive(&a1, &b1, &c1);
-    a1 = lbl_14_bss_8340[a1].part[0].id;
-    b1 = lbl_14_bss_8340[b1].part[1].id;
-    c1 = lbl_14_bss_8340[c1].part[2].id;
+    a1 = lbl_14_bss_8340[a1].records[0].index;
+    b1 = lbl_14_bss_8340[b1].records[1].index;
+    c1 = lbl_14_bss_8340[c1].records[2].index;
 
     fn_1_49410();
     fn_1_495FC();
@@ -3303,16 +3294,16 @@ void fn_14_6758(s16 x, s16 y) {
         fn_14_1090_Color selected;
 
         fn_14_6758_GetSelectedLate(&a0, &b0, &c0);
-        a0 = lbl_14_bss_8340[a0].part[0].id;
-        b0 = lbl_14_bss_8340[b0].part[1].id;
-        c0 = lbl_14_bss_8340[c0].part[2].id;
+        a0 = lbl_14_bss_8340[a0].records[0].index;
+        b0 = lbl_14_bss_8340[b0].records[1].index;
+        c0 = lbl_14_bss_8340[c0].records[2].index;
         selected = selected_color;
         fn_1_13EF64(x + 0x4B, y + 0x4B, 10, fn_1_14F6F8(a0, b0, c0, &disp), 0x8401, &selected, 0, 0.3f);
 
         fn_14_6758_GetActive(&a0, &b0, &c0);
-        a0 = lbl_14_bss_8340[a0].part[0].id;
-        b0 = lbl_14_bss_8340[b0].part[1].id;
-        c0 = lbl_14_bss_8340[c0].part[2].id;
+        a0 = lbl_14_bss_8340[a0].records[0].index;
+        b0 = lbl_14_bss_8340[b0].records[1].index;
+        c0 = lbl_14_bss_8340[c0].records[2].index;
         active = active_color;
         fn_1_13EF64(x + 0x4B, y + 0x4B, 11, fn_1_14F6F8(a0, b0, c0, &disp), 0x8401, &active, 0, 0.3f);
     }

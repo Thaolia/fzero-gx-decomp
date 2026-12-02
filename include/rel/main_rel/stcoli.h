@@ -42,8 +42,8 @@ extern u8 lbl_1_data_5F5C[0x10];
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
 #define FZGX_TYPEDEF_Obj_1_bss_6EAD0_At0
 typedef struct {
-    uptr unk_0;  // 23 loads, 0 stores
-    uptr unk_4;  // 9 loads, 0 stores
+    void *unk_0;  // 23 loads, 0 stores
+    void *unk_4;  // 9 loads, 0 stores
 } Obj_1_bss_6EAD0_At0;
 #endif
 #ifndef FZGX_TYPEDEF_Obj_1_bss_6EAD0

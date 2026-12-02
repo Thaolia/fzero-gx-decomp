@@ -12,6 +12,7 @@
 #include "dolphin/ar.h"
 #include "dolphin/arq.h"
 #include "game/vec3.h"
+#include "game/main_rel/car_types.h"
 #ifndef __MWERKS__
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
 #include "rel/main_rel/ghost_state.h"
@@ -1204,11 +1205,6 @@ void fn_1_E9C68(void) {
 /* fzgx:end fn_1_E9C68 */
 
 /* fzgx:begin fn_1_E9CFC */
-typedef struct {
-    u8 pad_0[0x324];
-    s32 unk_324;
-} fn_1_E9CFC_Obj;
-
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
 #ifdef __MWERKS__
@@ -1359,9 +1355,9 @@ u8 fn_1_E9CFC__fzgx_pool_gap_7C8D6;
 u8 fn_1_E9CFC__fzgx_pool_gap_7C8D7;
 u8 fn_1_E9CFC__fzgx_pool_gap_7C8D8[0x3C];
 #ifdef __MWERKS__
-fn_1_E9CFC_Obj *fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C914[5];
+Car *fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C914[5];
 #else
-#define fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C914 (*(fn_1_E9CFC_Obj * (*)[5])&GHOST_BSS.unk_1794[0])
+#define fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C914 (*(Car * (*)[5])&GHOST_BSS.unk_1794[0])
 #endif
 #ifdef __MWERKS__
 void *fn_1_E9CFC__lbl_1_bss_7C914__fzgx_offset_14[5];
@@ -1620,18 +1616,7 @@ typedef struct {
     u32 unk_8[2];
 } Rec10;
 
-/* the 0x440-byte object allocated per slot at +0x1794 */
-typedef struct {
-    u8 pad_0[0x324];
-    s32 unk_324;
-    u8 pad_328[0x68];
-    u32 unk_390;
-    u8 pad_394[0xC];
-    void *unk_3A0;
-    u32 unk_3A4;
-    u8 pad_3A8[0x12];
-    s16 unk_3BA;
-} Obj440;
+/* the 0x440-byte Car allocated per slot at +0x1794 */
 
 typedef struct {
     s16 unk_0;
@@ -1760,9 +1745,9 @@ u8 fn_1_EA314__lbl_1_bss_7C8CE__fzgx_offset_A[0x3C];
 #define fn_1_EA314__lbl_1_bss_7C8CE__fzgx_offset_A (*(u8 (*)[60])&GHOST_BSS.unk_1758)
 #endif
 #ifdef __MWERKS__
-Obj440 *fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[5];
+Car *fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[5];
 #else
-#define fn_1_EA314__fzgx_obj_lbl_1_bss_7C914 (*(Obj440 * (*)[5])&GHOST_BSS.unk_1794[0])
+#define fn_1_EA314__fzgx_obj_lbl_1_bss_7C914 (*(Car * (*)[5])&GHOST_BSS.unk_1794[0])
 #endif
 #ifdef __MWERKS__
 void *fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[5];
@@ -2121,13 +2106,13 @@ void fn_1_EA314(s32 arg) {
                 fn_80006E10("vehicle_parts/");
                 fn_1_14D728(&parts, fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i]);
                 fn_80006E10("..");
-                fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i] = (void *)fn_1_4630(lbl_801A6410[0], 0x440, "ghost.c", 1268);
+                fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i] = (void *)fn_1_4630(lbl_801A6410[0], sizeof(Car), "ghost.c", 1268);
                 if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C8CE <= 1) {
-                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA = 0;
+                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod = 0;
                 } else if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C8CE <= 3) {
-                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA = 1;
+                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod = 1;
                 } else {
-                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA = 2;
+                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod = 2;
                 }
                 fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3A0 = fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i];
                 fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_390 = 0x4000000;
@@ -2136,27 +2121,27 @@ void fn_1_EA314(s32 arg) {
                 if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i] != NULL) {
                     continue;
                 }
-                fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i] = (void *)fn_1_4630(lbl_801A6410[0], 0x440, "ghost.c", 1284);
-                DCInvalidateRange(fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i], 0x440);
+                fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i] = (void *)fn_1_4630(lbl_801A6410[0], sizeof(Car), "ghost.c", 1284);
+                DCInvalidateRange(fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i], sizeof(Car));
                 sprintf(carobj, "carobj[%d]\n", i);
                 fn_1_80058(fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_4[i], (u8 *)&fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C);
                 if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C8CE <= 1) {
-                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA = 0;
+                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod = 0;
                     fn_1_80130(fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_4[i], (u8 *)&fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C);
                     fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C.unk_4 = 1;
                 } else if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C8CE <= 3) {
-                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA = 1;
+                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod = 1;
                     fn_1_800C4(fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_4[i], (u8 *)&fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C);
                     fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C.unk_4 = 2;
                 } else {
-                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA = 2;
+                    fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod = 2;
                     fn_1_80130(fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_4[i], (u8 *)&fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C);
                     fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C.unk_4 = 4;
                 }
                 fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C.unk_0 = i;
                 DCFlushRange(fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i], 0x460);
                 fn_1_7F518(fn_1_EA314__lbl_1_bss_7C94C__fzgx_offset_6C.unk_2, name, 0);
-                if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->unk_3BA == 1) {
+                if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C914[i]->lod == 1) {
                     sprintf(path, "vehicle/%s_e.arc.lz", name);
                 } else {
                     sprintf(path, "vehicle/%s_p.arc.lz", name);
@@ -3328,6 +3313,16 @@ typedef union {
     s16 shorts[44];
     PanelColor colors[22];
 } DrawPacket;
+typedef struct { f32 w[22]; } DrawTemplate;
+#include "fzgx_layout.h"
+#if FZGX_RETAIL_LAYOUT
+#define DRAW_PACKET_FROM_TEMPLATE(p) (p) = *(DrawPacket *)lbl_1_rodata_26F8
+#else
+/* retail's 0x58-byte template ends before the pointers FontDrawPacket has on LP64 */
+#define DRAW_PACKET_FROM_TEMPLATE(p) \
+    (*(DrawTemplate *)&(p) = *(DrawTemplate *)lbl_1_rodata_26F8, (p).packet.pixels = 0, \
+     (p).packet.secondary = 0, (p).packet.vertex_callback = 0, (p).packet.unk_54 = 0)
+#endif
 typedef struct {
     u8 car;
     u8 course;
@@ -3667,7 +3662,7 @@ void fn_1_EB8F4(void)
     if (fn_1_EB8F4__lbl_1_bss_7EA00__fzgx_offset_10 > count - 7) (fn_1_EB8F4__lbl_1_bss_7EA00__fzgx_offset_10) = count - 7;
     if (count > 7) {
         if ((fn_1_EB8F4__lbl_1_bss_7EA00__fzgx_offset_10) > 0) {
-            arrow = *(DrawPacket *)lbl_1_rodata_26F8;
+            DRAW_PACKET_FROM_TEMPLATE(arrow);
             PW(arrow,0) = 0x9A00;
             PF(arrow,4) = lbl_1_rodata_6BDC;
             PF(arrow,8) = lbl_1_rodata_6BE0;
@@ -3680,7 +3675,7 @@ void fn_1_EB8F4(void)
             fn_1_4F734(&arrow.packet);
         }
         if (fn_1_EB8F4__lbl_1_bss_7EA00__fzgx_offset_10 < count - 7) {
-            arrow = *(DrawPacket *)lbl_1_rodata_26F8;
+            DRAW_PACKET_FROM_TEMPLATE(arrow);
             PW(arrow,0) = 0x9A00;
             PF(arrow,4) = lbl_1_rodata_6BDC;
             PF(arrow,8) = lbl_1_rodata_6C08;
@@ -3693,7 +3688,7 @@ void fn_1_EB8F4(void)
             fn_1_4F734(&arrow.packet);
         }
     }
-    selection = *(DrawPacket *)lbl_1_rodata_26F8;
+    DRAW_PACKET_FROM_TEMPLATE(selection);
     PW(selection,0) = 18;
     PF(selection,0x10) = lbl_1_rodata_6C0C;
     PF(selection,0x14) = lbl_1_rodata_6C10;
@@ -3739,7 +3734,7 @@ void fn_1_EB8F4(void)
                     courseIndex = fn_1_EB8F4__lbl_1_data_3E5B4[courseIndex];
                     fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E718.v, (courseIndex >> 20) & 255, (courseIndex >> 12) & 255, courseIndex & 4095);
                     if (fn_1_F2280(lbl_1_bss_8B3A0.unk_90)) {
-                        badge = *(DrawPacket *)lbl_1_rodata_26F8;
+                        DRAW_PACKET_FROM_TEMPLATE(badge);
                         PW(badge,0) = 0xA107;
                         PW(badge,0x30) = 10;
                         PF(badge,0x18) = lbl_1_rodata_6BBC;
@@ -5670,6 +5665,9 @@ void fn_1_EE530(void) {
 /* fzgx:end fn_1_EE530 */
 
 /* fzgx:begin fn_1_EEB44 */
+#ifndef __MWERKS__
+FZGX_OWNER(lbl_1_data_3E530);
+#endif
 typedef struct {
 u8 pad0[0x24];
 u8 min;
@@ -5830,10 +5828,10 @@ work->unk_1820++;
 work->unk_4 = work->unk_0;
 work->unk_0++;
 work->unk_C = 1;
-GHOST_DATA(str->course, *(u16 *)((u8 *)&lbl_1_data_3E530 + 4)) = 0;
+GHOST_DATA(str->course, *(u16 *)(lbl_1_data_3E530__fzgx_owner + 4)) = 0;
 course = fn_1_86254(0);
 if (course != ((void *)0) ) {
-GHOST_DATA(str->course, *(u16 *)((u8 *)&lbl_1_data_3E530 + 4)) = course[3];
+GHOST_DATA(str->course, *(u16 *)(lbl_1_data_3E530__fzgx_owner + 4)) = course[3];
 }
 cursor.objs = (fn_1_EEB44_GhostObject **)&work->unk_1794;
 otherCursor.items = (void **)&work->unk_17A8;

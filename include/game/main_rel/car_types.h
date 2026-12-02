@@ -72,7 +72,8 @@ typedef struct CarPartLod {
 /* one of the three part sets a machine's unk_3A0 points to (fn_1_818BC hands each machine
    0xA20 bytes of lbl_1_bss_6D840) */
 typedef struct CarPart {
-    u8 pad_0[0x340];
+    s16 unk_0;
+    u8 pad_2[0x33E];
     void *unk_340;
     CarPartLod *unk_344[6];
     u8 pad_35C[0x4];
@@ -152,6 +153,16 @@ typedef struct CarCorner {
     u8 pad_14[0x48];
 } CarCorner;
 
+/* CarBody's pointer slots 0x484..0x4A0 as a record of their own: a local view of a body that
+   keeps its early fields and names the rest embeds this at 0x484, so what follows sits where
+   CarBody puts it when the pointers are 8 bytes wide. */
+typedef struct CarBodyLinks {
+    uptr unk_484;
+    void *unk_488[4];
+    void *unk_498;
+    void *unk_49C;
+} CarBodyLinks;
+
 /* the body state of a machine (0x620 bytes) */
 typedef struct CarBody {
     u32 unk_0;
@@ -210,10 +221,16 @@ typedef struct CarBody {
     u32 unk_4A4;
     u32 unk_4A8;
     f32 unk_4AC;
-    u8 pad_4B0[0x5D];
+    s16 unk_4B0;
+    u8 pad_4B2[0x13];
+    u8 unk_4C5;
+    u8 pad_4C6[0x47];
     u8 unk_50D;
     u8 unk_50E;
-    u8 pad_50F[0x7D];
+    u8 pad_50F[0x1];
+    f32 unk_510;
+    u32 unk_514;
+    u8 pad_518[0x74];
     u32 unk_58C;
     u8 unk_590;
     u8 pad_591[0x4F];
@@ -248,7 +265,7 @@ typedef struct Car {
     u8 pad_38D[0x3];
     u32 unk_390;
     u8 *unk_394;
-    u8 pad_398[0x8];
+    void *unk_398[2];
     CarPart *unk_3A0;
     void *unk_3A4;
     u32 unk_3A8;
