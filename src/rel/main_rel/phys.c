@@ -9,6 +9,7 @@
 #include "psvec.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/bg_for.h"
+#include "rel/main_rel/phys_elem.h"
 #include "rel/main_rel/spline.h"
 #include "mathutil_lc.h"
 #ifndef __MWERKS__
@@ -35,7 +36,7 @@ typedef unsigned short u16;
 
 typedef struct Sig_fn_1_8D168_Fn1_8D168State {
     u8 pad[0x60];
-    u32 field_60;
+    uptr field_60;
 } Sig_fn_1_8D168_Fn1_8D168State;
 
 typedef unsigned long size_t;
@@ -150,8 +151,7 @@ typedef struct {
     E3C38Vec unk_128;
     u8 pad_134[0x4];
     u64 unk_138;
-    u8 pad_140[0x4];
-    u32 unk_144;
+    PHYS_HIT_CAR_FIELDS(void)
     u32 unk_148;
     u32 unk_14C;
     u32 unk_150;
@@ -188,8 +188,7 @@ typedef struct {
     E5CC4Vec unk_128;
     u8 pad_134[0x4];
     u64 unk_138;
-    u8 pad_140[0x4];
-    u32 unk_144;
+    PHYS_HIT_CAR_FIELDS(void)
     u32 unk_148;
     u32 unk_14C;
     u32 unk_150;
@@ -618,7 +617,7 @@ void fn_1_E1C10(void) {
     count = base->unk_4;
     ptr = (Elem1A8 *)base->unk_0;
     if ((count != 0) && (ptr == 0)) {
-        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * 0x1A8),
+        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * sizeof(PhysElem)),
                                    (const char *)((((u8 *)&lbl_1_data_3DDB4))), 0x7b7);
         cursor.value = ptr;
         i.value = 0;
@@ -635,7 +634,7 @@ void fn_1_E1C10(void) {
     count = base->unk_C;
     ptr = (Elem1A8 *)base->unk_8;
     if ((count != 0) && (ptr == 0)) {
-        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * 0x1A8),
+        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * sizeof(PhysElem)),
                                    (const char *)((((u8 *)&lbl_1_data_3DDB4))), 0x7b7);
         cursor.value = ptr;
         i.value = 0;
@@ -653,7 +652,7 @@ void fn_1_E1C10(void) {
     count = base->unk_14;
     ptr = (Elem1A8 *)base->unk_10;
     if ((count != 0) && (ptr == 0)) {
-        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * 0x1A8),
+        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * sizeof(PhysElem)),
                                    (const char *)((((u8 *)&lbl_1_data_3DDB4))), 0x7b7);
         cursor.value = ptr;
         i.value = 0;
@@ -670,7 +669,7 @@ void fn_1_E1C10(void) {
     count = base->unk_1C;
     ptr = (Elem1A8 *)base->unk_18;
     if ((count != 0) && (ptr == 0)) {
-        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * 0x1A8),
+        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * sizeof(PhysElem)),
                                    (const char *)((((u8 *)&lbl_1_data_3DDB4))), 0x7b7);
         cursor.value = ptr;
         i.value = 0;
@@ -688,7 +687,7 @@ void fn_1_E1C10(void) {
     count = base->unk_24;
     ptr = (Elem1A8 *)base->unk_20;
     if ((count != 0) && (ptr == 0)) {
-        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * 0x1A8),
+        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * sizeof(PhysElem)),
                                    (const char *)((((u8 *)&lbl_1_data_3DDB4))), 0x7b7);
         cursor.value = ptr;
         i.value = 0;
@@ -705,7 +704,7 @@ void fn_1_E1C10(void) {
     count = base->unk_2C;
     ptr = (Elem1A8 *)base->unk_28;
     if ((count != 0) && (ptr == 0)) {
-        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * 0x1A8),
+        ptr = (Elem1A8 *)fn_1_4630(lbl_801A6410, (count * sizeof(PhysElem)),
                                    (const char *)((((u8 *)&lbl_1_data_3DDB4))), 0x7b7);
         cursor.value = ptr;
         i.value = 0;
@@ -1242,7 +1241,7 @@ void fn_1_E2AE8(void) {
                 fn_80008BA8(&obj->v_a0.x, &obj->v_128.x, 12);
             }
             j++;
-            obj = (fn_1_E2AE8_Obj *)((u8 *)obj + 0x1a8);
+            obj = (fn_1_E2AE8_Obj *)((u8 *)obj + sizeof(PhysElem));
         }
         if (i == 0 && fn_1_7B054() == 6) {
             lv = pool->pv;
@@ -1262,7 +1261,7 @@ void fn_1_E2AE8(void) {
                     fn_80008BA8(&obj->v_128.x, &lv.x, 12);
                     obj->u_140 = 2;
                 }
-                obj = (fn_1_E2AE8_Obj *)((u8 *)obj + 0x1a8);
+                obj = (fn_1_E2AE8_Obj *)((u8 *)obj + sizeof(PhysElem));
                 p++;
             }
         }
@@ -1274,7 +1273,7 @@ void fn_1_E2AE8(void) {
                 psvec_add(&obj->v_60.x, &vtmp.x, &obj->v_60.x);
             }
             fn_80008BA8(&obj->v_11c.x, &obj->v_128.x, 12);
-            obj = (fn_1_E2AE8_Obj *)((u8 *)obj + 0x1a8);
+            obj = (fn_1_E2AE8_Obj *)((u8 *)obj + sizeof(PhysElem));
         }
     }
 }
@@ -1588,7 +1587,7 @@ static inline void fn_1_E3324_loop2(void) {
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
+        for (j = 0; j < n; j++, p = ((u8 *)p + sizeof(PhysElem))) {
             fn_1_E252C(i, j, p);
         }
     }
@@ -1656,7 +1655,7 @@ void fn_1_E3324(void) {
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
+        for (j = 0; j < n; j++, p = ((u8 *)p + sizeof(PhysElem))) {
             fn_1_E1A00(p, name.value);
         }
     }
@@ -1837,7 +1836,7 @@ static inline void fn_1_E3778_loop2(void) {
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
+        for (j = 0; j < n; j++, p = ((u8 *)p + sizeof(PhysElem))) {
             fn_1_E252C(i, j, p);
         }
     }
@@ -1854,7 +1853,7 @@ void fn_1_E3778(void) {
     for (i = 0; i < 6; i++) {
         n = fn_1_E5430(i);
         p = fn_1_E54A8(i, 0);
-        for (j = 0; j < n; j++, p = ((u8 *)p + 0x1a8)) {
+        for (j = 0; j < n; j++, p = ((u8 *)p + sizeof(PhysElem))) {
             fn_1_E1A00(p, name.value);
         }
     }
@@ -2350,7 +2349,7 @@ void fn_1_E3C38(E3C38Obj *objs, s16 count) {
                 cur->unk_158 = 0;
             }
             cur->unk_138 &= ~0xE0000000ULL;
-            cur->unk_144 = 0;
+            cur->hit_car = 0;
             fn_80008BEC(&cur->unk_2C, 0, 12);
         }
         if ((cur->unk_138 & 2) == 0) {
@@ -2860,17 +2859,17 @@ void * fn_1_E54A8(s16 type, s16 index) {
 
     switch (type) {
     case 0:
-        return (void *)(base->unk_0 + index * 0x1a8);
+        return (void *)(base->unk_0 + index * sizeof(PhysElem));
     case 1:
-        return (void *)(base->unk_8 + index * 0x1a8);
+        return (void *)(base->unk_8 + index * sizeof(PhysElem));
     case 2:
-        return ((char *)base->unk_10 + index * 0x1a8);
+        return ((char *)base->unk_10 + index * sizeof(PhysElem));
     case 3:
-        return (void *)(base->unk_18 + index * 0x1a8);
+        return (void *)(base->unk_18 + index * sizeof(PhysElem));
     case 4:
-        return (void *)(base->unk_20 + index * 0x1a8);
+        return (void *)(base->unk_20 + index * sizeof(PhysElem));
     case 5:
-        return (void *)(base->unk_28 + index * 0x1a8);
+        return (void *)(base->unk_28 + index * sizeof(PhysElem));
     default:
         return (void *)0;
     }
@@ -3686,7 +3685,7 @@ void fn_1_E5CC4(E5CC4Obj *objs, s16 count) {
                 p->unk_158 = 0;
             }
             p->unk_138 &= ~0xE0000000ULL;
-            p->unk_144 = 0;
+            p->hit_car = 0;
             fn_80008BEC(&p->unk_2C, 0, 12);
         }
         if ((p->unk_138 & 2) == 0) {
@@ -3887,7 +3886,7 @@ void fn_1_E733C(u8 *obj, s16 count) {
             break;
         }
         i++;
-        obj += 0x1A8;
+        obj += sizeof(PhysElem);
     }
 }
 /* fzgx:end fn_1_E733C */

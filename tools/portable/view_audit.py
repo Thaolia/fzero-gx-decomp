@@ -39,6 +39,19 @@ Per conversion the verdicts are `bad` and `info`:
   overflow  T is no larger than U on PowerPC and larger on LP64 (the view reads past the object)
 Offsets inside arrays of scalars, bitfields and pad members (`pad_`, `unused`...) are not compared.
 
+Measured false-positive classes the tool filters (r110):
+  - members present on one ABI only (`#if FZGX_RETAIL_LAYOUT` / `#else`) do not shift the pairing:
+    the two layouts' fields are aligned by name when their lists differ (HostLayouts.pairs; a
+    renamed stand-in of equal length, SFD_SLOT `x` / `x_slot`, still pairs);
+  - a byte-pointer sum `(T *)((u8 *)src + K)` (also through a macro) views the source from byte K on
+    both ABIs (src_info shifts the PowerPC and host bases by the literal), not from offset 0;
+  - calls through a member/variable function pointer (`p->interface->destroy(p)`) are never
+    resolved to a same-named function of another TU (callee_name);
+  - a pointer that is only stored in the function (never dereferenced, indexed, advanced, passed on or
+    returned) downgrades a `bad` conversion to `info` (note "only stored");
+  - V-twin (homonym records) is reported only when some pointer flows between the two records
+    (conversion, call argument against the definition's parameter, declaration vs definition).
+
 Usage (run from the decomp root with the system python3; needs python3-clang):
   python3 tools/portable/view_audit.py [--only SUBSTR] [--jobs N] [--json OUT.json] [--md OUT.md]
       [--verdict bad|info|all (default all)] [--file COPY.c=REL/PATH.c]... [--index RAW.pickle] [--all-files]
@@ -53,6 +66,7 @@ files parsed (and so the cross-file indexes). Code under `#ifdef __MWERKS__` is 
 Exit status is 0; findings are for review.
 """
 import collections
+import difflib
 import json
 import multiprocessing
 import os
@@ -78,6 +92,53 @@ PAD = la.PAD_RE
 
 # ---------------------------------------------------------------------------------------------
 # Extraction (per file, in a worker)
+
+class HostLayouts(la.Layouts):
+    """Layouts whose fields are paired by name when the PowerPC and LP64 field lists differ (members
+    that exist on one ABI only, `#if FZGX_RETAIL_LAYOUT`): zip() would shift every later leaf."""
+
+    def pairs(self, key):
+        pf, af = self.ppc[key]["fields"], self.a64[key]["fields"]
+        if len(pf) == len(af) and all(a["name"] == b["name"] for a, b in zip(pf, af)):
+            return list(zip(pf, af))
+        out = []
+        sm = difflib.SequenceMatcher(None, [f["name"] for f in pf], [f["name"] for f in af], autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            # equal names, or a renamed host stand-in of the same slot (SFD_SLOT: `x` / `x_slot`)
+            if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+                out.extend(zip(pf[i1:i2], af[j1:j2]))
+        return out
+
+    def leaves(self, key, ppc_base=0, a64_base=0, path="", depth=0, out=None):
+        out = [] if out is None else out
+        if not self.both(key) or depth > 6:
+            return out
+        for fp, fa in self.pairs(key):
+            if fp["bits"] or fa["bits"]:
+                continue
+            po, ao = ppc_base + fp["off"] // 8, a64_base + fa["off"] // 8
+            name = f"{path}{fp['name']}"
+            if fp["rec"] and self.both(fp["rec"]):
+                ep, ea = self.sizes(fp["rec"])
+                for k in range(min(fp["count"] or 1, 2)):
+                    sub = f"{name}[{k}]." if fp["count"] else name + "."
+                    self.leaves(fp["rec"], po + k * ep, ao + k * ea, sub, depth + 1, out)
+            else:
+                out.append((po, ao, name, fp["size"], fa["size"]))
+        return out
+
+
+def callee_name(n):
+    """Name of a directly called function; calls through a member or variable function pointer
+    (`p->interface->destroy(p)`) are not resolved by name."""
+    if n.k != K.CALL_EXPR:
+        return ""
+    f = la.strip_all(n.ch[0]) if n.ch else None
+    if f is None or f.k != K.DECL_REF_EXPR:
+        return ""
+    r = f.c.referenced
+    return f.c.spelling if r is not None and r.kind == K.FUNCTION_DECL else ""
+
 
 def key_info(lay, key, out):
     if key in out or key is None or not lay.both(key):
@@ -157,13 +218,22 @@ def src_info(n, lay, fn):
         if cur.k == K.BINARY_OPERATOR and la.bop(cur) in (BO.Add, BO.Sub) and len(cur.ch) == 2:
             a, b = la.strip(cur.ch[0]), la.strip(cur.ch[1])
             pa = a is not None and canon(a.t).kind in (TK.POINTER, TK.CONSTANTARRAY, TK.INCOMPLETEARRAY)
-            cur = a if pa else b
+            side, other = (a, b) if pa else (b, a)
+            if la.bop(cur) == BO.Add and side is not None and canon(side.t).kind == TK.POINTER \
+                    and canon(side.t).get_pointee().get_size() == 1:
+                off = la.const(other)
+                if off and off > 0:   # `(T *)((u8 *)src + K)`: the view starts K bytes into src
+                    base = src_info(side, lay, fn)
+                    if base is None or base[0] != "rec" or not base[1] or not lay.both(base[1]):
+                        return base
+                    return ("rec", base[1], base[2] + off, base[3] + off)   # the byte count is the same on both ABIs
+            cur = side
             continue
         if cur.k == K.CALL_EXPR:
             k = rec_of(cur.t)
             if k:
                 return ("rec", k, 0, 0)
-            name = la.callee_name(cur)
+            name = callee_name(cur)
             return ("call", name) if name else None
         k = rec_of(cur.t)
         if k:
@@ -260,7 +330,7 @@ def per_file(job):
     except ci.TranslationUnitLoadError as e:
         res["error"] = str(e)
         return res
-    lay = la.Layouts(la.record_layouts(a64_tu, path), la.record_layouts(ppc_tu, path))
+    lay = HostLayouts(la.record_layouts(a64_tu, path), la.record_layouts(ppc_tu, path))
     keys = res["keys"]
     for c in a64_tu.cursor.get_children():
         if c.kind != K.VAR_DECL or c.location.file is None:
@@ -291,30 +361,110 @@ def per_file(job):
     return res
 
 
+STMT_PARENTS = (K.COMPOUND_STMT, K.IF_STMT, K.WHILE_STMT, K.DO_STMT, K.FOR_STMT, K.SWITCH_STMT,
+                K.CASE_STMT, K.DECL_STMT, K.NULL_STMT)
+
+
+class Uses:
+    """How the pointers of one function are used: `deref` (member access, `*`, `[]`, arithmetic),
+    `escape` (call argument, return, address-of, other expressions); an empty set means the value is
+    only stored (or compared). A store into another variable/member carries that destination's uses."""
+
+    def __init__(self, fn):
+        self.var, self.mem, self.busy = collections.defaultdict(set), collections.defaultdict(set), set()
+        self.nodes = {}
+        for x in la.walk(fn):
+            if x.k == K.DECL_REF_EXPR and is_ptr(x.t):
+                v = la.var_of(x)
+                if v:
+                    self.nodes.setdefault(("v", v), []).append(x)
+            elif x.k == K.MEMBER_REF_EXPR and is_ptr(x.t):
+                self.nodes.setdefault(("m", x.c.spelling, dst_key_of(x.t)), []).append(x)
+
+    def of(self, key):
+        if key in self.busy:
+            return set()
+        self.busy.add(key)
+        out = set()
+        for x in self.nodes.get(key, []):
+            out |= self.climb(x)
+        self.busy.discard(key)
+        return out
+
+    def dest(self, d):
+        d = la.strip(d)
+        if d is None:
+            return {"escape"}
+        if d.k == K.DECL_REF_EXPR:
+            v = la.var_of(d)
+            return self.of(("v", v)) if v else {"escape"}
+        if d.k == K.MEMBER_REF_EXPR:
+            return self.of(("m", d.c.spelling, dst_key_of(d.t)))
+        return {"escape"}
+
+    def climb(self, x):
+        cur = x
+        while True:
+            p = cur.p
+            if p is None:
+                return {"escape"}
+            k = p.k
+            if k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
+                cur = p
+                continue
+            if k == K.MEMBER_REF_EXPR or k == K.ARRAY_SUBSCRIPT_EXPR:
+                return {"deref"}
+            if k == K.UNARY_OPERATOR:
+                u = la.uop(p)
+                return {"deref"} if u == la.UO_DEREF or u in UO_INC else {"escape"} if u == la.UO_ADDROF else set()
+            if k == K.COMPOUND_ASSIGNMENT_OPERATOR:
+                return {"deref"} if p.ch and p.ch[0] is cur else {"escape"}
+            if k == K.BINARY_OPERATOR:
+                b = la.bop(p)
+                if b in (BO.Add, BO.Sub):
+                    return {"deref"}
+                if b == BO.Assign:
+                    return set() if p.ch and p.ch[0] is cur else self.dest(p.ch[0])
+                if b in (BO.EQ, BO.NE, BO.LT, BO.GT, BO.LE, BO.GE, BO.LAnd, BO.LOr):
+                    return set()
+                return {"escape"}
+            if k == K.VAR_DECL:
+                return self.of(("v", var_key(p.c)))
+            if k in STMT_PARENTS:
+                return set()
+            return {"escape"}   # call argument, return, conditional, initialiser list...
+
+    def kind(self, uses):
+        return "deref" if "deref" in uses else "escape" if "escape" in uses else "store"
+
+
 def extract_function(fn, lay, res):
     keys, name = res["keys"], fn.c.spelling
     it = iterated_vars(fn)
+    uses = Uses(fn)
     ret_t = canon(fn.c.result_type)
     params = []
     for p in fn.c.get_arguments():
         k = dst_key_of(p.type)
         key_info(lay, k, keys)
-        params.append({"key": k, "iter": var_key(p) in it})
+        params.append({"key": k, "iter": var_key(p) in it,
+                       "use": "deref" if var_key(p) in it else uses.kind(uses.of(("v", var_key(p))))})
     rets = []
 
-    def event(kind, dst_t, src, node, var=None, iter_=False, whole=False):
+    def event(kind, dst_t, src, node, var=None, iter_=False, whole=False, use=None):
         dk = dst_key_of(dst_t)
         if dk is None or src is None:
             return
         if src[0] == "rec":
-            if src[1] == dk and not src[2]:
+            if src[1] == dk:   # same record (also a byte step through an array of it: `(T *)((u8 *)p + 4)`)
                 return
             key_info(lay, src[1], keys)
         key_info(lay, dk, keys)
         if dk not in keys:
             return
         res["events"].append({"kind": kind, "dst": dk, "src": src, "line": node.c.location.line,
-                              "func": name, "iter": iter_ or (var is not None and var in it), "whole": whole})
+                              "func": name, "iter": iter_ or (var is not None and var in it), "whole": whole,
+                              "use": "deref" if iter_ or whole or (var is not None and var in it) else use})
 
     def plain(n):
         s = la.strip(n)
@@ -343,21 +493,24 @@ def extract_function(fn, lay, res):
                 while up_ is not None and up_.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
                     up_ = up_.p
                 whole = up_ is not None and up_.k not in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR)
-            event("cast", x.t, src_info(la.operand(x), lay, fn), x, var, iter_, whole)
+            event("cast", x.t, src_info(la.operand(x), lay, fn), x, var, iter_, whole,
+                  uses.kind(uses.climb(x)))
         elif k == K.VAR_DECL and x.ch and x.ch[-1].k.is_expression() and is_ptr(x.t) and plain(x.ch[-1]):
-            event("init", x.t, src_info(x.ch[-1], lay, fn), x, var_key(x.c))
+            event("init", x.t, src_info(x.ch[-1], lay, fn), x, var_key(x.c),
+                  use=uses.kind(uses.of(("v", var_key(x.c)))))
         elif k == K.BINARY_OPERATOR and la.bop(x) == BO.Assign and len(x.ch) == 2 and is_ptr(x.ch[0].t) \
                 and plain(x.ch[1]):
-            event("assign", x.ch[0].t, src_info(x.ch[1], lay, fn), x, la.var_of(x.ch[0]))
+            event("assign", x.ch[0].t, src_info(x.ch[1], lay, fn), x, la.var_of(x.ch[0]),
+                  use=uses.kind(uses.dest(x.ch[0])))
         elif k == K.RETURN_STMT and x.ch:
             s = src_info(x.ch[0], lay, fn)
             if ret_t.kind == TK.POINTER and plain(x.ch[0]):
-                event("return", ret_t, s, x)
+                event("return", ret_t, s, x, use="escape")
             if s is not None and s[0] == "rec":
                 key_info(lay, s[1], keys)
                 rets.append(s)
         elif k == K.CALL_EXPR:
-            cn = la.callee_name(x)
+            cn = callee_name(x)
             if not cn:
                 continue
             args = list(x.c.get_arguments())
@@ -393,7 +546,10 @@ def compare(U, pb, hb, T, it, whole=False):
         c = cands[0]
         why = (f"`{path}` (+{po:#x}) at {ao:#x}/{asz} in the view, `{c[1]}` at {c[0] - hb:#x}/{c[3]} "
                f"in `{U['name']}`")
-        (opaque if max(psz, c[2]) > 8 else conflicts).append(why)   # a wide leaf is an opaque word array
+        # a wide leaf is an opaque word array, except a pointer slot placed inside plain words of an
+        # interior view (`(T *)((u8 *)&g + K)`): the words cannot hold it on the host
+        wide = max(psz, c[2]) > 8 and not (pb and asz != psz and c[3] == c[2])
+        (opaque if wide else conflicts).append(why)
     pu, au, pt, at = U["ps"], U["as"], T["ps"], T["as"]
     if pb or hb:
         stride, overflow = False, pb + pt <= pu and hb + at > au
@@ -437,6 +593,19 @@ def evaluate(results, report_files=None):
         return (f"{pre}`{U['name']}`{' + ' + hex(s[2]) if s[2] else ''} ({U['ps']:#x}/{U['as']:#x}) viewed as "
                 f"`{T['name']}` ({T['ps']:#x}/{T['as']:#x}){' [iterated]' if iterated else ''}: " + "; ".join(notes))
 
+    flows = set()   # pairs of record keys a pointer travels between (conversion, argument, declaration)
+
+    def flow(a, b):
+        if a and b and a != b:
+            flows.add(frozenset((a, b)))
+
+    def only_stored(v, use):
+        """A conversion whose result is only stored in this function is `info`: nothing reads it here."""
+        if v is not None and v[0] == "bad" and use == "store" and not v[3]:
+            return ("info", v[1] + ["the converted pointer is only stored in this function, never dereferenced"],
+                    v[2], v[3], v[4])
+        return v
+
     for r in results:
         for e in r["events"]:
             srcs = []
@@ -456,7 +625,8 @@ def evaluate(results, report_files=None):
                 U = keys.get(s[1])
                 if U is None or T is None or (s[1] == e["dst"] and not s[2]):
                     continue
-                v = compare(U, s[2], s[3], T, e["iter"], e.get("whole", False))
+                flow(s[1], e["dst"])
+                v = only_stored(compare(U, s[2], s[3], T, e["iter"], e.get("whole", False)), e.get("use"))
                 if v is None:
                     continue
                 add(check, r["path"], e["line"], e["func"], v[0], view_msg(pre, U, s, T, e["iter"], v[1]),
@@ -478,7 +648,8 @@ def evaluate(results, report_files=None):
             if sig in done or U is None or T is None:
                 continue
             done.add(sig)
-            v = compare(U, c["src"][2], c["src"][3], T, p["iter"])
+            flow(c["src"][1], p["key"])
+            v = only_stored(compare(U, c["src"][2], c["src"][3], T, p["iter"]), p.get("use"))
             if v is None:
                 continue
             add("V-param", c["file"], c["line"], c["func"], v[0],
@@ -507,6 +678,7 @@ def evaluate(results, report_files=None):
                     src_type=D["type"], view_type=e["type"], via="decl", conflict=False, stride=False,
                     overflow=True, iterated=False)
             elif e["key"] and D["key"] and e["key"] != D["key"]:
+                flow(e["key"], D["key"])
                 U, T = keys.get(D["key"]), keys.get(e["key"])
                 v = compare(U, 0, 0, T, True) if U and T else None
                 if v is not None and v[2]:
@@ -525,13 +697,18 @@ def evaluate(results, report_files=None):
             continue
         sigs = {}
         for key, path in ks.items():
-            sigs.setdefault(tuple((l[0], l[1], l[3] != l[4]) for l in keys[key]["leaves"]) + (keys[key]["as"],), (key, path))
-        reps = sorted(sigs.values(), key=lambda kp: kp[1])
+            sigs.setdefault(tuple((l[0], l[1], l[3] != l[4]) for l in keys[key]["leaves"]) + (keys[key]["as"],),
+                            []).append((key, path))
+        groups = sorted(sigs.values(), key=lambda g: sorted(g, key=lambda kp: kp[1])[0][1])
+        reps = [sorted(g, key=lambda kp: kp[1])[0] for g in groups]
         for i, (k1, p1) in enumerate(reps):
-            for k2, p2 in reps[i + 1:]:
+            for j in range(i + 1, len(reps)):
+                k2, p2 = reps[j]
                 U, T = keys[k1], keys[k2]
                 if U["ps"] != T["ps"]:
                     continue   # unrelated records sharing a common name
+                if not any(frozenset((a[0], b[0])) in flows for a in groups[i] for b in groups[j]):
+                    continue   # homonyms that never exchange a pointer
                 v = compare(U, 0, 0, T, True) or compare(T, 0, 0, U, True)
                 if v is None or not (v[2] or v[3]):
                     continue

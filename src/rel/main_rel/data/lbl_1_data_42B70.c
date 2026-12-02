@@ -78,53 +78,20 @@ extern void fn_1_14CA3C(void);
 extern void fn_1_14CA40(void);
 extern void fn_1_14CA44(void);
 extern void fn_1_14CA48(void);
-/* Obj_1_data_42B94 (header) does not place every retail pointer; fields follow the relocations. */
+/* Eleven {fn, fn, fn, name} entries; the name is a pointer, so the stride follows the host's pointer width. */
 #pragma explicit_zero_data on
-__declspec(section ".data") Data_lbl_1_data_42B94 lbl_1_data_42B94 __attribute__((aligned(4))) = {
-    fn_1_14A284,
-    fn_1_14A328,
-    fn_1_14A9CC,
-    (u8 *)&lbl_1_data_42B2C,
-    fn_1_14AE94,
-    fn_1_14AED4,
-    fn_1_14B1B8,
-    (u8 *)&lbl_1_data_42B34,
-    fn_1_14B1BC,
-    fn_1_14B1FC,
-    fn_1_14B4FC,
-    (u8 *)&lbl_1_data_42B3C,
-    fn_1_14B500,
-    fn_1_14B62C,
-    fn_1_14B8F8,
-    (u8 *)&lbl_1_data_42B48,
-    fn_1_14B8FC,
-    fn_1_14B93C,
-    fn_1_14BC3C,
-    (u8 *)&lbl_1_data_42B50,
-    fn_1_14BE30,
-    fn_1_14BED0,
-    fn_1_14BFB8,
-    (u8 *)&lbl_1_data_42B5C,
-    fn_1_14C35C,
-    fn_1_14C6F8,
-    fn_1_14C7F4,
-    (u8 *)&lbl_1_data_42B64,
-    fn_1_14C7F8,
-    fn_1_14C864,
-    fn_1_14C964,
-    (u8 *)&lbl_1_data_42B70,
-    fn_1_14C968,
-    fn_1_14C9A0,
-    fn_1_14CA3C,
-    (u8 *)&lbl_1_data_42B7C,
-    fn_1_14CA40,
-    fn_1_14CA44,
-    fn_1_14CA48,
-    (u8 *)&lbl_1_data_42B84,
-    fn_1_14A278,
-    fn_1_14A27C,
-    fn_1_14A280,
-    (u8 *)&lbl_1_data_42B8C
+__declspec(section ".data") Obj_1_data_42B94 lbl_1_data_42B94[11] __attribute__((aligned(4))) = {
+    {(void (*)(void *, u32))fn_1_14A284, fn_1_14A328, fn_1_14A9CC, (u8 *)&lbl_1_data_42B2C},
+    {(void (*)(void *, u32))fn_1_14AE94, fn_1_14AED4, fn_1_14B1B8, (u8 *)&lbl_1_data_42B34},
+    {(void (*)(void *, u32))fn_1_14B1BC, fn_1_14B1FC, fn_1_14B4FC, (u8 *)&lbl_1_data_42B3C},
+    {(void (*)(void *, u32))fn_1_14B500, fn_1_14B62C, fn_1_14B8F8, (u8 *)&lbl_1_data_42B48},
+    {(void (*)(void *, u32))fn_1_14B8FC, fn_1_14B93C, fn_1_14BC3C, (u8 *)&lbl_1_data_42B50},
+    {(void (*)(void *, u32))fn_1_14BE30, fn_1_14BED0, fn_1_14BFB8, (u8 *)&lbl_1_data_42B5C},
+    {(void (*)(void *, u32))fn_1_14C35C, fn_1_14C6F8, fn_1_14C7F4, (u8 *)&lbl_1_data_42B64},
+    {(void (*)(void *, u32))fn_1_14C7F8, fn_1_14C864, fn_1_14C964, (u8 *)&lbl_1_data_42B70},
+    {(void (*)(void *, u32))fn_1_14C968, fn_1_14C9A0, fn_1_14CA3C, (u8 *)&lbl_1_data_42B7C},
+    {(void (*)(void *, u32))fn_1_14CA40, fn_1_14CA44, fn_1_14CA48, (u8 *)&lbl_1_data_42B84},
+    {(void (*)(void *, u32))fn_1_14A278, fn_1_14A27C, fn_1_14A280, (u8 *)&lbl_1_data_42B8C}
 };
 #pragma explicit_zero_data reset
 

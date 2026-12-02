@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_media_info.h"
 
 struct Sig_fn_12_215F4_Arg2 {
     u32 unk_0;
@@ -666,24 +667,13 @@ void fn_12_23BFC(u8 *data, s32 size, fn_12_23BFC_MovieState *movie) {
 /* fzgx:end fn_12_23BFC */
 
 /* fzgx:begin fn_12_23E0C */
-typedef struct fn_12_23E0C_MovieState {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[0x02];
-    uptr unk_04;
-    void *unk_08;
-    void *unk_0c;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} fn_12_23E0C_MovieState;
 
 
-void fn_12_23E0C(void *arg0, s32 arg1, fn_12_23E0C_MovieState *movie) {
+void fn_12_23E0C(void *arg0, s32 arg1, SfdMediaInfo *movie) {
     u8 state[8];
 
     fn_12_24970(state);
-    fn_12_23BFC( (u8 *)(void *)(arg0), arg1, (fn_12_23BFC_MovieState *)(fn_12_23E0C_MovieState *)(movie));
+    fn_12_23BFC( (u8 *)(void *)(arg0), arg1, (fn_12_23BFC_MovieState *)(SfdMediaInfo *)(movie));
     if (movie->unk_08 != 0 || movie->unk_0c != 0 || movie->unk_10 == -1) {
         movie->unk_00 = 1;
     }

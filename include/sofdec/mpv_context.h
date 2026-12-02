@@ -60,6 +60,11 @@ typedef struct MPVMCContext_u1 MPVMCContext_u1;
 
 typedef void (*MPVMCFunction)(MPVMCContext_u1 *context);
 
+/* The four-entry function set fn_12_2013C copies into MPVMCContext_u1.functions16 (retail: lbl_12_rodata_A08, all null). */
+typedef struct MPVMCFunctionTable {
+    MPVMCFunction entries[4];
+} MPVMCFunctionTable;
+
 struct MPVMCContext_u1 {
     MPVMCFunction functions08[4];
     u8 field_10[4];

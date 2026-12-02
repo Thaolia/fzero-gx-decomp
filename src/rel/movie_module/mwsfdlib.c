@@ -1,6 +1,7 @@
 #include "types.h"
 #include "fzgx_interior.h"
 #include "sofdec/mwsfdlib_state.h"
+#include "sofdec/mws_library_work.h"
 typedef struct SfdTransportInterface SfdTransportInterface;
 
 /* The TU's string pool from lbl_12_rodata_2270. The messages read here all lie in the text words
@@ -185,6 +186,7 @@ u32 fn_12_38AE0(void) {
 /* fzgx:begin fn_12_38AF0 noprologue */
 #include "types.h"
 #include "sofdec/mwsfdlib_state.h"
+#include "sofdec/mws_library_work.h"
 #pragma readonly_strings on
 
 /* mwPlyInitSfdFx (mwsfdlib.c, CRI Sofdec middleware), GX version. The TU's objects
@@ -208,28 +210,6 @@ typedef struct MwsInitParam {
     int field_0C;
 } MwsInitParam;
 
-typedef struct MwsLibraryWork {
-    int field_00;
-    float frame_rate;
-    int max_width;
-    int decoder_count;
-    int field_10;
-    unsigned char reserved_014[MWS_WORK_RESERVED_014];
-    int use_picture_user_data;
-    int pause_border;
-    unsigned char reserved_040[0x18];
-    int field_58;
-    unsigned char reserved_05C[0x08];
-    int error_code;
-    MWS_WORK_TAIL_PAD
-    unsigned char players[8][MWS_PLAYER_SIZE];
-} MwsLibraryWork;
-#ifndef __MWERKS__
-typedef char mwslibwork_players_check[__builtin_offsetof(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
-typedef char mwslibwork_error_check[__builtin_offsetof(MwsLibraryWork, error_code) == MWS_WORD_ERROR_CODE * 4 ? 1 : -1];
-typedef char mwslibwork_pic_check[__builtin_offsetof(MwsLibraryWork, use_picture_user_data) == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
-typedef char mwslibwork_pause_check[__builtin_offsetof(MwsLibraryWork, pause_border) == MWS_WORD_PAUSE_BORDER * 4 ? 1 : -1];
-#endif
 
 extern const SfdTransportInterface lbl_12_rodata_B58; /* SFD_tr_in_mem */
 extern const SfdTransportInterface lbl_12_rodata_B90; /* SFD_tr_sd_mps */
@@ -377,12 +357,12 @@ static inline void mwsflib_SetLibPrm(void *library, MwsInitParam *parameter) {
         work->frame_rate = parameter->frame_rate;
         work->max_width = parameter->max_width;
         work->decoder_count = parameter->decoder_count;
-        work->field_10 = parameter->field_0C;
+        work->server_mode = parameter->field_0C;
     } else {
         work->frame_rate = 59.94f;
         work->max_width = 1;
         work->decoder_count = 1;
-        work->field_10 = 0;
+        work->server_mode = 0;
     }
 }
 
@@ -392,7 +372,7 @@ static inline void mwsflib_InitLibWork(MwsInitParam *parameter) {
     work = &fn_12_38AF0__lbl_12_bss_1BAAC;
     memset(work, 0, sizeof(fn_12_38AF0__lbl_12_bss_1BAAC));
     fn_12_3A970(0);
-    work->field_58 = 0;
+    work->server_lock = 0;
     mwsflib_SetLibPrm(work, parameter);
     work->use_picture_user_data = 1;
     work->pause_border = 1;

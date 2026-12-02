@@ -723,6 +723,8 @@ void fn_1_FD388(void) {
 
 /* fzgx:begin fn_1_FD844 noprologue */
 #include "types.h"
+#include "rel/customize/customize_slot.h"
+#include "layout_check.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
 #include "types.h"
@@ -1042,9 +1044,10 @@ typedef struct {
 typedef struct {
     FD844_Obj *obj;         /* 0x0 */
     u8 count;               /* 0x4 */
-    u8 pad_5[0x10428 - 0x5];
-    u32 unk_10428;
+    u8 pad_5[LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428) - (sizeof(FD844_Obj *) + 1)];
+    void *unk_10428;
 } FD844_Ctx;
+typedef char fd844_ctx_check[(LAYOUT_OFFSETOF(FD844_Ctx, unk_10428) == LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428)) ? 1 : -1];
 
 /* slot i of the context: 0x4100 bytes apart, the trailing fields overlap the next slot */
 #define FD844_SLOT(ctx, i) ((FD844_Slot *)((u8 *)(ctx) + (i) * 0x4100))
@@ -1302,7 +1305,6 @@ typedef struct Sig_fn_1_14E09C_Fn14E09CObj { u8 pad344[0x344]; Sig_fn_1_14E09C_F
 struct Sig_fn_1_87238_ModelItem { u32 flags; char pad[0x1c]; };
 struct Sig_fn_1_87238_Model { char pad[0x18]; u16 count; char pad2[0x26]; struct Sig_fn_1_87238_ModelItem items[1]; };
 struct Sig_fn_1_87238_CarSlot { struct Sig_fn_1_87238_Model **model_ptr; char pad[8]; };
-struct Sig_fn_1_87238_fn_1_87238_Car { char pad[0x328]; s8 field_0x328; char pad1[0xb]; struct Sig_fn_1_87238_CarSlot slots[1]; char pad2[0x50]; u32 flags; };
 struct fn_1_FDC00_Arg1 { u8 pad_0[0x40F0]; s16 *unk_40F0; };
 struct fn_1_FDC00_lbl_1_rodata_7650 { u32 unk_0; u32 unk_4; u32 unk_8; };
 extern u32 lbl_1_rodata_7650[3];
@@ -1311,7 +1313,7 @@ extern void fn_1_14DE80(void *, void *, void *, s8, f32);
 extern void fn_1_14E054(Sig_fn_1_14E09C_Fn14E09CObj *, void *, s8, f32);
 extern void fn_1_14E198(void *, void *, s8, f32);
 extern void fn_1_55210(void *);
-extern void fn_1_87238(struct Sig_fn_1_87238_fn_1_87238_Car *, s8, f32);
+extern void fn_1_87238(Car *, s8, f32);
 void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
     u8 *v0;
     s8 v3;
@@ -1342,7 +1344,7 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
         } else {
             v4 = *arg1->unk_40F0;
             if (v4 == 0) {
-                fn_1_87238((struct Sig_fn_1_87238_fn_1_87238_Car *)v0, v3, lbl_1_rodata_761C);
+                fn_1_87238((Car *)v0, v3, lbl_1_rodata_761C);
             } else if (((Car *)v0)->kind == 4) {
                 v0 += v3 * sizeof(CarLod);
 v0 = *(u8 **)(v0 + (uptr)&((Car *)0)->lods[0].models);

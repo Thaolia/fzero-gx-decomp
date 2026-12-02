@@ -11,6 +11,7 @@
 #include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/sel_static_disp_bss.h"
 #include "game/main_rel/car_types.h"
+typedef char static_disp_record_part_size_check[(sizeof(StaticDispRecord) == sizeof(CarPart)) ? 1 : -1];
 #include "rel/main_rel/cloth_entry.h"
 #include "rel/main_rel/sel_static_disp_work.h"
 #include "font.h"
@@ -100,11 +101,6 @@ typedef struct {
     u8 pad8[4];
     u32 flags;
 } Source;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
 
 struct Sig_fn_800711A8_fn_800711A8_Entry {
     u8 pad_00[0x24];
@@ -6251,7 +6247,7 @@ void fn_1_150464(uptr arg0) {
     }
     v5 = *(uptr *)((u8 *)v2 + sizeof(uptr));
     if (v5 != 0) {
-    fn_80071718( ((struct Sig_fn_80071718_fn_80071718_Arg0 *)v5));
+    fn_80071718((void *)v5);
     *(uptr *)((u8 *)v2 + sizeof(uptr)) = 0;
     }
     v2 += 2 * sizeof(uptr);

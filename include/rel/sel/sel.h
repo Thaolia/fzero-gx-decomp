@@ -297,15 +297,17 @@ extern u8 jumptable_10_data_678C[0x54];
 // lbl_10_data_7A0: .data size 0xF, 1 refs from sel.c (own data block)
 extern u8 lbl_10_data_7A0[0xF];
 
-// lbl_10_data_908: .data size 0x3F8, 1 refs from sel.c (own data block)
+// lbl_10_data_908: .data size 0x3F4, 1 refs from sel.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_10_data_908
+#define FZGX_TYPEDEF_Obj_10_data_908
 typedef struct {
     u8 pad_0[0x20];
-    u32 unk_20;  // 1 loads, 0 stores
-    u32 unk_24;  // 1 loads, 0 stores
-    u32 unk_28;  // 1 loads, 0 stores
-    u8 pad_2C[0x3CC];
+    void (*unk_20)(void);  // 1 loads, 0 stores
+    void (*unk_24)(void);  // 1 loads, 0 stores
+    void (*unk_28)(void);  // 1 loads, 0 stores
 } Obj_10_data_908;
-extern Obj_10_data_908 lbl_10_data_908;
+#endif
+extern Obj_10_data_908 lbl_10_data_908[23];
 
 // jumptable_10_data_84C: .data size 0x30, 1 refs from sel.c (own data block)
 extern u8 jumptable_10_data_84C[0x30];

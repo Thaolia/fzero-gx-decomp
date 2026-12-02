@@ -129,11 +129,7 @@ void fn_12_6FEC(u8 *arg0) {
 }
 
 /* --- rel/movie_module/fn_12_72F4.c --- */
-typedef struct Sig_fn_12_4F18_MovieModule {
-    u8 pad_28[0x28];
-    void *field_28;
-} Sig_fn_12_4F18_MovieModule;
-extern void fn_12_4F18(Sig_fn_12_4F18_MovieModule *);
+extern void fn_12_4F18(DctFsriParams *);
 
 s32 fn_12_72F4(MPVContext_u1 *o) {
     u32 mask;
@@ -158,7 +154,7 @@ s32 fn_12_72F4(MPVContext_u1 *o) {
         }
         mask <<= 1;
     }
-    fn_12_4F18((Sig_fn_12_4F18_MovieModule *)flags);
+    fn_12_4F18((DctFsriParams *)flags);
     return 0;
 }
 

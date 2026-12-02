@@ -488,48 +488,8 @@ typedef struct {
     u32 unk_54;
 } Packet;
 
-/* fn_1_144F40 */
-typedef struct {
-    s32 x;          /* 0x00 */
-    s32 y;          /* 0x04 */
-    s32 unk_8;      /* 0x08 */
-    s32 unk_C;      /* 0x0C */
-    s32 unk_10;     /* 0x10 */
-    s32 unk_14;     /* 0x14 */
-    f32 unk_18;     /* 0x18 */
-    f32 unk_1C;     /* 0x1C */
-    s32 unk_20;     /* 0x20 */
-    s32 unk_24;     /* 0x24 */
-    void *unk_28;   /* 0x28 */
-    u32 unk_2C;     /* 0x2C */
-    u32 unk_30;     /* 0x30 */
-    u8 unk_34;      /* 0x34 */
-    u8 unk_35;      /* 0x35 */
-    u8 unk_36;
-    u8 unk_37;
-    u8 unk_38;
-    u8 unk_39;
-    u8 pad_3A[2];
-    u32 unk_3C;     /* 0x3C */
-    u16 unk_40;     /* 0x40 */
-    u16 unk_42[5];  /* 0x42 */
-    s32 unk_4C;     /* 0x4C */
-    u8 pad_50[4];
-    u16 unk_54;     /* 0x54 */
-    u8 unk_56[5];   /* 0x56 */
-    u8 pad_5B;
-    s32 unk_5C;     /* 0x5C */
-    u8 unk_60;
-    u8 unk_61;
-    u16 unk_62;
-    s32 unk_64;
-    s32 unk_68;
-    s32 unk_6C;
-    s32 unk_70;
-    s32 unk_74;
-    s32 unk_78;
-    FontDrawPacket packet[3]; /* 0x7C */
-} Row;
+#include "rel/main_rel/sel_result_row.h"
+typedef SelResultRow Row;
 
 /* fn_1_144F40 */
 typedef struct {
@@ -547,38 +507,13 @@ typedef struct {
 } Entry;
 
 /* fn_1_145C6C */
-typedef struct {
-    u8 pad_0[0x34];
-    u8 unk_34;
-} Row_145C6C;
+typedef struct { SEL_RESULT_ROW_FIELDS } Row_145C6C;
 
 /* fn_1_146550 */
-typedef struct {
-    u8 pad_0[0x64];
-    s32 unk_64;
-    s32 unk_68;
-    s32 unk_6C;
-    s32 unk_70;
-    s32 unk_74;
-    s32 unk_78;
-    FontDrawPacket packet[3]; /* 0x7C */
-} fn_1_146550_Row;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_146550_Row;
 
 /* fn_1_146C88 */
-typedef struct {
-    u8 pad_0[0x24];
-    s32 unk_24;
-    u8 pad_28[0xD];
-    u8 unk_35;
-    u8 pad_36[0x16];
-    s32 unk_4C;
-    u8 pad_50[0x14];
-    s32 unk_64;
-    s32 unk_68;
-    s32 unk_6C;
-    u8 pad_70[0xBC];
-    FontDrawPacket unk_12C;
-} fn_1_146C88_Obj;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_146C88_Obj;
 
 /* fn_1_146C88 */
 typedef struct {
@@ -586,39 +521,10 @@ typedef struct {
 } fn_1_146C88_Tbl;
 
 /* fn_1_147188 */
-typedef struct {
-    u8 pad_0[0x20];
-    s32 unk_20;
-    u8 pad_24[0x28];
-    s32 unk_4C;
-    u8 pad_50[0x14];
-    s32 unk_64;
-    u8 pad_68[0x4];
-    s32 unk_6C;
-    u8 pad_70[0xBC];
-    FontDrawPacket unk_12C;
-} fn_1_147188_Row;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_147188_Row;
 
 /* fn_1_147508 */
-typedef struct fn_1_147508_Entry {
-    u8 pad_0[0x20];
-    s32 unk_20;
-    s32 unk_24;
-    u8 pad_28[0xD];
-    u8 unk_35;
-    u8 pad_36;
-    u8 unk_37;
-    u8 unk_38;
-    u8 unk_39;
-    u8 pad_3A[0x12];
-    s32 unk_4C;
-    u8 pad_50[0x14];
-    s32 unk_64;
-    u8 pad_68[0xC];
-    s32 unk_74;
-    u8 pad_78[0x5C];
-    FontDrawPacket packet;
-} fn_1_147508_Entry;
+typedef struct fn_1_147508_Entry { SEL_RESULT_ROW_FIELDS } fn_1_147508_Entry;
 
 /* fn_1_147A04 */
 typedef struct {
@@ -634,44 +540,13 @@ struct fn_1_147A04_Copy96 { u32 a[24]; };
 struct fn_1_147A04_Copy24 { const char *a[6]; };
 
 /* fn_1_147A04 */
-typedef struct {
-    u8 pad_0[0x20];
-    s32 unk_20;
-    s32 unk_24;
-    char *unk_28;
-    const char *unk_2C;
-    u8 pad_30[0x1C];
-    s32 unk_4C;
-    u8 pad_50[0x14];
-    s32 unk_64;
-    s32 unk_68;
-    u8 pad_6C[8];
-    s32 unk_74;
-    s32 unk_78;
-} fn_1_147A04_Obj;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_147A04_Obj;
 
 /* fn_1_148444 */
-typedef struct {
-    u8 pad_0[0x56];
-    u8 unk_56[6];
-    s32 unk_5C;
-    u8 pad_60[0x4];
-    s32 unk_64;
-    s32 unk_68;
-    u8 pad_6C[0x8];
-    s32 unk_74;
-} fn_1_148444_Obj;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_148444_Obj;
 
 /* fn_1_148738 */
-typedef struct {
-    u8 pad_0[0x36];
-    u8 unk_36;
-    u8 pad_37[0x2D];
-    s32 unk_64;
-    s32 unk_68;
-    u8 pad_6C[0x8];
-    s32 unk_74;
-} fn_1_148738_Row;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_148738_Row;
 
 /* fn_1_148950 */
 struct Struct_26F8_fn_1_148950 {
@@ -725,34 +600,10 @@ struct Sig_fn_800711A8_fn_800711A8_Arg0_fn_1_148950 {
 };
 
 /* fn_1_148950 */
-typedef struct {
-    u8 pad_0[0x30];
-    u32 unk_30;
-    u8 pad_34[0x8];
-    u32 unk_3C;
-    u16 unk_40;
-    u8 pad_42[0x12];
-    u16 unk_54;
-    u8 pad_56[0x6];
-    s32 unk_5C;
-    u8 unk_60;
-    u8 unk_61;
-    u8 pad_62[0x2];
-    s32 unk_64;
-    s32 unk_68;
-    u8 pad_6C[0x4];
-    s32 unk_70;
-    s32 unk_74;
-} fn_1_148950_Row;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_148950_Row;
 
 /* fn_1_1490FC */
-typedef struct {
-    u8 pad_0[0x62];
-    u16 unk_62;
-    s32 unk_64;
-    u8 pad_68[0xC];
-    s32 unk_74;
-} fn_1_1490FC_Row;
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_1490FC_Row;
 
 /* fn_1_1492E0 */
 struct fn_1_1492E0_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
@@ -1450,7 +1301,7 @@ void fn_1_144A5C(const fn_1_144A5C_Args *args);
 void fn_1_144E90(void);
 void fn_1_144EE8(void);
 void fn_1_144F40(s32 mode, u8 *arg1);
-BOOL fn_1_145B58(s32 arg0, s32 *arg1);
+BOOL fn_1_145B58(s32 arg0, SelResultRow *arg1);
 void fn_1_145C6C(s32 mode, Row_145C6C *row);
 void fn_1_1461C8(s32 mode, u32 index);
 void fn_1_146550(s32 mode, fn_1_146550_Row *__restrict row);
@@ -2685,7 +2536,7 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
             }
             e = &lbl_1_bss_8EF68[row->unk_20];
             row->unk_24 = e->unk_1B;
-            row->unk_28 = e->unk_8;
+            row->unk_28 = (char *)e->unk_8;
             row->unk_30 = e->unk_0;
             row->unk_3C = e->unk_4;
             row->unk_40 = e->unk_18;
@@ -2703,7 +2554,7 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
             rec = &lbl_1_bss_3C30.unk_D4[idx];
             row->unk_5C = rec->unk_E[lbl_1_bss_3C30.unk_A7];
             row->unk_24 = rec->unk_80;
-            row->unk_2C = rec->unk_0;
+            row->unk_2C = (const char *)rec->unk_0;
             row->unk_35 = rec->unk_82;
             row->unk_30 = rec->unk_24[lbl_1_bss_3C30.unk_A7];
         } else {
@@ -2718,7 +2569,7 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
             row->unk_62 = rec->unk_9E;
             row->unk_24 = rec->unk_80;
             row->unk_35 = rec->unk_82;
-            row->unk_2C = rec->unk_0;
+            row->unk_2C = (const char *)rec->unk_0;
             for (k = 0; k < 5; k++) {
                 row->unk_56[k] = rec->unk_9[k];
                 row->unk_42[k] = rec->unk_4C[k];
@@ -2730,7 +2581,7 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
         row->packet[0] = lbl_1_rodata_92C0;
         row->packet[1] = lbl_1_rodata_9318;
         row->packet[2] = lbl_1_rodata_9370;
-        if (fn_1_145B58(mode, (void *)row)) {
+        if (fn_1_145B58(mode, row)) {
             static const Color_144F40 gold = {0xFA, 0xDC, 0x82, 0xFF};
             Color_144F40 color_add = {0, 0, 0, 0};
             /* Accepted shortcut: font.h types FontDrawPacket.color/color_add as u8[4]; the colours are stored through a
@@ -2793,21 +2644,21 @@ static inline s32 fn_1_145B58_test(s32 arg0, s32 range, s32 one) {
     return b;
 }
 
-BOOL fn_1_145B58(s32 arg0, s32 *arg1) {
+BOOL fn_1_145B58(s32 arg0, SelResultRow *arg1) {
     u32 r;
     if (arg0 == 10 || arg0 == 6) {
-        return arg1[8] == 0;
+        return arg1->unk_20 == 0;
     }
     if (fn_1_145B58_test(arg0, (u32)(arg0 - 4) <= 1, 1) != 0) {
         r = 0;
         if ((s32)((u32)fn_1_155F7C()) != 0) {
-            if (arg1[8] == (s32)((u32)fn_1_155F8C())) {
+            if (arg1->unk_20 == (s32)((u32)fn_1_155F8C())) {
                 r = 1;
             }
         }
         return r;
     }
-    return lbl_1_bss_3C30.unk_8 > arg1[19];
+    return lbl_1_bss_3C30.unk_8 > arg1->unk_4C;
 }
 /* fzgx:end fn_1_145B58 */
 
@@ -3224,7 +3075,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
     y = obj->unk_64 + 0x17;
 
     if (fn_1_146C88_isA(mode) || fn_1_146C88_isB(mode)) {
-        packet = obj->unk_12C;
+        packet = obj->packet[2];
         packet.image = 0x9718;
         packet.x = x;
         packet.y = y;
@@ -3233,7 +3084,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
         fn_1_4F734((void *)&packet);
     }
 
-    packet = obj->unk_12C;
+    packet = obj->packet[2];
     packet.image = 0x9719;
     packet.x = x;
     packet.y = y;
@@ -3241,7 +3092,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
     packet.flags |= 10;
     fn_1_4F734((void *)&packet);
 
-    packet = obj->unk_12C;
+    packet = obj->packet[2];
     packet.image = 0x9717;
     packet.x = x;
     packet.y = y;
@@ -3341,7 +3192,7 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
     if (fn_1_147188_mode_8_9_10(mode)) {
         return;
     }
-    packet = row->unk_12C;
+    packet = row->packet[2];
     packet.image = 0x9907;
     packet.x = (row->unk_6C + 0x8A);
     packet.y = (row->unk_64 + 3);
@@ -3445,7 +3296,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
     if (IS_MODE_A(mode) || IS_MODE_B(mode)) {
         s32 packetIY, packetIX;
         u32 packetImage;
-        packet = entry->packet;
+        packet = entry->packet[1];
         packetImage = 0x9724;
         packetIX = entry->unk_74 + 126;
         packetIY = entry->unk_64 + 32;

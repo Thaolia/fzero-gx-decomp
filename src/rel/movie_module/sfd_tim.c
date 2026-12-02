@@ -2,6 +2,8 @@
 #include "sofdec/sfd.h"
 #include "sofdec/sflib.h"
 #include "sofdec/sfd_movie.h"
+typedef struct fn_12_20CE8_SfdHandle fn_12_20CE8_SfdHandle;
+#include "sofdec/sfd_timer_state.h"
 
 typedef struct MovieModuleSnapshot {
     s32 unk_00;
@@ -942,43 +944,33 @@ s32 fn_12_2E8C8(fn_12_2E8C8_MovieModuleState *movie, s32 *time, s32 *unit) {
 /* --- rel/movie_module/fn_12_2E9E4.c --- */
 /* --- rel/movie_module/fn_12_2E9E4.c --- */
 /* --- rel/movie_module/fn_12_2E9E4.c --- */
-typedef struct fn_12_2E9E4_MovieModuleState {
-    u8 padding_000[0x10c];
-    u32 field_10c;
-    u32 field_110;
-} fn_12_2E9E4_MovieModuleState;
-
-void fn_12_2E9E4(fn_12_2E9E4_MovieModuleState *state, u32 value1, u32 value2) {
-    state->field_10c = value1;
-    state->field_110 = value2;
+void fn_12_2E9E4(fn_12_20CE8_SfdTimerState *state, u32 value1, u32 value2) {
+    state->video_start_time.field_20 = value1;
+    state->video_start_time.value = value2;
 }
 /* fzgx:end fn_12_2E9E4 */
 
 /* fzgx:begin fn_12_2E9F0 */
 /* --- rel/movie_module/fn_12_2E9F0.c --- */
-struct fn_12_2E9F0_Arg0 {
-    u8 pad_0[0xE4];
-    u32 unk_E4;
-};
 struct fn_12_2E9F0_Arg2 {
     u32 unk_0;
 };
 
 
-u32 fn_12_2E9F0(struct fn_12_2E9F0_Arg0 *arg0, u32 arg1, struct fn_12_2E9F0_Arg2 *arg2) {
+u32 fn_12_2E9F0(fn_12_20CE8_SfdTimerState *arg0, u32 arg1, struct fn_12_2E9F0_Arg2 *arg2) {
     u32 v0;
     u32 v1;
     u32 v2;
     u32 v3;
     u32 t0;
-    arg2->unk_0 = arg0->unk_E4;
+    arg2->unk_0 = arg0->field_00C0.value;
     if ((s32)arg2->unk_0 != 0) {
-    v0 = *(u32 *)((u8 *)arg0 + 260);
-    v1 = *(u32 *)((u8 *)arg0 + 264);
+    v0 = arg0->video_start_time.fields_04[5];
+    v1 = arg0->video_start_time.fields_04[6];
     } else {
-    v3 = *(u32 *)((u8 *)arg0 + 220);
+    v3 = arg0->field_00C0.fields_04[6];
     if ((s32)v3 >= 0) {
-    v1 = *(u32 *)((u8 *)arg0 + 224);
+    v1 = arg0->field_00C0.field_20;
     v0 = v3;
     } else {
     v2 = -1;
@@ -996,21 +988,15 @@ u32 fn_12_2E9F0(struct fn_12_2E9F0_Arg0 *arg0, u32 arg1, struct fn_12_2E9F0_Arg2
 
 /* fzgx:begin fn_12_2EA6C */
 /* --- rel/movie_module/fn_12_2EA6C.c --- */
-typedef struct MovieModuleState_u1 {
-    u8 padding_000[0x118];
-    int field_118;
-} MovieModuleState_u1;
-
-
-int fn_12_2EA6C(MovieModuleState_u1 *state, int value) {
+int fn_12_2EA6C(fn_12_20CE8_SfdTimerState *state, int value) {
     int result;
 
-    if (state->field_118 < 0) {
+    if (state->elapsed_time.active < 0) {
         return -1;
     }
 
-    result = ((u32)UTY_MulDiv(state->field_118, value, 0x57e4));
-    lbl_12_bss_1B73C = state->field_118;
+    result = ((u32)UTY_MulDiv(state->elapsed_time.active, value, 0x57e4));
+    lbl_12_bss_1B73C = state->elapsed_time.active;
     lbl_12_bss_1B738 = result;
     return result;
 }

@@ -2,14 +2,6 @@
 #include "fzgx_run.h"
 #include "sofdec/mwsfd.h"
 
-typedef struct Sig_fn_12_3A36C_Fn12_3A36C_Object {
-    u32 unk0;
-    u32 unk4;
-} Sig_fn_12_3A36C_Fn12_3A36C_Object;
-
-
-
-
 extern const u8 lbl_12_rodata_1420[];
 extern void MWSFSVM_Error(const char *format, ...);
 extern const u8 lbl_12_rodata_12E0[];
@@ -251,14 +243,14 @@ void fn_12_346BC(uptr arg0) {
     s32 t5;
     u32 t7;
     
-    t0 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)arg0));
+    t0 = ((u32)fn_12_3A36C((void *)arg0));
     v0 = t0;
     if ((s32)t0 == 0) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_1D4));
     MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     v0 = arg0;
-    t2 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)v0));
+    t2 = ((u32)fn_12_3A36C((void *)v0));
     v0 = t2;
     if ((s32)t2 == 0) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_140));
@@ -268,14 +260,14 @@ void fn_12_346BC(uptr arg0) {
     fn_80056730(v0, 0);
     }
     v0 = arg0;
-    t5 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)v0));
+    t5 = ((u32)fn_12_3A36C((void *)v0));
     v0 = t5;
     if (((0) == ((s32)t5))) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_1A0));
     MWSFSVM_Error((const char *)(uptr)v0);
     } else {
     v0 = arg0;
-    t7 = ((u32)fn_12_3A36C((Sig_fn_12_3A36C_Fn12_3A36C_Object *)v0));
+    t7 = ((u32)fn_12_3A36C((void *)v0));
     v0 = t7;
     if ((s32)t7 == 0) {
     v0 = (uptr)(((u8 *)fn_12_346BC_fzgx_pool_strings_lbl_12_rodata_12E0_0));

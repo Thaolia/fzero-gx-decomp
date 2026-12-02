@@ -2,6 +2,7 @@
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/rob_size.h"
+#include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/archive.h"
 #include "rel/main_rel/loadfile.h"
 #include "dolphin/hw_regs.h"
@@ -42,22 +43,28 @@ typedef struct {
 
 typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings; /* an offset from the table: fn_1_41488 reads it so on LP64 */
+#endif
 } Sig_fn_1_41488_Fn41488Data;
 
+/* a view of Fn8E7D0Car (rob_car.h): rob_offsets.h places the members that move on LP64 */
 typedef struct {
-    u8 pad_0[0x24];
+    u8 pad_0[ROB_VIEW_OFF(0x24, skel_motion)];
     Sig_fn_1_41488_Fn41488Data *strings;
 } Fn12E0B8_Names;
 
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[ROB_VIEW_OFF(0x18, unk_18)];
     u32 flags;
-    u8 pad_1C[0x148 - 0x1C];
-    u8 event[0x8];
+    u8 pad_1C[ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x18, unk_18) - 4];
+    u8 event[ROB_VIEW_OFF(0x8, part_unk_8)];
     Fn12E0B8_Names *names;
-    u8 pad_154[0x4E0 - 0x154];
+    u8 pad_154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } Fn12E0B8_Car;
+typedef char fzgx_fn_12E0B8_car_size_check_0[sizeof(Fn12E0B8_Car) == FZGX_ROB_SIZE ? 1 : -1];
 
 typedef struct {
     u8 pad_0[2 * FZGX_ROB_SIZE];
@@ -1182,7 +1189,7 @@ void fn_1_12B120(u8 *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *a
         if (lbl_1_bss_8B3A0.unk_94 & 0x40000000) {
             temp_r24 = ((*(f32 *)(&lbl_1_rodata_8170)) / var_r31_2);
             fn_1_12BF7C(LINK->unk_20, var_r31_2, (fn_1_A5D88() / var_r31_2), temp_r24);
-            fn_1_12BF7C(((u8 *)(LINK->unk_20) + 0x64), 3, (fn_1_A5D88() >> 2U) & 0x3FFF, 0x78U);
+            fn_1_12BF7C(((u8 *)(LINK->unk_20) + sizeof(CarPanel)), 3, (fn_1_A5D88() >> 2U) & 0x3FFF, 0x78U);
         } else if (var_r31_2 == 4) {
             fn_1_12BF7C(LINK->unk_20, var_r31_2, 0xA0U, 0x78U);
         } else if (var_r31_2 == 2) {
@@ -2355,6 +2362,7 @@ void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/rob_size.h"
+#include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/archive.h"
 
 #ifndef ARCHIVE_C_PROLOGUE
@@ -2369,23 +2377,29 @@ typedef struct {
 
 typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings; /* an offset from the table: fn_1_41488 reads it so on LP64 */
+#endif
 } Sig_fn_1_41488_Fn41488Data;
 
 
+/* a view of Fn8E7D0Car (rob_car.h): rob_offsets.h places the members that move on LP64 */
 typedef struct {
-    u8 pad_0[0x24];
+    u8 pad_0[ROB_VIEW_OFF(0x24, skel_motion)];
     Sig_fn_1_41488_Fn41488Data *strings;
 } Fn12E0B8_Names;
 
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[ROB_VIEW_OFF(0x18, unk_18)];
     u32 flags;
-    u8 pad_1C[0x148 - 0x1C];
-    u8 event[0x8];
+    u8 pad_1C[ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x18, unk_18) - 4];
+    u8 event[ROB_VIEW_OFF(0x8, part_unk_8)];
     Fn12E0B8_Names *names;
-    u8 pad_154[0x4E0 - 0x154];
+    u8 pad_154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } Fn12E0B8_Car;
+typedef char fzgx_fn_12E0B8_car_size_check_1[sizeof(Fn12E0B8_Car) == FZGX_ROB_SIZE ? 1 : -1];
 
 typedef struct { s32 v[41]; } Tbl;
 extern Tbl lbl_1_rodata_8180;
@@ -2971,20 +2985,21 @@ u8 fn_1_12E424(void *arg0, u8 *arg1) {
     if (lbl_1_bss_8B3A0.unk_94 & (1u << 31)) {
         return 1;
     }
-    return fn_1_95120(arg1 + 0x148);
+    return fn_1_95120(arg1 + ROB_VIEW_OFF(0x148, unk_148));
 }
 /* fzgx:end fn_1_12E424 */
 
 /* fzgx:begin fn_1_12E468 */
 struct fn_1_12E468_Copy160 { u32 a[40]; };
 struct fn_1_12E468_Table { s32 a[41]; };
-typedef struct CarData { u8 pad0[0x24]; void *unk_24; } CarData;
-typedef struct Car_12E468 {
-    u8 pad0[0x18]; u32 unk_18;
-    u8 pad1c[0x6c]; s32 unk_88;
-    u8 pad8c[0xbc]; u8 unk_148[8];
-    CarData *unk_150; u8 pad154[0x38c];
+typedef struct CarData { u8 pad0[ROB_VIEW_OFF(0x24, skel_motion)]; void *unk_24; } CarData;
+typedef struct Car_12E468 { /* a view of Fn8E7D0Car (rob_car.h), placed by rob_offsets.h */
+    u8 pad0[ROB_VIEW_OFF(0x18, unk_18)]; u32 unk_18;
+    u8 pad1c[ROB_VIEW_OFF(0x88, unk_88) - ROB_VIEW_OFF(0x18, unk_18) - 4]; s32 unk_88;
+    u8 pad8c[ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x88, unk_88) - 4]; u8 unk_148[ROB_VIEW_OFF(0x8, part_unk_8)];
+    CarData *unk_150; u8 pad154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } Car_12E468;
+typedef char fzgx_car_12E468_size_check[sizeof(Car_12E468) == FZGX_ROB_SIZE ? 1 : -1];
 typedef struct Cars { Car_12E468 *first; Car_12E468 *extra; } Cars;
 
 
@@ -3145,18 +3160,18 @@ void fn_1_12ECA8(s16 arg0, s16 arg1, void *arg2, void *arg3, void *arg4) {
     tmp_ra1 = lbl_1_bss_8B3A0.unk_94;
 
     if ((tmp_ra1 & 0x80000000) == 0) {
-        fn_1_934CC(arg2, (u8 *)arg2 + 0x148, table);
+        fn_1_934CC(arg2, (u8 *)arg2 + ROB_VIEW_OFF(0x148, unk_148), table);
         index = arg1;
-        p = *(void **)((u8 *)arg2 + 0x150);
-        *(u16 *)((u8 *)p + 0x40) |= 1;
+        p = *(void **)((u8 *)arg2 + ROB_VIEW_OFF(0x148, unk_148) + ROB_VIEW_OFF(0x8, part_unk_8));
+        *(u16 *)((u8 *)p + ROB_VIEW_OFF(0x40, skel_anim)) |= 1;
         count = 0;
         scan.value = arg3;
         while (count < fn_1_12ECA8_map(index)) {
-            fn_1_934CC(scan.value, (u8 *)scan.value + 0x148, table);
-            p = *(void **)((u8 *)scan.value + 0x150);
+            fn_1_934CC(scan.value, (u8 *)scan.value + ROB_VIEW_OFF(0x148, unk_148), table);
+            p = *(void **)((u8 *)scan.value + ROB_VIEW_OFF(0x148, unk_148) + ROB_VIEW_OFF(0x8, part_unk_8));
             scan.value = (((FZGX_ROB_SIZE) + ((u8 *)scan.value)));
             count++;
-            *(u16 *)((u8 *)p + 0x40) |= 1;
+            *(u16 *)((u8 *)p + ROB_VIEW_OFF(0x40, skel_anim)) |= 1;
         }
     }
 

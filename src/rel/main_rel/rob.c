@@ -4,6 +4,7 @@
 #include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/rob_car.h"
 #include "rel/main_rel/rob_size.h"
+#include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/game_slot.h"
 #include "fzgx_endian.h"
@@ -2413,6 +2414,23 @@ typedef Fn8E7D0Part Fn9012CPart;
 /* fn_1_9012C */
 typedef Fn8E7D0Car Fn9012CCar;
 typedef char fzgx_rob_size_check[sizeof(Fn8E7D0Car) == FZGX_ROB_SIZE ? 1 : -1];
+#if !FZGX_RETAIL_LAYOUT
+#define ROB_HOST_CHECK(name, T, m) typedef char fzgx_rob_host_##name[ROB_OFFSET(T, m) == ROB_VIEW_OFF(0, m) ? 1 : -1]
+ROB_HOST_CHECK(unk_18, Fn8E7D0Car, unk_18);
+ROB_HOST_CHECK(unk_1C, Fn8E7D0Car, unk_1C);
+ROB_HOST_CHECK(unk_88, Fn8E7D0Car, unk_88);
+ROB_HOST_CHECK(unk_8C, Fn8E7D0Car, unk_8C);
+ROB_HOST_CHECK(unk_98, Fn8E7D0Car, unk_98);
+ROB_HOST_CHECK(unk_A8, Fn8E7D0Car, unk_A8);
+ROB_HOST_CHECK(unk_B8, Fn8E7D0Car, unk_B8);
+ROB_HOST_CHECK(unk_BC, Fn8E7D0Car, unk_BC);
+ROB_HOST_CHECK(unk_148, Fn8E7D0Car, unk_148);
+ROB_HOST_CHECK(unk_4B8, Fn8E7D0Car, unk_4B8);
+ROB_HOST_CHECK(unk_4BC, Fn8E7D0Car, unk_4BC);
+typedef char fzgx_rob_host_part_unk_8[ROB_OFFSET(Fn8E7D0Part, unk_8) == ROB_HOST_part_unk_8 ? 1 : -1];
+typedef char fzgx_rob_host_skel_motion[ROB_OFFSET(MotaSkel, motion) == ROB_HOST_skel_motion ? 1 : -1];
+typedef char fzgx_rob_host_skel_anim[ROB_OFFSET(MotaSkel, anim) == ROB_HOST_skel_anim ? 1 : -1];
+#endif
 
 /* fn_1_9012C */
 typedef struct Fn9012CCamera {

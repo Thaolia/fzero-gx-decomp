@@ -7,6 +7,7 @@
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/coli_work.h"
 #include "rel/main_rel/bg_for.h"
+#include "rel/main_rel/phys_elem.h"
 #include "psvec.h"
 #include "rel/main_rel/car_test.h"
 #include "game/vec3.h"
@@ -434,12 +435,12 @@ void fn_1_DCFA4(uptr arg0) {
     u32 color;
     p_lbl_1_rodata_6780 = (u8 *)&lbl_1_rodata_6780;
 
-    if (*(u32 *)(arg0+324) != 0) {
+    if (((PhysElem *)arg0)->hit_car != 0) {
         flags = *(u64 *)(arg0 + 312);
         if ((flags & 0x20000000ULL) != 0) {
-            fn_80008BA8(&loc_74, (void *)(*(uptr *)(arg0+324) + 84), 12);
+            fn_80008BA8(&loc_74, (void *)((uptr)((PhysElem *)arg0)->hit_car + 84), 12);
         } else if ((flags & 0x80000000ULL) != 0) {
-            fn_80008BA8(&loc_74, (void *)(*(uptr *)(arg0+324) + 124), 12);
+            fn_80008BA8(&loc_74, (void *)((uptr)((PhysElem *)arg0)->hit_car + 124), 12);
         } else {
             return;
         }
@@ -466,7 +467,7 @@ void fn_1_DCFA4(uptr arg0) {
         draw_vec(&out2, angles2, p_lbl_1_rodata_6780);
         fn_1_56298(*(f32 *)(p_lbl_1_rodata_6780+0x20), *(f32 *)(p_lbl_1_rodata_6780+0x20), *(f32 *)(p_lbl_1_rodata_6780+0x20), *(f32 *)(p_lbl_1_rodata_6780+0x20));
         if ((*(u64 *)(arg0+312) & 0x80000000ULL) != 0) {
-            v0 = *(uptr *)(arg0+0x144);
+            v0 = (uptr)((PhysElem *)arg0)->hit_car;
             psvec_sub(&loc_74, (void *)(arg0+0x54), &delta2);
             lbl_8006D784(&m2);
             lbl_8006DBAC((void *)(v0+0x14c));
@@ -2010,8 +2011,7 @@ typedef struct {
     s32 lap;
     u8 pad_104[0x34];
     u64 flags;
-    u8 pad_140[0x4];
-    DFBBCCar *hit_car;
+    PHYS_HIT_CAR_FIELDS(DFBBCCar)
     u32 hit_mask;
     u8 pad_14C[0x24];
     Vec hit_vel;

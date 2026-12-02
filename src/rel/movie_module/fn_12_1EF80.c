@@ -587,22 +587,10 @@ void fn_12_1FADC(MPVMCContext *context) {
 
 /* --- rel/movie_module/fn_12_2013C.c --- */
 /* --- rel/movie_module/fn_12_2013C.c --- */
-typedef struct {
-    u32 a;
-    u32 b;
-    u32 c;
-    u32 d;
-} Quad;
+extern const MPVMCFunctionTable lbl_12_rodata_A08;
 
-extern const Quad lbl_12_rodata_A08;
-
-typedef struct {
-    u8 pad[0x34];
-    Quad q;
-} MovieFieldSet;
-
-void fn_12_2013C(MovieFieldSet *p) {
-    p->q = lbl_12_rodata_A08;
+void fn_12_2013C(MPVMCContext_u1 *p) {
+    *(MPVMCFunctionTable *)p->functions16 = lbl_12_rodata_A08;
 }
 
 /* --- rel/movie_module/fn_12_20168.c --- */

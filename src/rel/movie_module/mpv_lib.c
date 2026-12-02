@@ -354,15 +354,9 @@ s32 fn_12_CBC8(uptr arg0) {
 
 /* fzgx:begin fn_12_CCB0 */
 /* --- rel/movie_module/fn_12_CCB0.c --- */
-typedef struct MovieData {
-    u8 unk_90[0x90];
-    u32 unk_120;
-    u32 unk_124;
-} MovieData;
-
-void fn_12_CCB0(const MovieData *movie, u32 *first, u32 *second) {
-    *first = movie->unk_120;
-    *second = movie->unk_124;
+void fn_12_CCB0(const MPVContext_u1 *movie, u32 *first, u32 *second) {
+    *first = movie->dct_state.counters.decoded;
+    *second = movie->dct_state.counters.skipped;
 }
 /* fzgx:end fn_12_CCB0 */
 

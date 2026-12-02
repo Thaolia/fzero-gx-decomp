@@ -2,6 +2,7 @@
 #include "sofdec/sfx_handle.h"
 
 #include "sofdec/mws_player.h"
+#include "sofdec/sfd_media_info.h"
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
 
@@ -38,16 +39,6 @@ struct Sig_fn_12_7E8_fn_12_7E8_Arg1 { u8 *tag_src; };
 
 struct Sig_fn_12_7E8_fn_12_7E8_Arg2 { s32 size; };
 
-typedef struct Sig_fn_12_23E0C_MovieState {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[0x06];
-    void *unk_08;
-    void *unk_0c;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} Sig_fn_12_23E0C_MovieState;
 extern void fn_12_49EC(SfxHandle *self, u8 *value_58, s32 value_5c);
 extern void fn_12_758(void *self, u32 *value_c, u32 *value_10, u32 *value_8);
 extern void fn_12_77C(void *self, u32 value4, u32 value5, u32 value8);
@@ -104,7 +95,7 @@ extern void* fn_12_35E34(void* arg0, void* arg1, void* arg2);
 extern char lbl_12_rodata_1E18[40];
 extern char lbl_12_rodata_1E40[41];
 extern void * memset(void *, int, u32);
-extern void fn_12_23E0C(void *, s32, Sig_fn_12_23E0C_MovieState *);
+extern void fn_12_23E0C(void *, s32, SfdMediaInfo *);
 extern void fn_12_336CC(const void *data, u32 size, void *out);
 void fn_12_35E84(uptr arg0, s32 arg1, void *arg2);
 
@@ -328,8 +319,8 @@ void *fn_12_354BC(MwsPlayer *self) {
 
 /* fzgx:begin fn_12_35548 */
 /* --- rel/movie_module/fn_12_35548.c --- */
-u32 fn_12_35548(MwsPlayer *self) {
-    if (self->create.decoder_count == 0 || self->create.decoder_count == 0x101) {
+u32 fn_12_35548(MwsCreateParams *params) {
+    if (params->composition_mode == 0 || params->composition_mode == 0x101) {
         return 1;
     }
     return 0;

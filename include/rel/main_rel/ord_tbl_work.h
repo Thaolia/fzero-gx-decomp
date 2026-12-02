@@ -26,13 +26,6 @@ CHECK_SIZE(OrdTblCtxNode, 12);
 CHECK_OFFSET(OrdTblCtxNode, context, 8);
 
 #if FZGX_RETAIL_LAYOUT
-#define ORD_TBL_WORK_FILL_50 (0x1A0 - 0x50)
-#define ORD_TBL_WORK_FILL_END (0x8B8 - 0x1B0)
-#else
-#define ORD_TBL_WORK_FILL_50 (0x1A0 - 0x5C)
-#define ORD_TBL_WORK_FILL_END (0x8B8 - 0x1B8)
-#endif
-
 typedef struct OrdTblWork {
     u8 unk_0[0x30];
     OrdTblNode *entries;
@@ -43,14 +36,44 @@ typedef struct OrdTblWork {
     OrdTblNode *lastEntry;
     OrdTblNode *firstEntry;
     f32 depthRange;
-    u8 unk_50[ORD_TBL_WORK_FILL_50];
+    u8 unk_50[0x1A0 - 0x50];
     u8 *currPtr;
     u8 *initPtr;
     u32 initSize;
     u32 currSize;
-    u8 unk_1B0[ORD_TBL_WORK_FILL_END];
+    u8 unk_1B0[0x8B8 - 0x1B0];
     u16 order[0x400]; /* draw order of sprite.c's packets, sorted by fn_1_4FD64 */
 } OrdTblWork;
+#else
+/* The block is shared (lbl_801A66CC): the frustum lives at 0x50, the collision work's delta at 0xD4,
+ * objput's lights at 0xE0, ColiWork's area from 0x1B0 (coli_work.h). Retail fits the table's five
+ * pointers between them; 8-byte pointers do not, and ColiWork itself ends past retail's 0x8B8. So the
+ * scalars keep retail's offsets, the pointers and the sprite order list move past ColiWork's host end,
+ * and no member overlaps another view's (the M-098 class: initSize/currSize on ColiWork.radius, the
+ * order list on ColiWork's probes, volumes and ctx). */
+#include "rel/main_rel/coli_work.h"
+typedef struct OrdTblWork {
+    u8 unk_0[0x34];
+    s32 maxEntries;
+    f32 depthOffset;
+    f32 minDepth;
+    f32 maxDepth;
+    u8 pad_44[0x4C - 0x44];
+    f32 depthRange;
+    u8 unk_50[0x1A8 - 0x50];
+    u32 initSize;
+    u32 currSize;
+    u8 unk_1B0[(sizeof(ColiWork) + 7) / 8 * 8 - 0x1B0];
+    OrdTblNode *entries;
+    OrdTblNode *lastEntry;
+    OrdTblNode *firstEntry;
+    u8 *currPtr;
+    u8 *initPtr;
+    u16 order[0x400]; /* draw order of sprite.c's packets, sorted by fn_1_4FD64 */
+} OrdTblWork;
+_Static_assert(__builtin_offsetof(OrdTblWork, currSize) + 4 <= __builtin_offsetof(ColiWork, radius), "ord_tbl sizes overlap ColiWork");
+_Static_assert(__builtin_offsetof(OrdTblWork, entries) >= sizeof(ColiWork), "ord_tbl pointers overlap ColiWork");
+#endif
 
 CHECK_OFFSET(OrdTblWork, entries, 0x30);
 CHECK_OFFSET(OrdTblWork, depthRange, 0x4C);

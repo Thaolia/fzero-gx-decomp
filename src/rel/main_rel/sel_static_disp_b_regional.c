@@ -1502,6 +1502,7 @@ void fn_1_144EE8(void) {
 #include "types.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/sel_result_row.h"
 
 extern u32 fn_1_155F7C(void);
 extern u32 fn_1_155F8C(void);
@@ -1516,36 +1517,28 @@ static inline s32 fn_1_145B58_test(s32 arg0, s32 range, s32 one) {
     return b;
 }
 
-u32 fn_1_145B58(s32 arg0, s32 *arg1) {
+u32 fn_1_145B58(s32 arg0, SelResultRow *arg1) {
     u32 r;
     if (arg0 == 10 || arg0 == 6) {
-        return arg1[8] == 0;
+        return arg1->unk_20 == 0;
     }
     if (fn_1_145B58_test(arg0, (u32)(arg0 - 4) <= 1, 1) != 0) {
         r = 0;
         if ((s32)fn_1_155F7C() != 0) {
-            if (arg1[8] == (s32)fn_1_155F8C()) {
+            if (arg1->unk_20 == (s32)fn_1_155F8C()) {
                 r = 1;
             }
         }
         return r;
     }
-    return lbl_1_bss_3C30.unk_8 > arg1[19];
+    return lbl_1_bss_3C30.unk_8 > arg1->unk_4C;
 }
 /* fzgx:end fn_1_145B58 */
 
 /* fzgx:begin fn_1_146550 */
 /* one results row (layout shared with fn_1_144F40's Row) */
-typedef struct {
-    u8 pad_0[0x64];
-    s32 unk_64;
-    s32 unk_68;
-    s32 unk_6C;
-    s32 unk_70;
-    s32 unk_74;
-    s32 unk_78;
-    FontDrawPacket packet[3]; /* 0x7C */
-} fn_1_146550_Row;
+#include "rel/main_rel/sel_result_row.h"
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_146550_Row;
 
 extern const f32 lbl_1_rodata_9700[3];
 
@@ -1689,18 +1682,8 @@ void fn_1_146B5C(u32 unused, u8 *arg1) {
 #include "font.h"
 
 /* local view of the results row this function reads (fn_1_144F40 builds the rows) */
-typedef struct {
-    u8 pad_0[0x20];
-    s32 unk_20;
-    u8 pad_24[0x28];
-    s32 unk_4C;
-    u8 pad_50[0x14];
-    s32 unk_64;
-    u8 pad_68[0x4];
-    s32 unk_6C;
-    u8 pad_70[0xBC];
-    FontDrawPacket unk_12C;
-} fn_1_147188_Row;
+#include "rel/main_rel/sel_result_row.h"
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_147188_Row;
 
 typedef struct {
     u8 r, g, b, a;
@@ -1774,7 +1757,7 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
     if (fn_1_147188_mode_8_9_10(mode)) {
         return;
     }
-    packet = row->unk_12C;
+    packet = row->packet[2];
     packet.image = 0x9907;
     packet.x = (row->unk_6C + 0x8A);
     packet.y = (row->unk_64 + 3);
@@ -1949,25 +1932,8 @@ typedef struct fn_1_147508_Color {
     u8 r, g, b, a;
 } fn_1_147508_Color;
 
-typedef struct fn_1_147508_Entry {
-    u8 pad_0[0x20];
-    s32 unk_20;
-    s32 unk_24;
-    u8 pad_28[0xD];
-    u8 unk_35;
-    u8 pad_36;
-    u8 unk_37;
-    u8 unk_38;
-    u8 unk_39;
-    u8 pad_3A[0x12];
-    s32 unk_4C;
-    u8 pad_50[0x14];
-    s32 unk_64;
-    u8 pad_68[0xC];
-    s32 unk_74;
-    u8 pad_78[0x5C];
-    FontDrawPacket packet;
-} fn_1_147508_Entry;
+#include "rel/main_rel/sel_result_row.h"
+typedef struct fn_1_147508_Entry { SEL_RESULT_ROW_FIELDS } fn_1_147508_Entry;
 
 
 extern f32 lbl_8006D188(s32);
@@ -2045,7 +2011,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
     if (IS_MODE_A(mode) || IS_MODE_B(mode)) {
         s32 packetIY, packetIX;
         u32 packetImage;
-        packet = entry->packet;
+        packet = entry->packet[1];
         packetImage = 0x9724;
         packetIX = entry->unk_74 + 126;
         packetIY = entry->unk_64 + 32;
@@ -2116,16 +2082,8 @@ extern f32 fn_1_4B068(char *);
 extern u8 lbl_1_rodata_9318[208];
 extern int sprintf(char *, const char *, ...);
 
-typedef struct {
-    u8 pad_0[0x56];
-    u8 unk_56[6];
-    s32 unk_5C;
-    u8 pad_60[0x4];
-    s32 unk_64;
-    s32 unk_68;
-    u8 pad_6C[0x8];
-    s32 unk_74;
-} fn_1_148444_Obj;
+#include "rel/main_rel/sel_result_row.h"
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_148444_Obj;
 
 static inline BOOL fn_1_148444_isA(s32 mode) {
     BOOL r = FALSE;
@@ -2205,15 +2163,8 @@ void fn_1_148444(s32 mode, fn_1_148444_Obj *obj) {
 
 /* fzgx:begin fn_1_148738 */
 /* local view of the results row this function reads (fn_1_144F40 builds the rows) */
-typedef struct {
-    u8 pad_0[0x36];
-    u8 unk_36;
-    u8 pad_37[0x2D];
-    s32 unk_64;
-    s32 unk_68;
-    u8 pad_6C[0x8];
-    s32 unk_74;
-} fn_1_148738_Row;
+#include "rel/main_rel/sel_result_row.h"
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_148738_Row;
 
 extern u16 fn_1_48690(u32);
 
@@ -2292,13 +2243,8 @@ void fn_1_148738(s32 mode, const fn_1_148738_Row *row) {
 #include "font.h"
 
 /* local view of the results row this function reads (fn_1_144F40 builds the rows) */
-typedef struct {
-    u8 pad_0[0x62];
-    u16 unk_62;
-    s32 unk_64;
-    u8 pad_68[0xC];
-    s32 unk_74;
-} fn_1_1490FC_Row;
+#include "rel/main_rel/sel_result_row.h"
+typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_1490FC_Row;
 
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);

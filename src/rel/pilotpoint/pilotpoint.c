@@ -7,6 +7,8 @@
 #include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/car_panel.h"
 #include "fzgx_layout.h"
+#include "rel/main_rel/rob_offsets.h"
+#include "rel/main_rel/rob_size.h"
 
 /* pilotpoint.c: the pilot point screen after a race (fze.pilotpoint.rel, one translation unit) */
 
@@ -219,18 +221,20 @@ typedef struct fn_14_2C80_Data {
     void *unk_24;
 } fn_14_2C80_Data;
 
+/* a Rob object (Fn8E7D0Car, rob_car.h): the pads take the host offsets from rob_offsets.h */
 typedef struct fn_14_2C80_Elem {
-    u8 pad_0[0x88];
+    u8 pad_0[ROB_VIEW_OFF(0x88, unk_88)];
     u32 unk_88;
     u8 pad_8C[0x1C];
     f32 unk_A8;
     f32 unk_AC;
     f32 unk_B0;
-    u8 pad_B4[0x94];
-    u8 unk_148[0x8];
+    u8 pad_B4[ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x88, unk_88) - 0x2C];
+    u8 unk_148[ROB_VIEW_OFF(0x8, part_unk_8)];
     fn_14_2C80_Data *unk_150;
-    u8 pad_154[0x38C];
+    u8 pad_154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } fn_14_2C80_Elem;
+typedef char fzgx_fn_14_2C80_elem_size_check[sizeof(fn_14_2C80_Elem) == FZGX_ROB_SIZE ? 1 : -1];
 
 typedef struct fn_14_2C80_Rec {
     fn_14_2C80_Elem unk_0[3];

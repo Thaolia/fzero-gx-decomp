@@ -24,11 +24,6 @@ struct Sig_fn_12_330E0_fn_12_330E0_Arg0 {
     u32 unk_C;
 };
 
-typedef struct fn_12_340D4_MovieModule {
-    u8 pad_00[0x54];
-    void *field_54;
-} fn_12_340D4_MovieModule;
-
 typedef struct Sig_fn_12_2B25C_MovieModule {
     char pad_960[0x960];
     int value_960;
@@ -50,14 +45,6 @@ struct fn_12_33C78_Movie {
 struct Sig_fn_12_2DF28_fn_12_2DF28_Arg1 {
     u32 unk_0;
 };
-
-typedef struct SfdObj {
-    u8 pad_0[0x40];
-    u32 unk_40;
-    u8 pad_44[0xBC - 0x44];
-    u8 unk_BC[0xD4 - 0xBC];
-    void *unk_D4;
-} SfdObj;
 
 typedef struct SfdBuf {
     u8 *data;
@@ -124,7 +111,7 @@ extern s64 __div2i(s64, s64);
 extern void fn_12_2B25C(Sig_fn_12_2B25C_MovieModule *, void *);
 extern int fn_12_32DBC(void *, u8, s32 *);
 extern int fn_12_31528(void *, u8, s32 *);
-extern void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info);
+extern void fn_12_33A44(MwsPlayer *obj, SfdHdr *hdr, SfdInfo *info);
 extern void fn_12_4D4(uptr movie, s32 count, uptr *result, u32 *duration);
 extern void fn_12_35060(void *, u8 *, s32);
 extern void fn_12_3530C(void *);
@@ -139,7 +126,7 @@ extern char lbl_12_rodata_12B0[46];
 /* fzgx:begin fn_12_3379C */
 extern int fn_12_321E8(void *, s32 *);
 /* --- rel/movie_module/fn_12_3379C.c --- */
-s32 fn_12_3379C(void *arg0) {
+s32 fn_12_3379C(MwsPlayer *arg0) {
     u32 sp14;
     void *sp10;
     u32 spC;
@@ -147,7 +134,7 @@ s32 fn_12_3379C(void *arg0) {
     s32 var_r31;
     Sig_fn_12_3310C_MovieEntry *temp_r3;
 
-    if (fn_12_2D470((Sig_fn_12_2D470_MovieModuleState *)(*(Sig_fn_12_2D470_MovieModuleState **)((u8 *)(arg0) + 64)), (void * *)(&sp10), (u32 *)(&sp14)) != 0) {
+    if (fn_12_2D470((Sig_fn_12_2D470_MovieModuleState *)arg0->sfd, (void * *)(&sp10), (u32 *)(&sp14)) != 0) {
         return -1;
     }
     if ((sp14 < 0x800U) || (sp10 == NULL)) {
@@ -204,15 +191,8 @@ int fn_12_338C4(void *self) {
 /* fzgx:begin fn_12_3391C */
 /* --- rel/movie_module/fn_12_3391C.c --- */
 
-typedef struct MovieState {
-    u8 field_00[0x78];
-    s32 field_78;
-    s32 field_7C;
-    s32 field_80;
-} MovieState;
-
-void fn_12_3391C(MovieState *self) {
-    sptr field_78;
+void fn_12_3391C(MwsPlayer *self) {
+    void *field_78;
     s32 field_7C;
     s32 field_80;
     sptr result;
@@ -222,14 +202,14 @@ void fn_12_3391C(MovieState *self) {
         return;
     }
 
-    field_78 = self->field_78;
-    field_7C = self->field_7C;
-    field_80 = self->field_80;
+    field_78 = self->current_movie;
+    field_7C = self->field_07C;
+    field_80 = self->field_080;
     result = fn_12_3A7D8(self);
     if (field_7C > field_80) {
-        fn_12_2B1E8( (Sig_fn_12_2B25C_MovieModule *)(sptr)(result), (struct fn_12_33C78_Movie *)(sptr)(field_78));
-        self->field_80 = self->field_80 + 1;
-        self->field_7C = self->field_80;
+        fn_12_2B1E8( (Sig_fn_12_2B25C_MovieModule *)(sptr)(result), (struct fn_12_33C78_Movie *)field_78);
+        self->field_080 = self->field_080 + 1;
+        self->field_07C = self->field_080;
     }
 }
 /* fzgx:end fn_12_3391C */
@@ -269,15 +249,9 @@ void fn_12_339B4(void *arg0, int arg1, int arg2, MovieOutput *out) {
 /* fzgx:begin fn_12_33A14 */
 /* --- rel/movie_module/fn_12_33A14.c --- */
 
-struct fn_12_33A14_Arg0 {
-    u8 pad_0[0xB4];
-    u32 unk_B4;
-    u32 unk_B8;
-};
-
-void fn_12_33A14(struct fn_12_33A14_Arg0 *arg0) {
-    arg0->unk_B4 = 0;
-    arg0->unk_B8 = 0;
+void fn_12_33A14(MwsPlayer *arg0) {
+    arg0->field_0B4 = 0;
+    arg0->field_0B8 = 0;
     fn_12_35670(arg0, 0);
 }
 /* fzgx:end fn_12_33A14 */
@@ -290,8 +264,8 @@ void fn_12_33A14(struct fn_12_33A14_Arg0 *arg0) {
 
 
 
-void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info) {
-    u32 handle;
+void fn_12_33A44(MwsPlayer *obj, SfdHdr *hdr, SfdInfo *info) {
+    uptr handle;
     s32 v20;
     struct { s32 value; } kind;
     s32 v0;
@@ -313,7 +287,7 @@ void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info) {
     void *base;
     s32 time;
 
-    handle = obj->unk_40;
+    handle = (uptr)obj->sfd;
     v20 = hdr->unk_20;
     switch (hdr->unk_1C) {
     case 1:
@@ -381,8 +355,8 @@ void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info) {
     info->unk_38 = v24;
     info->unk_3C = v28;
 
-    base = obj->unk_BC;
-    cur = obj->unk_D4;
+    base = &obj->internal_picture_user;
+    cur = obj->picture_user;
     data = ((SfdBuf *)SFD_VIDEO_FRAME_OF(hdr)->picture_user_buffer)->data;
     size = ((SfdBuf *)SFD_VIDEO_FRAME_OF(hdr)->picture_user_buffer)->size;
     if ((s32)fn_12_38AE0() != 1) {
@@ -407,41 +381,6 @@ void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info) {
 
 
 
-struct fn_12_33C78_Self {
-    s32 unk_00;
-    u8 pad_04[0x18];
-    s32 unk_1c;
-    u8 pad_20[0x4];
-    s32 unk_24;
-    u8 pad_28[0x18];
-    sptr unk_40;
-    u8 pad_44[0x10];
-    s32 unk_54;
-    u8 pad_58[0x20];
-    struct fn_12_33C78_Movie *unk_78;
-    s32 unk_7c;
-    s32 unk_80;
-    s32 unk_84;
-    s32 unk_88;
-    s32 unk_8c;
-    s32 unk_90;
-    s32 unk_94;
-    s32 unk_98;
-    s32 unk_9c;
-    s32 unk_a0;
-    s32 unk_a4;
-    u8 pad_a8[0xc];
-    s32 unk_b4;
-    s32 unk_b8;
-    u8 pad_bc[0x1c];
-    u8 *unk_d8;
-    s32 unk_dc;
-    u8 *unk_e0;
-    s32 unk_e4;
-    u8 pad_e8[0x14];
-    s32 unk_fc;
-};
-
 struct fn_12_33C78_Out {
     s32 unk_00;
     u8 pad_04[0x28];
@@ -455,11 +394,11 @@ struct fn_12_33C78_Out {
 
 
 #pragma opt_propagation off
-void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
+void fn_12_33C78(MwsPlayer *self, struct fn_12_33C78_Out *out) {
     struct fn_12_33C78_Movie *movie;
     char *msg;
     s32 size;
-    struct fn_12_33C78_Self * self_local = self;
+    MwsPlayer *self_local = self;
     struct fn_12_33C78_Out * out_local = out;
     void *sp20;
     u32 sp1c;
@@ -486,8 +425,8 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
     }
     module = (Sig_fn_12_2B25C_MovieModule *)fn_12_3A7D8(self_local);
     fn_12_2B25C(module, &movie);
-    if ((movie != 0) && (self_local->unk_54 == 0)) {
-        n = self_local->unk_1c;
+    if ((movie != 0) && ((sptr)self_local->movie == 0)) {
+        n = self_local->create.frame_count;
         for (i = 0; i < n; i++) {
             s32 st;
             if (fn_12_3A36C(self_local) == 0) {
@@ -500,15 +439,15 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
                 break;
             }
             fn_12_2B1E8(module, movie);
-            self_local->unk_84++;
+            self_local->field_084++;
             fn_12_2B25C(module, &movie);
         }
     }
     if (movie != 0) {
-        if (self_local->unk_b4 != 1) {
-            self_local->unk_b8 = 0;
-            self_local->unk_b4 = 1;
-            if ((fn_12_2D470((Sig_fn_12_2D470_MovieModuleState *)self_local->unk_40, &sp20, &sp1c) == 0)
+        if (self_local->field_0B4 != 1) {
+            self_local->field_0B8 = 0;
+            self_local->field_0B4 = 1;
+            if ((fn_12_2D470((Sig_fn_12_2D470_MovieModuleState *)self_local->sfd, &sp20, &sp1c) == 0)
                 && (sp1c >= 0x800) && (sp20 != 0)) {
                 entry = fn_12_3310C(sp20, sp1c);
                 if (entry != 0) {
@@ -516,7 +455,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
                         && (fn_12_32DBC((void *)entry, 0xE0, &spC) != 0) && (spC != 0)
                         && (fn_12_31528((void *)entry, 0xE0, &sp10) != 0)) {
                         if (sp10 == 3) {
-                            self_local->unk_b8 = 1;
+                            self_local->field_0B8 = 1;
                             fn_12_35670(self_local, 1);
                         } else {
                             fn_12_35670(self_local, 0);
@@ -526,22 +465,22 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
                 }
             }
         }
-        self_local->unk_7c++;
-        self_local->unk_78 = movie;
+        self_local->field_07C++;
+        self_local->current_movie = movie;
         m = movie;
-        self_local->unk_88 = m->unk_3c;
-        self_local->unk_8c = m->unk_40;
-        self_local->unk_90 = m->unk_44;
-        self_local->unk_94 = m->unk_48;
-        self_local->unk_98 = m->unk_4c;
-        self_local->unk_9c = m->unk_50;
-        self_local->unk_a0 = m->unk_54;
-        self_local->unk_a4 = 0;
-        fn_12_33A44( (SfdObj *)((void *)self_local), (SfdHdr *)(struct fn_12_33C78_Movie *)(movie), (SfdInfo *)(struct fn_12_33C78_Out *)(out_local));
+        self_local->picture_structure = m->unk_3c;
+        self_local->chroma_format = m->unk_40;
+        self_local->field_090 = m->unk_44;
+        self_local->field_094 = m->unk_48;
+        self_local->field_098 = m->unk_4c;
+        self_local->chroma_position_0 = m->unk_50;
+        self_local->chroma_position_1 = m->unk_54;
+        self_local->field_0A4 = 0;
+        fn_12_33A44( self_local, (SfdHdr *)(struct fn_12_33C78_Movie *)(movie), (SfdInfo *)(struct fn_12_33C78_Out *)(out_local));
         hdr = (SfdBuf *)SFD_VIDEO_FRAME_OF(movie)->picture_user_buffer;
         data = (u32 *)(hdr->data);
         size = (s32)(hdr->size);
-        if ((((s32)fn_12_38AE0()) == 1) && (self_local->unk_d8 != 0)) {
+        if ((((s32)fn_12_38AE0()) == 1) && (self_local->picture_user_work != 0)) {
             if ((data != 0) && (size > 4)) {
                 fn_12_4D4((uptr)data + 4, size - 4, &sp14, (u32 *)&sp18);
             } else {
@@ -549,24 +488,24 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
                 sp18 = 0;
             }
             if ((sp14 != 0) && (sp18 > 0)) {
-                if (sp18 > self_local->unk_dc) {
-                    sp18 = self_local->unk_dc;
+                if (sp18 > self_local->picture_user_header_size) {
+                    sp18 = self_local->picture_user_header_size;
                 }
-                memset((void *)self_local->unk_d8, 0, self_local->unk_dc);
-                memcpy((void *)self_local->unk_d8, (void *)sp14, sp18);
-                self_local->unk_e0 = self_local->unk_d8;
-                self_local->unk_e4 = sp18;
+                memset((void *)self_local->picture_user_work, 0, self_local->picture_user_header_size);
+                memcpy((void *)self_local->picture_user_work, (void *)sp14, sp18);
+                self_local->user_data = self_local->picture_user_work;
+                self_local->user_data_size = sp18;
             } else {
-                self_local->unk_e0 = 0;
-                self_local->unk_e4 = 0;
+                self_local->user_data = 0;
+                self_local->user_data_size = 0;
             }
-            fn_12_35060((void *)self_local, self_local->unk_e0, self_local->unk_e4);
+            fn_12_35060((void *)self_local, self_local->user_data, self_local->user_data_size);
         }
-        if (self_local->unk_fc < out_local->unk_2c) {
+        if (self_local->previous_tag_number < out_local->unk_2c) {
             fn_12_3530C((void *)self_local);
         }
-        self_local->unk_fc = out_local->unk_2c;
-        b = (self_local->unk_e0 != 0);
+        self_local->previous_tag_number = out_local->unk_2c;
+        b = (self_local->user_data != 0);
         if (b == 1) {
             if (fn_12_3503C((void *)self_local) == 1) {
                 fn_12_3564C((void *)self_local, 1);
@@ -606,12 +545,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
 
 /* --- rel/movie_module/fn_12_34084.c --- */
 
-typedef struct fn_12_34084_MovieModule {
-    u8 pad[0x54];
-    void *movie;
-} fn_12_34084_MovieModule;
-
-void *fn_12_34084(fn_12_34084_MovieModule *module) {
+void *fn_12_34084(MwsPlayer *module) {
     if (fn_12_3A36C(module) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1280);
         return 0;
@@ -624,11 +558,11 @@ void *fn_12_34084(fn_12_34084_MovieModule *module) {
 /* --- rel/movie_module/fn_12_340D4.c --- */
 
 
-void fn_12_340D4(fn_12_340D4_MovieModule *self, void *value) {
+void fn_12_340D4(MwsPlayer *self, void *value) {
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_12B0);
     } else {
-        self->field_54 = value;
+        self->movie = value;
     }
 }
 /* fzgx:end fn_12_340D4 */

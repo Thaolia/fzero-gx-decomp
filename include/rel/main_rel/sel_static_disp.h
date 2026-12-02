@@ -252,7 +252,7 @@ typedef struct {
     void (*unk_0)(void *, u32);  // 0 loads, 0 stores
     void (*unk_4)(void);  // 1 loads, 0 stores
     void (*unk_8)(void);  // 0 loads, 0 stores
-    u32 unk_C;  // 0 loads, 0 stores
+    u8 *unk_C;  // 0 loads, 0 stores
 } Obj_1_data_42B94;
 #endif
 extern Obj_1_data_42B94 lbl_1_data_42B94[11];

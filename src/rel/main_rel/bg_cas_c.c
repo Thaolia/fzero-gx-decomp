@@ -8,6 +8,7 @@
 #include "rel/main_rel/bg_cas.h"
 #include "rel/main_rel/bg_cas_state.h"
 #include "rel/customize/customize_slot.h"
+#include "layout_check.h"
 #include "mathutil_lc.h"
 #include "font_color.h"
 #include "game/main_rel/car_types.h"
@@ -148,13 +149,9 @@ typedef struct Sig_fn_1_14E09C_Fn14E09CRef { u8 pad8[8]; Sig_fn_1_14E09C_Fn14E09
 
 typedef struct Sig_fn_1_14E09C_Fn14E09CObj { u8 pad344[0x344]; Sig_fn_1_14E09C_Fn14E09CRef *ref; } Sig_fn_1_14E09C_Fn14E09CObj;
 
-struct Sig_fn_1_87238_ModelItem { u32 flags; char pad[0x1c]; };
 
-struct Sig_fn_1_87238_Model { char pad[0x18]; u16 count; char pad2[0x26]; struct Sig_fn_1_87238_ModelItem items[1]; };
 
-struct Sig_fn_1_87238_CarSlot { struct Sig_fn_1_87238_Model **model_ptr; char pad[8]; };
 
-struct Sig_fn_1_87238_fn_1_87238_Car { char pad[0x328]; s8 field_0x328; char pad1[0xb]; struct Sig_fn_1_87238_CarSlot slots[1]; char pad2[0x50]; u32 flags; };
 extern const Pool lbl_1_rodata_7600;
 extern const f32 lbl_1_rodata_7604;
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
@@ -307,7 +304,7 @@ extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 al
 extern void fn_1_14E054(void *parts, void *color, s16 index, f32 alpha);
 extern void fn_1_14E198(void *parts, void *color, s16 index, f32 alpha);
 extern void fn_1_55210(void *value);
-extern void fn_1_87238(struct Sig_fn_1_87238_fn_1_87238_Car *, s8, f32);
+extern void fn_1_87238(Car *, s8, f32);
 extern f32 lbl_1_rodata_7614[2];
 extern f32 fn_1_843BC(void *);
 extern void lbl_8006DFE8(void *);
@@ -455,7 +452,7 @@ void fn_1_FC60C(void) {
 typedef struct { f32 m[16]; } Mat44;
 typedef struct { f32 m[6]; } View;
 typedef struct { f32 m[7]; } Saved;
-typedef struct {u8 pad[0x10428]; void (*unk_10428)(void *,Texture *); } Owner;
+typedef struct {u8 pad[LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428)]; void (*unk_10428)(void *,Texture *); } Owner;
 
 void fn_1_FC760(void *arg0, Texture *arg1) {
 Pool *p_ro = (Pool *)&lbl_1_rodata_7600;
@@ -1072,9 +1069,10 @@ typedef struct {
 typedef struct {
     FD844_Obj *obj;         /* 0x0 */
     u8 count;               /* 0x4 */
-    u8 pad_5[0x10428 - (sizeof(FD844_Obj *) + 1)];
-    u32 unk_10428;
+    u8 pad_5[LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428) - (sizeof(FD844_Obj *) + 1)];
+    void *unk_10428;
 } FD844_Ctx;
+typedef char fd844_ctx_check[(LAYOUT_OFFSETOF(FD844_Ctx, unk_10428) == LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428)) ? 1 : -1];
 
 /* slot i of the context: 0x4100 bytes apart, the trailing fields overlap the next slot */
 #define FD844_SLOT(ctx, i) ((FD844_Slot *)((u8 *)(ctx) + (i) * 0x4100))
@@ -1260,7 +1258,7 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
         } else {
             v4 = *arg1->unk_40F0;
             if (v4 == 0) {
-                fn_1_87238((struct Sig_fn_1_87238_fn_1_87238_Car *)v0, v3, lbl_1_rodata_761C);
+                fn_1_87238((Car *)v0, v3, lbl_1_rodata_761C);
             } else if (((Car *)v0)->kind == 4) {
                 v0 += v3 * sizeof(CarLod);
 v0 = *(u8 **)(v0 + (uptr)&((Car *)0)->lods[0].models);

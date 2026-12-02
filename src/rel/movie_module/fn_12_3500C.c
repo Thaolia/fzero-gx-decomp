@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mws_player.h"
 #pragma dont_inline on
 
 /* --- rel/movie_module/fn_12_3500C.c --- */
@@ -17,25 +18,15 @@ void fn_12_35014(void *self, s32 arg1, s32 arg2) {
 }
 
 /* --- rel/movie_module/fn_12_35018.c --- */
-typedef struct MovieModule {
-    u8 pad_a8[0xa8];
-    void *field_a8;
-} MovieModule;
-
 extern int fn_12_49AC(void *);
 
-int fn_12_35018(MovieModule *self) {
-    return fn_12_49AC(self->field_a8);
+int fn_12_35018(MwsPlayer *self) {
+    return fn_12_49AC(self->sfx);
 }
 
 /* --- rel/movie_module/fn_12_3503C.c --- */
 extern int fn_12_4980(void *);
 
-struct Fn12_3503C_Context {
-    u8 pad_a8[0xa8];
-    void *field_a8;
-};
-
-int fn_12_3503C(struct Fn12_3503C_Context *self) {
-    return fn_12_4980(self->field_a8);
+int fn_12_3503C(MwsPlayer *self) {
+    return fn_12_4980(self->sfx);
 }

@@ -4,7 +4,6 @@
 /* --- rel/movie_module/_prolog.c --- */
 struct MwsPlayer;
 struct fn_12_33C78_Out;
-struct fn_12_33C78_Self;
 struct fn_12_34634_MovieModule;
 struct fn_12_349CC_MovieModule;
 struct fn_12_34AB0_3_MovieModule;
@@ -13,7 +12,7 @@ extern void fn_12_38AF0(void *parameter);
 extern void fn_12_38A2C(void);
 extern u32 fn_12_38680(void *movie);
 extern void *fn_12_364CC(void *params);
-extern void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out);
+extern void fn_12_33C78(struct MwsPlayer *self, struct fn_12_33C78_Out *out);
 extern void fn_12_3391C(void *self);
 extern void fn_12_341C4(void);
 extern void fn_12_3A52C(void *object, int argument);

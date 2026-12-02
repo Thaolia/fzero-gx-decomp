@@ -5,6 +5,7 @@
 #include "fzgx_endian.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/car_panel.h"
 #include "rel/customize/customize_slot.h"
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
@@ -3467,7 +3468,7 @@ void fn_1_139AEC(Arg0Struct *arg0) {
 
     i = 0;
     var_r29 = 1;
-    var_r31 = 0x64;
+    var_r31 = sizeof(CarPanel);
     for (; i < 4; i++) {
         if (!fn_1_D6740(i)) {
             continue;
@@ -3481,7 +3482,7 @@ void fn_1_139AEC(Arg0Struct *arg0) {
         *(f32 *)((u8 *)arg0->unk_20 + var_r31 + 0x44) = lbl_1_rodata_87D0;
         arg0->unk_64 = i;
         fn_1_8D3F8((u8 *)arg0->unk_20 + var_r31, (void*)(Sp8 *)(&sp8), (void*)(void (*)(void))(fn_1_131C08), arg0);
-        var_r31 += 100;
+        var_r31 += sizeof(CarPanel);
         var_r29++;
     }
 }
@@ -3753,10 +3754,10 @@ void fn_1_13A038(StatDispCar *car)
 
         fn_1_8CED0((fn_1_13A038_Sig_fn_1_8CED0_Fn1_8CED0State *)(car->unk_20 + off), 0x1A0, 0xC0);
         *(f32 *)(car->unk_20 + off + 0x44) = (*(const f32 *)&lbl_1_rodata_87D0);
-        fn_1_8D3F8((fn_1_13A038_Sig_fn_1_8D3F8_Fn1_8D3F8Car *)(car->unk_20 + off), &v, fn_1_131C08, car);
+        fn_1_8D3F8((CarPanel *)(car->unk_20 + off), &v, fn_1_131C08, car);
 
         x += 201;
-        off += 100;
+        off += sizeof(CarPanel);
     }
 }
 /* fzgx:end fn_1_13A038 */
@@ -3992,7 +3993,7 @@ void fn_1_13A21C(fn_1_13A21C_Obj *obj) {
         fn_1_8CED0(obj->icons + offset, 0xA0, 0x78);
         *(f32 *)(obj->icons + offset + 0x44) = 30.0f;
         fn_1_8D3F8(obj->icons + offset, &packet, fn_1_131C08, obj);
-        offset += 0x64;
+        offset += sizeof(CarPanel);
     }
 }
 /* fzgx:end fn_1_13A21C */
@@ -4071,9 +4072,9 @@ void fn_1_13A460(struct fn_1_13A460_Arg0 *arg0) {
             }
             fn_1_8CED0( (void*)((fn_1_13A460_Sig_fn_1_8CED0_Fn1_8CED0State *)((u8 *)arg0->unk_24 + step64)), 0x1A0, 0xC0);
             *(f32 *)((u8 *)arg0->unk_24 + step64 + 0x44) = lbl_1_rodata_87D0;
-            fn_1_8D3F8( (void*)((fn_1_13A460_Sig_fn_1_8D3F8_Fn1_8D3F8Car *)(arg0->unk_24 + step64)), &loc, (void*)((u32 (*)(u32))fn_1_131B90), (void*)((uptr)arg0));
+            fn_1_8D3F8( (void*)((CarPanel *)(arg0->unk_24 + step64)), &loc, (void*)((u32 (*)(u32))fn_1_131B90), (void*)((uptr)arg0));
             stepC9 += 0xC9;
-            step64 += 0x64;
+            step64 += sizeof(CarPanel);
         }
     }
 }
@@ -4225,7 +4226,7 @@ loc.a[5] = loc.a[5] * lbl_1_rodata_8C0C;
 fn_1_8CED0(arg0->unk_24 + off, 0xa0, 0x8c);
 *(f32 *)(arg0->unk_24 + off + 0x44) = lbl_1_rodata_87D0;
 fn_1_8D3F8(arg0->unk_24 + off, &loc, fn_1_131B90, arg0);
-off += 100;
+off += sizeof(CarPanel);
 }
 }
 }

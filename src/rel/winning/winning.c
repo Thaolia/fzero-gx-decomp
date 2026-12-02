@@ -6,6 +6,8 @@
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/game_slot.h"
 #include "rel/main_rel/game_task.h"
+#include "rel/main_rel/rob_offsets.h"
+#include "rel/main_rel/rob_size.h"
 
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
@@ -61,18 +63,27 @@ typedef struct RobMotion {
     u8 *data;
 } RobMotion;
 
-/* the animation state of a robot (0x37C bytes) */
+/* A robot (staff roll machine) object, 0x4E0 bytes on PowerPC: a view of Fn8E7D0Car (rob_car.h, rob_offsets.h) whose pads
+ * take each member's offset from the shared type (the pointers before +0x148 widen on LP64). */
+#define WIN_ROB_OFF(ppc, m) ROB_VIEW_OFF(ppc, m)
+
+/* the animation state of a robot (0x37C bytes): Fn8E7D0Part's slot 0 and what follows to the blink byte.
+ * On LP64 the span to the blink byte is not a multiple of the pointer alignment: the struct stops 4 short. */
+#if FZGX_RETAIL_LAYOUT
+#define WIN_ROB_ANIM_SIZE 0x37C
+#else
+#define WIN_ROB_ANIM_SIZE (WIN_ROB_OFF(0x4BC, unk_4BC) + 8 - WIN_ROB_OFF(0x148, unk_148) - 4)
+#endif
 typedef struct RobAnim {
-    u8 pad_0[0x8];
+    u8 pad_0[ROB_VIEW_OFF(0x8, part_unk_8)];
     RobMotion *motion;
-    u8 pad_C[0x370];
+    u8 pad_C[WIN_ROB_ANIM_SIZE - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(RobMotion *)];
 } RobAnim;
 
-/* a robot (staff roll machine) object, 0x4E0 bytes */
 typedef struct WinRob {
-    u8 pad_0[0x18];
+    u8 pad_0[WIN_ROB_OFF(0x18, unk_18)];
     u32 flags;
-    u8 pad_1C[0x6C];
+    u8 pad_1C[WIN_ROB_OFF(0x88, unk_88) - WIN_ROB_OFF(0x18, unk_18) - 4];
     s32 unk_88;
     u32 unk_8C;
     u8 pad_90[0x8];
@@ -81,10 +92,13 @@ typedef struct WinRob {
     Vec3 unk_A8;
     u8 pad_B4[0x4];
     f32 unk_B8;
-    u8 pad_BC[0x8C];
+    u8 pad_BC[WIN_ROB_OFF(0x148, unk_148) - WIN_ROB_OFF(0x88, unk_88) - 0x34];
     RobAnim anim;
+#if !FZGX_RETAIL_LAYOUT
+    u8 pad_4C0[4];
+#endif
     u8 unk_4C4;
-    u8 pad_4C5[0x1B];
+    u8 pad_4C5[FZGX_ROB_SIZE - WIN_ROB_OFF(0x4BC, unk_4BC) - 9];
 } WinRob;
 
 typedef struct WinModel {
@@ -3015,3 +3029,5 @@ s32 fn_15_5864(void) {
     return (lbl_1_bss_960 == 14) ? lbl_15_bss_4 : 0;
 }
 /* fzgx:end fn_15_5864 */
+
+typedef char fzgx_win_rob_size_check[sizeof(WinRob) == FZGX_ROB_SIZE ? 1 : -1];

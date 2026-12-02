@@ -6,6 +6,7 @@
 #include "rel/main_rel/font.h"
 #include "runtime/va_list.h"
 #include "font.h"
+#include "rel/main_rel/objput_node.h"
 
 typedef struct FontParams {
     u8 unk_00[0x30];
@@ -94,16 +95,16 @@ extern void fn_800720B0(int);
 extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern u8 *lbl_801A66CC;
 extern void lbl_8006E1B0(const void *src, void *dst);
-extern void **fn_1_54448(s32 arg0);
-extern void * fn_1_548AC(u32 amount);
-extern void fn_1_55C48(void);
+extern void *fn_1_54448(s32 index);
+extern void *fn_1_548AC(s32 size);
+extern void fn_1_55C48(ObjPutNode *node);
 extern u16 fn_1_7BE94(void);
-extern void fn_1_5489C(void **arg0, void **arg1);
+extern void fn_1_5489C(void *entry, void *node);
 extern void fn_1_56530(void);
 extern void lbl_8006DB74(void *value);
 extern void lbl_8006DD14(void *value, void *object);
-extern u32 fn_1_5448C();
-extern void fn_1_563E4(fn_1_563E4_FontState *font);
+extern void *fn_1_5448C(void *pos);
+extern void fn_1_563E4(void *state);
 extern void fn_80074B40(u8 *arg0);
 extern void fn_80077B04(f32 value);
 extern void fn_80071ED4(u8 value, f32 x, f32 y);
@@ -126,7 +127,15 @@ extern u8 *fn_1_565E8(void);
 extern void fn_1_565F4(void);
 extern void fn_80070D60(void (**callbacks)(void));
 extern void lbl_8006D784(void *arg);
-extern void fn_1_55D6C(void);
+extern void fn_1_55D6C(ObjPutCallbackNode *node);
+#ifndef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail calls these without a declaration, and declaring
+ * them moves their symbols in MWCC's object */
+extern void fn_1_56470(ObjPutState *state);
+extern void fn_1_7BEAC(u16 value);
+extern void fn_1_56554(void);
+#endif
+extern void fn_1_55EA0(ObjPutNode *node);
 
 /* fzgx:begin fn_1_54DCC */
 void fn_1_54DCC(u8 *data) {
@@ -349,37 +358,28 @@ void fn_1_55118(void) {
 /* fzgx:begin fn_1_55210 noprologue */
 #include "types.h"
 #include "rel/main_rel/font.h"
+#include "rel/main_rel/objput_node.h"
 
 extern const f32 lbl_1_rodata_28A8;
-extern void *lbl_801A66CC;
+extern u8 *lbl_801A66CC;
+extern void fn_1_563E4(void *state);
+extern void *fn_1_5448C(void *pos);
+extern void *fn_1_548AC(s32 size);
+extern void fn_1_55EA0(ObjPutNode *node);
+extern void fn_1_5489C(void *entry, void *node);
 
 extern void fn_1_556B8(void *value);
-extern void fn_1_563E4(Obj_1_bss_6C7A4 *settings);
 extern void fn_800780A4(void *value);
-extern void *fn_1_5448C(void *value);
-extern void *fn_1_548AC(s32 size);
-extern void fn_1_55EA0(void);
 extern void lbl_8006DB74(void *value);
 extern u16 fn_1_7BE94(void);
 extern void lbl_8006DD14(void *value, void *data);
-extern void fn_1_5489C(void *value, void *data);
 extern void fn_1_56530(void);
 extern void fn_1_557C4(void *value);
 
-typedef struct {
-    u8 pad_0[4];
-    void (*callback)(void);
-    void *context;
-    u8 pad_c[0x30];
-    u16 unk_3C;
-    u8 pad_3E[2];
-    Obj_1_bss_6C7A4 unk_40;
-    void *entry[4];
-} Fn1_55210_Object;
 
 void fn_1_55210(void *value) {
     s32 offset;
-    Fn1_55210_Object *obj;
+    ObjPutNode *obj;
     void *result;
     s32 ok;
     s32 i;
@@ -394,24 +394,24 @@ void fn_1_55210(void *value) {
             fn_800780A4(value);
         }
         result = fn_1_5448C((u8 *)value + 8);
-        obj = fn_1_548AC(0x78);
+        obj = fn_1_548AC(sizeof(ObjPutNode));
         if (obj != 0) {
-            obj->callback = fn_1_55EA0;
-            obj->context = value;
+            obj->drawFunc = fn_1_55EA0;
+            obj->obj = value;
             ok = 1;
-            lbl_8006DB74((u8 *)obj + 0xc);
+            lbl_8006DB74(obj->mtx);
             obj->unk_3C = fn_1_7BE94();
-            obj->unk_40 = lbl_1_bss_6C7A4;
-            for (i = 0, offset = 0; i < 4; i++, offset += 0x30) {
+            obj->state = *(ObjPutState *)&lbl_1_bss_6C7A4; /* the 0x30-byte host object objput.c defines */
+            for (i = 0, offset = 0; i < 4; i++, offset += sizeof(ObjPutMtx)) {
                 if ((__rlwnm(lbl_1_bss_6C7CC.unk_0, ((i + 1) & 31), 31, 31) != 0)) {
-                    obj->entry[i] = fn_1_548AC(0x30);
-                    if (((obj->entry)[i]) != 0) {
-                        lbl_8006DD14(((((((((u8 *)lbl_801A66CC))) + offset) + (((0xe0)))))), ((obj->entry)[i]));
+                    obj->lights[i] = fn_1_548AC(sizeof(ObjPutMtx));
+                    if (((obj->lights)[i]) != 0) {
+                        lbl_8006DD14(((((((((u8 *)lbl_801A66CC))) + offset) + (LAYOUT_OFFSETOF(ObjPutWork, lights))))), ((obj->lights)[i]));
                     } else {
                         ok = 0;
                     }
                 } else {
-                    obj->entry[i] = 0;
+                    obj->lights[i] = 0;
                 }
             }
             if (ok != 0) {
@@ -428,37 +428,28 @@ void fn_1_55210(void *value) {
 /* fzgx:begin fn_1_553C4 noprologue */
 #include "types.h"
 #include "rel/main_rel/font.h"
+#include "rel/main_rel/objput_node.h"
 
 extern const f32 lbl_1_rodata_28A8;
-extern void *lbl_801A66CC;
+extern u8 *lbl_801A66CC;
+extern void fn_1_563E4(void *state);
+extern void *fn_1_54448(s32 index);
+extern void *fn_1_548AC(s32 size);
+extern void fn_1_55EA0(ObjPutNode *node);
+extern void fn_1_5489C(void *entry, void *node);
 
 extern void fn_1_556B8(void *value);
-extern void fn_1_563E4(Obj_1_bss_6C7A4 *settings);
 extern void fn_800780A4(void *value);
-extern void *fn_1_54448(void *value);
-extern void *fn_1_548AC(s32 size);
-extern void fn_1_55EA0(void);
 extern void lbl_8006DB74(void *value);
 extern u16 fn_1_7BE94(void);
 extern void lbl_8006DD14(void *value, void *data);
-extern void fn_1_5489C(void *value, void *data);
 extern void fn_1_56530(void);
-extern void fn_1_55924(void *value, void *arg);
+extern void fn_1_55924(void *value, s32 arg);
 
-typedef struct {
-    u8 pad_0[4];
-    void (*callback)(void);
-    void *context;
-    u8 pad_c[0x30];
-    u16 unk_3C;
-    u8 pad_3E[2];
-    Obj_1_bss_6C7A4 unk_40;
-    void *entry[4];
-} Fn1_553C4_Object;
 
-void fn_1_553C4(void *value, void *arg) {
+void fn_1_553C4(void *value, s32 arg) {
     s32 offset;
-    Fn1_553C4_Object *obj;
+    ObjPutNode *obj;
     void *result;
     s32 ok;
     s32 i;
@@ -473,24 +464,24 @@ void fn_1_553C4(void *value, void *arg) {
             fn_800780A4(value);
         }
         result = fn_1_54448(arg);
-        obj = fn_1_548AC(0x78);
+        obj = fn_1_548AC(sizeof(ObjPutNode));
         if (obj != 0) {
-            obj->callback = fn_1_55EA0;
-            obj->context = value;
+            obj->drawFunc = fn_1_55EA0;
+            obj->obj = value;
             ok = 1;
-            lbl_8006DB74((u8 *)obj + 0xc);
+            lbl_8006DB74(obj->mtx);
             obj->unk_3C = fn_1_7BE94();
-            obj->unk_40 = lbl_1_bss_6C7A4;
-            for (i = 0, offset = 0; i < 4; i++, offset += 0x30) {
+            obj->state = *(ObjPutState *)&lbl_1_bss_6C7A4; /* the 0x30-byte host object objput.c defines */
+            for (i = 0, offset = 0; i < 4; i++, offset += sizeof(ObjPutMtx)) {
                 if ((__rlwnm(lbl_1_bss_6C7CC.unk_0, ((i + 1) & 31), 31, 31) != 0)) {
-                    obj->entry[i] = fn_1_548AC(0x30);
-                    if (((obj->entry)[i]) != 0) {
-                        lbl_8006DD14(((((((((u8 *)lbl_801A66CC))) + offset) + (((0xe0)))))), ((obj->entry)[i]));
+                    obj->lights[i] = fn_1_548AC(sizeof(ObjPutMtx));
+                    if (((obj->lights)[i]) != 0) {
+                        lbl_8006DD14(((((((((u8 *)lbl_801A66CC))) + offset) + (LAYOUT_OFFSETOF(ObjPutWork, lights))))), ((obj->lights)[i]));
                     } else {
                         ok = 0;
                     }
                 } else {
-                    obj->entry[i] = 0;
+                    obj->lights[i] = 0;
                 }
             }
             if (ok != 0) {
@@ -633,45 +624,34 @@ typedef struct {
     u32 w24;
 } Words28;
 
-typedef struct {
-    u8 pad_00[4];
-    u32 unk_04;
-    void *unk_08;
-    u8 unk_0C[0x30];
-    u16 unk_3C;
-    u8 pad_3E[2];
-    Obj_1_bss_6C7A4 unk_40;
-    void *unk_68[4];
-} Fn1_557C4Object;
-
 void fn_1_557C4(void *value) {
     s32 offset;
-    Fn1_557C4Object *object;
+    ObjPutNode *object;
     void *resource;
     s32 valid;
     s32 i;
     Obj_1_bss_6C7CC *bits;
 
     resource = (void *)fn_1_5448C((u8 *)value + 8);
-    object = fn_1_548AC(0x78);
+    object = fn_1_548AC(sizeof(ObjPutNode));
     if (object != 0) {
         valid = 1;
-        object->unk_04 = (u32)fn_1_55C48;
-        object->unk_08 = value;
-        lbl_8006DB74(((0xC) + ((u8 *)object)));
+        object->drawFunc = fn_1_55C48;
+        object->obj = value;
+        lbl_8006DB74(object->mtx);
         object->unk_3C = fn_1_7BE94();
-        object->unk_40 = lbl_1_bss_6C7A4;
+        object->state = *(ObjPutState *)&lbl_1_bss_6C7A4; /* the 0x30-byte host object objput.c defines */
         bits = &lbl_1_bss_6C7CC;
-        for (i = 0, offset = 0; i < 4; i++, offset += 0x30) {
+        for (i = 0, offset = 0; i < 4; i++, offset += sizeof(ObjPutMtx)) {
             if ((__rlwnm(bits->unk_0, ((i + 1) & 0x1f), 31, 31) != 0)) {
-                object->unk_68[i] = fn_1_548AC(0x30);
-                if ((*((object->unk_68) + i)) != 0) {
-                    lbl_8006DD14(lbl_801A66CC + offset + 0xE0, (*((object->unk_68) + i)));
+                object->lights[i] = fn_1_548AC(sizeof(ObjPutMtx));
+                if ((*((object->lights) + i)) != 0) {
+                    lbl_8006DD14(lbl_801A66CC + offset + LAYOUT_OFFSETOF(ObjPutWork, lights), (*((object->lights) + i)));
                 } else {
                     valid = 0;
                 }
             } else {
-                object->unk_68[i] = 0;
+                object->lights[i] = 0;
             }
         }
         if (valid != 0) {
@@ -683,44 +663,33 @@ void fn_1_557C4(void *value) {
 /* fzgx:end fn_1_557C4 */
 
 /* fzgx:begin fn_1_55924 */
-typedef struct {
-    u8 pad_00[0x4];
-    void *vtable;
-    void *owner;
-    u8 pad_0C[0x30];
-    u16 unk_3C;
-    u8 pad_3E[0x2];
-    Obj_1_bss_6C7A4 settings;
-    void *items[4];
-} Fn1_55924Object;
-
-void fn_1_55924(void *value, void *arg) {
-    Fn1_55924Object *object;
+void fn_1_55924(void *value, s32 arg) {
+    ObjPutNode *object;
     void *handle;
     s32 ok;
     s32 i;
     Obj_1_bss_6C7CC *flags;
 
-    handle = fn_1_54448( (s32)(arg));
-    object = (Fn1_55924Object *)fn_1_548AC(0x78);
+    handle = fn_1_54448(arg);
+    object = (ObjPutNode *)fn_1_548AC(sizeof(ObjPutNode));
     if (object != 0) {
-        object->vtable = fn_1_55C48;
-        object->owner = value;
+        object->drawFunc = fn_1_55C48;
+        object->obj = value;
         ok = 1;
-        lbl_8006DB74((u8 *)object + 0xC);
+        lbl_8006DB74(object->mtx);
         object->unk_3C = fn_1_7BE94();
-        object->settings = lbl_1_bss_6C7A4;
+        object->state = *(ObjPutState *)&lbl_1_bss_6C7A4; /* the 0x30-byte host object objput.c defines */
         flags = &lbl_1_bss_6C7CC;
         for (i = 0; i < 4; i++) {
             if (__rlwnm(flags->unk_0, (i + 1) & 31, 31, 31)) {
-                object->items[i] = fn_1_548AC(0x30);
-                if (object->items[i] != 0) {
-                    lbl_8006DD14((((i * 0x30) + lbl_801A66CC) + (0xE0)), object->items[i]);
+                object->lights[i] = fn_1_548AC(sizeof(ObjPutMtx));
+                if (object->lights[i] != 0) {
+                    lbl_8006DD14((((i * (s32)sizeof(ObjPutMtx)) + lbl_801A66CC) + (LAYOUT_OFFSETOF(ObjPutWork, lights))), object->lights[i]);
                 } else {
                     ok = 0;
                 }
             } else {
-                object->items[i] = 0;
+                object->lights[i] = 0;
             }
         }
         if (ok != 0) {
@@ -732,73 +701,56 @@ void fn_1_55924(void *value, void *arg) {
 /* fzgx:end fn_1_55924 */
 
 /* fzgx:begin fn_1_55A84 */
-typedef struct {
-    u8 pad_00[0x1c];
-    u16 unk_1c;
-} FontInput;
-
-typedef struct {
-    u8 pad_00[0x4];
-    void (*destroy)(void);
-    void *owner;
-    u8 pad_0c[0x30];
-    u16 unk_3c;
-    u8 pad_3e[0x2];
-    Obj_1_bss_6C7A4 settings;
-    void *unk_68;
-    u8 pad_6c[0xc];
-    void *unk_78;
-    void *unk_7c;
-    void *unk_80;
-} FontObject;
-
 typedef void (*FontCallback)(void *, void *, void *);
 
-void fn_1_55A84(FontCallback callback, FontInput *value, void *arg2, void *arg3) {
+/* Walks the node's four light slots by stepping a pointer through the node (retail: +4 per slot). */
+#define FONTD_LIGHT(cur) ((cur)[LAYOUT_OFFSETOF(ObjPutNode, lights) / sizeof(void *)])
+
+void fn_1_55A84(FontCallback callback, ObjPutObject *value, void *arg2, void *arg3) {
     u16 fzgx_value;
-    FontObject *cursor;
+    void **cursor;
     int offset;
-    FontObject *object;
+    ObjPutCallbackNode *object;
     void *data;
     int ok;
     int i;
     u32 shift;
     u32 *flags;
 
-    if (value->unk_1c != 0 || lbl_1_rodata_28A8 != lbl_1_bss_6C7A4.unk_8) {
+    if (value->unk_1C != 0 || lbl_1_rodata_28A8 != lbl_1_bss_6C7A4.unk_8) {
         data = (void *)fn_1_5448C((u8 *)value + 8);
-        object = (FontObject *)fn_1_548AC(0x84);
+        object = (ObjPutCallbackNode *)fn_1_548AC(sizeof(ObjPutCallbackNode));
         if (object != 0) {
             ok = 1;
-            object->destroy = fn_1_55D6C;
-            object->owner = value;
-            lbl_8006DB74((u8 *)object + 0xc);
+            object->node.drawFunc = (void (*)(ObjPutNode *))fn_1_55D6C;
+            object->node.obj = value;
+            lbl_8006DB74(object->node.mtx);
             fzgx_value = fn_1_7BE94();
-            object->unk_3c = fzgx_value;
-            object->settings = lbl_1_bss_6C7A4;
+            object->node.unk_3C = fzgx_value;
+            object->node.state = *(ObjPutState *)&lbl_1_bss_6C7A4; /* the 0x30-byte host object objput.c defines */
             i = 0;
             offset = 0;
-            cursor = object;
+            cursor = (void **)object;
             flags = (u32 *)&lbl_1_bss_6C7CC;
             while (i < 4) {
                 shift = (i + 1) & 31;
                 if ((__rlwnm(*flags, shift, 31, 31) != 0)) {
-                    cursor->unk_68 = fn_1_548AC(0x30);
-                    if (cursor->unk_68 != 0) {
-                        lbl_8006DD14(lbl_801A66CC + offset + 0xe0, cursor->unk_68);
+                    FONTD_LIGHT(cursor) = fn_1_548AC(sizeof(ObjPutMtx));
+                    if (FONTD_LIGHT(cursor) != 0) {
+                        lbl_8006DD14(lbl_801A66CC + offset + LAYOUT_OFFSETOF(ObjPutWork, lights), FONTD_LIGHT(cursor));
                     } else {
                         ok = 0;
                     }
                 } else {
-                    cursor->unk_68 = 0;
+                    FONTD_LIGHT(cursor) = 0;
                 }
                 i++;
-                cursor = (FontObject *)((u8 *)cursor + 4);
-                offset += 0x30;
+                cursor++;
+                offset += sizeof(ObjPutMtx);
             }
-            object->unk_78 = arg2;
-            object->unk_7c = arg3;
-            object->unk_80 = callback;
+            object->arg0 = arg2;
+            object->arg1 = arg3;
+            object->callback = (ObjPutCallback)callback;
             if (ok != 0) {
                 fn_1_5489C( (void **)(data), (void **)(object));
             }
@@ -815,34 +767,35 @@ void fn_1_55A84(FontCallback callback, FontInput *value, void *arg2, void *arg3)
 /* fzgx:begin fn_1_55C48 noprologue */
 #include "types.h"
 #include "rel/main_rel/font.h"
+#include "rel/main_rel/objput_node.h"
 
 extern void lbl_8006DBAC(void *value);
+#ifndef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail calls these without a declaration, and declaring
+ * them moves their symbols in MWCC's object */
+extern void fn_1_56470(ObjPutState *state);
+extern void fn_1_7BEAC(u16 value);
+extern void fn_1_56554(void);
+#endif
 extern void fn_80072558(void);
 extern void fn_800749B0(s32 index, void *value);
 extern void fn_80077F8C(void *value);
-extern u8 lbl_801A66CC[];
+extern u8 *lbl_801A66CC;
 
-typedef struct {
-    u8 unk_00[8];
-    void *unk_08;
-    u8 unk_0C[0x30];
-    u16 unk_3C;
-    u8 unk_3E[2];
-    u8 unk_40[0x28];
-    void *unk_68;
-} Fn1_55C48Object;
+/* Walks the node's four light slots by stepping a pointer through the node (retail: +4 per slot). */
+#define FONTD_LIGHT(cur) ((cur)[LAYOUT_OFFSETOF(ObjPutNode, lights) / sizeof(void *)])
 
 
-void fn_1_55C48(Fn1_55C48Object *value) {
-    Fn1_55C48Object * entry;
+void fn_1_55C48(ObjPutNode *value) {
+    void ** entry;
     s32 lab_t0__2;
     s32 lab_t0_;
     u32 lab_t0;
     s32 offset;
-    Fn1_55C48Object * entry_2;
-    lbl_8006DBAC((u8 *)value + 0xc);
+    void ** entry_2;
+    lbl_8006DBAC(value->mtx);
     fn_80072558();
-    fn_1_56470((u8 *)value + 0x40);
+    fn_1_56470(&value->state);
     fn_1_7BEAC(value->unk_3C);
 
     {
@@ -850,38 +803,36 @@ void fn_1_55C48(Fn1_55C48Object *value) {
         s32 i;
         Obj_1_bss_6C7CC *state;
 
-        entry = value;
+        entry = (void **)value;
         state = (Obj_1_bss_6C7CC *)&lbl_1_bss_6C7CC;
         for (i = 0; i < 4; i++) {
-            if (((0) != entry->unk_68)) {
+            if (((0) != FONTD_LIGHT(entry))) {
                 lab_t0 = i;
                 lab_t0_ = lab_t0;
-                fn_800749B0(lab_t0_, entry->unk_68);
+                fn_800749B0(lab_t0_, FONTD_LIGHT(entry));
             } else if ((__rlwnm(state->unk_0, ((u32)(i + 1) % 32), 31, 31) != 0)) {
                 lab_t0__2 = i;
                 fn_800749B0(lab_t0__2, 0);
             }
-            entry = (Fn1_55C48Object *)((u8 *)entry + 4);
+            entry++;
         }
     }
 
-    fn_80077F8C(value->unk_08);
+    fn_80077F8C(value->obj);
     fn_1_56554();
 
     {
-        u32 *table;
         Obj_1_bss_6C7CC *state;
 
         s32 j;
 
         state = (Obj_1_bss_6C7CC *)&lbl_1_bss_6C7CC;
-        table = (u32 *)&lbl_801A66CC;
-        entry_2 = value;
-        for (j = 0, offset = 0; j < 4; j++, offset += 0x30, entry_2 = (Fn1_55C48Object *)((u8 *)entry_2 + 4)) {
+        entry_2 = (void **)value;
+        for (j = 0, offset = 0; j < 4; j++, offset += sizeof(ObjPutMtx), entry_2++) {
             if ((__rlwnm(state->unk_0, ((u32)(j + 1) % 32), 31, 31) != 0)) {
                 lab_t0__2 = j;
-                fn_800749B0(lab_t0__2, (((0xe0) + ((u8 *)*table)) + offset));
-            } else if ((entry_2->unk_68) != 0) {
+                fn_800749B0(lab_t0__2, (((LAYOUT_OFFSETOF(ObjPutWork, lights)) + ((u8 *)lbl_801A66CC)) + offset));
+            } else if ((FONTD_LIGHT(entry_2)) != 0) {
                 lab_t0__2 = j;
                 fn_800749B0(lab_t0__2, 0);
             }
@@ -893,76 +844,71 @@ void fn_1_55C48(Fn1_55C48Object *value) {
 /* fzgx:begin fn_1_55D6C noprologue */
 #include "types.h"
 #include "rel/main_rel/font.h"
+#include "rel/main_rel/objput_node.h"
 
 extern void lbl_8006DBAC(void *value);
+#ifndef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail calls these without a declaration, and declaring
+ * them moves their symbols in MWCC's object */
+extern void fn_1_56470(ObjPutState *state);
+extern void fn_1_7BEAC(u16 value);
+extern void fn_1_56554(void);
+#endif
 extern void fn_80072558(void);
 extern void fn_800749B0(s32 index, void *value);
-extern u8 lbl_801A66CC[];
+extern u8 *lbl_801A66CC;
 
-typedef struct {
-    u8 unk_00[8];
-    void *unk_08;
-    u8 unk_0C[0x30];
-    u16 unk_3C;
-    u8 unk_3E[2];
-    u8 unk_40[0x28];
-    void *unk_68;
-    u8 unk_70[0xC];
-    u32 unk_78;
-    u32 unk_7C;
-    void (*unk_80)(void *, u32, u32);
-} Fn1_55D6CObject;
+/* Walks the node's four light slots by stepping a pointer through the node (retail: +4 per slot). */
+#define FONTD_LIGHT(cur) ((cur)[LAYOUT_OFFSETOF(ObjPutNode, lights) / sizeof(void *)])
 
 
-void fn_1_55D6C(Fn1_55D6CObject *value) {
-    Fn1_55D6CObject * entry;
+void fn_1_55D6C(ObjPutCallbackNode *value) {
+    void ** entry;
     s32 lab_t0__2;
     s32 lab_t0_;
     u32 lab_t0;
     s32 offset;
-    Fn1_55D6CObject * entry_2;
-    lbl_8006DBAC((u8 *)value + 0xc);
+    void ** entry_2;
+    lbl_8006DBAC(value->node.mtx);
     fn_80072558();
-    fn_1_56470((u8 *)value + 0x40);
-    fn_1_7BEAC(value->unk_3C);
+    fn_1_56470(&value->node.state);
+    fn_1_7BEAC(value->node.unk_3C);
 
     {
 
         s32 i;
         Obj_1_bss_6C7CC *state;
 
-        entry = value;
+        entry = (void **)value;
         state = (Obj_1_bss_6C7CC *)&lbl_1_bss_6C7CC;
         for (i = 0; i < 4; i++) {
-            if (((0) != entry->unk_68)) {
+            if (((0) != FONTD_LIGHT(entry))) {
                 lab_t0 = i;
                 lab_t0_ = lab_t0;
-                fn_800749B0(lab_t0_, entry->unk_68);
+                fn_800749B0(lab_t0_, FONTD_LIGHT(entry));
             } else if ((__rlwnm(state->unk_0, ((u32)(i + 1) % 32), 31, 31) != 0)) {
                 lab_t0__2 = i;
                 fn_800749B0(lab_t0__2, 0);
             }
-            entry = (Fn1_55D6CObject *)((u8 *)entry + 4);
+            entry++;
         }
     }
 
-    value->unk_80(value->unk_08, value->unk_78, value->unk_7C);
+    value->callback(value->node.obj, value->arg0, value->arg1);
     fn_1_56554();
 
     {
-        u32 *table;
         Obj_1_bss_6C7CC *state;
 
         s32 j;
 
         state = (Obj_1_bss_6C7CC *)&lbl_1_bss_6C7CC;
-        table = (u32 *)&lbl_801A66CC;
-        entry_2 = value;
-        for (j = 0, offset = 0; j < 4; j++, offset += 0x30, entry_2 = (Fn1_55D6CObject *)((u8 *)entry_2 + 4)) {
+        entry_2 = (void **)value;
+        for (j = 0, offset = 0; j < 4; j++, offset += sizeof(ObjPutMtx), entry_2++) {
             if ((__rlwnm(state->unk_0, ((u32)(j + 1) % 32), 31, 31) != 0)) {
                 lab_t0__2 = j;
-                fn_800749B0(lab_t0__2, (((0xe0) + ((u8 *)*table)) + offset));
-            } else if ((entry_2->unk_68) != 0) {
+                fn_800749B0(lab_t0__2, (((LAYOUT_OFFSETOF(ObjPutWork, lights)) + ((u8 *)lbl_801A66CC)) + offset));
+            } else if ((FONTD_LIGHT(entry_2)) != 0) {
                 lab_t0__2 = j;
                 fn_800749B0(lab_t0__2, 0);
             }
@@ -975,27 +921,20 @@ void fn_1_55D6C(Fn1_55D6CObject *value) {
 extern void lbl_8006DBAC(void *value);
 extern void fn_800781B8(void *value);
 
-typedef struct {
-    u8 unk_00[8];
-    void *unk_08;
-    u8 unk_0C[0x30];
-    u16 unk_3C;
-    u8 unk_3E[2];
-    u8 unk_40[0x28];
-    void *unk_68;
-} Fn1_55EA0Object;
+/* Walks the node's four light slots by stepping a pointer through the node (retail: +4 per slot). */
+#define FONTD_LIGHT(cur) ((cur)[LAYOUT_OFFSETOF(ObjPutNode, lights) / sizeof(void *)])
 
 
-void fn_1_55EA0(Fn1_55EA0Object *value) {
-    Fn1_55EA0Object * entry;
+void fn_1_55EA0(ObjPutNode *value) {
+    void ** entry;
     s32 lab_t0__2;
     s32 lab_t0_;
     u32 lab_t0;
     s32 offset;
-    Fn1_55EA0Object * entry_2;
-    lbl_8006DBAC((u8 *)value + 0xc);
+    void ** entry_2;
+    lbl_8006DBAC(value->mtx);
     fn_80072558();
-    fn_1_56470((u8 *)value + 0x40);
+    fn_1_56470(&value->state);
     fn_1_7BEAC(value->unk_3C);
 
     {
@@ -1003,38 +942,36 @@ void fn_1_55EA0(Fn1_55EA0Object *value) {
         s32 i;
         Obj_1_bss_6C7CC *state;
 
-        entry = value;
+        entry = (void **)value;
         state = (Obj_1_bss_6C7CC *)&lbl_1_bss_6C7CC;
         for (i = 0; i < 4; i++) {
-            if (((0) != entry->unk_68)) {
+            if (((0) != FONTD_LIGHT(entry))) {
                 lab_t0 = i;
                 lab_t0_ = lab_t0;
-                fn_800749B0(lab_t0_, entry->unk_68);
+                fn_800749B0(lab_t0_, FONTD_LIGHT(entry));
             } else if ((__rlwnm(state->unk_0, ((u32)(i + 1) % 32), 31, 31) != 0)) {
                 lab_t0__2 = i;
                 fn_800749B0(lab_t0__2, 0);
             }
-            entry = (Fn1_55EA0Object *)((u8 *)entry + 4);
+            entry++;
         }
     }
 
-    fn_800781B8(value->unk_08);
+    fn_800781B8(value->obj);
     fn_1_56554();
 
     {
-        u32 *table;
         Obj_1_bss_6C7CC *state;
 
         s32 j;
 
         state = (Obj_1_bss_6C7CC *)&lbl_1_bss_6C7CC;
-        table = (u32 *)&lbl_801A66CC;
-        entry_2 = value;
-        for (j = 0, offset = 0; j < 4; j++, offset += 0x30, entry_2 = (Fn1_55EA0Object *)((u8 *)entry_2 + 4)) {
+        entry_2 = (void **)value;
+        for (j = 0, offset = 0; j < 4; j++, offset += sizeof(ObjPutMtx), entry_2++) {
             if ((__rlwnm(state->unk_0, ((u32)(j + 1) % 32), 31, 31) != 0)) {
                 lab_t0__2 = j;
-                fn_800749B0(lab_t0__2, (((0xe0) + ((u8 *)*table)) + offset));
-            } else if ((entry_2->unk_68) != 0) {
+                fn_800749B0(lab_t0__2, (((LAYOUT_OFFSETOF(ObjPutWork, lights)) + ((u8 *)lbl_801A66CC)) + offset));
+            } else if ((FONTD_LIGHT(entry_2)) != 0) {
                 lab_t0__2 = j;
                 fn_800749B0(lab_t0__2, 0);
             }

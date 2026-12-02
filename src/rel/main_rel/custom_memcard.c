@@ -5,6 +5,8 @@
 #define lbl_1_bss_8CA40 _cm_lbl_1_bss_8CA40
 #include "rel/main_rel/custom_memcard.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/rob_offsets.h"
+#include "rel/main_rel/rob_size.h"
 #undef lbl_1_bss_8CA40
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_8CA40[];
@@ -347,15 +349,17 @@ s32 fn_1_1318D4(void) {
 extern void fn_1_F7870(void *);
 extern void fn_8006F038(void *arg0, void *arg1, s16 arg2);
 
+/* a view of Fn8E7D0Car (rob_car.h): the pads take the host offsets from rob_offsets.h */
 typedef struct {
-    u8 pad_0[0x98];
+    u8 pad_0[ROB_VIEW_OFF(0x98, unk_98)];
     u8 unk_98;
-    u8 pad_99[0xF];
+    u8 pad_99[ROB_VIEW_OFF(0xA8, unk_A8) - ROB_VIEW_OFF(0x98, unk_98) - 1];
     f32 unk_A8;
     f32 unk_AC;
     f32 unk_B0;
-    u8 pad_B4[0x4E0 - 0xB4];
+    u8 pad_B4[FZGX_ROB_SIZE - ROB_VIEW_OFF(0xA8, unk_A8) - 12];
 } EntryObj;
+typedef char fzgx_entry_obj_size_check[sizeof(EntryObj) == FZGX_ROB_SIZE ? 1 : -1];
 
 extern void OSReport(const char *, ...);
 extern void lbl_8006DCDC(void);
@@ -394,7 +398,7 @@ void fn_1_13198C(s16 idx, void *a1, void *a2, EntryObj *a3, EntryObj *a4, s32 mo
         return;
     }
 
-    cur = (EntryObj *)((u8 *)a3 + id * 0x4E0);
+    cur = (EntryObj *)((u8 *)a3 + id * sizeof(EntryObj));
     if (0 == cur) {
         OSReport((const char *)&lbl_1_data_41928);
         return;
@@ -431,7 +435,7 @@ void fn_1_13198C(s16 idx, void *a1, void *a2, EntryObj *a3, EntryObj *a4, s32 mo
         fn_1_13C16C();
     }
 
-    p = (EntryObj *)((u8 *)a4 + id * 0x9C0);
+    p = (EntryObj *)((u8 *)a4 + id * (2 * sizeof(EntryObj)));
     for (i = 0; i < (s16)fn_1_12CB04(e); i++) {
         if (p != 0) {
             p->unk_A8 = lbl_1_rodata_861C;

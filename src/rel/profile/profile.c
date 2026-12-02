@@ -10,6 +10,8 @@
 #include "rel/profile/profile_state.h"
 #include "rel/profile/profile_scene.h"
 #include "game/main_rel/car_types.h"
+#include "rel/profile/profile_slot.h"
+#include "rel/main_rel/rob_offsets.h"
 
 struct fn_16_2528_lbl_16_bss_860C0 {
     s16 unk_0;
@@ -18,45 +20,11 @@ struct fn_16_2528_lbl_16_bss_860C0 {
     s16 unk_6;
 };
 
-struct ProfileSub {
-    u8 *handle;
-    s16 id;
-    u8 pad6[0x4E8 - 6];
-};
-
-typedef struct {
-    s16 unk_00;
-    u8 pad_02[2];
-    u32 unk_04;
-    s16 unk_08;
-    s16 unk_0a;
-    s16 unk_0c;
-    s16 unk_0e;
-    f32 unk_10, unk_14, unk_18, unk_1c, unk_20, unk_24;
-    s16 unk_28;
-    s16 unk_2a;
-    u32 unk_2c;
-    s16 unk_30;
-    u8 pad_32[0x1a];
-    u32 unk_4c;
-    s16 unk_50;
-    s16 unk_52;
-    s16 unk_54;
-    u8 pad_56[2];
-    s16 unk_58;
-    s16 unk_5a;
-    u32 unk_5c;
-    u32 unk_60;
-    void *(*unk_64)(void);
-    u32 unk_68;
-    struct ProfileSub subs[3];
-    u8 pad_F24[0x140C - 0xF24];
-} Struct_lbl_1_bss_8B614;
 
 struct Sub {
     u8 *handle;
     s16 id;
-    u8 pad6[0x4E8 - 6];
+    u8 pad6[PROFILE_SLOT_SIZE - sizeof(u8 *) - 2];
 };
 
 struct fn_16_1038_State {
@@ -92,16 +60,18 @@ typedef struct Course {
     StringTable *table;
 } Course;
 
+/* Fn8E7D0Part's slot 0 (rob_offsets.h places its members) */
 typedef struct {
-    u8 pad0[0x8];
+    u8 pad0[ROB_VIEW_OFF(0x8, part_unk_8)];
     struct Course *field_8;
     void *field_c;
 } Slot;
 
+/* a Rob object and the head of the slot after it (PROFILE_SLOT_SIZE bytes) */
 typedef struct {
-    u8 obj[0x148];
+    u8 obj[ROB_VIEW_OFF(0x148, unk_148)];
     Slot slot;
-    u8 pad[0x4E8 - 0x148 - sizeof(Slot)];
+    u8 pad[PROFILE_SLOT_SIZE - ROB_VIEW_OFF(0x148, unk_148) - sizeof(Slot)];
 } ProfileObjSlot;
 
 struct fn_16_14D4_State {
@@ -117,7 +87,7 @@ struct fn_16_14D4_State {
     u8 pad5A[2];
     u32 arg5C;
     u32 arg60;
-    u8 pad64[0x10];
+    u8 pad64[PROFILE_CAR0_PAD];
     ProfileObjSlot car0;
     ProfileObjSlot cars[4];
 };
@@ -259,7 +229,7 @@ struct Sig_fn_1_95120_Fn195120Data { u8 unk_00[0x4C]; f32 value_50; f32 value_4C
 
 typedef struct Sig_fn_1_95120_Fn195120Owner Sig_fn_1_95120_Fn195120Owner;
 
-struct Sig_fn_1_95120_Fn195120Owner { u8 unk_00[8]; Sig_fn_1_95120_Fn195120Data *data; };
+struct Sig_fn_1_95120_Fn195120Owner { u8 unk_00[ROB_VIEW_OFF(0x8, part_unk_8)]; Sig_fn_1_95120_Fn195120Data *data; };
 
 struct fn_16_1A24_lbl_16_data_82B34 { uptr unk_0[8]; };
 
@@ -37468,10 +37438,15 @@ struct fn_16_18CC_Entry {
     s16 unk_C;
     u8 pad_E[0x4A];
     s16 unk_58;
-    u8 pad_5A[0x1A];
+    u8 pad_5A[0x1A + PROFILE_CAR0_PAD - 0x10];
     Sig_fn_1_8F494_Fn1_8F494_Object obj; /* 0x74 */
-    u8 pad_8C[0x4E8 - 0x8C];
+    u8 pad_8C[PROFILE_SLOT_SIZE - (0x74 + PROFILE_CAR0_PAD - 0x10) - sizeof(Sig_fn_1_8F494_Fn1_8F494_Object)];
 };
+/* the Rob object of slot 0 lies PROFILE_SLOT_HEAD past the head of subs[0], whichever view names it */
+typedef char fzgx_profile_car0_state_check[(PROFILE_OFFSETOF(struct fn_16_14D4_State, car0) == PROFILE_OFFSETOF(Struct_lbl_1_bss_8B614, subs) + PROFILE_SLOT_HEAD) ? 1 : -1];
+typedef char fzgx_profile_car0_entry_check[(PROFILE_OFFSETOF(struct fn_16_18CC_Entry, obj) == PROFILE_OFFSETOF(Struct_lbl_1_bss_8B614, subs) + PROFILE_SLOT_HEAD) ? 1 : -1];
+typedef char fzgx_profile_entry_size_check[(sizeof(struct fn_16_18CC_Entry) == PROFILE_SLOT_SIZE) ? 1 : -1];
+typedef char fzgx_profile_slot_size_check[(sizeof(ProfileObjSlot) == PROFILE_SLOT_SIZE && sizeof(struct Sub) == PROFILE_SLOT_SIZE) ? 1 : -1];
 
 #pragma opt_propagation off
 void fn_16_18CC(void) {
@@ -37605,7 +37580,7 @@ s16 fn_16_1A24(void) {
             v14 = (u8 *)p_lbl_1_bss_8B614;
             for (v13 = 0; (s16)v13 < (s16)fn_1_12CB04(p_lbl_1_bss_8B614->unk_0c); v13++) {
                 fn_1_933D8((Sig_fn_1_933D8_CarObject *)&((struct fn_16_14D4_State *)v14)->cars[0], &((struct fn_16_14D4_State *)v14)->cars[0].slot, v12);
-                v14 += 0x4e8;
+                v14 += sizeof(ProfileObjSlot);
             }
             lbl_1_bss_8B614.unk_00++;
             lbl_1_bss_8B614.unk_00 &= 7;

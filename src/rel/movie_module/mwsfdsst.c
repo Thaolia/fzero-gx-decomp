@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/mwsst.h"
+#include "sofdec/mws_player.h"
 
 typedef struct fn_12_3B15C_SJCK {
     unsigned char *data;
@@ -132,18 +133,11 @@ void fn_12_3B15C(MwsStHandle_u2 *handle) {
 /* fzgx:begin fn_12_3B2EC */
 /* --- rel/movie_module/fn_12_3B2EC.c --- */
 
-typedef struct MwsStPlayerPrefix {
-    unsigned char reserved_000[0x40];
-    SfdHandle *player;
-    unsigned char reserved_044[424];
-    MwsStHandle_u2 sound;
-} MwsStPlayerPrefix;
-
 extern int fn_12_26734(SfdHandle *handle, int element_id, fn_12_3B15C_SJ *stream, void (*callback)(void *, u32), void *callback_argument);
 
-void fn_12_3B2EC(MwsStPlayerPrefix *wrapper) {
-    MwsStHandle_u2 *sound = &wrapper->sound;
-    SfdHandle *player = wrapper->player;
+void fn_12_3B2EC(MwsPlayer *wrapper) {
+    MwsStHandle_u2 *sound = (MwsStHandle_u2 *)&wrapper->sound;
+    SfdHandle *player = wrapper->sfd;
     MwsStHandle_u2 *backend = sound->backend;
     fn_12_3B15C_SJ *stream = sound->stream;
     int element_id = sound->element_id;
@@ -216,37 +210,25 @@ int MWSST_GetStat(MwsStHandle *handle) {
 /* fzgx:end MWSST_GetStat */
 
 /* fzgx:begin fn_12_3B540 */
-typedef struct MovieObject {
-    s32 state;
-    u8 pad[0x10];
-    void *movie;
-} MovieObject;
-
-typedef struct MovieModule {
-    u8 pad[0x18];
-    void (*callback)(void *, void *);
-} MovieModule;
-
-
-void fn_12_3B540(MovieObject *self) {
-    MovieModule *module = (MovieModule *)lbl_12_data_E90[0];
+void fn_12_3B540(MwsStHandle_u2 *self) {
+    fn_12_3B15C_MwsStManagerInterface *module = (*((fn_12_3B15C_MwsStManager *)&lbl_12_data_E90)).interface;
     s32 result;
 
     if (module == 0) {
         result = 0;
-    } else if (self->state != 1) {
+    } else if (self->active != 1) {
         result = 0;
-    } else if (self->movie == 0) {
+    } else if (self->backend == 0) {
         result = 0;
     } else {
         result = 1;
     }
 
     if (result == 1) {
-        void *movie = self->movie;
+        void *movie = self->backend;
 
-        if (module != 0 && module->callback != 0) {
-            module->callback(movie, module);
+        if (module != 0 && module->stop != 0) {
+            ((void (*)(void *, void *))module->stop)(movie, module);
         }
     }
 }

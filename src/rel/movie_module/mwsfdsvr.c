@@ -2,55 +2,7 @@
 #include "sofdec/mwsfdlib_state.h"
 #include "layout_check.h"
 #include "sofdec/mws_player.h"
-
-typedef void (*MwsServerBorderCallback)(void *object);
-
-
-/* The enter/leave server border callbacks. Retail keeps them in the work's header at 0x40; the LP64 header
- * (mwsfdlib_state.h) has no room for pointers there, so they sit at MWS_WORK_BORDERS_OFFSET. */
-typedef struct MwsServerBorders {
-    MwsServerBorderCallback enter_server;
-    void *enter_server_object;
-    MwsServerBorderCallback leave_server;
-    void *leave_server_object;
-} MwsServerBorders;
-
-#if FZGX_RETAIL_LAYOUT
-#define MWS_WORK_BORDERS MwsServerBorders borders;
-#define MWS_WORK_BORDERS_TAIL
-#else
-#define MWS_WORK_BORDERS unsigned char reserved_04C[0x10];
-#define MWS_WORK_BORDERS_TAIL unsigned char pad_1A38[MWS_WORK_BORDERS_OFFSET - 0x1A38]; MwsServerBorders borders;
-#endif
-#define MWS_BORDERS(work) (&(work)->borders)
-
-typedef struct MwsLibraryWork {
-    int reserved_000;
-    float frame_rate;
-    int max_width;
-    int decoder_count;
-    int server_mode;
-    unsigned char reserved_014[0x10];
-    int sleeping_server;
-    unsigned char reserved_028[MWS_WORD_USE_PICTURE_USER_DATA * 4 - 0x28];
-    int use_picture_user_data;
-    int pause_border;
-    MWS_WORK_BORDERS
-    int reserved_050;
-    s32 server_flag;
-    s32 server_lock;
-    unsigned char reserved_05C[0x08];
-    int error_code;
-    MWS_WORK_TAIL_PAD
-    MwsPlayer players[8];
-    MWS_WORK_BORDERS_TAIL
-} MwsLibraryWork;
-typedef char mwssvr_players_check[LAYOUT_OFFSETOF(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
-#if !FZGX_RETAIL_LAYOUT
-typedef char mwssvr_borders_check[LAYOUT_OFFSETOF(MwsLibraryWork, borders) == MWS_WORK_BORDERS_OFFSET ? 1 : -1];
-#endif
-typedef char mwssvr_error_check[LAYOUT_OFFSETOF(MwsLibraryWork, error_code) == MWS_WORD_ERROR_CODE * 4 ? 1 : -1];
-typedef char mwssvr_pic_check[LAYOUT_OFFSETOF(MwsLibraryWork, use_picture_user_data) == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
+#include "sofdec/mws_library_work.h"
 
 typedef struct fn_12_3AC70_MovieObject fn_12_3AC70_MovieObject;
 typedef struct fn_12_3ACD0_MovieObject fn_12_3ACD0_MovieObject;

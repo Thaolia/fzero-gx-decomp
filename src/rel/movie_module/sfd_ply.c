@@ -8,6 +8,14 @@ typedef struct SfdTransportInterface SfdTransportInterface;
 #include "sofdec/sj.h"
 #include "sofdec/sfd_movie.h"
 
+/* The buffer array of the movie object, reached through the handle fn_12_2C0F8_SfdHandle views. */
+typedef struct SfdBufferView {
+    struct {
+        unsigned char padding_buffers[SFD_BUFFER_BASE];
+        SfdBufferBody buffers[SFD_BUFFER_COUNT];
+    } view_buffers;
+} SfdBufferView;
+
 typedef struct fn_12_2CC24_MovieModuleState {
     u8 _pad_0[0x44];
     u32 field_44;
@@ -31,20 +39,6 @@ struct fn_12_2B634_MovieModule {
     int field_48;
     int field_4c;
 };
-
-typedef struct SfdBufferSupply {
-    union {
-        unsigned char padding_extent[24];
-        struct {
-            unsigned char padding_stream_joint[4];
-            SJ *stream_joint;
-        } view_stream_joint;
-        struct {
-            unsigned char padding_buffer_size[12];
-            int buffer_size;
-        } view_buffer_size;
-    } fields;
-} SfdBufferSupply;
 
 typedef struct SfplyHandle {
     u8 unknown_0000[0x44];
@@ -95,34 +89,6 @@ typedef struct SfdTimerState {
         } view_field_0288;
     } fields;
 } SfdTimerState;
-
-typedef struct SfdBufferRingWork {
-    union {
-        unsigned char padding_extent[60];
-        struct {
-            SfdBufferSupply supply;
-        } view_supply;
-    } fields;
-} SfdBufferRingWork;
-
-typedef union SfdBufferWork {
-    union {
-        unsigned char padding_extent[60];
-        struct {
-            SfdBufferRingWork ring;
-        } view_ring;
-    } fields;
-} SfdBufferWork;
-
-typedef struct SfdBufferState {
-    union {
-        unsigned char padding_extent[116];
-        struct {
-            unsigned char padding_work[16];
-            SfdBufferWork work;
-        } view_work;
-    } fields;
-} SfdBufferState;
 
 typedef struct fn_12_2C0F8_SfdHandle fn_12_2C0F8_SfdHandle;
 
@@ -196,10 +162,6 @@ struct fn_12_2C0F8_SfdHandle {
             SfdTimerState timer_state;
         } view_timer_state;
         struct {
-            unsigned char padding_buffers[4416];
-            SfdBufferState buffers[8];
-        } view_buffers;
-        struct {
             unsigned char padding_transports[6816];
             SfdTransportState transports[9];
         } view_transports;
@@ -224,28 +186,6 @@ typedef struct Sig_fn_12_248D4_MovieModule {
  u32 unk_00; u8 pad_04[8]; u32 unk_0c; u8 pad_10[0x80]; u32 unk_90;
 } Sig_fn_12_248D4_MovieModule;
 
-typedef struct MovieObjVtbl {
-    void *pad[9];
-    int (*func_24)(MovieObj *obj, int arg);
-} MovieObjVtbl;
-
-struct MovieObj {
-    MovieObjVtbl *vtbl;
-};
-
-typedef struct MovieSub {
-    int field_0;
-    MovieObj *obj;
-    int field_8;
-    int field_c;
-} MovieSub;
-
-typedef struct MovieEntry {
-    int field_0;
-    MovieSub sub;
-    u8 pad_14[0x60];
-} MovieEntry;
-
 typedef struct MovieModule_u1 {
     u8 pad_0000[0x48];
     int field_48;
@@ -256,9 +196,7 @@ typedef struct MovieModule_u1 {
     u8 pad_0970[0xf00 - 0x970];
     int field_f00;
     int field_f04;
-    u8 pad_0f08[0x114c - 0xf08];
-    MovieEntry entries[1];
-    u8 pad_11c0[0x1b38 - 0x11c0];
+    u8 pad_0f08[0x1b38 - 0xf08];
     int field_1b38;
 } MovieModule_u1;
 
@@ -338,7 +276,7 @@ int fn_12_2EAC4(fn_12_2C0F8_SfdHandle *handle);
 extern u32 fn_12_2ADDC(uptr arg0, u32 arg1);
 extern int fn_12_332DC(int a, int b, int c, int d);
 extern int fn_12_2BE3C(MovieModule_u1 *module);
-extern int fn_12_226D0(SfdHandle *handle, SfdBufferSupply *supply);
+extern int fn_12_226D0(SfdMovie *handle, SfdSupply *supply);
 extern int fn_12_2AD78(struct fn_12_2B634_MovieModule *module);
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
 extern void fn_12_248E8(MovieModule_u1 *self);
@@ -382,7 +320,7 @@ s32 fn_12_2B188(void *arg0, void *arg1) {
     if (fn_12_24990((uptr)arg0)) {
         return fn_12_24A88(0, 0xff000139);
     } else {
-        return fn_12_226D0( (SfdHandle *)(void *)(arg0), (SfdBufferSupply *)(void *)(arg1));
+        return fn_12_226D0( (SfdMovie *)(void *)(arg0), (SfdSupply *)(void *)(arg1));
     }
 }
 /* fzgx:end fn_12_2B188 */
@@ -840,10 +778,11 @@ static inline int busy(MovieModule_u1 *module) {
 }
 
 static inline int full(MovieModule_u1 *module) {
-    MovieSub *sub = &module->entries[module->field_1b38].sub;
-    int v = sub->obj->vtbl->func_24(sub->obj, 1);
+    SfdBufferRingBody *ring = &((SfdBufferView *)module)->view_buffers.buffers[module->field_1b38].work.ring;
+    SJ *stream_joint = (SJ *)SFD_BUFFER_SJ_R(ring, module, module->field_1b38);
+    int v = stream_joint->interface->get_num_data(stream_joint, 1);
 
-    if (v >= sub->field_c * 80 / 100 || v >= ((int)fn_12_2D73C( (u8 *)(MovieModule_u1 *)(module), 0x46))) {
+    if (v >= ring->buffer_size * 80 / 100 || v >= ((int)fn_12_2D73C( (u8 *)(MovieModule_u1 *)(module), 0x46))) {
         return 1;
     }
     return 0;
@@ -910,13 +849,11 @@ static inline int sfply_StopTr(fn_12_2C0F8_SfdHandle *handle) {
 static inline int sfply_IsVidBufFull(fn_12_2C0F8_SfdHandle *handle) {
     int buffer_index =
         handle->fields.view_transports.transports[2].fields.view_parameter_10.parameter_10;
-    SfdBufferRingWork *ring = &handle->fields.view_buffers.buffers[buffer_index]
-                                   .fields.view_work.work.fields.view_ring.ring;
-    int data_size =
-        ring->fields.view_supply.supply.fields.view_stream_joint.stream_joint->interface->get_num_data(
-                ring->fields.view_supply.supply.fields.view_stream_joint.stream_joint, 1);
+    SfdBufferRingBody *ring = &((SfdBufferView *)handle)->view_buffers.buffers[buffer_index].work.ring;
+    SJ *stream_joint = (SJ *)SFD_BUFFER_SJ_R(ring, handle, buffer_index);
+    int data_size = stream_joint->interface->get_num_data(stream_joint, 1);
     if (data_size >=
-            (ring->fields.view_supply.supply.fields.view_buffer_size.buffer_size * 80) / 100 ||
+            (ring->buffer_size * 80) / 100 ||
         data_size >= ((int)fn_12_2D73C( (u8 *)(fn_12_2C0F8_SfdHandle *)(handle), 0x46))) {
         return 1;
     }
@@ -1017,13 +954,11 @@ static inline int sfply_IsTermAny(fn_12_2C0F8_SfdHandle *handle) {
 static inline int sfply_IsAudBufFull(fn_12_2C0F8_SfdHandle *handle) {
     int buffer_index =
         handle->fields.view_transports.transports[3].fields.view_parameter_10.parameter_10;
-    SfdBufferRingWork *ring = &handle->fields.view_buffers.buffers[buffer_index]
-                                   .fields.view_work.work.fields.view_ring.ring;
-    int data_size =
-        ring->fields.view_supply.supply.fields.view_stream_joint.stream_joint->interface->get_num_data(
-                ring->fields.view_supply.supply.fields.view_stream_joint.stream_joint, 1);
+    SfdBufferRingBody *ring = &((SfdBufferView *)handle)->view_buffers.buffers[buffer_index].work.ring;
+    SJ *stream_joint = (SJ *)SFD_BUFFER_SJ_R(ring, handle, buffer_index);
+    int data_size = stream_joint->interface->get_num_data(stream_joint, 1);
     return data_size >=
-           (ring->fields.view_supply.supply.fields.view_buffer_size.buffer_size * 80) / 100;
+           (ring->buffer_size * 80) / 100;
 }
 
 static inline int sfply_IsBpaOff(fn_12_2C0F8_SfdHandle *handle) {

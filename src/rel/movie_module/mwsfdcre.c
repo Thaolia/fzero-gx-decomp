@@ -5,24 +5,26 @@
 #include "fzgx_run.h"
 #include "sofdec/mwsfdlib_state.h"
 #include "sofdec/mws_player.h"
+#include "sofdec/mws_library_work.h"
+#include "sofdec/sfd_media_info.h"
 #include "sofdec/mws_create.h"
+
+/* The supply fn_12_2B188 hands to fn_12_226D0 (SfdSupply in sfd_transport.h, which this TU's own
+ * declarations cannot include). */
+typedef struct MovieRequest {
+    int flags;
+    SJ *movie;
+    unsigned char *data;
+    int data_size;
+    int data_type;
+    int data_flags;
+} MovieRequest;
 
 typedef void *SfdCallbackObject;
 
 typedef void (*SfdErrorCallback)(SfdCallbackObject object, int error);
 
 typedef struct SfxHandle SFXHandle;
-
-typedef struct Sig_fn_12_23E0C_MovieState {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[0x06];
-    void *unk_08;
-    void *unk_0c;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} Sig_fn_12_23E0C_MovieState;
 
 struct mwsfdcre____rodata_0 {
     unsigned char padding_0[580];
@@ -37,16 +39,6 @@ struct mwsfdcre____rodata_0 {
 
 
 
-typedef struct MovieRequest {
-    u32 flags;
-    void* movie;
-    u32 data;
-    u32 data_size;
-    u32 data_type;
-    u32 data_flags;
-} MovieRequest;
-
-typedef void (*MwsFreeFn)(void *object, void *memory);
 
 
 typedef struct MwsPlayerInterface {
@@ -57,29 +49,8 @@ typedef struct MW_PLY_OBJ {
     struct MwsPlayerInterface *interface;
 } MW_PLY_OBJ;
 
-typedef void *(*MwsMallocFn)(void *object, s32 size);
-
 typedef MW_PLY_OBJ *MWPLY;
 
-typedef struct MwsLibraryWork {
-    int field_00;
-    float frame_rate;
-    int video_frequency;
-    int frame_pool;
-    int field_10;
-    unsigned char reserved_014[0x14];
-    MwsMallocFn malloc_fn;
-    MwsFreeFn free_fn;
-    void *allocator_object;
-    unsigned char reserved_034[0x34];
-    MwsPlayer players[8];
-} MwsLibraryWork;
-#ifndef __MWERKS__
-/* mwsfdlib.c's work view (include/sofdec/mwsfdlib_state.h) takes these as its LP64 layout */
-typedef char mwscre_player_size_check[sizeof(MwsPlayer) == MWS_PLAYER_SIZE ? 1 : -1];
-typedef char mwscre_players_check[__builtin_offsetof(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
-typedef char mwscre_reserved_check[__builtin_offsetof(MwsLibraryWork, reserved_034) + 0x4 == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
-#endif
 
 
 
@@ -92,23 +63,6 @@ typedef struct MwsPictureUserWork {
     unsigned char element_buffer[0x7C0];
 } MwsPictureUserWork;
 
-typedef struct MovieModule {
-    u8 pad_0x00[0x40];
-    void* player;
-    u8 pad_0x44[0xE4];
-    void* movie;
-    void* movie_data_alt;
-    u32 movie_data_alt_1;
-    u32 movie_data_alt_2;
-    u32 movie_data_alt_3;
-    u32 movie_data_1;
-    u32 movie_data_2;
-    u32 movie_data_3;
-    u32 movie_data_4;
-    void* movie_data;
-    u32 movie_data_5;
-    u32 movie_data_6;
-} MovieModule;
 
 extern void MWSFSVM_Error(const char *format, ...);
 extern MwsLibraryWork *fn_12_38DBC(void);
@@ -124,7 +78,7 @@ extern void *memset(void *, int, unsigned long);
 extern u32 fn_12_38AE0(void);
 extern int fn_12_2A434(SfdHandle *sfd, void *buffer, int count, int stride);
 extern int fn_12_2D888(u8 *base, int index, int value);
-extern int fn_12_2A5C8(MovieModule *arg0, int arg1, int arg2);
+extern int fn_12_2A5C8(void *arg0, int arg1, int arg2);
 extern SJ *fn_80058498(void *buffer, int size, int extra_size);
 extern SJ *fn_80057B9C(void *buffer, int size);
 extern int fn_12_2D500(SfdHandle *sfd, int index, void **value);
@@ -179,10 +133,10 @@ extern char lbl_12_rodata_221C[33];
 extern char lbl_12_rodata_2240[45];
 extern int fn_12_38704(MwsCreateParams *params);
 extern int fn_12_35DB4(int width, int height);
-extern s32 fn_12_35548(void *);
+extern s32 fn_12_35548(MwsCreateParams *);
 extern char lbl_12_rodata_1E18[40];
 extern char lbl_12_rodata_1E40[41];
-extern void fn_12_23E0C(void *, s32, Sig_fn_12_23E0C_MovieState *);
+extern void fn_12_23E0C(void *, s32, SfdMediaInfo *);
 extern void fn_12_336CC(const void *data, u32 size, void *out);
 extern const char lbl_12_rodata_1E6C[0x20];
 extern const char lbl_12_rodata_1E8C[];
@@ -255,7 +209,7 @@ typedef struct OutBlock {
 void fn_12_35E84(uptr arg0, s32 arg1, void *arg2) {
     uptr x;
     OutBlock loc_8;
-    u8 loc_28[0x48];
+    union { SfdMediaInfo info; u8 raw[0x48]; } loc_28;
     s32 flag;
     s32 valid;
 
@@ -266,31 +220,31 @@ void fn_12_35E84(uptr arg0, s32 arg1, void *arg2) {
         MWSFSVM_Error(lbl_12_rodata_1E40);
     } else {
         memset(&loc_8, 0, sizeof(loc_8));
-        fn_12_23E0C((void *)arg0, arg1, (Sig_fn_12_23E0C_MovieState *)loc_28);
-        if ((s8)loc_28[0x00] == 0 || (s8)loc_28[0x01] == 0) {
+        fn_12_23E0C((void *)arg0, arg1, &loc_28.info);
+        if ((s8)loc_28.info.unk_00 == 0 || (s8)loc_28.info.unk_01 == 0) {
             *(OutBlock *)arg2 = loc_8;
             ((OutBlock *)arg2)->f0 = 0;
         } else {
             flag = 0;
-            if (*(u32 *)(loc_28 + 0x04) == 0) {
-                if (*(u32 *)(loc_28 + 0x08) != 0) {
-                    if (*(u32 *)(loc_28 + 0x0c) == 0) {
+            if ((uptr)loc_28.info.unk_04 == 0) {
+                if ((uptr)loc_28.info.unk_08 != 0) {
+                    if ((uptr)loc_28.info.unk_0c == 0) {
                         flag = 2;
                     }
                 }
             } else {
-                if (*(u32 *)(loc_28 + 0x0c) == 0) {
+                if ((uptr)loc_28.info.unk_0c == 0) {
                     flag = 3;
                 } else {
                     flag = 1;
                 }
             }
             loc_8.f1 = flag;
-            loc_8.f2 = *(s32 *)(loc_28 + 0x14);
-            loc_8.f3 = *(s32 *)(loc_28 + 0x18);
-            loc_8.f4 = *(s32 *)(loc_28 + 0x20);
-            loc_8.f5 = *(s32 *)(loc_28 + 0x2c);
-            loc_8.f6 = (s8)loc_28[0x28];
+            loc_8.f2 = loc_28.info.unk_14;
+            loc_8.f3 = loc_28.info.unk_18;
+            loc_8.f4 = loc_28.info.unk_20;
+            loc_8.f5 = loc_28.info.unk_2c;
+            loc_8.f6 = (s8)loc_28.info.unk_28;
             fn_12_336CC((const void *)arg0, arg1, &loc_8);
             if (loc_8.f1 == 0) {
                 valid = 0;
@@ -614,8 +568,8 @@ static inline void mwsfcre_SetSfdCond(MwsPlayer *player, MwsLibraryWork *work) {
     void *sfd;
 
     sfd = player->sfd;
-    pool = work->frame_pool;
-    frequency = work->video_frequency;
+    pool = work->decoder_count;
+    frequency = work->max_width;
     fn_12_2D888(sfd, 8, 0);
     fn_12_2D888(sfd, 1, 1);
     fn_12_2D888(sfd, 0, 0);
@@ -722,7 +676,7 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     player->sleeping_server = 0;
     fn_12_3A968(player, 0);
     fn_12_3A960(player, 0);
-    player->field_054 = 0;
+    player->movie = 0;
     player->field_084 = 0;
 
     player->stream = fn_12_34F84(player->input_sj);
@@ -1189,8 +1143,8 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
     player->filename_capacity = 0x100;
     player->picture_user_work = picture_user_work;
     player->picture_user_header_size = sizeof(picture_user_work->header);
-    player->picture_user_write = 0;
-    player->picture_user_read = 0;
+    player->user_data = 0;
+    player->user_data_size = 0;
     picture_user = &player->internal_picture_user;
     picture_user->buffer = picture_user_work->element_buffer;
     picture_user->buffer_size = sizeof(picture_user_work->element_buffer);
@@ -1247,34 +1201,34 @@ int fn_12_38340(MwsPlayer *player, MwsCreateParams *params, MwsReferenceBuffers 
 
 
 
-void fn_12_3858C(MovieModule* module) {
-    void* movie;
-    void* player;
+void fn_12_3858C(MwsPlayer* module) {
+    SJ* movie;
+    SfdHandle* player;
     MovieRequest request;
 
-    movie = module->movie;
-    player = module->player;
+    movie = module->supply_sj;
+    player = module->sfd;
     if (movie != NULL) {
-        if (movie == module->movie_data) {
+        if (movie == module->memory_sj) {
             request.flags = 1;
             request.movie = movie;
-            request.data = module->movie_data_5;
-            request.data_size = module->movie_data_6;
+            request.data = module->memory_buffer;
+            request.data_size = module->memory_buffer_size;
             request.data_type = 0;
             request.data_flags = 0;
-        } else if (movie == module->movie_data_alt) {
+        } else if (movie == module->input_sj) {
             request.flags = 0;
             request.movie = movie;
-            request.data = module->movie_data_alt_1;
-            request.data_size = module->movie_data_alt_2;
-            request.data_type = module->movie_data_alt_3;
+            request.data = module->input_buffer;
+            request.data_size = module->input_buffer_size;
+            request.data_type = module->input_buffer_extra_size;
             request.data_flags = 0;
         } else {
-            request.flags = module->movie_data_1;
+            request.flags = module->supply_mode;
             request.movie = movie;
-            request.data = module->movie_data_2;
-            request.data_size = module->movie_data_3;
-            request.data_type = module->movie_data_4;
+            request.data = module->supply_buffer;
+            request.data_size = module->supply_buffer_size;
+            request.data_type = module->supply_buffer_extra_size;
             request.data_flags = 0;
         }
         if (fn_12_2B188(player, &request) != 0) {
@@ -1288,23 +1242,17 @@ void fn_12_3858C(MovieModule* module) {
 /* fzgx:begin fn_12_38680 */
 /* --- rel/movie_module/fn_12_38680.c --- */
 
-typedef struct MovieResource {
-    u8 pad[8];
-    u32 field_8;
-    u32 field_c;
-} MovieResource;
-
-static inline u32 resource_offset(MovieResource *movie) {
+static inline u32 resource_offset(MwsCreateParams *movie) {
     u32 offset;
 
-    offset = ((u32)fn_12_35DB4(movie->field_8, movie->field_c));
+    offset = ((u32)fn_12_35DB4(movie->width, movie->height));
     if (fn_12_35548(movie) == 1) {
         offset += 0x20000;
     }
     return offset;
 }
 
-u32 fn_12_38680(MovieResource *movie) {
+u32 fn_12_38680(MwsCreateParams *movie) {
     u32 base;
 
     if (movie == 0) {
@@ -1312,7 +1260,7 @@ u32 fn_12_38680(MovieResource *movie) {
         return 0;
     }
 
-    base = ((u32)fn_12_38704((MwsCreateParams *)movie));
+    base = ((u32)fn_12_38704(movie));
     return base + resource_offset(movie);
 }
 /* fzgx:end fn_12_38680 */

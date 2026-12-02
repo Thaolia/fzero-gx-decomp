@@ -35,6 +35,19 @@
  "lbl_10_data_2B4": {
   "type": "s8[0x70]"
  },
+ "lbl_10_data_908": {
+  "array": {
+   "dims": [
+    23
+   ],
+   "size": 44
+  },
+  "fields": {
+   "20": "void (*)(void)",
+   "24": "void (*)(void)",
+   "28": "void (*)(void)"
+  }
+ },
  "lbl_10_bss_493A0": {
   "type": "u8[9 * sizeof(StaticDispSet)]"
  },
