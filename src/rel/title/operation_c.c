@@ -19,6 +19,7 @@ extern void fn_1_49410(void);
 #include "font_color.h"
 #include "fzgx_interior.h"
 #include "layout_check.h"
+#include "rel/title/name_entry_option.h"
 /* The head of the name-entry work object (lbl_8_bss_550), enough to place its name: the object's own
  * typedefs repeat per block and some blocks have none. */
 typedef struct {
@@ -1437,7 +1438,7 @@ u8 *base;
 fn_1_49410();
 {
 u8 c = (*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_3A;
-u8 *base = (u8 *)((*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_3C + (*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_D * 0x14);
+const NameEntryOption *base = (const NameEntryOption *)(*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_3C + (*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_D;
 if (c != 0) {
 if (c > 9) {
 var_f31 = (f32)((0.5) + (f64)(f32)(c - 0xA) / (6.0));
@@ -1627,13 +1628,13 @@ memset(buf, 0, 3);
 switch ((*(Obj_4_bss_5680_Target * (*)[1])&lbl_8_bss_550)[0]->unk_F) {
 case 0:
 default:
-var_r4 = (u8 *)(*(uptr *)(base + 4) + *(u16 *)base * 2);
+var_r4 = (u8 *)(base->text[0] + base->cleared * 2);
 break;
 case 1:
-var_r4 = (u8 *)(*(uptr *)(base + 8) + *(u16 *)base * 2);
+var_r4 = (u8 *)(base->text[1] + base->cleared * 2);
 break;
 case 2:
-var_r4 = (u8 *)(*(uptr *)(base + 12) + *(u16 *)base * 2);
+var_r4 = (u8 *)(base->text[2] + base->cleared * 2);
 break;
 }
 strncpy((char *)buf, (const char *)var_r4, 2);
@@ -1665,7 +1666,7 @@ fn_1_4955C((0.5f), (0.5f));
 fn_1_49590((0.300000012f));
 fn_1_495B0(0x80000000U);
 }
-fn_1_4A0D8((const char *)(*(uptr *)(base + 16)));
+fn_1_4A0D8((const char *)base->text[3]);
 fn_1_133DBC(1);
 }
 }
