@@ -6,6 +6,7 @@
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/track_query.h"
 #include "psvec.h"
 #include "mmu_addr.h"
 #include "mathutil_mtxA_translate_col.h"
@@ -1838,10 +1839,8 @@ typedef struct Fn_1_22E8COutput {
 typedef struct { u8 pad_0[0x254]; f32 unk_254; u8 pad_258[0xB4]; f32 unk_30C; u8 pad_310[0x174]; CarBodyLinks links; u8 pad_4A0_pad_310[0x140]; Mtx unk_5E0; } Sig_fn_1_29968_Owner;
 
 /* fn_1_22F90 */
-typedef struct { unsigned char *field00; unsigned char *field04; unsigned char data[0xb8]; } Sig_fn_1_235C8_Fn_1_235C8;
 
 /* fn_1_22F90 */
-typedef struct { unsigned char pad00[0x80]; int field80; unsigned char pad84[0x0c]; int *field90; int *field94; unsigned char pad98[0x04]; int field9c; unsigned char padA0[0x18]; int fieldb8; unsigned char padbc[0x0c]; int fieldc8; unsigned char padcc[0x0c]; int fieldd8; unsigned char pade0[0x40]; int field11c; unsigned char pad120[0x3c]; int field15c; unsigned char tail160[0x9c]; } Sig_fn_1_23640_Fn_1_23640;
 
 /* fn_1_22F90 */
 struct fn_1_22F90_Copy16 { u32 a[4]; };
@@ -3660,9 +3659,9 @@ void fn_1_22B10(struct fn_1_22B10_Arg0 *p, f32 speed);
 void fn_1_22E8C(Fn_1_22E8COutput *self, Fn_1_22E8CInput *source);
 void fn_1_22F90(u8 *arg0, int arg1);
 void fn_1_23500(Fn_1_23500 *self, f32 value);
-void fn_1_235C8(Sig_fn_1_235C8_Fn_1_235C8 *self);
+void fn_1_235C8(TrackQuery *self);
 void fn_1_23610(void *self);
-void fn_1_23640(Sig_fn_1_23640_Fn_1_23640 *self, int value);
+void fn_1_23640(CarProgress *self, int value);
 void fn_1_236CC(Body *b);
 s32 fn_1_239C4(struct fn_1_239C4_Arg0 *arg0, struct fn_1_239C4_Arg0 *arg1);
 int fn_1_248C0(Fn_1_248C0 *self, int arg);

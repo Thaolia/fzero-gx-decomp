@@ -186,7 +186,7 @@ void _prolog(void) {
     s16 i;
 
     lbl_9_bss_8 = fn_1_4630(lbl_801A6410, 0x10, "car_colchg.c", 0x93);
-    lbl_9_bss_4 = fn_1_4630(lbl_801A6410, 0xAE40, "car_colchg.c", 0x94);
+    lbl_9_bss_4 = fn_1_4630(lbl_801A6410, 41 * sizeof(struct Car), "car_colchg.c", 0x94);
     for (i = 0; i < 0x29; i++) {
         lbl_9_bss_4[i].unk_324 = -1;
     }

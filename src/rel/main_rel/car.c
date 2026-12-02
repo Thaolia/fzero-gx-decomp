@@ -11,6 +11,7 @@
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/track_query.h"
 #include "psvec.h"
 #include "lc_mtx.h"
 #include "mathutil_mtxA_set_translate.h"
@@ -7033,7 +7034,7 @@ CarBody *fn_1_83070(void *arg0, void *unused, F83070Setup *items, u32 count)
     for (i = 0; i < count; i++, car++) {
         lbl_1_bss_6D8F4[car->index] = 0;
         for (j = 0; j < 4; j++) {
-            car->unk_488[j] = fn_1_45D0(lbl_801A6410, 0xC0, lbl_1_data_1FFF0, 0x8EE);
+            car->unk_488[j] = fn_1_45D0(lbl_801A6410, sizeof(TrackQuery), lbl_1_data_1FFF0, 0x8EE);
         }
         car->unk_498 = fn_1_45D0(lbl_801A6410, 0x194, lbl_1_data_1FFF0, 0x8EF);
         car->unk_49C = fn_1_45D0(lbl_801A6410, sizeof(CarProgress), lbl_1_data_1FFF0, 0x8F0);
@@ -7186,27 +7187,27 @@ void fn_1_83694(u8 *car)
         flags |= 0x20;
     }
     if (flags == 0x10 || flags == 0x20) {
-        b = *(car + 0x4c3);
+        b = *(car + (uptr)&((struct CarBody *)0)->pad_4B2[17]);
         if ((b & 0xf0) == flags) {
             if ((b & 0xf) < 9) {
                 *(u32 *)car |= 0x20000;
                 if (f3 > 0.0f) {
-                    *(s8 *)(car + 0x614) = 1;
+                    *(s8 *)(car + (uptr)&((struct CarBody *)0)->unk_614) = 1;
                 } else {
-                    *(s8 *)(car + 0x614) = -1;
+                    *(s8 *)(car + (uptr)&((struct CarBody *)0)->unk_614) = -1;
                 }
-                *(f32 *)(car + 0x610) = 0.49f * f3;
+                *(f32 *)(car + (uptr)&((struct CarBody *)0)->unk_610) = 0.49f * f3;
             } else {
-                *(car + 0x4c3) = flags | 0xa;
+                *(car + (uptr)&((struct CarBody *)0)->pad_4B2[17]) = flags | 0xa;
             }
         } else {
-            *(car + 0x4c3) = flags | 0xa;
+            *(car + (uptr)&((struct CarBody *)0)->pad_4B2[17]) = flags | 0xa;
         }
     }
     if (*(f32 *)(car + 0x204) > 0.1f && *(car + 0x197) < 0x1e) {
         *(u32 *)car |= 0x1000;
     }
-    *(u32 *)(car + 0x58c) |= 4;
+    *(u32 *)(car + (uptr)&((struct CarBody *)0)->unk_58C) |= 4;
 }
 /* fzgx:end fn_1_83694 */
 

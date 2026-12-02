@@ -5111,64 +5111,64 @@ s16 fn_10_578C(void *arg0) {
         v30 = *(s16 *)((u8 *)arg0 + 146);
         switch (v30) {
         case 4:
-            old = *(s16 *)((u8 *)arg0 + 300);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_12C);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 300) = next > 29 ? 0 : next < 0 ? 29 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 300)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_12C) = next > 29 ? 0 : next < 0 ? 29 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_12C)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
             break;
         case 6:
-            old = *(s16 *)((u8 *)arg0 + 302);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_12E);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 302) = next > 1 ? 0 : next < 0 ? 1 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 302)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_12E) = next > 1 ? 0 : next < 0 ? 1 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_12E)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
             break;
         case 3:
-            old = *(s16 *)((u8 *)arg0 + 304);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_130);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 304) = next > 1 ? 0 : next < 0 ? 1 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 304)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_130) = next > 1 ? 0 : next < 0 ? 1 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_130)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
             break;
         case 1:
-            old = *(s16 *)((u8 *)arg0 + 306);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_132);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 306) = next > 1 ? 0 : next < 0 ? 1 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 306)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_132) = next > 1 ? 0 : next < 0 ? 1 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_132)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
             break;
         case 7:
-            old = *(s16 *)((u8 *)arg0 + 308);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_134);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 308) = next > 1 ? 0 : next < 0 ? 1 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 308)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_134) = next > 1 ? 0 : next < 0 ? 1 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_134)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
             break;
         case 2:
-            old = *(s16 *)((u8 *)arg0 + 310);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_136);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 310) = next > 1 ? 0 : next < 0 ? 1 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 310)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_136) = next > 1 ? 0 : next < 0 ? 1 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_136)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
             break;
         case 0:
-            old = *(s16 *)((u8 *)arg0 + 314);
+            old = *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_13A);
             next = old + (s16)v26;
-            *(s16 *)((u8 *)arg0 + 314) = next > 20 ? 0 : next < 0 ? 20 : next;
-            if (old != *(s16 *)((u8 *)arg0 + 314)) {
+            *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_13A) = next > 20 ? 0 : next < 0 ? 20 : next;
+            if (old != *(s16 *)((u8 *)arg0 + (uptr)&((struct SelState *)0)->unk_13A)) {
                 fn_1_A2D84(0xA9010000);
                 lbl_801A66A8 = 0;
             }
@@ -5313,13 +5313,13 @@ p_lbl_1_bss_9F8.value = (fn_10_5E94_u8 *)p_lbl_1_bss_9F8.value + 20;
 }
 v29.value = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (146))) ;
 switch (v29.value) {
-case 4: v30 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300))); v31 = v30 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v31 > 29) v31 = 0; else v31 = (fn_10_5E94_s32)v31 < 0 ? 29 : v31; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300))) = v31; if (v30 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 6: v32 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302))); v33 = v32 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v33 > 1) v33 = 0; else v33 = (fn_10_5E94_s32)v33 < 0 ? 1 : v33; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302))) = v33; if (v32 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 3: v34 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304))); v35 = v34 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v35 > 1) v35 = 0; else v35 = (fn_10_5E94_s32)v35 < 0 ? 1 : v35; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304))) = v35; if (v34 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 1: v36 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306))); v37 = v36 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v37 > 1) v37 = 0; else v37 = (fn_10_5E94_s32)v37 < 0 ? 1 : v37; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306))) = v37; if (v36 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 7: v38 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308))); v39 = v38 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v39 > 1) v39 = 0; else v39 = (fn_10_5E94_s32)v39 < 0 ? 1 : v39; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308))) = v39; if (v38 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 2: v40 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312))); v41 = v40 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v41 > 1) v41 = 0; else v41 = (fn_10_5E94_s32)v41 < 0 ? 1 : v41; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312))) = v41; if (v40 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 0: v42 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316))); v43 = v42 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v43 > 20) v43 = 1; else v43 = (fn_10_5E94_s32)v43 < 1 ? 20 : v43; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316))) = v43; if (v42 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 4: v30 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_12C))); v31 = v30 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v31 > 29) v31 = 0; else v31 = (fn_10_5E94_s32)v31 < 0 ? 29 : v31; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300))) = v31; if (v30 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 6: v32 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_12E))); v33 = v32 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v33 > 1) v33 = 0; else v33 = (fn_10_5E94_s32)v33 < 0 ? 1 : v33; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302))) = v33; if (v32 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 3: v34 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_130))); v35 = v34 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v35 > 1) v35 = 0; else v35 = (fn_10_5E94_s32)v35 < 0 ? 1 : v35; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304))) = v35; if (v34 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 1: v36 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_132))); v37 = v36 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v37 > 1) v37 = 0; else v37 = (fn_10_5E94_s32)v37 < 0 ? 1 : v37; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306))) = v37; if (v36 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 7: v38 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_134))); v39 = v38 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v39 > 1) v39 = 0; else v39 = (fn_10_5E94_s32)v39 < 0 ? 1 : v39; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308))) = v39; if (v38 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 2: v40 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_138))); v41 = v40 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v41 > 1) v41 = 0; else v41 = (fn_10_5E94_s32)v41 < 0 ? 1 : v41; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312))) = v41; if (v40 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 0: v42 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_13C))); v43 = v42 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v43 > 20) v43 = 1; else v43 = (fn_10_5E94_s32)v43 < 1 ? 20 : v43; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316))) = v43; if (v42 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
 case 5: break;
 }
 if (v29.value != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (146))) ) {

@@ -7,6 +7,7 @@
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/track_query.h"
 #include "psvec.h"
 #include "mathutil_mtxA_set_translate.h"
 #include "fpscr_floorf.h"
@@ -2247,10 +2248,8 @@ typedef struct Fn_1_22E8COutput {
 typedef struct { u8 pad_0[0x254]; f32 unk_254; u8 pad_258[0xB4]; f32 unk_30C; u8 pad_310[0x174]; CarBodyLinks links; u8 pad_4A0_pad_310[0x140]; Mtx unk_5E0; } Sig_fn_1_29968_Owner;
 
 /* fn_1_22F90 */
-typedef struct { unsigned char *field00; unsigned char *field04; unsigned char data[0xb8]; } Sig_fn_1_235C8_Fn_1_235C8;
 
 /* fn_1_22F90 */
-typedef struct { unsigned char pad00[0x80]; int field80; unsigned char pad84[0x0c]; int *field90; int *field94; unsigned char pad98[0x04]; int field9c; unsigned char padA0[0x18]; int fieldb8; unsigned char padbc[0x0c]; int fieldc8; unsigned char padcc[0x0c]; int fieldd8; unsigned char pade0[0x40]; int field11c; unsigned char pad120[0x3c]; int field15c; unsigned char tail160[0x9c]; } Sig_fn_1_23640_Fn_1_23640;
 
 /* fn_1_22F90 */
 struct fn_1_22F90_Copy16 { u32 a[4]; };
@@ -4041,9 +4040,9 @@ void fn_1_22B10(struct fn_1_22B10_Arg0 *p, f32 speed);
 void fn_1_22E8C(Fn_1_22E8COutput *self, Fn_1_22E8CInput *source);
 void fn_1_22F90(u8 *arg0, int arg1);
 void fn_1_23500(Fn_1_23500 *self, f32 value);
-void fn_1_235C8(Sig_fn_1_235C8_Fn_1_235C8 *self);
+void fn_1_235C8(TrackQuery *self);
 void fn_1_23610(void *self);
-void fn_1_23640(Sig_fn_1_23640_Fn_1_23640 *self, int value);
+void fn_1_23640(CarProgress *self, int value);
 void fn_1_236CC(Body *b);
 s32 fn_1_239C4(struct fn_1_239C4_Arg0 *arg0, struct fn_1_239C4_Arg0 *arg1);
 int fn_1_248C0(Fn_1_248C0 *self, int arg);
@@ -4528,11 +4527,11 @@ void fn_1_22F90(u8 *arg0, int arg1) {
         *(f32 *)(c+0x24)=v13; *(f32 *)(c+0x28)=v13; *(f32 *)(c+0x2c)=v13;
       }
       for (i2 = 0, p2 = arg0; i2 < 4; i2++, p2 += sizeof(void *)) {
-        fn_1_235C8((void *)(*(Sig_fn_1_235C8_Fn_1_235C8 **)(p2 + (uptr)&((CarBody *)0)->unk_488)));
+        fn_1_235C8((void *)(*(TrackQuery **)(p2 + (uptr)&((CarBody *)0)->unk_488)));
       }
     }
     fn_1_23610((void *)((CarBody *)arg0)->unk_498);
-    fn_1_23640((void *)((Sig_fn_1_23640_Fn_1_23640 *)((CarBody *)arg0)->unk_49C),arg1);
+    fn_1_23640((void *)((CarProgress *)((CarBody *)arg0)->unk_49C),arg1);
 }
 /* fzgx:end fn_1_22F90 */
 
@@ -4558,11 +4557,11 @@ void fn_1_23500(Fn_1_23500 *self, f32 value) {
 /* fzgx:end fn_1_23500 */
 
 /* fzgx:begin fn_1_235C8 */
-void fn_1_235C8(Sig_fn_1_235C8_Fn_1_235C8 *self) {
+void fn_1_235C8(TrackQuery *self) {
     if (self != 0) {
         memset(self, 0, sizeof(*self));
-        self->field00 = &self->data[0];
-        self->field04 = &self->data[0x5c];
+        self->unk_0 = &self->data[0];
+        self->unk_4 = &self->data[0x5c];
     }
 }
 /* fzgx:end fn_1_235C8 */
@@ -4576,21 +4575,21 @@ void fn_1_23610(void *self) {
 /* fzgx:end fn_1_23610 */
 
 /* fzgx:begin fn_1_23640 */
-void fn_1_23640(Sig_fn_1_23640_Fn_1_23640 *self, int value) {
+void fn_1_23640(CarProgress *self, int value) {
     if (self != 0) {
         if (value != 0) {
             memset(self, 0, sizeof(*self));
-            self->field11c = -1;
-            self->field15c = -1;
+            self->unk_11C = -1;
+            self->unk_15C = -1;
         } else {
             memset(self, 0, 0x117);
         }
-        self->field80 = value;
-        self->field90 = &self->fieldb8;
-        self->field94 = &self->fieldc8;
-        self->field9c = -1;
-        self->fieldb8 = -1;
-        self->fieldd8 = -1;
+        self->unk_80 = value;
+        self->unk_90 = &self->unk_B8[0];
+        self->unk_94 = &self->unk_C8[0];
+        self->unk_9C[0] = -1;
+        self->unk_B8[0] = -1;
+        self->unk_D8[0] = -1;
     }
 }
 /* fzgx:end fn_1_23640 */
@@ -9006,12 +9005,12 @@ u32 fn_1_2C688(FN_1_2C688_PARAMS) {
     if (v2 != 0) {
     v3 = v2;
     v4 = 0;
-    v5 = sizeof(Sig_fn_1_235C8_Fn_1_235C8);
+    v5 = sizeof(TrackQuery);
     t0 = (uptr)memset( (void *)(v3), v4, v5);
     v3 = t0;
     v3 = (v2 + 8);
-    ((Sig_fn_1_235C8_Fn_1_235C8 *)v2)->field00 = (u8 *)v3;
-    ((Sig_fn_1_235C8_Fn_1_235C8 *)v2)->field04 = (u8 *)(v2 + 100);
+    ((TrackQuery *)v2)->unk_0 = ((TrackQuery *)v2)->data;
+    ((TrackQuery *)v2)->unk_4 = &((TrackQuery *)v2)->data[0x5C];
     }
     v0++;
     v1 += sizeof(void *);
@@ -9031,13 +9030,13 @@ u32 fn_1_2C688(FN_1_2C688_PARAMS) {
     t2 = (uptr)memset( (void *)(v3), v4, v5);
     v3 = t2;
     v4 = (v6 + 184);
-    ((Sig_fn_1_23640_Fn_1_23640 *)v6)->field80 = 0;
+    ((CarProgress *)v6)->unk_80 = 0;
     v3 = (v6 + 200);
-    ((Sig_fn_1_23640_Fn_1_23640 *)v6)->field90 = (int *)v4;
-    ((Sig_fn_1_23640_Fn_1_23640 *)v6)->field94 = (int *)v3;
-    ((Sig_fn_1_23640_Fn_1_23640 *)v6)->field9c = -1;
-    ((Sig_fn_1_23640_Fn_1_23640 *)v6)->fieldb8 = -1;
-    ((Sig_fn_1_23640_Fn_1_23640 *)v6)->fieldd8 = -1;
+    ((CarProgress *)v6)->unk_90 = &((CarProgress *)v6)->unk_B8[0];
+    ((CarProgress *)v6)->unk_94 = &((CarProgress *)v6)->unk_C8[0];
+    ((CarProgress *)v6)->unk_9C[0] = -1;
+    ((CarProgress *)v6)->unk_B8[0] = -1;
+    ((CarProgress *)v6)->unk_D8[0] = -1;
     }
     return v3;
 }

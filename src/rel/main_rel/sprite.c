@@ -2017,7 +2017,7 @@ void fn_1_5233C(void *arg0, void *arg1) {
     struct ShadowEntry *entry;
     f32 dx,dy,z,v0,u1,u0,v1;
     f32 *p = arg1;
-    entry = &table[(u32)*(f32 *)((u8 *)arg0+0x54)];
+    entry = &table[(u32)*(f32 *)((u8 *)arg0+(uptr)&((struct FontDrawPacket *)0)->unk_54)];
     if (!(*(u32 *)((u8 *)arg0+0x30) & 0x10000000)) {
         copy = *(struct fn_1_5233C_Copy88 *)arg0;
         c0 = entry->color;
