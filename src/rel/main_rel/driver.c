@@ -15,6 +15,7 @@
 #include "rel/main_rel/car.h"
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/driver_model.h"
+#include "fzgx_endian.h"
 #include "dolphin/hw_regs.h"
 #include "runtime/va_list.h"
 #include "mathutil_lc.h"
@@ -1405,7 +1406,7 @@ void fn_1_A8270(DriverModel *self, s32 arg1) {
 				lbl_8006E14C(((const f32 *)lbl_1_data_355A4)[self->unk_e8]);
 			}
 			ok = 1;
-			if ((rec->unk_4 & 0xC) != 0 && ent->unk_8 != 0) {
+			if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0 && ent->unk_8 != 0) {
 				s32 j;
 				for (j = 0; j < rec->count; j++) {
 					const s8 *str = (const s8 *)ent->unk_8;
@@ -1413,7 +1414,7 @@ void fn_1_A8270(DriverModel *self, s32 arg1) {
 					s8 idx = tab_index(c);
 					out[j] = (uptr)&self->parts[idx];
 				}
-			} else if ((rec->unk_4 & 0xC) != 0) {
+			} else if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0) {
 				fn_80077A20(rec, 0);
 			} else {
 				ok = 0;
