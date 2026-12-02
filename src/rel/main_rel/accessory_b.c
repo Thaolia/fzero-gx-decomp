@@ -1559,9 +1559,13 @@ typedef struct {
     u8 unk_474;  // 3 loads, 0 stores
     u8 unk_475;  // 1 loads, 0 stores
     u8 pad_476[0xE];
-    u32 unk_484;  // 2 loads, 0 stores
-    u8 pad_488[0x14];
-    u32 unk_49C;  // 5 loads, 0 stores
+    uptr unk_484;  // 2 loads, 0 stores
+    uptr unk_488;  // 0 loads, 0 stores
+    uptr unk_48C;  // 0 loads, 0 stores
+    uptr unk_490;  // 0 loads, 0 stores
+    uptr unk_494;  // 0 loads, 0 stores
+    uptr unk_498;  // 0 loads, 0 stores
+    uptr unk_49C;  // 5 loads, 0 stores
     u32 unk_4A0;  // 1 loads, 0 stores
     u32 unk_4A4;  // 1 loads, 0 stores
     u32 unk_4A8;  // 1 loads, 0 stores

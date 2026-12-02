@@ -629,5 +629,16 @@
    "8": "void *",
    "C": "void *"
   }
+ },
+ "lbl_1_bss_6D838": {
+  "target_fields": {
+   "484": "uptr",
+   "488": "uptr",
+   "48C": "uptr",
+   "490": "uptr",
+   "494": "uptr",
+   "498": "uptr",
+   "49C": "uptr"
+  }
  }
 }

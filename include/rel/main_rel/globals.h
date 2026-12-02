@@ -376,6 +376,8 @@ typedef struct {
 extern Obj_1_bss_9F8 lbl_1_bss_9F8[4];
 
 // lbl_1_bss_6D838: .bss size 0x4, referenced by 66 functions, shape {'object': 72, 'pointer': 33}
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6D838_Target
+#define FZGX_TYPEDEF_Obj_1_bss_6D838_Target
 typedef struct {
     u32 unk_0;  // 1 loads, 0 stores
     s16 unk_4;  // 2 loads, 0 stores
@@ -415,9 +417,13 @@ typedef struct {
     u8 unk_474;  // 3 loads, 0 stores
     u8 unk_475;  // 1 loads, 0 stores
     u8 pad_476[0xE];
-    u32 unk_484;  // 2 loads, 0 stores
-    u8 pad_488[0x14];
-    u32 unk_49C;  // 5 loads, 0 stores
+    uptr unk_484;  // 2 loads, 0 stores
+    uptr unk_488;  // 0 loads, 0 stores
+    uptr unk_48C;  // 0 loads, 0 stores
+    uptr unk_490;  // 0 loads, 0 stores
+    uptr unk_494;  // 0 loads, 0 stores
+    uptr unk_498;  // 0 loads, 0 stores
+    uptr unk_49C;  // 5 loads, 0 stores
     u32 unk_4A0;  // 1 loads, 0 stores
     u32 unk_4A4;  // 1 loads, 0 stores
     u32 unk_4A8;  // 1 loads, 0 stores
@@ -425,6 +431,7 @@ typedef struct {
     u32 unk_58C;  // 1 loads, 0 stores
     u8 pad_590[0x90];
 } Obj_1_bss_6D838_Target;
+#endif
 extern Obj_1_bss_6D838_Target *lbl_1_bss_6D838;  // array of 0x620-byte records
 
 // lbl_1_bss_7F0C0: .bss size 0x5360, referenced by 66 functions, shape {'object': 191}
