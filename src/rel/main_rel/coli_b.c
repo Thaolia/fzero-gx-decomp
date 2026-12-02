@@ -2668,13 +2668,28 @@ typedef struct fn_1_2ABD4_Body {
     s16 id;                 /* 0x004 */
     u8 pad_6[0x2];
     f32 mass;               /* 0x008 */
+#if FZGX_RETAIL_LAYOUT
     u8 pad_C[0x1BC];
     f32 f1C8;               /* 0x1C8 */
     u8 pad_1CC[0x2B5];
     u8 b481;                /* 0x481 */
     u8 pad_482[0x16];
     u32 f498;               /* 0x498 */
+#else
+    /* CarBody at its host offsets: unk_498 is a pointer after the widened link slots */
+    u8 pad_C[LAYOUT_OFFSETOF(CarBody, unk_1C8) - 0xC];
+    f32 f1C8;
+    u8 pad_1CC[LAYOUT_OFFSETOF(CarBody, unk_481) - LAYOUT_OFFSETOF(CarBody, unk_1C8) - sizeof(f32)];
+    u8 b481;
+    u8 pad_482[LAYOUT_OFFSETOF(CarBody, unk_498) - LAYOUT_OFFSETOF(CarBody, unk_481) - 1];
+    void *f498;
+#endif
 } fn_1_2ABD4_Body;
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(LAYOUT_OFFSETOF(fn_1_2ABD4_Body, f1C8) == LAYOUT_OFFSETOF(CarBody, unk_1C8), "fn_1_2ABD4_Body f1C8");
+_Static_assert(LAYOUT_OFFSETOF(fn_1_2ABD4_Body, b481) == LAYOUT_OFFSETOF(CarBody, unk_481), "fn_1_2ABD4_Body b481");
+_Static_assert(LAYOUT_OFFSETOF(fn_1_2ABD4_Body, f498) == LAYOUT_OFFSETOF(CarBody, unk_498), "fn_1_2ABD4_Body f498");
+#endif
 
 /* fn_1_2ABD4 */
 typedef struct fn_1_2ABD4_Wheel {
@@ -7273,7 +7288,7 @@ void fn_1_2ABD4(fn_1_2ABD4_Body *body, fn_1_2ABD4_Wheel *wheel) {
         lbl_8006DAEC();
         start = wheel->contact;
         if (((int)fn_1_15578((void *)&start, (void *)&end, (void *)&frac, (void *)&wheel->hitNormal, 0x60005, (void *)&node->unk_9C,
-                       (s32)(node->unk_98), (s32)0, body->f498, (void *)body)) != 0) {
+                       (s32)(node->unk_98), (s32)0, (sptr)body->f498, (void *)body)) != 0) {
             dist = fn_1_2ABD4_distance(&wheel->contact, &end);
             dist = ((1.0f) - frac) * dist;
             hit = 1;

@@ -12,7 +12,7 @@ extern void fn_1_103F58(void *arg);
 extern void fn_1_9AD88(void);
 extern void fn_1_9A508(void);
 extern void fn_1_103D28(void *arg0, f32 arg1, u32 arg2);
-extern void fn_1_FB87C(u32 *, u32);
+extern void fn_1_FB87C(u32 *, u8);
 struct CasState;
 extern void fn_1_FBFE4(struct CasState *state);
 extern void fn_1_FB96C(int);

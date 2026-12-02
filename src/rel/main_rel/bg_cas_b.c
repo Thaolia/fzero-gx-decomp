@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
@@ -164,7 +165,8 @@ void fn_1_FB87C(u32 *values, u8 count) {
     dst = lbl_1_bss_85088;
     src = values;
     for (i = 0; i < lbl_1_bss_85084; i++) {
-        *dst = *src;
+        /* the callers pass 32-bit MMU handles of texture objects (bg_san_b.c fn_1_DAB5C) */
+        *dst = FZGX_MMU_ADDR(*src);
         GXInitTexObjLOD((void *)*dst, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         src++;
         dst++;
