@@ -132,10 +132,18 @@ FZGX_OWNER(lbl_1_bss_4);
 #define _prolog__fzgx_obj_lbl_1_bss_4 (*(u32 *)(lbl_1_bss_4__fzgx_owner + 0x0))
 #define _prolog__lbl_1_bss_4__fzgx_offset_4 (*(u32 *)(lbl_1_bss_4__fzgx_owner + 0x4))
 FZGX_OWNER(lbl_1_bss_C);
-#define _prolog__fzgx_obj_lbl_1_bss_C (*(u32 *)(lbl_1_bss_C__fzgx_owner + 0x0))
-#define _prolog__lbl_1_bss_C__fzgx_offset_4 (*(CardSlot *)(lbl_1_bss_C__fzgx_owner + 0x4))
-#define _prolog__lbl_1_bss_C__fzgx_offset_24 (*(CardSlot *)(lbl_1_bss_C__fzgx_owner + 0x24))
-#define _prolog__lbl_1_bss_C__fzgx_offset_44 (*(u32 *)(lbl_1_bss_C__fzgx_owner + 0x44))
+/* lbl_1_bss_C (data/lbl_1_bss_0.c): fn_1_668 stores the whole arena pointer at +0 through lbl_1_data_8's
+   uptr * slot, so on the host the card slots and the word follow an 8-byte pointer (0x50 bytes). */
+typedef struct {
+    uptr arena;
+    CardSlot slot_4;
+    CardSlot slot_24;
+    u32 unk_44;
+} PrologBssC;
+#define _prolog__fzgx_obj_lbl_1_bss_C (((PrologBssC *)lbl_1_bss_C__fzgx_owner)->arena)
+#define _prolog__lbl_1_bss_C__fzgx_offset_4 (((PrologBssC *)lbl_1_bss_C__fzgx_owner)->slot_4)
+#define _prolog__lbl_1_bss_C__fzgx_offset_24 (((PrologBssC *)lbl_1_bss_C__fzgx_owner)->slot_24)
+#define _prolog__lbl_1_bss_C__fzgx_offset_44 (((PrologBssC *)lbl_1_bss_C__fzgx_owner)->unk_44)
 FZGX_OWNER(lbl_1_bss_54);
 #define _prolog__fzgx_obj_lbl_1_bss_54 (*(u32 *)(lbl_1_bss_54__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_bss_58);
