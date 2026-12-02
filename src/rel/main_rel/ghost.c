@@ -9226,6 +9226,12 @@ u32 fn_1_F2338(s32 value, u32 target) {
 
     value = value;
     fn_1_12EF80(value, &group, &entry);
+#ifndef __MWERKS__
+    /* group == 0 indexes below the table, as in fn_1_F2740 */
+    if (group == 0)
+        packed = ((u32 *)lbl_1_data_3E53C)[24 + entry];
+    else
+#endif
     packed = (*(u32 (*)[30])&lbl_1_data_3E5B4)[(group - 1) * 6 + entry];
     minute = (packed >> 12) & 0xff;
     hour = (packed >> 20) & 0xff;
@@ -9497,6 +9503,11 @@ u32 fn_1_F2740(u32 a, u32 b) {
     if (b >= 6) {
         return 0;
     }
-    return ((u32 *)lbl_1_data_3E5B4)[(a - 1) * 6 + b];
+#ifndef __MWERKS__
+    /* a == 0 indexes below the table: retail lands on the last six words of lbl_1_data_3E53C, which is not adjacent here */
+    if (a == 0)
+        return ((u32 *)lbl_1_data_3E53C)[24 + b];
+#endif
+    return ((u32 *)lbl_1_data_3E5B4)[((s32)a - 1) * 6 + (s32)b];
 }
 /* fzgx:end fn_1_F2740 */
