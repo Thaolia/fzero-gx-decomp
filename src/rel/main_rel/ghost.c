@@ -4742,6 +4742,7 @@ packed_flag:
 
 /* fzgx:begin fn_1_ED540 noprologue */
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "psvec.h"
 
 
@@ -4757,18 +4758,7 @@ typedef struct {
 } GModelSlot;
 
 
-typedef struct GCar {
-    u8 pad_000[0x328];
-    s8 unk_328;
-    u8 pad_329[0x334 - 0x329];
-    GModelSlot models[3];
-    u8 pad_358[0x390 - 0x358];
-    u32 flags;
-    u8 pad_394[0x3A0 - 0x394];
-    void *unk_3A0;
-    u8 pad_3A4[0x3BA - 0x3A4];
-    s16 unk_3BA;
-} GCar;
+typedef Car GCar;
 
 typedef struct { u8 data[0x620]; } GObj;
 
@@ -5267,12 +5257,12 @@ void fn_1_ED540(void) {
                 fn_1_5621C(d, d, lbl_1_rodata_6C18, d);
             }
             if (ghostAlt[i] != NULL) {
-                fn_1_14E5E4(ghostAlt[i], ghostCar[i]->unk_3BA, lbl_1_rodata_6D00);
+                fn_1_14E5E4(ghostAlt[i], ghostCar[i]->lod, lbl_1_rodata_6D00);
             } else if (ghostCar[i] != NULL) {
-                fn_1_556B8(*ghostCar[i]->models[lod].model);
+                fn_1_556B8(*ghostCar[i]->lods[lod].models);
                 lbl_8006DAEC();
                 fn_1_87610(ghostCar[i], ghostCar[i]);
-                { GCar *car = ghostCar[i]; fn_1_875B4(car, car, car->unk_3BA, lbl_1_rodata_6D00); }
+                { GCar *car = ghostCar[i]; fn_1_875B4(car, car, car->lod, lbl_1_rodata_6D00); }
                 lbl_8006DC20();
             }
             d = lbl_1_rodata_6BD0;
@@ -5329,19 +5319,19 @@ void fn_1_ED540(void) {
             }
             if (ghostCar[i] != NULL) {
                 lbl_8006DB74(&mtx);
-                if (ghostCar[i]->flags & 0x4000000) {
+                if (ghostCar[i]->unk_390 & 0x4000000) {
                     if (ghostCar[i]->unk_3A0 == NULL) {
                         return;
                     }
                     fn_1_14E5E4(ghostCar[i]->unk_3A0, lod, fade);
                 } else {
-                    if (ghostCar[i]->unk_328 >= 41) {
+                    if (ghostCar[i]->kind >= 41) {
                         OSPanic("ghost.c", 2845, "type is invalid\n");
                     }
-                    fn_1_556B8(*ghostCar[i]->models[lod].model);
+                    fn_1_556B8(*ghostCar[i]->lods[lod].models);
                     lbl_8006DAEC();
                     fn_1_87610(ghostCar[i], ghostCar[i]);
-                    fn_1_875EC(ghostCar[i], ghostCar[i], ghostCar[i]->unk_3BA, fade);
+                    fn_1_875EC(ghostCar[i], ghostCar[i], ghostCar[i]->lod, fade);
                     lbl_8006DC20();
                 }
             }

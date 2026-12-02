@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "fzgx_interior.h"
 #include "fzgx_endian.h"
 #include "rel/main_rel/loadfile.h"
@@ -1497,7 +1498,7 @@ s32 fn_1_D123C(u32 arg0) {
     v1 = fn_1_12C7B8(fn_1_86690(sid));
     ptr = fn_1_868C0(sid);
     v4 = ((u32 *)lbl_1_data_20D1C)[(s16)fn_1_12C930(v1)];
-    f = *(s16 *)((u8 *)ptr + 0x3B8);
+    f = ((Car *)ptr)->cv;
     v5 = f;
     v5 %= 4;
     if (v5 != 0 && v5 != 4) {

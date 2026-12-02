@@ -39,7 +39,7 @@ typedef Obj_4_bss_5680_Target Obj_10_bss_55CD8_Target;
 /* One character page: cursor, character count, the three letter cases and the page title. */
 typedef struct NameEntryAlphabet {
     u16 selected_character;
-    u16 reserved;
+    u16 count;
     const char *capital;
     const char *small;
     const char *signs;
@@ -374,7 +374,7 @@ fn_10_23990_u32 v4;
 fn_10_23990_f32 v5;
 fn_10_23990_f64 v6;
 fn_10_23990_f32 v7;
-struct OptionNameEntry { fn_10_23990_u16 cursor, length; char *chars; fn_10_23990_u8 pad[12]; } *v8;
+NameEntryAlphabet *v8;
 fn_10_23990_u32 v9;
 fn_10_23990_s32 v10;
 fn_10_23990_u32 v12;
@@ -417,12 +417,12 @@ v1 = 9;
 fn_1_495C8(v1);
 fn_1_4966C(12.0f, 0.0f);
 v1 = (*(Obj_4_bss_5680_Target **)&lbl_10_bss_55CD8)->unk_3C;
-v8 = (struct OptionNameEntry *)v1 + *(fn_10_23990_u8 *)arg0;
-v19 = v8->cursor;
+v8 = (NameEntryAlphabet *)v1 + *(fn_10_23990_u8 *)arg0;
+v19 = v8->selected_character;
 v3 = (v19 - 10);
 v1 = (v19 + 11);
-if (v3 >= 0 && (fn_10_23990_s32)(v19 + 11) <= (fn_10_23990_s32)v8->length) {
-v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->chars);
+if (v3 >= 0 && (fn_10_23990_s32)(v19 + 11) <= (fn_10_23990_s32)v8->count) {
+v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->capital);
 v1 = v0;
 v9 = (v3 << 1);
 v3 = 42;
@@ -430,57 +430,57 @@ v3 = 42;
 v1 = (fn_10_23990_u32)strncpy((char *)v1, (const char *)v2, v3);
 } else if (v19 < 10) {
 v10 = v19 - 10;
-v10 = v8->length + v10;
+v10 = v8->count + v10;
 if (v10 < 0) {
-v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->chars);
+v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->capital);
 v1 = v0;
 { fn_10_23990_s32 __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (fn_10_23990_u32)strcpy((char *)lab_t0, (const char *)lab_t1);
-{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->chars; v2 = __reg_value_v2; }
+{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->capital; v2 = __reg_value_v2; }
 v1 = v0;
 v1 = (fn_10_23990_u32)strcat((char *)v1, (const char *)v2);
-{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->chars; v2 = __reg_value_v2; }
+{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->capital; v2 = __reg_value_v2; }
 v1 = v0;
 v3 = ((v10 + 10) << 1);
 v1 = (fn_10_23990_u32)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->chars);
+v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->capital);
 v1 = v0;
 { fn_10_23990_s32 __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (fn_10_23990_u32)strcpy((char *)lab_t0, (const char *)lab_t1);
-v1 = v8->cursor;
+v1 = v8->selected_character;
 v10 = (v1 + 11);
-if ((fn_10_23990_s32)v10 > (fn_10_23990_s32)v8->length) {
-v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->chars);
+if ((fn_10_23990_s32)v10 > (fn_10_23990_s32)v8->count) {
+v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->capital);
 v1 = v0;
 v1 = (fn_10_23990_u32)strcat((char *)v1, (const char *)v2);
 v1 = v0;
-{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->chars; v2 = __reg_value_v2; }
-v3 = ((v10 - v8->length) << 1);
+{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->capital; v2 = __reg_value_v2; }
+v3 = ((v10 - v8->count) << 1);
 v1 = (fn_10_23990_u32)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->chars);
+v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->capital);
 v1 = v0;
 v3 = (v10 << 1);
 v1 = (fn_10_23990_u32)strncat((char *)v1, (const char *)v2, v3);
 }
 }
 } else {
-v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->chars);
+v2 = (fn_10_23990_s32)((fn_10_23990_u32)v8->capital);
 v1 = v0;
 { fn_10_23990_s32 __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (fn_10_23990_u32)strcpy((char *)lab_t0, (const char *)lab_t1);
-{ fn_10_23990_s32 __reg_value_v2 = v8->cursor; v2 = __reg_value_v2; }
+{ fn_10_23990_s32 __reg_value_v2 = v8->selected_character; v2 = __reg_value_v2; }
 v1 = v0;
-v3 = v8->length;
+v3 = v8->count;
 v12 = (v2 + 11);
-{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->chars; v2 = __reg_value_v2; }
+{ fn_10_23990_s32 __reg_value_v2 = (fn_10_23990_u32)v8->capital; v2 = __reg_value_v2; }
 v3 = ((v12 - v3) << 1);
 v1 = (fn_10_23990_u32)strncat((char *)v1, (const char *)v2, v3);
 }
@@ -550,7 +550,7 @@ v7 = *(fn_10_23990_f32 *)((fn_10_23990_u8 *)arg0 + 8);
 v6 = 0.2;
 *(fn_10_23990_f32 *)((fn_10_23990_u8 *)arg0 + 8) = v7 + v6 * (v16 - v7);
 v1 = *(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 2);
-v13 = v8->cursor;
+v13 = v8->selected_character;
 state_value = v1 + 1;
 if (state_value == (fn_10_23990_s32)v13 || --v1 > (fn_10_23990_s32)v13) {
 *(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 1) = 36;
@@ -572,7 +572,7 @@ v1 = v3 > 0;
 }
 v1 = v0;
 v2 = (fn_10_23990_u32)"\x81\xe8";
-*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 2) = v8->cursor;
+*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 2) = v8->selected_character;
 v1 = (fn_10_23990_u32)strstr((fn_10_23990_u8 *)v1, (const fn_10_23990_u8 *)v2);
 p_lbl_1_rodata_26F8 = (*(fn_10_23990_u8 (*)[])&lbl_1_rodata_26F8);
 v15 = 0x10000 - 28914;
@@ -651,14 +651,6 @@ fn_1_4A0D8((const char *)v0);
 
 /* fzgx:begin fn_10_2406C */
 typedef struct { u8 r, g, b, a; } MenuColor;
-typedef struct {
-u16 cur;
-u16 max;
-u8 *p4;
-u8 *p8;
-u8 *pC;
-u32 pad;
-} MenuEntry;
 /* Carried from main: this function matches only with the optimizer settings below. */
 #pragma opt_common_subs off
 void fn_10_2406C(void) {
@@ -674,7 +666,7 @@ u16 *repeat;
 u16 *held;
 Obj_10_bss_55CD8_Target *state;
 u8 *t8;
-MenuEntry *e;
+NameEntryAlphabet *e;
 s32 inputIndex;
 Obj_10_bss_55CD8_Target *active;
 Obj_10_bss_55CD8_Target **inputRef;
@@ -689,25 +681,25 @@ goto end; /* matches retail's single early-exit block */
 }
 }
 state = lbl_10_bss_55CD8;
-e = (MenuEntry *)state->unk_3C + state->unk_D;
+e = (NameEntryAlphabet *)state->unk_3C + state->unk_D;
 t8 = lbl_1_bss_9F8 + 8;
 if ((((u16 *)t8)[state->unk_C * 10] >> 12) & 1) {
-if (e->cur == e->max - 1) {
+if (e->selected_character == e->count - 1) {
 lbl_10_bss_55CD8->unk_0 |= 0x20000000;
 fn_1_A2D84(0xA9010F00);
 } else {
-MenuEntry *z;
+NameEntryAlphabet *z;
 lbl_10_bss_55CD8->unk_F = 0;
-z = (MenuEntry *)lbl_10_bss_55CD8->unk_3C;
+z = (NameEntryAlphabet *)lbl_10_bss_55CD8->unk_3C;
 for (i = 0; i < lbl_10_bss_55CD8->unk_3B; i++) {
-z->cur = z->max - 1;
+z->selected_character = z->count - 1;
 z++;
 }
 fn_1_A2D84(0xA9010F00);
 }
 } else if (((((u16 *)t8)[state->unk_C * 10] >> 8) & 1) && lbl_10_bss_55CDD == 0) {
-s32 cur = e->cur;
-if (cur == e->max - 1) {
+s32 cur = e->selected_character;
+if (cur == e->count - 1) {
 lbl_10_bss_55CD8->unk_0 |= 0x20000000;
 fn_1_A2D84(0xA9010F00);
 } else {
@@ -718,9 +710,9 @@ flB = 1;
 }
 {
 switch (state->unk_F) {
-case 0: q = e->p4 + cur * 2; break;
-case 1: q = e->p8 + cur * 2; break;
-case 2: q = e->pC + cur * 2; break;
+case 0: q = (u8 *)e->capital + cur * 2; break;
+case 1: q = (u8 *)e->small + cur * 2; break;
+case 2: q = (u8 *)e->signs + cur * 2; break;
 }
 }
 strncpy((char *)buf, (char *)q, 2);
@@ -735,11 +727,11 @@ Obj_10_bss_55CD8_Target *advance = *advanceRef;
 if (advance->unk_E < 7) {
 advance->unk_E = advance->unk_E + 1;
 } else {
-MenuEntry *z;
+NameEntryAlphabet *z;
 s32 j;
-z = (MenuEntry *)advance->unk_3C;
+z = (NameEntryAlphabet *)advance->unk_3C;
 for (j = 0; j < (*advanceRef)->unk_3B; j++) {
-z->cur = z->max - 1;
+z->selected_character = z->count - 1;
 z++;
 }
 }
@@ -789,17 +781,17 @@ lbl_10_bss_55CD8->unk_D = lbl_10_bss_55CD8->unk_D + 1;
 }
 lbl_10_bss_55CD8->unk_F = 0;
 } else if ((held[lbl_10_bss_55CD8->unk_C * 10] & 1) || (repeat[lbl_10_bss_55CD8->unk_C * 10] & 1) || ((repeat[lbl_10_bss_55CD8->unk_C * 10] >> 8) & 1)) {
-if (e->cur == 0) {
-e->cur = e->max - 1;
+if (e->selected_character == 0) {
+e->selected_character = e->count - 1;
 } else {
-e->cur = e->cur - 1;
+e->selected_character = e->selected_character - 1;
 }
 lbl_10_bss_55CD8->unk_F = 0;
 } else if (((held[lbl_10_bss_55CD8->unk_C * 10] >> 1) & 1) || ((repeat[lbl_10_bss_55CD8->unk_C * 10] >> 1) & 1) || ((repeat[lbl_10_bss_55CD8->unk_C * 10] >> 9) & 1)) {
-if (e->cur == e->max - 1) {
-e->cur = 0;
+if (e->selected_character == e->count - 1) {
+e->selected_character = 0;
 } else {
-e->cur = e->cur + 1;
+e->selected_character = e->selected_character + 1;
 }
 lbl_10_bss_55CD8->unk_F = 0;
 } else if ((((u16 *)t8)[lbl_10_bss_55CD8->unk_C * 10] >> 11) & 1) {
@@ -808,19 +800,19 @@ lbl_10_bss_55CD8->unk_F = lbl_10_bss_55CD8->unk_F + 1;
 if (lbl_10_bss_55CD8->unk_F > 2) {
 lbl_10_bss_55CD8->unk_F = 0;
 } else if (lbl_10_bss_55CD8->unk_F == 1) {
-alternate = e->p8;
+alternate = (u8 *)e->small;
 if (alternate == 0) {
 flC = 0;
 lbl_10_bss_55CD8->unk_F = 0;
-} else if (strncmp((char *)(alternate + e->cur * 2), "\x81@", 2) == 0) {
+} else if (strncmp((char *)(alternate + e->selected_character * 2), "\x81@", 2) == 0) {
 flC = 0;
 lbl_10_bss_55CD8->unk_F = 0;
 }
 } else if (lbl_10_bss_55CD8->unk_F == 2) {
-alternate = e->pC;
+alternate = (u8 *)e->signs;
 if (alternate == 0) {
 lbl_10_bss_55CD8->unk_F = 0;
-} else if (strncmp((char *)(alternate + e->cur * 2), "\x81@", 2) == 0) {
+} else if (strncmp((char *)(alternate + e->selected_character * 2), "\x81@", 2) == 0) {
 lbl_10_bss_55CD8->unk_F = 0;
 }
 }

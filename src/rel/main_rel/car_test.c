@@ -660,24 +660,13 @@ void fn_1_7D694(Car *car) {
 /* fzgx:begin fn_1_7D6B8 */
 /* WARNING: compiler-diff device, not original code (carried from main: the machine draft of this
    function with two optimizer pragmas and the one-field carriers) */
-typedef struct {
-    void *info;                 /* -> Fn1_7D6B8Info * */
-    s32 *count;
-    u32 unk_8;
-} Fn1_7D6B8Slot;                /* 0xC */
-
-typedef struct {
-    u8 pad_0[0x334];
-    Fn1_7D6B8Slot slots[0x16];
-    u8 pad_43C[0x440 - 0x43C];
-} Fn1_7D6B8Block;               /* 0x440 */
 
 typedef struct {
     u8 *value;
 } Fn1_7D6B8ColorContainer;
 
 typedef struct {
-    void *base;                 /* 0x00: Fn1_7D6B8Block array */
+    void *base;                 /* 0x00: Car array */
     u8 field_4;
     u8 field_5;
     u8 field_6;
@@ -697,11 +686,6 @@ typedef struct {
     s8 field_29;
 } Fn1_7D6B8Arg;
 
-typedef struct {
-    u8 pad_18[0x18];
-    u16 unk_18;
-} Fn1_7D6B8Info;
-
 /* Halfword fields not yet named in car_test.h. */
 #define INPUT_14 (lbl_1_bss_9F8[1].unk_0)
 #define INPUT_24 (lbl_1_bss_9F8[1].unk_10)
@@ -714,8 +698,8 @@ typedef struct {
 #pragma opt_propagation off
 void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
     s32 *temp_r3_2;
-    Fn1_7D6B8Block *block_entry;
-    Fn1_7D6B8Block *block_entry2;
+    Car *block_entry;
+    Car *block_entry2;
     s32 temp_r0_2;
     s32 temp_r3_4;
     s32 temp_r4;
@@ -813,8 +797,8 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
             if ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) > 0x28) {
                 (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) = 0U;
             }
-            block_entry = &((Fn1_7D6B8Block *)(arg0->base))[(s8) *((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
-            temp_r0_2 = (s8) *block_entry->slots[(s8) *((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24))].count;
+            block_entry = &((Car *)(arg0->base))[(s8) *((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
+            temp_r0_2 = (s8) block_entry->lods[(s8) *((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24))].info->count;
             if ((INPUT_14 >> 0xBU) & 1) {
                 if (PAD_BIT(INPUT_26, 3)) {
                     var_r6 = -1;
@@ -822,9 +806,9 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                 if (PAD_BIT(INPUT_26, 2)) {
                     var_r6 += 1;
                 }
-                block_entry2 = &((Fn1_7D6B8Block *)(((uptr)arg0->base)))[*(s8 *)((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
+                block_entry2 = &((Car *)(((uptr)arg0->base)))[*(s8 *)((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
                 temp_r10 = *(s8 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24));
-                temp_r8 = (s8) (*(Fn1_7D6B8Info **)block_entry2->slots[temp_r10].info)->unk_18;
+                temp_r8 = (s8) block_entry2->lods[temp_r10].models[0]->ntex;
                 if (var_r6 != 0) {
                     temp_r9 = ((u8 *)(arg0) + temp_r10);
                     temp_r8 -= 1;
@@ -912,8 +896,8 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                     mask = 1;
                     temp_r4 = mask << temp_r4_2;
                     mask = temp_r4;
-                    temp_r3_3 = (void *)((((sptr)arg0->base)) + ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) * 0x440));
-                } while (!(temp_r4 & (*((u8 *)(temp_r3_3) + 908))));
+                    temp_r3_3 = (void *)((((sptr)arg0->base)) + ((s8) (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))) * sizeof(Car)));
+                } while (!(temp_r4 & ((Car *)temp_r3_3)->lod_mask));
                 (*((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_8))) = fn_1_816E8(temp_r3_3, temp_r4_2);
                 return;
             }

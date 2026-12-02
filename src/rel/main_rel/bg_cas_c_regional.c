@@ -727,6 +727,7 @@ void fn_1_FD388(void) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "game/main_rel/car_types.h"
 
 /* begin game/main_rel/bg_cas_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_BG_CAS_TYPES_H
@@ -995,22 +996,13 @@ extern void DCFlushRange(void *, u32);
 extern void fn_1_FB9DC(int index);
 extern void fn_1_FBC5C(u8 idx);
 
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[8];
-} FD844_Elem12;
-
-/* the loaded cas object referenced by the context */
-typedef struct {
-    u8 pad_0[0x338];
-    FD844_Elem12 elems[7];  /* 0x338 */
-    u8 pad_38C[4];
-    u32 unk_390;
-    u8 pad_394[0xC];
-    u32 unk_3A0;            /* table base, 0x360-byte entries */
-    u8 pad_3A4[0x16];
-    s16 unk_3BA;
-} FD844_Obj;
+/* the machine referenced by the context */
+typedef Car FD844_Obj;
+enum FD844_Layout {
+    FD844_PTR = sizeof(void *),
+    FD844_PART = sizeof(CarPart),
+    FD844_PART_LODS = (sptr)&((CarPart *)0)->unk_344
+};
 
 /* texture descriptor at +0x20 of every 0x2060-byte source entry */
 typedef struct {
@@ -1079,7 +1071,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_keep4(void) { const u32 *v
 
 int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
     u8 i;
-    u32 table;
+    uptr table;
     u8 j;
     FD844_Obj *obj;
     u32 off;
@@ -1099,18 +1091,18 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
     }
     if (obj->unk_390 & 0x4000000) {
         for (j = 0; j < 3; j++) {
-            table = obj->unk_3A0;
+            table = (uptr)obj->unk_3A0;
             if (table == 0) {
                 return 0;
             }
-            off = obj->unk_3BA << 2;
-            off += j * 0x360;
-            if (*(u32 *)(table + off + 0x344) == 0) {
+            off = obj->lod * FD844_PTR;
+            off += j * FD844_PART;
+            if (*(uptr *)(table + off + FD844_PART_LODS) == 0) {
                 return 0;
             }
         }
     } else {
-        if (obj->elems[obj->unk_3BA].unk_0 == 0) {
+        if (obj->lods[obj->lod].info == 0) {
             return 0;
         }
     }
@@ -1165,6 +1157,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "game/main_rel/car_types.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -1228,23 +1221,23 @@ s32 fn_1_FDB40(void **arg0) {
     if (p == 0) {
         return 0;
     }
-    if (*(s16 *)(p + 800) >= 4) {
+    if (((Car *)p)->index >= 4) {
         return 0;
     }
-    if (*(u32 *)(p + 932) == 0) {
+    if (((Car *)p)->unk_3A4 == 0) {
         return 0;
     }
-    if (*(s16 *)(p + 954) == 5) {
+    if (((Car *)p)->lod == 5) {
         return 0;
     }
-    if (__rlwnm(*(u32 *)(p + 912), 6, 31, 31) && *(u32 *)(p + 928) == 0) {
+    if (__rlwnm(*(u32 *)(p + (uptr)&((Car *)0)->unk_390), 6, 31, 31) && ((Car *)p)->unk_3A0 == 0) {
         return 0;
     }
-    if ((*(u32 *)(p + 912) & 0x200000) != 0) {
+    if ((*(u32 *)(p + (uptr)&((Car *)0)->unk_390) & 0x200000) != 0) {
         return 0;
     }
-    q = *(u8 **)(p + 812);
-    if (q != 0 && (*(u32 *)(q + 1420) & 0x10) != 0) {
+    q = (u8 *)((Car *)p)->body;
+    if (q != 0 && (((CarBody *)q)->unk_58C & 0x10) != 0) {
         return 0;
     }
     return 1;
@@ -1255,6 +1248,7 @@ s32 fn_1_FDB40(void **arg0) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "game/main_rel/car_types.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -1326,13 +1320,13 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
     u32 loc_8;
     if (arg0 != 0) {
         v0 = *(u8 **)arg0;
-        v3 = (s8)*(s16 *)(v0 + 954);
-        if ((*(u32 *)(v0 + 912) & 0x4000000) != 0) {
+        v3 = (s8)((Car *)v0)->lod;
+        if ((((Car *)v0)->unk_390 & 0x4000000) != 0) {
             loc_C = 0;
             loc_8 = 0;
             loc_10 = *(struct fn_1_FDC00_lbl_1_rodata_7650 *)lbl_1_rodata_7650;
             v4 = *arg1->unk_40F0;
-            v0 = *(u8 **)(v0 + 928);
+            v0 = (u8 *)((Car *)v0)->unk_3A0;
             switch (v4) {
             case 0:
                 fn_1_14DE80(v0, &loc_C, &loc_8, v3, lbl_1_rodata_761C);
@@ -1348,19 +1342,19 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
             v4 = *arg1->unk_40F0;
             if (v4 == 0) {
                 fn_1_87238((struct Sig_fn_1_87238_fn_1_87238_Car *)v0, v3, lbl_1_rodata_761C);
-            } else if (*(s8 *)(v0 + 808) == 4) {
-                v0 += v3 * 12;
-                v0 = *(u8 **)(v0 + 820);
+            } else if (((Car *)v0)->kind == 4) {
+                v0 += v3 * sizeof(CarLod);
+v0 = *(u8 **)(v0 + (uptr)&((Car *)0)->lods[0].models);
                 fn_1_55210(((void **)v0)[v4]);
-            } else if (*(s8 *)(v0 + 808) == 40) {
+            } else if (((Car *)v0)->kind == 40) {
                 if (v3 == 0) {
-                    v0 += v3 * 12;
-                    v0 = *(u8 **)(v0 + 820);
+                    v0 += v3 * sizeof(CarLod);
+v0 = *(u8 **)(v0 + (uptr)&((Car *)0)->lods[0].models);
                     v0 += v4 * sizeof(void *);
                     fn_1_55210(*(void **)(v0 + 2 * sizeof(void *)));
                 } else {
-                    v0 += v3 * 12;
-                    v0 = *(u8 **)(v0 + 820);
+                    v0 += v3 * sizeof(CarLod);
+v0 = *(u8 **)(v0 + (uptr)&((Car *)0)->lods[0].models);
                     fn_1_55210(((void **)v0)[v4]);
                 }
             }
@@ -1373,6 +1367,7 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "game/main_rel/car_types.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -1431,14 +1426,7 @@ extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_80072558(void);
 
-typedef struct {
-    u8 pad_0[0x32C];
-    u8 *unk_32C;
-    u8 pad_330[0x60];
-    u32 unk_390;
-    u8 pad_394[0x26];
-    s16 unk_3BA;
-} fn_1_FDEC8_Racer;
+typedef Car fn_1_FDEC8_Racer;
 
 typedef struct {
     u8 pad_0[0x40F0];
@@ -1456,13 +1444,13 @@ void fn_1_FDEC8(fn_1_FDEC8_Racer **arg0, fn_1_FDEC8_Scene *scene) {
 
     lbl_8006DB74(mtx);
     racer = *arg0;
-    state = racer->unk_3BA;
+    state = racer->lod;
     if (state == 3) {
-        racer->unk_3BA = 2;
+        racer->lod = 2;
     }
     if (scene->unk_40F0 != NULL) {
         index = *scene->unk_40F0;
-        if (racer->unk_32C == NULL) {
+        if (racer->body == NULL) {
             value = lbl_1_rodata_7614[0];
         } else {
             value = lbl_1_rodata_761C;
@@ -1479,7 +1467,7 @@ void fn_1_FDEC8(fn_1_FDEC8_Racer **arg0, fn_1_FDEC8_Scene *scene) {
         }
         fn_1_566EC(0, 0);
         fn_1_563B8(saved);
-        racer->unk_3BA = state;
+        racer->lod = state;
     }
     lbl_8006DBAC(mtx);
     fn_80072558();
@@ -1489,6 +1477,7 @@ void fn_1_FDEC8(fn_1_FDEC8_Racer **arg0, fn_1_FDEC8_Scene *scene) {
 /* fzgx:begin fn_1_FE014 noprologue */
 typedef signed short s16;
 #include "types.h"
+#include "game/main_rel/car_types.h"
 
 
 typedef unsigned char u8;
@@ -1527,24 +1516,10 @@ extern int fn_1_FCF50(void);
 
 
 typedef struct {
-s16 unk_0;
-u8 pad_2[0x360 - 2];
-} CasTableEntry;
-typedef struct {
 u8 unk_0;
 u8 pad_1[7];
 } CasSelEntry;
-typedef struct {
-u8 pad_0[0x32C];
-u32 unk_32C;
-u8 pad_330[0x60];
-u32 unk_390;
-u8 pad_394[0xC];
-CasTableEntry *unk_3A0;
-u32 unk_3A4;
-u8 pad_3A8[0x12];
-s16 unk_3BA;
-} CasObject;
+typedef Car CasObject;
 typedef struct {
 CasObject *value;
 } CasObjectRef;
@@ -1568,7 +1543,7 @@ s16 mode;
 s16 saved;
 f32 alpha;
 lbl_8006DB74(inner);
-obj = ref->value; saved = obj->unk_3BA; if (saved == 3) { obj->unk_3BA = 2; } if (ctx->view != ((void *)0)) { mode = *ctx->view; alpha = (obj->unk_32C == 0) ? 0.5f : 1.0f; prev = fn_1_563B8(fn_1_FCF50); fn_1_566EC(1, 0xff); if (mode == 0) { fn_1_7EB8C(obj, alpha); } else if (obj->unk_390 & 0x4000000) { fn_1_7F20C(obj, mode, alpha); } else { fn_1_7F1E8(obj, mode, alpha); } fn_1_566EC(0, 0); fn_1_563B8(prev); obj->unk_3BA = saved; } ;
+obj = ref->value; saved = obj->lod; if (saved == 3) { obj->lod = 2; } if (ctx->view != ((void *)0)) { mode = *ctx->view; alpha = (obj->body == 0) ? 0.5f : 1.0f; prev = fn_1_563B8(fn_1_FCF50); fn_1_566EC(1, 0xff); if (mode == 0) { fn_1_7EB8C(obj, alpha); } else if (obj->unk_390 & 0x4000000) { fn_1_7F20C(obj, mode, alpha); } else { fn_1_7F1E8(obj, mode, alpha); } fn_1_566EC(0, 0); fn_1_563B8(prev); obj->lod = saved; } ;
 lbl_8006DBAC(inner);
 }
 static inline void cas_draw_nested(CasObjectRef *ref, CasContext *ctx) {
@@ -1585,7 +1560,7 @@ void *prev;
 s16 mode;
 s16 saved;
 f32 alpha;
-obj = ref->value; saved = obj->unk_3BA; if (saved == 3) { obj->unk_3BA = 2; } if (ctx->view != ((void *)0)) { mode = *ctx->view; alpha = (obj->unk_32C == 0) ? 0.5f : 1.0f; prev = fn_1_563B8(fn_1_FCF50); fn_1_566EC(1, 0xff); if (mode == 0) { fn_1_7EB8C(obj, alpha); } else if (obj->unk_390 & 0x4000000) { fn_1_7F230(obj, mode, alpha); } else { fn_1_7F1E8(obj, mode, alpha); } fn_1_566EC(0, 0); fn_1_563B8(prev); obj->unk_3BA = saved; } ;
+obj = ref->value; saved = obj->lod; if (saved == 3) { obj->lod = 2; } if (ctx->view != ((void *)0)) { mode = *ctx->view; alpha = (obj->body == 0) ? 0.5f : 1.0f; prev = fn_1_563B8(fn_1_FCF50); fn_1_566EC(1, 0xff); if (mode == 0) { fn_1_7EB8C(obj, alpha); } else if (obj->unk_390 & 0x4000000) { fn_1_7F230(obj, mode, alpha); } else { fn_1_7F1E8(obj, mode, alpha); } fn_1_566EC(0, 0); fn_1_563B8(prev); obj->lod = saved; } ;
 }
 static inline void cas_draw_single(CasObjectRef *ref, CasContext *ctx, CasBase *base) {
 u8 buf[0x30];
@@ -1609,7 +1584,7 @@ lbl_8006DBAC(buf);
 void fn_1_FE014(CasObjectRef *ref, CasContext *ctx) {
 CasBase *base = (CasBase *)&lbl_1_bss_850C0;
 CasObject *obj;
-CasTableEntry *tbl;
+CarPart *tbl;
 CasSelEntry *sel;
 s16 idx;
 s32 b;
@@ -1619,20 +1594,20 @@ if (obj == ((void *)0) || obj->unk_3A4 == 0 || (tbl = obj->unk_3A0) == ((void *)
 (sel = base->unk_8) == ((void *)0) ) {
 return;
 }
-a = tbl[0].unk_0;
+a = *(s16 *)&tbl[0];
 b = sel[0].unk_0;
-if (a == b && tbl[1].unk_0 == sel[1].unk_0 && tbl[2].unk_0 == sel[2].unk_0 && base->unk_4 == 0) {
+if (a == b && *(s16 *)&tbl[1] == sel[1].unk_0 && *(s16 *)&tbl[2] == sel[2].unk_0 && base->unk_4 == 0) {
 if (base->unk_5 == *ctx->view) {
 cas_draw_nested(ref, ctx);
 }
 } else if (base->unk_4 != 0) {
 idx = *ctx->view;
-if (tbl[idx].unk_0 == sel[idx].unk_0) {
+if (*(s16 *)&tbl[idx] == sel[idx].unk_0) {
 cas_draw_single(ref, ctx, base);
 }
 } else {
 idx = *ctx->view;
-if (base->unk_5 == idx && tbl[idx].unk_0 == sel[idx].unk_0) {
+if (base->unk_5 == idx && *(s16 *)&tbl[idx] == sel[idx].unk_0) {
 if (a != b) {
 cas_draw_single(ref, ctx, base);
 } else {

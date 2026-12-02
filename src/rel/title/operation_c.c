@@ -482,7 +482,7 @@ uptr v4;
 f32 v5;
 f64 v6;
 f32 v7;
-struct OptionNameEntry { u16 cursor, length; char *chars; u8 pad[12]; } *v8;
+const NameEntryOption *v8;
 uptr v9;
 sptr v10;
 uptr v12;
@@ -528,12 +528,12 @@ v1 = 9;
 fn_1_495C8(v1);
 fn_1_4966C(12.0f, 0.0f);
 v1 = (*(fn_8_DD64_Obj_4_bss_5680_Target * *)&lbl_8_bss_550)->unk_3C;
-v8 = (struct OptionNameEntry *)v1 + *(u8 *)arg0;
-v19 = v8->cursor;
+v8 = (const NameEntryOption *)v1 + *(u8 *)arg0;
+v19 = v8->cleared;
 v3 = (v19 - 10);
 v1 = (v19 + 11);
-if (v3 >= 0 && (sptr)(v19 + 11) <= (sptr)v8->length) {
-v2 = (sptr)((uptr)v8->chars);
+if (v3 >= 0 && (sptr)(v19 + 11) <= (sptr)v8->code) {
+v2 = (sptr)((uptr)v8->text[0]);
 v1 = v0;
 v9 = (v3 << 1);
 v3 = 42;
@@ -541,57 +541,57 @@ v3 = 42;
 v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 } else if (v19 < 10) {
 v10 = v19 - 10;
-v10 = v8->length + v10;
+v10 = v8->code + v10;
 if (v10 < 0) {
-v2 = (sptr)((uptr)v8->chars);
+v2 = (sptr)((uptr)v8->text[0]);
 v1 = v0;
 { sptr __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->text[0]; v2 = __reg_value_v2; }
 v1 = v0;
 v1 = (uptr)strcat((char *)v1, (const char *)v2);
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->text[0]; v2 = __reg_value_v2; }
 v1 = v0;
 v3 = ((v10 + 10) << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = (sptr)((uptr)v8->chars);
+v2 = (sptr)((uptr)v8->text[0]);
 v1 = v0;
 { sptr __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
-v1 = v8->cursor;
+v1 = v8->cleared;
 v10 = (v1 + 11);
-if ((sptr)v10 > (sptr)v8->length) {
-v2 = (sptr)((uptr)v8->chars);
+if ((sptr)v10 > (sptr)v8->code) {
+v2 = (sptr)((uptr)v8->text[0]);
 v1 = v0;
 v1 = (uptr)strcat((char *)v1, (const char *)v2);
 v1 = v0;
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
-v3 = ((v10 - v8->length) << 1);
+{ sptr __reg_value_v2 = (uptr)v8->text[0]; v2 = __reg_value_v2; }
+v3 = ((v10 - v8->code) << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = (sptr)((uptr)v8->chars);
+v2 = (sptr)((uptr)v8->text[0]);
 v1 = v0;
 v3 = (v10 << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
 }
 } else {
-v2 = (sptr)((uptr)v8->chars);
+v2 = (sptr)((uptr)v8->text[0]);
 v1 = v0;
 { sptr __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
-{ sptr __reg_value_v2 = v8->cursor; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = v8->cleared; v2 = __reg_value_v2; }
 v1 = v0;
-v3 = v8->length;
+v3 = v8->code;
 v12 = (v2 + 11);
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->text[0]; v2 = __reg_value_v2; }
 v3 = ((v12 - v3) << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
@@ -661,7 +661,7 @@ v7 = *(f32 *)((u8 *)arg0 + 8);
 v6 = 0.2;
 *(f32 *)((u8 *)arg0 + 8) = v7 + v6 * (v16 - v7);
 v1 = *(u8 *)((u8 *)arg0 + 2);
-v13 = v8->cursor;
+v13 = v8->cleared;
 state_value = v1 + 1;
 if (state_value == (sptr)v13 || --v1 > (sptr)v13) {
 *(u8 *)((u8 *)arg0 + 1) = 36;
@@ -683,7 +683,7 @@ v1 = v3 > 0;
 }
 v1 = v0;
 v2 = (uptr)NAME_ENTRY_TEXT(p_lbl_8_data_A1E8, 196);
-*(u8 *)((u8 *)arg0 + 2) = v8->cursor;
+*(u8 *)((u8 *)arg0 + 2) = v8->cleared;
 v1 = (uptr)strstr((u8 *)v1, (const u8 *)v2);
 p_lbl_1_rodata_26F8 = (*(u8 (*)[])&lbl_1_rodata_26F8);
 v15 = 0x10000 - 28914;

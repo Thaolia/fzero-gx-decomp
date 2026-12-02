@@ -5,6 +5,7 @@
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
+#include "game/main_rel/car_types.h"
 #include "psvec.h"
 #include "mathutil_mtxA_set_translate.h"
 #include "fpscr_floorf.h"
@@ -8297,8 +8298,8 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
                     *(f32 *)((u8 *)arg0 + 168) = 0.0f;
                     *(f32 *)((u8 *)arg0 + 380) = 0.0f;
                     arg0->field58c &= ~0x80;
-                    *(u32 *)(t5 + 912) &= ~0x200000;
-                    *(u32 *)(t5 + 912) |= 0x1000000;
+                    *(u32 *)(t5 + (uptr)&((Car *)0)->unk_390) &= ~0x200000;
+                    *(u32 *)(t5 + (uptr)&((Car *)0)->unk_390) |= 0x1000000;
                 }
             } else {
                 *(struct fn_1_2A8D0_Copy12 *)&arg4[2] = *(struct fn_1_2A8D0_Copy12 *)(t4 + 384);

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "psvec.h"
@@ -666,8 +667,8 @@ void fn_1_988DC(void *arg0) {
     if (*(s16 *)(p + 6) > 0x28) {
         obj = fn_1_868C0((s8)*(s16 *)(p + 4));
         if (obj != NULL) {
-            if (*(u32 *)((u8 *)obj + 928) != 0) {
-                lbl_8006E0A4(fn_1_14DDF4(*(void **)((u8 *)obj + 928)));
+            if (((Car *)obj)->unk_3A0 != 0) {
+                lbl_8006E0A4(fn_1_14DDF4(((Car *)obj)->unk_3A0));
             }
         }
     }
@@ -728,9 +729,9 @@ void fn_1_988DC(void *arg0) {
     *(Vec3 *)((u8 *)arg0 + 76) = mtx;
     if (*(s16 *)(p + 6) > 0x28) {
         obj2 = fn_1_868C0((s8)*(s16 *)(p + 4));
-        if ((obj2 != NULL) && (*(u32 *)((u8 *)obj2 + 928) != 0)) {
+        if ((obj2 != NULL) && (((Car *)obj2)->unk_3A0 != 0)) {
             lbl_8006DBAC(p + 0x14c);
-            lbl_8006E0A4(fn_1_14DDF4(*(void **)((u8 *)obj2 + 928)));
+            lbl_8006E0A4(fn_1_14DDF4(((Car *)obj2)->unk_3A0));
             lbl_8006DB74((u8 *)arg0 + 0x474);
         }
     } else {

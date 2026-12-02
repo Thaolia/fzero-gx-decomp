@@ -435,7 +435,7 @@ u32 v4;
 f32 v5;
 f64 v6;
 f32 v7;
-struct OptionNameEntry { u16 cursor, length; char *chars; u8 pad[12]; } *v8;
+NameEntryPage *v8;
 u32 v9;
 sptr v10;
 u32 v12;
@@ -484,12 +484,12 @@ v1 = 9;
 fn_1_495C8(v1);
 fn_1_4966C(12.0f, 0.0f);
 v1 = lbl_4_bss_5680->unk_3C;
-v8 = (struct OptionNameEntry *)v1 + *(u8 *)arg0;
+v8 = (NameEntryPage *)v1 + *(u8 *)arg0;
 v19 = v8->cursor;
 v3 = (v19 - 10);
 v1 = (v19 + 11);
-if (v3 >= 0 && (s32)(v19 + 11) <= v8->length) {
-v2 = ((uptr)v8->chars);
+if (v3 >= 0 && (s32)(v19 + 11) <= v8->count) {
+v2 = ((uptr)v8->rows[0]);
 v1 = v0;
 v9 = (v3 << 1);
 v3 = 42;
@@ -497,23 +497,23 @@ v3 = 42;
 v1 = (uptr)strncpy((char *)v1, (const char *)v2, v3);
 } else if (v19 < 10) {
 v10 = v19 - 10;
-v10 = v8->length + v10;
+v10 = v8->count + v10;
 if (v10 < 0) {
-v2 = ((uptr)v8->chars);
+v2 = ((uptr)v8->rows[0]);
 v1 = v0;
 { sptr __reg_value_v2 = (v2 + (v19 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
 lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->rows[0]; v2 = __reg_value_v2; }
 v1 = v0;
 v1 = (uptr)strcat((char *)v1, (const char *)v2);
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->rows[0]; v2 = __reg_value_v2; }
 v1 = v0;
 v3 = ((v10 + 10) << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = ((uptr)v8->chars);
+v2 = ((uptr)v8->rows[0]);
 v1 = v0;
 { sptr __reg_value_v2 = (v2 + (v10 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
@@ -521,23 +521,23 @@ lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
 v1 = v8->cursor;
 v10 = (v1 + 11);
-if (v10 > v8->length) {
-v2 = ((uptr)v8->chars);
+if (v10 > v8->count) {
+v2 = ((uptr)v8->rows[0]);
 v1 = v0;
 v1 = (uptr)strcat((char *)v1, (const char *)v2);
 v1 = v0;
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
-v3 = ((v10 - v8->length) << 1);
+{ sptr __reg_value_v2 = (uptr)v8->rows[0]; v2 = __reg_value_v2; }
+v3 = ((v10 - v8->count) << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 } else {
-v2 = ((uptr)v8->chars);
+v2 = ((uptr)v8->rows[0]);
 v1 = v0;
 v3 = (v10 << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
 }
 } else {
-v2 = ((uptr)v8->chars);
+v2 = ((uptr)v8->rows[0]);
 v1 = v0;
 { sptr __reg_value_v2 = (v2 + (v3 << 1)); v2 = __reg_value_v2; }
 lab_t0 = v1;
@@ -545,9 +545,9 @@ lab_t1 = v2;
 v1 = (uptr)strcpy((char *)lab_t0, (const char *)lab_t1);
 { s32 __reg_value_v2 = v8->cursor; v2 = __reg_value_v2; }
 v1 = v0;
-v3 = v8->length;
+v3 = v8->count;
 v12 = (v2 + 11);
-{ sptr __reg_value_v2 = (uptr)v8->chars; v2 = __reg_value_v2; }
+{ sptr __reg_value_v2 = (uptr)v8->rows[0]; v2 = __reg_value_v2; }
 v3 = ((v12 - v3) << 1);
 v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
@@ -724,14 +724,6 @@ fn_1_4A0D8((const char *)v0);
 
 /* fzgx:begin fn_4_BC04 */
 typedef struct { u8 r, g, b, a; } MenuColor;
-typedef struct {
-u16 cur;
-u16 max;
-u8 *p4;
-u8 *p8;
-u8 *pC;
-u32 pad;
-} MenuEntry;
 void fn_4_BC04(void) {
 void *rp;
 u8 *q;
@@ -745,7 +737,7 @@ u16 *repeat;
 u16 *held;
 Obj_4_bss_5680_Target *state;
 u8 *t8;
-MenuEntry *e;
+NameEntryPage *e;
 s32 inputIndex;
 Obj_4_bss_5680_Target *active;
 Obj_4_bss_5680_Target **inputRef;
@@ -760,25 +752,25 @@ goto end; /* matches retail's single early-exit block */
 }
 }
 state = lbl_4_bss_5680;
-e = (MenuEntry *)state->unk_3C + state->unk_D;
+e = (NameEntryPage *)state->unk_3C + state->unk_D;
 t8 = (*(u8 (*)[])&lbl_1_bss_9F8) + 8;
 if ((((u16 *)t8)[state->unk_C * 10] >> 12) & 1) {
-if (e->cur == e->max - 1) {
+if (e->cursor == e->count - 1) {
 lbl_4_bss_5680->unk_0 |= 0x20000000;
 fn_1_A2D84(0xA9010F00);
 } else {
-MenuEntry *z;
+NameEntryPage *z;
 lbl_4_bss_5680->unk_F = 0;
-z = (MenuEntry *)lbl_4_bss_5680->unk_3C;
+z = (NameEntryPage *)lbl_4_bss_5680->unk_3C;
 for (i = 0; i < lbl_4_bss_5680->unk_3B; i++) {
-z->cur = z->max - 1;
+z->cursor = z->count - 1;
 z++;
 }
 fn_1_A2D84(0xA9010F00);
 }
 } else if (((((u16 *)t8)[state->unk_C * 10] >> 8) & 1) && lbl_4_bss_5685 == 0) {
-s32 cur = e->cur;
-if (cur == e->max - 1) {
+s32 cur = e->cursor;
+if (cur == e->count - 1) {
 lbl_4_bss_5680->unk_0 |= 0x20000000;
 fn_1_A2D84(0xA9010F00);
 } else {
@@ -789,9 +781,9 @@ flB = 1;
 }
 {
 switch (state->unk_F) {
-case 0: q = e->p4 + cur * 2; break;
-case 1: q = e->p8 + cur * 2; break;
-case 2: q = e->pC + cur * 2; break;
+case 0: q = (u8 *)e->rows[0] + cur * 2; break;
+case 1: q = (u8 *)e->rows[1] + cur * 2; break;
+case 2: q = (u8 *)e->rows[2] + cur * 2; break;
 }
 }
 strncpy((char *)buf, (char *)q, 2);
@@ -806,11 +798,11 @@ Obj_4_bss_5680_Target *advance = *advanceRef;
 if (advance->unk_E < 7) {
 advance->unk_E = advance->unk_E + 1;
 } else {
-MenuEntry *z;
+NameEntryPage *z;
 s32 j;
-z = (MenuEntry *)advance->unk_3C;
+z = (NameEntryPage *)advance->unk_3C;
 for (j = 0; j < (*advanceRef)->unk_3B; j++) {
-z->cur = z->max - 1;
+z->cursor = z->count - 1;
 z++;
 }
 }
@@ -860,17 +852,17 @@ lbl_4_bss_5680->unk_D = lbl_4_bss_5680->unk_D + 1;
 }
 lbl_4_bss_5680->unk_F = 0;
 } else if ((held[lbl_4_bss_5680->unk_C * 10] & 1) || (repeat[lbl_4_bss_5680->unk_C * 10] & 1) || ((repeat[lbl_4_bss_5680->unk_C * 10] >> 8) & 1)) {
-if (e->cur == 0) {
-e->cur = e->max - 1;
+if (e->cursor == 0) {
+e->cursor = e->count - 1;
 } else {
-e->cur = e->cur - 1;
+e->cursor = e->cursor - 1;
 }
 lbl_4_bss_5680->unk_F = 0;
 } else if (((held[lbl_4_bss_5680->unk_C * 10] >> 1) & 1) || ((repeat[lbl_4_bss_5680->unk_C * 10] >> 1) & 1) || ((repeat[lbl_4_bss_5680->unk_C * 10] >> 9) & 1)) {
-if (e->cur == e->max - 1) {
-e->cur = 0;
+if (e->cursor == e->count - 1) {
+e->cursor = 0;
 } else {
-e->cur = e->cur + 1;
+e->cursor = e->cursor + 1;
 }
 lbl_4_bss_5680->unk_F = 0;
 } else if ((((u16 *)t8)[lbl_4_bss_5680->unk_C * 10] >> 11) & 1) {
@@ -879,19 +871,19 @@ lbl_4_bss_5680->unk_F = lbl_4_bss_5680->unk_F + 1;
 if (lbl_4_bss_5680->unk_F > 2) {
 lbl_4_bss_5680->unk_F = 0;
 } else if (lbl_4_bss_5680->unk_F == 1) {
-alternate = e->p8;
+alternate = (u8 *)e->rows[1];
 if (alternate == 0) {
 flC = 0;
 lbl_4_bss_5680->unk_F = 0;
-} else if (strncmp((char *)(alternate + e->cur * 2), "\201@", 2) == 0) {
+} else if (strncmp((char *)(alternate + e->cursor * 2), "\201@", 2) == 0) {
 flC = 0;
 lbl_4_bss_5680->unk_F = 0;
 }
 } else if (lbl_4_bss_5680->unk_F == 2) {
-alternate = e->pC;
+alternate = (u8 *)e->rows[2];
 if (alternate == 0) {
 lbl_4_bss_5680->unk_F = 0;
-} else if (strncmp((char *)(alternate + e->cur * 2), "\201@", 2) == 0) {
+} else if (strncmp((char *)(alternate + e->cursor * 2), "\201@", 2) == 0) {
 lbl_4_bss_5680->unk_F = 0;
 }
 }
@@ -1023,12 +1015,6 @@ return;
 /* fzgx:begin fn_4_C768 */
 /* Retail colors are both packed words and individual byte channels. */
 union fn_4_C768_Clr { u8 channels[4]; u32 w; };
-struct fn_4_C768_NameRow {
-    u16 index;
-    u16 unk_2;
-    const char *columns[3];
-    const char *label;
-};
 /* WARNING: compiler-diff device, not original code (optimization_level 3: main compiled this function with -opt level=3, carried from main) */
 #pragma optimization_level 3
 void fn_4_C768(void) {
@@ -1048,7 +1034,7 @@ const char *var_r4;
 fn_1_49410();
 {
 u8 c = lbl_4_bss_5680->unk_3A;
-struct fn_4_C768_NameRow *base = (struct fn_4_C768_NameRow *)lbl_4_bss_5680->unk_3C + lbl_4_bss_5680->unk_D;
+NameEntryPage *base = (NameEntryPage *)lbl_4_bss_5680->unk_3C + lbl_4_bss_5680->unk_D;
 if (c != 0) {
 if (c > 9) {
 var_f31 = ((0.5) + (f32)(c - 0xA) / (6.0));
@@ -1237,13 +1223,13 @@ memset(buf, 0, 3);
 switch (lbl_4_bss_5680->unk_F) {
 case 0:
 default:
-var_r4 = base->columns[0] + base->index * 2;
+var_r4 = base->rows[0] + base->cursor * 2;
 break;
 case 1:
-var_r4 = base->columns[1] + base->index * 2;
+var_r4 = base->rows[1] + base->cursor * 2;
 break;
 case 2:
-var_r4 = base->columns[2] + base->index * 2;
+var_r4 = base->rows[2] + base->cursor * 2;
 break;
 }
 strncpy((char *)buf, var_r4, 2);

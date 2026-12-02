@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/main_rel/car_types.h"
 #include "dolphin/types.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
@@ -3530,7 +3531,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
         } else {
             p = fn_1_868C0(obj->unk_4C);
             if (p != NULL) {
-                idx = *(s16 *)((u8 *)p + 0x3B8) % 4;
+                idx = ((Car *)p)->cv % 4;
             } else {
                 idx = 0;
             }
