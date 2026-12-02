@@ -188,11 +188,12 @@ typedef struct {
     f32 unk_1C;  // 6 loads, 0 stores
     u8 pad_20[0xC];
     uptr unk_2C;  // 0 loads, 3 stores
-    u8 pad_30[0x4];
+    uptr unk_30;  // 0 loads, 0 stores
     uptr unk_34;  // 0 loads, 1 stores
     uptr unk_38;  // 1 loads, 0 stores
     void *unk_3C;  // 75 loads, 0 stores
-    u8 pad_40[0x8];
+    u32 unk_40;  // 0 loads, 0 stores
+    u32 unk_44;  // 0 loads, 0 stores
     u32 unk_48;  // 2 loads, 1 stores
     u32 unk_4C;  // 2 loads, 1 stores
     u32 unk_50;  // 3 loads, 1 stores
@@ -209,10 +210,12 @@ typedef struct {
     uptr unk_78;  // 3 loads, 0 stores
     uptr unk_7C;  // 5 loads, 1 stores
     uptr unk_80;  // 3 loads, 1 stores
-    u8 pad_84[0x4];
+    s32 unk_84;  // 0 loads, 0 stores
     u32 unk_88;  // 3 loads, 0 stores
     u32 unk_8C;  // 1 loads, 0 stores
-    u8 pad_90[0xC];
+    s32 unk_90;  // 0 loads, 0 stores
+    f32 unk_94;  // 0 loads, 0 stores
+    f32 unk_98;  // 0 loads, 0 stores
     f32 unk_9C;  // 2 loads, 1 stores
     u16 unk_A0;  // 2 loads, 0 stores
     u8 pad_A2[0x56];

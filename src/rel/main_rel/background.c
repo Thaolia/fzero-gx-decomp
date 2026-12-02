@@ -1238,7 +1238,7 @@ extern void fn_1_D76F0(const f32 *src, s16 index);
 extern s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2);
 extern void lbl_8006DB30(void);
 extern void fn_80072558(void);
-extern void fn_1_5638C(u32 value);
+extern void fn_1_5638C(uptr value);
 extern void fn_1_5631C(const u32 *);
 extern void fn_1_5616C(s32 index, f32 x, f32 y);
 extern u32 fn_1_56018(s32 enable);
@@ -1992,7 +1992,7 @@ void fn_1_9A7A8(u32 *value) {
 #if FZGX_RETAIL_LAYOUT
 #define FN9A7BC_PAD_02 0x82
 #else
-#define FN9A7BC_PAD_02 (__builtin_offsetof(Obj_1_data_2A7E0, pad_84) - 2)
+#define FN9A7BC_PAD_02 (__builtin_offsetof(Obj_1_data_2A7E0, unk_84) - 2)
 #endif
 typedef struct {
     s16 idx;
@@ -3179,6 +3179,7 @@ typedef struct fn_1_9AABC_mode {
     void *unk20;
 } fn_1_9AABC_mode;
 
+#if FZGX_RETAIL_LAYOUT
 typedef struct fn_1_9AABC_state {
     s16 current;
     u8 pad2[0x36];
@@ -3187,6 +3188,17 @@ typedef struct fn_1_9AABC_state {
     u8 pad40[0x38];
     void *buffer;
 } fn_1_9AABC_state;
+#else
+/* lbl_1_data_2A7E0 (current = unk_0, unk38 = unk_38, work = unk_3C, buffer = unk_78) at its host offsets */
+typedef struct fn_1_9AABC_state {
+    s16 current;
+    u8 pad2[__builtin_offsetof(Obj_1_data_2A7E0, unk_38) - 2];
+    uptr unk38;
+    void *work;
+    u8 pad40[__builtin_offsetof(Obj_1_data_2A7E0, unk_78) - __builtin_offsetof(Obj_1_data_2A7E0, unk_3C) - sizeof(void *)];
+    void *buffer;
+} fn_1_9AABC_state;
+#endif
 
 /* burner.c's .data block, addressed off one section base */
 extern u8 fn_1_101348__fzgx_offset_0[];
@@ -3752,12 +3764,17 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A724__fzgx_offset_0}, {0x0}, {lbl_1_data_2A730__fzgx_offset_0}, {0x0}, {lbl_1_data_2A740__fzgx_offset_0}, {0x0}, {lbl_1_data_2A74C__fzgx_offset_0}, {0x0},
     {lbl_1_data_2A758__fzgx_offset_0}, {0x0}, {lbl_1_data_2A764__fzgx_offset_0}, {0x3, 0x0, 0x0, 0x0, 0x0}
 }};
+#ifdef __MWERKS__
 static union { u32 w[31]; fn_1_9AABC_state v; } fzgx_pool_init_fzgx_burner_state = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     FZGX_BE32_WORD(0x8080), FZGX_BE32_WORD(0x80000000), 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,  /* fzgx-allow: A1 retail data bytes */
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0
 }};
+#else
+/* retail lbl_1_data_2A7E0 itself: the stage work block (unk_3C) and the rest are read by every bg_*.c */
+#define fzgx_pool_init_fzgx_burner_state (*(union { fn_1_9AABC_state v; } *)&lbl_1_data_2A7E0)
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[31]; void *p_7C[42]; u32 w_124[41]; void *p_1C8[21]; u32 w_21C[55]; void *p_2F8[21];
@@ -4605,12 +4622,13 @@ typedef struct fn_1_11544_LiveCamVec fn_1_11544_LiveCamVec;
 
 /* burner.c's .data block, defined in retail order so that every object is
    addressed off the section base the way the retail TU addresses it. */
+#if FZGX_RETAIL_LAYOUT
 typedef struct {
     u8 pad_0[0x2];
     u8 color[0x1A];
     f32 unk_1C;
     u8 pad_20[0xC];
-    u32 lights[3];
+    uptr lights[3];
     u8 pad_38[0xC];
     u32 unk_44;
     u32 unk_48;
@@ -4626,6 +4644,29 @@ typedef struct {
     s32 unk_90;
     u8 pad_94[0x2050 - 0x94];
 } BurnerState;
+#else
+/* the head of lbl_1_data_2A7E0 at its host offsets (lights = unk_2C/unk_30/unk_34, material hooks) */
+typedef struct {
+    u8 pad_0[0x2];
+    u8 color[0x1A];
+    f32 unk_1C;
+    u8 pad_20[__builtin_offsetof(Obj_1_data_2A7E0, unk_2C) - 0x20];
+    uptr lights[3];
+    u8 pad_38[__builtin_offsetof(Obj_1_data_2A7E0, unk_44) - __builtin_offsetof(Obj_1_data_2A7E0, unk_34) - sizeof(uptr)];
+    u32 unk_44;
+    u32 unk_48;
+    u32 unk_4C;
+    u32 unk_50;
+    u32 unk_54;
+    s32 unk_58;
+    u8 pad_5C[0x8];
+    s32 unk_64;
+    u8 pad_68[__builtin_offsetof(Obj_1_data_2A7E0, unk_88) - __builtin_offsetof(Obj_1_data_2A7E0, unk_64) - sizeof(s32)];
+    u32 unk_88;
+    u32 unk_8C;
+    s32 unk_90;
+} BurnerState;
+#endif
 typedef struct { u32 unk_0; u32 unk_4; uptr unk_8; } BurnerTypeEntry;
 typedef struct { u8 pad_0[0x88]; u8 unk_88[0x18C - 0x88]; } BurnerModelEntry;
 
@@ -4721,6 +4762,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A724__fzgx_offset_0}, {0x0}, {lbl_1_data_2A730__fzgx_offset_0}, {0x0}, {lbl_1_data_2A740__fzgx_offset_0}, {0x0}, {lbl_1_data_2A74C__fzgx_offset_0}, {0x0},
     {lbl_1_data_2A758__fzgx_offset_0}, {0x0}, {lbl_1_data_2A764__fzgx_offset_0}, {0x3, 0x0, 0x0, 0x0, 0x0}
 }};
+#ifdef __MWERKS__
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[62]; void *p_F8[42]; u32 w_1A0[41]; void *p_244[21]; u32 w_298[55]; void *p_374[21];
@@ -4990,6 +5032,10 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x31000000, 0x574F524D, 0x0, 0x4B494E47, 0x5F434F42, 0x52410000, 0x53414E44, 0x5F464953,
     0x48000000, 0x53414E44, 0x5F424952, 0x44000000}
 }};
+#else
+/* retail lbl_1_data_2A7E0 itself: fn_1_9BBE4 reads the stores the stage code makes to it */
+#define fzgx_pool_init_fzgx_obj_burner_state (*(union { BurnerState v; } *)&lbl_1_data_2A7E0)
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         void *p_0[1]; u32 w_4[1]; void *p_8[2]; u32 w_10[1]; void *p_14[2]; u32 w_1C[1];
@@ -5178,7 +5224,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
 #define v34 arg1
     uptr v35; uptr v36;
     void *v37;
-    u32 *light_table;
+    uptr *light_table;
     u8 *color;
     Vec3f loc_48;
     Sig_fn_1_D7724_Vec3Bits loc_3C;
@@ -5192,7 +5238,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     u32 loc_14;
     u32 loc_10;
     s32 loc_54;
-    u32 *light;
+    uptr *light;
 
     previous = 0;
     texture_active = 0;
@@ -6457,3 +6503,51 @@ void fn_1_9DB04(void) {
     }
 }
 /* fzgx:end fn_1_9DB04 */
+
+#if !FZGX_RETAIL_LAYOUT
+/* every local view of lbl_1_data_2A7E0 reads the owner at its host offsets */
+#define BG_SAME_OFFSET(T, m, om) _Static_assert(__builtin_offsetof(T, m) == __builtin_offsetof(Obj_1_data_2A7E0, om), #T "." #m)
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_2C, unk_2C);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_34, unk_34);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_38, unk_38);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_3C, unk_3C);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_40, unk_40);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_44, unk_44);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_70, unk_70);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_78, unk_78);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_80, unk_80);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_84, unk_84);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_88, unk_88);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_8C, unk_8C);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_9C, unk_9C);
+BG_SAME_OFFSET(fn_1_9A1E8_BurnerState, unk_A0, unk_A0);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_2C, unk_2C);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_34, unk_34);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_38, unk_38);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_3C, unk_3C);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_44, unk_44);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_78, unk_78);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_80, unk_80);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_84, unk_84);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_88, unk_88);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_94, unk_94);
+BG_SAME_OFFSET(fn_1_9A5CC_Data2A7E0, unk_98, unk_98);
+BG_SAME_OFFSET(fn_1_9AABC_state, unk38, unk_38);
+BG_SAME_OFFSET(fn_1_9AABC_state, work, unk_3C);
+BG_SAME_OFFSET(fn_1_9AABC_state, buffer, unk_78);
+BG_SAME_OFFSET(BurnS, f38, unk_38);
+BG_SAME_OFFSET(BurnS, f3c, unk_3C);
+BG_SAME_OFFSET(BurnS, f78, unk_78);
+BG_SAME_OFFSET(Fn9A7BCA, unk_84, unk_84);
+BG_SAME_OFFSET(Fn9A7BCA, unk_88, unk_88);
+BG_SAME_OFFSET(Fn9A7BCA, unk_94, unk_94);
+BG_SAME_OFFSET(Fn9A7BCA, unk_98, unk_98);
+BG_SAME_OFFSET(BurnerState, unk_1C, unk_1C);
+BG_SAME_OFFSET(BurnerState, lights, unk_2C);
+BG_SAME_OFFSET(BurnerState, unk_44, unk_44);
+BG_SAME_OFFSET(BurnerState, unk_58, unk_58);
+BG_SAME_OFFSET(BurnerState, unk_64, unk_64);
+BG_SAME_OFFSET(BurnerState, unk_88, unk_88);
+BG_SAME_OFFSET(BurnerState, unk_90, unk_90);
+_Static_assert(__builtin_offsetof(Obj_1_data_2A7E0, unk_34) == __builtin_offsetof(Obj_1_data_2A7E0, unk_2C) + 2 * sizeof(uptr), "lights");
+#endif

@@ -37,7 +37,7 @@ typedef struct {
     ObjPutColor fogColor;
     f32 fogStart;
     f32 fogEnd;
-    u32 unk_20;
+    uptr unk_20; /* material hook (AvMaterialHook) */
     void *unk_24;
 } ObjPutState;
 
@@ -703,7 +703,7 @@ void fn_1_56374(u8 r, u8 g, u8 b) {
 /* fzgx:end fn_1_56374 */
 
 /* fzgx:begin fn_1_5638C */
-void fn_1_5638C(u32 value) {
+void fn_1_5638C(uptr value) {
     lbl_1_bss_6C7A4.unk_20 = value;
     fn_80074A7C((AvMaterialHook)(uptr)value);
 }
