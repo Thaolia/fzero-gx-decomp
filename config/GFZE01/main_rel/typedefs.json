@@ -609,5 +609,8 @@
  },
  "lbl_1_data_27920": {
   "type": "void *"
+ },
+ "lbl_1_data_2CC30": {
+  "type": "struct BgMotionNames"
  }
 }

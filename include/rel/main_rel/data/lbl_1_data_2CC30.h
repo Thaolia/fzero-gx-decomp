@@ -3,21 +3,16 @@
 
 #include "types.h"
 
-typedef struct {
-    u8 *at_0;
-    u32 at_4;
-    u32 at_8;
-    u32 at_C;
-    u32 at_10;
-    u32 at_14;
-    u32 at_18;
-    u32 at_1C;
-    u32 at_20;
-    u32 at_24;
-    u32 at_28;
-    u32 at_2C;
-    u32 at_30;
-    u32 at_34;
+/* background.c's motion block: the model lists fn_1_9CF78 walks (NULL-terminated), then the
+ * strings fn_1_9D420 formats the skeleton and motion file names with. */
+typedef struct BgMotionNames {
+    void *groups[2];
+    char motion[8];
+    char skl0[8];
+    char skl[8];
+    char skl_path[8];
+    char mta_path[12];
+    char up[4];
 } Data_lbl_1_data_2CC30;
 extern Data_lbl_1_data_2CC30 lbl_1_data_2CC30;
 

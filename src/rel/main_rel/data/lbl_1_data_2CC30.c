@@ -6,22 +6,14 @@
 #include "rel/main_rel/data/lbl_1_data_2CC30.h"
 
 
-/* Obj_1_data_2CC30 (header) does not place every retail pointer; fields follow the relocations. */
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2CC30 lbl_1_data_2CC30 __attribute__((aligned(8))) = {
-    (u8 *)&lbl_1_bss_384B4,
-    0x00000000U,
-    0x6D6F7469U,
-    0x6F6E0000U,
-    0x5F534B4CU,
-    0x30000000U,
-    0x5F534B4CU,
-    0x00000000U,
-    0x25732E73U,
-    0x6B6C0000U,
-    0x25735F74U,
-    0x6573742EU,
-    0x6D746100U,
-    0x2E2E0000U
+    {&lbl_1_bss_384B4, NULL},
+    "motion",
+    "_SKL0",
+    "_SKL",
+    "%s.skl",
+    "%s_test.mta",
+    ".."
 };
 #pragma explicit_zero_data reset

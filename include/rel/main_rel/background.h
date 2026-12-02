@@ -54,12 +54,7 @@ typedef struct {
 extern Obj_1_data_2CCBC lbl_1_data_2CCBC;
 
 // lbl_1_data_2CC30: .data size 0x38, 1 refs from background.c (own data block)
-typedef struct {
-    u8 pad_0[0x8];
-    u32 unk_8;  // 1 loads, 0 stores
-    u8 pad_C[0x2C];
-} Obj_1_data_2CC30;
-extern Obj_1_data_2CC30 lbl_1_data_2CC30;
+extern struct BgMotionNames lbl_1_data_2CC30;
 
 // lbl_1_data_2CB60: .data size 0x2C, 1 refs from background.c (own data block)
 extern u8 lbl_1_data_2CB60[0x2C];
