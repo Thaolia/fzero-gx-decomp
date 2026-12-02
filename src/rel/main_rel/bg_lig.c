@@ -20,20 +20,10 @@ extern s32 fn_1_58C4(void);
 extern u32 fn_1_584AC(void);
 extern s16 fn_1_58E3C(void *source);
 
-/* One of the 32 light entries (0xAC bytes), the array that follows the count at p - 0x1820. The
-   pointer takes the first 8 bytes on PowerPC (4 used) and on LP64, so the flags stay at 8. */
-typedef struct {
-    union {
-        void *data;
-        u8 pad_0[8];
-    } u;
-    u32 flags;
-    u8 rest[0xac - 0xc];
-} Elem;
-
+/* The 32 light entries (0xAC bytes each) follow the count at p - 0x1820. */
 #define IDX (*(s32 *)(p - 0x1820))
-#define FLAG(idx) (((Elem *)(p - 0x181c))[idx].flags)
-#define DATA(idx) (((Elem *)(p - 0x181c))[idx].u.data)
+#define FLAG(idx) (((LightClothEntry *)(p - 0x181c))[idx].flags)
+#define DATA(idx) (((LightClothEntry *)(p - 0x181c))[idx].light.ptr)
 #define SB0 (*(s16 *)(p - 0x1888))
 #define SB1 (*(s16 *)(p - 0x1886))
 

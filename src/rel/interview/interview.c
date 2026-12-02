@@ -2380,6 +2380,27 @@ extern char lbl_17_data_62A20[5];
 extern char lbl_17_data_62A28[5];
 extern char lbl_17_data_62A30[7];
 extern u8 lbl_17_data_62A48[660];
+
+/* Retail reaches these .data objects as lbl_17_data_0 + 0x60000 + offset (adjacent in its link); the port
+   links each alone, so outside MWCC the offset names the object it reaches. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define IV_DATA(base, off) ((base) + (off))
+#else
+static char iv_data_6417C[] = "%s_%d";
+static char iv_data_64184[] = "san_%d";
+static char iv_data_6418C[] = "gen_%d";
+static char iv_data_64194[] = "goma_%d";
+#define IV_DATA_ABS(a) ((a) < 0x63E50 ? (char *)lbl_17_data_62A48 + ((a) - 0x62A48) \
+    : (a) < 0x640A0 ? (char *)lbl_17_data_63E50 + ((a) - 0x63E50) \
+    : (a) < 0x6417C ? (char *)lbl_17_data_640A0 + ((a) - 0x640A0) \
+    : (a) < 0x64184 ? iv_data_6417C + ((a) - 0x6417C) \
+    : (a) < 0x6418C ? iv_data_64184 + ((a) - 0x64184) \
+    : (a) < 0x64194 ? iv_data_6418C + ((a) - 0x6418C) \
+    : (a) < 0x6437C ? iv_data_64194 + ((a) - 0x64194) \
+    : (a) < 0x64458 ? (char *)lbl_17_data_6437C + ((a) - 0x6437C) \
+    : (char *)lbl_17_data_6445C + ((a) - 0x6445C))
+#define IV_DATA(base, off) (((void)(base), IV_DATA_ABS(0x60000 + (off))))
+#endif
 extern char lbl_17_data_62CDC[8];
 extern char lbl_17_data_62CE4[7];
 extern char lbl_17_data_62CEC[7];
@@ -2823,32 +2844,32 @@ void fn_17_3F0(void) {
     const char * lab_t1;
     base = (const u8 *)&lbl_17_data_0 + 0x60000;
     info = (InterviewInfo *)lbl_17_bss_10;
-    strcpy(lbl_1_bss_198, (const char *)(base + 0x3e5c));
-    strcpy(lbl_1_bss_198 + 0x40, (const char *)(base + 0x3e64));
+    strcpy(lbl_1_bss_198, (const char *)(IV_DATA(base, 0x3e5c)));
+    strcpy(lbl_1_bss_198 + 0x40, (const char *)(IV_DATA(base, 0x3e64)));
     n = info->unk_5;
     if (n == 30) { t = 0; } else { t = n + 1; if (n > 30) t = n; }
-    sprintf(lbl_1_bss_198 + 0x80, (const char *)(base + 0x3e70), t);
-    lab_t1 = (const char *)(base + 0x3e80);
+    sprintf(lbl_1_bss_198 + 0x80, (const char *)(IV_DATA(base, 0x3e70)), t);
+    lab_t1 = (const char *)(IV_DATA(base, 0x3e80));
     strcpy(lbl_1_bss_198 + 0xc0, lab_t1);
     n = info->unk_5;
     if (n == 30) { t = 0; } else { t = n + 1; if (n > 30) t = n; }
-    sprintf(lbl_1_bss_198 + 0x100, (const char *)(base + 0x3e90), lbl_1_data_370[t]);
-    strcpy(lbl_1_bss_198 + 0x140, (const char *)(base + 0x3e64));
-    strcpy(lbl_1_bss_198 + 0x180, (const char *)(base + 0x3ea0));
-    strcpy(lbl_1_bss_198 + 0x1c0, (const char *)(base + 0x3e64));
-    strcpy(lbl_1_bss_198 + 0x200, (const char *)(base + 0x3eac));
-    strcpy(lbl_1_bss_198 + 0x240, (const char *)(base + 0x3e64));
-    strcpy(lbl_1_bss_198 + 0x280, (const char *)(base + 0x3eb8));
-    strcpy(lbl_1_bss_198 + 0x2c0, (const char *)(base + 0x3e64));
-    strcpy(lbl_1_bss_198 + 0x300, (const char *)(base + 0x3ec4));
-    strcpy(lbl_1_bss_198 + 0x340, (const char *)(base + 0x3e64));
-    strcpy(lbl_1_bss_198 + 0x380, (const char *)(base + 0x3ed0));
-    strcpy(lbl_1_bss_198 + 0x3c0, (const char *)(base + 0x3e64));
-    strcpy(lbl_1_bss_198 + 0x400, (const char *)(base + 0x3edc));
-    strcpy(lbl_1_bss_198 + 0x440, (const char *)(base + 0x3ee8));
-    strcpy(lbl_1_bss_198 + 0x480, (const char *)(base + 0x3ef4));
-    strcpy(lbl_1_bss_198 + 0x4c0, (const char *)(base + 0x3f04));
-    strcpy(lbl_1_bss_198 + 0x500, (const char *)(base + 0x3f10));
+    sprintf(lbl_1_bss_198 + 0x100, (const char *)(IV_DATA(base, 0x3e90)), lbl_1_data_370[t]);
+    strcpy(lbl_1_bss_198 + 0x140, (const char *)(IV_DATA(base, 0x3e64)));
+    strcpy(lbl_1_bss_198 + 0x180, (const char *)(IV_DATA(base, 0x3ea0)));
+    strcpy(lbl_1_bss_198 + 0x1c0, (const char *)(IV_DATA(base, 0x3e64)));
+    strcpy(lbl_1_bss_198 + 0x200, (const char *)(IV_DATA(base, 0x3eac)));
+    strcpy(lbl_1_bss_198 + 0x240, (const char *)(IV_DATA(base, 0x3e64)));
+    strcpy(lbl_1_bss_198 + 0x280, (const char *)(IV_DATA(base, 0x3eb8)));
+    strcpy(lbl_1_bss_198 + 0x2c0, (const char *)(IV_DATA(base, 0x3e64)));
+    strcpy(lbl_1_bss_198 + 0x300, (const char *)(IV_DATA(base, 0x3ec4)));
+    strcpy(lbl_1_bss_198 + 0x340, (const char *)(IV_DATA(base, 0x3e64)));
+    strcpy(lbl_1_bss_198 + 0x380, (const char *)(IV_DATA(base, 0x3ed0)));
+    strcpy(lbl_1_bss_198 + 0x3c0, (const char *)(IV_DATA(base, 0x3e64)));
+    strcpy(lbl_1_bss_198 + 0x400, (const char *)(IV_DATA(base, 0x3edc)));
+    strcpy(lbl_1_bss_198 + 0x440, (const char *)(IV_DATA(base, 0x3ee8)));
+    strcpy(lbl_1_bss_198 + 0x480, (const char *)(IV_DATA(base, 0x3ef4)));
+    strcpy(lbl_1_bss_198 + 0x4c0, (const char *)(IV_DATA(base, 0x3f04)));
+    strcpy(lbl_1_bss_198 + 0x500, (const char *)(IV_DATA(base, 0x3f10)));
     mode = lbl_801A66B4;
     neg = -1;
     cfg = &lbl_1_bss_58;
@@ -3164,7 +3185,7 @@ void fn_17_9F8(void) {
     u8 flag;
     s32 lab_t1;
 
-    if (IV_BSS(st, flags_58, lbl_17_bss_58) & 0x200000) {
+    if (IV_BSS(st, flags_58, lbl_17_bss_58[0]) & 0x200000) {
         if (fn_1_C24A4()) {
             IV_BSS(st, unk_24, lbl_17_bss_24[0]) = 0x1e;
             return;
@@ -3174,7 +3195,7 @@ void fn_17_9F8(void) {
             IV_BSS(st, unk_24, lbl_17_bss_24[0]) = 0x1e;
             return;
         }
-        IV_BSS(st, flags_58, lbl_17_bss_58) |= 0x10000000;
+        IV_BSS(st, flags_58, lbl_17_bss_58[0]) |= 0x10000000;
         fn_1_4A00(0, 0x1e, (void *)IV_BSS(st, unk_18, lbl_17_bss_18.unk_0));
         return;
     }
@@ -3188,21 +3209,21 @@ void fn_17_9F8(void) {
     if ((IV_BSS(st, unk_f9, lbl_17_bss_D8.unk_21) != 0 || IV_BSS(st, unk_fa, lbl_17_bss_D8.unk_22) != 0) && IV_BSS(st, unk_fb, lbl_17_bss_D8.unk_23) != 0 && IV_BSS(st, unk_5c, IV_BSS58_PHASE) >= 0xb) {
         return;
     }
-    if (IV_BSS(st, flags_58, lbl_17_bss_58) & 0x10000000) {
+    if (IV_BSS(st, flags_58, lbl_17_bss_58[0]) & 0x10000000) {
         return;
     }
-    if (IV_BSS(st, flags_58, lbl_17_bss_58) & 1 && IV_BSS(st, unk_1c, lbl_17_bss_18.unk_4) < 0x3c) {
+    if (IV_BSS(st, flags_58, lbl_17_bss_58[0]) & 1 && IV_BSS(st, unk_1c, lbl_17_bss_18.unk_4) < 0x3c) {
         return;
     }
 
-    if (IV_BSS(st, flags_58, lbl_17_bss_58) & 1 && IV_BSS(st, unk_5c, IV_BSS58_PHASE) < 4) {
-        IV_BSS(st, flags_58, lbl_17_bss_58) |= 0x10000000;
+    if (IV_BSS(st, flags_58, lbl_17_bss_58[0]) & 1 && IV_BSS(st, unk_5c, IV_BSS58_PHASE) < 4) {
+        IV_BSS(st, flags_58, lbl_17_bss_58[0]) |= 0x10000000;
         ADXT_Stop((ADXTHandle *)((uptr *)lbl_1_bss_6EAD0)[1]);
         fn_1_4A00(0, 0x1e, (void *)IV_BSS(st, unk_18, lbl_17_bss_18.unk_0));
         return;
     }
-    if (IV_BSS(st, flags_58, lbl_17_bss_58) & 1 && IV_BSS(st, unk_5c, IV_BSS58_PHASE) < 0xc) {
-        IV_BSS(st, flags_58, lbl_17_bss_58) |= 0x10000000;
+    if (IV_BSS(st, flags_58, lbl_17_bss_58[0]) & 1 && IV_BSS(st, unk_5c, IV_BSS58_PHASE) < 0xc) {
+        IV_BSS(st, flags_58, lbl_17_bss_58[0]) |= 0x10000000;
         ((struct fn_17_9F8_audio *)&lbl_1_bss_6EAB4)->unk_0 |= 0xa4;
         fn_1_A2A70(4, 1);
         ADXT_Stop((ADXTHandle *)((1)[(uptr *)lbl_1_bss_6EAD0]));
@@ -3210,8 +3231,8 @@ void fn_17_9F8(void) {
         return;
     }
 
-    if (IV_BSS(st, unk_f8, lbl_17_bss_D8.unk_20) == 3 || (IV_BSS(st, flags_58, lbl_17_bss_58) & 0x20000000)) {
-        IV_BSS(st, flags_58, lbl_17_bss_58) |= 0x10000000;
+    if (IV_BSS(st, unk_f8, lbl_17_bss_D8.unk_20) == 3 || (IV_BSS(st, flags_58, lbl_17_bss_58[0]) & 0x20000000)) {
+        IV_BSS(st, flags_58, lbl_17_bss_58[0]) |= 0x10000000;
         ((struct fn_17_9F8_audio *)&lbl_1_bss_6EAB4)->unk_0 |= 0xac;
         fn_1_A2A70(0xc, 0x1d);
         fn_1_4A00(0, 0x1e, (void *)IV_BSS(st, unk_18, lbl_17_bss_18.unk_0));
@@ -3236,7 +3257,7 @@ void fn_17_9F8(void) {
         IV_BSS(st, unk_24, lbl_17_bss_24[0]) = 0x1e;
         return;
     }
-    IV_BSS(st, flags_58, lbl_17_bss_58) |= 0x10000000;
+    IV_BSS(st, flags_58, lbl_17_bss_58[0]) |= 0x10000000;
     ((struct fn_17_9F8_audio *)&lbl_1_bss_6EAB4)->unk_0 |= 0x2c;
     fn_1_A2A70(0xc, 0x1d);
     lab_t1 = 0x1e;
@@ -3269,8 +3290,8 @@ void fn_17_C9C(void) {
     s16 index;
 
     state = (IvC9CState *)&lbl_17_bss_0;
-    IV_BSS(state, unk_58, lbl_17_bss_58) = 0;
-    IV_BSS(state, unk_58, lbl_17_bss_58) |= 0x40000000;
+    IV_BSS(state, unk_58, lbl_17_bss_58[0]) = 0;
+    IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 0x40000000;
     index = lbl_1_bss_964;
     IV_BSS(state, unk_fc, lbl_17_bss_D8.unk_24) = 0;
     IV_BSS(state, unk_fe, lbl_17_bss_D8.unk_26) = 0;
@@ -3282,13 +3303,13 @@ void fn_17_C9C(void) {
     IV_BSS(state, unk_fb, lbl_17_bss_D8.unk_23) = 0;
 
     if (index == 10) {
-        IV_BSS(state, unk_58, lbl_17_bss_58) |= 0x20000000;
+        IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 0x20000000;
     } else if (index == 8) {
-        IV_BSS(state, unk_58, lbl_17_bss_58) |= 0x00200000;
+        IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 0x00200000;
         fn_1_3FDA8((uptr)IV_BSS(state, unk_14, ((u8 *)lbl_17_bss_14)), (uptr)IV_BSS(state, unk_18, ((s8 *)lbl_17_bss_18.unk_0)));
         fn_1_4A00(1, 0x1e, IV_BSS(state, unk_18, ((s8 *)lbl_17_bss_18.unk_0)));
     } else {
-        IV_BSS(state, unk_58, lbl_17_bss_58) |= 1;
+        IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 1;
         lbl_1_bss_96A = 0xc6;
         fn_1_3EF14(local);
         IV_BSS(state, unk_100, lbl_17_bss_D8.unk_28) = ((local)[0xa6]) - 1;
@@ -4881,10 +4902,10 @@ typedef struct InterviewControl {
 
 void fn_17_2B9C(void) {
     InterviewControl *state = (InterviewControl *)&lbl_17_bss_0;
-    if (IV_BSS(state, unk_58, lbl_17_bss_58) & 1) {
+    if (IV_BSS(state, unk_58, lbl_17_bss_58[0]) & 1) {
         fn_17_1798();
     }
-    if (IV_BSS(state, unk_58, lbl_17_bss_58) & 1) {
+    if (IV_BSS(state, unk_58, lbl_17_bss_58[0]) & 1) {
         if (((((lbl_1_bss_9F8[lbl_1_bss_25E98].unk_8 >> 8) & 1) ||
               ((lbl_1_bss_9F8[lbl_1_bss_25E98].unk_8 >> 12) & 1)) &&
               !fn_1_B7C00() && IV_BSS(state, unk_28, IV_BSS24(u8, 0x4)) && !IV_BSS(state, unk_128, lbl_17_bss_D8.unk_50)) || IV_BSS(state, unk_30, IV_BSS24(u8, 0xC))) {
@@ -5155,16 +5176,16 @@ void fn_17_2D5C(uptr arg0, uptr arg1) {
     fn_17_2D24__fzgx_obj_lbl_17_bss_150 = arg1;
     fn_17_3C5C();
     fn_17_424C();
-    fn_17_2D24__fzgx_obj_lbl_17_bss_C = (uptr)fn_1_45D0(*(*(u32 (*)[1])&lbl_801A6410), fn_1_7BA08(0x20, 0x20, 0x40), (const char *)(data + 0x3E50), 0x758);
+    fn_17_2D24__fzgx_obj_lbl_17_bss_C = (uptr)fn_1_45D0(*(*(u32 (*)[1])&lbl_801A6410), fn_1_7BA08(0x20, 0x20, 0x40), (const char *)(IV_DATA(data, 0x3E50)), 0x758);
     fn_1_435C(arg0);
-    fn_1_3F8C( (char *)(void *)(data + 0x4004), fn_17_3090, (void *)(u32)(0), 5);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(data, 0x4004)), fn_17_3090, (void *)(u32)(0), 5);
     fn_1_435C(arg1);
     fn_1_7BA48( (u8 *)(uptr)(fn_17_2D24__fzgx_obj_lbl_17_bss_C));
-    fn_1_3F8C( (char *)(void *)(data + 0x4014), fn_1_7BAF8, (void *)(uptr)(fn_17_2D24__fzgx_obj_lbl_17_bss_C), 3);
-    fn_1_3F8C( (char *)(void *)(data + 0x4020), fn_17_71DC, (void *)(u32)(0), 5);
-    fn_1_3F8C( (char *)(void *)(data + 0x4030), fn_17_3160, (void *)(u32)(0), 0xB);
-    fn_1_3F8C( (char *)(void *)(data + 0x4040), fn_17_72BC, (void *)(u32)(0), 0xC);
-    fn_1_3F8C( (char *)(void *)(data + 0x4050), fn_17_38C4, (void *)(u32)(0), 0x1C);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(data, 0x4014)), fn_1_7BAF8, (void *)(uptr)(fn_17_2D24__fzgx_obj_lbl_17_bss_C), 3);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(data, 0x4020)), fn_17_71DC, (void *)(u32)(0), 5);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(data, 0x4030)), fn_17_3160, (void *)(u32)(0), 0xB);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(data, 0x4040)), fn_17_72BC, (void *)(u32)(0), 0xC);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(data, 0x4050)), fn_17_38C4, (void *)(u32)(0), 0x1C);
     fn_17_334C();
     fn_17_48D0();
     fn_17_49DC();
@@ -20017,13 +20038,13 @@ void fn_17_48D0(void) {
     u8 *base = (*(u8 (*)[420])&lbl_17_data_0) + 0x60000;
 
     fn_1_435C(lbl_17_bss_14C);
-    fn_1_3F8C( (char *)(void *)(base + 0x40ac), (void *)(void (*)(void))(fn_1_789E8), (void *)(int)(0), 0x15);
-    fn_1_3F8C( (char *)(void *)(base + 0x40b8), (void *)(void (*)(void))(fn_1_9A5CC), (void *)(int)(0), 0x17);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(base, 0x40ac)), (void *)(void (*)(void))(fn_1_789E8), (void *)(int)(0), 0x15);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(base, 0x40b8)), (void *)(void (*)(void))(fn_1_9A5CC), (void *)(int)(0), 0x17);
     fn_1_435C(lbl_17_bss_150.unk_0);
-    fn_1_3F8C( (char *)(void *)(base + 0x40c8), (void *)(void (*)(void))(fn_1_7E9C4), (void *)(int)(0), 4);
-    fn_1_3F8C( (char *)(void *)(base + 0x40d0), (void *)(void (*)(void))(fn_1_7EAE8), (void *)(int)(0), 0x1d);
-    fn_1_3F8C( (char *)(void *)(base + 0x40d8), (void *)(void (*)(void))(fn_1_78EBC), (void *)(int)(0), 7);
-    fn_1_3F8C( (char *)(void *)(base + 0x40e4), (void *)(void (*)(void))(fn_1_9A7BC), (void *)(int)(0), 10);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(base, 0x40c8)), (void *)(void (*)(void))(fn_1_7E9C4), (void *)(int)(0), 4);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(base, 0x40d0)), (void *)(void (*)(void))(fn_1_7EAE8), (void *)(int)(0), 0x1d);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(base, 0x40d8)), (void *)(void (*)(void))(fn_1_78EBC), (void *)(int)(0), 7);
+    fn_1_3F8C( (char *)(void *)(IV_DATA(base, 0x40e4)), (void *)(void (*)(void))(fn_1_9A7BC), (void *)(int)(0), 10);
     fn_1_7ACDC(0x31);
 }
 /* fzgx:end fn_17_48D0 */
@@ -130657,7 +130678,7 @@ void fn_17_5FA8(void) {
 
     fn_17_60B4();
     if (globals->unk_0 >= state->unk_84 + 0x14a &&
-        (lbl_17_bss_58 & 0x00800000) != 0 &&
+        (lbl_17_bss_58[0] & 0x00800000) != 0 &&
         globals->unk_0 < state->unk_98) {
         fn_1_154F1C();
         fn_17_8C7C(0x140);
@@ -131144,23 +131165,23 @@ void fn_17_66C0(void *obj) {
     fn_17_66C0_InterviewGlobals *globals = (fn_17_66C0_InterviewGlobals *)(*(u8 (*)[34])&lbl_17_bss_D8);
     s32 mode = ((fn_17_66C0_InterviewState *)globals->state)->mode;
     u8 *object = globals->object;
-    s16 *modes = (s16 *)(table + 0x2c34);
+    s16 *modes = (s16 *)(IV_DATA(table, 0x2c34));
 
     switch (modes[mode]) {
     case 2:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x4384)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x4384))), lbl_17_rodata_1C);
         break;
     case 1:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x4398)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x4398))), lbl_17_rodata_1C);
         break;
     case 0:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x43a8)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x43a8))), lbl_17_rodata_1C);
         break;
     case 3:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x43bc)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x43bc))), lbl_17_rodata_1C);
         break;
     case 4:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x43d4)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x43d4))), lbl_17_rodata_1C);
         break;
     }
     lbl_17_bss_2 = 1;
@@ -131319,22 +131340,22 @@ void fn_17_6B2C(void *obj) {
     Obj_17_bss_D8 *globals = &lbl_17_bss_D8;
     u32 mode = globals->unk_0->unk_88;
     u8 *object = (u8 *)globals->unk_4;
-    s16 *modes = (s16 *)(table + 0x2c34);
+    s16 *modes = (s16 *)(IV_DATA(table, 0x2c34));
     switch (modes[mode]) {
     case 2:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x43e8)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x43e8))), lbl_17_rodata_1C);
         break;
     case 1:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x43fc)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x43fc))), lbl_17_rodata_1C);
         break;
     case 0:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x440c)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x440c))), lbl_17_rodata_1C);
         break;
     case 3:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x4420)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x4420))), lbl_17_rodata_1C);
         break;
     case 4:
-        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(table + 0x4438)), lbl_17_rodata_1C);
+        fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + 0x148), (void *)((const char *)(IV_DATA(table, 0x4438))), lbl_17_rodata_1C);
         break;
     }
     lbl_17_bss_3 = 1;
@@ -144607,15 +144628,15 @@ void fn_17_6D60(Event *event) {
  s16 type=fn_1_12C710(first->index);
  const char *prefix=(*(const char * (*)[])&lbl_1_data_20D1C)[fn_1_12C930(first->index)];
  Model *model=(*(Model * (*)[])&lbl_17_bss_D8)[0];
- sprintf(name,data+0x417c,prefix,event->index+1);
+ sprintf(name,IV_DATA(data, 0x417c),prefix,event->index+1);
  switch(((s16)fn_1_12CB04(type))) {
  case 2:{Model *p,*q;fn_1_97204( (void *)(Model*)(model), (void *)(const char*)(name));
- p=(*(Model * (*)[])&lbl_17_bss_D8)[2];sprintf(name,data+0x4184,event->index+1);fn_1_97204( (void *)(Model*)(p), (void *)(const char*)(name));
- {s16 index=event->index;event=(Event*)(*(Model * (*)[])&lbl_17_bss_D8)[3];sprintf(name,data+0x418c,index+1);fn_1_97204( (void *)((Model*)event), (void *)(const char*)(name));}break;}
- case 1:{Model *p;fn_1_97204( (void *)(Model*)(model), (void *)(const char*)(name));{s16 index=event->index;event=(Event*)(*(Model * (*)[])&lbl_17_bss_D8)[2];sprintf(name,data+0x4194,index+1);fn_1_97204( (void *)((Model*)event), (void *)(const char*)(name));}break;}
+ p=(*(Model * (*)[])&lbl_17_bss_D8)[2];sprintf(name,IV_DATA(data, 0x4184),event->index+1);fn_1_97204( (void *)(Model*)(p), (void *)(const char*)(name));
+ {s16 index=event->index;event=(Event*)(*(Model * (*)[])&lbl_17_bss_D8)[3];sprintf(name,IV_DATA(data, 0x418c),index+1);fn_1_97204( (void *)((Model*)event), (void *)(const char*)(name));}break;}
+ case 1:{Model *p;fn_1_97204( (void *)(Model*)(model), (void *)(const char*)(name));{s16 index=event->index;event=(Event*)(*(Model * (*)[])&lbl_17_bss_D8)[2];sprintf(name,IV_DATA(data, 0x4194),index+1);fn_1_97204( (void *)((Model*)event), (void *)(const char*)(name));}break;}
  case 0:fn_1_97204( (void *)(Model*)(model), (void *)(const char*)(name));break;
  }
- {s32 offset=type*2;const char *times=data+0x2c88;s16 delay=*(const s16*)(times+offset);
+ {s32 offset=type*2;const char *times=IV_DATA(data, 0x2c88);s16 delay=*(const s16*)(times+offset);
  (*(s16 (*)[])&lbl_17_bss_D6)[0]=delay;(*((u32 *)&lbl_1_bss_6EAB4))&=~0x2c;
  fn_8004BF0C( (ADXTHandle *)(sptr)((*(Chain * (*)[])&lbl_1_bss_6EAD0)[0]->handle),delay);}
 }
@@ -144914,40 +144935,40 @@ uptr fn_17_72C0(u32 arg0) {
     int i;
     char * lab_t0;
 
-    fn_80006E10((char *)(base + 0x4464));
+    fn_80006E10((char *)(IV_DATA(base, 0x4464)));
     name = (*(u32 (*)[])&lbl_1_data_20D1C)[(s16)fn_1_12C930(arg0)];
     switch (lbl_17_bss_54) {
     case 5:
         lab_t0 = buf;
-        sprintf(lab_t0, (char *)(base + 0x4468), name);
+        sprintf(lab_t0, (char *)(IV_DATA(base, 0x4468)), name);
         break;
     case 0:
         lab_t0 = buf;
-        sprintf(lab_t0, (char *)(base + 0x4474), name);
+        sprintf(lab_t0, (char *)(IV_DATA(base, 0x4474)), name);
         break;
     case 1:
         lab_t0 = buf;
-        sprintf(lab_t0, (char *)(base + 0x4484), name);
+        sprintf(lab_t0, (char *)(IV_DATA(base, 0x4484)), name);
         break;
     case 2:
         lab_t0 = buf;
-        sprintf(lab_t0, (char *)(base + 0x4494), name);
+        sprintf(lab_t0, (char *)(IV_DATA(base, 0x4494)), name);
         break;
     case 3:
         lab_t0 = buf;
-        sprintf(lab_t0, (char *)(base + 0x44a4), name);
+        sprintf(lab_t0, (char *)(IV_DATA(base, 0x44a4)), name);
         break;
     case 4:
         lab_t0 = buf;
-        sprintf(lab_t0, (char *)(base + 0x44b4), name);
+        sprintf(lab_t0, (char *)(IV_DATA(base, 0x44b4)), name);
         break;
     }
     if (fn_1_45730(buf, &file) == 0) {
-        fn_1_45730((char *)(base + 0x44c4), &file);
+        fn_1_45730((char *)(IV_DATA(base, 0x44c4)), &file);
     }
     {
         const u32 size = ((u32)fn_1_45B2C(&file) + 0x1f) & ~0x1f;
-        p = (Entry_72C0 *)fn_1_4630(lbl_801A6410, size, (void *)((char *)(base + 0x3e50)), 0x118f);
+        p = (Entry_72C0 *)fn_1_4630(lbl_801A6410, size, (void *)((char *)(IV_DATA(base, 0x3e50))), 0x118f);
         fn_1_458A0(&file, (void *)p, size, 0);
     }
     fn_1_45850(&file);
@@ -144955,7 +144976,7 @@ uptr fn_17_72C0(u32 arg0) {
     for (i = 0; i < 16; i++, q++) {
         q->unk_134 += (uptr)p;
     }
-    fn_80006E10((char *)(base + 0x4108));
+    fn_80006E10((char *)(IV_DATA(base, 0x4108)));
     return (uptr)p;
 }
 /* fzgx:end fn_17_72C0 */
@@ -145774,13 +145795,13 @@ void fn_17_802C(void) {
 
     pb = (struct bss_s *)&(*(struct bss_s *)&lbl_17_bss_0);
     (void) pb;  /* fzgx: keeps the web at its definition */
-    if ((IV_BSS(pb, unk_58, lbl_17_bss_58) & 0x08000000) != 0) {
+    if ((IV_BSS(pb, unk_58, lbl_17_bss_58[0]) & 0x08000000) != 0) {
         fn_17_86C4((320.0f), (413.0f), (640.0f), (94.0f));
     }
-    if ((IV_BSS(pb, unk_58, lbl_17_bss_58) & 0x02000000) != 0) {
+    if ((IV_BSS(pb, unk_58, lbl_17_bss_58[0]) & 0x02000000) != 0) {
         fn_17_8D28();
     }
-    if ((IV_BSS(pb, unk_58, lbl_17_bss_58) & 0x01000000) != 0) {
+    if ((IV_BSS(pb, unk_58, lbl_17_bss_58[0]) & 0x01000000) != 0) {
         fn_17_8F84();
         fn_17_86C4((320.0f), (373.0f), (640.0f), (67.0f));
     }

@@ -4,6 +4,7 @@
 #include "types.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/cloth_entry.h"
 
 typedef struct {
     Vec3 pos;
@@ -19,11 +20,7 @@ typedef struct {
 void fn_1_D7EF4(LigParticle *entry, u32 index);
 void fn_1_D6C10(Vec3 *position, f32 scale);
 
-typedef struct {
-    u8 pad_00[0x68];
-    u32 field_68;
-    u8 pad_6c[0x40];
-} fn_1_D8CA8_LigEntry;
+typedef LightClothEntry fn_1_D8CA8_LigEntry;
 
 typedef struct {
     u8 pad_00[0x6d4];
@@ -33,9 +30,7 @@ typedef struct {
 
 void fn_1_D8CA8(fn_1_D8CA8_LigObject *obj);
 
-typedef struct {
-    u8 data[0xac];
-} fn_1_D8D08_LigEntry;
+typedef LightClothEntry fn_1_D8D08_LigEntry;
 
 typedef struct {
     u8 pad[0x6d4];
@@ -46,15 +41,7 @@ typedef struct {
 void fn_1_D8D08(LigContainer *container);
 void fn_1_D8EEC(LigContainer *container, void *arg);
 
-typedef struct {
-    u8 pad_000[8];
-    u32 flags;
-    u8 pad_00c[0x20];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad_038[0x74];
-} fn_1_D8D58_LigEntry;
+typedef LightClothEntry fn_1_D8D58_LigEntry;
 
 typedef struct {
     u8 pad_000[0x6d4];

@@ -73,7 +73,7 @@ extern const char *lbl_801A6474;
 struct dvdBss {
     unsigned char BB2_buf[32];
     DVDDiskID CurrDiskID;
-    DVDCommandBlock DummyCommandBlock;
+    DVDCommandBlock DummyBlock;
     OSAlarm ResetAlarm;
 };
 
@@ -87,7 +87,7 @@ static DVDCommandBlock DummyCommandBlock;
 static struct dvdBss fzgx_dvd_bss;
 #define BB2_8015CE40 (fzgx_dvd_bss.BB2_buf)
 #define lbl_8015CE60__fzgx_offset_0 ((unsigned char *)&fzgx_dvd_bss.CurrDiskID)
-#define DummyCommandBlock (fzgx_dvd_bss.DummyCommandBlock)
+#define DummyCommandBlock (fzgx_dvd_bss.DummyBlock)
 #endif
 
 typedef void (*stateFunc)(DVDCommandBlock *block);
@@ -278,7 +278,7 @@ void cbForStateError(u32 intType) {
 
     if (intType == 16) {
         block = executing;
-        *(s32 *)((u8 *)block + 12) = -1;
+        block->state = -1;
         stateTimeout();
     } else {
         __DVDPrintFatalMessage();
@@ -591,7 +591,7 @@ void stateCoverClosed() {
     case 15:
         __DVDClearWaitingQueue();
         finished = executing;
-        executing = &(bss->DummyCommandBlock);
+        executing = &(bss->DummyBlock);
         if (finished->callback) {
             (finished->callback)(-4, finished);
         }
@@ -640,7 +640,7 @@ void cbForStateMotorStopped(u32 intType) {
     case 15:
         __DVDClearWaitingQueue();
         finished = executing;
-        executing = &(bss->DummyCommandBlock);
+        executing = &(bss->DummyBlock);
         if (finished->callback) {
             (finished->callback)(-4, finished);
         }
@@ -665,7 +665,7 @@ static inline void stateCoverClosed_inline(struct dvdBss *bss) {
     case 15:
         __DVDClearWaitingQueue();
         finished = executing;
-        executing = &(bss->DummyCommandBlock);
+        executing = &(bss->DummyBlock);
         if (finished->callback) {
             (finished->callback)(-4, finished);
         }
@@ -696,7 +696,7 @@ void stateReady() {
     if (FatalErrorFlag) {
         executing->state = -1;
         finished = executing;
-        executing = &(bss->DummyCommandBlock);
+        executing = &(bss->DummyBlock);
         if (finished->callback) {
             (finished->callback)(-1, finished);
         }

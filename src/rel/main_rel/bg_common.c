@@ -133,13 +133,12 @@ extern void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color 
 #include "rel/main_rel/bg_lig.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/bg_common.h"
+#include "rel/main_rel/cloth_entry.h"
 
 #ifndef GAME_MAIN_REL_BG_LIG_TYPES_H
 #define GAME_MAIN_REL_BG_LIG_TYPES_H
 
-typedef struct {
-    u8 unk_0[0xac];
-} fn_1_D8EEC_LigEntry;
+typedef LightClothEntry fn_1_D8EEC_LigEntry;
 
 extern void fn_1_103264(fn_1_D8EEC_LigEntry *entry, void *arg);
 
@@ -185,6 +184,13 @@ extern void lbl_8006DB74(void *);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void lbl_8006E14C(f32);
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail reads the self pointer fn_1_103090 keeps
+   at +0x78; it does not fit beside the 8-byte node on LP64, and it always points at the array. */
+#define LIGHT_CLOTH_POINTS(e) (*(uptr *)((u8 *)(e) + 120))
+#else
+#define LIGHT_CLOTH_POINTS(e) ((uptr)(e)->points)
+#endif
 #pragma opt_common_subs off
 static inline f32 fn_1_103264_operand(f32 right, f32 left) { return left * right; }
 static inline f32 fn_1_103264_operand_(f32 right, f32 left) { return left * right; }
@@ -210,10 +216,10 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     Vec3f loc_8;
     s32 i;
     p_lbl_1_rodata_78D0 = &lbl_1_rodata_78D0;
-    v2 = FZGX_MMU_ADDR(*(u32 *)(arg0));
+    v2 = (uptr)arg0->light.ptr;
     v3 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
-    loc_14 = *(Vec3f *)((u8 *)arg0 + 44);
-    if (((*(u32 *)((u8 *)arg0 + 8) >> 30) & 1) != 0) {
+    loc_14 = *(Vec3f *)arg0->color;
+    if (((arg0->flags >> 30) & 1) != 0) {
         v4 = *(f32 *)(v2 + 32);
         v5 = p_lbl_1_rodata_78D0->unk_10 / v4;
         v6 = *(f32 *)(v2 + 40);
@@ -223,14 +229,14 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         mathutil_mtxA_rotate_y(*(s16 *)(v2 + 26));
         mathutil_mtxA_rotate_x(*(s16 *)(v2 + 24));
     } else {
-        v4 = *(f32 *)((u8 *)arg0 + 24);
+        v4 = arg0->unk_0C[3];
         v5 = p_lbl_1_rodata_78D0->unk_10 / v4;
-        v6 = *(f32 *)((u8 *)arg0 + 32);
+        v6 = arg0->unk_20;
         v7 = p_lbl_1_rodata_78D0->unk_10 / *(f32 *)(v3 + 20);
-        lbl_8006D9D8((CamEntry *)((u8 *)arg0 + 12));
-        mathutil_mtxA_rotate_z(*(s16 *)((u8 *)arg0 + 40));
-        mathutil_mtxA_rotate_y(*(s16 *)((u8 *)arg0 + 38));
-        mathutil_mtxA_rotate_x(*(s16 *)((u8 *)arg0 + 36));
+        lbl_8006D9D8((CamEntry *)arg0->unk_0C);
+        mathutil_mtxA_rotate_z(arg0->rot_z);
+        mathutil_mtxA_rotate_y(arg0->rot_y);
+        mathutil_mtxA_rotate_x(arg0->rot_x);
     }
     v10 = p_lbl_1_rodata_78D0->unk_14 * v4;
     v11 = p_lbl_1_rodata_78D0->unk_18;
@@ -238,8 +244,8 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     loc_8.x = v10;
     loc_8.z = v11;
     if (fn_1_54E34(&loc_8, v10 + (f32)(p_lbl_1_rodata_78D0->unk_1C * v6)) == 0) {
-        v14 = *(f32 *)((u8 *)arg0 + 108);
-        *(f32 *)((u8 *)arg0 + 108) = v14 + (f32)(p_lbl_1_rodata_78D0->unk_20 * (f32)(p_lbl_1_rodata_78D0->unk_24 - v14));
+        v14 = arg0->unk_6C;
+        arg0->unk_6C = v14 + (f32)(p_lbl_1_rodata_78D0->unk_20 * (f32)(p_lbl_1_rodata_78D0->unk_24 - v14));
     } else {
         v12 = p_lbl_1_rodata_78D0->unk_18;
         lbl_8006E1F0(&loc_20, p_lbl_1_rodata_78D0->unk_10, v12, v12);
@@ -253,7 +259,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         fn_1_56000(1, 3, 0);
         v12 = p_lbl_1_rodata_78D0->unk_18;
         fn_1_56298(v12, v12, v12, v12);
-        if (((*(u32 *)((u8 *)arg0 + 8) >> 27) & 1) == 0) {
+        if (((arg0->flags >> 27) & 1) == 0) {
             v12 = loc_20.z;
             if (v12 < p_lbl_1_rodata_78D0->unk_18) {
                 v20 = p_lbl_1_rodata_78D0->unk_10 + v12;
@@ -304,14 +310,14 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             fn_1_557C4((void *)v3);
             lbl_8006DB30();
         }
-        if (*(s32 *)((u8 *)arg0 + 104) == 0 || loc_8.z > -(v28 = v28 + v23)) {
-            *(f32 *)((u8 *)arg0 + 108) = p_lbl_1_rodata_78D0->unk_10;
+        if (arg0->count == 0 || loc_8.z > -(v28 = v28 + v23)) {
+            arg0->unk_6C = p_lbl_1_rodata_78D0->unk_10;
         } else {
             GXGetProjectionv(loc_2C);
             v40 = fn_1_9E514(loc_8.z + v28);
-            v43 = *(uptr *)((u8 *)arg0 + 120);
+            v43 = LIGHT_CLOTH_POINTS(arg0);
             v42 = p_lbl_1_rodata_78D0->unk_18;
-            for (i = 0; i < *(s32 *)((u8 *)arg0 + 104); i++) {
+            for (i = 0; i < arg0->count; i++) {
                 if (*(u32 *)(v43 + 4) > v40) {
                     v42 = v42 + p_lbl_1_rodata_78D0->unk_10;
                 }
@@ -320,17 +326,17 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             if (*(f32 *)((uptr)p_lbl_1_rodata_78D0 + 0x18) == v42) {
                 v42 = p_lbl_1_rodata_78D0->unk_44;
             }
-            v45 = *(f32 *)((u8 *)arg0 + 108);
-            *(f32 *)((u8 *)arg0 + 108) = v45 + (f32)(p_lbl_1_rodata_78D0->unk_38 * (f32)(v42 - v45));
-            v47 = *(s32 *)((u8 *)arg0 + 104);
-            v48 = (Vec3f *)((uptr)arg0 + 56);
+            v45 = arg0->unk_6C;
+            arg0->unk_6C = v45 + (f32)(p_lbl_1_rodata_78D0->unk_38 * (f32)(v42 - v45));
+            v47 = arg0->count;
+            v48 = (Vec3f *)arg0->points3;
             for (; v47 > 0; v47--) {
                 *v48++ = loc_8;
             }
-            fn_1_9E29C(*(u32 *)((u8 *)arg0 + 104), (u8 *)arg0 + 56, (void *)*(uptr *)((u8 *)arg0 + 120));
-            fn_1_9E598((Sig_fn_1_9E598_Node *)((u8 *)arg0 + 112));
+            fn_1_9E29C(arg0->count, (void *)arg0->points3, (void *)LIGHT_CLOTH_POINTS(arg0));
+            fn_1_9E598((Sig_fn_1_9E598_Node *)&arg0->link.node);
         }
-        if (*(f32 *)((u8 *)arg0 + 108) > p_lbl_1_rodata_78D0->unk_18) {
+        if (arg0->unk_6C > p_lbl_1_rodata_78D0->unk_18) {
             if (loc_20.z > p_lbl_1_rodata_78D0->unk_48) {
                 v62 = p_lbl_1_rodata_78D0->unk_4C;
                 v63 = loc_20.z - p_lbl_1_rodata_78D0->unk_48;
@@ -340,7 +346,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v28 = v65 * (v6 * (p_lbl_1_rodata_78D0->unk_10 + (f32)(p_lbl_1_rodata_78D0->unk_50 * v5)));
                 if (fn_1_54E34((void *)(v2 + 8), v28) != 0) {
                     lbl_8006DAEC();
-                    v68 = v5 * *(f32 *)((u8 *)arg0 + 108);
+                    v68 = v5 * arg0->unk_6C;
                     fn_1_5621C(loc_14.x * v68, loc_14.y * v68, loc_14.z * v68, v68);
                     lbl_8006D7B0();
                     lbl_8006DB74(loc_48);
@@ -366,7 +372,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v28 = fzgx_live * (v6 * (v72 + (f32)(p_lbl_1_rodata_78D0->unk_60 * v5)));
                 if (fn_1_54E34((void *)(v2 + 8), v28) != 0) {
                     lbl_8006DAEC();
-                    v76 = fn_1_103264_operand(*(f32 *)((u8 *)arg0 + 108), (p_lbl_1_rodata_78D0->unk_14 * v5));
+                    v76 = fn_1_103264_operand(arg0->unk_6C, (p_lbl_1_rodata_78D0->unk_14 * v5));
                     fn_1_5621C(loc_14.x * v76, loc_14.y * v76, loc_14.z * v76, v76);
                     lbl_8006D7B0();
                     mathutil_mtxA_rotate_z((s16)(-v17));

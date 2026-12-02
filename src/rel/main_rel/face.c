@@ -5,6 +5,12 @@
 #include "rel/main_rel/face.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/main_rel/data_str_at.h"
+
+#ifndef __MWERKS__
+FZGX_OWNER(lbl_1_data_3D928);
+FZGX_OWNER(lbl_1_data_3DA2C);
+#endif
 #undef lbl_1_bss_7ACD8
 typedef struct { Obj_1_bss_7ACD8_Target *entries; void **list4; void **list8; u8 countC; u8 countD; u8 padE[2]; s32 unk10; } FaceMgrGlobal;
 extern FaceMgrGlobal lbl_1_bss_7ACD8;
@@ -214,10 +220,10 @@ void fn_1_D19B8(u8 *arg0) {
 
     /* WARNING: compiler-diff device, not original code. Base-pointer carrier for the retail data section base. */
     p_lbl_1_data_3D670 = (u8 *)&lbl_1_data_3D670;
-    fn_80006E10((char *)(p_lbl_1_data_3D670 + 0x2bc));
+    fn_80006E10((char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x2bc, lbl_1_data_3D928, 0x4));
 
-    fn_1_465D0((char *)(p_lbl_1_data_3D670 + 0x470), 3);
-    fn_1_465D0((char *)(p_lbl_1_data_3D670 + 0x480), 3);
+    fn_1_465D0((char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x470, lbl_1_data_3DA2C, 0xb4), 3);
+    fn_1_465D0((char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x480, lbl_1_data_3DA2C, 0xc4), 3);
     i = 0;
     while (i < (s8)fn_1_86624()) {
         v1 = lbl_1_data_20D1C[(s16)fn_1_12C930((s8)fn_1_12C7B8(fn_1_86690(i)))];
@@ -226,7 +232,7 @@ void fn_1_D19B8(u8 *arg0) {
         v3 = v2;
         v3 %= 4;
         if (v3 != 0 && v3 != 4) {
-            sprintf(loc_88, (const char *)(p_lbl_1_data_3D670 + 0x2c4), v1, v3);
+            sprintf(loc_88, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x2c4, lbl_1_data_3D928, 0xc), v1, v3);
             fn_1_465D0(loc_88, 1);
         }
         i++;
@@ -237,43 +243,43 @@ void fn_1_D19B8(u8 *arg0) {
         v6 = lbl_1_bss_9C;
         switch (v6) {
         case 3:
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x3d0));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x3d0, lbl_1_data_3DA2C, 0x14));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x318));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x318, lbl_1_data_3D928, 0x60));
             fn_1_465D0(loc_8, 1);
             break;
         case 5:
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x3e4));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x3e4, lbl_1_data_3DA2C, 0x28));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x32c));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x32c, lbl_1_data_3D928, 0x74));
             fn_1_465D0(loc_8, 1);
             break;
         case 4:
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x3f8));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x3f8, lbl_1_data_3DA2C, 0x3c));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x340));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x340, lbl_1_data_3D928, 0x88));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(((0x410) + p_lbl_1_data_3D670)));
+            sprintf(loc_8, (const char *)(FZGX_DATA_STR(p_lbl_1_data_3D670, 0x410, lbl_1_data_3DA2C, 0x54)));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x358));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x358, lbl_1_data_3D928, 0xa0));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x428));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x428, lbl_1_data_3DA2C, 0x6c));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x370));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x370, lbl_1_data_3D928, 0xb8));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x440));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x440, lbl_1_data_3DA2C, 0x84));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x388));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x388, lbl_1_data_3D928, 0xd0));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x458));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x458, lbl_1_data_3DA2C, 0x9c));
             fn_1_465D0(loc_8, 1);
-            sprintf(loc_8, (const char *)(p_lbl_1_data_3D670 + 0x3a0));
+            sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x3a0, lbl_1_data_3D928, 0xe8));
             fn_1_465D0(loc_8, 1);
             break;
         }
     }
 
-    fn_80006E10((char *)(p_lbl_1_data_3D670 + 0x3b8));
+    fn_80006E10((char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x3b8, lbl_1_data_3D928, 0x100));
 }
 /* fzgx:end fn_1_D19B8 */
 

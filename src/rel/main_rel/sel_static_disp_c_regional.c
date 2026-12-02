@@ -176,7 +176,7 @@ extern u8 lbl_1_bss_5138[260];
 extern int fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
 extern void fn_1_320A4(void);
-extern u8 lbl_1_rodata_9B04[300];
+#include "rel/main_rel/data/lbl_1_rodata_9B04.h"
 extern void *fn_1_12ADA0(char *dst, void *arg);
 extern void fn_1_8019C(void *arg0);
 extern void fn_1_12A7C4(const char *src, char *dst, int size);
@@ -194,12 +194,12 @@ extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
 extern u8 lbl_1_rodata_A18C[1800];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
 extern void *fn_1_14FDAC(void *arg0, void *arg1, s16 arg2, void *arg3);
-extern const u8 lbl_1_rodata_AF9C[2040];
+#include "rel/main_rel/data/lbl_1_rodata_AF9C.h"
 extern u8 lbl_1_rodata_B794[240];
 extern s16 fn_1_14F090(s16, s16);
 extern s16 fn_1_14F01C(s16);
 extern u32 lbl_1_rodata_99D8[75];
-extern u8 lbl_1_rodata_CB98[324];
+#include "rel/main_rel/data/lbl_1_rodata_CB98.h"
 extern void fn_1_465D0(char *, int);
 extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
@@ -211,7 +211,7 @@ extern void fn_1_14BFB8(void);
 extern u32 lbl_801A63C0;
 extern u32 fn_1_14D6D8(s16 index);
 extern void fn_1_14DEC8(void *arg0, void *arg1, void *arg2, void *arg3, int arg4);
-extern u8 lbl_1_rodata_B884[76];
+#include "rel/main_rel/data/lbl_1_rodata_B884.h"
 extern u8 lbl_1_rodata_B8D8[1200];
 extern u8 lbl_1_rodata_BD88[2400];
 extern u8 lbl_1_rodata_C6E8[1200];
@@ -238,7 +238,7 @@ typedef struct {
 void *fn_1_14EEC4(s16 index, void *obj, s16 subindex) {
     StaticDispTable table;
 
-    table = *(StaticDispTable *)lbl_1_rodata_B884;
+    table = *(StaticDispTable *)&lbl_1_rodata_B884;
     strcpy( obj, (const char *)(table.values[index][subindex]));
     return obj;
 }
@@ -513,7 +513,7 @@ extern u8 lbl_1_bss_5138[260];
 extern int fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
 extern void fn_1_320A4(void);
-extern u8 lbl_1_rodata_9B04[300];
+#include "rel/main_rel/data/lbl_1_rodata_9B04.h"
 extern void *fn_1_12ADA0(char *dst, void *arg);
 extern void fn_1_8019C(void *arg0);
 extern void fn_1_12A7C4(const char *src, char *dst, int size);
@@ -531,12 +531,12 @@ extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
 extern u8 lbl_1_rodata_A18C[1800];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
 extern void *fn_1_14FDAC(void *arg0, void *arg1, s16 arg2, void *arg3);
-extern const u8 lbl_1_rodata_AF9C[2040];
+#include "rel/main_rel/data/lbl_1_rodata_AF9C.h"
 extern u8 lbl_1_rodata_B794[240];
 extern s16 fn_1_14F090(s16, s16);
 extern s16 fn_1_14F01C(s16);
 extern u32 lbl_1_rodata_99D8[75];
-extern u8 lbl_1_rodata_CB98[324];
+#include "rel/main_rel/data/lbl_1_rodata_CB98.h"
 extern void fn_1_465D0(char *, int);
 extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
@@ -548,7 +548,7 @@ extern void fn_1_14BFB8(void);
 extern u32 lbl_801A63C0;
 extern u32 fn_1_14D6D8(s16 index);
 extern void fn_1_14DEC8(void *arg0, void *arg1, void *arg2, void *arg3, int arg4);
-extern u8 lbl_1_rodata_B884[76];
+#include "rel/main_rel/data/lbl_1_rodata_B884.h"
 extern u8 lbl_1_rodata_B8D8[1200];
 extern u8 lbl_1_rodata_BD88[2400];
 extern u8 lbl_1_rodata_C6E8[1200];
@@ -625,7 +625,7 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
     struct { s16 * value; } index_ptr;
     s16 group;
 
-    table = *(InitTable *)lbl_1_rodata_9B04;
+    table = *(InitTable *)&lbl_1_rodata_9B04;
     base = source;
     index_ptr.value = source->indices;
     current.value = displays;
@@ -937,7 +937,7 @@ typedef struct {
     Blend3 tail[8];  /* 0x54..0xB4 */
 } DispEntry;
 
-typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
+typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(uptr, uptr);
 
 struct Names {
 	u8 *p[75];
@@ -1058,7 +1058,7 @@ void (*vertex_callback)(fn_1_14DEC8_2_FontDrawPacket* packet, fn_1_14DEC8_2_Font
 u32 unk_54;
 };
 
-typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
+typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(uptr, uptr);
 extern u16 lbl_1_bss_50EC[4];
 extern u32 lbl_801A66A4;
 extern void fn_1_14A1AC(u8 arg);
@@ -1081,7 +1081,7 @@ extern void fn_1_14CA4C(void);
 extern s32 fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
 extern void fn_1_320A4(void);
-extern u8 lbl_1_rodata_9B04[300];
+#include "rel/main_rel/data/lbl_1_rodata_9B04.h"
 extern s32 fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
 extern s32 fn_1_12A7C4(void *arg0, void *arg1, void *arg2);
@@ -1099,12 +1099,12 @@ extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u8 lbl_1_rodata_A18C[1800];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
 extern void *fn_1_14FDAC(void *arg0, void *arg1, s16 arg2, void *arg3);
-extern const u8 lbl_1_rodata_AF9C[2040];
+#include "rel/main_rel/data/lbl_1_rodata_AF9C.h"
 extern u8 lbl_1_rodata_B794[240];
 extern s16 fn_1_14F090(s16, s16);
 extern s16 fn_1_14F01C(s16);
 extern u32 lbl_1_rodata_99D8[75];
-extern u8 lbl_1_rodata_CB98[324];
+#include "rel/main_rel/data/lbl_1_rodata_CB98.h"
 extern s32 fn_1_465D0(char *path, s32 arg1);
 extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
@@ -1115,7 +1115,7 @@ extern f32 lbl_1_rodata_CF70[54];
 extern void fn_1_14BFB8(void);
 extern u32 lbl_801A63C0;
 extern u32 fn_1_14D6D8(s16 index);
-extern u8 lbl_1_rodata_B884[76];
+#include "rel/main_rel/data/lbl_1_rodata_B884.h"
 extern u8 lbl_1_rodata_B8D8[1200];
 extern u8 lbl_1_rodata_BD88[2400];
 extern u8 lbl_1_rodata_C6E8[1200];
@@ -1172,7 +1172,7 @@ extern u16 lbl_1_bss_8E7E4[722];
 extern char * fn_1_14EBF8(s16, char *, s16);
 extern char * fn_1_14EA74(s16, char *, s16);
 extern s32 fn_1_14ED00(s32 arg0, void *arg1, s32 arg2);
-extern u32 fn_8007E96C(u32, u32, u32, u32, Sig_fn_8007E96C_fn_8007E96C_Compare);
+extern uptr fn_8007E96C(uptr, uptr, u32, u32, Sig_fn_8007E96C_fn_8007E96C_Compare);
 extern u8 fn_1_14E8A4__fzgx_offset_0[];
 extern u8 fn_1_14E8CC__fzgx_offset_0[];
 extern u8 fn_1_14E8F4__fzgx_offset_0[];
@@ -1349,7 +1349,7 @@ extern s16 camera_get_mode(void);
 extern u32 fn_1_8627C(s32 index);
 extern u8 lbl_1_bss_718E0[];
 extern u32 fn_1_155F7C(void);
-extern u8 lbl_1_rodata_A894[1800];
+#include "rel/main_rel/data/lbl_1_rodata_A894.h"
 extern void *fn_1_36AD0(s16 arg0, u32 arg1);
 extern void *fn_1_14F6F8(void *arg0, void *arg1, void *arg2, DispEntry *out);
 extern void lbl_8006E1B0(Fn183D28Vec3 *, Fn183D28Vec3 *);
@@ -1920,7 +1920,7 @@ typedef struct {
     Blend3 tail[8];  /* 0x54..0xB4 */
 } DispEntry;
 
-typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
+typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(uptr, uptr);
 
 struct Names {
 	u8 *p[75];
@@ -2041,7 +2041,7 @@ void (*vertex_callback)(fn_1_14DEC8_2_FontDrawPacket* packet, fn_1_14DEC8_2_Font
 u32 unk_54;
 };
 
-typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(u32, u32);
+typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(uptr, uptr);
 extern u16 lbl_1_bss_50EC[4];
 extern u32 lbl_801A66A4;
 extern void fn_1_14A1AC(u8 arg);
@@ -2064,7 +2064,7 @@ extern void fn_1_14CA4C(void);
 extern s32 fn_1_C24A4(void);
 extern u8 fn_1_B7C00(void);
 extern void fn_1_320A4(void);
-extern u8 lbl_1_rodata_9B04[300];
+#include "rel/main_rel/data/lbl_1_rodata_9B04.h"
 extern s32 fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
 extern s32 fn_1_12A7C4(void *arg0, void *arg1, void *arg2);
@@ -2082,12 +2082,12 @@ extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u8 lbl_1_rodata_A18C[1800];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
 extern void *fn_1_14FDAC(void *arg0, void *arg1, s16 arg2, void *arg3);
-extern const u8 lbl_1_rodata_AF9C[2040];
+#include "rel/main_rel/data/lbl_1_rodata_AF9C.h"
 extern u8 lbl_1_rodata_B794[240];
 extern s16 fn_1_14F090(s16, s16);
 extern s16 fn_1_14F01C(s16);
 extern u32 lbl_1_rodata_99D8[75];
-extern u8 lbl_1_rodata_CB98[324];
+#include "rel/main_rel/data/lbl_1_rodata_CB98.h"
 extern s32 fn_1_465D0(char *path, s32 arg1);
 extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
@@ -2098,7 +2098,7 @@ extern f32 lbl_1_rodata_CF70[54];
 extern void fn_1_14BFB8(void);
 extern u32 lbl_801A63C0;
 extern u32 fn_1_14D6D8(s16 index);
-extern u8 lbl_1_rodata_B884[76];
+#include "rel/main_rel/data/lbl_1_rodata_B884.h"
 extern u8 lbl_1_rodata_B8D8[1200];
 extern u8 lbl_1_rodata_BD88[2400];
 extern u8 lbl_1_rodata_C6E8[1200];
@@ -2155,7 +2155,7 @@ extern u16 lbl_1_bss_8E7E4[722];
 extern char * fn_1_14EBF8(s16, char *, s16);
 extern char * fn_1_14EA74(s16, char *, s16);
 extern s32 fn_1_14ED00(s32 arg0, void *arg1, s32 arg2);
-extern u32 fn_8007E96C(u32, u32, u32, u32, Sig_fn_8007E96C_fn_8007E96C_Compare);
+extern uptr fn_8007E96C(uptr, uptr, u32, u32, Sig_fn_8007E96C_fn_8007E96C_Compare);
 extern u8 fn_1_14E8A4__fzgx_offset_0[];
 extern u8 fn_1_14E8CC__fzgx_offset_0[];
 extern u8 fn_1_14E8F4__fzgx_offset_0[];
@@ -2332,7 +2332,7 @@ extern s16 camera_get_mode(void);
 extern u32 fn_1_8627C(s32 index);
 extern u8 lbl_1_bss_718E0[];
 extern u32 fn_1_155F7C(void);
-extern u8 lbl_1_rodata_A894[1800];
+#include "rel/main_rel/data/lbl_1_rodata_A894.h"
 extern void *fn_1_36AD0(s16 arg0, u32 arg1);
 extern void *fn_1_14F6F8(void *arg0, void *arg1, void *arg2, DispEntry *out);
 extern void lbl_8006E1B0(Fn183D28Vec3 *, Fn183D28Vec3 *);

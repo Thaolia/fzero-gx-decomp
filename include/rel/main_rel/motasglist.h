@@ -5,7 +5,25 @@
 #include "fzgx_layout.h"
 #include "rel/main_rel/globals.h"
 
-/* Recovered from fn_1_41518 construction and fn_1_41C18 name binding.
+/* Disc formats (all big-endian; retail reads them in place, a 64-bit host converts once).
+ *
+ * Motion file (.mta), relocated by fn_1_41328 and read by fn_1_41418/41488 (names) and fn_1_4270C:
+ *   u32 count (bit 31 = relocated), u32 offsets[count + 1] from the start of the file: [0] is
+ *   the name strings (count NUL-terminated strings back to back), [1 + id] the animation id.
+ *   Animation: u16 frames, u16 bones, then per bone u16 channel mask + 2 unused bytes and, for
+ *   each set bit of the 9-bit mask (3 groups of 3 axes: translation, rotation, scale), u16 key
+ *   count + 2 unused bytes + count MotaKey-sized keys {u16 flags, u16 frame, f32 value, f32 tanIn,
+ *   f32 tanOut}. Retail turns the offsets into pointers in place; the host converts the whole
+ *   file to native values once (fn_1_41328) and keeps the offsets as u32 offsets.
+ * Skeleton file (.skl), read by fn_1_4247C: u16 bone count, u16 pad, then per bone u16 parent,
+ *   u16 flags, 2 quaternions (4 f32 each), f32 position[3], the NUL-terminated name padded to
+ *   a multiple of 4. The host reads it with FZGX_BE*_LOAD (the loader owner reads the u16 bone
+ *   count at the start of the file to size the skeleton: that read needs FZGX_BE16_LOAD too).
+ * Signal list file (fn_1_41518): header In (motasglist.c), then the entry, key-track, track, key
+ *   and name-pool tables at offsets given by the header; the host copies the tables into
+ *   allocated host structures (keys and key tracks included); the name pool stays in the file.
+ *
+ * Recovered from fn_1_41518 construction and fn_1_41C18 name binding.
  * MotaList is the accessed 0x50-byte prefix of a 0x60-byte allocation. */
 typedef struct MotaSignal {
     u16 value0;

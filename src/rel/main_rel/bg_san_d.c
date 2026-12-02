@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
 #include "rel/main_rel/bg_san_d_work.h"
+#include "rel/main_rel/cloth_entry.h"
 
 extern void fn_1_DC6FC(void *context);
 extern void fn_1_DC5E8(BgSanDWork *, sptr);
@@ -129,11 +130,7 @@ void fn_1_DC3A0(void) {
 /* fzgx:end fn_1_DC3A0 */
 
 /* fzgx:begin fn_1_DC3A4 */
-typedef struct fn_1_DC3A4_Entry {
-    u8 unk00[0x68];
-    s32 initialized;
-    u8 unk6c[0x40];
-} fn_1_DC3A4_Entry;
+typedef LightClothEntry fn_1_DC3A4_Entry;
 
 typedef struct fn_1_DC3A4_Container {
     s32 count;
@@ -148,7 +145,7 @@ void fn_1_DC3A4(fn_1_DC3A4_Container *container) {
     count = container->count;
     entry = container->entries;
     while (count > 0) {
-        entry->initialized = 1;
+        entry->count = 1;
         fn_1_103090(entry);
         count--;
         entry++;
@@ -158,9 +155,7 @@ void fn_1_DC3A4(fn_1_DC3A4_Container *container) {
 
 /* fzgx:begin fn_1_DC404 */
 // Calls the cleanup routine for each entry in the container.
-typedef struct fn_1_DC404_Entry {
-    u8 data[0xac];
-} fn_1_DC404_Entry;
+typedef LightClothEntry fn_1_DC404_Entry;
 
 typedef struct fn_1_DC404_Container {
     s32 count;
@@ -186,15 +181,7 @@ extern u32 lbl_801A66A0;
 extern f32 lbl_8006D188(s32);
 extern void fn_1_1030D4(void *entry, void *arg);
 
-typedef struct SanEntry {
-    u8 unk00[0x08];
-    u32 unk08;
-    u8 unk0c[0x20];
-    f32 value2c;
-    f32 value30;
-    f32 value34;
-    u8 unk38[0x74];
-} SanEntry;
+typedef LightClothEntry SanEntry;
 
 typedef struct SanContainer {
     s32 count;
@@ -210,20 +197,20 @@ void fn_1_DC454(SanContainer *container, void *arg) {
     entry = container->entries;
     count = container->count;
     while (count > 0) {
-        if (((1) & ((entry->unk08 >> 28)))) {
-            entry->value2c = 0.6499999761581421f;
-            entry->value30 = 0.75f;
-            entry->value34 = 1.0f;
-        } else if ((entry->unk08 >> 29) & 1) {
-            entry->value2c = 1.0f;
-            entry->value30 = 0.0f;
-            entry->value34 = 0.0f;
+        if (((1) & ((entry->flags >> 28)))) {
+            entry->color[0] = 0.6499999761581421f;
+            entry->color[1] = 0.75f;
+            entry->color[2] = 1.0f;
+        } else if ((entry->flags >> 29) & 1) {
+            entry->color[0] = 1.0f;
+            entry->color[1] = 0.0f;
+            entry->color[2] = 0.0f;
         } else {
-            entry->value2c = __fabs(lbl_8006D188(
+            entry->color[0] = __fabs(lbl_8006D188(
                 (182.04444885253906f * lbl_801A66A0)));
-            entry->value30 = __fabs(lbl_8006D188(
+            entry->color[1] = __fabs(lbl_8006D188(
                 ((((lbl_801A66A0) * (182.04444885253906f)) * (0.5)))));
-            entry->value34 = __fabs(lbl_8006D188(
+            entry->color[2] = __fabs(lbl_8006D188(
                 (2.0 * (182.04444885253906f * lbl_801A66A0))));
         }
         fn_1_1030D4(entry, saved_arg);
@@ -234,9 +221,7 @@ void fn_1_DC454(SanContainer *container, void *arg) {
 /* fzgx:end fn_1_DC454 */
 
 /* fzgx:begin fn_1_DC5E8 */
-typedef struct fn_1_DC5E8_Entry {
-    u8 unk_00[0xac];
-} fn_1_DC5E8_Entry;
+typedef LightClothEntry fn_1_DC5E8_Entry;
 
 typedef struct fn_1_DC5E8_Container {
     s32 unk_00;

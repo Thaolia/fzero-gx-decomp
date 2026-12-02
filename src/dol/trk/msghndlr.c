@@ -43,8 +43,22 @@ extern void fn_8008D7C0(u32 serialIO);
 
 extern u8 lbl_80095890[];
 extern u8 lbl_800958C4[44];
-extern u32 lbl_800958F0[];
-extern u32 lbl_80095910[];
+extern char lbl_800958F0[31];
+extern u8 lbl_80095910[0x15C];
+
+/* Retail addresses the TRK messages as lbl_80095890 + offset (adjacent in its link); outside MWCC the
+   offset names the object it reaches. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define TRK_ROD(base, off) ((base) + (off))
+#define TRK_ROD_ADDR(base, off) ((uptr)(base) + (off))
+#else
+#define TRK_ROD(base, off) \
+    ((void)(base), (off) < 0x34 ? lbl_80095890 + (off) \
+        : (off) < 0x60 ? lbl_800958C4 + ((off) - 0x34) \
+        : (off) < 0x80 ? (u8 *)lbl_800958F0 + ((off) - 0x60) \
+        : lbl_80095910 + ((off) - 0x80))
+#define TRK_ROD_ADDR(base, off) ((uptr)TRK_ROD(base, off))
+#endif
 
 DSError fn_8008983C(TRKBuffer *message) {
     TRKReplyBuffer reply;
@@ -314,21 +328,21 @@ s32 fn_80089EEC(TRKBuffer *arg0) {
     loc_8C.flag = 128;
     *(u32 *)&loc_8C = 1128;
     fn_80089174(arg0, 0);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 152), arg0->length);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 152), arg0->length);
     TRKAppendBuffer_ui8(arg0, (const u8 *)&loc_8C, 64);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 152), arg0->length);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 152), arg0->length);
     v10 = TRKTargetAccessDefault(0, 36, arg0, (size_t *)&loc_8, 1);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 192), v10);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 152), arg0->length);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 192), v10);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 152), arg0->length);
     if (!v10) v10 = fn_8008C124(0, 33, (void *)arg0, &loc_8, 1);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 248), v10);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 152), arg0->length);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 248), v10);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 152), arg0->length);
     if (!v10) v10 = fn_8008BFB4(0, 96, arg0, (size_t *)&loc_8, 1);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 288), v10);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 152), arg0->length);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 288), v10);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 152), arg0->length);
     if (!v10) v10 = fn_8008BB7C(0, 31, (void *)arg0, &loc_8, 1);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 336), v10);
-    MWTRACE(4, (char *)(p_lbl_80095890 + 152), arg0->length);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 336), v10);
+    MWTRACE(4, (char *)TRK_ROD(p_lbl_80095890, 152), arg0->length);
     if (v10) {
         switch (v10) {
         case 1795: v10 = 18; break;
@@ -347,9 +361,9 @@ s32 fn_80089EEC(TRKBuffer *arg0) {
         fn_8008D398(&loc_C, 64);
         return 0;
     }
-    MWTRACE(1, (char *)(p_lbl_80095890 + 96));
+    MWTRACE(1, (char *)TRK_ROD(p_lbl_80095890, 96));
     v12.value = fn_80088B00(arg0);
-    MWTRACE(1, (char *)(p_lbl_80095890 + 128), v12.value);
+    MWTRACE(1, (char *)TRK_ROD(p_lbl_80095890, 128), v12.value);
     return v12.value;
 }
 
@@ -369,7 +383,7 @@ s32 fn_8008A1CC(TRKBuffer *arg0) {
     v0 = *(u32 *)((u8 *)arg0 + 32);
     v1 = *(u16 *)((u8 *)arg0 + 28);
     v2 = arg0->data[8];
-    MWTRACE(1, (char *)p_lbl_80095890 + 384, arg0->data[4], v0, v1, v2);
+    MWTRACE(1, (char *)TRK_ROD(p_lbl_80095890, 384), arg0->data[4], v0, v1, v2);
     if (v2 & 2) {
         memset(&respA, 0, 0x40);
         respA.flag = 0x80;
@@ -406,9 +420,9 @@ s32 fn_8008A1CC(TRKBuffer *arg0) {
         fn_8008D398(&respC, 0x40);
         return 0;
     }
-    MWTRACE(1, (char *)((uptr)p_lbl_80095890 + 0x60));
+    MWTRACE(1, (char *)TRK_ROD_ADDR(p_lbl_80095890, 0x60));
     err_2 = fn_80088B00(arg0);
-    MWTRACE(1, (char *)((uptr)p_lbl_80095890 + 0x80), err_2);
+    MWTRACE(1, (char *)TRK_ROD_ADDR(p_lbl_80095890, 0x80), err_2);
     return err_2;
 }
 #pragma opt_lifetimes reset
@@ -434,7 +448,7 @@ s32 fn_8008A3C0(TRKBuffer *arg0) {
     v0 = *(u32 *)((u8 *)arg0 + 0x20);
     v1 = *(u16 *)((u8 *)arg0 + 0x1C);
     v2 = arg0->data[8];
-    MWTRACE(1, (char *)base + 0x1b0, arg0->data[4], v0, v1, v2);
+    MWTRACE(1, (char *)TRK_ROD(base, 0x1b0), arg0->data[4], v0, v1, v2);
 
     if ((v2 & 0x2) != 0) {
         memset(&bufA, 0, 0x40);
@@ -487,8 +501,8 @@ s32 fn_8008A3C0(TRKBuffer *arg0) {
         return 0;
     }
 
-    MWTRACE(1, (char *)base + 0x60);
+    MWTRACE(1, (char *)TRK_ROD(base, 0x60));
     v4 = fn_80088B00(arg0);
-    MWTRACE(1, (char *)base + 0x80, v4);
+    MWTRACE(1, (char *)TRK_ROD(base, 0x80), v4);
     return v4;
 }

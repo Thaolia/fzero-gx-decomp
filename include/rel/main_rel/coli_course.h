@@ -19,12 +19,18 @@
  * ColiHeader.unk_20/unk_2C/unk_3C/unk_44/unk_14, rec24/rec70/recA0/words, the group elements'
  * strings and ColiGroupC. Their host records hold pointers into the buffer.
  *
- * ColiSub54.unk_8 (not derivable from the tree): retail only adds the buffer base to the offset and
- * never relocates what that record holds, yet five readers follow pointers out of it (coli.c: the
- * word at +0xC is a model {flags, center, radius, n58, n70, polys58, polys70} of 0x58/0x70-byte
- * polygons; phys.c: +8 -> +8 -> name; background.c: +8 -> +4 name, +0xC -> flags). Who stores those
- * pointers (a loader outside main_rel/the sources we have) and the disc encoding of the model and
- * polygons are missing, so the host path leaves the chain as loaded. */
+ * ColiSub54.unk_8 (not derivable from the tree; re-checked): fn_1_13B98 is the only code between
+ * the LZ decompression and the first reader, and it does `sub->unk_8 = base + offset` only: no
+ * pass relocates anything inside the record (fn_1_13A28 and the adjust_* helpers touch trees,
+ * animation tables and ColiSub54Ptrs only). No source in src/ stores into it. What the readers
+ * expect of the record X it points to, as pointers valid at read time:
+ *   X+0x8  -> info { u32 flags (background.c); char *name at +4 (phys.c, background.c,
+ *             fn_1_9D420) }
+ *   X+0xC  -> model { u32 flags; Vec3 center; f32 radius; s32 n58, n70; polys58 (0x58-byte
+ *             polygons), polys70 (0x70-byte polygons) } (coli.c; a NULL model ends the scan)
+ * The stage collision file is not in orig/ (no stage/ directory), so the disc encoding of X, of
+ * the info and of the model cannot be read from data either. The host path therefore keeps X as
+ * loaded (big-endian words); a port must supply these records. */
 
 /* One animation key (0x14 bytes). */
 typedef struct ColiKey {

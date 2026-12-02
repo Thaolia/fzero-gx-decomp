@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/mws_player.h"
+#include "sofdec/sfd_transport.h"
 
 typedef struct Sig_fn_12_2D470_MovieModuleState {
     u8 pad_0[0x78];
@@ -36,7 +37,7 @@ typedef struct Sig_fn_12_2B25C_MovieModule {
 struct fn_12_33C78_Movie {
     s32 unk_00;
     u8 pad_04[0x34];
-    struct SfdBuf *unk_38;
+    s32 unk_38; /* picture user buffer: read through SFD_VIDEO_FRAME_OF */
     s32 unk_3c;
     s32 unk_40;
     s32 unk_44;
@@ -78,7 +79,7 @@ typedef struct SfdHdr {
     s32 unk_2C;
     s32 unk_30;
     s32 unk_34;
-    SfdBuf *unk_38;
+    s32 unk_38; /* picture user buffer: read through SFD_VIDEO_FRAME_OF */
 } SfdHdr;
 
 typedef struct SfdInfo {
@@ -382,8 +383,8 @@ void fn_12_33A44(SfdObj *obj, SfdHdr *hdr, SfdInfo *info) {
 
     base = obj->unk_BC;
     cur = obj->unk_D4;
-    data = hdr->unk_38->data;
-    size = hdr->unk_38->size;
+    data = ((SfdBuf *)SFD_VIDEO_FRAME_OF(hdr)->picture_user_buffer)->data;
+    size = ((SfdBuf *)SFD_VIDEO_FRAME_OF(hdr)->picture_user_buffer)->size;
     if ((s32)fn_12_38AE0() != 1) {
         info->unk_40 = 0;
         info->unk_44 = 0;
@@ -537,7 +538,7 @@ void fn_12_33C78(struct fn_12_33C78_Self *self, struct fn_12_33C78_Out *out) {
         self_local->unk_a0 = m->unk_54;
         self_local->unk_a4 = 0;
         fn_12_33A44( (SfdObj *)((void *)self_local), (SfdHdr *)(struct fn_12_33C78_Movie *)(movie), (SfdInfo *)(struct fn_12_33C78_Out *)(out_local));
-        hdr = movie->unk_38;
+        hdr = (SfdBuf *)SFD_VIDEO_FRAME_OF(movie)->picture_user_buffer;
         data = (u32 *)(hdr->data);
         size = (s32)(hdr->size);
         if ((((s32)fn_12_38AE0()) == 1) && (self_local->unk_d8 != 0)) {

@@ -1,6 +1,12 @@
 #include "types.h"
 #include "sofdec/mwsfd.h"
 #include "sofdec/mwsst.h"
+#include "fzgx_run.h"
+
+/* The messages of mwSfdPause and its siblings are addressed off lbl_12_rodata_2480 in retail's
+ * contiguous string pool; on other targets each reaches the object it lands in. */
+#define MWSPLY_MSG_A(access, off) FZGX_RUN_ADDR((access) + 0, (char *)lbl_12_rodata_24D8 + (off))
+#define MWSPLY_MSG_B(access, off) FZGX_RUN_ADDR((access) + 0, (char *)lbl_12_rodata_2580 + (off))
 
 
 struct MwsPauseMessages {
@@ -121,7 +127,7 @@ void mwSfdPause(MwsPlayer *player, int paused) {
     SfdHandle *sfd;
     int pause_status;
     if (fn_12_3A36C(player) == 0) {
-        MWSFSVM_Error((messages->invalid_handle));
+        MWSFSVM_Error((MWSPLY_MSG_A(messages->invalid_handle, 0x2c)));
         return;
     }
     sfd = player->sfd;
@@ -140,10 +146,10 @@ void mwSfdPause(MwsPlayer *player, int paused) {
     if (fn_12_2AF5C(sfd, paused) != 0) {
         fn_12_38A0C(-0x136);
         {
-            const char *format = messages->pause_failed;
-            const char *state = messages->off;
+            const char *format = MWSPLY_MSG_A(messages->pause_failed, 0x54);
+            const char *state = MWSPLY_MSG_A(messages->off, 0x7c);
             if (paused == 1) {
-                state = messages->on;
+                state = MWSPLY_MSG_A(messages->on, 0x78);
             }
             MWSFSVM_Error(format, state);
         }
@@ -219,7 +225,7 @@ void fn_12_3916C(MwsPlayer *player, void *arg1) {
     const char *state;
 
     if (fn_12_3A36C(player) == 0) {
-        MWSFSVM_Error((const char *)(messages + 0x120));
+        MWSFSVM_Error(MWSPLY_MSG_B((const char *)(messages + 0x120), 0x20));
         return;
     }
     sfd = player->sfd;
@@ -228,7 +234,7 @@ void fn_12_3916C(MwsPlayer *player, void *arg1) {
         player->status = 0;
         if (fn_12_2B358( (uptr)(void *)(sfd)) != 0) {
             fn_12_38A0C(-0x134);
-            MWSFSVM_Error((const char *)(messages + 0x100));
+            MWSFSVM_Error(MWSPLY_MSG_B((const char *)(messages + 0x100), 0x0));
         }
         fn_12_3B540(&player->sound);
         if (player->stream != 0) {
@@ -243,14 +249,14 @@ void fn_12_3916C(MwsPlayer *player, void *arg1) {
     fn_12_38DBC();
     if (player->sfd != 0) {
         if (MWSFCRE_ResetSfdHn( (MwsPlayer *)(void *)(player)) != 0) {
-            MWSFSVM_Error((const char *)(messages + 0x14c));
+            MWSFSVM_Error(MWSPLY_MSG_B((const char *)(messages + 0x14c), 0x4c));
             goto finish; /* shared exit: retail branches to the common finish block */
         }
         fn_12_3B2EC(player);
         fn_12_33A14(player);
         fn_12_353C4(player);
         if (fn_12_35418(player) != 0) {
-            MWSFSVM_Error((const char *)(messages + 0x178));
+            MWSFSVM_Error(MWSPLY_MSG_B((const char *)(messages + 0x178), 0x78));
             goto finish; /* shared exit: retail branches to the common finish block */
         }
         fn_12_353FC(player);
@@ -259,11 +265,11 @@ void fn_12_3916C(MwsPlayer *player, void *arg1) {
     player->field_080 = 0;
     if (fn_12_2AD88((uptr)player->sfd) != 0) {
         fn_12_38A0C(-0x137);
-        MWSFSVM_Error((const char *)(messages + 0x1a4));
+        MWSFSVM_Error(MWSPLY_MSG_B((const char *)(messages + 0x1a4), 0xa4));
     }
     old = player->paused;
     if (fn_12_3A36C(player) == 0) {
-        MWSFSVM_Error((const char *)(messages + 0x84));
+        MWSFSVM_Error(MWSPLY_MSG_A((const char *)(messages + 0x84), 0x2c));
     } else {
         sfd = player->sfd;
         if (player->paused != 0 || old != 0) {
@@ -280,10 +286,10 @@ void fn_12_3916C(MwsPlayer *player, void *arg1) {
                 const char *state;
                 const char *msg;
                 fn_12_38A0C(-0x136);
-                msg = (const char *)(messages + 0xac);
-                state = (const char *)(messages + 0xd4);
+                msg = MWSPLY_MSG_A((const char *)(messages + 0xac), 0x54);
+                state = MWSPLY_MSG_A((const char *)(messages + 0xd4), 0x7c);
                 if (old == 1) {
-                    state = (const char *)(messages + 0xd0);
+                    state = MWSPLY_MSG_A((const char *)(messages + 0xd0), 0x78);
                 }
                 MWSFSVM_Error(msg, state);
             }
@@ -310,7 +316,7 @@ void fn_12_393F0(MwsPlayer *module, void *arg0, int arg1) {
     int pause_status;
     SfdHandle *sfd;
     if (fn_12_3A36C(module) == 0) {
-        MWSFSVM_Error(messages->no_player);
+        MWSFSVM_Error(MWSPLY_MSG_B(messages->no_player, 0xc4));
         return;
     }
     fzgx_live = module->sfd;
@@ -320,7 +326,7 @@ void fn_12_393F0(MwsPlayer *module, void *arg0, int arg1) {
         module->status = 0;
         if (fn_12_2B358( (uptr)(void *)(sfd)) != 0) {
             fn_12_38A0C(-0x134);
-            MWSFSVM_Error(messages->finalize_failed);
+            MWSFSVM_Error(MWSPLY_MSG_B(messages->finalize_failed, 0x0));
         }
         fn_12_3B540(&module->sound);
         if (module->stream != 0) {
@@ -335,14 +341,14 @@ void fn_12_393F0(MwsPlayer *module, void *arg0, int arg1) {
     fn_12_38DBC();
     if (module->sfd != 0) {
         if (MWSFCRE_ResetSfdHn((MwsPlayer *)module) != 0) {
-            MWSFSVM_Error(messages->start_failed);
+            MWSFSVM_Error(MWSPLY_MSG_B(messages->start_failed, 0x4c));
             goto finish; /* Keep the verified branch to finish. */
         }
         fn_12_3B2EC(module);
         fn_12_33A14(module);
         fn_12_353C4(module);
         if (fn_12_35418(module) != 0) {
-            MWSFSVM_Error(messages->prepare_failed);
+            MWSFSVM_Error(MWSPLY_MSG_B(messages->prepare_failed, 0x78));
             goto finish; /* Keep the verified branch to finish. */
         }
         fn_12_353FC(module);
@@ -351,11 +357,11 @@ void fn_12_393F0(MwsPlayer *module, void *arg0, int arg1) {
     module->field_080 = 0;
     if (fn_12_2AD88( (uptr)(void *)(module->sfd)) != 0) {
         fn_12_38A0C(-0x137);
-        MWSFSVM_Error(messages->state_failed);
+        MWSFSVM_Error(MWSPLY_MSG_B(messages->state_failed, 0xa4));
     }
     paused = module->paused;
     if (fn_12_3A36C(module) == 0) {
-        MWSFSVM_Error(messages->invalid_handle);
+        MWSFSVM_Error(MWSPLY_MSG_A(messages->invalid_handle, 0x2c));
     } else {
         fzgx_live = module->sfd;
         sfd = fzgx_live;
@@ -372,10 +378,10 @@ void fn_12_393F0(MwsPlayer *module, void *arg0, int arg1) {
         if (fn_12_2AF5C(sfd, paused) != 0) {
             fn_12_38A0C(-0x136);
             {
-                const char *format = messages->pause_failed;
-                const char *state = messages->off;
+                const char *format = MWSPLY_MSG_A(messages->pause_failed, 0x54);
+                const char *state = MWSPLY_MSG_A(messages->off, 0x7c);
                 if (paused == 1) {
-                    state = messages->on;
+                    state = MWSPLY_MSG_A(messages->on, 0x78);
                 }
                 MWSFSVM_Error(format, state);
             }

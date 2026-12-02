@@ -99,27 +99,21 @@ void fn_12_7C4(SfxHandle *self, f32 farg0, f32 farg1) {
 }
 
 /* --- rel/movie_module/fn_12_7E8.c --- */
-struct fn_12_7E8_Arg0 {
-    u8 pad_0[0x10];
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-};
 struct fn_12_7E8_Arg1 {
-    u32 unk_0;
+    u8 *tag_src;
 };
 struct fn_12_7E8_Arg2 {
-    u32 unk_0;
+    s32 size;
 };
 
-uptr fn_12_7E8(struct fn_12_7E8_Arg0 *arg0, struct fn_12_7E8_Arg1 *arg1, struct fn_12_7E8_Arg2 *arg2) {
-    if ((s32)arg0->unk_10 != 1) {
-    arg1->unk_0 = 0;
-    arg2->unk_0 = 0;
+uptr fn_12_7E8(SfxHandle *arg0, struct fn_12_7E8_Arg1 *arg1, struct fn_12_7E8_Arg2 *arg2) {
+    if ((s32)arg0->tag_state != 1) {
+    arg1->tag_src = 0;
+    arg2->size = 0;
     return (uptr)arg0;
     }
-    arg1->unk_0 = arg0->unk_14;
-    arg2->unk_0 = arg0->unk_18;
+    arg1->tag_src = arg0->tag_src;
+    arg2->size = arg0->tag_src_size;
 }
 
 /* --- rel/movie_module/fn_12_818.c --- */

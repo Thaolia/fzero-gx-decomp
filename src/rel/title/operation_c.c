@@ -41,7 +41,12 @@ typedef struct {
 #define NAME_ENTRY_TEXT(base, off) ((u8 *)(base) + (off))
 #else
 extern u8 lbl_8_data_A288[0x40];
-#define NAME_ENTRY_TEXT(base, off) ((u8 *)lbl_8_data_A288 + ((off) - 0xA0))
+extern u8 lbl_8_data_A2C8[0x18];
+extern u8 lbl_8_data_A2E0[0x70];
+#define NAME_ENTRY_TEXT(base, off) \
+    ((u8 *)((off) < 0xE0 ? lbl_8_data_A288 + ((off) - 0xA0) \
+          : (off) < 0xF8 ? lbl_8_data_A2C8 + ((off) - 0xE0) \
+                         : lbl_8_data_A2E0 + ((off) - 0xF8)))
 #endif
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
@@ -225,8 +230,8 @@ if (p->unk_0 != 1 || p->unk_1 != 0x18) {
 p->unk_0 = 4;
 p->unk_1 = 0x10;
 (*(fn_8_D630_Obj_4_bss_5680_Target * *)&lbl_8_bss_550)->unk_20 &= ~(0x80000000U >> p->unk_C);
-if (strncmp((const char *)p + 2, (const char *)(d + 0xB0), 2) == 0) {
-strncpy((char *)p + 2, (const char *)(d + 0xB4), 2);
+if (strncmp((const char *)p + 2, (const char *)NAME_ENTRY_TEXT(d, 0xB0), 2) == 0) {
+strncpy((char *)p + 2, (const char *)NAME_ENTRY_TEXT(d, 0xB4), 2);
 name[0] = p->unk_2;
 name[1] = p->unk_3;
 }
@@ -309,8 +314,8 @@ loc_20.flags = 0xA;
 fn_1_4F734((FontDrawPacket *)&loc_20);
 if (p->unk_1 == 1) {
 p->unk_0 = 3;
-if (strncmp((const char *)p + 2, (const char *)(d + 0xB4), 2) == 0) {
-strncpy((char *)p + 2, (const char *)(d + 0xB0), 2);
+if (strncmp((const char *)p + 2, (const char *)NAME_ENTRY_TEXT(d, 0xB4), 2) == 0) {
+strncpy((char *)p + 2, (const char *)NAME_ENTRY_TEXT(d, 0xB0), 2);
 name[0] = p->unk_2;
 name[1] = p->unk_3;
 }
@@ -888,8 +893,8 @@ case 2: q = e->pC + cur * 2; break;
 }
 }
 strncpy((char *)buf, (char *)q, 2);
-if (strncmp((char *)q, (char *)(p + 0xb4), 2) == 0) {
-strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + NAME_ENTRY_NAME), (char *)(p + 0xb0), 2);
+if (strncmp((char *)q, (char *)NAME_ENTRY_TEXT(p, 0xb4), 2) == 0) {
+strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + NAME_ENTRY_NAME), (char *)NAME_ENTRY_TEXT(p, 0xb0), 2);
 } else {
 strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + NAME_ENTRY_NAME), (char *)q, 2);
 }
@@ -976,7 +981,7 @@ alternate = e->p8;
 if (alternate == 0) {
 flC = 0;
 (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_F = 0;
-} else if (strncmp((char *)(alternate + e->cur * 2), (char *)(p + 0xb0), 2) == 0) {
+} else if (strncmp((char *)(alternate + e->cur * 2), (char *)NAME_ENTRY_TEXT(p, 0xb0), 2) == 0) {
 flC = 0;
 (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_F = 0;
 }
@@ -984,7 +989,7 @@ flC = 0;
 alternate = e->pC;
 if (alternate == 0) {
 (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_F = 0;
-} else if (strncmp((char *)(alternate + e->cur * 2), (char *)(p + 0xb0), 2) == 0) {
+} else if (strncmp((char *)(alternate + e->cur * 2), (char *)NAME_ENTRY_TEXT(p, 0xb0), 2) == 0) {
 (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_F = 0;
 }
 }
@@ -1064,7 +1069,7 @@ if (((*(u16 *)(q + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_C * 20) >
 }
 if (flA != 0) {
 v68 = *(const MenuColor *)&lbl_8_rodata_B60;
-rp = fn_1_45D0 (*(u32 *)&(*(u32 *)&lbl_801A6410), 0x12, (const char *)(p + 0xa0), 0xd4);
+rp = fn_1_45D0 (*(u32 *)&(*(u32 *)&lbl_801A6410), 0x12, (const char *)NAME_ENTRY_TEXT(p, 0xa0), 0xd4);
 *(u16 *)((u8 *)rp + 8) = (u16)((u32)(cnt & 0xFF) * 56 + 0x7e);
 *(u16 *)((u8 *)rp + 10) = 0x17a;
 *(u8 *)((u8 *)rp + 0) = 1;
@@ -1076,7 +1081,7 @@ rp = fn_1_45D0 (*(u32 *)&(*(u32 *)&lbl_801A6410), 0x12, (const char *)(p + 0xa0)
 *(MenuColor *)((u8 *)rp + 0xd) = v68;
 *(u8 *)((u8 *)rp + 0xc) = cnt;
 fn_1_435C((*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_8);
-fn_1_3F8C((char *)(p + 0xc8), (void *)fn_8_D630, (void *)rp, 0xb);
+fn_1_3F8C((char *)NAME_ENTRY_TEXT(p, 0xc8), (void *)fn_8_D630, (void *)rp, 0xb);
 }
 if (flB != 0) {
 (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_20 |= ((u32)0x80000000 >> cnt);
@@ -2020,9 +2025,9 @@ s32 fn_8_FC5C(void) {
         }
         if (((u8 *)lbl_8_bss_550)[NAME_ENTRY_NAME] == 0) {
             if (lbl_801A66B4 == 5) {
-                strcpy((char *)lbl_8_bss_550 + NAME_ENTRY_NAME, (const char *)(data + 0x114));
+                strcpy((char *)lbl_8_bss_550 + NAME_ENTRY_NAME, (const char *)NAME_ENTRY_TEXT(data, 0x114));
             } else {
-                strcpy((char *)lbl_8_bss_550 + NAME_ENTRY_NAME, (const char *)(data + 0x120));
+                strcpy((char *)lbl_8_bss_550 + NAME_ENTRY_NAME, (const char *)NAME_ENTRY_TEXT(data, 0x120));
             }
             c2 = *(Word *)&lbl_8_rodata_C24;
             fn_1_435C(lbl_8_bss_550->unk_8);

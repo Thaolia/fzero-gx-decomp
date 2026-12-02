@@ -19,6 +19,13 @@ AvDispDiagnostics lbl_8015AD48 __attribute__((aligned(8))) = {
     "Warning: texture init : model <%s> use texno <%d> in tpl invalid.\n"
 };
 
+/* Retail reaches the diagnostics through lbl_8015AD38 + offset; outside MWCC each offset names its member. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define AVDISP_DIAG(base, off, member) ((const char *)((base) + (off)))
+#else
+#define AVDISP_DIAG(base, off, member) ((void)(base), (const char *)lbl_8015AD48.member)
+#endif
+
 typedef u32 (*fn_800789D8_Fn0)(void *);
 struct fn_800789D8_Arg0 { u8 pad_0[4]; u32 unk_4; };
 struct fn_800789D8_Arg1 { u32 unk_0; };
@@ -331,7 +338,7 @@ static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_f
         child->value = m->buf + off;
         fn_80071C04(child, entries);
         if ((FZGX_BE32_LOAD(&child->flags) & 0x200000) == 0 && child->value == 0)
-            OSReport((const char *)(diagnosticsBase + 216), id, FZGX_BE16_LOAD(&child->index));
+            OSReport(AVDISP_DIAG(diagnosticsBase, 216, invalidTextureIndex), id, FZGX_BE16_LOAD(&child->index));
     }
 }
 
@@ -394,8 +401,8 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *
             arg0->buf = FZGX_MMU_HANDLE(fn_80071794(FZGX_BE16_LOAD(&arg0->count) * 0x20U));
         }
         if (arg0->buf == 0) {
-            OSReport((const char *)(diagnosticsBase + 164), arg3);
-            OSPanic((const char *)(diagnosticsBase + 176), 2411, (const char *)(diagnosticsBase + 188));
+            OSReport(AVDISP_DIAG(diagnosticsBase, 164, modelError), arg3);
+            OSPanic(AVDISP_DIAG(diagnosticsBase, 176, sourceFile), 2411, AVDISP_DIAG(diagnosticsBase, 188, textureObjectMemory));
         }
     } else {
         arg0->buf = 0;

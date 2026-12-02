@@ -1203,6 +1203,13 @@ extern void fn_1_52718(const FontDrawPacket *packet);
 extern struct S16 lbl_1_rodata_922C;
 extern u32 lbl_1_rodata_923C[3];
 
+/* The strings past lbl_1_data_40F58 are separate objects (lbl_1_data_41AF8 ..), not one block. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define SEL_DATA_STR(base, off, obj, objoff) ((base) + (off))
+#else
+#define SEL_DATA_STR(base, off, obj, objoff) ((void)(base), (u8 *)(obj) + (objoff))
+#endif
+
 /* fzgx:begin fn_1_1332FC */
 typedef struct {
     u32 v[8];
@@ -2976,16 +2983,16 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
     fn_1_4966C(lbl_1_rodata_8B40, lbl_1_rodata_861C);
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_496FC(lbl_1_rodata_8B78, py = color * 201 + 242);
-    fn_1_4A0D8((data + 0xBA8));
+    fn_1_4A0D8(SEL_DATA_STR(data, 0xBA8, lbl_1_data_41AF8, 0x8));
     fn_1_49410();
     fn_1_495C8(10);
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_4955C(lbl_1_rodata_85EC, lbl_1_rodata_85EC);
     fn_1_496FC(lbl_1_rodata_8B7C, py);
-    fn_1_4A0D8((const char *)(data + 0xBB8));
+    fn_1_4A0D8((const char *)SEL_DATA_STR(data, 0xBB8, lbl_1_data_41AF8, 0x18));
     fn_1_4954C(lbl_1_rodata_863C);
     fn_1_496FC(lbl_1_rodata_8B80, py);
-    fn_1_4A0D8((const char *)(data + 0xBC0));
+    fn_1_4A0D8((const char *)SEL_DATA_STR(data, 0xBC0, lbl_1_data_41AF8, 0x20));
 }
 /* fzgx:end fn_1_138A04 */
 
@@ -4252,9 +4259,9 @@ void fn_1_13A9B8(f32 arg7, f32 arg8, s16 arg0, s16 arg1, int arg2, s16 arg3,
 /* fzgx:end fn_1_13A9B8 */
 
 /* fzgx:begin fn_1_13ABA8 */
-#define DRAW_CASE(bit,offset,id) \
+#define DRAW_CASE(bit,offset,id,obj,objoff) \
     case bit: \
-        width += fn_1_13B24C(pass, width + start, 439, 21, (const char*)(p_lbl_1_data_40F58 + offset)); \
+        width += fn_1_13B24C(pass, width + start, 439, 21, (const char*)SEL_DATA_STR(p_lbl_1_data_40F58, offset, obj, objoff)); \
         width += fn_1_13B24C(pass, width + start, 439, textHeight, (const char*)fn_1_13F7F8(id, (*((s32 *)&lbl_801A66B4)))); \
         break;
 
@@ -4311,21 +4318,21 @@ void fn_1_13ABA8(u32 arg0) {
              nextBit = __cntlzw(remaining)) {
             bit = nextBit;
             switch (bit) {
-                DRAW_CASE(4, 0xBC0, 3)
-                DRAW_CASE(1, 0xBD8, 4)
-                DRAW_CASE(0, 0xBB8, 5)
-                DRAW_CASE(8, 0xBDC, 8)
-                DRAW_CASE(9, 0xBE0, 9)
-                DRAW_CASE(2, 0xBD8, 6)
-                DRAW_CASE(5, 0xBE4, 10)
-                DRAW_CASE(6, 0xBE8, 11)
-                DRAW_CASE(7, 0xBF0, 12)
-                DRAW_CASE(10, 0xBF8, 13)
-                DRAW_CASE(3, 0xBD8, 7)
-                DRAW_CASE(11, 0xBDC, 14)
-                DRAW_CASE(12, 0xBDC, 15)
-                DRAW_CASE(13, 0xBB8, 16)
-                DRAW_CASE(14, 0xBE0, 17)
+                DRAW_CASE(4, 0xBC0, 3, lbl_1_data_41AF8, 0x20)
+                DRAW_CASE(1, 0xBD8, 4, lbl_1_data_41B24, 0xc)
+                DRAW_CASE(0, 0xBB8, 5, lbl_1_data_41AF8, 0x18)
+                DRAW_CASE(8, 0xBDC, 8, lbl_1_data_41B24, 0x10)
+                DRAW_CASE(9, 0xBE0, 9, lbl_1_data_41B24, 0x14)
+                DRAW_CASE(2, 0xBD8, 6, lbl_1_data_41B24, 0xc)
+                DRAW_CASE(5, 0xBE4, 10, lbl_1_data_41B3C, 0)
+                DRAW_CASE(6, 0xBE8, 11, lbl_1_data_41B3C, 4)
+                DRAW_CASE(7, 0xBF0, 12, lbl_1_data_41B3C, 0xc)
+                DRAW_CASE(10, 0xBF8, 13, lbl_1_data_41B3C, 0x14)
+                DRAW_CASE(3, 0xBD8, 7, lbl_1_data_41B24, 0xc)
+                DRAW_CASE(11, 0xBDC, 14, lbl_1_data_41B24, 0x10)
+                DRAW_CASE(12, 0xBDC, 15, lbl_1_data_41B24, 0x10)
+                DRAW_CASE(13, 0xBB8, 16, lbl_1_data_41AF8, 0x18)
+                DRAW_CASE(14, 0xBE0, 17, lbl_1_data_41B24, 0x14)
             }
             bitMask = (*((s32 *)&lbl_801A66B4)) * 4;
             width += *(s32 *)((u8 *)spacing.ptr + bitMask);
@@ -6105,7 +6112,7 @@ static inline f32 fn_1_13FB8C_clamp(f32 t) {
 #define PANEL_CLAMP(v,lo,hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 #define PACKET_F(n) (((f32 *)&packet)[(n)])
 #define PACKET_B(n) (((u8 *)&packet)[(n)])
-#define PRINT_VALUE(n) fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0xe8c, ((char **)values.a)[(n) * 6 + (*((s32 *)&lbl_801A66B4))])
+#define PRINT_VALUE(n) fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0xe8c, lbl_1_data_41DE4, 0), ((char **)values.a)[(n) * 6 + (*((s32 *)&lbl_801A66B4))])
 
 u8 lbl_1_data_42118[28] = {
     0x83U, 0x7DU, 0x83U, 0x58U, 0x83U, 0x5EU, 0x81U, 0x5BU, 0x00U, 0x00U, 0x00U, 0x00U, 0x25U, 0x73U, 0x20U, 0x00U, 0x81U, 0xA3U, 0x00U, 0x00U, 0x25U, 0x30U, 0x32U, 0x64U, 0x00U, 0x00U, 0x00U, 0x00U
@@ -6196,7 +6203,7 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
         if (row == 8) {
             fn_1_496FC((s16)arg0, originY);
             fn_1_495C8(1);
-            fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11cc, (*labelRow)[(*((s32 *)&lbl_801A66B4))]);
+            fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11cc, lbl_1_data_42118, 0xc), (*labelRow)[(*((s32 *)&lbl_801A66B4))]);
         } else {
             if (arg4 == 1 && fn_1_13FB8C_hidden(row, state) && row == 5) {
                 u32 disabledColor = lbl_1_rodata_9154;
@@ -6204,18 +6211,18 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
             }
             fn_1_496FC(originX, originY);
             fn_1_495C8(0);
-            fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11cc, (*labelRow)[(*((s32 *)&lbl_801A66B4))]);
+            fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11cc, lbl_1_data_42118, 0xc), (*labelRow)[(*((s32 *)&lbl_801A66B4))]);
             {
                 alpha = originY + arrowOffset;
                 fn_1_496FC(arrowLeft, alpha);
                 oldFont = fn_1_4DCB8(10);
                 fn_1_4953C(0x4444);
-                fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11d0);
+                fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11d0, lbl_1_data_42118, 0x10));
                 fn_1_4DCB8(oldFont);
                 fn_1_496FC(arrowRight, alpha);
                 oldFont = fn_1_4DCB8(10);
                 fn_1_4953C(0xbbbb);
-                fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11d0);
+                fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11d0, lbl_1_data_42118, 0x10));
                 fn_1_4DCB8(oldFont);
                 fn_1_4953C(0);
             }
@@ -6224,7 +6231,7 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
         fn_1_495C8(1);
         switch (row) {
         case 4:
-            fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11d4, state->unk_12C);
+            fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11d4, lbl_1_data_42118, 0x14), state->unk_12C);
             break;
         case 6:
             if (state->unk_12E == 0) PRINT_VALUE(0);
@@ -6255,11 +6262,11 @@ void fn_1_13FB8C(u32 arg0, u32 arg1, s16 arg2, s16 arg3, s32 arg4, f32 arg5) {
             if (arg4 == 1) {
                 s16 count = state->unk_13A;
                 if (count == 0) PRINT_VALUE(8);
-                else fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11d4, count);
-            } else fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0x11d4, state->unk_13C);
+                else fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11d4, lbl_1_data_42118, 0x14), count);
+            } else fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0x11d4, lbl_1_data_42118, 0x14), state->unk_13C);
             break;
         case 5:
-            fn_1_4AE0C((char *)p_lbl_1_data_40F58 + 0xe8c, ((char *(*)[6])choices.a)[state->unk_8][(*((s32 *)&lbl_801A66B4))]);
+            fn_1_4AE0C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0xe8c, lbl_1_data_41DE4, 0), ((char *(*)[6])choices.a)[state->unk_8][(*((s32 *)&lbl_801A66B4))]);
             break;
         }
         originY += 23;

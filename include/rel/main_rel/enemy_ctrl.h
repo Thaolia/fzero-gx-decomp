@@ -63,7 +63,7 @@ extern u32 lbl_1_data_3D670;
 // lbl_1_data_20D1C: .data size 0xB4, 2 refs from enemy_ctrl.c
 extern u8 lbl_1_data_20D1C[0xB4];
 
-// lbl_1_bss_9C: .bss size 0x1, 2 refs from enemy_ctrl.c
+// lbl_1_bss_9C: .bss size 0xC, 0 refs from enemy_ctrl.c
 extern u8 lbl_1_bss_9C;
 
 // lbl_1_data_3D290: .data size 0x4, 2 refs from enemy_ctrl.c (own data block)

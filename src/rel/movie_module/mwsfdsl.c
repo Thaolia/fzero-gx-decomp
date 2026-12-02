@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_run.h"
 #include "sofdec/mwsfd.h"
 
 typedef struct Sig_fn_12_3A36C_Fn12_3A36C_Object {
@@ -443,12 +444,12 @@ void fn_12_34AB0(MwsPlayer *self, void *arg) {
     const u8 *base = lbl_12_rodata_12E0;
 
     if (fn_12_3A36C(self) == 0) {
-        MWSFSVM_Error((const char *)(base + 0x260));
+        MWSFSVM_Error(FZGX_RUN_ADDR((const char *)(base + 0x260), (const char *)lbl_12_rodata_1480 + 0xc0));
     } else if (arg == 0) {
-        MWSFSVM_Error((const char *)(base + 0x290));
+        MWSFSVM_Error(FZGX_RUN_ADDR((const char *)(base + 0x290), (const char *)lbl_12_rodata_1480 + 0xf0));
     } else if (fn_800570DC(self->loader, arg) < 0) {
         self->status = 4;
-        MWSFSVM_Error((const char *)(base + 0x2bc), arg);
+        MWSFSVM_Error(FZGX_RUN_ADDR((const char *)(base + 0x2bc), (const char *)lbl_12_rodata_1480 + 0x11c), arg);
     } else {
         self->entry_count++;
     }

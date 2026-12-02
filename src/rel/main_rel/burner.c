@@ -7,6 +7,7 @@
 #include "dolphin/os/OSFastCast.h"
 #include "lc_mtx.h"
 #include "mathutil_mtxA_set_translate.h"
+#include "rel/main_rel/burner_obj.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -70,13 +71,6 @@ extern s8 fn_1_A5DC4(void);
 extern const f32 lbl_1_rodata_91BC;
 extern void fn_1_4E724(void *);
 
-typedef struct BurnerObj {
-    struct BurnerObj *prev;
-    struct BurnerObj *next;
-    s32 type;
-    u8 body[0x4A0];
-} BurnerObj;
-
 typedef struct {
     BurnerObj *prev;
     BurnerObj *next;
@@ -84,19 +78,11 @@ typedef struct {
     BurnerObj objs[120];
 } BurnerPool;
 
-typedef struct BurnerType {
-    void (*init)(BurnerObj *obj);
-    void (*remove)(BurnerObj *obj, struct BurnerType *type);
-    void (*f8)(void);
-    void (*draw)(void);
-    void (*f10)(void);
-} BurnerType;
-
-void fn_1_9885C();
-void fn_1_988D8();
-void fn_1_988DC();
-void fn_1_98E18();
-void fn_1_9A0A4();
+void fn_1_9885C(BurnerObj *arg0);
+void fn_1_988D8(BurnerObj *obj, BurnerType *type);
+void fn_1_988DC(BurnerObj *arg0, BurnerType *type);
+void fn_1_98E18(BurnerObj *b, BurnerType *type);
+void fn_1_9A0A4(void);
 void *fn_1_986A4(void);
 void fn_1_987D0(BurnerObj *obj);
 void fn_1_98804(BurnerObj *obj);
@@ -127,33 +113,15 @@ void fn_1_981C4(void) {
 /* fzgx:end fn_1_981C4 */
 
 /* fzgx:begin fn_1_98230 */
-typedef struct BurnerNode BurnerNode;
-typedef struct BurnerEntry BurnerEntry;
-typedef void (*BurnerCallback)(BurnerNode *, BurnerEntry *);
-
-struct BurnerNode {
-    u8 pad_0[0x4];
-    BurnerNode *next;
-    u32 index;
-};
-
-/* BurnerType seen through its f8 slot */
-struct BurnerEntry {
-    void *pad_0[2];
-    BurnerCallback callback;
-    void *pad_C[2];
-};
-
 /* Dispatchs each queued burner callback, then advances the burner frame. */
 void fn_1_98230(void) {
-    BurnerNode *node = (BurnerNode *)lbl_1_bss_6EA04->next;
+    BurnerObj *node = lbl_1_bss_6EA04->next;
 
     while (node != 0) {
-        BurnerNode *next = node->next;
-        BurnerEntry *entry =
-            (BurnerEntry *)&lbl_1_data_27DE0[node->index];
+        BurnerObj *next = node->next;
+        BurnerType *entry = &lbl_1_data_27DE0[node->type];
 
-        entry->callback(node, entry);
+        entry->f8(node, entry);
         node = next;
     }
 
@@ -165,30 +133,15 @@ void fn_1_98230(void) {
 /* fzgx:end fn_1_98230 */
 
 /* fzgx:begin fn_1_982C4 */
-  // array of 0x4AC-byte records
-
-typedef struct Fn1982C4Node Fn1982C4Node;
-
-struct Fn1982C4Node {
-    u8 pad_0[0x4];
-    Fn1982C4Node *next;
-    u32 index;
-};
-
-typedef struct {
-    u8 pad_0[0x4];
-    void (*callback)(Fn1982C4Node *);
-    u8 pad_8[0xC];
-} Fn1982C4Entry;
-
 void fn_1_982C4(void) {
-    Fn1982C4Node *node = (Fn1982C4Node *)lbl_1_bss_6EA04->next;
+    BurnerObj *node = lbl_1_bss_6EA04->next;
 
     while (node != 0) {
-        Fn1982C4Node *next = node->next;
-        Fn1982C4Entry *entry = (Fn1982C4Entry *)&lbl_1_data_27DE0;
-        entry = entry + node->index;
-        entry->callback(node);
+        BurnerObj *next = node->next;
+        BurnerType *entry = lbl_1_data_27DE0;
+        entry = entry + node->type;
+        /* retail passes the node only */
+        ((void (*)(BurnerObj *))entry->remove)(node);
         node = next;
     }
 
@@ -197,43 +150,20 @@ void fn_1_982C4(void) {
 /* fzgx:end fn_1_982C4 */
 
 /* fzgx:begin fn_1_9835C */
-typedef struct BurnerNode_9835C BurnerNode_9835C;
-typedef struct BurnerEntry_9835C BurnerEntry_9835C;
-
-struct BurnerNode_9835C {
-    u8 pad_0[0x4];
-    BurnerNode_9835C *next;
-    u32 index;
-};
-
-typedef void (*BurnerCallback_9835C)(BurnerNode_9835C *, BurnerEntry_9835C *);
-
-/* BurnerType seen through its draw slot */
-struct BurnerEntry_9835C {
-    void *pad_0[3];
-    BurnerCallback_9835C callback;
-    void *pad_10[1];
-};
-
 void fn_1_9835C(void) {
-    BurnerNode_9835C *node = (BurnerNode_9835C *)lbl_1_bss_6EA04->next;
+    BurnerObj *node = lbl_1_bss_6EA04->next;
 
     while (node != 0) {
-        BurnerNode_9835C *next = node->next;
-        BurnerEntry_9835C *entry =
-            (BurnerEntry_9835C *)&lbl_1_data_27DE0[node->index];
-        entry->callback(node, entry);
+        BurnerObj *next = node->next;
+        BurnerType *entry = &lbl_1_data_27DE0[node->type];
+        entry->draw(node, entry);
         node = next;
     }
 }
 /* fzgx:end fn_1_9835C */
 
 /* fzgx:begin fn_1_983CC */
-typedef struct {
-    u32 x;
-    u32 y;
-    u32 z;
-} Fn1983CCVec3;
+typedef Vec3 Fn1983CCVec3;
 
 typedef struct {
     u8 unk_00[0x03];
@@ -252,82 +182,44 @@ typedef struct {
     f32 unk_74;
 } Fn1983CCEntry;
 
-typedef struct {
-    void *unk_00[2]; /* BurnerObj prev/next */
-    s32 unk_08;
-    Fn1983CCVec3 unk_0C;
-    Fn1983CCVec3 unk_18;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
-    f32 unk_38;
-    f32 unk_3C;
-    u8 unk_40[0x08];
-    void *unk_48;
-    u8 unk_4C[0x458];
-    f32 unk_4A4;
-} Fn1983CCWorkData;
-
-typedef union {
-    Fn1983CCWorkData data;
-    u8 raw[0x4B0];
-} Fn1983CCWork;
-
-
 void fn_1_983CC(void *arg0, Fn1983CCEntry *entries) {
-    Fn1983CCWork work;
+    BurnerObj work;
     Fn1983CCEntry *entry;
     s32 i;
 
-    memset(&work, 0, 0x4AC);
-    work.data.unk_48 = arg0;
+    memset(&work, 0, sizeof(BurnerObj));
+    work.owner = arg0;
     entry = entries;
     for (i = 0; i < entries->unk_03; i++) {
-        work.data.unk_08 = entry->unk_40;
-        work.data.unk_18 = entry->unk_50;
-        work.data.unk_0C = entry->unk_44;
-        work.data.unk_24 = entry->unk_5C / 14.0f;
-        work.data.unk_28 = entry->unk_60;
-        work.data.unk_2C = entry->unk_64;
-        work.data.unk_30 = entry->unk_68;
-        work.data.unk_34 = entry->unk_6C;
-        work.data.unk_38 = entry->unk_70;
-        work.data.unk_3C = entry->unk_74;
-        work.data.unk_4A4 = lbl_1_bss_6EA00;
-        fn_1_98640((BurnerObj *)&work);
+        work.type = entry->unk_40;
+        work.unk_18 = entry->unk_50;
+        work.unk_0C = entry->unk_44;
+        work.unk_24 = entry->unk_5C / 14.0f;
+        work.unk_28.x = entry->unk_60;
+        work.unk_28.y = entry->unk_64;
+        work.unk_28.z = entry->unk_68;
+        work.unk_34.x = entry->unk_6C;
+        work.unk_34.y = entry->unk_70;
+        work.unk_34.z = entry->unk_74;
+        work.unk_4A4 = lbl_1_bss_6EA00;
+        fn_1_98640(&work);
         entry = (Fn1983CCEntry *)((u8 *)entry + 0x38);
     }
 }
 /* fzgx:end fn_1_983CC */
 
 /* fzgx:begin fn_1_984F0 */
-typedef struct BurnerNode_984F0 BurnerNode_984F0;
-
-struct BurnerNode_984F0 {
-    u8 pad_0[0x4];
-    BurnerNode_984F0 *next;
-    u32 index;
-    u8 pad_C[0x3C];
-    u32 key;
-};
-
-typedef void (*BurnerCallback_984F0)(BurnerNode_984F0 *, void *);
-
-
 void fn_1_984F0(void *object) {
-    BurnerNode_984F0 *node = (BurnerNode_984F0 *)lbl_1_bss_6EA04->next;
-    u8 *table = (u8 *)&lbl_1_data_27DE0;
+    BurnerObj *node = lbl_1_bss_6EA04->next;
+    BurnerType *table = lbl_1_data_27DE0;
 
     while (node != 0) {
-        BurnerNode_984F0 *next = node->next;
+        BurnerObj *next = node->next;
 
-        if (node->key == (uptr)object) {
-            BurnerCallback_984F0 callback = *(BurnerCallback_984F0 *)&((BurnerType *)table)[node->index].remove;
-            callback(node, &((BurnerType *)table)[node->index]);
-            fn_1_98840((BurnerObj *)node);
-            fn_1_987D0((BurnerObj *)node);
+        if ((uptr)node->owner == (uptr)object) {
+            table[node->type].remove(node, &table[node->type]);
+            fn_1_98840(node);
+            fn_1_987D0(node);
         }
 
         node = next;
@@ -336,24 +228,13 @@ void fn_1_984F0(void *object) {
 /* fzgx:end fn_1_984F0 */
 
 /* fzgx:begin fn_1_98590 */
-typedef struct Fn198590Node Fn198590Node;
-
-struct Fn198590Node {
-    u8 unk_00[0x04];
-    Fn198590Node *next;
-    u8 unk_08[0x6C];
-    f32 unk_74;
-    u8 unk_78[0x42C];
-    f32 unk_4A4;
-};
-
 // Reset each linked burner's timing values and advance the shared update slot.
 void fn_1_98590(void) {
-    Fn198590Node *node = (Fn198590Node *)lbl_1_bss_6EA04->next;
+    BurnerObj *node = lbl_1_bss_6EA04->next;
     f32 value = 0.0f;
 
     while (node != 0) {
-        Fn198590Node *next = node->next;
+        BurnerObj *next = node->next;
 
         node->unk_74 = value;
         node->unk_4A4 = value;
@@ -368,19 +249,6 @@ void fn_1_98590(void) {
 /* fzgx:end fn_1_98590 */
 
 /* fzgx:begin fn_1_985EC */
-typedef struct BurnerEntry_985EC BurnerEntry_985EC;
-
-struct BurnerEntry_985EC {
-    u8 unk_00[0x04];
-    BurnerEntry_985EC *next;
-    u8 unk_08[0x40];
-    u32 key;
-    u8 unk_4C[0x28];
-    f32 value;
-    u8 unk_78[0x430];
-    u32 flags;
-};
-
 // Reset matching burner entries while walking the global entry list.
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the pointer-to-integer cast renumbers MWCC's @N literals */
@@ -391,15 +259,15 @@ struct BurnerEntry_985EC {
 #define FN_1_985EC_KEY(k) ((uptr)(k))
 #endif
 void fn_1_985EC(FN_1_985EC_KEY_T key) {
-    BurnerEntry_985EC *node = (BurnerEntry_985EC *)lbl_1_bss_6EA04->next;
+    BurnerObj *node = lbl_1_bss_6EA04->next;
     f32 value = 0.0f;
-    u32 zero = 0;
+    s32 zero = 0;
 
     while (node != 0) {
-        BurnerEntry_985EC *next = node->next;
-        if (node->key == FN_1_985EC_KEY(key)) {
-            node->value = value;
-            node->flags = zero;
+        BurnerObj *next = node->next;
+        if ((uptr)node->owner == FN_1_985EC_KEY(key)) {
+            node->unk_74 = value;
+            node->unk_4A8 = zero;
         }
         node = next;
     }
@@ -476,37 +344,29 @@ void fn_1_98840(BurnerObj *obj) {
 /* fzgx:end fn_1_98840 */
 
 /* fzgx:begin fn_1_9885C */
-typedef struct {
-    u32 unk_0;
-    s32 unk_4;
-    u32 unk_8;
-} fn_1_9885C_Triple;
-
-struct fn_1_9885C_Arg0 {
-    u8 pad_0[0x28];
-    fn_1_9885C_Triple unk_28;
-    u8 pad_34[0xC];
-    u32 unk_40;
-    u32 unk_44;
-    u32 unk_48;
-    u8 pad_4C[0x41C];
-    fn_1_9885C_Triple unk_468;
-};
-
-void fn_1_9885C(struct fn_1_9885C_Arg0 *arg0) {
-    uptr v0 = arg0->unk_48;
+void fn_1_9885C(BurnerObj *arg0) {
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code: the integer casts keep MWCC's @N literal numbering */
+    uptr v0 = (uptr)arg0->owner;
+#endif
     arg0->unk_40 = 0;
     arg0->unk_468 = arg0->unk_28;
     arg0->unk_44 = fn_1_584AC() & 1;
+#ifdef __MWERKS__
     lbl_8006D7DC((void *)(v0 + 124));
     lbl_8006DFC4((void *)(v0 + 236));
     lbl_8006E1B0((void *)((uptr)arg0 + 12), (void *)((uptr)arg0 + 88));
+#else
+    lbl_8006D7DC(&arg0->owner->pos);
+    lbl_8006DFC4(arg0->owner->unk_EC);
+    lbl_8006E1B0(&arg0->unk_0C, &arg0->unk_58);
+#endif
 }
 /* fzgx:end fn_1_9885C */
 
 /* fzgx:begin fn_1_988D8 */
 // fn_1_988D8: empty in retail (single blr).
-void fn_1_988D8(void) {
+void fn_1_988D8(BurnerObj *obj, BurnerType *type) {
 }
 /* fzgx:end fn_1_988D8 */
 
@@ -546,14 +406,14 @@ typedef struct BurnerFxEntry {
 
 /* WARNING: compiler-diff device, not original code. */
 #pragma opt_common_subs off
-void fn_1_988DC(void *arg0) {
+void fn_1_988DC(BurnerObj *arg0, BurnerType *type) {
     BurnerFxEntry entry;
     Vec3 newPos;
     Vec3 delta;
     Vec3 prevPos;
     Vec3 mtx;
     Vec3 tgt;
-    u8 *p;
+    CarBody *p;
     f64 scale;
     f64 var_f0;
     f32 ratio;
@@ -572,69 +432,69 @@ void fn_1_988DC(void *arg0) {
     f32 old;
     f32 v;
 
-    p = *(u8 **)((u8 *)arg0 + 72);
+    p = arg0->owner;
     i = 0;
-    flags = *(u32 *)p;
+    flags = p->unk_0;
     c8 = flags & 0x80000;
-    tmp = *(s32 *)((u8 *)arg0 + 88);
+    tmp = *(s32 *)&arg0->unk_58.x;
     c20 = flags & 0x20;
     c100 = flags & 0x100000;
     *(s32 *)&prevPos.x = tmp;
-    tmp = *(s32 *)((u8 *)arg0 + 92);
+    tmp = *(s32 *)&arg0->unk_58.y;
     *(s32 *)&prevPos.y = tmp;
-    tmp = *(s32 *)((u8 *)arg0 + 96);
+    tmp = *(s32 *)&arg0->unk_58.z;
     *(s32 *)&prevPos.z = tmp;
     if (c8 != 0) {
-        *(s32 *)((u8 *)arg0 + 1192) = 0x1e;
+        arg0->unk_4A8 = 0x1e;
     }
     if (c100 != 0) {
-        *(s32 *)((u8 *)arg0 + 1192) = 0x3c;
+        arg0->unk_4A8 = 0x3c;
     }
-    prev = *(s32 *)((u8 *)arg0 + 1192);
+    prev = arg0->unk_4A8;
     if (prev != 0) {
         i = 1;
-        *(s32 *)((u8 *)arg0 + 1192) = prev - 1;
+        arg0->unk_4A8 = prev - 1;
     }
-    cnt = *(s32 *)((u8 *)arg0 + 1192);
+    cnt = arg0->unk_4A8;
     cnt = cnt * cnt;
-    tmp = *(s32 *)((u8 *)arg0 + 68);
-    *(s32 *)((u8 *)arg0 + 68) = tmp + 1;
-    cur = *(s32 *)((u8 *)arg0 + 64);
+    tmp = arg0->unk_44;
+    arg0->unk_44 = tmp + 1;
+    cur = arg0->unk_40;
     ratio = cnt / 900.0f;
     switch (cur) {
     case 0:
         if (c20 != 0) {
-            *(s32 *)((u8 *)arg0 + 64) = 1;
-            *(f32 *)((u8 *)arg0 + 116) *= 2.0f;
-            if (*(f32 *)((u8 *)arg0 + 116) > 10.0f) {
-                *(f32 *)((u8 *)arg0 + 116) = 10.0f;
+            arg0->unk_40 = 1;
+            arg0->unk_74 *= 2.0f;
+            if (arg0->unk_74 > 10.0f) {
+                arg0->unk_74 = 10.0f;
             }
         }
         if (c100 != 0) {
-            *(s32 *)((u8 *)arg0 + 64) = 2;
+            arg0->unk_40 = 2;
         }
         if (i == 0) {
             break;
         }
-        if (*(u32 *)((u8 *)arg0 + 64) == 2) {
+        if ((u32)arg0->unk_40 == 2) {
             scale = 0.8 * ratio;
-            old = *(f32 *)((u8 *)arg0 + 116);
+            old = arg0->unk_74;
             v = (old * (1.0 + scale));
-            *(f32 *)((u8 *)arg0 + 116) = v;
+            arg0->unk_74 = v;
         } else {
             scale = 0.1 * ratio;
-            old = *(f32 *)((u8 *)arg0 + 116);
+            old = arg0->unk_74;
             v = (old * (1.0 + scale));
-            *(f32 *)((u8 *)arg0 + 116) = v;
+            arg0->unk_74 = v;
         }
-        v = *(f32 *)((u8 *)arg0 + 116);
+        v = arg0->unk_74;
         if (v > 10.0f) {
-            *(f32 *)((u8 *)arg0 + 116) = 10.0f;
+            arg0->unk_74 = 10.0f;
         }
         if ((c8 | c100) == 0) {
             break;
         }
-        if (*(s16 *)(p + 4) != camera_get_mode()) {
+        if (p->index != camera_get_mode()) {
             break;
         }
         if (fn_1_58C4() != 1) {
@@ -642,58 +502,58 @@ void fn_1_988DC(void *arg0) {
         }
         memset(&entry, 0, 0xe8);
         entry.unk_0c = 6;
-        id = *(s16 *)(p + 4);
+        id = p->index;
         entry.unk_18 = id;
         fn_1_8645C(id, (void *)lbl_801A6D00);
-        lbl_8006E1B0((u8 *)arg0 + 0xc, (u8 *)&entry + 0x3c);
-        entry.unk_94 = *(Vec3 *)((u8 *)arg0 + 0xc);
-        entry.unk_1c = 0.003921568859368563f * *(f32 *)((u8 *)arg0 + 40);
-        entry.unk_20 = 0.003921568859368563f * *(f32 *)((u8 *)arg0 + 44);
-        entry.unk_24 = 0.003921568859368563f * *(f32 *)((u8 *)arg0 + 48);
+        lbl_8006E1B0(&arg0->unk_0C, (u8 *)&entry + 0x3c);
+        entry.unk_94 = arg0->unk_0C;
+        entry.unk_1c = 0.003921568859368563f * arg0->unk_28.x;
+        entry.unk_20 = 0.003921568859368563f * arg0->unk_28.y;
+        entry.unk_24 = 0.003921568859368563f * arg0->unk_28.z;
         fn_1_58E3C(&entry);
         break;
     case 2:
         if (i == 0) {
-            *(s32 *)((u8 *)arg0 + 64) = 0;
+            arg0->unk_40 = 0;
         }
         break;
     case 1:
         if (c20 == 0) {
-            *(s32 *)((u8 *)arg0 + 64) = 0;
+            arg0->unk_40 = 0;
         }
         break;
     }
-    lbl_8006DBAC(p + 0x14c);
-    if (*(s16 *)(p + 6) > 0x28) {
-        obj = fn_1_868C0((s8)*(s16 *)(p + 4));
+    lbl_8006DBAC(p->mtx);
+    if (p->unk_6 > 0x28) {
+        obj = fn_1_868C0((s8)p->index);
         if (obj != NULL) {
             if (((Car *)obj)->unk_3A0 != 0) {
                 lbl_8006E0A4(fn_1_14DDF4(((Car *)obj)->unk_3A0));
             }
         }
     }
-    lbl_8006E1B0((u8 *)arg0 + 0xc, &newPos);
+    lbl_8006E1B0(&arg0->unk_0C, &newPos);
     delta.x = newPos.x - prevPos.x;
     delta.y = newPos.y - prevPos.y;
     delta.z = newPos.z - prevPos.z;
-    lbl_8006E1C0((u8 *)arg0 + 0x18, &mtx);
+    lbl_8006E1C0(&arg0->unk_18, &mtx);
     lbl_8006D668(&mtx);
 {
     f32 var_f4;
-    var_f4 = *(f32 *)(p + 548);
+    var_f4 = p->unk_224;
     if (lbl_1_bss_960 != 0xe) {
-        v = *(f32 *)(p + 512);
+        v = p->unk_200;
         var_f0 = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
         var_f4 = (var_f4 * var_f0);
     }
-    if (*(u16 *)(p + 532) != 0) {
+    if (p->unk_214 != 0) {
         var_f4 *= 0.0f;
     }
     if (c20 != 0) {
         var_f4 *= 2.0f;
     }
     if (i != 0) {
-        if (*(u32 *)((u8 *)arg0 + 64) == 2) {
+        if ((u32)arg0->unk_40 == 2) {
             scale = 0.8 * ratio;
             var_f4 = (var_f4 * (1.0 + scale));
         } else {
@@ -701,41 +561,41 @@ void fn_1_988DC(void *arg0) {
             var_f4 = (var_f4 * (1.0 + scale));
         }
     }
-    old = *(f32 *)((u8 *)arg0 + 116);
+    old = arg0->unk_74;
     v = 0.15f * (var_f4 - old);
 }
-    *(f32 *)((u8 *)arg0 + 116) = old + v;
-    v = *(f32 *)((u8 *)arg0 + 116);
+    arg0->unk_74 = old + v;
+    v = arg0->unk_74;
     if (v > 10.0f) {
-        *(f32 *)((u8 *)arg0 + 116) = 10.0f;
+        arg0->unk_74 = 10.0f;
     }
-    *(s16 *)((u8 *)arg0 + 112) = (u16)fn_1_584AC() - 0x8000;
+    arg0->unk_70 = (u16)fn_1_584AC() - 0x8000;
     if ((c20 != 0) || (i != 0)) {
-        tgt = *(Vec3 *)((u8 *)arg0 + 52);
+        tgt = arg0->unk_34;
     } else {
-        tgt = *(Vec3 *)((u8 *)arg0 + 40);
+        tgt = arg0->unk_28;
     }
-    old = *(f32 *)((u8 *)arg0 + 1128);
+    old = arg0->unk_468.x;
     v = 0.1f * (tgt.x - old);
-    *(f32 *)((u8 *)arg0 + 1128) = old + v;
-    old = *(f32 *)((u8 *)arg0 + 1132);
+    arg0->unk_468.x = old + v;
+    old = arg0->unk_468.y;
     v = 0.11f * (tgt.y - old);
-    *(f32 *)((u8 *)arg0 + 1132) = old + v;
-    old = *(f32 *)((u8 *)arg0 + 1136);
+    arg0->unk_468.y = old + v;
+    old = arg0->unk_468.z;
     v = 0.12f * (tgt.z - old);
-    *(f32 *)((u8 *)arg0 + 1136) = old + v;
-    *(Vec3 *)((u8 *)arg0 + 88) = newPos;
-    *(Vec3 *)((u8 *)arg0 + 100) = delta;
-    *(Vec3 *)((u8 *)arg0 + 76) = mtx;
-    if (*(s16 *)(p + 6) > 0x28) {
-        obj2 = fn_1_868C0((s8)*(s16 *)(p + 4));
+    arg0->unk_468.z = old + v;
+    arg0->unk_58 = newPos;
+    arg0->unk_64 = delta;
+    arg0->unk_4C = mtx;
+    if (p->unk_6 > 0x28) {
+        obj2 = fn_1_868C0((s8)p->index);
         if ((obj2 != NULL) && (((Car *)obj2)->unk_3A0 != 0)) {
-            lbl_8006DBAC(p + 0x14c);
+            lbl_8006DBAC(p->mtx);
             lbl_8006E0A4(fn_1_14DDF4(((Car *)obj2)->unk_3A0));
-            lbl_8006DB74((u8 *)arg0 + 0x474);
+            lbl_8006DB74(arg0->unk_474);
         }
     } else {
-        lbl_8006DD14(p + 0x14c, (u8 *)arg0 + 0x474);
+        lbl_8006DD14(p->mtx, arg0->unk_474);
     }
 }
 #pragma opt_common_subs reset
@@ -755,37 +615,9 @@ typedef struct Node_98E18 {
     struct Node_98E18 *next;
 } Node_98E18;
 
-typedef struct fn_1_984F0_BurnerNode fn_1_984F0_BurnerNode;
-
-struct fn_1_984F0_BurnerNode {
-    u8 pad_0[0x4];
-    fn_1_984F0_BurnerNode *next;
-    u32 index;
-    u8 pad_C[0x3C];
-    u32 key;
-};
-
 typedef struct {
     u8 pad[0x60];
 } fn_1_9CD6C_GlobalState;
-
-typedef struct {
-    f32 x, y, z;
-} fn_1_98E18_Vec;
-
-typedef struct {
-    u8 pad0[0x4c];
-    fn_1_98E18_Vec dir;
-    fn_1_98E18_Vec pos;
-    u8 pad64[0x10];
-    f32 radius;
-} fn_1_98E18_Burner;
-
-typedef struct {
-    void *pad0;
-    void (*callback)(void);
-    fn_1_98E18_Burner *entry;
-} fn_1_98E18_Event;
 
 typedef struct {
     f32 x;
@@ -820,7 +652,7 @@ typedef struct {
     u8 *entries;
 } fn_1_9D360_BurnerTable;
 
-extern void *fn_1_5448C(fn_1_98E18_Vec *pos);
+extern void *fn_1_5448C(Vec3 *pos);
 extern void fn_8006E294(fn_1_9CCE8_Vec3 *);
 extern void fn_80077F8C(Burner *);
 extern const struct FormatTable lbl_1_rodata_7050;
@@ -847,7 +679,7 @@ extern uptr lbl_801A6D00;
 extern void lbl_8006DCA4(void);
 extern s32 fn_1_54E34(void *arg0, f32 arg1);
 extern void * fn_1_548AC(u32 amount);
-void fn_1_98F28();
+void fn_1_98F28(BurnerEvent *event);
 extern void fn_1_5489C(void **arg0, void **arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern s32 fn_1_46DC4(sptr value);
@@ -903,24 +735,24 @@ extern void fn_1_9D2EC(void);
 
 
 
-void fn_1_98E18(fn_1_98E18_Burner *b) {
-    fn_1_98E18_Vec p;
+void fn_1_98E18(BurnerObj *b, BurnerType *type) {
+    Vec3 p;
     void *data;
-    fn_1_98E18_Event *event;
+    BurnerEvent *event;
     f32 r;
 
-    p = b->pos;
-    r = 0.5f * (10.0f * (b->radius / 0.5f));
-    p.x = p.x + (f32)(b->dir.x * r);
-    p.y = p.y + (f32)(b->dir.y * r);
-    p.z = p.z + (f32)(b->dir.z * r);
+    p = b->unk_58;
+    r = 0.5f * (10.0f * (b->unk_74 / 0.5f));
+    p.x = p.x + (f32)(b->unk_4C.x * r);
+    p.y = p.y + (f32)(b->unk_4C.y * r);
+    p.z = p.z + (f32)(b->unk_4C.z * r);
     r += 1.7f;
 
     lbl_8006DCA4();
-    if (fn_1_54E34( (fn_1_98E18_Vec *)(&p), r)) {
+    if (fn_1_54E34(&p, r)) {
         lbl_8006DCA4();
-        data = fn_1_5448C(&b->pos);
-        event = (fn_1_98E18_Event *)fn_1_548AC(sizeof(fn_1_98E18_Event));
+        data = fn_1_5448C(&b->unk_58);
+        event = (BurnerEvent *)fn_1_548AC(sizeof(BurnerEvent));
         if (event != 0) {
             event->callback = fn_1_98F28;
             event->entry = b;
@@ -946,44 +778,13 @@ typedef struct {
 } fn_1_98F28_Sprite;
 
 typedef struct {
-    u8 pad_0[0x4];
-    s16 cam;
-    s16 kind;
-} fn_1_98F28_Owner;
-
-typedef struct {
     u8 pad_0[0x8];
     fn_1_98F28_Vec pos;
     u8 pad_14[0x10];
     u32 tex;
 } fn_1_98F28_Emitter;
 
-typedef struct {
-    u8 pad_0[0xC];
-    u8 rot[0x18];
-    f32 scale;
-    u8 pad_28[0x1C];
-    s32 flags;
-    fn_1_98F28_Owner *owner;
-    fn_1_98F28_Vec dir;
-    fn_1_98F28_Vec pos;
-    u8 pad_64[0xC];
-    s16 angle;
-    f32 speed;
-    fn_1_98F28_Vec trail[4][21];
-    fn_1_98F28_Vec color;
-    u8 mtx[0x30];
-    f32 bright;
-    s32 boost;
-} fn_1_98F28_Burner;
-
-typedef struct {
-    u8 pad_0[0x8];
-    fn_1_98F28_Burner *burner;
-} fn_1_98F28_Event;
-
-
-extern f32 fn_1_9A0A8(u8 *p);
+extern f32 fn_1_9A0A8(CarBody *p);
 extern f32 fn_1_A71AC(void);
 extern f32 fn_800728A8(s32, s32, s32, s32);
 extern f32 lbl_8006D534(void *, void *);
@@ -1050,11 +851,11 @@ static inline f32 fn_1_98F28_clamp(f32 v, f32 lo, f32 hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-void fn_1_98F28(fn_1_98F28_Event *event) {
-    fn_1_98F28_Burner *b = event->burner;
+void fn_1_98F28(BurnerEvent *event) {
+    BurnerObj *b = event->entry;
     s16 ang;
     fn_1_98F28_Emitter *em;
-    fn_1_98F28_Owner *owner = b->owner;
+    CarBody *owner = b->owner;
     s32 i;
     fn_1_98F28_Vec pos;
     fn_1_98F28_Vec dir;
@@ -1070,23 +871,23 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
     f32 z;
     fn_1_98F28_Emitter *emit;
 
-    color = b->color;
-    bright = fn_1_9A0A8((u8 *)owner);
+    color = b->unk_468;
+    bright = fn_1_9A0A8(owner);
     if (1.0f == bright) {
-        if (b->bright > 0.0f) {
-            bright = b->bright;
+        if (b->unk_4A4 > 0.0f) {
+            bright = b->unk_4A4;
         }
     }
-    size = b->scale;
-    if (b->speed > 1.0) {
-        size *= 1.0f + (b->speed - 1.0f) / 40.0f;
+    size = b->unk_24;
+    if (b->unk_74 > 1.0) {
+        size *= 1.0f + (b->unk_74 - 1.0f) / 40.0f;
     }
-    if (b->boost) {
-        size *= 1.0f + (b->boost * b->boost) / 900.0f / 5.0f;
+    if (b->unk_4A8) {
+        size *= 1.0f + (b->unk_4A8 * b->unk_4A8) / 900.0f / 5.0f;
     }
-    fade = 1.0f - (f32)(0.05f * (b->flags & 1));
+    fade = 1.0f - (f32)(0.05f * (b->unk_44 & 1));
     dist = fn_1_A71AC();
-    dir = b->dir;
+    dir = b->unk_4C;
     lbl_8006DCA4();
     lbl_8006E1C0(&dir, &fwd);
     fn_80074788(0);
@@ -1109,18 +910,18 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
     fn_800720B0(0);
     fn_800728A8(1, 4, 1, 0);
     if (fn_1_6EC0(fn_1_5910())) {
-        if (owner->cam == camera_get_mode()) {
+        if (owner->index == camera_get_mode()) {
             fn_80074918(1, 7, 0);
         }
     }
 
     emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x88));
-    if (b->speed > 1.0f) {
+    if (b->unk_74 > 1.0f) {
         lbl_8006DCA4();
-        lbl_8006DFC4(b->mtx);
-        lbl_8006E0A4(b->rot);
-        sz = size * ((0.8f + 1.6000001f / b->speed) * fade);
-        if (owner->kind == 4) {
+        lbl_8006DFC4(b->unk_474);
+        lbl_8006E0A4(&b->unk_0C);
+        sz = size * ((0.8f + 1.6000001f / b->unk_74) * fade);
+        if (owner->unk_6 == 4) {
             sz *= 0.6f;
         }
         if (fn_1_54E34(&emit->pos, sz)) {
@@ -1130,8 +931,8 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             p.flags = 0;
             p.pos = emit->pos;
             p.size = 0.70710677f * sz;
-            p.rot = b->angle;
-            t = b->speed - 1.0f;
+            p.rot = b->unk_70;
+            t = b->unk_74 - 1.0f;
             fn_1_98F28_min(&t, 1.0f);
             c.x = bright * (color.x * t);
             c.y = bright * (color.y * t);
@@ -1144,12 +945,12 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
         }
     }
 
-    if ((1.0f + fwd.z) * b->speed > 0.0f) {
+    if ((1.0f + fwd.z) * b->unk_74 > 0.0f) {
         emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x70));
-        lbl_8006D9D8(&b->pos);
+        lbl_8006D9D8(&b->unk_58);
         lbl_8006D7B0();
         sz = (1.7f * fade) * size;
-        if (owner->kind == 4) {
+        if (owner->unk_6 == 4) {
             sz *= 0.6f;
         }
         if (fn_1_54E34(&emit->pos, sz)) {
@@ -1163,7 +964,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             p.pos = emit->pos;
             p.size = 0.70710677f * sz;
             p.rot = 0;
-            t = b->speed;
+            t = b->unk_74;
             fn_1_98F28_min(&t, 1.0f);
             t = t * (0.5f * (1.0f + fwd.z));
             c.x = bright * (color.x * t);
@@ -1178,11 +979,11 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
     }
 
     if (fwd.z > 0.0f) {
-        speed = b->speed;
+        speed = b->unk_74;
         if (speed > 1.2f) {
             f32 ex = speed - 1.2f;
             emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0xb8));
-            lbl_8006D9D8(&b->pos);
+            lbl_8006D9D8(&b->unk_58);
             lbl_8006D7B0();
             sz = 0.24f + (f32)(0.64f * fwd.z);
             psvec_set(&pos, LC_MTX[11], LC_MTX[7], LC_MTX[3]);
@@ -1200,7 +1001,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                     t = (2.0f * ex) / (-0.2f * pos.z);
                     fn_1_98F28_min(&t, 0.5f);
                     t = t * fwd.z;
-                    t = t * (0.5f + (f32)(0.5f * (b->flags & 1)));
+                    t = t * (0.5f + (f32)(0.5f * (b->unk_44 & 1)));
                     c.x = bright * (color.x * t);
                     c.y = bright * (color.y * t);
                     c.z = bright * (color.z * t);
@@ -1228,7 +1029,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
 
         memset(buf, 0, 0x1e1);
         lbl_8006DCA4();
-        lbl_8006E1B0(&b->pos, &pos);
+        lbl_8006E1B0(&b->unk_58, &pos);
         edge = (1.0 - __fabs(lbl_8006D534(&pos, &fwd)));
         fa = 0.11313709f * (10.0f + (f32)(80.0f * edge));
         fa = -(fa * size / (pos.z * dist));
@@ -1247,7 +1048,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             } else {
                 g = 9.999999f * (fa - 0.05f);
             }
-            rem = b->speed;
+            rem = b->unk_74;
             cy = color.y;
             cz = color.z;
             sz = 0.11313709f * (1.0f + (f32)(0.9f * rem));
@@ -1260,15 +1061,15 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
             col.g = __OSf32tou8(c.y);
             col.b = __OSf32tou8(c.z);
             col.a = 255;
-            ang = b->angle;
+            ang = b->unk_70;
             pp = buf;
             n = 0;
-            pos = b->pos;
+            pos = b->unk_58;
             fn_1_6A0C(fn_1_5910(), (void *)lbl_801A6D00);
-            mathutil_mtxA_set_translate(&b->pos);
+            mathutil_mtxA_set_translate(&b->unk_58);
             lbl_8006DF44();
             while (rem > 0.0f) {
-                lbl_8006E1B0(&pos, &b->trail[lbl_1_bss_6EA08][n]);
+                lbl_8006E1B0(&pos, &b->unk_78[lbl_1_bss_6EA08][n]);
                 pp->pos = pos;
                 pp->pos.x += (f32)(0.2f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
                 pp->pos.y += (f32)(0.2f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
@@ -1304,7 +1105,7 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
     }
 
     if (fn_1_58C4() < 2) {
-        if (owner->cam == camera_get_mode()) {
+        if (owner->index == camera_get_mode()) {
             if (fn_1_6EC0(fn_1_5910())) {
                 if (lbl_1_bss_6EA0C == 0 && (s32)lbl_1_bss_6EA08 >= 3) {
                     lbl_1_bss_6EA0C = 1;
@@ -1327,8 +1128,8 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
 
                         memset(buf2, 0, 0x1e1);
                         lbl_8006DCA4();
-                        lbl_8006E1B0(&b->pos, &pos);
-                        rem = b->speed;
+                        lbl_8006E1B0(&b->unk_58, &pos);
+                        rem = b->unk_74;
                         g = 1.0f;
                         em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
                         sz = 0.11313709f * (1.0f + (f32)(0.9f * rem));
@@ -1347,15 +1148,15 @@ void fn_1_98F28(fn_1_98F28_Event *event) {
                         col.g = __OSf32tou8(c.y);
                         col.b = __OSf32tou8(c.z);
                         col.a = 255;
-                        ang = b->angle;
+                        ang = b->unk_70;
                         pp = buf2;
                         n = 0;
-                        pos = b->pos;
+                        pos = b->unk_58;
                         fn_1_6A0C(fn_1_5910(), (void *)lbl_801A6D00);
-                        mathutil_mtxA_set_translate(&b->pos);
+                        mathutil_mtxA_set_translate(&b->unk_58);
                         for (j = 0; rem > 0.0f; rem -= 0.5f, j++) {
-                            fn_1_98F28_Vec *prev = &b->trail[lbl_1_bss_6EA08][j];
-                            fn_1_98F28_Vec *cur = &b->trail[i][j];
+                            fn_1_98F28_Vec *prev = &b->unk_78[lbl_1_bss_6EA08][j];
+                            fn_1_98F28_Vec *cur = &b->unk_78[i][j];
                             f32 dz;
                             f32 dy;
                             f32 dx;
@@ -1433,21 +1234,21 @@ static inline f32 clampz(f32 t)
 
 /* WARNING: compiler-diff device, not original code. */
 #pragma opt_propagation off
-f32 fn_1_9A0A8(u8 *p)
+f32 fn_1_9A0A8(CarBody *p)
 {
     f32 v[3];
     f32 r = 1.0f;
     f32 a, c, b, d;
     u8 id;
-    id = p[0x475];
+    id = p->unk_475;
     if (fn_1_6EC0(id)) {
-        if ((s8)p[0x475] == fn_1_5910()) {
-            fn_1_681C(p[0x475], v);
-            a = v[0] - *(f32 *)(p + 0x7c);
+        if ((s8)p->unk_475 == fn_1_5910()) {
+            fn_1_681C(p->unk_475, v);
+            a = v[0] - p->pos.x;
             b = v[1];
-            b = b - *(f32 *)(p + 0x80);
+            b = b - p->pos.y;
             c = v[2];
-            c = c - *(f32 *)(p + 0x84);
+            c = c - p->pos.z;
             d = a * a;
             d = d + b * b;
             d = d + c * c;

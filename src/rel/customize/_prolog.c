@@ -704,6 +704,21 @@ typedef struct {
     char fmt[0x10];
 } EpilogData;
 
+/* Retail reads these strings as lbl_3_data_0 + 0x1164 and up; they are members of lbl_3_data_1134 and
+   lbl_3_data_11DC. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define EPILOG_STR_A(data) ((data)->strA)
+#define EPILOG_STR_B(data) ((data)->strB)
+#define EPILOG_FILE(data) ((data)->file)
+#define EPILOG_FMT(data) ((data)->fmt)
+#else
+extern u8 lbl_3_data_11DC[0x54];
+#define EPILOG_STR_A(data) ((void)(data), lbl_3_data_1134.vehicle_archive)
+#define EPILOG_STR_B(data) ((void)(data), lbl_3_data_1134.parts_archive)
+#define EPILOG_FILE(data) ((void)(data), (char *)lbl_3_data_11DC)
+#define EPILOG_FMT(data) ((void)(data), (char *)lbl_3_data_11DC + 0x3C)
+#endif
+
 #pragma section RX ".fzgxpool"
 __declspec(section ".fzgxpool") void fzgx_bss_layout__epilog(void) {
     fn_80008BEC(&_epilog__lbl_3_bss_0, 0, sizeof(_epilog__lbl_3_bss_0));
@@ -731,12 +746,12 @@ void _epilog(void) {
     fn_1_435C(_epilog__fzgx_obj_lbl_3_bss_20850);
     fn_1_41A8();
     fn_1_6400();
-    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__lbl_3_bss_C__fzgx_offset_4, data->file, 0x45E);
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__lbl_3_bss_C__fzgx_offset_4, EPILOG_FILE(data), 0x45E);
     _epilog__lbl_3_bss_C__fzgx_offset_4 = 0;
-    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__fzgx_obj_lbl_3_bss_2084C, data->file, 0x461);
-    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__fzgx_obj_lbl_3_bss_20850, data->file, 0x462);
-    OSReport(data->fmt, lbl_801A66C8[0]);
-    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__lbl_3_bss_20854__fzgx_offset_0, data->file, 0x465);
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__fzgx_obj_lbl_3_bss_2084C, EPILOG_FILE(data), 0x461);
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__fzgx_obj_lbl_3_bss_20850, EPILOG_FILE(data), 0x462);
+    OSReport(EPILOG_FMT(data), lbl_801A66C8[0]);
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__lbl_3_bss_20854__fzgx_offset_0, EPILOG_FILE(data), 0x465);
     _epilog__lbl_3_bss_20854__fzgx_offset_0 = 0;
     for (i = 0; i < 4; i++) {
         fn_1_8D168(&_epilog__fzgx_obj_lbl_3_bss_241E0[i]);
@@ -751,8 +766,8 @@ void _epilog(void) {
     lbl_1_bss_970.unk_4 = 0;
     fn_1_56298(0.0f, 0.0f, 0.0f, 0.0f);
     fn_1_A0AA4();
-    fn_1_46DC4((sptr)data->strA);
-    fn_1_46DC4((sptr)data->strB);
+    fn_1_46DC4((sptr)EPILOG_STR_A(data));
+    fn_1_46DC4((sptr)EPILOG_STR_B(data));
 }
 /* fzgx:end _epilog */
 
@@ -1278,7 +1293,7 @@ char *fn_3_E64__fzgx_pool_probe_tblA[9] = {0};
 char *fn_3_E64__fzgx_pool_probe_tblB[9] = {0};
 u8 fn_3_E64__fzgx_pool_probe_pad1[0x15D4 - 0xE64] = {1};
 
-extern u32 fn_800081C8(fn_3_E64_Color, fn_3_E64_Color, f32);
+extern fn_3_E64_Color fn_800081C8(fn_3_E64_Color, fn_3_E64_Color, f32);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495C8(u8);
 extern void fn_1_495B0(u32);
@@ -1359,7 +1374,7 @@ void fn_3_E64(u8 *arg0) {
     } color;
     f32 s;
 
-    color.v = fn_800081C8(from, to, 1.0f);
+    color.c = fn_800081C8(from, to, 1.0f);
     fn_1_49410();
     s = 0.75f;
     fn_1_4955C(s, s);
@@ -1480,7 +1495,17 @@ extern char lbl_3_data_15D4[];
 
 
 
+/* WARNING: compiler-diff device, not original code: MWCC keeps the blend as a packed word, but AAPCS64
+   returns the 4-byte colour in a register the same way only as a struct. */
+#ifdef __MWERKS__
 extern u32 fn_800081C8(fn_3_10A4_Color a, fn_3_10A4_Color b, f32 t);
+typedef u32 fn_3_10A4_Blend;
+#define FN_3_10A4_SET(col, tmp) ((col).v = (tmp))
+#else
+extern fn_3_10A4_Color fn_800081C8(fn_3_10A4_Color a, fn_3_10A4_Color b, f32 t);
+typedef fn_3_10A4_Color fn_3_10A4_Blend;
+#define FN_3_10A4_SET(col, tmp) ((col).c = (tmp))
+#endif
 extern void fn_1_49410(void);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_4954C(f32);
@@ -1503,12 +1528,12 @@ void fn_3_10A4(u8 *arg0) {
     } col;
     fn_3_10A4_Color a = {0xA0, 0x50, 0x50, 0x00};
     fn_3_10A4_Color b = {0xA0, 0xA0, 0xA0, 0x00};
-    u32 tmp_call1;
+    fn_3_10A4_Blend tmp_call1;
     fn_3_10A4_Color lab_t0;
 
 {
     tmp_call1 = fn_800081C8(a, b, 1.0f);
-    col.v = tmp_call1;
+    FN_3_10A4_SET(col, tmp_call1);
 }
     fn_1_49410();
     fn_1_4955C(0.75f, 0.75f);

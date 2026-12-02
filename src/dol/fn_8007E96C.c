@@ -2,16 +2,16 @@
 
 #pragma use_lmw_stmw on
 
-typedef s32 (*fn_8007E96C_Compare)(u32, u32);
+typedef s32 (*fn_8007E96C_Compare)(uptr, uptr);
 
 #pragma opt_propagation off
-s32 fn_8007E96C(u32 key, u32 base, u32 count, u32 size, fn_8007E96C_Compare compare) {
-    u32 element;
+uptr fn_8007E96C(uptr key, uptr base, u32 count, u32 size, fn_8007E96C_Compare compare) {
+    uptr element;
     u32 low;
     u32 high;
     u32 middle;
     s32 result;
-    u32 first;
+    uptr first;
 
     if (key == 0 || base == 0 || count == 0 || size == 0 || compare == 0) {
         return 0;

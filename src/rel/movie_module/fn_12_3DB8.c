@@ -1,6 +1,7 @@
 #include "types.h"
 #include "sofdec/sfx.h"
 #include "sofdec/sj.h"
+#include "fzgx_run.h"
 
 /* --- rel/movie_module/fn_12_3DB8.c --- */
 extern const f32 lbl_12_rodata_570;
@@ -107,6 +108,8 @@ void sfxzmv_MakeOrgZ32TblByDirect(SFXZObject *object, u32 near_z, u32 far_z, u32
 
 /* --- rel/movie_module/fn_12_47C8.c --- */
 extern const f32 lbl_12_rodata_4E8;
+extern const char lbl_12_rodata_548[8];
+extern const f64 lbl_12_rodata_578[3];
 extern unsigned char *SJ_SearchTag(const SJCK *source, const char *tag, const char *terminator, SJCK *result);
 
 void fn_12_47C8(SFXZObject *movie, u8 *source, u32 size) {
@@ -127,11 +130,11 @@ void fn_12_47C8(SFXZObject *movie, u8 *source, u32 size) {
     } else {
         input.data = movie->tag_data;
         input.len = movie->tag_size;
-        SJ_SearchTag(&input, base + 0x98, base + 0x60, &output);
+        SJ_SearchTag(&input, FZGX_RUN_ADDR(base + 0x98, (const char *)lbl_12_rodata_578 + 8), FZGX_RUN_ADDR(base + 0x60, lbl_12_rodata_548), &output);
         movie->header_info_set = 1;
         movie->header_data = output.data;
         movie->header_size = output.len;
-        SJ_SearchTag(&input, base + 0xa0, base + 0x60, &output);
+        SJ_SearchTag(&input, FZGX_RUN_ADDR(base + 0xa0, (const char *)lbl_12_rodata_578 + 0x10), FZGX_RUN_ADDR(base + 0x60, lbl_12_rodata_548), &output);
         movie->frame_info_set = 1;
         movie->frame_data = output.data;
         movie->frame_size = output.len;

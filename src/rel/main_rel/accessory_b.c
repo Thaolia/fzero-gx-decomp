@@ -19,6 +19,7 @@
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
 #include "rel/main_rel/ghost_state.h"
 #endif
+#include "rel/main_rel/motasglist.h"
 
 /* fn_1_107900 */
 typedef struct {
@@ -298,10 +299,7 @@ typedef struct {
 } Fn1108BD0_Table;
 
 /* fn_1_108A90 */
-typedef struct {
-    u8 pad_0[0x88];
-    u8 mtx[0x18C - 0x88];
-} Fn1108BD0_Joint;
+typedef MotaBone Fn1108BD0_Joint;
 
 /* fn_1_108A90 */
 typedef struct {
@@ -658,17 +656,11 @@ struct Rec {
     u32 pad_2[4];
 };
 
-/* fn_1_10B344 */
-struct Joint {
-    u8 pad_0[0x88];
-    f32 matrix[3][4];
-    u8 pad_1[0x18C - 0xB8];
-};
 
 /* fn_1_10B344 */
 struct MgrInner {
     u8 pad_0[8];
-    struct Joint *joints;
+    MotaBone *joints;
 };
 
 /* fn_1_10B344 */
@@ -3095,11 +3087,7 @@ typedef struct {
 } Obj_1171B8;
 
 /* fn_1_117424 */
-typedef struct RopeModel_117424 {
-    u8 pad_0[0x88];
-    Vec3 mtx;
-    u8 pad_94[0x18C - 0x94];
-} RopeModel_117424;
+typedef MotaBone RopeModel_117424;
 
 /* fn_1_117424 */
 typedef struct RopeModelList {

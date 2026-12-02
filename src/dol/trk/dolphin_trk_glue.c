@@ -4,7 +4,15 @@
 
 extern u8 EndofProgramInstruction[];
 extern u8 TRK_Use_BBA[];
-extern u32 lbl_80095BCC[];
+extern u8 lbl_80095BCC[0x104];
+
+/* Retail reads the TRK messages as EndofProgramInstruction + offset (adjacent in its link); outside
+   MWCC the offset names lbl_80095BCC, which follows it. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define TRK_GLUE_STR(str, off) ((str) + (off))
+#else
+#define TRK_GLUE_STR(str, off) ((void)(str), lbl_80095BCC + ((off) - 4))
+#endif
 
 extern void ICInvalidateRange(void *, u32);
 extern void DCFlushRange(void *, u32);
@@ -124,10 +132,10 @@ s32 InitMetroTRKCommTable(s32 transport) {
     s32 result = 1;
     u8 *str = (u8 *)EndofProgramInstruction;
 
-    OSReport((const char *)(str + 8), transport);
+    OSReport((const char *)TRK_GLUE_STR(str, 8), transport);
     TRK_Use_BBA[0] = 0;
     if (transport == 2) {
-        OSReport((const char *)(str + 0x20));
+        OSReport((const char *)TRK_GLUE_STR(str, 0x20));
         TRK_Use_BBA[0] = 1;
         gDBCommTable[0].initialize = (DBCommInitFn)udp_cc_initialize;
         gDBCommTable[0].open = (DBCommVoidFn)udp_cc_open;
@@ -142,7 +150,7 @@ s32 InitMetroTRKCommTable(s32 transport) {
         /* BBA setup succeeds directly; stub status only applies to the other transports. */
         return 0;
     } else if (transport == 1) {
-        OSReport((const char *)(str + 0x38));
+        OSReport((const char *)TRK_GLUE_STR(str, 0x38));
         result = Hu_IsStub();
         gDBCommTable[0].initialize = gdev_cc_initialize;
         gDBCommTable[0].open = (DBCommVoidFn)gdev_cc_open;
@@ -155,7 +163,7 @@ s32 InitMetroTRKCommTable(s32 transport) {
         gDBCommTable[0].post_stop = (DBCommVoidFn)gdev_cc_post_stop;
         gDBCommTable[0].initialize_interrupts = (DBCommVoidFn)gdev_cc_initinterrupts;
     } else if (transport == 0) {
-        OSReport((const char *)(str + 0x5c));
+        OSReport((const char *)TRK_GLUE_STR(str, 0x5c));
         result = AMC_IsStub();
         gDBCommTable[0].initialize = ddh_cc_initialize;
         gDBCommTable[0].open = (DBCommVoidFn)ddh_cc_open;
@@ -168,9 +176,9 @@ s32 InitMetroTRKCommTable(s32 transport) {
         gDBCommTable[0].post_stop = (DBCommVoidFn)ddh_cc_post_stop;
         gDBCommTable[0].initialize_interrupts = (DBCommVoidFn)ddh_cc_initinterrupts;
     } else {
-        OSReport((const char *)(str + 0x80), transport);
-        OSReport((const char *)(str + 0xac));
-        OSReport((const char *)(str + 0xdc));
+        OSReport((const char *)TRK_GLUE_STR(str, 0x80), transport);
+        OSReport((const char *)TRK_GLUE_STR(str, 0xac));
+        OSReport((const char *)TRK_GLUE_STR(str, 0xdc));
     }
     return result;
 }

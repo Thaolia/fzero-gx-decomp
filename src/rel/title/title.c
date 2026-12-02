@@ -1052,6 +1052,15 @@ __declspec(section ".data") u8 lbl_8_data_434[0x44] __attribute__((aligned(4))) 
 
 u8 lbl_8_data_478[0x1B] = "vehicle/vehicle_sel.arc.lz";
 
+/* Retail reaches the title strings as lbl_8_data_0 + offset; they are separate objects. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define TITLE_DATA_AT(base, off, obj, objoff) ((base) + (off))
+#define TITLE_DATA_PTR(expr, obj, objoff) (expr)
+#else
+#define TITLE_DATA_PTR(expr, obj, objoff) (((void)(expr), (char *)(obj) + (objoff)))
+#define TITLE_DATA_AT(base, off, obj, objoff) (((void)(base), (char *)(obj) + (objoff)))
+#endif
+
 struct Prng {
     u32 unk0;
 };
@@ -1152,7 +1161,7 @@ void fn_8_BE4(void) {
         fn_1_8001C();
         for (i = 0; i < 41; i++) {
             char tmp[0x20];
-            sprintf(buf, data + 0x43c, fn_1_7F518(i, tmp, 0));
+            sprintf(buf, TITLE_DATA_AT(data, 0x43c, lbl_8_data_434, 8), fn_1_7F518(i, tmp, 0));
             fn_1_465D0(buf, 1);
         }
         fn_1_4100C();
@@ -1161,9 +1170,9 @@ void fn_8_BE4(void) {
         fn_1_4706C();
         fn_1_47E54(1);
         fn_1_47E54(0x87);
-        fn_1_465D0(data + 0x450, 1);
-        fn_1_465D0(data + 0x464, 1);
-        fn_1_465D0(data + 0x478, 1);
+        fn_1_465D0(TITLE_DATA_AT(data, 0x450, lbl_8_data_434, 0x1c), 1);
+        fn_1_465D0(TITLE_DATA_AT(data, 0x464, lbl_8_data_434, 0x30), 1);
+        fn_1_465D0(TITLE_DATA_AT(data, 0x478, lbl_8_data_478, 0), 1);
         fn_1_41104(1);
         fn_1_47E54(0x9a);
         fn_1_47E54(0x9b);
@@ -8868,7 +8877,7 @@ fn_8_2660_s8 unk_15;
 
 
 
-extern fn_8_2660_u8 lbl_1_bss_718E0;
+extern fn_8_2660_u8 lbl_1_bss_718E0[23008];
 extern fn_8_2660_u32 *lbl_1_bss_718C0;
 extern fn_8_2660_u8 lbl_1_bss_7AC40;
 
@@ -9148,7 +9157,7 @@ break;
 }
 args.unk_0 = 1;
 args.unk_4 = 0x104;
-args.unk_C = &lbl_1_bss_718E0;
+args.unk_C = lbl_1_bss_718E0;
 fn_1_AA6D8(2, 0, &args);
 _prolog__lbl_8_bss_242__fzgx_offset_E = 0x10;
 break;
@@ -9338,7 +9347,7 @@ OSReport("@#$@#$@$  %s\n", (*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__f
 if ((*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26)[0] == 0) {
 sprintf((char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26), "\x83G\x83t\x83[\x83\x8D");
 }
-strcpy((char *)((fn_8_2660_u8 *)&lbl_1_bss_718E0 + 0x5522), (char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+strcpy((char *)(lbl_1_bss_718E0 + 0x5522), (char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 fn_1_F7954();
 fn_1_B7CE4(1, buf84);
 ((fn_8_2660_u8 *)buf84)[8] = 0x20;
@@ -9348,7 +9357,7 @@ fn_1_B7E14(buf84);
 *lbl_1_bss_718C0 = fn_1_C3688();
 args.unk_0 = 1;
 args.unk_8 = buf84;
-args.unk_C = &lbl_1_bss_718E0;
+args.unk_C = lbl_1_bss_718E0;
 args.unk_4 = 0x14000;
 fn_1_AA6D8(0, 0, &args);
 _prolog__lbl_8_bss_242__fzgx_offset_E = 0x1d;
@@ -9714,16 +9723,16 @@ void fn_8_5218(void) {
         state->unk_242 = 0;
         fn_8_6A50();
         if (state->unk_8 != 0) {
-            fn_1_46B4(lbl_801A6410, state->unk_8, (const char *)(&data->unk0[0x434]), 0xdb2);
+            fn_1_46B4(lbl_801A6410, state->unk_8, (const char *)TITLE_DATA_PTR((char *)&data->unk0[0x434], lbl_8_data_434, 0), 0xdb2);
             state->unk_8 = 0;
         }
         state->unk_8 = (void *)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40),
-                                    (const char *)&data->unk0[0x434], 0xdb5);
+                                    (const char *)TITLE_DATA_PTR((char *)&data->unk0[0x434], lbl_8_data_434, 0), 0xdb5);
         fn_1_7BA48(state->unk_8);
         fn_1_435C(state->unk_238);
-        state->unk_288 = fn_1_3F8C((char *)&data->unk0[0x7cdc], fn_1_7BAF8,
+        state->unk_288 = fn_1_3F8C(TITLE_DATA_PTR((char *)&data->unk0[0x7cdc], lbl_8_data_7CDC, 0), fn_1_7BAF8,
                                   state->unk_8, 2);
-        state->unk_28C = fn_1_3F8C((char *)&data->unk0[0x7ce8], fn_8_C038, 0, 0x1c);
+        state->unk_28C = fn_1_3F8C(TITLE_DATA_PTR((char *)&data->unk0[0x7ce8], lbl_8_data_7CE8, 0), fn_8_C038, 0, 0x1c);
     }
 }
 /* fzgx:end fn_8_5218 */
@@ -9974,11 +9983,11 @@ void fn_8_5B44(void) {
     (*(TitleDisplayState *)&lbl_1_bss_58).unk_1C = 0;
 
     if ((*(TitleDisplayState *)&lbl_1_bss_58).unk_15 == 2) {
-        strcpy(lbl_1_bss_198, data + 0x7e2c);
+        strcpy(lbl_1_bss_198, TITLE_DATA_AT(data, 0x7e2c, lbl_8_data_7E2C, 0));
     } else {
-        strcpy(lbl_1_bss_198, data + 0x7e3c);
+        strcpy(lbl_1_bss_198, TITLE_DATA_AT(data, 0x7e3c, lbl_8_data_7E3C, 0));
     }
-    strcpy(lbl_1_bss_198 + 0x40, data + 0x7e4c);
+    strcpy(lbl_1_bss_198 + 0x40, TITLE_DATA_AT(data, 0x7e4c, lbl_8_data_7E4C, 0));
 
     (*(TitleDisplayState *)&lbl_1_bss_58).unk_14 = 4;
     (*(TitleDisplayState *)&lbl_1_bss_58).unk_16 = 1;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "sofdec/sfx_handle.h"
 #include "sofdec/sfx.h"
+#include "fzgx_run.h"
 
 /* Fn12 D88's plane block: the three planes and strides of retail's ten-word frame view. */
 typedef struct {
@@ -257,11 +258,11 @@ void fn_12_C60(SfxHandle *module, SFXFrameInfo *arg1, s32 arg2, void *arg3) {
     u8 *table = (u8 *)((u8 *)&lbl_12_rodata_60);
 
     if (module->stream_info == 0) {
-        module->stream_info = ((u32)fn_12_3074(arg1, table + 0x60));
+        module->stream_info = ((u32)fn_12_3074(arg1, FZGX_RUN_ADDR(table + 0x60, lbl_12_rodata_C0)));
     }
 
     if (fn_12_3630( module->zobject) != 1) {
-        fn_12_309C( (uptr)(void *)(module), (uptr)(void *)(arg1), (uptr)(const void *)(table + 0x164));
+        fn_12_309C( (uptr)(void *)(module), (uptr)(void *)(arg1), (uptr)(const void *)FZGX_RUN_ADDR(table + 0x164, lbl_12_rodata_194 + 0x30));
     } else {
         switch (arg1->format) {
         case 3:
@@ -272,7 +273,7 @@ void fn_12_C60(SfxHandle *module, SFXFrameInfo *arg1, s32 arg2, void *arg3) {
             break;
         case 1:
         default:
-            fn_12_309C( (uptr)(void *)(module), (uptr)(void *)(arg1), (uptr)(const void *)(table + 0x194));
+            fn_12_309C( (uptr)(void *)(module), (uptr)(void *)(arg1), (uptr)(const void *)FZGX_RUN_ADDR(table + 0x194, lbl_12_rodata_194 + 0x60));
             break;
         }
     }
@@ -1398,7 +1399,7 @@ void *arg;
     pool = (char *)lbl_12_rodata_60;
     value = data->format;
     if (state->stream_info == 0) {
-        state->stream_info = fn_12_3074(data, pool + 0x60);
+        state->stream_info = fn_12_3074(data, FZGX_RUN_ADDR(pool + 0x60, lbl_12_rodata_C0));
     }
 
     switch (value) {
@@ -1427,12 +1428,12 @@ void *arg;
         case 0x101:
         case 0x1001:
         default:
-            fn_12_309C( (uptr)(SfxHandle *)(state), (uptr)(data), (uptr)(void *)(pool + 0x380));
+            fn_12_309C( (uptr)(SfxHandle *)(state), (uptr)(data), (uptr)(void *)FZGX_RUN_ADDR(pool + 0x380, lbl_12_rodata_2BC + 0x124));
             break;
         }
         break;
     default:
-        fn_12_309C( (uptr)(SfxHandle *)(state), (uptr)(data), (uptr)(void *)(pool + 0x3b0));
+        fn_12_309C( (uptr)(SfxHandle *)(state), (uptr)(data), (uptr)(void *)FZGX_RUN_ADDR(pool + 0x3b0, lbl_12_rodata_2BC + 0x154));
         break;
     }
 }

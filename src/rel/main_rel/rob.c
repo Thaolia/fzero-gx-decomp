@@ -3354,7 +3354,7 @@ extern size_t strlen(const char *);
 extern int strncmp(const char *, const char *, size_t);
 extern char *strncpy(char *, const char *, unsigned long);
 
-void fn_1_7EB8C(Object *arg0);
+void fn_1_7EB8C(Object *arg0, f32 arg1);
 void fn_1_7ECB8(void * arg0, u32 arg1, u32 arg2, f32 arg3);
 void fn_1_7F1E8(void *arg0, u32 arg1, f32 arg2);
 void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);
@@ -7117,7 +7117,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     fn_1_12AB38("motion");
     sprintf((char *)&loc_8, "%s.skl", v2);
     fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[0].unk_4);
-    arg0->unk_148[0].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[0].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xae0);
+    arg0->unk_148[0].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[0].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xae0);
     v3 = arg0->unk_148[0].unk_8;
     fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[0].unk_4);
     v4 = *(s32 *)&arg0->unk_88;
@@ -7126,13 +7126,13 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     if ((v1 & mask) && (lbl_1_data_26674[arg0->unk_88] & 0x40000000)) {
         sprintf((char *)&loc_8, "%s_handr.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[1].unk_4)) {
-            arg0->unk_148[1].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[1].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xaef);
+            arg0->unk_148[1].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[1].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xaef);
             v3 = arg0->unk_148[1].unk_8;
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[1].unk_4);
         }
         sprintf((char *)&loc_8, "%s_handl.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[2].unk_4)) {
-            arg0->unk_148[2].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[2].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xaf6);
+            arg0->unk_148[2].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[2].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xaf6);
             v3 = arg0->unk_148[2].unk_8;
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[2].unk_4);
             fn_1_426AC(arg0->unk_148[2].unk_8, lbl_1_data_26CC8);
@@ -7144,7 +7144,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     if (v9 && (lbl_1_data_26674[arg0->unk_88] & 0x20000000)) {
         sprintf((char *)&loc_8, "%s_face.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[3].unk_4)) {
-            arg0->unk_148[3].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[3].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb03);
+            arg0->unk_148[3].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[3].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb03);
             v3 = arg0->unk_148[3].unk_8;
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[3].unk_4);
         }
@@ -7152,7 +7152,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     if (v9 && (lbl_1_data_26674[arg0->unk_88] & 0x10000000)) {
         sprintf((char *)&loc_8, "%s_lip.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[4].unk_4)) {
-            arg0->unk_148[4].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[4].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb0d);
+            arg0->unk_148[4].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[4].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb0d);
             v3 = arg0->unk_148[4].unk_8;
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[4].unk_4);
         }
@@ -7160,7 +7160,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     if (v9 && (lbl_1_data_26674[arg0->unk_88] & 0x8000000)) {
         sprintf((char *)&loc_8, "%s_eye.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[5].unk_4)) {
-            arg0->unk_148[5].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[5].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb17);
+            arg0->unk_148[5].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[5].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb17);
             v3 = arg0->unk_148[5].unk_8;
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[5].unk_4);
         }

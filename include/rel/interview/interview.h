@@ -150,7 +150,7 @@ extern Obj_17_bss_60 lbl_17_bss_60;
 extern u8 lbl_17_data_63190[0xA40];
 
 // lbl_17_bss_58: .bss size 0x8, 3 refs from interview.c
-extern u32 lbl_17_bss_58;
+extern u32 lbl_17_bss_58[2];
 
 // lbl_17_bss_14: .bss size 0x4, 3 refs from interview.c
 extern uptr lbl_17_bss_14;

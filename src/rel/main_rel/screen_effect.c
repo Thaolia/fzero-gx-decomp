@@ -1550,6 +1550,15 @@ typedef struct fn_1_76504_Kind {
     u8 count;
 } fn_1_76504_Kind;
 
+/* The strings at lbl_1_data_1D960 + 0x160 and + 0x2F4 are the separate objects lbl_1_data_1DAC0 and lbl_1_data_1DC54. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define SCREEN_EFFECT_FILE(data) ((const char *)(data) + 0x160)
+#define SCREEN_EFFECT_FULL_MSG(data) ((const char *)(data) + 0x2F4)
+#else
+#define SCREEN_EFFECT_FILE(data) ((void)(data), (const char *)lbl_1_data_1DAC0)
+#define SCREEN_EFFECT_FULL_MSG(data) ((void)(data), (const char *)lbl_1_data_1DC54)
+#endif
+
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: kind is pointer-wide so its register can hold the
    kind table below, as retail's does; a separate table pointer changes the register assignment */
@@ -1575,7 +1584,7 @@ u8 fn_1_76504(s32 kind, void *arg1, s32 flag)
             goto found;  /* fzgx-allow: S1 retail falls from the exhausted loop straight into OSPanic */
         }
     }
-    OSPanic((const char *)data + 0x160, 0x879, (const char *)data + 0x2F4);
+    OSPanic(SCREEN_EFFECT_FILE(data), 0x879, SCREEN_EFFECT_FULL_MSG(data));
 found:
     fn_1_76650(effect);
     effect->unk_DC = kind;

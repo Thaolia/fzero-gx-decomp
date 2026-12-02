@@ -13,6 +13,7 @@
 #include "rel/main_rel/prog.h"
 #include "psvec.h"
 #include "rel/main_rel/car.h"
+#include "rel/main_rel/motasglist.h"
 #include "dolphin/hw_regs.h"
 #include "runtime/va_list.h"
 #include "mathutil_lc.h"
@@ -493,10 +494,7 @@ f32 unk_128;
 A7B5C_Mtx parts[10];
 } A7B5C_Obj;
 
-typedef struct A7B5C_Src {
-u8 pad[8];
-u8 *data;
-} A7B5C_Src;
+typedef MotaSkel A7B5C_Src;
 
 typedef struct { f32 x, y, z; } fzgx_Vec;
 
@@ -832,7 +830,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
                 result = fn_1_D3884(buffer);
                 other.value = (void *)(uptr)fn_80077D40((struct TextureList *)result);
                 first_value = fn_80071470(result->unk_8, 0);
-                fn_80008BA8(fn_80071470((item->unk_108)->unk_8, 0), first_value, (uptr)other.value);
+                fn_80008BA8(fn_80071470((item->unk_108)->unk_8, 0), first_value, (u32)(uptr)other.value);
                 fn_80071718(result);
             }
         }
@@ -1125,16 +1123,16 @@ obj->unk_114 = ((fn_1_A7B5C_Vec3 *)&(*((fn_1_A7B5C_Obj_1_data_343C4 *)&lbl_1_dat
 if (src != ((void *)0) ) {
 parts = obj->parts;
 for (i = 0; i < 10; i++, parts++) {
-lbl_8006DD14(src->data + (s8)(&(*((fn_1_A7B5C_Obj_1_data_34348 *)&lbl_1_data_34348)).unk_0)[i] * 0x18c + 0x88, parts);
+lbl_8006DD14(&src->entries[(s8)(&(*((fn_1_A7B5C_Obj_1_data_34348 *)&lbl_1_data_34348)).unk_0)[i]].mtx, parts);
 }
-obj->unk_c0 = *(f32 *)(src->data + 0xe80);
-obj->unk_c4 = *(f32 *)(src->data + 0xe90);
-obj->unk_c8 = *(f32 *)(src->data + 0xea0);
-obj->unk_cc = *(f32 *)(src->data + 0x163c);
-obj->unk_d0 = *(f32 *)(src->data + 0x164c);
-obj->unk_d4 = *(f32 *)(src->data + 0x165c);
-obj->unk_10c = *(f32 *)(src->data + 0xc74);
-obj->unk_110 = *(f32 *)(src->data + 0xe00);
+obj->unk_c0 = *(f32 *)((u8 *)src->entries + 0xe80);
+obj->unk_c4 = *(f32 *)((u8 *)src->entries + 0xe90);
+obj->unk_c8 = *(f32 *)((u8 *)src->entries + 0xea0);
+obj->unk_cc = src->entries[14].mtx[0][3];
+obj->unk_d0 = src->entries[14].mtx[1][3];
+obj->unk_d4 = src->entries[14].mtx[2][3];
+obj->unk_10c = src->entries[8].length;
+obj->unk_110 = *(f32 *)((u8 *)src->entries + 0xe00);
 } else {
 A7B5C_Mtx *defaultParts;
 s32 j;

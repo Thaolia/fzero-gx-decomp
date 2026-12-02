@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_SAN_WORK_H
 
 #include "types.h"
+#include "rel/main_rel/cloth_entry.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san.c runs (the light stage).
    Everything before the two data pointers at the end is 32-bit data, so the per-function views of
@@ -14,7 +15,7 @@ typedef struct BgSanWork {
     u32 unk_6CC;
     u32 unk_6D0;
     s32 unk_6D4;
-    u8 entries[32][0xAC];  /* from 0x6D8 */
+    LightClothEntry entries[32];  /* from 0x6D8 */
     uptr unk_1C58;
     uptr unk_1C5C;
 } BgSanWork;

@@ -2,6 +2,7 @@
 #include "sofdec/mwsst.h"
 #include "sofdec/sfd_adxt.h"
 #include "fzgx_interior.h"
+#include "fzgx_run.h"
 #include "sofdec/mwsfdlib_state.h"
 #include "sofdec/mws_player.h"
 
@@ -436,7 +437,7 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
     off = fn_12_35DB4(mm.value->field_14, mm.value->field_18);
 
     if (mm.value->count >= 32) {
-        lab_t0 = msg.value + 0x6c;
+        lab_t0 = FZGX_RUN_ADDR(msg.value + 0x6c, lbl_12_rodata_1DF4);
         MWSFSVM_Error(lab_t0);
         ptr = 0;
     } else if (off < 0) {
@@ -462,7 +463,7 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
     }
 
     if (ptr == 0) {
-        lab_t0 = msg.value + 0x11c;
+        lab_t0 = FZGX_RUN_ADDR(msg.value + 0x11c, lbl_12_rodata_1E8C + 0x18);
         MWSFSVM_Error(lab_t0);
         for (i = 0; i < 32; i++) {
             slot = &mm.value->arr[31 - i];
@@ -485,7 +486,7 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
 
     if (fn_12_35548( (void *)(MovieState *)(st)) == 1) {
         if (mm.value->count >= 32) {
-            lab_t0 = msg.value + 0x6c;
+            lab_t0 = FZGX_RUN_ADDR(msg.value + 0x6c, lbl_12_rodata_1DF4);
             MWSFSVM_Error(lab_t0);
             ptr2 = 0;
         } else {
@@ -510,7 +511,7 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
         }
 
         if (ptr2 == 0) {
-            lab_t0 = msg.value + 0x140;
+            lab_t0 = FZGX_RUN_ADDR(msg.value + 0x140, lbl_12_rodata_1E8C + 0x3c);
             MWSFSVM_Error(lab_t0);
             for (i = 0; i < 32; i++) {
                 slot_2 = &mm.value->arr[31 - i];
@@ -837,23 +838,23 @@ int MWSFCRE_ResetSfdHn(MwsPlayer *player) {
     SfdHandle *sfd;
     sfd = player->sfd;
     if (fn_12_2B358((uptr)sfd) != 0) {
-        MWSFSVM_Error((data->reset_stop_failed));
+        MWSFSVM_Error(FZGX_RUN_ADDR(data->reset_stop_failed + 0, lbl_12_rodata_1E8C + 0x254));
         return -1;
     }
     if (fn_12_249BC(sfd, fn_12_388C4, player) != 0) {
         fn_12_38A0C(-0x12F);
-        MWSFSVM_Error((data->reset_error_callback_failed));
+        MWSFSVM_Error(FZGX_RUN_ADDR(data->reset_error_callback_failed + 0, lbl_12_rodata_1E8C + 0x288));
         return -1;
     }
     config = player->picture_user;
     if (config == 0) {
-        MWSFSVM_Error((data->picture_user_internal_error));
+        MWSFSVM_Error(FZGX_RUN_ADDR(data->picture_user_internal_error + 0, lbl_12_rodata_1E8C + 0x140));
     } else {
         frame_count = player->create.frame_count;
         element_size = config->element_size;
         buffer = config->buffer;
         if (config->buffer_size < (frame_count + 3) * element_size) {
-            MWSFSVM_Error((data->create_picture_short_message));
+            MWSFSVM_Error(FZGX_RUN_ADDR(data->create_picture_short_message + 0, lbl_12_rodata_1E8C + 0x178));
         } else if (((int)fn_12_38AE0()) == 1) {
             fn_12_2A434(player->sfd, buffer, frame_count + 3, element_size);
         }

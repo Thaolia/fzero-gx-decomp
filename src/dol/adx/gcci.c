@@ -509,6 +509,14 @@ void *fn_80056084(const char *filename, void *parameter, int mode) {
 }
 
 typedef void (*fn_80056294_Fn)(uptr, uptr, u32);
+
+/* Retail addresses these messages as lbl_80091F50 + offset (the .rodata around it is adjacent in its
+   link); the port links each object alone, so outside MWCC they are literals. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define GCCI_MSG(base, off, text) ((uptr)((base) + (off)))
+#else
+#define GCCI_MSG(base, off, text) ((void)(base), (uptr)(text))
+#endif
 u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
     struct { u32 a[65]; } buf;
     DVDFileInfo info;
@@ -521,7 +529,7 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
     base = (u8 *)lbl_80091F50;
     if (arg0 == 0) {
         if (((uptr)lbl_801878C8) != 0) {
-            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)(base + 0x1ac), 0);
+            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), GCCI_MSG(base, 0x1ac, "E0092901:fname is null.(gcCiGetFileSize)"), 0);
         }
         return 0;
     }
@@ -536,7 +544,7 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
     }
     if (!DVDOpen((char *)&buf, &info)) {
         if (((uptr)lbl_801878C8) != 0) {
-            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)(base + 0x1d8), 0);
+            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), GCCI_MSG(base, 0x1d8, "E0040201:can't open a file.(gcCiGetFileSize)"), 0);
         }
         return 0;
     }
@@ -546,7 +554,7 @@ u32 fn_80056294(char *arg0, u32 arg1, u32 arg2) {
     }
     if (!DVDClose(&info)) {
         if (((uptr)lbl_801878C8) != 0) {
-            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), (uptr)(base + 0x208), 0);
+            ((fn_80056294_Fn)((uptr)lbl_801878C8))(((uptr)lbl_801878C4), GCCI_MSG(base, 0x208, "E0040202:can't close a file.(gcCiGetFileSize)"), 0);
         }
         return 0;
     }

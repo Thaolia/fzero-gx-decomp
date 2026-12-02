@@ -9185,6 +9185,13 @@ extern void fn_1_49514(u32 *);
 
 struct TitlePool { f32 values[123]; };
 
+/* Retail reads these strings as lbl_8_data_7E50 + offset; they sit inside lbl_8_data_A01C. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define C9A8_STR(data, off) ((char *)(data) + (off))
+#else
+#define C9A8_STR(data, off) ((char *)title_data_A01C_str((off) - 0x21cc))
+#endif
+
 void fn_8_C9A8(s32 x, s32 y, f32 alpha) {
     u32 copy;
     u32 color;
@@ -9204,19 +9211,19 @@ void fn_8_C9A8(s32 x, s32 y, f32 alpha) {
     fn_1_49514(FONT_COLOR_WORD_AT(&copy));
     fn_1_4955C((2.0f), (2.0f));
     fn_1_496FC((x + 100), (y + 240));
-    fn_1_4AE0C((char *)data + 0x224c);
+    fn_1_4AE0C(C9A8_STR(data, 0x224c));
     fn_1_4955C((2.0f), (2.0f));
     fn_1_496FC((x + 189), (y + 240));
-    fn_1_4AE0C((char *)data + 0x2254);
+    fn_1_4AE0C(C9A8_STR(data, 0x2254));
     fn_1_4955C((1.0f), (2.0f));
     fn_1_496FC((x + 221), (y + 240));
-    fn_1_4AE0C((char *)data + 0x2258);
+    fn_1_4AE0C(C9A8_STR(data, 0x2258));
     fn_1_4955C((2.0f), (2.0f));
     fn_1_496FC((x + 269), (y + 240));
-    fn_1_4AE0C((char *)data + 0x225c);
+    fn_1_4AE0C(C9A8_STR(data, 0x225c));
     fn_1_4955C((1.0f), (2.0f));
     fn_1_496FC((x + 520), (y + 240));
-    fn_1_4AE0C((char *)data + 0x2268);
+    fn_1_4AE0C(C9A8_STR(data, 0x2268));
 }
 /* fzgx:end fn_8_C9A8 */
 

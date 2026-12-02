@@ -10,6 +10,12 @@
 #include "dolphin/hw_regs.h"
 #include "lc_mtx.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/main_rel/data_str_at.h"
+
+#ifndef __MWERKS__
+FZGX_OWNER(lbl_1_data_3D928);
+FZGX_OWNER(lbl_1_data_3DA2C);
+#endif
 
 /* _prologue */
 typedef signed short s16;
@@ -1493,7 +1499,7 @@ s32 fn_1_D123C(u32 arg0) {
     u32 size2;
     u32 *entry2;
 
-    fn_80006E10((const char *)(base + 0x2BC));
+    fn_80006E10((const char *)FZGX_DATA_STR(base, 0x2BC, lbl_1_data_3D928, 0x4));
     sid = (s8)arg0;
     v1 = fn_1_12C7B8(fn_1_86690(sid));
     ptr = fn_1_868C0(sid);
@@ -1502,38 +1508,38 @@ s32 fn_1_D123C(u32 arg0) {
     v5 = f;
     v5 %= 4;
     if (v5 != 0 && v5 != 4) {
-        sprintf(buf, (const char *)(base + 0x2C4), v4, v5);
+        sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2C4, lbl_1_data_3D928, 0xc), v4, v5);
         if (fn_1_45730(buf, &res) == 0) {
-            sprintf(buf, (const char *)(base + 0x2D8), v4);
-            OSReport((const char *)(base + 0x2E4), v1, v5);
+            sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2D8, lbl_1_data_3D928, 0x20), v4);
+            OSReport((const char *)FZGX_DATA_STR(base, 0x2E4, lbl_1_data_3D928, 0x2c), v1, v5);
         }
         fn_1_45850(&res);
     } else {
-        sprintf(buf, (const char *)(base + 0x2D8), v4);
+        sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2D8, lbl_1_data_3D928, 0x20), v4);
     }
     if (lbl_1_bss_960 == 9) {
         switch ((s8)lbl_1_bss_9C) {
         case 3:
-            if (v1 == 6) sprintf(buf, (const char *)(base + 0x318));
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x318, lbl_1_data_3D928, 0x60));
             break;
         case 5:
-            if (v1 == 6) sprintf(buf, (const char *)(base + 0x32C));
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x32C, lbl_1_data_3D928, 0x74));
             break;
         case 4:
             if (v1 == 0x17 && v5 != 0) {
                 switch ((u8)arg0 % 5) {
-                case 0: sprintf(buf, (const char *)(base + 0x340)); break;
-                case 1: sprintf(buf, (const char *)(base + 0x358)); break;
-                case 2: sprintf(buf, (const char *)(base + 0x370)); break;
-                case 3: sprintf(buf, (const char *)(base + 0x388)); break;
-                default: sprintf(buf, (const char *)(base + 0x3A0)); break;
+                case 0: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x340, lbl_1_data_3D928, 0x88)); break;
+                case 1: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x358, lbl_1_data_3D928, 0xa0)); break;
+                case 2: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x370, lbl_1_data_3D928, 0xb8)); break;
+                case 3: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x388, lbl_1_data_3D928, 0xd0)); break;
+                default: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3A0, lbl_1_data_3D928, 0xe8)); break;
                 }
             }
             break;
         }
     }
     if (fn_1_45730(buf, &res) == 0) {
-        fn_80006E10((const char *)(base + 0x3B8));
+        fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
         return 0;
     }
     size = fn_1_45B2C(&res);
@@ -1542,7 +1548,7 @@ s32 fn_1_D123C(u32 arg0) {
     } else {
         entry = (FaceTexFile *)fn_1_45D0(lbl_801A6410,
                              (((size + 0x1F) & ~0x1F) + 0x20),
-                             (const char *)(base + 0x3BC), 0xD2);
+                             (const char *)FZGX_DATA_STR(base, 0x3BC, lbl_1_data_3DA2C, 0x0), 0xD2);
     }
     aligned = (u32 *)(((uptr)entry + 0x3F) & ~0x1F);
     DCInvalidateRange(aligned, size);
@@ -1552,30 +1558,30 @@ s32 fn_1_D123C(u32 arg0) {
     entry->file = (u8 *)aligned;
     entry->owned = 0;
     (*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0] = entry;
-    sprintf(buf, (const char *)(base + 0x3C4), v4);
+    sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3C4, lbl_1_data_3DA2C, 0x8), v4);
     if (lbl_1_bss_960 == 9) {
         switch ((s8)lbl_1_bss_9C) {
         case 3:
-            if (v1 == 6) sprintf(buf, (const char *)(base + 0x3D0));
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3D0, lbl_1_data_3DA2C, 0x14));
             break;
         case 5:
-            if (v1 == 6) sprintf(buf, (const char *)(base + 0x3E4));
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3E4, lbl_1_data_3DA2C, 0x28));
             break;
         case 4:
             if (v1 == 0x17 && v5 != 0) {
                 switch ((u8)arg0 % 5) {
-                case 0: sprintf(buf, (const char *)(base + 0x3F8)); break;
-                case 1: sprintf(buf, (const char *)(base + 0x410)); break;
-                case 2: sprintf(buf, (const char *)(base + 0x428)); break;
-                case 3: sprintf(buf, (const char *)(base + 0x440)); break;
-                default: sprintf(buf, (const char *)(base + 0x458)); break;
+                case 0: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3F8, lbl_1_data_3DA2C, 0x3c)); break;
+                case 1: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x410, lbl_1_data_3DA2C, 0x54)); break;
+                case 2: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x428, lbl_1_data_3DA2C, 0x6c)); break;
+                case 3: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x440, lbl_1_data_3DA2C, 0x84)); break;
+                default: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x458, lbl_1_data_3DA2C, 0x9c)); break;
                 }
             }
             break;
         }
     }
     if (fn_1_45730(buf, &res) == 0) {
-        fn_80006E10((const char *)(base + 0x3B8));
+        fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
         return 0;
     }
     size2 = fn_1_45B2C(&res);
@@ -1584,7 +1590,7 @@ s32 fn_1_D123C(u32 arg0) {
     } else {
         entry2 = (u32 *)fn_1_45D0(lbl_801A6410,
                              (((size2 + 0x1F) & ~0x1F) + 0x20),
-                             (const char *)(base + 0x3BC), 0x121);
+                             (const char *)FZGX_DATA_STR(base, 0x3BC, lbl_1_data_3DA2C, 0x0), 0x121);
     }
     aligned2 = (u32 *)((u8 *)entry2 + 0x20);
     DCInvalidateRange(aligned2, size2);
@@ -1592,7 +1598,7 @@ s32 fn_1_D123C(u32 arg0) {
     fn_80071100(aligned2, entry2, (*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0]);
     entry2[4] &= ~1;
     (*(void ***)&lbl_1_bss_7ACDC)[(u8)arg0] = entry2;
-    fn_80006E10((const char *)(base + 0x3B8));
+    fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
     return 1;
 }
 /* fzgx:end fn_1_D123C */

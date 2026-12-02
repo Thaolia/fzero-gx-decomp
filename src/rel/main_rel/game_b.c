@@ -1,14 +1,23 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "fzgx_layout.h"
+#include "fzgx_endian.h"
 
 typedef struct RelocData {
     u32 count;
     u32 values[1];
 } RelocData;
 
+/* A motion file (.mta) starts with this table: the name count (bit 31 set once relocated), then
+ * count + 1 offsets from the start of the file: the name strings, then one per animation.
+ * Retail relocates them in place into pointers; a 64-bit host keeps them as offsets. */
 typedef struct StringTable {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings;
+#endif
 } StringTable;
 
 extern sptr fn_1_48B0(u32 size, u32 align);
@@ -162,7 +171,60 @@ void fn_1_412A0(u32 index) {
 /* fzgx:end fn_1_412A0 */
 
 /* fzgx:begin fn_1_41328 */
+#if !FZGX_RETAIL_LAYOUT
+/* Host conversion of a motion file, once, in place (the disc data is big-endian). Layout of one
+ * animation, as fn_1_4270C reads it: u16 frame count, u16 bone count, then per bone a u16 channel
+ * mask and 2 unused bytes, and for each of the 9 mask bits (3 groups of translation/rotation/scale
+ * axes), when set: u16 key count, 2 unused bytes, count 0x10-byte keys {u16 flags, u16 frame,
+ * f32 value, f32 tanIn, f32 tanOut}. Every field is turned into a native value; the byte
+ * arrays (names) are untouched. */
+static void mota_native16(u8 *p) {
+    u16 v = FZGX_BE16_LOAD(p);
+    __builtin_memcpy(p, &v, sizeof v);
+}
+
+static void mota_native32(u8 *p) {
+    u32 v = FZGX_BE32_LOAD(p);
+    __builtin_memcpy(p, &v, sizeof v);
+}
+
+static void mota_native_anim(u8 *p) {
+    u32 bones = FZGX_BE16_LOAD(p + 2);
+    u32 bone;
+
+    mota_native16(p);
+    mota_native16(p + 2);
+    p += 4;
+    for (bone = 0; bone < bones; bone++) {
+        u32 mask = FZGX_BE16_LOAD(p);
+        u32 channel;
+
+        mota_native16(p);
+        p += 4;
+        for (channel = 0; channel < 9; channel++) {
+            if (mask & 1) {
+                u32 count = FZGX_BE16_LOAD(p);
+                u32 key;
+
+                mota_native16(p);
+                p += 4;
+                for (key = 0; key < count; key++) {
+                    mota_native16(p);
+                    mota_native16(p + 2);
+                    mota_native32(p + 4);
+                    mota_native32(p + 8);
+                    mota_native32(p + 12);
+                    p += 0x10;
+                }
+            }
+            mask >>= 1;
+        }
+    }
+}
+#endif
+
 void fn_1_41328(RelocData *data) {
+#if FZGX_RETAIL_LAYOUT
     u32 *values = data->values;
     u32 count = data->count;
     u32 i = 0;
@@ -176,13 +238,41 @@ void fn_1_41328(RelocData *data) {
     }
 
     data->count |= ((u32)1 << 31);
+#else
+    u32 count = FZGX_BE32_LOAD(&data->count);
+    u32 i;
+    u32 j;
+
+    if (count & ((u32)1 << 31)) {
+        return;
+    }
+
+    for (i = 0; i <= count; i++) {
+        mota_native32((u8 *)&data->values[i]);
+    }
+    for (i = 1; i <= count; i++) {
+        /* two names may share one animation: convert it once */
+        for (j = 1; j < i && data->values[j] != data->values[i]; j++) {
+        }
+        if (j == i) {
+            mota_native_anim((u8 *)data + data->values[i]);
+        }
+    }
+
+    FZGX_BE32_STORE(&data->count, count | ((u32)1 << 31));
+#endif
 }
 /* fzgx:end fn_1_41328 */
 
 /* fzgx:begin fn_1_41418 */
 char *fn_1_41418(StringTable *table, u32 index) {
+#if FZGX_RETAIL_LAYOUT
     u32 count = table->count & 0x7fffffff;
     char *str = table->strings;
+#else
+    u32 count = FZGX_BE32_LOAD(&table->count) & 0x7fffffff;
+    char *str = (char *)table + table->strings;
+#endif
 
     if (index >= count) {
         return 0;
@@ -199,8 +289,13 @@ char *fn_1_41418(StringTable *table, u32 index) {
 
 /* fzgx:begin fn_1_41488 */
 int fn_1_41488(StringTable *table, const char *value) {
+#if FZGX_RETAIL_LAYOUT
     u32 count = table->count & 0x7fffffff;
     char *str = table->strings;
+#else
+    u32 count = FZGX_BE32_LOAD(&table->count) & 0x7fffffff;
+    char *str = (char *)table + table->strings;
+#endif
     u32 index = 0;
 
     while (index < count) {

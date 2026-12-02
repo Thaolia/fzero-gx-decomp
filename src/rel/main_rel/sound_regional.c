@@ -740,6 +740,14 @@ typedef struct Fn1A5AA0Object {
     void *unk4;
 } Fn1A5AA0Object;
 
+/* The strings from lbl_1_data_33FF0 + 0x150 on are lbl_1_data_34140, a separate object. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define SOUND_LINK_STR(p, off) ((p) + (off))
+#else
+extern u8 lbl_1_data_34140[0x54];
+#define SOUND_LINK_STR(p, off) ((void)(p), lbl_1_data_34140 + ((off) - 0x150))
+#endif
+
 void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     u8 *p = (u8 *)&lbl_1_data_33FF0;
     AvFile buf;
@@ -753,7 +761,7 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
 
     if ((s32)lbl_1_bss_6F5C0 >= 10) {
         OSReport((const char *)(p + 0x148), arg0);
-        OSPanic((const char *)(p + 0x150), 0x3b, (const char *)(p + 0x160));
+        OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x3b, (const char *)SOUND_LINK_STR(p, 0x160));
     }
 
     count = lbl_1_bss_6F5C0;
@@ -765,7 +773,7 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     if (fn_80006B70(arg0, &buf) != 0) {
         avail = (fn_80006DE8(&buf) + 0x1f) & ~0x1f;
         flag = avail;
-        arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)(p + 0x150), 0x48);
+        arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)SOUND_LINK_STR(p, 0x150), 0x48);
         flag = fn_80006D1C(&buf, arg1->unk0, flag, 0);
         fn_80006CE4(&buf);
 
@@ -776,9 +784,9 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
             sz = (link + FZGX_BE32_LOAD(&s->unk20)) - (u32)s;
 
             if (sz > avail) {
-                flag = fn_80009CD4(s, sz, (const char *)(p + 0x150), 0x55);
+                flag = fn_80009CD4(s, sz, (const char *)SOUND_LINK_STR(p, 0x150), 0x55);
                 if (flag == 0) {
-                    b = (void *)fn_1_45D0(lbl_801A6410, FZGX_BE32_LOAD(&((Fn1A5AA0Section *)arg1->unk0)->unk20), (const char *)(p + 0x150), 0x58);
+                    b = (void *)fn_1_45D0(lbl_801A6410, FZGX_BE32_LOAD(&((Fn1A5AA0Section *)arg1->unk0)->unk20), (const char *)SOUND_LINK_STR(p, 0x150), 0x58);
                     arg1->unk4 = b;
                     link = (u32)b;
                 }
@@ -794,11 +802,11 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
                               ((Fn1A5AA0Section *)arg1->unk0)->unk34)();
         } else {
             OSReport((const char *)(p + 0x148), arg0);
-            OSPanic((const char *)(p + 0x150), 0x64, (const char *)(p + 0x17c));
+            OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x64, (const char *)SOUND_LINK_STR(p, 0x17c));
         }
     } else {
         OSReport((const char *)(p + 0x148), arg0);
-        OSPanic((const char *)(p + 0x150), 0x69, (const char *)(p + 0x190));
+        OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x69, (const char *)SOUND_LINK_STR(p, 0x190));
     }
 }
 /* fzgx:end fn_1_A5AA0 */

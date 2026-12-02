@@ -475,6 +475,15 @@ extern void fn_1_13B98(s32 course, s32 initModels);
 extern void fn_1_F6A8(void);
 extern void fn_1_9AABC(int mode);
 extern void fn_1_1384C(void *);
+/* The strings at lbl_1_data_1DCF0 + 0x7d0 and up are lbl_1_data_1E4B8, a separate object. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define SEB_STR_BASE (&lbl_1_data_1DCF0)
+#define SEB_STR_OFF(off) (off)
+#else
+#define SEB_STR_BASE lbl_1_data_1E4B8
+#define SEB_STR_OFF(off) ((off) - 0x7d0 + 8)
+#endif
+
 extern u8 lbl_1_data_1DCF0__fzgx_offset_0[];
 extern u8 lbl_1_data_1DCF4__fzgx_offset_0[];
 extern u8 lbl_1_data_1DD00__fzgx_offset_0[];
@@ -2688,10 +2697,10 @@ u8 fn_1_7B074(void) {
 void fn_1_7B084(int object, int value) {
     char text_a[32];
     char text_b[32];
-    const char *data = (const char *)&lbl_1_data_1DCF0;
+    const char *data = (const char *)SEB_STR_BASE;
 
-    sprintf(text_a, data + 0x7d0, data + 0x7e0, object);
-    sprintf(text_b, data + 0x7e8, data + 0x7e0, object);
+    sprintf(text_a, data + SEB_STR_OFF(0x7d0), data + SEB_STR_OFF(0x7e0), object);
+    sprintf(text_b, data + SEB_STR_OFF(0x7e8), data + SEB_STR_OFF(0x7e0), object);
     if (value == 0) {
         fn_1_465D0(text_a, 1);
         fn_1_465D0(text_b, 1);
@@ -2703,7 +2712,7 @@ void fn_1_7B084(int object, int value) {
     }
     fn_1_46EA8(value);
     fn_1_12620(object);
-    sprintf(text_a, data + 0x7f8, object);
+    sprintf(text_a, data + SEB_STR_OFF(0x7f8), object);
     fn_1_465D0(text_a, 1);
     fn_1_46EA8(0);
 }
@@ -2714,11 +2723,11 @@ void fn_1_7B184(s32 arg) {
     char buf_48[0x20];
     char buf_28[0x20];
     char buf_08[0x20];
-    u8 *base = (u8 *)&lbl_1_data_1DCF0;
+    u8 *base = (u8 *)SEB_STR_BASE;
 
-    sprintf(buf_48, (const char *)(base + 0x7d0), (base + 0x7e0), arg);
-    sprintf(buf_28, (const char *)(base + 0x7e8), (base + 0x7e0), arg);
-    sprintf(buf_08, (const char *)(base + 0x810), arg);
+    sprintf(buf_48, (const char *)(base + SEB_STR_OFF(0x7d0)), (base + SEB_STR_OFF(0x7e0)), arg);
+    sprintf(buf_28, (const char *)(base + SEB_STR_OFF(0x7e8)), (base + SEB_STR_OFF(0x7e0)), arg);
+    sprintf(buf_08, (const char *)(base + SEB_STR_OFF(0x810)), arg);
 
     fn_1_46DC4((sptr)buf_48);
     fn_1_46DC4((sptr)buf_28);
@@ -2728,7 +2737,7 @@ void fn_1_7B184(s32 arg) {
 
 /* fzgx:begin fn_1_7B218 */
 typedef struct {
-    u8 pad_0[0x7e0];
+    u8 pad_0[SEB_STR_OFF(0x7e0)];
     char unk_7e0[0x4c];
     char unk_82c[0x14];
     char unk_840[0x20];
@@ -2739,7 +2748,7 @@ void fn_1_7B218(s32 enabled) {
     char text_b[0x20];
     s32 i;
     s16 index;
-    ScreenEffectData *data = (ScreenEffectData *)&lbl_1_data_1DCF0;
+    ScreenEffectData *data = (ScreenEffectData *)SEB_STR_BASE;
 
     i = 0;
     do {

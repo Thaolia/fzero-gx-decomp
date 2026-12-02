@@ -60,6 +60,20 @@ typedef struct SFXPlaneBuffer {
     s32 pitch;
 } SFXPlaneBuffer;
 
+/* The nine words at 0x50 of the frame block, filled by mwsfdsfx.c fn_12_35B08: the tag source
+ * (pointer and size, from fn_12_7E8) and the player's picture parameters. */
+typedef struct SFXFrameTail {
+    u8 *tag_src;
+    s32 tag_src_size;
+    s32 word_2;
+    s32 word_3;
+    s32 picture_structure;
+    s32 chroma_format;
+    s32 word_6;
+    s32 word_7;
+    s32 word_8;
+} SFXFrameTail;
+
 /* The frame block the converters read (retail 0x78 bytes; `mode` 3 is the planar YCbCr frame). The
  * plane addresses are pointers, so on LP64 the block is wider and no raw offset reaches its fields. */
 typedef struct SFXFrameInfo {
@@ -71,7 +85,7 @@ typedef struct SFXFrameInfo {
     s32 field_44;
     s32 field_48;
     s32 color_adjustment;
-    u8 reserved_50[0x24];
+    SFXFrameTail tail;
     s32 field_74;
 } SFXFrameInfo;
 

@@ -1108,7 +1108,7 @@ void fn_1_D8CA8(fn_1_D8CA8_LigObject *obj) {
     fn_1_D8CA8_LigEntry *entry = obj->entries;
 
     while (count > 0) {
-        entry->field_68 = 1;
+        entry->count = 1;
         fn_1_103090(entry);
         count--;
         entry++;
@@ -1146,21 +1146,21 @@ void fn_1_D8D58(fn_1_D8D58_LigObject *obj, void *arg) {
         if ((flags >> 28) & 1) {
             f32 x = 0.65f;
             f32 y = 0.75f;
-            entry->x = x;
-            entry->y = y;
-            entry->z = 1.0f;
+            entry->color[0] = x;
+            entry->color[1] = y;
+            entry->color[2] = 1.0f;
         } else if ((flags >> 29) & 1) {
             f32 y = 0.0f;
             f32 x = 1.0f;
-            entry->x = x;
-            entry->y = y;
-            entry->z = y;
+            entry->color[0] = x;
+            entry->color[1] = y;
+            entry->color[2] = y;
         } else {
-            entry->x = __fabs(lbl_8006D188(
+            entry->color[0] = __fabs(lbl_8006D188(
                 (lbl_801A66A0 * 182.04444885253906f)));
-            entry->y = __fabs(lbl_8006D188(
+            entry->color[1] = __fabs(lbl_8006D188(
                 (lbl_801A66A0 * 182.04444885253906f * 0.5)));
-            entry->z = __fabs(lbl_8006D188(
+            entry->color[2] = __fabs(lbl_8006D188(
                 (lbl_801A66A0 * 182.04444885253906f * 2.0)));
         }
 

@@ -3,6 +3,7 @@
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/cloth.h"
+#include "rel/main_rel/cloth_entry.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx.h"
 #include "fpscr.h"
@@ -153,7 +154,7 @@ void fn_1_101AE8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     v3 = (uptr)&lbl_1_data_3F17C;
     v4 = *(u32 *)(v5);
     v5 = 257;
-    fn_1_46B4((int)v4, (void *)v2, (const char *)v3, v5);
+    fn_1_46B4((int)v4, (void *)v2, (const char *)v3, 257);
     p_lbl_1_bss_85250->unk_18 = 0;
     }
     v6 = p_lbl_1_bss_85250->unk_20;
@@ -219,14 +220,14 @@ void fn_1_101BC4(uptr arg0) {
     uptr v7;
     uptr v8;
     u32 v11;
-    s32 v14;
-    u32 v12;
+    sptr v14;
+    uptr v12;
     uptr v13;
     uptr v10;
     f32 v15;
     f32 v16;
     uptr v17;
-    u32 v20;
+    uptr v20;
     uptr v26;
     u32 v27;
     f32 v28;
@@ -248,7 +249,7 @@ void fn_1_101BC4(uptr arg0) {
     uptr v52;
     f32 v53;
     uptr v59;
-    u32 v60;
+    uptr v60;
     f32 v62;
     f32 dz, dy, dx;
     p_lbl_1_rodata_77F8 = &lbl_1_rodata_77F8;
@@ -287,17 +288,17 @@ void fn_1_101BC4(uptr arg0) {
                 dx = dy * dy + dx;
                 dx = dz * dz + dx;
                 if (dx < v3) {
-                    v14 = v12;
+                    v14 = (sptr)v12;
                     break;
                 }
             }
             if ((v14 + 0x10000U) != 65535) {
                 v17 = v10 + v14 * 68;
-                v0 = ((Obj_1_bss_85250_At18 *)v17)->unk_2 << 1;
+                v0 = (uptr)(u32)(((Obj_1_bss_85250_At18 *)v17)->unk_2 << 1);
                 *(u16 *)(v17 + v0 + 4) = v4;
                 ((Obj_1_bss_85250_At18 *)((u8 *)p_lbl_1_bss_85250->unk_18 + v14 * 68))->unk_2++;
             } else {
-                v20 = (u32)(v0 * 68);
+                v20 = v0 * 68;
                 v6 = v10 + v20;
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 40), (struct fn_1_101BC4_Copy12 *)v2);
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 28), (struct fn_1_101BC4_Copy12 *)(v6 + 40));
@@ -351,7 +352,7 @@ void fn_1_101BC4(uptr arg0) {
         v2 = 0;
         v33 = (uptr)p_lbl_1_bss_85250->unk_18;
         while (v2 < p_lbl_1_bss_85250->unk_1C) {
-            v12 = (u32)(v2 + 1);
+            v12 = v2 + 1;
             v1 = (uptr)p_lbl_1_bss_85250->unk_18 + v2 * 68 + 68;
             while (v12 < p_lbl_1_bss_85250->unk_1C) {
                 if (((Obj_1_bss_85250_At18 *)v33)->unk_1 > ((Obj_1_bss_85250_At18 *)v1)->unk_1)
@@ -467,7 +468,7 @@ void fn_1_101BC4(uptr arg0) {
         v4 = (uptr)p_lbl_1_bss_85250->unk_18;
         v3 = p_lbl_1_rodata_77F8->unk_88;
         while (v2 < p_lbl_1_bss_85250->unk_1C) {
-            v60 = (u32)(v2 + 1);
+            v60 = v2 + 1;
             v59 = (uptr)p_lbl_1_bss_85250->unk_18 + v2 * 68 + 68;
             for (; v60 < p_lbl_1_bss_85250->unk_1C; v60++, v59 += 68) {
                 if (((Obj_1_bss_85250_At18 *)v4)->unk_1 == 1 && ((Obj_1_bss_85250_At18 *)v59)->unk_1 == 1 &&
@@ -999,6 +1000,10 @@ void fn_1_103058(void) {
 /* fzgx:end fn_1_103058 */
 
 /* fzgx:begin fn_1_103090 */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail keeps a copy of the count at +0x74 and a
+   self pointer to the point array at +0x78. Outside MWCC they are not stored: they do not fit beside
+   the 8-byte list node on LP64, and fn_1_103264 takes the array address from the entry. */
 typedef struct ClothState {
     u8 _pad68[0x68];
     void *field_68;
@@ -1007,24 +1012,21 @@ typedef struct ClothState {
     void *field_78;
     u8 field_7c;
 } ClothState;
+#endif
 
-void fn_1_103090(ClothState *self) {
+void fn_1_103090(LightClothEntry *entry) {
+#ifdef __MWERKS__
+    ClothState *self = (ClothState *)entry;
     self->field_74 = self->field_68;
     self->field_78 = &self->field_7c;
+#endif
 }
 /* fzgx:end fn_1_103090 */
 
 /* fzgx:begin fn_1_1030A4 */
-typedef struct Cloth {
-    u8 pad_00[0x68];
-    s32 field_68;
-    u8 field_6c[4];
-    u8 field_70[1];
-} Cloth;
-
-void fn_1_1030A4(Cloth *self) {
-    if (self->field_68 != 0) {
-        fn_1_9E5B8(&self->field_70);
+void fn_1_1030A4(LightClothEntry *self) {
+    if (self->count != 0) {
+        fn_1_9E5B8(&self->link.node);
     }
 }
 /* fzgx:end fn_1_1030A4 */
@@ -1054,14 +1056,9 @@ typedef struct fn_1_1030D4_Obj {
     fn_1_1030D4_Anim *anim;
 } fn_1_1030D4_Obj;
 
-typedef struct fn_1_1030D4_Arg {
-    fn_1_1030D4_Obj *obj;
-    u32 pad_4;
-    u32 flags;
-} fn_1_1030D4_Arg;
 
 
-void fn_1_1030D4(fn_1_1030D4_Arg *arg) {
+void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
     fn_1_1030D4_Obj *obj;
     fn_1_1030D4_Anim *anim;
     f32 t;
@@ -1070,7 +1067,7 @@ void fn_1_1030D4(fn_1_1030D4_Arg *arg) {
     if (!((arg->flags >> 30) & 1)) {
         return;
     }
-    obj = arg->obj;
+    obj = (fn_1_1030D4_Obj *)arg->light.ptr;
     anim = obj->anim;
     if (obj == 0) {
         return;

@@ -3,6 +3,7 @@
 
 #include "sofdec/mws_player.h"
 #include "fzgx_interior.h"
+#include "fzgx_run.h"
 
 /* The frame the caller hands in (retail: data at 0, format, width, height at 4..0xC, the colour
  * adjustment at 0x30). */
@@ -33,16 +34,9 @@ typedef struct Sig_fn_12_339B4_MovieOutput {
     u32 field_14;
 } Sig_fn_12_339B4_MovieOutput;
 
-struct Sig_fn_12_7E8_fn_12_7E8_Arg0 {
-    u8 pad_0[0x10];
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-};
+struct Sig_fn_12_7E8_fn_12_7E8_Arg1 { u8 *tag_src; };
 
-struct Sig_fn_12_7E8_fn_12_7E8_Arg1 { u32 unk_0; };
-
-struct Sig_fn_12_7E8_fn_12_7E8_Arg2 { u32 unk_0; };
+struct Sig_fn_12_7E8_fn_12_7E8_Arg2 { s32 size; };
 
 typedef struct Sig_fn_12_23E0C_MovieState {
     u8 unk_00;
@@ -79,7 +73,7 @@ extern char lbl_12_rodata_1900[51];
 extern void fn_12_8C8(void *movie, u32 value_08, u32 value_0c);
 extern void fn_12_750(void *movie, u32 value);
 extern u32 fn_12_8D4(void *movie);
-extern u32 lbl_12_rodata_1934;
+extern char lbl_12_rodata_1934[252];
 extern void fn_12_8DC(void *module, s32 value);
 extern u8 lbl_12_rodata_15D0[];
 extern void fn_12_35B08(MwsPlayer *, MovieData *, void *);
@@ -99,7 +93,7 @@ extern char lbl_12_rodata_1C8C[51];
 extern u8 lbl_12_rodata_1CC0[200];
 extern void fn_12_3054(SfxHandle *state, void *data, void *arg);
 extern void fn_12_339B4(void *, int, int, Sig_fn_12_339B4_MovieOutput *);
-extern uptr fn_12_7E8(struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg1 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg2 *);
+extern uptr fn_12_7E8(SfxHandle *, struct Sig_fn_12_7E8_fn_12_7E8_Arg1 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg2 *);
 extern void fn_12_30E8(SfxHandle *movie);
 extern SfxHandle *fn_12_3148(uptr arg0, s32 arg1); /* the SFX handle */
 extern void fn_12_33D0(void);
@@ -387,7 +381,7 @@ void fn_12_35670(MwsPlayer *self, u32 value) {
 /* --- rel/movie_module/fn_12_35694.c --- */
 u32 fn_12_35694(uptr arg0) {
     if (fn_12_3A36C((void *)arg0) == 0) {
-        MWSFSVM_Error((const char *)&lbl_12_rodata_1934);
+        MWSFSVM_Error((const char *)lbl_12_rodata_1934);
         return 0;
     }
     return fn_12_8D4(((MwsPlayer *)arg0)->sfx);
@@ -406,11 +400,11 @@ void fn_12_3570C(MwsPlayer *self, int mode) {
     const u8 *text = lbl_12_rodata_15D0;
 
     if (fn_12_3A36C(self) == 0) {
-        MWSFSVM_Error((const char *)(text + 0x398));
+        MWSFSVM_Error(FZGX_RUN_ADDR((const char *)(text + 0x398), (const char *)&lbl_12_rodata_1934 + 0x34));
     } else if (self->additional_info_sj == 0 && mode == 0x101) {
-        MWSFSVM_Error((const char *)(text + 0x3cc));
+        MWSFSVM_Error(FZGX_RUN_ADDR((const char *)(text + 0x3cc), (const char *)&lbl_12_rodata_1934 + 0x68));
     } else if (self->additional_info_sj == 0 && mode == 0) {
-        MWSFSVM_Error((const char *)(text + 0x414));
+        MWSFSVM_Error(FZGX_RUN_ADDR((const char *)(text + 0x414), (const char *)&lbl_12_rodata_1934 + 0xb0));
     } else {
         fn_12_8DC(self->sfx, mode);
     }
@@ -642,7 +636,7 @@ static inline s32 movie_chroma_position(s32 value) {
 
 void fn_12_35B08(MwsPlayer *input0, MovieData *arg1, void *input2) {
     MwsFrameBlock *arg2 = (MwsFrameBlock *)input2;
-    s32 *tail = (s32 *)arg2->info.reserved_50;
+    SFXFrameTail *tail = &arg2->info.tail;
     uptr v0;
     u32 width;
     u32 height;
@@ -677,18 +671,18 @@ void fn_12_35B08(MwsPlayer *input0, MovieData *arg1, void *input2) {
     arg2->info.cr.height = height;
     }
     arg2->info.color_adjustment = arg1->color_adjustment;
-    fn_12_7E8((struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *)input0->sfx, &a, &b);
-    tail[0] = a.unk_0;
-    tail[1] = b.unk_0;
-    tail[2] = 0;
-    tail[3] = 0;
+    fn_12_7E8(input0->sfx, &a, &b);
+    tail->tag_src = a.tag_src;
+    tail->tag_src_size = b.size;
+    tail->word_2 = 0;
+    tail->word_3 = 0;
     mode = movie_picture_structure(input0->picture_structure);
-    tail[4] = mode;
+    tail->picture_structure = mode;
     mode = movie_chroma_format(input0->chroma_format);
-    tail[5] = mode;
-    tail[6] = input0->field_090;
-    tail[7] = input0->field_094;
-    tail[8] = input0->field_098;
+    tail->chroma_format = mode;
+    tail->word_6 = input0->field_090;
+    tail->word_7 = input0->field_094;
+    tail->word_8 = input0->field_098;
     mode = movie_chroma_position(input0->chroma_position_0);
     arg2->info.field_74 = mode;
     mode = movie_chroma_position(input0->chroma_position_1);

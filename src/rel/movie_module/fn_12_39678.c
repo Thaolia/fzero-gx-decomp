@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_run.h"
 
 
 /* --- rel/movie_module/fn_12_39678.c --- */
@@ -30,6 +31,8 @@ struct fn_12_39678_Arg0 {
     u8 sound[0x18];
 };
 extern char lbl_12_rodata_2480[];
+extern char lbl_12_rodata_24D8[128];
+extern char lbl_12_rodata_2580[240];
 extern void fn_12_3A888(void *);
 extern s32 fn_12_2B358(uptr);
 extern s32 fn_12_38A0C(s32);
@@ -69,7 +72,7 @@ void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) 
         arg0->status = 0;
         if (fn_12_2B358((uptr)v0) != 0) {
             fn_12_38A0C(-0x134);
-            MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x100);
+            MWSFSVM_Error(FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0x100, lbl_12_rodata_2580 + 0x0));
         }
         fn_12_3B540(arg0->sound);
         if (arg0->stream != 0) fn_12_34EB0(arg0->stream);
@@ -77,14 +80,14 @@ void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) 
     fn_12_38DBC();
     if (arg0->unk_40 != 0) {
         if (MWSFCRE_ResetSfdHn(arg0) != 0) {
-            MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x14c);
+            MWSFSVM_Error(FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0x14c, lbl_12_rodata_2580 + 0x4c));
             goto finish; /* Keep the verified branch to finish. */
         }
         fn_12_3B2EC(arg0);
         fn_12_33A14(arg0);
         fn_12_353C4(arg0);
         if (fn_12_35418(arg0) != 0) {
-            MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x178);
+            MWSFSVM_Error(FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0x178, lbl_12_rodata_2580 + 0x78));
             goto finish; /* Keep the verified branch to finish. */
         }
         fn_12_353FC(arg0);
@@ -93,11 +96,11 @@ void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) 
     arg0->field_80 = 0;
     if (fn_12_2AD88((uptr)arg0->unk_40) != 0) {
         fn_12_38A0C(-0x137);
-        MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x1a4);
+        MWSFSVM_Error(FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0x1a4, lbl_12_rodata_2580 + 0xa4));
     }
     v2 = arg0->paused;
     if (fn_12_3A36C(arg0) == 0) {
-        MWSFSVM_Error(p_lbl_12_rodata_2480 + 0x84);
+        MWSFSVM_Error(FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0x84, lbl_12_rodata_24D8 + 0x2c));
     } else {
         v0 = arg0->unk_40;
         tmp_ra3 = arg0->paused;
@@ -112,9 +115,9 @@ void fn_12_39678(struct fn_12_39678_Arg0 *arg0, void *arg1, s32 arg2, s32 arg3) 
             if (fn_12_2AF5C(v0, v2) != 0) {
                 fn_12_38A0C(-0x136);
                 {
-                    char *format = p_lbl_12_rodata_2480 + 0xac;
-                    char *state = p_lbl_12_rodata_2480 + 0xd4;
-                    if (v2 == 1) state = p_lbl_12_rodata_2480 + 0xd0;
+                    char *format = FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0xac, lbl_12_rodata_24D8 + 0x54);
+                    char *state = FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0xd4, lbl_12_rodata_24D8 + 0x7c);
+                    if (v2 == 1) state = FZGX_RUN_ADDR(p_lbl_12_rodata_2480 + 0xd0, lbl_12_rodata_24D8 + 0x78);
                     MWSFSVM_Error(format, state);
                 }
             }

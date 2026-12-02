@@ -2,6 +2,8 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/motasglist.h"
 #include "game/vec3.h"
+#include "fzgx_layout.h"
+#include "fzgx_endian.h"
 
 struct fn_1_4322C_Arg0 {
     u16 unk_0;
@@ -171,6 +173,18 @@ extern const f32 lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rodata_F78, lbl_1_rod
 typedef MotaVec Vec4247C;
 #define BONE_4247C(object, offset) ((MotaBone *)((u8 *)(object)->entries + (offset)))
 
+/* a quaternion of the skeleton file is 4 big-endian floats; the host reads it from a native copy */
+#if FZGX_RETAIL_LAYOUT
+#define MOTA_FILE_QUAT(q) ((void)0)
+#else
+#define MOTA_FILE_QUAT(q)                      \
+    (host_quat.x = FZGX_BE_F32_LOAD((q)),      \
+     host_quat.y = FZGX_BE_F32_LOAD((q) + 4),  \
+     host_quat.z = FZGX_BE_F32_LOAD((q) + 8),  \
+     host_quat.w = FZGX_BE_F32_LOAD((q) + 12), \
+     (q) = (u8 *)&host_quat)
+#endif
+
 #pragma opt_propagation off
 static inline void fn_1_4247C_set(Vec4247C *v) {
     v->x = lbl_1_rodata_F50;
@@ -189,9 +203,12 @@ void fn_1_4247C(MotaSkel *object, u8 *entries, u8 *data) {
     u32 adv;
     u32 next;
     u8 *quat;
+#if !FZGX_RETAIL_LAYOUT
+    MotaQuat host_quat;
+#endif
 
     object->value4 = lbl_1_rodata_F50;
-    object->count = *(u16 *)data;
+    object->count = FZGX_BE16_LOAD(data);
     object->entries = (MotaBone *)entries;
     object->scale.x = lbl_1_rodata_F50;
     object->scale.y = lbl_1_rodata_F50;
@@ -213,19 +230,21 @@ void fn_1_4247C(MotaSkel *object, u8 *entries, u8 *data) {
     i = 0;
     offset = 0;
     while (i < object->count) {
-        BONE_4247C(object, offset)->parent = *(u16 *)p;
-        BONE_4247C(object, offset)->flags = *(u16 *)(p + 2);
+        BONE_4247C(object, offset)->parent = FZGX_BE16_LOAD(p);
+        BONE_4247C(object, offset)->flags = FZGX_BE16_LOAD(p + 2);
         p += 4;
         quat = p;
         p += 0x10;
+        MOTA_FILE_QUAT(quat);
         mathutil_mtxA_from_quat(quat);
         lbl_8006DB74(BONE_4247C(object, offset)->rot28);
         quat = p;
+        MOTA_FILE_QUAT(quat);
         mathutil_mtxA_from_quat(quat);
         lbl_8006DB74(BONE_4247C(object, offset)->rot58);
-        BONE_4247C(object, offset)->pos.x = *(f32 *)(p + 0x10);
-        BONE_4247C(object, offset)->pos.y = *(f32 *)(p + 0x14);
-        BONE_4247C(object, offset)->pos.z = *(f32 *)(p + 0x18);
+        BONE_4247C(object, offset)->pos.x = FZGX_BE_F32_LOAD(p + 0x10);
+        BONE_4247C(object, offset)->pos.y = FZGX_BE_F32_LOAD(p + 0x14);
+        BONE_4247C(object, offset)->pos.z = FZGX_BE_F32_LOAD(p + 0x18);
         p += 0x1c;
         v = &BONE_4247C(object, offset)->pos;
         {
@@ -479,7 +498,8 @@ for (fzgx_loop_v22_4540 = 3; fzgx_loop_v22_4540 != 0; fzgx_loop_v22_4540--) {
     u16 v27;
     MotaBone *v32;
     MotaBone *v33;
-    v5 = (u8 *)(uptr)*(u32 *)((((uptr)skel->motion) + (8)) + (((arg2 & 0xFFFF) << 2)));
+    /* the table at +8 holds offsets from the start of the motion file (fn_1_41328 keeps them as such) */
+    v5 = (u8 *)skel->motion + *(u32 *)((u8 *)skel->motion + 8 + ((arg2 & 0xFFFF) << 2));
     skel->frame = lbl_1_rodata_F54;
     skel->duration = lbl_1_rodata_F54;
     skel->flags &= 778;

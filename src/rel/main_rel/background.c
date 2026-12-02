@@ -16,15 +16,13 @@
 #include "rel/main_rel/sel_static_disp_bss.h"
 #include "rel/main_rel/game_mode.h"
 #endif
+#include "fzgx_layout.h"
+#include "rel/main_rel/motasglist.h"
 
 
 
 
 
-typedef struct {
-    u8 pad[8];
-    u8 *entries;
-} fn_1_9D360_BurnerTable;
 
 typedef struct {
     f32 x;
@@ -1281,7 +1279,7 @@ extern uptr fn_1_12F118(void);
 extern void *fn_1_36AD0(void);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void fn_1_9D360(Burner *burner, fn_1_9D360_BurnerTable *table, u8 *indices);
+extern void fn_1_9D360(Burner *burner, MotaSkel *table, u8 *indices);
 extern const f32 lbl_1_rodata_4100;
 extern void *memset(void *dest, int value, u32 size);
 extern u32 fn_1_584AC(void);
@@ -3766,6 +3764,13 @@ static union { struct { u32 w_0[1]; void *p_4[20]; u32 w_54[1]; } r; u32 w[22]; 
     lbl_1_data_2AEFC__fzgx_offset_0, lbl_1_data_2AF04__fzgx_offset_0, lbl_1_data_2AF10__fzgx_offset_0, lbl_1_data_2AF18__fzgx_offset_0, lbl_1_data_2AF20__fzgx_offset_0, lbl_1_data_2AF2C__fzgx_offset_0, lbl_1_data_2AF34__fzgx_offset_0, lbl_1_data_2AF3C__fzgx_offset_0,
     lbl_1_data_2AF44__fzgx_offset_0, lbl_1_data_2AF4C__fzgx_offset_0, lbl_1_data_2AF54__fzgx_offset_0, lbl_1_data_2AF60__fzgx_offset_0, lbl_1_data_2AF68__fzgx_offset_0}, {0x0}
 }};
+/* Retail sizes of the per-stage objects behind lbl_1_data_2A7E0.unk_3C. Their members widen with
+   pointers (BgCasDWork 0x1B1E8 -> 0x1B1F8, others more), so elsewhere the table is a lower bound. */
+#if FZGX_RETAIL_LAYOUT
+#define BURNER_WORK_SIZE(size) (size)
+#else
+#define BURNER_WORK_SIZE(size) ((size) * 4)
+#endif
 static union { u32 w[22]; u32 v[0x16]; } fzgx_pool_init_fzgx_burner_work_sizes = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x0, 0x4, 0x202C0, 0x202C0, 0x18B0, 0x18B0, 0xFD80, 0xFD80,
     0x1C60, 0x1C60, 0x226C, 0x764, 0x764, 0x174, 0x1B1E8, 0x1704,
@@ -4062,7 +4067,7 @@ void fn_1_9AABC(int mode) {
 
     if (index > 0) {
         if (fzgx_pool_init_fzgx_burner_work_sizes.v[index] != 0) {
-            fzgx_pool_init_fzgx_burner_state.v.work = fn_1_4630(lbl_801A6410, fzgx_pool_init_fzgx_burner_work_sizes.v[index], fzgx_pool_init_fzgx_burner_file.v, 0x26E);
+            fzgx_pool_init_fzgx_burner_state.v.work = fn_1_4630(lbl_801A6410, BURNER_WORK_SIZE(fzgx_pool_init_fzgx_burner_work_sizes.v[index]), fzgx_pool_init_fzgx_burner_file.v, 0x26E);
             fn_1_9CF78(fzgx_pool_init_fzgx_burner_filters.v[index], fzgx_pool_init_fzgx_burner_modes.v[index].filter);
         }
         fzgx_pool_init_fzgx_burner_modes.v[index].enter();
@@ -5867,14 +5872,14 @@ void fn_1_9D2EC(void) {
 
 /* fzgx:begin fn_1_9D360 */
 // Builds the burner's entry pointers from its index list, then finalizes it.
-void fn_1_9D360(Burner *burner, fn_1_9D360_BurnerTable *table, u8 *indices) {
+void fn_1_9D360(Burner *burner, MotaSkel *table, u8 *indices) {
     void **out;
     s32 i;
 
     out = (void **)fn_80077A18();
     i = 0;
     while (i < burner->count) {
-        *out = table->entries + 0x88 + indices[i] * 0x18c;
+        *out = &table->entries[indices[i]].mtx;
         out++;
         i++;
     }
@@ -6014,8 +6019,8 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
                     if (skl[j] != NULL) {
                         obj->unk_38->unk_0 = j;
                         obj->unk_38->unk_4 =
-                            fn_1_45D0(lbl_801A6410, *(u16 *)skl[j] * 0x18C + 0x70, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8FC);
-                        fn_1_4247C(obj->unk_38->unk_4, (u8 *)obj->unk_38->unk_4 + 0x70, skl[j]);
+                            fn_1_45D0(lbl_801A6410, *(u16 *)skl[j] * sizeof(MotaBone) + sizeof(MotaSkel), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8FC);
+                        fn_1_4247C(obj->unk_38->unk_4, (u8 *)obj->unk_38->unk_4 + sizeof(MotaSkel), skl[j]);
                     }
                     mta = (void **)lbl_1_bss_6EA78;
                     if (mta[j] == NULL) {

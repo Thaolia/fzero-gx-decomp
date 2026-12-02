@@ -37,6 +37,8 @@ s32 *title_data_95B8_durs(void);
 s32 title_data_95B8_count(void);
 /* lbl_8_data_A01C (data + 0x2204): three 0x14-byte captions. */
 const char *title_data_A01C_text(s32 index);
+/* The string at byte OFFSET of lbl_8_data_A01C (offset 0x38 and up). */
+const char *title_data_A01C_str(u32 offset);
 #endif
 
 #endif

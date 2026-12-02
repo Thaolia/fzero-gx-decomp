@@ -1776,4 +1776,8 @@ const char *title_data_A01C_text(s32 index) {
     static const u8 offsets[3] = {0x38, 0x4C, 0x60};
     return (const char *)&lbl_8_data_A01C.at_38 + (offsets[index] - 0x38);
 }
+
+const char *title_data_A01C_str(u32 offset) {
+    return (const char *)&lbl_8_data_A01C.at_38 + (offset - 0x38);
+}
 #endif

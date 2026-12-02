@@ -18,10 +18,10 @@ extern char *strncpy(char *, const char *, size_t);
 extern int strcmp(const char *, const char *);
 
 extern char lbl_801220C0[];
-extern u32 lbl_801220CC[];
-extern u32 lbl_801220E0[];
-extern u32 lbl_801220F0[];
-extern u32 lbl_80122104[];
+extern char lbl_801220CC[17];
+extern char lbl_801220E0[16];
+extern char lbl_801220F0[20];
+extern u8 lbl_80122104[0x9C];
 extern u8 lbl_8015BD40[256];
 extern char lbl_801A63F8[2];
 extern char lbl_801A63FC[3];
@@ -172,6 +172,13 @@ void fn_80006FE0(char *buf, u32 size) {
     strncpy(buf, (const char *)lbl_8015BD40, size);
 }
 
+/* Retail reads these strings as lbl_801220C0 + offset (adjacent in its link); they are lbl_80122104. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define AVFILE_STR(str, off) ((str) + (off))
+#else
+#define AVFILE_STR(str, off) ((void)(str), (char *)lbl_80122104 + ((off) - 0x44))
+#endif
+
 s32 fn_8000700C(const char *path) {
     char *str;
     char buf[0x88];
@@ -183,7 +190,7 @@ s32 fn_8000700C(const char *path) {
         result = DVDConvertPathToEntrynum(path);
     } else {
         if (lbl_801A6704 == 0) {
-            OSPanic(str + 0x58, 749, str + 0x80);
+            OSPanic(AVFILE_STR(str, 0x58), 749, AVFILE_STR(str, 0x80));
         }
         if (path[0] == '/') {
             for (i = 1; i < strlen(path) + 1; i++) {
@@ -199,9 +206,9 @@ s32 fn_8000700C(const char *path) {
             }
             strcat(buf, path);
         }
-        fn_80006BDC(str + 0xa0, path);
-        fn_80006BDC(str + 0xb0, lbl_8015BD40);
-        fn_80006BDC(str + 0xc0, buf);
+        fn_80006BDC(AVFILE_STR(str, 0xa0), path);
+        fn_80006BDC(AVFILE_STR(str, 0xb0), lbl_8015BD40);
+        fn_80006BDC(AVFILE_STR(str, 0xc0), buf);
         i = 0;
         result = -1;
         for (; i < (s32)lbl_801A66FC; i++) {
@@ -210,7 +217,7 @@ s32 fn_8000700C(const char *path) {
                 break;
             }
         }
-        fn_80006BDC(str + 0xd0, buf, result | 0x7FFF0000);
+        fn_80006BDC(AVFILE_STR(str, 0xd0), buf, result | 0x7FFF0000);
     }
     return result;
 }

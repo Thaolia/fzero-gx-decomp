@@ -13,6 +13,7 @@
 #include "game/main_rel/effect_particle.h"
 #include "rel/main_rel/game_mode.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/bg_san_d_work.h"
 
 struct fn_1_6F404_lbl_1_rodata_2D70 {
     f32 unk_0;
@@ -2012,16 +2013,7 @@ void * arg1;
 #endif
 {
     uptr v0;
-    /* WARNING: compiler-diff device, not original code: MWCC keeps the addresses and the values in
-       one variable; elsewhere the addresses are their own. */
-#ifdef __MWERKS__
     sptr v1;
-#define FN_6B8A4_V1P v1
-#else
-    s32 v1;
-    sptr v1_ptr;
-#define FN_6B8A4_V1P v1_ptr
-#endif
     uptr v2;
     s32 v3;
     f32 v4;
@@ -2110,15 +2102,15 @@ void * arg1;
     v5 = v25;
     }
     if (loc_50.owner == 0) {
-    FN_6B8A4_V1P = (uptr)&loc_50;
-    t3 = (memset( (void *)(FN_6B8A4_V1P), 0, 232));
-    FN_6B8A4_V1P = (sptr)(t3);
+    v1 = (uptr)&loc_50;
+    t3 = (memset( (void *)(v1), 0, 232));
+    v1 = (sptr)(t3);
     v26 = *(s16 *)(arg0 + 24);
     loc_50.id = v26;
     loc_50.kind = 24;
     loc_50.owner = 1;
-    FN_6B8A4_V1P = lbl_1_bss_38458->unk_8;
-    loc_50.model = *(u32 *)((u8 *)FN_6B8A4_V1P + 160);
+    v1 = lbl_1_bss_38458->unk_8;
+    loc_50.model = *(u32 *)((u8 *)v1 + 160);
     }
     v4 = 0.8f;
     loc_50.vel.x = (f32)(*(f32 *)((u8 *)arg0 + 72) * v4);
@@ -2272,7 +2264,7 @@ void * arg1;
     t15 = fn_1_584AC();
     v1 = t15;
     v59 = (v1 & 0xFFFF);
-    FN_6B8A4_V1P = (uptr)&loc_50;
+    v1 = (uptr)&loc_50;
     v47 = v59;
     v47 = ((v47 / 32767.0f));
     v47 = ((0.5f * v47));
@@ -2281,7 +2273,7 @@ void * arg1;
     loc_50.color.x = v47;
     loc_50.color.y = v47;
     loc_50.color.z = v47;
-    t16 = fn_1_58F50((const void *)FN_6B8A4_V1P);
+    t16 = fn_1_58F50((const void *)v1);
     v1 = t16;
     v47 = 2.0f;
     v9 = (v9 - v47);
@@ -2297,7 +2289,6 @@ void * arg1;
     return;
 }
 #pragma opt_loop_invariants reset
-#undef FN_6B8A4_V1P
 /* fzgx:end fn_1_6B8A4 */
 
 /* fzgx:begin fn_1_6BFB8 */
@@ -3480,7 +3471,7 @@ static inline void vscale(Vec3 *src, Vec3 *dst, f32 s) {
 void fn_1_6DD68(EffectParticle *car, void *unused, u32 count) {
     EffectParticle work;
     Vec3 pos;
-    Obj_1_data_2A7E0_At3C *obj;
+    BgSanDWork *obj;
     f32 dist;
     f32 rise;
     f32 ratio;
@@ -4151,16 +4142,7 @@ void * arg1;
 #endif
 {
     uptr v0;
-    /* WARNING: compiler-diff device, not original code: MWCC keeps the addresses and the values in
-       one variable; elsewhere the addresses are their own. */
-#ifdef __MWERKS__
     sptr v1;
-#define FN_6E62C_V1P v1
-#else
-    s32 v1;
-    sptr v1_ptr;
-#define FN_6E62C_V1P v1_ptr
-#endif
     uptr v2;
     s32 v3;
     f32 v4;
@@ -4255,15 +4237,15 @@ void * arg1;
     v5 = v25;
     }
     if (loc_50.owner == 0) {
-    FN_6E62C_V1P = (uptr)&loc_50;
-    t3 = (memset( (void *)(FN_6E62C_V1P), 0, 232));
-    FN_6E62C_V1P = (sptr)(t3);
+    v1 = (uptr)&loc_50;
+    t3 = (memset( (void *)(v1), 0, 232));
+    v1 = (sptr)(t3);
     v26 = *(s16 *)((u8 *)arg0 + 24);
     loc_50.id = v26;
     loc_50.kind = 24;
     loc_50.owner = 1;
-    FN_6E62C_V1P = lbl_1_bss_38458->unk_8;
-    loc_50.model = *(u32 *)((u8 *)FN_6E62C_V1P + 160);
+    v1 = lbl_1_bss_38458->unk_8;
+    loc_50.model = *(u32 *)((u8 *)v1 + 160);
     }
     v4 = 0.9f;
     loc_50.vel.x = (f32)(*(f32 *)((u8 *)arg0 + 72) * v4);
@@ -4417,7 +4399,7 @@ void * arg1;
     t15 = fn_1_584AC();
     v1 = t15;
     v59 = (v1 & 0xFFFF);
-    FN_6E62C_V1P = (uptr)&loc_50;
+    v1 = (uptr)&loc_50;
     v47 = v59;
     v47 = (f32)((v47 / 32767.0f));
     v47 = ((0.5f * v47));
@@ -4426,7 +4408,7 @@ void * arg1;
     loc_50.color.x = v47;
     loc_50.color.y = v47;
     loc_50.color.z = v47;
-    t16 = fn_1_58F50((const void *)FN_6E62C_V1P);
+    t16 = fn_1_58F50((const void *)v1);
     v1 = t16;
     v47 = 2.0f;
     v9 = (v9 - v47);
@@ -4441,7 +4423,6 @@ void * arg1;
     }
     return;
 }
-#undef FN_6E62C_V1P
 /* fzgx:end fn_1_6E62C */
 
 /* fzgx:begin fn_1_6ED40 */

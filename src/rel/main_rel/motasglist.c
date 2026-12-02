@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/motasglist.h"
+#include "fzgx_endian.h"
 
 typedef MotaSignal SigData;
 
@@ -75,6 +76,7 @@ extern void *fn_1_45D0(u32 heap, u32 size, char *file, int line);
 
 /* fzgx:begin fn_1_41518 */
 Out *fn_1_41518(In *p) {
+#if FZGX_RETAIL_LAYOUT
     Out *out = (Out *)fn_1_45D0(lbl_801A6410.unk_0, MOTALIST_ALLOC_SIZE, "motasglist.c", 0x63);
     In *arg0 = p;
     struct SigPtr sig;
@@ -149,6 +151,111 @@ Out *fn_1_41518(In *p) {
         }
     }
     return out;
+#else
+    Out *out = (Out *)fn_1_45D0(lbl_801A6410.unk_0, MOTALIST_ALLOC_SIZE, "motasglist.c", 0x63);
+    In *arg0 = p;
+    u32 nentries = FZGX_BE16_LOAD(&arg0->unk_04);
+    u32 ntracks = arg0->unk_06;
+    u32 nsignals = arg0->unk_21;
+    u32 nkeys = FZGX_BE16_LOAD(&arg0->unk_10);
+    u32 i;
+    const Src *s = (const Src *)((u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_08));
+    const u8 *paths = (const u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_0C);
+    const Ent8 *e = (const Ent8 *)((u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_24));
+
+    /* The file is big-endian disc data: every table below is copied into host structures
+     * (keys and key tracks too, which retail reads in place); fn_1_41850 frees the copies. */
+    out->unk_00 = arg0->unk_20;
+    out->unk_02 = FZGX_BE16_LOAD(&arg0->unk_22) | 4;
+    out->unk_0C = (Elem *)fn_1_45D0(lbl_801A6410.unk_0, (nentries * sizeof(MotaEntry) + 31) & ~31, "motasglist.c", 0x67);
+    out->unk_10 = nentries;
+    out->unk_12 = 0;
+    out->unk_04 = 0;
+    out->unk_01 = nsignals;
+    out->unk_24 = nkeys;
+    out->unk_18 = FZGX_BE32_LOAD(&arg0->unk_18);
+    out->unk_26 = ntracks;
+    out->unk_28 = (Ent12 *)fn_1_45D0(lbl_801A6410.unk_0, (ntracks * sizeof(MotaTrack) + 31) & ~31, "motasglist.c", 0x70);
+    out->unk_14 = (u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_1C);
+    out->unk_1C = 0;
+    out->unk_08 = 0;
+    out->unk_34 = 0;
+    out->unk_27 = 0;
+    out->unk_38 = 0;
+    out->unk_3C = 0;
+    out->unk_40 = 0;
+    out->unk_48 = 0;
+    out->unk_4C = 0;
+    out->unk_44 = 0;
+    out->unk_4A = 0;
+    out->unk_20 = 0;
+    if (nkeys != 0) {
+        const u8 *kp = (const u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_14);
+
+        out->unk_20 = (MotaKey *)fn_1_45D0(lbl_801A6410.unk_0, (nkeys * sizeof(MotaKey) + 31) & ~31, "motasglist.c", 0x7c);
+        for (i = 0; i < nkeys; i++, kp += 0x10) {
+            MotaKey *k = &out->unk_20[i];
+
+            k->unk_00 = FZGX_BE16_LOAD(kp);
+            k->frame = FZGX_BE16_LOAD(kp + 2);
+            k->unk_04 = FZGX_BE16_LOAD(kp + 4);
+            k->type = kp[6];
+            k->pad_07 = kp[7];
+            k->value = FZGX_BE32_LOAD(kp + 8);
+            k->left = FZGX_BE16_LOAD(kp + 12);
+            k->right = FZGX_BE16_LOAD(kp + 14);
+        }
+    }
+    out->unk_2C = (SigData *)fn_1_45D0(lbl_801A6410.unk_0, ((nsignals << 4) + 31) & ~31, "motasglist.c", 0x82);
+    out->unk_30 = (SigData *)fn_1_45D0(lbl_801A6410.unk_0, ((nsignals << 4) + 31) & ~31, "motasglist.c", 0x83);
+    for (i = 0; i < nsignals; i++) {
+        fn_1_42458(&out->unk_2C[i], (const SigData *)lbl_1_data_6710);
+        fn_1_42458(&out->unk_30[i], (const SigData *)lbl_1_data_6710);
+    }
+    {
+        MotaKeyTrack *tracks = NULL;
+
+        if (nentries * nsignals != 0) {
+            tracks = (MotaKeyTrack *)fn_1_45D0(lbl_801A6410.unk_0, (nentries * nsignals * sizeof(MotaKeyTrack) + 31) & ~31, "motasglist.c", 0x8b);
+            for (i = 0; i < nentries * nsignals; i++) {
+                tracks[i].unk_00 = paths[i * 4];
+                tracks[i].count = paths[i * 4 + 1];
+                tracks[i].start = FZGX_BE16_LOAD(paths + i * 4 + 2);
+            }
+        }
+        for (i = 0; i < ntracks; i++) {
+            Ent12 *d = &out->unk_28[i];
+            u32 entry = FZGX_BE16_LOAD(&e[i].unk_00);
+
+            d->unk_00 = out->unk_14 + FZGX_BE32_LOAD(&e[i].unk_04);
+            d->unk_04 = out->unk_0C + entry;
+            d->unk_08 = FZGX_BE16_LOAD(&e[i].unk_02);
+            d->unk_0A = 0;
+        }
+        for (i = 0; i < nentries; i++) {
+            Elem *d = &out->unk_0C[i];
+
+            d->unk_00 = FZGX_BE16_LOAD(&s[i].unk_00);
+            d->unk_04 = s[i].unk_04;
+            d->unk_05 = s[i].unk_05;
+            d->unk_06 = FZGX_BE16_LOAD(&s[i].unk_06);
+            d->unk_08 = FZGX_BE16_LOAD(&s[i].unk_08);
+            d->unk_0A = FZGX_BE16_LOAD(&s[i].unk_0A);
+            d->unk_0C = FZGX_BE16_LOAD(&s[i].unk_0C);
+            d->unk_0E = FZGX_BE16_LOAD(&s[i].unk_0E);
+            d->unk_14 = FZGX_BE_F32_LOAD(&s[i].unk_10);
+            d->unk_18 = FZGX_BE_F32_LOAD(&s[i].unk_14);
+            d->unk_1C = FZGX_BE32_LOAD(&s[i].unk_1C);
+            d->unk_20 = FZGX_BE32_LOAD(&s[i].unk_18);
+            d->unk_24 = FZGX_BE32_LOAD(&s[i].unk_20);
+            d->unk_10 = 0;
+            d->unk_30 = 0;
+            d->unk_2C = 0;
+            d->unk_28 = tracks != NULL ? tracks + i * nsignals : NULL;
+        }
+    }
+    return out;
+#endif
 }
 /* fzgx:end fn_1_41518 */
 
@@ -296,6 +403,17 @@ void fn_1_41850(void *arg0) {
                 fn_1_46B4(lbl_801A6410.unk_0, temp_r4_3, "motasglist.c", (0x126));
             }
         }
+#if !FZGX_RETAIL_LAYOUT
+        else {
+            /* flag 4: retail's tracks and keys point into the file; the host built copies */
+            if (list->unk_10 != 0 && list->unk_0C[0].unk_28 != NULL) {
+                fn_1_46B4(lbl_801A6410.unk_0, list->unk_0C[0].unk_28, "motasglist.c", (0x124));
+            }
+            if (list->unk_20 != NULL) {
+                fn_1_46B4(lbl_801A6410.unk_0, list->unk_20, "motasglist.c", (0x126));
+            }
+        }
+#endif
         fn_1_46B4(lbl_801A6410.unk_0, list->unk_0C, "motasglist.c", (0x128));
     } else {
         var_r27_2 = list->unk_0C;
