@@ -85,9 +85,9 @@ extern const f32 lbl_12_rodata_A6C;
 extern const f64 lbl_12_rodata_A70;
 extern const char lbl_12_rodata_A78[7];
 #include "rel/movie_module/data/lbl_12_rodata_A80.h"
-extern const u8 lbl_12_rodata_AB8[36];
-extern const u8 lbl_12_rodata_ADC[16];
-extern const u8 lbl_12_rodata_AEC[20];
+extern const u32 lbl_12_rodata_AB8[9];
+extern const u32 lbl_12_rodata_ADC[4];
+extern const u32 lbl_12_rodata_AEC[5];
 extern const char lbl_12_rodata_B00[];
 #include "rel/movie_module/data/lbl_12_rodata_B58.h"
 #include "rel/movie_module/data/lbl_12_rodata_B90.h"
@@ -802,24 +802,24 @@ __declspec(section ".rodata") const Data_lbl_12_rodata_A80 lbl_12_rodata_A80 __a
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u8 lbl_12_rodata_AB8[36] __attribute__((aligned(8))) = {
-    0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x5DU, 0xA8U, 0x00U, 0x00U, 0x5DU, 0xC0U, 0x00U, 0x00U, 0x61U, 0xA8U, 0x00U, 0x00U, 0x75U, 0x12U, 0x00U, 0x00U, 0x75U, 0x30U, 0x00U, 0x00U, 0xC3U, 0x50U, 0x00U, 0x00U, 0xEAU, 0x24U, 0x00U, 0x00U, 0xEAU, 0x60U
+__declspec(section ".rodata") const u32 lbl_12_rodata_AB8[9] __attribute__((aligned(8))) = {
+    0x00000000U, 0x00005DA8U, 0x00005DC0U, 0x000061A8U, 0x00007512U, 0x00007530U, 0x0000C350U, 0x0000EA24U, 0x0000EA60U
 };
 #pragma explicit_zero_data reset
 
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u8 lbl_12_rodata_ADC[16] __attribute__((aligned(4))) = {
-    0x00U, 0x00U, 0x00U, 0x02U, 0x00U, 0x00U, 0x00U, 0x02U, 0x00U, 0x00U, 0x00U, 0x02U, 0x00U, 0x00U, 0x00U, 0x01U
+__declspec(section ".rodata") const u32 lbl_12_rodata_ADC[4] __attribute__((aligned(4))) = {
+    0x00000002U, 0x00000002U, 0x00000002U, 0x00000001U
 };
 #pragma explicit_zero_data reset
 
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u8 lbl_12_rodata_AEC[20] __attribute__((aligned(4))) = {
-    0x00U, 0x00U, 0xACU, 0x44U, 0x00U, 0x00U, 0xBBU, 0x80U, 0x00U, 0x00U, 0x7DU, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U
+__declspec(section ".rodata") const u32 lbl_12_rodata_AEC[5] __attribute__((aligned(4))) = {
+    0x0000AC44U, 0x0000BB80U, 0x00007D00U, 0x00000000U, 0x00000000U
 };
 #pragma explicit_zero_data reset
 

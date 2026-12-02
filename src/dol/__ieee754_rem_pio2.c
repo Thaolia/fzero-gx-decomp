@@ -1,5 +1,6 @@
 
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 extern int __kernel_rem_pio2(double *, double *, int, int, int, const int *);
 
@@ -33,7 +34,7 @@ int __ieee754_rem_pio2(double x, double *y) {
     double z, w, t, r, fn;
     double tx[3];
     int e0, i, j, nx, n, ix, hx;
-    hx = *(int *)&x;
+    hx = FZGX_F64_HI(x);
     ix = hx & 0x7fffffff;
     if (ix <= 0x3fe921fb) {
         y[0] = x;
@@ -76,13 +77,13 @@ int __ieee754_rem_pio2(double x, double *y) {
         } else {
             j = ix >> 20;
             y[0] = r - w;
-            i = j - ((*(int *)&y[0] >> 20) & 0x7ff);
+            i = j - ((FZGX_F64_HI(y[0]) >> 20) & 0x7ff);
             if (i > 16) {
                 t = r;
                 r = t - fn * pio2_2;
                 w = fn * pio2_2t - ((t - r) - fn * pio2_2);
                 y[0] = r - w;
-                i = j - ((*(int *)&y[0] >> 20) & 0x7ff);
+                i = j - ((FZGX_F64_HI(y[0]) >> 20) & 0x7ff);
                 if (i > 49) {
                     t = r;
                     w = fn * pio2_3;
@@ -104,9 +105,9 @@ int __ieee754_rem_pio2(double x, double *y) {
         y[0] = y[1] = x - x;
         return 0;
     }
-    *(1 + (int *)&z) = *(1 + (int *)&x);
+    FZGX_F64_LO(z) = FZGX_F64_LO(x);
     e0 = (ix >> 20) - 1046;
-    *(int *)&z = ix - (e0 << 20);
+    FZGX_F64_HI(z) = ix - (e0 << 20);
     for (i = 0; i < 2; i++) {
         tx[i] = (double)(int)z;
         z = (z - tx[i]) * two24;

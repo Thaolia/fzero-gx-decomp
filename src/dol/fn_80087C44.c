@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/fn_80087C44.c --- */
@@ -23,11 +24,11 @@ double fn_80087C44(double x, double y, int iy) {
     double s;
     int ix;
     int hx;
-    hx = *(int *)&x;
+    hx = FZGX_F64_HI(x);
     ix = hx & 0x7fffffff;
     if (ix < 0x3e300000) {
         if ((int)x == 0) {
-            if (((ix | *(1 + (int *)&x)) | (iy + 1)) == 0)
+            if (((ix | FZGX_F64_LO(x)) | (iy + 1)) == 0)
                 return one / fabs(x);
             else
                 return (iy == 1) ? x : -one / x;
@@ -61,10 +62,10 @@ double fn_80087C44(double x, double y, int iy) {
         double a;
         double t;
         z = w;
-        *(1 + (int *)&z) = 0;
+        FZGX_F64_LO(z) = 0;
         v = r - (z - x);
         t = a = -1.0 / w;
-        *(1 + (int *)&t) = 0;
+        FZGX_F64_LO(t) = 0;
         s = 1.0 + t * z;
         return t + a * (s + t * v);
     }

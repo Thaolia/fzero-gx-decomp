@@ -25,7 +25,7 @@ typedef struct {
     u8 *at_48;
     u8 *at_4C;
     u8 *at_50;
-    u32 at_54;
+    u8 *at_54;
 } Data_lbl_1_data_2AB54;
 extern Data_lbl_1_data_2AB54 lbl_1_data_2AB54;
 

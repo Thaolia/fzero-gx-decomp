@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dol/av_vertex_format.h"
@@ -34,7 +35,7 @@ extern void fn_80072A50(u32, u32, u32, u32, u32);
 #define AVDISP_COLOR_WORD (*arg0)
 #else
 #define AVDISP_COLOR_PARAM AvDispCacheColor color
-#define AVDISP_COLOR_WORD (*(u32 *)&color)
+#define AVDISP_COLOR_WORD FZGX_BE32_LOAD(&color)
 #endif
 
 struct fn_800725DC_lbl_8019E250 {

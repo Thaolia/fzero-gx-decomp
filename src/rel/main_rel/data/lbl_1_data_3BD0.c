@@ -2,7 +2,9 @@
 #include "types.h"
 
 extern u8 lbl_1_data_3BD0[0x498];
-extern u8 lbl_1_data_4068[4];
+/* the camera editor's state: the angle word, the report's first value and the selected item */
+struct Lbl_1_data_4068 { u16 angle; u8 value; u8 selected; };
+extern struct Lbl_1_data_4068 lbl_1_data_4068;
 extern char lbl_1_data_406C[91];
 
 
@@ -16,8 +18,8 @@ __declspec(section ".data") u8 lbl_1_data_3BD0[0x498] __attribute__((aligned(8))
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u8 lbl_1_data_4068[4] __attribute__((aligned(8))) = {
-    0xF0U, 0x00U, 0x09U, 0x03U
+__declspec(section ".data") struct Lbl_1_data_4068 lbl_1_data_4068 __attribute__((aligned(8))) = {
+    0xF000, 0x09, 0x03
 };
 #pragma explicit_zero_data reset
 

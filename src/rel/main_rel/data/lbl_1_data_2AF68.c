@@ -57,9 +57,7 @@ extern u8 lbl_1_data_2A774[];
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2AF68 lbl_1_data_2AF68 __attribute__((aligned(8))) = {
-    0x62675F77U,
-    0x696E5F67U,
-    0x78000000U,
+    "bg_win_gx",
     0x00000000U,
     (u8 *)&lbl_1_data_2AEC4,
     (u8 *)&lbl_1_data_2AECC,

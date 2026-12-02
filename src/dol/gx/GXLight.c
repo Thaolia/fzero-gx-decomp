@@ -1,6 +1,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/gx/GXPriv.h>
 #include "types.h"
+#include "fzgx_endian.h"
 #include "psvec_fifo.h"
 #include "dolphin/hw_regs.h"
 #include <types.h>
@@ -154,7 +155,7 @@ void fn_80035690(GXLightObj *lt_obj, f32 nx, f32 ny, f32 nz) {
 void fn_800356AC(GXLightObj *lt_obj, GXColor color) {
     struct __GXLightObjInt_struct *obj = (struct __GXLightObjInt_struct *)lt_obj;
 
-    obj->Color = *(u32 *)&color;
+    obj->Color = FZGX_BE32_LOAD(&color);
 }
 
 void fn_800356B8(void *light_obj, u32 light_id) {
@@ -180,13 +181,13 @@ void fn_80035734(s32 chan, GXColor color) {
     switch (chan) {
     case 0:
         reg = gx->ambColor[0];
-        rgb = *(u32 *)&color >> 8;
+        rgb = FZGX_BE32_LOAD(&color) >> 8;
         SET_REG_FIELD(reg, 24, 8, rgb);
         index = 0;
         break;
     case 1:
         reg = gx->ambColor[1];
-        rgb = *(u32 *)&color >> 8;
+        rgb = FZGX_BE32_LOAD(&color) >> 8;
         SET_REG_FIELD(reg, 24, 8, rgb);
         index = 1;
         break;
@@ -201,11 +202,11 @@ void fn_80035734(s32 chan, GXColor color) {
         index = 1;
         break;
     case 4:
-        reg = *(u32 *)&color;
+        reg = FZGX_BE32_LOAD(&color);
         index = 0;
         break;
     case 5:
-        reg = *(u32 *)&color;
+        reg = FZGX_BE32_LOAD(&color);
         index = 1;
         break;
     default:
@@ -226,13 +227,13 @@ void fn_80035828(s32 chan, GXColor color) {
     switch (chan) {
     case 0:
         reg = gx->matColor[0];
-        rgb = *(u32 *)&color >> 8;
+        rgb = FZGX_BE32_LOAD(&color) >> 8;
         SET_REG_FIELD(reg, 24, 8, rgb);
         index = 0;
         break;
     case 1:
         reg = gx->matColor[1];
-        rgb = *(u32 *)&color >> 8;
+        rgb = FZGX_BE32_LOAD(&color) >> 8;
         SET_REG_FIELD(reg, 24, 8, rgb);
         index = 1;
         break;
@@ -247,11 +248,11 @@ void fn_80035828(s32 chan, GXColor color) {
         index = 1;
         break;
     case 4:
-        reg = *(u32 *)&color;
+        reg = FZGX_BE32_LOAD(&color);
         index = 0;
         break;
     case 5:
-        reg = *(u32 *)&color;
+        reg = FZGX_BE32_LOAD(&color);
         index = 1;
         break;
     default:

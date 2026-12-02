@@ -165,7 +165,12 @@ FZGX_OWNER(camera_flag_1);
 #define fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
 #endif
 u16 fn_1_B724_fzgx_pool_gap_104A;
+#ifdef __MWERKS__
 CamCtl fn_1_B724__fn_1_B724_lbl_1_bss_104C;
+#else
+FZGX_OWNER(lbl_1_bss_104C);
+#define fn_1_B724__fn_1_B724_lbl_1_bss_104C (*(CamCtl *)(lbl_1_bss_104C__fzgx_owner + 0x0))
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
@@ -508,7 +513,12 @@ FZGX_OWNER(lbl_1_bss_104C);
 #define fn_1_BD54__fn_1_BD54_fzgx_obj_lbl_1_bss_104C (*(u8 (*)[16])(lbl_1_bss_104C__fzgx_owner + 0x0))
 #define fn_1_BD54__fn_1_BD54_lbl_1_bss_104C__fzgx_offset_10 (*(u8 (*)[48])(lbl_1_bss_104C__fzgx_owner + 0x10))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_BD54__fn_1_BD54_lbl_1_bss_108C[52];
+#else
+FZGX_OWNER(lbl_1_bss_108C);
+#define fn_1_BD54__fn_1_BD54_lbl_1_bss_108C (*(u8 (*)[52])(lbl_1_bss_108C__fzgx_owner + 0x0))
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
@@ -1080,9 +1090,19 @@ FZGX_OWNER(camera_flag_1);
 #define fn_1_C3B8__fn_1_C3B8_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
 #endif
 u16 fn_1_C3B8_fzgx_pool_lbl_1_bss_1010_gap_104A;
+#ifdef __MWERKS__
 C3B8CamCtl fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C;
+#else
+FZGX_OWNER(lbl_1_bss_104C);
+#define fn_1_C3B8__fn_1_C3B8_lbl_1_bss_104C (*(C3B8CamCtl *)(lbl_1_bss_104C__fzgx_owner + 0x0))
+#endif
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_108C[13];
+#ifdef __MWERKS__
 CamSway fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0;
+#else
+FZGX_OWNER(lbl_1_bss_10C0);
+#define fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10C0 (*(CamSway *)(lbl_1_bss_10C0__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 C3B8CamKey fn_1_C3B8__fn_1_C3B8_fzgx_obj_lbl_1_bss_10D8[2];
 u32 fn_1_C3B8__fn_1_C3B8_lbl_1_bss_10D8__fzgx_offset_48[10];
@@ -1236,7 +1256,12 @@ FZGX_OWNER(camera_flag_1);
 #define fn_1_C770__fn_1_C770_fzgx_obj_camera_flag_1 (*(u8 *)(camera_flag_1__fzgx_owner + 0x0))
 #endif
 u16 fn_1_C770_fzgx_pool_lbl_1_bss_1010_gap_104A;
+#ifdef __MWERKS__
 C770CamCtl fn_1_C770__fn_1_C770_lbl_1_bss_104C;
+#else
+FZGX_OWNER(lbl_1_bss_104C);
+#define fn_1_C770__fn_1_C770_lbl_1_bss_104C (*(C770CamCtl *)(lbl_1_bss_104C__fzgx_owner + 0x0))
+#endif
 u8 fn_1_C770__fn_1_C770_lbl_1_bss_108C[52];
 f32 fn_1_C770__fn_1_C770_lbl_1_bss_10C0[6];
 #ifdef __MWERKS__
@@ -1312,8 +1337,14 @@ static void fn_1_C770_fzgx_pool_tail(f64 *d, f32 *f) {
 /* the TU's .data from lbl_1_data_4068: the editor's bytes (item 1's value, the selected item),
  * then the report formats ahead of this function's strings */
 u16 fn_1_C770_fzgx_pool_lbl_1_data_4068 = 0xF000;
+#ifdef __MWERKS__
 u8 fn_1_C770_fzgx_pool_data_406A = 9;
 u8 fn_1_C770_fzgx_pool_data_406B = 3;
+#else
+FZGX_OWNER(lbl_1_data_4068);
+#define fn_1_C770_fzgx_pool_data_406A (*(u8 *)(lbl_1_data_4068__fzgx_owner + 0x2))
+#define fn_1_C770_fzgx_pool_data_406B (*(u8 *)(lbl_1_data_4068__fzgx_owner + 0x3))
+#endif
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
@@ -1458,8 +1489,14 @@ void fn_1_C770(void) {
 
 /* fzgx:begin fn_1_CC5C */
 u16 fn_1_CC5C_fzgx_pool_lbl_1_data_4068 = 0xF000;
+#ifdef __MWERKS__
 u8 fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_cursor = 9;
 u8 fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_selected = 3;
+#else
+FZGX_OWNER(lbl_1_data_4068);
+#define fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_cursor (*(u8 *)(lbl_1_data_4068__fzgx_owner + 0x2))
+#define fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_selected (*(u8 *)(lbl_1_data_4068__fzgx_owner + 0x3))
+#endif
 u8 fn_1_CC5C__fzgx_pool_fn_1_CC5C_menu_data_pad[0x1BC] = {
     0x09, 0x7B, 0x20, 0x25, 0x33, 0x64, 0x2C, 0x20, 0x25, 0x31, 0x2E, 0x33, 0x66, 0x2C, 0x20, 0x7B,
     0x20, 0x20, 0x30, 0x2C, 0x7B, 0x20, 0x20, 0x25, 0x38, 0x2E, 0x33, 0x66, 0x2C, 0x20, 0x25, 0x38,

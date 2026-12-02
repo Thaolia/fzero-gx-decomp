@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 #include <types.h>
 
 
@@ -88,10 +89,10 @@ double fn_8008596C(double x) {
     double df;
     int hx;
     int ix;
-    hx = *(int *)&x;
+    hx = FZGX_F64_HI(x);
     ix = hx & 0x7fffffff;
     if (ix >= 0x3ff00000) {
-        if (((ix - 0x3ff00000) | *(1 + (int *)&x)) == 0) {
+        if (((ix - 0x3ff00000) | FZGX_F64_LO(x)) == 0) {
             if (hx > 0)
                 return 0.0;
             else
@@ -119,7 +120,7 @@ double fn_8008596C(double x) {
         z = (one - x) * 0.5;
         s = sqrt(z);
         df = s;
-        *(1 + (int *)&df) = 0;
+        FZGX_F64_LO(df) = 0;
         c = (z - df * df) / (s + df);
         p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
         q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));

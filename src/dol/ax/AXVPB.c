@@ -1,5 +1,6 @@
 #include "dolphin/hw_regs.h"
 #include "types.h"
+#include "fzgx_interior.h"
 
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);
@@ -474,10 +475,19 @@ struct fn_80022EA4_Entry {
 
 /* lbl_80164D60 is four tables that the retail TU defined, so MWCC addresses them off one section base:
  * 0x40 blocks of 0xEC bytes, 0x40 buffers of 0x40 and of 0x100 bytes, then 0x40 entries of 0x224 bytes */
+#ifdef __MWERKS__
 struct fn_80022EA4_Block fzgx_obj_lbl_80164D60[0x40];
 u8 fzgx_obj_lbl_80164D60__fzgx_offset_3B00[0x40][0x40];
 u8 fzgx_obj_lbl_80164D60__fzgx_offset_4B00[0x40][0x100];
 struct fn_80022EA4_Entry fzgx_obj_lbl_80164D60__fzgx_offset_8B00[0x40];
+#else
+/* the tables are views of lbl_80164D60, which the other AX code reads and writes */
+FZGX_OWNER(lbl_80164D60);
+#define fzgx_obj_lbl_80164D60 (*(struct fn_80022EA4_Block (*)[0x40])(lbl_80164D60__fzgx_owner + 0x0))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_3B00 (*(u8 (*)[0x40][0x40])(lbl_80164D60__fzgx_owner + 0x3B00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_4B00 (*(u8 (*)[0x40][0x100])(lbl_80164D60__fzgx_owner + 0x4B00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_8B00 (*(struct fn_80022EA4_Entry (*)[0x40])(lbl_80164D60__fzgx_owner + 0x8B00))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void layout____bss_0(void) {

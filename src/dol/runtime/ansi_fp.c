@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 #include "msl/decimal_internal.h"
 
 static f64 lbl_8015AF98[8] __attribute__((aligned(8))) = {
@@ -99,14 +100,14 @@ static inline int __fpclassifyf(f32 x) {
 }
 
 static inline int __fpclassifyd(f64 x) {
-    switch (*(int *)&x & 0x7FF00000) {
+    switch (FZGX_F64_HI(x) & 0x7FF00000) {
     case 0x7FF00000: {
-        if ((*(int *)&x & 0x000FFFFF) || (*(1 + (int *)&x) & 0xFFFFFFFF))
+        if ((FZGX_F64_HI(x) & 0x000FFFFF) || (FZGX_F64_LO(x) & 0xFFFFFFFF))
             return 1;
         return 2;
     }
     case 0: {
-        if ((*(int *)&x & 0x000FFFFF) || (*(1 + (int *)&x) & 0xFFFFFFFF))
+        if ((FZGX_F64_HI(x) & 0x000FFFFF) || (FZGX_F64_LO(x) & 0xFFFFFFFF))
             return 5;
         return 3;
     }
@@ -473,7 +474,7 @@ static inline void __ull2dec(decimal *result, u64 val) {
 }
 
 void __num2dec_internal(decimal *d, f64 x) {
-    s8 sign = (s8)(((int)(*(int *)&x & 0x80000000)) != 0);
+    s8 sign = (s8)(((int)(FZGX_F64_HI(x) & 0x80000000)) != 0);
     if (x == 0) {
         d->sign = sign;
         d->exp = 0;

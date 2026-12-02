@@ -116,7 +116,7 @@ __declspec(section ".data") Data_lbl_1_data_2AA24 lbl_1_data_2AA24 __attribute__
     (u8 *)&lbl_1_data_2A988,
     (u8 *)&lbl_1_data_2AA14,
     (u8 *)&lbl_1_data_2A988,
-    0x00000000U
+    NULL
 };
 #pragma explicit_zero_data reset
 
@@ -229,7 +229,7 @@ __declspec(section ".data") Data_lbl_1_data_2AB54 lbl_1_data_2AB54 __attribute__
     (u8 *)&lbl_1_data_2AA7C,
     (u8 *)&lbl_1_data_2AB40,
     (u8 *)&lbl_1_data_2AA7C,
-    0x00000000U
+    NULL
 };
 #pragma explicit_zero_data reset
 

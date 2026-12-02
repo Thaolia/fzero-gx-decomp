@@ -23,7 +23,7 @@ typedef struct {
     void (*at_3C)(void);
     void (*at_40)(void);
     void (*at_44)(void);
-    u32 at_48;
+    void (*at_48)(void);
 } Data_lbl_12_rodata_E34;
 extern const Data_lbl_12_rodata_E34 lbl_12_rodata_E34;
 

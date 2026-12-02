@@ -944,9 +944,7 @@ __declspec(section ".data") char lbl_1_data_2C818[10] __attribute__((aligned(8))
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2C824 lbl_1_data_2C824 __attribute__((aligned(4))) = {
-    0x53414E44U,
-    0x5F424952U,
-    0x44000000U,
+    "SAND_BIRD",
     (u8 *)&lbl_1_data_2C7F8,
     0x00000003U,
     (u8 *)&lbl_1_data_2C7BC,

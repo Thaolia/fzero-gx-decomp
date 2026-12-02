@@ -119,8 +119,7 @@ __declspec(section ".data") char lbl_1_data_2CC68[8] __attribute__((aligned(8)))
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2CC70 lbl_1_data_2CC70 __attribute__((aligned(8))) = {
-    0x535F4752U,
-    0x49440000U,
+    "S_GRID",
     0x00000001U,
     (u8 *)&lbl_1_data_2CC68,
     0x00000001U,
@@ -141,8 +140,7 @@ __declspec(section ".data") char lbl_1_data_2CC90[9] __attribute__((aligned(8)))
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2CC9C lbl_1_data_2CC9C __attribute__((aligned(4))) = {
-    0x535F4752U,
-    0x49443200U,
+    "S_GRID2",
     0x00000001U,
     (u8 *)&lbl_1_data_2CC90,
     0x00000001U,

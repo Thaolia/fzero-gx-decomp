@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 #include "fzgx_rgba8.h"
 #include "rel/customize/globals.h"
 #include "rel/main_rel/globals.h"
@@ -2463,7 +2464,7 @@ struct fn_3_1F958_lbl_801A66A0 {u32 unk_0;};
 struct fn_3_1F958_lbl_1_bss_38460 {uptr pad_0[3]; uptr unk_C;};
 
 static inline f32 uint_float(u32 x, f64 bias) {
- union { f64 d; struct { u32 hi,lo; } w; } v;
+ FzgxF64Words v;
  v.w.hi=0x43300000;
  v.w.lo=x;
  return (v.d-bias);

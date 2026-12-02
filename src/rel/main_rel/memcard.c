@@ -37,6 +37,7 @@
 #include "dolphin/types.h"
 #include "dolphin/dvd.h"
 #include "font_color.h"
+#include "fzgx_endian.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/card.h"
 #include "dolphin/card/CARDPriv.h"
@@ -11238,7 +11239,7 @@ fn_1_4AE0C(lbl_1_data_3B74C[87][lbl_801A66B4]);
 fn_1_496FC((slide + 360), y);
 fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/\202R\201`\202P\202R/bcffffff/"));
 }
-fade = ((0x3d8)==0x3d4 ? color_header[0] : color_fade[0]) ;
+fade = FZGX_BE32_WORD(((0x3d8)==0x3d4 ? color_header[0] : color_fade[0])) ;
 ((u8 *)&fade)[3] = (255.0f * alpha);
 fn_1_4D274(*(Color *)&fade, 40.0f );
 fn_1_4AEC0(0);
@@ -14311,20 +14312,20 @@ static inline s32 card_writable(void) {
 }
 
 s32 fn_1_C24A4(void) {
-    static const u32 color_608[1] = {0xFFFFFFFF};
-    static const u32 color_60C[1] = {0x0000FF00};
-    static const u32 color_610[1] = {0x00FFFF00};
-    static const u32 color_614[1] = {0x0000FF00};
-    static const u32 color_618[1] = {0x00FFFF00};
-    static const u32 color_61C[1] = {0x0000FF00};
-    static const u32 color_620[1] = {0x00FFFF00};
-    static const u32 color_624[1] = {0x0000FF00};
-    static const u32 color_628[1] = {0x00FFFF00};
-    static const u32 color_62C[1] = {0x000000FF};
-    static const u32 color_630[1] = {0x000000FF};
-    static const u32 color_634[1] = {0x000000FF};
-    static const u32 color_638[1] = {0x000000FF};
-    static const u32 color_63C[1] = {0xFFFF00FF};
+    static const u32 color_608[1] = {FZGX_BE32_WORD(0xFFFFFFFF)};
+    static const u32 color_60C[1] = {FZGX_BE32_WORD(0x0000FF00)};
+    static const u32 color_610[1] = {FZGX_BE32_WORD(0x00FFFF00)};
+    static const u32 color_614[1] = {FZGX_BE32_WORD(0x0000FF00)};
+    static const u32 color_618[1] = {FZGX_BE32_WORD(0x00FFFF00)};
+    static const u32 color_61C[1] = {FZGX_BE32_WORD(0x0000FF00)};
+    static const u32 color_620[1] = {FZGX_BE32_WORD(0x00FFFF00)};
+    static const u32 color_624[1] = {FZGX_BE32_WORD(0x0000FF00)};
+    static const u32 color_628[1] = {FZGX_BE32_WORD(0x00FFFF00)};
+    static const u32 color_62C[1] = {FZGX_BE32_WORD(0x000000FF)};
+    static const u32 color_630[1] = {FZGX_BE32_WORD(0x000000FF)};
+    static const u32 color_634[1] = {FZGX_BE32_WORD(0x000000FF)};
+    static const u32 color_638[1] = {FZGX_BE32_WORD(0x000000FF)};
+    static const u32 color_63C[1] = {FZGX_BE32_WORD(0xFFFF00FF)};
     f32 v2;
     uptr v3;
     uptr v4;

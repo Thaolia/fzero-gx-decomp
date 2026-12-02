@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/floor.c --- */
@@ -12,8 +13,8 @@ double floor(double x) {
     int j0;
     unsigned int i;
     unsigned int j;
-    i0 = *(int *)&x;
-    i1 = *(1 + (int *)&x);
+    i0 = FZGX_F64_HI(x);
+    i1 = FZGX_F64_LO(x);
     j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;
     if (j0 < 20) {
         if (j0 < 0) {
@@ -58,7 +59,7 @@ double floor(double x) {
             i1 &= ~i;
         }
     }
-    *(int *)&x = i0;
-    *(1 + (int *)&x) = i1;
+    FZGX_F64_HI(x) = i0;
+    FZGX_F64_LO(x) = i1;
     return x;
 }

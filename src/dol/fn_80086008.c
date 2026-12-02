@@ -9,6 +9,7 @@
  * ====================================================
  */
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 /* MSL __float_nan / __float_huge */
 extern unsigned long lbl_801A6648[];
@@ -19,8 +20,8 @@ extern double ldexp(double, int);
 #define NAN (*(float *)lbl_801A6648)
 #define INFINITY (*(float *)lbl_801A664C)
 #define errno lbl_801A6DE0
-#define __HI(x) *(int *)&x
-#define __LO(x) *(1 + (int *)&x)
+#define __HI(x) FZGX_F64_HI(x)
+#define __LO(x) FZGX_F64_LO(x)
 
 static const double lbl_800953D8[] = {1.0, 1.5};
 static const double lbl_800953D8__fzgx_offset_10[] = {0.0, 5.84962487220764160156e-01};

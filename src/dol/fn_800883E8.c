@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/ldexp.c --- */
@@ -7,13 +8,13 @@ enum { FP_NAN = 1, FP_INFINITE = 2, FP_ZERO = 3, FP_NORMAL = 4, FP_SUBNORMAL = 5
 extern double fn_80087E58(double, double);
 
 static inline int classify_double(double value) {
-    switch (*(int *)&value & 0x7ff00000) {
+    switch (FZGX_F64_HI(value) & 0x7ff00000) {
     case 0x7ff00000:
-        if ((*(int *)&value & 0x000fffff) || *(1 + (int *)&value))
+        if ((FZGX_F64_HI(value) & 0x000fffff) || FZGX_F64_LO(value))
             return FP_NAN;
         return FP_INFINITE;
     case 0:
-        if ((*(int *)&value & 0x000fffff) || *(1 + (int *)&value))
+        if ((FZGX_F64_HI(value) & 0x000fffff) || FZGX_F64_LO(value))
             return FP_SUBNORMAL;
         return FP_ZERO;
     }

@@ -10046,13 +10046,24 @@ static union { u8 v[0xA8]; u32 w[42]; } fzgx_pool_init_fzgx_obj_lbl_3_data_0 = {
     0x00, 0x1E, 0x00, 0x1F, 0x00, 0x20, 0x00, 0x21, 0x00, 0x22, 0x00, 0x23, 0x00, 0x24, 0x00, 0x25,
     0x00, 0x26, 0x00, 0x27, 0x00, 0x28, 0xFF, 0xFF
 }};
+#ifdef __MWERKS__
 static union { s16 v[6]; u32 w[3]; } fzgx_pool_init_fzgx_obj_lbl_3_data_A8 = {{-1, 0x0, -1, -1, -1, -1}};  /* fzgx-allow: A1 retail data bytes and bindings */
+#else
+/* fn_3_990C writes the timer and the sound handle that the other functions read as lbl_3_data_A8 and lbl_3_data_B8 */
+FZGX_OWNER(lbl_3_data_A8);
+#define fzgx_obj_lbl_3_data_A8 (*(s16 (*)[6])(lbl_3_data_A8__fzgx_owner + 0x0))
+#endif
 static union { u32 w[1]; s32 v; } fzgx_pool_init_fzgx_obj_lbl_3_data_B4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF
 }};
+#ifdef __MWERKS__
 static union { u32 w[1]; s32 v; } fzgx_pool_init_fzgx_obj_lbl_3_data_B8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF
 }};
+#else
+FZGX_OWNER(lbl_3_data_B8);
+#define fzgx_obj_lbl_3_data_B8 (*(s32 *)(lbl_3_data_B8__fzgx_owner + 0x0))
+#endif
 static union { struct { u32 w_0[41]; void *p_A4[6]; u32 w_BC[44]; void *p_16C[6]; u32 w_184[41]; void *p_228[6]; u32 w_240[24]; void *p_2A0[6]; u32 w_2B8[30]; void *p_330[6]; u32 w_348[17]; void *p_38C[6]; u32 w_3A4[116]; void *p_574[6]; u32 w_58C[22]; void *p_5E4[6]; u32 w_5FC[33]; void *p_680[6]; u32 w_698[26]; void *p_700[6]; u32 w_718[33]; void *p_79C[6]; u32 w_7B4[28]; void *p_824[6]; u32 w_83C[11]; void *p_868[6]; u32 w_880[31]; void *p_8FC[6]; u32 w_914[36]; void *p_9A4[6]; u32 w_9BC[18]; void *p_A04[6]; u32 w_A1C[21]; void *p_A70[6]; u32 w_A88[82]; void *p_BD0[6]; u32 w_BE8[37]; void *p_C7C[6]; u32 w_C94[22]; void *p_CEC[6]; u32 w_D04[14]; void *p_D3C[6]; u32 w_D54[3]; void *p_D60[6]; u32 w_D78[3]; void *p_D84[6]; u32 w_D9C[10]; void *p_DC4[12]; u32 w_DF4[20]; void *p_E44[6]; u32 w_E5C[135]; void *p_1078[10]; u32 w_10A0[1]; void *p_10A4[1]; u32 w_10A8[30]; } r; u32 w[1096]; u8 v[0x11DC - 0xBC]; } fzgx_pool_init_fzgx_obj_lbl_3_data_BC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF, 0xFFFFFFFF, 0xFFFF0000, 0x52657475, 0x726E2074, 0x6F207072, 0x6576696F, 0x75732073,
     0x63726565, 0x6E0A7769, 0x74686F75, 0x74207361, 0x76696E67, 0x20636861, 0x6E676573, 0x2E204F4B,
@@ -10270,9 +10281,13 @@ static union { char v[0xC]; u32 w[3]; } fzgx_pool_init_fzgx_obj_lbl_3_data_18A4 
 static union { char v[0x10]; u32 w[4]; } fzgx_pool_init_fzgx_obj_lbl_3_data_18B0 = {"carcmntex.tpl"};  /* fzgx-allow: A1 retail data bytes and bindings */
 static union { char v[0x10]; u32 w[4]; } fzgx_pool_init_fzgx_obj_lbl_3_data_18C0 = {"..\0" "\0" "chara\0" "\0" "\0" "%s_f"};  /* fzgx-allow: A1 retail data bytes and bindings */
 #define fzgx_obj_lbl_3_data_0 fzgx_pool_init_fzgx_obj_lbl_3_data_0.v
+#ifdef __MWERKS__
 #define fzgx_obj_lbl_3_data_A8 fzgx_pool_init_fzgx_obj_lbl_3_data_A8.v
+#endif
 #define fzgx_obj_lbl_3_data_B4 fzgx_pool_init_fzgx_obj_lbl_3_data_B4.v
+#ifdef __MWERKS__
 #define fzgx_obj_lbl_3_data_B8 fzgx_pool_init_fzgx_obj_lbl_3_data_B8.v
+#endif
 #define fzgx_obj_lbl_3_data_BC fzgx_pool_init_fzgx_obj_lbl_3_data_BC.v
 #define fzgx_obj_lbl_3_data_11DC fzgx_pool_init_fzgx_obj_lbl_3_data_11DC.v
 #define fzgx_obj_lbl_3_data_1678 fzgx_pool_init_fzgx_obj_lbl_3_data_1678.v

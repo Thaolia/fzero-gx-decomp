@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
@@ -1668,7 +1669,7 @@ void fn_1_EE44(struct fn_1_EE44_Arg0 *arg0, f32 arg1) {
     f64 value;
     s16 rotation;
     /* WARNING: compiler-diff device, not original code: hand-built int-to-double conversion against the rodata pool base; not rewritten (pool-mapped constants) */
-    union { f64 d; struct { u32 hi, lo; } w; } conversion;
+    FzgxF64Words conversion;
     p_lbl_1_data_43B8 = (Obj_1_data_43B8 *)&lbl_1_data_43B8;
     p_lbl_1_rodata_4E0 = (u8 *)((f32 *)&lbl_1_rodata_4E0);
     arg0->unk_C &= 0x7FFFFFFF;

@@ -313,7 +313,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
         u32 v = FZGX_BE32_LOAD(&en->unk_0);
         if (v + 0x10000 == 0xFFFF) {
             en->unk_0 = 0;
-            en->unk_4 = lbl_801A6628[0];
+            en->unk_4 = FZGX_MMU_HANDLE(((u8 **)lbl_801A6628)[0]);
         } else {
             base = out->unk_4 + v;
             en->unk_0 = base;

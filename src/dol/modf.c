@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/ldexp.c --- */
@@ -7,13 +8,13 @@ enum { FP_NAN = 1, FP_INFINITE = 2, FP_ZERO = 3, FP_NORMAL = 4, FP_SUBNORMAL = 5
 extern double fn_80087E58(double, double);
 
 static inline int classify_double(double value) {
-    switch (*(int *)&value & 0x7ff00000) {
+    switch (FZGX_F64_HI(value) & 0x7ff00000) {
     case 0x7ff00000:
-        if ((*(int *)&value & 0x000fffff) || *(1 + (int *)&value))
+        if ((FZGX_F64_HI(value) & 0x000fffff) || FZGX_F64_LO(value))
             return FP_NAN;
         return FP_INFINITE;
     case 0:
-        if ((*(int *)&value & 0x000fffff) || *(1 + (int *)&value))
+        if ((FZGX_F64_HI(value) & 0x000fffff) || FZGX_F64_LO(value))
             return FP_SUBNORMAL;
         return FP_ZERO;
     }
@@ -41,42 +42,42 @@ double modf(double x, double *iptr) {
     int i1;
     int j0;
     unsigned int i;
-    i0 = *(int *)&x;
-    i1 = *(1 + (int *)&x);
+    i0 = FZGX_F64_HI(x);
+    i1 = FZGX_F64_LO(x);
     j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;
     if (j0 < 20) {
         if (j0 < 0) {
-            *(int *)iptr = i0 & 0x80000000;
-            *(1 + (int *)iptr) = 0;
+            FZGX_F64_HI(*iptr) = i0 & 0x80000000;
+            FZGX_F64_LO(*iptr) = 0;
             return x;
         } else {
             i = 0x000fffff >> j0;
             if (((i0 & i) | i1) == 0) {
                 *iptr = x;
-                *(int *)&x &= 0x80000000;
-                *(1 + (int *)&x) = 0;
+                FZGX_F64_HI(x) &= 0x80000000;
+                FZGX_F64_LO(x) = 0;
                 return x;
             } else {
-                *(int *)iptr = i0 & ~i;
-                *(1 + (int *)iptr) = 0;
+                FZGX_F64_HI(*iptr) = i0 & ~i;
+                FZGX_F64_LO(*iptr) = 0;
                 return x - *iptr;
             }
         }
     } else if (j0 > 51) {
         *iptr = x * one;
-        *(int *)&x &= 0x80000000;
-        *(1 + (int *)&x) = 0;
+        FZGX_F64_HI(x) &= 0x80000000;
+        FZGX_F64_LO(x) = 0;
         return x;
     } else {
         i = (unsigned int)0xffffffff >> (j0 - 20);
         if ((i1 & i) == 0) {
             *iptr = x;
-            *(int *)&x &= 0x80000000;
-            *(1 + (int *)&x) = 0;
+            FZGX_F64_HI(x) &= 0x80000000;
+            FZGX_F64_LO(x) = 0;
             return x;
         } else {
-            *(int *)iptr = i0;
-            *(1 + (int *)iptr) = i1 & ~i;
+            FZGX_F64_HI(*iptr) = i0;
+            FZGX_F64_LO(*iptr) = i1 & ~i;
             return x - *iptr;
         }
     }
