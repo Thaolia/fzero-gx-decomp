@@ -103,7 +103,7 @@ typedef struct {
     u32 unk_10;
     u8 pad_14[0x20];
     u32 unk_34;
-    void *unk_38;
+    u32 unk_38;
     u8 pad_3c[0x18];
     s16 unk_54;
     u8 pad_56[0x4];
@@ -127,7 +127,7 @@ typedef struct {
 /* _prologue */
 typedef struct {
     u8 pad38[0x38];
-    Fn1_61E60Node *unk_38;
+    u32 unk_38;
 } Fn1_61E60Object;
 
 /* fn_1_584D4 */
@@ -614,7 +614,7 @@ typedef struct {
     u32 unk_10;
     u8 pad_14[0x20];
     u32 unk_34;
-    void *unk_38;
+    u32 unk_38;
     u8 pad_3c[0x18];
     s16 unk_54;
     u8 pad_56[0x4];
@@ -638,7 +638,7 @@ typedef struct {
 /* fn_1_5AC48 */
 typedef struct {
     u8 pad38[0x38];
-    Fn1_61E60Node_fn_1_5AC48 *unk_38;
+    u32 unk_38;
 } Fn1_61E60Object_fn_1_5AC48;
 
 /* fn_1_5AC48 */
@@ -697,7 +697,7 @@ typedef struct {
     f32 f24;
     f32 f28;
     u8 pad_2C[0x8];
-    NodeObj *unk_34;
+    u32 unk_34;
     u8 pad_38[0x4];
     u32 unk_3C;
 } SelfObj_5AF28;
@@ -810,7 +810,7 @@ typedef struct {
     f32 unk_24;
     f32 unk_28;
     u8 pad_2c[8];
-    Obj_1_5B578_Child_T *unk_34;
+    u32 unk_34;
     u8 pad_38[4];
     u32 unk_3c;
 } Obj_1_5B578_T;
@@ -1522,7 +1522,7 @@ struct fn_1_5FFB0_p {
     s32 unk_10;
     s32 unk_14;
     u8 pad_18[0x20];
-    void *unk_38;
+    u32 unk_38;
     u8 pad_3C[0x18];
     s16 unk_54;
 };
@@ -1766,7 +1766,7 @@ typedef struct {
     u32 unk_10;
     u8 pad_14[0x20];
     u32 unk_34;
-    void *unk_38;
+    u32 unk_38;
     u8 pad_3c[0x18];
     s16 unk_54;
     u8 pad_56[0x4];
@@ -1790,7 +1790,7 @@ typedef struct {
 /* fn_1_60F84 */
 typedef struct {
     u8 pad38[0x38];
-    Fn1_61E60Node_fn_1_60F84 *unk_38;
+    u32 unk_38;
 } Fn1_61E60Object_fn_1_60F84;
 
 /* fn_1_60F84 */
@@ -1859,7 +1859,7 @@ struct FxParam {
 	u8 pad_14[0x14];
 	f32 f_28;
 	u8 pad_2C[0x0C];
-	void *unk_38;
+	u32 unk_38;
 	u8 pad_3C[0x18];
 	u16 unk_54;
 	u16 unk_56;
@@ -3072,7 +3072,7 @@ typedef struct {
     u8 pad_00[0x10];
     s32 unk_10;
     u8 pad_14[0x24];
-    u8 *unk_38;
+    u32 unk_38;
     u8 pad_3C[0x18];
     s16 unk_54;
     s16 unk_56;
@@ -5227,7 +5227,7 @@ void fn_1_5AF28(SelfObj_5AF28 *arg0) {
     Vec3_5AF28 dir;
     f32 len;
 
-    r = arg0->unk_34;
+    r = (NodeObj *)FZGX_MMU_ADDR(arg0->unk_34);
     lbl_8006D9D8(&arg0->unk_3C);
     lbl_8006D7B0();
     lbl_8006E14C(arg0->f28 / r->f14);
@@ -5313,7 +5313,7 @@ void fn_1_5B30C(struct fn_1_5B30C_Arg0 *arg0) {
     uptr v1;
     f32 v2;
     u32 t3;
-    v0 = arg0->unk_34;
+    v0 = FZGX_MMU_ADDR(arg0->unk_34);
     lbl_8006D9D8((void *)((uptr)arg0 + 60));
     lbl_8006D7B0();
     lbl_8006E14C((*(f32 *)((u8 *)arg0 + 40) / *(f32 *)(v0 + 20)));
@@ -5396,7 +5396,7 @@ void fn_1_5B578(Obj_1_5B578_T *p)
     Obj_1_5B578_Entity_T *entity;
     u32 debug[12];
 
-    child = p->unk_34;
+    child = (Obj_1_5B578_Child_T *)FZGX_MMU_ADDR(p->unk_34);
     t = ((lbl_801A66A0 + p->unk_2) & 1) ? 1.0f : 0.9f;
     lbl_8006D9D8(&p->unk_3c);
     if (fn_1_54E34(&child->vec, p->unk_28) == 0) {
@@ -6598,7 +6598,7 @@ Triple pos;
 Fn183D28Vec3 rel;
 f32 z,y,x,t,f;
 f32 dx,dz,dy;
-void *car=(void *)*(sptr *)((u8 *)arg0+(0x38));
+void *car=(void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)arg0+(0x38)));
 if(H(0xb2)==1 && *(u16 *)((u8 *)car+0x214)!=0) {active=1; I(0x10)++;}
 fn_1_8636C(S(0x18),&matrix);
 fn_1_862D4(S(0x18),&pos);
@@ -7171,7 +7171,7 @@ void fn_1_5FFB0(struct fn_1_5FFB0_p *p) {
     lbl_1_bss_6C870 = 8;
     p->unk_14 = (lbl_1_bss_6C870 * (0.8f + (f32)(0.5f * (urand() / 32767.0f))));
     p->unk_10 = p->unk_14 + (f32)(lbl_1_bss_6C86C * (0.8f + (f32)(0.2f * (urand() / 32767.0f))));
-    p->unk_38 = fn_1_45D0(lbl_801A6410, 0xA0, "effect.c", 0x1254);
+    p->unk_38 = FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0xA0, "effect.c", 0x1254));
     p->unk_54 = urand() % 4;
 }
 
@@ -7745,7 +7745,7 @@ void fn_1_611EC(struct FxParam *p, u32 unused1, u32 unused2, u32 unused3)
 	p->unk_56 = fn_1_584AC();
 	p->unk_58 = fn_1_584AC();
 
-	p->unk_38 = fn_1_45D0(lbl_801A6410, 0xF0, "effect.c", 0x1573);
+	p->unk_38 = FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0xF0, "effect.c", 0x1573));
 }
 /* fzgx:end fn_1_611EC */
 
@@ -8040,8 +8040,8 @@ int fn_1_61D08(fn_1_61D08_EffectObject *obj) {
     f32 initial;
     f32 value;
 
-    obj->unk_38 = fn_1_45D0(lbl_801A6410, 0x24, "effect.c", 0x17a6);
-    child = (EffectChild *)obj->unk_38;
+    obj->unk_38 = FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x24, "effect.c", 0x17a6));
+    child = (EffectChild *)FZGX_MMU_ADDR(obj->unk_38);
     size = GXGetTexBufferSize(0x14, 0xe, 0, 0, 0);
     child->unk_20 = fn_1_45D0(lbl_801A6410, size, "effect.c", 0x17ab);
 
@@ -8068,12 +8068,12 @@ int fn_1_61D08(fn_1_61D08_EffectObject *obj) {
 // Releases the effect resources and clears the active effect references.
 
 int fn_1_61E60(Fn1_61E60Object *object) {
-    Fn1_61E60Node *node = object->unk_38;
+    Fn1_61E60Node *node = (Fn1_61E60Node *)FZGX_MMU_ADDR(object->unk_38);
 
     if (node != 0) {
         fn_1_4730(lbl_801A6410, (void *)node->unk_20, 1, "effect.c", 0x17D5);
         node->unk_20 = 0;
-        fn_1_46B4((uptr)lbl_801A6410, (void *)(object->unk_38), "effect.c", 0x17D8);
+        fn_1_46B4((uptr)lbl_801A6410, (void *)FZGX_MMU_ADDR(object->unk_38), "effect.c", 0x17D8);
         object->unk_38 = 0;
     }
 
@@ -8155,7 +8155,7 @@ void fn_1_620C8(void *arg0)
     s32 h;
     s32 hw;
     s32 hh;
-    void *tex = *(void **)((u8 *)arg0 + 0x38);
+    void *tex = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)arg0 + 0x38));
     void *obj;
     f32 col;
     f32 vp[6];
@@ -8206,7 +8206,7 @@ void fn_1_62360(void *arg0) {
  s32 i;
  struct { f32 s,c; } sc;
  f32 center,y1,y2;
- obj = *(void **)(((0x38) + ((u8 *)arg0)));
+ obj = (void *)FZGX_MMU_ADDR(*(u32 *)(((0x38) + ((u8 *)arg0))));
  lbl_8006DFE8((u8 *)arg0+0xb8);
  lbl_8006E0A4((u8 *)arg0+0x3c);
  fn_1_62794(obj);
@@ -8829,7 +8829,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         case 3: v14 = *(s16 *)(v0 + 88); break;
         default: v14 = *(s16 *)(v0 + 172); break;
         }
-        v15 = *(struct fn_1_638E8_row **)(v0 + 56);
+        v15 = (struct fn_1_638E8_row *)FZGX_MMU_ADDR(*(u32 *)(v0 + 56));
         v17 = &v15->a[v14] + fn_1_5910() * 8;
         lbl_8006DCA4();
         lbl_8006E1B0((Fn183D28Vec3 *)(v0 + 60), v17 + 1);
@@ -8876,7 +8876,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
     v47 = 32767.0f;
     v35 = 0;
     while (v35 < *(u32 *)(v0 + 20)) {
-        v38 = *(struct fn_1_638E8_row **)(v0 + 56);
+        v38 = (struct fn_1_638E8_row *)FZGX_MMU_ADDR(*(u32 *)(v0 + 56));
         v52 = &v38->a[v2] + fn_1_5910() * 8;
         v48 = v30 * *(f32 *)(v0 + 180);
         v41 = v35 / *(u32 *)(v0 + 20);
@@ -9863,7 +9863,7 @@ void fn_1_65E8C(Effect65E8C *eff) {
 
 void fn_1_660EC(ObjFx_T *this)
 {
-    u8 *sub = this->unk_38;
+    u8 *sub = (u8 *)FZGX_MMU_ADDR(this->unk_38);
     f32 scale;
     uptr g;
     u32 buf[12];

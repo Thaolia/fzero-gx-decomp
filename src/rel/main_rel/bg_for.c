@@ -760,7 +760,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
         }
     } else {
         FLAGS |= 0x400000000ULL;
-        if (fn_1_54F5C((u8 *)*(uptr *)arg0 + 8, *(f32 *)(*(uptr *)arg0 + 0x14), MAX(MAX(F(0xF4), F(0xF8)), F(0xFC))) != 0) {
+        if (fn_1_54F5C((u8 *)FZGX_MMU_ADDR(*(u32 *)arg0) + 8, *(f32 *)(FZGX_MMU_ADDR(*(u32 *)arg0) + 0x14), MAX(MAX(F(0xF4), F(0xF8)), F(0xFC))) != 0) {
             if (fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0) != 0.0f) {
                 FLAGS &= ~0x400000000ULL;
                 fn_80072558();
@@ -769,9 +769,9 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
                     return;
                 }
                 if ((FLAGS & 0x1000000ULL) != 0) {
-                    fn_1_553C4(*(void **)arg0, 1);
+                    fn_1_553C4((void *)FZGX_MMU_ADDR(*(u32 *)arg0), 1);
                 } else {
-                    fn_1_556B8(*(void **)arg0);
+                    fn_1_556B8((void *)FZGX_MMU_ADDR(*(u32 *)arg0));
                 }
             }
         }

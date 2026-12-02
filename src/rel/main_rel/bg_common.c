@@ -209,7 +209,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     Vec3f loc_8;
     s32 i;
     p_lbl_1_rodata_78D0 = &lbl_1_rodata_78D0;
-    v2 = *(u32 *)(arg0);
+    v2 = FZGX_MMU_ADDR(*(u32 *)(arg0));
     v3 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
     loc_14 = *(Vec3f *)((u8 *)arg0 + 44);
     if (((*(u32 *)((u8 *)arg0 + 8) >> 30) & 1) != 0) {
@@ -612,7 +612,7 @@ typedef struct Fn1_103D28_S1 {
 } Fn1_103D28_S1;
 
 typedef struct Fn1_103D28_S0 {
-    Fn1_103D28_S1 *link;
+    u32 link;
 } Fn1_103D28_S0;
 
 typedef struct Fn1_103D28_Obj {
@@ -643,7 +643,7 @@ void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
             count = (value < 0x14) ? value : 0x14;
             arg0->g[i] = (s32)count;
             entry = &arg0->groups[i].item;
-            node = ((Fn1_103D28_S3 *)((Fn1_103D28_S2 *)((Fn1_103D28_S1 *)((Fn1_103D28_S0 *)arg0)->link)->link)->link)->link;
+            node = ((Fn1_103D28_S3 *)((Fn1_103D28_S2 *)((Fn1_103D28_S1 *)FZGX_MMU_ADDR(((Fn1_103D28_S0 *)arg0)->link))->link)->link)->link;
             j = arg0->g[i];
             while (j > 0) {
                 lbl_8006D91C(((4.0f * j) / arg0->g[i] * 65536.0f));

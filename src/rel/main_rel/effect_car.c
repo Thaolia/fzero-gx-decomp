@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/effect_car.h"
 #include "game/vec3.h"
@@ -75,7 +76,7 @@ struct EffectCarData {
 
 struct fn_1_6F90C_EffectCar {
     u8 pad_00[0x38];
-    struct EffectCarData *data;
+    u32 data;
     Vec3 pos;
     u8 pad_48[0x5c - 0x48];
     u16 field_5c;
@@ -117,7 +118,7 @@ typedef struct Source_6D7BC {
     u8 pad_00[0x18];
     s16 unk_18;         /* 0x18 */
     u8 pad_1a[0x1e];
-    MachineState_6D7BC *unk_38; /* 0x38 */
+    u32 unk_38; /* 0x38 */
     u8 pad_3c[0xc];
     Vec3 unk_48;    /* 0x48 */
     u8 pad_54[0x64];
@@ -128,7 +129,7 @@ typedef struct Source_6D7BC {
 
 struct Fn1_714A8Car {
     u8 pad_00[0x38];
-    u8 *field_38;
+    u32 field_38;
     f32 field_3c;
     f32 field_40;
     f32 field_44;
@@ -232,7 +233,7 @@ typedef struct Fn1_71024Car {
     u8 pad_00[0x18];
     s16 unk_18;
     u8 pad_1a[0x1e];
-    u8 *unk_38;
+    u32 unk_38;
     Vec3 pos;
     Vec3 vel;
 } Fn1_71024Car;
@@ -372,8 +373,8 @@ typedef struct Fn1_680F8Arg {
     s16 unk_18;
     u16 unk_1a;
     u8 pad_1c[0x18];
-    void *unk_34;
-    u8 *unk_38;
+    u32 unk_34;
+    u32 unk_38;
     u8 unk_3c[4];
 } Fn1_680F8Arg;
 
@@ -383,7 +384,7 @@ typedef struct Fn1_680F8Entry {
     u8 pad_0e[0x0a];
     s16 unk_18;
     u8 pad_1a[0x1e];
-    u8 *unk_38;
+    u32 unk_38;
     u8 pad_3c[0xac];
 } Fn1_680F8Entry;
 
@@ -396,8 +397,8 @@ void fn_1_680F8(Fn1_680F8Arg *arg) {
     arg->unk_1a = 0xffff;
 {
     u8 *base;
-    base = arg->unk_38;
-    arg->unk_34 = fn_1_4630(lbl_801A6410, 0x300, lbl_1_data_1D8A8, 0xc7);
+    base = (u8 *)FZGX_MMU_ADDR(arg->unk_38);
+    arg->unk_34 = FZGX_MMU_HANDLE(fn_1_4630(lbl_801A6410, 0x300, lbl_1_data_1D8A8, 0xc7));
     fn_1_862D4(arg->unk_18, arg->unk_3c);
     memset( &entry, 0, sizeof(entry));
     entry.unk_18 = arg->unk_18;
@@ -405,7 +406,7 @@ void fn_1_680F8(Fn1_680F8Arg *arg) {
     p = base;
 }
     for (i = 0; i < 4; i++) {
-        entry.unk_38 = p + 0x3b4;
+        entry.unk_38 = FZGX_MMU_HANDLE(p + 0x3b4);
         fn_1_58E3C(&entry);
         p += 0x30;
     }
@@ -419,12 +420,12 @@ void fn_1_680F8(Fn1_680F8Arg *arg) {
 /* fzgx:begin fn_1_68248 */
 typedef struct Fn1_68248Arg {
     u8 pad0[0x34];
-    void *unk_34;
+    u32 unk_34;
 } Fn1_68248Arg;
 
 // Register the effect resource with the shared effect manager.
 void fn_1_68248(Fn1_68248Arg *arg) {
-    fn_1_46B4(lbl_801A6410, arg->unk_34, lbl_1_data_1D8A8, 0xe2);
+    fn_1_46B4(lbl_801A6410, (void *)FZGX_MMU_ADDR(arg->unk_34), lbl_1_data_1D8A8, 0xe2);
 }
 /* fzgx:end fn_1_68248 */
 
@@ -500,7 +501,7 @@ void fn_1_68284(uptr arg0) {
     f32 loc_8[3];
 
     id = S16_AT(arg0,0x18);
-    data = U32_AT(arg0,0x38);
+    data = FZGX_MMU_ADDR(U32_AT(arg0,0x38));
     active = 0;
     state = fn_1_868C0(id);
     level = S16_AT(state,0x3ba);
@@ -1404,7 +1405,7 @@ void fn_1_6A7A4(uptr arg0, void *arg1) {
     f32 tz, ty, tx;
     p_lbl_1_rodata_2D70 = (u8 *)&lbl_1_rodata_2D70;
     lbl_8006DD14((void *)(arg0 + 184), &loc_8);
-    v0 = *(u32 *)(arg0 + 56);
+    v0 = FZGX_MMU_ADDR(*(u32 *)(arg0 + 56));
     fn_1_868C0((s8)*(s16 *)((u8 *)arg0 + 24));
     t2 = fn_1_58C4();
     v1 = t2;
@@ -1732,7 +1733,7 @@ void fn_1_6AF70(uptr arg0, void * arg1) {
     p_lbl_1_rodata_2D70 = (const struct fn_1_6AF70_lbl_1_rodata_2D70 *)&(*((const struct fn_1_6AF70_lbl_1_rodata_2D70 *)&lbl_1_rodata_2D70));
     total = (0.0f);
     lbl_8006DD14( (void *)((arg0 + 184)), &loc_2C);
-    v0 = *(u32 *)(arg0 + 56);
+    v0 = FZGX_MMU_ADDR(*(u32 *)(arg0 + 56));
     *(u16 *)((u8 *)&loc_5C + 26) = 0;
     v1 = (v0 + 580);
     if (fn_1_58C4() >= 2 || (s8)*(u8 *)(v0 + 1141) == -1) {
@@ -2078,7 +2079,7 @@ f32 arg2;
     u32 t15;
     s16 t16;
     lbl_8006DD14( (void *)((arg0 + 184)), &loc_20);
-    v0 = *(u32 *)(arg0 + 56);
+    v0 = FZGX_MMU_ADDR(*(u32 *)(arg0 + 56));
     loc_50.owner = 0;
     v2 = (v0 + 580);
     if (*(s8 *)(v0 + 0x475) == -1 && (lbl_801A66A0 % 5) != 0) {
@@ -2373,7 +2374,7 @@ void fn_1_6BFB8(uptr arg0) {
     Vec3 loc_14;
     f32 loc_8[3];
 
-    v0 = FIELD(u32,arg0,0x38);
+    v0 = FZGX_MMU_ADDR(FIELD(u32,arg0,0x38));
     v9 = fn_1_864E8(FIELD(s16,arg0,0x18));
     fn_1_868C0(FIELD(s16,arg0,0x18));
     if (!fn_1_66B8((void *)(arg0 + 0x3c), 4.0f)) return;
@@ -3139,7 +3140,7 @@ typedef struct Effect_6D7BC {
     f32 unk_28;          /* 0x28 */
     f32 unk_2c;          /* 0x2c */
     u8 pad_30[0x8];
-    MachineState_6D7BC *unk_38; /* 0x38 */
+    u32 unk_38; /* 0x38 */
     Vec3 unk_3C;       /* 0x3c */
     u8 pad_48[0xc];
     s16 unk_54;           /* 0x54 */
@@ -3192,7 +3193,7 @@ void fn_1_6D7BC(Source_6D7BC *src, void *arg1, f32 strength) {
     f32 k;
     f32 t;
 
-    state = src->unk_38;
+    state = (MachineState_6D7BC *)FZGX_MMU_ADDR(src->unk_38);
     fn_1_862D4(src->unk_18, (Vec3 *)(&pos));
     memset(&work, 0, sizeof(work));
     work.unk_18 = src->unk_18;
@@ -4140,7 +4141,7 @@ uptr arg0;
 void * arg1;
 #endif
 {
-    u32 v0;
+    uptr v0;
     sptr v1;
     uptr v2;
     s32 v3;
@@ -4209,7 +4210,7 @@ void * arg1;
     u32 t15;
     s16 t16;
     lbl_8006DD14( (void *)((arg0 + 184)), &loc_20);
-    v0 = *(u32 *)(arg0 + 56);
+    v0 = FZGX_MMU_ADDR(*(u32 *)(arg0 + 56));
     loc_50.owner = 0;
     t1 = fn_1_58C4();
     v1 = t1;
@@ -4555,7 +4556,7 @@ void fn_1_6F404(void *arg0, void *arg1) {
 
     unused = arg1;
     tbl = &lbl_1_rodata_2D70;
-    temp_r30 = (*(void **)((u8 *)(arg0) + 56));
+    temp_r30 = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)(arg0) + 56));
     temp_r27 = (fn_1_868C0(((*(s16 *)((u8 *)(arg0) + 24)))));
     if ((*(s16 *)((u8 *)(arg0) + 92)) == 0xA) {
         fn_1_71024( (Fn1_71024Car *)(arg0), (Vec3 *)(arg1), (0x37U), tbl->unk_31C);
@@ -4656,13 +4657,13 @@ void fn_1_6F8D0(void *arg0, void *arg1) {
     };
     struct fn_1_6F8D0_Car {
         u8 pad_00[0x38];
-        struct fn_1_6F8D0_Data *field_38;
+        u32 field_38;
         u8 pad_3c[0x76];
         u16 field_b2;
     };
     struct fn_1_6F8D0_Car *self = (struct fn_1_6F8D0_Car *)arg0;
 
-    if ((self->field_38->field_58c & 0x10) != 0 && self->field_b2 == 0) {
+    if ((((struct fn_1_6F8D0_Data *)FZGX_MMU_ADDR(self->field_38))->field_58c & 0x10) != 0 && self->field_b2 == 0) {
         fn_1_6F90C( (struct fn_1_6F90C_EffectCar *)(arg0), arg1);
     }
 }
@@ -4786,7 +4787,7 @@ static inline f32 effect_clamp(f32 v, f32 lo, f32 hi) {
 }
 
 void fn_1_6F90C(struct fn_1_6F90C_EffectCar *self, void *arg1) {
-    struct EffectCarData *data = self->data;
+    struct EffectCarData *data = (struct EffectCarData *)FZGX_MMU_ADDR(self->data);
     Vec3 shake;
     u32 count;
     u32 i;
@@ -5739,7 +5740,7 @@ void fn_1_7099C(EffectParticle *arg0, Vec3 *arg1, u32 arg2, f32 arg3, f32 arg4) 
  f32 z,y,x, r, c;
  f64 clamp;
  Obj_1_bss_38458_Target **slot;
- v0=arg0->unk_38;
+ v0=FZGX_MMU_ADDR(arg0->unk_38);
  speed=fn_1_8652C(arg0->id);
  if ((s32)arg2 != 0) {
   if(speed < 100.0f) {
@@ -5994,7 +5995,7 @@ void fn_1_71024(Fn1_71024Car *car, Vec3 *vel, u32 count, f32 scale) {
     u32 n;
     u32 i;
 
-    owner = car->unk_38;
+    owner = (u8 *)FZGX_MMU_ADDR(car->unk_38);
     memset(&work, 0, sizeof(work));
     work.owner = 0xffff;
     work.id = car->unk_18;
@@ -6096,7 +6097,7 @@ void fn_1_714A8(struct Fn1_714A8Car *car, f32 *axis, u32 arg2, f32 size) {
     f32 ratio;
     f32 scale;
 
-    state = car->field_38;
+    state = (u8 *)FZGX_MMU_ADDR(car->field_38);
     memset(&work, 0, sizeof(work));
     work.field_1a = 0xffff;
     work.field_0c = 0x16;
@@ -6255,7 +6256,7 @@ void fn_1_71768(uptr arg0, uptr arg1) {
     u32 t12;
     u32 t13;
 
-    v0 = *(u32 *)(arg0 + 56);
+    v0 = FZGX_MMU_ADDR(*(u32 *)(arg0 + 56));
     p_lbl_1_rodata_2D70 = (struct fn_1_71768_lbl_1_rodata_2D70 *)&(*((const struct fn_1_71768_lbl_1_rodata_2D70 *)&lbl_1_rodata_2D70));
     memset( &loc_14, 0, 232);
     v1 = *(s16 *)(arg0 + 24);
