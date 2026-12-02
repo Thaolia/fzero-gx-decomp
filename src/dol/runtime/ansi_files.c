@@ -1,49 +1,9 @@
 #include "types.h"
 #include "msl/file_callbacks.h"
 
-typedef u32 AnsiHandle;
-typedef struct FileMode {
-    u32 open_mode : 2;
-    u32 io_mode : 3;
-    u32 buffer_mode : 2;
-    u32 file_kind : 3;
-    u32 file_orientation : 2;
-    u32 binary_io : 1;
-} FileMode;
-typedef struct FileState {
-    u32 io_state : 3;
-    u32 free_buffer : 1;
-    u8 eof;
-    u8 error;
-} FileState;
-typedef void (*IdleProc)(void);
-typedef int (*PositionProc)(u32, u32 *, int, IdleProc);
-typedef int (*IOProc)(u32, u8 *, size_t *, IdleProc);
-typedef int (*CloseProc)(u32);
-typedef struct AnsiFile {
-    AnsiHandle handle;
-    FileMode mode;
-    FileState state;
-    u8 is_dynamically_allocated;
-    u8 char_buffer;
-    u8 char_buffer_overflow;
-    u8 ungetc_buffer[2];
-    u16 ungetc_wide_buffer[2];
-    u32 position;
-    u8 *buffer;
-    u32 buffer_size;
-    u8 *buffer_ptr;
-    size_t buffer_length;
-    u32 buffer_alignment;
-    u32 saved_buffer_length;
-    u32 buffer_position;
-    PositionProc position_proc;
-    IOProc read_proc;
-    IOProc write_proc;
-    CloseProc close_proc;
-    IdleProc idle_proc;
-    struct AnsiFile *next_file;
-} AnsiFile;
+#include "msl/file.h"
+
+typedef FILE AnsiFile;
 
 u8 lbl_801A35B8[256] __attribute__((aligned(8)));
 u8 lbl_801A34B8[256] __attribute__((aligned(8)));
@@ -85,7 +45,7 @@ AnsiFile *fn_8007B2A8(void) {
 
     file = __files[2].next_file;
     while (file != 0) {
-        if (!(file->mode.file_kind != 0)) {
+        if (!(file->mode.bits.file_kind != 0)) {
             return file;
         } else {
             last = file;
@@ -104,7 +64,7 @@ AnsiFile *fn_8007B2A8(void) {
 
 void fn_8007B1CC(AnsiFile *file, FileMode mode, char *buf, u32 size) {
     file->handle = 0;
-    file->mode = mode;
+    file->mode.bits = mode;
     file->state.io_state = 0;
     file->state.free_buffer = 0;
     file->state.eof = 0;
@@ -117,7 +77,7 @@ void fn_8007B1CC(AnsiFile *file, FileMode mode, char *buf, u32 size) {
     }
     file->buffer_ptr = file->buffer;
     file->buffer_length = 0;
-    if (file->mode.file_kind == 1) {
+    if (file->mode.bits.file_kind == 1) {
         file->position_proc = fn_8008D7CC;
         file->read_proc = fn_8008DB5C;
         file->write_proc = fn_8008DAA8;
@@ -132,7 +92,7 @@ void __close_all(void) {
     file = __files;
     __begin_critical_region(2);
     while (file != 0) {
-        if (file->mode.file_kind != 0) {
+        if (file->mode.bits.file_kind != 0) {
             fclose(file);
         }
         {
@@ -143,7 +103,7 @@ void __close_all(void) {
             if (current->is_dynamically_allocated != 0) {
                 fn_8007A150(current);
             } else {
-                current->mode.file_kind = 3;
+                current->mode.bits.file_kind = 3;
                 if (file != 0 && file->is_dynamically_allocated != 0) {
                     current->next_file = 0;
                 }
@@ -160,7 +120,7 @@ s32 fn_8007B0B4(void) {
     result = 0;
     file = __files;
     while (file != 0) {
-        if (file->mode.file_kind != 0) {
+        if (file->mode.bits.file_kind != 0) {
             if (fflush(file) != 0) {
                 result = -1;
             }
@@ -177,7 +137,7 @@ s32 fn_8007B028(void) {
     file = __files;
     result = 0;
     while (file != 0) {
-        if (file->mode.file_kind != 0 && (file->mode.buffer_mode & 1) && file->state.io_state == 1) {
+        if (file->mode.bits.file_kind != 0 && (file->mode.bits.buffer_mode & 1) && file->state.io_state == 1) {
             if (fflush(file) != 0) {
                 result = -1;
             }

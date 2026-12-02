@@ -5,7 +5,7 @@
 extern u8 lbl_80188970[4];
 extern u32 lbl_80188974[65];
 #else
-extern u32 lbl_80188970[66];
+#include "sofdec/lsc_err_state.h"
 #endif
 
 
@@ -17,6 +17,6 @@ __declspec(section ".data") u32 lbl_80188974[65] __attribute__((aligned(4)));
 /* Storage extent is known; element/field types are not recovered. */
 __declspec(section ".data") u8 lbl_80188970[4] __attribute__((aligned(8)));
 #else
-/* lsc_err.c's callback handle, object handle and message buffer (lbl_80188974), one object. */
-u32 lbl_80188970[66] __attribute__((aligned(8)));
+/* lsc_err.c's callback, object and message buffer (lbl_80188974), one object. */
+LscErrState lbl_80188970;
 #endif

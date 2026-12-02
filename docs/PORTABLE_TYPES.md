@@ -138,6 +138,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| PENDING-1 | DOL: `lsc_err.c`'s state is `LscErrState` outside MWCC (`include/sofdec/lsc_err_state.h`: callback and object pointers, message buffer), defined by `data/lbl_80188970.c`; dead externs removed from `fn_800566F0.c`. MSL's `FILE` has one definition (`include/msl/file.h`: pointer members, `size_t` sizes, CHECK_* under the 32-bit layout) included by the 13 units that carried copies. MWCC unchanged, no device |
 | `724d729` | M-064: the title's name-entry exit `fn_8_FF9C` (`name_entry.c`) read its object (`lbl_8_bss_550`) through a one-field `uptr` view at PowerPC offsets +4/+24 and +8/+28, so on LP64 the task-release `fn_1_426C` got a byte of `unk_12` instead of the task id `unk_18`. The view is now `Obj_8_bss_550_Target *` and reads `unk_4`/`unk_18`/`unk_8`/`unk_1C`; `fn_8_10084` reads the name at `&unk_28` instead of `+ 40` (52 on LP64, where `operation_c.c`'s `NAME_ENTRY_NAME` writes it). MWCC unchanged, no device |
 | `8685196` | M-063: the name-entry NG-word filter `fn_1_14CEB8` (`sel_static_disp_c.c`) walked its Shift-JIS and ASCII word lists through two `{0}` layout copies (`fn_1_14CEB8__lbl_1_data_43C28__fzgx_offset_8`, 145 pointers; `fn_1_14CEB8__lbl_1_data_4340C__fzgx_offset_4`, 130) that the matching build binds to the retail tables but that stay zero when linked as C. Outside MWCC both are now `u8 *` array views of their owners through `FZGX_OWNER` (`lbl_1_data_43C28` + 8, `lbl_1_data_43410`), as the neighbouring `lbl_1_data_42CC8` copy already was. MWCC unchanged, no device |
 | `a0a13c8` | Particle and effect slots that hold a 32-bit value and were read back as 8-byte pointers: `+0x34` (a `.gma` model handle, effect.c `fn_1_5B578`, `fn_1_5AF28`, `fn_1_5B30C`), bg_common.c `fn_1_103264`/`fn_1_103D28` and bg_for.c now read through `FZGX_MMU_ADDR`. The `+0x38` slot (a host pointer to the car state or an allocated sub-object, effect.c and effect_car.c, `fn_1_6F404` included) stays `u32` so the 0xE8-byte record keeps its size: stores use `FZGX_MMU_HANDLE`, reads `FZGX_MMU_ADDR` (arena pointers take an offset handle on the port, others its 64-entry table). Still open: `bg_san_b.c:272` truncates a host pointer into `unk_BD8`; the `link` words of `fn_1_103D28`'s chain at +8 are of unknown origin; `fn_1_6F288` copies a model handle into the `+0x38` slot. MWCC unchanged, no device |
@@ -223,15 +224,22 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 **Pending:**
 
 - A pointer must have the width of the data it walks (`ptr_width`): `u32 *` over 32-bit words,
-  `uptr *` only over pointer-width storage. Words that hold an address inside a 32-bit layout
-  (`lsc_err.c`'s callback slot, `mpv_cdec.c`/`mpv_umc.c` plane bases, `sfd_mps.c`'s work block,
-  `lbl_12_bss_7C64` viewed as `uptr[137]` instead of `SfdLibraryWork`, the heap tables of
-  `driver.c` and `sel_static_disp.c`, `Obj_1_bss_6EAD0_At0`) still need typed data: R2.
-- Views typed `uptr` over storage still laid out for 32 bits (bss objects sized by `symbols.txt`,
-  `memset` byte counts, hard-coded strides in `ghost.c`, `screen_effect.c`, `THPDec_mcu.c`,
-  `operation.c`) carry addresses at full width but keep retail's offsets: R2.
-- MSL's `FILE` copies agree on `size_t buffer_length` but not yet on the other fields.
-- `headers --only` writes the header even with `--dry-run`.
+  `uptr *` only over pointer-width storage. Still open (R2): the `mpv_cdec.c`/`mpv_umc.c` plane
+  bases (three incompatible views of the MPV context; to be typed together with `mpv_dec.c` and
+  `mwsfdcre.c`), and the Sofdec movie object (`sfd_mps.c` `unk_1AEC`, `+0x1158`, `sfd_set.c`,
+  `sfd_mpv.c`, `sfx_cnv.c`), read as 8-byte words over 32-bit fields: it needs a partial
+  0x29D8-byte struct that every writer uses.
+- `lbl_1_bss_3BE0` (`Obj_1_bss_3BE0_Target`, generated, 77 functions): `unk_BC` is the `grid`
+  pointer but is generated `u32`, and the coli views (`ColiCourse`, 25 sites) keep PowerPC pads.
+- rob.c: the Rob object views not yet unified with `Fn8E7D0Car` (`Fn8F62CCar`, `Fn8E7D0Rec`,
+  `Fn195158Car`, `Fn935E4Car`, `fn_1_97288_Arg0`); car.c's prototype of `fn_1_95238` still takes
+  `uptr`. The `pad_4[0x704]` views of `lbl_1_bss_6EAD0` in game.c/rob.c are not `SoundSystem`
+  yet (header conflicts).
+- The loaded-model chain the static display reads (`Ref`, `Fn14E09CRef`, `fn_1_14E2DC_Ref`,
+  `fn_1_14E1E0_Inner`) keeps PowerPC offsets; `screen_effect_b.c` `fn_1_7ACDC_map` stores what
+  looks like an address in an `s32`.
+- coli.c/coli_b.c `Racer` and `fn_1_287E8_Arg0` were given `CarBodyLinks` from their pads alone;
+  confirm they are `CarBody` views.
 
 ## Platform hooks the port implements
 
