@@ -1,4 +1,8 @@
 #include "types.h"
+#include "fzgx_layout.h"
+#if !FZGX_RETAIL_LAYOUT
+#include "game/main_rel/car_types.h"
+#endif
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_interior.h"
@@ -209,6 +213,7 @@ typedef struct {
 #endif
 
 /* _prologue */
+#include "fzgx_layout.h"
 #ifndef FZGX_TYPEDEF_Machine
 #define FZGX_TYPEDEF_Machine
 typedef struct {
@@ -230,8 +235,25 @@ typedef struct {
     f32 unk_1BC[3];
     u8 pad_1C8[0x2BC];
     CpuBlock *ai;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x620 - 0x488];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
+#endif
 } Machine;
+#endif
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(Machine) == sizeof(CarBody), "Machine view size");
+_Static_assert(__builtin_offsetof(Machine, flags) == __builtin_offsetof(CarBody, unk_0), "Machine.flags");
+_Static_assert(__builtin_offsetof(Machine, id) == __builtin_offsetof(CarBody, index), "Machine.id");
+_Static_assert(__builtin_offsetof(Machine, unk_1C) == __builtin_offsetof(CarBody, unk_34) - 0x18, "Machine.unk_1C");
+_Static_assert(__builtin_offsetof(Machine, pos) == __builtin_offsetof(CarBody, pos), "Machine.pos");
+_Static_assert(__builtin_offsetof(Machine, mtx) == __builtin_offsetof(CarBody, unk_EC), "Machine.mtx");
+_Static_assert(__builtin_offsetof(Machine, unk_17C) == __builtin_offsetof(CarBody, unk_17C), "Machine.unk_17C");
+_Static_assert(__builtin_offsetof(Machine, speed) == __builtin_offsetof(CarBody, unk_184), "Machine.speed");
+_Static_assert(__builtin_offsetof(Machine, unk_18A) == __builtin_offsetof(CarBody, unk_18A), "Machine.unk_18A");
+_Static_assert(__builtin_offsetof(Machine, unk_1BC) == __builtin_offsetof(CarBody, unk_1BC), "Machine.unk_1BC");
+_Static_assert(__builtin_offsetof(Machine, ai) == __builtin_offsetof(CarBody, unk_484), "Machine.ai");
 #endif
 
 /* _prologue */
@@ -1566,6 +1588,7 @@ typedef struct {
     f32 last_pos;
 } CpuBlock;
 #endif
+#include "fzgx_layout.h"
 #ifndef FZGX_TYPEDEF_Machine
 #define FZGX_TYPEDEF_Machine
 typedef struct {
@@ -1587,7 +1610,11 @@ typedef struct {
     f32 unk_1BC[3];
     u8 pad_1C8[0x2BC];
     CpuBlock *ai;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x620 - 0x488];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
+#endif
 } Machine;
 #endif
 #ifndef FZGX_TYPEDEF_CpuPairs
@@ -2407,6 +2434,7 @@ typedef struct {
     f32 last_pos;
 } CpuBlock;
 #endif
+#include "fzgx_layout.h"
 #ifndef FZGX_TYPEDEF_Machine
 #define FZGX_TYPEDEF_Machine
 typedef struct {
@@ -2428,7 +2456,11 @@ typedef struct {
     f32 unk_1BC[3];
     u8 pad_1C8[0x2BC];
     CpuBlock *ai;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x620 - 0x488];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
+#endif
 } Machine;
 #endif
 
@@ -2525,6 +2557,7 @@ typedef struct {
     f32 last_pos;
 } CpuBlock;
 #endif
+#include "fzgx_layout.h"
 #ifndef FZGX_TYPEDEF_Machine
 #define FZGX_TYPEDEF_Machine
 typedef struct {
@@ -2546,7 +2579,11 @@ typedef struct {
     f32 unk_1BC[3];
     u8 pad_1C8[0x2BC];
     CpuBlock *ai;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x620 - 0x488];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
+#endif
 } Machine;
 #endif
 #ifndef FZGX_TYPEDEF_Progress

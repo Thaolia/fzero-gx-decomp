@@ -112,6 +112,7 @@ typedef struct {
 } CpuBlock;
 
 /* _prologue */
+#include "fzgx_layout.h"
 typedef struct {
     u32 flags;
     s16 id;
@@ -131,8 +132,16 @@ typedef struct {
     f32 unk_1BC[3];
     u8 pad_1C8[0x2BC];
     CpuBlock *ai;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x620 - 0x488];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
+#endif
 } Machine;
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(Machine) == sizeof(CarBody), "Machine view size");
+_Static_assert(__builtin_offsetof(Machine, ai) == __builtin_offsetof(CarBody, unk_484), "Machine.ai");
+#endif
 
 /* _prologue */
 typedef struct {

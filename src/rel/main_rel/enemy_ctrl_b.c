@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/game_task.h"
@@ -204,6 +205,7 @@ typedef struct {
 } CpuBlock;
 
 /* _prologue */
+#include "fzgx_layout.h"
 typedef struct {
     u32 flags;
     s16 id;
@@ -223,7 +225,11 @@ typedef struct {
     f32 unk_1BC[3];
     u8 pad_1C8[0x2BC];
     CpuBlock *ai;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x620 - 0x488];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
+#endif
 } Machine;
 
 /* _prologue */
@@ -4118,7 +4124,7 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
     fn_1_495A0(v1);
     fn_1_52968 FN_1_52968_ARGS(v4, v5, 3.0f, arg0);
     loc_C = color2.unk_0;
-    fn_1_49514(FONT_COLOR_WORD_AT(&loc_C));
+    fn_1_49514(FONT_COLOR_BYTES_AT(&loc_C));
     fn_1_49748(0.12f);
     fn_1_495A0(v9);
     fn_1_52968 FN_1_52968_ARGS(v4, v5, 2.0f, arg0);
