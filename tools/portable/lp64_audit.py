@@ -314,7 +314,7 @@ def record_layouts(tu, main):
                                 "ptr": is_ptr(et), "bits": f.get_bitfield_width() if f.is_bitfield() else 0,
                                 "type": f.type.spelling})
                         out[key] = {"name": x.spelling or x.type.spelling, "size": size,
-                                    "union": k == K.UNION_DECL, "fields": fields}
+                                    "union": k == K.UNION_DECL, "fields": fields, "tag": x.spelling}
                 visit(x, depth + 1)
             elif k == K.TYPEDEF_DECL:
                 key = tkey(x.underlying_typedef_type)
@@ -730,6 +730,7 @@ class FileScan:
     def __init__(self, tu, path, report_as, lay):
         self.tu, self.path, self.report_as, self.lay = tu, path, report_as, lay
         self.findings = []
+        self.iacc = []  # raw offsets from an untyped base, typed later from callers / globals (check I)
         self._lines = {}
 
     def text(self, fname, line):
@@ -788,6 +789,8 @@ def check_A(fs, f, n):
             continue
         if is_ptr(t.t) or f.ptr_evidence(t) or f.at(t, 1):
             bases.append(t)
+        elif iroot(f, t) is not None and target_pointee(n)[0] is not None:
+            bases.append(t)  # an integer address from a parameter or a global: check I types it
         else:
             other.append(t)
     if len(bases) != 1 or other or (consts == 0 and not strides):
@@ -807,6 +810,8 @@ def check_A(fs, f, n):
         if v is None or (v not in f.vrec and v not in f.ptr):
             return  # integer arithmetic that is not used as an address
     base = f.address_base(bases[0])
+    if base is None:
+        record_I(fs, f, n, bases[0], consts, strides, tp, cast, terms, scale)
     # (T *)(buf + C) with T layout-variant and C a multiple of its PowerPC size
     if (base is None or not lay.variant(base[0])) and tp is not None:
         tk = tkey(tp)
@@ -925,6 +930,282 @@ def check_view(fs, f, n):
            overflow=overflow)
 
 
+# ---------------------------------------------------------------------------------------------
+# I: raw PowerPC offsets from an untyped base (M-051, M-060, M-064, M-067). The base is a `void *`
+# / `u8 *` / integer parameter, a local copied from one, or the value of a global read through a
+# local one-field view. Its record type is inferred from the rest of the tree: the record pointer
+# every caller passes for that parameter (through pass-through parameters too), or the record
+# pointer type the global is declared with in another file. The offset is then resolved in that
+# record's PowerPC layout, like check A.
+
+def _param_index(fn_cursor, ref):
+    for i, a in enumerate(fn_cursor.get_arguments()):
+        if a == ref or (a.get_usr() and a.get_usr() == ref.get_usr()) or \
+                (a.location.line == ref.location.line and a.location.column == ref.location.column):
+            return i
+    return None
+
+
+def iroot(f, n, depth=0):
+    """("param", function, index) or ("global", name) an untyped address value comes from."""
+    n = strip(n)
+    while n is not None and n.k in (K.CSTYLE_CAST_EXPR, K.PAREN_EXPR):
+        n = strip(operand(n)) if n.k == K.CSTYLE_CAST_EXPR else strip(n.ch[0] if n.ch else None)
+    if n is None or depth > 8:
+        return None
+    if n.k == K.DECL_REF_EXPR:
+        r = n.c.referenced
+        if r is None:
+            return None
+        if r.kind == K.PARM_DECL:
+            i = _param_index(f.fn.c, r)
+            return ("param", f.name, i) if i is not None else None
+        if r.kind == K.VAR_DECL:
+            v = var_of(n)
+            if v in f.locals:
+                memo = f.__dict__.setdefault("_iroot", {})
+                if v in memo:
+                    return memo[v]
+                memo[v] = None  # a cycle through this local resolves to nothing
+                roots = set()
+                for _, rhs, _ in f.assigns.get(v) or []:
+                    roots.add(iroot(f, rhs, depth + 1))
+                    if len(roots) > 1:
+                        break
+                memo[v] = roots.pop() if len(roots) == 1 else None
+                return memo[v]
+            if r.semantic_parent is not None and r.semantic_parent.kind == K.TRANSLATION_UNIT:
+                return ("global", r.spelling)
+        return None
+    if n.k == K.MEMBER_REF_EXPR and n.ch:
+        fld = n.c.referenced
+        if fld is None or fld.kind != K.FIELD_DECL or fld.get_field_offsetof() != 0:
+            return None
+        return _global_of(n.ch[0])
+    if n.k == K.UNARY_OPERATOR and uop(n) == UO_DEREF and n.ch:
+        return _global_of(n.ch[0])
+    return None
+
+
+def _global_of(n):
+    """The global G of `G`, `*(T *)&G`, `(*(T *)&G)`, `((T *)&G)->`."""
+    n = strip(n)
+    for _ in range(8):
+        if n is None:
+            return None
+        if n.k in (K.PAREN_EXPR,) and n.ch:
+            n = strip(n.ch[0])
+        elif n.k == K.CSTYLE_CAST_EXPR:
+            n = strip(operand(n))
+        elif n.k == K.UNARY_OPERATOR and uop(n) in (UO_DEREF, UO_ADDROF) and n.ch:
+            n = strip(n.ch[0])
+        else:
+            break
+    if n is not None and n.k == K.DECL_REF_EXPR:
+        r = n.c.referenced
+        if r is not None and r.kind == K.VAR_DECL and r.semantic_parent is not None \
+                and r.semantic_parent.kind == K.TRANSLATION_UNIT:
+            return ("global", r.spelling)
+    return None
+
+
+def record_I(fs, f, n, basenode, consts, strides, tp, cast, terms, scale):
+    root = iroot(f, basenode)
+    if root is None or (consts == 0 and not strides):
+        return
+    if any(any(x.k == K.MEMBER_REF_EXPR for x in walk(t)) for _, t in terms if const(t) is not None):
+        return  # the constant is an offsetof-style `&((T *)0)->m`: computed for each target already
+    fname, shown, line = fs.where(n)
+    lit = None
+    cterms = [(s, t) for s, t in terms if const(t) is not None]
+    if len(cterms) == 1 and cterms[0][0] == 1 and scale == 1 and fname == fs.path:
+        t = strip(cterms[0][1])
+        if t is not None and t.k == K.INTEGER_LITERAL:
+            e = t.c.extent
+            if e.start.file is not None and e.start.file.name == fs.path:
+                lit = [e.start.offset, e.end.offset]
+    acc, accptr, ctype = 0, False, None
+    if tp is not None and canon(tp).kind != TK.RECORD:
+        acc = max(canon(tp).get_size(), 0)
+        accptr = is_ptr(tp)
+        if cast is not None and fname == fs.path:
+            ce = cast.c.extent
+            ctype = [ce.start.offset, ce.end.offset, tp.spelling]
+    fs.iacc.append({"file": shown, "line": line, "function": f.name, "code": fs.text(fname, line),
+                    "root": list(root), "off": consts, "strides": strides, "acc": acc, "accptr": accptr,
+                    "lit": lit, "ctype": ctype, "path": fs.path if fname == fs.path else None})
+
+
+def _rec_closure(lay, key, out):
+    if key in out or not lay.both(key):
+        return
+    out[key] = (lay.a64[key], lay.ppc[key])
+    for fd in lay.ppc[key]["fields"]:
+        if fd["rec"]:
+            _rec_closure(lay, fd["rec"], out)
+
+
+def scan_I(fs, pairs, a64_tu, lay):
+    """Typed evidence for check I: record pointers passed to each callee parameter (or untyped
+    pass-through parameters), record-pointer globals, and the layouts they need."""
+    args, recs = [], {}
+    for fn, f in pairs:
+        for x in walk(fn):
+            if x.k != K.CALL_EXPR or not x.ch:
+                continue
+            name = callee_name(x)
+            if not name:
+                continue
+            fnode = strip_all(x.ch[0])
+            r_ = fnode.c.referenced if fnode is not None and fnode.k == K.DECL_REF_EXPR else None
+            dt = canon(r_.type) if r_ is not None and r_.kind == K.FUNCTION_DECL else None
+            if dt is not None and dt.kind == TK.FUNCTIONPROTO:
+                for i, pt in enumerate(dt.argument_types()):
+                    pt = canon(pt)
+                    if pt.kind == TK.POINTER and canon(pt.get_pointee()).kind == TK.RECORD:
+                        k = tkey(canon(pt.get_pointee()))
+                        if k and lay.both(k):
+                            args.append([name, i, k, None])
+                            _rec_closure(lay, k, recs)
+            for i, a in enumerate(x.ch[1:]):
+                b = f.address_base(a)
+                if b and b[1] == 0 and lay.both(b[0]):
+                    args.append([name, i, b[0], None])
+                    _rec_closure(lay, b[0], recs)
+                    continue
+                r = iroot(f, a)
+                if r and r[0] == "param":
+                    args.append([name, i, None, list(r)])
+    globs = {}
+    for c in a64_tu.cursor.get_children():
+        if c.kind != K.VAR_DECL:
+            continue
+        t = canon(c.type)
+        if t.kind == TK.POINTER:
+            pt = canon(t.get_pointee())
+            k = tkey(pt) if pt.kind == TK.RECORD else None
+            if k and lay.both(k):
+                globs[c.spelling] = k
+                _rec_closure(lay, k, recs)
+    vis = sorted({lay.name(k) for k in lay.a64 if lay.variant(k)})
+    return {"iargs": args, "iglobs": globs, "irecs": recs, "ivis": vis}
+
+
+def _cname(lay, key):
+    d = lay.a64.get(key) or {}
+    return f"struct {d['tag']}" if d.get("tag") else lay.name(key)
+
+
+def _pick_I(lay, keys, off):
+    """One record among the types the callers pass: the only shared (include/) type, or any when
+    every candidate puts the offset at the same LP64 place; None when they disagree."""
+    names = {}
+    for k in sorted(keys):
+        names.setdefault(lay.name(k), k)
+    if len(names) == 1:
+        return next(iter(names.values()))
+    shared = {n: k for n, k in names.items() if "/include/" in k}
+    if len(shared) == 1:
+        return next(iter(shared.values()))
+    places = set()
+    for k in names.values():
+        r = lay.resolve(k, off) if off >= 0 and lay.both(k) else None
+        places.add(r[1] if r else None)
+    if len(places) == 1 and None not in places:
+        return next(iter(shared.values())) if shared else next(iter(names.values()))
+    return None
+
+
+def eval_I(results):
+    a64, ppc, vis = {}, {}, {}
+    ptypes = collections.defaultdict(set)
+    through = collections.defaultdict(set)
+    gtypes = collections.defaultdict(set)
+    for r in results:
+        for k, (a, p) in (r.get("irecs") or {}).items():
+            a64.setdefault(k, a)
+            ppc.setdefault(k, p)
+        vis[r["path"]] = set(r.get("ivis") or [])
+        for callee, i, key, src in r.get("iargs") or []:
+            if key:
+                ptypes[(callee, i)].add(key)
+            elif src:
+                through[(callee, i)].add((src[1], src[2]))
+        for g, k in (r.get("iglobs") or {}).items():
+            gtypes[g].add(k)
+    for _ in range(6):  # parameters passed on untyped: inherit the caller's inferred types
+        changed = False
+        for dst, srcs in through.items():
+            for s in srcs:
+                add = ptypes.get(s, set()) - ptypes[dst]
+                if add:
+                    ptypes[dst] |= add
+                    changed = True
+        if not changed:
+            break
+    lay = Layouts(a64, ppc)
+    out = []
+    for r in results:
+        for acc in r.get("iacc") or []:
+            root = acc["root"]
+            keys = ptypes.get((root[1], root[2]), set()) if root[0] == "param" else gtypes.get(root[1], set())
+            keys = {k for k in keys if lay.both(k)}
+            src = (f"parameter {root[2] + 1} of `{root[1]}`" if root[0] == "param" else f"the value of `{root[1]}`")
+            base = {k_: acc[k_] for k_ in ("file", "line", "function", "code")}
+            if not keys:
+                continue
+            key = _pick_I(lay, keys, acc["off"])
+            if key is None:
+                out.append(dict(base, check="I-ambiguous", why=f"{src} receives " + ", ".join(
+                    sorted(f"`{lay.name(k)}`" for k in keys)) + f"; raw offset {acc['off']:#x}"))
+                continue
+            if not lay.variant(key):
+                continue
+            name = lay.name(key)
+            ps, as_ = lay.sizes(key)
+            off = acc["off"]
+            res = lay.resolve(key, off) if off >= 0 else None
+            notes, bug, fix = [], False, None
+            for s in acc["strides"]:
+                if s == ps:
+                    notes.append(f"stride {s:#x} = PowerPC sizeof(`{name}`), LP64 {as_:#x}")
+                    bug = True
+                else:
+                    notes.append(f"stride {s:#x}")
+            if res:
+                field, lp64, leaf = res
+                if lp64 is None:
+                    notes.append(f"{off:#x} is padding of `{name}` on PowerPC")
+                elif lp64 != off:
+                    notes.append(f"{off:#x} is `{field}` on PowerPC, at {lp64:#x} on LP64")
+                    bug = True
+                else:
+                    notes.append(f"{off:#x} is `{field}`, same offset on LP64")
+                widen = None
+                if leaf is not None and acc["acc"] and lp64 is not None:
+                    if leaf["ptr"] and acc["acc"] != leaf["esize"]:
+                        notes.append(f"the field is a pointer ({leaf['esize']} bytes on LP64), accessed as "
+                                     f"{acc['acc']} bytes")
+                        bug = True
+                        widen = True
+                exact = lp64 is not None and "+" not in field and "<padding" not in field
+                if bug and exact and acc["lit"] and not acc["strides"] and off < ps:
+                    fix = {"lit": acc["lit"], "expr": f"(uptr)&(({_cname(lay, key)} *)0)->{field}",
+                           "ctype": acc["ctype"] if widen else None, "visible": name in vis.get(r["path"], ()),
+                           "shared": "/include/" in key, "path": acc["path"]}
+            check = "I" if bug else "I-same"
+            if bug and off >= ps:
+                check = "I-beyond"
+            row = dict(base, check=check, type=name, offset=off, field=res[0] if res else None,
+                       lp64_offset=res[1] if res else None,
+                       why=f"base is {src}, inferred `{name}` ({ps:#x} bytes PowerPC, {as_:#x} LP64); "
+                           + "; ".join(notes))
+            if fix:
+                row["fix"] = fix
+            out.append(row)
+    return out
+
+
 def size_arg_index(n, name):
     if name in MEMFUNCS:
         return MEMFUNCS[name]
@@ -1001,6 +1282,164 @@ def check_C(fs, f, n, name):
                    f"= {ps:#x}; LP64 sizeof is {as_:#x}", callee=name, size=c, type=lay.name(k),
                    ppc_size=ps, lp64_size=as_)
             return
+
+
+# ---------------------------------------------------------------------------------------------
+# C-infer: an allocation whose constant size is a PowerPC size (M-054, M-066, M-068). The buffer's
+# type is not at the allocation: it is the record a callee treats it as, once the address has been
+# stored in a local, a global or a record field and passed on. The destination is followed to every
+# call it reaches; the callee's parameter type (declared, a cast of the parameter, a typed local
+# initialised from it) gives the record, and the constant is matched against its PowerPC size.
+
+def dest_id(f, n):
+    """Identity of a storage location an address is kept in: local, global, or record field."""
+    n = strip(n)
+    while n is not None and n.k in (K.CSTYLE_CAST_EXPR, K.PAREN_EXPR):
+        n = strip(operand(n)) if n.k == K.CSTYLE_CAST_EXPR else strip(n.ch[0] if n.ch else None)
+    if n is None:
+        return None
+    if n.k == K.ARRAY_SUBSCRIPT_EXPR and n.ch:
+        return dest_id(f, n.ch[0])
+    if n.k == K.DECL_REF_EXPR:
+        r = n.c.referenced
+        if r is None or r.kind not in (K.VAR_DECL, K.PARM_DECL):
+            return None
+        if r.semantic_parent is not None and r.semantic_parent.kind == K.TRANSLATION_UNIT:
+            return ("global", r.spelling)
+        return ("local", f.name, var_of(n))
+    if n.k == K.MEMBER_REF_EXPR:
+        fld = n.c.referenced
+        if fld is not None and fld.kind == K.FIELD_DECL:
+            parent = fld.semantic_parent
+            pname = parent.spelling or parent.type.spelling if parent is not None else ""
+            return ("field", pname, fld.spelling)
+    return None
+
+
+def scan_C_infer(fs, pairs, lay):
+    allocs, passes, ptype = [], [], []
+    for fn, f in pairs:
+        # callee-side evidence: the record each parameter is used as
+        params = list(fn.c.get_arguments())
+        for i, a in enumerate(params):
+            t = canon(a.type)
+            if t.kind == TK.POINTER and canon(t.get_pointee()).kind == TK.RECORD:
+                k = tkey(canon(t.get_pointee()))
+                if k and lay.variant(k):
+                    ptype.append([f.name, i, k])
+        for x in walk(fn):
+            if x.k == K.CSTYLE_CAST_EXPR and is_ptr(x.t):
+                pt = canon(canon(x.t).get_pointee())
+                if pt.kind == TK.RECORD:
+                    r = iroot(f, operand(x))
+                    k = tkey(pt)
+                    if r and r[0] == "param" and r[1] == f.name and k and lay.variant(k):
+                        ptype.append([f.name, r[2], k])
+            elif x.k == K.VAR_DECL and x.ch and is_ptr(x.t):
+                pt = canon(canon(x.t).get_pointee())
+                if pt.kind == TK.RECORD and x.ch[-1].k.is_expression():
+                    r = iroot(f, x.ch[-1])
+                    k = tkey(pt)
+                    if r and r[0] == "param" and r[1] == f.name and k and lay.variant(k):
+                        ptype.append([f.name, r[2], k])
+            if x.k != K.CALL_EXPR or not x.ch:
+                continue
+            name = callee_name(x)
+            if not name:
+                continue
+            args = x.ch[1:]
+            for i, a in enumerate(args):
+                d = dest_id(f, a)
+                if d:
+                    passes.append([list(d), name, i])
+            idx = size_arg_index(x, name)
+            if idx is None or name in MEMFUNCS or idx >= len(args):
+                continue
+            sz = strip(args[idx])
+            c = const(sz) if sz is not None else None
+            if c is None or c <= 0 or sz.k != K.INTEGER_LITERAL:
+                continue
+            p = x.p
+            while p is not None and p.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
+                p = p.p
+            d = None
+            if p is not None and p.k == K.BINARY_OPERATOR and bop(p) == BO.Assign and p.ch:
+                d = dest_id(f, p.ch[0])
+            elif p is not None and p.k == K.VAR_DECL:
+                d = ("local", f.name, p.c.get_usr() or f"{p.c.location.line}:{p.c.location.column}:{p.c.spelling}")
+            if not d:
+                continue
+            fname, shown, line = fs.where(x)
+            e = sz.c.extent
+            lit = [e.start.offset, e.end.offset] if e.start.file is not None and e.start.file.name == fs.path else None
+            allocs.append({"file": shown, "line": line, "function": f.name, "code": fs.text(fname, line),
+                           "callee": name, "size": c, "dest": list(d), "lit": lit,
+                           "path": fs.path if fname == fs.path else None})
+    recs = {}
+    for _, _, k in ptype:
+        _rec_closure(lay, k, recs)
+    return {"callocs": allocs, "cpasses": passes, "cptype": ptype, "crecs": recs}
+
+
+def eval_C_infer(results):
+    a64, ppc, vis = {}, {}, {}
+    ptype = collections.defaultdict(set)
+    passes = collections.defaultdict(set)
+    for r in results:
+        for k, (a, p) in list((r.get("crecs") or {}).items()) + list((r.get("irecs") or {}).items()):
+            a64.setdefault(k, a)
+            ppc.setdefault(k, p)
+        vis[r["path"]] = set(r.get("ivis") or [])
+        for fn, i, k in r.get("cptype") or []:
+            ptype[(fn, i)].add(k)
+        for d, fn, i in r.get("cpasses") or []:
+            passes[tuple(d)].add((fn, i))
+    lay = Layouts(a64, ppc)
+    out = []
+    for r in results:
+        for al in r.get("callocs") or []:
+            keys = set()
+            for fi in passes.get(tuple(al["dest"]), ()):
+                keys |= {k for k in ptype.get(fi, ()) if lay.variant(k)}
+            if len({lay.name(k) for k in keys}) != 1:
+                continue
+            key = next(iter(keys))
+            name = lay.name(key)
+            ps, as_ = lay.sizes(key)
+            c = al["size"]
+            via = ", ".join(sorted(f"`{fn}` arg {i + 1}" for fn, i in passes.get(tuple(al["dest"]), ())
+                                   if key in ptype.get((fn, i), ())))
+            expr, why = None, None
+            if ps and c % ps == 0:
+                n = c // ps
+                expr = f"{n} * sizeof({_cname(lay, key)})" if n > 1 else f"sizeof({_cname(lay, key)})"
+                why = f"{c:#x} = {n} x PowerPC sizeof(`{name}`) ({ps:#x}); LP64 {as_:#x}"
+            elif c > ps:
+                for fp in lay.ppc[key]["fields"]:
+                    ek = fp["rec"] if fp["count"] else None
+                    if not ek or not lay.both(ek):
+                        continue
+                    pe, ae = lay.sizes(ek)
+                    if pe and (c - ps) % pe == 0:
+                        m = (c - ps) // pe
+                        expr = f"sizeof({_cname(lay, key)}) + {m} * sizeof({_cname(lay, ek)})"
+                        why = (f"{c:#x} = PowerPC sizeof(`{name}`) ({ps:#x}) + {m} x sizeof(`{lay.name(ek)}`) "
+                               f"({pe:#x}); LP64 {as_:#x} + {m} x {ae:#x}")
+                        break
+            if why is None:
+                if c < as_:
+                    why = f"{c:#x} bytes for a `{name}` ({ps:#x} PowerPC, {as_:#x} LP64): too small on LP64"
+                else:
+                    continue
+            row = dict({k_: al[k_] for k_ in ("file", "line", "function", "code")}, check="C-infer",
+                       type=name, size=c, ppc_size=ps, lp64_size=as_,
+                       why=f"`{al['callee']}` buffer stored in {al['dest'][0]} `{al['dest'][-1]}`, used as "
+                           f"`{name}` by {via}: {why}")
+            if expr and al["lit"]:
+                row["fix"] = {"lit": al["lit"], "expr": expr, "path": al["path"],
+                              "visible": name in vis.get(r["path"], ()), "shared": "/include/" in key}
+            out.append(row)
+    return out
 
 
 def native_load(n):
@@ -2050,12 +2489,40 @@ def per_file(job):
                                                             "lp64_size": as_, "moved_fields": moved}
     xdefs, xcopies, xuses = scan_X(fs, pairs, a64_tu, ppc_tu, lay, path)
     pdefs, pcalls = scan_P(fs, pairs, a64_tu, path)
-    return {"path": report_as, "errors": errors[:5], "findings": fs.findings, "types": types,
-            "globals": variant_globals, "xdefs": xdefs, "xcopies": xcopies, "xuses": xuses,
-            "pdefs": pdefs, "pcalls": pcalls}
+    ires = scan_I(fs, pairs, a64_tu, lay)
+    ires.update(scan_C_infer(fs, pairs, lay))
+    return dict({"path": report_as, "errors": errors[:5], "findings": fs.findings, "types": types,
+                 "globals": variant_globals, "xdefs": xdefs, "xcopies": xcopies, "xuses": xuses,
+                 "pdefs": pdefs, "pcalls": pcalls, "iacc": fs.iacc}, **ires)
 
 
 _worker = {}
+
+
+def per_header(job):
+    """Check I evidence from a header no scanned file may include (generated module headers declare
+    the real record type of globals that sources only view through one-field locals)."""
+    path, a64_args, ppc_args = job
+    if "index" not in _worker:
+        _worker["index"] = ci.Index.create()
+    idx = _worker["index"]
+    try:
+        ppc_tu = idx.parse(path, args=ppc_args + ["-x", "c"])
+        a64_tu = idx.parse(path, args=a64_args + ["-x", "c"])
+    except ci.TranslationUnitLoadError:
+        return {}
+    lay = Layouts(record_layouts(a64_tu, path), record_layouts(ppc_tu, path))
+    globs, recs = {}, {}
+    for c in a64_tu.cursor.get_children():
+        if c.kind != K.VAR_DECL or c.location.file is None or c.location.file.name != path:
+            continue
+        t = canon(c.type)
+        if t.kind == TK.POINTER and canon(t.get_pointee()).kind == TK.RECORD:
+            k = tkey(canon(t.get_pointee()))
+            if k and lay.both(k):
+                globs[c.spelling] = k
+                _rec_closure(lay, k, recs)
+    return {"path": path, "iglobs": globs, "irecs": recs, "header": True}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -2125,6 +2592,15 @@ def main():
         if pool is not None:
             pool.close()
             pool.join()
+    if "--no-headers" not in sys.argv and not extra:
+        hjobs = [(str(h), ["--target=aarch64-none-elf"] + common, ["--target=powerpc-none-eabi"] + common)
+                 for h in sorted((root / "include" / "rel").rglob("*.h"))]
+        if njobs <= 1:
+            hres = list(map(per_header, hjobs))
+        else:
+            with multiprocessing.get_context("fork").Pool(njobs) as hp:
+                hres = hp.map(per_header, hjobs, chunksize=4)
+        results.extend(h for h in hres if h)
     if opt("--raw"):
         import pickle
         Path(opt("--raw")).write_bytes(pickle.dumps(results))
@@ -2132,6 +2608,8 @@ def main():
 
 
 def report(results):
+    headers = [r for r in results if r.get("header")]
+    results = [r for r in results if not r.get("header")]
     seen, findings = set(), []
     for r in results:
         for row in r["findings"]:
@@ -2161,6 +2639,8 @@ def report(results):
     xp = eval_X([u for r in results for u in r.get("xuses") or []],
                 [c for r in results for c in r.get("xcopies") or []], xdefs, module_of)
     xp += eval_P([c for r in results for c in r.get("pcalls") or []], pdefs, module_of)
+    xp += eval_I(results + headers)
+    xp += eval_C_infer(results)
     for row in xp:
         k = (row["check"], row["file"], row["line"], row["why"])
         if k in seen:
@@ -2188,10 +2668,10 @@ def report(results):
         Path(opt("--json")).write_text(json.dumps(rep, indent=1) + "\n")
     xp_checks = ["X-retail", "X-def", "X-lp64", "X-copy", "P-trunc", "P-widen", "P-float", "P-struct", "P-count",
                  "P-ret"]
-    order = ["A", "A-view", "A-stride", "A-beyond", "C", "B:pointer", "B-widen", "B:uptr", "D", "A-same", "A-untyped",
-             "B:integer", "B:unresolved"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
+    order = ["A", "I", "C-infer", "A-view", "A-stride", "A-beyond", "I-beyond", "C", "B:pointer", "B-widen", "B:uptr", "D", "A-same", "A-untyped",
+             "B:integer", "B:unresolved", "I-same", "I-ambiguous"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
                                                           "P-unread"]
-    main_checks = ["A", "A-view", "A-stride", "C", "B:pointer", "B-widen"]
+    main_checks = ["A", "I", "C-infer", "A-view", "A-stride", "C", "B:pointer", "B-widen"]
     print(f"{len(results)} files, {len(types)} layout-variant types, {len(globs)} variant globals")
     for k in order:
         if counts.get(k):
@@ -2202,6 +2682,13 @@ def report(results):
               f"{len(globs)} file-scope objects of a variant type; {len(errs)} files with libclang errors.", "",
               "| check | count | meaning |", "|---|---|---|"]
         meaning = {"A": "raw PowerPC offset/stride into a layout-variant object: moved field or wrong width",
+                   "I": "raw PowerPC offset from an untyped base (void * parameter, view of a global) whose "
+                        "type is inferred from the callers / the global's declaration: moved field or wrong width",
+                   "C-infer": "allocation of a PowerPC-sized constant whose buffer a callee uses as a "
+                              "layout-variant record (task pools, track-query records: M-054, M-066, M-068)",
+                   "I-beyond": "inferred-type raw offset past the inferred record (partial view; JSON only)",
+                   "I-same": "inferred-type raw offset landing on the same field on LP64 (harmless; JSON only)",
+                   "I-ambiguous": "untyped base whose callers pass different record types (JSON only)",
                    "A-view": "typed object cast to another record whose layout disagrees on LP64",
                    "A-stride": "(T *)(buf + C): C counts PowerPC sizeof(T)",
                    "C": "constant size = n x PowerPC sizeof of the destination's variant type",

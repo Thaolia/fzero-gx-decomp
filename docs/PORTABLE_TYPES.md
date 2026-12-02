@@ -85,6 +85,31 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
 - **`mwcc_objs.py`** proves that a change leaves codegen alone:
   `compile OUT` builds every matching GFZE01 C unit with the unit's own MWCC flags, and
   `compare BEFORE AFTER` byte-compares two such trees.
+- **`lp64_audit.py`**, checks **I** and **C-infer**, finds the port's M-051/M-060/M-064/M-067 and
+  M-054/M-066/M-068 classes, where the record type is not at the access. **I**: a raw offset
+  `*(T *)(base + C)` whose base is untyped (a `void *`/`u8 *`/integer parameter, a local copied
+  from one, or a global read through a one-field local view); the record is inferred from what
+  every caller passes for that parameter (pass-through parameters followed, the prototype's
+  declared type too), or from the type the global is declared with in any header of
+  `include/rel` (parsed on their own: generated headers no source includes). A shared
+  (`include/`) record wins over file-local views; `I-ambiguous` when the candidates disagree on
+  where the offset lands. **C-infer**: an allocation of a constant size whose address, kept in a
+  local, a global or a record field, reaches a callee that uses its parameter as a layout-variant
+  record (declared type, `(T *)param`, typed local); the size is matched as `n * sizeof(T)` or
+  `sizeof(T) + m * sizeof(E)` (E: an array element of T, e.g. the task pool's nodes). Validated
+  on revisions before the fixes: M-064's five sites and all fifteen M-066 task-pool allocations;
+  M-068 is not found (its field is read back by raw offset, not passed). 73 s for the tree.
+- **`ppcoffset_fix.py --json AUDIT.json`** applies those findings: the offset literal becomes
+  `(uptr)&((T *)0)->member` (a pointer member read through a 32-bit cast also gets `uptr`/`sptr`),
+  the size literal `n * sizeof(T)` / `sizeof(T) + m * sizeof(E)`; MWCC folds the same constants.
+  Records declared under `include/` only (`--local-types` to allow file-local views), files
+  without uncommitted changes (`--allow-dirty`). Each file goes through `unitcheck.py`; a file
+  that differs is retried site by site and keeps the sites that leave MWCC unchanged (a type
+  visible in the file but not in a block's unit fails to compile there and is dropped). It fixes
+  the layout, not the value: a `(u32)(uptr)p` stored there still truncates (check B).
+- **`unitcheck.py`** regenerates only the checked files' block units (`tools/fzgx/tufile.py`)
+  instead of running `configure.py` (~20 s), and compiles the units in parallel: a file checks in
+  well under a second. `--configure` keeps the old full regeneration.
 
 ## Verifying a change
 
@@ -138,6 +163,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| PENDING-A | Tools for the M-051/M-060/M-064/M-067 and M-054/M-066/M-068 classes: `lp64_audit.py` checks I (raw offsets from an untyped base, record inferred from callers, prototypes and the globals' declarations in `include/rel` headers) and C-infer (constant allocation sizes against the record a callee uses the buffer as); `ppcoffset_fix.py` applies them with a unitcheck per file; `unitcheck.py` regenerates only the checked files' units and compiles in parallel (one file: 16 s -> 0.35 s). `port-fixer` runs them first |
 | `f566a7f` | M-067 and pending R2 items in main_rel. M-067: the machine reset `fn_1_22F90` (coli_b.c) wrote the body at PowerPC offsets and walked its pointer slots at 0x488 with a 4-byte stride; it writes through `CarBody` members, the slot loop steps by `sizeof(void *)`, and offsets past the 0x484..0x4A0 pointer slots go through `BODY_TAIL` (offset of `unk_4A0`), also in `stcoli_restart`, `fn_1_278B8`, `fn_1_2BF8C`, `fn_1_2A500`, `fn_1_2B478`, `fn_1_2C688`. `stcoli.c` builds a host `ColiHeader` with real pointers outside the retail layout (big-endian reads once, `coli_course.h`). rob.c's remaining Rob views use `Fn8E7D0Car`; `Fn195158Car`/`Fn935E4Car` are replaced by `rob_object.h` forward declarations in car.c, driver*.c, effect.c, memcard.c, screen_effect_b.c, whose prototypes now match rob.c; the `.ltt` track count is read big-endian; the `fn_1_95238` device is gone. Devices 759 -> 758 here |
 | `91fd610` | Sofdec R2. `SfmpvWork` (`sfmpv_work.h`) types the Sfmpv work state of the movie object (0x1EC0, pointer members; 0x1B30 is derived from it) for sfd_mpv.c, fn_12_2A9DC.c, sfd_pl2.c. `sfd_transport.h` types the 9 transports (0x1AA0) and the 8 SJ buffers (0x1140; 0x1154 is an `SJ *`, the 0x1150 blocks are `SfdUserChannel`), with their pointers in the `host` extension; `fn_12_22390`/`fn_12_224FC` no longer write a 16-byte chunk into a `u32[2]`. The decoder pool is an array of `MPVContext_u1` (`MPV_POOL_SIZE`, device in `fn_12_CAE4`), `fn_12_975C` and `mpv_hdec.c` use the context type. `SfxHandle`/`SfxLibState` (`sfx_handle.h`) type the SFX handles and `lbl_12_bss_10` outside MWCC; `SFXZPool` types the z-clip pool. Devices 758 -> 759 here |
 | `88e28cf` | M-066 and pending R2 items. M-066: task pools were allocated at their PowerPC size (`fn_1_45D0(heap, 0x80C, ...)` then `fn_1_3CF0(..., 20)` overran heap 1 on LP64); every caller passes `TASK_POOL_SIZE(count)` (game.c, option `_prolog.c`, pilotpoint.c, replay_mode.c, car_colchg.c, interview.c, profile.c, movie.c). `lbl_1_bss_3BE0`'s generated type has its pointer fields (`typedefs.json`, `grid` is `s16 **`) and coli.c/coli_b.c read it instead of `ColiCourse` views. rob.c's remaining Rob views use `Fn8E7D0Car` (`RobLip`, `RobTrack`, `RobSlot`; `fn_1_98104` no longer truncates a name pointer); game.c/rob.c view `lbl_1_bss_6EAD0` as `SoundSystem` (`sound_system.h`; `AXPROFILE` moved to `ax_profile.h` so rob.c does not pull `layout_check.h`). The static display's model chain reads its entry words as 32-bit MMU handles (`FZGX_MMU_ADDR`); screen_effect_b.c's map entries are `{s32, u32}` (8 bytes on LP64) and the map handle is converted when stored. MWCC unchanged, no device |

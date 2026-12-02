@@ -55,6 +55,12 @@ is measured; a fix that changes MWCC bytes is not a fix.
 | Lint | `uv run tools/fzgx.py lint` | `0 finding(s)` |
 | Audit | `python3 tools/portable/lp64_audit.py --compile-game <compile_game.json> [--index <report.json>] --only <substr> --json OUT.json --md OUT.md` (paths in the task) | your findings gone |
 
+For raw PowerPC offsets from an untyped base (a `void *` parameter, a one-field view of a global)
+and allocations sized with a PowerPC constant, run the audit's checks I and C-infer on the whole
+tree (`lp64_audit.py --jobs 16 --json OUT.json`) and apply what it can with
+`python3 tools/portable/ppcoffset_fix.py --json OUT.json [--only <substr>] --allow-dirty`
+before editing by hand; it verifies every file with unitcheck itself.
+
 unitcheck waits on a lock while another agent runs; that is normal. Never wrap it in `flock`
 yourself (it takes the lock itself: an outer flock on the same file deadlocks).
 
