@@ -202,7 +202,7 @@ typedef struct {
     u32 unk_5C;  // 3 loads, 1 stores
     u32 unk_60;  // 5 loads, 1 stores
     u32 unk_64;  // 0 loads, 1 stores
-    u32 unk_68;  // 2 loads, 1 stores
+    uptr unk_68;  // 2 loads, 1 stores
     u32 unk_6C;  // 2 loads, 1 stores
     u8 unk_70;  // 3 loads, 2 stores
     u8 pad_71[0x3];
