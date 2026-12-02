@@ -10,17 +10,6 @@ typedef void *SfdCallbackObject;
 
 typedef void (*SfdErrorCallback)(SfdCallbackObject object, int error);
 
-typedef u32 (*FnAlloc)(void *, s32);
-
-typedef void (*FnFree)(void *, u32);
-
-typedef struct AllocCtx {
-    u8 pad_0[0x28];
-    FnAlloc alloc;
-    FnFree free_fn;
-    void *data;
-} AllocCtx;
-
 typedef struct SfxHandle SFXHandle;
 
 typedef struct Sig_fn_12_23E0C_MovieState {
@@ -44,30 +33,6 @@ struct mwsfdcre____rodata_0 {
     unsigned char padding_937[3];
     const char reset_error_callback_failed[53];
 };
-
-typedef struct MovieState {
-    u8 pad_20[0x20];
-    s32 state;
-} MovieState;
-
-typedef struct fn_12_36208_MovieModule {
-    u8 pad_0[0x14];
-    u32 field_14;
-    u32 field_18;
-    u8 pad_1c[0x90];
-    u32 field_ac;
-    u32 field_b0;
-    u8 pad_b4[0x38];
-    u32 field_ec;
-    u32 field_f0;
-    u8 pad_f4[0x64];
-    u32 field_158;
-    u32 field_15c;
-    u32 field_160;
-    u32 field_164;
-    s32 count;
-    u32 arr[32];
-} fn_12_36208_MovieModule;
 
 typedef struct SfdMpvParameters {
     s32 chroma_width;
@@ -107,7 +72,7 @@ typedef struct MW_PLY_OBJ {
     struct MwsPlayerInterface *interface;
 } MW_PLY_OBJ;
 
-typedef void *(*MwsMallocFn)(void *object, long size);
+typedef void *(*MwsMallocFn)(void *object, s32 size);
 
 typedef MW_PLY_OBJ *MWPLY;
 
@@ -205,7 +170,7 @@ extern ADXStream *fn_12_34F84(SJ *sj);
 extern void fn_12_38DC8(MwsPlayer *player);
 extern LSC *fn_800571EC(SJ *sj);
 extern void fn_8005710C(LSC *loader, ADXStream *stream);
-extern s32 fn_12_36208(fn_12_36208_MovieModule *m);
+extern s32 fn_12_36208(MwsPlayer *m);
 extern SFXHandle *fn_12_35D94(void *work, int work_size, int width, int height);
 extern void fn_12_356E8(MwsPlayer *player, int mode);
 extern SJ *fn_12_354BC(MwsPlayer *player);
@@ -319,8 +284,8 @@ typedef struct OutBlock {
 } OutBlock;
 
 
-void fn_12_35E84(uptr arg0, sptr arg1, void *arg2) {
-    u32 x;
+void fn_12_35E84(uptr arg0, s32 arg1, void *arg2) {
+    uptr x;
     OutBlock loc_8;
     u8 loc_28[0x48];
     s32 flag;
@@ -407,22 +372,22 @@ void mwSfdDestroy(MwsPlayer *player) {
 /* fzgx:end mwSfdDestroy */
 
 /* fzgx:begin fn_12_36208 */
-typedef struct { fn_12_36208_MovieModule *value; } ModRef;
+typedef struct { MwsPlayer *value; } ModRef;
 typedef struct { const char *value; } MsgRef;
 
 
-static inline FnFree fn_12_36208_read_pointer(AllocCtx * owner) { return owner->free_fn; }
+static inline MwsFreeFn fn_12_36208_read_pointer(MwsLibraryWork * owner) { return owner->free_fn; }
 #pragma opt_dead_assignments off
-s32 fn_12_36208(fn_12_36208_MovieModule *m) {
-    FnAlloc fzgx_live_;
+s32 fn_12_36208(MwsPlayer *m) {
+    MwsMallocFn fzgx_live_;
     void * fzgx_live;
-    MovieState *st;
-    u32 p = 0;
-    AllocCtx *ctx;
-    u32 *slot_2;
-    u32 *slot;
-    u32 ptr2;
-    u32 ptr;
+    void *st;
+    void *p = 0;
+    MwsLibraryWork *ctx;
+    void **slot_2;
+    void **slot;
+    void *ptr2;
+    void *ptr;
     s32 off;
     s32 i = 0;
     const char *base = lbl_12_rodata_1D88;
@@ -432,33 +397,33 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
 
     msg.value = base;
     mm.value = m;
-    st = (MovieState *)((u8 *)mm.value + 0xc);
+    st = &mm.value->create;
 
-    off = fn_12_35DB4(mm.value->field_14, mm.value->field_18);
+    off = fn_12_35DB4(mm.value->create.width, mm.value->create.height);
 
-    if (mm.value->count >= 32) {
+    if (mm.value->allocation_count >= 32) {
         lab_t0 = FZGX_RUN_ADDR(msg.value + 0x6c, lbl_12_rodata_1DF4);
         MWSFSVM_Error(lab_t0);
         ptr = 0;
     } else if (off < 0) {
         ptr = 0;
     } else {
-        if (mm.value->field_158 != 0) {
-            if (mm.value->field_164 + off > mm.value->field_15c) {
+        if (mm.value->arena != 0) {
+            if (mm.value->arena_used + off > mm.value->arena_size) {
                 ptr = 0;
             } else {
-                ptr = mm.value->field_160;
-                mm.value->field_160 = ptr + off;
-                mm.value->field_164 = mm.value->field_164 + off;
+                ptr = mm.value->arena_cursor;
+                mm.value->arena_cursor = (u8 *)ptr + off;
+                mm.value->arena_used = mm.value->arena_used + off;
             }
         } else {
-            ctx = ((AllocCtx *)fn_12_38DBC());
-            fzgx_live_ = ctx->alloc;
-            ptr = fzgx_live_((ctx->data), off);
+            ctx = fn_12_38DBC();
+            fzgx_live_ = ctx->malloc_fn;
+            ptr = fzgx_live_((ctx->allocator_object), off);
         }
         if (ptr != 0) {
-            mm.value->arr[mm.value->count] = ptr;
-            mm.value->count++;
+            mm.value->allocations[mm.value->allocation_count] = ptr;
+            mm.value->allocation_count++;
         }
     }
 
@@ -466,47 +431,47 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
         lab_t0 = FZGX_RUN_ADDR(msg.value + 0x11c, lbl_12_rodata_1E8C + 0x18);
         MWSFSVM_Error(lab_t0);
         for (i = 0; i < 32; i++) {
-            slot = &mm.value->arr[31 - i];
+            slot = &mm.value->allocations[31 - i];
             p = *slot;
             if (((0) != (p))) {
-                if (mm.value->field_158 == 0) {
-                    ctx = ((AllocCtx *)fn_12_38DBC());
-                    fzgx_live = ctx->data;
+                if (mm.value->arena == 0) {
+                    ctx = fn_12_38DBC();
+                    fzgx_live = ctx->allocator_object;
                     fn_12_36208_read_pointer(ctx)(fzgx_live, p);
                 }
-                mm.value->count--;
+                mm.value->allocation_count--;
                 *slot = 0;
             }
         }
         return -1;
     }
 
-    mm.value->field_ac = ptr;
-    mm.value->field_b0 = off;
+    mm.value->composition_work = ptr;
+    mm.value->composition_work_size = off;
 
-    if (fn_12_35548( (void *)(MovieState *)(st)) == 1) {
-        if (mm.value->count >= 32) {
+    if (fn_12_35548(st) == 1) {
+        if (mm.value->allocation_count >= 32) {
             lab_t0 = FZGX_RUN_ADDR(msg.value + 0x6c, lbl_12_rodata_1DF4);
             MWSFSVM_Error(lab_t0);
             ptr2 = 0;
         } else {
-            if (mm.value->field_158 != 0) {
-                if (mm.value->field_164 + 0x20000 > mm.value->field_15c) {
+            if (mm.value->arena != 0) {
+                if (mm.value->arena_used + 0x20000 > mm.value->arena_size) {
                     ptr2 = 0;
                 } else {
-                    ptr2 = mm.value->field_160;
-                    mm.value->field_160 = ptr2 + 0x20000;
-                    mm.value->field_164 = mm.value->field_164 + 0x20000;
+                    ptr2 = mm.value->arena_cursor;
+                    mm.value->arena_cursor = (u8 *)ptr2 + 0x20000;
+                    mm.value->arena_used = mm.value->arena_used + 0x20000;
                 }
             } else {
-                ctx = ((AllocCtx *)fn_12_38DBC());
-                fzgx_live = ctx->data;
-                fzgx_live_ = ctx->alloc;
+                ctx = fn_12_38DBC();
+                fzgx_live = ctx->allocator_object;
+                fzgx_live_ = ctx->malloc_fn;
                 ptr2 = fzgx_live_(fzgx_live, 0x20000);
             }
             if (ptr2 != 0) {
-                mm.value->arr[mm.value->count] = ptr2;
-                mm.value->count++;
+                mm.value->allocations[mm.value->allocation_count] = ptr2;
+                mm.value->allocation_count++;
             }
         }
 
@@ -514,26 +479,26 @@ s32 fn_12_36208(fn_12_36208_MovieModule *m) {
             lab_t0 = FZGX_RUN_ADDR(msg.value + 0x140, lbl_12_rodata_1E8C + 0x3c);
             MWSFSVM_Error(lab_t0);
             for (i = 0; i < 32; i++) {
-                slot_2 = &mm.value->arr[31 - i];
+                slot_2 = &mm.value->allocations[31 - i];
                 p = *slot_2;
                 if (((0) != (p))) {
-                    if (mm.value->field_158 == 0) {
-                        ctx = ((AllocCtx *)fn_12_38DBC());
-                        fzgx_live = ctx->data;
+                    if (mm.value->arena == 0) {
+                        ctx = fn_12_38DBC();
+                        fzgx_live = ctx->allocator_object;
                         fn_12_36208_read_pointer(ctx)(fzgx_live, p);
                     }
-                    mm.value->count--;
+                    mm.value->allocation_count--;
                     *slot_2 = 0;
                 }
             }
             return -1;
         }
 
-        mm.value->field_ec = ptr2;
-        mm.value->field_f0 = 0x20000;
+        mm.value->additional_info_buffer = ptr2;
+        mm.value->additional_info_buffer_size = 0x20000;
     } else {
-        mm.value->field_ec = 0;
-        mm.value->field_f0 = 0;
+        mm.value->additional_info_buffer = 0;
+        mm.value->additional_info_buffer_size = 0;
     }
 
     return 0;
@@ -643,7 +608,7 @@ static inline int mwsfcre_ChkMallocFn(const MwsCreateParams *params) {
 }
 
 static inline void mwsfcre_InitCompoWork(MwsPlayer *player, const MwsCreateParams *params) {
-    long index;
+    s32 index;
     player->arena = params->work;
     player->arena_size = params->work_size;
     player->arena_cursor = params->work;
@@ -801,7 +766,7 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     player->loader = fn_800571EC(player->input_sj);
     player->entry_count = 0;
     fn_8005710C(player->loader, player->stream);
-    if (fn_12_36208((fn_12_36208_MovieModule *)player) == -1) {
+    if (fn_12_36208(player) == -1) {
         fn_12_364CC_mwSfdDestroy((MWPLY)player);
         return 0;
     }
@@ -907,7 +872,7 @@ static SfdCreateConfig fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC 
     3, 0x2D0, 0x240, 3, 0, 0};
 static SfdMpvParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110 = {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0};
 static SfdAdxtParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134 = {0x5DCC, 0x120, 0, 2, 0xBB80, 0xC1C0, 0};
-static long fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 = 0x800;
+static s32 fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 = 0x800;
 
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0;
 #ifdef __MWERKS__
@@ -924,11 +889,12 @@ FZGX_OWNER(lbl_12_bss_1B9B0);
 #define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x10))
 #define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x14))
 #endif
-static long fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18;
 #ifdef __MWERKS__
+static s32 fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18;
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C;
 #else
 FZGX_OWNER(lbl_12_bss_1B9B0);
+#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 (*(s32 *)(lbl_12_bss_1B9B0__fzgx_owner + 0x18))
 #define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x1C))
 #endif
 static unsigned char *fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
@@ -999,7 +965,7 @@ static void fn_12_3763C_mwsfdcre_layout(void) {
 }
 #pragma section code_type ".text"
 
-static inline void *mwsfcre_Alloc(MwsPlayer *player, long size) {
+static inline void *mwsfcre_Alloc(MwsPlayer *player, s32 size) {
     MwsLibraryWork *work;
     void *memory;
     if (player->allocation_count >= 32) {
@@ -1061,8 +1027,8 @@ static inline int mwsfcre_MallocFrmTbl(MwsPlayer *player, const MwsCreateParams 
     return result;
 }
 
-static inline void *mwsfcre_MallocWk(MwsPlayer *player, long work_size) {
-    long size = work_size;
+static inline void *mwsfcre_MallocWk(MwsPlayer *player, s32 work_size) {
+    s32 size = work_size;
     return mwsfcre_Alloc(player, size);
 }
 
@@ -1258,7 +1224,7 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
 /* fzgx:end fn_12_3763C */
 
 /* fzgx:begin fn_12_38340 */
-static inline void *fn_12_38340_mwsfcre_Alloc(MwsPlayer *player, long size) {
+static inline void *fn_12_38340_mwsfcre_Alloc(MwsPlayer *player, s32 size) {
     MwsLibraryWork *work;
     void *memory;
     if (player->allocation_count >= 32) {
@@ -1385,7 +1351,7 @@ int fn_12_38704(params)
 MwsCreateParams *params;
 {
     int frame_count;
-    long work_1C;
+    s32 work_1C;
     int work_18;
     int work_10;
     u32 work_00;

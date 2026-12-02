@@ -20,6 +20,7 @@
 #include "rel/main_rel/ghost_state.h"
 #endif
 #include "rel/main_rel/motasglist.h"
+#include "rel/main_rel/rob_car.h"
 
 /* fn_1_107900 */
 typedef struct {
@@ -55,10 +56,10 @@ typedef struct { u32 unk_0; u32 unk_4; fn_1_107930_Entry *unk_8; } fn_1_107930_L
 
 /* fn_1_107900 */
 typedef struct {
-    u8 pad_0[0x88];
+    u8 pad_0[ROB_CAR_AT(unk_88)];
     s32 unk_88;
     s32 unk_8C;
-    u8 pad_90[0x54];
+    u8 pad_90[ROB_CAR_GAP(unk_8C, unk_E4)];
     fn_1_107930_List *unk_E4[3];
 } fn_1_107930_Object;
 
@@ -80,10 +81,10 @@ typedef struct {
 
 /* fn_1_107C74 */
 typedef struct {
-    u8 pad_0[0x8C];
+    u8 pad_0[ROB_CAR_AT(unk_8C)];
     s32 unk_8C;
     s32 unk_90;
-    u8 pad_94[0xBC];
+    u8 pad_94[ROB_CAR_GAP(unk_90, ROB_CAR_SKEL)];
     BgModel *unk_150;
 } BgOwner;
 
@@ -141,14 +142,14 @@ typedef struct {
 
 /* fn_1_107F74 */
 typedef struct {
-    u8 pad_0[0xa0];
+    u8 pad_0[ROB_CAR_AT(unk_A0)];
     s16 rx;
     s16 ry;
     s16 rz;
     u8 pad_a6[2];
     u8 pos[0x10];
     f32 scale;
-    u8 pad_bc[0x150 - 0xbc];
+    u8 pad_bc[ROB_CAR_GAP(unk_B8, ROB_CAR_SKEL)];
     u8 *unk_150;
 } BgObj;
 
@@ -265,7 +266,7 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     u32 *unk_150;
 } fn_1_108A90_Mgr;
 
@@ -309,10 +310,10 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0x8C];
+    u8 pad_0[ROB_CAR_AT(unk_8C)];
     s32 table_index;
-    u8 pad_90[0xE4 - 0x90];
-    Fn1108BD0_Table *tables[(0x150 - 0xE4) / 4];
+    u8 pad_90[ROB_CAR_GAP(unk_8C, unk_E4)];
+    Fn1108BD0_Table *tables[ROB_CAR_SPAN(unk_E4, ROB_CAR_SKEL) / sizeof(Fn1108BD0_Table *)];
     Fn1108BD0_Skeleton *skeleton;
 } Fn1108BD0_Model;
 
@@ -358,7 +359,7 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     BgModel *unk_150;
 } fn_1_108EEC_L0;
 
@@ -374,7 +375,7 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     struct {
         u8 pad_0[8];
         u8 *unk_8;
@@ -457,7 +458,7 @@ typedef struct { RopeNode *a, *b; f32 length; } RopeLink;
 typedef struct { u8 pad[8]; u8 *base; } RopeModel;
 
 /* fn_1_10976C */
-typedef struct { u8 pad[0x150]; RopeModel *model; } RopeOwner;
+typedef struct { u8 pad[ROB_CAR_AT(ROB_CAR_SKEL)]; RopeModel *model; } RopeOwner;
 
 /* fn_1_10976C */
 typedef struct {
@@ -665,7 +666,7 @@ struct MgrInner {
 
 /* fn_1_10B344 */
 struct Mgr {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     struct MgrInner *inner;
 };
 
@@ -884,7 +885,7 @@ typedef struct { u8 flags; u8 pad[7]; u32 index; RopeOwner *owner;
 
 /* fn_1_10C7B4 */
 typedef struct {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     struct {
         u8 pad_0[8];
         u8 *unk_8;
@@ -968,7 +969,7 @@ typedef struct Particle {
 typedef struct ModelData { u8 pad[8]; u8 *data; } ModelData;
 
 /* fn_1_10CC38 */
-typedef struct Owner_10CC38 { u8 pad[0x150]; ModelData *model; } Owner_10CC38;
+typedef struct Owner_10CC38 { u8 pad[ROB_CAR_AT(ROB_CAR_SKEL)]; ModelData *model; } Owner_10CC38;
 
 /* fn_1_10CC38 */
 typedef struct Rope {
@@ -1052,7 +1053,7 @@ typedef struct Link_10DDE4 {
 
 /* fn_1_10DDE4 */
 typedef struct RopeOwner_10DDE4 {
-    u8 pad_0[0x8C];
+    u8 pad_0[ROB_CAR_AT(unk_8C)];
     s32 unk_8C;
 } RopeOwner_10DDE4;
 
@@ -1085,7 +1086,7 @@ typedef struct Node_10E3B4 {
 typedef struct { Node_10E3B4 *a, *b; f32 length; } Link_10E3B4;
 
 /* fn_1_10E3B4 */
-typedef struct { u8 pad[0x8c]; s32 kind; u8 pad90[0x148 - 0x90]; u8 unk148[8]; RopeModel *model; } Owner_10E3B4;
+typedef struct { u8 pad[ROB_CAR_AT(unk_8C)]; s32 kind; u8 pad90[ROB_CAR_GAP(unk_8C, unk_148)]; u8 unk148[ROB_CAR_SPAN(unk_148, ROB_CAR_SKEL)]; RopeModel *model; } Owner_10E3B4;
 
 /* fn_1_10E3B4 */
 typedef struct { u8 flags; u8 pad[7]; u32 index; Owner_10E3B4 *owner;
@@ -1098,7 +1099,7 @@ struct Sig_fn_80077B14_fn_80077B14_Arg0_110478 {
 };
 
 /* fn_1_110478 */
-typedef struct { u8 pad[0x88]; s32 kind; u8 pad8c[0x148 - 0x8c]; u8 unk148[8]; RopeModel *model; } Owner_110478;
+typedef struct { u8 pad[ROB_CAR_AT(unk_88)]; s32 kind; u8 pad8c[ROB_CAR_GAP(unk_88, unk_148)]; u8 unk148[ROB_CAR_SPAN(unk_148, ROB_CAR_SKEL)]; RopeModel *model; } Owner_110478;
 
 /* fn_1_110478 */
 typedef struct { u8 flags; u8 pad[7]; u32 index; Owner_110478 *owner;
@@ -2687,7 +2688,7 @@ typedef struct { u8 p0[8]; u8 *base; } Inner;
 typedef struct { u8 flags; u8 pad[0xF]; Vec3 pos; f32 w; u8 rest[0x44 - 0x20]; } Ent;
 
 /* fn_1_112F40 */
-typedef struct { u8 p0[0xC]; struct { u8 p[0x150]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } Obj;
+typedef struct { u8 p0[0xC]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } Obj;
 
 /* fn_1_112F40 */
 typedef struct {
@@ -2697,7 +2698,7 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     Fn108EECList *list;
 } Fn108EECOwner;
 
@@ -2811,7 +2812,7 @@ struct fn_1_12744C_Sig_fn_80077B14_fn_80077B14_Arg0 {
 };
 
 /* fn_1_112F40 */
-typedef struct { u8 p0[0xC]; struct { u8 p[0x150]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } fn_1_108A90_Obj;
+typedef struct { u8 p0[0xC]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } fn_1_108A90_Obj;
 
 /* fn_1_112F40 */
 struct fn_1_129D9C_fn_1_129D9C_vec {
@@ -2898,9 +2899,9 @@ typedef struct {
 
 /* fn_1_113C58 */
 typedef struct {
-    u8 pad_0[0x8C];
+    u8 pad_0[ROB_CAR_AT(unk_8C)];
     s32 unk_8C;
-    u8 pad_90[0xC0];
+    u8 pad_90[ROB_CAR_GAP(unk_8C, ROB_CAR_SKEL)];
     AccessoryModel *unk_150;
 } AccessoryDataLocal;
 
@@ -2932,7 +2933,7 @@ typedef struct Accessory1145C8Node {
 
 /* fn_1_1145C8 */
 typedef struct Accessory1145C8Mode {
-    u8 pad_0[0x88];
+    u8 pad_0[ROB_CAR_AT(unk_88)];
     s32 mode;
 } Accessory1145C8Mode;
 
@@ -2961,7 +2962,7 @@ struct Sig_fn_80077B14_fn_80077B14_Arg0_11492C {
 };
 
 /* fn_1_11492C */
-typedef struct { u8 pad[0x88]; s32 kind; u8 pad8c[0x150 - 0x8c]; RopeModel *model; } Owner_11492C;
+typedef struct { u8 pad[ROB_CAR_AT(unk_88)]; s32 kind; u8 pad8c[ROB_CAR_GAP(unk_88, ROB_CAR_SKEL)]; RopeModel *model; } Owner_11492C;
 
 /* fn_1_11492C */
 typedef struct { u8 flags; u8 pad[7]; u32 index; Owner_11492C *owner;
@@ -2996,7 +2997,7 @@ Sig_fn_1_1286F4_Vec3f pos, old, rest, vel; u32 tail;
 typedef struct {u8 pad[8]; u8 *bones;} BoneSet;
 
 /* fn_1_115560 */
-typedef struct {u8 pad[0x150]; BoneSet *set;} Model_115560;
+typedef struct {u8 pad[ROB_CAR_AT(ROB_CAR_SKEL)]; BoneSet *set;} Model_115560;
 
 /* fn_1_115560 */
 typedef struct {u8 pad[8]; u32 index; Model_115560 *model; void *mesh; u32 pad14; u32 count; u8 pad1c[8]; Particle_115560 *particles;} Rope_115560;
@@ -3016,7 +3017,7 @@ typedef struct { u8 flags; u8 pad[7]; u32 index; RopeOwner *owner;
 
 /* fn_1_115B58 */
 typedef struct {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     struct {
         u8 pad_0[8];
         u8 *unk_8;
@@ -3097,7 +3098,7 @@ typedef struct RopeModelList {
 
 /* fn_1_117424 */
 typedef struct RopeOwner_117424 {
-    u8 pad_0[0x150];
+    u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)];
     RopeModelList *list;
 } RopeOwner_117424;
 
@@ -3148,9 +3149,9 @@ typedef struct ModelList {
 
 /* fn_1_1177C4 */
 typedef struct RopeOwner_1177C4 {
-    u8 pad_0[0x8C];
+    u8 pad_0[ROB_CAR_AT(unk_8C)];
     u32 sel;
-    u8 pad_90[0xE4 - 0x90];
+    u8 pad_90[ROB_CAR_GAP(unk_8C, unk_E4)];
     ModelList *lists[1];
 } RopeOwner_1177C4;
 
@@ -3462,10 +3463,10 @@ typedef struct AccModel {
 
 /* fn_1_120804 */
 typedef struct AccOwner {
-    u8 pad[0x8C];
+    u8 pad[ROB_CAR_AT(unk_8C)];
     s32 kind;
-    u8 pad90[0x148 - 0x90];
-    u8 unk148[8];
+    u8 pad90[ROB_CAR_GAP(unk_8C, unk_148)];
+    u8 unk148[ROB_CAR_SPAN(unk_148, ROB_CAR_SKEL)];
     AccModel *model;
 } AccOwner;
 
@@ -3497,7 +3498,7 @@ typedef struct {
 
 /* fn_1_122348 */
 typedef struct {
-    u8 pad_0[0x8C];
+    u8 pad_0[ROB_CAR_AT(unk_8C)];
     s32 mode;
 } Owner122348;
 
@@ -3564,8 +3565,8 @@ typedef struct SimBones { u8 pad0[8]; u8 *data; } SimBones;
 
 /* fn_1_123050 */
 typedef struct SimModel {
-    u8 pad0[0x8c]; s32 kind;
-    u8 pad90[0xc0]; SimBones *bones;
+    u8 pad0[ROB_CAR_AT(unk_8C)]; s32 kind;
+    u8 pad90[ROB_CAR_GAP(unk_8C, ROB_CAR_SKEL)]; SimBones *bones;
 } SimModel;
 
 /* fn_1_123050 */

@@ -5,6 +5,7 @@
 #include <dolphin/os/OSTime.h>
 #include <dolphin/dvd.h>
 #include "sdk_addresses.h"
+#include "mmu_addr.h"
 
 typedef void (*DVDLowCallback)(u32 intType);
 typedef struct DVDDriveInfo { u16 revisionLevel; u16 deviceCode; u32 releaseDate; u8 padding[24]; } DVDDriveInfo;
@@ -239,7 +240,7 @@ void Read(void *addr, u32 length, u32 offset, DVDLowCallback callback) {
     __DIRegs[2] = 0xa8000000;
     __DIRegs[3] = offset / 4;
     __DIRegs[4] = length;
-    __DIRegs[5] = (uptr)addr;
+    __DIRegs[5] = FZGX_MMU_HANDLE(addr);
     __DIRegs[6] = length;
     lbl_801A685C = length;
     __DIRegs[7] = 3;
@@ -332,7 +333,7 @@ BOOL DVDLowReadDiskID(DVDDiskID *diskID, DVDLowCallback callback) {
     __DIRegs[2] = 0xa8000040;
     __DIRegs[3] = 0;
     __DIRegs[4] = sizeof(DVDDiskID);
-    __DIRegs[5] = (uptr)diskID;
+    __DIRegs[5] = FZGX_MMU_HANDLE(diskID);
     __DIRegs[6] = sizeof(DVDDiskID);
     __DIRegs[7] = 3;
     SetTimeoutAlarm(((10) * ((u32)__OSBusClock / 4)));
@@ -362,7 +363,7 @@ BOOL DVDLowInquiry(DVDDriveInfo *info, DVDLowCallback callback) {
     Callback = callback;
     __DIRegs[2] = 0x12000000;
     __DIRegs[4] = sizeof(DVDDriveInfo);
-    __DIRegs[5] = (uptr)info;
+    __DIRegs[5] = FZGX_MMU_HANDLE(info);
     __DIRegs[6] = sizeof(DVDDriveInfo);
     __DIRegs[7] = 3;
     SetTimeoutAlarm(((10) * ((u32)__OSBusClock / 4)));

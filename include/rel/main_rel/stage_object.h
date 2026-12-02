@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* Hand-owned: the part of the stage object (lbl_1_data_2A7E0.unk_3C, 0x2728 bytes on the console)
+/* Hand-owned: the part of the stage object (lbl_1_data_2A7E0.unk_3C, 0x128 bytes, stage 20)
  * that ranking_d.c and interview.c reach: three counters each followed by a table of pointers to
  * flag words, and the five model pointers fn_1_15B698 fills in. Offsets are retail's under MWCC;
  * with wider pointers every member after the first table moves, so always reach it by member.

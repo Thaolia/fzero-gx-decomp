@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/rob_object.h"
+#include "rel/main_rel/shadowmap.h"
 #include "rel/main_rel/loadfile.h"
 #include "mmu_addr.h"
 #define lbl_1_bss_6D820 globals_h_6D820
@@ -729,11 +730,6 @@ typedef struct CarInitInput {
     u32 flags;
     u8 pad10[0x10];
 } CarInitInput;
-
-/* fn_1_82724 */
-typedef struct CarShadow {
-    u8 pad[0x4c];
-} CarShadow;
 
 /* fn_1_82724 */
 typedef struct CarInitEvent {
@@ -2154,96 +2150,10 @@ typedef struct Fn8F62CModel {
 } Fn8F62CModel;
 
 /* fn_1_8F62C */
-typedef struct Fn8F62CResult {
-    u16 unk_0;
-    u16 unk_2;
-    f32 unk_4;
-    u16 unk_8;
-    u16 unk_A;
-} Fn8F62CResult;
-
-/* fn_1_8F62C */
-typedef struct Fn8F62CPart {
-    u16 unk_0;
-    u8 pad_2[0x6];
-    Fn8F62CModel *unk_8;
-    void *unk_C;
-    Fn8F62CResult unk_10;
-    s32 unk_1C;
-} Fn8F62CPart;
-
-/* fn_1_8F62C */
 typedef struct Fn8F62CMotion {
     u8 pad_0[0x8];
     void *unk_8;
 } Fn8F62CMotion;
-
-/* fn_1_8F62C */
-typedef struct Fn8F62CCar {
-    u8 pad_0[0x18];
-    u32 unk_18;
-    Fn8F62CMotion *unk_1C;
-    u8 pad_20[0x6C];
-    s32 unk_8C;
-    s32 unk_90;
-    u8 pad_94[0xC];
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 pad_A6[0x2];
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-    f32 unk_B4;
-    f32 unk_B8;
-    u8 pad_BC[0x8C];
-    Fn8F62CPart unk_148;
-    Fn8F62CPart unk_168;
-    Fn8F62CPart unk_188;
-    Fn8F62CPart unk_1A8;
-    Fn8F62CPart unk_1C8;
-    Fn8F62CPart unk_1E8;
-    Fn8F62CPart unk_208[20];
-    s8 unk_488;
-    u8 pad_489[0xB];
-    f32 unk_494;
-    u8 pad_498[0x8];
-    s32 unk_4A0;
-    u8 pad_4A4[0x8];
-    s32 unk_4AC;
-    u8 pad_4B0[0x8];
-    u32 unk_4B8;
-    u8 pad_4BC[0x18];
-    Vec3 unk_4D4;
-} Fn8F62CCar;
-
-/* fn_1_8FE74 */
-typedef struct Fn8FE74Sub {
-    u8 pad[0x4C];
-    f32 unk_4C;
-    f32 unk_50;
-} Fn8FE74Sub;
-
-/* fn_1_8FE74 */
-typedef struct Fn8FE74Entry {
-    u16 unk_0;
-    u8 pad2[6];
-    Fn8FE74Sub *unk_8;
-    Sig_fn_1_41418_Fn41418Data *unk_C;
-    u8 pad10[0x10];
-} Fn8FE74Entry;
-
-/* fn_1_8FE74 */
-typedef struct Fn8FE74Obj {
-    u8 pad[0x148];
-    Fn8FE74Entry unk_148;
-    Fn8FE74Entry unk_168;
-    Fn8FE74Entry unk_188;
-    Fn8FE74Entry unk_1A8;
-    Fn8FE74Entry unk_1C8;
-    Fn8FE74Entry unk_1E8;
-    Fn8FE74Entry unk_208[20];
-} Fn8FE74Obj;
 
 /* fn_1_900C4 */
 struct fn_1_900C4_lbl_1_bss_6E960 {
@@ -2257,43 +2167,6 @@ struct fn_1_900C4_lbl_1_bss_6E960 {
     u32 unk_1C;
     u32 unk_20;
 };
-
-/* fn_1_9012C */
-typedef struct Fn9012CPart {
-    u16 unk_0;
-    u8 pad_2[0x6];
-    void *unk_8;
-    fn_1_95238_lbl_801A6D00 *unk_C;
-    u8 pad_10[0xC];
-    s32 unk_1C;
-} Fn9012CPart;
-
-/* fn_1_9012C */
-typedef struct Fn9012CCar {
-    s32 unk_0;
-    s32 unk_4[5];
-    u8 pad_18[0x4];
-    void *unk_1C;
-    u8 pad_20[0x68];
-    s32 unk_88;
-    s32 unk_8C;
-    u8 pad_90[0x8];
-    u8 unk_98;
-    u8 pad_99[0x3];
-    s32 unk_9C;
-    u8 pad_A0[0x8];
-    Vec3 unk_A8;
-    u8 pad_B4[0x30];
-    u32 unk_E4[5];
-    u32 unk_F8[5][4];
-    Fn9012CPart unk_148;
-    Fn9012CPart unk_168;
-    Fn9012CPart unk_188;
-    Fn9012CPart unk_1A8;
-    Fn9012CPart unk_1C8;
-    Fn9012CPart unk_1E8;
-    Fn9012CPart unk_208[20];
-} Fn9012CCar;
 
 /* fn_1_9012C */
 typedef struct Fn9012CCamera {
@@ -2321,81 +2194,6 @@ typedef struct Fn9012CFaceSet {
     struct Fn9012CFaceSet *self;
 } Fn9012CFaceSet;
 
-/* fn_1_913FC */
-typedef struct {
-    s32 unk_0;
-} Fn1913FCResource;
-
-/* fn_1_913FC */
-typedef struct {
-    u16 unk_0;
-    u8 pad_2[0x6];
-    void *unk_8;
-    Fn1913FCResource *unk_C;
-    u8 pad_10[0x10];
-} Fn1913FCSlot;
-
-/* fn_1_913FC */
-typedef struct {
-    s32 unk_0;
-    s32 unk_4[5];
-    u8 pad_18[0x4];
-    void *unk_1C;
-    u8 pad_20[0x68];
-    s32 unk_88;
-    s32 unk_8C;
-    u8 pad_90[0x8];
-    u8 unk_98;
-    u8 pad_99[0x3];
-    u32 unk_9C;
-    u8 pad_A0[0x8];
-    f32 unk_A8;
-    f32 unk_AC;
-    f32 unk_B0;
-    u8 pad_B4[0x30];
-    void *unk_E4[5];
-    void *unk_F8[5][4];
-    Fn1913FCSlot unk_148[6];
-    Fn1913FCSlot unk_208[20];
-} Fn1913FCCar;
-
-/* fn_1_913FC */
-typedef struct {
-    u16 unk_0;
-    u16 unk_2;
-    f32 unk_4;
-    u16 unk_8;
-} Fn1913FCMotion;
-
-/* fn_1_92554 */
-typedef struct {
-    u8 pad_0[0x8];
-    u8 *unk_8;
-    u8 pad_C[0x40];
-    f32 unk_4C;
-} Model92554;
-
-/* fn_1_92554 */
-typedef struct {
-    u16 unk_0;
-    u8 pad_2[0x6];
-    Model92554 *unk_8;
-    void *unk_C;
-    u8 pad_10[0x10];
-} Slot92554;
-
-/* fn_1_92554 */
-typedef struct {
-    u16 unk_0;
-    u16 unk_2;
-    char *unk_4;
-    u8 *unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    Vec3 unk_18;
-} Part92554;
-
 /* fn_1_92554 */
 typedef struct {
     u32 unk_0;
@@ -2417,58 +2215,12 @@ typedef struct {
     Item92554 unk_40[1];
 } Node92554;
 
-/* fn_1_92554 */
-typedef struct {
-    u8 pad_0[0x18];
-    u32 unk_18;
-    u8 pad_1C[0x6C];
-    s32 unk_88;
-    s32 unk_8C;
-    u8 pad_90[0x10];
-    s16 unk_A0;
-    s16 unk_A2;
-    s16 unk_A4;
-    u8 pad_A6[0x2];
-    Vec3 unk_A8;
-    f32 unk_B4;
-    f32 unk_B8;
-    Part92554 *unk_BC[5];
-    s32 unk_D0[5];
-    void *unk_E4[5];
-    u8 pad_F8[0x50];
-    Slot92554 unk_148[6];
-    Slot92554 unk_208[20];
-    s8 unk_488;
-    u8 pad_489[0x33];
-    u32 unk_4BC[4];
-} Car92554;
-
 /* fn_1_934CC */
 typedef struct Fn935E4Obj {
     u8 pad0[8];
     EventData *field_8;
     void *field_c;
 } Fn935E4Obj;
-
-/* fn_1_93734 */
-typedef struct {
-    u16 id;
-    u8 pad2[6];
-    EventData *data;
-    void *strs;
-    u8 pad10[0xc];
-    s32 flag;
-} Slot;
-
-/* fn_1_93734 */
-typedef struct {
-    u8 pad0[0x1c];
-    EventNode *node;
-    u8 pad20[0x88 - 0x20];
-    s32 field_88;
-    u8 pad8c[0x148 - 0x8c];
-    Slot slots[26];
-} CarObject_93734;
 
 /* fn_1_93734 */
 typedef struct {
@@ -3112,9 +2864,9 @@ extern u8 fn_15_5864(void);
 extern void fn_1_1071C0(void);
 extern void fn_1_107930(Fn8E7D0Car *car);
 extern void fn_1_107C4C(void *arg);
-extern void fn_1_107C74(Fn8F62CCar *car);
-extern void fn_1_107F2C(Car92554 *);
-extern void fn_1_107F50(Car92554 *);
+extern void fn_1_107C74(Fn8E7D0Car *car);
+extern void fn_1_107F2C(Fn8E7D0Car *);
+extern void fn_1_107F50(Fn8E7D0Car *);
 extern void *fn_1_12A290(s32);
 extern void fn_1_12A2B8(u32 value);
 extern void fn_1_12A2C4(u32);
@@ -3236,11 +2988,11 @@ extern void fn_1_5634C(u32);
 extern void fn_1_5635C(s32 arg0, f32 arg1, f32 arg2);
 extern void fn_1_56374(u8 arg0, u8 arg1, u8 arg2);
 extern void fn_1_566EC(s32, s32);
-extern void fn_1_5672C(void *, int);
-extern void fn_1_56858(void *, int);
-extern void fn_1_568EC(void *, void *, void *);
-extern void fn_1_568F8(void *);
-extern void fn_1_56D4C(void *);
+extern void fn_1_5672C(ShadowMap *, int);
+extern void fn_1_56858(ShadowMap *, u32);
+extern void fn_1_568EC(ShadowMap *, void *, void *);
+extern void fn_1_568F8(ShadowMap *);
+extern void fn_1_56D4C(ShadowMap *);
 extern void fn_1_5745C(void *, GXColor *);
 extern void fn_1_57714(s32);
 extern void fn_1_57720(s32, s32, s32, s32);
@@ -4347,8 +4099,8 @@ void fn_1_8F62C(Fn8E7D0Car *car);
 void fn_1_8FE74(Fn8E7D0Car *arg0, Fn8E7D0Part *arg1, s32 arg2);
 u32 fn_1_900B4(void);
 void fn_1_900C4(void);
-void fn_1_9012C(Fn9012CCar *car);
-void fn_1_913FC(Fn1913FCCar *car);
+void fn_1_9012C(Fn8E7D0Car *car);
+void fn_1_913FC(Fn8E7D0Car *car);
 void fn_1_924CC(void);
 void fn_1_9250C(void *arg0);
 void fn_1_92530(void *arg0);
@@ -6283,7 +6035,7 @@ void fn_1_81408(Car *car, u8 fromMask, u8 toMask) {
 static CarBody *lbl_1_bss_6D838 = 0;
 static Car *lbl_1_bss_6D83C = 0;
 static u8 *lbl_1_bss_6D840 = 0;
-static CarShadow *lbl_1_bss_6D844 = 0;
+static ShadowMap *lbl_1_bss_6D844 = 0;
 static s16 lbl_1_bss_6D848 = 0;
 static s8 lbl_1_bss_6D84A = 0;
 static u8 lbl_1_bss_6D84B = 0;
@@ -6710,11 +6462,11 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
     CarBody *runtimeBase;
     Car *objectBase;
     u32 driverCount = 0;
-    CarShadow *shadowBase;
+    ShadowMap *shadowBase;
     u32 i;
     CarBody *runtime;
     Car *object;
-    CarShadow *shadow;
+    ShadowMap *shadow;
     CarInitEvent event;
 
     lbl_1_bss_6D854 = 0;
@@ -6760,7 +6512,7 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
         event.runtime = runtime;
         fn_1_58E3C(&event);
     }
-    shadow = fn_1_4630(lbl_801A6410, count * 0x4c, CAR_DATA_AT(data, 0xe18, lbl_1_data_1FFF0), 0x7cc);
+    shadow = fn_1_4630(lbl_801A6410, count * sizeof(ShadowMap), CAR_DATA_AT(data, 0xe18, lbl_1_data_1FFF0), 0x7cc);
     {
         int shadowMode = lbl_1_bss_6D84A;
         lbl_1_bss_6D844 = shadow;
@@ -7939,7 +7691,7 @@ void fn_1_84860(Car *car) {
             shadow.g = 0;
             shadow.b = 0;
             shadow.a = 128.0f * scale;
-            fn_1_5745C((u8 *)lbl_1_bss_6D844 + body->index * 0x4c, &shadow);
+            fn_1_5745C(&lbl_1_bss_6D844[body->index], &shadow);
         }
     }
 

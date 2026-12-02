@@ -453,7 +453,7 @@ extern int sprintf(char *, const char *, ...);
 extern struct fn_1_142BDC_lbl_1_bss_3C30 lbl_1_bss_3C30;
 extern struct fn_1_142BDC_lbl_1_rodata_92C0 lbl_1_rodata_92C0;
 extern u32 lbl_1_data_42488;
-extern u32 lbl_1_rodata_26F8;
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern s32 fn_1_149FB4(s32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);

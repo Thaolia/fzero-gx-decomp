@@ -4,6 +4,7 @@
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/loadfile.h"
 #include "game/vec3.h"
+#include "rel/main_rel/scene_state.h"
 
 /* A loaded model resource as the loader functions return it. */
 typedef struct {
@@ -337,12 +338,12 @@ void fn_1_D3C00(void) {
 
 /* fzgx:begin fn_1_D3C04 */
 void fn_1_D3C04(void) {
-    void *state = lbl_1_data_2A7E0.unk_3C;
+    SceneLightState *state = (SceneLightState *)lbl_1_data_2A7E0.unk_3C;
 
-    *(u32 *)((u8 *)state + 0xE7E0) = 0;
+    state->light_count = 0;
     fn_1_9A508();
     fn_1_D3F24(state);
-    *(u32 *)((u8 *)state + 0xFD64) = (u32)-1;
+    state->unk_FD64 = (u32)-1;
 }
 /* fzgx:end fn_1_D3C04 */
 
@@ -451,18 +452,17 @@ s32 fn_1_D3E90(void) {
 void fn_1_D3F24(void *base) {
     s32 value;
     s32 count;
-    char *ptr;
+    LightClothEntry *ptr;
 
     value = 1;
-    ptr = (char *)base + 0x10000;
-    count = *(s32 *)(ptr - 0x1820);
-    ptr -= 0x181c;
+    ptr = ((SceneLightState *)base)->lights;
+    count = ((SceneLightState *)base)->light_count;
 
     while (count > 0) {
-        *(s32 *)(ptr + 0x68) = value;
+        ptr->count = value;
         fn_1_103090(ptr);
         count--;
-        ptr += 0xac;
+        ptr++;
     }
 }
 /* fzgx:end fn_1_D3F24 */
@@ -471,48 +471,37 @@ void fn_1_D3F24(void *base) {
 // Iterate through items in a structure, calling fn_1_1030A4 on each.
 void fn_1_D3F88(void *base) {
     s32 count;
-    char *ptr;
+    LightClothEntry *ptr;
 
-    ptr = (char *)base + 0x10000;
-    count = *(s32 *)(ptr - 0x1820);
-    ptr -= 0x181c;
+    ptr = ((SceneLightState *)base)->lights;
+    count = ((SceneLightState *)base)->light_count;
 
     while (count > 0) {
         fn_1_1030A4(ptr);
         count--;
-        ptr += 0xac;
+        ptr++;
     }
 }
 /* fzgx:end fn_1_D3F88 */
 
 /* fzgx:begin fn_1_D3FDC */
-typedef struct ColorEntry {
-    u8 pad0[8];
-    u32 flags;
-    u8 padC[0x20];
-    f32 red;
-    f32 green;
-    f32 blue;
-    u8 pad38[0x74];
-} ColorEntry;
-
 void fn_1_D3FDC(void *arg0, void *arg1) {
     s32 count;
-    ColorEntry *entry = (ColorEntry *)((u8 *)arg0 + 0xE7E4);
-    count = *(s32 *)((u8 *)arg0 + 0xE7E0);
+    LightClothEntry *entry = ((SceneLightState *)arg0)->lights;
+    count = ((SceneLightState *)arg0)->light_count;
     while (count > 0) {
         if ((entry->flags >> 28) & 1) {
-            entry->red = 0.65f;
-            entry->green = 0.75f;
-            entry->blue = 1.0f;
+            entry->color[0] = 0.65f;
+            entry->color[1] = 0.75f;
+            entry->color[2] = 1.0f;
         } else if ((entry->flags >> 29) & 1) {
-            entry->red = 1.0f;
-            entry->green = 0.0f;
-            entry->blue = 0.0f;
+            entry->color[0] = 1.0f;
+            entry->color[1] = 0.0f;
+            entry->color[2] = 0.0f;
         } else {
-            entry->red = __fabs(lbl_8006D188((182.04444885253906f * lbl_801A66A0)));
-            entry->green = __fabs(lbl_8006D188((0.5 * (182.04444885253906f * lbl_801A66A0))));
-            entry->blue = __fabs(lbl_8006D188((2.0 * (182.04444885253906f * lbl_801A66A0))));
+            entry->color[0] = __fabs(lbl_8006D188((182.04444885253906f * lbl_801A66A0)));
+            entry->color[1] = __fabs(lbl_8006D188((0.5 * (182.04444885253906f * lbl_801A66A0))));
+            entry->color[2] = __fabs(lbl_8006D188((2.0 * (182.04444885253906f * lbl_801A66A0))));
         }
         fn_1_1030D4(entry, arg1);
         count--;
@@ -525,16 +514,15 @@ void fn_1_D3FDC(void *arg0, void *arg1) {
 /* Process each model-load entry in the caller-provided table. */
 void fn_1_D4174(void *base, void *arg) {
     s32 remaining;
-    char *entry;
+    LightClothEntry *entry;
 
-    entry = (char *)base + 0x10000;
-    remaining = *(s32 *)(entry - 0x1820);
-    entry -= 0x181c;
+    entry = ((SceneLightState *)base)->lights;
+    remaining = ((SceneLightState *)base)->light_count;
 
     while (remaining > 0) {
         fn_1_103264(entry, arg);
         remaining--;
-        entry += 0xac;
+        entry++;
     }
 }
 /* fzgx:end fn_1_D4174 */

@@ -1,55 +1,6 @@
 #include "types.h"
 #include "layout_check.h"
-
-typedef struct AhxBits AhxBits;
-
-typedef struct AhxEntry {
-    u32 unk_0;
-    s32 unk_4;
-    u8 pad_8[0x180 - 0x8];
-} AhxEntry;
-
-typedef struct AhxPair {
-    u32 a;
-    u32 b;
-} AhxPair;
-
-/* Decoder state: the frame header fields at 0x354, the stream info at 0x384 and the per-channel tables at 0x3B8. */
-typedef struct AhxDecoder {
-    f32 *samples;
-    u8 pad_4[0x340];
-    u8 used;
-    u8 unk_345;
-    s8 index;
-    u8 pad_347;
-    s32 unk_348;
-    AhxBits *unk_34C;
-    void *unk_350;
-    s32 unk_354;
-    s32 unk_358;
-    s32 unk_35C;
-    s32 unk_360;
-    s32 unk_364;
-    s32 unk_368;
-    s32 unk_36C;
-    s32 unk_370;
-    s32 unk_374;
-    s32 unk_378;
-    s32 unk_37C;
-    s32 unk_380;
-    s32 unk_384;
-    s32 unk_388;
-    s32 unk_38C;
-    s32 unk_390;
-    s32 unk_394;
-    s32 unk_398;
-    AhxEntry *unk_39C;
-    AhxPair unk_3A0;
-    s32 unk_3A8;
-    AhxPair unk_3AC;
-    s32 unk_3B4;
-    s32 unk_3B8[14][32];
-} AhxDecoder;
+#include "dolphin/ahx/ahx_types.h"
 
 typedef struct AhxStreamInfo {
     u8 pad_0[4];
@@ -78,6 +29,9 @@ typedef struct AhxHeader {
     u8 field_3D;
 } AhxHeader;
 
+CHECK_OFFSET(AhxBlock, synth, 0xBB8);
+CHECK_SIZE(AhxBlock, 0x2BCC);
+
 extern f32 lbl_80130A48[];
 extern u32 lbl_80130B98[];
 extern s32 lbl_80130B68[3][4];
@@ -92,7 +46,7 @@ extern u32 lbl_80187118[6];
 extern u8 lbl_80187130[512];
 extern AhxDecoder *lbl_80187330[16];
 
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern s32 fn_8004FF68(AhxBits *);
 extern s32 fn_800501F4(AhxBits *, s32);
 extern s32 fn_80050670(s32, AhxEntry **);
@@ -534,7 +488,7 @@ void fn_80051594(AhxDecoder *decoder, AhxBits *bits) {
     if (v != 0) {
         decoder->unk_350 = 0;
         fn_80053A38(v);
-        decoder->unk_350 = fn_80053A84(synth, 0x2014);
+        decoder->unk_350 = fn_80053A84(synth, sizeof(AhxSynth));
     }
     decoder->unk_34C = bits;
 }
@@ -556,7 +510,7 @@ void fn_80051678(AhxDecoder *decoder) {
     if (v != 0) {
         decoder->unk_350 = 0;
         fn_80053A38(v);
-        decoder->unk_350 = fn_80053A84(synth, 0x2014);
+        decoder->unk_350 = fn_80053A84(synth, sizeof(AhxSynth));
     }
 }
 
@@ -572,7 +526,7 @@ void fn_8005174C(AhxDecoder *arg0) {
         obj->unk_350 = 0;
         fn_80053A38(synth);
     }
-    memset(obj, 0, 3000);
+    memset(obj, 0, LAYOUT_OFFSETOF(AhxBlock, synth));
     lbl_80187330[index] = 0;
 }
 
@@ -594,7 +548,7 @@ AhxDecoder *fn_800517C0(AhxDecoder *obj, u32 size) {
     lbl_80187330[i] = obj;
     entry = lbl_80187330[i];
     entry->index = i;
-    resource = fn_80053A84((u8 *)entry + 0xbb8, 0x2014);
+    resource = fn_80053A84(&((AhxBlock *)entry)->synth, sizeof(AhxSynth));
     entry->unk_350 = resource;
     if (resource == 0) {
         return 0;

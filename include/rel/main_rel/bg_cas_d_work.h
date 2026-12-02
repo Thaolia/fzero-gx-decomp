@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_CAS_D_WORK_H
 
 #include "types.h"
+#include "layout_check.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_cas_d.c runs: a header, twenty
    dust particles and 100 rain entries. Hand-owned. Only the three texture words are pointers
@@ -50,6 +51,9 @@ typedef struct BgCasDWork {
     BgCasDEntry entries[100];
     s16 frames;
 } BgCasDWork;
+
+/* retail: the stage allocator's size for stage 14 (fn_1_9AABC) */
+CHECK_SIZE(BgCasDWork, 0x1B1E8);
 
 /* A member of the work object reached the way retail's pointer arithmetic reaches it. A typed
    store followed by a load of the same member makes MWCC consume one more @N number (the code

@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_SAN_C_WORK_H
 
 #include "types.h"
+#include "layout_check.h"
 #include "game/vec3.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san_c.c runs: four floats, the
@@ -46,7 +47,10 @@ typedef struct BgSanCWork {
     s32 count;
     BgSanTrailEntry entries[BG_SAN_C_EFFECTS];
     u8 pad_gap[0x142A0 - 0x14 - BG_SAN_C_EFFECTS * 0x1020];
-    u8 rib[1];
+    u8 rib[0xC020];  /* the ribbon object: 32-bit data addressed by offset from here (bg_common.c) */
 } BgSanCWork;
+
+/* retail: the stage allocator's size for stages 2 and 3 (fn_1_9AABC) */
+CHECK_SIZE(BgSanCWork, 0x202C0);
 
 #endif

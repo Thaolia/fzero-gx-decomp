@@ -2,11 +2,11 @@
 #include "types.h"
 
 extern u8 DVDInitialized[4];
-extern u32 lbl_801A6904;
+extern void (*lbl_801A6904)(void);
 
 
 
-__declspec(section ".sdata") u32 lbl_801A6904 __attribute__((aligned(4)));
+__declspec(section ".sdata") void (*lbl_801A6904)(void) __attribute__((aligned(4)));
 
 
 /* Storage extent is known; element/field types are not recovered. */

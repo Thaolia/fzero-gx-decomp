@@ -724,6 +724,7 @@ void fn_1_E1C10(void) {
 typedef struct {
 u32 unk_0;
 } fn_1_E1E9C_StageObject;
+#include "rel/main_rel/scene_state.h"
 
 
 
@@ -776,7 +777,7 @@ break;
 case 6:
 switch (obj->kind) {
 case 5:
-result = (s16)*(u32 *)((u8 *)state + 0xFD64);
+result = (s16)((SceneLightState *)state)->unk_FD64;
 break;
 default:
 result = -1;
@@ -1890,7 +1891,7 @@ void fn_1_E38D4(void) {
         entry = (PhysEntry *)fn_1_E54A8(group, 0);
         if (entry != 0 && entry->unk_A == 4 &&
             (entry->flags_138 & 0x80000000000ULL) == 0) {
-            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)COLI_HDR->sub54[entry->unk_E].unk_8 + 8) + 8));
+            fn_80077E0C(COLI_HDR->sub54[entry->unk_E].unk_8->frames->object);
             fn_80076134();
         }
         for (i = 0; i < count; i++, entry++) {
@@ -2075,7 +2076,7 @@ void fn_1_E39F0(void) {
             Obj_1A8 *obj = fn_1_E54A8(i, 0);
             if (obj != NULL && obj->unk_A == 4 &&
                 (obj->unk_138 & (0x800ULL << 32))) {
-                fn_80077E0C(((Node_80077E0C *)COLI_HDR->sub54[obj->unk_E].unk_8)->child->child);
+                fn_80077E0C(COLI_HDR->sub54[obj->unk_E].unk_8->frames->object);
                 fn_80076134();
             }
             obj = fn_1_E54A8(i, 0);
@@ -4587,7 +4588,7 @@ static inline void E7F88Objects(void) {
         count = E7F88Count(group);
         entry = E7F88Base(group);
         if (entry != 0 && entry->unk_A == 4 && (entry->unk_138 & 0x80000000000ULL) == 0) {
-            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)COLI_HDR->sub54[entry->unk_E].unk_8 + 8) + 8));
+            fn_80077E0C(COLI_HDR->sub54[entry->unk_E].unk_8->frames->object);
             fn_80076134();
         }
         for (i = 0; i < count; i++, entry++) {

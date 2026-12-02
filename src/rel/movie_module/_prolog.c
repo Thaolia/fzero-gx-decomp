@@ -31,7 +31,7 @@ extern u32 fn_12_39DA0(void *object);
 extern u32 fn_12_3A018(void *object);
 extern u32 fn_12_3A078(void *object);
 extern void fn_12_3A92C(void);
-extern void fn_12_35E84(uptr arg0, sptr arg1, void *arg2);
+extern void fn_12_35E84(uptr arg0, s32 arg1, void *arg2);
 extern s32 fn_12_3A4CC(void *object);
 extern s32 fn_12_3A400(void *object);
 extern void fn_12_3A1A4(void *object, s32 mode);

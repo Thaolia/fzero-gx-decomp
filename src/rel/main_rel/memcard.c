@@ -1829,7 +1829,7 @@ extern u8 lbl_1_bss_8CA28;
 extern fn_1_A948C_Font lbl_1_data_1AEA8[];
 extern void *lbl_1_data_2AA24[];
 extern u8 lbl_1_data_2B0D4[];
-extern uptr lbl_1_rodata_26F8;
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern f32 lbl_1_rodata_3508[];
 extern f32 lbl_1_rodata_3518[6];
 extern f32 lbl_1_rodata_3530[22];
@@ -13296,7 +13296,7 @@ void fn_1_BF198(s32 a0, s32 a1, s32 a2, s32 a3, struct BF198_Arg4 *a4)
 void fn_1_BF520(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 *arg4) {
     struct FzgxCopy_88 loc_8;
 
-    loc_8 = *(const struct FzgxCopy_88 *)((((((&lbl_1_rodata_26F8) + -4))) + 4));
+    loc_8 = *(const struct FzgxCopy_88 *)(&lbl_1_rodata_26F8);
     loc_8.words[0] = 0xC;
     loc_8.words[0xF] = *arg4;
     (*(f32 *)((u8 *)(&loc_8) + 12)) = 0.07f;
@@ -13311,7 +13311,7 @@ void fn_1_BF600(s32 a, s32 b, s32 c, s32 d, u32 *source, f32 initial) {
     struct fn_1_BF600_Copy88 data;
     f32 oneEighth;
 
-    data = *(const struct fn_1_BF600_Copy88 *)((((((&lbl_1_rodata_26F8) + -4))) + 4));
+    data = *(const struct fn_1_BF600_Copy88 *)(&lbl_1_rodata_26F8);
     data.words[0] = 0xC;
     data.words[15] = *source;
     (*(f32 *)((u8 *)(&data) + 12)) = initial;

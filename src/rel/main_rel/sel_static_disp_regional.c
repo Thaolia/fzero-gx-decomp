@@ -1083,7 +1083,6 @@ extern const f32 lbl_1_rodata_8830;
 extern const f32 lbl_1_rodata_8BEC;
 extern const f32 lbl_1_rodata_8D78;
 extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
 extern void fn_1_133E04(s32 arg0, s32 arg1);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);

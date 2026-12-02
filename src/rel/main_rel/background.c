@@ -18,6 +18,14 @@
 #endif
 #include "fzgx_layout.h"
 #include "rel/main_rel/motasglist.h"
+#include "rel/main_rel/bg_san_work.h"
+#include "rel/main_rel/bg_san_b_work.h"
+#include "rel/main_rel/bg_san_c_work.h"
+#include "rel/main_rel/bg_san_d_work.h"
+#include "rel/main_rel/bg_cas_d_work.h"
+#include "rel/main_rel/sel_static_disp_work.h"
+#include "rel/main_rel/scene_state.h"
+#include "rel/main_rel/stage_object.h"
 
 
 
@@ -3764,12 +3772,36 @@ static union { struct { u32 w_0[1]; void *p_4[20]; u32 w_54[1]; } r; u32 w[22]; 
     lbl_1_data_2AEFC__fzgx_offset_0, lbl_1_data_2AF04__fzgx_offset_0, lbl_1_data_2AF10__fzgx_offset_0, lbl_1_data_2AF18__fzgx_offset_0, lbl_1_data_2AF20__fzgx_offset_0, lbl_1_data_2AF2C__fzgx_offset_0, lbl_1_data_2AF34__fzgx_offset_0, lbl_1_data_2AF3C__fzgx_offset_0,
     lbl_1_data_2AF44__fzgx_offset_0, lbl_1_data_2AF4C__fzgx_offset_0, lbl_1_data_2AF54__fzgx_offset_0, lbl_1_data_2AF60__fzgx_offset_0, lbl_1_data_2AF68__fzgx_offset_0}, {0x0}
 }};
-/* Retail sizes of the per-stage objects behind lbl_1_data_2A7E0.unk_3C. Their members widen with
-   pointers (BgCasDWork 0x1B1E8 -> 0x1B1F8, others more), so elsewhere the table is a lower bound. */
+/* Retail sizes of the per-stage objects behind lbl_1_data_2A7E0.unk_3C (the table below). Their
+   members widen with pointers, so with wider pointers the size is that of the type each stage
+   stores there: burner_work_size() names it per stage index. */
 #if FZGX_RETAIL_LAYOUT
-#define BURNER_WORK_SIZE(size) (size)
+#define BURNER_WORK_SIZE(index, size) (size)
 #else
-#define BURNER_WORK_SIZE(size) ((size) * 4)
+extern const u32 fzgx_stage_size_cas;   /* bg_cas.c: BgCasWork */
+extern const u32 fzgx_stage_size_tow;   /* bg_tow.c: BgTowWork */
+extern const u32 fzgx_stage_size_spline;  /* spline.c: SplineEffect */
+extern const u32 fzgx_stage_size_rai;   /* ranking_c.c: RankingWork */
+static u32 burner_work_size(s32 index) {
+    switch (index) {
+    case 1: case 17: case 18:  /* fn_1_1013C4 and fn_1_101454 write only BgCasDWork::unk_0 */
+        return sizeof(u32);
+    case 2: case 3: return sizeof(BgSanCWork);
+    case 4: case 5: return sizeof(BgSanBWork);
+    case 6: case 7: return sizeof(SceneLightState);
+    case 8: case 9: return sizeof(BgSanWork);
+    case 10: return sizeof(BgSanDWork);
+    case 11: case 12: return fzgx_stage_size_spline;
+    case 13: return fzgx_stage_size_cas;
+    case 14: return sizeof(BgCasDWork);
+    case 15: return fzgx_stage_size_tow;
+    case 16: return sizeof(SelStaticDispWork);
+    case 19: return fzgx_stage_size_rai;
+    case 20: return sizeof(StageObject);
+    default: return 0;
+    }
+}
+#define BURNER_WORK_SIZE(index, size) burner_work_size(index)
 #endif
 static union { u32 w[22]; u32 v[0x16]; } fzgx_pool_init_fzgx_burner_work_sizes = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x0, 0x4, 0x202C0, 0x202C0, 0x18B0, 0x18B0, 0xFD80, 0xFD80,
@@ -4067,7 +4099,7 @@ void fn_1_9AABC(int mode) {
 
     if (index > 0) {
         if (fzgx_pool_init_fzgx_burner_work_sizes.v[index] != 0) {
-            fzgx_pool_init_fzgx_burner_state.v.work = fn_1_4630(lbl_801A6410, BURNER_WORK_SIZE(fzgx_pool_init_fzgx_burner_work_sizes.v[index]), fzgx_pool_init_fzgx_burner_file.v, 0x26E);
+            fzgx_pool_init_fzgx_burner_state.v.work = fn_1_4630(lbl_801A6410, BURNER_WORK_SIZE(index, fzgx_pool_init_fzgx_burner_work_sizes.v[index]), fzgx_pool_init_fzgx_burner_file.v, 0x26E);
             fn_1_9CF78(fzgx_pool_init_fzgx_burner_filters.v[index], fzgx_pool_init_fzgx_burner_modes.v[index].filter);
         }
         fzgx_pool_init_fzgx_burner_modes.v[index].enter();

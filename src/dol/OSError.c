@@ -21,7 +21,7 @@ void PPCMtfpscr(u32 val);
 
 void PPCHalt(void);
 
-u32 fn_8000BFC0();
+uptr fn_8000BFC0(void);
 
 int vprintf(const char *, va_list);
 

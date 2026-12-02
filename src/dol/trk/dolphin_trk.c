@@ -1,4 +1,5 @@
 #include "dol/trk_memory.h"
+#include "mmu_addr.h"
 
 struct gTRKState_t {
     u8 pad_0[0x8C];
@@ -177,7 +178,7 @@ void fn_8008D028(void) {
             } else {
                 addr = (t0 & 0x3FFFFFFF) | 0x80000000;
             }
-            fn_800035C0((void *)addr, gTRKInterruptVectorTable + t0, 0x100);
+            fn_800035C0((void *)FZGX_MMU_ADDR(addr), gTRKInterruptVectorTable + t0, 0x100);
             fn_8008AFF0(addr, 0x100);
         }
     }

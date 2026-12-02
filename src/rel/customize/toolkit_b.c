@@ -743,7 +743,7 @@ extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_5233C(void *arg0, void *arg1);
 extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_data_1E5C0[0x34];
-extern uptr lbl_1_rodata_26F8;
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern u8 lbl_1_rodata_28B0[0x4];
 extern u32 lbl_3_rodata_744[9];
 #ifdef __MWERKS__
@@ -7690,7 +7690,8 @@ void fn_3_28EBC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 
 #include "rel/customize/globals.h"
 #include "rel/customize/toolkit.h"
 
-extern uptr lbl_1_rodata_26F8;
+#include "font.h"
+extern const FontDrawPacket lbl_1_rodata_26F8;
 
 #include "font.h"
 
@@ -9469,7 +9470,7 @@ extern void fn_1_13ABA8(u32 arg0);
 #ifdef __MWERKS__
 extern u32 fn_3_2B778(s16, u32, u32, u32, u32);
 #endif
-extern uptr lbl_1_rodata_26F8;
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_133DBC(s32);
 extern void fn_1_138120(void *);
 

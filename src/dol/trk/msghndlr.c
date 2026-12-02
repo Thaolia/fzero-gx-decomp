@@ -19,7 +19,7 @@ typedef struct TRKReplyBuffer {
 } TRKReplyBuffer;
 
 extern s32 fn_8008B484(void);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern s32 fn_8008D398(const void *, u32);
 extern s32 fn_80089144(TRKBuffer *, u32);
 extern uptr fn_80089174(TRKBuffer *, u32);

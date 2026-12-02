@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_SAN_B_WORK_H
 
 #include "types.h"
+#include "layout_check.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san_b.c runs. Its list of 30 entries
    starts with a pointer, so on LP64 everything behind it (the 141 words, the sub-object at
@@ -27,5 +28,8 @@ typedef struct BgSanBWork {
     u8 pad_BDC[0x18AC - 0xBDC];
     uptr unk_18AC;
 } BgSanBWork;
+
+/* retail: the stage allocator's size for stages 4 and 5 (fn_1_9AABC) */
+CHECK_SIZE(BgSanBWork, 0x18B0);
 
 #endif

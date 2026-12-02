@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_SAN_D_WORK_H
 
 #include "types.h"
+#include "layout_check.h"
 #include "rel/main_rel/cloth_entry.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san_d.c runs: 32 entries of 0xAC
@@ -16,5 +17,8 @@ typedef struct BgSanDWork {
     uptr unk_2260;
     s16 unk_2264[4];
 } BgSanDWork;
+
+/* retail: the stage allocator's size for stage 10 (fn_1_9AABC) */
+CHECK_SIZE(BgSanDWork, 0x226C);
 
 #endif

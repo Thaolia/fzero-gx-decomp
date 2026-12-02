@@ -2536,7 +2536,7 @@ extern void fn_17_86C4(f32, f32, f32, f32);
 extern void fn_17_87C0(f32);
 extern void fn_17_8D28(void);
 extern s32 lbl_17_bss_20;
-extern u8 lbl_1_rodata_26F8[0x58];
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern int fn_1_FA638(void);
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
 #ifdef __MWERKS__

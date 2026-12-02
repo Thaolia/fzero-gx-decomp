@@ -13,24 +13,25 @@
  * matrices, the period at ColiHeader.unk_90) stay in the loaded buffer; outside MWCC stcoli.c
  * converts each of them to native byte order once, after loading, so readers use plain members.
  *
- * Still big-endian in the buffer (their layout is not shown by the retail readers): the records
- * ColiSub54.unk_8 points to (see below), ColiSub54Anim's tables, the targets of
+ * Still big-endian in the buffer (their layout is not shown by the retail readers):
+ * ColiSub54Anim's tables, the targets of
  * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_E8 and its unnamed pads, ColiExtra,
  * ColiHeader.unk_20/unk_2C/unk_3C/unk_44/unk_14, rec24/rec70/recA0/words, the group elements'
  * strings and ColiGroupC. Their host records hold pointers into the buffer.
  *
- * ColiSub54.unk_8 (not derivable from the tree; re-checked): fn_1_13B98 is the only code between
- * the LZ decompression and the first reader, and it does `sub->unk_8 = base + offset` only: no
- * pass relocates anything inside the record (fn_1_13A28 and the adjust_* helpers touch trees,
- * animation tables and ColiSub54Ptrs only). No source in src/ stores into it. What the readers
- * expect of the record X it points to, as pointers valid at read time:
- *   X+0x8  -> info { u32 flags (background.c); char *name at +4 (phys.c, background.c,
- *             fn_1_9D420) }
- *   X+0xC  -> model { u32 flags; Vec3 center; f32 radius; s32 n58, n70; polys58 (0x58-byte
- *             polygons), polys70 (0x70-byte polygons) } (coli.c; a NULL model ends the scan)
- * The stage collision file is not in orig/ (no stage/ directory), so the disc encoding of X, of
- * the info and of the model cannot be read from data either. The host path therefore keeps X as
- * loaded (big-endian words); a port must supply these records. */
+ * ColiSub54.unk_8 (read from the retail stage files, stage/COLI_COURSEnn.lz, 2026-12): the file
+ * holds every pointer of the chain as an offset from the start of the loaded file, big-endian.
+ * Retail relocates only `sub->unk_8` itself (fn_1_13B98 and no other pass touches the rest in
+ * this module), so the readers' frames/model/name pointers are produced by code outside it; the
+ * host path converts the whole chain once in stcoli.c (coli_build_model_entry, records shared by
+ * several placed objects stay shared). On disc:
+ *   entry (0x10 bytes): u32 flags, s32 count, u32 frames, u32 model
+ *   frame (0x10 bytes, `count` of them, count >= 1): u32 flags, u32 name (NUL-terminated string
+ *                       in the file), u32 object (always 0 on disc: set at run time), f32 unk_C
+ *   model (0x24 bytes, only for the collision objects; 0 otherwise): u32 flags, Vec3 center,
+ *                       f32 radius, s32 n58, s32 n70, u32 polys58, u32 polys70 (0 when the
+ *                       count is 0), the polygons being n58 * 0x58 / n70 * 0x70 bytes of f32.
+ * Verified over all 36 GFZE01 stage files: every offset lies inside the file and counts fit. */
 
 /* One animation key (0x14 bytes). */
 typedef struct ColiKey {
@@ -174,6 +175,33 @@ typedef struct ColiModelRef {
     ColiNode *unk_8;
 } ColiModelRef;
 
+/* The collision model of a placed object (0x24 bytes on PowerPC). */
+typedef struct ColiCollModel {
+    u32 flags;
+    Vec3 center;
+    f32 radius;
+    s32 n58;
+    s32 n70;
+    ColiPoly3 *polys58;
+    ColiPoly4 *polys70;
+} ColiCollModel;
+
+/* A name/model frame of a placed object's model entry (0x10 bytes on PowerPC). */
+typedef struct ColiModelFrame {
+    u32 flags;
+    char *name;
+    void *object;
+    f32 unk_C;
+} ColiModelFrame;
+
+/* What ColiSub54.unk_8 points to (0x10 bytes on PowerPC). */
+typedef struct ColiModelEntry {
+    u32 flags;
+    s32 count;
+    ColiModelFrame *frames;
+    ColiCollModel *model;
+} ColiModelEntry;
+
 typedef struct ColiSub54Anim {
     u8 pad_0[0x30];
     void *unk_30;
@@ -225,7 +253,7 @@ typedef struct ColiSub54C {
 typedef struct ColiSub54 {
     u32 flags;
     u8 pad_4[4];
-    void *unk_8;
+    ColiModelEntry *unk_8;
     Vec3 pos;
     s16 rx, ry, rz;
     u16 mask;
@@ -428,6 +456,11 @@ CHECK_SIZE(ColiMotionStack, 0x194);
 CHECK_SIZE(ColiNode, 0x50);
 CHECK_SIZE(ColiModelRef, 0xC);
 CHECK_SIZE(ColiSub54Ptrs, 0x30);
+CHECK_SIZE(ColiCollModel, 0x24);
+CHECK_SIZE(ColiModelFrame, 0x10);
+CHECK_SIZE(ColiModelEntry, 0x10);
+CHECK_OFFSET(ColiModelEntry, model, 0xC);
+CHECK_OFFSET(ColiCollModel, polys70, 0x20);
 CHECK_SIZE(ColiSub54, 0x40);
 CHECK_SIZE(ColiObject, 0x4B0);
 CHECK_SIZE(ColiHeader, 0xD8);

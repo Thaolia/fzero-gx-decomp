@@ -696,9 +696,125 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     }
 }
 
+/* Records of the model chain (ColiSub54.unk_8) are shared by many placed objects, and retail
+ * shares them: one host record per file offset. Open addressing, key 0 = free. */
+typedef struct ColiShare {
+    u32 key;
+    void *val;
+} ColiShare;
+
+static ColiShare *stcoli_share;
+static u32 stcoli_share_mask;
+
+static ColiShare *coli_share_slot(u32 off) {
+    u32 h = (off >> 2) * 2654435761u;
+
+    for (;;) {
+        h &= stcoli_share_mask;
+        if (stcoli_share[h].key == 0 || stcoli_share[h].key == off) {
+            return &stcoli_share[h];
+        }
+        h++;
+    }
+}
+
+static u32 coli_word(const void *p, u32 index) {
+    return FZGX_BE32_LOAD((const u32 *)p + index);
+}
+
+/* A polygon run [off, off + count * bytes): converted once and kept in the file. */
+static void *coli_build_polys(s32 *count, u32 off, u32 bytes) {
+    void *polys;
+
+    if (*count <= 0 || off == 0 || !coli_inside(COLI_P(off), (u32)*count * bytes)) {
+        *count = 0;
+        return NULL;
+    }
+    polys = COLI_P(off);
+    coli_words(polys, (u32)*count * (bytes / 4));
+    return polys;
+}
+
+static ColiCollModel *coli_build_coll_model(u32 off) {
+    const void *src;
+    ColiShare *slot;
+    ColiCollModel *m;
+
+    if (off == 0 || !coli_inside(COLI_P(off), 0x24)) {
+        return NULL;
+    }
+    slot = coli_share_slot(off);
+    if (slot->val != NULL) {
+        return slot->val;
+    }
+    src = COLI_P(off);
+    m = COLI_NEW(1, ColiCollModel);
+    slot->key = off;
+    slot->val = m;
+    m->flags = coli_word(src, 0);
+    m->center.x = FZGX_BE_F32_LOAD((const u32 *)src + 1);
+    m->center.y = FZGX_BE_F32_LOAD((const u32 *)src + 2);
+    m->center.z = FZGX_BE_F32_LOAD((const u32 *)src + 3);
+    m->radius = FZGX_BE_F32_LOAD((const u32 *)src + 4);
+    m->n58 = (s32)coli_word(src, 5);
+    m->n70 = (s32)coli_word(src, 6);
+    m->polys58 = coli_build_polys(&m->n58, coli_word(src, 7), sizeof(ColiPoly3));
+    m->polys70 = coli_build_polys(&m->n70, coli_word(src, 8), sizeof(ColiPoly4));
+    return m;
+}
+
+static ColiModelFrame *coli_build_frames(u32 off, s32 count) {
+    ColiShare *slot;
+    ColiModelFrame *f;
+    s32 k;
+
+    if (off == 0 || count <= 0 || !coli_inside(COLI_P(off), (u32)count * 0x10)) {
+        return NULL;
+    }
+    slot = coli_share_slot(off);
+    if (slot->val != NULL) {
+        return slot->val;
+    }
+    f = COLI_NEW(count, ColiModelFrame);
+    slot->key = off;
+    slot->val = f;
+    for (k = 0; k < count; k++) {
+        const u32 *w = (const u32 *)COLI_P(off) + k * 4;
+        u32 name = FZGX_BE32_LOAD(&w[1]);
+
+        f[k].flags = FZGX_BE32_LOAD(&w[0]);
+        f[k].name = name != 0 && coli_inside(COLI_P(name), 1) ? COLI_P(name) : NULL;
+        f[k].unk_C = FZGX_BE_F32_LOAD(&w[3]);
+    }
+    return f;
+}
+
+static ColiModelEntry *coli_build_model_entry(u32 off) {
+    const u32 *w;
+    ColiShare *slot;
+    ColiModelEntry *e;
+
+    if (off == 0 || !coli_inside(COLI_P(off), 0x10)) {
+        return NULL;
+    }
+    slot = coli_share_slot(off);
+    if (slot->val != NULL) {
+        return slot->val;
+    }
+    w = COLI_P(off);
+    e = COLI_NEW(1, ColiModelEntry);
+    slot->key = off;
+    slot->val = e;
+    e->flags = FZGX_BE32_LOAD(&w[0]);
+    e->count = (s32)FZGX_BE32_LOAD(&w[1]);
+    e->frames = coli_build_frames(FZGX_BE32_LOAD(&w[2]), e->count);
+    e->model = coli_build_coll_model(FZGX_BE32_LOAD(&w[3]));
+    return e;
+}
+
 static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
     dst->flags = DU(src->flags);
-    dst->unk_8 = COLI_P(DU(src->unk_8));
+    dst->unk_8 = coli_build_model_entry(DU(src->unk_8));
     dst->pos.x = FZGX_BE_F32_LOAD(&src->pos[0]);
     dst->pos.y = FZGX_BE_F32_LOAD(&src->pos[1]);
     dst->pos.z = FZGX_BE_F32_LOAD(&src->pos[2]);
@@ -1005,6 +1121,15 @@ static void coli_build_host(void *disc, u32 size) {
         const ColiDiscSub54 *r = COLI_P(DU(src->sub54));
 
         dst->sub54 = COLI_NEW(dst->sub54Count, ColiSub54);
+        {
+            u32 cap = 16;
+
+            while (cap < (u32)dst->sub54Count * 8) {
+                cap <<= 1;
+            }
+            stcoli_share = COLI_NEW(cap, ColiShare);
+            stcoli_share_mask = cap - 1;
+        }
         for (i = 0; i < dst->sub54Count; i++) {
             coli_build_sub54(&dst->sub54[i], &r[i]);
         }

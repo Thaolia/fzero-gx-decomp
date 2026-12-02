@@ -1,6 +1,8 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "psvec.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
 
 typedef struct {
     f32 x;
@@ -51,6 +53,11 @@ typedef struct {
     void *model;
     BgTowSearch search;
 } BgTowWork;
+/* retail: the stage allocator's size for stage 15 (fn_1_9AABC) */
+CHECK_SIZE(BgTowWork, 0x1704);
+#if !FZGX_RETAIL_LAYOUT
+const u32 fzgx_stage_size_tow = sizeof(BgTowWork);
+#endif
 
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_80008BEC(void *dest, int value, u32 size);

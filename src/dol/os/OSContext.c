@@ -371,7 +371,7 @@ void OSLoadContext(OSContext *context) { fzgx_platform_load_context(context); }
 
 /* The stack pointer, for walks of the PowerPC back chain (OSClearStack, OSPanic); a host stack has
  * no such chain, and 0 ends the walks at once. */
-u32 fn_8000BFC0(void) { return 0; }
+uptr fn_8000BFC0(void) { return 0; }
 #endif
 
 void OSClearContext(register OSContext *context) {

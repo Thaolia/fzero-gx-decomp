@@ -4,15 +4,17 @@
 extern s32 lbl_12_bss_1B770[4];
 #ifdef __MWERKS__
 extern s64 lbl_12_bss_1B778;
+#define UTY_TMR_TICKS() lbl_12_bss_1B778
 #else
-#define lbl_12_bss_1B778 (*(s64 *)&lbl_12_bss_1B770[2])
+/* The 64-bit tick word at +8 is stored as two big-endian words (high word first). */
+#define UTY_TMR_TICKS() ((s64)(((u64)(u32)lbl_12_bss_1B770[2] << 32) | (u32)lbl_12_bss_1B770[3]))
 #endif
 
 /* fzgx:begin fn_12_335A4 */
 /* --- rel/movie_module/fn_12_335A4.c --- */
 
 u64 fn_12_335A4(void) {
-    return *(u64 *)(((u32 *)&lbl_12_bss_1B778));
+    return (u64)UTY_TMR_TICKS();
 }
 /* fzgx:end fn_12_335A4 */
 
@@ -20,7 +22,7 @@ u64 fn_12_335A4(void) {
 /* --- rel/movie_module/fn_12_335B8.c --- */
 
 s64 fn_12_335B8(void) {
-    if (lbl_12_bss_1B778 == 1) {
+    if (UTY_TMR_TICKS() == 1) {
         return 0;
     }
     return ppc_get_time_base();

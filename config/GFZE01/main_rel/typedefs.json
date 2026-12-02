@@ -197,7 +197,7 @@
   "type": "u8[]"
  },
  "lbl_1_bss_9C": {
-  "type": "u8"
+  "type": "u8[12]"
  },
  "lbl_1_data_47B4": {
   "array": {
@@ -398,12 +398,10 @@
   }
  },
  "lbl_1_bss_854B8": {
-  "at_4_fields": {
-   "34": "uptr",
-   "8": "uptr"
-  },
   "fields": {
-   "0": "uptr",
+   "0": "void *",
+   "4": "void *",
+   "8": "void *",
    "10": "s32",
    "14": "u32[210]",
    "35C": "ARQRequest",

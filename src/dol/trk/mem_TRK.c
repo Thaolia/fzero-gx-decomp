@@ -64,7 +64,8 @@ void TRK_fill_mem(void *dest, int val, size_t n) {
         u8 *b;
         u32 *w;
     } dst;
-    u32 v, i, j;
+    u32 v, j;
+    size_t i;
     v = (u8)val;
     dst.b = dest;
     dst.b = dst.b - 1;

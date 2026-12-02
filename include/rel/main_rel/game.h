@@ -239,7 +239,7 @@ typedef struct {
 extern Obj_1_bss_2625C lbl_1_bss_2625C;
 
 // lbl_1_bss_9C: .bss size 0xC, 2 refs from game.c
-extern u8 lbl_1_bss_9C;
+extern u8 lbl_1_bss_9C[12];
 
 // lbl_1_data_66C0: .data size 0x10, 1 refs from game.c (own data block)
 extern u8 lbl_1_data_66C0[0x10];

@@ -1,5 +1,7 @@
 #include "types.h"
 #include "sofdec/sj.h"
+#include "dolphin/ahx/ahx_types.h"
+#include "layout_check.h"
 
 typedef struct AhxPlayer {
     void *decoder;
@@ -23,14 +25,17 @@ typedef struct AhxPlayer {
     u32 callback_arg;
     u32 unk_44;
     u32 unk_48;
-    u32 work;
+    AhxBlock work;
 } AhxPlayer;
+
+CHECK_OFFSET(AhxPlayer, work, 0x4C);
+CHECK_SIZE(AhxPlayer, 0x2C18);
 
 extern s32 lbl_801873D8;
 extern u32 lbl_801873DC[4];
 extern AhxPlayer *lbl_801873EC[16];
 
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern s32 fn_80050180(void *);
 extern s32 fn_800501EC(void *);
 extern void fn_800504BC(void *);
@@ -217,7 +222,7 @@ void fn_800542C8(AhxPlayer *player) {
             player->decoder = 0;
             fn_8005174C(value);
         }
-        memset(player, 0, 0x4C);
+        memset(player, 0, LAYOUT_OFFSETOF(AhxPlayer, work));
         lbl_801873EC[index] = 0;
     }
 }
@@ -248,7 +253,7 @@ AhxPlayer *fn_80054354(SJ *input, s32 channels, SJ **output, AhxPlayer *work, u3
     if (player->bitstream == 0) {
         return 0;
     }
-    player->decoder = fn_800517C0(&player->work, 0x2BCC);
+    player->decoder = fn_800517C0(&player->work, sizeof(AhxBlock));
     if (player->decoder == 0) {
         return 0;
     }

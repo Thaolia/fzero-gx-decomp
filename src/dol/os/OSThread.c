@@ -52,7 +52,7 @@ OSThread *SelectThread(BOOL yield);
 void __OSReschedule(void);
 void OSExitThread(void *val);
 void OSWakeupThread(OSThreadQueue *queue);
-u32 fn_8000BFC0(void);
+uptr fn_8000BFC0(void);
 OSContext *fn_8000BE5C(void);
 void __OSUnlockAllMutex(OSThread *thread);
 void OSLoadContext(OSContext *context);
@@ -553,7 +553,7 @@ void OSCancelThread(OSThread *thread) {
 
 s32 OSResumeThread(OSThread *thread) {
     int enabled = OSDisableInterrupts();
-    long suspendCount;
+    s32 suspendCount;
     (void)0;
     (void)0;
     suspendCount = thread->suspend--;

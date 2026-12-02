@@ -6,6 +6,7 @@
 #include "rel/main_rel/bg_common.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/cloth.h"
+#include "rel/main_rel/cloth_entry.h"
 #include "game/vec3.h"
 
 extern f32 lbl_1_rodata_78E8[19];
@@ -57,6 +58,95 @@ extern f32 (*lbl_801A6D00)[4];
 
 typedef struct Sig_fn_1_9E598_Node Sig_fn_1_9E598_Node;
 struct Sig_fn_1_9E598_Node { Sig_fn_1_9E598_Node *next; };
+
+/* Shared by fn_1_103D28, fn_1_103F10, fn_1_103F58, fn_1_103FCC (each is its own unit, so the types
+   live here). */
+typedef struct Fn1_103D28_Item {
+    s32 field0;
+    f32 field4;
+    f32 field8;
+} Fn1_103D28_Item;
+
+typedef struct Fn1_103D28_Group {
+    u8 pad0[4];
+    Fn1_103D28_Item item;
+    u8 pad1[0xe0];
+} Fn1_103D28_Group;
+
+typedef struct Fn1_103D28_Buf {
+    u8 pad0[0x50];
+} Fn1_103D28_Buf;
+
+/* One of the four 0xFC-byte chain records, laid out like LightClothEntry's tail: the list node
+   fn_1_9E598/fn_1_9E5B8 link (retail: 4 bytes, then a copy of the count at +4 and a self pointer
+   to `points` at +8) and the 20 screen points fn_1_9E29C fills. Packed so every offset is
+   retail's where pointers are wider; the count copy and the self pointer are only stored (and
+   read back) under MWCC, as for LightClothEntry (cloth.c fn_1_103090). */
+typedef struct Fn1_103D28_Rec {
+    union {
+        LightClothNode node;
+        u8 pad_0[0xC];
+    } LIGHT_CLOTH_PACKED link;
+    LightClothPoint points[20];
+} LIGHT_CLOTH_PACKED Fn1_103D28_Rec;
+
+CHECK_SIZE_FIXED(Fn1_103D28_Rec, 0xFC);
+
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the retail view of a record's count copy and
+   self pointer (see Fn1_103D28_Rec) */
+typedef struct Fn1_103D28_RecState {
+    u8 pad0[4];
+    s32 count;
+    void *ptr;
+    s32 self;
+} Fn1_103D28_RecState;
+#define BG_CHAIN_POINTS(rec) (*(u32 *)((rec) + 8))
+#else
+#define BG_CHAIN_POINTS(rec) ((uptr)((Fn1_103D28_Rec *)(rec))->points)
+#endif
+
+/* The chain fn_1_103D28 follows from the sub-object's first word to the model whose radius it
+   reads (fn_1_103FCC and fn_1_10576C walk the same chain). Writers, link by link:
+   - the sub-object's first word is FZGX_MMU_HANDLE of the ColiSub54 the name callback
+     fn_1_DABB4 (case 8) was given: a 32-bit handle, read through FZGX_MMU_ADDR;
+   - ColiSub54.unk_8 -> ColiModelEntry.frames -> frames[0].object (coli_course.h): host
+     pointers stcoli.c builds; `object` is set at run time to a loaded model and passed on as a
+     pointer (fn_80077E0C in phys.c), so it is read as one;
+   - the model's +0x14 is its bounding radius (+8 its centre). */
+typedef struct Fn1_103D28_Model {
+    u8 pad0[0x14];
+    f32 radius;
+} Fn1_103D28_Model;
+
+/* The sub-object (retail offsets, all fixed-size members) that bg_san_b.c and bg_san_d.c keep at
+   unk_BD8 / +0x1588; fn_1_103FCC reads it by these offsets. */
+typedef struct Fn1_103D28_Obj {
+    Fn1_103D28_Group groups[4];
+    u8 pad0[4];
+    Fn1_103D28_Buf bufs[4];
+    f32 f[4];
+    f32 g[4];
+    u8 pos[0x3c0];           /* 0x524: 4 x 20 screen positions fn_1_103FCC builds */
+    Fn1_103D28_Rec recs[4];  /* 0x8E4 */
+    u32 model;               /* 0xCD4: handle of the model fn_1_103FCC draws (fn_1_DCB9C, fn_1_DAB5C) */
+} Fn1_103D28_Obj;
+
+CHECK_OFFSET_FIXED(Fn1_103D28_Obj, bufs, 0x3C4);
+CHECK_OFFSET_FIXED(Fn1_103D28_Obj, f, 0x504);
+CHECK_OFFSET_FIXED(Fn1_103D28_Obj, g, 0x514);
+CHECK_OFFSET_FIXED(Fn1_103D28_Obj, pos, 0x524);
+CHECK_OFFSET_FIXED(Fn1_103D28_Obj, recs, 0x8E4);
+CHECK_OFFSET_FIXED(Fn1_103D28_Obj, model, 0xCD4);
+
+typedef void (*Fn103FCC)(void *);
+
+typedef struct Fn1_103F58_Object {
+    u8 pad0[4];
+    Fn103FCC callback;
+    void *context;
+} Fn1_103F58_Object;
+
 
 typedef struct {
     f32 x;
@@ -216,18 +306,19 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     Vec3f loc_8;
     s32 i;
     p_lbl_1_rodata_78D0 = &lbl_1_rodata_78D0;
+    /* the light is the ColiSub54 bg_lig.c fn_1_D5C70 stored */
     v2 = (uptr)arg0->light.ptr;
     v3 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
     loc_14 = *(Vec3f *)arg0->color;
     if (((arg0->flags >> 30) & 1) != 0) {
-        v4 = *(f32 *)(v2 + 32);
+        v4 = ((ColiSub54 *)v2)->scale.x;
         v5 = p_lbl_1_rodata_78D0->unk_10 / v4;
-        v6 = *(f32 *)(v2 + 40);
+        v6 = ((ColiSub54 *)v2)->scale.z;
         v7 = p_lbl_1_rodata_78D0->unk_10 / *(f32 *)(v3 + 20);
-        lbl_8006D9D8((CamEntry *)(v2 + 12));
-        mathutil_mtxA_rotate_z(*(s16 *)(v2 + 28));
-        mathutil_mtxA_rotate_y(*(s16 *)(v2 + 26));
-        mathutil_mtxA_rotate_x(*(s16 *)(v2 + 24));
+        lbl_8006D9D8((CamEntry *)&((ColiSub54 *)v2)->pos);
+        mathutil_mtxA_rotate_z(((ColiSub54 *)v2)->rz);
+        mathutil_mtxA_rotate_y(((ColiSub54 *)v2)->ry);
+        mathutil_mtxA_rotate_x(((ColiSub54 *)v2)->rx);
     } else {
         v4 = arg0->unk_0C[3];
         v5 = p_lbl_1_rodata_78D0->unk_10 / v4;
@@ -575,86 +666,31 @@ extern void *memset(void *dst, int c, size_t n);
 extern u32 __cvt_fp2unsigned(f64 x);
 extern void lbl_8006D91C(s32 arg0);
 
-typedef struct Fn1_103D28_Item {
-    s32 field0;
-    f32 field4;
-    f32 field8;
-} Fn1_103D28_Item;
-
-typedef struct Fn1_103D28_Group {
-    u8 pad0[4];
-    Fn1_103D28_Item item;
-    u8 pad1[0xe0];
-} Fn1_103D28_Group;
-
-typedef struct Fn1_103D28_Buf {
-    u8 pad0[0x50];
-} Fn1_103D28_Buf;
-
-typedef struct Fn1_103D28_Rec {
-    s32 count;
-    void *ptr;
-    s32 self;
-    u8 pad0[0xf0];
-} Fn1_103D28_Rec;
-
-typedef struct Fn1_103D28_S4 {
-    u8 pad0[0x14];
-    f32 value;
-} Fn1_103D28_S4;
-
-typedef struct Fn1_103D28_S3 {
-    u8 pad0[8];
-    u32 link;
-} Fn1_103D28_S3;
-
-typedef struct Fn1_103D28_S2 {
-    u8 pad0[8];
-    u32 link;
-} Fn1_103D28_S2;
-
-typedef struct Fn1_103D28_S1 {
-    u8 pad0[8];
-    u32 link;
-} Fn1_103D28_S1;
-
-typedef struct Fn1_103D28_S0 {
-    u32 link;
-} Fn1_103D28_S0;
-
-typedef struct Fn1_103D28_Obj {
-    Fn1_103D28_Group groups[4];
-    u8 pad0[4];
-    Fn1_103D28_Buf bufs[4];
-    f32 f[4];
-    f32 g[4];
-    u8 pad1[0x3c4];
-    Fn1_103D28_Rec recs[4];
-} Fn1_103D28_Obj;
-
 void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
     s32 j;
     Fn1_103D28_Item *entry;
     u32 value;
     u32 count;
-    Fn1_103D28_S4 *node;
+    Fn1_103D28_Model *node;
     s32 i;
 
     if (*(u32 *)arg0 != 0) {
         value = arg2 & 0xff;
         for (i = 0; i < 4; i++) {
-            arg0->recs[i].count = arg0->g[i];
-            arg0->recs[i].ptr = &arg0->recs[i].self;
+#ifdef __MWERKS__
+            ((Fn1_103D28_RecState *)&arg0->recs[i])->count = arg0->g[i];
+            ((Fn1_103D28_RecState *)&arg0->recs[i])->ptr = &((Fn1_103D28_RecState *)&arg0->recs[i])->self;
+#endif
             memset(&arg0->bufs[i], 0, __cvt_fp2unsigned(4.0f * arg0->g[i]));
             arg0->f[i] = arg1;
             count = (value < 0x14) ? value : 0x14;
             arg0->g[i] = (s32)count;
             entry = &arg0->groups[i].item;
-            node = (Fn1_103D28_S4 *)FZGX_MMU_ADDR(((Fn1_103D28_S3 *)FZGX_MMU_ADDR(((Fn1_103D28_S2 *)FZGX_MMU_ADDR(((Fn1_103D28_S1 *)FZGX_MMU_ADDR(((Fn1_103D28_S0 *)arg0)->link))->link))->link))->link);
+            node = (Fn1_103D28_Model *)((ColiModelEntry *)((ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)arg0))->unk_8)->frames->object;
             j = arg0->g[i];
             while (j > 0) {
                 lbl_8006D91C(((4.0f * j) / arg0->g[i] * 65536.0f));
-                lbl_8006E1F0(entry, 0.3f * node->value * (j / arg0->g[i]), 0.0f, 0.0f);
+                lbl_8006E1F0(entry, 0.3f * node->radius * (j / arg0->g[i]), 0.0f, 0.0f);
                 j--;
                 entry++;
             }
@@ -666,27 +702,19 @@ void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
 /* fzgx:begin fn_1_103F10 */
 void fn_1_103F10(void *arg) {
     int count;
-    u8 *entry;
+    Fn1_103D28_Rec *entry;
 
-    entry = (u8 *)arg + 0x8e4;
+    entry = ((Fn1_103D28_Obj *)arg)->recs;
     count = 4;
     do {
         fn_1_9E5B8(entry);
         count--;
-        entry += 0xfc;
+        entry++;
     } while (count > 0);
 }
 /* fzgx:end fn_1_103F10 */
 
 /* fzgx:begin fn_1_103F58 */
-typedef void (*Fn103FCC)(void *);
-
-typedef struct Fn1_103F58_Object {
-    u8 pad0[4];
-    Fn103FCC callback;
-    void *context;
-} Fn1_103F58_Object;
-
 extern Fn1_103F58_Object *fn_1_548AC(s32 arg0);
 extern void fn_1_5489C(void *arg0, Fn1_103F58_Object *arg1);
 
@@ -832,7 +860,7 @@ void fn_1_103FCC(void *arg0) {
     uptr v64;
     s32 v54;
     s32 v51;
-    uptr v1;
+    ColiSub54 *v1;
     s32 v65;
     uptr v49;
     uptr v3;
@@ -852,16 +880,19 @@ void fn_1_103FCC(void *arg0) {
 
     t0 = fn_1_5910();
     fn_1_A714C(&loc_14, &loc_10, &loc_C, &loc_8);
-    v0 = *(uptr *)((u8 *)arg0 + 8);
-    v1 = *(uptr *)(v0);
-    v2 = *(uptr *)((u8 *)*(uptr *)(v1 + 8) + 8);
-    v3 = *(uptr *)(v2 + 8);
+    /* the callback argument is the task object fn_1_103F58 made; its context is the sub-object */
+    v0 = (uptr)((Fn1_103F58_Object *)arg0)->context;
+    /* sub-object word 0: handle of the ColiSub54 (fn_1_DABB4 case 8); then the host-pointer chain
+       ColiSub54.unk_8 -> frames -> frames[0].object (see Fn1_103D28_Model) */
+    v1 = (ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)(v0));
+    v2 = (uptr)((ColiModelEntry *)v1->unk_8)->frames;
+    v3 = (uptr)((ColiModelFrame *)v2)->object;
     lbl_8006DCA4();
-    lbl_8006E0A4((void *)(v1 + 12));
-    mathutil_mtxA_rotate_z(*(s16 *)(v1 + 28));
-    mathutil_mtxA_rotate_y(*(s16 *)(v1 + 26));
-    mathutil_mtxA_rotate_x(*(s16 *)(v1 + 24));
-    lbl_8006E13C((void *)(v1 + 32));
+    lbl_8006E0A4((void *)&v1->pos);
+    mathutil_mtxA_rotate_z(v1->rz);
+    mathutil_mtxA_rotate_y(v1->ry);
+    mathutil_mtxA_rotate_x(v1->rx);
+    lbl_8006E13C((void *)&v1->scale);
     lbl_8006E0A4((void *)(v3 + 8));
     v4 = 0.0f;
     fn_1_56298(v4, v4, v4, v4);
@@ -874,12 +905,12 @@ void fn_1_103FCC(void *arg0) {
         v10 = v5 / v7;
         v11 = (loc_18.y * loc_24.a[3]);
         v12 = (v10 * (loc_18.x * loc_24.a[1]));
-        v13 = v0 + t0 * 252 + 2276;
+        v13 = v0 + t0 * sizeof(Fn1_103D28_Rec) + 2276;
         v14 = loc_24.a[2] + v12;
         v15 = loc_24.a[4] + (f32)(v10 * v11);
         t11 = fn_1_9E514(v7 + *(f32 *)(v3 + 20));
-        v16 = FZGX_MMU_ADDR(*(u32 *)(v13 + 8));
-        v18 = (f32 *)(v0 + t0 * 80 + 964);
+        v16 = BG_CHAIN_POINTS(v13);
+        v18 = (f32 *)(v0 + t0 * sizeof(Fn1_103D28_Buf) + 964);
         v20 = (uptr)v18;
         v21 = v16;
         for (v19 = ((f32 *)((u8 *)v0 + 1300))[t0]; v19 > 0; v19--) {
@@ -899,8 +930,8 @@ void fn_1_103FCC(void *arg0) {
             v20 += 4;
             v21 += 12;
         }
-        v25 = v0 + t0 * 240 + 1316;
-        v26 = v0 + t0 * 240 + 4;
+        v25 = v0 + t0 * sizeof(Fn1_103D28_Group) + 1316;
+        v26 = v0 + t0 * sizeof(Fn1_103D28_Group) + 4;
         v27 = ((f32 *)((u8 *)v0 + 1300))[t0];
         v28 = (Fn1_103FCC_Vec *)v26;
         v29 = (Fn1_103FCC_Vec *)v25;
@@ -911,7 +942,7 @@ void fn_1_103FCC(void *arg0) {
             v28++;
             v29++;
         }
-        fn_1_9E29C((s32)((f32 *)((u8 *)v0 + 1300))[t0], (void *)v25, (void *)*(uptr *)(v13 + 8));
+        fn_1_9E29C((s32)((f32 *)((u8 *)v0 + 1300))[t0], (void *)v25, (void *)BG_CHAIN_POINTS(v13));
         fn_1_9E598((Sig_fn_1_9E598_Node *)v13);
         lbl_8006D7B0();
         lbl_8006DB74(&loc_40);
@@ -956,7 +987,7 @@ void fn_1_103FCC(void *arg0) {
         fn_1_56000(1, 3, 0);
         v8 = 8192.0f;
         v48 = 24576.0f;
-        v49 = *(uptr *)(v0 + 3284);
+        v49 = FZGX_MMU_ADDR(*(u32 *)(v0 + 3284));
         v50 = (v48 + (f32)(v8 * ((f32)(0.7f * v14) + v15)));
         lbl_8006DAEC();
         v51 = ((f32 *)((u8 *)v0 + 1300))[t0];
@@ -992,7 +1023,7 @@ void fn_1_103FCC(void *arg0) {
         v8 = 0.5f * v15;
         v62 = 4096.0f;
         v63 = 24576.0f;
-        v64 = *(uptr *)(v0 + 3284);
+        v64 = FZGX_MMU_ADDR(*(u32 *)(v0 + 3284));
         v65 = (v63 + (f32)(v62 * (v14 + v8)));
         if (v44 > 0.0f) {
             fn_1_56000(1, 3, 0);
@@ -1579,21 +1610,22 @@ void fn_1_105768(void) {
 /* fzgx:end fn_1_105768 */
 
 /* fzgx:begin fn_1_10576C */
+#include "game/main_rel/car_types.h"
 
 extern s16 camera_get_mode(void);
 extern s16 fn_1_3F0C8(void);
 extern s32 fn_1_58C4(void);
 extern u32 fn_1_86244(void);
 extern u8 fn_1_3F114(void);
-extern void *fn_1_8627C(s32);
+extern uptr fn_1_8627C(s32);
 
 void fn_1_10576C(void) {
-    Obj_1_bss_854B8_At8 *v22;
+    ColiSub54 *v22;
     struct bg_common_rodata_78D0 *p_lbl_1_rodata_78D0;
     Obj_1_bss_854B8 *p_lbl_1_bss_854B8;
-    Obj_1_bss_854B8_At4 *v1;
+    ColiSub54 *v1;
     s32 v0;
-    void *v7;
+    CarProgress *v7;
     uptr v8;
     uptr v9;
     uptr v5;
@@ -1611,27 +1643,31 @@ void fn_1_10576C(void) {
     p_lbl_1_rodata_78D0 = &lbl_1_rodata_78D0;
     v0 = camera_get_mode();
     p_lbl_1_bss_854B8 = (Obj_1_bss_854B8 *)&lbl_1_bss_854B8;
-    v1 = p_lbl_1_bss_854B8->unk_4;
+    v1 = (ColiSub54 *)p_lbl_1_bss_854B8->unk_4;
     if (v1 != 0) {
         if (fn_1_3F0C8() == 39) {
             v2 = p_lbl_1_rodata_78D0->unk_138;
-            *(f32 *)*(uptr *)((u8 *)v1->unk_34 + 4) = v2;
-            *(f32 *)((u8 *)*(uptr *)((u8 *)v1->unk_34 + 4) + 4) = v2;
+            *(f32 *)v1->unk_34->unk_4 = v2;
+            ((f32 *)v1->unk_34->unk_4)[1] = v2;
         } else {
             v3 = p_lbl_1_rodata_78D0->unk_38;
-            *(f32 *)*(uptr *)((u8 *)v1->unk_34 + 4) = v3;
-            *(f32 *)((u8 *)*(uptr *)((u8 *)v1->unk_34 + 4) + 4) = v3;
+            *(f32 *)v1->unk_34->unk_4 = v3;
+            ((f32 *)v1->unk_34->unk_4)[1] = v3;
         }
     }
     if (fn_1_86244() != 0) {
         if (v0 == -1 || v0 < 0) v0 = 0;
-        v7 = fn_1_8627C(v0);
+        v7 = (CarProgress *)fn_1_8627C(v0);
         if (v7 != 0) {
-            v1 = p_lbl_1_bss_854B8->unk_4;
+            v1 = (ColiSub54 *)p_lbl_1_bss_854B8->unk_4;
             if (v1 != 0) {
-                v8 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(v1->unk_8 + 8) + 8));
+                /* unk_0/unk_4/unk_8 hold the ColiSub54 pointers fn_1_106DB4 stores; their model is
+                   ColiSub54.unk_8 -> frames[0].object, a host pointer (see Fn1_103D28_Model).
+                   lbl_1_bss_38460 slot 2 is the `.gma` fn_1_411D4 loaded: +8 its entry table (host
+                   pointer), whose entries hold 32-bit model handles (FZGX_MMU_ADDR). */
+                v8 = (uptr)((ColiModelEntry *)v1->unk_8)->frames->object;
                 v9 = v8 + 64;
-                if (fn_1_3F114() - 1 <= *(s32 *)((u8 *)v7 + 284) && fn_1_3F114() != 0)
+                if (fn_1_3F114() - 1 <= v7->unk_11C && fn_1_3F114() != 0)
                     v10 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + 96));
                 else
                     v10 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + 88));
@@ -1643,15 +1679,15 @@ void fn_1_10576C(void) {
                     i++;
                 }
             }
-            v5 = lbl_1_bss_854B8.unk_0;
+            v5 = (uptr)lbl_1_bss_854B8.unk_0;
             if (v5 != 0) {
-                v12 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)((u8 *)*(uptr *)(v5 + 8) + 8) + 8));
+                v12 = (uptr)((ColiModelEntry *)((ColiSub54 *)v5)->unk_8)->frames->object;
                 v13 = v12 + 64;
                 loc_8 = p_lbl_1_rodata_78D0->table;
                 if (fn_1_3F114() >= 1) {
-                    if ((fn_1_3F114() - *(s32 *)((u8 *)v7 + 284) - 1) < 0) v21 = 0;
-                    else if ((u32)(fn_1_3F114() - *(s32 *)((u8 *)v7 + 284) - 1) > 9) v21 = 9;
-                    else v21 = fn_1_3F114() - *(s32 *)((u8 *)v7 + 284) - 1;
+                    if ((fn_1_3F114() - v7->unk_11C - 1) < 0) v21 = 0;
+                    else if ((u32)(fn_1_3F114() - v7->unk_11C - 1) > 9) v21 = 9;
+                    else v21 = fn_1_3F114() - v7->unk_11C - 1;
                     v21 = loc_8.a[v21];
                 } else v21 = loc_8.a[9];
                 v10 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + (v21 << 3)));
@@ -1663,12 +1699,12 @@ void fn_1_10576C(void) {
                     v11++;
                 }
             }
-            v22 = lbl_1_bss_854B8.unk_8;
-            if (v22 != 0 && (v22->unk_0 & 0x80000000) == 0) {
-                if (*(s32 *)((u8 *)v7 + 284) == 0 || (u32)fn_1_58C4() != 1) v22->unk_0 |= 0x80000000;
-                if (lbl_1_bss_854B8.unk_C <= 22) v22->unk_18 = 16384;
-                else if (lbl_1_bss_854B8.unk_C <= 60) v22->unk_18 = ((60 - lbl_1_bss_854B8.unk_C) << 14) / 38;
-                else v22->unk_18 = 0;
+            v22 = (ColiSub54 *)lbl_1_bss_854B8.unk_8;
+            if (v22 != 0 && (v22->flags & 0x80000000) == 0) {
+                if (v7->unk_11C == 0 || (u32)fn_1_58C4() != 1) v22->flags |= 0x80000000;
+                if (lbl_1_bss_854B8.unk_C <= 22) v22->rx = 16384;
+                else if (lbl_1_bss_854B8.unk_C <= 60) v22->rx = ((60 - lbl_1_bss_854B8.unk_C) << 14) / 38;
+                else v22->rx = 0;
             }
         }
     }
@@ -2508,13 +2544,13 @@ s32 fn_1_106DB4(u32 arg0, uptr arg1) {
         *(u32 *)arg1 |= 0x08000000;
         break;
     case 1:
-        lbl_1_bss_854B8.unk_0 = arg1;
+        lbl_1_bss_854B8.unk_0 = (void *)arg1;
         break;
     case 3:
-        lbl_1_bss_854B8.unk_4 = (Obj_1_bss_854B8_At4 *)arg1;
+        lbl_1_bss_854B8.unk_4 = (void *)arg1;
         break;
     case 4:
-        lbl_1_bss_854B8.unk_8 = (Obj_1_bss_854B8_At8 *)arg1;
+        lbl_1_bss_854B8.unk_8 = (void *)arg1;
         ((ColiSub54 *)arg1)->unk_3C = 0;
         *(u32 *)arg1 &= 0x7FFFFFFF;
         break;

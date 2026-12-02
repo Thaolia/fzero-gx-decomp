@@ -21,7 +21,7 @@ AhxBits lbl_80186FAC[8];
 extern u32 lbl_8012D9B8[];
 extern u8 lbl_8012D9BC[];
 
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_800589BC(SJCK *, s32, SJCK *, SJCK *);
 
 void fn_800502A0(AhxBits *bits);

@@ -621,14 +621,15 @@ extern f32 lbl_1_rodata_4D18;
 extern f32 lbl_1_rodata_5080;
 
 
-extern u32 lbl_1_rodata_26F8;
+#include "font.h"
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_50164(f32, f32, f32, f32, void *);
 
 struct FzgxCopy_88 { u32 words[22]; };
 void fn_1_BF520(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 *arg4) {
     struct FzgxCopy_88 loc_8;
 
-    loc_8 = *(const struct FzgxCopy_88 *)((((((&lbl_1_rodata_26F8) + -4))) + 4));
+    loc_8 = *(const struct FzgxCopy_88 *)(&lbl_1_rodata_26F8);
     loc_8.words[0] = 0xC;
     loc_8.words[0xF] = *arg4;
     (*(f32 *)((u8 *)(&loc_8) + 12)) = lbl_1_rodata_5080;

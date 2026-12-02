@@ -78,7 +78,7 @@ enum {
 extern u8 lbl_80095A6C[];
 extern u8 lbl_80095A74[];
 extern void MWTRACE(int level, char *format, ...);
-extern void *memset(void *dst, int value, u32 size);
+extern void *memset(void *dst, int value, size_t size);
 extern u32 strlen(const char *str);
 extern DSError fn_80089244(MessageBufferID *buffer_id, MessageBuffer **buffer);
 extern MessageBuffer *TRKGetBuffer(MessageBufferID buffer_id);

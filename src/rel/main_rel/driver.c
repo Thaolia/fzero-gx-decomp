@@ -1125,14 +1125,14 @@ parts = obj->parts;
 for (i = 0; i < 10; i++, parts++) {
 lbl_8006DD14(&src->entries[(s8)(&(*((fn_1_A7B5C_Obj_1_data_34348 *)&lbl_1_data_34348)).unk_0)[i]].mtx, parts);
 }
-obj->unk_c0 = *(f32 *)((u8 *)src->entries + 0xe80);
-obj->unk_c4 = *(f32 *)((u8 *)src->entries + 0xe90);
-obj->unk_c8 = *(f32 *)((u8 *)src->entries + 0xea0);
+obj->unk_c0 = src->entries[9].mtx[0][3];
+obj->unk_c4 = src->entries[9].mtx[1][3];
+obj->unk_c8 = src->entries[9].mtx[2][3];
 obj->unk_cc = src->entries[14].mtx[0][3];
 obj->unk_d0 = src->entries[14].mtx[1][3];
 obj->unk_d4 = src->entries[14].mtx[2][3];
 obj->unk_10c = src->entries[8].length;
-obj->unk_110 = *(f32 *)((u8 *)src->entries + 0xe00);
+obj->unk_110 = src->entries[9].length;
 } else {
 A7B5C_Mtx *defaultParts;
 s32 j;

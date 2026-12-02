@@ -27,9 +27,9 @@ extern Obj_1_bss_85280 lbl_1_bss_85280;
 #define FZGX_TYPEDEF_Obj_1_bss_854B8_At4
 typedef struct {
     u8 pad_0[0x8];
-    uptr unk_8;  // 1 loads, 0 stores
+    u32 unk_8;  // 1 loads, 0 stores
     u8 pad_C[0x28];
-    uptr unk_34;  // 4 loads, 0 stores
+    u32 unk_34;  // 4 loads, 0 stores
 } Obj_1_bss_854B8_At4;
 #endif
 #ifndef FZGX_TYPEDEF_Obj_1_bss_854B8_At8
@@ -43,9 +43,9 @@ typedef struct {
 #ifndef FZGX_TYPEDEF_Obj_1_bss_854B8
 #define FZGX_TYPEDEF_Obj_1_bss_854B8
 typedef struct {
-    uptr unk_0;  // 1 loads, 2 stores
-    Obj_1_bss_854B8_At4 *unk_4;  // 2 loads, 2 stores
-    Obj_1_bss_854B8_At8 *unk_8;  // 1 loads, 2 stores
+    void *unk_0;  // 1 loads, 2 stores
+    void *unk_4;  // 2 loads, 2 stores
+    void *unk_8;  // 1 loads, 2 stores
     s16 unk_C;  // 1 loads, 1 stores
     u8 pad_E[0x2];
     s32 unk_10;  // 0 loads, 0 stores

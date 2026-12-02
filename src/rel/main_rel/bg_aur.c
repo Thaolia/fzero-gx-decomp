@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_aur.h"
+#include "rel/main_rel/sel_static_disp_work.h"
 
 extern void OSPanic(const char *, int, const char *, ...);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
@@ -70,79 +71,52 @@ typedef struct {
     u32 unk_3C;
 } AurObj;
 
-typedef struct {
-    AurObj *obj;
-    u8 pad_4[0x4];
-    u32 flags;
-    u8 pad_C[0xA0];
-} AurEntryA;
-
-typedef struct {
-    u8 pad_0[0xC];
-    f32 unk_C;
-    u8 pad_10[0x18];
-    f32 unk_28[3];
-    AurObj *obj;
-    u8 unk_38;
-    u8 unk_39;
-    u8 unk_3A;
-    u8 unk_3B;
-} AurEntryB;
-
-typedef struct {
-    s32 unk_0;
-    u8 pad_4[0x80];
-    s32 countA;
-    AurEntryA entriesA[32];
-    u8 pad_1608[0x21C];
-    AurEntryB entriesB[64];
-    s32 countB;
-} AurMgr;
+/* the work object is SelStaticDispWork (sel_static_disp_work.h): light entries at 0x88, display records at 0x1824 */
 
 s32 fn_1_15176C(s32 type, AurObj *obj) {
-    AurMgr *mgr;
-    AurEntryB *e;
+    SelStaticDispWork *mgr;
+    SelStaticDispEntry *e;
 
     if (obj == NULL) {
         return 1;
     }
-    mgr = (AurMgr *)lbl_1_data_2A7E0.unk_3C;
+    mgr = (SelStaticDispWork *)lbl_1_data_2A7E0.unk_3C;
     switch (type) {
     case 0:
-        mgr->entriesA[mgr->countA].flags |= 0x40000000;
-        mgr->entriesA[mgr->countA].flags |= 0x10000000;
-        mgr->entriesA[mgr->countA].obj = obj;
-        mgr->countA++;
-        if (mgr->countA >= 32) {
+        mgr->entries[mgr->count].flags |= 0x40000000;
+        mgr->entries[mgr->count].flags |= 0x10000000;
+        mgr->entries[mgr->count].light.ptr = obj;
+        mgr->count++;
+        if (mgr->count >= 32) {
             OSPanic("bg_aur.c", 0x542, "SPOT LIGHT OVER!");
         }
         break;
     case 1:
-        mgr->entriesA[mgr->countA].flags |= 0x40000000;
-        mgr->entriesA[mgr->countA].flags |= 0x20000000;
-        mgr->entriesA[mgr->countA].obj = obj;
-        mgr->countA++;
-        if (mgr->countA >= 32) {
+        mgr->entries[mgr->count].flags |= 0x40000000;
+        mgr->entries[mgr->count].flags |= 0x20000000;
+        mgr->entries[mgr->count].light.ptr = obj;
+        mgr->count++;
+        if (mgr->count >= 32) {
             OSPanic("bg_aur.c", 0x549, "SPOT LIGHT OVER!");
         }
         break;
     case 2:
-        mgr->entriesA[mgr->countA].flags |= 0x40000000;
-        mgr->entriesA[mgr->countA].flags |= 0x10000000;
-        mgr->entriesA[mgr->countA].flags |= 0x08000000;
-        mgr->entriesA[mgr->countA].obj = obj;
-        mgr->countA++;
-        if (mgr->countA >= 32) {
+        mgr->entries[mgr->count].flags |= 0x40000000;
+        mgr->entries[mgr->count].flags |= 0x10000000;
+        mgr->entries[mgr->count].flags |= 0x08000000;
+        mgr->entries[mgr->count].light.ptr = obj;
+        mgr->count++;
+        if (mgr->count >= 32) {
             OSPanic("bg_aur.c", 0x551, "SPOT LIGHT OVER!");
         }
         break;
     case 3:
-        mgr->entriesA[mgr->countA].flags |= 0x40000000;
-        mgr->entriesA[mgr->countA].flags |= 0x20000000;
-        mgr->entriesA[mgr->countA].flags |= 0x08000000;
-        mgr->entriesA[mgr->countA].obj = obj;
-        mgr->countA++;
-        if (mgr->countA >= 32) {
+        mgr->entries[mgr->count].flags |= 0x40000000;
+        mgr->entries[mgr->count].flags |= 0x20000000;
+        mgr->entries[mgr->count].flags |= 0x08000000;
+        mgr->entries[mgr->count].light.ptr = obj;
+        mgr->count++;
+        if (mgr->count >= 32) {
             OSPanic("bg_aur.c", 0x559, "SPOT LIGHT OVER!");
         }
         break;
@@ -151,30 +125,30 @@ s32 fn_1_15176C(s32 type, AurObj *obj) {
     case 6:
     case 7:
     case 8:
-        e = &mgr->entriesB[mgr->countB];
+        e = &mgr->table[mgr->unk_2724];
         obj->unk_3C = 0;
-        e->obj = obj;
+        e->object = (struct DispObject *)obj;
         if (type == 4 || type == 5) {
-            e->unk_38 = 1;
+            e->active = 1;
         } else if (type == 6) {
-            e->unk_39 = 1;
+            e->scale_first = 1;
         } else if (type == 7) {
-            e->unk_3A = 1;
+            e->scale_second = 1;
         } else if (type == 8) {
-            e->unk_3B = 1;
+            e->clear_flag = 1;
         }
-        if (mgr->unk_0 == 0) {
+        if ((s32)mgr->unk_0 == 0) {
             s32 i;
-            e->unk_C = obj->unk_10;
+            e->unk_1830 = obj->unk_10;
             /* frame counts -> seconds */
             for (i = 0; i < 3; i++) {
                 if (obj->unk_34 != NULL && obj->unk_34[i] != NULL) {
-                    e->unk_28[i] = obj->unk_34[i]->unk_4 / 60.0f;
+                    e->values[i] = obj->unk_34[i]->unk_4 / 60.0f;
                 }
             }
         }
-        mgr->countB++;
-        if (mgr->countB >= 64) {
+        mgr->unk_2724++;
+        if (mgr->unk_2724 >= 64) {
             OSPanic("bg_aur.c", 0x57F, "ELEV STOP OVER! in bg_aur.c");
         }
         break;

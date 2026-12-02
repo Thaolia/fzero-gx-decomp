@@ -1,6 +1,8 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
 
 extern void fn_1_9AD88(void);
 extern void OSReport(const char *format, ...);
@@ -22,6 +24,11 @@ typedef struct {
     u32 grid[20][20][40];
     RankingRecord records[400];
 } RankingWork;
+/* retail: the stage allocator's size for stage 19 (fn_1_9A508) */
+CHECK_SIZE(RankingWork, 0x157CC);
+#if !FZGX_RETAIL_LAYOUT
+const u32 fzgx_stage_size_rai = sizeof(RankingWork);
+#endif
 enum RankingLayout { RANKING_RECORD_SIZE = sizeof(RankingRecord), RANKING_RECORDS = (sptr)&((RankingWork *)0)->records };
 
 /* fzgx:begin fn_1_1586A8 */

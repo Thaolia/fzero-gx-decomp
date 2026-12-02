@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_SAN_WORK_H
 
 #include "types.h"
+#include "layout_check.h"
 #include "rel/main_rel/cloth_entry.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san.c runs (the light stage).
@@ -19,5 +20,8 @@ typedef struct BgSanWork {
     uptr unk_1C58;
     uptr unk_1C5C;
 } BgSanWork;
+
+/* retail: the stage allocator's size for stages 8 and 9 (fn_1_9AABC) */
+CHECK_SIZE(BgSanWork, 0x1C60);
 
 #endif

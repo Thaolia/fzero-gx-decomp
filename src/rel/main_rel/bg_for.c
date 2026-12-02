@@ -186,7 +186,13 @@ extern void lbl_8006DD14(void *, void *);
 extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
 extern void lbl_8006DCDC(void);
 extern s32 fn_1_E1408(E1408Object *a, E1408Object *b);
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_6780[];
+#else
+/* the literal pool the views below run through is one object (phys_pool.h) */
+#include "rel/main_rel/phys_pool.h"
+extern const f32 lbl_1_rodata_6780[sizeof(PhysLiteralPool) / sizeof(f32)];
+#endif
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_8006E2B0(Vec3 *, Vec3 *);
 extern f32 lbl_8006D534(Vec *, Vec *);

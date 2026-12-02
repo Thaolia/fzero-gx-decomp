@@ -7,6 +7,8 @@
 #include "psvec.h"
 #include "game/vec3.h"
 #include "rel/main_rel/bg_cas.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
 
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(s32);
@@ -72,6 +74,11 @@ typedef struct BgCasWork {
     DrawList list;
     uptr unk_170;
 } BgCasWork;
+/* retail: the stage allocator's size for stage 13 (fn_1_9AABC) */
+CHECK_SIZE(BgCasWork, 0x174);
+#if !FZGX_RETAIL_LAYOUT
+const u32 fzgx_stage_size_cas = sizeof(BgCasWork);
+#endif
 
 void fn_1_FA89C(BgCasWork *arg0);
 

@@ -1677,6 +1677,10 @@ def unevaluated(n):
             return True
         if p.k == K.CSTYLE_CAST_EXPR and p.ch and c is not p.ch[-1]:
             return True
+        if p.k == K.CONDITIONAL_OPERATOR and len(p.ch) == 3 and c is not p.ch[0]:
+            v = const(p.ch[0])      # the arm a constant condition never takes
+            if v is not None and c is p.ch[2 if v else 1]:
+                return True
         c, p = p, p.p
     return False
 
@@ -2341,6 +2345,11 @@ def eval_X(uses, copies, xdefs, report_module):
         ca = ca if ca is not None and ca > 0 else None
         fp, fa = u["far_ppc"], u["far_a64"]
         ep, ea = fp["end_ppc"], fa["end_a64"]
+        # `&g + sizeof g` handed to a call is the end pointer (a thread's stack top): not an access
+        if fp["how"] == "address passed" and ep - 1 == fp["off_ppc"] and fp["off_ppc"] in (cp, rsize):
+            ep -= 1
+        if fa["how"] == "address passed" and ea - 1 == fa["off_a64"] and fa["off_a64"] == ca:
+            ea -= 1
         covered = d is not None and cp is not None and u["min_off"] >= 0 and ep <= cp
         if rsize is not None and (ep > rsize or u["min_off"] < 0) and not covered:
             chk, site = "X-retail", fp
@@ -2391,7 +2400,8 @@ def eval_X(uses, copies, xdefs, report_module):
 
 
 def per_file(job):
-    path, report_as, a64_args, ppc_args, inc = job
+    path, report_as, a64_args, ppc_args, inc = job[:5]
+    defs_only = len(job) > 5 and job[5]
     if "index" not in _worker:
         _worker["index"] = ci.Index.create()
     idx = _worker["index"]
@@ -2403,6 +2413,12 @@ def per_file(job):
     errors = [str(d) for d in a64_tu.diagnostics if d.severity >= 3]
     lay = Layouts(record_layouts(a64_tu, path), record_layouts(ppc_tu, path))
     fs = FileScan(a64_tu, path, report_as, lay)
+    if defs_only:
+        # data unit (src/**/data/*.c): only the definitions it holds outside MWCC, which own the
+        # retail objects other files reach through #define aliases and views
+        xdefs, _, _ = scan_X(fs, [], a64_tu, ppc_tu, lay, path)
+        return {"path": report_as, "errors": [], "findings": [], "types": {}, "globals": [],
+                "xdefs": xdefs, "defs_only": True}
     funcs, impl, skipped = [], {}, []
     for c in a64_tu.cursor.get_children():
         if c.kind != K.FUNCTION_DECL or not c.is_definition() or c.location.file is None:
@@ -2578,6 +2594,12 @@ def main():
         add = ["-I", incdir] if incdir else []
         jobs.append((path, as_, ["--target=aarch64-none-elf"] + common + add,
                      ["--target=powerpc-none-eabi"] + common + add, str(root / "include")))
+    if "--no-data-units" not in sys.argv and not extra:
+        have = {a for _, a, _ in files}
+        for r in _clang.source_files([], data=True):
+            if r not in have and "/data/" in r:
+                jobs.append((str(ROOT / r), r, ["--target=aarch64-none-elf"] + common,
+                             ["--target=powerpc-none-eabi"] + common, str(root / "include"), True))
     if opt("--from-raw"):
         import pickle
         report(pickle.loads(Path(opt("--from-raw")).read_bytes()))
@@ -2668,7 +2690,7 @@ def report(results):
     for r in findings:
         per_mod[r["module"]][bucket(r)] += 1
         per_file_[r["file"]][bucket(r)] += 1
-    rep = {"files": len(results), "counts": dict(counts), "per_module": {m: dict(c) for m, c in per_mod.items()},
+    rep = {"files": sum(1 for r in results if not r.get("defs_only")), "counts": dict(counts), "per_module": {m: dict(c) for m, c in per_mod.items()},
            "variant_types": types, "variant_globals": globs, "parse_errors": errs, "findings": findings,
            "x_defs": xdefs, "p_defs": pdefs}
     if opt("--json"):
@@ -2679,13 +2701,13 @@ def report(results):
              "B:integer", "B:unresolved", "I-same", "I-ambiguous"] + xp_checks + ["X-copy-const", "P-count-info", "P-int64", "P-struct-reg",
                                                           "P-unread"]
     main_checks = ["A", "I", "C-infer", "A-view", "A-stride", "C", "B:pointer", "B-widen"]
-    print(f"{len(results)} files, {len(types)} layout-variant types, {len(globs)} variant globals")
+    print(f"{sum(1 for r in results if not r.get('defs_only'))} files, {len(types)} layout-variant types, {len(globs)} variant globals")
     for k in order:
         if counts.get(k):
             print(f"  {k:12} {counts[k]}")
     if opt("--md"):
         md = ["# LP64 audit (tools/portable/lp64_audit.py)", "",
-              f"{len(results)} files scanned; {len(types)} layout-variant record types; "
+              f"{sum(1 for r in results if not r.get('defs_only'))} files scanned; {len(types)} layout-variant record types; "
               f"{len(globs)} file-scope objects of a variant type; {len(errs)} files with libclang errors.", "",
               "| check | count | meaning |", "|---|---|---|"]
         meaning = {"A": "raw PowerPC offset/stride into a layout-variant object: moved field or wrong width",

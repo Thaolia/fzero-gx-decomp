@@ -1,5 +1,6 @@
 #include "types.h"
 #include "platform/trk_hooks.h"
+#include "mmu_addr.h"
 
 typedef enum {
     DS_NoError = 0x0,
@@ -234,7 +235,7 @@ void fn_8008AFF0(uptr addr, u32 size) {
 }
 #endif
 extern void MWTRACE(int level, char *format, ...);
-extern void *memset(void *, s32, u32);
+extern void *memset(void *, int, size_t);
 extern int TRKAppendBuffer_ui8(TRKBuffer *, const u8 *, int);
 extern s32 fn_8008AF58(s32);
 extern int TRKAppendBuffer1_ui64(TRKBuffer *, u64);
@@ -1064,7 +1065,7 @@ s32 fn_8008C730(uptr arg0, u32 arg1, u32 *arg2, u32 arg3, s32 arg4) {
     status->exceptionDetected = 0;
 
     v0 = fn_8008D154(arg1);
-    v1 = fn_8008C87C((const void *)v0, *arg2, (ValidMemoryOptions)(arg4 == 0));
+    v1 = fn_8008C87C((const void *)FZGX_MMU_ADDR(v0), *arg2, (ValidMemoryOptions)(arg4 == 0));
     if (v1 != 0) {
         *arg2 = 0;
     } else {

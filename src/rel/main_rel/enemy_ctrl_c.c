@@ -1112,7 +1112,6 @@ extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
 extern u32 lbl_1_bss_8B4EC[32];
 extern u32 lbl_1_bss_8B5CC[8];
-extern u8 lbl_1_bss_9C;
 extern u8 lbl_1_data_2BD54[0xA68];
 extern f32 lbl_1_rodata_26F8[22];
 extern const f64 lbl_1_rodata_5C00;
@@ -1518,7 +1517,7 @@ s32 fn_1_D123C(u32 arg0) {
         sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2D8, lbl_1_data_3D928, 0x20), v4);
     }
     if (lbl_1_bss_960 == 9) {
-        switch ((s8)lbl_1_bss_9C) {
+        switch ((s8)lbl_1_bss_9C[0]) {
         case 3:
             if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x318, lbl_1_data_3D928, 0x60));
             break;
@@ -1560,7 +1559,7 @@ s32 fn_1_D123C(u32 arg0) {
     (*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0] = entry;
     sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3C4, lbl_1_data_3DA2C, 0x8), v4);
     if (lbl_1_bss_960 == 9) {
-        switch ((s8)lbl_1_bss_9C) {
+        switch ((s8)lbl_1_bss_9C[0]) {
         case 3:
             if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3D0, lbl_1_data_3DA2C, 0x14));
             break;

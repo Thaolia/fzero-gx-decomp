@@ -59,8 +59,6 @@ extern u32 lbl_1_data_3D670;
 // lbl_1_data_20D1C: .data size 0xB4, 2 refs from enemy_ctrl.c
 extern u8 lbl_1_data_20D1C[0xB4];
 
-// lbl_1_bss_9C: .bss size 0x1, 2 refs from enemy_ctrl.c
-extern u8 lbl_1_bss_9C;
 
 // lbl_1_data_3D290: .data size 0x4, 2 refs from enemy_ctrl.c (own data block)
 extern u32 lbl_1_data_3D290;
@@ -1228,7 +1226,6 @@ extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
 extern u32 lbl_1_bss_8B4EC[32];
 extern u32 lbl_1_bss_8B5CC[8];
-extern u8 lbl_1_bss_9C;
 extern u8 lbl_1_data_2BD54[0xA68];
 extern f32 lbl_1_rodata_26F8[22];
 extern const f64 lbl_1_rodata_5C00;

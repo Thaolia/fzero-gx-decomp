@@ -154,7 +154,7 @@ int fn_8008DAA8(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     if (fn_8008A754() == 0) {
         return 1;
     }
-    v0 = *arg2;
+    v0 = (u32)*arg2;
     v1 = fn_8008CB20(0xd0, arg0, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
@@ -174,7 +174,7 @@ int fn_8008DB5C(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     if (fn_8008A754() == 0) {
         return 1;
     }
-    v0 = *arg2;
+    v0 = (u32)*arg2;
     v1 = fn_8008CB20(0xd1, arg0, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
@@ -197,7 +197,7 @@ s32 fn_8008DC10(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     if (fn_8008A754() == 0) {
         return 1;
     }
-    v0 = *arg2;
+    v0 = (u32)*arg2;
     v1 = fn_8008CB20(0xd0, 1, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {
@@ -225,7 +225,7 @@ int fn_8008DCCC(u32 arg0, u8 *arg1, size_t *arg2, void (*idle)(void)) {
     if (fn_8008A754() == 0) {
         return 1;
     }
-    v0 = *arg2;
+    v0 = (u32)*arg2;
     v1 = fn_8008CB20(0xd1, 0, &v0, (uptr)arg1);
     *arg2 = v0;
     switch ((v1 & 0xff)) {

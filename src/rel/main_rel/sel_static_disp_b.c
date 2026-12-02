@@ -218,11 +218,6 @@ typedef struct fn_1_150C8C_Object {
 } fn_1_150C8C_Object;
 
 /* fn_1_1420A4 */
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
 
 /* fn_1_1420A4 */
 typedef struct Fn14E09CValue {
@@ -257,27 +252,8 @@ typedef struct DispObject {
 } DispObject;
 
 /* fn_1_1420A4 */
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
 
 /* fn_1_1420A4 */
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
 
 /* fn_1_1420A4 */
 struct fn_1_141A80_Copy { u8 a[111]; };
@@ -1385,10 +1361,8 @@ extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 extern void fn_1_150654(void);
 extern void fn_1_150C8C(fn_1_150C8C_Object *obj);
 extern void fn_1_150D3C(Obj_1_data_2A7E0_At3C *arg0, u32 arg1);
-extern void fn_1_150F30(fn_1_150F30_StaticDisp *self);
 extern void fn_1_150F74(void *self);
 extern void fn_1_151054(Obj_1_data_2A7E0_At3C *arg);
-extern void fn_1_151668(fn_1_151668_StaticDisp *self);
 extern void fn_1_151BDC(void *);
 extern void fn_1_151C3C(u16 value1, u16 value2);
 extern void fn_1_151C78(void);
@@ -1521,7 +1495,6 @@ extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
 extern s32 lbl_1_bss_8E3D0[];
 extern u32 lbl_1_bss_8E424;
-extern u8 lbl_1_bss_9C;
 extern u8 lbl_1_data_1A2B4[176];
 extern struct fn_1_14267C_lbl_1_data_1E5C0 lbl_1_data_1E5C0;
 extern u8 lbl_1_data_21078[180];
@@ -2319,7 +2292,7 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     Color loc_10;
     Color loc_C;
     Color loc_8;
-    struct { u32 a[10]; } loc_6C;
+    struct { u32 a[6]; void *p6; u32 a7; void *p8; u32 a9; } loc_6C;
     FontDrawPacket loc_94;
     loc_10 = (Color){{255,255,255,255}};
     loc_40 = loc_2C = loc_10;
@@ -2337,10 +2310,10 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     loc_6C.a[3] = 222;
     loc_6C.a[4] = 340;
     loc_6C.a[5] = 208;
-    loc_6C.a[6] = (uptr)&loc_44;
-    loc_6C.a[7] = 4;
-    loc_6C.a[8] = (uptr)&loc_54;
-    loc_6C.a[9] = 6;
+    loc_6C.p6 = &loc_44;
+    loc_6C.a7 = 4;
+    loc_6C.p8 = &loc_54;
+    loc_6C.a9 = 6;
     fn_1_144A5C((void *)&loc_6C);
     loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
     image = 0x9903;
@@ -3822,12 +3795,12 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
         strncpy(loc_34, ((const fn_1_147A04_Obj *)arg1)->unk_28, 16);
         if (lbl_1_bss_8E51D == 6 && arg1->unk_20 == (s32)((u32)fn_1_155F8C())) {
             if (lbl_1_bss_8E594 != 0) {
-                v10 = strlen(loc_34);
+                v10 = (u32)strlen(loc_34);
             } else {
-                v10 = strlen(loc_34) - 2;
+                v10 = (u32)strlen(loc_34) - 2;
             }
         } else {
-            v10 = strlen(loc_34);
+            v10 = (u32)strlen(loc_34);
         }
         v12 = loc_34;
         for (arg0 = 0; arg0 < v10; arg0 += 2) {

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
+#include "fzgx_layout.h"
 #include "layout_check.h"
 extern void fn_1_F5D94(void *);
 struct fn_1_F65A0_Arg0;
@@ -64,6 +65,10 @@ typedef struct fn_1_F65A0_Arg0 SplineEffect;
 CHECK_SIZE(F65Node, 0x34);
 CHECK_OFFSET(SplineEffect, nodes, 0x14);
 CHECK_SIZE(SplineEffect, 0x764);
+#if !FZGX_RETAIL_LAYOUT
+/* the stage allocator's size for stages 11 and 12 (fn_1_9AABC) */
+const u32 fzgx_stage_size_spline = sizeof(SplineEffect);
+#endif
 
 extern void fn_1_F5B88(struct fn_1_F65A0_Arg0 *arg0);
 extern void fn_1_9AD88(void);

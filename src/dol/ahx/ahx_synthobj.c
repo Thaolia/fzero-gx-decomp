@@ -1,16 +1,6 @@
 #include "types.h"
 #include "layout_check.h"
-
-/* One synthesis object: a 1024-float ring per channel, addressed from a shared window and transform table. */
-typedef struct AhxSynth {
-    u8 active;
-    s8 index;
-    u8 pad_2[2];
-    u32 offset[2];
-    f32 *transform;
-    f32 *window;
-    f32 ring[2][0x400];
-} AhxSynth;
+#include "dolphin/ahx/ahx_types.h"
 
 typedef struct AhxSynthGlobal {
     s32 ref_count;
@@ -33,7 +23,7 @@ extern u8 lbl_801319E0[];
 extern u8 lbl_8012B938[];
 extern AhxSynthFn lbl_80130BC0[16];
 
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_80051F38(uptr, f32 *, f32 *);
 extern int fn_80053A30(void);
 

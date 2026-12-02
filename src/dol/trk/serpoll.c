@@ -139,7 +139,7 @@ s32 fn_800894FC(void) {
     u32 local_C;
     s32 diff;
     uptr local_8;
-    sptr result;
+    s32 result;
 
     if (fn_8008D410() <= 0) {
         return -1;

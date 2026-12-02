@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/data_str_at.h"
 #include "layout_check.h"
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
@@ -131,12 +132,6 @@ typedef struct fn_1_150C8C_Object {
     fn_1_150C8C_Entry entries[1];
 } fn_1_150C8C_Object;
 
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
 typedef struct Fn14E09CValue {
     u32 value;
 } Fn14E09CValue;
@@ -163,26 +158,6 @@ typedef struct DispObject {
     DispChildList *children;
 } DispObject;
 
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
 
 typedef unsigned short u16;
 
@@ -312,40 +287,6 @@ typedef struct Display151054 {
     Rotation151054 **unk_34;
 } Display151054;
 
-typedef struct Entry151054 {
-    f32 unk_1824;
-    f32 unk_1828;
-    f32 unk_182C;
-    f32 unk_1830;
-    f32 unk_1834;
-    f32 unk_1838;
-    f32 unk_183C;
-    f32 unk_1840;
-    f32 unk_1844;
-    f32 unk_1848;
-    f32 unk_184C;
-    f32 unk_1850;
-    f32 unk_1854;
-    Display151054 *unk_1858;
-    u8 unk_185C;
-    u8 unk_185D;
-    u8 unk_185E;
-    u8 unk_185F;
-} Entry151054;
-
-typedef struct State151054 {
-    u8 pad_0[0x1824];
-    Entry151054 entries[64];
-    s32 unk_2724;
-    s32 unk_2728;
-    s32 unk_272C;
-    f32 unk_2730;
-    f32 unk_2734;
-    f32 unk_2738;
-    f32 unk_273C;
-    f32 unk_2740;
-    f32 unk_2744;
-} State151054;
 
 typedef struct fn_1_14DEC8_2_FontVertex {
 f32 x, y, z;
@@ -426,7 +367,7 @@ extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
 extern void qsort(void *arg0, size_t arg1, size_t arg2, int (*callback)(const void *, const void *));
 extern char *strtok(char *string, const char *delimiters);
 extern void fn_1_150C8C(fn_1_150C8C_Object *obj);
-extern void fn_1_150F30(fn_1_150F30_StaticDisp *self);
+extern void fn_1_150F30(SelStaticDispWork *self);
 extern f32 lbl_1_rodata_CF70[54];
 extern void fn_1_14BFB8(void);
 extern u32 lbl_801A63C0;
@@ -450,13 +391,13 @@ extern void fn_1_150CEC(struct fn_1_150CEC_Object *obj);
 struct fn_1_150ED0_Object;
 extern void fn_1_150ED0(struct fn_1_150ED0_Object *obj, void *arg);
 extern void fn_1_9AD88(void);
-extern void fn_1_151054(State151054 *arg0);
+extern void fn_1_151054(SelStaticDispWork *arg0);
 extern void fn_1_103090(void *entry);
 extern void fn_1_1030A4(void *entry);
 extern void fn_1_103264(void *entry, void *arg);
-extern void fn_1_151668(fn_1_151668_StaticDisp *self);
+extern void fn_1_151668(SelStaticDispWork *self);
 extern const f32 lbl_1_rodata_CF40[];
-extern void fn_1_150F74(void *self);
+extern void fn_1_150F74(SelStaticDispWork *self);
 extern void fn_1_3F2A0(void);
 extern void fn_1_14BE30(void);
 extern s32 fn_1_1555B0(s32 value);
@@ -682,6 +623,13 @@ FZGX_OWNER(fn_1_14E944);
 FZGX_OWNER(fn_1_14E96C);
 FZGX_OWNER(fn_1_14E9A8);
 FZGX_OWNER(lbl_1_data_43E78);
+FZGX_OWNER(lbl_1_data_451A8);
+FZGX_OWNER(lbl_1_data_45204);
+FZGX_OWNER(lbl_1_data_462A4);
+FZGX_OWNER(lbl_1_data_46330);
+FZGX_OWNER(lbl_1_data_4634C);
+FZGX_OWNER(lbl_1_data_462A0);
+FZGX_OWNER(lbl_1_data_45200);
 FZGX_OWNER(lbl_1_data_43E84);
 FZGX_OWNER(lbl_1_data_43E88);
 FZGX_OWNER(lbl_1_data_43E9C);
@@ -4020,16 +3968,16 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
                 if (current.value->handle[slot] == 0 && (base->flags & (1 << slot)) != 0) {
                     char buffer[0x20];
                     if (slot == 0)
-                        sprintf(buffer, data + 0x1338, ((table.values)[index]), slot);
+                        sprintf(buffer, FZGX_DATA_STR(data, 0x1338, lbl_1_data_451A8, 0x8), ((table.values)[index]), slot);
                     else
-                        sprintf(buffer, data + 0x1348, ((table.values)[index]), slot + 1);
+                        sprintf(buffer, (const char *)FZGX_DATA_STR(data, 0x1348, lbl_1_data_451A8, 0x18), ((table.values)[index]), slot + 1);
                     current.value->handle[slot] = ((void *)fn_1_12ADA0( (void *)(char *)(buffer), current.value->object));
                     fn_1_8019C(((slot)[current.value->handle]));
                 }
             }
             {
                 char buffer[0x20];
-                sprintf(buffer, data + 0x135c, ((table.values)[index]));
+                sprintf(buffer, (const char *)FZGX_DATA_STR(data, 0x135c, lbl_1_data_451A8, 0x2c), ((table.values)[index]));
                 fn_1_12A7C4( (const char *)(buffer), (void *)(current.value->text), 0x320);
             }
         }
@@ -4048,12 +3996,12 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
 
     data = lbl_1_data_43E78;
     if (lbl_1_bss_6D82C == 0) {
-        fn_1_12AB38(data + 0x136c);
-        lbl_1_bss_6D82C = (uptr)fn_1_D3884(data + 0x1378);
-        fn_1_12AB38(data + 0x1388);
+        fn_1_12AB38(FZGX_DATA_STR(data, 0x136c, lbl_1_data_451A8, 0x3c));
+        lbl_1_bss_6D82C = (uptr)fn_1_D3884(FZGX_DATA_STR(data, 0x1378, lbl_1_data_451A8, 0x48));
+        fn_1_12AB38(FZGX_DATA_STR(data, 0x1388, lbl_1_data_45200, 0));
     }
 
-    fn_1_12AB38(data + 0x138c);
+    fn_1_12AB38(FZGX_DATA_STR(data, 0x138c, lbl_1_data_45204, 0));
 
     p1 = arg1;
     p0 = arg0;
@@ -4063,7 +4011,7 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
         p0 += 0x10;
     }
 
-    fn_1_12AB38(data + 0x1388);
+    fn_1_12AB38(FZGX_DATA_STR(data, 0x1388, lbl_1_data_45200, 0));
 }
 /* fzgx:end fn_1_14D8DC */
 
@@ -4103,11 +4051,11 @@ void fn_1_14D994(u8 *arg0, u32 arg1, int flag)
     }
     if (flag) {
         if (lbl_1_bss_6D82C == 0) {
-            fn_1_12AB38(d + 0x136c);
-            lbl_1_bss_6D82C = (uptr)fn_1_D3884(d + 0x1378);
-            fn_1_12AB38(d + 0x1388);
+            fn_1_12AB38(FZGX_DATA_STR(d, 0x136c, lbl_1_data_451A8, 0x3c));
+            lbl_1_bss_6D82C = (uptr)fn_1_D3884(FZGX_DATA_STR(d, 0x1378, lbl_1_data_451A8, 0x48));
+            fn_1_12AB38(FZGX_DATA_STR(d, 0x1388, lbl_1_data_45200, 0));
         }
-        fn_1_12AB38(d + 0x138c);
+        fn_1_12AB38(FZGX_DATA_STR(d, 0x138c, lbl_1_data_45204, 0));
         j.value = 0;
         q.ptr = arg0;
         for (; j.value < 25; j.value++) {
@@ -4115,16 +4063,16 @@ void fn_1_14D994(u8 *arg0, u32 arg1, int flag)
             q.ptr += sizeof(StaticDispSet);
             p++;
         }
-        fn_1_12AB38(d + 0x1388);
+        fn_1_12AB38(FZGX_DATA_STR(d, 0x1388, lbl_1_data_45200, 0));
     } else {
-        fn_1_12AB38(d + 0x138c);
+        fn_1_12AB38(FZGX_DATA_STR(d, 0x138c, lbl_1_data_45204, 0));
         q_else = arg0;
         for (k = 0; k < 25; k++) {
             fn_1_14D728((Source *)p, (StaticDispRecord *)q_else);
             q_else += sizeof(StaticDispSet);
             p++;
         }
-        fn_1_12AB38(d + 0x1388);
+        fn_1_12AB38(FZGX_DATA_STR(d, 0x1388, lbl_1_data_45200, 0));
     }
 }
 /* fzgx:end fn_1_14D994 */
@@ -4990,22 +4938,22 @@ char * fn_1_14EA74(s16 arg0, char *arg1, s16 arg2) {
     local = *(const Fn1_14EA74Blob *)lbl_1_rodata_A18C;
     base = local.bytes;
     index = arg0 * 0x18 + arg2 * 4;
-    if ((s16)fn_1_14FE48(*(void **)(base + index), (void *)(data + 0x2428)) < 2) {
-        sprintf(arg1, data + 0x242c,
-                fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 0, first));
+    if ((s16)fn_1_14FE48(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)) < 2) {
+        sprintf(arg1, (const char *)FZGX_DATA_STR(data, 0x242c, lbl_1_data_462A4, 0),
+                fn_1_14FDAC(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 0, first));
     } else {
         if (fn_1_14F344(arg0) == 0) {
-            fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 0, first);
-            fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 1, second);
+            fn_1_14FDAC(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 0, first);
+            fn_1_14FDAC(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 1, second);
             if (second[0] == 0x2d) {
-                sprintf(arg1, data + 0x2430, first, second);
+                sprintf(arg1, (const char *)FZGX_DATA_STR(data, 0x2430, lbl_1_data_462A4, 0x4), first, second);
             } else {
-                sprintf(arg1, data + 0x2438, first, second);
+                sprintf(arg1, (const char *)FZGX_DATA_STR(data, 0x2438, lbl_1_data_462A4, 0xc), first, second);
             }
         }
-        sprintf(arg1, data + 0x2438,
-                fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 0, first),
-                fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 1, second));
+        sprintf(arg1, (const char *)FZGX_DATA_STR(data, 0x2438, lbl_1_data_462A4, 0xc),
+                fn_1_14FDAC(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 0, first),
+                fn_1_14FDAC(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 1, second));
     }
     return arg1;
 }
@@ -5025,13 +4973,13 @@ char * fn_1_14EBF8(s16 arg0, char *arg1, s16 arg2) {
 
     table = *(Table1800 *)&lbl_1_rodata_A894;
 
-    if (((s16)fn_1_14FE48(table.word[arg0][arg2], data + 0x2428)) < 2) {
-        sprintf((char *)arg1, data + 0x242c,
-                fn_1_14FDAC(table.word[arg0][arg2], data + 0x2428, 0, buf0));
+    if (((s16)fn_1_14FE48(table.word[arg0][arg2], FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0))) < 2) {
+        sprintf((char *)arg1, (const char *)FZGX_DATA_STR(data, 0x242c, lbl_1_data_462A4, 0),
+                fn_1_14FDAC(table.word[arg0][arg2], FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 0, buf0));
     } else {
-        sprintf((char *)arg1, data + 0x2438,
-                fn_1_14FDAC(table.word[arg0][arg2], data + 0x2428, 2, buf0),
-                fn_1_14FDAC(table.word[arg0][arg2], data + 0x2428, 3, buf3));
+        sprintf((char *)arg1, (const char *)FZGX_DATA_STR(data, 0x2438, lbl_1_data_462A4, 0xc),
+                fn_1_14FDAC(table.word[arg0][arg2], FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 2, buf0),
+                fn_1_14FDAC(table.word[arg0][arg2], FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 3, buf3));
     }
     return (char *)(arg1);
 }
@@ -5474,23 +5422,23 @@ void fn_1_14F46C(DisplayState *state, void *unused) {
             i++;
         }
 
-        sprintf(buffer1, data + 0x24c4, strings.entries[index]);
+        sprintf(buffer1, (const char *)FZGX_DATA_STR(data, 0x24c4, lbl_1_data_46330, 0xc), strings.entries[index]);
         fn_1_465D0(buffer1, 1);
 
         j = 0;
         while (j < 4) {
             if (state->flags & (1 << j)) {
                 if (j == 0) {
-                    sprintf(buffer0, data + 0x1338, strings.entries[index]);
+                    sprintf(buffer0, FZGX_DATA_STR(data, 0x1338, lbl_1_data_451A8, 0x8), strings.entries[index]);
                 } else {
-                    sprintf(buffer0, data + 0x1348, strings.entries[index], j + 1);
+                    sprintf(buffer0, (const char *)FZGX_DATA_STR(data, 0x1348, lbl_1_data_451A8, 0x18), strings.entries[index], j + 1);
                 }
                 fn_1_465D0(buffer0, 1);
             }
             j++;
         }
 
-        sprintf(buffer2, data + 0x135c, strings.entries[index]);
+        sprintf(buffer2, (const char *)FZGX_DATA_STR(data, 0x135c, lbl_1_data_451A8, 0x2c), strings.entries[index]);
         fn_1_465D0(buffer2, 1);
         entry++;
     }
@@ -6274,9 +6222,9 @@ static inline void fn_1_1502BC_load(struct fn_1_1502BC_Group *g, s16 v, s16 mask
 	for (k = 0; k < 3; k++) {
 		if ((mask & (1 << k)) != 0 && g->e[k].a == 0) {
 			if (k != 0) {
-				sprintf(buf, data + 0x24e8, names.p[v], k + 1);
+				sprintf(buf, FZGX_DATA_STR(data, 0x24e8, lbl_1_data_4634C, 0x14), names.p[v], k + 1);
 			} else {
-				sprintf(buf, data + 0x24fc, names.p[v]);
+				sprintf(buf, FZGX_DATA_STR(data, 0x24fc, lbl_1_data_4634C, 0x28), names.p[v]);
 			}
 			g->e[k].b = 0;
 			g->e[k].a = (void *)fn_1_12ADA0(buf, g->e[k].b);
@@ -6290,13 +6238,13 @@ struct fn_1_1502BC_Group *fn_1_1502BC(struct fn_1_1502BC_Group *arg0, s16 *arg1,
 	char *data = (char *)lbl_1_data_43E78;
 	s16 i;
 
-	fn_1_12AB38(data + 5004);
+	fn_1_12AB38(FZGX_DATA_STR(data, 5004, lbl_1_data_45204, 0));
 
 	for (i = 0; i < 3; i++) {
 		fn_1_1502BC_load(&arg0[i], arg1[i], arg2, data);
 	}
 
-	fn_1_12AB38(data + 5000);
+	fn_1_12AB38(FZGX_DATA_STR(data, 5000, lbl_1_data_45200, 0));
 	return arg0;
 }
 /* fzgx:end fn_1_1502BC */
@@ -6349,7 +6297,7 @@ void fn_1_150518(void) {
     obj->unk_2724 = 0;
     fn_1_9A508();
     fn_1_150C8C( (fn_1_150C8C_Object *)obj);
-    fn_1_150F30( (fn_1_150F30_StaticDisp *)obj);
+    fn_1_150F30(obj);
     obj->unk_0 = 1;
 }
 /* fzgx:end fn_1_150518 */
@@ -6366,7 +6314,7 @@ void fn_1_150574(void) {
     SelStaticDispWork *display = (SelStaticDispWork *)lbl_1_data_2A7E0.unk_3C;
 
     fn_1_150CEC((struct fn_1_150CEC_Object *)display);
-    fn_1_151668( (fn_1_151668_StaticDisp *)(display));
+    fn_1_151668(display);
 }
 /* fzgx:end fn_1_150574 */
 
@@ -6381,7 +6329,7 @@ void fn_1_1505B4(void) {
     result = fn_1_9D260();
     fn_1_150D3C((Object *)display_state, (void *)(uptr)result);
     fn_1_150654();
-    fn_1_151054((State151054 *)display_state);
+    fn_1_151054(display_state);
 }
 /* fzgx:end fn_1_1505B4 */
 
@@ -6759,88 +6707,77 @@ void fn_1_150ED0(fn_1_150ED0_Object *obj, void *arg) {
 
 /* fzgx:begin fn_1_150F30 */
 // Reset the display state before rebuilding its static entries.
-void fn_1_150F30(fn_1_150F30_StaticDisp *self) {
+void fn_1_150F30(SelStaticDispWork *self) {
     self->unk_2728 = 0;
-    self->unk_272c = -1;
+    self->unk_272C = -1;
     fn_1_150F74(self);
-    fn_1_151668( (fn_1_151668_StaticDisp *)(self));
+    fn_1_151668(self);
 }
 /* fzgx:end fn_1_150F30 */
 
 /* fzgx:begin fn_1_150F74 */
-typedef struct fn_1_150F74_Object {
-    u8 pad_0[0x2730];
-    f32 value_2730;
-    f32 value_2734;
-    f32 value_2738;
-    f32 value_273c;
-    u8 pad_2740[4];
-    f32 value_2744;
-} fn_1_150F74_Object;
-
-typedef struct fn_1_150F74_Entry {
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail steps a pointer that starts at the work
+ * object and reaches the record through displacements 0x1824 and up; a pointer to the first record
+ * is folded into `addi r5, r3, 0x1824` and changes the bytes. */
+typedef struct fn_1_150F74_Row {
     u8 pad_0[0x1824];
-    f32 value_1824;
-    f32 value_1828;
-    f32 value_182c;
-    f32 value_1830;
-    f32 value_1834;
-    f32 value_1838;
-    f32 value_183c;
-    f32 value_1840;
-    f32 value_1844;
-    f32 value_1848;
-    u8 pad_184c[0xc];
-    u32 *bits;
-    u8 flag_185c;
-    u8 flag_185d;
-    u8 flag_185e;
-    u8 flag_185f;
-} fn_1_150F74_Entry;
+    SelStaticDispEntry rec;
+} fn_1_150F74_Row;
+#define ROW_FIRST(work) ((fn_1_150F74_Row *)(work))
+#define ROW_NEXT(row) ((fn_1_150F74_Row *)((u8 *)(row) + 0x3c))
+#define ROW_REC(row) ((row)->rec)
+#else
+typedef SelStaticDispEntry fn_1_150F74_Row;
+#define ROW_FIRST(work) ((work)->table)
+#define ROW_NEXT(row) ((row) + 1)
+#define ROW_REC(row) (*(row))
+#endif
 
 // Initialize display values and propagate enabled display flags across all entries.
-void fn_1_150F74(void *self) {
-    fn_1_150F74_Object *obj;
+void fn_1_150F74(SelStaticDispWork *self) {
+    SelStaticDispWork *obj;
     const f32 *constants;
-    fn_1_150F74_Entry *entry;
-    u32 *bit_flags;
+    fn_1_150F74_Row *row;
+    DispObject *bit_flags;
     s32 index;
 
-    obj = (fn_1_150F74_Object *)self;
+    obj = self;
     constants = lbl_1_rodata_CF40;
-    obj->value_2730 = constants[58];
-    obj->value_2734 = constants[23];
-    obj->value_2738 = constants[23];
-    obj->value_273c = constants[59];
-    obj->value_2744 = constants[60];
+    obj->unk_2730 = constants[58];
+    obj->unk_2734 = constants[23];
+    obj->unk_2738 = constants[23];
+    obj->unk_273C = constants[59];
+    obj->unk_2744 = constants[60];
 
-    entry = (fn_1_150F74_Entry *)obj;
+    row = ROW_FIRST(obj);
     for (index = 0; index < 0x40; index++) {
-        bit_flags = entry->bits;
-        if (entry->flag_185c != 0) {
-            entry->value_1824 = obj->value_2730;
-            entry->value_1828 = constants[23];
-            entry->value_182c = constants[23];
-            *bit_flags |= ((u32)1 << 31);
+        SelStaticDispEntry *entry = &ROW_REC(row);
+        bit_flags = entry->object;
+        if (entry->active != 0) {
+            entry->unk_1824 = obj->unk_2730;
+            entry->unk_1828 = constants[23];
+            entry->unk_182C = constants[23];
+            bit_flags->flags |= ((u32)1 << 31);
         }
-        if (entry->flag_185d != 0) {
-            entry->value_1824 = constants[23];
-            entry->value_1828 = constants[23];
-            entry->value_182c = constants[23];
-            entry->value_1830 = constants[23];
+        if (entry->scale_first != 0) {
+            entry->unk_1824 = constants[23];
+            entry->unk_1828 = constants[23];
+            entry->unk_182C = constants[23];
+            entry->unk_1830 = constants[23];
         }
-        if (entry->flag_185d != 0 || entry->flag_185e != 0) {
-            entry->value_1834 = constants[23];
-            entry->value_1840 = constants[23];
-            entry->value_1838 = constants[23];
-            entry->value_1844 = constants[23];
-            entry->value_183c = constants[23];
-            entry->value_1848 = constants[23];
+        if (entry->scale_first != 0 || entry->scale_second != 0) {
+            entry->unk_1834 = constants[23];
+            entry->unk_1840 = constants[23];
+            entry->unk_1838 = constants[23];
+            entry->unk_1844 = constants[23];
+            entry->unk_183C = constants[23];
+            entry->unk_1848 = constants[23];
         }
-        if (entry->flag_185f != 0) {
-            *bit_flags &= 0x7fffffff;
+        if (entry->clear_flag != 0) {
+            bit_flags->flags &= 0x7fffffff;
         }
-        entry = (fn_1_150F74_Entry *)((u8 *)entry + 0x3c);
+        row = ROW_NEXT(row);
     }
 }
 /* fzgx:end fn_1_150F74 */
@@ -6854,7 +6791,7 @@ void fn_1_150F74(void *self) {
 
 #define clamp151054(value, min, max) ((value) < (min) ? (min) : (value) > (max) ? (max) : (value))
 
-void fn_1_151054(State151054 *arg0) {
+void fn_1_151054(SelStaticDispWork *arg0) {
     s32 i;
     s32 count;
     const f32 *pool = (((const f32 *)&lbl_1_rodata_CF40));
@@ -6891,9 +6828,9 @@ void fn_1_151054(State151054 *arg0) {
     }
     if (arg0->unk_2728 != 0) {
         for (i = 0; i < arg0->unk_2724; i++) {
-            Entry151054 *entry = &arg0->entries[i];
-            Display151054 *display = entry->unk_1858;
-            if (entry->unk_185C || entry->unk_185D) {
+            SelStaticDispEntry *entry = &arg0->table[i];
+            Display151054 *display = (Display151054 *)entry->object;
+            if (entry->active || entry->scale_first) {
                 f32 duration;
                 f32 elapsed;
                 elapsed = arg0->unk_2740;
@@ -6904,9 +6841,9 @@ void fn_1_151054(State151054 *arg0) {
                     f32 speed = (pool[0xF8/4] * elapsed / duration) +
                         (pool[0x90/4] * (elapsed - duration) / duration);
                     f32 limit = pool[0x5C/4];
-                    if (entry->unk_185C) {
+                    if (entry->active) {
                         limit = pool[0xFC/4] * (arg0->unk_2734 - entry->unk_1824);
-                    } else if (entry->unk_185D) {
+                    } else if (entry->scale_first) {
                         limit = pool[0xFC/4] * (arg0->unk_273C - entry->unk_1824);
                     }
                     entry->unk_1828 = speed > limit ? speed : limit;
@@ -6915,20 +6852,20 @@ void fn_1_151054(State151054 *arg0) {
                     /* Keep the reset's independent pool read; do not reuse the comparison load. */
                     entry->unk_1828 = *(const f32 *)&pool[0x5C/4];
                 }
-                if (entry->unk_185C) {
+                if (entry->active) {
                     entry->unk_1824 = clamp151054(entry->unk_1828 + entry->unk_1824, arg0->unk_2734, arg0->unk_2730);
                     if (entry->unk_1824 == arg0->unk_2734) {
                         entry->unk_182C = pool[0x54/4];
                     }
-                } else if (entry->unk_185D) {
+                } else if (entry->scale_first) {
                     entry->unk_1824 = clamp151054(entry->unk_1828 + entry->unk_1824, arg0->unk_273C, arg0->unk_2738);
                     if (entry->unk_1824 == arg0->unk_273C) {
                         entry->unk_182C = pool[0x54/4];
                     }
                 }
             }
-            if (entry->unk_185D || entry->unk_185E) {
-                if (entry->unk_185D) {
+            if (entry->scale_first || entry->scale_second) {
+                if (entry->scale_first) {
                     s32 axis;
                     struct { f32 value; } zero;
                     zero.value = pool[0x5C/4];
@@ -6936,7 +6873,7 @@ void fn_1_151054(State151054 *arg0) {
                         f32 elapsed = arg0->unk_2740;
                         f32 duration = arg0->unk_2744;
                         if (elapsed < duration) {
-                            f32 initial = (&entry->unk_184C)[axis];
+                            f32 initial = entry->values[axis];
                             elapsed = initial * elapsed;
                             elapsed /= duration;
                             elapsed = initial - elapsed;
@@ -6946,7 +6883,7 @@ void fn_1_151054(State151054 *arg0) {
                         }
                     }
                 }
-                if (entry->unk_185E) {
+                if (entry->scale_second) {
                     s32 axis;
                     f32 zero;
                     f32 factor = pool[0x100/4];
@@ -6954,9 +6891,9 @@ void fn_1_151054(State151054 *arg0) {
                     for (axis = 0; axis < 3; axis++) {
                         f32 duration = arg0->unk_2744;
                         if (factor * arg0->unk_2740 < duration) {
-                            (&entry->unk_1840)[axis] = (&entry->unk_184C)[axis];
+                            (&entry->unk_1840)[axis] = entry->values[axis];
                         } else {
-                            f32 initial = (&entry->unk_184C)[axis];
+                            f32 initial = entry->values[axis];
                             f32 value = initial - initial * (factor * arg0->unk_2740 - duration) / duration;
                             if (zero > value) value = zero;
                             (&entry->unk_1840)[axis] = value;
@@ -6979,19 +6916,19 @@ void fn_1_151054(State151054 *arg0) {
                     }
                 }
             }
-            if (entry->unk_185C) {
+            if (entry->active) {
                 display->unk_0 &= 0x7FFFFFFF;
             }
-            if (entry->unk_185F) {
+            if (entry->clear_flag) {
                 display->unk_0 |= 0x80000000;
             }
         }
     }
     for (i = 0; i < arg0->unk_2724; i++) {}
     for (i = 0; i < arg0->unk_2724; i++) {
-        Entry151054 *entry = &arg0->entries[i];
-        Display151054 *display = entry->unk_1858;
-        if (entry->unk_185C || entry->unk_185D) {
+        SelStaticDispEntry *entry = &arg0->table[i];
+        Display151054 *display = (Display151054 *)entry->object;
+        if (entry->active || entry->scale_first) {
             display->unk_10 = entry->unk_1830 + entry->unk_1824;
         }
     }
@@ -7000,18 +6937,18 @@ void fn_1_151054(State151054 *arg0) {
 /* fzgx:end fn_1_151054 */
 
 /* fzgx:begin fn_1_151668 */
-void fn_1_151668(fn_1_151668_StaticDisp *self) {
+void fn_1_151668(SelStaticDispWork *self) {
     s32 i;
     s32 j;
 
-    self->value_2728 = 0;
-    self->value_272c = -1;
-    for (i = 0; i < self->entry_count; i++) {
-        fn_1_151668_StaticDispEntry *entry = &self->entries[i];
+    self->unk_2728 = 0;
+    self->unk_272C = -1;
+    for (i = 0; i < self->unk_2724; i++) {
+        SelStaticDispEntry *entry = &self->table[i];
         DispObject *object = entry->object;
 
         if (entry->active != 0) {
-            object->value = entry->first;
+            object->value = entry->unk_1830;
             object->flags |= (u32)1 << 31;
         }
         if (entry->scale_first != 0 || entry->scale_second != 0) {

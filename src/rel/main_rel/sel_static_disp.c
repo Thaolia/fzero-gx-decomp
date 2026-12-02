@@ -670,7 +670,7 @@ extern const f32 lbl_1_rodata_8BEC;
 extern const f32 lbl_1_rodata_8D78;
 extern const f32 lbl_1_rodata_8D7C;
 extern u16 lbl_1_rodata_8CB0[200];
-extern u8 lbl_1_bss_9C;
+extern u8 lbl_1_bss_9C[12];
 extern void fn_1_133E04(s32 arg0, s32 arg1);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
@@ -4677,7 +4677,7 @@ void fn_1_13C1A0(u8 *arg0) {
     fn_1_134AD4();
     if (lbl_1_bss_960 == 9) {
         loc_B8 = *(struct Copy200 *)lbl_1_rodata_8CB0;
-        tempbyte = lbl_1_bss_9C;
+        tempbyte = lbl_1_bss_9C[0];
         loc_60 = *(struct Copy88 *)(&lbl_1_rodata_26F8);
         (*((0) + loc_60.words)) = 0xBA16;
         *(f32 *)((u8 *)&loc_60 + 4) = lbl_1_rodata_882C;

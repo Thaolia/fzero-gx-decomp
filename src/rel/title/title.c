@@ -34,7 +34,8 @@ extern s16 lbl_1_bss_96A;
 #endif
 extern u32 lbl_1_bss_970;
 extern u8 lbl_1_bss_9F8[0x50];
-extern uptr lbl_1_rodata_26F8;
+#include "font.h"
+extern const FontDrawPacket lbl_1_rodata_26F8;
 extern u32 lbl_801A63C0;
 extern int lbl_801A6410;
 extern u32 lbl_801A66A0;

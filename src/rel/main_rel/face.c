@@ -203,7 +203,7 @@ extern s32 fn_1_465D0(char *, s32);
 extern s8 fn_1_86690(s8);
 extern u32 fn_1_12C930(u32);
 extern u8 fn_1_86624(void);
-extern u8 lbl_1_bss_9C;
+extern u8 lbl_1_bss_9C[12];
 extern void *fn_1_868C0(s8);
 extern void fn_80006E10(const char *path);
 
@@ -240,7 +240,7 @@ void fn_1_D19B8(u8 *arg0) {
     }
 
     if (lbl_1_bss_960 == 9) {
-        v6 = lbl_1_bss_9C;
+        v6 = lbl_1_bss_9C[0];
         switch (v6) {
         case 3:
             sprintf(loc_8, (const char *)FZGX_DATA_STR(p_lbl_1_data_3D670, 0x3d0, lbl_1_data_3DA2C, 0x14));

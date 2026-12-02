@@ -5871,7 +5871,8 @@ void fn_1_5CA00(struct fn_1_5CA00_Arg0 *arg0) {
  f32 z,y,x,t,width;
  s32 red;
  fn_1_862D4(arg0->unk_18,&loc_C);
- model=*(u32 *)((u8 *)arg0+52);
+ /* +0x34: 32-bit model handle */
+ model=FZGX_MMU_ADDR(*(u32 *)((u8 *)arg0+52));
  lbl_8006DC6C((u8 *)arg0+184);
  x=*(f32 *)((u8 *)&loc_C); y=*(f32 *)((u8 *)&loc_C+4); z=*(f32 *)((u8 *)&loc_C+8);
  mtx_set_translate((void *)LC_BASE, x, y, z);
@@ -6126,7 +6127,7 @@ f32 radius;
 f32 distance;
 f32 alpha;
 f32 v[3];
-object = self->object34;
+object = FZGX_MMU_ADDR(self->object34);
 radius = self->value28;
 lbl_8006D9D8(&self->value3c);
 lbl_8006D7B0();
@@ -7304,7 +7305,8 @@ void fn_1_6028C(BeamEffect *effect)
         }
     }
     model = beam_model(name);
-    fn_80073778(*(void **)((u8 *)model + 0x24), 0);
+    /* a model's +0x24 is a 32-bit handle too */
+    fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)model + 0x24)), 0);
     scale = beam_orient(effect, &start, &end);
     fn_1_56000(1, 3, 0);
     scale = 0.01 * (1.86f * (effect->scale * scale));
@@ -7326,7 +7328,7 @@ void fn_1_6028C(BeamEffect *effect)
         name = "LIG_EFF_THUNDER_C2";
     }
     model = beam_model(name);
-    fn_80073778(*(void **)((u8 *)model + 0x24), 0);
+    fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)model + 0x24)), 0);
     beam_orient(effect, &start, &end);
     fn_1_56000(1, 3, 0);
     lbl_8006E14C(effect->scale);
@@ -7549,7 +7551,8 @@ void fn_1_60D54(u8 *arg0) {
     fn_1_60D54_Color color;
     fn_1_60D54_Light light;
 
-    obj = *(void **)(arg0 + 0x34);
+    /* +0x34 is the 32-bit handle of a `.gma` model (EffectParticle.model), not a pointer */
+    obj = (void *)FZGX_MMU_ADDR(*(u32 *)(arg0 + 0x34));
     intensity = 0.25f * *(f32 *)(arg0 + 0xb4);
     scale = (0.125f + (f32)(0.25f * intensity)) *
             (1.0f + fn_1_584AC() / 32767.0f);
@@ -8103,7 +8106,8 @@ void fn_1_620C8(void *arg0)
     fn_80038EEC(vp[0], vp[1], w, h, 0.0f, 1.0f);
     fn_80074188((s32)vp[0], (s32)vp[1], w, h);
     col = *(f32 *)((u8 *)arg0 + 0xB4);
-    obj = *(void **)((u8 *)arg0 + 0x34);
+    /* +0x34 is the 32-bit handle of a `.gma` model (EffectParticle.model), not a pointer */
+    obj = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)arg0 + 0x34));
     lbl_8006DFE8((u8 *)arg0 + 0xB8);
     lbl_8006DA50();
     lbl_8006E0A4((u8 *)arg0 + 0x3C);
@@ -8818,9 +8822,9 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         v50 = v48 * (v31 - v41);
         v37 = lbl_1_bss_38458->unk_8;
         v42 = FZGX_MMU_ADDR(*(u32 *)(v37 + 112));
-        v37 = lbl_1_data_1D628 * v33 + 12345;
-        v49 = (v37 >> 16) & 0x7FFF;
-        lbl_1_data_1D628 = (u32)v37;
+        v49 = lbl_1_data_1D628 * v33 + 12345;
+        lbl_1_data_1D628 = v49;
+        v49 = (v49 >> 16) & 0x7FFF;
         v51 = v43 * v50;
         v53 = v45 + (f32)(v46 * v50);
         v54 = v30 + v51;
@@ -9087,7 +9091,7 @@ f32 radius;
 f32 distance;
 f32 alpha;
 f32 v[3];
-object = self->object34;
+object = FZGX_MMU_ADDR(self->object34);
 radius = self->value28;
 lbl_8006D9D8(&self->value3c);
 lbl_8006D7B0();
@@ -9276,7 +9280,8 @@ void fn_1_64E1C(void * arg0) {
     f32 v5;
     struct { f32 a[3]; } loc_8;
     v0 = *(f32 *)((u8 *)arg0 + 44);
-    v1 = *(u32 *)((u8 *)arg0 + 52);
+    /* +0x34: 32-bit model handle */
+    v1 = FZGX_MMU_ADDR(*(u32 *)((u8 *)arg0 + 52));
     loc_8.a[0] = (*(f32 *)((u8 *)arg0 + 60) + (f32)(v0 * *(f32 *)((u8 *)arg0 + 160)));
     loc_8.a[1] = (*(f32 *)((u8 *)arg0 + 64) + (f32)(v0 * *(f32 *)((u8 *)arg0 + 164)));
     v2 = *(f32 *)((u8 *)arg0 + 68);
@@ -9685,7 +9690,7 @@ void fn_1_65CDC(struct Fn1_65CDC *self) {
 	f32 distance;
 	f32 alpha;
 	f32 v[3];
-	object = self->object34;
+	object = FZGX_MMU_ADDR(self->object34);
 	radius = self->value28;
 	lbl_8006D9D8(&self->value3c);
 	lbl_8006D7B0();

@@ -37,7 +37,7 @@ extern vu32 __SIRegs[16];
 extern OSInterruptMask __OSMaskInterrupts(OSInterruptMask mask);
 extern OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask mask);
 extern void *__OSSetInterruptHandler(s16 interrupt, void *handler);
-extern void *memset(void *dst, int value, u32 size);
+extern void *memset(void *dst, int value, size_t size);
 extern int printf(const char *format, ...);
 
 extern EXI2Control lbl_801A6398;
