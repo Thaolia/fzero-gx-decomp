@@ -1604,7 +1604,11 @@ extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg
 
 
 typedef struct {
+#if FZGX_RETAIL_LAYOUT
     u8 pad[0x20];
+#else
+    void *pad[8];
+#endif
     void *callback;
 } SelectionRow;
 
@@ -1710,6 +1714,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A740__fzgx_offset_0}, {0x0}, {lbl_1_data_2A74C__fzgx_offset_0}, {0x0}, {lbl_1_data_2A758__fzgx_offset_0}, {0x0}, {lbl_1_data_2A764__fzgx_offset_0}, {0x3,
     0x0, 0x0, 0x0, 0x0}
 }};
+#ifdef __MWERKS__
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[62]; void *p_F8[42]; u32 w_1A0[41]; void *p_244[21]; u32 w_298[55]; void *p_374[21];
@@ -1749,6 +1754,11 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     lbl_1_data_2AAE4__fzgx_offset_0, lbl_1_data_2AAE4__fzgx_offset_0, lbl_1_data_2AAF8__fzgx_offset_0, lbl_1_data_2AB08__fzgx_offset_0, lbl_1_data_2AB1C__fzgx_offset_0, lbl_1_data_2AB2C__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0,
     lbl_1_data_2AB40__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0}, {0x0}
 }};
+#else
+/* retail lbl_1_data_2A7E0 itself (index = unk_0, the current stage) */
+#define fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720 (*(union { SelectionState v; } *)&lbl_1_data_2A7E0)
+#endif
+#if FZGX_RETAIL_LAYOUT
 static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[54]; void *p_3CC[20]; u32 w_41C[24]; void *p_47C[19]; } r; u32 w[306]; SelectionRow v[34]; } fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_AEC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0}, {fn_1_1013C0__fzgx_offset_0, fn_1_1013C4__fzgx_offset_0, fn_1_101400__fzgx_offset_0, fn_1_101404__fzgx_offset_0, fn_1_101424__fzgx_offset_0, fn_1_101428__fzgx_offset_0, fn_1_101448__fzgx_offset_0,
@@ -1790,6 +1800,33 @@ static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[54]; void *p_3CC[
     lbl_1_data_2A35C__fzgx_offset_0, lbl_1_data_2A46C__fzgx_offset_0, lbl_1_data_2A46C__fzgx_offset_0, lbl_1_data_2A484__fzgx_offset_0, lbl_1_data_2A4E8__fzgx_offset_0, lbl_1_data_2A5DC__fzgx_offset_0, lbl_1_data_2A528__fzgx_offset_0, lbl_1_data_2A30C__fzgx_offset_0,
     lbl_1_data_2A30C__fzgx_offset_0, lbl_1_data_2A664__fzgx_offset_0}
 }};
+#else
+/* the stage hook table (lbl_1_data_2ABAC, nine code addresses per stage) at the host stride; rows 0..21 */
+static union { SelectionRow v[22]; } fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_AEC = {{
+    {{0}, 0},
+    {{fn_1_1013C0__fzgx_offset_0, fn_1_1013C4__fzgx_offset_0, fn_1_101400__fzgx_offset_0, fn_1_101404__fzgx_offset_0, fn_1_101424__fzgx_offset_0, fn_1_101428__fzgx_offset_0, fn_1_101448__fzgx_offset_0, fn_1_10144C__fzgx_offset_0}, fn_1_101454__fzgx_offset_0},
+    {{fn_1_DAD68__fzgx_offset_0, fn_1_DAD6C__fzgx_offset_0, fn_1_DADA8__fzgx_offset_0, fn_1_DAE24__fzgx_offset_0, fn_1_DAEF8__fzgx_offset_0, fn_1_DAEFC__fzgx_offset_0, fn_1_DAF90__fzgx_offset_0, fn_1_DC1B8__fzgx_offset_0}, fn_1_DC1C0__fzgx_offset_0},
+    {{fn_1_DAD68__fzgx_offset_0, fn_1_DAD6C__fzgx_offset_0, fn_1_DADA8__fzgx_offset_0, fn_1_DAE24__fzgx_offset_0, fn_1_DAEF8__fzgx_offset_0, fn_1_DAEFC__fzgx_offset_0, fn_1_DAF90__fzgx_offset_0, fn_1_DC1B8__fzgx_offset_0}, fn_1_DC1C0__fzgx_offset_0},
+    {{fn_1_DA7B8__fzgx_offset_0, fn_1_DA7E4__fzgx_offset_0, fn_1_DA9F0__fzgx_offset_0, fn_1_DAA34__fzgx_offset_0, fn_1_DAA58__fzgx_offset_0, fn_1_DAAC4__fzgx_offset_0, fn_1_DAAF8__fzgx_offset_0, fn_1_DAB5C__fzgx_offset_0}, fn_1_DABB4__fzgx_offset_0},
+    {{fn_1_DA7B8__fzgx_offset_0, fn_1_DA7E4__fzgx_offset_0, fn_1_DA9F0__fzgx_offset_0, fn_1_DAA34__fzgx_offset_0, fn_1_DAA58__fzgx_offset_0, fn_1_DAAC4__fzgx_offset_0, fn_1_DAAF8__fzgx_offset_0, fn_1_DAB5C__fzgx_offset_0}, fn_1_DABB4__fzgx_offset_0},
+    {{fn_1_D3C00__fzgx_offset_0, fn_1_D3C04__fzgx_offset_0, fn_1_D3C58__fzgx_offset_0, fn_1_D3CF4__fzgx_offset_0, fn_1_D3DDC__fzgx_offset_0, fn_1_D3E08__fzgx_offset_0, fn_1_D3E8C__fzgx_offset_0, fn_1_D5C68__fzgx_offset_0}, fn_1_D5C70__fzgx_offset_0},
+    {{fn_1_D3C00__fzgx_offset_0, fn_1_D3C04__fzgx_offset_0, fn_1_D3C58__fzgx_offset_0, fn_1_D3CF4__fzgx_offset_0, fn_1_D3DDC__fzgx_offset_0, fn_1_D3E08__fzgx_offset_0, fn_1_D3E8C__fzgx_offset_0, fn_1_D5C68__fzgx_offset_0}, fn_1_D5C70__fzgx_offset_0},
+    {{fn_1_D720C__fzgx_offset_0, fn_1_D7274__fzgx_offset_0, fn_1_D744C__fzgx_offset_0, fn_1_D74C4__fzgx_offset_0, fn_1_D75CC__fzgx_offset_0, fn_1_D7688__fzgx_offset_0, fn_1_D76EC__fzgx_offset_0, fn_1_D8F4C__fzgx_offset_0}, fn_1_D8FC4__fzgx_offset_0},
+    {{fn_1_D720C__fzgx_offset_0, fn_1_D7274__fzgx_offset_0, fn_1_D744C__fzgx_offset_0, fn_1_D74C4__fzgx_offset_0, fn_1_D75CC__fzgx_offset_0, fn_1_D7688__fzgx_offset_0, fn_1_D76EC__fzgx_offset_0, fn_1_D8F4C__fzgx_offset_0}, fn_1_D8FC4__fzgx_offset_0},
+    {{fn_1_DC204__fzgx_offset_0, fn_1_DC208__fzgx_offset_0, fn_1_DC264__fzgx_offset_0, fn_1_DC268__fzgx_offset_0, fn_1_DC2F8__fzgx_offset_0, fn_1_DC33C__fzgx_offset_0, fn_1_DC3A0__fzgx_offset_0, fn_1_DCB9C__fzgx_offset_0}, fn_1_DCBF4__fzgx_offset_0},
+    {{fn_1_F5AAC__fzgx_offset_0, fn_1_F5AB0__fzgx_offset_0, fn_1_F5AEC__fzgx_offset_0, fn_1_F5AF0__fzgx_offset_0, fn_1_F5B38__fzgx_offset_0, fn_1_F5B3C__fzgx_offset_0, fn_1_F5B84__fzgx_offset_0, fn_1_F70C0__fzgx_offset_0}, fn_1_F70C8__fzgx_offset_0},
+    {{fn_1_F5AAC__fzgx_offset_0, fn_1_F5AB0__fzgx_offset_0, fn_1_F5AEC__fzgx_offset_0, fn_1_F5AF0__fzgx_offset_0, fn_1_F5B38__fzgx_offset_0, fn_1_F5B3C__fzgx_offset_0, fn_1_F5B84__fzgx_offset_0, fn_1_F70C0__fzgx_offset_0}, fn_1_F70C8__fzgx_offset_0},
+    {{fn_1_FA6C0__fzgx_offset_0, fn_1_FA75C__fzgx_offset_0, fn_1_FA82C__fzgx_offset_0, fn_1_FA830__fzgx_offset_0, fn_1_FA854__fzgx_offset_0, fn_1_FA878__fzgx_offset_0, fn_1_FA898__fzgx_offset_0, fn_1_FB770__fzgx_offset_0}, fn_1_FB798__fzgx_offset_0},
+    {{fn_1_FE5E0__fzgx_offset_0, fn_1_FE5E4__fzgx_offset_0, fn_1_FE640__fzgx_offset_0, fn_1_FE644__fzgx_offset_0, fn_1_FE780__fzgx_offset_0, fn_1_FE784__fzgx_offset_0, fn_1_FE7D4__fzgx_offset_0, fn_1_101348__fzgx_offset_0}, fn_1_1013A0__fzgx_offset_0},
+    {{fn_1_153988__fzgx_offset_0, fn_1_15398C__fzgx_offset_0, fn_1_1539D0__fzgx_offset_0, fn_1_153A28__fzgx_offset_0, fn_1_153AAC__fzgx_offset_0, fn_1_153AB0__fzgx_offset_0, fn_1_153AF4__fzgx_offset_0, fn_1_1543E8__fzgx_offset_0}, fn_1_154410__fzgx_offset_0},
+    {{fn_1_150500__fzgx_offset_0, fn_1_150518__fzgx_offset_0, fn_1_150570__fzgx_offset_0, fn_1_1505B4__fzgx_offset_0, fn_1_150574__fzgx_offset_0, fn_1_150608__fzgx_offset_0, fn_1_150650__fzgx_offset_0, fn_1_151764__fzgx_offset_0}, fn_1_15176C__fzgx_offset_0},
+    {{fn_1_1013C0__fzgx_offset_0, fn_1_1013C4__fzgx_offset_0, fn_1_101400__fzgx_offset_0, fn_1_101404__fzgx_offset_0, fn_1_101424__fzgx_offset_0, fn_1_101428__fzgx_offset_0, fn_1_101448__fzgx_offset_0, fn_1_10144C__fzgx_offset_0}, fn_1_101454__fzgx_offset_0},
+    {{fn_1_1013C0__fzgx_offset_0, fn_1_1013C4__fzgx_offset_0, fn_1_101400__fzgx_offset_0, fn_1_101404__fzgx_offset_0, fn_1_101424__fzgx_offset_0, fn_1_101428__fzgx_offset_0, fn_1_101448__fzgx_offset_0, fn_1_10144C__fzgx_offset_0}, fn_1_101454__fzgx_offset_0},
+    {{fn_1_1586A8__fzgx_offset_0, fn_1_1586AC__fzgx_offset_0, fn_1_158980__fzgx_offset_0, fn_1_158984__fzgx_offset_0, fn_1_15903C__fzgx_offset_0, fn_1_159040__fzgx_offset_0, fn_1_159060__fzgx_offset_0, fn_1_159064__fzgx_offset_0}, fn_1_15906C__fzgx_offset_0},
+    {{fn_1_15B428__fzgx_offset_0, fn_1_15B42C__fzgx_offset_0, fn_1_15B4F8__fzgx_offset_0, fn_1_15B4FC__fzgx_offset_0, fn_1_15B51C__fzgx_offset_0, fn_1_15B520__fzgx_offset_0, fn_1_15B540__fzgx_offset_0, fn_1_15B698__fzgx_offset_0}, fn_1_15B70C__fzgx_offset_0},
+    {{0}, 0}
+}};
+#endif
 static union { struct { void *p_0[1]; u32 w_4[1]; } r; u32 w[2]; u32 v[2]; } fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_FB4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A6C0__fzgx_offset_0}, {0x0}
 }};
