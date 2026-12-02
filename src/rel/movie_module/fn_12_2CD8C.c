@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 /* --- rel/movie_module/fn_12_2CD8C.c --- */
 extern const u32 lbl_12_rodata_C78[102];
@@ -14,13 +15,13 @@ void fn_12_2CD8C(void) {
 struct fn_12_2CDD0_Arg3 { u32 unk_0; };
 struct fn_12_2CDD0_Copy12 { u32 a[3]; };
 
-static inline s32 find_entry(u32 v1, u32 v2, u32 v3, u32 arg2, s32 v8, s32 v9, s32 v7, u32 v5) {
+static inline s32 find_entry(uptr v1, uptr v2, u32 v3, uptr arg2, s32 v8, s32 v9, s32 v7, uptr v5) {
     /* WARNING: compiler-diff device, not original code: one-field carriers result/entry (with the v12 alias macro); plain s32 result 34 diff lines, plain u32 entry 40 */
     struct { s32 value; } result;
 #define v12 result.value
     struct { uptr value; } entry;
     s32 v11 = v8;
-    u32 v4, v14;
+    uptr v4, v14;
     s32 v15;
     for (v12 = 0; v12 < v7; v12++) {
         entry.value = v1 + v11 * 12;
@@ -41,30 +42,30 @@ static inline s32 find_entry(u32 v1, u32 v2, u32 v3, u32 arg2, s32 v8, s32 v9, s
 #undef v12
 
 s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, struct fn_12_2CDD0_Arg3 *arg3) {
-    u32 arg2 = (u32)(uptr)delimiter;
-    u32 v4;
+    uptr arg2 = (uptr)delimiter;
+    uptr v4;
     s32 v11;
     /* WARNING: compiler-diff device, not original code: one-field carrier base (v0 alias macro); plain u32 40 diff lines */
     struct { uptr value; } base;
 #define v0 base.value
     s32 v12;
     u32 v13;
-    u32 v5;
-    u32 v1;
+    uptr v5;
+    uptr v1;
     s32 v8;
     s32 v9;
-    u32 v2;
+    uptr v2;
     u32 v3;
     s32 v7;
-    u32 v14;
+    uptr v14;
     s32 v15;
     s32 v16;
     s32 v17;
     uptr v18;
     arg3->unk_0 = -1;
     v0 = (uptr)((u8 *)arg0 + arg1 * 116);
-    v1 = *(u32 *)((u8 *)v0 + 4472);
-    v2 = *(u32 *)((u8 *)v0 + 4440);
+    v1 = (uptr)SFD_BUFFER_PTS_ENTRIES_OF((u8 *)v0, arg0, arg1);
+    v2 = (uptr)SFD_BUFFER_DATA_OF((u8 *)v0, arg0, arg1);
     v3 = *(u32 *)((u8 *)v0 + 4444);
     if (v1 == 0) return 0;
     v5 = v2 + v3;
@@ -80,7 +81,7 @@ s32 fn_12_2CDD0(void *arg0, s32 arg1, const u8 *delimiter, struct fn_12_2CDD0_Ar
             if (v16 < v9) v17 = v16;
             *(s32 *)((u8 *)v0 + 4480) -= v12;
             *(s32 *)((u8 *)v0 + 4488) = v17;
-            v18 = *(u32 *)((u8 *)v0 + 4472) + v17 * 12;
+            v18 = (uptr)SFD_BUFFER_PTS_ENTRIES_OF((u8 *)v0, arg0, arg1) + v17 * 12;
             *(struct fn_12_2CDD0_Copy12 *)arg3 = *(struct fn_12_2CDD0_Copy12 *)v18;
         }
     }
@@ -95,14 +96,13 @@ typedef struct MovieCmd {
 } MovieCmd;
 
 typedef struct MovieEntry {
-    u8 pad_00[0x1178];
-    u8 *buffer;
+    u8 pad_00[0x117C];
     s32 capacity;
     s32 used;
     s32 tail;
 } MovieEntry;
 
-s32 fn_12_2CF20(void *movie, s32 index, MovieCmd *cmd) {
+s32 fn_12_2CF20(SfdMovie *movie, s32 index, MovieCmd *cmd) {
     s32 result;
     MovieEntry *entry;
     s32 value;
@@ -119,7 +119,7 @@ s32 fn_12_2CF20(void *movie, s32 index, MovieCmd *cmd) {
         return 0;
     }
     entry = (MovieEntry *)((u8 *)movie + index * 0x74);
-    buffer = entry->buffer;
+    buffer = SFD_BUFFER_PTS_ENTRIES_OF(entry, movie, index);
     if (buffer == 0) {
         return 0;
     }

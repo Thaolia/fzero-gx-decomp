@@ -1,14 +1,5 @@
 #include "types.h"
-
-typedef struct Sig_fn_12_748_MovieModule {
-    u8 pad30[0x30];
-    int value;
-} Sig_fn_12_748_MovieModule;
-
-typedef struct MovieState {
-    int pad0;
-    int value;
-} MovieState;
+#include "sofdec/sfx_handle.h"
 
 typedef struct MovieData {
     int mode;
@@ -50,17 +41,6 @@ typedef struct fn_12_D88_Arg1 {
     s32 unk_28;
 } fn_12_D88_Arg1;
 
-typedef struct Fn12_A5C_0 {
-    u8 pad0[8];
-    s32 field_08;
-    s32 field_0C;
-    u8 pad10[0x10];
-    void *field_20;
-    u8 pad24[0x10];
-    s32 field_34;
-    void *field_38;
-} Fn12_A5C_0;
-
 typedef struct Fn12_A5C_1 {
     u8 pad0[4];
     s32 field_04;
@@ -76,24 +56,6 @@ typedef struct Fn12_A5C_1 {
     s32 field_4C;
 } Fn12_A5C_1;
 
-typedef struct Fn12_8E4_Self {
-    u32 unk_00;
-    u32 unk_04;
-    s32 field_08;
-    s32 field_0c;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1c;
-    void *field_20;
-    u32 unk_24;
-    u32 unk_28;
-    u32 unk_2c;
-    u32 unk_30;
-    s32 field_34;
-    void *field_38;
-} Fn12_8E4_Self;
-
 typedef struct Fn12_8E4_Arg1 {
     u32 unk_00;
     u32 unk_04;
@@ -103,13 +65,6 @@ typedef struct Fn12_8E4_Arg1 {
     u32 unk_4c;
 } Fn12_8E4_Arg1;
 
-typedef struct MovieModule {
-    u8 unk0[4];
-    s32 field4;
-    u8 unk8[0x18];
-    uptr field20;
-} MovieModule;
-
 typedef struct MovieArg {
     s32 value;
 } MovieArg;
@@ -117,26 +72,6 @@ typedef struct MovieArg {
 typedef struct {
     s32 a[10];
 } fn_12_D88_Loc;
-
-struct fn_12_F70_Arg0 {
-    u8 pad_0[0x4];
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-    u8 pad_10[0x28];
-    u32 *unk_38;
-};
-
-typedef struct SFXHandle {
-    s32 active;
-    s32 stream_info;
-    s32 field_count;
-    u8 reserved_0c[0x20];
-    void *alpha;
-    u8 reserved_30[4];
-    s32 table_compo;
-    void *work_0;
-} SFXHandle;
 
 struct fn_12_F70_Arg1 {
     u8 pad_0[0x4];
@@ -200,14 +135,6 @@ typedef struct CFTArgb8888Output {
     u8 reserved_10[8];
 } CFTArgb8888Output;
 
-typedef struct MovieArg0 {
-    s32 pad_00;
-    s32 format;
-    s32 count;
-    s32 pad_0c[11];
-    uptr field_38;
-} MovieArg0;
-
 typedef struct MovieArg1 {
     s32 pad_00;
     s32 width;
@@ -240,11 +167,6 @@ typedef struct SFXFrameInfo {
     s32 field_74;
 } SFXFrameInfo;
 
-typedef struct Sig_fn_12_1578_MovieState {
-    int pad0;
-    int value;
-} Sig_fn_12_1578_MovieState;
-
 typedef struct Sig_fn_12_1578_MovieData {
     int mode;
     int value;
@@ -260,14 +182,14 @@ typedef struct MovieArgs {
     int pad[3];
 } MovieArgs;
 extern s32 fn_12_307C(void);
-extern int fn_12_740(MovieModule *self);
-extern int fn_12_49D8(MovieState *state);
-extern int fn_12_49AC(struct fn_12_F70_Arg0 *);
-extern int fn_12_738(struct MovieData *movie);
-extern void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2);
-extern void fn_12_132C(void *arg0, void *arg1, void *arg2);
+extern int fn_12_740(SfxHandle *self);
+extern int fn_12_49D8(SfxHandle *state);
+extern int fn_12_49AC(SfxHandle *);
+extern int fn_12_738(SfxHandle *movie);
+extern void fn_12_13D0(SfxHandle *arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2);
+extern void fn_12_132C(SfxHandle *arg0, void *arg1, void *arg2);
 extern int fn_12_34DC(void *alpha);
-extern int fn_12_748(Sig_fn_12_748_MovieModule *);
+extern int fn_12_748(SfxHandle *);
 extern f64 lbl_12_rodata_60[12];
 extern void fn_12_3D740(void* buffer);
 extern void fn_12_309C(uptr a, uptr b, uptr c);
@@ -283,40 +205,40 @@ extern void fn_12_3DCEC(void *source, void *destination, void *table);
 extern void fn_12_3DBE0(Fn12_A5C_3 *, Fn12_A5C_2 *, u32 *palette);
 extern void fn_12_3A64(void *object, s32 index, u16 *table);
 extern int fn_12_3074(void *data, const void *table);
-extern s32 fn_12_3630(const MovieData *movie);
-extern void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3);
-extern void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3);
-extern void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3);
+extern s32 fn_12_3630(const SFXZObject *object);
+extern void fn_12_A5C(SfxHandle *param0, Fn12_A5C_1 *param1, s32 type, s32 param3);
+extern void fn_12_8E4(SfxHandle *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3);
+extern void fn_12_C60(SfxHandle *module, MovieArg *arg1, s32 arg2, void *arg3);
 extern void fn_12_3C17C(fn_12_D88_Loc *, u8 *, u32 *, s32, s32);
 extern void fn_12_3C4A8(void *, void *, const u32 *);
 extern void fn_12_3C8CC(void *, void *);
 extern u32 lbl_12_rodata_28C;
-extern void fn_12_F70(struct fn_12_F70_Arg0 *arg0, struct fn_12_F70_Arg1 *arg1, uptr arg2, s32 arg3);
+extern void fn_12_F70(SfxHandle *arg0, struct fn_12_F70_Arg1 *arg1, uptr arg2, s32 arg3);
 extern void fn_12_3D968(void* table);
 extern u8 lbl_12_rodata_C0[212];
-extern void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2);
+extern void fn_12_11A8(SfxHandle *arg0, uptr arg1, void *arg2);
 extern u8 lbl_12_rodata_2BC[396];
 extern void fn_12_68C(void *, u32);
 extern void fn_12_6B8(void *, u32);
-extern void fn_12_8B4(void *, void *, void *);
+extern void fn_12_8B4(SfxHandle *, void *, void *);
 extern u32 fn_12_308C(void);
 extern void fn_12_3D144(MovieMatrix *matrix, MovieSource *source);
 extern u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table);
 extern void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destination);
 extern void fn_12_3CB74(CFTYcc420Planar *source, CFTArgb8888Output *destination, void *table);
 extern void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height);
-extern void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2);
-extern void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output);
-extern void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1, void *arg2);
+extern void fn_12_1F84(SfxHandle *arg0, MovieArg1 *arg1, s32 arg2);
+extern void fn_12_21C8(SfxHandle *handle, SFXFrameInfo *frame, void *output);
+extern void fn_12_1578(void *arg0, Sig_fn_12_1578_MovieData *arg1, void *arg2);
 extern void fn_12_3D738(void *source, void *destination);
-extern void fn_12_2F04(MovieState *state, MovieData *data, void *arg);
+extern void fn_12_2F04(SfxHandle *state, MovieData *data, void *arg);
 
 /* fzgx:begin fn_12_8E4 */
 /* --- rel/movie_module/fn_12_8E4.c --- */
 
 
 
-void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3) {
+void fn_12_8E4(SfxHandle *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3) {
     struct { u32 v[6]; } vec_a;
     struct { u32 v[6]; } vec_b;
     s32 x;
@@ -329,10 +251,10 @@ void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3) {
     vec_a.v[2] = arg1->unk_0c;
     vec_a.v[3] = 0x40;
 
-    if (self->field_08 == 0) {
+    if (self->field_count == 0) {
         x = (s32)arg1->unk_08;
     } else {
-        x = self->field_08;
+        x = self->field_count;
     }
     if (self->field_0c == 0) {
         y = arg1->unk_0c / 2;
@@ -368,12 +290,12 @@ void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3) {
     case 0x10:
         break;
     case 0x20:
-        cond = (self->field_34 != 100);
+        cond = ((s32)self->table_compo != 100);
         if (cond == 1) {
-            self->field_34 = 13;
-            fn_12_3710(self->field_20, arg1->unk_4c, self->field_38);
+            self->table_compo = 13;
+            fn_12_3710(self->zobject, arg1->unk_4c, (void *)self->work_38);
         }
-        fn_12_3DBDC(&vec_a, &vec_b, self->field_38);
+        fn_12_3DBDC(&vec_a, &vec_b, (void *)self->work_38);
         break;
     }
 }
@@ -388,7 +310,7 @@ void fn_12_8E4(Fn12_8E4_Self *self, Fn12_8E4_Arg1 *arg1, s32 arg2, void *arg3) {
 
 
 
-void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3) {
+void fn_12_A5C(SfxHandle *param0, Fn12_A5C_1 *param1, s32 type, s32 param3) {
     s32 *fzgx_value;
     Fn12_A5C_3 var3;
     Fn12_A5C_2 var2;
@@ -409,8 +331,8 @@ void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3) {
     var3.f14 = param1->field_28;
     var3.f18 = 0;
 
-    local1 = param0->field_08 == 0 ? param1->field_08 : param0->field_08;
-    local2 = param0->field_0C == 0 ? param1->field_0C / 2 : param0->field_0C;
+    local1 = param0->field_count == 0 ? param1->field_08 : param0->field_count;
+    local2 = param0->field_0c == 0 ? param1->field_0C / 2 : param0->field_0c;
 
     switch (type) {
     case 0x10:
@@ -438,22 +360,22 @@ void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3) {
 
     switch (type) {
     case 0x10: {
-        s32 flag = (param0->field_34 != 100);
+        s32 flag = ((s32)param0->table_compo != 100);
         if (flag == 1) {
-            param0->field_34 = 11;
-            fn_12_3A64(param0->field_20, param1->field_4C, param0->field_38);
+            param0->table_compo = 11;
+            fn_12_3A64(param0->zobject, param1->field_4C, (void *)param0->work_38);
         }
-        fn_12_3DCEC(&var3, &var2, param0->field_38);
+        fn_12_3DCEC(&var3, &var2, (void *)param0->work_38);
         break;
     }
     case 0x20: {
-        s32 flag = (param0->field_34 != 100);
+        s32 flag = ((s32)param0->table_compo != 100);
         if (flag == 1) {
-            fzgx_value = &(param0->field_34);
+            fzgx_value = (s32 *)&(param0->table_compo);
             *fzgx_value = 13;
-            fn_12_3710(param0->field_20, param1->field_4C, param0->field_38);
+            fn_12_3710(param0->zobject, param1->field_4C, (void *)param0->work_38);
         }
-        fn_12_3DBE0(&var3, &var2, param0->field_38);
+        fn_12_3DBE0(&var3, &var2, (void *)param0->work_38);
         break;
     }
     }
@@ -461,22 +383,22 @@ void fn_12_A5C(Fn12_A5C_0 *param0, Fn12_A5C_1 *param1, s32 type, s32 param3) {
 /* fzgx:end fn_12_A5C */
 
 /* fzgx:begin fn_12_C60 */
-void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3) {
+void fn_12_C60(SfxHandle *module, MovieArg *arg1, s32 arg2, void *arg3) {
     u8 *table = (u8 *)((u8 *)&lbl_12_rodata_60);
 
-    if (module->field4 == 0) {
-        module->field4 = ((u32)fn_12_3074(arg1, table + 0x60));
+    if (module->stream_info == 0) {
+        module->stream_info = ((u32)fn_12_3074(arg1, table + 0x60));
     }
 
-    if (fn_12_3630( (const MovieData *)(uptr)(module->field20)) != 1) {
+    if (fn_12_3630( module->zobject) != 1) {
         fn_12_309C( (uptr)(void *)(module), (uptr)(void *)(arg1), (uptr)(const void *)(table + 0x164));
     } else {
         switch (arg1->value) {
         case 3:
-            fn_12_A5C( (Fn12_A5C_0 *)(void *)(module), (Fn12_A5C_1 *)(void *)(arg1), arg2, (sptr)(void *)(arg3));
+            fn_12_A5C(module, (Fn12_A5C_1 *)(void *)(arg1), arg2, (sptr)(void *)(arg3));
             break;
         case 2:
-            fn_12_8E4( (Fn12_8E4_Self *)(void *)(module), (Fn12_8E4_Arg1 *)(void *)(arg1), arg2, arg3);
+            fn_12_8E4(module, (Fn12_8E4_Arg1 *)(void *)(arg1), arg2, arg3);
             break;
         case 1:
         default:
@@ -488,16 +410,16 @@ void fn_12_C60(MovieModule *module, MovieArg *arg1, s32 arg2, void *arg3) {
 /* fzgx:end fn_12_C60 */
 
 /* fzgx:begin fn_12_D38 */
-void fn_12_D38(uptr arg0, uptr arg1, uptr arg2) {
-    fn_12_C60( (MovieModule *)(uptr)(arg0), (MovieArg *)(uptr)(arg1), 0x20, (void *)(uptr)(arg2));
+void fn_12_D38(SfxHandle *arg0, void *arg1, void *arg2) {
+    fn_12_C60(arg0, (MovieArg *)arg1, 0x20, arg2);
 }
 /* fzgx:end fn_12_D38 */
 
 /* fzgx:begin fn_12_D60 */
 /* --- rel/movie_module/fn_12_D60.c --- */
 
-void fn_12_D60(void *arg0, void *arg1, void *arg2) {
-    fn_12_C60( (MovieModule *)(void *)(arg0), (MovieArg *)(void *)(arg1), 16, arg2);
+void fn_12_D60(SfxHandle *arg0, void *arg1, void *arg2) {
+    fn_12_C60(arg0, (MovieArg *)(void *)(arg1), 16, arg2);
 }
 /* fzgx:end fn_12_D60 */
 
@@ -505,13 +427,6 @@ void fn_12_D60(void *arg0, void *arg1, void *arg2) {
 /* --- rel/movie_module/fn_12_D88.c --- */
 #pragma pool_data on
 #pragma readonly_strings on
-
-typedef struct fn_12_D88_Arg0 {
-    u8 pad_0[0x4];
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-} fn_12_D88_Arg0;
 
 
 /* retail's 0x50 frame holds ten words here; fn_12_D88 fills the first six */
@@ -539,13 +454,13 @@ static void fn_12_D88_fzgx_pool_primer_after(void) {
 #pragma section code_type ".text"
 #pragma force_active off
 
-static inline void cnv_to(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, u32 *arg3) {
+static inline void cnv_to(SfxHandle *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, u32 *arg3) {
     fn_12_D88_Loc loc;
     s32 width;
     s32 height;
     s32 t;
 
-    switch (arg0->unk_4) {
+    switch (arg0->stream_info) {
     case 0x11:
     case 0x101:
         loc.a[0] = arg1->unk_4;
@@ -554,12 +469,12 @@ static inline void cnv_to(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, 
         loc.a[3] = arg1->unk_8;
         loc.a[4] = arg1->unk_18;
         loc.a[5] = arg1->unk_28;
-        width = (arg0->unk_8 == 0) ? arg1->unk_8 : arg0->unk_8;
-        height = arg0->unk_C;
+        width = (arg0->field_count == 0) ? arg1->unk_8 : arg0->field_count;
+        height = arg0->field_0c;
         if (height == 0) {
             height = arg1->unk_C;
         }
-        switch (arg0->unk_4) {
+        switch (arg0->stream_info) {
         case 0x11:
         case 0x31:
         case 0x41:
@@ -592,12 +507,12 @@ static inline void cnv_to(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, 
     }
 }
 
-void fn_12_D88(fn_12_D88_Arg0 *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, u32 *arg3) {
+void fn_12_D88(SfxHandle *arg0, fn_12_D88_Arg1 *arg1, u8 *arg2, u32 *arg3) {
     s32 mode;
 
     mode = arg1->unk_0;
-    if (arg0->unk_4 == 0) {
-        arg0->unk_4 = fn_12_3074(arg1, "COMPO");
+    if (arg0->stream_info == 0) {
+        arg0->stream_info = fn_12_3074(arg1, "COMPO");
     }
 
     switch (mode) {
@@ -624,7 +539,7 @@ typedef struct {
 
 
 void fn_12_F70(arg0, arg1, arg2, arg3)
-struct fn_12_F70_Arg0 *arg0;
+SfxHandle *arg0;
 struct fn_12_F70_Arg1 *arg1;
 uptr arg2;
 s32 arg3;
@@ -646,7 +561,7 @@ s32 arg3;
     loc8.a[0] = arg2;
     loc8.a[1] = arg1->unk_44;
 
-    switch (arg0->unk_4) {
+    switch (arg0->stream_info) {
     case 0x11:
     case 0x31:
     case 0x41:
@@ -670,24 +585,24 @@ s32 arg3;
         loc8.a[2] = arg1->unk_48;
     }
 
-    if (arg0->unk_8 == 0) {
+    if (arg0->field_count == 0) {
         loc8.a[3] = arg1->unk_8;
     } else {
-        loc8.a[3] = arg0->unk_8;
+        loc8.a[3] = arg0->field_count;
     }
 
-    if (arg0->unk_C == 0) {
+    if (arg0->field_0c == 0) {
         loc8.a[6] = arg1->unk_C;
     } else {
-        loc8.a[6] = arg0->unk_C;
+        loc8.a[6] = arg0->field_0c;
     }
 
-    switch (fn_12_740( (MovieModule *)(struct fn_12_F70_Arg0 *)(arg0))) {
+    switch (fn_12_740(arg0)) {
     case -1:
         var = 0;
-        if (fn_12_49D8( (MovieState *)(struct fn_12_F70_Arg0 *)(arg0)) == 1) {
+        if (fn_12_49D8(arg0) == 1) {
             if (fn_12_49AC(arg0) == 1) {
-                if (fn_12_738( (struct MovieData *)(struct fn_12_F70_Arg0 *)(arg0)) == 0) {
+                if (fn_12_738(arg0) == 0) {
                     var = 1;
                 }
             }
@@ -711,7 +626,7 @@ s32 arg3;
     }
 
     if (arg3 == 1) {
-        u32 *x = arg0->unk_38;
+        u32 *x = (u32 *)arg0->work_38;
         if (flag != 1) {
             fn_12_3C4A8(&loc24, &loc8, x);
         }
@@ -724,21 +639,21 @@ s32 arg3;
 /* fzgx:end fn_12_F70 */
 
 /* fzgx:begin fn_12_11A8 */
-void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
+void fn_12_11A8(SfxHandle *arg0, uptr arg1, void *arg2) {
     s32 temp_r0;
     s32 var_r0;
     s32 temp_r3;
     s32 var_r0_2;
     s32 temp_r3_2;
 
-    temp_r0 = *(s32 *)((u8 *)(arg0) + 4);
+    temp_r0 = arg0->stream_info;
     switch (temp_r0) {                              /* irregular */
     case 0x11:
-        if (fn_12_748((Sig_fn_12_748_MovieModule *)(arg0)) != 1) {
-            fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(0U));
+        if (fn_12_748(arg0) != 1) {
+            fn_12_F70(arg0, (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(0U));
             return;
         }
-        temp_r3 = *(s32 *)((u8 *)(arg0) + 52);
+        temp_r3 = arg0->table_compo;
         var_r0 = 1;
         if (temp_r3 == 0x64) {
             var_r0 = 0;
@@ -746,16 +661,16 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
             var_r0 = 0;
         }
         if (var_r0 == 1) {
-            (*(s32 *)((u8 *)(arg0) + 52)) = 0x16;
-            fn_12_3D968( (void*)((uptr)(*(uptr *)((u8 *)(arg0) + 56))));
+            (arg0->table_compo) = 0x16;
+            fn_12_3D968( (void *)arg0->work_38);
         }
-        fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
+        fn_12_F70(arg0, (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
         return;
     case 0x101:
-        fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(0U));
+        fn_12_F70(arg0, (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(0U));
         return;
     case 0x1001:
-        temp_r3_2 = *(s32 *)((u8 *)(arg0) + 52);
+        temp_r3_2 = arg0->table_compo;
         var_r0_2 = 1;
         if (temp_r3_2 == 0x64) {
             var_r0_2 = 0;
@@ -763,10 +678,10 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
             var_r0_2 = 0;
         }
         if (var_r0_2 == 1) {
-            (*(s32 *)((u8 *)(arg0) + 52)) = 0x15;
-            fn_12_3D740( (void*)((uptr)(*(uptr *)((u8 *)(arg0) + 56))));
+            (arg0->table_compo) = 0x15;
+            fn_12_3D740( (void *)arg0->work_38);
         }
-        fn_12_F70((struct fn_12_F70_Arg0 *)(arg0), (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
+        fn_12_F70(arg0, (struct fn_12_F70_Arg1 *)(arg1), (uptr)(arg2), (u32)(1U));
         return;
     default:
     case 0x41:
@@ -780,15 +695,15 @@ void fn_12_11A8(Sig_fn_12_748_MovieModule *arg0, uptr arg1, void *arg2) {
 /* fzgx:end fn_12_11A8 */
 
 /* fzgx:begin fn_12_132C */
-void fn_12_132C(void *arg0, void *arg1, void *arg2) {
+void fn_12_132C(SfxHandle *arg0, void *arg1, void *arg2) {
     s32 value;
     value = *(s32 *)arg1;
-    if (*(s32 *)((u8 *)arg0 + 4) == 0) {
-        *(u32 *)((u8 *)arg0 + 4) = ((u32)fn_12_3074(arg1, lbl_12_rodata_C0));
+    if (arg0->stream_info == 0) {
+        arg0->stream_info = ((u32)fn_12_3074(arg1, lbl_12_rodata_C0));
     }
     switch (value) {
     case 3:
-        fn_12_11A8( (Sig_fn_12_748_MovieModule *)(void *)(arg0), (uptr)(void *)(arg1), arg2);
+        fn_12_11A8((SfxHandle *)(void *)(arg0), (uptr)(void *)(arg1), arg2);
         break;
     case 2:
     default:
@@ -802,7 +717,7 @@ void fn_12_132C(void *arg0, void *arg1, void *arg2) {
 /* fzgx:end fn_12_132C */
 
 /* fzgx:begin fn_12_13D0 */
-void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
+void fn_12_13D0(SfxHandle *arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
     u32 v0;
     u32 v1;
     s32 v2;
@@ -810,15 +725,15 @@ void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
     uptr loc_8[1];
 
     v0 = arg1->unk_48;
-    fn_12_8B4((void *)arg0, (void *)&loc_C, (void *)loc_8);
+    fn_12_8B4(arg0, (void *)&loc_C, (void *)loc_8);
     v1 = *(u32 *)((u8 *)(uptr)arg1 + 72);
     v2 = ((s32)(((u32)v0 >> 31) + v0) >> 1);
     *(u32 *)((u8 *)(uptr)arg1 + 72) = ((s32)(((u32)v1 >> 31) + v1) >> 1);
     fn_12_68C(arg1, v2);
-    fn_12_132C( (void *)(uptr)(arg0), (void *)((uptr)arg1), (void *)(uptr)(arg2));
+    fn_12_132C(arg0, (void *)((uptr)arg1), (void *)(uptr)(arg2));
     fn_12_68C(arg1, v0);
     fn_12_6B8(arg1, v2);
-    fn_12_132C( (void *)(uptr)(arg0), (void *)((uptr)arg1), (void *)(uptr)((arg2 + (loc_C[0] << 1))));
+    fn_12_132C(arg0, (void *)((uptr)arg1), (void *)(uptr)((arg2 + (loc_C[0] << 1))));
 }
 /* fzgx:end fn_12_13D0 */
 
@@ -831,7 +746,7 @@ void fn_12_13D0(uptr arg0, struct fn_12_13D0_Arg1 *arg1, uptr arg2) {
 #pragma force_active off
 
 /* --- rel/movie_module/fn_12_147C.c --- */
-void fn_12_147C(MovieModule *arg0, struct fn_12_13D0_Arg1 *arg1, void *arg2) {
+void fn_12_147C(SfxHandle *arg0, struct fn_12_13D0_Arg1 *arg1, void *arg2) {
     s32 temp_r3;
     s32 var_r31;
 
@@ -840,7 +755,7 @@ void fn_12_147C(MovieModule *arg0, struct fn_12_13D0_Arg1 *arg1, void *arg2) {
         switch (temp_r3) {                          /* irregular */
         case -1:
             var_r31 = 0;
-            if ((fn_12_49D8((MovieState *)arg0) == 1) && (fn_12_49AC((struct fn_12_F70_Arg0 *)arg0) == 1) && (fn_12_738((MovieData *)arg0) == 0)) {
+            if ((fn_12_49D8(arg0) == 1) && (fn_12_49AC(arg0) == 1) && (fn_12_738(arg0) == 0)) {
                 var_r31 = 1;
             }
             break;
@@ -855,7 +770,7 @@ void fn_12_147C(MovieModule *arg0, struct fn_12_13D0_Arg1 *arg1, void *arg2) {
             break;
         }
         if (var_r31 == 1) {
-            fn_12_13D0((uptr)arg0, arg1, (uptr)arg2);
+            fn_12_13D0(arg0, arg1, (uptr)arg2);
             return;
         }
         goto block_16; /* Preserves the retail branch. */
@@ -908,7 +823,9 @@ static inline void fn_12_1578_MakeTable(u8 *v30) {
     }
 }
 
-void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1, void *arg2) {
+/* arg0 stays `void *`: typed as SfxHandle *, MWCC numbers one string literal fewer in this unit (@281 for @282). */
+#define SFX1578_HANDLE ((SfxHandle *)arg0)
+void fn_12_1578(void *arg0, Sig_fn_12_1578_MovieData *arg1, void *arg2) {
     int v0;
     uptr v1;
     f32 v2;
@@ -972,10 +889,10 @@ void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1,
     int t0;
     int t9;
     /* 6 instruction(s) not lifted: see the ??? markers */
-    v0 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
+    v0 = SFX1578_HANDLE->stream_info;
     switch ((s32)v0) {
     case 17:
-    t0 = fn_12_748((Sig_fn_12_748_MovieModule *)arg0);
+    t0 = fn_12_748(arg0);
     v1 = t0;
     if ((s32)v1 != 1) {
     loc_44[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
@@ -984,7 +901,7 @@ void fn_12_1578(Sig_fn_12_1578_MovieState *arg0, Sig_fn_12_1578_MovieData *arg1,
     loc_44[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     loc_C8[0] = (uptr)arg2;
     loc_C8[1] = v1;
-    v4 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
+    v4 = SFX1578_HANDLE->stream_info;
     switch ((s32)v4) {
     case 17:
 case 49:
@@ -1008,15 +925,15 @@ case 257:
     } else {
     loc_C8[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     }
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v5 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_C8[3] = v5;
     } else {
-    loc_C8[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_C8[3] = SFX1578_HANDLE->field_count;
     }
     fn_12_3D730(loc_44, loc_C8);
     } else {
-    v1 = *(u32 *)((u8 *)arg0 + 52);
+    v1 = SFX1578_HANDLE->table_compo;
     v0 = 1;
     if ((s32)v1 == 100) {
     v0 = 0;
@@ -1024,8 +941,8 @@ case 257:
     v0 = 0;
     }
     if (v0 == 1) {
-    *(u32 *)((u8 *)arg0 + 52) = 21;
-    v1 = *(u32 *)((u8 *)arg0 + 56);
+    SFX1578_HANDLE->table_compo = 21;
+    v1 = SFX1578_HANDLE->work_38;
     fn_12_3D740((void *)v1);
     }
     loc_38[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
@@ -1034,7 +951,7 @@ case 257:
     loc_38[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     loc_B0[0] = (uptr)arg2;
     loc_B0[1] = v1;
-    v7 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
+    v7 = SFX1578_HANDLE->stream_info;
     switch ((s32)v7) {
     case 17:
 case 49:
@@ -1058,16 +975,16 @@ case 257:
     } else {
     loc_B0[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     }
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v8 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_B0[3] = v8;
     } else {
-    loc_B0[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_B0[3] = SFX1578_HANDLE->field_count;
     }
-    fn_12_3D73C(loc_38, loc_B0, (void *)*(uptr *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_38, loc_B0, (void *)SFX1578_HANDLE->work_38);
     break;
     case 4097:
-    v1 = *(u32 *)((u8 *)arg0 + 52);
+    v1 = SFX1578_HANDLE->table_compo;
     v0 = 1;
     if ((s32)v1 == 100) {
     v0 = 0;
@@ -1075,8 +992,8 @@ case 257:
     v0 = 0;
     }
     if (v0 == 1) {
-    *(u32 *)((u8 *)arg0 + 52) = 21;
-    v1 = *(u32 *)((u8 *)arg0 + 56);
+    SFX1578_HANDLE->table_compo = 21;
+    v1 = SFX1578_HANDLE->work_38;
     fn_12_3D740((void *)v1);
     }
     loc_2C[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
@@ -1085,7 +1002,7 @@ case 257:
     loc_2C[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     loc_98[0] = (uptr)arg2;
     loc_98[1] = v1;
-    v10 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
+    v10 = SFX1578_HANDLE->stream_info;
     switch ((s32)v10) {
     case 17:
 case 49:
@@ -1109,21 +1026,21 @@ case 257:
     } else {
     loc_98[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     }
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v11 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_98[3] = v11;
     } else {
-    loc_98[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_98[3] = SFX1578_HANDLE->field_count;
     }
-    fn_12_3D73C(loc_2C, loc_98, (void *)*(uptr *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_2C, loc_98, (void *)SFX1578_HANDLE->work_38);
     break;
     case 49:
-    v12 = *(u32 *)((u8 *)arg0 + 52);
+    v12 = SFX1578_HANDLE->table_compo;
     v13 = 1;
     if ((s32)v12 == 100) {
     v13 = 0;
     } else if ((s32)v12 == 2) {
-    v1 = *(u32 *)((u8 *)arg0 + 44);
+    v1 = (uptr)SFX1578_HANDLE->alpha;
     t9 = fn_12_34DC((void *)v1);
     v1 = t9;
     if ((s32)v1 != 1) {
@@ -1131,9 +1048,9 @@ case 257:
     }
     }
     if (v13 == 1) {
-    *(u32 *)((u8 *)arg0 + 52) = 2;
-    v1 = *(u32 *)((u8 *)arg0 + 44);
-    fn_12_3508((void *)v1, *(s32 *)((u8 *)arg1 + 76), (void *)*(uptr *)((u8 *)arg0 + 56));
+    SFX1578_HANDLE->table_compo = 2;
+    v1 = (uptr)SFX1578_HANDLE->alpha;
+    fn_12_3508((void *)v1, *(s32 *)((u8 *)arg1 + 76), (void *)SFX1578_HANDLE->work_38);
     }
     loc_20[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
     v1 = arg1->field44;
@@ -1141,7 +1058,7 @@ case 257:
     loc_20[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     loc_80[0] = (uptr)arg2;
     loc_80[1] = v1;
-    v15 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
+    v15 = SFX1578_HANDLE->stream_info;
     switch ((s32)v15) {
     case 17:
 case 49:
@@ -1165,16 +1082,16 @@ case 257:
     } else {
     loc_80[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     }
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v16 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_80[3] = v16;
     } else {
-    loc_80[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_80[3] = SFX1578_HANDLE->field_count;
     }
-    fn_12_3D73C(loc_20, loc_80, (void *)*(uptr *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_20, loc_80, (void *)SFX1578_HANDLE->work_38);
     break;
     case 65:
-    v1 = *(u32 *)((u8 *)arg0 + 52);
+    v1 = SFX1578_HANDLE->table_compo;
     v0 = 1;
     if ((s32)v1 == 100) {
     v0 = 0;
@@ -1182,9 +1099,9 @@ case 257:
     v0 = 0;
     }
     if (v0 == 1) {
-    *(u32 *)((u8 *)arg0 + 52) = 3;
-    v1 = *(u32 *)((u8 *)arg0 + 44);
-    fn_12_34E4((void *)v1, (void *)*(uptr *)((u8 *)arg1 + 76), (void *)*(uptr *)((u8 *)arg0 + 56));
+    SFX1578_HANDLE->table_compo = 3;
+    v1 = (uptr)SFX1578_HANDLE->alpha;
+    fn_12_34E4((void *)v1, (void *)*(uptr *)((u8 *)arg1 + 76), (void *)SFX1578_HANDLE->work_38);
     }
     loc_14[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
     v1 = arg1->field44;
@@ -1192,7 +1109,7 @@ case 257:
     loc_14[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     loc_68[0] = (uptr)arg2;
     loc_68[1] = v1;
-    v18 = ((Sig_fn_12_1578_MovieState *)(arg0))->value;
+    v18 = SFX1578_HANDLE->stream_info;
     switch ((s32)v18) {
     case 17:
 case 49:
@@ -1216,16 +1133,16 @@ case 257:
     } else {
     loc_68[2] = ((Sig_fn_12_1578_MovieData *)(arg1))->field48;
     }
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v19 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_68[3] = v19;
     } else {
-    loc_68[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_68[3] = SFX1578_HANDLE->field_count;
     }
-    fn_12_3D73C(loc_14, loc_68, (void *)*(uptr *)((u8 *)arg0 + 56));
+    fn_12_3D73C(loc_14, loc_68, (void *)SFX1578_HANDLE->work_38);
     break;
     case 33:
-    v1 = *(u32 *)((u8 *)arg0 + 52);
+    v1 = SFX1578_HANDLE->table_compo;
     v0 = 1;
     if ((s32)v1 == 100) {
     v0 = 0;
@@ -1233,8 +1150,8 @@ case 257:
     v0 = 0;
     }
     if (v0 == 1) {
-    *(u32 *)((u8 *)arg0 + 52) = 1;
-    fn_12_1578_MakeTable(*(u8 **)((u8 *)arg0 + 56));
+    SFX1578_HANDLE->table_compo = 1;
+    fn_12_1578_MakeTable((u8 *)SFX1578_HANDLE->work_38);
     }
     loc_8[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
     loc_8[1] = arg1->field44;
@@ -1242,11 +1159,11 @@ case 257:
     loc_50[0] = (uptr)arg2;
     loc_50[1] = arg1->field44;
     loc_50[2] = arg1->field48 / 2;
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v43 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_50[3] = v43;
     } else {
-    loc_50[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_50[3] = SFX1578_HANDLE->field_count;
     }
     fn_12_3D730(loc_8, loc_50);
     loc_8[0] = ((Sig_fn_12_1578_MovieData *)(arg1))->value;
@@ -1257,13 +1174,13 @@ case 257:
     loc_50[0] = (uptr)arg2;
     loc_50[1] = v1;
     loc_50[2] = v45;
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
+    if ((s32)SFX1578_HANDLE->field_count == 0) {
     v46 = (*(u32 *)((u8 *)arg1 + 8) << 2);
     loc_50[3] = v46;
     } else {
-    loc_50[3] = *(u32 *)((u8 *)arg0 + 8);
+    loc_50[3] = SFX1578_HANDLE->field_count;
     }
-    fn_12_3D734(loc_8, loc_50, (void *)*(uptr *)((u8 *)arg0 + 56));
+    fn_12_3D734(loc_8, loc_50, (void *)SFX1578_HANDLE->work_38);
     break;
     default:
     case 241:
@@ -1276,6 +1193,7 @@ case 257:
 #pragma use_lmw_stmw reset
 #pragma pool_data reset
 #pragma readonly_strings reset
+#undef SFX1578_HANDLE
 /* fzgx:end fn_12_1578 */
 
 /* fzgx:begin fn_12_1F84 */
@@ -1286,7 +1204,7 @@ case 257:
 
 
 
-void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2)
+void fn_12_1F84(SfxHandle *arg0, MovieArg1 *arg1, s32 arg2)
 {
     register s32 guard;
     MovieMatrix m2;
@@ -1307,7 +1225,7 @@ void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2)
     s1.object = arg2;
     s1.field_04 = arg1->field_44;
 
-    switch (arg0->format) {
+    switch (arg0->stream_info) {
     case 0x11:
     case 0x31:
     case 0x41:
@@ -1332,11 +1250,11 @@ void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2)
         s1.field_08 = arg1->field_48;
     }
 
-    if (arg0->count == 0) {
+    if (arg0->field_count == 0) {
         s1.field_0c = arg1->height * 4;
     }
     else {
-        s1.field_0c = arg0->count;
+        s1.field_0c = arg0->field_count;
     }
 
     guard = 0;
@@ -1365,15 +1283,15 @@ void fn_12_1F84(MovieArg0 *arg0, MovieArg1 *arg1, s32 arg2)
     s2.object = arg2;
     s2.field_04 = arg1->field_44;
     s2.field_08 = arg1->field_48 / 2;
-    if (!(arg0->count)) {
+    if (!(arg0->field_count)) {
         s2.field_0c = arg1->height * 4;
     }
     else {
-        s2.field_0c = arg0->count;
+        s2.field_0c = arg0->field_count;
     }
 
     if (((s32)fn_12_308C()) == 1) {
-        fn_12_3DCF0( (const CFTYcc420Planar *)(MovieMatrix *)(&m2), (const CFTArgb8888Output *)(MovieSource *)(&s2), (const u8 *)(uptr)(arg0->field_38));
+        fn_12_3DCF0( (const CFTYcc420Planar *)(MovieMatrix *)(&m2), (const CFTArgb8888Output *)(MovieSource *)(&s2), (const u8 *)arg0->work_38);
     }
     else {
         fn_12_3DF08( (const CFTYcc420Planar *)(MovieMatrix *)(&m2), (const CFTArgb8888Output *)(MovieSource *)(&s2));
@@ -1422,7 +1340,7 @@ static void fn_12_21C8_fzgx_pool_primer_after(void) {
 #pragma section code_type ".text"
 #pragma force_active off
 
-static inline s32 sfxcnv_IsCnvUpHalf(SFXHandle *handle)
+static inline s32 sfxcnv_IsCnvUpHalf(SfxHandle *handle)
 {
     switch (handle->stream_info) {
     case 0x11:
@@ -1440,7 +1358,7 @@ static inline s32 sfxcnv_IsCnvUpHalf(SFXHandle *handle)
     }
 }
 
-static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 compo)
+static inline void SFX_MakeTable(SfxHandle *handle, SFXFrameInfo *frame, s32 compo)
 {
     s32 cur = handle->table_compo;
     s32 make_table = 1;
@@ -1469,16 +1387,16 @@ static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 com
     handle->table_compo = compo;
     switch (compo) {
     case 2:
-        fn_12_3508(handle->alpha, frame->color_adjustment, handle->work_0);
+        fn_12_3508(handle->alpha, frame->color_adjustment, (void *)handle->work_38);
         break;
     case 3:
-        fn_12_34E4(handle->alpha, (void *)(sptr)(frame->color_adjustment), handle->work_0);
+        fn_12_34E4(handle->alpha, (void *)(sptr)(frame->color_adjustment), (void *)handle->work_38);
         break;
     case 0x15:
-        fn_12_3D740(handle->work_0);
+        fn_12_3D740((void *)handle->work_38);
         break;
     case 1:
-        table = handle->work_0;
+        table = (void *)handle->work_38;
         for (i = 0; i <= 15; i++) {
             table[i] = 0;
         }
@@ -1492,7 +1410,7 @@ static inline void SFX_MakeTable(SFXHandle *handle, SFXFrameInfo *frame, s32 com
     }
 }
 
-static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFrameInfo *frame, void *output, s32 use_table)
+static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SfxHandle *handle, SFXFrameInfo *frame, void *output, s32 use_table)
 {
     CFTYcc420Planar source;
     CFTArgb8888Output destination;
@@ -1522,7 +1440,7 @@ static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFra
 
     err = 0;
     if (use_table == 1) {
-        table = handle->work_0;
+        table = (void *)handle->work_38;
     } else {
         table = 0;
     }
@@ -1550,11 +1468,11 @@ static inline void sfxcnv_CnvNormalYcc420plnToArgb8888(SFXHandle *handle, SFXFra
     }
 }
 
-void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output)
+void fn_12_21C8(SfxHandle *handle, SFXFrameInfo *frame, void *output)
 {
     switch (handle->stream_info) {
     case 0x11:
-        if (fn_12_748( (Sig_fn_12_748_MovieModule *)(SFXHandle *)(handle)) != 1) {
+        if (fn_12_748(handle) != 1) {
             sfxcnv_CnvNormalYcc420plnToArgb8888(handle, frame, output, 0);
             break;
         }
@@ -1569,7 +1487,7 @@ void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output)
         break;
     case 0x21:
         SFX_MakeTable(handle, frame, 1);
-        fn_12_1F84( (MovieArg0 *)(SFXHandle *)(handle), (MovieArg1 *)(SFXFrameInfo *)(frame), (sptr)(void *)(output));
+        fn_12_1F84(handle, (MovieArg1 *)(SFXFrameInfo *)(frame), (sptr)(void *)(output));
         break;
     case 0x31:
         SFX_MakeTable(handle, frame, 2);
@@ -1592,7 +1510,7 @@ void fn_12_21C8(SFXHandle *handle, SFXFrameInfo *frame, void *output)
 
 /* fzgx:begin fn_12_2F04 */
 void fn_12_2F04(state, data, arg)
-MovieState *state;
+SfxHandle *state;
 MovieData *data;
 void *arg;
 {
@@ -1603,19 +1521,19 @@ void *arg;
 
     pool = (char *)lbl_12_rodata_60;
     value = data->mode;
-    if (state->value == 0) {
-        state->value = fn_12_3074(data, pool + 0x60);
+    if (state->stream_info == 0) {
+        state->stream_info = fn_12_3074(data, pool + 0x60);
     }
 
     switch (value) {
     case 3:
-        fn_12_21C8( (SFXHandle *)(MovieState *)(state), (SFXFrameInfo *)(MovieData *)(data), arg);
+        fn_12_21C8(state, (SFXFrameInfo *)(MovieData *)(data), arg);
         break;
     case 1:
-        fn_12_1578((Sig_fn_12_1578_MovieState *)state, (Sig_fn_12_1578_MovieData *)data, arg);
+        fn_12_1578(state, (Sig_fn_12_1578_MovieData *)data, arg);
         break;
     case 2:
-        switch (state->value) {
+        switch (state->stream_info) {
         case 0x11:
             break;
         case 0x21:
@@ -1633,12 +1551,12 @@ void *arg;
         case 0x101:
         case 0x1001:
         default:
-            fn_12_309C( (uptr)(MovieState *)(state), (uptr)(MovieData *)(data), (uptr)(void *)(pool + 0x380));
+            fn_12_309C( (uptr)(SfxHandle *)(state), (uptr)(MovieData *)(data), (uptr)(void *)(pool + 0x380));
             break;
         }
         break;
     default:
-        fn_12_309C( (uptr)(MovieState *)(state), (uptr)(MovieData *)(data), (uptr)(void *)(pool + 0x3b0));
+        fn_12_309C( (uptr)(SfxHandle *)(state), (uptr)(MovieData *)(data), (uptr)(void *)(pool + 0x3b0));
         break;
     }
 }
@@ -1648,7 +1566,7 @@ void *arg;
 /* --- rel/movie_module/fn_12_3054.c --- */
 /* --- rel/movie_module/fn_12_3054.c --- */
 
-void fn_12_3054(MovieState *state, MovieData *data, void *arg) {
+void fn_12_3054(SfxHandle *state, MovieData *data, void *arg) {
     fn_12_2F04(state, data, arg);
 }
 /* fzgx:end fn_12_3054 */

@@ -5,8 +5,10 @@
 
 /* SFLIB_libwork (lbl_12_bss_7C64, defined in sfd_lib.c): the Sofdec library's global work area. */
 
+/* The transport interfaces the application registers (mwsfd_trentry), copied here by
+ * fn_12_2F7AC: pointers, 15 of them. */
 typedef struct SfdTransportRegistry {
-    unsigned int entries[15];
+    const void *entries[15];
 } SfdTransportRegistry;
 
 typedef void (*SfdErrorCallback)(void *object, int error);

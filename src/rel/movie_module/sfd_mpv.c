@@ -2,11 +2,13 @@
 typedef struct MPVMCContext MPVMCContext;
 typedef struct SfdAudioOutputCallbacks SfdAudioOutputCallbacks;
 typedef struct SfdVideoFrameState SfdVideoFrameState;
-typedef struct fn_12_26C0C_SfdHandle fn_12_26C0C_SfdHandle;
 typedef struct fn_12_27C58_SJ fn_12_27C58_SJ;
 typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
 #include "sofdec/sj.h"
 #include "sofdec/sfd_mpv_defaults.h"
+#include "sofdec/sfd_movie.h"
+#include "sofdec/sfmpv_work.h"
+#include "fzgx_run.h"
 #include "rel/movie_module/data/lbl_12_rodata_A18.h"
 
 typedef struct MovieArgs {
@@ -17,10 +19,6 @@ typedef struct MovieArgs {
 typedef struct fn_12_270AC_MovieObject {
     u8 pad_0038[0x38];
     int field_0038;
-    u8 pad_003c[0x1af4];
-    void *field_1b30;
-    u8 pad_1b34[0x38c];
-    void *field_1ec0;
 } fn_12_270AC_MovieObject;
 
 typedef struct SfdCreateConfig {
@@ -33,20 +31,6 @@ typedef struct SfdCreateConfig {
     } fields;
 } SfdCreateConfig;
 
-typedef struct fn_12_27C58_SfdTransportState {
-    union {
-        unsigned char padding_extent[68];
-        struct {
-            unsigned char padding_context[8];
-            void *context;
-        } view_context;
-        struct {
-            unsigned char padding_state[32];
-            int state;
-        } view_state;
-    } fields;
-} fn_12_27C58_SfdTransportState;
-
 typedef struct fn_12_27C58_SfdHandle fn_12_27C58_SfdHandle;
 
 struct fn_12_27C58_SfdHandle {
@@ -55,10 +39,6 @@ struct fn_12_27C58_SfdHandle {
         struct {
             SfdCreateConfig create_config;
         } view_create_config;
-        struct {
-            unsigned char padding_transports[6816];
-            fn_12_27C58_SfdTransportState transports[9];
-        } view_transports;
     } fields;
 };
 
@@ -91,40 +71,18 @@ struct SfdTransportInterface {
     SfdTransportTransferFn seek;
 };
 
-typedef struct fn_12_298AC_SfdTransportState {
-    int prepared;
-    int terminated;
-    void *context;
-    const SfdTransportInterface *interface;
-    int parameter_10;
-    int parameter_14;
-    int parameter_18;
-    int buffer_output3;
-    int state;
-    unsigned char unknown_0024[0x20];
-} fn_12_298AC_SfdTransportState;
-
 typedef struct fn_12_298AC_SfdHandle fn_12_298AC_SfdHandle;
 
 struct fn_12_298AC_SfdHandle {
     unsigned char unknown_0000[0x28];
     int ring_alignment;
     unsigned char unknown_002C[0x1AA0 - 0x2C];
-    fn_12_298AC_SfdTransportState transports[9];
+    SfdTransportBody transports[9];
 };
 
 typedef struct MovieBlob {
     s32 field_0000[10];
 } MovieBlob;
-
-typedef struct fn_12_267C0_MovieState {
-    void *field_0000;
-    u8 pad04[0x70];
-    s32 field_0074;
-    s32 field_0078;
-    u8 pad7c[0xc];
-    s32 field_0088;
-} fn_12_267C0_MovieState;
 
 typedef struct MovieData {
     s32 ready;
@@ -137,10 +95,7 @@ typedef struct MovieData {
 typedef struct fn_12_267C0_MovieObject {
     u8 pad_0000[0xcdc];
     MovieBlob blob;
-    u8 pad_0d04[0xe2c];
-    fn_12_267C0_MovieState *state;
-    u8 pad_1b34[0xdd4];
-    MovieData *movie;
+    u8 pad_0d04[1];
 } fn_12_267C0_MovieObject;
 
 typedef struct SfdTimeCode {
@@ -171,69 +126,6 @@ typedef struct fn_12_27478_SfdMpvDecodeTimer {
     int field_120;
 } fn_12_27478_SfdMpvDecodeTimer;
 
-typedef struct MPVContext MPVContext;
-
-struct MPVContext {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_state[392];
-            s32 state;
-        } view_state;
-    } fields;
-};
-
-typedef struct MPVPictureInfo {
-    int width;
-    int height;
-    int macroblocks_per_row;
-    int macroblock_rows;
-    int frame_rate_code;
-    int temporal_reference;
-    int picture_type;
-    int drop_frame_flag;
-    int time_code_hours;
-    int time_code_minutes;
-    int time_code_seconds;
-    int time_code_pictures;
-    int unk_30;
-    int field_34;
-} MPVPictureInfo;
-
-typedef struct SfdMpvPictureUserData {
-    void *buffer;
-    int size;
-} SfdMpvPictureUserData;
-
-typedef struct SfdMpvFrame {
-    int state;
-    void *frame_buffer;
-    int display_time_value;
-    int display_time_scale;
-    int field_40;
-    int field_44;
-    int picture_order;
-    int field_4C;
-    int field_50;
-    SfdMpvPictureUserData *picture_user_buffer;
-    unsigned int picture_info[20];
-} SfdMpvFrame;
-
-typedef struct fn_12_27478_SfdMpvFrameWork {
-    MPVContext *decoder;
-    unsigned char reserved_004[0x70];
-    int decode_state;
-    unsigned char reserved_078[0xC];
-    int field_084;
-    int field_088;
-    MPVPictureInfo picture_info;
-    unsigned char reserved_0C4[0x6C];
-    SfdMpvFrame *pending_frame;
-    unsigned char reserved_134[0x790];
-    void *picture_buffer;
-    int picture_buffer_size;
-} fn_12_27478_SfdMpvFrameWork;
-
 typedef struct SfdTimerSummary {
     int fields[8];
 } SfdTimerSummary;
@@ -254,8 +146,7 @@ typedef struct fn_12_27478_SfdHandle {
     unsigned char reserved_0DE4[0x11C];
     int latest_time_value;
     int latest_time_scale;
-    unsigned char reserved_0F08[0xC28];
-    fn_12_27478_SfdMpvFrameWork *video_work;
+    unsigned char reserved_0F08[0x1B34 - 0xF08];
     int video_field_1B34;
     int video_parameter;
     unsigned char reserved_1B3C[0xDDC];
@@ -282,31 +173,6 @@ typedef struct fn_12_284F8_SfdMpvDecodeTimer {
     u8 unk_0BC[0x58];
 } fn_12_284F8_SfdMpvDecodeTimer;
 
-typedef struct Entry {
-    int unk_0;
-    int unk_4;
-    int unk_8;
-} Entry;
-
-typedef struct fn_12_284F8_SfdMpvFrameWork {
-    void *decoder;
-    u8 unk_004[0x84];
-    int unk_88;
-    MPVPictureInfo picture_info;
-    u8 unk_0C4[0x18];
-    int unk_DC;
-    int unk_E0;
-    int unk_E4;
-    int unk_E8;
-    int unk_EC;
-    int unk_F0;
-    Entry unk_F4;
-    u8 unk_100[0x7C0];
-    int picture_buffer_capacity;
-    void *picture_buffer;
-    int picture_buffer_size;
-} fn_12_284F8_SfdMpvFrameWork;
-
 typedef struct SeekBuffer {
     u8 unk_0[0x200];
     int unk_200;
@@ -331,12 +197,10 @@ typedef struct fn_12_284F8_SfdHandle {
     u8 unk_0930[0x390];
     fn_12_284F8_SfdMpvDecodeTimer timer_state;
     int unk_DD4;
-    u8 unk_0DD8[0xD58];
-    fn_12_284F8_SfdMpvFrameWork *video_work;
+    u8 unk_0DD8[0x1B34 - 0xDD8];
     int unk_1B34;
     int video_parameter;
     u8 unk_1B3C[0xDCC];
-    SeekWork *seek_work;
 } fn_12_284F8_SfdHandle;
 
 typedef struct SfdTransportSetup {
@@ -359,41 +223,17 @@ typedef struct fn_12_28CC4_SfdMpvDecodeTimer {
     s32 total_samples;
 } fn_12_28CC4_SfdMpvDecodeTimer;
 
-typedef struct fn_12_28CC4_SfdMpvFrameWork {
-    void *decoder;
-    u8 reserved_004[0x74];
-    s32 decode_mode;
-    u8 reserved_07C[0xC];
-    s32 concat_count;
-    u8 reserved_08C[0x18];
-    s32 picture_type;
-} fn_12_28CC4_SfdMpvFrameWork;
-
 typedef struct fn_12_28CC4_SfdHandle {
     SfdTransportSetup *transport_setup;
     u8 reserved_0004[0x968];
     s32 decode_wait;
     u8 reserved_0970[0x350];
     fn_12_28CC4_SfdMpvDecodeTimer timer;
-    u8 reserved_0E70[0xCC0];
-    fn_12_28CC4_SfdMpvFrameWork *video_work;
-    u8 reserved_1B34[0x4];
+    u8 reserved_0E70[0x1B38 - 0xE70];
     s32 video_buffer;
     u8 reserved_1B3C[0xC];
     s32 video_total;
 } fn_12_28CC4_SfdHandle;
-
-typedef struct MovieEntry {
-    void *data;
-    SfdMpvInfo info;    /* 0x04 */
-    uptr pair[2];       /* 0x28 */
-    uptr payload[16];   /* 0x30 */
-} MovieEntry;
-
-typedef struct fn_12_26C2C_MovieModule {
-    u8 pad[0x1b30];
-    MovieEntry *entry;
-} fn_12_26C2C_MovieModule;
 
 typedef struct fn_12_29FF8_MovieModule {
     u8 pad_0000[0x2c];
@@ -413,8 +253,7 @@ typedef struct fn_12_29FF8_MovieModule {
     u8 pad_da8[0x1c];
     int field_dc4;
     u8 pad_dc8[0xd68];
-    void *field_1b30;
-    int field_1b34;
+    u8 pad_1b30[8];
     int field_1b38;
     int field_1b3c;
     u8 pad_1b40[0x794];
@@ -440,37 +279,8 @@ struct fn_12_269E4_Arg0 {
     u32 unk_38;
     u8 pad_3C[0x10FC];
     struct fn_12_269E4_arg0_1138_E116 unk_1138[1];
-    u8 pad_11AC[0x984];
-    u32 unk_1B30;
-    u8 pad_1B34[0x8];
+    u8 pad_11AC[0x1B3C - 0x11AC];
     u32 unk_1B3C;
-};
-
-struct fn_12_269E4_Arg1 {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u8 pad_38[0x8];
-    u32 unk_40;
-    u8 pad_44[0x18];
-    u32 unk_5C;
-    u32 unk_60;
-    u32 unk_64;
-    u32 unk_68;
-    u32 unk_6C;
-    u32 unk_70;
-    u32 unk_74;
 };
 
 struct fn_12_269E4_Arg2 {
@@ -478,125 +288,6 @@ struct fn_12_269E4_Arg2 {
 };
 
 typedef SfdMpvInfo MovieInfo;
-
-typedef struct MovieChannel {
-    u32 field00;
-    uptr buf;
-    u32 field08;
-    u32 field0c;
-    u32 field10;
-    u32 field14;
-    u32 field18;
-    u32 field1c;
-    u32 field20;
-    u32 *slot;
-    u32 queue[20];
-} MovieChannel;
-
-typedef struct MovieSetup {
-    u32 field000;
-    MovieInfo info;        /* 0x004 */
-    uptr pair[2];          /* 0x028 */
-    uptr bufs[16];         /* 0x030 */
-    u32 field070;
-    u32 field074;
-    u32 field078;
-    u32 field07c;
-    u32 field080;
-    u32 field084;
-    u32 field088;
-    u32 queue[20];         /* 0x08c */
-    s32 field0dc;
-    u32 field0e0;
-    s32 field0e4;
-    u32 field0e8;
-    u32 field0ec;
-    u32 field0f0;
-    s32 field0f4;
-    u32 field0f8;
-    s32 field0fc;
-    u32 field100;
-    u32 field104;
-    u8 pad108[0x20];
-    u32 field128;
-    u32 field12c;
-    u32 field130;
-    u32 pad134;
-    MovieChannel ch[16];   /* 0x138 */
-    u32 field8b8;
-    u32 field8bc;
-    u32 field8c0;
-    u32 field8c4;
-    u32 field8c8;
-    u32 slots[16][2];      /* 0x8cc */
-} MovieSetup;
-
-typedef void (*MPVErrorCallback)(void *object, int error);
-
-typedef struct fn_12_27C58_SfdMpvFrame {
-    union {
-        unsigned char padding_extent[120];
-        struct {
-            int state;
-        } view_state;
-        struct {
-            unsigned char padding_frame_buffer[4];
-            void *frame_buffer;
-        } view_frame_buffer;
-        struct {
-            unsigned char padding_display_time_value[8];
-            int display_time_value;
-        } view_display_time_value;
-        struct {
-            unsigned char padding_display_time_scale[12];
-            int display_time_scale;
-        } view_display_time_scale;
-        struct {
-            unsigned char padding_field_40[16];
-            int field_40;
-        } view_field_40;
-        struct {
-            unsigned char padding_field_44[20];
-            int field_44;
-        } view_field_44;
-        struct {
-            unsigned char padding_picture_order[24];
-            int picture_order;
-        } view_picture_order;
-        struct {
-            unsigned char padding_field_4C[28];
-            int field_4C;
-        } view_field_4C;
-        struct {
-            unsigned char padding_field_50[32];
-            int field_50;
-        } view_field_50;
-        struct {
-            unsigned char padding_picture_info[40];
-            unsigned int picture_info[20];
-        } view_picture_info;
-    } fields;
-} fn_12_27C58_SfdMpvFrame;
-
-typedef struct Sig_fn_12_2AB68_MovieEntry {
-    int used;
-    u8 pad[0x74];
-} Sig_fn_12_2AB68_MovieEntry;
-
-struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 {
-    u32 unk_0;
-};
-
-struct fn_12_27224_Arg0 {
-    u8 pad_0[0x1B30];
-    u32 list_1b30;
-};
-
-typedef struct MPVFrameBuffers {
-    int planes[10];
-    int decoded_dct_count;
-    int skipped_dct_count;
-} MPVFrameBuffers;
 
 typedef struct SfdMpvPlaybackSettings {
     union {
@@ -630,7 +321,6 @@ typedef struct fn_12_28304_SfdHandle {
     unsigned char reserved_0000[0xCC0];
     fn_12_28304_SfdMpvDecodeTimer timer_state;
     unsigned char reserved_0D2C[0x1BDC];
-    void *seek_work;
 } fn_12_28304_SfdHandle;
 
 
@@ -656,8 +346,6 @@ typedef struct SfdBufferTransfer {
 
 
 
-typedef void (*MPVErrorCallback)(void *object, int error);
-
 
 
 
@@ -668,29 +356,29 @@ extern s32 fn_12_C218(void *arg0, MovieArgs *args, s32 *result);
 extern s32 fn_12_24A88(void *object, s32 error);
 extern s32 fn_12_2D73C(u8 *base, int index);
 extern void fn_12_24970(void *work);
-extern void fn_12_2AB00(void *);
+extern SfmpvFrame *fn_12_2AB00(SfmpvFrame *);
 extern void fn_12_24950(void *work);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
-extern s32 fn_12_26D68(void *movie, MovieSetup *setup);
+extern s32 fn_12_26D68(void *movie, SfmpvWork *setup);
 extern void *fn_12_CF2C(void);
 extern void fn_12_26D24(void *movie, int code);
-extern int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, void *object);
+extern int fn_12_A6E8(MPVContext_u1 *handle, MPVErrorCallback callback, void *object);
 extern s32 fn_12_CBC8(uptr arg0);
 extern s32 fn_12_CAE4(void *mpv, s32 index, s32 value);
-fn_12_27C58_SfdMpvFrame *fn_12_2AB68(fn_12_27C58_SfdHandle *handle);
-extern uptr fn_12_2AAD4(struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *);
-extern s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg3);
+extern SfmpvFrame *fn_12_2AB68(void *movie);
+extern SfmpvFrame *fn_12_2AAD4(SfmpvFrame *);
+extern s32 fn_12_27224(void *arg0, MPVPictureAttributes *arg1, MPVFrameBuffers *arg2, SfmpvFrame **arg3);
 extern void fn_12_2E374(void *timecode, int *value, int *scale);
 extern s64 fn_12_335B8(void);
 extern u32 fn_80057D88(uptr arg0, u32 arg1, u32 arg2);
-extern int fn_12_A858(MPVContext *decoder, SJ *stream, MPVFrameBuffers *buffers);
+extern int fn_12_A858(MPVContext_u1 *decoder, SJ *stream, MPVFrameBuffers *buffers);
 extern void SFTMR_AddTsum(SfdTimerSummary *summary, long long elapsed);
 extern void fn_12_21E20(void *handle, s32 buffer, s32 size);
-extern void fn_12_2AB54(void *frame);
+extern void fn_12_2AB54(SfmpvFrame *frame);
 extern void fn_12_2AC80(void *handle, int state);
-extern void fn_12_2AB2C(void *frame);
-extern void fn_12_2AB40(void *frame);
+extern void fn_12_2AB2C(SfmpvFrame *frame);
+extern void fn_12_2AB40(SfmpvFrame *frame);
 extern void fn_12_CCB0(void *decoder, int *decoded, int *skipped);
 extern void fn_12_2BA6C(fn_12_27478_SfdHandle *handle, int count, int picture_type);
 extern int fn_12_332DC(int a, int b, int c, int d);
@@ -699,8 +387,8 @@ extern void fn_12_2EDAC(void *, int);
 extern int fn_12_2ED74(void *, int);
 extern int fn_12_A9C4(void *movie, void *out_a, void *out_b);
 extern int fn_12_2ABF0(void *);
-extern fn_12_26B18_MovieData *fn_12_2A9DC(void *, int *);
-extern void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, struct fn_12_269E4_Arg1 *arg1, struct fn_12_269E4_Arg2 *arg2);
+extern SfmpvFrame *fn_12_2A9DC(void *, int *);
+extern void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, SfmpvFrame *arg1, struct fn_12_269E4_Arg2 *arg2);
 #ifdef __MWERKS__
 extern u32 lbl_12_bss_96A0;
 /* fn_12_26C2C and fn_12_2A34C reach the objects after lbl_12_bss_96A0 from its address */
@@ -735,11 +423,11 @@ extern void fn_12_CA60(void *decoder, int *a, int *b);
 extern int fn_12_C2C8(void *decoder, SJ *stream);
 extern s32 fn_12_AB60(uptr arg0, uptr arg1);
 extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
-extern int fn_12_2CDD0(fn_12_284F8_SfdHandle *handle, int parameter, const unsigned char *delimiter, Entry *entry);
+extern int fn_12_2CDD0(fn_12_284F8_SfdHandle *handle, int parameter, const unsigned char *delimiter, SfmpvPtsEntry *entry);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
-extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
+extern s32 memcmp(const void *arg0, const void *arg1, u32 arg2);
 extern void fn_12_2D7DC(u8 *base, int index, sptr value);
-extern void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureInfo *picture, int pts, int group_changed);
+extern void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureAttributes *picture, int pts, int group_changed);
 extern int fn_12_AB00(void *obj, int *value);
 extern int fn_12_AA38(void *movie, void *out_a, void *out_b, void *out_c);
 extern int fn_12_21F38(void *handle, int index);
@@ -753,7 +441,7 @@ extern void fn_12_2EE48(SfdMpvTimeCodeSnapshot *snapshot, s32 value);
 extern s32 fn_12_A2C4(const u8 *data);
 extern s32 fn_12_231A0(uptr arg0);
 extern int fn_12_21D30(void *handle, s32 buffer);
-extern void fn_12_2AC98(fn_12_28CC4_SfdHandle *handle);
+extern void fn_12_2AC98(void *handle);
 extern int fn_12_22390(void *module, int index, SfdBufferTransfer *out);
 extern int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag);
 struct fn_12_27884_Arg0;
@@ -765,21 +453,21 @@ extern void fn_12_22008(fn_12_28CC4_SfdHandle *handle, s32 buffer, s32 size);
 extern int fn_12_29524(SfdBufferTransfer *, int, const unsigned char *);
 extern char *fn_12_A1C4(char *text, s32 length, u32 mask);
 int fn_12_21C00(fn_12_298AC_SfdHandle *handle, int buffer_index);
-extern void fn_12_21F48(u8 *module, int index, void *movie, void *stream);
+extern void fn_12_21F48(u8 *module, int index, unsigned char *position, unsigned char *end_position);
 void fn_12_21FA4(fn_12_298AC_SfdHandle *handle, int buffer_index, unsigned char **position, unsigned char **end_position);
 extern void *fn_12_23F00(fn_12_29FF8_MovieModule *module);
 extern s32 fn_12_24990(uptr arg0);
 extern int fn_12_298AC(fn_12_298AC_SfdHandle *handle, int *active_size, int *delimiter_type);
 extern int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_type, int *processed);
 extern int fn_12_21D50(fn_12_29FF8_MovieModule *module, int value);
-extern int fn_12_2AC8C(fn_12_29FF8_MovieModule *module);
+extern int fn_12_2AC8C(void *module);
 extern int fn_12_21E94(fn_12_29FF8_MovieModule *module, int value);
 extern int fn_12_2F1B4(fn_12_29FF8_MovieModule *module, int value);
 extern void fn_12_21D60(fn_12_29FF8_MovieModule *module, int value, int flag);
 extern void fn_12_21D40(void *base, int index, int value);
 extern int fn_12_29FF8(fn_12_29FF8_MovieModule *module);
 extern void fn_12_D038(void);
-extern u8 lbl_12_bss_9710[73760];
+extern u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];
 extern s32 fn_12_D0B8(s32 id, void *buf);
 extern void *memset(void *dst, int c, u32 n);
 extern int fn_12_2A85C(void *);
@@ -797,7 +485,7 @@ int fn_12_267C0(fn_12_267C0_MovieObject *self) {
     MovieData * fzgx_live;
     uptr fzgx_value;
     MovieData *movie;
-    fn_12_267C0_MovieState *state;
+    SfmpvWork *state;
     MovieData *data;
     void *ctx;
     MovieArgs args;
@@ -806,12 +494,12 @@ int fn_12_267C0(fn_12_267C0_MovieObject *self) {
     s32 success;
 
     success = 0;
-    fzgx_live = self->movie;
+    fzgx_live = SFD_MOVIE_SEEK_SOURCE(self);
     movie = fzgx_live;
-    state = self->state;
+    state = SFD_MOVIE_MPV(self);
     if (movie == 0) {
         data = 0;
-    } else if (state->field_0088 > 0) {
+    } else if (state->concat_count > 0) {
         data = 0;
     } else {
         data = (MovieData *)((u8 *)movie + 0xac4);
@@ -821,7 +509,7 @@ int fn_12_267C0(fn_12_267C0_MovieObject *self) {
     } else if (data->ready == 0) {
         result = 0;
     } else {
-        ctx = state->field_0000;
+        ctx = state->decoder;
         self->blob = data->blob;
         fzgx_value = (uptr)((u8 *)data + 0x34);
         args.field_0000 = fzgx_value;
@@ -836,11 +524,11 @@ int fn_12_267C0(fn_12_267C0_MovieObject *self) {
     if (result != 0) {
         return result;
     }
-    state->field_0074 = 2;
+    state->state = 2;
     if (success == 0 || fn_12_2D73C((u8 *)self, 0x30) == 0) {
-        state->field_0078 = 0xc0;
+        state->field_78 = 0xc0;
     } else {
-        state->field_0078 = 0xc8;
+        state->field_78 = 0xc8;
     }
     return 0;
 }
@@ -855,22 +543,22 @@ int fn_12_267C0(fn_12_267C0_MovieObject *self) {
 int fn_12_2692C(void *arg0, void *arg1) {
     u8 local[8];
     int index;
-    void *context;
+    SfmpvWork *context;
     void *entry;
     int result;
 
     fn_12_24970(local);
     index = *(int *)((u8 *)arg0 + 0x1b3c);
-    context = *(void **)((u8 *)arg0 + 0x1b30);
+    context = SFD_MOVIE_MPV(arg0);
     entry = (u8 *)arg0 + index * 0x74;
-    entry = *(void **)((u8 *)entry + 0x1160);
+    entry = SFD_BUFFER_VIDEO_FRAMES_OF(entry, arg0, index);
     if (*(int *)entry != 1) {
         result = fn_12_24A88(arg0, 0xff000f0e);
     } else if ((u8 *)entry + 4 != (u8 *)arg1) {
         result = fn_12_24A88(arg0, 0xff000f0f);
     } else {
         *(int *)entry = 0;
-        fn_12_2AB00(*(void **)((u8 *)context + 0x70));
+        fn_12_2AB00(context->current_frame);
         result = 0;
     }
     fn_12_24950(local);
@@ -882,38 +570,38 @@ int fn_12_2692C(void *arg0, void *arg1) {
 /* --- rel/movie_module/fn_12_269E4.c --- */
 
 
-void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, struct fn_12_269E4_Arg1 *arg1, struct fn_12_269E4_Arg2 *arg2) {
-    uptr v1;
+void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, SfmpvFrame *arg1, struct fn_12_269E4_Arg2 *arg2) {
+    SfmpvWork *work;
     uptr v0;
     uptr v2;
-    v0 = arg0->unk_1138[arg0->unk_1B3C].unk_28;
-    v1 = arg0->unk_1B30;
+    v0 = (uptr)SFD_BUFFER_VIDEO_FRAMES(arg0, arg0->unk_1B3C);
+    work = SFD_MOVIE_MPV(arg0);
     arg2->unk_0 = (v0 + 4);
     *(u32 *)((u8 *)v0 + 0) = 1;
-    *(u32 *)((u8 *)v1 + 112) = (uptr)arg1;
-    *(u32 *)((u8 *)arg2->unk_0 + 0) = arg1->unk_28;
-    *(u32 *)((u8 *)arg2->unk_0 + 4) = arg1->unk_2C;
-    *(u32 *)((u8 *)arg2->unk_0 + 8) = arg1->unk_30;
-    *(u32 *)((u8 *)arg2->unk_0 + 12) = arg1->unk_34;
-    *(u32 *)((u8 *)arg2->unk_0 + 16) = arg1->unk_40;
-    *(u32 *)((u8 *)arg2->unk_0 + 20) = arg1->unk_8;
-    *(u32 *)((u8 *)arg2->unk_0 + 24) = arg1->unk_C;
+    work->current_frame = arg1;
+    *(u32 *)((u8 *)arg2->unk_0 + 0) = arg1->picture.width;
+    *(u32 *)((u8 *)arg2->unk_0 + 4) = arg1->picture.height;
+    *(u32 *)((u8 *)arg2->unk_0 + 8) = arg1->picture.macroblocks_per_row;
+    *(u32 *)((u8 *)arg2->unk_0 + 12) = arg1->picture.macroblock_rows;
+    *(u32 *)((u8 *)arg2->unk_0 + 16) = arg1->picture.picture_type;
+    *(u32 *)((u8 *)arg2->unk_0 + 20) = arg1->display_time_value;
+    *(u32 *)((u8 *)arg2->unk_0 + 24) = arg1->display_time_scale;
     *(u32 *)((u8 *)arg2->unk_0 + 28) = arg0->unk_38;
-    *(u32 *)((u8 *)arg2->unk_0 + 32) = arg1->unk_4;
-    *(u32 *)((u8 *)arg2->unk_0 + 36) = arg1->unk_10;
-    *(u32 *)((u8 *)arg2->unk_0 + 40) = arg1->unk_14;
-    *(u32 *)((u8 *)arg2->unk_0 + 44) = arg1->unk_18;
-    *(u32 *)((u8 *)arg2->unk_0 + 48) = arg1->unk_1C;
-    *(u32 *)((u8 *)arg2->unk_0 + 52) = arg1->unk_20;
-    *(u32 *)((u8 *)arg2->unk_0 + 56) = arg1->unk_24;
-    *(u32 *)((u8 *)arg2->unk_0 + 60) = arg1->unk_5C;
-    *(u32 *)((u8 *)arg2->unk_0 + 64) = arg1->unk_60;
-    *(u32 *)((u8 *)arg2->unk_0 + 68) = arg1->unk_64;
-    *(u32 *)((u8 *)arg2->unk_0 + 72) = arg1->unk_68;
-    *(u32 *)((u8 *)arg2->unk_0 + 76) = arg1->unk_6C;
-    *(u32 *)((u8 *)arg2->unk_0 + 80) = arg1->unk_70;
+    *(u32 *)((u8 *)arg2->unk_0 + 32) = (uptr)arg1->frame_buffer;
+    *(u32 *)((u8 *)arg2->unk_0 + 36) = arg1->decoded_dct_count;
+    *(u32 *)((u8 *)arg2->unk_0 + 40) = arg1->skipped_dct_count;
+    *(u32 *)((u8 *)arg2->unk_0 + 44) = arg1->picture_order;
+    *(u32 *)((u8 *)arg2->unk_0 + 48) = arg1->field_4C;
+    *(u32 *)((u8 *)arg2->unk_0 + 52) = arg1->field_50;
+    *(u32 *)((u8 *)arg2->unk_0 + 56) = (uptr)arg1->picture_user_buffer;
+    *(u32 *)((u8 *)arg2->unk_0 + 60) = arg1->picture.field_34;
+    *(u32 *)((u8 *)arg2->unk_0 + 64) = arg1->picture.field_38;
+    *(u32 *)((u8 *)arg2->unk_0 + 68) = arg1->picture.field_3C;
+    *(u32 *)((u8 *)arg2->unk_0 + 72) = arg1->picture.field_40;
+    *(u32 *)((u8 *)arg2->unk_0 + 76) = arg1->picture.field_44;
+    *(u32 *)((u8 *)arg2->unk_0 + 80) = arg1->picture.field_48;
     v2 = arg2->unk_0;
-    *(u32 *)((u8 *)v2 + 84) = arg1->unk_74;
+    *(u32 *)((u8 *)v2 + 84) = arg1->picture.field_4C;
 }
 /* fzgx:end fn_12_269E4 */
 
@@ -929,7 +617,7 @@ typedef struct fn_12_26B18_MovieObject {
 
 int fn_12_26B18(fn_12_26B18_MovieObject *movie, fn_12_26B18_MovieData **out) {
     int local;
-    fn_12_26B18_MovieData *data;
+    SfmpvFrame *data;
 
     if (fn_12_2ABF0(movie) == -1) {
         *out = 0;
@@ -942,7 +630,7 @@ int fn_12_26B18(fn_12_26B18_MovieObject *movie, fn_12_26B18_MovieData **out) {
         return 0;
     }
 
-    fn_12_269E4((struct fn_12_269E4_Arg0 *)movie, (struct fn_12_269E4_Arg1 *)(fn_12_26B18_MovieData *)(data), (struct fn_12_269E4_Arg2 *)(fn_12_26B18_MovieData **)(out));
+    fn_12_269E4((struct fn_12_269E4_Arg0 *)movie, data, (struct fn_12_269E4_Arg2 *)(fn_12_26B18_MovieData **)(out));
     movie->field_ef8 = (*out)->field_14;
     movie->field_efc = (*out)->field_18;
     return 0;
@@ -975,38 +663,16 @@ int fn_12_26C04(void) {
 /* fzgx:end fn_12_26C04 */
 
 /* fzgx:begin fn_12_26C0C */
-typedef struct fn_12_26C0C_SfdHandle fn_12_26C0C_SfdHandle;
-
-typedef struct fn_12_26C0C_SfdTransportState {
-    union {
-        unsigned char padding_extent[68];
-        struct {
-            unsigned char padding_context[8];
-            void *context;
-        } fn_12_26C0C_view_context;
-    } fn_12_26C0C_fields;
-} fn_12_26C0C_SfdTransportState;
-
-struct fn_12_26C0C_SfdHandle {
-    union {
-        unsigned char padding_extent[13720];
-        struct {
-            unsigned char padding_transports[6816];
-            fn_12_26C0C_SfdTransportState transports[9];
-        } fn_12_26C0C_view_transports;
-    } fn_12_26C0C_fields;
-};
-
-static inline int sfmpv_StopSub(fn_12_26C0C_SfdHandle *handle) {
+static inline int sfmpv_StopSub(void *handle) {
     int result;
     result = 0;
-    if (handle->fn_12_26C0C_fields.fn_12_26C0C_view_transports.transports[2].fn_12_26C0C_fields.fn_12_26C0C_view_context.context == 0) {
+    if (SFD_MOVIE_MPV(handle) == 0) {
         result = 0;
     }
     return result;
 }
 
-int fn_12_26C0C(fn_12_26C0C_SfdHandle *handle) { return sfmpv_StopSub(handle); }
+int fn_12_26C0C(void *handle) { return sfmpv_StopSub(handle); }
 /* fzgx:end fn_12_26C0C */
 
 /* fzgx:begin fn_12_26C1C */
@@ -1039,16 +705,16 @@ struct Copy28 {
 
 
 
-int fn_12_26C2C(fn_12_26C2C_MovieModule *module) {
+int fn_12_26C2C(void *module) {
     SFDMPV_DEFAULTS_PTR globals;
-    MovieEntry *entry;
+    SfmpvWork *entry;
     void *movie;
     u32 value1;
     u32 value0;
 
     globals = SFDMPV_DEFAULTS_ADDR;
-    entry = module->entry;
-    movie = entry->data;
+    entry = SFD_MOVIE_MPV(module);
+    movie = entry->decoder;
     if (movie == 0) {
         return 0;
     }
@@ -1056,12 +722,12 @@ int fn_12_26C2C(fn_12_26C2C_MovieModule *module) {
     *(struct Copy8 *)SFDMPV_DEF_INFO0(globals) = *(struct Copy8 *)&entry->info.field00;
     *(struct Copy28 *)SFDMPV_DEF_INFO8(globals) = *(struct Copy28 *)&entry->info.field08;
     memcpy(SFDMPV_DEF_PAIR(globals), entry->pair, sizeof(entry->pair));
-    memcpy(SFDMPV_DEF_BUFFERS(globals), entry->payload, sizeof(entry->payload));
+    memcpy(SFDMPV_DEF_BUFFERS(globals), entry->bufs, sizeof(entry->bufs));
 
     if (fn_12_CBC8((uptr)movie) != 0) {
         return fn_12_24A88(module, 0xff000f0c);
     } else {
-        entry->data = 0;
+        entry->decoder = 0;
         return 0;
     }
 }
@@ -1094,7 +760,7 @@ MovieInfo fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C; /* 0x96EC */
 #define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44 (lbl_12_bss_96A0.pair)
 #define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C (lbl_12_bss_96A0.info)
 #endif
-u8 lbl_12_bss_9710[73760];
+u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
@@ -1107,10 +773,10 @@ static void fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
-s32 fn_12_26D68(void *movie, MovieSetup *setup) {
+s32 fn_12_26D68(void *movie, SfmpvWork *setup) {
     s32 i;
-    MovieChannel *ch;
-    uptr *bp;
+    SfmpvFrame *ch;
+    u8 **bp;
     u32 j;
     u32 k;
     s32 err;
@@ -1145,52 +811,52 @@ done:
     setup->info = fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C;
     memcpy(setup->pair, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44, sizeof(setup->pair));
     memcpy(setup->bufs, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4, sizeof(setup->bufs));
-    setup->field000 = 0;
-    setup->field070 = 0;
-    setup->field074 = 5;
-    setup->field078 = 0xc0;
-    setup->field100 = 0;
-    setup->field104 = 1;
-    setup->field07c = 0;
-    setup->field080 = 0;
-    setup->field128 = 0;
-    setup->field12c = 0;
-    setup->field130 = 0;
-    for (i = 0, bp = (uptr *)setup, ch = setup->ch; i < 16; i++, bp++, ch++) {
-        ch->field00 = 0;
-        ch->buf = bp[12];
-        ch->field08 = 0;
-        ch->field0c = 1;
-        ch->field10 = 0;
-        ch->field14 = 0;
-        ch->field18 = 0;
-        ch->field1c = 0;
-        ch->field20 = 0;
-        fn_12_33428(ch->queue, -1, 0x14);
+    setup->decoder = 0;
+    setup->current_frame = 0;
+    setup->state = 5;
+    setup->field_78 = 0xc0;
+    setup->plane_index[0] = 0;
+    setup->plane_index[1] = 1;
+    setup->field_7C = 0;
+    setup->field_80 = 0;
+    setup->reference_frames[0] = 0;
+    setup->reference_frames[1] = 0;
+    setup->pending_frame = 0;
+    for (i = 0, bp = (u8 **)setup, ch = setup->frames; i < 16; i++, bp++, ch++) {
+        ch->state = 0;
+        ch->frame_buffer = FZGX_RUN(bp[12], setup->bufs[i]);
+        ch->display_time_value = 0;
+        ch->display_time_scale = 1;
+        ch->decoded_dct_count = 0;
+        ch->skipped_dct_count = 0;
+        ch->picture_order = 0;
+        ch->field_4C = 0;
+        ch->field_50 = 0;
+        fn_12_33428((u32 *)&ch->picture, -1, 0x14);
     }
-    setup->field084 = 0;
-    setup->field088 = 0;
-    fn_12_33428(setup->queue, -1, 0x14);
-    setup->field0dc = -1;
-    setup->field0e0 = 0;
-    setup->field0e4 = 0x7fffffff;
-    setup->field0e8 = 0;
-    setup->field0ec = 0;
-    setup->field0f0 = 0;
-    setup->field0f4 = -1;
-    setup->field0f8 = 0;
-    setup->field0fc = -1;
-    setup->field8b8 = 0;
-    setup->field8bc = 0;
-    setup->field8c0 = 0;
-    setup->field8c4 = 0;
-    setup->field8c8 = 0;
+    setup->field_84 = 0;
+    setup->concat_count = 0;
+    fn_12_33428((u32 *)&setup->picture, -1, 0x14);
+    setup->group_count = -1;
+    setup->group_changed = 0;
+    setup->field_E4 = 0x7fffffff;
+    setup->field_E8 = 0;
+    setup->field_EC = 0;
+    setup->field_F0 = 0;
+    setup->pts_entry.field_00 = -1;
+    setup->pts_entry.field_04 = 0;
+    setup->pts_entry.field_08 = -1;
+    setup->user_queue.source = 0;
+    setup->user_queue.count = 0;
+    setup->user_queue.capacity = 0;
+    setup->user_queue.buffer = 0;
+    setup->user_queue.size = 0;
     for (j = 0; j < 16; j++) {
-        setup->slots[j][0] = 0;
-        setup->slots[j][1] = 0;
+        setup->user_queue.entries[j].buffer = 0;
+        setup->user_queue.entries[j].size = 0;
     }
     for (k = 0; k < 16; k++) {
-        setup->ch[k].slot = setup->slots[k];
+        setup->frames[k].picture_user_buffer = &setup->user_queue.entries[k];
     }
     return 0;
 }
@@ -1198,16 +864,16 @@ done:
 
 /* fzgx:begin fn_12_270AC */
 int fn_12_270AC(fn_12_270AC_MovieObject *movie) {
-    void *movie_data;
-    void *movie_slot;
+    SfmpvWork *movie_data;
+    MPVContext_u1 *movie_slot;
     int result;
 
     if (fn_12_2D73C((u8 *)movie, 5) == 0) {
         return 0;
     }
 
-    movie_data = &movie->field_1ec0;
-    movie->field_1b30 = movie_data;
+    movie_data = &SFD_MOVIE_MPV_STORE(movie);
+    SFD_MOVIE_SET_MPV(movie, movie_data);
     result = fn_12_26D68(movie, movie_data);
     if (result != 0) {
         return result;
@@ -1232,23 +898,20 @@ int fn_12_270AC(fn_12_270AC_MovieObject *movie) {
     fn_12_CAE4(movie_slot, 7, 0x7fffffff);
     fn_12_CAE4(movie_slot, 8, 0);
     fn_12_CAE4(movie_slot, 9, 0);
-    *(void **)movie_data = movie_slot;
+    movie_data->decoder = movie_slot;
     return 0;
 }
 /* fzgx:end fn_12_270AC */
 
 /* fzgx:begin fn_12_27224 */
-struct fn_12_27224_Copy16 { u32 a[4]; };
-struct fn_12_27224_Copy80 { u32 a[20]; };
-
 #pragma opt_common_subs off
 static inline u32 fn_12_27224_operand(u32 right, u32 left) { return left * right; }
-s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg3) {
-    uptr list_bits;
-    u32 entry_130;
+s32 fn_12_27224(void *arg0, MPVPictureAttributes *arg1, MPVFrameBuffers *arg2, SfmpvFrame **arg3) {
+    SfmpvWork *list_bits;
+    SfmpvFrame *entry_130;
     uptr self_bits;
-    void *copy_dst;
-    uptr row_half;
+    MPVPictureAttributes *copy_dst;
+    MPVPlaneSet *row_half;
     s32 w_in;
     s32 h_in;
     s32 w_tiles;
@@ -1258,81 +921,80 @@ s32 fn_12_27224(struct fn_12_27224_Arg0 *arg0, void *arg1, void *arg2, void *arg
     s32 h_align16;
     s32 offset_cur;
     s32 offset_half;
-    u32 table;
-    uptr row_cur;
-    Sig_fn_12_2AB68_MovieEntry * t0;
+    u8 *table;
+    MPVPlaneSet *row_cur;
+    SfmpvFrame *t0;
 
-    list_bits = arg0->list_1b30;
-    entry_130 = *(u32 *)((u8 *)list_bits + 304);
+    list_bits = SFD_MOVIE_MPV(arg0);
+    entry_130 = list_bits->pending_frame;
     self_bits = (uptr)arg0;
 
     if (0 != entry_130) {
-        *(u32 *)((u8 *)arg3 + 0) = entry_130;
+        *arg3 = entry_130;
     } else {
-        t0 = (Sig_fn_12_2AB68_MovieEntry *)(fn_12_2AB68((fn_12_27C58_SfdHandle *)self_bits));
-        self_bits = (uptr)(t0);
-        *(u32 *)((u8 *)arg3 + 0) = (u32)(self_bits);
+        t0 = fn_12_2AB68((void *)self_bits);
+        *arg3 = t0;
 
-        if (*(u32 *)((u8 *)arg3 + 0) == 0) {
-            *(u32 *)((u8 *)(uptr)arg0 + 2416) = 1;
+        if (*arg3 == 0) {
+            *(u32 *)((u8 *)arg0 + 2416) = 1;
             return -1;
         }
     }
 
-    copy_dst = (void *)(((u8 *)*(uptr *)((u8 *)arg3 + 0) + 40));
-    *(struct fn_12_27224_Copy80 *)copy_dst = *(struct fn_12_27224_Copy80 *)arg1;
+    copy_dst = &(*arg3)->picture;
+    *copy_dst = *arg1;
 
-    if (*(s32 *)((u8 *)(uptr)arg0 + 56) == 3) {
-        if ((s32)*(u32 *)((u8 *)arg1 + 24) == 1 || (s32)*(u32 *)((u8 *)arg1 + 24) == 2) {
-            if (*(u32 *)((u8 *)list_bits + 304) == 0) {
-                fn_12_2AAD4((struct Sig_fn_12_2AAD4_fn_12_2AAD4_Arg0 *)*(uptr *)((u8 *)list_bits + 296));
-                *(u32 *)((u8 *)list_bits + 296) = *(u32 *)((u8 *)list_bits + 300);
-                *(u32 *)((u8 *)list_bits + 300) = *(u32 *)((u8 *)arg3 + 0);
+    if (*(s32 *)((u8 *)arg0 + 56) == 3) {
+        if (arg1->picture_type == 1 || arg1->picture_type == 2) {
+            if (list_bits->pending_frame == 0) {
+                fn_12_2AAD4(list_bits->reference_frames[0]);
+                list_bits->reference_frames[0] = list_bits->reference_frames[1];
+                list_bits->reference_frames[1] = *arg3;
             }
         }
 
-        w_in = (s32)*(u32 *)((u8 *)arg1 + 0);
-        h_in = (s32)*(u32 *)((u8 *)arg1 + 4);
+        w_in = arg1->width;
+        h_in = arg1->height;
         w_tiles = (w_in + 15) / 16;
         w_align16 = w_tiles << 4;
 {
         u32 w_align32;
         self_bits = ((w_align16 + 31) / 32) << 5;
         w_align32 = self_bits;
-        *(s16 *)((u8 *)arg2 + 14) = w_align32;
+        arg2->forward.luma_stride = w_align32;
         h_align32 = (((((w_tiles >> 27) & 0x1) + w_align16) >> 1) + 31) / 32 << 5;
         h_tiles = (h_in + 15) / 16;
-        *(s16 *)((u8 *)arg2 + 12) = h_align32;
+        arg2->forward.chroma_stride = h_align32;
         h_align16 = h_tiles << 4;
         offset_cur = (h_align16 * w_align32);
-        *(u32 *)(((8) + ((u8 *)arg2))) = *(u32 *)((u8 *)*(uptr *)((u8 *)list_bits + 296) + 4);
-        *(u32 *)((u8 *)arg2 + 0) = (*(u32 *)(((8) + ((u8 *)arg2))) + offset_cur);
+        arg2->forward.planes[2] = list_bits->reference_frames[0]->frame_buffer;
+        arg2->forward.planes[0] = (arg2->forward.planes[2] + offset_cur);
         offset_half = fn_12_27224_operand(h_align32, ((((h_tiles >> 27) & 0x1) + h_align16) >> 1));
-        *(u32 *)((u8 *)arg2 + 4) = (*(u32 *)((u8 *)arg2 + 0) + offset_half);
-        *(s16 *)((u8 *)arg2 + 30) = w_align32;
-        *(s16 *)((u8 *)arg2 + 28) = h_align32;
-        *(u32 *)((u8 *)arg2 + 24) = *(u32 *)((u8 *)*(uptr *)((u8 *)list_bits + 300) + 4);
-        *(u32 *)((u8 *)arg2 + 16) = (*(u32 *)((u8 *)arg2 + 24) + offset_cur);
-        *(u32 *)((u8 *)arg2 + 20) = (*(u32 *)((u8 *)arg2 + 16) + offset_half);
+        arg2->forward.planes[1] = (arg2->forward.planes[0] + offset_half);
+        arg2->backward.luma_stride = w_align32;
+        arg2->backward.chroma_stride = h_align32;
+        arg2->backward.planes[2] = list_bits->reference_frames[1]->frame_buffer;
+        arg2->backward.planes[0] = (arg2->backward.planes[2] + offset_cur);
+        arg2->backward.planes[1] = (arg2->backward.planes[0] + offset_half);
 }
     } else {
-        if ((s32)*(u32 *)((u8 *)arg1 + 24) == 1 || (s32)*(u32 *)((u8 *)arg1 + 24) == 2) {
-            *(u32 *)((u8 *)list_bits + 256) = (*(u32 *)((u8 *)list_bits + 256) ^ 1);
-            *(u32 *)((u8 *)list_bits + 260) = (*(u32 *)((u8 *)list_bits + 260) ^ 1);
+        if (arg1->picture_type == 1 || arg1->picture_type == 2) {
+            list_bits->plane_index[0] = (list_bits->plane_index[0] ^ 1);
+            list_bits->plane_index[1] = (list_bits->plane_index[1] ^ 1);
         }
 
-        table = (264 + list_bits);
-        row_cur = (table + (*(u32 *)((u8 *)list_bits + 256) << 4));
-        *(struct fn_12_27224_Copy16 *)arg2 = *(struct fn_12_27224_Copy16 *)row_cur;
-        row_half = (table + (*(u32 *)((u8 *)list_bits + 260) << 4));
-        *(struct fn_12_27224_Copy16 *)((u8 *)arg2 + 16) = *(struct fn_12_27224_Copy16 *)row_half;
+        table = (u8 *)list_bits->planes;
+        row_cur = (MPVPlaneSet *)(table + (list_bits->plane_index[0] << 4));
+        arg2->forward = *row_cur;
+        row_half = (MPVPlaneSet *)(table + (list_bits->plane_index[1] << 4));
+        arg2->backward = *row_half;
     }
 
-    *(u32 *)((u8 *)arg2 + 32) = *(u32 *)((u8 *)*(uptr *)((u8 *)arg3 + 0) + 4);
-    *(u32 *)((u8 *)arg2 + 36) = (*(u32 *)((u8 *)arg3 + 0) + 40);
-    *(u32 *)((u8 *)arg2 + 40) = 0;
-    *(u32 *)((u8 *)arg2 + 44) = 0;
-    *(u32 *)((u8 *)(uptr)arg0 + 2416) = 0;
+    arg2->output_rfb = (*arg3)->frame_buffer;
+    arg2->picture_info = (MPVPictureInfo *)&(*arg3)->picture;
+    arg2->decoded_dct_count = 0;
+    arg2->skipped_dct_count = 0;
+    *(u32 *)((u8 *)arg0 + 2416) = 0;
     return 0;
 }
 
@@ -1351,12 +1013,12 @@ static inline void sfmpv_SetVofst(fn_12_27478_SfdHandle *handle) {
 
     if (output_start->valid == 0) {
         SfdTimeCode timecode = current->timecode;
-        fn_12_27478_SfdMpvFrameWork *work = handle->video_work;
+        SfmpvWork *work = SFD_MOVIE_MPV(handle);
         int value;
         int scale;
 
         mode = 0;
-        switch (work->decode_state) {
+        switch (work->state) {
         case 2:
             mode = 1;
             break;
@@ -1410,7 +1072,7 @@ static inline int sfmpv_ChkDecRet(fn_12_27478_SfdHandle *handle, int result, int
     return error;
 }
 
-static inline void sfmpv_SetFrmTime(fn_12_27478_SfdHandle *handle, SfdMpvFrame *frame) {
+static inline void sfmpv_SetFrmTime(fn_12_27478_SfdHandle *handle, SfmpvFrame *frame) {
     fn_12_27478_SfdMpvDecodeTimer *timer = &handle->timer_state;
     frame->display_time_scale = timer->current.scale;
     frame->display_time_value = timer->field_120 + (timer->current.value - timer->output_start.value);
@@ -1426,23 +1088,23 @@ int fn_12_27478(fn_12_27478_SfdHandle *handle, SJ *stream) {
     int result;
     int flow_before;
     int consumed;
-    fn_12_27478_SfdMpvFrameWork *work;
-    MPVContext *decoder;
-    MPVPictureInfo *picture;
+    SfmpvWork *work;
+    MPVContext_u1 *decoder;
+    MPVPictureAttributes *picture;
     MPVFrameBuffers buffers;
-    SfdMpvFrame *frame;
+    SfmpvFrame *frame;
     unsigned long long start;
     int error;
 
-    work = handle->video_work;
-    picture = &work->picture_info;
+    work = SFD_MOVIE_MPV(handle);
+    picture = &work->picture;
     decoder = work->decoder;
-    if (fn_12_27224((struct fn_12_27224_Arg0 *)handle, picture, &buffers, &frame) != 0) {
+    if (fn_12_27224(handle, picture, &buffers, &frame) != 0) {
         return 0;
     }
-    if (work->picture_buffer_size > 0) {
-        memcpy(frame->picture_user_buffer->buffer, work->picture_buffer, work->picture_buffer_size);
-        frame->picture_user_buffer->size = work->picture_buffer_size;
+    if (work->user_queue.size > 0) {
+        memcpy(frame->picture_user_buffer->buffer, work->user_queue.buffer, work->user_queue.size);
+        frame->picture_user_buffer->size = work->user_queue.size;
     }
     sfmpv_SetVofst(handle);
 
@@ -1462,9 +1124,9 @@ int fn_12_27478(fn_12_27478_SfdHandle *handle, SJ *stream) {
     if (consumed > 0) {
         fn_12_2AC80(handle, 0);
         sfmpv_SetFrmTime(handle, frame);
-        frame->picture_order = work->field_088;
-        frame->field_40 = buffers.decoded_dct_count;
-        frame->field_44 = buffers.skipped_dct_count;
+        frame->picture_order = work->concat_count;
+        frame->decoded_dct_count = buffers.decoded_dct_count;
+        frame->skipped_dct_count = buffers.skipped_dct_count;
         if (picture->field_34 != 3 && work->pending_frame == 0) {
             work->pending_frame = frame;
         } else {
@@ -1479,7 +1141,7 @@ int fn_12_27478(fn_12_27478_SfdHandle *handle, SJ *stream) {
             }
             fn_12_CCB0(decoder, &handle->runtime_field_08, &handle->runtime_field_0C);
             fn_12_2BA6C(handle, 1, picture->picture_type);
-            work->field_084 = 0;
+            work->field_84 = 0;
         }
     } else if (work->pending_frame == 0) {
         fn_12_2AB54(frame);
@@ -1491,7 +1153,7 @@ int fn_12_27478(fn_12_27478_SfdHandle *handle, SJ *stream) {
 /* fzgx:begin fn_12_27884 */
 #ifdef __MWERKS__
 typedef char SfdHandleCheck[(int)&((fn_12_27478_SfdHandle *)0)->timer_summaries == 0x2918 ? 1 : -1];
-typedef char SfdWorkCheck[(int)&((fn_12_27478_SfdMpvFrameWork *)0)->picture_buffer == 0x8C4 ? 1 : -1];
+typedef char SfdWorkCheck[(int)&((SfmpvWork *)0)->user_queue.buffer == 0x8C4 ? 1 : -1];
 #endif
 
 /* --- rel/movie_module/fn_12_27884.c --- */
@@ -1510,12 +1172,9 @@ typedef struct MovieDecodeTimer {
 struct fn_12_27884_Arg0 {
     u8 pad_0[0xCC0];
     MovieDecodeTimer timer;
-    u8 pad_dcc[0x1B30 - 0xDCC];
-    uptr unk_1B30;
 };
 typedef struct fn_12_27884_Arg0 MovieModule;
 #define I(p, o) (*(int *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u32 *)((u8 *)(p) + (o)))
 extern int fn_12_2DAB4(MovieModule *);
 extern int fn_12_2E714(MovieModule *, int *, int *);
 typedef int (*MovieCallback)(MovieModule *, int, int, int);
@@ -1550,8 +1209,8 @@ static inline int check_input(MovieModule *movie, int *input, int mode) {
     return result;
 }
 static inline int check_state(MovieModule *movie, int mode) {
-    void *work = (void *)movie->unk_1B30;
-    int state = I(work, 0x74);
+    SfmpvWork *work = SFD_MOVIE_MPV(movie);
+    int state = work->state;
     int result = 0;
     switch (state) {
     case 2:
@@ -1570,7 +1229,7 @@ static inline int check_state(MovieModule *movie, int mode) {
     return result;
 }
 static inline int check_time(MovieModule *movie, int mode) {
-    void *data = (void *)movie->unk_1B30;
+    SfmpvWork *data = SFD_MOVIE_MPV(movie);
     int time;
     int duration;
     u8 *p = (u8 *)movie + 0xcc0;
@@ -1584,19 +1243,19 @@ static inline int check_time(MovieModule *movie, int mode) {
     if (callback != 0) return callback(movie, mode, time, duration);
     if (mode == 1) fn_12_2EDAC(p, time);
     if (mode == 1 || mode == 2) time = fn_12_2ED74(p, time);
-    if (fn_12_2DAB4(movie) <= 1000 && I(data, 0x84) >= I(movie, 0xa38)) return 0;
+    if (fn_12_2DAB4(movie) <= 1000 && data->field_84 >= I(movie, 0xa38)) return 0;
     fn_12_2E714(movie, &state.value, &value);
     if (state.value < 0) return 0;
     time -= duration * I(movie, 0xa48) / I(movie, 0xa4c);
     if (fn_12_332DC(state.value, value, time, duration) != 0) return 0;
-    I(data, 0x84)++;
+    data->field_84++;
     return 1;
 }
-static inline void update_pic_stat(MovieModule *movie, void *v0, int skip) {
-    void *work = (void *)movie->unk_1B30;
-    void *decoder = *(void **)work;
-    int state = I(work, 0x74);
-    if (I(work, 0xe0) != 0) {
+static inline void update_pic_stat(MovieModule *movie, SfmpvWork *v0, int skip) {
+    SfmpvWork *work = SFD_MOVIE_MPV(movie);
+    void *decoder = work->decoder;
+    int state = work->state;
+    if (work->group_changed != 0) {
         int a;
         int b;
         fn_12_A9C4(decoder, &a, &b);
@@ -1604,24 +1263,24 @@ static inline void update_pic_stat(MovieModule *movie, void *v0, int skip) {
         if (a == 1) state = 5;
     }
     if (skip == 1) {
-        if (I(v0, 0xa4) == 1 || I(v0, 0xa4) == 2) state = 2;
+        if (v0->picture.picture_type == 1 || v0->picture.picture_type == 2) state = 2;
     } else {
         if (state == 2) state = 3;
         else if (state == 3) state = 5;
     }
-    I(work, 0x74) = state;
+    work->state = state;
 }
 
 #pragma opt_propagation off
 int fn_12_27884(MovieModule *arg0, int *arg1) {
-    void *v0;
+    SfmpvWork *v0;
     int v4;
     int v3;
-    v0 = (void *)arg0->unk_1B30;
+    v0 = SFD_MOVIE_MPV(arg0);
     if (fn_12_2D73C((u8 *)arg0, 47) == 1) return 1;
     if (fn_12_2D73C((u8 *)arg0, 39) == 1) return 0;
-    if (U(v0, 0x130) != 0) return 0;
-    v3 = I(v0, 0xa4);
+    if (v0->pending_frame != 0) return 0;
+    v3 = v0->picture.picture_type;
     if (ready(arg0)) v4 = 1;
     else if (missing(arg0, v3)) v4 = 1;
     else if (check_input(arg0, arg1, v3)) v4 = 1;
@@ -1633,7 +1292,6 @@ int fn_12_27884(MovieModule *arg0, int *arg1) {
 }
 #pragma opt_propagation reset
 #undef I
-#undef U
 /* fzgx:end fn_12_27884 */
 
 /* fzgx:begin fn_12_27C58 */
@@ -1666,149 +1324,6 @@ struct fn_12_27C58_SJ {
     const fn_12_27C58_SJInterface *interface;
 };
 
-typedef struct MPVMCContext MPVMCContext;
-
-typedef void (*MPVMCFunction)(MPVMCContext *context);
-
-struct MPVMCContext {
-    MPVMCFunction functions08[4];
-    u8 field_10[8];
-    u8 *destination;
-    u32 field_1c;
-    s32 reference_stride;
-    const u8 *reference0;
-    const u8 *reference1;
-    u8 field_2c[8];
-    MPVMCFunction functions16[4];
-};
-
-typedef struct MPVPlaneSet {
-    union {
-        unsigned char padding_extent[16];
-        struct {
-            u8 *planes[3];
-        } view_planes;
-        struct {
-            unsigned char padding_chroma_stride[12];
-            s16 chroma_stride;
-        } view_chroma_stride;
-        struct {
-            unsigned char padding_luma_stride[14];
-            s16 luma_stride;
-        } view_luma_stride;
-    } fields;
-} MPVPlaneSet;
-
-typedef struct MPVPictureAttributes {
-    union {
-        unsigned char padding_extent[128];
-        struct {
-            int width;
-        } view_width;
-        struct {
-            unsigned char padding_height[4];
-            int height;
-        } view_height;
-        struct {
-            unsigned char padding_field_40[64];
-            int field_40;
-        } view_field_40;
-        struct {
-            unsigned char padding_field_44[68];
-            int field_44;
-        } view_field_44;
-        struct {
-            unsigned char padding_field_50[80];
-            s16 field_50;
-        } view_field_50;
-    } fields;
-} MPVPictureAttributes;
-
-typedef MPVPictureAttributes fn_12_27C58_MPVPictureInfo;
-
-
-typedef void *SfdCallbackObject;
-
-
-typedef struct SfdVideoFrameState SfdVideoFrameState;
-
-typedef void (*SfdBufferHandleCallback)(fn_12_27C58_SfdHandle *handle, int stream_index);
-
-typedef void (*SfdBufferObjectCallback)(SfdCallbackObject object, int stream_index);
-
-typedef struct SfdBufferChannel {
-    fn_12_27C58_SJ *stream_joint;
-    SfdBufferHandleCallback handle_callback;
-    SfdBufferObjectCallback object_callback;
-    SfdCallbackObject object;
-} SfdBufferChannel;
-
-typedef struct SfdPtsEntry {
-    long long pts;
-    unsigned char *data;
-    int size;
-} SfdPtsEntry;
-
-typedef struct SfdPtsQueue {
-    SfdPtsEntry *entries;
-    int capacity;
-    int count;
-    int write_index;
-    int read_index;
-} SfdPtsQueue;
-
-typedef struct SfdBufferSupply {
-    int kind;
-    fn_12_27C58_SJ *stream_joint;
-    unsigned char *buffer;
-    int buffer_size;
-    int extra_size;
-    int field_14;
-} SfdBufferSupply;
-
-typedef struct SfdBufferRingWork {
-    SfdBufferSupply supply;
-    unsigned char *delimiter_position;
-    unsigned char *delimiter_end;
-    int write_total;
-    int read_total;
-    SfdPtsQueue pts_queue;
-} SfdBufferRingWork;
-
-typedef struct SfdBufferVideoWork {
-    unsigned char *buffer;
-    int buffer_size;
-    int reserved_08;
-    int reserved_0C;
-    SfdVideoFrameState *video_frames;
-} SfdBufferVideoWork;
-
-typedef struct SfdBufferAudioWork {
-    unsigned char *buffer;
-    int buffer_size;
-    int reserved[7];
-    int reserved_tail[3];
-} SfdBufferAudioWork;
-
-typedef union SfdBufferWork {
-    SfdBufferRingWork ring;
-    SfdBufferVideoWork video;
-    SfdBufferAudioWork audio;
-    SfdBufferChannel user_channels[3];
-} SfdBufferWork;
-
-
-struct SfdVideoFrameState {
-    union {
-        unsigned char padding_extent[136];
-        struct {
-            int state;
-        } view_state;
-    } fields;
-};
-
-
-
 typedef struct SfdAudioOutputCallbacks SfdAudioOutputCallbacks;
 
 typedef int (*SfdAudioSetPanFn)(fn_12_27C58_SfdHandle *, int, int, SfdAudioOutputCallbacks *);
@@ -1832,102 +1347,31 @@ struct SfdAudioOutputCallbacks {
 };
 
 
-typedef struct SfdMpvParameters {
-    union {
-        unsigned char padding_extent[36];
-        struct {
-            unsigned char padding_width[8];
-            s32 width;
-        } view_width;
-        struct {
-            unsigned char padding_height[12];
-            s32 height;
-        } view_height;
-        struct {
-            unsigned char padding_reference_buffer[16];
-            sptr reference_buffer;
-        } view_reference_buffer;
-        struct {
-            unsigned char padding_frame_count[28];
-            s32 frame_count;
-        } view_frame_count;
-        struct {
-            unsigned char padding_frame_buffer[32];
-            sptr frame_buffer;
-        } view_frame_buffer;
-    } fields;
-} SfdMpvParameters;
+static inline void sfmpv_InitFrame(SfmpvFrame *frame, u8 **frame_buffer) {
+    frame->state = 0;
 
-
-typedef struct fn_12_27C58_SfdMpvFrameWork {
-    union {
-        unsigned char padding_extent[3968];
-        struct {
-            unsigned char padding_setup_values[4];
-            SfdMpvParameters setup_values;
-        } view_setup_values;
-        struct {
-            unsigned char padding_saved_pair[40];
-            void *saved_pair[2];
-        } view_saved_pair;
-        struct {
-            unsigned char padding_address_table[48];
-            void *address_table[16];
-        } view_address_table;
-        struct {
-            unsigned char padding_picture_info[140];
-            fn_12_27C58_MPVPictureInfo picture_info;
-        } view_picture_info;
-        struct {
-            unsigned char padding_planes[264];
-            MPVPlaneSet planes[2];
-        } view_planes;
-        struct {
-            unsigned char padding_reference_frames[296];
-            fn_12_27C58_SfdMpvFrame *reference_frames[2];
-        } view_reference_frames;
-        struct {
-            unsigned char padding_frame_count[308];
-            int frame_count;
-        } view_frame_count;
-        struct {
-            unsigned char padding_frames[312];
-            fn_12_27C58_SfdMpvFrame frames[16];
-        } view_frames;
-    } fields;
-} fn_12_27C58_SfdMpvFrameWork;
-
-
-
-
-
-
-
-static inline void sfmpv_InitFrame(fn_12_27C58_SfdMpvFrame *frame, void **frame_buffer) {
-    frame->fields.view_state.state = 0;
-
-    frame->fields.view_frame_buffer.frame_buffer = *frame_buffer;
-    frame->fields.view_display_time_value.display_time_value = 0;
-    frame->fields.view_display_time_scale.display_time_scale = 1;
-    frame->fields.view_field_40.field_40 = 0;
-    frame->fields.view_field_44.field_44 = 0;
-    frame->fields.view_picture_order.picture_order = 0;
-    frame->fields.view_field_4C.field_4C = 0;
-    frame->fields.view_field_50.field_50 = 0;
-    fn_12_33428((u32 *)(frame->fields.view_picture_info.picture_info), -1, 20);
+    frame->frame_buffer = *frame_buffer;
+    frame->display_time_value = 0;
+    frame->display_time_scale = 1;
+    frame->decoded_dct_count = 0;
+    frame->skipped_dct_count = 0;
+    frame->picture_order = 0;
+    frame->field_4C = 0;
+    frame->field_50 = 0;
+    fn_12_33428((u32 *)&frame->picture, -1, 20);
 }
 
-static inline void sfmpv_InitSavedFrames(fn_12_27C58_SfdMpvFrameWork *work, fn_12_27C58_SfdMpvFrame *frame) {
+static inline void sfmpv_InitSavedFrames(SfmpvWork *work, SfmpvFrame *frame) {
     int i;
     for (i = 0; i < 2; i++, frame++) {
-        sfmpv_InitFrame(frame, &work->fields.view_saved_pair.saved_pair[i]);
+        sfmpv_InitFrame(frame, &work->pair[i]);
     }
 }
 
-static inline void sfmpv_InitDecodedFrames(fn_12_27C58_SfdMpvFrameWork *work, fn_12_27C58_SfdMpvFrame *frame, int count) {
+static inline void sfmpv_InitDecodedFrames(SfmpvWork *work, SfmpvFrame *frame, int count) {
     int i;
     for (i = 0; i < count; i++, frame++) {
-        sfmpv_InitFrame(frame, &work->fields.view_address_table.address_table[i]);
+        sfmpv_InitFrame(frame, &work->bufs[i]);
     }
 }
 
@@ -1939,20 +1383,19 @@ static inline int sfmpv_CalcFrameSize(int width, int height) {
     return luma_size + chroma_size * 2 + 0x20;
 }
 
-static inline void sfmpv_SetPlane(void **buffer, int luma_stride, int chroma_stride, int luma_size, int chroma_size, MPVPlaneSet *plane) { plane->fields.view_luma_stride.luma_stride = luma_stride;
-    plane->fields.view_chroma_stride.chroma_stride = chroma_stride;
-    plane->fields.view_planes.planes[2] = *buffer;
-    plane->fields.view_planes.planes[0] = plane->fields.view_planes.planes[2] + luma_size;
-    plane->fields.view_planes.planes[1] = plane->fields.view_planes.planes[0] + chroma_size;
+static inline void sfmpv_SetPlane(u8 **buffer, int luma_stride, int chroma_stride, int luma_size, int chroma_size, MPVPlaneSet *plane) { plane->luma_stride = luma_stride;
+    plane->chroma_stride = chroma_stride;
+    plane->planes[2] = *buffer;
+    plane->planes[0] = plane->planes[2] + luma_size;
+    plane->planes[1] = plane->planes[0] + chroma_size;
 }
 
 int fn_12_27C58(fn_12_27C58_SfdHandle *handle, SfdMpvPlaybackSettings *settings) {
-    fn_12_27C58_SfdMpvFrameWork *work =
-        handle->fields.view_transports.transports[2].fields.view_context.context;
+    SfmpvWork *work = SFD_MOVIE_MPV(handle);
     unsigned char *frame_buffer;
     int frame_size;
-    int configured_width = work->fields.view_setup_values.setup_values.fields.view_width.width;
-    int configured_height = work->fields.view_setup_values.setup_values.fields.view_height.height;
+    int configured_width = work->info.field08;
+    int configured_height = work->info.field0c;
     int width;
     int height;
     int aligned_width;
@@ -1962,13 +1405,12 @@ int fn_12_27C58(fn_12_27C58_SfdHandle *handle, SfdMpvPlaybackSettings *settings)
     int luma_size;
     int chroma_size;
     int configured_size;
-    int requested_count =
-        work->fields.view_setup_values.setup_values.fields.view_frame_count.frame_count;
+    int requested_count = work->info.count;
     int frame_count;
     int decoded_count;
     int i;
     unsigned char *reference_buffer;
-    fn_12_27C58_SfdMpvFrame *frames = work->fields.view_frames.frames;
+    SfmpvFrame *frames = work->frames;
     width = settings->fields.view_width.width;
     height = settings->fields.view_height.height;
     aligned_width = ((width + 15) / 16) * 16;
@@ -1981,9 +1423,7 @@ int fn_12_27C58(fn_12_27C58_SfdHandle *handle, SfdMpvPlaybackSettings *settings)
     if (frame_size * 2 > configured_size * 2) {
         return fn_12_24A88(handle, 0xFF000F17);
     }
-    frame_buffer =
-        (unsigned char *)
-            work->fields.view_setup_values.setup_values.fields.view_frame_buffer.frame_buffer;
+    frame_buffer = (unsigned char *)(uptr)work->info.buf1;
     if (frame_buffer == 0) {
         frame_count = requested_count;
     } else {
@@ -1999,29 +1439,28 @@ int fn_12_27C58(fn_12_27C58_SfdHandle *handle, SfdMpvPlaybackSettings *settings)
         if (frame_count < requested_count) {
             return fn_12_24A88(handle, 0xFF000F17);
         }
-        reference_buffer = (unsigned char *)work->fields.view_setup_values.setup_values.fields
-                               .view_reference_buffer.reference_buffer;
-        work->fields.view_saved_pair.saved_pair[0] = reference_buffer;
-        work->fields.view_saved_pair.saved_pair[1] = reference_buffer + frame_size;
+        reference_buffer = (unsigned char *)(uptr)work->info.buf0;
+        work->pair[0] = reference_buffer;
+        work->pair[1] = reference_buffer + frame_size;
         for (i = 0; i < frame_count; i++) {
-            work->fields.view_address_table.address_table[i] = frame_buffer + i * frame_size;
+            work->bufs[i] = frame_buffer + i * frame_size;
         }
     }
-    sfmpv_SetPlane(&work->fields.view_saved_pair.saved_pair[0], luma_stride, chroma_stride,
-                   luma_size, chroma_size, &work->fields.view_planes.planes[0]);
-    sfmpv_SetPlane(&work->fields.view_saved_pair.saved_pair[1], luma_stride, chroma_stride,
-                   luma_size, chroma_size, &work->fields.view_planes.planes[1]);
+    sfmpv_SetPlane(&work->pair[0], luma_stride, chroma_stride,
+                   luma_size, chroma_size, &work->planes[0]);
+    sfmpv_SetPlane(&work->pair[1], luma_stride, chroma_stride,
+                   luma_size, chroma_size, &work->planes[1]);
     if (handle->fields.view_create_config.create_config.fields.view_video_output_format
             .video_output_format == 3) {
         decoded_count = frame_count < 14 ? frame_count : 14;
-        work->fields.view_frame_count.frame_count = decoded_count + 2;
+        work->frame_count = decoded_count + 2;
         sfmpv_InitSavedFrames(work, frames);
         sfmpv_InitDecodedFrames(work, frames + 2, decoded_count);
-        work->fields.view_reference_frames.reference_frames[0] = fn_12_2AB68(handle);
-        work->fields.view_reference_frames.reference_frames[1] = fn_12_2AB68(handle);
+        work->reference_frames[0] = fn_12_2AB68(handle);
+        work->reference_frames[1] = fn_12_2AB68(handle);
     } else {
         decoded_count = frame_count < 16 ? frame_count : 16;
-        work->fields.view_frame_count.frame_count = decoded_count;
+        work->frame_count = decoded_count;
         sfmpv_InitDecodedFrames(work, frames, decoded_count);
     }
     return 0;
@@ -2087,14 +1526,14 @@ void fn_12_2814C(s32 value, s32 index, s32 drop, s32 offset, SfdTimeCode *out) {
 /* fzgx:begin fn_12_28304 */
 /* sfmpv_DoReformTc (sfd_mpv.c, CRI Sofdec), GX version */
 
-static inline void sfmpv_SetPicTc(MPVPictureInfo *picture, SfdTimeCode *timecode) {
+static inline void sfmpv_SetPicTc(MPVPictureAttributes *picture, SfdTimeCode *timecode) {
     picture->time_code_hours = timecode->hours;
     picture->time_code_minutes = timecode->minutes;
     picture->time_code_seconds = timecode->seconds;
     picture->time_code_pictures = timecode->frames;
 }
 
-void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureInfo *picture, int pts, int group_changed) {
+void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureAttributes *picture, int pts, int group_changed) {
     int frame_rate;
     int fps_round;
     SfdTimeCode timecode;
@@ -2118,7 +1557,7 @@ void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureInfo *picture, int pts
         fn_12_2814C(pts, frame_rate, lab_t2, temporal_reference, &timecode);
         sfmpv_SetPicTc(picture, &timecode);
     } else if (timer->maximum.valid == 0) {
-        if (handle->seek_work == 0) {
+        if (SFD_MOVIE_SEEK_SOURCE(handle) == 0) {
             picture->drop_frame_flag = 0;
             picture->time_code_hours = 0;
             picture->time_code_minutes = 0;
@@ -2199,7 +1638,7 @@ static inline int check_result(fn_12_284F8_SfdHandle *handle, int result, int co
     return error;
 }
 
-static inline void get_timecode(MPVPictureInfo *picture, SfdTimeCode *timecode) {
+static inline void get_timecode(MPVPictureAttributes *picture, SfdTimeCode *timecode) {
     timecode->frame_rate_code = picture->frame_rate_code;
     timecode->drop_frame = picture->drop_frame_flag;
     timecode->hours = picture->time_code_hours;
@@ -2209,63 +1648,63 @@ static inline void get_timecode(MPVPictureInfo *picture, SfdTimeCode *timecode) 
     timecode->frame_offset = picture->temporal_reference;
 }
 
-static inline void calc_pts(fn_12_284F8_SfdHandle *handle, MPVPictureInfo *picture, fn_12_284F8_SfdMpvFrameWork *work, Entry *entry, int changed, int *pts) { int count;
+static inline void calc_pts(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes *picture, SfmpvWork *work, SfmpvPtsEntry *entry, int changed, int *pts) { int count;
     int rate;
     int span;
 
     rate = lbl_12_rodata_E10[picture->frame_rate_code];
     count = picture->temporal_reference;
     if (handle->unk_DD4 < 0) {
-        *pts = entry->unk_0 - UTY_MulDiv(count, 22500000, rate);
+        *pts = entry->field_00 - UTY_MulDiv(count, 22500000, rate);
         handle->unk_DD4 = *pts > 0 ? *pts : 0;
     }
-    span = entry->unk_0 - handle->unk_DD4;
+    span = entry->field_00 - handle->unk_DD4;
     *pts = span > 0 ? span : 0;
-    if (memcmp( (uptr)(const void *)(&work->unk_F4), (uptr)(const void *)(entry), 4) != 0) {
-        work->unk_F4 = *entry;
-        work->unk_EC = 0;
-        work->unk_E8 = count;
+    if (memcmp( (const void *)(&work->pts_entry), (const void *)(entry), 4) != 0) {
+        work->pts_entry = *entry;
+        work->field_EC = 0;
+        work->field_E8 = count;
         if (picture->picture_type == 3) {
-            work->unk_F0 = 1;
+            work->field_F0 = 1;
         } else {
-            work->unk_F0 = 0;
+            work->field_F0 = 0;
         }
     } else {
         if (changed != 0) {
-            work->unk_EC += work->unk_F0 + 1;
-            work->unk_F0 = 0;
-            work->unk_E8 = 0;
+            work->field_EC += work->field_F0 + 1;
+            work->field_F0 = 0;
+            work->field_E8 = 0;
         }
-        span = count - work->unk_E8;
-        work->unk_F0 = work->unk_F0 > span ? work->unk_F0 : span;
-        *pts += UTY_MulDiv(work->unk_EC + span, 22500000, rate);
+        span = count - work->field_E8;
+        work->field_F0 = work->field_F0 > span ? work->field_F0 : span;
+        *pts += UTY_MulDiv(work->field_EC + span, 22500000, rate);
         *pts = *pts > 0 ? *pts : 0;
     }
 }
 
-static inline int get_pts(fn_12_284F8_SfdHandle *handle, MPVPictureInfo *picture, SJCK *chunk, fn_12_284F8_SfdMpvFrameWork *frame) {
+static inline int get_pts(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes *picture, SJCK *chunk, SfmpvWork *frame) {
     int pts;
     int changed;
     int parameter;
     const unsigned char *delimiter;
-    Entry entry;
-    fn_12_284F8_SfdMpvFrameWork *work;
+    SfmpvPtsEntry entry;
+    SfmpvWork *work;
 
-    changed = frame->unk_E0;
-    work = handle->video_work;
+    changed = frame->group_changed;
+    work = SFD_MOVIE_MPV(handle);
     pts = -1;
     parameter = handle->video_parameter;
     delimiter = ((const unsigned char *)fn_12_A0D8((u8 *)(chunk->data), chunk->len, 4));
     if (delimiter != 0) {
         fn_12_2CDD0(handle, parameter, delimiter, &entry);
-        if (entry.unk_0 >= 0) {
+        if (entry.field_00 >= 0) {
             calc_pts(handle, picture, work, &entry, changed, &pts);
         }
     }
     return pts;
 }
 
-static inline int is_past_maximum(fn_12_284F8_SfdHandle *handle, MPVPictureInfo *picture) {
+static inline int is_past_maximum(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes *picture) {
     SfdTimeCode timecode;
     int value;
     int maximum;
@@ -2289,12 +1728,12 @@ static inline int is_past_maximum(fn_12_284F8_SfdHandle *handle, MPVPictureInfo 
 }
 
 static inline SeekEntry *get_seek_entry(fn_12_284F8_SfdHandle *handle) {
-    SeekWork *seek = handle->seek_work;
-    fn_12_284F8_SfdMpvFrameWork *work = handle->video_work;
+    SeekWork *seek = SFD_MOVIE_SEEK_SOURCE(handle);
+    SfmpvWork *work = SFD_MOVIE_MPV(handle);
     if (seek == 0) {
         return 0;
     }
-    if (work->unk_88 > 0) {
+    if (work->concat_count > 0) {
         return 0;
     }
     return &seek->unk_AC4;
@@ -2319,7 +1758,7 @@ static inline void save_seek_entry(fn_12_284F8_SfdHandle *handle, SJCK *chunk, i
     }
 }
 
-static inline void set_settings(SfdPlaybackSettings *settings, MPVPictureInfo *picture, int bit_rate, int value) { settings->unk_0 = picture->width;
+static inline void set_settings(SfdPlaybackSettings *settings, MPVPictureAttributes *picture, int bit_rate, int value) { settings->unk_0 = picture->width;
     settings->unk_4 = picture->height;
     settings->unk_8 = picture->macroblocks_per_row;
     settings->unk_C = picture->macroblock_rows;
@@ -2328,7 +1767,7 @@ static inline void set_settings(SfdPlaybackSettings *settings, MPVPictureInfo *p
     settings->unk_20 = value;
 }
 
-static inline void start_timecode(fn_12_284F8_SfdHandle *handle, MPVPictureInfo *picture, int pts, int changed) {
+static inline void start_timecode(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes *picture, int pts, int changed) {
     int ready = fn_12_2D73C((u8 *)handle, 0x34);
     if (ready == 0 && (pts >= 0 || (changed != 0 && is_past_maximum(handle, picture)))) {
         fn_12_2D7DC((u8 *)handle, 0x34, 1);
@@ -2339,9 +1778,9 @@ static inline void start_timecode(fn_12_284F8_SfdHandle *handle, MPVPictureInfo 
     }
 }
 
-static inline int set_sequence(fn_12_284F8_SfdHandle *handle, void *decoder, MPVPictureInfo *picture, SJCK *chunk) {
+static inline int set_sequence(fn_12_284F8_SfdHandle *handle, void *decoder, MPVPictureAttributes *picture, SJCK *chunk) {
     SfdPlaybackSettings *settings;
-    fn_12_284F8_SfdMpvFrameWork *work;
+    SfmpvWork *work;
     int bit_rate;
     int value_a;
     int value_b;
@@ -2349,7 +1788,7 @@ static inline int set_sequence(fn_12_284F8_SfdHandle *handle, void *decoder, MPV
     int limit;
 
     settings = &handle->playback_settings;
-    work = handle->video_work;
+    work = SFD_MOVIE_MPV(handle);
     if (settings->unk_10 != 0) {
         return 0;
     }
@@ -2358,20 +1797,20 @@ static inline int set_sequence(fn_12_284F8_SfdHandle *handle, void *decoder, MPV
     }
     fn_12_AA38(decoder, (void *)(int *)(&value_a), (void *)(int *)(&value_b), (void *)(int *)(&value_c));
     if (fn_12_2D73C((u8 *)handle, 0x3C) == 0) {
-        work->unk_E4 = 0;
+        work->field_E4 = 0;
     } else {
         limit = fn_12_21F38(handle, 1);
         if (value_c == -1) {
             value_c = value_a;
         }
-        work->unk_E4 = value_c < limit ? value_c : limit;
+        work->field_E4 = value_c < limit ? value_c : limit;
     }
     save_seek_entry(handle, chunk, bit_rate);
     set_settings(settings, picture, bit_rate, value_a);
     return fn_12_27C58((fn_12_27C58_SfdHandle *)handle, (SfdMpvPlaybackSettings *)(SfdPlaybackSettings *)(settings));
 }
 
-static inline void update_current(fn_12_284F8_SfdHandle *handle, MPVPictureInfo *picture) {
+static inline void update_current(fn_12_284F8_SfdHandle *handle, MPVPictureAttributes *picture) {
     fn_12_284F8_SfdMpvDecodeTimer *timer;
     SfdMpvTimeCodeSnapshot *maximum;
     SfdMpvTimeCodeSnapshot *current;
@@ -2394,9 +1833,9 @@ static inline void update_current(fn_12_284F8_SfdHandle *handle, MPVPictureInfo 
 }
 
 int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag) {
-    fn_12_284F8_SfdMpvFrameWork *work;
+    SfmpvWork *work;
     void *decoder;
-    MPVPictureInfo *picture;
+    MPVPictureAttributes *picture;
     SfdTimeCode start;
     int before;
     int consumed;
@@ -2405,10 +1844,10 @@ int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag
     int start_scale;
     int start_value;
 
-    work = handle->video_work;
+    work = SFD_MOVIE_MPV(handle);
     decoder = work->decoder;
-    picture = &work->picture_info;
-    fn_12_CA84(decoder, work->picture_buffer, work->picture_buffer_capacity);
+    picture = &work->picture;
+    fn_12_CA84(decoder, work->user_queue.buffer, work->user_queue.capacity);
     before = ((int)fn_80057D88( (uptr)(SJ *)(stream), 0, 1));
     error = fn_12_C2C8(decoder, stream);
     consumed = ((int)fn_80057D88( (uptr)(SJ *)(stream), 0, 1)) - before;
@@ -2417,21 +1856,21 @@ int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag
     if (error != 0) {
         return error;
     }
-    fn_12_CA60(decoder, 0, &work->picture_buffer_size);
+    fn_12_CA60(decoder, 0, &work->user_queue.size);
     if (fn_12_AB60((uptr)decoder, (uptr)picture) != 0) {
         return fn_12_24A88(handle, 0xFF000F05);
     }
-    if (work->unk_DC != picture->unk_30) {
-        work->unk_DC = picture->unk_30;
-        work->unk_E0 = 1;
+    if (work->group_count != picture->group_count) {
+        work->group_count = picture->group_count;
+        work->group_changed = 1;
     } else {
-        work->unk_E0 = 0;
+        work->group_changed = 0;
     }
     pts = get_pts(handle, picture, chunk, work);
     if (flag == 0) {
         return 0;
     }
-    start_timecode(handle, picture, pts, work->unk_E0);
+    start_timecode(handle, picture, pts, work->group_changed);
     if (handle->timer_state.initial.valid == 0) {
         get_timecode(picture, &start);
         start.frame_offset = 0;
@@ -2506,7 +1945,7 @@ static inline s32 sfmpv_CalcConcatTime(SfdMpvTimeCodeSnapshot *maximum,
 }
 
 static inline int sfmpv_UpdateConcatTime(fn_12_28CC4_SfdHandle *handle) {
-    fn_12_28CC4_SfdMpvFrameWork *work = handle->video_work;
+    SfmpvWork *work = SFD_MOVIE_MPV(handle);
     fn_12_28CC4_SfdMpvDecodeTimer *timer = &handle->timer;
     s32 concat_time;
 
@@ -2524,7 +1963,7 @@ static inline int sfmpv_UpdateConcatTime(fn_12_28CC4_SfdHandle *handle) {
     }
     fn_12_2EE48(&timer->initial, 0x7FFFFFFF);
     fn_12_2EE48(&timer->maximum, -1);
-    work->decode_mode = 0xC0;
+    work->field_78 = 0xC0;
     return 0;
 }
 
@@ -2537,7 +1976,7 @@ static inline int sfmpv_Concat(fn_12_28CC4_SfdHandle *handle, SJ *stream) {
 }
 
 static inline int sfmpv_SkipFrm(fn_12_28CC4_SfdHandle *handle, SJ *stream) {
-    fn_12_28CC4_SfdMpvFrameWork *work = handle->video_work;
+    SfmpvWork *work = SFD_MOVIE_MPV(handle);
     fn_12_28CC4_SfdMpvDecodeTimer *timer = &handle->timer;
     void *decoder = work->decoder;
     s32 flow_before;
@@ -2578,7 +2017,7 @@ static inline int sfmpv_SkipFrm(fn_12_28CC4_SfdHandle *handle, SJ *stream) {
     if (result != 0) {
         return result;
     }
-    fn_12_2B9F8(handle, 1, work->picture_type);
+    fn_12_2B9F8(handle, 1, work->picture.picture_type);
     return 0;
 }
 
@@ -2661,7 +2100,7 @@ static inline void sfmpv_GoDdelim(fn_12_28CC4_SfdHandle *handle, int delimiter_m
 
 #pragma use_lmw_stmw on
 int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_type, int *processed) {
-    fn_12_28CC4_SfdMpvFrameWork *work;
+    SfmpvWork *work;
     fn_12_28CC4_SfdMpvDecodeTimer *timer = &handle->timer;
     SJ *stream;
     SJCK chunk;
@@ -2669,10 +2108,10 @@ int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_ty
     s32 buffer;
 
     *processed = 0;
-    work = handle->video_work;
+    work = SFD_MOVIE_MPV(handle);
     buffer = handle->video_buffer;
     handle->decode_wait = 0;
-    if (work->decode_mode != 0xCC) {
+    if (work->field_78 != 0xCC) {
         delimiter_type &= 0xCC;
     }
     result = fn_12_21E40(handle, buffer, &stream);
@@ -2714,12 +2153,12 @@ int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_ty
             chunk.data = transfer.chunks[0].data;
             chunk.len = transfer.chunks[0].len;
         }
-        result = fn_12_284F8((fn_12_284F8_SfdHandle *)handle, &chunk, stream, (delimiter_type & work->decode_mode) != 0);
+        result = fn_12_284F8((fn_12_284F8_SfdHandle *)handle, &chunk, stream, (delimiter_type & work->field_78) != 0);
         if (result != 0) {
             return result;
         }
-        if ((delimiter_type & work->decode_mode) != 0) {
-            work->decode_mode = 0xCC;
+        if ((delimiter_type & work->field_78) != 0) {
+            work->field_78 = 0xCC;
         }
         *processed = 1;
     } else if ((delimiter_type & 2) != 0) {
@@ -2993,13 +2432,6 @@ int fn_12_298AC(fn_12_298AC_SfdHandle *handle, int *active_size, int *delimiter_
 
 /* fzgx:begin fn_12_29FF8 */
 
-typedef struct fn_12_29FF8_MovieState {
-    void *field_0;
-    u8 pad_4[0xe0];
-    int field_e4;
-} fn_12_29FF8_MovieState;
-
-
 #pragma opt_lifetimes off
 int fn_12_29FF8(module)
 fn_12_29FF8_MovieModule *module;
@@ -3014,7 +2446,7 @@ fn_12_29FF8_MovieModule *module;
     int other;
     int not;
     int flag;
-    fn_12_29FF8_MovieState *state;
+    SfmpvWork *state;
     void *state0;
 
     if (fn_12_2D73C((u8 *)module, 5) == 0) {
@@ -3033,7 +2465,7 @@ fn_12_29FF8_MovieModule *module;
                     fn_12_24A88(0, (0xff00 << 16) | 0x181);
                     break;
                 }
-                v = *(void **)module->field_1b30;
+                v = SFD_MOVIE_MPV(module)->decoder;
             }
             if (fn_12_CAE4(v, 5, 0) != 0) {
                 fn_12_24A88(module, (0xff00 << 16) | 0xf12);
@@ -3068,15 +2500,15 @@ fn_12_29FF8_MovieModule *module;
 }
             }
             if (fn_12_2ABF0(module) >= other) {
-                state = module->field_1b30;
-                state0 = state->field_0;
+                state = SFD_MOVIE_MPV(module);
+                state0 = state->decoder;
                 if (fn_12_21D30(module, module->field_1b38) == 1) {
                     flag = 1;
                 } else if (module->field_78 != 0 && module->field_f4 == 0) {
                     flag = 1;
                 } else if (fn_12_AB00(state0, &local_8), (unsigned)(local_8 - 0x30000) == 0xffff) {
                     flag = 1;
-                } else if (fn_12_21E94(module, 1) >= state->field_e4) {
+                } else if (fn_12_21E94(module, 1) >= state->field_E4) {
                     flag = 1;
                 } else {
                     not = fn_12_2F1B4(module, 1) == 0;
@@ -3175,49 +2607,25 @@ s32 fn_12_2A34C(void) {
 /* fzgx:begin fn_12_2A434 */
 /* --- rel/movie_module/fn_12_2A434.c --- */
 
-typedef struct MovieQueueEntry {
-    void *data;
-    int unk;
-} MovieQueueEntry;
-
-typedef struct MovieQueue {
-    void *source;
-    int count;
-    int stride;
-    void *base;
-    int unk10;
-    MovieQueueEntry entries[16];
-} MovieQueue;
-
-typedef struct fn_12_2A434_MovieState {
-    u8 pad[0x8b8];
-    MovieQueue queue;
-} fn_12_2A434_MovieState;
-
-typedef struct fn_12_2A434_MovieModule {
-    u8 pad[0x1b30];
-    fn_12_2A434_MovieState *state;
-} fn_12_2A434_MovieModule;
-
-int fn_12_2A434(fn_12_2A434_MovieModule *module, void *source, int count, int stride) {
-    fn_12_2A434_MovieState *state;
-    MovieQueue *queue;
+int fn_12_2A434(void *module, void *source, int count, int stride) {
+    SfmpvWork *state;
+    SfmpvPictureQueue *queue;
     int i;
 
     if (fn_12_24990((uptr)module)) {
         return fn_12_24A88(0, 0xff000185);
     }
 
-    state = module->state;
-    queue = &state->queue;
+    state = SFD_MOVIE_MPV(module);
+    queue = &state->user_queue;
     queue->source = source;
     queue->count = count < 0x10 ? count : 0x10;
-    queue->stride = stride;
-    queue->base = source;
-    queue->unk10 = 0;
+    queue->capacity = stride;
+    queue->buffer = source;
+    queue->size = 0;
     for (i = 0; i < queue->count; i++) {
-        queue->entries[i].data = (u8 *)source + stride * (i + 1);
-        queue->entries[i].unk = 0;
+        queue->entries[i].buffer = (u8 *)source + stride * (i + 1);
+        queue->entries[i].size = 0;
     }
     return 0;
 }
@@ -3257,12 +2665,7 @@ int fn_12_2A55C(void *arg0, int *arg1) {
 /* fzgx:begin fn_12_2A5C8 */
 /* --- rel/movie_module/fn_12_2A5C8.c --- */
 
-typedef struct fn_12_2A5C8_MovieModule {
-    unsigned char _pad[0x1b30];
-    void *field_1b30;
-} fn_12_2A5C8_MovieModule;
-
-int fn_12_2A5C8(fn_12_2A5C8_MovieModule *arg0, int arg1, int arg2) {
+int fn_12_2A5C8(void *arg0, int arg1, int arg2) {
     void *result;
 
     if (arg0 == 0) {
@@ -3270,7 +2673,7 @@ int fn_12_2A5C8(fn_12_2A5C8_MovieModule *arg0, int arg1, int arg2) {
     } else if (fn_12_24990((uptr)arg0)) {
         return fn_12_24A88(0, 0xff000181);
     } else {
-        result = *(void **)arg0->field_1b30;
+        result = SFD_MOVIE_MPV(arg0)->decoder;
     }
 
     if (arg1 == 5) {

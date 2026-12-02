@@ -212,6 +212,12 @@ typedef struct MPVCodingWorkspace {
     s32 non_intra_mode;
 } MPVCodingWorkspace;
 
+typedef struct MPVUserStream {
+    SJ *stream;
+    void (*callback)(void *argument, int index);
+    void *callback_argument;
+} MPVUserStream;
+
 struct MPVContext_u1 {
     MPVBitReader bit_reader;
     u32 *run_level_8;
@@ -274,20 +280,27 @@ struct MPVContext_u1 {
     s8 intra_quant_matrix[64];
     s8 nonintra_quant_matrix[64];
     u8 field_CC0[0x600];
-    u8 field_12c0[8];
+    s32 field_12c0; /* set when a picture was dropped */
+    s32 field_12c4;
     SJCK header_chunk;
     s32 field_12d0;
     s32 field_12d4;
-    u8 field_12d8[0x12e8 - 0x12d8];
+    s32 stc_code[3];
+    s32 dc_mode;
     int (*decode_intra_block)(void *, void *);
     int (*decode_nonintra_block)(void *, void *);
     u8 field_12f0[4];
     s32 field_12f4;
     u8 *y_dc_size;
     u8 *chroma_dc_size;
-    u8 field_1300[0x1310 - 0x1300];
-    s32 field_1310;
-    u8 field_1314[0x2000 - 0x1314];
+    u32 field_1300;
+    s32 header_level; /* 1 sequence, 2 GOP, 3 picture */
+    MPVUserStream user_streams[4];
+    void *picture_user_buffer;
+    s32 picture_user_capacity;
+    s32 picture_user_size;
+    u8 mb_position[0x654][2];
+    u8 field_1FEC[0x2000 - 0x1FEC];
 };
 
 /* Hand-owned partial view of the MPV decoder context (0x2000 bytes: one 8 KB slot per decoder, see MPV_Init in mpv_lib.c).
@@ -324,7 +337,18 @@ CHECK_OFFSET(MPVContext_u1, decode_intra_block, 0x12E8);
 CHECK_OFFSET(MPVContext_u1, field_12f4, 0x12F4);
 CHECK_OFFSET(MPVContext_u1, y_dc_size, 0x12F8);
 CHECK_OFFSET(MPVContext_u1, chroma_dc_size, 0x12FC);
-CHECK_OFFSET(MPVContext_u1, field_1310, 0x1310);
+CHECK_OFFSET(MPVContext_u1, stc_code, 0x12D8);
+CHECK_OFFSET(MPVContext_u1, dc_mode, 0x12E4);
+CHECK_OFFSET(MPVContext_u1, header_level, 0x1304);
+CHECK_OFFSET(MPVContext_u1, user_streams, 0x1308);
+CHECK_OFFSET(MPVContext_u1, picture_user_buffer, 0x1338);
+CHECK_OFFSET(MPVContext_u1, mb_position, 0x1344);
 CHECK_OFFSET(MPVContext_u1, field_12d4, 0x12D4);
+
+/* The decoder pool of MPV_Init (mpv_lib.c, fn_12_D0B8): `count` decoder contexts, one work area of
+ * MPV_WORK_AREA_SIZE bytes (the shared tables, raw bytes at retail offsets) and 32 bytes to align
+ * the first context: 73760 bytes for 8 decoders on PowerPC. */
+#define MPV_WORK_AREA_SIZE 0x2000
+#define MPV_POOL_SIZE(count) ((count) * sizeof(MPVContext_u1) + MPV_WORK_AREA_SIZE + 32)
 
 #endif

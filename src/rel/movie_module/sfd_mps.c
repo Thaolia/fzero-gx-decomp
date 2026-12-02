@@ -107,150 +107,8 @@ struct Movie {
     int field1B00;
 };
 
-typedef struct SfdHandle_u3 SfdHandle_u3;
+typedef SfdMovie SfdHandle_u3;
 
-typedef int (*SfdTransportLifecycleFn)(SfdHandle_u3 *handle);
-
-typedef int (*SfdTransportPauseFn)(SfdHandle_u3 *handle, int state);
-
-typedef int (*SfdTransportBufferFn)(SfdHandle_u3 *handle, void *buffer);
-
-typedef int SfdTransportValue;
-
-typedef int (*SfdTransportTransferFn)(SfdHandle_u3 *handle, SfdTransportValue parameter, int value);
-
-typedef struct SfdTransportInterface SfdTransportInterface;
-
-struct SfdTransportInterface {
-    SfdTransportLifecycleFn init;
-    SfdTransportLifecycleFn finish;
-    SfdTransportLifecycleFn exec_server;
-    SfdTransportLifecycleFn create;
-    SfdTransportLifecycleFn destroy;
-    SfdTransportLifecycleFn standby;
-    SfdTransportLifecycleFn start;
-    SfdTransportLifecycleFn stop;
-    SfdTransportPauseFn pause;
-    SfdTransportBufferFn get_write;
-    SfdTransportTransferFn add_write;
-    SfdTransportBufferFn get_read;
-    SfdTransportTransferFn add_read;
-    SfdTransportTransferFn seek;
-};
-
-typedef struct SfdTransportState {
-    union {
-        unsigned char padding_extent[68];
-        struct {
-            unsigned char padding_interface[12];
-            const SfdTransportInterface *interface;
-        } view_interface;
-        struct {
-            unsigned char padding_buffer_output3[28];
-            int buffer_output3;
-        } view_buffer_output3;
-    } fields;
-} SfdTransportState;
-
-struct SfdHandle_u3 {
-    union {
-        unsigned char padding_extent[13720];
-        struct {
-            unsigned char padding_transports[6816];
-            SfdTransportState transports[9];
-        } view_transports;
-    } fields;
-};
-
-typedef struct SJCK {
-    union {
-        unsigned char padding_extent[8];
-        struct {
-            unsigned char *data;
-        } view_data;
-        struct {
-            unsigned char padding_len[4];
-            long len;
-        } view_len;
-    } fields;
-} SJCK;
-
-typedef struct SJInterface SJInterface;
-
-typedef struct SJ SJ;
-
-struct SJInterface {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_get_chunk[24];
-            void (*get_chunk)(SJ *sj, long channel, long max_size, SJCK *chunk);
-        } view_get_chunk;
-        struct {
-            unsigned char padding_put_chunk[32];
-            void (*put_chunk)(SJ *sj, int channel, SJCK *chunk);
-        } view_put_chunk;
-        struct {
-            unsigned char padding_get_num_data[36];
-            int (*get_num_data)(SJ *sj, int channel);
-        } view_get_num_data;
-    } fields;
-};
-
-struct SJ {
-    union {
-        unsigned char padding_extent[4];
-        struct {
-            const SJInterface *interface;
-        } view_interface;
-    } fields;
-};
-
-typedef void (*SfdBufferHandleCallback)(SfdHandle_u3 *handle, int stream_index);
-
-typedef void *SfdCallbackObject;
-
-typedef void (*SfdBufferObjectCallback)(SfdCallbackObject object, int stream_index);
-
-typedef struct SfdBufferChannel {
-    union {
-        unsigned char padding_extent[16];
-        struct {
-            SJ *stream_joint;
-        } view_stream_joint;
-        struct {
-            unsigned char padding_handle_callback[4];
-            SfdBufferHandleCallback handle_callback;
-        } view_handle_callback;
-        struct {
-            unsigned char padding_object_callback[8];
-            SfdBufferObjectCallback object_callback;
-        } view_object_callback;
-        struct {
-            unsigned char padding_object[12];
-            SfdCallbackObject object;
-        } view_object;
-    } fields;
-} SfdBufferChannel;
-
-typedef struct RingInfo {
-    u8 *ptr0;
-    s32 len0;
-    u8 *ptr1;
-    s32 len1;
-    s32 unk10;
-    s32 unk14;
-} RingInfo;
-
-typedef struct MovieResult {
-    void *buffer;
-    int start;
-    void *second;
-    int end;
-    u32 unk10;
-    int index;
-    u8 pad_0018[0x08];
-} MovieResult;
 
 typedef struct PtsInfo {
     s32 pts;
@@ -294,7 +152,6 @@ typedef struct fn_12_25FA8_MovieModule {
     u32 work_slot;
 } fn_12_25FA8_MovieModule;
 
-struct Block { uptr address; int size; uptr unused; int extra; u32 reserved[4]; };
 
 struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; u32 unk_1AEC; };
 
@@ -335,12 +192,12 @@ extern u32 fn_12_23250(uptr arg0);
 extern u32 fn_12_67A4(const u8 *data);
 extern void fn_12_21D40(void *base, int index, int value);
 extern int fn_12_247BC(void *self, int type, const u8 *data, int size, int *out);
-void fn_12_22668(SfdHandle_u3 *handle, int buffer_index, int channel, SfdBufferChannel *output);
+void fn_12_22668(SfdHandle_u3 *handle, int buffer_index, int channel, SfdUserChannel *output);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
 extern u32 lbl_12_bss_7E88;
 extern void fn_12_245C4(fn_12_24EA0_MovieModule *module);
 extern int fn_12_654C(Sig_fn_12_654C_MovieModule *, const u8 *, int, int *, int *);
-extern s32 fn_12_224FC(u8 *arg0, int arg1, u32 *arg2);
+extern s32 fn_12_224FC(u8 *arg0, int arg1, SfdRingChunks *arg2);
 extern int fn_12_22254(SfdHandle *handle, int buffer_index, int amount, int value);
 extern s32 fn_12_2CF20(void *movie, s32 index, int *cmd);
 extern int fn_12_683C(void *arg0, MovieValues *arg1);
@@ -348,7 +205,7 @@ extern void *lbl_12_rodata_BC8[4];
 extern int fn_12_68D4(Sig_fn_12_68D4_MovieModule *, Sig_fn_12_68D4_MovieValues *);
 extern s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, uptr arg1, u32 arg2, u32 arg3);
 extern s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s32 *arg4);
-extern int fn_12_22390(u8 *module, int index, u32 *out);
+extern int fn_12_22390(u8 *module, int index, SfdRingChunks *out);
 extern u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct fn_12_26218_Arg3 *arg3, u32 arg4);
 extern int fn_12_22008(struct Movie *, int, int);
 extern void fn_12_252A0(struct fn_12_252A0_Arg0 *arg0);
@@ -641,7 +498,7 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     v11 = WORK(arg0);
     if ((s32)fn_12_2D73C((u8 *)arg0,6) == 1 && v11->max_audio_bound == 0 && fn_12_2F1F0(arg0,6) != 0) fn_12_2D7DC((u8 *)arg0,6,0);
     if ((s32)fn_12_2D73C((u8 *)arg0,5) == 1 && v11->max_video_bound == 0 && fn_12_2F1F0(arg0,7) != 0) fn_12_2D7DC((u8 *)arg0,5,0);
-    v13 = *(s32 **)((u8 *)arg0+0x2908);
+    v13 = (s32 *)SFD_MOVIE_SEEK_SOURCE(arg0);
     if (v13 == 0) v14 = 0;
     else {
         if ((s32)WORK(arg0)->concat_count > 0) v14 = 0;
@@ -744,44 +601,68 @@ int fn_12_25740(void) {
 
 /* fzgx:begin fn_12_25748 */
 /* --- rel/movie_module/fn_12_25748.c --- */
+/* An SJCK whose length is s32, as the retail code wrote it (long under MWCC). */
+typedef struct SfmpsChunk {
+    unsigned char *data;
+    s32 len;
+} SfmpsChunk;
+
 static inline int sfmps_CopyToSj(SJ *sj, const unsigned char *data, int size) {
-    SJCK second_chunk;
-    SJCK first_chunk;
-    if (sj->fields.view_interface.interface->fields.view_get_num_data.get_num_data(sj, 0) < size) {
+    SfmpsChunk second_chunk;
+    SfmpsChunk first_chunk;
+    if (sj->interface->get_num_data(sj, 0) < size) {
         return 0;
     }
-    sj->fields.view_interface.interface->fields.view_get_chunk.get_chunk(sj, 0, size, &first_chunk);
-    fn_12_57F0(first_chunk.fields.view_data.data, data, first_chunk.fields.view_len.len);
-    sj->fields.view_interface.interface->fields.view_put_chunk.put_chunk(sj, 1, &first_chunk);
-    if (first_chunk.fields.view_len.len == 0) {
+    sj->interface->get_chunk(sj, 0, size, (SJCK *)&first_chunk);
+    fn_12_57F0(first_chunk.data, data, first_chunk.len);
+    sj->interface->put_chunk(sj, 1, (SJCK *)&first_chunk);
+    if (first_chunk.len == 0) {
         return 0;
     }
-    size -= first_chunk.fields.view_len.len;
-    data += first_chunk.fields.view_len.len;
+    size -= first_chunk.len;
+    data += first_chunk.len;
     if (size > 0) {
-        sj->fields.view_interface.interface->fields.view_get_chunk.get_chunk(sj, 0, size,
-                                                                             &second_chunk);
-        fn_12_57F0(second_chunk.fields.view_data.data, data, second_chunk.fields.view_len.len);
-        sj->fields.view_interface.interface->fields.view_put_chunk.put_chunk(sj, 1, &second_chunk);
-        if (second_chunk.fields.view_len.len != size) {
+        sj->interface->get_chunk(sj, 0, size, (SJCK *)&second_chunk);
+        fn_12_57F0(second_chunk.data, data, second_chunk.len);
+        sj->interface->put_chunk(sj, 1, (SJCK *)&second_chunk);
+        if (second_chunk.len != size) {
             lbl_12_bss_7E88++;
         }
     }
     return 1;
 }
 
+/* SfdUserChannel read through single-member views, as the retail code wrote it. */
+typedef struct SfmpsChannel {
+    union {
+        unsigned char padding_extent[sizeof(SfdUserChannel)];
+        struct {
+            SJ *stream_joint;
+        } view_stream_joint;
+        struct {
+            unsigned char padding_handle_callback[sizeof(void *)];
+            SfdBufferHandleCallbackFn handle_callback;
+        } view_handle_callback;
+        struct {
+            unsigned char padding_object_callback[2 * sizeof(void *)];
+            SfdBufferObjectCallbackFn object_callback;
+        } view_object_callback;
+        struct {
+            unsigned char padding_object[3 * sizeof(void *)];
+            void *object;
+        } view_object;
+    } fields;
+} SfmpsChannel;
+
 static inline int sfmps_CopyUoch(SfdHandle_u3 *handle, int stream_index, const unsigned char *data,
                                  int size) {
-    SfdBufferChannel channel;
-    SfdBufferHandleCallback handle_callback;
-    SfdBufferObjectCallback object_callback;
-    SfdCallbackObject object;
+    SfmpsChannel channel;
+    SfdBufferHandleCallbackFn handle_callback;
+    SfdBufferObjectCallbackFn object_callback;
+    void *object;
     SJ *stream_joint;
     int result;
-    fn_12_22668(
-        handle,
-        handle->fields.view_transports.transports[1].fields.view_buffer_output3.buffer_output3,
-        stream_index, &channel);
+    fn_12_22668(handle, SFD_TRANSPORT(handle, 1).buffer_output3, stream_index, (SfdUserChannel *)&channel);
     stream_joint = channel.fields.view_stream_joint.stream_joint;
     handle_callback = channel.fields.view_handle_callback.handle_callback;
     object_callback = channel.fields.view_object_callback.object_callback;
@@ -803,8 +684,7 @@ static inline int sfmps_CopyUoch(SfdHandle_u3 *handle, int stream_index, const u
 
 static inline int sfmps_CopyUo(SfdHandle_u3 *handle, int stream_index, const unsigned char *data,
                                int size) {
-    if (handle->fields.view_transports.transports[1].fields.view_buffer_output3.buffer_output3 ==
-        8) {
+    if (SFD_TRANSPORT(handle, 1).buffer_output3 == 8) {
         return 1;
     }
     return sfmps_CopyUoch(handle, stream_index, data, size);
@@ -916,21 +796,21 @@ static inline s32 write_data(fn_12_25AAC_SfdHandle *handle, u8 *buf, s32 len, s3
     PtsInfo pi;
     int stream;
     s32 err;
-    RingInfo info;
+    SfdRingChunks info;
     u8 *ptr0;
     s32 len0;
     u8 *ptr1;
     s32 extra;
 
     stream = handle->stream;
-    err = fn_12_224FC( (u8 *)(fn_12_25AAC_SfdHandle *)(handle), (stream), (u32 *)(RingInfo *)(&info));
+    err = fn_12_224FC( (u8 *)(fn_12_25AAC_SfdHandle *)(handle), (stream), &info);
     if (err != 0) {
         return err;
     }
     len0 = info.len0;
-    ptr0 = info.ptr0;
-    ptr1 = info.ptr1;
-    extra = info.unk14;
+    ptr0 = info.data0;
+    ptr1 = info.data1;
+    extra = info.reserved[1];
     if (len > len0 + info.len1) {
         return 0;
     }
@@ -994,7 +874,7 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
     SfmpsWork *state;
     int delta;
     int index;
-    MovieResult result;
+    SfdRingChunks result;
     int status;
     void *result_second;
     int result_start;
@@ -1048,16 +928,16 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
     }
 
     stream = module->stream;
-    status = fn_12_224FC( (u8 *)(fn_12_25DA8_MovieModule *)(module), (stream), (u32 *)(MovieResult *)(&result));
+    status = fn_12_224FC( (u8 *)(fn_12_25DA8_MovieModule *)(module), (stream), &result);
     if (status != 0) {
         return status;
     }
-    result_start = result.start;
-    result_buffer = result.buffer;
-    fzgx_live = result.second;
+    result_start = result.len0;
+    result_buffer = result.data0;
+    fzgx_live = result.data1;
     result_second = fzgx_live;
-    index = result.index;
-    if (length > result_start + result.end) {
+    index = result.reserved[1];
+    if (length > result_start + result.len1) {
         return 0;
     }
 
@@ -1111,10 +991,6 @@ typedef struct MovieHandler {
     MovieHandlerVtbl *vtable;
 } MovieHandler;
 
-typedef struct MovieSlots {
-    MovieHandler *slot[175];
-} MovieSlots;
-
 
 
 
@@ -1163,7 +1039,7 @@ s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s
     if (arg2 < count) {
         return 0;
     }
-    handler = ((MovieSlots *)SFD_MOVIE_WORK_REL(root, arg0, -0x2bc))->slot[idx];
+    handler = (MovieHandler *)root->element_outputs[idx - 0xbc];
     if (handler != 0) {
         cb_this = root->element_callback_argument;
         cb = root->element_callback;
@@ -1237,7 +1113,7 @@ u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct 
     if (fn_12_654C((Sig_fn_12_654C_MovieModule *)base, arg1, arg2_local, (int *)&loc_10, (int *)&loc_14) != 0)
         result = fn_12_24A88( (void *)((Sig_fn_12_24A88_MovieObject *)arg0), 0xff000d03);
     if (loc_14 & 0x20000) {
-        entry = *(u32 *)((u8 *)arg0 + 0x2908);
+        entry = (uptr)SFD_MOVIE_SEEK_SOURCE(arg0);
         if (entry == 0) entry = 0;
         else if (SFD_MOVIE_WORK(arg0)->concat_count > 0) entry = 0;
         else entry += 0x8a0;
@@ -1282,7 +1158,7 @@ zero_done:
             if (*(s32 *)(slot + 0x1150) == 0 &&
                 (*(s32 *)(slot + 0x1160) != 0 || *(s32 *)(slot + 0x1164) != 0)) {
                 zero = 0;
-            } else if (arg1 + arg2_local == (const u8 *)(*(uptr *)(slot + 0x1158) + *(u32 *)(slot + 0x115c))) {
+            } else if (arg1 + arg2_local == (const u8 *)((uptr)SFD_BUFFER_DATA_OF(slot, arg0, *(s32 *)((u8 *)arg0 + 0x1af4)) + *(u32 *)(slot + 0x115c))) {
                 zero = 1;
             } else zero = 0;
             if (zero) count += arg2_local;
@@ -1303,12 +1179,12 @@ scan_done:
 
 /* fzgx:begin fn_12_26534 */
 static inline int get_block(struct Movie *movie, uptr *address, int *size, int *end) {
-    struct Block block;
-    int result = fn_12_22390( (u8 *)(struct Movie *)(movie), movie->stream, (u32 *)(struct Block *)(&block));
+    SfdRingChunks block;
+    int result = fn_12_22390( (u8 *)(struct Movie *)(movie), movie->stream, &block);
     if (result != 0) return result;
-    *size = block.size;
-    *address = block.address;
-    *end = *size + block.extra;
+    *size = block.len0;
+    *address = (uptr)block.data0;
+    *end = *size + block.len1;
     return 0;
 }
 static inline int process_blocks(struct Movie *arg0, int limit) {
@@ -1319,7 +1195,6 @@ static inline int process_blocks(struct Movie *arg0, int limit) {
     struct Movie *movie = arg0;
     int status;
     int consumed;
-    struct Block block;
     status = 0;
     total = status;
     while (total < limit) {

@@ -1,24 +1,12 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 typedef int SfdConditionValue;
 
 typedef struct fn_12_2D008_SfdHandle fn_12_2D008_SfdHandle;
 
-typedef struct fn_12_2D008_SfdSeekState {
-    fn_12_2D008_SfdHandle *source_handle;
-    int field_04;
-    int field_08;
-    int field_0C;
-} fn_12_2D008_SfdSeekState;
-
 struct fn_12_2D008_SfdHandle {
-    union {
-        unsigned char padding_extent[13720];
-        struct {
-            unsigned char padding_seek_state[10504];
-            fn_12_2D008_SfdSeekState seek_state;
-        } view_seek_state;
-    } fields;
+    unsigned char padding_extent[1];
 };
 
 typedef struct SfdTimerStreamTimeUnit {
@@ -65,141 +53,7 @@ typedef struct SfdTimerState {
     } fields;
 } SfdTimerState;
 
-typedef struct SJCK {
-    unsigned char *data;
-    long len;
-} SJCK;
-
-typedef void (*SJErrorCallback)(void *object, int error);
-
-typedef struct SJInterface SJInterface;
-
-typedef struct SJ SJ;
-
-struct SJInterface {
-    void *reserved[3];
-    void (*destroy)(SJ *sj);
-    const void *(*get_uuid)(SJ *sj);
-    void (*reset)(SJ *sj);
-    void (*get_chunk)(SJ *sj, long channel, long max_size, SJCK *chunk);
-    void (*unget_chunk)(SJ *sj, int channel, SJCK *chunk);
-    void (*put_chunk)(SJ *sj, int channel, SJCK *chunk);
-    int (*get_num_data)(SJ *sj, int channel);
-    int (*is_get_chunk)(SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(SJ *sj, SJErrorCallback callback, void *object);
-};
-
-struct SJ {
-    const SJInterface *interface;
-};
-
-typedef struct SfdBufferSupply {
-    int kind;
-    SJ *stream_joint;
-    unsigned char *buffer;
-    int buffer_size;
-    int extra_size;
-    int field_14;
-} SfdBufferSupply;
-
-typedef struct SfdPtsEntry {
-    long long pts;
-    unsigned char *data;
-    int size;
-} SfdPtsEntry;
-
-typedef struct SfdPtsQueue {
-    SfdPtsEntry *entries;
-    int capacity;
-    int count;
-    int write_index;
-    int read_index;
-} SfdPtsQueue;
-
-typedef struct SfdBufferRingWork {
-    SfdBufferSupply supply;
-    unsigned char *delimiter_position;
-    unsigned char *delimiter_end;
-    int write_total;
-    int read_total;
-    SfdPtsQueue pts_queue;
-} SfdBufferRingWork;
-
-typedef struct SfdVideoFrameState SfdVideoFrameState;
-
-struct SfdVideoFrameState {
-    union {
-        unsigned char padding_extent[136];
-        struct {
-            int state;
-        } view_state;
-    } fields;
-};
-
-typedef struct SfdBufferVideoWork {
-    unsigned char *buffer;
-    int buffer_size;
-    int reserved_08;
-    int reserved_0C;
-    SfdVideoFrameState *video_frames;
-} SfdBufferVideoWork;
-
-typedef struct SfdBufferAudioWork {
-    unsigned char *buffer;
-    int buffer_size;
-    int reserved[7];
-    int reserved_tail[3];
-} SfdBufferAudioWork;
-
 typedef struct fn_12_2D288_SfdHandle fn_12_2D288_SfdHandle;
-
-typedef void (*SfdBufferHandleCallback)(fn_12_2D288_SfdHandle *handle, int stream_index);
-
-typedef void *SfdCallbackObject;
-
-typedef void (*SfdBufferObjectCallback)(SfdCallbackObject object, int stream_index);
-
-typedef struct SfdBufferChannel {
-    SJ *stream_joint;
-    SfdBufferHandleCallback handle_callback;
-    SfdBufferObjectCallback object_callback;
-    SfdCallbackObject object;
-} SfdBufferChannel;
-
-typedef union SfdBufferWork {
-    SfdBufferRingWork ring;
-    SfdBufferVideoWork video;
-    SfdBufferAudioWork audio;
-    SfdBufferChannel user_channels[3];
-} SfdBufferWork;
-
-typedef struct SfdBufferState {
-    union {
-        unsigned char padding_extent[116];
-        struct {
-            unsigned char padding_work[16];
-            SfdBufferWork work;
-        } view_work;
-        struct {
-            unsigned char padding_output_transport[80];
-            int output_transport;
-        } view_output_transport;
-    } fields;
-} SfdBufferState;
-
-typedef struct SfdTransportState {
-    union {
-        unsigned char padding_extent[68];
-        struct {
-            unsigned char padding_parameter_14[20];
-            int parameter_14;
-        } view_parameter_14;
-        struct {
-            unsigned char padding_state[32];
-            int state;
-        } view_state;
-    } fields;
-} SfdTransportState;
 
 typedef struct fn_12_2D288_SfdSeeSourcePrefix {
     union {
@@ -282,9 +136,6 @@ typedef struct fn_12_2D288_SfdSeekState {
     union {
         unsigned char padding_extent[16];
         struct {
-            SfdSeeWork *work;
-        } view_work;
-        struct {
             unsigned char padding_request[4];
             SfdSeekRequest request;
         } view_request;
@@ -298,14 +149,6 @@ struct fn_12_2D288_SfdHandle {
             unsigned char padding_timer_state[3220];
             SfdTimerState timer_state;
         } view_timer_state;
-        struct {
-            unsigned char padding_buffers[4416];
-            SfdBufferState buffers[8];
-        } view_buffers;
-        struct {
-            unsigned char padding_transports[6816];
-            SfdTransportState transports[9];
-        } view_transports;
         struct {
             unsigned char padding_seek_state[10504];
             fn_12_2D288_SfdSeekState seek_state;
@@ -387,7 +230,7 @@ typedef struct SfdSeeSeekSource {
 
 
 static inline SfdSeeSeekSource *sfsee_GetSource(fn_12_2D008_SfdHandle *handle) {
-    return (SfdSeeSeekSource *)handle->fields.view_seek_state.seek_state.source_handle;
+    return (SfdSeeSeekSource *)SFD_MOVIE_SEEK_SOURCE(handle);
 }
 
 static inline void sfsee_UpdateByteRate(fn_12_2D008_SfdHandle *handle) {
@@ -506,7 +349,7 @@ void fn_12_2D008(fn_12_2D008_SfdHandle *handle) {
 
 
 static inline SfdSeeWork *sfsee_GetEstimateSource(fn_12_2D288_SfdHandle *handle) {
-    return handle->fields.view_seek_state.seek_state.fields.view_work.work;
+    return (SfdSeeWork *)SFD_MOVIE_SEEK_SOURCE(handle);
 }
 
 static inline void sfsee_UpdateEstimatedByteRate(fn_12_2D288_SfdHandle *handle) {
@@ -550,14 +393,12 @@ static inline void sfsee_UpdateEstimatedByteRate(fn_12_2D288_SfdHandle *handle) 
 
 
 static inline int sfsee_GetInputEndPosition(fn_12_2D288_SfdHandle *handle) {
-    SfdTransportState *transports;
-    SfdTransportState *output;
+    SfdTransportBody *transports;
+    SfdTransportBody *output;
     int position;
-    transports = handle->fields.view_transports.transports;
-    output = &transports[handle->fields.view_buffers
-                             .buffers[transports[0].fields.view_parameter_14.parameter_14]
-                             .fields.view_output_transport.output_transport];
-    position = output->fields.view_state.state;
+    transports = &SFD_TRANSPORT(handle, 0);
+    output = &transports[SFD_BUFFER(handle, transports[0].parameter_14).output_transport];
+    position = output->state;
     if (position >= 0) {
         return position;
     }
@@ -571,7 +412,7 @@ static inline void sfsee_ExecEstimate(fn_12_2D288_SfdHandle *handle, fn_12_2D288
     SfdSeeWork *source;
     SfdSeekRequest *request;
     SfdTimerStreamTimeUnit *timer;
-    source = seek->fields.view_work.work;
+    source = (SfdSeeWork *)SFD_MOVIE_SEEK_SOURCE(handle);
     request = &seek->fields.view_request.request;
     if (((int)fn_12_23250( (uptr)(fn_12_2D288_SfdHandle *)(handle))) != 0) {
         return;
@@ -611,7 +452,7 @@ static inline void sfsee_ExecEstimate(fn_12_2D288_SfdHandle *handle, fn_12_2D288
 
 void fn_12_2D288(fn_12_2D288_SfdHandle *handle) {
     fn_12_2D288_SfdSeekState *seek = &handle->fields.view_seek_state.seek_state;
-    if (seek->fields.view_work.work == 0) {
+    if (SFD_MOVIE_SEEK_SOURCE(handle) == 0) {
         return;
     }
     fn_12_2D008( (fn_12_2D008_SfdHandle *)(fn_12_2D288_SfdHandle *)(handle));
@@ -628,15 +469,10 @@ typedef struct MovieModuleSubState {
     s32 field_da8;
 } MovieModuleSubState;
 
-typedef struct MovieModuleState {
-    u8 pad_0[0x2908];
-    MovieModuleSubState *field_2908;
-} MovieModuleState;
-
-void fn_12_2D420(MovieModuleState *arg0, u32 arg1, u32 arg2) {
+void fn_12_2D420(SfdMovie *arg0, u32 arg1, u32 arg2) {
     MovieModuleSubState *state;
 
-    state = arg0->field_2908;
+    state = SFD_MOVIE_SEEK_SOURCE(arg0);
     if (state == 0) {
         return;
     }

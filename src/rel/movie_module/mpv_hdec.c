@@ -2,102 +2,19 @@
 #include "sofdec/mpv.h"
 #include "sofdec/sj.h"
 #include "sofdec/mpvabdec.h"
+#include "sofdec/mpv_context.h"
 
 typedef s32 (*MPVFunc)();
 
-/* motion vector code state of one prediction direction (0x2C0 forward, 0x2E4 backward) */
-typedef struct MPVMotionCode {
-    u32 full_pel;  /* 0x00 */
-    u32 r_size;    /* 0x04: f_code - 1 */
-    u32 shift;     /* 0x08: 27 - r_size */
-    u32 f;         /* 0x0C: 1 << r_size */
-    s32 pmv[4];    /* 0x10: cleared by fn_12_9744 */
-    u32 unk_20;
-} MPVMotionCode;
-
-typedef struct MPVUserStream {
-    SJ *stream;
-    void (*callback)(void *argument, int index);
-    void *callback_argument;
-} MPVUserStream;
-
-typedef struct MPVHandle {
-    u8 pad_0[0x190];
-    s32 conditions[16];             /* 0x190 */
-    s32 width;                      /* 0x1D0 */
-    s32 height;                     /* 0x1D4 */
-    s32 mb_width;                   /* 0x1D8 */
-    s32 mb_height;                  /* 0x1DC */
-    s32 frame_rate_code;            /* 0x1E0 */
-    u32 temporal_reference;         /* 0x1E4 */
-    s32 picture_coding_type;        /* 0x1E8 */
-    u32 drop_frame;                 /* 0x1EC */
-    u32 time_hours;                 /* 0x1F0 */
-    u32 time_minutes;               /* 0x1F4 */
-    u32 time_seconds;               /* 0x1F8 */
-    u32 time_pictures;              /* 0x1FC */
-    u32 gop_count;                  /* 0x200 */
-    u8 pad_204[0x28];
-    s32 unk_22c;                    /* 0x22C */
-    s32 unk_230;                    /* 0x230 */
-    u8 pad_234[0x40];
-    s32 aspect_ratio;               /* 0x274 */
-    s32 bit_rate;                   /* 0x278 */
-    s32 vbv_buffer_size;            /* 0x27C */
-    s32 constrained;                /* 0x280 */
-    u32 closed_gop;                 /* 0x284 */
-    u32 broken_link;                /* 0x288 */
-    u32 vbv_delay;                  /* 0x28C */
-    MPVFunc func_290;               /* 0x290 */
-    MPVFunc func_294;               /* 0x294: called after a slice header */
-    MPVFunc func_298;
-    MPVFunc func_29c;
-    MPVFunc func_2a0;
-    MPVFunc func_2a4;
-    MPVFunc func_2a8;
-    MPVFunc func_2ac;
-    MPVFunc func_2b0;
-    MPVFunc func_2b4;
-    u32 unk_2b8;
-    u32 quantizer_scale;            /* 0x2BC */
-    MPVMotionCode motion[2];        /* 0x2C0 */
-    u32 mb_address;                 /* 0x308 */
-    s32 mb_count;                   /* 0x30C: macroblocks per picture - 1 */
-    u8 pad_310[0x930];
-    u8 intra_quantizer_matrix[0x40];     /* 0xC40 */
-    u8 non_intra_quantizer_matrix[0x40]; /* 0xC80 */
-    u8 pad_cc0[0x600];
-    s32 unk_12c0;                   /* 0x12C0: set when a picture was dropped */
-    s32 unk_12c4;                   /* 0x12C4 */
-    SJCK header_chunk;              /* 0x12C8 */
-    s32 bit_offset;                 /* 0x12D0 */
-    s32 decoder_mode;               /* 0x12D4 */
-    s32 stc_code[3];                /* 0x12D8 */
-    s32 dc_mode;                    /* 0x12E4 */
-    s32 (*decode_intra_block)(MPVABDECContext *, MPVABDECBlock *);    /* 0x12E8 */
-    s32 (*decode_nonintra_block)(MPVABDECContext *, MPVABDECBlock *); /* 0x12EC */
-    u32 unk_12f0;
-    s32 unk_12f4;                   /* 0x12F4 */
-    u8 *y_dc_size;                  /* 0x12F8 */
-    u8 *chroma_dc_size;             /* 0x12FC */
-    u32 unk_1300;
-    s32 header_level;               /* 0x1304: 1 sequence, 2 GOP, 3 picture */
-    MPVUserStream user_streams[4];  /* 0x1308 */
-    void *picture_user_buffer;      /* 0x1338 */
-    s32 picture_user_capacity;      /* 0x133C */
-    s32 picture_user_size;          /* 0x1340 */
-    u8 mb_position[0x654][2];       /* 0x1344 */
-} MPVHandle;
-
 u32 fn_800589BC(const SJCK *source, s32 nbyte, SJCK *first, SJCK *remainder);
 SJ *fn_80057B9C(void *buffer, int buffer_size);
-int fn_12_A660(MPVHandle *handle, int error);
-extern s32 fn_12_CAB4(MPVHandle *handle);
+int fn_12_A660(MPVContext_u1 *handle, int error);
+extern s32 fn_12_CAB4(MPVContext_u1 *handle);
 extern u8 *fn_12_A0D8(u8 *data, s32 size, u32 mask);
 extern u32 fn_12_A2C4(const u8 *data);
 extern int fn_12_20170(void *context, void *stream);
-extern void fn_12_9730(MPVHandle *handle);
-extern void fn_12_9744(MPVMotionCode *motion);
+extern void fn_12_9730(MPVContext_u1 *handle);
+extern void fn_12_9744(MPVMotionInfo *motion);
 struct MPVContext;
 extern s32 MPVCDEC_IntraBlocks(struct MPVContext *context);
 extern s32 fn_12_72F4(void *o);
@@ -144,7 +61,6 @@ extern s32 fn_12_9D08__fzgx_offset_0(void);
 struct fn_12_7870_Arg2;
 struct fn_12_7870_Arg3;
 struct fn_12_8BD8_ctx;
-struct fn_12_975C_Arg1;
 struct fn_12_9D08_ctx;
 extern void fn_12_11188(void *movie, u32 value, u32 *out, const void *dimensions);
 extern void fn_12_11204(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3);
@@ -166,7 +82,7 @@ extern void fn_12_89D4(void *module);
 extern void fn_12_8A10(void *context);
 extern void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, void *arg1);
 extern void fn_12_8F80(void *context, void *stream);
-extern void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1);
+extern void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1);
 extern void fn_12_9D08(struct fn_12_9D08_ctx *arg0, void *arg1);
 #define fn_12_11188__fzgx_offset_0 ((MPVFunc)fn_12_11188)
 #define fn_12_11204__fzgx_offset_0 ((MPVFunc)fn_12_11204)
@@ -192,13 +108,13 @@ extern void fn_12_9D08(struct fn_12_9D08_ctx *arg0, void *arg1);
 #define fn_12_9D08__fzgx_offset_0 ((MPVFunc)fn_12_9D08)
 #endif
 
-void fn_12_ABDC(MPVHandle *arg0, SJ *arg1);
-int fn_12_AE70(MPVHandle *context, SJ *stream);
-int fn_12_B254(MPVHandle *context, const u8 *data, int length);
-int fn_12_B3E0(MPVHandle *context, const u8 *data, int length);
-s32 fn_12_B598(MPVHandle *ctx, SJ *movie);
-s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream);
-int fn_12_BBC0(MPVHandle *context, SJ *stream);
+void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1);
+int fn_12_AE70(MPVContext_u1 *context, SJ *stream);
+int fn_12_B254(MPVContext_u1 *context, const u8 *data, int length);
+int fn_12_B3E0(MPVContext_u1 *context, const u8 *data, int length);
+s32 fn_12_B598(MPVContext_u1 *ctx, SJ *movie);
+s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream);
+int fn_12_BBC0(MPVContext_u1 *context, SJ *stream);
 int fn_12_C2C8(void *handle, SJ *stream);
 
 /* MPV_MoveChunk, inlined by its callers in this file */
@@ -215,7 +131,7 @@ static inline int mpvhdec_MoveChunk(SJ *stream, int channel, int size) {
 #pragma opt_propagation off
 
 /* --- rel/movie_module/fn_12_ABDC.c --- */
-void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
+void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
 {
  uptr v0;
  u32 v8;
@@ -262,7 +178,7 @@ void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
  }
  v9 = *(u32 *)v1;
  v1 += 4;
- arg0->mb_address = (((v0 & 0xff) - 1) * arg0->mb_width) - 1;
+ arg0->macroblock_index = (((v0 & 0xff) - 1) * arg0->condition_state.decoder.picture.macroblocks_per_row) - 1;
  if ((s32)v2 >= 27) {
   v2 -= 27;
   if (v2 != 0) {
@@ -282,8 +198,8 @@ void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
   arg0->quantizer_scale = v16;
   v2 += 5;
  }
- fn_12_9744(&arg0->motion[0]);
- fn_12_9744(&arg0->motion[1]);
+ fn_12_9744(&arg0->forward_motion);
+ fn_12_9744(&arg0->backward_motion);
  fn_12_9730(arg0);
  for (;;) {
   if (!(v8 >> 31)) {
@@ -309,13 +225,13 @@ void fn_12_ABDC(MPVHandle *arg0, SJ *arg1)
   v20 = v0 - 8 - v18;
   if ((s32)v19 <= (s32)v20) return;
  }
- arg0->bit_offset = v2 & 7;
- v20 = (uptr)v1 + (((s32)(v2 - arg0->bit_offset) + 7) >> 3);
+ arg0->field_12d0 = v2 & 7;
+ v20 = (uptr)v1 + (((s32)(v2 - arg0->field_12d0) + 7) >> 3);
  v18 = (uptr)arg0->header_chunk.data;
  fn_800589BC(&arg0->header_chunk, (s32)(v20 - 8 - v18), &arg0->header_chunk, &chunk);
  arg1->interface->put_chunk(arg1, 0, &arg0->header_chunk);
  arg1->interface->unget_chunk(arg1, 1, &chunk);
- arg0->func_294(arg0, arg1);
+ arg0->decode_macroblock(arg0, (SJ_u1 *)arg1);
 }
 /* fzgx:end fn_12_ABDC */
 
@@ -337,7 +253,7 @@ static inline int mpvhdec_IsWantedDelim(int delimiter_type, int wanted_mask) {
     return (delimiter_type & wanted_mask) != 0;
 }
 
-int fn_12_AE70(MPVHandle *context, SJ *stream) {
+int fn_12_AE70(MPVContext_u1 *context, SJ *stream) {
     unsigned char * fzgx_live;
     SJCK header;
     SJCK remainder;
@@ -346,18 +262,18 @@ int fn_12_AE70(MPVHandle *context, SJ *stream) {
     struct { int value; } delimiter_type;
     int error;
     int picture_state;
-    context->unk_12f4 = context->conditions[7];
+    context->field_12f4 = context->condition_state.conditions[7];
     for (;;) {
-        picture_state = context->conditions[1];
-        if (context->unk_12c0 != 0) {
-            context->unk_12c0 = 0;
-            context->unk_12c4++;
-            context->unk_22c++;
+        picture_state = context->condition_state.conditions[1];
+        if (context->field_12c0 != 0) {
+            context->field_12c0 = 0;
+            context->field_12c4++;
+            context->error_info.field_0C++;
             if (picture_state == 0) {
                 error = -2;
                 goto error_check; /* Keep the verified branch to error_check. */
             }
-            context->unk_230++;
+            context->error_info.field_10++;
         }
         if (picture_state == 0) {
             error = -2;
@@ -443,7 +359,7 @@ int MPV_GoNextDelimSj(SJ *stream) {
 
 /* fzgx:begin fn_12_B254 */
 /* --- rel/movie_module/fn_12_B254.c --- */
-int fn_12_B254(MPVHandle *context, const u8 *data, int length) {
+int fn_12_B254(MPVContext_u1 *context, const u8 *data, int length) {
     const u8 *current;
     int offset;
     int result;
@@ -469,11 +385,11 @@ int fn_12_B254(MPVHandle *context, const u8 *data, int length) {
         offset++;
     }
     if (context->dc_mode == 0) {
-        context->decode_intra_block = MPVABDEC_IntraBlock;
+        context->decode_intra_block = (__typeof__(context->decode_intra_block))MPVABDEC_IntraBlock;
         context->y_dc_size = (u8 *)lbl_12_bss_6918;
         context->chroma_dc_size = (u8 *)lbl_12_bss_6914;
     } else {
-        context->decode_intra_block = MPVABDEC_IntraBlockDc11;
+        context->decode_intra_block = (__typeof__(context->decode_intra_block))MPVABDEC_IntraBlockDc11;
         context->y_dc_size = (u8 *)lbl_12_bss_6910;
         context->chroma_dc_size = (u8 *)lbl_12_bss_690C;
     }
@@ -481,11 +397,11 @@ int fn_12_B254(MPVHandle *context, const u8 *data, int length) {
         result = -1;
     } else {
         if (context->dc_mode == 0) {
-            context->decode_intra_block = MPVABDEC_IntraBlock;
+            context->decode_intra_block = (__typeof__(context->decode_intra_block))MPVABDEC_IntraBlock;
         } else {
-            context->decode_intra_block = MPVABDEC_IntraBlockDc11;
+            context->decode_intra_block = (__typeof__(context->decode_intra_block))MPVABDEC_IntraBlockDc11;
         }
-        context->decode_nonintra_block = MPVABDEC_NintraBlock;
+        context->decode_nonintra_block = (__typeof__(context->decode_nonintra_block))MPVABDEC_NintraBlock;
     }
     return result;
 }
@@ -495,7 +411,7 @@ int fn_12_B254(MPVHandle *context, const u8 *data, int length) {
 /* --- rel/movie_module/fn_12_B3E0.c --- */
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-int fn_12_B3E0(MPVHandle *context, const u8 *data, int length) {
+int fn_12_B3E0(MPVContext_u1 *context, const u8 *data, int length) {
     SJ *user_sj;
     SJCK first;
     SJCK second;
@@ -622,7 +538,7 @@ static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[2][5] = {  /* fzgx-
     }
 
 #pragma opt_propagation off
-s32 fn_12_B598(MPVHandle *ctx, SJ *movie) {
+s32 fn_12_B598(MPVContext_u1 *ctx, SJ *movie) {
     SJCK result;
     u32 word;
     s32 shift;
@@ -650,42 +566,42 @@ s32 fn_12_B598(MPVHandle *ctx, SJ *movie) {
     next = *p++;
     current = cur;
 
-    GET_BITS(10, ctx->temporal_reference)
+    GET_BITS(10, ctx->condition_state.decoder.picture.temporal_reference)
     GET_BITS(3, value)
-    ctx->picture_coding_type = value;
+    ctx->condition_state.decoder.picture.picture_type = value;
     GET_BITS(16, ctx->vbv_delay)
 
-    type = ctx->picture_coding_type;
+    type = ctx->condition_state.decoder.picture.picture_type;
     if (type == 2 || type == 3) {
-        ctx->motion[0].full_pel = current >> 31;
+        ctx->forward_motion.full_pel = current >> 31;
         SKIP_BIT()
         GET_BITS(3, value)
         value -= 1;
-        ctx->motion[0].r_size = value;
-        ctx->motion[0].shift = 27 - value;
-        ctx->motion[0].f = 1 << value;
+        ctx->forward_motion.r_size = value;
+        ctx->forward_motion.shift = 27 - value;
+        ctx->forward_motion.limit = 1 << value;
     }
     if (type == 3) {
-        ctx->motion[1].full_pel = current >> 31;
+        ctx->backward_motion.full_pel = current >> 31;
         SKIP_BIT()
         GET_BITS(3, value)
         value -= 1;
-        ctx->motion[1].r_size = value;
-        ctx->motion[1].shift = 27 - value;
-        ctx->motion[1].f = 1 << value;
+        ctx->backward_motion.r_size = value;
+        ctx->backward_motion.shift = 27 - value;
+        ctx->backward_motion.limit = 1 << value;
     }
 
-    ne = ctx->conditions[6] != 3;
-    mode = ctx->conditions[4];
-    ctx->func_294 = fn_12_AE70__fzgx_pool_init_lbl_12_rodata_768[type];
-    ctx->func_298 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_77C[ne][type];
-    ctx->func_29c = MPVCDEC_IntraBlocks;
-    ctx->func_2a0 = fn_12_72F4;
-    ctx->func_2a4 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_7B4[mode][ne][type];
-    ctx->func_2ac = fn_12_AE70__fzgx_pool_init_fzgx_tbl_82C[ne][type];
-    ctx->func_2b0 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_804[ne][type];
-    ctx->func_2b4 = fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[ne][type];
-    ctx->func_2a8 = ctx->func_2b0;
+    ne = ctx->condition_state.conditions[6] != 3;
+    mode = ctx->condition_state.conditions[4];
+    ctx->decode_macroblock = (__typeof__(ctx->decode_macroblock))fn_12_AE70__fzgx_pool_init_lbl_12_rodata_768[type];
+    ctx->skip_macroblocks = (__typeof__(ctx->skip_macroblocks))fn_12_AE70__fzgx_pool_init_fzgx_tbl_77C[ne][type];
+    ctx->decode_intra_blocks = (__typeof__(ctx->decode_intra_blocks))MPVCDEC_IntraBlocks;
+    ctx->decode_nonintra_blocks = (__typeof__(ctx->decode_nonintra_blocks))fn_12_72F4;
+    ctx->motion_intra = (__typeof__(ctx->motion_intra))fn_12_AE70__fzgx_pool_init_fzgx_tbl_7B4[mode][ne][type];
+    ctx->motion_backward = (__typeof__(ctx->motion_backward))fn_12_AE70__fzgx_pool_init_fzgx_tbl_82C[ne][type];
+    ctx->motion_forward = (__typeof__(ctx->motion_forward))fn_12_AE70__fzgx_pool_init_fzgx_tbl_804[ne][type];
+    ctx->motion_bidirect = (__typeof__(ctx->motion_bidirect))fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[ne][type];
+    ctx->motion_skipped = (__typeof__(ctx->motion_skipped))ctx->motion_forward;
 
     /* skip extra information: 1-bit flag followed by an 8-bit byte */
     for (;;) {
@@ -711,9 +627,9 @@ s32 fn_12_B598(MPVHandle *ctx, SJ *movie) {
         }
     }
 
-    ctx->bit_offset = shift & 7;
+    ctx->field_12d0 = shift & 7;
     base = (uptr)ctx->header_chunk.data;
-    whole = shift - ctx->bit_offset;
+    whole = shift - ctx->field_12d0;
     p = (u32 *)((u8 *)p + ((whole + 7) >> 3));
     p = (u32 *)((u8 *)p - 8 - (u8 *)base);
     fn_800589BC(&ctx->header_chunk, (sptr)p, &ctx->header_chunk, &result);
@@ -728,7 +644,7 @@ s32 fn_12_B598(MPVHandle *ctx, SJ *movie) {
 
 /* fzgx:begin fn_12_B9E8 */
 #pragma opt_lifetimes off
-s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream) {
+s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     SJ *sj = stream;
     u32 v5;
     u32 v2;
@@ -741,7 +657,7 @@ s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream) {
     uptr v10;
     SJCK loc_8;
     arg0->header_level = 2;
-    arg0->gop_count = arg0->gop_count + 1;
+    arg0->condition_state.decoder.picture.group_count = arg0->condition_state.decoder.picture.group_count + 1;
     sj->interface->get_chunk(sj, 1, 0x7FFFFFFF, &arg0->header_chunk);
     v1 = (((~0x3) & ((uptr)arg0->header_chunk.data)));
     v2 = *(u32 *)((u8 *)v1 + 4);
@@ -774,12 +690,12 @@ s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream) {
     v5 = (v2 << 25);
     v3 += 25;
     }
-    arg0->time_pictures = (v6 & 0x3F);
-    arg0->time_seconds = ((v6 >> 6) & 0x3F);
-    arg0->time_minutes = ((v6 >> 13) & 0x3F);
-    arg0->time_hours = ((v6 >> 19) & 0x1F);
-    arg0->drop_frame = ((u32)v6 >> 24);
-    arg0->closed_gop = ((u32)v5 >> 31);
+    arg0->condition_state.decoder.picture.time_code_pictures = (v6 & 0x3F);
+    arg0->condition_state.decoder.picture.time_code_seconds = ((v6 >> 6) & 0x3F);
+    arg0->condition_state.decoder.picture.time_code_minutes = ((v6 >> 13) & 0x3F);
+    arg0->condition_state.decoder.picture.time_code_hours = ((v6 >> 19) & 0x1F);
+    arg0->condition_state.decoder.picture.drop_frame_flag = ((u32)v6 >> 24);
+    arg0->link_flag_0 = ((u32)v5 >> 31);
     if (v3 == 31) {
     v5 = v4.value;
     v3 = 0;
@@ -789,16 +705,16 @@ s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream) {
     v5 = v6;
     v3++;
     }
-    arg0->broken_link = ((u32)v5 >> 31);
+    arg0->link_flag_1 = ((u32)v5 >> 31);
     if (v3 == 31) {
     v3 = 0;
     v1 = ((4) + (v1));
     } else {
     v3++;
     }
-    arg0->bit_offset = (v3 & 0x7);
+    arg0->field_12d0 = (v3 & 0x7);
     v8 = (uptr)arg0->header_chunk.data;
-    v9 = (v3 - arg0->bit_offset);
+    v9 = (v3 - arg0->field_12d0);
     v1 = (v1 + ((s32)(v9 + 7) >> 3));
     fn_800589BC(&arg0->header_chunk, ((v1 - 8) - v8), &arg0->header_chunk, &loc_8);
     /* retail reuses the data-pointer temporary for the interface pointer */
@@ -858,7 +774,7 @@ s32 fn_12_B9E8(MPVHandle *arg0, SJ *stream) {
 
 /* as in fn_12_B598, the end-of-header byte count needs the explicit temporaries kept */
 #pragma opt_propagation off
-int fn_12_BBC0(MPVHandle *context, SJ *stream) {
+int fn_12_BBC0(MPVContext_u1 *context, SJ *stream) {
     SJCK remainder;
     s32 width;
     s32 i;
@@ -899,43 +815,43 @@ int fn_12_BBC0(MPVHandle *context, SJ *stream) {
     next = *p++;
     current = word;
 
-    GET_BITS(12, context->width)
-    GET_BITS(12, context->height)
-    GET_BITS(4, context->aspect_ratio)
+    GET_BITS(12, context->condition_state.decoder.picture.width)
+    GET_BITS(12, context->condition_state.decoder.picture.height)
+    GET_BITS(4, context->field_2A4)
     GET_BITS(4, value)
-    context->frame_rate_code = value;
+    context->condition_state.decoder.picture.frame_rate_code = value;
     GET_BITS(18, context->bit_rate)
     SKIP_BITS(1)
-    GET_BITS(10, context->vbv_buffer_size)
-    GET_BIT(context->constrained)
+    GET_BITS(10, context->vbv_buffer_units)
+    GET_BIT(context->field_2B0)
     GET_BIT(flag)
     if (flag != 0) {
         for (i = 0; i < 64; i++) {
             GET_BITS(8, value)
-            context->intra_quantizer_matrix[lbl_12_bss_4E00[i]] = value;
+            context->intra_quant_matrix[lbl_12_bss_4E00[i]] = value;
         }
     } else {
-        fn_12_33364((u32 *)context->intra_quantizer_matrix, lbl_12_bss_4DC0, 16);
+        fn_12_33364((u32 *)context->intra_quant_matrix, lbl_12_bss_4DC0, 16);
     }
     GET_BIT(flag)
     if (flag != 0) {
         for (j = 0; j < 64; j++) {
             GET_BITS(8, value)
-            context->non_intra_quantizer_matrix[lbl_12_bss_4E00[j]] = value;
+            context->nonintra_quant_matrix[lbl_12_bss_4E00[j]] = value;
         }
     } else {
-        fn_12_33428((u32 *)context->non_intra_quantizer_matrix, 0x10101010, 16);
+        fn_12_33428((u32 *)context->nonintra_quant_matrix, 0x10101010, 16);
     }
 
-    context->mb_width = (context->width + 15) >> 4;
-    context->mb_height = (context->height + 15) >> 4;
-    context->mb_count = context->mb_height * context->mb_width - 1;
+    context->condition_state.decoder.picture.macroblocks_per_row = (context->condition_state.decoder.picture.width + 15) >> 4;
+    context->condition_state.decoder.picture.macroblock_rows = (context->condition_state.decoder.picture.height + 15) >> 4;
+    context->last_macroblock_index = context->condition_state.decoder.picture.macroblock_rows * context->condition_state.decoder.picture.macroblocks_per_row - 1;
     /* the bit-window words are dead here and are reused below: next as the table index, current/word as the
      * cursor and end of the 0x654 two-byte entries at 0x1344, j/i as the two counters (retail's register
      * assignment follows that reuse) */
-    width = context->mb_width;
-    next = context->conditions[6] != 3;
-    if (width * context->mb_height < 0x654) {
+    width = context->condition_state.decoder.picture.macroblocks_per_row;
+    next = context->condition_state.conditions[6] != 3;
+    if (width * context->condition_state.decoder.picture.macroblock_rows < 0x654) {
         MB_CURSOR = (uptr)context->mb_position[0];
         MB_END = MB_CURSOR + 0xca8;
         j = 0;
@@ -950,14 +866,14 @@ int fn_12_BBC0(MPVHandle *context, SJ *stream) {
             MB_CURSOR += 2;
             i++;
         }
-        context->func_290 = lbl_12_rodata_7A4[next];
+        context->get_offsets = (__typeof__(context->get_offsets))lbl_12_rodata_7A4[next];
     } else {
-        context->func_290 = lbl_12_rodata_7AC[next];
+        context->get_offsets = (__typeof__(context->get_offsets))lbl_12_rodata_7AC[next];
     }
 
-    context->bit_offset = shift & 7;
+    context->field_12d0 = shift & 7;
     data = context->header_chunk.data;
-    whole = shift - context->bit_offset;
+    whole = shift - context->field_12d0;
     p = (u32 *)((uptr)p + ((whole + 7) >> 3));
     fn_800589BC(&context->header_chunk, ((uptr)p - 8) - (uptr)data, &context->header_chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &context->header_chunk);
@@ -1021,43 +937,43 @@ static inline int mpvhdec_ReadDelimSj(SJ *stream) {
     return delimiter_type;
 }
 
-static inline int mpvhdec_DetectDecoderMode(MPVHandle *context, const u8 *data, int length) {
+static inline int mpvhdec_DetectDecoderMode(MPVContext_u1 *context, const u8 *data, int length) {
     const u8 *delimiter;
     int delimiter_type;
-    if (context->decoder_mode != 0) {
-        return context->decoder_mode;
+    if (context->field_12d4 != 0) {
+        return context->field_12d4;
     }
     delimiter = fn_12_A0D8((u8 *)data, length, 0x40);
     if (delimiter == 0) {
-        return context->decoder_mode;
+        return context->field_12d4;
     }
     delimiter += 4;
     delimiter = fn_12_A0D8((u8 *)delimiter, length - (delimiter - data), -1);
     if (delimiter == 0) {
-        return context->decoder_mode;
+        return context->field_12d4;
     }
     delimiter_type = fn_12_A2C4(delimiter);
     if (delimiter_type & 0x10) {
-        context->decoder_mode = 2;
+        context->field_12d4 = 2;
     } else if (delimiter_type != 0) {
-        context->decoder_mode = 1;
+        context->field_12d4 = 1;
     }
-    return context->decoder_mode;
+    return context->field_12d4;
 }
 
-static inline int mpvhdec_SeekPictureData(MPVHandle *context, SJ *stream, int wanted_mask) {
+static inline int mpvhdec_SeekPictureData(MPVContext_u1 *context, SJ *stream, int wanted_mask) {
     int condition;
     int error;
     int delimiter_type;
-    condition = context->conditions[1];
-    if (context->unk_12c0 != 0) {
-        context->unk_12c0 = 0;
-        context->unk_12c4++;
-        context->unk_22c++;
+    condition = context->condition_state.conditions[1];
+    if (context->field_12c0 != 0) {
+        context->field_12c0 = 0;
+        context->field_12c4++;
+        context->error_info.field_0C++;
         if (condition == 0) {
             return -2;
         }
-        context->unk_230++;
+        context->error_info.field_10++;
     }
     if (condition == 0) {
         error = -2;
@@ -1109,7 +1025,7 @@ static inline int mpvhdec_GoNextDelimSj(SJ *stream) {
     return delimiter_type;
 }
 
-static inline void mpvhdec_ConsumeDelim(MPVHandle *context, SJ *stream) {
+static inline void mpvhdec_ConsumeDelim(MPVContext_u1 *context, SJ *stream) {
     SJCK remainder;
     s32 bits;
     u32 *p;
@@ -1128,8 +1044,8 @@ static inline void mpvhdec_ConsumeDelim(MPVHandle *context, SJ *stream) {
     if (bits) {
         initial <<= bits;
     }
-    context->bit_offset = bits & 7;
-    cnt = (bits - context->bit_offset + 7) >> 3;
+    context->field_12d0 = bits & 7;
+    cnt = (bits - context->field_12d0 + 7) >> 3;
     cursor = (u8 *)(p - 1) + cnt;
     fn_800589BC(&context->header_chunk, cursor - context->header_chunk.data, &context->header_chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &context->header_chunk);
@@ -1137,7 +1053,7 @@ static inline void mpvhdec_ConsumeDelim(MPVHandle *context, SJ *stream) {
     mpvhdec_GoNextDelimSj(stream);
 }
 
-static inline void mpvhdec_ConsumeUserData(MPVHandle *context, SJ *stream) {
+static inline void mpvhdec_ConsumeUserData(MPVContext_u1 *context, SJ *stream) {
     SJCK remainder;
     s32 bits;
     u32 *p;
@@ -1157,8 +1073,8 @@ static inline void mpvhdec_ConsumeUserData(MPVHandle *context, SJ *stream) {
         initial <<= bits;
     }
     fn_12_B3E0(context, context->header_chunk.data, context->header_chunk.len);
-    context->bit_offset = bits & 7;
-    cnt = (bits - context->bit_offset + 7) >> 3;
+    context->field_12d0 = bits & 7;
+    cnt = (bits - context->field_12d0 + 7) >> 3;
     cursor = (u8 *)(p - 1) + cnt;
     fn_800589BC(&context->header_chunk, cursor - context->header_chunk.data, &context->header_chunk, &remainder);
     stream->interface->put_chunk(stream, 0, &context->header_chunk);
@@ -1167,7 +1083,7 @@ static inline void mpvhdec_ConsumeUserData(MPVHandle *context, SJ *stream) {
 }
 
 int fn_12_C2C8(void *handle, SJ *stream) {
-    MPVHandle *context = handle;
+    MPVContext_u1 *context = handle;
     SJCK initial_chunk;
     SJCK chunk;
     const u8 *chunk_data;
@@ -1220,7 +1136,7 @@ int fn_12_C2C8(void *handle, SJ *stream) {
 
 /* fzgx:begin fn_12_CA60 */
 /* --- rel/movie_module/fn_12_CA60.c --- */
-void fn_12_CA60(MPVHandle *self, void **buffer, s32 *size) {
+void fn_12_CA60(MPVContext_u1 *self, void **buffer, s32 *size) {
     if (buffer != 0) {
         *buffer = self->picture_user_buffer;
     }
@@ -1232,7 +1148,7 @@ void fn_12_CA60(MPVHandle *self, void **buffer, s32 *size) {
 
 /* fzgx:begin fn_12_CA84 */
 /* --- rel/movie_module/fn_12_CA84.c --- */
-void fn_12_CA84(MPVHandle *self, void *buffer, s32 capacity) {
+void fn_12_CA84(MPVContext_u1 *self, void *buffer, s32 capacity) {
     self->picture_user_buffer = buffer;
     self->picture_user_capacity = capacity;
     self->picture_user_size = 0;
@@ -1241,7 +1157,7 @@ void fn_12_CA84(MPVHandle *self, void *buffer, s32 capacity) {
 
 /* fzgx:begin fn_12_CA98 */
 /* --- rel/movie_module/fn_12_CA98.c --- */
-void fn_12_CA98(MPVHandle *self, s32 index, SJ *stream, void (*callback)(void *argument, int index),
+void fn_12_CA98(MPVContext_u1 *self, s32 index, SJ *stream, void (*callback)(void *argument, int index),
                 void *callback_argument) {
     MPVUserStream *entry = &self->user_streams[index];
     entry->stream = stream;

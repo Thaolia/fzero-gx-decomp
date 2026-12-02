@@ -20,17 +20,11 @@ void fn_12_35F0(void) {
 }
 
 /* --- rel/movie_module/fn_12_3630.c --- */
-typedef struct MovieData {
-    u8 _pad0[0x3c];
-    f32 value0;
-    f32 value1;
-} MovieData;
-
 extern const f32 lbl_12_rodata_4E8;
 
-s32 fn_12_3630(const MovieData *movie) {
-    f32 value0 = movie->value0;
-    f32 value1 = movie->value1;
+s32 fn_12_3630(const SFXZObject *movie) {
+    f32 value0 = movie->near_clip;
+    f32 value1 = movie->far_clip;
     s32 result = 1;
 
     if (lbl_12_rodata_4E8 == value0 && lbl_12_rodata_4E8 == value1) {
@@ -40,9 +34,9 @@ s32 fn_12_3630(const MovieData *movie) {
 }
 
 /* --- rel/movie_module/fn_12_365C.c --- */
-void fn_12_365C(const MovieData *movie, f32 *out0, f32 *out1) {
-    *out0 = movie->value0;
-    *out1 = movie->value1;
+void fn_12_365C(const SFXZObject *movie, f32 *out0, f32 *out1) {
+    *out0 = movie->near_clip;
+    *out1 = movie->far_clip;
 }
 
 /* --- rel/movie_module/fn_12_3670.c --- */
@@ -51,7 +45,7 @@ extern u32 lbl_12_rodata_4F0;
 extern void fn_12_309C(uptr, uptr, uptr);
 
 
-void fn_12_3670(void *arg0, f32 farg0, f32 farg1) {
+void fn_12_3670(SFXZObject *arg0, f32 farg0, f32 farg1) {
     s32 var_r0;
 
     var_r0 = 1;
@@ -64,8 +58,8 @@ void fn_12_3670(void *arg0, f32 farg0, f32 farg1) {
     if (var_r0 != 1) {
         fn_12_309C(0U, 0U, (uptr)(&lbl_12_rodata_4F0));
     }
-    (*(f32 *)((u8 *)(arg0) + 60)) = farg0;
-    (*(f32 *)((u8 *)(arg0) + 64)) = farg1;
+    arg0->near_clip = farg0;
+    arg0->far_clip = farg1;
 }
 
 /* --- rel/movie_module/fn_12_3710.c --- */
@@ -75,7 +69,7 @@ extern s32 sscanf(char *dst, const char *fmt, ...);
 extern s32 fn_12_308C(void);
 extern void fn_12_3DB8(SFXZObject *object, u32 near_z, u32 far_z, u32 *table);
 extern void sfxzmv_MakeOrgZ32TblByDirect(SFXZObject *object, u32 near_z, u32 far_z, u32 *table);
-extern u32 lbl_12_bss_568[];
+extern SFXZPool lbl_12_bss_568;
 
 /* retail .rodata 0x4E8-0x51F (SFXZ_SetZclip's literals and error string), then this function's doubles, which
  * retail pools ahead of its strings */
@@ -121,7 +115,7 @@ static inline void fn_12_3710_make(SFXZObject *object, u32 near_z, u32 far_z, u3
     }
     near_clip = object->near_clip;
     far_clip = object->far_clip;
-    if ((s32)lbl_12_bss_568[1] == 1) {
+    if (lbl_12_bss_568.zmode == 1) {
         for (i = 0; i < 0x100; i++) {
             table[i] = z_table[i] & 0x7FFFFF80;
             table[i] <<= 1;
@@ -202,7 +196,7 @@ static inline void fn_12_3A64_make(SFXZObject *object, u32 near_z, u32 far_z, u1
     }
     near_clip = object->near_clip;
     far_clip = object->far_clip;
-    if ((s32)lbl_12_bss_568[1] == 1) {
+    if (lbl_12_bss_568.zmode == 1) {
         for (i = 0; i < 0x100; i++) {
             table[i] = z_table[i] >> 15;
         }

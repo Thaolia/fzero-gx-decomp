@@ -2,6 +2,7 @@
 #include "ppc_ops.h"
 #include "sofdec/mpvabdec.h"
 #include "ppc_lc.h"
+#include "sofdec/mpv_context.h"
 
 struct fn_12_CCC4_lbl_12_bss_528C {
     u8 pad_0[0x50];
@@ -26,12 +27,7 @@ struct fn_12_CCC4_lbl_12_bss_6908 {
 
 typedef s32 MovieCallback;
 
-typedef struct MovieObject {
-    u8 pad_0000[0x188];
-    s32 state;
-    u8 pad_018c[4];
-    MovieCallback callbacks[1];
-} MovieObject;
+typedef MPVContext_u1 MovieObject;
 extern uptr lbl_12_bss_5280;
 extern void fn_12_CBC4(void);
 extern uptr lbl_12_bss_528C[25];
@@ -74,7 +70,7 @@ extern void DCT_FsriInitScaleTbl(float scale_table[64]);
 extern void fn_12_20188(void);
 extern u32 PPCMfhid2(void);
 
-/* The asm unit fn_12_D0B8 (MPV library init): id decoder slots of 0x2000 bytes from the 32-byte
+/* The asm unit fn_12_D0B8 (MPV library init): id decoder contexts (MPVContext_u1, 0x2000 bytes on PowerPC) from the 32-byte
  * aligned work buffer, then the shared work area. HID2 bit 3 (0x10000000, locked cache enabled) is
  * kept only when the first word of lbl_12_bss_4E78 is set; with it, 13 x 7 cache lines of the
  * shared area are allocated and zeroed in the locked cache. lbl_12_bss_4E78 + 4 is the clamp table
@@ -99,7 +95,7 @@ s32 fn_12_D0B8(s32 id, void *buf) {
         err = fn_12_A660(0, 0xFF03FF01);
     } else if (fn_12_11168() != 0) {
         err = fn_12_A660(0, 0xFF03FF03);
-    } else if (0x2000 > 0x2000) {
+    } else if (MPV_WORK_AREA_SIZE > 0x2000) {
         err = fn_12_A660(0, 0xFF03FF01);
     } else if (lbl_12_rodata_8E4.at_40 != 0x5A5A5A5A) {
         err = fn_12_A660(0, 0xFF03FF02);
@@ -124,8 +120,8 @@ s32 fn_12_D0B8(s32 id, void *buf) {
         base |= 0x02000000;
     }
     slots = (u8 *)((base + 0x1F) & ~(uptr)0x1F);
-    fn_12_33428((u32 *)slots, 0, ((u32)(id << 13) + 0x2000) >> 2);
-    work = slots + (id << 13);
+    fn_12_33428((u32 *)slots, 0, ((u32)(id * sizeof(MPVContext_u1)) + MPV_WORK_AREA_SIZE) >> 2);
+    work = slots + id * sizeof(MPVContext_u1);
     shared = work + 0x14A0;
     if ((lbl_12_bss_528C[18] & 0x10000000) != 0) {
         off = 0;
@@ -192,8 +188,8 @@ s32 fn_12_D0B8(s32 id, void *buf) {
     n = (s32)lbl_12_bss_528C[21];
     slot = (u8 *)lbl_12_bss_528C[22];
     for (i = 0; i < n; i++) {
-        *(s32 *)(slot + 0x188) = 1;
-        slot += 0x2000;
+        ((MPVContext_u1 *)slot)->state = 1;
+        slot += sizeof(MPVContext_u1);
     }
     DCT_FsriInit();
     DCT_FsriInitScaleTbl((float *)(shared + 0x60));
@@ -214,7 +210,7 @@ s32 fn_12_CAB4(void *arg0) {
     v0 = -1;
     return v0;
     }
-    v1 = *(u32 *)((u8 *)v0 + 392);
+    v1 = ((MPVContext_u1 *)v0)->state;
     v0 = (v1 - 2);
     v0 = ((s32)(v0 | (2 - v1)) >> 31);
     return v0;
@@ -231,6 +227,8 @@ typedef struct MovieManager {
 } MovieManager;
 
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
     MovieCallback *callbacks = 0;
     MovieManager *manager;
@@ -250,9 +248,9 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
         object = manager->objects;
         for (i = 0; i < count; i++) {
             if (object->state == 2) {
-                object->callbacks[index] = value;
+                object->condition_state.conditions[index] = value;
             }
-            object = (MovieObject *)((u8 *)object + 0x2000);
+            object = (MovieObject *)((u8 *)object + sizeof(MovieObject));
         }
         callbacks = (MovieCallback *)lbl_12_bss_528C;
     } else {
@@ -267,11 +265,50 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
         if (result != 0) {
             return fn_12_A660(0, 0xff030202);
         }
-        callbacks = movie->callbacks;
+        callbacks = (MovieCallback *)movie->condition_state.conditions;
     }
     callbacks[index] = value;
     return 0;
 }
+#else
+s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
+    MovieObject *object;
+    s32 count;
+    s32 i;
+    s32 result;
+    void (*default_callback)(void) = fn_12_CBC4;
+
+    /* Condition 8 is the decoder callback, a pointer wider than the 32-bit value; the library
+       defaults are uptr slots (lbl_12_bss_528C). */
+    if (movie == 0) {
+        count = (s32)lbl_12_bss_528C[21];
+        object = (MovieObject *)lbl_12_bss_528C[22];
+        for (i = 0; i < count; i++) {
+            if (object->state == 2) {
+                if (index == 8) {
+                    object->condition_state.decoder.callback = (void (*)(void *))default_callback;
+                } else {
+                    object->condition_state.conditions[index] = callback;
+                }
+            }
+            object = (MovieObject *)((u8 *)object + sizeof(MovieObject));
+        }
+        lbl_12_bss_528C[index] = (index == 8 && callback == 0) ? (uptr)default_callback : (uptr)callback;
+    } else {
+        lbl_12_bss_5280 = (uptr)movie;
+        result = (movie->state != 2) ? -1 : 0;
+        if (result != 0) {
+            return fn_12_A660(0, 0xff030202);
+        }
+        if (index == 8) {
+            movie->condition_state.decoder.callback = (void (*)(void *))default_callback;
+        } else {
+            movie->condition_state.conditions[index] = callback;
+        }
+    }
+    return 0;
+}
+#endif
 /* fzgx:end fn_12_CAE4 */
 
 /* fzgx:begin fn_12_CBC4 */
@@ -294,7 +331,7 @@ s32 fn_12_CBC8(uptr arg0) {
     (((uptr *)&lbl_12_bss_5280))[0] = movie;
     if (movie == 0) {
         t0 = -1;
-    } else if (*(s32 *)((u8 *)movie + 392) != 2) {
+    } else if (((MPVContext_u1 *)movie)->state != 2) {
         t0 = -1;
     } else {
         t0 = 0;
@@ -310,7 +347,7 @@ s32 fn_12_CBC8(uptr arg0) {
             v1 += 32;
         }
     }
-    *(u32 *)((u8 *)movie + 392) = 1;
+    ((MPVContext_u1 *)movie)->state = 1;
     return 0;
 }
 /* fzgx:end fn_12_CBC8 */
@@ -431,12 +468,7 @@ uptr fn_12_CCC4(uptr arg0) {
 
 /* fzgx:begin fn_12_CF2C */
 /* --- rel/movie_module/fn_12_CF2C.c --- */
-typedef struct MovieSlot {
-    u8 pad_0[0x188];
-    s32 active;
-    u8 pad_18C[0x1300 - 0x18C];
-    u32 unk_1300;
-} MovieSlot;
+typedef MPVContext_u1 MovieSlot;
 
 
 static inline MovieSlot *movie_find_slot(void) {
@@ -445,10 +477,10 @@ static inline MovieSlot *movie_find_slot(void) {
 
     slot = (MovieSlot *)lbl_12_bss_528C[22];
     for (n = lbl_12_bss_528C[21]; n > 0; n--) {
-        if (slot->active == 1) {
+        if (slot->state == 1) {
             return slot;
         }
-        slot = (MovieSlot *)((u8 *)slot + 0x2000);
+        slot = (MovieSlot *)((u8 *)slot + sizeof(MovieSlot));
     }
     return NULL;
 }
@@ -499,7 +531,7 @@ void *fn_12_CF2C(void) {
     }
     movie_lc_clear(slot);
     slot = (MovieSlot *)fn_12_CCC4((uptr)slot);
-    slot->unk_1300 = ((u32)fn_12_2017C());
+    slot->field_1300 = ((u32)fn_12_2017C());
     return slot;
 }
 /* fzgx:end fn_12_CF2C */

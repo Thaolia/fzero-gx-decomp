@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sflib.h"
+#include "sofdec/sfd_movie.h"
 
 typedef struct MovieModule {
     u8 pad_0[0x48];
@@ -22,12 +23,11 @@ s32 fn_12_2D500(void *arg0, s32 arg1, void **arg2) {
     t1 = fn_12_24A88(v0, (0xFF000000 + 279));
     v0 = t1;
     } else {
-    v0 = ((uptr)arg0 + (arg1 * 68));
-    v0 = *(u32 *)((u8 *)v0 + 6824);
+    v0 = (uptr)SFD_TRANSPORT_CONTEXT(arg0, arg1);
     if (v0 == 0) {
     *arg2 = 0;
     } else {
-    *arg2 = (void *)(uptr)*(u32 *)((u8 *)v0 + 0);
+    *arg2 = *(void **)v0;
     }
     v0 = 0;
     }

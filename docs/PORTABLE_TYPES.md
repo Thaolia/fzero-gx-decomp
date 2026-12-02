@@ -138,6 +138,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| PENDING-A | Sofdec R2. `SfmpvWork` (`sfmpv_work.h`) types the Sfmpv work state of the movie object (0x1EC0, pointer members; 0x1B30 is derived from it) for sfd_mpv.c, fn_12_2A9DC.c, sfd_pl2.c. `sfd_transport.h` types the 9 transports (0x1AA0) and the 8 SJ buffers (0x1140; 0x1154 is an `SJ *`, the 0x1150 blocks are `SfdUserChannel`), with their pointers in the `host` extension; `fn_12_22390`/`fn_12_224FC` no longer write a 16-byte chunk into a `u32[2]`. The decoder pool is an array of `MPVContext_u1` (`MPV_POOL_SIZE`, device in `fn_12_CAE4`), `fn_12_975C` and `mpv_hdec.c` use the context type. `SfxHandle`/`SfxLibState` (`sfx_handle.h`) type the SFX handles and `lbl_12_bss_10` outside MWCC; `SFXZPool` types the z-clip pool. Devices 758 -> 759 here |
 | `88e28cf` | M-066 and pending R2 items. M-066: task pools were allocated at their PowerPC size (`fn_1_45D0(heap, 0x80C, ...)` then `fn_1_3CF0(..., 20)` overran heap 1 on LP64); every caller passes `TASK_POOL_SIZE(count)` (game.c, option `_prolog.c`, pilotpoint.c, replay_mode.c, car_colchg.c, interview.c, profile.c, movie.c). `lbl_1_bss_3BE0`'s generated type has its pointer fields (`typedefs.json`, `grid` is `s16 **`) and coli.c/coli_b.c read it instead of `ColiCourse` views. rob.c's remaining Rob views use `Fn8E7D0Car` (`RobLip`, `RobTrack`, `RobSlot`; `fn_1_98104` no longer truncates a name pointer); game.c/rob.c view `lbl_1_bss_6EAD0` as `SoundSystem` (`sound_system.h`; `AXPROFILE` moved to `ax_profile.h` so rob.c does not pull `layout_check.h`). The static display's model chain reads its entry words as 32-bit MMU handles (`FZGX_MMU_ADDR`); screen_effect_b.c's map entries are `{s32, u32}` (8 bytes on LP64) and the map handle is converted when stored. MWCC unchanged, no device |
 | `e8dfed5` | Sofdec R2. `MPVContext_u1` (`include/sofdec/mpv_context.h`, 0x2000 retail, CHECK_* under the 32-bit layout) is the one type of the MPV decoder context: mpv_cdec.c, mpv_umc.c, mpv_frm.c, mpv_dec.c, mpv_cmc.c, mpv_err.c, fn_12_6ECC.c read plane bases and blocks as pointer members (the old `mpv_frm.c` type had wrong offsets; `mpv_umc.c`'s `uptr local[2]` overran its stack slot on LP64). `SfdMovie` (`include/sofdec/sfd_movie.h`) keeps the 0x29D8-byte movie object at retail offsets and moves converted pointers to a `host` extension: the Sfmps work (0x1AEC, 11 views in sfd_mps.c) and the ADXT ops table (0x1C84/0x28B8, sfd_adxt.c, sfd_aoap.c); the allocation size is `sizeof` on the port. `fn_12_2D73C` returns `u32`; `fn_12_35D94` returns the SFX handle as `void *`. MWCC unchanged, no device |
 | `f89145b` | M-065 and the pending R2 items, ten `port-fixer` lots. M-065: `fn_1_B4AC0` (memcard.c) called the new state's handler as `*(uptr *)(table + (state << 2))` over `void *[41]`; it indexes the array. `Car` local views with PowerPC pads (`pad_0[0x3xx]`, strides `0x440`, raw `+820`/`+912`/`+928`/`+0x3B8`) become `Car`/`CarBody`/`CarPart` and their members in rob.c, game.c, driver*.c, coli*.c, phys.c, archive.c, shadowmap.c, accessory*.c, sound.c, bg_cas_c*, bg_for*, custom_memcard.c, car_colchg.c, sel*.c, profile.c, winning.c, story_mode_b.c, customize/*, effect*.c, ghost.c, memcard.c; `car_types.h` gains members split from pads (`CarPart.unk_0`, `CarBody.unk_4B0`/`4C5`/`510`/`514`, `Car.unk_398[2]`) and `CarBodyLinks` (the 0x484..0x4A0 pointer slots). The 0x360-byte static display record is `StaticDispRecord`/`StaticDispSet` (`static_disp_record.h`, pointer members), used by sel_static_disp*.c, sel*.c, customize, pilotpoint.c; the buffers and generated externs that hold sets are sized from it (`typedefs.json` `u8[n * sizeof(StaticDispSet)]`, `structs.py` includes the shared type). `ScreenEffectSlot` (`screen_effect_slot.h`) types screen_effect.c's 8-slot table; operation.c's pointer tables are indexed as arrays; memcard.c's card-object views share `CardRequestBuf` (`card_request.h`); `Obj_1_bss_6EAD0` fields are `void *` in five generated headers; rob.c's Rob object is `Fn8E7D0Car` (device in `fn_1_95238`: typed spellings renumber the unit's `@N` literals); sel_static_disp.c reads its MMU-handle table as `u32`. Particle leftovers: `bg_san_b.c` stores `unk_BD8` as an MMU handle, the `fn_1_103D28` chain reads `u32` links through `FZGX_MMU_ADDR`. `fn_1_12A6D8` returns `uptr`. `headers --dry-run` no longer writes. MWCC unchanged, devices 758 -> 759 |
@@ -226,27 +227,23 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Sofdec, R2 work of its own:
-  - the Sfmpv work state embedded in the movie object (0x1EC0..0x280C, pointed to by 0x1B30):
-    its pointer fields (decoder, `pair`/`bufs`, `ch[k].buf`/`slot`, lists at 0x128/0x12C, plane
-    rows at 0x100) and ~15 raw-offset readers in `sfd_mpv.c`, `fn_12_2A9DC.c`, `sfd_pl2.c`;
-    `sfd_mpv.c`'s own `MPVFrameBuffers` writes the planes as `int planes[10]` instead of the
-    `u8 *` of `mpv_context.h`;
-  - movie object words with no writer found (entry 0x2908, handler table 0x1830) and the
-    transport array (9 x 0x44 at 0x1A90 with its registry, `sfd_trn.c`/`sfd_mpv.c`/`sfd_set.c`);
-    the 8 SJ slots at 0x1144 + n*0x74 and the 0x1154 int/object ambiguity;
-  - the SFX handle (0x90-byte slots of `lbl_12_bss_10`, declared `uptr[300]` in `sfx_lib.c`
-    but defined `u32[300]`: an M-047-class mismatch) and its views in `sfx_cnv.c`/`mwsfdsfx.c`;
-  - MPV decoders are laid out 0x2000 apart (`mpv_lib.c` `id << 13`, `fn_12_CAB4` reads `+392`)
-    while `MPVContext_u1` grows past 0x2000 on LP64; `fn_12_975C` (mpv_dec.c) and `mpv_hdec.c`'s
-    `MPVHandle` still use their own views.
-- `stcoli.c` relocates the course collision file's pointers in place in 32-bit words: on LP64
-  the loader must build `ColiHeader` with real pointers.
-- rob.c: other local views of the Rob object (`Car92554`, `Fn8FE74Obj`/`Entry`, `Fn935E4Obj`,
-  `Owner`, `Fn197174Owner`); `fn_1_97F80` reads the `.ltt` track count natively (big-endian
-  on disc?); the device in `fn_1_95238` stays (typed spellings renumber `@N`). car.c,
-  driver*.c, effect.c, memcard.c and screen_effect_b.c keep 4-byte opaque `Fn195158Car`/
-  `Fn935E4Car` typedefs.
+- Course collision (`stcoli.c` builds a host `ColiHeader` outside the retail layout, types in
+  `coli_course.h`): about twenty readers (coli.c, coli_b.c, phys.c, background.c, accessory*.c,
+  bg_*.c, mdlload.c, cloth.c, enemy_ctrl.c, ranking_d.c, sel_static_disp_c.c, car_test_b.c) still
+  view `sub54` elements, the `unk_C` table and the cells through local PowerPC-offset structs and
+  read the big-endian blobs natively; the model trees (`fn_1_13A28`) are not relocated on the host
+  path. coli.c/coli_b.c's `Sig_fn_1_23640` record (0x118) grows on LP64 and its allocation size
+  is unchecked.
+- Sofdec: `sfd_uo.c` (transport 8 context, `fn_12_2269C` call), `sfd_ply.c` / `mwsfdsfx.c`
+  (`MwsPlayer` views, `fn_12_2BAE0` config by raw offsets), `sfd_mem.c` (`fn_12_224FC` with
+  `u32 *`), `fn_12_68C.c` (SFX handle at raw 0x30/0x60/0x64), `sud_lib.c` (`fn_12_5EC` takes a
+  pointer as `u32`), the alpha-object pool `lbl_12_bss_4C0` (`u32[42]`), `sfx_cnv.c`'s frame
+  layer (`SFXFrameInfo`, plane pointers read as `s32`), `fn_12_CCC4` (MPV context init by
+  PowerPC offsets), `fn_12_269E4`'s 32-bit output record (frame/user buffer addresses),
+  `SfdMpvInfo.buf0/buf1`, `fn_12_2A6FC.c`'s `MovieList` view of the Sfmpv work; some
+  `MPVContext_u1` member names do not match their offsets.
+- rob.c: partial views not tied to the Rob object (`EventNode` on the engine side,
+  `Fn1956B8Data`, `EventList`, `Config`).
 
 ## Platform hooks the port implements
 

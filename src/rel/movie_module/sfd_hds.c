@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 typedef struct MovieBuffer {
     u8 data[0x894];
@@ -24,15 +25,13 @@ s32 unk_80; s32 unk_84; s32 unk_88; s32 unk_8c;
 typedef struct fn_12_245C4_MovieModule {
     u8 pad_00[0x78];
     MovieBuffer buffer;
-    u8 pad_90c[0x2908 - 0x90c];
-    MovieData *movie;
+    u8 pad_90c[1];
 } fn_12_245C4_MovieModule;
 
 typedef struct fn_12_24670_MovieModule {
     u8 pad_00[0x78];
     MovieBuffer buffer;
-    u8 pad_90c[0x2908 - 0x90c];
-    MovieData *movie;
+    u8 pad_90c[1];
 } fn_12_24670_MovieModule;
 
 typedef struct fn_12_24570_MovieModule {
@@ -258,12 +257,12 @@ void fn_12_24570(fn_12_24570_MovieModule *self) {
 void fn_12_245C4(fn_12_245C4_MovieModule *self) {
     MovieBuffer *copy;
 
-    if (self->movie == 0) {
+    if (SFD_MOVIE_SEEK_SOURCE(self) == 0) {
         copy = 0;
     } else if (fn_12_24E94(self) > 0) {
         copy = 0;
     } else {
-        copy = &self->movie->buffer;
+        copy = &((MovieData *)SFD_MOVIE_SEEK_SOURCE(self))->buffer;
     }
 
     if (copy != 0) {
@@ -303,12 +302,12 @@ int fn_12_24670(fn_12_24670_MovieModule *self, void *arg, int size) {
     *(u32 *)((u8 *)self + 0x934) = *(u32 *)((u8 *)self + 0xa0);
     *(u32 *)((u8 *)self + 0x938) = *(u32 *)((u8 *)self + 0xa4);
 
-    if (self->movie == 0) {
+    if (SFD_MOVIE_SEEK_SOURCE(self) == 0) {
         copy = 0;
     } else if (fn_12_24E94( (fn_12_245C4_MovieModule *)(fn_12_24670_MovieModule *)(self)) > 0) {
         copy = 0;
     } else {
-        copy = (MovieBuffer *)((u8 *)self->movie + 0x0c);
+        copy = (MovieBuffer *)((u8 *)SFD_MOVIE_SEEK_SOURCE(self) + 0x0c);
     }
     if (copy != 0) {
         *copy = self->buffer;

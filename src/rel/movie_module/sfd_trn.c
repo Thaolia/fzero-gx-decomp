@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 struct fn_12_2F474_Movie {
     char pad0[0xb44];
@@ -102,24 +103,11 @@ struct Movie_u6 {
 };
 
 struct MovieItem_u6 {
-    char pad0[8];
-    void *field8;
-    void *fieldC;
-    void *field10;
-    void *field14;
-    char pad1[8];
-    void *field20;
+    const void *entries[SFD_TRANSPORT_COUNT];
 };
 
 struct MovieConfig {
-    char pad0[4];
-    u32 item0;
-    u32 item1;
-    u32 item2;
-    u32 item3;
-    u32 item4;
-    char pad1[8];
-    u32 item5;
+    const void *entries[SFD_TRANSPORT_COUNT];
 };
 
 typedef void (*Sig_fn_12_24A88_MovieCallback)(void *, s32);
@@ -144,18 +132,8 @@ extern s32 fn_12_24A88(Sig_fn_12_24A88_MovieObject *, s32);
 
 /* --- rel/movie_module/fn_12_2F1B4.c --- */
 /* --- rel/movie_module/fn_12_2F1B4.c --- */
-typedef struct MovieEntry {
-    int field_0;
-    char unk_4[0x40];
-} MovieEntry;
-
-typedef struct MovieModuleState_u3 {
-    char unk_0[0x1aac];
-    MovieEntry entries[1];
-} MovieModuleState_u3;
-
-int fn_12_2F1B4(MovieModuleState_u3 *state, int index) {
-    return state->entries[index].field_0 != 0;
+int fn_12_2F1B4(SfdMovie *movie, int index) {
+    return SFD_TRANSPORT_INTERFACE(movie, index) != 0;
 }
 /* fzgx:end fn_12_2F1B4 */
 
@@ -224,21 +202,10 @@ void fn_12_2F200(struct Movie_u4 *movie, int index, int value) {
 /* --- rel/movie_module/fn_12_2F210.c --- */
 typedef u32 (*fn_12_2F210_Fn0)(uptr, uptr, u32, u32);
 
-struct fn_12_2F210_arg0_1A90_E68 {
-    u8 pad_0[0x1C];
-    fn_12_2F210_Fn0 *unk_1C;
-    u8 pad_20[0x24];
-};
-
-struct fn_12_2F210_Arg0 {
-    u8 pad_0[0x1A90];
-    struct fn_12_2F210_arg0_1A90_E68 unk_1A90[1];
-};
-
-u32 fn_12_2F210(struct fn_12_2F210_Arg0 *arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4) {
+u32 fn_12_2F210(SfdMovie *arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4) {
     fn_12_2F210_Fn0 *callbacks;
 
-    callbacks = arg0->unk_1A90[arg1].unk_1C;
+    callbacks = (fn_12_2F210_Fn0 *)SFD_TRANSPORT_INTERFACE(arg0, arg1);
     if (callbacks == 0) {
         return 0;
     }
@@ -248,32 +215,20 @@ u32 fn_12_2F210(struct fn_12_2F210_Arg0 *arg0, u32 arg1, u32 arg2, uptr arg3, u3
 
 /* fzgx:begin fn_12_2F264 */
 /* --- rel/movie_module/fn_12_2F264.c --- */
-struct Movie_u5;
+typedef int (*MovieHandler)(SfdMovie *, int, int, int);
 
-typedef int (*MovieHandler)(struct Movie_u5 *, int, int, int);
-
-struct MovieItem_u5 {
-    char pad0[0xc];
-    MovieHandler *handlers;
-    char pad1[0x30];
-    char pad2[4];
-};
-
-struct Movie_u5 {
-    char pad0[0x1aa0];
-    struct MovieItem_u5 items[1];
-};
-
-int fn_12_2F264(struct Movie_u5 *movie, int index) {
+int fn_12_2F264(SfdMovie *movie, int index) {
     int i;
     int result;
-    struct MovieItem_u5 *item;
+    SfdTransportBody *item;
+    MovieHandler *handlers;
 
     result = 0;
-    item = movie->items;
+    item = &SFD_TRANSPORT(movie, 0);
     for (i = 0; i < 9; i++, item++) {
-        if (item->handlers != 0) {
-            result = item->handlers[index](movie, 0, 0, 0);
+        handlers = (MovieHandler *)SFD_TRANSPORT_INTERFACE_OF(item, movie, i);
+        if (handlers != 0) {
+            result = handlers[index](movie, 0, 0, 0);
             if (result != 0) {
                 break;
             }
@@ -294,14 +249,14 @@ struct MovieItem_u6 *item;
 {
     movie->field1190 = 1;
     movie->field1AF4 = 0;
-    if (item->field8 != 0) {
+    if (item->entries[2] != 0) {
         movie->field1AF8 = 1;
         movie->field1200 = 1;
         movie->field1204 = 2;
         movie->field1B38 = 1;
         movie->field1B3C = 3;
         movie->field12E8 = 2;
-        if (item->field10 != 0) {
+        if (item->entries[4] != 0) {
             movie->field12EC = 4;
             movie->field1BC0 = 3;
             movie->field1BC4 = 5;
@@ -316,14 +271,14 @@ struct MovieItem_u6 *item;
         fn_12_2D7DC( (u8 *)(void *)(movie), 5, 0);
         movie->fieldB44 = 0;
     }
-    if (item->fieldC != 0) {
+    if (item->entries[3] != 0) {
         movie->field1AFC = 2;
         movie->field1274 = 1;
         movie->field1278 = 3;
         movie->field1B7C = 2;
         movie->field1B80 = 4;
         movie->field135C = 3;
-        if (item->field14 != 0) {
+        if (item->entries[5] != 0) {
             movie->field1360 = 5;
             movie->field1C04 = 4;
             movie->field1C08 = 6;
@@ -338,7 +293,7 @@ struct MovieItem_u6 *item;
         fn_12_2D7DC( (u8 *)(void *)(movie), 6, 0);
         movie->fieldB48 = 0;
     }
-    if (item->field20 != 0) {
+    if (item->entries[8] != 0) {
         movie->field1B00 = 7;
         movie->field14B8 = 1;
         movie->field14BC = 8;
@@ -352,18 +307,18 @@ struct MovieItem_u6 *item;
 
 
 int fn_12_2F474(struct fn_12_2F474_Movie *movie, struct MovieConfig *config) {
-    if (config->item0 != 0) {
+    if (config->entries[1] != 0) {
         movie->value1ab4 = 0;
         movie->value118c = 0;
         fn_12_2F2F4((struct Movie_u6 *)movie, (struct MovieItem_u6 *)config);
-    } else if (config->item1 != 0) {
+    } else if (config->entries[2] != 0) {
         movie->value1ab4 = 1;
         movie->value1200 = 0;
         movie->value1204 = 2;
         movie->value1b38 = 1;
         movie->value1b3c = 3;
         movie->value12e8 = 2;
-        if (config->item3 != 0) {
+        if (config->entries[4] != 0) {
             movie->value12ec = 4;
             movie->value1bc0 = 3;
             movie->value1bc4 = 5;
@@ -376,14 +331,14 @@ int fn_12_2F474(struct fn_12_2F474_Movie *movie, struct MovieConfig *config) {
         }
         fn_12_2D7DC( (u8 *)(struct fn_12_2F474_Movie *)(movie), 6, 0);
         movie->result1 = 0;
-    } else if (config->item2 != 0) {
+    } else if (config->entries[3] != 0) {
         movie->value1ab4 = 2;
         movie->value1274 = 0;
         movie->value1278 = 3;
         movie->value1b7c = 2;
         movie->value1b80 = 4;
         movie->value135c = 3;
-        if (config->item4 != 0) {
+        if (config->entries[5] != 0) {
             movie->value1360 = 5;
             movie->value1c04 = 4;
             movie->value1c08 = 6;
@@ -396,7 +351,7 @@ int fn_12_2F474(struct fn_12_2F474_Movie *movie, struct MovieConfig *config) {
         }
         fn_12_2D7DC( (u8 *)(struct fn_12_2F474_Movie *)(movie), 5, 0);
         movie->result0 = 0;
-    } else if (config->item5 != 0) {
+    } else if (config->entries[8] != 0) {
         movie->value1ab4 = 7;
         movie->value14b8 = 0;
         movie->value14bc = 8;
@@ -473,6 +428,7 @@ struct Sig_fn_12_2F474_MovieConfig {
 };
 struct fn_12_2F63C_Arg2 { uptr unk_0; };
 #pragma opt_propagation off
+#if FZGX_RETAIL_LAYOUT
 s32 fn_12_2F63C(sptr arg0, sptr arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
     s32 neg = -1;
     u32 eight;
@@ -536,6 +492,31 @@ s32 fn_12_2F63C(sptr arg0, sptr arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
     }
     return v7;
 }
+#else
+/* The transport setup is a table of pointers here and the interface and context slots live in
+ * SfdMovie.host (sfd_transport.h): the same stores, entry by entry. */
+s32 fn_12_2F63C(sptr arg0, sptr arg1, struct fn_12_2F63C_Arg2 *arg2, s32 arg3) {
+    SfdMovie *movie = (SfdMovie *)arg0;
+    SfdTransportBody *transport = (SfdTransportBody *)arg1;
+    const SfdTransportSetupTable *setup = (const SfdTransportSetupTable *)arg2->unk_0;
+    int i;
+    for (i = 0; i < SFD_TRANSPORT_COUNT; i++, transport++) {
+        transport->prepared = 0;
+        transport->terminated = 0;
+        SFD_TRANSPORT_CONTEXT(movie, i) = 0;
+        SFD_TRANSPORT_INTERFACE(movie, i) = setup->entries[i];
+        transport->parameter_10 = 8;
+        transport->parameter_14 = 8;
+        transport->parameter_18 = 8;
+        transport->buffer_output3 = 8;
+        transport->state = -1;
+    }
+    if (fn_12_2F474((struct fn_12_2F474_Movie *)movie, (struct MovieConfig *)setup) != 0) {
+        return fn_12_24A88((Sig_fn_12_24A88_MovieObject *)movie, 0xFF000302);
+    }
+    return 0;
+}
+#endif
 #pragma opt_propagation on
 /* fzgx:end fn_12_2F63C */
 

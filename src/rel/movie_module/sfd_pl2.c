@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 struct fn_12_2AF5C_MovieModule {
     char pad_44[0x44];
@@ -9,15 +10,7 @@ struct fn_12_2AF5C_MovieModule {
     int field_54;
 };
 
-typedef struct MovieState_u5 {
-    u8 pad_0000[0x7c];
-    int field_007c;
-} MovieState_u5;
-
-typedef struct MovieModule_u5 {
-    u8 pad_0000[0x1b30];
-    struct MovieState_u5 *state;
-} MovieModule_u5;
+typedef struct SfdMovie MovieModule_u5;
 
 typedef u32 (*Sig_fn_12_2F210_fn_12_2F210_Fn0)(uptr, uptr, u32, u32);
 

@@ -1,35 +1,11 @@
 #include "types.h"
 #include "sofdec/sfx.h"
+#include "sofdec/sj.h"
 
 /* --- rel/movie_module/fn_12_3DB8.c --- */
-typedef struct SFXZObject_u0 SFXZObject_u0;
-
 extern const f32 lbl_12_rodata_570;
 
-typedef void (*SFXZConvertCallback)(u32 *source, void *destination, f32 near_clip, f32 far_clip);
-
-struct SFXZObject_u0 {
-    s32 active;
-    s32 z_bit;
-    s32 tag_info_set;
-    u8 *tag_data;
-    s32 tag_size;
-    u8 reserved_14[4];
-    s32 header_info_set;
-    u8 *header_data;
-    s32 header_size;
-    u8 reserved_24[4];
-    s32 frame_info_set;
-    u8 *frame_data;
-    s32 frame_size;
-    u8 reserved_34[8];
-    f32 near_clip;
-    f32 far_clip;
-    SFXZConvertCallback convert_callback;
-    void *field_48;
-};
-
-void fn_12_3DB8(SFXZObject_u0 *object, u32 near_z, u32 far_z, u32 *table) {
+void fn_12_3DB8(SFXZObject *object, u32 near_z, u32 far_z, u32 *table) {
     s32 i;
     s32 j;
     u8 *ccir_table;
@@ -131,77 +107,55 @@ void sfxzmv_MakeOrgZ32TblByDirect(SFXZObject *object, u32 near_z, u32 far_z, u32
 
 /* --- rel/movie_module/fn_12_47C8.c --- */
 extern const f32 lbl_12_rodata_4E8;
-extern void SJ_SearchTag(u32 *, const char *, const char *, u32 *);
+extern unsigned char *SJ_SearchTag(const SJCK *source, const char *tag, const char *terminator, SJCK *result);
 
-typedef struct MovieData {
-    u8 unk0[8];
-    u32 state;
-    u32 source;
-    u32 size;
-    u8 unk14[4];
-    u32 width;
-    u32 unk1c;
-    u32 unk20;
-    u8 unk24[4];
-    u32 height;
-    u32 unk2c;
-    u32 unk30;
-} MovieData;
-
-void fn_12_47C8(MovieData *movie, u32 source, u32 size) {
+void fn_12_47C8(SFXZObject *movie, u8 *source, u32 size) {
     const char *base = (const char *)&lbl_12_rodata_4E8;
-    u32 output[2];
-    u32 input[2];
+    SJCK output;
+    SJCK input;
 
-    movie->state = 1;
-    movie->source = source;
-    movie->size = size;
-    if (movie->source == 0) {
-        movie->width = 1;
-        movie->unk1c = 0;
-        movie->unk20 = 0;
-        movie->height = 1;
-        movie->unk2c = 0;
-        movie->unk30 = 0;
+    movie->tag_info_set = 1;
+    movie->tag_data = source;
+    movie->tag_size = size;
+    if (movie->tag_data == 0) {
+        movie->header_info_set = 1;
+        movie->header_data = 0;
+        movie->header_size = 0;
+        movie->frame_info_set = 1;
+        movie->frame_data = 0;
+        movie->frame_size = 0;
     } else {
-        input[0] = movie->source;
-        input[1] = movie->size;
-        SJ_SearchTag(input, base + 0x98, base + 0x60, output);
-        movie->width = 1;
-        movie->unk1c = output[0];
-        movie->unk20 = output[1];
-        SJ_SearchTag(input, base + 0xa0, base + 0x60, output);
-        movie->height = 1;
-        movie->unk2c = output[0];
-        movie->unk30 = output[1];
+        input.data = movie->tag_data;
+        input.len = movie->tag_size;
+        SJ_SearchTag(&input, base + 0x98, base + 0x60, &output);
+        movie->header_info_set = 1;
+        movie->header_data = output.data;
+        movie->header_size = output.len;
+        SJ_SearchTag(&input, base + 0xa0, base + 0x60, &output);
+        movie->frame_info_set = 1;
+        movie->frame_data = output.data;
+        movie->frame_size = output.len;
     }
 }
 
 /* --- rel/movie_module/fn_12_48A0.c --- */
-extern u32 lbl_12_bss_568[140];
+extern SFXZPool lbl_12_bss_568;
 
-void fn_12_48A0(u32 *value) {
+void fn_12_48A0(SFXZObject *value) {
     if (value != 0) {
-        *value = 0;
-        lbl_12_bss_568[0]--;
+        value->active = 0;
+        lbl_12_bss_568.count--;
     }
 }
 
 /* --- rel/movie_module/fn_12_48C4.c --- */
-typedef struct MovieEntry {
-    s32 active;
-    u8 unk04[0x38];
-    f32 unk3c;
-    f32 unk40;
-} MovieEntry;
-
-MovieEntry *fn_12_48C4(void) {
+SFXZObject *fn_12_48C4(void) {
     s32 count;
-    MovieEntry *entry;
-    MovieEntry *result;
+    SFXZObject *entry;
+    SFXZObject *result;
 
-    count = lbl_12_bss_568[2];
-    entry = (MovieEntry *)&lbl_12_bss_568[3];
+    count = lbl_12_bss_568.max_objects;
+    entry = lbl_12_bss_568.objects;
     for (; count > 0; count--) {
         if (entry->active == 0) {
             result = entry;
@@ -212,9 +166,9 @@ MovieEntry *fn_12_48C4(void) {
     result = 0;
 found:
     if (result != 0) {
-        result->unk3c = lbl_12_rodata_4E8;
-        result->unk40 = lbl_12_rodata_4E8;
-        lbl_12_bss_568[0]++;
+        result->near_clip = lbl_12_rodata_4E8;
+        result->far_clip = lbl_12_rodata_4E8;
+        lbl_12_bss_568.count++;
         result->active = 1;
     }
     return result;
@@ -229,7 +183,7 @@ void fn_12_4934(void) {
 extern void *memset(void *dest, int value, u32 size);
 
 void fn_12_4938(void) {
-    memset(lbl_12_bss_568, 0, 0x22c);
-    lbl_12_bss_568[2] = 8;
-    lbl_12_bss_568[1] = 0;
+    memset(&lbl_12_bss_568, 0, sizeof(SFXZPool) - sizeof(u32));
+    lbl_12_bss_568.max_objects = 8;
+    lbl_12_bss_568.zmode = 0;
 }

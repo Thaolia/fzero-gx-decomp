@@ -4,6 +4,7 @@
 #include "types.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
+#include "sofdec/sfd_transport.h"
 
 /* Hand-owned: the Sofdec movie object (SfdHandle), 0x29D8 bytes in retail, partially described.
  *
@@ -14,11 +15,14 @@
  * member below names has moved; sizeof(SfdMovie) is the allocation size on every target.
  *
  * Moved to `host`: the Sfmps work (0x1AEC pointer, which always points at the storage embedded at
- * 0x1D04, and the storage itself).
+ * 0x1D04, and the storage itself) and the Sfmpv work (0x1B30 pointer, which always points at the
+ * storage embedded at 0x1EC0, and the storage itself).
+ * Also moved (sfd_transport.h): the pointers of the 9 transports at 0x1AA0 (context, interface; the
+ * contexts above are transports 1, 2, 3 and 7), of the 8 buffers at 0x1140 (stream joint, memory,
+ * delimiters, user channels), the ADXT work (0x280C) and the seek source (0x2908, never written).
  * Still in the body as 32-bit slots although they hold or are used as pointers (need the same
- * treatment, in files this lot does not fully own): slot table 0x1144 + n * 0x74 (+0x10 object,
- * +0x14 chunk data address, +0x24 movie, +0x28 stream; the 16-byte chunks at 0x1150 + k * 0x10),
- * 0x1B30 (mpv context), 0x1C84 (adxt state), 0x1CC8 (uo slots), 0x2908 (hds entry), 0x2918... */
+ * treatment, in files this lot does not own): the user output slots of transport 8 (0x1CC8,
+ * sfd_uo.c), 0x2918... */
 typedef struct MpsHandle MpsHandle;
 
 typedef struct SfmpsWork {
@@ -51,21 +55,39 @@ typedef struct SfdAdxtOps {
     void *op_14;
 } SfdAdxtOps;
 
+/* The Sfmpv work (SfmpvWork, sfmpv_work.h): retail embeds it in the movie object at 0x1EC0 (0x94C
+ * bytes) and points the transport context slot at 0x1B30 to it. This header keeps it as raw storage
+ * (sfmpv_work.h pulls in the MPV decoder types, which some users define themselves); a file that
+ * names its members includes sfmpv_work.h. */
+typedef struct SfmpvWork SfmpvWork;
+
 #define SFD_MOVIE_WORK_SLOT 0x1AEC
 #define SFD_MOVIE_WORK_STORAGE 0x1D04
+#define SFD_MOVIE_MPV_SLOT 0x1B30
+#define SFD_MOVIE_MPV_STORAGE 0x1EC0
+#define SFD_MOVIE_MPV_SIZE 0x94C
+/* the host size of SfmpvWork, in pointers (sfmpv_work.h checks it) */
+#define SFD_MOVIE_MPV_HOST_SLOTS 0x180
 #define SFD_MOVIE_BODY_SIZE 0x29D8
 
 #if FZGX_RETAIL_LAYOUT
 typedef struct SfdMovie {
     u8 pad_0000[SFD_MOVIE_WORK_SLOT];
     SfmpsWork *work;
-    u8 pad_1AF0[SFD_MOVIE_WORK_STORAGE - 0x1AF0];
+    u8 pad_1AF0[SFD_MOVIE_MPV_SLOT - 0x1AF0];
+    SfmpvWork *mpv;
+    u8 pad_1B34[SFD_MOVIE_WORK_STORAGE - 0x1B34];
     SfmpsWork mps_work_storage;
-    u8 pad_1E50[SFD_MOVIE_BODY_SIZE - SFD_MOVIE_WORK_STORAGE - 0x14C];
+    u8 pad_1E50[SFD_MOVIE_MPV_STORAGE - SFD_MOVIE_WORK_STORAGE - 0x14C];
+    u8 mpv_work_storage[SFD_MOVIE_MPV_SIZE];
+    u8 pad_280C[SFD_MOVIE_BODY_SIZE - SFD_MOVIE_MPV_STORAGE - SFD_MOVIE_MPV_SIZE];
 } SfdMovie;
 #define SFD_MOVIE_WORK(m) (((SfdMovie *)(m))->work)
 #define SFD_MOVIE_WORK_STORE(m) (((SfdMovie *)(m))->mps_work_storage)
 #define SFD_MOVIE_SET_WORK(m, w) (SFD_MOVIE_WORK(m) = (w))
+#define SFD_MOVIE_MPV(m) (((SfdMovie *)(m))->mpv)
+#define SFD_MOVIE_MPV_STORE(m) (*(SfmpvWork *)((SfdMovie *)(m))->mpv_work_storage)
+#define SFD_MOVIE_SET_MPV(m, w) (SFD_MOVIE_MPV(m) = (w))
 #define SFD_MOVIE_ADXT_OPS(m) (*(SfdAdxtOps **)((u8 *)(m) + 0x1C84))
 #define SFD_MOVIE_ADXT_TABLE(m) ((SfdAdxtOps *)((u8 *)(m) + 0x28B8))
 #define SFD_MOVIE_SET_ADXT_OPS(m) (SFD_MOVIE_ADXT_OPS(m) = SFD_MOVIE_ADXT_TABLE(m))
@@ -74,20 +96,31 @@ CHECK_SIZE(SfmpsWork, 0x14C);
 CHECK_SIZE(SfdMovie, SFD_MOVIE_BODY_SIZE);
 CHECK_OFFSET(SfdMovie, work, SFD_MOVIE_WORK_SLOT);
 CHECK_OFFSET(SfdMovie, mps_work_storage, SFD_MOVIE_WORK_STORAGE);
+CHECK_OFFSET(SfdMovie, mpv, SFD_MOVIE_MPV_SLOT);
+CHECK_OFFSET(SfdMovie, mpv_work_storage, SFD_MOVIE_MPV_STORAGE);
 #else
 typedef struct SfdMovie {
     u8 body[SFD_MOVIE_BODY_SIZE];
     struct {
         SfmpsWork mps_work;
         SfdAdxtOps adxt_ops;
+        void *mpv_work[SFD_MOVIE_MPV_HOST_SLOTS];
+        /* sfd_transport.h: the pointers of the 9 transports, the 8 buffers, the ADXT work, the seek source */
+        SfdTransportHost transports[SFD_TRANSPORT_COUNT];
+        SfdBufferHost buffers[SFD_BUFFER_COUNT];
+        SfdAdxtWork adxt_work;
+        void *seek_source;
     } host;
 } SfdMovie;
 #define SFD_MOVIE_WORK(m) (&((SfdMovie *)(m))->host.mps_work)
 #define SFD_MOVIE_WORK_STORE(m) (((SfdMovie *)(m))->host.mps_work)
-#define SFD_MOVIE_SET_WORK(m, w) ((void)(m), (void)(w))
+#define SFD_MOVIE_SET_WORK(m, w) (SFD_TRANSPORT_CONTEXT(m, 1) = (w))
+#define SFD_MOVIE_MPV(m) ((SfmpvWork *)((SfdMovie *)(m))->host.mpv_work)
+#define SFD_MOVIE_MPV_STORE(m) (*SFD_MOVIE_MPV(m))
+#define SFD_MOVIE_SET_MPV(m, w) (SFD_TRANSPORT_CONTEXT(m, 2) = (w))
 #define SFD_MOVIE_ADXT_OPS(m) (&((SfdMovie *)(m))->host.adxt_ops)
 #define SFD_MOVIE_ADXT_TABLE(m) SFD_MOVIE_ADXT_OPS(m)
-#define SFD_MOVIE_SET_ADXT_OPS(m) ((void)(m))
+#define SFD_MOVIE_SET_ADXT_OPS(m) (SFD_TRANSPORT_CONTEXT(m, 7) = SFD_MOVIE_ADXT_TABLE(m))
 #endif
 
 /* The address `off` bytes past the work, for an object that retail reaches from the work pointer
