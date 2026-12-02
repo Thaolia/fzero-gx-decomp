@@ -1,4 +1,5 @@
 #include "types.h"
+#include "font_packet_tail.h"
 #include "rel/main_rel/task_pool.h"
 #include "game/main_rel/car_types.h"
 
@@ -42,7 +43,8 @@ typedef struct ColchgSelect {
 
 /* a menu panel (fn_1_8CED0 / fn_1_8D3F8) */
 typedef struct ColchgPanel {
-    u8 data[0x64];
+    u8 data[0x60];
+    uptr buffer; /* fn_1_8D0A4 stores the panel's texture buffer pointer here */
 } ColchgPanel;
 
 /* the panel template of lbl_1_rodata_26F8 */
@@ -51,6 +53,7 @@ typedef struct PanelTemplate {
     f32 x;
     f32 y;
     u32 rest[18];
+    FONT_PACKET_HOST_TAIL
 } PanelTemplate;
 
 typedef struct CarEntry {

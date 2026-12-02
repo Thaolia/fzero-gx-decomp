@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
@@ -14,7 +15,11 @@ typedef struct {
 
 typedef struct {
     s32 count; /* 0x00 */
+#if FZGX_RETAIL_LAYOUT
     u8 unk_04[4];
+#else
+    void *unk_04; /* TexFile's header pointer: this is the loader's TexFile (avload.c), 0x10 bytes on LP64 */
+#endif
     MdlEntry *entries; /* 0x08 */
     u32 unk_0C;
     u32 flags; /* 0x10 */

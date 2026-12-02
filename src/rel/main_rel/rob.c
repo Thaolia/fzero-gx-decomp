@@ -1,6 +1,9 @@
 #include "types.h"
+#include "fzgx_layout.h"
+#include "rel/customize/customize_slot.h"
 #include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/rob_car.h"
+#include "rel/main_rel/rob_size.h"
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/game_slot.h"
 #include "fzgx_endian.h"
@@ -330,7 +333,7 @@ typedef struct {
 /* fn_1_7F3AC */
 typedef struct Sig_fn_1_41418_Fn41418Data {
     u32 count;
-    char *strings;
+    u32 strings;
 } Sig_fn_1_41418_Fn41418Data;
 
 /* fn_1_7F3AC */
@@ -692,6 +695,10 @@ typedef struct {
 } Fn1_82C70_Record;
 
 /* fn_1_82C70 */
+#if !FZGX_RETAIL_LAYOUT
+/* the machine slot (four pointers at 0x10420) has its own host layout */
+typedef CustomizeMachineSlot Fn1_82C70_Work;
+#else
 typedef struct {
     Fn1_82C70_Car *unk_0;
     u8 unk_4;
@@ -705,6 +712,7 @@ typedef struct {
     void (*unk_1042C)(void *, void *);
     u8 pad_10430[0x10];
 } Fn1_82C70_Work;
+#endif
 
 /* fn_1_82C70 */
 typedef struct {
@@ -2404,6 +2412,7 @@ typedef Fn8E7D0Part Fn9012CPart;
 
 /* fn_1_9012C */
 typedef Fn8E7D0Car Fn9012CCar;
+typedef char fzgx_rob_size_check[sizeof(Fn8E7D0Car) == FZGX_ROB_SIZE ? 1 : -1];
 
 /* fn_1_9012C */
 typedef struct Fn9012CCamera {

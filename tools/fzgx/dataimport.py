@@ -1482,6 +1482,8 @@ def _install(p, records, scratch):
             r = group[0]
             unit = fresh.objdiff_unit_name(r['module'], r['source'])
             validate_padding([(item, '') for item in group], oracle._base_object(fresh, unit))
+        from . import lint_dataimport
+        lint_dataimport.record(p.version, groups)
     except BaseException:
         for path, data in before.items():
             if data is None:

@@ -131,7 +131,7 @@ void fn_1_4A00(s32 enabled, u8 mode, void *value) {
 /* fzgx:begin fn_1_4BB0 */
 void fn_1_4BB0(void) {
     if (lbl_1_data_2CDC.unk_3 & 1) {
-        u32 value = fn_1_435C(lbl_1_data_2CDC.unk_C);
+        uptr value = fn_1_435C(lbl_1_data_2CDC.unk_C);
         fn_1_426C(lbl_1_data_2CDC.unk_6);
         fn_1_435C(value);
     }
@@ -357,7 +357,7 @@ typedef struct {
 void fn_1_5124(uptr arg0, uptr arg1) {
     InitState *state = (InitState *)&lbl_1_bss_F68;
     u8 *data = lbl_1_data_32A8;
-    Obj_1_bss_F68_Target *allocated;
+    void *allocated; /* the live camera (0x1E0 bytes, no pointers), not an F68 state */
 
     if (FZGX_RUN(state->unk_0, lbl_1_bss_F68) != 0) {
         OSPanic((const char *)(FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318)), 0x69, (const char *)(FZGX_RUN_ADDR(data + 0x7c, lbl_1_data_3318 + 0xc)));
@@ -500,7 +500,7 @@ s8 fn_1_5370(s8 arg0, s32 arg1) {
     s8 old;
     u32 num = 0;
     u32 flag = 0;
-    u32 t;
+    uptr t;
     Item *item;
     u32 kind;
     f32 f;

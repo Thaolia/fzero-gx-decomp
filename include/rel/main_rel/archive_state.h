@@ -15,10 +15,22 @@
  * the checks are in data/lbl_1_bss_897A8.c.
  *
  * Members are named by their retail offset from lbl_1_bss_897A0. */
+/* The ARCHandle fn_8006A3DC fills holds pointers: 0x1C bytes at retail offset 0x4C, 0x30 bytes
+ * (src/dol/arc.c, 8-aligned) elsewhere, so the heap block that follows it moves too. */
+#include "fzgx_layout.h"
+#if FZGX_RETAIL_LAYOUT
+#define ARCHIVE_FILE_OFF 0x4C
+#define ARCHIVE_FILE_SIZE 0x1C
+#else
+#define ARCHIVE_FILE_OFF 0x50
+#define ARCHIVE_FILE_SIZE 0x30
+#endif
+#define ARCHIVE_DATA_OFF (ARCHIVE_FILE_OFF + ARCHIVE_FILE_SIZE)
+
 typedef struct ArchiveEntry {
     s32 state;        /* 1 while the slot is in use */
-    u8 pad_4[0x48];
-    u8 file[0x1C];    /* what fn_8006A3DC fills, at retail offset 0x4C */
+    u8 pad_4[ARCHIVE_FILE_OFF - 4];
+    u8 file[ARCHIVE_FILE_SIZE]; /* what fn_8006A3DC fills, at retail offset 0x4C */
     uptr data;        /* heap block holding the archive, at retail offset 0x68 */
 } ArchiveEntry;
 

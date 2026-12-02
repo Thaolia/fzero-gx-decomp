@@ -986,6 +986,7 @@ typedef struct {
 /* Packet templates are copied in full, including the callback and texture fields. */
 struct NameEntryPacketWords {
     u32 words[22];
+    FONT_PACKET_HOST_TAIL
 };
 /* Colors use a packed word at the font boundary and signed byte channels internally. */
 struct NameEntryColor {

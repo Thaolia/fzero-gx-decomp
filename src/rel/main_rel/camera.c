@@ -1838,7 +1838,7 @@ s32 camera_get_values(f32 *value0, f32 *value1) {
 
 /* fzgx:begin fn_1_8708 */
 typedef struct {
-    u8 pad_0[0x58];
+    u8 pad_0[LAYOUT_OFFSETOF(Obj_1_bss_F68_Target, unk_58)];
     f32 values[2][2];
 } fn_1_8708_View;
 

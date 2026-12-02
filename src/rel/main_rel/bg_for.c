@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
@@ -136,7 +137,11 @@ typedef struct {
     f32 speed;
     u8 pad_180[0x3C];
     Vec up;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_1C8[0x2D4];
+#else
+    u8 pad_1C8[0x2F0]; /* CarBody's pointer slots at host width: unk_49C is at 0x4B8 */
+#endif
     DFBBCLapInfo *lap_info;
 } DFBBCCar;
 

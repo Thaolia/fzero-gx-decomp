@@ -8,8 +8,10 @@ CHECK_OFFSET(ArchiveState, unk_4, 0x4);
 CHECK_OFFSET(ArchiveState, unk_8, 0x8);
 CHECK_OFFSET(ArchiveState, unk_C, 0xC);
 CHECK_SIZE(ArchiveEntry, 0x6C);
-CHECK_OFFSET_FIXED(ArchiveEntry, file, 0x4C);
-CHECK_OFFSET_FIXED(ArchiveEntry, data, 0x68);
+CHECK_OFFSET(ArchiveEntry, file, 0x4C);
+CHECK_OFFSET(ArchiveEntry, data, 0x68);
+CHECK_OFFSET_FIXED(ArchiveEntry, file, ARCHIVE_FILE_OFF);
+CHECK_OFFSET_FIXED(ArchiveEntry, data, ARCHIVE_DATA_OFF);
 CHECK_SIZE(ArchiveState, 0x1B40);
 
 

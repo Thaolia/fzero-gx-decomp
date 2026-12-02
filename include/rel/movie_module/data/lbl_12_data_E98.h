@@ -5,7 +5,7 @@
 
 typedef struct {
     u8 *at_0;
-    u32 at_4;
+    uptr at_4;
 } Data_lbl_12_data_E98;
 extern Data_lbl_12_data_E98 lbl_12_data_E98;
 

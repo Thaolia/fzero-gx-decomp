@@ -792,6 +792,7 @@ typedef struct {
 /* fn_1_CA8FC */
 typedef struct {
     u32 words[22];
+    FONT_PACKET_HOST_TAIL
 } fn_1_CA8FC_Copy88;
 
 /* fn_1_CADC4 */
@@ -849,6 +850,7 @@ struct Cb424_msg {
 	f32 unk_4;
 	f32 unk_8;
 	u32 unk_C[19];
+	FONT_PACKET_HOST_TAIL
 };
 
 /* fn_1_CB424 */

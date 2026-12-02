@@ -86,7 +86,13 @@ typedef struct fn_1_48D80_Sprite {
     f32 offsetX;
     FontColor color;
     FontColor addColor;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_40[0x10];
+#else
+    u8 pad_40[0x8];
+    void *pixels;     /* FontDrawPacket's pointers: draw is its vertex_callback */
+    void *secondary;
+#endif
     void (*draw)(struct fn_1_48D80_Sprite *, Vec3 *);
 } fn_1_48D80_Sprite;
 

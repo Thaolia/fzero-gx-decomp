@@ -78,7 +78,7 @@ static inline s32 version(struct fn_12_32EAC_Arg0 *arg0, u32 *major, u32 *minor)
     return 1;
 }
 s32 fn_12_32EAC(struct fn_12_32EAC_Arg0 *arg0, struct fn_12_32EAC_Arg1 *arg1) {
-    u32 v0;
+    uptr v0;
     u32 v2;
     u32 v3;
     arg1->unk_0 = 0;

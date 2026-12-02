@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_endian.h"
+#include "fzgx_layout.h"
 #pragma use_lmw_stmw on
 
 typedef void (*AdxGetWriteInfo)(void *, s32 *, s32 *, s32 *);
@@ -58,6 +59,7 @@ typedef struct AdxBasicDecoder {
     s16 raw_format_type;
 } AdxBasicDecoder;
 
+#if FZGX_RETAIL_LAYOUT
 typedef struct AdxBasicDecoderExt {
     AdxBasicDecoder base;
     s16 default_key[3];
@@ -72,6 +74,29 @@ typedef struct AdxBasicDecoderExt {
     s16 default_out_volume;
     s16 default_pan[2];
 } AdxBasicDecoderExt;
+#else
+/* The extension starts where retail's base ends (0x9C), in the padding AdxBasicDecoder gets once its
+ * pointers widen: the other adx units read the s16 at that offset as codec_type. */
+typedef struct AdxBasicDecoderExt {
+    union {
+        AdxBasicDecoder base;
+        struct {
+            u8 base_end[__builtin_offsetof(AdxBasicDecoder, raw_format_type) + sizeof(s16)];
+            s16 default_key[3];
+            s16 snapshot_key[3];
+            s16 delay_left[2];
+            s16 delay_right[2];
+            void *ahx_decoder;
+            s32 ahx_max_decoded_samples;
+            s32 ahx_max_decoded_blocks;
+            s32 ainf_length;
+            u8 ainf[16];
+            s16 default_out_volume;
+            s16 default_pan[2];
+        };
+    };
+} AdxBasicDecoderExt;
+#endif
 
 s32 lbl_8017A288;
 void *lbl_8017A288__fzgx_offset_4;
@@ -596,7 +621,7 @@ void fn_800455AC(AdxBasicDecoder *arg0, AdxGetWriteInfo arg1, void *arg2) {
     arg0->get_write_object = arg2;
 }
 
-s32 fn_800455B8(AdxBasicDecoderExt *arg0, u16 *arg1, sptr arg2) {
+s32 fn_800455B8(AdxBasicDecoderExt *arg0, u16 *arg1, s32 arg2) {
     if (FZGX_BE16_LOAD(arg1) == 0x8000) {
         return fn_800456A0(arg0, (s8 *)arg1, arg2);
     }

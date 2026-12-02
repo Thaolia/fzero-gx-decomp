@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 
 typedef struct AhxPlayer AhxPlayer;
 
@@ -25,10 +26,18 @@ typedef struct AhxAdxSjd {
 typedef struct AhxAdxt {
     u8 pad_0[4];
     AhxAdxSjd *sjd;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_8[8];
     void *input;
     u8 pad_14[4];
     u8 output[1];
+#else
+    /* ADXTHandle's host offsets: its SJ pointers widen */
+    u8 pad_10[0x10];
+    void *input;
+    u8 pad_28[8];
+    u8 output[1];
+#endif
 } AhxAdxt;
 
 typedef void (*AhxAdxtHook)(AhxAdxt *adxt);

@@ -84,7 +84,7 @@ struct fn_16_1038_State {
 
 typedef struct {
     u32 count;
-    char *strings;
+    u32 strings;
 } StringTable;
 
 typedef struct Course {
@@ -240,7 +240,7 @@ struct Screen {
     u32 j;
 };
 
-typedef struct Sig_fn_1_41488_Fn41488Data { u32 count; char *strings; } Sig_fn_1_41488_Fn41488Data;
+typedef struct Sig_fn_1_41488_Fn41488Data { u32 count; u32 strings; } Sig_fn_1_41488_Fn41488Data;
 
 typedef struct { u8 pad0[0x1c]; void *field_1c; } Sig_fn_1_933D8_CarObject;
 
@@ -315,7 +315,14 @@ typedef struct {
     u8 pad_18[0x14];
     f32 unk_2c;
     s32 unk_30;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_34[0x24];
+#else
+    /* FontDrawPacket's host layout (0x68): the rest is copied from lbl_1_rodata_26F8 and read by fn_1_4F734. */
+    u8 pad_34[0x14];
+    void *pad_48[3];
+    u32 pad_60;
+#endif
 } ProfilePacket;
 
 struct fn_16_607C_lbl_16_rodata_AC {

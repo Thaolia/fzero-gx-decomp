@@ -1,5 +1,8 @@
 #include "types.h"
+#include "rel/main_rel/rob_size.h"
+#include "fzgx_layout.h"
 #include "fzgx_interior.h"
+#include "rel/main_rel/car_panel.h"
 #include "rel/sel/globals.h"
 #include "rel/main_rel/static_disp_record.h"
 #include "game/main_rel/car_types.h"
@@ -115,10 +118,10 @@ extern u8 lbl_10_bss_4938E;
 extern u8 lbl_10_data_57C[0x20];
 
 // lbl_10_bss_51B7C: .bss size 0x1380, 4 refs from sel.c
-extern u8 lbl_10_bss_51B7C[0x1380];
+extern u8 lbl_10_bss_51B7C[4 * FZGX_ROB_SIZE];
 
 // lbl_10_bss_52EFC: .bss size 0x2700, 4 refs from sel.c
-extern u8 lbl_10_bss_52EFC[0x2700];
+extern u8 lbl_10_bss_52EFC[8 * FZGX_ROB_SIZE];
 
 // lbl_10_bss_5197C: .bss size 0x200, 4 refs from sel.c
 typedef struct {
@@ -129,8 +132,8 @@ typedef struct {
     u8 pad_38[0xC];
     f32 unk_44;  // 0 loads, 4 stores
     u8 pad_48[0x18];
-    u32 unk_60;  // 2 loads, 0 stores
-    u8 pad_64[0x12C];
+    uptr unk_60;  // 2 loads, 0 stores
+    u8 pad_64[0x190 - 0x60 - sizeof(uptr)];
 } Obj_10_bss_5197C;
 extern Obj_10_bss_5197C lbl_10_bss_5197C;
 
@@ -308,7 +311,7 @@ typedef FontColorRGBA SelRGBA;
 
 
 /* fn_10_D044 */
-struct fn_10_D044_Copy88 { u32 a[22]; };
+struct fn_10_D044_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_D044 */
 struct fn_10_D044_lbl_1_bss_8B3A0 {
     s16 unk_0;
@@ -534,7 +537,7 @@ typedef struct fn_10_3DE0_SelResult {
     fn_10_3DE0_SelObject *object;          /* 0x0 */
     u8 kind4;                   /* 0x4 */
     u8 pad05[0x10420 - 0x5];
-    u32 zero10420;              /* 0x10420 */
+    void *zero10420;            /* 0x10420 */
     void (*cb10424)(void);      /* 0x10424 */
     void (*cb10428)(void);      /* 0x10428 */
     void (*cb1042c)(void);      /* 0x1042c */
@@ -628,7 +631,7 @@ typedef struct {
     f32 unk_0C;
     u8 pad_10[0x20];
     u32 unk_30;
-    u8 pad_34[0x24];
+    u8 pad_34[sizeof(FontDrawPacket) - 0x34];
 } fn_10_10D2C_SelFontPacket;
 /* fn_10_D5D4 */
 typedef struct {
@@ -638,10 +641,10 @@ typedef struct {
     f32 unk_0C;
     u8 pad_10[0x20];
     u32 unk_30;
-    u8 pad_34[0x24];
+    u8 pad_34[sizeof(FontDrawPacket) - 0x34];
 } fn_10_10DB0_SelFontPacket;
 /* fn_10_D5D4 */
-struct fn_10_19F70_Copy88 { u32 a[22]; };
+struct fn_10_19F70_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_D5D4 */
 struct fn_10_13D64_lbl_10_rodata_158 {
     u8 pad_0[0x58];
@@ -731,8 +734,8 @@ typedef struct {
     u8 pad_38[0xC];
     f32 unk_44;
     u8 pad_48[0x18];
-    u32 unk_60;
-    u8 pad_64[0x19C];
+    uptr unk_60;
+    u8 pad_64[0x200 - 0x60 - sizeof(uptr)];
 } SelView;
 /* fn_10_D5D4 */
 typedef struct {
@@ -916,7 +919,7 @@ typedef struct fn_10_E600_PanelPacket {
     u8 pad_3c[sizeof(FontDrawPacket) - 0x3C];
 } fn_10_E600_PanelPacket;
 /* fn_10_F050 */
-struct fn_10_F050_Copy88 { u32 a[22]; };
+struct fn_10_F050_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_F050 */
 struct fn_10_F050_lbl_10_rodata_158 {
     u8 pad_0[0x44];
@@ -1229,7 +1232,7 @@ typedef struct SelSprite {
     u16 height;
     u32 image;
     u8 pad_38[0x28];
-    u32 format;
+    uptr format;
 } SelSprite;
 /* fn_10_13128 */
 typedef struct {
@@ -1341,7 +1344,7 @@ struct fn_10_13E18_fn_10_13E18_lbl_10_rodata_158 {
     f32 unk_49C;
 };
 /* fn_10_13ECC */
-struct fn_10_13ECC_Copy88 { u32 a[22]; };
+struct fn_10_13ECC_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_13ECC */
 struct fn_10_13ECC_Copy144 { u32 a[36]; };
 /* fn_10_13ECC */
@@ -1423,10 +1426,10 @@ typedef struct FontParams {
     u8 unk_00[0x30];
     u32 unk_30;
     f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
+    u8 unk_38[sizeof(FontDrawPacket) - 0x38];
 } FontParams;
 /* fn_10_1615C */
-struct fn_10_1615C_Copy88 { u32 a[22]; };
+struct fn_10_1615C_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_1615C */
 typedef struct { u8 field_0; u8 field_1; u16 field_2; u8 field_4; u8 pad_5[3]; u8 field_8; u8 field_9; u16 field_a; u8 field_c[3]; u8 field_f; u8 field_10; u8 field_11; u8 field_12; u8 pad_13; u16 field_14; u8 pad_16[2]; u16 field_18; u8 pad_1a[6]; } Sig_fn_1_128E8C_FnData;
 /* fn_10_1615C */
@@ -1462,7 +1465,7 @@ struct fn_10_1772C_SelEntry {
 /* fn_10_17814 */
 struct fn_10_17814_Color { u8 r,g,b,a; };
 /* fn_10_17814 */
-struct fn_10_17814_Copy88 { u32 a[22]; };
+struct fn_10_17814_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_17814 */
 struct fn_10_17814_lbl_1_bss_8B3A0 { u8 pad_0[0x9C]; s16 unk_9C; };
 /* fn_10_17E44 */
@@ -1477,7 +1480,7 @@ struct Sig_fn_1_52250_fn_1_52250_Arg1 {
     f32 unk_C;
 };
 /* fn_10_17E44 */
-struct fn_10_17E44_Copy88 { u32 a[22]; };
+struct fn_10_17E44_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_17E44 */
 struct fn_10_17E44_lbl_10_rodata_158 {
     u8 pad_0[0x44];
@@ -1639,7 +1642,7 @@ typedef struct {
 } SelCellRow;
 /* fn_10_1973C */
 typedef struct {
-    u32 w[22];
+    u32 w[sizeof(FontDrawPacket) / 4];
 } Packet;
 /* fn_10_1973C */
 typedef struct {
@@ -1647,7 +1650,13 @@ typedef struct {
     f32 pad_18[5];
     f32 field_2c;
     u32 field_30;
+#if FZGX_RETAIL_LAYOUT
     u32 pad_34[7];
+#else
+    u32 pad_34[5];
+    void *pixels;
+    void *secondary;
+#endif
     uptr field_50;
     f32 field_54;
 } SelFontCar;
@@ -1671,7 +1680,7 @@ typedef struct {
     u8 pad_38[0xc];
     f32 unk_44;
     u8 pad_48[0x18];
-    u32 unk_60;
+    uptr unk_60;
 } Obj_5197C;
 /* fn_10_19924 */
 typedef struct {
@@ -1687,7 +1696,7 @@ typedef struct {
     u32 unk_30;
     f32 unk_34;
     u32 color;
-    u8 pad_3C[0x1C];
+    u8 pad_3C[sizeof(FontDrawPacket) - 0x3C];
 } SelTextParams;
 /* fn_10_19C90 */
 typedef struct {
@@ -1747,7 +1756,7 @@ typedef struct {
     f32 f14;
     u8 pad_18[0x18];
     s32 f30;
-    u8 pad_34[0x24];
+    u8 pad_34[sizeof(FontDrawPacket) - 0x34];
 } Pkt;
 /* fn_10_1A8B0 */
 typedef struct Sig_fn_10_C258_SelContext {
@@ -1768,7 +1777,7 @@ typedef struct fn_10_1BFC4_arg2 Text;
 /* fn_10_1AD5C */
 typedef struct { Text rows[78]; } TextTable;
 /* fn_10_1BCD0 */
-struct fn_10_1BCD0_Copy88 { u32 a[22]; };
+struct fn_10_1BCD0_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_1BFC4 */
 enum Sig_parse_format_justification_options { Sig_parse_format_left_justification, Sig_parse_format_right_justification, Sig_parse_format_zero_fill };
 /* fn_10_1BFC4 */
@@ -1905,7 +1914,7 @@ struct Sprite88 {
     u32 unk_30;
     u8 pad_34[0x8];
     u32 unk_3C;
-    u8 pad_40[0x18];
+    u8 pad_40[sizeof(FontDrawPacket) - 0x40];
 };
 /* fn_10_1D314 */
 struct DataD00 {
@@ -1996,7 +2005,7 @@ typedef struct {
     s32 f30;
     u8 pad34[8];
     u8 rgb[3];
-    u8 pad3F[0x19];
+    u8 pad3F[sizeof(FontDrawPacket) - 0x3F];
 } fn_10_1EF04_Param;
 /* fn_10_1EF04 */
 typedef struct {
@@ -2055,7 +2064,7 @@ struct fn_10_200D8_Copy88 { union { u32 a[sizeof(FontDrawPacket) / 4]; f32 f[siz
 /* fn_10_200D8 */
 struct fn_10_200D8_Offsets { s32 a[6]; };
 /* fn_10_210F0 */
-struct fn_10_210F0_Copy88 { u32 a[22]; };
+struct fn_10_210F0_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_210F0 */
 struct fn_10_210F0_lbl_10_rodata_158 {
     u8 pad_0[0x44];
@@ -2230,7 +2239,7 @@ typedef struct {
     u8 field_1f;
 } Sig_fn_10_22998_SelObject;
 /* fn_10_22998 */
-struct fn_10_22998_Copy88 { u32 a[22]; };
+struct fn_10_22998_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_22998 */
 struct fn_10_22998_lbl_10_rodata_158 {
     u8 pad_0[0x44];
@@ -2521,7 +2530,7 @@ typedef struct fn_10_1A8B0_SelSprite {
     u8 pad_10[0x1C];
     f32 alpha;
     s32 flags;
-    u8 pad_34[0x24];
+    u8 pad_34[sizeof(FontDrawPacket) - 0x34];
 } fn_10_1A8B0_SelSprite;
 /* fn_10_1AD5C (renamed) */
 typedef struct { u8 pad[0x94]; u32 flags; u8 pad98[6]; u8 id; } fn_10_1AD5C_State;
@@ -8612,7 +8621,7 @@ static inline s16 fn_10_1A458_kind(s16 id) {
     return t;
 }
 
-typedef struct { u8 pad_0[0x44]; f32 unk_44; u8 pad_48[0x1C]; } fn_10_1A458_View;
+typedef struct { u8 pad_0[0x44]; f32 unk_44; u8 pad_48[sizeof(CarPanel) - 0x48]; } fn_10_1A458_View;
 
 void fn_10_1A458(void) {
     s16 i;

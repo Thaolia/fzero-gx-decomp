@@ -7,6 +7,7 @@
 #include "rel/main_rel/cloth.h"
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/archive.h"
+#include "rel/main_rel/ord_tbl_work.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
@@ -3739,11 +3740,12 @@ typedef struct { f32 value0, value1, value2; } Sig_fn_8006F78C_Fn8006F78CData_12
 
 /* fn_1_12907C */
 typedef struct {
-    u8 unk_00[8];
+    OrdTblNode node;
     u8 unk_08[0x30];
     f32 unk_38;
-    char unk_3C[1];
+    char unk_3C[0x14];
 } DisplayData;
+CHECK_SIZE(DisplayData, 0x50);
 
 extern void C_MTXOrtho(Sig_fn_80015EE8_Fn80015EE8Out *, f32, f32, f32, f32, f32, f32);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -4599,14 +4601,14 @@ void fn_1_129D9C(void *arg0, struct Vec3 *arg1, u8 *arg2, void *arg4,
     lbl_8006E14C(v2);
     if (arg2 != 0) {
         arg2[0x10] = 0;
-        arg4 = fn_1_548AC(0x50);
+        arg4 = fn_1_548AC(sizeof(DisplayData));
         if (arg4 != 0) {
 {
     u32 loc_8[3] = {0, 0, 0};
-            lbl_8006DB74((u8 *)arg4 + 8);
-            *(f32 *)((u8 *)arg4 + 56) = 1.0f / v2;
-            *(void **)((u8 *)arg4 + 4) = (void *)fn_1_12A0E0;
-            strcpy((u8 *)arg4 + 60, arg2);
+            lbl_8006DB74(((DisplayData *)arg4)->unk_08);
+            ((DisplayData *)arg4)->unk_38 = 1.0f / v2;
+            ((DisplayData *)arg4)->node.drawFunc = (void (*)(OrdTblNode *))fn_1_12A0E0;
+            strcpy(((DisplayData *)arg4)->unk_3C, (char *)arg2);
             fn_1_5489C(fn_1_5448C(loc_8), arg4);
 }
         }

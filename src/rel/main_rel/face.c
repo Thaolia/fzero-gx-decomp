@@ -299,7 +299,8 @@ typedef struct {
     u8 pad_20[0x18];
     u32 unk_38;
     u32 unk_3C;
-    u8 pad_40[0x24];
+    u8 pad_40[0x20];
+    uptr unk_60; /* the pointer slot that widens the entry on LP64 (Obj_1_bss_7ACD8_Target) */
 } Ent;
 
 extern u8 fn_1_D2E44(u32);

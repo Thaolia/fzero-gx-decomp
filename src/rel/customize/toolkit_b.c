@@ -144,7 +144,7 @@ typedef struct Sig_fn_1_8D210_fn_1_8D210_car {
     u8 pad_56[2];
     s32 field_58;
     u8 field_5c[4];
-    u32 field_60;
+    uptr field_60;
 } Sig_fn_1_8D210_fn_1_8D210_car;
 
 struct fn_3_2BFB4_lbl_801A66B4 {
@@ -647,7 +647,7 @@ typedef struct fn_3_2B268_Sig_fn_1_8D210_fn_1_8D210_car {
     u8 pad_56[2];
     s32 field_58;
     u8 field_5c[4];
-    u32 field_60;
+    uptr field_60;
 } fn_3_2B268_Sig_fn_1_8D210_fn_1_8D210_car;
 
 typedef s32 (*fn_3_2B268_Sig_fn_1_8D210_fn_1_8D210_callback)(u32);

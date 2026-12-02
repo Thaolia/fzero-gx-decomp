@@ -126,7 +126,10 @@ struct fn_1_A9868_lbl_1_rodata_4AA0 {
 };
 
 /* fn_1_AA590 */
-struct FzgxCopy_88 { u32 words[22]; };
+struct FzgxCopy_88 {
+    u32 words[22];
+    FONT_PACKET_HOST_TAIL
+};
 
 /* fn_1_AA590 */
 typedef struct FnA861CVehicle {
@@ -1253,6 +1256,7 @@ struct fn_1_BFE20_Copy88 {
     u32 pad_10[8];
     u32 unk_30;
     u32 pad_34[9];
+    FONT_PACKET_HOST_TAIL
 };
 
 /* fn_1_C023C */

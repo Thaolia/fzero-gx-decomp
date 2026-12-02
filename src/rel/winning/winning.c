@@ -2175,7 +2175,7 @@ void fn_15_3B24(void) {
     fn_1_435C(lbl_15_bss_28);
     fn_1_3F8C("BurnerDisp", fn_1_9835C, NULL, 21);
     fn_1_584D4();
-    lbl_15_bss_150 = fn_1_4630(lbl_801A6410, 0x14B8, "winning.c", 0xA66);
+    lbl_15_bss_150 = fn_1_4630(lbl_801A6410, sizeof(Obj3C30), "winning.c", 0xA66);
     *lbl_15_bss_150 |= 0x20C040;
 
     racer = racers;

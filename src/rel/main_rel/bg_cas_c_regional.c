@@ -55,6 +55,7 @@ Obj_1_data_3EF30 lbl_1_data_3EF30 = {
 
 /* fzgx:begin fn_1_FC4E0 noprologue */
 #include "types.h"
+#include "rel/customize/customize_slot.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
@@ -105,7 +106,7 @@ extern const f32 lbl_1_rodata_76A8;
 
 void fn_1_FC4E0(void *arg0, int arg1) {
     if (arg0 != 0) {
-        fn_80008BEC(arg0, 0, (arg1 & 0xff) * 0x10440);
+        fn_80008BEC(arg0, 0, (arg1 & 0xff) * sizeof(CustomizeMachineSlot));
     }
 }
 /* fzgx:end fn_1_FC4E0 */

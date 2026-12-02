@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/font_info.h"
 #include "rel/main_rel/rob_object.h"
 #include "dolphin/types.h"
@@ -178,14 +179,24 @@ typedef struct {
 
 
 typedef struct Resource {
+#if FZGX_RETAIL_LAYOUT
     u8 pad_0[8];
+#else
+    u8 pad_0[0x10]; /* TexFile (avload.c): its header pointer widens */
+#endif
     void *unk_8;
 } Resource;
 
 typedef struct {
+#if FZGX_RETAIL_LAYOUT
     u8 pad_0[0x8];
     void *unk_8;
     u8 pad_C[0x4];
+#else
+    u8 pad_0[0x10]; /* TexFile (avload.c): its header pointer widens */
+    void *unk_8;
+    u8 pad_18[0x4];
+#endif
     u32 unk_10;
 } Fn1A75dcResult;
 

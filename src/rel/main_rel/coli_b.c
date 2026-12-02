@@ -19,8 +19,11 @@
    widen, which moves everything behind them. */
 #if FZGX_RETAIL_LAYOUT
 #define BODY_TAIL(o) (o)
+#define BODY_SHIFT 0
 #else
 #define BODY_TAIL(o) ((o) - 0x4A0 + (int)LAYOUT_OFFSETOF(CarBody, unk_4A0))
+/* what the widened pointer slots add to a pad that spans 0x4A0 */
+#define BODY_SHIFT ((int)LAYOUT_OFFSETOF(CarBody, unk_4A0) - 0x4A0)
 #endif
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
@@ -1362,7 +1365,7 @@ typedef struct StcoliObj {
     StcoliPoint points[4];  /* 0x3B4 */
     s8 s474;                /* 0x474 */
     s8 s475;                /* 0x475 */
-    u8 pad476[0x10E];
+    u8 pad476[0x10E + BODY_SHIFT];
     f32 maxLen;             /* 0x584 */
     f32 maxX;               /* 0x588 */
     u8 pad58C[4];
@@ -1973,7 +1976,7 @@ typedef struct Fn_1_25480_Obj {
     u32 f218;           /* 0x218 */
     u8 pad_21C[0x264];
     u8 b480;            /* 0x480 */
-    u8 pad_481[0x53];
+    u8 pad_481[0x53 + BODY_SHIFT];
     f32 f4D4;           /* 0x4D4 */
     u8 pad_4D8[0xB4];
     u32 f58C;           /* 0x58C */
@@ -2094,7 +2097,7 @@ typedef struct CollisionObject {
     s8 field_474;
     u8 pad475[0xC];
     u8 field_481;
-    u8 pad482[0x2A];
+    u8 pad482[0x2A + BODY_SHIFT];
     f32 field_4ac;
     u8 pad4B0[0x50];
     Vec3 field_500;
@@ -2284,7 +2287,7 @@ typedef struct Racer28184 {
     u32 flags2;         /* 0x218 */
     u8 pad_21C[0x8];
     f32 unk_224;        /* 0x224 */
-    u8 pad_228[0x284];
+    u8 pad_228[0x284 + BODY_SHIFT];
     f32 unk_4AC;        /* 0x4AC */
     u8 pad_4B0[0xE3];
     u8 unk_593;         /* 0x593 */
@@ -2574,7 +2577,7 @@ typedef struct {
     f32 unk_478;
     u8 pad_47C[0x5];
     u8 unk_481;
-    u8 pad_482[0x2E];
+    u8 pad_482[0x2E + BODY_SHIFT];
     s16 unk_4B0;
     u8 pad_4B2[0x22];
     f32 unk_4D4;
@@ -2855,7 +2858,7 @@ typedef struct Fn2B684Obj {
     f32 f17C;            /* 0x17C */
     u8 pad_180[0x3C];
     Vec3 dir1BC;        /* 0x1BC */
-    u8 pad_1C8[0x318];
+    u8 pad_1C8[0x318 + BODY_SHIFT];
     u16 timer;           /* 0x4E0 */
     u8 pad_4E2[0xE];
     Vec3 pos4F0;        /* 0x4F0 */

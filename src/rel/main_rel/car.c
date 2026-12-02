@@ -25,6 +25,8 @@
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/driver_model.h"
 #include "rel/main_rel/coli_work.h"
+#include "fzgx_layout.h"
+#include "rel/customize/customize_slot.h"
 
 /* fn_1_7EB8C */
 typedef struct GXColor {
@@ -759,12 +761,15 @@ typedef struct {
     f32 unk_8;
     u32 unk_C;
     u8 pad_10[0x10410];
-    u32 unk_10420;
+    void *unk_10420;
     s32 (*unk_10424)(void **);
     void (*unk_10428)(void *, void *, f32);
     void (*unk_1042C)(void *, void *);
     u8 pad_10430[0x10];
 } Fn1_82C70_Work;
+#if !FZGX_RETAIL_LAYOUT
+typedef char fn_1_82C70_work_stride[(sizeof(Fn1_82C70_Work) == sizeof(CustomizeMachineSlot)) ? 1 : -1];
+#endif
 
 /* fn_1_83070 */
 typedef struct F83070Desc {
@@ -4898,7 +4903,7 @@ void *fn_1_7F428(u32 arg0) {
         return 0;
     }
 
-    return lbl_1_bss_6D828 + (u8)arg0 * (0x10000 + 0x440);
+    return lbl_1_bss_6D828 + (u8)arg0 * sizeof(Fn1_82C70_Work);
 }
 /* fzgx:end fn_1_7F428 */
 

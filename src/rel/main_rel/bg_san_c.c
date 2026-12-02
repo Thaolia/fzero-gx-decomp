@@ -5,6 +5,7 @@
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_san.h"
 #include "rel/main_rel/bg_san_c_work.h"
+#include "rel/main_rel/ord_tbl_work.h"
 
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
@@ -204,10 +205,10 @@ typedef struct BgSanPosition {
 } BgSanPosition;
 
 typedef struct BgSanAllocation {
-    u8 unk_00[0x4];
-    void (*unk_04)(void);
+    OrdTblNode node;
     void *unk_08;
 } BgSanAllocation;
+CHECK_SIZE(BgSanAllocation, 12);
 
 extern u32 fn_1_58C4(void);
 extern void *fn_1_5448C(BgSanPosition *position);
@@ -225,9 +226,9 @@ void fn_1_DB198(BgSanCWork *object, void *arg1) {
         position.unk_08 = (object->entries[0].source->pos.z + object->entries[0].trail.upper[127].pos.z) * 0.5f;
         lbl_8006DCA4();
         result = fn_1_5448C(&position);
-        allocation = (BgSanAllocation *)fn_1_548AC(12);
+        allocation = (BgSanAllocation *)fn_1_548AC(sizeof(BgSanAllocation));
         if (allocation != 0) {
-            allocation->unk_04 = (void (*)(void))fn_1_DB53C;
+            allocation->node.drawFunc = (void (*)(OrdTblNode *))fn_1_DB53C;
             allocation->unk_08 = arg1;
             fn_1_5489C(result, allocation);
         }
@@ -399,7 +400,7 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
         return;
     }
 
-    ctx = *(void **)((u8 *)arg0 + 8);
+    ctx = ((BgSanAllocation *)arg0)->unk_08;
     group = lbl_1_data_2A7E0.unk_3C;
     item = group->entries;
     tex = (void *)FZGX_MMU_ADDR(((DB53CTexHolder *)FZGX_MMU_ADDR(((DB53CRoot *)lbl_1_bss_38458)->scene->holder))->tex);

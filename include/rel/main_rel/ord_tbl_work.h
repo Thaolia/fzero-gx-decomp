@@ -15,6 +15,16 @@ typedef struct OrdTblNode {
     void (*drawFunc)(struct OrdTblNode *);
 } OrdTblNode;
 
+/* The common shape of the nodes callers queue: the list link and draw callback, then one context
+ * word (12 bytes in retail). Callers allocate sizeof of it from fn_1_548AC. */
+typedef struct OrdTblCtxNode {
+    OrdTblNode node;
+    void *context;
+} OrdTblCtxNode;
+
+CHECK_SIZE(OrdTblCtxNode, 12);
+CHECK_OFFSET(OrdTblCtxNode, context, 8);
+
 #if FZGX_RETAIL_LAYOUT
 #define ORD_TBL_WORK_FILL_50 (0x1A0 - 0x50)
 #define ORD_TBL_WORK_FILL_END (0x8B8 - 0x1B0)

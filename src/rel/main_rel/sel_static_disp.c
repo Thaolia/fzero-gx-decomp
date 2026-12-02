@@ -5,6 +5,7 @@
 #include "fzgx_endian.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/customize/customize_slot.h"
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "font.h"
@@ -5956,7 +5957,7 @@ void fn_1_13F848(u32 arg0) {
     u32* handles = (u32*)lbl_1_bss_8E3E4;
 
     handles[selected_slot] =
-        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x10440, (const char *)lbl_1_data_419E0, 0x14F9));
+        FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, sizeof(CustomizeMachineSlot), (const char *)lbl_1_data_419E0, 0x14F9));
     fn_1_FC414( (void *)FZGX_MMU_ADDR(handles[selected_slot]), 1);
 }
 /* fzgx:end fn_1_13F848 */

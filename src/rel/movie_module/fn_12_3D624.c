@@ -1,7 +1,7 @@
 #include "types.h"
 #include "fzgx_interior.h"
 
-extern u32 lbl_12_data_E98[];
+#include "rel/movie_module/data/lbl_12_data_E98.h"
 
 #ifdef __MWERKS__
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -21,7 +21,8 @@ FZGX_OWNER(lbl_12_bss_1CC80);
 #define lbl_12_bss_1CC80__fzgx_offset_800 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x800))
 #define lbl_12_bss_1CC80__fzgx_offset_C00 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0xC00))
 #define lbl_12_bss_1CC80__fzgx_offset_1000 ((f32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x1000))
-#define lbl_12_bss_1CC80__fzgx_offset_1400 (*(u32 *)(lbl_12_bss_1CC80__fzgx_owner + 0x1400))
+/* holds the CRI version string address: pointer-wide on the host (the object ends at 0x1408) */
+#define lbl_12_bss_1CC80__fzgx_offset_1400 (*(uptr *)(lbl_12_bss_1CC80__fzgx_owner + 0x1400))
 #endif
 
 #ifdef __MWERKS__
@@ -67,7 +68,7 @@ void fn_12_3D624(void) {
     f32 *p0;
     f32 *p1;
 
-    lbl_12_bss_1CC80__fzgx_offset_1400 = lbl_12_data_E98[0];
+    lbl_12_bss_1CC80__fzgx_offset_1400 = (uptr)lbl_12_data_E98.at_0;
     for (i = 0, p4 = lbl_12_bss_1CC80__fzgx_offset_1000, p3 = lbl_12_bss_1CC80__fzgx_offset_C00,
         p2 = lbl_12_bss_1CC80__fzgx_offset_800, p0 = lbl_12_bss_1CC80, p1 = lbl_12_bss_1CC80__fzgx_offset_400;
          i < 256; i++, p4++, p3++, p2++, p0++, p1++) {

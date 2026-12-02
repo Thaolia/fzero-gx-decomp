@@ -33,6 +33,10 @@ def cmd_data_import(a, p):
     if a.inventory:
         _print(dataimport.inventory(p, a.module), a.json)
         return 0
+    if a.record_hashes:
+        from . import lint_dataimport
+        _print(dict(recorded=lint_dataimport.record(p.version)), a.json)
+        return 0
     if a.jump_tables:
         from . import jumptables
         _print(jumptables.own(p, a.module, a.symbols or None, a.apply), a.json)
@@ -58,6 +62,15 @@ def cmd_data_import(a, p):
         if len(kept) != len(names):
             print(f'regenerate: {len(names) - len(kept)} symbols in hand-owned sources left untouched '
                   '(state/dataimports/hand_owned.json)', file=sys.stderr)
+        # A unit whose text no longer matches the hash recorded at its last import was edited
+        # without being listed above; regenerating it would silently discard that edit.
+        from . import lint_dataimport
+        changed = {src for src, _, _ in lint_dataimport.drift(p.version)}
+        before = len(kept)
+        kept = [n for n in kept if saved[n]['source'] not in changed]
+        if len(kept) != before:
+            print(f'regenerate: {before - len(kept)} symbols in sources edited since their last import '
+                  'left untouched (see `fzgx lint`; add them to state/dataimports/hand_owned.json)', file=sys.stderr)
         names = kept
         if not names:
             return 0
@@ -421,6 +434,10 @@ def cmd_restore(a, p):
 
 def cmd_lint(a, p):
     findings = api.lint(p, a.paths)
+    if not a.paths:
+        from . import lint_dataimport
+        findings += [[file, 'D1', 0, f'data unit edited but not in state/dataimports/hand_owned.json ({why})']
+                     for _, file, why in lint_dataimport.drift(p.version)]
     if a.json:
         _print(findings, True)
     else:
@@ -695,6 +712,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument('--inventory', action='store_true')
     s.add_argument('--module')
     s.add_argument('--recipes', help='JSON string-grid layouts keyed by symbol')
+    s.add_argument('--record-hashes', action='store_true', help='record the current text of every non-hand-owned saved source as the baseline for the edited-unit guard (state/dataimports/<version>.hashes.json)')
     s.add_argument('--regenerate', action='store_true', help='recreate saved imports and preserve their split ownership')
     s.add_argument('--jump-tables', action='store_true',
                    help='give switch tables to the units of their functions (symbols: function names); --apply checks all hashes')

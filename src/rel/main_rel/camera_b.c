@@ -145,8 +145,8 @@ typedef struct {
 } ABACObject;
 
 typedef struct camera_get_target_orientation_CameraObject {
-    u8 pad_49c[0x49c];
-    Transform *unk_49C;
+    u8 pad_0[0x484];
+    CarBodyLinks links;
 } camera_get_target_orientation_CameraObject;
 
 typedef struct LiveCameraVec {
@@ -2238,7 +2238,7 @@ void fn_1_AFC8(Camera *cam) {
 /* fzgx:begin camera_get_target_orientation */
 // Updates the camera orientation from the active target transform.
 f32 camera_get_target_orientation(camera_get_target_orientation_CameraObject *camera) {
-    Transform *target = camera->unk_49C;
+    Transform *target = (Transform *)camera->links.unk_49C;
 
     if (target == 0) {
         return lbl_1_rodata_2E0[0];

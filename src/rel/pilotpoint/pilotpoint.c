@@ -5,6 +5,8 @@
 #include "rel/main_rel/memcard_card.h"
 #include "font.h"
 #include "rel/main_rel/static_disp_record.h"
+#include "rel/main_rel/car_panel.h"
+#include "fzgx_layout.h"
 
 /* pilotpoint.c: the pilot point screen after a race (fze.pilotpoint.rel, one translation unit) */
 
@@ -667,8 +669,13 @@ void *lbl_14_bss_8348;
 void *lbl_14_bss_834C;
 fn_14_2C80_Rec *lbl_14_bss_8350;
 fn_14_2C80_Elem lbl_14_bss_8354[3];
+#if FZGX_RETAIL_LAYOUT
 u8 lbl_14_bss_91F4[0x64];
 u8 lbl_14_bss_9258[0x64];
+#else
+CarPanel lbl_14_bss_91F4[1];
+CarPanel lbl_14_bss_9258[1];
+#endif
 s32 lbl_14_bss_92BC;
 s32 lbl_14_bss_92C0;
 PPCamera lbl_14_bss_92C4;
@@ -1758,8 +1765,8 @@ void fn_14_2C80(void) {
     mask = lbl_14_data_2F30;
     lbl_14_bss_8340 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * sizeof(StaticDispSet), "pilotpoint.c", 0x888);
     lbl_14_bss_8344 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_164 * sizeof(StaticDispSet), "pilotpoint.c", 0x889);
-    lbl_14_bss_8348 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_160 * 0x12C, "pilotpoint.c", 0x88A);
-    lbl_14_bss_834C = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * 0x64, "pilotpoint.c", 0x88B);
+    lbl_14_bss_8348 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_160 * (3 * sizeof(CarPanel)), "pilotpoint.c", 0x88A);
+    lbl_14_bss_834C = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * sizeof(CarPanel), "pilotpoint.c", 0x88B);
     lbl_14_bss_8350 = fn_1_4630(lbl_801A6410.unk_0, lbl_14_bss_162 * sizeof(fn_14_2C80_Rec), "pilotpoint.c", 0x88D);
 
     word = lbl_14_data_2F38;
@@ -2848,7 +2855,7 @@ void fn_14_6044(s16 arg0, s16 arg1) {
             if (fn_1_14F344(lbl_14_bss_110.unk_8[i].unk_0) == 1) {
                 spr.y += 7.0f;
             }
-            fn_1_8D3F8((u8 *)lbl_14_bss_8348 + cnt0 * 100, &spr, fn_14_3AE8, &cnt0);
+            fn_1_8D3F8((u8 *)lbl_14_bss_8348 + cnt0 * sizeof(CarPanel), &spr, fn_14_3AE8, &cnt0);
             spr.y = savedY;
             cnt0++;
         }
@@ -2856,7 +2863,7 @@ void fn_14_6044(s16 arg0, s16 arg1) {
             spr.x = arg0 + 0x221;
             spr.flags |= 0x4000000;
             spr.vertex_callback = (void (*)(const FontDrawPacket *, FontVertex *))fn_14_600C;
-            fn_1_8D3F8((u8 *)lbl_14_bss_834C + cnt1 * 100, &spr, fn_14_3DF0, &cnt1);
+            fn_1_8D3F8((u8 *)lbl_14_bss_834C + cnt1 * sizeof(CarPanel), &spr, fn_14_3DF0, &cnt1);
             cnt1++;
         }
         if (i == lbl_14_bss_110.unk_4) {

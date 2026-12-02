@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "font.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/coli_work.h"
@@ -138,7 +139,12 @@ typedef struct {
     u8 pad18[0x7c]; ActionVec field94,fielda0; u8 padac[0xd0];
     f32 field17c; f32 field180; f32 field184; u8 pad188[0x98];
     f32 field220,field224,field228,field22c; u8 pad230[0xc]; f32 field23c;
-    u8 pad240[0x244]; CarControl *field484; u8 pad488[0x14]; void *field49c;
+    u8 pad240[0x244]; CarControl *field484;
+#if FZGX_RETAIL_LAYOUT
+    u8 pad488[0x14]; void *field49c;
+#else
+    void *pad488[5]; void *field49c; /* CarBody's pointer slots at host width */
+#endif
     u8 pad4a0[0x13a]; u16 field5da;
 } ActionCar;
 typedef Car Racer;

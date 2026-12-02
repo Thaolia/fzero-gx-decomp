@@ -51,13 +51,18 @@ typedef struct {
 extern Obj_4_bss_5680_Target *lbl_4_bss_5680;
 
 // lbl_4_bss_5630: .bss size 0x48, referenced by 6 functions, shape {'object': 5}
+#ifndef FZGX_TYPEDEF_Obj_4_bss_5630
+#define FZGX_TYPEDEF_Obj_4_bss_5630
 typedef struct {
     u32 unk_0;  // 0 loads, 3 stores
     u8 unk_4;  // 0 loads, 1 stores
-    u8 pad_5[0x1D];
+    u8 pad_5[0x3];
+    uptr unk_8;  // 0 loads, 0 stores
+    u8 pad_C[0x16];
     u8 unk_22;  // 1 loads, 0 stores
     u8 pad_23[0x25];
 } Obj_4_bss_5630;
+#endif
 extern Obj_4_bss_5630 lbl_4_bss_5630;
 
 // lbl_4_bss_2: .bss size 0x1, referenced by 5 functions, shape {'object': 10}

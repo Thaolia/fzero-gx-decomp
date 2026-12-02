@@ -41,6 +41,23 @@ data unit or its `data/*.h` by hand, add its source (the `source` field of its
 entry in `GFZE01.json`) to the list. A hand-owned unit is still verified by the
 normal build and hash check; it just is not reproduced from the recipes.
 
+### Edited-unit guard
+
+Forgetting to list an edited unit would let the next `--regenerate` overwrite it, so
+every data-import write records the SHA-256 of each unit's `.c` and generated header
+in `state/dataimports/GFZE01.hashes.json` (`tools/fzgx/lint_dataimport.py`; seeded for
+the whole tree on 2026-12-02). A saved source that is not in `hand_owned.json` and whose
+file no longer matches (or has no recorded hash) is drift:
+
+- `fzgx lint` (no path argument) reports it as rule `D1`, so a hand edit that was not
+  listed fails lint. Fix: add the source to `hand_owned.json`.
+- `--regenerate` leaves such sources untouched and says so on stderr.
+- `fzgx data-import --record-hashes` re-baselines every non-hand-owned source from the
+  current tree; run it only after confirming the text is what regenerate produces
+  (for example after removing a source from `hand_owned.json`).
+
+The check reads files only (no compiling); it runs in well under a second.
+
 ## Group retries (2026-11-04)
 
 Contiguous unowned objects are grouped into one compile, so one bad member used

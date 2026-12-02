@@ -7978,7 +7978,7 @@ int fn_1_61D08(fn_1_61D08_EffectObject *obj) {
     f32 initial;
     f32 value;
 
-    obj->unk_38 = FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, 0x24, "effect.c", 0x17a6));
+    obj->unk_38 = FZGX_MMU_HANDLE(fn_1_45D0(lbl_801A6410, sizeof(EffectChild), "effect.c", 0x17a6));
     child = (EffectChild *)FZGX_MMU_ADDR(obj->unk_38);
     size = GXGetTexBufferSize(0x14, 0xe, 0, 0, 0);
     child->unk_20 = fn_1_45D0(lbl_801A6410, size, "effect.c", 0x17ab);

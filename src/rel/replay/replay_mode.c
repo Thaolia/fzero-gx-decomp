@@ -1,4 +1,5 @@
 #include "types.h"
+#include "font_packet_tail.h"
 #include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/game_task.h"
@@ -102,6 +103,7 @@ typedef struct PanelTemplate {
     u8 pad_10[0x20];
     u32 unk_30;
     u8 pad_34[0x24];
+    FONT_PACKET_HOST_TAIL
 } PanelTemplate;
 
 typedef struct ReplayScene {

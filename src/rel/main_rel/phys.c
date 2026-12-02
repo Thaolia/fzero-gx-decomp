@@ -1,4 +1,5 @@
 #include "types.h"
+#include "font_packet_tail.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/coli_work.h"
 #include "mmu_addr.h"
@@ -116,6 +117,7 @@ typedef struct LocalStruct {
     u32 unk_34;
     u32 unk_38;
     u8 pad_3C[0x1C];
+    FONT_PACKET_HOST_TAIL
 } LocalStruct;
 
 typedef struct {

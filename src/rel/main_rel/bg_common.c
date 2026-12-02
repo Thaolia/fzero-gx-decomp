@@ -5,6 +5,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_common.h"
+#include "rel/main_rel/ord_tbl_work.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/cloth.h"
 #include "rel/main_rel/cloth_entry.h"
@@ -143,10 +144,10 @@ CHECK_OFFSET_FIXED(Fn1_103D28_Obj, model, 0xCD4);
 typedef void (*Fn103FCC)(void *);
 
 typedef struct Fn1_103F58_Object {
-    u8 pad0[4];
-    Fn103FCC callback;
+    OrdTblNode node;
     void *context;
 } Fn1_103F58_Object;
+CHECK_SIZE(Fn1_103F58_Object, 12);
 
 
 typedef struct {
@@ -725,9 +726,9 @@ void fn_1_103F58(void *arg0) {
 
     if (*(u32 *)arg0 != 0) {
         value = fn_1_54448(0);
-        object = fn_1_548AC(12);
+        object = fn_1_548AC(sizeof(Fn1_103F58_Object));
         if (object != 0) {
-            object->callback = fn_1_103FCC;
+            object->node.drawFunc = (void (*)(OrdTblNode *))fn_1_103FCC;
             object->context = arg0;
             fn_1_5489C(value, object);
         }

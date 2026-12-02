@@ -199,7 +199,7 @@ extern s16 fn_8004559C(void *);
 #endif
 extern s16 *fn_800455A4(void *);
 extern void fn_800455AC(AdxBasicDecoderExt *decoder, AdxGetWriteInfo function, void *object);
-extern s32 fn_800455B8(void *adxb, u8 *data, sptr len);
+extern s32 fn_800455B8(void *adxb, u8 *data, s32 len);
 extern s32 fn_80045414(void *);
 extern void fn_80044E7C(void *);
 extern u32 fn_80045304(void *);
@@ -212,7 +212,7 @@ extern u32 fn_80045D3C(void *);
 extern u32 fn_80045FA4(void);
 extern AdxBasicDecoderExt *ADXB_Create(s32 max_channels, s16 *pcm_buffer, s32 pcm_size,
                                        s32 pcm_distance);
-extern u32 fn_800589BC(void *, u32, SJCK *, SJCK *);
+extern uptr fn_800589BC(const SJCK *, u32, SJCK *, SJCK *);
 extern u8 *fn_80057DB0(SJ *sj);
 extern s32 fn_80057DA8(SJ *sj);
 extern s32 fn_80057DA0(SJ *sj);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/rob_size.h"
 #include "rel/main_rel/archive.h"
 #include "rel/main_rel/loadfile.h"
 #include "dolphin/hw_regs.h"
@@ -11,6 +12,7 @@
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/memcard_task.h"
 #include "rel/main_rel/archive_state.h"
+#include "rel/main_rel/car_panel.h"
 #include "game/main_rel/car_types.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
@@ -58,7 +60,7 @@ typedef struct {
 } Fn12E0B8_Car;
 
 typedef struct {
-    u8 pad_0[0x9C0];
+    u8 pad_0[2 * FZGX_ROB_SIZE];
 } fn_1_12BB18_Car2;
 
 typedef struct {
@@ -88,7 +90,7 @@ struct Table {
 
 
 typedef struct {
-    u8 data[0x4E0];
+    u8 data[FZGX_ROB_SIZE];
 } fn_1_12DAEC_Object;
 
 struct fn_1_12B120_lbl_1_rodata_8178 {
@@ -197,7 +199,11 @@ struct fn_1_130B8C_p0 {
 struct fn_1_130B8C_p1 {
     u8 unk_0[0x68];
     f32 unk_68;
+#if FZGX_RETAIL_LAYOUT
     u8 unk_6C[0x98];
+#else
+    u8 unk_6C[__builtin_offsetof(CarProgress, unk_104) - 0x6C]; /* CarProgress holds pointers before +0x104 */
+#endif
     u16 unk_104;
     u8 unk_106[2];
     f32 unk_108;
@@ -233,7 +239,7 @@ typedef struct {
 } Machine;
 
 typedef struct {
-    u8 data[0x4E0];
+    u8 data[FZGX_ROB_SIZE];
 } fn_1_12DAEC_2_Object;
 
 typedef struct {
@@ -465,7 +471,7 @@ found:
         } else {
             flag = 0;
         }
-        if (fn_8006A3DC(((void *)fn_1_12A4B0(&file, flag, arg1)), (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + 0x4c) == 0) {
+        if (fn_8006A3DC(((void *)fn_1_12A4B0(&file, flag, arg1)), (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + ARCHIVE_FILE_OFF) == 0) {
             OSPanic(ARCHIVE_FILE(d), 0x94, ARCHIVE_MSG(d, 0x5c));
         }
     } else {
@@ -482,7 +488,7 @@ found:
 
 /* fzgx:begin fn_1_12A4B0 */
 typedef struct fn_1_12A4B0_ArchiveEntry {
-    u8 pad[0x68];
+    u8 pad[ARCHIVE_DATA_OFF];
     uptr data;
 } fn_1_12A4B0_ArchiveEntry;
 
@@ -564,19 +570,19 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
             tmp2 = (uptr)fn_1_45D0(lbl_801A6410, aligned, ARCHIVE_FILE(strings), 0xC2);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
-            *(uptr *)((u8 *)e + 0x68) = tmp2;
+            *(uptr *)((u8 *)e + ARCHIVE_DATA_OFF) = tmp2;
             fn_1_46B4(lbl_801A6410, (void *)tmp, (const char *)(ARCHIVE_FILE(strings)), 0xC3);
         } else {
             tmp = (uptr)fn_1_45D0(lbl_801A6410, aligned, ARCHIVE_FILE(strings), 0xC5);
             e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
             e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
-            *(uptr *)((u8 *)e + 0x68) = tmp;
+            *(uptr *)((u8 *)e + ARCHIVE_DATA_OFF) = tmp;
         }
         if (fn_1_45850(arg0) == 0) {
             OSPanic(ARCHIVE_FILE(strings), 0xD2, ARCHIVE_MSG(strings, 0xD0));
             return 0;
         }
-        slot = ((&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC[0]) + 0x68);
+        slot = ((&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC[0]) + ARCHIVE_DATA_OFF);
         fn_1_12FD4(arg0, (u8 *)*(uptr *)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE));
         lab_t0 = *(void **)(slot + fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE);
         DCFlushRange(lab_t0, aligned);
@@ -587,8 +593,8 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
         tmp = (uptr)fn_1_45D0(lbl_801A6410, (aligned + 0x1F) & ~0x1F, ARCHIVE_FILE(strings), 0xF2);
         e = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
         e += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
-        *(uptr *)((u8 *)e + 0x68) = tmp;
-        if (fn_1_458A0(arg0, *(void **)((u8 *)e + 0x68), aligned, 0) < 0) {
+        *(uptr *)((u8 *)e + ARCHIVE_DATA_OFF) = tmp;
+        if (fn_1_458A0(arg0, *(void **)((u8 *)e + ARCHIVE_DATA_OFF), aligned, 0) < 0) {
             OSPanic(ARCHIVE_FILE(strings), 0xF5, ARCHIVE_MSG(strings, 0xF8));
         }
         fn_1_45850(arg0);
@@ -596,7 +602,7 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
 
     e_2 = (fn_1_12A4B0_ArchiveEntry *)(&fn_1_12A4B0__fzgx_obj_lbl_1_bss_897AC);
     e_2 += fn_1_12A4B0__fzgx_obj_lbl_1_bss_897A0;
-    return *(uptr *)((u8 *)e_2 + 0x68);
+    return *(uptr *)((u8 *)e_2 + ARCHIVE_DATA_OFF);
 }
 #pragma opt_common_subs reset
 /* fzgx:end fn_1_12A4B0 */
@@ -604,7 +610,7 @@ uptr fn_1_12A4B0(LoadFile *arg0, s32 arg1, s32 arg2) {
 /* fzgx:begin fn_1_12A6D8 */
 uptr fn_1_12A6D8(void *arg0) {
     u8 local[0x10];
-    if (fn_8006A480((u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + 0x4c, arg0, local) != 0) {
+    if (fn_8006A480((u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + ARCHIVE_FILE_OFF, arg0, local) != 0) {
         return fn_8006A998(local);
     }
     return 0;
@@ -698,7 +704,7 @@ s32 fn_1_12A7C4(const char *path, void *dest, u32 size) {
     if (fn_1_12A7C4__lbl_1_bss_897A4 != 0) {
         s32 count = fn_1_12A7C4__fzgx_obj_lbl_1_bss_897A0;
         entries = fn_1_12A7C4__fzgx_obj_lbl_1_bss_897AC;
-        if (fn_8006A480(entries + count * ARCHIVE_ENTRY_SIZE + 0x4C, (void *)path, work) != 0) {
+        if (fn_8006A480(entries + count * ARCHIVE_ENTRY_SIZE + ARCHIVE_FILE_OFF, (void *)path, work) != 0) {
             result = ((void *)fn_8006A998(work));
         } else {
             result = 0;
@@ -742,7 +748,7 @@ s32 fn_1_12A8A4(uptr arg0, void *arg1) {
     if (state->loaded != 0) {
         s32 count = state->count;
         entries = state->entries;
-        if (fn_8006A480(entries + count * ARCHIVE_ENTRY_SIZE + 0x4C,
+        if (fn_8006A480(entries + count * ARCHIVE_ENTRY_SIZE + ARCHIVE_FILE_OFF,
                         (void *)arg0, work) != 0) {
             result = fn_8006A998(work);
         } else {
@@ -793,7 +799,7 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
     if (state->loaded != 0) {
         s32 count = state->count;
         entries = state->entries;
-        if (fn_8006A480(entries + count * ARCHIVE_ENTRY_SIZE + 0x4C,
+        if (fn_8006A480(entries + count * ARCHIVE_ENTRY_SIZE + ARCHIVE_FILE_OFF,
                         arg0, work) != 0) {
             result = fn_8006A998(work);
         } else {
@@ -828,7 +834,7 @@ u32 fn_1_12AAC8(void *arg0) {
     u8 local_8[0x18];
     u8 *obj;
 
-    obj = (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + 0x4C;
+    obj = (u8 *)&lbl_1_bss_897AC + lbl_1_bss_897A0 * ARCHIVE_ENTRY_SIZE + ARCHIVE_FILE_OFF;
     if (fn_8006A480(obj, arg0, local_8) == 0) {
         OSPanic((char *)lbl_1_data_40608, 0x1BE, lbl_1_data_4076C);
     }
@@ -852,7 +858,7 @@ void fn_1_12AB38(void *arg0) {
     if (state->unk_4 != 0) {
         u8 *entry = (u8 *)&state->table;
         u32 index = state->unk_0;
-        fn_8006A9B4(((0x4c) + ((index * ARCHIVE_ENTRY_SIZE) + entry)), arg0);
+        fn_8006A9B4(((ARCHIVE_FILE_OFF) + ((index * ARCHIVE_ENTRY_SIZE) + entry)), arg0);
         if (state->unk_8 != 0) {
             fn_80006E10(arg0);
         }
@@ -882,8 +888,8 @@ void *fn_1_12AC00(void *arg0) {
 
 /* fzgx:begin fn_1_12AC28 */
 typedef struct fn_1_12AC28_ArchiveEntry {
-    u8 field_0[0x4c];
-    u8 data[0x1c];
+    u8 field_0[ARCHIVE_FILE_OFF];
+    u8 data[ARCHIVE_FILE_SIZE];
     uptr handle;
 } fn_1_12AC28_ArchiveEntry;
 
@@ -956,9 +962,9 @@ void *fn_1_12AC28(void *arg0, void **arg1, void **arg2) {
                 }
                 *arg2 = (void *)(uptr)fn_8006A9AC(info2);
                 if (*arg2 != 0) {
-                    *arg1 = fn_1_4630(lbl_801A6410, (uptr)*arg2,
+                    *arg1 = fn_1_4630(lbl_801A6410, (s32)(uptr)*arg2,
                         (const char *)lbl_1_data_40608, 0x1fc);
-                    fn_80008BA8(*arg1, lookup, (uptr)*arg2);
+                    fn_80008BA8(*arg1, lookup, (u32)(uptr)*arg2);
                     archive = *arg1;
                 }
                 ret = fn_1_D38A4(archive, 0);
@@ -985,8 +991,8 @@ sptr fn_1_12ADA0(void *arg0, void *arg1) {
 
 /* fzgx:begin fn_1_12ADC8 */
 struct fn_1_12ADC8_Obj_897AC {
-    u8 pad_0[0x4C];
-    u8 body[0x1C];
+    u8 pad_0[ARCHIVE_FILE_OFF];
+    u8 body[ARCHIVE_FILE_SIZE];
     uptr handle;
 };
 
@@ -1208,7 +1214,11 @@ typedef struct {
     u8 pad_0[0x4];
     void *unk_4;
     void *unk_8;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_C[0x10];
+#else
+    u8 pad_C[0x18]; /* GameLink (game.c) holds pointers at +0xC and +0x10 */
+#endif
     void *unk_1C;
 } FnObj;
 
@@ -1647,7 +1657,7 @@ void fn_1_12BF7C(void *arg, s16 count, u32 a, u32 b) {
         while (i < count) {
             fn_1_8CED0(p, a, b);
             fn_1_8D0A4(p);
-            p += 100;
+            p += sizeof(CarPanel);
             i++;
         }
     }
@@ -1663,7 +1673,7 @@ void fn_1_12C000(void *arg, s16 count) {
     i = 0;
     while (i < count) {
         fn_1_8D168(p);
-        p += 100;
+        p += sizeof(CarPanel);
         i++;
     }
 }
@@ -2280,7 +2290,7 @@ void fn_1_12CEA8(u32 arg0, u8 *arg1, u32 arg2, u32 arg3, s32 arg4) {
                 fn_1_8F45C((Fn1_8F45C_Object *)v9, item, arg2, arg3);
             }
         }
-        v9 += 0x4e0;
+        v9 += FZGX_ROB_SIZE;
         fzgx_loop_v5_2101++;
     }
     v5 = fzgx_loop_v5_2101;
@@ -2344,6 +2354,7 @@ void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
  * an s16 in fn_1_12BB18), so this block keeps its own declarations */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/rob_size.h"
 #include "rel/main_rel/archive.h"
 
 #ifndef ARCHIVE_C_PROLOGUE
@@ -2538,7 +2549,7 @@ static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], uptr a
             for (j = 0; (s16)j < fn_1_12D404_count(v6); j++) {
                 if (fn_1_12D404_sub(v6, j) != -1) {
                     fn_1_435C(arg3);
-                    arg5[v1][j] = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, (void (*)(void))fn_1_8F62C, arg1 + v1 * 0x9C0 + j * 0x4E0, arg6);
+                    arg5[v1][j] = fn_1_3F8C((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_31C, (void (*)(void))fn_1_8F62C, arg1 + v1 * (2 * FZGX_ROB_SIZE) + j * FZGX_ROB_SIZE, arg6);
                 }
             }
 
@@ -2594,9 +2605,9 @@ void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)
         }
 
         bss_offset += 0x20;
-        p0 += 0x4E0;
+        p0 += FZGX_ROB_SIZE;
         p4++;
-        p1 += 0x9C0;
+        p1 += (2 * FZGX_ROB_SIZE);
         p5++;
         v1++;
     }
@@ -3143,7 +3154,7 @@ void fn_1_12ECA8(s16 arg0, s16 arg1, void *arg2, void *arg3, void *arg4) {
         while (count < fn_1_12ECA8_map(index)) {
             fn_1_934CC(scan.value, (u8 *)scan.value + 0x148, table);
             p = *(void **)((u8 *)scan.value + 0x150);
-            scan.value = (((0x4e0) + ((u8 *)scan.value)));
+            scan.value = (((FZGX_ROB_SIZE) + ((u8 *)scan.value)));
             count++;
             *(u16 *)((u8 *)p + 0x40) |= 1;
         }

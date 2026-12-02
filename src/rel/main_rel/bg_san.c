@@ -4,6 +4,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
 #include "rel/main_rel/bg_san_work.h"
+#include "rel/main_rel/ord_tbl_work.h"
 
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
@@ -454,10 +455,10 @@ typedef struct LigDrawEntry {
 
 struct LigEvt;
 typedef struct {
-    u8 pad0[0x4];
-    void (*callback)(struct LigEvt *);
+    OrdTblNode node;
     LigDrawEntry *entry;
 } LigEvent;
+CHECK_SIZE(LigEvent, 12);
 
 
 
@@ -478,9 +479,9 @@ void fn_1_D7B7C(LigDrawEntry *base) {
         if (entry->count > 0 &&
             fn_1_54E34(entry, 0.70710677f * entry->value)) {
             data = fn_1_5448C(entry);
-            event = fn_1_548AC(0xc);
+            event = fn_1_548AC(sizeof(LigEvent));
             if (event != 0) {
-                event->callback = fn_1_D7C44;
+                event->node.drawFunc = (void (*)(OrdTblNode *))fn_1_D7C44;
                 event->entry = entry;
                 fn_1_5489C(data, event);
             }
@@ -502,7 +503,7 @@ typedef struct {
 } LigSrc;
 
 typedef struct LigEvt {
-	u8 pad_0[8];
+	OrdTblNode node;
 	LigSrc *unk_8;
 } LigEvt;
 
@@ -879,10 +880,10 @@ extern void fn_1_D8878(struct LigSource *);
 typedef void (*LigCallback)(struct LigSource *);
 
 typedef struct {
-    u32 unk_00;
-    LigCallback callback;
+    OrdTblNode node;
     void *data;
 } LigCallbackObject;
+CHECK_SIZE(LigCallbackObject, 12);
 
 typedef struct {
     u8 pad_000[0x3f0];
@@ -916,9 +917,9 @@ void fn_1_D8784(fn_1_D8784_LigObject *obj) {
         if (fn_1_54E34(callback_data, factor * entry->scale) != 0) {
             owner = fn_1_54448(0);
             {
-                LigCallbackObject *callback = (LigCallbackObject *)fn_1_548AC(0xc);
+                LigCallbackObject *callback = (LigCallbackObject *)fn_1_548AC(sizeof(LigCallbackObject));
                 if (callback != 0) {
-                    callback->callback = fn_1_D8878;
+                    callback->node.drawFunc = (void (*)(OrdTblNode *))fn_1_D8878;
                     callback->data = callback_data;
                     fn_1_5489C(owner, callback);
                 }
@@ -946,7 +947,7 @@ typedef struct LigSource {
 } LigSource;
 
 typedef struct {
-    u8 pad_0[0x8];
+    OrdTblNode node;
     LigSource *source;
 } LigObject;
 

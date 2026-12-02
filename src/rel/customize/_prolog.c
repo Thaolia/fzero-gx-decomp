@@ -349,7 +349,8 @@ typedef struct {
 } PrologF0;
 
 typedef struct {
-    u8 pad[0x64];
+    u8 pad[0x60];
+    uptr buffer; /* fn_1_8D0A4: the panel's texture buffer, a pointer */
 } PrologSlot;
 
 typedef struct {
@@ -653,7 +654,8 @@ extern void fn_1_48140(int);
 extern void fn_80008BEC(void *, int, u32);
 
 typedef struct {
-    u8 pad[0x64];
+    u8 pad[0x60];
+    uptr buffer; /* fn_1_8D168 frees it */
 } EpilogSlot;
 
 #ifdef __MWERKS__
@@ -813,8 +815,8 @@ s32 fn_3_B68(const s16 *value) {
 typedef struct fn_3_BA0_CustomizeEntry {
     u8 pad[0x20];
     void (*function)(void);
-    u32 value24;
-    u32 value28;
+    uptr value24; /* the scene's second handler: a pointer */
+    uptr value28; /* its third handler */
 } fn_3_BA0_CustomizeEntry;
 
 extern CustomizeScene lbl_3_data_1230[21];

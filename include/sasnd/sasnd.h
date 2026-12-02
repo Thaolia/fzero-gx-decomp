@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "layout_check.h"
+#include "fzgx_layout.h"
 #include "version.h"
 #include "dolphin/arq.h"
 
@@ -390,7 +391,11 @@ typedef struct SndState {
  * state as base + index * sizeof(element) + SND_OFS(member); never spell these as PowerPC numbers. */
 #define SND_OFS(member) LAYOUT_OFFSETOF(SndState, member)
 
-/* The four AX effect work areas; only the parameters sasnd writes are named. */
+/* The four AX effect work areas; only the parameters sasnd writes are named. The axfx kernels
+ * (reverb_std.c, reverb_hi.c, chorus.c, delay.c) address them as their own structs, whose
+ * pointers widen on LP64: there the parameters sit at the kernels' host offsets and the
+ * objects have their host sizes. */
+#if FZGX_RETAIL_LAYOUT
 typedef struct SndFx0 {
     u8 pad_0[0x13C];
     u8 unk_13C;
@@ -431,6 +436,49 @@ typedef struct SndFx3 {
     u32 unk_58;
     u32 unk_5C;
 } SndFx3;
+#else
+typedef struct SndFx0 {
+    u8 pad_0[0x1E8];
+    u8 unk_13C;
+    f32 unk_140;
+    f32 unk_144;
+    f32 unk_148;
+    f32 unk_14C;
+    f32 unk_150;
+} __attribute__((aligned(8))) SndFx0;
+
+typedef struct SndFx1 {
+    u8 pad_0[0x2B8];
+    u8 unk_1C4;
+    f32 unk_1C8;
+    f32 unk_1CC;
+    f32 unk_1D0;
+    f32 unk_1D4;
+    f32 unk_1D8;
+    f32 unk_1DC;
+} __attribute__((aligned(8))) SndFx1;
+
+typedef struct SndFx2 {
+    u8 pad_0[0xC0];
+    u32 unk_90;
+    u32 unk_94;
+    u32 unk_98;
+} __attribute__((aligned(8))) SndFx2;
+
+typedef struct SndFx3 {
+    u8 pad_0[0x48];
+    u32 unk_3C;
+    u32 unk_40;
+    u32 unk_44;
+    u32 unk_48;
+    u32 unk_4C;
+    u32 unk_50;
+    u32 unk_54;
+    u32 unk_58;
+    u32 unk_5C;
+} __attribute__((aligned(8))) SndFx3;
+typedef char snd_fx_host_sizes[(sizeof(SndFx0) == 0x200 && sizeof(SndFx1) == 0x2D8 && sizeof(SndFx2) == 0xD0 && sizeof(SndFx3) == 0x70) ? 1 : -1];
+#endif
 
 CHECK_SIZE(SndFx0, 0x154);
 CHECK_SIZE(SndFx1, 0x1E0);

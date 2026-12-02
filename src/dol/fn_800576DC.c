@@ -22,8 +22,10 @@ typedef struct LSCObject {
     s8 paused;
     u8 reserved_05[3];
     SJ *sj;
-    s32 reserved_0C;
-    s32 reserved_10;
+    struct {
+        u8 *data;
+        s32 len;
+    } reserved_0C; /* the SJCK of lsc.c: a pointer and a length */
     s32 minimum_buffer_size;
     s32 buffer_size;
     s32 write_position;

@@ -10,6 +10,46 @@
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/stage_object.h"
+#include "rel/main_rel/rob_car.h"
+#include "fzgx_endian.h"
+#include "rel/customize/customize_slot.h"
+#include "fzgx_layout.h"
+/* The views of the Rob object below sit at its retail offsets; Fn8E7D0Car holds pointers before +0x148,
+ * so on the host the same member lies further on: the pads take it from the real type. */
+#ifdef __MWERKS__
+#define IV_ROB_OFF(ppc, m) (ppc)
+#define IV_ROB_SIZE 0x4E0
+#else
+#define IV_ROB_OFF(ppc, m) ROB_OFFSET(Fn8E7D0Car, m)
+#define IV_ROB_SIZE sizeof(Fn8E7D0Car)
+#endif
+#ifndef __MWERKS__
+#define FZGX_TYPEDEF_Obj_17_bss_D8_At0
+typedef struct {
+    u8 pad_0[IV_ROB_OFF(0x18, unk_18)];
+    u32 unk_18;
+    u8 pad_1C[IV_ROB_OFF(0x88, unk_88) - IV_ROB_OFF(0x18, unk_18) - 4];
+    u32 unk_88;
+    u8 pad_8C[IV_ROB_OFF(0xA8, unk_A8) - IV_ROB_OFF(0x88, unk_88) - 4];
+    f32 unk_A8;
+    f32 unk_AC;
+    f32 unk_B0;
+} Obj_17_bss_D8_At0;
+#define FZGX_TYPEDEF_Obj_17_bss_D8_At8
+typedef struct {
+    u8 pad_0[IV_ROB_OFF(0xA8, unk_A8)];
+    f32 unk_A8;
+    f32 unk_AC;
+    f32 unk_B0;
+} Obj_17_bss_D8_At8;
+#define FZGX_TYPEDEF_Obj_17_bss_D8_AtC
+typedef struct {
+    u8 pad_0[IV_ROB_OFF(0xA8, unk_A8)];
+    f32 unk_A8;
+    f32 unk_AC;
+    f32 unk_B0;
+} Obj_17_bss_D8_AtC;
+#endif
 #include "rel/interview/interview.h"
 #include "font.h"
 #include "rel/interview/camera_track.h"
@@ -85,7 +125,9 @@ typedef struct {
     u32 word14[7];
     f32 float30;
     u32 word34;
-    u32 word38[9];
+    u32 word38[5];
+    void *ptrs48[3]; /* FontDrawPacket pixels/secondary/vertex_callback */
+    u32 word54;
 } InterviewParams;
 
 typedef struct {
@@ -125,12 +167,6 @@ typedef struct CameraState {
     u8 pad[0x1c];
     f32 value;
 } CameraState;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 
 typedef struct CamState {
     u32 unk_0;
@@ -373,8 +409,8 @@ typedef struct {
     f32 unk_8;
     u32 unk_C;
     u8 pad_10[0x10420 - 0x10];
-    u32 unk_10420;
-    u32 unk_10424;
+    void *unk_10420;
+    void *unk_10424;
     void *unk_10428;
     void *unk_1042C;
 } fn_17_49DC_Projector;
@@ -387,20 +423,27 @@ typedef struct IvVec {
 
 typedef struct IvTextList {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings;
+#endif
 } IvTextList;
 
 typedef struct IvSlot {
     u16 unk_0;
     u8 pad_2[0x6];
+#ifndef __MWERKS__
+    void *unk_4; /* Fn8E7D0Part's pointer at +4 is inside pad_2 on PowerPC */
+#endif
     IvVec *unk_8;
     IvTextList *unk_C;
 } IvSlot;
 
 typedef struct fn_17_50F0_IvEntry {
-    u8 pad_0[0x88];
+    u8 pad_0[IV_ROB_OFF(0x88, unk_88)];
     u32 unk_88;
-    u8 pad_8C[0xBC];
+    u8 pad_8C[IV_ROB_OFF(0x148, unk_148) - IV_ROB_OFF(0x88, unk_88) - 4];
     IvSlot unk_148;
 } fn_17_50F0_IvEntry;
 
@@ -485,7 +528,9 @@ typedef struct fn_17_613C_InterviewTextParams {
     s32 unk_30;
     u8 pad_34[4];
     fn_17_613C_InterviewColor color;
-    u8 pad_3C[0x1C];
+    u8 pad_3C[0xC];
+    void *pad_48[3]; /* FontDrawPacket pixels/secondary/vertex_callback */
+    u8 pad_54[4];
 } fn_17_613C_InterviewTextParams;
 
 struct fn_17_7728_Arg0 {
@@ -2974,7 +3019,7 @@ typedef struct fn_17_6C8_IvEntry {
 } fn_17_6C8_IvEntry;
 
 typedef struct IvActor {
-    u8 pad_0[0xA8];
+    u8 pad_0[IV_ROB_OFF(0xA8, unk_A8)];
     f32 unk_A8;
     f32 unk_AC;
     f32 unk_B0;
@@ -19629,12 +19674,16 @@ typedef struct {
 
 /* local view of the 0x4E0-byte object fn_17_424C allocates */
 typedef struct {
-    u8 pad_0[0x8C];
+    u8 pad_0[IV_ROB_OFF(0x8C, unk_8C)];
     s32 unk_8C;
     u8 pad_90[0x8];
     u8 unk_98;
-    u8 pad_99[0xAF];
+    u8 pad_99[IV_ROB_OFF(0x148, unk_148) - IV_ROB_OFF(0x98, unk_98) - 1];
+#ifdef __MWERKS__
     u8 unk_148[0x398];
+#else
+    u8 unk_148[sizeof(Fn8E7D0Car) - ROB_OFFSET(Fn8E7D0Car, unk_148)];
+#endif
 } fn_17_424C_Object;
 
 /* the retail TU's .data up to this function's strings, so MWCC addresses them off one section base (nonzero
@@ -19762,7 +19811,7 @@ void fn_17_424C(void) {
     if (!(fn_17_424C__fzgx_obj_lbl_17_bss_58 & 0x400000)) {
         return;
     }
-    obj = fn_17_424C__fzgx_obj_lbl_17_bss_198 = ((void *)fn_1_4630(lbl_801A6410, 0x4E0, (void *)(const char *)(fn_17_424C__fzgx_pool_data_63E50), 2592));
+    obj = fn_17_424C__fzgx_obj_lbl_17_bss_198 = ((void *)fn_1_4630(lbl_801A6410, IV_ROB_SIZE, (void *)(const char *)(fn_17_424C__fzgx_pool_data_63E50), 2592));
     switch ((31 - __cntlzw(fn_17_424C__fzgx_obj_lbl_17_bss_10->unk_6)) & 3) {
     case 0:
         mask = 0x80000000;
@@ -20367,7 +20416,7 @@ void fn_17_49DC(void) {
         return;
     }
     /* retail stores a word at 0x8 (stw), though symbols.txt types lbl_17_bss_3 as byte data */
-    fn_17_4858__lbl_17_bss_3__fzgx_offset_5 = ((void *)fn_1_45D0((*(u32 (*)[1])&lbl_801A6410)[0], 0x10440, "interview.c", 3043));
+    fn_17_4858__lbl_17_bss_3__fzgx_offset_5 = ((void *)fn_1_45D0((*(u32 (*)[1])&lbl_801A6410)[0], sizeof(CustomizeMachineSlot), "interview.c", 3043));
     machine->unk_5 = machine->unk_81A0;
     fn_17_4858__lbl_17_bss_3__fzgx_offset_5->unk_10424 = 0;
     fn_17_4858__lbl_17_bss_3__fzgx_offset_5->unk_10428 = fn_1_FDC00;
@@ -117014,7 +117063,7 @@ static void fzgx_data_layout_lbl_17_rodata_0(void) {
 
 /* steps slot->unk_0 by dir, wrapping at the table's count, and passes a change on to fn_1_933D8 */
 static inline void fn_17_50F0_cycle_slot(fn_17_50F0_IvEntry *obj, IvSlot *slot, s32 dir) {
-    u16 n = slot->unk_C->count;
+    u16 n = FZGX_BE32_LOAD(&slot->unk_C->count);
     s32 next = slot->unk_0 + dir;
 
     next = (next + n) % n;
@@ -117027,7 +117076,7 @@ static inline void fn_17_50F0_cycle_slot(fn_17_50F0_IvEntry *obj, IvSlot *slot, 
 static inline void fn_17_50F0_cycle(fn_17_50F0_IvEntry *obj, s32 dir) {
     IvTextList *table = obj->unk_148.unk_C;
     IvSlot *slot = &obj->unk_148;
-    u16 n = table->count;
+    u16 n = FZGX_BE32_LOAD(&table->count);
     s32 next = slot->unk_0 + dir;
 
     next = (next + n) % n;
@@ -131303,7 +131352,11 @@ typedef struct fn_17_67C4_InterviewState {
 } fn_17_67C4_InterviewState;
 
 struct fn_17_67C4_InterviewObject {
+#ifdef __MWERKS__
     u8 padding[0x150];
+#else
+    u8 padding[ROB_OFFSET(Fn8E7D0Car, unk_148[0].unk_8)];
+#endif
     void *data;
 };
 
@@ -146158,7 +146211,9 @@ typedef struct {
     u32 word34;
     u32 word38;
     u32 word3c;
-    u32 word40[7];
+    u32 word40[3];
+    void *ptrs48[3]; /* FontDrawPacket pixels/secondary/vertex_callback */
+    u32 word54;
 } fn_17_849C_InterviewParams;
 
 #pragma opt_dead_assignments off

@@ -7,6 +7,7 @@
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/bg_cas.h"
 #include "rel/main_rel/bg_cas_state.h"
+#include "rel/customize/customize_slot.h"
 #include "mathutil_lc.h"
 #include "font_color.h"
 #include "game/main_rel/car_types.h"
@@ -384,7 +385,7 @@ void fn_1_FC414(void *arg0, int arg1) {
 
 void fn_1_FC4E0(void *arg0, int arg1) {
     if (arg0 != 0) {
-        fn_80008BEC(arg0, 0, (arg1 & 0xff) * 0x10440);
+        fn_80008BEC(arg0, 0, (arg1 & 0xff) * sizeof(CustomizeMachineSlot));
     }
 }
 /* fzgx:end fn_1_FC4E0 */

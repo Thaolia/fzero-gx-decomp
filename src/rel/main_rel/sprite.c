@@ -177,7 +177,7 @@ typedef struct DrawFields {
     FontColor color, add_color;
     s32 format;
     u16 width, height;
-    u32 image;
+    void *image;
     FontDrawPacket *texture;
     void (*callback)(FontDrawPacket *, Vec3 *);
 } DrawFields;
@@ -280,7 +280,9 @@ typedef struct {
     s32 unk30;
     s32 unk34;
     u32 unk38;
-    s32 unk3C[7];
+    s32 unk3C[3];
+    void *unk48[3];
+    s32 unk54;
 } Fn53B14Params;
 
 /* fn_1_53BD8 */
@@ -294,7 +296,9 @@ typedef struct {
     s32 unk30;
     s32 unk34;
     u32 unk38;
-    s32 unk3C[7];
+    s32 unk3C[3];
+    void *unk48[3];
+    s32 unk54;
 } Fn53BD8Params;
 
 /* fn_1_53C9C */
@@ -306,7 +310,9 @@ typedef struct Pk {
     s32 b;
     s32 pad2;
     s32 col;
-    s32 pad3[7];
+    s32 pad3[3];
+    void *pad48[3];
+    s32 pad54;
 } Pk;
 
 /* fn_1_53E40 */
@@ -320,7 +326,9 @@ typedef struct {
 	u32 field_30;
 	u8 pad_34[4];
 	u32 field_38;
-	u8 pad_3c[0x1c];
+	u8 pad_3c[0xc];
+	void *pad_48[3];
+	u8 pad_54[4];
 } Record;
 
 /* fn_1_53FE4 */

@@ -314,11 +314,18 @@ typedef struct {
     u8 pad_9[0x17];
 } CustomizeSlot;
 
+#ifdef __MWERKS__
 typedef struct {
     u8 pad[0x324];
     u32 value;
     u8 tail[0x118];
 } fn_3_AE74_CustomizeEntry;
+#define AE74_ENTRY_VALUE(e) ((e).value)
+#else
+/* fn_1_80C18 fills Car-sized records: index them at the shared host stride */
+typedef CustomizeEntry fn_3_AE74_CustomizeEntry;
+#define AE74_ENTRY_VALUE(e) ((e).unk_324)
+#endif
 
 typedef struct {
     u8 pad_0[0xC4];
@@ -768,7 +775,7 @@ void fn_3_AE74(void) {
     fn_1_80C18(fn_3_ACF4__fzgx_obj_lbl_3_bss_20854[0], lbl_3_bss_7DB60, 41);
     fn_1_12A2B8(0);
     for (i.value = 0; i.value < 41; i.value++) {
-        fn_3_ACF4__fzgx_obj_lbl_3_bss_20854[0][i.value].value = fzgx_pool_init_fzgx_obj_lbl_3_data_11D4.v;
+        AE74_ENTRY_VALUE(fn_3_ACF4__fzgx_obj_lbl_3_bss_20854[0][i.value]) = fzgx_pool_init_fzgx_obj_lbl_3_data_11D4.v;
     }
 
     if (fzgx_pool_init_fzgx_obj_lbl_3_data_B8.v == -1) {

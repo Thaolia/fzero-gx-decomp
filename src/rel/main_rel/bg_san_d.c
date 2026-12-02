@@ -5,6 +5,7 @@
 #include "rel/main_rel/bg_san.h"
 #include "rel/main_rel/bg_san_d_work.h"
 #include "rel/main_rel/cloth_entry.h"
+#include "rel/main_rel/ord_tbl_work.h"
 
 extern void fn_1_DC6FC(void *context);
 extern void fn_1_DC5E8(BgSanDWork *, sptr);
@@ -275,10 +276,10 @@ void fn_1_DC648(BgSanDWork *object) {
 
 /* fzgx:begin fn_1_DC6FC */
 typedef struct Handler {
-    u8 unk_00[4];
-    void (*unk_04)(struct Handler *handler);
+    OrdTblNode node;
     void *unk_08;
 } Handler;
+CHECK_SIZE(Handler, 12);
 
 // Registers the callback and its context with a newly allocated handler.
 void fn_1_DC6FC(void *context) {
@@ -286,9 +287,9 @@ void fn_1_DC6FC(void *context) {
     Handler *handler;
 
     value = fn_1_54448(0);
-    handler = fn_1_548AC(12);
+    handler = fn_1_548AC(sizeof(Handler));
     if (handler != 0) {
-        handler->unk_04 = fn_1_DC764;
+        handler->node.drawFunc = (void (*)(OrdTblNode *))fn_1_DC764;
         handler->unk_08 = context;
         fn_1_5489C(value, handler);
     }

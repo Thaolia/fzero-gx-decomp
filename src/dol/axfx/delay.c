@@ -38,10 +38,8 @@ typedef struct AXFXDelay {
     u32 unk_5C;
 } AXFXDelay;
 
-typedef void (*AXFXFreeFn)(u32);
-
-extern u32 (*lbl_801A64F8)(u32);
-extern uptr lbl_801A64FC;
+extern void *(*lbl_801A64F8)(u32);
+extern void (*lbl_801A64FC)(void *);
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);
 
@@ -127,9 +125,9 @@ s32 fn_80025A24(AXFXDelay *arg0) {
     arg0->unk_20 = (arg0->unk_50 << 7) / 100;
     arg0->unk_2C = (arg0->unk_5C << 7) / 100;
 
-    arg0->unk_30 = lbl_801A64F8(arg0->unk_00 * 0x280);
-    arg0->unk_34 = lbl_801A64F8(arg0->unk_04 * 0x280);
-    arg0->unk_38 = lbl_801A64F8(arg0->unk_08 * 0x280);
+    arg0->unk_30 = (uptr)lbl_801A64F8(arg0->unk_00 * 0x280);
+    arg0->unk_34 = (uptr)lbl_801A64F8(arg0->unk_04 * 0x280);
+    arg0->unk_38 = (uptr)lbl_801A64F8(arg0->unk_08 * 0x280);
 
     p0 = (u32 *)arg0->unk_30;
     p1 = (u32 *)arg0->unk_34;
@@ -166,8 +164,8 @@ void fn_80025C28(AXFXDelay *state) {
 
 #pragma opt_propagation off
 s32 fn_80025C70(AXFXDelay *arg0) {
-    u32 v0;
-    u32 v1;
+    uptr v0;
+    uptr v1;
     u32 t0;
 
     t0 = OSDisableInterrupts();
@@ -175,13 +173,13 @@ s32 fn_80025C70(AXFXDelay *arg0) {
     v1 = t0;
     if (v0 != 0) {
         v1 = v0;
-        ((AXFXFreeFn)lbl_801A64FC)(v0);
+        lbl_801A64FC((void *)v0);
     }
     if (arg0->unk_34 != 0) {
-        ((AXFXFreeFn)lbl_801A64FC)(arg0->unk_34);
+        lbl_801A64FC((void *)arg0->unk_34);
     }
     if (arg0->unk_38 != 0) {
-        ((AXFXFreeFn)lbl_801A64FC)(arg0->unk_38);
+        lbl_801A64FC((void *)arg0->unk_38);
     }
     OSRestoreInterrupts(t0);
     return 1;

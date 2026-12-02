@@ -2642,7 +2642,7 @@ void fn_3_11FF0(void) {
         if (packed != 0) {
             fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.flags = fn_1_45D0(HEAP, 0x100, fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xAA3);
             fn_80008BEC(fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.flags, 0, 0xEE);
-            fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.items = fn_1_45D0(HEAP, 0x3C0, fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xAA5);
+            fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.items = fn_1_45D0(HEAP, 0xF0 * sizeof(void *), fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xAA5);
             for (i = 0; i < fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.count; i++) {
                 if (fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.count > i) {
                     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.flags[i] = 1;

@@ -8,6 +8,7 @@ typedef struct GXColor {
     u8 r, g, b, a;
 } GXColor;
 
+#ifdef __MWERKS__
 typedef struct Vec3 {
     f32 x, y, z;
 } Vec3;
@@ -83,6 +84,10 @@ typedef struct Car {
     s16 lod;
     u8 pad_3BC[0x84];
 } Car;
+#else
+/* the shared machine records: Car and CarBody are wider where pointers widen */
+#include "game/main_rel/car_types.h"
+#endif
 
 /* one light of the test scene (0xC bytes) */
 typedef struct CarTestLight {

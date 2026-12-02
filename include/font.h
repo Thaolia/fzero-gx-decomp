@@ -2,6 +2,7 @@
 #define FONT_H
 
 #include "types.h"
+#include "font_packet_tail.h"
 
 typedef struct FontDrawPacket FontDrawPacket;
 typedef struct FontVertex {

@@ -12,14 +12,14 @@ typedef struct Sig_fn_12_2D470_MovieModuleState {
 
 typedef struct Sig_fn_12_3310C_MovieEntry {
     s32 used;
-    u32 arg0;
+    uptr arg0;
     u32 arg1;
     u32 unk_0c;
 } Sig_fn_12_3310C_MovieEntry;
 
 struct Sig_fn_12_330E0_fn_12_330E0_Arg0 {
     u32 unk_0;
-    u32 unk_4;
+    uptr unk_4;
     u32 unk_8;
     u32 unk_C;
 };
