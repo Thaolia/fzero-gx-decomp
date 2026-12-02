@@ -272,7 +272,7 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 - K&R kept for MWCC: profile.c `fn_16_6834`, sel_b.c `fn_10_1D314`.
 - live_camera.c `fn_1_12FD4` D row: false positive (host static).
 - The port's spin after the 6th `fn_80071268` call is not identified: candidates are listed in the
-  `PENDING`/latest status row (game task copy, load.c waits).
+  status row of `a602694` (game task copy, load.c waits).
 
 ## Platform hooks the port implements
 
