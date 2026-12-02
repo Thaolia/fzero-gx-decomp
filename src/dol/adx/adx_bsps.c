@@ -1,4 +1,17 @@
 #include "types.h"
+#include "fzgx_endian.h"
+
+/* SPSD header fields and samples are big-endian: the plain reads under MWCC. */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the original plain reads; the portable form changes MWCC's frame/schedule */
+#define SPSD_BE16(arr, idx) ((arr)[idx])
+#define SPSD_BE16_FIELD(lv) (lv)
+#define SPSD_DATA_SIZE(h) ((h)->data_size)
+#else
+#define SPSD_BE16(arr, idx) FZGX_BE16_LOAD(&(arr)[idx])
+#define SPSD_BE16_FIELD(lv) FZGX_BE16_LOAD(&(lv))
+#define SPSD_DATA_SIZE(h) ((s32)FZGX_BE32_LOAD(&(h)->data_size))
+#endif
 
 typedef struct AdxXpndParams {
     int channel_count;
@@ -125,11 +138,11 @@ void ADXB_ExecOneSpsd(AdxBasicDecoder *decoder) {
         if (decoder->channel_count == 2) {
             right = &pcm[params->pcm_distance + params->write_position];
             for (i = 0; i < count; i++) {
-                left[i] = input[i * 2];
-                right[i] = input[i * 2 + 1];
+                left[i] = SPSD_BE16(input, i * 2);
+                right[i] = SPSD_BE16(input, i * 2 + 1);
             }
         } else {
-            for (i = 0; i < count; i++) left[i] = input[i];
+            for (i = 0; i < count; i++) left[i] = SPSD_BE16(input, i);
         }
         decoder->decoded_samples = count;
         decoder->decoded_data_length = decoder->channel_count * (count << 1);
@@ -181,21 +194,21 @@ int ADX_DecodeInfoSpsd(SpsdHeader *header, int size, short *data_offset, signed 
 
     *data_offset = header->data_offset * 16;
     *channels = (header->channel_flags & 3) + 1;
-    *sample_rate = header->sample_rate;
+    *sample_rate = SPSD_BE16_FIELD(header->sample_rate);
     bit_size = header->bit_size;
     switch (bit_size) {
     case 0:
         *bits = 16;
         *block_align = *channels * 2;
         *samples_per_block = 1;
-        *sample_count = header->data_size / 2;
+        *sample_count = SPSD_DATA_SIZE(header) / 2;
         *codec = 0;
         break;
     case 1:
         *bits = 8;
         *block_align = *channels;
         *samples_per_block = 1;
-        *sample_count = header->data_size;
+        *sample_count = SPSD_DATA_SIZE(header);
         *codec = 1;
         break;
     case 2:
@@ -203,13 +216,13 @@ int ADX_DecodeInfoSpsd(SpsdHeader *header, int size, short *data_offset, signed 
         *bits = 4;
         *block_align = *channels;
         *samples_per_block = 2;
-        *sample_count = header->data_size * 2;
+        *sample_count = SPSD_DATA_SIZE(header) * 2;
         *codec = 2;
         break;
     }
     *block_align = 2;
     *samples_per_block = 1;
-    *sample_count = header->data_size / 2;
+    *sample_count = SPSD_DATA_SIZE(header) / 2;
     *bits = 16;
     *encoding = -1;
     return 0;

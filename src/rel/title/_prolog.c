@@ -2,6 +2,7 @@
 #include "rel/title/globals.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/title/title_state.h"
+#include "rel/title/title_data_views.h"
 
 struct fn_8_784_lbl_1_bss_6EAD0 {
     uptr unk_0;
@@ -426,22 +427,22 @@ static uptr fn_8_0__fzgx_pool_data_lbl_8_data_0[246] = {  /* fzgx-allow: A1 reta
     (uptr)fn_8_5608__fzgx_offset_0, (uptr)fn_8_5810__fzgx_offset_0, (uptr)lbl_8_data_310__fzgx_offset_0, (uptr)fn_8_5B44__fzgx_offset_0, (uptr)fn_8_5C4C__fzgx_offset_0, (uptr)fn_8_5C50__fzgx_offset_0
 };
 static u32 fn_8_0__fzgx_pool_data_lbl_8_data_0_3D8[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x2B200000, 0x12C0006
+    TITLE_HALF_WORDS(0x2B200000), TITLE_HALF_WORDS(0x12C0006)
 };
 static u32 fn_8_0__fzgx_pool_data_lbl_8_data_0_3E0[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x4E494E54, 0x454E444F, 0x0
+    TITLE_TEXT_WORD(0x4E494E54), TITLE_TEXT_WORD(0x454E444F), TITLE_TEXT_WORD(0x0)
 };
 static u32 fn_8_0__fzgx_pool_data_lbl_8_data_0_3EC[5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x414D5553, 0x454D454E, 0x54205649, 0x53494F4E, 0x0
+    TITLE_TEXT_WORD(0x414D5553), TITLE_TEXT_WORD(0x454D454E), TITLE_TEXT_WORD(0x54205649), TITLE_TEXT_WORD(0x53494F4E), TITLE_TEXT_WORD(0x0)
 };
 static u32 fn_8_0__fzgx_pool_data_lbl_8_data_0_400[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x462D5A45, 0x524F2066, 0x6F722047, 0x43000000
+    TITLE_TEXT_WORD(0x462D5A45), TITLE_TEXT_WORD(0x524F2066), TITLE_TEXT_WORD(0x6F722047), TITLE_TEXT_WORD(0x43000000)
 };
 static u32 fn_8_0__fzgx_pool_data_lbl_8_data_0_410[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x57454C43, 0x4F4D4520, 0x544F0000
+    TITLE_TEXT_WORD(0x57454C43), TITLE_TEXT_WORD(0x4F4D4520), TITLE_TEXT_WORD(0x544F0000)
 };
 static u32 fn_8_0__fzgx_pool_data_lbl_8_data_0_41C[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x4F564552, 0x20323030, 0x306B6D2F, 0x6820574F, 0x524C4421, 0x0
+    TITLE_TEXT_WORD(0x4F564552), TITLE_TEXT_WORD(0x20323030), TITLE_TEXT_WORD(0x306B6D2F), TITLE_TEXT_WORD(0x6820574F), TITLE_TEXT_WORD(0x524C4421), TITLE_TEXT_WORD(0x0)
 };
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout_lbl_8_data_0(void) {

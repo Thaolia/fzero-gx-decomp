@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/sel/globals.h"
 #include "rel/sel/name_entry.h"
+#include "fzgx_interior.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -220,21 +221,35 @@ static char fn_10_25E1C__fzgx_pool_sQuestionIt[36] = "ITA OK to erase this cours
 static char fn_10_25E1C__fzgx_pool_sQuestionJp[52] =
     "\x82\xb1\x82\xcc\x83R\x81[\x83X\x82\xcc\x83\x8c\x83R\x81[\x83h\x82\xf0\x0a"
     "\x83N\x83\x8a\x83\x41\x82\xb5\x82\xc4\x82\xe0\x82\xe6\x82\xeb\x82\xb5\x82\xa2\x82\xc5\x82\xb7\x82\xa9?";
+#ifdef __MWERKS__
 static char *fn_10_25E1C__fzgx_pool_sEraseQuestion[6] = {0};
+#else
+#define fn_10_25E1C__fzgx_pool_sEraseQuestion ((char **)&lbl_10_data_6B2C)
+#endif
 static char fn_10_25E1C__fzgx_pool_sYesEn[4] = "YES";
 static char fn_10_25E1C__fzgx_pool_sYesGe[8] = "GER YES";
 static char fn_10_25E1C__fzgx_pool_sYesFr[8] = "FRE YES";
 static char fn_10_25E1C__fzgx_pool_sYesSp[8] = "SPA YES";
 static char fn_10_25E1C__fzgx_pool_sYesIt[8] = "ITA YES";
 static char fn_10_25E1C__fzgx_pool_sYesJp[8] = "\x82\xcd\x82\xa2";
+#ifdef __MWERKS__
 static char *fn_10_25E1C__fzgx_pool_sEraseYes[6] = {0};
+#else
+FZGX_OWNER(lbl_10_data_6B68);
+#define fn_10_25E1C__fzgx_pool_sEraseYes ((char **)(lbl_10_data_6B68__fzgx_owner + 0x8))
+#endif
 static char fn_10_25E1C__fzgx_pool_sNoEn[4] = "NO";
 static char fn_10_25E1C__fzgx_pool_sNoGe[8] = "GER NO";
 static char fn_10_25E1C__fzgx_pool_sNoFr[8] = "FRE NO";
 static char fn_10_25E1C__fzgx_pool_sNoSp[8] = "SPA NO";
 static char fn_10_25E1C__fzgx_pool_sNoIt[8] = "ITA NO";
 static char fn_10_25E1C__fzgx_pool_sNoJp[8] = "\x82\xa2\x82\xa2\x82\xa6";
+#ifdef __MWERKS__
 static char *fn_10_25E1C__fzgx_pool_sEraseNo[6] = {0};
+#else
+FZGX_OWNER(lbl_10_data_6BAC);
+#define fn_10_25E1C__fzgx_pool_sEraseNo ((char **)(lbl_10_data_6BAC__fzgx_owner + 0x8))
+#endif
 #pragma explicit_zero_data reset
 
 /* Literal-pool primer: reproduces the order of the TU's shared .rodata pool. */

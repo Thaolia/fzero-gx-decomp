@@ -1717,7 +1717,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     } r;
     u32 w[243]; SelectionState v;
 } fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720 = {{
-    {0x8080, 0x80000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+    {FZGX_BE32_WORD(0x8080), FZGX_BE32_WORD(0x80000000), 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -1988,9 +1988,15 @@ void fn_1_9A7A8(u32 *value) {
 /* fzgx:end fn_1_9A7A8 */
 
 /* fzgx:begin fn_1_9A7BC */
+/* The stage state lbl_1_data_2A7E0 under its widened layout: the same fields, the pads reach them. */
+#if FZGX_RETAIL_LAYOUT
+#define FN9A7BC_PAD_02 0x82
+#else
+#define FN9A7BC_PAD_02 (__builtin_offsetof(Obj_1_data_2A7E0, pad_84) - 2)
+#endif
 typedef struct {
     s16 idx;
-    u8 pad_02[0x82];
+    u8 pad_02[FN9A7BC_PAD_02];
     s32 unk_84;
     s32 unk_88;
     u8 pad_8C[8];
@@ -1998,10 +2004,23 @@ typedef struct {
     f32 unk_98;
 } Fn9A7BCA;
 
+#if FZGX_RETAIL_LAYOUT
+#define FN9A7BC_B_PAD 0xc
+#define FN9A7BC_B_PAD2 0xc
+#else
+#define FN9A7BC_B_PAD __builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_C)
+#define FN9A7BC_B_PAD2 (__builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_1C) - __builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_C) - sizeof(f32))
+#endif
+#ifndef __MWERKS__
+/* only the word view `.w` of the retail pool unions is read */
+typedef union {
+    u32 w[1];
+} Fn9A770PoolWords;
+#endif
 typedef struct {
-    u8 pad[0xc];
+    u8 pad[FN9A7BC_B_PAD];
     f32 unk_c;
-    u8 pad2[0xc];
+    u8 pad2[FN9A7BC_B_PAD2];
     f32 unk_1c;
 } Fn9A7BCB;
 
@@ -2111,6 +2130,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A724__fzgx_offset_0}, {0x0}, {lbl_1_data_2A730__fzgx_offset_0}, {0x0}, {lbl_1_data_2A740__fzgx_offset_0}, {0x0}, {lbl_1_data_2A74C__fzgx_offset_0}, {0x0},
     {lbl_1_data_2A758__fzgx_offset_0}, {0x0}, {lbl_1_data_2A764__fzgx_offset_0}, {0x3, 0x0, 0x0, 0x0, 0x0}
 }};
+#ifdef __MWERKS__
 static u32 fn_1_9A770__fzgx_pool_data_lbl_1_data_2A7E0[62] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x8080, 0x80000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,  /* fzgx-allow: A1 retail data bytes */
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -2121,6 +2141,10 @@ static u32 fn_1_9A770__fzgx_pool_data_lbl_1_data_2A7E0[62] = {  /* fzgx-allow: A
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 };
+#else
+/* a copy would not see the stage state the other units write */
+#define fn_1_9A770__fzgx_pool_data_lbl_1_data_2A7E0 ((u32 *)&lbl_1_data_2A7E0)
+#endif
 static union { struct { void *p_0[42]; u32 w_A8[41]; void *p_14C[21]; u32 w_1A0[55]; void *p_27C[21]; u32 w_2D0[1]; } r; u32 w[181]; } fn_1_9A770__fzgx_pool_data_lbl_1_data_2A8D8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_1E968__fzgx_offset_0, lbl_1_data_1E974__fzgx_offset_0, lbl_1_data_1E980__fzgx_offset_0, lbl_1_data_1E98C__fzgx_offset_0, lbl_1_data_1E998__fzgx_offset_0, lbl_1_data_1E9A4__fzgx_offset_0, lbl_1_data_1E9B0__fzgx_offset_0, lbl_1_data_1E9BC__fzgx_offset_0,
     lbl_1_data_1E9C8__fzgx_offset_0, lbl_1_data_1E9D4__fzgx_offset_0, lbl_1_data_1E9E0__fzgx_offset_0, lbl_1_data_1E9EC__fzgx_offset_0, lbl_1_data_1E9F8__fzgx_offset_0, lbl_1_data_1EA04__fzgx_offset_0, lbl_1_data_1EA10__fzgx_offset_0, lbl_1_data_1EA1C__fzgx_offset_0,
@@ -2394,6 +2418,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x1}, {lbl_1_data_2C890__fzgx_offset_0}, {0x0, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x1, 0x43480000, 0x102,
     0x1}, {lbl_1_data_2C8B0__fzgx_offset_0}, {0x0}
 }};
+#ifdef __MWERKS__
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[1]; void *p_4[1]; u32 w_8[3]; void *p_14[1]; u32 w_18[4]; void *p_28[1];
@@ -2423,6 +2448,11 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x1, 0x1, 0x43960000, 0x44160000, 0x1, 0x1, 0x43480000, 0x43960000,
     0x0, 0x1, 0x447A0000, 0x44FA0000}
 }};
+#else
+/* fn_1_9A7BC writes this object through the copy; it is the one fn_1_9A5CC and the others use */
+FZGX_OWNER(lbl_1_data_2C8D0);
+#define fn_1_9A770__fzgx_pool_data_lbl_1_data_2C8D0 (*(Fn9A770PoolWords *)lbl_1_data_2C8D0__fzgx_owner)
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_1_9A7BC_fzgx_data_layout_lbl_1_data_2A0C0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -2520,12 +2550,19 @@ extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg
 
 
 
+#if FZGX_RETAIL_LAYOUT
+#define BURNS_PAD0 0x36
+#define BURNS_PAD1 0x38
+#else
+#define BURNS_PAD0 (__builtin_offsetof(Obj_1_data_2A7E0, unk_38) - 2)
+#define BURNS_PAD1 (__builtin_offsetof(Obj_1_data_2A7E0, unk_78) - __builtin_offsetof(Obj_1_data_2A7E0, unk_3C) - sizeof(void *))
+#endif
 typedef struct {
     s16 idx;
-    u8 pad0[0x36];
-    u32 f38;
+    u8 pad0[BURNS_PAD0];
+    uptr f38;
     void *f3c;
-    u8 pad1[0x38];
+    u8 pad1[BURNS_PAD1];
     void *f78;
 } BurnS;
 
@@ -2627,6 +2664,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A724__fzgx_offset_0}, {0x0}, {lbl_1_data_2A730__fzgx_offset_0}, {0x0}, {lbl_1_data_2A740__fzgx_offset_0}, {0x0}, {lbl_1_data_2A74C__fzgx_offset_0}, {0x0},
     {lbl_1_data_2A758__fzgx_offset_0}, {0x0}, {lbl_1_data_2A764__fzgx_offset_0}, {0x3, 0x0, 0x0, 0x0, 0x0}
 }};
+#ifdef __MWERKS__
 static u32 fn_1_9A864_fzgx_pool_data_lbl_1_data_2A7E0[62] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x8080, 0x80000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,  /* fzgx-allow: A1 retail data bytes */
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -2637,6 +2675,10 @@ static u32 fn_1_9A864_fzgx_pool_data_lbl_1_data_2A7E0[62] = {  /* fzgx-allow: A1
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 };
+#else
+/* a copy would not see the stage state the other units write */
+#define fn_1_9A864_fzgx_pool_data_lbl_1_data_2A7E0 ((u32 *)&lbl_1_data_2A7E0)
+#endif
 static union { struct { void *p_0[42]; u32 w_A8[41]; void *p_14C[21]; u32 w_1A0[55]; void *p_27C[21]; u32 w_2D0[1]; } r; u32 w[181]; } fn_1_9A864_fzgx_pool_data_lbl_1_data_2A8D8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_1E968__fzgx_offset_0, lbl_1_data_1E974__fzgx_offset_0, lbl_1_data_1E980__fzgx_offset_0, lbl_1_data_1E98C__fzgx_offset_0, lbl_1_data_1E998__fzgx_offset_0, lbl_1_data_1E9A4__fzgx_offset_0, lbl_1_data_1E9B0__fzgx_offset_0, lbl_1_data_1E9BC__fzgx_offset_0,
     lbl_1_data_1E9C8__fzgx_offset_0, lbl_1_data_1E9D4__fzgx_offset_0, lbl_1_data_1E9E0__fzgx_offset_0, lbl_1_data_1E9EC__fzgx_offset_0, lbl_1_data_1E9F8__fzgx_offset_0, lbl_1_data_1EA04__fzgx_offset_0, lbl_1_data_1EA10__fzgx_offset_0, lbl_1_data_1EA1C__fzgx_offset_0,
@@ -2931,10 +2973,15 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x1, 0x451C4000, 0x453B8000, 0x1, 0x1, 0x43960000, 0x44160000, 0x1,
     0x1, 0x43480000, 0x43960000, 0x0, 0x1, 0x447A0000, 0x44FA0000}
 }};
+#ifdef __MWERKS__
 static u32 fn_1_9A864__fzgx_pool_data_lbl_1_data_2CB60[11] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x6261636B, 0x67726F75, 0x6E642E63, 0x0, 0x25732573, 0x2E74706C, 0x2E6C7A00, 0x62672F00,
     0x25732573, 0x2E676D61, 0x2E6C7A00
 };
+#else
+FZGX_OWNER(lbl_1_data_2CB60);
+#define fn_1_9A864__fzgx_pool_data_lbl_1_data_2CB60 ((u32 *)(lbl_1_data_2CB60__fzgx_owner + 0x0))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_1_9A864_fzgx_data_layout_lbl_1_data_2A0C0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -3705,7 +3752,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {lbl_1_data_2A758__fzgx_offset_0}, {0x0}, {lbl_1_data_2A764__fzgx_offset_0}, {0x3, 0x0, 0x0, 0x0, 0x0}
 }};
 static union { u32 w[31]; fn_1_9AABC_state v; } fzgx_pool_init_fzgx_burner_state = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x8080, 0x80000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,  /* fzgx-allow: A1 retail data bytes */
+    FZGX_BE32_WORD(0x8080), FZGX_BE32_WORD(0x80000000), 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,  /* fzgx-allow: A1 retail data bytes */
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0
@@ -4685,7 +4732,7 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     } r;
     u32 w[2068]; BurnerState v;
 } fzgx_pool_init_fzgx_obj_burner_state = {{
-    {0x8080, 0x80000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+    {FZGX_BE32_WORD(0x8080), FZGX_BE32_WORD(0x80000000), 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -5092,6 +5139,18 @@ static void fzgx_data_layout_lbl_1_rodata_41F0(void) {
 
 #define K_ONE (*(f32 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_4244.v)
 #define K_ZERO (*(f32 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41FC.v)
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+#define BURNER_POOL_F64(p) (*(f64 *)(((u8 *)(p))))
+#else
+/* the f64 literal is stored as a big-endian u32 word pair: a native f64 read would swap the halves */
+static inline f64 fzgx_burner_pool_f64(const u32 *w) {
+    union { u64 u; f64 d; } c;
+    c.u = ((u64)w[0] << 32) | w[1];
+    return c.d;
+}
+#define BURNER_POOL_F64(p) fzgx_burner_pool_f64((const u32 *)(p))
+#endif
 #define STATE (*state)
 #define BURNER_MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -5233,7 +5292,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         if ((*(u32 *)v13 & 0x40000000) != 0)
             v31 = FZGX_MMU_ADDR(*(u32 *)(*(uptr *)(lbl_1_bss_38460[2] + 8) + 0x100));
         if (v31 == 0) goto next; /* Keep the verified branch to next. */
-        loc_2C = (f32)(loc_2C * ((*(f64 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_40.v))) - *(f32 *)((u8 *)v13 + BO_ALPHA)));
+        loc_2C = (f32)(loc_2C * (BURNER_POOL_F64(fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_40.v) - *(f32 *)((u8 *)v13 + BO_ALPHA)));
         if ((*(u32 *)v13 & 0x400) != 0)
             fn_1_9CD6C((void *)(v31 + 8), *(f32 *)(v31 + 0x14) * v20);
         v32 = *(uptr *)((u8 *)v13 + BO_DEST);

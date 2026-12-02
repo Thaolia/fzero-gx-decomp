@@ -1232,9 +1232,16 @@ static union { struct { u32 w_0[1059]; void *p_108C[60]; u32 w_117C[73]; void *p
     {lbl_3_data_1A6C__fzgx_offset_0, fn_3_113AC__fzgx_offset_0}
 }};
 static union { char v[4]; u32 w[1]; } fzgx_pool_init_fzgx_format = {{0x25, 0x73, 0x0A}};  /* fzgx-allow: A1 retail data bytes and bindings */
-static u32 fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on[3] = {0x2F626366, 0x66666666, 0x662F0000}; /* fzgx-allow: A1 measured retail data and symbolic pointer bindings */
-static u32 fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_off[3] = {0x2F626366, 0x66663230, 0x302F0000}; /* fzgx-allow: A1 measured retail data and symbolic pointer bindings */
-static u32 fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_fmt2[5] = {0x25732573, 0x25732020, 0x20202573, 0x25732573, 0x0A000000}; /* fzgx-allow: A1 measured retail data and symbolic pointer bindings */
+static union { u8 v[12]; u32 w[3]; } fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x2F, 0x62, 0x63, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x2F, 0x00, 0x00
+}};
+static union { u8 v[12]; u32 w[3]; } fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_off = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x2F, 0x62, 0x63, 0x66, 0x66, 0x66, 0x32, 0x30, 0x30, 0x2F, 0x00, 0x00
+}};
+static union { u8 v[20]; u32 w[5]; } fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_fmt2 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x25, 0x73, 0x25, 0x73, 0x25, 0x73, 0x20, 0x20, 0x20, 0x20, 0x25, 0x73, 0x25, 0x73, 0x25, 0x73,
+    0x0A, 0x00, 0x00, 0x00
+}};
 #define fzgx_data_4 fzgx_pool_init_fzgx_data_4.v
 #define fzgx_text_240 fzgx_pool_init_fzgx_text_240.v
 #define fzgx_data_258 fzgx_pool_init_fzgx_data_258.v
@@ -2082,11 +2089,11 @@ void fn_3_E6F8(void) {
                 fn_1_495C8(9);
                 fn_1_4954C(0.10000000149011612f);
                 choice = STATE->unk_18;
-                off = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_off;
-                if (choice) off = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on;
-                on = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on;
-                if (choice) on = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_off;
-                fn_1_4AE0C((char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_fmt2,on,(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_texts.second[lbl_801A66B4],(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on,off,(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_texts.first[lbl_801A66B4],(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on);
+                off = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_off.v;
+                if (choice) off = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on.v;
+                on = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on.v;
+                if (choice) on = (char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_off.v;
+                fn_1_4AE0C((char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_fmt2.v,on,(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_texts.second[lbl_801A66B4],(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on.v,off,(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_texts.first[lbl_801A66B4],(char *)fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_on.v);
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_rgba8.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "dolphin/types.h"
@@ -981,7 +982,7 @@ extern void fn_800794F0(u8 *dst, u8 *src, s32 len);
 extern void fn_1_98804(Obj_1_data_27DE0 *obj);
 extern void fn_1_9AF80(void *arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
+extern void fn_80007AB4(FzgxRgba8);
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
 extern void lbl_8006D7B0(s32);
 extern s32 lbl_8006D24C(f32, f32);
@@ -3109,15 +3110,31 @@ static uptr fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58[746] = {  /* fzgx-allow
     (uptr)fn_1_1373B0__fzgx_offset_BC, (uptr)fn_1_1373B0__fzgx_offset_C4, (uptr)fn_1_1373B0__fzgx_offset_CC, (uptr)fn_1_1373B0__fzgx_offset_D4, (uptr)fn_1_1373B0__fzgx_offset_DC, (uptr)fn_1_1373B0__fzgx_offset_E4, (uptr)fn_1_1373B0__fzgx_offset_EC, (uptr)fn_1_1373B0__fzgx_offset_F4,
     0x42414C41, 0x4E434500
 };
+#ifdef __MWERKS__
 static u32 fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BA8[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x20202020, 0x434F4C4F, 0x52202020, 0x204F4B00
 };
+#else
+#include "fzgx_interior.h"
+FZGX_OWNER(lbl_1_data_41AF8);
+#define fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BA8 ((u32 *)(lbl_1_data_41AF8__fzgx_owner + 0x8))
+#endif
+#ifdef __MWERKS__
 static u32 fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BB8[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x83A183AF, 0x0
 };
+#else
+FZGX_OWNER(lbl_1_data_41AF8);
+#define fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BB8 ((u32 *)(lbl_1_data_41AF8__fzgx_owner + 0x18))
+#endif
+#ifdef __MWERKS__
 static u32 fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BC0[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x839F0000
 };
+#else
+FZGX_OWNER(lbl_1_data_41AF8);
+#define fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BC0 ((u32 *)(lbl_1_data_41AF8__fzgx_owner + 0x20))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout_lbl_1_data_40F58(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */

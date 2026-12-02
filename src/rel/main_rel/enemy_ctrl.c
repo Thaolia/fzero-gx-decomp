@@ -2633,9 +2633,18 @@ u8 fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC90;                    /* CPU system on */
 FZGX_OWNER(lbl_1_bss_7AC90);
 #define fn_1_C42F4__fzgx_obj_lbl_1_bss_7AC90 (*(u8 *)(lbl_1_bss_7AC90__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b1;      /* best human rank */
 u8 fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b2;      /* worst human rank */
 u8 fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b3;
+#else
+FZGX_OWNER(lbl_1_bss_7AC91);
+#define fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b1 (*(u8 *)(lbl_1_bss_7AC91__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_7AC92);
+#define fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b2 (*(u8 *)(lbl_1_bss_7AC92__fzgx_owner + 0x0))
+FZGX_OWNER(lbl_1_bss_7AC93);
+#define fn_1_C42F4__fzgx_pool_fzgx_obj_lbl_1_bss_7AC90__b3 (*(u8 *)(lbl_1_bss_7AC93__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 f32 fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_4;             /* best human's progress */
 f32 fn_1_C42F4__lbl_1_bss_7AC90__fzgx_offset_8;             /* worst human's progress */

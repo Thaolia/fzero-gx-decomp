@@ -6009,9 +6009,14 @@ static uptr fn_1_14FDAC__fzgx_pool_data_lbl_1_data_44F58[1234] = {  /* fzgx-allo
     0x20373720, 0x37370000, 0x54726970, 0x6C65202D, 0x5A202D5A, 0x0, 0x8367838A, 0x8376838B,
     0x205A205A, 0x0
 };
+#ifdef __MWERKS__
 static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A0[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x20000000
 };
+#else
+FZGX_OWNER(lbl_1_data_462A0);
+#define fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A0 ((u32 *)(lbl_1_data_462A0__fzgx_owner + 0x0))
+#endif
 static uptr fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A4[45] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x25730000, 0x25732573, 0x0, 0x25732025, 0x73000000, 0x412B0000, 0x41000000, 0x422B0000,
     0x42000000, 0x432B0000, 0x442B0000, 0x44000000, 0x452B0000, 0x45000000, (uptr)fn_1_14EE00__fzgx_offset_64, (uptr)fn_1_14EE00__fzgx_offset_88,
@@ -6020,12 +6025,17 @@ static uptr fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A4[45] = {  /* fzgx-allow:
     0x0, 0x426F6F73, 0x74000000, 0x8375815B, 0x83588367, 0x0, 0x70617274, 0x735F2573,
     0x2E74706C, 0x0, 0x43757374, 0x6F6D697A, 0x65000000
 };
+#ifdef __MWERKS__
 static u32 fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_24E0[28] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x25732025, 0x73257300, 0x70617274, 0x735F2573, 0x5F302564, 0x656D622E, 0x676D6100, 0x70617274,
     0x735F2573, 0x5F656D62, 0x2E676D61, 0x0, 0x505B2564, 0x5D3A2025, 0x73202C20, 0x2573202C,
     0x2025730A, 0x0, 0x505B2564, 0x5D20496E, 0x76616C69, 0x64202E2E, 0x2E0A0000, 0x25336420,
     0x0, 0x2533640A, 0x0, 0x0
 };
+#else
+FZGX_OWNER(lbl_1_data_4634C);
+#define fn_1_14FDAC__fzgx_pool_data_lbl_1_data_43E78_24E0 ((u32 *)(lbl_1_data_4634C__fzgx_owner + 0xC))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_1_14FEAC_fzgx_data_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */

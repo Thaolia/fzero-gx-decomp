@@ -642,6 +642,9 @@ void fn_12_2B9F8(struct fn_12_2B9F8_MovieModule *module, int delta, int context)
 
     state = &module->state;
     module->state.value += delta;
+    /* Condition slots 0x24/0x25 (+0xA30/+0xA34) are never written in retail: the defaults table
+     * (lbl_12_rodata_C78) holds 0, and no call of SFD_SetCond/fn_12_2D7DC passes these indices, so
+     * the callback is always NULL. */
     callback = ((fn_12_2B9F8_MovieCallback)(uptr)fn_12_2D73C( (u8 *)(struct fn_12_2B9F8_MovieModule *)(module), 0x25));
     if (callback != 0) {
         callback(module, context, state);
@@ -658,6 +661,9 @@ void fn_12_2BA6C(struct fn_12_2BA6C_MovieModule *module, int delta, int arg) {
     fn_12_2BA6C_MovieCallback callback;
 
     *value += delta;
+    /* Condition slots 0x24/0x25 are never written in retail: the defaults table
+     * (lbl_12_rodata_C78) holds 0, and no call of SFD_SetCond/fn_12_2D7DC passes these indices, so
+     * the callback is always NULL. */
     callback = ((fn_12_2BA6C_MovieCallback)(uptr)fn_12_2D73C( (u8 *)(struct fn_12_2BA6C_MovieModule *)(module), 0x24));
     if (callback != 0) {
         callback(module, arg, value);

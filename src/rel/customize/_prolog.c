@@ -2,6 +2,7 @@
 #include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
+#include "fzgx_endian.h"
 #include "rel/customize/globals.h"
 #include "rel/customize/customize_callback.h"
 #include "rel/customize/customize_files.h"
@@ -662,7 +663,12 @@ FZGX_OWNER(lbl_3_bss_0);
 #define _epilog__lbl_3_bss_0 (*(Obj_3_bss_0 *)(lbl_3_bss_0__fzgx_owner + 0x0))
 #endif
 u8 _epilog__fzgx_pool_epilog_bss_8[8];
+#ifdef __MWERKS__
 uptr _epilog__lbl_3_bss_C__fzgx_offset_4;
+#else
+/* the heap buffer _prolog allocates (retail lbl_3_bss_C + 4): one object, wider than the retail slot */
+#define _epilog__lbl_3_bss_C__fzgx_offset_4 _prolog__lbl_3_bss_C__fzgx_offset_4
+#endif
 u8 _epilog__fzgx_pool_epilog_bss_14[0x12C];
 #ifdef __MWERKS__
 Obj_3_bss_140 _epilog__lbl_3_bss_140;
@@ -1289,8 +1295,15 @@ u16 fn_3_E64__fzgx_pool_probe_head_rest[99 - 0x54] = {
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF
 };
 u8 fn_3_E64__fzgx_pool_probe_pad0[0xE1C - 0xC8] = {1};
+#ifdef __MWERKS__
 char *fn_3_E64__fzgx_pool_probe_tblA[9] = {0};
 char *fn_3_E64__fzgx_pool_probe_tblB[9] = {0};
+#else
+extern char *lbl_3_data_E1C[6];
+extern char *lbl_3_data_E40[6];
+#define fn_3_E64__fzgx_pool_probe_tblA lbl_3_data_E1C
+#define fn_3_E64__fzgx_pool_probe_tblB lbl_3_data_E40
+#endif
 u8 fn_3_E64__fzgx_pool_probe_pad1[0x15D4 - 0xE64] = {1};
 
 extern fn_3_E64_Color fn_800081C8(fn_3_E64_Color, fn_3_E64_Color, f32);
@@ -10180,7 +10193,7 @@ static union { struct { u32 w_0[41]; void *p_A4[6]; u32 w_BC[44]; void *p_16C[6]
     0x25732F73, 0x656C7374, 0x25303264, 0x2E676D61, 0x2E6C7A00, 0x10000, 0xFFFFFFFF, 0xFFFFFFFF
 }};
 static union { struct { u32 w_0[29]; void *p_74[3]; u32 w_80[8]; void *p_A0[3]; u32 w_AC[8]; void *p_CC[3]; u32 w_D8[8]; void *p_F8[3]; u32 w_104[8]; void *p_124[3]; u32 w_130[8]; void *p_150[3]; u32 w_15C[8]; void *p_17C[3]; u32 w_188[8]; void *p_1A8[3]; u32 w_1B4[8]; void *p_1D4[3]; u32 w_1E0[8]; void *p_200[3]; u32 w_20C[8]; void *p_22C[3]; u32 w_238[8]; void *p_258[3]; u32 w_264[8]; void *p_284[3]; u32 w_290[8]; void *p_2B0[3]; u32 w_2BC[8]; void *p_2DC[3]; u32 w_2E8[8]; void *p_308[3]; u32 w_314[8]; void *p_334[3]; u32 w_340[8]; void *p_360[3]; u32 w_36C[8]; void *p_38C[3]; u32 w_398[8]; void *p_3B8[3]; u32 w_3C4[8]; void *p_3E4[3]; u32 w_3F0[9]; void *p_414[30]; u32 w_48C[4]; } r; u32 w[295]; u8 v[0x1678 - 0x11DC]; } fzgx_pool_init_fzgx_obj_lbl_3_data_11DC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x63757374, 0x6F6D697A, 0x652E6300, 0x44726177, 0x4F726453, 0x79730000, 0x53746172, 0x74204375,
+    FZGX_BE32_WORD(0x63757374), FZGX_BE32_WORD(0x6F6D697A), FZGX_BE32_WORD(0x652E6300), 0x44726177, 0x4F726453, 0x79730000, 0x53746172, 0x74204375,
     0x73746F6D, 0x697A6520, 0x3A202564, 0xA000000, 0x4C696768, 0x744D6169, 0x6E000000, 0x456E6420,
     0x20204375, 0x73746F6D, 0x697A6520, 0x3A202564, 0xA000000, 0x534D445F, 0x43555354, 0x5F544F50,
     0x0, 0x0, 0x0, 0x0, 0x0, fn_1_12B4__fzgx_offset_0, fn_1_12FC__fzgx_offset_0, fn_1_1300__fzgx_offset_0,

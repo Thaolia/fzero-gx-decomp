@@ -12,6 +12,7 @@
 #include "fpscr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/main_rel/screen_fade.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define SCREEN_EFFECT_B_C_PROLOGUE
@@ -307,18 +308,6 @@ typedef struct fn_1_7AA50_Key {
     u8 pad_8[0xC];
 } fn_1_7AA50_Key;
 
-typedef struct ScreenFx {
-    s8 type;
-    u8 pad_1[3];
-    f32 unk_4;
-    f32 unk_8;
-    u8 unk_C;
-    u8 unk_D;
-    u8 unk_E;
-    u8 active;
-    u32 unk_10;
-    void *unk_14;
-} ScreenFx;
 
 typedef struct {
     sptr a;
@@ -464,7 +453,11 @@ extern const f32 lbl_1_rodata_332C;
 extern const f32 lbl_1_rodata_3330;
 extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
 extern void lbl_8006D7DC(void *);
+#ifdef __MWERKS__
 extern ScreenFx lbl_1_bss_6D758;
+#else
+#define lbl_1_bss_6D758 (screen_fade.idle)
+#endif
 extern LoadArgs lbl_1_rodata_3344;
 extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_bss_384B4;
@@ -789,11 +782,20 @@ Obj_1_bss_6D600 fn_1_789E8__fzgx_obj_lbl_1_bss_6D600;
 FZGX_OWNER(lbl_1_bss_6D600);
 #define fn_1_789E8__fzgx_obj_lbl_1_bss_6D600 (*(Obj_1_bss_6D600 *)(lbl_1_bss_6D600__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_0[4];
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_60[4];
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_C0[4];
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_120;
 static ScreenFadeChannel fn_1_789E8__lbl_1_bss_6D758__fzgx_offset_0;
+#else
+/* the channels are ScreenFx objects of screen_fade (same layout: ScreenFadeChannel is a ScreenFx with its fields named) */
+#define fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_0 (*(ScreenFadeChannel (*)[4])screen_fade.cur)
+#define fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_60 (*(ScreenFadeChannel (*)[4])screen_fade.prev)
+#define fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_C0 (*(ScreenFadeChannel (*)[4])screen_fade.next)
+#define fn_1_789E8__lbl_1_bss_6D620__fzgx_offset_120 (*(ScreenFadeChannel *)&screen_fade.preset)
+#define fn_1_789E8__lbl_1_bss_6D758__fzgx_offset_0 (*(ScreenFadeChannel *)&screen_fade.idle)
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_789E8_fzgx_bss_layout(void) {
@@ -1370,11 +1372,18 @@ typedef struct ScreenFxEntry {
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 Obj_1_bss_6D600 lbl_1_bss_6D600;
+#ifdef __MWERKS__
 ScreenFx lbl_1_bss_6D620[4];
 ScreenFx fn_1_79654__lbl_1_bss_6D620__fzgx_offset_60[4];
 ScreenFx fn_1_79654__lbl_1_bss_6D620__fzgx_offset_C0[4];
 ScreenFx fn_1_79654__lbl_1_bss_6D620__fzgx_offset_120;
 ScreenFx lbl_1_bss_6D758;
+#else
+#define lbl_1_bss_6D620 (screen_fade.cur)
+#define fn_1_79654__lbl_1_bss_6D620__fzgx_offset_60 (screen_fade.prev)
+#define fn_1_79654__lbl_1_bss_6D620__fzgx_offset_C0 (screen_fade.next)
+#define fn_1_79654__lbl_1_bss_6D620__fzgx_offset_120 (screen_fade.preset)
+#endif
 
 #ifdef __MWERKS__
 const ScreenFxEntry fn_1_79654__fzgx_obj_lbl_1_rodata_3278[5] = {
@@ -3040,8 +3049,13 @@ u8 fn_1_7B558__fzgx_obj_lbl_1_bss_6D600[0x20];
 FZGX_OWNER(lbl_1_bss_6D600);
 #define fn_1_7B558__fzgx_obj_lbl_1_bss_6D600 (*(u8 (*)[32])(lbl_1_bss_6D600__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_7B558__lbl_1_bss_6D620__fzgx_offset_0[312];
 u8 fn_1_7B558__lbl_1_bss_6D758__fzgx_offset_0[24];
+#else
+#define fn_1_7B558__lbl_1_bss_6D620__fzgx_offset_0 (*(u8 (*)[312])&screen_fade)
+#define fn_1_7B558__lbl_1_bss_6D758__fzgx_offset_0 (*(u8 (*)[24])&screen_fade.idle)
+#endif
 #ifdef __MWERKS__
 u32 fn_1_7B558__lbl_1_bss_6D770;
 #else

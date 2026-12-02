@@ -1147,7 +1147,18 @@ static u32 fn_1_90E0_lbl_1_data_37C4[0x60] = {
 
 /* pool reads */
 #define P32(s) (*(f32 *)((u8 *)s))
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 #define P64(s) (*(f64 *)((u8 *)s))
+#else
+/* the f64 pool literals are stored as big-endian u32 word pairs: a native f64 read would swap the halves */
+static inline f64 fzgx_pool_f64(const u32 *w) {
+    union { u64 u; f64 d; } c;
+    c.u = ((u64)w[0] << 32) | w[1];
+    return c.d;
+}
+#define P64(s) fzgx_pool_f64((const u32 *)(s))
+#endif
 #define PV(s) (*(fn_1_90E0_V90 *)((u8 *)s))
 #define PVV(s) (*(volatile fn_1_90E0_V90 *)((u8 *)s))  /* fzgx-allow: S2 volatile view keeps the verified load order */
 

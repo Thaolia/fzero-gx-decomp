@@ -66,4 +66,13 @@ static inline void fzgx_be_f32_store(void *p, f32 v) {
 #define FZGX_BE32_FIELD(lv) fzgx_be32_load(&(lv))
 #endif
 
+/* A retail data word written as a number (`0x8080`, `0x63757374`) in an initialiser whose bytes are also read
+ * through a narrower view (s16/u8/char). Under MWCC and on a big-endian target it is the literal itself; on a
+ * little-endian host it is byte-swapped so the object holds retail's bytes. Pointers and floats stay words. */
+#if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define FZGX_BE32_WORD(x) (x)
+#else
+#define FZGX_BE32_WORD(x) ((u32)__builtin_bswap32(x))
+#endif
+
 #endif  // FZGX_ENDIAN_H

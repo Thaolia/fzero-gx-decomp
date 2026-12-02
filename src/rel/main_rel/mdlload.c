@@ -37,7 +37,11 @@ extern u32 lbl_801A66A0;
 extern int lbl_801A6410;
 extern void *lbl_801A6D00;
 extern u8 lbl_1_bss_3BC0[32];
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_6D620[0x78];
+#else
+#include "rel/main_rel/screen_fade.h"
+#endif
 
 extern void *OSGetArenaHi(void);
 extern void DCFlushRange(void *address, u32 length);
@@ -768,7 +772,11 @@ void fn_1_D47F0(void *base, u32 index) {
     f32 scaled_delta;
     f32 scaled_base;
 
+#ifdef __MWERKS__
     entry = (D47F0Entry *)(lbl_1_bss_6D620 + index * 0x18);
+#else
+    entry = (D47F0Entry *)&screen_fade.cur[index];
+#endif
     cached = (D47F0Entry *)((u8 *)base + index * 0x18 + 0xe780);
     fn_1_681C(index, temp);
     result = fn_1_1FB80(temp, 1);

@@ -17,6 +17,16 @@
 #define TITLE_TEXT_WORD(w) ((((w) & 0xFFU) << 24) | (((w) & 0xFF00U) << 8) | (((w) >> 8) & 0xFF00U) | ((w) >> 24))
 #endif
 
+/* The same for a word read through a halfword view (an s16 table) and for an RGBA word whose bytes
+ * are handed on in memory order (r, g, b, a); the latter is the byte swap of the text spelling. */
+#ifdef __MWERKS__
+#define TITLE_HALF_WORDS(w) (w)
+#define TITLE_COLOR_BYTES(w) (w)
+#else
+#define TITLE_HALF_WORDS(w) ((((w) & 0xFFFFU) << 16) | ((w) >> 16))
+#define TITLE_COLOR_BYTES(w) TITLE_TEXT_WORD(w)
+#endif
+
 #ifndef __MWERKS__
 #define TITLE_STEP_COUNT 9
 

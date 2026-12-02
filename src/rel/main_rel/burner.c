@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_rgba8.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
@@ -20,7 +21,7 @@ extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_800794F0(void *dst, void *src, s32 size);
 extern void fn_1_9AF80(void *arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
+extern void fn_80007AB4(FzgxRgba8);
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
 extern void lbl_8006D7B0(void);
 extern s32 lbl_8006D24C(f32, f32);
@@ -687,7 +688,7 @@ extern u8 lbl_1_rodata_EB4[124];
 extern int lbl_801A6410;
 extern void fn_1_9AF80(void *arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
+extern void fn_80007AB4(FzgxRgba8);
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
 extern void lbl_8006D7B0(void);
 extern s32 lbl_8006D24C(f32, f32);

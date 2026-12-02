@@ -1,15 +1,26 @@
 #include "types.h"
 #include "dolphin/thp/thp_dec.h"
 
-static const u32 fzgx_pool_rodata_lbl_8008FF50[20] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x10810, 0x902030A, 0x11182019, 0x120B0405, 0xC131A21, 0x28302922, 0x1B140D06, 0x70E151C,
-    0x232A3138, 0x39322B24, 0x1D160F17, 0x1E252C33, 0x3A3B342D, 0x261F272E, 0x353C3D36, 0x2F373E3F,
-    0x3F3F3F3F, 0x3F3F3F3F, 0x3F3F3F3F, 0x3F3F3F3F
-};
+/* byte and double views come first and are initialised in retail byte order (M-081); the u32 member keeps the alignment */
+static const union { u8 v[0x50]; u32 w[20]; } fzgx_pool_rodata_lbl_8008FF50 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x00, 0x01, 0x08, 0x10, 0x09, 0x02, 0x03, 0x0A, 0x11, 0x18, 0x20, 0x19, 0x12, 0x0B, 0x04, 0x05,
+    0x0C, 0x13, 0x1A, 0x21, 0x28, 0x30, 0x29, 0x22, 0x1B, 0x14, 0x0D, 0x06, 0x07, 0x0E, 0x15, 0x1C,
+    0x23, 0x2A, 0x31, 0x38, 0x39, 0x32, 0x2B, 0x24, 0x1D, 0x16, 0x0F, 0x17, 0x1E, 0x25, 0x2C, 0x33,
+    0x3A, 0x3B, 0x34, 0x2D, 0x26, 0x1F, 0x27, 0x2E, 0x35, 0x3C, 0x3D, 0x36, 0x2F, 0x37, 0x3E, 0x3F,
+    0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F
+}};
+/* WARNING: compiler-diff device, not original code: the host table must hold real doubles (a u32 pair reads swapped on little-endian); MWCC keeps the 4-aligned u32 words (an f64 member raises the symbol's alignment in .comment) */
+#ifdef __MWERKS__
 static const u32 fzgx_pool_rodata_lbl_8008FF50_50[16] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x3FF00000, 0x0, 0x3FF63150, 0xC0000000, 0x3FF4E7AE, 0xA0000000, 0x3FF2D062, 0xE0000000,  /* fzgx-allow: A1 retail data bytes */
     0x3FF00000, 0x0, 0x3FE92469, 0xC0000000, 0x3FE1517A, 0x80000000, 0x3FD1A855, 0xE0000000  /* fzgx-allow: A1 retail data bytes */
 };
+#else
+static const f64 fzgx_pool_rodata_lbl_8008FF50_50[8] = {
+    1.0, 1.3870398998260498, 1.3065630197525024, 1.1758755445480347,  /* fzgx-allow: A1 retail data bytes */
+    1.0, 0.78569495677948, 0.5411961078643799, 0.27589938044548035  /* fzgx-allow: A1 retail data bytes */
+};
+#endif
 
 u8 fn_8003A4E8(JpegDec *d, u8 idx, u8 *counts);
 u8 fn_8003A680(JpegDec *arg0, u8 arg1);
@@ -85,26 +96,26 @@ s32 fn_80039E48(JpegDec *arg0) {
     f64 *scale;
     v2 = (arg0->ptr[0] << 8) | arg0->ptr[1];
     arg0->ptr += 2;
-    scale = (f64 *)(((const u8 *)fzgx_pool_rodata_lbl_8008FF50_50));
+    scale = (f64 *)(((const u8 *)&fzgx_pool_rodata_lbl_8008FF50_50));
     v2 -= 2;
     do {
         v4 = *arg0->ptr++;
         for (v5 = 0; (u16)v5 < 64; v5 += 8) {
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[v5]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 1)]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 2)]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 3)]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 4)]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 5)]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 6)]] = (f32)(u32)*arg0->ptr++;
-            quantBuffer.values[((const u8 *)fzgx_pool_rodata_lbl_8008FF50)[(u16)(v5 + 7)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[v5]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 1)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 2)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 3)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 4)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 5)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 6)]] = (f32)(u32)*arg0->ptr++;
+            quantBuffer.values[fzgx_pool_rodata_lbl_8008FF50.v[(u16)(v5 + 7)]] = (f32)(u32)*arg0->ptr++;
         }
         arg0->validQuantTabs |= 1 << v4;
         v20 = 0;
         for (v19 = 0; v19 < 8; v19++) {
             for (v22 = 0; v22 < 8; v22++) {
-                arg0->quant[v4][v20] = ((f64 *)(((const u8 *)fzgx_pool_rodata_lbl_8008FF50_50)))[v22] *
-                    ((f64)quantBuffer.values[v20] * ((f64 *)(((const u8 *)fzgx_pool_rodata_lbl_8008FF50_50)))[v19]);
+                arg0->quant[v4][v20] = ((f64 *)(((const u8 *)&fzgx_pool_rodata_lbl_8008FF50_50)))[v22] *
+                    ((f64)quantBuffer.values[v20] * ((f64 *)(((const u8 *)&fzgx_pool_rodata_lbl_8008FF50_50)))[v19]);
                 v20++;
             }
         }

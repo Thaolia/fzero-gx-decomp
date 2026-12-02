@@ -3075,7 +3075,7 @@ extern void fn_800713E0(void *, void *);
 extern void *fn_80071470(void *, u32);
 extern void fn_80071718(void *);
 extern void fn_80071ED4(f32, f32, s32);
-extern void fn_80072014(void *);
+extern void fn_80072014(GXColor);
 extern void fn_800720B0(s32);
 extern void fn_80072270(void *);
 extern void fn_8007245C(u32);

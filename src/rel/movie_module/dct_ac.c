@@ -1,6 +1,19 @@
 #include "types.h"
 #include "sofdec/sfx.h"
+#ifdef __MWERKS__
 extern f64 lbl_12_bss_798[8][8];
+#else
+/* The three retail objects are one range; the port links them as one object. */
+static struct {
+    double inverse[8][8];
+    double forward[8][8];
+    const char *version;
+} fzgx_dct_ac_state;
+#define lbl_12_bss_798 fzgx_dct_ac_state.inverse
+#define dctac_i_const fzgx_dct_ac_state.inverse
+#define dctac_f_const fzgx_dct_ac_state.forward
+#define dctac_version_dummy fzgx_dct_ac_state.version
+#endif
 extern void fn_12_4A38(f64 *arg0, f64 *arg1, f64 (*table)[8]);
 extern f64 fn_80087E80(f64 value);
 extern const char *fn_12_4E14(void);
@@ -54,6 +67,7 @@ void fn_12_4CEC(void *arg0, void *arg1) {
 /* DCT_AcInit, from the CC0 MK Deception decomp (dct_ac.c) */
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 double lbl_12_bss_798[8][8];
 double fn_12_4A38__lbl_12_bss_798__fzgx_offset_200[8][8];
 const char *fn_12_4A38__lbl_12_bss_798__fzgx_offset_400;
@@ -70,6 +84,7 @@ static void fzgx_bss_layout(void) {
     s = *(u8 *)&fn_12_4A38__lbl_12_bss_798__fzgx_offset_400;
 }
 #pragma section code_type ".text"
+#endif
 
 static inline double dctac_Cos(double angle, int column) {
     return fn_80087E80(angle * (lbl_12_rodata_598 + (double)column));

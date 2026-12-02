@@ -21,6 +21,7 @@
 #define lbl_1_data_3D11C hdr_data_3D11C
 #define lbl_1_data_3D124 hdr_data_3D124
 #include "types.h"
+#include "fzgx_rgba8.h"
 #include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/card_request.h"
 #include "game/pad.h"
@@ -1676,7 +1677,7 @@ extern s32 fn_1_F7BE4(s16 arg0);
 extern void fn_1_FDFF4(void);
 extern s32 fn_80006354(DVDFileInfo *, void *, u32, u32);
 extern void fn_80006E10(const char *path);
-extern void fn_80007AB4(u8 *arg0);
+extern void fn_80007AB4(FzgxRgba8);
 extern u32 fn_80007CDC(f32 *arg0);
 extern u32 fn_80007D58(f32 *arg0);
 /* WARNING: compiler-diff device, not original code: same ABI on PowerPC, but MWCC sets up the

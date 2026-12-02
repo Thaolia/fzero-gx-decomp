@@ -2306,7 +2306,12 @@ static uptr fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_gap_0[1575] = {0xFFFF000
 static char fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file[0x2C] = {0x65, 0x6D, 0x62, 0x5F, 0x70, 0x61, 0x73, 0x74, 0x65, 0x5F, 0x65, 0x64, 0x69, 0x74, 0x6F, 0x72, 0x2E, 0x63, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2E, 0x2F, 0x65, 0x6D, 0x62, 0x6C, 0x65, 0x6D, 0x2F, 0x73, 0x61, 0x6D, 0x70, 0x6C, 0x65, 0x2E, 0x62, 0x69, 0x6E, 0x00}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static struct {void *view[6]; u8 path[0x14];} fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_tbl1 = {{(void *)lbl_3_data_32F4__fzgx_offset_0, (void *)lbl_3_data_32F4__fzgx_offset_0, (void *)lbl_3_data_32F4__fzgx_offset_0, (void *)lbl_3_data_32F4__fzgx_offset_0, (void *)lbl_3_data_32F4__fzgx_offset_0, (void *)lbl_3_data_32F4__fzgx_offset_0}, {0x2E, 0x2F, 0x65, 0x6D, 0x62, 0x6C, 0x65, 0x6D, 0x2F, 0x63, 0x68, 0x61, 0x72, 0x61, 0x2E, 0x62, 0x69, 0x6E, 0x00, 0x00}}; /* fzgx-allow: A1 measured pool bytes and bindings */
 static void *fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_tbl2[6] = {(void *)(uptr)lbl_3_data_3320__fzgx_offset_0, (void *)(uptr)lbl_3_data_3320__fzgx_offset_0, (void *)(uptr)lbl_3_data_3320__fzgx_offset_0, (void *)(uptr)lbl_3_data_3320__fzgx_offset_0, (void *)(uptr)lbl_3_data_3320__fzgx_offset_0, (void *)(uptr)lbl_3_data_3320__fzgx_offset_0}; /* fzgx-allow: A1 measured pool bytes and bindings */
+#ifdef __MWERKS__
 static u8 fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_unk_190C[4] = {0x65, 0x6D, 0x62, 0x6C};
+#else
+/* retail's name is the whole 0x334C string; the scaffold above only keeps its first word */
+static u8 fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_unk_190C[18] = "emblem_paste_disp";
+#endif
 
 /* the TU's .rodata literal pool, in retail order, ahead of this function's initializers */
 #ifdef __MWERKS__

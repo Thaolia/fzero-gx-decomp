@@ -12,6 +12,48 @@
 #include "rel/interview/interview.h"
 #include "font.h"
 #include "rel/interview/camera_track.h"
+/* Retail's data import stores text and halfword tables as big-endian u32 words; a little-endian host
+ * swaps each word so the bytes (INTERVIEW_TEXT_WORD) or the halfwords (INTERVIEW_HALF_WORDS) read in order. */
+#ifdef __MWERKS__
+#define INTERVIEW_TEXT_WORD(w) (w)
+#define INTERVIEW_HALF_WORDS(w) (w)
+#else
+#define INTERVIEW_TEXT_WORD(w) ((((w) & 0xFFU) << 24) | (((w) & 0xFF00U) << 8) | (((w) >> 8) & 0xFF00U) | ((w) >> 24))
+#define INTERVIEW_HALF_WORDS(w) ((((w) & 0xFFFFU) << 16) | ((w) >> 16))
+#endif
+#ifndef __MWERKS__
+/* The rows of lbl_17_data_5FB90 .. 61E54 are 0x138 bytes in retail with a 4-byte text pointer last. Here the pointer is
+ * eight bytes at the offset the replay text reader (RepMemcardSource) expects, so a row is 0x140 bytes. */
+typedef struct fn_17_1798_TextRow { u8 pad_0[0x134]; char *text; } fn_17_1798_TextRow;
+#endif
+/* WARNING: compiler-diff device, not original code: placeholders under MWCC (see IV_S16_*); elsewhere the
+ * copies the code reads carry the retail pointers, with the zero words the retail tables keep between rows. */
+#ifdef __MWERKS__
+#define IV_P_628E8 (char *)1
+#define IV_P_629B8 (char *)1
+#define IV_S16_62C34 1
+#define IV_STR_63FDC 1
+#else
+#define IV_P_628E8 (char *)lbl_17_data_628A4__fzgx_offset_0, (char *)lbl_17_data_628AC__fzgx_offset_0, (char *)lbl_17_data_628B8__fzgx_offset_0, (char *)lbl_17_data_628C8__fzgx_offset_0, (char *)lbl_17_data_628D4__fzgx_offset_0, (char *)lbl_17_data_628E0__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)0, (char *)lbl_17_data_628A4__fzgx_offset_0, (char *)lbl_17_data_628AC__fzgx_offset_0, (char *)lbl_17_data_628B8__fzgx_offset_0, (char *)lbl_17_data_628C8__fzgx_offset_0, (char *)lbl_17_data_628D4__fzgx_offset_0, (char *)lbl_17_data_628E0__fzgx_offset_0
+#define IV_P_629B8 (char *)lbl_17_data_62978__fzgx_offset_0, (char *)lbl_17_data_62988__fzgx_offset_0, (char *)lbl_17_data_62998__fzgx_offset_0, (char *)lbl_17_data_629A8__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F180__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F184__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F188__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_5F18C__fzgx_offset_0, (char *)lbl_17_data_62978__fzgx_offset_0, (char *)lbl_17_data_62988__fzgx_offset_0, (char *)lbl_17_data_62998__fzgx_offset_0, (char *)lbl_17_data_629A8__fzgx_offset_0
+#define IV_S16_62C34 1,1,1,1,1,4,1,2,1,1,1,1,3,1,2,1,1,1,2,2,1,1,1,1,4,1,1,1,1,3,3,2,1,0,2,0,1,1,1,1,2,0,-10,-35,-20,-20,-20,-40,-60,-20,-55,-30,-20,-45,-20,-20,-20,-40,-20,-20,-30,-20,-20,-20,-20,-20,-20,-20,-20,-20,-20,-20,-40,-20,-20,-20,-30,-20,-20,-50,-20,-30,-20,0
+#define IV_STR_63FDC 0x8e,0xbf,0x5b,0x82,0xb5,0x82,0xc2,0x5d,0x96,0xe2,0x5b,0x82,0xe0,0x82,0xf1,0x5d,0x82,0xf0,0x91,0x49,0x5b,0x82,0xa6,0x82,0xe7,0x5d,0x82,0xf1,0x82,0xc5,0x82,0xad,0x82,0xbe,0x82,0xb3,0x82,0xa2,0x0
+#endif
+/* WARNING: compiler-diff device, not original code: the retail objects are placeholders `{1}` in the matching
+ * sources (their bytes come from the retail link); elsewhere the copies the code reads carry the retail values. */
+#ifdef __MWERKS__
+#define IV_S16_62D38 1
+#define IV_S16_62DD8 1
+#define IV_S16_62E78 1
+#define IV_S16_62F18 1
+#define IV_S16_62FB8 1
+#else
+#define IV_S16_62D38 1,2,3,-1,4,5,6,-1,7,8,9,-1,13,14,15,16,1,2,3,-1,4,5,6,-1,7,8,9,-1,13,14,15,16,1,2,3,-1,4,5,6,-1,7,8,9,-1,13,14,15,16,1,2,3,10,4,5,6,11,7,8,9,12,13,14,15,16,1,2,3,14,4,5,6,15,7,8,9,16,10,11,12,13
+#define IV_S16_62DD8 1,2,4,-1,4,5,6,-1,7,8,9,-1,13,14,15,16,1,2,4,-1,4,5,6,-1,7,8,9,-1,13,14,15,16,1,2,4,-1,4,5,6,-1,7,8,9,-1,13,14,15,16,1,2,4,10,4,5,6,11,7,8,9,12,13,14,15,16,1,2,4,14,4,5,6,15,7,8,9,16,10,11,12,13
+#define IV_S16_62E78 1,2,3,-1,4,5,6,-1,8,9,14,-1,12,14,15,16,1,2,3,-1,4,5,6,-1,8,9,14,-1,12,14,15,16,1,2,3,-1,4,5,6,-1,8,9,14,-1,12,14,15,16,1,2,3,10,4,5,6,11,8,9,12,14,12,14,15,16,1,2,3,14,4,5,6,15,8,9,14,16,10,11,12,-1
+#define IV_S16_62F18 1,2,3,-1,4,6,13,-1,7,8,9,-1,13,14,15,16,1,2,3,-1,4,6,13,-1,7,8,9,-1,13,14,15,16,1,2,3,-1,4,6,13,-1,7,8,9,-1,13,14,15,16,1,2,3,10,4,6,11,13,7,8,9,12,13,14,15,16,1,2,3,14,4,6,13,15,7,8,9,16,10,11,12,13
+#define IV_S16_62FB8 1,2,3,-1,4,5,6,-1,7,8,9,-1,12,13,15,16,1,2,3,-1,4,5,6,-1,7,8,9,-1,12,13,15,16,1,2,3,-1,4,5,6,-1,7,8,9,-1,12,13,15,16,1,2,3,10,4,5,6,11,7,8,9,12,12,13,15,16,1,2,3,12,4,5,6,15,7,8,9,16,10,11,12,13
+#endif
 #include "rel/interview/data/lbl_17_data_5EED4.h"
 #include "rel/interview/data/lbl_17_data_5EF68.h"
 #include "rel/interview/data/lbl_17_data_5F2A4.h"
@@ -3369,17 +3411,21 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_DB4__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_DB4__fzgx_pool_gap_1A4[0x628E8 - 0x1A4] = {1};
-char *fn_17_DB4__fzgx_pool_data_628E8[6][6] = {(char *)1};
+char *fn_17_DB4__fzgx_pool_data_628E8[6][6] = {IV_P_628E8};
 u8 fn_17_DB4__fzgx_pool_gap_62978[0x629B8 - 0x62978] = {1};
-char *fn_17_DB4__fzgx_pool_data_629B8[6][4] = {(char *)1};
+char *fn_17_DB4__fzgx_pool_data_629B8[6][4] = {IV_P_629B8};
 u8 fn_17_DB4__fzgx_pool_gap_62A18[0x62D1C - 0x62A18] = {1};
+#ifdef __MWERKS__
 char *fn_17_DB4__fzgx_pool_data_62D1C[6] = {(char *)1};
+#else
+#define fn_17_DB4__fzgx_pool_data_62D1C ((char **)&lbl_17_data_62D10.at_C)
+#endif
 u8 fn_17_DB4__fzgx_pool_gap_62D34[0x4] = {1};
-s16 fn_17_DB4__fzgx_pool_data_62D38[5][4][4] = {1};
-s16 fn_17_DB4__fzgx_pool_data_62DD8[5][4][4] = {1};
-s16 fn_17_DB4__fzgx_pool_data_62E78[5][4][4] = {1};
-s16 fn_17_DB4__fzgx_pool_data_62F18[5][4][4] = {1};
-s16 fn_17_DB4__fzgx_pool_data_62FB8[5][4][4] = {1};
+s16 fn_17_DB4__fzgx_pool_data_62D38[5][4][4] = {IV_S16_62D38};
+s16 fn_17_DB4__fzgx_pool_data_62DD8[5][4][4] = {IV_S16_62DD8};
+s16 fn_17_DB4__fzgx_pool_data_62E78[5][4][4] = {IV_S16_62E78};
+s16 fn_17_DB4__fzgx_pool_data_62F18[5][4][4] = {IV_S16_62F18};
+s16 fn_17_DB4__fzgx_pool_data_62FB8[5][4][4] = {IV_S16_62FB8};
 u8 fn_17_DB4__fzgx_pool_gap_63058[0x63F14 - 0x63058] = {1};
 char fn_17_DB4__fzgx_pool_data_63F14[] = "Push A    :Interview\n";
 char fn_17_DB4__fzgx_pool_data_63F2C[] = "Push MENU :Title\n\n";
@@ -3745,17 +3791,42 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_1798__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_1798__fzgx_pool_gap_1A4[0x5FB90 - 0x1A4] = {1};
+#ifdef __MWERKS__
 u8 fn_17_1798__fzgx_pool_data_5FB90[6][0x138] = {1};
+#else
+fn_17_1798_TextRow fzgx_iv_rows_5FB90[6] = { {{0}, (char *)lbl_17_data_5FA14__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FA9C__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAB8__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAD4__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAF0__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FB0C__fzgx_offset_0} };
+#define fn_17_1798__fzgx_pool_data_5FB90 ((u8 (*)[sizeof(fn_17_1798_TextRow)])fzgx_iv_rows_5FB90)
+#endif
 u8 fn_17_1798__fzgx_pool_gap_602E0[0x60454 - 0x602E0] = {1};
+#ifdef __MWERKS__
 u8 fn_17_1798__fzgx_pool_data_60454[6][0x138] = {1};
+#else
+fn_17_1798_TextRow fzgx_iv_rows_60454[6] = { {{0}, (char *)lbl_17_data_602E0__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FA9C__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAB8__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAD4__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAF0__fzgx_offset_0}, {{0}, (char *)lbl_17_data_603A4__fzgx_offset_0} };
+#define fn_17_1798__fzgx_pool_data_60454 ((u8 (*)[sizeof(fn_17_1798_TextRow)])fzgx_iv_rows_60454)
+#endif
 u8 fn_17_1798__fzgx_pool_gap_60BA4[0x60D18 - 0x60BA4] = {1};
+#ifdef __MWERKS__
 u8 fn_17_1798__fzgx_pool_data_60D18[6][0x138] = {1};
+#else
+fn_17_1798_TextRow fzgx_iv_rows_60D18[6] = { {{0}, (char *)lbl_17_data_60BA4__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FA9C__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAB8__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAD4__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAF0__fzgx_offset_0}, {{0}, (char *)lbl_17_data_60C54__fzgx_offset_0} };
+#define fn_17_1798__fzgx_pool_data_60D18 ((u8 (*)[sizeof(fn_17_1798_TextRow)])fzgx_iv_rows_60D18)
+#endif
 u8 fn_17_1798__fzgx_pool_gap_61468[0x615DC - 0x61468] = {1};
+#ifdef __MWERKS__
 u8 fn_17_1798__fzgx_pool_data_615DC[6][0x138] = {1};
+#else
+fn_17_1798_TextRow fzgx_iv_rows_615DC[6] = { {{0}, (char *)lbl_17_data_61468__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FA9C__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAB8__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAD4__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAF0__fzgx_offset_0}, {{0}, (char *)lbl_17_data_61518__fzgx_offset_0} };
+#define fn_17_1798__fzgx_pool_data_615DC ((u8 (*)[sizeof(fn_17_1798_TextRow)])fzgx_iv_rows_615DC)
+#endif
 u8 fn_17_1798__fzgx_pool_gap_61D2C[0x61E54 - 0x61D2C] = {1};
+#ifdef __MWERKS__
 u8 fn_17_1798__fzgx_pool_data_61E54[6][0x138] = {1};
+#else
+fn_17_1798_TextRow fzgx_iv_rows_61E54[6] = { {{0}, (char *)lbl_17_data_61D2C__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FA9C__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAB8__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAD4__fzgx_offset_0}, {{0}, (char *)lbl_17_data_5FAF0__fzgx_offset_0}, {{0}, (char *)lbl_17_data_61DC0__fzgx_offset_0} };
+#define fn_17_1798__fzgx_pool_data_61E54 ((u8 (*)[sizeof(fn_17_1798_TextRow)])fzgx_iv_rows_61E54)
+#endif
 u8 fn_17_1798__fzgx_pool_gap_625A4[0x62C34 - 0x625A4] = {1};
-s16 fn_17_1798__fzgx_pool_data_62C34[0x54] = {1};
+s16 fn_17_1798__fzgx_pool_data_62C34[0x54] = {IV_S16_62C34};
 u8 fn_17_1798__fzgx_pool_gap_62CDC[0x63058 - 0x62CDC] = {1};
 #ifdef __MWERKS__
 fn_17_1798_Times fn_17_1798__fzgx_obj_lbl_17_data_63058 = {1};
@@ -4088,11 +4159,11 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_1DA4__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_1DA4__fzgx_pool_gap_1A4[0x62D38 - 0x1A4] = {1};
-s16 fn_17_1DA4__fzgx_pool_data_62D38[5][4][4] = {1};
-s16 fn_17_1DA4__fzgx_pool_data_62DD8[5][4][4] = {1};
-s16 fn_17_1DA4__fzgx_pool_data_62E78[5][4][4] = {1};
-s16 fn_17_1DA4__fzgx_pool_data_62F18[5][4][4] = {1};
-s16 fn_17_1DA4__fzgx_pool_data_62FB8[5][4][4] = {1};
+s16 fn_17_1DA4__fzgx_pool_data_62D38[5][4][4] = {IV_S16_62D38};
+s16 fn_17_1DA4__fzgx_pool_data_62DD8[5][4][4] = {IV_S16_62DD8};
+s16 fn_17_1DA4__fzgx_pool_data_62E78[5][4][4] = {IV_S16_62E78};
+s16 fn_17_1DA4__fzgx_pool_data_62F18[5][4][4] = {IV_S16_62F18};
+s16 fn_17_1DA4__fzgx_pool_data_62FB8[5][4][4] = {IV_S16_62FB8};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
@@ -4352,18 +4423,30 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_2414__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_2414__fzgx_pool_gap_1A4[0x5EED4 - 0x1A4] = {1};
+#ifdef __MWERKS__
 char fn_17_2414__fzgx_pool_data_5EED4[0x18] = {1};           /* the Japanese "Select a Question" */
+#else
+#define fn_17_2414__fzgx_pool_data_5EED4 ((char *)&lbl_17_data_5EED4)           /* the Japanese "Select a Question" */
+#endif
+#ifdef __MWERKS__
 char *fn_17_2414__fzgx_pool_data_5EEEC[6] = {(char *)1};     /* "Select a Question" in each language */
+#else
+#define fn_17_2414__fzgx_pool_data_5EEEC ((char **)&lbl_17_data_5EED4.at_18)     /* "Select a Question" in each language */
+#endif
 u8 fn_17_2414__fzgx_pool_gap_5EF04[0x62778 - 0x5EF04] = {1};
+#ifdef __MWERKS__
 char *fn_17_2414__fzgx_pool_data_62778[16] = {(char *)1};
+#else
+#define fn_17_2414__fzgx_pool_data_62778 ((char **)&lbl_17_data_62768.at_10)
+#endif
 u8 fn_17_2414__fzgx_pool_gap_627B8[0x62D38 - 0x627B8] = {1};
-s16 fn_17_2414__fzgx_pool_data_62D38[5][4][4] = {1};
-s16 fn_17_2414__fzgx_pool_data_62DD8[5][4][4] = {1};
-s16 fn_17_2414__fzgx_pool_data_62E78[5][4][4] = {1};
-s16 fn_17_2414__fzgx_pool_data_62F18[5][4][4] = {1};
-s16 fn_17_2414__fzgx_pool_data_62FB8[5][4][4] = {1};
+s16 fn_17_2414__fzgx_pool_data_62D38[5][4][4] = {IV_S16_62D38};
+s16 fn_17_2414__fzgx_pool_data_62DD8[5][4][4] = {IV_S16_62DD8};
+s16 fn_17_2414__fzgx_pool_data_62E78[5][4][4] = {IV_S16_62E78};
+s16 fn_17_2414__fzgx_pool_data_62F18[5][4][4] = {IV_S16_62F18};
+s16 fn_17_2414__fzgx_pool_data_62FB8[5][4][4] = {IV_S16_62FB8};
 u8 fn_17_2414__fzgx_pool_gap_63058[0x63FDC - 0x63058] = {1};
-char fn_17_2414__fzgx_pool_data_63FDC[0x27] = {1};           /* the Japanese "Select a Question" with Shift-JIS ruby markup */
+char fn_17_2414__fzgx_pool_data_63FDC[0x27] = {IV_STR_63FDC};           /* the Japanese "Select a Question" with Shift-JIS ruby markup */
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
@@ -4653,11 +4736,11 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_2938__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_2938__fzgx_pool_gap_1A4[0x62D38 - 0x1A4] = {1};
-s16 fn_17_2938__fzgx_pool_data_62D38[5][4][4] = {1};
-s16 fn_17_2938__fzgx_pool_data_62DD8[5][4][4] = {1};
-s16 fn_17_2938__fzgx_pool_data_62E78[5][4][4] = {1};
-s16 fn_17_2938__fzgx_pool_data_62F18[5][4][4] = {1};
-s16 fn_17_2938__fzgx_pool_data_62FB8[5][4][4] = {1};
+s16 fn_17_2938__fzgx_pool_data_62D38[5][4][4] = {IV_S16_62D38};
+s16 fn_17_2938__fzgx_pool_data_62DD8[5][4][4] = {IV_S16_62DD8};
+s16 fn_17_2938__fzgx_pool_data_62E78[5][4][4] = {IV_S16_62E78};
+s16 fn_17_2938__fzgx_pool_data_62F18[5][4][4] = {IV_S16_62F18};
+s16 fn_17_2938__fzgx_pool_data_62FB8[5][4][4] = {IV_S16_62FB8};
 u8 fn_17_2938__fzgx_pool_gap_63058[0x63E50 - 0x63058] = {1};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
@@ -5360,11 +5443,11 @@ const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_40[10] = {0x3E4CCCCD, 2197749760U,
 const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_68[27] = {0x43300000, 2147483648U, 4294967040U, 0x00000000, 0x00000000, 0x00000000, 0x3FF00000, 0x00000000, 0x40240000, 0x00000000, 0x3FECCCCC, 3435973837U, 0x3A1D4952, 0x40000000, 0x43A00000, 0x434D0000, 0x40A00000, 0x00000000, 0x3FE99999, 0x9999999A, 0x437A0000, 0x43340000, 0x41200000, 0x43480000, 0x42400000, 0x42480000, 0x42960000};
 const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_D4[3] = {0x00000000, 0x00000000, 0x43480000};
 const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0[1] = {0x3F19999A};
-const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_4[1] = {0x000000FF};
-const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_8[1] = {0x404040FF};
-const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_C[1] = {0x404088FF};
-const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_10[1] = {0xAAAAAAFF};
-const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_14[1] = {4278190335U};
+const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_4[1] = {INTERVIEW_TEXT_WORD(0x000000FF)};
+const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_8[1] = {INTERVIEW_TEXT_WORD(0x404040FF)};
+const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_C[1] = {INTERVIEW_TEXT_WORD(0x404088FF)};
+const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_10[1] = {INTERVIEW_TEXT_WORD(0xAAAAAAFF)};
+const u32 fn_17_3160__fzgx_pool_lbl_17_rodata_E0_14[1] = {INTERVIEW_TEXT_WORD(4278190335U)};
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -18953,12 +19036,12 @@ static struct { u32 w_0[97211]; void *p_5EEEC[6]; u32 w_5EF04[33]; void *p_5EF88
     }
 };
 static u32 fn_17_3A28_fzgx_pool_data_lbl_17_data_0_62C34[42] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x10001, 0x10001, 0x10004, 0x10002, 0x10001, 0x10001, 0x30001, 0x20001,
-    0x10001, 0x20002, 0x10001, 0x10001, 0x40001, 0x10001, 0x10003, 0x30002,
-    0x10000, 0x20000, 0x10001, 0x10001, 0x20000, 0xFFF6FFDD, 0xFFECFFEC, 0xFFECFFD8,
-    0xFFC4FFEC, 0xFFC9FFE2, 0xFFECFFD3, 0xFFECFFEC, 0xFFECFFD8, 0xFFECFFEC, 0xFFE2FFEC, 0xFFECFFEC,
-    0xFFECFFEC, 0xFFECFFEC, 0xFFECFFEC, 0xFFECFFEC, 0xFFD8FFEC, 0xFFECFFEC, 0xFFE2FFEC, 0xFFECFFCE,
-    0xFFECFFE2, 0xFFEC0000
+    INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10004), INTERVIEW_HALF_WORDS(0x10002), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x30001), INTERVIEW_HALF_WORDS(0x20001),
+    INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x20002), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x40001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10003), INTERVIEW_HALF_WORDS(0x30002),
+    INTERVIEW_HALF_WORDS(0x10000), INTERVIEW_HALF_WORDS(0x20000), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x20000), INTERVIEW_HALF_WORDS(0xFFF6FFDD), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFD8),
+    INTERVIEW_HALF_WORDS(0xFFC4FFEC), INTERVIEW_HALF_WORDS(0xFFC9FFE2), INTERVIEW_HALF_WORDS(0xFFECFFD3), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFD8), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFE2FFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC),
+    INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFD8FFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFE2FFEC), INTERVIEW_HALF_WORDS(0xFFECFFCE),
+    INTERVIEW_HALF_WORDS(0xFFECFFE2), INTERVIEW_HALF_WORDS(0xFFEC0000)
 };
 static struct { u32 w_0[16]; void *p_40[7]; u32 w_5C[217]; } fn_17_3A28_fzgx_pool_data_lbl_17_data_62CDC = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
@@ -19000,7 +19083,7 @@ static struct { u32 w_0[16]; void *p_40[7]; u32 w_5C[217]; } fn_17_3A28_fzgx_poo
     }
 };
 static u32 fn_17_3A28_fzgx_pool_data_lbl_17_data_6309C[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x57414954, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x0)
 };
 static u32 fn_17_3A28_fzgx_pool_data_lbl_17_data_630A8[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x57494E5F, 0x324E4400, 0x57494E5F, 0x33524400, 0x57494E5F, 0x34544800
@@ -19132,30 +19215,30 @@ static struct { void *p_0[3]; u32 w_C[32]; void *p_8C[672]; u32 w_B0C[152]; void
     }
 };
 static u32 fn_17_38C4__fzgx_pool_data_lbl_17_data_63E50[132] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x696E7465, 0x72766965, 0x772E6300, 0x5354524C, 0x0, 0x57414954, 0x5F303230, 0x30000000,
-    0x424D5025, 0x3032645F, 0x30333030, 0x0, 0x42474D49, 0x4E4D3031, 0x32305F30, 0x32343000,
-    0x6D6F7669, 0x652F656E, 0x64696E67, 0x2F257300, 0x43415030, 0x315F3039, 0x30300000, 0x43415030,
-    0x325F3039, 0x30300000, 0x43415030, 0x335F3039, 0x30300000, 0x43415030, 0x345F3039, 0x30300000,
-    0x43415030, 0x355F3039, 0x30300000, 0x43415030, 0x365F3039, 0x30300000, 0x5354524C, 0x57414954,
-    0x0, 0x42474D4F, 0x555F3032, 0x30305F30, 0x35303000, 0x57414954, 0x5F303630, 0x30000000,
-    0x656E6400, 0x50757368, 0x20412020, 0x20203A49, 0x6E746572, 0x76696577, 0xA000000, 0x50757368,
-    0x204D454E, 0x55203A54, 0x69746C65, 0xA0A0000, 0x57494E4E, 0x45522054, 0x5950453A, 0x25326400,
-    0x20202573, 0x28257329, 0x200A0000, 0x57494E4E, 0x45522020, 0x434F4C3A, 0x25326420, 0xA000000,
-    0x4355503A, 0x2573200A, 0x0, 0x4446433A, 0x2573200A, 0x0, 0x513A2025, 0x30326420,
-    0x25303264, 0x20253032, 0x64202530, 0x32640A00, 0x4C414E47, 0x3A257320, 0xA000000, 0x696E745F,
-    0x30345F66, 0x65617200, 0x696E745F, 0x30340000, 0x696E745F, 0x30355F66, 0x65617200, 0x696E745F,
-    0x30320000, 0x696E745F, 0x30330000, 0x8EBF5B82, 0xB582C25D, 0x96E25B82, 0xE082F15D, 0x82F09149,
-    0x5B82A682, 0xE75D82F1, 0x82C582AD, 0x82BE82B3, 0x82A20000, 0x496E7465, 0x72766965, 0x7743616C,
-    0x63000000, 0x4C696768, 0x744D6169, 0x6E000000, 0x6D6F745F, 0x6C696768, 0x745F6361, 0x6C630000,
-    0x496E7465, 0x72766965, 0x77446973, 0x70000000, 0x6D6F745F, 0x6C696768, 0x745F6469, 0x73700000,
-    0x74765F6C, 0x6F676F5F, 0x64697370, 0x0
+    INTERVIEW_TEXT_WORD(0x696E7465), INTERVIEW_TEXT_WORD(0x72766965), INTERVIEW_TEXT_WORD(0x772E6300), INTERVIEW_TEXT_WORD(0x5354524C), INTERVIEW_TEXT_WORD(0x0), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x5F303230), INTERVIEW_TEXT_WORD(0x30000000),
+    INTERVIEW_TEXT_WORD(0x424D5025), INTERVIEW_TEXT_WORD(0x3032645F), INTERVIEW_TEXT_WORD(0x30333030), INTERVIEW_TEXT_WORD(0x0), INTERVIEW_TEXT_WORD(0x42474D49), INTERVIEW_TEXT_WORD(0x4E4D3031), INTERVIEW_TEXT_WORD(0x32305F30), INTERVIEW_TEXT_WORD(0x32343000),
+    INTERVIEW_TEXT_WORD(0x6D6F7669), INTERVIEW_TEXT_WORD(0x652F656E), INTERVIEW_TEXT_WORD(0x64696E67), INTERVIEW_TEXT_WORD(0x2F257300), INTERVIEW_TEXT_WORD(0x43415030), INTERVIEW_TEXT_WORD(0x315F3039), INTERVIEW_TEXT_WORD(0x30300000), INTERVIEW_TEXT_WORD(0x43415030),
+    INTERVIEW_TEXT_WORD(0x325F3039), INTERVIEW_TEXT_WORD(0x30300000), INTERVIEW_TEXT_WORD(0x43415030), INTERVIEW_TEXT_WORD(0x335F3039), INTERVIEW_TEXT_WORD(0x30300000), INTERVIEW_TEXT_WORD(0x43415030), INTERVIEW_TEXT_WORD(0x345F3039), INTERVIEW_TEXT_WORD(0x30300000),
+    INTERVIEW_TEXT_WORD(0x43415030), INTERVIEW_TEXT_WORD(0x355F3039), INTERVIEW_TEXT_WORD(0x30300000), INTERVIEW_TEXT_WORD(0x43415030), INTERVIEW_TEXT_WORD(0x365F3039), INTERVIEW_TEXT_WORD(0x30300000), INTERVIEW_TEXT_WORD(0x5354524C), INTERVIEW_TEXT_WORD(0x57414954),
+    INTERVIEW_TEXT_WORD(0x0), INTERVIEW_TEXT_WORD(0x42474D4F), INTERVIEW_TEXT_WORD(0x555F3032), INTERVIEW_TEXT_WORD(0x30305F30), INTERVIEW_TEXT_WORD(0x35303000), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x5F303630), INTERVIEW_TEXT_WORD(0x30000000),
+    INTERVIEW_TEXT_WORD(0x656E6400), INTERVIEW_TEXT_WORD(0x50757368), INTERVIEW_TEXT_WORD(0x20412020), INTERVIEW_TEXT_WORD(0x20203A49), INTERVIEW_TEXT_WORD(0x6E746572), INTERVIEW_TEXT_WORD(0x76696577), INTERVIEW_TEXT_WORD(0xA000000), INTERVIEW_TEXT_WORD(0x50757368),
+    INTERVIEW_TEXT_WORD(0x204D454E), INTERVIEW_TEXT_WORD(0x55203A54), INTERVIEW_TEXT_WORD(0x69746C65), INTERVIEW_TEXT_WORD(0xA0A0000), INTERVIEW_TEXT_WORD(0x57494E4E), INTERVIEW_TEXT_WORD(0x45522054), INTERVIEW_TEXT_WORD(0x5950453A), INTERVIEW_TEXT_WORD(0x25326400),
+    INTERVIEW_TEXT_WORD(0x20202573), INTERVIEW_TEXT_WORD(0x28257329), INTERVIEW_TEXT_WORD(0x200A0000), INTERVIEW_TEXT_WORD(0x57494E4E), INTERVIEW_TEXT_WORD(0x45522020), INTERVIEW_TEXT_WORD(0x434F4C3A), INTERVIEW_TEXT_WORD(0x25326420), INTERVIEW_TEXT_WORD(0xA000000),
+    INTERVIEW_TEXT_WORD(0x4355503A), INTERVIEW_TEXT_WORD(0x2573200A), INTERVIEW_TEXT_WORD(0x0), INTERVIEW_TEXT_WORD(0x4446433A), INTERVIEW_TEXT_WORD(0x2573200A), INTERVIEW_TEXT_WORD(0x0), INTERVIEW_TEXT_WORD(0x513A2025), INTERVIEW_TEXT_WORD(0x30326420),
+    INTERVIEW_TEXT_WORD(0x25303264), INTERVIEW_TEXT_WORD(0x20253032), INTERVIEW_TEXT_WORD(0x64202530), INTERVIEW_TEXT_WORD(0x32640A00), INTERVIEW_TEXT_WORD(0x4C414E47), INTERVIEW_TEXT_WORD(0x3A257320), INTERVIEW_TEXT_WORD(0xA000000), INTERVIEW_TEXT_WORD(0x696E745F),
+    INTERVIEW_TEXT_WORD(0x30345F66), INTERVIEW_TEXT_WORD(0x65617200), INTERVIEW_TEXT_WORD(0x696E745F), INTERVIEW_TEXT_WORD(0x30340000), INTERVIEW_TEXT_WORD(0x696E745F), INTERVIEW_TEXT_WORD(0x30355F66), INTERVIEW_TEXT_WORD(0x65617200), INTERVIEW_TEXT_WORD(0x696E745F),
+    INTERVIEW_TEXT_WORD(0x30320000), INTERVIEW_TEXT_WORD(0x696E745F), INTERVIEW_TEXT_WORD(0x30330000), INTERVIEW_TEXT_WORD(0x8EBF5B82), INTERVIEW_TEXT_WORD(0xB582C25D), INTERVIEW_TEXT_WORD(0x96E25B82), INTERVIEW_TEXT_WORD(0xE082F15D), INTERVIEW_TEXT_WORD(0x82F09149),
+    INTERVIEW_TEXT_WORD(0x5B82A682), INTERVIEW_TEXT_WORD(0xE75D82F1), INTERVIEW_TEXT_WORD(0x82C582AD), INTERVIEW_TEXT_WORD(0x82BE82B3), INTERVIEW_TEXT_WORD(0x82A20000), INTERVIEW_TEXT_WORD(0x496E7465), INTERVIEW_TEXT_WORD(0x72766965), INTERVIEW_TEXT_WORD(0x7743616C),
+    INTERVIEW_TEXT_WORD(0x63000000), INTERVIEW_TEXT_WORD(0x4C696768), INTERVIEW_TEXT_WORD(0x744D6169), INTERVIEW_TEXT_WORD(0x6E000000), INTERVIEW_TEXT_WORD(0x6D6F745F), INTERVIEW_TEXT_WORD(0x6C696768), INTERVIEW_TEXT_WORD(0x745F6361), INTERVIEW_TEXT_WORD(0x6C630000),
+    INTERVIEW_TEXT_WORD(0x496E7465), INTERVIEW_TEXT_WORD(0x72766965), INTERVIEW_TEXT_WORD(0x77446973), INTERVIEW_TEXT_WORD(0x70000000), INTERVIEW_TEXT_WORD(0x6D6F745F), INTERVIEW_TEXT_WORD(0x6C696768), INTERVIEW_TEXT_WORD(0x745F6469), INTERVIEW_TEXT_WORD(0x73700000),
+    INTERVIEW_TEXT_WORD(0x74765F6C), INTERVIEW_TEXT_WORD(0x6F676F5F), INTERVIEW_TEXT_WORD(0x64697370), INTERVIEW_TEXT_WORD(0x0)
 };
 static u32 fn_17_3A28_fzgx_pool_data_lbl_17_data_0_64060[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x57414954, 0x5F4B4F57, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x5F4B4F57), INTERVIEW_TEXT_WORD(0x0)
 };
 static u32 fn_17_38C4__fzgx_pool_data_lbl_17_data_0_64070[12] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x526F6244, 0x69737043, 0x6C697000, 0x526F6245, 0x78656300, 0x73705F77, 0x696E6E65, 0x72735F73,
-    0x65740000, 0x57494E5F, 0x57414954, 0x0
+    INTERVIEW_TEXT_WORD(0x526F6244), INTERVIEW_TEXT_WORD(0x69737043), INTERVIEW_TEXT_WORD(0x6C697000), INTERVIEW_TEXT_WORD(0x526F6245), INTERVIEW_TEXT_WORD(0x78656300), INTERVIEW_TEXT_WORD(0x73705F77), INTERVIEW_TEXT_WORD(0x696E6E65), INTERVIEW_TEXT_WORD(0x72735F73),
+    INTERVIEW_TEXT_WORD(0x65740000), INTERVIEW_TEXT_WORD(0x57494E5F), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x0)
 };
 #pragma section code_type ".fzgxpool"
 static void fn_17_3A28_fzgx_data_layout_lbl_17_data_0(void) {
@@ -111671,12 +111754,12 @@ __declspec(section ".data") char lbl_17_data_5EEC8[12] __attribute__((aligned(8)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_5EED4 lbl_17_data_5EED4 __attribute__((aligned(4))) = {
-    0x8EBF96E2U,
-    0x82F09149U,
-    0x82F182C5U,
-    0x82AD82BEU,
-    0x82B382A2U,
-    0x00000000U,
+    INTERVIEW_TEXT_WORD(0x8EBF96E2U),
+    INTERVIEW_TEXT_WORD(0x82F09149U),
+    INTERVIEW_TEXT_WORD(0x82F182C5U),
+    INTERVIEW_TEXT_WORD(0x82AD82BEU),
+    INTERVIEW_TEXT_WORD(0x82B382A2U),
+    INTERVIEW_TEXT_WORD(0x00000000U),
     (u8 *)&lbl_17_data_5EE90,
     (u8 *)&lbl_17_data_5EEA4,
     (u8 *)&lbl_17_data_5EEB0,
@@ -111708,14 +111791,14 @@ __declspec(section ".data") char lbl_17_data_5EF58[14] __attribute__((aligned(8)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_5EF68 lbl_17_data_5EF68 __attribute__((aligned(8))) = {
-    0x82AA2046U,
-    0x2D5A4552U,
-    0x4F204752U,
-    0x414E4420U,
-    0x50524958U,
-    0x20918D8DU,
-    0x8797448FU,
-    0x9F814200U,
+    INTERVIEW_TEXT_WORD(0x82AA2046U),
+    INTERVIEW_TEXT_WORD(0x2D5A4552U),
+    INTERVIEW_TEXT_WORD(0x4F204752U),
+    INTERVIEW_TEXT_WORD(0x414E4420U),
+    INTERVIEW_TEXT_WORD(0x50524958U),
+    INTERVIEW_TEXT_WORD(0x20918D8DU),
+    INTERVIEW_TEXT_WORD(0x8797448FU),
+    INTERVIEW_TEXT_WORD(0x9F814200U),
     (u8 *)&lbl_17_data_5EF04,
     (u8 *)&lbl_17_data_5EF28,
     (u8 *)&lbl_17_data_5EF38,
@@ -111795,19 +111878,19 @@ __declspec(section ".data") char lbl_17_data_5F25C[72] __attribute__((aligned(4)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_5F2A4 lbl_17_data_5F2A4 __attribute__((aligned(4))) = {
-    0x81458DA1U,
-    0x89F182CCU,
-    0x462D5A45U,
-    0x524F834FU,
-    0x83898393U,
-    0x8376838AU,
-    0x81418ACFU,
-    0x8B7193AEU,
-    0x88F59094U,
-    0x3289AD90U,
-    0x6C82F093U,
-    0xCB946A81U,
-    0x42000000U,
+    INTERVIEW_TEXT_WORD(0x81458DA1U),
+    INTERVIEW_TEXT_WORD(0x89F182CCU),
+    INTERVIEW_TEXT_WORD(0x462D5A45U),
+    INTERVIEW_TEXT_WORD(0x524F834FU),
+    INTERVIEW_TEXT_WORD(0x83898393U),
+    INTERVIEW_TEXT_WORD(0x8376838AU),
+    INTERVIEW_TEXT_WORD(0x81418ACFU),
+    INTERVIEW_TEXT_WORD(0x8B7193AEU),
+    INTERVIEW_TEXT_WORD(0x88F59094U),
+    INTERVIEW_TEXT_WORD(0x3289AD90U),
+    INTERVIEW_TEXT_WORD(0x6C82F093U),
+    INTERVIEW_TEXT_WORD(0xCB946A81U),
+    INTERVIEW_TEXT_WORD(0x42000000U),
     (u8 *)&lbl_17_data_5EFA0,
     (u8 *)&lbl_17_data_5EFDC,
     (u8 *)&lbl_17_data_5F034,
@@ -111893,24 +111976,24 @@ __declspec(section ".data") char lbl_17_data_5F5D8[68] __attribute__((aligned(8)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_5F61C lbl_17_data_5F61C __attribute__((aligned(4))) = {
-    0x81458358U,
-    0x8379815BU,
-    0x8358835FU,
-    0x83438369U,
-    0x837E834EU,
-    0x83588ED0U,
-    0x8141462DU,
-    0x5A45524FU,
-    0x837D8356U,
-    0x83939770U,
-    0x82CC9056U,
-    0x8C5E8347U,
-    0x83938357U,
-    0x83938A4AU,
-    0x94AD8C76U,
-    0x89E682F0U,
-    0x94AD955CU,
-    0x81420000U,
+    INTERVIEW_TEXT_WORD(0x81458358U),
+    INTERVIEW_TEXT_WORD(0x8379815BU),
+    INTERVIEW_TEXT_WORD(0x8358835FU),
+    INTERVIEW_TEXT_WORD(0x83438369U),
+    INTERVIEW_TEXT_WORD(0x837E834EU),
+    INTERVIEW_TEXT_WORD(0x83588ED0U),
+    INTERVIEW_TEXT_WORD(0x8141462DU),
+    INTERVIEW_TEXT_WORD(0x5A45524FU),
+    INTERVIEW_TEXT_WORD(0x837D8356U),
+    INTERVIEW_TEXT_WORD(0x83939770U),
+    INTERVIEW_TEXT_WORD(0x82CC9056U),
+    INTERVIEW_TEXT_WORD(0x8C5E8347U),
+    INTERVIEW_TEXT_WORD(0x83938357U),
+    INTERVIEW_TEXT_WORD(0x83938A4AU),
+    INTERVIEW_TEXT_WORD(0x94AD8C76U),
+    INTERVIEW_TEXT_WORD(0x89E682F0U),
+    INTERVIEW_TEXT_WORD(0x94AD955CU),
+    INTERVIEW_TEXT_WORD(0x81420000U),
     (u8 *)&lbl_17_data_5F368,
     (u8 *)&lbl_17_data_5F3B4,
     (u8 *)&lbl_17_data_5F410,
@@ -111990,19 +112073,19 @@ __declspec(section ".data") char lbl_17_data_5F924[68] __attribute__((aligned(4)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_5F968 lbl_17_data_5F968 __attribute__((aligned(8))) = {
-    0x8145462DU,
-    0x5A45524FU,
-    0x834F8389U,
-    0x83938376U,
-    0x838A82CCU,
-    0x8F758AD4U,
-    0x8DC58D82U,
-    0x8E8B92AEU,
-    0x97A68141U,
-    0x39338193U,
-    0x82F08B4CU,
-    0x985E8142U,
-    0x00000000U,
+    INTERVIEW_TEXT_WORD(0x8145462DU),
+    INTERVIEW_TEXT_WORD(0x5A45524FU),
+    INTERVIEW_TEXT_WORD(0x834F8389U),
+    INTERVIEW_TEXT_WORD(0x83938376U),
+    INTERVIEW_TEXT_WORD(0x838A82CCU),
+    INTERVIEW_TEXT_WORD(0x8F758AD4U),
+    INTERVIEW_TEXT_WORD(0x8DC58D82U),
+    INTERVIEW_TEXT_WORD(0x8E8B92AEU),
+    INTERVIEW_TEXT_WORD(0x97A68141U),
+    INTERVIEW_TEXT_WORD(0x39338193U),
+    INTERVIEW_TEXT_WORD(0x82F08B4CU),
+    INTERVIEW_TEXT_WORD(0x985E8142U),
+    INTERVIEW_TEXT_WORD(0x00000000U),
     (u8 *)&lbl_17_data_5F6DC,
     (u8 *)&lbl_17_data_5F734,
     (u8 *)&lbl_17_data_5F774,
@@ -112059,39 +112142,39 @@ __declspec(section ".data") char lbl_17_data_5FAF0[27] __attribute__((aligned(8)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_5FB0C lbl_17_data_5FB0C __attribute__((aligned(4))) = {
-    0x5C70305CU,
-    0x74315C6CU,
-    0x5C73312EU,
-    0x3082B182U,
-    0xEA82A982U,
-    0xE7836083U,
-    0x83839383U,
-    0x73834983U,
-    0x9382C993U,
-    0xCB5B82C6U,
-    0x82C25D8CU,
-    0x825B82B0U,
-    0x82AB5D83U,
-    0x43839383U,
-    0x5E837283U,
-    0x85815B82U,
-    0xB782E982U,
-    0xBC81490AU,
-    0x5C70305CU,
-    0x74323130U,
-    0x5C6C5C73U,
-    0x312E3083U,
-    0x60838383U,
-    0x93837383U,
-    0x49839381U,
-    0x495C7432U,
-    0x36308343U,
-    0x8393835EU,
-    0x83728385U,
-    0x815B82A2U,
-    0x82A282A9U,
-    0x82C83F0AU,
-    0x00000000U,
+    INTERVIEW_TEXT_WORD(0x5C70305CU),
+    INTERVIEW_TEXT_WORD(0x74315C6CU),
+    INTERVIEW_TEXT_WORD(0x5C73312EU),
+    INTERVIEW_TEXT_WORD(0x3082B182U),
+    INTERVIEW_TEXT_WORD(0xEA82A982U),
+    INTERVIEW_TEXT_WORD(0xE7836083U),
+    INTERVIEW_TEXT_WORD(0x83839383U),
+    INTERVIEW_TEXT_WORD(0x73834983U),
+    INTERVIEW_TEXT_WORD(0x9382C993U),
+    INTERVIEW_TEXT_WORD(0xCB5B82C6U),
+    INTERVIEW_TEXT_WORD(0x82C25D8CU),
+    INTERVIEW_TEXT_WORD(0x825B82B0U),
+    INTERVIEW_TEXT_WORD(0x82AB5D83U),
+    INTERVIEW_TEXT_WORD(0x43839383U),
+    INTERVIEW_TEXT_WORD(0x5E837283U),
+    INTERVIEW_TEXT_WORD(0x85815B82U),
+    INTERVIEW_TEXT_WORD(0xB782E982U),
+    INTERVIEW_TEXT_WORD(0xBC81490AU),
+    INTERVIEW_TEXT_WORD(0x5C70305CU),
+    INTERVIEW_TEXT_WORD(0x74323130U),
+    INTERVIEW_TEXT_WORD(0x5C6C5C73U),
+    INTERVIEW_TEXT_WORD(0x312E3083U),
+    INTERVIEW_TEXT_WORD(0x60838383U),
+    INTERVIEW_TEXT_WORD(0x93837383U),
+    INTERVIEW_TEXT_WORD(0x49839381U),
+    INTERVIEW_TEXT_WORD(0x495C7432U),
+    INTERVIEW_TEXT_WORD(0x36308343U),
+    INTERVIEW_TEXT_WORD(0x8393835EU),
+    INTERVIEW_TEXT_WORD(0x83728385U),
+    INTERVIEW_TEXT_WORD(0x815B82A2U),
+    INTERVIEW_TEXT_WORD(0x82A282A9U),
+    INTERVIEW_TEXT_WORD(0x82C83F0AU),
+    INTERVIEW_TEXT_WORD(0x00000000U),
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -112571,50 +112654,50 @@ __declspec(section ".data") char lbl_17_data_602E0[194] __attribute__((aligned(8
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_603A4 lbl_17_data_603A4 __attribute__((aligned(4))) = {
-    0x5C70305CU,
-    0x74315C6CU,
-    0x5C73312EU,
-    0x30944D5BU,
-    0x82CB82C1U,
-    0x5D90ED5BU,
-    0x82B982F1U,
-    0x5D82F082U,
-    0xA891975BU,
-    0x82A882ADU,
-    0x5D82E882U,
-    0xB582C482U,
-    0xAB82BD46U,
-    0x2D5A4552U,
-    0x4F205456U,
-    0x81490A5CU,
-    0x70305C74U,
-    0x3236305CU,
-    0x6C5C7331U,
-    0x2E3082B1U,
-    0x82EA82A9U,
-    0x82E78360U,
-    0x83838393U,
-    0x83738349U,
-    0x839382C9U,
-    0x83438393U,
-    0x835E8372U,
-    0x8385815BU,
-    0x82B782E9U,
-    0x82BC8149U,
-    0x0A5C7030U,
-    0x5C743433U,
-    0x305C6C5CU,
-    0x73312E30U,
-    0x82BB82EAU,
-    0x82B682E1U,
-    0x82A082B3U,
-    0x82C182BBU,
-    0x82AD95B7U,
-    0x5B82AB5DU,
-    0x82A282C4U,
-    0x82DD82E6U,
-    0x82A48149U,
-    0x0A000000U,
+    INTERVIEW_TEXT_WORD(0x5C70305CU),
+    INTERVIEW_TEXT_WORD(0x74315C6CU),
+    INTERVIEW_TEXT_WORD(0x5C73312EU),
+    INTERVIEW_TEXT_WORD(0x30944D5BU),
+    INTERVIEW_TEXT_WORD(0x82CB82C1U),
+    INTERVIEW_TEXT_WORD(0x5D90ED5BU),
+    INTERVIEW_TEXT_WORD(0x82B982F1U),
+    INTERVIEW_TEXT_WORD(0x5D82F082U),
+    INTERVIEW_TEXT_WORD(0xA891975BU),
+    INTERVIEW_TEXT_WORD(0x82A882ADU),
+    INTERVIEW_TEXT_WORD(0x5D82E882U),
+    INTERVIEW_TEXT_WORD(0xB582C482U),
+    INTERVIEW_TEXT_WORD(0xAB82BD46U),
+    INTERVIEW_TEXT_WORD(0x2D5A4552U),
+    INTERVIEW_TEXT_WORD(0x4F205456U),
+    INTERVIEW_TEXT_WORD(0x81490A5CU),
+    INTERVIEW_TEXT_WORD(0x70305C74U),
+    INTERVIEW_TEXT_WORD(0x3236305CU),
+    INTERVIEW_TEXT_WORD(0x6C5C7331U),
+    INTERVIEW_TEXT_WORD(0x2E3082B1U),
+    INTERVIEW_TEXT_WORD(0x82EA82A9U),
+    INTERVIEW_TEXT_WORD(0x82E78360U),
+    INTERVIEW_TEXT_WORD(0x83838393U),
+    INTERVIEW_TEXT_WORD(0x83738349U),
+    INTERVIEW_TEXT_WORD(0x839382C9U),
+    INTERVIEW_TEXT_WORD(0x83438393U),
+    INTERVIEW_TEXT_WORD(0x835E8372U),
+    INTERVIEW_TEXT_WORD(0x8385815BU),
+    INTERVIEW_TEXT_WORD(0x82B782E9U),
+    INTERVIEW_TEXT_WORD(0x82BC8149U),
+    INTERVIEW_TEXT_WORD(0x0A5C7030U),
+    INTERVIEW_TEXT_WORD(0x5C743433U),
+    INTERVIEW_TEXT_WORD(0x305C6C5CU),
+    INTERVIEW_TEXT_WORD(0x73312E30U),
+    INTERVIEW_TEXT_WORD(0x82BB82EAU),
+    INTERVIEW_TEXT_WORD(0x82B682E1U),
+    INTERVIEW_TEXT_WORD(0x82A082B3U),
+    INTERVIEW_TEXT_WORD(0x82C182BBU),
+    INTERVIEW_TEXT_WORD(0x82AD95B7U),
+    INTERVIEW_TEXT_WORD(0x5B82AB5DU),
+    INTERVIEW_TEXT_WORD(0x82A282C4U),
+    INTERVIEW_TEXT_WORD(0x82DD82E6U),
+    INTERVIEW_TEXT_WORD(0x82A48149U),
+    INTERVIEW_TEXT_WORD(0x0A000000U),
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -113093,55 +113176,55 @@ __declspec(section ".data") char lbl_17_data_60BA4[173] __attribute__((aligned(4
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_60C54 lbl_17_data_60C54 __attribute__((aligned(4))) = {
-    0x5C70305CU,
-    0x74315C6CU,
-    0x5C73312EU,
-    0x3082B182U,
-    0xB1814146U,
-    0x2D5A4552U,
-    0x4F834F83U,
-    0x89839383U,
-    0x76838A93U,
-    0xC15B82C6U,
-    0x82AD205DU,
-    0x95CA5B82U,
-    0xD782C220U,
-    0x5D89EF5BU,
-    0x82A982A2U,
-    0x205D8FEAU,
-    0x5B82B682U,
-    0xE582A45DU,
-    0x82A982E7U,
-    0x0A5C7030U,
-    0x5C743139U,
-    0x305C6C5CU,
-    0x73312E30U,
-    0x83608383U,
-    0x83938373U,
-    0x83498393U,
-    0x82CC8343U,
-    0x8393835EU,
-    0x83728385U,
-    0x815B82F0U,
-    0x82A89197U,
-    0x5B82A882U,
-    0xAD5D82E8U,
-    0x82B782E9U,
-    0x82BC8149U,
-    0x0A5C7030U,
-    0x5C743430U,
-    0x305C6C5CU,
-    0x73312E30U,
-    0x82BB82EAU,
-    0x82B682E1U,
-    0x82A082B3U,
-    0x82C182BBU,
-    0x82AD95B7U,
-    0x5B82AB5DU,
-    0x82A282C4U,
-    0x82DD82E6U,
-    0x82A48149U,
-    0x0A000000U,
+    INTERVIEW_TEXT_WORD(0x5C70305CU),
+    INTERVIEW_TEXT_WORD(0x74315C6CU),
+    INTERVIEW_TEXT_WORD(0x5C73312EU),
+    INTERVIEW_TEXT_WORD(0x3082B182U),
+    INTERVIEW_TEXT_WORD(0xB1814146U),
+    INTERVIEW_TEXT_WORD(0x2D5A4552U),
+    INTERVIEW_TEXT_WORD(0x4F834F83U),
+    INTERVIEW_TEXT_WORD(0x89839383U),
+    INTERVIEW_TEXT_WORD(0x76838A93U),
+    INTERVIEW_TEXT_WORD(0xC15B82C6U),
+    INTERVIEW_TEXT_WORD(0x82AD205DU),
+    INTERVIEW_TEXT_WORD(0x95CA5B82U),
+    INTERVIEW_TEXT_WORD(0xD782C220U),
+    INTERVIEW_TEXT_WORD(0x5D89EF5BU),
+    INTERVIEW_TEXT_WORD(0x82A982A2U),
+    INTERVIEW_TEXT_WORD(0x205D8FEAU),
+    INTERVIEW_TEXT_WORD(0x5B82B682U),
+    INTERVIEW_TEXT_WORD(0xE582A45DU),
+    INTERVIEW_TEXT_WORD(0x82A982E7U),
+    INTERVIEW_TEXT_WORD(0x0A5C7030U),
+    INTERVIEW_TEXT_WORD(0x5C743139U),
+    INTERVIEW_TEXT_WORD(0x305C6C5CU),
+    INTERVIEW_TEXT_WORD(0x73312E30U),
+    INTERVIEW_TEXT_WORD(0x83608383U),
+    INTERVIEW_TEXT_WORD(0x83938373U),
+    INTERVIEW_TEXT_WORD(0x83498393U),
+    INTERVIEW_TEXT_WORD(0x82CC8343U),
+    INTERVIEW_TEXT_WORD(0x8393835EU),
+    INTERVIEW_TEXT_WORD(0x83728385U),
+    INTERVIEW_TEXT_WORD(0x815B82F0U),
+    INTERVIEW_TEXT_WORD(0x82A89197U),
+    INTERVIEW_TEXT_WORD(0x5B82A882U),
+    INTERVIEW_TEXT_WORD(0xAD5D82E8U),
+    INTERVIEW_TEXT_WORD(0x82B782E9U),
+    INTERVIEW_TEXT_WORD(0x82BC8149U),
+    INTERVIEW_TEXT_WORD(0x0A5C7030U),
+    INTERVIEW_TEXT_WORD(0x5C743430U),
+    INTERVIEW_TEXT_WORD(0x305C6C5CU),
+    INTERVIEW_TEXT_WORD(0x73312E30U),
+    INTERVIEW_TEXT_WORD(0x82BB82EAU),
+    INTERVIEW_TEXT_WORD(0x82B682E1U),
+    INTERVIEW_TEXT_WORD(0x82A082B3U),
+    INTERVIEW_TEXT_WORD(0x82C182BBU),
+    INTERVIEW_TEXT_WORD(0x82AD95B7U),
+    INTERVIEW_TEXT_WORD(0x5B82AB5DU),
+    INTERVIEW_TEXT_WORD(0x82A282C4U),
+    INTERVIEW_TEXT_WORD(0x82DD82E6U),
+    INTERVIEW_TEXT_WORD(0x82A48149U),
+    INTERVIEW_TEXT_WORD(0x0A000000U),
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -113620,55 +113703,55 @@ __declspec(section ".data") char lbl_17_data_61468[173] __attribute__((aligned(8
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_61518 lbl_17_data_61518 __attribute__((aligned(8))) = {
-    0x5C70305CU,
-    0x74315C6CU,
-    0x5C73312EU,
-    0x30834783U,
-    0x62814146U,
-    0x2D5A4552U,
-    0x4F834F83U,
-    0x89839383U,
-    0x76838A93U,
-    0xC15B82C6U,
-    0x82AD205DU,
-    0x95CA5B82U,
-    0xD782C220U,
-    0x5D89EF5BU,
-    0x82A982A2U,
-    0x205D8FEAU,
-    0x5B82B682U,
-    0xE582A45DU,
-    0x82A982E7U,
-    0x0A5C7030U,
-    0x5C743139U,
-    0x305C6C5CU,
-    0x73312E30U,
-    0x83608383U,
-    0x81418360U,
-    0x83838393U,
-    0x83738349U,
-    0x839382CCU,
-    0x83438393U,
-    0x835E8372U,
-    0x8385815BU,
-    0x82F082A8U,
-    0x91975B82U,
-    0xA882AD5DU,
-    0x82E882B7U,
-    0x82E982BCU,
-    0x81630A5CU,
-    0x70305C74U,
-    0x3430305CU,
-    0x6C5C7331U,
-    0x2E3082BBU,
-    0x814182BBU,
-    0x82EA82B6U,
-    0x82E182A0U,
-    0x95B75B82U,
-    0xAB5D82A2U,
-    0x82C482DDU,
-    0x82E682A4U,
-    0x0A000000U,
+    INTERVIEW_TEXT_WORD(0x5C70305CU),
+    INTERVIEW_TEXT_WORD(0x74315C6CU),
+    INTERVIEW_TEXT_WORD(0x5C73312EU),
+    INTERVIEW_TEXT_WORD(0x30834783U),
+    INTERVIEW_TEXT_WORD(0x62814146U),
+    INTERVIEW_TEXT_WORD(0x2D5A4552U),
+    INTERVIEW_TEXT_WORD(0x4F834F83U),
+    INTERVIEW_TEXT_WORD(0x89839383U),
+    INTERVIEW_TEXT_WORD(0x76838A93U),
+    INTERVIEW_TEXT_WORD(0xC15B82C6U),
+    INTERVIEW_TEXT_WORD(0x82AD205DU),
+    INTERVIEW_TEXT_WORD(0x95CA5B82U),
+    INTERVIEW_TEXT_WORD(0xD782C220U),
+    INTERVIEW_TEXT_WORD(0x5D89EF5BU),
+    INTERVIEW_TEXT_WORD(0x82A982A2U),
+    INTERVIEW_TEXT_WORD(0x205D8FEAU),
+    INTERVIEW_TEXT_WORD(0x5B82B682U),
+    INTERVIEW_TEXT_WORD(0xE582A45DU),
+    INTERVIEW_TEXT_WORD(0x82A982E7U),
+    INTERVIEW_TEXT_WORD(0x0A5C7030U),
+    INTERVIEW_TEXT_WORD(0x5C743139U),
+    INTERVIEW_TEXT_WORD(0x305C6C5CU),
+    INTERVIEW_TEXT_WORD(0x73312E30U),
+    INTERVIEW_TEXT_WORD(0x83608383U),
+    INTERVIEW_TEXT_WORD(0x81418360U),
+    INTERVIEW_TEXT_WORD(0x83838393U),
+    INTERVIEW_TEXT_WORD(0x83738349U),
+    INTERVIEW_TEXT_WORD(0x839382CCU),
+    INTERVIEW_TEXT_WORD(0x83438393U),
+    INTERVIEW_TEXT_WORD(0x835E8372U),
+    INTERVIEW_TEXT_WORD(0x8385815BU),
+    INTERVIEW_TEXT_WORD(0x82F082A8U),
+    INTERVIEW_TEXT_WORD(0x91975B82U),
+    INTERVIEW_TEXT_WORD(0xA882AD5DU),
+    INTERVIEW_TEXT_WORD(0x82E882B7U),
+    INTERVIEW_TEXT_WORD(0x82E982BCU),
+    INTERVIEW_TEXT_WORD(0x81630A5CU),
+    INTERVIEW_TEXT_WORD(0x70305C74U),
+    INTERVIEW_TEXT_WORD(0x3430305CU),
+    INTERVIEW_TEXT_WORD(0x6C5C7331U),
+    INTERVIEW_TEXT_WORD(0x2E3082BBU),
+    INTERVIEW_TEXT_WORD(0x814182BBU),
+    INTERVIEW_TEXT_WORD(0x82EA82B6U),
+    INTERVIEW_TEXT_WORD(0x82E182A0U),
+    INTERVIEW_TEXT_WORD(0x95B75B82U),
+    INTERVIEW_TEXT_WORD(0xAB5D82A2U),
+    INTERVIEW_TEXT_WORD(0x82C482DDU),
+    INTERVIEW_TEXT_WORD(0x82E682A4U),
+    INTERVIEW_TEXT_WORD(0x0A000000U),
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -114147,43 +114230,43 @@ __declspec(section ".data") char lbl_17_data_61D2C[146] __attribute__((aligned(4
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_61DC0 lbl_17_data_61DC0 __attribute__((aligned(8))) = {
-    0x5C70305CU,
-    0x74315C6CU,
-    0x5C73312EU,
-    0x30462D5AU,
-    0x45524F20U,
-    0x545682AAU,
-    0x96BD5B82U,
-    0xA282CC82U,
-    0xBF5D82AAU,
-    0x82AF82CCU,
-    0x83438393U,
-    0x835E8372U,
-    0x8385815BU,
-    0x82F082A8U,
-    0x91975B82U,
-    0xA882AD5DU,
-    0x82E882B7U,
-    0x82E982BCU,
-    0x0A5C7030U,
-    0x5C743430U,
-    0x305C6C5CU,
-    0x73312E30U,
-    0x83608383U,
-    0x83938373U,
-    0x83498393U,
-    0x82B782DCU,
-    0x82C882A2U,
-    0x82AF82C7U,
-    0x5C743436U,
-    0x30834381U,
-    0x41834383U,
-    0x93835E83U,
-    0x72838581U,
-    0x5B82A282U,
-    0xA282A982U,
-    0xC881630AU,
-    0x00000000U,
+    INTERVIEW_TEXT_WORD(0x5C70305CU),
+    INTERVIEW_TEXT_WORD(0x74315C6CU),
+    INTERVIEW_TEXT_WORD(0x5C73312EU),
+    INTERVIEW_TEXT_WORD(0x30462D5AU),
+    INTERVIEW_TEXT_WORD(0x45524F20U),
+    INTERVIEW_TEXT_WORD(0x545682AAU),
+    INTERVIEW_TEXT_WORD(0x96BD5B82U),
+    INTERVIEW_TEXT_WORD(0xA282CC82U),
+    INTERVIEW_TEXT_WORD(0xBF5D82AAU),
+    INTERVIEW_TEXT_WORD(0x82AF82CCU),
+    INTERVIEW_TEXT_WORD(0x83438393U),
+    INTERVIEW_TEXT_WORD(0x835E8372U),
+    INTERVIEW_TEXT_WORD(0x8385815BU),
+    INTERVIEW_TEXT_WORD(0x82F082A8U),
+    INTERVIEW_TEXT_WORD(0x91975B82U),
+    INTERVIEW_TEXT_WORD(0xA882AD5DU),
+    INTERVIEW_TEXT_WORD(0x82E882B7U),
+    INTERVIEW_TEXT_WORD(0x82E982BCU),
+    INTERVIEW_TEXT_WORD(0x0A5C7030U),
+    INTERVIEW_TEXT_WORD(0x5C743430U),
+    INTERVIEW_TEXT_WORD(0x305C6C5CU),
+    INTERVIEW_TEXT_WORD(0x73312E30U),
+    INTERVIEW_TEXT_WORD(0x83608383U),
+    INTERVIEW_TEXT_WORD(0x83938373U),
+    INTERVIEW_TEXT_WORD(0x83498393U),
+    INTERVIEW_TEXT_WORD(0x82B782DCU),
+    INTERVIEW_TEXT_WORD(0x82C882A2U),
+    INTERVIEW_TEXT_WORD(0x82AF82C7U),
+    INTERVIEW_TEXT_WORD(0x5C743436U),
+    INTERVIEW_TEXT_WORD(0x30834381U),
+    INTERVIEW_TEXT_WORD(0x41834383U),
+    INTERVIEW_TEXT_WORD(0x93835E83U),
+    INTERVIEW_TEXT_WORD(0x72838581U),
+    INTERVIEW_TEXT_WORD(0x5B82A282U),
+    INTERVIEW_TEXT_WORD(0xA282A982U),
+    INTERVIEW_TEXT_WORD(0xC881630AU),
+    INTERVIEW_TEXT_WORD(0x00000000U),
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -114725,10 +114808,10 @@ __declspec(section ".data") char lbl_17_data_62758[16] __attribute__((aligned(8)
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_62768 lbl_17_data_62768 __attribute__((aligned(8))) = {
-    0x313694D4U,
-    0x96DA82CCU,
-    0x8EBF96E2U,
-    0x00000000U,
+    INTERVIEW_TEXT_WORD(0x313694D4U),
+    INTERVIEW_TEXT_WORD(0x96DA82CCU),
+    INTERVIEW_TEXT_WORD(0x8EBF96E2U),
+    INTERVIEW_TEXT_WORD(0x00000000U),
     (u8 *)&lbl_17_data_625A4,
     (u8 *)&lbl_17_data_625C4,
     (u8 *)&lbl_17_data_625EC,
@@ -114977,9 +115060,9 @@ __declspec(section ".data") char lbl_17_data_62D04[9] __attribute__((aligned(4))
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_17_data_62D10 lbl_17_data_62D10 __attribute__((aligned(8))) = {
-    0x4C414E47U,
-    0x5F4D4158U,
-    0x00000000U,
+    INTERVIEW_TEXT_WORD(0x4C414E47U),
+    INTERVIEW_TEXT_WORD(0x5F4D4158U),
+    INTERVIEW_TEXT_WORD(0x00000000U),
     (u8 *)&lbl_17_data_62CDC,
     (u8 *)&lbl_17_data_62CE4,
     (u8 *)&lbl_17_data_62CEC,
@@ -116905,7 +116988,7 @@ static const u32 fn_17_50F0__fzgx_pool_rodata_lbl_17_rodata_1B8[24] = {  /* fzgx
     0x3F4CCCCD, 0xC1A80000, 0x41100000, 0x3D23D70A, 0x3F851EB8, 0xBFD9999A, 0xC1C00000, 0x425C0000
 };
 static const u32 fn_17_50F0__fzgx_pool_rodata_lbl_17_rodata_0_218[17] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0xFF00FF, 0x808080FF, 0xFFFFFFFF, 0xFF, 0x0, 0x0, 0xBC23D70A, 0x42D40000,  /* fzgx-allow: A1 retail data bytes */
+    INTERVIEW_TEXT_WORD(0xFF00FF), INTERVIEW_TEXT_WORD(0x808080FF), INTERVIEW_TEXT_WORD(0xFFFFFFFF), 0xFF, 0x0, 0x0, 0xBC23D70A, 0x42D40000,  /* fzgx-allow: A1 retail data bytes */
     0x432F0000, 0x3F333333, 0x42140000, 0xC2C80000, 0x3B449BA6, 0x40133333, 0xC1A90A3D, 0xBFE66666,
     0xC0800000  /* fzgx-allow: A1 retail data bytes */
 };
@@ -130157,12 +130240,12 @@ static struct { u32 w_0[97211]; void *p_5EEEC[6]; u32 w_5EF04[33]; void *p_5EF88
     }
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_0_62C34[42] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x10001, 0x10001, 0x10004, 0x10002, 0x10001, 0x10001, 0x30001, 0x20001,
-    0x10001, 0x20002, 0x10001, 0x10001, 0x40001, 0x10001, 0x10003, 0x30002,
-    0x10000, 0x20000, 0x10001, 0x10001, 0x20000, 0xFFF6FFDD, 0xFFECFFEC, 0xFFECFFD8,
-    0xFFC4FFEC, 0xFFC9FFE2, 0xFFECFFD3, 0xFFECFFEC, 0xFFECFFD8, 0xFFECFFEC, 0xFFE2FFEC, 0xFFECFFEC,
-    0xFFECFFEC, 0xFFECFFEC, 0xFFECFFEC, 0xFFECFFEC, 0xFFD8FFEC, 0xFFECFFEC, 0xFFE2FFEC, 0xFFECFFCE,
-    0xFFECFFE2, 0xFFEC0000
+    INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10004), INTERVIEW_HALF_WORDS(0x10002), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x30001), INTERVIEW_HALF_WORDS(0x20001),
+    INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x20002), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x40001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10003), INTERVIEW_HALF_WORDS(0x30002),
+    INTERVIEW_HALF_WORDS(0x10000), INTERVIEW_HALF_WORDS(0x20000), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x20000), INTERVIEW_HALF_WORDS(0xFFF6FFDD), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFD8),
+    INTERVIEW_HALF_WORDS(0xFFC4FFEC), INTERVIEW_HALF_WORDS(0xFFC9FFE2), INTERVIEW_HALF_WORDS(0xFFECFFD3), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFD8), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFE2FFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC),
+    INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFD8FFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFE2FFEC), INTERVIEW_HALF_WORDS(0xFFECFFCE),
+    INTERVIEW_HALF_WORDS(0xFFECFFE2), INTERVIEW_HALF_WORDS(0xFFEC0000)
 };
 static struct { u32 w_0[16]; void *p_40[7]; u32 w_5C[217]; } fn_17_5C24__fzgx_pool_data_lbl_17_data_62CDC = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
@@ -130204,7 +130287,7 @@ static struct { u32 w_0[16]; void *p_40[7]; u32 w_5C[217]; } fn_17_5C24__fzgx_po
     }
 };
 static u32 fn_17_5C24_fzgx_pool_data_lbl_17_data_6309C[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x57414954, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x0)
 };
 static struct { u32 w_0[6]; void *p_18[4]; u32 w_28[32]; } fn_17_5C24_fzgx_pool_data_lbl_17_data_630A8 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
@@ -130357,8 +130440,8 @@ static struct { void *p_0[671]; u32 w_A7C[152]; void *p_CDC[8]; u32 w_CFC[132]; 
     }
 };
 static u32 fn_17_5C24_fzgx_pool_data_lbl_17_data_0_64060[16] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x57414954, 0x5F4B4F57, 0x0, 0x526F6244, 0x69737043, 0x6C697000, 0x526F6245,
-    0x78656300, 0x73705F77, 0x696E6E65, 0x72735F73, 0x65740000, 0x57494E5F, 0x57414954, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x5F4B4F57), INTERVIEW_TEXT_WORD(0x0), INTERVIEW_TEXT_WORD(0x526F6244), INTERVIEW_TEXT_WORD(0x69737043), INTERVIEW_TEXT_WORD(0x6C697000), INTERVIEW_TEXT_WORD(0x526F6245),
+    INTERVIEW_TEXT_WORD(0x78656300), INTERVIEW_TEXT_WORD(0x73705F77), INTERVIEW_TEXT_WORD(0x696E6E65), INTERVIEW_TEXT_WORD(0x72735F73), INTERVIEW_TEXT_WORD(0x65740000), INTERVIEW_TEXT_WORD(0x57494E5F), INTERVIEW_TEXT_WORD(0x57414954), INTERVIEW_TEXT_WORD(0x0)
 };
 static struct { u32 w_0[63]; void *p_FC[10]; u32 w_124[79]; void *p_260[10]; } fn_17_5C24__fzgx_pool_data_lbl_17_data_640A0 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
@@ -130393,22 +130476,22 @@ static struct { u32 w_0[63]; void *p_FC[10]; u32 w_124[79]; void *p_260[10]; } f
     }
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_64328[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x41444400
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x41444400)
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_0_64330[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x4D494B45, 0x5F484900
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x4D494B45), INTERVIEW_TEXT_WORD(0x5F484900)
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_0_6433C[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x4D494B45, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x4D494B45), INTERVIEW_TEXT_WORD(0x0)
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_0_64348[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x4D494B45, 0x5F4C4F57, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x4D494B45), INTERVIEW_TEXT_WORD(0x5F4C4F57), INTERVIEW_TEXT_WORD(0x0)
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_0_64358[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x4D494B45, 0x5F4B4F57, 0x5F484900
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x4D494B45), INTERVIEW_TEXT_WORD(0x5F4B4F57), INTERVIEW_TEXT_WORD(0x5F484900)
 };
 static u32 fn_17_5C24__fzgx_pool_data_lbl_17_data_0_64368[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x494E545F, 0x4D494B45, 0x5F4B4F57, 0x0
+    INTERVIEW_TEXT_WORD(0x494E545F), INTERVIEW_TEXT_WORD(0x4D494B45), INTERVIEW_TEXT_WORD(0x5F4B4F57), INTERVIEW_TEXT_WORD(0x0)
 };
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout_lbl_17_data_0(void) {
@@ -144325,12 +144408,12 @@ static struct { u32 w_0[97211]; void *p_5EEEC[6]; u32 w_5EF04[33]; void *p_5EF88
     }
 };
 static u32 fn_17_6C30_fzgx_pool_data_lbl_17_data_0_62C34[42] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x10001, 0x10001, 0x10004, 0x10002, 0x10001, 0x10001, 0x30001, 0x20001,
-    0x10001, 0x20002, 0x10001, 0x10001, 0x40001, 0x10001, 0x10003, 0x30002,
-    0x10000, 0x20000, 0x10001, 0x10001, 0x20000, 0xFFF6FFDD, 0xFFECFFEC, 0xFFECFFD8,
-    0xFFC4FFEC, 0xFFC9FFE2, 0xFFECFFD3, 0xFFECFFEC, 0xFFECFFD8, 0xFFECFFEC, 0xFFE2FFEC, 0xFFECFFEC,
-    0xFFECFFEC, 0xFFECFFEC, 0xFFECFFEC, 0xFFECFFEC, 0xFFD8FFEC, 0xFFECFFEC, 0xFFE2FFEC, 0xFFECFFCE,
-    0xFFECFFE2, 0xFFEC0000
+    INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10004), INTERVIEW_HALF_WORDS(0x10002), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x30001), INTERVIEW_HALF_WORDS(0x20001),
+    INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x20002), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x40001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10003), INTERVIEW_HALF_WORDS(0x30002),
+    INTERVIEW_HALF_WORDS(0x10000), INTERVIEW_HALF_WORDS(0x20000), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x10001), INTERVIEW_HALF_WORDS(0x20000), INTERVIEW_HALF_WORDS(0xFFF6FFDD), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFD8),
+    INTERVIEW_HALF_WORDS(0xFFC4FFEC), INTERVIEW_HALF_WORDS(0xFFC9FFE2), INTERVIEW_HALF_WORDS(0xFFECFFD3), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFD8), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFE2FFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC),
+    INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFD8FFEC), INTERVIEW_HALF_WORDS(0xFFECFFEC), INTERVIEW_HALF_WORDS(0xFFE2FFEC), INTERVIEW_HALF_WORDS(0xFFECFFCE),
+    INTERVIEW_HALF_WORDS(0xFFECFFE2), INTERVIEW_HALF_WORDS(0xFFEC0000)
 };
 static struct { u32 w_0[16]; void *p_40[7]; u32 w_5C[226]; void *p_3E4[4]; u32 w_3F4[32]; void *p_474[672]; u32 w_EF4[152]; void *p_1154[8]; u32 w_1174[197]; } fn_17_6C30_fzgx_pool_data_lbl_17_data_62CDC = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
@@ -144519,11 +144602,11 @@ static struct { u32 w_0[16]; void *p_40[7]; u32 w_5C[226]; void *p_3E4[4]; u32 w
     }
 };
 static u32 fn_17_6B2C__fzgx_pool_data_lbl_17_data_0_64164[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x696E745F, 0x636F6D5F, 0x25640000
+    INTERVIEW_TEXT_WORD(0x696E745F), INTERVIEW_TEXT_WORD(0x636F6D5F), INTERVIEW_TEXT_WORD(0x25640000)
 };
 static u32 fn_17_6B2C__fzgx_pool_data_lbl_17_data_0_64170[11] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x696E745F, 0x25735F25, 0x64000000, 0x25735F25, 0x64000000, 0x73616E5F, 0x25640000, 0x67656E5F,
-    0x25640000, 0x676F6D61, 0x5F256400
+    INTERVIEW_TEXT_WORD(0x696E745F), INTERVIEW_TEXT_WORD(0x25735F25), INTERVIEW_TEXT_WORD(0x64000000), INTERVIEW_TEXT_WORD(0x25735F25), INTERVIEW_TEXT_WORD(0x64000000), INTERVIEW_TEXT_WORD(0x73616E5F), INTERVIEW_TEXT_WORD(0x25640000), INTERVIEW_TEXT_WORD(0x67656E5F),
+    INTERVIEW_TEXT_WORD(0x25640000), INTERVIEW_TEXT_WORD(0x676F6D61), INTERVIEW_TEXT_WORD(0x5F256400)
 };
 static struct { void *p_0[10]; u32 w_28[79]; void *p_164[10]; u32 w_18C[73]; } fn_17_6B2C__fzgx_pool_data_jumptable_17_data_6419C = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
@@ -144560,7 +144643,7 @@ static struct { void *p_0[10]; u32 w_28[79]; void *p_164[10]; u32 w_18C[73]; } f
     }
 };
 static u32 fn_17_6B2C__fzgx_pool_data_lbl_17_data_0_6444C[3] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x696E745F, 0x636F6D32, 0x5F256400
+    INTERVIEW_TEXT_WORD(0x696E745F), INTERVIEW_TEXT_WORD(0x636F6D32), INTERVIEW_TEXT_WORD(0x5F256400)
 };
 #pragma section code_type ".fzgxpool"
 static void fn_17_6C30_fzgx_data_layout_lbl_17_data_0(void) {
@@ -146047,8 +146130,8 @@ __declspec(section ".fzgxpool") static void fn_17_849C_fzgx_pool_prime30(void) {
     s = 67.0f;
     s = 120.0f;
 }
-static const unsigned long fn_17_849C_fzgx_pool_table31[1] = {0xFFC800FF};  /* fzgx-allow: A1 retail pool bytes */
-__declspec(section ".fzgxpool") static void fn_17_849C_fzgx_pool_keep31(void) { const unsigned long *volatile cp; cp = fn_17_849C_fzgx_pool_table31; }  /* fzgx-allow: S2 pool primer sink */
+static const u32 fn_17_849C_fzgx_pool_table31[1] = {INTERVIEW_TEXT_WORD(0xFFC800FF)};  /* fzgx-allow: A1 retail pool bytes */
+__declspec(section ".fzgxpool") static void fn_17_849C_fzgx_pool_keep31(void) { const u32 *volatile cp; cp = fn_17_849C_fzgx_pool_table31; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fn_17_849C_fzgx_pool_prime32(void) {
     volatile float s; volatile double d;  /* fzgx-allow: S2 pool primer sinks */
     s = 20.0f;
@@ -146199,13 +146282,21 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_8870__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_8870__fzgx_pool_gap_1A4[0x6282C - 0x1A4] = {1};
+#ifdef __MWERKS__
 char *fn_17_8870__fzgx_pool_data_6282C[6] = {(char *)1};       /* "CONGRATULATIONS!!" in each language */
+#else
+#define fn_17_8870__fzgx_pool_data_6282C ((char **)&lbl_17_data_6282C)       /* "CONGRATULATIONS!!" in each language */
+#endif
 u8 fn_17_8870__fzgx_pool_gap_62844[0x6288C - 0x62844] = {1};
+#ifdef __MWERKS__
 char *fn_17_8870__fzgx_pool_data_6288C[6] = {(char *)1};       /* "YOU GOT" in each language */
+#else
+#define fn_17_8870__fzgx_pool_data_6288C ((char **)&lbl_17_data_6288C)       /* "YOU GOT" in each language */
+#endif
 u8 fn_17_8870__fzgx_pool_gap_628A4[0x628E8 - 0x628A4] = {1};
-char *fn_17_8870__fzgx_pool_data_628E8[6][6] = {(char *)1};    /* rows of "ALL CUP" .. "AX CUP", by lbl_17_bss_54 */
+char *fn_17_8870__fzgx_pool_data_628E8[6][6] = {IV_P_628E8};    /* rows of "ALL CUP" .. "AX CUP", by lbl_17_bss_54 */
 u8 fn_17_8870__fzgx_pool_gap_62978[0x629B8 - 0x62978] = {1};
-char *fn_17_8870__fzgx_pool_data_629B8[6][4] = {(char *)1};    /* rows of "NOVICE CLASS" .. "MASTER CLASS", by lbl_17_bss_54 */
+char *fn_17_8870__fzgx_pool_data_629B8[6][4] = {IV_P_629B8};    /* rows of "NOVICE CLASS" .. "MASTER CLASS", by lbl_17_bss_54 */
 u8 fn_17_8870__fzgx_pool_gap_62A18[0x644D4 - 0x62A18] = {1};
 
 /* every .data object above once, in order, ahead of this function's strings "%s" (0x644D4), "%s!!\n" (0x644D8) and
@@ -146310,11 +146401,19 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_8B44__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_8B44__fzgx_pool_gap_1A4[0x6282C - 0x1A4] = {1};
+#ifdef __MWERKS__
 char *fn_17_8B44__fzgx_pool_data_6282C[6] = {(char *)1};       /* "CONGRATULATIONS!!" in each language */
+#else
+#define fn_17_8B44__fzgx_pool_data_6282C ((char **)&lbl_17_data_6282C)       /* "CONGRATULATIONS!!" in each language */
+#endif
 u8 fn_17_8B44__fzgx_pool_gap_62844[0x6288C - 0x62844] = {1};
+#ifdef __MWERKS__
 char *fn_17_8B44__fzgx_pool_data_6288C[6] = {(char *)1};       /* "YOU GOT" in each language */
+#else
+#define fn_17_8B44__fzgx_pool_data_6288C ((char **)&lbl_17_data_6288C)       /* "YOU GOT" in each language */
+#endif
 u8 fn_17_8B44__fzgx_pool_gap_628A4[0x629B8 - 0x628A4] = {1};
-char *fn_17_8B44__fzgx_pool_data_629B8[6][4] = {(char *)1};    /* rows of "NOVICE CLASS" .. "MASTER CLASS", by lbl_17_bss_54 */
+char *fn_17_8B44__fzgx_pool_data_629B8[6][4] = {IV_P_629B8};    /* rows of "NOVICE CLASS" .. "MASTER CLASS", by lbl_17_bss_54 */
 u8 fn_17_8B44__fzgx_pool_gap_62A18[0x644D4 - 0x62A18] = {1};
 
 /* every .data object above once, in order (with fewer touches MWCC swaps the two section bases' temporaries),
@@ -146852,13 +146951,29 @@ FZGX_OWNER(lbl_17_data_0);
 #define fn_17_8F84__fzgx_obj_lbl_17_data_0 (*(u8 (*)[420])(lbl_17_data_0__fzgx_owner + 0x0))
 #endif
 u8 fn_17_8F84__fzgx_pool_gap_1A4[0x5EF88 - 0x1A4] = {1};
+#ifdef __MWERKS__
 char *fn_17_8F84__fzgx_pool_data_5EF88[6] = {(char *)1};          /* "is the F-ZERO Grand Prix Champion" in each language */
+#else
+#define fn_17_8F84__fzgx_pool_data_5EF88 ((char **)&lbl_17_data_5EF68.at_20)          /* "is the F-ZERO Grand Prix Champion" in each language */
+#endif
 u8 fn_17_8F84__fzgx_pool_gap_5EFA0[0x5F2D8 - 0x5EFA0] = {1};
+#ifdef __MWERKS__
 char *fn_17_8F84__fzgx_pool_data_5F2D8[6][6] = {(char *)1};       /* three headline tables, a row per language */
+#else
+#define fn_17_8F84__fzgx_pool_data_5F2D8 ((char *(*)[6])&lbl_17_data_5F2A4.at_34)       /* three headline tables, a row per language */
+#endif
 u8 fn_17_8F84__fzgx_pool_gap_5F368[0x5F664 - 0x5F368] = {1};
+#ifdef __MWERKS__
 char *fn_17_8F84__fzgx_pool_data_5F664[6][5] = {(char *)1};
+#else
+#define fn_17_8F84__fzgx_pool_data_5F664 ((char *(*)[5])&lbl_17_data_5F61C.at_48)
+#endif
 u8 fn_17_8F84__fzgx_pool_gap_5F6DC[0x5F99C - 0x5F6DC] = {1};
+#ifdef __MWERKS__
 char *fn_17_8F84__fzgx_pool_data_5F99C[6][5] = {(char *)1};
+#else
+#define fn_17_8F84__fzgx_pool_data_5F99C ((char *(*)[5])&lbl_17_data_5F968.at_34)
+#endif
 u8 fn_17_8F84__fzgx_pool_gap_5FA14[0x64508 - 0x5FA14] = {1};
 
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one

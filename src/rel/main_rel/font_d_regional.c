@@ -1,5 +1,6 @@
 /* Retained Japan/PAL compiler inputs pending a verified whole-TU regional build. */
 #include "types.h"
+#include "fzgx_rgba8.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/font.h"
@@ -106,7 +107,7 @@ extern void fn_1_563E4(fn_1_563E4_FontState *font);
 extern void fn_80074B40(u8 *arg0);
 extern void fn_80077B04(f32 value);
 extern void fn_80071ED4(u8 value, f32 x, f32 y);
-extern void fn_80072014(u32 *value);
+extern void fn_80072014(FzgxRgba8);
 extern void fn_80074C74(u8 *arg0);
 extern void fn_80077BBC(s32 arg0);
 extern void fn_80037D40(u8 a, u8 b);

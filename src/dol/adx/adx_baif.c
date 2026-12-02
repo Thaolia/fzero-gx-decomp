@@ -1,4 +1,13 @@
 #include "types.h"
+#include "fzgx_endian.h"
+
+/* AIFF sample words are big-endian: the plain element read under MWCC. */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the original plain reads; the portable form changes MWCC's frame/schedule */
+#define AIF_BE16(arr, idx) ((arr)[idx])
+#else
+#define AIF_BE16(arr, idx) FZGX_BE16_LOAD(&(arr)[idx])
+#endif
 
 typedef struct AdxXpndParams {
     int channel_count;
@@ -155,14 +164,14 @@ void fn_80043798(AdxBasicDecoder *d) {
         if (d->channel_count == 2) {
             right = &pcm[dp->pcm_distance + dp->write_position];
             for (i = 0; i < count; i++) {
-                sample = input[i * 2];
+                sample = AIF_BE16(input, i * 2);
                 left[i] = (sample << 8) | (sample >> 8);
-                sample = input[i * 2 + 1];
+                sample = AIF_BE16(input, i * 2 + 1);
                 right[i] = (sample << 8) | (sample >> 8);
             }
         } else {
             for (i = 0; i < count; i++) {
-                left[i] = input[i] >> 8 | input[i] << 8;
+                left[i] = AIF_BE16(input, i) >> 8 | AIF_BE16(input, i) << 8;
             }
         }
         d->decoded_samples = count;

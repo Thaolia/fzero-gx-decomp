@@ -234,6 +234,8 @@ extern void fn_800720B0(s32 arg0);
 extern const f32 lbl_1_rodata_3500;
 extern const f32 lbl_1_rodata_3504;
 
+#include "rel/main_rel/screen_fade.h"
+
 typedef struct lbl_1_bss_6D620_t {
     u8 unk_0;
     u8 pad_1[0x3];
@@ -263,8 +265,7 @@ typedef struct lbl_1_bss_6D7F4_t {
 #ifdef __MWERKS__
 lbl_1_bss_6D620_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620;
 #else
-FZGX_OWNER(lbl_1_bss_6D620);
-#define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620 (*(lbl_1_bss_6D620_t *)(lbl_1_bss_6D620__fzgx_owner + 0x0))
+#define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620 (*(lbl_1_bss_6D620_t *)&screen_fade.cur[0])
 #endif
 extern u32 lbl_1_bss_6D758[6];
 #ifdef __MWERKS__
@@ -351,19 +352,19 @@ void fn_1_7E9C4(void) {
     if (lbl_1_bss_3BE0 != 0 && (s8)lbl_1_bss_6D7F0 == 0) {
         u32 off;
 
-        off = fn_1_5910() * 0x18;
+        off = fn_1_5910() * SCREEN_FADE_STRIDE;
         sel = 0;
-        if (*((s8 *)&lbl_1_bss_6D620 + off + 0xF) != 0 ||
-            *(s32 *)((s8 *)&lbl_1_bss_6D620 + off + 0x10) < 0x20) {
+        if (*((s8 *)SCREEN_FADE_CUR_BYTES + off + 0xF) != 0 ||
+            *(s32 *)((s8 *)SCREEN_FADE_CUR_BYTES + off + 0x10) < 0x20) {
             sel = 1;
         }
         ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_F = sel != 0;
-        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_0 = ((u8 *)&lbl_1_bss_6D620)[off];
-        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_4 = *(f32 *)((u8 *)&lbl_1_bss_6D620 + off + 0x4);
-        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_8 = *(f32 *)((((off) + (0x8)) + ((u8 *)&lbl_1_bss_6D620)));
-        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_C = *((u8 *)&lbl_1_bss_6D620 + off + 0xC);
-        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_D = *((u8 *)&lbl_1_bss_6D620 + off + 0xD);
-        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_E = *((u8 *)&lbl_1_bss_6D620 + off + 0xE);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_0 = SCREEN_FADE_CUR_BYTES[off];
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_4 = *(f32 *)(SCREEN_FADE_CUR_BYTES + off + 0x4);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_8 = *(f32 *)((((off) + (0x8)) + SCREEN_FADE_CUR_BYTES));
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_C = *(SCREEN_FADE_CUR_BYTES + off + 0xC);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_D = *(SCREEN_FADE_CUR_BYTES + off + 0xD);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_E = *(SCREEN_FADE_CUR_BYTES + off + 0xE);
     }
 
     fn_1_5634C(((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_F);

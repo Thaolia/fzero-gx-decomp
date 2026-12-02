@@ -7296,9 +7296,15 @@ static struct { u32 w_0[18]; void *p_48[8]; u32 w_68[9]; void *p_8C[37]; u32 w_1
     {0x53454C45, 0x43542047, 0x484F5354, 0x0, 0x47484F53, 0x54205345, 0x4C454354, 0x0},
     {lbl_1_data_3E4F4__fzgx_offset_0, lbl_1_data_3E48C__fzgx_offset_0, lbl_1_data_3E48C__fzgx_offset_0, lbl_1_data_3E48C__fzgx_offset_0, lbl_1_data_3E48C__fzgx_offset_0, lbl_1_data_3E504__fzgx_offset_0}
 };
+#ifdef __MWERKS__
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E52C[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF
 };
+#else
+FZGX_OWNER(lbl_1_data_3E52C);
+/* the mode state the other handlers read */
+#define fn_1_F0168__fzgx_pool_data_lbl_1_data_3E52C ((u32 *)lbl_1_data_3E52C__fzgx_owner)
+#endif
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E530[63] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0xFFFFFFFF, 0xFFFF0000, 0xFFFFFFFF, 0xC, 0x1D, 0xE, 0x17, 0x4,
     0x0, 0x16, 0x1D, 0xC, 0x17, 0x16, 0x0, 0x1D,
@@ -7309,27 +7315,52 @@ static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E530[63] = {  /* fzgx-allow: A
     0x232128, 0x232328, 0x0, 0x23A28A, 0x209351, 0x206394, 0x23B04C, 0x20310C,
     0x0, 0x1062B2, 0x1260B2, 0x206345, 0x312110, 0x3322E4, 0x2E37D
 };
+#ifdef __MWERKS__
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E62C[32] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x67686F73, 0x742E6300, 0x47686F73, 0x7443616C, 0x63000000, 0x47686F73, 0x74446973, 0x70000000,
     0x73746F72, 0x795F6768, 0x6F73742F, 0x25730000, 0x53746F72, 0x7947686F, 0x7374203A, 0x20257320,
     0x2025640A, 0x0, 0x2E2F7374, 0x6166665F, 0x67686F73, 0x742F6768, 0x6F737425, 0x642E6461,
     0x74000000, 0x70636172, 0x6F626A5B, 0x25645D0A, 0x0, 0x6361726F, 0x626A5B25, 0x645D0A00
 };
+#else
+FZGX_OWNER(lbl_1_data_3E62C);
+#define fn_1_F0168__fzgx_pool_data_lbl_1_data_3E62C ((u32 *)(lbl_1_data_3E62C__fzgx_owner + 0x0))
+#endif
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E6AC[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x73617665, 0x5F3F3F3F, 0x5B25645D, 0xA000000
 };
+#ifdef __MWERKS__
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_364[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x76656869, 0x636C655F, 0x70617274, 0x732F0000
 };
+#else
+FZGX_OWNER(lbl_1_data_3E6AC);
+#define fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_364 ((u32 *)(lbl_1_data_3E6AC__fzgx_owner + 0x10))
+#endif
+#ifdef __MWERKS__
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_374[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x2E2E0000
 };
+#else
+FZGX_OWNER(lbl_1_data_3E6AC);
+#define fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_374 ((u32 *)(lbl_1_data_3E6AC__fzgx_owner + 0x20))
+#endif
+#ifdef __MWERKS__
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_378[5] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x76656869, 0x636C652F, 0x25735F65, 0x2E617263, 0x2E6C7A00
 };
+#else
+FZGX_OWNER(lbl_1_data_3E6AC);
+#define fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_378 ((u32 *)(lbl_1_data_3E6AC__fzgx_owner + 0x24))
+#endif
+#ifdef __MWERKS__
 static u32 fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_38C[8] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x76656869, 0x636C652F, 0x25735F70, 0x2E617263, 0x2E6C7A00, 0x76656869, 0x636C652F, 0x0
 };
+#else
+FZGX_OWNER(lbl_1_data_3E6AC);
+#define fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_38C ((u32 *)(lbl_1_data_3E6AC__fzgx_owner + 0x38))
+#endif
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout_lbl_1_data_3E358(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */

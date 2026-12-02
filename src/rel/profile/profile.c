@@ -38011,20 +38011,20 @@ static u32 fn_16_2560__fzgx_pool_data_lbl_16_data_830C0[217] = {  /* fzgx-allow:
     0x4D00, 0x4600, 0x4100, 0x5100, 0x4E00, 0x4700, 0x3B00, 0x4B00,
     0x4900
 };
-static u32 fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x25732530, 0x32640000
-};
-static u32 fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_67C[1] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x81F40000
-};
+static union { u8 v[8]; u32 w[2]; } fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x25, 0x73, 0x25, 0x30, 0x32, 0x64, 0x00, 0x00
+}};
+static union { u8 v[4]; u32 w[1]; } fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_67C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x81, 0xF4, 0x00, 0x00
+}};
 #pragma section code_type ".fzgxpool"
 static void fzgx_data_layout_lbl_16_data_82DB0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
     s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0;
     s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_82F28;
     s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_830C0;
-    s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674;
-    s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_67C;
+    s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674.v;
+    s = *(u8 *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_67C.v;
 }
 #pragma section code_type ".text"
 
@@ -38074,7 +38074,7 @@ fn_1_49738((void (*)(void))fn_1_52250); fn_1_49748(((6)==1?20.0f:(6)==2?10.0f:(6
 fn_1_4962C(); fn_1_495A0(((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) ); fn_1_4954C(((6)==1?20.0f:(6)==2?10.0f:(6)==3?0.6f:(6)==4?456.0f:(6)==5?0.125f:(6)==6?5.0f:(6)==7?1.4444444f:(6)==8?1.0f:(6)==9?46.0f:(6)==10?52.0f:(6)==11?0.5f:(6)==12?71.0f:(6)==13?22.0f:(6)==14?98.0f:(6)==15?93.388237f:0.76862746f) );
 fn_1_496FC(a+616,((13)==1?20.0f:(13)==2?10.0f:(13)==3?0.6f:(13)==4?456.0f:(13)==5?0.125f:(13)==6?5.0f:(13)==7?1.4444444f:(13)==8?1.0f:(13)==9?46.0f:(13)==10?52.0f:(13)==11?0.5f:(13)==12?71.0f:(13)==13?22.0f:(13)==14?98.0f:(13)==15?93.388237f:0.76862746f) );
 color=fn_16_2560__fzgx_pool_color_data[0]; fn_1_49514(FONT_COLOR_WORD_AT(&color)); fn_1_495C8(2);
-fn_1_4AE0C(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674),((char **)(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82F28)))[state->mode],arg==30?0:arg>30?arg:arg+1);
+fn_1_4AE0C(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674.v),((char **)(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82F28)))[state->mode],arg==30?0:arg>30?arg:arg+1);
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(((11)==1?20.0f:(11)==2?10.0f:(11)==3?0.6f:(11)==4?456.0f:(11)==5?0.125f:(11)==6?5.0f:(11)==7?1.4444444f:(11)==8?1.0f:(11)==9?46.0f:(11)==10?52.0f:(11)==11?0.5f:(11)==12?71.0f:(11)==13?22.0f:(11)==14?98.0f:(11)==15?93.388237f:0.76862746f) ,((11)==1?20.0f:(11)==2?10.0f:(11)==3?0.6f:(11)==4?456.0f:(11)==5?0.125f:(11)==6?5.0f:(11)==7?1.4444444f:(11)==8?1.0f:(11)==9?46.0f:(11)==10?52.0f:(11)==11?0.5f:(11)==12?71.0f:(11)==13?22.0f:(11)==14?98.0f:(11)==15?93.388237f:0.76862746f) );
 fn_1_495FC(); fn_1_495A0(((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) ); fn_1_4954C(((6)==1?20.0f:(6)==2?10.0f:(6)==3?0.6f:(6)==4?456.0f:(6)==5?0.125f:(6)==6?5.0f:(6)==7?1.4444444f:(6)==8?1.0f:(6)==9?46.0f:(6)==10?52.0f:(6)==11?0.5f:(6)==12?71.0f:(6)==13?22.0f:(6)==14?98.0f:(6)==15?93.388237f:0.76862746f) );
 x=a+624;
@@ -38090,7 +38090,7 @@ fn_1_4AE0C(fn_16_2560_array_read(lbl_1_data_212A8, fn_1_12C930(arg)));
 fn_1_496FC(x-fn_1_4B068(fn_16_2560_array_read(lbl_1_data_212A8, fn_1_12C930(arg))),((15)==1?20.0f:(15)==2?10.0f:(15)==3?0.6f:(15)==4?456.0f:(15)==5?0.125f:(15)==6?5.0f:(15)==7?1.4444444f:(15)==8?1.0f:(15)==9?46.0f:(15)==10?52.0f:(15)==11?0.5f:(15)==12?71.0f:(15)==13?22.0f:(15)==14?98.0f:(15)==15?93.388237f:0.76862746f) );
 break;
 }
-fn_1_4955C(((16)==1?20.0f:(16)==2?10.0f:(16)==3?0.6f:(16)==4?456.0f:(16)==5?0.125f:(16)==6?5.0f:(16)==7?1.4444444f:(16)==8?1.0f:(16)==9?46.0f:(16)==10?52.0f:(16)==11?0.5f:(16)==12?71.0f:(16)==13?22.0f:(16)==14?98.0f:(16)==15?93.388237f:0.76862746f) ,((16)==1?20.0f:(16)==2?10.0f:(16)==3?0.6f:(16)==4?456.0f:(16)==5?0.125f:(16)==6?5.0f:(16)==7?1.4444444f:(16)==8?1.0f:(16)==9?46.0f:(16)==10?52.0f:(16)==11?0.5f:(16)==12?71.0f:(16)==13?22.0f:(16)==14?98.0f:(16)==15?93.388237f:0.76862746f) ); fn_1_4A0D8(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_67C));
+fn_1_4955C(((16)==1?20.0f:(16)==2?10.0f:(16)==3?0.6f:(16)==4?456.0f:(16)==5?0.125f:(16)==6?5.0f:(16)==7?1.4444444f:(16)==8?1.0f:(16)==9?46.0f:(16)==10?52.0f:(16)==11?0.5f:(16)==12?71.0f:(16)==13?22.0f:(16)==14?98.0f:(16)==15?93.388237f:0.76862746f) ,((16)==1?20.0f:(16)==2?10.0f:(16)==3?0.6f:(16)==4?456.0f:(16)==5?0.125f:(16)==6?5.0f:(16)==7?1.4444444f:(16)==8?1.0f:(16)==9?46.0f:(16)==10?52.0f:(16)==11?0.5f:(16)==12?71.0f:(16)==13?22.0f:(16)==14?98.0f:(16)==15?93.388237f:0.76862746f) ); fn_1_4A0D8(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_67C.v));
 }
 #pragma opt_dead_assignments reset
 /* fzgx:end fn_16_2560 */
@@ -39842,20 +39842,20 @@ static u32 fn_16_6508_fzgx_pool_data_lbl_16_data_830C0[227] = {  /* fzgx-allow: 
     0x4900, 0x25732530, 0x32640000, 0x81F40000, 0x25303264, 0x0, 0x31303030, 0x6B670000,
     0x25730A00, 0x2534646B, 0x670A0000
 };
-static u32 fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_69C[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x63307838, 0x33623400
-};
-static u32 fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_6A4[2] = {  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x63307838, 0x33623200
-};
+static union { u8 v[8]; u32 w[2]; } fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_69C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x63, 0x30, 0x78, 0x38, 0x33, 0x62, 0x34, 0x00
+}};
+static union { u8 v[8]; u32 w[2]; } fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_6A4 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x63, 0x30, 0x78, 0x38, 0x33, 0x62, 0x32, 0x00
+}};
 #pragma section code_type ".fzgxpool"
 static void fn_16_6508_fzgx_data_layout_lbl_16_data_82DB0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
     s = *(u8 *)fn_16_6508_fzgx_pool_data_lbl_16_data_82DB0;
     s = *(u8 *)fn_16_6508_fzgx_pool_data_lbl_16_data_82F28;
     s = *(u8 *)fn_16_6508_fzgx_pool_data_lbl_16_data_830C0;
-    s = *(u8 *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_69C;
-    s = *(u8 *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_6A4;
+    s = *(u8 *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_69C.v;
+    s = *(u8 *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_6A4.v;
 }
 #pragma section code_type ".text"
 
@@ -39900,7 +39900,7 @@ void fn_16_6508(void) {
     fn_1_496FC(y, 56.0f);
     fn_1_4954C(5.0f);
     fn_1_4955C(0.6666667f, 0.6666667f);
-    fn_1_4AE0C(((char *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_69C));
+    fn_1_4AE0C(((char *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_69C.v));
     fn_1_4955C(0.5f, 0.5f);
     fn_1_496FC(x, 56.0f);
     fn_1_4AE0C(fn_16_6508_array_read(namesA, (*((fn_16_6508_ProfileState *)&lbl_1_bss_8B614)).unk_a));
@@ -39908,7 +39908,7 @@ void fn_16_6508(void) {
     if (((s32)fn_1_FA1A8(state->unk_c)) == 1) {
         fn_1_496FC(y, 74.0f);
         fn_1_4955C(0.6666667f, 0.6666667f);
-        fn_1_4AE0C(((char *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_6A4));
+        fn_1_4AE0C(((char *)fn_16_6508__fzgx_pool_data_lbl_16_data_82DB0_6A4.v));
         fn_1_4955C(0.5f, 0.5f);
         fn_1_496FC(x, 74.0f);
         fn_1_4AE0C(fn_16_6508_array_read(namesB, (*((fn_16_6508_ProfileState *)&lbl_1_bss_8B614)).unk_a));

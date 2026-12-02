@@ -5017,7 +5017,7 @@ extern int fn_1_FA180(u8, u8);
 extern void fn_1_FA67C(s32);
 extern void fn_1_FCF74(void);
 extern void fn_80006E10(const char *path);
-extern void fn_80007AB4(u32 *arg0);
+extern void fn_80007AB4(GXColor color);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern u32 fn_80008E84(u32);

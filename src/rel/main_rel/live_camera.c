@@ -2699,7 +2699,11 @@ u32 fn_1_107B8__fzgx_obj_lbl_1_data_4484[27] = {0x00010000};
 FZGX_OWNER(lbl_1_data_4484);
 #define fn_1_107B8__fzgx_obj_lbl_1_data_4484 (*(u32 (*)[27])(lbl_1_data_4484__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_107B8__lbl_1_data_4484__fzgx_offset_6C = 1;
+#else
+#define fn_1_107B8__lbl_1_data_4484__fzgx_offset_6C (*(u32 *)(lbl_1_data_4484__fzgx_owner + 0x6C))
+#endif
 #ifdef __MWERKS__
 s32 fn_1_107B8__fzgx_obj_lbl_1_data_44F4 = -1;
 s32 fn_1_107B8__lbl_1_data_44F4__fzgx_offset_4 = -1;  /* livecam_N.bin record count */
@@ -2964,7 +2968,11 @@ LiveCamTiming fn_1_10AF0_fzgx_obj_lbl_1_data_4484 = {1};
 FZGX_OWNER(lbl_1_data_4484);
 #define fn_1_10AF0_fzgx_obj_lbl_1_data_4484 (*(LiveCamTiming *)(lbl_1_data_4484__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_10AF0__fn_1_10AF0_lbl_1_data_4484__fzgx_offset_6C = 1;
+#else
+#define fn_1_10AF0__fn_1_10AF0_lbl_1_data_4484__fzgx_offset_6C (*(u32 *)(lbl_1_data_4484__fzgx_owner + 0x6C))
+#endif
 #ifdef __MWERKS__
 s32 fn_1_10AF0_fzgx_obj_lbl_1_data_44F4 = -1;
 s32 fn_1_10AF0__fn_1_10AF0_lbl_1_data_44F4__fzgx_offset_4 = -1;

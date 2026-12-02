@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of sel_static_disp.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "fzgx_rgba8.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -978,7 +979,7 @@ extern void fn_800794F0(u8 *dst, u8 *src, s32 len);
 extern void fn_1_98804(Obj_1_data_27DE0 *obj);
 extern void fn_1_9AF80(u32 arg0, u32 arg1, u32 arg2);
 extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(u32 *arg0);
+extern void fn_80007AB4(FzgxRgba8);
 extern void fn_1_9CC6C(void *arg0, s32 arg1);
 extern void lbl_8006D7B0(s32);
 extern s32 lbl_8006D24C(f32, f32);

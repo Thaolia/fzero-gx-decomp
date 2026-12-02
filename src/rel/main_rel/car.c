@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_rgba8.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/shadowmap.h"
@@ -3039,7 +3040,7 @@ extern void fn_1_FDD7C(void *, void *);
 extern void fn_1_FDFF4(void);
 extern void fn_1_FE004(void);
 extern void fn_80006E10(const char *path);
-extern void fn_80007AB4(u8 *arg0);
+extern void fn_80007AB4(FzgxRgba8);
 extern u32 fn_80007CDC(f32 *arg0);
 extern u32 fn_80007D58(f32 *arg0);
 extern void fn_80008204(void *);
@@ -3070,14 +3071,14 @@ extern void fn_800713E0(void *, void *);
 extern void *fn_80071470(void *, u32);
 extern void fn_80071718(void *);
 extern void fn_80071ED4(f32, f32, s32);
-extern void fn_80072014(void *);
+extern void fn_80072014(FzgxRgba8);
 extern void fn_800720B0(s32);
 extern void fn_80072270(void *);
 extern void fn_8007245C(u32);
 extern void fn_800724C8(void);
 extern void fn_80072558(void);
-extern void fn_800725DC(GXColor *);
-extern void fn_80072614(GXColor *);
+extern void fn_800725DC(FzgxRgba8);
+extern void fn_80072614(FzgxRgba8);
 extern void fn_80072864(u32);
 extern void fn_80072AB0(s32, s32, s32);
 extern void fn_80072EDC(s32, s32);

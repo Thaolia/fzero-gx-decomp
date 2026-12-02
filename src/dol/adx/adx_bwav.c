@@ -104,6 +104,36 @@ s32 fn_8004313C(u8 *buf, s32 size, s16 *dataOffset, s8 *encoding, s8 *bits, s8 *
                 s8 *channels, s32 *sampleRate, s32 *sampleCount, s32 *samplesPerBlock,
                 s16 *codec);
 
+/* RIFF data is little-endian on disc; retail swaps on its big-endian host, a little-endian host reads
+ * the bytes in order (no swap, explicit byte loads). */
+#ifdef __MWERKS__
+#define WAV_SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
+
+/* WARNING: compiler-diff device, not original code: WAV_SWAP32 is a macro rather than a static inline
+ * function only because `#pragma opt_dead_assignments off` (below) keeps the inline function's parameter
+ * assignment, which changes the scratch registers of the header decode; the macro compiles exactly as the
+ * inline function does without the pragma. */
+#define WAV_SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
+#define WAV_LE16(lv) WAV_SWAP16(lv)
+#define WAV_LE32(lv) WAV_SWAP32(lv)
+#define WAV_PCM16(x) WAV_SWAP16(x)
+#else
+static inline u16 wav_le16(const void *p) {
+    const u8 *b = (const u8 *)p;
+    return (u16)(b[0] | (b[1] << 8));
+}
+
+static inline u32 wav_le32(const void *p) {
+    const u8 *b = (const u8 *)p;
+    return (u32)b[0] | ((u32)b[1] << 8) | ((u32)b[2] << 16) | ((u32)b[3] << 24);
+}
+
+#define WAV_LE16(lv) wav_le16(&(lv))
+#define WAV_LE32(lv) wav_le32(&(lv))
+/* Sample words of the little-endian stream read natively on a little-endian host. */
+#define WAV_PCM16(x) (x)
+#endif
+
 void fn_8004251C(AdxBasicDecoder *arg0) {
     if (arg0->field_9A == 2) {
         ADXB_ExecOneWav4(arg0);
@@ -235,13 +265,12 @@ void fn_80042D24(AdxBasicDecoder *decoder) {
             right = (unsigned short *)decoder->decode.pcm_buffer +
                     (decoder->decode.pcm_distance + decoder->decode.write_position);
             for (i = 0; i < count; i++) {
-                left[i] = ((((input[i * 2]) >> 8) & 0xFF) | (((input[i * 2]) & 0xFF) << 8));
-                right[i] =
-                    ((((input[i * 2 + 1]) >> 8) & 0xFF) | (((input[i * 2 + 1]) & 0xFF) << 8));
+                left[i] = WAV_PCM16(input[i * 2]);
+                right[i] = WAV_PCM16(input[i * 2 + 1]);
             }
         } else {
             for (i = 0; i < count; i++) {
-                left[i] = ((((input[i]) >> 8) & 0xFF) | (((input[i]) & 0xFF) << 8));
+                left[i] = WAV_PCM16(input[i]);
             }
         }
         decoder->decoded_samples = count;
@@ -287,14 +316,6 @@ s16 fn_80043050(AdxBasicDecoder *arg0, u8 *arg1, s32 arg2) {
     return local;
 }
 
-#define WAV_SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
-
-/* WARNING: compiler-diff device, not original code: WAV_SWAP32 is a macro rather than a static inline
- * function only because `#pragma opt_dead_assignments off` (below) keeps the inline function's parameter
- * assignment, which changes the scratch registers of the header decode; the macro compiles exactly as the
- * inline function does without the pragma. */
-#define WAV_SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
-
 /* WARNING: compiler-diff device, not original code: keeps the dead address compares at the start of
  * fn_8004313C alive until register allocation (see there). The body is exact with the pragma on; whether it has other dead assignments that the pragma also keeps was not checked. */
 #pragma opt_dead_assignments off
@@ -337,7 +358,7 @@ s32 fn_8004313C(u8 *buf, s32 size, s16 *dataOffset, s8 *encoding, s8 *bits, s8 *
         return -1;
     }
     fmt = (WavFormat *)&buf[i + 8];
-    if ((s16)WAV_SWAP16(fmt->formatTag) > 1) {
+    if ((s16)WAV_LE16(fmt->formatTag) > 1) {
         return -1;
     }
     for (i = 0; i < size; i++) {
@@ -348,13 +369,13 @@ s32 fn_8004313C(u8 *buf, s32 size, s16 *dataOffset, s8 *encoding, s8 *bits, s8 *
     if (i == size) {
         return -1;
     }
-    dataSize = WAV_SWAP32(*(u32 *)&buf[i + 4]);
+    dataSize = WAV_LE32(*(u32 *)&buf[i + 4]);
     *dataOffset = i + 8;
     *encoding = -1;
-    *sampleRate = WAV_SWAP32(fmt->sampleRate);
-    *channels = WAV_SWAP16(fmt->channels);
-    *bits = WAV_SWAP16(fmt->bitsPerSample);
-    *blockAlign = WAV_SWAP16(fmt->blockAlign);
+    *sampleRate = WAV_LE32(fmt->sampleRate);
+    *channels = WAV_LE16(fmt->channels);
+    *bits = WAV_LE16(fmt->bitsPerSample);
+    *blockAlign = WAV_LE16(fmt->blockAlign);
     *count = dataSize / *blockAlign;
     *perBlock = 1;
     if (*bits == 16) {
