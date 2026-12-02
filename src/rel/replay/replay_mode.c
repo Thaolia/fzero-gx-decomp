@@ -176,7 +176,7 @@ extern void fn_1_49F0(GXColor *color);
 #define FN_1_49F0_COLOR(r, g, b, a) (&(GXColor){r, g, b, a})
 #endif
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
-extern void fn_1_154708(u32);
+extern void fn_1_154708(uptr);
 extern void fn_1_154CC4(u32);
 extern void fn_1_411A4(u32);
 extern void fn_1_479F0(s16);

@@ -121,7 +121,7 @@ void fn_1_DAA58(void) {
 #include "rel/main_rel/bg_san.h"
 
 void fn_1_DAAC4(void) {
-    fn_1_103F58(&lbl_1_data_2A7E0.unk_3C->unk_BD8);
+    fn_1_103F58(&((Obj_1_data_2A7E0_At3C *)lbl_1_data_2A7E0.unk_3C)->unk_BD8);
     fn_1_9AD88();
 }
 /* fzgx:end fn_1_DAAC4 */

@@ -191,7 +191,7 @@ typedef struct {
     u8 pad_30[0x4];
     uptr unk_34;  // 0 loads, 1 stores
     uptr unk_38;  // 1 loads, 0 stores
-    Obj_1_data_2A7E0_At3C *unk_3C;  // 75 loads, 0 stores
+    void *unk_3C;  // 75 loads, 0 stores
     u8 pad_40[0x8];
     u32 unk_48;  // 2 loads, 1 stores
     u32 unk_4C;  // 2 loads, 1 stores

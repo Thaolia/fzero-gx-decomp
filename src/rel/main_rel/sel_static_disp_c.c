@@ -6336,7 +6336,7 @@ void fn_1_150464(uptr arg0) {
 
 /* fzgx:begin fn_1_150500 */
 void fn_1_150500(void) {
-    lbl_1_data_2A7E0.unk_3C->unk_0 = 0;
+    ((Obj_1_data_2A7E0_At3C *)lbl_1_data_2A7E0.unk_3C)->unk_0 = 0;
 }
 /* fzgx:end fn_1_150500 */
 

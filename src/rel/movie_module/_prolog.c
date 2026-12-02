@@ -2,10 +2,10 @@
 
 
 /* --- rel/movie_module/_prolog.c --- */
+struct MwsPlayer;
 struct fn_12_33C78_Out;
 struct fn_12_33C78_Self;
 struct fn_12_34634_MovieModule;
-struct fn_12_3496C_3_MovieModule;
 struct fn_12_349CC_MovieModule;
 struct fn_12_34AB0_3_MovieModule;
 struct fn_12_35108_Arg0;
@@ -42,15 +42,15 @@ extern void fn_12_3A300(void *object, u32 value);
 extern void fn_12_3A460(void *object, const char *name);
 extern void fn_12_34798(void *self, void *arg);
 extern void fn_12_346BC(uptr arg0);
-extern void fn_12_34390(void *module, void *arg1, void *arg2);
+extern void fn_12_34390(struct MwsPlayer *module, s32 arg1, s32 arg2);
 extern void fn_12_34AB0(struct fn_12_34AB0_3_MovieModule *self, void *arg);
 extern void fn_12_349CC(struct fn_12_349CC_MovieModule *self);
 extern void fn_12_34634(struct fn_12_34634_MovieModule *self);
-extern void fn_12_3496C(struct fn_12_3496C_3_MovieModule *self, void *arg);
-extern void fn_12_3454C(void *self, const char *arg1, const char *arg2);
+extern void fn_12_3496C(struct MwsPlayer *self, u32 arg);
+extern void fn_12_3454C(struct MwsPlayer *self, s32 arg1, s32 arg2);
 extern void fn_12_34610(void *module);
 extern const char *fn_12_342E4(struct MwsPlayer *player, int index);
-extern void fn_12_38E24(void *movie, void *arg1, void *arg2);
+extern void fn_12_38E24(struct MwsPlayer *movie, s32 arg1, s32 arg2);
 extern void fn_12_35A5C(void *context, void *data, void *arg);
 extern void fn_12_359B0(void *self, void *arg, void *extra);
 extern void fn_12_35914(void *self, void *movie, u8 *arg2, u32 *arg3);
@@ -65,7 +65,7 @@ extern void fn_12_357BC(void *self, void *arg, void *value);
 extern void fn_12_3515C(void *module, f32 farg0, f32 farg1);
 extern void fn_12_35138(void *self, f32 *out0, f32 *out1);
 extern void fn_12_339B4(void *buffer, int width, int height, void *out);
-extern u32 fn_12_3A784(void *object);
+extern void *fn_12_3A784(struct MwsPlayer *object);
 extern void *fn_12_39CA4(void *object);
 extern void *fn_12_3A7D8(void *object);
 extern void *fn_12_35E34(void *(*malloc_fn)(void *object, long size), void (*free_fn)(void *object, void *memory), void *object);

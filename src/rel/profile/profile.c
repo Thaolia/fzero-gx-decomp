@@ -493,7 +493,7 @@ extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_3CF0(void *, u32);
 extern uptr fn_1_435C(uptr value);
 extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern uptr fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
+extern u32 fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
 extern void fn_1_7BA48(u8 *buf);
 extern void fn_1_A0680(void);
 extern void fn_1_47F74(s32 index);

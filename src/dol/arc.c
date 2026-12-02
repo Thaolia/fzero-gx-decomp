@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 
 typedef struct ARCHeader {
     u32 magic;
@@ -41,17 +42,17 @@ BOOL fn_8006A8CC(ARCHandle *handle, char *path, u32 maxlen);
 
 u32 fn_8006A3DC(ARCHeader *src, ARCHandle *dst) {
     u8 *data;
-    if (src->magic != 0x55AA382D) {
+    if (FZGX_BE32_FIELD(src->magic) != 0x55AA382D) {
         OSPanic(lbl_801A6610, 0x3b, lbl_80132788);
     }
 
     dst->archiveStartAddr = src;
-    data = (u8 *)src + src->data_offset;
+    data = (u8 *)src + FZGX_BE32_FIELD(src->data_offset);
     dst->FSTStart = data;
-    dst->fileStart = (u8 *)src + src->table_offset;
-    dst->entryNum = ((u32 *)data)[2];
+    dst->fileStart = (u8 *)src + FZGX_BE32_FIELD(src->table_offset);
+    dst->entryNum = FZGX_BE32_FIELD(((u32 *)data)[2]);
     dst->FSTStringStart = (char *)(data + dst->entryNum * 0xc);
-    dst->FSTLength = src->unk_8;
+    dst->FSTLength = FZGX_BE32_FIELD(src->unk_8);
     dst->currDir = 0;
     return 1;
 }
@@ -67,12 +68,12 @@ s32 fn_8006A480(ARCHandle *arg0, const char *arg1, ARCFileInfo *arg2) {
         OSReport(lbl_801327AC, arg1, buf);
         return 0;
     }
-    if (idx < 0 || ((entries[idx].isDirAndStringOff & 0xFF000000) == 0 ? 0 : 1)) {
+    if (idx < 0 || ((FZGX_BE32_FIELD(entries[idx].isDirAndStringOff) & 0xFF000000) == 0 ? 0 : 1)) {
         return 0;
     }
     arg2->handle = arg0;
-    arg2->startOffset = entries[idx].parentOrPosition;
-    arg2->length = entries[idx].nextEntryOrLength;
+    arg2->startOffset = FZGX_BE32_FIELD(entries[idx].parentOrPosition);
+    arg2->length = FZGX_BE32_FIELD(entries[idx].nextEntryOrLength);
     return 1;
 }
 
@@ -101,12 +102,12 @@ s32 fn_8006A554(ARCHandle *arg0, u8 *p) {
         if (*p == '.') {
             if (p[1] == '.') {
                 if (p[2] == '/') {
-                    idx = entries[idx].parentOrPosition;
+                    idx = FZGX_BE32_FIELD(entries[idx].parentOrPosition);
                     p += 3;
                     continue;
                 }
                 if (p[2] == 0) {
-                    return entries[idx].parentOrPosition;
+                    return FZGX_BE32_FIELD(entries[idx].parentOrPosition);
                 }
             } else if (p[1] == '/') {
                 p += 2;
@@ -122,11 +123,11 @@ s32 fn_8006A554(ARCHandle *arg0, u8 *p) {
         flag = (*end == 0) ? 0 : 1;
         len = end - p;
         i = idx + 1;
-        while (i < (&entries[idx])->nextEntryOrLength) {
+        while (i < FZGX_BE32_FIELD((&entries[idx])->nextEntryOrLength)) {
             ent = &entries[i];
             (void)ent; /* fzgx: keeps the web at its definition */
-            if (((ent->isDirAndStringOff & 0xFF000000) == 0 ? 0 : 1) != 0 || flag != 1) {
-                s32 f = ent->isDirAndStringOff;
+            if (((FZGX_BE32_FIELD(ent->isDirAndStringOff) & 0xFF000000) == 0 ? 0 : 1) != 0 || flag != 1) {
+                s32 f = FZGX_BE32_FIELD(ent->isDirAndStringOff);
                 u8 *t = p;
                 u8 *s = (u8 *)(arg0->FSTStringStart + (f & 0x00FFFFFF));
                 s32 m = 1;
@@ -148,7 +149,7 @@ s32 fn_8006A554(ARCHandle *arg0, u8 *p) {
                     goto found; // fzgx-allow: S1 goto shape is the retail control flow; no equivalent exists in C
                 }
             }
-            i = ((ent->isDirAndStringOff & 0xFF000000) == 0 ? 0 : 1) ? ent->nextEntryOrLength : i + 1;
+            i = ((FZGX_BE32_FIELD(ent->isDirAndStringOff) & 0xFF000000) == 0 ? 0 : 1) ? FZGX_BE32_FIELD(ent->nextEntryOrLength) : i + 1;
         }
         return -1;
     found:
@@ -161,10 +162,10 @@ s32 fn_8006A554(ARCHandle *arg0, u8 *p) {
     }
 }
 
-#define entryIsDir(i) (((FSTEntries[i].isDirAndStringOff & 0xff000000) == 0) ? FALSE : TRUE)
-#define stringOff(i) (FSTEntries[i].isDirAndStringOff & ~0xff000000)
-#define parentDir(i) (FSTEntries[i].parentOrPosition)
-#define nextDir(i) (FSTEntries[i].nextEntryOrLength)
+#define entryIsDir(i) (((FZGX_BE32_FIELD(FSTEntries[i].isDirAndStringOff) & 0xff000000) == 0) ? FALSE : TRUE)
+#define stringOff(i) (FZGX_BE32_FIELD(FSTEntries[i].isDirAndStringOff) & ~0xff000000)
+#define parentDir(i) (FZGX_BE32_FIELD(FSTEntries[i].parentOrPosition))
+#define nextDir(i) (FZGX_BE32_FIELD(FSTEntries[i].nextEntryOrLength))
 
 static inline u32 myStrncpy(char *dest, char *src, u32 maxlen) {
     u32 i = maxlen;
@@ -231,7 +232,7 @@ void *fn_8006A998(ARCFileInfo *arg0) {
     return (u8 *)arg0->handle->archiveStartAddr + arg0->startOffset;
 }
 
-uptr fn_8006A9AC(ARCFileInfo *data) {
+u32 fn_8006A9AC(ARCFileInfo *data) {
     return data->length;
 }
 
@@ -239,7 +240,7 @@ s32 fn_8006A9B4(ARCHandle *data, const char *dirName) {
     s32 idx = fn_8006A554(data, (u8 *)dirName);
     ARCEntry *tbl = (ARCEntry *)data->FSTStart;
 
-    if (idx < 0 || ((tbl[idx].isDirAndStringOff & 0xFF000000) == 0 ? 0 : 1) == 0) {
+    if (idx < 0 || ((FZGX_BE32_FIELD(tbl[idx].isDirAndStringOff) & 0xFF000000) == 0 ? 0 : 1) == 0) {
         return 0;
     }
     data->currDir = idx;

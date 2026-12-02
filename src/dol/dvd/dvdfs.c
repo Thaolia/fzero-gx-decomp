@@ -23,6 +23,7 @@ extern OSBootInfo *BootInfo_801A68A0;
 extern FSTEntry *FstStart;
 extern char *FstStringStart;
 extern u32 MaxEntryNum;
+extern s32 DVDCancel(DVDCommandBlock *block);
 extern u32 lbl_801A68B0;
 extern u32 __DVDLongFileNameFlag;
 extern OSThreadQueue __DVDThreadQueue;
@@ -188,8 +189,8 @@ BOOL DVDOpen(const char *fileName, DVDFileInfo *fileInfo) {
     return 1;
 }
 
-s32 DVDClose(void) {
-    DVDCancel();
+s32 DVDClose(DVDFileInfo *fileInfo) {
+    DVDCancel(&fileInfo->cb);
     return 1;
 }
 

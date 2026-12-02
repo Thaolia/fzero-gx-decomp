@@ -1177,7 +1177,7 @@ extern void fn_1_9D2EC(void);
 extern u8 fn_1_7B074(void);
 extern void *fn_1_D3A4C(void *name);
 extern void *fn_1_D3768(void *name, void *user);
-extern uptr fn_80077D40(void *archive);
+extern u32 fn_80077D40(void *archive);
 extern u32 fn_80077BD4(void *models);
 extern void fn_1_9CF78(void *arg0, FilterCallback arg1);
 extern void fn_1_9D994(s32 mode);

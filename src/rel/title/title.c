@@ -188,7 +188,7 @@ extern void fn_1_49590(f32);
 extern void fn_1_495B0(u32 value);
 extern void fn_1_4966C(f32, f32);
 extern void fn_1_496FC(f32, f32);
-extern uptr fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
+extern u32 fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
 extern void fn_1_7BA48(u8 *buf);
 extern u32 fn_1_F453C(void *arg0, void *arg1, u32 arg2);
 extern char *strcpy(char *dst, const char *src);

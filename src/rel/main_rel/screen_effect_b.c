@@ -469,7 +469,7 @@ extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_bss_384B4;
 extern void *fn_1_D3A4C(void *name);
 extern void *fn_1_D3768(void *name, void *user);
-extern uptr fn_80077D40(void *textures);
+extern u32 fn_80077D40(void *textures);
 extern u32 fn_80077BD4(void *maps);
 extern void fn_1_13B98(s32 course, s32 initModels);
 extern void fn_1_F6A8(void);
@@ -2448,7 +2448,7 @@ extern void *fn_1_D3A4C(void *);
 #ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern MapList *fn_1_D3768(void *, void *);
 #endif
-extern uptr fn_80077D40(void *textures);
+extern u32 fn_80077D40(void *textures);
 extern u32 fn_80077BD4(void *maps);
 #ifndef SCREEN_EFFECT_B_C_PROLOGUE
 extern void fn_1_13B98(u32, u32);

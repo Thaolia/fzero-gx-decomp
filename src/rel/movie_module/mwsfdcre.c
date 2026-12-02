@@ -3,16 +3,11 @@
 #include "sofdec/sfd_adxt.h"
 #include "fzgx_interior.h"
 #include "sofdec/mwsfdlib_state.h"
+#include "sofdec/mws_player.h"
 
 typedef void *SfdCallbackObject;
 
 typedef void (*SfdErrorCallback)(SfdCallbackObject object, int error);
-
-typedef struct MwsPictureUserConfig {
-    void *buffer;
-    int buffer_size;
-    int element_size;
-} MwsPictureUserConfig;
 
 typedef u32 (*FnAlloc)(void *, s32);
 
@@ -25,13 +20,7 @@ typedef struct AllocCtx {
     void *data;
 } AllocCtx;
 
-typedef struct SfdHandle SfdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct LSC LSC;
-
-typedef struct SFXHandle SFXHandle;
+typedef struct SfxHandle SFXHandle;
 
 typedef struct Sig_fn_12_23E0C_MovieState {
     u8 unk_00;
@@ -109,21 +98,6 @@ typedef struct SfdTransportSetup {
     const SfdTransportInterface *entries[9];
 } SfdTransportSetup;
 
-typedef struct MwsCreateParams {
-    int file_type;
-    int maximum_bps;
-    int width;
-    int height;
-    int frame_count;
-    int decoder_count;
-    void *work;
-    int work_size;
-    int composition_mode;
-    int buffer_format;
-    int field_28;
-    int field_2C;
-} MwsCreateParams;
-
 typedef struct MwsPlayerInterface {
     void *reserved[3];
 } MwsPlayerInterface;
@@ -135,76 +109,6 @@ typedef struct MW_PLY_OBJ {
 typedef void *(*MwsMallocFn)(void *object, long size);
 
 typedef MW_PLY_OBJ *MWPLY;
-
-/* mwsfcre.c player work (0x228 bytes) and library work. */
-typedef struct MwsPlayer {
-    const void *interface;
-    int active;
-    int status;
-    MwsCreateParams create;
-    int playback_mode;
-    SfdHandle *sfd;
-    ADXStream *stream;
-    void *transport;
-    LSC *loader;
-    int field_050;
-    int field_054;
-    int flow_limit;
-    int field_05C;
-    unsigned char reserved_060[8];
-    int field_068;
-    int field_06C;
-    signed char concat_play;
-    signed char concat_stopped;
-    signed char paused;
-    unsigned char field_073;
-    int entry_count;
-    unsigned char reserved_078[12];
-    int field_084;
-    unsigned char reserved_088[0x20];
-    SFXHandle *sfx;
-    void *composition_work;
-    int composition_work_size;
-    unsigned char reserved_0B4[8];
-    MwsPictureUserConfig internal_picture_user;
-    unsigned char reserved_0C8[12];
-    MwsPictureUserConfig *picture_user;
-    void *picture_user_work;
-    int picture_user_header_size;
-    int picture_user_write;
-    int picture_user_read;
-    SJ *additional_info_sj;
-    void *additional_info_buffer;
-    int additional_info_buffer_size;
-    unsigned char reserved_0F4[0x1C];
-    char *filename;
-    int filename_capacity;
-    int start_requested;
-    int file_offset;
-    int file_length;
-    int file_end_position;
-    SJ *supply_sj;
-    SJ *input_sj;
-    void *input_buffer;
-    int input_buffer_size;
-    int input_buffer_extra_size;
-    int supply_mode;
-    void *supply_buffer;
-    int supply_buffer_size;
-    int supply_buffer_extra_size;
-    SJ *memory_sj;
-    void *memory_buffer;
-    int memory_buffer_size;
-    void *arena;
-    unsigned int arena_size;
-    unsigned char *arena_cursor;
-    unsigned int arena_used;
-    int allocation_count;
-    void *allocations[32];
-    MwsStHandle sound;
-    unsigned char reserved_204[0x20];
-    int sound_state;
-} MwsPlayer;
 
 typedef struct MwsLibraryWork {
     int field_00;
@@ -344,7 +248,7 @@ extern int fn_12_35DB4(int width, int height);
 extern s32 fn_12_35548(void *);
 extern char lbl_12_rodata_1E18[40];
 extern char lbl_12_rodata_1E40[41];
-extern void fn_12_23E0C(void *, void *, Sig_fn_12_23E0C_MovieState *);
+extern void fn_12_23E0C(void *, s32, Sig_fn_12_23E0C_MovieState *);
 extern void fn_12_336CC(const void *data, u32 size, void *out);
 extern const char lbl_12_rodata_1E6C[0x20];
 extern const char lbl_12_rodata_1E8C[];
@@ -428,7 +332,7 @@ void fn_12_35E84(uptr arg0, sptr arg1, void *arg2) {
         MWSFSVM_Error(lbl_12_rodata_1E40);
     } else {
         memset(&loc_8, 0, sizeof(loc_8));
-        fn_12_23E0C((void *)arg0, (void *)arg1, (Sig_fn_12_23E0C_MovieState *)loc_28);
+        fn_12_23E0C((void *)arg0, arg1, (Sig_fn_12_23E0C_MovieState *)loc_28);
         if ((s8)loc_28[0x00] == 0 || (s8)loc_28[0x01] == 0) {
             *(OutBlock *)arg2 = loc_8;
             ((OutBlock *)arg2)->f0 = 0;
@@ -872,7 +776,7 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     player->flow_limit = flow_limit;
     player->create = *params;
     player->playback_mode = 1;
-    player->field_068 = 0;
+    player->decoder_server_active = 0;
     player->status = 0;
     player->field_050 = params->composition_mode;
     if (fn_12_2D500(sfd, 3, &player->transport) != 0) player->transport = 0;
@@ -881,7 +785,7 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     player->concat_stopped = 0;
     player->paused = 0;
     player->field_073 = 0;
-    player->field_05C = 0;
+    player->sleeping_server = 0;
     fn_12_3A968(player, 0);
     fn_12_3A960(player, 0);
     player->field_054 = 0;

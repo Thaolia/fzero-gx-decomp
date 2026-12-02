@@ -312,7 +312,7 @@ extern void fn_1_48140(u32);
 extern s32 fn_1_13018(void);
 extern void fn_1_7BA48(u8 *buf);
 extern void fn_1_7BAF8(u8 *buf);
-extern uptr fn_1_7BA08(s32, s32, s32);
+extern u32 fn_1_7BA08(s32, s32, s32);
 extern void fn_1_7FD7C(void *);
 extern s32 fn_1_8623C(void);
 extern void fn_1_9A770(void);

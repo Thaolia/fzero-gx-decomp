@@ -112,13 +112,13 @@ s32 lbl_1_data_49AB4 = -1;  /* next state */
 void *lbl_1_bss_8ED90 = 0;  /* saved replay data */
 u32 lbl_1_bss_8ED94 = 0;    /* its size */
 void *lbl_1_bss_8ED98 = 0;
-u32 lbl_1_bss_8ED9C = 0;
+uptr lbl_1_bss_8ED9C = 0;
 u8 lbl_1_bss_8EDA0 = 0;
 RepMemcardReplay lbl_1_bss_8EDA4;
 RepMemcardText lbl_1_bss_8EDF0;
 
 /* fzgx:begin fn_1_154708 */
-void fn_1_154708(u32 arg0) {
+void fn_1_154708(uptr arg0) {
     lbl_1_bss_8ED9C = arg0;
     lbl_1_data_49AA8 = -1;
     fn_1_435C(arg0);

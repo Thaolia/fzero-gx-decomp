@@ -3349,7 +3349,7 @@ extern void fn_80074D78(u32);
 extern void **fn_80077A18(void);
 extern void *fn_80077A20(Node92554 *, void **);
 extern u32 fn_80077BD4(void *);
-extern uptr fn_80077D40(void *);
+extern u32 fn_80077D40(void *);
 extern void fn_80077F8C(void *);
 extern u32 fn_800793D4(void *, u32, u32);
 extern void *strstr(void *, void *);

@@ -101,7 +101,7 @@ extern const PanelTemplate lbl_1_rodata_26F8;
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern void *fn_1_45D0(int, s32, const char *, int);
 extern void fn_1_46B4(int, void *, const char *, int);
-extern uptr fn_1_7BA08(u32, u32, u32);
+extern u32 fn_1_7BA08(u32, u32, u32);
 extern void fn_1_7BA48(u8 *);
 extern void fn_1_3CF0(void *, u32);
 extern void fn_1_5124(uptr, uptr);

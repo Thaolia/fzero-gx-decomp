@@ -343,7 +343,7 @@ extern char *fn_1_5415C(s32, s32);
 extern void fn_1_584D4(void);
 extern void fn_1_58854(void);
 extern void fn_1_7BA48(u8 *buf);
-extern uptr fn_1_7BA08(u32, u32, u32);
+extern u32 fn_1_7BA08(u32, u32, u32);
 extern void fn_1_7BAF8(u8 *buf);
 extern void fn_1_7BB80(LightObj *, int);
 extern void fn_1_7BCCC(Vec3 *);

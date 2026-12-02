@@ -76,7 +76,7 @@ extern u32 lbl_1_bss_8FE80[8];
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_15E220(u8 *value);
 extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern u32 lbl_1_bss_8FEA0;
+extern uptr lbl_1_bss_8FEA0;
 extern u8 lbl_1_bss_8FE7C;
 extern size_t strlen(const char *str);
 extern s32 fn_8006FC1C(const char *a, const char *b);
@@ -1590,7 +1590,7 @@ void fn_1_15E3E0(s32 index, u32 value) {
 /* fzgx:end fn_1_15E3E0 */
 
 /* fzgx:begin fn_1_15E434 */
-void fn_1_15E434(u32 value) {
+void fn_1_15E434(uptr value) {
     lbl_1_bss_8FE7C = 1;
     lbl_1_bss_8FEA0 = value;
 }
@@ -1623,10 +1623,10 @@ FZGX_OWNER(lbl_1_bss_8FE80);
 #endif
 u32 fn_1_15E44C__fzgx_pool_lbl_1_bss_8FE80_fill_8FE84[7];
 #ifdef __MWERKS__
-u32 fn_1_15E44C__lbl_1_bss_8FEA0;
+uptr fn_1_15E44C__lbl_1_bss_8FEA0;
 #else
 FZGX_OWNER(lbl_1_bss_8FEA0);
-#define fn_1_15E44C__lbl_1_bss_8FEA0 (*(u32 *)(lbl_1_bss_8FEA0__fzgx_owner + 0x0))
+#define fn_1_15E44C__lbl_1_bss_8FEA0 (*(uptr *)(lbl_1_bss_8FEA0__fzgx_owner + 0x0))
 #endif
 
 #pragma section code_type ".fzgxpool"
@@ -1646,7 +1646,7 @@ static void fn_1_15E44C_fzgx_bss_layout(void) {
 void fn_1_15E44C(void) {
     u8 state = lbl_1_bss_3C30.unk_13F5;
     s32 index = *(s32 *)((uptr)&fn_1_15E44C__lbl_1_bss_8FE80 + ((state - 1) % 4) * 4);
-    u32 value = fn_1_15E44C__lbl_1_bss_8FEA0;
+    uptr value = fn_1_15E44C__lbl_1_bss_8FEA0;
     void *result;
 
     if (fn_1_15E44C__lbl_1_bss_8FE7C) {

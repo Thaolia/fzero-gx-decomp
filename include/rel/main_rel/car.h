@@ -125,8 +125,8 @@ extern u8 lbl_1_bss_6D9A0[0xBC];
 // lbl_1_bss_6D864: .bss size 0x4, 2 refs from car.c
 extern u32 lbl_1_bss_6D864;
 
-// lbl_1_data_27920: .data size 0x4, 1 refs from car.c (own data block)
-extern u32 lbl_1_data_27920;
+// lbl_1_data_27920: .data size 0x4, 0 refs from car.c
+extern void *lbl_1_data_27920;
 
 // lbl_1_data_27924: .data size 0x108, 1 refs from car.c (own data block)
 typedef struct {

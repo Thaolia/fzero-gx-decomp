@@ -2298,11 +2298,6 @@ struct fn_1_900C4_lbl_1_bss_6E960 {
     u32 unk_20;
 };
 
-/* fn_1_900C4 */
-struct fn_1_900C4_lbl_1_data_27920 {
-    u32 unk_0;
-};
-
 /* fn_1_9012C */
 typedef struct Fn9012CPart {
     u16 unk_0;
@@ -2403,18 +2398,6 @@ typedef struct {
     Fn1913FCSlot unk_148[6];
     Fn1913FCSlot unk_208[20];
 } Fn1913FCCar;
-
-/* fn_1_913FC */
-typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-    u16 unk_2[10];
-    u8 pad_16[0x2];
-    f32 unk_18[10];
-    f32 unk_40[10];
-    f32 unk_68;
-    f32 unk_6C;
-} EventList;
 
 /* fn_1_913FC */
 typedef struct {
@@ -3413,7 +3396,7 @@ extern void fn_80074D78(u32);
 extern u32 *fn_80077A18(void);
 extern void fn_80077A20(Node92554 *, s32);
 extern u32 fn_80077BD4(void *);
-extern uptr fn_80077D40(void *);
+extern u32 fn_80077D40(void *);
 extern void fn_80077F8C(void *);
 extern u32 fn_800793D4(void *, u32, u32);
 extern char *strstr(const char *, const char *);
@@ -4082,7 +4065,6 @@ extern char lbl_1_data_2786C[];
 extern char lbl_1_data_27870[];
 extern u8 lbl_1_data_27874[];
 extern char lbl_1_data_278AC[];
-extern struct fn_1_900C4_lbl_1_data_27920 lbl_1_data_27920;
 extern u32 lbl_1_data_27924;
 extern u8 lbl_1_data_27C00[];
 extern BurnerColorDef **lbl_1_data_2A8D8[];

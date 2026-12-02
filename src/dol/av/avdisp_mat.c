@@ -80,7 +80,8 @@ void *fn_80077B64();
 void *fn_80077BAC();
 void fn_80077BBC();
 u32 fn_80077BD4();
-uptr fn_80077D40();
+struct TextureList;
+u32 fn_80077D40(struct TextureList *);
 void fn_80077E0C();
 void fn_80077E7C();
 void fn_80077F8C();
@@ -1319,7 +1320,7 @@ typedef u8 Sig_GXGetTexBufferSize_GXBool;
 extern u32 fn_800717BC(u32, u32);
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 
-uptr fn_80077D40(struct TextureList *arg0) {
+u32 fn_80077D40(struct TextureList *arg0) {
     u32 i;
     u32 total;
     u32 max_lod;

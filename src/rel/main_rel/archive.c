@@ -264,7 +264,7 @@ extern void OSPanic(const char *arg0, s32 arg1, ...);
 extern u32 fn_1_12A350(char *name, u32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
 extern sptr fn_8006A998(void *arg0);
-extern uptr fn_8006A9AC(void *arg0);
+extern u32 fn_8006A9AC(void *arg0);
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern void *fn_1_12ADC8(const char *path, void *texture, void **buffer, u32 *size);
 extern s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, fn_1_12BB18_Data *data, fn_1_12BB18_State *states, s32 force);
@@ -951,7 +951,7 @@ void *fn_1_12AC28(void *arg0, void **arg1, void **arg2) {
                 if (fn_8006A480(((fn_1_12AC28_ArchiveEntry *)(fn_1_12AC28__fzgx_obj_lbl_1_bss_897AC.entries))[fn_1_12AC28__fzgx_obj_lbl_1_bss_897A0].data, arg0, info2) == 0) {
                     OSPanic((char *)lbl_1_data_40608, 0x1be, lbl_1_data_4076C);
                 }
-                *arg2 = (void *)fn_8006A9AC(info2);
+                *arg2 = (void *)(uptr)fn_8006A9AC(info2);
                 if (*arg2 != 0) {
                     *arg1 = fn_1_4630(lbl_801A6410, (uptr)*arg2,
                         (const char *)lbl_1_data_40608, 0x1fc);

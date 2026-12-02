@@ -1,109 +1,10 @@
 #include "types.h"
 #include "sofdec/mwsfdlib_state.h"
 #include "layout_check.h"
-
-/* The player's runs of bytes the TU never names: the pointers cre's MwsPlayer holds there widen on LP64
- * (mwsfdcre.c's layout; MWS_PLAYER_SIZE in mwsfdlib_state.h is its size). */
-#if FZGX_RETAIL_LAYOUT
-#define MWS_PLAYER_HEAD_PAD 0x34
-#define MWS_PLAYER_BODY_PAD 157
-#define MWS_PLAYER_SUPPLY_PAD 0xC0
-#define MWS_PLAYER_TAIL_PAD 0x24
-#else
-#define MWS_PLAYER_HEAD_PAD 0x3C
-#define MWS_PLAYER_BODY_PAD 197
-#define MWS_PLAYER_SUPPLY_PAD 0x168
-#define MWS_PLAYER_TAIL_PAD 0x28
-#endif
-
-typedef struct MwsSupply MwsSupply;
-
-typedef struct MwsSupplyInterface {
-    void *reserved[5];
-    void (*start)(MwsSupply *supply);
-} MwsSupplyInterface;
-
-struct MwsSupply {
-    const MwsSupplyInterface *interface;
-};
-
-typedef void (*SJErrorCallback)(void *object, int error);
+#include "sofdec/mws_player.h"
 
 typedef void (*MwsServerBorderCallback)(void *object);
 
-typedef struct SfdHandle SfdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct LSC LSC;
-
-typedef struct fn_12_3A888_SJ fn_12_3A888_SJ;
-
-typedef struct fn_12_3A888_SJCK {
-    unsigned char *data;
-    long len;
-} fn_12_3A888_SJCK;
-
-typedef struct fn_12_3A888_SJInterface fn_12_3A888_SJInterface;
-
-struct fn_12_3A888_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_12_3A888_SJ *sj);
-    const void *(*get_uuid)(fn_12_3A888_SJ *sj);
-    void (*reset)(fn_12_3A888_SJ *sj);
-    void (*get_chunk)(fn_12_3A888_SJ *sj, long channel, long max_size, fn_12_3A888_SJCK *chunk);
-    void (*unget_chunk)(fn_12_3A888_SJ *sj, int channel, fn_12_3A888_SJCK *chunk);
-    void (*put_chunk)(fn_12_3A888_SJ *sj, int channel, fn_12_3A888_SJCK *chunk);
-    int (*get_num_data)(fn_12_3A888_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_12_3A888_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_12_3A888_SJ *sj, SJErrorCallback callback, void *object);
-};
-
-struct fn_12_3A888_SJ {
-    const fn_12_3A888_SJInterface *interface;
-};
-
-typedef struct fn_12_3A888_MwsStHandle {
-    int active;
-    unsigned char reserved_004[8];
-    fn_12_3A888_SJ *stream;
-    int element_id;
-    void *backend;
-} fn_12_3A888_MwsStHandle;
-
-typedef struct fn_12_3A888_MwsPlayer fn_12_3A888_MwsPlayer;
-
-struct fn_12_3A888_MwsPlayer {
-    const void *interface;
-    int active;
-    int status;
-    unsigned char reserved_00C[MWS_PLAYER_HEAD_PAD];
-    SfdHandle *sfd;
-    ADXStream *stream;
-    void *transport;
-    LSC *loader;
-    unsigned char reserved_050[12];
-    int sleeping_server;
-    int in_mwply_server;
-    int in_sfd_server;
-    int decoder_server_active;
-    unsigned char reserved_070[0x04];
-    signed char concat_play;
-    signed char terminating_supply;
-    signed char paused;
-    unsigned char reserved_073[MWS_PLAYER_BODY_PAD];
-    const char *filename;
-    int filename_capacity;
-    int start_requested;
-    int file_offset;
-    int file_length;
-    int file_end_position;
-    MwsSupply *supply;
-    unsigned char reserved_1D4[MWS_PLAYER_SUPPLY_PAD];
-    fn_12_3A888_MwsStHandle sound;
-    unsigned char reserved_204[MWS_PLAYER_TAIL_PAD];
-};
-typedef char fn_12_3A888_player_size_check[sizeof(fn_12_3A888_MwsPlayer) == MWS_PLAYER_SIZE ? 1 : -1];
 
 /* The enter/leave server border callbacks. Retail keeps them in the work's header at 0x40; the LP64 header
  * (mwsfdlib_state.h) has no room for pointers there, so they sit at MWS_WORK_BORDERS_OFFSET. */
@@ -140,7 +41,7 @@ typedef struct MwsLibraryWork {
     unsigned char reserved_05C[0x08];
     int error_code;
     MWS_WORK_TAIL_PAD
-    fn_12_3A888_MwsPlayer players[8];
+    MwsPlayer players[8];
 } MwsLibraryWork;
 typedef char mwssvr_players_check[LAYOUT_OFFSETOF(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
 typedef char mwssvr_error_check[LAYOUT_OFFSETOF(MwsLibraryWork, error_code) == MWS_WORD_ERROR_CODE * 4 ? 1 : -1];
@@ -179,75 +80,6 @@ struct mwsfdsvr____rodata_0 {
 
 typedef struct fn_12_3ABE0_2_MovieObject fn_12_3ABE0_2_MovieObject;
 typedef struct fn_12_3ACD0_2_MovieObject fn_12_3ACD0_2_MovieObject;
-typedef struct SJ SJ;
-
-typedef struct SJCK {
-    unsigned char *data;
-    int len;
-} SJCK;
-
-typedef struct SJInterface SJInterface;
-
-struct SJInterface {
-    void *reserved[3];
-    void (*destroy)(SJ *sj);
-    const void *(*get_uuid)(SJ *sj);
-    void (*reset)(SJ *sj);
-    void (*get_chunk)(SJ *sj, int channel, int max_size, SJCK *chunk);
-    void (*unget_chunk)(SJ *sj, int channel, SJCK *chunk);
-    void (*put_chunk)(SJ *sj, int channel, SJCK *chunk);
-    int (*get_num_data)(SJ *sj, int channel);
-    int (*is_get_chunk)(SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(SJ *sj, SJErrorCallback callback, void *object);
-};
-
-struct SJ {
-    const SJInterface *interface;
-};
-
-typedef struct MwsStHandle MwsStHandle;
-
-struct MwsStHandle {
-    int active;
-    unsigned char reserved_004[0x08];
-    SJ *stream;
-    int element_id;
-    void *backend;
-};
-
-typedef struct MwsPlayer MwsPlayer;
-
-struct MwsPlayer {
-    const void *interface;
-    int active;
-    int status;
-    unsigned char reserved_00C[MWS_PLAYER_HEAD_PAD];
-    SfdHandle *sfd;
-    void *stream;
-    void *transport;
-    LSC *loader;
-    unsigned char reserved_050[12];
-    int sleeping_server;
-    int in_mwply_server;
-    int in_sfd_server;
-    int decoder_server_active;
-    unsigned char reserved_070[0x04];
-    signed char concat_play;
-    signed char terminating_supply;
-    signed char paused;
-    unsigned char reserved_073[MWS_PLAYER_BODY_PAD];
-    const char *filename;
-    int filename_capacity;
-    int start_requested;
-    int file_offset;
-    int file_length;
-    int file_end_position;
-    MwsSupply *supply;
-    unsigned char reserved_1D4[MWS_PLAYER_SUPPLY_PAD];
-    MwsStHandle sound;
-    unsigned char reserved_204[MWS_PLAYER_TAIL_PAD];
-};
-typedef char mwssvr_player_size_check[sizeof(MwsPlayer) == MWS_PLAYER_SIZE ? 1 : -1];
 typedef MwsPlayer Sig_fn_12_3A9A0_MovieObject;
 typedef MwsPlayer fn_12_3AA58_MovieObject;
 #ifdef __MWERKS__
@@ -315,15 +147,15 @@ extern u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0);
 
 
 
-static inline void mwsfd_SetSleepBdr(fn_12_3A888_MwsPlayer *player, int value) {
+static inline void mwsfd_SetSleepBdr(MwsPlayer *player, int value) {
     MwsLibraryWork *work = ((MwsLibraryWork *)fn_12_38DBC());
     player->sleeping_server = value;
     work->sleeping_server = value;
 }
 
-static inline void mwsfd_ClrSleepBdr(fn_12_3A888_MwsPlayer *player) { mwsfd_SetSleepBdr(player, 0); }
+static inline void mwsfd_ClrSleepBdr(MwsPlayer *player) { mwsfd_SetSleepBdr(player, 0); }
 
-static inline void mwsfd_SleepLoop(fn_12_3A888_MwsPlayer *player) {
+static inline void mwsfd_SleepLoop(MwsPlayer *player) {
     int i;
     for (i = 0; i < 10; i++) {
         mwsfd_SetSleepBdr(player, 1);
@@ -334,7 +166,7 @@ static inline void mwsfd_SleepLoop(fn_12_3A888_MwsPlayer *player) {
     }
 }
 
-void fn_12_3A888(fn_12_3A888_MwsPlayer *player) {
+void fn_12_3A888(MwsPlayer *player) {
     fn_12_341C0();
     mwsfd_SetSleepBdr(player, 1);
     fn_12_34B64();
@@ -659,8 +491,8 @@ int fn_12_3AE84(MwsPlayer *player) {
             if (fn_12_34E90(player->stream) == 2) {
                 stream_result = -1;
             } else {
-                if (player->supply != 0) {
-                    player->supply->interface->start(player->supply);
+                if (player->supply_sj != 0) {
+                    player->supply_sj->interface->reset(player->supply_sj);
                 }
                 fn_12_34F04(player->stream, player->filename, (void *)(uptr)player->file_offset,
                             player->file_length, player->file_end_position);
@@ -713,12 +545,12 @@ int fn_12_3AE84(MwsPlayer *player) {
     }
     case 2:
         sfd = player->sfd;
-        if (player->terminating_supply == 1) {
+        if (player->concat_stopped == 1) {
             if (fn_80056BE0(player->loader) == 0) {
                 if (fn_12_2B2E4(sfd) != 0) {
                     MWSFSVM_Error((data->terminate_failed));
                 }
-                player->terminating_supply = 0;
+                player->concat_stopped = 0;
             }
         }
         if (fn_12_2DA6C(sfd) == 6)

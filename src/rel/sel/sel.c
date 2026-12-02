@@ -68,7 +68,7 @@ extern void fn_1_A0680(void);
 extern void *fn_1_4630(u32, u32, const char *, s32);
 extern uptr fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_46B4(u32, void *, const char *, int);
-extern uptr fn_1_7BA08(u16, u16, u16);
+extern u32 fn_1_7BA08(u16, u16, u16);
 extern void fn_1_7BA48(void *);
 extern void fn_1_3CF0(void *, u32);
 extern void fn_1_5124(uptr, uptr);

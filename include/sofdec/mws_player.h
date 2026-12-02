@@ -50,9 +50,10 @@ typedef struct MwsPlayer {
     int field_050;
     int field_054;
     int flow_limit;
-    int field_05C;
-    unsigned char reserved_060[8];
-    int field_068;
+    int sleeping_server;
+    int in_mwply_server;
+    int in_sfd_server;
+    int decoder_server_active;
     int field_06C;
     signed char concat_play;
     signed char concat_stopped;
