@@ -4332,20 +4332,20 @@ extern void fn_8005640C(void);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_80132260 lbl_80132260 __attribute__((aligned(8))) = {
     fn_8005640C,
-    (void (*)(void))fn_800563F8,
-    (void (*)(void))fn_80056294,
+    (void *)fn_800563F8,
+    (void *)fn_80056294,
     0x00000000U,
-    (void (*)(void))fn_80056084,
-    (void (*)(void))fn_80055EC0,
-    (void (*)(void))fn_80055DF4,
-    (void (*)(void))fn_80055D94,
-    (void (*)(void))fn_8005596C,
+    (void *)fn_80056084,
+    (void *)fn_80055EC0,
+    (void *)fn_80055DF4,
+    (void *)fn_80055D94,
+    (void *)fn_8005596C,
     0x00000000U,
-    (void (*)(void))fn_800557CC,
-    (void (*)(void))fn_80055768,
-    (void (*)(void))fn_80055708,
-    (void (*)(void))fn_80055624,
-    (void (*)(void))fn_800555C4,
+    (void *)fn_800557CC,
+    (void *)fn_80055768,
+    (void *)fn_80055708,
+    (void *)fn_80055624,
+    (void *)fn_800555C4,
     0x00000000U,
     0x00000000U,
     0x00000000U,
@@ -4431,13 +4431,13 @@ __declspec(section ".data") int lbl_80132330[0x70] __attribute__((aligned(8))) =
 #pragma explicit_zero_data reset
 
 
-extern u32 fn_80059BAC(u32);
+extern u32 fn_80059BAC(uptr);
 extern void fn_80059C0C(void *, s32);
-extern u32 fn_80059CA4(u32);
+extern u32 fn_80059CA4(uptr);
 extern s32 fn_80059D04(void *);
 extern void fn_80059D68(void *);
 extern long fn_80059DD8(void *, long, void *);
-extern u32 fn_8005A060(u32);
+extern u32 fn_8005A060(uptr);
 extern u32 fn_8005A0C0(uptr, u32, u32);
 extern void * fn_8005A24C(void *, void *, int);
 extern void fn_8005A588(uptr, uptr);
@@ -4447,20 +4447,20 @@ extern int mfCiGetFileSize(void *);
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_801324F0 lbl_801324F0 __attribute__((aligned(8))) = {
     fn_8005A59C,
-    (void (*)(void))fn_8005A588,
-    (void (*)(void))mfCiGetFileSize,
+    (void *)fn_8005A588,
+    (void *)mfCiGetFileSize,
     0x00000000U,
-    (void (*)(void))fn_8005A24C,
-    (void (*)(void))mfCiClose,
-    (void (*)(void))fn_8005A0C0,
-    (void (*)(void))fn_8005A060,
-    (void (*)(void))fn_80059DD8,
+    (void *)fn_8005A24C,
+    (void *)mfCiClose,
+    (void *)fn_8005A0C0,
+    (void *)fn_8005A060,
+    (void *)fn_80059DD8,
     0x00000000U,
-    (void (*)(void))fn_80059D68,
-    (void (*)(void))fn_80059D04,
-    (void (*)(void))fn_80059CA4,
-    (void (*)(void))fn_80059C0C,
-    (void (*)(void))fn_80059BAC,
+    (void *)fn_80059D68,
+    (void *)fn_80059D04,
+    (void *)fn_80059CA4,
+    (void *)fn_80059C0C,
+    (void *)fn_80059BAC,
     0x00000000U,
     0x00000000U,
     0x00000000U,

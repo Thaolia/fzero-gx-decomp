@@ -235,7 +235,7 @@ void fn_80041434(AdxSjdHandle *arg0) {
 }
 
 void *fn_80041458(void *ptr) {
-    return (u8 *)ptr + 0x58;
+    return ((AdxSjdHandle *)ptr)->spsd_info;
 }
 
 s32 fn_80041460(AdxSjdHandle *arg0, u32 arg1) {

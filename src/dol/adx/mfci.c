@@ -13,15 +13,15 @@ typedef struct MfCiObject {
     signed char used;
     signed char status;
     unsigned char reserved_02[2];
-    long sector_length;
-    long file_size;
-    long sector_count;
-    long sector_position;
-    long transfer_length;
-    long request_sectors;
+    s32 sector_length;
+    s32 file_size;
+    s32 sector_count;
+    s32 sector_position;
+    s32 transfer_length;
+    s32 request_sectors;
     char filename[20];
-    long source_offset;
-    long request_length;
+    s32 source_offset;
+    s32 request_length;
 } MfCiObject;
 
 typedef void (*MfCiErrorCallback)(void *object, const char *message, void *handle);
@@ -143,7 +143,7 @@ extern u32 lbl_800926DC[];
 extern u32 lbl_800926F8[];
 extern const char lbl_800925B8[];
 extern const char lbl_800925F8[];
-extern u8 lbl_801324F0[104];
+#include "dol/data/lbl_801324F0.h"
 
 
 typedef u32 (*fn_80059BAC_Fn0)(uptr, uptr, u32);
@@ -159,25 +159,14 @@ u32 fn_80059BAC(uptr arg0) {
     }
     v0 = 0;
     } else {
-    v0 = *(u32 *)(v0 + 20);
+    v0 = ((MfCiObject *)v0)->transfer_length;
     }
     return v0;
 }
 
 typedef void (*fn_80059C0C_Fn0)(uptr, void *, u32);
 
-struct fn_80059C0C_Data {
-    s32 unk_0;
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    u8 pad_1C[0x9D4];
-};
-
-void fn_80059C0C(struct fn_80059C0C_Data *arg0, s32 arg1) {
+void fn_80059C0C(MfCiObject *arg0, s32 arg1) {
     struct { s32 value; } v2;
     s32 t;
     fn_80059C0C_Fn0 callback;
@@ -188,13 +177,13 @@ void fn_80059C0C(struct fn_80059C0C_Data *arg0, s32 arg1) {
             callback(((uptr)lbl_8019017C), &lbl_8009264C, 0);
         }
     } else {
-        t = arg0->unk_10 * arg0->unk_4;
-        arg0->unk_4 = arg1;
-        v2.value = arg0->unk_4 + arg0->unk_8;
+        t = arg0->sector_position * arg0->sector_length;
+        arg0->sector_length = arg1;
+        v2.value = arg0->sector_length + arg0->file_size;
         v2.value = v2.value - 1;
-        arg0->unk_C = v2.value / arg0->unk_4;
-        arg0->unk_10 = t / arg0->unk_4;
-        arg0->unk_14 = arg0->unk_18 * arg1;
+        arg0->sector_count = v2.value / arg0->sector_length;
+        arg0->sector_position = t / arg0->sector_length;
+        arg0->transfer_length = arg0->request_sectors * arg1;
     }
 }
 
@@ -211,13 +200,13 @@ u32 fn_80059CA4(uptr arg0) {
         }
         v0 = 0;
     } else {
-        v0 = *(u32 *)(v0 + 4);
+        v0 = ((MfCiObject *)v0)->sector_length;
     }
     return v0;
 }
 
 typedef u32 (*fn_80059D04_Fn0)(uptr, uptr, u32);
-s32 fn_80059D04(s8 *arg0) {
+s32 fn_80059D04(MfCiObject *arg0) {
     uptr v0;
     u32 t0;
     if (arg0 == 0) {
@@ -228,17 +217,12 @@ s32 fn_80059D04(s8 *arg0) {
         }
         return 0;
     }
-    return arg0[1];
+    return arg0->status;
 }
 
 typedef void (*fn_80059D68_Fn0)(uptr, void *, u32);
 
-typedef struct Fn80059D68 {
-    u8 unk00;
-    u8 unk01;
-} Fn80059D68;
-
-void fn_80059D68(Fn80059D68 *self) {
+void fn_80059D68(MfCiObject *self) {
     if (self == 0) {
         if (((uptr)lbl_80190178) != 0) {
             ((fn_80059D68_Fn0)((uptr)lbl_80190178))(
@@ -246,7 +230,7 @@ void fn_80059D68(Fn80059D68 *self) {
         }
     } else {
         fn_80059B44();
-        self->unk01 = 0;
+        self->status = 0;
         fn_80059AB4();
     }
 }
@@ -323,7 +307,7 @@ u32 fn_8005A060(uptr arg0) {
         }
         v0 = 0;
     } else {
-        v0 = *(u32 *)(v0 + 16);
+        v0 = ((MfCiObject *)v0)->sector_position;
     }
     return v0;
 }
@@ -353,25 +337,25 @@ u32 fn_8005A0C0(uptr arg0, u32 arg1, u32 arg2) {
     } else {
         fn_80059B44();
         if ((s32)arg2 == 0) {
-            *(u32 *)((u8 *)arg0 + 16) = arg1;
+            ((MfCiObject *)arg0)->sector_position = arg1;
         } else {
             if ((s32)arg2 == 2) {
-                *(u32 *)((u8 *)arg0 + 16) = (*(u32 *)((u8 *)arg0 + 12) + arg1);
+                ((MfCiObject *)arg0)->sector_position = (((MfCiObject *)arg0)->sector_count + arg1);
             } else {
                 if ((s32)arg2 == 1) {
-                    *(u32 *)((u8 *)arg0 + 16) = (*(u32 *)((u8 *)arg0 + 16) + arg1);
+                    ((MfCiObject *)arg0)->sector_position = (((MfCiObject *)arg0)->sector_position + arg1);
                 }
             }
         }
-        v3 = *(u32 *)(arg0 + 12);
-        v0 = *(u32 *)(arg0 + 16);
+        v3 = ((MfCiObject *)arg0)->sector_count;
+        v0 = ((MfCiObject *)arg0)->sector_position;
         if ((s32)v0 < (s32)v3) {
             v3 = v0;
         }
-        *(u32 *)((u8 *)arg0 + 16) = v3;
-        *(u32 *)((u8 *)arg0 + 16) = (s32)*(u32 *)((u8 *)arg0 + 16) > 0 ? *(u32 *)((u8 *)arg0 + 16) : 0;
+        ((MfCiObject *)arg0)->sector_position = v3;
+        ((MfCiObject *)arg0)->sector_position = (s32)((MfCiObject *)arg0)->sector_position > 0 ? ((MfCiObject *)arg0)->sector_position : 0;
         fn_80059AB4();
-        v0 = *(u32 *)(arg0 + 16);
+        v0 = ((MfCiObject *)arg0)->sector_position;
     }
     return v0;
 }
@@ -460,5 +444,5 @@ void fn_8005A59C(void) {
 // The retail code performs this read even though its value is discarded.
 u8 *fn_8005A5A8(void) {
     lbl_80092528[0];
-    return lbl_801324F0;
+    return (u8 *)&lbl_801324F0;
 }

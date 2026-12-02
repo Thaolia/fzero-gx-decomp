@@ -119,7 +119,7 @@ extern const char lbl_80091F94[];
 extern const char lbl_80091FAC[];
 extern const u32 lbl_80091FC8[];
 extern char lbl_80091F50[];
-extern u32 lbl_80132260[];
+#include "dol/data/lbl_80132260.h"
 static inline int gcci_is_idle(const GcCiObject *handle) {
     int idle = 0;
     if (handle->status == GCCI_STATUS_COMPLETE || handle->status == GCCI_STATUS_IDLE) {

@@ -1,23 +1,5 @@
 #include "types.h"
 
-struct fn_80046508_Arg0 {
-    u8 pad_0[0x20];
-    u32 unk_20;
-};
-
-void fn_80046508(struct fn_80046508_Arg0 *arg0, u32 arg1) {
-    arg0->unk_20 = arg1;
-}
-
-struct fn_80046510_Arg0 {
-    u8 pad_0[0x1];
-    u8 unk_1;
-};
-
-void fn_80046510(struct fn_80046510_Arg0 *arg0) {
-    arg0->unk_1 = 0;
-}
-
 typedef struct SJCK {
     unsigned char *data;
     int len;
@@ -60,6 +42,14 @@ typedef struct ADX_AMP {
 } ADX_AMP;
 
 typedef ADX_AMP *ADXAMP;
+
+void fn_80046508(ADX_AMP *arg0, u32 arg1) {
+    arg0->sfreq = arg1;
+}
+
+void fn_80046510(ADX_AMP *arg0) {
+    arg0->stat = 0;
+}
 
 extern void *memset(void *destination, int value, unsigned long size);
 extern void fn_80046718(void);

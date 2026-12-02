@@ -1,76 +1,69 @@
 #include "types.h"
+#include "sofdec/sj.h"
 
 extern void fn_800576DC(void);
 extern u32 fn_80057728(void);
 extern void *memset(void *dst, int val, u32 n);
 extern u32 lbl_8018B2A0[];
+#ifdef __MWERKS__
 extern u32 lbl_8018B2A4[];
+#endif
 extern u8 lbl_80132300[];
 extern u8 lbl_80092330[];
 extern const f32 lbl_8009232C[];
 
 
+/* SJ ring buffer object (0x40 bytes on PowerPC), SJRBF_MAX_OBJECTS of them in lbl_8018B2A4. */
+typedef struct SJRingBuffer {
+    const SJInterface *interface;
+    s32 used;
+    const void *uuid;
+    s32 write_avail;
+    s32 read_avail;
+    s32 read_pos;
+    s32 write_pos;
+    u8 *base;
+    s32 size;
+    s32 mirror;
+    s32 count[2][2];
+    SJErrorCallback callback;
+    void *callback_arg;
+} SJRingBuffer;
+
+#define SJRBF_MAX_OBJECTS 256
+#ifndef __MWERKS__
+/* dol/data/lbl_8018B2A0.c gives the PowerPC build its extent; elsewhere the table is typed here. */
+SJRingBuffer lbl_8018B2A4[SJRBF_MAX_OBJECTS];
+#endif
+
 u32 fn_80057D88(uptr arg0, u32 arg1, u32 arg2) {
     u8 *ptr = (u8 *)arg0 + (arg1 << 3);
     ptr += arg2 << 2;
-    return *(u32 *)(ptr + 0x28);
+    return *(u32 *)(ptr + ((uptr)&((SJRingBuffer *)0)->count));
 }
 
-struct fn_80057DA0_Arg0 {
-    u8 pad_0[0x24];
-    u32 unk_24;
-};
-
-u32 fn_80057DA0(struct fn_80057DA0_Arg0 *arg0) {
-    return arg0->unk_24;
+u32 fn_80057DA0(SJRingBuffer *arg0) {
+    return arg0->mirror;
 }
 
-struct fn_80057DA8_Arg0 {
-    u8 pad_0[0x20];
-    u32 unk_20;
-};
-
-u32 fn_80057DA8(struct fn_80057DA8_Arg0 *arg0) {
-    return arg0->unk_20;
+u32 fn_80057DA8(SJRingBuffer *arg0) {
+    return arg0->size;
 }
 
-struct fn_80057DB0_Arg0 {
-    u8 pad_0[0x1C];
-    u8 *buffer;
-};
-
-u8 *fn_80057DB0(struct fn_80057DB0_Arg0 *arg0) {
-    return arg0->buffer;
+u8 *fn_80057DB0(SJRingBuffer *arg0) {
+    return arg0->base;
 }
 
-typedef struct Fn80057DB8Object Fn80057DB8Object;
-typedef void (*Fn80057DB8Callback)(void *, int);
-
-struct Fn80057DB8Object {
-    u8 pad_0x00[0x0c];
-    int value_0c;
-    int value_10;
-    int value_14;
-    int value_18;
-    u8 pad_0x1c[0x04];
-    int value_20;
-    int value_24;
-    u8 pad_0x28[0x10];
-    Fn80057DB8Callback callback_38;
-    void *callback_arg_3c;
-};
-
-
-int fn_80057DB8(Fn80057DB8Object *object, int mode, int limit, int *result) {
-    int value;
-    int clamped;
+int fn_80057DB8(SJRingBuffer *object, int mode, int limit, int *result) {
+    s32 value;
+    s32 clamped;
 
     fn_80057728();
     if (mode == 0) {
-        value = object->value_24;
-        value += object->value_20 - object->value_14;
-        if (object->value_10 < value) {
-            value = object->value_10;
+        value = object->mirror;
+        value += object->size - object->read_pos;
+        if (object->read_avail < value) {
+            value = object->read_avail;
         }
         clamped = limit;
         if (value < limit) {
@@ -78,10 +71,10 @@ int fn_80057DB8(Fn80057DB8Object *object, int mode, int limit, int *result) {
         }
         mode = clamped;
     } else if (mode == 1) {
-        value = object->value_24;
-        value += object->value_20 - object->value_18;
-        if (object->value_0c < value) {
-            value = object->value_0c;
+        value = object->mirror;
+        value += object->size - object->write_pos;
+        if (object->write_avail < value) {
+            value = object->write_avail;
         }
         clamped = limit;
         if (value < limit) {
@@ -90,8 +83,8 @@ int fn_80057DB8(Fn80057DB8Object *object, int mode, int limit, int *result) {
         mode = clamped;
     } else {
         mode = 0;
-        if (object->callback_38 != 0) {
-            object->callback_38(object->callback_arg_3c, -3);
+        if (object->callback != 0) {
+            object->callback(object->callback_arg, -3);
         }
     }
     *result = mode;
@@ -99,27 +92,21 @@ int fn_80057DB8(Fn80057DB8Object *object, int mode, int limit, int *result) {
     return !(limit - mode);
 }
 
-struct fn_80057EC4_Arg2 {
-    u8 pad_0[0x4];
-    u32 unk_4;
-};
-
-
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: SJ's unget_chunk returns nothing, but only a
    value-returning early exit keeps retail's `bne; b` branch pair (`return;` folds it into one beq). */
-u32 fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2)
+u32 fn_80057EC4(SJRingBuffer *arg0, s32 arg1, SJCK *arg2)
 #else
-void fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2)
+void fn_80057EC4(SJRingBuffer *arg0, s32 arg1, SJCK *arg2)
 #endif
 {
-    s32 (*temp_r12)(s32, s32);
+    SJErrorCallback temp_r12;
     s32 t;
     s32 a;
     s32 b;
 
-    if ((s32)arg2->unk_4 > 0) {
-        if (*(u32 *)(arg2) == 0) {
+    if (arg2->len > 0) {
+        if (arg2->data == 0) {
 #ifdef __MWERKS__
             return (uptr)arg0;
 #else
@@ -128,145 +115,100 @@ void fn_80057EC4(u8 *arg0, s32 arg1, struct fn_80057EC4_Arg2 *arg2)
         }
         fn_80057728();
         if (arg1 == 0) {
-            t = *(s32 *)(arg0 + 0x20);
-            a = *(s32 *)(arg0 + 0x14) + t - arg2->unk_4;
-            b = (s32)*(u32 *)(arg2) - *(s32 *)(arg0 + 0x1c);
+            t = arg0->size;
+            a = arg0->read_pos + t - arg2->len;
+            b = arg2->data - arg0->base;
             if (a % t == b % t) {
-                *(s32 *)(arg0 + 0x14) = a % t;
-                *(u32 *)(arg0 + 0x10) += arg2->unk_4;
+                arg0->read_pos = a % t;
+                arg0->read_avail += arg2->len;
             } else {
-                temp_r12 = (s32 (*)(s32, s32))(*(s32 (**)(s32, s32))(arg0 + 0x38));
+                temp_r12 = arg0->callback;
                 if (temp_r12 != NULL) {
-                    temp_r12(*(s32 *)(arg0 + 0x3c), -3);
+                    temp_r12(arg0->callback_arg, -3);
                 }
             }
-            *(u32 *)(arg0 + 0x28) -= arg2->unk_4;
+            arg0->count[0][0] -= arg2->len;
         } else if (arg1 == 1) {
-            t = *(s32 *)(arg0 + 0x20);
-            a = *(s32 *)(arg0 + 0x18) + t - arg2->unk_4;
-            b = (s32)*(u32 *)(arg2) - *(s32 *)(arg0 + 0x1c);
+            t = arg0->size;
+            a = arg0->write_pos + t - arg2->len;
+            b = arg2->data - arg0->base;
             if (a % t == b % t) {
-                *(s32 *)(arg0 + 0x18) = a % t;
-                *(u32 *)(arg0 + 0xc) += arg2->unk_4;
+                arg0->write_pos = a % t;
+                arg0->write_avail += arg2->len;
             } else {
-                temp_r12 = (s32 (*)(s32, s32))(*(s32 (**)(s32, s32))(arg0 + 0x38));
+                temp_r12 = arg0->callback;
                 if (temp_r12 != NULL) {
-                    temp_r12(*(s32 *)(arg0 + 0x3c), -3);
+                    temp_r12(arg0->callback_arg, -3);
                 }
             }
-            *(u32 *)(arg0 + 0x30) -= arg2->unk_4;
+            arg0->count[1][0] -= arg2->len;
         } else {
-            arg2->unk_4 = 0;
-            *(u32 *)((u8 *)arg2 + 0) = 0;
-            temp_r12 = (s32 (*)(s32, s32))(*(s32 (**)(s32, s32))(arg0 + 0x38));
+            arg2->len = 0;
+            arg2->data = 0;
+            temp_r12 = arg0->callback;
             if (temp_r12 != NULL) {
-                temp_r12(*(s32 *)(arg0 + 0x3c), -3);
+                temp_r12(arg0->callback_arg, -3);
             }
         }
         fn_800576DC();
     }
 }
 
-typedef struct SjRing {
-    u8 pad_0[0xC];
-    int unkC;
-    int unk10;
-    int unk14;
-    int unk18;
-    char *unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
-    int unk30;
-    int unk34;
-    void (*unk38)(int, int);
-    int unk3C;
-} SjRing;
-
-typedef struct SjSpan {
-    char *ptr;
-    int len;
-} SjSpan;
-
 extern void *memcpy(void *, const void *, u32);
 
-void fn_80058070(SjRing* p, int mode, SjSpan* span)
+void fn_80058070(SJRingBuffer *p, int mode, SJCK *span)
 {
-    if (span->len <= 0 || span->ptr == 0) {
+    if (span->len <= 0 || span->data == 0) {
         return;
     }
 
     fn_80057728();
 
     if (mode == 1) {
-        p->unkC += span->len;
+        p->write_avail += span->len;
 
         {
-            sptr offset = (sptr)span->ptr - (sptr)p->unk1C;
-            if (offset < p->unk24) {
-                int n = p->unk24 - offset;
+            sptr offset = (sptr)span->data - (sptr)p->base;
+            if (offset < p->mirror) {
+                int n = p->mirror - offset;
                 if (span->len < n) {
                     n = span->len;
                 }
                 {
-                    char* d = (char*)offset + (sptr)p->unk1C;
-                    d = (char*)((sptr)p->unk20 + (sptr)d);
-                    memcpy(d, span->ptr, n);
+                    u8 *d = (u8 *)offset + (sptr)p->base;
+                    d = (u8 *)((sptr)p->size + (sptr)d);
+                    memcpy(d, span->data, n);
                 }
             }
         }
 
         {
-            int end_offset = span->ptr - p->unk1C + span->len;
-            if (end_offset > p->unk20) {
-                int n = end_offset - p->unk20;
+            int end_offset = span->data - p->base + span->len;
+            if (end_offset > p->size) {
+                int n = end_offset - p->size;
                 if (span->len < n) {
                     n = span->len;
                 }
-                memcpy(p->unk1C, p->unk1C + (end_offset - n), n);
+                memcpy(p->base, p->base + (end_offset - n), n);
             }
         }
 
-        p->unk34 += span->len;
+        p->count[1][1] += span->len;
     } else if (mode == 0) {
-        p->unk10 += span->len;
-        p->unk2C += span->len;
+        p->read_avail += span->len;
+        p->count[0][1] += span->len;
     } else {
         span->len = 0;
-        span->ptr = 0;
-        if (p->unk38 != 0) {
-            p->unk38(p->unk3C, -3);
+        span->data = 0;
+        if (p->callback != 0) {
+            p->callback(p->callback_arg, -3);
         }
     }
 
     fn_800576DC();
 }
 
-typedef struct Fn800581CC_Ring {
-    u8 pad_0[0xC];
-    s32 write_avail;
-    s32 read_avail;
-    s32 read_pos;
-    s32 write_pos;
-    u8 *base;
-    s32 size;
-    s32 mirror;
-    s32 read_total;
-    u8 pad_2C[0x4];
-    s32 write_total;
-    u8 pad_34[0x4];
-    void (*callback)(s32, s32);
-    s32 callback_arg;
-} Fn800581CC_Ring;
-
-typedef struct Fn800581CC_Chunk {
-    u8 *ptr;
-    s32 len;
-} Fn800581CC_Chunk;
-
-
-void fn_800581CC(Fn800581CC_Ring *ring, s32 mode, s32 max, Fn800581CC_Chunk *chunk) {
+void fn_800581CC(SJRingBuffer *ring, s32 mode, int max, SJCK *chunk) {
     s32 space;
 
     fn_80057728();
@@ -274,21 +216,21 @@ void fn_800581CC(Fn800581CC_Ring *ring, s32 mode, s32 max, Fn800581CC_Chunk *chu
         space = ring->mirror + (ring->size - ring->read_pos);
         chunk->len = ring->read_avail < space ? ring->read_avail : space;
         chunk->len = chunk->len < max ? chunk->len : max;
-        chunk->ptr = ring->base + ring->read_pos;
+        chunk->data = ring->base + ring->read_pos;
         ring->read_pos = (ring->read_pos + chunk->len) % ring->size;
         ring->read_avail -= chunk->len;
-        ring->read_total += chunk->len;
+        ring->count[0][0] += chunk->len;
     } else if (mode == 1) {
         space = ring->mirror + (ring->size - ring->write_pos);
         chunk->len = ring->write_avail < space ? ring->write_avail : space;
         chunk->len = chunk->len < max ? chunk->len : max;
-        chunk->ptr = ring->base + ring->write_pos;
+        chunk->data = ring->base + ring->write_pos;
         ring->write_pos = (ring->write_pos + chunk->len) % ring->size;
         ring->write_avail -= chunk->len;
-        ring->write_total += chunk->len;
+        ring->count[1][0] += chunk->len;
     } else {
         chunk->len = 0;
-        chunk->ptr = NULL;
+        chunk->data = NULL;
         if (ring->callback != NULL) {
             ring->callback(ring->callback_arg, -3);
         }
@@ -296,65 +238,42 @@ void fn_800581CC(Fn800581CC_Ring *ring, s32 mode, s32 max, Fn800581CC_Chunk *chu
     fn_800576DC();
 }
 
-typedef struct Fn80058380Object Fn80058380Object;
-typedef void (*Fn80058380Callback)(void *, int);
-
-struct Fn80058380Object {
-    u8 pad_0x00[0x0C];
-    int value_0x0C;
-    int value_0x10;
-    u8 pad_0x14[0x24];
-    Fn80058380Callback callback;
-    void *callback_context;
-};
-
-int fn_80058380(Fn80058380Object *object, int mode) {
+int fn_80058380(SJRingBuffer *object, int mode) {
     if (mode == 1) {
-        return object->value_0x0C;
+        return object->write_avail;
     }
     if (mode == 0) {
-        return object->value_0x10;
+        return object->read_avail;
     }
     if (object->callback) {
-        object->callback(object->callback_context, -3);
+        object->callback(object->callback_arg, -3);
     }
     return 0;
 }
 
-void fn_800583DC(uptr arg0) {
+void fn_800583DC(SJRingBuffer *arg0) {
     fn_80057728();
-    *(u32 *)((u8 *)arg0 + 12) = 0;
-    *(u32 *)((u8 *)arg0 + 16) = *(u32 *)((u8 *)arg0 + 32);
-    *(u32 *)((u8 *)arg0 + 20) = 0;
-    *(u32 *)((u8 *)arg0 + 24) = 0;
-    *(u32 *)((u8 *)arg0 + 40) = 0;
-    *(u32 *)((u8 *)arg0 + 44) = 0;
-    *(u32 *)((u8 *)arg0 + 48) = 0;
-    *(u32 *)((u8 *)arg0 + 52) = 0;
+    arg0->write_avail = 0;
+    arg0->read_avail = arg0->size;
+    arg0->read_pos = 0;
+    arg0->write_pos = 0;
+    arg0->count[0][0] = 0;
+    arg0->count[0][1] = 0;
+    arg0->count[1][0] = 0;
+    arg0->count[1][1] = 0;
     fn_800576DC();
 }
 
-struct fn_80058434_Arg0 {
-    u8 pad_0[0x38];
-    u32 unk_38;
-    u32 unk_3C;
-};
-
-void fn_80058434(struct fn_80058434_Arg0 *arg0, u32 arg1, u32 arg2) {
-    arg0->unk_38 = arg1;
-    arg0->unk_3C = arg2;
+void fn_80058434(SJRingBuffer *arg0, SJErrorCallback arg1, void *arg2) {
+    arg0->callback = arg1;
+    arg0->callback_arg = arg2;
 }
 
-struct fn_80058440_Arg0 {
-    u8 pad_0[0x8];
-    u32 unk_8;
-};
-
-u32 fn_80058440(struct fn_80058440_Arg0 *arg0) {
-    return arg0->unk_8;
+const void *fn_80058440(SJRingBuffer *arg0) {
+    return arg0->uuid;
 }
 
-void fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
+void fn_80058448(SJRingBuffer *arg0, u32 arg1, u32 arg2) {
     uptr v0;
     u32 v1;
     u32 v2;
@@ -365,70 +284,51 @@ void fn_80058448(uptr arg0, u32 arg1, u32 arg2) {
     v1 = arg1;
     v2 = arg2;
     if (arg0 != 0) {
-    v0 = arg0;
+    v0 = (uptr)arg0;
     v1 = 0;
-    v2 = 64;
+    v2 = sizeof(SJRingBuffer);
     t1 = (uptr)memset((void *)v0, v1, v2);
     v0 = t1;
-    *(u32 *)((u8 *)arg0 + 4) = 0;
+    arg0->used = 0;
     }
     fn_800576DC();
 }
 
-struct SjRingObj {
-    uptr unk0;
-    s32 used;
-    uptr unk8;
-    u32 unkC;
-    u32 unk10;
-    u32 unk14;
-    u32 unk18;
-    uptr unk1C;
-    u32 unk20;
-    u32 unk24;
-    u32 unk28;
-    u32 unk2C;
-    u32 unk30;
-    u32 unk34;
-    uptr unk38;
-    uptr unk3C;
-};
-
 void fn_800586E4(void);
-struct SjRingObj *fn_80058498(void *a0, u32 a1, u32 a2) {
+SJRingBuffer *fn_80058498(void *a0, u32 a1, u32 a2) {
     s32 i;
-    struct SjRingObj *entry;
+    SJRingBuffer *entry;
 
     fn_80057728();
 
-    for (i = 0; i < 0x100; i++) {
-        if (((struct SjRingObj *)lbl_8018B2A4)[i].used == 0) {
+    for (i = 0; i < SJRBF_MAX_OBJECTS; i++) {
+        if (((SJRingBuffer *)lbl_8018B2A4)[i].used == 0) {
             break;
         }
     }
 
-    if (i == 0x100) {
+    if (i == SJRBF_MAX_OBJECTS) {
         entry = 0;
     } else {
-        entry = &((struct SjRingObj *)lbl_8018B2A4)[i];
+        entry = &((SJRingBuffer *)lbl_8018B2A4)[i];
         entry->used = 1;
-        entry->unk0 = (uptr)lbl_80132300;
-        entry->unk1C = (uptr)a0;
-        entry->unk20 = a1;
-        entry->unk24 = a2;
-        entry->unk8 = (uptr)lbl_80092330;
-        entry->unk38 = (uptr)fn_800586E4;
-        entry->unk3C = (uptr)entry;
+        entry->interface = (const SJInterface *)lbl_80132300;
+        entry->base = (u8 *)a0;
+        entry->size = a1;
+        entry->mirror = a2;
+        entry->uuid = lbl_80092330;
+        entry->callback = (SJErrorCallback)fn_800586E4;
+        entry->callback_arg = entry;
 
         fn_80057728();
-        entry->unkC = 0;
-        entry->unk10 = entry->unk20;
-        entry->unk14 = 0;
-        entry->unk18 = 0;
-        entry->unk28 = 0;
-        entry->unk2C = 0;
-        entry->unk30 = 0;
-        entry->unk34 = 0;
+        entry->write_avail = 0;
+        entry->read_avail = entry->size;
+        entry->read_pos = 0;
+        entry->write_pos = 0;
+        entry->count[0][0] = 0;
+        entry->count[0][1] = 0;
+        entry->count[1][0] = 0;
+        entry->count[1][1] = 0;
         fn_800576DC();
     }
 
@@ -445,7 +345,7 @@ void fn_80058630(void) {
     fn_80057728();
     counter = (struct Counter *)&lbl_8018B2A0;
     if (--counter->value == 0) {
-        memset((void *)&lbl_8018B2A4, 0, 0x4000);
+        memset((void *)lbl_8018B2A4, 0, SJRBF_MAX_OBJECTS * sizeof(SJRingBuffer));
     }
     fn_800576DC();
 }
@@ -463,8 +363,8 @@ void fn_80058680(void) {
     v2 = 0;
     if ((s32)lbl_8018B2A0[0] == 0) {
         v1 = 0;
-        v0 = (uptr)&lbl_8018B2A4;
-        v2 = 16384;
+        v0 = (uptr)lbl_8018B2A4;
+        v2 = SJRBF_MAX_OBJECTS * sizeof(SJRingBuffer);
         t1 = (uptr)memset((void *)v0, v1, v2);
         v0 = t1;
     }
