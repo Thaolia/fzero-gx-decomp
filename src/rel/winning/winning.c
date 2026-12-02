@@ -4,6 +4,7 @@
 #include "font.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/game_slot.h"
+#include "rel/main_rel/game_task.h"
 
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
@@ -267,7 +268,6 @@ extern void fn_1_627C(s32 index);
 extern void fn_1_6400(void);
 extern void fn_1_3FDA8(uptr, uptr);
 extern u32 fn_1_3FC9C(void);
-extern void fn_1_3EF14(void *);
 extern void fn_1_41048(void);
 extern void fn_1_410A0(void);
 extern void fn_1_469BC(void);
@@ -2615,7 +2615,7 @@ char *lbl_15_data_1ECC[6] = {"YOU GOT", "YOU GOT(GER)", "YOU GOT(FRA)", "YOU GOT
 #pragma opt_lifetimes off
 void fn_15_4578(void) {
     s32 count;
-    u8 snapshot[0x14B8];
+    Obj3C30 snapshot;
     FontDrawPacket packet;
     FontDrawPacket course_packet;
     s32 i;
@@ -2649,8 +2649,8 @@ void fn_15_4578(void) {
     if (lbl_15_bss_14 & 0x20000000) {
         racer = 1;
     } else {
-        fn_1_3EF14(snapshot);
-        racer = snapshot[0xA6];
+        fn_1_3EF14(&snapshot);
+        racer = snapshot.unk_A6;
     }
     if (lbl_15_bss_18 >= 300 && lbl_15_bss_18 < 600) {
         if (lbl_15_bss_18 > 540.0f) {

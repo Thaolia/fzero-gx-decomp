@@ -3,6 +3,7 @@
 #include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/cloth.h"
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/archive.h"
@@ -3896,7 +3897,6 @@ extern void fn_1_106DB4(void);
 extern u32 fn_1_1071E8(u8 *, u32, void *, void *, void *);
 extern s32 fn_1_14D670(void);
 extern u8 *fn_1_14F04(void);
-extern void fn_1_3EF14(void *);
 extern s16 fn_1_3F0C8(void);
 extern u32 fn_1_3F7E0(void);
 extern s32 fn_1_40B20(void);
@@ -4577,7 +4577,7 @@ void fn_1_12999C(void) {
  struct Vec3 v14;
  struct Vec3 v8;
  u8 o48[0x18];
- u8 buf[5296];
+ Obj3C30 buf;
  u8 *sub;
  s32 n;
  s32 mode = 1;
@@ -4597,11 +4597,11 @@ void fn_1_12999C(void) {
  }
  {
  if (fn_1_F2F34() != 0) return;
- fn_1_3EF14(buf);
+ fn_1_3EF14(&buf);
  val=fn_1_A71AC();
  n=fn_1_40B20();
  if (lbl_1_bss_960 == 9) mode=lbl_1_bss_9C[7];
- for(i=0;i<buf[9];i++) {
+ for(i=0;i<buf.unk_9;i++) {
  o=(struct Obj_t *)fn_1_86254(i);
  if(o->unk_0 & 0x8000880) continue;
  sub=(u8 *)o->unk_49C;

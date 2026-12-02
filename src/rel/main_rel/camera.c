@@ -3,6 +3,7 @@
 #include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
+#include "rel/main_rel/game_task.h"
 #include "psvec.h"
 #include "dolphin/os/OSFastCast.h"
 #include "mathutil_lc.h"
@@ -33,11 +34,6 @@ typedef struct {
     f32 x, y, z;
 } Vec;
 
-typedef struct {
-    u8 pad_0[0x6];
-    u8 unk_6;
-    u8 pad_7[0x14b1];
-} RaceInfo;
 
 /* one of the four 0x14-byte sound slots of lbl_1_bss_6F1E4 */
 typedef struct {
@@ -97,7 +93,6 @@ extern f32 fn_1_8652C(s32 index);
 extern void fn_1_A2D84(u32 arg0);
 extern CameraRacer *fn_1_86254(s32 index);
 extern void fn_1_A4BC8(u32, u8, SoundTarget *);
-extern void fn_1_3EF14(void *arg1);
 extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern u32 lbl_801A66C8[2];
 extern s8 lbl_1_bss_6F2C4;
@@ -1257,7 +1252,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
     u8 fade;
 
     Vec p;
-    RaceInfo info;
+    Obj3C30 info;
 
     mode = fn_1_3F0C8();
     if (mode == 0x27) {

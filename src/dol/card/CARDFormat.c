@@ -1,12 +1,17 @@
 #include <dolphin/card/CARDPriv.h>
 #include "sdk_addresses.h"
+#include <dolphin/exi.h>
+
+extern void *memset(void *dest, int value, size_t size);
+extern void *memcpy(void *dest, const void *src, size_t size);
+BOOL __OSUnlockSram(BOOL commit);
+BOOL __OSUnlockSramEx(BOOL commit);
+s32 __CARDPutControlBlock(CARDControl *card, s32 result);
 
 
 /* --- dol/CARDUnmount.c --- */
 BOOL OSDisableInterrupts(void);
 BOOL OSRestoreInterrupts(BOOL level);
-
-void DoUnmount(s32 chan, s32 result);
 
 void OSCancelAlarm(OSAlarm *alarm);
 
@@ -76,7 +81,11 @@ OSSram *__OSLockSram();
 OSSramEx *__OSLockSramEx();
 void FormatCallback(s32 chan, s32 result);
 
+#ifdef __MWERKS__
 vu16 __VIRegs[59] : FZGX_ADDR___VIRegs;
+#else
+extern vu16 __VIRegs[59];
+#endif
 
 s32 __CARDFormatRegionAsync(s32 chan, u16 encode, CARDCallback callback) {
     CARDControl *card;

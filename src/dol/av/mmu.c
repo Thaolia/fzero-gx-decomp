@@ -172,13 +172,13 @@ void fn_8000740C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     fn_80007664((PTE *)t0, arg0, arg1);
 }
 
-void fn_800074C4(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
+void fn_800074C4(u32 arg0, uptr arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
     u32 v5;
     u32 v4;
     u32 v3;
     Entry *t0;
     u32 p0;
-    u32 p1;
+    uptr p1;
     u32 i;
     u32 n;
 

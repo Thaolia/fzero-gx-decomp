@@ -3488,7 +3488,7 @@ void fn_8_8C80(void) {
 
 typedef struct { f32 v[13]; } TitleView;
 typedef struct { f32 v[12]; } TitleMtx;
-typedef union { f64 align; u32 v[0x14b8/4]; } TitleWork;
+typedef Obj3C30 TitleWork;
 typedef struct {
     u8 pad[0x484];
     u32 a;
@@ -3544,7 +3544,6 @@ extern u8 lbl_1_bss_CC0;
 extern s16 lbl_1_bss_96A;
 #endif
 extern u32 fn_8_5C54(u32);
-extern void fn_1_3EF14(void *);
 extern void fn_1_3FBF4(u32);
 extern TitleMachine *fn_1_86254(u32);
 extern uptr fn_1_2C688(void *machine);
@@ -8467,7 +8466,6 @@ extern s16 lbl_1_bss_96A;
 
 struct OperationState;
 struct OperationValue;
-extern void fn_1_3EF14(void *);
 extern void fn_1_494DC(s16);
 extern void fn_1_4CF3C(const char *, f32, ...);
 extern int fn_1_3F038(void);
@@ -8477,7 +8475,7 @@ extern void fn_1_3F894(void);
 
 #pragma opt_propagation off
 void fn_8_BD08(void) {
-    u8 buf[0x14B8];
+    Obj3C30 buf;
     BD08Packet pkt;
     BD08_DATA(data);
     TitleOperationState *bss = &TITLE_OPERATION;
@@ -8490,7 +8488,7 @@ void fn_8_BD08(void) {
     s32 idx;
     void (**funcs)(void);
 
-    fn_1_3EF14(buf);
+    fn_1_3EF14(&buf);
     pkt = lbl_1_rodata_26F8;
     pkt.unk_0 = 0x12;
     pkt.unk_38 = fn_8_BD08_fzgx_pool_table19[0];

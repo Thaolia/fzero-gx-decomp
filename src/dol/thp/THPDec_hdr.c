@@ -1,66 +1,5 @@
 #include "types.h"
-
-typedef struct ThpComp {
-    u8 id;          /* 0x00 */
-    u8 h;           /* 0x01 */
-    u8 v;           /* 0x02 */
-    u8 tq;          /* 0x03 */
-    u8 dc;          /* 0x04 */
-    u8 ac;          /* 0x05 */
-    u16 pred;       /* 0x06 */
-    s32 w8;         /* 0x08 */
-    s32 hC;         /* 0x0C */
-    u8 *buf;        /* 0x10 */
-    u8 pad14[0x4];  /* 0x14 */
-    s32 hs;         /* 0x18 */
-    s32 vs;         /* 0x1C */
-    s32 blocks;     /* 0x20 */
-    s32 hpix;       /* 0x24 */
-    s32 rows;       /* 0x28 */
-    s32 cols;       /* 0x2C */
-} ThpComp;          /* size 0x30 */
-
-typedef struct ThpHuffTab {
-    u8 *bits;       /* 0x00 */
-    s8 *huffsize;   /* 0x04 */
-    s32 *huffcode;  /* 0x08 */
-    u16 numVals;    /* 0x0C */
-    u8 pad_E[0x2];  /* 0x0E */
-    u8 *vals;       /* 0x10 */
-    u8 pad_14[0x4]; /* 0x14 */
-    s32 maxcode[16];/* 0x18..0x57 */
-    s32 sentinel;   /* 0x58 */
-    s32 pad_5C;     /* 0x5C */
-    s32 valptr[16]; /* 0x60..0x9F */
-    u8 pad_A0[4];   /* 0xA0..0xA3 */
-    u32 size_len;   /* 0xA4..0xA7 */
-} ThpHuffTab;       /* size 0xA8 */
-
-typedef struct ThpDec {
-    f32 quant[4][64];      /* 0x000..0x3FF */
-    u8 *ptr;               /* 0x400 */
-    u8 pad_404[4];         /* 0x404 */
-    u16 width;             /* 0x408 */
-    u16 height;            /* 0x40A */
-    u8 pad_40c[0xc];       /* 0x40C..0x417 */
-    u8 validHuffmanTabs;   /* 0x418 */
-    u8 validQuantTabs;     /* 0x419 */
-    u8 maxH;               /* 0x41A */
-    u8 maxV;               /* 0x41B */
-    u8 numComp;            /* 0x41C */
-    u8 pad_41d[3];         /* 0x41D..0x41F */
-    ThpHuffTab huff[4];    /* 0x420..0x6BF */
-    ThpComp comps[4];      /* 0x6C0..0x77F */
-    u8 pad_780[0x10];      /* 0x780..0x78F */
-    u8 mcu[0x10];          /* 0x790..0x79F */
-    u16 mcux;              /* 0x7A0 */
-    u16 nblocks;           /* 0x7A2 */
-    u16 mcuy;              /* 0x7A4 */
-    u16 unk_7a6;           /* 0x7A6 */
-    u16 unk_7a8;           /* 0x7A8 */
-    u8 pad_7aa[0xa];       /* 0x7AA..0x7B3 */
-    u8 *heap;              /* 0x7B4 */
-} ThpDec;
+#include "dolphin/thp/thp_dec.h"
 
 static const u32 fzgx_pool_rodata_lbl_8008FF50[20] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x10810, 0x902030A, 0x11182019, 0x120B0405, 0xC131A21, 0x28302922, 0x1B140D06, 0x70E151C,
@@ -72,17 +11,17 @@ static const u32 fzgx_pool_rodata_lbl_8008FF50_50[16] = {  /* fzgx-allow: A1 ret
     0x3FF00000, 0x0, 0x3FE92469, 0xC0000000, 0x3FE1517A, 0x80000000, 0x3FD1A855, 0xE0000000  /* fzgx-allow: A1 retail data bytes */
 };
 
-u8 fn_8003A4E8(ThpDec *d, u8 idx, u8 *counts);
-u8 fn_8003A680(ThpDec *arg0, u8 arg1);
-s32 fn_8003A760(ThpDec *arg0, u8 arg1);
-s32 fn_8003A91C(ThpDec *d);
+u8 fn_8003A4E8(JpegDec *d, u8 idx, u8 *counts);
+u8 fn_8003A680(JpegDec *arg0, u8 arg1);
+s32 fn_8003A760(JpegDec *arg0, u8 arg1);
+s32 fn_8003A91C(JpegDec *d);
 
 static inline s32 divUp(s32 a, s32 b) {
     a = b + a;
     return (a - 1) / b;
 }
 
-s32 fn_80039C40(ThpDec *d) {
+s32 fn_80039C40(JpegDec *d) {
     u8 i;
     u32 b;
     ThpComp *c;
@@ -122,7 +61,7 @@ s32 fn_80039C40(ThpDec *d) {
     lab_t0 = d->height;
     lab_t1 = d->maxV * 8;
     b = divUp(lab_t0, lab_t1);
-    d->unk_7a8 = divUp(lab_t0, b);
+    d->unk_7A8 = divUp(lab_t0, b);
     {
         u8 k;
         for (k = 0; k < d->numComp; k++) {
@@ -135,7 +74,7 @@ s32 fn_80039C40(ThpDec *d) {
     return 0;
 }
 
-s32 fn_80039E48(ThpDec *arg0) {
+s32 fn_80039E48(JpegDec *arg0) {
     u16 v2;
     u8 v4;
     u32 v5;
@@ -174,7 +113,7 @@ s32 fn_80039E48(ThpDec *arg0) {
     return 0;
 }
 
-u8 fn_8003A1CC(ThpDec *info) {
+u8 fn_8003A1CC(JpegDec *info) {
     u8 tabClass;
     u8 id;
     u8 i;
@@ -224,7 +163,7 @@ u8 fn_8003A1CC(ThpDec *info) {
     return 0;
 }
 
-s32 fn_8003A3D4(ThpDec *d) {
+s32 fn_8003A3D4(JpegDec *d) {
     u8 count;
     u8 i;
 
@@ -268,7 +207,7 @@ s32 fn_8003A3D4(ThpDec *d) {
 /* WARNING: compiler-diff device, not original code: opt_propagation off + opt_lifetimes off around this function (THP SDK source has no pragmas); without both 715 object diff lines, keeping only opt_lifetimes off 14 */
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-u8 fn_8003A4E8(ThpDec *d, u8 idx, u8 *counts) {
+u8 fn_8003A4E8(JpegDec *d, u8 idx, u8 *counts) {
     /* WARNING: compiler-diff device, not original code: one-field carrier; plain s8 c 50 diff lines */
     struct { s8 value; } c;
     s32 j;
@@ -300,7 +239,7 @@ u8 fn_8003A4E8(ThpDec *d, u8 idx, u8 *counts) {
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 
-u8 fn_8003A680(ThpDec *arg0, u8 arg1) {
+u8 fn_8003A680(JpegDec *arg0, u8 arg1) {
     s32 length;
     s32 k;
     s32 code;
@@ -329,8 +268,8 @@ u8 fn_8003A680(ThpDec *arg0, u8 arg1) {
     return 0;
 }
 
-s32 fn_8003A760(ThpDec *arg0, u8 arg1) {
-    ThpHuffTab *p = &arg0->huff[arg1];
+s32 fn_8003A760(JpegDec *arg0, u8 arg1) {
+    ThpHuff *p = &arg0->huff[arg1];
     s32 acc = 0;
     s32 i;
 
@@ -350,7 +289,7 @@ s32 fn_8003A760(ThpDec *arg0, u8 arg1) {
 
 #define CEIL_DIV(a, b) (((b) - 1 + (a)) / (b))
 
-s32 fn_8003A91C(ThpDec *d) {
+s32 fn_8003A91C(JpegDec *d) {
     u32 i;
     s32 n;
 

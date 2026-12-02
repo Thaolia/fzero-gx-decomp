@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/replay.h"
+#include "rel/main_rel/game_task.h"
 #include "fzgx_interior.h"
 
 extern u32 OSGetTick(void);
@@ -506,7 +507,6 @@ extern u8 fn_1_3F23C(u8);
 extern u8 fn_1_3F250(u8);
 extern u8 fn_1_3F264(u8);
 extern u8 fn_1_86810(s32);
-extern void fn_1_3EF14(u32 *);
 extern void fn_80008BEC(u8 *, int, u32);
 
 /* WARNING: compiler-diff device, not original code */
@@ -518,16 +518,16 @@ void fn_1_F2F84(void) {
     struct { s32 value; } v17;  /* WARNING: compiler-diff device, not original code (one-field carrier) */
     u8 *v18;
     s32 bit;
-    struct { u8 a[0x14ac]; } loc_8;
+    Obj3C30 loc_8;
 
     p_lbl_1_bss_7EFD8 = (Obj_1_bss_7EFD8 *)&lbl_1_bss_7EFD8;
     v1 = (u8 *)p_lbl_1_bss_7EFD8->unk_40 + 164;
-    fn_1_3EF14((u32 *)&loc_8);
+    fn_1_3EF14(&loc_8);
     *(u16 *)((u8 *)p_lbl_1_bss_7EFD8->unk_40 + 0xfef0) = 0;
     v3 = 0;
     while (v3 < (s8)fn_1_86624()) {
         u32 result;
-        *((u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 5 + 4) = loc_8.a[v3 + 14];
+        *((u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 5 + 4) = loc_8.unk_E[v3];
         result = fn_1_86810(v3);
         {
             uptr v10 = (uptr)p_lbl_1_bss_7EFD8->unk_40;
@@ -537,7 +537,7 @@ void fn_1_F2F84(void) {
         *(u16 *)((u8 *)p_lbl_1_bss_7EFD8->unk_40 + v3 * 2 + 0xff10) = 0xffff;
         v3++;
     }
-    lbl_1_bss_7EFD8.unk_18 = loc_8.a[8];
+    lbl_1_bss_7EFD8.unk_18 = loc_8.unk_8;
     lbl_1_bss_7EFD8.unk_10 = 9300;
     lbl_1_bss_7EFD8.unk_14 = 0xd9f8;
     fn_80008BEC(v1, 0, 0xd9f8);
@@ -562,9 +562,9 @@ void fn_1_F2F84(void) {
     p_lbl_1_bss_7EFD8->unk_40->unk_98 = fn_1_C39FC();
     p_lbl_1_bss_7EFD8->unk_40->unk_9C = lbl_801A63C0;
     v17.value = 0;
-    while (v17.value < loc_8.a[9]) {
+    while (v17.value < loc_8.unk_9) {
         v18 = (u8 *)p_lbl_1_bss_7EFD8->unk_40 + v17.value * 5;
-        if (v17.value < loc_8.a[8]) v18[0] = 1;
+        if (v17.value < loc_8.unk_8) v18[0] = 1;
         else v18[0] = 0;
         v18[1] = fn_1_3F23C(v17.value);
         if (v18[0] != 0) {
@@ -1022,7 +1022,6 @@ extern u32 OSGetTick(void);
 extern union ReplayGhost_F3BC0 *fn_1_36AD0(void);
 extern void OSReport(const char *, ...);
 extern void fn_1_154CD0(void *data, u32 size);
-extern void fn_1_3EF14(u32 *);
 extern void fn_1_78950(void);
 extern void fn_1_7899C(void);
 extern void fn_1_F43F0(u8 *, u32 *, u32, u32, u32);
@@ -1082,7 +1081,7 @@ void fn_1_F3BC0(void) {
     uptr v28;
     u32 v12;
     u64 ghostOffset;
-    struct { u8 a[0x14ac]; } loc_10;
+    Obj3C30 loc_10;
     u32 loc_8[2];
     /* frame */
     u8 * t20;
@@ -1092,20 +1091,20 @@ void fn_1_F3BC0(void) {
     v0 = (u8 *)lbl_801A63D0;
     fn_80008BEC(v0, 0, (0x90000 - 16384));
     loc_8[0] = 0;
-    fn_1_3EF14((u32 *)&loc_10);
+    fn_1_3EF14(&loc_10);
     fn_1_F43F0(v0, loc_8, (OSGetTick() & 0xFF), 8, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, 5, 7, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, fn_1_7B054(), 6, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, lbl_1_bss_7EFD8.unk_40->unk_98, 32, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, lbl_1_bss_7EFD8.unk_40->unk_9C, 32, (0x90000 - 16384));
-    fn_1_F43F0(v0, loc_8, loc_10.a[9], 5, (0x90000 - 16384));
+    fn_1_F43F0(v0, loc_8, loc_10.unk_9, 5, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, lbl_1_bss_8B3A0.unk_8, 3, (0x90000 - 16384));
-    fn_1_F43F0(v0, loc_8, loc_10.a[5], 2, (0x90000 - 16384));
-    fn_1_F43F0(v0, loc_8, ((*(u32 *)&loc_10 & 0x20000) != 0), 1, (0x90000 - 16384));
-    fn_1_F43F0(v0, loc_8, loc_10.a[4], 7, (0x90000 - 16384));
+    fn_1_F43F0(v0, loc_8, loc_10.unk_5, 2, (0x90000 - 16384));
+    fn_1_F43F0(v0, loc_8, ((loc_10.unk_0 & 0x20000) != 0), 1, (0x90000 - 16384));
+    fn_1_F43F0(v0, loc_8, loc_10.unk_4, 7, (0x90000 - 16384));
     v3 = 0;
     v2 = 0;
-    while (v2 < loc_10.a[9]) {
+    while (v2 < loc_10.unk_9) {
     v9 = (uptr)&((ReplayDriver_F3BC0 *)lbl_1_bss_7EFD8.unk_40)[v2];
     fn_1_F43F0(v0, loc_8, *(u8 *)(v9), 1, (0x90000 - 16384));
     fn_1_F43F0(v0, loc_8, *(u8 *)(v9 + 1), 6, (0x90000 - 16384));

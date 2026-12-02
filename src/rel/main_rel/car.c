@@ -21,6 +21,8 @@
 #include "fpscr_floorf.h"
 #include "sofdec/sj.h"
 #include "rel/main_rel/game_slot.h"
+#include "rel/main_rel/game_task.h"
+#include "rel/main_rel/driver_model.h"
 
 /* fn_1_7EB8C */
 typedef struct GXColor {
@@ -528,13 +530,7 @@ typedef struct {
 } fn_1_7F49C_CarData;
 
 /* fn_1_7F58C */
-typedef struct {
-    u32 flags;
-    u8 pad_4[0x5];
-    u8 count;
-    u8 pad_A[0x14AE];
-    f64 pad_14B8;
-} CarTestInfo;
+typedef Obj3C30 CarTestInfo;
 
 /* fn_1_7F658 */
 struct fn_1_7F658_lbl_801A6410 {
@@ -1746,11 +1742,7 @@ typedef struct {
 } GlobalState;
 
 /* fn_1_8DAB4 */
-typedef struct {
-    u8 pad_0[0x9];
-    u8 unk_9;
-    u8 pad_A[0x14AE];
-} fn_1_8DBB0_Setup;
+typedef Obj3C30 fn_1_8DBB0_Setup;
 
 /* fn_1_8DAB4 */
 typedef struct {
@@ -2924,7 +2916,6 @@ extern void fn_1_266A8(CarBody *);
 extern Fn1_82C70_Record *fn_1_36AD0(void);
 extern void fn_1_3BDC(s32);
 extern s16 fn_1_3C18(s32);
-extern void fn_1_3EF14(void *);
 extern s32 fn_1_3EFA8(void);
 extern s16 fn_1_3F0C8(void);
 extern u32 fn_1_3F854(void);
@@ -8618,8 +8609,8 @@ f32 fn_1_86A2C(CarBody *car) {
                     f32 dy2;
                     f32 dist2;
                     ofs[0] = 0.0f;
-                    ofs[1] = 0.3f + *(f32 *)(obj + 0x118);
-                    ofs[2] = *(f32 *)(obj + 0x11C);
+                    ofs[1] = 0.3f + ((DriverModel *)obj)->unk_114.y;
+                    ofs[2] = ((DriverModel *)obj)->unk_114.z;
                     lbl_8006DC6C(car->unk_EC);
                     x = car->pos.x;
                     y = car->pos.y;
@@ -12558,7 +12549,7 @@ Car *car;
 s16 state;
 CarTestInfo info;
 u32 total;
-fn_1_3EF14( (void *)((CarTestInfo *)(&info)));
+fn_1_3EF14(&info);
 total = 0;
 switch (fn_1_58C4()) {
 case 1:
@@ -12582,12 +12573,12 @@ default:
 limit = 600;
 break;
 }
-if ((info.flags & 0x4000) && (fn_1_3F0C8() == 40 || fn_1_3FC18() > 0)) {
+if ((info.unk_0 & 0x4000) && (fn_1_3F0C8() == 40 || fn_1_3FC18() > 0)) {
 lbl_1_data_1FFE0 = 8.0f;
 } else {
 lbl_1_data_1FFE0 = 5.0f;
 }
-for (i = 0; i < info.count; i++) {
+for (i = 0; i < info.unk_9; i++) {
 car = get_car_8DD54(i);
 car->lod = fn_1_84408((void *)car);
 state = car->lod;
@@ -12599,7 +12590,7 @@ total += lbl_1_bss_6E82C[i][state];
 }
 }
 if (total > limit || lbl_1_bss_6D854) {
-for (i = 0; i < info.count; i++) {
+for (i = 0; i < info.unk_9; i++) {
 car = get_car_8DD54(i);
 if (lbl_1_bss_6D980[i]) {
 total -= lbl_1_bss_6E82C[i][car->lod];
@@ -12607,14 +12598,14 @@ car->lod = 5;
 }
 }
 if (total > limit) {
-for (i = 0; i < info.count; i++) {
+for (i = 0; i < info.unk_9; i++) {
 car = get_car_8DD54(i);
 if (car->lod > 0 && car->lod < 3) {
 fn_1_8E084((void *)car, (void *)&total, i);
 }
 }
 if (total > limit) {
-for (i = 0; i < info.count; i++) {
+for (i = 0; i < info.unk_9; i++) {
 car = get_car_8DD54(i);
 if (car->lod == 0) {
 fn_1_8E084((void *)car, (void *)&total, i);

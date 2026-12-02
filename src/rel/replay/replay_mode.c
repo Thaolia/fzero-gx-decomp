@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/main_rel/game_task.h"
 
 /* replay_mode.c: the replay scene (fze.replay.rel, one translation unit) */
 
@@ -160,7 +161,6 @@ extern void fn_1_3EC88(int, void *);
 extern void fn_1_3EFF0(void (*)(void *), u8);
 extern void fn_1_3FCB0(s32);
 extern void fn_1_3FCD4(s32);
-extern void fn_1_3EF14(void *header);
 extern u32 fn_1_D0790(void);
 extern void fn_1_A8F78(void);
 extern u32 fn_1_3F038(void);
@@ -353,13 +353,13 @@ static inline f32 replay_read_f32(void) {
 #define REPLAY (lbl_1_bss_7EFD8.unk_40)
 
 void fn_13_3FC(void) {
-    u8 header[0x14B8];
+    Obj3C30 header;
     s32 i;
     s32 j;
 
-    fn_1_3EF14(header);
+    fn_1_3EF14(&header);
     REPLAY->numEntries = replay_read(8);
-    lbl_1_bss_7EFD8.unk_18 = header[8];
+    lbl_1_bss_7EFD8.unk_18 = header.unk_8;
     for (i = 0; i < REPLAY->numEntries; i++) {
         REPLAY->entries[i].a = replay_read(14);
         REPLAY->entries[i].b = replay_read(14);

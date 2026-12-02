@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel_module.h"
 #include "mmu.h"
+#include "mmu_addr.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/vi.h"
 #include "dol/data/lbl_801A63D0.h"
@@ -81,7 +82,7 @@ extern void *memset(void *, int, u32);
 extern void *memcpy(void *, const void *, u32);
 extern s32 DVDOpen(char *, DVDFileInfo *);
 extern void *OSAllocFromArenaHi(u32, u32);
-extern void fn_8000DD68(void *);
+extern void fn_8000DD68(u32);
 extern s32 DVDClose(DVDFileInfo *);
 extern u32 PADInit(void);
 extern void PADSetAnalogMode(u32);
@@ -253,7 +254,7 @@ void fn_80005858(void) {
         size = (info.length + 0x1f) & ~0x1f;
         buffer = OSAllocFromArenaHi(size, 0x20);
         if (fn_80006354(&info, buffer, size, 0)) {
-            fn_8000DD68(buffer);
+            fn_8000DD68(FZGX_MMU_HANDLE(buffer));
         }
         DVDClose(&info);
     }

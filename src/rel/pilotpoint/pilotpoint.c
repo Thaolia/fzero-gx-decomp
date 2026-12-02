@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/task_pool.h"
+#include "rel/main_rel/game_task.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "font.h"
@@ -134,7 +135,6 @@ extern void fn_1_A8F78(void);
 extern u32 fn_1_A0680(void);
 extern void fn_1_A0AA4(void);
 extern void fn_1_A1588(void *, u8);
-extern void fn_1_3EF14(void *);
 extern u32 fn_1_12F1E8(u32);
 extern u32 fn_1_A2D84(u32);
 extern void fn_1_133DBC(s32 arg0);
@@ -679,7 +679,7 @@ PPReward lbl_14_bss_92FC[54];
 
 /* fzgx:begin _prolog */
 void _prolog(void) {
-    u32 buffer[1328];
+    Obj3C30 buffer;
 
     lbl_1_bss_7167C[0] = fn_14_220;
     lbl_1_bss_71680 = fn_14_268;
@@ -711,7 +711,7 @@ void _prolog(void) {
 
     fn_1_A1588(*lbl_1_bss_6EAD0, 0x1F);
     fn_14_DC2C();
-    fn_1_3EF14(buffer);
+    fn_1_3EF14(&buffer);
 }
 /* fzgx:end _prolog */
 
@@ -946,8 +946,8 @@ void fn_14_900(void) {
 
 /* fzgx:begin fn_14_904 */
 void fn_14_904(void) {
-    struct { u8 a[5304]; } race;
-    u8 *player;
+    Obj3C30 race;
+    GamePlayer *player;
     s32 rank;
     fn_14_1090_Score *score;
     s32 i;
@@ -969,13 +969,13 @@ void fn_14_904(void) {
         score->prev = 0;
     }
     fn_1_3EF14(&race);
-    player = race.a + fn_14_DC2C() * 160 + 212;
-    lbl_14_data_2C20[0].cur = *(s16 *)(player + 0x84) / 10 * 10;
-    lbl_14_data_2C20[1].cur = *(s16 *)(player + 0x86) / 10 * 10;
-    lbl_14_data_2C20[2].cur = *(s16 *)(player + 0x88) / 10 * 10;
-    if (race.a[5] == 2) {
+    player = race.unk_D4 + fn_14_DC2C();
+    lbl_14_data_2C20[0].cur = *(s16 *)&player->unk_84 / 10 * 10;
+    lbl_14_data_2C20[1].cur = *(s16 *)&player->unk_86 / 10 * 10;
+    lbl_14_data_2C20[2].cur = *(s16 *)&player->unk_88 / 10 * 10;
+    if (race.unk_5 == 2) {
         rank = fn_1_155F8C() + 1;
-        if (rank == 0 || (*(u32 *)race.a & 0x1000) == 0) {
+        if (rank == 0 || (race.unk_0 & 0x1000) == 0) {
             lbl_14_data_2C20[3].cur = 0;
         } else if (rank == 1) {
             lbl_14_data_2C20[3].cur = 5000;
@@ -996,21 +996,21 @@ void fn_14_904(void) {
         lbl_14_data_2C20[3].cur = 0;
     }
     lbl_14_data_2C20[3].cur = lbl_14_data_2C20[3].cur / 10 * 10;
-    lbl_14_data_2C20[4].cur = *(s16 *)(player + 0x8C) / 10 * 10;
-    lbl_14_data_2C20[5].cur = *(s16 *)(player + 0x8E) / 10 * 10;
-    lbl_14_data_2C20[6].cur = *(s16 *)(player + 0x98) / 10 * 10;
+    lbl_14_data_2C20[4].cur = *(s16 *)&player->unk_8C / 10 * 10;
+    lbl_14_data_2C20[5].cur = *(s16 *)&player->unk_8E / 10 * 10;
+    lbl_14_data_2C20[6].cur = *(s16 *)&player->unk_98 / 10 * 10;
     if (lbl_14_bss_3C != 0) {
-        lbl_14_data_2C20[7].cur = *(s32 *)(player + 0x90) / 10 * 10;
+        lbl_14_data_2C20[7].cur = *(s32 *)&player->unk_90 / 10 * 10;
     } else {
         lbl_14_data_2C20[7].cur = 0;
     }
     if (lbl_14_bss_38 != 0) {
-        lbl_14_data_2C20[8].cur = *(s32 *)(player + 0x94) / 10 * 10;
+        lbl_14_data_2C20[8].cur = *(s32 *)&player->unk_94 / 10 * 10;
     } else {
         lbl_14_data_2C20[8].cur = 0;
     }
-    if (race.a[5] == 2) {
-        if (fn_1_F1B84() == 1 && player[0xE] != 254) {
+    if (race.unk_5 == 2) {
+        if (fn_1_F1B84() == 1 && player->unk_E[0] != 254) {
             lbl_14_data_2C20[9].cur = 50000;
         } else {
             lbl_14_data_2C20[9].cur = 0;
@@ -1018,8 +1018,8 @@ void fn_14_904(void) {
     } else {
         lbl_14_data_2C20[9].cur = 0;
     }
-    lbl_14_data_2C20[10].cur = *(s16 *)(player + 0x9C) / 10 * 10;
-    if (race.a[5] == 2 && fn_1_F1B84() == 0 && fn_1_F1B94() == 1) {
+    lbl_14_data_2C20[10].cur = *(s16 *)&player->unk_9C / 10 * 10;
+    if (race.unk_5 == 2 && fn_1_F1B84() == 0 && fn_1_F1B94() == 1) {
         if (lbl_1_bss_8B3A0.unk_9C == 3) {
             lbl_14_data_2C20[10].cur += 3000;
         } else if (lbl_1_bss_8B3A0.unk_9C == 2) {
@@ -5406,22 +5406,16 @@ void fn_14_DC28(void) {
 /* fzgx:end fn_14_DC28 */
 
 /* fzgx:begin fn_14_DC2C */
-typedef struct LocalData {
-    u8 data[0x1471];
-    u8 field_1479;
-    u8 field_147a;
-    u8 tail[0x38];
-} LocalData;
 
 u8 fn_14_DC2C(void) {
-    LocalData local;
+    Obj3C30 local;
     u32 result;
 
     fn_1_3EF14(&local);
-    if (local.field_147a != 0) {
+    if (local.unk_1472 != 0) {
         result = 0;
     } else {
-        result = local.field_1479;
+        result = local.unk_1471;
     }
     return result;
 }

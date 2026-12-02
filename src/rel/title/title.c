@@ -8075,7 +8075,6 @@ extern u16 fn_1_486C4(u32);
 
 extern void fn_1_47E54(s32);
 extern void fn_8_0(void);
-extern void fn_1_3EF14(void *);
 extern void fn_1_3FC68(s32);
 extern void fn_1_51678(FontDrawPacket *, u32, s16, s16, s16, s16);
 
@@ -8120,7 +8119,7 @@ void fn_8_1394(void) {
     f32 v52;
     f32 unk_4;
     f32 unk_1;
-    struct { u32 a[1326]; } loc_270;
+    Obj3C30 loc_270;
     FontDrawPacket loc_218;
     FontDrawPacket loc_1C0;
     FontDrawPacket loc_168;
@@ -8292,14 +8291,14 @@ void fn_8_1394(void) {
     v41 = _prolog__fzgx_obj_lbl_8_bss_228;
     if (10860.0f <= (s32)v41) {
     _prolog__fzgx_obj_lbl_8_bss_2 = 0;
-    loc_270.a[0] = (loc_270.a[0] & 0xFFFFFFFB);
+    loc_270.unk_0 = (loc_270.unk_0 & 0xFFFFFFFB);
     } else {
     if (1020.0f <= (s32)v41 && (s32)v41 <= 1200) {
     _prolog__fzgx_obj_lbl_8_bss_2 = 0;
-    loc_270.a[0] = (loc_270.a[0] & 0xFFFFFFFB);
+    loc_270.unk_0 = (loc_270.unk_0 & 0xFFFFFFFB);
     } else {
     _prolog__fzgx_obj_lbl_8_bss_2 = 1;
-    loc_270.a[0] = (loc_270.a[0] | 4);
+    loc_270.unk_0 = (loc_270.unk_0 | 4);
     }
     }
     if ((s32)v41 == 15 && fn_1_4C10() == 0) {
@@ -10141,7 +10140,6 @@ void fn_8_5C54(s32 arg0) {
 
 struct fn_8_5FD4_Sig_fn_1_F453C_fn_1_F453C_Arg0 { u8 unk_0[1]; };
 struct fn_8_5FD4_Sig_fn_1_F453C_fn_1_F453C_Arg1 { u32 unk_0; };
-extern void fn_1_3EF14(void *);
 
 typedef struct {
     f32 x, y, z;
@@ -10195,13 +10193,13 @@ static inline f32 title_read_f32(void) {
 }
 
 void fn_8_5FD4(void) {
-    u8 buf[0x14B8];
+    Obj3C30 buf;
     s32 i;
     s32 j;
 
-    fn_1_3EF14(buf);
+    fn_1_3EF14(&buf);
     (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->count = TITLE_READ(8);
-    (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_18 = buf[8];
+    (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_18 = buf.unk_8;
     for (i = 0; i < (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->count; i++) {
         (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].a = TITLE_READ(14);
         (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].b = TITLE_READ(14);

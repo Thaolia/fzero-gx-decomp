@@ -6,6 +6,7 @@
 #include "rel/main_rel/driver.h"
 #include "rel/main_rel/prog.h"
 #include "psvec.h"
+#include "rel/main_rel/driver_model.h"
 #include "rel/main_rel/car.h"
 #include "dolphin/hw_regs.h"
 #include "runtime/va_list.h"
@@ -161,16 +162,6 @@ typedef struct Sig_fn_80015EE8_Fn80015EE8Out {
     f32 f15;
 } Sig_fn_80015EE8_Fn80015EE8Out;
 
-typedef struct FnA861CCamera {
-    u8 pad_0[0xdc];
-    f32 yaw;      /* 0xdc */
-    f32 roll;     /* 0xe0 */
-    f32 pitch;    /* 0xe4 */
-    u8 unk_e8;
-    u8 unk_e9;
-    u8 pad_ea[0x15c - 0xea];
-    u8 unk_15c[4];
-} FnA861CCamera;
 
 typedef union {
     u8 u8;
@@ -184,13 +175,6 @@ typedef struct {
     u8 a;
 } GXColor;
 
-typedef struct FnA7E60Object {
-    u8 pad_fc[0xfc];
-    s32 unk_fc;
-    s32 unk_100;
-    s32 unk_104;
-    void *unk_108;
-} FnA7E60Object;
 
 typedef struct Resource {
     u8 pad_0[8];
@@ -204,28 +188,7 @@ typedef struct {
     u32 unk_10;
 } Fn1A75dcResult;
 
-struct fn_1_A8270_Entry {
-	u32 unk_0;
-	u32 unk_4;
-	u32 unk_8;
-	u8 pad_C[0x18];
-};
 
-struct fn_1_A8270_Arg0 {
-	u8 pad_0[0xE8];
-	u8 unk_E8;
-	u8 unk_E9;
-	s16 unk_EA;
-	s16 unk_EC;
-	s16 unk_EE;
-	void *unk_F0;
-	u8 pad_F4[8];
-	struct fn_1_A8270_Entry *unk_FC;
-	s32 unk_100;
-	u32 unk_104;
-	u8 pad_108[0x24];
-	u32 *unk_12C[12];
-};
 
 typedef struct {
     f32 x;
@@ -455,58 +418,20 @@ typedef struct Fn935E4Node {
     u8 field_4c;
 } Fn935E4Node;
 
-typedef struct A7B5C_Mtx {
-u8 pad[0x30];
-} A7B5C_Mtx;
-
-typedef struct fn_1_A7B5C_Vec3 {
-f32 x;
-f32 y;
-f32 z;
-} fn_1_A7B5C_Vec3;
-
-typedef struct A7B5C_Obj {
-A7B5C_Mtx mtx[4];
-f32 unk_c0;
-f32 unk_c4;
-f32 unk_c8;
-f32 unk_cc;
-f32 unk_d0;
-f32 unk_d4;
-f32 unk_d8;
-f32 unk_dc;
-f32 unk_e0;
-f32 unk_e4;
-s8 unk_e8;
-u8 unk_e9;
-u8 pad_ea[0x10c - 0xea];
-f32 unk_10c;
-f32 unk_110;
-fn_1_A7B5C_Vec3 unk_114;
-f32 unk_120;
-f32 unk_124;
-f32 unk_128;
-A7B5C_Mtx parts[10];
-} A7B5C_Obj;
 
 typedef struct A7B5C_Src {
 u8 pad[8];
 u8 *data;
 } A7B5C_Src;
 
+typedef DriverModelMtx A7B5C_Mtx;
+typedef DriverModelVec3 fn_1_A7B5C_Vec3;
+typedef DriverModel A7B5C_Obj;
+
 typedef struct { f32 x, y, z; } fzgx_Vec;
 
-typedef struct fn_1_A89B0_Obj {
-    fzgx_Mtx mtx;           /* 0x000 */
-    fzgx_Vec pos[2][4];     /* 0x030, 0x060 */
-    u8 pad_90[0xC0 - 0x90];
-    fzgx_Vec ofs[2];        /* 0x0C0, 0x0CC */
-    u8 pad_d8[0x10C - 0xD8];
-    f32 len1;               /* 0x10C */
-    f32 len2;               /* 0x110 */
-    u8 pad_114[0x12C - 0x114];
-    fzgx_Mtx joints[7];     /* 0x12C */
-} fn_1_A89B0_Obj;
+
+typedef DriverModel fn_1_A89B0_Obj;
 
 typedef struct fn_1_A89B0_Arg1 {
     u8 pad_0[0x1FC];
@@ -549,13 +474,13 @@ extern void fn_1_A5C98(RelModule *rel);
 extern s16 fn_1_12C930(s16 arg0);
 extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void *fn_1_14DD68(void *arg0);
-extern void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4);
+extern void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4);
 extern void *lbl_801A6410;
 extern void *fn_1_D3884(void *name);
 extern void fn_80006E10(const char *path);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80071718(void *value);
-extern void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1);
+extern void fn_1_A8270(DriverModel *self, s32 arg1);
 extern void fn_1_A8528(void *arg0, void *arg1);
 extern void fn_1_A7F84(void *arg0, u32 arg1);
 extern void lbl_8006DD14(void *, void *);
@@ -595,7 +520,7 @@ extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
 extern void fn_1_55FC4(f32 scale);
 extern f32 lbl_1_rodata_4A34[25];
 extern Fn1A9250Entry lbl_1_bss_70658[];
-extern void fn_1_A861C(FnA861CCamera *cam, FnA861CVehicle *veh);
+extern void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh);
 extern void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh);
 extern void fn_1_A9420(u8 value);
 extern s32 fn_8008077C(char *buf, const char *format, __va_list args);

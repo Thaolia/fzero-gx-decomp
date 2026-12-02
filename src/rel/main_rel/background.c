@@ -5087,7 +5087,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     s32 texture_active;
     s16 v14;
     s32 light_active;
-    u32 previous;
+    uptr previous;
     s32 v33;
     uptr v31;
     uptr v32;
@@ -5338,7 +5338,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
                 if (previous != v31) fn_80077E0C((void *)v31);
                 if ((loc_28 & 0x10) != 0) fn_80076134();
                 fn_1_55678((void *)v31);
-                previous = (u32)v31;
+                previous = v31;
             } else if (v33 != 0) {
                 v35 = *(uptr *)((u8 *)v13 + BO_LIST);
                 fn_1_9D3E8((void *)v31, *(void **)(v35 + 4), (void *)fzgx_pool_init_fzgx_obj_burner_types.v[*(u32 *)v35].unk_8);

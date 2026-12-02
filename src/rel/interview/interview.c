@@ -7,6 +7,7 @@
 #include "rel/interview/interview_rodata.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/stage_object.h"
 #include "rel/interview/interview.h"
 #include "font.h"
@@ -538,7 +539,6 @@ extern int fn_1_4C10(void);
 extern void fn_1_A2A70(u32 arg0, s32 arg1);
 extern void ADXT_Stop(ADXTHandle *handle);
 extern void fn_1_3FDA8(uptr arg0, uptr arg1);
-extern void fn_1_3EF14(void *arg1);
 extern u8 fn_1_3FC9C(void);
 extern u32 fn_1_FA088(void);
 extern uptr fn_1_FA0A0(void);
@@ -3286,7 +3286,7 @@ typedef struct IvC9CState {
 
 void fn_17_C9C(void) {
     IvC9CState *state;
-    u8 local[0x14c0];
+    Obj3C30 local;
     s16 index;
 
     state = (IvC9CState *)&lbl_17_bss_0;
@@ -3311,8 +3311,8 @@ void fn_17_C9C(void) {
     } else {
         IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 1;
         lbl_1_bss_96A = 0xc6;
-        fn_1_3EF14(local);
-        IV_BSS(state, unk_100, lbl_17_bss_D8.unk_28) = ((local)[0xa6]) - 1;
+        fn_1_3EF14(&local);
+        IV_BSS(state, unk_100, lbl_17_bss_D8.unk_28) = local.unk_A6 - 1;
         IV_BSS(state, unk_f8, lbl_17_bss_D8.unk_20) = fn_1_3FC9C();
         if ((s32)fn_1_FA088() != 0) {
             IV_BSS(state, unk_f9, lbl_17_bss_D8.unk_21) = 1;

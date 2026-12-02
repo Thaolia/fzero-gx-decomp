@@ -1132,7 +1132,8 @@ extern u32 fn_1_214C4(f32 *out, f32 pos, u32 state);
 #else
 extern s32 fn_1_214C4(f32 *out, s32 start, f32 x);
 #endif
-extern void fn_1_3EF14(void *arg1);
+struct Obj3C30;
+extern void fn_1_3EF14(struct Obj3C30 *arg1);
 extern s16 fn_1_3F0C8(void);
 extern u8 *fn_1_3F0D8(u32 index, f32 *value, u8 *flag);
 extern u8 fn_1_3F114(void);
@@ -1800,6 +1801,7 @@ typedef struct {
 } EnemyTrack;
 
 #pragma pool_data on
+#ifdef __MWERKS__
 const u8 fn_1_C3A0C__lbl_1_rodata_5168[0xD2][8] = {
     0x62, 0x55, 0x2d, 0x46, 0x64, 0x64, 0x0a, 0x00, 0x64, 0x5a, 0x32, 0x50, 0x6e, 0x6e, 0x14, 0x05,
     0x66, 0x5e, 0x3c, 0x5a, 0x7d, 0x7d, 0x23, 0x14, 0x67, 0x60, 0x46, 0x64, 0x87, 0x87, 0x37, 0x1e,
@@ -1907,6 +1909,10 @@ const u8 fn_1_C3A0C__lbl_1_rodata_5168[0xD2][8] = {
     0x46, 0xa4, 0xd8, 0x00, 0xbf, 0x80, 0x00, 0x00, 0xbf, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0xff, 0xfe, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+#else
+/* the copy only reaches the first eight records, which lbl_1_rodata_5168 owns */
+#define fn_1_C3A0C__lbl_1_rodata_5168 ((const u8 (*)[8])lbl_1_rodata_5168)
+#endif
 #ifdef __MWERKS__
 u8 fn_1_C3A0C__lbl_1_data_3D138[0xC] = "OVERTAKE";
 #else
@@ -2354,6 +2360,7 @@ typedef struct {
 
 #define FLAGS(x) (x)
 
+#ifdef __MWERKS__
 static const MemcardRodataA fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_a[8] = {
     { 0x62, 0x55, 0x2D, 0x46, 0x64, 0x64, 0x0A, 0x00 },
     { 0x64, 0x5A, 0x32, 0x50, 0x6E, 0x6E, 0x14, 0x05 },
@@ -2364,7 +2371,11 @@ static const MemcardRodataA fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_a[8] = {
     { 0x69, 0x64, 0x41, 0x5A, 0x8C, 0x8C, 0x28, 0x14 },
     { 0x6C, 0x66, 0x4B, 0x64, 0x96, 0x96, 0x32, 0x28 },
 };
+#else
+#define fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_a ((const MemcardRodataA *)lbl_1_rodata_5168)
+#endif
 
+#ifdef __MWERKS__
 static const MemcardRodataB fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b[41] = {
     { 0x02, 0x4B, 0x46, 0x4B, 0x00196400, FLAGS(0x80000000) },
     { 0x01, 0x50, 0x5A, 0x4B, 0x001E6400, FLAGS(0x80000000) },
@@ -2408,8 +2419,12 @@ static const MemcardRodataB fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b[41] = {
     { 0x00, 0x4B, 0x55, 0x50, 0x001E6400, FLAGS(0x80000000) },
     { 0x02, 0x5F, 0x64, 0x5F, 0x001E6400, FLAGS(0x80000000) },
 };
+#else
+#define fn_1_C40A0__fzgx_pool_lbl_1_rodata_5168_b ((const MemcardRodataB *)lbl_1_rodata_51A8)
+#endif
 
 /* retail .rodata 0x5394..0x57F8: float tables used by other memcard.c functions */
+#ifdef __MWERKS__
 static const u32 fn_1_C40A0__fzgx_pool_lbl_1_rodata_5394_tail[281] = {
     0x44E10000, 0x44ED8000, 0x452F0000, 0x454BC000, 0x45674000, 0x456D8000, 0x45834000, 0x4585C000,
     0x4592E000, 0x45A8C000, 0x45BB8000, 0x45F96000, 0xBF800000, 0xBF800000,
@@ -2455,6 +2470,7 @@ static const u32 fn_1_C40A0__fzgx_pool_lbl_1_rodata_5394_tail[281] = {
     0xBF800000, 0xBF800000,
     0x00000000, 0x00000000, 0x00000000, 0x46FFFE00, 0x00000000,
 };
+#endif
 
 #ifdef __MWERKS__
 /* Pool primer: fixes the first-use order of the TU's shared double literals. */
@@ -2804,6 +2820,7 @@ FZGX_OWNER(lbl_1_data_3D234);
 #endif
 
 /* retail .rodata 0x5168..0x57E4 (the CPU tables), so the literals below land at retail's offsets */
+#ifdef __MWERKS__
 const u32 fn_1_C42F4__fzgx_pool_lbl_1_rodata_5168[415] = {
     0x62552D46, 0x64640A00, 0x645A3250, 0x6E6E1405, 0x665E3C5A, 0x7D7D2314, 0x67604664, 0x8787371E,
     0x64646464, 0x64646464, 0x665F3250, 0x82821E0A, 0x6964415A, 0x8C8C2814, 0x6C664B64, 0x96963228,
@@ -2858,6 +2875,7 @@ const u32 fn_1_C42F4__fzgx_pool_lbl_1_rodata_5168[415] = {
     0x45F0A000, 0x46034000, 0x4604D000, 0x46034000, 0x4604D000, 0x463D1000, 0x4644E000, 0x46629000,
     0x46723000, 0x46898000, 0x468D6800, 0x46A28000, 0x46A4D800, 0xBF800000, 0xBF800000,
 };
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_C42F4_fzgx_pool_primer(volatile f64 *d, volatile f32 *f) { /* retail literal-pool order */

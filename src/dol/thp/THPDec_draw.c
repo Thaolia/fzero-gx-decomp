@@ -1,6 +1,7 @@
 #include "types.h"
 #include "gqr.h"
 #include "layout_check.h"
+#include "dolphin/thp/thp_dec.h"
 
 extern void *memset(void *, int, u32);
 
@@ -29,92 +30,10 @@ typedef struct ImgComponent {
     u8 pad_2B[0x5];
 } ImgComponent;
 
-/* One Huffman table (0xA8 bytes on PowerPC), as THPDec_hdr.c builds it. */
-typedef struct ThpHuff {
-    u8 *bits;
-    s8 *huffsize;
-    s32 *huffcode;
-    u16 numVals;
-    u8 pad_E[0x2];
-    u8 *vals;
-    u8 pad_14[0x4];
-    s32 maxcode[16];
-    s32 sentinel;
-    s32 pad_5C;
-    s32 valptr[16];
-    u8 pad_A0[0x4];
-    u32 size_len;
-} ThpHuff;
-
-/* One image component (0x30 bytes on PowerPC); ImgComponent views it from w8 on. */
-typedef struct ThpComp {
-    u8 id;
-    u8 h;
-    u8 v;
-    u8 tq;
-    u8 dc;
-    u8 ac;
-    u16 pred;
-    s32 w8;
-    s32 hC;
-    u8 *buf;
-    u8 *dest;
-    s32 hs;
-    s32 vs;
-    s32 blocks;
-    s32 hpix;
-    s32 rows;
-    s32 cols;
-} ThpComp;
-
 /* ImgComponent starts at w8 and its hshift/vshift are the next component's h/v, on every ABI. */
 typedef char thp_comp_view_check[(sizeof(ImgComponent) == sizeof(ThpComp) &&
                                   LAYOUT_OFFSETOF(ImgComponent, hshift) + LAYOUT_OFFSETOF(ThpComp, w8) ==
                                       sizeof(ThpComp) + LAYOUT_OFFSETOF(ThpComp, h)) ? 1 : -1];
-CHECK_SIZE(ThpHuff, 0xA8);
-CHECK_SIZE(ThpComp, 0x30);
-
-typedef struct JpegDec {
-    u8 pad_0[0x400];
-    u8 *ptr;
-    u8 *scan;
-    u16 unk_408;
-    u16 unk_40A;
-    u16 unk_40C;
-    u16 unk_40E;
-    u8 pad_410[0x4];
-    u32 unk_414;
-    u8 unk_418;
-    u8 unk_419;
-    u8 unk_41A;
-    u8 unk_41B;
-    u8 unk_41C;
-    u8 unk_41D;
-    u8 unk_41E;
-    u8 format;
-    ThpHuff huff[4];
-    ThpComp comps[3];
-    u8 *blocks[16];
-    u8 pad_790[0x10];
-    u16 unk_7A0;
-    u8 pad_7A2[0x4];
-    u16 unk_7A6;
-    u16 unk_7A8;
-    u16 unk_7AA;
-    u16 unk_7AC;
-    u16 restart;
-    u16 restartLeft;
-    u8 pad_7B2[0x2];
-    u8 *heap;
-    u32 gqr2;
-    u32 gqr5;
-    u32 gqr6;
-    u32 gqr7;
-} JpegDec;
-CHECK_OFFSET(JpegDec, comps, 0x6C0);
-CHECK_OFFSET(JpegDec, blocks, 0x750);
-CHECK_SIZE(JpegDec, 0x7C8);
-
 typedef struct JpegCtx {
     u8 *data;
     JpegDec *dec;
@@ -243,8 +162,8 @@ static inline void JpegDecInit(JpegDec *dec) {
     dec->unk_41D = 0;
     dec->unk_40C = 0;
     dec->unk_40E = 0;
-    dec->unk_418 = 0;
-    dec->unk_419 = 0;
+    dec->validHuffmanTabs = 0;
+    dec->validQuantTabs = 0;
     buf = (u8 *)(((uptr)dec->heap + 0x1F) & ~0x1F);
     dec->heap = buf + 0x800;
     for (i = 0; i < 16; i++) {
@@ -399,18 +318,18 @@ void fn_8003C6D0(JpegCtx *handle, u8 *dst, u32 width, u32 height) {
     dec->unk_41D = 0;
     dec->unk_40C = 0;
     dec->unk_40E = 0;
-    w = (dec->unk_408 > width) ? width : dec->unk_408;
-    h = dec->unk_40A;
+    w = (dec->width > width) ? width : dec->width;
+    h = dec->height;
     if (h > height) {
         h = height;
     }
-    hraw = dec->unk_41A - DEC_COMP(dec)[0].hshift;
-    vraw = dec->unk_41B - DEC_COMP(dec)[0].vshift;
+    hraw = dec->maxH - DEC_COMP(dec)[0].hshift;
+    vraw = dec->maxV - DEC_COMP(dec)[0].vshift;
     ystride = DEC_COMP(dec)[0].width;
     cstride = DEC_COMP(dec)[1].width;
     {
         u32 j;
-        for (j = 0; j < dec->unk_41C; j++) {
+        for (j = 0; j < dec->numComp; j++) {
             DEC_COMP(dec)[j].dest = DEC_COMP(dec)[j].base;
         }
     }
@@ -544,10 +463,10 @@ void fn_8003CBB0(JpegCtx *handle, u8 *tileY, u8 *tileU, u8 *tileV) {
     dec->unk_40E = 0;
     dec->unk_7AC = 0;
     DEC_COMP(dec)[0].dest = tileY;
-    if (dec->unk_41C >= 2) {
+    if (dec->numComp >= 2) {
         DEC_COMP(dec)[1].dest = tileU;
     }
-    if (dec->unk_41C >= 3) {
+    if (dec->numComp >= 3) {
         DEC_COMP(dec)[2].dest = tileV;
     }
     dec->gqr2 = gqr_get2();
@@ -558,12 +477,12 @@ void fn_8003CBB0(JpegCtx *handle, u8 *tileY, u8 *tileU, u8 *tileV) {
     gqr_set6_decode();
     dec->gqr7 = gqr_get7();
     gqr_set7_decode();
-    while (dec->unk_7AC < dec->unk_40A) {
+    while (dec->unk_7AC < dec->height) {
         dec->unk_7AA = 0;
         fn_8003B010(dec);
         dec->unk_7AC += dec->unk_7A8;
-        for (i = 0; i < dec->unk_41C; i++) {
-            DEC_COMP(dec)[i].dest += (DEC_COMP(dec)[i].unk_10 * (dec->unk_7A0 * DEC_COMP(dec)[i].unk_14)) << 6;
+        for (i = 0; i < dec->numComp; i++) {
+            DEC_COMP(dec)[i].dest += (DEC_COMP(dec)[i].unk_10 * (dec->mcux * DEC_COMP(dec)[i].unk_14)) << 6;
         }
     }
     PPCMtmmcr1(0);
@@ -636,11 +555,11 @@ void fn_8003CE74(JpegCtx *handle, u8 *dst, u8 alpha) {
     dec->unk_41D = 0;
     dec->unk_40C = 0;
     dec->unk_40E = 0;
-    hsub = dec->unk_41A - DEC_COMP(dec)[0].hshift;
-    vsub = dec->unk_41B - DEC_COMP(dec)[0].vshift;
+    hsub = dec->maxH - DEC_COMP(dec)[0].hshift;
+    vsub = dec->maxV - DEC_COMP(dec)[0].vshift;
     ystride = DEC_COMP(dec)[0].width;
     cstride = DEC_COMP(dec)[1].width;
-    for (k = 0; k < dec->unk_41C; k++) {
+    for (k = 0; k < dec->numComp; k++) {
         DEC_COMP(dec)[k].dest = DEC_COMP(dec)[k].base;
     }
     dec->unk_7AC = 0;
@@ -663,7 +582,7 @@ void fn_8003CE74(JpegCtx *handle, u8 *dst, u8 alpha) {
     ystride3 = ystride * 3;
     cstride3 = cstride * 3;
     tiles = ystride >> 2;
-    while (dec->unk_7AC < dec->unk_40A) {
+    while (dec->unk_7AC < dec->height) {
         dec->unk_7AA = 0;
         fn_8003AB08(dec);
         dec->unk_7AC += dec->unk_7A8;
@@ -770,7 +689,7 @@ void fn_8003CE74(JpegCtx *handle, u8 *dst, u8 alpha) {
     lbl_801789C0[2].t3_start = PPCMfpmc1();
     PPCMtmmcr0(0x8B);
     PPCMtmmcr1(0x78400000);
-    DCStoreRange(dst, GXGetTexBufferSize(dec->unk_408, dec->unk_40A, 6, 0, 0));
+    DCStoreRange(dst, GXGetTexBufferSize(dec->width, dec->height, 6, 0, 0));
     PPCMtmmcr1(0);
     PPCMtmmcr0(0);
     lbl_801789C0[2].count++;
@@ -848,10 +767,9 @@ static inline ThpPs thp_f32x2(const f32 *src) { return thp_ps(src[0], src[1]); }
 #define THP_COMP_TQ(dec, c) ((dec)->comps[c].tq)
 #define THP_COMP_PRED(dec, c) ((dec)->comps[c].pred)
 #define THP_COMP_HPIX(dec, c) ((dec)->comps[c].hpix)
-#define THP_NBLOCKS(dec) (*(u16 *)&(dec)->pad_7A2[0])
-#define THP_MCUY(dec) (*(u16 *)&(dec)->pad_7A2[2])
+#define THP_NBLOCKS(dec) ((dec)->nblocks)
 
-extern void fn_8003B63C(u8 *self, u8 idx, s16 *out);
+extern void fn_8003B63C(JpegDec *self, u8 idx, s16 *out);
 
 /* Row pass of one 8x8 block: dequantize (s16 coefficients through GQR5, f32 table) and
    transform each row into ws, with the retail shortcuts for rows whose tail is zero. */
@@ -1016,7 +934,7 @@ static void thp_end_mcu(JpegDec *dec) {
         if (dec->restartLeft == 0) {
             dec->restartLeft = dec->restart;
             dec->unk_414 = 0x21;
-            for (c = 0; c < dec->unk_41C; c++) {
+            for (c = 0; c < dec->numComp; c++) {
                 THP_COMP_PRED(dec, c) = 0;
             }
         }
@@ -1034,16 +952,16 @@ void fn_8003AB08(JpegDec *dec) {
     u8 b;
     u8 c;
 
-    for (mcu = 0; mcu < dec->unk_7A0; mcu++) {
+    for (mcu = 0; mcu < dec->mcux; mcu++) {
         u8 blk = 0;
 
         for (b = 0; b < THP_NBLOCKS(dec); b++) {
-            fn_8003B63C((u8 *)dec, dec->pad_790[b], (s16 *)dec->blocks[b]);
+            fn_8003B63C(dec, dec->mcu[b], (s16 *)dec->blocks[b]);
         }
-        for (c = 0; c < dec->unk_41C; c++) {
+        for (c = 0; c < dec->numComp; c++) {
             u32 stride = DEC_COMP(dec)[c].width;
             u8 *dest = DEC_COMP(dec)[c].dest;
-            s32 row = (s32)dec->unk_7AA >> (dec->unk_41B - THP_COMP_V(dec, c));
+            s32 row = (s32)dec->unk_7AA >> (dec->maxV - THP_COMP_V(dec, c));
             u8 v;
 
             for (v = 0; v < (s32)DEC_COMP(dec)[c].unk_14; v++, row += 8) {
@@ -1055,7 +973,7 @@ void fn_8003AB08(JpegDec *dec) {
                     s32 j;
 
                     thp_idct_rows(dec->blocks[blk + h],
-                                  (const f32 *)&dec->pad_0[THP_COMP_TQ(dec, c) << 8], ws, gqr5);
+                                  dec->quant[THP_COMP_TQ(dec, c)], ws, gqr5);
                     for (i = 0; i < 4; i++) {
                         u8 *p = dest + col + row * stride + i * 2;
 
@@ -1086,16 +1004,16 @@ void fn_8003B010(JpegDec *dec) {
     u8 b;
     u8 c;
 
-    for (mcu = 0; mcu < dec->unk_7A0; mcu++) {
+    for (mcu = 0; mcu < dec->mcux; mcu++) {
         u8 blk = 0;
 
         for (b = 0; b < THP_NBLOCKS(dec); b++) {
-            fn_8003B63C((u8 *)dec, dec->pad_790[b], (s16 *)dec->blocks[b]);
+            fn_8003B63C(dec, dec->mcu[b], (s16 *)dec->blocks[b]);
         }
-        for (c = 0; c < dec->unk_41C; c++) {
+        for (c = 0; c < dec->numComp; c++) {
             u32 stride = DEC_COMP(dec)[c].width;
             u8 *dest = DEC_COMP(dec)[c].dest;
-            s32 row = (s32)dec->unk_7AA >> (dec->unk_41B - THP_COMP_V(dec, c));
+            s32 row = (s32)dec->unk_7AA >> (dec->maxV - THP_COMP_V(dec, c));
             u8 v;
 
             for (v = 0; v < (s32)DEC_COMP(dec)[c].unk_14; v++, row += 8) {
@@ -1107,7 +1025,7 @@ void fn_8003B010(JpegDec *dec) {
                     s32 j;
 
                     thp_idct_rows(dec->blocks[blk + h],
-                                  (const f32 *)&dec->pad_0[THP_COMP_TQ(dec, c) << 8], ws, gqr5);
+                                  dec->quant[THP_COMP_TQ(dec, c)], ws, gqr5);
                     for (i = 0; i < 4; i++) {
                         u8 *top = dest + stride * row + col + i * 2;
                         u8 *bottom = top + stride * 4;

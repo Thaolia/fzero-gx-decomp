@@ -7,6 +7,7 @@ extern void fn_1_F5D94(void *);
 struct fn_1_F65A0_Arg0;
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
+#include "rel/main_rel/game_task.h"
 
 /* begin game/main_rel/car_test_types.h (fork-deltawave784/windows-and-types@f88123fa) */
 #ifndef GAME_MAIN_REL_CAR_TEST_TYPES_H
@@ -107,7 +108,6 @@ extern void fn_1_F9D90(void);
 extern void fn_1_F9E38(void);
 extern void fn_1_F9EE4(s32 value);
 extern u32 fn_1_FA69C(s32 index);
-extern void fn_1_3EF14(void *);
 extern s32 fn_1_58C4(void);
 extern void fn_1_FA89C(Obj_1_data_2A7E0_At3C *obj);
 extern void fn_1_76BF8(void);
@@ -3129,11 +3129,11 @@ void fn_1_FA1D8(u32 arg0, u32 arg1, SplineTimeTable *table) {
 /* fzgx:begin fn_1_FA450 */
 // Store the value when initialization permits the update.
 void fn_1_FA450(u8 value) {
-    u8 local[0x14c0];
+    Obj3C30 local;
 
     if (lbl_1_bss_960 == 2) {
-        fn_1_3EF14(local);
-        if ((*(u32 *)local & 0x800) == 0) {
+        fn_1_3EF14(&local);
+        if ((local.unk_0 & 0x800) == 0) {
             *(u8 *)(lbl_1_bss_84420 + 8) = value;
         }
     } else {

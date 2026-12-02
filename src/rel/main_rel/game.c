@@ -11,6 +11,7 @@
 #include "rel/main_rel/sound_system.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/game_slot.h"
+#include "rel/main_rel/game_task.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -870,10 +871,10 @@ typedef struct {
 struct Obj3C30;
 
 /* fn_1_2DE00 */
-typedef u32 (*GameStepFn)(struct Obj3C30 *gs);
+/* GameStepFn: see game_task.h */
 
 /* fn_1_2DE00 */
-typedef int (*GameModeFn)(struct Obj3C30 *gs);
+/* GameModeFn: see game_task.h */
 
 
 /* fn_1_2DE00 */
@@ -1821,18 +1822,7 @@ typedef struct GameEntry {
 } GameEntry;
 
 /* fn_1_31C3C */
-typedef struct Record {
-    u32 time;      /* 0x00 */
-    u32 lap;       /* 0x04 */
-    u8 pad_8[0x10];
-    u16 speed;     /* 0x18 */
-    u8 c1A;
-    u8 c1B;
-    u8 c1C;
-    u8 c1D;
-    u8 c1E;
-    u8 c1F;
-} Record;
+typedef GameTaskRecord Record;
 
 /* fn_1_31C3C */
 struct BurnerSlot {
@@ -2377,68 +2367,6 @@ typedef struct {
 
 /* fn_1_331EC */
 typedef struct Config { u32 flags; u8 pad4; u8 mode; u8 pad6[0x26]; GameRaceRecord *track; u8 pad30[0x74]; u16 lock; u8 pada6[0x2a]; void (*callback)(struct Config*,Racer*); } Config;
-
-typedef struct Obj3C30 {
-    u32 unk_0;
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6;
-    u8 unk_7;
-    u8 unk_8;
-    u8 unk_9;
-    u8 unk_A;
-    u8 unk_B;
-    u8 unk_C;
-    u8 unk_D;
-    u8 unk_E[30];
-    void *unk_2C[30];
-    u16 unk_A4;
-    u8 unk_A6;
-    u8 unk_A7;
-    GameStepFn unk_A8;
-    GameStepFn unk_AC;
-    GameStepFn unk_B0;
-    GameStepFn unk_B4;
-    GameStepFn unk_B8;
-    GameStepFn unk_BC;
-    u32 (*unk_C0)();
-    s32 (*unk_C4)(void);
-    GameStepFn unk_C8;
-    GameModeFn unk_CC;
-    void (*unk_D0)(struct Obj3C30 *, Racer *);
-    GamePlayer unk_D4[30];
-    u8 unk_1394[32];
-    u32 unk_13B4[8];
-    u32 unk_13D4[8];
-    u8 unk_13F4;
-    u8 unk_13F5;
-    u8 unk_13F6;
-    u8 pad_13F7[0x1];
-    u16 unk_13F8[5];
-    u8 unk_1402;
-    u8 unk_1403;
-    u8 unk_1404;
-    u8 unk_1405;
-    u8 pad_1406[0x3E];
-    Record unk_1444;
-    u32 unk_1464;
-    u8 unk_1468[4];
-    u8 unk_146C;
-    u8 unk_146D;
-    u16 unk_146E;
-    u8 unk_1470;
-    u8 unk_1471;
-    u8 unk_1472;
-    u8 unk_1473;
-    u32 unk_1474;
-    u16 unk_1478[4];
-    u32 unk_1480[4];
-    s64 unk_1490;
-    s64 unk_1498;
-    s64 unk_14A0;
-    u32 unk_14A8;
-    u8 pad_14AC[0xC];
-} Obj3C30;
 
 /* fn_1_331EC */
 typedef struct Input { u32 head; f32 f4,f8,fc,f10,f14; u8 pad18[0x1c]; f32 f34; u8 pad38[0xc]; f32 f44; u8 pad48[0x70]; } Input;
@@ -5392,7 +5320,6 @@ void fn_1_3EB78(u8 count, u8 *names, u8 *codes, u32 *values);
 void fn_1_3EC88(u8 count, GameEntrant *src);
 void fn_1_3ED8C(Obj3C30 *setup, u8 unk_4, u8 unk_1404, u8 course, u8 unk_7, u8 racers, u32 flags);
 void fn_1_3EF08(u8 value);
-void fn_1_3EF14(void *arg1);
 void fn_1_3EF8C(u8 value);
 s32 fn_1_3EFA8(void);
 void fn_1_3EFF0(void (*arg1)(struct Obj3C30 *), u8 arg2);
@@ -12415,14 +12342,14 @@ static inline s16 current_mode(void) {
 
 // Selects the appropriate buffer initialization based on the current mode.
 
-void fn_1_3EF14(void *arg1) {
+void fn_1_3EF14(Obj3C30 *arg1) {
     if (lbl_1_bss_3C12 != 0 ||
         (u16)(current_mode() - 13) <= 1 ||
         current_mode() == 10 ||
         current_mode() == 16) {
         fn_80008BA8(arg1, &lbl_1_bss_3C30, sizeof(Obj3C30));
     } else {
-        fn_80008BEC(arg1, (0), 0x14b8);
+        fn_80008BEC(arg1, (0), sizeof(Obj3C30));
     }
 }
 /* fzgx:end fn_1_3EF14 */

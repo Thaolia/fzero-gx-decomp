@@ -2,6 +2,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 #include "rel/main_rel/ranking_entries.h"
+#include "rel/main_rel/game_task.h"
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
 #include "layout_check.h"
@@ -116,7 +117,6 @@ s32 fn_1_1555B0(s32 value) {
 
 /* fzgx:begin fn_1_1556B4 */
 extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
-extern void fn_1_3EF14(void *);
 extern char *strncpy(char *, const char *, size_t);
 extern size_t strlen(const char *);
 
@@ -153,12 +153,7 @@ typedef struct {
     u8 pad_21[0x17];
 } RankRecord;
 
-typedef struct {
-    u32 flags;
-    u8 pad_4[0x1440];
-    RankRecord e;
-    u8 pad_147C[0x3C];
-} RankBuf;
+typedef Obj3C30 RankBuf;
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -424,12 +419,12 @@ void fn_1_1556B4(u8 arg0, u8 arg1) {
     fn_1_1554D0__fzgx_obj_lbl_1_bss_8F3E0 = 0;
     fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_0 = -1;
     fn_1_3EF14(&buf);
-    if (buf.flags & 0x1000) {
+    if (buf.unk_0 & 0x1000) {
         e = fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20;
         for (i = 9; i >= 0; i--) {
-            if (buf.e.unk_0 == e[i].unk_0 && buf.e.unk_18 == e[i].unk_18 && buf.e.unk_1A == e[i].unk_1A
-                && buf.e.unk_1B == e[i].unk_1B && buf.e.unk_1C == e[i].unk_1C && buf.e.unk_1D == e[i].unk_1D
-                && buf.e.unk_1E == e[i].unk_1E && buf.e.unk_1F == e[i].unk_1F) {
+            if (buf.unk_1444.time == e[i].unk_0 && buf.unk_1444.speed == e[i].unk_18 && buf.unk_1444.c1A == e[i].unk_1A
+                && buf.unk_1444.c1B == e[i].unk_1B && buf.unk_1444.c1C == e[i].unk_1C && buf.unk_1444.c1D == e[i].unk_1D
+                && buf.unk_1444.c1E == e[i].unk_1E && buf.unk_1444.c1F == e[i].unk_1F) {
                 fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_0 = i;
                 fn_1_1554D0__fzgx_obj_lbl_1_bss_8F3E0 = 1;
                 break;
@@ -511,22 +506,8 @@ u32 unk_40; /* 1 loads, 2 stores */
 u8 pad_44[0x4];
 } Obj_1_bss_8EF20_np_fn_1_155FB4;
 
-extern void fn_1_3EF14(void *);
 extern char *strncpy(char *, const char *, size_t);
-typedef struct {
-u32 unk_0;
-u8 pad_4[0x1440];
-u32 unk_1444;
-u8 pad_1448[0x14];
-u16 unk_145C;
-u8 unk_145E;
-u8 unk_145F;
-u8 unk_1460;
-u8 unk_1461;
-u8 unk_1462;
-u8 unk_1463;
-u8 pad_1464[0x5C];
-} Rec_155FB4;
+typedef Obj3C30 Rec_155FB4;
 typedef struct {
 u32 unk_0;
 u8 pad_4[0x14];
@@ -553,24 +534,24 @@ if (rec.unk_0 & 0x1000) {
 a = (Entry_155FB4 *)fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20;
 for (i = 9; i >= 0; i--) {
 /* record fields other than the loop-invariant id are re-read on every pass: retail reloads them inside the loop */
-#define VRF(f) (((Rec_155FB4 *)&rec)->f)
-if ((a)[i].unk_0 == rec.unk_1444 && a[i].unk_18 == VRF(unk_145C)
-&& a[i].unk_1A == VRF(unk_145E) && a[i].pad_1B[0] == VRF(unk_145F)
-&& a[i].pad_1B[1] == VRF(unk_1460) && a[i].pad_1B[2] == VRF(unk_1461)
-&& a[i].pad_1B[3] == VRF(unk_1462) && a[i].pad_1B[4] == VRF(unk_1463) ) {
+#define VRF(f) (((Rec_155FB4 *)&rec)->unk_1444.f)
+if ((a)[i].unk_0 == rec.unk_1444.time && a[i].unk_18 == VRF(speed)
+&& a[i].unk_1A == VRF(c1A) && a[i].pad_1B[0] == VRF(c1B)
+&& a[i].pad_1B[1] == VRF(c1C) && a[i].pad_1B[2] == VRF(c1D)
+&& a[i].pad_1B[3] == VRF(c1E) && a[i].pad_1B[4] == VRF(c1F) ) {
 strncpy((char *)&a[i].pad_4[4], arg, 0x10);
 break;
 }
 }
 p = ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) ;
 for (i = 9; i >= 0; i--) {
-if (((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].unk_0 == rec.unk_1444 && ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].unk_18 == VRF(unk_145C)
-&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].unk_1A == VRF(unk_145E)
-&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[0] == VRF(unk_145F)
-&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[1] == VRF(unk_1460)
-&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[2] == VRF(unk_1461)
-&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[3] == VRF(unk_1462)
-&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[4] == VRF(unk_1463) ) {
+if (((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].unk_0 == rec.unk_1444.time && ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].unk_18 == VRF(speed)
+&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].unk_1A == VRF(c1A)
+&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[0] == VRF(c1B)
+&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[1] == VRF(c1C)
+&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[2] == VRF(c1D)
+&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[3] == VRF(c1E)
+&& ((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_1B[4] == VRF(c1F) ) {
 strncpy((char *)&((Entry_155FB4 *)(&fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68)) [i].pad_4[4], arg, 0x10);
 break;
 }

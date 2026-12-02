@@ -1593,7 +1593,6 @@ extern void fn_1_55FC4(f32 value);
 extern void fn_1_55FF0(f32 value);
 extern u32 fn_1_56018(s32 value);
 extern void fn_1_560F0(s32 index, void *arg);
-extern void fn_1_56858(void *, int);
 extern u8 fn_1_5910(void);
 extern void fn_1_591A0(s32 id);
 extern void fn_1_681C(u32 index, u32 *output);

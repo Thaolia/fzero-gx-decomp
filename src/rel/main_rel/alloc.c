@@ -2,6 +2,7 @@
 #include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/alloc.h"
+#include "rel/main_rel/game_task.h"
 #define LiveCamera _cam_LiveCamera
 #define live_camera _cam_live_camera
 #include "rel/main_rel/camera.h"
@@ -24,7 +25,6 @@ extern void fn_1_63D4(void);
 extern void fn_1_DF74(void);
 extern u8 lbl_1_bss_F76;
 s32 fn_1_3FC28(void);
-void fn_1_3EF14(u32 *);
 extern void fn_8006CE1C(f32);
 extern void fn_1_4BB0(void);
 extern f32 fn_1_4D14(Obj_1_data_2CDC *);
@@ -299,7 +299,7 @@ void fn_1_4FEC(void) {
 
 /* fzgx:begin fn_1_4FFC */
 void fn_1_4FFC(void) {
-    u8 value[0x14ac];
+    Obj3C30 value;
     u32 result;
 
     lbl_1_bss_F5C &= ~0x20000000;
@@ -311,8 +311,8 @@ void fn_1_4FFC(void) {
     }
 
     if (fn_1_3FC28() != 0) {
-        fn_1_3EF14((u32 *)value);
-        result = *(u32 *)value;
+        fn_1_3EF14(&value);
+        result = value.unk_0;
         if ((result & 0x2) != 0) {
             lbl_1_bss_7EFD8.unk_19 = 1;
         } else {

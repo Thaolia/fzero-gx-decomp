@@ -5,8 +5,8 @@
 
 /* The game's virtual-memory layer (src/dol/av/mmu.c): page tables built around SDR1/segment/BAT
    assembly. The port replaces these with its own MMU windows (see mmu_addr.h). mmu.c keeps its
-   own definitions (the buffer as u32, fn_800075AC void): spelling them as below there changes
-   MWCC's schedule of fn_800074C4, and the two are the same registers on PowerPC. */
+   own definitions (the buffer as uptr, fn_800075AC void): spelling them as below there changes
+   MWCC's schedule of fn_800074C4; a pointer and a uptr take the same register on every target. */
 
 /* Builds the page table below the arena top and enables translation. */
 void fn_800071B8(void);

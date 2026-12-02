@@ -815,7 +815,7 @@ void fn_1_95C(void) {
             }
         }
 
-        DCFlushRange(data, fn_1_15C35C(60, 400, 0, 576));
+        DCFlushRange(data, (u32)fn_1_15C35C(60, 400, 0, 576));
         fn_800075AC((uptr)data, fn_1_15C35C(60, 400, 0, 576), 1);
     }
     fn_80006E10(lbl_1_data_45C);

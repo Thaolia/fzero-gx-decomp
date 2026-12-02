@@ -67,6 +67,15 @@ extern s32 fn_8000700C(const char *path);
 extern void DCInvalidateRange(void *, u32);
 extern void fn_1_45890(void);
 extern void fn_1_D3214(void);
+/* Port: a read still pending here may be a DVD read whose callback the platform delivers from
+   DVDGetDriveStatus (retail's interrupt did it); the wait loops must give it that chance. */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+#define LOAD_WAIT_PUMP()
+#else
+extern s32 DVDGetDriveStatus(void);
+#define LOAD_WAIT_PUMP() DVDGetDriveStatus()
+#endif
 extern int fn_1_45AD4(void);
 extern s32 fn_80006D1C(AvFile *arg0, void *dest, s32 size, s32 offset);
 extern void fn_1_45A58(uptr arg0);
@@ -444,6 +453,7 @@ s32 fn_1_458A0(LoadFile *file, void *dest, u32 size, u32 offset) {
         ARQPostRequest(&req, 0, 1, 1, file->entry.addr + offset, (uptr)dest, len.value, (ARQCallback)fn_1_45890);
         while (fn_1_45AD4() != 0) {
             fn_1_D3214();
+            LOAD_WAIT_PUMP();
         }
         return len.value;
     default:
@@ -988,11 +998,11 @@ s32 fn_1_45E98(const char *path, struct LoadEntry **out) {
     result = -1;
     for (i = 0; i < 0x400 && result == -1; i++, e++) {
         if ((e->flags & 0x04000000) != 0) {
-            while (fn_1_45AD4()) fn_1_D3214();
+            while (fn_1_45AD4()) { fn_1_D3214(); LOAD_WAIT_PUMP(); }
             lbl_1_bss_384D0.busy = 1;
             DCInvalidateRange((void *)lbl_1_bss_3DD28.buffer, e->size);
             ARQPostRequest(&arq, 0, 1, 1, e->addr, lbl_1_bss_3DD28.buffer, e->size, (ARQCallback)fn_1_45890);
-            while (fn_1_45AD4()) fn_1_D3214();
+            while (fn_1_45AD4()) { fn_1_D3214(); LOAD_WAIT_PUMP(); }
             hdr = (fn_1_45E98_ArcHeader *)lbl_1_bss_3DD28.buffer;
             if (!fn_8006A3DC(hdr, (struct Fn8006A3DCResult *)&res)) {
                 OSPanic(fn_1_45E98__fzgx_pool_native_lbl_1_data_6730_filename.view, 0x370, fn_1_45E98__fzgx_pool_native_lbl_1_data_6730_message);
@@ -1108,12 +1118,14 @@ int fn_1_46144(LoadEntry *archive, s32 locked, s32 named) {
     aram = archive->addr;
     while (fn_1_46144_busy()) {
         fn_1_D3214();
+        LOAD_WAIT_PUMP();
     }
     fn_1_46144__fn_1_46144_fzgx_obj_lbl_1_bss_384D0 = 1;
     DCInvalidateRange(fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4, 0x20);
     ARQPostRequest(&request, 0, 1, 1, aram, (uptr)fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4, 0x20, (ARQCallback)fn_1_45890);
     while (fn_1_46144_busy()) {
         fn_1_D3214();
+        LOAD_WAIT_PUMP();
     }
     header = (fn_1_46144_ArcHeader *)fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4;
     size = (header->size + 0x1f) & ~0x1f;
@@ -1124,6 +1136,7 @@ int fn_1_46144(LoadEntry *archive, s32 locked, s32 named) {
     ARQPostRequest(&request, 0, 1, 1, aram + offset, (uptr)(fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4 + offset), size, (ARQCallback)fn_1_45890);
     while (fn_1_46144_busy()) {
         fn_1_D3214();
+        LOAD_WAIT_PUMP();
     }
     if (fn_8006A3DC(header, &result) == 0) {
         OSReport((const char *)lbl_1_data_67D0);

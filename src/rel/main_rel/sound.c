@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game/main_rel/car_types.h"
+#include "rel/main_rel/game_task.h"
 #include "fzgx_interior.h"
 #include "rel_module.h"
 #include "dolphin/types.h"
@@ -196,7 +197,6 @@ extern u8 lbl_1_rodata_43B4[184];
 extern const f64 lbl_1_rodata_42F0;
 extern SoundObject *fn_1_86854(s8 arg0);
 extern s16 fn_1_3F0C8(void);
-extern void fn_1_3EF14(void *arg1);
 extern u8 lbl_1_bss_A88[24];
 extern u8 lbl_1_bss_CC0[152];
 extern u32 fn_1_3F854(void);
@@ -2891,16 +2891,7 @@ typedef struct {
     s32 unk_118;
 } fn_1_A24CC_Entry;
 
-typedef struct {
-    u8 pad_0[4];
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6;
-    u8 pad_7[7];
-    u8 ids[30];
-    fn_1_A24CC_Entry *entries[30];
-    u8 pad_A4[0x14C0 - 0xA4];
-} fn_1_A24CC_RaceInfo;
+typedef Obj3C30 fn_1_A24CC_RaceInfo;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -3006,9 +2997,9 @@ void fn_1_A24CC(void) {
 
     first = info.unk_6;
     for (i = 0; i < 30; i++) {
-        id = info.ids[i];
+        id = info.unk_E[i];
         flags = fn_1_864E8(id);
-        entry = info.entries[i];
+        entry = (fn_1_A24CC_Entry *)info.unk_2C[i];
         if (!(flags & 0x200)) {
             break;
         }

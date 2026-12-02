@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/mpv_context.h"
+#include "mmu_addr.h"
 #pragma use_lmw_stmw on
 
 /* --- rel/movie_module/fn_12_6ECC.c --- */
@@ -113,17 +114,17 @@ void fn_12_6FEC(u8 *arg0) {
         fn_12_33364((u32 *)arg0, (u32 *)fzgx_pool_bit_masks, 8);
     }
     memcpy(arg0 + 0x160, fzgx_pool_defaults, 32);
-    *(u32 *)(arg0 + 0x180) = (u32)(uptr)lbl_12_bss_68F4 - 16;
+    *(u32 *)(arg0 + 0x180) = FZGX_MMU_HANDLE((u8 *)lbl_12_bss_68F4 - 16);
     *(u32 *)(arg0 + 0x184) = 21;
-    *(u32 *)(arg0 + 0x188) = (u32)(uptr)lbl_12_bss_68F8 - 32;
+    *(u32 *)(arg0 + 0x188) = FZGX_MMU_HANDLE((u8 *)lbl_12_bss_68F8 - 32);
     *(u32 *)(arg0 + 0x18c) = 19;
-    *(u32 *)(arg0 + 0x190) = (u32)(uptr)lbl_12_bss_68FC - 32;
+    *(u32 *)(arg0 + 0x190) = FZGX_MMU_HANDLE((u8 *)lbl_12_bss_68FC - 32);
     *(u32 *)(arg0 + 0x194) = 18;
-    *(u32 *)(arg0 + 0x198) = (u32)(uptr)lbl_12_bss_6900 - 32;
+    *(u32 *)(arg0 + 0x198) = FZGX_MMU_HANDLE((u8 *)lbl_12_bss_6900 - 32);
     *(u32 *)(arg0 + 0x19c) = 17;
-    *(u32 *)(arg0 + 0x1a0) = (u32)(uptr)lbl_12_bss_6904 - 32;
+    *(u32 *)(arg0 + 0x1a0) = FZGX_MMU_HANDLE((u8 *)lbl_12_bss_6904 - 32);
     *(u32 *)(arg0 + 0x1a4) = 16;
-    *(u32 *)(arg0 + 0x1a8) = (u32)(uptr)lbl_12_bss_6908 - 32;
+    *(u32 *)(arg0 + 0x1a8) = FZGX_MMU_HANDLE((u8 *)lbl_12_bss_6908 - 32);
     *(u32 *)(arg0 + 0x1ac) = 15;
 }
 

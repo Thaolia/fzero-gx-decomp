@@ -39,6 +39,9 @@ void *fn_800786B0(AvDispObj *arg0, AvDispData *arg1, u8 *arg2) {
         entry += 0x60;
         i++;
     }
+#ifndef __MWERKS__
+    return result;
+#endif
 }
 
 void fn_80078768(AvDispObj *arg0, AvDispData *arg1, u8 *arg2, s32 arg3) {
