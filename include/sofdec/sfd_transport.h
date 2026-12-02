@@ -193,9 +193,9 @@ typedef struct SfdTransportHost {
  * empty unless the ring wraps) and three words they clear. Retail: seven words. */
 typedef struct SfdRingChunks {
     unsigned char *data0;
-    long len0;
+    int len0;
     unsigned char *data1;
-    long len1;
+    int len1;
     int reserved[3];
 } SfdRingChunks;
 

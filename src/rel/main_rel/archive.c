@@ -1931,7 +1931,7 @@ void fn_1_12C5E4(fn_1_12C5E4_FnData *arg) {
         p++;
         outer.value++;
     }
-    fn_80008BEC(base, 0, (uptr)(((u32)0x10000 - 0x51C0)));
+    fn_80008BEC(base, 0, (uptr)(41 * sizeof(fn_1_12C5E4_FnData)));
 }
 /* fzgx:end fn_1_12C5E4 */
 

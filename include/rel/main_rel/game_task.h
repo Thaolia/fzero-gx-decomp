@@ -33,6 +33,12 @@ struct Racer;
 typedef u32 (*GameStepFn)(struct Obj3C30 *gs);
 typedef int (*GameModeFn)(struct Obj3C30 *gs);
 
+typedef struct GameTaskVec3 {
+    f32 x;
+    f32 y;
+    f32 z;
+} GameTaskVec3;
+
 typedef struct GameTaskRecord {
     u32 time;      /* 0x00 */
     u32 lap;       /* 0x04 */
@@ -87,7 +93,8 @@ typedef struct Obj3C30 {
     u8 unk_1403;
     u8 unk_1404;
     u8 unk_1405;
-    u8 pad_1406[0x3E];
+    u8 pad_1406[0x2];
+    GameTaskVec3 unk_1408[5];
     GameTaskRecord unk_1444;
     u32 unk_1464;
     u8 unk_1468[4];
@@ -113,6 +120,7 @@ CHECK_SIZE(Obj3C30, 0x14B8);
 CHECK_OFFSET(Obj3C30, unk_A8, 0xA8);
 CHECK_OFFSET(Obj3C30, unk_D4, 0xD4);
 CHECK_OFFSET(Obj3C30, unk_1394, 0x1394);
+CHECK_OFFSET(Obj3C30, unk_1408, 0x1408);
 CHECK_OFFSET(Obj3C30, unk_1444, 0x1444);
 CHECK_OFFSET(Obj3C30, unk_1490, 0x1490);
 

@@ -751,7 +751,7 @@ static inline int sfadxt_SearchFrmTop(fn_12_20CE8_SfdHandle *handle, const unsig
             offset = latest_offset;
         }
     }
-    return offset - data;
+    return (s32)(offset - data);
 }
 
 #pragma use_lmw_stmw on
@@ -967,18 +967,19 @@ static inline int fn_12_2105C_step1(fn_12_2105C_MovieModule_u1 *m, int *out) {
     SfdRingChunks pair;
     int loc8;
     int r;
-    sptr a;
+    const unsigned char *src;
+    int a;
     int b;
 
     *out = 0;
     r = fn_12_22390( (u8 *)(fn_12_2105C_MovieModule_u1 *)(m), m->field1b7c, &pair);
-    a = (sptr)pair.data0;
+    src = pair.data0;
     b = pair.len0;
     if (r != 0) {
         return r;
     }
     *out = b;
-    s->copy(m, (const unsigned char *)a, b, &loc8);
+    s->copy(m, src, b, &loc8);
     r = fn_12_22008(m, m->field1b7c, loc8);
     a = 0;
     if (r != 0) {
@@ -1216,21 +1217,19 @@ struct fn_12_215F4_Arg2 {
 };
 
 u32 fn_12_215F4(uptr arg0, u32 arg1, struct fn_12_215F4_Arg2 *arg2) {
-    uptr v0;
+    u32 v0;
     u32 t0;
     arg2->unk_0 = 288;
-    v0 = arg0;
     if ((s32)arg1 < 288) {
     v0 = 0;
     } else {
-    if (*(u8 *)((u8 *)v0 + 0) != 128) {
+    if (*(u8 *)((u8 *)arg0 + 0) != 128) {
     v0 = 0;
     } else {
-    if (*(u8 *)((u8 *)v0 + 1) != 0) {
+    if (*(u8 *)((u8 *)arg0 + 1) != 0) {
     v0 = 0;
     } else {
-    v0 += 282;
-    t0 = ((u32)strncmp( (const char *)(uptr)(v0), (const char *)(void *)(&lbl_12_rodata_A78), 6));
+    t0 = ((u32)strncmp( (const char *)((u8 *)arg0 + 282), (const char *)(void *)(&lbl_12_rodata_A78), 6));
     v0 = t0;
     v0 = ((u32)__cntlzw(v0) >> 5);
     }

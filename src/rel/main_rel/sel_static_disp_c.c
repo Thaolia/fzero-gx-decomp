@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/data_str_at.h"
 #include "layout_check.h"
 #include "mmu_addr.h"
@@ -1241,7 +1242,7 @@ static void fn_1_14A328_fzgx_bss_layout(void) {
 #pragma section code_type ".text"
 
 void fn_1_14A328(void) {
-    Obj_1_bss_3C30 *p_lbl_1_bss_3C30;
+    Obj3C30 *p_lbl_1_bss_3C30;
     f32 v0;
     /* WARNING: compiler-diff device, not original code: MWCC keeps the address and the value in
        one variable (a second one renumbers the literals); elsewhere the address is its own. */

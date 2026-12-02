@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"

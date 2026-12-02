@@ -443,7 +443,7 @@ sptr v2;
 sptr state_value;
 s32 cursor_next;
 sptr v3;
-u32 v4;
+uptr v4;
 f32 v5;
 f64 v6;
 f32 v7;

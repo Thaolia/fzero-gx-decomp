@@ -14,7 +14,8 @@ extern int fn_12_2F1B4(u8 *base, int index);
 /* fzgx:begin fn_12_2D500 */
 
 s32 fn_12_2D500(void *arg0, s32 arg1, void **arg2) {
-    uptr v0;
+    s32 v0;
+    void **p0;
     u32 t0, t1;
     t0 = ((u32)fn_12_24990((uptr)arg0));
     v0 = t0;
@@ -23,11 +24,11 @@ s32 fn_12_2D500(void *arg0, s32 arg1, void **arg2) {
     t1 = fn_12_24A88(v0, (0xFF000000 + 279));
     v0 = t1;
     } else {
-    v0 = (uptr)SFD_TRANSPORT_CONTEXT(arg0, arg1);
-    if (v0 == 0) {
+    p0 = (void **)SFD_TRANSPORT_CONTEXT(arg0, arg1);
+    if (p0 == 0) {
     *arg2 = 0;
     } else {
-    *arg2 = *(void **)v0;
+    *arg2 = *p0;
     }
     v0 = 0;
     }

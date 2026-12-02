@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_win.h"
 #include "font.h"
@@ -2170,14 +2171,14 @@ void fn_1_15EC40(struct fn_1_15EC40_Arg0 *arg0) {
     }
     if (arg0->unk_0 & 8) {
         v7 = (arg0->unk_8 - 1) % 4;
-        v9 = (&lbl_1_bss_3C30.unk_13B4)[v7];
+        v9 = lbl_1_bss_3C30.unk_13B4[v7];
         if (!v9 || !(v12 = arg0->unk_C)) return;
         v6 = time_difference(v9, v12);
         if (v9 < v12) positive = 0;
     } else {
         v7 = (lbl_1_bss_3C30.unk_13F5 - 1) % 4;
-        v9 = (&lbl_1_bss_3C30.unk_13B4)[v7];
-        v12 = (&lbl_1_bss_3C30.unk_13D4)[v7];
+        v9 = lbl_1_bss_3C30.unk_13B4[v7];
+        v12 = lbl_1_bss_3C30.unk_13D4[v7];
         if (!v9 || !v12) return;
         v6 = time_difference(v9, v12);
         if (v9 > v12) positive = 0;

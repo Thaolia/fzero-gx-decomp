@@ -64,14 +64,13 @@ void fn_12_24970(void *work) {
 /* --- rel/movie_module/fn_12_24990.c --- */
 
 s32 fn_12_24990(uptr arg0) {
-    uptr v0;
+    s32 v0;
     lbl_12_bss_7C5C = arg0;
-    v0 = arg0;
     if (arg0 == 0) {
     v0 = -1;
     return v0;
     }
-    v0 = (-((__cntlzw(*(u32 *)((u8 *)v0 + 72)) >> 5) & 0x1));
+    v0 = (-((__cntlzw(*(u32 *)((u8 *)arg0 + 72)) >> 5) & 0x1));
     return v0;
 }
 /* fzgx:end fn_12_24990 */

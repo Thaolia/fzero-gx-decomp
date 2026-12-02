@@ -142,7 +142,7 @@ int fn_12_21D70(fn_12_21D70_MovieModule_u2 *module, int index, void *argument) {
 /* --- rel/movie_module/fn_12_21DD4.c --- */
 /* --- rel/movie_module/fn_12_21DD4.c --- */
 
-int fn_12_21DD4(void *module, int index, int value) {
+int fn_12_21DD4(void *module, int index, uptr value) {
     u8 *entry = (u8 *)module + index * 0x74;
 
     if (*(s32 *)(entry + 0x1144) == 0) {

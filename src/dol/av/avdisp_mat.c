@@ -102,7 +102,9 @@ struct Sig_fn_80075C78_fn_80075C78_Arg0 {
     u32 unk_40;
 };
 struct fn_80075908_State { u32 a[11]; };
-struct fn_80075908_Callback { u32 a[3]; struct fn_80075908_State state; };
+/* Record handed to the material hook (AvMaterialHook): the hooks read the material and the state
+   argument as pointers, so they are pointer members (offsets 4 and 8 on the 32-bit retail layout). */
+struct fn_80075908_Callback { u32 a0; void *material; void *args; struct fn_80075908_State state; };
 typedef void (*fn_80075908_Fn0)(void *);
 extern u32 fn_80072168(u32);
 extern void fn_80074D88(uptr, uptr, void *);
@@ -178,9 +180,9 @@ void fn_80075908(uptr arg0, uptr arg1) {
         fn_80074D88(arg0, (uptr)&loc_54, &loc_8);
     }
     if (lbl_801A6D40 != 0) {
-        loc_1C.a[0] = lbl_801A3220.unk_0;
-        loc_1C.a[1] = arg0;
-        loc_1C.a[2] = arg1;
+        loc_1C.a0 = lbl_801A3220.unk_0;
+        loc_1C.material = (void *)arg0;
+        loc_1C.args = (void *)arg1;
         loc_1C.state = loc_54;
         lbl_801A6D40(&loc_1C);
         loc_54 = loc_1C.state;

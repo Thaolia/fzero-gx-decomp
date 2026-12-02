@@ -1,5 +1,6 @@
 /* Retained Japan/PAL compiler inputs pending a verified whole-TU regional build. */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
@@ -213,6 +214,7 @@ extern u8 fn_1_155F8C(void);
 
 /* fzgx:begin fn_1_1421D8 noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/sel_static_disp.h"
 
 #pragma section code_type ".fzgxpool"
@@ -262,7 +264,7 @@ extern void fn_1_4AE0C(const char *, ...);
 
 void fn_1_1421D8(u32 arg0, u32 arg1) {
     u32 v8;
-    Obj_1_bss_3C30 *p_lbl_1_bss_3C30;
+    Obj3C30 *p_lbl_1_bss_3C30;
     f32 v0;
     s32 v3;
     u32 v2;
@@ -365,6 +367,7 @@ void fn_1_1424E8(u32 unused, s32 arg1) {
 
 /* fzgx:begin fn_1_142BDC noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "font.h"
 
 #pragma section code_type ".fzgxpool"
@@ -1497,6 +1500,7 @@ void fn_1_144EE8(void) {
 
 /* fzgx:begin fn_1_145B58 noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/sel_static_disp.h"
 
 extern u32 fn_1_155F7C(void);
@@ -1679,6 +1683,7 @@ void fn_1_146B5C(u32 unused, u8 *arg1) {
 
 /* fzgx:begin fn_1_147188 noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "font.h"
@@ -1809,6 +1814,7 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
 
 /* fzgx:begin fn_1_147508 noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "font.h"
 #include "rel/main_rel/sel_static_disp.h"
 
@@ -2095,6 +2101,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
 
 /* fzgx:begin fn_1_148444 noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "font.h"
 #include "rel/main_rel/sel_static_disp.h"
 
@@ -2448,6 +2455,7 @@ void fn_1_149DE8(void) {
 
 /* fzgx:begin fn_1_149E2C noprologue */
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "font.h"

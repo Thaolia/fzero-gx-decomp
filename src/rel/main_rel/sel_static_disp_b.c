@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "game/main_rel/car_types.h"
 #include "dolphin/types.h"
 #include "game/pad.h"
@@ -834,7 +835,7 @@ typedef struct {
     u32 unk_0;
     u8 pad_4[4];
     u8 unk_8;
-} Obj3C30;
+} fn_1_14A028_Obj3C30;
 
 /* fn_1_14A028 */
 typedef struct {
@@ -1818,7 +1819,7 @@ void fn_1_1420E0(void) {
 /* fzgx:begin fn_1_1421D8 */
 void fn_1_1421D8(u32 arg0, u32 arg1, u32 arg2) {
     uptr v8;
-    Obj_1_bss_3C30 *p_lbl_1_bss_3C30;
+    Obj3C30 *p_lbl_1_bss_3C30;
     f32 v0;
     s32 v3;
     uptr v2;

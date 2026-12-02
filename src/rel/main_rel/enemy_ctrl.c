@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/game_task.h"
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"

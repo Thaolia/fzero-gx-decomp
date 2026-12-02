@@ -75,7 +75,7 @@ extern void fn_80037D40(u8, u8);
 extern void fn_80007A44(void);
 extern void fn_8006CDFC(void *);
 extern void fn_8006CE1C(f32);
-extern u32 fn_800702E4(u32);
+extern uptr fn_800702E4(u32);
 extern u32 fn_800791A4(void);
 extern void OSGetSavedRegion(void *, void *);
 extern void *memset(void *, int, u32);
@@ -227,7 +227,7 @@ void fn_80005738(void) {
 }
 
 void fn_800057CC(void) {
-    u32 t0;
+    uptr t0;
     t0 = fn_800702E4(3);
     lbl_801A66CC = t0;
     fn_800791A4();

@@ -373,7 +373,7 @@ void fn_80070158(s32 useLC) {
     struct { u32 value; } offset;
     struct { uptr value; } first;
     uptr base;
-    u32 second;
+    uptr second;
     s32 i;
     if (useLC) {
         LCEnable();
@@ -407,12 +407,12 @@ void fn_80070158(s32 useLC) {
     }
 }
 
-s32 fn_800702E4(u32 arg0) {
+uptr fn_800702E4(u32 arg0) {
     s32 k;
     s32 i;
     s32 j;
     u32 n;
-    u32 result;
+    uptr result;
 
     result = 0;
     for (i = 0; i < 16; i++) {

@@ -357,13 +357,12 @@ struct fn_12_2507C_Arg0 {
 };
 
 s32 fn_12_2507C(struct fn_12_2507C_Arg0 *arg0) {
-    uptr v0;
+    s32 v0;
     u32 t0, t1;
     t0 = fn_12_6A90(SFD_MOVIE_WORK(arg0)->decoder);
     v0 = t0;
     if ((s32)t0 != 0) {
-    v0 = (uptr)arg0;
-    t1 = ((u32)fn_12_24A88( (void *)(uptr)(v0), (0xFF000000 + 3338)));
+    t1 = ((u32)fn_12_24A88( (void *)(arg0), (0xFF000000 + 3338)));
     v0 = t1;
     } else {
     v0 = 0;

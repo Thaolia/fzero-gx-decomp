@@ -3892,7 +3892,7 @@ void fn_1_CF5B0(s32 self) {
     s32 var_r31;
 
     if (((((u32 *)&lbl_1_data_3D544)[fn_1_5910()]) >> 17) & 1) {
-        fn_1_3EF14((Obj3C30 *)&lbl_1_bss_3C30);
+        fn_1_3EF14(&lbl_1_bss_3C30);
         if (lbl_1_bss_3C30.unk_0 & 0x40000) {
             var_r30 = 0;
             var_r31 = ((lbl_1_bss_3C30.unk_A4 + 0x3B) / 60 < 0) ? 0
@@ -4151,7 +4151,7 @@ void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2) {
         return;
     }
     v6 = 28;
-    if (*((u8 *)&(*((u32 *)&lbl_1_bss_3C30)) + 5) != 2) {
+    if (lbl_1_bss_3C30.unk_5 != 2) {
         v6 = 60;
     }
     if ((s32)lbl_801A66B4 == 5) {
@@ -4360,7 +4360,7 @@ void fn_1_D07C4(u32 arg0, u32 arg1) {
 /* fzgx:begin fn_1_D07E0 */
 void fn_1_D07E0(f32 arg0, f32 arg1, f32 arg2) {
 
-fn_1_D07E0_Obj_1_bss_3C30 *p_lbl_1_bss_3C30;
+Obj3C30 *p_lbl_1_bss_3C30;
 u8 v0;
 s32 v1;
 s32 v2;
@@ -4388,7 +4388,7 @@ t0 = lbl_8006D21C((s32)(182.04445f * (0.5f * arg0)));
 loc_20 = (*((fn_1_D07E0_FontDrawPacket *)&lbl_1_rodata_26F8));
 loc_20.image = (0x10000 - 27611);
 fn_1_51564(0, 0, 16, 14, 2, 5);
-p_lbl_1_bss_3C30 = &(*((fn_1_D07E0_Obj_1_bss_3C30 *)&lbl_1_bss_3C30));
+p_lbl_1_bss_3C30 = &lbl_1_bss_3C30;
 v0 = p_lbl_1_bss_3C30->unk_1405;
 v5 = 0;
 for (v1 = 0; v1 < 5; v1++) {
@@ -4414,7 +4414,7 @@ loc_20.color_add[1] = 255.0f * v16;
 loc_20.color_add[2] = 255.0f * v16;
 loc_20.color_add[3] = 0;
 loc_20.z = ((*((fn_1_D07E0_FontDrawPacket *)&lbl_1_rodata_26F8)).z - 0.05f) + (0.01f * (s32)(v12 % v5));
-fn_8006F78C((Fn183D28Vec3 *)((u8 *)&(*((fn_1_D07E0_Obj_1_bss_3C30 *)&lbl_1_bss_3C30)) + v7 * 12 + 5128), &loc_14, t0);
+fn_8006F78C((Fn183D28Vec3 *)&lbl_1_bss_3C30.unk_1408[v7], &loc_14, t0);
 v16 = (arg1 + loc_14.value0);
 loc_20.flags = 10;
 loc_20.x = v16;

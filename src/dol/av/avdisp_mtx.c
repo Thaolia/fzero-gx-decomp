@@ -404,7 +404,7 @@ extern void lbl_8006D758(void);
 extern void lbl_8006DB30(void);
 
 void fn_80074D88(uptr arg0, uptr arg1, void *lab_unused) {
-    u32 v0;
+    uptr v0;
     f32 *matrix;
     f32 v2;
     f32 v1;

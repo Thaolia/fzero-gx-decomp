@@ -852,7 +852,7 @@ typedef struct {
 typedef SoundStreams fn_1_A0680_Players;
 
 
-static inline void fn_1_A0680_send(s32 channel, uptr command, s32 value) {
+static inline void fn_1_A0680_send(s32 channel, u32 command, s32 value) {
     fn_1_A2DF4(channel, command, value);
 }
 
@@ -1220,7 +1220,7 @@ void fn_1_A0978(void) {
 
 
 
-static inline void fn_1_A0AA4_send(s32 channel, uptr command, s32 value) {
+static inline void fn_1_A0AA4_send(s32 channel, u32 command, s32 value) {
     fn_1_A2DF4(channel, command, value);
 }
 
@@ -1838,7 +1838,7 @@ __declspec(section ".fzgxpool") static void fn_1_A11EC_fzgx_bss_prime(void) {
 #endif
 
 
-static inline void sound_send_command(s32 channel, uptr command, s32 value) {
+static inline void sound_send_command(s32 channel, u32 command, s32 value) {
     fn_1_A2DF4(channel, command, value);
 }
 
@@ -3933,7 +3933,7 @@ void fn_1_A31E4(void) {
     s32 n;
     s32 count = 0;
     u8 count2;
-    sptr id;
+    s32 id;
     u32 flags;
     f32 f;
     s32 i;
@@ -3955,7 +3955,7 @@ void fn_1_A31E4(void) {
                 if ((((BssA88 *)&lbl_1_bss_A88))[i].b4) {
                     count2++;
                 }
-                f = fn_1_8652C(SND_CAR_INDEX((sptr)(id)));
+                f = fn_1_8652C(SND_CAR_INDEX(id));
                 if ((((BssCC0 *)&lbl_1_bss_CC0))[i].b4 && f > lbl_1_rodata_4540.unk_0 && fn_1_3F0C8() != 0x28) {
                     fn_80067344(1, 0x10, 0xB0270000, tbl[i].unk_2);
                     if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
@@ -4375,7 +4375,7 @@ void fn_1_A3A1C(void) {
 void fn_1_A3A1C(void) {
     SoundSlot *row;
     s8 i;
-    sptr id;
+    s32 id;
     s8 *pair;
     u32 flags;
     u8 volume;
@@ -4821,7 +4821,7 @@ static inline u8 fn_1_A4268_CountUnits(void *id) {
 }
 
 void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    sptr v0;
+    s32 v0;
     f32 v1;
     u32 j;
     u8 v23;
@@ -4854,7 +4854,7 @@ void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3) {
     if ((u32)t0 > 1) {
         for (i = 0; i < t0; i++) {
             v0 = fn_1_A4268__fzgx_pool_obj_sound_chans[i].id;
-            if ((u32)v0 != 255 && (fn_1_864E8( (sptr)(v0)) & 0x2) != 0) {
+            if ((u32)v0 != 255 && (fn_1_864E8( v0) & 0x2) != 0) {
                 v4 = i;
                 break;
             }
@@ -4863,7 +4863,7 @@ void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3) {
             v0 = fn_1_A4268__fzgx_pool_obj_sound_chans[j].id;
             if ((u32)v0 != 255) {
                 v7 = 0;
-                t2 = fn_1_86254( (int)(v0));
+                t2 = fn_1_86254( v0);
                 for (v31 = 0; v31 < 4; v31++) {
                     if ((*(u32 *)((u8 *)t2 + 0x244 + v31 * 0x5C) & 0x4) != 0) {
                         v7++;
@@ -5778,7 +5778,7 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     arg1->unk4 = 0;
 
     if (fn_80006B70(arg0, &buf) != 0) {
-        avail = ((uptr)fn_80006DE8(&buf) + 0x1f) & ~0x1f;
+        avail = (fn_80006DE8(&buf) + 0x1f) & ~0x1f;
         flag = avail;
         arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)SOUND_LINK_STR(p, 0x150), 0x48);
         flag = fn_80006D1C(&buf, arg1->unk0, flag, 0);
@@ -5788,7 +5788,7 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
             s = (Fn1A5AA0Section *)arg1->unk0;
             /* The REL header is big-endian disc data until OSLink. */
             link = ((((0x1f) + ((uptr)s)) + FZGX_BE32_LOAD(&s->unk48))) & ~0x1f;
-            sz = (link + FZGX_BE32_LOAD(&s->unk20)) - (uptr)s;
+            sz = (u32)((link + FZGX_BE32_LOAD(&s->unk20)) - (uptr)s);
 
             if (sz > avail) {
                 flag = ((s32)fn_80009CD4(s, sz, (const char *)SOUND_LINK_STR(p, 0x150), 0x55));

@@ -8,6 +8,9 @@
  "game_camera_entries": {
   "target": "GameCameraEntry"
  },
+ "lbl_1_bss_3C30": {
+  "type": "struct Obj3C30"
+ },
  "lbl_1_bss_10D8": {
   "self": "CameraParameters"
  },

@@ -5646,7 +5646,7 @@ void fn_1_EE530(void) {
  uptr object;
  v11=v37*(s32)sizeof(CarLod);
  object=*(uptr *)v8;
- fn_1_556B8(**(void ***)(object+v11+EE_CAR_OFS(lods)));
+ fn_1_556B8(**(void ***)(object+(sptr)(s32)v11+EE_CAR_OFS(lods)));
  }
  lbl_8006DAEC();
  v11=*(uptr *)v8;

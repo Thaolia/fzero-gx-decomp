@@ -27,18 +27,18 @@ void __ARQServiceQueueLo(void) {
     if (lbl_801A6A14) {
         if (lbl_801A6A14->length <= lbl_801A6A20) {
             if (lbl_801A6A14->type == 0x00)
-                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->source, lbl_801A6A14->dest,
+                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->source, (u32)lbl_801A6A14->dest,
                            lbl_801A6A14->length);
             else
-                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->dest, lbl_801A6A14->source,
+                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->dest, (u32)lbl_801A6A14->source,
                            lbl_801A6A14->length);
             lbl_801A6A1C = lbl_801A6A14->callback;
         } else {
             if (lbl_801A6A14->type == 0x00)
-                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->source, lbl_801A6A14->dest,
+                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->source, (u32)lbl_801A6A14->dest,
                            lbl_801A6A20);
             else
-                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->dest, lbl_801A6A14->source,
+                ARStartDMA(lbl_801A6A14->type, lbl_801A6A14->dest, (u32)lbl_801A6A14->source,
                            lbl_801A6A20);
         }
         lbl_801A6A14->length -= lbl_801A6A20;
@@ -65,10 +65,10 @@ void __ARQServiceQueueLo(void);
 static inline void __ARQPopTaskQueueHi(void) {
     if (lbl_801A6A00) {
         if (lbl_801A6A00->type == 0x00) {
-            ARStartDMA(lbl_801A6A00->type, lbl_801A6A00->source, lbl_801A6A00->dest,
+            ARStartDMA(lbl_801A6A00->type, lbl_801A6A00->source, (u32)lbl_801A6A00->dest,
                        lbl_801A6A00->length);
         } else {
-            ARStartDMA(lbl_801A6A00->type, lbl_801A6A00->dest, lbl_801A6A00->source,
+            ARStartDMA(lbl_801A6A00->type, lbl_801A6A00->dest, (u32)lbl_801A6A00->source,
                        lbl_801A6A00->length);
         }
         lbl_801A6A18 = lbl_801A6A00->callback;
