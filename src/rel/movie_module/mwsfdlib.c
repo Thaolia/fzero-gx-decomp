@@ -4,13 +4,13 @@
 typedef struct SfdTransportInterface SfdTransportInterface;
 
 /* The TU's string pool from lbl_12_rodata_2270. The messages read here all lie in the text words
-   of lbl_12_rodata_22C4 from at_40 on (0x94 bytes in): outside MWCC the view starts there, so it
+   of lbl_12_rodata_22C4 from 0x48 on (0x9C bytes in): outside MWCC the view starts at that text, so it
    does not rely on the link keeping 22C4 after 2270, nor on 22C4's pointer members being 4 bytes. */
 #ifdef __MWERKS__
 #define MWSFDLIB_POOL_SKIP 0
 #else
-#include "rel/movie_module/data/lbl_12_rodata_22C4.h"
-#define MWSFDLIB_POOL_SKIP 0x94
+#include "sofdec/mwsfdlib_rodata.h"
+#define MWSFDLIB_POOL_SKIP 0x9C
 #endif
 struct mwsfdlib____rodata_0 {
     union {
@@ -41,7 +41,7 @@ extern void *memset(void *, int, unsigned long);
 #ifdef __MWERKS__
 extern struct mwsfdlib____rodata_0 lbl_12_rodata_2270;
 #else
-#define lbl_12_rodata_2270 (*(struct mwsfdlib____rodata_0 *)&lbl_12_rodata_22C4.at_40)
+#define lbl_12_rodata_2270 (*(struct mwsfdlib____rodata_0 *)lbl_12_rodata_22C4.text)
 #endif
 extern u32 lbl_12_bss_1B9D8;
 extern int sprintf(char *s, const char *format, ...);
@@ -239,6 +239,7 @@ extern const SfdTransportInterface lbl_12_rodata_A18; /* SFD_tr_ad_adxt */
 extern const SfdTransportInterface lbl_12_rodata_A80; /* SFD_tr_ao_auto_p */
 extern const SfdTransportInterface lbl_12_rodata_E90; /* SFD_tr_uo */
 
+#ifdef __MWERKS__
 /* mwsfd_ver_str */
 static const char fn_12_38AF0__lbl_12_rodata_2270[0x54] =
     "\nMWSFD/GC Ver.2.73 Build:May  9 2003 15:17:37\n\0"
@@ -262,6 +263,20 @@ static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_EC[] = "SFD ERROR
 static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC[] = "1.852";
 /* incompatible_version */
 static const char fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104[] = "E011081 mwPlySfdInit: Not compatible SFD Version.";
+#else
+/* The data unit owns these objects; the per-function names alias them. */
+FZGX_OWNER(lbl_12_rodata_2270);
+#define fn_12_38AF0__lbl_12_rodata_2270 ((const char *)lbl_12_rodata_2270__fzgx_owner)
+#define fn_12_38AF0__lbl_12_rodata_22C4 (*(const SfdTransportRegistry *)lbl_12_rodata_22C4.registry)
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_3C (*(const SfdLibraryConfig *)&lbl_12_rodata_22C4.config)
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_44 (&lbl_12_rodata_22C4.siz_mwplyhn)
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_48 (lbl_12_rodata_22C4.text + (0x48 - 0x48))
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_5C (lbl_12_rodata_22C4.text + (0x5C - 0x48))
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_90 (lbl_12_rodata_22C4.text + (0x90 - 0x48))
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_EC (lbl_12_rodata_22C4.text + (0xEC - 0x48))
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC (lbl_12_rodata_22C4.text + (0xFC - 0x48))
+#define fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104 (lbl_12_rodata_22C4.text + (0x104 - 0x48))
+#endif
 
 #ifdef __MWERKS__
 static int fn_12_38AF0__lbl_12_bss_1B9D8;                       /* mwsfd_init_cnt */

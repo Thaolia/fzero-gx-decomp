@@ -2245,9 +2245,14 @@ void fn_1_FB50(fn_1_FB50_LiveCamera *camera) {
 /* fzgx:end fn_1_FB50 */
 
 /* fzgx:begin fn_1_FCB0 */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the unused f32 parameter shifts MWCC's @N numbering */
 void fn_1_FCB0(arg0, arg1)
 fn_1_FCB0_Sig_fn_1_101D0_Fn_1_101D0_State * arg0;
 f32 arg1;
+#else
+void fn_1_FCB0(fn_1_FCB0_Sig_fn_1_101D0_Fn_1_101D0_State *arg0)
+#endif
 {
     /* WARNING: compiler-diff device, not original code: s16 increment carrier; arg0->unk_6 = v30 + 1 changes 346 disassembly lines */
     s16 fzgx_value;
@@ -3734,7 +3739,7 @@ void fn_1_11E98(Cam11E98 *cam) {
     u32 i;
 
     if ((s8)fn_1_86624() == 1) {
-        fn_1_FCB0(cam);
+        fn_1_FCB0((fn_1_FCB0_Sig_fn_1_101D0_Fn_1_101D0_State *)cam);
     }
     if (cam->state == 5 || cam->state <= 1 || cam->state == 2) {
         lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;

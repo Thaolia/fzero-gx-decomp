@@ -6,15 +6,15 @@
 #include "rel/main_rel/cloth_entry.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san_d.c runs: 32 entries of 0xAC
-   bytes (the views in bg_san_d.c), the sub-object fn_1_103D28 sets up at 0x1588, and a model
-   pointer, so the 16-bit counters after it sit 4 bytes later on LP64. Hand-owned. */
+   bytes (the views in bg_san_d.c), the sub-object fn_1_103D28 sets up at 0x1588, and two model
+   handles (32-bit words: bg_common.c reads them through FZGX_MMU_ADDR). Hand-owned. */
 typedef struct BgSanDWork {
     s32 count;                /* 0x0 */
     LightClothEntry entries[32];  /* 0x4 */
     u32 unk_1584;
     u8 sub[0x225C - 0x1588];  /* 0x1588 */
     u32 unk_225C;
-    uptr unk_2260;
+    u32 unk_2260;             /* model handle, read through FZGX_MMU_ADDR */
     s16 unk_2264[4];
 } BgSanDWork;
 

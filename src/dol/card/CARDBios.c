@@ -23,7 +23,6 @@ s32 __CARDStart(s32 chan, CARDCallback txCallback, CARDCallback exiCallback);
 s32 Retry(s32 chan);
 s32 CARDUnmount(s32 chan);
 u16 *fn_8002C0B8(CARDControl *card);
-CARDDir *fn_8002C4BC(CARDControl *card);
 u16 fn_8002A744(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code */

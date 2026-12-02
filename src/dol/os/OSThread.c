@@ -7,6 +7,15 @@
 #include "sdk_addresses.h"
 #include "dol/os_thread_statics.h"
 
+/* Retail stores the entry frame in the context's 32-bit lr and gpr[3] words; a 64-bit host passes
+ * them to the platform instead (include/platform/os_hooks.h). */
+#ifdef __MWERKS__
+#define OS_THREAD_SET_ENTRY(ctx, ret, arg) (ctx)->lr = (uptr)(ret); (ctx)->gpr[3] = (uptr)(arg)
+#else
+#include "platform/os_hooks.h"
+#define OS_THREAD_SET_ENTRY(ctx, ret, arg) fzgx_platform_set_context_entry((ctx), (uptr)(ret), (uptr)(arg))
+#endif
+
 typedef volatile s32 vs32; /* fzgx-allow: S2 SDK state mutated by exception handlers */
 typedef void (*OSSwitchThreadCallback)(OSThread *from, OSThread *to);
 
@@ -59,7 +68,7 @@ void OSLoadContext(OSContext *context);
 u32 OSSaveContext(OSContext *context);
 void OSSetCurrentContext(OSContext *context);
 void OSClearContext(OSContext *context);
-void OSInitContext(OSContext *context, u32 pc, u32 sp);
+void OSInitContext(OSContext *context, uptr pc, uptr sp);
 void __OSPromoteThread(OSThread *thread, OSPriority priority);
 
 static inline void OSInitMutexQueue(OSMutexQueue *queue) {
@@ -422,9 +431,8 @@ BOOL OSCreateThread(OSThread *thread, OSThreadStartFunction func, void *param, v
     OSInitMutexQueue(&thread->queueMutex);
     *(u32 *)(stackThing - 8) = 0;
     *(u32 *)(stackThing - 4) = 0;
-    OSInitContext(&thread->context, (uptr)func, (u32)(stackThing - 8));
-    thread->context.lr = (uptr)&OSExitThread;
-    thread->context.gpr[3] = (uptr)param;
+    OSInitContext(&thread->context, (uptr)func, (uptr)(stackThing - 8));
+    OS_THREAD_SET_ENTRY(&thread->context, &OSExitThread, param);
     thread->stackBase = stack;
     thread->stackEnd = (u32 *)((uptr)stack - stackSize);
     *(thread->stackEnd) = 0xDEADBABE;

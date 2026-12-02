@@ -57,7 +57,12 @@ u32 fzgx_platform_save_context(struct OSContext *context) __attribute__((returns
 void fzgx_platform_load_context(struct OSContext *context) __attribute__((noreturn));
 void fzgx_platform_save_fpu_context(struct OSContext *context);
 void fzgx_platform_load_fpu_context(struct OSContext *context);
-void fzgx_platform_init_context(struct OSContext *context, u32 pc, u32 sp);
+/* pc and sp are host addresses: uptr, not u32 (the port adapts; context words stay retail u32). */
+void fzgx_platform_init_context(struct OSContext *context, uptr pc, uptr sp);
+/* A new thread's entry frame: the return address the entry function returns to (OSExitThread)
+ * and its first argument, both host addresses (OSCreateThread). Retail stores them in the
+ * context's 32-bit lr and gpr[3] words, which cannot hold them on a 64-bit host. */
+void fzgx_platform_set_context_entry(struct OSContext *context, uptr lr, uptr arg);
 #endif /* !__MWERKS__ */
 
 #endif

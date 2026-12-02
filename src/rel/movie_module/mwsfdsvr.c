@@ -15,13 +15,14 @@ typedef struct MwsServerBorders {
     void *leave_server_object;
 } MwsServerBorders;
 
-#ifdef __MWERKS__
+#if FZGX_RETAIL_LAYOUT
 #define MWS_WORK_BORDERS MwsServerBorders borders;
-#define MWS_BORDERS(work) (&(work)->borders)
+#define MWS_WORK_BORDERS_TAIL
 #else
 #define MWS_WORK_BORDERS unsigned char reserved_04C[0x10];
-#define MWS_BORDERS(work) ((MwsServerBorders *)((u8 *)(work) + MWS_WORK_BORDERS_OFFSET))
+#define MWS_WORK_BORDERS_TAIL unsigned char pad_1A38[MWS_WORK_BORDERS_OFFSET - 0x1A38]; MwsServerBorders borders;
 #endif
+#define MWS_BORDERS(work) (&(work)->borders)
 
 typedef struct MwsLibraryWork {
     int reserved_000;
@@ -42,8 +43,12 @@ typedef struct MwsLibraryWork {
     int error_code;
     MWS_WORK_TAIL_PAD
     MwsPlayer players[8];
+    MWS_WORK_BORDERS_TAIL
 } MwsLibraryWork;
 typedef char mwssvr_players_check[LAYOUT_OFFSETOF(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
+#if !FZGX_RETAIL_LAYOUT
+typedef char mwssvr_borders_check[LAYOUT_OFFSETOF(MwsLibraryWork, borders) == MWS_WORK_BORDERS_OFFSET ? 1 : -1];
+#endif
 typedef char mwssvr_error_check[LAYOUT_OFFSETOF(MwsLibraryWork, error_code) == MWS_WORD_ERROR_CODE * 4 ? 1 : -1];
 typedef char mwssvr_pic_check[LAYOUT_OFFSETOF(MwsLibraryWork, use_picture_user_data) == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
 

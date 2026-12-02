@@ -2022,7 +2022,12 @@ void fn_3_E6F8(void) {
                 a2 = pool_a2;
                 fn_3_2C73C(&lbl_3_bss_7EE40,CTX,&a2,&b2,&rot2,tick,10.0f);
             } else {
+#ifdef __MWERKS__
+                /* WARNING: compiler-diff device, not original code: the definition takes no parameter */
                 fn_3_E5D4(&lbl_3_bss_9F640);
+#else
+                fn_3_E5D4();
+#endif
                 lbl_8006DBAC(&matrix);
                 fn_80072558();
                 fn_1_FCFA4(CTX);

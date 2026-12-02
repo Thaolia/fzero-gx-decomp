@@ -2538,10 +2538,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime6(void) {
 #pragma section code_type ".text"
 
 
-void fn_1_788B0(lab_unused0, lab_unused1, lab_unused2)
-u32 lab_unused0;
-u32 lab_unused1;
-u16 lab_unused2;
+void fn_1_788B0(void)
 {
     Vec3 pos = { 0.0f, 0.0f, 0.0f };
     Vec3 scale = { 20.0f, 20.0f, 20.0f };

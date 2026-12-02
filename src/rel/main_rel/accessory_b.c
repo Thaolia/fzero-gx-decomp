@@ -21,12 +21,13 @@
 #endif
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/rob_car.h"
+#include "rel/main_rel/accessory_work.h"
 
 /* fn_1_107900 */
 typedef struct {
-    u8 pad_0[0xc];
-    u32 unk_c;
-    u8 pad_10[0x58];
+    u8 pad_0[ACC_GAP(flags, owner)];
+    uptr unk_c;
+    u8 pad_10[ACC_TAIL(model)];
 } Sig_fn_1_108870_fn_1_108870_AccessoryEntry;
 
 /* fn_1_107900 */
@@ -90,12 +91,12 @@ typedef struct {
 
 /* fn_1_107C74 */
 struct BgEntry {
-    u8 pad_0[0x8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     u32 unk_8;
     BgOwner *unk_C;
-    u8 pad_10[0x24];
+    u8 pad_10[ACC_GAP(model, pad_34)];
     Vec3 unk_34;
-    u8 pad_40[0x28];
+    u8 pad_40[ACC_TAIL(pad_34) - sizeof(Vec3)];
 };
 
 /* fn_1_107C74 */
@@ -122,12 +123,12 @@ typedef struct {
 
 /* fn_1_107E90 */
 typedef struct {
-    u8 unk_00[0x8];
+    u8 unk_00[ACC_GAP(flags, kind)];
     u32 unk_08;
     u8 *unk_0C;
-    u8 unk_10[0x8];
+    u8 unk_10[ACC_GAP(model, count)];
     u32 unk_18;
-    u8 unk_1C[0x8];
+    u8 unk_1C[ACC_GAP(linkCount, nodes)];
     u8 *unk_24;
 } Fn107E90Context;
 
@@ -181,11 +182,11 @@ typedef struct {
 
 /* fn_1_108128 */
 typedef struct {
-    u8 pad_00[0x10];
+    u8 pad_00[ACC_GAP(flags, model)];
     void *model;
-    u8 pad_14[0x4];
+    u8 pad_14[ACC_GAP(timer, count)];
     u32 count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn108128Entry *entries;
 } Fn108128Context;
 
@@ -226,15 +227,15 @@ typedef struct {
 
 /* fn_1_10846C */
 typedef struct {
-    u8 pad_0[0x10];
+    u8 pad_0[ACC_GAP(flags, model)];
     void *model;          /* 0x10 */
-    u8 pad_14[4];
+    u8 pad_14[ACC_GAP(timer, count)];
     u32 groupCount;       /* 0x18 */
     u32 unk_1C;           /* 0x1C */
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Group10846C *groups;  /* 0x24 */
     void *unk_28;         /* 0x28 */
-    u8 pad_2C[4];
+    u8 pad_2C[ACC_GAP(aux, src)];
     void *srcModel;       /* 0x30 */
     u8 pad_34[0x30];
     Vec3 *positions; /* 0x64 */
@@ -272,11 +273,11 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0xc];
+    u8 pad_0[ACC_GAP(flags, owner)];
     fn_1_108A90_Mgr *unk_c;
-    u8 pad_10[8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
-    u8 pad_1c[8];
+    u8 pad_1c[ACC_GAP(linkCount, nodes)];
     fn_1_108A90_Entry *entries;
 } fn_1_108A90_Self;
 
@@ -327,12 +328,12 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0x8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     s32 name_index;
     Fn1108BD0_Model *model;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 part_count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn1108BD0_Part *parts;
 } Fn1108BD0_Object;
 
@@ -365,11 +366,11 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     fn_1_108EEC_L0 *unk_c;
-    u8 pad_10[8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     fn_1_108EEC_Node *unk_24;
 } fn_1_108EEC_Arg;
 
@@ -478,9 +479,9 @@ typedef struct AccessoryEntry {
 
 /* fn_1_10A43C */
 typedef struct AccessoryObject {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     u8 *unk_24;
 } AccessoryObject;
 
@@ -540,7 +541,7 @@ typedef struct Edge_10A8D0 {
 
 /* fn_1_10A8D0 */
 typedef struct Graph_10A8D0 {
-    u8 pad[0x18];
+    u8 pad[ACC_GAP(flags, count)];
     u32 nodeCount;
     u32 edgeCount;
     u32 pad2;
@@ -596,9 +597,9 @@ typedef struct {
 
 /* fn_1_10B344 */
 typedef struct {
-    u8 _pad00[0x18];
+    u8 _pad00[ACC_GAP(flags, count)];
     u32 count;
-    u8 _pad1c[8];
+    u8 _pad1c[ACC_GAP(linkCount, nodes)];
     Entry *entries;
 } Doc;
 
@@ -749,7 +750,7 @@ typedef struct Edge10C4E4 {
 
 /* fn_1_10BA00 */
 typedef struct Graph10C4E4 {
-    u8 pad[0x18];
+    u8 pad[ACC_GAP(flags, count)];
     u32 nodeCount;
     u32 edgeCount;
     u32 pad2;
@@ -778,10 +779,10 @@ typedef struct fn_1_10D2F0_Link {
 
 /* fn_1_10BA00 */
 typedef struct fn_1_10D2F0_Obj {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 unk_18;
     u32 unk_1C;
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     fn_1_10D2F0_Entry *unk_24;
     fn_1_10D2F0_Link *unk_28;
 } fn_1_10D2F0_Obj;
@@ -863,12 +864,12 @@ typedef struct {
 
 /* fn_1_10BA00 */
 typedef struct {
-    u8 pad_0[0x10];
+    u8 pad_0[ACC_GAP(flags, model)];
     void *model;
-    u8 pad_14[4];
+    u8 pad_14[ACC_GAP(timer, count)];
     u32 groupCount;
     u32 edgeCount;
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Group10BA00 *groups;
     Edge10BA00 *edges;
 } Obj10BA00;
@@ -944,9 +945,9 @@ typedef struct Fn10C9B0Entry {
 
 /* fn_1_10C7B4 */
 typedef struct Fn10C9B0List {
-    u8 pad_00[0x18];
+    u8 pad_00[ACC_GAP(flags, count)];
     u32 count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn10C9B0Entry *entries;
 } Fn10C9B0List;
 
@@ -1005,7 +1006,7 @@ typedef struct {
 
 /* fn_1_10D2F0 */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 unk_18;
     u32 unk_1C;
     u32 pad_20;
@@ -1059,12 +1060,12 @@ typedef struct RopeOwner_10DDE4 {
 
 /* fn_1_10DDE4 */
 typedef struct Rope_10DDE4 {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     RopeOwner_10DDE4 *unk_C;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 unk_18;
     u32 unk_1C;
-    u8 pad_20[0x4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     RopeNode_10DDE4 *unk_24;
     Link_10DDE4 *unk_28;
 } Rope_10DDE4;
@@ -2688,7 +2689,7 @@ typedef struct { u8 p0[8]; u8 *base; } Inner;
 typedef struct { u8 flags; u8 pad[0xF]; Vec3 pos; f32 w; u8 rest[0x44 - 0x20]; } Ent;
 
 /* fn_1_112F40 */
-typedef struct { u8 p0[0xC]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } Obj;
+typedef struct { u8 p0[ACC_GAP(flags, owner)]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[ACC_GAP(model, count)]; u32 count; u8 p2[ACC_GAP(linkCount, nodes)]; Ent *ents; } Obj;
 
 /* fn_1_112F40 */
 typedef struct {
@@ -2712,11 +2713,11 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     Fn108EECOwner *owner;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn108EECPoint *points;
 } Fn108EECObj;
 
@@ -2812,7 +2813,7 @@ struct fn_1_12744C_Sig_fn_80077B14_fn_80077B14_Arg0 {
 };
 
 /* fn_1_112F40 */
-typedef struct { u8 p0[0xC]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } fn_1_108A90_Obj;
+typedef struct { u8 p0[ACC_GAP(flags, owner)]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[ACC_GAP(model, count)]; u32 count; u8 p2[ACC_GAP(linkCount, nodes)]; Ent *ents; } fn_1_108A90_Obj;
 
 /* fn_1_112F40 */
 struct fn_1_129D9C_fn_1_129D9C_vec {
@@ -2946,12 +2947,12 @@ typedef struct Accessory1145C8Edge {
 
 /* fn_1_1145C8 */
 typedef struct Accessory1145C8 {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     Accessory1145C8Mode *unk_C;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
     u32 edgeCount;
-    u8 pad_20[0x4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Accessory1145C8Node *nodes;
     Accessory1145C8Edge *edges;
 } Accessory1145C8;
@@ -2981,9 +2982,9 @@ typedef struct {
 
 /* fn_1_11492C */
 typedef struct {
-    u8 _pad00[0x18];
+    u8 _pad00[ACC_GAP(flags, count)];
     u32 count;
-    u8 _pad1c[8];
+    u8 _pad1c[ACC_GAP(linkCount, nodes)];
     Fn1154D0Entry *entries;
 } Fn1154D0Object;
 
@@ -3079,11 +3080,11 @@ typedef struct {
 
 /* fn_1_1171B8 */
 typedef struct {
-    u8 pad_0[8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     s32 unk_8;
-    u8 pad_C[0xC];
+    u8 pad_C[ACC_GAP(kind, count) - sizeof(u32)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Elem_1171B8 *unk_24;
 } Obj_1171B8;
 
@@ -3198,11 +3199,11 @@ typedef struct {
 
 /* fn_1_1185B4 */
 typedef struct {
-    u8 pad_0[8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     s32 unk_8;
-    u8 pad_C[0xC];
+    u8 pad_C[ACC_GAP(kind, count) - sizeof(u32)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Elem1185B4 *unk_24;
 } Obj1185B4;
 
@@ -3298,10 +3299,10 @@ typedef struct Link11B4E4 {
 
 /* fn_1_11B4E4 */
 typedef struct Obj11B4E4 {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 unk_18;
     u32 unk_1C;
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Node11B4E4 *unk_24;
     Link11B4E4 *unk_28;
 } Obj11B4E4;
@@ -3336,10 +3337,10 @@ typedef struct Edge11BFCC {
 
 /* fn_1_11BFCC */
 typedef struct Obj11BFCC {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 count;
     u32 edgeCount;
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Node11BFCC *nodes;
     Edge11BFCC *edges;
 } Obj11BFCC;
@@ -3370,9 +3371,9 @@ typedef struct {
 
 /* fn_1_11CAB4 */
 typedef struct {
-    u8 pad0[0x18];
+    u8 pad0[ACC_GAP(flags, count)];
     u32 count;
-    u8 pad1C[0x8];
+    u8 pad1C[ACC_GAP(linkCount, nodes)];
     Node_11CAB4 *nodes;
 } NodeSet;
 
@@ -3410,7 +3411,7 @@ typedef struct {
 
 /* fn_1_11D1FC */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 groupCount;
     u32 linkCount;
     u32 nodeCount;
@@ -3504,11 +3505,11 @@ typedef struct {
 
 /* fn_1_122348 */
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     Owner122348 *owner;
-    u8 pad_10[8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Group122348 *groups;
 } Obj122348;
 
@@ -3597,10 +3598,10 @@ typedef struct {
 
 /* fn_1_1244F0 */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 groupCount;
     u32 linkCount;
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Group1244F0 *groups;
     Link1244F0 *links;
 } Obj1244F0;
@@ -3639,9 +3640,9 @@ typedef struct {
 
 /* fn_1_125CE8 */
 typedef struct {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 count;
-    u8 pad_1c[0x08];
+    u8 pad_1c[ACC_GAP(linkCount, nodes)];
     fn_1_125CE8_AccessoryEntry *entries;
 } fn_1_125CE8_AccessoryData;
 
@@ -3675,10 +3676,10 @@ typedef struct ClothLink1262A4 {
 
 /* fn_1_1262A4 */
 typedef struct ClothObj1262A4 {
-    u8 pad_0[0x18];
+    u8 pad_0[ACC_GAP(flags, count)];
     u32 nodeCount;
     u32 linkCount;
-    u8 pad_20[4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     ClothNode1262A4 *nodes;
     ClothLink1262A4 *links;
 } ClothObj1262A4;
@@ -3736,9 +3737,9 @@ typedef struct {
 
 /* fn_1_127FB8 */
 typedef struct {
-    u8 _pad00[0x18];
+    u8 _pad00[ACC_GAP(flags, count)];
     u32 count;
-    u8 _pad1c[8];
+    u8 _pad1c[ACC_GAP(linkCount, nodes)];
     Fn127FB8Entry *entries;
 } Fn127FB8Object;
 

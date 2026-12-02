@@ -9,7 +9,6 @@ OSTime OSGetTime(void);
 
 void fn_80029824(s32 chan, s32 result);
 
-CARDDir *fn_8002C4BC(CARDControl *card);
 
 u16 *fn_8002C0B8(CARDControl *card);
 
@@ -25,7 +24,6 @@ s32 CARDCreateAsync(s32 chan, const char *fileName, u32 size, CARDFileInfo *file
 s32 CARDCreate(s32 channel, const char *fileName, u32 size, CARDFileInfo *fileInfo);
 
 /* --- dol/__CARDSeek.c --- */
-CARDDir *fn_8002C4BC(CARDControl *card);
 u16 *fn_8002C0B8(CARDControl *card);
 
 s32 __CARDSeek(CARDFileInfo *fileInfo, s32 length, s32 offset, CARDControl **pcard) {
@@ -117,7 +115,6 @@ error:
 }
 
 /* --- dol/CARDReadAsync.c --- */
-extern CARDDir *fn_8002C4BC(CARDControl *card);
 
 void DCInvalidateRange(void *start, u32 nBytes);
 extern void fn_80029824(s32 chan, s32 result);

@@ -14,6 +14,7 @@
 #include "psvec.h"
 #include "rel/main_rel/car.h"
 #include "rel/main_rel/motasglist.h"
+#include "rel/main_rel/driver_model.h"
 #include "dolphin/hw_regs.h"
 #include "runtime/va_list.h"
 #include "mathutil_lc.h"
@@ -110,16 +111,6 @@ typedef struct {
     u32 unk_8;
 } DriverAsset;
 
-typedef struct FnA8834Camera {
-    u8 pad_0[0x90];
-    u8 unk_90[0x48];
-    f32 unk_d8;
-    f32 unk_dc;
-    u8 pad_e0[4];
-    f32 unk_e4;
-    u8 pad_e8[0x18c - 0xe8];
-    u8 unk_18c[4];
-} FnA8834Camera;
 
 struct Sig_fn_80077B64_fn_80077B64_Arg0 {
     u8 pad_0[0x4];
@@ -170,16 +161,6 @@ typedef struct Sig_fn_80015EE8_Fn80015EE8Out {
     f32 f15;
 } Sig_fn_80015EE8_Fn80015EE8Out;
 
-typedef struct FnA861CCamera {
-    u8 pad_0[0xdc];
-    f32 yaw;      /* 0xdc */
-    f32 roll;     /* 0xe0 */
-    f32 pitch;    /* 0xe4 */
-    u8 unk_e8;
-    u8 unk_e9;
-    u8 pad_ea[0x15c - 0xea];
-    u8 unk_15c[4];
-} FnA861CCamera;
 
 typedef union {
     u8 u8;
@@ -193,13 +174,6 @@ typedef struct {
     u8 a;
 } GXColor;
 
-typedef struct FnA7E60Object {
-    u8 pad_fc[0xfc];
-    void *unk_fc;
-    s32 unk_100;
-    void *unk_104;
-    void *unk_108;
-} FnA7E60Object;
 
 typedef struct Resource {
     u8 pad_0[8];
@@ -220,21 +194,6 @@ struct fn_1_A8270_Entry {
 	u8 pad_C[0x18];
 };
 
-struct fn_1_A8270_Arg0 {
-	u8 pad_0[0xE8];
-	u8 unk_E8;
-	u8 unk_E9;
-	s16 unk_EA;
-	s16 unk_EC;
-	s16 unk_EE;
-	void *unk_F0;
-	u8 pad_F4[8];
-	struct fn_1_A8270_Entry *unk_FC;
-	s32 unk_100;
-	uptr unk_104;
-	u8 pad_108[0x24];
-	u32 *unk_12C[12];
-};
 
 typedef struct {
     f32 x;
@@ -460,55 +419,15 @@ typedef struct Fn935E4Node {
     u8 field_4c;
 } Fn935E4Node;
 
-typedef struct A7B5C_Mtx {
-u8 pad[0x30];
-} A7B5C_Mtx;
-
-typedef struct fn_1_A7B5C_Vec3 {
-f32 x;
-f32 y;
-f32 z;
-} fn_1_A7B5C_Vec3;
-
-typedef struct A7B5C_Obj {
-A7B5C_Mtx mtx[4];
-f32 unk_c0;
-f32 unk_c4;
-f32 unk_c8;
-f32 unk_cc;
-f32 unk_d0;
-f32 unk_d4;
-f32 unk_d8;
-f32 unk_dc;
-f32 unk_e0;
-f32 unk_e4;
-s8 unk_e8;
-u8 unk_e9;
-u8 pad_ea[0x10c - 0xea];
-f32 unk_10c;
-f32 unk_110;
-fn_1_A7B5C_Vec3 unk_114;
-f32 unk_120;
-f32 unk_124;
-f32 unk_128;
-A7B5C_Mtx parts[10];
-} A7B5C_Obj;
+typedef DriverModelMtx A7B5C_Mtx;
+typedef DriverModelVec3 fn_1_A7B5C_Vec3;
+typedef DriverModel A7B5C_Obj;
 
 typedef MotaSkel A7B5C_Src;
 
 typedef struct { f32 x, y, z; } fzgx_Vec;
 
-typedef struct fn_1_A89B0_Obj {
-    fzgx_Mtx mtx;           /* 0x000 */
-    fzgx_Vec pos[2][4];     /* 0x030, 0x060 */
-    u8 pad_90[0xC0 - 0x90];
-    fzgx_Vec ofs[2];        /* 0x0C0, 0x0CC */
-    u8 pad_d8[0x10C - 0xD8];
-    f32 len1;               /* 0x10C */
-    f32 len2;               /* 0x110 */
-    u8 pad_114[0x12C - 0x114];
-    fzgx_Mtx joints[7];     /* 0x12C */
-} fn_1_A89B0_Obj;
+typedef DriverModel fn_1_A89B0_Obj;
 
 typedef struct fn_1_A89B0_Arg1 {
     u8 pad_0[0x1FC];
@@ -553,7 +472,7 @@ extern s16 fn_1_12C930(s16 arg0);
 extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void *fn_1_14DD68(void *arg0);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4);
+extern void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4);
 extern u32 lbl_801A6410;
 extern void *fn_1_D3884(void *name);
 extern void fn_80006E10(const char *path);
@@ -562,7 +481,7 @@ extern u32 fn_80077D40(struct TextureList *arg0);
 extern void *fn_80071470(void *, u32);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80071718(void *value);
-extern void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1);
+extern void fn_1_A8270(DriverModel *self, s32 arg1);
 extern void fn_1_A8528(void *arg0, void *arg1);
 extern void fn_1_A7F84(void *arg0, u32 arg1);
 extern void lbl_8006DD14(void *, void *);
@@ -605,8 +524,8 @@ extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
 extern void fn_1_55FC4(f32 scale);
 extern f32 lbl_1_rodata_4A34[25];
 extern Fn1A9250Entry lbl_1_bss_70658[];
-extern void fn_1_A861C(FnA861CCamera *cam, FnA861CVehicle *veh);
-extern void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh);
+extern void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh);
+extern void fn_1_A8834(DriverModel *cam, FnA8834Vehicle *veh);
 extern void fn_1_A9420(u8 value);
 extern s32 fn_8008077C(char *buf, const char *format, __va_list args);
 extern int fn_1_A948C(const char *str);
@@ -697,7 +616,7 @@ void fn_1_A7294(Car *arg0, u32 count) {
                     psvec_add(vec, fn_1_14DD68((void *)e->unk_3A0), &tmp);
                     vec = &tmp;
                 }
-                CAR_SLOT(e, j) = (void *)fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x9e);
+                CAR_SLOT(e, j) = (void *)fn_1_4630(lbl_801A6410, sizeof(DriverModel), "driver.c", 0x9e);
                 if (CAR_SLOT(e, j) != 0) {
                     fn_1_A7E60(c, v, CAR_SLOT(e, j), e->unk_324, vec);
                 }
@@ -712,10 +631,7 @@ static char driver_texture_format[] = "%s_100.tpl";
 static char driver_texture_variant_format[] = "%s_100_cv%d.tpl";
 
 
-typedef struct Slot {
-    u8 pad_0[0x108];
-    Resource *unk_108;
-} Slot;
+typedef DriverModel Slot;
 
 
 #pragma opt_common_subs off
@@ -909,7 +825,7 @@ void fn_1_A7854(FnA7854Object *object, s32 arg1) {
         cursor = object;
         do {
             if (CAR_SLOT(cursor, 0) != 0) {
-                fn_1_A8270((struct fn_1_A8270_Arg0 *)CAR_SLOT(cursor, 0), arg1);
+                fn_1_A8270((DriverModel *)CAR_SLOT(cursor, 0), arg1);
             }
             index++;
             cursor = (FnA7854Object *)((u8 *)cursor + sizeof(void *));
@@ -930,7 +846,7 @@ void fn_1_A78CC(void) {
     offset = 0;
     do {
         *(uptr *)((u8 *)*table + offset) =
-            (uptr)fn_1_4630(lbl_801A6410, 0x30c, "driver.c", 0x147);
+            (uptr)fn_1_4630(lbl_801A6410, sizeof(DriverModel), "driver.c", 0x147);
         index++;
         offset += sizeof(uptr);
     } while (index < 0x2c);
@@ -947,7 +863,7 @@ void fn_1_A7968(void) {
     offset = 0;
     index = 0;
     do {
-        fn_1_A7E60(41, index, (FnA7E60Object *)(*(sptr *)((u8 *)*table + offset)), -1, (0));
+        fn_1_A7E60(41, index, (DriverModel *)(*(sptr *)((u8 *)*table + offset)), -1, (0));
         index++;
         offset += sizeof(sptr);
     } while (index < 44);
@@ -955,27 +871,18 @@ void fn_1_A7968(void) {
 /* fzgx:end fn_1_A7968 */
 
 /* fzgx:begin fn_1_A79D8 */
-struct fn_1_A79D8_Vec {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-};
-
-struct fn_1_A79D8_Obj {
-    u8 unk_0[0x114];
-    struct fn_1_A79D8_Vec vec;
-};
 
 
-void fn_1_A79D8(u32 arg0, struct fn_1_A79D8_Vec *arg1) {
+
+void fn_1_A79D8(u32 arg0, DriverModelVec3 *arg1) {
     uptr *table = *(uptr **)&lbl_1_bss_6F638;
-    struct fn_1_A79D8_Obj *obj = (struct fn_1_A79D8_Obj *)table[arg0];
-    struct fn_1_A79D8_Vec old = obj->vec;
+    DriverModel *obj = (DriverModel *)table[arg0];
+    DriverModelVec3 old = obj->unk_114;
 
-    obj->vec = *arg1;
+    obj->unk_114 = *arg1;
     fn_1_A8528(obj, 0);
-    fn_1_A8270( (struct fn_1_A8270_Arg0 *)(obj), (0));
-    obj->vec = old;
+    fn_1_A8270( (DriverModel *)(obj), (0));
+    obj->unk_114 = old;
 }
 /* fzgx:end fn_1_A79D8 */
 
@@ -1151,19 +1058,19 @@ obj->unk_d4 = entry->unk_50;
 obj->unk_10c = entry->unk_54;
 obj->unk_110 = entry->unk_58;
 }
-lbl_8006DBAC((u8 *)obj + 0x15c);
+lbl_8006DBAC(&obj->parts[1]);
 lbl_8006DB74(&obj->mtx[0]);
 lbl_8006DD7C();
 lbl_8006DAEC();
-lbl_8006DFC4((u8 *)obj + 0x1bc);
+lbl_8006DFC4(&obj->parts[3]);
 lbl_8006DB74(&obj->mtx[1]);
 lbl_8006DB30();
 lbl_8006DAEC();
-lbl_8006DFC4((u8 *)obj + 0x21c);
+lbl_8006DFC4(&obj->parts[5]);
 lbl_8006DB74(&obj->mtx[2]);
 lbl_8006DB30();
 lbl_8006DAEC();
-lbl_8006DFC4((u8 *)obj + 0x18c);
+lbl_8006DFC4(&obj->parts[2]);
 lbl_8006DB74(&obj->mtx[3]);
 lbl_8006DB30();
 }
@@ -1320,7 +1227,7 @@ typedef struct fn_1_95238_lbl_801A6D00 {
 
 
 // Initialize the selected car data and build its localized display values.
-void fn_1_A7E60(s8 arg0, s8 arg1, FnA7E60Object *object, s32 arg3, void *arg4) {
+void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4) {
     char buffer[0x80];
     s32 index;
     char *format_value;
@@ -1470,10 +1377,10 @@ static inline s8 tab_index(s8 c) {
 }
 
 #pragma opt_loop_invariants off
-void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
+void fn_1_A8270(DriverModel *self, s32 arg1) {
 	s32 i;
 	uptr *out;
-	uptr unk_104;
+	void *unk_104;
 	struct fn_1_A8270_Entry *ent;
 	struct fn_1_A8270_Rec *rec;
 	s32 ok;
@@ -1483,19 +1390,19 @@ void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 	out = (uptr *)fn_80077A18();
 	lbl_8006DAEC();
 	for (i = 0; i < self->unk_100; i++) {
-		ent = &self->unk_FC[i];
+		ent = &((struct fn_1_A8270_Entry *)self->unk_fc)[i];
 		rec = (struct fn_1_A8270_Rec *)fn_80071268( (void *)(unk_104), (void *)(ent->unk_4));
 		if (rec != 0) {
-			lbl_8006D9D8(&self->unk_F0);
-			mathutil_mtxA_rotate_z(self->unk_EE);
-			lab_t0 = self->unk_EA;
+			lbl_8006D9D8(&self->unk_f0);
+			mathutil_mtxA_rotate_z(self->unk_ee);
+			lab_t0 = self->unk_ea;
 			mathutil_mtxA_rotate_y(lab_t0);
-			mathutil_mtxA_rotate_x(self->unk_EC);
-			if (self->unk_E9 != 0) {
-				lbl_8006E0A4( (void *)((uptr)&lbl_1_data_35654[self->unk_E8 * 12]));
+			mathutil_mtxA_rotate_x(self->unk_ec);
+			if (self->unk_e9 != 0) {
+				lbl_8006E0A4( (void *)((uptr)&lbl_1_data_35654[self->unk_e8 * 12]));
 			}
-			if (self->unk_E9 != 0) {
-				lbl_8006E14C(((const f32 *)lbl_1_data_355A4)[self->unk_E8]);
+			if (self->unk_e9 != 0) {
+				lbl_8006E14C(((const f32 *)lbl_1_data_355A4)[self->unk_e8]);
 			}
 			ok = 1;
 			if ((rec->unk_4 & 0xC) != 0 && ent->unk_8 != 0) {
@@ -1504,7 +1411,7 @@ void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 					const s8 *str = (const s8 *)ent->unk_8;
 					u8 c = str[j];
 					s8 idx = tab_index(c);
-					out[j] = (uptr)&self->unk_12C[idx * 12];
+					out[j] = (uptr)&self->parts[idx];
 				}
 			} else if ((rec->unk_4 & 0xC) != 0) {
 				fn_80077A20(rec, 0);
@@ -1527,18 +1434,6 @@ void fn_1_A8270(struct fn_1_A8270_Arg0 *self, s32 arg1) {
 /* fzgx:end fn_1_A8270 */
 
 /* fzgx:begin fn_1_A8528 */
-typedef struct FnA8528Object {
-    u8 pad_ea[0xea];
-    s16 unk_ea;
-    s16 unk_ec;
-    s16 unk_ee;
-    f32 unk_f0;
-    f32 unk_f4;
-    f32 unk_f8;
-    u8 pad_fc[0x18];
-    u8 unk_114[0xc];
-    u8 unk_120[0x4];
-} FnA8528Object;
 
 
 
@@ -1555,19 +1450,19 @@ void fn_1_A8528(void *arg0, void *arg1) {
 
     lbl_8006DAEC();
     lbl_8006DBAC(driver_data);
-    lbl_8006E0A4(((FnA8528Object *)arg0)->unk_114);
-    lbl_8006E0A4(((FnA8528Object *)arg0)->unk_120);
+    lbl_8006E0A4(&((DriverModel *)arg0)->unk_114);
+    lbl_8006E0A4(&((DriverModel *)arg0)->unk_120);
     fn_8006F6A8(orientation);
 
-    ((FnA8528Object *)arg0)->unk_f0 = lbl_801A6D00->unk_0c;
-    ((FnA8528Object *)arg0)->unk_f4 = lbl_801A6D00->unk_1c;
-    ((FnA8528Object *)arg0)->unk_f8 = lbl_801A6D00->unk_2c;
-    ((FnA8528Object *)arg0)->unk_ec = orientation[0];
-    ((FnA8528Object *)arg0)->unk_ea = orientation[1];
-    ((FnA8528Object *)arg0)->unk_ee = orientation[2];
+    ((DriverModel *)arg0)->unk_f0 = lbl_801A6D00->unk_0c;
+    ((DriverModel *)arg0)->unk_f4 = lbl_801A6D00->unk_1c;
+    ((DriverModel *)arg0)->unk_f8 = lbl_801A6D00->unk_2c;
+    ((DriverModel *)arg0)->unk_ec = orientation[0];
+    ((DriverModel *)arg0)->unk_ea = orientation[1];
+    ((DriverModel *)arg0)->unk_ee = orientation[2];
 
-    fn_1_A861C( (FnA861CCamera *)(arg0), (FnA861CVehicle *)(arg1));
-    fn_1_A8834( (FnA8834Camera *)(arg0), (FnA8834Vehicle *)(arg1));
+    fn_1_A861C( (DriverModel *)(arg0), (FnA861CVehicle *)(arg1));
+    fn_1_A8834( (DriverModel *)(arg0), (FnA8834Vehicle *)(arg1));
     fn_1_A89B0( (fn_1_A89B0_Obj *)(arg0), (fn_1_A89B0_Arg1 *)(arg1), 1);
     fn_1_A89B0( (fn_1_A89B0_Obj *)(arg0), (fn_1_A89B0_Arg1 *)(arg1), 0);
     lbl_8006DB30();
@@ -1647,13 +1542,13 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime_a861c(void) {
 }
 #pragma section code_type ".text"
 
-void fn_1_A861C(FnA861CCamera *cam, FnA861CVehicle *veh)
+void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh)
 {
-    lbl_8006DBAC( (FnA861CCamera *)(cam));
+    lbl_8006DBAC( (DriverModel *)(cam));
     if (veh == NULL) {
-        cam->pitch = 0.0f;
-        cam->yaw = 0.0f;
-        cam->roll = 0.0f;
+        cam->unk_e4 = 0.0f;
+        cam->unk_dc = 0.0f;
+        cam->unk_e0 = 0.0f;
     } else {
         f32 rad = -veh->unk_a4 / veh->unk_b0;
         f32 turn = 0.5f * (veh->unk_b8 / veh->unk_8);
@@ -1665,7 +1560,7 @@ void fn_1_A861C(FnA861CCamera *cam, FnA861CVehicle *veh)
 
         lift = veh->unk_c0 / veh->unk_8;
 
-        cam->pitch += (f32)(0.2f * ((f32)(-30.0f * ((lift < -1.8518518209457397f ? -(1.8518518209457397f + lift) : 0.0f) / 4.166666507720947f)) - cam->pitch));
+        cam->unk_e4 += (f32)(0.2f * ((f32)(-30.0f * ((lift < -1.8518518209457397f ? -(1.8518518209457397f + lift) : 0.0f) / 4.166666507720947f)) - cam->unk_e4));
 
         locked = 0;
         if (cam->unk_e9 != 0) {
@@ -1680,19 +1575,19 @@ void fn_1_A861C(FnA861CCamera *cam, FnA861CVehicle *veh)
         } else if (yaw < -limit) {
             yaw = -limit;
         }
-        cam->yaw += (f32)(0.2f * (yaw - cam->yaw));
+        cam->unk_dc += (f32)(0.2f * (yaw - cam->unk_dc));
 
         if (roll > 30.0f) {
             roll = 30.0f;
         } else if (roll < -30.0f) {
             roll = -30.0f;
         }
-        cam->roll += (f32)(0.2f * (roll - cam->roll));
+        cam->unk_e0 += (f32)(0.2f * (roll - cam->unk_e0));
     }
-    mathutil_mtxA_rotate_z((182.04444885253906f * cam->pitch));
-    mathutil_mtxA_rotate_y((s32)(182.04444885253906f * cam->yaw));
-    mathutil_mtxA_rotate_x((s32)(182.04444885253906f * cam->roll));
-    lbl_8006DB74(cam->unk_15c);
+    mathutil_mtxA_rotate_z((182.04444885253906f * cam->unk_e4));
+    mathutil_mtxA_rotate_y((s32)(182.04444885253906f * cam->unk_dc));
+    mathutil_mtxA_rotate_x((s32)(182.04444885253906f * cam->unk_e0));
+    lbl_8006DB74(&cam->parts[1]);
 }
 /* fzgx:end fn_1_A861C */
 
@@ -1747,7 +1642,7 @@ extern void (*lbl_1_bss_71688)(void);
 /* The TU's shared literal pool (lbl_1_rodata_4A28 .. +0x58) in retail order, so the
  * function's own literals dedupe onto retail's displacements. */
 
-void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh) {
+void fn_1_A8834(DriverModel *cam, FnA8834Vehicle *veh) {
     lbl_8006DAEC();
     if (veh == NULL) {
         cam->unk_d8 = 0.0f;
@@ -1777,11 +1672,11 @@ void fn_1_A8834(FnA8834Camera *cam, FnA8834Vehicle *veh) {
         }
         cam->unk_d8 = cam->unk_d8 + (f32)(0.1f * (roll - cam->unk_d8));
     }
-    lbl_8006DFC4(cam->unk_90);
+    lbl_8006DFC4(&cam->mtx[3]);
     mathutil_mtxA_rotate_x((s32)(182.04444885253906f * (0.75f * cam->unk_dc)));
     mathutil_mtxA_rotate_y((s32)(182.04444885253906f * cam->unk_e4));
     mathutil_mtxA_rotate_z((182.04444885253906f * cam->unk_d8));
-    lbl_8006DB74(cam->unk_18c);
+    lbl_8006DB74(&cam->parts[2]);
     lbl_8006DB30();
 }
 /* fzgx:end fn_1_A8834 */
@@ -1849,9 +1744,9 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
         v = 0.0f;
     }
     if (side != 0) {
-        vec = &obj->pos[0][0].x;
+        vec = (f32 *)&obj->mtx[1];
         scale = 0.05f;
-        ofs = &obj->ofs[0];
+        ofs = (fzgx_Vec *)&obj->unk_c0;
         j1 = 3;
         j2 = 4;
         if (v > 0.0f) {
@@ -1862,9 +1757,9 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
             b = v;
         }
     } else {
-        vec = &obj->pos[1][0].x;
+        vec = (f32 *)&obj->mtx[2];
         scale = -0.05f;
-        ofs = &obj->ofs[1];
+        ofs = (fzgx_Vec *)&obj->unk_cc;
         j1 = 5;
         j2 = 6;
         if (v > 0.0f) {
@@ -1880,7 +1775,7 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
     mathutil_mtxA_rotate_x((s32)(182.04445f * (25.0f * b)));
     lbl_8006DFC4(vec);
     mathutil_mtxA_rotate_x((s32)(182.04445f * (25.0f * a)));
-    vec = &obj->joints[j1][0][0];
+    vec = (f32 *)&obj->parts[j1];
     lbl_8006DB74(vec);
 
     lbl_8006D758();
@@ -1895,7 +1790,7 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
     mathutil_mtxA_rotate_z((182.04445f * (-60.0f * v)));
     lbl_8006E0B4(-scale, 0.0f, 0.02f);
     psvec_set(&tip.x, MTXA[2][3], MTXA[1][3], MTXA[0][3]);
-    m2 = &obj->joints[j2][0][0];
+    m2 = (f32 *)&obj->parts[j2];
     lbl_8006DBAC(vec);
 
     tipy = tip.y;
@@ -1910,9 +1805,9 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
     lbl_8006D668(&dir);
     fn_1_44884( (Vec3 *)(void *)(&dir));
 
-    r1 = obj->len1;
+    r1 = obj->unk_10c;
     r1sq = r1 * r1;
-    lenDiff = r1sq - (obj->len2 * obj->len2);
+    lenDiff = r1sq - (obj->unk_110 * obj->unk_110);
     x = (lenDiff + (f32)(dist * dist)) / (2.0f * dist);
     if (r1 > x) {
         distsq = lbl_8006D0B4(r1sq - (f32)(x * x));

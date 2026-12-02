@@ -165,7 +165,8 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_3278[20] __attribute__((ali
 /* screen_effect_b.c reads the literal pool 0x3278..0x332B through one view: outside MWCC the pool
    is one object here, so that view does not depend on how the linker places the separate literals. */
 const struct {
-    f32 v_3278[20];
+    /* byte-exact entries (key, type, two floats, three bytes): the float spelling above is retail's raw words */
+    struct { s8 key; s8 type; u8 pad_2[2]; f32 unk_4; f32 unk_8; u8 unk_C; u8 unk_D; u8 unk_E; u8 pad_F; } v_3278[5];
     f32 v_32C8;
     f32 v_32CC;
     f64 v_32D0;
@@ -190,9 +191,13 @@ const struct {
     f32 v_3324;
     f32 v_3328;
 } lbl_1_rodata_3278 = {
-    {1.56340749e-36f, -200.0f, 1000.0f, 1.01557144e-38f, 4.00232317e-34f, -200.0f, 2000.0f,
-     6.65198147e-33f, 9.93057628e-35f, 0.0f, 3000.0f, 4.97966869e-25f, 1.00148357e-31f, 0.0f,
-     820.0f, 1.92246406e+28f, -1.75458095e+38f, 0.0f, 100.0f, 0.0f},
+    {
+        { 4, 5, { 0, 0 }, -200.0f, 1000.0f, 0x00, 0x6E, 0x96, 0 },
+        { 8, 5, { 0, 0 }, -200.0f, 2000.0f, 0x0A, 0x0A, 0x28, 0 },
+        { 7, 4, { 0, 0 }, 0.0f, 3000.0f, 0x17, 0x1A, 0x1D, 0 },
+        { 12, 2, { 0, 0 }, 0.0f, 820.0f, 0x6E, 0x78, 0x79, 0 },
+        { -1, 4, { 0, 0 }, 0.0f, 100.0f, 0, 0, 0, 0 },
+    },
     0.03125f,
     1.0f,
     4503601774854144.0,

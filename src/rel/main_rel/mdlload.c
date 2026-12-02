@@ -83,7 +83,20 @@ extern s32 fn_1_6EC0(u8 index);
 extern s32 fn_1_7000(void);
 extern s32 fn_1_1FB80(void *data, s32 mode);
 extern s16 fn_1_3F0C8(void);
+#ifdef __MWERKS__
 extern u32 fn_1_539CC(void *a, void *b, f32 t);
+#else
+#include "font_color.h"
+/* retail's definition returns the colour as a struct (sprite.c); AAPCS64 does not return it like an int */
+extern FontColorRGBA fn_1_539CC(const FontColorRGBA *a, const FontColorRGBA *b, f32 t);
+static inline u32 fzgx_color_mix(void *a, void *b, f32 t) {
+    FontColorRGBA c = fn_1_539CC((const FontColorRGBA *)a, (const FontColorRGBA *)b, t);
+    u32 w;
+    __builtin_memcpy(&w, &c, sizeof(w));
+    return w;
+}
+#define fn_1_539CC fzgx_color_mix
+#endif
 extern void fn_1_862A8(s32 mode, Vec3 *out);
 extern void fn_1_8636C(s32 mode, void *out);
 extern u32 fn_1_864E8(s32 mode);

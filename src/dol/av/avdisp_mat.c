@@ -63,8 +63,8 @@ void fn_80076134();
 void fn_800764A0();
 void fn_80076790();
 void fn_8007698C();
-s32 fn_80076CD4();
-void fn_80077240();
+s32 fn_80076CD4(void *, void *, sptr, void *);
+void fn_80077240(uptr, uptr, uptr);
 void fn_80077384();
 void fn_80077488();
 void fn_800775EC();
@@ -164,14 +164,14 @@ void fn_80075908(uptr arg0, uptr arg1) {
         loc_8.a[1] = 1;
     }
     if ((FZGX_BE32_LOAD((void *)arg0) & 0x80) != 0 || (s32)lbl_801A6D58 != 0) {
-        fn_80077240(arg0, &loc_54, &loc_8);
+        fn_80077240(arg0, (uptr)&loc_54, (uptr)&loc_8);
     } else {
         v0 = 4;
         v1 = 0;
         fn_8007264C(0, 10, 0, v0, v1);
         t7 = fn_80076CD4((void *)arg0, &loc_54, arg1, &loc_8);
         if (t7 == 0) {
-            fn_80077240(arg0, &loc_54, &loc_8);
+            fn_80077240(arg0, (uptr)&loc_54, (uptr)&loc_8);
         }
     }
     if ((FZGX_BE32_LOAD((void *)arg0) & 0x200) != 0) {
@@ -714,7 +714,7 @@ extern u32 lbl_801A6D44;
 extern void fn_800729B0(s32, s32, s32, s32, s32);
 
 
-s32 fn_80076CD4(void *arg0, void *arg1, sptr arg2, void *arg3, s32 arg_sp0) {
+s32 fn_80076CD4(void *arg0, void *arg1, sptr arg2, void *arg3) {
     s32 var_r5;
     void *temp_r3;
     u32 temp_r30;
@@ -854,7 +854,7 @@ block_5:
 
 
 
-void fn_80077240(u32 arg0, uptr arg1, uptr arg2) {
+void fn_80077240(uptr arg0, uptr arg1, uptr arg2) {
     u32 v0;
     if ((s8)lbl_801A3220.unk_1 != 0 || (s32)*(u32 *)(arg2) != 0 || (s32)*(u32 *)(arg2 + 4) != 0) {
     fn_800734A8(*(u32 *)(arg1), 255, 255, 4);
@@ -1279,8 +1279,15 @@ static inline u32 fn_80077BD4_entry(uptr entry) {
     return sum;
 }
 
+/* The model list the loaders return (mdlload.c's MdlModel): entries are two 32-bit handles. */
+struct fn_80077BD4_List {
+    u32 count;
+    u8 pad_4[4];
+    u8 *entries;
+};
+
 u32 fn_80077BD4(void *models) {
-    uptr arg0 = (uptr)models;
+    struct fn_80077BD4_List *arg0 = models;
     u32 off;
     u32 i;
     u32 total;
@@ -1289,8 +1296,8 @@ u32 fn_80077BD4(void *models) {
     total = 0;
     i = 0;
     off = 0;
-    while (i < *(u32 *)(arg0)) {
-        entry = *(u32 *)(*(uptr *)(arg0 + 8) + off);
+    while (i < arg0->count) {
+        entry = *(u32 *)(arg0->entries + off);
         if (entry != 0) {
             total += fn_80077BD4_entry(FZGX_MMU_ADDR(entry));
         }

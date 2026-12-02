@@ -7,7 +7,9 @@
 /* One of the 64 display records at 0x1824 of the work object (fn_1_150F74, fn_1_151054,
    fn_1_151668). Retail's record is 0x3C bytes with a 4-byte `object` slot at 0x34; on a 64-bit
    target the pointer widens and so do the record and the work object (the stage allocator takes
-   sizeof(SelStaticDispWork)). Nothing outside the display reaches the records by offset. */
+   sizeof(SelStaticDispWork)). Nothing outside the display reaches the records by offset.
+   `object` is written by bg_aur.c fn_1_15176C (the burner callback of the ELEV/aur stage objects, types
+   4 to 8): the placed object's ColiSub54 as a pointer, the stage's own host pointer. */
 struct DispObject;
 typedef struct SelStaticDispEntry {
     f32 unk_1824;

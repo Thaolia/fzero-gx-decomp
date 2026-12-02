@@ -83,7 +83,14 @@ extern void fn_1_BC29C(void);
 #define REP_BC29C_CALL() fn_1_BC29C()
 #endif
 extern void fn_1_BC310(RepMemcardReplay *replay);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail passes two more registers to this one-parameter function */
 extern void fn_1_C0510(void *arg0, u32 arg1, u32 arg2);
+#define REP_C0510_CALL() fn_1_C0510(&lbl_1_bss_8EDA4, lbl_1_bss_8ED94, (uptr)lbl_1_bss_8ED90)
+#else
+extern void fn_1_C0510(void *arg0);
+#define REP_C0510_CALL() fn_1_C0510(&lbl_1_bss_8EDA4)
+#endif
 extern void fn_1_C1394(RepMemcardReplay *replay);
 extern s32 fn_1_FA638(void);
 extern void fn_1_159440(s32 arg0, s32 arg1);
@@ -215,7 +222,7 @@ void fn_1_1549B8(void) {
     lbl_1_bss_8EDA4.unk_8 = (uptr)lbl_1_bss_8ED90;
     lbl_1_bss_8EDA4.unk_C = lbl_1_bss_8ED94;
     lbl_1_bss_8EDA4.unk_10 = 5;
-    fn_1_C0510(&lbl_1_bss_8EDA4, lbl_1_bss_8ED94, (uptr)lbl_1_bss_8ED90);
+    REP_C0510_CALL();
     lbl_1_data_49AB4 = 3;
 }
 /* fzgx:end fn_1_1549B8 */

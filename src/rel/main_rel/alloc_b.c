@@ -102,6 +102,31 @@ typedef struct {
     struct { f32 x; f32 y; } vp[4];
 } CamViewport;
 
+/* One 0x1FC-byte camera record (live_camera / game_camera_entries element), floats and bytes only. */
+typedef struct {
+    u8 pad_0[8];
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+    u8 pad_14[8];
+    f32 unk_1C;
+    u8 pad_20[0x38];
+    f32 unk_58;
+    u8 pad_5C[4];
+    f32 unk_60;
+    u8 pad_64[0x48];
+    f32 unk_AC;
+    u8 pad_B0[0x2C];
+    f32 unk_DC;
+    u8 pad_E0[0x1C];
+    f32 unk_FC;
+    u8 pad_100[0x2C];
+    f32 unk_12C;
+    u8 pad_130[0x2C];
+    u8 unk_15C[0xA0];
+} CamRecord;
+typedef char CamRecord_size_check[sizeof(CamRecord) == 0x1FC ? 1 : -1];
+
 #pragma opt_propagation off
 void fn_1_5948(u32 arg0) {
     f32 v6;
@@ -116,7 +141,7 @@ void fn_1_5948(u32 arg0) {
     void *v43;
     f32 v47;
     CameraState *v4;
-    u8 *v1;
+    CamRecord *v1;
     f32 loc_C, loc_8;
     struct Sig_fn_1_549F4_fn_1_549F4_Arg1 loc_10;
 
@@ -308,29 +333,29 @@ void fn_1_5948(u32 arg0) {
     }
     if ((arg0 == 0 && (CAM_MODE == 9 || (u8)(CAM_MODE - 9) <= 1)) ||
         (arg0 == 3 && CAM_MODE == 6)) {
-        v1 = (u8 *)FZGX_RUN(p_lbl_1_bss_F68[2], live_camera);
-        v38 = *(f32 *)(v1 + 0x58);
-        v39 = (f32 *)(v1 + 0xFC);
-        v40 = *(f32 *)(v1 + 0x60);
-        v41 = (f32 *)(v1 + 0x12C);
-        v42 = (f32 *)(v1 + 0x1C);
-        v43 = v1 + 0x15C;
+        v1 = (CamRecord *)FZGX_RUN(p_lbl_1_bss_F68[2], live_camera);
+        v38 = v1->unk_58;
+        v39 = &v1->unk_FC;
+        v40 = v1->unk_60;
+        v41 = &v1->unk_12C;
+        v42 = &v1->unk_1C;
+        v43 = v1->unk_15C;
     } else if (arg0 == 1 && CAM_MODE == 10) {
-        v1 = (u8 *)FZGX_RUN(p_lbl_1_bss_F68[1], game_camera_entries);
-        v38 = *(f32 *)(v1 + 8);
-        v39 = (f32 *)(v1 + 0xAC);
-        v40 = *(f32 *)(v1 + 0xC);
-        v41 = (f32 *)(v1 + 0xDC);
-        v42 = (f32 *)(v1 + 0x10);
-        v43 = v1 + 0x15C;
+        v1 = (CamRecord *)FZGX_RUN(p_lbl_1_bss_F68[1], game_camera_entries);
+        v38 = v1->unk_8;
+        v39 = &v1->unk_AC;
+        v40 = v1->unk_C;
+        v41 = &v1->unk_DC;
+        v42 = &v1->unk_10;
+        v43 = v1->unk_15C;
     } else {
-        v1 = (u8 *)FZGX_RUN(p_lbl_1_bss_F68[1], game_camera_entries) + arg0 * 0x1FC;
-        v38 = *(f32 *)(v1 + 8);
-        v39 = (f32 *)(v1 + 0xAC);
-        v40 = *(f32 *)(v1 + 0xC);
-        v41 = (f32 *)(v1 + 0xDC);
-        v42 = (f32 *)(v1 + 0x10);
-        v43 = v1 + 0x15C;
+        v1 = (CamRecord *)FZGX_RUN(p_lbl_1_bss_F68[1], game_camera_entries) + arg0;
+        v38 = v1->unk_8;
+        v39 = &v1->unk_AC;
+        v40 = v1->unk_C;
+        v41 = &v1->unk_DC;
+        v42 = &v1->unk_10;
+        v43 = v1->unk_15C;
     }
     if (fn_80007CDC(v42) != 0 || fn_80007D58(v41) != 0 ||
         (loc_C = v38, (*(u32 *)&loc_C & 0x7F800000) == 0x7F800000) ||

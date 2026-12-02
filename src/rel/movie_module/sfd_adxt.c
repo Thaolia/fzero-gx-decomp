@@ -4,15 +4,9 @@
 typedef struct ADXStream ADXStream;
 typedef struct ADX_AMP ADX_AMP;
 typedef struct AXRNAHandle AXRNAHandle;
-typedef struct AdxtHandle AdxtHandle;
 typedef struct LSCObject LSCObject;
 typedef struct SfdTestWork SfdTestWork;
 typedef struct AdxSjdHandle AdxSjdHandle;
-
-struct AdxtHandle {
-    unsigned char unknown_00[0x0C];
-    int field_0C;
-};
 
 typedef struct SfdTestTime {
     union {
@@ -445,7 +439,7 @@ int fn_12_20474(fn_12_20474_MovieModule_u1 *arg0) {
     movie = movie_data->decoder;
     movie_data->paused = 0;
     if (arg0->field_0050 != 1) {
-        ADXT_Pause( (ADXTHandle *)(AdxtHandle *)(movie), 0);
+        ADXT_Pause( (ADXTHandle *)(movie), 0);
         fn_12_309B8( (void *)(SfdTestWork *)(movie_module), 0);
     }
     return 0;
@@ -510,7 +504,7 @@ s32 fn_12_205BC(MovieModule_u3 *arg0, s32 *arg1, s32 *arg2) {
         return 0;
     }
     if (arg0->unk_48 == 4) {
-        lbl_12_bss_6988 = fn_8004C658( (ADXTHandle *)(AdxtHandle *)(movie));
+        lbl_12_bss_6988 = fn_8004C658( (ADXTHandle *)(movie));
         fn_8004C164( (ADXTHandle *)(void *)(movie), &x, &y);
         in.a = x;
         in.b = y;

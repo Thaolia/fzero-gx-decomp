@@ -2716,7 +2716,7 @@ extern void fn_1_862D4(u8 index, Vec3 *out);
 extern void fn_1_8658C(u8 index, Vec3 *out);
 extern void *fn_1_868C0(s8 index);
 extern void fn_1_8A168(void *);
-extern void fn_1_8A190(void *, void *);
+extern void fn_1_8A190(void *, s32);
 extern u32 fn_1_8C66C(u32 index);
 extern s32 fn_1_8C6D4(s16);
 extern s32 fn_1_8C704(s16);

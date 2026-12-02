@@ -13,6 +13,7 @@
 #undef lbl_1_data_40530
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/rob_car.h"
+#include "rel/main_rel/accessory_work.h"
 #include "rel/main_rel/cloth.h"
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/archive.h"
@@ -35,9 +36,9 @@ typedef struct {
     u32 unk_8;
     uptr unk_c;
     void *unk_10;
-    u8 pad_14[0x1C];
+    u8 pad_14[ACC_GAP(timer, src)];
     void *unk_30;
-    u8 pad_34[0x34];
+    u8 pad_34[ACC_TAIL(pad_34)];
 } Sig_fn_1_108870_fn_1_108870_AccessoryEntry;
 
 /* fn_1_107900 */
@@ -91,34 +92,19 @@ typedef struct {
 
 /* fn_1_107C74 */
 struct BgEntry {
-    u8 pad_0[0x8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     u32 unk_8;
     BgOwner *unk_C;
     void *unk_10;
-    u8 pad_14[0x1C];
+    u8 pad_14[ACC_GAP(timer, src)];
     void *unk_30;
     Vec3 unk_34;
-    u8 pad_40[0x28];
+    u8 pad_40[ACC_TAIL(pad_34) - sizeof(Vec3)];
 };
 
-/* an accessory record as the node-chain functions read it: count of 0x44-byte nodes at unk_24,
-   count of links at unk_28 */
-typedef struct {
-    u8 pad_0[0x8];
-    u32 unk_8;
-    void *unk_C;
-    void *unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u8 *unk_24;
-    u8 *unk_28;
-    void *unk_2C;
-    void *unk_30;
-    u8 pad_34[0x30];
-    Vec3 *unk_64;
-} AccessoryRaw;
+/* the accessory record as the node-chain functions read it: count of 0x44-byte nodes at `count`,
+   count of links at `linkCount` */
+typedef AccessoryWork AccessoryRaw;
 
 /* a link of fn_1_118D90's chain: two node addresses and their rest length */
 typedef struct {
@@ -127,14 +113,14 @@ typedef struct {
     f32 len;
 } AccessoryRawLink;
 enum AccessoryRawLayout {
-    ACC_KIND = (sptr)&((AccessoryRaw *)0)->unk_8,
-    ACC_OWNER = (sptr)&((AccessoryRaw *)0)->unk_C,
-    ACC_MODEL = (sptr)&((AccessoryRaw *)0)->unk_10,
-    ACC_COUNT = (sptr)&((AccessoryRaw *)0)->unk_18,
-    ACC_LINK_COUNT = (sptr)&((AccessoryRaw *)0)->unk_1C,
-    ACC_NODES = (sptr)&((AccessoryRaw *)0)->unk_24,
-    ACC_LINKS = (sptr)&((AccessoryRaw *)0)->unk_28,
-    ACC_POSITIONS = (sptr)&((AccessoryRaw *)0)->unk_64
+    ACC_KIND = ACC_AT(kind),
+    ACC_OWNER = ACC_AT(owner),
+    ACC_MODEL = ACC_AT(model),
+    ACC_COUNT = ACC_AT(count),
+    ACC_LINK_COUNT = ACC_AT(linkCount),
+    ACC_NODES = ACC_AT(nodes),
+    ACC_LINKS = ACC_AT(links),
+    ACC_POSITIONS = ACC_AT(positions)
 };
 enum AccessoryRawLinkLayout {
     ACC_LINK_SIZE = sizeof(AccessoryRawLink),
@@ -166,12 +152,12 @@ typedef struct {
 
 /* fn_1_107E90 */
 typedef struct {
-    u8 unk_00[0x8];
+    u8 unk_00[ACC_GAP(flags, kind)];
     u32 unk_08;
     struct { u8 pad_0[ROB_CAR_AT(ROB_CAR_SKEL)]; MotaSkel *unk_150; } *unk_0C;
-    u8 unk_10[0x8];
+    u8 unk_10[ACC_GAP(model, count)];
     u32 unk_18;
-    u8 unk_1C[0x8];
+    u8 unk_1C[ACC_GAP(linkCount, nodes)];
     u8 *unk_24;
 } Fn107E90Context;
 
@@ -225,11 +211,11 @@ typedef struct {
 
 /* fn_1_108128 */
 typedef struct {
-    u8 pad_00[0x10];
+    u8 pad_00[ACC_GAP(flags, model)];
     void *model;
-    u8 pad_14[0x4];
+    u8 pad_14[ACC_GAP(timer, count)];
     u32 count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn108128Entry *entries;
 } Fn108128Context;
 
@@ -316,11 +302,11 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0xc];
+    u8 pad_0[ACC_GAP(flags, owner)];
     fn_1_108A90_Mgr *unk_c;
-    u8 pad_10[8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
-    u8 pad_1c[8];
+    u8 pad_1c[ACC_GAP(linkCount, nodes)];
     fn_1_108A90_Entry *entries;
 } fn_1_108A90_Self;
 
@@ -368,12 +354,12 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0x8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     s32 name_index;
     Fn1108BD0_Model *model;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 part_count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn1108BD0_Part *parts;
 } Fn1108BD0_Object;
 
@@ -406,11 +392,11 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     fn_1_108EEC_L0 *unk_c;
-    u8 pad_10[8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     fn_1_108EEC_Node *unk_24;
 } fn_1_108EEC_Arg;
 
@@ -578,7 +564,7 @@ typedef struct Edge_10A8D0 {
 
 /* fn_1_10A8D0 */
 typedef struct Graph_10A8D0 {
-    u8 pad[0x18];
+    u8 pad[ACC_GAP(flags, count)];
     u32 nodeCount;
     u32 edgeCount;
     u32 pad2;
@@ -634,9 +620,9 @@ typedef struct {
 
 /* fn_1_10B344 */
 typedef struct {
-    u8 _pad00[0x18];
+    u8 _pad00[ACC_GAP(flags, count)];
     u32 count;
-    u8 _pad1c[8];
+    u8 _pad1c[ACC_GAP(linkCount, nodes)];
     Entry *entries;
 } Doc;
 
@@ -784,7 +770,7 @@ typedef struct Edge10C4E4 {
 
 /* fn_1_10BA00 */
 typedef struct Graph10C4E4 {
-    u8 pad[0x18];
+    u8 pad[ACC_GAP(flags, count)];
     u32 nodeCount;
     u32 edgeCount;
     u32 pad2;
@@ -976,9 +962,9 @@ typedef struct Fn10C9B0Entry {
 
 /* fn_1_10C7B4 */
 typedef struct Fn10C9B0List {
-    u8 pad_00[0x18];
+    u8 pad_00[ACC_GAP(flags, count)];
     u32 count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn10C9B0Entry *entries;
 } Fn10C9B0List;
 
@@ -1091,12 +1077,12 @@ typedef struct RopeOwner_10DDE4 {
 
 /* fn_1_10DDE4 */
 typedef struct Rope_10DDE4 {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     RopeOwner_10DDE4 *unk_C;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 unk_18;
     u32 unk_1C;
-    u8 pad_20[0x4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     RopeNode_10DDE4 *unk_24;
     Link_10DDE4 *unk_28;
 } Rope_10DDE4;
@@ -2720,7 +2706,7 @@ typedef MotaSkel Inner;
 typedef struct { u8 flags; u8 pad[0xF]; Vec3 pos; f32 w; u8 rest[0x44 - 0x20]; } Ent;
 
 /* fn_1_112F40 */
-typedef struct { u8 p0[0xC]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } Obj;
+typedef struct { u8 p0[ACC_GAP(flags, owner)]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[ACC_GAP(model, count)]; u32 count; u8 p2[ACC_GAP(linkCount, nodes)]; Ent *ents; } Obj;
 
 /* fn_1_112F40 */
 typedef struct {
@@ -2744,11 +2730,11 @@ typedef struct {
 
 /* fn_1_112F40 */
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     Fn108EECOwner *owner;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
-    u8 pad_1C[0x8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Fn108EECPoint *points;
 } Fn108EECObj;
 
@@ -2844,7 +2830,7 @@ struct fn_1_12744C_Sig_fn_80077B14_fn_80077B14_Arg0 {
 };
 
 /* fn_1_112F40 */
-typedef struct { u8 p0[0xC]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[0x8]; u32 count; u8 p2[0x8]; Ent *ents; } fn_1_108A90_Obj;
+typedef struct { u8 p0[ACC_GAP(flags, owner)]; struct { u8 p[ROB_CAR_AT(ROB_CAR_SKEL)]; Inner *in; } *c; u8 p1[ACC_GAP(model, count)]; u32 count; u8 p2[ACC_GAP(linkCount, nodes)]; Ent *ents; } fn_1_108A90_Obj;
 
 /* fn_1_112F40 */
 struct fn_1_129D9C_fn_1_129D9C_vec {
@@ -2975,12 +2961,12 @@ typedef struct Accessory1145C8Edge {
 
 /* fn_1_1145C8 */
 typedef struct Accessory1145C8 {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     Accessory1145C8Mode *unk_C;
-    u8 pad_10[0x8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
     u32 edgeCount;
-    u8 pad_20[0x4];
+    u8 pad_20[ACC_GAP(pad_20, nodes)];
     Accessory1145C8Node *nodes;
     Accessory1145C8Edge *edges;
 } Accessory1145C8;
@@ -3010,9 +2996,9 @@ typedef struct {
 
 /* fn_1_11492C */
 typedef struct {
-    u8 _pad00[0x18];
+    u8 _pad00[ACC_GAP(flags, count)];
     u32 count;
-    u8 _pad1c[8];
+    u8 _pad1c[ACC_GAP(linkCount, nodes)];
     Fn1154D0Entry *entries;
 } Fn1154D0Object;
 
@@ -3105,11 +3091,11 @@ typedef struct {
 
 /* fn_1_1171B8 */
 typedef struct {
-    u8 pad_0[8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     s32 unk_8;
-    u8 pad_C[0xC];
+    u8 pad_C[ACC_GAP(kind, count) - sizeof(u32)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Elem_1171B8 *unk_24;
 } Obj_1171B8;
 
@@ -3221,11 +3207,11 @@ typedef struct {
 
 /* fn_1_1185B4 */
 typedef struct {
-    u8 pad_0[8];
+    u8 pad_0[ACC_GAP(flags, kind)];
     s32 unk_8;
-    u8 pad_C[0xC];
+    u8 pad_C[ACC_GAP(kind, count) - sizeof(u32)];
     u32 unk_18;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Elem1185B4 *unk_24;
 } Obj1185B4;
 
@@ -3393,9 +3379,9 @@ typedef struct {
 
 /* fn_1_11CAB4 */
 typedef struct {
-    u8 pad0[0x18];
+    u8 pad0[ACC_GAP(flags, count)];
     u32 count;
-    u8 pad1C[0x8];
+    u8 pad1C[ACC_GAP(linkCount, nodes)];
     Node_11CAB4 *nodes;
 } NodeSet;
 
@@ -3522,11 +3508,11 @@ typedef struct {
 
 /* fn_1_122348 */
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[ACC_GAP(flags, owner)];
     Owner122348 *owner;
-    u8 pad_10[8];
+    u8 pad_10[ACC_GAP(model, count)];
     u32 count;
-    u8 pad_1C[8];
+    u8 pad_1C[ACC_GAP(linkCount, nodes)];
     Group122348 *groups;
 } Obj122348;
 
@@ -3754,9 +3740,9 @@ typedef struct {
 
 /* fn_1_127FB8 */
 typedef struct {
-    u8 _pad00[0x18];
+    u8 _pad00[ACC_GAP(flags, count)];
     u32 count;
-    u8 _pad1c[8];
+    u8 _pad1c[ACC_GAP(linkCount, nodes)];
     Fn127FB8Entry *entries;
 } Fn127FB8Object;
 
@@ -4979,25 +4965,25 @@ void fn_1_108920(uptr accessory) {
         }
     }
     raw = (AccessoryRaw *)accessory;
-    positions = raw->unk_64;
+    positions = raw->positions;
     if (positions != 0) {
         fn_1_46B4(lbl_801A6410.unk_0, (void *)positions, (void *)"accessory.c", 1154);
-        raw->unk_64 = 0;
+        raw->positions = 0;
     }
-    entries = raw->unk_24;
+    entries = raw->nodes;
     if (entries != 0) {
         fn_1_46B4(lbl_801A6410.unk_0, (void *)entries, (void *)"accessory.c", 1157);
-        raw->unk_24 = 0;
+        raw->nodes = 0;
     }
-    indices = raw->unk_28;
+    indices = raw->links;
     if (indices != 0) {
         fn_1_46B4(lbl_801A6410.unk_0, (void *)indices, (void *)"accessory.c", 1158);
-        raw->unk_28 = 0;
+        raw->links = 0;
     }
-    extra_data = raw->unk_2C;
+    extra_data = raw->aux;
     if (extra_data != 0) {
         fn_1_46B4(lbl_801A6410.unk_0, (void *)extra_data, (void *)"accessory.c", 1159);
-        raw->unk_2C = 0;
+        raw->aux = 0;
     }
     fn_80008BEC((void *)accessory, 0, 104);
 }
@@ -5316,7 +5302,7 @@ void fn_1_1091D4(uptr arg0) {
     t5 = ((v34 - 1) << 1) + 4;
     *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = (u32)(v34 + t5);
     v1 = lbl_801A6410;
-    t5 = ((uptr)fn_1_4630((u32)v1, (*(u32 *)(arg0 + ACC_LINK_COUNT) * sizeof(Link1091D4)), "accessory.c", 0x666));
+    t5 = ((uptr)fn_1_4630(lbl_801A6410, (*(u32 *)(arg0 + ACC_LINK_COUNT) * sizeof(Link1091D4)), "accessory.c", 0x666));
     v1 = t5;
     *(uptr *)((u8 *)arg0 + ACC_LINKS) = v1;
     {
@@ -9561,8 +9547,8 @@ void fn_1_113C58(AccessoryObjectLocal *arg0) {
         }
         lbl_8006DC20();
     }
-    sorted = fn_1_4630(lbl_801A6410[0], obj->unk_1C * 4, "accessory.c", 0x147C);
-    weights = fn_1_4630(lbl_801A6410[0], obj->unk_1C * 4, "accessory.c", 0x147D);
+    sorted = fn_1_4630(lbl_801A6410[0], obj->unk_1C * sizeof(AccessoryLink *), "accessory.c", 0x147C);
+    weights = fn_1_4630(lbl_801A6410[0], obj->unk_1C * sizeof(f32), "accessory.c", 0x147D);
     {
         f32 *weightcur;
         AccessoryLink **sortcur;
@@ -10449,13 +10435,13 @@ void fn_1_11677C(void *arg0) {
     struct { u32 a[12]; } loc_CC;
     struct { u32 a[12]; } loc_9C;
     if (lbl_1_bss_962 != 184 && arg0 != 0) {
-    v0 = (uptr)((AccessoryRaw *)arg0)->unk_10;
+    v0 = (uptr)((AccessoryRaw *)arg0)->model;
     if (v0 != 0) {
     ((sptr)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));
-    v5 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v5 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v6 = v5;
     v7 = 0;
-    while (v7 < (v8 = ((AccessoryRaw *)arg0)->unk_18)) {
+    while (v7 < (v8 = ((AccessoryRaw *)arg0)->count)) {
     if ((*(u8 *)(v6) & 1) == 0) {
     *(struct fn_1_11677C_Copy12 *)((u8 *)v6 + 28) =
         *(struct fn_1_11677C_Copy12 *)((u8 *)v6 + 16);
@@ -10468,9 +10454,9 @@ void fn_1_11677C(void *arg0) {
     v7++;
     v6 += 68;
     }
-    v13 = (uptr)((AccessoryRaw *)arg0)->unk_C;
-    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
-    v14 = lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->unk_8];
+    v13 = (uptr)((AccessoryRaw *)arg0)->owner;
+    v2 = (uptr)((AccessoryRaw *)arg0)->nodes;
+    v14 = lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->kind];
     v0 = (uptr)((BgObj *)v13)->unk_150;
     v0 = (uptr)((MotaSkel *)v0)->entries;
     v46 = (MotaBone *)v0 + v14;
@@ -10509,9 +10495,9 @@ void fn_1_11677C(void *arg0) {
     loc_90 = loc_84;
     lab_t0 = (Vec3 *)&loc_9C;
     lbl_8006DBAC((void *)lab_t0);
-    v4 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v4 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v20 = 0;
-    while (v20 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v20 < ((AccessoryRaw *)arg0)->count) {
     if ((*(u8 *)(v4) & 1) == 0) {
     v2++;
     loc_90.x += *(f32 *)(v4 + 16);
@@ -10549,9 +10535,9 @@ void fn_1_11677C(void *arg0) {
     u32 v4;
     {
     u8 *v4;
-    v4 = ((AccessoryRaw *)arg0)->unk_24;
+    v4 = ((AccessoryRaw *)arg0)->nodes;
     v41 = 0;
-    while (v41 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v41 < ((AccessoryRaw *)arg0)->count) {
     if ((*(v4) & 1) == 0) {
     lbl_8006E1B0((void *)((Vec3 *)(v4 + 40)), (void *)((Vec3 *)(v4 + 16)));
     }
@@ -10565,9 +10551,9 @@ void fn_1_11677C(void *arg0) {
     }
     {
     u8 *v4;
-    v4 = ((AccessoryRaw *)arg0)->unk_24;
+    v4 = ((AccessoryRaw *)arg0)->nodes;
     v42 = 0;
-    while (v42 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v42 < ((AccessoryRaw *)arg0)->count) {
     if ((*(v4) & 1) == 0) {
     lbl_8006E1B0((void *)((Vec3 *)(v4 + 16)), (void *)((Vec3 *)(v4 + 16)));
     }
@@ -10575,16 +10561,16 @@ void fn_1_11677C(void *arg0) {
     v4 += 68;
     }
     }
-    v43 = (uptr)((AccessoryRaw *)arg0)->unk_C;
-    v3 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v43 = (uptr)((AccessoryRaw *)arg0)->owner;
+    v3 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v4 = 0;
-    v44 = lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->unk_8];
+    v44 = lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->kind];
     v0 = (uptr)((BgObj *)v43)->unk_150;
     v45 = 0.010000000707805157f;
     v0 = (uptr)((MotaSkel *)v0)->entries;
     v46 = (MotaBone *)v0;
     v46 += v44;
-    while (v4 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v4 < ((AccessoryRaw *)arg0)->count) {
     lbl_8006DBAC((void *)((Vec3 *)v46->mtx));
     lbl_8006E1B0((void *)((Vec3 *)(v3 + 40)), (void *)((Vec3 *)&loc_50));
     v47 = *(f32 *)(v3 + 16) - loc_50.a[0];
@@ -10615,15 +10601,15 @@ void fn_1_11677C(void *arg0) {
     loc_38.a[1] = v1;
     loc_38.a[0] = 0.12399999797344208f;
     loc_38.a[2] = v1;
-    v0 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v0 = (uptr)((AccessoryRaw *)arg0)->owner;
     v0 = (uptr)((BgObj *)v0)->unk_150;
     v0 = (uptr)((MotaSkel *)v0)->entries;
     lab_t0 = (Vec3 *)((MotaBone *)v0)[1].mtx;
     lbl_8006DBAC((void *)lab_t0);
     lbl_8006E1B0((void *)((Vec3 *)&loc_38), (void *)((Vec3 *)&loc_38));
-    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v2 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v3 = 0;
-    while (v3 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v3 < ((AccessoryRaw *)arg0)->count) {
     if ((*(u8 *)(v2) & 1) == 0) {
     v1 = *(f32 *)(v2 + 16) - loc_38.a[0];
     v55 = *(f32 *)(v2 + 20) - loc_38.a[1];
@@ -10643,15 +10629,15 @@ void fn_1_11677C(void *arg0) {
     loc_20.a[1] = v1;
     loc_20.a[0] = 0.06400000303983688f;
     loc_20.a[2] = v1;
-    v0 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v0 = (uptr)((AccessoryRaw *)arg0)->owner;
     v0 = (uptr)((BgObj *)v0)->unk_150;
     v0 = (uptr)((MotaSkel *)v0)->entries;
     lab_t0 = (Vec3 *)((MotaBone *)v0)[1].mtx;
     lbl_8006DBAC((void *)lab_t0);
     lbl_8006E1B0((void *)((Vec3 *)&loc_20), (void *)((Vec3 *)&loc_20));
-    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v2 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v3 = 0;
-    while (v3 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v3 < ((AccessoryRaw *)arg0)->count) {
     if ((*(u8 *)(v2) & 1) == 0) {
     v1 = *(f32 *)(v2 + 16) - loc_20.a[0];
     v57 = *(f32 *)(v2 + 20) - loc_20.a[1];
@@ -10671,15 +10657,15 @@ void fn_1_11677C(void *arg0) {
     loc_8.a[1] = v1;
     loc_8.a[0] = 0.01600000075995922f;
     loc_8.a[2] = v1;
-    v0 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v0 = (uptr)((AccessoryRaw *)arg0)->owner;
     v0 = (uptr)((BgObj *)v0)->unk_150;
     v0 = (uptr)((MotaSkel *)v0)->entries;
     lab_t0 = (Vec3 *)((MotaBone *)v0)[1].mtx;
     lbl_8006DBAC((void *)lab_t0);
     lbl_8006E1B0((void *)((Vec3 *)&loc_8), (void *)((Vec3 *)&loc_8));
-    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v2 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v3 = 0;
-    while (v3 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v3 < ((AccessoryRaw *)arg0)->count) {
     if ((*(u8 *)(v2) & 1) == 0) {
     v1 = *(f32 *)(v2 + 16) - loc_8.a[0];
     v59 = *(f32 *)(v2 + 20) - loc_8.a[1];
@@ -10711,12 +10697,12 @@ void fn_1_11677C(void *arg0) {
     fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.05999999865889549f, v67, v67);
     v68 = 0.0f;
     fn_1_108BD0((void *)arg0, 12, 0.03700000047683716f, 0.09000000357627869f, v68, v68);
-    v69 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    v69 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v0 = 0;
     v70 = 0.8;
     v71 = 0.2;
     v72 = v69;
-    while (v0 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v0 < ((AccessoryRaw *)arg0)->count) {
     v0++;
     *(f32 *)((u8 *)v72 + 52) *= v70;
     *(f32 *)((u8 *)v72 + 56) *= v70;
@@ -10726,17 +10712,17 @@ void fn_1_11677C(void *arg0) {
     *(f32 *)((u8 *)v72 + 60) += (f64)(v71 * (f32)(*(f32 *)((u8 *)v72 + 24) - *(f32 *)((u8 *)v72 + 36)));
     v72 += 68;
     }
-    v0 = (uptr)((AccessoryRaw *)arg0)->unk_10;
+    v0 = (uptr)((AccessoryRaw *)arg0)->model;
     v3 = ((sptr)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));
-    v74 = (uptr)((AccessoryRaw *)arg0)->unk_C;
+    v74 = (uptr)((AccessoryRaw *)arg0)->owner;
     v75 = (uptr)((BgObj *)v74)->unk_150;
-    lbl_8006DBAC((void *)(((MotaSkel *)v75)->entries[lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->unk_8]].mtx));
-    v2 = (uptr)((AccessoryRaw *)arg0)->unk_24;
+    lbl_8006DBAC((void *)(((MotaSkel *)v75)->entries[lbl_1_data_3FFBC[((AccessoryRaw *)arg0)->kind]].mtx));
+    v2 = (uptr)((AccessoryRaw *)arg0)->nodes;
     v77 = 0;
-    while (v77 < ((AccessoryRaw *)arg0)->unk_18) {
+    while (v77 < ((AccessoryRaw *)arg0)->count) {
     v76 = v2;
     v4 = 0;
-    while ((s32)v4 < (s32)*(u8 *)(v2 + 2)) {
+    while ((sptr)v4 < (sptr)*(u8 *)(v2 + 2)) {
     fn_8006E250((void *)((Vec3f *)(v2 + 16)), (void *)((Vec3f *)(v3 + (*(u16 *)(v76 + 4) << 6))));
     v76 += 2;
     v4++;
@@ -11724,7 +11710,7 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
         }
         *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = 20;
         v1 = lbl_801A6410;
-        t9 = ((uptr)fn_1_4630((u32)v1, *(u32 *)(arg0 + ACC_LINK_COUNT) * ACC_LINK_SIZE, "accessory.c", 0x1c51));
+        t9 = ((uptr)fn_1_4630(lbl_801A6410, *(u32 *)(arg0 + ACC_LINK_COUNT) * ACC_LINK_SIZE, "accessory.c", 0x1c51));
         *(uptr *)((u8 *)arg0 + ACC_LINKS) = t9;
         {
             struct { uptr value; } val26;
@@ -16423,7 +16409,7 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
  }
  nn[0]=obj->groupCount/width;
  obj->unk_1C=nn[0]*(width-1)+(nn[0]-1)*width;
- obj->unk_28=(void *)((uptr)fn_1_4630(lbl_801A6410,obj->unk_1C*12,"accessory.c",0x2f44));
+ obj->unk_28=(void *)((uptr)fn_1_4630(lbl_801A6410,obj->unk_1C*sizeof(Edge),"accessory.c",0x2f44));
  edgeCount=0;
  for(i=0,p=obj->groups;i<obj->groupCount-1;i++,p++) {
   if((i+1)%width) {
@@ -16433,12 +16419,12 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
    edgeCount++;
   }
  }
- edgeCount*=12;
+ edgeCount*=sizeof(Edge);
  for(i=0,p=obj->groups;i<obj->groupCount-width;i++,p++) {
   ((Edge *)((u8 *)obj->unk_28+edgeCount))->a=p;
   ((Edge *)((u8 *)obj->unk_28+edgeCount))->b=p+width;
   ((Edge *)((u8 *)obj->unk_28+edgeCount))->distance=fn_1_1289BC((void *)((Point1024C4 *)p),(void *)((Point1024C4 *)(p+width)));
-  edgeCount+=12;
+  edgeCount+=sizeof(Edge);
  }
  }
 }

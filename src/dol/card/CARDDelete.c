@@ -2,9 +2,15 @@
 #include "types.h"
 
 void fn_80029824(s32 chan, s32 result);
-CARDDir *fn_8002C4BC(CARDControl *card);
 
 extern CARDControl lbl_80177960[2];
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+#define FN_8002EDA0_CALL(card, fileNo) fn_8002EDA0(card, fileNo)
+#else
+int fn_8002EDA0(void);
+#define FN_8002EDA0_CALL(card, fileNo) fn_8002EDA0()
+#endif
 extern s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback);
 
 void DeleteCallback(s32 chan, s32 result) {
@@ -41,7 +47,7 @@ s32 CARDFastDeleteAsync(s32 chan, s32 fileNo, CARDCallback callback) {
     if (result < 0) {
         return __CARDPutControlBlock(card, result);
     }
-    if (fn_8002EDA0(card, fileNo)) {
+    if (FN_8002EDA0_CALL(card, fileNo)) {
         return __CARDPutControlBlock(card, -1);
     }
     card->startBlock = ent->startBlock;
@@ -68,7 +74,7 @@ s32 CARDDeleteAsync(s32 chan, const char *fileName, CARDCallback callback) {
     if (result < 0) {
         return __CARDPutControlBlock(card, result);
     }
-    if (fn_8002EDA0(card, fileNo)) {
+    if (FN_8002EDA0_CALL(card, fileNo)) {
         return __CARDPutControlBlock(card, -1);
     }
     dir = fn_8002C4BC(card);

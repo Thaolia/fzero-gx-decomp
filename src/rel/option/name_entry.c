@@ -405,7 +405,19 @@ p->unk_1--;
 
 /* fzgx:begin fn_4_B528 */
 typedef struct Sig_fn_800081C8_Color { u8 r, g, b, a; } Sig_fn_800081C8_Color;
+/* WARNING: compiler-diff device, not original code: MWCC returns the blend as a packed word, AAPCS64 returns the 4-byte colour in a register only as a struct. */
+#ifdef __MWERKS__
 extern u32 fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, f32);
+#define NE_COLOR_WORD(c) (c)
+#else
+extern Sig_fn_800081C8_Color fn_800081C8(Sig_fn_800081C8_Color, Sig_fn_800081C8_Color, f32);
+static inline u32 ne_color_word(Sig_fn_800081C8_Color c) {
+    union { Sig_fn_800081C8_Color c; u32 w; } u;
+    u.c = c;
+    return u.w;
+}
+#define NE_COLOR_WORD(c) ne_color_word(c)
+#endif
 extern uptr lbl_801A63D0;
 
 /* The glyph size of each column of the name line. */
@@ -698,7 +710,7 @@ Sig_fn_800081C8_Color black = {0, 0, 0, 255};
 Sig_fn_800081C8_Color white = {255, 255, 255, 255};
 loc_10 = black;
 loc_C = white;
-v1 = fn_800081C8(loc_10, loc_C, v5);
+v1 = NE_COLOR_WORD(fn_800081C8(loc_10, loc_C, v5));
 }
 loc_18.a[14] = v1;
 fn_1_4F734((FontDrawPacket *)&loc_18);

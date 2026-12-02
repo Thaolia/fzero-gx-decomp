@@ -9,7 +9,6 @@ OSTime OSGetTime(void);
 
 void fn_80029824(s32 chan, s32 result);
 
-CARDDir *fn_8002C4BC(CARDControl *card);
 
 u16 *fn_8002C0B8(CARDControl *card);
 

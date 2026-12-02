@@ -18,7 +18,6 @@ typedef struct CARDStatExEntry {
     u32 unk_3c;
 } CARDStatExEntry;
 
-extern CARDDir *fn_8002C4BC(CARDControl *card);
 extern void *memcpy(void *, const void *, u32);
 extern s32 memcmp(uptr, uptr, u32);
 

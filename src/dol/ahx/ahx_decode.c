@@ -416,7 +416,7 @@ s32 fn_800510D8(AhxDecoder *obj) {
         col3 = COL_STEP(col3, 4);
         total++;
     }
-    fn_80050BD4(obj->unk_34C, (AhxStreamInfo *)&obj->unk_384, (u32 (*)[32])obj->unk_3B8[0], (s32 (*)[32])obj->unk_3B8[2], (s32 (*)[3][32])obj->unk_3B8[4]);
+    fn_80050BD4(obj->unk_34C, (AhxStreamInfo *)&obj->unk_384, (u32 (*)[32])(obj->unk_3B8 + 0), (s32 (*)[32])(obj->unk_3B8 + 2), (s32 (*)[3][32])(obj->unk_3B8 + 4));
     obj->unk_345 = 1;
     obj->unk_348 = 0;
     return 0;

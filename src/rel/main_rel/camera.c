@@ -1842,6 +1842,11 @@ s32 camera_get_values(f32 *value0, f32 *value1) {
 /* fzgx:end camera_get_values */
 
 /* fzgx:begin fn_1_8708 */
+typedef struct {
+    u8 pad_0[0x58];
+    f32 values[2][2];
+} fn_1_8708_View;
+
 s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
     Obj_1_bss_F68_Target **pp;
     Obj_1_bss_F68_Target *obj;
@@ -1856,8 +1861,8 @@ s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
         *value1 = lbl_1_rodata_194;
         return 1;
     }
-    *value0 = ((f32 (*)[2])((u8 *)obj + 0x58))[mode][0];
-    *value1 = ((f32 (*)[2])((u8 *)*pp + 0x58))[mode][1];
+    *value0 = ((f32 (*)[2])((fn_1_8708_View *)obj)->values)[mode][0];
+    *value1 = ((f32 (*)[2])((fn_1_8708_View *)*pp)->values)[mode][1];
     return 1;
 }
 /* fzgx:end fn_1_8708 */

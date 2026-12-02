@@ -1,4 +1,5 @@
 #include "types.h"
+#include "mmu_addr.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
@@ -385,7 +386,7 @@ static inline void lc_translate(f32 t) {
 #pragma opt_lifetimes off
 void fn_1_DC764(Handler *handler) {
     BgSanDWork *obj = handler->unk_08;
-    void *model = (void *)obj->unk_2260;
+    void *model = (void *)FZGX_MMU_ADDR(obj->unk_2260);
     s32 port;
     s32 mode;
     SanVec from;

@@ -17,7 +17,7 @@ struct AvDispCache {
 extern u8 lbl_8019E250[];
 extern u8 lbl_8019E308[];
 extern struct AvDispCache *lbl_801A6D38;
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void GXSetTevSwapModeTable(u32 table, u32 red, u32 green, u32 blue, u32 alpha);
 extern void GXSetTevIndirect(s32, s32, s32, s32, s32, s32, s32, u8, u8, s32);
 extern void fn_800794F0(void *, void *, int);

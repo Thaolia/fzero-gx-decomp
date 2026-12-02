@@ -1190,7 +1190,7 @@ void fn_3_10B68(void) {
     fn_1_A2D84((0xA9010000 + 512));
     }
     v1 = (((u8 *)&lbl_3_bss_7EDD8 + (lbl_3_bss_7EDD8.unk_15 << 2)));
-    *(u32 *)((u8 *)v1 + 44) = 0;
+    (&((Obj_3_bss_7EDD8 *)v1)->unk_2C)[0] = 0;
     } else {
     if (((lbl_1_bss_9F8[(*(u8 *)&p_lbl_3_bss_7EDD8->unk_14)].unk_8 >> 8) & 0x1) != 0 && (s32)lbl_3_bss_7EDD8.unk_18 != 0) {
     fn_1_A2D84((0xA9010000 + 256));

@@ -19,9 +19,9 @@ typedef struct PTE {
 
 void fn_80007664(PTE *pte, u32 ea, u32 pa);
 
-extern u32 OSGetArenaHi(void);
-extern void OSSetArenaHi(u32);
-extern void *memset(void *, int, u32);
+extern void *OSGetArenaHi(void);
+extern void OSSetArenaHi(void *);
+extern void *memset(void *, int, size_t);
 extern uptr fn_80007730(u32);
 extern uptr fn_800077E0(u32);
 extern void OSPanic(u8 *, s32, u8 *, ...);
@@ -62,21 +62,21 @@ static inline u8 *page_span(void *base) {
 
 /* Original VM initialization routine: C arena/page-table setup wrapping SDR1/SR/DBAT asm. */
 void fn_800071B8(void) {
-    u32 arena;
+    uptr arena;
     u32 i;
 
     lbl_801A6714 = 1;
-    arena = OSGetArenaHi();
+    arena = (uptr)OSGetArenaHi();
     arena -= 0x40000;
     arena &= ~0x3FFFF;
-    OSSetArenaHi(arena);
+    OSSetArenaHi((void *)arena);
     lbl_801A671C = 0x1000;
     if (lbl_801A6CE0 & 8) {
         arena = lbl_801A6CF8;
         lbl_801A671C *= 4;
         lbl_801A6718 = lbl_801A671C * 0x40;
         arena -= lbl_801A6718;
-        arena &= ~(lbl_801A6718 - 1);
+        arena &= ~(uptr)(lbl_801A6718 - 1);
         lbl_801A6CF8 = arena;
     } else {
         lbl_801A6718 = lbl_801A671C * 0x40;

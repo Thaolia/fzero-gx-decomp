@@ -5,6 +5,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ghost.h"
 #include "rel/main_rel/ghost_state.h"
+#include "rel/main_rel/card_request.h"
 #include "rel/main_rel/loadfile.h"
 #include "game/pad.h"
 #include "rel/main_rel/phys.h"
@@ -100,7 +101,8 @@ typedef void (*Cb)(void *, ...);
 typedef struct {
     u32 unk_0;
     u8 unk_4;
-    u8 pad_5[0xF];
+    u8 pad_5[3];
+    CardRequestBuf buf;
     u8 unk_14;
     u8 pad_15[0x33];
 } fn_1_EF4F8_Obj_1_bss_7ECB4;
@@ -701,7 +703,7 @@ extern void fn_80074A6C(void);
 extern int __abs(int);
 extern u8 fn_1_3F114(void);
 extern void fn_1_C0510(void *);
-extern void fn_1_B9DE8(Obj_1_bss_7ECB4 *obj);
+extern void fn_1_B9DE8(fn_1_EF4F8_Obj_1_bss_7ECB4 *obj);
 extern u32 fn_1_B7C5C(void);
 extern void fn_1_C1394(void *state);
 extern const f32 lbl_1_rodata_6D44;
@@ -6150,7 +6152,7 @@ void fn_1_EF488(void) {
     fn_1_EE530();
     if (!fn_1_B7C00()) {
         fn_1_B9BE0();
-        fn_1_B9DE8((Obj_1_bss_7ECB4 *)&lbl_1_bss_7ECB4);
+        fn_1_B9DE8((fn_1_EF4F8_Obj_1_bss_7ECB4 *)&lbl_1_bss_7ECB4);
         lbl_1_bss_7ECB4.unk_0 = 4;
         lbl_1_bss_7ECB4.unk_4 = 9;
         lbl_1_bss_7EA00[0] = 0;

@@ -119,6 +119,27 @@ typedef struct AdxSjeHandle {
     u8 reserved_2EF;
 } AdxSjeHandle;
 
+/* Field of the encoder handle: the original byte offset under MWCC, the member elsewhere (pointer
+   members widen the handle on LP64). */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: member spellings renumber MWCC's @N literals */
+#define ADXSJE_FIELD(type, p, member, off) (*(type *)((u8 *)(p) + (off)))
+#define ADXSJE_PPC_scale 0x290
+#define ADXSJE_PPC_enc0 0x2A8
+#define ADXSJE_PPC_enc4 0x2AC
+#define ADXSJE_PPC_enc8 0x2B0
+#define ADXSJE_PPC_enc12 0x2B4
+#define ADXSJE_AT(p, member, tag) ((p) + ADXSJE_PPC_##tag)
+#else
+#define ADXSJE_FIELD(type, p, member, off) ((p)->member)
+#define ADXSJE_EXTRA_scale 0
+#define ADXSJE_EXTRA_enc0 0
+#define ADXSJE_EXTRA_enc4 4
+#define ADXSJE_EXTRA_enc8 8
+#define ADXSJE_EXTRA_enc12 12
+#define ADXSJE_AT(p, member, tag) ((p) + ((uptr) & ((AdxSjeHandle *)0)->member) + ADXSJE_EXTRA_##tag)
+#endif
+
 extern void *memset(void *, int, unsigned long);
 extern void *memcpy(void *, const void *, unsigned long);
 static inline void *adxsje_memcpy16(void *d, const void *s, u16 n) { return memcpy(d, s, n); }
@@ -127,10 +148,15 @@ struct fn_80048340_stream;
 s32 fn_80048340(AdxSjeHandle *, struct fn_80048340_stream *);
 s32 fn_80049728(AdxSjeHandle *);
 s32 fn_80049958(AdxSjeHandle *);
-struct fn_80049BF4_Arg0;
-u32 fn_80049BF4(struct fn_80049BF4_Arg0 *);
+#ifdef __MWERKS__
+#define FN_80049BF4_ARG0 struct fn_80049BF4_Arg0
+FN_80049BF4_ARG0;
+#else
+#define FN_80049BF4_ARG0 AdxSjeHandle
+#endif
+u32 fn_80049BF4(FN_80049BF4_ARG0 *);
 void fn_800478C0(AdxSjeHandle *encoder);
-void fn_80047A50(void *);
+void fn_80047A50(AdxSjeHandle *);
 
 /* file-scope objects of the retail TU, in retail order */
 u32 lbl_8017B5A8[4];
@@ -235,23 +261,25 @@ void fn_800478C0(AdxSjeHandle *encoder) {
     }
 }
 
-void fn_80047A50(void *arg0) {
+void fn_80047A50(AdxSjeHandle *arg0) {
     s32 temp_r3;
 
 loop_1:
-    if ((s8) (*(u8 *)((u8 *)(arg0) + 3)) == 0) {
+    if ((s8) ADXSJE_FIELD(u8, arg0, stopped, 3) == 0) {
 loop_2:
         temp_r3 = fn_80049958((AdxSjeHandle *)(arg0));
         if (temp_r3 != 0) {
-            (*(s32 *)((u8 *)(arg0) + 44)) = (s32) ((*(s32 *)((u8 *)(arg0) + 44)) + temp_r3);
-            if ((s32) (*(s32 *)((u8 *)(arg0) + 48)) >= (s32) (*(s32 *)((u8 *)(arg0) + 60))) {
-                (*(u8 *)((u8 *)(arg0) + 3)) = 1U;
+            ADXSJE_FIELD(s32, arg0, output_length, 44) =
+                (s32)(ADXSJE_FIELD(s32, arg0, output_length, 44) + temp_r3);
+            if ((s32)ADXSJE_FIELD(s32, arg0, sample_position, 48) >=
+                (s32)ADXSJE_FIELD(s32, arg0, sample_count, 60)) {
+                ADXSJE_FIELD(u8, arg0, stopped, 3) = 1U;
                 goto loop_1; /* Preserves the retail branch. */
             }
             goto loop_2; /* Preserves the retail branch. */
         }
     } else if (fn_80049728((AdxSjeHandle *)(arg0)) > 0) {
-        (*(s8 *)((u8 *)(arg0) + 1)) = 3;
+        ADXSJE_FIELD(s8, arg0, status, 1) = 3;
     }
 }
 
@@ -950,11 +978,12 @@ s32 fn_80049958(AdxSjeHandle *encoder) {
         if (encoded_samples == 0) {
             break;
         }
-        total_size += fn_80049BF4((struct fn_80049BF4_Arg0 *)encoder);
+        total_size += fn_80049BF4((FN_80049BF4_ARG0 *)encoder);
     } while (encoder->sample_position < encoder->sample_count);
     return total_size;
 }
 
+#ifdef __MWERKS__
 typedef struct fn_80049BF4_Vtbl {
     u8 pad_0[0x18];
     void (*unk18)(void *, s32, s32, void *);
@@ -975,14 +1004,27 @@ struct fn_80049BF4_Arg0 {
     u8 pad_0[0xC];
     fn_80049BF4_Obj *unk_C;
 };
+#define FN_80049BF4_OUTPUT(a) ((a)->unk_C)
+#define FN_80049BF4_SIZE(b) ((b).size)
+#define FN_80049BF4_CHUNK_GET(o, n, c) ((o)->vtbl->unk18((o), 0, (n), (c)))
+#define FN_80049BF4_CHUNK_UNGET(o, c) ((o)->vtbl->unk1C((o), 0, (c)))
+#define FN_80049BF4_CHUNK_PUT(o, c) ((o)->vtbl->unk20((o), 1, (c)))
+#else
+typedef SJ fn_80049BF4_Obj;
+typedef SJCK fn_80049BF4_Buf;
+#define FN_80049BF4_OUTPUT(a) ((a)->output)
+#define FN_80049BF4_SIZE(b) ((b).len)
+#define FN_80049BF4_CHUNK_GET(o, n, c) ((o)->interface->get_chunk((o), 0, (n), (c)))
+#define FN_80049BF4_CHUNK_UNGET(o, c) ((o)->interface->unget_chunk((o), 0, (c)))
+#define FN_80049BF4_CHUNK_PUT(o, c) ((o)->interface->put_chunk((o), 1, (c)))
+#endif
 
-
-u32 fn_80049BF4(struct fn_80049BF4_Arg0 *arg0) {
+u32 fn_80049BF4(FN_80049BF4_ARG0 *arg0) {
     u8 *p1 = (u8 *)arg0;
     u8 *p2 = (u8 *)arg0;
     s32 i = 0;
     u32 sum = 0;
-    fn_80049BF4_Obj *v0 = arg0->unk_C;
+    fn_80049BF4_Obj *v0 = FN_80049BF4_OUTPUT(arg0);
     s16 v5;
     s16 d;
     s32 x;
@@ -992,40 +1034,40 @@ u32 fn_80049BF4(struct fn_80049BF4_Arg0 *arg0) {
     fn_80049BF4_Buf b3;
     u8 b8[4];
 
-    while (i < (s32)*(u32 *)((u8 *)arg0 + 0x58)) {
-        v5 = *(s16 *)((u8 *)arg0 + 0x2D0);
-        d = *(s16 *)(p1 + 0x290) - 1;
+    while (i < (s32)ADXSJE_FIELD(u32, arg0, channel_count, 0x58)) {
+        v5 = ADXSJE_FIELD(s16, arg0, random_seed, 0x2D0);
+        d = *(s16 *)ADXSJE_AT(p1, scale, scale) - 1;
         x = d ^ v5;
-        *(s16 *)((u8 *)arg0 + 0x2D0) =
-            (s16)(*(s16 *)((u8 *)arg0 + 0x2D4) + v5 * *(s16 *)((u8 *)arg0 + 0x2D2));
-        *(s16 *)((u8 *)arg0 + 0x2D0) = *(s16 *)((u8 *)arg0 + 0x2D0) & 0x7FFF;
-        if (*(s32 *)(p2 + 0x2A8) == 0 && *(s32 *)(p2 + 0x2AC) == 0 &&
-            *(s32 *)(p2 + 0x2B0) == 0 && *(s32 *)(p2 + 0x2B4) == 0) {
+        ADXSJE_FIELD(s16, arg0, random_seed, 0x2D0) =
+            (s16)(ADXSJE_FIELD(s16, arg0, random_increment, 0x2D4) + v5 * ADXSJE_FIELD(s16, arg0, random_multiplier, 0x2D2));
+        ADXSJE_FIELD(s16, arg0, random_seed, 0x2D0) = ADXSJE_FIELD(s16, arg0, random_seed, 0x2D0) & 0x7FFF;
+        if (*(s32 *)ADXSJE_AT(p2, encoded, enc0) == 0 && *(s32 *)ADXSJE_AT(p2, encoded, enc4) == 0 &&
+            *(s32 *)ADXSJE_AT(p2, encoded, enc8) == 0 && *(s32 *)ADXSJE_AT(p2, encoded, enc12) == 0) {
             x = 0;
         }
         v7 = (s16)x;
         b8[0] = (s32)v7 >> 8;
-        v0->vtbl->unk18(v0, 0, 1, &b1);
-        if ((s32)b1.size < 1) {
-            v0->vtbl->unk1C(v0, 0, &b1);
+        FN_80049BF4_CHUNK_GET(v0, 1, &b1);
+        if ((s32)FN_80049BF4_SIZE(b1) < 1) {
+            FN_80049BF4_CHUNK_UNGET(v0, &b1);
         } else {
             memcpy(b1.data, b8, 1);
-            v0->vtbl->unk20(v0, 1, &b1);
+            FN_80049BF4_CHUNK_PUT(v0, &b1);
         }
         b8[0] = v7;
-        v0->vtbl->unk18(v0, 0, 1, &b2);
-        if ((s32)b2.size < 1) {
-            v0->vtbl->unk1C(v0, 0, &b2);
+        FN_80049BF4_CHUNK_GET(v0, 1, &b2);
+        if ((s32)FN_80049BF4_SIZE(b2) < 1) {
+            FN_80049BF4_CHUNK_UNGET(v0, &b2);
         } else {
             memcpy(b2.data, b8, 1);
-            v0->vtbl->unk20(v0, 1, &b2);
+            FN_80049BF4_CHUNK_PUT(v0, &b2);
         }
-        v0->vtbl->unk18(v0, 0, 16, &b3);
-        if ((s32)b3.size < 16) {
-            v0->vtbl->unk1C(v0, 0, &b3);
+        FN_80049BF4_CHUNK_GET(v0, 16, &b3);
+        if ((s32)FN_80049BF4_SIZE(b3) < 16) {
+            FN_80049BF4_CHUNK_UNGET(v0, &b3);
         } else {
-            memcpy(b3.data, p2 + 0x2A8, 16);
-            v0->vtbl->unk20(v0, 1, &b3);
+            memcpy(b3.data, ADXSJE_AT(p2, encoded, enc0), 16);
+            FN_80049BF4_CHUNK_PUT(v0, &b3);
         }
         sum += 18;
         p1 += 2;

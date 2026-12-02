@@ -4160,6 +4160,7 @@ void fn_1_9ADCC(Obj_1_data_2A7E0_At3C *arg0, s32 arg1) {
     u32 temp_word;
     u8 temp[3];
     u32 ret;
+    BurnerParent *parent;
 
     entry = (BurnerEntry *)arg0->unk_C;
     i = 0;
@@ -4203,16 +4204,16 @@ void fn_1_9ADCC(Obj_1_data_2A7E0_At3C *arg0, s32 arg1) {
                         scan = (BurnerEntry *)((u8 *)scan + 0x1c);
                     }
                     *slotp = 0;
-                    arg0 = (Obj_1_data_2A7E0_At3C *)arg0->unk_4;
+                    parent = (BurnerParent *)arg0->unk_4;
                     c = entry->unk_8;
                     temp[0] = 0x4d;
                     temp[1] = (c + 0x30);
                     temp[2] = 0;
-                    ret = fn_1_41488(((BurnerParent *)arg0)->unk_24, (const char *)temp);
+                    ret = fn_1_41488(parent->unk_24, (const char *)temp);
                     if (ret == 0xffffffff) {
                         ret = 0;
                     }
-                    fn_1_4270C(arg0, NULL, ret & 0xffff);
+                    fn_1_4270C(parent, NULL, ret & 0xffff);
                     return;
                 }
             }
@@ -5387,10 +5388,8 @@ next:
 /* fzgx:end fn_1_9BBE4 */
 
 /* fzgx:begin fn_1_9C724 */
-typedef struct {
-    u8 pad_0[0x38];
-    u32 unk_38;
-} fn_1_9C724_Part;
+/* ColiNode.pad_38 is the u32 draw-group word retail reads at +0x38 (stcoli.c stores it host-endian). */
+#define NODE_GROUP_9C724(n) (*(u32 *)(n)->pad_38)
 
 
 #pragma opt_propagation off
@@ -5443,7 +5442,7 @@ void fn_1_9C724(void) {
     s32 use_alt;
     s32 index;
     ColiModelRef *table;
-    fn_1_9C724_Part *part;
+    ColiNode *part;
     s32 t;
     u32 off;
     u32 root_group;
@@ -5493,9 +5492,9 @@ void fn_1_9C724(void) {
                 use_alt = 1;
             }
             index = use_alt ? progress->unk_140 : progress->unk_B8;
-            part = ((fn_1_9C724_Part **)table)[index * (sizeof(ColiModelRef) / sizeof(void *)) + 2];
+            part = ((ColiNode **)table)[index * (sizeof(ColiModelRef) / sizeof(void *)) + 2];
             if (part != NULL) {
-                group = part->unk_38;
+                group = NODE_GROUP_9C724(part);
             }
         }
         if (fn_1_6F84() != 0) {
@@ -5515,8 +5514,8 @@ void fn_1_9C724(void) {
             pos.y = BURNER_POOL_9C724(one);
             pos.x = BURNER_POOL_9C724(zero);
             pos.z = z;
-            part = (fn_1_9C724_Part *)COLI_HDR->models->unk_8;
-            root_group = part != NULL ? part->unk_38 : 0;
+            part = (ColiNode *)COLI_HDR->models->unk_8;
+            root_group = part != NULL ? NODE_GROUP_9C724(part) : 0;
             group = root_group;
         } else if (car_flag == 0 && (flags & 0x800)) {
             pos = (((fn_1_9C724_Vec *)&lbl_1_bss_6EA10))[slot];

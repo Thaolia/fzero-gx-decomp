@@ -4943,7 +4943,7 @@ extern u8 fn_1_86810(s32);
 extern GameCar *fn_1_868C0(s8 index);
 extern GameCar *fn_1_86900(s8);
 extern void fn_1_87074(void);
-extern void fn_1_8A190(void *arg0, void *arg1);
+extern void fn_1_8A190(void *arg0, s32 arg1);
 extern u32 fn_1_8C66C(u32 index);
 extern u32 fn_1_8C884(s32);
 extern u32 fn_1_8D5F0(s16);

@@ -3,6 +3,7 @@
 #include "rel/main_rel/coli_course.h"
 #include "fzgx_layout.h"
 #include "fzgx_endian.h"
+#include "mmu_addr.h"
 #include "layout_check.h"
 
 typedef struct Fn1_1384C_Found Fn1_1384C_Found;
@@ -20,9 +21,10 @@ typedef struct {
     u8 pad_4[0x1C];
 } Fn1_1384C_Bit;
 
+/* A model list entry (mdlload.c's MdlEntry): the model and its name as 32-bit handles. */
 typedef struct {
-    Fn1_1384C_Found *unk_0;
-    u8 *unk_4;
+    u32 unk_0;
+    u32 unk_4;
 } Fn1_1384C_Ent;
 
 typedef struct {
@@ -86,6 +88,15 @@ ColiRuntime *lbl_1_bss_3BE4;
 static s8 stcoli_debug_course = -1;
 
 /* fzgx:begin fn_1_1384C */
+/* ColiGroup and ColiModelEntry are the same 0x10-byte record (flags, count, elems/frames, model), as
+ * ColiElem and ColiModelFrame are: a placed object's ColiSub54.unk_8 points at a group record, so
+ * this is the writer of every ColiModelFrame.object (the model each frame draws, found by its
+ * name in the loaded model lists) and of the 8/0x10 flags. Retail has one record; the host build
+ * keeps a ColiModelEntry twin per group and mirrors each element into it. */
+#if !FZGX_RETAIL_LAYOUT
+static void coli_group_twin_sync(s32 group, s32 elem, const ColiElem *e);
+#endif
+
 static inline Fn1_1384C_Found *fn_1_1384C_find(ColiElem *elem, Fn1_1384C_List **list) {
     u32 boff;
     u8 *str;
@@ -101,13 +112,13 @@ static inline Fn1_1384C_Found *fn_1_1384C_find(ColiElem *elem, Fn1_1384C_List **
         k = 0;
         boff = 0;
         for (; k < tab[0]->unk_0->unk_0; boff += 8, k++) {
-            name = *(u8 **)((u8 *)tab[0]->unk_0->unk_8 + boff + 4);
+            name = (u8 *)FZGX_MMU_ADDR(*(u32 *)((u8 *)tab[0]->unk_0->unk_8 + boff + 4));
             isMV = 0;
             if (name[0] == 'M' && name[1] == 'V' && name[2] == '_') {
                 isMV = 1;
             }
             if ((isMV && strcmp(name + 3, str) == 0) || (!isMV && strcmp(name, str) == 0)) {
-                return tab[0]->unk_0->unk_8[k].unk_0;
+                return (Fn1_1384C_Found *)FZGX_MMU_ADDR(tab[0]->unk_0->unk_8[k].unk_0);
             }
         }
     }
@@ -143,6 +154,9 @@ void fn_1_1384C(Fn1_1384C_List **arg0) {
                     idx++;
                 }
             }
+#if !FZGX_RETAIL_LAYOUT
+            coli_group_twin_sync(i, j, e);
+#endif
         }
     }
 }
@@ -457,6 +471,8 @@ static u8 *stcoli_disc;
 static u32 stcoli_size;
 /* One bit per 16-bit unit of the file: set once that unit holds a native value. */
 static u8 *stcoli_done;
+/* The ColiModelEntry twin of each ColiGroup record (see fn_1_1384C), NULL when the file has none. */
+static ColiModelEntry **stcoli_group_twin;
 
 static void *coli_host_alloc(s32 count, u32 size) {
     u32 bytes = (count > 0 ? (u32)count : 0) * size;
@@ -1159,6 +1175,25 @@ static void coli_build_host(void *disc, u32 size) {
                 dst->groups[i].unk_C = h;
             }
         }
+        if (stcoli_share != NULL) {
+            stcoli_group_twin = COLI_NEW(dst->groupCount, ColiModelEntry *);
+            for (i = 0; i < dst->groupCount; i++) {
+                stcoli_group_twin[i] = coli_build_model_entry(DU(src->groups) + (u32)i * sizeof(ColiDiscGroup));
+            }
+        }
+    }
+}
+
+static void coli_group_twin_sync(s32 group, s32 elem, const ColiElem *e) {
+    ColiModelEntry *twin;
+
+    if (stcoli_group_twin == NULL) {
+        return;
+    }
+    twin = stcoli_group_twin[group];
+    if (twin != NULL && twin->frames != NULL && elem < twin->count) {
+        twin->frames[elem].flags = e->unk_0;
+        twin->frames[elem].object = e->unk_8;
     }
 }
 
@@ -1172,6 +1207,8 @@ static void coli_host_free(void) {
     fn_1_46B4(lbl_801A6410, stcoli_disc, "stcoli.c", 0x2cb);
     stcoli_disc = NULL;
     stcoli_done = NULL;
+    stcoli_group_twin = NULL;
+    stcoli_share = NULL;
     lbl_1_bss_3BE0 = NULL;
 }
 

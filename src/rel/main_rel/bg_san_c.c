@@ -708,9 +708,7 @@ int fn_1_DC1C0(int arg0, BgSanTrailSource *arg1) {
     switch (arg0) {
     case 0:
         if (obj->count < 20) {
-            BgSanTrailEntry *entry = (BgSanTrailEntry *)obj;
-            entry += obj->count;
-            ((BgSanTrailEntry *)((u8 *)entry + (uptr)&((BgSanCWork *)0)->entries[0]))->source = arg1;
+            obj->entries[obj->count].source = arg1;
             obj->count = obj->count + 1;
         }
         break;

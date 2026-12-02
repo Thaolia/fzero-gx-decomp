@@ -31,9 +31,15 @@ typedef struct {
     u32 value_8;
 } SelEvent;
 
+/* The block lbl_1_bss_6EAD0 points at: two handles, then the two ADXT work areas. */
 typedef struct {
     void *a;
     void *b;
+#if FZGX_RETAIL_LAYOUT
+    u8 pad_8[8];
+#endif
+    u8 work_a[0x4A248]; /* the first area spans two ADXT work sizes */
+    u8 work_b[0x25124];
 } SelADXT;
 
 typedef struct {
@@ -3035,10 +3041,10 @@ void fn_10_12D8(void) {
     lbl_10_bss_51744 = 0;
     if (audio != 0) {
         if (((SelADXT *)audio)->a == 0) {
-            lbl_1_bss_6EAD0->a = fn_8004CD70(2, audio + 0x10, 0x25124);
+            lbl_1_bss_6EAD0->a = fn_8004CD70(2, ((SelADXT *)audio)->work_a, 0x25124);
         }
         if (lbl_1_bss_6EAD0->b == 0) {
-            lbl_1_bss_6EAD0->b = fn_8004CD70(2, ((u8 *)lbl_1_bss_6EAD0) + 0x4A258, 0x25124);
+            lbl_1_bss_6EAD0->b = fn_8004CD70(2, lbl_1_bss_6EAD0->work_b, 0x25124);
         }
         fn_1_A176C(lbl_1_bss_6EAD0->a, 45);
     }
@@ -5313,13 +5319,13 @@ p_lbl_1_bss_9F8.value = (fn_10_5E94_u8 *)p_lbl_1_bss_9F8.value + 20;
 }
 v29.value = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (146))) ;
 switch (v29.value) {
-case 4: v30 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_12C))); v31 = v30 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v31 > 29) v31 = 0; else v31 = (fn_10_5E94_s32)v31 < 0 ? 29 : v31; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300))) = v31; if (v30 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (300)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 6: v32 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_12E))); v33 = v32 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v33 > 1) v33 = 0; else v33 = (fn_10_5E94_s32)v33 < 0 ? 1 : v33; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302))) = v33; if (v32 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (302)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 3: v34 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_130))); v35 = v34 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v35 > 1) v35 = 0; else v35 = (fn_10_5E94_s32)v35 < 0 ? 1 : v35; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304))) = v35; if (v34 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (304)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 1: v36 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_132))); v37 = v36 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v37 > 1) v37 = 0; else v37 = (fn_10_5E94_s32)v37 < 0 ? 1 : v37; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306))) = v37; if (v36 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (306)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 7: v38 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_134))); v39 = v38 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v39 > 1) v39 = 0; else v39 = (fn_10_5E94_s32)v39 < 0 ? 1 : v39; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308))) = v39; if (v38 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (308)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 2: v40 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_138))); v41 = v40 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v41 > 1) v41 = 0; else v41 = (fn_10_5E94_s32)v41 < 0 ? 1 : v41; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312))) = v41; if (v40 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (312)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
-case 0: v42 = (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + ((uptr)&((struct SelState *)0)->unk_13C))); v43 = v42 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v43 > 20) v43 = 1; else v43 = (fn_10_5E94_s32)v43 < 1 ? 20 : v43; (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316))) = v43; if (v42 != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (316)))) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 4: v30 = (((struct SelState *)arg0)->unk_12C); v31 = v30 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v31 > 29) v31 = 0; else v31 = (fn_10_5E94_s32)v31 < 0 ? 29 : v31; (((struct SelState *)arg0)->unk_12C) = v31; if (v30 != (((struct SelState *)arg0)->unk_12C)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 6: v32 = (((struct SelState *)arg0)->unk_12E); v33 = v32 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v33 > 1) v33 = 0; else v33 = (fn_10_5E94_s32)v33 < 0 ? 1 : v33; (((struct SelState *)arg0)->unk_12E) = v33; if (v32 != (((struct SelState *)arg0)->unk_12E)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 3: v34 = (((struct SelState *)arg0)->unk_130); v35 = v34 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v35 > 1) v35 = 0; else v35 = (fn_10_5E94_s32)v35 < 0 ? 1 : v35; (((struct SelState *)arg0)->unk_130) = v35; if (v34 != (((struct SelState *)arg0)->unk_130)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 1: v36 = (((struct SelState *)arg0)->unk_132); v37 = v36 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v37 > 1) v37 = 0; else v37 = (fn_10_5E94_s32)v37 < 0 ? 1 : v37; (((struct SelState *)arg0)->unk_132) = v37; if (v36 != (((struct SelState *)arg0)->unk_132)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 7: v38 = (((struct SelState *)arg0)->unk_134); v39 = v38 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v39 > 1) v39 = 0; else v39 = (fn_10_5E94_s32)v39 < 0 ? 1 : v39; (((struct SelState *)arg0)->unk_134) = v39; if (v38 != (((struct SelState *)arg0)->unk_134)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 2: v40 = (((struct SelState *)arg0)->unk_138); v41 = v40 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v41 > 1) v41 = 0; else v41 = (fn_10_5E94_s32)v41 < 0 ? 1 : v41; (((struct SelState *)arg0)->unk_138) = v41; if (v40 != (((struct SelState *)arg0)->unk_138)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
+case 0: v42 = (((struct SelState *)arg0)->unk_13C); v43 = v42 + (fn_10_5E94_s16)v25.value; if ((fn_10_5E94_s32)v43 > 20) v43 = 1; else v43 = (fn_10_5E94_s32)v43 < 1 ? 20 : v43; (((struct SelState *)arg0)->unk_13C) = v43; if (v42 != (((struct SelState *)arg0)->unk_13C)) { fn_1_A2D84(0xA9010000); (*(u32 *)&lbl_801A66A8) = 0; } ; break;
 case 5: break;
 }
 if (v29.value != (*(fn_10_5E94_s16 *)((fn_10_5E94_u8 *)arg0 + (146))) ) {
@@ -6689,10 +6695,10 @@ void fn_10_924C(u8 *arg0) {
             }
             fn_1_12A2B8(1);
             fn_1_12AB38("vehicle/");
-            fn_1_80270(buf, arg0 + 0x1980);
+            fn_1_80270(buf, (u8 *)((Car *)arg0 + 6));
             fn_1_12AB38("..");
             fn_1_12A2B8(0);
-            *(u32 *)(((0x1ca4) + (arg0))) = lbl_10_data_564[0];
+            ((Car *)arg0 + 6)->unk_324 = lbl_10_data_564[0];
         }
     } else if (lbl_10_data_564[0] == -1) {
         SelEnt entries[41];

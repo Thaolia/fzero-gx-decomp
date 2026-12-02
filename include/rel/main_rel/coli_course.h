@@ -27,7 +27,7 @@
  * several placed objects stay shared). On disc:
  *   entry (0x10 bytes): u32 flags, s32 count, u32 frames, u32 model
  *   frame (0x10 bytes, `count` of them, count >= 1): u32 flags, u32 name (NUL-terminated string
- *                       in the file), u32 object (always 0 on disc: set at run time), f32 unk_C
+ *                       in the file), u32 object (always 0 on disc: written by fn_1_1384C, see below), f32 unk_C
  *   model (0x24 bytes, only for the collision objects; 0 otherwise): u32 flags, Vec3 center,
  *                       f32 radius, s32 n58, s32 n70, u32 polys58, u32 polys70 (0 when the
  *                       count is 0), the polygons being n58 * 0x58 / n70 * 0x70 bytes of f32.
@@ -186,7 +186,11 @@ typedef struct ColiCollModel {
     ColiPoly4 *polys70;
 } ColiCollModel;
 
-/* A name/model frame of a placed object's model entry (0x10 bytes on PowerPC). */
+/* A name/model frame of a placed object's model entry (0x10 bytes on PowerPC). `object` is the
+ * loaded model (a pointer to its GCMF header, host memory) that fn_1_1384C (stcoli.c) finds by `name`
+ * in the stage's model lists after the course is loaded. The entry is the same record as a ColiGroup
+ * (and the frame the same as a ColiElem): retail stores it once; the host build keeps a twin per
+ * group and fn_1_1384C copies `unk_8` and the flags into it. */
 typedef struct ColiModelFrame {
     u32 flags;
     char *name;

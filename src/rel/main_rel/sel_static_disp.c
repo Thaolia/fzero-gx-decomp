@@ -902,7 +902,22 @@ extern int fn_1_139A3C(s16 arg0);
 extern void fn_1_14FC80(s16 arg0, uptr arg1);
 extern void fn_1_22B10(MachineParameterRecord *, f32);
 extern void fn_1_229EC(MachineParameterRecord *, f32 *, f32 *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
 extern u32 fn_1_539CC(void *, void *, f32);
+#define FN_1_539CC_WORD(a, b, t) fn_1_539CC((a), (b), (t))
+#else
+/* sprite.c returns the colour as a four-byte structure; AAPCS64 passes it in a register as the
+   byte image the callers store */
+extern FontColorRGBA fn_1_539CC(const FontColorRGBA *, const FontColorRGBA *, f32);
+typedef union { FontColorRGBA color; u32 word; } FontColorRGBAWord;
+static inline u32 fn_1_539CC_word(void *a, void *b, f32 t) {
+    FontColorRGBAWord w;
+    w.color = fn_1_539CC((const FontColorRGBA *)a, (const FontColorRGBA *)b, t);
+    return w.word;
+}
+#define FN_1_539CC_WORD(a, b, t) fn_1_539CC_word((a), (b), (t))
+#endif
 extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_1_A9868(void);
 extern void fn_1_AA350(s16 *x, s16 *y, u8 *color, u32 n);
@@ -3292,7 +3307,7 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
                         fn_1_139440_Color b;
                         b = c3;
                         a = c2;
-                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
+                        *(u32 *)&color = FN_1_539CC_WORD(&a, &b, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
                     }
                 } else {
                     {
@@ -3300,7 +3315,7 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
                         fn_1_139440_Color b;
                         b = c2;
                         a = c3;
-                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
+                        *(u32 *)&color = FN_1_539CC_WORD(&a, &b, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
                     }
                 }
             } else {
@@ -3310,7 +3325,7 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
                         fn_1_139440_Color b;
                         b = c1;
                         a = c0;
-                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
+                        *(u32 *)&color = FN_1_539CC_WORD(&a, &b, lbl_1_rodata_863C - lbl_1_rodata_8638 * phase);
                     }
                 } else {
                     {
@@ -3318,7 +3333,7 @@ void fn_1_139440(f32 value, s32 x, s32 y, s32 w, s32 h, s16 machine, s16 index) 
                         fn_1_139440_Color b;
                         b = c0;
                         a = c1;
-                        *(u32 *)&color = fn_1_539CC(&a, &b, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
+                        *(u32 *)&color = FN_1_539CC_WORD(&a, &b, lbl_1_rodata_863C - (lbl_1_rodata_8638 * phase - lbl_1_rodata_863C));
                     }
                 }
             }
@@ -5115,13 +5130,13 @@ void fn_1_13D02C(void) {
             v12 = (lbl_1_rodata_863C - t3);
             loc_20 = loc_24.a[2];
             loc_24.a[0] = loc_24.a[1];
-            t4 = fn_1_539CC(&loc_24, &loc_20, v12);
+            t4 = FN_1_539CC_WORD(&loc_24, &loc_20, v12);
             loc_24.a[4] = t4;
         } else {
             v12 = (lbl_1_rodata_863C - t3);
             loc_18 = loc_24.a[2];
             loc_1C = loc_24.a[3];
-            t5 = fn_1_539CC(&loc_1C, &loc_18, v12);
+            t5 = FN_1_539CC_WORD(&loc_1C, &loc_18, v12);
             loc_24.a[4] = t5;
         }
         loc_38 = *(FontDrawPacket *)&lbl_1_rodata_26F8;

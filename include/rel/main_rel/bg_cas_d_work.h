@@ -5,8 +5,8 @@
 #include "layout_check.h"
 
 /* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_cas_d.c runs: a header, twenty
-   dust particles and 100 rain entries. Hand-owned. Only the three texture words are pointers
-   (uptr), so everything after 0x424 sits 12 bytes later on LP64: reach it through the members. */
+   dust particles and 100 rain entries. Hand-owned. The three texture words are 32-bit handles
+   (fn_1_101348 stores the callback's u32 raw; readers go through FZGX_MMU_ADDR). */
 
 typedef struct BgCasDVec {
     f32 x, y, z;
@@ -44,9 +44,9 @@ typedef struct BgCasDWork {
     f32 unk_C;
     s32 unk_10;
     BgCasDSpark sparks[20];  /* 0x14 */
-    uptr unk_424;
-    uptr unk_428;
-    uptr unk_42C;
+    u32 unk_424;
+    u32 unk_428;
+    u32 unk_42C;
     f32 unk_430;
     BgCasDEntry entries[100];
     s16 frames;

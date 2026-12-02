@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_interior.h"
+#include "fzgx_layout.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
@@ -1046,12 +1047,20 @@ typedef struct {
     FD844_Tex tex;          /* 0x20 */
 } FD844_Src;                /* 0x2060 bytes */
 
+/* The slot's trailing fields spill into the first 0x20 bytes of the next slot, which hold nothing
+   else (its Texture starts at +0x20). With 8-byte pointers they must still end before that. */
+#if FZGX_RETAIL_LAYOUT
+#define FD844_SLOT_FIELDS 0x4104
+#else
+#define FD844_SLOT_FIELDS 0x4100
+#endif
+
 typedef struct {
     u8 pad_0[0x40];
     u8 texobj[0x20];        /* 0x40 */
     u8 pad_60[0x60];
     u8 mtx[0x30];           /* 0xC0 */
-    u8 pad_F0[0x4104 - 0xF0];
+    u8 pad_F0[FD844_SLOT_FIELDS - 0xF0];
     f32 unk_4104;
     f32 unk_4108;
     FD844_Obj *obj;         /* 0x410C */
@@ -1062,7 +1071,7 @@ typedef struct {
 typedef struct {
     FD844_Obj *obj;         /* 0x0 */
     u8 count;               /* 0x4 */
-    u8 pad_5[0x10428 - 0x5];
+    u8 pad_5[0x10428 - (sizeof(FD844_Obj *) + 1)];
     u32 unk_10428;
 } FD844_Ctx;
 

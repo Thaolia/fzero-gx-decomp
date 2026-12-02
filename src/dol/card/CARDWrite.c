@@ -2,7 +2,6 @@
 #include "sdk_addresses.h"
 
 OSTime OSGetTime(void);
-CARDDir *fn_8002C4BC(CARDControl *card);
 u16 *fn_8002C0B8(CARDControl *card);
 void DCStoreRange(void *addr, u32 nBytes);
 void fn_80029824(s32 chan, s32 result);

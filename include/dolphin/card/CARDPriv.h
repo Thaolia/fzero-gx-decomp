@@ -104,6 +104,7 @@ s32 __CARDFormatRegionAsync(s32 chan, u16 encode, CARDCallback callback);
 s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback);
 s32 __CARDGetControlBlock(s32 chan, CARDControl **pcard);
 CARDDir *__CARDGetDirBlock(CARDControl *card);
+CARDDir *fn_8002C4BC(CARDControl *card);
 u16 *__CARDGetFatBlock(CARDControl *card);
 s32 __CARDGetFileNo(CARDControl *card, const char *fileName, s32 *pfileNo);
 s32 __CARDIsPublic(CARDDir *ent);

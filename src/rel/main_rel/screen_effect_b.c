@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
 #include "dolphin/types.h"
@@ -1305,7 +1306,13 @@ typedef struct {
     void *unk_F4;
     u8 pad_F8[0xc];
     u32 unk_104;
+#if FZGX_RETAIL_LAYOUT
+    u8 pad_108[0x4b0 - 0x108];
+#else
+    u8 pad_108[0x4b0 - 0x110];
+#endif
 } ScreenEffectSource;
+typedef char ScreenEffectSource_size_check[sizeof(ScreenEffectSource) == 0x4b0 ? 1 : -1];
 
 void fn_1_79810(void) {
     u32 source_flags;
@@ -1342,7 +1349,7 @@ void fn_1_79810(void) {
         source_flags = src->unk_104;
         dst->unk_0 |= source_flags;
         i++;
-        src = (ScreenEffectSource *)((u8 *)src + 0x4b0);
+        src++;
         dst = (Obj_1_bss_3BE4_Target *)((u8 *)dst + 0xa0);
     }
 }
@@ -1369,6 +1376,7 @@ ScreenFx fn_1_79654__lbl_1_bss_6D620__fzgx_offset_C0[4];
 ScreenFx fn_1_79654__lbl_1_bss_6D620__fzgx_offset_120;
 ScreenFx lbl_1_bss_6D758;
 
+#ifdef __MWERKS__
 const ScreenFxEntry fn_1_79654__fzgx_obj_lbl_1_rodata_3278[5] = {
     { 4, 5, { 0, 0 }, -200.0f, 1000.0f, 0x00, 0x6E, 0x96, 0 },
     { 8, 5, { 0, 0 }, -200.0f, 2000.0f, 0x0A, 0x0A, 0x28, 0 },
@@ -1376,6 +1384,11 @@ const ScreenFxEntry fn_1_79654__fzgx_obj_lbl_1_rodata_3278[5] = {
     { 12, 2, { 0, 0 }, 0.0f, 820.0f, 0x6E, 0x78, 0x79, 0 },
     { -1, 4, { 0, 0 }, 0.0f, 100.0f, 0, 0, 0, 0 },
 };
+#else
+/* the first 0x50 bytes of retail's literal pool object */
+FZGX_OWNER(lbl_1_rodata_3278);
+#define fn_1_79654__fzgx_obj_lbl_1_rodata_3278 ((const ScreenFxEntry *)lbl_1_rodata_3278__fzgx_owner)
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_79948_fzgx_bss_layout(void) {

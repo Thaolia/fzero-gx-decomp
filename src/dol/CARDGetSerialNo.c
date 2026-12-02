@@ -20,7 +20,6 @@ typedef struct fn_8003043C_Entry {
 } fn_8003043C_Entry;
 
 extern s32 __CARDGetControlBlock(s32 chan, CARDControl **card);
-extern u32 fn_8002C4BC(CARDControl *card);
 extern s32 __CARDAccess(CARDControl *card, CARDDir *ent);
 extern u32 __CARDPutControlBlock(CARDControl *card, u32 result);
 extern s32 memcmp(uptr, uptr, u32);

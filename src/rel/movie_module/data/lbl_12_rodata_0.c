@@ -16,7 +16,11 @@
 #include "rel/movie_module/data/lbl_12_rodata_1D88.h"
 #include "rel/movie_module/data/lbl_12_rodata_1DAC.h"
 #include "rel/movie_module/data/lbl_12_rodata_1DD0.h"
+#ifdef __MWERKS__
 #include "rel/movie_module/data/lbl_12_rodata_22C4.h"
+#else
+#include "sofdec/mwsfdlib_rodata.h"
+#endif
 
 extern const char lbl_12_rodata_0[49];
 extern const char lbl_12_rodata_34[2];
@@ -156,8 +160,16 @@ extern const char lbl_12_rodata_1E8C[];
 extern const char lbl_12_rodata_2184[];
 extern const char lbl_12_rodata_221C[33];
 extern const char lbl_12_rodata_2240[45];
+#ifdef __MWERKS__
 extern const u32 lbl_12_rodata_2270[21];
+#else
+extern const char lbl_12_rodata_2270[0x54];
+#endif
+#ifdef __MWERKS__
 #include "rel/movie_module/data/lbl_12_rodata_22C4.h"
+#else
+#include "sofdec/mwsfdlib_rodata.h"
+#endif
 extern const u8 lbl_12_rodata_2480[72];
 extern const f64 lbl_12_rodata_24C8;
 extern const f64 lbl_12_rodata_24D0;
@@ -1503,9 +1515,13 @@ __declspec(section ".rodata") const char lbl_12_rodata_2240[45] __attribute__((a
 
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__
 __declspec(section ".rodata") const u32 lbl_12_rodata_2270[21] __attribute__((aligned(8))) = {
     0x0A4D5753U, 0x46442F47U, 0x43205665U, 0x722E322EU, 0x37332042U, 0x75696C64U, 0x3A4D6179U, 0x20203920U, 0x32303033U, 0x2031353AU, 0x31373A33U, 0x370A0041U, 0x7070656EU, 0x643A204DU, 0x57323430U, 0x37204743U, 0x30355365U, 0x70323030U, 0x32506174U, 0x6368330AU, 0x00000000U
 };
+#else
+__declspec(section ".rodata") const char lbl_12_rodata_2270[0x54] __attribute__((aligned(8))) = { 10, 77, 87, 83, 70, 68, 47, 71, 67, 32, 86, 101, 114, 46, 50, 46, 55, 51, 32, 66, 117, 105, 108, 100, 58, 77, 97, 121, 32, 32, 57, 32, 50, 48, 48, 51, 32, 49, 53, 58, 49, 55, 58, 51, 55, 10, 0, 65, 112, 112, 101, 110, 100, 58, 32, 77, 87, 50, 52, 48, 55, 32, 71, 67, 48, 53, 83, 101, 112, 50, 48, 48, 50, 80, 97, 116, 99, 104, 51, 10, 0, 0, 0, 0 };
+#endif
 #pragma explicit_zero_data reset
 
 
@@ -1518,6 +1534,7 @@ __declspec(section ".rodata") const u32 lbl_12_rodata_2270[21] __attribute__((al
 
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__
 __declspec(section ".rodata") const Data_lbl_12_rodata_22C4 lbl_12_rodata_22C4 __attribute__((aligned(4))) = {
     (u8 *)&lbl_12_rodata_B58,
     (u8 *)&lbl_12_rodata_B90,
@@ -1631,6 +1648,15 @@ __declspec(section ".rodata") const Data_lbl_12_rodata_22C4 lbl_12_rodata_22C4 _
     0x78000000U,
     0x00000000U
 };
+#else
+__declspec(section ".rodata") const MwsfdLibRodata lbl_12_rodata_22C4 __attribute__((aligned(4))) = {
+    { &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, &lbl_12_rodata_EC8,
+      &lbl_12_rodata_A18, &lbl_12_rodata_A80, &lbl_12_rodata_E90 },
+    { &lbl_12_rodata_22C4, 0xEA24 },
+    0x228,
+    { 68, 65, 84, 65, 32, 69, 82, 82, 79, 82, 40, 37, 48, 56, 88, 41, 0, 0, 0, 0, 83, 70, 68, 32, 69, 82, 82, 79, 82, 40, 37, 48, 56, 88, 41, 58, 32, 119, 105, 100, 116, 104, 44, 32, 104, 101, 105, 103, 104, 116, 32, 111, 102, 32, 99, 112, 114, 109, 32, 105, 115, 32, 115, 104, 111, 114, 116, 46, 0, 0, 0, 0, 83, 70, 68, 32, 69, 82, 82, 79, 82, 40, 37, 48, 56, 88, 41, 58, 32, 80, 105, 99, 116, 117, 114, 101, 32, 100, 97, 116, 97, 32, 115, 105, 122, 101, 32, 105, 115, 32, 108, 97, 114, 103, 101, 46, 32, 80, 108, 101, 97, 115, 101, 32, 105, 110, 99, 114, 101, 97, 115, 101, 32, 77, 65, 88, 66, 80, 83, 32, 111, 102, 32, 99, 114, 101, 97, 116, 105, 111, 110, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 46, 0, 0, 83, 70, 68, 32, 69, 82, 82, 79, 82, 40, 37, 48, 56, 88, 41, 0, 49, 46, 56, 53, 50, 0, 0, 0, 69, 48, 49, 49, 48, 56, 49, 32, 109, 119, 80, 108, 121, 83, 102, 100, 73, 110, 105, 116, 58, 32, 78, 111, 116, 32, 99, 111, 109, 112, 97, 116, 105, 98, 108, 101, 32, 83, 70, 68, 32, 86, 101, 114, 115, 105, 111, 110, 46, 0, 0, 0, 66, 111, 194, 143, 69, 49, 49, 50, 50, 54, 49, 49, 32, 109, 119, 80, 108, 121, 73, 110, 105, 116, 83, 102, 100, 70, 120, 58, 32, 105, 112, 114, 109, 32, 105, 115, 32, 78, 85, 76, 76, 46, 0, 0, 69, 50, 48, 48, 53, 32, 109, 119, 80, 108, 121, 73, 110, 105, 116, 83, 102, 100, 70, 120, 58, 32, 99, 97, 110, 39, 116, 32, 105, 110, 105, 116, 32, 71, 83, 67, 0, 0, 0, 0, 63, 224, 0, 0, 0, 0, 0, 0, 68, 122, 0, 0, 69, 82, 82, 50, 48, 48, 49, 48, 52, 50, 49, 65, 32, 58, 32, 109, 119, 80, 108, 121, 73, 110, 105, 116, 83, 102, 100, 70, 120, 0, 0, 0, 0, 0, 0, 0 }
+};
+#endif
 #pragma explicit_zero_data reset
 
 

@@ -5,7 +5,6 @@
 /* --- dol/CARDOpen.c --- */
 extern DVDDiskID lbl_80177B80;
 
-extern CARDDir *fn_8002C4BC(CARDControl *card);
 
 BOOL __CARDCompareFileName(CARDDir *ent, const char *fileName) {
     char *entName = (char *)ent->fileName;

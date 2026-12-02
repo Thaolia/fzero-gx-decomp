@@ -2800,11 +2800,16 @@ void fn_1_CB404(u8 value) {
 static const GXColor lbl_1_rodata_5E14 = {0, 0, 0, 0};
 static const GXColor lbl_1_rodata_5E18 = {0xFF, 0xFF, 0xFF, 0};
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the unused f32 parameter shifts MWCC's @N numbering */
 void fn_1_CB424(arg0, arg1, arg2, arg3)
 u32 arg0;
 u32 arg1;
 u32 arg2;
 f32 arg3;
+#else
+void fn_1_CB424(u32 arg0, u32 arg1, u32 arg2)
+#endif
 {
 	Obj_1_bss_7ACA0 *p = (Obj_1_bss_7ACA0 *)((u8 *)&lbl_1_bss_7ACA0 + arg2 * 12);
 	struct Cb424_out out;
@@ -3005,12 +3010,17 @@ void fn_1_CC27C(s32 arg0, s32 arg1, s32 arg2) {
 /* fzgx:end fn_1_CC27C */
 
 /* fzgx:begin fn_1_CC280 */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the unused f32 parameter shifts MWCC's @N numbering */
 void fn_1_CC280(arg0, arg1, arg2, arg3, arg4)
 s32 arg0;
 s32 arg1;
 s32 arg2;
 s32 arg3;
 f32 arg4;
+#else
+void fn_1_CC280(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+#endif
 {
     s32 i;
     struct fn_1_CC280_lbl_1_rodata_5EC0 loc_8 = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};

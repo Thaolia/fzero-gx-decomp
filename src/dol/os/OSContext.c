@@ -433,7 +433,7 @@ asm void OSInitContext(register OSContext *context, register u32 pc, register u3
     b OSClearContext
 }
 #else
-void OSInitContext(OSContext *context, u32 pc, u32 newsp) {
+void OSInitContext(OSContext *context, uptr pc, uptr newsp) {
     fzgx_platform_init_context(context, pc, newsp);
     OSClearContext(context);
 }

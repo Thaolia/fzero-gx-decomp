@@ -2,7 +2,8 @@
 #include "psvec_quant.h"
 #include "layout_check.h"
 
-/* The decoder context (JpegDec in THPDec_draw.c): Huffman tables at 0x420, components at 0x6C0. */
+/* The decoder context (JpegDec in THPDec_draw.c): Huffman tables at 0x420, components at 0x6C0.
+ * ThpTable is THPDec_draw.c's ThpHuff: its first three words are pointers (bits, huffsize, huffcode). */
 struct ThpTable {
     void *pad_0[3];
     u16 pad_C;

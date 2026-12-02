@@ -680,13 +680,13 @@ void fn_1_FF038(BgCasDWork *owner) {
                     sprite.unk4 = width;
                     sprite.unk0 = 1.3f * (0.70710677f * width);
                     lbl_8006D758();
-                    fn_80073778(((FF038Tex *)owner->unk_428)->texobj, 0);
+                    fn_80073778(((FF038Tex *)FZGX_MMU_ADDR(owner->unk_428))->texobj, 0);
                     fn_1_9EDE8(&sprite);
                 } else {
                     sprite.unk4 = width;
                     sprite.unk0 = 0.6f * (0.70710677f * width);
                     lbl_8006D758();
-                    fn_80073778(((FF038Tex *)owner->unk_42C)->texobj, 0);
+                    fn_80073778(((FF038Tex *)FZGX_MMU_ADDR(owner->unk_42C))->texobj, 0);
                     fn_1_9EDE8(&sprite);
                 }
                 lbl_8006DCA4();
@@ -698,7 +698,7 @@ void fn_1_FF038(BgCasDWork *owner) {
                     mathutil_mtxA_rotate_x(e->rot_x);
                     fn_80072558();
                     fn_1_55FF0(e->alpha);
-                    fn_1_55210((void *)owner->unk_424);
+                    fn_1_55210((void *)FZGX_MMU_ADDR(owner->unk_424));
                     fn_1_FFA0C(e);
                 }
             }

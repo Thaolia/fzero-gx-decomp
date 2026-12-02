@@ -26,7 +26,7 @@ typedef struct BgSanBWork {
     u32 unk_BD4;
     u32 unk_BD8;             /* a handle; &unk_BD8 starts a sub-object */
     u8 pad_BDC[0x18AC - 0xBDC];
-    uptr unk_18AC;
+    u32 unk_18AC;             /* model handle (fn_1_DAB5C case 4) */
 } BgSanBWork;
 
 /* retail: the stage allocator's size for stages 4 and 5 (fn_1_9AABC) */

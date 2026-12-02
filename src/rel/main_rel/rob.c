@@ -3378,7 +3378,7 @@ void fn_1_892CC(V3 *dst, V3 *src, u32 a, u32 b);
 void fn_1_892E8(u32 *p, u32 val);
 void fn_1_892FC(Car892FC *car, f32 *out_c, f32 *out_2c);
 void fn_1_8A168(void *arg0);
-void fn_1_8A190(void *arg0, void *arg1);
+void fn_1_8A190(void *arg0, s32 arg1);
 void fn_1_8A1B4(Car8A1B4 *car, s32 reset, Racer8A1B4 *racer);
 void fn_1_8B880(void);
 void fn_1_8B8A4(void *arg);

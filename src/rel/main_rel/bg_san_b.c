@@ -4,6 +4,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
 #include "rel/main_rel/bg_san_b_work.h"
+#include "rel/main_rel/coli_course.h"
 
 extern void fn_1_9AD54(void);
 extern void fn_1_FBEA8(void);
@@ -155,12 +156,14 @@ typedef struct {
     u32 unk_24;
 } Fn1DAB5C_Obj;
 
-s32 fn_1_DAB5C(s32 mode, Fn1DAB5C_Obj **arg) {
+/* arg points to a 32-bit model handle (the word fn_1_DCB9C case 1 stores raw); the sub-object slot
+   keeps the handle, which fn_1_103FCC reads through FZGX_MMU_ADDR. */
+s32 fn_1_DAB5C(s32 mode, u32 *arg) {
     BgSanBWork *dest;
     Fn1DAB5C_Obj *obj;
     u32 val;
 
-    obj = *arg;
+    obj = (Fn1DAB5C_Obj *)FZGX_MMU_ADDR(*arg);
     dest = lbl_1_data_2A7E0.unk_3C;
     val = obj->unk_24;
     switch (mode) {
@@ -171,7 +174,7 @@ s32 fn_1_DAB5C(s32 mode, Fn1DAB5C_Obj **arg) {
         *(f32 *)&dest->blk[84] = obj->unk_14;
         break;
     case 4:
-        dest->unk_18AC = (uptr)obj;
+        dest->unk_18AC = FZGX_MMU_HANDLE(obj);
         break;
     }
     return 1;
@@ -194,58 +197,45 @@ extern void lbl_8006E13C(void *);
 extern void lbl_8006DB74(void *);
 
 
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x8];
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    s16 unk_18;
-    s16 unk_1A;
-    s16 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-} Fn1DABB4_Obj;
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 
-u32 fn_1_DABB4(s32 mode, Fn1DABB4_Obj *arg1) {
+u32 fn_1_DABB4(s32 mode, ColiSub54 *arg1) {
     BgSanBWork *manager;
 
     manager = lbl_1_data_2A7E0.unk_3C;
     switch (mode) {
     case 0:
-        arg1->unk_0 |= 0x02000000;
+        arg1->flags |= 0x02000000;
         break;
     case 1:
-        arg1->unk_0 |= 0x02000000;
+        arg1->flags |= 0x02000000;
         break;
     case 2:
     case 3:
-        arg1->unk_0 |= 0x02000000;
+        arg1->flags |= 0x02000000;
         break;
     case 4:
-        arg1->unk_0 |= 0x04000000;
+        arg1->flags |= 0x04000000;
         if (manager->count < 0x1e) {
             BgSanBEntry *entry = &manager->e[manager->count];
             Fn1DABB4_Vec values = {0.0f, 1.0f, 0.0f};
             entry->unk_0 = (uptr)arg1;
-            entry->unk_4 = arg1->unk_C;
-            entry->unk_8 = arg1->unk_10;
-            entry->unk_C = arg1->unk_14;
-            lbl_8006D91C(arg1->unk_1C);
-            mathutil_mtxA_rotate_y(arg1->unk_1A);
-            mathutil_mtxA_rotate_x(arg1->unk_18);
+            entry->unk_4 = arg1->pos.x;
+            entry->unk_8 = arg1->pos.y;
+            entry->unk_C = arg1->pos.z;
+            lbl_8006D91C(arg1->rz);
+            mathutil_mtxA_rotate_y(arg1->ry);
+            mathutil_mtxA_rotate_x(arg1->rx);
             lbl_8006E1C0(&values, entry->unk_10);
-            lbl_8006D7DC(&arg1->unk_C);
-            mathutil_mtxA_rotate_z(arg1->unk_1C);
-            mathutil_mtxA_rotate_y(arg1->unk_1A);
-            mathutil_mtxA_rotate_x(arg1->unk_18);
-            lbl_8006E13C(&arg1->unk_20);
+            lbl_8006D7DC(&arg1->pos);
+            mathutil_mtxA_rotate_z(arg1->rz);
+            mathutil_mtxA_rotate_y(arg1->ry);
+            mathutil_mtxA_rotate_x(arg1->rx);
+            lbl_8006E13C(&arg1->scale);
             lbl_8006DB74(entry->unk_1C);
             manager->count++;
-            entry->unk_4C = MAX(arg1->unk_20, MAX(arg1->unk_24, arg1->unk_28));
+            entry->unk_4C = MAX(arg1->scale.x, MAX(arg1->scale.y, arg1->scale.z));
         }
         break;
     case 8:

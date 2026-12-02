@@ -34,6 +34,25 @@ typedef struct EmbColor {
 } EmbColor;
 #endif
 
+/* WARNING: compiler-diff device, not original code: MWCC returns the packed texel in r3 whatever the
+   declared type; AAPCS64 does so only for the same declared type, so the port calls the word-returning
+   definition (emblem.c) and rebuilds the struct from it. */
+#ifndef FZGX_EMB_TEXEL
+#define FZGX_EMB_TEXEL
+#ifdef __MWERKS__
+typedef EmbColor EmbTexel;
+#define EMB_TEXEL(call) (call)
+#else
+typedef u32 EmbTexel;
+static inline EmbColor emb_texel(u32 w) {
+    union { u32 w; EmbColor c; } u;
+    u.w = w;
+    return u.c;
+}
+#define EMB_TEXEL(call) emb_texel(call)
+#endif
+#endif
+
 typedef struct { u32 rgba; } LineColor;
 
 typedef struct Vec3 {
@@ -217,7 +236,8 @@ extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern const f32 lbl_3_rodata_740;
 extern void fn_3_1ABD8(void *arg0, s16 x1, s16 y1, s16 x2, s16 y2, u32 *value);
 extern void fn_3_1B130(void *data, s16 x, s16 y, EmbColor color);
-extern EmbColor fn_3_149AC(u8 *data, s16 x, s16 y);
+extern EmbTexel fn_3_149AC(u8 *data, s16 x, s16 y);
+extern EmbTexel fn_3_19F7C(void *data, s16 x, s16 y);
 extern void fn_3_1BA20(void *, s16, s16, s16, s16, s32 *);
 extern void fn_3_1BF08(void *data, s16 x1, s16 y1, s16 x2, s16 y2, u32 *color);
 extern void fn_3_BD98(void);
@@ -245,7 +265,6 @@ extern void fn_3_14E18(u8 *canvas, s16 x0, s16 y0, s16 x1, s16 y1);
 extern void fn_3_14794(void *, u32, u32, u32 *);
 extern void fn_3_146C0(u8 *canvas, s16 x, s16 y, s16 n, EmbColor *color);
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern EmbColor fn_3_19F7C(void *data, s16 x, s16 y);
 extern void fn_3_19CA4(void);
 extern void fn_3_19CCC(void);
 extern void fn_1_A2D84(u32 arg0);
@@ -995,7 +1014,7 @@ void fn_3_19F40(fn_3_19F40_CustomizeObject *self) {
 /* fzgx:end fn_3_19F40 */
 
 /* fzgx:begin fn_3_19F7C */
-EmbColor fn_3_19F7C(void *data, s16 x, s16 y) {
+EmbTexel fn_3_19F7C(void *data, s16 x, s16 y) {
     return fn_3_149AC(data, x, y);
 }
 /* fzgx:end fn_3_19F7C */
@@ -1621,6 +1640,25 @@ typedef struct EmbColor {
 #endif
 
 /* Caller-side spelling that sets this block's argument extension; the collapsed TU keeps the prologue prototypes. */
+/* WARNING: compiler-diff device, not original code: MWCC returns the packed texel in r3 whatever the
+   declared type; AAPCS64 does so only for the same declared type, so the port calls the word-returning
+   definition (emblem.c) and rebuilds the struct from it. */
+#ifndef FZGX_EMB_TEXEL
+#define FZGX_EMB_TEXEL
+#ifdef __MWERKS__
+typedef EmbColor EmbTexel;
+#define EMB_TEXEL(call) (call)
+#else
+typedef u32 EmbTexel;
+static inline EmbColor emb_texel(u32 w) {
+    union { u32 w; EmbColor c; } u;
+    u.w = w;
+    return u.c;
+}
+#define EMB_TEXEL(call) emb_texel(call)
+#endif
+#endif
+
 #ifdef __MWERKS__
 extern EmbColor fn_3_149AC(void *, u32, u32);
 extern void fn_3_14794(void *, u32, s16, u32 *);
@@ -1643,7 +1681,7 @@ void fn_3_1AEE4(void *data, u32 x1, u32 y1, u32 x2, u32 y2) {
 
     for (; (s16)y < end; y++) {
         for (x = x1; (s16)x < (s16)x2; x++) {
-            value1 = fn_3_149AC(data, x, y);
+            value1 = EMB_TEXEL(fn_3_149AC(data, x, y));
             fn_3_14794((void *)lbl_3_bss_A2454, y, (last - x), (u32 *)&value1);
         }
     }
@@ -1653,7 +1691,7 @@ void fn_3_1AEE4(void *data, u32 x1, u32 y1, u32 x2, u32 y2) {
     if (data != 0) {
         for (copy_y = 0; (s16)copy_y < height; copy_y++) {
             for (copy_x = 0; (s16)copy_x < width; copy_x++) {
-                value2 = fn_3_149AC(temp, copy_x, copy_y);
+                value2 = EMB_TEXEL(fn_3_149AC(temp, copy_x, copy_y));
                 {
                     extern void fn_3_14794(void *, u32, u32, u32 *);
                     fn_3_14794(data, copy_x, copy_y, (u32 *)&value2);
@@ -1678,6 +1716,25 @@ typedef struct EmbColor {
 #endif
 
 /* Caller-side spelling that sets this block's argument extension; the collapsed TU keeps the prologue prototypes. */
+/* WARNING: compiler-diff device, not original code: MWCC returns the packed texel in r3 whatever the
+   declared type; AAPCS64 does so only for the same declared type, so the port calls the word-returning
+   definition (emblem.c) and rebuilds the struct from it. */
+#ifndef FZGX_EMB_TEXEL
+#define FZGX_EMB_TEXEL
+#ifdef __MWERKS__
+typedef EmbColor EmbTexel;
+#define EMB_TEXEL(call) (call)
+#else
+typedef u32 EmbTexel;
+static inline EmbColor emb_texel(u32 w) {
+    union { u32 w; EmbColor c; } u;
+    u.w = w;
+    return u.c;
+}
+#define EMB_TEXEL(call) emb_texel(call)
+#endif
+#endif
+
 #ifdef __MWERKS__
 extern EmbColor fn_3_149AC(void *, u32, u32);
 extern void fn_3_14794(void *, s16, u32, u32 *);
@@ -1701,7 +1758,7 @@ void fn_3_1B008(void *data, u32 x1, u32 y1, u32 x2, u32 y2) {
     for (y = y1; (s16)y < (s16)y2; y++) {
         destination_x = right - 1 - (s16)y;
         for (x = first_x; (s16)x < right; x++) {
-            value = fn_3_149AC(data, x, y);
+            value = EMB_TEXEL(fn_3_149AC(data, x, y));
             fn_3_14794((void *)lbl_3_bss_A2454, destination_x, x, (u32 *)&value);
         }
     }
@@ -1711,7 +1768,7 @@ void fn_3_1B008(void *data, u32 x1, u32 y1, u32 x2, u32 y2) {
     if (data != 0) {
         for (copy_y = 0; (s16)copy_y < height; copy_y++) {
             for (copy_x = 0; (s16)copy_x < width; copy_x++) {
-                copy_value = fn_3_149AC((void *)buffer, copy_x, copy_y);
+                copy_value = EMB_TEXEL(fn_3_149AC((void *)buffer, copy_x, copy_y));
                 {
                     extern void fn_3_14794(void *, u32, u32, u32 *);
                     fn_3_14794(target, copy_x, copy_y, (u32 *)&copy_value);
@@ -1735,7 +1792,7 @@ void fn_3_1B130(void *data, s16 x, s16 y, EmbColor color) {
     s16 head = 0;
     s16 tail = 1;
 
-    target = fn_3_149AC(data, x, y);
+    target = EMB_TEXEL(fn_3_149AC(data, x, y));
     fn_80008BEC(queue_x, 0xff, 0x2000);
     fn_80008BEC(queue_y, 0xff, 0x2000);
     queue_x[0] = x;
@@ -1747,7 +1804,7 @@ void fn_3_1B130(void *data, s16 x, s16 y, EmbColor color) {
 
     while (head != tail) {
         for (x = queue_x[head]; x >= 0; x--) {
-            pixel = fn_3_149AC(data, x, queue_y[head]);
+            pixel = EMB_TEXEL(fn_3_149AC(data, x, queue_y[head]));
             if (pixel.r != target.r || pixel.g != target.g || pixel.b != target.b ||
                 pixel.a != target.a) {
                 left = x + 1;
@@ -1758,7 +1815,7 @@ void fn_3_1B130(void *data, s16 x, s16 y, EmbColor color) {
             left = 1;
         }
         for (x = queue_x[head] + 1; x < 0x3f; x++) {
-            pixel = fn_3_149AC(data, x, queue_y[head]);
+            pixel = EMB_TEXEL(fn_3_149AC(data, x, queue_y[head]));
             if (pixel.r != target.r || pixel.g != target.g || pixel.b != target.b ||
                 pixel.a != target.a) {
                 right = x;
@@ -1776,7 +1833,7 @@ void fn_3_1B130(void *data, s16 x, s16 y, EmbColor color) {
             if (ny < 1) {
                 break;
             }
-            pixel = fn_3_149AC(data, x, ny);
+            pixel = EMB_TEXEL(fn_3_149AC(data, x, ny));
             if (pixel.r == target.r && pixel.g == target.g && pixel.b == target.b &&
                 pixel.a == target.a) {
                 queue_x[tail] = x;
@@ -1789,7 +1846,7 @@ void fn_3_1B130(void *data, s16 x, s16 y, EmbColor color) {
             if (ny >= 0x3f) {
                 break;
             }
-            pixel = fn_3_149AC(data, x, ny);
+            pixel = EMB_TEXEL(fn_3_149AC(data, x, ny));
             if (pixel.r == target.r && pixel.g == target.g && pixel.b == target.b &&
                 pixel.a == target.a) {
                 queue_x[tail] = x;

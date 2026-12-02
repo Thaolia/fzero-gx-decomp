@@ -48,7 +48,7 @@ extern void fn_80008BA8(void *arg0, const void *arg1, int arg2);
 
 extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void *memset(void *dest, int value, u32 size);
+extern void *memset(void *dest, int value, size_t size);
 extern u32 fn_1_584AC(void);
 extern void lbl_8006D7DC(void *);
 extern void lbl_8006DFC4(void *);
@@ -664,7 +664,7 @@ extern const struct EntryTable lbl_1_rodata_6E38;
 
 extern s16 camera_get_mode(void);
 extern u32 fn_1_58C4(void);
-extern void *memset(void *dest, int value, u32 size);
+extern void *memset(void *dest, int value, size_t size);
 extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006DBAC(void *arg0);
 extern void lbl_8006E0A4(void *arg0);
@@ -801,7 +801,7 @@ extern u32 fn_800720B0(u32);
 extern s32 lbl_8006D9D8(void *);
 extern void lbl_8006D7B0(void);
 extern void lbl_8006DCA4(void);
-extern void *memset(void *dest, int value, u32 size);
+extern void *memset(void *dest, int value, size_t size);
 extern void fn_80072864(u32);
 extern void fn_80072AB0(s32, s32, s32);
 extern void fn_80072C24(s32, s32, s32, s32, s32);

@@ -568,7 +568,7 @@ void fn_80075080(void *arg0) {
 
 extern void lbl_8006D7F4(f32, f32, f32);
 extern void lbl_8006DB74(f32 (*)[4]);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(GXTexObj *, void *, u16, u16, int, int, int, u8);
 extern void GXInitTexObjLOD(GXTexObj *, int, int, f32, f32, f32, u8, u8, int);

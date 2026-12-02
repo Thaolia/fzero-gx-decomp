@@ -3028,7 +3028,7 @@ extern void fn_1_862D4(u8 index, Vec3 *out);
 extern void fn_1_8658C(u8 index, Vec3 *out);
 extern void *fn_1_868C0(s8 index);
 extern void fn_1_8A168(void *);
-extern void fn_1_8A190(void *, void *);
+extern void fn_1_8A190(void *, s32);
 extern u32 fn_1_8C66C(u32 index);
 extern s32 fn_1_8C6D4(s16);
 extern s32 fn_1_8C704(s16);
@@ -3440,7 +3440,7 @@ static void stcoli_restart(uptr obj)
     } else {
         *(f32 *)(obj + 0x184) = boost;
     }
-    fn_1_8A190((void *)obj, (void *)1);
+    fn_1_8A190((void *)obj, 1);
     lbl_8006DB30();
 }
 
@@ -3790,7 +3790,7 @@ void fn_1_23500(Fn_1_23500 *self, f32 value) {
         self->field200 = one;
         self->field481 = 0x5a;
     }
-    fn_1_8A190((void *)self, (void *)(1));
+    fn_1_8A190((void *)self, (1));
 }
 /* fzgx:end fn_1_23500 */
 

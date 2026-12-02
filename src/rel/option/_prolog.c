@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/memcard_card.h"
 #include "dolphin/gx_wgpipe.h"
@@ -73,6 +74,11 @@ struct OptHandle {
 struct OptSoundBank {
     struct ADXTHandle *unk_0;
     struct ADXTHandle *unk_4;
+#if FZGX_RETAIL_LAYOUT
+    u8 pad_8[8];
+#endif
+    u8 work_0[0x4A248];
+    u8 work_1[0x25124];
 };
 
 /* fn_4_9B0 */
@@ -1483,10 +1489,10 @@ void _prolog(void) {
     fn_1_159440(2, 0);
     if (lbl_1_bss_6EAD0.unk_0 != 0) {
         if (((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0 == 0) {
-            ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0 = fn_8004CD70(2, (void *)(lbl_1_bss_6EAD0.unk_0 + 0x10), 0x25124);
+            ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0 = fn_8004CD70(2, ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->work_0, 0x25124);
         }
         if (((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_4 == 0) {
-            ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_4 = fn_8004CD70(2, (void *)(lbl_1_bss_6EAD0.unk_0 + 0x4A258), 0x25124);
+            ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_4 = fn_8004CD70(2, ((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->work_1, 0x25124);
         }
         fn_1_A176C(((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0, 0x37);
     }

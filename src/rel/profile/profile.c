@@ -37582,15 +37582,15 @@ s16 fn_16_1A24(void) {
         fn_1_A2D84(0xA9010000);
     }
     if (*(s16 *)((u8 *)&lbl_1_bss_8B614 + 0x58) == 4) {
-        v10 = (u8 *)&lbl_1_bss_8B614 + 0x74;
-        if (fn_1_95120((Sig_fn_1_95120_Fn195120Owner *)(v10 + 0x148)) != 0) {
-            v12 = fn_1_41488((StringTable *)(*(Sig_fn_1_933D8_EventData **)(v10 + 0x150))->field_24,
+        v10 = (u8 *)&((struct fn_16_14D4_State *)&lbl_1_bss_8B614)->car0;
+        if (fn_1_95120((Sig_fn_1_95120_Fn195120Owner *)&((ProfileObjSlot *)v10)->slot) != 0) {
+            v12 = fn_1_41488((StringTable *)((Sig_fn_1_933D8_EventData *)((ProfileObjSlot *)v10)->slot.field_8)->field_24,
                 (const char *)lbl_16_data_82B34.unk_0[lbl_1_bss_8B614.unk_00]);
-            fn_1_933D8((Sig_fn_1_933D8_CarObject *)v10, (Slot *)(v10 + 0x148), v12);
+            fn_1_933D8((Sig_fn_1_933D8_CarObject *)v10, &((ProfileObjSlot *)v10)->slot, v12);
             p_lbl_1_bss_8B614 = &lbl_1_bss_8B614;
             v14 = (u8 *)p_lbl_1_bss_8B614;
             for (v13 = 0; (s16)v13 < (s16)fn_1_12CB04(p_lbl_1_bss_8B614->unk_0c); v13++) {
-                fn_1_933D8((Sig_fn_1_933D8_CarObject *)(v14 + 0x55c), (Slot *)(v14 + 0x6a4), v12);
+                fn_1_933D8((Sig_fn_1_933D8_CarObject *)&((struct fn_16_14D4_State *)v14)->cars[0], &((struct fn_16_14D4_State *)v14)->cars[0].slot, v12);
                 v14 += 0x4e8;
             }
             lbl_1_bss_8B614.unk_00++;

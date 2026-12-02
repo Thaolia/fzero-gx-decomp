@@ -67,7 +67,7 @@ void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height) {
     ((reg) = ((reg) & ~(((1 << (size)) - 1) << (shift))) | ((val) << (shift)))
 
 #define OLD_SET(reg, size, shift, val) ((reg) = ((u32)(reg) & ~(((1 << (size)) - 1) << (shift))) | ((u32)(val) << (shift)))
-void fn_80034B7C(u16 value) {
+void fn_80034B7C(u16 value, u16 ht) {
     GXData *state = gx;
     u32 *reg;
     state->cpDispStride = 0;
