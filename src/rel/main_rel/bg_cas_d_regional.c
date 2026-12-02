@@ -249,6 +249,7 @@ int fn_1_10144C(void) {
 /* fzgx:begin fn_1_101454 noprologue */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_cas.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
@@ -303,11 +304,11 @@ int fn_1_101454(int arg0, u32 *arg1) {
     entry = lbl_1_data_2A7E0.unk_3C;
     switch (arg0) {
     case 0:
-        cursor = (u8 *)lbl_1_bss_3BE0->unk_54;
+        cursor = (u8 *)COLI_HDR->sub54;
         entry->unk_0 = 0;
         while (cursor != (u8 *)arg1) {
             entry->unk_0 += 1;
-            cursor += 0x40;
+            cursor += sizeof(ColiSub54);
         }
         *arg1 |= 1u << 31;
         break;

@@ -310,7 +310,7 @@ void *fn_1_9FE74(u32 size) {
 // Initialize the sound resource and register it with the sound manager.
 void fn_1_9FEE8(void *arg) {
     lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84(fn_1_44A4());
-    fn_1_46B4((uptr)lbl_801A6410, (void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), 0x9c);
+    fn_1_46B4(lbl_801A6410, (void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), 0x9c);
     fn_80008E84(lbl_1_bss_6EA9C.saved_heap);
 }
 /* fzgx:end fn_1_9FEE8 */
@@ -676,7 +676,7 @@ void fn_1_A02F0(void) {
     fn_1_A02F0_wait();
     fn_80065D70(0);
     fn_1_4438();
-    fn_1_46B4((uptr)lbl_801A6410, (void *)(fn_1_A02F0__lbl_1_bss_6EAC6__fzgx_offset_2), (const char *)(void *)(&lbl_1_data_33F1C), 0x1BF);
+    fn_1_46B4(lbl_801A6410, (void *)(fn_1_A02F0__lbl_1_bss_6EAC6__fzgx_offset_2), (const char *)(void *)(&lbl_1_data_33F1C), 0x1BF);
     fn_1_446C();
     fn_80067DE4();
     ARFree(&fn_1_A02F0__lbl_1_bss_6EAC6__fzgx_offset_6);
@@ -702,7 +702,7 @@ void fn_1_A02F0(void) {
     fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0[1] = NULL;
     ADXT_Finish();
     fn_8004E4DC();
-    fn_1_46B4((uptr)lbl_801A6410, (void *)(fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0), (const char *)(void *)(&lbl_1_data_33F1C), 0x1DA);
+    fn_1_46B4(lbl_801A6410, (void *)(fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0), (const char *)(void *)(&lbl_1_data_33F1C), 0x1DA);
     fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAD0 = NULL;
     fn_1_446C();
     AXARTQuit();

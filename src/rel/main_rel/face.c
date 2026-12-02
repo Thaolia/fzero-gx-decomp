@@ -159,7 +159,7 @@ void fn_1_D1848(void) {
 /* fzgx:begin fn_1_D19B8 */
 
 extern u32 lbl_1_bss_7AC48[5];
-extern void fn_1_C489C(void);
+extern void fn_1_C489C(void *arg0);
 extern u32 lbl_1_bss_7AC54[4];
 extern u8 lbl_1_bss_7AC90[12];
 extern u32 lbl_1_rodata_5D40[7];

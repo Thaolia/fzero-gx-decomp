@@ -1761,12 +1761,12 @@ void fn_1_DA3A0(void *arg0) {
  u8 *v16;
  u32 v17;
  s32 v18;
- s32 v19;
+ sptr v19;
  struct VecLocal loc_20;
  struct VecLocal loc_14;
  struct VecLocal loc_8;
  if (arg0 != 0) {
-  v0 = *(u32 *)((u8 *)arg0 + 4);
+  v0 = *(uptr *)((u8 *)arg0 + 4);
   if (v0 != 0) {
    v1 = (sptr)fn_80077B14((void *)v0);
    v2 = 0;
@@ -1831,9 +1831,9 @@ void fn_1_DA6A8(void *arg0, uptr arg1) {
     sptr var_r3;
     s32 var_r6;
     u32 *temp_r30;
-    u32 temp_r4;
-    u32 temp_r4_2;
-    u32 temp_r4_3;
+    uptr temp_r4;
+    uptr temp_r4_2;
+    uptr temp_r4_3;
     u32 var_r7;
     fn_1_D9224_State *state = arg0;
 

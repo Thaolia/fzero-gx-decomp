@@ -95,7 +95,7 @@ typedef struct {
 
 /* _prologue */
 typedef struct {
-    u8 unk00[8];
+    void *unk00[2];
     fn_1_5FEBC_EffectData *data;
 } fn_1_5FEBC_EffectObject;
 
@@ -116,7 +116,7 @@ typedef struct {
 
 /* _prologue */
 typedef struct {
-    u8 pad_00[0x8];
+    void *pad_00[2];
     void *unk_08;
 } fn_1_652F4_Effect;
 
@@ -1326,7 +1326,7 @@ typedef struct { s32 type; f32 time, value, tanIn, tanOut; } Sig_fn_1_9DDA8_fn_1
 struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0 { u8 pad_0[0xC]; f32 unk_C; };
 
 /* fn_1_5EB98 */
-struct fn_1_5EB98_Arg0 { u8 pad_0[8]; u32 unk_8; };
+struct fn_1_5EB98_Arg0 { void *pad_0[2]; void *unk_8; };
 
 /* fn_1_5EB98 */
 typedef struct { f32 x, y, z; } Fn5EB98Vec;
@@ -2199,7 +2199,7 @@ typedef struct Effect_63518_63518 {
     u8 unk00[0x14];
     u32 unk14;
     u8 unk18[0x20];
-    Effect_63518_vec *unk38;
+    u32 unk38;
     Effect_63518_vec unk3c;
     u8 unk48[0x10];
     u16 unk58;
@@ -2626,7 +2626,7 @@ struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0_638E8 {
 struct fn_1_638E8_row { Fn183D28Vec3 a[8]; };
 
 /* fn_1_638E8 */
-struct fn_1_638E8_Arg0 { u8 pad_0[8]; uptr unk_8; };
+struct fn_1_638E8_Arg0 { void *pad_0[2]; void *unk_8; };
 
 /* fn_1_638E8 */
 struct fn_1_638E8_lbl_1_rodata_2950 {
@@ -2709,7 +2709,7 @@ typedef struct {
 } SelfObj_64388;
 
 /* fn_1_64388 */
-typedef struct { u8 pad[8]; SelfObj_64388 *obj; } ArgObj;
+typedef struct { void *pad[2]; SelfObj_64388 *obj; } ArgObj;
 
 /* fn_1_645D4 */
 typedef struct { f32 x, y, z; } V3;
@@ -2882,7 +2882,7 @@ typedef struct {
 
 /* fn_1_65748 */
 typedef struct {
-    u8 pad_0[0x8];
+    void *pad_0[2];
     fn_1_65748_Effect *unk_8;
 } fn_1_65748_Event;
 
@@ -3478,8 +3478,8 @@ extern void *lbl_801A6D00;
 extern void mathutil_mtxA_rotate_x(s16 value);
 extern void mathutil_mtxA_rotate_y(s16 value);
 extern void mathutil_mtxA_rotate_z(s16 value);
-extern void *memcpy(void *, const void *, u32);
-extern void *memset(void *, int, u32);
+extern void *memcpy(void *, const void *, size_t);
+extern void *memset(void *, int, size_t);
 extern void u_gxutil_upload_some_mtx(uptr, u32);
 
 void fn_1_584D4(void);
@@ -3852,8 +3852,8 @@ void fn_1_584D4(void) {
     s32 count;
     AvlineEntry *entry;
 
-    lbl_1_bss_6C848 = fn_1_4630((uptr)lbl_801A6410, sizeof(AvlineEntry) * 0xbe, "effect.c", 0xc1);
-    lbl_1_bss_6C84C = fn_1_4630((uptr)lbl_801A6410, sizeof(AvlineEntry) * 0xc8, "effect.c", 0xc2);
+    lbl_1_bss_6C848 = fn_1_4630(lbl_801A6410, sizeof(AvlineEntry) * 0xbe, "effect.c", 0xc1);
+    lbl_1_bss_6C84C = fn_1_4630(lbl_801A6410, sizeof(AvlineEntry) * 0xc8, "effect.c", 0xc2);
     entry = (AvlineEntry *)lbl_1_bss_6C848;
     lbl_1_bss_6C850 = 0;
     id = 0;
@@ -3957,9 +3957,9 @@ void fn_1_58854(void) {
         obj = (AvlineObj *)((u8 *)obj + 0xe8);
     }
 
-    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_6C848,
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_6C848,
               "effect.c", 0x156);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_6C84C,
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_6C84C,
               "effect.c", 0x157);
 
     lbl_1_bss_6C848 = 0;
@@ -6608,7 +6608,7 @@ void fn_1_5EB08(FnObj *object) {
     lbl_8006DCA4();
     if (fn_1_54E34(&object->field3c, 4.0f)) {
         node = fn_1_5448C(&local);
-        allocated = fn_1_548AC(0xc);
+        allocated = fn_1_548AC(sizeof(FnNode));
         if (allocated != 0) {
             allocated->callback = (void *)fn_1_5EB98;
             allocated->object = object;
@@ -6665,7 +6665,7 @@ f32 loc_24[3];
 Fn5EB98Color loc_20;
 Fn5EB98Vec origin;
 uptr v30; uptr v29, v23;
-v0 = arg0->unk_8;
+v0 = (uptr)arg0->unk_8;
 
 fn_1_8636C((*(s16 *)((v0)+(24))) , &loc_DC);
 fn_1_867CC((*(s16 *)((v0)+(24))) , &loc_48);
@@ -7043,7 +7043,7 @@ void fn_1_5FE30(fn_1_5FE30_FZeroObject *object) {
     lbl_8006DCA4();
     if (fn_1_54E34(object->field3C, object->rate) != 0) {
         callback = fn_1_5448C(result);
-        event = (FZeroEvent *)fn_1_548AC(12);
+        event = (FZeroEvent *)fn_1_548AC(sizeof(FZeroEvent));
         if (event != 0) {
             event->callback = (void *)fn_1_5FEBC;
             event->owner = object;
@@ -7118,7 +7118,7 @@ void fn_1_5FFB0(struct fn_1_5FFB0_p *p) {
 
 void fn_1_60170(fn_1_60170_FZeroObject *object) {
     if (object->field38 != 0) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)(object->field38), "effect.c", 0x1261);
+        fn_1_46B4(lbl_801A6410, (void *)(object->field38), "effect.c", 0x1261);
     }
 }
 /* fzgx:end fn_1_60170 */
@@ -7801,7 +7801,7 @@ void fn_1_61640(struct Fn1_61640Object *object) {
 
 void fn_1_61760(struct Fn1_61760Object *object) {
     if (object->effect_resource != 0) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)(object->effect_resource), "effect.c", 0x16c1);
+        fn_1_46B4(lbl_801A6410, (void *)(object->effect_resource), "effect.c", 0x16c1);
     }
 }
 /* fzgx:end fn_1_61760 */
@@ -8008,7 +8008,7 @@ int fn_1_61E60(Fn1_61E60Object *object) {
     if (node != 0) {
         fn_1_4730(lbl_801A6410, (void *)node->unk_20, 1, "effect.c", 0x17D5);
         node->unk_20 = 0;
-        fn_1_46B4((uptr)lbl_801A6410, (void *)FZGX_MMU_ADDR(object->unk_38), "effect.c", 0x17D8);
+        fn_1_46B4(lbl_801A6410, (void *)FZGX_MMU_ADDR(object->unk_38), "effect.c", 0x17D8);
         object->unk_38 = 0;
     }
 
@@ -8558,7 +8558,7 @@ void fn_1_63518(Effect_63518_63518 *effect) {
     effect->unk58 = 0;
 
     effect->unk60 = effect->unk3c;
-    dst = effect->unk38;
+    dst = (Effect_63518_vec *)FZGX_MMU_ADDR(effect->unk38);
 
     for (i = 0; i < fn_1_58C4() * 8; i++) {
         *dst++ = effect->unk3c;
@@ -8674,7 +8674,7 @@ void fn_1_63858(struct fn_1_63858_Object *object) {
     lbl_8006DCA4();
     if (fn_1_54E34(&local, 6.0f) != 0) {
         target = fn_1_5448C(&local);
-        event = (struct fn_1_63858_Event *)fn_1_548AC(0xc);
+        event = (struct fn_1_63858_Event *)fn_1_548AC(sizeof(struct fn_1_63858_Event));
         if (event != 0) {
             event->callback = (void *)fn_1_638E8;
             event->owner = object;
@@ -8820,7 +8820,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         v42 = FZGX_MMU_ADDR(*(u32 *)(v37 + 112));
         v37 = lbl_1_data_1D628 * v33 + 12345;
         v49 = (v37 >> 16) & 0x7FFF;
-        lbl_1_data_1D628 = v37;
+        lbl_1_data_1D628 = (u32)v37;
         v51 = v43 * v50;
         v53 = v45 + (f32)(v46 * v50);
         v54 = v30 + v51;
@@ -8970,7 +8970,7 @@ void fn_1_642E8(fn_1_642E8_EffectObject *self) {
     lbl_8006DCA4();
     if (fn_1_54E34(&self->state, value)) {
         state = fn_1_5448C(&self->state);
-        node = fn_1_548AC(0xc);
+        node = fn_1_548AC(sizeof(EffectNode));
         if (node != 0) {
             node->callback = (void *)fn_1_64388;
             node->owner = self;
@@ -9388,7 +9388,7 @@ void fn_1_65268(Object *object) {
     lbl_8006DCA4();
     if (fn_1_54E34(&object->embedded[0], object->amount) != 0) {
         result = fn_1_5448C(local);
-        event = (Event *)fn_1_548AC(0xc);
+        event = (Event *)fn_1_548AC(sizeof(Event));
         if (event != 0) {
             event->vtable = (void *)fn_1_652F4;
             event->owner = object;
@@ -9529,7 +9529,7 @@ void fn_1_656C8(fn_1_656C8_EffectObject *object) {
     lbl_8006DCA4();
     if (fn_1_54E34(&object->unk_3c, object->unk_28) != 0) {
         result = fn_1_5448C(&object->unk_3c);
-        event = (EffectEvent *)fn_1_548AC(0xc);
+        event = (EffectEvent *)fn_1_548AC(sizeof(EffectEvent));
         if (event != 0) {
             event->unk_04 = (void *)fn_1_65748;
             event->unk_08 = object;
@@ -10497,7 +10497,7 @@ void fn_1_68054(fn_1_68054_EffectObject *effect) {
     }
 
     source = fn_1_5448C(&effect->subobject);
-    completion = (fn_1_68054_EffectEntry *)fn_1_548AC(0xc);
+    completion = (fn_1_68054_EffectEntry *)fn_1_548AC(sizeof(fn_1_68054_EffectEntry));
     if (completion == 0) {
         return;
     }

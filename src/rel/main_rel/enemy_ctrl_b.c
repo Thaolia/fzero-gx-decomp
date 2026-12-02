@@ -1602,7 +1602,7 @@ s32 row;
 s32 i;
 f32 x;
 f32 y;
-sptr mode;
+s32 mode;
 mode = camera_get_mode();
 idx = ((s32)fn_1_5910());
 if (mode == -1 || mode < 0) {

@@ -299,7 +299,7 @@ extern void fn_1_6B8A4();
 extern void fn_1_6F288(EffectParticle *arg0);
 extern void fn_1_106EA4(f32 arg0);
 extern f64 __fabs(f64);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void *fn_1_86254(int index);
 extern void fn_1_8658C(int, void *);
 #ifdef __MWERKS__
@@ -902,7 +902,7 @@ typedef struct Effect694A4 {
     u8 pad28[0x4];
     f32 scale;
     u8 pad30[0x8];
-    Player694A4 *source;
+    u32 source;
     Vec3 offset;
     Vec3 tangent;
     u8 pad54[0x1c];
@@ -951,7 +951,7 @@ void fn_1_694A4(s32 id, Vec3 *pos, Vec3 *up, f32 scale) {
     psvec_sub(&carPos, &prev, &vel);
     effect.offset = *pos;
     effect.tangent = vel;
-    effect.source = fn_1_86254(id);
+    effect.source = FZGX_MMU_HANDLE(fn_1_86254(id));
     effect.id = id;
     lbl_8006DD14(mtx, effect.mtx);
     effect.color.x = 255.0f;
@@ -1080,7 +1080,7 @@ typedef struct Effect69BCC {
     u16 flags;
     Vec3 color;
     u8 pad28[0x10];
-    Source69BCC *source;
+    u32 source;
     Vec3 offset;
     Vec3 tangent;
     u8 pad54[0x1c];
@@ -1181,7 +1181,7 @@ void fn_1_69BCC(Effect69BCC *effect) {
     f32 k;
     s32 n;
 
-    source = effect->source;
+    source = (Source69BCC *)FZGX_MMU_ADDR(effect->source);
     if (source == NULL) {
         return;
     }

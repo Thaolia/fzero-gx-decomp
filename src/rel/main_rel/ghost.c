@@ -719,7 +719,12 @@ extern const f64 lbl_1_rodata_6D48;
 extern const f32 lbl_1_rodata_6D50;
 extern f64 fn_80088598(f64 x, f64 y);
 extern s32 fn_1_465D0(char *path, s32 arg1);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail passes a second argument (the buffer) that fn_1_14F46C never reads */
 extern void fn_1_14F46C(GhostDisplayState *, void *);
+#else
+extern void fn_1_14F46C(GhostDisplayState *);
+#endif
 extern void fn_1_F4F08(u32 count, f32 *x, f32 *z, f32 *y);
 extern void fn_1_F1300(u32 count, GhostVec4 *records, const u8 *xbytes, const s16 *values, const u8 *zbytes);
 extern V3 lbl_1_rodata_6D28;
@@ -866,8 +871,8 @@ u32 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_38[5];
 u32 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_4C[5];
 s32 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_60;
 s32 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_64;
-u32 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_68;
-u32 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_6C;
+uptr fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_68;
+uptr fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_6C;
 u8 fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_70;
 u8 fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CD;
 u8 fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CE;
@@ -878,8 +883,8 @@ u8 fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CE;
 #define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_4C (*(uptr (*)[5])&GHOST_BSS.unk_1728[0])
 #define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_60 (*(s32 *)&GHOST_BSS.unk_173C)
 #define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_64 (*(s32 *)&GHOST_BSS.unk_1740)
-#define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_68 (*(u32 *)&GHOST_BSS.unk_1744)
-#define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_6C (*(u32 *)&GHOST_BSS.unk_1748)
+#define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_68 (*(uptr *)&GHOST_BSS.unk_1744)
+#define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_6C (*(uptr *)&GHOST_BSS.unk_1748)
 #define fn_1_E9680__lbl_1_bss_7C85C__fzgx_offset_70 (*(u8 *)&GHOST_BSS.unk_174C)
 #define fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CD (*(u8 *)&GHOST_BSS.unk_174D)
 #define fn_1_E9680__fzgx_obj_lbl_1_bss_7C8CE (*(u8 *)&GHOST_BSS.unk_174E)
@@ -1032,7 +1037,7 @@ __declspec(section ".fzgxpool") static void fn_1_E9770_fzgx_bss_prime(void) {
 }
 #pragma section code_type ".text"
 
-void fn_1_E9770(u32 a, u32 b, u8 race_type, u8 course) {
+void fn_1_E9770(uptr a, uptr b, u8 race_type, u8 course) {
     LoadFile file1;
     LoadFile file2;
     char path1[0x100];
@@ -1329,16 +1334,16 @@ void *fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_4C[5];
 #ifdef __MWERKS__
 s32 fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_60;
 s32 fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_64;
-u32 fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_68;
-u32 fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_6C;
+uptr fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_68;
+uptr fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_6C;
 u8 fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_70;
 u8 fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C8CD;
 u8 fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C8CE;
 #else
 #define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_60 (*(s32 *)&GHOST_BSS.unk_173C)
 #define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_64 (*(s32 *)&GHOST_BSS.unk_1740)
-#define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_68 (*(u32 *)&GHOST_BSS.unk_1744)
-#define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_6C (*(u32 *)&GHOST_BSS.unk_1748)
+#define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_68 (*(uptr *)&GHOST_BSS.unk_1744)
+#define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_6C (*(uptr *)&GHOST_BSS.unk_1748)
 #define fn_1_E9CFC__lbl_1_bss_7C85C__fzgx_offset_70 (*(u8 *)&GHOST_BSS.unk_174C)
 #define fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C8CD (*(u8 *)&GHOST_BSS.unk_174D)
 #define fn_1_E9CFC__fzgx_obj_lbl_1_bss_7C8CE (*(u8 *)&GHOST_BSS.unk_174E)
@@ -7416,7 +7421,11 @@ void fn_1_F0168(void)
             state.g = (*colors)[1];
             state.b = (*colors)[2];
             fn_80006E10(((char *)fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_364));
+#ifdef __MWERKS__
             fn_1_14F46C(&state, buf);
+#else
+            fn_1_14F46C(&state);
+#endif
             fn_80006E10(((char *)fn_1_F0168__fzgx_pool_data_lbl_1_data_3E358_374));
         }
 

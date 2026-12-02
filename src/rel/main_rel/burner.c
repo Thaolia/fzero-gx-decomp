@@ -782,7 +782,7 @@ typedef struct {
 } fn_1_98E18_Burner;
 
 typedef struct {
-    u8 pad0[0x4];
+    void *pad0;
     void (*callback)(void);
     fn_1_98E18_Burner *entry;
 } fn_1_98E18_Event;
@@ -920,7 +920,7 @@ void fn_1_98E18(fn_1_98E18_Burner *b) {
     if (fn_1_54E34( (fn_1_98E18_Vec *)(&p), r)) {
         lbl_8006DCA4();
         data = fn_1_5448C(&b->pos);
-        event = (fn_1_98E18_Event *)fn_1_548AC(0xc);
+        event = (fn_1_98E18_Event *)fn_1_548AC(sizeof(fn_1_98E18_Event));
         if (event != 0) {
             event->callback = fn_1_98F28;
             event->entry = b;

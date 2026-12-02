@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/loadfile.h"
 #include "mmu_addr.h"
@@ -3197,7 +3198,7 @@ extern void *fn_1_14F04(void);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *arg3);
 extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 extern void fn_1_1502BC(void *, void *, s16);
-extern void fn_1_150464(u32);
+extern void fn_1_150464(uptr);
 extern void fn_1_151BDC(BurnerBig *);
 extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, Vec3 *, u32, s32 *, s32, sptr, sptr, CarBody *);
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
@@ -4137,9 +4138,10 @@ extern u8 *lbl_801A6D00;
 extern void mathutil_mtxA_rotate_x(s16 arg0);
 extern void mathutil_mtxA_rotate_y(int value);
 extern void mathutil_mtxA_rotate_z(int value);
-extern void *memcpy(void *, void *, u32);
-extern void *memset(void *dst, int value, u32 size);
-extern void qsort(void *, u32, u32, void *);
+extern void *memcpy(void *, void *, size_t);
+extern void *memset(void *dst, int value, size_t size);
+extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
+typedef int (*CarCompare)(const void *, const void *);
 extern int sprintf(char *, const char *, ...);
 extern char *strcat(char *, const char *);
 extern u32 strlen(const char *);
@@ -5138,6 +5140,16 @@ void fn_1_7F230(void *arg0, u32 arg1, f32 arg2) {
 
 #undef lbl_1_bss_6D7E8
 
+/* same layout as fn_1_1502BC_Group in sel_static_disp_c.c (three groups of six pointer pairs) */
+typedef struct CarEmblemEntry {
+    void *a;
+    void *b;
+} CarEmblemEntry;
+
+typedef struct CarEmblemGroup {
+    CarEmblemEntry e[6];
+} CarEmblemGroup;
+
 void *fn_1_7F254(void *arg0, s16 arg1) {
     u8 kind = ((u8 *)arg0)[5];
     s16 type;
@@ -5166,8 +5178,8 @@ void *fn_1_7F254(void *arg0, s16 arg1) {
         info.a = ((u8 *)arg0)[0x81a4];
         info.b = ((u8 *)arg0)[0x81ac];
         info.c = ((u8 *)arg0)[0x81b4];
-        result = fn_1_45D0(lbl_801A6410, 0x90, lbl_1_data_1FFF0, 0x1e2);
-        fn_80008BEC(result, 0, 0x90);
+        result = fn_1_45D0(lbl_801A6410, 3 * sizeof(CarEmblemGroup), lbl_1_data_1FFF0, 0x1e2);
+        fn_80008BEC(result, 0, 3 * sizeof(CarEmblemGroup));
         fn_1_1502BC(result, &info, arg1);
     }
     return result;
@@ -5436,8 +5448,8 @@ void fn_1_7F934(void *arg0) {
 void fn_1_7F954(Car *arg0, u32 arg1) {
     s8 v0;
     Car *v2;
-    u32 v3;
-    u32 v4;
+    uptr v3;
+    uptr v4;
     v0 = arg1;
 {
     s32 v1;
@@ -5463,8 +5475,8 @@ void fn_1_7F954(Car *arg0, u32 arg1) {
 void fn_1_7FA04(Car *arg0) {
     Car *v1;
     s32 v0;
-    u32 v2;
-    u32 v3;
+    uptr v2;
+    uptr v3;
     u32 t2;
     v0 = 0;
     v1 = arg0;
@@ -6587,7 +6599,7 @@ void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
 
     if (mode == 0) {
         fn_80008BA8((void *)sorted, (void *)entries, count << 5);
-        qsort(sorted, count, 0x20, fn_1_81860);
+        qsort(sorted, count, 0x20, (CarCompare)fn_1_81860);
         list = sorted;
         for (i = 0, n = 0; i < count; i++) {
             if (list[i].unk_C & 0x04000000) {
@@ -6612,8 +6624,8 @@ void fn_1_818BC(Entry818BC *entries, u32 count, s32 mode) {
         }
     }
     racing = count - parts;
-    qsort(sorted, count, 0x20, fn_1_81860);
-    qsort(work, count, 0x20, fn_1_81860);
+    qsort(sorted, count, 0x20, (CarCompare)fn_1_81860);
+    qsort(work, count, 0x20, (CarCompare)fn_1_81860);
     for (i = 0, n = 0; i < count; i++) {
         if (work[i].unk_C & 0x04000000) {
             lbl_1_bss_6D83C[i].unk_3A0 = (CarPart *)(lbl_1_bss_6D840 + n++ * (3 * sizeof(CarPart)));
@@ -6786,7 +6798,7 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
         lbl_1_bss_6D840 = fn_1_4630(lbl_801A6410, lbl_1_bss_6D848 * (3 * sizeof(CarPart)), data + 0xe18, 0x7aa);
     }
     fn_1_818BC((void *)input, count, arg4);
-    qsort(lbl_1_bss_6D83C, count, sizeof(Car), fn_1_818AC);
+    qsort(lbl_1_bss_6D83C, count, sizeof(Car), (CarCompare)fn_1_818AC);
     runtime = lbl_1_bss_6D838;
     object = lbl_1_bss_6D83C;
     for (i = 0; i < count; i++, runtime++, object++) {
@@ -6816,13 +6828,13 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
     }
     if (lbl_1_bss_960 == 2 || lbl_1_bss_960 == 14) {
         if (lbl_1_bss_8B3A0.unk_0 == 1 || lbl_1_bss_8B3A0.unk_0 == 3 || lbl_1_bss_8B3A0.unk_0 == 2) {
-            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 0x10440, (void *)(data + 0xe18), 0x7e2), 1);
+            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, sizeof(Fn1_82C70_Work), (void *)(data + 0xe18), 0x7e2), 1);
         } else {
-            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 0x41100, (void *)(data + 0xe18), 0x7e7), 4);
+            fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 4 * sizeof(Fn1_82C70_Work), (void *)(data + 0xe18), 0x7e7), 4);
         }
         fn_1_FCF74();
     } else if (lbl_1_bss_960 == 12) {
-        fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, 0x10440, (void *)(data + 0xe18), 0x7ee), 1);
+        fn_1_FC414(lbl_1_bss_6D828 = fn_1_45D0(lbl_801A6410, sizeof(Fn1_82C70_Work), (void *)(data + 0xe18), 0x7ee), 1);
         fn_1_FCF74();
     }
     {
@@ -7036,7 +7048,7 @@ CarBody *fn_1_83070(void *arg0, void *unused, F83070Setup *items, u32 count)
         for (j = 0; j < 4; j++) {
             car->unk_488[j] = fn_1_45D0(lbl_801A6410, sizeof(TrackQuery), lbl_1_data_1FFF0, 0x8EE);
         }
-        car->unk_498 = fn_1_45D0(lbl_801A6410, 0x194, lbl_1_data_1FFF0, 0x8EF);
+        car->unk_498 = fn_1_45D0(lbl_801A6410, sizeof(ColiMotionStack), lbl_1_data_1FFF0, 0x8EF);
         car->unk_49C = fn_1_45D0(lbl_801A6410, sizeof(CarProgress), lbl_1_data_1FFF0, 0x8F0);
         savedata = ((u8 *)fn_1_36AD0());
         playerIndex = 0;
@@ -8295,7 +8307,7 @@ void fn_1_85934(f32 arg) {
         for (i = 0; i < lbl_1_bss_6D84A; i++) {
             order[i] = i;
         }
-        qsort(order, lbl_1_bss_6D84A, 2, fn_1_858A8);
+        qsort(order, lbl_1_bss_6D84A, 2, (CarCompare)fn_1_858A8);
     }
 
     if (lbl_1_bss_3BE0 != 0) {
@@ -8406,7 +8418,7 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
     u8 *p;
     FzgxChild *child;
 
-    child = *(FzgxChild **)((u8 *)obj + 0x49c);
+    child = (FzgxChild *)((CarBody *)obj)->unk_49C;
     if (((0) == lbl_1_bss_3BE0) || ((0) == child)) {
         lbl_8006D7F4(0.0f, 1.0f, -0.1f);
         active = 1;

@@ -125,7 +125,7 @@ extern void fn_800793D4(void *, s32, u32);
 extern char *strcpy(char *, const char *);
 extern u8 *strstr(u8 *, const u8 *);
 extern char *strncat(char *, const char *, size_t);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern char *strncpy(char *, const char *, size_t);
 extern char *strcat(char *, const char *);
 extern s32 strncmp(const char *, const char *, size_t);
@@ -553,7 +553,7 @@ v1 = (uptr)strncat((char *)v1, (const char *)v2, v3);
 }
 v2 = (*(u8 *)(arg0));
 v1 = (uptr)lbl_4_bss_5680;
-if ((u32)v2 == *(u8 *)(v1 + 13)) {
+if ((u32)v2 == ((Obj_4_bss_5680_Target *)v1)->unk_D) {
 uptr b14;
 v2 = ((v0 + 6));
 v1 = (uptr)&lbl_801A63D0;
@@ -574,7 +574,7 @@ v4 = b14;
 v1 = sprintf((char *)v1, (const char *)v2, v3, v4);
 }
 v1 = (uptr)lbl_4_bss_5680;
-v1 = *(u8 *)(v1 + 13);
+v1 = ((Obj_4_bss_5680_Target *)v1)->unk_D;
 v1 = (*(u8 *)(arg0) - v1);
 if (v1 < 0) {
 v1 += 4;

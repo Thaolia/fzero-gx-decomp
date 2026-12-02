@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
@@ -418,8 +419,8 @@ void fn_1_FE7D8(u8 *arg0, s32 arg1) {
     FE7D8_Spawn *e;
     FE7D8_Vec d;
 
-    e = (FE7D8_Spawn *)lbl_1_bss_3BE0->unk_A8;
-    e += (u16)fn_1_584AC() % (s32)lbl_1_bss_3BE0->unk_A4;
+    e = (FE7D8_Spawn *)COLI_HDR->unk_A8;
+    e += (u16)fn_1_584AC() % (s32)COLI_HDR->unk_A4;
     p->active = arg1;
     if (arg1 != 0) {
         p->life = 100.0f + 300.0f * RANDF();
@@ -465,7 +466,7 @@ void fn_1_FEC7C(void *object) {
     entry = (u8 *)object + 0x434;
     memset(entry, 0, 0x1ADB0);
     index = 0;
-    while (index < (count = lbl_1_bss_3BE0->unk_A4)) {
+    while (index < (count = COLI_HDR->unk_A4)) {
         fn_1_FE7D8(entry, 1);
         fn_1_FF420(entry);
         index++;
@@ -1841,11 +1842,11 @@ int fn_1_101454(int arg0, u32 *arg1) {
     entry = lbl_1_data_2A7E0.unk_3C;
     switch (arg0) {
     case 0:
-        cursor = (u8 *)lbl_1_bss_3BE0->unk_54;
+        cursor = (u8 *)COLI_HDR->sub54;
         entry->unk_0 = 0;
         while (cursor != (u8 *)arg1) {
             entry->unk_0 += 1;
-            cursor += 0x40;
+            cursor += sizeof(ColiSub54);
         }
         *arg1 |= 1u << 31;
         break;

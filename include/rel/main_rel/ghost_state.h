@@ -107,8 +107,8 @@ typedef struct GHOST_STATE_TAG {
     void *unk_1728[5];
     s32 unk_173C;
     s32 unk_1740;
-    u32 unk_1744;
-    u32 unk_1748;
+    uptr unk_1744;  /* heap handles of fn_1_E9770's a and b */
+    uptr unk_1748;
     u8 unk_174C;
     u8 unk_174D;
     u8 unk_174E;

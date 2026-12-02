@@ -3399,10 +3399,10 @@ void fn_1_146B5C(s32 unused, u8 *arg1) {
 
     pkt = lbl_1_rodata_92C0;
 
-    v = *(s32 *)(arg1 + 0x20);
-    a = *(s32 *)(arg1 + 0x68);
-    b = *(s32 *)(arg1 + 0x70);
-    c = *(s32 *)(arg1 + 0x64);
+    v = ((Row *)arg1)->unk_20;
+    a = ((Row *)arg1)->unk_68;
+    b = ((Row *)arg1)->unk_70;
+    c = ((Row *)arg1)->unk_64;
 
     pkt.image = 0x973E;
     pkt.x = a + 0x37 + b;
@@ -4336,7 +4336,7 @@ void fn_1_1492E0(s32 arg0, void *arg1) {
         ((f32 *)packet.a)[2] = 92.0f;
         ((f32 *)packet.a)[3] = 60.0f;
         fn_1_4F734((void *)((FontDrawPacket *)&packet));
-        fn_1_156218(*((u8 *)arg1 + 0x34), &a, &b, &c);
+        fn_1_156218(((Row *)arg1)->unk_34, &a, &b, &c);
         if (lbl_1_bss_8E559 == 0) { x = -1; y = 115; z = 319; }
         if (lbl_1_bss_8E559 == 1) { x = 101; y = -1; z = 326; }
         if (lbl_1_bss_8E559 == 2) { x = 106; y = 341; z = -1; }

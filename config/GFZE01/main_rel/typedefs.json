@@ -131,6 +131,9 @@
  "lbl_1_data_3EFA8": {
   "type": "uptr"
  },
+ "lbl_1_bss_8B5EC": {
+  "type": "uptr"
+ },
  "lbl_1_bss_5100": {
   "type": "uptr"
  },

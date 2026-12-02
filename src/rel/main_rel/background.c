@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/coli_course.h"
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
@@ -186,19 +187,16 @@ typedef struct {
     void *nodes;
 } EffectManager;
 
-typedef struct { u32 a, b, c; } BurnerResourceData;
+/* the course's group record (ColiGroup) at index 25/42 and a copy of its first element's third word */
+typedef struct { u32 a; void *b; void *c; } BurnerResourceData;
 
-typedef struct { u32 a, b; BurnerResourceData *data; u32 d; } BurnerSavedResource;
+typedef ColiGroup BurnerSavedResource;
 
 typedef struct {
     u32 x;
     u32 y;
     u32 z;
 } Sig_fn_1_D7724_Vec3Bits;
-
-typedef struct Vec3f {
-    f32 x, y, z;
-} Vec3f;
 
 typedef struct {
     u8 pad_0[0x214];
@@ -1372,7 +1370,7 @@ typedef struct NameLink {
 typedef struct NameEntry {
     u8 pad[8];
     NameLink *link;
-    u8 pad2[0x34];
+    u8 pad2[sizeof(ColiSub54) - 8 - sizeof(void *)];
 } NameEntry;
 
 typedef struct NameRule {
@@ -1785,7 +1783,7 @@ static union { struct { u32 w_0[1]; void *p_4[20]; u32 w_54[2]; } r; u32 w[23]; 
 void fn_1_9A508(void) {
     s32 index = fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720.v.index;
     fn_1_9AD20();
-    fn_1_9D0EC((NameEntry *)lbl_1_bss_3BE0->unk_54, lbl_1_bss_3BE0->unk_48,
+    fn_1_9D0EC((NameEntry *)COLI_HDR->sub54, COLI_HDR->sub54Count,
                (NameRule *)fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_FBC.v[index],
                (s32 (*)(s32, NameEntry *))fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_AEC.v[index].callback);
 }
@@ -4054,7 +4052,7 @@ void fn_1_9AABC(int mode) {
     if (index > 0 && (entry = fzgx_pool_init_fzgx_burner_entries.v[index]) != 0 && !fn_1_7B074()) {
         sprintf((char *)buffer_b, fzgx_pool_init_fzgx_burner_string_a.v, fzgx_pool_init_fzgx_burner_string_b.v, entry);
         sprintf((char *)buffer_a, fzgx_pool_init_fzgx_burner_string_c.v, fzgx_pool_init_fzgx_burner_string_b.v, entry);
-        lbl_1_bss_6EA50 = fn_80077D40((void *)(lbl_1_bss_384B8 = (uptr)fn_1_D3A4C(buffer_b)));
+        lbl_1_bss_6EA50 = (u32)fn_80077D40((void *)(lbl_1_bss_384B8 = (uptr)fn_1_D3A4C(buffer_b)));
         lbl_1_bss_6EA54 = fn_80077BD4((void *)(lbl_1_bss_384B4 = (uptr)fn_1_D3768(buffer_a, (void *)lbl_1_bss_384B8)));
         if (lbl_1_bss_384B8 == 0 || lbl_1_bss_384B4 == 0) {
             fn_1_9D2EC();
@@ -4077,13 +4075,13 @@ void fn_1_9AABC(int mode) {
 
 /* fzgx:begin fn_1_9AD20 */
 void fn_1_9AD20(void) {
-    fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(lbl_1_bss_3BE0->unk_54), lbl_1_bss_3BE0->unk_48, 1);
+    fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(COLI_HDR->sub54), COLI_HDR->sub54Count, 1);
 }
 /* fzgx:end fn_1_9AD20 */
 
 /* fzgx:begin fn_1_9AD54 */
 void fn_1_9AD54(void) {
-    fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(lbl_1_bss_3BE0->unk_54), lbl_1_bss_3BE0->unk_48, 0);
+    fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(COLI_HDR->sub54), COLI_HDR->sub54Count, 0);
 }
 /* fzgx:end fn_1_9AD54 */
 
@@ -4098,7 +4096,7 @@ void fn_1_9AD88(void) {
 #else
     fn_80007AB4(*(GXColor *)&lbl_1_rodata_4210);
 #endif
-    fn_1_9CC6C((void *)lbl_1_bss_3BE0->unk_54, lbl_1_bss_3BE0->unk_48);
+    fn_1_9CC6C((void *)COLI_HDR->sub54, COLI_HDR->sub54Count);
 }
 /* fzgx:end fn_1_9AD88 */
 
@@ -4980,7 +4978,8 @@ static union { struct { u32 w_0[2]; void *p_8[1]; u32 w_C[1]; } r; u32 w[4]; Bur
     {0x41, 0x4}, {lbl_1_data_2CBDC__fzgx_offset_0}, {0x0}
 }};
 
-typedef struct { u8 pad0[0x190]; BurnerSavedResource a; u8 pad1[0x100]; BurnerSavedResource b; } BurnerResourceObject;
+#define BURNER_GROUP_A 25
+#define BURNER_GROUP_B 42
 
 extern s32 fn_1_15578(void *, fn_1_11544_LiveCamVec *, void *, void *, u32, void *, s32, sptr, sptr, void *);
 
@@ -5098,23 +5097,22 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         GXInvalidateTexAll();
         if (fn_1_7B054() == 17 && fn_1_6F84() != 0) {
             /* the pointer is re-read after the first struct store (it may alias) */
-#define RES_OBJ ((BurnerResourceObject *)lbl_1_bss_3BE0->unk_68)
             loc_54 = 1;
-            fzgx_pool_init_fzgx_obj_burner_res_a.v.c = RES_OBJ->a.data->c;
-            fzgx_pool_init_fzgx_obj_burner_res_b.v.c = RES_OBJ->b.data->c;
-            lbl_1_bss_6EA58 = RES_OBJ->a;
-            lbl_1_bss_6EA68 = RES_OBJ->b;
-            RES_OBJ->a = fzgx_pool_init_fzgx_obj_burner_saved_a.v;
-            RES_OBJ->b = fzgx_pool_init_fzgx_obj_burner_saved_b.v;
+            fzgx_pool_init_fzgx_obj_burner_res_a.v.c = COLI_HDR->groups[BURNER_GROUP_A].elems->unk_8;
+            fzgx_pool_init_fzgx_obj_burner_res_b.v.c = COLI_HDR->groups[BURNER_GROUP_B].elems->unk_8;
+            lbl_1_bss_6EA58 = COLI_HDR->groups[BURNER_GROUP_A];
+            lbl_1_bss_6EA68 = COLI_HDR->groups[BURNER_GROUP_B];
+            COLI_HDR->groups[BURNER_GROUP_A] = fzgx_pool_init_fzgx_obj_burner_saved_a.v;
+            COLI_HDR->groups[BURNER_GROUP_B] = fzgx_pool_init_fzgx_obj_burner_saved_b.v;
         }
     }
     v10 = (u8 *)arg0 + arg1 * BO_SIZE;
     state = &fzgx_pool_init_fzgx_obj_burner_state.v;
     light_table = state->lights;
     color = state->color;
-    v12 = arg1 << 12;
+    v12 = (u32)(arg1 << 12);
     v13 = v10;
-    v15 = arg1;
+    v15 = (u32)arg1;
     v16 = v12;
     while ((s32)v15 <= (s32)arg2) {
         if ((*(u32 *)v13 & 0x40000) != 0 || *(uptr *)((u8 *)v13 + BO_LIST) != 0)
@@ -5281,14 +5279,14 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             if (STATE.unk_64 != 0)
                 fn_1_553C4((void *)v31, STATE.unk_58);
             else {
-                *(f32 *)((u8 *)lbl_801A66CC + 0x38) = K_ZERO;
+                *(f32 *)&lbl_801A66CC->unk_38 = K_ZERO;
                 fn_1_55210((void *)v31);
             }
             previous = 0;
         } else if ((v17 & 0x80010) != 0) {
             fn_1_566EC(1, 128);
             if (STATE.unk_64 != 0)
-                *(f32 *)((u8 *)lbl_801A66CC + 0x38) = (*(f32 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_60.v)));
+                *(f32 *)&lbl_801A66CC->unk_38 = (*(f32 *)(((u8 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_60.v)));
             if (v33 != 0) {
                 v35 = *(uptr *)((u8 *)v13 + BO_LIST);
                 fn_1_9D3E8((void *)v31, *(void **)(v35 + 4), (void *)fzgx_pool_init_fzgx_obj_burner_types.v[*(u32 *)v35].unk_8);
@@ -5297,12 +5295,12 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             previous = 0;
         } else {
             if (STATE.unk_64 != 0)
-                *(f32 *)((u8 *)lbl_801A66CC + 0x38) = K_ZERO;
+                *(f32 *)&lbl_801A66CC->unk_38 = K_ZERO;
             if (*(u16 *)(v31 + 0x1C) == 0 && (loc_28 & 0x18) != 0 && K_ONE == loc_2C) {
                 if (previous != v31) fn_80077E0C((void *)v31);
                 if ((loc_28 & 0x10) != 0) fn_80076134();
                 fn_1_55678((void *)v31);
-                previous = v31;
+                previous = (u32)v31;
             } else if (v33 != 0) {
                 v35 = *(uptr *)((u8 *)v13 + BO_LIST);
                 fn_1_9D3E8((void *)v31, *(void **)(v35 + 4), (void *)fzgx_pool_init_fzgx_obj_burner_types.v[*(u32 *)v35].unk_8);
@@ -5331,11 +5329,11 @@ next:
     }
     if (texture_active != 0) fn_1_56018(0);
     if (STATE.unk_64 != 0)
-        *(f32 *)((u8 *)lbl_801A66CC + 0x38) = K_ZERO;
+        *(f32 *)&lbl_801A66CC->unk_38 = K_ZERO;
     fn_1_566EC(0, 0);
     if (loc_54 != 0) {
-        ((BurnerResourceObject *)lbl_1_bss_3BE0->unk_68)->a = lbl_1_bss_6EA58;
-        ((BurnerResourceObject *)lbl_1_bss_3BE0->unk_68)->b = lbl_1_bss_6EA68;
+        COLI_HDR->groups[BURNER_GROUP_A] = lbl_1_bss_6EA58;
+        COLI_HDR->groups[BURNER_GROUP_B] = lbl_1_bss_6EA68;
     }
 }
 #undef K_ONE
@@ -5346,7 +5344,6 @@ next:
 #undef v13
 #undef v28
 #undef v34
-#undef RES_OBJ
 #undef SCALE_X
 #undef SCALE_Y
 #undef SCALE_Z
@@ -5357,11 +5354,6 @@ typedef struct {
     u8 pad_0[0x38];
     u32 unk_38;
 } fn_1_9C724_Part;
-
-typedef struct {
-    u8 pad_0[0x8];
-    fn_1_9C724_Part *unk_8;
-} fn_1_9C724_Entry;
 
 
 #pragma opt_propagation off
@@ -5413,7 +5405,7 @@ void fn_1_9C724(void) {
     u16 car_flag;
     s32 use_alt;
     s32 index;
-    fn_1_9C724_Entry *table;
+    ColiModelRef *table;
     fn_1_9C724_Part *part;
     s32 t;
     u32 off;
@@ -5458,13 +5450,13 @@ void fn_1_9C724(void) {
         flags = fn_1_864E8(target);
         car_flag = car != NULL ? car->unk_214 : 0;
         if (progress != NULL && progress->unk_B8 >= 0) {
-            table = (fn_1_9C724_Entry *)lbl_1_bss_3BE0->unk_C;
+            table = COLI_HDR->models;
             use_alt = 0;
             if (car_flag != 0 && progress->unk_140 >= 0) {
                 use_alt = 1;
             }
             index = use_alt ? progress->unk_140 : progress->unk_B8;
-            part = ((fn_1_9C724_Part **)table)[index * 3 + 2];
+            part = ((fn_1_9C724_Part **)table)[index * (sizeof(ColiModelRef) / sizeof(void *)) + 2];
             if (part != NULL) {
                 group = part->unk_38;
             }
@@ -5486,7 +5478,7 @@ void fn_1_9C724(void) {
             pos.y = BURNER_POOL_9C724(one);
             pos.x = BURNER_POOL_9C724(zero);
             pos.z = z;
-            part = ((fn_1_9C724_Entry *)lbl_1_bss_3BE0->unk_C)->unk_8;
+            part = (fn_1_9C724_Part *)COLI_HDR->models->unk_8;
             root_group = part != NULL ? part->unk_38 : 0;
             group = root_group;
         } else if (car_flag == 0 && (flags & 0x800)) {
@@ -5645,7 +5637,7 @@ void *fn_1_9CE1C(const char *arg0, s32 arg1) {
         count = table->count;
         while (count > 0) {
             entry = entries->name;
-            if (fn_8006FC5C(entry, arg0, strlen(arg0)) != 0) {
+            if (fn_8006FC5C(entry, arg0, (s32)strlen(arg0)) != 0) {
                 found = 1;
                 break;
             }
@@ -5668,8 +5660,8 @@ void *fn_1_9CE1C(const char *arg0, s32 arg1) {
         count = table->count;
         while (count > 0) {
             entry = entries->name;
-            entry_length = strlen(entry);
-            input_length = strlen(arg0);
+            entry_length = (s32)strlen(entry);
+            input_length = (s32)strlen(arg0);
             if (input_length <= entry_length &&
                 fn_8006FC5C(entry + (entry_length - input_length), arg0, input_length) != 0) {
                 found = 1;
@@ -5728,18 +5720,18 @@ void fn_1_9CF78(void *arg0, FilterCallback arg1) {
         n = g->count;
         for (; n > 0; n--, e++) {
             s = e->str;
-            slen = strlen(s);
+            slen = (s32)strlen(s);
             q = (TblEntry *)arg0;
             for (idx = 0; q->str != 0; idx++, q++) {
                 switch (q->type) {
                 case 0:
-                    res = fn_8006FC5C(s, q->str, strlen(q->str));
+                    res = fn_8006FC5C(s, q->str, (s32)strlen(q->str));
                     break;
                 case 1:
                     res = fn_8006FC1C(s, q->str);
                     break;
                 case 2: {
-                    s32 len = strlen(q->str);
+                    s32 len = (s32)strlen(q->str);
                     if (len > slen) {
                         res = 0;
                     } else {
@@ -5784,20 +5776,20 @@ void fn_1_9D0EC(NameEntry *arg0, s32 arg1, NameRule *arg2, s32 (*arg3)(s32, Name
     result = 1;
     while (count > 0) {
         name = (arg0->link)->holder->name;
-        len = strlen(name);
+        len = (s32)strlen(name);
         r = rules;
         i = 0;
         while (r->str != NULL) {
             s32 ok;
             switch (r->type) {
             case 0:
-                ok = fn_8006FC5C(name, r->str, strlen(r->str));
+                ok = fn_8006FC5C(name, r->str, (s32)strlen(r->str));
                 break;
             case 1:
                 ok = fn_8006FC1C(name, r->str);
                 break;
             case 2: {
-                s32 l = strlen(r->str);
+                s32 l = (s32)strlen(r->str);
                 if (l > len) {
                     ok = 0;
                 } else {
@@ -6002,11 +5994,11 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
             for (j = 0; j < 5; j++) {
                 name = fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C[j].unk_0;
                 model = obj->unk_8->unk_8->unk_4;
-                nlen = strlen(name);
-                mlen = strlen(model);
+                nlen = (u32)strlen(name);
+                mlen = (u32)strlen(model);
                 diff = mlen - nlen;
-                if (((diff == 5 && fn_8006FC5C(&model[mlen - 5], "_SKL0", strlen("_SKL0")) != 0) ||
-                     (diff == 4 && fn_8006FC5C(&model[mlen - 4], "_SKL", strlen("_SKL")) != 0)) &&
+                if (((diff == 5 && fn_8006FC5C(&model[mlen - 5], "_SKL0", (s32)strlen("_SKL0")) != 0) ||
+                     (diff == 4 && fn_8006FC5C(&model[mlen - 4], "_SKL", (s32)strlen("_SKL")) != 0)) &&
                     fn_8006FC5C(name, model, nlen) != 0) {
                     skl = (void **)lbl_1_bss_6EA7C;
                     if (skl[j] == NULL) {
@@ -6189,7 +6181,7 @@ void fn_1_9D9E4(void) {
 
     if (lbl_1_bss_3BE0 != 0) {
         result = (Fn14F04Result *)fn_1_14F04();
-        count = lbl_1_bss_3BE0->unk_8;
+        count = COLI_HDR->modelCount;
         if (count > 0) {
             count--;
         } else {

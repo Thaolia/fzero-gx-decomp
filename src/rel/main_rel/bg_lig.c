@@ -1,6 +1,7 @@
 #include "types.h"
 #include "dolphin/os/OSArena.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_lig.h"
 
 extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
@@ -102,10 +103,10 @@ s32 fn_1_D5C70(u32 arg0, u32 *arg1) {
         }
         break;
     case 10:
-        scan = (u8 *)lbl_1_bss_3BE0->unk_54;
+        scan = (u8 *)COLI_HDR->sub54;
         *(s32 *)(p - 0x29c) = 0;
         while (scan != (u8 *)arg1) {
-            scan += 0x40;
+            scan += sizeof(ColiSub54);
             *(s32 *)(p - 0x29c) = *(s32 *)(p - 0x29c) + 1;
         }
         *arg1 |= 0x80000000;

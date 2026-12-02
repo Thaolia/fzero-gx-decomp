@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/coli_course.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -298,7 +299,7 @@ extern void fn_1_E1C10(void);
 extern void fn_1_E87A4(f64, f64);
 extern const f32 lbl_1_rodata_6994;
 extern f32 lbl_1_rodata_6998[13];
-extern u8 lbl_1_bss_9C;
+extern u8 lbl_1_bss_9C[12];
 extern u32 lbl_801A6410;
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
@@ -890,13 +891,6 @@ u32 flags;
 u8 pad_4[0x4];
 PhysEntryInfo *info;
 } fn_1_E1E9C_PhysEntry;
-/* one 0x40-byte (PowerPC) record of the course's object table (lbl_1_bss_3BE0->unk_54) */
-typedef struct {
-u32 flags;
-u8 pad_4[0x4];
-fn_1_E1E9C_PhysEntry *model;
-u8 pad_C[0x34];
-} fn_1_E1E9C_Entry;
 void fn_1_E1E9C(fn_1_E1E9C_PhysObj *obj) {
 char buf[0x20];
 const char * strtab;
@@ -964,27 +958,27 @@ obj->slots[3] = -1;
 switch (obj->kind) {
 case 5:
 strcpy(buf, strtab + 0x124);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { result = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { result = i; break; } } ;
 strcpy(buf, strtab + 0x134);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[0] = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { obj->slots[0] = i; break; } } ;
 strcpy(buf, strtab + 0x14C);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[1] = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { obj->slots[1] = i; break; } } ;
 strcpy(buf, strtab + 0x164);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[2] = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { obj->slots[2] = i; break; } } ;
 break;
 case 1:
 strcpy(buf, strtab + 0x17C);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { result = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { result = i; break; } } ;
 strcpy(buf, strtab + 0x180);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[0] = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { obj->slots[0] = i; break; } } ;
 strcpy(buf, strtab + 0x18C);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[1] = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { obj->slots[1] = i; break; } } ;
 strcpy(buf, strtab + 0x198);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { obj->slots[2] = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { obj->slots[2] = i; break; } } ;
 break;
 case 4:
 strcpy(buf, strtab + 0x20);
-for (i = 0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) { if (fn_8006FC5C(((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[i].model->info->name, buf, strlen(buf))) { result = i; break; } } ;
+for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_PhysEntry *)COLI_HDR->sub54[i].unk_8)->info->name, buf, (u32)strlen(buf))) { result = i; break; } } ;
 break;
 }
 }
@@ -992,7 +986,7 @@ if (result == -1) {
 obj->flags &= ~0x2000000ULL;
 } else {
 obj->index = result;
-entry = (fn_1_E1E9C_PhysEntry *)&((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[obj->index];
+entry = (fn_1_E1E9C_PhysEntry *)&COLI_HDR->sub54[obj->index];
 switch (obj->kind) {
 case 4:
 entry->info->flags |= 0x20;
@@ -1001,7 +995,7 @@ break;
 entry->flags |= 0x80000000;
 for (j = 0; j < 4; j++) {
 if (obj->slots[j] != -1) {
-((fn_1_E1E9C_Entry *)lbl_1_bss_3BE0->unk_54)[obj->slots[j]].flags |= 0x80000000;
+COLI_HDR->sub54[obj->slots[j]].flags |= 0x80000000;
 }
 }
 }
@@ -1583,9 +1577,9 @@ void fn_1_E2DCC(void) {
     s16 n;
     s16 counts[6];
 
-    n = lbl_1_bss_3BE0->unk_A4;
+    n = COLI_HDR->unk_A4;
     fn_80008BEC(counts, (int)(0), sizeof(counts));
-    rec = (Record24 *)lbl_1_bss_3BE0->unk_A8;
+    rec = (Record24 *)COLI_HDR->unk_A8;
     for (i = 0; i < n; i++, rec++) {
         if (rec->unk_20 & 0x40000000) {
             type = 1;
@@ -1607,11 +1601,11 @@ void fn_1_E2DCC(void) {
         cp[type]++;
     }
 
-    if ((s32)lbl_1_bss_3BE0->unk_B4 > 0) {
-        story = (Record38 *)lbl_1_bss_3BE0->unk_B8;
+    if ((s32)COLI_HDR->rec38Count > 0) {
+        story = (Record38 *)COLI_HDR->rec38;
         if (fn_1_7B054() == 37) {
-            group = (lbl_1_bss_960 == 9) ? (&lbl_1_bss_9C)[1] : 0;
-            for (j = 0; j < (s32)lbl_1_bss_3BE0->unk_B4; j++, story++) {
+            group = (lbl_1_bss_960 == 9) ? lbl_1_bss_9C[1] : 0;
+            for (j = 0; j < (s32)COLI_HDR->rec38Count; j++, story++) {
                 if ((story->unk_3 & 0xFU) == group) {
                     obj = ((fn_1_E2DCC_PhysObj *)fn_1_E54A8(1, counts[1]));
                     fn_80008BA8(&obj->unk_54, &story->unk_2C, 12);
@@ -1626,7 +1620,7 @@ void fn_1_E2DCC(void) {
             }
         } else {
             lbl_8006DAEC();
-            for (k = 0; k < (s32)lbl_1_bss_3BE0->unk_B4; k++, story++) {
+            for (k = 0; k < (s32)COLI_HDR->rec38Count; k++, story++) {
                 obj = ((fn_1_E2DCC_PhysObj *)fn_1_E54A8(2, k));
                 curves = story->unk_10;
                 obj->unk_E = story->unk_3;
@@ -1752,9 +1746,9 @@ static inline void fn_1_E3324_count_flagged_misc_triggers(void) {
     u8 *trigger;
     s16 n;
 
-    n = lbl_1_bss_3BE0->unk_A4;
+    n = COLI_HDR->unk_A4;
     fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_2C = i = 0;
-    trigger = (u8 *)lbl_1_bss_3BE0->unk_A8;
+    trigger = (u8 *)COLI_HDR->unk_A8;
     for (; i < n; i++, trigger += 0x24) {
         if (*(u32 *)(trigger + 0x20) & 0x80000000) {
             fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_2C++;
@@ -1771,10 +1765,10 @@ static inline s32 fn_1_E3324_count_story_triggers(void) {
     s32 count;
     struct { s16 value; } i;
 
-    trigger = (u8 *)lbl_1_bss_3BE0->unk_B8;
-    sel = lbl_1_bss_960 == 9 ? (&lbl_1_bss_9C)[1] : 0;
+    trigger = (u8 *)COLI_HDR->rec38;
+    sel = lbl_1_bss_960 == 9 ? lbl_1_bss_9C[1] : 0;
     count = 0;
-    total.value = lbl_1_bss_3BE0->unk_B4;
+    total.value = COLI_HDR->rec38Count;
     for (i.value = 0; i.value < total.value; i.value++, trigger += 0x38) {
         if ((u32)(trigger[3] & 0xF) == sel) {
             count++;
@@ -1801,7 +1795,7 @@ void fn_1_E3324(void) {
         fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_14 = 0;
     } else {
         fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_C = 0;
-        fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_14 = lbl_1_bss_3BE0->unk_B4;
+        fn_1_E3324__lbl_1_bss_7AE88__fzgx_offset_14 = COLI_HDR->rec38Count;
     }
     fn_1_E1C10();
     name.value = lbl_1_data_3DDA8;
@@ -2046,8 +2040,7 @@ void fn_1_E38D4(void) {
         entry = (PhysEntry *)fn_1_E54A8(group, 0);
         if (entry != 0 && entry->unk_A == 4 &&
             (entry->flags_138 & 0x80000000000ULL) == 0) {
-            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)*(void **)(lbl_1_bss_3BE0->unk_54 +
-                (entry->unk_E << 6) + 8) + 8) + 8));
+            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)COLI_HDR->sub54[entry->unk_E].unk_8 + 8) + 8));
             fn_80076134();
         }
         for (i = 0; i < count; i++, entry++) {
@@ -2191,11 +2184,6 @@ typedef struct Node_80077E0C {
     struct Node_80077E0C *child;
 } Node_80077E0C;
 
-typedef struct Elem_3BE0 {
-    u8 pad[8];
-    Node_80077E0C *node;
-    u8 pad2[0x40 - 12];
-} Elem_3BE0;
 
 typedef struct Obj_1A8 {
     u8 pad_0[0xA];
@@ -2237,8 +2225,7 @@ void fn_1_E39F0(void) {
             Obj_1A8 *obj = fn_1_E54A8(i, 0);
             if (obj != NULL && obj->unk_A == 4 &&
                 (obj->unk_138 & (0x800ULL << 32))) {
-                Elem_3BE0 *arr = (Elem_3BE0 *)lbl_1_bss_3BE0->unk_54;
-                fn_80077E0C(arr[obj->unk_E].node->child->child);
+                fn_80077E0C(((Node_80077E0C *)COLI_HDR->sub54[obj->unk_E].unk_8)->child->child);
                 fn_80076134();
             }
             obj = fn_1_E54A8(i, 0);
@@ -3507,7 +3494,11 @@ static const u32 fn_1_E5CC4_fzgx_pool_table20[48] = {0x3ECCCCCD, 0x00000000, 0x0
 __declspec(section ".fzgxpool") static void fn_1_E5CC4_fzgx_pool_keep20(void) { const u32 *volatile cp; cp = fn_1_E5CC4_fzgx_pool_table20; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 /* the default-up image fn_1_E58CC copies, then fn_1_E5AE0's table head */
+#ifdef __MWERKS__
 const E5CC4Vec fn_1_E5CC4__lbl_1_rodata_6A8C = {0.0f, 1.0f, 0.0f};
+#else
+#define fn_1_E5CC4__lbl_1_rodata_6A8C lbl_1_rodata_6A8C
+#endif
 #pragma section code_type ".fzgxpool"
 static const u32 fn_1_E5CC4_fzgx_pool_table90[4] = {0xFFFFFFFF, 0x00000000, 0x3F800000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_1_E5CC4_fzgx_pool_keep90(void) { const u32 *volatile cp; cp = fn_1_E5CC4_fzgx_pool_table90; }  /* fzgx-allow: S2 pool primer sink */
@@ -4735,8 +4726,7 @@ static inline void E7F88Objects(void) {
         count = E7F88Count(group);
         entry = E7F88Base(group);
         if (entry != 0 && entry->unk_A == 4 && (entry->unk_138 & 0x80000000000ULL) == 0) {
-            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)*(void **)(lbl_1_bss_3BE0->unk_54 +
-                (entry->unk_E << 6) + 8) + 8) + 8));
+            fn_80077E0C(*(void **)((u8 *)*(void **)((u8 *)COLI_HDR->sub54[entry->unk_E].unk_8 + 8) + 8));
             fn_80076134();
         }
         for (i = 0; i < count; i++, entry++) {
@@ -5020,7 +5010,7 @@ u32 fn_1_E86FC(StringValueTable* table, const char* string) {
         u32 length;
 
         if (strstr((const char *)entry->string, string) != 0) {
-            length = strlen(string);
+            length = (u32)strlen(string);
             if (entry->string[length] == 0) {
                 length++;
             }
@@ -5046,7 +5036,7 @@ void fn_1_E87A4(f64 value0, f64 value1) {
 
     converted0 = value0;
     converted1 = value1;
-    object = (u8*)&lbl_1_bss_7AEB8 + 0x210;
+    object = lbl_1_bss_7AEB8.pad_210;
     fn_1_8CED0(object, converted0, converted1);
     fn_1_8D0A4(object);
 }
@@ -5242,7 +5232,6 @@ u8 pad18[0xc]; void *field24;
 } E8938Render;
 typedef struct E8938Frame { u32 field0; char *name; E8938Render *object; u32 fieldc; } E8938Frame;
 typedef struct E8938Model { u32 field0; s32 count; E8938Frame *frames; } E8938Model;
-typedef struct E8938Entry { u8 pad0[8]; E8938Model *model; u8 padc[0x34]; } E8938Entry;
 typedef struct E8938Phys {
 E8938Render *render; u32 field4; s16 id; u8 pada[0x4a];
 E8938Vec pos; u8 pad60[0x24]; f32 scale;
@@ -5252,12 +5241,12 @@ u8 pad104[0x34]; u64 flags; u8 pad140[0x68];
 } E8938Phys;
 typedef struct E8938Angles { s16 x,y,z; } E8938Angles;
 typedef struct E8938Mtx { f32 m[12]; } E8938Mtx;
-static inline E8938Entry *E8938_find(char *name) {
+static inline ColiSub54 *E8938_find(char *name) {
 s16 i;
-for (i=0; i < (s32)lbl_1_bss_3BE0->unk_48; i++) {
-if (fn_8006FC5C(((E8938Entry *)lbl_1_bss_3BE0->unk_54)[i].model->frames->name,
+for (i=0; i < (s32)COLI_HDR->sub54Count; i++) {
+if (fn_8006FC5C(((E8938Model *)COLI_HDR->sub54[i].unk_8)->frames->name,
 name,((u32)strlen(name))))
-return &((E8938Entry *)lbl_1_bss_3BE0->unk_54)[i];
+return &COLI_HDR->sub54[i];
 }
 return 0;
 }
@@ -5405,7 +5394,7 @@ E8938Vec facing;
 f32 quat[4];
 E8938Vec origin;
 E8938Angles angles;
-E8938Entry *entry;
+ColiSub54 *entry;
 E8938Render *render;
 E8938Phys *p;
 s16 j;
@@ -5431,7 +5420,7 @@ v0=0;
 v1=0;
 v2=t0;
 entry=E8938_find((char *)(p_lbl_1_data_3DC98+0x674));
-render=entry->model->frames->object;
+render=((E8938Model *)entry->unk_8)->frames->object;
 fn_80073778(render->field24,0);
 fn_80073778(render->field24,1);
 origin=*(E8938Vec *)(((u8 *)fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_6780_384));
@@ -5446,13 +5435,13 @@ if (*((E8938State *)v2->links.unk_49C)->current+3 < i || *((E8938State *)v2->lin
 sprintf(name,(char *)(p_lbl_1_data_3DC98+0x680),i);
 if (i==11) sprintf(name,(char *)(p_lbl_1_data_3DC98+0x68c));
 entry=E8938_find(name);
-render=entry->model->frames[entry->model->count-1].object;
+render=((E8938Model *)entry->unk_8)->frames[((E8938Model *)entry->unk_8)->count-1].object;
 if (fn_1_54E34(&render->center,render->radius)) fn_1_556B8(render);
 }
 for (j=1;j<=5;j++) {
 sprintf(name,(char *)(p_lbl_1_data_3DC98+0x698),j);
 entry=E8938_find(name);
-render=entry->model->frames[entry->model->count-1].object;
+render=((E8938Model *)entry->unk_8)->frames[((E8938Model *)entry->unk_8)->count-1].object;
 if (fn_1_54E34(&render->center,render->radius)) fn_1_556B8(render);
 }
 f=(*(f32 *)(((u8 *)fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_67A8))) ;
@@ -5576,7 +5565,7 @@ void fn_1_E95B4(void) {
     state_final = &lbl_1_bss_7AEB8;
     state_final->unk_25C = table[12];
     state_final->unk_260 = E95B4_6A98(table, 235, at_94);
-    fn_1_8D1C8((u8 *)state_final + 0x210, fn_1_E8938, 0);
+    fn_1_8D1C8(state_final->pad_210, fn_1_E8938, 0);
 }
 #undef fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_6780
 #undef fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_6780_20

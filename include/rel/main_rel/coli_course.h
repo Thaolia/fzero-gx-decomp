@@ -2,15 +2,36 @@
 #define REL_MAIN_REL_COLI_COURSE_H
 
 #include "types.h"
+#include "game/vec3.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
 
 /* Host-side records of the course collision file (COLI_COURSEnn.lz) that stcoli.c builds from the
  * big-endian disc layout (stcoli.c: ColiDisc*). They hold real pointers; the size and field
- * offsets are retail's wherever pointers are 4 bytes. The blobs these records point to
- * (cells, segments, key tables, strings) stay in the loaded buffer. */
+ * offsets are retail's wherever pointers are 4 bytes (CHECK_SIZE/CHECK_OFFSET below). The data
+ * blobs they point to (cell lists and polygons, segment planes, key tables, volumes, gates,
+ * matrices, the period at ColiHeader.unk_90) stay in the loaded buffer; outside MWCC stcoli.c
+ * converts each of them to native byte order once, after loading, so readers use plain members.
+ *
+ * Still big-endian in the buffer (their layout is not shown by the retail readers): the records
+ * ColiSub54.unk_8 points to (and the model they name), ColiSub54Anim's tables, the targets of
+ * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_E8 and its unnamed pads, ColiExtra,
+ * ColiHeader.unk_20/unk_2C/unk_3C/unk_44/unk_A8/unk_14, rec24/rec70/recA0/words, the group elements'
+ * strings and ColiGroupC, and ColiNode.unk_8's record beyond +0x30. Their host records hold
+ * pointers into the buffer. */
+
+/* One animation key (0x14 bytes). */
+typedef struct ColiKey {
+    u32 unk_0;
+    f32 time;
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+} ColiKey;
 
 typedef struct ColiAnimTrack {
     s32 count;
-    void *keys;
+    ColiKey *keys;
 } ColiAnimTrack;
 
 typedef struct ColiAnim {
@@ -27,19 +48,38 @@ typedef struct ColiExtra {
     f32 unk_C;
 } ColiExtra;
 
+/* A collision polygon: plane distance and normal, then `count` vertices followed by `count` edge
+ * normals. The cell lists index them with 0x58 (triangles) and 0x70 (quads) bytes. */
+typedef struct ColiPoly3 {
+    f32 d;
+    Vec3 n;
+    Vec3 verts[3];
+    Vec3 edges[3];
+} ColiPoly3;
+
+typedef struct ColiPoly4 {
+    f32 d;
+    Vec3 n;
+    Vec3 verts[4];
+    Vec3 edges[4];
+} ColiPoly4;
+
+/* A collision cell grid (the course's body, then one per moving object). The lists are indexed
+ * [slot][z * columns + x]; each is a run of s16 polygon indices ended by a negative one, or NULL. */
 typedef struct ColiObject {
     f32 x, y, z;
     s16 rx, ry, rz;
     u8 pad_12[2];
     ColiAnim *anim;
     f32 ox, oy, oz;
-    void *unk_24;
-    void **banks0[14];
-    u8 pad_60[0x10];
+    ColiPoly3 *polys58;
+    s16 **lists58[14];
+    f32 x0, z0;
+    f32 sx, sz;
     s32 columns;
     s32 rows;
-    void *unk_78;
-    void **banks1[14];
+    ColiPoly4 *polys70;
+    s16 **lists70[14];
     u8 pad_B4[4];
     void *unk_B8;
     u8 pad_BC[4];
@@ -64,10 +104,61 @@ typedef struct ColiObject {
     u8 pad_120[0x4B0 - 0x120];
 } ColiObject;
 
+/* A segment of the course path (0x50 bytes): its range along the path and two boundary planes
+ * (distance, normal, and a point on the plane's edge), with the flags that let a probe leave the
+ * segment backwards/forwards. */
+typedef struct ColiSegment {
+    f32 t0, t1;
+    f32 d0;
+    Vec3 n0;
+    Vec3 a;
+    f32 d1;
+    Vec3 n1;
+    Vec3 b;
+    f32 lo;
+    f32 hi;
+    f32 w;
+    s8 enabledA, enabledB;
+    u8 pad_4E[2];
+} ColiSegment;
+
+/* The 9 animation tracks of a node: key counts, then the key arrays. */
+typedef struct ColiNodeCfg {
+    s32 counts[9];
+    ColiKey *keys[9];
+} ColiNodeCfg;
+
+/* The record a node's `unk_8` points to; only the f32 at +0x30 is known. */
+typedef struct ColiNodeInfo {
+    u8 pad_0[0x30];
+    f32 unk_30;
+} ColiNodeInfo;
+
+/* A node of a segment's collider tree (0x50 bytes): its flags, an animation (`cfg`: nine key tracks
+ * whose defaults are the nine floats at +0x14), its children and a collision half-extent pair.
+ * On the host stcoli.c builds the nodes themselves, their `cfg` with its key tables, and the f32 at
+ * +0x30 of `unk_8`'s record; the rest of that record is not converted. */
+typedef struct ColiNode {
+    u32 flags;
+    ColiNodeCfg *cfg;
+    ColiNodeInfo *unk_8;
+    s32 count;
+    struct ColiNode *entries;
+    f32 fx, fy, fz;
+    f32 rxv, ryv, rzv;
+    f32 sxv, syv, szv;
+    u8 pad_38[4];
+    f32 unk_3C;
+    f32 unk_40;
+    u8 pad_44[8];
+    s32 unk_4C;
+} ColiNode;
+
+/* An entry of the course's segment table (ColiHeader.models): the segment's planes and its tree. */
 typedef struct ColiModelRef {
     s32 count;
-    u8 *base;
-    void *unk_8;
+    ColiSegment *base;
+    ColiNode *unk_8;
 } ColiModelRef;
 
 typedef struct ColiSub54Anim {
@@ -95,26 +186,42 @@ typedef struct ColiSub54Anim {
     void *unk_120;
 } ColiSub54Anim;
 
+/* The placement a ColiSub54 points to (0x30 bytes on PowerPC): four relocated pointers, then the
+ * object's position, rotation and scale. */
 typedef struct ColiSub54Ptrs {
     void *unk_0;
     void *unk_4;
     void *unk_8;
     void *unk_C;
+    Vec3 pos;
+    s16 rx, ry, rz;
+    u16 pad_22;
+    Vec3 scale;
 } ColiSub54Ptrs;
 
+typedef ColiSub54Ptrs ColiXform;
+
 typedef struct ColiSub54C {
-    u8 pad_0[0xC];
+    u32 unk_0;
+    void *unk_4;
+    u32 unk_8;
     void *unk_C;
 } ColiSub54C;
 
+/* A placed object (0x40 bytes on PowerPC); ColiHeader.sub54 is an array of them. */
 typedef struct ColiSub54 {
-    u8 pad_0[8];
+    u32 flags;
+    u8 pad_4[4];
     void *unk_8;
-    u8 pad_C[0x24];
+    Vec3 pos;
+    s16 rx, ry, rz;
+    u16 mask;
+    Vec3 scale;
+    u8 pad_2C[4];
     ColiSub54Anim *unk_30;
     ColiSub54Ptrs *unk_34;
     ColiSub54C *unk_38;
-    void *unk_3C;
+    f32 *unk_3C;
 } ColiSub54;
 
 typedef struct ColiRec24 {
@@ -179,6 +286,28 @@ typedef struct ColiRec38 {
     u8 pad_14[0x24];
 } ColiRec38;
 
+/* A trigger volume (0x24 bytes): a box of half-size 5 * size around pos, rotated by rx/ry/rz. */
+typedef struct ColiTriggerVolume {
+    Vec3 pos;
+    s16 rx, ry, rz;
+    u8 pad_12[2];
+    f32 size_x;
+    f32 size_y;
+    f32 size_z;
+    u32 flags;
+} ColiTriggerVolume;
+
+/* A gate (0x24 bytes): a rectangle or ellipse of 10 * width by 10 * height in the plane z = 0. */
+typedef struct ColiGate {
+    Vec3 pos;
+    s16 rx, ry, rz;
+    u8 pad_12[2];
+    f32 width;
+    f32 height;
+    u8 pad_1C[4];
+    u32 round;
+} ColiGate;
+
 typedef struct ColiHeader {
     f32 unk_0;
     f32 unk_4;
@@ -218,16 +347,16 @@ typedef struct ColiHeader {
     ColiRecA0 *recA0;
     f32 *unk_90;
     u32 unk_94;
-    void *unk_98;
+    ColiTriggerVolume *unk_98;
     u32 unk_9C;
-    void *unk_A0;
+    ColiTriggerVolume *unk_A0;
     u32 unk_A4;
     void *unk_A8;
     u32 unk_AC;
-    void *unk_B0;
+    ColiGate *unk_B0;
     s32 rec38Count;
     ColiRec38 *rec38;
-    void **grid;
+    s16 **grid;
     f32 unk_C0;
     f32 unk_C4;
     f32 unk_C8;
@@ -249,5 +378,54 @@ typedef struct ColiRuntime {
     f32 unk_98;
     u32 unk_9C;
 } ColiRuntime;
+
+/* The keyframe cursors of the animated nodes a probe has walked (car->unk_498, 0x194 bytes on
+ * PowerPC): the node each of the ten slots belongs to, and the nine track cursors of each. */
+typedef struct ColiMotionStack {
+    u32 count;
+    uptr entries[10];
+    s32 cursors[10][9];
+} ColiMotionStack;
+
+CHECK_SIZE_FIXED(ColiKey, 0x14);
+CHECK_SIZE_FIXED(ColiPoly3, 0x58);
+CHECK_SIZE_FIXED(ColiPoly4, 0x70);
+CHECK_SIZE_FIXED(ColiSegment, 0x50);
+CHECK_SIZE_FIXED(ColiTriggerVolume, 0x24);
+CHECK_SIZE_FIXED(ColiGate, 0x24);
+CHECK_SIZE_FIXED(ColiRuntime, 0xA0);
+CHECK_SIZE(ColiAnim, 0x30);
+CHECK_SIZE(ColiNodeCfg, 0x48);
+CHECK_SIZE(ColiMotionStack, 0x194);
+CHECK_SIZE(ColiNode, 0x50);
+CHECK_SIZE(ColiModelRef, 0xC);
+CHECK_SIZE(ColiSub54Ptrs, 0x30);
+CHECK_SIZE(ColiSub54, 0x40);
+CHECK_SIZE(ColiObject, 0x4B0);
+CHECK_SIZE(ColiHeader, 0xD8);
+CHECK_OFFSET(ColiNode, entries, 0x10);
+CHECK_OFFSET(ColiNode, rxv, 0x20);
+CHECK_OFFSET(ColiNode, szv, 0x34);
+CHECK_OFFSET(ColiNode, unk_3C, 0x3C);
+CHECK_OFFSET(ColiNode, unk_4C, 0x4C);
+CHECK_OFFSET(ColiSub54Ptrs, pos, 0x10);
+CHECK_OFFSET(ColiSub54Ptrs, scale, 0x24);
+CHECK_OFFSET(ColiSub54, unk_30, 0x30);
+CHECK_OFFSET(ColiSub54, unk_3C, 0x3C);
+CHECK_OFFSET(ColiObject, polys58, 0x24);
+CHECK_OFFSET(ColiObject, x0, 0x60);
+CHECK_OFFSET(ColiObject, polys70, 0x78);
+CHECK_OFFSET(ColiObject, lists70, 0x7C);
+CHECK_OFFSET(ColiHeader, sub54, 0x54);
+CHECK_OFFSET(ColiHeader, unk_90, 0x90);
+CHECK_OFFSET(ColiHeader, unk_B0, 0xB0);
+CHECK_OFFSET(ColiHeader, grid, 0xBC);
+CHECK_OFFSET(ColiHeader, gridRows, 0xD4);
+
+/* The loaded course as the host record. Readers that still see the generated
+ * Obj_1_bss_3BE0_Target declaration of lbl_1_bss_3BE0 go through this view. */
+#ifndef COLI_HDR
+#define COLI_HDR ((ColiHeader *)lbl_1_bss_3BE0)
+#endif
 
 #endif

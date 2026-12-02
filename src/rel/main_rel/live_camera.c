@@ -419,7 +419,13 @@ extern const struct fn_1_107B8_lbl_1_rodata_4E0 lbl_1_rodata_4E0;
 extern f32 lbl_1_bss_1160[403];
 #endif
 extern s8 fn_1_5370(s8 arg0, s32 arg1);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the retail literals stay separate objects */
 extern f32 lbl_1_rodata_4F4[19];
+#else
+/* outside MWCC the literal pool 0x4E0..0x59F is the one object lbl_1_rodata_4E0 (data/lbl_1_rodata_0.c) */
+#define lbl_1_rodata_4F4 (((const f32 *)&lbl_1_rodata_4E0) + 5)
+#endif
 extern const f64 lbl_1_rodata_548[2];
 extern u32 lbl_801A63C0;
 extern void fn_1_8636C(int index, void *arg);
@@ -1422,7 +1428,13 @@ typedef struct {
     u32 w1;
 } EBE4Pair;
 
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the retail literals stay separate objects */
 extern f32 lbl_1_rodata_4F4[19];
+#else
+/* outside MWCC the literal pool 0x4E0..0x59F is the one object lbl_1_rodata_4E0 (data/lbl_1_rodata_0.c) */
+#define lbl_1_rodata_4F4 (((const f32 *)&lbl_1_rodata_4E0) + 5)
+#endif
 extern u8 lbl_1_bss_6F243;
 extern s16 fn_1_7B054(void);
 extern u32 fn_1_F2F34(void);

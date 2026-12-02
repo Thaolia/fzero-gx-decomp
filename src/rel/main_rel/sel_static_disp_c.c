@@ -433,7 +433,7 @@ extern u32 lbl_1_rodata_99D8[75];
 extern u8 lbl_1_rodata_CB98[324];
 extern s32 fn_1_465D0(char *path, s32 arg1);
 extern s32 fn_1_14FD6C(s32 *arg0, s32 *arg1);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
+extern void qsort(void *arg0, size_t arg1, size_t arg2, int (*callback)(const void *, const void *));
 extern char *strtok(char *string, const char *delimiters);
 extern void fn_1_150C8C(fn_1_150C8C_Object *obj);
 extern void fn_1_150F30(fn_1_150F30_StaticDisp *self);
@@ -1037,7 +1037,7 @@ extern f32 fn_1_A71AC(void);
 extern s16 fn_1_58E3C(void *source);
 extern u32 lbl_8006DCA4(void);
 extern u32 lbl_8006D5F0(void *, void *, f32);
-extern void *memset(void *, int, u32);
+extern void *memset(void *, int, size_t);
 extern void fn_1_1030D4(void *entry, void *arg);
 extern f32 lbl_8006D188(s32 value);
 
@@ -5730,7 +5730,7 @@ void fn_1_14FD7C(u32 *arg0, u32 arg1) {
     s16 selector = arg1;
     s32 (*callback)(s32 *, s32 *) = fn_1_14FD6C;
 
-    qsort(arg0, selector, 4, callback);
+    qsort(arg0, selector, 4, (int (*)(const void *, const void *))callback);
 }
 /* fzgx:end fn_1_14FD7C */
 
@@ -6302,9 +6302,9 @@ struct fn_1_1502BC_Group *fn_1_1502BC(struct fn_1_1502BC_Group *arg0, s16 *arg1,
 /* fzgx:end fn_1_1502BC */
 
 /* fzgx:begin fn_1_150464 */
-void fn_1_150464(u32 arg0) {
+void fn_1_150464(uptr arg0) {
     uptr v2;
-    u32 v1;
+    uptr v1;
     s32 v0;
     struct { s32 value; } v3;
     uptr v4;
@@ -6315,20 +6315,20 @@ void fn_1_150464(u32 arg0) {
     v2 = v1;
     v3.value = 0;
     while ((s16)v3.value < 3) {
-    v4 = *(u32 *)(v2);
+    v4 = *(uptr *)(v2);
     if (v4 != 0) {
     fn_800711A8( ((struct Sig_fn_800711A8_fn_800711A8_Arg0 *)v4));
-    *(u32 *)((u8 *)v2 + 0) = 0;
+    *(uptr *)((u8 *)v2 + 0) = 0;
     }
-    v5 = *(u32 *)((u8 *)v2 + 4);
+    v5 = *(uptr *)((u8 *)v2 + sizeof(uptr));
     if (v5 != 0) {
     fn_80071718( ((struct Sig_fn_80071718_fn_80071718_Arg0 *)v5));
-    *(u32 *)((u8 *)v2 + 4) = 0;
+    *(uptr *)((u8 *)v2 + sizeof(uptr)) = 0;
     }
-    v2 += 8;
+    v2 += 2 * sizeof(uptr);
     v3.value++;
     }
-    v1 += 48;
+    v1 += 6 * 2 * sizeof(uptr);
     v0++;
     }
 }

@@ -2546,7 +2546,13 @@ typedef struct Fn8E7D0Car {
 /* the address of member m of a T that sits at p: the object's members by retail offset */
 #define ROB_OFFSET(T, m) ((uptr)&((T *)0)->m)
 #define ROB_AT(p, T, m) ((u8 *)(p) + ROB_OFFSET(T, m))
+/* WARNING: compiler-diff device, not original code: MWCC numbers one @N literal per offsetof-style expression, so
+   retail's text keeps ROB_AT; elsewhere the member is named directly. */
+#ifdef __MWERKS__
 #define ROB_CAR(p, m) ROB_AT(p, Fn8E7D0Car, m)
+#else
+#define ROB_CAR(p, m) ((u8 *)&((Fn8E7D0Car *)(p))->m)
+#endif
 
 /* retail's layout of the object (rob.c does not take layout_check.h: it carries its own CHECK_*) */
 #if FZGX_RETAIL_LAYOUT
@@ -2653,8 +2659,7 @@ typedef Fn8E7D0Car Fn1913FCCar;
 typedef struct {
     u8 unk_0;
     u8 unk_1;
-    u16 unk_2[10];
-    u8 pad_16[0x2];
+    u16 unk_2[11];
     f32 unk_18[10];
     f32 unk_40[10];
     f32 unk_68;
@@ -2706,38 +2711,6 @@ struct Fn1950E8Data {
     u16 id;
     u8 unk_02[0x0A];
     void *resource;
-};
-
-/* fn_1_95158 */
-typedef struct {
-    u8 count;
-    u8 field_1;
-    u16 field_2;
-    u8 pad04[0x3c];
-    f32 field_40;
-    u8 pad44[0x24];
-    f32 field_68;
-    f32 field_6c;
-} EventList_95158;
-
-/* fn_1_95158 */
-typedef struct {
-    u8 count;
-    u8 current;
-    u16 ids[9];
-    f32 field_14[11];
-    f32 field_40[10];
-    f32 value;
-} Config;
-
-/* fn_1_95158 */
-typedef struct Fn1956B8Data Fn1956B8Data;
-
-/* fn_1_95158 */
-struct Fn1956B8Data {
-    u8 unk_00[0x68];
-    f32 value;
-    f32 limit;
 };
 
 /* fn_1_95158 */
@@ -3145,7 +3118,7 @@ extern void *fn_1_14F04(void);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 extern void fn_1_1502BC(void *, void *, void *);
-extern void fn_1_150464(u32);
+extern void fn_1_150464(uptr);
 extern void fn_1_151BDC(BurnerBig *);
 extern s32 fn_1_15578(Vec3 *, Vec3 *, f32 *, Vec3 *, u32, s32 *, s32, sptr, sptr, Car892FC *);
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
@@ -3468,13 +3441,13 @@ extern u8 *lbl_801A6D00;
 extern void mathutil_mtxA_rotate_x(int value);
 extern void mathutil_mtxA_rotate_y(int value);
 extern void mathutil_mtxA_rotate_z(int value);
-extern void *memcpy(void *, void *, u32);
-extern void *memset(void *dst, int value, u32 size);
-extern void qsort(void *, u32, u32, void *, void *);
+extern void *memcpy(void *, void *, size_t);
+extern void *memset(void *dst, int value, size_t size);
+extern void qsort(void *, size_t, size_t, void *, void *);
 extern int sprintf(char *, const char *, ...);
 extern char *strcat(char *, const char *);
-extern u32 strlen(const char *);
-extern int strncmp(const char *, const char *, u32);
+extern size_t strlen(const char *);
+extern int strncmp(const char *, const char *, size_t);
 extern char *strncpy(char *, const char *, unsigned long);
 
 void fn_1_7EB8C(Object *arg0);
@@ -3750,9 +3723,9 @@ const char *fn_1_950E8(Fn1950E8Data *data);
 s32 fn_1_95120(Fn8E7D0Part *owner);
 void fn_1_95158(Fn8E7D0Car *car);
 void fn_1_95210(void *arg0);
-void fn_1_95238(uptr arg0, EventList_95158 *arg1);
-void fn_1_9550C(Fn8E7D0Car *owner, Config *config);
-void fn_1_956B8(Fn1956B8Data *data);
+void fn_1_95238(uptr arg0, EventList *arg1);
+void fn_1_9550C(Fn8E7D0Car *owner, EventList *config);
+void fn_1_956B8(EventList *data);
 void fn_1_956EC(s32 id, u32 mask);
 void fn_1_95950(Fn8E7D0Car *arg0);
 void fn_1_95EF0(Fn8E7D0Car *arg0);
@@ -4677,6 +4650,16 @@ static inline int isSpecial(s32 id) {
     return id == 0x15 || id == 0x29 || id == 0x21 || id == 0x2a || id == 0x2b;
 }
 
+/* WARNING: compiler-diff device, not original code: sptr/uptr are 64-bit outside MWCC and need a narrowing cast;
+   an explicit cast to the same-width type renumbers the TU's @N literals under MWCC. */
+#ifdef __MWERKS__
+#define ROB_ARG_S32(x) (x)
+#define ROB_ARG_U32(x) (x)
+#else
+#define ROB_ARG_S32(x) ((s32)(x))
+#define ROB_ARG_U32(x) ((u32)(x))
+#endif
+
 void fn_1_8E4A4(sptr id, uptr flags, void *arg) {
     char buf[64];
 
@@ -4686,7 +4669,7 @@ void fn_1_8E4A4(sptr id, uptr flags, void *arg) {
     int special;
 
     fn_1_96664((void *)id, (void *)flags, (void *)arg);
-    fn_1_956EC(id, flags);
+    fn_1_956EC(ROB_ARG_S32(id), ROB_ARG_U32(flags));
 
     if (lbl_1_bss_960 == 14 && flags == 0x10000000) {
         sprintf(buf, "%s_win.mta", name);
@@ -4694,7 +4677,7 @@ void fn_1_8E4A4(sptr id, uptr flags, void *arg) {
     } else {
         sprintf(buf, "%s_test.mta", name);
         fn_1_96130((void *)buf);
-        special = isSpecial(id);
+        special = isSpecial(ROB_ARG_S32(id));
         if ((flags & (special ? FLAGS_HI3 : FLAGS_HI2)) &&
             (lbl_1_data_26674[id] & 0x40000000)) {
             sprintf(buf, "%s_hand.mta", name);
@@ -4715,7 +4698,7 @@ void fn_1_8E4A4(sptr id, uptr flags, void *arg) {
         }
         if ((flags & FLAGS_HI3) && (lbl_1_data_26674[id] & 0x04000000)) {
             for (i = 0; i < 20; i++) {
-                sprintf(buf, "%s.mta", findPart(id, i));
+                sprintf(buf, "%s.mta", findPart(ROB_ARG_U32(id), i));
                 if (strcmp(buf, ".mta")) {
                     fn_1_96130((void *)buf);
                 }
@@ -4975,7 +4958,7 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
         }
     }
     fn_1_107930(car);
-    fn_80008BEC(&car->unk_488, 0, 0x30);
+    fn_80008BEC(&car->unk_488, 0, sizeof(RobLip));
     car->unk_4B8 = 0;
     car->unk_4BC[0] = 0;
     car->unk_4BC[1] = 0;
@@ -6989,7 +6972,7 @@ void fn_1_95158(Fn8E7D0Car *car) {
 
 /* fzgx:begin fn_1_95210 */
 void fn_1_95210(void *arg0) {
-    fn_80008BEC((void *)arg0, 0, 0x70);
+    fn_80008BEC((void *)arg0, 0, sizeof(EventList));
 }
 /* fzgx:end fn_1_95210 */
 
@@ -7063,20 +7046,20 @@ static inline void fn_1_95238_setPart(uptr arg0, u16 id) {
     ROB_95238_ID(arg0) = id;
 }
 
-void fn_1_95238(uptr arg0, EventList_95158 *arg1) {
+void fn_1_95238(uptr arg0, EventList *arg1) {
     u8 *v2;
     u8 *v1;
     u32 v0;
 
-    arg1->field_1 = 0;
-    arg1->field_68 = 0.0f;
-    arg1->field_6c = 0.0f;
+    arg1->unk_1 = 0;
+    arg1->unk_68 = 0.0f;
+    arg1->unk_6C = 0.0f;
     v2 = (u8 *)arg1;
     v1 = (u8 *)arg1;
     v0 = 0;
-    while (v0 < arg1->count) {
+    while (v0 < arg1->unk_0) {
         fn_1_95238_setPart(arg0, *(u16 *)(v2 + 2));
-        arg1->field_6c = arg1->field_6c + ROB_95238_LEN1(arg0);
+        arg1->unk_6C = arg1->unk_6C + ROB_95238_LEN1(arg0);
         *(f32 *)(v1 + 0x40) = ROB_95238_LEN2(arg0);
         v2 += 2;
         v1 += 4;
@@ -7087,34 +7070,34 @@ void fn_1_95238(uptr arg0, EventList_95158 *arg1) {
 /* fzgx:end fn_1_95238 */
 
 /* fzgx:begin fn_1_9550C */
-void fn_1_9550C(Fn8E7D0Car *owner, Config *config) {
+void fn_1_9550C(Fn8E7D0Car *owner, EventList *config) {
     s32 tmp_ra2;
     f32 value;
     s32 tmp_ra1;
     u16 flags;
     u16 id;
 
-    value = config->value;
+    value = config->unk_68;
     {
         u32 i;
-        for (i = 0; i < config->count; i++) {
+        for (i = 0; i < config->unk_0; i++) {
             Node *state;
             f32 current_value;
 
-            value -= config->field_40[i];
+            value -= config->unk_40[i];
             if (value < (0.0f)) {
-                tmp_ra1 = config->current;
+                tmp_ra1 = config->unk_1;
 
                 if (tmp_ra1 == i) {
                     break;
                 }
                 if (i != 0) {
                     owner->unk_148[0].unk_8->unk_28 = (0.0f);
-                    owner->unk_148[0].unk_8->unk_2C = config->field_14[i];
+                    owner->unk_148[0].unk_8->unk_2C = config->unk_18[i - 1];
                 }
                 state = owner->unk_1C;
                 current_value = owner->unk_148[0].unk_8->unk_2C;
-                id = config->ids[i];
+                id = config->unk_2[i];
                 flags = 0;
                 if (state != 0) {
                     RobSlot *target;
@@ -7141,7 +7124,7 @@ void fn_1_9550C(Fn8E7D0Car *owner, Config *config) {
                 }
                 fn_1_42AD0( owner->unk_148[0].unk_8, 0, id, current_value, flags);
                 owner->unk_148[0].unk_0 = id;
-                config->current = i;
+                config->unk_1 = i;
                 break;
             }
         }
@@ -7150,10 +7133,10 @@ void fn_1_9550C(Fn8E7D0Car *owner, Config *config) {
 /* fzgx:end fn_1_9550C */
 
 /* fzgx:begin fn_1_956B8 */
-void fn_1_956B8(Fn1956B8Data *data) {
-    data->value += 1.0f;
-    if (data->value >= data->limit) {
-        data->value -= data->limit;
+void fn_1_956B8(EventList *data) {
+    data->unk_68 += 1.0f;
+    if (data->unk_68 >= data->unk_6C) {
+        data->unk_68 -= data->unk_6C;
     }
 }
 /* fzgx:end fn_1_956B8 */
@@ -7240,24 +7223,24 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     fn_1_12AB38("motion");
     sprintf((char *)&loc_8, "%s.skl", v2);
     fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[0].unk_4);
-    arg0->unk_148[0].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[0].unk_4 * 0x18c + 0x70, "rob.c", 0xae0);
+    arg0->unk_148[0].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[0].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xae0);
     v3 = arg0->unk_148[0].unk_8;
-    fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)arg0->unk_148[0].unk_4);
+    fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)arg0->unk_148[0].unk_4);
     v4 = *(s32 *)&arg0->unk_88;
     special = isSpecial(v4);
     mask = special ? 0xe0000000 : ~0x3fffffffU;
     if ((v1 & mask) && (lbl_1_data_26674[arg0->unk_88] & 0x40000000)) {
         sprintf((char *)&loc_8, "%s_handr.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[1].unk_4)) {
-            arg0->unk_148[1].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[1].unk_4 * 0x18c + 0x70, "rob.c", 0xaef);
+            arg0->unk_148[1].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[1].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xaef);
             v3 = arg0->unk_148[1].unk_8;
-            fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)arg0->unk_148[1].unk_4);
+            fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)arg0->unk_148[1].unk_4);
         }
         sprintf((char *)&loc_8, "%s_handl.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[2].unk_4)) {
-            arg0->unk_148[2].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[2].unk_4 * 0x18c + 0x70, "rob.c", 0xaf6);
+            arg0->unk_148[2].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[2].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xaf6);
             v3 = arg0->unk_148[2].unk_8;
-            fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)arg0->unk_148[2].unk_4);
+            fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)arg0->unk_148[2].unk_4);
             fn_1_426AC((Sig_fn_1_426AC_Fn1426ACObject *)arg0->unk_148[2].unk_8, lbl_1_data_26CC8);
             v3 = arg0->unk_148[2].unk_8;
             v3->unk_2 |= 2;
@@ -7267,25 +7250,25 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     if (v9 && (lbl_1_data_26674[arg0->unk_88] & 0x20000000)) {
         sprintf((char *)&loc_8, "%s_face.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[3].unk_4)) {
-            arg0->unk_148[3].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[3].unk_4 * 0x18c + 0x70, "rob.c", 0xb03);
+            arg0->unk_148[3].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[3].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xb03);
             v3 = arg0->unk_148[3].unk_8;
-            fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)arg0->unk_148[3].unk_4);
+            fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)arg0->unk_148[3].unk_4);
         }
     }
     if (v9 && (lbl_1_data_26674[arg0->unk_88] & 0x10000000)) {
         sprintf((char *)&loc_8, "%s_lip.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[4].unk_4)) {
-            arg0->unk_148[4].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[4].unk_4 * 0x18c + 0x70, "rob.c", 0xb0d);
+            arg0->unk_148[4].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[4].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xb0d);
             v3 = arg0->unk_148[4].unk_8;
-            fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)arg0->unk_148[4].unk_4);
+            fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)arg0->unk_148[4].unk_4);
         }
     }
     if (v9 && (lbl_1_data_26674[arg0->unk_88] & 0x8000000)) {
         sprintf((char *)&loc_8, "%s_eye.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[5].unk_4)) {
-            arg0->unk_148[5].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[5].unk_4 * 0x18c + 0x70, "rob.c", 0xb17);
+            arg0->unk_148[5].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *arg0->unk_148[5].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xb17);
             v3 = arg0->unk_148[5].unk_8;
-            fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)arg0->unk_148[5].unk_4);
+            fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)arg0->unk_148[5].unk_4);
         }
     }
     if ((v1 & 0xe0000000) && (lbl_1_data_26674[arg0->unk_88] & 0x4000000)) {
@@ -7303,9 +7286,9 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
             if (strcmp((char *)&loc_8, "san_board.skl") == 0 || strcmp((char *)&loc_8, "gen_board.skl") == 0 || strcmp((char *)&loc_8, "goma_board.skl") == 0) {
                 v16->unk_208[0].unk_8 = NULL;
             } else if (strcmp((char *)&loc_8, ".skl") != 0 && fn_1_12A9BC(&loc_8, (void *)&v16->unk_208[0].unk_4)) {
-                v16->unk_208[0].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *v16->unk_208[0].unk_4 * 0x18c + 0x70, "rob.c", 0xb30);
+                v16->unk_208[0].unk_8 = (RobSkel *)fn_1_4630(lbl_801A6410, *v16->unk_208[0].unk_4 * 0x18c + sizeof(RobSkel), "rob.c", 0xb30);
                 v3 = v16->unk_208[0].unk_8;
-                fn_1_4247C((void *)v3, (u8 *)v3 + 0x70, (u8 *)v16->unk_208[0].unk_4);
+                fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(RobSkel), (u8 *)v16->unk_208[0].unk_4);
             }
         }
     }
@@ -7407,7 +7390,7 @@ void fn_1_95EF0(Fn8E7D0Car *arg0) {
             (*(uptr *)ROB_CAR(var_r28, unk_208[0].unk_8)) = 0U;
         }
         var_r27 += 1;
-        var_r28 = (Fn8E7D0Car *)((u8 *)(var_r28) + 0x20);
+        var_r28 = (Fn8E7D0Car *)((u8 *)(var_r28) + sizeof(Fn8E7D0Part));
     } while (var_r27 < 0x14U);
 }
 /* fzgx:end fn_1_95EF0 */
@@ -7447,6 +7430,14 @@ void fn_1_961F0(Fn8E7D0Part *owner) {
 
 /* WARNING: compiler-diff device, not original code: __rlwnm (see fn_1_8E728). */
 #define MASK_BIT(mask, n) __rlwnm((mask), ((n) + 1) & 0x1F, 31, 31)
+
+/* WARNING: compiler-diff device, not original code: retail tests the 32-bit file handle with `(x | -x) >> 31`
+   (neg/or/srwi); on a 64-bit pointer that shift keeps bits past the int. */
+#ifdef __MWERKS__
+#define ROB_FILE_FOUND(file) (((uptr)(file) | -(uptr)(file)) >> 31)
+#else
+#define ROB_FILE_FOUND(file) ((file) != NULL)
+#endif
 
 void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
     char buf[0x40];
@@ -7492,7 +7483,7 @@ void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
                 fn_1_12AB38("chara");
                 file = ((void *)fn_1_12AC00((void *)buf));
                 obj->unk_F8[i][j] = file;
-                ok[i][j] = ((uptr)file | -(uptr)file) >> 31;
+                ok[i][j] = ROB_FILE_FOUND(file);
                 fn_1_12AB38("..");
             }
             if (ok[i][j] == 0) {
@@ -7512,7 +7503,7 @@ void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
                     fn_1_12AB38("chara");
                     file = ((void *)fn_1_12AC00((void *)buf));
                     obj->unk_F8[i][j] = file;
-                    ok[i][j] = ((uptr)file | -(uptr)file) >> 31;
+                    ok[i][j] = ROB_FILE_FOUND(file);
                     fn_1_12AB38("..");
                 }
             }
@@ -7542,7 +7533,7 @@ void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag) {
     if (flag == 0) {
         Fn8E7D0Car *scan;
         id = -1;
-        for (j = 0, scan = obj; j < 5; scan = (Fn8E7D0Car *)((u8 *)scan + 4), j++) {
+        for (j = 0, scan = obj; j < 5; scan = (Fn8E7D0Car *)((u8 *)scan + sizeof(s32)), j++) {
             if (scan->unk_4[0] != -1) {
                 id = obj->unk_4[j];
                 break;
@@ -7582,6 +7573,14 @@ void fn_1_96664(void *arg0, void *arg1, void *arg2) {
 /* fzgx:end fn_1_96664 */
 
 /* fzgx:begin fn_1_966A0 */
+/* WARNING: compiler-diff device, not original code: `outer` steps by sizeof(s32) over the s32 slots, which is also
+   retail's stride over the pointer slots unk_E4; with 8-byte pointers that slot is indexed instead. */
+#ifdef __MWERKS__
+#define ROB_966A0_E4(object, outer, i) (((Fn8E7D0Car *)(outer))->unk_E4[0])
+#else
+#define ROB_966A0_E4(object, outer, i) ((object)->unk_E4[i])
+#endif
+
 void fn_1_966A0(Fn8E7D0Car *object) {
     u8 *slot;
     u8 *group;
@@ -7603,17 +7602,17 @@ void fn_1_966A0(Fn8E7D0Car *object) {
                 fn_80071718(((Fn8E7D0Car *)slot)->unk_F8[0][0]);
                 ((Fn8E7D0Car *)slot)->unk_F8[0][0] = 0;
             }
-            slot += 4;
+            slot += sizeof(void *);
         }
-        if (((Fn8E7D0Car *)outer)->unk_E4[0] != 0) {
+        if (ROB_966A0_E4(object, outer, i) != 0) {
             if (*(s32 *)(outer + 4) != -1) {
                 fn_1_12A2D0(*(s32 *)(outer + 4));
             }
-            fn_800711A8(((Fn8E7D0Car *)outer)->unk_E4[0]);
-            ((Fn8E7D0Car *)outer)->unk_E4[0] = 0;
+            fn_800711A8(ROB_966A0_E4(object, outer, i));
+            ROB_966A0_E4(object, outer, i) = 0;
         }
-        group += 0x10;
-        outer += 4;
+        group += sizeof(object->unk_F8[0]);
+        outer += sizeof(s32);
     }
 
     value = -1;
@@ -8252,7 +8251,7 @@ u8 fn_1_97F80(Fn8E7D0Car *rob, const char *name) {
     void *resource = 0;
     char path[0x40];
     u8 *data = (u8 *)&lbl_1_data_209C0;
-    u32 length;
+    size_t length;
 
     if (name == 0 || strstr((void *)name, (void *)((const char *)(lbl_1_data_26D50))) == 0) {
         return 0;
@@ -8307,7 +8306,7 @@ s16 fn_1_98104(Fn8E7D0Car *obj) {
         ptr->name = 0;
     }
 
-    fn_80008BEC(ptr, 0, 0x30);
+    fn_80008BEC(ptr, 0, sizeof(RobLip));
     ptr->handle = saved;
     return 1;
 }

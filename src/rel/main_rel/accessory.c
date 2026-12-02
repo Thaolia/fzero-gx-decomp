@@ -28,7 +28,9 @@
 
 /* fn_1_107900 */
 typedef struct {
-    u8 pad_0[0xc];
+    u8 pad_0[0x4];
+    s32 unk_4;
+    u32 unk_8;
     uptr unk_c;
     void *unk_10;
     u8 pad_14[0x1C];
@@ -120,7 +122,7 @@ typedef struct {
     u32 unk_20;
     u8 *unk_24;
     u8 *unk_28;
-    u32 unk_2C;
+    void *unk_2C;
     void *unk_30;
     u8 pad_34[0x30];
     Vec3 *unk_64;
@@ -4555,15 +4557,15 @@ void fn_1_107930(fn_1_107930_Object *arg) {
         }
         v0 = fn_1_108870();
         if (v0) {
-            *(u32 *)((u8 *)v0 + 8) = v17;
+            v0->unk_8 = v17;
             v0->unk_c = (uptr)arg0;
             v0->unk_10 = v19;
             v0->pad_0[0] = 2;
             v0->unk_30 = v25;
-            *(s32 *)((u8 *)v0 + 4) = arg0->unk_8C;
+            v0->unk_4 = arg0->unk_8C;
         }
         {
-            lbl_1_data_401A8[*(u32 *)((u8 *)v0 + 8)](v0);
+            lbl_1_data_401A8[v0->unk_8](v0);
         }
     }
     {
@@ -4903,22 +4905,22 @@ void fn_1_10846C(Obj10846C *obj) {
     obj->groupCount = 0;
     obj->unk_1C = 0;
     if (obj->groups != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)obj->groups, "accessory.c", 988);
+        fn_1_46B4(lbl_801A6410, (void *)obj->groups, "accessory.c", 988);
         obj->groups = NULL;
     }
     if (obj->unk_28 != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)obj->unk_28, "accessory.c", 989);
+        fn_1_46B4(lbl_801A6410, (void *)obj->unk_28, "accessory.c", 989);
         obj->unk_28 = NULL;
     }
     if (obj->positions != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)obj->positions, "accessory.c", 991);
+        fn_1_46B4(lbl_801A6410, (void *)obj->positions, "accessory.c", 991);
         obj->positions = NULL;
     }
 
     count = fn_80077B64((void *)model);
     verts = fn_80077B14(model);
-    obj->groups = (Group10846C *)((uptr)fn_1_4630((uptr)lbl_801A6410, (u32)(*count * sizeof(Group10846C)), "accessory.c", (s32)998));
-    obj->positions = (Vec3 *)((uptr)fn_1_4630((uptr)lbl_801A6410, (u32)(*count * sizeof(Vec3)), "accessory.c", (s32)999));
+    obj->groups = (Group10846C *)((uptr)fn_1_4630(lbl_801A6410, (u32)(*count * sizeof(Group10846C)), "accessory.c", (s32)998));
+    obj->positions = (Vec3 *)((uptr)fn_1_4630(lbl_801A6410, (u32)(*count * sizeof(Vec3)), "accessory.c", (s32)999));
     for (i = 0; i < *count; i++) {
         obj->positions[i] = verts->pos;
         verts++;
@@ -5002,10 +5004,11 @@ void fn_1_108920(uptr accessory) {
     s32 source_offset;
     s32 entry_index;
     uptr source_address;
-    u32 positions;
-    u32 entries;
-    u32 indices;
-    u32 extra_data;
+    Vec3 *positions;
+    u8 *entries;
+    u8 *indices;
+    void *extra_data;
+    AccessoryRaw *raw;
     void * entry_count;
     sptr matrix_base;
     if (accessory != 0) {
@@ -5025,25 +5028,26 @@ void fn_1_108920(uptr accessory) {
             }
         }
     }
-    positions = *(u32 *)(accessory + 100);
+    raw = (AccessoryRaw *)accessory;
+    positions = raw->unk_64;
     if (positions != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)positions, (void *)"accessory.c", 1154);
-        *(u32 *)((u8 *)accessory + 100) = 0;
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)positions, (void *)"accessory.c", 1154);
+        raw->unk_64 = 0;
     }
-    entries = *(u32 *)(accessory + 36);
+    entries = raw->unk_24;
     if (entries != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)entries, (void *)"accessory.c", 1157);
-        *(u32 *)((u8 *)accessory + 36) = 0;
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)entries, (void *)"accessory.c", 1157);
+        raw->unk_24 = 0;
     }
-    indices = *(u32 *)(accessory + 40);
+    indices = raw->unk_28;
     if (indices != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)indices, (void *)"accessory.c", 1158);
-        *(u32 *)((u8 *)accessory + 40) = 0;
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)indices, (void *)"accessory.c", 1158);
+        raw->unk_28 = 0;
     }
-    extra_data = *(u32 *)(accessory + 44);
+    extra_data = raw->unk_2C;
     if (extra_data != 0) {
-        fn_1_46B4(lbl_801A6410.unk_0, (void *)(uptr)extra_data, (void *)"accessory.c", 1159);
-        *(u32 *)((u8 *)accessory + 44) = 0;
+        fn_1_46B4(lbl_801A6410.unk_0, (void *)extra_data, (void *)"accessory.c", 1159);
+        raw->unk_2C = 0;
     }
     fn_80008BEC((void *)accessory, 0, 104);
 }
@@ -5361,9 +5365,9 @@ void fn_1_1091D4(uptr arg0) {
     }
     v34 = ((*(u32 *)(arg0 + ACC_COUNT) - 2) >> 1);
     t5 = ((v34 - 1) << 1) + 4;
-    *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = v34 + t5;
+    *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = (u32)(v34 + t5);
     v1 = lbl_801A6410;
-    t5 = ((uptr)fn_1_4630(v1, (*(u32 *)(arg0 + ACC_LINK_COUNT) * sizeof(Link1091D4)), "accessory.c", 0x666));
+    t5 = ((uptr)fn_1_4630((u32)v1, (*(u32 *)(arg0 + ACC_LINK_COUNT) * sizeof(Link1091D4)), "accessory.c", 0x666));
     v1 = t5;
     *(uptr *)((u8 *)arg0 + ACC_LINKS) = v1;
     {
@@ -9138,7 +9142,7 @@ void fn_1_112F40(fn_1_10D2F0_Obj *obj) {
 
     n = obj->unk_18 / 2;
     obj->unk_1C = (((n - 1)) << 1) + n;
-    obj->unk_28 = (void *)((uptr)fn_1_4630((uptr)lbl_801A6410, (u32)(obj->unk_1C * sizeof(fn_1_10D2F0_Link)), "accessory.c", (s32)0x1330));
+    obj->unk_28 = (void *)((uptr)fn_1_4630(lbl_801A6410, (u32)(obj->unk_1C * sizeof(fn_1_10D2F0_Link)), "accessory.c", (s32)0x1330));
 
     count = 0;
     for (i = 0, a = obj->unk_24; i < obj->unk_18 - 1; i++, a++) {
@@ -11089,7 +11093,7 @@ void fn_1_1177C4(Rope_1177C4 *rope) {
         }
 
         rope->count2 = 15;
-        rope->nodes2 = fn_1_4630((uptr)lbl_801A6410[0], rope->count2 * sizeof(RopeNode_1137E4), "accessory.c", 0x1A0C);
+        rope->nodes2 = fn_1_4630(lbl_801A6410[0], rope->count2 * sizeof(RopeNode_1137E4), "accessory.c", 0x1A0C);
         {
             u32 seg;
             RopeNode_1137E4 *src;
@@ -11124,7 +11128,7 @@ void fn_1_1177C4(Rope_1177C4 *rope) {
         }
 
         rope->linkCount = 14;
-        rope->links = fn_1_4630((uptr)lbl_801A6410[0], rope->linkCount * sizeof(Link_1137E4), "accessory.c", 0x1A37);
+        rope->links = fn_1_4630(lbl_801A6410[0], rope->linkCount * sizeof(Link_1137E4), "accessory.c", 0x1A37);
         for (i = 0; i < 14; i++) {
             rope->links[i].a = &rope->nodes2[i];
             rope->links[i].b = &rope->nodes2[i + 1];
@@ -11781,7 +11785,7 @@ void fn_1_118D90(uptr arg0, f32 arg1) {
         }
         *(u32 *)((u8 *)arg0 + ACC_LINK_COUNT) = 20;
         v1 = lbl_801A6410;
-        t9 = ((uptr)fn_1_4630(v1, *(u32 *)(arg0 + ACC_LINK_COUNT) * ACC_LINK_SIZE, "accessory.c", 0x1c51));
+        t9 = ((uptr)fn_1_4630((u32)v1, *(u32 *)(arg0 + ACC_LINK_COUNT) * ACC_LINK_SIZE, "accessory.c", 0x1c51));
         *(uptr *)((u8 *)arg0 + ACC_LINKS) = t9;
         {
             struct { uptr value; } val26;
@@ -12536,7 +12540,7 @@ void fn_1_11B4E4(Obj11B4E4 *obj) {
     }
 
     obj->unk_1C = 0x60;
-    obj->unk_28 = fn_1_4630((uptr)lbl_801A6410, obj->unk_1C * sizeof(Link11B4E4), "accessory.c", 0x1E57);
+    obj->unk_28 = fn_1_4630(lbl_801A6410, obj->unk_1C * sizeof(Link11B4E4), "accessory.c", 0x1E57);
 
     idx = 0;
     ring_2 = obj->unk_24;
@@ -13409,7 +13413,7 @@ void fn_1_11D1FC(Obj_11D1FC *obj) {
     }
 
     obj->nodeCount = 14;
-    obj->nodes = fn_1_4630((uptr)lbl_801A6410, obj->nodeCount * sizeof(Node_11D1FC), "accessory.c", 8538);
+    obj->nodes = fn_1_4630(lbl_801A6410, obj->nodeCount * sizeof(Node_11D1FC), "accessory.c", 8538);
     nodes = obj->nodes;
     nodes[0].flags = 1;
     nodes[1].flags = 1;
@@ -13518,7 +13522,7 @@ void fn_1_11D1FC(Obj_11D1FC *obj) {
     }
 
     obj->linkCount = 16;
-    obj->links = fn_1_4630((uptr)lbl_801A6410, obj->linkCount * sizeof(Link_11D1FC), "accessory.c", 8641);
+    obj->links = fn_1_4630(lbl_801A6410, obj->linkCount * sizeof(Link_11D1FC), "accessory.c", 8641);
     nodes = obj->nodes;
     obj->links[0].a = &nodes[0];
     obj->links[0].b = &nodes[2];
@@ -16930,7 +16934,7 @@ void fn_1_128884(void *arg0, void *arg1, int type) {
         fn_80008BA8(object, arg0, type);
         fn_80008BA8(arg0, arg1, type);
         fn_80008BA8(arg1, object, type);
-        fn_1_46B4((uptr)lbl_801A6410, (void *)object, (void *)"accessory.c", 0x3091);
+        fn_1_46B4(lbl_801A6410, (void *)object, (void *)"accessory.c", 0x3091);
         break;
     }
 }

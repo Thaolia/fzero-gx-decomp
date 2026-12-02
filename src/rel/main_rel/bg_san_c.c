@@ -2,6 +2,7 @@
 #include "mmu_addr.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_san.h"
 
 extern void fn_1_9AD54(void);
@@ -411,7 +412,7 @@ typedef struct DB53CObj {
 
 typedef struct DB53CItem {
     DB53CObj *obj;
-    u8 pad_4[0x10];
+    u8 pad_4[0x14 - sizeof(DB53CObj *)];
     f32 alpha;
     u8 pad_18[0x808];
     DB53CVec pos;
@@ -423,20 +424,6 @@ typedef struct DB53CGroup {
     s32 count;
     DB53CItem items[1];
 } DB53CGroup;
-
-typedef struct DB53CEntry {
-    u8 pad_0[0x8];
-    u8 *data;
-} DB53CEntry;
-
-typedef struct DB53CTable {
-    u8 pad_0[0xC];
-    DB53CEntry *entries;
-} DB53CTable;
-
-typedef struct DB53CGlobal3BE0 {
-    DB53CTable *table;
-} DB53CGlobal3BE0;
 
 typedef struct DB53CTexHolder {
     u8 pad_0[0x24];
@@ -587,7 +574,7 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
             if (cam != NULL) {
                 s32 idx = *(s32 *)(cam + 0xB8);
                 if (idx >= 0) {
-                    u8 *data = ((DB53CGlobal3BE0 *)&lbl_1_bss_3BE0)->table->entries[idx].data;
+                    u8 *data = (u8 *)COLI_HDR->models[idx].unk_8;
                     if (data != NULL) {
                         flags |= *(u32 *)(data + 0x38);
                     }
@@ -652,6 +639,13 @@ typedef struct Sig_fn_1_DB9B0_DB53CObj {
 } Sig_fn_1_DB9B0_DB53CObj;
 
 typedef struct DB9B0Point { Vec3 pos; f32 t; } DB9B0Point;
+typedef struct DB9B0Item {
+    void *obj;
+    u8 pad_obj[0x10 - sizeof(void *)];
+    s32 life;
+    f32 alpha;
+    u8 trail[1];
+} DB9B0Item;
 typedef struct DB9B0Trail { s16 head; u8 pad_2[6]; DB9B0Point a[128]; DB9B0Point b[128]; } DB9B0Trail;
 
 /* Prime the module's shared literal pool in retail order. */
@@ -690,9 +684,9 @@ void fn_1_DB9B0(void *arg0, void *arg1) {
     f32 v20, v33, v49, v62;
     s32 v34, v63, v43;
     if (fn_1_58C4() < 2) {
-        v0 = (u8 *)arg0 + 24;
+        v0 = ((DB9B0Item *)arg0)->trail;
         v1 = *(Sig_fn_1_DB9B0_DB53CObj **)arg0;
-        if (*(s32 *)((u8 *)arg0 + 16) >= 128) {
+        if (((DB9B0Item *)arg0)->life >= 128) {
             fn_8003462C(152, 0, 30);
             {
             Vec3 loc_8C, loc_80;
@@ -718,10 +712,10 @@ void fn_1_DB9B0(void *arg0, void *arg1) {
                 psvec_scale(&loc_74, ((2.5 * *(f32 *)((u8 *)v1 + 32)) * (1.0 + v20)), &loc_5C);
                 v33 = __fabs(lbl_8006D188(lbl_8006D46C(lbl_8006D534(&loc_8C, &loc_80))));
                 v34 = (v33 * (255.0f * lbl_8006D188((32768.0f * v20))));
-                if (*(s32 *)((u8 *)arg0 + 16) < 248) {
-                    v34 = ((u8)v34 * ((*(s32 *)((u8 *)arg0 + 16) - 128) / 120.0f));
+                if (((DB9B0Item *)arg0)->life < 248) {
+                    v34 = ((u8)v34 * ((((DB9B0Item *)arg0)->life - 128) / 120.0f));
                 }
-                v34 = ((u8)v34 * *(f32 *)((u8 *)arg0 + 20));
+                v34 = ((u8)v34 * ((DB9B0Item *)arg0)->alpha);
                 {
                 f32 positionX = ((volatile DB9B0Point *)v25)->pos.x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
                 f32 offsetX = loc_5C.x;
@@ -757,8 +751,8 @@ void fn_1_DB9B0(void *arg0, void *arg1) {
                 psvec_scale(&loc_2C, ((2.5 * *(f32 *)((u8 *)v1 + 32)) * (1.0 + v49)), &loc_14);
                 v62 = __fabs(lbl_8006D188(lbl_8006D46C(lbl_8006D534(&loc_44, &loc_38))));
                 v63 = (v62 * (255.0f * lbl_8006D188((32768.0f * v49))));
-                if (*(s32 *)((u8 *)arg0 + 16) < 248) {
-                    v63 = ((u8)v63 * ((*(s32 *)((u8 *)arg0 + 16) - 128) / 120.0f));
+                if (((DB9B0Item *)arg0)->life < 248) {
+                    v63 = ((u8)v63 * ((((DB9B0Item *)arg0)->life - 128) / 120.0f));
                 }
                 {
                     f32 baseX = ((volatile DB9B0Point *)v52)->pos.x;  /* fzgx-allow: S2 volatile view keeps the verified load order */

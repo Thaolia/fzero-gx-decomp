@@ -33,12 +33,6 @@ struct Fn1_1384C_Found {
 
 /* fn_1_1384C */
 typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x1C];
-} Fn1_1384C_Bit;
-
-/* fn_1_1384C */
-typedef struct {
     Fn1_1384C_Found *unk_0;
     u8 *unk_4;
 } Fn1_1384C_Ent;
@@ -55,22 +49,6 @@ typedef struct {
     Fn1_1384C_Sub *unk_0;
     u32 unk_4;
 } Fn1_1384C_List;
-
-/* fn_1_1384C */
-typedef struct {
-    u32 unk_0;
-    u8 *unk_4;
-    Fn1_1384C_Found *unk_8;
-    u32 unk_C;
-} Fn1_1384C_Elem;
-
-/* fn_1_1384C */
-typedef struct {
-    u32 unk_0;
-    s32 unk_4;
-    Fn1_1384C_Elem *unk_8;
-    u32 unk_C;
-} Fn1_1384C_Group;
 
 /* fn_1_1384C */
 typedef struct Fn1_13A28 Fn1_13A28;
@@ -97,27 +75,6 @@ struct Fn1_13A28 {
 
 
 /* fn_1_14CB4 */
-typedef struct Node {
-    u32 unk_0;
-    u8 pad_4[0x8];
-    s32 count;
-    struct Node *children;
-    u8 pad_14[0x50 - 0x14];
-} Node;
-
-/* fn_1_14CB4 */
-typedef struct StcoliNode StcoliNode;
-
-/* fn_1_14CB4 */
-struct StcoliNode {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode *items;
-    u8 rest[0x3c];
-};
-
-/* fn_1_14CB4 */
 typedef struct StcoliVec {
     u32 x;
     u32 y;
@@ -142,34 +99,6 @@ typedef struct Fn_1_20258Constants {
     unsigned char padcc[4];
     f64 valued0;
 } Fn_1_20258Constants;
-
-/* fn_1_14CB4 */
-typedef struct {
-    u32 f00, f04, f08, f0c, f10, f14, f18, f1c, f20, f24;
-    u32 f28, f2c, f30, f34, f38, f3c, f40, f44;
-} Cfg;
-
-/* fn_1_14CB4 */
-typedef struct {
-    u8 pad_0[0x4];
-    Cfg *cfg;
-    u8 pad_8[0xc];
-    f32 fx;
-    f32 fy;
-    f32 fz;
-    f32 rxv;
-    f32 ryv;
-    f32 rzv;
-    f32 sxv;
-    f32 syv;
-    f32 szv;
-} Entity;
-
-/* fn_1_14CB4 */
-typedef struct {
-    u32 count;
-    u32 entries[1];
-} Stack;
 
 /* fn_1_14CB4 */
 struct fn_1_2B478_lbl_801A6D00 {
@@ -215,55 +144,6 @@ struct fn_1_21950_lbl_1_rodata_6C8 {
 };
 
 /* fn_1_14CB4 */
-typedef struct {
-    u32 f00;
-    u32 f04;
-    u32 f08;
-    u32 f0c;
-    u32 f10;
-    u32 f14;
-    u32 f18;
-    u32 f1c;
-    u32 f20;
-    u32 f24;
-    u32 f28;
-    u32 f2c;
-    u32 f30;
-    u32 f34;
-    u32 f38;
-    u32 f3c;
-    u32 f40;
-    u32 f44;
-} fn_1_18784_Cfg;
-
-/* fn_1_14CB4 */
-typedef struct {
-    u32 f00;
-    fn_1_18784_Cfg *cfg;
-    u32 f08;
-    u32 f0c;
-    u32 f10;
-    u32 f14;
-    f32 f18;
-} Src;
-
-/* fn_1_14CB4 */
-typedef struct {
-    u32 f00;
-    fn_1_18784_Cfg *cfg;
-    u32 f08;
-    s32 f0c;
-    Src *f10;
-    u32 f14;
-    f32 f18;
-    f32 f1c;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2c;
-} Motion;
-
-/* fn_1_14CB4 */
 struct fn_1_2D524_Copy200 { char *a[10][5]; };
 
 /* fn_1_14CB4 */
@@ -304,18 +184,6 @@ typedef struct Node_fn_1_14F18 {
     struct Node_fn_1_14F18 *children;
     u8 pad_14[0x50 - 0x14];
 } Node_fn_1_14F18;
-
-/* fn_1_14CB4 */
-typedef struct StcoliNode_fn_1_14F18 StcoliNode_fn_1_14F18;
-
-/* fn_1_14CB4 */
-struct StcoliNode_fn_1_14F18 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_14F18 *items;
-    u8 rest[0x3c];
-};
 
 /* fn_1_14CB4 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_14F18 {
@@ -418,31 +286,6 @@ typedef struct {
 
 /* fn_1_15578 */
 typedef struct {
-    u8 pad_0[0x24];
-    void *polys58;
-    s16 **lists58[11];
-    u8 pad_54[0x60 - 0x54];
-    f32 x0;
-    f32 z0;
-    f32 sx;
-    f32 sz;
-    s32 nx;
-    s32 nz;
-    void *polys70;
-    s16 **lists70[14];
-    u8 pad_b4[0x4B0 - 0xB4];
-} Cell;
-
-/* fn_1_15578 */
-typedef struct {
-    u8 pad_0[0x2C];
-    u8 mtx0[0x30];
-    u8 mtx1[0x30];
-    u8 pad_8c[0xA0 - 0x8C];
-} CellMtx;
-
-/* fn_1_15578 */
-typedef struct {
     u32 flags;
     Vec3 center;
     f32 radius;
@@ -460,57 +303,12 @@ typedef struct {
 
 /* fn_1_15578 */
 typedef struct {
-    u8 pad_0[0x10];
-    Vec3 pos;
-    s16 rx;
-    s16 ry;
-    s16 rz;
-    u16 pad_22;
-    Vec3 scale;
-} Xform2;
-
-/* fn_1_15578 */
-typedef struct {
-    u32 flags;
-    u8 pad_4[4];
-    ModelRef *ref;
-    Vec3 pos;
-    s16 rx;
-    s16 ry;
-    s16 rz;
-    u16 mask;
-    Vec3 scale;
-    u8 pad_2c[8];
-    Xform2 *xf;
-    u8 pad_38[4];
-    void *mtx;
-} Obj;
-
-/* fn_1_15578 */
-typedef struct {
     u8 pad_0[0x484];
     CarBodyLinks links;
     u8 pad_4A0_pad_0[0xe4];
     f32 radius;
     f32 unk588;
 } Racer;
-
-/* fn_1_163BC */
-typedef struct {
-    u8 pad_0[0x24];
-    void *polys58;
-    s16 **lists58[11];
-    u8 pad_54[0x60 - 0x54];
-    f32 x0;
-    f32 z0;
-    f32 sx;
-    f32 sz;
-    s32 nx;
-    s32 nz;
-    void *polys70;
-    s16 **lists70[11];
-    u8 pad_a8[0x4B0 - 0xA8];
-} Cell_163BC;
 
 /* fn_1_16BA0 */
 typedef struct {
@@ -521,31 +319,6 @@ typedef struct {
     f32 threshold;
 } fn_1_16BA0_Pool;
 
-/* fn_1_16BA0 */
-typedef struct {
-    u8 pad_0[0x8];
-    f32 a0;
-    f32 ax;
-    f32 ay;
-    f32 az;
-    u8 pad_18[0xC];
-    f32 b0;
-    f32 bx;
-    f32 by;
-    f32 bz;
-    u8 pad_34[0x18];
-    s8 canBack;
-    s8 canFwd;
-    u8 pad_4E[0x2];
-} fn_1_16BA0_Plane;
-
-/* fn_1_16BA0 */
-typedef struct {
-    s32 count;
-    fn_1_16BA0_Plane *planes;
-    u8 pad_8[0x4];
-} fn_1_16BA0_Seg;
-
 /* fn_1_16E68 */
 typedef struct {
     u8 pad_0[0x8];
@@ -555,24 +328,6 @@ typedef struct {
     f32 thresh25;  /* 0x28: 1.7f */
     f32 threshDef; /* 0x2C: 0.001f */
 } StcoliPool16E68;
-
-/* fn_1_16E68 */
-typedef struct {
-    u8 pad_0[0x8];
-    f32 d1;
-    f32 n1x, n1y, n1z;
-    u8 pad_18[0xC];
-    f32 d2;
-    f32 n2x, n2y, n2z;
-    u8 pad_34[0x1C];
-} StcoliPlanePair;
-
-/* fn_1_16E68 */
-typedef struct {
-    u32 unk_0;
-    StcoliPlanePair *planes;
-    u32 unk_8;
-} StcoliSegment;
 
 /* fn_1_17098 */
 typedef struct Fn_1_21950Constants {
@@ -725,9 +480,6 @@ typedef struct Body {
 typedef struct { f32 x, y, z, w; } Quat;
 
 /* fn_1_17098 */
-typedef struct Sig_fn_1_2A694_N { u8 p[0x98]; u32 v98; u32 v9c; } Sig_fn_1_2A694_N;
-
-/* fn_1_17098 */
 typedef struct Sig_fn_1_2A694_O {
     u32 flags;
     s16 id;
@@ -784,32 +536,7 @@ typedef struct Sig_fn_1_2A8D0_ColiQuery {
 } Sig_fn_1_2A8D0_ColiQuery;
 
 /* fn_1_17098 */
-struct Sig_fn_1_18B40_fn_1_18B40_Obj {
-    u32 flags;
-    u8 pad_4[0x8];
-    s32 count;
-    struct Sig_fn_1_18B40_fn_1_18B40_Obj *entries;
-    u8 pad_14[0x38];
-    s32 unk_4C;
-};
-
-/* fn_1_17098 */
 struct Sig_fn_1_18B40_fn_1_18B40_Vec { u32 x, y, z; };
-
-/* fn_1_17098 */
-typedef struct ColiRange {
-    f32 a, b;
-    u8 pad8[0x44];
-    s8 enabledA, enabledB;
-    u8 pad4E[2];
-} ColiRange;
-
-/* fn_1_17098 */
-typedef struct ColiEntry {
-    u32 unk0;
-    ColiRange *ranges;
-    struct Sig_fn_1_18B40_fn_1_18B40_Obj *obj;
-} ColiEntry;
 
 /* fn_1_17098 */
 typedef struct ColiResult {
@@ -831,19 +558,6 @@ typedef struct ColiContext {
 
 /* fn_1_17920 */
 typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-} fn_1_17920_Record;
-
-/* fn_1_17920 */
-typedef struct {
-    u32 unk_0;
-    fn_1_17920_Record *unk_4;
-    void *unk_8;
-} fn_1_17920_Slot;
-
-/* fn_1_17920 */
-typedef struct {
     u8 pad_0[0x8];
     f32 zero;    /* 0x08 */
     f32 one;     /* 0x0C */
@@ -851,58 +565,6 @@ typedef struct {
     f32 neg_one; /* 0x18 */
     f32 two;     /* 0x1C */
 } StcoliPool17920;
-
-/* fn_1_17B5C */
-typedef struct {
-    u8 pad_0[0x40];
-    f32 unk_40;
-    f32 unk_44;
-    u8 pad_48[0x5];
-    s8 unk_4D;
-} Fn17B5C_Record;
-
-/* fn_1_17B5C */
-typedef struct {
-    u32 unk_0;
-    Fn17B5C_Record *unk_4;
-    u32 unk_8;
-} Fn17B5C_Slot;
-
-/* fn_1_17B5C */
-typedef struct Entry {
-    char pad[0x4d];
-    s8 active;
-} Entry;
-
-/* fn_1_17B5C */
-typedef struct Slot {
-    int pad;
-    Entry *entry;
-    int tail;
-} Slot;
-
-/* fn_1_17B5C */
-typedef struct {
-    u8 pad_0[0x8];
-    uptr unk_8;
-} fn_1_17FCC_StcoliEntry;
-
-/* fn_1_17B5C */
-typedef struct {
-    int unk_0;
-    int unk_4;
-    int unk_8;
-} Entry_180F4;
-
-/* fn_1_18B40 */
-struct fn_1_18B40_Obj {
-    u32 flags;
-    u8 pad_4[0x8];
-    s32 count;
-    struct fn_1_18B40_Obj *entries;
-    u8 pad_14[0x38];
-    s32 unk_4C;
-};
 
 /* fn_1_18B40 */
 struct fn_1_18B40_Vec {
@@ -915,14 +577,6 @@ struct fn_1_18B40_Vec {
 typedef struct {
     unsigned int flags;
 } Fn118F28Entry;
-
-/* fn_1_192E8 */
-struct fn_1_192E8_Arg4 {
-    u32 unk_0;
-    u8 pad_4[0x38];
-    f32 unk_3C;
-    f32 unk_40;
-};
 
 /* fn_1_192E8 */
 struct fn_1_192E8_lbl_1_rodata_6C8 {
@@ -953,7 +607,7 @@ struct fn_1_192E8_Table {
     u8 pad_4[8];
     Vec3 normal;
     u32 unk_18;
-    struct fn_1_192E8_Arg4 *objects[8];
+    ColiNode *objects[8];
     u32 flags[4];
     s32 ids[4];
 };
@@ -963,22 +617,6 @@ struct fn_1_192E8_Context {
     struct fn_1_192E8_Node *node;
     struct fn_1_192E8_Table *table;
 };
-
-/* fn_1_19AE0 */
-typedef struct {
-    u8 pad_0[0x30];
-    f32 unk_30;
-} SegSub;
-
-/* fn_1_19AE0 */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x4];
-    SegSub *unk_8;
-    u8 pad_C[0x30];
-    f32 unk_3C;
-    f32 unk_40;
-} Seg;
 
 /* fn_1_19AE0 */
 typedef struct {
@@ -1005,18 +643,6 @@ typedef struct {
     Vec3 unk_18;
 } Plane;
 
-/* fn_1_19AE0 */
-typedef struct {
-    u8 pad_0[0x508];
-    Plane *unk_508;
-} PlaneOwner;
-
-/* fn_1_1ACC0 */
-typedef struct {
-    u8 pad_0[0x40];
-    f32 unk_40;
-} fn_1_1ACC0_Seg;
-
 /* fn_1_1B010 */
 typedef struct {
 u32 off[9];
@@ -1037,69 +663,11 @@ OffsetTable shapes;
 OffsetTable counts;
 } StcoliPool6C8;
 
-/* fn_1_1B010 */
-typedef struct {
-u32 flags;
-u8 *cfg;
-} StcoliEntity;
-
-/* fn_1_1B2A4 */
-typedef struct {
-    u8 pad_0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    u8 pad_C[0x8];
-} Key;
-
-/* fn_1_1B2A4 */
-typedef struct {
-    u8 pad_0[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x20];
-    Key *unk_40;
-} SegChild;
-
-/* fn_1_1B2A4 */
-typedef struct {
-    u32 unk_0;
-    SegChild *unk_4;
-    u8 pad_8[0x28];
-    f32 unk_30;
-    u8 pad_34[0x8];
-    f32 unk_3C;
-    f32 unk_40;
-} Seg_1B2A4;
-
-/* fn_1_1C0D0 */
-typedef struct {
-    s32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-} fn_1_1C0D0_Key;
-
-/* fn_1_1C0D0 */
-typedef struct {
-    u8 pad_0[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x20];
-    fn_1_1C0D0_Key *unk_40;
-} fn_1_1C0D0_Cfg;
-
-/* fn_1_1C0D0 */
-typedef struct {
-    u32 unk_0;
-    fn_1_1C0D0_Cfg *unk_4;
-    u8 pad_8[0x28];
-    f32 unk_30;
-} fn_1_1C0D0_Wall;
-
 /* fn_1_1C0D0 */
 typedef struct {
     s32 unk_0;
     u8 pad_4[0x18];
-    fn_1_1C0D0_Wall *unk_1C[4];
+    ColiNode *unk_1C[4];
     f32 unk_2C[4];
     u32 unk_3C[4];
     s32 unk_4C[4];
@@ -1110,11 +678,6 @@ typedef struct {
     fn_1_1C0D0_List *unk_0;
     fn_1_1C0D0_List *unk_4;
 } fn_1_1C0D0_Ctx;
-
-/* fn_1_1D0CC */
-typedef struct {
-    u32 unk_0;
-} Segment;
 
 /* fn_1_1D0CC */
 typedef struct {
@@ -1132,30 +695,6 @@ typedef struct {
     CollNode *unk_4;
 } CollCtx;
 
-/* fn_1_1DCD8 */
-typedef struct {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u8 pad_8[0x20];
-    u32 unk_28;
-} SegCfg;
-
-/* fn_1_1DCD8 */
-typedef struct {
-    u8 pad_0[0x4];
-    SegCfg *unk_4;
-    u8 pad_8[0x10];
-    f32 unk_18;
-} SegSrc;
-
-/* fn_1_1DCD8 */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x8];
-    s32 unk_C;
-    SegSrc *unk_10;
-} Segment_1DCD8;
-
 /* fn_1_1EBD4 */
 typedef struct {
     s32 unk_0;
@@ -1163,24 +702,11 @@ typedef struct {
     u32 unk_8;
     u8 pad_C[0xC];
     u32 unk_18;
-    Segment *unk_1C[4];
+    ColiNode *unk_1C[4];
     f32 unk_2C[4];
     u32 unk_3C[4];
     s32 unk_4C[4];
 } Rec_1EBD4;
-
-/* fn_1_1FB80 */
-typedef struct {
-    u8 pad_0[0xC];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u8 pad_12[2];
-    f32 size_x;
-    f32 size_y;
-    f32 size_z;
-    u32 flags;
-} ColiVolume_fn_1_1FB80;
 
 /* fn_1_1FDB0 */
 struct fn_1_1FDB0_Arg0 { u8 pad_0[8]; f32 unk_8; };
@@ -1205,18 +731,6 @@ typedef struct Node_fn_1_1FFA0 {
     struct Node_fn_1_1FFA0 *children;
     u8 pad_14[0x50 - 0x14];
 } Node_fn_1_1FFA0;
-
-/* fn_1_1FFA0 */
-typedef struct StcoliNode_fn_1_1FFA0 StcoliNode_fn_1_1FFA0;
-
-/* fn_1_1FFA0 */
-struct StcoliNode_fn_1_1FFA0 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_1FFA0 *items;
-    u8 rest[0x3c];
-};
 
 /* fn_1_1FFA0 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_1FFA0 {
@@ -1337,27 +851,6 @@ struct fn_1_207DC_obj {
 /* fn_1_20A5C */
 typedef struct {
     u8 pad_0[0x8];
-    f32 d0;
-    Vec3 n0;
-    Vec3 a;
-    f32 d1;
-    Vec3 n1;
-    Vec3 b;
-    u8 pad_40[0x8];
-    f32 w;
-    u8 pad_4c[0x4];
-} fn_1_20A5C_Rec;
-
-/* fn_1_20A5C */
-typedef struct {
-    s32 count;
-    fn_1_20A5C_Rec *recs;
-    void *unk_8;
-} fn_1_20A5C_Seg;
-
-/* fn_1_20A5C */
-typedef struct {
-    u8 pad_0[0x8];
     f32 zero;
     f32 one;
     u8 pad_10[0x10];
@@ -1366,29 +859,6 @@ typedef struct {
     f32 unk_28;
     f32 unk_2C;
 } fn_1_20A5C_Pool;
-
-/* fn_1_210A8 */
-typedef struct {
-    u8 pad_0[0x8];
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    Vec3 unk_18;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    Vec3 unk_34;
-    u8 pad_40[0x10];
-} fn_1_210A8_Rec;
-
-/* fn_1_210A8 */
-typedef struct {
-    s32 unk_0;
-    fn_1_210A8_Rec *unk_4;
-    Segment *unk_8;
-} fn_1_210A8_Seg;
 
 /* fn_1_210A8 */
 typedef struct {
@@ -1407,18 +877,6 @@ typedef struct Node_fn_1_214C4 {
     struct Node_fn_1_214C4 *children;
     u8 pad_14[0x50 - 0x14];
 } Node_fn_1_214C4;
-
-/* fn_1_214C4 */
-typedef struct StcoliNode_fn_1_214C4 StcoliNode_fn_1_214C4;
-
-/* fn_1_214C4 */
-struct StcoliNode_fn_1_214C4 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_214C4 *items;
-    u8 rest[0x3c];
-};
 
 /* fn_1_214C4 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_214C4 {
@@ -1475,12 +933,6 @@ struct fn_1_2D524_lbl_1_rodata_BD8_fn_1_214C4 {
     f32 unk_130;
 };
 
-/* fn_1_214C4 */
-typedef struct { u8 pad_0[0x40]; f32 lo; f32 hi; } Seg_214C4;
-
-/* fn_1_214C4 */
-typedef struct { u32 a; Seg_214C4 *seg; u32 b; } Ent;
-
 /* fn_1_216F0 */
 typedef struct {
     u8 pad_0[0x8];
@@ -1491,58 +943,6 @@ typedef struct {
     u8 pad_30[0xC8];
     f32 margin;    /* 0xF8: 0.3f */
 } StcoliPool216F0;
-
-/* fn_1_216F0 */
-typedef struct fn_1_216F0_Rec {
-    u8 pad_0[0x8];
-    f32 unk_8;
-    Vec3 unk_C;
-    u8 pad_18[0x8];
-    f32 unk_20;
-    f32 unk_24;
-    Vec3 unk_28;
-    u8 pad_34[0x8];
-    f32 unk_3C;
-    u8 pad_40[0x10];
-} fn_1_216F0_Rec;
-
-/* fn_1_216F0 */
-typedef struct fn_1_216F0_Seg {
-    u32 unk_0;
-    fn_1_216F0_Rec *unk_4;
-    u32 unk_8;
-} fn_1_216F0_Seg;
-
-/* fn_1_2192C */
-typedef struct Fn_1_21BE4 {
-    u32 flags;
-    unsigned char pad04[0x38];
-    f32 field3c;
-    f32 field40;
-} Fn_1_21BE4;
-
-/* fn_1_21F18 */
-typedef struct {
-    u8 pad_0[0x4];
-    u32 key;
-    u8 pad_8[0x20];
-    void *curve;
-} StcoliCurveSrc;
-
-/* fn_1_21F18 */
-typedef struct {
-    u8 pad_0[0x4];
-    StcoliCurveSrc *src;
-    u8 pad_8[0x10];
-    f32 value;
-} StcoliCurveOwner;
-
-/* fn_1_21F18 */
-typedef struct {
-    u8 pad_0[0xc];
-    s32 mode;
-    StcoliCurveOwner *owner;
-} StcoliDrawEntity;
 
 /* fn_1_21F18 */
 typedef struct {
@@ -1595,19 +995,6 @@ typedef struct {
     u8 pad_24[0x10];
     f32 neg_half;
 } fn_1_2221C_Pool;
-
-/* fn_1_224F8 */
-typedef struct {
-    Vec3 pos;
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u8 pad_12[2];
-    f32 width;
-    f32 height;
-    u8 pad_1C[4];
-    u32 round;
-} StcoliGate;
 
 /* fn_1_224F8 */
 typedef struct {
@@ -1694,18 +1081,6 @@ typedef struct Node_fn_1_22B10 {
     struct Node_fn_1_22B10 *children;
     u8 pad_14[0x50 - 0x14];
 } Node_fn_1_22B10;
-
-/* fn_1_22B10 */
-typedef struct StcoliNode_fn_1_22B10 StcoliNode_fn_1_22B10;
-
-/* fn_1_22B10 */
-struct StcoliNode_fn_1_22B10 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_22B10 *items;
-    u8 rest[0x3c];
-};
 
 /* fn_1_22B10 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_22B10 {
@@ -2218,18 +1593,6 @@ typedef struct Node_fn_1_25480 {
 } Node_fn_1_25480;
 
 /* fn_1_25480 */
-typedef struct StcoliNode_fn_1_25480 StcoliNode_fn_1_25480;
-
-/* fn_1_25480 */
-struct StcoliNode_fn_1_25480 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_25480 *items;
-    u8 rest[0x3c];
-};
-
-/* fn_1_25480 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_25480 {
     u32 unk_0;
 };
@@ -2341,12 +1704,6 @@ typedef struct fn_1_25A14_Corner30 {
     Vec3 unk_18;
     Vec3 unk_24;
 } fn_1_25A14_Corner30;
-
-/* fn_1_25A14 */
-typedef struct fn_1_25A14_Course {
-    u8 pad_0[0x90];
-    s32 *unk_90;
-} fn_1_25A14_Course;
 
 /* fn_1_25A14 */
 typedef struct fn_1_25A14_Machine {
@@ -2738,18 +2095,6 @@ typedef struct Node_fn_1_294D0 {
 } Node_fn_1_294D0;
 
 /* fn_1_294D0 */
-typedef struct StcoliNode_fn_1_294D0 StcoliNode_fn_1_294D0;
-
-/* fn_1_294D0 */
-struct StcoliNode_fn_1_294D0 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_294D0 *items;
-    u8 rest[0x3c];
-};
-
-/* fn_1_294D0 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_294D0 {
     u32 unk_0;
 };
@@ -2795,18 +2140,6 @@ typedef struct Node_fn_1_29800 {
     struct Node_fn_1_29800 *children;
     u8 pad_14[0x50 - 0x14];
 } Node_fn_1_29800;
-
-/* fn_1_294D0 */
-typedef struct StcoliNode_fn_1_29800 StcoliNode_fn_1_29800;
-
-/* fn_1_294D0 */
-struct StcoliNode_fn_1_29800 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_29800 *items;
-    u8 rest[0x3c];
-};
 
 /* fn_1_294D0 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_29800 {
@@ -3058,13 +2391,6 @@ typedef struct fn_1_2ABD4_Wheel {
     f32 forceMag;           /* 0x58 */
 } fn_1_2ABD4_Wheel;
 
-/* fn_1_2ABD4 */
-typedef struct fn_1_2ABD4_Node {
-    u8 pad_0[0x98];
-    u32 v98;
-    u32 v9c;
-} fn_1_2ABD4_Node;
-
 /* fn_1_2AF0C */
 typedef struct HoverCorner {
     u32 unk_0;          /* 0x00 ground/air state (0x2 in contact) */
@@ -3135,18 +2461,6 @@ typedef struct Node_fn_1_2B524 {
     struct Node_fn_1_2B524 *children;
     u8 pad_14[0x50 - 0x14];
 } Node_fn_1_2B524;
-
-/* fn_1_2B478 */
-typedef struct StcoliNode_fn_1_2B524 StcoliNode_fn_1_2B524;
-
-/* fn_1_2B478 */
-struct StcoliNode_fn_1_2B524 {
-    u32 flags;
-    u8 pad[8];
-    s32 count;
-    StcoliNode_fn_1_2B524 *items;
-    u8 rest[0x3c];
-};
 
 /* fn_1_2B478 */
 struct fn_1_2B478_lbl_801A6D00_fn_1_2B524 {
@@ -3456,7 +2770,7 @@ extern u32 lbl_1_bss_25B9C;
 extern Outer *lbl_1_bss_38454;
 extern u32 lbl_1_bss_3BBC;
 extern u8 lbl_1_bss_3BC0[32];
-extern CellMtx *lbl_1_bss_3BE4;
+extern ColiRuntime *lbl_1_bss_3BE4;
 extern u8 lbl_1_bss_6F316;
 extern f32 lbl_1_bss_7AC88;
 extern f32 lbl_1_bss_7AC9C;
@@ -3587,7 +2901,7 @@ extern void mathutil_mtxA_rotate_y(s16);
 extern void mathutil_mtxA_rotate_z(s16);
 /* rotation by (sin, cos): entry 0xC bytes into mathutil_mtxA_rotate_z */
 extern void mathutil_mtxA_rotate_z_s_c(f32, f32);
-extern void *memset(void *, int, unsigned int);
+extern void *memset(void *, int, unsigned long);
 extern int sprintf(char *s, const char *format, ...);
 extern char *strncpy(char *, const char *, unsigned long);
 
@@ -3610,26 +2924,26 @@ void fn_1_17920(s32 index, f32 t, void *arg1);
 s32 fn_1_17A9C(const f32 *arg0);
 int fn_1_17B5C(int a, int b, int count, f32 threshold);
 int fn_1_17C6C(int current, int next, int limit);
-void fn_1_17D5C(Node *node, u32 *acc);
+void fn_1_17D5C(ColiNode *node, u32 *acc);
 int fn_1_17FCC(int a, int b, int c);
 int fn_1_180F4(int first, int second, int count, int ascending);
 int fn_1_181CC(int a, int b, int c);
 int fn_1_181F0(int a, int b, int c);
-void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t);
-void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d);
-void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9);
-void fn_1_18F28(StcoliNode *node, StcoliVec *vec, void *arg3, f32 value);
+void fn_1_18214(ColiNode *arg0, f32 *arg1, ColiMotionStack *arg2, f32 t);
+void fn_1_18784(u32 arg0, ColiNode *a, Vec3 *b, void *c, f32 d);
+void fn_1_18B40(void * arg0, void * arg1, u32 arg2, ColiNode *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9);
+void fn_1_18F28(ColiNode *node, StcoliVec *vec, void *arg3, f32 value);
 void fn_1_18FFC(Vec3 *arg0, Vec3 *arg1, u32 arg2, void *arg3, Vec3 *arg4, void *arg5, void *arg6, s32 arg7, f32 arg8);
-void fn_1_1902C(StcoliNode *root, StcoliVec *vec, void *arg3, f32 value);
-int fn_1_192E8(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, struct fn_1_192E8_Arg4 *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6, int arg7, u32 *arg9_input, int arg10_input, f32 arg8);
-void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
-void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, fn_1_1ACC0_Seg *arg2, f32 *arg3, f32 arg4);
-void fn_1_1B010(u32 arg0, void *pos, u32 mode, StcoliEntity *entity, f32 *out, u32 arg5, void *work, f32 value);
-void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
-void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale, fn_1_1C0D0_Ctx *ctx, void *arg6, int id, f32 arg8);
-void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6, s32 arg7, f32 arg8);
-void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6, s32 arg7, f32 arg8);
-void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx *ctx, void *arg6, int id, f32 arg8);
+void fn_1_1902C(ColiNode *root, StcoliVec *vec, void *arg3, f32 value);
+int fn_1_192E8(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, ColiNode *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6, int arg7, u32 *arg9_input, int arg10_input, f32 arg8);
+void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
+void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, ColiNode *arg2, f32 *arg3, f32 arg4);
+void fn_1_1B010(u32 arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, u32 arg5, void *work, f32 value);
+void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
+void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, ColiNode *wall, f32 *scale, fn_1_1C0D0_Ctx *ctx, void *arg6, int id, f32 arg8);
+void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6, s32 arg7, f32 arg8);
+void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6, s32 arg7, f32 arg8);
+void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, int id, f32 arg8);
 u32 fn_1_1FB80(void *pos, u32 mask);
 u32 fn_1_1FC98(void *pos, u32 mask);
 f32 fn_1_1FDB0(struct fn_1_1FDB0_Arg0 *arg0, struct fn_1_1FDB0_Arg1 *arg1, struct fn_1_1FDB0_Arg2 *arg2, struct fn_1_1FDB0_Arg3 *arg3);
@@ -3646,11 +2960,11 @@ s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2);
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub);
 void fn_1_2192C(void *self, void *arg, f32 t);
 void fn_1_21950(uptr arg0, f32 arg1, f32 arg2);
-void fn_1_21BE4(Fn_1_21BE4 *self, void *arg, f32 t);
+void fn_1_21BE4(ColiNode *self, void *arg, f32 t);
 void fn_1_21C5C(void *self, void *arg, f32 t);
-void fn_1_21CA0(Fn_1_21BE4 *self, void *arg);
+void fn_1_21CA0(ColiNode *self, void *arg);
 void fn_1_21CFC(void *entity, Vec3 *scale, f32 t);
-void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time);
+void fn_1_21F18(ColiNode *entity, f32 *scale, f32 time);
 void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t);
 s32 fn_1_224F8(Vec3 *start, Vec3 *end, u32 *mask);
 void fn_1_2277C(StcoliObj *obj, StcoliDesc *desc);
@@ -3660,7 +2974,7 @@ void fn_1_22E8C(Fn_1_22E8COutput *self, Fn_1_22E8CInput *source);
 void fn_1_22F90(u8 *arg0, int arg1);
 void fn_1_23500(Fn_1_23500 *self, f32 value);
 void fn_1_235C8(TrackQuery *self);
-void fn_1_23610(void *self);
+void fn_1_23610(ColiMotionStack *self);
 void fn_1_23640(CarProgress *self, int value);
 void fn_1_236CC(Body *b);
 s32 fn_1_239C4(struct fn_1_239C4_Arg0 *arg0, struct fn_1_239C4_Arg0 *arg1);
@@ -3695,7 +3009,7 @@ void fn_1_2A2A4(Fn1_2A2A4Object *self);
 void fn_1_2A318(Fn_1_2A318 *self);
 void fn_1_2A3E4(Sig_fn_1_2A3E4_Fn_1_2A3E4 *self);
 f32 fn_1_2A41C(Fn_1_2A41C *self, int arg);
-s32 fn_1_2A500(void *self, Vec3 *out, Vec3 *pos, void *a, void *b, f32 *outF);
+s32 fn_1_2A500(void *self, Vec3 *out, Vec3 *pos, void *a, u32 b, f32 *outF);
 void fn_1_2A638(void *arg0, Fn_1_2A638 *self);
 void fn_1_2A678(Fn_1_2A678_Source *self, Fn_1_2A678_Dest *dest);
 int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1);
@@ -3709,7 +3023,7 @@ void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
 s32 fn_1_2BF8C(uptr arg0, f32 arg1);
-u32 fn_1_2C688(void *machine);
+uptr fn_1_2C688(void *machine);
 
 /* ---- coli.c file-scope data */
 typedef void (*ColiTestFn)(void *, void *, u32, void *, void *, void *, void *, s32, f32);
@@ -3748,19 +3062,19 @@ u8 * fn_1_14F04(void) {
 
 /* fzgx:begin fn_1_14F18 */
 /* Grid cell of the point (x, z), -1 outside the grid. */
-static s32 cell_index(Cell *cell, f32 x, f32 z) {
+static s32 cell_index(ColiObject *cell, f32 x, f32 z) {
     s32 ix;
     s32 iz;
     s32 idx;
 
     ix = fpscr_floorf((x - cell->x0) / cell->sx);
     iz = fpscr_floorf((z - cell->z0) / cell->sz);
-    if (ix < 0 || ix >= cell->nx) {
+    if (ix < 0 || ix >= cell->columns) {
         idx = -1;
-    } else if (iz < 0 || iz >= cell->nz) {
+    } else if (iz < 0 || iz >= cell->rows) {
         idx = -1;
     } else {
-        idx = ix + iz * cell->nx;
+        idx = ix + iz * cell->columns;
     }
     return idx;
 }
@@ -4134,7 +3448,7 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
     u32 vis;
     ColiContact *w;
     s32 idx;
-    Cell *cell;
+    ColiObject *cell;
     s32 i;
     s32 k;
     s32 best;
@@ -4146,8 +3460,8 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
     s16 *p;
     void *poly;
     s32 slot;
-    Obj *obj;
-    Xform2 *xf;
+    ColiSub54 *obj;
+    ColiSub54Ptrs *xf;
     Model *model;
     s32 scaled;
     s32 j;
@@ -4183,7 +3497,7 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
     }
     w->t = 10.0f;
     p0 = *arg0;
-    cell = ((Cell *)lbl_1_bss_3BE0->unk_1C);
+    cell = COLI_HDR->objects;
     if (flags & 5) {
         fn_1_17098((void *)arg0, (uptr)arg1, flags, (uptr)arg5, arg6, (void *)arg7, (void *)arg8);
     }
@@ -4191,17 +3505,17 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
         flags &= ~4;
     }
     if (flags & 0x705) {
-        for (i = 0; i < lbl_1_bss_3BE0->unk_18; i++, cell++) {
+        for (i = 0; i < COLI_HDR->objectCount; i++, cell++) {
             a = p0;
             b = *arg1;
             if (i != 0 && i > 0) {
-                CellMtx *cm = &lbl_1_bss_3BE4[i];
-                lbl_8006DBAC(cm->mtx0);
+                ColiRuntime *cm = &lbl_1_bss_3BE4[i];
+                lbl_8006DBAC(cm->mtx_2C);
                 /* WARNING: compiler-diff device, not original code. Retail keeps a dead
                  * `b +8; bl fn_8006E2B0` after this call (same device as fn_1_163BC).
                  * Honest form: `fn_8006E250(&a, &a);`. */
                 (fn_8006E250(&a, &a), 1) || (fn_8006E2B0(&a, (void *)&a), 1);
-                lbl_8006DBAC(cm->mtx1);
+                lbl_8006DBAC(cm->mtx_5C);
                 fn_8006E250(&b, &b);
             }
             idx = cell_index(cell, b.x, b.z);
@@ -4271,10 +3585,10 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
         }
     }
     if ((flags & 0x3800) && (fn_1_7B054() != 10 || (*arg5 > 0x7E && *arg5 < 0x8F))) {
-        i = lbl_1_bss_3BE0->unk_4C;
-        obj = ((Obj *)lbl_1_bss_3BE0->unk_54) + i;
-        for (; i < lbl_1_bss_3BE0->unk_48; i++, obj++) {
-            model = obj->ref->model;
+        i = COLI_HDR->unk_4C;
+        obj = COLI_HDR->sub54 + i;
+        for (; i < COLI_HDR->sub54Count; i++, obj++) {
+            model = ((ModelRef *)obj->unk_8)->model;
             if (!model) {
                 break;
             }
@@ -4284,10 +3598,10 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
             if (!(model->flags & flags & 0x3800)) {
                 continue;
             }
-            xf = obj->xf;
+            xf = obj->unk_34;
             scaled = 1.0f != obj->scale.x || 1.0f != obj->scale.y || 1.0f != obj->scale.z;
-            if (obj->mtx) {
-                lbl_8006DBAC(obj->mtx);
+            if (obj->unk_3C) {
+                lbl_8006DBAC(obj->unk_3C);
             } else {
                 lbl_8006D7DC(&obj->pos);
                 if (obj->rz != 0) {
@@ -4348,8 +3662,8 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
             }
             lbl_8006DAEC();
             scaled = 1.0f != xf->scale.x || 1.0f != xf->scale.y || 1.0f != xf->scale.z;
-            if (obj->mtx) {
-                lbl_8006DBAC(obj->mtx);
+            if (obj->unk_3C) {
+                lbl_8006DBAC(obj->unk_3C);
             } else {
                 lbl_8006D7DC(&xf->pos);
                 if (xf->rz != 0) {
@@ -4399,8 +3713,8 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
         }
     }
     if (best > 0 && best > 0) {
-        CellMtx *cm = &lbl_1_bss_3BE4[best];
-        lbl_8006DBAC(cm->mtx0);
+        ColiRuntime *cm = &lbl_1_bss_3BE4[best];
+        lbl_8006DBAC(cm->mtx_2C);
         if (hitPos) {
             lbl_8006E1B0(hitPos, hitPos);
         }
@@ -4408,7 +3722,7 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
             /* WARNING: compiler-diff device, not original code. Retail keeps an
              * unreachable `bl lbl_8006DBAC; li r3,0; li r4,0; bl lbl_8006E1B0` after
              * this call. Honest form: `lbl_8006E1C0(hitNrm, hitNrm);` (misses by 5 rows). */
-            (lbl_8006E1C0(hitNrm, hitNrm), 1) || (lbl_8006DBAC(cm->mtx0), lbl_8006E1B0(NULL, NULL), 1);
+            (lbl_8006E1C0(hitNrm, hitNrm), 1) || (lbl_8006DBAC(cm->mtx_2C), lbl_8006E1B0(NULL, NULL), 1);
         }
     }
     if (w->flags) {
@@ -4457,7 +3771,7 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     Vec3 sp18;
     s32 idx;
     s32 i;
-    Cell *cell;
+    ColiObject *cell;
     s32 result;
     s32 k;
     s32 bit;
@@ -4466,9 +3780,9 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     s16 *p;
     void *poly;
     u32 vis;
-    Obj *obj;
+    ColiSub54 *obj;
     Model *model;
-    Xform2 *xf;
+    ColiSub54Ptrs *xf;
     s32 scaled;
     f32 m;
     /* WARNING: compiler-diff device, not original code: lab_t0/lab_t0_ carry the fn_8006E250 arguments
@@ -4485,7 +3799,7 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
 
     result = 0;
     /* Retail keeps this bounds check although its result is unused. */
-    if (lbl_1_bss_3BE0->unk_8 != 0 && arg3 >= 0 && arg3 < lbl_1_bss_3BE0->unk_8) {
+    if (COLI_HDR->modelCount != 0 && arg3 >= 0 && arg3 < COLI_HDR->modelCount) {
         start = arg3;
     }
     pos = *arg0;
@@ -4493,19 +3807,19 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
      * deletes; it shifts the pre-RA schedule so the lbl_1_bss_3BE0 reload lands after the
      * pos stores, as in retail. Honest form (no load) misses by 10 rows in the prologue. */
     m = 1.0f;
-    cell = ((Cell *)lbl_1_bss_3BE0->unk_1C);
-    for (i = 0; i < lbl_1_bss_3BE0->unk_18; i++, cell++) {
+    cell = COLI_HDR->objects;
+    for (i = 0; i < COLI_HDR->objectCount; i++, cell++) {
         a = pos;
         b = *arg1;
         if (i != 0 && i > 0) {
-            CellMtx *cm = &lbl_1_bss_3BE4[i];
-            lbl_8006DBAC(cm->mtx0);
+            ColiRuntime *cm = &lbl_1_bss_3BE4[i];
+            lbl_8006DBAC(cm->mtx_2C);
             /* WARNING: compiler-diff device, not original code. Retail has a dead
              * `b; bl fn_8006E2B0` here (likely a constant-condition macro choosing between the
              * two transforms); this constant-true `||` reproduces it. Honest form
              * `fn_8006E250(&a, &a);` misses the dead pair: 2 words, 3 rows. */
             (fn_8006E250(&a, &a), 1) || (fn_8006E2B0(&a, (void *)&a), 1);
-            lbl_8006DBAC(cm->mtx1);
+            lbl_8006DBAC(cm->mtx_5C);
             fn_8006E250(&b, &b);
         }
         idx = cell_index(cell, b.x, b.z);
@@ -4544,10 +3858,10 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     }
     if (mask & 0x4080) {
         vis = fn_1_9D260();
-        i = lbl_1_bss_3BE0->unk_50;
-        obj = ((Obj *)lbl_1_bss_3BE0->unk_54) + i;
-        for (; i < lbl_1_bss_3BE0->unk_48; i++, obj++) {
-            model = obj->ref->model;
+        i = COLI_HDR->unk_50;
+        obj = COLI_HDR->sub54 + i;
+        for (; i < COLI_HDR->sub54Count; i++, obj++) {
+            model = ((ModelRef *)obj->unk_8)->model;
             if (!model) {
                 break;
             }
@@ -4567,10 +3881,10 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
             } else if (!(mask & 0x4000)) {
                 continue;
             }
-            xf = obj->xf;
+            xf = obj->unk_34;
             scaled = 1.0f != obj->scale.x || 1.0f != obj->scale.y || 1.0f != obj->scale.z;
-            if (obj->mtx) {
-                lbl_8006DBAC(obj->mtx);
+            if (obj->unk_3C) {
+                lbl_8006DBAC(obj->unk_3C);
             } else {
                 lbl_8006D7DC(&obj->pos);
                 if (obj->rz != 0) {
@@ -4625,8 +3939,8 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
             }
             lbl_8006DAEC();
             scaled = 1.0f != xf->scale.x || 1.0f != xf->scale.y || 1.0f != xf->scale.z;
-            if (obj->mtx) {
-                lbl_8006DBAC(obj->mtx);
+            if (obj->unk_3C) {
+                lbl_8006DBAC(obj->unk_3C);
             } else {
                 lbl_8006D7DC(&xf->pos);
                 if (xf->rz != 0) {
@@ -4714,8 +4028,8 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
     s32 cur;
     s32 n;
     s32 first;
-    fn_1_16BA0_Seg *segs;
-    fn_1_16BA0_Plane *p;
+    ColiModelRef *segs;
+    ColiSegment *p;
     s32 j;
     s32 k;
     s32 back;
@@ -4727,14 +4041,14 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
         thr = 0.001f;
     }
     *ratio = 0.0f;
-    count = lbl_1_bss_3BE0->unk_8;
-    segs = (fn_1_16BA0_Seg *)lbl_1_bss_3BE0->unk_C;
+    count = COLI_HDR->modelCount;
+    segs = COLI_HDR->models;
     if (idx < 0 || count <= idx) {
         idx = 0;
     }
     result = -1;
     cur = *sub;
-    flag = lbl_1_bss_3BE0->unk_7D;
+    flag = COLI_HDR->unk_7D;
     if (cur == 0) {
         cur = 1;
     }
@@ -4754,24 +4068,24 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
         } else {
             k = cur;
         }
-        p = &segs[j].planes[k];
+        p = &segs[j].base[k];
         x = pos->x;
         y = pos->y;
         z = pos->z;
-        ax = p->ax;
-        bx = p->bx;
+        ax = p->n0.x;
+        bx = p->n1.x;
         sa = x * ax;
-        ay = p->ay;
+        ay = p->n0.y;
         sb = x * bx;
-        by = p->by;
-        az = p->az;
+        by = p->n1.y;
+        az = p->n0.z;
         sa += y * ay;
         sb += y * by;
-        bz = p->bz;
+        bz = p->n1.z;
         sa += z * az;
         sb += z * bz;
-        a = p->a0 + sa;
-        b = p->b0 + sb;
+        a = p->d0 + sa;
+        b = p->d1 + sb;
         if (j == 0) {
             fwd = neg <= b;
             back = z < 0.0f;
@@ -4789,12 +4103,12 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
             back = neg <= a;
         }
         if (fwd == 0) {
-            if (strict != 0 && p->canFwd == 0) {
+            if (strict != 0 && p->enabledB == 0) {
                 break;
             }
             idx++;
         } else if (back == 0) {
-            if (strict != 0 && p->canBack == 0) {
+            if (strict != 0 && p->enabledA == 0) {
                 break;
             }
             idx--;
@@ -4815,9 +4129,9 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
 /* fzgx:begin fn_1_16E68 */
 /* signed distances of the point to the segment's two boundary planes */
 
-#define PLANE1(v, p) ny = (p)->n1y; nz = (p)->n1z; dot = x * (p)->n1x; dot = y * ny + dot; dot = z * nz + dot; v = (p)->d1 + dot
+#define PLANE1(v, p) ny = (p)->n0.y; nz = (p)->n0.z; dot = x * (p)->n0.x; dot = y * ny + dot; dot = z * nz + dot; v = (p)->d0 + dot
 
-#define PLANE2(v, p) ny = (p)->n2y; nz = (p)->n2z; dot = x * (p)->n2x; dot = y * ny + dot; dot = z * nz + dot; v = (p)->d2 + dot
+#define PLANE2(v, p) ny = (p)->n1.y; nz = (p)->n1.z; dot = x * (p)->n1.x; dot = y * ny + dot; dot = z * nz + dot; v = (p)->d1 + dot
 
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_propagation off
@@ -4825,8 +4139,8 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
 f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub) {
     f32 thresh;
     s32 count;
-    StcoliPlanePair *p;
-    StcoliSegment *seg;
+    ColiSegment *p;
+    ColiModelRef *seg;
     f32 nz20;
     f32 ny20;
     f32 y0;
@@ -4859,12 +4173,12 @@ f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub) {
     } else {
         thresh = 0.001f;
     }
-    count = lbl_1_bss_3BE0->unk_8;
+    count = COLI_HDR->modelCount;
     if (idx < 0 || count <= idx) {
         idx = 0;
     }
-    seg = (StcoliSegment *)lbl_1_bss_3BE0->unk_C;
-    p = seg[idx].planes + sub;
+    seg = COLI_HDR->models;
+    p = seg[idx].base + sub;
 
     if (idx == 0) {
         if (!(pos->z < 0.0f)) {
@@ -4872,60 +4186,60 @@ f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub) {
         }
         x0 = pos->x;
         y0 = pos->y;
-        ny20 = p->n2y;
-        nz20 = p->n2z;
-        dot20 = x0 * p->n2x;
+        ny20 = p->n1.y;
+        nz20 = p->n1.z;
+        dot20 = x0 * p->n1.x;
         dot20 = y0 * ny20 + dot20;
         dot20 = pos->z * nz20 + dot20;
-        b = p->d2 + dot20;
+        b = p->d1 + dot20;
         if (!(-thresh <= b)) {
             return 1.0f;
         }
-        ny10 = p->n1y;
-        nz10 = p->n1z;
-        dot10 = x0 * p->n1x;
+        ny10 = p->n0.y;
+        nz10 = p->n0.z;
+        dot10 = x0 * p->n0.x;
         dot10 = y0 * ny10 + dot10;
         dot10 = pos->z * nz10 + dot10;
-        a = p->d1 + dot10;
+        a = p->d0 + dot10;
     } else if (idx == count - 1) {
         if (!(pos->z >= 0.0f)) {
             return 1.0f;
         }
         x1 = pos->x;
         y1 = pos->y;
-        ny21 = p->n1y;
-        nz21 = p->n1z;
-        dot21 = x1 * p->n1x;
+        ny21 = p->n0.y;
+        nz21 = p->n0.z;
+        dot21 = x1 * p->n0.x;
         dot21 = y1 * ny21 + dot21;
         dot21 = pos->z * nz21 + dot21;
-        a = p->d1 + dot21;
+        a = p->d0 + dot21;
         if (!(-thresh <= a)) {
             return 0.0f;
         }
-        ny11 = p->n2y;
-        nz11 = p->n2z;
-        dot11 = x1 * p->n2x;
+        ny11 = p->n1.y;
+        nz11 = p->n1.z;
+        dot11 = x1 * p->n1.x;
         dot11 = y1 * ny11 + dot11;
         dot11 = pos->z * nz11 + dot11;
-        b = p->d2 + dot11;
+        b = p->d1 + dot11;
     } else {
         x2 = pos->x;
         y2 = pos->y;
         z2 = pos->z;
         negThresh = -thresh;
-        dot22 = x2 * p->n2x;
-        dot22 = y2 * p->n2y + dot22;
-        dot22 = z2 * p->n2z + dot22;
-        b = p->d2 + dot22;
+        dot22 = x2 * p->n1.x;
+        dot22 = y2 * p->n1.y + dot22;
+        dot22 = z2 * p->n1.z + dot22;
+        b = p->d1 + dot22;
         if (!(negThresh <= b)) {
             return 1.0f;
         }
-        ny12 = p->n1y;
-        nz12 = p->n1z;
-        dot12 = x2 * p->n1x;
+        ny12 = p->n0.y;
+        nz12 = p->n0.z;
+        dot12 = x2 * p->n0.x;
         dot12 = y2 * ny12 + dot12;
         dot12 = z2 * nz12 + dot12;
-        a = p->d1 + dot12;
+        a = p->d0 + dot12;
         if (!(negThresh <= a)) {
             return 0.0f;
         }
@@ -4961,7 +4275,7 @@ f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub) {
 
 /* end game/main_rel/stcoli_types.h */
 
-/* FILE-SCOPE */ typedef void (*ColiDispatch)(void *, u32, u32, struct Sig_fn_1_18B40_fn_1_18B40_Obj *, f32, struct Sig_fn_1_18B40_fn_1_18B40_Vec *, ColiContext *, void *, s32);
+/* FILE-SCOPE */ typedef void (*ColiDispatch)(void *, u32, u32, ColiNode *, f32, struct Sig_fn_1_18B40_fn_1_18B40_Vec *, ColiContext *, void *, s32);
 
 /* WARNING: compiler-diff device, not original code (variable-amount __rlwnm bit test: retail
  * addi/clrlwi/rlwnm.; no natural spelling is known project-wide, see objput.c). Every bit test of this TU uses it. */
@@ -4969,7 +4283,7 @@ static inline u32 coli_bit(u32 flags, s32 bit) {
     return __rlwnm(flags, (bit + 1) & 31, 31, 31);
 }
 
-static inline void coli_dispatch(void *arg0, uptr arg1, u32 flags, struct Sig_fn_1_18B40_fn_1_18B40_Obj *obj, struct Sig_fn_1_18B40_fn_1_18B40_Vec *vector, ColiContext *ctx, void *arg6, s32 index, f32 t) {
+static inline void coli_dispatch(void *arg0, uptr arg1, u32 flags, ColiNode *obj, struct Sig_fn_1_18B40_fn_1_18B40_Vec *vector, ColiContext *ctx, void *arg6, s32 index, f32 t) {
     ((f32 *)vector)[0] = 1.0f;
     ((f32 *)vector)[1] = 1.0f;
     ((f32 *)vector)[2] = 1.0f;
@@ -4999,9 +4313,9 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
     s32 last;
     s32 first;
     s32 missed = 0;
-    sptr index;
+    s32 index;
     void *point;
-    struct Sig_fn_1_18B40_fn_1_18B40_Obj *obj;
+    ColiNode *obj;
     s32 *list = (s32 *)arg3;
     u32 maskA, maskB, maskC;
     f32 time;
@@ -5012,8 +4326,8 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
     f32 vector[3];
     struct Sig_fn_1_18B40_fn_1_18B40_Vec mid;
     s32 currentItem;
-    ColiEntry *entry;
-    ColiRange *range;
+    ColiModelRef *entry;
+    ColiSegment *range;
     ColiContact *best;
     ColiContact *rec;
     s32 result;
@@ -5057,16 +4371,16 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
         }
         if (v1 & 0x20000) {
             tmpItem = item;
-            result = ((int)fn_1_16BA0((void *)point, (void *)&tmpTime, (sptr)(index), (void *)&tmpItem, 1));
+            result = ((int)fn_1_16BA0((void *)point, (void *)&tmpTime, (s32)(index), (void *)&tmpItem, 1));
             if (result < 0) {
-                time = fn_1_16E68((void *)point, (sptr)(index), item);
+                time = fn_1_16E68((void *)point, (s32)(index), item);
             } else {
                 index = result;
                 time = tmpTime;
                 item = tmpItem;
             }
         } else {
-            index = ((int)fn_1_16BA0((void *)point, (void *)&time, (sptr)(index), (void *)&item, 0));
+            index = ((int)fn_1_16BA0((void *)point, (void *)&time, (s32)(index), (void *)&item, 0));
         }
         if (index < 0) {
             if (ctx) coli_skip(ctx);
@@ -5074,10 +4388,10 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
             continue;
         }
         currentItem = item;
-        entry = &((ColiEntry *)lbl_1_bss_3BE0->unk_C)[index];
-        range = entry->ranges;
-        obj = entry->obj;
-        t = range->a + (f32)(time * (range->b - range->a));
+        entry = &COLI_HDR->models[index];
+        range = entry->base;
+        obj = entry->unk_8;
+        t = range->t0 + (f32)(time * (range->t1 - range->t0));
         if (currentItem != 0 && obj->unk_4C != 0 && obj->unk_4C != currentItem) continue;
         if (obj->flags & 2) continue;
         lbl_801A66CC->index = currentItem;
@@ -5178,18 +4492,18 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
 /* local view of the collision work area at [lbl_801A66CC]; the track query's area starts at +0x1B0 */
 
 void fn_1_17920(s32 index, f32 t, void *arg1) {
-    fn_1_17920_Slot *table;
-    fn_1_17920_Record *rec;
-    void *node;
+    ColiModelRef *table;
+    ColiSegment *rec;
+    ColiNode *node;
     f32 pos;
     f32 *p;
     Vec3 scale;
     s32 i;
 
-    table = (fn_1_17920_Slot *)lbl_1_bss_3BE0->unk_C;
-    rec = table[index].unk_4;
+    table = COLI_HDR->models;
+    rec = table[index].base;
     node = table[index].unk_8;
-    pos = rec->unk_0 + (f32)(t * (rec->unk_4 - rec->unk_0));
+    pos = rec->t0 + (f32)(t * (rec->t1 - rec->t0));
     lbl_801A66CC->unk_1C8 = 0;
     lbl_801A66CC->total = 0;
     lbl_801A66CC->num_volumes = 0;
@@ -5274,8 +4588,8 @@ int fn_1_17B5C(int a, int b, int count, f32 threshold) {
     int j;
     int found;
     int result;
-    Fn17B5C_Slot *left;
-    Fn17B5C_Slot *right;
+    ColiModelRef *left;
+    ColiModelRef *right;
     f32 delta;
 
     if (a == b) {
@@ -5298,12 +4612,12 @@ int fn_1_17B5C(int a, int b, int count, f32 threshold) {
         }
     }
 
-    left = &((Fn17B5C_Slot *)lbl_1_bss_3BE0->unk_C)[a];
-    right = &((Fn17B5C_Slot *)lbl_1_bss_3BE0->unk_C)[b];
+    left = &COLI_HDR->models[a];
+    right = &COLI_HDR->models[b];
     if (threshold > 0.0f) {
-        delta = right->unk_4->unk_40 - left->unk_4->unk_44;
+        delta = right->base->lo - left->base->hi;
         if (delta < 0.0f) {
-            delta += *(f32 *)lbl_1_bss_3BE0->unk_90;
+            delta += *COLI_HDR->unk_90;
         }
         if (delta > threshold) {
             return 0;
@@ -5317,7 +4631,7 @@ int fn_1_17B5C(int a, int b, int count, f32 threshold) {
         if (b > end) {
             b = 0;
         }
-        if (!((Fn17B5C_Slot *)lbl_1_bss_3BE0->unk_C)[a].unk_4->unk_4D) {
+        if (!COLI_HDR->models[a].base->enabledB) {
             break;
         }
         a = b;
@@ -5368,7 +4682,7 @@ int fn_1_17C6C(int current, int next, int limit) {
             next = 0;
         }
 
-        if (!((Slot *)lbl_1_bss_3BE0->unk_C)[current].entry->active) {
+        if (!COLI_HDR->models[current].base->enabledB) {
             break;
         }
         if (current == 0x8b && fn_1_7B054() == 3) {
@@ -5388,71 +4702,71 @@ int fn_1_17C6C(int current, int next, int limit) {
 /* fzgx:end fn_1_17C6C */
 
 /* fzgx:begin fn_1_17D5C */
-void fn_1_17D5C(Node *node, u32 *acc) {
-    Node *root;
+void fn_1_17D5C(ColiNode *node, u32 *acc) {
+    ColiNode *root;
     s32 i1;
-    Node *p1;
-    Node *p2;
+    ColiNode *p1;
+    ColiNode *p2;
     s32 i2;
-    Node *p3;
+    ColiNode *p3;
     s32 i3;
-    Node *p4;
+    ColiNode *p4;
     s32 i4;
-    Node *p5;
+    ColiNode *p5;
     s32 i5;
-    Node *p6;
+    ColiNode *p6;
     s32 i6;
-    Node *p7;
+    ColiNode *p7;
     s32 i7;
-    Node *p8;
+    ColiNode *p8;
     s32 i8;
-    Node *p9;
+    ColiNode *p9;
     s32 i9;
 
     root = node;
-    *acc |= root->unk_0;
+    *acc |= root->flags;
     if (root->count > 0) {
         i1 = 0;
-        p1 = root->children;
+        p1 = root->entries;
         while (i1 < root->count) {
-            *acc |= p1->unk_0;
+            *acc |= p1->flags;
             if (p1->count > 0) {
-                p2 = p1->children;
+                p2 = p1->entries;
                 i2 = 0;
                 while (i2 < p1->count) {
-                    *acc |= p2->unk_0;
+                    *acc |= p2->flags;
                     if (p2->count > 0) {
-                        p3 = p2->children;
+                        p3 = p2->entries;
                         i3 = 0;
                         while (i3 < p2->count) {
-                            *acc |= p3->unk_0;
+                            *acc |= p3->flags;
                             if (p3->count > 0) {
-                                p4 = p3->children;
+                                p4 = p3->entries;
                                 i4 = 0;
                                 while (i4 < p3->count) {
-                                    *acc |= p4->unk_0;
+                                    *acc |= p4->flags;
                                     if (p4->count > 0) {
-                                        p5 = p4->children;
+                                        p5 = p4->entries;
                                         i5 = 0;
                                         while (i5 < p4->count) {
-                                            *acc |= p5->unk_0;
+                                            *acc |= p5->flags;
                                             if (p5->count > 0) {
-                                                p6 = p5->children;
+                                                p6 = p5->entries;
                                                 i6 = 0;
                                                 while (i6 < p5->count) {
-                                                    *acc |= p6->unk_0;
+                                                    *acc |= p6->flags;
                                                     if (p6->count > 0) {
-                                                        p7 = p6->children;
+                                                        p7 = p6->entries;
                                                         i7 = 0;
                                                         while (i7 < p6->count) {
-                                                            *acc |= p7->unk_0;
+                                                            *acc |= p7->flags;
                                                             if (p7->count > 0) {
-                                                                p8 = p7->children;
+                                                                p8 = p7->entries;
                                                                 i8 = 0;
                                                                 while (i8 < p7->count) {
-                                                                    *acc |= p8->unk_0;
+                                                                    *acc |= p8->flags;
                                                                     if (p8->count > 0) {
-                                                                        p9 = p8->children;
+                                                                        p9 = p8->entries;
                                                                         i9 = 0;
                                                                         while (i9 < p8->count) {
                                                                             fn_1_17D5C(p9, acc);
@@ -5500,8 +4814,8 @@ int fn_1_17FCC(int a, int b, int c) {
     int count;
     int i;
     int end;
-    fn_1_17FCC_StcoliEntry *last;
-    fn_1_17FCC_StcoliEntry *entry;
+    ColiModelRef *last;
+    ColiModelRef *entry;
     u32 fa;
     u32 fb;
     int result;
@@ -5523,17 +4837,17 @@ int fn_1_17FCC(int a, int b, int c) {
     b = a + 1;
     end = c;
     end = end - 1;
-    last = (fn_1_17FCC_StcoliEntry *)lbl_1_bss_3BE0->unk_C + a;
+    last = COLI_HDR->models + a;
     i = 0;
     while (i < count) {
         if (b > end) {
             b = 0;
         }
-        entry = (fn_1_17FCC_StcoliEntry *)lbl_1_bss_3BE0->unk_C + b;
+        entry = COLI_HDR->models + b;
         fb = 0;
         fa = 0;
-        fn_1_17D5C( (Node *)(last->unk_8), &fa);
-        fn_1_17D5C( (Node *)(entry->unk_8), &fb);
+        fn_1_17D5C(last->unk_8, &fa);
+        fn_1_17D5C(entry->unk_8, &fb);
         if ((fa & 0x01000000) != 0 && (fb & 0x00800000) != 0) {
             break;
         }
@@ -5559,8 +4873,8 @@ int fn_1_180F4(int first, int second, int count, int ascending) {
     int limit;
     int j;
     int tmp;
-    Entry_180F4 *current_entry;
-    Entry_180F4 *candidate;
+    ColiModelRef *current_entry;
+    ColiModelRef *candidate;
     int result;
 
     if (first == second) {
@@ -5580,7 +4894,7 @@ int fn_1_180F4(int first, int second, int count, int ascending) {
         current = limit;
     }
 
-    current_entry = &((Entry_180F4 *)lbl_1_bss_3BE0->unk_C)[first];
+    current_entry = &COLI_HDR->models[first];
     wins = 0;
     second = first + 1;
     limit = count;
@@ -5592,12 +4906,12 @@ int fn_1_180F4(int first, int second, int count, int ascending) {
             second = 0;
         }
 
-        candidate = &((Entry_180F4 *)lbl_1_bss_3BE0->unk_C)[second];
+        candidate = &COLI_HDR->models[second];
         if (ascending) {
-            if (current_entry->unk_0 < candidate->unk_0) {
+            if (current_entry->count < candidate->count) {
                 break;
             }
-        } else if (current_entry->unk_0 > candidate->unk_0) {
+        } else if (current_entry->count > candidate->count) {
             break;
         }
 
@@ -5632,49 +4946,49 @@ int fn_1_181F0(int a, int b, int c) {
 /* fzgx:end fn_1_181F0 */
 
 /* fzgx:begin fn_1_18214 */
-void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
-    Cfg *v0 = arg0->cfg;
-    u8 *slot;
+void fn_1_18214(ColiNode *arg0, f32 *arg1, ColiMotionStack *arg2, f32 t) {
+    ColiNodeCfg *v0 = arg0->cfg;
+    s32 *slot;
     f32 a;
     f32 b;
     f32 c;
     f32 r;
 
     if (arg2 != 0) {
-        slot = (u8 *)arg2 + arg2->count * 36 + 44;
+        slot = arg2->cursors[arg2->count];
         if (arg2->entries[arg2->count] != (uptr)arg0) {
-            fn_80008BEC((u8 *)arg2 + arg2->count * 36 + 44, 0, (uptr)(36));
+            fn_80008BEC(arg2->cursors[arg2->count], 0, (uptr)(sizeof(arg2->cursors[0])));
         }
-        if (v0->f3c != 0) {
-            a = fn_1_9E170(v0->f18, (const void *)FZGX_MMU_ADDR(v0->f3c), (s32 *)(slot), t);
+        if (v0->keys[6] != 0) {
+            a = fn_1_9E170(v0->counts[6], v0->keys[6], slot, t);
         } else {
             a = arg0->sxv;
         }
-        if (v0->f40 != 0) {
-            b = fn_1_9E170(v0->f1c, (const void *)FZGX_MMU_ADDR(v0->f40), (s32 *)(slot + 4), t);
+        if (v0->keys[7] != 0) {
+            b = fn_1_9E170(v0->counts[7], v0->keys[7], (slot + 1), t);
         } else {
             b = arg0->syv;
         }
-        if (v0->f44 != 0) {
-            c = fn_1_9E170(v0->f20, (const void *)FZGX_MMU_ADDR(v0->f44), (s32 *)(slot + 8), t);
+        if (v0->keys[8] != 0) {
+            c = fn_1_9E170(v0->counts[8], v0->keys[8], (slot + 2), t);
         } else {
             c = arg0->szv;
         }
         if (0.0f != a || 0.0f != b || 0.0f != c) {
             lbl_8006E0B4(arg1[0] * a, arg1[1] * b, arg1[2] * c);
         }
-        if (v0->f30 != 0) {
-            a = fn_1_9E170(v0->f0c, (const void *)FZGX_MMU_ADDR(v0->f30), (s32 *)(slot + 12), t);
+        if (v0->keys[3] != 0) {
+            a = fn_1_9E170(v0->counts[3], v0->keys[3], (slot + 3), t);
         } else {
             a = arg0->rxv;
         }
-        if (v0->f34 != 0) {
-            b = fn_1_9E170(v0->f10, (const void *)FZGX_MMU_ADDR(v0->f34), (s32 *)(slot + 16), t);
+        if (v0->keys[4] != 0) {
+            b = fn_1_9E170(v0->counts[4], v0->keys[4], (slot + 4), t);
         } else {
             b = arg0->ryv;
         }
-        if (v0->f38 != 0) {
-            c = fn_1_9E170(v0->f14, (const void *)FZGX_MMU_ADDR(v0->f38), (s32 *)(slot + 20), t);
+        if (v0->keys[5] != 0) {
+            c = fn_1_9E170(v0->counts[5], v0->keys[5], (slot + 5), t);
         } else {
             c = arg0->rzv;
         }
@@ -5693,55 +5007,55 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
                 mathutil_mtxA_rotate_x((s16)(u16)(s32)(182.04445f * a));
             }
         }
-        if (v0->f24 != 0) {
-            r = fn_1_9E170(v0->f00, (const void *)FZGX_MMU_ADDR(v0->f24), (s32 *)(slot + 24), t);
+        if (v0->keys[0] != 0) {
+            r = fn_1_9E170(v0->counts[0], v0->keys[0], (slot + 6), t);
         } else {
             r = arg0->fx;
         }
         arg1[0] = arg1[0] * r;
-        if (v0->f28 != 0) {
-            r = fn_1_9E170(v0->f04, (const void *)FZGX_MMU_ADDR(v0->f28), (s32 *)(slot + 28), t);
+        if (v0->keys[1] != 0) {
+            r = fn_1_9E170(v0->counts[1], v0->keys[1], (slot + 7), t);
         } else {
             r = arg0->fy;
         }
         arg1[1] = arg1[1] * r;
-        if (v0->f2c != 0) {
-            r = fn_1_9E170(v0->f08, (const void *)FZGX_MMU_ADDR(v0->f2c), (s32 *)(slot + 32), t);
+        if (v0->keys[2] != 0) {
+            r = fn_1_9E170(v0->counts[2], v0->keys[2], (slot + 8), t);
         } else {
             r = arg0->fz;
         }
         arg1[2] = arg1[2] * r;
     } else {
-        if (v0->f3c != 0) {
-            a = fn_1_9E14C(v0->f18, (void *)FZGX_MMU_ADDR(v0->f3c), t);
+        if (v0->keys[6] != 0) {
+            a = fn_1_9E14C(v0->counts[6], v0->keys[6], t);
         } else {
             a = arg0->sxv;
         }
-        if (v0->f40 != 0) {
-            b = fn_1_9E14C(v0->f1c, (void *)FZGX_MMU_ADDR(v0->f40), t);
+        if (v0->keys[7] != 0) {
+            b = fn_1_9E14C(v0->counts[7], v0->keys[7], t);
         } else {
             b = arg0->syv;
         }
-        if (v0->f44 != 0) {
-            c = fn_1_9E14C(v0->f20, (void *)FZGX_MMU_ADDR(v0->f44), t);
+        if (v0->keys[8] != 0) {
+            c = fn_1_9E14C(v0->counts[8], v0->keys[8], t);
         } else {
             c = arg0->szv;
         }
         if (0.0f != a || 0.0f != b || 0.0f != c) {
             lbl_8006E0B4(arg1[0] * a, arg1[1] * b, arg1[2] * c);
         }
-        if (v0->f30 != 0) {
-            b = fn_1_9E14C(v0->f0c, (void *)FZGX_MMU_ADDR(v0->f30), t);
+        if (v0->keys[3] != 0) {
+            b = fn_1_9E14C(v0->counts[3], v0->keys[3], t);
         } else {
             b = arg0->rxv;
         }
-        if (v0->f34 != 0) {
-            a = fn_1_9E14C(v0->f10, (void *)FZGX_MMU_ADDR(v0->f34), t);
+        if (v0->keys[4] != 0) {
+            a = fn_1_9E14C(v0->counts[4], v0->keys[4], t);
         } else {
             a = arg0->ryv;
         }
-        if (v0->f38 != 0) {
-            c = fn_1_9E14C(v0->f14, (void *)FZGX_MMU_ADDR(v0->f38), t);
+        if (v0->keys[5] != 0) {
+            c = fn_1_9E14C(v0->counts[5], v0->keys[5], t);
         } else {
             c = arg0->rzv;
         }
@@ -5760,20 +5074,20 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
                 mathutil_mtxA_rotate_x((s16)(u16)(s32)(182.04445f * b));
             }
         }
-        if (v0->f24 != 0) {
-            r = fn_1_9E14C(v0->f00, (void *)FZGX_MMU_ADDR(v0->f24), t);
+        if (v0->keys[0] != 0) {
+            r = fn_1_9E14C(v0->counts[0], v0->keys[0], t);
         } else {
             r = arg0->fx;
         }
         arg1[0] = arg1[0] * r;
-        if (v0->f28 != 0) {
-            r = fn_1_9E14C(v0->f04, (void *)FZGX_MMU_ADDR(v0->f28), t);
+        if (v0->keys[1] != 0) {
+            r = fn_1_9E14C(v0->counts[1], v0->keys[1], t);
         } else {
             r = arg0->fy;
         }
         arg1[1] = arg1[1] * r;
-        if (v0->f2c != 0) {
-            r = fn_1_9E14C(v0->f08, (void *)FZGX_MMU_ADDR(v0->f2c), t);
+        if (v0->keys[2] != 0) {
+            r = fn_1_9E14C(v0->counts[2], v0->keys[2], t);
         } else {
             r = arg0->fz;
         }
@@ -5793,12 +5107,12 @@ void fn_1_18214(Entity *arg0, f32 *arg1, Stack *arg2, f32 t) {
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_propagation off
 
-void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
+void fn_1_18784(u32 arg0, ColiNode *a, Vec3 *b, void *c, f32 d)
 {
     ColiProbe *p;
     ColiProbe *q;
     u32 mask;
-    fn_1_18784_Cfg *cf;
+    ColiNodeCfg *cf;
     f64 tmp___fabs;
     f32 scx;
     f32 s2;
@@ -5813,9 +5127,9 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
         q = NULL;
     }
     p = q;
-    mask = a->f00 & 0x07E00C01;
+    mask = a->flags & 0x07E00C01;
     lbl_801A66CC->unk_1C8 |= mask;
-    if ((a->f00 & 0x4000000) != 0) {
+    if ((a->flags & 0x4000000) != 0) {
         ColiWork *m = lbl_801A66CC;
         if (m->index == 1 || (m->index > 1 && m->total == 0)) {
             if (m->total < 3) {
@@ -5827,7 +5141,7 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
             }
         }
     }
-    if ((a->f00 & 0x600000) == 0) {
+    if ((a->flags & 0x600000) == 0) {
         fn_1_18214((void *)a, (void *)b, (void *)c, d);
         if (p != 0) {
             f32 *mtx;
@@ -5844,11 +5158,11 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
             p->m.z = lbl_801A6D00[9];
         }
     }
-    if ((a->f00 & 0x400000) != 0) {
+    if ((a->flags & 0x400000) != 0) {
         cf = a->cfg;
-        scx = (cf->f3c != 0) ? fn_1_9E14C(cf->f18, (void *)FZGX_MMU_ADDR(cf->f3c), d) : a->f2c;
+        scx = (cf->keys[6] != 0) ? fn_1_9E14C(cf->counts[6], cf->keys[6], d) : a->sxv;
         scx = 2.0f * scx;
-        s2 = (cf->f28 != 0) ? fn_1_9E14C(cf->f04, (void *)FZGX_MMU_ADDR(cf->f28), d) : a->f18;
+        s2 = (cf->keys[1] != 0) ? fn_1_9E14C(cf->counts[1], cf->keys[1], d) : a->fy;
 {
     f32 bx;
         bx = b->x;
@@ -5869,17 +5183,17 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
     }
     if (p != 0) {
         p->mask |= mask;
-        if ((a->f00 & 0x800000) != 0 && a->f0c == 1) {
-            fn_1_18784_Cfg *c2 = ((Src *)a->f10)->cfg;
+        if ((a->flags & 0x800000) != 0 && a->count == 1) {
+            ColiNodeCfg *c2 = a->entries->cfg;
             p->d0 = b->x;
-            p->d1 = (c2->f28 != 0) ? fn_1_9E14C(c2->f04, (void *)FZGX_MMU_ADDR(c2->f28), d) : ((Src *)a->f10)->f18;
-        } else if ((a->f00 & 0x200000) == 0) {
-            p->d0 = (a->f00 & 0x400000) ? px : b->x;
+            p->d1 = (c2->keys[1] != 0) ? fn_1_9E14C(c2->counts[1], c2->keys[1], d) : a->entries->fy;
+        } else if ((a->flags & 0x200000) == 0) {
+            p->d0 = (a->flags & 0x400000) ? px : b->x;
             p->d1 = 1.0f;
         }
-        if ((a->f00 & 0x400000) != 0) {
+        if ((a->flags & 0x400000) != 0) {
             psvec_scale_add(&p->v0.x, &p->m.x, -0.5f * p->ay, &p->o.x);
-        } else if ((a->f00 & 0x1800000) != 0) {
+        } else if ((a->flags & 0x1800000) != 0) {
             psvec_scale_add(&p->v0.x, &p->m.x, -0.5f * b->y, &p->o.x);
         } else {
             p->o = p->v0;
@@ -5895,10 +5209,10 @@ void fn_1_18784(u32 arg0, Motion *a, Vec3 *b, void *c, f32 d)
 #pragma opt_loop_invariants off
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
-void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9) {
+void fn_1_18B40(void * arg0, void * arg1, u32 arg2, ColiNode *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9) {
     struct fn_1_18B40_Vec saved;
     int i;
-    struct fn_1_18B40_Obj *entry;
+    ColiNode *entry;
 
     if (arg3->count > 0) {
         lbl_8006DAEC();
@@ -5925,14 +5239,14 @@ void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3,
 /* fzgx:end fn_1_18B40 */
 
 /* fzgx:begin fn_1_18F28 */
-void fn_1_18F28(StcoliNode *node, StcoliVec *vec, void *arg3, f32 value) {
+void fn_1_18F28(ColiNode *node, StcoliVec *vec, void *arg3, f32 value) {
     StcoliVec saved;
     s32 i;
-    StcoliNode *child;
+    ColiNode *child;
 
     if (node->count > 0) {
         lbl_8006DAEC();
-        child = node->items;
+        child = node->entries;
         i = 0;
         while (i < node->count) {
             if ((child->flags & 0x1e0002) == 0) {
@@ -5956,7 +5270,7 @@ void fn_1_18FFC(Vec3 *arg0, Vec3 *arg1, u32 arg2, void *arg3, Vec3 *arg4, void *
 /* fzgx:end fn_1_18FFC */
 
 /* fzgx:begin fn_1_1902C */
-void fn_1_1902C(StcoliNode *node, StcoliVec *vec, void *arg3, f32 value) {
+void fn_1_1902C(ColiNode *node, StcoliVec *vec, void *arg3, f32 value) {
     fn_1_18784(0x800000, (void *)node, (void *)vec, NULL, value);
     fn_1_18F28(node, vec, arg3, value);
 }
@@ -5982,7 +5296,7 @@ void fn_1_1902C(StcoliNode *node, StcoliVec *vec, void *arg3, f32 value) {
 #define fabsf(x) __fabsf(x)
 
 static inline int fn_1_192E8_allowed(struct fn_1_192E8_Context *ctx,
-    struct fn_1_192E8_Arg4 *wall, int id, int side)
+    ColiNode *wall, int id, int side)
 {
     s32 index;
     s32 count;
@@ -5999,11 +5313,11 @@ static inline int fn_1_192E8_allowed(struct fn_1_192E8_Context *ctx,
     if (!coli_bit(flags, side)) return 0;
     mask = 0x03E00000;
     if (lbl_801A66CC->count == count) mask |= 0xC00;
-    needed = wall->unk_0 & mask;
+    needed = wall->flags & mask;
     other = ctx->table->ids[index];
     if (needed == (needed & flags)) {
         if (ctx->table->objects[index] != wall) {
-            if (!fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) goto failed; /* Keep the verified branch to failed. */
+            if (!fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f)) goto failed; /* Keep the verified branch to failed. */
         }
         if (fn_1_7B054() == 0x10) {
             if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
@@ -6056,7 +5370,7 @@ static inline void fn_1_192E8_normal(Vec3 *out, f32 scale)
 }
 
 int fn_1_192E8(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3,
-    struct fn_1_192E8_Arg4 *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6,
+    ColiNode *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6,
     int arg7, u32 *arg9_input, int arg10_input, f32 arg8)
 {
     f32 dot_z, dot_y, dot_x;
@@ -6202,7 +5516,7 @@ static inline int fn_1_19AE0_finite(f32 x)
     return (bits.u & 0x7F800000) != 0x7F800000;
 }
 
-static inline int fn_1_19AE0_match(Ctx *ctx, Seg *seg, s32 id)
+static inline int fn_1_19AE0_match(Ctx *ctx, ColiNode *seg, s32 id)
 {
     s32 index;
     s32 count;
@@ -6221,17 +5535,17 @@ static inline int fn_1_19AE0_match(Ctx *ctx, Seg *seg, s32 id)
         if (index >= count) return 0;
     }
     if (flags & 0x02A00000) flags |= 0x02A00000;
-    needed = seg->unk_0 & 0x03E00000;
+    needed = seg->flags & 0x03E00000;
     if (needed == (needed & flags)) {
         if (ctx->unk_4->unk_1C[index] == seg ||
-            fn_1_17B5C(ctx->unk_4->unk_4C[index], id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+            fn_1_17B5C(ctx->unk_4->unk_4C[index], id, COLI_HDR->modelCount, 200.0f)) {
             return 1;
         }
     }
     return 0;
 }
 
-static inline int fn_1_19AE0_allowed(Ctx *ctx, Seg *seg, s32 id)
+static inline int fn_1_19AE0_allowed(Ctx *ctx, ColiNode *seg, s32 id)
 {
     s32 index;
     s32 count;
@@ -6247,10 +5561,10 @@ static inline int fn_1_19AE0_allowed(Ctx *ctx, Seg *seg, s32 id)
     if (!coli_bit(flags, 29)) return 0;
     mask = 0x03E00000;
     if (lbl_801A66CC->count == count) mask |= 0xC00;
-    needed = seg->unk_0 & mask;
+    needed = seg->flags & mask;
     other = ctx->unk_4->unk_4C[index];
     if (needed == (needed & flags)) {
-        if (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+        if (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f)) {
             if (fn_1_7B054() == 0x10) return 1;
             if (fn_1_7B054() == 0x1C) {
                 if (id >= 0x74 && id <= 0x90) return 1;
@@ -6282,7 +5596,7 @@ static inline void fn_1_19AE0_axis_y(Vec3 *out, f32 scale)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_dead_assignments off
 
-void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8)
+void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8)
 {
     int has_ctx;
     u32 hit;
@@ -6365,7 +5679,7 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
         if (flags & 0x8000) left = 0;
         if (flags & 0x4000) right = 0;
     }
-    if (!(seg->unk_0 & 0x400) && !(seg->unk_0 & 0x800)) {
+    if (!(seg->flags & 0x400) && !(seg->flags & 0x800)) {
         w = 0.5f + lbl_801A66CC->unk_1B4 / scale->x;
         if ((-w > p1.x && -w > p0.x) || (w < p1.x && w < p0.x)) rail = 0;
         if (lbl_801A66CC->count > 1 && p0.y > 5.0f && p1.y > 5.0f) rail &= ~0x20000000;
@@ -6426,9 +5740,9 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
         psvec_sub_scale_add(&p0, &p1, t, &delta, &pt);
         if (__fabsf(pt.x) <= w ||
             (!((hit >> 25) & 1) && (arg2 & 0x02000000) && in &&
-             ((pt.x > 0.0f && (seg->unk_0 & 0x800) &&
+             ((pt.x > 0.0f && (seg->flags & 0x800) &&
                coli_bit(ctx->unk_4->unk_3C[ctx->unk_0->unk_0], 1)) ||
-              (pt.x <= 0.0f && (seg->unk_0 & 0x400) &&
+              (pt.x <= 0.0f && (seg->flags & 0x400) &&
                coli_bit(ctx->unk_4->unk_3C[ctx->unk_0->unk_0], 0))))) {
             psvec_sub_scale_add(arg0, arg1, t, &delta, &c->point);
             if ((hit >> 25) & 1) {
@@ -6471,8 +5785,8 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
             rail = 0;
         }
     }
-    if (seg->unk_0 & 0x400) {
-        sub = seg->unk_0 & 0x1000;
+    if (seg->flags & 0x400) {
+        sub = seg->flags & 0x1000;
         if (sub) {
             s0 = p0;
             s1 = p1;
@@ -6501,8 +5815,8 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
             scale->x = sx;
         }
     }
-    if (seg->unk_0 & 0x800) {
-        sub2 = seg->unk_0 & 0x2000;
+    if (seg->flags & 0x800) {
+        sub2 = seg->flags & 0x2000;
         if (sub2) {
             s0b = p0;
             s1b = p1;
@@ -6537,7 +5851,7 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
     }
     if (((rail | hit) & 0xE0000000) == 0xE0000000 && (arg2 & 0x01000004) == 0x01000004 &&
         lbl_801A66CC->segment == 0x6B && fn_1_7B054() == 1) {
-        v = ((PlaneOwner *)lbl_1_bss_3BE0->unk_C)->unk_508->unk_18;
+        v = COLI_HDR->models[0x6B].base->a;
         v.x -= 0.5f;
         if (arg0->x >= v.x) {
             t2 = (arg1->x - v.x) / (arg1->x - arg0->x);
@@ -6579,7 +5893,7 @@ void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg *seg, Vec3 *scale, Ctx *ct
         u32 seen2 = seen & ~0x02000000;
         ctx->unk_0->unk_1C[ctx->unk_0->unk_0] = seg;
         ctx->unk_0->unk_2C[ctx->unk_0->unk_0] = scale->x;
-        ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->unk_0 | (((hit >> 25) & 1) ? 4 : 0);
+        ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->flags | (((hit >> 25) & 1) ? 4 : 0);
         if (rail != 0 || hit2 != 0 || seen2 != 0) {
             ctx->unk_0->unk_3C[ctx->unk_0->unk_0] |= seen2 | (rail | hit2) | 0x10000000;
         }
@@ -6631,7 +5945,7 @@ static inline void fn_1_1ACC0_axis_y(Vec3 *out, f32 scale)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_dead_assignments off
 
-void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, fn_1_1ACC0_Seg *arg2, f32 *arg3, f32 arg4)
+void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, ColiNode *arg2, f32 *arg3, f32 arg4)
 {
     ColiContact *c = &lbl_801A66CC->hits[4];
     s32 up = arg4 > 0.0f;
@@ -6720,9 +6034,16 @@ void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, fn_1_1ACC0_Seg *arg2, f32 *arg3, f32 arg
 /* fzgx:end fn_1_1ACC0 */
 
 /* fzgx:begin fn_1_1B010 */
-void fn_1_1B010(u32 arg0, void *pos, u32 mode, StcoliEntity *entity, f32 *out, u32 arg5, void *work, f32 value) {
-u32 shapes[9] = {0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44};
-u32 counts[9] = {0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20};
+void fn_1_1B010(u32 arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, u32 arg5, void *work, f32 value) {
+/* the key table and count of each of ColiNodeCfg's nine tracks, as byte offsets */
+u32 shapes[9] = {
+LAYOUT_OFFSETOF(ColiNodeCfg, keys[0]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[1]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[2]),
+LAYOUT_OFFSETOF(ColiNodeCfg, keys[3]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[4]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[5]),
+LAYOUT_OFFSETOF(ColiNodeCfg, keys[6]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[7]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[8])};
+u32 counts[9] = {
+LAYOUT_OFFSETOF(ColiNodeCfg, counts[0]), LAYOUT_OFFSETOF(ColiNodeCfg, counts[1]), LAYOUT_OFFSETOF(ColiNodeCfg, counts[2]),
+LAYOUT_OFFSETOF(ColiNodeCfg, counts[3]), LAYOUT_OFFSETOF(ColiNodeCfg, counts[4]), LAYOUT_OFFSETOF(ColiNodeCfg, counts[5]),
+LAYOUT_OFFSETOF(ColiNodeCfg, counts[6]), LAYOUT_OFFSETOF(ColiNodeCfg, counts[7]), LAYOUT_OFFSETOF(ColiNodeCfg, counts[8])};
 Vec3 local;
 u8 *cfg;
 s32 i;
@@ -6737,7 +6058,7 @@ if ((mode & 0x200000) != 0) {
 empty = 1;
 minV = lbl_1_data_4;
 maxV = 0.0f;
-cfg = entity->cfg;
+cfg = (u8 *)entity->cfg;
 for (i = 0; i < 9; i++) {
 shape = *(u8 **)(cfg + shapes[i]);
 if (shape != ((void *)0) ) {
@@ -6785,7 +6106,7 @@ static inline int fn_1_1B2A4_finite(f32 x)
     return (bits.u & 0x7F800000) != 0x7F800000;
 }
 
-static inline int fn_1_1B2A4_match(Ctx *ctx, Seg_1B2A4 *seg, s32 id)
+static inline int fn_1_1B2A4_match(Ctx *ctx, ColiNode *seg, s32 id)
 {
     s32 index;
     s32 count;
@@ -6804,17 +6125,17 @@ static inline int fn_1_1B2A4_match(Ctx *ctx, Seg_1B2A4 *seg, s32 id)
         if (index >= count) return 0;
     }
     if (flags & 0x02A00000) flags |= 0x02A00000;
-    needed = seg->unk_0 & 0x03E00000;
+    needed = seg->flags & 0x03E00000;
     if (needed == (needed & flags)) {
         if (ctx->unk_4->unk_1C[index] == seg ||
-            fn_1_17B5C(ctx->unk_4->unk_4C[index], id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+            fn_1_17B5C(ctx->unk_4->unk_4C[index], id, COLI_HDR->modelCount, 200.0f)) {
             return 1;
         }
     }
     return 0;
 }
 
-static inline int fn_1_1B2A4_allowed(Ctx *ctx, Seg_1B2A4 *seg, s32 id)
+static inline int fn_1_1B2A4_allowed(Ctx *ctx, ColiNode *seg, s32 id)
 {
     s32 index;
     s32 count;
@@ -6830,10 +6151,10 @@ static inline int fn_1_1B2A4_allowed(Ctx *ctx, Seg_1B2A4 *seg, s32 id)
     if (!coli_bit(flags, 29)) return 0;
     mask = 0x03E00000;
     if (lbl_801A66CC->count == count) mask |= 0xC00;
-    needed = seg->unk_0 & mask;
+    needed = seg->flags & mask;
     other = ctx->unk_4->unk_4C[index];
     if (needed == (needed & flags)) {
-        if (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+        if (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f)) {
             if (fn_1_7B054() == 0x10) return 1;
             if (fn_1_7B054() == 0x1C) {
                 if (id >= 0x74 && id <= 0x90) return 1;
@@ -6879,7 +6200,7 @@ static inline void fn_1_1B2A4_raise(f32 lift)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_lifetimes off
 
-void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8)
+void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8)
 {
     u32 hit;
     u32 seen;
@@ -6954,11 +6275,11 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
     p1.x /= scale->x;
     lbl_8006DB30();
     {
-        SegChild *child = seg->unk_4;
-        Key *keys = child->unk_40;
+        ColiNodeCfg *child = seg->cfg;
+        ColiKey *keys = child->keys[7];
         if (keys != NULL) {
-            first = keys[0].unk_4;
-            span = keys[child->unk_1C - 1].unk_4 - first;
+            first = keys[0].time;
+            span = keys[child->counts[7] - 1].time - first;
             if (arg2 & 0x80000) {
                 place = 0.5f * (p1.x + p0.x);
             } else if (arg2 & 0x40000) {
@@ -6966,9 +6287,9 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
             } else {
                 place = p0.x;
             }
-            h = fn_1_9E14C(child->unk_1C, (void *)keys, first + (f32)((0.5f + place) * span));
+            h = fn_1_9E14C(child->counts[7], (void *)keys, first + (f32)((0.5f + place) * span));
         } else {
-            h = seg->unk_30;
+            h = seg->syv;
         }
     }
     h *= scale->y;
@@ -7035,9 +6356,9 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
         psvec_sub_scale_add(&p0, &p1, t, &delta, &pt);
         if (__fabs(pt.x) <= 0.5 ||
             (!((hit >> 25) & 1) && (arg2 & 0x02000000) && in &&
-             ((pt.x > 0.0f && (seg->unk_0 & 0x800) &&
+             ((pt.x > 0.0f && (seg->flags & 0x800) &&
                coli_bit(ctx->unk_4->unk_3C[ctx->unk_0->unk_0], 1)) ||
-              (pt.x <= 0.0f && (seg->unk_0 & 0x400) &&
+              (pt.x <= 0.0f && (seg->flags & 0x400) &&
                coli_bit(ctx->unk_4->unk_3C[ctx->unk_0->unk_0], 0))))) {
             psvec_sub_scale_add(arg0, arg1, t, &delta, &c->point);
             if ((hit >> 25) & 1) {
@@ -7082,12 +6403,12 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
             rail = 0;
         }
     }
-    if (seg->unk_0 & 0x400) {
-        SegChild *child = seg->unk_4;
+    if (seg->flags & 0x400) {
+        ColiNodeCfg *child = seg->cfg;
         lbl_8006DAEC();
         y0 = p0.y;
         y1 = p1.y;
-        lift = child->unk_40 != NULL ? child->unk_40->unk_8 : seg->unk_30;
+        lift = child->keys[7] != NULL ? child->keys[7]->unk_8 : seg->syv;
         lift *= scale->y;
         fn_1_1B2A4_raise(lift);
         p0.y -= lift;
@@ -7102,9 +6423,9 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
         p0.y = y0;
         p1.y = y1;
     }
-    if (seg->unk_0 & 0x800) {
-        SegChild *child = seg->unk_4;
-        lift2 = child->unk_40 != NULL ? child->unk_40[child->unk_1C - 1].unk_8 : seg->unk_30;
+    if (seg->flags & 0x800) {
+        ColiNodeCfg *child = seg->cfg;
+        lift2 = child->keys[7] != NULL ? child->keys[7][child->counts[7] - 1].unk_8 : seg->syv;
         lift2 *= scale->y;
         fn_1_1B2A4_raise(lift2);
         p0.y -= lift2;
@@ -7122,7 +6443,7 @@ void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Seg_1B2A4 *seg, Vec3 *scale, C
         u32 seen2 = seen & ~0x02000000;
         ctx->unk_0->unk_1C[ctx->unk_0->unk_0] = seg;
         ctx->unk_0->unk_2C[ctx->unk_0->unk_0] = scale->x;
-        ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->unk_0 | (((hit >> 25) & 1) ? 4 : 0);
+        ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->flags | (((hit >> 25) & 1) ? 4 : 0);
         if (rail != 0 || hit2 != 0 || seen2 != 0) {
             ctx->unk_0->unk_3C[ctx->unk_0->unk_0] |= seen2 | (rail | hit2) | 0x10000000;
         }
@@ -7201,21 +6522,21 @@ static inline void fn_1_1C0D0_project(Vec3 *a, Vec3 *b, Vec3 *pa,
     lbl_8006DB30();
 }
 
-static inline s16 fn_1_1C0D0_angle(fn_1_1C0D0_Cfg *cfg, f32 at, f32 *scale, f32 span)
+static inline s16 fn_1_1C0D0_angle(ColiNodeCfg *cfg, f32 at, f32 *scale, f32 span)
 {
-    if (cfg->unk_40 != NULL) {
+    if (cfg->keys[7] != NULL) {
 #ifdef __MWERKS__
         /* WARNING: compiler-diff device, not original code */
-        f32 k = fn_1_9E194(at, cfg->unk_1C, cfg->unk_40);
+        f32 k = fn_1_9E194(at, cfg->counts[7], cfg->keys[7]);
 #else
-        f32 k = fn_1_9E194(cfg->unk_1C, cfg->unk_40, at);
+        f32 k = fn_1_9E194(cfg->counts[7], cfg->keys[7], at);
 #endif
         return lbl_8006D2AC(k * (scale[1] * span / scale[0]));
     }
     return 0;
 }
 
-static inline int fn_1_1C0D0_pick(fn_1_1C0D0_Ctx *ctx, fn_1_1C0D0_Wall *wall, int id)
+static inline int fn_1_1C0D0_pick(fn_1_1C0D0_Ctx *ctx, ColiNode *wall, int id)
 {
     s32 index;
     s32 count;
@@ -7245,17 +6566,17 @@ static inline int fn_1_1C0D0_pick(fn_1_1C0D0_Ctx *ctx, fn_1_1C0D0_Wall *wall, in
     if (flags & 0x02A00000) {
         flags |= 0x02A00000;
     }
-    needed = wall->unk_0 & 0x03E00000;
+    needed = wall->flags & 0x03E00000;
     if (needed == (needed & flags)) {
         if (ctx->unk_4->unk_1C[index] == wall ||
-            fn_1_17B5C(ctx->unk_4->unk_4C[index], id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+            fn_1_17B5C(ctx->unk_4->unk_4C[index], id, COLI_HDR->modelCount, 200.0f)) {
             return 1;
         }
     }
     return 0;
 }
 
-static inline int fn_1_1C0D0_allowed(fn_1_1C0D0_Ctx *ctx, fn_1_1C0D0_Wall *wall, int id)
+static inline int fn_1_1C0D0_allowed(fn_1_1C0D0_Ctx *ctx, ColiNode *wall, int id)
 {
     s32 index;
     s32 count;
@@ -7280,10 +6601,10 @@ static inline int fn_1_1C0D0_allowed(fn_1_1C0D0_Ctx *ctx, fn_1_1C0D0_Wall *wall,
     if (lbl_801A66CC->count == count) {
         mask |= 0xC00;
     }
-    needed = wall->unk_0 & mask;
+    needed = wall->flags & mask;
     other = ctx->unk_4->unk_4C[index];
     if (needed == (needed & flags) &&
-        (ctx->unk_4->unk_1C[index] == wall || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f))) {
+        (ctx->unk_4->unk_1C[index] == wall || fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f))) {
         if (fn_1_7B054() == 0x10) {
             return 1;
         }
@@ -7315,22 +6636,22 @@ static inline void fn_1_1C0D0_lift(Vec3 *out, f32 depth)
     out->z = z;
 }
 
-static inline f32 fn_1_1C0D0_first(fn_1_1C0D0_Wall *wall)
+static inline f32 fn_1_1C0D0_first(ColiNode *wall)
 {
-    if (wall->unk_4->unk_40 != NULL) {
-        return wall->unk_4->unk_40[0].unk_8;
+    if (wall->cfg->keys[7] != NULL) {
+        return wall->cfg->keys[7][0].unk_8;
     }
-    return wall->unk_30;
+    return wall->syv;
 }
 
-static inline f32 fn_1_1C0D0_last(fn_1_1C0D0_Wall *wall)
+static inline f32 fn_1_1C0D0_last(ColiNode *wall)
 {
-    fn_1_1C0D0_Cfg *cfg = wall->unk_4;
+    ColiNodeCfg *cfg = wall->cfg;
 
-    if (cfg->unk_40 != NULL) {
-        return cfg->unk_40[cfg->unk_1C - 1].unk_8;
+    if (cfg->keys[7] != NULL) {
+        return cfg->keys[7][cfg->counts[7] - 1].unk_8;
     }
-    return wall->unk_30;
+    return wall->syv;
 }
 
 /* retail keeps each mtxA column load and its fmadds result in one register (f4/f3/f2) */
@@ -7341,7 +6662,7 @@ static inline f32 fn_1_1C0D0_last(fn_1_1C0D0_Wall *wall)
 /* WARNING: compiler-diff device, not original code: the eight __rlwinm(hit, ...) bit tests. Retail
  * extracts the bit at every site; `(hit >> 29) & 1` or `hit & 0x20000000` matches at any one site alone, but two or
  * more natural sites turn into rlwinm. mask tests (2 words and up, 580 for all eight). */
-void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
+void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, ColiNode *wall, f32 *scale,
     fn_1_1C0D0_Ctx *ctx, void *arg6, int id, f32 arg8)
 {
     int ok;
@@ -7354,8 +6675,8 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
     s32 right;
     s32 below;
     ColiWork *mgr;
-    fn_1_1C0D0_Cfg *cfg;
-    fn_1_1C0D0_Key *keys;
+    ColiNodeCfg *cfg;
+    ColiKey *keys;
     ColiContact *contact;
     Vec3 pa;
     Vec3 pb;
@@ -7388,10 +6709,10 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
     seen = 0;
     fn_1_18784(flags, (void *)wall, (void *)scale, (void *)arg6, arg8);
     has_ctx = ctx != NULL;
-    if (wall->unk_4->unk_40 != NULL) {
-        keys = wall->unk_4->unk_40;
-        start = keys[0].unk_4;
-        end = keys[wall->unk_4->unk_1C - 1].unk_4;
+    if (wall->cfg->keys[7] != NULL) {
+        keys = wall->cfg->keys[7];
+        start = keys[0].time;
+        end = keys[wall->cfg->counts[7] - 1].time;
         span = end - start;
     }
     done_right = 0;
@@ -7403,8 +6724,8 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
     contact0 = &mgr->hits[0];
     fn_1_1C0D0_project(a, b, &pa, &pb, scale);
 
-    left = (flags & 4) && (wall->unk_0 & 0x400);
-    right = (flags & 4) && (wall->unk_0 & 0x800);
+    left = (flags & 4) && (wall->flags & 0x400);
+    right = (flags & 4) && (wall->flags & 0x800);
     side = pa.x > 0.0f;
     if (side) {
         left = 0;
@@ -7413,8 +6734,8 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         right = 0;
     }
 
-    cfg = wall->unk_4;
-    keys = cfg->unk_40;
+    cfg = wall->cfg;
+    keys = cfg->keys[7];
     if (keys != NULL) {
         if (flags & 0x80000) {
             at = 0.5f * (pb.x + pa.x);
@@ -7425,12 +6746,12 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         }
         at = start + (f32)((0.5f + at) * span);
         if (end < at) {
-            h = keys[cfg->unk_1C - 1].unk_8 + (f32)(keys[cfg->unk_1C - 1].unk_C * (at - end));
+            h = keys[cfg->counts[7] - 1].unk_8 + (f32)(keys[cfg->counts[7] - 1].unk_C * (at - end));
         } else {
-            h = fn_1_9E14C(cfg->unk_1C, (void *)keys, at);
+            h = fn_1_9E14C(cfg->counts[7], (void *)keys, at);
         }
     } else {
-        h = wall->unk_30;
+        h = wall->syv;
     }
     h *= scale[1];
     below = h >= pa.y;
@@ -7506,13 +6827,13 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
                 lbl_8006DAEC();
                 if (p.x > 0.0f) {
                     done_right = 1;
-                    angle_right = fn_1_1C0D0_angle(wall->unk_4, lbl_1_data_4, scale, span);
+                    angle_right = fn_1_1C0D0_angle(wall->cfg, lbl_1_data_4, scale, span);
                     if (angle_right != 0) {
                         mathutil_mtxA_rotate_z(angle_right);
                     }
                 } else {
                     done_left = 1;
-                    angle_left = fn_1_1C0D0_angle(wall->unk_4, 0.0f, scale, span);
+                    angle_left = fn_1_1C0D0_angle(wall->cfg, 0.0f, scale, span);
                     if (angle_left != 0) {
                         mathutil_mtxA_rotate_z(angle_left);
                     }
@@ -7573,7 +6894,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
 
         t = fn_1_1C0D0_first(wall);
         if (!done_left) {
-            angle_left = fn_1_1C0D0_angle(wall->unk_4, 0.0f, scale, span);
+            angle_left = fn_1_1C0D0_angle(wall->cfg, 0.0f, scale, span);
         }
         lbl_8006DAEC();
         dy = t * scale[1];
@@ -7602,7 +6923,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
 
         t = fn_1_1C0D0_last(wall);
         if (!done_right) {
-            angle_right = fn_1_1C0D0_angle(wall->unk_4, lbl_1_data_4, scale, span);
+            angle_right = fn_1_1C0D0_angle(wall->cfg, lbl_1_data_4, scale, span);
         }
         lbl_8006DAEC();
         dy = t * scale[1];
@@ -7629,7 +6950,7 @@ void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, fn_1_1C0D0_Wall *wall, f32 *scale,
         seen_rest = seen & ~0x02000000;
         ctx->unk_0->unk_1C[ctx->unk_0->unk_0] = wall;
         ctx->unk_0->unk_2C[ctx->unk_0->unk_0] = scale[0];
-        ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = wall->unk_0 | (__rlwinm(hit, 7, 31, 31) ? 4 : 0);
+        ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = wall->flags | (__rlwinm(hit, 7, 31, 31) ? 4 : 0);
         if (mask != 0 || hit_rest != 0 || seen_rest != 0) {
             ctx->unk_0->unk_3C[ctx->unk_0->unk_0] |= seen_rest | (mask | hit_rest) | 0x10000000;
         }
@@ -7670,7 +6991,7 @@ static inline f32 dist2(Vec3 *a, Vec3 *b)
     return d;
 }
 
-static inline int allowed(CollCtx *ctx, Segment *seg, s32 id, int side)
+static inline int allowed(CollCtx *ctx, ColiNode *seg, s32 id, int side)
 {
     s32 index;
     s32 count;
@@ -7687,10 +7008,10 @@ static inline int allowed(CollCtx *ctx, Segment *seg, s32 id, int side)
     if (!coli_bit(flags, side)) return 0;
     mask = 0x03E00000;
     if (lbl_801A66CC->count == count) mask |= 0xC00;
-    needed = seg->unk_0 & mask;
+    needed = seg->flags & mask;
     other = ctx->unk_4->unk_4C[index];
     if (needed == (needed & flags) &&
-        (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f))) {
+        (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f))) {
         if (fn_1_7B054() == 0x10) {
             if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
                 mode = lbl_801A66CC->index;
@@ -7726,7 +7047,7 @@ static inline int allowed(CollCtx *ctx, Segment *seg, s32 id, int side)
     return 0;
 }
 
-void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6,
+void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6,
     s32 arg7, f32 arg8)
 {
     Vec3 v0;
@@ -7765,7 +7086,7 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
     found = 0;
     crossed = 0;
     fn_1_18784(arg2, (void *)arg3, (void *)arg4, (void *)arg6, arg8);
-    bit0 = arg3->unk_0 & 1;
+    bit0 = arg3->flags & 1;
     test2 = 0;
     if (arg5 != 0 && bit0 == 0) test2 = 1;
     bit21 = arg2 & 0x200000;
@@ -7914,7 +7235,7 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *arg3, Vec3 *arg4, Col
         u32 rest = crossed & ~0x02000000;
         arg5->unk_0->unk_1C[arg5->unk_0->unk_0] = arg3;
         arg5->unk_0->unk_2C[arg5->unk_0->unk_0] = arg4->x;
-        arg5->unk_0->unk_3C[arg5->unk_0->unk_0] = arg3->unk_0 | (((crossed >> 25) & 1) ? 4 : 0);
+        arg5->unk_0->unk_3C[arg5->unk_0->unk_0] = arg3->flags | (((crossed >> 25) & 1) ? 4 : 0);
         if (mask != 0 || found != 0 || rest != 0) {
             arg5->unk_0->unk_3C[arg5->unk_0->unk_0] |= 0xF0000000;
         }
@@ -7950,13 +7271,13 @@ static inline f32 fn_1_1DCD8_dist2(Vec3 *a, Vec3 *b)
     return d;
 }
 
-static inline f32 fn_1_1DCD8_seg_fraction(Segment_1DCD8 *seg, f32 t)
+static inline f32 fn_1_1DCD8_seg_fraction(ColiNode *seg, f32 t)
 {
-    SegSrc *src = seg->unk_10;
-    return src->unk_4->unk_28 != 0 ? fn_1_9E14C(src->unk_4->unk_4, (void *)FZGX_MMU_ADDR(src->unk_4->unk_28), t) : src->unk_18;
+    ColiNode *src = seg->entries;
+    return src->cfg->keys[1] != NULL ? fn_1_9E14C(src->cfg->counts[1], src->cfg->keys[1], t) : src->fy;
 }
 
-static inline int fn_1_1DCD8_allowed(CollCtx *ctx, Segment_1DCD8 *seg, s32 id, int side)
+static inline int fn_1_1DCD8_allowed(CollCtx *ctx, ColiNode *seg, s32 id, int side)
 {
     s32 index;
     s32 count;
@@ -7973,10 +7294,10 @@ static inline int fn_1_1DCD8_allowed(CollCtx *ctx, Segment_1DCD8 *seg, s32 id, i
     if (!coli_bit(flags, side)) return 0;
     mask = 0x03E00000;
     if (lbl_801A66CC->count == count) mask |= 0xC00;
-    needed = seg->unk_0 & mask;
+    needed = seg->flags & mask;
     other = ctx->unk_4->unk_4C[index];
     if (needed == (needed & flags) &&
-        (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f))) {
+        (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f))) {
         if (fn_1_7B054() == 0x10) {
             if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
                 mode = lbl_801A66CC->index;
@@ -8012,7 +7333,7 @@ static inline int fn_1_1DCD8_allowed(CollCtx *ctx, Segment_1DCD8 *seg, s32 id, i
     return 0;
 }
 
-void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6,
+void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6,
     s32 arg7, f32 arg8)
 {
     Vec3 v0;
@@ -8058,7 +7379,7 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
     edge = 1;
     hit = 0;
     hit_inner = 0;
-    if (arg3->unk_C == 1) {
+    if (arg3->count == 1) {
         half = fn_1_1DCD8_seg_fraction(arg3, arg8);
         if (half < 0.0f) {
             half = 0.0f;
@@ -8069,7 +7390,7 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
         half = 0.5f * cs;
     }
     fn_1_18784(arg2, (void *)arg3, (void *)arg4, (void *)arg6, arg8);
-    closed = arg3->unk_0 & 1;
+    closed = arg3->flags & 1;
     open = 0;
     if (arg5 != 0 && closed == 0) open = 1;
     ratio = arg4->y / arg4->x;
@@ -8268,9 +7589,9 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment_1DCD8 *arg3, Vec3 *arg
         arg5->unk_0->unk_1C[arg5->unk_0->unk_0] = arg3;
         arg5->unk_0->unk_2C[arg5->unk_0->unk_0] = arg4->x;
         if (edge || hit) {
-            arg5->unk_0->unk_3C[arg5->unk_0->unk_0] = arg3->unk_0 | 0xF0000000;
+            arg5->unk_0->unk_3C[arg5->unk_0->unk_0] = arg3->flags | 0xF0000000;
         } else {
-            arg5->unk_0->unk_3C[arg5->unk_0->unk_0] = arg3->unk_0;
+            arg5->unk_0->unk_3C[arg5->unk_0->unk_0] = arg3->flags;
         }
         if (hit_inner) arg5->unk_0->unk_3C[arg5->unk_0->unk_0] |= 4;
         arg5->unk_0->unk_4C[arg5->unk_0->unk_0] = arg7;
@@ -8342,7 +7663,7 @@ static inline void fn_1_1EBD4_axis_y(Vec3 *out, f32 scale)
     out->z = z;
 }
 
-static inline int fn_1_1EBD4_allowed(Ctx *ctx, Segment *seg, int id, int side)
+static inline int fn_1_1EBD4_allowed(Ctx *ctx, ColiNode *seg, int id, int side)
 {
     s32 index;
     s32 count;
@@ -8360,9 +7681,9 @@ static inline int fn_1_1EBD4_allowed(Ctx *ctx, Segment *seg, int id, int side)
     mask = 0x03E00000;
     if (lbl_801A66CC->count == count) mask |= 0xC00;
     other = ctx->unk_4->unk_4C[index];
-    needed = seg->unk_0 & mask;
+    needed = seg->flags & mask;
     if (needed == (needed & flags)) {
-        if (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, lbl_1_bss_3BE0->unk_8, 200.0f)) {
+        if (ctx->unk_4->unk_1C[index] == seg || fn_1_17B5C(other, id, COLI_HDR->modelCount, 200.0f)) {
             if (fn_1_7B054() == 0x10) {
                 if (id >= 0x5F && id <= 0x79 && !(other >= 0x5F && other <= 0x79)) {
                     mode = lbl_801A66CC->index;
@@ -8416,7 +7737,7 @@ static inline void fn_1_1EBD4_slip(ColiWork *g)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_lifetimes off
 
-void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx *ctx, void *arg6, int id, f32 arg8)
+void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, int id, f32 arg8)
 {
     Vec3 a;
     Vec3 b;
@@ -8458,7 +7779,7 @@ void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx
     s32 n;
     s32 any;
 
-    if (seg->unk_0 & 1) {
+    if (seg->flags & 1) {
         kind = 0x400001;
         sgn = 1.0f;
     } else {
@@ -8557,7 +7878,7 @@ void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx
         found2 = 0;
         lbl_8006DAEC();
         if (side2 == 3) mathutil_mtxA_rotate_z(COLI_DEG_TO_S16(180.0f));
-        if (seg->unk_0 & 1) {
+        if (seg->flags & 1) {
             fn_1_1EBD4_translate_y(up);
         } else {
             fn_1_1EBD4_translate_y(down);
@@ -8586,7 +7907,7 @@ void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx
         }
         if (found2) {
             psvec_sub_scale_add(&a, &b, t2, &dd, &p);
-            if ((allowed && !(seg->unk_0 & 1)) || (-0.5f <= p.x && p.x <= 0.5f)) {
+            if ((allowed && !(seg->flags & 1)) || (-0.5f <= p.x && p.x <= 0.5f)) {
                 f32 depth2;
 
                 psvec_sub_scale_add(arg0, arg1, t2, &dd, &c->point);
@@ -8615,7 +7936,7 @@ void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx
     if (hits != 0 && (arg2 & 0x200000) && fn_1_7B054() == 0x20) {
         fn_1_1EBD4_slip(lbl_801A66CC);
     }
-    if (!(seg->unk_0 & 1)) {
+    if (!(seg->flags & 1)) {
         any = 0;
         if ((edge >> 31) || ((edge >> 30) & 1) || (((edge >> 29) & 1) && ((edge >> 28) & 1))) any = 1;
         if (any || hits != 0) {
@@ -8628,9 +7949,9 @@ void fn_1_1EBD4(Vec3 *arg0, Vec3 *arg1, u32 arg2, Segment *seg, Vec3 *scale, Ctx
         ctx->unk_0->unk_1C[ctx->unk_0->unk_0] = seg;
         ctx->unk_0->unk_2C[ctx->unk_0->unk_0] = scale->x;
         if ((outer | hits) != 0) {
-            ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->unk_0 | (outer | hits);
+            ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->flags | (outer | hits);
         } else {
-            ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->unk_0;
+            ctx->unk_0->unk_3C[ctx->unk_0->unk_0] = seg->flags;
         }
         ctx->unk_0->unk_4C[ctx->unk_0->unk_0] = id;
         if (ctx->unk_0->unk_0 < 3) ctx->unk_0->unk_0++;
@@ -8650,25 +7971,25 @@ u32 fn_1_1FB80(void *pos, u32 mask) {
     struct { u32 value; } result;
     struct { s32 value; } i;
     struct { s32 value; } count;
-    struct { ColiVolume_fn_1_1FB80 *value; } vol;
+    struct { ColiTriggerVolume *value; } vol;
     Vec3 local;
 
     result.value = 0;
     i.value = 0;
     vol.value = 0;
-    count.value = lbl_1_bss_3BE0->unk_9C;
-    vol.value = (ColiVolume_fn_1_1FB80 *)lbl_1_bss_3BE0->unk_A0;
+    count.value = COLI_HDR->unk_9C;
+    vol.value = COLI_HDR->unk_A0;
     for (; i.value < count.value; i.value++, vol.value++) {
         if (vol.value->flags & mask) {
             lbl_8006D7DC(vol.value);
-            if (vol.value->rot_z) {
-                mathutil_mtxA_rotate_z(vol.value->rot_z);
+            if (vol.value->rz) {
+                mathutil_mtxA_rotate_z(vol.value->rz);
             }
-            if (vol.value->rot_y) {
-                mathutil_mtxA_rotate_y(vol.value->rot_y);
+            if (vol.value->ry) {
+                mathutil_mtxA_rotate_y(vol.value->ry);
             }
-            if (vol.value->rot_x) {
-                mathutil_mtxA_rotate_x(vol.value->rot_x);
+            if (vol.value->rx) {
+                mathutil_mtxA_rotate_x(vol.value->rx);
             }
             fn_8006E250((void *)pos, (void *)&local);
             if (__fabs(local.x) <= 5.0f * vol.value->size_x
@@ -8690,25 +8011,25 @@ u32 fn_1_1FC98(void *pos, u32 mask) {
     struct { u32 value; } result;
     struct { s32 value; } i;
     struct { s32 value; } count;
-    struct { ColiVolume_fn_1_1FB80 *value; } vol;
+    struct { ColiTriggerVolume *value; } vol;
     Vec3 local;
 
     result.value = 0;
     i.value = 0;
     vol.value = 0;
-    count.value = lbl_1_bss_3BE0->unk_94;
-    vol.value = (ColiVolume_fn_1_1FB80 *)lbl_1_bss_3BE0->unk_98;
+    count.value = COLI_HDR->unk_94;
+    vol.value = COLI_HDR->unk_98;
     for (; i.value < count.value; i.value++, vol.value++) {
         if (vol.value->flags & mask) {
             lbl_8006D7DC(vol.value);
-            if (vol.value->rot_z) {
-                mathutil_mtxA_rotate_z(vol.value->rot_z);
+            if (vol.value->rz) {
+                mathutil_mtxA_rotate_z(vol.value->rz);
             }
-            if (vol.value->rot_y) {
-                mathutil_mtxA_rotate_y(vol.value->rot_y);
+            if (vol.value->ry) {
+                mathutil_mtxA_rotate_y(vol.value->ry);
             }
-            if (vol.value->rot_x) {
-                mathutil_mtxA_rotate_x(vol.value->rot_x);
+            if (vol.value->rx) {
+                mathutil_mtxA_rotate_x(vol.value->rx);
             }
             fn_8006E250((void *)pos, (void *)&local);
             if (__fabs(local.x) <= 5.0f * vol.value->size_x
@@ -9124,16 +8445,16 @@ int fn_1_20994(void *arg, f32 *out) {
     f32 value;
     int result;
     int index;
-    Obj_1_bss_3BE0_Target *object;
+    ColiHeader *object;
 
     value = 0.0f;
     result = 0;
-    object = ((Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0);
+    object = COLI_HDR;
     if (object != 0) {
         if (object->unk_7D != 0) {
             index = 0;
         } else {
-            index = object->unk_8 - 1;
+            index = object->modelCount - 1;
         }
         do {
             result = ((int)fn_1_210A8((void *)arg, (void *)&value, index--, 0, (void *)0));
@@ -9181,10 +8502,10 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
     s32 i;
     s32 end;
     s32 start;
-    fn_1_20A5C_Rec *rec;
+    ColiSegment *rec;
     s32 in0;
     s32 in1;
-    fn_1_20A5C_Seg *seg;
+    ColiModelRef *seg;
     s32 cnt;
     s32 ix;
     s32 iz;
@@ -9207,27 +8528,27 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
     if (!lbl_1_bss_3BE0) {
         return -1;
     }
-    count = lbl_1_bss_3BE0->unk_8;
+    count = COLI_HDR->modelCount;
     if (count == 0) {
         return -1;
     }
     best_dist = 0.0f;
-    single = lbl_1_bss_3BE0->unk_7D;
+    single = COLI_HDR->unk_7D;
     best = -1;
-    if (lbl_1_bss_3BE0->unk_BC) {
-        ix = fpscr_floorf((pos->x - lbl_1_bss_3BE0->unk_C0) / lbl_1_bss_3BE0->unk_C8);
-        iz = fpscr_floorf((pos->z - lbl_1_bss_3BE0->unk_C4) / lbl_1_bss_3BE0->unk_CC);
+    if (COLI_HDR->grid) {
+        ix = fpscr_floorf((pos->x - COLI_HDR->unk_C0) / COLI_HDR->unk_C8);
+        iz = fpscr_floorf((pos->z - COLI_HDR->unk_C4) / COLI_HDR->unk_CC);
         if (ix < 0) {
             ix = 0;
-        } else if (ix > lbl_1_bss_3BE0->unk_D0 - 1) {
-            ix = lbl_1_bss_3BE0->unk_D0 - 1;
+        } else if (ix > COLI_HDR->gridColumns - 1) {
+            ix = COLI_HDR->gridColumns - 1;
         }
         if (iz < 0) {
             iz = 0;
-        } else if (iz > lbl_1_bss_3BE0->unk_D4 - 1) {
-            iz = lbl_1_bss_3BE0->unk_D4 - 1;
+        } else if (iz > COLI_HDR->gridRows - 1) {
+            iz = COLI_HDR->gridRows - 1;
         }
-        list = lbl_1_bss_3BE0->unk_BC[ix + iz * lbl_1_bss_3BE0->unk_D0];
+        list = COLI_HDR->grid[ix + iz * COLI_HDR->gridColumns];
         if (!list) {
             return -1;
         }
@@ -9237,7 +8558,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
     weighted = mode != 8;
     n = 0;
     for (;;) {
-        if (lbl_1_bss_3BE0->unk_BC) {
+        if (COLI_HDR->grid) {
             id = list[n];
             if (id < 0) {
                 break;
@@ -9253,7 +8574,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
                      (id >= 0x13 && id <= 0x24) || id == 0x25 || id == 0xF1)) {
             continue;
         }
-        seg = &((fn_1_20A5C_Seg *)lbl_1_bss_3BE0->unk_C)[id];
+        seg = &COLI_HDR->models[id];
         cnt = seg->count;
         if (cnt > 1) {
             end = cnt - 1;
@@ -9262,7 +8583,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
             start = 0;
             end = 0;
         }
-        rec = seg->recs;
+        rec = seg->base;
         for (i = start; i <= end; i++, rec++) {
             f32 n1z;
             f32 n1y;
@@ -9372,10 +8693,10 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
     s32 count;
     u32 ref;
     s32 refid;
-    fn_1_210A8_Seg *segs;
+    ColiModelRef *segs;
     s32 result;
     s32 side;
-    fn_1_210A8_Rec *rec;
+    ColiSegment *rec;
     s32 cur;
     s32 in0;
     s32 in1;
@@ -9404,8 +8725,8 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
     if (lbl_1_bss_3BE0 == NULL) {
         return -1;
     }
-    count = lbl_1_bss_3BE0->unk_8;
-    segs = (fn_1_210A8_Seg *)lbl_1_bss_3BE0->unk_C;
+    count = COLI_HDR->modelCount;
+    segs = COLI_HDR->models;
     if (count == 0) {
         return -1;
     }
@@ -9418,15 +8739,15 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
     result = -1;
     prev1[0] = prev1[1] = 1;
     prev0[0] = prev0[1] = 1;
-    single = lbl_1_bss_3BE0->unk_7D;
-    ref = segs[index].unk_8->unk_0;
-    refid = segs[index].unk_0;
+    single = COLI_HDR->unk_7D;
+    ref = segs[index].unk_8->flags;
+    refid = segs[index].count;
     for (k = 0; k < count; k++) {
         /* WARNING: compiler-diff device, not original code: `k & 1` changes the function under
          * opt_propagation off (225 words) */
         side = single ? 0 : __rlwinm(k, 0, 31, 31);
         cur = (index + step[side] + count) % count;
-        if (mode != 0 && (ref != segs[cur].unk_8->unk_0 || refid != segs[cur].unk_0)) {
+        if (mode != 0 && (ref != segs[cur].unk_8->flags || refid != segs[cur].count)) {
             skip[side] = 1;
         }
         if (side) {
@@ -9437,24 +8758,24 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
         if (skip[side] != 0) {
             continue;
         }
-        rec = &segs[cur].unk_4[mode];
+        rec = &segs[cur].base[mode];
         x = pos->x;
         y = pos->y;
         z = pos->z;
-        n1x = rec->unk_C;
-        n1y = rec->unk_10;
-        n1z = rec->unk_14;
-        n2x = rec->unk_28;
-        n2y = rec->unk_2C;
-        n2z = rec->unk_30;
+        n1x = rec->n0.x;
+        n1y = rec->n0.y;
+        n1z = rec->n0.z;
+        n2x = rec->n1.x;
+        n2y = rec->n1.y;
+        n2z = rec->n1.z;
         d0 = x * n1x;
         d1 = x * n2x;
         d0 += y * n1y;
         d1 += y * n2y;
         d0 += z * n1z;
         d1 += z * n2z;
-        d0 = rec->unk_8 + d0;
-        d1 = rec->unk_24 + d1;
+        d0 = rec->d0 + d0;
+        d1 = rec->d1 + d1;
         if (cur == 0) {
             in1 = -thr <= d1;
             in0 = pos->z < 0.0f;
@@ -9475,8 +8796,8 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
             result = cur;
             *out_t = d0 / (d0 + d1);
             if (out_pos != NULL) {
-                psvec_sub(&rec->unk_34, &rec->unk_18, &lbl_801A66CC->delta);
-                psvec_scale_add(&rec->unk_18, &lbl_801A66CC->delta, *out_t, out_pos);
+                psvec_sub(&rec->b, &rec->a, &lbl_801A66CC->delta);
+                psvec_scale_add(&rec->a, &lbl_801A66CC->delta, *out_t, out_pos);
             }
             break;
         }
@@ -9498,7 +8819,7 @@ s32 fn_1_210A8(Vec3 *pos, f32 *out_t, s32 index, s32 mode, Vec3 *out_pos) {
 #pragma opt_propagation off
 
 s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
-    Obj_1_bss_3BE0_Target *tbl;
+    ColiHeader *tbl;
     s32 v;
     s32 offset;
     s32 *p;
@@ -9514,7 +8835,7 @@ s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
     if (lbl_1_bss_3BE0 == 0) {
         return 0;
     }
-    n = lbl_1_bss_3BE0->unk_8;
+    n = COLI_HDR->modelCount;
     if (n == 0) {
         return 0;
     }
@@ -9529,17 +8850,17 @@ s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
         return 0;
     }
     while (x < 0.0f) {
-        period = *(f32 *)lbl_1_bss_3BE0->unk_90;
+        period = *COLI_HDR->unk_90;
         x += period;
     }
-    while (x >= *(f32 *)lbl_1_bss_3BE0->unk_90) {
-        x -= *(f32 *)lbl_1_bss_3BE0->unk_90;
+    while (x >= *COLI_HDR->unk_90) {
+        x -= *COLI_HDR->unk_90;
     }
     /* Reload the shared table pointer after normalizing the position. */
-    tbl = *(Obj_1_bss_3BE0_Target **)&lbl_1_bss_3BE0;
+    tbl = *(ColiHeader **)&lbl_1_bss_3BE0;
     p = loc;
     for (i = 0; i < n; i++) {
-        Seg_214C4 *s;
+        ColiSegment *s;
         f32 lo;
         f32 hi;
         offset = (i & 1) * 4;
@@ -9551,7 +8872,7 @@ s32 fn_1_214C4(f32 *out, s32 start, f32 x) {
         } else {
             *(s32 *)((u8 *)p + offset) = v + 1;
         }
-        s = ((Ent *)tbl->unk_C)[idx].seg;
+        s = tbl->models[idx].base;
         lo = s->lo;
         hi = s->hi;
         if (lo <= x && x <= hi) {
@@ -9571,7 +8892,7 @@ int fn_1_21644(void *arg0, f32 *arg1, int arg2) {
     int status;
 
     local = 0;
-    status = ((int)fn_1_16BA0((void *)arg0, (void *)arg1, arg2, (void *)&local, 0));
+    status = ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)&local, 0));
     if (status < 0) {
         local = 0;
         *arg1 = fn_1_16E68((void *)arg0, arg2, 0);
@@ -9586,7 +8907,7 @@ s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2) {
     int local;
 
     local = 0;
-    return ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (sptr)arg2, (void *)((int *)(&local)), 0));
+    return ((int)fn_1_16BA0((void *)arg0, (void *)arg1, (s32)arg2, (void *)((int *)(&local)), 0));
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_1_216C0 */
@@ -9604,8 +8925,8 @@ s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2) {
 #pragma opt_propagation off
 
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub) {
-    fn_1_216F0_Rec *p;
-    fn_1_216F0_Seg *seg;
+    ColiSegment *p;
+    ColiModelRef *seg;
     s32 count;
     s32 ok_a;
     s32 ok_b;
@@ -9631,33 +8952,33 @@ s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub) {
     if (lbl_1_bss_3BE0 == NULL) {
         return -1;
     }
-    count = lbl_1_bss_3BE0->unk_8;
+    count = COLI_HDR->modelCount;
     if (count == 0) {
         return -1;
     }
     if (idx < 0 || count <= idx) {
         idx = 0;
     }
-    seg = (fn_1_216F0_Seg *)lbl_1_bss_3BE0->unk_C;
-    p = seg[idx].unk_4 + sub;
-    flag = lbl_1_bss_3BE0->unk_7D;
+    seg = COLI_HDR->models;
+    p = seg[idx].base + sub;
+    flag = COLI_HDR->unk_7D;
     x = pos->x;
     y = pos->y;
     z = pos->z;
-    n1x = p->unk_C.x;
-    n1y = p->unk_C.y;
-    n1z = p->unk_C.z;
-    n2x = p->unk_28.x;
-    n2y = p->unk_28.y;
-    n2z = p->unk_28.z;
+    n1x = p->n0.x;
+    n1y = p->n0.y;
+    n1z = p->n0.z;
+    n2x = p->n1.x;
+    n2y = p->n1.y;
+    n2z = p->n1.z;
     a = x * n1x;
     b = x * n2x;
     a += y * n1y;
     b += y * n2y;
     a += z * n1z;
     b += z * n2z;
-    a = p->unk_8 + a;
-    b = p->unk_24 + b;
+    a = p->d0 + a;
+    b = p->d1 + b;
     if (idx == 0) {
         ok_b = -thresh <= b;
         ok_a = pos->z < 0.0f;
@@ -9676,7 +8997,7 @@ s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub) {
     }
     if (!ok_a || !ok_b) {
         if (fn_1_7B054() == 7 && idx >= 32 && idx <= 43) {
-            if (p->unk_20 - 0.3f <= pos->z && pos->z <= p->unk_3C + thresh) {
+            if (p->a.z - 0.3f <= pos->z && pos->z <= p->b.z + thresh) {
                 return idx;
             }
         }
@@ -9803,18 +9124,18 @@ void fn_1_21950(uptr arg0, f32 arg1, f32 arg2) {
 /* fzgx:begin fn_1_21BE4 */
 #pragma opt_propagation reset
 
-void fn_1_21BE4(Fn_1_21BE4 *self, void *arg, f32 t) {
+void fn_1_21BE4(ColiNode *self, void *arg, f32 t) {
     f32 value2;
     f32 value1;
 
     fn_1_18214((void *)self, (void *)arg, (void *)0, t);
     if ((self->flags & 0x800) != 0) {
-        value2 = self->field3c;
+        value2 = self->unk_3C;
     } else {
         value2 = 0.0f;
     }
     if ((self->flags & 0x400) != 0) {
-        value1 = self->field40;
+        value1 = self->unk_40;
     } else {
         value1 = 0.0f;
     }
@@ -9830,17 +9151,17 @@ void fn_1_21C5C(void *self, void *arg, f32 t) {
 /* fzgx:end fn_1_21C5C */
 
 /* fzgx:begin fn_1_21CA0 */
-void fn_1_21CA0(Fn_1_21BE4 *self, void *arg) {
+void fn_1_21CA0(ColiNode *self, void *arg) {
     f32 value2;
     f32 value1;
 
     if ((self->flags & 0x800) != 0) {
-        value2 = self->field3c;
+        value2 = self->unk_3C;
     } else {
         value2 = 0.0f;
     }
     if ((self->flags & 0x400) != 0) {
-        value1 = self->field40;
+        value1 = self->unk_40;
     } else {
         value1 = 0.0f;
     }
@@ -9937,7 +9258,7 @@ static const f32 lbl_1_rodata_6C8[14] = {
 #endif
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
-void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
+void fn_1_21F18(ColiNode *entity, f32 *scale, f32 time) {
     StcoliPool6C8_21F18 *pool;
     Vec3 v;
     Vec3 pts[16];
@@ -9948,8 +9269,8 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
     f32 c;
     f32 zero;
     f32 t;
-    StcoliCurveOwner *owner;
-    StcoliCurveSrc *src;
+    ColiNode *owner;
+    ColiNodeCfg *src;
 
     pool = (StcoliPool6C8_21F18 *)lbl_1_rodata_6C8;
     fn_1_18214((void *)entity, (void *)scale, (void *)NULL, time);
@@ -9980,13 +9301,13 @@ void fn_1_21F18(StcoliDrawEntity *entity, f32 *scale, f32 time) {
     GX_FIFO_LITERAL_F32(pts[0].z);
     lbl_8006DB30();
 
-    if (entity->mode == 1) {
-        owner = entity->owner;
-        src = owner->src;
-        if (src->curve != NULL) {
-            t = fn_1_9E14C(src->key, (void *)src->curve, time);
+    if (entity->count == 1) {
+        owner = entity->entries;
+        src = owner->cfg;
+        if (src->keys[1] != NULL) {
+            t = fn_1_9E14C(src->counts[1], src->keys[1], time);
         } else {
-            t = owner->value;
+            t = owner->fy;
         }
         {
             /* WARNING: compiler-diff device, not original code */
@@ -10160,7 +9481,7 @@ s32 fn_1_224F8(Vec3 *start, Vec3 *end, u32 *mask) {
     s32 result;
     s32 i;
     s32 first;
-    StcoliGate *gate;
+    ColiGate *gate;
     Vec3 p0;
     Vec3 p1;
     Vec3 delta;
@@ -10179,19 +9500,19 @@ s32 fn_1_224F8(Vec3 *start, Vec3 *end, u32 *mask) {
     }
     first = __cntlzw(*mask);
     lbl_8006DAEC();
-    for (i = first, gate = &((StcoliGate *)lbl_1_bss_3BE0->unk_B0)[first]; i < (s32)lbl_1_bss_3BE0->unk_AC; i++, gate++) {
+    for (i = first, gate = &COLI_HDR->unk_B0[first]; i < (s32)COLI_HDR->unk_AC; i++, gate++) {
         if (!coli_bit(*mask, i)) {
             continue;
         }
         lbl_8006D7DC(gate);
-        if (gate->rot_z) {
-            mathutil_mtxA_rotate_z(gate->rot_z);
+        if (gate->rz) {
+            mathutil_mtxA_rotate_z(gate->rz);
         }
-        if (gate->rot_y) {
-            mathutil_mtxA_rotate_y(gate->rot_y);
+        if (gate->ry) {
+            mathutil_mtxA_rotate_y(gate->ry);
         }
-        if (gate->rot_x) {
-            mathutil_mtxA_rotate_x(gate->rot_x);
+        if (gate->rx) {
+            mathutil_mtxA_rotate_x(gate->rx);
         }
         lbl_8006DF44();
         lbl_8006E1B0(start, &p0);

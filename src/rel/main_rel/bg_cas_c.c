@@ -617,11 +617,11 @@ void fn_1_FCA10(void) {
     lbl_8006D758();
 
     (*(*((Mtx34 * *)&lbl_801A6D00)))[0][0] = 0.0f;
-    obj = *(u32 *)(lbl_1_data_3EFA8 + 0x40F0);
+    obj = *(uptr *)(lbl_1_data_3EFA8 + 0x40F0);
     if (*(f32 *)(obj + 0x10) < 0.5f || *(f32 *)(obj + 0x10) >= 1.0f) {
         *(f32 *)(obj + 0x10) = 0.5f;
     }
-    obj = *(u32 *)(lbl_1_data_3EFA8 + 0x40F0);
+    obj = *(uptr *)(lbl_1_data_3EFA8 + 0x40F0);
     if (*(f32 *)(obj + 0x14) <= 0.0f || *(f32 *)(obj + 0x14) > 0.5f) {
         *(f32 *)(obj + 0x14) = 0.5f;
     }
@@ -1130,7 +1130,12 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
 
     for (i = 0; i < ctx->count; i++) {
         if (!(src[i].tex.flags & 0x80000000)) {
+#ifdef __MWERKS__
+            /* WARNING: compiler-diff device, not original code */
             *(u32 *)((uptr)ctx + i * 0x4100 + 0x4110) = 0;
+#else
+            FD844_SLOT(ctx, i)->tex = 0;
+#endif
         } else {
             FD844_Vec up;
             FD844_SLOT(ctx, i)->obj = ctx->obj;

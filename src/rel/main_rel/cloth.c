@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/coli_course.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/cloth.h"
@@ -152,7 +153,7 @@ void fn_1_101AE8(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     v3 = (uptr)&lbl_1_data_3F17C;
     v4 = *(u32 *)(v5);
     v5 = 257;
-    fn_1_46B4(v4, (void *)v2, (const char *)v3, v5);
+    fn_1_46B4((int)v4, (void *)v2, (const char *)v3, v5);
     p_lbl_1_bss_85250->unk_18 = 0;
     }
     v6 = p_lbl_1_bss_85250->unk_20;
@@ -296,7 +297,7 @@ void fn_1_101BC4(uptr arg0) {
                 *(u16 *)(v17 + v0 + 4) = v4;
                 ((Obj_1_bss_85250_At18 *)((u8 *)p_lbl_1_bss_85250->unk_18 + v14 * 68))->unk_2++;
             } else {
-                v20 = v0 * 68;
+                v20 = (u32)(v0 * 68);
                 v6 = v10 + v20;
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 40), (struct fn_1_101BC4_Copy12 *)v2);
                 fn_1_101BC4_copy12((struct fn_1_101BC4_Copy12 *)(v6 + 28), (struct fn_1_101BC4_Copy12 *)(v6 + 40));
@@ -350,7 +351,7 @@ void fn_1_101BC4(uptr arg0) {
         v2 = 0;
         v33 = (uptr)p_lbl_1_bss_85250->unk_18;
         while (v2 < p_lbl_1_bss_85250->unk_1C) {
-            v12 = v2 + 1;
+            v12 = (u32)(v2 + 1);
             v1 = (uptr)p_lbl_1_bss_85250->unk_18 + v2 * 68 + 68;
             while (v12 < p_lbl_1_bss_85250->unk_1C) {
                 if (((Obj_1_bss_85250_At18 *)v33)->unk_1 > ((Obj_1_bss_85250_At18 *)v1)->unk_1)
@@ -466,7 +467,7 @@ void fn_1_101BC4(uptr arg0) {
         v4 = (uptr)p_lbl_1_bss_85250->unk_18;
         v3 = p_lbl_1_rodata_77F8->unk_88;
         while (v2 < p_lbl_1_bss_85250->unk_1C) {
-            v60 = v2 + 1;
+            v60 = (u32)(v2 + 1);
             v59 = (uptr)p_lbl_1_bss_85250->unk_18 + v2 * 68 + 68;
             for (; v60 < p_lbl_1_bss_85250->unk_1C; v60++, v59 += 68) {
                 if (((Obj_1_bss_85250_At18 *)v4)->unk_1 == 1 && ((Obj_1_bss_85250_At18 *)v59)->unk_1 == 1 &&
@@ -958,7 +959,7 @@ void fn_1_102C08(void) {
 // Initialize the cloth subsystem and reset its shared state.
 void fn_1_102FD0(void) {
     fn_1_105744();
-    fn_1_9D0EC((void *)lbl_1_bss_3BE0->unk_54, lbl_1_bss_3BE0->unk_48,
+    fn_1_9D0EC((void *)COLI_HDR->sub54, COLI_HDR->sub54Count,
                lbl_1_data_3F244, (s32 (*)(s32, void *))fn_1_106DB4);
     fn_1_103AA8();
     lbl_1_bss_85288[0] = -1;

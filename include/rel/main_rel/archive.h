@@ -59,7 +59,7 @@ extern u8 lbl_1_data_40D50[0x20];
 extern u8 lbl_1_data_407BC[0xC];
 
 // lbl_1_bss_8B5EC: .bss size 0x4, 2 refs from archive.c
-extern u32 lbl_1_bss_8B5EC;
+extern uptr lbl_1_bss_8B5EC;
 
 // lbl_1_data_40750: .data size 0x1A, 1 refs from archive.c (own data block)
 extern u8 lbl_1_data_40750[0x1A];

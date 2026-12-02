@@ -720,10 +720,7 @@ typedef struct {
 } CpuParams;
 
 /* fn_1_C4ABC */
-typedef struct {
-    u8 pad_0[0x90];
-    f32 *unk_90;
-} Course;
+#include "rel/main_rel/coli_course.h"
 
 /* fn_1_C4ABC */
 typedef struct {
@@ -2915,7 +2912,7 @@ extern void fn_80008BEC(void *dst, s32 value, s32 size);
 extern f64 __fabs(f64);
 extern int sprintf(char *, const char *, ...);
 extern struct FILE *fopen(const char *name, const char *mode);
-extern u32 fwrite(const void *data, u32 size, u32 count, struct FILE *file);
+extern size_t fwrite(const void *data, size_t size, size_t count, struct FILE *file);
 extern int fflush(struct FILE *file);
 extern int fclose(struct FILE *file);
 
@@ -3036,11 +3033,11 @@ void fn_1_C42F4(Machine *cars)
 /* fzgx:begin fn_1_C47B4 */
 void fn_1_C47B4(void) {
     if (lbl_1_bss_7AC48 != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC48, (const char *)lbl_1_data_3D234, 0x4af);
+        fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_7AC48, (const char *)lbl_1_data_3D234, 0x4af);
     }
-    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC58, (const char *)lbl_1_data_3D234, 0x4b0);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC54, (const char *)lbl_1_data_3D234, 0x4b1);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7AC50, (const char *)lbl_1_data_3D234, 0x4b2);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_7AC58, (const char *)lbl_1_data_3D234, 0x4b0);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_7AC54, (const char *)lbl_1_data_3D234, 0x4b1);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_7AC50, (const char *)lbl_1_data_3D234, 0x4b2);
     lbl_1_bss_7AC48 = NULL;
     lbl_1_bss_7AC58 = NULL;
     lbl_1_bss_7AC54 = NULL;
@@ -3049,6 +3046,7 @@ void fn_1_C47B4(void) {
 /* fzgx:end fn_1_C47B4 */
 
 /* fzgx:begin fn_1_C487C */
+#include "game/main_rel/car_types.h"
 void fn_1_C487C(void *arg0) {
     fn_1_C489C(arg0);
 }
@@ -3067,7 +3065,7 @@ void fn_1_C489C(void *arg0) {
     s16 v2;
     f64 v5;
     f32 v6;
-    v0 = *(u32 *)((u8 *)arg0 + 1156);
+    v0 = ((CarBody *)arg0)->unk_484;
     v1 = *(u32 *)(v0 + 64);
     fn_800793D4((u8 *)v0, 0, 136);
     *(u32 *)((u8 *)v0 + 64) = v1;
@@ -3077,10 +3075,10 @@ void fn_1_C489C(void *arg0) {
     } else {
         *(u8 *)((u8 *)v0 + 56) = v2;
     }
-    if (*((u8 *)arg0 + 1294) == 0) {
+    if (((CarBody *)arg0)->unk_50E == 0) {
         *(u32 *)((u8 *)v0 + 0) |= 0x20000000;
     } else {
-        *(u8 *)((u8 *)arg0 + 1294) = 0;
+        ((CarBody *)arg0)->unk_50E = 0;
     }
     *(u8 *)((u8 *)v0 + 40) = 1;
     *(u8 *)((u8 *)v0 + 42) = 99;
@@ -3871,9 +3869,9 @@ void fn_1_C4ABC(Machine *car) {
         }
         if (none) {
             if (prog->unk_118 == (*((GameState *)&lbl_1_bss_3C30)).unk_4 - 1 && cpu_level.unk_0 > 1 && cpu_level.unk_0 < 5) {
-                tmp = *((Course *)lbl_1_bss_3BE0)->unk_90 - prog->unk_100;
+                tmp = *((ColiHeader *)lbl_1_bss_3BE0)->unk_90 - prog->unk_100;
             } else if (!first) {
-                tmp = *((Course *)lbl_1_bss_3BE0)->unk_90 + first_start - prog->unk_100;
+                tmp = *((ColiHeader *)lbl_1_bss_3BE0)->unk_90 + first_start - prog->unk_100;
             } else {
                 tmp = 10000.0f;
             }

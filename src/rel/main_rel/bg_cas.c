@@ -1,6 +1,7 @@
 #include "types.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/spline.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
@@ -108,7 +109,7 @@ void fn_1_FA75C(void) {
     s32 spline_index;
     Obj_1_data_2A7E0_At3C *obj;
     u8 *status;
-    u32 saved_entry;
+    uptr saved_entry;
 
     spline_index = fn_1_58C4();
     obj = lbl_1_data_2A7E0.unk_3C;
@@ -323,8 +324,8 @@ static inline void visibility(u8 *selected, DrawList *list, Vec3 *pos) {
         fn_1_5948(i);
         lbl_8006DCA4();
         fn_1_681C((u8)i, pos);
-        for (scan = (u8 *)list, j.value = 0; j.value < list->count; scan += 4, j.value++) {
-            record = *(DrawRecord **)(scan + 4);
+        for (scan = (u8 *)list, j.value = 0; j.value < list->count; scan += sizeof(DrawRecord *), j.value++) {
+            record = *(DrawRecord **)(scan + (uptr)&((DrawList *)0)->records[0]);
             if ((record->mask == -1U || (record->mask & lbl_1_data_2A7E0.unk_50)) &&
                 (record->flags & lbl_1_data_2A7E0.unk_4C)) {
                 origin = &record->origin;
@@ -706,11 +707,11 @@ int fn_1_FB798(int mode, u32 *value) {
 
     switch (mode) {
     case 0: {
-        u8 *cursor = (u8 *)lbl_1_bss_3BE0->unk_54;
+        u8 *cursor = (u8 *)COLI_HDR->sub54;
         entry->unk_0 = 0;
         while (cursor != (u8 *)value) {
             u32 count = entry->unk_0;
-            cursor += 0x40;
+            cursor += sizeof(ColiSub54);
             entry->unk_0 = count + 1;
         }
         *value |= 0x80000000;
@@ -719,7 +720,7 @@ int fn_1_FB798(int mode, u32 *value) {
 
     case 1: {
         u8 *p = (u8 *)entry + 4;
-        ((u32 *)(p + 4))[*p] = (uptr)value;
+        ((uptr *)(p + 4))[*p] = (uptr)value;
         *(u8 *)p = *(u8 *)p + 1;
         *value |= 0x80000000;
         if (*p >= 0x10) {

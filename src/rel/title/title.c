@@ -17,6 +17,7 @@ extern u8 lbl_8_bss_0[];
 #include "rel/title/title_state.h"
 extern u8 lbl_8_bss_2A8[];
 #include "rel/title/operation_state.h"
+#include "rel/main_rel/static_disp_record.h"
 #include "rel/title/title_data_views.h"
 extern u8 lbl_1_bss_58[0x2c];
 #ifdef __MWERKS__
@@ -412,7 +413,7 @@ extern void fn_1_7B084(int, int);
 extern void fn_1_9A958(int, int);
 extern void fn_1_C3378(void);
 extern void fn_1_F7A20(void);
-extern u32 fn_800081C8(TitleColor, TitleColor, f32);
+extern TitleColor fn_800081C8(TitleColor, TitleColor, f32);
 extern void fn_8006CE1C(f32);
 extern void fn_8_1394(void);
 extern f32 fn_8_1FB0(f32 arg0);
@@ -8619,7 +8620,7 @@ void fn_8_2124(u32 arg0, u8 *arg1, f32 arg2) {
     TitleColor blend;
     f32 scale;
 
-    *(u32 *)&blend = fn_800081C8((TitleColor){ 0xA0, 0x50, 0x50, 0x00 }, (TitleColor){ 0xA0, 0xA0, 0xA0, 0x00 }, 1.0f);
+    blend = fn_800081C8((TitleColor){ 0xA0, 0x50, 0x50, 0x00 }, (TitleColor){ 0xA0, 0xA0, 0xA0, 0x00 }, 1.0f);
     fn_1_49410();
     scale = 0.75f;
     fn_1_4955C(scale, scale);
@@ -8666,7 +8667,7 @@ void fn_8_23AC(void *arg0, f32 arg1) {
     TitleColor blend;
     f32 scale;
 
-    *(u32 *)&blend = fn_800081C8((TitleColor){ 0xA0, 0x50, 0x50, 0x00 }, (TitleColor){ 0xA0, 0xA0, 0xA0, 0x00 }, 1.0f);
+    blend = fn_800081C8((TitleColor){ 0xA0, 0x50, 0x50, 0x00 }, (TitleColor){ 0xA0, 0xA0, 0xA0, 0x00 }, 1.0f);
     fn_1_49410();
     scale = 0.75f;
     fn_1_4955C(scale, scale);
@@ -8876,7 +8877,7 @@ extern fn_8_2660_u8 lbl_1_bss_7AC40;
 
 extern void fn_1_54278(fn_8_2660_s32, fn_8_2660_s32);
 extern void fn_1_5428C(fn_8_2660_f32);
-extern void *memset(void *, int, fn_8_2660_u32);
+extern void *memset(void *, int, size_t);
 extern fn_8_2660_s32 fn_1_B800C(fn_8_2660_s32);
 extern void fn_1_B80F0(fn_8_2660_s32);
 extern fn_8_2660_u8 fn_1_B7C00(void);
@@ -9574,7 +9575,7 @@ void fn_8_4E90(void) {
     TitleState *p_lbl_8_bss_0;
     u32 t2;
     uptr t3;
-    sptr t6;
+    s32 t6;
     p_lbl_8_bss_0 = &TITLE_STATE;
     if (p_lbl_8_bss_0->unk_23D == 0) {
     p_lbl_8_bss_0->unk_242 = 0;
@@ -10329,8 +10330,8 @@ void fn_8_663C(GameTaskHooks *arg0) {
     fn_1_5370(1, 0);
     t1 = fn_1_3F8C0();
     t2 = fn_80008E84(t1);
-    p_lbl_8_bss_2A8->unk_10 = fn_1_4630(lbl_801A6410, 2592, T663C_TEXT(p_lbl_8_data_7E50, 3204), 985);
-    p_lbl_8_bss_2A8->unk_14 = fn_1_4630(lbl_801A6410, 2592, T663C_TEXT(p_lbl_8_data_7E50, 3204), 986);
+    p_lbl_8_bss_2A8->unk_10 = fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), T663C_TEXT(p_lbl_8_data_7E50, 3204), 985);
+    p_lbl_8_bss_2A8->unk_14 = fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), T663C_TEXT(p_lbl_8_data_7E50, 3204), 986);
     loc_18.a[2] = 2;
     *(u16 *)((u8 *)&loc_18 + 0) = 7;
     *(u16 *)((u8 *)&loc_18 + 2) = 31;

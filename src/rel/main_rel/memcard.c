@@ -1569,7 +1569,7 @@ extern void fn_1_14FEAC(u8, u8, u8, u32 *, s16);
 #else
 extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 #endif
-extern void fn_1_150464(u32 arg0);
+extern void fn_1_150464(uptr arg0);
 extern void *fn_1_154E34(u32 *);
 extern u16 fn_1_1563E8(u8 *, s32);
 extern void fn_1_1596DC(u32);
@@ -1767,7 +1767,7 @@ extern void fn_8001A78C(void (*func)(void));
 extern void fn_8001A7D0(void (*func)(void));
 extern int fn_8002A744(void);
 extern void fn_8002A74C(u16 value);
-extern sptr fn_8002C0A0(s32);
+extern s32 fn_8002C0A0(s32);
 extern s32 fn_8002DFE0(s32, void *, CARDCallback);
 extern s32 fn_8002FC14(s32 chan, void *fileName);
 extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
@@ -1890,8 +1890,8 @@ extern FnA8528Config *lbl_801A6D00;
 extern void mathutil_mtxA_rotate_x(u32);
 extern u32 mathutil_mtxA_rotate_y(u32);
 extern void mathutil_mtxA_rotate_z(s32);
-extern void *memcpy(void *dst, const void *src, u32 n);
-extern void *memset(void *, int, u32);
+extern void *memcpy(void *dst, const void *src, size_t n);
+extern void *memset(void *, int, size_t);
 extern int sprintf(char *, const char *, ...);
 extern void strcat(void *dst, void *src);
 extern char *strchr(const char *str, int c);
@@ -3012,7 +3012,7 @@ void fn_1_AA6D8(u8 kind, u8 slot, MemcardRequest *param) {
         goto use_extra; /* fzgx-allow: S1 case 3 shares case 2's tail; retail jumps into it rather than duplicating the block */
     }
 
-    entry->unk_24 = ((void *)fn_1_4630((int)(uptr)lbl_801A6410, sizeof(fn_1_AAB98_Obj), (void *)((char *)((u8 *)"memcard.c")), 0x33C));
+    entry->unk_24 = ((void *)fn_1_4630((int)lbl_801A6410, sizeof(fn_1_AAB98_Obj), (void *)((char *)((u8 *)"memcard.c")), 0x33C));
     if (param->unk_0 == 0) {
         param->unk_4 = 4;
     }
@@ -3084,7 +3084,7 @@ void fn_1_AA6D8(u8 kind, u8 slot, MemcardRequest *param) {
             if (kind == 0) {
                 strcpy((void *)lbl_1_bss_772C8, (void *)entry->unk_24->unk_98);
             }
-            entry->unk_24->unk_94 = fn_1_45D0((uptr)lbl_801A6410, entry->unk_24->unk_C, (void *)((char *)((u8 *)"memcard.c")), 0x3A8);
+            entry->unk_24->unk_94 = fn_1_45D0((int)lbl_801A6410, entry->unk_24->unk_C, (void *)((char *)((u8 *)"memcard.c")), 0x3A8);
             fn_80008BEC((void *)entry->unk_24->unk_94, 0, entry->unk_24->unk_C);
         }
     }
@@ -3481,7 +3481,7 @@ void fn_1_AB45C(int index) {
 /* fzgx:begin fn_1_AB478 */
 /* VIEWS */
 void fn_1_AB478(fn_1_AAB98_Entry *obj) {
-    obj->unk_C = ((void *)fn_1_45D0((uptr)lbl_801A6410, 0xA000,
+    obj->unk_C = ((void *)fn_1_45D0((int)lbl_801A6410, 0xA000,
                            (void *)"memcard.c", 0x657));
     obj->unk_24->unk_2 = 0x12c;
     obj->unk_7 = 0;
@@ -4599,7 +4599,7 @@ void fn_1_ACD04(fn_1_AAB98_Entry *obj) {
             result = CARDUnmount(obj->unk_0);
         } while (result == -1);
 
-        fn_1_46B4((int)(uptr)lbl_801A6410, obj->unk_C, "memcard.c", 0x3c8);
+        fn_1_46B4((int)lbl_801A6410, obj->unk_C, "memcard.c", 0x3c8);
         obj->unk_7 = 0;
         obj->unk_C = 0;
 
@@ -4617,7 +4617,7 @@ void fn_1_ACD04(fn_1_AAB98_Entry *obj) {
     }
 
     if ((obj->unk_24->unk_8 & 0x20) == 0) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, obj->unk_24->unk_94,
+        fn_1_46B4((int)lbl_801A6410, obj->unk_24->unk_94,
                   "memcard.c", 0x3d4);
     }
 
@@ -4634,7 +4634,7 @@ void fn_1_ACD04(fn_1_AAB98_Entry *obj) {
         }
 
         if (obj->unk_24->unk_DC != 0) {
-            fn_1_46B4((int)(uptr)lbl_801A6410, obj->unk_24->unk_DC,
+            fn_1_46B4((int)lbl_801A6410, obj->unk_24->unk_DC,
                       "memcard.c", 0x3de);
             obj->unk_24->unk_DC = 0;
         }
@@ -4696,7 +4696,7 @@ void fn_1_ACF30(fn_1_AAB98_Entry *obj) {
     if (obj->unk_C != 0) {
         do {
             if (CARDUnmount(obj->unk_0) != -1) {
-                fn_1_46B4((int)(uptr)lbl_801A6410, obj->unk_C, "memcard.c", 0x3C8);
+                fn_1_46B4((int)lbl_801A6410, obj->unk_C, "memcard.c", 0x3C8);
                 obj->unk_7 = 0;
                 obj->unk_C = 0;
                 {
@@ -4714,7 +4714,7 @@ void fn_1_ACF30(fn_1_AAB98_Entry *obj) {
         obj->unk_40 = obj->unk_24->unk_14;
     }
     if ((obj->unk_24->unk_8 & 0x20) == 0) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, obj->unk_24->unk_94, "memcard.c", 0x3D4);
+        fn_1_46B4((int)lbl_801A6410, obj->unk_24->unk_94, "memcard.c", 0x3D4);
     }
     if (obj->unk_2 == 4) {
         if (lbl_1_bss_716C0 != 0) {
@@ -4727,7 +4727,7 @@ void fn_1_ACF30(fn_1_AAB98_Entry *obj) {
             lbl_1_bss_716C0 = 0;
         }
         if (obj->unk_24->unk_DC != 0) {
-            fn_1_46B4((int)(uptr)lbl_801A6410, obj->unk_24->unk_DC, "memcard.c", 0x3DE);
+            fn_1_46B4((int)lbl_801A6410, obj->unk_24->unk_DC, "memcard.c", 0x3DE);
             obj->unk_24->unk_DC = 0;
         }
     }
@@ -4825,7 +4825,7 @@ void fn_1_AD1E4(MemcardRequest *state, fn_1_AAB98_Entry *object) {
                         (const char *)state->unk_8, 0x20);
         }
         fn_80008BA8((u8 *)object->unk_24->unk_94 + 0x2060,
-                    state->unk_C, (uptr)object->unk_24->unk_B8);
+                    state->unk_C, object->unk_24->unk_B8);
     }
     object->unk_3 = 3;
 }
@@ -5460,9 +5460,9 @@ void fn_1_AD264(CardTask *a)
         case -1:
             break;
         case 0:
-            a->unk_24->unk_58 = (uptr)(a->unk_24->unk_94 + 4) - (uptr)a->unk_24->unk_94;
+            a->unk_24->unk_58 = (u32)((uptr)(a->unk_24->unk_94 + 4) - (uptr)a->unk_24->unk_94);
             a->unk_24->unk_4E = (a->unk_24->unk_4E & ~3) | 2;
-            a->unk_24->unk_50 = (uptr)(a->unk_24->unk_94 + 0x60) - (uptr)a->unk_24->unk_94;
+            a->unk_24->unk_50 = (u32)((uptr)(a->unk_24->unk_94 + 0x60) - (uptr)a->unk_24->unk_94);
             a->unk_24->unk_54 = (a->unk_24->unk_54 & ~3) | 2;
             a->unk_24->unk_56 = (a->unk_24->unk_56 & ~3) | 3;
             a->unk_24->unk_56 &= ~0xC;
@@ -5762,7 +5762,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                             do {
                                 res = CARDUnmount(arg0->unk_0);
                             } while (res == -1);
-                            fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 3613);
+                            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 3613);
                             arg0->unk_7 = 0;
                             arg0->unk_C = 0;
                             {
@@ -6064,7 +6064,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 case 0:
                     if (lbl_1_bss_7730C == 0) {
-                        uptr p = (uptr)fn_1_45D0((uptr)lbl_801A6410, card->unk_E4, "memcard.c", 4000);
+                        uptr p = (uptr)fn_1_45D0((int)lbl_801A6410, card->unk_E4, "memcard.c", 4000);
                         lbl_1_bss_7730C = p;
                         fn_80008BA8((void *)p, (void *)(arg0->unk_24->unk_94 + 0x2060), arg0->unk_24->unk_E4);
                     }
@@ -6134,7 +6134,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 }
                 if (arg0->unk_24->unk_4 != -1 && lbl_1_bss_7730C != 0) {
-                    fn_1_46B4((uptr)lbl_801A6410, (void *)(lbl_1_bss_7730C), "memcard.c", 4095);
+                    fn_1_46B4((int)lbl_801A6410, (void *)(lbl_1_bss_7730C), "memcard.c", 4095);
                     lbl_1_bss_7730C = 0;
                 }
                 break;
@@ -6238,7 +6238,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                             do {
                                 res = CARDUnmount(arg0->unk_0);
                             } while (res == -1);
-                            fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 4221);
+                            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 4221);
                             arg0->unk_7 = 0;
                             arg0->unk_C = 0;
                             {
@@ -6390,10 +6390,10 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 case 0: {
                     u8 *p = (u8 *)arg0->unk_24->unk_94;
-                    arg0->unk_24->unk_58 = (uptr)(p + 4) - (uptr)p;
+                    arg0->unk_24->unk_58 = (u32)((uptr)(p + 4) - (uptr)p);
                 }
                     arg0->unk_24->unk_4E = (arg0->unk_24->unk_4E & ~3) | 2;
-                    arg0->unk_24->unk_50 = (u32)(arg0->unk_24->unk_94 + 0x60) - arg0->unk_24->unk_94;
+                    arg0->unk_24->unk_50 = (u32)((uptr)((u8 *)arg0->unk_24->unk_94 + 0x60) - (uptr)arg0->unk_24->unk_94);
                     arg0->unk_24->unk_54 = (arg0->unk_24->unk_54 & ~3) | 2;
                     arg0->unk_24->unk_56 = (arg0->unk_24->unk_56 & ~3) | 3;
                     arg0->unk_24->unk_56 &= ~0xC;
@@ -6529,7 +6529,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     if (delayed == 0)
                         break;
                     lbl_1_bss_718B4 = arg0->unk_24->unk_4;
-                    fn_1_46B4((uptr)lbl_801A6410, (void *)arg0->unk_24, "memcard.c", 1004);
+                    fn_1_46B4((int)lbl_801A6410, (void *)arg0->unk_24, "memcard.c", 1004);
                     arg0->unk_24 = 0;
                     arg0->unk_2 = 0xFF;
                     arg0->unk_3 = 0xFF;
@@ -6547,7 +6547,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     lbl_1_bss_718B8 = 1;
                 } else if ((lbl_1_bss_9F8.unk_8 >> 8) & 1) {
                     lbl_1_bss_718B4 = arg0->unk_24->unk_4;
-                    fn_1_46B4((uptr)lbl_801A6410, (void *)arg0->unk_24, "memcard.c", 1004);
+                    fn_1_46B4((int)lbl_801A6410, (void *)arg0->unk_24, "memcard.c", 1004);
                     arg0->unk_24 = 0;
                     arg0->unk_2 = 0xFF;
                     arg0->unk_3 = 0xFF;
@@ -6635,7 +6635,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
                         B03CC_Work *wA;
                         while (CARDUnmount(arg0->unk_0) == -1) {
                         }
-                        fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x121e);
+                        fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x121e);
                         arg0->unk_7 = 0;
                         arg0->unk_C = 0;
                         wA = arg0->unk_24;
@@ -6685,7 +6685,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
                 B03CC_Work *wB;
                 while (CARDUnmount(arg0->unk_0) == -1) {
                 }
-                fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x1251);
+                fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x1251);
                 arg0->unk_7 = 0;
                 arg0->unk_C = 0;
                 wB = arg0->unk_24;
@@ -7150,7 +7150,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
                     B03CC_Work *wC;
                     while (CARDUnmount(arg0->unk_0) == -1) {
                     }
-                    fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x3c8);
+                    fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x3c8);
                     arg0->unk_7 = 0;
                     arg0->unk_C = 0;
                     wC = arg0->unk_24;
@@ -7162,7 +7162,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
                     arg0->unk_40 = arg0->unk_24->unk_14;
                 }
                 if ((arg0->unk_24->unk_8 & 0x20) == 0) {
-                    fn_1_46B4((uptr)lbl_801A6410, (void *)arg0->unk_24->unk_94, "memcard.c", 0x3d4);
+                    fn_1_46B4((int)lbl_801A6410, (void *)arg0->unk_24->unk_94, "memcard.c", 0x3d4);
                 }
                 if (arg0->unk_2 == 4) {
                     if (lbl_1_bss_716C0 != 0) {
@@ -7175,11 +7175,11 @@ void fn_1_B03CC(B03CC_State *arg0) {
                         lbl_1_bss_716C0 = 0;
                     }
                     if (arg0->unk_24->unk_DC != 0) {
-                        fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_24->unk_DC), "memcard.c", 0x3de);
+                        fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_24->unk_DC), "memcard.c", 0x3de);
                         arg0->unk_24->unk_DC = 0;
                     }
                 }
-                fn_1_46B4((uptr)lbl_801A6410, (void *)arg0->unk_24, "memcard.c", 0x3ec);
+                fn_1_46B4((int)lbl_801A6410, (void *)arg0->unk_24, "memcard.c", 0x3ec);
                 arg0->unk_24 = 0;
                 arg0->unk_2 = 0xff;
                 arg0->unk_3 = 0xff;
@@ -7223,7 +7223,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
             }
             if (flag != 0) {
                 lbl_1_bss_718B4 = arg0->unk_24->unk_4;
-                fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_24), "memcard.c", 0x3ec);
+                fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_24), "memcard.c", 0x3ec);
                 arg0->unk_24 = 0;
                 arg0->unk_2 = 0xff;
                 arg0->unk_3 = 0xff;
@@ -7242,7 +7242,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
             }
         } else if (PAD_BIT(lbl_1_bss_9F8.unk_8, 8)) {
             lbl_1_bss_718B4 = arg0->unk_24->unk_4;
-            fn_1_46B4((uptr)lbl_801A6410, (void *)(arg0->unk_24), "memcard.c", 0x3ec);
+            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_24), "memcard.c", 0x3ec);
             arg0->unk_24 = 0;
             arg0->unk_2 = 0xff;
             arg0->unk_3 = 0xff;
@@ -7419,7 +7419,7 @@ void fn_1_B171C(void *arg0) {
  char *end;
  game = fn_80019C48();
  prefix = lbl_1_rodata_4AE0[2].name;
- len = strlen(prefix);
+ len = (u32)strlen(prefix);
  end = ((char *)strstr((void *)p->unk_24->unk_20.fileName, (void *)(".dat")));
  if (!strncmp((char *)p->unk_24->unk_20.gameName, game, 4) &&
  !strncmp((char *)p->unk_24->unk_20.company, lbl_1_data_3CB50, 2) &&
@@ -7428,7 +7428,7 @@ void fn_1_B171C(void *arg0) {
  char *start;
  entry = &((McFile *)p->unk_24->unk_94)[p->unk_2D];
  start = p->unk_24->unk_20.fileName + len;
- size = end - start;
+ size = (u32)(end - start);
  strncpy((void *)entry->name, (void *)start, size); entry->name[size] = 0;
  entry->type = 2; entry->size = p->unk_24->unk_20.length; entry->time = p->unk_24->unk_20.time;
  p->unk_2D++;
@@ -7441,7 +7441,7 @@ void fn_1_B171C(void *arg0) {
  char *end;
  game = fn_80019C48();
  prefix = lbl_1_rodata_4AE0[4].name;
- len = strlen(prefix);
+ len = (u32)strlen(prefix);
  end = ((char *)strstr((void *)p->unk_24->unk_20.fileName, (void *)(".dat")));
  if (!strncmp((char *)p->unk_24->unk_20.gameName, game, 4) &&
  !strncmp((char *)p->unk_24->unk_20.company, lbl_1_data_3CB50, 2) &&
@@ -7451,7 +7451,7 @@ void fn_1_B171C(void *arg0) {
  char *start;
  entry = &((McFile *)p->unk_24->unk_94)[p->unk_2D];
  start = p->unk_24->unk_20.fileName + len;
- size = end - start;
+ size = (u32)(end - start);
  strncpy((void *)entry->name, (void *)start, size); entry->name[size] = 0;
  entry->type = 4; entry->size = p->unk_24->unk_20.length; entry->time = p->unk_24->unk_20.time;
  p->unk_2D++;
@@ -7464,7 +7464,7 @@ void fn_1_B171C(void *arg0) {
  char *end;
  game = fn_80019C48();
  prefix = lbl_1_rodata_4AE0[5].name;
- len = strlen(prefix);
+ len = (u32)strlen(prefix);
  end = ((char *)strstr((void *)p->unk_24->unk_20.fileName, (void *)(".dat")));
  if (!strncmp((char *)p->unk_24->unk_20.gameName, game, 4) &&
  !strncmp((char *)p->unk_24->unk_20.company, lbl_1_data_3CB50, 2) &&
@@ -7474,7 +7474,7 @@ void fn_1_B171C(void *arg0) {
  char *start;
  entry = &((McFile *)p->unk_24->unk_94)[p->unk_2D];
  start = p->unk_24->unk_20.fileName + len;
- size = end - start;
+ size = (u32)(end - start);
  strncpy((void *)entry->name, (void *)start, size); entry->name[size] = 0;
  entry->type = 5; entry->size = p->unk_24->unk_20.length; entry->time = p->unk_24->unk_20.time;
  p->unk_2D++;
@@ -8708,7 +8708,7 @@ void fn_1_B3900(fn_1_AAB98_Entry *arg0) {
             } else if (lbl_801A66B4 == 5) {
                 arg0->unk_3 = 5;
             } else {
-                state->unk_8 = f | 0x400;
+                state->unk_8 = (u32)(f | 0x400);
                 arg0->unk_3 = 1;
             }
             break;
@@ -9058,7 +9058,7 @@ void fn_1_B40C0(fn_1_AAB98_Entry *arg0)
                         entry = &((B40Entry *)s->unk_24->unk_94)[i];
                         if (entry != 0 && entry->unk_0 != 0) {
                             len = ((u32)strlen(entry->unk_8));
-                            suffix_len = end - ((u8 *)s->unk_24 + 0x20 + len);
+                            suffix_len = (u32)(end - ((u8 *)s->unk_24 + 0x20 + len));
                             if (strncmp((char *)&s->unk_24->unk_20, entry->unk_8, len) == 0) {
                                 if (entry->unk_C[0] == 0) {
                                     entry->unk_2C = 1;
@@ -10864,13 +10864,13 @@ int fn_1_B800C(s32 index) {
     fn_1_AAB98_Entry *card;
 
     card = &lbl_1_bss_716C8[index];
-    card->unk_C = (fn_1_45D0((uptr)lbl_801A6410, 0xA000, (void *)"memcard.c", 0x256D));
+    card->unk_C = (fn_1_45D0((int)lbl_801A6410, 0xA000, (void *)"memcard.c", 0x256D));
     do {
         status = fn_8002DFE0(index, card->unk_C, 0);
     } while (status == -1);
     if (status != 0 && status != -6) {
         if (card->unk_C != 0) {
-            fn_1_46B4((int)(uptr)lbl_801A6410, card->unk_C, "memcard.c", 0x2573);
+            fn_1_46B4((int)lbl_801A6410, card->unk_C, "memcard.c", 0x2573);
             card->unk_C = 0;
         }
         return status;
@@ -10895,7 +10895,7 @@ void fn_1_B80F0(s32 index) {
     }
 
     if (entry->unk_C != 0) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, entry->unk_C,
+        fn_1_46B4((int)lbl_801A6410, entry->unk_C,
                   "memcard.c", 0x258c);
         entry->unk_C = 0;
     }
@@ -11333,12 +11333,12 @@ return 0;
 void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
     fn_1_AAB98_Obj *work;
 
-    lbl_1_bss_716C8[idx].unk_24 = (void *)fn_1_4630((int)(uptr)lbl_801A6410, sizeof(fn_1_AAB98_Obj), "memcard.c", 0x2744);
+    lbl_1_bss_716C8[idx].unk_24 = (void *)fn_1_4630((int)lbl_801A6410, sizeof(fn_1_AAB98_Obj), "memcard.c", 0x2744);
     lbl_1_bss_716C8[idx].unk_2 = state;
     lbl_1_bss_716C8[idx].unk_24->unk_4 = arg3;
     lbl_1_bss_716C8[idx].unk_24->unk_0 = type;
     lbl_1_bss_716C8[idx].unk_24->unk_8C = &lbl_1_rodata_4AE0[type];
-    lbl_1_bss_716C8[idx].unk_24->unk_94 = (void *)fn_1_4630((int)(uptr)lbl_801A6410, 0xF0, "memcard.c", 0x2749);
+    lbl_1_bss_716C8[idx].unk_24->unk_94 = (void *)fn_1_4630((int)lbl_801A6410, 0xF0, "memcard.c", 0x2749);
     lbl_1_bss_716C8[idx].unk_24->unk_8 = 4;
     fn_1_AAF1C(&lbl_1_bss_716C8[idx]);
     lbl_1_bss_716C8[idx].unk_A = -1;
@@ -11347,7 +11347,7 @@ void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
     if (lbl_1_bss_716C8[idx].unk_C != 0) {
         while (CARDUnmount(lbl_1_bss_716C8[idx].unk_0) == -1) {
         }
-        fn_1_46B4((int)(uptr)lbl_801A6410, lbl_1_bss_716C8[idx].unk_C, "memcard.c", 0x3C8);
+        fn_1_46B4((int)lbl_801A6410, lbl_1_bss_716C8[idx].unk_C, "memcard.c", 0x3C8);
         lbl_1_bss_716C8[idx].unk_7 = 0;
         lbl_1_bss_716C8[idx].unk_C = 0;
         work = lbl_1_bss_716C8[idx].unk_24;
@@ -11359,7 +11359,7 @@ void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
         lbl_1_bss_716C8[idx].unk_40 = lbl_1_bss_716C8[idx].unk_24->unk_14;
     }
     if (!(lbl_1_bss_716C8[idx].unk_24->unk_8 & 0x20)) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24->unk_94, "memcard.c", 0x3D4);
+        fn_1_46B4((int)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24->unk_94, "memcard.c", 0x3D4);
     }
     if (lbl_1_bss_716C8[idx].unk_2 == 4) {
         if (lbl_1_bss_716C0 != 0) {
@@ -11371,11 +11371,11 @@ void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
             lbl_1_bss_716C0 = 0;
         }
         if (lbl_1_bss_716C8[idx].unk_24->unk_DC != 0) {
-            fn_1_46B4((int)(uptr)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24->unk_DC, "memcard.c", 0x3DE);
+            fn_1_46B4((int)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24->unk_DC, "memcard.c", 0x3DE);
             lbl_1_bss_716C8[idx].unk_24->unk_DC = 0;
         }
     }
-    fn_1_46B4((int)(uptr)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24, "memcard.c", 0x3EC);
+    fn_1_46B4((int)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24, "memcard.c", 0x3EC);
     lbl_1_bss_716C8[idx].unk_24 = 0;
     lbl_1_bss_716C8[idx].unk_2 = 0xFF;
     lbl_1_bss_716C8[idx].unk_3 = 0xFF;
@@ -11392,7 +11392,7 @@ void fn_1_B9904(s32 idx, u8 state, s32 type, u32 arg3) {
     lbl_1_bss_716C8[idx].unk_2A &= ~4;
 
     if (lbl_1_bss_716C8[idx].unk_24 != 0) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24, "memcard.c", 0x2750);
+        fn_1_46B4((int)lbl_801A6410, lbl_1_bss_716C8[idx].unk_24, "memcard.c", 0x2750);
         lbl_1_bss_716C8[idx].unk_24 = 0;
     }
 }
@@ -11423,7 +11423,7 @@ void fn_1_B9C38(s32 index) {
     slot = lbl_1_bss_77380[index];
     for (slot_index = 0; slot_index < 0x7f; slot_index++) {
         if (slot->info != 0) {
-            fn_1_46B4((int)(uptr)lbl_801A6410, slot->info, "memcard.c", 0x2776);
+            fn_1_46B4((int)lbl_801A6410, slot->info, "memcard.c", 0x2776);
         }
 
         slot->type = 0;
@@ -12134,7 +12134,7 @@ void fn_1_BB974(void *unused) {
 
 void fn_1_BC29C(void) {
     if (lbl_1_bss_7A380[0] != 0) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, (void *)(uptr)lbl_1_bss_7A380[0], "memcard.c", 0x2ad4);
+        fn_1_46B4((int)lbl_801A6410, (void *)(uptr)lbl_1_bss_7A380[0], "memcard.c", 0x2ad4);
         lbl_1_bss_7A380[0] = 0;
     }
     if (*(s16 *)&lbl_1_bss_960 != 2) {
@@ -13644,7 +13644,7 @@ void fn_1_C0510(Fn1C0510Obj *obj) {
     void *second;
 
     time = OSGetTime();
-    lbl_1_bss_7AB90[0] = __div2i(time, (s64)(OS_BUS_CLOCK >> 2));
+    lbl_1_bss_7AB90[0] = (u32)__div2i(time, (s64)(OS_BUS_CLOCK >> 2));
 
     if (obj->first != -1 && obj->second != -1) {
         first = &lbl_1_bss_77380[obj->first][obj->second];
@@ -13696,10 +13696,10 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
     size = (req->unk_C + 0x405F) & ~0x1FFF;
     if (size >= 0x6000) {
         small = 0;
-        lbl_1_bss_7A380[0] = ((void *)fn_1_4630((int)(uptr)lbl_801A6410, size, (void *)((const char *)"memcard.c"), 0x316F));
+        lbl_1_bss_7A380[0] = ((void *)fn_1_4630((int)lbl_801A6410, size, (void *)((const char *)"memcard.c"), 0x316F));
     } else {
         small = 1;
-        lbl_1_bss_7A380[0] = ((void *)fn_1_4630((int)(uptr)lbl_801A6410, 0x6000, (void *)((const char *)"memcard.c"), 0x3172));
+        lbl_1_bss_7A380[0] = ((void *)fn_1_4630((int)lbl_801A6410, 0x6000, (void *)((const char *)"memcard.c"), 0x3172));
     }
     buf = lbl_1_bss_7A380[0];
     OSTicksToCalendarTime(OSGetTime(), (void *)&ct);
@@ -13735,7 +13735,7 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
         icon = fn_1_C1CFC((void *)req->unk_8, 0x40, 0x40, 0.5f);
         fn_1_C23CC((void *)(buf + 0x60), 0x60, 0x20, (void *)icon, 0x20, 0x20, 0x40, 0);
         fn_80008BA8(buf + 0x1860, icon, 0x800);
-        fn_1_46B4((uptr)lbl_801A6410, (void *)icon, (const char *)"memcard.c", 0x31A3);
+        fn_1_46B4((int)lbl_801A6410, (void *)icon, (const char *)"memcard.c", 0x31A3);
         break;
     case 5:
         sprintf(date, (const char *)"%02d/%02d/%02d %02d:%02d", ct.year % 100, ct.mon + 1, ct.mday, ct.hour, ct.min);
@@ -13811,11 +13811,11 @@ void fn_1_C0B0C(MemcardRequest_C0B0C *req, void *unused1, void *unused2) {
     }
 
     if (req->unk_8 != 0) {
-        fn_1_46B4((int)(uptr)lbl_801A6410, (void *)(uptr)req->unk_8, "memcard.c", 0x31ea);
+        fn_1_46B4((int)lbl_801A6410, (void *)(uptr)req->unk_8, "memcard.c", 0x31ea);
         req->unk_8 = 0;
     }
     if (entry->info != 0) {
-        req->unk_8 = (uptr)fn_1_4630((int)(uptr)lbl_801A6410, req->unk_C, "memcard.c", 0x31ef);
+        req->unk_8 = (uptr)fn_1_4630((int)lbl_801A6410, req->unk_C, "memcard.c", 0x31ef);
         fn_80008BA8((void *)req->unk_8, (void *)entry->info, req->unk_C);
     } else {
         req->unk_8 = 0;
@@ -13841,7 +13841,7 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
     CalTime ct;
 
     size = second->size >= 0x6000 ? second->size : 0x6000;
-    buf = ((void *)fn_1_4630((int)(uptr)lbl_801A6410, size, (void *)((const char *)"memcard.c"), 0x320C));
+    buf = ((void *)fn_1_4630((int)lbl_801A6410, size, (void *)((const char *)"memcard.c"), 0x320C));
     lbl_1_bss_7A380[0] = buf;
     OSTicksToCalendarTime(OSGetTime(), (void *)&ct);
 
@@ -13873,7 +13873,7 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
         icon = fn_1_C1CFC((void *)second->info, 0x40, 0x40, 0.5f);
         fn_1_C23CC((void *)(buf + 0x60), 0x60, 0x20, (void *)icon, 0x20, 0x20, 0x40, 0);
         fn_80008BA8(buf + 0x1860, icon, 0x800);
-        fn_1_46B4((uptr)lbl_801A6410, (void *)icon, (const char *)"memcard.c", 0x322E);
+        fn_1_46B4((int)lbl_801A6410, (void *)icon, (const char *)"memcard.c", 0x322E);
     } else {
         sprintf(date, (const char *)"%02d/%02d/%02d %02d:%02d", ct.year % 100, ct.mon + 1, ct.mday, ct.hour, ct.min);
         strncpy((void *)name, (void *)((char *)second->name), 8);
@@ -13975,7 +13975,7 @@ void fn_1_C1394(McState *state) {
     state->unk_22 = 3;
 
     if (lbl_1_bss_7A380 != NULL) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)lbl_1_bss_7A380, "memcard.c", 0x3291);
+        fn_1_46B4((int)lbl_801A6410, (void *)lbl_1_bss_7A380, "memcard.c", 0x3291);
         lbl_1_bss_7A380 = NULL;
     }
 
@@ -13985,7 +13985,7 @@ void fn_1_C1394(McState *state) {
             card.value = state->unk_16;
             for (slot.value = 0; (s32)slot.value < 127; slot.value++) {
                 if (lbl_1_bss_77380[card.value][slot.value].info != 0) {
-                    fn_1_46B4((uptr)lbl_801A6410, (void *)(lbl_1_bss_77380[card.value][slot.value].info), "memcard.c", 0x2776);
+                    fn_1_46B4((int)lbl_801A6410, (void *)(lbl_1_bss_77380[card.value][slot.value].info), "memcard.c", 0x2776);
                 }
                 lbl_1_bss_77380[card.value][slot.value].type = 0;
                 lbl_1_bss_77380[card.value][slot.value].name[0] = 0;
@@ -14098,10 +14098,10 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	}
 
 	if ((file->info) != 0) {
-		fn_1_46B4((uptr)lbl_801A6410, (void *)file->info, "memcard.c", 0x32E5);
+		fn_1_46B4((int)lbl_801A6410, (void *)file->info, "memcard.c", 0x32E5);
 		file->info = 0;
 	}
-	file->info = (void *)fn_1_4630((int)(uptr)lbl_801A6410, val, "memcard.c", 0x32E8);
+	file->info = (void *)fn_1_4630((int)lbl_801A6410, val, "memcard.c", 0x32E8);
 	if (prev->info != 0) {
 		fn_80008BA8((void *)((uptr)(file->info)), (void *)((uptr)prev->info), val);
 	}
@@ -14118,7 +14118,7 @@ void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2) {
     int which;
 
     if (arg1->info != 0) {
-        fn_1_46B4((uptr)lbl_801A6410, arg1->info, (void *)"memcard.c", 0x32F8);
+        fn_1_46B4((int)lbl_801A6410, arg1->info, (void *)"memcard.c", 0x32F8);
         arg1->info = 0;
     }
     for (i = 0; i < 127; i++) {
@@ -14182,12 +14182,12 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
 
     n = w * h;
     size = scale * (scale * n);
-    out = fn_1_45D0((uptr)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3328);
-    tmp = fn_1_45D0((uptr)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3329);
-    red = fn_1_45D0((uptr)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332B);
-    green = fn_1_45D0((uptr)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332C);
-    blue = fn_1_45D0((uptr)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332D);
-    alpha = fn_1_45D0((uptr)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332E);
+    out = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3328);
+    tmp = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3329);
+    red = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332B);
+    green = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332C);
+    blue = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332D);
+    alpha = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332E);
 
     dst = tmp;
     p = src;
@@ -14262,11 +14262,11 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
         }
     }
 
-    fn_1_46B4((uptr)lbl_801A6410, (void *)alpha, (void *)"memcard.c", 0x3380);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)blue, (void *)"memcard.c", 0x3381);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)green, (void *)"memcard.c", 0x3382);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)red, (void *)"memcard.c", 0x3383);
-    fn_1_46B4((uptr)lbl_801A6410, (void *)tmp, (void *)"memcard.c", 0x3385);
+    fn_1_46B4((int)lbl_801A6410, (void *)alpha, (void *)"memcard.c", 0x3380);
+    fn_1_46B4((int)lbl_801A6410, (void *)blue, (void *)"memcard.c", 0x3381);
+    fn_1_46B4((int)lbl_801A6410, (void *)green, (void *)"memcard.c", 0x3382);
+    fn_1_46B4((int)lbl_801A6410, (void *)red, (void *)"memcard.c", 0x3383);
+    fn_1_46B4((int)lbl_801A6410, (void *)tmp, (void *)"memcard.c", 0x3385);
     return out;
 }
 /* fzgx:end fn_1_C1CFC */
@@ -14842,7 +14842,7 @@ void fn_1_C37A0(void) {
     }
 
     chan = lbl_1_bss_718B1;
-    workArea = (uptr)fn_1_4630((int)(uptr)lbl_801A6410, 0xA000, "memcard.c", 0x3594);
+    workArea = (uptr)fn_1_4630((int)lbl_801A6410, 0xA000, "memcard.c", 0x3594);
 
     do {
         res = ((s32)CARDGetResultCode(chan));
@@ -14858,7 +14858,7 @@ void fn_1_C37A0(void) {
 
     if (res != 0) {
         if (workArea != 0) {
-            fn_1_46B4((uptr)lbl_801A6410, (void *)(uptr)workArea, "memcard.c", 0x35ab);
+            fn_1_46B4((int)lbl_801A6410, (void *)(uptr)workArea, "memcard.c", 0x35ab);
         }
         lbl_1_bss_772C8[0] = 0;
         return;
@@ -14877,7 +14877,7 @@ void fn_1_C37A0(void) {
         } while (res == -1);
 
         if (workArea != 0) {
-            fn_1_46B4((uptr)lbl_801A6410, (void *)(uptr)workArea, "memcard.c", 0x35c2);
+            fn_1_46B4((int)lbl_801A6410, (void *)(uptr)workArea, "memcard.c", 0x35c2);
         }
         lbl_1_bss_772C8[0] = 0;
         return;
@@ -14909,7 +14909,7 @@ void fn_1_C37A0(void) {
     } while (res == -1);
 
     if (workArea != 0) {
-        fn_1_46B4((uptr)lbl_801A6410, (void *)(uptr)workArea, "memcard.c", 0x35ef);
+        fn_1_46B4((int)lbl_801A6410, (void *)(uptr)workArea, "memcard.c", 0x35ef);
     }
     lbl_1_bss_772C8[0] = 0;
 }

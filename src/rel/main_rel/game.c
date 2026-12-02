@@ -5088,7 +5088,7 @@ extern void fn_1_E38D4(void);
 extern void fn_1_E39F0(void);
 extern void fn_1_E49D4(void);
 extern void fn_1_E95B4(void);
-extern void fn_1_E9770(u32 a, u32 b, u8 race_type, u8 course);
+extern void fn_1_E9770(uptr a, uptr b, u8 race_type, u8 course);
 extern u16 fn_1_E9CFC(void);
 extern void fn_1_EA314(s32);
 extern void fn_1_EB074(s32);
@@ -5298,7 +5298,7 @@ extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_968;
 extern u16 lbl_1_bss_96A;
 #endif
-extern char lbl_1_bss_9C;
+extern char lbl_1_bss_9C[12];
 extern u8 lbl_1_data_1A2B4[];
 extern u8 lbl_1_data_1EA28[12];
 extern void *lbl_1_data_2A8D8[21];
@@ -5367,7 +5367,7 @@ extern size_t strlen(const char *str);
 
 void fn_1_2C768(u32 *arg0);
 void fn_1_2C7C4(u8 *value, const u8 *target, int step);
-u32 fn_1_2C908(void);
+uptr fn_1_2C908(void);
 s32 fn_1_2C97C(void);
 void fn_1_2CBAC(void);
 void fn_1_2D038(void);
@@ -5500,7 +5500,7 @@ u32 fn_1_3FC8C(void);
 u8 fn_1_3FC9C(void);
 void fn_1_3FCB0(s32 value);
 void fn_1_3FCD4(u32 mask);
-u32 fn_1_3FCF8(void);
+void fn_1_3FCF8(void);
 void fn_1_3FDA8(uptr arg0, uptr arg1);
 void fn_1_3FF90(void);
 int fn_1_4017C(void);
@@ -5988,8 +5988,8 @@ void fn_1_2C7C4(u8 *value, const u8 *target, int step) {
 /* fzgx:end fn_1_2C7C4 */
 
 /* fzgx:begin fn_1_2C908 */
-u32 fn_1_2C908(void) {
-    u32 result = fn_1_4C10();
+uptr fn_1_2C908(void) {
+    uptr result = fn_1_4C10();
     if ((s32)result == 0) {
         lbl_1_bss_50E8 = 42;
         lbl_1_bss_3C30.unk_0 |= 0x1000;
@@ -7117,7 +7117,7 @@ s32 lbl_1_bss_25BA0 = 0;
 s32 lbl_1_bss_25BA4 = 0;
 
 static void game_start_gameover_event(void) {
-    u32 old;
+    uptr old;
 
     lbl_1_bss_25BA4 = 1;
     old = fn_1_435C(lbl_1_bss_5100);
@@ -7983,7 +7983,7 @@ void fn_1_30824(void)
 
 static void game_goto_setting(void)
 {
-    s32 heap;
+    uptr heap;
     GameCar *car;
 
     if (lbl_1_bss_25BA0 != 0) {
@@ -8082,7 +8082,7 @@ static inline void fn_1_3B7D4_copy(Obj3C30 *gs)
 
 static void game_goto_next_stage(void)
 {
-    s32 heap;
+    uptr heap;
     GameCar *car;
 
     if (lbl_1_bss_25BA0 != 0) {
@@ -8181,9 +8181,9 @@ void fn_1_3129C(s32 arg)
 /* Obj3C30: see Obj3C30 */
 /* RaceBuf: see RaceBuf */
 
-static void game_restart(sptr mode)
+static void game_restart(s32 mode)
 {
-    s32 heap;
+    uptr heap;
     GameCar *car;
 
     if (lbl_1_bss_25BA0 != 0) {
@@ -8207,7 +8207,7 @@ static void game_restart(sptr mode)
     fn_1_3F8D0();
     lbl_1_bss_25E8C = 0x3C;
     heap = fn_1_435C(lbl_1_bss_5100);
-    fn_1_3F8C("GameRestart_gap", fn_1_3129C, (void *)mode, 2);
+    fn_1_3F8C("GameRestart_gap", fn_1_3129C, (void *)(sptr)mode, 2);
     fn_1_435C(heap);
 }
 
@@ -9985,7 +9985,7 @@ void fn_1_36330(void) {
     fn_1_4010(lbl_1_bss_26C38, (void *)fn_1_3514C);
     fn_1_44A4();
     if (lbl_1_data_5B7C == 5) {
-        lbl_1_bss_26C3C = lbl_1_rodata_0[(s8)lbl_1_bss_9C] + 0x630000;
+        lbl_1_bss_26C3C = lbl_1_rodata_0[(s8)lbl_1_bss_9C[0]] + 0x630000;
     } else if (lbl_1_data_5B7C == 0) {
         lbl_1_bss_26C3C = 0xA00000;
     } else {
@@ -10005,7 +10005,7 @@ void fn_1_36330(void) {
     } else if (lbl_1_data_5B7C == 2) {
         lbl_1_bss_26C44 = 0x190440;
     } else if (lbl_1_data_5B7C == 5) {
-        lbl_1_bss_26C44 = lbl_1_rodata_28[(s8)lbl_1_bss_9C] + 0x601100;
+        lbl_1_bss_26C44 = lbl_1_rodata_28[(s8)lbl_1_bss_9C[0]] + 0x601100;
     } else {
         lbl_1_bss_26C44 = 0x601100;
     }
@@ -13135,10 +13135,9 @@ void fn_1_3FCD4(u32 mask) {
 /* fzgx:end fn_1_3FCD4 */
 
 /* fzgx:begin fn_1_3FCF8 */
-u32 fn_1_3FCF8(void) {
+void fn_1_3FCF8(void) {
     u32 v0;
     uptr v1;
-    u32 t0;
     (*(Obj3C30 *)&lbl_1_bss_3C30).unk_1480[0] = 0;
     (*(Obj3C30 *)&lbl_1_bss_3C30).unk_1478[0] = 0;
     (*(Obj3C30 *)&lbl_1_bss_3C30).unk_1480[1] = 0;
@@ -13170,9 +13169,7 @@ u32 fn_1_3FCF8(void) {
     v1 = (v1 + 6 * sizeof(GamePlayer));
     }
     v1 = 0x80000000;
-    t0 = fn_800075AC(v1, 8192, 1);
-    v1 = t0;
-    return v1;
+    fn_800075AC(v1, 8192, 1);
 }
 /* fzgx:end fn_1_3FCF8 */
 
@@ -13238,8 +13235,8 @@ done:
 
 /* fzgx:begin fn_1_3FF90 */
 void fn_1_3FF90(void) {
-    u32 bss_25b88;
-    u32 bss_25ca4;
+    uptr bss_25b88;
+    uptr bss_25ca4;
     int flag;
 
     bss_25ca4 = lbl_1_bss_25CA4;
@@ -13643,7 +13640,7 @@ s32 fn_1_40B20(void) {
     u8 v;
 
     if (lbl_1_bss_3C30.unk_5 == 5) {
-        return *(s8 *)(&lbl_1_bss_9C + 6);
+        return *(s8 *)(lbl_1_bss_9C + 6);
     }
     if (lbl_1_bss_3C30.unk_5 != 1) {
         return -1;

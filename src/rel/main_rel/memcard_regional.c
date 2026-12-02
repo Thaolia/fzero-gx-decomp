@@ -154,7 +154,7 @@ void fn_1_ABDB8(fn_1_AAB98_Entry *arg) {
 /* fzgx:end fn_1_ABDB8 */
 
 /* fzgx:begin fn_1_ABE14 */
-extern s32 fn_8002C0A0(u8 id);
+extern s32 fn_8002C0A0(s32 id);
 
 void fn_1_ABE14(fn_1_AAB98_Entry *arg) {
     arg->unk_24->unk_2 = 300;
@@ -176,7 +176,7 @@ struct fn_1_ABE88_Arg0 {
 
 
 extern s32 CARDGetResultCode(s32);
-extern u32 fn_8002C0A0(u32);
+extern s32 fn_8002C0A0(s32);
 
 
 void fn_1_ABE88(fn_1_AAB98_Entry *arg0) {
@@ -226,7 +226,7 @@ void fn_1_ABF44(fn_1_AAB98_Entry *arg) {
 
 
 extern s32 CARDGetResultCode(s32);
-extern u32 fn_8002C0A0(u32);
+extern s32 fn_8002C0A0(s32);
 
 void fn_1_AC000(fn_1_AAB98_Entry *target) {
     f32 numerator;

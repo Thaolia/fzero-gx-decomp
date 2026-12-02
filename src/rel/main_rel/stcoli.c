@@ -149,6 +149,10 @@ void fn_1_1384C(Fn1_1384C_List **arg0) {
 /* fzgx:end fn_1_1384C */
 
 /* fzgx:begin fn_1_13A28 */
+/* Retail relocates a segment's collider tree in place: each node's pointers at +4, +8 and +0x10, and
+ * the nine key-table pointers (+0x24..+0x44) of the record at +4 (ColiNode, ColiNodeCfg). Pointer
+ * slots of that size do not exist outside MWCC; the host path (coli_build_node) rebuilds the tree
+ * instead and never calls this. */
 void fn_1_13A28(Fn1_13A28 *arg0, sptr arg1) {
     Fn1_13A28 *child;
 
@@ -226,7 +230,7 @@ typedef struct ColiDiscObject {
     u32 ox, oy, oz;
     u32 unk_24;
     u32 banks0[14];
-    u8 pad_60[0x10];
+    u32 x0, z0, sx, sz;
     s32 columns;
     s32 rows;
     u32 unk_78;
@@ -281,14 +285,40 @@ typedef struct ColiDiscSub54Anim {
 } ColiDiscSub54Anim;
 
 typedef struct ColiDiscSub54 {
-    u8 pad_0[8];
+    u32 flags;
+    u8 pad_4[4];
     u32 unk_8;
-    u8 pad_C[0x24];
+    u32 pos[3];
+    u16 rx, ry, rz, mask;
+    u32 scale[3];
+    u8 pad_2C[4];
     u32 unk_30;
     u32 unk_34;
     u32 unk_38;
     u32 unk_3C;
 } ColiDiscSub54;
+
+typedef struct ColiDiscXform {
+    u32 ptrs[4];
+    u32 pos[3];
+    u16 rx, ry, rz, pad_22;
+    u32 scale[3];
+} ColiDiscXform;
+
+typedef struct ColiDiscNode {
+    u32 flags;
+    u32 cfg;
+    u32 unk_8;
+    s32 count;
+    u32 entries;
+    u32 pad_14[7];
+    u32 unk_30;
+    u32 pad_34[2];
+    u32 unk_3C;
+    u32 unk_40;
+    u32 pad_44[2];
+    s32 unk_4C;
+} ColiDiscNode;
 
 typedef struct ColiDiscElem {
     u32 unk_0;
@@ -403,6 +433,8 @@ CHECK_SIZE_FIXED(ColiDiscModelRef, 0xC);
 CHECK_SIZE_FIXED(ColiDiscObject, 0x4B0);
 CHECK_SIZE_FIXED(ColiDiscSub54Anim, 0x124);
 CHECK_SIZE_FIXED(ColiDiscSub54, 0x40);
+CHECK_SIZE_FIXED(ColiDiscXform, 0x30);
+CHECK_SIZE_FIXED(ColiDiscNode, 0x50);
 CHECK_SIZE_FIXED(ColiDiscElem, 0x10);
 CHECK_SIZE_FIXED(ColiDiscGroup, 0x10);
 CHECK_SIZE_FIXED(ColiDiscRec70, 0x70);
@@ -411,8 +443,10 @@ CHECK_SIZE_FIXED(ColiDiscRec38, 0x38);
 CHECK_SIZE_FIXED(ColiDiscHeader, 0xD8);
 
 #if !FZGX_RETAIL_LAYOUT
-/* Host copy of the file: records are rebuilt with real pointers (the blobs they point to stay in
- * the loaded buffer, still big-endian), so nothing is relocated in place. */
+/* Host copy of the file: records are rebuilt with real pointers, so nothing is relocated in place.
+ * The data blobs the records point to stay in the loaded buffer and are converted to native byte
+ * order in place, once each (coli_take: the file is full of shared and nested blobs). Fields whose
+ * type the retail readers do not show are left as they are and are named in coli_course.h. */
 typedef struct ColiHostBlock {
     struct ColiHostBlock *next;
     u32 pad[2];
@@ -420,6 +454,9 @@ typedef struct ColiHostBlock {
 
 static ColiHostBlock *stcoli_blocks;
 static u8 *stcoli_disc;
+static u32 stcoli_size;
+/* One bit per 16-bit unit of the file: set once that unit holds a native value. */
+static u8 *stcoli_done;
 
 static void *coli_host_alloc(s32 count, u32 size) {
     u32 bytes = (count > 0 ? (u32)count : 0) * size;
@@ -441,6 +478,147 @@ static void *coli_host_alloc(s32 count, u32 size) {
 #define COLI_P(off) ((void *)(stcoli_disc + (off)))
 #define COLI_RP(off) ((off) != 0 ? COLI_P(off) : NULL)
 
+/* Is [p, p + bytes) inside the loaded file? */
+static s32 coli_inside(const void *p, u32 bytes) {
+    uptr off = (uptr)p - (uptr)stcoli_disc;
+
+    return (uptr)p >= (uptr)stcoli_disc && off <= stcoli_size && bytes <= stcoli_size - off;
+}
+
+static s32 coli_is_done(const void *p) {
+    u32 unit = (u32)((const u8 *)p - stcoli_disc) >> 1;
+
+    return (stcoli_done[unit >> 3] >> (unit & 7)) & 1;
+}
+
+/* Claims the 16-bit unit (or the word) at p for conversion: 1 the first time, 0 when it was
+ * converted before or lies outside the file. */
+static s32 coli_take(const void *p, u32 bytes) {
+    u32 unit;
+
+    if (!coli_inside(p, bytes) || coli_is_done(p)) {
+        return 0;
+    }
+    unit = (u32)((const u8 *)p - stcoli_disc) >> 1;
+    stcoli_done[unit >> 3] |= (u8)(1 << (unit & 7));
+    if (bytes == 4) {
+        unit++;
+        stcoli_done[unit >> 3] |= (u8)(1 << (unit & 7));
+    }
+    return 1;
+}
+
+static void coli_put32(void *p, u32 v) {
+    const u8 *s = (const u8 *)&v;
+    u8 *d = (u8 *)p;
+
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+}
+
+static void coli_put16(void *p, u16 v) {
+    const u8 *s = (const u8 *)&v;
+    u8 *d = (u8 *)p;
+
+    d[0] = s[0];
+    d[1] = s[1];
+}
+
+/* A big-endian halfword of the file as it is now (converted or not). */
+static u16 coli_rd16(const void *p) {
+    u16 v;
+    const u8 *s = (const u8 *)p;
+
+    if (!coli_is_done(p)) {
+        return FZGX_BE16_LOAD(p);
+    }
+    ((u8 *)&v)[0] = s[0];
+    ((u8 *)&v)[1] = s[1];
+    return v;
+}
+
+/* Converts one 32-bit value (s32, u32 or f32: the same byte swap) to native order. */
+static void coli_w32(void *p) {
+    if (coli_take(p, 4)) {
+        coli_put32(p, FZGX_BE32_LOAD(p));
+    }
+}
+
+static void coli_w16(void *p) {
+    if (coli_take(p, 2)) {
+        coli_put16(p, FZGX_BE16_LOAD(p));
+    }
+}
+
+static void coli_words(void *p, u32 count) {
+    u32 k;
+
+    for (k = 0; k < count; k++) {
+        coli_w32((u32 *)p + k);
+    }
+}
+
+static void coli_keys(ColiKey *keys, s32 count) {
+    if (keys != NULL && count > 0) {
+        coli_words(keys, (u32)count * (sizeof(ColiKey) / 4));
+    }
+}
+
+/* A run of s16 indices ended by a negative one: converts it and returns its largest index. */
+static s32 coli_list(void *list) {
+    u16 *h = list;
+    s32 largest = -1;
+    u32 k;
+
+    for (k = 0; coli_inside(&h[k], 2); k++) {
+        s16 v = (s16)coli_rd16(&h[k]);
+
+        coli_w16(&h[k]);
+        if (v < 0) {
+            break;
+        }
+        if (v > largest) {
+            largest = v;
+        }
+    }
+    return largest;
+}
+
+/* The cells' list tables and, once their largest index is known, the polygons they index. */
+static void coli_build_lists(s16 **dst[14], const u32 *src, s32 cells, void *polys, u32 polyWords) {
+    s32 largest = -1;
+    s32 j;
+    s32 k;
+    s32 n;
+
+    for (j = 0; j < 14; j++) {
+        u32 off = FZGX_BE32_LOAD(&src[j]);
+        const u32 *srcList;
+
+        if (off == 0) {
+            continue;
+        }
+        srcList = COLI_P(off);
+        dst[j] = COLI_NEW(cells, s16 *);
+        for (k = 0; k < cells; k++) {
+            u32 lo = FZGX_BE32_LOAD(&srcList[k]);
+
+            if (lo != 0) {
+                dst[j][k] = COLI_P(lo);
+                n = coli_list(dst[j][k]);
+                if (n > largest) {
+                    largest = n;
+                }
+            }
+        }
+    }
+    if (polys != NULL) {
+        coli_words(polys, (u32)(largest + 1) * polyWords);
+    }
+}
+
 static ColiAnim *coli_build_anim(u32 off, s32 always) {
     const ColiDiscAnim *src = COLI_P(off);
     ColiAnim *dst = COLI_NEW(1, ColiAnim);
@@ -451,6 +629,7 @@ static ColiAnim *coli_build_anim(u32 off, s32 always) {
 
         dst->tracks[t].count = DS(src->tracks[t].count);
         dst->tracks[t].keys = always ? COLI_P(keys) : COLI_RP(keys);
+        coli_keys(dst->tracks[t].keys, dst->tracks[t].count);
     }
     return dst;
 }
@@ -470,6 +649,9 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     s32 j;
     s32 cells = DS(src->columns) * DS(src->rows);
 
+    if (cells < 0) {
+        cells = 0;
+    }
     dst->x = DF(src->x);
     dst->y = DF(src->y);
     dst->z = DF(src->z);
@@ -479,6 +661,10 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     dst->ox = DF(src->ox);
     dst->oy = DF(src->oy);
     dst->oz = DF(src->oz);
+    dst->x0 = DF(src->x0);
+    dst->z0 = DF(src->z0);
+    dst->sx = DF(src->sx);
+    dst->sz = DF(src->sz);
     dst->columns = DS(src->columns);
     dst->rows = DS(src->rows);
     dst->flags = DU(src->flags);
@@ -487,18 +673,10 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     if (DU(src->anim) != 0) {
         dst->anim = coli_build_anim(DU(src->anim), 0);
     }
-    dst->unk_24 = COLI_RP(DU(src->unk_24));
-    for (j = 0; j < 14; j++) {
-        if (DU(src->banks0[j]) != 0) {
-            dst->banks0[j] = coli_build_ptr_array(DU(src->banks0[j]), cells);
-        }
-    }
-    dst->unk_78 = COLI_RP(DU(src->unk_78));
-    for (j = 0; j < 14; j++) {
-        if (DU(src->banks1[j]) != 0) {
-            dst->banks1[j] = coli_build_ptr_array(DU(src->banks1[j]), cells);
-        }
-    }
+    dst->polys58 = COLI_RP(DU(src->unk_24));
+    coli_build_lists(dst->lists58, src->banks0, cells, dst->polys58, sizeof(ColiPoly3) / 4);
+    dst->polys70 = COLI_RP(DU(src->unk_78));
+    coli_build_lists(dst->lists70, src->banks1, cells, dst->polys70, sizeof(ColiPoly4) / 4);
     dst->unk_B8 = COLI_RP(DU(src->unk_B8));
     dst->unk_C0 = COLI_RP(DU(src->unk_C0));
     dst->unk_C8 = COLI_RP(DU(src->unk_C8));
@@ -519,7 +697,18 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
 }
 
 static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
+    dst->flags = DU(src->flags);
     dst->unk_8 = COLI_P(DU(src->unk_8));
+    dst->pos.x = FZGX_BE_F32_LOAD(&src->pos[0]);
+    dst->pos.y = FZGX_BE_F32_LOAD(&src->pos[1]);
+    dst->pos.z = FZGX_BE_F32_LOAD(&src->pos[2]);
+    dst->rx = (s16)DH(src->rx);
+    dst->ry = (s16)DH(src->ry);
+    dst->rz = (s16)DH(src->rz);
+    dst->mask = DH(src->mask);
+    dst->scale.x = FZGX_BE_F32_LOAD(&src->scale[0]);
+    dst->scale.y = FZGX_BE_F32_LOAD(&src->scale[1]);
+    dst->scale.z = FZGX_BE_F32_LOAD(&src->scale[2]);
     if (DU(src->unk_30) != 0) {
         const ColiDiscSub54Anim *a = COLI_P(DU(src->unk_30));
         ColiSub54Anim *h = COLI_NEW(1, ColiSub54Anim);
@@ -538,31 +727,99 @@ static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
         dst->unk_30 = h;
     }
     if (DU(src->unk_34) != 0) {
-        const u32 *w = COLI_P(DU(src->unk_34));
+        const ColiDiscXform *x = COLI_P(DU(src->unk_34));
         ColiSub54Ptrs *h = COLI_NEW(1, ColiSub54Ptrs);
 
-        h->unk_0 = COLI_RP(FZGX_BE32_LOAD(&w[0]));
-        h->unk_4 = COLI_RP(FZGX_BE32_LOAD(&w[1]));
-        h->unk_8 = COLI_RP(FZGX_BE32_LOAD(&w[2]));
-        h->unk_C = COLI_RP(FZGX_BE32_LOAD(&w[3]));
+        h->unk_0 = COLI_RP(DU(x->ptrs[0]));
+        h->unk_4 = COLI_RP(DU(x->ptrs[1]));
+        h->unk_8 = COLI_RP(DU(x->ptrs[2]));
+        h->unk_C = COLI_RP(DU(x->ptrs[3]));
+        h->pos.x = FZGX_BE_F32_LOAD(&x->pos[0]);
+        h->pos.y = FZGX_BE_F32_LOAD(&x->pos[1]);
+        h->pos.z = FZGX_BE_F32_LOAD(&x->pos[2]);
+        h->rx = (s16)DH(x->rx);
+        h->ry = (s16)DH(x->ry);
+        h->rz = (s16)DH(x->rz);
+        h->scale.x = FZGX_BE_F32_LOAD(&x->scale[0]);
+        h->scale.y = FZGX_BE_F32_LOAD(&x->scale[1]);
+        h->scale.z = FZGX_BE_F32_LOAD(&x->scale[2]);
         dst->unk_34 = h;
     }
     if (DU(src->unk_38) != 0) {
         const u32 *w = COLI_P(DU(src->unk_38));
         ColiSub54C *h = COLI_NEW(1, ColiSub54C);
 
+        h->unk_0 = FZGX_BE32_LOAD(&w[0]);
+        h->unk_8 = FZGX_BE32_LOAD(&w[2]);
         h->unk_C = COLI_RP(FZGX_BE32_LOAD(&w[3]));
         dst->unk_38 = h;
     }
     dst->unk_3C = COLI_RP(DU(src->unk_3C));
+    coli_words(dst->unk_3C, dst->unk_3C != NULL ? 12 : 0);
 }
 
-static void coli_build_host(void *disc) {
+/* The 0x50-byte nodes of a segment's collider tree (retail: fn_1_13A28 relocates their pointers in
+ * place). Each node's `cfg` is rebuilt with its key tables converted; the record at `unk_8` is only
+ * read at +0x30 by the retail readers, so that word is converted and the rest of it is not. */
+static void coli_build_node(ColiNode *dst, const ColiDiscNode *src, s32 depth) {
+    s32 count = DS(src->count);
+    u32 k;
+
+    dst->flags = DU(src->flags);
+    dst->count = count;
+    dst->fx = FZGX_BE_F32_LOAD(&src->pad_14[0]);
+    dst->fy = FZGX_BE_F32_LOAD(&src->pad_14[1]);
+    dst->fz = FZGX_BE_F32_LOAD(&src->pad_14[2]);
+    dst->rxv = FZGX_BE_F32_LOAD(&src->pad_14[3]);
+    dst->ryv = FZGX_BE_F32_LOAD(&src->pad_14[4]);
+    dst->rzv = FZGX_BE_F32_LOAD(&src->pad_14[5]);
+    dst->sxv = FZGX_BE_F32_LOAD(&src->pad_14[6]);
+    dst->syv = DF(src->unk_30);
+    dst->szv = FZGX_BE_F32_LOAD(&src->pad_34[0]);
+    coli_put32(dst->pad_38, FZGX_BE32_LOAD(&src->pad_34[1]));
+    dst->unk_3C = DF(src->unk_3C);
+    dst->unk_40 = DF(src->unk_40);
+    coli_put32(dst->pad_44, FZGX_BE32_LOAD(&src->pad_44[0]));
+    coli_put32(dst->pad_44 + 4, FZGX_BE32_LOAD(&src->pad_44[1]));
+    dst->unk_4C = DS(src->unk_4C);
+    dst->unk_8 = COLI_RP(DU(src->unk_8));
+    if (dst->unk_8 != NULL) {
+        coli_w32((u8 *)dst->unk_8 + 0x30);
+    }
+    if (DU(src->cfg) != 0) {
+        const u32 *c = COLI_P(DU(src->cfg));
+        ColiNodeCfg *cfg = COLI_NEW(1, ColiNodeCfg);
+
+        if (coli_inside(c, 9 * 8)) {
+            for (k = 0; k < 9; k++) {
+                cfg->counts[k] = (s32)FZGX_BE32_LOAD(&c[k]);
+                cfg->keys[k] = COLI_RP(FZGX_BE32_LOAD(&c[9 + k]));
+                coli_keys(cfg->keys[k], cfg->counts[k]);
+            }
+        }
+        dst->cfg = cfg;
+    }
+    if (DU(src->entries) != 0 && count > 0 && depth < 32) {
+        const ColiDiscNode *e = COLI_P(DU(src->entries));
+        s32 i;
+
+        if (coli_inside(e, (u32)count * sizeof(ColiDiscNode))) {
+            dst->entries = COLI_NEW(count, ColiNode);
+            for (i = 0; i < count; i++) {
+                coli_build_node(&dst->entries[i], &e[i], depth + 1);
+            }
+        }
+    }
+}
+
+static void coli_build_host(void *disc, u32 size) {
     const ColiDiscHeader *src = disc;
     ColiHeader *dst;
     s32 i;
 
     stcoli_disc = disc;
+    stcoli_size = size;
+    stcoli_done = coli_host_alloc((s32)(size / 16 + 1), 1);
     dst = COLI_NEW(1, ColiHeader);
     lbl_1_bss_3BE0 = dst;
     dst->unk_0 = DF(src->unk_0);
@@ -592,13 +849,33 @@ static void coli_build_host(void *disc) {
 
     if (DU(src->models) != 0) {
         const ColiDiscModelRef *m = COLI_P(DU(src->models));
+        u32 prevTree = 0;
+        ColiNode *prev = NULL;
 
         dst->models = COLI_NEW(dst->modelCount, ColiModelRef);
         for (i = 0; i < dst->modelCount; i++) {
+            u32 tree = DU(m[i].unk_8);
+            s32 k;
+
             dst->models[i].count = DS(m[i].count);
             dst->models[i].base = COLI_RP(DU(m[i].base));
-            /* Model trees (fn_1_13A28's in-place relocation) are not rebuilt: see the report. */
-            dst->models[i].unk_8 = COLI_RP(DU(m[i].unk_8));
+            if (dst->models[i].base != NULL) {
+                for (k = 0; k < dst->models[i].count; k++) {
+                    coli_words(&dst->models[i].base[k], 0x4C / 4);
+                }
+            }
+            /* Retail relocates a tree once per run of equal roots. */
+            if (tree != 0 && (tree != prevTree || prev == NULL)) {
+                const ColiDiscNode *root = COLI_P(tree);
+
+                prev = NULL;
+                if (coli_inside(root, sizeof(ColiDiscNode))) {
+                    prev = COLI_NEW(1, ColiNode);
+                    coli_build_node(prev, root, 0);
+                }
+            }
+            prevTree = tree;
+            dst->models[i].unk_8 = tree != 0 ? prev : NULL;
         }
     }
     dst->unk_14 = COLI_RP(DU(src->unk_14));
@@ -614,6 +891,9 @@ static void coli_build_host(void *disc) {
     }
     dst->unk_20 = COLI_RP(DU(src->unk_20));
     dst->unk_24 = COLI_RP(DU(src->unk_24));
+    if (dst->unk_24 != NULL) {
+        coli_w32(dst->unk_24);
+    }
     dst->unk_2C = COLI_RP(DU(src->unk_2C));
     dst->unk_3C = COLI_RP(DU(src->unk_3C));
     dst->unk_44 = COLI_RP(DU(src->unk_44));
@@ -666,10 +946,28 @@ static void coli_build_host(void *disc) {
         }
     }
     dst->unk_90 = COLI_RP(DU(src->unk_90));
+    if (dst->unk_90 != NULL) {
+        coli_w32(dst->unk_90);
+    }
     dst->unk_98 = COLI_RP(DU(src->unk_98));
     dst->unk_A0 = COLI_RP(DU(src->unk_A0));
     dst->unk_A8 = COLI_RP(DU(src->unk_A8));
     dst->unk_B0 = COLI_RP(DU(src->unk_B0));
+    /* Volumes and gates: a position, three halfword angles, then words (see ColiTriggerVolume/ColiGate). */
+    for (i = 0; i < 3; i++) {
+        u8 *rec = i == 0 ? (u8 *)dst->unk_98 : i == 1 ? (u8 *)dst->unk_A0 : (u8 *)dst->unk_B0;
+        u32 n = i == 0 ? dst->unk_94 : i == 1 ? dst->unk_9C : dst->unk_AC;
+        u32 k;
+
+        for (k = 0; rec != NULL && k < n; k++, rec += sizeof(ColiTriggerVolume)) {
+            coli_words(rec, 3);
+            coli_w16(rec + 0xC);
+            coli_w16(rec + 0xE);
+            coli_w16(rec + 0x10);
+            coli_w16(rec + 0x12);
+            coli_words(rec + 0x14, 4);
+        }
+    }
     if (DU(src->rec38) != 0) {
         const ColiDiscRec38 *r = COLI_P(DU(src->rec38));
 
@@ -681,7 +979,15 @@ static void coli_build_host(void *disc) {
         }
     }
     if (DU(src->grid) != 0) {
-        dst->grid = coli_build_ptr_array(DU(src->grid), dst->gridColumns * dst->gridRows);
+        s32 cells = dst->gridColumns * dst->gridRows;
+        s32 k;
+
+        dst->grid = (s16 **)coli_build_ptr_array(DU(src->grid), cells);
+        for (k = 0; k < cells; k++) {
+            if (dst->grid[k] != NULL) {
+                coli_list(dst->grid[k]);
+            }
+        }
     }
     if (DU(src->sub54) != 0) {
         const ColiDiscSub54 *r = COLI_P(DU(src->sub54));
@@ -728,6 +1034,7 @@ static void coli_host_free(void) {
     }
     fn_1_46B4(lbl_801A6410, stcoli_disc, "stcoli.c", 0x2cb);
     stcoli_disc = NULL;
+    stcoli_done = NULL;
     lbl_1_bss_3BE0 = NULL;
 }
 
@@ -883,26 +1190,26 @@ void fn_1_13B98(s32 course, s32 initModels) {
             if (obj->anim != NULL) {
                 adjust_anim_ptrs(&obj->anim, lbl_1_bss_3BE0);
             }
-            RELOC(obj->unk_24);
+            RELOC(obj->polys58);
             for (j = 0; j < 14; j++) {
-                if (obj->banks0[j] != NULL) {
+                if (obj->lists58[j] != NULL) {
                     s32 k;
-                    void **q;
+                    s16 **q;
 
-                    obj->banks0[j] = OFFSET_TO_PTR(lbl_1_bss_3BE0, obj->banks0[j]);
-                    for (k = 0, q = obj->banks0[j]; k < obj->columns * obj->rows; k++, q++) {
+                    obj->lists58[j] = OFFSET_TO_PTR(lbl_1_bss_3BE0, obj->lists58[j]);
+                    for (k = 0, q = obj->lists58[j]; k < obj->columns * obj->rows; k++, q++) {
                         RELOC(*q);
                     }
                 }
             }
-            RELOC(obj->unk_78);
+            RELOC(obj->polys70);
             for (j = 0; j < 14; j++) {
-                if (obj->banks1[j] != NULL) {
+                if (obj->lists70[j] != NULL) {
                     s32 k;
-                    void **q;
+                    s16 **q;
 
-                    obj->banks1[j] = OFFSET_TO_PTR(lbl_1_bss_3BE0, obj->banks1[j]);
-                    for (k = 0, q = obj->banks1[j]; k < obj->columns * obj->rows; k++, q++) {
+                    obj->lists70[j] = OFFSET_TO_PTR(lbl_1_bss_3BE0, obj->lists70[j]);
+                    for (k = 0, q = obj->lists70[j]; k < obj->columns * obj->rows; k++, q++) {
                         RELOC(*q);
                     }
                 }
@@ -987,7 +1294,7 @@ void fn_1_13B98(s32 course, s32 initModels) {
         }
     }
     if (lbl_1_bss_3BE0->grid != NULL) {
-        void **cell;
+        s16 **cell;
 
         lbl_1_bss_3BE0->grid = OFFSET_TO_PTR(lbl_1_bss_3BE0, lbl_1_bss_3BE0->grid);
         for (i = 0, cell = lbl_1_bss_3BE0->grid; i < lbl_1_bss_3BE0->gridColumns * lbl_1_bss_3BE0->gridRows; i++, cell++) {
@@ -1035,7 +1342,7 @@ void fn_1_13B98(s32 course, s32 initModels) {
         }
     }
 #else
-    coli_build_host(uncompData);
+    coli_build_host(uncompData, uncompSize);
 #endif
 
     lbl_1_bss_3BE4 = fn_1_45D0(lbl_801A6410, lbl_1_bss_3BE0->objectCount * sizeof(ColiRuntime), "stcoli.c", 0x2A7);
@@ -1044,8 +1351,8 @@ void fn_1_13B98(s32 course, s32 initModels) {
     if (initModels != 0 && lbl_1_bss_3BE0->sub54 != NULL) {
         fn_1_9D420(lbl_1_bss_3BE0->sub54, lbl_1_bss_3BE0->sub54Count);
     }
-    lbl_1_bss_7AC88 = FZGX_BE_F32_LOAD(lbl_1_bss_3BE0->unk_90) / 512.0f;
-    lbl_1_bss_7AC9C = 512.0f / FZGX_BE_F32_LOAD(lbl_1_bss_3BE0->unk_90);
+    lbl_1_bss_7AC88 = *lbl_1_bss_3BE0->unk_90 / 512.0f;
+    lbl_1_bss_7AC9C = 512.0f / *lbl_1_bss_3BE0->unk_90;
     if (lbl_1_bss_3BE0->models != NULL) {
         fn_1_14DE8(course);
     }
@@ -1133,26 +1440,6 @@ StcoliEntry *lbl_1_data_54B4[36] = {
     NULL, NULL, NULL, lbl_1_data_5364, lbl_1_data_53AC, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 };
 
-typedef struct StcoliPart {
-    u8 pad_0[8];
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad_18[8];
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    u8 pad_34[8];
-    f32 unk_3C;
-    u8 pad_40[0xC];
-    s8 unk_4C;
-    s8 unk_4D;
-    u8 pad_4E[2];
-} StcoliPart;
-
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_loop_invariants off
 /* WARNING: compiler-diff device, not original code */
@@ -1161,7 +1448,7 @@ typedef struct StcoliPart {
 void fn_1_14DE8(u32 index) {
     StcoliEntry *entry;
     ColiModelRef *record;
-    StcoliPart *part;
+    ColiSegment *part;
     f32 zero;
     f32 value;
 
@@ -1180,29 +1467,29 @@ void fn_1_14DE8(u32 index) {
         if (entry->unk_4 >= record->count) {
             return;
         }
-        part = (StcoliPart *)record->base + entry->unk_4;
+        part = record->base + entry->unk_4;
         if (entry->unk_8) {
             if ((s32)index == 7) {
                 zero = 0.0f;
                 value = 1.0f;
-                part->unk_C = zero;
-                part->unk_10 = zero;
-                part->unk_14 = value;
-                part->unk_8 = -part->unk_20;
-            } else if (!part->unk_4C) {
-                part->unk_4C = 1;
+                part->n0.x = zero;
+                part->n0.y = zero;
+                part->n0.z = value;
+                part->d0 = -part->a.z;
+            } else if (!part->enabledA) {
+                part->enabledA = 1;
             }
         }
         if (entry->unk_9) {
             if ((s32)index == 7) {
                 zero = 0.0f;
                 value = -1.0f;
-                part->unk_28 = zero;
-                part->unk_2C = zero;
-                part->unk_30 = value;
-                part->unk_24 = part->unk_3C;
-            } else if (!part->unk_4D) {
-                part->unk_4D = 1;
+                part->n1.x = zero;
+                part->n1.y = zero;
+                part->n1.z = value;
+                part->d1 = part->b.z;
+            } else if (!part->enabledB) {
+                part->enabledB = 1;
             }
         }
         entry++;

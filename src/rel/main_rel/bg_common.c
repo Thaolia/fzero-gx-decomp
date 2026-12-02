@@ -2,6 +2,7 @@
 #include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_common.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/cloth.h"
@@ -308,7 +309,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         } else {
             GXGetProjectionv(loc_2C);
             v40 = fn_1_9E514(loc_8.z + v28);
-            v43 = *(u32 *)((u8 *)arg0 + 120);
+            v43 = *(uptr *)((u8 *)arg0 + 120);
             v42 = p_lbl_1_rodata_78D0->unk_18;
             for (i = 0; i < *(s32 *)((u8 *)arg0 + 104); i++) {
                 if (*(u32 *)(v43 + 4) > v40) {
@@ -845,10 +846,10 @@ void fn_1_103FCC(void *arg0) {
 
     t0 = fn_1_5910();
     fn_1_A714C(&loc_14, &loc_10, &loc_C, &loc_8);
-    v0 = *(u32 *)((u8 *)arg0 + 8);
-    v1 = *(u32 *)(v0);
-    v2 = *(u32 *)((u8 *)*(uptr *)(v1 + 8) + 8);
-    v3 = *(u32 *)(v2 + 8);
+    v0 = *(uptr *)((u8 *)arg0 + 8);
+    v1 = *(uptr *)(v0);
+    v2 = *(uptr *)((u8 *)*(uptr *)(v1 + 8) + 8);
+    v3 = *(uptr *)(v2 + 8);
     lbl_8006DCA4();
     lbl_8006E0A4((void *)(v1 + 12));
     mathutil_mtxA_rotate_z(*(s16 *)(v1 + 28));
@@ -949,7 +950,7 @@ void fn_1_103FCC(void *arg0) {
         fn_1_56000(1, 3, 0);
         v8 = 8192.0f;
         v48 = 24576.0f;
-        v49 = *(u32 *)(v0 + 3284);
+        v49 = *(uptr *)(v0 + 3284);
         v50 = (v48 + (f32)(v8 * ((f32)(0.7f * v14) + v15)));
         lbl_8006DAEC();
         v51 = ((f32 *)((u8 *)v0 + 1300))[t0];
@@ -985,7 +986,7 @@ void fn_1_103FCC(void *arg0) {
         v8 = 0.5f * v15;
         v62 = 4096.0f;
         v63 = 24576.0f;
-        v64 = *(u32 *)(v0 + 3284);
+        v64 = *(uptr *)(v0 + 3284);
         v65 = (v63 + (f32)(v62 * (v14 + v8)));
         if (v44 > 0.0f) {
             fn_1_56000(1, 3, 0);
@@ -2284,7 +2285,7 @@ void fn_1_10688C(void) {
             OSPanic(fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x83A, "is not in ARAM");
         }
         fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i] = fn_1_45B2C(&info);
-        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = fn_1_45B68(&info);
+        fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = (u32)fn_1_45B68(&info);
         fn_1_45850(&info);
         if (fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 < fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i]) {
             fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8 = fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i];
@@ -2508,24 +2509,24 @@ s32 fn_1_106DB4(u32 arg0, uptr arg1) {
         break;
     case 4:
         lbl_1_bss_854B8.unk_8 = (Obj_1_bss_854B8_At8 *)arg1;
-        ((Obj_1_bss_3BE0_Target *)arg1)->unk_3C = 0;
+        ((ColiSub54 *)arg1)->unk_3C = 0;
         *(u32 *)arg1 &= 0x7FFFFFFF;
         break;
     case 5:
         counter = &lbl_1_bss_85288[0];
-        entry = (u8 *)lbl_1_bss_3BE0->unk_54;
+        entry = (u8 *)COLI_HDR->sub54;
         *counter = 0;
         while ((uptr)entry != arg1) {
-            entry += 0x40;
+            entry += sizeof(ColiSub54);
             *counter = *counter + 1;
         }
         break;
     case 6:
         counter = &lbl_1_bss_85288[1];
-        entry = (u8 *)lbl_1_bss_3BE0->unk_54;
+        entry = (u8 *)COLI_HDR->sub54;
         *counter = 0;
         while ((uptr)entry != arg1) {
-            entry += 0x40;
+            entry += sizeof(ColiSub54);
             *counter = *counter + 1;
         }
         break;

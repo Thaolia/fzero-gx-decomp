@@ -2,6 +2,7 @@
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_for.h"
 #include "psvec.h"
 #include "rel/main_rel/car_test.h"
@@ -685,8 +686,8 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
     }
     lbl_8006DFE8(&arg0->mC4);
     if ((FLAGS & 0x2000000ULL) != 0) {
-        v17 = lbl_1_bss_3BE0->unk_54;
-        v18 = v17 + (S(14) << 6);
+        v17 = (uptr)COLI_HDR->sub54;
+        v18 = (uptr)&COLI_HDR->sub54[S(14)];
         *(u32 *)v18 &= 0x7FFFFFFF;
         t6 = fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0);
         *(f32 *)(v18 + 44) = 1.0f - t6;
@@ -697,17 +698,17 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
             mathutil_mtxA_rotate_y((v20 * (u32)v19));
         }
         lbl_8006DB74(&mtx);
-        fn_1_9BBE4((void *)lbl_1_bss_3BE0->unk_54, S(14), S(14), (Fn183D28Vec3 *)&mtx);
+        fn_1_9BBE4((void *)COLI_HDR->sub54, S(14), S(14), (Fn183D28Vec3 *)&mtx);
         *(u32 *)v18 |= 0x80000000;
         for (i = 0; i < 4; i++) {
             if (*(s16 *)((u8 *)arg0 + i * 2 + 0x10) != -1) {
-                v18 = lbl_1_bss_3BE0->unk_54 + (*(s16 *)((u8 *)arg0 + i * 2 + 0x10) << 6);
+                v18 = (uptr)&COLI_HDR->sub54[*(s16 *)((u8 *)arg0 + i * 2 + 0x10)];
                 *(u32 *)v18 &= 0x7FFFFFFF;
                 t6 = fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0);
                 *(f32 *)(v18 + 44) = 1.0f - t6;
                 lbl_8006DBAC((Vec3 *)&arg0->mC4);
                 lbl_8006DB74(&mtx);
-                fn_1_9BBE4((void *)lbl_1_bss_3BE0->unk_54, *(s16 *)((u8 *)arg0 + i * 2 + 0x10), *(s16 *)((u8 *)arg0 + i * 2 + 0x10), (Fn183D28Vec3 *)&mtx);
+                fn_1_9BBE4((void *)COLI_HDR->sub54, *(s16 *)((u8 *)arg0 + i * 2 + 0x10), *(s16 *)((u8 *)arg0 + i * 2 + 0x10), (Fn183D28Vec3 *)&mtx);
                 *(u32 *)v18 |= 0x80000000;
             }
         }
@@ -2544,7 +2545,7 @@ s32 fn_1_E07B8(Obj *obj) {
     case 1:
         if (obj->unk_100 >= 0 &&
             fn_1_15578(&cur, &prev, &t, &hit, 1, &obj->unk_100,
-                       ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100].unk_0, 0, 0, NULL) != 0) {
+                       COLI_HDR->models[obj->unk_100].count, 0, 0, NULL) != 0) {
             fn_80008BA8(&obj->unk_11C, &hit, sizeof(Vec));
             lbl_8006D668(&obj->unk_11C);
             if ((obj->flags & 0x10000) != 0) {
@@ -2568,7 +2569,7 @@ s32 fn_1_E07B8(Obj *obj) {
     default:
         if (obj->unk_100 >= 0 &&
             fn_1_15578(&cur, &prev, &t, &hit, 5, &obj->unk_100,
-                       ((Entry *)lbl_1_bss_3BE0->unk_C)[obj->unk_100].unk_0, 0, 0, NULL) != 0) {
+                       COLI_HDR->models[obj->unk_100].count, 0, 0, NULL) != 0) {
             if ((*(u32 *)((u8 *)p + 0x118) & 4) != 0) {
                 slide(pool, obj, (Vec *)&hit, pool[63] * obj->unk_18);
             }
@@ -2739,8 +2740,8 @@ s32 fn_1_E1408(E1408Object *a, E1408Object *b) {
     psvec_sub(&b->pos, &a->pos, &n);
 
     fa = E1408_flags(0, 0, b->f138.flags, (u64)(u32)a->f138.flags);
-    pushA = (fa >> 32);
-    pushB = fa;
+    pushA = (u32)(fa >> 32);
+    pushB = (u32)fa;
 
     if (pushB == 1) {
         lbl_8006D5F0((Vec *)(&n), (Vec *)(&t20), pool->unk_74 * r);

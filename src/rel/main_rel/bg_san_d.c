@@ -477,6 +477,7 @@ void fn_1_DC764(Handler *handler) {
 /* fzgx:end fn_1_DC764 */
 
 /* fzgx:begin fn_1_DCB10 */
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/bg_lig.h"
 #include "rel/main_rel/bg_san.h"
 
@@ -486,21 +487,15 @@ typedef struct fn_1_DCB10_Entry {
     u32 flags;
 } fn_1_DCB10_Entry;
 
-typedef struct fn_1_DCB10_Container {
-    u8 pad_00[0xa4];
-    s32 count;
-    fn_1_DCB10_Entry *entries;
-} fn_1_DCB10_Container;
-
 void fn_1_DCB10(void) {
-    fn_1_DCB10_Container **global;
+    ColiHeader **global;
     s32 i;
     fn_1_DCB10_Entry *entry;
 
-    global = (fn_1_DCB10_Container **)&lbl_1_bss_3BE0;
+    global = (ColiHeader **)&lbl_1_bss_3BE0;
     i = 0;
-    entry = (*global)->entries;
-    while (i < (*global)->count) {
+    entry = (fn_1_DCB10_Entry *)(*global)->unk_A8;
+    while (i < (s32)(*global)->unk_A4) {
         if (entry->flags & 2) {
             fn_1_D6C10(&entry->position, 6.0f);
         }

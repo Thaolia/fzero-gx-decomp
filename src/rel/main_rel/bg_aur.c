@@ -203,7 +203,7 @@ int fn_1_151AF0(void *arg0, int mode, void *arg2, void *arg3, void *arg4, void *
         fn_8003CBB0(local_14, arg2, arg3, arg4);
         break;
     case 2:
-        fn_8003C6D0(local_14, arg2, (uptr)arg3, (uptr)arg4);
+        fn_8003C6D0(local_14, arg2, (u32)(uptr)arg3, (u32)(uptr)arg4);
         break;
     }
     return 1;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 
@@ -582,22 +583,17 @@ void fn_1_15B540(void) {
 /* fzgx:end fn_1_15B540 */
 
 /* fzgx:begin fn_1_15B544 */
-typedef struct {
-    u32 flags;
-    u8 pad_04[0x3c];
-} fn_1_15B544_RankingEntry;
-
 // Set the high flag on each ranking entry managed by the singleton.
 void fn_1_15B544(void) {
     s16 i;
-    fn_1_15B544_RankingEntry *entry;
+    ColiSub54 *entry;
 
     i = 0;
-    entry = (fn_1_15B544_RankingEntry *)lbl_1_bss_3BE0->unk_54;
-    while (i < (s32)lbl_1_bss_3BE0->unk_48) {
+    entry = COLI_HDR->sub54;
+    while (i < (s32)COLI_HDR->sub54Count) {
         entry->flags |= 0x80000000u;
         i++;
-        entry = (fn_1_15B544_RankingEntry *)((u8 *)entry + 0x40);
+        entry++;
     }
 }
 /* fzgx:end fn_1_15B544 */

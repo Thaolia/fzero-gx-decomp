@@ -1488,9 +1488,9 @@ s32 fn_1_D123C(u32 arg0) {
     u8 v5;
     FaceTexFile *entry;
     u32 *aligned;
-    uptr size;
+    u32 size;
     u32 *aligned2;
-    uptr size2;
+    u32 size2;
     u32 *entry2;
 
     fn_80006E10((const char *)(base + 0x2BC));
