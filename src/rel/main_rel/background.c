@@ -18,6 +18,7 @@
 #endif
 #include "fzgx_layout.h"
 #include "rel/main_rel/motasglist.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/bg_san_work.h"
 #include "rel/main_rel/bg_san_b_work.h"
 #include "rel/main_rel/bg_san_c_work.h"
@@ -6023,8 +6024,8 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
     void **mta;
 
     fn_80006E10("motion");
-    lbl_1_bss_6EA78 = (uptr)fn_1_4630(lbl_801A6410, 0x14, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D3);
-    lbl_1_bss_6EA7C = (uptr)fn_1_4630(lbl_801A6410, 0x14, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D4);
+    lbl_1_bss_6EA78 = (uptr)fn_1_4630(lbl_801A6410, 5 * sizeof(void *), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D3);
+    lbl_1_bss_6EA7C = (uptr)fn_1_4630(lbl_801A6410, 5 * sizeof(void *), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D4);
     for (i = 0; i < count; i++, obj++) {
         if ((obj->unk_0 & 0x1000) && obj->unk_38 != NULL) {
             for (j = 0; j < 5; j++) {
@@ -6050,7 +6051,7 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
                     if (skl[j] != NULL) {
                         obj->unk_38->unk_0 = j;
                         obj->unk_38->unk_4 =
-                            fn_1_45D0(lbl_801A6410, *(u16 *)skl[j] * sizeof(MotaBone) + sizeof(MotaSkel), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8FC);
+                            fn_1_45D0(lbl_801A6410, FZGX_BE16_LOAD(skl[j]) * sizeof(MotaBone) + sizeof(MotaSkel), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8FC);
                         fn_1_4247C(obj->unk_38->unk_4, (u8 *)obj->unk_38->unk_4 + sizeof(MotaSkel), skl[j]);
                     }
                     mta = (void **)lbl_1_bss_6EA78;
