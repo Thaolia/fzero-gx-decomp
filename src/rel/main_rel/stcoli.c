@@ -582,6 +582,17 @@ static void coli_keys(ColiKey *keys, s32 count) {
     }
 }
 
+/* The line records of ColiHeader.unk_14, up to and including the one with unk_4 <= -1. */
+static void coli_lines(ColiLineEntry *e) {
+    while (e != NULL && coli_inside(e, sizeof(ColiLineEntry))) {
+        coli_words(e, 4);
+        if (e->unk_4 <= -1.0f) {
+            break;
+        }
+        e++;
+    }
+}
+
 /* A run of s16 indices ended by a negative one: converts it and returns its largest index. */
 static s32 coli_list(void *list) {
     u16 *h = list;
@@ -1011,6 +1022,7 @@ static void coli_build_host(void *disc, u32 size) {
         }
     }
     dst->unk_14 = COLI_RP(DU(src->unk_14));
+    coli_lines(dst->unk_14);
     dst->objects = COLI_NEW(dst->objectCount, ColiObject);
     for (i = 0; i < dst->objectCount; i++) {
         const ColiDiscObject *o = (const ColiDiscObject *)COLI_P(DU(src->objects)) + i;

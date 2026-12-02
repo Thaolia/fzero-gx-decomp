@@ -16,7 +16,7 @@
  * Still big-endian in the buffer (their layout is not shown by the retail readers):
  * ColiSub54Anim's tables, the targets of
  * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_E8 and its unnamed pads, ColiExtra,
- * ColiHeader.unk_20/unk_2C/unk_3C/unk_44/unk_14, rec24/rec70/recA0/words, the group elements'
+ * ColiHeader.unk_20/unk_2C/unk_3C/unk_44, rec24/rec70/recA0/words, the group elements'
  * strings and ColiGroupC. Their host records hold pointers into the buffer.
  *
  * ColiSub54.unk_8 (read from the retail stage files, stage/COLI_COURSEnn.lz, 2026-12): the file
@@ -32,6 +32,19 @@
  *                       f32 radius, s32 n58, s32 n70, u32 polys58, u32 polys70 (0 when the
  *                       count is 0), the polygons being n58 * 0x58 / n70 * 0x70 bytes of f32.
  * Verified over all 36 GFZE01 stage files: every offset lies inside the file and counts fit. */
+
+/* One line record of the course (0x14 bytes; ColiHeader.unk_14): four floats and two bytes. The run ends
+ * with the first record whose unk_4 is <= -1 (enemy_ctrl.c walks it; stcoli.c converts it to native
+ * order, terminator included). */
+typedef struct ColiLineEntry {
+    f32 unk_0;
+    f32 unk_4;
+    f32 start;
+    f32 end;
+    u8 unk_10;
+    u8 lane;
+    u8 pad_12[2];
+} ColiLineEntry;
 
 /* One animation key (0x14 bytes). */
 typedef struct ColiKey {
@@ -372,7 +385,7 @@ typedef struct ColiHeader {
     s32 modelCount;
     ColiModelRef *models;
     u8 pad_10[4];
-    void *unk_14;
+    ColiLineEntry *unk_14;
     s32 objectCount;
     ColiObject *objects;
     void *unk_20;
