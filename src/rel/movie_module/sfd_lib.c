@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 typedef void (*fn_12_24A88_MovieCallback)(void *, s32);
 
@@ -196,6 +197,7 @@ int fn_12_24B80(void) {
 
 /* fzgx:begin fn_12_24C48 noprologue */
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 
 /* --- rel/movie_module/fn_12_24C48.c --- */
 /* SFD_Init (sfd_lib.c, CRI Sofdec) */
@@ -264,7 +266,7 @@ int fn_12_24C48(SfdLibraryConfig *config) {
     int error;
     int i;
 
-    lbl_12_bss_7C58 = 0x29D8; /* sizeof(SfdHandle) */
+    lbl_12_bss_7C58 = SFD_MOVIE_SIZEOF;
     fn_12_24C48__lbl_12_bss_7C5C__fzgx_offset_4 = lbl_12_rodata_B00;
     fn_80058680();
     fn_12_33428(&lbl_12_bss_7C64, 0, sizeof(lbl_12_bss_7C64) / sizeof(unsigned int));

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mpv_context.h"
 #pragma use_lmw_stmw on
 
 /* --- rel/movie_module/fn_12_6ECC.c --- */
@@ -186,135 +187,8 @@ s32 fn_12_72F4(Obj *o) {
     return 0;
 }
 
-typedef struct DctFsriParams {
-    union {
-        unsigned char padding_extent[84];
-        struct {
-            s8 block_nonzero[6];
-        } view_block_nonzero;
-        struct {
-            unsigned char padding_coefficients[44];
-            float *coefficients;
-        } view_coefficients;
-    } fields;
-} DctFsriParams;
-
-typedef struct MPVContext MPVContext;
-
-typedef union MPVDctState {
-    union {
-        unsigned char padding_extent[84];
-        struct {
-            DctFsriParams params;
-        } view_params;
-    } fields;
-} MPVDctState;
-
-typedef union MPVTransformWorkspace {
-    union {
-        unsigned char padding_extent[2304];
-        struct {
-            float coefficients[9][64];
-        } view_coefficients;
-    } fields;
-} MPVTransformWorkspace;
-
-typedef struct MPVCodingBlock {
-    union {
-        unsigned char padding_extent[48];
-        struct {
-            unsigned char padding_coefficients[28];
-            void *coefficients;
-        } view_coefficients;
-        struct {
-            unsigned char padding_quant_matrix[32];
-            const u8 *quant_matrix;
-        } view_quant_matrix;
-        struct {
-            unsigned char padding_quantizer_scale[36];
-            s32 quantizer_scale;
-        } view_quantizer_scale;
-        struct {
-            unsigned char padding_dc_predictor[40];
-            s32 *dc_predictor;
-        } view_dc_predictor;
-        struct {
-            unsigned char padding_dc_size_lut[44];
-            const u8 *dc_size_lut;
-        } view_dc_size_lut;
-    } fields;
-} MPVCodingBlock;
-
-typedef struct MPVCodingWorkspace {
-    union {
-        unsigned char padding_extent[52];
-        struct {
-            MPVCodingBlock block;
-        } view_block;
-        struct {
-            unsigned char padding_non_intra_mode[48];
-            s32 non_intra_mode;
-        } view_non_intra_mode;
-    } fields;
-} MPVCodingWorkspace;
-
-struct MPVContext {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_coding[68];
-            MPVCodingWorkspace coding;
-        } view_coding;
-        struct {
-            unsigned char padding_dct_state[120];
-            MPVDctState dct_state;
-        } view_dct_state;
-        struct {
-            unsigned char padding_quantizer_scale[700];
-            u32 quantizer_scale;
-        } view_quantizer_scale;
-        struct {
-            unsigned char padding_dc_predictor_y[792];
-            s32 dc_predictor_y;
-        } view_dc_predictor_y;
-        struct {
-            unsigned char padding_dc_predictor_cb[796];
-            s32 dc_predictor_cb;
-        } view_dc_predictor_cb;
-        struct {
-            unsigned char padding_dc_predictor_cr[800];
-            s32 dc_predictor_cr;
-        } view_dc_predictor_cr;
-        struct {
-            unsigned char padding_transform[832];
-            MPVTransformWorkspace transform;
-        } view_transform;
-        struct {
-            unsigned char padding_intra_quant_matrix[3136];
-            s8 intra_quant_matrix[64];
-        } view_intra_quant_matrix;
-        struct {
-            unsigned char padding_decode_intra_block[4840];
-            int (*decode_intra_block)(void *, void *);
-        } view_decode_intra_block;
-        struct {
-            unsigned char padding_y_dc_size[4856];
-            u8 *y_dc_size;
-        } view_y_dc_size;
-        struct {
-            unsigned char padding_chroma_dc_size[4860];
-            u8 *chroma_dc_size;
-        } view_chroma_dc_size;
-    } fields;
-};
-
-typedef union MPVCDECIntraCoefficients {
-    union {
-        unsigned char padding_extent[1536];
-        struct {
-            f64 pairs[192];
-        } view_pairs;
-    } fields;
+typedef struct MPVCDECIntraCoefficients {
+    f64 pairs[192];
 } MPVCDECIntraCoefficients;
 
 extern void fn_12_52C4(DctFsriParams *params);
@@ -354,14 +228,13 @@ static inline void MPVCDEC_ClearCoefficients(f64 **cursor) {
     *(*cursor)++ = 0.0;
 }
 
-s32 MPVCDEC_IntraBlocks(MPVContext *context) {
+s32 MPVCDEC_IntraBlocks(MPVContext_u1 *context) {
     MPVCodingBlock *block;
     DctFsriParams *params;
     {
         MPVCDECIntraCoefficients *coefficients =
-            (MPVCDECIntraCoefficients *)&context->fields.view_transform.transform.fields
-                .view_coefficients.coefficients[3];
-        f64 *cursor = coefficients->fields.view_pairs.pairs;
+            (MPVCDECIntraCoefficients *)&context->transform.coefficients[3];
+        f64 *cursor = coefficients->pairs;
         MPVCDEC_ClearCoefficients(&cursor);
         MPVCDEC_ClearCoefficients(&cursor);
         MPVCDEC_ClearCoefficients(&cursor);
@@ -369,45 +242,44 @@ s32 MPVCDEC_IntraBlocks(MPVContext *context) {
         MPVCDEC_ClearCoefficients(&cursor);
         MPVCDEC_ClearCoefficients(&cursor);
     }
-    block = &context->fields.view_coding.coding.fields.view_block.block;
-    params = &context->fields.view_dct_state.dct_state.fields.view_params.params;
-    block->fields.view_quantizer_scale.quantizer_scale =
-        context->fields.view_quantizer_scale.quantizer_scale;
-    block->fields.view_quant_matrix.quant_matrix =
-        (const u8 *)context->fields.view_intra_quant_matrix.intra_quant_matrix;
-    context->fields.view_coding.coding.fields.view_non_intra_mode.non_intra_mode = 0;
-    block->fields.view_dc_size_lut.dc_size_lut = context->fields.view_y_dc_size.y_dc_size;
-    block->fields.view_dc_predictor.dc_predictor =
-        &context->fields.view_dc_predictor_y.dc_predictor_y;
-    block->fields.view_coefficients.coefficients =
-        context->fields.view_transform.transform.fields.view_coefficients.coefficients[3];
-    params->fields.view_block_nonzero.block_nonzero[0] =
-        context->fields.view_decode_intra_block.decode_intra_block(context, block);
-    block->fields.view_coefficients.coefficients =
-        context->fields.view_transform.transform.fields.view_coefficients.coefficients[4];
-    params->fields.view_block_nonzero.block_nonzero[1] =
-        context->fields.view_decode_intra_block.decode_intra_block(context, block);
-    block->fields.view_coefficients.coefficients =
-        context->fields.view_transform.transform.fields.view_coefficients.coefficients[5];
-    params->fields.view_block_nonzero.block_nonzero[2] =
-        context->fields.view_decode_intra_block.decode_intra_block(context, block);
-    block->fields.view_coefficients.coefficients =
-        context->fields.view_transform.transform.fields.view_coefficients.coefficients[6];
-    params->fields.view_block_nonzero.block_nonzero[3] =
-        context->fields.view_decode_intra_block.decode_intra_block(context, block);
-    block->fields.view_dc_size_lut.dc_size_lut = context->fields.view_chroma_dc_size.chroma_dc_size;
-    block->fields.view_dc_predictor.dc_predictor =
-        &context->fields.view_dc_predictor_cb.dc_predictor_cb;
-    block->fields.view_coefficients.coefficients =
-        context->fields.view_transform.transform.fields.view_coefficients.coefficients[7];
-    params->fields.view_block_nonzero.block_nonzero[4] =
-        context->fields.view_decode_intra_block.decode_intra_block(context, block);
-    block->fields.view_dc_predictor.dc_predictor =
-        &context->fields.view_dc_predictor_cr.dc_predictor_cr;
-    block->fields.view_coefficients.coefficients =
-        context->fields.view_transform.transform.fields.view_coefficients.coefficients[8];
-    params->fields.view_block_nonzero.block_nonzero[5] =
-        context->fields.view_decode_intra_block.decode_intra_block(context, block);
+    block = &context->coding.block;
+    params = &context->dct_state.params;
+    block->quantizer_scale = context->quantizer_scale;
+    block->quant_matrix =
+        (const u8 *)context->intra_quant_matrix;
+    context->coding.non_intra_mode = 0;
+    block->dc_size_lut = context->y_dc_size;
+    block->dc_predictor =
+        &context->dc_predictor_y;
+    block->coefficients =
+        context->transform.coefficients[3];
+    params->block_nonzero[0] =
+        context->decode_intra_block(context, block);
+    block->coefficients =
+        context->transform.coefficients[4];
+    params->block_nonzero[1] =
+        context->decode_intra_block(context, block);
+    block->coefficients =
+        context->transform.coefficients[5];
+    params->block_nonzero[2] =
+        context->decode_intra_block(context, block);
+    block->coefficients =
+        context->transform.coefficients[6];
+    params->block_nonzero[3] =
+        context->decode_intra_block(context, block);
+    block->dc_size_lut = context->chroma_dc_size;
+    block->dc_predictor =
+        &context->dc_predictor_cb;
+    block->coefficients =
+        context->transform.coefficients[7];
+    params->block_nonzero[4] =
+        context->decode_intra_block(context, block);
+    block->dc_predictor =
+        &context->dc_predictor_cr;
+    block->coefficients =
+        context->transform.coefficients[8];
+    params->block_nonzero[5] =
+        context->decode_intra_block(context, block);
     fn_12_52C4(params);
     return 0;
 }

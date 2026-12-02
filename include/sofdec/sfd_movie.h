@@ -1,0 +1,103 @@
+#ifndef SOFDEC_SFD_MOVIE_H
+#define SOFDEC_SFD_MOVIE_H
+
+#include "types.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
+
+/* Hand-owned: the Sofdec movie object (SfdHandle), 0x29D8 bytes in retail, partially described.
+ *
+ * Retail's object is a run of 32-bit words addressed by raw offsets from about twenty views
+ * (sfd_*.c, mwsfd*.c). Fields that hold a host pointer cannot widen in place without moving every
+ * later offset, so the port keeps the body at retail's offsets (pointer slots stay unused 4-byte
+ * padding there) and keeps the pointer-bearing objects in `host`, after the body. Only what a
+ * member below names has moved; sizeof(SfdMovie) is the allocation size on every target.
+ *
+ * Moved to `host`: the Sfmps work (0x1AEC pointer, which always points at the storage embedded at
+ * 0x1D04, and the storage itself).
+ * Still in the body as 32-bit slots although they hold or are used as pointers (need the same
+ * treatment, in files this lot does not fully own): slot table 0x1144 + n * 0x74 (+0x10 object,
+ * +0x14 chunk data address, +0x24 movie, +0x28 stream; the 16-byte chunks at 0x1150 + k * 0x10),
+ * 0x1B30 (mpv context), 0x1C84 (adxt state), 0x1CC8 (uo slots), 0x2908 (hds entry), 0x2918... */
+typedef struct MpsHandle MpsHandle;
+
+typedef struct SfmpsWork {
+    MpsHandle *decoder;
+    s32 max_video_bound;
+    s32 max_audio_bound;
+    s32 video_pts_baseline;
+    s32 audio_pts_baseline;
+    s32 concat_count;
+    s32 previous_video_stream;
+    s32 previous_audio_stream;
+    s32 first_video_stream;
+    s32 first_audio_stream;
+    s32 selected_video_id;
+    s32 selected_audio_id;
+    s32 delimiter_state;
+    void *element_outputs[0x44];
+    void (*element_callback)(void *, u32);
+    void *element_callback_argument;
+} SfmpsWork;
+
+/* The ADXT output table 0x1C84 points at: the rna handle and five entry points, set by fn_12_208C4
+ * (sfd_adxt.c) and called through by sfd_aoap.c. Retail keeps it in the body at 0x28B8. */
+typedef struct SfdAdxtOps {
+    void *rna;
+    void *op_04;
+    void *op_08;
+    void *op_0c;
+    void *op_10;
+    void *op_14;
+} SfdAdxtOps;
+
+#define SFD_MOVIE_WORK_SLOT 0x1AEC
+#define SFD_MOVIE_WORK_STORAGE 0x1D04
+#define SFD_MOVIE_BODY_SIZE 0x29D8
+
+#if FZGX_RETAIL_LAYOUT
+typedef struct SfdMovie {
+    u8 pad_0000[SFD_MOVIE_WORK_SLOT];
+    SfmpsWork *work;
+    u8 pad_1AF0[SFD_MOVIE_WORK_STORAGE - 0x1AF0];
+    SfmpsWork mps_work_storage;
+    u8 pad_1E50[SFD_MOVIE_BODY_SIZE - SFD_MOVIE_WORK_STORAGE - 0x14C];
+} SfdMovie;
+#define SFD_MOVIE_WORK(m) (((SfdMovie *)(m))->work)
+#define SFD_MOVIE_WORK_STORE(m) (((SfdMovie *)(m))->mps_work_storage)
+#define SFD_MOVIE_SET_WORK(m, w) (SFD_MOVIE_WORK(m) = (w))
+#define SFD_MOVIE_ADXT_OPS(m) (*(SfdAdxtOps **)((u8 *)(m) + 0x1C84))
+#define SFD_MOVIE_ADXT_TABLE(m) ((SfdAdxtOps *)((u8 *)(m) + 0x28B8))
+#define SFD_MOVIE_SET_ADXT_OPS(m) (SFD_MOVIE_ADXT_OPS(m) = SFD_MOVIE_ADXT_TABLE(m))
+CHECK_SIZE(SfdAdxtOps, 0x18);
+CHECK_SIZE(SfmpsWork, 0x14C);
+CHECK_SIZE(SfdMovie, SFD_MOVIE_BODY_SIZE);
+CHECK_OFFSET(SfdMovie, work, SFD_MOVIE_WORK_SLOT);
+CHECK_OFFSET(SfdMovie, mps_work_storage, SFD_MOVIE_WORK_STORAGE);
+#else
+typedef struct SfdMovie {
+    u8 body[SFD_MOVIE_BODY_SIZE];
+    struct {
+        SfmpsWork mps_work;
+        SfdAdxtOps adxt_ops;
+    } host;
+} SfdMovie;
+#define SFD_MOVIE_WORK(m) (&((SfdMovie *)(m))->host.mps_work)
+#define SFD_MOVIE_WORK_STORE(m) (((SfdMovie *)(m))->host.mps_work)
+#define SFD_MOVIE_SET_WORK(m, w) ((void)(m), (void)(w))
+#define SFD_MOVIE_ADXT_OPS(m) (&((SfdMovie *)(m))->host.adxt_ops)
+#define SFD_MOVIE_ADXT_TABLE(m) SFD_MOVIE_ADXT_OPS(m)
+#define SFD_MOVIE_SET_ADXT_OPS(m) ((void)(m))
+#endif
+
+/* The address `off` bytes past the work, for an object that retail reaches from the work pointer
+ * (the handler table sits 0x2BC bytes before it, in the movie body). */
+#if FZGX_RETAIL_LAYOUT
+#define SFD_MOVIE_WORK_REL(work, m, off) ((u8 *)(work) + (off))
+#else
+#define SFD_MOVIE_WORK_REL(work, m, off) ((u8 *)(m) + SFD_MOVIE_WORK_SLOT + (off))
+#endif
+
+#define SFD_MOVIE_SIZEOF ((int)sizeof(SfdMovie))
+
+#endif

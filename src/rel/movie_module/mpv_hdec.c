@@ -143,7 +143,6 @@ extern s32 fn_12_9D08__fzgx_offset_0(void);
 /* offset 0 of a function is the function itself; the tables hold them as MPVFunc */
 struct fn_12_7870_Arg2;
 struct fn_12_7870_Arg3;
-struct fn_12_8A10_Arg0;
 struct fn_12_8BD8_ctx;
 struct fn_12_975C_Arg1;
 struct fn_12_9D08_ctx;
@@ -164,7 +163,7 @@ extern void fn_12_873C(void *module);
 extern void fn_12_879C(void *module);
 extern void fn_12_87FC(void *module);
 extern void fn_12_89D4(void *module);
-extern void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0);
+extern void fn_12_8A10(void *context);
 extern void fn_12_8BD8(struct fn_12_8BD8_ctx *arg0, void *arg1);
 extern void fn_12_8F80(void *context, void *stream);
 extern void fn_12_975C(uptr arg0, struct fn_12_975C_Arg1 *arg1);

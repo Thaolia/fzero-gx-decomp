@@ -628,7 +628,7 @@ extern void fn_12_3054(void *state, void *data, void *arg);
 extern void fn_12_339B4(void *, int, int, Sig_fn_12_339B4_MovieOutput *);
 extern uptr fn_12_7E8(struct Sig_fn_12_7E8_fn_12_7E8_Arg0 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg1 *, struct Sig_fn_12_7E8_fn_12_7E8_Arg2 *);
 extern void fn_12_30E8(void *movie);
-extern MovieModule_u1 *fn_12_3148(uptr arg0, s32 arg1);
+extern void *fn_12_3148(uptr arg0, s32 arg1); /* the SFX handle */
 extern void fn_12_33D0(void);
 extern void fn_12_33BC(uptr a, uptr b);
 extern void fn_12_341C(void);
@@ -1305,7 +1305,7 @@ void fn_12_35D74(void *sfx) {
 
 /* fzgx:begin fn_12_35D94 */
 /* --- rel/movie_module/fn_12_35D94.c --- */
-MovieModule_u1 *fn_12_35D94(void *work, int work_size, int width, int height) {
+void *fn_12_35D94(void *work, int work_size, int width, int height) {
     return fn_12_3148((uptr)work, work_size);
 }
 /* fzgx:end fn_12_35D94 */

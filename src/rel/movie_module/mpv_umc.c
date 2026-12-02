@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "sofdec/mpv_context.h"
 #include "sfxmc.h"
 #include "psvec_quant.h"
 
@@ -21,56 +22,6 @@ typedef struct Dst {
     s16 count0;
     s16 count1;
 } Dst;
-
-typedef struct MPVMCContext MPVMCContext;
-
-typedef void (*MPVMCFunction)(MPVMCContext *context);
-
-struct MPVMCContext {
-    MPVMCFunction functions08[4];
-    u8 field_10[8];
-    u8 *destination;
-    u32 field_1c;
-    s32 reference_stride;
-    const u8 *reference0;
-    const u8 *reference1;
-};
-
-typedef struct MPVBlockOffsets {
-    s32 chroma;
-    s32 luma;
-} MPVBlockOffsets;
-
-typedef struct MPVPlaneSet {
-    u8 *planes[3];
-    s16 chroma_stride;
-    s16 luma_stride;
-} MPVPlaneSet;
-
-typedef struct MPVContext MPVContext;
-
-typedef void (*MPVOffsetFunction)(MPVContext *context, s32 arg, MPVBlockOffsets *offsets, const MPVPlaneSet *planes);
-
-struct MPVContext {
-    u8 field_000[0x40];
-    void *field_040;
-    u8 field_044[0xcc - 0x44];
-    MPVMCContext mc;
-    u8 field_0f8[0x19c - 0xf8];
-    s32 mc_table;
-    u8 field_1a0[0x234 - 0x1a0];
-    MPVPlaneSet planes[2];
-    u8 field_254[0x290 - 0x254];
-    MPVOffsetFunction get_offsets;
-    u8 field_294[0x308 - 0x294];
-    s32 field_308;
-};
-
-typedef struct MPVMotionInfo {
-    u8 field_00[0x18];
-    s32 horizontal;
-    s32 vertical;
-} MPVMotionInfo;
 
 typedef struct McBiSrc {
     u8 pad_0[4];
@@ -99,18 +50,18 @@ extern void fn_12_112D4(Stride *stride, Src *src, Dst *dst);
 extern const f32 lbl_12_rodata_9E8[2];
 extern MPVMCFunction lbl_12_bss_6968[2][2][2];
 extern MPVMCFunction lbl_12_bss_6948[2][2][2];
-extern void fn_12_12324(u8 *src, u32 *table, void *unused);
-extern void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets, const MPVPlaneSet *planes, const MPVMotionInfo *motion);
+extern void fn_12_12324(u8 *src, MPVOutputBlocks *table, void *unused);
+extern void fn_12_11F5C(MPVContext_u1 *context, u8 *destination, MPVBlockOffsets *offsets, const MPVPlaneSet *planes, const MPVMotionInfo *motion);
 extern void fn_12_118E8(McBiSrc *src, McDst *out, s32 cbp);
 extern uptr fn_12_11CE0(McSrc *src, McDst *out, s32 cbp);
-extern void fn_12_DC78(MPVMCContext *context);
-extern void fn_12_1FADC(MPVMCContext *context);
-extern void fn_12_D55C(MPVMCContext *context);
-extern void fn_12_D948(MPVMCContext *context);
-extern void fn_12_D42C(MPVMCContext *context);
-extern void fn_12_1F1AC(MPVMCContext *context);
-extern void fn_12_1F61C(MPVMCContext *context);
-extern void fn_12_1EF80(MPVMCContext *context);
+extern void fn_12_DC78(MPVMCContext_u1 *context);
+extern void fn_12_1FADC(MPVMCContext_u1 *context);
+extern void fn_12_D55C(MPVMCContext_u1 *context);
+extern void fn_12_D948(MPVMCContext_u1 *context);
+extern void fn_12_D42C(MPVMCContext_u1 *context);
+extern void fn_12_1F1AC(MPVMCContext_u1 *context);
+extern void fn_12_1F61C(MPVMCContext_u1 *context);
+extern void fn_12_1EF80(MPVMCContext_u1 *context);
 
 #ifndef __MWERKS__
 /* The asm unit fn_12_12564: the motion-compensation quantizer formats (see sfxmc.h). */
@@ -214,13 +165,13 @@ void fn_12_112D4(Stride *stride, Src *src, Dst *dst) {
 #pragma use_lmw_stmw on
 
 /* --- rel/movie_module/fn_12_11860.c --- */
-void fn_12_11860(MPVContext *context, s32 count) {
-    u32 local;
-    MPVPlaneSet *first = context->planes;
+void fn_12_11860(MPVContext_u1 *context, s32 count) {
+    MPVBlockOffsets local;
+    MPVPlaneSet *first = &context->frame_buffers.forward;
     MPVPlaneSet *second = first + 1;
 
     while (--count) {
-        context->get_offsets(context, context->field_308 - count, (MPVBlockOffsets *)&local, first);
+        context->get_offsets(context, context->macroblock_index - count, &local, first);
         fn_12_112D4((Stride *)&local, (Src *)first, (Dst *)second);
     }
 }
@@ -426,7 +377,7 @@ static inline MPVMCFunction *mpvumc_ChromaRow(u32 mc_table, u32 vertical) {
     return lbl_12_bss_6968[mc_table][vertical & 1];
 }
 
-void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets,
+void fn_12_11F5C(MPVContext_u1 *context, u8 *destination, MPVBlockOffsets *offsets,
                  const MPVPlaneSet *planes, const MPVMotionInfo *motion) {
     s32 horizontal;
     s32 vertical;
@@ -434,7 +385,7 @@ void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets,
     s32 luma_stride;
     s32 chroma_offset;
     s32 luma_offset;
-    MPVMCContext *mc;
+    MPVMCContext_u1 *mc;
     MPVMCFunction chroma_function;
     MPVMCFunction luma_function;
     s32 mc_table;
@@ -442,10 +393,10 @@ void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets,
     s32 chroma_extra;
     const u8 *reference;
 
-    mc_table = context->mc_table;
+    mc_table = context->condition_state.decoder.mc_table;
     luma_stride = planes->luma_stride;
     chroma_stride = planes->chroma_stride;
-    context->get_offsets(context, context->field_308, offsets, planes);
+    context->get_offsets(context, context->macroblock_index, offsets, planes);
     mc = &context->mc;
     horizontal = motion->horizontal;
     vertical = motion->vertical;
@@ -479,174 +430,71 @@ void fn_12_11F5C(MPVContext *context, u8 *destination, MPVBlockOffsets *offsets,
 /* fzgx:end fn_12_11F5C */
 
 /* fzgx:begin fn_12_120E4 */
-typedef struct MovieHeader MovieHeader;
-typedef struct fn_12_120E4_MovieModule fn_12_120E4_MovieModule;
-
-struct MovieHeader {
-    u8 unk_00[0xc];
-    void *unk_0c;
-};
-
-struct fn_12_120E4_MovieModule {
-    u8 unk_000[0x110];
-    u32 unk_110;
-    u32 unk_114;
-    void *unk_118;
-    void *unk_11c;
-    u32 unk_120;
-    u32 unk_124;
-    u32 unk_128;
-    u32 unk_12c;
-    u32 unk_130;
-    u32 unk_134;
-    u32 unk_138;
-    u32 unk_13c;
-    u32 unk_140;
-    u32 unk_144;
-    u32 unk_148;
-    u32 unk_14c;
-    u8 unk_150[0xe4];
-    u32 unk_234;
-    u8 unk_238[0x2c];
-    u32 unk_264;
-    u32 unk_268;
-    u32 unk_26c;
-    u8 unk_270[2];
-    s16 unk_272;
-    u8 unk_274[0x4c];
-    u32 unk_2c0;
-    u8 unk_2c4[0x20];
-    u32 unk_2e4;
-    u8 unk_2e8[0x2c];
-    u32 unk_314; /* the coded block pattern */
-};
-
-
 #pragma opt_propagation off
-void fn_12_120E4(fn_12_120E4_MovieModule *module) {
-    uptr local[2];
-    void *data = (u8 *)module + 0x234;
-    MovieHeader *header = (MovieHeader *)((u8 *)module + 0x110);
-    void *end = (u8 *)module + 0x2c0;
+void fn_12_120E4(MPVContext_u1 *context) {
+    MPVBlockOffsets local;
+    MPVPlaneSet *data = &context->frame_buffers.forward;
+    MPVMacroblockSources *header = &context->sources;
+    MPVMotionInfo *end = &context->forward_motion;
 
-    fn_12_11F5C( (MPVContext *)(void *)(module), (u8 *)(void *)(module->unk_118), (MPVBlockOffsets *)(void *)(local), (const MPVPlaneSet *)(void *)(data), (const MPVMotionInfo *)(void *)(end));
-    fn_12_11F5C( (MPVContext *)(void *)(module), (u8 *)(void *)(header->unk_0c), (MPVBlockOffsets *)(void *)(local), (const MPVPlaneSet *)(void *)((u8 *)data + 0x10), (const MPVMotionInfo *)(void *)((u8 *)module + 0x2e4));
+    fn_12_11F5C(context, header->prediction0, &local, data, end);
+    fn_12_11F5C(context, header->prediction1, &local, data + 1, &context->backward_motion);
 
-    module->unk_124 = module->unk_264 + local[0];
-    module->unk_12c = module->unk_268 + local[0];
-    module->unk_134 = module->unk_26c + local[1];
-    module->unk_13c = module->unk_134 + 8;
-    module->unk_144 = module->unk_134 + ((s32)module->unk_272 << 3);
-    module->unk_14c = module->unk_144 + 8;
+    context->output_blocks.blocks[0].destination = context->output.planes[0] + local.chroma;
+    context->output_blocks.blocks[1].destination = context->output.planes[1] + local.chroma;
+    context->output_blocks.blocks[2].destination = context->output.planes[2] + local.luma;
+    context->output_blocks.blocks[3].destination = context->output_blocks.blocks[2].destination + 8;
+    context->output_blocks.blocks[4].destination = context->output_blocks.blocks[2].destination + ((s32)context->output.luma_stride << 3);
+    context->output_blocks.blocks[5].destination = context->output_blocks.blocks[4].destination + 8;
 
     {
-        u8 *p120 = (u8 *)module + 0x120;
-        fn_12_118E8( (McBiSrc *)(void *)(header), (McDst *)(void *)(p120), module->unk_314);
+        MPVOutputBlocks *p120 = &context->output_blocks;
+        fn_12_118E8((McBiSrc *)header, (McDst *)p120, context->cbp_mask);
     }
 }
 #pragma opt_propagation reset
 /* fzgx:end fn_12_120E4 */
 
 /* fzgx:begin fn_12_121BC */
-typedef struct fn_12_121BC_MovieModule fn_12_121BC_MovieModule;
-
-struct fn_12_121BC_MovieModule {
-    u8 unk_000[0x110];
-    u8 unk_110[0x8];
-    u8 unk_118[0x8];
-    u32 unk_120;
-    u32 unk_124;
-    u8 unk_128[0x4];
-    u32 unk_12c;
-    u8 unk_130[0x4];
-    u32 unk_134;
-    u8 unk_138[0x4];
-    u32 unk_13c;
-    u8 unk_140[0x4];
-    u32 unk_144;
-    u8 unk_148[0x4];
-    u32 unk_14c;
-    u8 unk_150[0xf4];
-    u32 unk_244;
-    u8 unk_248[0x1c];
-    u32 unk_264;
-    u32 unk_268;
-    u32 unk_26c;
-    u8 unk_270[0x2];
-    s16 unk_272;
-    u8 unk_274[0xa0];
-    u32 unk_314;
-};
-
-
 #pragma opt_propagation off
-void fn_12_121BC(fn_12_121BC_MovieModule *module) {
-    uptr local[2];
-    u8 *base = (u8 *)module + 0x110;
-
+void fn_12_121BC(MPVContext_u1 *context) {
+    MPVBlockOffsets local;
+    u8 *base = (u8 *)&context->sources;
+    MPVOutputBlocks *blocks;
     u8 *p120;
-    fn_12_11F5C( (MPVContext *)(fn_12_121BC_MovieModule *)(module), *(u8 **)((u8 *)module + 0x118), (MPVBlockOffsets *)(u32 *)(local), (const MPVPlaneSet *)(void *)((u8 *)module + 0x244), (const MPVMotionInfo *)(void *)((u8 *)module + 0x2e4));
-    p120 = (u8 *)module + 0x120;
-    module->unk_124 = module->unk_264 + local[0];
-    module->unk_12c = module->unk_268 + local[0];
-    module->unk_134 = module->unk_26c + local[1];
-    module->unk_13c = module->unk_134 + 8;
-    module->unk_144 = module->unk_134 + ((s32)module->unk_272 << 3);
-    module->unk_14c = module->unk_144 + 8;
-    fn_12_11CE0( (McSrc *)(void *)(base), (McDst *)(void *)(p120), module->unk_314);
+
+    fn_12_11F5C(context, context->sources.prediction0, &local, &context->frame_buffers.backward, &context->backward_motion);
+    p120 = (u8 *)&context->output_blocks;
+    blocks = &context->output_blocks;
+    blocks->blocks[0].destination = context->output.planes[0] + local.chroma;
+    blocks->blocks[1].destination = context->output.planes[1] + local.chroma;
+    blocks->blocks[2].destination = context->output.planes[2] + local.luma;
+    blocks->blocks[3].destination = blocks->blocks[2].destination + 8;
+    blocks->blocks[4].destination = blocks->blocks[2].destination + ((s32)context->output.luma_stride << 3);
+    blocks->blocks[5].destination = blocks->blocks[4].destination + 8;
+    fn_12_11CE0((McSrc *)(void *)base, (McDst *)(void *)p120, context->cbp_mask);
 }
 /* fzgx:end fn_12_121BC */
 
 /* fzgx:begin fn_12_12270 */
 /* --- rel/movie_module/fn_12_12270.c --- */
-typedef struct MovieModule_u0 MovieModule_u0;
-
-struct MovieModule_u0 {
-    u8 unk_000[0x110];
-    u8 unk_110[0x8];
-    u8 *unk_118;
-    u8 unk_11c[0x4];
-    u32 unk_120;
-    u32 unk_124;
-    u8 unk_128[0x4];
-    u32 unk_12c;
-    u8 unk_130[0x4];
-    u32 unk_134;
-    u8 unk_138[0x4];
-    u32 unk_13c;
-    u8 unk_140[0x4];
-    u32 unk_144;
-    u8 unk_148[0x4];
-    u32 unk_14c;
-    u8 unk_150[0x114];
-    u32 unk_264;
-    u32 unk_268;
-    u32 unk_26c;
-    u8 unk_270[0x2];
-    s16 unk_272;
-    u8 unk_274[0x4c];
-    u8 unk_2c0[0x54];
-    u32 unk_314;
-};
-
-
-void fn_12_12270(MovieModule_u0 *module) {
-    uptr local[2];
+void fn_12_12270(MPVContext_u1 *context) {
+    MPVBlockOffsets local;
     u8 *lab_t1;
     u8 *base;
 
-    base = (u8 *)module + 0x110;
-    lab_t1 = module->unk_118;
-    fn_12_11F5C( (MPVContext *)(MovieModule_u0 *)(module), lab_t1, (MPVBlockOffsets *)(u32 *)(local), (const MPVPlaneSet *)(void *)((u8 *)module + 0x234), (const MPVMotionInfo *)(void *)((u8 *)module + 0x2c0));
-    module->unk_124 = module->unk_264 + local[0];
-    module->unk_12c = module->unk_268 + local[0];
-    module->unk_134 = module->unk_26c + local[1];
-    module->unk_13c = module->unk_134 + 8;
-    module->unk_144 = module->unk_134 + ((s32)module->unk_272 << 3);
-    module->unk_14c = module->unk_144 + 8;
+    base = (u8 *)&context->sources;
+    lab_t1 = context->sources.prediction0;
+    fn_12_11F5C(context, lab_t1, &local, &context->frame_buffers.forward, &context->forward_motion);
+    context->output_blocks.blocks[0].destination = context->output.planes[0] + local.chroma;
+    context->output_blocks.blocks[1].destination = context->output.planes[1] + local.chroma;
+    context->output_blocks.blocks[2].destination = context->output.planes[2] + local.luma;
+    context->output_blocks.blocks[3].destination = context->output_blocks.blocks[2].destination + 8;
+    context->output_blocks.blocks[4].destination = context->output_blocks.blocks[2].destination + ((s32)context->output.luma_stride << 3);
+    context->output_blocks.blocks[5].destination = context->output_blocks.blocks[4].destination + 8;
     {
-        u8 *p120 = (u8 *)module + 0x120;
-        fn_12_11CE0( (McSrc *)(void *)(base), (McDst *)(void *)(p120), module->unk_314);
+        u8 *p120 = (u8 *)&context->output_blocks;
+        fn_12_11CE0((McSrc *)(void *)base, (McDst *)(void *)p120, context->cbp_mask);
     }
 }
 /* fzgx:end fn_12_12270 */
@@ -655,19 +503,19 @@ void fn_12_12270(MovieModule_u0 *module) {
 #pragma opt_dead_assignments reset
 
 /* --- rel/movie_module/fn_12_12324.c --- */
-void fn_12_12324(u8 *src, u32 *table, void *unused) {
-    u32 *q;
+void fn_12_12324(u8 *src, MPVOutputBlocks *table, void *unused) {
+    MPVOutputBlock *q;
     s32 count;
     u32 stride;
     u8 *p;
     s32 i;
 
-    q = table + 1;
+    q = table->blocks;
     count = 6;
     do {
-        p = (u8 *)FZGX_MMU_ADDR(q[0]);
-        stride = q[1];
-        q += 2;
+        p = q->destination;
+        stride = q->stride;
+        q++;
         if (((uptr)p & 0x1F) == 0) {
             for (i = 2; i != 0; i--) {
                 __dcbz(p, 0);
@@ -702,47 +550,22 @@ void fn_12_12324(u8 *src, u32 *table, void *unused) {
 /* fzgx:end fn_12_12324 */
 
 /* fzgx:begin fn_12_124A0 */
-typedef struct MovieData MovieData;
-struct MovieData {
-    s32 value_0;
-    s32 value_4;
-    s32 value_8;
-    s16 value_c;
-    s16 value_e;
-};
-
-typedef struct MovieOutput MovieOutput;
-struct MovieOutput {
-    u8 unk_000[4];
-    u32 value_4;
-    u8 unk_008[4];
-    u32 value_c;
-    u8 unk_010[4];
-    u32 value_14;
-    u8 unk_018[4];
-    u32 value_1c;
-    u8 unk_020[4];
-    u32 value_24;
-    u8 unk_028[4];
-    u32 value_2c;
-};
-
-void fn_12_124A0(MPVContext *context) {
-    uptr local[2];
-    MovieOutput *output = (MovieOutput *)((u8 *)context + 0x120);
-    MovieData *data = (MovieData *)((u8 *)context + 0x264);
+void fn_12_124A0(MPVContext_u1 *context) {
+    MPVBlockOffsets local;
+    MPVOutputBlocks *output = &context->output_blocks;
+    MPVPlaneSet *data = &context->output;
     s32 offset;
 
-    context->get_offsets(context, context->field_308, (MPVBlockOffsets *)local, (const MPVPlaneSet *)data);
-    offset = data->value_e;
+    context->get_offsets(context, context->macroblock_index, &local, data);
+    offset = data->luma_stride;
     offset = offset << 3;
-    output->value_4 = data->value_0 + local[0];
-    output->value_c = data->value_4 + local[0];
-    output->value_14 = data->value_8 + local[1];
-    output->value_1c = output->value_14 + 8;
-    output->value_24 = output->value_14 + offset;
-    output->value_2c = output->value_24 + 8;
-    fn_12_12324((u8 *)context + 0x340, (u32 *)output, context->field_040);
+    output->blocks[0].destination = data->planes[0] + local.chroma;
+    output->blocks[1].destination = data->planes[1] + local.chroma;
+    output->blocks[2].destination = data->planes[2] + local.luma;
+    output->blocks[3].destination = output->blocks[2].destination + 8;
+    output->blocks[4].destination = output->blocks[2].destination + offset;
+    output->blocks[5].destination = output->blocks[4].destination + 8;
+    fn_12_12324((u8 *)context->transform.blocks, output, context->clip_base);
 }
 /* fzgx:end fn_12_124A0 */
 

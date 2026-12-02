@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 #include "sofdec/sfd_adxt.h"
 typedef struct ADXStream ADXStream;
 typedef struct ADX_AMP ADX_AMP;
@@ -795,16 +796,11 @@ typedef struct fn_12_208C4_MovieModule {
     u8 pad_0f61[0xc13];
     fn_12_208C4_MovieData *field_1b74;
     u8 pad_1b78[0x10c];
-    void *field_1c84;
+    u32 ops_slot;
     u8 pad_1c88[0xb84];
     fn_12_208C4_MovieData field_280c;
     u8 pad_2830[0x88];
-    void *field_28b8;
-    void *field_28bc;
-    void *field_28c0;
-    void *field_28c4;
-    void *field_28c8;
-    void *field_28cc;
+    u8 ops_table[0x18];
 } fn_12_208C4_MovieModule;
 
 #pragma opt_propagation off
@@ -849,14 +845,14 @@ int fn_12_208C4(fn_12_208C4_MovieModule *arg0) {
     }
     movie_data.value->movie = movie.value;
     movie_data.value->field_0004 = movie_handle;
-    arg0->field_1c84 = &arg0->field_28b8;
-    fzgx_value = &arg0->field_28b8;
+    SFD_MOVIE_SET_ADXT_OPS(arg0);
+    fzgx_value = &SFD_MOVIE_ADXT_TABLE(arg0)->rna;
     *fzgx_value = (void *)movie.value->rna;
-    arg0->field_28bc = (void *)fn_12_215CC;
-    arg0->field_28c0 = (void *)fn_12_215A4;
-    arg0->field_28c4 = (void *)fn_12_2157C;
-    arg0->field_28c8 = (void *)fn_12_21554;
-    arg0->field_28cc = (void *)fn_12_214B0;
+    SFD_MOVIE_ADXT_TABLE(arg0)->op_04 = (void *)fn_12_215CC;
+    SFD_MOVIE_ADXT_TABLE(arg0)->op_08 = (void *)fn_12_215A4;
+    SFD_MOVIE_ADXT_TABLE(arg0)->op_0c = (void *)fn_12_2157C;
+    SFD_MOVIE_ADXT_TABLE(arg0)->op_10 = (void *)fn_12_21554;
+    SFD_MOVIE_ADXT_TABLE(arg0)->op_14 = (void *)fn_12_214B0;
     fn_8004C794((ADXTHandle *)movie.value, movie_handle);
     movie_data.value = arg0->field_1b74;
     movie_handle = movie_data.value->movie;

@@ -1,17 +1,11 @@
 #include "types.h"
-
-typedef struct MovieVtable MovieVtable;
+#include "sofdec/sfd_movie.h"
 
 typedef struct Movie Movie;
 
-struct MovieVtable {
-    char _pad[8];
-    int (*callback)(Movie *, void *);
-};
-
 struct Movie {
     char _pad_0000[0x1c84];
-    MovieVtable *vtable;
+    u32 ops_slot;
 };
 
 typedef struct MovieModule_u0 MovieModule_u0;
@@ -20,10 +14,7 @@ typedef void (*fn_12_21B70_MovieCallback)(MovieModule_u0 *, void *, void *);
 
 struct MovieModule_u0 {
     u8 _pad[0x1c84];
-    struct {
-        u8 _pad0[4];
-        fn_12_21B70_MovieCallback callback;
-    } *ops;
+    u32 ops_slot;
 };
 
 typedef struct fn_12_21A64_MovieModule fn_12_21A64_MovieModule;
@@ -32,10 +23,7 @@ typedef void (*fn_12_21A64_MovieCallback)(fn_12_21A64_MovieModule *, void *);
 
 struct fn_12_21A64_MovieModule {
     u8 _pad[0x1c84];
-    struct {
-        u8 _pad0[0xc];
-        fn_12_21A64_MovieCallback callback;
-    } *ops;
+    u32 ops_slot;
 };
 
 typedef struct MovieModule_u1 {
@@ -195,14 +183,14 @@ int fn_12_218D0(void) {
 
 typedef struct fn_12_218D8_MovieModule {
     u8 pad_0000[0x1c84];
-    void *field_1c84;
+    u32 ops_slot;
 } fn_12_218D8_MovieModule;
 
 int fn_12_218D8(fn_12_218D8_MovieModule *self) {
     if (fn_12_2D73C(self, 6) == 0) {
         return 0;
     }
-    self->field_1c84 = (u8 *)self + 0x28b8;
+    SFD_MOVIE_SET_ADXT_OPS(self);
     return 0;
 }
 /* fzgx:end fn_12_218D8 */
@@ -262,10 +250,7 @@ typedef int (*fn_12_219E8_MovieCallback)(void *);
 
 typedef struct MovieModule_u2 {
     u8 pad[0x1c84];
-    struct {
-        u8 pad[0x10];
-        fn_12_219E8_MovieCallback callback;
-    } *vtable;
+    u32 ops_slot;
 } MovieModule_u2;
 
 int fn_12_219E8(MovieModule_u2 *self) {
@@ -276,7 +261,7 @@ int fn_12_219E8(MovieModule_u2 *self) {
     if (fn_12_2D73C(self, 6) == 0) {
         return 0;
     }
-    return self->vtable->callback(self);
+    return ((fn_12_219E8_MovieCallback)SFD_MOVIE_ADXT_OPS(self)->op_10)(self);
 }
 /* fzgx:end fn_12_219E8 */
 
@@ -286,7 +271,7 @@ void fn_12_21A64(fn_12_21A64_MovieModule *module, void *arg) {
     if (fn_12_24990((uptr)(fn_12_21A64_MovieModule *)(module)) != 0) {
         fn_12_24A88(0, 0xff0001a3);
     } else if (fn_12_2D73C( (void *)(fn_12_21A64_MovieModule *)(module), 6) != 0) {
-        module->ops->callback(module, arg);
+        ((fn_12_21A64_MovieCallback)SFD_MOVIE_ADXT_OPS(module)->op_0c)(module, arg);
     }
 }
 /* fzgx:end fn_12_21A64 */
@@ -303,7 +288,7 @@ int fn_12_21AE4(Movie *movie, void *arg) {
         return 0;
     }
 
-    return movie->vtable->callback(movie, arg);
+    return ((int (*)(Movie *, void *))SFD_MOVIE_ADXT_OPS(movie)->op_08)(movie, arg);
 }
 /* fzgx:end fn_12_21AE4 */
 
@@ -315,7 +300,7 @@ void fn_12_21B70(MovieModule_u0 *module, void *arg0, void *arg1) {
     if (fn_12_24990((uptr)(MovieModule_u0 *)(module)) != 0) {
         fn_12_24A88(0, 0xff0001a1);
     } else if (fn_12_2D73C( (void *)(MovieModule_u0 *)(module), 6) != 0) {
-        module->ops->callback(module, arg0, arg1);
+        ((fn_12_21B70_MovieCallback)SFD_MOVIE_ADXT_OPS(module)->op_04)(module, arg0, arg1);
     }
 }
 /* fzgx:end fn_12_21B70 */

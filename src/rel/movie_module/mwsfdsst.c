@@ -139,7 +139,7 @@ typedef struct MwsStPlayerPrefix {
     MwsStHandle_u2 sound;
 } MwsStPlayerPrefix;
 
-extern int fn_12_26734(SfdHandle *handle, int element_id, fn_12_3B15C_SJ *stream, int channel, int flags);
+extern int fn_12_26734(SfdHandle *handle, int element_id, fn_12_3B15C_SJ *stream, void (*callback)(void *, u32), void *callback_argument);
 
 void fn_12_3B2EC(MwsStPlayerPrefix *wrapper) {
     MwsStHandle_u2 *sound = &wrapper->sound;

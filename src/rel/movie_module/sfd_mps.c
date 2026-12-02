@@ -1,19 +1,9 @@
 #include "types.h"
+#include "sofdec/sfd_movie.h"
 typedef struct fn_12_24E94_MovieModule fn_12_24E94_MovieModule;
 typedef struct fn_12_24E94_MovieState fn_12_24E94_MovieState;
 
-typedef struct fn_12_24EA0_MovieState fn_12_24EA0_MovieState;
-
-struct fn_12_24EA0_MovieState {
-    uptr base;
-    u8 pad_0004[0x08];
-    u32 field_000c;
-    u8 pad_0010[0x04];
-    s32 value;
-    u8 pad_0018[0x08];
-    u32 field_0020;
-    u32 field_0024;
-};
+typedef SfmpsWork fn_12_24EA0_MovieState;
 
 typedef struct MovieData MovieData;
 
@@ -41,7 +31,7 @@ struct fn_12_24EA0_MovieModule {
     u8 pad_0000[0xdd4];
     u32 field_0dd4;
     u8 pad_0dd8[0xd14];
-    fn_12_24EA0_MovieState *state;
+    u32 work_slot;
     u8 pad_0x1af0[0xe18];
     MovieEntry *entry;
 };
@@ -66,8 +56,6 @@ typedef struct Sig_fn_12_24A88_MovieObject {
     void *callback_context; s32 callback_data;
 } Sig_fn_12_24A88_MovieObject;
 
-typedef struct MpsHandle MpsHandle;
-
 typedef struct Sig_fn_12_696C_MovieValues {
     u32 value_00, value_04, value_08, value_0c;
     u32 value_10, value_14, value_18, value_1c;
@@ -82,43 +70,19 @@ typedef struct Sig_fn_12_6A18_MovieValues {
     u32 value_14, value_18, value_1c;
 } Sig_fn_12_6A18_MovieValues;
 
-typedef struct fn_12_25AAC_SfmpsWork {
-    MpsHandle *decoder;
-    s32 max_video_bound;
-    s32 max_audio_bound;
-    s32 video_pts_baseline;
-    s32 audio_pts_baseline;
-    s32 concat_count;
-    s32 previous_video_stream;
-    s32 previous_audio_stream;
-    s32 first_video_stream;
-    s32 first_audio_stream;
-    s32 selected_video_id;
-    s32 selected_audio_id;
-} fn_12_25AAC_SfmpsWork;
+typedef SfmpsWork fn_12_25AAC_SfmpsWork;
 
 typedef struct fn_12_25AAC_SfdHandle {
     u8 pad_0000[0x1AEC];
-    fn_12_25AAC_SfmpsWork *work;
+    u32 work_slot;
     u8 pad_1AF0[0x8];
     int stream;
 } fn_12_25AAC_SfdHandle;
 
-typedef struct fn_12_25DA8_MovieState {
-    u8 pad_0000[0x0c];
-    int start;
-    int high;
-    u8 pad_0014[0x08];
-    int low;
-    u8 pad_0020[0x04];
-    int selected;
-    u8 pad_0028[0x04];
-    int current;
-} fn_12_25DA8_MovieState;
 
 typedef struct fn_12_25DA8_MovieModule {
     u8 pad_0000[0x1aec];
-    fn_12_25DA8_MovieState *state;
+    u32 work_slot;
     u8 pad_1af0[0x0c];
     int stream;
 } fn_12_25DA8_MovieModule;
@@ -318,26 +282,21 @@ struct fn_12_2559C_Arg0 {
     u8 pad_0[0x28];
     u32 unk_28;
     u8 pad_2C[0x1AC0];
-    uptr unk_1AEC;
+    u32 unk_1AEC;
     u8 pad_1AF0[0x4];
     u32 unk_1AF4;
 };
 
-typedef struct MovieRoot {
-    void *field_000;
-    u8 pad_004[0x140];
-    void (*cb144)(void *, u32);
-    void *cb148;
-} MovieRoot;
+typedef SfmpsWork MovieRoot;
 
 typedef struct fn_12_25FA8_MovieModule {
     u8 pad_000[0x1aec];
-    MovieRoot *root;
+    u32 work_slot;
 } fn_12_25FA8_MovieModule;
 
 struct Block { uptr address; int size; uptr unused; int extra; u32 reserved[4]; };
 
-struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; uptr unk_1AEC; };
+struct fn_12_26218_Arg0 { u8 pad_0[0x1AEC]; u32 unk_1AEC; };
 
 struct fn_12_26218_Arg3 { u32 unk_0; };
 
@@ -352,31 +311,9 @@ struct fn_12_252A0_Arg0 {
     struct fn_12_252A0_arg0_1138_E116 unk_1138[1];
 };
 
-typedef struct SfmpsWork {
-    MpsHandle *decoder;
-    s32 max_video_bound;
-    s32 max_audio_bound;
-    s32 video_pts_baseline;
-    s32 audio_pts_baseline;
-    s32 concat_count;
-    s32 previous_video_stream;
-    s32 previous_audio_stream;
-    s32 first_video_stream;
-    s32 first_audio_stream;
-    s32 selected_video_id;
-    s32 selected_audio_id;
-    s32 delimiter_state;
-    void *element_outputs[0x44];
-    void *element_callback;
-    void *element_callback_argument;
-} SfmpsWork;
 
-typedef struct SfdHandle {
-    u8 pad_0000[0x1AEC];
-    SfmpsWork *work;
-    u8 pad_1AF0[0x214];
-    SfmpsWork mps_work_storage;
-} SfdHandle;
+
+typedef SfdMovie SfdHandle;
 typedef void (*MpsErrorCallback)(void *object, s32 error);
 extern MpsHandle *fn_12_6B28(void);
 extern s32 fn_12_6A90(MpsHandle *handle);
@@ -424,7 +361,7 @@ extern s32 fn_12_24990(uptr arg0);
 /* fzgx:begin fn_12_24E94 */
 struct fn_12_24E94_MovieModule {
     u8 pad_0000[0x1aec];
-    fn_12_24E94_MovieState *state;
+    u32 work_slot;
 };
 
 struct fn_12_24E94_MovieState {
@@ -433,7 +370,7 @@ struct fn_12_24E94_MovieState {
 };
 
 u32 fn_12_24E94(fn_12_24E94_MovieModule *module) {
-    return module->state->value;
+    return SFD_MOVIE_WORK(module)->concat_count;
 }
 /* fzgx:end fn_12_24E94 */
 
@@ -455,8 +392,8 @@ s32 fn_12_24EA0(fn_12_24EA0_MovieModule *module) {
     if (movie == 0) {
         movie = 0;
     } else {
-        state = module->state;
-        if (state->value > 0) {
+        state = SFD_MOVIE_WORK(module);
+        if (state->concat_count > 0) {
             movie = 0;
         } else {
             movie = (MovieEntry *)((u8 *)movie + 0x8a0);
@@ -469,9 +406,9 @@ s32 fn_12_24EA0(fn_12_24EA0_MovieModule *module) {
         return 0;
     }
 
-    state = module->state;
+    state = SFD_MOVIE_WORK(module);
     fn_12_245C4(module);
-    base = (void *)state->base;
+    base = (void *)state->decoder;
     data = (MovieData *)((u8 *)movie + 0x24);
     first = fn_12_654C( (Sig_fn_12_654C_MovieModule *)(void *)(base), (const u8 *)(MovieData *)(data), (data->arg_0160), (int *)(u32 *)(&local_c), (int *)(u32 *)(&local_8));
     second = fn_12_654C( (Sig_fn_12_654C_MovieModule *)(void *)(base), (const u8 *)((MovieData *)((u8 *)data + 0xb0)), (data->arg_0164), (int *)(u32 *)(&local_c), (int *)(u32 *)(&local_8));
@@ -483,10 +420,10 @@ s32 fn_12_24EA0(fn_12_24EA0_MovieModule *module) {
     if (result != 0) {
         return result;
     }
-    state->field_0020 = movie->field_001c;
-    state->field_0024 = movie->field_0020;
+    state->first_video_stream = movie->field_001c;
+    state->first_audio_stream = movie->field_0020;
     module->field_0dd4 = movie->field_0014;
-    state->field_000c = movie->field_0018;
+    state->video_pts_baseline = movie->field_0018;
     return 0;
 }
 /* fzgx:end fn_12_24EA0 */
@@ -559,13 +496,13 @@ int fn_12_25074(void) {
 /* fzgx:begin fn_12_2507C */
 struct fn_12_2507C_Arg0 {
     u8 pad_0[0x1AEC];
-    uptr unk_1AEC;
+    u32 unk_1AEC;
 };
 
 s32 fn_12_2507C(struct fn_12_2507C_Arg0 *arg0) {
     uptr v0;
     u32 t0, t1;
-    t0 = fn_12_6A90(*(MpsHandle **)((u8 *)arg0->unk_1AEC + 0));
+    t0 = fn_12_6A90(SFD_MOVIE_WORK(arg0)->decoder);
     v0 = t0;
     if ((s32)t0 != 0) {
     v0 = (uptr)arg0;
@@ -593,8 +530,8 @@ s32 fn_12_250F0(SfdHandle *handle) {
     MpsHandle *decoder;
     struct { int value; } i;
 
-    work = &handle->mps_work_storage;
-    handle->work = work;
+    work = &SFD_MOVIE_WORK_STORE(handle);
+    SFD_MOVIE_SET_WORK(handle, work);
     work->decoder = 0;
     work->max_video_bound = 0;
     work->max_audio_bound = 0;
@@ -639,13 +576,13 @@ struct Sig_fn_12_252A0_Movie {
     int field1B00;
 };
 #define FIELD(p,n) (*(s32 *)((u8 *)(p)+(n)))
-#define WORK(p) (*(s32 **)((u8 *)(p)+0x1aec))
+#define WORK(p) SFD_MOVIE_WORK(p)
 static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     s32 v5;
-    s32 *v9;
+    SfmpsWork *v9;
     void *v10;
-    s32 *v11;
-    s32 *v0;
+    SfmpsWork *v11;
+    SfmpsWork *v0;
     void *decoder;
     u32 v1;
     s32 v3;
@@ -654,7 +591,7 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     s32 v6;
     s32 *v13;
     s32 *v14;
-    s32 *v17;
+    SfmpsWork *v17;
     int a,b,c;
     Sig_fn_12_696C_MovieValues loc_14;
     Sig_fn_12_696C_MovieValues loc_34;
@@ -663,7 +600,7 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
     v1 = zero;
     v3 = zero;
     v2 = zero;
-    decoder = *(void **)v0;
+    decoder = v0->decoder;
     do {
         fn_12_696C(decoder, &loc_34, v2);
         { s32 t = loc_34.value_08;
@@ -675,8 +612,8 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
         v2++;
         v3 = v4;
     } while (v2 < 3);
-    v0[2] = v1;
-    v0[1] = v4;
+    v0->max_audio_bound = v1;
+    v0->max_video_bound = v4;
     a = fn_12_21D50(arg0, ((struct Sig_fn_12_252A0_Movie *)arg0)->field1AFC);
     b = fn_12_21D50(arg0, ((struct Sig_fn_12_252A0_Movie *)arg0)->field1AF8);
     c = fn_12_21D50(arg0, ((struct Sig_fn_12_252A0_Movie *)arg0)->field1B00);
@@ -694,35 +631,35 @@ static inline void update(struct fn_12_252A0_Arg0 *arg0, s32 zero) {
         }
     }
     v9 = WORK(arg0);
-    v10 = *(void **)v9;
+    v10 = v9->decoder;
     fn_12_6A18(v10,&loc_8);
     if ((s32)loc_8.value_1c != -1 && (s32)loc_8.value_1c > 0) FIELD(arg0,0x924) = loc_8.value_1c;
     fn_12_696C(v10,&loc_14,1);
     if ((s32)loc_14.value_10 != -1) FIELD(arg0,0x928) = loc_14.value_10;
-    if (FIELD(arg0,0x930) == -1) FIELD(arg0,0x930) = v9[2];
-    if (FIELD(arg0,0x934) == -1) FIELD(arg0,0x934) = v9[1];
+    if (FIELD(arg0,0x930) == -1) FIELD(arg0,0x930) = v9->max_audio_bound;
+    if (FIELD(arg0,0x934) == -1) FIELD(arg0,0x934) = v9->max_video_bound;
     v11 = WORK(arg0);
-    if ((s32)fn_12_2D73C((u8 *)arg0,6) == 1 && v11[2] == 0 && fn_12_2F1F0(arg0,6) != 0) fn_12_2D7DC((u8 *)arg0,6,0);
-    if ((s32)fn_12_2D73C((u8 *)arg0,5) == 1 && v11[1] == 0 && fn_12_2F1F0(arg0,7) != 0) fn_12_2D7DC((u8 *)arg0,5,0);
+    if ((s32)fn_12_2D73C((u8 *)arg0,6) == 1 && v11->max_audio_bound == 0 && fn_12_2F1F0(arg0,6) != 0) fn_12_2D7DC((u8 *)arg0,6,0);
+    if ((s32)fn_12_2D73C((u8 *)arg0,5) == 1 && v11->max_video_bound == 0 && fn_12_2F1F0(arg0,7) != 0) fn_12_2D7DC((u8 *)arg0,5,0);
     v13 = *(s32 **)((u8 *)arg0+0x2908);
     if (v13 == 0) v14 = 0;
     else {
-        if ((s32)WORK(arg0)[5] > 0) v14 = 0;
+        if ((s32)WORK(arg0)->concat_count > 0) v14 = 0;
         else v14 = (s32 *)((u8 *)v13+0x8a0);
     }
     if (v14 != 0) {
         v17 = WORK(arg0);
-        if (v17[4] != 0x7fffffff) {
-            FIELD(arg0,0xdd8) = v17[4] - v14[6];
+        if (v17->audio_pts_baseline != 0x7fffffff) {
+            FIELD(arg0,0xdd8) = v17->audio_pts_baseline - v14[6];
             if (v14[0] == 0) {
                 v14[1] = FIELD(arg0,0x924)*50;
                 v14[2] = FIELD(arg0,0x928);
-                v14[3] = v17[1];
-                v14[4] = v17[2];
+                v14[3] = v17->max_video_bound;
+                v14[4] = v17->max_audio_bound;
                 v14[5] = FIELD(arg0,0xdd4);
-                v14[6] = v17[3];
-                v14[7] = v17[8];
-                v14[8] = v17[9];
+                v14[6] = v17->video_pts_baseline;
+                v14[7] = v17->first_video_stream;
+                v14[8] = v17->first_audio_stream;
             }
         }
     }
@@ -736,14 +673,14 @@ void fn_12_252A0(struct fn_12_252A0_Arg0 *arg0) {
 /* --- rel/movie_module/fn_12_2559C.c --- */
 s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, uptr arg1, u32 arg2, u32 arg3) {
     u32 v2;
-    uptr v0;
+    SfmpsWork *v0;
     u32 v1;
     s32 v4;
     u32 v3;
     u32 t0;
     int t1;
     u32 t7;
-    v0 = arg0->unk_1AEC;
+    v0 = SFD_MOVIE_WORK(arg0);
     v1 = arg0->unk_1AF4;
     v2 = arg0->unk_28;
     if ((s32)arg2 >= 4) {
@@ -753,9 +690,9 @@ s32 fn_12_2559C(struct fn_12_2559C_Arg0 *arg0, uptr arg1, u32 arg2, u32 arg3) {
                 t1 = fn_12_21F28((struct Sig_fn_12_21F28_MovieModule *)arg0, v1);
                 *(u32 *)((u8 *)arg0 + 6916) = t1 + 4;
             }
-            *(u32 *)((u8 *)v0 + 48) = 1;
+            v0->delimiter_state = 1;
         } else if ((s32)v3 != 0) {
-            *(u32 *)((u8 *)v0 + 48) = 0;
+            v0->delimiter_state = 0;
         }
     } else {
         v3 = 0;
@@ -910,7 +847,7 @@ typedef struct MpsValues {
 
 
 static inline fn_12_25AAC_SfmpsWork *compute_bounds(fn_12_25AAC_SfdHandle *handle) {
-    fn_12_25AAC_SfmpsWork *work = handle->work;
+    fn_12_25AAC_SfmpsWork *work = SFD_MOVIE_WORK(handle);
     MpsHandle *dec;
     s32 maxA = 0;
     s32 maxV = 0;
@@ -1026,7 +963,7 @@ s32 fn_12_25AAC(fn_12_25AAC_SfdHandle *handle, s32 id, u8 *buf, s32 len, s32 pts
     if (((s32)fn_12_2D73C( (u8 *)(fn_12_25AAC_SfdHandle *)(handle), 5)) == 0) {
         return 1;
     }
-    work = handle->work;
+    work = SFD_MOVIE_WORK(handle);
     if (work->selected_video_id == -1) {
         work->selected_video_id = choose_stream(handle, id);
     }
@@ -1054,7 +991,7 @@ s32 fn_12_25AAC(fn_12_25AAC_SfdHandle *handle, s32 id, u8 *buf, s32 len, s32 pts
 static inline u32 fn_12_25DA8_operand(u32 right, u32 left) { return left & right; }
 int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int length, int limit) {
     void * fzgx_live;
-    fn_12_25DA8_MovieState *state;
+    SfmpsWork *state;
     int delta;
     int index;
     MovieResult result;
@@ -1069,45 +1006,45 @@ int fn_12_25DA8(fn_12_25DA8_MovieModule *module, int track, sptr offset, int len
         return 1;
     }
 
-    state = module->state;
-    if (state->current == -1) {
-        state->current = track;
+    state = SFD_MOVIE_WORK(module);
+    if (state->selected_audio_id == -1) {
+        state->selected_audio_id = track;
     }
-    if (state->selected == -1) {
-        state->selected = track;
+    if (state->first_audio_stream == -1) {
+        state->first_audio_stream = track;
     }
 
     index = ((int)fn_12_2D73C( (u8 *)(fn_12_25DA8_MovieModule *)(module), 0x1e));
     if (index != -1) {
         if (((int)fn_12_2D73C( (u8 *)(fn_12_25DA8_MovieModule *)(module), 0x37)) != 0) {
-            { int __reg_value_delta = (state->low ^ track) >> 1; delta = __reg_value_delta; }
-            delta -= fn_12_25DA8_operand((state->low), ((state->low ^ track)));
+            { int __reg_value_delta = (state->previous_audio_stream ^ track) >> 1; delta = __reg_value_delta; }
+            delta -= fn_12_25DA8_operand((state->previous_audio_stream), ((state->previous_audio_stream ^ track)));
             delta = (int)((u32)delta >> 31);
         } else {
-            delta = (int)((state->selected - track) == 0);
+            delta = (int)((state->first_audio_stream - track) == 0);
         }
         if (delta != 0) {
-            state->current = index;
+            state->selected_audio_id = index;
         }
     }
 
-    state->low = track;
-    if (state->current != track) {
+    state->previous_audio_stream = track;
+    if (state->selected_audio_id != track) {
         return 1;
     }
 
     if (limit >= 0) {
-        int tmp = state->start;
+        int tmp = state->video_pts_baseline;
         if (limit < tmp) {
             tmp = limit;
         }
-        state->start = tmp;
-        tmp = state->high;
+        state->video_pts_baseline = tmp;
+        tmp = state->audio_pts_baseline;
         if (limit < tmp) {
             tmp = limit;
         }
-        state->high = tmp;
-        limit -= state->start;
+        state->audio_pts_baseline = tmp;
+        limit -= state->video_pts_baseline;
     }
 
     stream = module->stream;
@@ -1205,8 +1142,8 @@ s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s
     ret = 0;
     *arg3 = 0;
     *arg4 = 0;
-    root = arg0->root;
-    tmp_call2 = fn_12_683C(root->field_000, &values);
+    root = SFD_MOVIE_WORK(arg0);
+    tmp_call2 = fn_12_683C(root->decoder, &values);
     if (tmp_call2 != 0) {
         ret = fn_12_24A88(arg0, 0xff000d06);
     }
@@ -1226,10 +1163,10 @@ s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s
     if (arg2 < count) {
         return 0;
     }
-    handler = ((MovieSlots *)((u8 *)root - 0x2bc))->slot[idx];
+    handler = ((MovieSlots *)SFD_MOVIE_WORK_REL(root, arg0, -0x2bc))->slot[idx];
     if (handler != 0) {
-        cb_this = root->cb148;
-        cb = root->cb144;
+        cb_this = root->element_callback_argument;
+        cb = root->element_callback;
         if (handler->vtable->fn24(handler, 0) < count) {
             arg1 = 0;
         } else {
@@ -1295,14 +1232,14 @@ u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct 
     u32 loc_C;
     u32 loc_8;
     arg3->unk_0 = 0;
-    base = *(uptr *)arg0->unk_1AEC;
+    base = (uptr)SFD_MOVIE_WORK(arg0)->decoder;
     if (fn_12_2559C( (struct fn_12_2559C_Arg0 *)(struct fn_12_26218_Arg0 *)(arg0), (uptr)(const u8 *)(arg1), arg2_local, arg4) == 0) return 0;
     if (fn_12_654C((Sig_fn_12_654C_MovieModule *)base, arg1, arg2_local, (int *)&loc_10, (int *)&loc_14) != 0)
         result = fn_12_24A88( (void *)((Sig_fn_12_24A88_MovieObject *)arg0), 0xff000d03);
     if (loc_14 & 0x20000) {
         entry = *(u32 *)((u8 *)arg0 + 0x2908);
         if (entry == 0) entry = 0;
-        else if (*(s32 *)(arg0->unk_1AEC + 0x14) > 0) entry = 0;
+        else if (SFD_MOVIE_WORK(arg0)->concat_count > 0) entry = 0;
         else entry += 0x8a0;
         if (entry != 0 && *(s32 *)entry == 0) {
             data = entry + 0x24;
@@ -1320,7 +1257,7 @@ u32 fn_12_26218(struct fn_12_26218_Arg0 *arg0, const u8 *arg1, u32 arg2, struct 
     }
 copy_done:
     if (loc_14 == 0x80000 && (s32)fn_12_23250((uptr)arg0) != 0) {
-        (*(s32 *)(arg0->unk_1AEC + 0x14))++;
+        SFD_MOVIE_WORK(arg0)->concat_count++;
         arg3->unk_0 = 4;
     } else if (loc_14 == 0x80000 && fn_12_231F8((uptr)arg0) != 0) {
         arg3->unk_0 = 4;
@@ -1459,20 +1396,16 @@ int fn_12_266A8(void) {
 /* fzgx:end fn_12_266A8 */
 
 /* fzgx:begin fn_12_26734 */
-typedef struct MovieTable {
-    u8 pad_0000[0x144];
-    int arg3;
-    int arg4;
-} MovieTable;
+typedef SfmpsWork MovieTable;
 
 typedef struct fn_12_26734_MovieModule {
     u8 pad_0000[0x1aec];
-    MovieTable *movie_table;
+    u32 work_slot;
 } fn_12_26734_MovieModule;
 
 
 #pragma opt_dead_assignments off
-int fn_12_26734(fn_12_26734_MovieModule *module, int index, void *value, int arg3, int arg4) {
+int fn_12_26734(fn_12_26734_MovieModule *module, int index, void *value, void (*arg3)(void *, u32), void *arg4) {
     MovieTable *table;
     int *entry;
 
@@ -1484,11 +1417,10 @@ int fn_12_26734(fn_12_26734_MovieModule *module, int index, void *value, int arg
         return 0;
     }
 
-    table = module->movie_table;
-    table->arg3 = arg3;
-    table->arg4 = arg4;
-    entry = (int *)table + index;
-    entry[-0xaf] = (int)(uptr)value;
+    table = SFD_MOVIE_WORK(module);
+    table->element_callback = arg3;
+    table->element_callback_argument = arg4;
+    table->element_outputs[index - 0xbc] = value;
     return 0;
 }
 #pragma opt_dead_assignments reset

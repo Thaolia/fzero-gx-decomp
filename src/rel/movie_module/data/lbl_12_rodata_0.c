@@ -476,7 +476,6 @@ struct fn_12_2507C_Arg0;
 struct fn_12_2FB5C_MovieModule;
 struct fn_12_7870_Arg2;
 struct fn_12_7870_Arg3;
-struct fn_12_8A10_Arg0;
 struct fn_12_8BD8_ctx;
 struct fn_12_975C_Arg1;
 struct fn_12_9D08_ctx;
@@ -530,7 +529,7 @@ extern void fn_12_873C(void *module);
 extern void fn_12_879C(void *module);
 extern void fn_12_87FC(void *module);
 extern void fn_12_89D4(void *module);
-extern void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0);
+extern void fn_12_8A10(void *context);
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_12_rodata_7AC lbl_12_rodata_7AC __attribute__((aligned(4))) = {
     (void (*)(void))fn_12_11188,

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "sofdec/mpv_context.h"
 
 struct fn_12_7E58_a {
     f64 v[16];
@@ -35,7 +36,7 @@ extern void fn_12_7E58(struct fn_12_7E58_a *arg0, struct fn_12_7E58_b *arg1, str
 extern void fn_12_847C(void *obj, u32 arg1, s32 *arg2, u8 *arg3, s32 *arg4);
 extern void fn_12_80BC(f64 *output, MovieDecodeContext *context, s32 mask);
 extern void fn_12_8344(f64 *output, MovieDecodeContext_u1 *context, s32 mask);
-extern void fn_12_8878(s16 *source, f64 *output, u32 *entries, const u8 *table);
+extern void fn_12_8878(s16 *source, f64 *output, MPVOutputBlocks *entries, const u8 *table);
 
 /* fzgx:begin fn_12_7870 */
 /* --- rel/movie_module/fn_12_7870.c --- */
@@ -691,8 +692,8 @@ static inline void decode8(u8 *dst, const s16 *source, const u8 *table) {
     dst[7] = table[source[7]];
 }
 
-void fn_12_8878(s16 *source, f64 *output, u32 *entries, const u8 *table) {
-    u32 *p;
+void fn_12_8878(s16 *source, f64 *output, MPVOutputBlocks *entries, const u8 *table) {
+    MPVOutputBlock *p;
     s32 groups;
     u8 *base;
     s32 stride;
@@ -700,11 +701,11 @@ void fn_12_8878(s16 *source, f64 *output, u32 *entries, const u8 *table) {
     s32 rows;
     s32 i;
 
-    p = entries + 1;
+    p = entries->blocks;
     for (groups = 6; groups > 0; groups--) {
-        dst = (u8 *)FZGX_MMU_ADDR(p[0]);
-        stride = (s32)p[1];
-        p += 2;
+        dst = p->destination;
+        stride = p->stride;
+        p++;
         base = dst;
         for (rows = 8; rows != 0; rows--) {
             decode8(dst, source, table);
@@ -722,60 +723,35 @@ void fn_12_8878(s16 *source, f64 *output, u32 *entries, const u8 *table) {
 
 /* fzgx:begin fn_12_89D4 */
 /* --- rel/movie_module/fn_12_89D4.c --- */
-/* --- rel/movie_module/fn_12_89D4.c --- */
-typedef struct fn_12_89D4_MovieModule {
-    u8 _pad0[0x40];
-    void *field_40;
-    u8 _pad44[0x110];
-    u8 field_154;
-    u8 _pad155[0xff];
-    u32 field_254;
-    u8 _pad258[0xe8];
-    u8 field_340;
-} fn_12_89D4_MovieModule;
+void fn_12_89D4(MPVContext_u1 *context) {
+    u8 *value = context->frame_buffers.output_rfb;
 
-
-void fn_12_89D4(fn_12_89D4_MovieModule *module) {
-    uptr value = module->field_254;
-
-    module->field_254 = value + 0x180;
-    fn_12_8878( (s16 *)(void *)(&module->field_340), (f64 *)(uptr)(value), (u32 *)(void *)(&module->field_154), (const u8 *)(void *)(module->field_40));
+    context->frame_buffers.output_rfb = value + 0x180;
+    fn_12_8878(context->transform.blocks[0].samples, (f64 *)value, &context->secondary_output_blocks, context->clip_base);
 }
 /* fzgx:end fn_12_89D4 */
 
 /* fzgx:begin fn_12_8A10 */
 /* --- rel/movie_module/fn_12_8A10.c --- */
-typedef u32 (*fn_12_8A10_Fn0)(uptr, u32, void *, uptr);
-struct fn_12_8A10_Arg0 {
-    u8 pad_0[0x254];
-    u32 unk_254;
-    u8 pad_258[0x38];
-    uptr unk_290;
-    u8 pad_294[0x74];
-    u32 unk_308;
-};
-
-void fn_12_8A10(struct fn_12_8A10_Arg0 *arg0) {
-    uptr v0;
-    uptr v1;
-    uptr v2;
+void fn_12_8A10(MPVContext_u1 *context) {
+    MPVOutputBlocks *blocks;
+    MPVPlaneSet *planes;
+    u8 *v2;
     s16 v3;
-    u32 v4;
-    struct { u32 a[2]; } loc_8;
+    MPVBlockOffsets loc_8;
     /* frame */
-    v0 = ((uptr)arg0 + 288);
-    v1 = ((uptr)arg0 + 580);
-    v2 = arg0->unk_254;
-    arg0->unk_254 = (v2 + 384);
-    ((fn_12_8A10_Fn0)arg0->unk_290)((uptr)arg0, arg0->unk_308, &loc_8, v1);
-    v3 = *(s16 *)((u8 *)v1 + 14);
-    *(u32 *)((u8 *)v0 + 4) = (*(u32 *)((u8 *)v1 + 0) + loc_8.a[0]);
-    *(u32 *)((u8 *)v0 + 12) = (*(u32 *)((u8 *)v1 + 4) + loc_8.a[0]);
-    v4 = *(u32 *)((u8 *)v1 + 8);
-    *(u32 *)((u8 *)v0 + 20) = (v4 + loc_8.a[1]);
-    *(u32 *)((u8 *)v0 + 28) = (*(u32 *)((u8 *)v0 + 20) + 8);
-    *(u32 *)((u8 *)v0 + 36) = (*(u32 *)((u8 *)v0 + 20) + (v3 << 3));
-    *(u32 *)((u8 *)v0 + 44) = (*(u32 *)((u8 *)v0 + 36) + 8);
-    fn_12_8878( (s16 *)((void *)((uptr)arg0 + 832)), (f64 *)(uptr)(v2), (u32 *)((void *)v0), (const u8 *)((void *)*(uptr *)((u8 *)(uptr)arg0 + 64)));
+    blocks = &context->output_blocks;
+    planes = &context->frame_buffers.backward;
+    v2 = context->frame_buffers.output_rfb;
+    context->frame_buffers.output_rfb = v2 + 384;
+    context->get_offsets(context, context->macroblock_index, &loc_8, planes);
+    v3 = planes->luma_stride;
+    blocks->blocks[0].destination = planes->planes[0] + loc_8.chroma;
+    blocks->blocks[1].destination = planes->planes[1] + loc_8.chroma;
+    blocks->blocks[2].destination = planes->planes[2] + loc_8.luma;
+    blocks->blocks[3].destination = blocks->blocks[2].destination + 8;
+    blocks->blocks[4].destination = blocks->blocks[2].destination + (v3 << 3);
+    blocks->blocks[5].destination = blocks->blocks[4].destination + 8;
+    fn_12_8878(context->transform.blocks[0].samples, (f64 *)v2, blocks, context->clip_base);
 }
 /* fzgx:end fn_12_8A10 */

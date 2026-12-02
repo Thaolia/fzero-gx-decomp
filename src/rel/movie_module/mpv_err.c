@@ -1,35 +1,6 @@
 #include "types.h"
+#include "sofdec/mpv_context.h"
 
-typedef void (*MPVErrorCallback)(void *object, int error);
-
-typedef struct MPVErrorInfo {
-    union {
-        unsigned char padding_extent[20];
-        struct {
-            MPVErrorCallback callback;
-        } view_callback;
-        struct {
-            unsigned char padding_callback_object[4];
-            void *callback_object;
-        } view_callback_object;
-        struct {
-            unsigned char padding_first_error[8];
-            int first_error;
-        } view_first_error;
-    } fields;
-} MPVErrorInfo;
-
-typedef struct MPVContext MPVContext;
-
-struct MPVContext {
-    union {
-        unsigned char padding_extent[4992];
-        struct {
-            unsigned char padding_error_info[544];
-            MPVErrorInfo error_info;
-        } view_error_info;
-    } fields;
-};
 extern uptr lbl_12_bss_4E60[6];
 extern s32 fn_12_CAB4(void *arg0);
 
@@ -48,23 +19,16 @@ __declspec(section ".data") uptr lbl_12_bss_4E60[6] __attribute__((aligned(32)))
 
 typedef void (*MovieCallback)(void *);
 
-typedef struct fn_12_A660_MovieState {
-    u8 pad_0[0x220];
-    MovieCallback callback;
-    void *callback_arg;
-    s32 field_228;
-} fn_12_A660_MovieState;
-
-s32 fn_12_A660(fn_12_A660_MovieState *movie, s32 state) {
+s32 fn_12_A660(MPVContext_u1 *movie, s32 state) {
     if (movie == 0) {
         lbl_12_bss_4E60[2] = state;
         if (state != 0 && lbl_12_bss_4E60[0] != 0) {
             ((MovieCallback)lbl_12_bss_4E60[0])((void *)lbl_12_bss_4E60[1]);
         }
     } else {
-        movie->field_228 = state;
-        if (state != 0 && movie->callback != 0) {
-            movie->callback(movie->callback_arg);
+        movie->error_info.first_error = state;
+        if (state != 0 && movie->error_info.callback != 0) {
+            movie->error_info.callback(movie->error_info.callback_object, state);
         }
     }
     return state;
@@ -77,32 +41,31 @@ s32 fn_12_A660(fn_12_A660_MovieState *movie, s32 state) {
 
 
 
-static inline int MPVERR_SetCode(MPVContext *handle, int error) {
+static inline int MPVERR_SetCode(MPVContext_u1 *handle, int error) {
     if (handle == 0) {
-        (*((MPVErrorInfo *)&lbl_12_bss_4E60)).fields.view_first_error.first_error = error;
-        if (error != 0 && (*((MPVErrorInfo *)&lbl_12_bss_4E60)).fields.view_callback.callback != 0) {
-            (*((MPVErrorInfo *)&lbl_12_bss_4E60)).fields.view_callback.callback(
-                (*((MPVErrorInfo *)&lbl_12_bss_4E60)).fields.view_callback_object.callback_object, error);
+        ((MPVErrorInfo *)&lbl_12_bss_4E60)->first_error = error;
+        if (error != 0 && ((MPVErrorInfo *)&lbl_12_bss_4E60)->callback != 0) {
+            ((MPVErrorInfo *)&lbl_12_bss_4E60)->callback(
+                ((MPVErrorInfo *)&lbl_12_bss_4E60)->callback_object, error);
         }
     } else {
-        handle->fields.view_error_info.error_info.fields.view_first_error.first_error = error;
+        handle->error_info.first_error = error;
         if (error != 0 &&
-            handle->fields.view_error_info.error_info.fields.view_callback.callback != 0) {
-            handle->fields.view_error_info.error_info.fields.view_callback.callback(
-                handle->fields.view_error_info.error_info.fields.view_callback_object
-                    .callback_object,
+            handle->error_info.callback != 0) {
+            handle->error_info.callback(
+                handle->error_info.callback_object,
                 error);
         }
     }
     return error;
 }
 
-int fn_12_A6E8(MPVContext *handle, MPVErrorCallback callback, void *object) {
-    if (fn_12_CAB4((MPVContext *)(handle)) != 0) {
+int fn_12_A6E8(MPVContext_u1 *handle, MPVErrorCallback callback, void *object) {
+    if (fn_12_CAB4((MPVContext_u1 *)(handle)) != 0) {
         return MPVERR_SetCode(0, 0xFF030203);
     }
-    handle->fields.view_error_info.error_info.fields.view_callback.callback = callback;
-    handle->fields.view_error_info.error_info.fields.view_callback_object.callback_object = object;
+    handle->error_info.callback = callback;
+    handle->error_info.callback_object = object;
     return 0;
 }
 /* fzgx:end fn_12_A6E8 */
