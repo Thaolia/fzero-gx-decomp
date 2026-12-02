@@ -1069,14 +1069,8 @@ typedef struct {
 } Fn85688State;
 
 /* fn_1_85688 */
-typedef struct {
-    u8 pad_0[0xE];
-    u8 unk_E[0x1E];
-    u8 pad_2C[0x7B];
-    u8 unk_A7;
-    u8 pad_A8[0x3A];
-    u8 unk_E2[0xA0];
-} Fn858A8Data;
+/* the game task (lbl_1_bss_3C30): its order list and per-player records */
+typedef Obj3C30 Fn858A8Data;
 
 /* fn_1_85934 */
 typedef ColiArea Fn14F04Result;
@@ -7957,10 +7951,10 @@ s32 fn_1_858A8(s16 *a, s16 *b) {
 
     if (((0) != obj) && obj->unk_A7 != 0) {
         u16 index = obj->unk_A7 - 1;
-        u8 *data = obj->unk_E2;
+        u8 *data = obj->unk_D4[0].unk_E;
 
-        return (data + entry_b->index * 0xA0)[index] -
-               (data + entry_a->index * 0xA0)[index];
+        return (data + entry_b->index * sizeof(GamePlayer))[index] -
+               (data + entry_a->index * sizeof(GamePlayer))[index];
     }
     return (s8)entry_a->unk_474 - (s8)entry_b->unk_474;
 }

@@ -7,6 +7,7 @@
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "game/pad.h"
+#include "fzgx_layout.h"
 #include "layout_check.h"
 #include "rel/main_rel/coli_work.h"
 #include "rel/main_rel/sound_system.h"
@@ -2429,7 +2430,16 @@ struct Racer {
     s8 unk_475;
     u8 pad_476[0xC];
     u8 unk_482;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_483[0x19];
+#else
+    /* CarBody's pointer slots at host width: the machines are the CarBody array fn_1_83070
+       allocates, so res[i] must stride and reach members like CarBody */
+    u8 pad_483[0x1];
+    uptr unk_484;
+    void *unk_488[4];
+    void *unk_498;
+#endif
     GameRaceRecord *unk_49C;
     u8 pad_4A0[0x22];
     u8 unk_4C2;
@@ -2446,6 +2456,9 @@ struct Racer {
     u8 unk_5D9;
     u8 pad_5DA[0x46];
 };
+typedef char racer_is_car_body_size[(sizeof(struct Racer) == sizeof(CarBody)) ? 1 : -1];
+typedef char racer_is_car_body_unk_49C[(LAYOUT_OFFSETOF(struct Racer, unk_49C) == LAYOUT_OFFSETOF(CarBody, unk_49C)) ? 1 : -1];
+typedef char racer_is_car_body_unk_5D9[(LAYOUT_OFFSETOF(struct Racer, unk_5D9) == LAYOUT_OFFSETOF(CarBody, unk_5E0) - 7) ? 1 : -1];
 /* conflict 0x475: s8 unk_475 (Racer) vs u8 unk_475 (Racer) */
 /* conflict 0x49C: GameRaceRecord* unk_49C (Racer) vs void* unk_49C (Racer) */
 /* Racer: see Racer */
