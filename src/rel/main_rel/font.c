@@ -3,6 +3,7 @@
  * fn_1_4C16C fuse multiply-adds that retail does not have (57, 646, 36, 36 and 709 words off), and no
  * function of the TU needs it on. sprite.c shows the same (fn_1_530C8, fn_1_539CC). */
 #include "types.h"
+#include "rel/main_rel/font_info.h"
 #include "fzgx_endian.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/os/OSArena.h"
@@ -106,25 +107,6 @@ typedef struct {
     f32 unk_28;
 } UnkArg1;
 
-/* font table entry, .data 1AEA8[44] */
-typedef struct FontInfo {
-    s32 image;
-    u8 width;
-    u8 height;
-    s32 first;
-    s32 last;
-    s8 columns;
-    s8 rows;
-    f32 cell_w;
-    f32 cell_h;
-    f32 unk_1C;
-    f32 unk_20;
-    char *name;
-    u16 tex_size;
-    u16 *kana;
-    s16 *kana_image;
-    f32 scale;
-} FontInfo;
 
 /* character spacing table entry (.rodata 1100..2668) */
 typedef struct FontKern {

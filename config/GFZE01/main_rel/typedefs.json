@@ -615,5 +615,19 @@
  },
  "lbl_1_data_28060": {
   "type": "struct MachineParameterTable"
+ },
+ "lbl_1_data_1AEA8": {
+  "fields": {
+   "24": "void *",
+   "2C": "void *",
+   "30": "void *"
+  }
+ },
+ "lbl_1_data_27DE0": {
+  "fields": {
+   "4": "void *",
+   "8": "void *",
+   "C": "void *"
+  }
  }
 }

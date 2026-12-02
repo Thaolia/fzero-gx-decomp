@@ -21,6 +21,7 @@
 #define lbl_1_data_3D11C hdr_data_3D11C
 #define lbl_1_data_3D124 hdr_data_3D124
 #include "types.h"
+#include "rel/main_rel/font_info.h"
 #include "fzgx_rgba8.h"
 #include "rel/main_rel/rob_object.h"
 #include "rel/main_rel/card_request.h"
@@ -552,13 +553,6 @@ typedef struct fn_1_A89B0_Arg1 {
     f32 unk_1FC;
 } fn_1_A89B0_Arg1;
 
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_0[4];
-    u8 unk_4;
-    u8 unk_5;
-    u8 pad_6[0x32];
-} fn_1_A948C_Font;
 
 /* fn_1_AA6D8 */
 typedef struct DriverSub {
@@ -1759,7 +1753,7 @@ extern Fn1A9250Entry lbl_1_bss_70658[];
 extern u32 lbl_1_bss_71658[6];
 extern u32 lbl_1_bss_71670;
 extern u8 lbl_1_bss_8CA28;
-extern fn_1_A948C_Font lbl_1_data_1AEA8[];
+extern FontInfo lbl_1_data_1AEA8[];
 extern void *lbl_1_data_2AA24[];
 extern u8 lbl_1_data_2B0D4[];
 extern const FontDrawPacket lbl_1_rodata_26F8;

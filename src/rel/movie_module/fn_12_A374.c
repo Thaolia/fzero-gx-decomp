@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 
 extern u8 lbl_12_data_68[72];
 
@@ -64,7 +65,12 @@ s32 fn_12_A374(sptr arg0, s32 length, s32 count) {
     if (remaining <= 0 || remaining > 33) return 0;
 {
     s32 entry;
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
     entry = ((s16 *)lbl_12_data_68)[remaining];
+#else
+    entry = (s16)FZGX_BE16_LOAD(lbl_12_data_68 + remaining * 2);
+#endif
 {
     u32 width;
     width = entry & 255;

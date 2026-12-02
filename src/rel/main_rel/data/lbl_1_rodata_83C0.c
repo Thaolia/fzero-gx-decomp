@@ -2269,7 +2269,7 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_8E88 __attribute__((aligned
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_1_rodata_8E8C __attribute__((aligned(4))) = 0xFFFF0000U;
+__declspec(section ".rodata") const u32 lbl_1_rodata_8E8C __attribute__((aligned(4))) = FZGX_BE32_WORD(0xFFFF0000U);
 #pragma explicit_zero_data reset
 
 
@@ -2340,35 +2340,35 @@ extern u8 lbl_1_data_41E84[];
 extern u8 lbl_1_data_41E9C[];
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_1_rodata_8EB4 lbl_1_rodata_8EB4 __attribute__((aligned(4))) = {
-    0x0AF00000U,
+    {0x0AF0, 0},
     (u8 *)&lbl_1_data_41E34,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_41E44,
-    0x07080000U,
+    {0x0708, 0},
     (u8 *)&lbl_1_data_41E50,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_41E5C,
-    0x04B00000U,
+    {0x04B0, 0},
     (u8 *)&lbl_1_data_41E64,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_41E70,
-    0x03200000U,
+    {0x0320, 0},
     (u8 *)&lbl_1_data_41E78,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_41E84,
-    0x00000000U,
+    {0, 0},
     (u8 *)&lbl_1_data_41E8C,
     (u8 *)&lbl_1_data_4122C,
     (u8 *)&lbl_1_data_4122C,

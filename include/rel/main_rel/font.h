@@ -20,7 +20,7 @@ extern u32 lbl_1_bss_4E6A8;
 // lbl_1_bss_4E6AC: .bss size 0x4, 8 refs from font.c
 extern u32 lbl_1_bss_4E6AC;
 
-// lbl_1_data_1AEA8: .data size 0x9A0, 8 refs from font.c
+// lbl_1_data_1AEA8: .data size 0x9A0, 10 refs from font.c (own data block)
 #ifndef FZGX_TYPEDEF_Obj_1_data_1AEA8
 #define FZGX_TYPEDEF_Obj_1_data_1AEA8
 typedef struct {
@@ -35,9 +35,11 @@ typedef struct {
     u8 pad_12[0x2];
     f32 unk_14;  // 1 loads, 0 stores
     f32 unk_18;  // 1 loads, 0 stores
-    u8 pad_1C[0x10];
-    u32 unk_2C;  // 10 loads, 0 stores
-    u32 unk_30;  // 11 loads, 0 stores
+    u8 pad_1C[0x8];
+    void *unk_24;  // 0 loads, 0 stores
+    u8 pad_28[0x4];
+    void *unk_2C;  // 10 loads, 0 stores
+    void *unk_30;  // 11 loads, 0 stores
     f32 unk_34;  // 6 loads, 0 stores
     u8 pad_38[0x968];
 } Obj_1_data_1AEA8;

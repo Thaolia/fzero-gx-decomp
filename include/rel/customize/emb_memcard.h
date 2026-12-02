@@ -135,12 +135,7 @@ extern u8 lbl_3_data_1A30[0xE];
 // lbl_3_data_2F78: .data size 0xF0, 1 refs from emb_memcard.c (own data block)
 extern u8 lbl_3_data_2F78[0xF0];
 
-// lbl_3_data_3234: .data size 0xA8, 1 refs from emb_memcard.c (own data block)
-typedef struct {
-    u8 pad_0[0x8];
-    u32 unk_8;  // 1 loads, 0 stores
-    u8 pad_C[0x9C];
-} Obj_3_data_3234;
-extern Obj_3_data_3234 lbl_3_data_3234;
+// lbl_3_data_3234: .data size 0xA8, 0 refs from emb_memcard.c (own data block)
+extern u8 lbl_3_data_3234[0xA8];
 
 #endif  // REL_CUSTOMIZE_EMB_MEMCARD_H

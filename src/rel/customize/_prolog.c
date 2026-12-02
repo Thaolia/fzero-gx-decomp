@@ -10203,6 +10203,7 @@ static union { struct { u32 w_0[41]; void *p_A4[6]; u32 w_BC[44]; void *p_16C[6]
     0x6C7A0000, 0x25732F73, 0x656C7374, 0x25303264, 0x2E74706C, 0x2E6C7A00, 0x73746167, 0x65000000,
     0x25732F73, 0x656C7374, 0x25303264, 0x2E676D61, 0x2E6C7A00, 0x10000, 0xFFFFFFFF, 0xFFFFFFFF
 }};
+#ifdef __MWERKS__
 static union { struct { u32 w_0[29]; void *p_74[3]; u32 w_80[8]; void *p_A0[3]; u32 w_AC[8]; void *p_CC[3]; u32 w_D8[8]; void *p_F8[3]; u32 w_104[8]; void *p_124[3]; u32 w_130[8]; void *p_150[3]; u32 w_15C[8]; void *p_17C[3]; u32 w_188[8]; void *p_1A8[3]; u32 w_1B4[8]; void *p_1D4[3]; u32 w_1E0[8]; void *p_200[3]; u32 w_20C[8]; void *p_22C[3]; u32 w_238[8]; void *p_258[3]; u32 w_264[8]; void *p_284[3]; u32 w_290[8]; void *p_2B0[3]; u32 w_2BC[8]; void *p_2DC[3]; u32 w_2E8[8]; void *p_308[3]; u32 w_314[8]; void *p_334[3]; u32 w_340[8]; void *p_360[3]; u32 w_36C[8]; void *p_38C[3]; u32 w_398[8]; void *p_3B8[3]; u32 w_3C4[8]; void *p_3E4[3]; u32 w_3F0[9]; void *p_414[30]; u32 w_48C[4]; } r; u32 w[295]; u8 v[0x1678 - 0x11DC]; } fzgx_pool_init_fzgx_obj_lbl_3_data_11DC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     FZGX_BE32_WORD(0x63757374), FZGX_BE32_WORD(0x6F6D697A), FZGX_BE32_WORD(0x652E6300), 0x44726177, 0x4F726453, 0x79730000, 0x53746172, 0x74204375,
     0x73746F6D, 0x697A6520, 0x3A202564, 0xA000000, 0x4C696768, 0x744D6169, 0x6E000000, 0x456E6420,
@@ -10242,6 +10243,7 @@ static union { struct { u32 w_0[29]; void *p_74[3]; u32 w_80[8]; void *p_A0[3]; 
     fn_3_15A0__fzgx_offset_10DC, fn_3_15A0__fzgx_offset_1110, fn_3_15A0__fzgx_offset_1130, fn_3_15A0__fzgx_offset_1720, fn_3_15A0__fzgx_offset_1738, fn_3_15A0__fzgx_offset_1934, fn_3_15A0__fzgx_offset_1ACC, fn_3_15A0__fzgx_offset_61C,
     fn_3_15A0__fzgx_offset_644, fn_3_15A0__fzgx_offset_8EC, fn_3_15A0__fzgx_offset_90C, 0x43445F50, 0x61727473, 0x53656C44, 0x69737000
 }};
+#endif
 static union { u8 v[0x18A4 - 0x1678]; u32 w[139]; } fzgx_pool_init_fzgx_obj_lbl_3_data_1678 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x43, 0x44, 0x5F, 0x43, 0x6F, 0x6C, 0x43, 0x68, 0x67, 0x44, 0x69, 0x73, 0x70, 0x00, 0x00, 0x00,
     0x43, 0x44, 0x5F, 0x46, 0x5A, 0x43, 0x61, 0x72, 0x53, 0x65, 0x6C, 0x44, 0x69, 0x73, 0x70, 0x00,
@@ -10289,7 +10291,12 @@ static union { char v[0x10]; u32 w[4]; } fzgx_pool_init_fzgx_obj_lbl_3_data_18C0
 #define fzgx_obj_lbl_3_data_B8 fzgx_pool_init_fzgx_obj_lbl_3_data_B8.v
 #endif
 #define fzgx_obj_lbl_3_data_BC fzgx_pool_init_fzgx_obj_lbl_3_data_BC.v
+#ifdef __MWERKS__
 #define fzgx_obj_lbl_3_data_11DC fzgx_pool_init_fzgx_obj_lbl_3_data_11DC.v
+#else
+/* the retail object itself: its first 0x54 bytes are read by customize.c too */
+#define fzgx_obj_lbl_3_data_11DC lbl_3_data_11DC__fzgx_owner
+#endif
 #define fzgx_obj_lbl_3_data_1678 fzgx_pool_init_fzgx_obj_lbl_3_data_1678.v
 #define fzgx_obj_lbl_3_data_18A4 fzgx_pool_init_fzgx_obj_lbl_3_data_18A4.v
 #define fzgx_obj_lbl_3_data_18B0 fzgx_pool_init_fzgx_obj_lbl_3_data_18B0.v

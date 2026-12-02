@@ -2,6 +2,15 @@
 #include "fzgx_f64_words.h"
 #include "msl/decimal_internal.h"
 
+/* The nan(...) payload is filled byte by byte from the second byte of the big-endian double. */
+#if FZGX_F64_HI_IDX == 0
+#define FZGX_F64_BYTE1 1
+#define FZGX_F64_BYTESTEP 1
+#else
+#define FZGX_F64_BYTE1 6
+#define FZGX_F64_BYTESTEP (-1)
+#endif
+
 static f64 lbl_8015AF98[8] __attribute__((aligned(8))) = {
     10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0
 };
@@ -79,7 +88,7 @@ extern double fn_80088598(double, double);
 
 extern double fn_80087E58(double, double);
 
-extern int lbl_801A6658[];
+extern f64 lbl_801A6658[];
 
 extern int lbl_801A664C[];
 
@@ -208,7 +217,7 @@ f64 fn_8007B338(const decimal *d) {
         if (d->sig.length == 1)
             *ll |= 0x8000000000000;
         else {
-            u8 *p = (u8 *)&result + 1;
+            u8 *p = (u8 *)&result + FZGX_F64_BYTE1;
             int placed_non_zero = 0;
             int low = 1;
             int i;
@@ -226,7 +235,8 @@ f64 fn_8007B338(const decimal *d) {
                     placed_non_zero = 1;
                 }
                 if (low) {
-                    *p++ |= c;
+                    *p |= c;
+                    p += FZGX_F64_BYTESTEP;
                 } else {
                     *p = (u8)(c << 4);
                 }
@@ -283,7 +293,7 @@ f64 fn_8007B338(const decimal *d) {
                 __str2dec(&max, "179769313486231580793729011405303420", 308);
                 if (__less_dec(&max, &dec))
                     break;
-                first_guess = (*(f64 *)lbl_801A6658);
+                first_guess = lbl_801A6658[0];
             }
             __num2dec_internal(&feedback1, first_guess);
             if (__equals_dec(&feedback1, &dec))

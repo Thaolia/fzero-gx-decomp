@@ -79,15 +79,8 @@ typedef struct {
 #endif
 extern Obj_3_bss_A2438 lbl_3_bss_A2438;
 
-// lbl_3_data_3738: .data size 0x48, 2 refs from editor.c (own data block)
-typedef struct {
-    u32 unk_0;  // 3 loads, 0 stores
-    u8 pad_4[0xC];
-    u32 unk_10;  // 1 loads, 0 stores
-    u32 unk_14;  // 1 loads, 0 stores
-    u8 pad_18[0x30];
-} Obj_3_data_3738;
-extern Obj_3_data_3738 lbl_3_data_3738;
+// lbl_3_data_3738: .data size 0x48, 1 refs from editor.c
+extern void (*lbl_3_data_3738[18])(void);
 
 // lbl_3_data_3618: .data size 0x120, 2 refs from editor.c (own data block)
 typedef struct {

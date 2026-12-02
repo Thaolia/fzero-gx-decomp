@@ -6,6 +6,7 @@
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "mathutil_lc.h"
+#include "game/main_rel/car_types.h"
 
 
 
@@ -44,10 +45,7 @@ u8 pad_7A[0x2A];
 s16 unk_A4;
 } camera_update_transition_Camera;
 
-typedef struct CameraTarget {
-    u8 pad_000[0x394];
-    void *data;
-} CameraTarget;
+typedef Car CameraTarget;
 
 typedef struct LiveCameraPool {
     u8 pad_0[0x1E8];
@@ -106,10 +104,6 @@ typedef struct CameraOutput {
     f32 y2;
     s16 flags2;
 } CameraOutput;
-
-typedef struct Vec3f {
-f32 x, y, z;
-} Vec3f;
 
 typedef struct {
     u8 pad_0[0x214];
@@ -400,7 +394,7 @@ void fn_1_8B10(fn_1_8B10_CameraObject *camera, CameraOutput *output) {
     CameraData *data;
 
     target = ((CameraTarget *)fn_1_868C0(camera->kind));
-    if (camera->index == 0 && target != 0 && (data = target->data) != 0) {
+    if (camera->index == 0 && target != 0 && (data = (CameraData *)target->unk_394) != 0) {
         output->x0 = (*((const f32 *)&lbl_1_rodata_200)) + data->x;
         output->y0 = data->y;
         output->flags0 = 0;
@@ -768,11 +762,6 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
 /* fzgx:begin fn_1_90E0 */
 /* fn_1_90E0_lbl_1_data_3678: .data size 0xC, 1 refs from camera.c (own data block) */
 
-typedef struct Vec3 {
-f32 x;
-f32 y;
-f32 z;
-} Vec3;
 typedef struct fn_1_90E0_Transform {
 u8 pad_08[0x8];
 f32 unk_08;
@@ -803,8 +792,8 @@ u8 pad_0[0xEC];
 f32 unk_EC[3][4];
 u8 pad_11C[0xAC];
 f32 unk_1C8;
-u8 pad_1CC[0x2D0];
-fn_1_90E0_Transform *unk_49C;
+u8 pad_1CC[0x2B8];
+CarBodyLinks links;
 u8 pad_4A0[0x38];
 f32 unk_4D8;
 u8 pad_4DC[0xB0];
@@ -837,14 +826,6 @@ s32 unk_1E0;
 fn_1_90E0_V90 unk_1E4;
 f32 unk_1F0, unk_1F4;
 s16 unk_1F8, unk_1FA;
-};
-struct fn_1_90E0_C90 {
-u8 pad_0[0x50];
-fn_1_90E0_V90 unk_50;
-u8 pad_5C[0x20];
-u32 unk_7C;
-u8 pad_80[0x88];
-f32 unk_108;
 };
 typedef struct fn_1_90E0_Output90 {
 f32 x0, y0; s16 a0; u8 pad_A[2];
@@ -1234,7 +1215,7 @@ s16 loc_30[4];
 s16 loc_28[4];
 f32 loc_24, loc_20, loc_1C, loc_18;
 s16 loc_A, loc_8;
-struct fn_1_90E0_C90 *t4;
+CarProgress *t4;
 f32 t7;
 u32 t8;
 f32 x, y, fov, k;
@@ -1260,7 +1241,7 @@ default: v1 = 0; break;
 lbl_8006DAEC();
 arg0->unk_1C = arg0->unk_10;
 t3 = (fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)fn_1_86254(arg0->unk_2);
-t4 = (struct fn_1_90E0_C90 *)fn_1_8627C(arg0->unk_2);
+t4 = (CarProgress *)fn_1_8627C(arg0->unk_2);
 fn_1_862D4(arg0->unk_2, (fn_1_8D08_Vec *)&loc_D4);
 fn_1_8636C(arg0->unk_2, &loc_134);
 t7 = fn_1_8652C(arg0->unk_2);

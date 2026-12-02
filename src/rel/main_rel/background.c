@@ -11,6 +11,7 @@
 #include "rel/main_rel/screen_effect.h"
 #include "rel/main_rel/background.h"
 #include "mathutil_lc.h"
+#include "game/main_rel/car_types.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -210,12 +211,7 @@ typedef struct {
     u16 unk_214;
 } fn_1_9C724_Car;
 
-typedef struct {
-    u8 pad_0[0xB8];
-    s32 unk_B8;
-    u8 pad_BC[0x84];
-    s32 unk_140;
-} fn_1_9C724_Progress;
+typedef CarProgress fn_1_9C724_Progress;
 
 typedef struct {
     u8 unk_00[8];
@@ -5641,13 +5637,13 @@ void fn_1_9C724(void) {
         fn_1_862D4(target, (void *)(fn_1_9C724_Vec *)(&pos));
         flags = fn_1_864E8(target);
         car_flag = car != NULL ? car->unk_214 : 0;
-        if (progress != NULL && progress->unk_B8 >= 0) {
+        if (progress != NULL && progress->unk_B8[0] >= 0) {
             table = COLI_HDR->models;
             use_alt = 0;
             if (car_flag != 0 && progress->unk_140 >= 0) {
                 use_alt = 1;
             }
-            index = use_alt ? progress->unk_140 : progress->unk_B8;
+            index = use_alt ? progress->unk_140 : progress->unk_B8[0];
             part = ((ColiNode **)table)[index * (sizeof(ColiModelRef) / sizeof(void *)) + 2];
             if (part != NULL) {
                 group = NODE_GROUP_9C724(part);

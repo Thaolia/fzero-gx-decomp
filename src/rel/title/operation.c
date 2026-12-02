@@ -136,6 +136,28 @@ extern void fn_8_67F8(u32, u32, u32, u32);
 extern void fn_8_CC4C(u32, u32);
 #include "rel/title/operation_state.h"
 #include "rel/title/title_data_views.h"
+#ifndef __MWERKS__
+#include "rel/title/data/lbl_8_data_827C.h"
+#include "rel/title/data/lbl_8_data_82C0.h"
+#include "rel/title/data/lbl_8_data_8328.h"
+#include "rel/title/data/lbl_8_data_8578.h"
+#include "rel/title/data/lbl_8_data_85D8.h"
+#include "rel/title/data/lbl_8_data_8644.h"
+#include "rel/title/data/lbl_8_data_891C.h"
+#include "rel/title/data/lbl_8_data_8958.h"
+#include "rel/title/data/lbl_8_data_89B0.h"
+#include "rel/title/data/lbl_8_data_97DC.h"
+#include "rel/title/data/lbl_8_data_8698.h"
+#include "rel/title/data/lbl_8_data_86E8.h"
+#include "rel/title/data/lbl_8_data_874C.h"
+#include "rel/title/data/lbl_8_data_8868.h"
+#include "rel/title/data/lbl_8_data_88AC.h"
+#include "rel/title/data/lbl_8_data_88E8.h"
+#include "rel/title/data/lbl_8_data_89EC.h"
+#include "rel/title/data/lbl_8_data_8A38.h"
+#include "rel/title/data/lbl_8_data_8A98.h"
+#include "rel/title/data/lbl_8_data_9C04.h"
+#endif
 
 /* fzgx:begin fn_8_67F8 */
 extern u32 fn_1_3F8C0(void);
@@ -913,30 +935,45 @@ static struct { u32 w_0[128]; void *p_200[45]; u32 w_2B4[18]; void *p_2FC[8]; u3
         0x53544545, 0x52494E47, 0xA000000, 0x83588365, 0x8341838A, 0x8393834F, 0xA000000
     }
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_43C = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_8270__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_827C__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_827C holds the same pointers */
+#define fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_43C (*(struct { void *p_0[6]; } *)&lbl_8_data_827C.at_10)
+#endif
 static u32 fn_8_71A8__fzgx_pool_data_lbl_8_data_82A4[16] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x436F6E74, 0x726F6C20, 0x796F7572, 0x206D6163, 0x68696E65, 0x20776974, 0x680A0000, 0x83588365,
     0x8341838A, 0x8393834F, 0x82C68341, 0x834E835A, 0x838B82C5, 0x837D8356, 0x839382F0, 0xA000000
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_494 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_82A4__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_82C0__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_82C0 holds the same pointers */
+#define fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_494 (*(struct { void *p_0[6]; } *)&lbl_8_data_82C0.at_24)
+#endif
 static u32 fn_8_71A8__fzgx_pool_data_lbl_8_data_82FC[18] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x74686520, 0x73746565, 0x72696E67, 0x20776865, 0x656C2061, 0x6E642074, 0x68652061, 0x6363656C,
     0x65726174, 0x6F722E0A, 0x0, 0x83528393, 0x8367838D, 0x815B838B, 0x82B582C4, 0x82AD82BE,  /* fzgx-allow: A1 retail data bytes */
     0x82B382A2, 0x81420A00  /* fzgx-allow: A1 retail data bytes */
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_4F4 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_82FC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_8328__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_8328 holds the same pointers */
+#define fn_8_71A8__fzgx_pool_data_lbl_8_data_7E50_4F4 (*(struct { void *p_0[6]; } *)&lbl_8_data_8328.at_1C)
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_8_71A8_fzgx_data_layout_lbl_8_data_7E50(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -2198,31 +2235,46 @@ static struct { u32 w_0[128]; void *p_200[45]; u32 w_2B4[18]; void *p_2FC[8]; u3
         0x44524946, 0x54205455, 0x524E0A00, 0x8368838A, 0x83748367, 0x835E815B, 0x83930A00
     }
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_738 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_856C__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_8578__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_8578 holds the same pointers */
+#define fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_738 (*(struct { void *p_0[6]; } *)&lbl_8_data_8578.at_10)
+#endif
 static u32 fn_8_7C4C__fzgx_pool_data_lbl_8_data_85A0[24] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4272616B, 0x65206265, 0x666F7265, 0x20796F75, 0x20656E74, 0x65722074, 0x68652063, 0x75727665,
     0x20776974, 0x68207468, 0x65206163, 0x63656C65, 0x7261746F, 0x720A0000, 0x8352815B, 0x8369815B,
     0x82CC8EE8, 0x914F82C5, 0x8341834E, 0x835A838B, 0x82F093A5, 0x82F182BE, 0x82DC82DC, 0xA000000
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_7B0 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_85A0__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_85D8__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_85D8 holds the same pointers */
+#define fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_7B0 (*(struct { void *p_0[6]; } *)&lbl_8_data_85D8.at_28)
+#endif
 static u32 fn_8_7C4C__fzgx_pool_data_lbl_8_data_8618[23] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x73746570, 0x70656420, 0x6F6E2C20, 0x7468656E, 0x20747572, 0x6E207468, 0x65207374, 0x65657269,
     0x6E672077, 0x6865656C, 0x2E0A0000, 0x8375838C, 0x815B834C, 0x82F08C79, 0x82AD93A5, 0x82DD82C8,  /* fzgx-allow: A1 retail data bytes */
     0x82AA82E7, 0x83588365, 0x8341838A, 0x8393834F, 0x82F090D8, 0x82E882DC, 0x82B70A00
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_824 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_8618__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_8644__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_8644 holds the same pointers */
+#define fn_8_7C4C__fzgx_pool_data_lbl_8_data_7E50_824 (*(struct { void *p_0[6]; } *)&lbl_8_data_8644.at_30)
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_8_7C4C_fzgx_data_layout_lbl_8_data_7E50(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -2359,7 +2411,12 @@ void fn_8_7C4C(void)
 
 
 typedef struct { u8 r, g, b, a; } fn_8_7EFC_Color;
+#ifdef __MWERKS__
 typedef struct { u8 pad[0x854]; const char *a[24]; const char *b[27]; const char *c[11]; } fn_8_7EFC_TextData;
+#else
+/* the three text tables of the retail data, by pointer (retail reaches them as lbl_8_data_7E50 + offset) */
+typedef struct { const char **a; const char **b; const char **c; } fn_8_7EFC_TextData;
+#endif
 #ifdef __MWERKS__
 extern void pool_f32(f32);
 extern void pool_f64(f64);
@@ -2405,7 +2462,12 @@ void fn_8_7EFC(void) {
     s32 x;
     f32 t;
     f32 alpha;
+#ifdef __MWERKS__
     fn_8_7EFC_TextData *data = (fn_8_7EFC_TextData *)&lbl_8_data_7E50;
+#else
+    fn_8_7EFC_TextData host_data = { (const char **)&lbl_8_data_8698.at_C, (const char **)&lbl_8_data_86E8.at_1C, (const char **)&lbl_8_data_874C.at_24 };
+    fn_8_7EFC_TextData *data = &host_data;
+#endif
     fn_8_7EFC_Color color;
     if ((s32)lbl_8_bss_3CC == (s32)lbl_8_bss_3D0.unk_0 - 1)
         fn_1_A2D84(0xA9120100);
@@ -2534,7 +2596,12 @@ void fn_8_81AC(void) {
 
 
 typedef struct { u8 r,g,b,a; } fn_8_8440_Color;
+#ifdef __MWERKS__
 typedef struct { u8 pad[0xa2c]; const char *a[21]; const char *b[11]; const char *c[11]; } fn_8_8440_TextData;
+#else
+/* the three text tables of the retail data, by pointer (retail reaches them as lbl_8_data_7E50 + offset) */
+typedef struct { const char **a; const char **b; const char **c; } fn_8_8440_TextData;
+#endif
 #ifdef __MWERKS__
 extern void pool_f32(f32);
 extern void pool_f64(f64);
@@ -2577,7 +2644,12 @@ void fn_8_8440(void) {
     s32 x;
     f32 t;
     f32 alpha;
+#ifdef __MWERKS__
     fn_8_8440_TextData *data = (fn_8_8440_TextData *)&lbl_8_data_7E50;
+#else
+    fn_8_8440_TextData host_data = { (const char **)&lbl_8_data_8868.at_14, (const char **)&lbl_8_data_88AC.at_24, (const char **)&lbl_8_data_88E8.at_14 };
+    fn_8_8440_TextData *data = &host_data;
+#endif
     fn_8_8440_Color color;
     if ((s32)lbl_8_bss_3CC == (s32)lbl_8_bss_3D0.unk_0 - 1)
         fn_1_A2D84(0xA9120200);
@@ -3193,29 +3265,44 @@ static struct { u32 w_0[128]; void *p_200[45]; u32 w_2B4[18]; void *p_2FC[8]; u3
         0x5049540A, 0x0, 0x83738362, 0x83670A00
     }
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_86FC__fzgx_pool_data_lbl_8_data_7E50_AD4 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_8914__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_891C__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_891C holds the same pointers */
+#define fn_8_86FC__fzgx_pool_data_lbl_8_data_7E50_AD4 (*(struct { void *p_0[6]; } *)&lbl_8_data_891C.at_8)
+#endif
 static u32 fn_8_86FC__fzgx_pool_data_lbl_8_data_893C[14] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x456E6572, 0x67792063, 0x616E2062, 0x65207265, 0x706C656E, 0x69736865, 0x640A0000, 0x83738362,
     0x83678347, 0x838A8341, 0x82F09196, 0x8D7382B7, 0x82E982C6, 0xA000000
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_86FC__fzgx_pool_data_lbl_8_data_7E50_B24 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_893C__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_8958__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_8958 holds the same pointers */
+#define fn_8_86FC__fzgx_pool_data_lbl_8_data_7E50_B24 (*(struct { void *p_0[6]; } *)&lbl_8_data_8958.at_1C)
+#endif
 static u32 fn_8_86FC__fzgx_pool_data_lbl_8_data_898C[16] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x62792074, 0x72617665, 0x6C696E67, 0x20746872, 0x6F756768, 0x20746865, 0x20706974, 0x20617265,
     0x612E0A00, 0x8347836C, 0x838B834D, 0x815B82AA, 0x89F1959C, 0x82B582DC, 0x82B78142, 0xA000000  /* fzgx-allow: A1 retail data bytes */
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_86FC__fzgx_pool_data_lbl_8_data_7E50_B7C = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_898C__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_89B0__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_89B0 holds the same pointers */
+#define fn_8_86FC__fzgx_pool_data_lbl_8_data_7E50_B7C (*(struct { void *p_0[6]; } *)&lbl_8_data_89B0.at_1C)
+#endif
 #pragma section code_type ".fzgxpool"
 static void fn_8_86FC_fzgx_data_layout_lbl_8_data_7E50(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: keeps the retail .data objects in retail order */
@@ -3309,12 +3396,17 @@ void fn_8_86FC(void) {
 
 
 typedef struct { u8 r, g, b, a; } fn_8_89B8_Color;
+#ifdef __MWERKS__
 typedef struct {
     u8 pad[0xBA8];
     const char *a[24];
     const char *b[25];
     const char *c[1];
 } fn_8_89B8_TextData;
+#else
+/* the three text tables of the retail data, by pointer (retail reaches them as lbl_8_data_7E50 + offset) */
+typedef struct { const char **a; const char **b; const char **c; } fn_8_89B8_TextData;
+#endif
 
 #ifdef __MWERKS__
 /* Literal-pool primer: reproduces the TU's shared literal pool layout. */
@@ -3358,7 +3450,12 @@ void fn_8_89B8(void) {
     s32 x;
     f32 t;
     f32 alpha;
+#ifdef __MWERKS__
     fn_8_89B8_TextData *data = (fn_8_89B8_TextData *)&lbl_8_data_7E50;
+#else
+    fn_8_89B8_TextData host_data = { (const char **)&lbl_8_data_89EC.at_C, (const char **)&lbl_8_data_8A38.at_20, (const char **)&lbl_8_data_8A98.at_24 };
+    fn_8_89B8_TextData *data = &host_data;
+#endif
     fn_8_89B8_Color color;
 
     if ((s32)lbl_8_bss_3CC < 15.0) {
@@ -5540,7 +5637,12 @@ static struct { u32 w_0[128]; void *p_200[45]; u32 w_2B4[18]; void *p_2FC[8]; u3
         0x9383672F, 0x62636666, 0x66666666, 0x2F82AA93, 0xFC82E882, 0xDC82B781, 0x42000000
     }
 }; /* fzgx-allow: A1 measured pool bytes and bindings */
+#ifdef __MWERKS__
 static const char *fn_8_A3A4__fzgx_pool_native_lbl_8_data_7E50_description[6] = {(const char *)(uptr)lbl_8_data_9790__fzgx_offset_0, (const char *)(uptr)lbl_8_data_81AC__fzgx_offset_0, (const char *)(uptr)lbl_8_data_81AC__fzgx_offset_0, (const char *)(uptr)lbl_8_data_81AC__fzgx_offset_0, (const char *)(uptr)lbl_8_data_81AC__fzgx_offset_0, (const char *)(uptr)lbl_8_data_97DC__fzgx_offset_0}; /* fzgx-allow: A1 measured pool bytes and bindings */
+#else
+/* read-only copy of the retail table; lbl_8_data_97DC holds the same pointers */
+#define fn_8_A3A4__fzgx_pool_native_lbl_8_data_7E50_description ((const char **)&lbl_8_data_97DC.at_50)
+#endif
 static struct { u32 w_0[50]; void *p_C8[6]; u32 w_E0[38]; void *p_178[6]; u32 w_190[57]; void *p_274[6]; u32 w_28C[47]; void *p_348[6]; u32 w_360[63]; void *p_45C[6]; u32 w_474[83]; void *p_5C0[6]; u32 w_5D8[128]; void *p_7D8[6]; } fn_8_A3A4__fzgx_pool_native_lbl_8_data_7E50_gap_19F4 = {
     {
         0x436F6C6C, 0x65637420, 0x616E6420, 0x65786368, 0x616E6765, 0x20746865, 0x2050696C, 0x6F742050,
@@ -7850,11 +7952,16 @@ static struct { u32 w_0[136]; void *p_220[1]; u32 w_224[1]; void *p_228[1]; u32 
         0x2F626366, 0x66666666, 0x662F82C6, 0xA984193, 0xAE82C582, 0xAB82DC82, 0xB7814200
     }
 };
+#ifdef __MWERKS__
 static struct { void *p_0[6]; } fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_1E50 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_9BA4__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_9C04__fzgx_offset_0
     }
 };
+#else
+/* read-only copy of the retail table; lbl_8_data_9C04 holds the same pointers */
+#define fn_8_B380__fzgx_pool_data_lbl_8_data_7E50_1E50 (*(struct { void *p_0[6]; } *)&lbl_8_data_9C04.at_9C)
+#endif
 static struct { u32 w_0[83]; void *p_14C[6]; u32 w_164[128]; } fn_8_B380__fzgx_pool_data_lbl_8_data_9CB8 = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         0x596F7520, 0x63616E20, 0x6C6F6164, 0x20796F75, 0x7220462D, 0x5A45524F, 0x20475820, 0x6D616368,

@@ -24,4 +24,21 @@ typedef struct {
     f32 time;
 } BurnerFxEntry;
 
+/* An element of the tables the stage files give (ColiModelEntry.frames, coli_course.h): the same
+ * record with a real object pointer at +4/+8 in retail; on the host the model it names does not fit
+ * a 32-bit slot, so the layout is ColiModelFrame's (checked in stcoli.c). The data tables above keep
+ * the narrow slot; fn_1_7A240 converts them (fn_1_7A240_data_table). */
+#if FZGX_RETAIL_LAYOUT
+typedef BurnerFxEntry BurnerFxFrame;
+typedef u32 BurnerFxName;
+#else
+typedef struct {
+    u32 id;
+    u8 *unk_4;
+    void *unk_8;
+    f32 time;
+} BurnerFxFrame;
+typedef u8 *BurnerFxName;
+#endif
+
 #endif

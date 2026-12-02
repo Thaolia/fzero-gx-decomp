@@ -163,6 +163,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| PENDING | The Pending items and the new audit leads, five `port-fixer` lots. DOL: cos/sin (`fn_80087E80`, `fn_800884C0`) read the high word through `FZGX_F64_HI`; ansi_fp.c reads `lbl_801A6658` as `f64` and fills strtod's `nan(...)` payload in host byte order; AXVPB.c's `lbl_80124710` bytes through `FZGX_BE32_FIELD`; movie_module `fn_12_A374.c` `lbl_12_data_68` (device: the common load changed `lha` into `lhz`+`extsh`); SJ_SearchTag.c `fn_800589BC` split `SJCK` chunks as two words (16 bytes on LP64) and now takes `SJCK *`; lbl_8012D9B8.c externs follow their definitions. main_rel byte lists read as words: archive.c `lbl_1_data_40BA0`, game.c and sel_static_disp_b.c `lbl_1_data_1A2B4`, driver.c `lbl_1_data_355A4`, sel_static_disp.c `lbl_1_rodata_8558` (new `FZGX_BE16S_LOAD`), `nan_value` and `lbl_1_data_42194` in retail order. view_audit leads: `CarProgress` read through 0x10C local views (archive.c, background.c, camera_b.c, ranking_c.c, sel_static_disp_c.c), `CarBody`/`Car` views (camera_b.c, accessory_b.c), `lbl_801A6410` declared `u32` everywhere, `lbl_3_data_3738`/`3234`, `lbl_1_data_1AEA8`/`27DE0` header types follow their definitions; driver.c and memcard.c indexed the font table with a 0x38-byte view (FontInfo is 0x48 on LP64: new `font_info.h`); `lbl_1_rodata_8EB4`'s first `s16` in retail order. Font packets: emb_memcard.c `fn_3_F044` copied 0x58 bytes of a 0x68-byte FontDrawPacket, sel_static_disp.c's local packets are FontDrawPacket; 18 const-shared pointer-table copies (customize, title operation.c) are views of their owners, and title `fn_8_7EFC`/`8440`/`89B8` read their text tables from the real members (they read past the 4-byte `lbl_8_data_7E50`). stcoli.c resolves effect model frames by name (`coli_effects_resolve`); `EffectNode` and the stage-frame readers of the burner fx use `BurnerFxFrame` (ColiModelFrame's host layout). view_audit bad 514 -> 469. Devices 820 -> 821. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `986bfc9` | M-093: coli_b.c `fn_1_2ABD4` passed `body->f498` to `fn_1_15578` through its local `fn_1_2ABD4_Body` view, typed `u32` at the PowerPC offset 0x498: on the host CarBody's `unk_498` is a pointer after the widened link slots, so the view read half of it (the stored-through pointer 0x00B19360). The view takes CarBody's host offsets (`LAYOUT_OFFSETOF`, asserts) when the layout is not retail's. M-094: bg_cas_b.c `fn_1_FB87C` copied its callers' 32-bit texture-object MMU handles (bg_san_b.c `fn_1_DAB5C`'s `unk_BD4`) into `lbl_1_bss_85088` and used them as pointers (`GXInitTexObjLOD`, `fn_80073778`): it stores `FZGX_MMU_ADDR(*src)`; bg_san_b.c declares `fn_1_FB87C(u32 *, u8)` like the definition. No device. MWCC unchanged (unitcheck), lint 0 |
 | `602952a` | New `tools/portable/byteorder_audit.py`: data whose retail bytes are big-endian but which the host reads at another width or type, merged across files by USR (initialiser words, `FZGX_BE32_WORD`/`*_TEXT_WORD`/`*_HALF_WORDS` known as retail-ordered, pointer views, call arguments against the callee's parameter, local aliases and copies). Checks `B-text`, `B-word`, `B-text-def`, `B-wrapped` (retail-ordered word read as a number, the 4db292c regression), `B-int-view`, `B-bytes`, `B-argview` (M-090's `&u32` passed as `GXColor *`), `B-f64pair`, `B-f64split`, `B-f64union`; severities high/medium/info. Finds M-081, M-084, M-090, 4db292c, the 737fdcc colours/text/math and the 9253aa6 f64 sites on their pre-fix trees, silent after. Current tree: 560 rows, 77 above info, about 90% of the high rows real |
 | `bb9bc97` | M-092: game.c `fn_1_3181C` walked the machine array `fn_1_83070` returns (CarBody records, `sizeof(CarBody)` stride) through game.c's local `Racer` (0x620 on PowerPC like CarBody, 0x628 on LP64 against CarBody's 0x640) and stored `res[i].unk_49C` into `lbl_1_bss_3C30.unk_2C[i]`: from the second machine on, body floats became the "pointers" fn_1_2E268 dereferenced. `Racer` declares CarBody's widened slots (`unk_484`, `unk_488[4]`, `unk_498`) when the layout is not retail's, and checks its size and the `unk_49C`/`unk_5D9` offsets against CarBody on every target (also fixes `fn_1_8D894` and the other Racer-typed walks). car.c `fn_1_858A8` (machine order sort) read `Obj3C30` at PowerPC offsets through `Fn858A8Data`: now `Obj3C30` itself, the per-player field at a `sizeof(GamePlayer)` stride. No device. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
@@ -290,29 +291,18 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- byteorder_audit.py high-severity leads: `fn_80087E80.c` ~43 (cos) and `fn_800884C0.c` ~14 (sin) read `*(s32 *)&value`, the low
-  word of the double on a little-endian host; ansi_fp.c ~286 (`lbl_801A6658` double from words) and ~445 (`(u32 *)&x`);
-  sel_static_disp.c ~5706 (`nan_value` 0xFFFF0000 passed as `StatColor *`) and ~6729 (`lbl_1_data_42194` Shift-JIS word passed
-  as `const char *`); big-endian byte lists read as words: archive.c ~2933-2939 (`lbl_1_data_40BA0`), game.c ~7869/7968/8069/11572
-  (`lbl_1_data_1A2B4`), ghost.c ~9231-9528, AXVPB.c ~327, driver.c ~1406, sfd_con.c ~459/460, sel_static_disp.c ~3557/6458,
-  fn_12_A374.c ~67.
-- view_audit.py leads (764 findings, none clearly false in a 27-triple sample): game.c ~7691 passes a `Racer` (0x628) as a
-  `Machine` (0x640); local `Progress` views of `fn_1_8627C`'s `CarProgress` (0x10C against 0x1FC/0x208, 9 sites);
-  `fn_1_86254` (CarBody) and `fn_1_868C0` (Car) viewed by local types; `lbl_801A6410` declared `void *` in places, defined
-  `u32`; header `Obj_*` against `Data_*` definitions (`lbl_3_data_3738`, `3234`, `lbl_1_data_1AEA8`, `27DE0`); the
-  FontDrawPacket/Copy88 cluster (0x58 PowerPC, 0x68 LP64); data holes `lbl_1_data_3D180`, `lbl_1_rodata_8EB4.at_70`.
-- scaffold_audit.py defects left: 21 `const-shared` pointer tables (customize emb_memcard/emb_paste_editor/_prolog, title
-  operation.c `lbl_8_data_7E50` x12) and background.c `burner_res_a`/`burner_res_b` (`unowned-written`).
-- stcoli.c: the effect model entries behind `unk_D8`/`unk_E0` keep `frames[].object` NULL on the host (fn_1_1384C resolves only
-  the groups and the sub54 chain), so those effects do not draw until a resolver is added.
-- burner fx: the element data stays at its widened host layout (`BurnerFxEntry`); the model tables `fn_1_7A67C` reads
-  (from `BO_MODEL`, laid out at load time) must follow the same type: not checked.
-- CRI: `lbl_12_data_D38` (movie_module `MwsPlayerInterfaceTable`) mixes pointer slots with `u32`/`u8 *` codec parameters;
-  `lbl_8012D9B8.c` declares the SJ vtable functions with `uptr` against pointer definitions; `fn_8005A5BC.c` keeps an unused
-  `extern u8 lbl_801324F0[104]`; `SJ_SearchTag.c` and `fn_80058A20.c` pad views not audited.
-- ansi_fp.c `case 'N'` (the `nan(...)` payload of strtod) writes bytes in big-endian order.
-- Data-import recipes: `lbl_1_data_3E4C8`, the BgNameRule, CreditRecord, MachineParameterRecord and CvFsInterface data units,
-  and the converted text units must keep their hand edits if `fzgx data-import --regenerate` runs.
+- background.c `burner_res_a`/`burner_res_b` are copies of element 0 of `lbl_1_data_2CB8C`/`2CBDC`, which data/lbl_1_data_2BD40.c
+  types as u32/u8 * sequences (0x18 bytes per element against ColiElem's 0x20 on LP64): retype them `ColiElem[4]` plus a group
+  record, then the copies become `[0]` of those arrays.
+- movie_module `lbl_12_data_D38`: the codec parameters (0x44..0x154) are written and read through per-function copies in
+  `fn_12_3763C` (`__fzgx_offset_110`, `_134`); they should be views of the owner once `SfdCreateConfig` moves to a shared header.
+- view_audit leftovers: V-ret rows in mdlload.c, motasglist.c, rob.c; winning.c's `lbl_1_data_2A7E0` view; `fn_8_B380`'s OpCurve
+  copy and emb_memcard's `_on`/`_off` strings (proved identical, kept private).
+- driver.c ~1403 passes `lbl_1_data_35654` (floats held as bytes) to the DOL's `lbl_8006E0A4`; bg_cas_d.c ~1919, screen_effect.c
+  ~1919, camera_b.c ~1465, bg_for.c (B-f64pair medium): byteorder_audit rows not yet triaged.
+- Data-import recipes: hand-typed data units and headers (`lbl_1_data_3E4C8`, BgNameRule, CreditRecord, MachineParameterRecord,
+  CvFsInterface, `lbl_1_data_3D180.h`, `lbl_1_rodata_8EB4.h`, the converted text units) must keep their edits if
+  `fzgx data-import --regenerate` runs.
 - AIFF/AU PCM keep retail's value (the byte-swapped big-endian sample); if the port hears them wrong, that is retail's
   behaviour carried over.
 - sfx_cnv.c, mpv_lib.c, accessory.c `fn_1_1091D4`: cleared as false positives or MWCC-bound.

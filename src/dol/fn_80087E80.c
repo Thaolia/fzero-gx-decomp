@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/fn_80087C44.c --- */
@@ -40,7 +41,7 @@ f64 fn_80087E80(f64 value) {
     s32 bits;
     u32 quadrant;
 
-    bits = *(s32 *)&value;
+    bits = FZGX_F64_HI(value);
     bits &= 0x7fffffff;
     if (bits <= 0x3fe921fb) {
         return __kernel_cos(value, lbl_801A78A8);

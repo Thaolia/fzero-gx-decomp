@@ -1,5 +1,6 @@
 #include "dolphin/hw_regs.h"
 #include "types.h"
+#include "fzgx_endian.h"
 #include "fzgx_interior.h"
 
 extern BOOL OSDisableInterrupts(void);
@@ -324,14 +325,14 @@ void fn_80022BF4(u32 arg0) {
                 fn_80022450((struct Sig_fn_80022450_fn_80022450_Arg0 *)(base.value + *(u32 *)(0x18 + node) * 0xec));
             if (*(u16 *)(node + 0x146) == 1 || *(u32 *)(node + 0x28) != 0) {
                 if (*(u16 *)(node + 0x140) != 2)
-                    acc += ((u32 *)tbl)[*(u16 *)(node + 0x1de)];
+                    acc += FZGX_BE32_FIELD(((u32 *)tbl)[*(u16 *)(node + 0x1de)]);
                 f = *(u16 *)(node + 0x144);
                 pa = (struct Table54 *)(tbl + ((f >> 7) & 0x7c));
                 pb = (struct Table54 *)(tbl + ((f >> 2) & 0x7c));
-                v6 = (((pa->value) + ((pb->value) + ((0x8c)))));
+                v6 = (((FZGX_BE32_FIELD(pa->value)) + ((FZGX_BE32_FIELD(pb->value)) + ((0x8c)))));
                 acc = v6 + acc;
                 pc = (struct Table14 *)(tbl + ((f & 15) << 2));
-                acc = ((pc->value) + acc);
+                acc = ((FZGX_BE32_FIELD(pc->value)) + acc);
                 if (lbl_801A6B60 > acc) {
                     fn_800224EC((struct fn_800224EC_Arg0 *)node);
                 } else {

@@ -38,18 +38,7 @@ unsigned char *SJ_SearchTag(const SJCK *source, const char *tag, const char *ter
                            SJCK *result);
 
 /* --- dol/fn_800589BC.c --- */
-/* --- dol/fn_800589BC.c --- */
-struct fn_800589BC_Arg2 {
-    u32 unk_0;
-    u32 unk_4;
-};
-struct fn_800589BC_Arg3 {
-    u32 unk_0;
-    u32 unk_4;
-};
-struct fn_800589BC_Copy8 { u32 a[2]; };
-
-u32 fn_800589BC(uptr arg0, u32 arg1, struct fn_800589BC_Arg2 *arg2, struct fn_800589BC_Arg3 *arg3);
+uptr fn_800589BC(const SJCK *arg0, u32 arg1, SJCK *arg2, SJCK *arg3);
 
 /* --- dol/fn_80058A20.c --- */
 extern void fn_800595A4(const char *);

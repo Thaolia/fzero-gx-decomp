@@ -151,8 +151,8 @@ extern u32 fn_12_67A4(const u8 *data);
 extern s32 fn_12_6A90(MovieModule_u1 *module);
 extern int fn_12_654C(MovieModule *movie, const u8 *data, int size, int *offset, int *flags);
 extern int fn_12_23410(u8 *data, s32 size, fn_12_23410_MovieState *st);
-extern const u8 lbl_12_rodata_ADC[16];
-extern const u8 lbl_12_rodata_AEC[20];
+extern const u32 lbl_12_rodata_ADC[4];
+extern const u32 lbl_12_rodata_AEC[5];
 extern u8 lbl_12_bss_69B0[12];
 extern int fn_12_6A18(Sig_fn_12_6A18_MovieModule *, Sig_fn_12_6A18_MovieValues *);
 extern u32 fn_12_24760(const void *data, u32 size);
@@ -456,8 +456,8 @@ static inline int inspect_audio(u8 *audio, s32 amount, fn_12_23700_MovieState *s
     audio = find_audio(audio, amount, &header);
     if (audio) {
         if (header.layer == 2 && header.bitrate != 0 && header.frequency == 0) {
-            state->unk_28 = ((const s32 *)lbl_12_rodata_ADC)[header.mode];
-            state->unk_2c = ((const s32 *)lbl_12_rodata_AEC)[header.frequency];
+            state->unk_28 = lbl_12_rodata_ADC[header.mode];
+            state->unk_2c = lbl_12_rodata_AEC[header.frequency];
         }
         *(AudioHeader *)lbl_12_bss_69B0 = header;
         return 1;
@@ -626,8 +626,8 @@ static inline s32 detectAudio(u8 *data, s32 size, fn_12_23BFC_MovieState *movie)
     data = findHeader(data, size, &h);
     if (data != 0) {
         if (h.layer == 2 && h.bitrate != 0 && h.rate == 0) {
-            movie->unk_28 = (((const s32 *)&lbl_12_rodata_ADC))[h.mode];
-            movie->unk_2c = (((const s32 *)&lbl_12_rodata_AEC))[h.rate];
+            movie->unk_28 = lbl_12_rodata_ADC[h.mode];
+            movie->unk_2c = lbl_12_rodata_AEC[h.rate];
         }
         (*((FrameHeader *)&lbl_12_bss_69B0)) = h;
         return 1;

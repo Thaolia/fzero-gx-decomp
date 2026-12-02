@@ -3708,12 +3708,6 @@ typedef struct {
 } Car_12907C;
 
 /* fn_1_12907C */
-struct Obj_t {
- u32 unk_0; u8 pad_4[0x148]; u8 unk_14C[4]; u8 pad_150[0x325];
- s8 unk_475; u8 pad_476[0x26]; uptr unk_49C;
-};
-
-/* fn_1_12907C */
 struct Ref { u8 pad_0[0x10]; u8 unk_10; u8 pad_11[7]; };
 
 /* fn_1_12907C */
@@ -4446,10 +4440,10 @@ void fn_1_12999C(void) {
  struct Vec3 v8;
  u8 o48[0x18];
  Obj3C30 buf;
- u8 *sub;
+ CarProgress *sub;
  s32 n;
  s32 mode = 1;
- struct Obj_t *o;
+ CarBody *o;
  f32 val;
  s32 idx;
  u8 self;
@@ -4470,13 +4464,13 @@ void fn_1_12999C(void) {
  n=fn_1_40B20();
  if (lbl_1_bss_960 == 9) mode=lbl_1_bss_9C[7];
  for(i=0;i<buf.unk_9;i++) {
- o=(struct Obj_t *)fn_1_86254(i);
+ o=(CarBody *)fn_1_86254(i);
  if(o->unk_0 & 0x8000880) continue;
- sub=(u8 *)o->unk_49C;
- if(o->unk_475 != -1 && fn_1_5910() == o->unk_475) continue;
+ sub=o->unk_49C;
+ if((s8)o->unk_475 != -1 && fn_1_5910() == (s8)o->unk_475) continue;
  idx=fn_1_12A24C(i);
  self=(i==n);
- if(mode==0 || sub[0x115]>=3) {
+ if(mode==0 || sub->unk_115>=3) {
  if(idx==-1 && !self) continue;
  }
  if(o->unk_0 & 0x10000) continue;
@@ -4484,22 +4478,22 @@ void fn_1_12999C(void) {
  if(idx!=-1) {
  if(((0)[lbl_1_bss_89780]) != 0) {
  if(fn_1_D66BC((u8)idx,o48)!=0) {
- fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)o48,(void *)0,0,self,0,val);
+ fn_1_129D9C((void *)o->mtx,(void *)&v20,(void *)o48,(void *)0,0,self,0,val);
  continue;
  }
  }
- fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8+t2C[idx]*8)),0,self,0,val);
+ fn_1_129D9C((void *)o->mtx,(void *)&v20,(void *)0,(void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8+t2C[idx]*8)),0,self,0,val);
  continue;
  }
  if(mode!=0) {
- u8 lvl=sub[0x115];
+ u8 lvl=sub->unk_115;
  if(lvl<3) {
- fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8+t3C[lvl]*8)),0,self,0,val);
+ fn_1_129D9C((void *)o->mtx,(void *)&v20,(void *)0,(void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8+t3C[lvl]*8)),0,self,0,val);
  continue;
  }
  }
  if(!self) continue;
- fn_1_129D9C((void *)o->unk_14C,(void *)&v20,(void *)0,(void *)0,0,self,0,val);
+ fn_1_129D9C((void *)o->mtx,(void *)&v20,(void *)0,(void *)0,0,self,0,val);
  }
  if(fn_1_F1D60()!=0) {
  if(lbl_1_bss_960==9 && lbl_1_bss_9C[6]==-2) {

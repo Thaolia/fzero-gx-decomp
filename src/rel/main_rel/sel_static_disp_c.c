@@ -10,6 +10,7 @@
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/sel_static_disp_bss.h"
+#include "game/main_rel/car_types.h"
 #include "rel/main_rel/cloth_entry.h"
 #include "rel/main_rel/sel_static_disp_work.h"
 #include "font.h"
@@ -262,10 +263,7 @@ typedef struct Pool {
     f64 c80;
 } Pool;
 
-typedef struct CameraState151054 {
-    u8 pad_0[0x118];
-    s32 unk_118;
-} CameraState151054;
+typedef CarProgress CameraState151054;
 
 typedef LightClothEntry fn_1_150D3C_Entry;
 

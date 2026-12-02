@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/font_info.h"
 #include "rel/main_rel/rob_object.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
@@ -435,13 +436,6 @@ typedef struct fn_1_A89B0_Arg1 {
     f32 unk_1FC;
 } fn_1_A89B0_Arg1;
 
-typedef struct {
-    u8 pad_0[4];
-    u8 unk_4;
-    u8 unk_5;
-    u8 pad_6[0x32];
-} fn_1_A948C_Font;
-
 typedef struct DriverDesc {
     u8 pad_0[0x40];
     u32 unk_40;
@@ -555,7 +549,7 @@ extern void fn_1_A96BC(void);
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006D668(void *);
 extern void fn_1_44884(Vec3 *dir);
-extern fn_1_A948C_Font lbl_1_data_1AEA8[];
+extern FontInfo lbl_1_data_1AEA8[];
 extern char *strchr(const char *str, int c);
 extern char *strrchr(const char *str, int c);
 
@@ -1403,7 +1397,7 @@ void fn_1_A8270(DriverModel *self, s32 arg1) {
 				lbl_8006E0A4( (void *)((uptr)&lbl_1_data_35654[self->unk_e8 * 12]));
 			}
 			if (self->unk_e9 != 0) {
-				lbl_8006E14C(((const f32 *)lbl_1_data_355A4)[self->unk_e8]);
+				lbl_8006E14C(FZGX_BE_F32_LOAD(&((const f32 *)lbl_1_data_355A4)[self->unk_e8]));
 			}
 			ok = 1;
 			if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0 && ent->unk_8 != 0) {
@@ -2212,12 +2206,12 @@ int fn_1_A948C(const char *str) {
     fn_1_A9250__fzgx_obj_lbl_1_bss_71658++;
     fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_C = end;
     if ((p->unk_2 >> 1) & 1) {
-        scale_x = lbl_1_data_1AEA8[fn_1_A9250__fzgx_obj_lbl_1_data_35990[fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0]].unk_4;
+        scale_x = lbl_1_data_1AEA8[fn_1_A9250__fzgx_obj_lbl_1_data_35990[fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0]].width;
     } else {
         scale_x = 1;
     }
     if ((p->unk_2 >> 1) & 1) {
-        scale_y = lbl_1_data_1AEA8[fn_1_A9250__fzgx_obj_lbl_1_data_35990[fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0]].unk_5;
+        scale_y = lbl_1_data_1AEA8[fn_1_A9250__fzgx_obj_lbl_1_data_35990[fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0]].height;
     } else {
         scale_y = 1;
     }

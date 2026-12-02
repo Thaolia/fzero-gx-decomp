@@ -6,7 +6,7 @@
 
 typedef s32 (*MPVFunc)();
 
-u32 fn_800589BC(const SJCK *source, s32 nbyte, SJCK *first, SJCK *remainder);
+uptr fn_800589BC(const SJCK *source, s32 nbyte, SJCK *first, SJCK *remainder);
 SJ *fn_80057B9C(void *buffer, int buffer_size);
 int fn_12_A660(MPVContext_u1 *handle, int error);
 extern s32 fn_12_CAB4(MPVContext_u1 *handle);

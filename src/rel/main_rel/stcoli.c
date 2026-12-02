@@ -5,6 +5,12 @@
 #include "fzgx_endian.h"
 #include "mmu_addr.h"
 #include "layout_check.h"
+#include "rel/main_rel/burner_fx_entry.h"
+
+/* fn_1_79C88/fn_1_7A240 read the frames of a model entry as BurnerFxFrame / EffectNode records */
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(BurnerFxFrame) == sizeof(ColiModelFrame) && __builtin_offsetof(BurnerFxFrame, unk_4) == __builtin_offsetof(ColiModelFrame, name) && __builtin_offsetof(BurnerFxFrame, unk_8) == __builtin_offsetof(ColiModelFrame, object) && __builtin_offsetof(BurnerFxFrame, time) == __builtin_offsetof(ColiModelFrame, unk_C), "BurnerFxFrame is ColiModelFrame");
+#endif
 
 typedef struct Fn1_1384C_Found Fn1_1384C_Found;
 
@@ -95,6 +101,7 @@ static s8 stcoli_debug_course = -1;
  * keeps a ColiModelEntry twin per group and mirrors each element into it. */
 #if !FZGX_RETAIL_LAYOUT
 static void coli_group_twin_sync(s32 group, s32 elem, const ColiElem *e);
+static void coli_effects_resolve(Fn1_1384C_List **list);
 #endif
 
 static inline Fn1_1384C_Found *fn_1_1384C_find(ColiElem *elem, Fn1_1384C_List **list) {
@@ -159,6 +166,9 @@ void fn_1_1384C(Fn1_1384C_List **arg0) {
 #endif
         }
     }
+#if !FZGX_RETAIL_LAYOUT
+    coli_effects_resolve(arg0);
+#endif
 }
 /* fzgx:end fn_1_1384C */
 
@@ -1264,6 +1274,55 @@ static void coli_group_twin_sync(s32 group, s32 elem, const ColiElem *e) {
     if (twin != NULL && twin->frames != NULL && elem < twin->count) {
         twin->frames[elem].flags = e->unk_0;
         twin->frames[elem].object = e->unk_8;
+    }
+}
+
+/* The effect model entries of ColiObject.unk_D8 / unk_E0 are ColiModelEntry records like the sub54
+ * ones; the ones that are not group records (no twin synced them) get their frames resolved here
+ * by the same name lookup and the same 8/0x10 flag rule as the group elements above. */
+static void coli_effect_entry_resolve(ColiModelEntry *entry, Fn1_1384C_List **list) {
+    s32 k;
+
+    if (entry == NULL || entry->frames == NULL) {
+        return;
+    }
+    for (k = 0; k < entry->count; k++) {
+        ColiModelFrame *f = &entry->frames[k];
+        ColiElem probe;
+        Fn1_1384C_Found *found;
+
+        if (f->object != NULL || f->name == NULL) {
+            continue;
+        }
+        probe.unk_4 = (u8 *)f->name;
+        found = fn_1_1384C_find(&probe, list);
+        f->object = found;
+        if (found != NULL && found->unk_1A == 1 && found->unk_1C == 0) {
+            const Fn1_1384C_Bit *bits = (const Fn1_1384C_Bit *)((u8 *)found + 0x40);
+            const u8 *hdr = (const u8 *)found + found->unk_20;
+            const u16 *idx = (const u16 *)(hdr + 0x16);
+            s32 n = hdr[0x12];
+
+            for (; n > 0; n--, idx++) {
+                f->flags |= (bits[*idx].unk_0 & 1) ? 0x10 : 8;
+            }
+        }
+    }
+}
+
+static void coli_effects_resolve(Fn1_1384C_List **list) {
+    s32 i;
+    s32 k;
+
+    for (i = 0; i < lbl_1_bss_3BE0->objectCount; i++) {
+        const ColiObject *obj = &lbl_1_bss_3BE0->objects[i];
+
+        for (k = 0; k < obj->count_D8; k++) {
+            coli_effect_entry_resolve(obj->unk_D8[k].effect, list);
+        }
+        for (k = 0; k < obj->count_E0; k++) {
+            coli_effect_entry_resolve(obj->unk_E0[k], list);
+        }
     }
 }
 

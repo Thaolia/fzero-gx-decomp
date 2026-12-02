@@ -19,13 +19,16 @@ typedef struct {
 extern Obj_1_bss_6EA04_Target *lbl_1_bss_6EA04;  // array of 0x4AC-byte records
 
 // lbl_1_data_27DE0: .data size 0x28, 5 refs from burner.c
+#ifndef FZGX_TYPEDEF_Obj_1_data_27DE0
+#define FZGX_TYPEDEF_Obj_1_data_27DE0
 typedef struct {
     u8 pad_0[0x4];
-    u32 unk_4;  // 2 loads, 0 stores
-    u32 unk_8;  // 1 loads, 0 stores
-    u32 unk_C;  // 1 loads, 0 stores
+    void *unk_4;  // 2 loads, 0 stores
+    void *unk_8;  // 1 loads, 0 stores
+    void *unk_C;  // 1 loads, 0 stores
     u8 pad_10[0x18];
 } Obj_1_data_27DE0;
+#endif
 extern Obj_1_data_27DE0 lbl_1_data_27DE0;
 
 // lbl_1_bss_384B4: .bss size 0x4, 0 refs from burner.c

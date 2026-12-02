@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/game_task.h"
 #include "game/main_rel/car_types.h"
 #include "dolphin/types.h"
@@ -1784,7 +1785,7 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
  if(rawLevel<0) level=0; else { level=3; if(rawLevel<=3) level=rawLevel; }
  }
  packet=lbl_1_rodata_26F8;
- packet.image=(s16)level|(*(u32 *)(lbl_1_data_1A2B4+v8)<<8);
+ packet.image=(s16)level|(FZGX_BE32_LOAD(lbl_1_data_1A2B4+v8)<<8);
  packet.x=(f32)(s32)(arg0+96);
  packet.y=(f32)(s32)(arg1+11);
  packet.z=10.0f;

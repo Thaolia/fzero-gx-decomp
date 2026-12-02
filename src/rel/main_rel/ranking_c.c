@@ -4,6 +4,7 @@
 #include "rel/main_rel/ranking.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
+#include "game/main_rel/car_types.h"
 
 extern void fn_1_9AD88(void);
 extern void OSReport(const char *format, ...);
@@ -94,10 +95,6 @@ extern void OSReport(const char *format, ...);
 
 
 
-struct fn_1_158984_Arg0 {
-    u8 pad_0[0x118];
-    u32 unk_118;
-};
 struct fn_1_158984_lbl_1_rodata_D958 {
     u8 pad_0[0x18];
     f64 unk_18;
@@ -193,7 +190,7 @@ void fn_1_158984(void) {
     s32 j;
     RankingSlot *other;
     s32 collided;
-    struct fn_1_158984_Arg0 *camera;
+    CarProgress *camera;
     s32 mode;
     f32 width_x, center_x, x;
     f32 width_y, center_y, y, upper_x, z;

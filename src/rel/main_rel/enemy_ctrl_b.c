@@ -1229,7 +1229,7 @@ extern f32 lbl_8006D188(s32);
 extern f32 lbl_8006D21C(u32);
 extern s16 lbl_8006D24C(f32 x, f32 y);
 extern void lbl_8006DC6C(f32 (*mtx)[4]);
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
 extern int sprintf(char *s, const char *format, ...);

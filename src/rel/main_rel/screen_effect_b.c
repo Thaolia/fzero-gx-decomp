@@ -49,10 +49,6 @@ u8 unk_8[0xC];
 f32 unk_14;
 } EffectObj;
 
-typedef struct {
-u8 pad_0[0x8];
-EffectObj *obj;
-} EffectHolder;
 
 typedef struct {
 u8 pad_0[0x2C];
@@ -1484,7 +1480,7 @@ void fn_1_79948(void) {
 /* fzgx:begin fn_1_79C88 */
 typedef struct {
     u32 type;
-    u32 unk04;
+    BurnerFxName unk04;
     void *resource;
     f32 threshold;
 } EffectNode;
@@ -1581,12 +1577,7 @@ sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
 /* fzgx:end fn_1_79C88 */
 
 /* fzgx:begin fn_1_79E54 */
-typedef struct {
-u32 id;
-u32 unk_4;
-void *unk_8;
-f32 time;
-} fn_1_79E54_EffectEntry;
+typedef BurnerFxFrame fn_1_79E54_EffectEntry;
 static inline f32 fn_1_79E54_effect_clamp_final(f32 low, f32 high, f32 value)
 {
 if (value < low) {
@@ -1692,7 +1683,7 @@ break;
 }
 }
 }
-if (BURNER_FX_SLOT_PTR(e->unk_8) != ((void *)0) && i < n31) {
+if (e->unk_8 != ((void *)0) && i < n31) {
 if (advance && i != n31 - 1) {
     s32 j;
     for (j = i; j < n31 - 1; j++) {
@@ -1729,7 +1720,26 @@ return ((void *)0) ;
 /* fzgx:end fn_1_79E54 */
 
 /* fzgx:begin fn_1_7A240 */
-typedef BurnerFxEntry fn_1_7A240_EffectEntry;
+typedef BurnerFxFrame fn_1_7A240_EffectEntry;
+#if !FZGX_RETAIL_LAYOUT
+/* The table the caller passes as arg3 is one of the data units' (BurnerFxEntry, narrow third word):
+   read it as stage frames through a copy (its tables hold one or two elements). */
+static Sig_fn_1_7A67C_EffectTable *fn_1_7A240_data_table(const Sig_fn_1_7A67C_EffectTable *src, Sig_fn_1_7A67C_EffectTable *dst, BurnerFxFrame *frames) {
+    const BurnerFxEntry *in = (const BurnerFxEntry *)src->entries;
+    s32 n = src->count < 8 ? src->count : 8;
+    s32 k;
+    for (k = 0; k < n; k++) {
+        frames[k].id = in[k].id;
+        frames[k].unk_4 = in[k].unk_4;
+        frames[k].unk_8 = BURNER_FX_SLOT_PTR(in[k].unk_8);
+        frames[k].time = in[k].time;
+    }
+    dst->flags = src->flags;
+    dst->count = n;
+    dst->entries = frames;
+    return dst;
+}
+#endif
 static inline f32 fn_1_7A240_effect_clamp_final(f32 low, f32 high, f32 value)
 {
 if (value < low) {
@@ -1757,9 +1767,13 @@ f32 k;
 f32 prevTime;
 fn_1_7A240_EffectEntry *p;
 Fn183D28Vec3 pos;
+#if !FZGX_RETAIL_LAYOUT
+Sig_fn_1_7A67C_EffectTable hostTable;
+BurnerFxFrame hostFrames[8];
+#endif
 c = &lbl_1_rodata_3278;
 *outF = c->unk_54;
-obj = ((EffectHolder *)arg0->entries)->obj;
+obj = (EffectObj *)((fn_1_7A240_EffectEntry *)arg0->entries)->unk_8;
 if (obj == ((void *)0) ) {
 return ((void *)0) ;
 }
@@ -1768,6 +1782,9 @@ tbl = arg3;
 } else {
 tbl = arg0;
 }
+#if !FZGX_RETAIL_LAYOUT
+if (arg3 != ((void *)0) ) tbl = fn_1_7A240_data_table(arg3, &hostTable, hostFrames);
+#endif
 count = tbl->count;
 has40 = tbl->flags & 0x40;
 e = (fn_1_7A240_EffectEntry *)tbl->entries;
@@ -1880,7 +1897,7 @@ sptr fn_1_7A648(EffectManager *manager) {
 /* fzgx:end fn_1_7A648 */
 
 /* fzgx:begin fn_1_7A67C */
-typedef BurnerFxEntry fn_1_7A67C_EffectEntry;
+typedef BurnerFxFrame fn_1_7A67C_EffectEntry;
 
 void *fn_1_7A67C(EffectTable *table) {
     s32 index;
@@ -1895,7 +1912,7 @@ void *fn_1_7A67C(EffectTable *table) {
     }
     entry = (fn_1_7A67C_EffectEntry *)table->entries;
     entry += index;
-    return BURNER_FX_SLOT_PTR(entry->unk_8);
+    return entry->unk_8;
 }
 /* fzgx:end fn_1_7A67C */
 

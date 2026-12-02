@@ -111,7 +111,7 @@ typedef struct CarTest {
     u8 lod_level[5];
 } CarTest;
 
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 
 extern void *memset(void *dst, int value, u32 size);
 
@@ -190,7 +190,7 @@ extern BgState *lbl_1_bss_38454;
 #undef lbl_1_bss_6D7E8
 
 extern void fn_1_5634C(u32 arg0);
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern const f64 lbl_1_rodata_3588;
 extern void fn_1_12AB38(const char *);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
@@ -211,7 +211,7 @@ extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);
 
 extern void fn_1_5634C(u32 arg0);
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern const f64 lbl_1_rodata_3588;
 extern void fn_1_12AB38(const char *);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
@@ -381,7 +381,7 @@ void fn_1_7E9C4(void) {
 /* fzgx:end fn_1_7E9C4 */
 
 /* fzgx:begin fn_1_7EAE8 */
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern const f64 lbl_1_rodata_3588;
 
 extern const f32 lbl_1_rodata_33AC;
@@ -411,7 +411,7 @@ void fn_1_7EAE8(void) {
 #undef lbl_1_bss_6D7E8
 
 extern void fn_1_5634C(u32 arg0);
-extern void *lbl_801A6410;
+extern u32 lbl_801A6410;
 extern const f64 lbl_1_rodata_3588;
 extern void fn_1_12AB38(const char *);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);

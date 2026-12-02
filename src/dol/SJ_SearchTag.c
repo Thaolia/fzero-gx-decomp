@@ -61,32 +61,21 @@ unsigned char *SJ_SearchTag(const SJCK *source, const char *tag, const char *ter
 }
 
 /* --- dol/fn_800589BC.c --- */
-/* --- dol/fn_800589BC.c --- */
-struct fn_800589BC_Arg2 {
-    u32 unk_0;
-    u32 unk_4;
-};
-struct fn_800589BC_Arg3 {
-    u32 unk_0;
-    u32 unk_4;
-};
-struct fn_800589BC_Copy8 { u32 a[2]; };
-
-u32 fn_800589BC(uptr arg0, u32 arg1, struct fn_800589BC_Arg2 *arg2, struct fn_800589BC_Arg3 *arg3) {
-    u32 v0;
-    u32 v1;
-    *(struct fn_800589BC_Copy8 *)(uptr)arg2 = *(struct fn_800589BC_Copy8 *)arg0;
-    arg3->unk_4 = arg2->unk_4;
-    if ((s32)arg2->unk_4 > (s32)arg1) {
-    arg2->unk_4 = arg1;
+uptr fn_800589BC(const SJCK *arg0, u32 arg1, SJCK *arg2, SJCK *arg3) {
+    uptr v0;
+    uptr v1;
+    *arg2 = *arg0;
+    arg3->len = arg2->len;
+    if (arg2->len > (s32)arg1) {
+    arg2->len = arg1;
     }
-    v0 = arg2->unk_4;
-    arg3->unk_4 = (arg3->unk_4 - v0);
-    if ((s32)arg3->unk_4 == 0) {
-    arg3->unk_0 = 0;
+    v0 = arg2->len;
+    arg3->len = (arg3->len - v0);
+    if (arg3->len == 0) {
+    arg3->data = 0;
     return v0;
     }
-    v1 = arg2->unk_0;
-    arg3->unk_0 = (v1 + arg2->unk_4);
+    v1 = (uptr)arg2->data;
+    arg3->data = arg2->data + arg2->len;
     return v1;
 }

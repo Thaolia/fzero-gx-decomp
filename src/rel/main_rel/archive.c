@@ -7,6 +7,7 @@
 #include "psvec.h"
 #include "dolphin/os/OSTime.h"
 #include "fzgx_interior.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/memcard_task.h"
 #include "rel/main_rel/archive_state.h"
@@ -173,24 +174,10 @@ typedef struct {
     fn_1_12F028_Entry entries[11];
 } EntryTable;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec;
+typedef Vec3 Vec;
 
-typedef struct {
-    u8 pad_0[0x50];
-    Vec front;
-    Vec up;
-    f32 unk_68;
-    u8 pad_6C[0x8C];
-    f32 unk_F8;
-    u8 pad_FC[8];
-    u16 unk_104;
-    u8 pad_106[2];
-    f32 unk_108;
-} Progress;
+/* the race progress record fn_1_8627C returns: the shared type, so host offsets follow its pointer slots */
+typedef CarProgress Progress;
 
 typedef struct {
     u32 flags;
@@ -2930,13 +2917,13 @@ index = fn_1_41488(car->names->strings, names[0]);
 } else {
 do {
 if (mgr->unk_94 & 0x40000000) {
-index = fn_1_41488(car->names->strings, names[table3[((u32 *)lbl_1_data_40BA0)[slot] % 3]]);
-cnt = ((u32 *)lbl_1_data_40BA0)[slot] + 1;
-((u32 *)lbl_1_data_40BA0)[slot] = (cnt > 3) ? 0 : cnt;
+index = fn_1_41488(car->names->strings, names[table3[FZGX_BE32_LOAD(&((u32 *)lbl_1_data_40BA0)[slot]) % 3]]);
+cnt = FZGX_BE32_LOAD(&((u32 *)lbl_1_data_40BA0)[slot]) + 1;
+FZGX_BE32_STORE(&((u32 *)lbl_1_data_40BA0)[slot], (cnt > 3) ? 0 : cnt);
 } else {
-index = fn_1_41488(car->names->strings, names[table8[((u32 *)lbl_1_data_40BA0)[slot] % 8]]);
-cnt = ((u32 *)lbl_1_data_40BA0)[slot] + 1;
-((u32 *)lbl_1_data_40BA0)[slot] = (cnt > 8) ? 0 : cnt;
+index = fn_1_41488(car->names->strings, names[table8[FZGX_BE32_LOAD(&((u32 *)lbl_1_data_40BA0)[slot]) % 8]]);
+cnt = FZGX_BE32_LOAD(&((u32 *)lbl_1_data_40BA0)[slot]) + 1;
+FZGX_BE32_STORE(&((u32 *)lbl_1_data_40BA0)[slot], (cnt > 8) ? 0 : cnt);
 }
 } while (index == 0xFFFFFFFF);
 }
@@ -3659,7 +3646,7 @@ static inline void cpu_pedals(CpuBlock *ai, f32 brake, f32 accel) {
 }
 
 static inline void predict_base(Machine *m, Progress *self, f32 factor, Vec *scaled, Vec *out) {
-    psvec_scale(&self->front, factor * m->unk_17C, scaled);
+    psvec_scale(&self->unk_50, factor * m->unk_17C, scaled);
     psvec_add(&m->pos, scaled, out);
 }
 
@@ -3783,7 +3770,7 @@ void fn_1_12F4A8(Machine *m) {
             r = 10.0f + (f32)(fn_1_E57E4(obj) * *fn_1_E5768(obj));
             if (lensq < r * r) {
                 psvec_sub(&pt, &base, &diff);
-                vec_cross(&self->up, &self->front, &cross);
+                vec_cross(&self->unk_5C, &self->unk_50, &cross);
                 dot = lbl_8006D534(&cross, &diff);
                 len2 = vec_len2(&diff);
                 r -= lbl_8006D0B4(len2 * (1.0f - dot * dot / len2));
@@ -4332,29 +4319,26 @@ void fn_1_130B8C(struct fn_1_130B8C_p0 *p0, struct fn_1_130B8C_p1 *p1) {
 struct fn_1_130C84_State {
  u32 flags; f32 steering; u8 pad8[4]; f32 c; f32 d; f32 e; u8 pad18[4]; f32 offset; u8 pad20[0x12]; u8 mode;
 };
-struct fn_1_130C84_Racer {
- u8 pad0[0x68]; f32 speed; u8 pad6c[0x18]; f32 scale; u8 pad88[0x70]; f32 pos; u8 padfc[8]; u16 angle; u8 pad106[2]; f32 velocity;
-};
 struct fn_1_130C84_Object {
  u8 pad0[4]; s16 id; u8 pad6[0xd6]; f32 dc; u8 pade0[0x3a4]; struct fn_1_130C84_State *state;
 };
 void fn_1_130C84(struct fn_1_130C84_Object *obj) {
     f32 fzgx_live_;
     f32 fzgx_live;
- struct fn_1_130C84_Racer *racer;
+ CarProgress *racer;
  u16 raw;
  struct fn_1_130C84_State *state;
  f32 offset;
  f32 angle;
- struct fn_1_130C84_Racer *player;
- racer = (struct fn_1_130C84_Racer *)fn_1_8627C(obj->id);
- player = (struct fn_1_130C84_Racer *)fn_1_8627C(0);
+ CarProgress *player;
+ racer = (CarProgress *)fn_1_8627C(obj->id);
+ player = (CarProgress *)fn_1_8627C(0);
  state = obj->state;
  state->offset = 0.0f;
  switch (state->mode) {
  case 0x22: offset = 0.0f; break;
- case 0x23: offset = 4.0f / racer->scale; break;
- case 0x24: { f32 value = 4.0f; offset = -value / racer->scale; } break;
+ case 0x23: offset = 4.0f / racer->unk_84; break;
+ case 0x24: { f32 value = 4.0f; offset = -value / racer->unk_84; } break;
  }
  state->offset += offset;
  state->d = 0.0f;
@@ -4363,7 +4347,7 @@ void fn_1_130C84(struct fn_1_130C84_Object *obj) {
  switch (state->mode) {
  case 0x23:
  case 0x24:
- fzgx_live = player->pos - 3.0f - racer->pos;
+ fzgx_live = player->unk_F8 - 3.0f - racer->unk_F8;
  { f32 factor = 0.25f; state->c = fzgx_live * factor; }
  if (state->c > 0.52f) state->c = 0.52f;
  if (state->c < 0.45f) state->c = 0.45f;
@@ -4374,10 +4358,10 @@ void fn_1_130C84(struct fn_1_130C84_Object *obj) {
  state->c = 0.0f;
  state->d = 100.0f * -state->c;
  }
- fzgx_live_ = racer->velocity;
- state->e = 10.0f * (state->offset - fzgx_live_ / racer->speed);
+ fzgx_live_ = racer->unk_108;
+ state->e = 10.0f * (state->offset - fzgx_live_ / racer->unk_68);
  state->e = state->e < -1.0f ? -1.0f : state->e > 1.0f ? 1.0f : state->e;
- raw = racer->angle;
+ raw = racer->unk_104;
  if (raw <= 0x8000) angle = raw / 2048.0f;
  else if (raw > 0x8000) angle = -(f32)(0x10000 - raw) / 2048.0f;
  else angle = 0.0f;
