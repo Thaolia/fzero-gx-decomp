@@ -3301,12 +3301,8 @@ static union { u32 w[59]; u32 v[59]; } fzgx_pool_init_lbl_1_data_3E358__fzgx_off
     0x25735F70, 0x2E617263, 0x2E6C7A00, 0x76656869, 0x636C652F, 0x0, 0x72657375, 0x6C745F63,
     0x6F64653A, 0x2025640A, 0x0
 }};
-static union { u32 w[4]; char v[16]; } fzgx_pool_init_lbl_1_data_3E718 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x25303264, 0x3A253032, 0x643A2530, 0x33640000
-}};
-static union { u32 w[1]; char v[4]; } fzgx_pool_init_lbl_1_data_3E728 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x25730000
-}};
+static union { char v[16]; u32 w[4]; } fzgx_pool_init_lbl_1_data_3E718 = {"%02d:%02d:%03d"};  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { char v[4]; u32 w[1]; } fzgx_pool_init_lbl_1_data_3E728 = {"%s"};  /* fzgx-allow: A1 retail data bytes and bindings */
 
 typedef union {
     FontDrawPacket packet;

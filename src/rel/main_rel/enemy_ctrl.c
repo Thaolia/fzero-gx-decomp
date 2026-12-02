@@ -1915,21 +1915,15 @@ FZGX_OWNER(lbl_1_data_3D230);
 FZGX_OWNER(lbl_1_data_3D234);
 #define fn_1_C3A0C__fzgx_obj_lbl_1_data_3D234 (*(u8 (*)[16])(lbl_1_data_3D234__fzgx_owner + 0x0))
 #endif
-static union { u32 w[4]; u8 v[0x10]; } fzgx_pool_init_lbl_1_data_3D244 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x6C696E65, 0x25303264, 0x2E62696E, 0x0
+static union { u8 v[0x10]; u32 w[4]; } fzgx_pool_init_lbl_1_data_3D244 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x6C, 0x69, 0x6E, 0x65, 0x25, 0x30, 0x32, 0x64, 0x2E, 0x62, 0x69, 0x6E
 }};
-static union { u32 w[1]; u8 v[4]; } fzgx_pool_init_lbl_1_data_3D254 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x72620000
+static union { u8 v[4]; u32 w[1]; } fzgx_pool_init_lbl_1_data_3D254 = {{0x72, 0x62}};  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { u8 v[0xC]; u32 w[3]; } fzgx_pool_init_lbl_1_data_3D258 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    0x65, 0x6E, 0x65, 0x6D, 0x79, 0x5F, 0x6C, 0x69, 0x6E, 0x65
 }};
-static union { u32 w[3]; u8 v[0xC]; } fzgx_pool_init_lbl_1_data_3D258 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x656E656D, 0x795F6C69, 0x6E650000
-}};
-static union { u32 w[1]; u8 v[4]; } fzgx_pool_init_lbl_1_data_3D264 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x2E2E0000
-}};
-static union { u32 w[1]; u8 v[4]; } fzgx_pool_init_lbl_1_data_3D268 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
-    0x77620000
-}};
+static union { u8 v[4]; u32 w[1]; } fzgx_pool_init_lbl_1_data_3D264 = {{0x2E, 0x2E}};  /* fzgx-allow: A1 retail data bytes and bindings */
+static union { u8 v[4]; u32 w[1]; } fzgx_pool_init_lbl_1_data_3D268 = {{0x77, 0x62}};  /* fzgx-allow: A1 retail data bytes and bindings */
 
 /* retail keeps the line table pointer and its count as two objects (dtk merges them into lbl_1_bss_7AC48) */
 #ifdef __MWERKS__
