@@ -1,14 +1,15 @@
 #include "types.h"
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
+#include "layout_check.h"
 
 typedef unsigned long size_t;
 
 /* The work object of the name entry screen (one per screen, allocated in fn_10_25610). */
 typedef struct {
     u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
+    uptr unk_4;
+    uptr unk_8;
     u8 unk_C;
     u8 unk_D;
     u8 unk_E;
@@ -33,6 +34,7 @@ typedef struct {
     uptr unk_3C;
 } Obj_4_bss_5680_Target;
 typedef Obj_4_bss_5680_Target Obj_10_bss_55CD8_Target;
+#define NAME_ENTRY_NAME LAYOUT_OFFSETOF(Obj_4_bss_5680_Target, name)
 
 /* One character page: cursor, character count, the three letter cases and the page title. */
 typedef struct NameEntryAlphabet {
@@ -67,7 +69,7 @@ extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, u32);
 extern int __abs(int);
 extern void *fn_1_45D0(u32, u32, const char *, u32);
-extern sptr fn_1_3F8C(char *, void *, void *, u32);
+extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_435C(uptr);
 extern void fn_1_A2D84(u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
@@ -484,7 +486,7 @@ v1 = (fn_10_23990_u32)strncat((char *)v1, (const char *)v2, v3);
 }
 v2 = (fn_10_23990_s32)(*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0));
 v1 = (fn_10_23990_u32)(*(Obj_4_bss_5680_Target **)&lbl_10_bss_55CD8);
-if ((fn_10_23990_u32)v2 == *(fn_10_23990_u8 *)((fn_10_23990_u8 *)v1 + 13)) {
+if ((fn_10_23990_u32)v2 == ((Obj_4_bss_5680_Target *)v1)->unk_D) {
 fn_10_23990_u32 b14;
 v2 = (fn_10_23990_s32)((v0 + 6));
 v1 = (fn_10_23990_u32)&lbl_801A63D0;
@@ -505,7 +507,7 @@ v4 = b14;
 v1 = sprintf((char *)v1, (const char *)(fn_10_23990_u32)v2, v3, v4);
 }
 v1 = (fn_10_23990_u32)(*(Obj_4_bss_5680_Target **)&lbl_10_bss_55CD8);
-v1 = *(fn_10_23990_u8 *)((fn_10_23990_u8 *)v1 + 13);
+v1 = ((Obj_4_bss_5680_Target *)v1)->unk_D;
 v1 = (*(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0) - v1);
 if (v1 < 0) {
 v1 += 4;
@@ -723,9 +725,9 @@ case 2: q = e->pC + cur * 2; break;
 }
 strncpy((char *)buf, (char *)q, 2);
 if (strncmp((char *)q, "\x81\xe7", 2) == 0) {
-strncpy((char *)((u8 *)lbl_10_bss_55CD8 + lbl_10_bss_55CD8->unk_E * 2 + 0x28), "\x81@", 2);
+strncpy((char *)((u8 *)lbl_10_bss_55CD8 + lbl_10_bss_55CD8->unk_E * 2 + NAME_ENTRY_NAME), "\x81@", 2);
 } else {
-strncpy((char *)((u8 *)lbl_10_bss_55CD8 + lbl_10_bss_55CD8->unk_E * 2 + 0x28), (char *)q, 2);
+strncpy((char *)((u8 *)lbl_10_bss_55CD8 + lbl_10_bss_55CD8->unk_E * 2 + NAME_ENTRY_NAME), (char *)q, 2);
 }
 {
 Obj_10_bss_55CD8_Target **advanceRef = &lbl_10_bss_55CD8;
@@ -759,12 +761,12 @@ state->unk_E = state->unk_E - 1;
 for (i = lbl_10_bss_55CD8->unk_E; i <= 7; i++) {
 if (i < 7) {
 u8 *shift = (u8 *)lbl_10_bss_55CD8 + i * 2;
-shift[0x28] = shift[0x2a];
+shift[NAME_ENTRY_NAME] = shift[NAME_ENTRY_NAME + 2];
 shift = (u8 *)lbl_10_bss_55CD8 + i * 2;
-shift[0x29] = shift[0x2b];
+shift[NAME_ENTRY_NAME + 1] = shift[NAME_ENTRY_NAME + 3];
 } else {
-*((u8 *)lbl_10_bss_55CD8 + i * 2 + 0x28) = 0;
-*((u8 *)lbl_10_bss_55CD8 + i * 2 + 0x29) = 0;
+*((u8 *)lbl_10_bss_55CD8 + i * 2 + NAME_ENTRY_NAME) = 0;
+*((u8 *)lbl_10_bss_55CD8 + i * 2 + NAME_ENTRY_NAME + 1) = 0;
 }
 }
 }
@@ -950,8 +952,8 @@ return;
 /* fzgx:begin fn_10_24BD0 */
 typedef struct {
     u32 flags;  /* 11 loads, 6 stores */
-    u32 unk_4;  /* 1 loads, 1 stores */
-    u32 unk_8;  /* 4 loads, 1 stores */
+    uptr unk_4;  /* 1 loads, 1 stores */
+    uptr unk_8;  /* 4 loads, 1 stores */
     u8 unk_C;   /* 8 loads, 1 stores */
     u8 alphabet_index;   /* 5 loads, 4 stores */
     u8 name_length;   /* 10 loads, 3 stores */
@@ -1300,7 +1302,7 @@ static void name_entry_set_default_name(void) {
 }
 extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_435C(uptr);
-extern sptr fn_1_3F8C(char *, void *, void *, u32);
+extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_47F74(s32);
 extern void fn_1_411A4(u32);
 extern void fn_10_23990(fn_10_23990_u32 arg0);
@@ -1334,7 +1336,7 @@ f32 unk_708;
 } RData;
 /* Carried from main: this function matches only with the optimizer settings below. */
 #pragma opt_loop_invariants off
-void fn_10_25610(u32 arg0, u32 arg1, u8 arg2) {
+void fn_10_25610(uptr arg0, uptr arg1, u8 arg2) {
 Node *n;
 u32 i;
 struct { u32 value; } j;
@@ -1416,7 +1418,7 @@ typedef int fn_10_25888_BOOL;
 typedef unsigned long fn_10_25888_size_t;
 
 typedef struct {
-    fn_10_25888_u32 unk_0;
+    u32 unk_0;
     fn_10_25888_u32 unk_4;
     fn_10_25888_u32 unk_8;
     fn_10_25888_u8 unk_C;
@@ -1430,9 +1432,9 @@ typedef struct {
     fn_10_25888_u8 unk_15;
     fn_10_25888_u8 unk_16;
     fn_10_25888_u8 unk_17;
-    fn_10_25888_u32 unk_18;
-    fn_10_25888_u32 unk_1C;
-    fn_10_25888_u32 unk_20;
+    u32 unk_18;
+    u32 unk_1C;
+    u32 unk_20;
     fn_10_25888_u8 pad_24[0x4];
     fn_10_25888_u8 unk_28;
     fn_10_25888_u8 pad_29[0xD];
@@ -1504,10 +1506,10 @@ fn_10_25888_s32 fn_10_25888(void) {
         lbl_10_bss_55CD8->unk_0 &= ~0x20000000;
         lbl_10_bss_55CD8->unk_0 &= ~0x10000000;
         lbl_10_bss_55CD8->unk_0 |= 0x80000000;
-        if (fn_1_14CEB8((u8 *)lbl_10_bss_55CD8 + 0x28) != 0) {
+        if (fn_1_14CEB8((u8 *)lbl_10_bss_55CD8 + NAME_ENTRY_NAME) != 0) {
             bit = 0;
             lbl_10_bss_55CD8->unk_0 |= 0x40000000;
-            while (((fn_10_25888_u8 *)lbl_10_bss_55CD8)[0x28 + bit * 2] != 0) {
+            while (((u8 *)lbl_10_bss_55CD8)[NAME_ENTRY_NAME + bit * 2] != 0) {
                 lbl_10_bss_55CD8->unk_20 |= 0x80000000 >> bit;
                 bit++;
             }

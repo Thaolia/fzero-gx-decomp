@@ -16,16 +16,18 @@ extern u8 lbl_4_data_0[0xC];
 // lbl_4_bss_8: .bss size 0x4, referenced by 14 functions, shape {'object': 14}
 extern uptr lbl_4_bss_8;
 
-// lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28}
+// lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 114, 'pointer': 37}
+#ifndef FZGX_TYPEDEF_Obj_4_bss_5680_Target
+#define FZGX_TYPEDEF_Obj_4_bss_5680_Target
 typedef struct {
-    u32 unk_0;  // 11 loads, 6 stores
-    u32 unk_4;  // 1 loads, 1 stores
-    u32 unk_8;  // 4 loads, 1 stores
-    u8 unk_C;  // 8 loads, 1 stores
-    u8 unk_D;  // 5 loads, 4 stores
+    u32 unk_0;  // 12 loads, 7 stores
+    uptr unk_4;  // 1 loads, 1 stores
+    uptr unk_8;  // 4 loads, 1 stores
+    u8 unk_C;  // 10 loads, 1 stores
+    u8 unk_D;  // 6 loads, 4 stores
     u8 unk_E;  // 10 loads, 3 stores
-    u8 unk_F;  // 3 loads, 12 stores
-    u8 unk_10;  // 1 loads, 0 stores
+    u8 unk_F;  // 3 loads, 13 stores
+    u8 unk_10;  // 2 loads, 1 stores
     u8 unk_11;  // 2 loads, 1 stores
     u16 unk_12;  // 3 loads, 3 stores
     u8 unk_14;  // 2 loads, 2 stores
@@ -43,8 +45,9 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A;  // 2 loads, 2 stores
     u8 unk_3B;  // 5 loads, 2 stores
-    u32 unk_3C;  // 4 loads, 2 stores
+    uptr unk_3C;  // 5 loads, 2 stores
 } Obj_4_bss_5680_Target;
+#endif
 extern Obj_4_bss_5680_Target *lbl_4_bss_5680;
 
 // lbl_4_bss_5630: .bss size 0x48, referenced by 6 functions, shape {'object': 5}

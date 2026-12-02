@@ -1,4 +1,20 @@
 #include "types.h"
+#include "sofdec/mwsfdlib_state.h"
+#include "layout_check.h"
+
+/* The player's runs of bytes the TU never names: the pointers cre's MwsPlayer holds there widen on LP64
+ * (mwsfdcre.c's layout; MWS_PLAYER_SIZE in mwsfdlib_state.h is its size). */
+#ifdef __MWERKS__
+#define MWS_PLAYER_HEAD_PAD 0x34
+#define MWS_PLAYER_BODY_PAD 157
+#define MWS_PLAYER_SUPPLY_PAD 0xC0
+#define MWS_PLAYER_TAIL_PAD 0x24
+#else
+#define MWS_PLAYER_HEAD_PAD 0x3C
+#define MWS_PLAYER_BODY_PAD 197
+#define MWS_PLAYER_SUPPLY_PAD 0x168
+#define MWS_PLAYER_TAIL_PAD 0x28
+#endif
 
 typedef struct MwsSupply MwsSupply;
 
@@ -58,15 +74,15 @@ typedef struct fn_12_3A888_MwsStHandle {
 typedef struct fn_12_3A888_MwsPlayer fn_12_3A888_MwsPlayer;
 
 struct fn_12_3A888_MwsPlayer {
-    int reserved_000;
+    const void *interface;
     int active;
     int status;
-    unsigned char reserved_00C[48];
+    unsigned char reserved_00C[MWS_PLAYER_HEAD_PAD];
     SfdHandle *sfd;
     ADXStream *stream;
-    unsigned char reserved_048[0x04];
+    void *transport;
     LSC *loader;
-    unsigned char reserved_050[0x10];
+    unsigned char reserved_050[12];
     int sleeping_server;
     int in_mwply_server;
     int in_sfd_server;
@@ -75,18 +91,36 @@ struct fn_12_3A888_MwsPlayer {
     signed char concat_play;
     signed char terminating_supply;
     signed char paused;
-    unsigned char reserved_077[0x141];
+    unsigned char reserved_073[MWS_PLAYER_BODY_PAD];
     const char *filename;
     int filename_capacity;
     int start_requested;
-    void *directory;
+    int file_offset;
     int file_length;
     int file_end_position;
     MwsSupply *supply;
-    unsigned char reserved_1D4[0xC0];
+    unsigned char reserved_1D4[MWS_PLAYER_SUPPLY_PAD];
     fn_12_3A888_MwsStHandle sound;
-    unsigned char reserved_2AC[0x0C];
+    unsigned char reserved_204[MWS_PLAYER_TAIL_PAD];
 };
+typedef char fn_12_3A888_player_size_check[sizeof(fn_12_3A888_MwsPlayer) == MWS_PLAYER_SIZE ? 1 : -1];
+
+/* The enter/leave server border callbacks. Retail keeps them in the work's header at 0x40; the LP64 header
+ * (mwsfdlib_state.h) has no room for pointers there, so they sit at MWS_WORK_BORDERS_OFFSET. */
+typedef struct MwsServerBorders {
+    MwsServerBorderCallback enter_server;
+    void *enter_server_object;
+    MwsServerBorderCallback leave_server;
+    void *leave_server_object;
+} MwsServerBorders;
+
+#ifdef __MWERKS__
+#define MWS_WORK_BORDERS MwsServerBorders borders;
+#define MWS_BORDERS(work) (&(work)->borders)
+#else
+#define MWS_WORK_BORDERS unsigned char reserved_04C[0x10];
+#define MWS_BORDERS(work) ((MwsServerBorders *)((u8 *)(work) + MWS_WORK_BORDERS_OFFSET))
+#endif
 
 typedef struct MwsLibraryWork {
     int reserved_000;
@@ -96,64 +130,25 @@ typedef struct MwsLibraryWork {
     int server_mode;
     unsigned char reserved_014[0x10];
     int sleeping_server;
-    unsigned char reserved_028[0x10];
+    unsigned char reserved_028[MWS_WORD_USE_PICTURE_USER_DATA * 4 - 0x28];
     int use_picture_user_data;
     int pause_border;
-    MwsServerBorderCallback enter_server;
-    void *enter_server_object;
-    MwsServerBorderCallback leave_server;
-    void *leave_server_object;
-    MwsServerBorderCallback idle_server;
-    void *idle_server_object;
-    int server_lock;
-    int vsync_lock;
-    unsigned char reserved_060[0x08];
+    MWS_WORK_BORDERS
+    int reserved_050;
+    s32 server_flag;
+    s32 server_lock;
+    unsigned char reserved_05C[0x08];
     int error_code;
+    MWS_WORK_TAIL_PAD
     fn_12_3A888_MwsPlayer players[8];
 } MwsLibraryWork;
+typedef char mwssvr_players_check[LAYOUT_OFFSETOF(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
+typedef char mwssvr_error_check[LAYOUT_OFFSETOF(MwsLibraryWork, error_code) == MWS_WORD_ERROR_CODE * 4 ? 1 : -1];
+typedef char mwssvr_pic_check[LAYOUT_OFFSETOF(MwsLibraryWork, use_picture_user_data) == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
 
-typedef struct fn_12_3A92C_MovieObject {
-    u8 pad[0x54];
-    u32 value;
-} fn_12_3A92C_MovieObject;
-
-typedef struct fn_12_3ABE0_MovieObject {
-    u8 pad[0x58];
-    s32 state;
-} fn_12_3ABE0_MovieObject;
-
-typedef struct fn_12_3AC70_MovieObject {
-    u8 _pad[0x10];
-    s32 value;
-} fn_12_3AC70_MovieObject;
-
-typedef struct fn_12_3ACD0_MovieObject {
-    u8 _pad[0x10];
-    s32 value;
-    u8 _pad2[0x44];
-    s32 state;
-} fn_12_3ACD0_MovieObject;
-
-typedef struct fn_12_3ADC4_MovieObject {
-    u8 pad[0x58];
-    s32 state;
-} fn_12_3ADC4_MovieObject;
-
-typedef struct fn_12_3AA58_MovieManager {
-    u8 pad24[0x24];
-    s32 value;
-} fn_12_3AA58_MovieManager;
-
-typedef struct fn_12_3AB00_MovieManager {
-    u8 pad40[0x40];
-    void (*callback0)(void *);
-    void *callback0_arg;
-    void (*callback1)(void *);
-    void *callback1_arg;
-    u8 pad50[0x4];
-    s32 state;
-} fn_12_3AB00_MovieManager;
-
+typedef struct fn_12_3AC70_MovieObject fn_12_3AC70_MovieObject;
+typedef struct fn_12_3ACD0_MovieObject fn_12_3ACD0_MovieObject;
+typedef struct fn_12_3ADC4_MovieObject fn_12_3ADC4_MovieObject;
 typedef struct Sig_fn_12_2CC24_MovieModuleState {
     u8 _pad_0[0x44];
     u32 field_44;
@@ -164,20 +159,6 @@ typedef struct Sig_fn_12_2CD44_MovieModuleState {
     u32 field_44;
     u32 field_48;
 } Sig_fn_12_2CD44_MovieModuleState;
-
-typedef struct Sig_fn_12_3A9A0_MovieObject {
-    u8 pad04[0x4];
-    s32 state;
-    u8 pad08[0x58];
-    s32 value;
-} Sig_fn_12_3A9A0_MovieObject;
-
-typedef struct fn_12_3AA58_MovieObject {
-    u8 pad04[0x4];
-    s32 state;
-    u8 pad08[0x58];
-    s32 value;
-} fn_12_3AA58_MovieObject;
 
 /* The TU's string pool from lbl_12_rodata_2D28. The messages read here all lie in
    lbl_12_rodata_2D5C, 0x34 bytes in: outside MWCC the view starts at that object, so it does not
@@ -196,33 +177,8 @@ struct mwsfdsvr____rodata_0 {
     const char terminate_failed[46];
 };
 
-typedef struct MovieManager {
-    u8 pad40[0x40];
-    void (*callback0)(void *);
-    void *callback0_arg;
-    void (*callback1)(void *);
-    void *callback1_arg;
-    u8 pad50[0x4];
-    s32 state;
-} MovieManager;
-
-typedef struct fn_12_3ABE0_2_MovieObject {
-    u8 pad[0x58];
-    s32 state;
-} fn_12_3ABE0_2_MovieObject;
-
-typedef struct fn_12_3ACD0_2_MovieObject {
-    u8 _pad[0x10];
-    s32 value;
-    u8 _pad2[0x44];
-    s32 state;
-} fn_12_3ACD0_2_MovieObject;
-
-typedef struct fn_12_3ADC4_2_MovieObject {
-    u8 pad[0x58];
-    s32 state;
-} fn_12_3ADC4_2_MovieObject;
-
+typedef struct fn_12_3ABE0_2_MovieObject fn_12_3ABE0_2_MovieObject;
+typedef struct fn_12_3ACD0_2_MovieObject fn_12_3ACD0_2_MovieObject;
 typedef struct SJ SJ;
 
 typedef struct SJCK {
@@ -262,13 +218,13 @@ struct MwsStHandle {
 typedef struct MwsPlayer MwsPlayer;
 
 struct MwsPlayer {
-    int reserved_000;
+    const void *interface;
     int active;
     int status;
-    unsigned char reserved_00C[0x34];
+    unsigned char reserved_00C[MWS_PLAYER_HEAD_PAD];
     SfdHandle *sfd;
     void *stream;
-    unsigned char reserved_048[0x04];
+    void *transport;
     LSC *loader;
     unsigned char reserved_050[12];
     int sleeping_server;
@@ -279,18 +235,21 @@ struct MwsPlayer {
     signed char concat_play;
     signed char terminating_supply;
     signed char paused;
-    unsigned char reserved_077[157];
+    unsigned char reserved_073[MWS_PLAYER_BODY_PAD];
     const char *filename;
     int filename_capacity;
     int start_requested;
-    void *directory;
+    int file_offset;
     int file_length;
     int file_end_position;
     MwsSupply *supply;
-    unsigned char reserved_1D4[0xC0];
+    unsigned char reserved_1D4[MWS_PLAYER_SUPPLY_PAD];
     MwsStHandle sound;
-    unsigned char reserved_2AC[0x0C];
+    unsigned char reserved_204[MWS_PLAYER_TAIL_PAD];
 };
+typedef char mwssvr_player_size_check[sizeof(MwsPlayer) == MWS_PLAYER_SIZE ? 1 : -1];
+typedef MwsPlayer Sig_fn_12_3A9A0_MovieObject;
+typedef MwsPlayer fn_12_3AA58_MovieObject;
 #ifdef __MWERKS__
 extern s32 lbl_12_bss_1B9DC[52];
 #define MWSFD_INIT_FLAG (lbl_12_bss_1B9DC[0])
@@ -391,33 +350,23 @@ void fn_12_3A888(fn_12_3A888_MwsPlayer *player) {
 
 
 s32 fn_12_3A92C(void) {
-    fn_12_3A92C_MovieObject *object = ((fn_12_3A92C_MovieObject *)fn_12_38DBC());
-    return object->value != 1;
+    MwsLibraryWork *object = ((MwsLibraryWork *)fn_12_38DBC());
+    return object->server_flag != 1;
 }
 /* fzgx:end fn_12_3A92C */
 
 /* fzgx:begin fn_12_3A960 */
 /* --- rel/movie_module/fn_12_3A960.c --- */
-typedef struct Fn12_3A960_Object {
-    u8 _pad[0x64];
-    u32 value;
-} Fn12_3A960_Object;
-
-void fn_12_3A960(Fn12_3A960_Object *object, u32 value) {
-    object->value = value;
+void fn_12_3A960(MwsPlayer *object, u32 value) {
+    object->in_sfd_server = value;
 }
 /* fzgx:end fn_12_3A960 */
 
 /* fzgx:begin fn_12_3A968 */
 /* --- rel/movie_module/fn_12_3A968.c --- */
 /* --- rel/movie_module/fn_12_3A968.c --- */
-typedef struct fn_12_3A968_MovieObject {
-    u8 pad[0x60];
-    s32 value;
-} fn_12_3A968_MovieObject;
-
-void fn_12_3A968(fn_12_3A968_MovieObject *self, s32 value) {
-    self->value = value;
+void fn_12_3A968(MwsPlayer *self, s32 value) {
+    self->in_mwply_server = value;
 }
 /* fzgx:end fn_12_3A968 */
 
@@ -427,7 +376,7 @@ void fn_12_3A968(fn_12_3A968_MovieObject *self, s32 value) {
 void fn_12_3A970(u32 arg0) {
     uptr t0;
     t0 = ((uptr)fn_12_38DBC());
-    *(u32 *)((u8 *)t0 + 84) = arg0;
+    ((MwsLibraryWork *)t0)->server_flag = arg0;
 }
 /* fzgx:end fn_12_3A970 */
 
@@ -444,29 +393,29 @@ u32 fn_12_3A9A0(Sig_fn_12_3A9A0_MovieObject * arg0) {
     u32 t1;
     u32 t2;
     v0 = (uptr)((MwsPlayer *)arg0)->sfd;
-    ((Sig_fn_12_3A9A0_MovieObject *)(arg0))->value = 1;
+    arg0->in_mwply_server = 1;
     v1 = (uptr)(arg0);
-    if (((Sig_fn_12_3A9A0_MovieObject *)(arg0))->state != 1) {
+    if (arg0->active != 1) {
     v1 = 0;
-    ((Sig_fn_12_3A9A0_MovieObject *)(arg0))->value = 0;
+    arg0->in_mwply_server = 0;
     } else {
     v1 = v0;
     lbl_12_bss_1CC60 = (uptr)(arg0);
-    *(u32 *)((u8 *)arg0 + 100) = 1;
+    arg0->in_sfd_server = 1;
     t0 = fn_12_2CC24((Sig_fn_12_2CC24_MovieModuleState *)v1);
     v1 = t0;
     v1 = 0;
-    *(u32 *)((u8 *)arg0 + 100) = v1;
-    if ((s32)*(u32 *)((u8 *)arg0 + 8) == 0) {
-    *(u32 *)((u8 *)arg0 + 104) = v1;
+    arg0->in_sfd_server = v1;
+    if ((s32)arg0->status == 0) {
+    arg0->decoder_server_active = v1;
     } else {
     v1 = (uptr)(arg0);
-    *(u32 *)((u8 *)arg0 + 104) = 1;
+    arg0->decoder_server_active = 1;
     t1 = ((u32)fn_12_3AE84( (MwsPlayer *)v1));
     v1 = t1;
     }
     v1 = v0;
-    ((Sig_fn_12_3A9A0_MovieObject *)(arg0))->value = 0;
+    arg0->in_mwply_server = 0;
     t2 = fn_12_2CD44((Sig_fn_12_2CD44_MovieModuleState *)v1);
     v1 = t2;
     v1 = ((u32)((1 - v1) | (v1 - 1)) >> 31);
@@ -487,13 +436,13 @@ u32 fn_12_3AA58(fn_12_3AA58_MovieObject *self) {
         MWSFSVM_Error((const char *)lbl_12_rodata_2D5C);
         return 0;
     }
-    if (self->state != 1) {
+    if (self->active != 1) {
         return 0;
     }
-    if (self->value == 1) {
+    if (self->in_mwply_server == 1) {
         return 0;
     }
-    if (((fn_12_3AA58_MovieManager *)fn_12_38DBC())->value == 1) {
+    if (((MwsLibraryWork *)fn_12_38DBC())->sleeping_server == 1) {
         return 0;
     }
     return fn_12_3A9A0( (Sig_fn_12_3A9A0_MovieObject *)(fn_12_3AA58_MovieObject *)(self));
@@ -509,8 +458,8 @@ typedef struct fn_12_3AB00_MovieObject {
 
 #pragma opt_lifetimes off
 u32 fn_12_3AB00(void *unused) {
-    MovieManager *manager;
-    MovieManager *manager2;
+    MwsLibraryWork *manager;
+    MwsLibraryWork *manager2;
     fn_12_3AB00_MovieObject *movie;
     register s32 result;
     void (*callback)(void *);
@@ -520,14 +469,14 @@ u32 fn_12_3AB00(void *unused) {
         return 0;
     }
 
-    manager = ((MovieManager *)fn_12_38DBC());
-    if (fn_12_34C44(&manager->state) == 0) {
+    manager = ((MwsLibraryWork *)fn_12_38DBC());
+    if (fn_12_34C44(&manager->server_flag) == 0) {
         return 0;
     }
 
-    manager2 = ((MovieManager *)fn_12_38DBC());
-    callback = manager2->callback0;
-    arg = manager2->callback0_arg;
+    manager2 = ((MwsLibraryWork *)fn_12_38DBC());
+    callback = MWS_BORDERS(manager2)->enter_server;
+    arg = MWS_BORDERS(manager2)->enter_server_object;
     if (callback != 0) {
         callback(arg);
     }
@@ -535,22 +484,22 @@ u32 fn_12_3AB00(void *unused) {
     result = 0;
     movie = (fn_12_3AB00_MovieObject *)manager;
     do {
-        if ((u8 *)movie + 0x68 != 0) {
-            fn_12_3AA58( (fn_12_3AA58_MovieObject *)((fn_12_3AB00_MovieObject *)((u8 *)movie + 0x68)));
+        if ((u8 *)movie + MWS_WORK_HEADER != 0) {
+            fn_12_3AA58( (fn_12_3AA58_MovieObject *)((fn_12_3AB00_MovieObject *)((u8 *)movie + MWS_WORK_HEADER)));
         }
         result++;
-        movie = (fn_12_3AB00_MovieObject *)((u8 *)movie + 0x228);
+        movie = (fn_12_3AB00_MovieObject *)((u8 *)movie + MWS_PLAYER_SIZE);
     } while (result < 8);
 
-    manager2 = ((MovieManager *)fn_12_38DBC());
-    manager2->state = 0;
+    manager2 = ((MwsLibraryWork *)fn_12_38DBC());
+    manager2->server_flag = 0;
     {
         u32 raw = SFD_IsSvrWait();
         result = ((1 - raw) | (raw - 1)) >> 31;
     }
-    manager2 = ((MovieManager *)fn_12_38DBC());
-    callback = manager2->callback1;
-    arg = manager2->callback1_arg;
+    manager2 = ((MwsLibraryWork *)fn_12_38DBC());
+    callback = MWS_BORDERS(manager2)->leave_server;
+    arg = MWS_BORDERS(manager2)->leave_server_object;
     if (callback != 0) {
         callback(arg);
     }
@@ -563,18 +512,18 @@ u32 fn_12_3AB00(void *unused) {
 
 
 void fn_12_3ABE0(void) {
-    fn_12_3ABE0_2_MovieObject *movie;
+    MwsLibraryWork *movie;
 
     lbl_12_bss_1CC58++;
     lbl_12_bss_1CC5C++;
 
     if (MWSFD_INIT_FLAG == 1) {
-        movie = ((fn_12_3ABE0_2_MovieObject *)fn_12_38DBC());
-        if (fn_12_34C44(&movie->state)) {
+        movie = ((MwsLibraryWork *)fn_12_38DBC());
+        if (fn_12_34C44(&movie->server_lock)) {
             if (MWSFD_INIT_FLAG == 1) {
                 fn_12_2CD6C();
             }
-            movie->state = 0;
+            movie->server_lock = 0;
         }
     }
 }
@@ -585,7 +534,7 @@ s32 fn_12_3AC70(fn_12_3AC70_MovieObject *self) {
     s32 result = 0;
 
     if (((s32)fn_8004E580()) == 1) {
-        if (((fn_12_3AC70_MovieObject *)fn_12_38DBC())->value != 1) {
+        if (((MwsLibraryWork *)fn_12_38DBC())->server_mode != 1) {
             result = ((s32)fn_12_3AB00(self));
         }
     }
@@ -603,23 +552,23 @@ s32 fn_12_3ACD0(fn_12_3ACD0_2_MovieObject *self) {
 
     result = 0;
     if (((s32)fn_8004E580()) == 1) {
-        if (((fn_12_3ACD0_2_MovieObject *)fn_12_38DBC())->value == 1) {
+        if (((MwsLibraryWork *)fn_12_38DBC())->server_mode == 1) {
             result = ((s32)fn_12_3AB00(self));
         }
     } else {
-        fn_12_3ACD0_2_MovieObject *movie;
+        MwsLibraryWork *movie;
         result = fn_12_34CC8();
         lbl_12_bss_1CC58++;
         lbl_12_bss_1CC5C++;
 
         if (MWSFD_INIT_FLAG == 1) {
-            fn_12_3ACD0_2_MovieObject *movie;
-            movie = ((fn_12_3ACD0_2_MovieObject *)fn_12_38DBC());
-            if (fn_12_34C44(&movie->state)) {
+            MwsLibraryWork *movie;
+            movie = ((MwsLibraryWork *)fn_12_38DBC());
+            if (fn_12_34C44(&movie->server_lock)) {
                 if (MWSFD_INIT_FLAG == 1) {
                     fn_12_2CD6C();
                 }
-                movie->state = 0;
+                movie->server_lock = 0;
             }
         }
 
@@ -636,19 +585,19 @@ s32 fn_12_3ACD0(fn_12_3ACD0_2_MovieObject *self) {
 /* --- rel/movie_module/fn_12_3ADC4.c --- */
 s32 fn_12_3ADC4(fn_12_3ADC4_MovieObject *self) {
     int state;
-    fn_12_3ADC4_MovieObject *manager;
+    MwsLibraryWork *manager;
 
     if ((s32)fn_8004E580() == 1) {
         state = fn_12_34CC8();
         lbl_12_bss_1CC58++;
         lbl_12_bss_1CC5C++;
         if (MWSFD_INIT_FLAG == 1) {
-            manager = (fn_12_3ADC4_MovieObject *)fn_12_38DBC();
-            if (fn_12_34C44(&manager->state)) {
+            manager = (MwsLibraryWork *)fn_12_38DBC();
+            if (fn_12_34C44(&manager->server_lock)) {
                 if (MWSFD_INIT_FLAG == 1) {
                     fn_12_2CD6C();
                 }
-                manager->state = 0;
+                manager->server_lock = 0;
             }
         }
         fn_12_34CA8(state);
@@ -679,7 +628,7 @@ int fn_12_3AE84(MwsPlayer *player) {
                 if (player->supply != 0) {
                     player->supply->interface->start(player->supply);
                 }
-                fn_12_34F04(player->stream, player->filename, player->directory,
+                fn_12_34F04(player->stream, player->filename, (void *)(uptr)player->file_offset,
                             player->file_length, player->file_end_position);
                 if (fn_12_34EE4(player->stream) == -1) {
                     player->status = 4;

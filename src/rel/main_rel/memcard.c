@@ -1593,7 +1593,7 @@ extern u8* fn_1_36AD0(void);
 extern void fn_1_3920(void);
 extern void fn_1_3B34(void);
 extern u8 fn_1_3F854(void);
-extern sptr fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_41328(void *arg0);
 extern sptr fn_1_41418(void *resource, u16 id);
 extern s32 fn_1_41488(void *arg0, void *arg1);

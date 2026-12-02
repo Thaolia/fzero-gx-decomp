@@ -162,7 +162,7 @@ extern void fn_1_D332C(u16 *data);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u32 PADRead(PADStatus *status);
 extern u32 SIProbe(s32 chan);
-extern s32 fn_8006B294(s32 index, u32 *out);
+extern s32 fn_8006B294(s32 index, uptr *out);
 extern s32 fn_8006B470(void *out);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern BOOL PADRecalibrate(u32 mask);
@@ -236,7 +236,7 @@ extern s32 fn_1_3FC28(void);
 extern void fn_1_21E4(InputAxes *axes);
 extern void fn_1_F2820(InputControl *controls, u8 *newly, u8 *previous);
 extern void fn_1_2F04(void);
-extern u32 lbl_1_data_2B68[4];
+extern uptr lbl_1_data_2B68[4];
 extern u8 lbl_1_data_2B64;
 extern int fn_1_D357C(void);
 extern void fn_1_481E8(int arg0);
@@ -337,7 +337,7 @@ u8 fn_1_1304__lbl_1_data_2B50[4][2] = { { 0x78, 0x78 }, { 0x78, 0x78 }, { 0x78, 
 u8 fn_1_1304__lbl_1_data_2B58[4][2] = { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } };
 u8 fn_1_1304__lbl_1_data_2B60[4] = { 1, 1, 1, 1 };
 u8 fn_1_1304__lbl_1_data_2B64 = 1;
-u32 fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+uptr fn_1_1304__lbl_1_data_2B68[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 u8 fn_1_1304__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 #else
 FZGX_OWNER(lbl_1_data_2B50);
@@ -349,7 +349,7 @@ FZGX_OWNER(lbl_1_data_2B60);
 FZGX_OWNER(lbl_1_data_2B64);
 #define fn_1_1304__lbl_1_data_2B64 (*(u8 *)(lbl_1_data_2B64__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_data_2B68);
-#define fn_1_1304__lbl_1_data_2B68 (*(u32 (*)[4])(lbl_1_data_2B68__fzgx_owner + 0x0))
+#define fn_1_1304__lbl_1_data_2B68 (*(uptr (*)[4])(lbl_1_data_2B68__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_data_2B78);
 #define fn_1_1304__lbl_1_data_2B78 (*(u8 (*)[4])(lbl_1_data_2B78__fzgx_owner + 0x0))
 #endif
@@ -441,7 +441,7 @@ void fn_1_1304(PADStatus *pads) {
         case 0x08000000:
             if (gbaIds[i] == -1) {
                 fn_8006B294(i, &gbaIds[i]);
-                fn_1_15665C((void *)(uptr)gbaIds[i], i);
+                fn_1_15665C((void *)gbaIds[i], i);
                 gbaStates[i] = 0;
             }
             break;
@@ -2196,7 +2196,7 @@ typedef struct Fn1_3F8C_Table {
 } Fn1_3F8C_Table;
 
 // Retrieves an entry from the free list and links it into the indexed list.
-sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
+s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
     Fn1_3F8C_Table *table = (Fn1_3F8C_Table *)lbl_1_bss_DAC;
     Fn1_3F8C_Entry *entry = table->head;
     u8 *slot;

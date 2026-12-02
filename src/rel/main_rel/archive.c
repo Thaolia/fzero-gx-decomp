@@ -279,7 +279,7 @@ extern const struct Table lbl_1_rodata_8230;
 extern u32 lbl_801A66A0;
 extern void fn_1_7B2E8(u32 course);
 extern void fn_1_13C1A0(u8 *arg0);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_426C(u32 arg0);
 extern void fn_1_7B4C0(void);
 extern void fn_1_C2454(void);
@@ -2449,7 +2449,7 @@ extern void fn_1_8F62C(void *car);
 extern void *fn_1_12F118(void);
 extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
 extern uptr fn_1_435C(uptr);
-extern sptr fn_1_3F8C(const char *, void (*)(void), void *, u32);
+extern s32 fn_1_3F8C(const char *, void (*)(void), void *, u32);
 extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
 extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -4373,7 +4373,7 @@ struct fn_1_130EE8_lbl_1_bss_8CA40 {
     u32 unk_28;
 };
 
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 #ifndef ARCHIVE_C_PROLOGUE
 #ifdef __MWERKS__
 extern struct fn_1_130EE8_lbl_1_bss_8CA40 lbl_1_bss_8CA40;

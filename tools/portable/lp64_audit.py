@@ -630,6 +630,8 @@ class Func:
             return 1
         if e.kind == TK.RECORD or e.kind in (TK.CONSTANTARRAY,):
             return None
+        if e.kind == TK.POINTER:
+            return 4  # offsets are PowerPC offsets: a pointer element is 4 bytes there
         sz = e.get_size()
         return sz if sz > 0 else None
 
@@ -843,6 +845,18 @@ def check_A(fs, f, n):
     field = lp64 = None
     if res:
         field, lp64, leaf = res
+        tn = canon(n.t)
+        if (tn.kind == TK.POINTER and canon(tn.get_pointee()).kind == TK.POINTER and lp64 is not None
+                and not strides and consts % 4 == 0 and extra is not None):
+            # typed arithmetic on a pointer element: 4 bytes of PowerPC offset are 8 on LP64
+            b0 = lay.resolve(key, extra)
+            if b0 and b0[1] is not None and b0[1] + consts // 4 * 8 == lp64:
+                return
+        mem = re.match(r"member `(\w+)` of ", desc)
+        if mem and lp64 is not None and field.startswith(mem.group(1) + "["):
+            # `rec.bytes + C` addresses the byte array through the member: its own displacement
+            # applies on every target, whatever the member's offset in the record
+            return
         acc = canon(tp).get_size() if tp is not None and canon(tp).kind != TK.RECORD else 0
         if lp64 is None:
             notes.append(f"{off:#x} is padding of `{lay.name(key)}` on PowerPC")
@@ -1977,10 +1991,11 @@ def per_file(job):
                 p = x.p
                 while p is not None and p.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
                     p = p.p
-                if not (p is not None and bop(p) in (BO.Add, BO.Sub)):
+                if not (p is not None and bop(p) in (BO.Add, BO.Sub)) and not unevaluated(x):
                     check_A(fs, f, x)
             elif x.k == K.CSTYLE_CAST_EXPR:
-                check_view(fs, f, x)
+                if not unevaluated(x):
+                    check_view(fs, f, x)
             elif x.k == K.CALL_EXPR:
                 name = callee_name(x)
                 if name:

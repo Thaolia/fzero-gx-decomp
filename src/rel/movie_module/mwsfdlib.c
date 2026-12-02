@@ -121,7 +121,7 @@ void fn_12_388C4(SfdCallbackObject object, int error) {
 /* --- rel/movie_module/fn_12_38A0C.c --- */
 
 s32 fn_12_38A0C(s32 arg) {
-    lbl_12_bss_1BAAC[25] = arg;
+    lbl_12_bss_1BAAC[MWS_WORD_ERROR_CODE] = arg;
     return arg & ~(-(s32)(arg == 0));
 }
 /* fzgx:end fn_12_38A0C */
@@ -134,9 +134,9 @@ typedef struct MoviePlayer {
 } MoviePlayer;
 
 typedef struct Movie {
-    u8 pad[0x68];
+    u8 pad[MWS_WORK_HEADER];
     MoviePlayer player;
-    u8 tail[0x228 - 0x70];
+    u8 tail[MWS_PLAYER_SIZE - MWS_WORK_HEADER - sizeof(MoviePlayer)];
 } Movie;
 
 
@@ -171,19 +171,20 @@ void fn_12_38A2C(void) {
 /* fzgx:begin fn_12_38AD0 */
 /* --- rel/movie_module/fn_12_38AD0.c --- */
 u32 fn_12_38AD0(void) {
-    return lbl_12_bss_1BAAC[15];
+    return lbl_12_bss_1BAAC[MWS_WORD_PAUSE_BORDER];
 }
 /* fzgx:end fn_12_38AD0 */
 
 /* fzgx:begin fn_12_38AE0 */
 /* --- rel/movie_module/fn_12_38AE0.c --- */
 u32 fn_12_38AE0(void) {
-    return lbl_12_bss_1BAAC[14];
+    return lbl_12_bss_1BAAC[MWS_WORD_USE_PICTURE_USER_DATA];
 }
 /* fzgx:end fn_12_38AE0 */
 
 /* fzgx:begin fn_12_38AF0 noprologue */
 #include "types.h"
+#include "sofdec/mwsfdlib_state.h"
 #pragma readonly_strings on
 
 /* mwPlyInitSfdFx (mwsfdlib.c, CRI Sofdec middleware), GX version. The TU's objects
@@ -213,15 +214,22 @@ typedef struct MwsLibraryWork {
     int max_width;
     int decoder_count;
     int field_10;
-    unsigned char reserved_014[0x24];
+    unsigned char reserved_014[MWS_WORK_RESERVED_014];
     int use_picture_user_data;
     int pause_border;
     unsigned char reserved_040[0x18];
     int field_58;
     unsigned char reserved_05C[0x08];
     int error_code;
-    unsigned char players[8][0x228];
+    MWS_WORK_TAIL_PAD
+    unsigned char players[8][MWS_PLAYER_SIZE];
 } MwsLibraryWork;
+#ifndef __MWERKS__
+typedef char mwslibwork_players_check[__builtin_offsetof(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
+typedef char mwslibwork_error_check[__builtin_offsetof(MwsLibraryWork, error_code) == MWS_WORD_ERROR_CODE * 4 ? 1 : -1];
+typedef char mwslibwork_pic_check[__builtin_offsetof(MwsLibraryWork, use_picture_user_data) == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
+typedef char mwslibwork_pause_check[__builtin_offsetof(MwsLibraryWork, pause_border) == MWS_WORD_PAUSE_BORDER * 4 ? 1 : -1];
+#endif
 
 extern const SfdTransportInterface lbl_12_rodata_B58; /* SFD_tr_in_mem */
 extern const SfdTransportInterface lbl_12_rodata_B90; /* SFD_tr_sd_mps */

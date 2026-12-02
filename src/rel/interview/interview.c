@@ -614,7 +614,7 @@ extern void fn_1_41048(void);
 extern void fn_17_3C5C(void);
 extern void fn_17_424C(void);
 extern uptr fn_1_7BA08(u16 maxLights, u16 maxSpecs, u16 maxSets);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_7BA48(u8 *buf);
 extern void fn_1_7BAF8(u8 *buf);
 extern void fn_17_3090(void);

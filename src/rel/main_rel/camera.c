@@ -115,7 +115,7 @@ extern u32 lbl_1_bss_7ADE8[40];
 extern void *lbl_1_data_3310;
 extern void fn_1_DCE60(void *camera, f32 aspect);
 extern uptr fn_1_435C(uptr value);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_DCED0(void *camera);
 extern CameraState* camera_get_state_object(void);
 extern u32 *lbl_801A6D00;
@@ -1768,7 +1768,7 @@ typedef struct {
     u8 unk_4C;
     u8 unk_4D;
     u8 pad_4E[2];
-    u32 unk_50;
+    uptr unk_50;
 } fn_1_857C_CameraState;
 
 void fn_1_857C(s8 mode) {

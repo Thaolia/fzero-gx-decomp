@@ -520,7 +520,7 @@ void fn_8006B224(void) {
     }
 }
 
-s32 fn_8006B294(s32 index, u32 *out) {
+s32 fn_8006B294(s32 index, uptr *out) {
     s32 offset;
     Fn8006B048Entry *entry;
     u8 *data;
@@ -539,7 +539,13 @@ s32 fn_8006B294(s32 index, u32 *out) {
         fn_8006B3F0(entry);
     }
     if (entry->flags.flag7) {
+#ifdef __MWERKS__
+        /* WARNING: compiler-diff device, not original code */
         *out = entry->value;
+#else
+        /* value is the 32-bit copy of the handle; the handle is the entry address */
+        *out = (uptr)entry;
+#endif
         return -3;
     }
     if (fn_80013428(index, fn_8006AA20) != -1) {
@@ -558,7 +564,7 @@ s32 fn_8006B294(s32 index, u32 *out) {
         ((u8 *)lbl_80199670)[offset + 0x4d] = 0;
         *out = (uptr)entry;
         entry->index = index;
-        entry->value = *out;
+        entry->value = (s32)*out;
         fn_8006BC1C((LGFFData *)entry->data_50, entry);
         entry->flags.flag7 = 1;
         return 0;

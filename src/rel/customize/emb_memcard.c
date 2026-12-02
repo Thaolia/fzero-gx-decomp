@@ -4,6 +4,7 @@
 #include "dolphin/gx.h"
 /* the header types lbl_3_bss_7EE40 as one 0x81C0-byte object; this TU indexes its four 0x2060-byte slots */
 #define lbl_3_bss_7EE40 _h_lbl_3_bss_7EE40
+#include "rel/customize/customize_entry.h"
 #include "rel/customize/emb_memcard.h"
 #include "rel/customize/emb_preview.h"
 #include "rel/customize/customize_slot.h"
@@ -29,11 +30,13 @@ typedef struct EmbColor {
     u8 a;
 } EmbColor;
 
+#ifdef __MWERKS__
 struct Vec3 {
     f32 x;
     f32 y;
     f32 z;
 };
+#endif
 
 struct GXLightObj {
     u32 dummy[16];
@@ -43,9 +46,11 @@ typedef struct {
     u8 r, g, b, a;
 } EmbLightColor;
 
-typedef struct { void **parts; u32 unk4, unk8; } PartSlot;
+#ifdef __MWERKS__
+typedef struct { void **models; u32 unk4, unk8; } PartSlot;
 
-typedef struct { u8 pad0[0x328]; s8 type; u8 pad329[0xb]; PartSlot slots[7]; u8 pad388[8]; u32 flags; u8 pad394[0xc]; void *model; u8 pad3a4[0x16]; s16 field3ba; } Car;
+typedef struct { u8 pad0[0x328]; s8 kind; u8 pad329[0xb]; PartSlot lods[7]; u8 pad388[8]; u32 unk_390; u8 pad394[0xc]; void *unk_3A0; u8 pad3a4[0x16]; s16 lod; } Car;
+#endif
 
 typedef struct MemCardSlot {
     u32 unk0;
@@ -1745,13 +1750,17 @@ typedef struct CustomizeSlot {
     u8 tail[0x81c0 - 6];
 } CustomizeSlot;
 
+#ifdef __MWERKS__
 typedef struct CustomizeHead {
-    u8 pad_1c[0x1c];
-    s16 unk_1c;
+    u8 pad_1C[0x1c];
+    s16 unk_1C;
     u8 pad_1e[0x28];
     u8 unk_46;
     u8 pad_47[0x21];
 } CustomizeHead;
+#else
+typedef Obj_3_bss_7EDD8 CustomizeHead;
+#endif
 
 typedef void (*Callback)(void);
 #ifdef __MWERKS__
@@ -1773,8 +1782,7 @@ u32 fn_3_C400__fzgx_obj_lbl_3_bss_87040[0x81c0/4];
 #define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0 (*(Car **)&EMB_PREVIEW_CAR.unk_0)
 #define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4 (*(uptr *)&EMB_PREVIEW_CAR.unk_4)
 #define fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_8 (*(u32 *)&EMB_PREVIEW_CAR.unk_8)
-FZGX_OWNER(lbl_3_bss_7EDD8);
-#define fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0 (*(CustomizeHead *)(lbl_3_bss_7EDD8__fzgx_owner + 0x0))
+#define fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0 lbl_3_bss_7EDD8
 FZGX_OWNER(lbl_3_bss_7EE40);
 #define fn_3_C400__fzgx_obj_lbl_3_bss_7EE40 (*(Obj_3_bss_7EE40 *)(lbl_3_bss_7EE40__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_87000);
@@ -1811,25 +1819,31 @@ static void bss_prime(void) {
 #endif
 
 void fn_3_E5D4() {
+#ifdef __MWERKS__
     u8 work[0x440] __attribute__((aligned(32)));
+#else
+    CustomizeEntry work __attribute__((aligned(32)));
+#endif
 
     if (fn_3_C400__fzgx_obj_lbl_3_bss_7EDC0[fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0.unk_46].field5 < 0x29) {
         fn_1_870BC(fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, (sptr)fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, 1, lbl_3_rodata_378);
-        if (fn_3_F948((MemCardSlot *)((u8 *)lbl_3_bss_7EE40 + 0x20)) && fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0.unk_1c == 0) {
+        if (fn_3_F948((MemCardSlot *)((u8 *)lbl_3_bss_7EE40 + 0x20)) && fn_3_C400__lbl_3_bss_7EDD8__fzgx_offset_0.unk_1C == 0) {
             fn_1_87238(fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_0, 0, lbl_3_rodata_378);
         }
     } else {
+#ifdef __MWERKS__
         fn_80008BEC(work, 0, 0x440);
         *(u32 *)(work + 0x390) |= 0x4000000;
-#ifdef __MWERKS__
         *(u32 *)(work + 0x3a0) = fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
         *(u32 *)(work + 0x3a4) = fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
-#else
-        /* nothing reads this record: keep the whole pointers, one pointer slot apart */
-        *(uptr *)(work + 0x3a0) = fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
-        *(uptr *)(work + 0x3a8) = fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
-#endif
         *(u16 *)(work + 0x3ba) = 0;
+#else
+        fn_80008BEC(&work, 0, CUSTOMIZE_ENTRY_SIZE);
+        work.unk_390 |= 0x4000000;
+        work.unk_3A0 = (void *)fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8;
+        work.unk_3A4 = (void *)fn_3_C400__lbl_3_bss_7EDCC__fzgx_offset_4;
+        work.lod = 0;
+#endif
         fn_1_151BDC(lbl_3_bss_7EE40);
         fn_1_14E2DC((void *)fn_3_C400__lbl_3_bss_7EDC0__fzgx_offset_8, 0, lbl_3_rodata_378);
     }
@@ -1970,23 +1984,23 @@ void fn_3_E6F8(void) {
             phase = state2->unk_24;
             if (phase <= -15 || (STATE->unk_10 & 0x01000000)) {
                 sptr index = 0;
-                CAR->field3ba = index;
-                if (CAR->flags & 0x04000000) {
+                CAR->lod = index;
+                if (CAR->unk_390 & 0x04000000) {
                     first = (void *)index;
                     second = (void *)index;
                     origin = pool_origin;
                     switch (STATE->unk_1C) {
-                    case 0: fn_1_14DE80(CAR->model,&first,&second,0,1.0f); break;
-                    case 1: fn_1_14E054(CAR->model,&origin,0,1.0f); break;
-                    case 2: fn_1_14E198(CAR->model,&origin,0,1.0f); break;
+                    case 0: fn_1_14DE80(CAR->unk_3A0,&first,&second,0,1.0f); break;
+                    case 1: fn_1_14E054(CAR->unk_3A0,&origin,0,1.0f); break;
+                    case 2: fn_1_14E198(CAR->unk_3A0,&origin,0,1.0f); break;
                     }
                 } else {
                     s16 mode = STATE->unk_1C;
                     if (mode == 0) fn_1_87238(CAR,0,1.0f);
-                    else if (CAR->type == 4) {
-                        fn_1_55210(CAR->slots[index].parts[mode]);
-                    } else if (CAR->type == 0x28) {
-                        fn_1_55210(((index)[CAR->slots]).parts[mode + 2]);
+                    else if (CAR->kind == 4) {
+                        fn_1_55210(CAR->lods[index].models[mode]);
+                    } else if (CAR->kind == 0x28) {
+                        fn_1_55210(((index)[CAR->lods]).models[mode + 2]);
                     }
                 }
                 lbl_8006DBAC(&matrix);

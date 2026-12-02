@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
+#include "rel/main_rel/ranking_entries.h"
 #include "fzgx_interior.h"
 #include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
@@ -798,37 +799,7 @@ void fn_1_156598(void) {
 
 /* fzgx:begin fn_1_15659C */
 typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    u32 unk_28;
-    u32 unk_2C;
-    u8 unk_30;
-    u8 pad_31[3];
-    f32 unk_34;
-    u8 pad_38[0x1c];
-    u32 unk_54;
-    u32 unk_58;
-    u32 unk_5C;
-    u32 unk_60;
-    u32 unk_64;
-    u32 unk_68;
-    u32 unk_6C;
-    u32 unk_70;
-    u32 unk_74;
-    u32 unk_78;
-    u32 unk_7C;
-    u8 unk_80;
-    u8 pad_81[3];
-    f32 unk_84;
-    u8 pad_88[0x18];
+    RankingEntry entry[2];
 } fn_1_15659C_RankingEntry;
 
 extern f32 lbl_1_rodata_D8C8[18];
@@ -840,49 +811,48 @@ void fn_1_15659C(void) {
     f32 value;
     int i;
 
-    fn_80008BEC(&lbl_1_bss_8F428, 0, sizeof(lbl_1_bss_8F428));
-    obj = (fn_1_15659C_RankingEntry *)&lbl_1_bss_8F428;
+    fn_80008BEC(RANKING_ENTRIES, 0, RANKING_ENTRIES_SIZE);
+    obj = (fn_1_15659C_RankingEntry *)RANKING_ENTRIES;
     value = lbl_1_rodata_D8C8[0];
     for (i = 0; i < 2; i++) {
-        obj->unk_4 = -1;
-        obj->unk_C = -1;
-        obj->unk_10 = -1;
-        obj->unk_14 = -1;
-        obj->unk_1C = -1;
-        obj->unk_20 = -1;
-        obj->unk_18 = -1;
-        obj->unk_8 = -1;
-        obj->unk_24 = -1;
-        obj->unk_28 = -1;
-        obj->unk_2C = -1;
-        obj->unk_34 = value;
-        obj->unk_30 = 0;
-        obj->unk_54 = -1;
-        obj->unk_5C = -1;
-        obj->unk_60 = -1;
-        obj->unk_64 = -1;
-        obj->unk_6C = -1;
-        obj->unk_70 = -1;
-        obj->unk_68 = -1;
-        obj->unk_58 = -1;
-        obj->unk_74 = -1;
-        obj->unk_78 = -1;
-        obj->unk_7C = -1;
-        obj->unk_84 = value;
-        obj->unk_80 = 0;
+        obj->entry[0].unk_4 = -1;
+        obj->entry[0].unk_C = -1;
+        obj->entry[0].unk_10 = -1;
+        obj->entry[0].unk_14 = -1;
+        obj->entry[0].unk_1C = -1;
+        obj->entry[0].unk_20 = -1;
+        obj->entry[0].unk_18 = -1;
+        obj->entry[0].unk_8 = -1;
+        obj->entry[0].unk_24 = -1;
+        obj->entry[0].unk_28 = -1;
+        obj->entry[0].unk_2C = -1;
+        obj->entry[0].unk_34 = value;
+        obj->entry[0].unk_30 = 0;
+        obj->entry[1].unk_4 = -1;
+        obj->entry[1].unk_C = -1;
+        obj->entry[1].unk_10 = -1;
+        obj->entry[1].unk_14 = -1;
+        obj->entry[1].unk_1C = -1;
+        obj->entry[1].unk_20 = -1;
+        obj->entry[1].unk_18 = -1;
+        obj->entry[1].unk_8 = -1;
+        obj->entry[1].unk_24 = -1;
+        obj->entry[1].unk_28 = -1;
+        obj->entry[1].unk_2C = -1;
+        obj->entry[1].unk_34 = value;
+        obj->entry[1].unk_30 = 0;
         obj++;
     }
 }
 /* fzgx:end fn_1_15659C */
 
 /* fzgx:begin fn_1_15665C */
-typedef Obj_1_bss_8F428 RankingEntry;
 
 // Initializes one ranking entry and registers it with the ranking system.
 void fn_1_15665C(void *owner, s32 index) {
     RankingEntry *entry;
 
-    entry = (RankingEntry *)((u8 *)&lbl_1_bss_8F428 + index * 0x50);
+    entry = RANKING_ENTRIES + index;
     fn_80008BEC(entry, 0, 0x50);
     entry->unk_0 = 0;
     entry->unk_4 = (uptr)owner;
@@ -904,26 +874,26 @@ void fn_1_15665C(void *owner, s32 index) {
 /* fzgx:begin fn_1_1566F8 */
 // Updates the indexed ranking entry's value through the shared ranking helper.
 void fn_1_1566F8(s32 index, void *arg) {
-    fn_80008BA8(&lbl_1_bss_8F428.unk_34 + index * 0x14, arg, 0x1c);
+    fn_80008BA8(&RANKING_ENTRIES[index].unk_34, arg, 0x1c);
 }
 /* fzgx:end fn_1_1566F8 */
 
 /* fzgx:begin fn_1_156730 */
 // Clears the indexed ranking entry's status and score markers.
 void fn_1_156730(s32 index) {
-    u32 *entry = &lbl_1_bss_8F428.unk_0 + index * 0x14;
+    RankingEntry *entry = RANKING_ENTRIES + index;
 
-    entry[0] = 0;
-    entry[1] = -1;
+    entry->unk_0 = 0;
+    entry->unk_4 = -1;
 }
 /* fzgx:end fn_1_156730 */
 
 /* fzgx:begin fn_1_156754 */
 // Processes the indexed ranking entry unless its status marks it as unused.
 void fn_1_156754(s32 index) {
-    u32 *entry = &lbl_1_bss_8F428.unk_0 + index * 0x14;
+    RankingEntry *entry = RANKING_ENTRIES + index;
 
-    if (entry[1] + 0x10000 != 0xffff) {
+    if (entry->unk_4 + 0x10000 != 0xffff) {
         fn_1_1569E8(entry);
         fn_1_1568C4(entry);
     }
@@ -934,14 +904,6 @@ void fn_1_156754(s32 index) {
 extern void fn_1_1569A0(void *);
 extern void fn_1_156B18(void *);
 
-typedef struct {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u8 pad_8[0x2c];
-    f32 unk_34;
-    u8 pad_38[0x14];
-    u8 unk_4c;
-} fn_1_1567A8_Entry;
 
 extern void fn_1_156C08(void *);
 extern void fn_1_156D9C(void *);
@@ -959,11 +921,11 @@ struct fn_1_157598_RankingState;
 extern void fn_1_157598(struct fn_1_157598_RankingState *state);
 
 void fn_1_1567A8(s32 index) {
-    fn_1_1567A8_Entry *entry;
-    u32 value;
+    RankingEntry *entry;
+    uptr value;
     f32 field_value;
 
-    entry = (fn_1_1567A8_Entry *)&lbl_1_bss_8F428 + index;
+    entry = RANKING_ENTRIES + index;
     value = entry->unk_4;
     if (entry->unk_4 + 0x10000 != 0xffff) {
         field_value = entry->unk_34;
@@ -975,7 +937,7 @@ void fn_1_1567A8(s32 index) {
                 fn_1_1568C4(entry);
                 return;
             }
-        } else if (entry->unk_4c & 0x80) {
+        } else if (entry->unk_4C & 0x80) {
             fn_1_156B18(entry);
             fn_1_1568C4(entry);
         } else {
@@ -996,10 +958,10 @@ void fn_1_1567A8(s32 index) {
 /* fzgx:begin fn_1_156884 */
 // Refreshes an entry when its ranking value is not the invalid sentinel.
 void fn_1_156884(s32 index) {
-    Obj_1_bss_8F428 *entry;
-    u32 value;
+    RankingEntry *entry;
+    uptr value;
 
-    entry = (Obj_1_bss_8F428 *)((u8 *)&lbl_1_bss_8F428 + index * 0x50);
+    entry = RANKING_ENTRIES + index;
     value = entry->unk_4;
     if (value + 0x10000 != 0xffff) {
         fn_1_1574E0((struct fn_1_1574E0_RankingState *)entry);
@@ -1010,7 +972,7 @@ void fn_1_156884(s32 index) {
 /* fzgx:begin fn_1_1568C4 */
 typedef struct {
     u32 flags;
-    u32 value;
+    uptr value;
     u32 key;
 } fn_1_1568C4_RankingState;
 
@@ -1035,7 +997,7 @@ extern s32 fn_8006B6F8(u32 value);
 #pragma opt_propagation off
 void fn_1_1568C4(void *arg) {
     fn_1_1568C4_RankingState *state = (fn_1_1568C4_RankingState *)arg;
-    u32 value;
+    uptr value;
     s32 success = 0;
     fn_1_1568C4_RankingConfig config;
     u32 key;
@@ -1074,7 +1036,7 @@ void fn_1_1568C4(void *arg) {
 /* fzgx:begin fn_1_1569A0 */
 typedef struct {
     u32 flags;
-    u8 _pad04[4];
+    uptr _owner;
     u32 data;
 } fn_1_1569A0_State;
 
@@ -1090,7 +1052,8 @@ void fn_1_1569A0(void *arg) {
 /* fzgx:begin fn_1_1569E8 */
 typedef struct {
     u32 flags;
-    u8 _pad04[8];
+    uptr _owner;
+    u32 _pad08;
     u32 data0;
     u32 data1;
     u32 data2;
@@ -1145,7 +1108,8 @@ void fn_1_1569E8(void *entry) {
 /* fzgx:begin fn_1_156B18 */
 typedef struct {
     u32 flags;
-    u8 _pad04[8];
+    uptr _owner;
+    u32 _pad08;
     u32 data0;
     u32 data1;
     u32 data2;
@@ -1249,7 +1213,7 @@ void fn_1_156C08(void *arg0_p) {
 /* fzgx:begin fn_1_156D9C */
 typedef struct {
     s32 unk_00;
-    u32 unk_04;
+    uptr unk_04;
     u8 _pad_08[0x10];
     s32 unk_18;
     u8 _pad_1c[0x24];
@@ -1287,7 +1251,7 @@ void fn_1_156D9C(void *slot_p)
     RankEntry_D9C entry;
     s32 ok = 0;
     u32 id;
-    u32 data;
+    uptr data;
 
     if (slot->unk_4c & 1) {
         f32 v = 10.0f * slot->unk_44;
@@ -1352,7 +1316,7 @@ void fn_1_156D9C(void *slot_p)
 /* fzgx:begin fn_1_156F54 */
 typedef struct RankingState {
     u32 flags;
-    u32 resource;
+    uptr resource;
     u8 _pad08[0xc];
     u32 key;
     u8 _pad18[0x34];
@@ -1383,7 +1347,7 @@ extern s32 fn_8006B6F8(u32 value);
 static inline int OpenRequest(RankingState *state, Request *request) {
     int success = 0;
     u32 key = state->key;
-    u32 resource = state->resource;
+    uptr resource = state->resource;
 
     if (key + 0x10000 == 0xffff) {
         if (fn_8006B55C((void *)resource, &state->key, request) >= 0) {
@@ -1435,7 +1399,7 @@ extern s32 fn_8006B6F8(u32 value);
 
 typedef struct State {
     u32 flags;
-    u32 value04;
+    uptr value04;
     u8 unk08[8];
     u32 handle10;
     u8 unk14[0x20];
@@ -1501,7 +1465,7 @@ void fn_1_157070(State *state) {
 
         if (!(state->flags & 4)) {
             u32 h = state->handle10;
-            u32 v = state->value04;
+            uptr v = state->value04;
 
             if (h + 0x10000 == 0xffff) {
                 if (fn_8006B55C((void *)v, &state->handle10, &request) >= 0) {
@@ -1895,7 +1859,7 @@ typedef struct {
 
 typedef struct RankingState_76B4 {
     u32 flags;
-    u32 field04;
+    uptr field04;
     u8 _pad08[0x24];
     u32 data;
     u8 _pad30[0x1c];
@@ -1905,7 +1869,7 @@ typedef struct RankingState_76B4 {
 #pragma opt_propagation off
 void fn_1_1576B4(RankingState_76B4 *state) {
     RankingConfig_76B4 config;
-    u32 field04;
+    uptr field04;
     u32 data;
     s32 success;
 

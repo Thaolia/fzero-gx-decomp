@@ -1,5 +1,6 @@
 #include "types.h"
 #include "rel/main_rel/game_mode.h"
+#include "layout_check.h"
 
 /* The name-entry screen of the option menu: the character pages, the letter tasks, the input and the draw task. */
 
@@ -30,8 +31,8 @@ struct FontDrawPacket {
 /* lbl_4_bss_5680: the name-entry work area */
 typedef struct {
     u32 unk_0; /* 11 loads, 6 stores */
-    u32 unk_4; /* 1 loads, 1 stores */
-    u32 unk_8; /* 4 loads, 1 stores */
+    uptr unk_4; /* 1 loads, 1 stores */
+    uptr unk_8; /* 4 loads, 1 stores */
     u8 unk_C; /* 8 loads, 1 stores */
     u8 unk_D; /* 5 loads, 4 stores */
     u8 unk_E; /* 10 loads, 3 stores */
@@ -55,6 +56,7 @@ typedef struct {
     u8 unk_3B; /* 5 loads, 2 stores */
     uptr unk_3C; /* 4 loads, 2 stores */
 } Obj_4_bss_5680_Target;
+#define NAME_ENTRY_NAME LAYOUT_OFFSETOF(Obj_4_bss_5680_Target, name)
 
 /* One page of the character table: the cursor, the character count, up to three character rows and the page name. */
 typedef struct {
@@ -77,7 +79,7 @@ extern uptr lbl_1_data_418D4[];
 
 extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern sptr fn_1_3F8C(char *, void *, void *, u32);
+extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_435C(uptr);
 extern u32 fn_1_426C(u32);
 extern u32 fn_1_4060(void);
@@ -794,9 +796,9 @@ case 2: q = e->pC + cur * 2; break;
 }
 strncpy((char *)buf, (char *)q, 2);
 if (strncmp((char *)q, "\201\347", 2) == 0) {
-strncpy((char *)((u8 *)lbl_4_bss_5680 + lbl_4_bss_5680->unk_E * 2 + 0x28), "\201@", 2);
+strncpy((char *)((u8 *)lbl_4_bss_5680 + lbl_4_bss_5680->unk_E * 2 + NAME_ENTRY_NAME), "\201@", 2);
 } else {
-strncpy((char *)((u8 *)lbl_4_bss_5680 + lbl_4_bss_5680->unk_E * 2 + 0x28), (char *)q, 2);
+strncpy((char *)((u8 *)lbl_4_bss_5680 + lbl_4_bss_5680->unk_E * 2 + NAME_ENTRY_NAME), (char *)q, 2);
 }
 {
 Obj_4_bss_5680_Target **advanceRef = &lbl_4_bss_5680;
@@ -830,12 +832,12 @@ state->unk_E = state->unk_E - 1;
 for (i = lbl_4_bss_5680->unk_E; i <= 7; i++) {
 if (i < 7) {
 u8 *shift = (u8 *)lbl_4_bss_5680 + i * 2;
-shift[0x28] = shift[0x2a];
+shift[NAME_ENTRY_NAME] = shift[NAME_ENTRY_NAME + 2];
 shift = (u8 *)lbl_4_bss_5680 + i * 2;
-shift[0x29] = shift[0x2b];
+shift[NAME_ENTRY_NAME + 1] = shift[NAME_ENTRY_NAME + 3];
 } else {
-*((u8 *)lbl_4_bss_5680 + i * 2 + 0x28) = 0;
-*((u8 *)lbl_4_bss_5680 + i * 2 + 0x29) = 0;
+*((u8 *)lbl_4_bss_5680 + i * 2 + NAME_ENTRY_NAME) = 0;
+*((u8 *)lbl_4_bss_5680 + i * 2 + NAME_ENTRY_NAME + 1) = 0;
 }
 }
 }
@@ -1348,7 +1350,7 @@ static void name_entry_set_default_name(void) {
 
 /* WARNING: compiler-diff device, not original code (opt_loop_invariants off, carried from main) */
 #pragma opt_loop_invariants off
-void fn_4_D1A8(u32 arg0, u32 arg1, u8 arg2) {
+void fn_4_D1A8(uptr arg0, uptr arg1, u8 arg2) {
 Node *n;
 u32 i;
 struct { u32 value; } j; /* WARNING: compiler-diff device, not original code (one-member carrier, carried from main) */

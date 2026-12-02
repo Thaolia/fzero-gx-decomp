@@ -52,7 +52,7 @@ extern void *memset(void *dest, int value, u32 size);
 extern s32 atoi(u8 *text);
 extern void fn_80008BA8(void *dest, void *src, u32 size);
 extern f64 fn_80083E84(u8 *text);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_426C(s32 id);
 extern void fn_1_435C(uptr arg0);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);

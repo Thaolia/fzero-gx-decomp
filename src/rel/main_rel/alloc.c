@@ -36,7 +36,7 @@ extern void fn_8006CDFC(u32 *);
 extern void fn_1_4060(void);
 
 
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 
 /* fzgx:begin fn_1_4928 */
 typedef struct {
@@ -351,7 +351,10 @@ typedef struct {
     u8 unk_E;
 } InitState;
 
-void fn_1_5124(u32 arg0, u32 arg1) {
+/* 0x78 bytes on PowerPC; the two pointer-sized fields at +0x50 and +0x54 push the viewport floats 8 bytes up. */
+#define FN_1_5124_STATE_SIZE (0x78 + 2 * (sizeof(uptr) - 4))
+
+void fn_1_5124(uptr arg0, uptr arg1) {
     InitState *state = (InitState *)&lbl_1_bss_F68;
     u8 *data = lbl_1_data_32A8;
     Obj_1_bss_F68_Target *allocated;
@@ -359,8 +362,8 @@ void fn_1_5124(u32 arg0, u32 arg1) {
     if (FZGX_RUN(state->unk_0, lbl_1_bss_F68) != 0) {
         OSPanic((const char *)(FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318)), 0x69, (const char *)(FZGX_RUN_ADDR(data + 0x7c, lbl_1_data_3318 + 0xc)));
     }
-    FZGX_RUN(state->unk_0, lbl_1_bss_F68) = fn_1_45D0(lbl_801A6410, 0x78, FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318), 0x6b);
-    fn_800793D4(FZGX_RUN(state->unk_0, lbl_1_bss_F68), 0, 0x78);
+    FZGX_RUN(state->unk_0, lbl_1_bss_F68) = fn_1_45D0(lbl_801A6410, FN_1_5124_STATE_SIZE, FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318), 0x6b);
+    fn_800793D4(FZGX_RUN(state->unk_0, lbl_1_bss_F68), 0, FN_1_5124_STATE_SIZE);
 
     if (FZGX_RUN(state->unk_4, game_camera_entries) != 0) {
         OSPanic((const char *)(FZGX_RUN_ADDR(data + 0x70, lbl_1_data_3318)), 0x70, (const char *)(FZGX_RUN_ADDR(data + 0xac, lbl_1_data_3318 + 0x3c)));
@@ -467,8 +470,8 @@ typedef struct {
     u8 unk_4C;
     u8 unk_4D;
     u8 pad_4E[2];
-    u32 unk_50;
-    u32 unk_54;
+    uptr unk_50;
+    uptr unk_54;
     f32 unk_58;
     f32 unk_5C;
 } Target;

@@ -721,7 +721,7 @@ extern void fn_1_3CC4(void);
 extern void fn_1_407C(void);
 #endif
 extern void fn_1_3CF0(void *, u32);
-extern sptr fn_1_3F8C(char *, void *, void *, u32);
+extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_411A4(u32);
 extern void fn_1_412A0(u32);
 extern void fn_1_41A8(void);
@@ -977,7 +977,7 @@ void fn_4_AB30(void);
 void fn_4_AB90(void);
 u32 fn_4_ABB0(void);
 void fn_4_AC58(void);
-void fn_4_D1A8(u32 arg0, u32 arg1, u8 arg2);
+void fn_4_D1A8(uptr arg0, uptr arg1, u8 arg2);
 s32 fn_4_D420(void);
 void fn_4_D760(void);
 void fn_4_D848(u8 *arg0);

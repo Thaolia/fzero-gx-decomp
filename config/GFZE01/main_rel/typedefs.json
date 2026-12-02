@@ -229,6 +229,12 @@
    "8": "uptr"
   }
  },
+ "lbl_1_bss_F68": {
+  "target_fields": {
+   "50": "uptr",
+   "54": "uptr"
+  }
+ },
  "lbl_1_bss_38460": {
   "at_8_fields": {
    "8": "uptr"

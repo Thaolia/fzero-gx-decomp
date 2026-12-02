@@ -2,6 +2,7 @@
 #include "sofdec/mwsst.h"
 #include "sofdec/sfd_adxt.h"
 #include "fzgx_interior.h"
+#include "sofdec/mwsfdlib_state.h"
 
 typedef void *SfdCallbackObject;
 
@@ -218,6 +219,12 @@ typedef struct MwsLibraryWork {
     unsigned char reserved_034[0x34];
     MwsPlayer players[8];
 } MwsLibraryWork;
+#ifndef __MWERKS__
+/* mwsfdlib.c's work view (include/sofdec/mwsfdlib_state.h) takes these as its LP64 layout */
+typedef char mwscre_player_size_check[sizeof(MwsPlayer) == MWS_PLAYER_SIZE ? 1 : -1];
+typedef char mwscre_players_check[__builtin_offsetof(MwsLibraryWork, players) == MWS_WORK_HEADER ? 1 : -1];
+typedef char mwscre_reserved_check[__builtin_offsetof(MwsLibraryWork, reserved_034) + 0x4 == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
+#endif
 
 typedef struct MwsPlayerInterfaceTable {
     void *reserved[3];

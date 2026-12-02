@@ -243,7 +243,7 @@ extern int sprintf(char *s, const char *format, ...);
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_10161C(void);
 extern void fn_1_1018BC(void);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_101BC4(uptr arg0);
 extern void *fn_80071484(char *arg0);
 extern void *fn_80070F44(char *arg0, void *arg1);

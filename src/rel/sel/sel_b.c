@@ -69,8 +69,8 @@ extern u8 lbl_10_bss_493A0[0x5B20];
 // lbl_10_bss_55CD8: .bss size 0x4, 5 refs from sel.c
 typedef struct {
     u32 unk_0;  // 12 loads, 7 stores
-    u32 unk_4;  // 1 loads, 1 stores
-    u32 unk_8;  // 5 loads, 1 stores
+    uptr unk_4;  // 1 loads, 1 stores
+    uptr unk_8;  // 5 loads, 1 stores
     u8 unk_C;  // 8 loads, 1 stores
     u8 unk_D;  // 5 loads, 4 stores
     u8 unk_E;  // 10 loads, 4 stores
@@ -93,7 +93,7 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A;  // 2 loads, 2 stores
     u8 unk_3B;  // 5 loads, 2 stores
-    u32 unk_3C;  // 4 loads, 2 stores
+    uptr unk_3C;  // 4 loads, 2 stores
 } Obj_10_bss_55CD8_Target;
 extern Obj_10_bss_55CD8_Target *lbl_10_bss_55CD8;
 
@@ -382,8 +382,8 @@ typedef struct {
 /* fn_10_D5D4 */
 typedef struct {
 u32 unk_0; /* 11 loads, 6 stores */
-u32 unk_4; /* 1 loads, 1 stores */
-u32 unk_8; /* 4 loads, 1 stores */
+uptr unk_4; /* 1 loads, 1 stores */
+uptr unk_8; /* 4 loads, 1 stores */
 u8 unk_C; /* 8 loads, 1 stores */
 u8 unk_D; /* 5 loads, 4 stores */
 u8 unk_E; /* 10 loads, 3 stores */
@@ -406,7 +406,7 @@ u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
 u8 unk_3A; /* 2 loads, 2 stores */
 u8 unk_3B; /* 5 loads, 2 stores */
-u32 unk_3C; /* 4 loads, 2 stores */
+uptr unk_3C; /* 4 loads, 2 stores */
 } Obj_4_bss_5680_Target;
 /* fn_10_D5D4 */
 struct fn_10_9788_lbl_1_bss_962 {
@@ -1574,7 +1574,7 @@ typedef struct SelDesc {
 typedef struct SelParam {
     s16 id;
     u8 pad_2[0xA];
-    u32 unk_C;
+    uptr unk_C;
     void *unk_10;
     s16 unk_14;
     u8 pad_16[0x6];
@@ -1615,7 +1615,7 @@ typedef struct {
 typedef struct {
     s16 idx;
     u8 pad_2[0xA];
-    u32 unk_0C;
+    uptr unk_0C;
     void *unk_10;
     s16 unk_14;
     u8 pad_16[0x6];
@@ -2647,7 +2647,7 @@ extern void fn_1_412A0(u32 index);
 extern s16 lbl_1_bss_964;
 #endif
 extern void fn_10_E294(void);
-extern sptr fn_1_3F8C(u32 arg3, u32 arg0, u32 arg1, u32 index);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_4A00(s32 enabled, u8 mode, void *value);
 extern ADXTHandle *fn_8004CD70(s32 arg0, void *arg1, s32 arg2);
 extern u32 fn_1_A176C(ADXTHandle *, u32);
@@ -2753,7 +2753,6 @@ extern u32 fn_1_FA0BC(s32 mode);
 extern s16 fn_1_12EF24(s16 row, s16 column);
 extern s32 fn_1_F89E4(u8);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_130EE8(u32 arg0, u32 arg1);
 extern u32 fn_1_1317B4(void);
 extern int fn_1_B7C5C(void);
 extern void fn_1_131004(void);

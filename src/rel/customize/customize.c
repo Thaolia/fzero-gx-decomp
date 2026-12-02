@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/customize/globals.h"
 #define lbl_3_bss_2C584 _h_lbl_3_bss_2C584
+#include "rel/customize/customize_entry.h"
 #include "rel/customize/customize.h"
 #include "fzgx_interior.h"
 #include "rel/customize/customize_files.h"
@@ -205,7 +206,7 @@ extern u8 lbl_3_data_FF4__fzgx_offset_0[];
 extern void fn_3_286BC(void);
 extern u32 fn_1_12A32C(void *);
 extern s32 fn_8006FDEC(void);
-extern sptr fn_1_3F8C(char *, void *, void *, u32);
+extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_152510(void *, s32, void *, s32, s32);
 extern void fn_1_47F74(s32);
 extern void fn_3_C128(void);
@@ -238,11 +239,13 @@ extern void fn_1_C0510(u32 *arg0);
 /* fzgx:begin fn_3_ACF4 */
 #include "types.h"
 
+#ifdef __MWERKS__
 typedef struct {
     u8 pad[0x324];
-    s32 value;
+    s32 unk_324;
     u8 tail[0x118];
 } CustomizeEntry;
+#endif
 
 extern CustomizeEntry lbl_3_bss_20860[4];
 extern u8 lbl_3_bss_21960[10368];
@@ -271,9 +274,9 @@ void fn_3_ACF4(void) {
 
     if (((*(u32 *)&lbl_3_bss_F0) & 0x20000000) == 0) {
         index = *(s16 *)((u8 *)&lbl_3_bss_F0 + 8);
-        if (lbl_3_bss_20860[index].value != -1) {
-            fn_1_80F1C((s16)lbl_3_bss_20860[index].value, &lbl_3_bss_20860[index]);
-            lbl_3_bss_20860[index].value = -1;
+        if (lbl_3_bss_20860[index].unk_324 != -1) {
+            fn_1_80F1C((s16)lbl_3_bss_20860[index].unk_324, &lbl_3_bss_20860[index]);
+            lbl_3_bss_20860[index].unk_324 = -1;
         }
         fn_1_14DBCC(lbl_3_bss_21960 + index * 0xa20);
         if (lbl_1_bss_6D82C != 0) {
@@ -388,8 +391,7 @@ u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_24370[3];
 u32 fn_3_ACF4__fzgx_obj_lbl_3_bss_2437C[0xB];
 s32 fn_3_ACF4__fzgx_obj_lbl_3_bss_243A8[6];
 #else
-FZGX_OWNER(lbl_3_bss_20860);
-#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20860 (*(u32 (*)[1088])(lbl_3_bss_20860__fzgx_owner + 0x0))
+#define fn_3_ACF4__fzgx_obj_lbl_3_bss_20860 (*(u32 (*)[sizeof(lbl_3_bss_20860) / sizeof(u32)])lbl_3_bss_20860)
 FZGX_OWNER(lbl_3_bss_21960);
 #define fn_3_ACF4__fzgx_obj_lbl_3_bss_21960 (*(u32 (*)[2592])(lbl_3_bss_21960__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_3_bss_241E0);
@@ -1079,7 +1081,7 @@ void fn_3_B6E4(void) {
     fn_1_12A2B8(0);
     }
     for (v1.value = 0; (s16)v1.value < 41; v1.value++) {
-    fn_1_7F934((Sig_fn_1_A7728_FnA7728Object *)(((struct fn_3_B6E4_lbl_3_bss_20854 *)&lbl_3_bss_20854)->unk_0 + v1.value * 1088));
+    fn_1_7F934((Sig_fn_1_A7728_FnA7728Object *)(((struct fn_3_B6E4_lbl_3_bss_20854 *)&lbl_3_bss_20854)->unk_0 + v1.value * CUSTOMIZE_ENTRY_SIZE));
     }
     v2 = (*(struct fn_3_B6E4_lbl_1_bss_6D82C *)&lbl_1_bss_6D82C).unk_0;
     if (v2 != 0) {
@@ -1221,12 +1223,12 @@ void fn_3_BA74(void)
     u32 off;
 
     idx = fzgx_obj_lbl_3_bss_F0.unk_8;
-    lbl_3_bss_7EBA4 = fn_1_45D0(lbl_801A6410, 0x440, lbl_3_data_11DC, 0x1281);
+    lbl_3_bss_7EBA4 = fn_1_45D0(lbl_801A6410, CUSTOMIZE_ENTRY_SIZE, lbl_3_data_11DC, 0x1281);
     lbl_3_bss_7EBA8 = (uptr)fn_1_45D0(lbl_801A6410, 0xA20, lbl_3_data_11DC, 0x1282);
-    fn_80008BEC(lbl_3_bss_7EBA4, 0, 0x440);
+    fn_80008BEC(lbl_3_bss_7EBA4, 0, CUSTOMIZE_ENTRY_SIZE);
     fn_80008BEC((void *)lbl_3_bss_7EBA8, 0, 0xA20);
     buf = &lbl_3_bss_7EBA8;
-    lbl_3_bss_7EBA4->unk_3A0 = *buf;
+    lbl_3_bss_7EBA4->unk_3A0 = CUSTOMIZE_ENTRY_PTR(*buf);
     base = (u8 *)&fn_3_ACF4__fzgx_obj_lbl_3_bss_140 + idx * 0x81C0;
     for (i = 0; i < 3; i++) {
         tmp_cse1 = i * 0x360;
@@ -1235,11 +1237,11 @@ void fn_3_BA74(void)
                     0x360);
     }
     lbl_3_bss_7EBA4->unk_390 = 0x4000000;
-    lbl_3_bss_7EBA4->unk_3A4 = (uptr)fn_1_7F254(base, 2);
+    lbl_3_bss_7EBA4->unk_3A4 = CUSTOMIZE_ENTRY_PTR((uptr)fn_1_7F254(base, 2));
     off = idx * sizeof(CtxSlot);
     ctx = (CtxSlot *)((u8 *)&lbl_3_bss_2C7C0 + off);
     ctx->unk_4 = 4;
-    lbl_3_bss_7EBA4->unk_3BA = 1;
+    CUSTOMIZE_ENTRY_LOD(lbl_3_bss_7EBA4) = 1;
     ctx->obj = lbl_3_bss_7EBA4;
     ((CtxSlotHi *)((u8 *)HI + off))->unk_8 = fn_1_FDC00;
     ((CtxSlotHi *)((u8 *)HI + off))->unk_C = fn_1_FE014;

@@ -2,6 +2,7 @@
 #include "types.h"
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
+#include "rel/customize/customize_entry.h"
 #include "rel/customize/emb_paste_editor.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -12,7 +13,7 @@ extern u8 lbl_3_bss_A1778[12];
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
 #endif
-extern void fn_1_4A00(int, int, u32);
+extern void fn_1_4A00(s32, u8, void *);
 extern void fn_1_FDFF4(void);
 extern void fn_1_435C(uptr);
 extern void fn_1_426C(s16);
@@ -92,62 +93,54 @@ struct fn_3_12910_tbl_ent {
     u8 pad_0[0x8];
     u32 unk_8;
 };
-struct fn_3_12910_glb {
-    u8 pad_0[0xC];
-    u32 unk_C;
-    u32 unk_10;
-    u8 pad_14[0xE];
-    s16 unk_22;
-    s16 unk_24;
-};
 
 #pragma opt_dead_assignments off
 void fn_3_12910(void) {
-    struct fn_3_12910_glb *p;
+    Obj_3_bss_7EDD8 *p;
     struct fn_3_12910_tbl_ent *t;
     u32 f;
     u32 idx;
 
     t = (struct fn_3_12910_tbl_ent *)lbl_3_data_3234;
-    p = (struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8);
+    p = &lbl_3_bss_7EDD8;
     idx = __cntlzw(p->unk_C);
-    ((void (*)(void))(*(u32 *)(lbl_3_data_3234 + idx * 12 + 8)))();
+    ((void (*)(void))(*(uptr *)(lbl_3_data_3234 + idx * 12 + 8)))();
 
     f = p->unk_C;
     if (!(f & 0x80000000)) {
         if (f & 0x2000000) {
-            s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 - 1;
+            s32 v = lbl_3_bss_7EDD8.unk_24 - 1;
 
-            ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 = (v < -15) ? -15 : ((v > 30) ? 30 : v);
+            lbl_3_bss_7EDD8.unk_24 = (v < -15) ? -15 : ((v > 30) ? 30 : v);
         } else if (f & 0x1000000) {
-            if (((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_10 & 0x2000000) {
-                s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 + 1;
+            if (lbl_3_bss_7EDD8.unk_10 & 0x2000000) {
+                s32 v = lbl_3_bss_7EDD8.unk_24 + 1;
 
-                ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 = (v < -15) ? -15 : ((v > 0) ? 0 : v);
+                lbl_3_bss_7EDD8.unk_24 = (v < -15) ? -15 : ((v > 0) ? 0 : v);
             } else {
-                s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 - 1;
+                s32 v = lbl_3_bss_7EDD8.unk_24 - 1;
 
-                ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 = (v < 0) ? 0 : ((v > 30) ? 30 : v);
+                lbl_3_bss_7EDD8.unk_24 = (v < 0) ? 0 : ((v > 30) ? 30 : v);
             }
         } else if (f & 0x400000) {
-            s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 - 1;
+            s32 v = lbl_3_bss_7EDD8.unk_24 - 1;
 
-            ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 = (v < 0) ? 0 : ((v > 30) ? 30 : v);
+            lbl_3_bss_7EDD8.unk_24 = (v < 0) ? 0 : ((v > 30) ? 30 : v);
         } else if (!(f & 0x800000)) {
-            s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 + 1;
+            s32 v = lbl_3_bss_7EDD8.unk_24 + 1;
 
-            ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_24 = (v < -15) ? -15 : ((v > 30) ? 30 : v);
+            lbl_3_bss_7EDD8.unk_24 = (v < -15) ? -15 : ((v > 30) ? 30 : v);
         }
 
         f = p->unk_C;
         if (f & 0x40000000) {
-            s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_22 - 1;
+            s32 v = lbl_3_bss_7EDD8.unk_22 - 1;
 
-            ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_22 = (v < 0) ? 0 : ((v > 10) ? 10 : v);
+            lbl_3_bss_7EDD8.unk_22 = (v < 0) ? 0 : ((v > 10) ? 10 : v);
         } else if (f & 0x20000000) {
-            s32 v = ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_22 + 1;
+            s32 v = lbl_3_bss_7EDD8.unk_22 + 1;
 
-            ((struct fn_3_12910_glb *)(*(u8 (*)[52])&lbl_3_bss_7EDD8))->unk_22 = (v < 0) ? 0 : ((v > 10) ? 10 : v);
+            lbl_3_bss_7EDD8.unk_22 = (v < 0) ? 0 : ((v > 10) ? 10 : v);
         }
     }
 }
@@ -182,30 +175,34 @@ extern void fn_80074CF4(f32, f32, f32);
 typedef struct { u32 x; u32 y; u32 z; } Vec3;
 typedef struct { u32 unused0; u32 unused1; Vec3 first; Vec3 second; } Data;
 typedef struct { u8 pad_000[0x508]; Vec3 first; Vec3 second; } SpecialData;
+#ifdef __MWERKS__
 typedef struct {
     u8 pad_000[0x328];
-    s8 state;
+    s8 kind;
     u8 pad_329[0x67];
-    u32 flags;
+    u32 unk_390;
     u8 pad_394[0xc];
-    s16 *indices;
+    s16 *unk_3A0;
 } Customize;
+#else
+typedef CustomizeEntry Customize;
+#endif
 
 void fn_3_12E4C(Customize *self, u8 index, Vec3 *first, Vec3 *second) {
     Data *data;
     SpecialData *special;
     u8 state;
 
-    if (self->flags & 0x04000000) {
+    if (self->unk_390 & 0x04000000) {
         data = (Data *)(*(u8 (*)[2400])&lbl_3_data_246C);
         data = (Data *)((u8 *)data +
-                        ((u8)((self->indices)[index * 0x1b0]) << 5));
+                        ((u8)(((s16 *)self->unk_3A0)[index * 0x1b0]) << 5));
         *first = data->first;
         *second = data->second;
         return;
     }
 
-    state = self->state;
+    state = self->kind;
     if (state == 4) {
         if (index != 0) {
             data = (Data *)((u8 *)(*(u32 (*)[352])&lbl_3_data_1EEC) + 0x560);

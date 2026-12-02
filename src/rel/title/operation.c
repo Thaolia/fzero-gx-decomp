@@ -8271,10 +8271,10 @@ void fn_8_BAEC(void) {
 
     base = &TITLE_OPERATION;
     if (base->unk_124 == base->unk_128 / 2) {
-        fn_80008BEC((u8 *)base + 0x24, 0, 60);
-        fn_80008BEC((u8 *)base + 0x60, 0, 60);
-        fn_80008BEC((u8 *)base + 0x9C, 0, 60);
-        fn_80008BEC((u8 *)base + 0xD8, 0, 60);
+        fn_80008BEC(&base->unk_24, 0, sizeof(base->unk_24));
+        fn_80008BEC(&base->unk_60, 0, sizeof(base->unk_60));
+        fn_80008BEC(&base->unk_9C, 0, sizeof(base->unk_9C));
+        fn_80008BEC(&base->unk_D8, 0, sizeof(base->unk_D8));
         fn_1_5370(1, 0);
     }
 
@@ -8294,10 +8294,10 @@ void fn_8_BC04(void) {
 
     p = &TITLE_OPERATION;
     if (p->unk_124 == p->unk_128 / 2) {
-        fn_80008BEC((u8 *)p + 36, 0, 60);
-        fn_80008BEC((u8 *)p + 96, 0, 60);
-        fn_80008BEC((u8 *)p + 156, 0, 60);
-        fn_80008BEC((u8 *)p + 216, 0, 60);
+        fn_80008BEC(&p->unk_24, 0, sizeof(p->unk_24));
+        fn_80008BEC(&p->unk_60, 0, sizeof(p->unk_60));
+        fn_80008BEC(&p->unk_9C, 0, sizeof(p->unk_9C));
+        fn_80008BEC(&p->unk_D8, 0, sizeof(p->unk_D8));
         fn_1_5370(1, 0);
     }
     fn_8006CE1C((*(f32 (*)[89])&lbl_8_rodata_198)[0] - (f32)__fabs((f32)(p->unk_124 - p->unk_128 / 2)) / (p->unk_128 / 2));

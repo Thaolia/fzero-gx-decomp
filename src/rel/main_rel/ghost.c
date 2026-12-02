@@ -320,7 +320,7 @@ extern void fn_1_9CC40(void);
 extern u32 lbl_801A6410[];
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern uptr fn_1_435C(uptr value);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_1_E9BA8(void);
 extern void fn_1_E9C68(void);
 extern int sprintf(char *s, const char *format, ...);

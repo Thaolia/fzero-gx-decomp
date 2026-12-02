@@ -18,6 +18,21 @@ extern void fn_8_EFA4(void);
 extern void fn_1_49410(void);
 #include "font_color.h"
 #include "fzgx_interior.h"
+#include "layout_check.h"
+/* The head of the name-entry work object (lbl_8_bss_550), enough to place its name: the object's own
+ * typedefs repeat per block and some blocks have none. */
+typedef struct {
+    u32 unk_0;
+    uptr unk_4;
+    uptr unk_8;
+    u8 pad_C[0xC];
+    u32 unk_18;
+    u32 unk_1C;
+    u32 unk_20;
+    u8 pad_24[0x4];
+    u8 name[0xE];
+} NameEntryHead;
+#define NAME_ENTRY_NAME LAYOUT_OFFSETOF(NameEntryHead, name)
 
 /* Retail reads the name-entry strings as lbl_8_data_A1E8 + 0xA0 and beyond, which is lbl_8_data_A288
    (the option table is 0xA0 bytes there, larger elsewhere). */
@@ -35,7 +50,7 @@ extern u32 fn_1_4060(void);
 extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern void fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
 extern char *strcpy(char *dst, const char *src);
 
@@ -61,8 +76,8 @@ void fn_8_D5F4(void) {
 /* lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28} */
 typedef struct {
 u32 unk_0; /* 11 loads, 6 stores */
-u32 unk_4; /* 1 loads, 1 stores */
-u32 unk_8; /* 4 loads, 1 stores */
+uptr unk_4; /* 1 loads, 1 stores */
+uptr unk_8; /* 4 loads, 1 stores */
 u8 unk_C; /* 8 loads, 1 stores */
 u8 unk_D; /* 5 loads, 4 stores */
 u8 unk_E; /* 10 loads, 3 stores */
@@ -78,8 +93,7 @@ u32 unk_18; /* 1 loads, 1 stores */
 u32 unk_1C; /* 1 loads, 1 stores */
 u32 unk_20; /* 3 loads, 2 stores */
 u8 pad_24[0x4];
-u8 unk_28; /* 1 loads, 0 stores */
-u8 pad_29[0xD];
+u8 name[0xE]; /* the name: two bytes for each character */
 u8 unk_36; /* 2 loads, 1 stores */
 u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
@@ -342,8 +356,8 @@ p->unk_1--;
 /* lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28} */
 typedef struct {
 u32 unk_0; /* 11 loads, 6 stores */
-u32 unk_4; /* 1 loads, 1 stores */
-u32 unk_8; /* 4 loads, 1 stores */
+uptr unk_4; /* 1 loads, 1 stores */
+uptr unk_8; /* 4 loads, 1 stores */
 u8 unk_C; /* 8 loads, 1 stores */
 u8 unk_D; /* 5 loads, 4 stores */
 u8 unk_E; /* 10 loads, 3 stores */
@@ -359,8 +373,7 @@ u32 unk_18; /* 1 loads, 1 stores */
 u32 unk_1C; /* 1 loads, 1 stores */
 u32 unk_20; /* 3 loads, 2 stores */
 u8 pad_24[0x4];
-u8 unk_28; /* 1 loads, 0 stores */
-u8 pad_29[0xD];
+u8 name[0xE]; /* the name: two bytes for each character */
 u8 unk_36; /* 2 loads, 1 stores */
 u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
@@ -756,8 +769,8 @@ fn_1_4A0D8((const char *)v0);
 /* lbl_10_bss_55CD8: .bss size 0x4, 5 refs from sel.c */
 typedef struct {
 u32 unk_0; /* 12 loads, 7 stores */
-u32 unk_4; /* 1 loads, 1 stores */
-u32 unk_8; /* 5 loads, 1 stores */
+uptr unk_4; /* 1 loads, 1 stores */
+uptr unk_8; /* 5 loads, 1 stores */
 u8 unk_C; /* 8 loads, 1 stores */
 u8 unk_D; /* 5 loads, 4 stores */
 u8 unk_E; /* 10 loads, 4 stores */
@@ -773,8 +786,7 @@ u32 unk_18; /* 1 loads, 1 stores */
 u32 unk_1C; /* 1 loads, 1 stores */
 u32 unk_20; /* 3 loads, 2 stores */
 u8 pad_24[0x4];
-u8 unk_28; /* 2 loads, 0 stores */
-u8 pad_29[0xD];
+u8 name[0xE]; /* the name: two bytes for each character */
 u8 unk_36; /* 2 loads, 1 stores */
 u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
@@ -876,9 +888,9 @@ case 2: q = e->pC + cur * 2; break;
 }
 strncpy((char *)buf, (char *)q, 2);
 if (strncmp((char *)q, (char *)(p + 0xb4), 2) == 0) {
-strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + 0x28), (char *)(p + 0xb0), 2);
+strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + NAME_ENTRY_NAME), (char *)(p + 0xb0), 2);
 } else {
-strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + 0x28), (char *)q, 2);
+strncpy((char *)((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E * 2 + NAME_ENTRY_NAME), (char *)q, 2);
 }
 {
 Obj_10_bss_55CD8_Target **advanceRef = &(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550);
@@ -912,12 +924,12 @@ state->unk_E = state->unk_E - 1;
 for (i = (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_E; i <= 7; i++) {
 if (i < 7) {
 u8 *shift = (u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + i * 2;
-shift[0x28] = shift[0x2a];
+shift[NAME_ENTRY_NAME] = shift[NAME_ENTRY_NAME + 2];
 shift = (u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + i * 2;
-shift[0x29] = shift[0x2b];
+shift[NAME_ENTRY_NAME + 1] = shift[NAME_ENTRY_NAME + 3];
 } else {
-*((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + i * 2 + 0x28) = 0;
-*((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + i * 2 + 0x29) = 0;
+*((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + i * 2 + NAME_ENTRY_NAME) = 0;
+*((u8 *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550) + i * 2 + NAME_ENTRY_NAME + 1) = 0;
 }
 }
 }
@@ -1247,8 +1259,8 @@ extern u32 lbl_4_bss_8;
 /* lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28} */
 typedef struct {
 u32 unk_0; /* 11 loads, 6 stores */
-u32 unk_4; /* 1 loads, 1 stores */
-u32 unk_8; /* 4 loads, 1 stores */
+uptr unk_4; /* 1 loads, 1 stores */
+uptr unk_8; /* 4 loads, 1 stores */
 u8 unk_C; /* 8 loads, 1 stores */
 u8 unk_D; /* 5 loads, 4 stores */
 u8 unk_E; /* 10 loads, 3 stores */
@@ -1264,8 +1276,7 @@ u32 unk_18; /* 1 loads, 1 stores */
 u32 unk_1C; /* 1 loads, 1 stores */
 u32 unk_20; /* 3 loads, 2 stores */
 u8 pad_24[0x4];
-u8 unk_28; /* 1 loads, 0 stores */
-u8 pad_29[0xD];
+u8 name[0xE]; /* the name: two bytes for each character */
 u8 unk_36; /* 2 loads, 1 stores */
 u8 unk_37; /* 0 loads, 1 stores */
 u8 pad_38[0x2];
@@ -1664,8 +1675,8 @@ fn_1_133DBC(1);
 
 typedef struct {
     u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
+    uptr unk_4;
+    uptr unk_8;
     u8 unk_c;
     u8 pad_d[5];
     u16 unk_12;
@@ -1868,8 +1879,8 @@ void fn_8_F9E4(uptr arg0, uptr arg1, u8 arg2) {
 
     fn_8_F9E4__fzgx_obj_lbl_8_bss_550 = (Obj *)fn_1_45D0(lbl_801A6410, sizeof(Obj), (const char *)fn_8_F9E4__fzgx_obj_lbl_8_data_A288, 0x4ef);
     fn_800793D4((u8 *)fn_8_F9E4__fzgx_obj_lbl_8_bss_550, 0, sizeof(Obj));
-    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_4 = (u32)arg0;
-    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_8 = (u32)arg1;
+    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_4 = arg0;
+    fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_8 = arg1;
     fn_1_435C(arg0);
     fn_8_F9E4__fzgx_obj_lbl_8_bss_550->unk_18 = fn_1_3F8C((char *)fn_8_F9E4__lbl_8_data_A2E0__fzgx_offset_38, (void *)fn_8_E440, 0, 0xa);
     fn_1_47F74(0x8f);
@@ -1970,7 +1981,7 @@ s32 fn_8_FC5C(void) {
         fn_1_435C(lbl_8_bss_550->unk_8);
         n.value = 0;
         i = 0;
-        while (src = (u8 *)lbl_8_bss_550 + 0x28 + i, src[0] != 0) {
+        while (src = (u8 *)lbl_8_bss_550 + NAME_ENTRY_NAME + i, src[0] != 0) {
             t = (Entry_4_D420 *)fn_1_45D0((*(struct fn_8_FC5C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x12, (const char *)NAME_ENTRY_TEXT(data, 0xA0), 0xD4);
             t->unk_8 = (u8)n.value * 0x38 + 0x7E;
             t->unk_A = 0x17A;
@@ -1998,24 +2009,24 @@ s32 fn_8_FC5C(void) {
         lbl_8_bss_550->unk_0 &= ~0x20000000;
         lbl_8_bss_550->unk_0 &= ~0x10000000;
         lbl_8_bss_550->unk_0 |= 0x80000000;
-        if (fn_1_14CEB8((u8 *)lbl_8_bss_550 + 0x28) != 0) {
+        if (fn_1_14CEB8((u8 *)lbl_8_bss_550 + NAME_ENTRY_NAME) != 0) {
             bit = 0;
             lbl_8_bss_550->unk_0 |= 0x40000000;
-            while (((u8 *)lbl_8_bss_550)[0x28 + bit * 2] != 0) {
+            while (((u8 *)lbl_8_bss_550)[NAME_ENTRY_NAME + bit * 2] != 0) {
                 lbl_8_bss_550->unk_20 |= 0x80000000 >> bit;
                 bit++;
             }
         }
-        if (((u8 *)lbl_8_bss_550)[0x28] == 0) {
+        if (((u8 *)lbl_8_bss_550)[NAME_ENTRY_NAME] == 0) {
             if (lbl_801A66B4 == 5) {
-                strcpy((char *)lbl_8_bss_550 + 0x28, (const char *)(data + 0x114));
+                strcpy((char *)lbl_8_bss_550 + NAME_ENTRY_NAME, (const char *)(data + 0x114));
             } else {
-                strcpy((char *)lbl_8_bss_550 + 0x28, (const char *)(data + 0x120));
+                strcpy((char *)lbl_8_bss_550 + NAME_ENTRY_NAME, (const char *)(data + 0x120));
             }
             c2 = *(Word *)&lbl_8_rodata_C24;
             fn_1_435C(lbl_8_bss_550->unk_8);
             n.value = 0;
-            while (src2 = (u8 *)lbl_8_bss_550 + 0x28 + n.value * 2, src2[0] != 0) {
+            while (src2 = (u8 *)lbl_8_bss_550 + NAME_ENTRY_NAME + n.value * 2, src2[0] != 0) {
                 k.value = n.value;
                 t = (Entry_4_D420 *)fn_1_45D0((*(struct fn_8_FC5C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x12, (const char *)NAME_ENTRY_TEXT(data, 0xA0), 0xD4);
                 t->unk_8 = k.value * 0x38 + 0x7E;

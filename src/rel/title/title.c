@@ -177,7 +177,7 @@ extern void fn_1_3ED8C(void *, s32, s32, u32, s32, u32, s32);
 extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
 #endif
 extern void fn_1_3EFF0(void (*)(void *), u8);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern uptr fn_1_435C(uptr value);
 extern void *fn_1_45D0(int, s32, const char *, int);
 extern void fn_1_47F74(s32 index);

@@ -75,7 +75,7 @@ extern u32 fn_1_4060(void);
 extern u32 lbl_1_bss_8FE80[8];
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_15E220(u8 *value);
-extern sptr fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
+extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
 extern u32 lbl_1_bss_8FEA0;
 extern u8 lbl_1_bss_8FE7C;
 extern size_t strlen(const char *str);

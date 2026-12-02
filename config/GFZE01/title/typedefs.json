@@ -8,6 +8,13 @@
  "lbl_8_bss_2B0": {
   "type": "uptr"
  },
+ "lbl_8_bss_550": {
+  "target_fields": {
+   "4": "uptr",
+   "8": "uptr",
+   "3C": "uptr"
+  }
+ },
  "lbl_8_data_7E50": {
   "type": "u8[]"
  },

@@ -1,4 +1,5 @@
 {
   "lbl_4_bss_4": {"type": "uptr"},
-  "lbl_4_bss_8": {"type": "uptr"}
+  "lbl_4_bss_8": {"type": "uptr"},
+  "lbl_4_bss_5680": {"target_fields": {"4": "uptr", "8": "uptr", "3C": "uptr"}}
 }

@@ -74,4 +74,30 @@ extern MwsfdLibBss lbl_12_bss_1B9DC;
 #define MWSFDLIB_WORK_VERSTR_OFFSET 0x1FF0
 #endif
 
+/* The work's header size (offset of players[0]), a player's size and the word indices of the header
+ * fields mwsfdlib.c writes through the word view. Retail's values are the MWCC ones; elsewhere they
+ * are mwsfdcre.c's MwsLibraryWork / MwsPlayer on LP64 (header 0x78, player 0x338, the int-only
+ * header words sitting in its reserved_034 run), which mwsfdcre.c checks. */
+#ifdef __MWERKS__
+#define MWS_WORK_HEADER 0x68
+#define MWS_PLAYER_SIZE 0x228
+#define MWS_WORD_USE_PICTURE_USER_DATA 14
+#define MWS_WORD_PAUSE_BORDER 15
+#define MWS_WORD_ERROR_CODE 25
+#define MWS_WORK_RESERVED_014 0x24
+#define MWS_WORK_TAIL_PAD
+#define MWS_WORK_BORDERS_OFFSET 0x40
+#else
+#define MWS_WORK_HEADER 0x78
+#define MWS_PLAYER_SIZE 0x338
+#define MWS_WORD_USE_PICTURE_USER_DATA 17
+#define MWS_WORD_PAUSE_BORDER 18
+#define MWS_WORD_ERROR_CODE 28
+#define MWS_WORK_RESERVED_014 0x30
+#define MWS_WORK_TAIL_PAD unsigned char pad_074[4];
+/* mwsfdsvr.c's server border callbacks (four pointers): retail has them at 0x40, where LP64 has no room. They sit
+ * after the players, before the version string pointer. */
+#define MWS_WORK_BORDERS_OFFSET 0x1A40
+#endif
+
 #endif

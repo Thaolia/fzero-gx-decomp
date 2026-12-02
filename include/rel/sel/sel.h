@@ -69,18 +69,18 @@ extern s16 lbl_10_bss_1A;
 // lbl_10_bss_493A0: .bss size 0x5B20, 5 refs from sel.c
 extern u8 lbl_10_bss_493A0[0x5B20];
 
-// lbl_10_bss_55CD8: .bss size 0x4, 5 refs from sel.c
+// lbl_10_bss_55CD8: .bss size 0x4, 0 refs from sel.c
 #ifndef FZGX_TYPEDEF_Obj_10_bss_55CD8_Target
 #define FZGX_TYPEDEF_Obj_10_bss_55CD8_Target
 typedef struct {
-    u32 unk_0;  // 12 loads, 7 stores
-    u32 unk_4;  // 1 loads, 1 stores
-    u32 unk_8;  // 5 loads, 1 stores
-    u8 unk_C;  // 8 loads, 1 stores
-    u8 unk_D;  // 5 loads, 4 stores
+    u32 unk_0;  // 13 loads, 8 stores
+    uptr unk_4;  // 1 loads, 1 stores
+    uptr unk_8;  // 5 loads, 1 stores
+    u8 unk_C;  // 10 loads, 1 stores
+    u8 unk_D;  // 6 loads, 4 stores
     u8 unk_E;  // 10 loads, 4 stores
-    u8 unk_F;  // 3 loads, 12 stores
-    u8 unk_10;  // 1 loads, 0 stores
+    u8 unk_F;  // 3 loads, 13 stores
+    u8 unk_10;  // 2 loads, 1 stores
     u8 unk_11;  // 2 loads, 1 stores
     u16 unk_12;  // 3 loads, 3 stores
     u8 unk_14;  // 2 loads, 2 stores
@@ -98,7 +98,7 @@ typedef struct {
     u8 pad_38[0x2];
     u8 unk_3A;  // 2 loads, 2 stores
     u8 unk_3B;  // 5 loads, 2 stores
-    u32 unk_3C;  // 4 loads, 2 stores
+    uptr unk_3C;  // 5 loads, 2 stores
 } Obj_10_bss_55CD8_Target;
 #endif
 extern Obj_10_bss_55CD8_Target *lbl_10_bss_55CD8;

@@ -116,7 +116,7 @@ extern uptr fn_1_435C(uptr);
 extern void fn_1_407C(void);
 extern void fn_1_3CC4(void);
 extern void fn_1_41A8(void);
-extern sptr fn_1_3F8C(const char *, void (*)(void *), void *, u32);
+extern s32 fn_1_3F8C(const char *, void (*)(void *), void *, u32);
 extern void fn_1_7BAF8(void *);
 extern void fn_1_411A4(u32);
 extern void fn_1_412A0(u32);

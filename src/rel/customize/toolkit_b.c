@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/customize/globals.h"
 #include "rel/main_rel/globals.h"
+#include "rel/customize/customize_entry.h"
 #include "rel/customize/toolkit.h"
 #include "rel/customize/customize_slot.h"
 /* the stride between lbl_3_bss_2C7C0's machine slots: retail's 0x10440, wider where the slot's pointers are */
@@ -1041,7 +1042,11 @@ extern f64 lbl_3_rodata_800;
 extern int sprintf(char *s, const char *format, ...);
 extern u8 fn_1_B7C00(void);
 extern void fn_3_1ACE4(void *data, s32 first_a, s32 second_a, s32 first_b, s32 second_b, u32 *values);
+#ifdef __MWERKS__
 extern u8 lbl_3_bss_20860[];
+#else
+extern CustomizeEntry lbl_3_bss_20860[];
+#endif
 extern void lbl_8006E0A4(void *);
 extern char *lbl_1_data_21078[];
 extern char *lbl_1_data_212A8[];
@@ -2350,7 +2355,7 @@ s32 fn_3_1EFE4(void) {
             mathutil_mtxA_rotate_y((s32)(v43 * (v41 % 360)));
             fn_80072558();
             part = fn_1_F22E4(*(s16 *)((u8 *)v0 + 8));
-            v44 = lbl_3_bss_20854.unk_0 + part * 1088;
+            v44 = lbl_3_bss_20854.unk_0 + part * CUSTOMIZE_ENTRY_SIZE;
             if (part < 0 || part > 40)
                 v44 = 0;
             if (v44 == 0)
@@ -3012,7 +3017,7 @@ lbl_8006E14C(0.6000000238418579f);
 lbl_8006DB74(loc_54);
 lbl_8006DFE8(loc_54);
 fn_80072558();
-v28=lbl_3_bss_20854.unk_0+v17*0x440;
+v28=lbl_3_bss_20854.unk_0+v17*CUSTOMIZE_ENTRY_SIZE;
 if(v28==0) return 0;
 if(v20==1) {
 v18=0.6274510025978088f;
@@ -3227,7 +3232,7 @@ lbl_8006E14C(0.6000000238418579f);
 lbl_8006DB74(loc_54);
 lbl_8006DFE8(loc_54);
 fn_80072558();
-v28=lbl_3_bss_20854.unk_0+v17*0x440;
+v28=lbl_3_bss_20854.unk_0+v17*CUSTOMIZE_ENTRY_SIZE;
 if(v28==0) return 0;
 v18=1.0f;
 fn_1_870BC((fn_1_568F8_Data *)v28,1,(fn_1_568F8_Data *)v28,0,4,v18);
@@ -3398,7 +3403,7 @@ s32 fn_3_20B3C(s16 *arg0) {
             if (kind != 0 && kind <= 4) {
                 part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;
                 if (part != NULL && part->unk_3A4 != 0) {
-                    part->unk_3A0 = (uptr)(lbl_3_bss_21960 + i * 0xA20);
+                    part->unk_3A0 = CUSTOMIZE_ENTRY_PTR((uptr)(lbl_3_bss_21960 + i * 0xA20));
                     part->unk_390 |= 0x04000000;
                     lbl_8006DBAC((Vec3 *)mtx);
                     fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE);
@@ -3408,7 +3413,7 @@ s32 fn_3_20B3C(s16 *arg0) {
             }
         } else {
             mathutil_mtxA_rotate_y(182.04444885253906f * (lbl_801A66A0 % 360));
-            fn_1_870BC((fn_1_568F8_Data *)(lbl_3_bss_20860 + i * 0x440), 1, (fn_1_568F8_Data *)(lbl_3_bss_20860 + i * 0x440), 0, 4, 1.0f);
+            fn_1_870BC((fn_1_568F8_Data *)((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE), 1, (fn_1_568F8_Data *)((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE), 0, 4, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
                 part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;

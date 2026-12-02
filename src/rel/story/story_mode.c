@@ -286,7 +286,7 @@ extern void fn_1_4E060(void);
 extern void fn_1_5370(s32, s32);
 extern void fn_1_5948(u32);
 extern void fn_1_627C(s32 index);
-extern sptr fn_1_3F8C(const char *, void *, void *, s32);
+extern s32 fn_1_3F8C(const char *, void *, void *, s32);
 extern void fn_1_3EF8C(s32);
 extern void fn_1_3EFF0(void (*)(void *), u8);
 extern s32 fn_1_3F038(void);
