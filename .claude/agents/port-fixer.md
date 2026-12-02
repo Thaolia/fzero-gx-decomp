@@ -37,6 +37,10 @@ is measured; a fix that changes MWCC bytes is not a fix.
 - Lint (`uv run tools/fzgx.py lint`, must be 0) counts braces without the preprocessor: never open
   a `{` in both branches of an `#ifdef`; put the brace on a common line or use a macro. No
   hardcoded addresses in `src/`, no inline asm outside `#ifdef __MWERKS__`.
+- A layout that differs only because pointers widen (sizes, pads, strides, alignment) selects on
+  `#if FZGX_RETAIL_LAYOUT` (`include/fzgx_layout.h`: pointer width), never `#ifdef __MWERKS__`: the
+  port's probe also compiles every file for a 32-bit target (`clang --target=powerpc-none-eabi
+  -fsyntax-only`), where retail's layout holds; any static layout check you add must pass there too.
 - Files that define their own `CHECK_SIZE`/`CHECK_OFFSET` (sel_b.c, rob.c): never make a header
   they include pull in `layout_check.h`; put layout checks in the data unit instead.
 - Code comments in English, only when the why is not obvious. No unit tests.
