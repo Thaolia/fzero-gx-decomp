@@ -1133,12 +1133,6 @@ typedef struct Slot {
 } Slot;
 
 /* fn_1_17B5C */
-typedef struct Root {
-    char pad[0xc];
-    Slot *slots;
-} Root;
-
-/* fn_1_17B5C */
 typedef struct {
     u8 pad_0[0x8];
     uptr unk_8;
@@ -1591,15 +1585,6 @@ struct fn_1_207DC_obj {
     u32 unk_7C;
 };
 
-/* fn_1_207DC */
-typedef struct Fn_1_20994_Object {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u8 pad_0C[0x71];
-    u8 unk_7D;
-} Fn_1_20994_Object;
-
 /* fn_1_20A5C */
 typedef struct {
     u8 pad_0[0x8];
@@ -1620,32 +1605,6 @@ typedef struct {
     fn_1_20A5C_Rec *recs;
     void *unk_8;
 } fn_1_20A5C_Seg;
-
-/* Course collision header (*lbl_1_bss_3BE0). globals.h declares the symbol with its generated placeholder
- * type (all u32 words), so the units of this file read it through this layout. */
-typedef struct {
-    u8 pad_0[0x8];
-    s32 count;
-    fn_1_20A5C_Seg *segs;
-    u8 pad_10[0x18 - 0x10];
-    s32 ncells;
-    Cell *cells;
-    u8 pad_20[0x48 - 0x20];
-    s32 nobj;
-    s32 firstobj;
-    s32 firstobj2;
-    Obj *objs;
-    u8 pad_58[0x7D - 0x58];
-    u8 single;
-    u8 pad_7e[0xBC - 0x7E];
-    s16 **grid;
-    f32 x0;
-    f32 z0;
-    f32 sx;
-    f32 sz;
-    s32 nx;
-    s32 nz;
-} ColiCourse;
 
 /* fn_1_20A5C */
 typedef struct {
@@ -2368,12 +2327,6 @@ typedef struct {
 
 /* fn_1_24A4C */
 typedef Car fn_1_24A4C_Other;
-
-/* fn_1_24A4C */
-typedef struct {
-    u8 pad[0x24];
-    f32 *p24;
-} fn_1_24A4C_Course;
 
 /* fn_1_24A4C */
 struct fn_1_24A4C_lbl_1_rodata_840 {
@@ -4483,7 +4436,7 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
     }
     w->t = 10.0f;
     p0 = *arg0;
-    cell = ((ColiCourse *)lbl_1_bss_3BE0)->cells;
+    cell = ((Cell *)lbl_1_bss_3BE0->unk_1C);
     if (flags & 5) {
         fn_1_17098((void *)arg0, (uptr)arg1, flags, (uptr)arg5, arg6, (void *)arg7, (void *)arg8);
     }
@@ -4491,7 +4444,7 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
         flags &= ~4;
     }
     if (flags & 0x705) {
-        for (i = 0; i < ((ColiCourse *)lbl_1_bss_3BE0)->ncells; i++, cell++) {
+        for (i = 0; i < lbl_1_bss_3BE0->unk_18; i++, cell++) {
             a = p0;
             b = *arg1;
             if (i != 0 && i > 0) {
@@ -4571,9 +4524,9 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
         }
     }
     if ((flags & 0x3800) && (fn_1_7B054() != 10 || (*arg5 > 0x7E && *arg5 < 0x8F))) {
-        i = ((ColiCourse *)lbl_1_bss_3BE0)->firstobj;
-        obj = ((ColiCourse *)lbl_1_bss_3BE0)->objs + i;
-        for (; i < ((ColiCourse *)lbl_1_bss_3BE0)->nobj; i++, obj++) {
+        i = lbl_1_bss_3BE0->unk_4C;
+        obj = ((Obj *)lbl_1_bss_3BE0->unk_54) + i;
+        for (; i < lbl_1_bss_3BE0->unk_48; i++, obj++) {
             model = obj->ref->model;
             if (!model) {
                 break;
@@ -4785,7 +4738,7 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
 
     result = 0;
     /* Retail keeps this bounds check although its result is unused. */
-    if (((ColiCourse *)lbl_1_bss_3BE0)->count != 0 && arg3 >= 0 && arg3 < ((ColiCourse *)lbl_1_bss_3BE0)->count) {
+    if (lbl_1_bss_3BE0->unk_8 != 0 && arg3 >= 0 && arg3 < lbl_1_bss_3BE0->unk_8) {
         start = arg3;
     }
     pos = *arg0;
@@ -4793,8 +4746,8 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
      * deletes; it shifts the pre-RA schedule so the lbl_1_bss_3BE0 reload lands after the
      * pos stores, as in retail. Honest form (no load) misses by 10 rows in the prologue. */
     m = 1.0f;
-    cell = ((ColiCourse *)lbl_1_bss_3BE0)->cells;
-    for (i = 0; i < ((ColiCourse *)lbl_1_bss_3BE0)->ncells; i++, cell++) {
+    cell = ((Cell *)lbl_1_bss_3BE0->unk_1C);
+    for (i = 0; i < lbl_1_bss_3BE0->unk_18; i++, cell++) {
         a = pos;
         b = *arg1;
         if (i != 0 && i > 0) {
@@ -4844,9 +4797,9 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     }
     if (mask & 0x4080) {
         vis = fn_1_9D260();
-        i = ((ColiCourse *)lbl_1_bss_3BE0)->firstobj2;
-        obj = ((ColiCourse *)lbl_1_bss_3BE0)->objs + i;
-        for (; i < ((ColiCourse *)lbl_1_bss_3BE0)->nobj; i++, obj++) {
+        i = lbl_1_bss_3BE0->unk_50;
+        obj = ((Obj *)lbl_1_bss_3BE0->unk_54) + i;
+        for (; i < lbl_1_bss_3BE0->unk_48; i++, obj++) {
             model = obj->ref->model;
             if (!model) {
                 break;
@@ -5668,7 +5621,7 @@ int fn_1_17C6C(int current, int next, int limit) {
             next = 0;
         }
 
-        if (!((Root *)lbl_1_bss_3BE0)->slots[current].entry->active) {
+        if (!((Slot *)lbl_1_bss_3BE0->unk_C)[current].entry->active) {
             break;
         }
         if (current == 0x8b && fn_1_7B054() == 3) {
@@ -9424,11 +9377,11 @@ int fn_1_20994(void *arg, f32 *out) {
     f32 value;
     int result;
     int index;
-    Fn_1_20994_Object *object;
+    Obj_1_bss_3BE0_Target *object;
 
     value = 0.0f;
     result = 0;
-    object = ((Fn_1_20994_Object *)lbl_1_bss_3BE0);
+    object = ((Obj_1_bss_3BE0_Target *)lbl_1_bss_3BE0);
     if (object != 0) {
         if (object->unk_7D != 0) {
             index = 0;
@@ -9507,27 +9460,27 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
     if (!lbl_1_bss_3BE0) {
         return -1;
     }
-    count = ((ColiCourse *)lbl_1_bss_3BE0)->count;
+    count = lbl_1_bss_3BE0->unk_8;
     if (count == 0) {
         return -1;
     }
     best_dist = 0.0f;
-    single = ((ColiCourse *)lbl_1_bss_3BE0)->single;
+    single = lbl_1_bss_3BE0->unk_7D;
     best = -1;
-    if (((ColiCourse *)lbl_1_bss_3BE0)->grid) {
-        ix = fpscr_floorf((pos->x - ((ColiCourse *)lbl_1_bss_3BE0)->x0) / ((ColiCourse *)lbl_1_bss_3BE0)->sx);
-        iz = fpscr_floorf((pos->z - ((ColiCourse *)lbl_1_bss_3BE0)->z0) / ((ColiCourse *)lbl_1_bss_3BE0)->sz);
+    if (lbl_1_bss_3BE0->unk_BC) {
+        ix = fpscr_floorf((pos->x - lbl_1_bss_3BE0->unk_C0) / lbl_1_bss_3BE0->unk_C8);
+        iz = fpscr_floorf((pos->z - lbl_1_bss_3BE0->unk_C4) / lbl_1_bss_3BE0->unk_CC);
         if (ix < 0) {
             ix = 0;
-        } else if (ix > ((ColiCourse *)lbl_1_bss_3BE0)->nx - 1) {
-            ix = ((ColiCourse *)lbl_1_bss_3BE0)->nx - 1;
+        } else if (ix > lbl_1_bss_3BE0->unk_D0 - 1) {
+            ix = lbl_1_bss_3BE0->unk_D0 - 1;
         }
         if (iz < 0) {
             iz = 0;
-        } else if (iz > ((ColiCourse *)lbl_1_bss_3BE0)->nz - 1) {
-            iz = ((ColiCourse *)lbl_1_bss_3BE0)->nz - 1;
+        } else if (iz > lbl_1_bss_3BE0->unk_D4 - 1) {
+            iz = lbl_1_bss_3BE0->unk_D4 - 1;
         }
-        list = ((ColiCourse *)lbl_1_bss_3BE0)->grid[ix + iz * ((ColiCourse *)lbl_1_bss_3BE0)->nx];
+        list = lbl_1_bss_3BE0->unk_BC[ix + iz * lbl_1_bss_3BE0->unk_D0];
         if (!list) {
             return -1;
         }
@@ -9537,7 +9490,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
     weighted = mode != 8;
     n = 0;
     for (;;) {
-        if (((ColiCourse *)lbl_1_bss_3BE0)->grid) {
+        if (lbl_1_bss_3BE0->unk_BC) {
             id = list[n];
             if (id < 0) {
                 break;
@@ -9553,7 +9506,7 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
                      (id >= 0x13 && id <= 0x24) || id == 0x25 || id == 0xF1)) {
             continue;
         }
-        seg = &((ColiCourse *)lbl_1_bss_3BE0)->segs[id];
+        seg = &((fn_1_20A5C_Seg *)lbl_1_bss_3BE0->unk_C)[id];
         cnt = seg->count;
         if (cnt > 1) {
             end = cnt - 1;

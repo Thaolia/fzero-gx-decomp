@@ -8,6 +8,7 @@
 #include "psvec.h"
 #include "game/pad.h"
 #include "layout_check.h"
+#include "rel/main_rel/sound_system.h"
 #include "game/main_rel/car_types.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
@@ -41,14 +42,6 @@ typedef struct {
     u8 pad_0[0x8];
     u32 unk_8;
 } Obj_1_bss_38458_Target;
-typedef struct {
-    void *unk_0;
-    void *unk_4;
-} Obj_1_bss_6EAD0_At0;
-typedef struct {
-    Obj_1_bss_6EAD0_At0 *unk_0;
-    u8 pad_4[0x704];
-} Obj_1_bss_6EAD0;
 
 /* _prologue */
 typedef struct Sig_ADXT_Pause_AdxSjdHandle Sig_ADXT_Pause_AdxSjdHandle;
@@ -4754,7 +4747,7 @@ typedef struct Fn41488Data {
     char *strings;
 } Fn41488Data;
 
-extern void ADXT_Pause(Sig_ADXT_Pause_ADXTHandle *, s32);
+extern void ADXT_Pause(struct ADXTHandle *, s32);
 extern void ADXT_Stop(void *);
 extern void DCInvalidateRange(void *addr, u32 nBytes);
 extern int DVDConvertPathToEntrynum(char *buffer);
@@ -4907,6 +4900,7 @@ extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 #include "font_color.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/main_rel/task_pool.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(GXColor *color);
@@ -5164,7 +5158,7 @@ extern int fn_80008F88(void *start, void *end);
 extern void fn_80009064(u32);
 extern u32 fn_800090A4(u32 heap);
 extern void fn_8003462C(u32 arg0, u32 arg1, u32 arg2);
-extern s32 fn_8004BD5C(struct Sig_fn_8004BD5C_fn_8004BD5C_Arg0 *);
+extern s32 fn_8004BD5C(struct ADXTHandle *);
 extern void *fn_8004CD70(s32 arg0, void *arg1, s32 size);
 extern void fn_80067344(int arg0, int arg1, u32 arg2, int arg3);
 extern void fn_8006CE1C(f32);
@@ -5195,7 +5189,7 @@ extern u8 lbl_1_bss_17AC;
 #endif
 extern uptr lbl_1_bss_38460[7];
 extern Obj_1_bss_6EAB4 lbl_1_bss_6EAB4;
-extern Obj_1_bss_6EAD0 lbl_1_bss_6EAD0;
+extern SoundSystem lbl_1_bss_6EAD0;
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -9968,9 +9962,9 @@ void fn_1_36330(void) {
     heap = lbl_1_bss_26C30;
     game_save_heap_free(heap);
     fn_1_A8F78();
-    lbl_1_bss_25B88 = fn_1_45D0(lbl_801A6410, 0x215C, "game.c", 0x1991);
-    lbl_1_bss_25CA4 = fn_1_45D0(lbl_801A6410, 0x161C, "game.c", 0x1992);
-    lbl_1_bss_5100 = fn_1_45D0(lbl_801A6410, 0x80C, "game.c", 0x1993);
+    lbl_1_bss_25B88 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(200), "game.c", 0x1991);
+    lbl_1_bss_25CA4 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(120), "game.c", 0x1992);
+    lbl_1_bss_5100 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(20), "game.c", 0x1993);
     fn_1_3CF0((void *)lbl_1_bss_5100, 20);
     fn_1_3CF0((void *)lbl_1_bss_25B88, 200);
     fn_1_4310(0x2C0);
@@ -11006,7 +11000,7 @@ void fn_1_38CF4(void) {
 /* fzgx:begin fn_1_3908C */
 void fn_1_3908C(void) {
     u32 v0;
-    Obj_1_bss_6EAD0_At0 *v1;
+    SoundStreams *v1;
     s32 t7;
     fn_1_435C(lbl_1_bss_25B88);
     fn_1_4310(-1);

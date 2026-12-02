@@ -349,7 +349,7 @@ typedef struct {
 
 typedef struct MapEntry {
     s32 data;
-    const u8 *name;
+    u32 name;
 } MapEntry;
 
 typedef struct {
@@ -2424,7 +2424,7 @@ typedef struct {
 } MapList;
 typedef struct MapEntry {
     s32 data;
-    const u8 *name;
+    u32 name;
 } MapEntry;
 #endif
 typedef struct {
@@ -2548,13 +2548,18 @@ static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8[0x7F0 - 0x7E8]
 #ifdef __MWERKS__
 #define fn_1_7ACDC_textures(state) ((state)->textures)
 #define fn_1_7ACDC_maps(state) ((state)->maps)
+/* data is the model's 32-bit handle in the loaded file; elsewhere the map head is a host pointer */
 #define fn_1_7ACDC_map(state) ((state)->map)
+#define fn_1_7ACDC_set_map(state, v) ((state)->map = (v))
+#define fn_1_7ACDC_name(n) ((const u8 *)(n))
 #define fn_1_7ACDC_texture_size(state) ((state)->texture_size)
 #define fn_1_7ACDC_map_size(state) ((state)->map_size)
 #else
 #define fn_1_7ACDC_textures(state) (*(void **)&lbl_1_bss_6D770)
 #define fn_1_7ACDC_maps(state) (*(MapList **)&lbl_1_bss_6D774)
-#define fn_1_7ACDC_map(state) (*(u32 *)&lbl_1_bss_6D778)
+#define fn_1_7ACDC_map(state) (*(void **)&lbl_1_bss_6D778)
+#define fn_1_7ACDC_name(n) ((const u8 *)FZGX_MMU_ADDR(n))
+#define fn_1_7ACDC_set_map(state, v) (fn_1_7ACDC_map(state) = (void *)FZGX_MMU_ADDR(v))
 /* lbl_1_bss_6D778's head is a pointer, so the members at retail's +0x20/+0x24 move on LP64 */
 struct fn_1_7ACDC_Bss6D778 {
     void *unk_0;
@@ -2569,10 +2574,10 @@ static inline void fn_1_7ACDC_find_map(LoadState *state, MapList *maps) {
     s32 off;
     s32 i;
     for (i = 0, off = 0; i < maps->count; off += sizeof(struct MapEntry), i++) {
-        const u8 *name = ((struct MapEntry *)((u8 *)maps->entries + off))->name;
+        const u8 *name = fn_1_7ACDC_name(((struct MapEntry *)((u8 *)maps->entries + off))->name);
         if (name[0] == 'C' && name[3] == '_' && name[4] == 'M' &&
             name[5] == 'A' && name[6] == 'P' && name[7] == 0) {
-            fn_1_7ACDC_map(state) = maps->entries[i].data;
+            fn_1_7ACDC_set_map(state, maps->entries[i].data);
             return;
         }
     }

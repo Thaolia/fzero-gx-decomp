@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/memcard_card.h"
 #include "dolphin/gx_wgpipe.h"
 #include "font.h"
@@ -1458,8 +1459,8 @@ void fn_4_2D4(u32 arg0, char *arg1) {
 
 /* fzgx:begin _prolog */
 void _prolog(void) {
-    lbl_4_bss_4 = (uptr)fn_1_45D0(lbl_801A6410, 0xE3C, "option.c", 0x320);
-    lbl_4_bss_8 = (uptr)fn_1_45D0(lbl_801A6410, 0xE3C, "option.c", 0x321);
+    lbl_4_bss_4 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x40), "option.c", 0x320);
+    lbl_4_bss_8 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x40), "option.c", 0x321);
     fn_1_3CF0((void *)(uptr)lbl_4_bss_4, 0x40);
     fn_1_3CF0((void *)(uptr)lbl_4_bss_8, 0x40);
     fn_1_435C(lbl_4_bss_4);

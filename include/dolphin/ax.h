@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "layout_check.h"
+#include "dolphin/ax_profile.h"
 
 typedef struct AXPBMIX {
     u16 vL, vDeltaL, vR, vDeltaR;
@@ -132,17 +133,6 @@ CHECK_OFFSET_FIXED(AXVPB, updateData, 0x34);
 CHECK_OFFSET_FIXED(AXVPB, pb, 0x138);
 CHECK_OFFSET_FIXED(AXVPB, pb.state, 0x146);
 CHECK_SIZE_FIXED(AXVPB, 0x22C);
-
-/* One AX frame of profiling timestamps (OSTime). */
-typedef struct AXPROFILE {
-    s64 axFrameStart;
-    s64 auxProcessingStart;
-    s64 auxProcessingEnd;
-    s64 userCallbackStart;
-    s64 userCallbackEnd;
-    s64 axFrameEnd;
-    u32 axNumVoices;
-} AXPROFILE;
 
 CHECK_SIZE_FIXED(AXPROFILE, 0x38);
 

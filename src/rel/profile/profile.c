@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "rel/profile/data/lbl_16_data_0.h"
 #include "rel/profile/data/lbl_16_bss_B0B8.h"
@@ -2950,8 +2951,8 @@ void _prolog(void) {
     machineText[40] = machine40[0][0];
     fn_1_4BB0();
     fn_8006CE1C(0.0f);
-    drawOrdHeap = (uptr)fn_1_45D0(lbl_801A6410, 0x9BC, "profile.c", 162);
-    lightHeap = (uptr)fn_1_45D0(lbl_801A6410, 0x9BC, "profile.c", 163);
+    drawOrdHeap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x20), "profile.c", 162);
+    lightHeap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x20), "profile.c", 163);
     fn_1_3CF0((void *)drawOrdHeap, 0x20);
     fn_1_3CF0((void *)lightHeap, 0x20);
     fn_1_435C(drawOrdHeap);

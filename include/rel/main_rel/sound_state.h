@@ -4,14 +4,13 @@
 #include "types.h"
 #include "dolphin/ax.h"
 #include "layout_check.h"
+#include "rel/main_rel/sound_system.h"
 
 /* Hand-owned: the state of main_rel's sound.c, its .bss 0x6EA98-0x6F520. Retail defines every
  * object separately (src/rel/main_rel/data/lbl_1_bss_*.c) and sound.c's functions address them off
  * one section base; the matching build's per-function copies are bound to the retail addresses, and
  * outside MWCC they name the typed members below. The generated headers keep their own views of
  * the objects other files share (Obj_1_bss_6EAB4, Obj_1_bss_6EAD0, Obj_1_bss_6F1E4). */
-
-struct ADXTHandle;
 
 /* lbl_1_bss_6EA98. WARNING: compiler-diff device, not original code: under MWCC globals.h's
  * declaration is the sound TU's .bss seen from its base (0x8D0 bytes); MWCC schedules the
@@ -32,17 +31,6 @@ typedef struct SoundWait {
     u32 wait_start;  /* OSTick: when fn_1_A02F0 & co started waiting for the AX callback */
 } SoundWait;
 
-/* the block fn_1_9FFD8 allocates for the two ADX stream players and their work areas */
-typedef struct SoundStreams {
-    struct ADXTHandle *unk_0;
-    struct ADXTHandle *unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u8 unk_10[0x4A248];
-    u8 unk_4A258[0x4A248];
-    u8 unk_944A0[0x3000];
-} SoundStreams;
-
 /* lbl_1_bss_6EAB4 */
 typedef struct SoundControl {
     u32 flags;         /* 1/2: stream 0/1 fading in, 4/8: fading out, 0x20: channel fade (game.c sets 0x2C) */
@@ -56,13 +44,6 @@ typedef struct SoundControl {
     void *work;        /* the 0x28000-byte buffer fn_1_9FFD8 hands fn_80068BFC */
     u32 aram;          /* its ARAM area (ARAlloc), freed by fn_1_A02F0 */
 } SoundControl;
-
-/* lbl_1_bss_6EAD0 */
-typedef struct SoundSystem {
-    SoundStreams *unk_0;
-    u32 unk_4;
-    AXPROFILE profile[32];  /* AXInitProfile */
-} SoundSystem;
 
 /* one voice slot of lbl_1_bss_6F1E4 */
 typedef struct SoundSlot {

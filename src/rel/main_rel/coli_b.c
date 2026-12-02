@@ -1959,15 +1959,6 @@ struct fn_1_207DC_obj {
     u32 unk_7C;
 };
 
-/* fn_1_207DC */
-typedef struct Fn_1_20994_Object {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u8 pad_0C[0x71];
-    u8 unk_7D;
-} Fn_1_20994_Object;
-
 /* fn_1_20A5C */
 typedef struct {
     u8 pad_0[0x8];
@@ -2737,12 +2728,6 @@ typedef struct {
 
 /* fn_1_24A4C */
 typedef Car fn_1_24A4C_Other;
-
-/* fn_1_24A4C */
-typedef struct {
-    u8 pad[0x24];
-    f32 *p24;
-} fn_1_24A4C_Course;
 
 /* fn_1_24A4C */
 struct fn_1_24A4C_lbl_1_rodata_840 {
@@ -5359,7 +5344,7 @@ void fn_1_24A4C(fn_1_24A4C_Car *car) {
     }
     if (!(car->flags58c & 0x10)) {
         y = car->pos.y;
-        if (y < -5000.0f || ((fn_1_24A4C_Course *)lbl_1_bss_3BE0)->p24[0] - 900.0f > y) {
+        if (y < -5000.0f || ((f32 *)lbl_1_bss_3BE0->unk_24)[0] - 900.0f > y) {
             fn_1_25004((void *)car);
         }
     }

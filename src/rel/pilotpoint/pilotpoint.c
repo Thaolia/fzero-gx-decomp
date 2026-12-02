@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "font.h"
@@ -687,10 +688,10 @@ void _prolog(void) {
     lbl_14_bss_14 = (uptr)fn_1_45D0(lbl_801A6410.unk_0, fn_1_7BA08(0x20, 0x20, 0x40), "pilotpoint.c", 787);
     fn_1_7BA48((u8 *)lbl_14_bss_14);
 
-    lbl_14_bss_1C = (uptr)fn_1_45D0(lbl_801A6410.unk_0, 0x173C, "pilotpoint.c", 788);
+    lbl_14_bss_1C = (uptr)fn_1_45D0(lbl_801A6410.unk_0, TASK_POOL_SIZE(0x80), "pilotpoint.c", 788);
     fn_1_3CF0((void *)lbl_14_bss_1C, 0x80);
 
-    lbl_14_bss_20 = (uptr)fn_1_45D0(lbl_801A6410.unk_0, 0x173C, "pilotpoint.c", 789);
+    lbl_14_bss_20 = (uptr)fn_1_45D0(lbl_801A6410.unk_0, TASK_POOL_SIZE(0x80), "pilotpoint.c", 789);
     fn_1_3CF0((void *)lbl_14_bss_20, 0x80);
 
     fn_1_435C(lbl_14_bss_20);

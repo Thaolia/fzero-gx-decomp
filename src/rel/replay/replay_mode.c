@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/game_mode.h"
 
 /* replay_mode.c: the replay scene (fze.replay.rel, one translation unit) */
@@ -504,7 +505,7 @@ static void menu_panel(void) {
 }
 
 void fn_13_BCC(void) {
-    lbl_13_bss_44 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "replay_mode.c", 0x244);
+    lbl_13_bss_44 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "replay_mode.c", 0x244);
     fn_1_3CF0((void *)lbl_13_bss_44, 0x80);
     fn_1_A8F78();
     if (lbl_13_bss_3C != 0) {

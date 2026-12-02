@@ -4518,7 +4518,7 @@ void fn_1_96F20(CarData_96F20 *car);
 s32 fn_1_97174(Fn197174Owner *owner, void *arg1, void *arg2);
 void fn_1_97204(void *arg0, void *arg1);
 void fn_1_9724C(void);
-void fn_1_97288(struct fn_1_97288_Arg0 *arg0, f32 arg1);
+void fn_1_97288(struct fn_1_97288_Arg0 *arg0);
 void fn_1_977BC(Rob *rob, RobView *arg1);
 s16 fn_1_97F1C(Fn197F1CObject *object, s16 index);
 u32 fn_1_97F80(Fn197F80Object *rob, const char *name);

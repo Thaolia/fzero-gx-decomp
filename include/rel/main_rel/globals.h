@@ -433,40 +433,40 @@ extern Obj_1_bss_8B3A0 lbl_1_bss_8B3A0;
 typedef struct {
     u32 unk_0;  // 7 loads, 0 stores
     f32 unk_4;  // 1 loads, 0 stores
-    u32 unk_8;  // 28 loads, 0 stores
+    s32 unk_8;  // 28 loads, 0 stores
     uptr unk_C;  // 40 loads, 0 stores
     u8 pad_10[0x4];
-    u32 unk_14;  // 2 loads, 1 stores
-    u32 unk_18;  // 9 loads, 0 stores
+    uptr unk_14;  // 2 loads, 1 stores
+    s32 unk_18;  // 9 loads, 0 stores
     uptr unk_1C;  // 11 loads, 1 stores
     u8 pad_20[0x4];
-    u32 unk_24;  // 2 loads, 1 stores
+    uptr unk_24;  // 2 loads, 1 stores
     u8 pad_28[0x4];
-    u32 unk_2C;  // 1 loads, 1 stores
+    uptr unk_2C;  // 1 loads, 1 stores
     u8 pad_30[0xC];
-    u32 unk_3C;  // 1 loads, 1 stores
+    uptr unk_3C;  // 1 loads, 1 stores
     u8 pad_40[0x4];
-    u32 unk_44;  // 1 loads, 1 stores
-    u32 unk_48;  // 22 loads, 0 stores
-    u32 unk_4C;  // 1 loads, 0 stores
-    u32 unk_50;  // 1 loads, 0 stores
+    uptr unk_44;  // 1 loads, 1 stores
+    s32 unk_48;  // 22 loads, 0 stores
+    s32 unk_4C;  // 1 loads, 0 stores
+    s32 unk_50;  // 1 loads, 0 stores
     uptr unk_54;  // 40 loads, 1 stores
     u8 pad_58[0x4];
     u32 unk_5C;  // 1 loads, 0 stores
-    u32 unk_60;  // 1 loads, 1 stores
+    uptr unk_60;  // 1 loads, 1 stores
     u32 unk_64;  // 3 loads, 0 stores
     uptr unk_68;  // 6 loads, 1 stores
     u32 unk_6C;  // 1 loads, 0 stores
-    u32 unk_70;  // 2 loads, 1 stores
+    uptr unk_70;  // 2 loads, 1 stores
     u32 unk_74;  // 1 loads, 0 stores
-    u32 unk_78;  // 1 loads, 1 stores
+    uptr unk_78;  // 1 loads, 1 stores
     u8 pad_7C[0x1];
     u8 unk_7D;  // 11 loads, 0 stores
     u8 pad_7E[0x2];
     uptr unk_80;  // 5 loads, 1 stores
     uptr unk_84;  // 2 loads, 1 stores
     u32 unk_88;  // 1 loads, 0 stores
-    u32 unk_8C;  // 1 loads, 1 stores
+    uptr unk_8C;  // 1 loads, 1 stores
     uptr unk_90;  // 10 loads, 1 stores
     u32 unk_94;  // 1 loads, 0 stores
     uptr unk_98;  // 2 loads, 1 stores
@@ -478,13 +478,13 @@ typedef struct {
     uptr unk_B0;  // 2 loads, 1 stores
     u32 unk_B4;  // 6 loads, 0 stores
     uptr unk_B8;  // 4 loads, 1 stores
-    u32 unk_BC;  // 5 loads, 1 stores
+    s16 **unk_BC;  // 5 loads, 1 stores
     f32 unk_C0;  // 1 loads, 0 stores
     f32 unk_C4;  // 1 loads, 0 stores
     f32 unk_C8;  // 1 loads, 0 stores
     f32 unk_CC;  // 1 loads, 0 stores
-    u32 unk_D0;  // 3 loads, 0 stores
-    u32 unk_D4;  // 2 loads, 0 stores
+    s32 unk_D0;  // 3 loads, 0 stores
+    s32 unk_D4;  // 2 loads, 0 stores
 } Obj_1_bss_3BE0_Target;
 #endif
 extern Obj_1_bss_3BE0_Target *lbl_1_bss_3BE0;

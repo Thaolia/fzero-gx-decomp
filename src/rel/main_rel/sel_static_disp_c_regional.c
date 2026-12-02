@@ -694,6 +694,7 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
 
 /* fzgx:begin fn_1_14E2DC noprologue */
 #include "types.h"
+#include "mmu_addr.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -868,7 +869,7 @@ typedef struct fn_1_151668_StaticDisp {
 typedef unsigned short u16;
 
 typedef struct {
-void *value;
+u32 value;
 } Val;
 
 typedef struct {
@@ -1363,7 +1364,7 @@ extern f32 lbl_8006D188(s32 value);
 
 /* the part record's model pointer chain (+0x344, +0x8, +0x0), as fn_1_14DEC8 and fn_1_14E09C read it */
 typedef struct {
-    void *value;
+    u32 value;
 } fn_1_14E2DC_Val;
 typedef struct {
     u8 pad_0[0x8];
@@ -1391,7 +1392,7 @@ static inline void fn_1_14E2DC_body(void *arg0, void **arg1, void **arg2, s16 ar
     obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
     for (i = 0; (u32)i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            value = ((fn_1_14E2DC_Ref *)obj->handle[0])->value->value;
+            value = (void *)FZGX_MMU_ADDR(((fn_1_14E2DC_Ref *)obj->handle[0])->value->value);
             if (value != 0) {
                 fn_80072558();
                 fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
@@ -1456,7 +1457,7 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
         obj = slot;
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = ((fn_1_14E2DC_Ref *)obj->handle[0])->value->value;
+                value = (void *)FZGX_MMU_ADDR(((fn_1_14E2DC_Ref *)obj->handle[0])->value->value);
                 if (value != 0) {
                     lbl_8006E0A4(cockpit_point);
                     fn_80072558();
@@ -1482,7 +1483,7 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
         entry = parts;
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 2) {
-                value = ((fn_1_14E2DC_Ref *)slot->handle[0])->value->value;
+                value = (void *)FZGX_MMU_ADDR(((fn_1_14E2DC_Ref *)slot->handle[0])->value->value);
                 if (value != 0) {
                     lbl_8006E0A4(booster_point);
                     fn_80072558();
@@ -1558,7 +1559,7 @@ static inline void drawKind0(void *arg0, void **arg1, void **argB, s16 arg3, int
     obj = (StaticDispRecord *)((u8 *)arg0 + arg3 * sizeof(void *));
     for (; (u32)i < 3; i++) {
         if (fn_1_14F344(*entry) == 0) {
-            value = ((Ref *)obj->handle[0])->value->value;
+            value = (void *)FZGX_MMU_ADDR(((Ref *)obj->handle[0])->value->value);
             if (value != 0) {
                 fn_80072558();
                 fn_1_151C3C(0, *(s16 *)((u8 *)arg0 + i * sizeof(StaticDispRecord)));
@@ -1615,7 +1616,7 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
         obj = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 1) {
-                value = ((Ref *)obj->handle[0])->value->value;
+                value = (void *)FZGX_MMU_ADDR(((Ref *)obj->handle[0])->value->value);
                 if (value != 0) {
                     lbl_8006E0A4(arg1);
                     fn_80072558();
@@ -1643,7 +1644,7 @@ static inline void drawKinds(void *arg0, void *arg1, void *argB, s16 arg2, int a
         obj2 = (StaticDispRecord *)((u8 *)arg0 + arg2 * sizeof(void *));
         for (i = 0; (u32)i < 3; i++) {
             if (fn_1_14F344(*entry) == 2) {
-                value = ((Ref *)obj2->handle[0])->value->value;
+                value = (void *)FZGX_MMU_ADDR(((Ref *)obj2->handle[0])->value->value);
                 if (value != 0) {
                     lbl_8006E0A4(argB);
                     fn_80072558();
@@ -1851,7 +1852,7 @@ typedef struct fn_1_151668_StaticDisp {
 typedef unsigned short u16;
 
 typedef struct {
-void *value;
+u32 value;
 } Val;
 
 typedef struct {

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "layout_check.h"
 #include "rel/interview/globals.h"
@@ -2692,9 +2693,9 @@ void _prolog(void) {
     bss = (PrologBss *)&lbl_17_bss_0;
     state = &lbl_1_bss_525C;
     IV_BSS(bss, unk_10, lbl_17_bss_10) = (uptr)state;
-    IV_BSS(bss, unk_14, lbl_17_bss_14) = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, (const char *)lbl_17_data_63E50, 0x240);
+    IV_BSS(bss, unk_14, lbl_17_bss_14) = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), (const char *)lbl_17_data_63E50, 0x240);
     gp = &lbl_801A6410;
-    IV_BSS(bss, unk_18, lbl_17_bss_18.unk_0) = (uptr)fn_1_45D0(*gp, 0x173C, (const char *)lbl_17_data_63E50, 0x241);
+    IV_BSS(bss, unk_18, lbl_17_bss_18.unk_0) = (uptr)fn_1_45D0(*gp, TASK_POOL_SIZE(0x80), (const char *)lbl_17_data_63E50, 0x241);
     fn_1_3CF0((void *)IV_BSS(bss, unk_14, lbl_17_bss_14), 0x80);
     fn_1_3CF0((void *)IV_BSS(bss, unk_18, lbl_17_bss_18.unk_0), 0x80);
     fn_1_47F74(0x8C);

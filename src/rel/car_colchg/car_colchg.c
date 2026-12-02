@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rel/main_rel/task_pool.h"
 #include "game/main_rel/car_types.h"
 
 /* car_colchg.c: the machine color-change test scene (fze.car_colchg.rel, one translation unit) */
@@ -191,9 +192,9 @@ void _prolog(void) {
     }
     lbl_9_bss_0 = fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "car_colchg.c", 0x96);
     fn_1_7BA48((u8 *)lbl_9_bss_0);
-    lbl_9_bss_C = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x97);
+    lbl_9_bss_C = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "car_colchg.c", 0x97);
     fn_1_3CF0((void *)lbl_9_bss_C, 0x80);
-    lbl_9_bss_10 = (uptr)fn_1_45D0(lbl_801A6410, 0x173C, "car_colchg.c", 0x98);
+    lbl_9_bss_10 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "car_colchg.c", 0x98);
     fn_1_3CF0((void *)lbl_9_bss_10, 0x80);
     fn_1_5124(lbl_9_bss_C, lbl_9_bss_10);
     lbl_1_bss_970.unk_0 = 0;
