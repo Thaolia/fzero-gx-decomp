@@ -5939,34 +5939,6 @@ void fn_1_9D3E8(void *arg0, void *arg1, void *arg2) {
 
 /* fzgx:begin fn_1_9D420 */
 
-/* a placed object's skeletal animator (+0x38) */
-typedef struct {
-    u32 unk_0;
-    void *unk_4;
-    u8 pad_8[0x4];
-    u8 *unk_C;
-} fn_1_9D420_Animator;
-
-typedef struct {
-    u8 pad_0[0x4];
-    char *unk_4;
-} fn_1_9D420_Lod;
-
-typedef struct {
-    u8 pad_0[0x8];
-    fn_1_9D420_Lod *unk_8;
-} fn_1_9D420_SceneObject;
-
-/* a placed object (0x40 bytes) */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x4];
-    fn_1_9D420_SceneObject *unk_8;
-    u8 pad_C[0x2C];
-    fn_1_9D420_Animator *unk_38;
-    u8 pad_3C[0x4];
-} fn_1_9D420_Object;
-
 typedef struct {
     char *unk_0;
     u32 unk_4;
@@ -6011,13 +5983,13 @@ u8 fn_1_9D420__fzgx_pool_gap_2CB8C[0x2CC38 - 0x2CB8C] = {1};
 
 /* looks up the entry named "M<n>" (n from byte 8 of the animator's +0xC record) in its skeleton's +0x24 table
  * and passes its index to fn_1_4270C, index 0 when there is no such entry */
-static inline void fn_1_9D420_motion(fn_1_9D420_Animator *anim) {
+static inline void fn_1_9D420_motion(ColiSub54C *anim) {
     fn_1_9D420_Skeleton *skel;
     char key[3];
     u32 index;
     u8 c;
 
-    c = anim->unk_C[8];
+    c = ((u8 *)anim->unk_C)[8];
     skel = anim->unk_4;
     key[0] = 'M';
     key[1] = c + '0';
@@ -6029,7 +6001,7 @@ static inline void fn_1_9D420_motion(fn_1_9D420_Animator *anim) {
     fn_1_4270C(skel, NULL, index & 0xFFFF);
 }
 
-void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
+void fn_1_9D420(ColiSub54 *obj, s32 count) {
     s32 skl_size;
     s32 mta_size;
     LoadFile info;
@@ -6048,10 +6020,10 @@ void fn_1_9D420(fn_1_9D420_Object *obj, s32 count) {
     lbl_1_bss_6EA78 = (uptr)fn_1_4630(lbl_801A6410, 5 * sizeof(void *), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D3);
     lbl_1_bss_6EA7C = (uptr)fn_1_4630(lbl_801A6410, 5 * sizeof(void *), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8D4);
     for (i = 0; i < count; i++, obj++) {
-        if ((obj->unk_0 & 0x1000) && obj->unk_38 != NULL) {
+        if ((obj->flags & 0x1000) && obj->unk_38 != NULL) {
             for (j = 0; j < 5; j++) {
                 name = fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C[j].unk_0;
-                model = obj->unk_8->unk_8->unk_4;
+                model = obj->unk_8->frames->name;
                 nlen = (u32)strlen(name);
                 mlen = (u32)strlen(model);
                 diff = mlen - nlen;
