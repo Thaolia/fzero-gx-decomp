@@ -26,6 +26,21 @@ then checks the actual Ninja objects too. Failed integration restores the files
 it changed and rebuilds the previous tree. Commit the tooling, source, headers,
 splits, units and provenance together; never push.
 
+## Hand-owned units (2026-12-02)
+
+`--regenerate` rebuilds each unit's `.c` and header from the retail bytes, which
+overwrites every hand edit (portable types, host views, retyped tables, text
+conversions). `state/dataimports/hand_owned.json` lists the saved *sources* whose
+text is owned by hand; regenerate (full or `--symbols`) leaves every member of
+those sources alone and prints `regenerate: N symbols in hand-owned sources left
+untouched` on stderr. It was populated by regenerating every unit the port branch
+edited into a scratch directory and listing each whose output differed from the
+tree (391 sources, including units whose generation already failed against the
+hand-edited headers, and two whose source file no longer exists). When you edit a
+data unit or its `data/*.h` by hand, add its source (the `source` field of its
+entry in `GFZE01.json`) to the list. A hand-owned unit is still verified by the
+normal build and hash check; it just is not reproduced from the recipes.
+
 ## Group retries (2026-11-04)
 
 Contiguous unowned objects are grouped into one compile, so one bad member used

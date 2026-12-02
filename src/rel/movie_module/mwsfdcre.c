@@ -5,6 +5,7 @@
 #include "fzgx_run.h"
 #include "sofdec/mwsfdlib_state.h"
 #include "sofdec/mws_player.h"
+#include "sofdec/mws_create.h"
 
 typedef void *SfdCallbackObject;
 
@@ -34,17 +35,6 @@ struct mwsfdcre____rodata_0 {
     const char reset_error_callback_failed[53];
 };
 
-typedef struct SfdMpvParameters {
-    s32 chroma_width;
-    s32 chroma_height;
-    s32 width;
-    s32 height;
-    s32 reference_buffer;
-    s32 maximum_width;
-    int maximum_height;
-    s32 frame_count;
-    s32 frame_buffer;
-} SfdMpvParameters;
 
 
 typedef struct MovieRequest {
@@ -58,11 +48,6 @@ typedef struct MovieRequest {
 
 typedef void (*MwsFreeFn)(void *object, void *memory);
 
-typedef struct SfdTransportInterface SfdTransportInterface;
-
-typedef struct SfdTransportSetup {
-    const SfdTransportInterface *entries[9];
-} SfdTransportSetup;
 
 typedef struct MwsPlayerInterface {
     void *reserved[3];
@@ -96,28 +81,7 @@ typedef char mwscre_players_check[__builtin_offsetof(MwsLibraryWork, players) ==
 typedef char mwscre_reserved_check[__builtin_offsetof(MwsLibraryWork, reserved_034) + 0x4 == MWS_WORD_USE_PICTURE_USER_DATA * 4 ? 1 : -1];
 #endif
 
-typedef struct MwsPlayerInterfaceTable {
-    void *reserved[3];
-    void (*functions[14])(void);
-} MwsPlayerInterfaceTable;
 
-typedef struct SfdBufferCreateConfig {
-    const SfdTransportSetup *transport_setup;
-    unsigned char *memory;
-    int buffer_sizes[7];
-    int field_24;
-    int ring_alignment;
-} SfdBufferCreateConfig;
-
-typedef struct SfdCreateConfig {
-    SfdBufferCreateConfig buffer;
-    int picture_user_buffer_minimum;
-    int maximum_width;
-    int maximum_height;
-    int video_output_format;
-    unsigned char *handle_memory;
-    int handle_memory_size;
-} SfdCreateConfig;
 
 typedef struct MwsReferenceBuffers {
     void *buffers[2];
@@ -176,7 +140,11 @@ extern void fn_12_356E8(MwsPlayer *player, int mode);
 extern SJ *fn_12_354BC(MwsPlayer *player);
 extern int fn_12_35418(MwsPlayer *player);
 extern void fn_12_353FC(MwsPlayer *player);
+#ifdef __MWERKS__
 extern MwsPlayerInterfaceTable lbl_12_data_D38;
+#else
+#include "rel/movie_module/data/lbl_12_data_D38.h"
+#endif
 extern void fn_12_3ABE0(void);
 extern void fn_12_3AA58(void);
 extern void mwSfdDestroy(MwsPlayer *player);
@@ -855,6 +823,7 @@ static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_140[]
 static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_178[] = "E02120502: mwsfcre_AttachPicUsrBuf(): usrdatbuf is short.";
 
 
+#ifdef __MWERKS__
 static MwsPlayerInterfaceTable fn_12_3763C__fn_12_3763C_lbl_12_data_D38 = {
     {0, 0, 0},
     {fn_12_3ABE0, fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930, (void (*)(void))fn_12_3901C,
@@ -873,6 +842,16 @@ static SfdCreateConfig fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC 
 static SfdMpvParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110 = {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0};
 static SfdAdxtParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134 = {0x5DCC, 0x120, 0, 2, 0xBB80, 0xC1C0, 0};
 static s32 fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 = 0x800;
+#else
+/* views of lbl_12_data_D38 itself (its data unit holds the same values) */
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38 (lbl_12_data_D38.table)
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_44 (lbl_12_data_D38.create[0])
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_88 (lbl_12_data_D38.create[1])
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC (lbl_12_data_D38.create[2])
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110 (lbl_12_data_D38.mpv)
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134 (lbl_12_data_D38.adxt)
+#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 (lbl_12_data_D38.ring_alignment)
+#endif
 
 static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0;
 #ifdef __MWERKS__

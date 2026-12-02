@@ -8,7 +8,7 @@ extern const f32 lbl_1_rodata_F30;
 extern const f32 lbl_1_rodata_F34;
 extern const f32 lbl_1_rodata_F38;
 
-void *fn_1_41BDC(MotaList *data, s32 index);
+MotaTrack *fn_1_41BDC(MotaList *data, s32 index);
 MotaKey *fn_1_42044(MotaList *data, s32 track);
 MotaKey *fn_1_42254(MotaList *data, s32 track);
 void fn_1_42458(SigData *dst, const SigData *src);
@@ -473,7 +473,7 @@ void *fn_1_41B18(MotaList *obj, s32 track, s32 index) {
     MotaEntry *node;
     int i;
 
-    result = (MotaTrack *)fn_1_41BDC(obj, track);
+    result = fn_1_41BDC(obj, track);
     if ((obj->unk_02 & 1) != 0) {
         return (char *)result->unk_04 + index * sizeof(MotaEntry);
     }
@@ -487,13 +487,14 @@ void *fn_1_41B18(MotaList *obj, s32 track, s32 index) {
 /* fzgx:end fn_1_41B18 */
 
 /* fzgx:begin fn_1_41BDC */
-void *fn_1_41BDC(MotaList *data, s32 index) {
+MotaTrack *fn_1_41BDC(MotaList *data, s32 index) {
     if (index < data->unk_26) {
         return data->unk_28 + index;
     }
 
     if (data->unk_34 == 0) {
-        return data;
+        /* retail returns the list itself when index is past the inline tracks and there is no extension: never a valid track */
+        return (MotaTrack *)data;
     }
 
     return data->unk_34 + (index - data->unk_4C);

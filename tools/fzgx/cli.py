@@ -6,6 +6,7 @@ import argparse
 import json
 import hashlib
 import os
+import sys
 import time
 from pathlib import Path
 from typing import List, Optional
@@ -51,6 +52,15 @@ def cmd_data_import(a, p):
             names = [key for key, r in saved.items() if (r['module'], r['source']) in sources]
         else:
             names = list(saved)
+        # Hand-edited units keep their text: regenerate would rewrite them from the retail bytes.
+        owned = dataimport.hand_owned_sources()
+        kept = [n for n in names if saved[n]['source'] not in owned]
+        if len(kept) != len(names):
+            print(f'regenerate: {len(names) - len(kept)} symbols in hand-owned sources left untouched '
+                  '(state/dataimports/hand_owned.json)', file=sys.stderr)
+        names = kept
+        if not names:
+            return 0
         recipes = {key: recipes.get(r['symbol'], r.get('recipe')) for key, r in saved.items()}
     if not names:
         raise ValueError('provide data symbols, --recipes, or --inventory')

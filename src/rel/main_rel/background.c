@@ -200,6 +200,16 @@ typedef struct { u32 a; void *b; void *c; } BurnerResourceData;
 
 typedef ColiGroup BurnerSavedResource;
 
+#ifndef __MWERKS__
+#include "rel/main_rel/data/lbl_1_data_2CB8C.h"
+#include "rel/main_rel/data/lbl_1_data_2CBDC.h"
+typedef union { BurnerResourceData v; } BurnerResourceView;
+typedef union { BurnerSavedResource v; } BurnerSavedView;
+_Static_assert(sizeof(BurnerResourceData) <= sizeof(ColiElem)
+    && __builtin_offsetof(BurnerResourceData, b) == __builtin_offsetof(ColiElem, unk_4)
+    && __builtin_offsetof(BurnerResourceData, c) == __builtin_offsetof(ColiElem, unk_8), "burner element view");
+#endif
+
 typedef struct {
     u32 x;
     u32 y;
@@ -1189,9 +1199,6 @@ extern sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value)
 #ifdef __MWERKS__
 extern u8 lbl_1_data_2CB8C__fzgx_offset_0[];
 extern u8 lbl_1_data_2CBDC__fzgx_offset_0[];
-#else
-extern u8 lbl_1_data_2CB8C__fzgx_offset_0[] __asm__("lbl_1_data_2CB8C");
-extern u8 lbl_1_data_2CBDC__fzgx_offset_0[] __asm__("lbl_1_data_2CBDC");
 #endif
 extern BurnerSavedResource lbl_1_bss_6EA58;
 extern BurnerSavedResource lbl_1_bss_6EA68;
@@ -5123,9 +5130,14 @@ static union { struct { u32 w_0[2]; void *p_8[1]; u32 w_C[164]; } r; u32 w[167];
     0x0, 0x1, 0x447A0000, 0x44FA0000, 0x6261636B, 0x67726F75, 0x6E642E63, 0x0,
     0x25732573, 0x2E74706C, 0x2E6C7A00, 0x62672F00, 0x25732573, 0x2E676D61, 0x2E6C7A00}
 }};
+#ifdef __MWERKS__
 static union { struct { u32 w_0[1]; void *p_4[1]; u32 w_8[1]; } r; u32 w[3]; BurnerResourceData v; } fzgx_pool_init_fzgx_obj_burner_res_a = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0}
 }};
+#else
+/* element 0 of the owner's course elements: the host pointer width gives it its own stride */
+#define fzgx_pool_init_fzgx_obj_burner_res_a (*(BurnerResourceView *)&lbl_1_data_2CB8C.elems[0])
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[2]; void *p_8[1]; u32 w_C[3]; void *p_18[1]; u32 w_1C[3]; void *p_28[1];
@@ -5136,12 +5148,21 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x43700000, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0, 0x43960000, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0,
     0x443B8000, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0, 0x447A0000}
 }};
+#ifdef __MWERKS__
 static union { struct { u32 w_0[2]; void *p_8[1]; u32 w_C[1]; } r; u32 w[4]; BurnerSavedResource v; } fzgx_pool_init_fzgx_obj_burner_saved_a = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x41, 0x4}, {lbl_1_data_2CB8C__fzgx_offset_0}, {0x0}
 }};
+#else
+#define fzgx_pool_init_fzgx_obj_burner_saved_a (*(BurnerSavedView *)&lbl_1_data_2CB8C.group)
+#endif
+#ifdef __MWERKS__
 static union { struct { u32 w_0[1]; void *p_4[1]; u32 w_8[1]; } r; u32 w[3]; BurnerResourceData v; } fzgx_pool_init_fzgx_obj_burner_res_b = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0}
 }};
+#else
+/* element 0 of the owner's course elements: the host pointer width gives it its own stride */
+#define fzgx_pool_init_fzgx_obj_burner_res_b (*(BurnerResourceView *)&lbl_1_data_2CBDC.elems[0])
+#endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {
         u32 w_0[2]; void *p_8[1]; u32 w_C[3]; void *p_18[1]; u32 w_1C[3]; void *p_28[1];
@@ -5152,9 +5173,13 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x43160000, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0, 0x437A0000, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0,
     0x43FA0000, 0x0}, {lbl_1_data_2C86C__fzgx_offset_0}, {0x0, 0x442F0000}
 }};
+#ifdef __MWERKS__
 static union { struct { u32 w_0[2]; void *p_8[1]; u32 w_C[1]; } r; u32 w[4]; BurnerSavedResource v; } fzgx_pool_init_fzgx_obj_burner_saved_b = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x41, 0x4}, {lbl_1_data_2CBDC__fzgx_offset_0}, {0x0}
 }};
+#else
+#define fzgx_pool_init_fzgx_obj_burner_saved_b (*(BurnerSavedView *)&lbl_1_data_2CBDC.group)
+#endif
 
 #define BURNER_GROUP_A 25
 #define BURNER_GROUP_B 42

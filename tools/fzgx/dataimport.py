@@ -874,6 +874,12 @@ def validate(p, record, obj):
         raise ValueError(f'initialized bytes differ at {offset:#x}')
 
 
+def hand_owned_sources():
+    """Saved data-import sources that were edited by hand; regenerate must not touch them."""
+    path = ROOT / 'state/dataimports/hand_owned.json'
+    return set(json.loads(path.read_text())['sources']) if path.exists() else set()
+
+
 def import_data(p, names, apply=False, recipes=None, regenerate=False):
     scratch = STATE_DIR / 'dataimport'
     scratch.mkdir(parents=True, exist_ok=True)

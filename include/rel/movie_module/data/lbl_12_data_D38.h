@@ -2,7 +2,21 @@
 #define DATA_LBL_12_DATA_D38_H
 
 #include "types.h"
+#include "sofdec/mws_create.h"
+#include "sofdec/sfd_adxt.h"
 
+#ifndef __MWERKS__
+/* Outside MWCC the object has its real members, so mwsfdcre.c's accesses to the presets and codec
+ * parameters (retail +0x44..+0x154) hit this storage. Offsets: the data unit checks them. */
+typedef struct {
+    MwsPlayerInterfaceTable table;
+    SfdCreateConfig create[3];
+    SfdMpvParameters mpv;
+    SfdAdxtParameters adxt;
+    s32 ring_alignment;
+    s32 at_154;
+} Data_lbl_12_data_D38;
+#else
 /* Reserved interface slots: pointer-sized, as the readers declare them. */
 typedef struct {
     void *at_0;
@@ -92,6 +106,7 @@ typedef struct {
     u32 at_150;
     u32 at_154;
 } Data_lbl_12_data_D38;
+#endif
 extern Data_lbl_12_data_D38 lbl_12_data_D38;
 
 #endif

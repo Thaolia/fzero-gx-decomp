@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/coli_work.h"
@@ -443,7 +444,7 @@ void fn_1_DCFA4(uptr arg0) {
         lbl_8006E1B0(&loc_74, &screen2);
         lbl_8006DCA4();
         fn_80072558();
-        color = *(u32 *)(p_lbl_1_rodata_6780+0x2c);
+        color = FZGX_BE32_WORD(*(u32 *)(p_lbl_1_rodata_6780+0x2c));  /* the pool's f32 bits are the RGBA bytes; the callee reads them as bytes */
         fn_1_57810(2, &screen1, &color);
         psvec_sub(&loc_74, (void *)(arg0+0x54), &delta1);
         lbl_8006D784(&m1);

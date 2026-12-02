@@ -1224,12 +1224,8 @@ u32 fn_1_D8F4C(s32 index, FnInput *input) {
 /* fzgx:end fn_1_D8F4C */
 
 /* fzgx:begin fn_1_D8FC4 */
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x4];
-    u32 unk_8;
-    u8 pad_C[0xA0];
-} fn_1_D8FC4_Entry;
+/* the 0xAC-byte light entries; the light pointer fills an 8-byte slot on LP64 */
+typedef LightClothEntry fn_1_D8FC4_Entry;
 
 typedef struct {
     u8 pad_0[0x6D4];
@@ -1237,43 +1233,43 @@ typedef struct {
     fn_1_D8FC4_Entry unk_6D8[1];
 } fn_1_D8FC4_Container;
 
-s32 fn_1_D8FC4(s32 arg0, s32 arg1) {
+s32 fn_1_D8FC4(s32 arg0, void *arg1) {
     fn_1_D8FC4_Container *base = (fn_1_D8FC4_Container *)lbl_1_data_2A7E0.unk_3C;
 
     switch (arg0) {
     case 0:
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x40000000;
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x10000000;
-        base->unk_6D8[base->unk_6D4].unk_0 = arg1;
+        base->unk_6D8[base->unk_6D4].flags |= 0x40000000;
+        base->unk_6D8[base->unk_6D4].flags |= 0x10000000;
+        base->unk_6D8[base->unk_6D4].light.ptr = arg1;
         base->unk_6D4 += 1;
         if (base->unk_6D4 >= 0x20) {
             OSPanic("bg_san.c", 0x4E7, "SPOT LIGHT OVER!");
         }
         break;
     case 1:
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x40000000;
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x20000000;
-        base->unk_6D8[base->unk_6D4].unk_0 = arg1;
+        base->unk_6D8[base->unk_6D4].flags |= 0x40000000;
+        base->unk_6D8[base->unk_6D4].flags |= 0x20000000;
+        base->unk_6D8[base->unk_6D4].light.ptr = arg1;
         base->unk_6D4 += 1;
         if (base->unk_6D4 >= 0x20) {
             OSPanic("bg_san.c", 0x4EE, "SPOT LIGHT OVER!");
         }
         break;
     case 2:
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x40000000;
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x10000000;
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x08000000;
-        base->unk_6D8[base->unk_6D4].unk_0 = arg1;
+        base->unk_6D8[base->unk_6D4].flags |= 0x40000000;
+        base->unk_6D8[base->unk_6D4].flags |= 0x10000000;
+        base->unk_6D8[base->unk_6D4].flags |= 0x08000000;
+        base->unk_6D8[base->unk_6D4].light.ptr = arg1;
         base->unk_6D4 += 1;
         if (base->unk_6D4 >= 0x20) {
             OSPanic("bg_san.c", 0x4F6, "SPOT LIGHT OVER!");
         }
         break;
     case 3:
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x40000000;
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x20000000;
-        base->unk_6D8[base->unk_6D4].unk_8 |= 0x08000000;
-        base->unk_6D8[base->unk_6D4].unk_0 = arg1;
+        base->unk_6D8[base->unk_6D4].flags |= 0x40000000;
+        base->unk_6D8[base->unk_6D4].flags |= 0x20000000;
+        base->unk_6D8[base->unk_6D4].flags |= 0x08000000;
+        base->unk_6D8[base->unk_6D4].light.ptr = arg1;
         base->unk_6D4 += 1;
         if (base->unk_6D4 >= 0x20) {
             OSPanic("bg_san.c", 0x4FE, "SPOT LIGHT OVER!");

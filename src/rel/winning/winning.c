@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/task_pool.h"
 #include "font.h"
@@ -160,8 +161,15 @@ typedef struct StageInfo {
     StageDst *unk_54;
 } StageInfo;
 
+/* Obj_1_data_2A7E0 (the owner, globals.h) holds pointers before unk_3C: 0x50 where pointers are 8 bytes;
+   src/rel/main_rel/data/lbl_1_data_2A7E0.c checks it */
+#if FZGX_RETAIL_LAYOUT
+#define STAGE_INFO_AT 0x3C
+#else
+#define STAGE_INFO_AT 0x50
+#endif
 typedef struct StageData {
-    u8 pad_0[0x3C];
+    u8 pad_0[STAGE_INFO_AT];
     StageInfo *info;
 } StageData;
 

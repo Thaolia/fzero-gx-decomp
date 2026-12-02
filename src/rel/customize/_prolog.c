@@ -910,7 +910,7 @@ extern char *lbl_3_data_630[6];
 
 #include "fzgx_run.h"
 extern f32 lbl_3_rodata_0[];
-extern f32 lbl_3_rodata_44[45];
+extern f32 lbl_3_rodata_44[1];  /* one f32 (lbl_3_rodata_0.c), read as [0] */
 extern const u32 lbl_3_rodata_58;
 extern const f32 lbl_3_rodata_5C;
 extern const f32 lbl_3_rodata_60;
@@ -1191,7 +1191,7 @@ extern void fn_3_11FB4(u8, u8, uptr);
 extern u8 lbl_3_data_1814[208];
 struct fn_3_3AE8_MenuEntry;
 extern void fn_3_3AE8(s16, struct fn_3_3AE8_MenuEntry *, s16);
-extern f32 lbl_3_rodata_44[45];
+extern f32 lbl_3_rodata_44[1];  /* one f32 (lbl_3_rodata_0.c), read as [0] */
 extern void fn_8006CE1C(f32 arg0);
 extern u32 lbl_3_rodata_248[6];
 extern u32 lbl_3_bss_6DD78[42];
@@ -5502,7 +5502,7 @@ void fn_3_5C8C(void) {
 /* fzgx:end fn_3_5C8C */
 
 /* fzgx:begin fn_3_5CBC */
-extern f32 lbl_3_rodata_44[45];
+extern f32 lbl_3_rodata_44[1];  /* one f32 (lbl_3_rodata_0.c), read as [0] */
 extern void fn_8006CE1C(f32);
 
 void fn_3_5CBC(void) {

@@ -8,6 +8,7 @@
 #include "game/vec3.h"
 #include "dolphin/gx.h"
 #include "lc_mtx.h"
+#include "fzgx_endian.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/bg_cas_d_work.h"
 
@@ -1916,7 +1917,7 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
     fn_1_435C(arg1);
     fn_1_3F8C( (char *)(u8 *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8_1A0)), (void *)(u32 (*)(void))(fn_1_1018BC), (void *)(u32)(0), 5);
     p->unk_14 = 1;
-    d = *(u32 *)(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104);
+    d = FZGX_BE32_LOAD(((u8 *)fn_1_101348__fzgx_pool_data_lbl_1_data_3EFB8) + p->unk_8 * 0x104);
     idx = (p->unk_4 + d) % d;
     p->unk_4 = idx;
     obj = *(u32 **)(((u8 *)p->unk_10) + 8) ;

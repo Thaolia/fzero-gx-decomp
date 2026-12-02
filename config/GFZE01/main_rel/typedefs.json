@@ -179,6 +179,12 @@
  "lbl_1_bss_8FD68": {
   "type": "f32[4][4]"
  },
+ "lbl_1_data_35654": {
+  "type": "f32[132]"
+ },
+ "lbl_1_data_35864": {
+  "type": "f32[75]"
+ },
  "lbl_1_bss_8E518": {
   "type": "struct SelStaticDispBss"
  },

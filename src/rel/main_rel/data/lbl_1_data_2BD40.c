@@ -1216,26 +1216,13 @@ __declspec(section ".data") u8 lbl_1_data_2CB60[0x2C] __attribute__((aligned(8))
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2CB8C lbl_1_data_2CB8C __attribute__((aligned(4))) = {
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x43700000U,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x43960000U,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x443B8000U,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x447A0000U,
-    0x00000041U,
-    0x00000004U,
-    (u8 *)&lbl_1_data_2CB8C,
-    0x00000000U
+    {
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x43700000U},
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x43960000U},
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x443B8000U},
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x447A0000U},
+    },
+    {0x00000041U, 0x00000004U, lbl_1_data_2CB8C.elems, 0}
 };
 #pragma explicit_zero_data reset
 
@@ -1244,26 +1231,13 @@ __declspec(section ".data") Data_lbl_1_data_2CB8C lbl_1_data_2CB8C __attribute__
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2CBDC lbl_1_data_2CBDC __attribute__((aligned(4))) = {
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x43160000U,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x437A0000U,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x43FA0000U,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2C86C,
-    0x00000000U,
-    0x442F0000U,
-    0x00000041U,
-    0x00000004U,
-    (u8 *)&lbl_1_data_2CBDC,
-    0x00000000U
+    {
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x43160000U},
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x437A0000U},
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x43FA0000U},
+        {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x442F0000U},
+    },
+    {0x00000041U, 0x00000004U, lbl_1_data_2CBDC.elems, 0}
 };
 #pragma explicit_zero_data reset
 
