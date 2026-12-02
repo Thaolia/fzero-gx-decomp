@@ -5,6 +5,7 @@
 #include "rel/interview/globals.h"
 #include "rel/interview/interview_state.h"
 #include "rel/interview/interview_rodata.h"
+#include "fzgx_f64_words.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/game_task.h"
@@ -2854,10 +2855,10 @@ void fn_17_2B4(void) {
 typedef void (*InterviewFunc)(void);
 
 typedef struct fn_17_394_InterviewEntry {
-    u32 unk_0;
+    uptr unk_0;
     InterviewFunc func;
-    u32 value_8;
-    u32 value_c;
+    uptr value_8;
+    uptr value_c;
 } fn_17_394_InterviewEntry;
 
 void fn_17_394(void) {
@@ -19534,7 +19535,7 @@ static inline Obj_17_bss_D8_AtC *slot_ptr(void *db, u32 offset) {
             node->unk_B0 = flat; \
             break; \
         default: { \
-            f64 seat_x = ((f64 *)rod)[0x20] - row_x; \
+            f64 seat_x = FZGX_F64_PAIR(rod, 0x20) - row_x; \
             f32 seat_ac = (*((8) + rod)); \
             f32 seat_z = rod[0x3E] - row_z; \
             node->unk_A8 = seat_x; \

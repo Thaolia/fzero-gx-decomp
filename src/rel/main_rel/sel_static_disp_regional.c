@@ -8,6 +8,7 @@
 #include "font.h"
 #include "rel/main_rel/custom_memcard.h"
 #include "rel/main_rel/burner.h"
+#include "rel/main_rel/data/lbl_1_data_28060.h"
 #include "fpscr_trunc.h"
 #include "rel/main_rel/game_mode.h"
 

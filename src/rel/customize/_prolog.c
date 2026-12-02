@@ -3713,8 +3713,8 @@ __declspec(section ".fzgxpool") static void fn_3_3AE8_pool_prime10(void) {
 }
 static const u32 fn_3_3AE8_pool_table11[16] = {0x43900000, 0x3DA3D70A, 0x41200000, 0x43B00000, 0xA0505000, 0xA0A0A000, 0xFFFFFF00, 0x70707000, 0x00000000, 0x70707000, 0x00000000, 0xFFFFFF00, 0x435C0000, 0x438C0000, 0x43820000, 0x43520000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_3_3AE8_pool_keep11(void) { const u32 *volatile cp; cp = fn_3_3AE8_pool_table11; }  /* fzgx-allow: S2 pool primer sink */
-static const u32 fn_3_3AE8_pool_fzgx_color_sel[1] = {0xFF000000};
-static const u32 fn_3_3AE8_pool_fzgx_color_def[1] = {0xFFFFFF00};  /* fzgx-allow: A1 retail pool bytes */
+static const u32 fn_3_3AE8_pool_fzgx_color_sel[1] = {FZGX_BE32_WORD(0xFF000000)};
+static const u32 fn_3_3AE8_pool_fzgx_color_def[1] = {FZGX_BE32_WORD(0xFFFFFF00)};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_3_3AE8_pool_keep12(void) { const u32 *volatile cp; cp = fn_3_3AE8_pool_fzgx_color_sel; cp = fn_3_3AE8_pool_fzgx_color_def; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fn_3_3AE8_pool_prime13(void) {
     volatile f32 s;  /* fzgx-allow: S2 pool primer sinks */

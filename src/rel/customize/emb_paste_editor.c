@@ -2661,8 +2661,9 @@ void fn_3_11FF0(void) {
 
 /* fzgx:begin fn_3_12910 */
 struct fn_3_12910_tbl_ent {
-    u8 pad_0[0x8];
-    u32 unk_8;
+    u32 unk_0;
+    u8 *unk_4;
+    void (*unk_8)(void);
 };
 
 #pragma opt_dead_assignments off
@@ -2675,7 +2676,7 @@ void fn_3_12910(void) {
     t = (struct fn_3_12910_tbl_ent *)(((u8 *)&lbl_3_data_3234));
     p = &lbl_3_bss_7EDD8;
     idx = __cntlzw(p->unk_C);
-    ((void (*)(void))(*(uptr *)((((u8 *)&lbl_3_data_3234)) + idx * 12 + 8)))();
+    t[idx].unk_8();
 
     f = p->unk_C;
     if (!(f & 0x80000000)) {

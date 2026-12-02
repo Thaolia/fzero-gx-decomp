@@ -935,7 +935,8 @@ extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, 
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_51990(void *obj);
 extern void fn_1_13EF64(u32, u32, u32, char *, u32, fn_3_1C278_Fn3_1C278_Rgba *, void *, f32);
-extern Fn3_1C8D0_Entry lbl_1_data_28060[];
+#include "rel/main_rel/data/lbl_1_data_28060.h"
+extern struct MachineParameterTable lbl_1_data_28060;
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u16 fn_1_A5DB0(void);
 extern s8 fn_1_A5DC4(void);
@@ -1434,8 +1435,8 @@ void fn_3_1C8D0(s16 id, void *color, f32 alpha) {
         packet.alpha = alpha;
         fn_1_4F734((FontDrawPacket *)&packet);
 
-        fn_80008BA8(desc, &lbl_1_data_28060[idx], 0xB4);
-        level = lbl_1_data_28060[idx].unk_4;
+        fn_80008BA8(desc, &lbl_1_data_28060.entries[idx], sizeof(MachineParameterRecord));
+        level = lbl_1_data_28060.entries[idx].unk_4;
 
         fn_1_49410();
         fn_1_495FC();
@@ -9028,7 +9029,7 @@ void fn_3_2B268(void) {
 
 /* fzgx:begin fn_3_2B750 */
 uptr fn_3_2B750(s16 arg0, s16 arg1) {
-    return *(u32 *)((*(u8 (*)[1320])&lbl_3_data_4648) + arg0 * 0x18 + arg1 * 4);
+    return (uptr)*(u8 **)((u8 *)&lbl_3_data_4648 + arg0 * (6 * sizeof(u8 *)) + arg1 * sizeof(u8 *));
 }
 /* fzgx:end fn_3_2B750 */
 

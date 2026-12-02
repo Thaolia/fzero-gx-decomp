@@ -3,6 +3,10 @@
 #include "rel/main_rel/ranking.h"
 #include "rel/main_rel/game_mode.h"
 #include "layout_check.h"
+#include "rel/main_rel/credit_record.h"
+#include "rel/main_rel/data/lbl_1_data_4A430.h"
+#include "rel/main_rel/data/lbl_1_data_4B368.h"
+#include "rel/main_rel/data/lbl_1_data_4BDCC.h"
 
 extern u32 lbl_801A6410[];
 extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
@@ -48,24 +52,8 @@ extern void fn_1_9A508(void);
 
 /* fzgx:begin fn_1_1577D0 */
 extern f32 lbl_1_rodata_D920;
-extern u8 lbl_1_data_4A430[];
-extern u8 lbl_1_data_4B368[];
-extern u8 lbl_1_data_4BDCC[];
 
-/* One credits record: 0x1C bytes on the console, with its text pointer last (the data units
-   hold the tables flat, so the stride follows the pointer width). */
-typedef struct {
-    s16 unk_0;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    u32 unk_8;
-    s16 unk_C;
-    s16 unk_E;
-    u32 unk_10;
-    u32 unk_14;
-    u8 *unk_18;
-} Obj_1_bss_8F574_At0;
+typedef CreditRecord Obj_1_bss_8F574_At0;
 CHECK_SIZE(Obj_1_bss_8F574_At0, 0x1C);
 
 u8 lbl_1_bss_8F568;

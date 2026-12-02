@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "rel/profile/data/lbl_16_data_0.h"
@@ -321,8 +322,14 @@ struct fn_16_607C_lbl_16_rodata_AC {
     f32 unk_0;
 };
 
+/* lbl_1_data_28060's records are 0xB4 bytes on every target (data/lbl_1_data_28060.h): the name
+ * pointer, never read on a host, is a 32-bit pad where pointers are wider */
 typedef struct {
+#if FZGX_RETAIL_LAYOUT
     const char *name;
+#else
+    u32 name;
+#endif
     f32 unk_4;
     u8 fields_8[0xAC];
 } MachineParameterRecord;

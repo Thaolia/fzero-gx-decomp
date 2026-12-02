@@ -13,19 +13,26 @@
  * which stay defined), and the views read lbl_1_rodata_6A98's words by name, never at a PowerPC
  * offset from the pool. */
 typedef struct PhysLiteralPool {
-    f32 v_6780[10];
+    f32 v_6780[6];
+    f64 v_6798;   /* bg_for.c reads it as a double: 0x3E800000 0x00000000 */
+    f32 v_67A0[2];
     f32 v_67A8[3];
     f32 v_67B4[19];
     f64 v_6800;
-    f32 v_6808[99];
+    f32 v_6808[20];
+    f64 v_68D8;   /* phys.c's debug page reads it as a double: 216.0 */
+    f32 v_68E0[77];
     f32 v_6994;
     f32 v_6998[13];
     f32 v_69CC;
 } PhysLiteralPool;
 
+CHECK_OFFSET_FIXED(PhysLiteralPool, v_6798, 0x18);
 CHECK_OFFSET_FIXED(PhysLiteralPool, v_67A8, 0x28);
 CHECK_OFFSET_FIXED(PhysLiteralPool, v_6800, 0x80);
 CHECK_OFFSET_FIXED(PhysLiteralPool, v_6808, 0x88);
+CHECK_OFFSET_FIXED(PhysLiteralPool, v_68D8, 0xD8);
+CHECK_OFFSET_FIXED(PhysLiteralPool, v_68E0, 0xE0);
 CHECK_OFFSET_FIXED(PhysLiteralPool, v_69CC, 0x24C);
 CHECK_SIZE_FIXED(PhysLiteralPool, 0x250);
 

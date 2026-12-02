@@ -13,6 +13,9 @@
 #include "fzgx_interior.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/screen_fade.h"
+#include "game/vec3.h"
+#include "rel/main_rel/coli_course.h"
+#include "rel/main_rel/burner_fx_entry.h"
 
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define SCREEN_EFFECT_B_C_PROLOGUE
@@ -186,10 +189,6 @@ typedef struct CarR29 {
     f32 unk_14;
 } CarR29;
 
-typedef struct Vec3f {
-    f32 x, y, z;
-} Vec3f;
-
 typedef struct {
     u8 pad[0x15];
     u8 code;
@@ -199,12 +198,6 @@ typedef struct {
     u8 pad[4];
     State *state;
 } fn_1_8E3A4_Object;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct {
     u32 x;
@@ -925,16 +918,15 @@ void fn_1_789E8(void) {
 /* fzgx:end fn_1_789E8 */
 
 /* fzgx:begin fn_1_78EBC */
-typedef struct { u8 pad[0xD4]; u32 count; u8 pad2[0x4b0-0xD8]; } fn_1_78EBC_Rec_D4;
 void fn_1_78EBC(void) {
     Obj_1_bss_3BE0_Target **v0;
     u8 *v13;
     u32 v4;
     uptr v3;
-    u8 *v1;
+    ColiObject *v1;
     u32 v11;
-    uptr *v10;
-    u8 *v18;
+    ColiModelEntry **v10;
+    ColiEffectPlace *v18;
     Obj_1_data_2A7E0 *v2;
     uptr v14;
     struct { u32 value; } v19;
@@ -942,7 +934,7 @@ void fn_1_78EBC(void) {
     if(lbl_1_data_1DFA4.unk_8 != -1) {
         v0=&lbl_1_bss_3BE0;
         if(*v0) {
-            v1=(u8 *)(*v0)->unk_1C;
+            v1=COLI_HDR->objects;
             v3=(uptr)lbl_1_bss_3BE4;
             v2=&lbl_1_data_2A7E0;
             v4=0;
@@ -950,23 +942,23 @@ void fn_1_78EBC(void) {
                 if(v4==0) lbl_8006DCA4();
                 else lbl_8006DFE8((void *)(v3+44));
                 fn_80072558();
-                v10=*(uptr **)(v1+224);
+                v10=v1->unk_E0;
                 v11=0;
-                while(v11 < *(u32 *)(v1+220)) {
+                while(v11 < (u32)v1->count_E0) {
                     v14=fn_1_7A648((EffectManager *)*v10);
                     if(v14) {
-                        if(*(u32 *)(v1+272) || *(u32 *)(v1+276) || *(u32 *)(v1+280) || *(u32 *)(v1+284)) {
+                        if(v1->unk_110[0].first || v1->unk_110[0].second || v1->unk_110[1].first || v1->unk_110[1].second) {
                             v20=lbl_1_rodata_32E0;
 {
     s32 v12;
-                            v13=v1; v12=0;
+                            v13=(u8 *)v1; v12=0;
                             do {
-                                f32 *v15=*(f32 **)(v13+272);
+                                f32 *v15=*(f32 **)(v13+LAYOUT_OFFSETOF(ColiObject, unk_110));
                                 if(v15) {
                                     v16=v20*v2->unk_1C;
                                     fn_1_5616C(v12,v15[0]*v16,v15[1]*v16);
                                 }
-                                v12++; v13+=4;
+                                v12++; v13+=sizeof(void *);
                             }while(v12<4);
 }
                             fn_1_556F8((Sig_fn_1_556F8_Fn1_556F8Object *)v14);
@@ -975,25 +967,25 @@ void fn_1_78EBC(void) {
                     }
                     v11++; v10++;
                 }
-                v18=*(u8 **)(((u8 *)(*v0)->unk_1C + 216) + v4*1200);
+                v18=((ColiHeader *)*v0)->objects[v4].unk_D8;
                 lbl_8006DAEC();
                 v19.value=0;
-                while(v19.value < ((fn_1_78EBC_Rec_D4 *)(*v0)->unk_1C)[v4].count) {
+                while(v19.value < (u32)((ColiHeader *)*v0)->objects[v4].count_D8) {
                     lbl_8006DBE4();
-                    lbl_8006E0A4(v18+4);
-                    mathutil_mtxA_rotate_z(*(s16 *)(v18+20));
-                    mathutil_mtxA_rotate_y(*(s16 *)(v18+18));
-                    mathutil_mtxA_rotate_x(*(s16 *)(v18+16));
-                    lbl_8006E13C(v18+24);
-                    v6=*(f32 *)(v18+24)>*(f32 *)(v18+28)?*(f32 *)(v18+24):*(f32 *)(v18+28);
-                    v20=*(f32 *)(v18+32)>v6?*(f32 *)(v18+32):v6;
+                    lbl_8006E0A4(&v18->pos);
+                    mathutil_mtxA_rotate_z(v18->rz);
+                    mathutil_mtxA_rotate_y(v18->ry);
+                    mathutil_mtxA_rotate_x(v18->rx);
+                    lbl_8006E13C(&v18->scale);
+                    v6=v18->scale.x>v18->scale.y?v18->scale.x:v18->scale.y;
+                    v20=v18->scale.z>v6?v18->scale.z:v6;
                     fn_1_55FC4(v20);
-                    {uptr v8=fn_1_79C88(*(EffectManager **)v18,0,0,v20);
+                    {uptr v8=fn_1_79C88((EffectManager *)v18->effect,0,0,v20);
                     if(v8) fn_1_5575C((Sig_fn_1_5575C_Fn1_5575CObject *)v8);}
-                    v19.value++; v18+=36;
+                    v19.value++; v18++;
                 }
                 lbl_8006DC20();
-                v4++; v3+=160; v1+=1200;
+                v4++; v3+=160; v1++;
             }
         }
     }
@@ -1293,62 +1285,39 @@ void fn_1_79654(void) {
 /* fzgx:end fn_1_79654 */
 
 /* fzgx:begin fn_1_79810 */
-typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    s16 unk_C;
-    s16 unk_E;
-    s16 unk_10;
-    u8 pad_12[0x6];
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    u8 pad_24[0xd0];
-    void *unk_F4;
-    u8 pad_F8[0xc];
-    u32 unk_104;
-#if FZGX_RETAIL_LAYOUT
-    u8 pad_108[0x4b0 - 0x108];
-#else
-    u8 pad_108[0x4b0 - 0x110];
-#endif
-} ScreenEffectSource;
-typedef char ScreenEffectSource_size_check[sizeof(ScreenEffectSource) == 0x4b0 ? 1 : -1];
-
 void fn_1_79810(void) {
     u32 source_flags;
     Obj_1_bss_3BE4_Target *dst;
-    ScreenEffectSource *src;
+    ColiObject *src;
     s32 i;
 
     i = 0;
     dst = lbl_1_bss_3BE4;
-    src = (ScreenEffectSource *)lbl_1_bss_3BE0->unk_1C;
+    src = COLI_HDR->objects;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         source_flags = dst->unk_9C;
         fn_80008BEC(dst, 0, 0xa0);
         dst->unk_9C = source_flags;
-        dst->unk_8 = src->unk_0;
-        dst->unk_C = src->unk_4;
-        dst->unk_10 = src->unk_8;
-        dst->unk_14 = src->unk_0 - src->unk_18;
-        dst->unk_18 = src->unk_4 - src->unk_1C;
-        dst->unk_1C = src->unk_8 - src->unk_20;
-        dst->unk_20 = src->unk_C;
-        dst->unk_22 = src->unk_E;
-        dst->unk_24 = src->unk_10;
-        dst->unk_26 = src->unk_C;
-        dst->unk_28 = src->unk_E;
-        dst->unk_2A = src->unk_10;
+        dst->unk_8 = src->x;
+        dst->unk_C = src->y;
+        dst->unk_10 = src->z;
+        dst->unk_14 = src->x - src->ox;
+        dst->unk_18 = src->y - src->oy;
+        dst->unk_1C = src->z - src->oz;
+        dst->unk_20 = src->rx;
+        dst->unk_22 = src->ry;
+        dst->unk_24 = src->rz;
+        dst->unk_26 = src->rx;
+        dst->unk_28 = src->ry;
+        dst->unk_2A = src->rz;
         lbl_8006D758();
         lbl_8006DB74((u8 *)dst + 0x2c);
-        lbl_8006E0C8((u8 *)src + 0x18);
+        lbl_8006E0C8(&src->ox);
         lbl_8006DB74((u8 *)dst + 0x5c);
-        if (src->unk_F4 != 0) {
-            dst->unk_98 = *(f32 *)((u8 *)src->unk_F4 + 0xc);
+        if (src->extra != 0) {
+            dst->unk_98 = src->extra->unk_C;
         }
-        source_flags = src->unk_104;
+        source_flags = src->flags;
         dst->unk_0 |= source_flags;
         i++;
         src++;
@@ -1723,7 +1692,7 @@ break;
 }
 }
 }
-if (e->unk_8 != ((void *)0) && i < n31) {
+if (BURNER_FX_SLOT_PTR(e->unk_8) != ((void *)0) && i < n31) {
 if (advance && i != n31 - 1) {
     s32 j;
     for (j = i; j < n31 - 1; j++) {
@@ -1760,12 +1729,7 @@ return ((void *)0) ;
 /* fzgx:end fn_1_79E54 */
 
 /* fzgx:begin fn_1_7A240 */
-typedef struct {
-u32 id;
-u32 unk_4;
-void *unk_8;
-f32 time;
-} fn_1_7A240_EffectEntry;
+typedef BurnerFxEntry fn_1_7A240_EffectEntry;
 static inline f32 fn_1_7A240_effect_clamp_final(f32 low, f32 high, f32 value)
 {
 if (value < low) {
@@ -1916,11 +1880,7 @@ sptr fn_1_7A648(EffectManager *manager) {
 /* fzgx:end fn_1_7A648 */
 
 /* fzgx:begin fn_1_7A67C */
-typedef struct {
-    u8 unk00[0x8];
-    void *value;
-    u32 unk0c;
-} fn_1_7A67C_EffectEntry;
+typedef BurnerFxEntry fn_1_7A67C_EffectEntry;
 
 void *fn_1_7A67C(EffectTable *table) {
     s32 index;
@@ -1935,7 +1895,7 @@ void *fn_1_7A67C(EffectTable *table) {
     }
     entry = (fn_1_7A67C_EffectEntry *)table->entries;
     entry += index;
-    return entry->value;
+    return BURNER_FX_SLOT_PTR(entry->unk_8);
 }
 /* fzgx:end fn_1_7A67C */
 
@@ -1950,28 +1910,11 @@ typedef struct fn_1_7A6B4_Anim {
     fn_1_7A6B4_Curve pos[3];
 } fn_1_7A6B4_Anim;
 
-typedef struct fn_1_7A6B4_Source {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u16 flags;
-    fn_1_7A6B4_Anim *anim;
-    f32 base_x;
-    f32 base_y;
-    f32 base_z;
-    u8 pad_24[0xE4];
-    f32 start;
-    f32 end;
-    u8 pad_110[0x3A0];
-} fn_1_7A6B4_Source;
 
 void fn_1_7A6B4(void) {
     Obj_1_bss_3BE0_Target **manager;
     Obj_1_bss_3BE4_Target *dst;
-    fn_1_7A6B4_Source *src;
+    ColiObject *src;
     s32 i;
     fn_1_7A6B4_Anim *anim;
     f32 t;
@@ -1981,15 +1924,15 @@ void fn_1_7A6B4(void) {
     manager = &lbl_1_bss_3BE0;
     dst = lbl_1_bss_3BE4;
     i = 0;
-    src = (fn_1_7A6B4_Source *)(*manager)->unk_1C;
+    src = COLI_HDR->objects;
     while (i < (s32)(*manager)->unk_18) {
-        anim = src->anim;
+        anim = (fn_1_7A6B4_Anim *)src->anim;
         if (anim != 0) {
             t = lbl_1_data_1DFA4.unk_0;
-            if (!(src->flags & 1)) {
-                len = src->end - src->start;
+            if (!(src->animFlags & 1)) {
+                len = src->unk_10C - src->unk_108;
                 t -= (len * fpscr_floor(t / len));
-                t += src->start;
+                t += src->unk_108;
             }
             t /= lbl_1_rodata_332C;
             if (anim->rot[0].keys != 0) {
@@ -2005,31 +1948,31 @@ void fn_1_7A6B4(void) {
                 dst->unk_24 = lbl_1_rodata_3330 * fn_1_9E14C(anim->rot[2].count, anim->rot[2].keys, t);
             }
             if (anim->pos[0].keys != 0) {
-                dst->unk_14 = dst->unk_8 - src->base_x;
+                dst->unk_14 = dst->unk_8 - src->ox;
                 dst->unk_8 = fn_1_9E14C(anim->pos[0].count, anim->pos[0].keys, t);
             }
             if (anim->pos[1].keys != 0) {
-                dst->unk_18 = dst->unk_C - src->base_y;
+                dst->unk_18 = dst->unk_C - src->oy;
                 dst->unk_C = fn_1_9E14C(anim->pos[1].count, anim->pos[1].keys, t);
             }
             if (anim->pos[2].keys != 0) {
-                dst->unk_1C = dst->unk_10 - src->base_z;
+                dst->unk_1C = dst->unk_10 - src->oz;
                 dst->unk_10 = fn_1_9E14C(anim->pos[2].count, anim->pos[2].keys, t);
             }
             lbl_8006D7DC(&dst->unk_8);
             mathutil_mtxA_rotate_z(dst->unk_24);
             mathutil_mtxA_rotate_y(dst->unk_22);
-            mathutil_mtxA_rotate_x(dst->unk_20 - src->rot_x);
-            mathutil_mtxA_rotate_y(-src->rot_y);
-            mathutil_mtxA_rotate_z(-src->rot_z);
+            mathutil_mtxA_rotate_x(dst->unk_20 - src->rx);
+            mathutil_mtxA_rotate_y(-src->ry);
+            mathutil_mtxA_rotate_z(-src->rz);
             lbl_8006E0C8(src);
             lbl_8006DB74((u8 *)dst + 0x2c);
             lbl_8006D7DC(&dst->unk_14);
             mathutil_mtxA_rotate_z(dst->unk_2A);
             mathutil_mtxA_rotate_y(dst->unk_28);
-            mathutil_mtxA_rotate_x(dst->unk_26 - src->rot_x);
-            mathutil_mtxA_rotate_y(-src->rot_y);
-            mathutil_mtxA_rotate_z(-src->rot_z);
+            mathutil_mtxA_rotate_x(dst->unk_26 - src->rx);
+            mathutil_mtxA_rotate_y(-src->ry);
+            mathutil_mtxA_rotate_z(-src->rz);
             lbl_8006E0C8(src);
             lbl_8006DB74((u8 *)dst + 0x5c);
         }
@@ -2042,12 +1985,6 @@ void fn_1_7A6B4(void) {
 
 /* fzgx:begin fn_1_7A9B8 */
 typedef struct {
-    u8 pad_0[0xf4];
-    void *resource;
-    u8 pad_f8[0x4b0 - 0xf8];
-} fn_1_7A9B8_ScreenEffect;
-
-typedef struct {
     u8 pad_0[0x2c];
     u8 reset_data[0x60];
     u8 load_data[0x14];
@@ -2056,16 +1993,16 @@ typedef struct {
 // Resets the active screen-effect entries and releases each attached resource.
 void fn_1_7A9B8(void) {
     fn_1_7A9B8_ScreenEffectEntry *entry;
-    fn_1_7A9B8_ScreenEffect *effect;
+    ColiObject *effect;
     s32 i;
 
     i = 0;
     entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4;
-    effect = (fn_1_7A9B8_ScreenEffect *)lbl_1_bss_3BE0->unk_1C;
+    effect = COLI_HDR->objects;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
-        if (effect->resource != 0) {
+        if (effect->extra != 0) {
             lbl_8006DBAC(&entry->reset_data);
-            lbl_8006E1B0(effect->resource, &entry->load_data);
+            lbl_8006E1B0(effect->extra, &entry->load_data);
         }
         i++;
         entry++;
@@ -2212,6 +2149,8 @@ void fn_1_7AA50(f32 time) {
 #include "dolphin/types.h"
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#include "game/vec3.h"
+#include "rel/main_rel/coli_course.h"
 
 #ifndef REL_MAIN_REL_SCREEN_EFFECT_H
 #define REL_MAIN_REL_SCREEN_EFFECT_H
@@ -2445,23 +2384,6 @@ typedef struct {
     s32 texture_size;
     u32 map_size;
 } LoadState;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    s16 rx;
-    s16 ry;
-    s16 rz;
-    u8 pad12[6];
-    f32 ox;
-    f32 oy;
-    f32 oz;
-    u8 pad24[0xD0];
-    struct { u8 pad0[12]; f32 value; } *extra;
-    u8 padF8[12];
-    u32 flags;
-    u8 pad108[0x3A8];
-} CourseItem;
 extern LoadArgs lbl_1_rodata_3344;
 extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_bss_384B4;
@@ -2661,9 +2583,9 @@ void fn_1_7ACDC(u32 course)
 }
 {
     Obj_1_bss_3BE4_Target **dest_base = &lbl_1_bss_3BE4;
-    CourseItem *source;
+    ColiObject *source;
     state->header.unk_1 = i;
-    source = (CourseItem *)(*manager)->unk_1C;
+    source = COLI_HDR->objects;
     dest = *dest_base;
     for (; i < (s32)(*manager)->unk_18; i++, source++, dest++) {
         saved = dest->unk_9C;
@@ -2686,7 +2608,7 @@ void fn_1_7ACDC(u32 course)
         lbl_8006E0C8(&source->ox);
         lbl_8006DB74(dest->pad_2C + 0x30);
         if (source->extra) {
-            dest->unk_98 = source->extra->value;
+            dest->unk_98 = source->extra->unk_C;
         }
         dest->unk_0 |= source->flags;
 }

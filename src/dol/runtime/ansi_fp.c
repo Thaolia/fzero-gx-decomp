@@ -443,10 +443,10 @@ static inline int __count_trailing_zerol(u32 x) {
 
 static inline int __count_trailing_zero(f64 x) {
     u32 *l = (u32 *)&x;
-    if (l[1] != 0) {
-        return __count_trailing_zerol(l[1]);
+    if (l[FZGX_F64_LO_IDX] != 0) {
+        return __count_trailing_zerol(l[FZGX_F64_LO_IDX]);
     }
-    return (int)(sizeof(u32) * 8 + __count_trailing_zerol(l[0] | 0x00100000));
+    return (int)(sizeof(u32) * 8 + __count_trailing_zerol(l[FZGX_F64_HI_IDX] | 0x00100000));
 }
 
 static inline void __ull2dec(decimal *result, u64 val) {

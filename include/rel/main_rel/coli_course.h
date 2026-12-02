@@ -15,7 +15,7 @@
  *
  * Still big-endian in the buffer (their layout is not shown by the retail readers):
  * ColiSub54Anim's tables, the targets of
- * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_E8 and its unnamed pads, ColiExtra,
+ * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_D0 and unk_E8 and its unnamed pads, ColiExtra,
  * ColiHeader.unk_20/unk_2C/unk_3C/unk_44, rec24/rec70/recA0/words, the group elements'
  * strings and ColiGroupC. Their host records hold pointers into the buffer.
  *
@@ -64,9 +64,11 @@ typedef struct ColiAnim {
     ColiAnimTrack tracks[6];
 } ColiAnim;
 
+/* Two pointers to a float pair each (fn_1_78EBC passes them to fn_1_5616C); stcoli.c converts the
+ * pairs to native order. */
 typedef struct ColiBank {
-    void **first;
-    void **second;
+    f32 *first;
+    f32 *second;
 } ColiBank;
 
 typedef struct ColiExtra {
@@ -90,12 +92,23 @@ typedef struct ColiPoly4 {
     Vec3 edges[4];
 } ColiPoly4;
 
+/* An effect placed on a collision object (0x24 bytes on PowerPC; ColiObject.unk_D8, count_D8): the
+ * model entry it draws (the ColiSub54.unk_8 record format, see the header comment), a position, three
+ * halfword angles and a scale. */
+typedef struct ColiEffectPlace {
+    struct ColiModelEntry *effect;
+    Vec3 pos;
+    s16 rx, ry, rz;
+    u8 pad_16[2];
+    Vec3 scale;
+} ColiEffectPlace;
+
 /* A collision cell grid (the course's body, then one per moving object). The lists are indexed
  * [slot][z * columns + x]; each is a run of s16 polygon indices ended by a negative one, or NULL. */
 typedef struct ColiObject {
     f32 x, y, z;
     s16 rx, ry, rz;
-    u8 pad_12[2];
+    u16 animFlags;
     ColiAnim *anim;
     f32 ox, oy, oz;
     ColiPoly3 *polys58;
@@ -114,10 +127,10 @@ typedef struct ColiObject {
     void *unk_C8;
     u8 pad_CC[4];
     void *unk_D0;
-    u8 pad_D4[4];
-    void *unk_D8;
-    u8 pad_DC[4];
-    void *unk_E0;
+    s32 count_D8;
+    ColiEffectPlace *unk_D8;
+    s32 count_E0;
+    struct ColiModelEntry **unk_E0;
     u8 pad_E4[4];
     void *unk_E8;
     u8 pad_EC[8];
@@ -480,6 +493,10 @@ CHECK_OFFSET(ColiModelEntry, model, 0xC);
 CHECK_OFFSET(ColiCollModel, polys70, 0x20);
 CHECK_SIZE(ColiSub54, 0x40);
 CHECK_SIZE(ColiObject, 0x4B0);
+CHECK_SIZE(ColiEffectPlace, 0x24);
+CHECK_OFFSET(ColiObject, animFlags, 0x12);
+CHECK_OFFSET(ColiObject, count_D8, 0xD4);
+CHECK_OFFSET(ColiObject, count_E0, 0xDC);
 CHECK_SIZE(ColiHeader, 0xD8);
 CHECK_OFFSET(ColiNode, entries, 0x10);
 CHECK_OFFSET(ColiNode, rxv, 0x20);

@@ -49,8 +49,13 @@ f64 fn_800883E8(f64 angle) {
     union {
         f64 value;
         struct {
+#if FZGX_F64_HI_IDX == 0
             s32 hi;
             u32 lo;
+#else
+            u32 lo;
+            s32 hi;
+#endif
         } words;
     } bits;
     f64 values[2];

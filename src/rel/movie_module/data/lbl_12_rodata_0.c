@@ -262,9 +262,18 @@ __declspec(section ".rodata") const char lbl_12_rodata_58[8] __attribute__((alig
 
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__
 __declspec(section ".rodata") const f64 lbl_12_rodata_60[12] __attribute__((aligned(8))) = {
     2.1988245923485474e+25, 2.3151017177614859e-152, 6.8734123245183544e+45, 1.9963177271009003e+161, 1.450315462642507e+219, 1.2943977513399509e+224, 2.3197171673012834e+25, 2.8985339246132644e-153, 1.3947125937941303e+165, 5.5792094581333308e+228, 9.0957273490000457e+223, 6.9946045266373246e+228
 };
+#else
+/* Retail's error texts ("E201312: sfxcnv_IsCnvUpHalf : compo is invalid.", "E301282: ...") are stored as
+   twelve big-endian doubles; the callers read them as characters. These are the same 96 bytes, in
+   text order, as little-endian doubles (hex-float literals). */
+__declspec(section ".rodata") const f64 lbl_12_rodata_60[12] __attribute__((aligned(8))) = {
+    0x1.2313331303245p-92, 0x1.66e6378667320p+504, 0x1.055766e437349p+136, 0x1.3203a20666c61p+759, 0x1.07369206f706dp+659, 0x1.e64696c61766ep-1021, 0x1.2383231303345p-92, 0x1.26f54766e4320p+630, 0x1.03a2038383862p+563, 0x1.369206f706d6fp-504, 0x1.0757320746f6ep+776, 0x0.000002e74726fp-1022
+};
+#endif
 #pragma explicit_zero_data reset
 
 
@@ -392,9 +401,16 @@ __declspec(section ".rodata") const f32 lbl_12_rodata_570 __attribute__((aligned
 
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__
 __declspec(section ".rodata") const f64 lbl_12_rodata_578[3] __attribute__((aligned(8))) = {
     4503601774854144.0, 9.910903924340655e+126, 9.9294238265342032e+126
 };
+#else
+/* the int-to-double bias, then the tag texts "ZMHDR" and "ZMVFRM" in text order (fn_12_3DB8 reads them as characters) */
+__declspec(section ".rodata") const f64 lbl_12_rodata_578[3] __attribute__((aligned(8))) = {
+    4503601774854144.0, 0x0.0005244484d5ap-1022, 0x0.04d5246564d5ap-1022
+};
+#endif
 #pragma explicit_zero_data reset
 
 

@@ -10,6 +10,8 @@
 #include "rel/main_rel/game.h"
 #include "game/main_rel/adxt_stop_types.h"
 #include "game/vec3.h"
+#include "fzgx_layout.h"
+#include "game/main_rel/car_types.h"
 extern void fn_1_A2D84(u32);
 extern void fn_1_49410(void);
 extern void fn_1_495B0(u32);
@@ -3491,9 +3493,23 @@ typedef struct { f32 v[12]; } TitleMtx;
 typedef Obj3C30 TitleWork;
 typedef struct {
     u8 pad[0x484];
-    u32 a;
+    uptr a;
     void *b, *c, *d, *e, *f, *g;
 } TitleMachine;
+#if !FZGX_RETAIL_LAYOUT
+/* The retail snapshot is a retail-layout CarBody: its seven pointer slots (0x484..0x4A0) are
+   saved and restored around the copy, the rest lands member-wise where the host CarBody has it. */
+_Static_assert(__builtin_offsetof(TitleMachine, a) == __builtin_offsetof(CarBody, unk_484), "TitleMachine a");
+_Static_assert(__builtin_offsetof(TitleMachine, g) == __builtin_offsetof(CarBody, unk_49C), "TitleMachine g");
+_Static_assert(sizeof(CarBody) - __builtin_offsetof(CarBody, unk_4A0) == 0x620 - 0x4A0, "CarBody tail");
+static void title_machine_load(CarBody *body, const void *snapshot) {
+    fn_80008BA8(body, (void *)snapshot, 0x484);
+    fn_80008BA8(&body->unk_4A0, (u8 *)snapshot + 0x4A0, 0x620 - 0x4A0);
+}
+#define TITLE_MACHINE_LOAD(machine, snapshot) title_machine_load((CarBody *)(machine), (void *)(snapshot))
+#else
+#define TITLE_MACHINE_LOAD(machine, snapshot) fn_80008BA8(machine, (void *)(snapshot), 0x620)
+#endif
 typedef struct {
     u32 a;
     u8 pad4[0xc];
@@ -3645,7 +3661,7 @@ void fn_8_8E00(void) {
     uptr *p1A8, *p184;
     s32 i;
     TitleMachine *machine;
-    u32 save_a;
+    uptr save_a;
     void *save_f, *save_g;
     TitleCue *cue;
     s32 j;
@@ -3674,7 +3690,7 @@ void fn_8_8E00(void) {
                 fn_8_5C54(0);
                 machine=fn_1_86254(0);
                 save_a=machine->a; save_b=machine->b; save_c=machine->c; save_d=machine->d; save_e=machine->e; save_f=machine->f; save_g=machine->g;
-                fn_80008BA8(machine, (void *)p160[0], 0x620);
+                TITLE_MACHINE_LOAD(machine, p160[0]);
                 machine->a=save_a; machine->b=save_b; machine->c=save_c; machine->d=save_d; machine->e=save_e; machine->f=save_f; machine->g=save_g;
                 fn_80008BA8(machine->b,(void *)p1CC[0][0],0xc0);
                 fn_80008BA8(machine->c,(void *)p1CC[0][1],0xc0);

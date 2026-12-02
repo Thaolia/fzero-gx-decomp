@@ -239,7 +239,7 @@ typedef struct ColiDiscModelRef {
 typedef struct ColiDiscObject {
     u32 x, y, z;
     u16 rx, ry, rz;
-    u8 pad_12[2];
+    u16 animFlags;
     u32 anim;
     u32 ox, oy, oz;
     u32 unk_24;
@@ -257,9 +257,9 @@ typedef struct ColiDiscObject {
     u32 unk_C8;
     u8 pad_CC[4];
     u32 unk_D0;
-    u8 pad_D4[4];
+    u32 count_D8;
     u32 unk_D8;
-    u8 pad_DC[4];
+    u32 count_E0;
     u32 unk_E0;
     u8 pad_E4[4];
     u32 unk_E8;
@@ -685,6 +685,7 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     dst->rx = (s16)DH(src->rx);
     dst->ry = (s16)DH(src->ry);
     dst->rz = (s16)DH(src->rz);
+    dst->animFlags = DH(src->animFlags);
     dst->ox = DF(src->ox);
     dst->oy = DF(src->oy);
     dst->oz = DF(src->oz);
@@ -708,8 +709,8 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     dst->unk_C0 = COLI_RP(DU(src->unk_C0));
     dst->unk_C8 = COLI_RP(DU(src->unk_C8));
     dst->unk_D0 = COLI_RP(DU(src->unk_D0));
-    dst->unk_D8 = COLI_RP(DU(src->unk_D8));
-    dst->unk_E0 = COLI_RP(DU(src->unk_E0));
+    dst->count_D8 = DS(src->count_D8);
+    dst->count_E0 = DS(src->count_E0);
     if (DU(src->extra) != 0) {
         const f32 *extraC = (const f32 *)((u8 *)COLI_P(DU(src->extra)) + 0xC);
 
@@ -720,6 +721,12 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     for (j = 0; j < 2; j++) {
         dst->unk_110[j].first = COLI_RP(DU(src->unk_110[j * 2]));
         dst->unk_110[j].second = COLI_RP(DU(src->unk_110[j * 2 + 1]));
+        if (dst->unk_110[j].first != NULL && coli_inside(dst->unk_110[j].first, 8)) {
+            coli_words(dst->unk_110[j].first, 2);
+        }
+        if (dst->unk_110[j].second != NULL && coli_inside(dst->unk_110[j].second, 8)) {
+            coli_words(dst->unk_110[j].second, 2);
+        }
     }
 }
 
@@ -837,6 +844,51 @@ static ColiModelEntry *coli_build_model_entry(u32 off) {
     e->frames = coli_build_frames(FZGX_BE32_LOAD(&w[2]), e->count);
     e->model = coli_build_coll_model(FZGX_BE32_LOAD(&w[3]));
     return e;
+}
+
+/* A record count read from the file, kept only when `count` records of `bytes` fit at `off`. */
+static s32 coli_record_count(s32 count, u32 off, u32 bytes) {
+    if (count <= 0 || off == 0 || (u32)count > stcoli_size / bytes || !coli_inside(COLI_P(off), (u32)count * bytes)) {
+        return 0;
+    }
+    return count;
+}
+
+/* ColiObject.unk_D8 (records of 9 words: model entry offset, position, angles, scale) and unk_E0 (an
+ * array of model entry offsets). Retail's loader leaves their offsets as loaded (not relocated in
+ * fn_1_13B98), so they are taken as file offsets like every other chain of the file. */
+static void coli_build_object_effects(ColiObject *dst, const ColiDiscObject *src) {
+    s32 k;
+
+    dst->count_D8 = coli_record_count(dst->count_D8, DU(src->unk_D8), 0x24);
+    dst->count_E0 = coli_record_count(dst->count_E0, DU(src->unk_E0), 4);
+    if (dst->count_D8 > 0) {
+        const u32 *w = COLI_P(DU(src->unk_D8));
+
+        dst->unk_D8 = COLI_NEW(dst->count_D8, ColiEffectPlace);
+        for (k = 0; k < dst->count_D8; k++, w += 9) {
+            ColiEffectPlace *e = &dst->unk_D8[k];
+
+            e->effect = coli_build_model_entry(FZGX_BE32_LOAD(&w[0]));
+            e->pos.x = FZGX_BE_F32_LOAD(&w[1]);
+            e->pos.y = FZGX_BE_F32_LOAD(&w[2]);
+            e->pos.z = FZGX_BE_F32_LOAD(&w[3]);
+            e->rx = (s16)FZGX_BE16_LOAD((const u8 *)w + 16);
+            e->ry = (s16)FZGX_BE16_LOAD((const u8 *)w + 18);
+            e->rz = (s16)FZGX_BE16_LOAD((const u8 *)w + 20);
+            e->scale.x = FZGX_BE_F32_LOAD(&w[6]);
+            e->scale.y = FZGX_BE_F32_LOAD(&w[7]);
+            e->scale.z = FZGX_BE_F32_LOAD(&w[8]);
+        }
+    }
+    if (dst->count_E0 > 0) {
+        const u32 *w = COLI_P(DU(src->unk_E0));
+
+        dst->unk_E0 = COLI_NEW(dst->count_E0, ColiModelEntry *);
+        for (k = 0; k < dst->count_E0; k++) {
+            dst->unk_E0[k] = coli_build_model_entry(FZGX_BE32_LOAD(&w[k]));
+        }
+    }
 }
 
 static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
@@ -959,6 +1011,7 @@ static void coli_build_host(void *disc, u32 size) {
     const ColiDiscHeader *src = disc;
     ColiHeader *dst;
     s32 i;
+    u32 effectRefs = 0;
 
     stcoli_disc = disc;
     stcoli_size = size;
@@ -1028,6 +1081,8 @@ static void coli_build_host(void *disc, u32 size) {
         const ColiDiscObject *o = (const ColiDiscObject *)COLI_P(DU(src->objects)) + i;
 
         coli_build_object(&dst->objects[i], o);
+        effectRefs += (u32)coli_record_count(dst->objects[i].count_D8, DU(o->unk_D8), 0x24);
+        effectRefs += (u32)coli_record_count(dst->objects[i].count_E0, DU(o->unk_E0), 4);
         if (0.0f == dst->objects[i].unk_108 && 0.0f == dst->objects[i].unk_10C) {
             dst->objects[i].unk_108 = dst->unk_0;
             dst->objects[i].unk_10C = dst->unk_4;
@@ -1145,22 +1200,25 @@ static void coli_build_host(void *disc, u32 size) {
             }
         }
     }
+    if (DU(src->sub54) != 0 || effectRefs != 0) {
+        u32 cap = 16;
+
+        while (cap < (DU(src->sub54) != 0 ? (u32)dst->sub54Count : 0) * 8 + (dst->groupCount > 0 ? (u32)dst->groupCount : 0) * 8 + effectRefs * 8) {
+            cap <<= 1;
+        }
+        stcoli_share = COLI_NEW(cap, ColiShare);
+        stcoli_share_mask = cap - 1;
+    }
     if (DU(src->sub54) != 0) {
         const ColiDiscSub54 *r = COLI_P(DU(src->sub54));
 
         dst->sub54 = COLI_NEW(dst->sub54Count, ColiSub54);
-        {
-            u32 cap = 16;
-
-            while (cap < (u32)dst->sub54Count * 8) {
-                cap <<= 1;
-            }
-            stcoli_share = COLI_NEW(cap, ColiShare);
-            stcoli_share_mask = cap - 1;
-        }
         for (i = 0; i < dst->sub54Count; i++) {
             coli_build_sub54(&dst->sub54[i], &r[i]);
         }
+    }
+    for (i = 0; i < dst->objectCount; i++) {
+        coli_build_object_effects(&dst->objects[i], (const ColiDiscObject *)COLI_P(DU(src->objects)) + i);
     }
     if (dst->groupCount > 0) {
         const ColiDiscGroup *g = COLI_P(DU(src->groups));

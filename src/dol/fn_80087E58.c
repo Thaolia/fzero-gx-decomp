@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/fn_80087C44.c --- */
@@ -22,8 +23,13 @@ double fn_80087C44(double x, double y, int iy);
 typedef union {
     f64 value;
     struct {
+#if FZGX_F64_HI_IDX == 0
         u32 hi;
         u32 lo;
+#else
+        u32 lo;
+        u32 hi;
+#endif
     } words;
 } DoubleBits;
 

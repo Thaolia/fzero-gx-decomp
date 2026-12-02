@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_f64_words.h"
 
 
 /* --- dol/__kernel_rem_pio2.c --- */
@@ -33,8 +34,13 @@ f64 fn_80087BA4(f64 x, f64 y, u32 mode) {
     union {
         f64 d;
         struct {
+#if FZGX_F64_HI_IDX == 0
             u32 hi;
             u32 lo;
+#else
+            u32 lo;
+            u32 hi;
+#endif
         } words;
     } value;
     f64 z;

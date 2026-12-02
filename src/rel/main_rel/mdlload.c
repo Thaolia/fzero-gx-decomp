@@ -37,10 +37,9 @@ extern u32 lbl_801A66A0;
 extern int lbl_801A6410;
 extern void *lbl_801A6D00;
 extern u8 lbl_1_bss_3BC0[32];
+#include "rel/main_rel/screen_fade.h"
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_6D620[0x78];
-#else
-#include "rel/main_rel/screen_fade.h"
 #endif
 
 extern void *OSGetArenaHi(void);
@@ -731,40 +730,24 @@ void fn_1_D4370(void *arg0) {
 /* fzgx:end fn_1_D4370 */
 
 /* fzgx:begin fn_1_D47D8 */
-struct Entry {
-    s8 flag[0x18];
-};
-
 struct Base {
     char pad[0xe780];
-    struct Entry entries[1];
+    ScreenFx entries[1];
 };
 
 void fn_1_D47D8(void *state, s32 index) {
     struct Base *base = state;
 
-    base->entries[index].flag[0] = -1;
+    base->entries[index].type = -1;
 }
 /* fzgx:end fn_1_D47D8 */
 
 /* fzgx:begin fn_1_D47F0 */
-typedef struct {
-    s8 state;
-    u8 pad[3];
-    f32 value;
-    f32 field_8;
-    u8 field_c;
-    u8 field_d;
-    u8 field_e;
-    u8 pad_f;
-    u8 pad_10[8];
-} D47F0Entry;
-
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
 void fn_1_D47F0(void *base, u32 index) {
-    D47F0Entry *entry;
-    D47F0Entry *cached;
+    ScreenFx *entry;
+    ScreenFx *cached;
     u8 temp[0x18];
     u32 result;
     f32 base_value;
@@ -773,32 +756,32 @@ void fn_1_D47F0(void *base, u32 index) {
     f32 scaled_base;
 
 #ifdef __MWERKS__
-    entry = (D47F0Entry *)(lbl_1_bss_6D620 + index * 0x18);
+    entry = (ScreenFx *)(lbl_1_bss_6D620 + index * 0x18);
 #else
-    entry = (D47F0Entry *)&screen_fade.cur[index];
+    entry = &screen_fade.cur[index];
 #endif
-    cached = (D47F0Entry *)((u8 *)base + index * 0x18 + 0xe780);
+    cached = (ScreenFx *)((u8 *)base + index * sizeof(ScreenFx) + 0xe780);
     fn_1_681C(index, temp);
     result = fn_1_1FB80(temp, 1);
     base_value = *(f32 *)((u8 *)base + 0xc040);
 
     if (base_value > (0.0f) && !(result & 1)) {
-        if (cached->state == -1) {
+        if (cached->type == -1) {
             *cached = *entry;
         }
-        entry->state = 4;
-        entry->value = (0.0f);
+        entry->type = 4;
+        entry->unk_4 = (0.0f);
         base_value = *(f32 *)((u8 *)base + 0xc040);
         delta = (1.0f) - base_value;
         scaled_base = (100.0f) * base_value;
         scaled_delta = (3000.0f) * delta;
-        entry->field_8 = scaled_delta + scaled_base;
-        entry->field_c = 0x17;
-        entry->field_d = 0x1a;
-        entry->field_e = 0x1d;
-    } else if (cached->state != -1) {
+        entry->unk_8 = scaled_delta + scaled_base;
+        entry->unk_C = 0x17;
+        entry->unk_D = 0x1a;
+        entry->unk_E = 0x1d;
+    } else if (cached->type != -1) {
         *entry = *cached;
-        cached->state = -1;
+        cached->type = -1;
     }
 }
 #pragma opt_common_subs reset

@@ -5,6 +5,7 @@
  * 33b1e0082c7630ee4f20b828559966872ae670e1. The functions are in retail order. */
 
 #include "runtime/va_list.h"
+#include "fzgx_f64_words.h"
 
 typedef __va_list va_list;
 
@@ -522,7 +523,7 @@ char *double2hex(long double num, char *buff, print_format format) {
     __num2dec(&form, num, &dec);
 
     if (*dec.sig.text == 'I') {
-        if (*(s16 *)&ld & 0x8000) {
+        if (FZGX_F64_TOP16(ld) & 0x8000) {
             p = buff - 5;
             if (format.conversion_char == 'A')
                 strcpy(p, "-INF");
@@ -562,7 +563,7 @@ char *double2hex(long double num, char *buff, print_format format) {
     exp_format.field_width = 0;
     exp_format.precision = 1;
 
-    expbits = (*(s16 *)&ld & 0x7ff0) >> 4;
+    expbits = (FZGX_F64_TOP16(ld) & 0x7ff0) >> 4;
     exp = expbits - 1023;
     p = long2str(exp, buff, exp_format);
     if (format.conversion_char == 'a')
@@ -594,7 +595,7 @@ char *double2hex(long double num, char *buff, print_format format) {
         *--p = 'X';
     *--p = '0';
 
-    if (*(s16 *)&ld & 0x8000)
+    if (FZGX_F64_TOP16(ld) & 0x8000)
         *--p = '-';
     else if (format.sign_options == 1)
         *--p = '+';

@@ -238,7 +238,8 @@ extern void (*lbl_1_bss_71684)(void);
 extern void (*lbl_1_bss_71688)(void);
 extern void (*lbl_1_bss_7168C)(void);
 extern u32 lbl_1_data_20B14[];
-extern u8 lbl_1_data_28060[];
+#include "rel/main_rel/data/lbl_1_data_28060.h"
+extern struct MachineParameterTable lbl_1_data_28060;
 extern StageData lbl_1_data_2A7E0;
 extern u8 lbl_1_data_2B0D4[];
 extern char *lbl_1_data_2BD54[][6];
@@ -1022,7 +1023,7 @@ void fn_15_FCC(void) {
         car = lbl_15_bss_4C;
         scale = 200.0f;
         zero = 0.0f;
-        preset = lbl_1_data_28060 + 0x438;
+        preset = (u8 *)&lbl_1_data_28060.entries[6];
         i = 0;
         while (i < lbl_15_bss_3A) {
             fn_80008BA8(&param, preset, sizeof(CarParam));
@@ -2254,7 +2255,7 @@ void fn_15_3B24(void) {
     }
 
     car = lbl_15_bss_4C;
-    preset = lbl_1_data_28060 + 0x438;
+    preset = (u8 *)&lbl_1_data_28060.entries[6];
     scale = 200.0f;
     for (j = 0; j < lbl_15_bss_3A; j++, car++) {
         model = car->model;

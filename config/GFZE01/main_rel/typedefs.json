@@ -612,5 +612,8 @@
  },
  "lbl_1_data_2CC30": {
   "type": "struct BgMotionNames"
+ },
+ "lbl_1_data_28060": {
+  "type": "struct MachineParameterTable"
  }
 }

@@ -8,6 +8,18 @@
 #include "rel/main_rel/data/lbl_1_data_2C8D0.h"
 #include "rel/main_rel/data/lbl_1_data_2CB8C.h"
 #include "rel/main_rel/data/lbl_1_data_2CBDC.h"
+#include "rel/main_rel/burner_fx_entry.h"
+#include "layout_check.h"
+
+/* the first element of each effect table is a BurnerFxEntry in every layout (fn_1_7A240, fn_1_7A67C) */
+#define FX_ENTRY_CHECK(D) \
+    typedef char fx_entry_##D[(LAYOUT_OFFSETOF(Data_##D, at_4) == LAYOUT_OFFSETOF(BurnerFxEntry, unk_4) \
+        && LAYOUT_OFFSETOF(Data_##D, at_8) == LAYOUT_OFFSETOF(BurnerFxEntry, unk_8) \
+        && LAYOUT_OFFSETOF(Data_##D, at_C) == LAYOUT_OFFSETOF(BurnerFxEntry, time)) ? 1 : -1]
+FX_ENTRY_CHECK(lbl_1_data_2C870);
+FX_ENTRY_CHECK(lbl_1_data_2C890);
+FX_ENTRY_CHECK(lbl_1_data_2C8B0);
+FX_ENTRY_CHECK(lbl_1_data_2C8D0);
 
 extern char lbl_1_data_2BD40[20];
 #include "rel/main_rel/data/lbl_1_data_2BD54.h"

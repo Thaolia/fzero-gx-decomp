@@ -32,32 +32,20 @@ extern char lbl_1_data_2A74C[];
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_1_data_2A774 lbl_1_data_2A774 __attribute__((aligned(4))) = {
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A6F0,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A6F8,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A700,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A70C,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A718,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A724,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A730,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A740,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A74C,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A758,
-    0x00000000U,
-    (u8 *)&lbl_1_data_2A764,
-    0x00000003U,
-    0x00000000U,
-    0x00000000U,
-    0x00000000U,
-    0x00000000U
+    {
+        {0, (const char *)&lbl_1_data_2A6F0},
+        {0, (const char *)&lbl_1_data_2A6F8},
+        {0, (const char *)&lbl_1_data_2A700},
+        {0, (const char *)&lbl_1_data_2A70C},
+        {0, (const char *)&lbl_1_data_2A718},
+        {0, (const char *)&lbl_1_data_2A724},
+        {0, (const char *)&lbl_1_data_2A730},
+        {0, (const char *)&lbl_1_data_2A740},
+        {0, (const char *)&lbl_1_data_2A74C},
+        {0, (const char *)&lbl_1_data_2A758},
+        {0, (const char *)&lbl_1_data_2A764},
+        {3, NULL}
+    },
+    {0, 0, 0}
 };
 #pragma explicit_zero_data reset
