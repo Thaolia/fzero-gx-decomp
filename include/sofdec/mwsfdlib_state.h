@@ -2,6 +2,7 @@
 #define SOFDEC_MWSFDLIB_STATE_H
 
 #include "types.h"
+#include "fzgx_layout.h"
 
 /* Hand-owned: MWSFD's library globals, .bss 0x1B9D8..0x1BAAB. lbl_12_bss_1B9D8 is mwsfd_init_cnt;
  * dtk's lbl_12_bss_1B9DC (s32[52]) runs from mwsfd_init_flag over the error state
@@ -66,19 +67,20 @@ extern MwsfdLibBss lbl_12_bss_1B9DC;
 
 /* lbl_12_bss_1BAAC is the library work: players, and in its last word the version string
  * pointer (cri_verstr_ptr). Outside MWCC the players hold pointers (MwsLibraryWork is 0x1A38
- * bytes there), so the object is 0x2000 bytes with the pointer in the last aligned slot. */
-#ifdef __MWERKS__
+ * bytes with 8-byte pointers), so the object is 0x2000 bytes with the pointer in the last aligned slot. */
+#if FZGX_RETAIL_LAYOUT
 #define MWSFDLIB_WORK_WORDS 1131
+#define MWSFDLIB_WORK_VERSTR_OFFSET 0x11A8
 #else
 #define MWSFDLIB_WORK_WORDS 0x800
 #define MWSFDLIB_WORK_VERSTR_OFFSET 0x1FF0
 #endif
 
 /* The work's header size (offset of players[0]), a player's size and the word indices of the header
- * fields mwsfdlib.c writes through the word view. Retail's values are the MWCC ones; elsewhere they
+ * fields mwsfdlib.c writes through the word view. Retail's values hold wherever pointers are 4 bytes; elsewhere they
  * are mwsfdcre.c's MwsLibraryWork / MwsPlayer on LP64 (header 0x78, player 0x338, the int-only
  * header words sitting in its reserved_034 run), which mwsfdcre.c checks. */
-#ifdef __MWERKS__
+#if FZGX_RETAIL_LAYOUT
 #define MWS_WORK_HEADER 0x68
 #define MWS_PLAYER_SIZE 0x228
 #define MWS_WORD_USE_PICTURE_USER_DATA 14

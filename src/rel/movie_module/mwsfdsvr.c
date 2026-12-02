@@ -4,7 +4,7 @@
 
 /* The player's runs of bytes the TU never names: the pointers cre's MwsPlayer holds there widen on LP64
  * (mwsfdcre.c's layout; MWS_PLAYER_SIZE in mwsfdlib_state.h is its size). */
-#ifdef __MWERKS__
+#if FZGX_RETAIL_LAYOUT
 #define MWS_PLAYER_HEAD_PAD 0x34
 #define MWS_PLAYER_BODY_PAD 157
 #define MWS_PLAYER_SUPPLY_PAD 0xC0

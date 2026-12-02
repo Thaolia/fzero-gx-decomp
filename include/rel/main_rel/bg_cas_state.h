@@ -2,6 +2,7 @@
 #define REL_MAIN_REL_BG_CAS_STATE_H
 
 #include "types.h"
+#include "fzgx_layout.h"
 
 /* Hand-owned: bg_cas_c.c's state, .bss 0x850C0-0x85204 (lbl_1_bss_850C0, 850D4, 850D8, 850E0,
  * 851E0). fn_1_FC414 initialises it, fn_1_FE5C4 selects the model fn_1_FE014 draws, fn_1_FC760
@@ -24,7 +25,7 @@ typedef struct BgCasState {
     f32 unk_14;           /* lbl_1_bss_850D4: near plane */
     f32 unk_18;           /* lbl_1_bss_850D8: far plane */
     u32 unk_1C;
-#ifdef __MWERKS__
+#if FZGX_RETAIL_LAYOUT
     u8 unk_20[0x100];     /* lbl_1_bss_850E0: 16x16 I8 texture (fn_1_FC60C) */
     u8 unk_120[0x20];     /* lbl_1_bss_851E0: 8x4 texture (fn_1_FC51C) */
 #else
