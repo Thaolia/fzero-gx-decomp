@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "dolphin/types.h"
@@ -9359,8 +9360,8 @@ static inline void fn_1_977BC_loop4(RobModel *model) {
     f32 matrix[3][4];
         offset = 0.5f * (rob_rand() / 32767.0f);
         material = model->materials;
-        for (j = 0; j < model->count; material++, j++) {
-            if (material->flags & 0x20000) {
+        for (j = 0; j < FZGX_BE16_LOAD(&model->count); material++, j++) {
+            if (FZGX_BE32_LOAD(&material->flags) & 0x20000) {
                 fn_1_56018(1);
                 lbl_8006D784(matrix);
                 matrix[1][3] = offset;

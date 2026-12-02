@@ -8,6 +8,7 @@
 #include "game/vec3.h"
 #include "psvec.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 extern u8 lbl_8019F130[];
 typedef struct AvDispVectorStorage {
     Vec3 position;
@@ -138,17 +139,17 @@ void fn_80075908(uptr arg0, uptr arg1) {
     loc_54.a[5] = 76;
     loc_54.a[6] = 4;
     fn_800775EC((struct Sig_fn_800775EC_fn_800775EC_Arg0 *)arg0);
-    if ((*(u32 *)arg0 & 1) == 0) {
+    if ((FZGX_BE32_LOAD((void *)arg0) & 1) == 0) {
         fn_80075080((void *)arg0);
     }
-    fn_80072168(((*(u32 *)arg0 >> 2) & 1) ^ 1);
+    fn_80072168(((FZGX_BE32_LOAD((void *)arg0) >> 2) & 1) ^ 1);
     loc_8.a[2] = 10;
     loc_8.a[3] = 5;
     loc_8.b[0] = 0;
     loc_8.b[1] = 0;
     loc_8.a[0] = 0;
     loc_8.a[1] = 0;
-    if ((*(u32 *)arg0 & 1) != 0) {
+    if ((FZGX_BE32_LOAD((void *)arg0) & 1) != 0) {
         fn_80077488((void *)arg0, &loc_8);
     } else {
         fn_80077384((s32 *)arg0);
@@ -161,7 +162,7 @@ void fn_80075908(uptr arg0, uptr arg1) {
         lbl_801A3220.unk_18 = loc_8.a[3];
         loc_8.a[1] = 1;
     }
-    if ((*(u32 *)arg0 & 0x80) != 0 || (s32)lbl_801A6D58 != 0) {
+    if ((FZGX_BE32_LOAD((void *)arg0) & 0x80) != 0 || (s32)lbl_801A6D58 != 0) {
         fn_80077240(arg0, &loc_54, &loc_8);
     } else {
         v0 = 4;
@@ -172,7 +173,7 @@ void fn_80075908(uptr arg0, uptr arg1) {
             fn_80077240(arg0, &loc_54, &loc_8);
         }
     }
-    if ((*(u32 *)arg0 & 0x200) != 0) {
+    if ((FZGX_BE32_LOAD((void *)arg0) & 0x200) != 0) {
         fn_80074D88(arg0, (uptr)&loc_54, &loc_8);
     }
     if (lbl_801A6D40 != 0) {
@@ -204,7 +205,7 @@ void fn_80075908(uptr arg0, uptr arg1) {
     fn_80073898(loc_54.a[4] & 0xFF);
     fn_80075C78((struct Sig_fn_80075C78_fn_80075C78_Arg0 *)arg0);
     lbl_801A3220.unk_0 = 0;
-    if ((*(u32 *)arg0 & 0x80) != 0) {
+    if ((FZGX_BE32_LOAD((void *)arg0) & 0x80) != 0) {
         lbl_801A3220.unk_1 = 0;
     } else {
         lbl_801A3220.unk_1 = *(u8 *)(arg0 + 0x12);
@@ -240,18 +241,18 @@ void fn_80075C78(struct fn_80075C78_Arg0 *arg0) {
     v0 = 4;
     v2 = 5;
     if ((s32)lbl_801A6D60 == -1) {
-        v1 = arg0->unk_0;
+        v1 = FZGX_BE32_LOAD(&arg0->unk_0);
         if ((v1 & 0x20) != 0) {
-            v1 = arg0->unk_40;
+            v1 = FZGX_BE32_LOAD(&arg0->unk_40);
             v0 = (v1 & 0xF);
         }
     } else {
         v0 = lbl_801A6D60;
     }
     if ((s32)lbl_801A6D5C == -1) {
-        unk_1 = arg0->unk_0;
+        unk_1 = FZGX_BE32_LOAD(&arg0->unk_0);
         if ((unk_1 & 0x40) != 0) {
-            unk_2 = arg0->unk_40;
+            unk_2 = FZGX_BE32_LOAD(&arg0->unk_40);
             v2 = ((unk_2 >> 4) & 0xF);
         }
     } else {
@@ -736,24 +737,24 @@ s32 fn_80076CD4(void *arg0, void *arg1, sptr arg2, void *arg3, s32 arg_sp0) {
     var_r22 = 0;
     var_r29 = 4;
     while (var_r23 > 0) {
-        temp_r27 = (void *)(arg2 + ((*var_r26) << 5));
-        temp_r25 = *(s32 *)((u8 *)(temp_r27));
+        temp_r27 = (void *)(arg2 + (FZGX_BE16_LOAD(var_r26) << 5));
+        temp_r25 = (s32)FZGX_BE32_LOAD((u8 *)(temp_r27));
         temp_r30 = temp_r25 & 0x50A003;
         (*var_r28) = temp_r30;
-        if (((*(u16 *)(var_r24)) != (*var_r26)) || ((*(s32 *)((u8 *)(temp_r27))) & 0x10000)) {
+        if (((*(u16 *)(var_r24)) != FZGX_BE16_LOAD(var_r26)) || ((s32)FZGX_BE32_LOAD((u8 *)(temp_r27)) & 0x10000)) {
             temp_r3 = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)(temp_r27) + 8));
             if (temp_r3 != NULL) {
                 fn_80073778(temp_r3, (*(s32 *)((u8 *)(arg1) + 12)));
-                (*(u16 *)(var_r24)) = (*var_r26);
+                (*(u16 *)(var_r24)) = FZGX_BE16_LOAD(var_r26);
                 goto block_5; /* Preserves the retail branch. */
             }
         } else {
 block_5:
-            (*(s16 *)((u8 *)(arg3) + 16)) = ((*(u32 *)((u8 *)(temp_r27) + 16)) & 0xF);
-            (*(s16 *)((u8 *)(arg3) + 18)) = (((*(u32 *)((u8 *)(temp_r27) + 16)) >> 4U) & 0xF);
+            (*(s16 *)((u8 *)(arg3) + 16)) = (FZGX_BE32_LOAD((u8 *)(temp_r27) + 16) & 0xF);
+            (*(s16 *)((u8 *)(arg3) + 18)) = ((FZGX_BE32_LOAD((u8 *)(temp_r27) + 16) >> 4U) & 0xF);
             if (temp_r30 == 0) {
-                if ((*(s32 *)((u8 *)(temp_r27))) & 0x20000) {
-                    temp_r0 = ((*(u32 *)((u8 *)(temp_r27) + 16)) >> 8U) & 3;
+                if ((s32)FZGX_BE32_LOAD((u8 *)(temp_r27)) & 0x20000) {
+                    temp_r0 = (FZGX_BE32_LOAD((u8 *)(temp_r27) + 16) >> 8U) & 3;
                     if (temp_r0 != 0) {
                         fn_800745A4((*(u32 *)((u8 *)(arg1) + 4)), (1), var_r29, ((temp_r0 * 3) + 0x30), (0U), (0x7DU));
                     } else {
@@ -764,7 +765,7 @@ block_5:
                 }
                 fn_80075D48(arg1, arg3);
             } else if (temp_r25 & 0x2000) {
-                temp_r25_2 = *(s32 *)((u8 *)(temp_r27));
+                temp_r25_2 = (s32)FZGX_BE32_LOAD((u8 *)(temp_r27));
                 fn_80073C6C((*(s32 *)((u8 *)(arg1))));
                 temp_r3_2 = temp_r25_2 & 0xC0000;
                 switch (temp_r3_2) {                /* irregular */
@@ -886,7 +887,7 @@ extern void fn_800747D0(u32, u32, u32, u32, u32, u32, u32);
 void fn_80077384(s32 *arg0) {
     u32 var_r6;
 
-    if ((*arg0) & 0x100) {
+    if (FZGX_BE32_LOAD(arg0) & 0x100) {
         if (lbl_801A3220.unk_2 != 4) {
             lbl_801A3220.unk_2 = 4;
             if (lbl_801A7488 == (*(f32 *)((u8 *)(((u32 *)lbl_8019F130)) + 12))) {
@@ -924,7 +925,7 @@ void fn_80077488(void *arg0, void *arg1) {
 #endif
     s32 temp_r5;
 
-    temp_r5 = *(s32 *)((u8 *)(arg0));
+    temp_r5 = (s32)FZGX_BE32_LOAD(arg0);
     if (temp_r5 & 0x100) {
         if (lbl_801A3220.unk_2 != 2) {
             lbl_801A3220.unk_2 = 2;
@@ -1105,7 +1106,7 @@ void *fn_80077A20(struct fn_80077A20_Arg0 *arg0, void **table) {
     u8 *data;
     u8 i;
 
-    entry = (u8 *)arg0 + (arg0->index << 5);
+    entry = (u8 *)arg0 + (FZGX_BE16_LOAD(&arg0->index) << 5);
     entry += 0x40;
     data = entry;
     if (table == 0) {
@@ -1174,11 +1175,11 @@ sptr fn_80077B14(struct fn_80077B14_Arg0 *arg0) {
     u32 v0;
     uptr v1;
     uptr v2;
-    v0 = arg0->unk_20;
+    v0 = FZGX_BE32_LOAD(&arg0->unk_20);
     v1 = ((uptr)arg0 + v0);
     v2 = v1;
-    if ((arg0->unk_4 & 0x18) != 0) {
-    v2 = (v2 + *(u32 *)(v2 + 8));
+    if ((FZGX_BE32_LOAD(&arg0->unk_4) & 0x18) != 0) {
+    v2 = (v2 + FZGX_BE32_LOAD((void *)(v2 + 8)));
     } else {
     OSReport(lbl_8015AD48.ineffectiveModel);
     v2 = 0;
@@ -1196,8 +1197,8 @@ struct fn_80077B64_Arg0 {
 
 
 void *fn_80077B64(struct fn_80077B64_Arg0 *arg0) {
-    if ((arg0->unk_4 & 0x18) != 0) {
-        return (u8 *)arg0 + arg0->unk_20;
+    if ((FZGX_BE32_LOAD(&arg0->unk_4) & 0x18) != 0) {
+        return (u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_20);
     }
     OSReport(lbl_8015AD48.ineffectiveModel);
     return 0;
@@ -1231,18 +1232,18 @@ static inline u32 fn_80077BD4_entry(uptr entry) {
     uptr node;
     u32 j;
     u32 sum;
-    node = entry + *(u32 *)(entry + 32);
+    node = entry + FZGX_BE32_LOAD((void *)(entry + 32));
     sum = 0;
     j = 0;
-    while (j < (*(u16 *)(entry + 26) + *(u16 *)(entry + 28))) {
+    while (j < (FZGX_BE16_LOAD((void *)(entry + 26)) + FZGX_BE16_LOAD((void *)(entry + 28)))) {
         u32 n;
-        n = fn_80072404(*(u32 *)(node + 28), 0);
-        if ((*(u32 *)(entry + 4) & 0x18) != 0) {
-            if (*(u32 *)(node + 40) != 0) {
-                sum += n * *(u32 *)(node + 40);
+        n = fn_80072404(FZGX_BE32_LOAD((void *)(node + 28)), 0);
+        if ((FZGX_BE32_LOAD((void *)(entry + 4)) & 0x18) != 0) {
+            if (FZGX_BE32_LOAD((void *)(node + 40)) != 0) {
+                sum += n * FZGX_BE32_LOAD((void *)(node + 40));
             }
-            if (*(u32 *)(node + 44) != 0) {
-                sum += n * *(u32 *)(node + 44);
+            if (FZGX_BE32_LOAD((void *)(node + 44)) != 0) {
+                sum += n * FZGX_BE32_LOAD((void *)(node + 44));
             }
             node += 96;
         } else {
@@ -1250,22 +1251,22 @@ static inline u32 fn_80077BD4_entry(uptr entry) {
             u32 k;
             u32 a;
             u32 b;
-            if (*(u32 *)(node + 40) != 0) {
-                sum += *(u32 *)(node + 40) / n;
+            if (FZGX_BE32_LOAD((void *)(node + 40)) != 0) {
+                sum += FZGX_BE32_LOAD((void *)(node + 40)) / n;
             }
-            if (*(u32 *)(node + 44) != 0) {
-                sum += *(u32 *)(node + 44) / n;
+            if (FZGX_BE32_LOAD((void *)(node + 44)) != 0) {
+                sum += FZGX_BE32_LOAD((void *)(node + 44)) / n;
             }
             p = node;
             p += 96;
             for (k = 0; k < 2; k++) {
                 if (*(u8 *)(node + 19) & (1 << k)) {
-                    p += ((u32 *)(node + 40))[k];
+                    p += FZGX_BE32_LOAD((void *)(node + 40 + k * 4));
                 }
             }
             if (*(u8 *)(node + 19) & 0xC) {
-                b = *(u32 *)(p + 12);
-                a = *(u32 *)(p + 8);
+                b = FZGX_BE32_LOAD((void *)(p + 12));
+                a = FZGX_BE32_LOAD((void *)(p + 8));
                 p += 32;
                 p += a;
                 p += b;
@@ -1290,7 +1291,7 @@ u32 fn_80077BD4(void *models) {
     while (i < *(u32 *)(arg0)) {
         entry = *(u32 *)(*(uptr *)(arg0 + 8) + off);
         if (entry != 0) {
-            total += fn_80077BD4_entry(entry);
+            total += fn_80077BD4_entry(FZGX_MMU_ADDR(entry));
         }
         off += 8;
         i++;
@@ -1328,15 +1329,15 @@ uptr fn_80077D40(struct TextureList *arg0) {
 
     for (i = 0; i < arg0->count; i++) {
         item = &arg0->items[i];
-        if ((item->flags & 0x100) == 0) {
-            max_lod = fn_800717BC(item->width, item->height);
+        if ((FZGX_BE32_LOAD(&item->flags) & 0x100) == 0) {
+            max_lod = fn_800717BC(FZGX_BE16_LOAD(&item->width), FZGX_BE16_LOAD(&item->height));
             if (max_lod == 0xFFFFFFFF) {
                 max_lod = 0;
             }
-            if (item->max_lod != -1 && item->max_lod < max_lod) {
-                max_lod = item->max_lod;
+            if (FZGX_BE16_LOAD(&item->max_lod) != -1 && FZGX_BE16_LOAD(&item->max_lod) < max_lod) {
+                max_lod = FZGX_BE16_LOAD(&item->max_lod);
             }
-            total += GXGetTexBufferSize(item->width, item->height, item->flags & 0x1F, max_lod != 0, max_lod);
+            total += GXGetTexBufferSize(FZGX_BE16_LOAD(&item->width), FZGX_BE16_LOAD(&item->height), FZGX_BE32_LOAD(&item->flags) & 0x1F, max_lod != 0, max_lod);
         }
     }
 
@@ -1363,7 +1364,7 @@ void fn_80077E0C(struct fn_80077E0C_Arg0 *arg0) {
     uptr v0;
     uptr v4;
     v0 = ((uptr)arg0 + 64);
-    v1 = arg0->unk_20;
+    v1 = FZGX_BE32_LOAD(&arg0->unk_20);
     v2 = ((struct fn_80077E0C_lbl_801A6D38_T *)lbl_801A6D38)->unk_18;
     v3 = ((uptr)arg0 + v1);
     v4 = v2;
@@ -1416,30 +1417,30 @@ void fn_80077E7C(Sig_fn_800786B0_Fn800786B0Arg0_u13 *arg0) {
 
     temp_r29 = (uptr)arg0 + 0x40;
     var_r3 = (*(struct fn_80077E7C_lbl_801A6D38_T **)&lbl_801A6D38)->unk_18;
-    var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u13 *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
+    var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u13 *)((u8 *)(arg0) + (s32)FZGX_BE32_LOAD((u8 *)(arg0) + 32));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
     }
     lbl_801A6D9C = var_r3;
-    temp_r3 = *(u32 *)((u8 *)(arg0) + 4);
+    temp_r3 = FZGX_BE32_LOAD((u8 *)(arg0) + 4);
     if (temp_r3 & 4) {
         fn_80078C28((Sig_fn_800786B0_Fn800786B0Arg0_u13 *)(arg0));
     } else if ((temp_r3 & 8) && !(temp_r3 & 0x40)) {
         fn_80078538((u8 *)(var_r30));
     }
     lbl_801A6D94 = 1;
-    if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
+    if (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0x18) {
         fn_800786B0((Sig_fn_800786B0_Fn800786B0Arg0_u13 *)(arg0), (Sig_fn_800786B0_Fn800786B0Data_u13 *)(var_r30), (u8 *)temp_r29);
     } else {
         var_r28 = 0;
-        while (var_r28 < (arg0->count_a + arg0->count_b)) {
+        while (var_r28 < (FZGX_BE16_LOAD(&arg0->count_a) + FZGX_BE16_LOAD(&arg0->count_b))) {
             var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u13 *)(fn_800789D8((Sig_fn_800786B0_Fn800786B0Arg0_u13 *)(arg0), (Sig_fn_800786B0_Fn800786B0Data_u13 *)(var_r30), temp_r29));
             var_r28 += 1;
                     }
     }
     lbl_801A6D94 = 0;
-    (*(u32 *)((u8 *)(arg0) + 4)) = ((*(u32 *)((u8 *)(arg0) + 4)) & 0xFFFFFF9F);
-    fn_80078CDC(((*(u32 *)((u8 *)(arg0) + 4)) >> 2U) & 1);
+    FZGX_BE32_STORE((u8 *)(arg0) + 4, (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0xFFFFFF9F));
+    fn_80078CDC((FZGX_BE32_LOAD((u8 *)(arg0) + 4) >> 2U) & 1);
 }
 
 /* === dol/fn_80077F8C.c === */
@@ -1478,12 +1479,12 @@ void fn_80077F8C(Sig_fn_800786B0_Fn800786B0Arg0_u14 *arg0) {
 
     temp_r29 = (uptr)arg0 + 0x40;
     var_r3 = (*(struct fn_80077F8C_lbl_801A6D38_T **)&lbl_801A6D38)->unk_18;
-    var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u14 *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
+    var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u14 *)((u8 *)(arg0) + (s32)FZGX_BE32_LOAD((u8 *)(arg0) + 32));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
     }
     lbl_801A6D9C = var_r3;
-    temp_r3 = *(u32 *)((u8 *)(arg0) + 4);
+    temp_r3 = FZGX_BE32_LOAD((u8 *)(arg0) + 4);
     if (temp_r3 & 4) {
         fn_80078C28((Sig_fn_800786B0_Fn800786B0Arg0_u14 *)(arg0));
     } else if ((temp_r3 & 8) && !(temp_r3 & 0x40)) {
@@ -1492,17 +1493,17 @@ void fn_80077F8C(Sig_fn_800786B0_Fn800786B0Arg0_u14 *arg0) {
     if (lbl_801A6D90 == 0) {
         fn_800756B0(arg0, var_r30);
     }
-    if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
+    if (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0x18) {
         fn_800786B0((Sig_fn_800786B0_Fn800786B0Arg0_u14 *)(arg0), (Sig_fn_800786B0_Fn800786B0Data_u14 *)(var_r30), (u8 *)temp_r29);
     } else {
         var_r28 = 0;
-        while (var_r28 < (arg0->count_a + arg0->count_b)) {
+        while (var_r28 < (FZGX_BE16_LOAD(&arg0->count_a) + FZGX_BE16_LOAD(&arg0->count_b))) {
             var_r30 = (Sig_fn_800786B0_Fn800786B0Data_u14 *)(fn_800789D8((Sig_fn_800786B0_Fn800786B0Arg0_u14 *)(arg0), (Sig_fn_800786B0_Fn800786B0Data_u14 *)(var_r30), temp_r29));
             var_r28 += 1;
                     }
     }
-    (*(u32 *)((u8 *)(arg0) + 4)) = ((*(u32 *)((u8 *)(arg0) + 4)) & 0xFFFFFF9F);
-    fn_80078CDC(((*(u32 *)((u8 *)(arg0) + 4)) >> 2U) & 1);
+    FZGX_BE32_STORE((u8 *)(arg0) + 4, (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0xFFFFFF9F));
+    fn_80078CDC((FZGX_BE32_LOAD((u8 *)(arg0) + 4) >> 2U) & 1);
 }
 
 /* === dol/fn_800780A4.c === */
@@ -1556,12 +1557,12 @@ void fn_800780A4(Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *arg0) {
 
     temp_r30 = (uptr)arg0 + 0x40;
     var_r3 = (*(struct fn_800780A4_lbl_801A6D38_T **)&lbl_801A6D38)->unk_18;
-    var_r31 = (Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
+    var_r31 = (Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)((u8 *)(arg0) + (s32)FZGX_BE32_LOAD((u8 *)(arg0) + 32));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
     }
     lbl_801A6D9C = var_r3;
-    temp_r3 = *(u32 *)((u8 *)(arg0) + 4);
+    temp_r3 = FZGX_BE32_LOAD((u8 *)(arg0) + 4);
     if (temp_r3 & 4) {
         fn_80078C28((Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *)(arg0));
     } else if ((temp_r3 & 8) && !(temp_r3 & 0x40)) {
@@ -1570,17 +1571,17 @@ void fn_800780A4(Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *arg0) {
     if (lbl_801A6D90 == 0) {
         fn_800756B0(arg0, var_r31);
     }
-    if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
+    if (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0x18) {
         fn_80078768((Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 *)(arg0), (Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)(var_r31), (u8 *)temp_r30, (1));
     } else {
         var_r29 = 0;
-        while (var_r29 < arg0->count_a) {
+        while (var_r29 < FZGX_BE16_LOAD(&arg0->count_a)) {
             var_r31 = (Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)(fn_800789D8((Sig_fn_800789D8_Sig_fn_800786B0_Fn800786B0Arg0 *)((Sig_fn_800789D8_Sig_fn_800786B0_Fn800786B0Arg0 *) arg0), (Sig_fn_800789D8_Sig_fn_800786B0_Fn800786B0Data *)((Sig_fn_800789D8_Sig_fn_800786B0_Fn800786B0Data *) var_r31), temp_r30));
             var_r29 += 1;
                     }
     }
-    (*(u32 *)((u8 *)(arg0) + 4)) = ((*(u32 *)((u8 *)(arg0) + 4)) & 0xFFFFFF9F);
-    fn_80078CDC((((*(u32 *)((u8 *)(arg0) + 4)) >> 2U) & 1));
+    FZGX_BE32_STORE((u8 *)(arg0) + 4, (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0xFFFFFF9F));
+    fn_80078CDC(((FZGX_BE32_LOAD((u8 *)(arg0) + 4) >> 2U) & 1));
 }
 
 /* === dol/fn_800781B8.c === */
@@ -1616,12 +1617,12 @@ void fn_800781B8(Sig_fn_80078768_Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 
 
     temp_r29 = (uptr)arg0 + 0x40;
     var_r3 = ((struct fn_800781B8_lbl_801A6D38_T *)lbl_801A6D38)->unk_18;
-    var_r30 = (Sig_fn_80078768_Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)((u8 *)(arg0) + (*(s32 *)((u8 *)(arg0) + 32)));
+    var_r30 = (Sig_fn_80078768_Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)((u8 *)(arg0) + (s32)FZGX_BE32_LOAD((u8 *)(arg0) + 32));
     if ((s32) var_r3 != 0) {
         var_r3 ^= 3;
     }
     lbl_801A6D9C = var_r3;
-    temp_r3 = *(u32 *)((u8 *)(arg0) + 4);
+    temp_r3 = FZGX_BE32_LOAD((u8 *)(arg0) + 4);
     if (temp_r3 & 4) {
         fn_80078C28(arg0);
     } else if ((temp_r3 & 8) && !(temp_r3 & 0x40)) {
@@ -1630,23 +1631,23 @@ void fn_800781B8(Sig_fn_80078768_Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 
     if (lbl_801A6D90 == 0) {
         fn_800756B0(arg0, var_r30);
     }
-    if ((*(u32 *)((u8 *)(arg0) + 4)) & 0x18) {
+    if (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0x18) {
         fn_80078768(arg0, var_r30, (u8 *)temp_r29, 0);
     } else {
         s32 var_i;
-        for (var_i = 0; var_i < arg0->count_a; var_i++) {
+        for (var_i = 0; var_i < FZGX_BE16_LOAD(&arg0->count_a); var_i++) {
             u8 *var_p;
             s32 var_j;
             var_p = (u8 *) var_r30 + 0x60;
             for (var_j = 0; var_j < 2; var_j++) {
                 if (*((u8 *) var_r30 + 0x13) & (1 << var_j)) {
-                    var_p += *(u32 *)((u8 *) var_r30 + 0x28 + var_j * 4);
+                    var_p += FZGX_BE32_LOAD((u8 *) var_r30 + 0x28 + var_j * 4);
                 }
             }
             if (*((u8 *) var_r30 + 0x13) & 0xC) {
                 u32 var_a;
-                var_a = *(u32 *)(var_p + 8);
-                var_b = *(u32 *)(var_p + 0xc);
+                var_a = FZGX_BE32_LOAD(var_p + 8);
+                var_b = FZGX_BE32_LOAD(var_p + 0xc);
                 var_p += 0x20;
                 var_p += var_a;
                 var_p += var_b;
@@ -1654,13 +1655,13 @@ void fn_800781B8(Sig_fn_80078768_Sig_fn_80078C28_Sig_fn_800786B0_Fn800786B0Arg0 
             var_r30 = (Sig_fn_80078768_Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *) var_p;
         }
         var_r28 = 0;
-        while (var_r28 < arg0->count_b) {
+        while (var_r28 < FZGX_BE16_LOAD(&arg0->count_b)) {
             var_r30 = (Sig_fn_80078768_Sig_fn_80078538_Sig_fn_800786B0_Fn800786B0Data *)(fn_800789D8(arg0, var_r30, temp_r29));
             var_r28 += 1;
         }
     }
-    (*(u32 *)((u8 *)(arg0) + 4)) = ((*(u32 *)((u8 *)(arg0) + 4)) & 0xFFFFFF9F);
-    fn_80078CDC(((*(u32 *)((u8 *)(arg0) + 4)) >> 2U) & 1);
+    FZGX_BE32_STORE((u8 *)(arg0) + 4, (FZGX_BE32_LOAD((u8 *)(arg0) + 4) & 0xFFFFFF9F));
+    fn_80078CDC((FZGX_BE32_LOAD((u8 *)(arg0) + 4) >> 2U) & 1);
 }
 
 /* === dol/fn_80078344.c === */
@@ -1741,15 +1742,15 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
     struct { u32 unk_0; void *mesh; u8 *materials; u32 unk_C[11]; } loc_8;
     s32 tmp_ra3;
 
-    v1 = arg2->offset;
+    v1 = FZGX_BE32_LOAD(&arg2->offset);
     v2 = (u8 *)arg2 + v1;
     t = lbl_801A6D98 ^ 2;
-    mask2 = arg0->unk_00 & 2;
+    mask2 = FZGX_BE32_LOAD(&arg0->unk_00) & 2;
     if (mask2 != 0) {
         t = 0;
     }
     flag = t ^ 0;
-    fn_8007245C(arg0->unk_1c);
+    fn_8007245C(FZGX_BE32_LOAD(&arg0->unk_1c));
     if (lbl_801A6D90 != 0) {
         loc_8.mesh = arg0;
         loc_8.materials = arg1;
@@ -1766,23 +1767,23 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
         for (i = 0, p = (u8 *)arg0; i < 2; i++, p += 4) {
             if ((arg0->unk_13 & (1 << i)) != 0) {
                 fn_80078D60(flag);
-                if ((arg4->flags & 0x40) != 0) {
+                if ((FZGX_BE32_LOAD(&arg4->flags) & 0x40) != 0) {
                     fn_80078344(FZGX_MMU_ADDR(*(u32 *)(p + 0x48)), *(u32 *)(p + 0x50));
                 } else {
-                    tmp_ra3 = arg4->flags;
+                    tmp_ra3 = FZGX_BE32_LOAD(&arg4->flags);
                     if ((tmp_ra3 & 0x20) != 0) {
                         *(u32 *)(p + 0x48) = (arg4->unk_30 + 31) & ~0x1F;
                         fn_800723B8((void *)FZGX_MMU_ADDR(*(u32 *)(p + 0x48)), 0x80000);
                         fn_80033E7C();
                     }
-                    if ((arg2->unk_1c & 1) != 0) {
-                        fn_80078944(arg0->unk_1c, (uptr)v2, (uptr)arg3, *(u32 *)(p + 0x28));
-                        arg3 += *(u32 *)(p + 0x28) << 1;
+                    if ((FZGX_BE32_LOAD(&arg2->unk_1c) & 1) != 0) {
+                        fn_80078944(FZGX_BE32_LOAD(&arg0->unk_1c), (uptr)v2, (uptr)arg3, FZGX_BE32_LOAD(p + 0x28));
+                        arg3 += FZGX_BE32_LOAD(p + 0x28) << 1;
                     } else {
-                        fn_80078884(arg0->unk_1c, (uptr)v2, (uptr)arg3, *(u32 *)(p + 0x28));
-                        arg3 += *(u32 *)(p + 0x28) << 2;
+                        fn_80078884(FZGX_BE32_LOAD(&arg0->unk_1c), (uptr)v2, (uptr)arg3, FZGX_BE32_LOAD(p + 0x28));
+                        arg3 += FZGX_BE32_LOAD(p + 0x28) << 2;
                     }
-                    if ((arg4->flags & 0x20) != 0) {
+                    if ((FZGX_BE32_LOAD(&arg4->flags) & 0x20) != 0) {
                         *(u32 *)(p + 0x50) = fn_800723D8();
                         fn_80078344(FZGX_MMU_ADDR(*(u32 *)(p + 0x48)), *(u32 *)(p + 0x50));
                         arg4->unk_30 = *(u32 *)(p + 0x48) + *(u32 *)(p + 0x50);
@@ -1811,9 +1812,9 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
    0x800-byte ring at locked cache + 0x3800 by DMA; the ring holds the same bytes in order,
    so the records are read in place. Returns the ring offset of the next record, as retail. */
 s32 fn_80078538(u8 *hdr) {
-    u32 count = *(u32 *)(hdr + 0x0);
-    const u8 *rec = hdr + *(u32 *)(hdr + 0x4);
-    u8 *out = hdr + *(u32 *)(hdr + 0x8);
+    u32 count = FZGX_BE32_LOAD(hdr + 0x0);
+    const u8 *rec = hdr + FZGX_BE32_LOAD(hdr + 0x4);
+    u8 *out = hdr + FZGX_BE32_LOAD(hdr + 0x8);
     void *const *table = lbl_801A6DA4;
     u32 cursor = 0;
 
@@ -1823,10 +1824,16 @@ s32 fn_80078538(u8 *hdr) {
         f32 nx = 0.0f, ny = 0.0f, nz = 0.0f;
 
         do {
-            const f32 *v = (const f32 *)rec;
-            const f32 *m = (const f32 *)table[*(const u16 *)(rec + 0x18)];
-            f32 w = *(const f32 *)(rec + 0x1C);
+            /* The records are file data (big-endian floats); the matrices behind the table are
+               host-order (the loader converts the model's own, the game builds the others). */
+            f32 v[6];
+            const f32 *m = (const f32 *)table[FZGX_BE16_LOAD(rec + 0x18)];
+            f32 w = FZGX_BE_F32_LOAD(rec + 0x1C);
+            s32 k;
 
+            for (k = 0; k < 6; k++) {
+                v[k] = FZGX_BE_F32_LOAD(rec + k * 4);
+            }
             px += ((m[0] * v[0] + m[2] * v[2]) + (m[1] * v[1] + m[3])) * w;
             py += ((m[4] * v[0] + m[6] * v[2]) + (m[5] * v[1] + m[7])) * w;
             pz += ((m[8] * v[0] + m[10] * v[2]) + (m[9] * v[1] + m[11])) * w;
@@ -1836,12 +1843,12 @@ s32 fn_80078538(u8 *hdr) {
             rec += 0x20;
             cursor = (cursor + 0x20) & 0x7FF;
         } while (--n > 0);
-        ((f32 *)out)[0] = px;
-        ((f32 *)out)[1] = py;
-        ((f32 *)out)[2] = pz;
-        ((f32 *)out)[3] = nx;
-        ((f32 *)out)[4] = ny;
-        ((f32 *)out)[5] = nz;
+        FZGX_BE_F32_STORE(out + 0, px);
+        FZGX_BE_F32_STORE(out + 4, py);
+        FZGX_BE_F32_STORE(out + 8, pz);
+        FZGX_BE_F32_STORE(out + 12, nx);
+        FZGX_BE_F32_STORE(out + 16, ny);
+        FZGX_BE_F32_STORE(out + 20, nz);
         out += 0x40;
     } while (--count != 0);
     return cursor;
@@ -1852,43 +1859,45 @@ s32 fn_80078538(u8 *hdr) {
    position and normal (f32 x3 each), then per `flags` the colour at +0x30 (0x800) and
    texture coordinates at +0x18 (0x2000), +0x20 (0x4000), +0x28 (0x8000). Returns flags. */
 u32 fn_80078884(u32 flags, uptr base, uptr list, u32 words) {
+    /* The lists and the vertices are file data, big-endian: the words go to the FIFO as they
+       are (GX_WRITE_U32 stores big-endian), the offsets are read big-endian. */
     const u32 *p = (const u32 *)list;
     s32 left = (s32)words;
 
     do {
-        s32 n = (s32)p[0];
+        s32 n = (s32)FZGX_BE32_LOAD(&p[0]);
         s32 group = n + 1;
         const u8 *vtx;
 
         GX_WRITE_U8(0x98);
         GX_WRITE_U16(n);
         p++;
-        vtx = (const u8 *)base + *p;
+        vtx = (const u8 *)base + FZGX_BE32_LOAD(p);
         do {
-            const f32 *v = (const f32 *)vtx;
+            const u32 *v = (const u32 *)vtx;
 
             p++;
-            vtx = (const u8 *)base + *p;
-            GX_WRITE_F32(v[0]);
-            GX_WRITE_F32(v[1]);
-            GX_WRITE_F32(v[2]);
-            GX_WRITE_F32(v[3]);
-            GX_WRITE_F32(v[4]);
-            GX_WRITE_F32(v[5]);
+            vtx = (const u8 *)base + FZGX_BE32_LOAD(p);
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[0]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[1]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[2]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[3]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[4]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[5]));
             if (flags & 0x800) {
-                GX_WRITE_U32(*(const u32 *)((const u8 *)v + 0x30));
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[12]));
             }
             if (flags & 0x2000) {
-                GX_WRITE_F32(v[6]);
-                GX_WRITE_F32(v[7]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[6]));
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[7]));
             }
             if (flags & 0x4000) {
-                GX_WRITE_F32(v[8]);
-                GX_WRITE_F32(v[9]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[8]));
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[9]));
             }
             if (flags & 0x8000) {
-                GX_WRITE_F32(v[10]);
-                GX_WRITE_F32(v[11]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[10]));
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[11]));
             }
         } while (--n > 0);
         left -= group;
@@ -1904,7 +1913,7 @@ u32 fn_80078944(u32 flags, uptr base, uptr list, u32 words) {
     s32 left = (s32)words;
 
     do {
-        s32 n = *p;
+        s32 n = FZGX_BE16_LOAD(p);
         s32 group = n + 1;
 
         GX_WRITE_U8(0x99);
@@ -1913,21 +1922,21 @@ u32 fn_80078944(u32 flags, uptr base, uptr list, u32 words) {
             const u32 *v;
 
             p++;
-            v = (const u32 *)((const u8 *)base + *p);
-            GX_WRITE_U32(v[0]);
-            GX_WRITE_U32(v[1]);
-            GX_WRITE_U32(v[2]);
+            v = (const u32 *)((const u8 *)base + FZGX_BE16_LOAD(p));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[0]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[1]));
+            GX_WRITE_U32(FZGX_BE32_LOAD(&v[2]));
             if (flags & 0x1000) {
-                GX_WRITE_U32(v[12]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[12]));
             }
             if (flags & 0x2000) {
-                GX_WRITE_U32(v[3]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[3]));
             }
             if (flags & 0x4000) {
-                GX_WRITE_U32(v[4]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[4]));
             }
             if (flags & 0x8000) {
-                GX_WRITE_U32(v[5]);
+                GX_WRITE_U32(FZGX_BE32_LOAD(&v[5]));
             }
         } while (--n > 0);
         left -= group;

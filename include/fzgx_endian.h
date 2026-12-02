@@ -15,6 +15,8 @@
 #define FZGX_BE32_STORE(p, v) (*(u32 *)(p) = (v))
 #define FZGX_BE32_XOR(p, v) (*(u32 *)(p) ^= (v))
 #define FZGX_BE16_STORE(p, v) (*(u16 *)(p) = (v))
+#define FZGX_BE_F32_LOAD(p) (*(f32 *)(p))
+#define FZGX_BE_F32_STORE(p, v) (*(f32 *)(p) = (v))
 #else
 static inline u32 fzgx_be32_load(const void *p) {
     const u8 *b = (const u8 *)p;
@@ -40,11 +42,25 @@ static inline void fzgx_be16_store(void *p, u32 v) {
     b[1] = (u8)v;
 }
 
+static inline f32 fzgx_be_f32_load(const void *p) {
+    union { u32 w; f32 f; } u;
+    u.w = fzgx_be32_load(p);
+    return u.f;
+}
+
+static inline void fzgx_be_f32_store(void *p, f32 v) {
+    union { u32 w; f32 f; } u;
+    u.f = v;
+    fzgx_be32_store(p, u.w);
+}
+
 #define FZGX_BE32_LOAD(p) fzgx_be32_load(p)
 #define FZGX_BE16_LOAD(p) fzgx_be16_load(p)
 #define FZGX_BE32_STORE(p, v) fzgx_be32_store((p), (v))
 #define FZGX_BE32_XOR(p, v) fzgx_be32_store((p), fzgx_be32_load(p) ^ (u32)(v))
 #define FZGX_BE16_STORE(p, v) fzgx_be16_store((p), (v))
+#define FZGX_BE_F32_LOAD(p) fzgx_be_f32_load(p)
+#define FZGX_BE_F32_STORE(p, v) fzgx_be_f32_store((p), (v))
 #endif
 
 #endif  // FZGX_ENDIAN_H

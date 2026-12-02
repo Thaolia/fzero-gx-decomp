@@ -2,6 +2,7 @@
 
 #include "dolphin/gx/GXTexture.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 
 /* A model's 0x20-byte material record (model file data): its texture object (+8) and image (+0x14)
    are 32-bit addresses (FZGX_MMU_HANDLE), like every relocated word of the model. */
@@ -255,9 +256,9 @@ void fn_800712E4(struct fn_800712E4_Arg0 *arg0, TexFile *arg1,
             child = (struct fn_800712E4_Child *)((u8 *)entry + 0x40);
             j = 0;
             inner = 0;
-            while (j < entry->count) {
-                if (child->flags & 0x200000) {
-                    v = child->key;
+            while (j < FZGX_BE16_LOAD(&entry->count)) {
+                if (FZGX_BE32_LOAD(&child->flags) & 0x200000) {
+                    v = FZGX_BE16_LOAD(&child->key);
                     p = arg2;
                     idx = 0;
                     while (p->key != 0xFFFF) {
@@ -306,7 +307,7 @@ void fn_800713E0(struct fn_800713E0_Arg0 *arg0, void *arg1) {
         if (entry != 0) {
             child = (u8 *)entry + 0x40;
             j = 0;
-            while (j < entry->count) {
+            while (j < FZGX_BE16_LOAD(&entry->count)) {
                 fn_80071C04(child, arg1);
                 child += 0x20;
                 j++;
@@ -324,7 +325,12 @@ struct fn_80071470_Arg0 {
 };
 
 void *fn_80071470(struct fn_80071470_Arg0 *arg0, u32 arg1) {
+/* WARNING: compiler-diff device, not original code: the big-endian load changes MWCC's address folding */
+#ifdef __MWERKS__
     return (u8 *)arg0 + arg0->unk_8[arg1].unk_0;
+#else
+    return (u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_8[arg1].unk_0);
+#endif
 }
 
 void *fn_80071484(char *arg0) {
@@ -346,7 +352,7 @@ void *fn_80071484(char *arg0) {
     ((s32 (*)(s32, void *, s32, s32))(lbl_801A6D18))(temp_r28, temp_r29, temp_r31, 0);
     ((s32 (*)(s32))(lbl_801A6D14))(temp_r28);
     ((s32 (*)(s32))(lbl_801A6D10))(temp_r28);
-    temp_r30->unk_0 = *(u32 *)temp_r29;
+    temp_r30->unk_0 = FZGX_BE32_LOAD(temp_r29);
     temp_r30->unk_4 = (TexHeader *)((uptr)temp_r29 + 4);
     temp_r30->unk_8 = (u8 *)(uptr)temp_r29;
     temp_r30->unk_C = 0;
@@ -378,7 +384,7 @@ void *fn_800715A0(u32 arg0, u32 arg1) {
     do {
         t5 = ARGetDMAStatus();
     } while (t5 != 0);
-    t0->unk_0 = *(u32 *)v4;
+    t0->unk_0 = FZGX_BE32_LOAD((void *)v4);
     t0->unk_4 = (TexHeader *)(v4 + 4);
     t0->unk_8 = (u8 *)v4;
     t0->unk_C = 0;
@@ -398,7 +404,7 @@ void *fn_80071678(s32 *arg0, void *arg1) {
         }
         var_r4 = 1;
     }
-    var_r31->unk_0 = *arg0;
+    var_r31->unk_0 = FZGX_BE32_LOAD(arg0);
     var_r31->unk_4 = (TexHeader *)((u8 *)arg0 + 4);
     var_r31->unk_8 = (u8 *)arg0;
     if (var_r4 == 0) {
@@ -496,13 +502,13 @@ void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file) {
     s32 min_filter;
     s32 mag_filter;
 
-    image = file->unk_8 + tex->unk_4;
-    if (tex->unk_0 & 0x100) {
+    image = file->unk_8 + FZGX_BE32_LOAD(&tex->unk_4);
+    if (FZGX_BE32_LOAD(&tex->unk_0) & 0x100) {
         OSReport(lbl_8015AC08);
         layer->unk_8 = 0;
         return;
     }
-    switch ((layer->unk_0 >> 2) & 3) {
+    switch ((FZGX_BE32_LOAD(&layer->unk_0) >> 2) & 3) {
     case 2:
         wrap_s = 2;
         break;
@@ -513,7 +519,7 @@ void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file) {
         wrap_s = 0;
         break;
     }
-    switch ((layer->unk_0 >> 4) & 3) {
+    switch ((FZGX_BE32_LOAD(&layer->unk_0) >> 4) & 3) {
     case 2:
         wrap_t = 2;
         break;
@@ -524,11 +530,11 @@ void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file) {
         wrap_t = 0;
         break;
     }
-    max_lod = (layer->unk_0 >> 7) & 0xF;
-    lod = mip_count(tex->unk_8, tex->unk_A);
+    max_lod = (FZGX_BE32_LOAD(&layer->unk_0) >> 7) & 0xF;
+    lod = mip_count(FZGX_BE16_LOAD(&tex->unk_8), FZGX_BE16_LOAD(&tex->unk_A));
     if (lod == 0xFF) {
         if (wrap_t != 0 || wrap_s != 0) {
-            OSReport(lbl_8015AC1C, tex->unk_8, tex->unk_A);
+            OSReport(lbl_8015AC1C, FZGX_BE16_LOAD(&tex->unk_8), FZGX_BE16_LOAD(&tex->unk_A));
         }
         wrap_s = 0;
         wrap_t = 0;
@@ -537,10 +543,10 @@ void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file) {
         max_lod = lod;
     }
     /* retail compares the zero-extended u16 with -1 (lhz; cmpwi), as written here */
-    if (tex->unk_C != -1 && tex->unk_C < max_lod) {
-        max_lod = tex->unk_C;
+    if (FZGX_BE16_LOAD(&tex->unk_C) != -1 && FZGX_BE16_LOAD(&tex->unk_C) < max_lod) {
+        max_lod = FZGX_BE16_LOAD(&tex->unk_C);
     }
-    format = tex->unk_0 & 0x1F;
+    format = FZGX_BE32_LOAD(&tex->unk_0) & 0x1F;
     switch (format) {
     case 0:
     case 14:
@@ -549,9 +555,9 @@ void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file) {
         }
         break;
     }
-    GXInitTexObj((GXTexObj *)FZGX_MMU_ADDR(layer->unk_8), image, tex->unk_8, tex->unk_A, format, wrap_s, wrap_t, max_lod != 0);
+    GXInitTexObj((GXTexObj *)FZGX_MMU_ADDR(layer->unk_8), image, FZGX_BE16_LOAD(&tex->unk_8), FZGX_BE16_LOAD(&tex->unk_A), format, wrap_s, wrap_t, max_lod != 0);
     layer->unk_14 = FZGX_MMU_HANDLE(image);
-    if (layer->unk_0 & 0x800) {
+    if (FZGX_BE32_LOAD(&layer->unk_0) & 0x800) {
         mag_filter = 0;
         if (max_lod != 0) {
             min_filter = 4;
@@ -567,5 +573,5 @@ void fn_800718BC(Layer *layer, TexHeader *tex, TexFile *file) {
         }
     }
     GXInitTexObjLOD((GXTexObj *)FZGX_MMU_ADDR(layer->unk_8), min_filter, mag_filter, 0.0f, max_lod, layer->unk_6 / 10.0f, 0,
-                    (layer->unk_0 >> 6) & 1, layer->unk_7);
+                    (FZGX_BE32_LOAD(&layer->unk_0) >> 6) & 1, layer->unk_7);
 }

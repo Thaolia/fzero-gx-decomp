@@ -2,6 +2,7 @@
 #include "dol/av_callbacks.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
+#include "fzgx_endian.h"
 
 typedef struct { u32 dummy[8]; } GXTexObj;
 typedef struct { u8 r, g, b, a; } GXColor;
@@ -449,7 +450,7 @@ void fn_80074D88(uptr arg0, uptr arg1, void *lab_unused) {
     v1 = lbl_801A7480;
     loc_14[0][0] = v1;
     loc_14[0][1] = v1;
-    v2 = (*(f32 *)(arg0 + 60) * scale);
+    v2 = (FZGX_BE_F32_LOAD((void *)(arg0 + 60)) * scale);
     loc_14[1][0] = v1;
     loc_14[1][2] = v1;
     half = lbl_801A748C;
@@ -517,7 +518,7 @@ void fn_80075080(void *arg0) {
     s32 var_r31;
     s32 var_r4;
 
-    temp_r3 = *(s32 *)((u8 *)(arg0));
+    temp_r3 = (s32)FZGX_BE32_LOAD(arg0);
     var_r31 = 0;
     var_r4 = 0;
     if (temp_r3 & 8) {
@@ -698,9 +699,12 @@ void fn_800756B0(fn_800756B0_Arg0 *arg0, fn_800756B0_Arg1 *arg1) {
     s32 i;
     u32 color0;
     u32 color1;
+#ifndef __MWERKS__
+    Vec pos;
+#endif
 
     lbl_801A3220.unk_0 = 1;
-    if (arg0->flags & 0x18) {
+    if (FZGX_BE32_LOAD(&arg0->flags) & 0x18) {
         arg1 = (fn_800756B0_Arg1 *)((u8 *)arg1 + 0x20);
     }
     if (lbl_801A6D78 != 0) {
@@ -735,11 +739,11 @@ void fn_800756B0(fn_800756B0_Arg0 *arg0, fn_800756B0_Arg1 *arg1) {
     }
     lbl_801A3220.unk_1C = 4;
     lbl_801A3220.unk_20 = 5;
-    if (arg1->flags & 0x20) {
-        lbl_801A3220.unk_1C = arg1->unk_40 & 0xF;
+    if (FZGX_BE32_LOAD(&arg1->flags) & 0x20) {
+        lbl_801A3220.unk_1C = FZGX_BE32_LOAD(&arg1->unk_40) & 0xF;
     }
-    if (arg1->flags & 0x40) {
-        lbl_801A3220.unk_20 = (arg1->unk_40 >> 4) & 0xF;
+    if (FZGX_BE32_LOAD(&arg1->flags) & 0x40) {
+        lbl_801A3220.unk_20 = (FZGX_BE32_LOAD(&arg1->unk_40) >> 4) & 0xF;
     }
     fn_800728A8(1, lbl_801A3220.unk_1C, lbl_801A3220.unk_20, 0);
     lbl_801A3220.unk_1 = 0xFF;
@@ -756,8 +760,17 @@ void fn_800756B0(fn_800756B0_Arg0 *arg0, fn_800756B0_Arg1 *arg1) {
     lbl_801A3220.unk_48 = 0;
     lbl_801A3220.unk_4C = 0;
     if (lbl_801A6D48 != 0) {
+#ifdef __MWERKS__
+        /* WARNING: compiler-diff device, not original code: the model's centre and radius are big-endian file data */
         lbl_8006E1B0(&arg0->pos, &lbl_801A3220.unk_50);
         lbl_801A3220.unk_50.z = lbl_801A3220.unk_50.z - arg0->unk_14;
+#else
+        pos.x = FZGX_BE_F32_LOAD(&arg0->pos.x);
+        pos.y = FZGX_BE_F32_LOAD(&arg0->pos.y);
+        pos.z = FZGX_BE_F32_LOAD(&arg0->pos.z);
+        lbl_8006E1B0(&pos, &lbl_801A3220.unk_50);
+        lbl_801A3220.unk_50.z = lbl_801A3220.unk_50.z - FZGX_BE_F32_LOAD(&arg0->unk_14);
+#endif
     } else {
         lbl_801A3220.unk_50 = lbl_8019F130__fzgx_offset_10;
     }

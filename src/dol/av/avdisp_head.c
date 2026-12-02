@@ -2,6 +2,7 @@
 #include "dolphin/gx.h"
 #include "dolphin/dvd.h"
 #include "dol/avfile.h"
+#include "fzgx_endian.h"
 
 typedef struct AvDispColor {
     u8 r, g, b, a;
@@ -105,12 +106,12 @@ void fn_800720B0(s32 arg0);
 void fn_800721FC(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 
 void fn_80071C04(AvDispTexObject *obj, AvDispTexEntry *entry) {
-    if (obj->flags & 0x00200000) {
+    if (FZGX_BE32_LOAD(&obj->flags) & 0x00200000) {
         obj->value = 0;
     } else if (entry == 0) {
         obj->value = 0;
     } else {
-        fn_800718BC(obj, (u8 *)entry->data + obj->index * 16, entry);
+        fn_800718BC(obj, (u8 *)entry->data + FZGX_BE16_LOAD(&obj->index) * 16, entry);
     }
 }
 

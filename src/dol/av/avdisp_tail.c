@@ -4,6 +4,7 @@
 #include "dol/avdisp_diagnostics.h"
 #include "dolphin/gx_wgpipe.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 
 /* The two retail labels remain distinct: the material warnings address
  * lbl_8015AD48 directly, while the display tail uses the start of the pool. */
@@ -125,13 +126,13 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
     struct { u32 unk_0; void *mesh; void *materials; u32 unk_C[13]; } loc_8;
     v8 = arg2;
     arg2 = lbl_801A6D98 ^ 2;
-    entry = (struct fn_800789D8_Arg1 *)(uptr)entry->unk_0;
+    entry = (struct fn_800789D8_Arg1 *)(uptr)FZGX_BE32_LOAD(&entry->unk_0);
     v0 = (uptr)entry;
     v1 = arg2;
     if (v0 & 2) v1 = 0;
     v4 = v1;
-    if (arg0->unk_4 & 4) fn_80078BC4((u8 *)arg1 + 32);
-    fn_8007245C(*(u32 *)((u8 *)arg1 + 28));
+    if (FZGX_BE32_LOAD(&arg0->unk_4) & 4) fn_80078BC4((u8 *)arg1 + 32);
+    fn_8007245C(FZGX_BE32_LOAD((u8 *)arg1 + 28));
     v7 = (uptr)arg1;
     v7 += 96;
     if (lbl_801A6D90 != 0) {
@@ -147,8 +148,8 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
         for (v5 = 0; v5 < 2; v5++) {
             if (*((u8 *)arg1 + 19) & (1 << v5)) {
                 fn_80078D60(v4);
-                fn_80078344(v7, *(u32 *)((u8 *)arg1 + 40 + v5 * 4));
-                v7 += *(u32 *)((u8 *)arg1 + 40 + v5 * 4);
+                fn_80078344(v7, FZGX_BE32_LOAD((u8 *)arg1 + 40 + v5 * 4));
+                v7 += FZGX_BE32_LOAD((u8 *)arg1 + 40 + v5 * 4);
             }
             if (v4 != 0) v4 = lbl_801A6D98 ^ 1;
         }
@@ -159,8 +160,8 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
             for (v10 = 0; v10 < 2; v10++) {
                 if (v10 == 0) fn_80078D60(lbl_801A6D98 ^ 2);
                 else fn_80078D60(lbl_801A6D98 ^ 1);
-                fn_80078344(v7, *(u32 *)(v9 + 8));
-                v7 += *(u32 *)(v9 + 8);
+                fn_80078344(v7, FZGX_BE32_LOAD((void *)(v9 + 8)));
+                v7 += FZGX_BE32_LOAD((void *)(v9 + 8));
                 v9 += 4;
             }
         }
@@ -168,11 +169,11 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
         v2 = (uptr)arg1 + 96;
         for (v5 = 0; v5 < 2; v5++) {
             if (*((u8 *)arg1 + 19) & (1 << v5))
-                v2 += *(u32 *)((u8 *)arg1 + 40 + v5 * 4);
+                v2 += FZGX_BE32_LOAD((u8 *)arg1 + 40 + v5 * 4);
         }
         if (*((u8 *)arg1 + 19) & 12) {
-            v12 = *(u32 *)(v2 + 8);
-            v13 = *(u32 *)(v2 + 12);
+            v12 = FZGX_BE32_LOAD((void *)(v2 + 8));
+            v13 = FZGX_BE32_LOAD((void *)(v2 + 12));
             v2 += 32;
             v2 += v12;
             v2 += v13;
@@ -283,7 +284,7 @@ static inline void fn_80078DA8_load(struct fn_80078DA8_out *out, void *p2, u32 t
         }
         fn_80078F0C((Model *)FZGX_MMU_ADDR(e->unk_0), (Sig_fn_80071C04_Entry *)p2, FZGX_MMU_HANDLE(cur), (const char *)FZGX_MMU_ADDR(e->unk_4));
         if (total != 0) {
-            cur += *(u16 *)(FZGX_MMU_ADDR(e->unk_0) + 0x18) * 32;
+            cur += FZGX_BE16_LOAD((u8 *)(FZGX_MMU_ADDR(e->unk_0) + 0x18)) * 32;
         }
     }
 }
@@ -294,23 +295,23 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
     u32 i;
     uptr base;
 
-    out->unk_0 = in->unk_0;
-    out->unk_4 = FZGX_MMU_HANDLE(in) + in->unk_4;
+    out->unk_0 = FZGX_BE32_LOAD(&in->unk_0);
+    out->unk_4 = FZGX_MMU_HANDLE(in) + FZGX_BE32_LOAD(&in->unk_4);
     out->unk_8 = (struct fn_80078DA8_entry *)((u8 *)in + 8);
-    out->unk_C = ((in->unk_0 * 8) + FZGX_MMU_HANDLE(out->unk_8));
+    out->unk_C = ((FZGX_BE32_LOAD(&in->unk_0) * 8) + FZGX_MMU_HANDLE(out->unk_8));
     out->unk_10 = 0;
     out->unk_14 = 0;
     for (i = 0; i < out->unk_0; i++) {
         struct fn_80078DA8_entry *en = &out->unk_8[i];
-        u32 v = en->unk_0;
+        u32 v = FZGX_BE32_LOAD(&en->unk_0);
         if (v + 0x10000 == 0xFFFF) {
             en->unk_0 = 0;
             en->unk_4 = lbl_801A6628[0];
         } else {
             base = out->unk_4 + v;
             en->unk_0 = base;
-            en->unk_4 = out->unk_C + en->unk_4;
-            total += *(u16 *)(FZGX_MMU_ADDR(base) + 0x18);
+            en->unk_4 = out->unk_C + FZGX_BE32_LOAD(&en->unk_4);
+            total += FZGX_BE16_LOAD((u8 *)(FZGX_MMU_ADDR(base) + 0x18));
         }
     }
     if (p2 != 0 && total != 0) {
@@ -326,13 +327,29 @@ static inline void fn_80078F0C_bind(Model *m, Sig_fn_80071C04_Object *obj, Sig_f
     Sig_fn_80071C04_Object *child;
     u32 off;
     child = obj;
-    for (i = 0, off = 0; i < m->count; off += 32, child++, i++) {
+    for (i = 0, off = 0; i < FZGX_BE16_LOAD(&m->count); off += 32, child++, i++) {
         child->value = m->buf + off;
         fn_80071C04(child, entries);
-        if ((child->flags & 0x200000) == 0 && child->value == 0)
-            OSReport((const char *)(diagnosticsBase + 216), id, child->index);
+        if ((FZGX_BE32_LOAD(&child->flags) & 0x200000) == 0 && child->value == 0)
+            OSReport((const char *)(diagnosticsBase + 216), id, FZGX_BE16_LOAD(&child->index));
     }
 }
+
+#ifndef __MWERKS__
+/* The model's transform matrices (0x30 bytes each, after the texture records) are the one part of
+   the file the game reads as host floats (skinning, fn_80078C28, fn_80077A20); they are put in
+   host order once, here. Everything else in the file stays big-endian. */
+static void fn_80078F0C_host_matrices(Model *m) {
+    u8 *p = (u8 *)m + 0x40 + ((u32)FZGX_BE16_LOAD(&m->count) << 5);
+    u32 n = *((u8 *)m + 0x1E) * 12;
+    u32 i;
+
+    for (i = 0; i < n; i++, p += 4) {
+        f32 f = FZGX_BE_F32_LOAD(p);
+        __builtin_memcpy(p, &f, sizeof(f));
+    }
+}
+#endif
 
 u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *arg3) {
     Sig_fn_80071C04_Object *child;
@@ -348,30 +365,33 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *
     uptr v16;
     uptr v18;
     s32 j;
+#ifndef __MWERKS__
+    fn_80078F0C_host_matrices(arg0);
+#endif
     child = (Sig_fn_80071C04_Object *)((u8 *)arg0 + 0x40);
     /* The original code addresses both adjacent diagnostic objects from one
      * DOL address. Keep address arithmetic out of the short string's bounds. */
     diagnosticsBase = (uptr)lbl_8015AD38;
     reset = 0;
     if (arg1 == 0) {
-        v5 = arg0->count;
+        v5 = FZGX_BE16_LOAD(&arg0->count);
         v4 = child;
         v1 = 0;
         for (v3 = 0; v3 < v5; v3++) {
-            if (v4->flags & 0x200000) v1++;
+            if (FZGX_BE32_LOAD(&v4->flags) & 0x200000) v1++;
             v4++;
         }
         if (v1 != v5) {
             reset = 1;
-            arg0->count = 0;
+            FZGX_BE16_STORE(&arg0->count, 0);
         }
     }
-    if (arg0->count != 0) {
+    if (FZGX_BE16_LOAD(&arg0->count) != 0) {
         if (arg2 != 0) {
             arg0->buf = arg2;
-            arg2 += arg0->count << 5;
+            arg2 += FZGX_BE16_LOAD(&arg0->count) << 5;
         } else {
-            arg0->buf = FZGX_MMU_HANDLE(fn_80071794(arg0->count * 0x20U));
+            arg0->buf = FZGX_MMU_HANDLE(fn_80071794(FZGX_BE16_LOAD(&arg0->count) * 0x20U));
         }
         if (arg0->buf == 0) {
             OSReport((const char *)(diagnosticsBase + 164), arg3);
@@ -381,33 +401,33 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *
         arg0->buf = 0;
     }
     fn_80078F0C_bind(arg0, child, arg1, arg3, diagnosticsBase);
-    v11 = arg0->flags;
-    v15 = (uptr)arg0 + arg0->meshOfs;
+    v11 = FZGX_BE32_LOAD(&arg0->flags);
+    v15 = (uptr)arg0 + FZGX_BE32_LOAD(&arg0->meshOfs);
     if (v11 & 0x18) {
-        *(u32 *)(v15 + 28) = v11;
+        FZGX_BE32_STORE((void *)(v15 + 28), v11);
         v15 += 32;
     }
     v14 = 0;
-    while (v14 < arg0->n1A + arg0->n1C) {
+    while (v14 < FZGX_BE16_LOAD(&arg0->n1A) + FZGX_BE16_LOAD(&arg0->n1C)) {
         if (reset) *(u8 *)(v15 + 18) = 0;
-        if (arg0->flags & 0x18) {
+        if (FZGX_BE32_LOAD(&arg0->flags) & 0x18) {
             v16 = v15;
             v15 += 96;
-            if (*(u32 *)(v16 + 28) & 0x800) *(u32 *)v16 |= 256;
-            if (*(u8 *)(v16 + 18) == 0) *(u32 *)v16 |= 128;
+            if (FZGX_BE32_LOAD((void *)(v16 + 28)) & 0x800) FZGX_BE32_STORE((void *)(v16), FZGX_BE32_LOAD((void *)(v16)) | 256);
+            if (*(u8 *)(v16 + 18) == 0) FZGX_BE32_STORE((void *)(v16), FZGX_BE32_LOAD((void *)(v16)) | 128);
         } else {
-            if (*(u32 *)(v15 + 28) & 0x800) *(u32 *)v15 |= 256;
-            if (*(u8 *)(v15 + 18) == 0) *(u32 *)v15 |= 128;
+            if (FZGX_BE32_LOAD((void *)(v15 + 28)) & 0x800) FZGX_BE32_STORE((void *)(v15), FZGX_BE32_LOAD((void *)(v15)) | 256);
+            if (*(u8 *)(v15 + 18) == 0) FZGX_BE32_STORE((void *)(v15), FZGX_BE32_LOAD((void *)(v15)) | 128);
             v18 = v15 + 96;
             for (j = 0; j < 2; j++) {
                 if (*(u8 *)(v15 + 19) & (1 << j))
-                    v18 += *(u32 *)(v15 + 40 + j * 4);
+                    v18 += FZGX_BE32_LOAD((void *)(v15 + 40 + j * 4));
             }
             if (*(u8 *)(v15 + 19) & 0xC) {
                 u32 b;
                 u32 a;
-                a = *(u32 *)(v18 + 8);
-                b = *(u32 *)(v18 + 12);
+                a = FZGX_BE32_LOAD((void *)(v18 + 8));
+                b = FZGX_BE32_LOAD((void *)(v18 + 12));
                 v18 += 32;
                 v18 += a;
                 v18 += b;
