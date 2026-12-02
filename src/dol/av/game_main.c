@@ -57,7 +57,7 @@ extern void fn_800063AC(void);
 extern void fn_80006B30(void (*)(void));
 extern u32 fn_8006CCC8(void);
 extern f32 fn_8006CD40(f32);
-extern u32 fn_80070158(u32);
+extern void fn_80070158(s32 useLC);
 extern u32 fn_80070538(void);
 extern void fn_80070620(s32);
 extern u32 fn_80070774(u32, u32, u32);

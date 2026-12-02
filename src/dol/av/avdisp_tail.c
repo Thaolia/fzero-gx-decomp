@@ -102,7 +102,7 @@ extern void *fn_80071794(u32);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void fn_80071C04(Sig_fn_80071C04_Object *, Sig_fn_80071C04_Entry *);
-extern u32 fn_800702E4(u32);
+extern uptr fn_800702E4(u32);
 extern u32 fn_8007048C(void);
 extern u32 LCStoreBlocks(void *, void *, u32);
 extern void LCQueueWait(u32);
@@ -447,7 +447,8 @@ u32 fn_80078F0C(Model *arg0, Sig_fn_80071C04_Entry *arg1, u32 arg2, const char *
 }
 
 void fn_800791A4(void) {
-    u32 t0, t1;
+    u32 t0;
+    uptr t1;
     t0 = fn_8007048C();
     lbl_801A6DB4 = t0;
     t1 = fn_800702E4((t0 & 0xFF));
