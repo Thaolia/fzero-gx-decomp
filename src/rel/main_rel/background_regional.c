@@ -43,7 +43,7 @@ extern void lbl_8006DB74(void *);
 extern void lbl_8006D848(f32);
 extern f32 lbl_1_rodata_26F8[22];
 extern u32 lbl_1_rodata_9194[10];
-extern u8 lbl_1_rodata_85AC[60];
+extern u32 lbl_1_rodata_85AC[15];
 extern const f32 lbl_1_rodata_8658;
 extern const f32 lbl_1_rodata_8BA8;
 extern const f32 lbl_1_rodata_8A4C;
