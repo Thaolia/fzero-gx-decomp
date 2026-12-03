@@ -44,6 +44,11 @@ is measured; a fix that changes MWCC bytes is not a fix.
 - Files that define their own `CHECK_SIZE`/`CHECK_OFFSET` (sel_b.c, rob.c): never make a header
   they include pull in `layout_check.h`; put layout checks in the data unit instead.
 - Code comments in English, only when the why is not obvious. No unit tests.
+- Run every command with a lowered priority: prefix it with `nice -n 15` (`nice -n 15 python3
+  tools/portable/portcheck.py ...`, `nice -n 15 tools/portable/gccall.sh`, `nice -n 15 uv run
+  tools/fzgx.py lint`). With `flock`, put `nice` first (`nice -n 15 flock LOCK sh -c '...'`); in a
+  pipeline or a `for` loop, prefix the commands that do the work. Several agents run at once and
+  the user keeps working on the same machine.
 
 ## Checks (run from the repository root)
 
