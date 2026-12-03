@@ -358,7 +358,8 @@ extern u32 camera_forward_status(void);
 extern void fn_1_862D4(s32, DB53CVec *);
 extern u32 fn_1_864E8(s32);
 extern u32 fn_1_1FC98(DB53CVec *, s32);
-extern u8 *fn_1_8627C(s32);
+#include "game/main_rel/car_types.h"
+extern CarProgress *fn_1_8627C(s32);
 extern void fn_1_DB9B0(void *arg0, void *arg1);
 
 extern void u_gxutil_upload_some_mtx(uptr, u32);
@@ -454,7 +455,7 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
         lbl_1_data_3DC70 = mode;
 
         if (mode >= 0) {
-            u8 *cam;
+            CarProgress *cam;
 
             fn_1_862D4(mode, &pos);
             if (fn_1_864E8(mode) & 0x800) {
@@ -471,7 +472,7 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
             flags = fn_1_1FC98(&pos, -1);
             cam = fn_1_8627C(mode);
             if (cam != NULL) {
-                s32 idx = *(s32 *)(cam + 0xB8);
+                s32 idx = cam->unk_B8[0];
                 if (idx >= 0) {
                     ColiNode *data = (ColiNode *)COLI_HDR->models[idx].unk_8;
                     if (data != NULL) {

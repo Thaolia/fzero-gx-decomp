@@ -5083,11 +5083,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
 /* fzgx:end fn_1_A47F4 */
 
 /* fzgx:begin fn_1_A4BC8 */
-typedef struct {
-    u8 pad[0x10C];
-    s32 field_10C;
-    s32 field_110;
-} fn_1_A4BC8_State;
+typedef CarProgress fn_1_A4BC8_State; /* unk_10C/unk_110 sit past two pointers on LP64 */
 
 void fn_1_A4BC8(s32 id, u8 index, fn_1_A4BC8_State *state) {
     u32 flags;
@@ -5097,7 +5093,7 @@ void fn_1_A4BC8(s32 id, u8 index, fn_1_A4BC8_State *state) {
     fn_1_86254((uptr)id);
 
     if (!(flags & 0x00010880)) {
-        if (state->field_10C && state->field_110 &&
+        if (state->unk_10C && state->unk_110 &&
             !(lbl_1_bss_6F1D8) && lbl_1_bss_6F1DC <= 0x2D) {
             fn_80067898(0xA9061800);
         }

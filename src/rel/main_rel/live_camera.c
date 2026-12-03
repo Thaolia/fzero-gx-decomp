@@ -1615,19 +1615,16 @@ struct fn_1_EE44_Arg0 {
     u8 unk_12C[0x30];
     u8 unk_15C[4];
 };
-struct fn_1_EE44_Object {
-    u8 pad_0[0x7C];
-    u32 unk_7C;
-    u8 pad_80[0x80];
-    f32 unk_100;
-};
+#include "game/main_rel/car_types.h"
+/* the race progress record: unk_100 sits past two pointers on LP64 */
+typedef CarProgress fn_1_EE44_Object;
 typedef void (*Fn1EE44Handler)(struct fn_1_EE44_Arg0 *, void *);
 /* retail: the handler tables are lbl_1_data_4440 (+0x88 of lbl_1_data_43B8) and its entry 7 (+0xA4) */
 #define LIVECAM_HANDLERS_88 FZGX_RUN_ADDR((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0x88), (Fn1EE44Handler *)&lbl_1_data_4440)
 #define LIVECAM_HANDLERS_A4 FZGX_RUN_ADDR((Fn1EE44Handler *)((u8 *)p_lbl_1_data_43B8 + 0xA4), (Fn1EE44Handler *)&lbl_1_data_4440 + 7)
 
 static inline void update_mode(struct fn_1_EE44_Arg0 *arg0, u8 *pool) {
-    struct fn_1_EE44_Object *obj;
+    fn_1_EE44_Object *obj;
     if (arg0->unk_6 != 255 && arg0->unk_6 >= 0 &&
         arg0->unk_2 != 5 && arg0->unk_2 != -1) {
         obj = ((void *)fn_1_8627C(arg0->unk_6));

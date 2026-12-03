@@ -87,7 +87,7 @@ typedef struct {
     f32 value24;
     f32 value28;
     u8 unk2C[8];
-    void *field34;
+    u32 field34; /* model handle */
     u8 unk38[0x1c];
     s16 value54;
     s16 value56;
@@ -356,7 +356,7 @@ typedef struct {
     f32 blue;
     f32 scale;
     u8 pad_2C[0x8];
-    void *unk34;
+    u32 unk34; /* model handle */
     u8 pad_38[0x4];
     Vec3 pos;
     u8 pad_48[0x18];
@@ -1010,7 +1010,7 @@ typedef struct { u8 pad_00[0x14]; f32 f_14; } Obj;
 typedef struct {
 u8 pad_00[0x14]; f32 f_14; u8 pad_18[4];
 f32 f_1c; f32 f_20; f32 f_24; f32 f_28;
-u8 pad_2c[8]; Obj *f_34; u8 pad_38[4]; Vec3_5D1B8 v_3c;
+u8 pad_2c[8]; u32 f_34; u8 pad_38[4]; Vec3_5D1B8 v_3c;
 u8 pad_48[0x66]; s16 s_ae;
 } Self;
 
@@ -1259,7 +1259,7 @@ typedef struct {
     u8 pad_14[0x8];
     f32 color[3];
     u8 pad_28[0xC];
-    void *model;
+    u32 model; /* model handle */
     u8 pad_38[0x4];
     Vec3 pos;
     Vec3 scale;
@@ -1471,7 +1471,7 @@ struct fn_1_5FFB0_p {
 /* fn_1_60170 */
 typedef struct {
     u8 unk[0x38];
-    void *field38;
+    u32 field38; /* heap block handle */
 } fn_1_60170_FZeroObject;
 
 /* fn_1_601B4 */
@@ -1595,7 +1595,7 @@ typedef struct {
     u8 unk_14[0x14];
     f32 unk_28;
     u8 unk_2C[0x8];
-    Sig_fn_1_5557C_Fn1_5557CObject *unk_34;
+    u32 unk_34; /* handle */
     u8 unk_38[0x4];
     u32 unk_3C;
     u8 unk_40[0x14];
@@ -1761,7 +1761,7 @@ typedef struct Fn161070 {
     f32 field24;
     f32 field28;
     u8 pad2c[0x8];
-    void *field34;
+    u32 field34; /* handle */
     u8 pad38[0x4];
     u8 field3c[0x1c];
     s16 field58;
@@ -1821,7 +1821,7 @@ typedef struct {
     u8 pad_18[0x10];
     f32 scale;
     u8 pad_2C[0xC];
-    fn_1_61370_Vec *trail;
+    u32 trail; /* heap block handle (fn_1_611EC) */
     fn_1_61370_Vec pos;
     fn_1_61370_Vec vel;
     s16 ang[3];
@@ -1867,7 +1867,7 @@ struct Fn1_61640Object {
     u8 _pad1a[0xe];
     f32 field_28;
     u8 _pad2c[0x8];
-    void *field_34;
+    u32 field_34; /* handle */
     u8 _pad38[0x4];
     f32 field_3c[3];
     u8 _pad48[0xc];
@@ -1879,7 +1879,7 @@ struct Fn1_61640Object {
 /* fn_1_61760 */
 struct Fn1_61760Object {
     u8 _pad38[0x38];
-    void *effect_resource;
+    u32 effect_resource; /* heap block handle */
 };
 
 /* fn_1_617A4 */
@@ -1936,7 +1936,7 @@ f32 green;
 f32 blue;
 f32 radius;
 u8 pad_2C[0x8];
-void *model;
+u32 model; /* model handle */
 u8 pad_38[0x4];
 Vec3 end;
 u8 pad_48[0x18];
@@ -2037,8 +2037,8 @@ typedef struct Fn620C8Obj {
     u8 pad_0[0x28];
     f32 time;
     u8 pad_2C[0x8];
-    Fn620C8Model *model;
-    Fn620C8TexObj *tex;
+    u32 model; /* handle of a Fn620C8Model */
+    u32 tex; /* handle of a Fn620C8TexObj */
     u8 rot[0x78];
     f32 brightness;
     Fn183D28Vec3 pos;
@@ -2122,7 +2122,7 @@ struct Eff62E9C {
     f32 b;
     f32 size;
     u8 pad_2C[0x8];
-    void *unk_34;
+    u32 unk_34; /* model handle (fn_1_5AF28 and the other readers convert it) */
     u8 pad_38[0x4];
     EffVec3 pos;
     u8 pad_48[0xC];
@@ -2152,10 +2152,10 @@ struct fn_1_632D4_obj {
     f32 unk_24;
     f32 unk_28;
     u8 unk_2C[0x8];
-    void *unk_34;
+    u32 unk_34; /* handle */
     u8 unk_38[0x4];
-    void *unk_3C;
-    u8 unk_40[0x6E];
+    Vec3 unk_3C;
+    u8 unk_48[0x66];
     s16 unk_AE;
 };
 
@@ -2738,7 +2738,7 @@ typedef struct {
     f32 unk_28;
     f32 unk_2c;
     u8 pad_30[0x4];
-    Surface648DC *unk_34;
+    u32 unk_34; /* handle */
     u8 pad_38[0x4];
     Vec648DC unk_3c;
     Vec648DC unk_48;
@@ -2989,7 +2989,7 @@ typedef struct Effect65E8C {
     u8 pad_14[0x4];
     s16 mtxId;
     u8 pad_1A[0x1E];
-    Effect65E8C_Owner *owner;
+    u32 owner; /* handle */
     Fn183D28Vec3 pos;
     u8 pad_48[0xC];
     s16 spinScale;
@@ -4569,7 +4569,7 @@ void fn_1_59770(fn_1_59770_Effect *effect)
     f32 dy;
     void *target;
 
-    target = effect->unk34;
+    target = (void *)FZGX_MMU_ADDR(effect->unk34);
     fn_1_8636C(effect->unk18, mtx);
     scale = effect->scale;
     lbl_8006DBAC((void *)lbl_801A66CC.unk_0);
@@ -5997,7 +5997,7 @@ f32 scale;
 f32 fade;
 f32 d;
 s = self;
-obj = (s->f_34);
+obj = (Obj *)FZGX_MMU_ADDR(s->f_34);
 scale = s->f_28;
 lbl_8006DCA4();
 lbl_8006E1B0(&s->v_3c, &v);
@@ -6388,7 +6388,7 @@ void fn_1_5DFA4(Fn5DFA4Effect *effect) {
     if (camera_forward_status() & 0x80000000) {
         return;
     }
-    if (effect->model != NULL) {
+    if (effect->model != 0) {
         if (scale_len_sq(&effect->scale) < 0.1f) {
             len2.value = 0.1f;
         } else if (scale_len_sq(&effect->scale) > 0.3f) {
@@ -6401,7 +6401,7 @@ void fn_1_5DFA4(Fn5DFA4Effect *effect) {
         mathutil_mtxA_rotate_x(effect->rot_x);
         mathutil_mtxA_rotate_z(effect->rot_z);
         timer = effect->timer;
-        model = effect->model;
+        model = (void *)FZGX_MMU_ADDR(effect->model);
         alpha = 1.0f;
         if (timer < 12) {
             alpha *= 0.083333336f * timer;
@@ -7065,7 +7065,7 @@ void fn_1_5FEBC(fn_1_5FEBC_EffectObject *object) {
 
     effect = object->data;
     fn_1_867CC(effect->value18, result);
-    owner = effect->field34;
+    owner = (void *)FZGX_MMU_ADDR(effect->field34);
     lbl_8006D9D8(result);
     lbl_8006D7B0();
     mathutil_mtxA_rotate_y(effect->value56);
@@ -7119,7 +7119,7 @@ void fn_1_5FFB0(struct fn_1_5FFB0_p *p) {
 
 void fn_1_60170(fn_1_60170_FZeroObject *object) {
     if (object->field38 != 0) {
-        fn_1_46B4(lbl_801A6410, (void *)(object->field38), "effect.c", 0x1261);
+        fn_1_46B4(lbl_801A6410, (void *)FZGX_MMU_ADDR(object->field38), "effect.c", 0x1261);
     }
 }
 /* fzgx:end fn_1_60170 */
@@ -7488,10 +7488,10 @@ void fn_1_60B80(Sig_fn_1_60B80_Obj *obj, u32 lab_unused0, u32 lab_unused1, u32 l
     }
     if (v < 1.0) {
         fn_1_55FF0(v);
-        fn_1_5557C(obj->unk_34);
+        fn_1_5557C((void *)FZGX_MMU_ADDR(obj->unk_34));
     }
     else {
-        fn_1_555D0(obj->unk_34);
+        fn_1_555D0((void *)FZGX_MMU_ADDR(obj->unk_34));
     }
 }
 /* fzgx:end fn_1_60B80 */
@@ -7633,7 +7633,7 @@ void fn_1_61070(Fn161070 *self) {
     EfxData data;
     Fade fade;
     Vec vector;
-    void *id = self->field34;
+    void *id = (void *)FZGX_MMU_ADDR(self->field34);
     f32 radius = self->field28;
     f32 distance;
     f32 scale;
@@ -7749,7 +7749,7 @@ void fn_1_61370(fn_1_61370_Obj *p) {
     if (p->count > 20) {
         p->count = 0;
     }
-    trail = p->trail;
+    trail = (fn_1_61370_Vec *)FZGX_MMU_ADDR(p->trail);
     trail[p->count].x = p->pos.x;
     trail[p->count].y = p->pos.y;
     trail[p->count].z = p->pos.z;
@@ -7792,9 +7792,9 @@ void fn_1_61640(struct Fn1_61640Object *object) {
     }
     if (value < (1.0)) {
         fn_1_55FF0(value);
-        fn_1_5557C(object->field_34);
+        fn_1_5557C((void *)FZGX_MMU_ADDR(object->field_34));
     } else {
-        fn_1_555D0(object->field_34);
+        fn_1_555D0((void *)FZGX_MMU_ADDR(object->field_34));
     }
 }
 /* fzgx:end fn_1_61640 */
@@ -7804,7 +7804,7 @@ void fn_1_61640(struct Fn1_61640Object *object) {
 
 void fn_1_61760(struct Fn1_61760Object *object) {
     if (object->effect_resource != 0) {
-        fn_1_46B4(lbl_801A6410, (void *)(object->effect_resource), "effect.c", 0x16c1);
+        fn_1_46B4(lbl_801A6410, (void *)FZGX_MMU_ADDR(object->effect_resource), "effect.c", 0x16c1);
     }
 }
 /* fzgx:end fn_1_61760 */
@@ -7873,7 +7873,7 @@ Vec3 mid;
 Vec3 dir;
 s16 rotX;
 s16 rotY;
-model = obj->model;
+model = (void *)FZGX_MMU_ADDR(obj->model);
 memset(&param, 0, sizeof(param));
 radius = obj->radius;
 lbl_8006DBAC((void *)lbl_801A66CC.unk_0);
@@ -8417,7 +8417,7 @@ void fn_1_62E9C(struct Eff62E9C *e) {
     pkt.color[2] = (dist * (255.0f * e->b * alpha));
     pkt.color[3] = 255.0f * dist;
     pkt.unk_4 = pkt.unk_0;
-    fn_1_9F914(&pkt, e->unk_34);
+    fn_1_9F914(&pkt, (void *)FZGX_MMU_ADDR(e->unk_34));
 }
 #undef MIN
 /* fzgx:end fn_1_62E9C */
@@ -8477,7 +8477,7 @@ void fn_1_632D4(struct fn_1_632D4_obj *obj) {
     f32 color_scale;
     f32 size;
 
-    id = obj->unk_34;
+    id = (void *)FZGX_MMU_ADDR(obj->unk_34);
     lbl_8006DCA4();
     lbl_8006E1B0(&obj->unk_3C, &value);
     lbl_8006D7DC(&value);
@@ -9185,7 +9185,7 @@ void fn_1_648DC(Effect648DC *effect) {
     d.x = effect->unk_3c.x - effect->unk_60.x;
     d.y = effect->unk_3c.y - effect->unk_60.y;
     d.z = effect->unk_3c.z - effect->unk_60.z;
-    surface = effect->unk_34;
+    surface = (Surface648DC *)FZGX_MMU_ADDR(effect->unk_34);
     if (effect->unk_28 < 0.04) {
         effect->unk_48.x *= 0.98;
         effect->unk_48.y *= 0.98;
@@ -9754,7 +9754,7 @@ void fn_1_65E8C(Effect65E8C *eff) {
     Fn183D28Vec3 v;
 
     moving = 0;
-    if (eff->owner->active != 0) {
+    if (((Effect65E8C_Owner *)FZGX_MMU_ADDR(eff->owner))->active != 0) {
         t = eff->timer;
         moving = 1;
         if (t < 20) {

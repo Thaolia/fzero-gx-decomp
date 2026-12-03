@@ -566,7 +566,7 @@ void fn_1_68284(uptr arg0) {
         if (lbl_801A66A0 & 1) S32_AT(arg0,0x14)++;
     }
     if (lbl_1_data_2A7E0.unk_0 == 10) {
-        a = __fabs(F32_AT(fn_1_8627C(id),0x108));
+        a = __fabs(((CarProgress *)fn_1_8627C(id))->unk_108);
         intensity = fn_1_68284_clampf(0.0f, 10.0f, (f32)((a / 2.0f)) - 8.0f);
         bits = fn_1_1FB80((void *)(arg0+0x3c),0x1f8);
         if (bits & 8) fn_1_6DD68((EffectParticle *)arg0, &loc_38,16);

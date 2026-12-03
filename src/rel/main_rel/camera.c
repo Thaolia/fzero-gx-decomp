@@ -13,14 +13,9 @@ struct fn_1_6400_lbl_801A6410 {
     u32 unk_0;
 };
 
-typedef struct {
-    u8 pad_0[0x68];
-    f32 unk_68;
-    u8 pad_6C[0x10];
-    u32 unk_7C;
-    u8 pad_80[0x98];
-    u32 unk_118;
-} SoundTarget;
+#include "game/main_rel/car_types.h"
+/* the race progress record: unk_118 sits past two pointers on LP64 */
+typedef CarProgress SoundTarget;
 
 /* the racer object fn_1_86254 returns */
 typedef struct {

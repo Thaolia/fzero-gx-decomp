@@ -75,12 +75,8 @@ typedef struct StoryEventObject {
     u32 flags13C;
 } StoryEventObject;
 
-typedef struct StoryTime {
-    u8 pad_0[0x1EC];
-    u8 minutes;
-    u8 seconds;
-    u16 milliseconds;
-} StoryTime;
+/* the race progress record: its unk_1E4 lap time sits at retail 0x1EC, past two pointers on LP64 */
+typedef CarProgress StoryTime;
 
 typedef struct StoryPlayer {
     u8 pad_0[0x115];
@@ -449,9 +445,9 @@ s32 fn_7_4648(StoryContext *context, StoryTrigger *arg1) {
             StoryTime *time = fn_1_8627C(lbl_7_bss_1994);
             s32 minutes;
             s32 seconds;
-            s32 milliseconds = time->milliseconds;
-            seconds = time->seconds * 1000;
-            minutes = time->minutes * 60000;
+            s32 milliseconds = time->unk_1E4.ms;
+            seconds = time->unk_1E4.sec * 1000;
+            minutes = time->unk_1E4.min * 60000;
             current = minutes + milliseconds;
             current = seconds + current;
             value = value * 1000 / 60;

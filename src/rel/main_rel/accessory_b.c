@@ -3710,12 +3710,7 @@ typedef struct {
 } Color_12907C;
 
 /* fn_1_12907C */
-typedef struct {
-    u8 pad_0[0x104];
-    u16 angle;   /* 0x104 */
-    u8 pad_106[2];
-    f32 height;  /* 0x108 */
-} Car_12907C;
+typedef CarProgress Car_12907C; /* unk_104 angle, unk_108 height: past two pointers on LP64 */
 
 /* fn_1_12907C */
 struct Ref { u8 pad_0[0x10]; u8 unk_10; u8 pad_11[7]; };
@@ -4205,11 +4200,11 @@ void fn_1_12907C(void) {
     if ((u8)fn_1_86810(id) + 1 >= count) {
         return;
     }
-    height = fn_1_8627C(target)->height;
+    height = fn_1_8627C(target)->unk_108;
     {
         Car_12907C *car = fn_1_8627C(id);
-        dh = height - car->height;
-        tilt = car->angle;
+        dh = height - car->unk_108;
+        tilt = car->unk_104;
     }
     scale = 1.0f;
     if (dh > 40.0f) {

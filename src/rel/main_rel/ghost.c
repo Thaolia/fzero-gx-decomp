@@ -4649,7 +4649,7 @@ packed_flag:
         loc_10 = fn_1_F17B4(&loc_1C[2][3]);
         ghost_pack_bits((u32 *)(p_lbl_1_bss_7B180->unk_38AC + 8), &loc_18, &loc_14, &loc_10);
 
-        v14 = *(f32 *)(p_lbl_1_bss_7B180->unk_3898 + 256) / *(f32 *)(p_lbl_1_bss_7B180->unk_3898 + 252);
+        v14 = ((CarProgress *)p_lbl_1_bss_7B180->unk_3898)->unk_100 / ((CarProgress *)p_lbl_1_bss_7B180->unk_3898)->unk_FC;
         p_lbl_1_bss_7B180->unk_38A0 = v14;
         if (lbl_1_rodata_6CA8 < v14 && p_lbl_1_bss_7B180->unk_389C < lbl_1_rodata_6CB0) {
             p_lbl_1_bss_7B180->unk_38A4--;

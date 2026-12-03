@@ -259,6 +259,7 @@ _Static_assert(__builtin_offsetof(Machine, ai) == __builtin_offsetof(CarBody, un
 /* _prologue */
 #ifndef FZGX_TYPEDEF_Progress
 #define FZGX_TYPEDEF_Progress
+#if FZGX_RETAIL_LAYOUT
 typedef struct {
     u8 pad_0[0x7C];
     u32 unk_7C;
@@ -278,6 +279,9 @@ typedef struct {
     u8 pad_116[2];
     s32 unk_118;
 } Progress;
+#else
+typedef CarProgress Progress; /* its members after unk_94 sit past two pointers on LP64 */
+#endif
 #endif
 
 /* _prologue */
@@ -2588,6 +2592,7 @@ typedef struct {
 #endif
 #ifndef FZGX_TYPEDEF_Progress
 #define FZGX_TYPEDEF_Progress
+#if FZGX_RETAIL_LAYOUT
 typedef struct {
     u8 pad_0[0x7C];
     u32 unk_7C;
@@ -2607,6 +2612,9 @@ typedef struct {
     u8 pad_116[2];
     s32 unk_118;
 } Progress;
+#else
+typedef CarProgress Progress;
+#endif
 #endif
 #ifndef FZGX_TYPEDEF_CpuPairs
 #define FZGX_TYPEDEF_CpuPairs

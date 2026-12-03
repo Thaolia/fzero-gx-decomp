@@ -306,10 +306,9 @@ typedef struct {
     f32 z;
 } SanVec;
 
-typedef struct {
-    u8 pad_0[0x108];
-    f32 unk_108;
-} SanProgress;
+#include "game/main_rel/car_types.h"
+
+typedef CarProgress SanProgress; /* unk_108 sits past two pointers on LP64 */
 
 
 extern s16 camera_get_mode(void);
