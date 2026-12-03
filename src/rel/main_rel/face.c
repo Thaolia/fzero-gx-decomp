@@ -589,7 +589,8 @@ typedef struct FaceEntry {
     u8 pad20[0x18];
     u32 unk38;
     u32 unk3C;
-    u8 pad40[0x24];
+    u8 pad40[0x20];
+    uptr unk60; /* the pointer slot of Obj_1_bss_7ACD8_Target: keeps e++ on the host stride (M-122) */
 } FaceEntry;
 
 typedef struct FaceManager {
