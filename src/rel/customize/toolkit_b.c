@@ -690,10 +690,19 @@ struct fn_3_20374_Arg0 { u32 unk_0, unk_4, unk_8; };
 
 struct fn_3_20748_Arg0 { u32 unk_0, unk_4, unk_8; };
 
+/* a customize entry (Car): its pointer slots before 0x390 widen on LP64 */
+#include "fzgx_layout.h"
+#if FZGX_RETAIL_LAYOUT
+#define RACER_PAD_FLAGS 0x390
+#define RACER_PAD_3A0 0xC
+#else
+#define RACER_PAD_FLAGS __builtin_offsetof(Car, unk_390)
+#define RACER_PAD_3A0 (__builtin_offsetof(Car, unk_3A0) - __builtin_offsetof(Car, unk_390) - 4)
+#endif
 typedef struct {
-    u8 pad_0[0x390];
+    u8 pad_0[RACER_PAD_FLAGS];
     u32 flags;
-    u8 pad_394[0xC];
+    u8 pad_394[RACER_PAD_3A0];
     uptr unk_3A0;
 } fn_3_2C290_Racer;
 

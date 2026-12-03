@@ -4525,7 +4525,7 @@ void fn_10_4790(void) {
     lbl_10_bss_14 = (-1);
     fn_10_25E1C();
     fn_1_15BB34((*(u8 (*)[8])&lbl_10_data_54C));
-    (*(u8 **)((*(u8 (*)[])&lbl_1_bss_8B3A0.unk_0) + 0xA4))[0x22] = 0;
+    ((u8 *)lbl_1_bss_8B3A0.unk_A4)[0x22] = 0;
 }
 /* fzgx:end fn_10_4790 */
 
@@ -4663,12 +4663,12 @@ u32 fn_10_4AE0(u32 arg0, u32 initial_count) {
             arg1++;
         } else {
             *slot = -1;
-            fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)(*(u8 **)((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0xA4) +
+            fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((u8 *)lbl_1_bss_8B3A0.unk_A4 +
                 (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + v0 * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF)));
         }
     } else {
         *slot = -1;
-        fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)(*(u8 **)((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0xA4) +
+        fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((u8 *)lbl_1_bss_8B3A0.unk_A4 +
             (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + v0 * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF)));
     }
     return arg1;

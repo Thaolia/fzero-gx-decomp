@@ -923,7 +923,24 @@ void fn_1_48D80(fn_1_48D80_Sprite *sprite) {
     lbl_8006E1B0(p1, p1);
     lbl_8006E1B0(p2, p2);
     lbl_8006E1B0(p3, p3);
+#ifdef __MWERKS__
     fn_1_492F0((void *)sprite, (void *)&v0);
+#else
+    /* WARNING: compiler-diff device, not original code: fn_1_492F0 indexes four consecutive
+       Vec3 from &v0, which retail's frame lays out adjacent; here they are gathered. */
+    {
+        Vec3 corners[4];
+        corners[0] = v0;
+        corners[1] = v1;
+        corners[2] = v2;
+        corners[3] = v3;
+        fn_1_492F0((void *)sprite, (void *)corners);
+        v0 = corners[0];
+        v1 = corners[1];
+        v2 = corners[2];
+        v3 = corners[3];
+    }
+#endif
     fn_80073778(&lbl_1_bss_40C6C[texId], 0);
 
     if (sprite->flags & 0x10000000) {

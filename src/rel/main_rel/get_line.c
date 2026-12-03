@@ -31,9 +31,18 @@ extern f32 fn_1_20258(LineEntry *, f32 *);
 #include "fpscr.h"
 
 
+/* the CarBody the caller passes: its pointer slots before 0x49C widen on LP64 */
+#include "fzgx_layout.h"
+#if FZGX_RETAIL_LAYOUT
+#define LINE_OBJ_PAD 0x498
+#else
+#include "game/main_rel/car_types.h"
+#define LINE_OBJ_PAD (__builtin_offsetof(CarBody, unk_49C) - 4)
+#endif
+
 typedef struct fn_1_106EB0_Obj {
     u32 flags;
-    u8 pad_4[0x498];
+    u8 pad_4[LINE_OBJ_PAD];
     LineEntry *line;
 } fn_1_106EB0_Obj;
 

@@ -2,11 +2,17 @@
 #include "types.h"
 
 extern u32 axrna_init_cnt;
+#ifdef __MWERKS__
 extern u8 lbl_80190C7C[4];
 
 
 /* Storage extent is known; element/field types are not recovered. */
 __declspec(section ".data") u8 lbl_80190C7C[4] __attribute__((aligned(4)));
+#else
+/* ax_rna.c stores the 32-byte aligned buffer address here. */
+extern u8 *lbl_80190C7C;
+u8 *lbl_80190C7C;
+#endif
 
 
 

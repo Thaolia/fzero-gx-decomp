@@ -3558,7 +3558,7 @@ typedef struct {
     Vec3 unk_48;
     u8 pad_54[4];
     s16 unk_58;
-    u8 pad_5A[0x8A];
+    u8 pad_5A[0x8E];  /* the memset clears 0xE8 bytes */
 } Loc_T;
 
 typedef struct {
@@ -4545,7 +4545,7 @@ void fn_1_6F288(EffectParticle *arg0) {
 /* fzgx:begin fn_1_6F404 */
 void fn_1_6F404(void *arg0, void *arg1) {
     struct fn_1_6F404_lbl_1_rodata_2D70 *tbl;
-    uptr sp[3];
+    u32 sp[3];  /* the three float words of tbl->unk_310..318, passed on as a Vec3 */
     u16 rnd;
     f32 var_f31;
     f32 temp_f0;

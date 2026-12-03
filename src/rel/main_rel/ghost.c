@@ -2092,8 +2092,8 @@ void fn_1_EA314(s32 arg) {
                 if (fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i] != NULL) {
                     continue;
                 }
-                fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i] = (void *)fn_1_4630(lbl_801A6410[0], 0xA20, "ghost.c", 1245);
-                DCInvalidateRange(fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i], 0xA20);
+                fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i] = (void *)fn_1_4630(lbl_801A6410[0], 3 * sizeof(CarPart), "ghost.c", 1245);
+                DCInvalidateRange(fn_1_EA314__lbl_1_bss_7C914__fzgx_offset_14[i], 3 * sizeof(CarPart));
                 sprintf(pcarobj, "pcarobj[%d]\n", i);
                 if (fn_1_EA314__fzgx_obj_lbl_1_bss_7C8CE <= 1) {
                     parts.unk_8 = 1;
@@ -4524,7 +4524,7 @@ void fn_1_ECE04(void)
                 fn_1_98634(lbl_1_rodata_6B60);
             } else {
                 fn_1_98634(lbl_1_rodata_6C90);
-                fn_1_983CC(pe, (u8 *)*pc + 0x6e0);
+                fn_1_983CC(pe, (u8 *)*pc + 2 * sizeof(CarPart) + 0x20);
                 fn_1_98634(lbl_1_rodata_6B60);
             }
             pd++;
@@ -7402,7 +7402,7 @@ void fn_1_F0168(void)
     GhostDisplayState state;
     char name[0x20];
     char text[0x30];
-    u8 buf[0xa20] __attribute__((aligned(32)));
+    u8 buf[3 * sizeof(CarPart)] __attribute__((aligned(32)));
 
     sizeB = &fn_1_F0168__lbl_1_bss_7C584__fzgx_offset_224;
     outC = (void **)&fn_1_F0168__lbl_1_bss_7C85C__fzgx_offset_38;

@@ -20350,7 +20350,7 @@ void fn_17_49DC(void) {
     fn_80008BEC(&fn_17_4858__lbl_17_bss_198__fzgx_offset_170, 0, 4);
     fn_80008BEC(&fn_17_4858__lbl_17_bss_198__fzgx_offset_174, 0, 4);
     if (entry.unk_C & 0x04000000) {
-        fn_17_4858__lbl_17_bss_198__fzgx_offset_174 = ((void *)fn_1_4630((*(u32 (*)[1])&lbl_801A6410)[0], 0xA20, (void *)(const char *)("interview.c"), 2936));
+        fn_17_4858__lbl_17_bss_198__fzgx_offset_174 = ((void *)fn_1_4630((*(u32 (*)[1])&lbl_801A6410)[0], 3 * sizeof(CarPart), (void *)(const char *)("interview.c"), 2936));
         fn_80006E10("vehicle_parts/");
         fn_1_14D728(&entry.unk_10, fn_17_4858__lbl_17_bss_198__fzgx_offset_174);
         fn_80006E10("..");

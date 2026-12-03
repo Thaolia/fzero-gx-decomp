@@ -3850,6 +3850,29 @@ extern void fn_800737E4(void *, s32);
 extern void fn_80074918(u8, s32, u8);
 extern void *fn_80077B14(void *);
 extern void *fn_80077B64(void *);
+#include "fzgx_endian.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: under MWCC the plain call (a helper would renumber @N) */
+#define fn_8006E250_model(src, dst) fn_8006E250((src), (dst))
+#else
+/* fn_8006E250 writes host floats; the destination is a vertex of a big-endian model buffer */
+static inline void fn_8006E250_model(void *src, void *dst) {
+    Vec3 t;
+    fn_8006E250(src, &t);
+    FZGX_BE_VEC3_STORE((Vec3 *)dst, &t);
+}
+#endif
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: under MWCC the plain call (a helper would renumber @N) */
+#define mathutil_vec_sq_distance_model(a, b) mathutil_vec_sq_distance((a), (b))
+#else
+/* b points into a big-endian model buffer */
+static inline f32 mathutil_vec_sq_distance_model(Vec3 *a, Vec3 *b) {
+    Vec3 t;
+    FZGX_BE_VEC3_LOAD(&t, b);
+    return mathutil_vec_sq_distance(a, &t);
+}
+#endif
 extern Obj_1_bss_6D620 lbl_1_bss_6D620;
 extern u32 lbl_1_bss_6D7E8;
 extern u8 lbl_1_bss_6D7F0;
@@ -3902,6 +3925,17 @@ extern void lbl_8006E0A4(void *);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void lbl_8006E14C(f32);
 extern void lbl_8006E1B0(void *, void *);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: under MWCC the plain call (a helper would renumber @N) */
+#define lbl_8006E1B0_model(src, dst) lbl_8006E1B0((src), (dst))
+#else
+/* the destination is a vertex of a big-endian model buffer */
+static inline void lbl_8006E1B0_model(void *src, void *dst) {
+    Vec3 t;
+    lbl_8006E1B0(src, &t);
+    FZGX_BE_VEC3_STORE((Vec3 *)dst, &t);
+}
+#endif
 extern void lbl_8006E1C0(void *, void *);
 extern u32 lbl_801A63C0;
 extern u32 lbl_801A6410;
@@ -4646,7 +4680,7 @@ void fn_1_108128(Fn108128Context *context, u32 stride) {
                 }
             }
             for (j = 0; j < e->count; j++) {
-                *(Vec3 *)(base + e->indices[j] * 0x40 + 0xC) = n;
+                FZGX_BE_VEC3_STORE((Vec3 *)(base + e->indices[j] * 0x40 + 0xC), &n);
             }
         }
     }
@@ -4855,10 +4889,10 @@ void fn_1_108920(uptr accessory) {
             matrix_address = matrix_base;
             entry_index = 0;
             source_offset = 0;
-            while (entry_index < *(u32 *)(entry_count)) {
+            while (entry_index < FZGX_BE32_LOAD(entry_count)) {
                 entry_index++;
                 source_address = (*(uptr *)(accessory + ACC_POSITIONS) + source_offset);
-                *(struct fn_1_108920_Copy12 *)matrix_address = *(struct fn_1_108920_Copy12 *)source_address;
+                FZGX_BE_WORD3_COPY(struct fn_1_108920_Copy12, matrix_address, source_address);
                 source_offset += 12;
                 matrix_address += 64;
             }
@@ -5111,7 +5145,7 @@ void fn_1_109114(fn_1_109114_AccessoryObject *self) {
         item = (u16 *)entry;
         item_index = 0;
         while (item_index < entry[2]) {
-            fn_8006E250(entry + 0x10, (u8 *)base + item[2] * 0x40);
+            fn_8006E250_model(entry + 0x10, (u8 *)base + item[2] * 0x40);
             item++;
             item_index++;
         }
@@ -5634,7 +5668,7 @@ void fn_1_10976C(RopeWork *arg0) {
         lbl_8006DBAC(ROPE_BASE(arg0)->mtx);
         for (fi = 0, fn = arg0->nodes; fi < arg0->count; fi++, fn++) {
             for (fj = 0, lp = (u16 *)fn; (s32)fj < fn->count; lp++, fj++) {
-                fn_8006E250(&fn->pos, fmodel + (lp[2] << 6));
+                fn_8006E250_model(&fn->pos, fmodel + (lp[2] << 6));
             }
         }
     }
@@ -5719,7 +5753,7 @@ static inline void fn_1_10A6A0_attach_parts(fn_1_10A6A0_Object *self, u8 *tbl)
     p = self->unk_24;
     for (i = 0; i < self->unk_18; i++, p++) {
         for (j = 0; j < p->unk_2; j++) {
-            fn_8006E250(&p->unk_10, tbl + p->unk_4[j] * 64);
+            fn_8006E250_model(&p->unk_10, tbl + p->unk_4[j] * 64);
         }
     }
 }
@@ -6080,7 +6114,7 @@ void fn_1_10AD18(Work *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  accessory_copy_free_positions(arg0);
@@ -6184,7 +6218,7 @@ static inline void fn_1_10B5A8_attach_parts(fn_1_10B5A8_Object *self, u8 *tbl)
     p = self->unk_24;
     for (i = 0; i < self->unk_18; i++, p++) {
         for (j = 0; j < p->unk_2; j++) {
-            fn_8006E250(&p->unk_10, tbl + p->unk_4[j] * 64);
+            fn_8006E250_model(&p->unk_10, tbl + p->unk_4[j] * 64);
         }
     }
 }
@@ -6305,7 +6339,7 @@ void fn_1_10B800(struct Accessory *acc) {
         i = 0;
         while (i < acc->count) {
             for (j = 0; j < rec->count; j++) {
-                lbl_8006E1B0(&rec->v, base + rec->idx[j] * 0x40);
+                lbl_8006E1B0_model(&rec->v, base + rec->idx[j] * 0x40);
             }
             i++;
             rec++;
@@ -6593,7 +6627,7 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -6783,7 +6817,7 @@ void fn_1_10C7B4(fn_1_10C7B4_AccessoryObject *self) {
                 while (n < self->unk_18) {
                     p = entry;
                     for (m = 0; m < entry[2]; m++) {
-                        fn_8006E250(entry + 0x10, base + *(u16 *)(p + 4) * 0x40);
+                        fn_8006E250_model(entry + 0x10, base + *(u16 *)(p + 4) * 0x40);
                         p += 2;
                     }
                     n++;
@@ -7013,7 +7047,7 @@ void fn_1_10CC38(Rope *arg0) {
  for(k=0;k<arg0->count;k++,q++) {
  link=(u16 *)q;
  for(l=0;l<q->count;link++,l++) {
- fn_8006E250((void *)&q->pos,(void *)((Vec3 *)(vertices+(link[2]<<6))));
+ fn_8006E250_model((void *)&q->pos,(void *)((Vec3 *)(vertices+(link[2]<<6))));
  }
  }
  }
@@ -7315,7 +7349,7 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -7750,7 +7784,7 @@ void fn_1_10E3B4(Work_10E3B4 *arg0) {
   lbl_8006DBAC(owner->model->entries[INDEX(arg0->index)].mtx);
   for (fi = 0, fn = arg0->nodes; fi < arg0->count; fi++, fn++) {
    for (fj = 0, lp = (u16 *)fn; (s32)fj < fn->count; lp++, fj++) {
-    fn_8006E250(&fn->pos, (Vec3 *)(fmodel + (lp[2] << 6)));
+    fn_8006E250_model(&fn->pos, (Vec3 *)(fmodel + (lp[2] << 6)));
    }
   }
  }
@@ -8162,7 +8196,7 @@ void fn_1_110478(Work_110478 *arg0) {
  lbl_8006DBAC((Vec3 *)(owner->model->entries[INDEX(arg0->index)].mtx));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((Vec3 *)&fn->pos,(Vec3 *)(fmodel+(lp[2]<<6)));
+ fn_8006E250_model((Vec3 *)&fn->pos,(Vec3 *)(fmodel+(lp[2]<<6)));
  }
  }
  }
@@ -8590,7 +8624,7 @@ void fn_1_111980(Work_111980 *arg0) {
  lbl_8006DBAC((Vec3 *)(owner->model->entries[INDEX(arg0->index)].mtx));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((Vec3 *)&fn->pos,(Vec3 *)(fmodel+(lp[2]<<6)));
+ fn_8006E250_model((Vec3 *)&fn->pos,(Vec3 *)(fmodel+(lp[2]<<6)));
  }
  }
  }
@@ -9184,7 +9218,7 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -10039,7 +10073,7 @@ p->vel.z+=(f64)(noise*random.z);
 }
 lbl_8006DBAC((arg0)->model->set->entries[lbl_1_data_3FFBC[(arg0)->index]].mtx);
 for(i=0,p=arg0->particles;i<arg0->count;i++,p++)
-for(j=0;j<p->count;j++) fn_8006E250(&p->pos,vertices+(p->links[j]<<6));
+for(j=0;j<p->count;j++) fn_8006E250_model(&p->pos,vertices+(p->links[j]<<6));
 }
 }
 }
@@ -10092,7 +10126,7 @@ static inline void fn_1_115BE8_skin(fn_1_115BE8_AccessoryObject *self) {
         item = (u16 *)entry;
         item_index = 0;
         while (item_index < entry[2]) {
-            fn_8006E250((Vec3 *)(entry + 0x10), (Vec3 *)((u8 *)base + item[2] * 0x40));
+            fn_8006E250_model((Vec3 *)(entry + 0x10), (Vec3 *)((u8 *)base + item[2] * 0x40));
             item++;
             item_index++;
         }
@@ -10619,7 +10653,7 @@ void fn_1_11677C(void *arg0) {
     v76 = v2;
     v4 = 0;
     while ((sptr)v4 < (sptr)*(u8 *)(v2 + 2)) {
-    fn_8006E250((void *)((Vec3f *)(v2 + 16)), (void *)((Vec3f *)(v3 + (*(u16 *)(v76 + 4) << 6))));
+    fn_8006E250_model((void *)((Vec3f *)(v2 + 16)), (void *)((Vec3f *)(v3 + (*(u16 *)(v76 + 4) << 6))));
     v76 += 2;
     v4++;
     }
@@ -10781,7 +10815,7 @@ static inline void rope_skin(Rope_117424 *rope, SkinMtx *skin) {
 
     for (i = 0, n = rope->nodes; i < rope->count; i++, n++) {
         for (k = 0; k < n->linkCount; k++) {
-            fn_8006E250(&n->pos, &skin[n->links[k]].v);
+            fn_8006E250_model(&n->pos, &skin[n->links[k]].v);
         }
     }
 }
@@ -10880,10 +10914,10 @@ void fn_1_1177C4(Rope_1177C4 *rope) {
                 }
                 info = ((HairVtxCount *)fn_80077B64((void *)FZGX_MMU_ADDR(e->model)));
                 v = fn_80077B14((void *)FZGX_MMU_ADDR(e->model));
-                for (k = 0; k < info->count; k++, v++) {
+                for (k = 0; k < FZGX_BE32_LOAD(&info->count); k++, v++) {
                     if (v->flags & 1) {
                         for (m = 0, n = rope->nodes; m < rope->count; m++, n++) {
-                            if (mathutil_vec_sq_distance(&n->pos, &v->pos) < 1e-07) {
+                            if (mathutil_vec_sq_distance_model(&n->pos, &v->pos) < 1e-07) {
                                 for (p = rope->nodes; p != dst; p++) {
                                     if (mathutil_vec_sq_distance(&p->pos, &n->pos) < 1e-07) {
                                         break;
@@ -10974,7 +11008,7 @@ static inline void rope_skin_117D5C(Rope_117D5C *rope, SkinMtx *skin) {
 
     for (i = 0, n = rope->nodes; i < rope->count; i++, n++) {
         for (k = 0; k < n->linkCount; k++) {
-            fn_8006E250(&n->pos, &skin[n->links[k]].v);
+            fn_8006E250_model(&n->pos, &skin[n->links[k]].v);
         }
     }
 }
@@ -11416,7 +11450,7 @@ void fn_1_1188CC(Rope_1188CC *rope) {
     lbl_8006DBAC((void *)(&ROPE_MODELS(rope)[ROPE_INDEX(rope)].mtx));
     for (i7 = 0, n7 = rope->nodes; i7 < rope->count; i7++, n7++) {
         for (k7 = 0; k7 < n7->linkCount; k7++) {
-            fn_8006E250((void *)((Vec3 *)&n7->pos), (void *)&skin[n7->links[k7]].v);
+            fn_8006E250_model((void *)((Vec3 *)&n7->pos), (void *)&skin[n7->links[k7]].v);
         }
     }
     }
@@ -11782,7 +11816,7 @@ static inline void fn_1_1192D0_loop6(u8 *fmodel, Work_1192D0 *arg0) {
  Node *fn;
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
 }
@@ -12250,7 +12284,7 @@ void fn_1_11A774(Work_11A774 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -12568,7 +12602,7 @@ void fn_1_11B958(Work_11B958 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -12898,7 +12932,7 @@ void fn_1_11C440(Work_11C440 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -13126,7 +13160,7 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -13618,7 +13652,7 @@ void fn_1_11DE2C(Work_11DE2C *arg0) {
         lbl_8006DBAC(arg0->owner->model->entries[INDEX(arg0->index)].mtx);
         for (fi = 0, fn = arg0->nodes; fi < arg0->count; fi++, fn++) {
             for (fj = 0, lp = (u16 *)fn; fj < fn->count; lp++, fj++) {
-                fn_8006E250((void *)&fn->pos, (void *)((Vec3 *)(fmodel + (lp[2] << 6))));
+                fn_8006E250_model((void *)&fn->pos, (void *)((Vec3 *)(fmodel + (lp[2] << 6))));
             }
         }
     }
@@ -14016,7 +14050,7 @@ void fn_1_11F250(Work_11F250 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -14446,7 +14480,7 @@ void fn_1_120804(AccWork *arg0) {
             y = n->pos.y;
         }
         for (j = 0; (s32)j < n->count; j++) {
-            fn_8006E250(&n->pos, fmodel + (n->links[j] << 6));
+            fn_8006E250_model(&n->pos, fmodel + (n->links[j] << 6));
         }
         n->pos.y = y;
     }
@@ -14576,7 +14610,7 @@ static inline void fn_1_12277C_attach_parts(fn_1_12277C_Object *self, u8 *tbl)
     p = self->unk_24;
     for (i = 0; i < self->unk_18; i++, p++) {
         for (j = 0; j < p->unk_2; j++) {
-            fn_8006E250(&p->unk_10, tbl + p->unk_4[j] * 64);
+            fn_8006E250_model(&p->unk_10, tbl + p->unk_4[j] * 64);
         }
     }
 }
@@ -14818,7 +14852,7 @@ static inline void sim_upload(SimRope *r, u8 *vertices) {
     n = r->nodes;
     for (pass = 0; pass < r->count; pass++, n++) {
         for (j = 0; j < n->count; j++)
-            fn_8006E250(&n->pos, vertices + n->links[j] * 0x40);
+            fn_8006E250_model(&n->pos, vertices + n->links[j] * 0x40);
     }
 }
 
@@ -15349,7 +15383,7 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -15656,7 +15690,7 @@ void fn_1_1256EC(Work_1256EC *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -15851,7 +15885,7 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -16193,7 +16227,7 @@ void fn_1_126774(Work_126774 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -16502,7 +16536,7 @@ void fn_1_12744C(Work_12744C *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
  for(fi=0,fn=arg0->nodes;fi<arg0->count;fi++,fn++) {
  for(fj=0,lp=(u16 *)fn;(s32)fj<fn->count;lp++,fj++) {
- fn_8006E250((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
+ fn_8006E250_model((void *)((Vec3 *)&fn->pos),(void *)((Vec3 *)(fmodel+(lp[2]<<6))));
  }
  }
  }
@@ -16679,7 +16713,7 @@ void fn_1_128038(fn_1_128038_AccessoryObject *self) {
             while (n < self->unk_18) {
                 p = entry;
                 for (m = 0; m < entry[2]; m++) {
-                    fn_8006E250(entry + 0x10, base + *(u16 *)(p + 4) * 0x40);
+                    fn_8006E250_model(entry + 0x10, base + *(u16 *)(p + 4) * 0x40);
                     p += 2;
                 }
                 n++;

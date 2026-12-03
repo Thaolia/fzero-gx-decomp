@@ -7685,10 +7685,10 @@ void fn_1_96F20(Fn8E7D0Car *car) {
 
 /* fzgx:begin fn_1_97174 */
 s32 fn_1_97174(MotaList *owner, s32 arg1, void *arg2) {
-    Fn197174Root *root = fn_1_41BDC(owner, arg1);
+    MotaTrack *root = fn_1_41BDC(owner, arg1);
     s32 index = 0;
 
-    while (index < root->count) {
+    while (index < root->unk_08) {
         Fn197174Entry *entry = fn_1_41B18(owner, arg1, index);
         if (((s32)strcmp((void *)(owner->unk_14 + entry->offset), (void *)arg2)) == 0) {
             return index;
@@ -7958,8 +7958,11 @@ void fn_1_977BC(Fn8E7D0Car *rob, MotaSkel *arg1) {
             lbl_8006E0A4(p + order[draw_i]);
         }
         lbl_8006D7B0();
-        lbl_8006E15C(scale * (2.5f + (f32)(0.4f * (rob_rand() / 32767.0f))),
-                    scale * (1.4f + (f32)(0.5f * (rob_rand() / 32767.0f))), 1.0f);
+        {
+            f32 sy = scale * (1.4f + (f32)(0.5f * (rob_rand() / 32767.0f)));
+            f32 sx = scale * (2.5f + (f32)(0.4f * (rob_rand() / 32767.0f)));
+            lbl_8006E15C(sx, sy, 1.0f);
+        }
         fn_80072558();
         if (draw_i == 0) index = fn_1_548EC(fn_1_5448C((u8 *)model + 8));
         if (index + draw_i < 0x1000) fn_1_55924((void *)model, index + draw_i);

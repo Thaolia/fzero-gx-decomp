@@ -59,7 +59,7 @@ typedef struct CarTex {
 typedef struct CarTexList {
     u32 count;
     CarTex *items;
-    u32 unk_8;
+    void *unk_8;              /* the texture file itself (avload.c TexFile::unk_8: a host pointer) */
 } CarTexList;
 
 /* one level of detail of a part set */

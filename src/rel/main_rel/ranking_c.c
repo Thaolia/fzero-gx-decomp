@@ -139,7 +139,8 @@ typedef struct {
 extern f32 lbl_8006D188(u32);
 extern s16 camera_get_mode(void);
 extern s32 fn_1_58C4(void);
-extern struct fn_1_158984_lbl_1_rodata_D958 lbl_1_rodata_D958;
+/* Never read through the struct view (the body uses pool literals); declared with the data unit's real extent. */
+extern const u32 lbl_1_rodata_D958[8];
 extern struct fn_1_158984_lbl_801A66A0 lbl_801A66A0;
 extern RankingScratch *lbl_801A66CC;
 extern void fn_1_5948(u32);

@@ -636,7 +636,7 @@ s32 AXRNA_GetNumData(AXRNAHandle *handle) {
 /* --- dol/AXRNA_SetPlaySw.c --- */
 typedef struct SJCK_u1 {
     unsigned char *data;
-    long len;
+    int len;
 } SJCK_u1;
 
 typedef struct SJ_u1 SJ_u1;
@@ -785,7 +785,7 @@ void AXRNA_SetPlaySw(AXRNAHandle_u1 *handle, int enabled) {
 /* --- dol/AXRNA_SetTransSw.c --- */
 typedef struct SJCK_u2 {
     unsigned char *data;
-    long len;
+    int len;
 } SJCK_u2;
 
 typedef struct SJ_u2 SJ_u2;

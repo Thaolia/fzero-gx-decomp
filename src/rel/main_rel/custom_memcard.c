@@ -813,7 +813,7 @@ s32 fn_1_131C08(fn_1_131C08_Arg0_t *arg0)
         fn_80072558();
         if (*(u32 *)entry & 0x40000000) {
             fn_1_151BDC(entry);
-            fn_1_14E2DC((u8 *)arg0->unk_10 + index * 0xA20, arg0->unk_14, lbl_1_rodata_863C);
+            fn_1_14E2DC((u8 *)arg0->unk_10 + index * (3 * sizeof(CarPart)), arg0->unk_14, lbl_1_rodata_863C);
         } else {
             model = (Car *)((u8 *)arg0->unk_C + entry[0x81A0] * sizeof(Car));
             fn_1_870BC(model, arg0->unk_14, model, 0, v6, lbl_1_rodata_863C);
@@ -1255,8 +1255,8 @@ void fn_1_132774(void *arg0) {
 /* fzgx:begin fn_1_132FB4 */
 #include "font.h"
 
-extern u32 lbl_1_rodata_8694[4];
-extern u32 lbl_1_rodata_86A4[4];
+extern u8 *const lbl_1_rodata_8694[4];  /* string pointer tables (data/lbl_1_rodata_83C0.c) */
+extern u8 *const lbl_1_rodata_86A4[4];
 extern const f64 lbl_1_rodata_8600;
 extern const f32 lbl_1_rodata_85F0;
 extern const f32 lbl_1_rodata_8658;
@@ -1306,21 +1306,21 @@ void fn_1_132FB4(void) {
     var_r31 = 0x18;
     var_r30 = 0x43;
 
-    tblA[0] = lbl_1_rodata_8694[0];
-    tblA[1] = lbl_1_rodata_8694[1];
-    tblA[2] = lbl_1_rodata_8694[2];
-    tblA[3] = lbl_1_rodata_8694[3];
-    tblB[0] = lbl_1_rodata_86A4[0];
-    tblB[1] = lbl_1_rodata_86A4[1];
-    tblB[2] = lbl_1_rodata_86A4[2];
-    tblB[3] = lbl_1_rodata_86A4[3];
+    tblA[0] = (uptr)lbl_1_rodata_8694[0];
+    tblA[1] = (uptr)lbl_1_rodata_8694[1];
+    tblA[2] = (uptr)lbl_1_rodata_8694[2];
+    tblA[3] = (uptr)lbl_1_rodata_8694[3];
+    tblB[0] = (uptr)lbl_1_rodata_86A4[0];
+    tblB[1] = (uptr)lbl_1_rodata_86A4[1];
+    tblB[2] = (uptr)lbl_1_rodata_86A4[2];
+    tblB[3] = (uptr)lbl_1_rodata_86A4[3];
 
     pbuf = buf;
 
     do {
         if (var_r29 == (u8)fn_1_D66B0()) {
             var_r28 += 1;
-            var_r26 += 4;
+            var_r26 += sizeof(uptr);
         } else if (fn_1_D6740(var_r29) != 0) {
             fn_80008BEC(pbuf, 0, 0x11);
             packet = lbl_1_rodata_26F8;
@@ -1357,7 +1357,7 @@ void fn_1_132FB4(void) {
             var_r31 += 0x57;
             var_r30 += 0x57;
             var_r28 += 1;
-            var_r26 += 4;
+            var_r26 += sizeof(uptr);
         }
         var_r29 += 1;
     } while (var_r29 < 4);

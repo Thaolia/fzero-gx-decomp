@@ -33,7 +33,7 @@ typedef struct Fn12_39DA0_Result {
 typedef struct Fn12_3A400_Result {
     u8 _pad0[0x28];
     s32 value;
-    u8 _pad2c[0x10];
+    u8 _pad2c[0x14];  /* fn_12_2D664 stores a 64-byte MovieData */
 } Fn12_3A400_Result;
 
 typedef struct Fn12_3A4CC_Result {

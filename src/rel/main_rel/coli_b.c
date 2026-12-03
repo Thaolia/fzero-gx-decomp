@@ -6307,9 +6307,17 @@ void fn_1_28F08(ScaleInfo *scale, Vec3 *src, f32 bias)
     y = v.y;
     len = lbl_8006D0B4(fn_1_28F08_operand((v.x * v.x), (y * y)) + fn_1_28F08_read_pointer(&v) * fn_1_28F08_read_pointer(&v));
 
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
     fn_8006E7E4(&v, &v, (10430.378f * len));
     lbl_8006DAEC();
     mathutil_mtxA_from_quat(&v);
+#else
+    /* the quaternion has four floats; the 12-byte v cannot hold its w */
+    Quat host_quat;
+    fn_8006E7E4(&host_quat, &v, (10430.378f * len));
+    lbl_8006DAEC();
+    mathutil_mtxA_from_quat(&host_quat);
+#endif
     lbl_8006DB74((void *)&mtx);
     lbl_8006DB30();
     lbl_8006DFC4((void *)&mtx);
@@ -6957,7 +6965,7 @@ void fn_1_2A214(StColiObj *obj)
 
 /* fzgx:begin fn_1_2A2A4 */
 void fn_1_2A2A4(Fn1_2A2A4Object *self) {
-    u8 local_14[12];
+    u8 local_14[16];  /* a quaternion */
     u8 local_8[12];
     f32 value_1;
     f32 value_2;

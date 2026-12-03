@@ -2,6 +2,8 @@
  "_comment": "Saved data-import sources that were edited by hand after import (portable types, host views, retyped tables) or whose source no longer exists. `fzgx data-import --regenerate` skips every member of these sources. Add a source here when you hand-edit its data unit or header. See docs/DATA_IMPORT.md.",
  "sources": [
   "dol/data/AlarmQueue.c",
+  "dol/data/__DVDThreadQueue.c",
+  "dol/data/axrna_init_cnt.c",
   "dol/data/AreWeInitialized.c",
   "dol/data/BootInfo_801A6748.c",
   "dol/data/BootInfo_801A68A0.c",

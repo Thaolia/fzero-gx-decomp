@@ -1051,7 +1051,7 @@ struct fn_3_B6E4_lbl_3_data_B8 {
     u32 unk_0;
 };
 struct fn_3_B6E4_lbl_3_bss_20850 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 

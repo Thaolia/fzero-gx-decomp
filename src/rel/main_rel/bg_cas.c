@@ -689,7 +689,13 @@ void fn_1_FB18C(void) {
 
     if ((s32)lbl_1_bss_84428.unk_0 == 1) {
         if (lbl_1_bss_84428.unk_4 != -1) {
+#ifdef __MWERKS__
+            /* WARNING: compiler-diff device, not original code */
             lbl_1_bss_84428.unk_4 = (lbl_1_bss_84428.unk_4-- > 0) ? lbl_1_bss_84428.unk_4-- : 0;
+#else
+            /* The original text modifies unk_4 unsequenced; MWCC leaves the value of the second decrement stored. */
+            lbl_1_bss_84428.unk_4 = (lbl_1_bss_84428.unk_4 > 0) ? (s16)(lbl_1_bss_84428.unk_4 - 1) : 0;
+#endif
         }
         if (lbl_1_bss_84428.unk_4 == 0) {
             lbl_1_bss_84428.unk_0 = 0;

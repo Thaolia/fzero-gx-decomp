@@ -777,6 +777,7 @@ typedef struct Color {
 /* fn_1_CA2A4 */
 typedef struct {
     u32 x[22];
+    FONT_PACKET_HOST_TAIL
 } fn_1_CA2A4_LocalData;
 
 /* fn_1_CA440 */
@@ -787,6 +788,7 @@ struct fn_1_CA440_lbl_1_data_3D544 {
 /* fn_1_CA690 */
 typedef struct {
     u32 x[22];
+    FONT_PACKET_HOST_TAIL
 } fn_1_CA690_LocalData;
 
 /* fn_1_CA8FC */

@@ -328,6 +328,7 @@ done:
 
 /* fzgx:begin fn_1_10161C noprologue */
 #include "types.h"
+#include "fzgx_endian.h"
 
 
 typedef unsigned char u8;
@@ -469,32 +470,32 @@ st->unk_0 ^= 1;
 }
 if (((*((CasInput *)&lbl_1_bss_D58)).unk_8 >> 3) & 1) {
 st->unk_14 = ((u32)st->unk_14 + 4) % 3;
-if (obj->unk_4 & 0x10) {
+if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
 u32 i;
 u32 j;
 for (i = 0; i < st->unk_1C; i++) {
 st->unk_18[i].unk_10 = st->unk_18[i].unk_28;
 for (j = 0; j < st->unk_18[i].unk_2; j++) {
-mtx[st->unk_18[i].unk_4[j]].v = st->unk_18[i].unk_10;
+FZGX_BE_VEC3_STORE(&mtx[st->unk_18[i].unk_4[j]].v, &st->unk_18[i].unk_10);
 }
 st->unk_18[i].unk_34 = lbl_1_rodata_77F8;
 }
 }
 } else if (((*((CasInput *)&lbl_1_bss_D58)).unk_8 >> 2) & 1) {
 st->unk_14 = ((u32)st->unk_14 + 2) % 3;
-if (obj->unk_4 & 0x10) {
+if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
 u32 i;
 u32 j;
 for (i = 0; i < st->unk_1C; i++) {
 st->unk_18[i].unk_10 = st->unk_18[i].unk_28;
 for (j = 0; j < st->unk_18[i].unk_2; j++) {
-mtx[st->unk_18[i].unk_4[j]].v = st->unk_18[i].unk_10;
+FZGX_BE_VEC3_STORE(&mtx[st->unk_18[i].unk_4[j]].v, &st->unk_18[i].unk_10);
 }
 st->unk_18[i].unk_34 = lbl_1_rodata_7804;
 }
 }
 }
-if (obj->unk_4 & 0x10) {
+if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
 switch (st->unk_14) {
 case 0:
 default:

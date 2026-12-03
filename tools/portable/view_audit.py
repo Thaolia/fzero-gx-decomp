@@ -124,7 +124,8 @@ class HostLayouts(la.Layouts):
                     sub = f"{name}[{k}]." if fp["count"] else name + "."
                     self.leaves(fp["rec"], po + k * ep, ao + k * ea, sub, depth + 1, out)
             else:
-                out.append((po, ao, name, fp["size"], fa["size"]))
+                out.append((po, ao, name, fp["size"], fa["size"],
+                            bool(fa["count"] and not fa["rec"] and fa["esize"] == 1 and not fa["ptr"])))
         return out
 
 
@@ -193,6 +194,41 @@ def parm_index(fn, r):
     return -1
 
 
+def offsetof_pair(n, lay):
+    """`__builtin_offsetof(R, m)` (alone): (PowerPC offset, host offset) of member m of R, else None."""
+    n = la.strip_all(n)
+    if n is None or len(n.ch) != 2 or n.ch[0].k != K.TYPE_REF or n.ch[1].k != K.MEMBER_REF:
+        return None
+    key = tkey(n.ch[0].t)
+    if key is None or not lay.both(key):
+        return None
+    name = n.ch[1].c.spelling
+    pf = {f["name"]: f for f in lay.ppc[key]["fields"]}.get(name)
+    af = {f["name"]: f for f in lay.a64[key]["fields"]}.get(name)
+    if pf is None or af is None or pf["bits"]:
+        return None
+    return (pf["off"] // 8, af["off"] // 8, key)
+
+
+def run_object(n):
+    """`FZGX_RUN(access, object)` outside MWCC expands to `(*(typeof(access) (*)[1])&(object))[0]`:
+    the value is `object`, whatever type `access` names (the retail view). Returns the object
+    expression, else None."""
+    n = la.strip(n)
+    if n is None or n.k != K.ARRAY_SUBSCRIPT_EXPR or len(n.ch) != 2 or la.const(n.ch[1]) != 0:
+        return None
+    d = la.strip_all(n.ch[0])
+    if d is None or d.k != K.UNARY_OPERATOR or la.uop(d) != la.UO_DEREF or not d.ch:
+        return None
+    a = la.strip_all(d.ch[0])
+    if a is None or a.k != K.UNARY_OPERATOR or la.uop(a) != la.UO_ADDROF or not a.ch:
+        return None
+    t = canon(d.t)
+    if t.kind != TK.CONSTANTARRAY or t.get_array_size() != 1:
+        return None
+    return la.strip(a.ch[0])
+
+
 def src_info(n, lay, fn):
     """What a pointer expression points into: ('rec', key, ppc base, host base) |
     ('call', name) | ('param', function, index) | None."""
@@ -201,10 +237,17 @@ def src_info(n, lay, fn):
         cur = la.strip(cur)
         if cur is None:
             return None
+        ro = run_object(cur)
+        if ro is not None:
+            cur = ro
+            continue
         if cur.k == K.UNARY_OPERATOR and la.uop(cur) == la.UO_ADDROF and cur.ch:
             inner = la.strip(cur.ch[0])
             if inner is None:
                 return None
+            ro = run_object(inner)
+            if ro is not None:
+                inner = ro
             mc = member_chain(inner, lay)
             if mc is not None:
                 gkey, po, ao, mkey = mc
@@ -222,10 +265,19 @@ def src_info(n, lay, fn):
             if la.bop(cur) == BO.Add and side is not None and canon(side.t).kind == TK.POINTER \
                     and canon(side.t).get_pointee().get_size() == 1:
                 off = la.const(other)
-                if off and off > 0:   # `(T *)((u8 *)src + K)`: the view starts K bytes into src
+                oo = offsetof_pair(other, lay) if off is None else None
+                so = la.strip_all(other)
+                if la.bop(cur) == BO.Add and off is None and oo is None and so is not None \
+                        and so.k.name in ("UNARY_EXPR", "CXX_UNARY_EXPR"):
+                    return None   # `(u8 *)p + sizeof(T)`: the view starts after the record, in another object
+                if oo is not None or (off and off > 0):   # `(T *)((u8 *)src + K)`: the view starts K bytes into src
                     base = src_info(side, lay, fn)
                     if base is None or base[0] != "rec" or not base[1] or not lay.both(base[1]):
                         return base
+                    if oo is not None:   # `+ offsetof(R, m)`: the member sits at each ABI's own offset
+                        if base[1] != oo[2]:
+                            return None   # the base is typed as another record than the one the offset names
+                        return ("rec", base[1], base[2] + oo[0], base[3] + oo[1])
                     return ("rec", base[1], base[2] + off, base[3] + off)   # the byte count is the same on both ABIs
             cur = side
             continue
@@ -235,6 +287,13 @@ def src_info(n, lay, fn):
                 return ("rec", k, 0, 0)
             name = callee_name(cur)
             return ("call", name) if name else None
+        if cur.k == K.CSTYLE_CAST_EXPR and cur.ch and rec_of(cur.t):
+            up = cur.p
+            while up is not None and up.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+                up = up.p
+            if up is not None and up.k == K.CSTYLE_CAST_EXPR and is_ptr(up.t) and rec_of(up.t) is None:
+                cur = la.operand(cur)   # `(void *)(T *)p`: the record cast is dropped at once
+                continue
         k = rec_of(cur.t)
         if k:
             return ("rec", k, 0, 0)
@@ -275,6 +334,45 @@ def iterated_vars(fn):
             v = la.var_of(x.ch[0])
             if v:
                 out.add(v)
+    return out
+
+
+def up(n):
+    """The parent of a node, past parentheses and implicit casts."""
+    n = n.p
+    while n is not None and n.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+        n = n.p
+    return n
+
+
+def member_of(n):
+    """Name of the member a pointer value `n` is dereferenced for (`n->m`, `(*n).m`, `n[i].m`), else None."""
+    p = up(n)
+    if p is not None and p.k == K.ARRAY_SUBSCRIPT_EXPR and p.ch and la.strip(p.ch[0]) is la.strip(n):
+        p = up(p)
+    elif p is not None and p.k == K.UNARY_OPERATOR and la.uop(p) == la.UO_DEREF:
+        p = up(p)
+    return p.c.spelling if p is not None and p.k == K.MEMBER_REF_EXPR else None
+
+
+def var_members(fn, var):
+    """Top-level members read or written through the pointer variable `var`; None when it is also
+    used any other way (passed on, copied, compared...)."""
+    out = set()
+    for x in la.walk(fn):
+        if x.k != K.DECL_REF_EXPR or la.var_of(x) != var:
+            continue
+        p = up(x)
+        if p is None:
+            return None
+        if (p.k == K.BINARY_OPERATOR and la.bop(p) == BO.Assign and p.ch and la.strip(p.ch[0]) is x) or \
+                (p.k == K.UNARY_OPERATOR and la.uop(p) in UO_INC) or \
+                (p.k == K.COMPOUND_ASSIGNMENT_OPERATOR and p.ch and la.strip(p.ch[0]) is x):
+            continue
+        m = member_of(x)
+        if m is None:
+            return None
+        out.add(m)
     return out
 
 
@@ -322,7 +420,7 @@ def per_file(job):
     if "index" not in la._worker:
         la._worker["index"] = ci.Index.create()
     idx = la._worker["index"]
-    res = {"path": report_as, "events": [], "calls": [], "funcs": {}, "decls": [], "keys": {},
+    res = {"path": report_as, "events": [], "calls": [], "funcs": {}, "decls": [], "refs": set(), "keys": {},
            "holes": [], "error": None}
     try:
         ppc_tu = idx.parse(path, args=ppc_args)
@@ -335,6 +433,8 @@ def per_file(job):
     for c in a64_tu.cursor.get_children():
         if c.kind != K.VAR_DECL or c.location.file is None:
             continue
+        if c.storage_class == ci.StorageClass.STATIC:
+            continue   # internal linkage: not the object another file declares under that name
         t = canon(c.type)
         if t.kind in (TK.INCOMPLETEARRAY, TK.VARIABLEARRAY) or t.get_size() <= 0:
             continue
@@ -358,6 +458,9 @@ def per_file(job):
         if c.location.file.name != path or "fzgx_" in c.spelling:
             continue
         extract_function(la.build(c), lay, res)
+        for x in c.walk_preorder():
+            if x.kind == K.DECL_REF_EXPR and x.referenced is not None and x.referenced.kind == K.VAR_DECL:
+                res["refs"].add(x.spelling)
     return res
 
 
@@ -451,7 +554,7 @@ def extract_function(fn, lay, res):
                        "use": "deref" if var_key(p) in it else uses.kind(uses.of(("v", var_key(p))))})
     rets = []
 
-    def event(kind, dst_t, src, node, var=None, iter_=False, whole=False, use=None):
+    def event(kind, dst_t, src, node, var=None, iter_=False, whole=False, use=None, acc=None):
         dk = dst_key_of(dst_t)
         if dk is None or src is None:
             return
@@ -463,7 +566,8 @@ def extract_function(fn, lay, res):
         if dk not in keys:
             return
         res["events"].append({"kind": kind, "dst": dk, "src": src, "line": node.c.location.line,
-                              "func": name, "iter": iter_ or (var is not None and var in it), "whole": whole,
+                              "func": name, "acc": None if acc is None else sorted(acc),
+                              "iter": iter_ or (var is not None and var in it), "whole": whole,
                               "use": "deref" if iter_ or whole or (var is not None and var in it) else use})
 
     def plain(n):
@@ -477,6 +581,11 @@ def extract_function(fn, lay, res):
             while parent is not None and parent.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
                 parent = parent.p
             iter_, var = False, None
+            if parent is not None and parent.k == K.CSTYLE_CAST_EXPR and is_ptr(parent.t) \
+                    and rec_of(parent.t) is None:
+                continue   # `(void *)(T *)p`: the record cast is dropped at once, nothing reads through it
+            if parent is not None and parent.k == K.CALL_EXPR and callee_name(parent) and x is not parent.ch[0]:
+                continue   # `f((T *)p)`: the cast only satisfies a prototype; V-param compares the object with f's definition
             if parent is not None:
                 if parent.k == K.ARRAY_SUBSCRIPT_EXPR or (
                         parent.k == K.BINARY_OPERATOR and la.bop(parent) in (BO.Add, BO.Sub)) or (
@@ -493,8 +602,15 @@ def extract_function(fn, lay, res):
                 while up_ is not None and up_.k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
                     up_ = up_.p
                 whole = up_ is not None and up_.k not in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR)
+            acc = None
+            if parent is not None:
+                m = member_of(x)
+                if m is not None:
+                    acc = {m}
+                elif var is not None and parent.k in (K.VAR_DECL, K.BINARY_OPERATOR):
+                    acc = var_members(fn, var)
             event("cast", x.t, src_info(la.operand(x), lay, fn), x, var, iter_, whole,
-                  uses.kind(uses.climb(x)))
+                  uses.kind(uses.climb(x)), acc)
         elif k == K.VAR_DECL and x.ch and x.ch[-1].k.is_expression() and is_ptr(x.t) and plain(x.ch[-1]):
             event("init", x.t, src_info(x.ch[-1], lay, fn), x, var_key(x.c),
                   use=uses.kind(uses.of(("v", var_key(x.c)))))
@@ -517,7 +633,13 @@ def extract_function(fn, lay, res):
             for i, a in enumerate(x.ch[len(x.ch) - len(args):]):
                 if canon(a.t).kind not in (TK.POINTER, TK.CONSTANTARRAY):
                     continue
-                s = src_info(a, lay, fn)
+                b = a
+                while True:   # casts at the call site do not change the object passed
+                    b0 = la.strip(b)
+                    if b0 is None or b0.k != K.CSTYLE_CAST_EXPR or not b0.ch:
+                        break
+                    b = la.operand(b0)
+                s = src_info(b, lay, fn)
                 if s is not None and s[0] == "rec":
                     key_info(lay, s[1], keys)
                     res["calls"].append({"callee": cn, "idx": i, "src": s, "line": x.c.location.line,
@@ -528,20 +650,45 @@ def extract_function(fn, lay, res):
 # ---------------------------------------------------------------------------------------------
 # Evaluation
 
-def compare(U, pb, hb, T, it, whole=False):
+def compare(U, pb, hb, T, it, whole=False, acc=None):
     """(verdict, notes, conflict, stride, overflow) of viewing record U (the view starts at PowerPC
     offset pb / host offset hb inside it) as T; None when the layouts agree."""
     src = collections.defaultdict(list)
-    for po, ao, path, psz, asz in U["leaves"]:
+    for po, ao, path, psz, asz, *rest in U["leaves"]:
         if not PAD.search(path.rsplit(".", 1)[-1].split("[")[0]):
-            src[po].append((ao, path, psz, asz))
+            src[po].append((ao, path, psz, asz, bool(rest and rest[0])))
     conflicts, opaque = [], []
-    for po, ao, path, psz, asz in ([] if whole else T["leaves"]):
-        if PAD.search(path.rsplit(".", 1)[-1].split("[")[0]):
-            continue
+    spans = [(l[1], l[1] + l[4]) for l in U["leaves"] if not PAD.search(l[2].rsplit(".", 1)[-1].split("[")[0])]
+
+    def absorbed(c, ao, asz):
+        """A pointer slot over a narrower word that sits at the same host offset: the slot's upper half
+        lands in alignment padding when no other leaf of U starts inside it."""
+        end = c[0] + asz
+        return asz > c[3] and not any(s < end and e > c[0] + c[3] for s, e in spans)
+
+    tleaves = [] if whole else T["leaves"]
+
+    def agrees(po, ao, psz, asz, trest):
         cands = src.get(pb + po)
         # an offset agrees, and so does pointer-ness: widths of plain data never differ
-        if not cands or any(c[0] - hb == ao and (c[3] != c[2]) == (asz != psz) for c in cands):
+        # a byte array whose length follows the ABI (`u8 event[ROB_VIEW_OFF(..)]`) is a filler that
+        # holds the words of the other record at the same offset: its width says nothing
+        opaque_bytes = bool(trest and trest[0])
+        return not cands or any(c[0] - hb == ao and ((c[3] != c[2]) == (asz != psz) or c[4] or opaque_bytes
+                                                     or absorbed(c, ao + hb, asz))
+                                for c in cands)
+
+    for po, ao, path, psz, asz, *trest in tleaves:
+        if PAD.search(path.rsplit(".", 1)[-1].split("[")[0]):
+            continue
+        if acc is not None and path.split(".")[0].split("[")[0] not in acc:
+            continue   # a member this function never touches through the view
+        cands = src.get(pb + po)
+        if agrees(po, ao, psz, asz, trest):
+            continue
+        # members of a union overlap: one of them agreeing with the object settles the others
+        if any(l[0] == po and l[1] == ao and l is not None and agrees(l[0], l[1], l[3], l[4], l[5:])
+               for l in tleaves if l[2] != path):
             continue
         c = cands[0]
         why = (f"`{path}` (+{po:#x}) at {ao:#x}/{asz} in the view, `{c[1]}` at {c[0] - hb:#x}/{c[3]} "
@@ -567,7 +714,9 @@ def compare(U, pb, hb, T, it, whole=False):
         notes.append(f"the view is {at:#x} bytes on LP64 and fits the object ({au:#x}) only on PowerPC")
     if not notes:
         return None
-    return ("bad" if conflicts or overflow or (stride and (it or whole)) else "info"), notes, bool(conflicts), stride, overflow
+    # a whole-object copy through a smaller host view moves a prefix (retail's template over a
+    # struct that grew pointers) and stays inside both objects
+    return ("bad" if conflicts or overflow or (stride and (it or (whole and at > au))) else "info"), notes, bool(conflicts), stride, overflow
 
 
 def evaluate(results, report_files=None):
@@ -626,7 +775,7 @@ def evaluate(results, report_files=None):
                 if U is None or T is None or (s[1] == e["dst"] and not s[2]):
                     continue
                 flow(s[1], e["dst"])
-                v = only_stored(compare(U, s[2], s[3], T, e["iter"], e.get("whole", False)), e.get("use"))
+                v = only_stored(compare(U, s[2], s[3], T, e["iter"], e.get("whole", False), e.get("acc")), e.get("use"))
                 if v is None:
                     continue
                 add(check, r["path"], e["line"], e["func"], v[0], view_msg(pre, U, s, T, e["iter"], v[1]),
@@ -659,6 +808,7 @@ def evaluate(results, report_files=None):
                 src_type=U["name"], view_type=T["name"], via="argument", conflict=v[2], stride=v[3],
                 overflow=v[4], iterated=bool(p["iter"]), def_file=path)
     decls = collections.defaultdict(list)
+    refs = {r["path"]: r.get("refs") for r in results if r.get("refs") is not None}
     for r in results:
         for d in r["decls"]:
             decls[d["name"]].append(d)
@@ -670,6 +820,8 @@ def evaluate(results, report_files=None):
         for e in ds:
             if e["def"] or D["ps"] < 0:
                 continue
+            if e["file"] in refs and name not in refs[e["file"]]:
+                continue   # a local extern no function of the file names: nothing reads it through that type
             if e["as"] > D["as"] and e["ps"] <= D["ps"]:
                 add("V-decl", e["file"], e["line"], "", "bad",
                     f"`{name}` is declared as `{e['type']}` ({e['ps']:#x}/{e['as']:#x}) but defined as "

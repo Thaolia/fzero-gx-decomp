@@ -251,6 +251,8 @@ extern u32 fn_1_12A350(char *name, u32 arg1);
 extern s32 fn_8006A480(void *arg0, void *arg1, void *arg2);
 extern sptr fn_8006A998(void *arg0);
 extern u32 fn_8006A9AC(void *arg0);
+/* the ARCFileInfo fn_8006A480 fills: a handle pointer and two words */
+#define ARC_FILE_INFO_SIZE (8 + sizeof(void *))
 extern void *fn_1_12AC28(void *arg0, void **arg1, void **arg2);
 extern void *fn_1_12ADC8(const char *path, void *texture, void **buffer, u32 *size);
 extern s32 fn_1_12BB18(Fn12E0B8_Car *cars, fn_1_12BB18_Car2 *cars2, fn_1_12BB18_Data *data, fn_1_12BB18_State *states, s32 force);
@@ -689,7 +691,7 @@ static void fn_1_12A7C4_fzgx_bss_layout(void) {
 s32 fn_1_12A7C4(const char *path, void *dest, u32 size) {
     u8 *entries;
     void *result;
-    u8 work[12];
+    u8 work[ARC_FILE_INFO_SIZE];
     LoadFile info;
 
     
@@ -732,7 +734,7 @@ typedef struct fn_1_12A8A4_ArchiveState {
 s32 fn_1_12A8A4(uptr arg0, void *arg1) {
     u8 *entries;
     sptr result;
-    u8 work[12];
+    u8 work[ARC_FILE_INFO_SIZE];
     LoadFile info;
     fn_1_12A8A4_ArchiveState *state;
 
@@ -783,7 +785,7 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
     u8 *entries;
     sptr result;
     s32 ok = 1;
-    u8 work[12];
+    u8 work[ARC_FILE_INFO_SIZE];
     LoadFile info;
     fn_1_12A9BC_ArchiveState *state;
 
@@ -937,8 +939,8 @@ void *fn_1_12AC28(void *arg0, void **arg1, void **arg2) {
     void *ret;
     void *lookup;
     void *archive;
-    u8 info1[12];
-    u8 info2[12];
+    u8 info1[ARC_FILE_INFO_SIZE];
+    u8 info2[ARC_FILE_INFO_SIZE];
 
     
     if (fn_1_12AC28__lbl_1_bss_897A4 != 0) {
@@ -1016,8 +1018,8 @@ __declspec(section ".fzgxpool") static void fn_1_12ADC8_fzgx_bss_prime(void) {
 #pragma section code_type ".text"
 
 void *fn_1_12ADC8(const char *path, void *texture, void **buffer, u32 *size) {
-    u32 loc_14[3];
-    u32 loc_8[3];
+    u32 loc_14[ARC_FILE_INFO_SIZE / 4];
+    u32 loc_8[ARC_FILE_INFO_SIZE / 4];
     uptr v0;
     uptr v26;
 
@@ -1800,7 +1802,7 @@ void fn_1_12C47C(void *arg0, void *arg1, s32 arg2) {
             fn_1_14DB48( (u32 *)(void *)(entry), obj, mask);
         }
         entry = (u8 *)entry + 0x81c0;
-        obj = (u8 *)obj + 0xa20;
+        obj = (u8 *)obj + 3 * sizeof(CarPart); /* one static-display set (0xA20 on PowerPC) */
         i++;
     }
 }
@@ -1883,7 +1885,7 @@ void fn_1_12C6BC(void *arg) {
     i = 0;
     while (i < 9) {
         fn_1_14DBCC(p);
-        p += 0xa20;
+        p += 3 * sizeof(CarPart); /* one static-display set (0xA20 on PowerPC) */
         i++;
     }
 }
@@ -4530,6 +4532,7 @@ typedef struct {
     s32 unk_18;
     s32 unk_1C;
     s32 unk_20;
+    s32 unk_24;  /* OSCalendarTime is 40 bytes */
 } CalTime;
 
 #if !defined(ARCHIVE_C_PROLOGUE) && defined(__MWERKS__)

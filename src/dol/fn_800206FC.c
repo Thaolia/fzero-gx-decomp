@@ -150,14 +150,9 @@ uptr fn_800207E8(u32 index) {
 }
 
 /* --- dol/fn_80020800.c --- */
-typedef struct Node Node;
-struct Node {
-    Node *next;
-    Node *prev;
-    Node *free_next;
-    u32 unk_0c;
-    void (*callback)(Node *);
-};
+#include "dolphin/ax.h"
+/* the allocator's voice (src/dol/ax/AXAlloc.c): priority at 0xC, callback at 0x10 */
+typedef AXVPB Node;
 
 extern Node *fn_80020A0C(void);
 extern Node *fn_80020A28(Node *);
@@ -168,9 +163,9 @@ void fn_80020800(void) {
 
     node = fn_80020A0C();
     while (node != 0) {
-        if (node->unk_0c != 0) {
+        if (node->priority != 0) {
             if (node->callback != 0) {
-                node->callback(node);
+                AXVPB_CALLBACK(node->callback)(node);
             }
             fn_80020A28(node);
             fn_800209DC(node);

@@ -2895,7 +2895,7 @@ struct fn_3_3438_fn_3_3438_lbl_3_data_B8 {
     u32 unk_0;
 };
 struct fn_3_3438_lbl_3_bss_20850 {
-    u32 unk_0;
+    uptr unk_0;
 };
 
 extern uptr fn_1_435C(uptr);

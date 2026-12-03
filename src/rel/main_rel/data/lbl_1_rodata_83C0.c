@@ -361,7 +361,7 @@ extern const f32 lbl_1_rodata_9210;
 extern const u32 lbl_1_rodata_9214[3];
 extern const u16 lbl_1_rodata_9220[6];
 extern const u16 lbl_1_rodata_922C[8];
-extern const u32 lbl_1_rodata_923C[3];
+extern const u16 lbl_1_rodata_923C[6];
 #include "rel/main_rel/data/lbl_1_rodata_9248.h"
 extern const f32 lbl_1_rodata_92B8[2];
 #include "rel/main_rel/data/lbl_1_rodata_92C0.h"
@@ -2773,8 +2773,9 @@ __declspec(section ".rodata") const u16 lbl_1_rodata_922C[8] __attribute__((alig
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_1_rodata_923C[3] __attribute__((aligned(4))) = {
-    0x00600052U, 0x00520052U, 0x00520060U
+/* six u16 text widths, read as halfwords by sel_static_disp.c fn_1_1418EC (it copies them as words first) */
+__declspec(section ".rodata") const u16 lbl_1_rodata_923C[6] __attribute__((aligned(4))) = {
+    0x0060U, 0x0052U, 0x0052U, 0x0052U, 0x0052U, 0x0060U
 };
 #pragma explicit_zero_data reset
 

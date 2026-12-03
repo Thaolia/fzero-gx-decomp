@@ -412,9 +412,7 @@ extern OrdTblWork *lbl_801A66CC;
 /* The 2D draw state of the AV system (dol/av/avsystem.c); only the members this TU touches. */
 typedef struct SpriteAvState {
     u8 unk_0[0x98];
-    Vec3 origin;
-    f32 unk_A4;
-    u8 unk_A8[0xC8 - 0xA8];
+    Vec3 origin[4];           /* the four sprite corners fn_1_4EDAC fills and fn_1_492F0 adjusts */
     f32 projection[4][4];
     u8 unk_108[0x197 - 0x108];
     u8 perspective;
@@ -1005,7 +1003,7 @@ void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
     DrawFields *packet = (DrawFields *)arg0;
     perspective = draw_perspective(arg0);
     v1 = 0.0f;
-    v2 = &lbl_801A6D00->origin;
+    v2 = lbl_801A6D00->origin;
     psvec_fill4(v2, v1);
     if (perspective) {
         C_MTXPerspective(lbl_801A6D00->projection, 55.0f, fn_1_A6FE8(),

@@ -2051,32 +2051,32 @@ st->unk_0 ^= 1;
 }
 if (((*((CasInput *)&(*((fn_1_10161C_Obj_1_bss_D58 *)&lbl_1_bss_D58)))).unk_8 >> 3) & 1) {
 st->unk_14 = ((u32)st->unk_14 + 4) % 3;
-if (obj->unk_4 & 0x10) {
+if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
 u32 i;
 u32 j;
 for (i = 0; i < st->unk_1C; i++) {
 st->unk_18[i].unk_10 = st->unk_18[i].unk_28;
 for (j = 0; j < st->unk_18[i].unk_2; j++) {
-mtx[st->unk_18[i].unk_4[j]].v = st->unk_18[i].unk_10;
+FZGX_BE_VEC3_STORE(&mtx[st->unk_18[i].unk_4[j]].v, &st->unk_18[i].unk_10);
 }
 st->unk_18[i].unk_34 = lbl_1_rodata_77F8;
 }
 }
 } else if (((*((CasInput *)&(*((fn_1_10161C_Obj_1_bss_D58 *)&lbl_1_bss_D58)))).unk_8 >> 2) & 1) {
 st->unk_14 = ((u32)st->unk_14 + 2) % 3;
-if (obj->unk_4 & 0x10) {
+if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
 u32 i;
 u32 j;
 for (i = 0; i < st->unk_1C; i++) {
 st->unk_18[i].unk_10 = st->unk_18[i].unk_28;
 for (j = 0; j < st->unk_18[i].unk_2; j++) {
-mtx[st->unk_18[i].unk_4[j]].v = st->unk_18[i].unk_10;
+FZGX_BE_VEC3_STORE(&mtx[st->unk_18[i].unk_4[j]].v, &st->unk_18[i].unk_10);
 }
 st->unk_18[i].unk_34 = lbl_1_rodata_7804;
 }
 }
 }
-if (obj->unk_4 & 0x10) {
+if (FZGX_BE32_LOAD(&obj->unk_4) & 0x10) {
 switch (st->unk_14) {
 case 0:
 default:
@@ -2205,7 +2205,7 @@ void fn_1_1018BC(void) {
     lbl_8006DCA4();
     fn_80072558();
     fn_1_556B8(model);
-    if (!(model->unk_4 & 0x10)) {
+    if (!(FZGX_BE32_LOAD(&model->unk_4) & 0x10)) {
         return;
     }
     if (st->unk_0 == 0) {

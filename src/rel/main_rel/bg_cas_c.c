@@ -1478,9 +1478,9 @@ lbl_8006DB74(buf);
 kind = *ctx->view;
 if (kind != 0) {
 if (kind == 1) {
-res = fn_1_14DD68(base->unk_C + base->unk_8->unk_0 * 0xa20);
+res = fn_1_14DD68(base->unk_C + base->unk_8->unk_0 * (3 * sizeof(CarPart)));
 } else if (kind == 2) {
-res = fn_1_14DDF4(base->unk_C + base->unk_8->unk_0 * 0xa20);
+res = fn_1_14DDF4(base->unk_C + base->unk_8->unk_0 * (3 * sizeof(CarPart)));
 }
 lbl_8006E0A4(res);
 }

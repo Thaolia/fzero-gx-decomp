@@ -306,7 +306,7 @@ void fn_80022BF4(u32 arg0) {
     s32 i;
     uptr node;
     uptr v6;
-    u32 v9;
+    uptr v9;
     u32 z;
     u16 f;
     struct Table54 *pa;
@@ -359,8 +359,8 @@ void fn_80022BF4(u32 arg0) {
             *(u32 *)(node + 0x20) = z;
             *(u32 *)(node + 0x28) = z;
             *(u32 *)(node + 0x24) = z;
-            *(u32 *)(node + 0x30) = v9;
-            node = *(u32 *)node;
+            *(u32 *)(node + 0x30) = FZGX_MMU_HANDLE((void *)v9);
+            node = FZGX_MMU_ADDR(*(u32 *)node);
         }
     }
     lbl_801A6B64 = acc;
@@ -376,7 +376,7 @@ void fn_80022BF4(u32 arg0) {
         *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0x46) = 0;
         *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0x44) = 0;
         *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0xe) = 0;
-        node2 = *(u32 *)node2;
+        node2 = FZGX_MMU_ADDR(*(u32 *)node2);
     }
     DCFlushRange(base.value, 0x3b00);
     DCFlushRange(base.value + 0x3b00, 0x1000);

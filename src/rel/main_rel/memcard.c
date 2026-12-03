@@ -1198,6 +1198,8 @@ typedef struct TimeParts {
     u32 field_14;
     u32 spare_18;
     u32 spare_1C;
+    u32 spare_20;
+    u32 spare_24;  /* OSCalendarTime is 40 bytes */
 } TimeParts;
 
 /* fn_1_BF198 */
@@ -11419,7 +11421,7 @@ void fn_1_B9CCC(s32 index, u32 flags) {
 
 /* fzgx:begin fn_1_B9DE8 */
 /* VIEWS */
-#define lbl_1_bss_7A380 (*(u32 *)&lbl_1_bss_7A380)
+#define lbl_1_bss_7A380 (*(void **)&lbl_1_bss_7A380)
 #define lbl_1_bss_7A388 (*(u32 (*)[5])&lbl_1_bss_7A388)
 #define lbl_1_data_35AC8 (*(u8 (*)[0x4])&lbl_1_data_35AC8)
 #define lbl_1_data_35B5C (*(u8 (*)[0x40])&lbl_1_data_35B5C)
@@ -11479,7 +11481,7 @@ static inline void fn_1_B9DE8_unmount(uptr data, s32 chan) {
 void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
     uptr data = (uptr)&lbl_1_data_35AC8;
     u32 *lang = &lbl_801A66B4;
-    u32 *flag = &lbl_1_bss_7A380;
+    void **flag = &lbl_1_bss_7A380;
     u64 *serial;
     fn_80008BEC((void *)arg0, 0, sizeof(MemcardArg_B9DE8));
     arg0->unk_22 = 3;
@@ -12055,7 +12057,7 @@ void fn_1_BB974(void *unused) {
 
 /* fzgx:begin fn_1_BC29C */
 /* VIEWS */
-#define lbl_1_bss_7A380 (*(u32 (*)[2])&lbl_1_bss_7A380)
+#define lbl_1_bss_7A380 (*(void *(*)[2])&lbl_1_bss_7A380)
 #define lbl_1_bss_7A39C (*(McFileKey (*)[2][127])&lbl_1_bss_7A39C)
 /* VIEWS */
 #define lbl_1_rodata_26F8 (*(const FontDrawPacket *)&lbl_1_rodata_26F8)
@@ -12063,7 +12065,7 @@ void fn_1_BB974(void *unused) {
 
 void fn_1_BC29C(void) {
     if (lbl_1_bss_7A380[0] != 0) {
-        fn_1_46B4((int)lbl_801A6410, (void *)(uptr)lbl_1_bss_7A380[0], "memcard.c", 0x2ad4);
+        fn_1_46B4((int)lbl_801A6410, lbl_1_bss_7A380[0], "memcard.c", 0x2ad4);
         lbl_1_bss_7A380[0] = 0;
     }
     if (*(s16 *)&lbl_1_bss_960 != 2) {

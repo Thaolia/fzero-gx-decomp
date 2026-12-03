@@ -2611,6 +2611,7 @@ void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4) {
     struct {
         u8 unk[8];
         s16 value;
+        u8 pad[6];  /* fn_1_14E9E4 stores 16 bytes */
     } info;
 
     tmp = (u8*)fn_1_12F118();
@@ -6511,8 +6512,7 @@ void fn_1_141614(s16 arg0) {
     fn_1_4955C(lbl_1_rodata_9208, lbl_1_rodata_9208);
     fn_1_4966C(lbl_1_rodata_8638, lbl_1_rodata_861C);
     fn_1_496FC(lbl_1_rodata_8658, lbl_1_rodata_920C);
-    fn_1_4A0D8( (*(void**)(lbl_1_data_2AA24 +
-            4 * ((u8*)&lbl_1_data_2B0D4)[(s16)arg0])));
+    fn_1_4A0D8( (((void **)lbl_1_data_2AA24)[((u8*)&lbl_1_data_2B0D4)[(s16)arg0]]));
 
     fn_1_49410();
     fn_1_49738(fn_1_5233C);
@@ -6588,7 +6588,7 @@ void fn_1_141754(s32 arg0, s32 arg1) {
 #pragma opt_loop_invariants off
 void fn_1_1418EC(u32 arg0, u32 arg1) {
 	struct S16 wid;
-	uptr ln[3];
+	u32 ln[3];  /* lbl_1_rodata_923C's six u16 widths, copied word by word and read as halfwords */
 	struct fn_1_1418EC_Pkt pkt;
 	u32 xoff = 0;
 	s32 aoff = 0;
