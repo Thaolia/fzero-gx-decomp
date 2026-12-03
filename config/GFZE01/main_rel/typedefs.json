@@ -257,6 +257,9 @@
   }
  },
  "lbl_1_bss_38460": {
+  "fields": {
+   "C": "uptr[4]"
+  },
   "at_8_fields": {
    "8": "uptr"
   }
@@ -514,7 +517,8 @@
  },
  "lbl_1_data_414D8": {
   "fields": {
-   "0": "uptr"
+   "0": "uptr",
+   "4": "uptr[119]"
   }
  },
  "lbl_1_data_33F1C": {
@@ -661,5 +665,35 @@
  },
  "lbl_1_bss_6C840": {
   "type": "struct AvLine *"
+ },
+ "lbl_1_data_20D1C": {
+  "type": "u8[45 * sizeof(void *)]"
+ },
+ "lbl_1_data_26B60": {
+  "type": "u8[45 * sizeof(void *)]"
+ },
+ "lbl_1_data_2AA24": {
+  "type": "u8[22 * sizeof(void *)]"
+ },
+ "lbl_1_data_2AB54": {
+  "type": "u8[22 * sizeof(void *)]"
+ },
+ "lbl_1_data_2BD54": {
+  "type": "u8[666 * sizeof(void *)]"
+ },
+ "lbl_1_data_3E434": {
+  "type": "u8[17 * sizeof(void *)]"
+ },
+ "lbl_1_data_407BC": {
+  "type": "u8[3 * sizeof(void *)]"
+ },
+ "lbl_1_data_4244C": {
+  "type": "u8[11 * sizeof(void *)]"
+ },
+ "lbl_1_data_41AB8": {
+  "type": "char[7]"
+ },
+ "lbl_1_data_3F244": {
+  "type": "u8[8 * 2 * sizeof(void *)]"
  }
 }

@@ -73,11 +73,11 @@ extern u8 lbl_8_data_7C14[0x20];
 // lbl_8_data_7E50: .data size 0x4, 1 refs from title.c (own data block)
 extern u8 lbl_8_data_7E50[];
 
-// lbl_8_data_81BC: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_81BC[0x18];
+// lbl_8_data_81BC: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_81BC[6 * sizeof(void *)];
 
-// lbl_8_data_81F0: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_81F0[0x18];
+// lbl_8_data_81F0: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_81F0[6 * sizeof(void *)];
 
 // jumptable_8_data_494: .data size 0x3C, 1 refs from title.c (own data block)
 extern u8 jumptable_8_data_494[0x3C];
@@ -85,17 +85,17 @@ extern u8 jumptable_8_data_494[0x3C];
 // lbl_8_data_478: .data size 0x1B, 1 refs from title.c (own data block)
 extern u8 lbl_8_data_478[0x1B];
 
-// lbl_8_data_8224: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_8224[0x18];
+// lbl_8_data_8224: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_8224[6 * sizeof(void *)];
 
-// lbl_8_data_8258: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_8258[0x18];
+// lbl_8_data_8258: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_8258[6 * sizeof(void *)];
 
-// lbl_8_data_84EC: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_84EC[0x18];
+// lbl_8_data_84EC: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_84EC[6 * sizeof(void *)];
 
-// lbl_8_data_8554: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_8554[0x18];
+// lbl_8_data_8554: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_8554[6 * sizeof(void *)];
 
 // lbl_8_data_7CDC: .data size 0x174, 1 refs from title.c (own data block)
 extern char lbl_8_data_7CDC[];
@@ -103,16 +103,16 @@ extern char lbl_8_data_7CDC[];
 // jumptable_8_data_7C34: .data size 0xA8, 1 refs from title.c (own data block)
 extern u8 jumptable_8_data_7C34[0xA8];
 
-// lbl_8_data_8458: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_8458[0x18];
+// lbl_8_data_8458: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_8458[6 * sizeof(void *)];
 
-// lbl_8_data_84B8: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_84B8[0x18];
+// lbl_8_data_84B8: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_84B8[6 * sizeof(void *)];
 
-// lbl_8_data_87DC: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_87DC[0x18];
+// lbl_8_data_87DC: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_87DC[6 * sizeof(void *)];
 
-// lbl_8_data_8840: .data size 0x18, 1 refs from title.c (own data block)
-extern u8 lbl_8_data_8840[0x18];
+// lbl_8_data_8840: .data size 0x18, 0 refs from title.c (own data block)
+extern u8 lbl_8_data_8840[6 * sizeof(void *)];
 
 #endif  // REL_TITLE_TITLE_H

@@ -108,7 +108,7 @@ typedef struct {
     u8 pad_0[0x4];
     Obj_1_bss_38460_At4 *unk_4;  // 13 loads, 0 stores
     Obj_1_bss_38460_At8 *unk_8;  // 14 loads, 0 stores
-    u8 pad_C[0x10];
+    uptr unk_C[4];  // 0 loads, 0 stores
 } Obj_1_bss_38460;
 #endif
 extern Obj_1_bss_38460 lbl_1_bss_38460;
@@ -136,7 +136,7 @@ typedef struct {
 extern Obj_1_data_3F2EC lbl_1_data_3F2EC;
 
 // lbl_1_data_3F244: .data size 0x40, 1 refs from cloth.c (own data block)
-extern u8 lbl_1_data_3F244[0x40];
+extern u8 lbl_1_data_3F244[8 * 2 * sizeof(void *)];
 
 // lbl_1_data_3F284: .data size 0x8, 0 refs from cloth.c (own data block)
 extern uptr lbl_1_data_3F284[2];

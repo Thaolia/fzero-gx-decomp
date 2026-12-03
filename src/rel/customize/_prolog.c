@@ -5528,16 +5528,23 @@ extern f32 fn_1_A6FE8(void);
 extern void fn_1_DCE60(void *, f32);
 
 struct InitBlock {
-    uptr first;
-    uptr second;
+    u32 first;
+    u32 second;
     u32 values[3];
 };
 
 void fn_3_5CE4(void *arg0, void *arg1) {
     struct InitBlock block;
 
+    /* Retail copies the two argument words themselves (stack addresses 0x80xxxxxx, read as float: negative
+     * denormals, about -0.0f) into the camera's first words; the host stores -0.0f instead of a pointer. */
+#ifdef __MWERKS__
     block.first = (uptr)arg0;
     block.second = (uptr)arg1;
+#else
+    block.first = 0x80000000u;
+    block.second = 0x80000000u;
+#endif
     block.values[0] = lbl_3_rodata_248[0];
     block.values[1] = lbl_3_rodata_248[1];
     block.values[2] = lbl_3_rodata_248[2];

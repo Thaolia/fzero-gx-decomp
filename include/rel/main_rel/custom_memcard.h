@@ -76,7 +76,7 @@ extern u32 lbl_1_data_41928;
 #define FZGX_TYPEDEF_Obj_1_data_414D8
 typedef struct {
     uptr unk_0;  // 1 loads, 0 stores
-    u8 pad_4[0x1DC];
+    uptr unk_4[119];  // 0 loads, 0 stores
 } Obj_1_data_414D8;
 #endif
 extern Obj_1_data_414D8 lbl_1_data_414D8;

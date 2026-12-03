@@ -761,7 +761,8 @@ struct fn_1_192E8_Table {
     u8 pad_4[8];
     Vec3 normal;
     u32 unk_18;
-    ColiNode *objects[8];
+    ColiNode *objects[4];
+    f32 unk_2C[4];
     u32 flags[4];
     s32 ids[4];
 };
@@ -3727,7 +3728,7 @@ void fn_1_235C8(TrackQuery *self) {
     if (self != 0) {
         memset(self, 0, sizeof(*self));
         self->unk_0 = &self->data[0];
-        self->unk_4 = &self->data[0x5c];
+        self->unk_4 = &self->data[TRACK_QUERY_REC1];
     }
 }
 /* fzgx:end fn_1_235C8 */
@@ -8186,7 +8187,7 @@ uptr fn_1_2C688(FN_1_2C688_PARAMS) {
     v3 = t0;
     v3 = (v2 + 8);
     ((TrackQuery *)v2)->unk_0 = ((TrackQuery *)v2)->data;
-    ((TrackQuery *)v2)->unk_4 = &((TrackQuery *)v2)->data[0x5C];
+    ((TrackQuery *)v2)->unk_4 = &((TrackQuery *)v2)->data[TRACK_QUERY_REC1];
     }
     v0++;
     v1 += sizeof(void *);

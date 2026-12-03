@@ -131126,16 +131126,16 @@ void fn_17_613C(void) {
         first = model->parts;
         lbl_17_data_64378 = lbl_17_data_64378 * 0x676A4B6B + 0x33CB;
         fn_1_56018(0);
-        for (j = 0; j < model->part_count; j++) {
+        for (j = 0; j < FZGX_BE16_FIELD(model->part_count); j++) {
             if (j == 0) {
-                first->flags |= 0x20000;
-                first->unk_10 |= 0x100;
+                FZGX_BE32_STORE(&first->flags, FZGX_BE32_FIELD(first->flags) | 0x20000);
+                FZGX_BE32_STORE(&first->unk_10, FZGX_BE32_FIELD(first->unk_10) | 0x100);
             }
-            if (first[j].flags & 0x20000) {
+            if (FZGX_BE32_FIELD(first[j].flags) & 0x20000) {
                 if (j == 2) {
-                    first[j].unk_10 |= 0x100;
+                    FZGX_BE32_STORE(&first[j].unk_10, FZGX_BE32_FIELD(first[j].unk_10) | 0x100);
                 }
-                k = first[j].unk_10 >> 8;
+                k = FZGX_BE32_FIELD(first[j].unk_10) >> 8;
                 if (j == 1) {
                     work->unk_4BC[k & 3] += interview_rand() % 2 + 18;
                 } else {
@@ -131148,8 +131148,8 @@ void fn_17_613C(void) {
         fn_1_56018(1);
         fn_1_556B8( (void *)(InterviewModel *)(model));
         fn_1_56018(0);
-        first->flags &= ~0x20000;
-        first->unk_10 &= ~0x100;
+        FZGX_BE32_STORE(&first->flags, FZGX_BE32_FIELD(first->flags) & ~0x20000);
+        FZGX_BE32_STORE(&first->unk_10, FZGX_BE32_FIELD(first->unk_10) & ~0x100);
         fn_1_A722C();
         fn_1_56000(1, 3, 1);
         }

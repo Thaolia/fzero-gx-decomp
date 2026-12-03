@@ -4707,8 +4707,8 @@ void fn_1_59B90(SelfObj *arg0) {
     lbl_8006D9D8(&arg0->unk_3C);
     mathutil_mtxA_rotate_y(arg0->unk_56);
     mathutil_mtxA_rotate_x(arg0->unk_54);
-    lbl_8006E14C(arg0->f28 / r->f14);
-    if (fn_1_54E34(&r->v8, arg0->f28) != 0) {
+    lbl_8006E14C(arg0->f28 / GCMF_RADIUS_OF(r, f14));
+    if (fn_1_54E34(GCMF_CENTER_OF(r, v8), arg0->f28) != 0) {
         psvec_set(&dir, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
         lbl_8006DB74(&pos);
         x = dir.x;
@@ -5166,10 +5166,10 @@ void fn_1_5AF28(SelfObj_5AF28 *arg0) {
     r = (NodeObj *)FZGX_MMU_ADDR(arg0->unk_34);
     lbl_8006D9D8(&arg0->unk_3C);
     lbl_8006D7B0();
-    lbl_8006E14C(arg0->f28 / r->f14);
-    if (fn_1_54E34(&r->v8, arg0->f28) != 0) {
+    lbl_8006E14C(arg0->f28 / GCMF_RADIUS_OF(r, f14));
+    if (fn_1_54E34(GCMF_CENTER_OF(r, v8), arg0->f28) != 0) {
         psvec_set(&dir, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
-        len = lbl_8006D0B4(effect_sum_sq(dir.x, dir.y, dir.z));
+        len =lbl_8006D0B4(effect_sum_sq(dir.x, dir.y, dir.z));
         if (len > arg0->f28 + 0.1f) {
             lbl_8006DB74(&pos);
             lbl_8006D848((len - arg0->f28) / len);
@@ -5335,12 +5335,12 @@ void fn_1_5B578(Obj_1_5B578_T *p)
     child = (Obj_1_5B578_Child_T *)FZGX_MMU_ADDR(p->unk_34);
     t = ((lbl_801A66A0 + p->unk_2) & 1) ? 1.0f : 0.9f;
     lbl_8006D9D8(&p->unk_3c);
-    if (fn_1_54E34(&child->vec, p->unk_28) == 0) {
+    if (fn_1_54E34(GCMF_CENTER_OF(child, vec), p->unk_28) == 0) {
         return;
     }
     entity = (Obj_1_5B578_Entity_T *)FZGX_MMU_ADDR(((Obj_1_5B578_World_T *)((Obj_1_5B578_Scene_T *)lbl_1_bss_38458->pad_0)->unk_8)->unk_70);
     lbl_8006D7B0();
-    d = p->unk_28 / entity->unk_14;
+    d = p->unk_28 / GCMF_RADIUS_OF(entity, unk_14);
     lbl_8006E14C(d * t);
     vx = v.x;
     vy = v.y;
@@ -6003,7 +6003,7 @@ scale = s->f_28;
 lbl_8006DCA4();
 lbl_8006E1B0(&s->v_3c, &v);
 if (v.z > -0.00000011920929f) { return; }
-d = 240.0f * ((2.0f * obj->f_14) * scale) / (-v.z * fn_1_A71AC());
+d = 240.0f * ((2.0f * GCMF_RADIUS_OF(obj, f_14)) * scale) / (-v.z * fn_1_A71AC());
 fade = 1.0f;
 if (d < 100.0f) { return; }
 if (d < 300.0f) { f32 range = 200.0f; fade = fade * ((d - 100.0f) / range); }
@@ -6997,7 +6997,7 @@ void fn_1_5F9B8(fn_1_5F9B8_Effect *effect) {
     light.color[3] = 0xff;
     lbl_8006D9D8(&pos);
     lbl_8006D7B0();
-    if (fn_1_54E34(&glow->pos, radius) != 0) {
+    if (fn_1_54E34(GCMF_CENTER_OF(glow, pos), radius) != 0) {
         /* translation column of the locked-cache matrix */
         psvec_set(&axis, *(f32 *)(LC_BASE + 0x2C), *(f32 *)(LC_BASE + 0x1C), *(f32 *)(LC_BASE + 0x0C));
         dist = lbl_8006D0B4(effect_sum_sq(axis.x, axis.y, axis.z));
@@ -7006,7 +7006,7 @@ void fn_1_5F9B8(fn_1_5F9B8_Effect *effect) {
             lbl_8006D848((dist - radius) / dist);
             lbl_8006DFC4(mtx);
         }
-        light.pos = glow->pos;
+        light.pos = GCMF_CENTER_VAL(fn_1_5F9B8_Vec, glow, pos);
         light.radius = 0.70710677f * radius;
         light.flags = 0;
         fn_1_9EA94(&light);
@@ -9004,7 +9004,7 @@ void fn_1_64388(ArgObj *arg0) {
  node=(NodeObj_64388 *)FZGX_MMU_ADDR(obj->node);
  if(pos.z > -1.1920928955078125e-7f) return;
  ratio=fn_1_A71AC();
- ratio=(240.0f*((2.0f*node->f14)*scale))/(-pos.z*ratio);
+ ratio=(240.0f*((2.0f*GCMF_RADIUS_OF(node, f14))*scale))/(-pos.z*ratio);
  alpha=1.0f;
  if(ratio<10.0f) return;
  if(ratio<20.0f) alpha*= (ratio-10.0f)/10.0f;
@@ -9200,7 +9200,7 @@ void fn_1_648DC(Effect648DC *effect) {
     dot += normal.y * d.y;
     dot += normal.z * d.z;
     if (dot < 0.025) {
-        depth = (f32)(surface->unk_14 * effect->unk_28) - dot;
+        depth = (f32)(GCMF_RADIUS_OF(surface, unk_14) * effect->unk_28) - dot;
         effect->unk_a0 = normal;
         effect->unk_2c = depth;
         vx = effect->unk_48.x;

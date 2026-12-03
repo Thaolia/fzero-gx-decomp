@@ -420,7 +420,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         lbl_801A6C80->voice[voice].unk_4 = 0;
         lbl_801A6C80->voice[voice].prio = 30;
         lbl_801A6C80->voice[voice].unk_5 = 0;
-        lbl_801A6C80->voice[voice].unk_E = region->unk_7;
+        lbl_801A6C80->voice[voice].unk_E = SND_REGION_VOICE_PARAM(region);
         lbl_801A6C80->voice[voice].step = 0;
         lbl_801A6C80->voice[voice].track = track;
         lbl_801A6C80->voice[voice].index = index;
@@ -536,7 +536,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
                 lbl_801A6C80->voice[voice2].unk_4 = 0;
                 lbl_801A6C80->voice[voice2].prio = 30;
                 lbl_801A6C80->voice[voice2].unk_5 = 0;
-                lbl_801A6C80->voice[voice2].unk_E = region->unk_7;
+                lbl_801A6C80->voice[voice2].unk_E = SND_REGION_VOICE_PARAM(region);
                 lbl_801A6C80->voice[voice2].step = 0;
                 lbl_801A6C80->voice[voice2].track = track;
                 lbl_801A6C80->voice[voice2].index = index;

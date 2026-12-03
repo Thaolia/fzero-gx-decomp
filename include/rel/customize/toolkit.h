@@ -144,7 +144,7 @@ extern s16 lbl_3_bss_18;
 #define FZGX_TYPEDEF_Obj_3_data_4648
 typedef struct {
     uptr unk_0;  // 5 loads, 0 stores
-    u8 pad_4[0x524];
+    uptr unk_4[329];  // 0 loads, 0 stores
 } Obj_3_data_4648;
 #endif
 extern Obj_3_data_4648 lbl_3_data_4648;

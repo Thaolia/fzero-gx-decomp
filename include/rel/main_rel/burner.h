@@ -92,13 +92,13 @@ extern void (*lbl_1_data_2ABAC[198])(void);
 // lbl_1_data_2A92C: .data size 0x54, 1 refs from burner.c (own data block)
 extern u8 lbl_1_data_2A92C[0x54];
 
-// lbl_1_data_2AB54: .data size 0x58, 1 refs from burner.c (own data block)
-extern u8 lbl_1_data_2AB54[0x58];
+// lbl_1_data_2AB54: .data size 0x58, 0 refs from burner.c (own data block)
+extern u8 lbl_1_data_2AB54[22 * sizeof(void *)];
 
-// lbl_1_data_2AA24: .data size 0x58, 1 refs from burner.c (own data block)
-extern u8 lbl_1_data_2AA24[0x58];
+// lbl_1_data_2AA24: .data size 0x58, 0 refs from burner.c (own data block)
+extern u8 lbl_1_data_2AA24[22 * sizeof(void *)];
 
-// lbl_1_data_2BD54: .data size 0xA68, 1 refs from burner.c (own data block)
-extern u8 lbl_1_data_2BD54[0xA68];
+// lbl_1_data_2BD54: .data size 0xA68, 0 refs from burner.c (own data block)
+extern u8 lbl_1_data_2BD54[666 * sizeof(void *)];
 
 #endif  // REL_MAIN_REL_BURNER_H

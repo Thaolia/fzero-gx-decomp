@@ -57,7 +57,27 @@ USR over every file scanned (definitions, views and reads live in different file
               car data) accessed at an offset that happens to be a header offset; a header-shaped record that is
               not a model; a callee defined elsewhere that converts the centre itself.
 
-Disc data read natively through pointers into loaded files is the D check of lp64_audit.py (not repeated).
+  D-file      multi-byte numbers (2- and 4-byte integers, floats) read natively through pointers into buffers filled
+              from the disc (M-111's sasnd banks, r140's MPEG streams). Sources: the destination argument of
+              DVDRead*/ARStartDMA (DISC_LOADERS) and of every function that passes a byte/void pointer parameter on
+              to one (found by the merge: avfile.c's readers, fn_80006354...), followed through assignments (both
+              ways for the buffer itself, forwards for what is derived from it), struct members and globals, returns
+              of functions, `memcpy`-like copies and, `--disc-hops` (one) call deep, into callee parameters. A read
+              is `p[i]`, `*p`, `p->f`, `s.f` or a cast view through such a pointer, not under FZGX_BE*/swap helpers
+              and not its address taken. `high`: the buffer is reached without crossing a call; `medium`: one call
+              deep, or a weak source: a byte/void pointer parameter or a pointer cast `(u32 *)bytes` that the
+              function walks (`*p++`, `p += 4`) and reads through (bit-stream readers: mpv_dec.c, mps_dec.c, whose
+              stream comes from the Sofdec chunk interface, not from a visible disc read). Suppressed: buffers that a
+              host pass converts in place (a store whose value is a call/shift over a read of the same buffer, a
+              call to a swap/endian helper on it, or a callee that does so to its parameter), 8-byte integers
+              (pointer slots), the boot FST read (DVDReadAbsAsyncForBS). False positives: flow-insensitive reuse of
+              one variable for a buffer and an unrelated record (load.c's `file`), loaders whose data is already
+              host order (memory-card data written by the port), retail-only code (OSReboot.c, OSLink.c), weak
+              sources that are plain struct views of `void *` (offsets from an untyped base: lp64_audit's
+              A/C-infer classes). Missed: reads through a pointer loaded from raw offsets (`*(u8 **)(base + k)`),
+              through the result of a call (`*fn(...)`), two-level pointers (`(*words)[0]`), and 2+ calls deep.
+
+Disc data read natively through pointers into loaded files is also the D check of lp64_audit.py (not repeated).
 Each finding carries `sev`: `high` (initialiser evidence for the object, or a double split read), `medium`
 (plausible, weaker evidence) or `info` (a store through the view, copies of unknown data). `--min-sev` filters.
 Sites whose source line mentions FZGX_F64_/FzgxF64Words/FZGX_BE*/FONT_COLOR_* (or a macro defined over them,
@@ -70,6 +90,7 @@ copies of whole data sections) are skipped and counted; at most 4096 leaves per 
 
   python3 tools/portable/byteorder_audit.py [--only SUBSTR] [--files F.c ...] [--include-dir D] [--jobs N]
         [--min-sev high|medium|info] [--list] [--json OUT.json] [--md OUT.md]
+        (D-file: `--disc-hops N` calls followed into parameters, default 1; `--no-disc` skips the check)
 
 `--files` scans exactly those files (scratch copies of old sources) instead of the units of the build;
 `--include-dir` puts a directory ahead of include/ (old copies of headers, quoted includes).
@@ -703,8 +724,363 @@ def model_scan(tu, path, pool_lines):
     return found
 
 
+# ---------------------------------------------------------------------------------------------------------
+# D-file: native reads through buffers loaded from the disc.
+# ---------------------------------------------------------------------------------------------------------
+# Callees that fill a buffer with disc bytes: name -> index of the destination argument. The functions that
+# pass their own parameter on to one of these are found by the merge (wrappers: fn_80006B4C, avload's readers).
+DISC_LOADERS = {"DVDRead": 1, "DVDReadPrio": 1, "DVDReadAsync": 1, "DVDReadAsyncPrio": 1, "DVDReadAbsAsync": 1,
+                "DVDReadAbsAsyncPrio": 1, "ARStartDMA": 1}      # not the boot-time DVDReadAbsAsyncForBS (the FST)
+DISC_COPIERS = {"memcpy": (0, 1), "memmove": (0, 1), "fn_80008BA8": (0, 1)}      # (destination, source)
+LIBC_CALLEES = {"memcpy", "memmove", "memset", "memcmp", "strcpy", "strncpy", "strcat", "strncat", "strcmp", "strncmp",
+                "strlen", "strchr", "strrchr", "strstr", "sprintf", "snprintf", "vsprintf", "printf", "OSReport", "memchr"}
+SWAPPISH = re.compile(r"swap|bswap|byteswap|endian|fzgx_be\w*_(?:load|store)", re.I)
+DISC_HOPS = 1                     # how many calls an argument may be followed into a parameter
+
+
+def disc_scan(tu, path, pool_lines):
+    """Per-file facts of the D-file check: pointer-root keys of assignments, calls, returns, native reads of
+    2+ byte numbers and in-place swaps. The merge (disc_merge) joins them across files."""
+    out = {"assign": [], "calls": [], "reads": [], "swaps": [], "rets": [], "wparams": [], "adv": [], "casts": []}
+    pidx = {}
+
+    def pkey(r):
+        """Key of a variable: parameters are named by function and position so that calls can reach them."""
+        if r.kind == K.PARM_DECL:
+            f = r.semantic_parent
+            if f is not None and f.kind == K.FUNCTION_DECL:
+                if f.hash not in pidx:
+                    pidx[f.hash] = {p.hash: i for i, p in enumerate(f.get_arguments())}
+                i = pidx[f.hash].get(r.hash)
+                if i is not None:
+                    return f"P:{f.spelling}:{i}"
+        return key_of_decl(r)
+
+    def addrish(t):
+        t = canon(t)
+        return t.kind in (TK.POINTER,) + ARRKINDS or (t.kind in INTKINDS and size(t) == 8)
+
+    def roots(e, d=0):
+        """Keys of the objects a pointer value may point into (not the pointee's contents)."""
+        e = strip_all(e)
+        if e is None or d > 8:
+            return set()
+        k = e.kind
+        if k == K.DECL_REF_EXPR:
+            r = e.referenced
+            if r is not None and r.kind in (K.VAR_DECL, K.PARM_DECL) and addrish(e.type):
+                return {pkey(r)}
+            return set()
+        if k == K.MEMBER_REF_EXPR:
+            if canon(e.type).kind in ARRKINDS:
+                return lvbase(e, d + 1)
+            r = e.referenced
+            return {key_of_decl(r)} if r is not None and r.kind == K.FIELD_DECL and addrish(e.type) else set()
+        if k == K.ARRAY_SUBSCRIPT_EXPR:
+            c = kids(e)
+            if c and canon(c[0].type).kind in ARRKINDS and addrish(e.type):
+                a = strip_all(c[0])                  # a table of pointers: the table itself is the key
+                if a is not None and a.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+                    r = a.referenced
+                    if r is not None and r.kind in (K.VAR_DECL, K.PARM_DECL, K.FIELD_DECL):
+                        return {pkey(r)}
+                return lvbase(c[0], d + 1)
+            return set()
+        if k == K.UNARY_OPERATOR:
+            c = kids(e)
+            if c and is_addr(e):
+                return lvbase(c[0], d + 1)
+            if c and not is_deref(e) and canon(e.type).kind == TK.POINTER:      # p++ / ++p
+                return roots(c[0], d + 1)
+            return set()
+        if k == K.BINARY_OPERATOR:
+            c = kids(e)
+            if e.binary_operator in ARITH or e.binary_operator in (ci.BinaryOperator.And, ci.BinaryOperator.Or):
+                return set().union(*[roots(x, d + 1) for x in c if addrish(x.type)]) if c else set()
+            if e.binary_operator in (ci.BinaryOperator.Assign, ci.BinaryOperator.Comma) and len(c) == 2:
+                return roots(c[1], d + 1)
+            return set()
+        if k == K.CONDITIONAL_OPERATOR:
+            return set().union(*[roots(x, d + 1) for x in kids(e)[1:]]) if kids(e) else set()
+        if k == K.CALL_EXPR:
+            return {"R:" + e.spelling} if e.spelling else set()
+        return set()
+
+    def lvbase(e, d=0):
+        """Keys of the storage an lvalue chain (`p->a[i].b`, `*(T *)q`, `x.f`) lives in."""
+        e = strip_all(e)
+        if e is None or d > 10:
+            return set()
+        k = e.kind
+        c = kids(e)
+        if k == K.DECL_REF_EXPR:
+            r = e.referenced
+            return {pkey(r)} if r is not None and r.kind in (K.VAR_DECL, K.PARM_DECL) else set()
+        if k == K.MEMBER_REF_EXPR and c:
+            return roots(c[0], d + 1) if canon(c[0].type).kind == TK.POINTER else lvbase(c[0], d + 1)
+        if k == K.ARRAY_SUBSCRIPT_EXPR and c:
+            return lvbase(c[0], d + 1) if canon(c[0].type).kind in ARRKINDS else roots(c[0], d + 1)
+        if k == K.UNARY_OPERATOR and is_deref(e) and c:
+            return roots(c[0], d + 1)
+        return set()
+
+    def scalar_wide(t):
+        """2- and 4-byte numbers and floats (an 8-byte integer is a host pointer slot, not disc data)."""
+        t = canon(t)
+        return (t.kind in INTKINDS and t.kind != TK.BOOL and size(t) in (2, 4)) or t.kind in FLOATKINDS
+
+    def is_lv_chain(n):
+        return n.kind in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) or (n.kind == K.UNARY_OPERATOR and is_deref(n))
+
+    def contains_call_with(e, S):
+        for x in e.walk_preorder():
+            if x.kind == K.CALL_EXPR:
+                for a in x.get_arguments():
+                    if roots(a) & S or lvbase(a) & S:
+                        return True
+        return False
+
+    def narrow_cast(e):
+        """`(u32 *)p` where p is a void/byte pointer or an address held in an integer: a byte stream seen as words."""
+        while e is not None and e.kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+            c = kids(e)
+            e = c[0] if len(c) == 1 else None
+        if e is None or e.kind != K.CSTYLE_CAST_EXPR or canon(e.type).kind != TK.POINTER:
+            return False
+        c = kids(e)
+        tp = canon(canon(e.type).get_pointee())
+        if not c or not ((tp.kind in INTKINDS or tp.kind in FLOATKINDS) and size(tp) in (2, 4)):
+            return False
+        st = canon(c[0].type)
+        if st.kind == TK.POINTER:
+            q = canon(st.get_pointee())
+            return q.kind == TK.VOID or (q.kind in INTKINDS and size(q) == 1)
+        return st.kind in INTKINDS and size(st) == 8
+
+    def visit(n, parents, fn):
+        k = n.kind
+        if k == K.CXX_UNARY_EXPR:                  # sizeof / alignof: unevaluated
+            return
+        if k == K.VAR_DECL:
+            c = kids(n)
+            if c and addrish(n.type) and canon(n.type).kind != TK.RECORD:
+                src = roots(c[-1])
+                if src:
+                    out["assign"].append((key_of_decl(n), sorted(src)))
+                if narrow_cast(c[-1]):
+                    out["casts"].append((key_of_decl(n), fn.spelling))
+        elif k == K.BINARY_OPERATOR and n.binary_operator == ci.BinaryOperator.Assign:
+            c = kids(n)
+            if len(c) == 2:
+                l = strip_all(c[0])
+                if l is not None and addrish(l.type):
+                    dst, src = roots(l), roots(c[1])
+                    if narrow_cast(c[1]):
+                        out["casts"] += [(x, fn.spelling) for x in dst]
+                    if dst and src and l.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR):
+                        for dk in dst:
+                            out["assign"].append((dk, sorted(src)))
+                if l is not None and is_lv_chain(l) and scalar_wide(l.type):
+                    S = lvbase(l)
+                    if S:
+                        shifty = any(x.kind == K.BINARY_OPERATOR and x.binary_operator in
+                                     (ci.BinaryOperator.Shl, ci.BinaryOperator.Shr) for x in c[1].walk_preorder())
+                        readsame = any(is_lv_chain(x) and lvbase(x) & S for x in c[1].walk_preorder())
+                        if contains_call_with(c[1], S) or (shifty and readsame):
+                            out["swaps"].append(sorted(S))
+        elif k == K.UNARY_OPERATOR and addrish(n.type) and not is_deref(n) and not is_addr(n) and \
+                any(t.spelling in ("++", "--") for t in n.get_tokens()):
+            c = kids(n)
+            if c:
+                out["adv"].append((fn.spelling, sorted(roots(c[0]))))
+        elif k == K.COMPOUND_ASSIGNMENT_OPERATOR and addrish(n.type):
+            c = kids(n)
+            if c:
+                out["adv"].append((fn.spelling, sorted(roots(c[0]))))
+        elif k == K.RETURN_STMT:
+            c = kids(n)
+            if c:
+                src = roots(c[0])
+                if src:
+                    out["rets"].append((fn.spelling, sorted(src)))
+        elif k == K.CALL_EXPR and n.spelling:
+            args = list(n.get_arguments())
+            rec = []
+            for i, a in enumerate(args):
+                r = roots(a)
+                if r and canon(a.type).kind in (TK.POINTER,) + ARRKINDS + (TK.ULONG, TK.LONG):
+                    rec.append((i, sorted(r)))
+                if SWAPPISH.search(n.spelling) and r:
+                    out["swaps"].append(sorted(r))
+            if rec:
+                l = n.location
+                out["calls"].append((n.spelling, rec, str(l.file) if l.file else "?", l.line))
+        elif is_lv_chain(n) and scalar_wide(n.type):
+            i = len(parents) - 1
+            while i >= 0 and parents[i].kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
+                i -= 1
+            p = parents[i] if i >= 0 else None
+            pk = [strip_all(x) for x in kids(p)] if p is not None else []
+            addr = p is not None and p.kind == K.UNARY_OPERATOR and is_addr(p)
+            store = p is not None and p.kind == K.BINARY_OPERATOR and p.binary_operator == ci.BinaryOperator.Assign \
+                and pk and pk[0] is not None and pk[0].hash == n.hash
+            if not addr and not store:
+                S = lvbase(n)
+                if S:
+                    l = n.location
+                    f = str(l.file) if l.file else "?"
+                    if f == path and l.line not in pool_lines and not SKIP_LINE.search(linecache.getline(f, l.line)):
+                        out["reads"].append((f, l.line, fn.spelling, sorted(S), n.type.spelling, size(n.type),
+                                             n.kind != K.MEMBER_REF_EXPR))
+        for c in n.get_children():
+            if c.kind != K.TYPE_REF:
+                visit(c, parents + [n], fn)
+
+    for fn in tu.cursor.get_children():
+        if fn.kind == K.FUNCTION_DECL and fn.is_definition() and fn.location.file is not None \
+                and str(fn.location.file) == path:
+            for i, a in enumerate(fn.get_arguments()):
+                t = canon(a.type)
+                if t.kind == TK.POINTER:
+                    q = canon(t.get_pointee())
+                    if q.kind == TK.VOID or (q.kind in INTKINDS and size(q) == 1):
+                        out["wparams"].append((f"P:{fn.spelling}:{i}", fn.spelling))
+            for b in kids(fn):
+                if b.kind == K.COMPOUND_STMT:
+                    visit(b, [fn], fn)
+    return out
+
+
+def disc_merge(results, hops=None, weak=True):
+    """Join the per-file facts: find the loader wrappers, taint the buffers they fill and everything assigned
+    from or to them (bidirectionally for assignments, forwards for returns and call arguments, `hops` calls
+    deep), drop the buffers converted in place, and return (file, line, sym, msg, sev, evidence) rows."""
+    hops = DISC_HOPS if hops is None else hops
+    assign, calls, rets, swaps, reads, wparams, adv, casts = [], [], [], [], [], [], [], []
+    for r in results:
+        d = r["disc"]
+        assign += d["assign"]
+        calls += d["calls"]
+        rets += d["rets"]
+        swaps += d["swaps"]
+        reads += d["reads"]
+        wparams += d["wparams"]
+        adv += d["adv"]
+        casts += d["casts"]
+    loaders = dict(DISC_LOADERS)
+    wkeys = {k for k, _ in wparams}                          # wrappers take the buffer as a byte/void pointer
+    fwd, back = collections.defaultdict(list), collections.defaultdict(list)       # key -> [(key, cost)]
+    for dst, srcs in assign:
+        for s in srcs:
+            fwd[s].append((dst, 0))
+            if not s.startswith("R:"):
+                back[dst].append(s)
+    for fnname, srcs in rets:
+        for s in srcs:
+            fwd[s].append(("R:" + fnname, 0))
+    for callee, rec, f, ln in calls:
+        for i, ks in rec:
+            if callee in DISC_COPIERS and i == DISC_COPIERS[callee][0]:
+                for ko in [x for j, x in rec if j == DISC_COPIERS[callee][1]]:
+                    for a in ks:
+                        for b in ko:
+                            if not a.startswith("R:") and not b.startswith("R:"):
+                                fwd[b].append((a, 0))
+            if callee not in LIBC_CALLEES:
+                for kk in ks:
+                    fwd[kk].append((f"P:{callee}:{i}", 1))
+
+    parent, backed = {}, set()
+
+    def spread(seeds):
+        """Keys holding the filled buffers: the seeds, what they were assigned from (backwards, so a table of
+        buffers or a parameter is found), then everything assigned from those (forwards; cost = calls crossed)."""
+        t, q = {}, collections.deque()
+        parent.clear()
+        for k, o in seeds:
+            if k not in t:
+                t[k] = (0, o)
+                q.append(k)
+        while q:
+            k = q.popleft()
+            for nk in back.get(k, []):
+                if nk not in t:
+                    t[nk] = (0, t[k][1])
+                    parent[nk] = k
+                    q.append(nk)
+        backed.clear()
+        backed.update(t)
+        q = collections.deque(t)
+        while q:
+            k = q.popleft()
+            c, o = t[k]
+            for nk, cost in fwd.get(k, []):
+                if c + cost <= hops and nk not in t:
+                    t[nk] = (c + cost, o)
+                    parent[nk] = k
+                    q.append(nk)
+        return t
+
+    for _ in range(6):
+        seeds = []
+        for callee, rec, f, ln in calls:
+            if callee in loaders:
+                for i, ks in rec:
+                    if i == loaders[callee]:
+                        seeds += [(k, f"{callee} {C.rel(f) or f}:{ln}") for k in ks if not k.startswith("R:")]
+        t = spread(seeds)
+        grown = False
+        for k in list(backed):     # a parameter the loader's buffer was assigned from: a wrapper
+            if k.startswith("P:"):
+                _, fnname, i = k.split(":")
+                if fnname not in loaders and fnname not in DISC_COPIERS and k in wkeys:
+                    loaders[fnname] = int(i)
+                    grown = True
+        if not grown:
+            break
+    taint = t
+    # in-place host conversions: the buffer (and what is passed to a function that converts its parameter) is host order
+    swapped = set(k for s in swaps for k in s)
+    for callee, rec, f, ln in calls:
+        for i, ks in rec:
+            if f"P:{callee}:{i}" in swapped:
+                swapped.update(ks)
+    rows = {}
+    parent_s = dict(parent)
+    parent_w = {}
+    if weak:
+        taint = dict(taint)
+        wt = spread([(k, f"untyped byte pointer parameter of {fn} (origin not found)") for k, fn in wparams] +
+                    [(k, f"untyped byte pointer cast to a word pointer of {fn} (origin not found)")
+                     for k, fn in casts])
+        parent_w = dict(parent)
+        for k, v in wt.items():
+            # only the function's own variables: the weak source carries no evidence beyond its body
+            owner = v[1].split(" of ")[1].split(" ")[0]
+            if k not in taint and v[0] == 0 and (k.startswith(f"P:{owner}:") or f"@F@{owner}@" in k):
+                taint[k] = v
+    # a function that walks a tainted pointer (p++, p += n) is a stream reader: the weak sources need this evidence
+    walkers = {fn for fn, ks in adv for k in ks if k in taint and taint[k][1].startswith("untyped")}
+    for f, ln, fn, S, ty, sz, direct in reads:
+        hit = [(k, taint[k]) for k in S if k in taint and not k.startswith("R:") and
+               (not taint[k][1].startswith("untyped") or (direct and fn in walkers))]
+        if not hit or any(k in swapped for k in S):
+            continue
+        k, (c, o) = min(hit, key=lambda x: x[1][0])
+        pm = parent_w if o.startswith("untyped") else parent_s
+        path, x = [k], k
+        while x in pm and len(path) < 6:
+            x = pm[x]
+            path.append(x)
+        k = " <- ".join(y.split("@")[-1] for y in path)
+        sev = "high" if c == 0 and not o.startswith("untyped") else "medium"
+        rows.setdefault((f, ln, fn), (sev, f"{sz}-byte {ty} read through {'' if o.startswith('untyped') else 'a buffer filled by '}{o} ({k}"
+                                           f"{', ' + str(c) + ' call(s) deep' if c else ''}) without FZGX_BE*/swap"))
+    return [(f, ln, fn, msg, sev) for (f, ln, fn), (sev, msg) in rows.items()]
+
+
 def scan_file(tu, path):
-    out = {"vars": [], "skipped": 0, "path": path, "defs": [], "views": [], "calls": [], "params": {}, "numeric": [], "edges": [], "reads": {}, "unions": [], "model": [],
+    out = {"vars": [], "skipped": 0, "path": path, "defs": [], "views": [], "calls": [], "params": {}, "numeric": [], "edges": [], "reads": {}, "unions": [], "model": [], "disc": {},
            "errors": sum(1 for d in tu.diagnostics if d.severity >= 3)}
     defs = Defs()
     seen = set()
@@ -1009,6 +1385,7 @@ def scan_file(tu, path):
                 if lv.kind == K.VAR_DECL and lv.storage_class == ci.StorageClass.STATIC:
                     visit_var(lv)
     out["model"] = model_scan(tu, path, pool_lines)
+    out["disc"] = disc_scan(tu, path, pool_lines)
     out["vars"] = [v for v in defs.vars.values() if v["words"] or v["wrapped"]]
     out["defs"] = [dict(key=k, **v) for k, v in defs.o.items() if v["words"] or v["wrapped"] or v["data"]]
     out["reads"] = {k: v for k, v in reads.items() if not v["local"] or k in edge_dsts}
@@ -1225,6 +1602,9 @@ def merge(results):
     for r in results:
         for m in r["model"]:
             add("D-model", m["sev"], m["file"], m["line"], m["sym"], f"{m['what']} [{m['kind']}]")
+    if "--no-disc" not in sys.argv:
+        for f, ln, fn, msg, sev in disc_merge(results, int(opt("--disc-hops", DISC_HOPS))):
+            add("D-file", sev, f, ln, fn, msg)
     reads = {}
     for r in results:
         for k, v in r["reads"].items():

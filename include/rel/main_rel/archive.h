@@ -56,7 +56,7 @@ extern Obj_1_bss_8B56C lbl_1_bss_8B56C;
 extern u8 lbl_1_data_40D50[0x20];
 
 // lbl_1_data_407BC: .data size 0xC, 2 refs from archive.c (own data block)
-extern u8 lbl_1_data_407BC[0xC];
+extern u8 lbl_1_data_407BC[3 * sizeof(void *)];
 
 // lbl_1_bss_8B5EC: .bss size 0x4, 2 refs from archive.c
 extern uptr lbl_1_bss_8B5EC;

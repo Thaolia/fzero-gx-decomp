@@ -136,8 +136,8 @@ extern u32 lbl_1_data_3E150;
 // lbl_1_data_3E53C: .data size 0x78, 1 refs from phys.c (own data block)
 extern u8 lbl_1_data_3E53C[0x78];
 
-// lbl_1_data_3E434: .data size 0x44, 1 refs from phys.c (own data block)
-extern u8 lbl_1_data_3E434[0x44];
+// lbl_1_data_3E434: .data size 0x44, 0 refs from phys.c (own data block)
+extern u8 lbl_1_data_3E434[17 * sizeof(void *)];
 
 // lbl_1_data_3DE40: .data size 0x128, 1 refs from phys.c (own data block)
 extern u8 lbl_1_data_3DE40[0x128];

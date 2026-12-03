@@ -61,7 +61,7 @@ typedef struct {
 extern Obj_8_bss_550_Target *lbl_8_bss_550;
 
 // lbl_8_data_8AD4: .data size 0x124, 4 refs from operation.c (own data block)
-extern u8 lbl_8_data_8AD4[0x124];
+extern u8 lbl_8_data_8AD4[0xF0 + 13 * sizeof(void *)];
 
 // lbl_8_bss_2C0: .bss size 0x10C, 2 refs from operation.c
 typedef struct {
@@ -83,10 +83,10 @@ extern u8 lbl_8_data_9B8C[0x18];
 extern u8 lbl_8_data_9AB8[0x18];
 
 // lbl_8_data_99BC: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_99BC[0x18];
+extern u8 lbl_8_data_99BC[6 * sizeof(void *)];
 
 // lbl_8_data_96AC: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_96AC[0x18];
+extern u8 lbl_8_data_96AC[6 * sizeof(void *)];
 
 // lbl_8_data_95B8: .data size 0xB0, 1 refs from operation.c (own data block)
 #ifndef FZGX_TYPEDEF_Obj_8_data_95B8
@@ -119,19 +119,19 @@ typedef struct {
 extern Obj_8_data_95B8 lbl_8_data_95B8;
 
 // lbl_8_data_9E04: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_9E04[0x18];
+extern u8 lbl_8_data_9E04[6 * sizeof(void *)];
 
 // lbl_8_data_A01C: .data size 0xA4, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_A01C[0xA4];
+extern u8 lbl_8_data_A01C[6 * sizeof(void *) + 0x8C + sizeof(void *) - 4];
 
 // lbl_8_data_A0C0: .data size 0x1, 1 refs from operation.c (own data block)
 extern u8 lbl_8_data_A0C0;
 
 // lbl_8_data_990C: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_990C[0x18];
+extern u8 lbl_8_data_990C[6 * sizeof(void *)];
 
 // lbl_8_data_9778: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_9778[0x18];
+extern u8 lbl_8_data_9778[6 * sizeof(void *)];
 
 // lbl_8_data_9270: .data size 0x28, 1 refs from operation.c (own data block)
 #ifndef FZGX_TYPEDEF_Obj_8_data_9270
@@ -145,7 +145,8 @@ typedef struct {
     uptr unk_14;  // 2 loads, 0 stores
     u32 unk_18;  // 1 loads, 0 stores
     uptr unk_1C;  // 1 loads, 0 stores
-    u8 pad_20[0x8];
+    u8 pad_20[0x4];
+    uptr unk_24;  // 0 loads, 0 stores
 } Obj_8_data_9270;
 #endif
 extern Obj_8_data_9270 lbl_8_data_9270;

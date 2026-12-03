@@ -4996,7 +4996,7 @@ void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f
     entry = table->entries;
     for (i = 0; i < table->count; i++, entry++) {
         if (entry != 0 && ((uptr)strstr((char *)FZGX_MMU_ADDR(entry->name), lbl_1_data_3FCAC[obj->name_index])) != 0) {
-            radius = 0.5f * ((Fn1108BD0_Shape *)FZGX_MMU_ADDR(entry->shape))->radius;
+            radius = 0.5f * GCMF_RADIUS_OF(((Fn1108BD0_Shape *)FZGX_MMU_ADDR(entry->shape)), radius);
             break;
         }
     }

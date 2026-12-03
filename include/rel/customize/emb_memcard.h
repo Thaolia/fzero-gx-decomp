@@ -132,8 +132,8 @@ extern uptr lbl_3_data_318C[0x2A];
 // lbl_3_data_1A30: .data size 0xE, 1 refs from emb_memcard.c (own data block)
 extern u8 lbl_3_data_1A30[0xE];
 
-// lbl_3_data_2F78: .data size 0xF0, 1 refs from emb_memcard.c (own data block)
-extern u8 lbl_3_data_2F78[0xF0];
+// lbl_3_data_2F78: .data size 0xF0, 0 refs from emb_memcard.c (own data block)
+extern u8 lbl_3_data_2F78[60 * sizeof(void *)];
 
 // lbl_3_data_3234: .data size 0xA8, 0 refs from emb_memcard.c (own data block)
 extern u8 lbl_3_data_3234[0xA8];

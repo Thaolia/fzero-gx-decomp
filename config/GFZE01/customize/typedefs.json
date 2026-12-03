@@ -26,7 +26,8 @@
  },
  "lbl_3_data_4648": {
   "fields": {
-   "0": "uptr"
+   "0": "uptr",
+   "4": "uptr[329]"
   }
  },
  "lbl_3_data_318C": {
@@ -68,5 +69,8 @@
  },
  "lbl_3_data_3234": {
   "type": "u8[0xA8]"
+ },
+ "lbl_3_data_2F78": {
+  "type": "u8[60 * sizeof(void *)]"
  }
 }

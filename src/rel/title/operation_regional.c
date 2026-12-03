@@ -5,6 +5,7 @@
 #include "rel/main_rel/loadfile.h"
 #include "rel/title/operation_state.h"
 #include "rel/title/title_data_views.h"
+#include "rel/title/title_snapshot.h"
 extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_data_1E5C0[0x34];
 extern u32 lbl_801A6410;
@@ -177,6 +178,7 @@ void fn_8_988C(void) {
             }
             fn_1_458A0(&res, (void *)R988C_8(ctx), (fn_1_45B2C(&res) + 31) & ~31, 0);
             fn_1_45850(&res);
+            TITLE_SNAPSHOT_CONVERT((void *)R988C_8(ctx));
             base = R988C_8(ctx);
             fn_80008BA8((void *)v160[0], (void *)base, 0x5a0);
             fn_80008BA8((void *)v184[0], (void *)(base + 0x5a0), 0x1fc);

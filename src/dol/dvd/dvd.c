@@ -28,9 +28,24 @@ typedef struct OSBootInfo {
     u32 FSTMaxLength;
 } OSBootInfo;
 
+#ifdef __MWERKS__
 vu32 __DIRegs[16] : FZGX_ADDR___DIRegs;
+#else
+extern vu32 __DIRegs[16];
+#endif
 extern volatile struct { u32 reg[16]; } __DVDRegs; /* fzgx-allow: S2 hardware register */
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
+#ifndef __MWERKS__
+__OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler);
+void OSInitThreadQueue(OSThreadQueue *queue);
+void __fstLoad(void);
+void __DVDPrintFatalMessage(void);
+int memcmp(const void *, const void *, unsigned long);
+#endif
 
 extern OSBootInfo *bootInfo;
 extern DVDCommandBlock *executing;

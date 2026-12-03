@@ -154,7 +154,7 @@ t = (v + 1) * 1200;
 t >>= 7;
 t *= slot->unk_13;
 t >>= 7;
-t += param->unk_28;
+t += FZGX_BE16_FIELD(param->unk_28);
 if (t > 1200) {
 t = 1200;
 }
@@ -164,12 +164,12 @@ t *= 1200;
 t >>= 7;
 t *= slot->unk_13;
 t >>= 7;
-t = param->unk_28 - t;
+t = FZGX_BE16_FIELD(param->unk_28) - t;
 if (t < 0) {
 t = 0;
 }
 } else {
-t = param->unk_28;
+t = FZGX_BE16_FIELD(param->unk_28);
 }
 (&lbl_801A6C80->voice[id])->unk_E8 = t << 16;
 state = lbl_801A6C80 ;
@@ -180,7 +180,7 @@ t = (v + 1) * 120;
 t >>= 7;
 t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
 t >>= 7;
-t = param->unk_2A + t;
+t = FZGX_BE16_FIELD(param->unk_2A) + t;
 if (t > 120) {
 t = 120;
 }
@@ -190,12 +190,12 @@ t *= 120;
 t >>= 7;
 t *= (&((SndSlot *)state->slot)[s]) ->unk_13;
 t >>= 7;
-t = param->unk_2A - t;
+t = FZGX_BE16_FIELD(param->unk_2A) - t;
 if (t < 0) {
 t = 0;
 }
 } else {
-t = param->unk_2A;
+t = FZGX_BE16_FIELD(param->unk_2A);
 }
 (&lbl_801A6C80->voice[id])->volEnv = t << 16;
 (&lbl_801A6C80->voice[id])->volDelta = ((&lbl_801A6C80->voice[id])->vol - t) << 16;
@@ -690,7 +690,7 @@ s16 fn_8005D258(SndHeader *arg0, SndNote *info, u8 slot, u8 count, f32 *out_db, 
 
 static inline void stop(u32 i) {
     s16 value;
-    if (lbl_801A6C80->voice[i].state != 255) {
+    if (lbl_801A6C80->voice[i].state != 255 SND_HOST_VOICE_LIVE(i)) {
         lbl_801A6C80->voice[i].active = 2;
         if (lbl_801A6C80->voice[i].state == 3) {
             lbl_801A6C80->voice[i].step = -960 / lbl_801A6C80->voice[i].unk_E;
@@ -1490,7 +1490,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
 }
 
 void fn_8005FBDC(u32 index) {
-if (lbl_801A6C80->voice[index].state != 0xff) {
+if (lbl_801A6C80->voice[index].state != 0xff SND_HOST_VOICE_LIVE(index)) {
 lbl_801A6C80->voice[index].active = 2;
 if (lbl_801A6C80->voice[index].state == 3) {
 lbl_801A6C80->voice[index].step = -960 / lbl_801A6C80->voice[index].unk_E;

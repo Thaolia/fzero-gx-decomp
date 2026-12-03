@@ -5978,9 +5978,9 @@ static inline void fn_1_92554_items(Node92554 *node, Fn8E7D0Car *car) {
     u32 e;
     f32 t;
 
-    for (e = 0, item = node->unk_40; e < node->unk_18; item++, e++) {
-        if (item->unk_0 & 0x20000) {
-            u16 w = item->unk_10;
+    for (e = 0, item = node->unk_40; e < FZGX_BE16_FIELD(node->unk_18); item++, e++) {
+        if (FZGX_BE32_FIELD(item->unk_0) & 0x20000) {
+            u16 w = FZGX_BE32_FIELD(item->unk_10);
             u32 m = (w >> 8) & 3;
 
             t = (car->unk_4BC[m] % 1000) / 1000.0f;
@@ -6093,7 +6093,7 @@ void fn_1_92554(Fn8E7D0Car *car, s32 arg1) {
         } else {
             lbl_8006DFC4(((MotaBone *)((u8 *)car->unk_148[0].unk_8->entries + part->unk_2 * sizeof(MotaBone)))->mtx);
         }
-        if (fn_1_54E34((void *)&node->unk_8, node->unk_14) != 0 || active != 0) {
+        if (fn_1_54E34((void *)GCMF_CENTER_OF(node, unk_8), GCMF_RADIUS_OF(node, unk_14)) != 0 || active != 0) {
             active = 1;
         } else {
             active = 0;
@@ -6115,7 +6115,7 @@ void fn_1_92554(Fn8E7D0Car *car, s32 arg1) {
             mathutil_mtxA_rotate_z(-0x8000);
             mathutil_mtxA_rotate_y(0x560B);
             mathutil_mtxA_rotate_x(0x8000);
-        } else if ((node->unk_4 & 0xC) && part->unk_8 != NULL) {
+        } else if ((FZGX_BE32_FIELD(node->unk_4) & 0xC) && part->unk_8 != NULL) {
             if (((char *)strstr((void *)part->unk_4, (void *)lbl_1_data_22A1C)) != NULL ||
                 ((char *)strstr((void *)part->unk_4, (void *)lbl_1_data_24EF0)) != NULL) {
                 model = car->unk_148[0].unk_8;
@@ -6160,7 +6160,7 @@ void fn_1_92554(Fn8E7D0Car *car, s32 arg1) {
                 }
                 *o = p + ROB_OFFSET(MotaBone, mtx);
             }
-        } else if (node->unk_4 & 0xC) {
+        } else if (FZGX_BE32_FIELD(node->unk_4) & 0xC) {
             fn_80077A20(node, 0);
         }
         if (((char *)strstr((void *)part->unk_4, (void *)lbl_1_data_22A3C)) != NULL) {
@@ -6224,7 +6224,7 @@ void fn_1_92554(Fn8E7D0Car *car, s32 arg1) {
             mathutil_mtxA_rotate_y(0);
             mathutil_mtxA_rotate_x(0);
             fn_80072558();
-            n = fn_1_548EC(fn_1_5448C((void *)&node2->unk_8));
+            n = fn_1_548EC(fn_1_5448C((void *)GCMF_CENTER_OF(node2, unk_8)));
             if (flag) {
                 fn_1_556B8((void *)node2);
             } else {
@@ -7665,12 +7665,12 @@ void fn_1_96F20(Fn8E7D0Car *car) {
 
     sp28.x = mtx_x;
     sp28.y = mtx_y;
-    sp28.z = mtx_z + (1.25f * r29->unk_14) / f31_val;
+    sp28.z = mtx_z + (1.25f * GCMF_RADIUS_OF(r29, unk_14)) / f31_val;
     sp28.x *= 0.15f;
     sp28.y *= 0.15f;
     sp28.z *= 0.15f;
-    if (sp28.z > sp8 + (mtx_z - r29->unk_14)) {
-        sp28.z = sp8 + (mtx_z - r29->unk_14);
+    if (sp28.z > sp8 + (mtx_z - GCMF_RADIUS_OF(r29, unk_14))) {
+        sp28.z = sp8 + (mtx_z - GCMF_RADIUS_OF(r29, unk_14));
     }
 
     lbl_8006E2C0(&sp1C, 0.0f, 0.0f, mtx_z - sp28.z);

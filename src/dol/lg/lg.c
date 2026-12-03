@@ -1321,7 +1321,12 @@ static inline void fn_8006C7E8_copy(LGFFData *arg0, s32 *src) {
 }
 
 void fn_8006C7E8(LGFFData *arg0, void *arg1) {
+#ifdef __MWERKS__
     uptr local[2];
+#else
+    /* Host: retail copies 40 bytes out of this 8-byte local (its own overread, overwritten by the second copy). */
+    u32 local[10] = {0};
+#endif
     s32 i;
 
     local[0] = lbl_801A7390;

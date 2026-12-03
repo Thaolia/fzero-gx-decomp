@@ -1499,7 +1499,7 @@ s32 fn_1_D123C(u32 arg0) {
     s32 sid;
     void *ptr;
     s16 f;
-    u32 v4;
+    uptr v4;
     u8 v1;
     u8 v5;
     FaceTexFile *entry;
@@ -1513,7 +1513,7 @@ s32 fn_1_D123C(u32 arg0) {
     sid = (s8)arg0;
     v1 = fn_1_12C7B8(fn_1_86690(sid));
     ptr = fn_1_868C0(sid);
-    v4 = ((u32 *)lbl_1_data_20D1C)[(s16)fn_1_12C930(v1)];
+    v4 = ((uptr *)lbl_1_data_20D1C)[(s16)fn_1_12C930(v1)];
     f = ((Car *)ptr)->cv;
     v5 = f;
     v5 %= 4;

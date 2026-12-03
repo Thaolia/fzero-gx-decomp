@@ -53,8 +53,8 @@ extern u8 lbl_10_bss_55CE0;
 // lbl_10_data_6980: .data size 0x40, 1 refs from name_entry.c (own data block)
 extern u8 lbl_10_data_6980[0x40];
 
-// lbl_10_data_6B2C: .data size 0x18, 1 refs from name_entry.c (own data block)
-extern u8 lbl_10_data_6B2C[0x18];
+// lbl_10_data_6B2C: .data size 0x18, 0 refs from name_entry.c (own data block)
+extern u8 lbl_10_data_6B2C[6 * sizeof(void *)];
 
 // lbl_10_data_69C0: .data size 0x18, 1 refs from name_entry.c (own data block)
 extern u8 lbl_10_data_69C0[0x18];

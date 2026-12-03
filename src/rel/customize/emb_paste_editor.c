@@ -2118,7 +2118,7 @@ void fn_3_11FB4(u8 value_47, u8 value_46, uptr value_7EDC0) {
 
 /* an entry of the lbl_3_data_2F78 string table: one row of six strings per state bit */
 char *fn_3_11FD0(u32 index, u32 value) {
-    return ((char **)(lbl_3_data_2F78 + (__cntlzw(value) * 24)))[index];
+    return ((char **)(lbl_3_data_2F78 + (__cntlzw(value) * (6 * sizeof(char *)))))[index];
 }
 /* fzgx:end fn_3_11FD0 */
 

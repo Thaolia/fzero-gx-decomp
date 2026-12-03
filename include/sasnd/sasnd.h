@@ -8,6 +8,7 @@
 #include "layout_check.h"
 #include "fzgx_layout.h"
 #include "version.h"
+#include "fzgx_endian.h"
 #include "dolphin/arq.h"
 
 /* PAL's bank header keeps every field 0x40 bytes later than USA and Japan (levelOffset 0x20 -> 0x60,
@@ -67,23 +68,39 @@ typedef struct SndZoneList {
     u8 offset;
 } SndZoneList;
 
+/* Disc record. PAL widens the voice parameter at 7 (u8) to a u16 at 8 and moves fader 8 -> 0xA and
+ * flags 0xA -> 0xB (PAL fn_800627E4: lhz 0x8 / lbz 0xA / lbz 0xB (r16)); a new byte sits at 0xC and
+ * the zone lists start at 0x10 instead of 0xC. */
 typedef struct SndRegion {
     u8 size;
     u8 mode;
     u16 sample;
     u8 lo;
     u8 hi;
+#if VERSION == VERSION_PAL
+    u8 pad_6[2];
+    u16 unk_7;
+    u8 fader;
+    u8 flags;
+    u8 unk_C;
+    u8 pad_D[3];
+#else
     u8 pad_6;
     u8 unk_7;
     u8 fader;
     u8 pad_9;
     u8 flags;
     u8 pad_B;
-#if VERSION == VERSION_PAL
-    u8 pad_C[4];
 #endif
     SndZoneList zone[6]; /* volume, pan, surround pan, pitch, aux A, aux B */
 } SndRegion;
+
+/* Voice parameter of a region (a u8 on USA/JP, a big-endian u16 on PAL). */
+#if VERSION == VERSION_PAL
+#define SND_REGION_VOICE_PARAM(region) FZGX_BE16_LOAD(&(region)->unk_7)
+#else
+#define SND_REGION_VOICE_PARAM(region) ((region)->unk_7)
+#endif
 
 /* One step of a track's current record, indexed by the SND_STEP_* fields. */
 enum {
@@ -147,6 +164,9 @@ typedef struct SndNote {
     u16 unk_2A;
     u8 unk_2C;
     u8 pad_2D[3];
+#if VERSION == VERSION_PAL
+    u8 pad_30[0x10]; /* PAL's records are 0x40 bytes (stride 0x30 -> 0x40 at PAL 0x8005FC84, slwi 6 at 0x8005FCE0) */
+#endif
 } SndNote;
 
 typedef struct SndHeader {
@@ -502,7 +522,16 @@ CHECK_SIZE(SndSlot, 0x20);
 CHECK_SIZE(SndWave, 0x44);
 CHECK_SIZE(SndVoice, 0x118);
 CHECK_SIZE(SndSeq, 0x28);
+/* PAL's retail state ends at 0x5B1C: it has neither `callback` nor `unk_5B20` (no 0x5B1C/0x5B20 access in
+ * PAL's sasnd, the bss object lbl_80196FB4 is 0x5B1C bytes). The host build keeps both after the retail end. */
 CHECK_SIZE(SndState, 0x5B28);
+#if VERSION == VERSION_PAL
+CHECK_SIZE(SndNote, 0x40);
+CHECK_SIZE(SndRegion, 0x1C);
+#else
+CHECK_SIZE(SndNote, 0x30);
+CHECK_SIZE(SndRegion, 0x18);
+#endif
 CHECK_OFFSET(SndNote, unk_2C, 0x2C);
 CHECK_OFFSET(SndHeader, min, 0x20);
 CHECK_OFFSET(SndSlot, split, 0x18);

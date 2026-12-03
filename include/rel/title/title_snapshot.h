@@ -54,7 +54,7 @@ typedef struct TitleSnapField {
  * apart from name, 0x94..0xA4, 0xA8..0xEC, 0x11C..0x14C, 0x180, 0x18B.., 0x1D4.., 0x208.., 0x21C..,
  * 0x228.., the corners' pad_4/pad_14, 0x3B4..0x474, 0x476.., 0x4B2.., 0x4C6.., 0x4E2.., 0x50F..,
  * 0x518..0x58C, 0x591..), CarProgress's pad_0/pad_38/pad_44/pad_70/pad_106, the byte fields, and the
- * 0xB8 data bytes of each TrackQuery. */
+ * unnamed pads of each TrackQuery hit record (the node pointers are retail addresses, dropped). */
 static const TitleSnapField title_snap_body[] = {
     TS_BODY32(unk_0), TS_BODY16(index), TS_BODY16(unk_6), TS_BODY32(unk_34), TS_BODY32(unk_38),
     TS_BODY32(pos), TS_BODY32(unk_88), TS_BODY32(unk_A4), TS_BODY32(unk_EC), TS_BODY32(mtx),
@@ -122,6 +122,15 @@ static inline void title_snapshot_convert(void *file) {
         title_snap_swap(time + 0xA, &time_ms);
     }
     title_snap_apply(base + TITLE_SNAP_MOTION_OFFSET, title_snap_motion, sizeof(title_snap_motion) / sizeof(title_snap_motion[0]));
+    /* The TrackQuery hit records (two per query, after the two cursors): count, two flag words, the
+     * four f32, u32 and s32 of each; the node pointers are retail addresses and are dropped on load. */
+    for (i = 0; i < 8; i++) {
+        u8 *rec = base + TITLE_SNAP_QUERY_OFFSET + (i >> 1) * TITLE_SNAP_QUERY_SIZE + 8 + (i & 1) * 0x5C;
+        static const TitleSnapField hit_words[] = {
+            TS_W32(0, 1), TS_W32(8, 1), TS_W32(0x18, 1), TS_W32(0x2C, 12),
+        };
+        title_snap_apply(rec, hit_words, sizeof(hit_words) / sizeof(hit_words[0]));
+    }
 }
 
 /* The record the snapshot's 0xC0 / 0x1FC / 0x194 bytes describe, copied into the live host record:
@@ -132,7 +141,20 @@ static inline void title_progress_load(CarProgress *dst, const void *src) {
 }
 
 static inline void title_query_load(TrackQuery *dst, const void *src) {
-    __builtin_memcpy(dst->data, (const u8 *)src + 8, sizeof(dst->data));
+    u32 i;
+
+    __builtin_memset(dst->data, 0, sizeof(dst->data));
+    for (i = 0; i < 2; i++) {
+        const u8 *rec = (const u8 *)src + 8 + i * 0x5C;
+        TrackQueryHit *hit = (TrackQueryHit *)(dst->data + i * TRACK_QUERY_REC1);
+
+        __builtin_memcpy(&hit->count, rec, 4);
+        __builtin_memcpy(&hit->unk_8, rec + 8, 4);
+        __builtin_memcpy(&hit->unk_18, rec + 0x18, 4);
+        __builtin_memcpy(hit->unk_2C, rec + 0x2C, sizeof(hit->unk_2C));
+        __builtin_memcpy(hit->unk_3C, rec + 0x3C, sizeof(hit->unk_3C));
+        __builtin_memcpy(hit->unk_4C, rec + 0x4C, sizeof(hit->unk_4C));
+    }
 }
 
 static inline void title_motion_load(ColiMotionStack *dst, const void *src) {

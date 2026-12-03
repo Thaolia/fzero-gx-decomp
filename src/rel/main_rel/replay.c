@@ -1296,6 +1296,26 @@ typedef struct { u8 raw[0x80]; } ReplayEntry_F45CC;
 typedef struct { u8 raw[0x84]; } ReplayOutput;
 typedef struct { u32 w[3]; } CopyChunk;
 
+/* The event records are written through bitfields (fn_1_F3574, title.c's fn_8_5FD4): the host's bit order
+ * is not the console's, so the fields are read by name there. */
+#ifdef __MWERKS__
+#define F45CC_START0(e) ((*(u16 *)((e)->raw) >> 1) & 0x7fff)
+#define F45CC_START(e) ((*(u16 *)((e)->raw + 4) >> 1) & 0x7fff)
+#define F45CC_KIND(e) ((*(u32 *)((e)->raw) >> 14) & 7)
+#define F45CC_INDEX(e) (((e)->raw[2] >> 1) & 0x1f)
+#define F45CC_COUNT(e) ((*(u32 *)((e)->raw + 4) >> 12) & 0x1f)
+#define F45CC_RESULT(e) ((*(u16 *)((e)->raw + 6) >> 7) & 0x1f)
+#define F45CC_STAGE(e) (((e)->raw[7] >> 2) & 0x1f)
+#else
+#define F45CC_START0(e) (((ReplayEvent_F3574 *)(e))->start0)
+#define F45CC_START(e) (((ReplayEvent_F3574 *)(e))->start)
+#define F45CC_KIND(e) (((ReplayEvent_F3574 *)(e))->kind)
+#define F45CC_INDEX(e) (((ReplayEvent_F3574 *)(e))->index)
+#define F45CC_COUNT(e) (((ReplayEvent_F3574 *)(e))->count)
+#define F45CC_RESULT(e) (((ReplayEvent_F3574 *)(e))->result)
+#define F45CC_STAGE(e) (((ReplayEvent_F3574 *)(e))->stage)
+#endif
+
 s32 fn_1_F45CC(u32 key, void *out) {
     s32 out_count;
     Obj_1_bss_7EFD8 *global;
@@ -1315,9 +1335,9 @@ s32 fn_1_F45CC(u32 key, void *out) {
         u16 first;
         u16 last;
 
-        first = (*(u16 *)(entry->raw) >> 1) & 0x7fff;
+        first = F45CC_START0(entry);
         if (key >= first) {
-            last = (*(u16 *)(entry->raw + 4) >> 1) & 0x7fff;
+            last = F45CC_START(entry);
             if (key <= last) {
                 if (out_count < 0x1e) {
                 } else {
@@ -1326,12 +1346,12 @@ s32 fn_1_F45CC(u32 key, void *out) {
                 dst = (ReplayOutput *)((u8 *)out + out_count * 0x84);
                 out_count++;
                 *(u16 *)(dst->raw + 0) = first;
-                *(u16 *)(dst->raw + 2) = (*(u16 *)(entry->raw + 4) >> 1) & 0x7fff;
-                dst->raw[4] = (*(u32 *)(entry->raw) >> 14) & 7;
-                dst->raw[5] = (entry->raw[2] >> 1) & 0x1f;
-                dst->raw[6] = (*(u32 *)(entry->raw + 4) >> 12) & 0x1f;
-                dst->raw[7] = (*(u16 *)(entry->raw + 6) >> 7) & 0x1f;
-                dst->raw[8] = (entry->raw[7] >> 2) & 0x1f;
+                *(u16 *)(dst->raw + 2) = F45CC_START(entry);
+                dst->raw[4] = F45CC_KIND(entry);
+                dst->raw[5] = F45CC_INDEX(entry);
+                dst->raw[6] = F45CC_COUNT(entry);
+                dst->raw[7] = F45CC_RESULT(entry);
+                dst->raw[8] = F45CC_STAGE(entry);
                 *(CopyChunk *)(dst->raw + 0x0c) = *(CopyChunk *)(entry->raw + 0x08);
                 *(CopyChunk *)(dst->raw + 0x3c) = *(CopyChunk *)(entry->raw + 0x38);
                 *(CopyChunk *)(dst->raw + 0x18) = *(CopyChunk *)(entry->raw + 0x14);

@@ -608,7 +608,8 @@ struct fn_1_192E8_Table {
     u8 pad_4[8];
     Vec3 normal;
     u32 unk_18;
-    ColiNode *objects[8];
+    ColiNode *objects[4];
+    f32 unk_2C[4];
     u32 flags[4];
     s32 ids[4];
 };

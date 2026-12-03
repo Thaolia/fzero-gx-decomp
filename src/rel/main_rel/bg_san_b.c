@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "gcmf_be.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
@@ -171,7 +172,7 @@ s32 fn_1_DAB5C(s32 mode, u32 *arg) {
         dest->unk_BD4 = val;
         break;
     case 3:
-        *(f32 *)&dest->blk[84] = obj->unk_14;
+        *(f32 *)&dest->blk[84] = GCMF_RADIUS_OF(obj, unk_14);
         break;
     case 4:
         dest->unk_18AC = FZGX_MMU_HANDLE(obj);

@@ -246,7 +246,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime6(void) {
 }
 #pragma section code_type ".text"
 
-extern f32 fn_1_4B068(s32);
+extern f32 fn_1_4B068(const char *);
 extern u32 fn_1_5233C(void *, void *);
 extern u32 lbl_801A66B4;
 extern void fn_1_13D460(s32, s32, s32, s32);
@@ -264,11 +264,11 @@ extern void fn_1_4A0D8(const char *);
 extern void fn_1_4AE0C(const char *, ...);
 
 void fn_1_1421D8(u32 arg0, u32 arg1) {
-    u32 v8;
+    uptr v8;
     Obj3C30 *p_lbl_1_bss_3C30;
     f32 v0;
     s32 v3;
-    u32 v2;
+    uptr v2;
     f32 v4;
     s32 v7;
     f32 v10;
@@ -287,7 +287,7 @@ void fn_1_1421D8(u32 arg0, u32 arg1) {
     fn_1_496FC((s32)arg0, (s32)arg1);
     fn_1_4AE0C((const char *)&lbl_1_data_42478);
     p_lbl_1_bss_3C30 = &lbl_1_bss_3C30;
-    v2 = ((u32 *)lbl_1_data_2AA24)[((u8 *)&lbl_1_data_2B0D4)[p_lbl_1_bss_3C30->unk_6]];
+    v2 = ((uptr *)lbl_1_data_2AA24)[((u8 *)&lbl_1_data_2B0D4)[p_lbl_1_bss_3C30->unk_6]];
     v3 = arg0;
     v3 += 23.0f;
     fn_1_4966C(2.0f, 0.0f);
@@ -297,11 +297,11 @@ void fn_1_1421D8(u32 arg0, u32 arg1) {
     fn_1_495B0(0x80000000);
     fn_1_49590(0.5f);
     fn_1_4A0D8((const char *)v2);
-    t15 = fn_1_4B068(v2);
+    t15 = fn_1_4B068((const char *)v2);
     v3 += t15;
     v3 += 14;
     v7 = p_lbl_1_bss_3C30->unk_6 * 24;
-    v8 = ((u32 (*)[6])lbl_1_data_2BD54)[p_lbl_1_bss_3C30->unk_6][lbl_801A66B4];
+    v8 = ((uptr (*)[6])lbl_1_data_2BD54)[p_lbl_1_bss_3C30->unk_6][lbl_801A66B4];
     fn_1_494DC(42);
     v10 = 0.0f;
     fn_1_4966C(v10, v10);
@@ -311,7 +311,7 @@ void fn_1_1421D8(u32 arg0, u32 arg1) {
     fn_1_495B0(0x80000000);
     fn_1_49590(0.5f);
     fn_1_4A0D8((const char *)v8);
-    t23 = fn_1_4B068(v8);
+    t23 = fn_1_4B068((const char *)v8);
     v3 += t23;
     fn_1_494DC(8);
     v15 = 0.9583333134651184f;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 
 typedef unsigned char CFTConvTable[256];
 
@@ -253,7 +254,7 @@ static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top
 
     a = *(u32 *)((u8 *)palette + i2);
                 b = *(u32 *)((u8 *)palette + i3);
-                *(u32 *)(top + 4) = (b & 0xFFFF0000) | (a >> 16);
+                *(u32 *)(top + 4) = FZGX_BE32_WORD((b & 0xFFFF0000) | (a >> 16));
 }
 
 
@@ -311,7 +312,7 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
     for (y = 0; y < height;) {
         for (x = 0; x < width;) {
             for (row = 0; row < 4; row++) {
-                packed = *(u32 *)src;
+                packed = FZGX_BE32_WORD(*(u32 *)src);
                 src += stride.value;
                 i1 = (packed >> 22) & 1020;
                 i0 = (packed >> 14) & 1020;
@@ -319,16 +320,16 @@ void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette) {
                 i3 = (packed >> 6) & 1020;
                 b = *(u32 *)((u8 *)palette + i1);
                 a = *(u32 *)((u8 *)palette + i0);
-                *(u32 *)(top + 0) = (b & 0xFFFF0000) | (a >> 16);
+                *(u32 *)(top + 0) = FZGX_BE32_WORD((b & 0xFFFF0000) | (a >> 16));
                 fn_12_3DBE0_fzgx_rgn0(palette, i2, i3, top);
                 top += 8;
                 a = *(u32 *)((u8 *)palette + i1);
                 b = *(u32 *)((u8 *)palette + i0);
-                *(u32 *)(bottom + 0) = (a << 16) | (b & 0xFFFF);
+                *(u32 *)(bottom + 0) = FZGX_BE32_WORD((a << 16) | (b & 0xFFFF));
                 a = *(u32 *)((u8 *)palette + i3);
                 /* WARNING: compiler-diff device, not original code: volatile view keeps the palette load order; plain load 8 diff lines */
                 b = *(volatile u32 *)((u8 *)palette + i2);  /* fzgx-allow: S2 volatile view keeps the verified load order */
-                *(u32 *)(bottom + 4) = (a << 16) | (b & 0xFFFF);
+                *(u32 *)(bottom + 4) = FZGX_BE32_WORD((a << 16) | (b & 0xFFFF));
                 bottom += 8;
             }
             src -= stride4.value;
@@ -387,29 +388,29 @@ u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destinat
             v0 |= (u32)(table)[(y)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(y)[2] & 0xFF] & 0xFF) << 24);
             v1 |= (u32)(table)[((y) += 4)[-1] & 0xFF] << 8;
-            (output)[0] &= v0 | 0x00FF00FF;
-            (output)[1] &= v1 | 0x00FF00FF;
+            (output)[0] &= FZGX_BE32_WORD(v0 | 0x00FF00FF);
+            (output)[1] &= FZGX_BE32_WORD(v1 | 0x00FF00FF);
             row2 += (uptr)(y + 4) - 4;
             v0 = (((u32)(table)[(row2)[0] & 0xFF] & 0xFF) << 24);
             v0 |= (u32)(table)[(row2)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(row2)[2] & 0xFF] & 0xFF) << 24);
             v1 |= (u32)(table)[((row2) += 4)[-1] & 0xFF] << 8;
-            (output + 2)[0] &= v0 | 0x00FF00FF;
-            (output + 2)[1] &= v1 | 0x00FF00FF;
+            (output + 2)[0] &= FZGX_BE32_WORD(v0 | 0x00FF00FF);
+            (output + 2)[1] &= FZGX_BE32_WORD(v1 | 0x00FF00FF);
             row3 += (uptr)(row2 + 4) - 4;
             v0 = (((u32)(table)[(row3)[0] & 0xFF] & 0xFF) << 24);
             v0 |= (u32)(table)[(row3)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(row3)[2] & 0xFF] & 0xFF) << 24);
             v1 |= (u32)(table)[((row3) += 4)[-1] & 0xFF] << 8;
-            (output + 4)[0] &= v0 | 0x00FF00FF;
-            (output + 4)[1] &= v1 | 0x00FF00FF;
+            (output + 4)[0] &= FZGX_BE32_WORD(v0 | 0x00FF00FF);
+            (output + 4)[1] &= FZGX_BE32_WORD(v1 | 0x00FF00FF);
             row4 += (uptr)(row3 + 4) - 4;
             v0 = (((u32)(table)[(row4)[0] & 0xFF] & 0xFF) << 24);
             v0 |= (u32)(table)[(row4)[1] & 0xFF] << 8;
             v1 = (((u32)(table)[(row4)[2] & 0xFF] & 0xFF) << 24);
             v1 |= (u32)(table)[((row4) += 4)[-1] & 0xFF] << 8;
-            (output + 6)[0] &= v0 | 0x00FF00FF;
-            (output + 6)[1] &= v1 | 0x00FF00FF;
+            (output + 6)[0] &= FZGX_BE32_WORD(v0 | 0x00FF00FF);
+            (output + 6)[1] &= FZGX_BE32_WORD(v1 | 0x00FF00FF);
             row3 = (u8 *)(y_stride - 4);
             row3 += (uptr)(row4 + 4) - 4;
             y = row3 - rewind + 4;
@@ -440,29 +441,29 @@ void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destina
     uptr low = 0;
     for (block_y = 0; block_y < height_in_blocks; block_y++) {
         for (block_x = 0; block_x < width_in_blocks; block_x++) {
-            pixels = *y;
+            pixels = FZGX_BE32_WORD(*y);
             y += y_step;
             (low) = (((pixels) << 16) & 0xFF000000) | (((pixels) & 0xFF) << 8);
-            (output)[0] &= (((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF;
-            (output)[1] &= (low) | 0x00FF00FF;
-            pixels = *y;
+            (output)[0] &= FZGX_BE32_WORD((((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF);
+            (output)[1] &= FZGX_BE32_WORD((low) | 0x00FF00FF);
+            pixels = FZGX_BE32_WORD(*y);
             y += y_step;
             (low) = (((pixels) << 16) & 0xFF000000) | (((pixels) & 0xFF) << 8);
             (output + 2)[0] &=
-                (((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF;
-            (output + 2)[1] &= (low) | 0x00FF00FF;
-            pixels = *y;
+                FZGX_BE32_WORD((((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF);
+            (output + 2)[1] &= FZGX_BE32_WORD((low) | 0x00FF00FF);
+            pixels = FZGX_BE32_WORD(*y);
             y += y_step;
             (low) = (((pixels) << 16) & 0xFF000000) | (((pixels) & 0xFF) << 8);
             (output + 4)[0] &=
-                (((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF;
-            (output + 4)[1] &= (low) | 0x00FF00FF;
-            pixels = *y;
+                FZGX_BE32_WORD((((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF);
+            (output + 4)[1] &= FZGX_BE32_WORD((low) | 0x00FF00FF);
+            pixels = FZGX_BE32_WORD(*y);
             y += y_step;
             (low) = (((pixels) << 16) & 0xFF000000) | (((pixels) & 0xFF) << 8);
             (output + 6)[0] &=
-                (((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF;
-            (output + 6)[1] &= (low) | 0x00FF00FF;
+                FZGX_BE32_WORD((((pixels) & 0xFF000000) | (((pixels) >> 8) & 0x0000FF00)) | 0x00FF00FF);
+            (output + 6)[1] &= FZGX_BE32_WORD((low) | 0x00FF00FF);
             y -= y_step * 4;
             low = (uptr)y + 4;
             y = (u32 *)low;
@@ -489,10 +490,10 @@ static inline u32 cftPackOddPixels(u32 luma, u16 chroma) {
            (((u32)chroma << 16) & 0x00FF0000) | ((u32)chroma & 0xFF);
 }
 
-static inline void cftStorePixelQuad(u32 *first_output, u32 *second_output, u32 first_luma, u32 second_luma, u16 first_chroma, u16 second_chroma) { first_output[1] = cftPackOddPixels(first_luma, first_chroma);
-    second_output[1] = cftPackOddPixels(second_luma, second_chroma);
-    first_output[0] = cftPackEvenPixels(first_luma, first_chroma);
-    second_output[0] = cftPackEvenPixels(second_luma, second_chroma);
+static inline void cftStorePixelQuad(u32 *first_output, u32 *second_output, u32 first_luma, u32 second_luma, u16 first_chroma, u16 second_chroma) { first_output[1] = FZGX_BE32_WORD(cftPackOddPixels(first_luma, first_chroma));
+    second_output[1] = FZGX_BE32_WORD(cftPackOddPixels(second_luma, second_chroma));
+    first_output[0] = FZGX_BE32_WORD(cftPackEvenPixels(first_luma, first_chroma));
+    second_output[0] = FZGX_BE32_WORD(cftPackEvenPixels(second_luma, second_chroma));
 }
 
 void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
@@ -532,15 +533,15 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
         cb_next = (u16 *)(c_step + (uptr)cb);
         for (block_x = 0; block_x < blocks_across; block_x++) {
             if (block_x >= 0 && block_x < blocks_across) {
-                u32 first_luma = *(u32 *)y1;
-                u32 second_luma = *(u32 *)y0;
-                u16 first_chroma = *cb;
-                u16 second_chroma = *cr;
+                u32 first_luma = FZGX_BE32_WORD(*(u32 *)y1);
+                u32 second_luma = FZGX_BE32_WORD(*(u32 *)y0);
+                u16 first_chroma = FZGX_BE16_LOAD(cb);
+                u16 second_chroma = FZGX_BE16_LOAD(cr);
                 cftStorePixelQuad(output0, output1, first_luma, second_luma, first_chroma,
                                   second_chroma);
-                chroma_u = *cb;
-                chroma_v = *cr;
-                cftStorePixelQuad(output0 + 2, output1 + 2, *(u32 *)y1, *(u32 *)y0, chroma_u,
+                chroma_u = FZGX_BE16_LOAD(cb);
+                chroma_v = FZGX_BE16_LOAD(cr);
+                cftStorePixelQuad(output0 + 2, output1 + 2, FZGX_BE32_WORD(*(u32 *)y1), FZGX_BE32_WORD(*(u32 *)y0), chroma_u,
                                   chroma_v);
             } else {
                 output1[0] = output0[0] = 0;
@@ -551,9 +552,9 @@ void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height) {
             y0 += y_step;
             y1 += y_step;
             if (block_x >= 0 && block_x < blocks_across) {
-                cftStorePixelQuad(output0 + 4, output1 + 4, *(u32 *)y1, *(u32 *)y0, *cb_next,
-                                  *cr_next);
-                cftStorePixelQuad(output0 + 6, output1 + 6, *(u32 *)y1, *(u32 *)y0, *cb, *cr);
+                cftStorePixelQuad(output0 + 4, output1 + 4, FZGX_BE32_WORD(*(u32 *)y1), FZGX_BE32_WORD(*(u32 *)y0), FZGX_BE16_LOAD(cb_next),
+                                  FZGX_BE16_LOAD(cr_next));
+                cftStorePixelQuad(output0 + 6, output1 + 6, FZGX_BE32_WORD(*(u32 *)y1), FZGX_BE32_WORD(*(u32 *)y0), FZGX_BE16_LOAD(cb), FZGX_BE16_LOAD(cr));
             } else {
                 output1[4] = output0[4] = 0;
                 output1[5] = output0[5] = 0;
