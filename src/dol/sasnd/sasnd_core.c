@@ -961,6 +961,12 @@ void fn_80067974(void) {
         if (type == 0xFF) {
             continue;
         }
+#ifndef __MWERKS__
+        /* Host: a voice release on another thread clears obj before state (retail order). */
+        if (lbl_801A6C80->voice[i].obj == NULL) {
+            continue;
+        }
+#endif
         if (((SndAxVoice *)lbl_801A6C80->voice[i].obj)->state == 0) {
             if (type != 4 || lbl_801A6C80->voice[i].active != 0) {
                 fn_8005FCD8(i);
