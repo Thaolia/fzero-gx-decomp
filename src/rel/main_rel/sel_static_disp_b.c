@@ -1132,7 +1132,7 @@ extern u8 lbl_1_data_42548[];
 extern u8 lbl_1_data_4255C[];
 extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern fn_1_568F8_Pool lbl_1_rodata_28B0;
-extern u8 lbl_1_rodata_8558[84];
+extern const s16 lbl_1_rodata_8558[42];
 extern f32 lbl_1_rodata_85E8;
 extern const f32 lbl_1_rodata_85EC;
 extern const f32 lbl_1_rodata_85F0;

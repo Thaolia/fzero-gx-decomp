@@ -24,7 +24,7 @@ typedef struct InterviewRodata {
     u32 unk_38;
     f32 unk_3C;
     f32 unk_40[10];
-    u8 unk_68[108];
+    u32 unk_68[27]; /* f32 words and big-endian word pairs of f64, like unk_E0 */
     u32 unk_D4[3];
     f32 unk_E0[54];
     u32 unk_1B8[23];

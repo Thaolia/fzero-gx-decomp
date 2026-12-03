@@ -194,6 +194,12 @@
  "lbl_1_data_40BD8": {
   "type": "f32[60]"
  },
+ "lbl_1_data_416B8": {
+  "type": "s32[41][3]"
+ },
+ "lbl_1_data_3EF30": {
+  "type": "f32[24]"
+ },
  "lbl_1_data_3D544": {
   "fields": {
    "4": "u32",

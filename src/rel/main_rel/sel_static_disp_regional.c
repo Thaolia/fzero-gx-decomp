@@ -1076,7 +1076,7 @@ extern s32 lbl_1_rodata_8A34;
 extern int fn_1_D6698(void);
 extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
 extern s32 lbl_1_bss_8E3D0[];
-extern u8 lbl_1_rodata_8558[84];
+extern const s16 lbl_1_rodata_8558[42];
 extern const f32 lbl_1_rodata_8C74;
 extern PtrTab lbl_1_rodata_8C4C;
 extern s32 fn_1_13B548(u32 arg0, s32 arg1, s32 arg2, u32 arg3);

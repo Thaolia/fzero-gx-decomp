@@ -1,6 +1,20 @@
 #include "types.h"
 #include "layout_check.h"
 #include "dolphin/ahx/ahx_types.h"
+#include "fzgx_endian.h"
+
+#ifdef __MWERKS__
+#define AHX_TABLE_TO_HOST(p, n) ((void)0)
+#else
+/* The window and transform tables are stored as big-endian floats; the synthesis code reads them as f32. */
+static void ahx_table_to_host(f32 *p, s32 n) {
+    s32 i;
+    for (i = 0; i < n; i++) {
+        p[i] = FZGX_BE_F32_LOAD(&p[i]);
+    }
+}
+#define AHX_TABLE_TO_HOST(p, n) ahx_table_to_host((p), (n))
+#endif
 
 typedef struct AhxSynthGlobal {
     s32 ref_count;
@@ -103,6 +117,7 @@ void fn_80053BFC(void) {
                 dst1 -= 3;
             }
 
+            AHX_TABLE_TO_HOST(g->window, 0x200);
             for (n = 0; n < 0x200; n++) {
                 g->window[n] *= 2147483648.0f;
             }
@@ -118,6 +133,7 @@ void fn_80053BFC(void) {
                 src2 -= 3;
                 dst2 -= 3;
             }
+            AHX_TABLE_TO_HOST(g->transform, 0x800);
 
             g->initialized = 1;
         }

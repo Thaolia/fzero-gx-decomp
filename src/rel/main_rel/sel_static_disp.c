@@ -646,7 +646,7 @@ extern int fn_1_D66B0(void);
 extern void fn_1_8CED0(void* arg0, int arg1, int arg2);
 extern s32 fn_1_131C08(void *arg0);
 extern u32 fn_1_8D3F8(void* arg0, void* arg1, void* arg2, void* arg3);
-extern u8 lbl_1_rodata_8558[84];
+extern const s16 lbl_1_rodata_8558[42];
 extern s16 fn_1_12C930(s16 arg0);
 extern f32 fn_1_4B068(const char *text);
 extern const f32 lbl_1_rodata_8C44;
@@ -2590,7 +2590,7 @@ void fn_1_137288(s16 index, u8* value0, u8* value1, u8* value2, s16 selector) {
 // Writes the indexed three-byte value, or the fallback value when the index is out of range.
 void fn_1_137364(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4) {
     if (arg0 < 0x29) {
-        u32* values = (u32*)&lbl_1_data_416B8;
+        u32* values = (u32*)lbl_1_data_416B8;
 
         *arg1 = values[arg0 * 3];
         *arg2 = values[arg0 * 3 + 1];
@@ -3509,7 +3509,7 @@ void fn_1_139D60(StaticDispObj *self) {
 
     ((f32 *)((u8 *)values - 4))[2] = lbl_1_rodata_8BA4;
     if (offset < 0x29) {
-        offset = FZGX_BE16S_LOAD(&((s16 *)lbl_1_rodata_8558)[offset]) + 0xf0;
+        offset = lbl_1_rodata_8558[offset] + 0xf0;
     } else {
         offset = 0xf0;
     }

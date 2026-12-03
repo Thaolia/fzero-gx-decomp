@@ -3663,7 +3663,7 @@ extern u32 fn_1_8D3F8(void *, void *, void *, void *);
 extern s32 fn_1_131B90(void *obj);
 extern void fn_10_19290(void);
 extern s32 fn_1_131C08(void *arg0);
-extern const s16 lbl_1_rodata_8558[];
+extern const s16 lbl_1_rodata_8558[42];
 extern u8 lbl_10_data_5E34__fzgx_offset_0[];
 extern u8 lbl_10_data_6004__fzgx_offset_0[];
 extern u8 lbl_10_data_601C__fzgx_offset_0[];

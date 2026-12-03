@@ -3,6 +3,7 @@
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #include "rel/main_rel/car.h"
+#include "rel/main_rel/driver_model.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
 #include "mathutil_lc.h"
@@ -364,11 +365,7 @@ extern void fn_1_8A0C(s16 index);
 extern void fn_1_AFC8(Camera *cam);
 
 /* fzgx:begin fn_1_8B10 */
-typedef struct CameraData {
-    u8 pad_000[0x118];
-    f32 x;
-    f32 y;
-} CameraData;
+typedef DriverModel CameraData;  /* retail 0x118/0x11C are unk_114.y/.z: the pad view broke on LP64 (as M-120) */
 
 typedef struct fn_1_8B10_CameraEntry {
     f32 x;
@@ -395,14 +392,14 @@ void fn_1_8B10(fn_1_8B10_CameraObject *camera, CameraOutput *output) {
 
     target = ((CameraTarget *)fn_1_868C0(camera->kind));
     if (camera->index == 0 && target != 0 && (data = (CameraData *)target->unk_394) != 0) {
-        output->x0 = (*((const f32 *)&lbl_1_rodata_200)) + data->x;
-        output->y0 = data->y;
+        output->x0 = (*((const f32 *)&lbl_1_rodata_200)) + data->unk_114.y;
+        output->y0 = data->unk_114.z;
         output->flags0 = 0;
-        output->x1 = (*((const f32 *)&lbl_1_rodata_200)) + data->x;
-        output->y1 = data->y;
+        output->x1 = (*((const f32 *)&lbl_1_rodata_200)) + data->unk_114.y;
+        output->y1 = data->unk_114.z;
         output->flags1 = 0;
-        output->x2 = (*((const f32 *)&lbl_1_rodata_200)) + data->x;
-        output->y2 = data->y;
+        output->x2 = (*((const f32 *)&lbl_1_rodata_200)) + data->unk_114.y;
+        output->y2 = data->unk_114.z;
         output->flags2 = 0x1AAA;
     } else {
         output->x0 = (*(fn_1_8B10_CameraEntry (*)[])&lbl_1_data_36EC)[camera->index].x;

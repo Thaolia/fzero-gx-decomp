@@ -86,13 +86,7 @@ typedef struct {
 } Obj_1_data_3EED0;
 extern Obj_1_data_3EED0 lbl_1_data_3EED0;
 
-// lbl_1_data_3EF30: .data size 0x60, 1 refs from spline.c (own data block)
-typedef struct {
-    u32 unk_0;  // 4 loads, 0 stores
-    u32 unk_4;  // 4 loads, 0 stores
-    u32 unk_8;  // 4 loads, 0 stores
-    u8 pad_C[0x54];
-} Obj_1_data_3EF30;
-extern Obj_1_data_3EF30 lbl_1_data_3EF30;
+// lbl_1_data_3EF30: .data size 0x60, 0 refs from spline.c (own data block)
+extern f32 lbl_1_data_3EF30[24];
 
 #endif  // REL_MAIN_REL_SPLINE_H

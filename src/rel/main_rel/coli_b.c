@@ -2211,16 +2211,8 @@ typedef struct {
 } CollisionObject_278B8;
 
 /* fn_1_27E34 */
-typedef struct {
-    u32 flag;
-    u8 pad_4[0x18];
-    u32 f_1c;
-    u8 pad_20[0x1c];
-    u32 m_3c;
-    u8 pad_40[0xc];
-    u32 f_4c;
-    u8 pad_50[0xc];
-} Agg;
+/* the list fn_1_1C0D0 reads (its pointer array widens on LP64: a private pad copy broke the offsets and the size) */
+typedef fn_1_1C0D0_List Agg;
 
 /* fn_1_27E34 */
 typedef struct {
@@ -5727,21 +5719,21 @@ s32 fn_1_27E34(Object *arg0)
         Group *k;
         ctx.a = &ctx.list_a;
         ctx.b = &ctx.list_b;
-        ctx.b->flag = 1;
-        ctx.b->f_1c = g->b->f_1c;
-        ctx.b->m_3c = g->b->m_3c;
-        ctx.b->f_4c = g->b->f_4c;
-        ctx.a->flag = 0;
-        ctx.a->m_3c = g->a->m_3c;
+        ctx.b->unk_0 = 1;
+        ctx.b->unk_1C[0] = g->b->unk_1C[0];
+        ctx.b->unk_3C[0] = g->b->unk_3C[0];
+        ctx.b->unk_4C[0] = g->b->unk_4C[0];
+        ctx.a->unk_0 = 0;
+        ctx.a->unk_3C[0] = g->a->unk_3C[0];
         h = (Group *)obj->links.unk_488[1];
-        ctx.b->m_3c &= h->b->m_3c;
-        ctx.a->m_3c &= h->a->m_3c;
+        ctx.b->unk_3C[0] &= h->b->unk_3C[0];
+        ctx.a->unk_3C[0] &= h->a->unk_3C[0];
         j = (Group *)obj->links.unk_488[2];
-        ctx.b->m_3c &= j->b->m_3c;
-        ctx.a->m_3c &= j->a->m_3c;
+        ctx.b->unk_3C[0] &= j->b->unk_3C[0];
+        ctx.a->unk_3C[0] &= j->a->unk_3C[0];
         k = (Group *)obj->links.unk_488[3];
-        ctx.b->m_3c &= k->b->m_3c;
-        ctx.a->m_3c &= k->a->m_3c;
+        ctx.b->unk_3C[0] &= k->b->unk_3C[0];
+        ctx.a->unk_3C[0] &= k->a->unk_3C[0];
         ((Mgr_27E34 *)fn_1_14F04())->ctx = (struct fn_1_1C0D0_Ctx *)&ctx;
     }
 

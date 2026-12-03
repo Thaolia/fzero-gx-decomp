@@ -857,7 +857,7 @@ extern void fn_1_8E728(void *, u32);
 extern void fn_1_9250C(void *arg0);
 extern void lbl_8006D7DC(void *);
 extern s32 fn_16_607C(uptr arg0);
-extern s16 lbl_1_rodata_8558[];
+extern const s16 lbl_1_rodata_8558[42];
 extern s32 fn_16_5F18(uptr arg0);
 extern void fn_16_61D4(void);
 extern void fn_16_3340(s16 arg0);
