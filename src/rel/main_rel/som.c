@@ -47,6 +47,25 @@ static u32 fn_1_1304C_zero;
 #define SOM_FAIL (fn_1_1304C_zero = 0, &fn_1_1304C_zero)
 #endif
 
+#ifndef __MWERKS__
+extern void fn_8000659C(void);
+extern void fn_1_3308(void);
+extern void fn_1_D3214(void);
+extern void VIWaitForRetrace(void);
+
+/* fn_1_1361C keeps one read in flight ahead of the decoder, into the buffer it just finished. The
+ * decoder can stop before that read completes; retail's disc was slow enough that the caller never
+ * freed a buffer under it, the host's io thread lands it in whatever heap 2 handed out since. */
+static void fn_1_1304C_drain(void) {
+    while (lbl_1_bss_3BBC == 0) {
+        fn_8000659C();
+        fn_1_3308();
+        fn_1_D3214();
+        VIWaitForRetrace();
+    }
+}
+#endif
+
 /* LZSS decoder: 4 KB ring buffer, 12-bit offsets, 4-bit lengths (threshold 2). */
 u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     u32 size;
@@ -79,6 +98,7 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     lbl_1_bss_3B28 = 0;
     lbl_1_bss_3B2C = 0;
     lbl_1_bss_3B30.unk_88 = 0;
+    lbl_1_bss_3BBC = 1;
 #endif
     if (image != 0) {
         fn_80008BA8(&file, image, sizeof(LoadFile));
@@ -122,6 +142,7 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     if (end == 0 || size == 0) {
 #ifndef __MWERKS__
         /* retail leaks the file and both buffers here; heap 2 is small enough to notice */
+        fn_1_1304C_drain();
         fn_1_45850(&file);
         fn_1_46B4(lbl_801A6410[0], buffers[1], (const char *)&lbl_1_data_5188, 0x277);
         fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);
@@ -177,6 +198,9 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
         }
     }
 
+#ifndef __MWERKS__
+    fn_1_1304C_drain();
+#endif
     fn_1_45850(&file);
     fn_1_46B4(lbl_801A6410[0], buffers[1], (const char *)&lbl_1_data_5188, 0x277);
     fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);

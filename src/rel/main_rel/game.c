@@ -892,29 +892,7 @@ typedef struct {
 /* Racer: see Racer */
 
 /* fn_1_2DE00 */
-typedef struct GameRaceRecord {
-    u8 pad_0[0xFC];
-    f32 unk_FC;
-    f32 unk_100;
-    u8 pad_104[0x11];
-    u8 unk_115;
-    u8 pad_116[0x2];
-    s32 unk_118;
-    s32 unk_11C;
-    u8 pad_120[0x48];
-    u8 unk_168;
-    u8 unk_169;
-    u16 unk_16A;
-    u8 pad_16C[0x68];
-    u8 unk_1D4;
-    u8 unk_1D5;
-    u16 unk_1D6;
-    u8 pad_1D8[0x8];
-    u8 unk_1E0;
-    u8 unk_1E1;
-    u16 unk_1E2;
-    u8 pad_1E4[0x18];
-} GameRaceRecord;
+typedef CarProgress GameRaceRecord;
 
 /* fn_1_2DE00 */
 /* GameCar: see the unit type at the end */
@@ -1687,13 +1665,6 @@ struct fn_1_2FDBC_G {
 };
 
 /* fn_1_2FDBC */
-struct fn_1_2FDBC_T {
-    u8 pad_0[0x1E0];
-    u8 unk_1E0;
-    u8 unk_1E1;
-    u16 unk_1E2;
-    u32 unk_1E4;
-};
 
 /* fn_1_2FDBC */
 struct fn_1_2FDBC_arg {
@@ -1713,7 +1684,7 @@ struct fn_1_2FDBC_arg {
     u8 pad_230[0x244];
     s8 unk_474;
     u8 pad_475[0x27];
-    struct fn_1_2FDBC_T *unk_49C;
+    CarProgress *unk_49C;
 };
 
 /* fn_1_2FDBC */
@@ -6925,8 +6896,8 @@ void fn_1_2E928(Racer *racer) {
     if (e->unk_E[k] != 0xFE && e->unk_E[k] != 0xFF) {
         return;
     }
-    e->unk_24[k] = (info->unk_1E0 << 20) | (info->unk_1E1 << 12) | info->unk_1E2;
-    e->unk_38[st->unk_A7] = (info->unk_1D4 << 20) | (info->unk_1D5 << 12) | info->unk_1D6;
+    e->unk_24[k] = (info->unk_1D8.min << 20) | (info->unk_1D8.sec << 12) | info->unk_1D8.ms;
+    e->unk_38[st->unk_A7] = (info->unk_1CC.min << 20) | (info->unk_1CC.sec << 12) | info->unk_1CC.ms;
     if (racer->unk_D8 > 9999.0f) {
         e->unk_18[st->unk_A7] = 9999;
     } else {
@@ -7581,16 +7552,16 @@ void fn_1_2FDBC(struct fn_1_2FDBC_arg *arg0) {
             flag = 1;
         }
     } else if (sum == 0) {
-        lbl_801A66CC->unk_8B4 = arg0->unk_49C->unk_1E0;
-        lbl_801A66CC->unk_8B5 = arg0->unk_49C->unk_1E1;
-        lbl_801A66CC->unk_8B6 = arg0->unk_49C->unk_1E2;
+        lbl_801A66CC->unk_8B4 = arg0->unk_49C->unk_1D8.min;
+        lbl_801A66CC->unk_8B5 = arg0->unk_49C->unk_1D8.sec;
+        lbl_801A66CC->unk_8B6 = arg0->unk_49C->unk_1D8.ms;
         if (lbl_801A66CC->unk_8B4 == 0 && lbl_801A66CC->unk_8B5 < 20) {
             flag = 1;
         }
         ms = lbl_801A66CC->unk_8B5 + lbl_801A66CC->unk_8B4 * 60;
         ms *= 60.0f;
         ms += (((lbl_801A66CC->unk_8B6) * (60.0f))) / 1000.0f;
-        if (__fabs(ms - arg0->unk_49C->unk_1E4) > 20.0) {
+        if (__fabs(ms - arg0->unk_49C->unk_1E4.frames) > 20.0) {
             flag = 1;
         }
     }
@@ -8544,17 +8515,17 @@ int fn_1_32600(Racer* obj) {
 
 /* fzgx:begin fn_1_327F8 */
 void fn_1_327F8(Racer *arg0, u32 arg1) {
-    u8 *v0;
+    CarProgress *v0;
     s32 v1;
     u32 v5;
     u32 v2;
     u32 v3;
 
-    v0 = (u8 *)arg0->unk_49C;
+    v0 = (CarProgress *)arg0->unk_49C;
     v1 = arg0->unk_475;
-    v2 = ((*(v0 + 0x174) << 20) | (*(v0 + 0x175) << 12)) | *(u16 *)(v0 + 0x176);
-    v3 = ((*(v0 + 0x1e0) << 20) | (*(v0 + 0x1e1) << 12)) | *(u16 *)(v0 + 0x1e2);
-    v5 = *(u32 *)(v0 + 0x118);
+    v2 = ((v0->unk_160[1].min << 20) | (v0->unk_160[1].sec << 12)) | v0->unk_160[1].ms;
+    v3 = ((v0->unk_1D8.min << 20) | (v0->unk_1D8.sec << 12)) | v0->unk_1D8.ms;
+    v5 = v0->unk_118;
 
     if (arg0->unk_475 != -1) {
         if (v5 == 1 && ((*((Obj3C30 *)&lbl_1_bss_3C30)).unk_0 & 0x10) == 0) {
@@ -8565,7 +8536,7 @@ void fn_1_327F8(Racer *arg0, u32 arg1) {
             fn_1_15E5E4(arg0->unk_475, (void *)a);
         }
         fn_1_D07C4((u8)arg0->unk_475,
-                   (((*(v0 + 0x1d4) << 20) | (*(v0 + 0x1d5) << 12)) | *(u16 *)(v0 + 0x1d6)));
+                   (((v0->unk_1CC.min << 20) | (v0->unk_1CC.sec << 12)) | v0->unk_1CC.ms));
         fn_1_CB404(arg0->unk_475);
     }
     if ((s32)arg1 != -1) {
@@ -8581,14 +8552,14 @@ void fn_1_327F8(Racer *arg0, u32 arg1) {
         if ((arg0->unk_0 & 0x08000000) != 0) {
             v3 = 0;
         }
-        if (*(v0 + 0x115) == 0) {
+        if (v0->unk_115 == 0) {
             if (v5 > (*((Obj3C30 *)&lbl_1_bss_3C30)).unk_13F4) {
                 *(u32 *)((u8 *)&(*((Obj3C30 *)&lbl_1_bss_3C30)) + (((v5 - 1) & 3) << 2) + LAYOUT_OFFSETOF(Obj3C30, unk_13B4)) = v3;
                 (*((Obj3C30 *)&lbl_1_bss_3C30)).unk_13F4 = v5;
                 fn_1_15E3E0(arg0->unk_475, v3);
             }
         } else {
-            if (*(v0 + 0x115) == 1) {
+            if (v0->unk_115 == 1) {
                 if (v5 > (*((Obj3C30 *)&lbl_1_bss_3C30)).unk_13F5) {
                     *(u32 *)((u8 *)&(*((Obj3C30 *)&lbl_1_bss_3C30)) + (((v5 - 1) & 3) << 2) + LAYOUT_OFFSETOF(Obj3C30, unk_13D4)) = v3;
                     (*((Obj3C30 *)&lbl_1_bss_3C30)).unk_13F5 = v5;
@@ -8796,7 +8767,7 @@ void fn_1_32A40(Racer *racer) {
             }
             if (racer->unk_475 != -1) {
                 fn_1_D07AC((u8)racer->unk_475,
-                           info->unk_16A | ((info->unk_168 << 20) | (info->unk_169 << 12)));
+                           info->unk_160[0].ms | ((info->unk_160[0].min << 20) | (info->unk_160[0].sec << 12)));
             }
         }
 
@@ -9863,6 +9834,13 @@ void fn_1_36330(void) {
     } else {
         lbl_1_bss_26C3C = 0x630000;
     }
+#if !FZGX_RETAIL_LAYOUT
+    /* The race heap keeps retail's size, but on the host it also holds stcoli.c's host copy of the
+       collision records (coli_host_alloc: 0xFD380 bytes in 1331 blocks on one course, nothing in retail),
+       and its cells carry 0x40-byte headers instead of 0x20. The port measured mdlload.c 28 KB short.
+       Host-only budget; heap 1 keeps over 11 MB free at that point. */
+    lbl_1_bss_26C3C += 0x200000;
+#endif
     lbl_1_bss_26C40 = fn_1_4630(lbl_801A6410, lbl_1_bss_26C3C, "game.c", 0x19C4);
     heap = lbl_1_bss_25CCC =
         fn_80008F88((void *)lbl_1_bss_26C40, (void *)(lbl_1_bss_26C40 + lbl_1_bss_26C3C));

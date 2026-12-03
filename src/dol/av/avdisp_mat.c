@@ -1,3 +1,4 @@
+#include "fzgx_layout.h"
 #include "types.h"
 #include "dolphin/os/OSArena.h"
 #include "dol/avdisp_diagnostics.h"
@@ -1295,6 +1296,11 @@ u32 fn_80077BD4(void *models) {
     u32 total;
     u32 entry;
 
+#if !FZGX_RETAIL_LAYOUT
+    if (arg0 == NULL) {
+        return 0; /* fn_1_9AABC passes a failed model load before it tests it */
+    }
+#endif
     total = 0;
     i = 0;
     off = 0;
@@ -1336,6 +1342,11 @@ u32 fn_80077D40(struct TextureList *arg0) {
     struct Item *item;
 
     total = 0;
+#if !FZGX_RETAIL_LAYOUT
+    if (arg0 == NULL) {
+        return 0;
+    }
+#endif
 
     for (i = 0; i < arg0->count; i++) {
         item = &arg0->items[i];

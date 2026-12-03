@@ -257,7 +257,7 @@ s32 fn_1_DCBF4(s32 type, void *data) {
 
     switch (type) {
     case 0:
-        list->unk_1588 = (sptr)data; /* never read */
+        list->unk_1588 = FZGX_MMU_HANDLE(data); /* read back by fn_1_103D28 through FZGX_MMU_ADDR */
         break;
     case 1:
         list->lights[list->count].flags |= 0x40000000;

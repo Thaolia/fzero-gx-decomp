@@ -382,6 +382,11 @@ struct fn_14_8600_Mgr {
     struct fn_14_8600_Obj *unk_14;
 };
 extern struct fn_14_8600_Mgr lbl_1_bss_38460;
+#if !FZGX_RETAIL_LAYOUT
+/* the owner is uptr lbl_1_bss_38460[7] in game_b.c: one pointer per .gma slot, so the view must stay inside it */
+_Static_assert(__builtin_offsetof(struct fn_14_8600_Mgr, unk_14) == 5 * sizeof(uptr), "unk_14 is slot 5");
+_Static_assert(sizeof(struct fn_14_8600_Mgr) <= 7 * sizeof(uptr), "view fits lbl_1_bss_38460[7]");
+#endif
 extern void fn_1_47F74(s32);
 extern s32 fn_1_F8334(s16);
 extern void fn_1_F83F0(s16);

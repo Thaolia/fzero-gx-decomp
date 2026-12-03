@@ -2035,7 +2035,7 @@ static s32 lbl_1_bss_718B4;
 static u8 lbl_1_bss_718B8;
 static u8 lbl_1_bss_718B9;
 static s32 lbl_1_bss_718BC;
-u8 lbl_1_bss_718C0[32];
+u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)]; /* 0x20 on retail; the view holds a host pointer */
 u8 lbl_1_bss_718E0[23008];
 static s32 lbl_1_bss_772C0[2];
 static char lbl_1_bss_772C8[0x40];

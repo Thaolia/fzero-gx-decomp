@@ -411,12 +411,6 @@ struct fn_1_14328C_lbl_1_bss_26B04 {
 struct fn_1_143780_lbl_801A66A4 { s32 unk_0; };
 
 /* fn_1_143780 */
-struct fn_1_143780_entry { u32 unk_0; f32 unk_4; u8 unk_8, unk_9; u16 unk_A; };
-
-/* fn_1_143780 */
-struct fn_1_143780_view { u8 pad_0[0x16C]; struct fn_1_143780_entry entries[10]; };
-
-/* fn_1_143780 */
 typedef struct fn_1_143780_Color { u8 c[4]; } Color;
 
 /* fn_1_143F5C */
@@ -1897,10 +1891,10 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     u32 y1;
     u32 y0;
     s32 last;
-    struct fn_1_143780_entry *cur;
+    CarTime *cur;
     s32 i;
-    Obj_1_bss_26314 *obj;
-    struct fn_1_143780_entry *e;
+    CarProgress *obj;
+    CarTime *e;
     u32 image;
     f32 scale;
     s32 frame;
@@ -1952,7 +1946,7 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     loc_94.scale_x *= 0.75f;
     loc_94.scale_y *= 0.75f;
     fn_1_4F734(&loc_94);
-    obj = (Obj_1_bss_26314 *)((u8 *)&lbl_1_bss_26314 + arg2 * 508);
+    obj = &((CarProgress *)&lbl_1_bss_26314)[arg2];
     count = fn_1_3F114() & 0xFF;
     if (count <= 5) {
         y1 = arg1 + 18;
@@ -1960,13 +1954,13 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
         last = count - 1;
         for (i = 0; i < (s32)count; i++) {
             if (i < 5) {
-                e = &((struct fn_1_143780_view *)obj)->entries[last - i];
-                if (e->unk_0 == obj->unk_1CC && e->unk_4 == obj->unk_1D0) {
+                e = &(&obj->unk_160[1])[last - i];
+                if (e->frames == obj->unk_1CC.frames && e->frac == obj->unk_1CC.frac) {
                     loc_30 = loc_34;
                 } else {
                     loc_30 = loc_40;
                 }
-                draw_color(arg0 + 332, y1, arg2, e->unk_8, e->unk_9, e->unk_A, loc_30);
+                draw_color(arg0 + 332, y1, arg2, e->min, e->sec, e->ms, loc_30);
                 loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
                 image = 0x9903;
                 loc_94.image = image;
@@ -1990,7 +1984,7 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
             y0 += 32;
         }
     } else {
-        cur = &((struct fn_1_143780_view *)obj)->entries[8];
+        cur = &obj->unk_1CC;
         loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
         image = 0x9900;
         loc_94.image = image;
@@ -1998,10 +1992,10 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
         loc_94.y = ((s32)arg1 + 7);
         loc_94.z = 30.0f;
         fn_1_4F734(&loc_94);
-        draw_color(arg0 + 332, arg1 + 18, arg2, cur->unk_8, cur->unk_9, cur->unk_A, loc_24);
+        draw_color(arg0 + 332, arg1 + 18, arg2, cur->min, cur->sec, cur->ms, loc_24);
     }
-    e = (struct fn_1_143780_entry *)((uptr)obj + 0x1d8);
-    draw_color(arg0 + 332, arg1 + 179, arg2, e->unk_8, e->unk_9, e->unk_A, loc_2C);
+    e = &obj->unk_1D8;
+    draw_color(arg0 + 332, arg1 + 179, arg2, e->min, e->sec, e->ms, loc_2C);
     loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
     loc_94.image = 18;
     loc_94.x = ((s32)arg0 + 1);
@@ -4134,13 +4128,13 @@ void fn_1_149F5C(void) {
 
 /* fzgx:begin fn_1_149FB4 */
 u32 fn_1_149FB4(s32 index) {
-    u8 *entry = (u8 *)&lbl_1_bss_26314 + index * 0x1fc;
+    CarProgress *entry = &((CarProgress *)&lbl_1_bss_26314)[index];
 
     if (lbl_1_bss_3C30.unk_5 == 2) {
         return fn_1_155F8C();
     }
 
-    return entry[0x115];
+    return entry->unk_115;
 }
 /* fzgx:end fn_1_149FB4 */
 

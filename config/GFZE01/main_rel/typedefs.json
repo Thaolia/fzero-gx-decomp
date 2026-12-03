@@ -595,9 +595,7 @@
   "type": "u32[3]"
  },
  "lbl_1_data_2ABAC": {
-  "fields": {
-   "8": "uptr"
-  }
+  "type": "void (*[198])(void)"
  },
  "lbl_1_data_44F4": {
   "fields": {

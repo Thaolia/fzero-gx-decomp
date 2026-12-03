@@ -3246,7 +3246,7 @@ s32 fn_1_2A500(void *self, Vec3 *out, Vec3 *pos, void *a, u32 b, f32 *outF);
 void fn_1_2A638(void *arg0, Fn_1_2A638 *self);
 void fn_1_2A678(Fn_1_2A678_Source *self, Fn_1_2A678_Dest *dest);
 int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1);
-int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7);
+int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, uptr * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7);
 void fn_1_2ABD4(fn_1_2ABD4_Body *body, fn_1_2ABD4_Wheel *wheel);
 s32 fn_1_2AF0C(HoverMachine *racer, Vec3 *normal);
 f32 fn_1_2B478(void *arg0);
@@ -7142,11 +7142,11 @@ int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1
 /* fzgx:end fn_1_2A694 */
 
 /* fzgx:begin fn_1_2A8D0 */
-int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7) {
+int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, uptr * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7) {
     uptr loc_20[3];
     struct fn_1_2A8D0_Copy12 loc_14;
     u32 loc_10;
-    u32 v1;
+    uptr v1;
     u32 v3;
     int v2;
     ColiArea * t4;
@@ -7160,6 +7160,7 @@ int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, u32 * arg2, u32 arg3, V
     v2 = ((int)fn_1_15578((void *)&loc_14, (void *)(arg1 + 12), (void *)&loc_10, (void *)loc_20, (u32)arg3, (void *)&v0->unk_9C, (s32)v0->unk_98, (sptr)arg2, (sptr)arg0->links.unk_498, (void *)arg0));
     lbl_8006DB30();
     if (arg2 != 0) {
+        /* arg2 is a TrackQuery: its two cursor pointers are swapped, so the elements are pointer-sized */
         v1 = arg2[0];
         arg2[0] = arg2[1];
         arg2[1] = v1;

@@ -87,15 +87,7 @@ extern struct MachineParameterTable lbl_1_data_28060;
 extern u8 lbl_1_data_2A8D8[0x54];
 
 // lbl_1_data_2ABAC: .data size 0x318, 0 refs from burner.c (own data block)
-#ifndef FZGX_TYPEDEF_Obj_1_data_2ABAC
-#define FZGX_TYPEDEF_Obj_1_data_2ABAC
-typedef struct {
-    u8 pad_0[0x8];
-    uptr unk_8;  // 1 loads, 0 stores
-    u8 pad_C[0x30C];
-} Obj_1_data_2ABAC;
-#endif
-extern Obj_1_data_2ABAC lbl_1_data_2ABAC;
+extern void (*lbl_1_data_2ABAC[198])(void);
 
 // lbl_1_data_2A92C: .data size 0x54, 1 refs from burner.c (own data block)
 extern u8 lbl_1_data_2A92C[0x54];

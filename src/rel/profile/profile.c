@@ -39398,6 +39398,10 @@ s32 fn_16_5F18(uptr arg0) {
 /* fzgx:end fn_16_5F18 */
 
 /* fzgx:begin fn_16_607C */
+/* Rob object of car0 / cars[0], and its unk_A8 vector (rob_offsets.h) */
+#define FN_16_607C_OBJ0 PROFILE_OFFSETOF(struct fn_16_14D4_State, car0)
+#define FN_16_607C_OBJ1 PROFILE_OFFSETOF(struct fn_16_14D4_State, cars)
+#define FN_16_607C_A8 ROB_VIEW_OFF(0xA8, unk_A8)
 s32 fn_16_607C(uptr arg0) {
     struct fn_16_607C_lbl_1_bss_8B614 *p_lbl_1_bss_8B614;
     struct fn_16_607C_lbl_16_rodata_1DC loc_8;
@@ -39416,21 +39420,21 @@ s32 fn_16_607C(uptr arg0) {
     fn_80072558();
     v2 = (*((struct fn_16_607C_lbl_16_rodata_AC *)&lbl_16_rodata_AC)).unk_0;
     p_lbl_1_bss_8B614 = (struct fn_16_607C_lbl_1_bss_8B614 *)&(*((struct fn_16_607C_lbl_1_bss_8B614 *)&lbl_1_bss_8B614));
-    *(f32 *)((u8 *)arg0 + 284) = v2;
-    *(f32 *)((u8 *)arg0 + 288) = v2;
-    *(f32 *)((u8 *)arg0 + 292) = v2;
-    fn_1_8E728((void *)(arg0 + 116), (p_lbl_1_bss_8B614->unk_30 & 0xFF));
-    fn_1_9250C((void *)(arg0 + 116));
+    *(f32 *)((u8 *)arg0 + FN_16_607C_OBJ0 + FN_16_607C_A8) = v2;
+    *(f32 *)((u8 *)arg0 + FN_16_607C_OBJ0 + FN_16_607C_A8 + 4) = v2;
+    *(f32 *)((u8 *)arg0 + FN_16_607C_OBJ0 + FN_16_607C_A8 + 8) = v2;
+    fn_1_8E728((void *)(arg0 + FN_16_607C_OBJ0), (p_lbl_1_bss_8B614->unk_30 & 0xFF));
+    fn_1_9250C((void *)(arg0 + FN_16_607C_OBJ0));
     v3 = (*((struct fn_16_607C_lbl_16_rodata_AC *)&lbl_16_rodata_AC)).unk_0;
     elem = arg0;
     i = 0;
     while (i < (s16)fn_1_12CB04(*(s16 *)(arg0 + 12))) {
-        *(f32 *)((u8 *)elem + 1540) = v3;
-        *(f32 *)((u8 *)elem + 1544) = v3;
-        *(f32 *)((u8 *)elem + 1548) = v3;
-        fn_1_8E728((void *)(elem + 1372), (p_lbl_1_bss_8B614->unk_30 & 0xFF));
-        fn_1_9250C((void *)(elem + 1372));
-        elem += 1256;
+        *(f32 *)((u8 *)elem + FN_16_607C_OBJ1 + FN_16_607C_A8) = v3;
+        *(f32 *)((u8 *)elem + FN_16_607C_OBJ1 + FN_16_607C_A8 + 4) = v3;
+        *(f32 *)((u8 *)elem + FN_16_607C_OBJ1 + FN_16_607C_A8 + 8) = v3;
+        fn_1_8E728((void *)(elem + FN_16_607C_OBJ1), (p_lbl_1_bss_8B614->unk_30 & 0xFF));
+        fn_1_9250C((void *)(elem + FN_16_607C_OBJ1));
+        elem += PROFILE_SLOT_SIZE;
         i++;
     }
     return 0;

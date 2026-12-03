@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/task_pool.h"
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
@@ -201,6 +202,10 @@ extern void *lbl_1_bss_71680;
 extern void *lbl_1_bss_71684;
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern Struct38460 lbl_1_bss_38460;
+#if !FZGX_RETAIL_LAYOUT
+/* the owner is uptr lbl_1_bss_38460[7] in game_b.c: one pointer per .gma slot */
+_Static_assert(sizeof(Struct38460) == 7 * sizeof(uptr), "view is exactly lbl_1_bss_38460[7]");
+#endif
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32);
 extern void fn_1_1380F0(const char *);

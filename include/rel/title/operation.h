@@ -100,7 +100,20 @@ typedef struct {
     uptr unk_14;  // 2 loads, 0 stores
     u32 unk_18;  // 1 loads, 0 stores
     uptr unk_1C;  // 1 loads, 0 stores
-    u8 pad_20[0x90];
+    u8 pad_20[0x4];
+    uptr unk_24;  // 0 loads, 0 stores
+    uptr unk_28;  // 0 loads, 0 stores
+    uptr unk_2C;  // 0 loads, 0 stores
+    uptr unk_30;  // 0 loads, 0 stores
+    uptr unk_34;  // 0 loads, 0 stores
+    uptr unk_38;  // 0 loads, 0 stores
+    uptr unk_3C;  // 0 loads, 0 stores
+    uptr unk_40;  // 0 loads, 0 stores
+    uptr unk_44;  // 0 loads, 0 stores
+    uptr unk_48;  // 0 loads, 0 stores
+    uptr unk_4C;  // 0 loads, 0 stores
+    uptr unk_50;  // 0 loads, 0 stores
+    u8 pad_54[0x5C];
 } Obj_8_data_95B8;
 #endif
 extern Obj_8_data_95B8 lbl_8_data_95B8;

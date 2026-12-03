@@ -259,6 +259,10 @@ CHECK_OFFSET(GhostBssState, unk_17C8, 0x17C8);
 CHECK_OFFSET(GhostBssState, unk_17CC, 0x17CC);
 CHECK_OFFSET(GhostBssState, arr_18D8, 0x18D8);
 CHECK_OFFSET(GhostBssState, arr_3868, 0x3868);
+/* The five 0x620-byte player records (views of arr_19C8 in ghost.c; the members named inside them are
+ * those records' fields) hold no pointer, so the run keeps retail's distances on every target. */
+typedef char ghost_records_span_check
+    [(LAYOUT_OFFSETOF(GhostBssState, arr_3868) - LAYOUT_OFFSETOF(GhostBssState, arr_19C8) == 0x3868 - 0x19C8) ? 1 : -1];
 CHECK_OFFSET(GhostBssState, unk_3880, 0x3880);
 CHECK_OFFSET(GhostBssState, unk_3898, 0x3898);
 CHECK_OFFSET(GhostBssState, unk_38AC, 0x38AC);

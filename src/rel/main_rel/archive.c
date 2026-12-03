@@ -615,7 +615,7 @@ uptr fn_1_12A6D8(void *arg0) {
 /* fzgx:begin fn_1_12A734 */
 typedef struct fzgx_elem_lbl_1_bss_897AC {
 s32 state;
-u8 pad_4[0x64];
+u8 pad_4[ARCHIVE_DATA_OFF - 4];
 uptr handle;
 } fzgx_elem_lbl_1_bss_897AC;
 

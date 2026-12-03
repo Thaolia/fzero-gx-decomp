@@ -1921,29 +1921,6 @@ struct fn_10_1E67C_fn_10_1E67C_lbl_10_rodata_158 {
     u8 pad_11C[0xEE4];
     f32 unk_1000;
 };
-/* fn_10_1E6F4 */
-typedef struct {
-    u32 f0;
-    uptr f4;
-    u8 pad8[8];
-    u32 f10;
-    uptr f14;
-    uptr f18;
-    u32 f1C;
-    u32 f20;
-    u32 f24;
-    u32 f28;
-    u8 pad2C[0xC];
-    uptr f38;
-    uptr f3C;
-    u32 f40;
-    u8 pad44[8];
-    u32 f4C;
-} Obj;
-/* fn_10_1E9CC */
-struct fn_10_1E9CC_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
-/* fn_10_1E9CC */
-typedef struct { u8 r, g, b, a; } fn_10_1E9CC_Color;
 /* fn_10_1EF04 */
 typedef struct {
     s32 x;
@@ -1956,6 +1933,16 @@ typedef struct {
     s32 f1C;
     s32 f20;
 } fn_10_1EF04_Arg;
+/* fn_10_1E6F4 */
+typedef struct {
+    u32 f0;
+    uptr f4;
+    fn_10_1EF04_Arg arg[2];
+} Obj;
+/* fn_10_1E9CC */
+struct fn_10_1E9CC_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
+/* fn_10_1E9CC */
+typedef struct { u8 r, g, b, a; } fn_10_1E9CC_Color;
 /* fn_10_1EF04 */
 typedef struct {
     u32 kind;
@@ -7464,7 +7451,7 @@ void fn_10_1615C(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1) {
     if (*(s16 *)arg0 == 9) {
         fn_10_1772C();
     } else if (*(s16 *)arg0 == 10) {
-        fn_10_17814(*(s32 *)((u8 *)arg0 + 0x100) != 6);
+        fn_10_17814(*(s32 *)&((Obj_1_bss_8B3A0 *)arg0)->unk_100[0] != 6);
         fn_10_17E44(arg0, 350, 146);
     }
 
@@ -7614,7 +7601,7 @@ void fn_10_1615C(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1) {
 
                 sx = (u32)(loc_8 * 82);
                 entry = (u8 *)arg0 + arg0->unk_9E * 4;
-                if (*(s32 *)(entry + 0x100) == 6 && *(s32 *)(entry + 0x110) != 0) {
+                if (*(s32 *)&((Obj_1_bss_8B3A0 *)entry)->unk_100[0] == 6 && *(s32 *)&((Obj_1_bss_8B3A0 *)entry)->unk_110[0] != 0) {
                     fade = 1.0f;
                 } else {
                     fade = 0.75 + 0.25 * lbl_8006D188((s32)(65536.0f * (lbl_801A66A0 % 60) / 60.0f));
@@ -10092,48 +10079,48 @@ s32 fn_10_1E6F4(s32 arg0, Obj *arg1) {
         case 0x64:
         case 0x65:
             arg1->f4 = (uptr)lbl_10_data_5C1C[1][lbl_801A66B4];
-            arg1->f14 = (uptr)lbl_10_data_5C1C[2][lbl_801A66B4];
-            arg1->f38 = (uptr)lbl_10_data_5C1C[3][lbl_801A66B4];
-            arg1->f18 = (uptr)"";
-            arg1->f3C = (uptr)"";
-            arg1->f1C = 6;
-            arg1->f40 = 7;
+            arg1->arg[0].fC = lbl_10_data_5C1C[2][lbl_801A66B4];
+            arg1->arg[1].fC = lbl_10_data_5C1C[3][lbl_801A66B4];
+            arg1->arg[0].f10 = "";
+            arg1->arg[1].f10 = "";
+            arg1->arg[0].f14 = 6;
+            arg1->arg[1].f14 = 7;
             if (arg0 == 1) {
                 arg1->f0 = 1;
             } else if (arg0 == 0x64) {
-                arg1->f28 = 1;
-                arg1->f4C = 2;
+                arg1->arg[0].f20 = 1;
+                arg1->arg[1].f20 = 2;
             } else if (arg0 == 0x65) {
                 arg1->f0 = 2;
-                arg1->f28 = 2;
-                arg1->f4C = 1;
+                arg1->arg[0].f20 = 2;
+                arg1->arg[1].f20 = 1;
             }
             break;
         case 2:
-            arg1->f18 = (uptr)lbl_10_data_5C1C[4][lbl_801A66B4];
-            arg1->f1C = 10;
+            arg1->arg[0].f10 = lbl_10_data_5C1C[4][lbl_801A66B4];
+            arg1->arg[0].f14 = 10;
             break;
         case 3:
             arg1->f4 = (uptr)lbl_10_data_5C1C[5][lbl_801A66B4];
-            arg1->f18 = (uptr)lbl_10_data_5C1C[6][lbl_801A66B4];
-            arg1->f1C = 10;
+            arg1->arg[0].f10 = lbl_10_data_5C1C[6][lbl_801A66B4];
+            arg1->arg[0].f14 = 10;
             break;
         case 5:
             arg1->f4 = (uptr)lbl_10_data_5C1C[5][lbl_801A66B4];
-            arg1->f18 = (uptr)lbl_10_data_5C1C[7][lbl_801A66B4];
-            arg1->f1C = 10;
+            arg1->arg[0].f10 = lbl_10_data_5C1C[7][lbl_801A66B4];
+            arg1->arg[0].f14 = 10;
             break;
         case 6:
             arg1->f4 = (uptr)lbl_10_data_5C1C[5][lbl_801A66B4];
-            arg1->f18 = (uptr)lbl_10_data_5C1C[8][lbl_801A66B4];
-            arg1->f1C = 10;
+            arg1->arg[0].f10 = lbl_10_data_5C1C[8][lbl_801A66B4];
+            arg1->arg[0].f14 = 10;
             break;
         case 7:
             arg1->f0 = 1;
             arg1->f4 = (uptr)lbl_10_data_5C1C[9][lbl_801A66B4];
-            arg1->f38 = (uptr)lbl_10_data_5C1C[10][lbl_801A66B4];
-            arg1->f3C = (uptr)"";
-            arg1->f40 = 7;
+            arg1->arg[1].fC = lbl_10_data_5C1C[10][lbl_801A66B4];
+            arg1->arg[1].f10 = "";
+            arg1->arg[1].f14 = 7;
             break;
         }
         return 1;
@@ -10161,15 +10148,15 @@ void fn_10_1E9CC(s32 arg0, u32 arg1, s32 arg2, f32 arg3) {
  f32 v1,v4,v20,v22,v17,v18;
  f32 h, w;
  struct fn_10_1E9CC_Copy88 loc_5C;
- union LocalObj { u32 a[20]; Obj obj; } storage;
- union LocalObj *pObj = &storage;
+ Obj storage;
+ Obj *pObj = &storage;
 #define loc_C (*pObj)
- if (!fn_10_1E6F4(arg0, &loc_C.obj)) return;
+ if (!fn_10_1E6F4(arg0, &loc_C)) return;
  if ((s32)arg2 != 0) {
-   if ((s32)loc_C.a[0] == 2) {
+   if ((s32)loc_C.f0 == 2) {
      v2=(s32)(640.0f*(f32)(s32)(10-arg1)/10.0f);
    } else return;
- } else if ((s32)loc_C.a[0]==1) {
+ } else if ((s32)loc_C.f0==1) {
    v2=(s32)(-640.0f*(f32)(s32)arg1/10.0f);
  } else v2=0;
  v4=320.0f+(f32)v2;
@@ -10188,7 +10175,7 @@ void fn_10_1E9CC(s32 arg0, u32 arg1, s32 arg2, f32 arg3) {
  ((u8 *)&loc_5C)[56]=40; ((u8 *)&loc_5C)[57]=80; ((u8 *)&loc_5C)[58]=80;
  loc_5C.a[12]=6;
  fn_1_4F734((FontDrawPacket *)&loc_5C);
- if (loc_C.obj.f4) {
+ if (loc_C.f4) {
  fn_1_49410(); fn_1_496FC(v4,90.0f);
  fn_1_495C8(1); fn_1_495B0(0x80000000);
  fn_1_49590(0.5f);
@@ -10200,30 +10187,30 @@ void fn_10_1E9CC(s32 arg0, u32 arg1, s32 arg2, f32 arg3) {
  fn_1_49514(FONT_COLOR_BYTES(loc_8));
  }
  fn_1_49738((void *)fn_1_5233C);
- fn_1_49748(1.0f); fn_1_4A0D8((const char *)loc_C.obj.f4);
+ fn_1_49748(1.0f); fn_1_4A0D8((const char *)loc_C.f4);
  }
- loc_C.a[2]=v2; loc_C.a[3]=121; loc_C.a[4]=104; loc_C.a[8]=176;
- loc_C.a[11]=v2; loc_C.a[12]=232; loc_C.a[13]=80; loc_C.a[17]=286;
- if ((s32)arg2) { loc_C.a[9]=0; loc_C.a[18]=0; }
- else { loc_C.a[9]=arg1; loc_C.a[18]=arg1; }
- if (loc_C.a[6] && loc_C.a[15]) {
- if ((s32)loc_C.a[10]==1) {
+ loc_C.arg[0].x=v2; loc_C.arg[0].y=121; loc_C.arg[0].f8=104; loc_C.arg[0].f18=176;
+ loc_C.arg[1].x=v2; loc_C.arg[1].y=232; loc_C.arg[1].f8=80; loc_C.arg[1].f18=286;
+ if ((s32)arg2) { loc_C.arg[0].f1C=0; loc_C.arg[1].f1C=0; }
+ else { loc_C.arg[0].f1C=arg1; loc_C.arg[1].f1C=arg1; }
+ if (loc_C.arg[0].f10 && loc_C.arg[1].f10) {
+ if ((s32)loc_C.arg[0].f20==1) {
  f32 c, t, k, d, s;
- c=FZ_CLAMP01((f32)(s32)loc_C.a[9]/10.0f);
- loc_C.a[3]=(s32)(121.0f+32.0f*(1.0f-c));
- loc_C.a[8]=(s32)(176.0f+32.0f*(1.0f-c));
+ c=FZ_CLAMP01((f32)(s32)loc_C.arg[0].f1C/10.0f);
+ loc_C.arg[0].y=(s32)(121.0f+32.0f*(1.0f-c));
+ loc_C.arg[0].f18=(s32)(176.0f+32.0f*(1.0f-c));
  }
- if ((s32)loc_C.a[19]==1) {
+ if ((s32)loc_C.arg[1].f20==1) {
  f32 c, t, k, d, s;
- c=FZ_CLAMP01((f32)(s32)loc_C.a[18]/10.0f);
- loc_C.a[12]=(s32)(232.0f-67.0f*(1.0f-c));
- loc_C.a[17]=(s32)(286.0f-67.0f*(1.0f-c));
+ c=FZ_CLAMP01((f32)(s32)loc_C.arg[1].f1C/10.0f);
+ loc_C.arg[1].y=(s32)(232.0f-67.0f*(1.0f-c));
+ loc_C.arg[1].f18=(s32)(286.0f-67.0f*(1.0f-c));
  }
- fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(void *)(&loc_C.a[2]),arg3); fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(void *)(&loc_C.a[11]),arg3);
- } else if (loc_C.a[6]) {
- loc_C.a[3]=175; fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(void *)(&loc_C.a[2]),arg3);
- } else if (loc_C.a[15]) {
- loc_C.a[12]=160; loc_C.a[17]=214; fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(void *)(&loc_C.a[11]),arg3);
+ fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(&loc_C.arg[0]),arg3); fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(&loc_C.arg[1]),arg3);
+ } else if (loc_C.arg[0].f10) {
+ loc_C.arg[0].y=175; fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(&loc_C.arg[0]),arg3);
+ } else if (loc_C.arg[1].f10) {
+ loc_C.arg[1].y=160; loc_C.arg[1].f18=214; fn_10_1EF04( (fn_10_1EF04_Arg * __restrict)(&loc_C.arg[1]),arg3);
  }
 }
 #undef F

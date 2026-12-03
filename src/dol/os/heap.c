@@ -190,7 +190,7 @@ long fn_800090A4(int heap) {
         CHECK(0x370, cell->next == NULL || (char*) cell + cell->size < (char*) cell->next);
 
         ftotal += cell->size;
-        free += cell->size - sizeof(Cell);
+        free += cell->size - HEADERSIZE;
         CHECK(0x374, 0 < ftotal && ftotal <= hd->size);
     }
 

@@ -31,7 +31,19 @@
    "4": "uptr",
    "C": "uptr",
    "14": "uptr",
-   "1C": "uptr"
+   "1C": "uptr",
+   "24": "uptr",
+   "28": "uptr",
+   "2C": "uptr",
+   "30": "uptr",
+   "34": "uptr",
+   "38": "uptr",
+   "3C": "uptr",
+   "40": "uptr",
+   "44": "uptr",
+   "48": "uptr",
+   "4C": "uptr",
+   "50": "uptr"
   }
  }
 }
