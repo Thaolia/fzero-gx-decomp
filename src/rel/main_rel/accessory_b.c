@@ -4445,7 +4445,11 @@ void fn_1_12999C(void) {
  s32 i;
  u32 t3C[3] = {1, 2, 5};
  u32 t2C[4] = {0, 3, 4, 6};
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
  static const char staff_ghost[] = "Staff\nGhost";
+#else
+ static char staff_ghost[17] = "Staff\nGhost";  /* fn_1_129D9C stores a NUL at [0x10] of its name */
+#endif
  struct Vec3 v20;
  struct Vec3 v14;
  struct Vec3 v8;

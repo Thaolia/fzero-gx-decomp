@@ -9,6 +9,14 @@
 #include "rel/customize/customize_entry.h"
 #include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/game_mode.h"
+#include "fzgx_layout.h"
+
+/* one static-display set (0xA20 on PowerPC): a literal multiplier is scheduled differently from a sizeof expression */
+#if FZGX_RETAIL_LAYOUT
+#define PROLOG_STATIC_DISP_STRIDE 0xa20
+#else
+#define PROLOG_STATIC_DISP_STRIDE ((s32)sizeof(StaticDispSet))
+#endif
 
 typedef struct Fn3AF8Arg {
     s16 index;
@@ -4652,7 +4660,7 @@ void fn_3_4C58(void) {
         Obj_3_bss_140 *m = (Obj_3_bss_140 *)((u8 *)&lbl_3_bss_140 + i * 0x81c0);
         Dst *dst = &(*(Dst (*)[4])&lbl_3_bss_2C7C0)[i];
         fn_3_4C58_Entry *entry = &(*(fn_3_4C58_Entry (*)[4])&lbl_3_bss_20860)[i];
-        u8 *src = &(*(u8 (*)[4 * 0xa20])&lbl_3_bss_21960)[i * 0xa20];
+        u8 *src = &(*(u8 (*)[4 * sizeof(StaticDispSet)])&lbl_3_bss_21960)[i * PROLOG_STATIC_DISP_STRIDE];
         u8 v5 = m->unk_5;
         dst->unk_c = 0x80000000;
         if (m->unk_7 == 0) continue;
@@ -5580,7 +5588,7 @@ void fn_3_5D84(s32 slot) {
                 lbl_1_bss_6D82C = (uptr)fn_1_D3884(F5D84_AT(0x18b0, lbl_3_data_1814 + 0x9C));
                 fn_1_12AB38(F5D84_AT(0x18c0, lbl_3_data_1814 + 0xAC));
             }
-            fn_1_14DB48(&meta->unk_0, lbl_3_bss_21960 + index * 0xa20, 1U << lbl_3_bss_20848);
+            fn_1_14DB48(&meta->unk_0, lbl_3_bss_21960 + index * PROLOG_STATIC_DISP_STRIDE, 1U << lbl_3_bss_20848);
         }
     }
 }
@@ -5603,7 +5611,7 @@ void fn_3_5E88(s16 arg0) {
         lbl_3_bss_20860[index].unk_324 = -1;
     }
 
-    fn_1_14DBCC(lbl_3_bss_21960 + index * 0xa20);
+    fn_1_14DBCC(lbl_3_bss_21960 + index * PROLOG_STATIC_DISP_STRIDE);
 
     if (lbl_1_bss_6D82C != 0) {
         fn_80071718((void *)lbl_1_bss_6D82C);
@@ -9487,7 +9495,7 @@ void fn_3_9800(void) {
                 lbl_1_bss_6D82C = (uptr)fn_1_D3884(F9800_AT(0x18b0, lbl_3_data_1814 + 0x9C));
                 fn_1_12AB38(F9800_AT(0x18c0, lbl_3_data_1814 + 0xAC));
             }
-            fn_1_14DB48(&meta->unk_0, lbl_3_bss_21960 + index * 0xa20, 1U << lbl_3_bss_20848);
+            fn_1_14DB48(&meta->unk_0, lbl_3_bss_21960 + index * PROLOG_STATIC_DISP_STRIDE, 1U << lbl_3_bss_20848);
         }
     }
 }
@@ -9538,7 +9546,7 @@ typedef CustomizeEntry CustomizeSlot440;
 #endif
 
 typedef struct {
-    u8 data[0xA20];
+    u8 data[sizeof(StaticDispSet)];
 } CustomizeSlotA20;
 
 typedef struct {
@@ -11714,7 +11722,7 @@ void fn_3_AC4C(void) {
         (*((entries) + index)).unk_324 = -1;
     }
 
-    fn_1_14DBCC(lbl_3_bss_21960 + index * 0xa20);
+    fn_1_14DBCC(lbl_3_bss_21960 + index * PROLOG_STATIC_DISP_STRIDE);
 
     if (lbl_1_bss_6D82C != 0) {
         fn_80071718((void *)lbl_1_bss_6D82C);

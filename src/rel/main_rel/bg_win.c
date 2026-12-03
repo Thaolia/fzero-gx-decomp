@@ -778,7 +778,7 @@ void fn_1_15C36C(void) {
     u8 mask;
     u8 flags;
     s32 hit;
-    f32 values[4];
+    f32 values[6];
     f32 *output;
 
     index = fn_1_5910();
@@ -1012,7 +1012,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
     else if (lbl_1_bss_3C30.unk_0 & 0x4000000) start = 0;
     else start = 300;
 
-    entry = (PlayerRecord *)((u8 *)&lbl_1_bss_3C30 + ((Player *)fn_1_86254(arg1))->index * 0xA0 + LAYOUT_OFFSETOF(Obj3C30, unk_D4));
+    entry = (PlayerRecord *)((u8 *)&lbl_1_bss_3C30 + ((Player *)fn_1_86254(arg1))->index * sizeof(GamePlayer) + LAYOUT_OFFSETOF(Obj3C30, unk_D4));
     height = (fn_1_486C4(0x941D) >> 1) & 0x7FFF;
     width = fn_1_486C4(0x941D);
     fn_1_156218(lbl_1_bss_3C30.unk_6, &rank1, &rank2, &rank3);
@@ -1109,7 +1109,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
     }
 
     if (lbl_1_bss_3C30.unk_5 == 2) {
-        entry2 = (PlayerRecord *)((u8 *)&lbl_1_bss_3C30 + ((Player *)fn_1_86254(arg1))->index * 0xA0 + LAYOUT_OFFSETOF(Obj3C30, unk_D4));
+        entry2 = (PlayerRecord *)((u8 *)&lbl_1_bss_3C30 + ((Player *)fn_1_86254(arg1))->index * sizeof(GamePlayer) + LAYOUT_OFFSETOF(Obj3C30, unk_D4));
         bad = 0;
         fn_1_12EF80(lbl_1_bss_3C30.unk_6, &a, &b);
         best = lbl_1_bss_3C30.unk_1464;

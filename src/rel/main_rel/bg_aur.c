@@ -4,6 +4,7 @@
 #include "rel/main_rel/sel_static_disp_work.h"
 #include "rel/main_rel/coli_course.h"
 #include "layout_check.h"
+#include "fzgx_layout.h"
 
 extern void OSPanic(const char *, int, const char *, ...);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
@@ -165,7 +166,11 @@ s32 fn_1_15176C(s32 type, AurObj *obj) {
 int fn_1_151AF0(void *arg0, int mode, void *arg2, uptr arg3, uptr arg4, void *arg5) {
     u8 local_8[4];
     u8 local_c[8];
+#if FZGX_RETAIL_LAYOUT
     u8 local_14[12];
+#else
+    uptr local_14[2];  /* the JPEG context holds two pointers */
+#endif
 
     if (fn_8003BE1C(arg0, local_c) == 0) {
         return 0;

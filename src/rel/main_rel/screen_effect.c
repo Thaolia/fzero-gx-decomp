@@ -2017,7 +2017,11 @@ void fn_1_77238(void) {
 
 void fn_1_772E0(void) {
     f32 first[16];
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
     f32 second[8];
+#else
+    f32 second[12];  /* lbl_8006D784 writes a 3x4 matrix; retail's 8-float local is short of it */
+#endif
     f32 values[6];
 
     lbl_8006D784(&first[4]);

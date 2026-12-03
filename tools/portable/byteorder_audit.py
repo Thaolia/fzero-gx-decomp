@@ -34,6 +34,14 @@ USR over every file scanned (definitions, views and reads live in different file
               a byte-colour/narrow pointer (or the reverse), the call site's declaration saying otherwise
               (alloc_b.c: `extern void fn_8006CDFC(u32 *)` against `fn_8006CDFC(GXColor *)`)
   B-f64union  a union of a double and a word array/struct (`.hi/.lo`, `u32 w[2]`) other than FzgxF64Words
+  D-model     big-endian GMA model data used natively (a1646b47/7e955c43: accessory.c, bg_cas_d.c, bg_san.c, cloth.c).
+              Model pointers are the results of fn_80077B14/fn_80077B64 (MODEL_SEEDS), the variables passed to them,
+              and what is derived from those (flow-insensitive, per function). Reported: reads (`high`) and stores
+              (`medium`) of 2+ byte numbers through them, copies of records holding numbers (`medium`), and the
+              pointer handed to a vector/matrix helper (`mathutil_*`, `fn_8006E*`, any callee taking a Vec3/f32
+              pointer; `high`) without FZGX_BE*/a `*_model` wrapper. False-positive classes: a model pointer
+              the loader already converted (host-order copy in a scratch buffer), callees not defined here that
+              convert inside (not visible), model buffers reached by another route (missed).
 
 Disc data read natively through pointers into loaded files is the D check of lp64_audit.py (not repeated).
 Each finding carries `sev`: `high` (initialiser evidence for the object, or a double split read), `medium`
@@ -362,8 +370,190 @@ def primer_lines(path):
     return out
 
 
+MODEL_SEEDS = {"fn_80077B14", "fn_80077B64"}     # GMA model: vertex array / vertex count pointer (the callers' `model`)
+MODEL_HELPER = re.compile(r"^(mathutil_\w+|fn_8006E\w*|lbl_8006E\w*|PSVEC\w*|PSMTX\w*|VEC\w*|MTX\w*)$")
+ARITH = {ci.BinaryOperator.Add, ci.BinaryOperator.Sub}
+ASSIGNS = {ci.BinaryOperator.Assign, ci.BinaryOperator.AddAssign, ci.BinaryOperator.SubAssign,
+           ci.BinaryOperator.OrAssign, ci.BinaryOperator.AndAssign, ci.BinaryOperator.XorAssign,
+           ci.BinaryOperator.ShlAssign, ci.BinaryOperator.ShrAssign, ci.BinaryOperator.MulAssign,
+           ci.BinaryOperator.DivAssign}
+
+
+def wide_record(t):
+    """A record with a float or a 2+ byte integer member (a copy of it moves host-order numbers)."""
+    t = strip_arr(t)
+    if t.kind == TK.RECORD:
+        return any(wide_record(f.type) for f in t.get_fields())
+    return (t.kind in INTKINDS and size(t) >= 2) or t.kind in FLOATKINDS
+
+
+def model_scan(tu, path, pool_lines):
+    """D-model: per function, a flow-insensitive taint of the pointers that reach a GMA model buffer
+    (the result of fn_80077B14/fn_80077B64, a variable passed to them as the model handle, and what is
+    derived from those by assignment, `+`/`-`, casts, `&p->m`, `p[i]`). Findings are reads and stores of
+    2+ byte numbers through such a pointer, copies of records holding numbers, and calls that hand the
+    model pointer to a vector/matrix helper (read host-order floats) -- all without FZGX_BE*."""
+    found = []
+    ctx = {}
+
+    def line_of(n):
+        l = n.location
+        return (str(l.file) if l.file else "?", l.line)
+
+    def text_at(f, ln):
+        ls = linecache.getlines(f)
+        return ls[ln - 1] if 0 < ln <= len(ls) else ""
+
+    def tp(e, T):
+        e = strip_all(e)
+        if e is None:
+            return False
+        k = e.kind
+        if k == K.DECL_REF_EXPR:
+            r = e.referenced
+            return r is not None and r.kind in (K.VAR_DECL, K.PARM_DECL) and key_of_decl(r) in T
+        if k == K.CALL_EXPR:
+            return e.spelling in MODEL_SEEDS
+        if k == K.BINARY_OPERATOR and e.binary_operator in ARITH:
+            return any(tp(c, T) for c in kids(e))
+        if k == K.UNARY_OPERATOR and is_addr(e):
+            c = kids(e)
+            return bool(c) and lbase(c[0], T)
+        if k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) and canon(e.type).kind in ARRKINDS:
+            return lbase(e, T)
+        return False
+
+    def lbase(e, T):
+        e = strip_all(e)
+        if e is None:
+            return False
+        k = e.kind
+        c = kids(e)
+        if k == K.MEMBER_REF_EXPR and c:
+            return tp(c[0], T) if canon(c[0].type).kind == TK.POINTER else lbase(c[0], T)
+        if k == K.ARRAY_SUBSCRIPT_EXPR and c:
+            return lbase(c[0], T) if canon(c[0].type).kind in ARRKINDS else tp(c[0], T)
+        if k == K.UNARY_OPERATOR and is_deref(e) and c:
+            return tp(c[0], T)
+        return False
+
+    def taint(fn):
+        """Variables holding model pointers. A variable counts only if every assignment to it is model-derived
+        (flow-insensitive, so a register-like local reused for other data is not tainted), or, for a model
+        handle (an argument of fn_80077B14/fn_80077B64), if it is assigned at most once."""
+        assigns, handles = {}, set()
+        for n in fn.walk_preorder():
+            if n.kind == K.VAR_DECL:
+                c = kids(n)
+                if c and canon(n.type).kind != TK.RECORD:
+                    assigns.setdefault(key_of_decl(n), []).append(c[-1])
+            elif n.kind == K.PARM_DECL:
+                assigns.setdefault(key_of_decl(n), []).append(None)
+            elif n.kind == K.BINARY_OPERATOR and n.binary_operator == ci.BinaryOperator.Assign:
+                c = kids(n)
+                l = strip_all(c[0]) if len(c) == 2 else None
+                if l is not None and l.kind == K.DECL_REF_EXPR and l.referenced is not None and \
+                        l.referenced.kind in (K.VAR_DECL, K.PARM_DECL):
+                    assigns.setdefault(key_of_decl(l.referenced), []).append(c[1])
+            elif n.kind == K.CALL_EXPR and n.spelling in MODEL_SEEDS:
+                a = list(n.get_arguments())
+                r = strip_all(a[0]) if a else None
+                if r is not None and r.kind == K.DECL_REF_EXPR and r.referenced is not None and \
+                        r.referenced.kind in (K.VAR_DECL, K.PARM_DECL):
+                    handles.add(key_of_decl(r.referenced))
+        T = {h for h in handles if len(assigns.get(h, [])) <= 1}
+        for _ in range(6):
+            grown = False
+            for k, rhs in assigns.items():
+                if k in T:
+                    continue
+                real = [r for r in rhs if r is not None]
+                if real and len(real) == len(rhs) and any(tp(r, T) for r in real) and \
+                        all(tp(r, T | {k}) for r in real):
+                    T.add(k)
+                    grown = True
+            if not grown:
+                break
+        return T
+
+    def safe_callee(n):
+        d = n.referenced.get_definition() if n.referenced is not None else None
+        if d is None or d.extent.start.file is None:
+            return False
+        a, b = d.extent.start, d.extent.end
+        txt = "".join(linecache.getlines(a.file.name)[a.line - 1:b.line])
+        return bool(SAFE_BODY.search(txt) or SKIP_LINE.search(txt) or re.search(r"\w_model\s*\(", txt))
+
+    def emit(n, kind, sev, fn, what):
+        f, ln = line_of(n)
+        if SKIP_LINE.search(text_at(f, ln)) or (f == path and ln in pool_lines):
+            return
+        found.append({"sev": sev, "file": f, "line": ln, "sym": fn.spelling, "kind": kind, "what": what})
+
+    def visit(n, parents, T, fn):
+        k = n.kind
+        ty = canon(n.type)
+        if k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) or (k == K.UNARY_OPERATOR and is_deref(n)):
+            if ty.kind != TK.POINTER and lbase(n, T):
+                i = len(parents) - 1
+                while i >= 0 and parents[i].kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
+                    i -= 1
+                p = parents[i] if i >= 0 else None
+                pc = kids(p) if p is not None else []
+                strip_p = [strip_all(x) for x in pc]
+                lhs = p is not None and p.kind == K.BINARY_OPERATOR and p.binary_operator == ci.BinaryOperator.Assign \
+                    and strip_p and strip_p[0] is not None and strip_p[0].hash == n.hash
+                addr = p is not None and p.kind == K.UNARY_OPERATOR and is_addr(p)
+                nested = p is not None and (p.kind in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) or
+                                            (p.kind == K.UNARY_OPERATOR and is_deref(p)))
+                if not addr and not nested:
+                    if (ty.kind in INTKINDS and size(ty) >= 2) or ty.kind in FLOATKINDS:
+                        emit(n, "store" if lhs else "read", "medium" if lhs else "high", fn,
+                             f"{'store to' if lhs else 'read of'} a {ty.spelling} in a GMA model buffer without FZGX_BE*")
+                    elif ty.kind == TK.RECORD and wide_record(ty):
+                        other = [x for x in strip_p if x is not None and x.hash != n.hash]
+                        both = p is not None and p.kind == K.BINARY_OPERATOR and p.binary_operator == \
+                            ci.BinaryOperator.Assign and other and lbase(other[0], T)
+                        if not both and (p is not None and (p.kind == K.BINARY_OPERATOR and
+                                                            p.binary_operator == ci.BinaryOperator.Assign
+                                                            or p.kind in (K.VAR_DECL, K.CALL_EXPR))):
+                            emit(n, "copy", "medium", fn, f"copy of a {ty.spelling} to/from a GMA model buffer "
+                                 "(host-order members) without FZGX_BE_*")
+        elif k == K.CALL_EXPR and n.spelling not in MODEL_SEEDS and not n.spelling.endswith("_model") \
+                and n.spelling not in SAFE_NAMES:
+            args = list(n.get_arguments())
+            hit = [a for a in args if canon(a.type).kind in (TK.POINTER,) + ARRKINDS and tp(a, T)]
+            if hit and not safe_callee(n):
+                helper = bool(MODEL_HELPER.match(n.spelling))
+                if not helper and n.referenced is not None:
+                    for i, a in enumerate(args):
+                        if a in hit and i < len(list(n.referenced.get_arguments())):
+                            pt = canon(list(n.referenced.get_arguments())[i].type)
+                            if pt.kind == TK.POINTER:
+                                q = canon(pt.get_pointee())
+                                if q.kind in FLOATKINDS or (q.kind == TK.RECORD and wide_record(q)):
+                                    helper = True
+                if helper:
+                    emit(n, "helper", "high", fn,
+                         f"model pointer passed to {n.spelling} (reads/writes host-order numbers; use a *_model wrapper)")
+        for c in n.get_children():
+            if c.kind != K.TYPE_REF:
+                visit(c, parents + [n], T, fn)
+
+    for fn in tu.cursor.get_children():
+        if fn.kind == K.FUNCTION_DECL and fn.is_definition() and fn.location.file is not None \
+                and str(fn.location.file) == path:
+            T = taint(fn)
+            if not T and not any(n.kind == K.CALL_EXPR and n.spelling in MODEL_SEEDS for n in fn.walk_preorder()):
+                continue
+            for b in kids(fn):
+                if b.kind == K.COMPOUND_STMT:
+                    visit(b, [fn], T, fn)
+    return found
+
+
 def scan_file(tu, path):
-    out = {"vars": [], "skipped": 0, "path": path, "defs": [], "views": [], "calls": [], "params": {}, "numeric": [], "edges": [], "reads": {}, "unions": [],
+    out = {"vars": [], "skipped": 0, "path": path, "defs": [], "views": [], "calls": [], "params": {}, "numeric": [], "edges": [], "reads": {}, "unions": [], "model": [],
            "errors": sum(1 for d in tu.diagnostics if d.severity >= 3)}
     defs = Defs()
     seen = set()
@@ -667,6 +857,7 @@ def scan_file(tu, path):
             for lv in c.walk_preorder():
                 if lv.kind == K.VAR_DECL and lv.storage_class == ci.StorageClass.STATIC:
                     visit_var(lv)
+    out["model"] = model_scan(tu, path, pool_lines)
     out["vars"] = [v for v in defs.vars.values() if v["words"] or v["wrapped"]]
     out["defs"] = [dict(key=k, **v) for k, v in defs.o.items() if v["words"] or v["wrapped"] or v["data"]]
     out["reads"] = {k: v for k, v in reads.items() if not v["local"] or k in edge_dsts}
@@ -880,6 +1071,9 @@ def merge(results):
         for u in r["unions"]:
             add("B-f64union", "high", u["file"], u["line"], u["type"],
                 f"union of a double and a word view `{u['member']}` (use FzgxF64Words) in {u['func']}")
+    for r in results:
+        for m in r["model"]:
+            add("D-model", m["sev"], m["file"], m["line"], m["sym"], f"{m['what']} [{m['kind']}]")
     reads = {}
     for r in results:
         for k, v in r["reads"].items():

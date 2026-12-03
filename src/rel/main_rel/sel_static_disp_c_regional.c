@@ -615,6 +615,7 @@ u32 fn_1_14D6D8(s16 index) {
 /* fzgx:end fn_1_14D6D8 */
 
 /* fzgx:begin fn_1_14D728 noprologue */
+#include "rel/main_rel/fmi_swap.h"
 typedef struct { uptr values[75]; } InitTable;
 
 void fn_1_14D728(Source *source, StaticDispRecord *displays) {
@@ -656,6 +657,7 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
                 char buffer[0x20];
                 sprintf(buffer, data + 0x135c, ((table.values)[index]));
                 fn_1_12A7C4(buffer, current.value->text, 0x320);
+                FZGX_FMI_SWAP(current.value->text);
             }
         }
         index_ptr.value++;

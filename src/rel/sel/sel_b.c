@@ -316,7 +316,7 @@ struct fn_10_D044_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 /* fn_10_D044 */
 struct fn_10_D044_lbl_1_bss_8B3A0 {
     s16 unk_0;
-    u8 pad_2[0x13E];
+    u8 pad_2[0x13E + 2 * (sizeof(void *) - 4)]; /* lbl_1_bss_8B3A0's pointer at 0xA4 widens */
     u32 unk_140;
     u8 pad_144[0x2];
     s16 unk_146;
@@ -723,7 +723,7 @@ struct fn_10_18A50_Arg0 {
     s16 unk_8C;
     u8 pad_8E[0x10];
     u8 unk_9E;
-    u8 pad_9F[0x41];
+    u8 pad_9F[0x41 + 2 * (sizeof(void *) - 4)];
     u32 unk_E0[4];
 };
 /* fn_10_D5D4 */
@@ -810,7 +810,7 @@ typedef struct SelDrawState {
     s16 unk_0;
     u8 pad_2[0x90];
     s16 unk_92;
-    u8 pad_94[0xAC];
+    u8 pad_94[0xAC + 2 * (sizeof(void *) - 4)];
     u32 flags;
     u8 pad_144[0x2];
     s16 unk_146;
@@ -1144,7 +1144,7 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x9E];
     u8 player; /* 0x9E */
-    u8 pad_9F[0x41];
+    u8 pad_9F[0x41 + 2 * (sizeof(void *) - 4)];
     u32 unk_E0[4];
     u32 unk_F0[8];
     s32 unk_110[4];
@@ -1381,7 +1381,7 @@ typedef struct SelCupState {
     s16 unk_8C;
     u8 pad_8E[0x10];
     u8 player;
-    u8 pad_9F[0x41];
+    u8 pad_9F[0x41 + 2 * (sizeof(void *) - 4)];
     u32 unk_E0[4];
     u32 unk_F0[4];
     s32 unk_100[4];
@@ -1402,7 +1402,7 @@ struct Sig_fn_10_18A50_fn_10_18A50_Arg0 {
     s16 unk_90;
     u8 pad_92[0xC];
     u8 unk_9E;
-    u8 pad_9F[0x41];
+    u8 pad_9F[0x41 + 2 * (sizeof(void *) - 4)];
     u32 unk_E0[4];
 };
 /* fn_10_15B20 */
@@ -1726,7 +1726,7 @@ typedef struct Sig_fn_10_C258_SelContext {
     u8 *entries;
 } Sig_fn_10_C258_SelContext;
 /* fn_10_1AD5C */
-typedef struct { u32 flags; f32 x,y,z,sx,sy; u8 pad18[0x18]; u32 mode; u8 pad34[0x24]; } Desc;
+typedef struct { u32 flags; f32 x,y,z,sx,sy; u8 pad18[0x18]; u32 mode; u8 pad34[sizeof(FontDrawPacket) - 0x34]; } Desc;
 /* fn_10_1AD5C */
 typedef GameLink Config;
 /* fn_10_1AD5C */

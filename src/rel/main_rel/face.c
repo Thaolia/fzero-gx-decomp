@@ -139,7 +139,7 @@ void fn_1_D1848(void) {
 
     
     fn_1_D2F50();
-    fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8 = fn_1_4630(lbl_801A6410, 0x258, lbl_1_data_3DA2C, 0x15F);
+    fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8 = fn_1_4630(lbl_801A6410, 6 * sizeof(Obj_1_bss_7ACD8_Target), lbl_1_data_3DA2C, 0x15F);
     fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8 = 0;
     idx = fn_1_86624();
     fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 = idx;

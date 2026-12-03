@@ -5,6 +5,7 @@
 #include "rel/main_rel/shadowmap.h"
 #include "rel/main_rel/loadfile.h"
 #include "mmu_addr.h"
+#include "rel/main_rel/fmi_swap.h"
 #define lbl_1_bss_6D820 globals_h_6D820
 #define lbl_1_bss_6D838 globals_h_6D838
 #include "rel/main_rel/globals.h"
@@ -5631,6 +5632,7 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
         fn_1_80294_name(fmi, id, common);
         sprintf((void *)fmi, (void *)lbl_1_data_20574, fmi);
         fn_1_12A7C4(fmi, car, 0x320);
+        FZGX_FMI_SWAP(car);
     }
     if (car->limit != 0 && car->parts == NULL) {
         car->parts = fn_1_45D0(lbl_801A6410, car->limit * 0x30, (void *)lbl_1_data_1FFF0, 0x4C0);

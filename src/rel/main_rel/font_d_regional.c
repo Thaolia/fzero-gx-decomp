@@ -7,6 +7,7 @@
 #include "runtime/va_list.h"
 #include "font.h"
 #include "rel/main_rel/objput_node.h"
+#include "rel/main_rel/objput_file.h"
 
 typedef struct FontParams {
     u8 unk_00[0x30];
@@ -122,7 +123,7 @@ extern void fn_80077E7C(void *value);
 extern void fn_80077F8C(void *value);
 extern void fn_800749B0(s32 arg0, void *arg1);
 extern const f32 lbl_1_rodata_28AC;
-extern u8 lbl_1_bss_6C7DC[100];
+extern u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE];
 extern u8 *fn_1_565E8(void);
 extern void fn_1_565F4(void);
 extern void fn_80070D60(void (**callbacks)(void));
@@ -323,7 +324,7 @@ u32 lbl_1_bss_6C79C;
 f32 fzgx_obj_lbl_1_bss_6C7A0;
 InitSettings fzgx_obj_lbl_1_bss_6C7A4;
 lbl_1_bss_6C7CC_t fzgx_obj_lbl_1_bss_6C7CC;
-u8 lbl_1_bss_6C7DC[100];
+u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE] OBJPUT_FILE_ALIGN;
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

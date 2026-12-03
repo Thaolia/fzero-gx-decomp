@@ -1808,7 +1808,7 @@ void fn_1_DA3A0(void *arg0) {
      v16 += 2;
      v17++;
      v19 = v1 + ((v18 << 6) + 12);
-     ((struct VertexLocal *)v1)[v18].normal = loc_8;
+     FZGX_BE_WORD3_ASSIGN(((struct VertexLocal *)v1)[v18].normal, loc_8);
     }
     v2++;
     v3 += 68;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/loadfile.h"
+#include "rel/main_rel/objput_file.h"
 #include "rel/main_rel/objput_node.h"
 
 /* Object put: queues model draws into the depth ordering table (ord_tbl.c) together with the render
@@ -86,7 +87,7 @@ u32 lbl_1_bss_6C79C;
 f32 lbl_1_bss_6C7A0;
 ObjPutState lbl_1_bss_6C7A4;
 ObjPutLights lbl_1_bss_6C7CC;
-u8 lbl_1_bss_6C7DC[100];
+u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE] OBJPUT_FILE_ALIGN;
 
 /* fzgx:begin fn_1_55118 */
 static inline void init_state(ObjPutState *state) {

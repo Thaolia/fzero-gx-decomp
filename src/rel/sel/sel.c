@@ -1042,7 +1042,7 @@ struct S8B3A0 {
     u32 unk_98;
     u8 pad_9C[2];
     u8 unk_9E;
-    u8 pad_9F[0xA1];
+    u8 pad_9F[0xA1 + 2 * (sizeof(void *) - 4)]; /* lbl_1_bss_8B3A0's pointer at 0xA4 widens: unk_140 follows it */
     u32 unk_140;
 };
 
@@ -1229,7 +1229,7 @@ struct fn_10_8BB8_lbl_1_bss_8B3A0 {
     u32 unk_98;
     u8 pad_9C[2];
     u8 unk_9E;
-    u8 pad_9F[0xA1];
+    u8 pad_9F[0xA1 + 2 * (sizeof(void *) - 4)];
     u32 unk_140;
 };
 

@@ -38,6 +38,15 @@ extern volatile u32 lbl_1_data_5184;  /* fzgx-allow: S2 volatile keeps the verif
 extern u8 lbl_1_bss_1800[];
 #endif
 
+#ifdef __MWERKS__
+#define SOM_FAIL 0
+#else
+/* Both callers read the result right away (retail would fault on 0): a failed load reports a
+ * decoded size of 0 through a valid address instead. */
+static u32 fn_1_1304C_zero;
+#define SOM_FAIL (fn_1_1304C_zero = 0, &fn_1_1304C_zero)
+#endif
+
 /* LZSS decoder: 4 KB ring buffer, 12-bit offsets, 4-bit lengths (threshold 2). */
 u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     u32 size;
@@ -74,11 +83,24 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     if (image != 0) {
         fn_80008BA8(&file, image, sizeof(LoadFile));
     } else if (fn_1_45730(source->path, &file) == 0) {
-        return 0;
+        return SOM_FAIL;
     }
 
     buffers[0] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x243);
     buffers[1] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x244);
+#ifndef __MWERKS__
+    /* fn_1_45D0 returns NULL when heap 2 is out of memory; retail streams into it regardless. */
+    if (buffers[0] == NULL || buffers[1] == NULL) {
+        if (buffers[0] != NULL) {
+            fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);
+        }
+        if (buffers[1] != NULL) {
+            fn_1_46B4(lbl_801A6410[0], buffers[1], (const char *)&lbl_1_data_5188, 0x277);
+        }
+        fn_1_45850(&file);
+        return SOM_FAIL;
+    }
+#endif
 
     header[0] = fn_1_1361C(&file, buffers) << 24;
     header[0] |= fn_1_1361C(&file, buffers) << 16;
@@ -98,7 +120,13 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     end = __lwbrx(header, 0) + 8;
     size = __lwbrx(header, 4);
     if (end == 0 || size == 0) {
-        return 0;
+#ifndef __MWERKS__
+        /* retail leaks the file and both buffers here; heap 2 is small enough to notice */
+        fn_1_45850(&file);
+        fn_1_46B4(lbl_801A6410[0], buffers[1], (const char *)&lbl_1_data_5188, 0x277);
+        fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);
+#endif
+        return SOM_FAIL;
     }
 
     out = dst;

@@ -111,6 +111,34 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   instead of running `configure.py` (~20 s), and compiles the units in parallel: a file checks in
   well under a second. `--configure` keeps the old full regeneration.
 
+- **`portcheck.py [FILE...]`** runs every per-change check at once on the changed files (default:
+  `git diff HEAD` plus untracked files under `src/` and `include/`): it expands headers to every
+  includer (transitively), runs `unitcheck.py` once on all of them, `regcheck.py` on the affected TUs of
+  `regional_fragments.json`, `gccone.sh --warn` (only warnings absent from the HEAD text fail) and the
+  PPC32 clang probe (a failure the HEAD text already has does not count); `--lint` adds lint, `--dry-run`
+  lists the affected files, `--skip unit,reg,gcc,ppc`. One summary table, exit 1 on any failure.
+- **Crash-class audits** (each finds its reference request on the text before the fix, and not on HEAD):
+  - `stack_audit.py` (M-103): `&local` handed to a callee that writes (S-write) or reads (S-read) more
+    bytes than the local holds; the callee's extent comes from its body, followed through pass-through
+    callees, else from its prototype (S-proto). `TREE.c=OLD.c` swaps in an older text.
+  - `stride_audit.py` (M-106, M-097, the 0xA20 static display sets): a pointer-holding record's PowerPC
+    size used as a literal stride (R-stride), allocation/memset/memcpy size (R-alloc) or buffer size
+    (R-buffer), ranked by how directly the record is named; `--all` shows the weak matches.
+  - `evalorder_audit.py` (M-102, rob.c's two RNG draws, bg_cas.c's `unk_4--`): clang's `-Wunsequenced`
+    (E-unseq), an operand that assigns what another operand of the same call or operator reads
+    (E-arg-assign), two operands calling functions whose global side effects meet (E-arg-calls).
+  - `overlay_audit.py` (M-098, M-106): views of one object, parsed for PowerPC and AArch64: members disjoint
+    on PowerPC that overlap on LP64 (O-overlap), one PowerPC byte at two host offsets (O-shift), a view
+    past the host definition (O-size), externs whose sizes disagree on LP64 only (O-decl); `--rev REV`
+    reads the files from a revision.
+  - `handle_audit.py` (M-104, M-096): a 32-bit handle widened to a pointer without `FZGX_MMU_ADDR`
+    (H-widen), a pointer stored in 32 bits (H-narrow), a hook storing a 32-bit parameter that indirect
+    calls fill with a pointer (H-hook), one member read both ways (H-mixed); `--min-conf med` is the list
+    worth reading.
+  - `byteorder_audit.py` D-model (a1646b47): big-endian GMA model data (models from `fn_80077B14`/
+    `fn_80077B64`) read or written natively, or handed to vector helpers instead of their `*_model`
+    wrappers.
+
 ## Verifying a change
 
 You can verify without a USA disc image:
@@ -163,6 +191,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `TBD` | M-101 and the Pending items, round r125 (10 `port-fixer` lots plus a heap-2 follow-up). M-101 (found by the port): objput.c's `lbl_1_bss_6C7DC`, the file slot `fn_1_565E8` hands to the avload callbacks, was a 100-byte `u8` array used as a `LoadFile` (0x80 on LP64); every `fn_1_45730` open wrote its `LoadEntry` over `lbl_1_bss_64710`, the order table (new `objput_file.h`: `sizeof(LoadFile)` outside the retail layout, objput.c and font_d_regional.c). M-105: som.c `fn_1_1304C` fails cleanly when a 0x8000 buffer cannot be allocated (it frees the other one and closes the file; callers read 0 through `SOM_FAIL`), mdlload.c `fn_1_D3768`/`fn_1_D3A4C` test NULL on the host; the shortage itself is heap 2 being full. .fmi machine images: the 14 joint positions are byte-swapped once after loading (`fmi_swap.h`, car.c `fn_1_80294`, sel_static_disp_c.c(+regional) `fn_1_14D728`). New audits (see Tools): `portcheck.py`, `stack_audit.py`, `stride_audit.py`, `evalorder_audit.py`, `overlay_audit.py`, `handle_audit.py`, byteorder_audit D-model. Their findings fixed: locals short of what the callee writes (render_util.c `GXGetProjectionv` 7 floats, SISteering.c `SIGetResponse` 2 words, bg_win.c, mwsfdset.c `fn_12_3A018` 64 bytes, bg_aur.c's JPEG context of two pointers, sel_b.c `Desc` as a `FontDrawPacket`, screen_effect.c `fn_1_772E0`'s 3x4 matrix (device), accessory_b.c's `"Staff\nGhost"` written past its end by `fn_1_129D9C` (was `const`; device)); PowerPC strides (perf.c `PerfFrame`, face.c, bg_win.c `GamePlayer`, customize `_prolog.c` `StaticDispSet` x7); sel.c/sel_b.c's seven local views of `lbl_1_bss_8B3A0` skipped the pointer at 0xA4 (members after it 8 bytes low); the AI DMA callback (`fn_8001DF00`, `lbl_801A69A4`) passed through a `BOOL` (Pad.c, AXOut.c); bg_san.c `fn_1_DA3A0` normals into the big-endian model. `lbl_1_bss_38458.unk_8` checked consistent (a pointer to handles). Devices 833 -> 835. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `eaa11d5f` | M-106: lg.c's controller entries (`Fn8006B048Entry`, 4 in `lbl_80199670`) hold `LGFFData` in a 0x11F8-byte `data_50`, but `LGFFData` is 0x1508 bytes on LP64 (its pointers and the 64 `LGEffect.owner` pointers), so every init wrote 0x310 bytes into the next entry and past the table (lg.c's and avdisp's globals, and in some links lg_view's `lbl_801A6CAC` hook: the layout-dependent 0xFF boot fault). Outside the retail layout `data_50` is `LG_FF_DATA_SIZE` (0x1508, asserted against `sizeof(LGFFData)`), every stride is `LG_ENTRY_SIZE` (0x1248 under retail, `sizeof(Fn8006B048Entry)` = 0x1558 elsewhere) and data/lbl_80199670.c holds four host entries (hand-owned). No device. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `a1646b47` | The Pending items, round r120 (10 `port-fixer` lots plus a M-105 follow-up). Big-endian GMA model data: ~52 accessory.c sites (normals, vertex positions written by `fn_8006E250`/`lbl_8006E1B0`, hair counts and distances) through `fn_8006E250_model`, `lbl_8006E1B0_model`, `mathutil_vec_sq_distance_model` (the original calls under MWCC), bg_cas_d.c `fn_1_10161C`/`fn_1_1018BC` flags and skin writes. Static display sets were allocated or stepped with the PowerPC 0xA20 (0xA80 on LP64: ghost.c heap overflow, archive.c, bg_cas_c.c, custom_memcard.c, interview.c; ghost.c's burner descriptor offset). Stack writes: coli_b.c quaternions into 12-byte locals, TRK `size_t` into a `u32`, mwsfdset.c's 64-byte MovieData result view, font.c `fn_1_48D80`'s four corners copied into one `Vec3[4]` around `fn_1_492F0` (device), sprite.c `SpriteAvState.origin[4]`. Pointer slots and strides: customize.c/_prolog.c pool pointer, sel.c `unk_A4`, sel_static_disp.c string table stride and `fn_1_1418EC`'s width table (`lbl_1_rodata_923C` as six `u16`), memcard.c `lbl_1_bss_7A380`, custom_memcard.c string tables, effect_car.c `sp[3]`, `CarTexList.unk_8` (`void *`), AXVPB.c `fn_80022BF4` and fn_800206FC.c `fn_80020800` walk voices through handles, ax_rna.c `SJCK.len`, `__DVDThreadQueue` and `lbl_80190C7C` host definitions, rob.c `fn_1_97174` count, get_line.c and toolkit_b.c CarBody/Car offsets. Undefined order: rob.c's two RNG draws in one call, bg_cas.c's unsequenced `unk_4--` (device). view_audit learns more classes (61 -> 11 bad, all triaged; M-080..M-091 still found); lp64_audit src/dol 50 -> 49, src/rel 84 all cleared. Devices 827 -> 833. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `0eaede7a` | M-104: background.c `fn_1_9D93C` stored the stage object's 32-bit handle (`*arg1`, from its record) into `lbl_1_data_2A7E0.unk_7C`/`unk_80`, which `fn_1_9DB04` dereferences (`lbl_8006E1B0(unk_7C + 8)`): both store `FZGX_MMU_ADDR(*arg1)`. Shared block: the sprite order list (`OrdTblWork.order`) ran past the three 0x400-byte cache blocks of `fn_800702E4(3)` into avdisp's buffer on the host (0x958..0x1158); outside the retail layout it lives in ord_tbl.c's `fzgx_ord_tbl_order[0x400]`, sprite.c reads it through `ORD_TBL_ORDER()` (the member under retail), and a static assert keeps `OrdTblWork` within 0xC00. No device. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
@@ -302,15 +331,15 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- M-101: 16 bytes {2.0f, a per-frame countdown, two words} land at `&lbl_1_bss_64710[0]+8` (= `&entries[1]` at the PowerPC 8-byte node stride)
-  before the draw pass; the writer is not identified (it is no draw callback of that frame and not background.c's split; the port saw it
-  appear between main-thread calls, so probably another thread: ADX, AX callback, perf alarm, DVD callbacks).
-- M-105: som.c:281 passes `b[SOM_BUFFER]` NULL as the ARStartDMA destination (fn_1_1361C <- fn_1_1304C <- fn_1_12F78 <- fn_1_D3768); the
-  `SomSource`/`Obj_1_bss_3B30` layouts agree on the host, so the NULL comes from a failed or overwritten buffer slot.
-- .fmi machine files are loaded raw into `Car` (car.c `fn_1_80294`) and custom part records: their floats (burner descriptors, joints) are
-  big-endian and read natively.
-- `lbl_1_bss_38458` (`init/efcmdl.gma`): `unk_8` is read as a pointer by bg_san_c.c, ptclput.c and effect.c and as a 32-bit handle elsewhere.
-- som.c `fn_1_1304C` returns 0 when the file fails to open and live_camera.c `fn_1_12F78`/`fn_1_12FD4` dereference it (retail behaviour).
+- M-105: heap 2 (0x630000 bytes on the port) is 97.5% full at race setup; `fn_1_36330` takes two sub-heaps of retail sizes (~12.8 MB in a
+  normal race) from it. A free cell is also overwritten once during stage setup (concurrent with the main thread: suspect an async DVD read
+  into a freed buffer). Not found on the decomp side yet; som.c now fails cleanly instead of DMAing to NULL.
+- heap.c `fn_80009CD4` (block resize): when the lower neighbour is free, `DLInsert` merges the block into it and the code keeps using
+  `cell` as a free cell (port's reading; not called before the M-105 crash). To compare with retail before any change.
+- ghost.c `+= 0x620` over a `[5][1568]` view of `GhostBss` that overlaps other members; profile.c `elem += 1256` (`ProfileObjSlot`).
+- sel_b.c `fn_10_1E9CC` indexes `LocalObj.a[]` in PowerPC words and passes `&a[2]`/`&a[11]` to `fn_10_1EF04` (0x30-byte Arg on LP64).
+- overlay_audit leftovers: archive.c `archive_state` views (`handle` at 0x78 vs 0x90), `lbl_1_data_2ABAC` `unk_8`/`at_8`, `lbl_1_bss_38460`
+  (`cloth.h` 0x28 vs story_mode.c 0x38, no host definition), `lbl_8_data_95B8` (0x108 vs 0xD0).
 - view_audit: 11 bad rows, all triaged harmless; lp64_audit src/dol: 49 rows cleared or left with reason.
 - motasglist.c `fn_1_41BDC` returns the list itself as a `MotaTrack *` in retail's error case (one V-cast row, kept).
 - AIFF/AU PCM keep retail's value (the byte-swapped big-endian sample); if the port hears them wrong, that is retail's

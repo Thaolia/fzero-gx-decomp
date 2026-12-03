@@ -351,7 +351,7 @@ void fn_80008204(GXColor *color) {
 }
 
 void fn_800084E8(void *texture, RenderRect *rect) {
-    f32 viewport[6];
+    f32 viewport[7];
     f32 sx;
     f32 sy;
     f32 z;

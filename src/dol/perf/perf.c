@@ -267,9 +267,9 @@ u32 fn_8003D918(u32 arg0, u32 arg1, u32 arg2, PerfAllocFn arg3, u32 arg4, u32 ar
     lbl_801A6C58[0] = arg1;
     lbl_801A6C54 = arg2;
     lbl_801A6C50 = arg0;
-    size = arg1 * 16 + arg1 * (arg0 * 0xb0);
+    size = arg1 * sizeof(PerfFrame) + arg1 * (arg0 * 0xb0);
     size += arg2 * 16;
-    lbl_801A6C4C = (PerfFrame *)arg3(arg1 * 16);
+    lbl_801A6C4C = (PerfFrame *)arg3(arg1 * sizeof(PerfFrame));
     for (i = 0; i < lbl_801A6C58[0]; i++) {
         lbl_801A6C4C[i].entries = (PerfEntry *)lbl_801A6C34(arg0 * 0xb0);
         lbl_801A6C4C[i].unk04 = 0;

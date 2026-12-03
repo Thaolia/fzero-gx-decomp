@@ -99,7 +99,7 @@ extern s32 fn_80028DD0(void);
 extern void DSPInit(void);
 extern void DSPAddTask(void *);
 extern void DCFlushRange(void *, u32);
-extern s32 fn_8001DF00(u32);
+extern void *fn_8001DF00(void (*)(void));
 
 void fn_800218EC(void) {
     lbl_801A6B08 = 0;
@@ -255,7 +255,7 @@ void fn_80021C7C(void) {
     }
     DCFlushRange(lbl_80160500__fzgx_offset_500, sizeof(lbl_80160500__fzgx_offset_500));
     fn_80021BB0();
-    fn_8001DF00((uptr)fn_80021AB8);
+    fn_8001DF00(fn_80021AB8);
     fn_8002123C(lbl_80160500__fzgx_offset_500, &fzgx_obj_lbl_80160500[1][0]);
     lbl_801A6B14 = 1;
     lbl_801A6B20 = 0;

@@ -148,12 +148,12 @@ u32 fn_800136E8(u32 channel, u32 outputBytes, u32 inputBytes, void (*proc)(s32))
 void fn_8001375C(u32 channel) {
     u32 mask;
     u32 command;
-    u32 response;
+    u32 response[2];  /* SIGetResponse stores both input words */
 
     mask = ((u32)0x8000 << 16) >> channel;
     if ((lbl_801A6834 & mask) == 0) {
         lbl_801A6834 |= mask;
-        SIGetResponse(channel, &response);
+        SIGetResponse(channel, response);
         command = 0x300000;
         mask = command + 0x680;
         SISetCommand(channel, mask);

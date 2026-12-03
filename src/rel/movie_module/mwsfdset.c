@@ -300,7 +300,7 @@ void fn_12_39F48(MwsPlayer *object, s32 *result, s32 *status) {
 
 u32 fn_12_3A018(MwsPlayer *object) {
     s32 value;
-    u8 local[0x3c];
+    u8 local[0x40];
 
     if (object == 0) {
         value = 0;

@@ -9,6 +9,7 @@
 #include "game/pad.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/static_disp_record.h"
+#include "rel/main_rel/fmi_swap.h"
 #include "rel/main_rel/sel_static_disp_bss.h"
 #include "game/main_rel/car_types.h"
 typedef char static_disp_record_part_size_check[(sizeof(StaticDispRecord) == sizeof(CarPart)) ? 1 : -1];
@@ -3946,6 +3947,7 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
                 char buffer[0x20];
                 sprintf(buffer, (const char *)FZGX_DATA_STR(data, 0x135c, lbl_1_data_451A8, 0x2c), ((table.values)[index]));
                 fn_1_12A7C4( (const char *)(buffer), (void *)(current.value->text), 0x320);
+                FZGX_FMI_SWAP(current.value->text);
             }
         }
         index_ptr.value++;

@@ -228,6 +228,13 @@ void *fn_1_D3768(void *name, void *user) {
     data_size = __lwbrx(lbl_1_bss_3BC0, 4);
     aligned_size = (data_size + 0x1f) & ~0x1f;
     data = fn_1_45D0(lbl_801A6410, ((aligned_size + 0x1f) & ~0x1f) + 0x20, "mdlload.c", 0x7a);
+#ifndef __MWERKS__
+    /* retail's check below tests data + 0x20, never NULL; a failed allocation must not be decoded into */
+    if (data == NULL) {
+        fn_1_45850(&file);
+        return 0;
+    }
+#endif
     result = (MdlModelTable *)((u8 *)data + 0x20);
     if (result == 0) {
         return 0;
@@ -236,7 +243,14 @@ void *fn_1_D3768(void *name, void *user) {
         return 0;
     }
 
+#ifdef __MWERKS__
     fn_1_12F78(name, result);
+#else
+    if (fn_1_12F78(name, result) == 0) {
+        fn_1_46B4(lbl_801A6410, data, "mdlload.c", 0x7a);
+        return 0;
+    }
+#endif
     DCFlushRange(result, aligned_size);
     result = fn_80071100(result, data, user);
     result->flags &= ~1;
@@ -322,6 +336,13 @@ void *fn_1_D3A4C(void *name) {
     value1 = __lwbrx(lbl_1_bss_3BC0, 4);
     size = (value1 + 31) & ~31;
     ptr = (uptr)fn_1_45D0(lbl_801A6410, (((size + 31) & ~31) + 32), "mdlload.c", 470);
+#ifndef __MWERKS__
+    /* retail's check below tests ptr + 63, never NULL; a failed allocation must not be decoded into */
+    if (ptr == 0) {
+        fn_1_45850(&file);
+        return 0;
+    }
+#endif
     result = (ptr + 63) & ~31;
     if (result == 0) {
         return 0;
@@ -330,7 +351,14 @@ void *fn_1_D3A4C(void *name) {
         return 0;
     }
 
+#ifdef __MWERKS__
     fn_1_12F78(name, (void *)result);
+#else
+    if (fn_1_12F78(name, (void *)result) == 0) {
+        fn_1_46B4(lbl_801A6410, (void *)ptr, "mdlload.c", 470);
+        return 0;
+    }
+#endif
     DCFlushRange((void *)result, size);
     ptr = (uptr)fn_80071678((void *)result, (void *)ptr);
     ((MdlModel *)ptr)->unk_0C = 0;

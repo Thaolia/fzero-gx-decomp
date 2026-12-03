@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""Audit stride: a PowerPC record size written as a literal where the host record is larger.
+
+A record that holds pointers is smaller on PowerPC (ILP32) than on the port's LP64 target. Retail code
+addresses arrays of such records with the PowerPC size as a number: `base + i * 0x1248`, `off += 0x1248`,
+`alloc(heap, 0xA20)`, `memset(p, 0, 0x58)`, `u8 pad[0x11F8]`. On the host the record is bigger, so the
+literal walks into the next record, the allocation is too small, and the data unit is too short
+(M-106 lg.c / lbl_80199670, M-097 ord_tbl nodes, the 0xA20 static display sets of a1646b47, FontDrawPacket 0x58,
+CustomizeMachineSlot, Rob objects, CarPanel). lp64_audit's C-infer only sees allocations that reach a typed callee;
+this tool starts from the literal.
+
+  1. Every struct/union of the tree (src + include) is parsed for aarch64 and for powerpc32 (the retail layout);
+     those whose sizes differ form the table, keyed by the PowerPC size. A byte-array member whose size equals
+     such a type's PowerPC size (`u8 data_50[0x11F8]` holding an LGFFData) makes its struct a derived container
+     of that size (0x1248 for the lg.c entry).
+  2. In the aarch64 parse (so `#if FZGX_RETAIL_LAYOUT` branches are the host ones) constant operands are matched
+     against k * size (k = 1..8; k > 1 needs size >= 0x20):
+       R-stride  `x * C`, `x / C`, `x % C`, `x += C`, `x -= C`, `ptr + C` / `ptr - C` (the last needs strong evidence, or a weaker one from 0x100);
+       R-alloc   a constant argument of an allocator / memset / memcpy / DC* call (other calls are not looked at; `--alloc NAME` adds an allocator);
+       R-buffer  a u8/u16/u32 array (variable, member, data unit) whose byte size is k * size.
+     Constant operands that contain `sizeof` are skipped (the author already used the host size).
+  3. Evidence: direct = the candidate type is the type of the expression, its operands or its enclosing cast /
+     assignment / pointer sum (for a buffer: a cast to it reaches the buffer's name somewhere in the scanned files);
+     strong = named elsewhere in the same function; medium = the name occurs in the file text; rare = a value of
+     0x400 or more that at most three record sizes explain; weak = size match only. Shown by default: direct; strong
+     from 0x40; medium from 0x100; rare from 0x400 (stride and alloc); `--all` shows everything.
+     Candidates are printed when ambiguous.
+
+  python3 tools/portable/stride_audit.py [--only SUBSTR] [--all] [--jobs N] [--alloc NAME ...]
+        [--file OLD.c=REL.c ...] [--json OUT.json] [--md OUT.md] [FILE.c ...]
+`--file OLD.c=REL.c` audits an old revision (`git show <fix>~1:path > OLD.c`) instead of the tree: only those files
+are scanned, REL.c names them in the report. Explicit paths are scanned instead of the whole tree.
+Known false positives: a literal that happens to equal a record size but is a field offset or a count of another
+object (medium evidence); a retail-only constant under `#ifdef __MWERKS__` is not seen (host branch parsed).
+Exit status is 0.
+"""
+import ctypes
+import json
+import os
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _clang as C  # noqa: E402
+
+ci, K = C.ci, C.K
+ROOT = C.ROOT
+sys.setrecursionlimit(20000)
+
+lib = ci.conf.lib
+lib.clang_Cursor_Evaluate.argtypes = [ci.Cursor]
+lib.clang_Cursor_Evaluate.restype = ctypes.c_void_p
+lib.clang_EvalResult_getKind.argtypes = [ctypes.c_void_p]
+lib.clang_EvalResult_getAsLongLong.argtypes = [ctypes.c_void_p]
+lib.clang_EvalResult_getAsLongLong.restype = ctypes.c_longlong
+lib.clang_EvalResult_dispose.argtypes = [ctypes.c_void_p]
+
+PPC_ARGS = [("--target=powerpc-none-eabi" if a.startswith("--target=") else a) for a in C.ARGS]
+ALLOC_RE = re.compile(r"alloc|memset|memcpy|memmove|memclr|bzero|DCFlush|DCInvalidate|DCStore|DCZero|"
+                      r"Zero|Fill|Clear|Copy", re.I)
+ALLOC_NAMES = {"fn_1_4630", "fn_1_548AC"}
+INTEGRAL = {ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.CHAR_S, ci.TypeKind.SCHAR, ci.TypeKind.USHORT,
+            ci.TypeKind.SHORT, ci.TypeKind.UINT, ci.TypeKind.INT, ci.TypeKind.ULONG, ci.TypeKind.LONG}
+WATCHED_OPS = {"Mul", "Div", "Rem", "Add", "Sub", "AddAssign", "SubAssign"}
+# operand kinds that can be constant expressions (a member read or a call never is)
+CONST_KINDS = {K.INTEGER_LITERAL, K.BINARY_OPERATOR, K.UNARY_OPERATOR, K.CSTYLE_CAST_EXPR, K.CXX_UNARY_EXPR,
+               K.DECL_REF_EXPR, K.CONDITIONAL_OPERATOR}
+GENERIC = {"data", "value", "buffer", "bytes", "words", "state", "entry", "entries", "table", "work"}
+RANK = {"direct": 4, "strong": 3, "medium": 2, "rare": 1, "weak": 0}
+MIN_SIZE = 8
+KMAX = 8
+
+
+EXTRA_DIRS = []
+
+
+_RELX = {}
+
+
+def relx(path):
+    """Tree-relative path; copies of old revisions outside the tree keep their absolute path."""
+    if path not in _RELX:
+        r = C.rel(path)
+        if r is None and any(str(Path(path).resolve()).startswith(d) for d in EXTRA_DIRS):
+            r = str(Path(path).resolve())
+        _RELX[path] = r
+    return _RELX[path]
+
+
+_DONE = set()  # (pass, header) already read by this worker process: a header's decls are identical in every TU
+
+
+def cvalue(c):
+    """Integer value of a constant expression, or None."""
+    r = lib.clang_Cursor_Evaluate(c)
+    if not r:
+        return None
+    try:
+        return lib.clang_EvalResult_getAsLongLong(r) if lib.clang_EvalResult_getKind(r) == 1 else None
+    finally:
+        lib.clang_EvalResult_dispose(r)
+
+
+def gate(tag, rf, mainrel, cur):
+    """True for the scanned file's own declarations and for a header's first reading by this worker."""
+    if rf == mainrel or rf in cur:
+        return True
+    if (tag, rf) in _DONE:
+        return False
+    cur.add(rf)
+    return True
+
+
+def key_of(decl):
+    f = decl.location.file
+    rf = relx(f.name) if f else None
+    if rf is None:
+        return None
+    usr = decl.get_usr()
+    return f"{rf}|{usr or decl.location.line}"
+
+
+def rec_key(t):
+    t = t.get_canonical()
+    while t.kind in (ci.TypeKind.POINTER, ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY):
+        t = t.get_pointee() if t.kind == ci.TypeKind.POINTER else t.element_type
+        t = t.get_canonical()
+    if t.kind == ci.TypeKind.RECORD:
+        return key_of(t.get_declaration())
+    return None
+
+
+def has_sizeof(c):
+    if c.kind == K.CXX_UNARY_EXPR:
+        toks = [t.spelling for t in c.get_tokens()]
+        if toks and toks[0] in ("sizeof", "_Alignof", "__alignof__"):
+            return True
+    return any(has_sizeof(k) for k in c.get_children())
+
+
+def array_bytes(t):
+    """(bytes, elem_size) of a constant array of integers, else None. Multi-dimensional: total."""
+    t = t.get_canonical()
+    if t.kind != ci.TypeKind.CONSTANTARRAY:
+        return None
+    n, e = t.element_count, t.element_type.get_canonical()
+    while e.kind == ci.TypeKind.CONSTANTARRAY:
+        n *= e.element_count
+        e = e.element_type.get_canonical()
+    if e.kind not in INTEGRAL:
+        return None
+    return n * e.get_size(), e.get_size()
+
+
+def callee_name(c):
+    for k in c.get_children():
+        kk = C.strip(k)
+        if kk is not None and kk.kind == K.DECL_REF_EXPR:
+            return kk.spelling
+        return k.spelling or None
+    return None
+
+
+def types_file(tu, path):
+    """Worker, phase 1 (bodies skipped): record sizes on both targets and byte-array members (powerpc)."""
+    idx = C._worker["index"]
+    try:
+        pt = idx.parse(path, args=PPC_ARGS, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+    except Exception:
+        pt = None
+    lp, names, ppc, fields = {}, {}, {}, defaultdict(list)
+    mainrel = relx(path) or path
+    cur = set()
+    for d in tu.cursor.get_children():
+        f = d.location.file
+        rf = relx(f.name) if f else None
+        if rf is None or not gate("lp", rf, mainrel, cur):
+            continue
+        if d.kind == K.TYPEDEF_DECL:
+            u = d.underlying_typedef_type.get_canonical()
+            if u.kind == ci.TypeKind.RECORD:
+                rk = key_of(u.get_declaration())
+                if rk:
+                    names.setdefault(rk, set()).add(d.spelling)
+        elif d.kind in (K.STRUCT_DECL, K.UNION_DECL) and d.is_definition():
+            rk = key_of(d)
+            if rk:
+                lp[rk] = (d.type.get_size(), d.spelling or "", rf, d.location.line)
+    _DONE.update(("lp", r) for r in cur)
+    if pt is not None:
+        cur = set()
+        for d in pt.cursor.get_children():
+            f = d.location.file
+            rf = relx(f.name) if f else None
+            if rf is None or d.kind not in (K.STRUCT_DECL, K.UNION_DECL) or not gate("ppc", rf, mainrel, cur) \
+                    or not d.is_definition():
+                continue
+            rk = key_of(d)
+            if not rk:
+                continue
+            ppc[rk] = d.type.get_size()
+            for fd in d.get_children():
+                if fd.kind == K.FIELD_DECL:
+                    ab = array_bytes(fd.type)
+                    if ab:
+                        fields[rk].append((fd.spelling, fd.get_field_offsetof() // 8, ab[0], ab[1]))
+        _DONE.update(("ppc", r) for r in cur)
+    return {"lp": lp, "ppc": ppc, "names": names, "fields": dict(fields)}
+
+
+VALUES = set()  # every k * size of the type table, set before phase 2 forks its workers
+
+
+def sites_file(tu, path):
+    """Worker, phase 2 (aarch64, bodies parsed): constant operands equal to a table value."""
+    sites, casts, objs = [], [], []
+    walk_top(tu.cursor, relx(path) or path, sites, casts, objs)
+    return {"sites": sites, "casts": casts, "objs": objs}
+
+
+def mentions(fn):
+    """Record keys named anywhere in a function (types of every node, casts, members, locals)."""
+    out = set()
+    stack = [fn]
+    while stack:
+        c = stack.pop()
+        try:
+            k = rec_key(c.type)
+        except Exception:
+            k = None
+        if k:
+            out.add(k)
+        stack.extend(c.get_children())
+    return out
+
+
+def walk_top(top, mainrel, sites, casts, objs):
+    cur = set()
+    for d in top.get_children():
+        f = d.location.file
+        if f is None:
+            continue
+        rf = relx(f.name)
+        if rf is None or not gate("top", rf, mainrel, cur):
+            continue
+        if d.kind == K.FIELD_DECL or d.kind == K.VAR_DECL and d.storage_class != ci.StorageClass.EXTERN:
+            note_array(d, rf, "", sites, objs)
+        elif d.kind in (K.STRUCT_DECL, K.UNION_DECL) and d.is_definition():
+            for fd in d.get_children():
+                if fd.kind == K.FIELD_DECL:
+                    note_array(fd, rf, d.spelling or "", sites, objs)
+        elif d.kind == K.FUNCTION_DECL and d.is_definition() and rf == mainrel:
+            walk_fn(d, rf, sites, casts)
+        if d.kind in (K.VAR_DECL,) and rf == mainrel:
+            t = rec_key(d.type)
+            if t:
+                objs.append((d.spelling, t))
+
+
+def note_array(d, rf, owner, sites, objs):
+    ab = array_bytes(d.type)
+    if not ab or ab[0] not in VALUES:
+        return
+    loc = d.location
+    sites.append({"cls": "R-buffer", "file": rf, "line": loc.line, "col": loc.column, "value": ab[0],
+                  "name": d.spelling, "owner": owner, "fn": "", "elem": ab[1], "fkey": None})
+
+
+def operand_info(c):
+    c = C.strip(c)
+    v = cvalue(c)
+    return c, v
+
+
+def near_keys(c, chain):
+    """Record keys of the expression itself, its operands and the enclosing expressions (cast target,
+    assignment target, the pointer a stride is added to): what the value is used as."""
+    out = set()
+
+    def add(n):
+        try:
+            k = rec_key(n.type)
+        except Exception:
+            k = None
+        if k:
+            out.add(k)
+
+    add(c)
+    for ch in c.get_children():
+        add(ch)
+    hops = 0
+    while chain is not None and hops < 6:
+        a, chain = chain
+        if not (a.kind.is_expression() or a.kind in (K.VAR_DECL, K.PARM_DECL)):
+            break
+        add(a)
+        for ch in a.get_children():
+            add(ch)
+        hops += 1
+    return sorted(out)
+
+
+def walk_fn(fn, rf, sites, casts):
+    raw = []
+    stack = [(fn, None)]
+    while stack:
+        c, up = stack.pop()
+        par = up
+        k = c.kind
+        if k == K.BINARY_OPERATOR or k == K.COMPOUND_ASSIGNMENT_OPERATOR:
+            ops = list(c.get_children())
+            if len(ops) == 2:
+                op = c.binary_operator.name
+                a, b = C.strip(ops[0]), C.strip(ops[1])
+                if op in WATCHED_OPS:
+                    va = cvalue(a) if a.kind in CONST_KINDS else None
+                    vb = cvalue(b) if b.kind in CONST_KINDS else None
+                    if op in ("AddAssign", "SubAssign"):
+                        if vb is not None and not has_sizeof(b):
+                            raw.append(("R-stride", c, vb, op, b, a, up))
+                    elif vb is not None and va is None and not has_sizeof(b):
+                        raw.append(("R-stride", c, vb, op, b, a, up))
+                    elif va is not None and vb is None and op in ("Mul", "Add") and not has_sizeof(a):
+                        raw.append(("R-stride", c, va, op, a, b, up))
+        elif k == K.CALL_EXPR:
+            name = callee_name(c)
+            args = list(c.get_arguments())
+            # size argument: (heap,) size of an allocator; (dst, fill|src, size) of memset/memcpy; (ptr, size) of DC*
+            alloc = name in ALLOC_NAMES or bool(name and "alloc" in name.lower())
+            for i, a in enumerate(args):
+                if i > (1 if alloc else 2) or (i == 0 and not alloc):
+                    continue
+                aa = C.strip(a)
+                v = cvalue(aa)
+                if v is not None and not has_sizeof(aa):
+                    raw.append(("R-alloc", c, v, name or "?", aa, None, up))
+        elif k == K.CSTYLE_CAST_EXPR:
+            tk = rec_key(c.type)
+            if tk:
+                names = set()
+                for n in c.walk_preorder():
+                    if n.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) and n.spelling:
+                        names.add(n.spelling)
+                casts.append((tk, sorted(names)))
+        for ch in c.get_children():
+            stack.append((ch, (c, up)))
+    raw = [r for r in raw if r[2] in VALUES]
+    if not raw:
+        return
+    mset = sorted(mentions(fn))
+    for cls, c, v, op, operand, other, chain in raw:
+        loc = c.location
+        ptr = other is not None and other.type.get_canonical().kind in (ci.TypeKind.POINTER,)
+        sites.append({"cls": cls, "file": rf, "line": loc.line, "col": loc.column, "value": v, "op": op,
+                      "fn": fn.spelling, "ptr": bool(ptr), "mset": mset, "akeys": near_keys(c, chain), "name": "", "owner": "", "fkey": None})
+
+
+def main():
+    argv = sys.argv[1:]
+
+    def opt(name):
+        return argv[argv.index(name) + 1] if name in argv else None
+
+    show_all = "--all" in argv
+    for i, a in enumerate(argv):
+        if a == "--alloc":
+            ALLOC_NAMES.add(argv[i + 1])
+    filemap = {}
+    for i, a in enumerate(argv):
+        if a == "--file":
+            old, relname = argv[i + 1].split("=", 1)
+            filemap[str(Path(old).resolve())] = relname
+    skip = {"--only", "--json", "--md", "--jobs", "--alloc", "--file"}
+    explicit = [a for j, a in enumerate(argv) if not a.startswith("--") and (j == 0 or argv[j - 1] not in skip)]
+    if filemap:
+        files = list(filemap)
+    elif explicit:
+        files = [str(Path(a).resolve()) for a in explicit]
+    else:
+        files = [str(ROOT / f) for f in C.source_files(argv, data=True)]
+    EXTRA_DIRS.extend(str(Path(f).resolve().parent) + "/" for f in files if not Path(f).resolve().is_relative_to(ROOT))
+    res = list(C.scan(files, types_file, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES, label="files (types)"))
+
+    sizes, names, fields = {}, defaultdict(set), defaultdict(list)
+    for r in res:
+        for k, (s, tag, rf, line) in r["lp"].items():
+            sizes.setdefault(k, {"lp": s, "tag": tag, "file": rf, "line": line})
+        for k, s in r["ppc"].items():
+            sizes.setdefault(k, {"lp": None, "tag": "", "file": k.split("|")[0], "line": 0})["ppc"] = s
+        for k, n in r["names"].items():
+            names[k] |= n
+        for k, fl in r["fields"].items():
+            if k not in fields:
+                fields[k] = fl
+
+    def dname(k):
+        n = sorted(names.get(k, ()))
+        return n[0] if n else (sizes.get(k, {}).get("tag") or k.split("|")[-1])
+
+    by_size = defaultdict(list)
+    differing = {}
+    for k, s in sizes.items():
+        if s.get("ppc") and s.get("lp") and s["ppc"] != s["lp"] and s["ppc"] >= MIN_SIZE:
+            differing[k] = s
+            by_size[s["ppc"]].append((k, f"{dname(k)} (PPC {s['ppc']:#x}, host {s['lp']:#x})", None))
+    for k, fl in fields.items():
+        if k in differing or not sizes.get(k, {}).get("ppc"):
+            continue
+        for (fname, off, nbytes, _el) in fl:
+            # the tail member of a record, as long as a differing type (M-106: LGFFData in the lg.c controller entry)
+            if nbytes < 0x40 or off + nbytes != sizes[k]["ppc"]:
+                continue
+            for tk, ts in differing.items():
+                if ts["ppc"] == nbytes and tk != k:
+                    by_size[sizes[k]["ppc"]].append(
+                        (k, f"{dname(k)} (PPC {sizes[k]['ppc']:#x}, holds {dname(tk)} in {fname})", (fname, tk)))
+    for p_ in by_size:
+        for kk in range(1, KMAX + 1):
+            if kk == 1 and p_ >= 0x10 or kk > 1 and p_ >= 0x20:
+                VALUES.add(p_ * kk)
+    res = list(C.scan(files, sites_file, label="files (sites)"))
+    cast_by_name = defaultdict(set)
+    for r in res:
+        for tk, ns in r["casts"]:
+            for n in ns:
+                cast_by_name[n].add(tk)
+        for n, tk in r["objs"]:
+            cast_by_name[n].add(tk)
+    filetext = {}
+
+    def text_of(rf):
+        if rf not in filetext:
+            p = ROOT / rf
+            filetext[rf] = p.read_text(errors="replace") if p.exists() else ""
+        return filetext[rf]
+
+    wordsets = {}
+
+    def words_of(rf):
+        if rf not in wordsets:
+            wordsets[rf] = set(re.findall(r"\w+", text_of(rf)))
+        return wordsets[rf]
+
+    findings, seen = [], set()
+    for r in res:
+        for s in r["sites"]:
+            v = s["value"]
+            rfile = s["file"]
+            cands = []
+            for kk in range(1, KMAX + 1):
+                if v % kk or v // kk not in by_size:
+                    continue
+                p = v // kk
+                if (kk > 1 and p < 0x20) or v < 0x10:
+                    continue
+                for tk, desc, need in by_size[p]:
+                    if need and need[1] not in cast_by_name.get(need[0], ()):
+                        continue  # a byte tail nothing casts to the type: a coincidence of sizes
+                    hs = sizes[tk]["lp"]
+                    if hs and hs != p and v % hs == 0 and v // hs <= KMAX:
+                        continue  # the value is also a whole number of host records: already the host size
+                    cands.append((kk, tk, desc))
+            if not cands:
+                continue
+            ev, shown = "weak", []
+            for kk, tk, desc in cands:
+                lvl = "weak"
+                if s["cls"] == "R-buffer":
+                    nm = s["name"]
+                    if len(nm) > 4 and nm not in GENERIC and not nm.startswith(("fzgx_pool", "unk_", "pad_", "arr_")) \
+                            and tk in cast_by_name.get(nm, ()):
+                        lvl = "direct"
+                else:
+                    if tk in s["akeys"]:
+                        lvl = "direct"
+                    elif tk in s["mset"]:
+                        lvl = "strong"
+                if lvl in ("weak", "strong") and (v & (v - 1) == 0 or v % 0x400 == 0 or "unnamed" in dname(tk)):
+                    lvl = "weak"  # power-of-two buffers and anonymous types coincide with sizes all the time
+                if lvl == "weak" and "unnamed" not in dname(tk) and dname(tk) in words_of(rfile) \
+                        and not (v & (v - 1) == 0 or v % 0x400 == 0):
+                    lvl = "medium"
+                elif lvl == "weak" and v >= 0x400 and len(cands) <= 3 and v % 0x400 and v & (v - 1) \
+                        and "unnamed" not in dname(tk):
+                    lvl = "rare"  # a large value only a few record sizes explain
+                shown.append((lvl, kk, desc))
+                if RANK[lvl] > RANK[ev]:
+                    ev = lvl
+            # what is worth a look by default: direct always, a type named in the function from 0x40, a type named
+            # in the file from 0x100 (stride/alloc only); --all adds the rest
+            floor = {"R-buffer": "direct"}.get(s["cls"], "direct" if v < 0x40 else "strong" if v < 0x100 else "medium" if v < 0x400 else "rare")
+            if s["cls"] == "R-stride" and s["op"] in ("Add", "Sub") and RANK[ev] < RANK["strong"] and not (
+                    ev in ("medium", "rare") and v >= 0x100 and s["ptr"]):
+                floor = "never"
+            if s["cls"] == "R-alloc" and not (ALLOC_RE.search(s["op"]) or s["op"] in ALLOC_NAMES):
+                floor = "never"  # any other call: its constant is a count, a flag, a coordinate...
+            if not show_all and (floor == "never" or RANK[ev] < RANK[floor]):
+                continue
+            shown = [x for x in shown if show_all or RANK[x[0]] >= RANK[floor]] or shown
+            key = (rfile, s["line"], s["col"], s["cls"], v)
+            if key in seen:
+                continue
+            seen.add(key)
+            shown.sort(key=lambda x: (-RANK[x[0]], x[1]))
+            src = text_of(rfile).split("\n")
+            snip = src[s["line"] - 1].strip()[:110] if 0 < s["line"] <= len(src) else ""
+            findings.append({"class": s["cls"], "src": snip, "file": None, "rawfile": rfile, "line": s["line"], "value": v,
+                             "evidence": ev, "fn": s["fn"], "op": s.get("op", ""), "name": s["name"],
+                             "owner": s["owner"],
+                             "candidates": [f"{'' if kk == 1 else str(kk) + ' x '}{d} [{lvl}]"
+                                            for lvl, kk, d in shown[:4]]})
+    only = opt("--only")
+    out = []
+    for f in findings:
+        rawfile = f["rawfile"]
+        if filemap:
+            if rawfile not in filemap:
+                continue
+            f["file"] = filemap[rawfile]
+        else:
+            if not explicit and not (rawfile.startswith("src/") or rawfile.startswith("include/")):
+                continue
+            f["file"] = rawfile
+        if only and only not in f["file"]:
+            continue
+        out.append(f)
+    out.sort(key=lambda f: (f["class"], f["file"], f["line"]))
+    counts = defaultdict(lambda: defaultdict(int))
+    for f in out:
+        counts[f["class"]][f["evidence"]] += 1
+        where = f"{f['file']}:{f['line']}"
+        what = (f["fn"] and f"in {f['fn']}") or (f["owner"] and f"{f['owner']}.{f['name']}") or f["name"]
+        extra = f" {f['op']}" if f["op"] else ""
+        print(f"{where}: [{f['class']}] [{f['evidence']}] {f['value']:#x}{extra} {what}: " + "; ".join(f["candidates"]) + f"  | {f['src']}")
+    for cls in ("R-stride", "R-alloc", "R-buffer"):
+        n = sum(counts[cls].values())
+        det = ", ".join(f"{e} {c}" for e, c in sorted(counts[cls].items()))
+        print(f"{cls}: {n} finding(s)" + (f" ({det})" if det else ""))
+    j = opt("--json")
+    if j:
+        Path(j).write_text(json.dumps(out, indent=1))
+    m = opt("--md")
+    if m:
+        lines = ["# stride_audit", ""]
+        for f in out:
+            lines.append(f"- `{f['file']}:{f['line']}` **{f['class']}** ({f['evidence']}) `{f['value']:#x}` "
+                         f"{f['fn'] or f['name']}: {'; '.join(f['candidates'])}")
+        Path(m).write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    main()

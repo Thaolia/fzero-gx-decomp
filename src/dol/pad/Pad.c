@@ -26,6 +26,7 @@ typedef struct PADClampRegion {
 
 typedef void (*SPECCallback)(s32, PADStatus *, u32 *);
 typedef void (*PADSamplingCallback)(void);
+typedef void (*AIDCallback)();
 
 extern u32 __PADSpec;
 extern const char *lbl_801A64B0;
@@ -53,7 +54,7 @@ extern PADSamplingCallback lbl_801A6994;
 extern BOOL lbl_801A6998;
 extern u32 lbl_801A699C;
 extern u32 lbl_801A69A0;
-extern BOOL lbl_801A69A4;
+extern AIDCallback lbl_801A69A4;
 extern OSResetFunctionInfo lbl_801245E0;
 
 #ifdef __MWERKS__
@@ -98,7 +99,7 @@ BOOL OnReset_Pad(BOOL final);
 void SamplingHandler_Pad(__OSInterrupt interrupt, OSContext *context);
 PADSamplingCallback PADSetSamplingCallback_Pad(PADSamplingCallback callback);
 BOOL __PADDisableRecalibration(BOOL disable);
-BOOL fn_8001DF00(BOOL disable);
+AIDCallback fn_8001DF00(AIDCallback callback);
 
 static inline void PADEnable(s32 chan) {
     u32 cmd;
@@ -685,12 +686,12 @@ BOOL __PADDisableRecalibration(BOOL disable) {
     return prev;
 }
 
-BOOL fn_8001DF00(BOOL disable) {
+AIDCallback fn_8001DF00(AIDCallback callback) {
     BOOL enabled;
-    BOOL prev;
+    AIDCallback prev;
     prev = lbl_801A69A4;
     enabled = OSDisableInterrupts();
-    lbl_801A69A4 = disable;
+    lbl_801A69A4 = callback;
     OSRestoreInterrupts(enabled);
     return prev;
 }
