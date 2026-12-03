@@ -113,7 +113,7 @@ s32 handle;
 } GhostObject;
 
 typedef struct {
-    u8 pad_0[0x1E0];
+    u8 pad_0[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)]; /* 0x1E0 on retail, past two pointers on LP64 */
     u8 unk_1E0;
     u8 unk_1E1;
     u16 unk_1E2;
@@ -174,7 +174,9 @@ typedef struct {
 typedef struct {
     u8 unk_00[0x328];
     s8 unk_328;
-    u8 unk_329[0x0B];
+    u8 unk_329[0x03];
+    void *unk_32C;  /* Car::body, Car::parts: pointers keep the host layout of Car */
+    void *unk_330;
     void ***unk_334;
 } fn_1_F23E8_GhostEntry;
 
@@ -240,7 +242,9 @@ typedef struct {
 typedef struct {
     u8 unk_00[0x328];
     s8 unk_328;
-    u8 unk_329[0x0B];
+    u8 unk_329[0x03];
+    void *unk_32C;  /* Car::body, Car::parts: pointers keep the host layout of Car */
+    void *unk_330;
     void ***unk_334;
 } fn_1_F23E8_2_GhostEntry;
 
@@ -5673,7 +5677,7 @@ u8 sec;
 u16 ms;
 } GhostRecord;
 typedef struct {
-u8 pad0[0x1e0];
+u8 pad0[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)];
 u8 min;
 u8 sec;
 u16 ms;
@@ -6370,7 +6374,7 @@ void fn_1_EF5E0(void) {
         fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_0 = value;
         fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_1 = fn_1_EF5E0__lbl_1_bss_7C85C__fzgx_offset_4;
         fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_18 = fn_1_EF5E0__lbl_1_bss_7C94C__fzgx_offset_54;
-        fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_1C = *(Fn1EF5E0Words *)(record + 0x1D8);
+        fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_1C = *(Fn1EF5E0Words *)(record + LAYOUT_OFFSETOF(CarProgress, unk_1D8));
         fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_8 = 0x46;
         fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_9 = 0x5A;
         fn_1_EF5E0__fzgx_obj_lbl_1_bss_7B1AC[0].unk_A = 0;
@@ -8789,7 +8793,7 @@ if (*(s32 *)(base + GHOST_OFS(unk_16C8)) >= 0) {
 rec = fn_1_3F0D8(0, &a, &b);
 cur = *(u8 **)(base + GHOST_OFS(unk_16B4));
 result = 1;
-t0 = rec[0x1e0] * 60000 + rec[0x1e1] * 1000 + *(u16 *)(rec + 0x1e2);
+t0 = rec[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)] * 60000 + rec[LAYOUT_OFFSETOF(CarProgress, unk_1D8.sec)] * 1000 + *(u16 *)(rec + LAYOUT_OFFSETOF(CarProgress, unk_1D8.ms));
 t1 = cur[0x24] * 60000 + cur[0x25] * 1000 + *(u16 *)(cur + 0x26);
 if (t0 >= t1) {
 result = 3;

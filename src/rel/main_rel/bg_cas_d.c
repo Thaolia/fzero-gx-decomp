@@ -1921,7 +1921,7 @@ void fn_1_1014B4(u32 arg0, u32 arg1) {
     idx = (p->unk_4 + d) % d;
     p->unk_4 = idx;
     obj = *(u32 **)(((u8 *)p->unk_10) + 8) ;
-    obj = *(u32 **)((u8 *)obj + idx * 8);
+    obj = (u32 *)FZGX_MMU_ADDR(*(u32 *)((u8 *)obj + idx * 8));  /* the table's entries hold 32-bit handles */
     if (obj != 0 && (obj[1] & 0x10)) {
         fn_1_101BC4( (uptr)(void *)(obj));
     }
@@ -2041,7 +2041,7 @@ void fn_1_10161C(void) {
 CasState *st = &(*((CasState *)&(*((fn_1_10161C_Obj_1_bss_85250 *)&lbl_1_bss_85250))));
 CasObj *obj;
 CasMtx *mtx;
-obj = st->unk_10->unk_8[st->unk_4 * 2];
+obj = (CasObj *)FZGX_MMU_ADDR(((u32 *)st->unk_10->unk_8)[st->unk_4 * 2]);
 if (obj == ((void *)0) ) {
 return;
 }

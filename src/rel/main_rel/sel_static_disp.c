@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "fzgx_rgba8.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
@@ -1541,7 +1542,7 @@ void fn_1_133E04(s32 arg0, s32 arg1) {
     loc_30[2] = lbl_1_rodata_86D0;
     loc_24[0] = loc_24[1] = loc_24[2] = lbl_1_rodata_87B8;
     v4 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(p_lbl_1_bss_38460[1] + 8) + 8));
-    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)((u8 *)v4 + 8);
+    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)GCMF_CENTER(v4);
     lbl_8006DCA4();
     lbl_8006E0A4(loc_30);
     lbl_8006E13C(loc_24);
@@ -1558,7 +1559,7 @@ void fn_1_133E04(s32 arg0, s32 arg1) {
     loc_30[2] = lbl_1_rodata_86D0;
     loc_24[0] = loc_24[1] = loc_24[2] = lbl_1_rodata_87C4;
     v12 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(p_lbl_1_bss_38460[1] + 8) + 16));
-    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)((u8 *)v12 + 8);
+    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)GCMF_CENTER(v12);
     lbl_8006DCA4();
     lbl_8006E0A4(loc_30);
     lbl_8006E13C(loc_24);
@@ -1580,7 +1581,7 @@ void fn_1_133E04(s32 arg0, s32 arg1) {
     loc_24[1] = loc_24[0] = lbl_1_rodata_87D8;
     loc_24[2] = lbl_1_rodata_87AC;
     v16 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(p_lbl_1_bss_38460[1] + 8)));
-    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)((u8 *)v16 + 8);
+    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)GCMF_CENTER(v16);
     if (arg1 != 0) {
     v18 = lbl_1_rodata_87DC;
     } else {
@@ -1618,7 +1619,7 @@ void fn_1_133E04(s32 arg0, s32 arg1) {
     loc_30[1] = lbl_1_rodata_87F0;
     loc_24[2] = loc_24[1] = loc_24[0] = lbl_1_rodata_87B8;
     v27 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(p_lbl_1_bss_38460[1] + 8) + 24));
-    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)((u8 *)v27 + 8);
+    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)GCMF_CENTER(v27);
     if (arg1) {
     loopCount = lbl_1_rodata_86C4;
     } else {
@@ -1676,7 +1677,7 @@ void fn_1_133E04(s32 arg0, s32 arg1) {
     loc_24[1] = lbl_1_rodata_8808;
     loc_24[2] = lbl_1_rodata_85F0;
     v37 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(p_lbl_1_bss_38460[1] + 8) + 32));
-    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)((u8 *)v37 + 8);
+    *(Sig_fn_8006F038_Vec3 *)loc_18 = *(Sig_fn_8006F038_Vec3 *)GCMF_CENTER(v37);
     if (arg1) {
     v39 = lbl_1_rodata_861C;
     } else {

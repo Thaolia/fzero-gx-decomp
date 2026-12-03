@@ -3,6 +3,7 @@
 #include "font.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/coli_work.h"
+#include "rel/main_rel/game_task.h"
 
 typedef struct GXColor {
     u8 r;
@@ -92,7 +93,7 @@ typedef struct StoryButtons {
 } StoryButtons;
 
 typedef struct StoryPlayerList {
-    u8 pad_0[0x2C];
+    u8 pad_0[LAYOUT_OFFSETOF(Obj3C30, unk_2C)];
     StoryPlayer *unk_2C[4];
 } StoryPlayerList;
 
@@ -417,7 +418,7 @@ s32 fn_7_4648(StoryContext *context, StoryTrigger *arg1) {
         if (lbl_7_bss_1964->unk_C != 0) v1 = 1;
         break;
     case 4: {
-        StoryPlayerList *slot = (StoryPlayerList *)((u8 *)lbl_7_bss_1964 + fn_1_86810(lbl_7_bss_1994) * 4);
+        StoryPlayerList *slot = (StoryPlayerList *)((u8 *)lbl_7_bss_1964 + fn_1_86810(lbl_7_bss_1994) * sizeof(void *));
         if (slot->unk_2C[0]->unk_115 == 0) v1 = 1;
         break;
     }
@@ -621,7 +622,7 @@ s32 fn_7_4648(StoryContext *context, StoryTrigger *arg1) {
     case 15: {
         s32 op = trigger->unk_8.i;
         s32 value = trigger->unk_C;
-        StoryPlayerList *slot = (StoryPlayerList *)((u8 *)lbl_7_bss_1964 + fn_1_86810(trigger->unk_4.i) * 4);
+        StoryPlayerList *slot = (StoryPlayerList *)((u8 *)lbl_7_bss_1964 + fn_1_86810(trigger->unk_4.i) * sizeof(void *));
         StoryPlayer *player = slot->unk_2C[0];
         v1 = fn_7_4E28(op, player->unk_118, value);
         break;

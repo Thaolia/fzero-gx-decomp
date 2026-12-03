@@ -351,21 +351,29 @@ typedef struct ColiRecA0 {
     u8 pad_20[0x80];
 } ColiRecA0;
 
+/* A story-mode object trigger (0x38 bytes on PowerPC; ColiHeader.rec38): phys.c's fn_1_E2DCC reads the
+ * selector nibble in unk_3, the vectors and the animation; stcoli.c fills every field in native order. */
 typedef struct ColiRec38 {
-    u8 pad_0[0x10];
+    u8 pad_0[2];
+    u8 unk_2;
+    u8 unk_3;
+    Vec3 unk_4;
     ColiAnim *anim;
-    u8 pad_14[0x24];
+    Vec3 unk_14;
+    Vec3 unk_20;
+    Vec3 unk_2C;
 } ColiRec38;
 
 /* A point emitter of the course (0x24 bytes; ColiHeader.unk_A8, count unk_A4): a segment from `from`
  * to `to`, two halfword parameters (fn_1_FE7D8 scales a particle's speed by unk_E >> 7 and its size
  * by unk_C >> 7; mdlload.c passes unk_E to fn_1_D6748) and flags (bit 0: spark, bit 1: light).
- * The word at +0x10 is read by nobody and stays as loaded. */
+ * +0x10 is a third halfword (phys.c's fn_1_E2DCC scales it into the object's z angle); +0x12 is unused. */
 typedef struct ColiEmitter {
     Vec3 from;
     s16 unk_C;
     s16 unk_E;
-    u8 pad_10[4];
+    s16 unk_10;
+    u8 pad_12[2];
     Vec3 to;
     u32 flags;
 } ColiEmitter;
@@ -494,6 +502,8 @@ CHECK_OFFSET(ColiCollModel, polys70, 0x20);
 CHECK_SIZE(ColiSub54, 0x40);
 CHECK_SIZE(ColiObject, 0x4B0);
 CHECK_SIZE(ColiEffectPlace, 0x24);
+CHECK_SIZE(ColiRec38, 0x38);
+CHECK_OFFSET(ColiRec38, unk_14, 0x14);
 CHECK_OFFSET(ColiObject, animFlags, 0x12);
 CHECK_OFFSET(ColiObject, count_D8, 0xD4);
 CHECK_OFFSET(ColiObject, count_E0, 0xDC);

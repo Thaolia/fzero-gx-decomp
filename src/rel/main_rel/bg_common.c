@@ -12,6 +12,22 @@
 #include "game/vec3.h"
 
 extern f32 lbl_1_rodata_78E8[19];
+#include "fzgx_endian.h"
+/* The sprite models the light draws are GCMF models, big-endian in memory: the sphere centre (+8) and
+ * radius (+0x14) are read through these (the plain accesses under MWCC). The host centre is a scratch
+ * copy, consumed by the callee before the next call. */
+#ifdef __MWERKS__
+#define BGC_MODEL_RADIUS(m) (*(f32 *)((m) + 20))
+#define BGC_MODEL_POS(m) ((void *)((m) + 8))
+#else
+static Vec3f bgc_model_pos_copy;
+static inline void *bgc_model_pos(uptr model) {
+    FZGX_BE_VEC3_LOAD(&bgc_model_pos_copy, (Vec3f *)(model + 8));
+    return &bgc_model_pos_copy;
+}
+#define BGC_MODEL_RADIUS(m) FZGX_BE_F32_LOAD((u8 *)(m) + 20)
+#define BGC_MODEL_POS(m) bgc_model_pos(m)
+#endif
 struct BgTexObj;
 extern void fn_1_103B00(struct BgTexObj *obj);
 extern f32 lbl_1_rodata_7934[11];
@@ -316,7 +332,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         v4 = ((ColiSub54 *)v2)->scale.x;
         v5 = p_lbl_1_rodata_78D0->unk_10 / v4;
         v6 = ((ColiSub54 *)v2)->scale.z;
-        v7 = p_lbl_1_rodata_78D0->unk_10 / *(f32 *)(v3 + 20);
+        v7 = p_lbl_1_rodata_78D0->unk_10 / BGC_MODEL_RADIUS(v3);
         lbl_8006D9D8((CamEntry *)&((ColiSub54 *)v2)->pos);
         mathutil_mtxA_rotate_z(((ColiSub54 *)v2)->rz);
         mathutil_mtxA_rotate_y(((ColiSub54 *)v2)->ry);
@@ -325,7 +341,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         v4 = arg0->unk_0C[3];
         v5 = p_lbl_1_rodata_78D0->unk_10 / v4;
         v6 = arg0->unk_20;
-        v7 = p_lbl_1_rodata_78D0->unk_10 / *(f32 *)(v3 + 20);
+        v7 = p_lbl_1_rodata_78D0->unk_10 / BGC_MODEL_RADIUS(v3);
         lbl_8006D9D8((CamEntry *)arg0->unk_0C);
         mathutil_mtxA_rotate_z(arg0->rot_z);
         mathutil_mtxA_rotate_y(arg0->rot_y);
@@ -369,7 +385,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             for (; v23 < v4; v23 = v23 + (f32)(v28 * v30)) {
                 v29 = v23 * v5;
                 v30 = v6 * (v25 + (f32)(v27 * v29));
-                if (fn_1_54E34((void *)(v3 + 8), v30) != 0) {
+                if (fn_1_54E34(BGC_MODEL_POS(v3),v30) != 0) {
                     v33 = (v24 + (s32)(p_lbl_1_rodata_78D0->unk_34 * v29));
                     v32 = p_lbl_1_rodata_78D0->unk_10 - v29;
                     if (v32 < p_lbl_1_rodata_78D0->unk_10) {
@@ -392,7 +408,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             }
         }
         v28 = p_lbl_1_rodata_78D0->unk_3C * v6;
-        if (fn_1_54E34((void *)(v3 + 8), v28) != 0) {
+        if (fn_1_54E34(BGC_MODEL_POS(v3),v28) != 0) {
             v37 = p_lbl_1_rodata_78D0->unk_10 + loc_20.z;
             v38 = p_lbl_1_rodata_78D0->unk_20 + (f32)(p_lbl_1_rodata_78D0->unk_40 * v37);
             fn_1_5621C(loc_14.x * v38, loc_14.y * v38, loc_14.z * v38, v38);
@@ -437,7 +453,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v65 = p_lbl_1_rodata_78D0->unk_40;
                 v2 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 184));
                 v28 = v65 * (v6 * (p_lbl_1_rodata_78D0->unk_10 + (f32)(p_lbl_1_rodata_78D0->unk_50 * v5)));
-                if (fn_1_54E34((void *)(v2 + 8), v28) != 0) {
+                if (fn_1_54E34(BGC_MODEL_POS(v2),v28) != 0) {
                     lbl_8006DAEC();
                     v68 = v5 * arg0->unk_6C;
                     fn_1_5621C(loc_14.x * v68, loc_14.y * v68, loc_14.z * v68, v68);
@@ -459,11 +475,11 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             if (loc_20.z > p_lbl_1_rodata_78D0->unk_54) {
                 v71 = loc_20.z - p_lbl_1_rodata_78D0->unk_54;
                 v72 = p_lbl_1_rodata_78D0->unk_10;
-                v73 = v72 / *(f32 *)(v2 + 20);
+                v73 = v72 / BGC_MODEL_RADIUS(v2);
                 v5 = p_lbl_1_rodata_78D0->unk_58 * v71;
                 fzgx_live = p_lbl_1_rodata_78D0->unk_5C;
                 v28 = fzgx_live * (v6 * (v72 + (f32)(p_lbl_1_rodata_78D0->unk_60 * v5)));
-                if (fn_1_54E34((void *)(v2 + 8), v28) != 0) {
+                if (fn_1_54E34(BGC_MODEL_POS(v2),v28) != 0) {
                     lbl_8006DAEC();
                     v76 = fn_1_103264_operand(arg0->unk_6C, (p_lbl_1_rodata_78D0->unk_14 * v5));
                     fn_1_5621C(loc_14.x * v76, loc_14.y * v76, loc_14.z * v76, v76);
@@ -895,7 +911,7 @@ void fn_1_103FCC(void *arg0) {
     mathutil_mtxA_rotate_y(v1->ry);
     mathutil_mtxA_rotate_x(v1->rx);
     lbl_8006E13C((void *)&v1->scale);
-    lbl_8006E0A4((void *)(v3 + 8));
+    lbl_8006E0A4(BGC_MODEL_POS(v3));
     v4 = 0.0f;
     fn_1_56298(v4, v4, v4, v4);
     GXGetProjectionv((f32 *)&loc_24);
@@ -910,7 +926,7 @@ void fn_1_103FCC(void *arg0) {
         v13 = v0 + t0 * sizeof(Fn1_103D28_Rec) + 2276;
         v14 = loc_24.a[2] + v12;
         v15 = loc_24.a[4] + (f32)(v10 * v11);
-        t11 = fn_1_9E514(v7 + *(f32 *)(v3 + 20));
+        t11 = fn_1_9E514(v7 + BGC_MODEL_RADIUS(v3));
         v16 = BG_CHAIN_POINTS(v13);
         v18 = (f32 *)(v0 + t0 * sizeof(Fn1_103D28_Buf) + 964);
         v20 = (uptr)v18;
@@ -1005,7 +1021,7 @@ void fn_1_103FCC(void *arg0) {
                 fn_1_5621C(v8, v8, v8, 1.0f);
                 v60 = 0.2f;
                 v61 = v60 * (1.0f + v57);
-                v8 = (v6 * (v61 * -loc_18.z)) / (*(f32 *)(v49 + 20) * v36);
+                v8 = (v6 * (v61 * -loc_18.z)) / (BGC_MODEL_RADIUS(v49) * v36);
                 lbl_8006E14C(v8);
                 fn_80072B7C(0);
                 fn_80072558();
@@ -1037,7 +1053,7 @@ void fn_1_103FCC(void *arg0) {
             v67 = 4.0f;
             v8 = v67 * -loc_18.z;
             v8 *= v6;
-            v8 /= (*(f32 *)(v64 + 20) * v36);
+            v8 /= (BGC_MODEL_RADIUS(v64) * v36);
             lbl_8006E14C(v8);
             fn_80072B7C(0);
             fn_80072558();
@@ -1675,7 +1691,7 @@ void fn_1_10576C(void) {
                     v10 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + 88));
                 v4 = *(u32 *)(v10 + 36);
                 i = 0;
-                while (i < *(u16 *)(v8 + 24)) {
+                while (i < FZGX_BE16_LOAD((u8 *)v8 + 24)) {
                     if (*(u8 *)(v9 + 13) == 1) *(u32 *)(v9 + 8) = v4;
                     v9 += 32;
                     i++;
@@ -1695,7 +1711,7 @@ void fn_1_10576C(void) {
                 v10 = FZGX_MMU_ADDR(*(u32 *)((u8 *)*(uptr *)(((uptr *)&lbl_1_bss_38460)[2] + 8) + (v21 << 3)));
                 v4 = *(u32 *)(v10 + 36);
                 v11 = 0;
-                while (v11 < *(u16 *)(v12 + 24)) {
+                while (v11 < FZGX_BE16_LOAD((u8 *)v12 + 24)) {
                     if (*(u8 *)(v13 + 13) == 1) *(u32 *)(v13 + 8) = v4;
                     v13 += 32;
                     v11++;
@@ -2215,7 +2231,7 @@ extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
  * count at 0x18 and 0x20-byte texture records from 0x40, each with a GXTexObj pointer at 0x8 and a flag at 0xD */
 typedef struct {
     u8 pad_0[0x8];
-    void *unk_8;
+    u32 unk_8; /* 32-bit handle of the GXTexObj (FZGX_MMU_ADDR), written at run time */
     u8 pad_C;
     u8 unk_D;
     u8 pad_E[0x12];
@@ -2360,10 +2376,10 @@ void fn_1_10688C(void) {
     for (j = 0; j < 2; j++) {
         model = models[j];
         tex = model->unk_40;
-        for (k = 0; k < model->unk_18; k++) {
+        for (k = 0; k < FZGX_BE16_LOAD(&model->unk_18); k++) {
             if (tex->unk_D == 1) {
-                fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D4[fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1++] = (uptr)tex->unk_8;
-                GXInitTexObj(tex->unk_8, (void *)fn_1_106084__fzgx_obj_lbl_1_data_3F284[fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0], 0x80,
+                fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D4[fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1++] = FZGX_MMU_ADDR(tex->unk_8);
+                GXInitTexObj((void *)FZGX_MMU_ADDR(tex->unk_8),(void *)fn_1_106084__fzgx_obj_lbl_1_data_3F284[fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0], 0x80,
                              0x80, 6, 0, 0, 0);
             }
             tex++;

@@ -3,6 +3,7 @@
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/objput_file.h"
 #include "rel/main_rel/objput_node.h"
+#include "fzgx_endian.h"
 
 /* Object put: queues model draws into the depth ordering table (ord_tbl.c) together with the render
  * state and light matrices that were current when they were queued. */
@@ -14,6 +15,26 @@ typedef struct {
 
 extern ObjPutWork *lbl_801A66CC;
 extern int lbl_801A6410;
+
+/* The queued objects are GCMF models, big-endian in memory: the sphere (+8, +0x14) and the two counts
+ * (+0x1A, +0x1C) are read through these (the plain members under MWCC). The host position is a
+ * scratch copy, consumed by the callee before the next call. */
+#ifdef __MWERKS__
+#define OBJPUT_POS(obj) (&(obj)->pos)
+#define OBJPUT_RADIUS(obj) ((obj)->radius)
+#define OBJPUT_COUNT_1A(obj) ((obj)->unk_1A)
+#define OBJPUT_COUNT_1C(obj) ((obj)->unk_1C)
+#else
+static ObjPutVec objput_pos_copy;
+static inline ObjPutVec *objput_pos(ObjPutObject *obj) {
+    FZGX_BE_VEC3_LOAD(&objput_pos_copy, &obj->pos);
+    return &objput_pos_copy;
+}
+#define OBJPUT_POS(obj) objput_pos(obj)
+#define OBJPUT_RADIUS(obj) FZGX_BE_F32_LOAD(&(obj)->radius)
+#define OBJPUT_COUNT_1A(obj) FZGX_BE16_LOAD(&(obj)->unk_1A)
+#define OBJPUT_COUNT_1C(obj) FZGX_BE16_LOAD(&(obj)->unk_1C)
+#endif
 extern void fn_800777D4(void);
 extern void fn_80072808(void);
 extern uptr fn_80070DE0(uptr);
@@ -134,15 +155,15 @@ void fn_1_55210(ObjPutObject *obj) {
     s32 i;
 
     if (1.0f == lbl_1_bss_6C7A4.scale) {
-        if (obj->unk_1C == 0) {
+        if (OBJPUT_COUNT_1C(obj) == 0) {
             fn_1_556B8(obj);
             return;
         }
-        if (obj->unk_1A != 0) {
+        if (OBJPUT_COUNT_1A(obj) != 0) {
             fn_1_563E4(&lbl_1_bss_6C7A4);
             fn_800780A4(obj);
         }
-        entry = fn_1_5448C(&obj->pos);
+        entry = fn_1_5448C(OBJPUT_POS(obj));
         node = fn_1_548AC(sizeof(ObjPutNode));
         if (node != NULL) {
             node->drawFunc = fn_1_55EA0;
@@ -183,11 +204,11 @@ void fn_1_553C4(ObjPutObject *obj, s32 index) {
     s32 i;
 
     if (1.0f == lbl_1_bss_6C7A4.scale) {
-        if (obj->unk_1C == 0) {
+        if (OBJPUT_COUNT_1C(obj) == 0) {
             fn_1_556B8(obj);
             return;
         }
-        if (obj->unk_1A != 0) {
+        if (OBJPUT_COUNT_1A(obj) != 0) {
             fn_1_563E4(&lbl_1_bss_6C7A4);
             fn_800780A4(obj);
         }
@@ -226,7 +247,7 @@ void fn_1_553C4(ObjPutObject *obj, s32 index) {
 
 /* fzgx:begin fn_1_5557C */
 void fn_1_5557C(ObjPutObject *obj) {
-    if (fn_1_54F5C(&obj->pos, obj->radius, lbl_1_bss_6C7A0)) {
+    if (fn_1_54F5C(OBJPUT_POS(obj), OBJPUT_RADIUS(obj), lbl_1_bss_6C7A0)) {
         fn_1_55210(obj);
         return;
     }
@@ -236,7 +257,7 @@ void fn_1_5557C(ObjPutObject *obj) {
 
 /* fzgx:begin fn_1_555D0 */
 void fn_1_555D0(ObjPutObject *obj) {
-    if (fn_1_54F5C(&obj->pos, obj->radius, lbl_1_bss_6C7A0)) {
+    if (fn_1_54F5C(OBJPUT_POS(obj), OBJPUT_RADIUS(obj), lbl_1_bss_6C7A0)) {
         fn_80072558();
         fn_1_55210(obj);
         return;
@@ -247,7 +268,7 @@ void fn_1_555D0(ObjPutObject *obj) {
 
 /* fzgx:begin fn_1_55628 */
 void fn_1_55628(ObjPutObject *obj) {
-    if (obj->unk_1C != 0 || 1.0f != lbl_1_bss_6C7A4.scale) {
+    if (OBJPUT_COUNT_1C(obj) != 0 ||1.0f != lbl_1_bss_6C7A4.scale) {
         fn_1_557C4(obj);
     } else {
         fn_1_556B8(obj);
@@ -274,7 +295,7 @@ void fn_1_556B8(ObjPutObject *obj) {
 
 /* fzgx:begin fn_1_556F8 */
 void fn_1_556F8(ObjPutObject *obj) {
-    if (fn_1_54F5C(&obj->pos, obj->radius, lbl_1_bss_6C7A0)) {
+    if (fn_1_54F5C(OBJPUT_POS(obj), OBJPUT_RADIUS(obj), lbl_1_bss_6C7A0)) {
         fn_1_563E4(&lbl_1_bss_6C7A4);
         fn_80077F8C(obj);
         fn_1_56530();
@@ -286,7 +307,7 @@ void fn_1_556F8(ObjPutObject *obj) {
 
 /* fzgx:begin fn_1_5575C */
 void fn_1_5575C(ObjPutObject *obj) {
-    if (fn_1_54F5C(&obj->pos, obj->radius, lbl_1_bss_6C7A0)) {
+    if (fn_1_54F5C(OBJPUT_POS(obj), OBJPUT_RADIUS(obj), lbl_1_bss_6C7A0)) {
         fn_80072558();
         fn_1_563E4(&lbl_1_bss_6C7A4);
         fn_80077F8C(obj);
@@ -305,7 +326,7 @@ void fn_1_557C4(ObjPutObject *obj) {
     s32 ok;
     s32 i;
 
-    entry = fn_1_5448C(&obj->pos);
+    entry = fn_1_5448C(OBJPUT_POS(obj));
     node = fn_1_548AC(sizeof(ObjPutNode));
     if (node != NULL) {
         ok = 1;
@@ -381,8 +402,8 @@ void fn_1_55A84(ObjPutCallback callback, ObjPutObject *obj, void *arg0, void *ar
     s32 ok;
     s32 i;
 
-    if (obj->unk_1C != 0 || 1.0f != lbl_1_bss_6C7A4.scale) {
-        entry = fn_1_5448C(&obj->pos);
+    if (OBJPUT_COUNT_1C(obj) != 0 ||1.0f != lbl_1_bss_6C7A4.scale) {
+        entry = fn_1_5448C(OBJPUT_POS(obj));
         node = fn_1_548AC(sizeof(ObjPutCallbackNode));
         if (node != NULL) {
             ok = 1;

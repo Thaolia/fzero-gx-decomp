@@ -353,7 +353,8 @@ CTYPE_WIDTH = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32":
 
 # The header a declared field type needs, included after "types.h".
 SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h", "ARQRequest": "dolphin/arq.h",
-                       "StaticDispSet": "rel/main_rel/static_disp_record.h"}
+                       "StaticDispSet": "rel/main_rel/static_disp_record.h",
+                       "CarProgress": "game/main_rel/car_progress.h"}
 
 
 def _include_shared_types(out: List[str]) -> List[str]:
@@ -362,7 +363,7 @@ def _include_shared_types(out: List[str]) -> List[str]:
     for ctype, inc in SHARED_TYPE_HEADERS.items():
         line = f'#include "{inc}"'
         # a field of the type, or a typedefs.json "type" sizing an array with sizeof(type)
-        if any(re.search(rf"^\s*{ctype} unk_|sizeof\({ctype}\)", text, re.M) for text in out) and line not in out:
+        if any(re.search(rf"^\s*{ctype} unk_|sizeof\({ctype}\)|^extern {ctype} lbl_", text, re.M) for text in out) and line not in out:
             at = next(i for i, l in enumerate(out) if l.startswith('#include "types.h"'))
             out.insert(at + 1, line)
     return out

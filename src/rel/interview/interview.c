@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "layout_check.h"
@@ -20113,7 +20114,7 @@ void fn_17_456C(void) {
                 arg = pos;
                 lbl_8006D9D8(&arg);
                 fn_80072558();
-                fn_1_548EC(fn_1_5448C(model + 8));
+                fn_1_548EC(fn_1_5448C(GCMF_CENTER(model)));
                 fn_1_556B8(model);
             }
         }
@@ -131028,14 +131029,14 @@ typedef struct fn_17_613C_InterviewEntry {
 
 
 typedef struct InterviewWork {
-    u8 pad_0[0x88];
+    u8 pad_0[IV_ROB_OFF(0x88, unk_88)];
     s32 state;
     s32 index;
-    u8 pad_90[0x2C];
+    u8 pad_90[IV_ROB_OFF(0xBC, unk_BC) - IV_ROB_OFF(0x88, unk_88) - 8];
     fn_17_613C_InterviewEntry *entries[5];
     s32 entry_counts[5];
     void *models[5];
-    u8 pad_F8[0x4BC - 0xF8];
+    u8 pad_F8[IV_ROB_OFF(0x4BC, unk_4BC) - IV_ROB_OFF(0xE4, unk_E4) - 5 * sizeof(void *)];
     s32 unk_4BC[4];
 } InterviewWork;
 

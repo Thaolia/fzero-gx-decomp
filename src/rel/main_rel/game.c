@@ -1683,7 +1683,15 @@ struct fn_1_2FDBC_arg {
     f32 unk_22C;
     u8 pad_230[0x244];
     s8 unk_474;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_475[0x27];
+#else
+    /* CarBody's pointer slots at host width (unk_49C is at 0x4B8) */
+    u8 pad_475[0xF];
+    uptr unk_484;
+    void *unk_488[4];
+    void *unk_498;
+#endif
     CarProgress *unk_49C;
 };
 

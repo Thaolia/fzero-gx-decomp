@@ -520,7 +520,7 @@ typedef struct fn_1_CD6C0_object {
 
 /* _prologue */
 typedef struct {
-    u8 pad_0[0x1E0];
+    u8 pad_0[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)]; /* 0x1E0 on retail, past two pointers on LP64 */
     u8 min;
     u8 sec;
     u16 ms;

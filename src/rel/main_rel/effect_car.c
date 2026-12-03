@@ -536,7 +536,7 @@ void fn_1_68284(uptr arg0) {
     if (flags & 0x80) active = 1;
     if (active) {
         if (flags & 0x40000000) fn_1_6F90C((struct fn_1_6F90C_EffectCar *)arg0,&loc_38);
-        if (U32_AT(data,0x58c) & 0x100) fn_1_6F90C((struct fn_1_6F90C_EffectCar *)arg0,&loc_38);
+        if (((CarBody *)data)->unk_58C & 0x100) fn_1_6F90C((struct fn_1_6F90C_EffectCar *)arg0,&loc_38);
         if (lbl_1_bss_960 == 9) fn_1_6F8D0((void *)arg0,&loc_38);
         if (S16_AT(arg0,0x5c)) S16_AT(arg0,0x5c)--;
         fn_1_6F404((void *)arg0,&loc_38);
@@ -4568,7 +4568,7 @@ void fn_1_6F404(void *arg0, void *arg1) {
         fn_1_71768( (uptr)(arg0), (uptr)(arg1));
         fn_1_702A0(arg0, arg1, (0x14U), (1U));
     }
-    if (!((((Car *)temp_r27)->unk_390) & 0x01000000) && !((*(s32 *)((u8 *)(temp_r30) + 1420)) & 0x10)) {
+    if (!((((Car *)temp_r27)->unk_390) & 0x01000000) && !(((s32)((CarBody *)temp_r30)->unk_58C) & 0x10)) {
         if (!((*(s32 *)(temp_r30)) & 2)) {
             temp_f1 = *(f32 *)((u8 *)(temp_r30) + 380);
             if (temp_f1 > tbl->unk_320) {
@@ -4591,7 +4591,7 @@ void fn_1_6F404(void *arg0, void *arg1) {
                     fn_1_6FD58( (Struct_1_6FD58 *)(arg0), (Vec3 *)(sp), var_f31, tbl->unk_1C);
                 }
                 fn_1_A33F0(((*(s16 *)((u8 *)(temp_r30) + 4))), (tbl->unk_1C * var_f31));
-                if (((*(u16 *)((u8 *)(temp_r30) + 1248)) < 0x32U)) {
+                if ((((CarBody *)temp_r30)->unk_4E0 < 0x32U)) {
                     rnd = fn_1_584AC();
                     if ((rnd % 10) == 0) {
                         fn_1_702A0(arg0, sp, (1U), (0U));
@@ -4599,7 +4599,7 @@ void fn_1_6F404(void *arg0, void *arg1) {
                 }
             }
         }
-        if ((*(s32 *)((u8 *)(temp_r30) + 1420)) & 0x80) {
+        if (((s32)((CarBody *)temp_r30)->unk_58C) & 0x80) {
             rnd = fn_1_584AC();
             if ((rnd % 5) == 0) {
                 fn_1_7099C( (EffectParticle *)(arg0), (Vec3 *)(arg1), (1U), tbl->unk_7C, tbl->unk_28);
@@ -4651,10 +4651,6 @@ void fn_1_6F404(void *arg0, void *arg1) {
 
 /* fzgx:begin fn_1_6F8D0 */
 void fn_1_6F8D0(void *arg0, void *arg1) {
-    struct fn_1_6F8D0_Data {
-        u8 pad_000[0x58c];
-        u32 field_58c;
-    };
     struct fn_1_6F8D0_Car {
         u8 pad_00[0x38];
         u32 field_38;
@@ -4663,7 +4659,7 @@ void fn_1_6F8D0(void *arg0, void *arg1) {
     };
     struct fn_1_6F8D0_Car *self = (struct fn_1_6F8D0_Car *)arg0;
 
-    if ((((struct fn_1_6F8D0_Data *)FZGX_MMU_ADDR(self->field_38))->field_58c & 0x10) != 0 && self->field_b2 == 0) {
+    if ((((CarBody *)FZGX_MMU_ADDR(self->field_38))->unk_58C & 0x10) != 0 && self->field_b2 == 0) {
         fn_1_6F90C( (struct fn_1_6F90C_EffectCar *)(arg0), arg1);
     }
 }

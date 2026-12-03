@@ -25,6 +25,19 @@ Classes (confidence high/med/low per finding, ranked):
             in another; a member widened without FZGX_MMU_ADDR in one place and converted with it
             in another (reported only).
 
+  H-viewptr a local struct view declares a POINTER (or `uptr`/`sptr`) member at a retail (PowerPC) offset where
+            another view of the same record holds a 32-bit handle: an integer member passed to FZGX_MMU_ADDR, or
+            assigned from FZGX_MMU_HANDLE (typed, or raw `*(u32 *)((u8 *)p + K)`). On LP64 the 8-byte pointer
+            swallows the next field and shifts every later member (M-107 #3, M-108 `SelfObj_64388.node`, M-109
+            `BurnerEntry.name`). Views are grouped into one record by a union-find over casts, assignments, typed
+            calls and returns, handler tables, registration calls, `x->cb = handler`, `*(T **)&global` and equal
+            pointer slots of one family; the logic is in handle_viewptr.py (see its docstring). High when the
+            pointer is read or the evidence is a typed MMU_ADDR argument; medium otherwise (an unused pointer
+            still shifts later members). Misses records linked only through untyped (`void *`) parameters.
+            Validated on pre-fix copies: effect.c at 9f3b062f~1 (16 views), d3a2fdd9~1 (SelfObj_64388.node),
+            background.c + mdlload.c at 3306fa94~1 (BurnerEntry.name); none of them on HEAD.
+            Needs the whole family in the parsed set: name every file of the record, or run without file args.
+
 Known false positives: widened 32-bit values that are real counts/offsets used as `uptr` arithmetic
 operands (the chain climbs through + - | ^ & only), values already converted by a macro the tool
 does not know, console constants held in `u32` fields that the game itself dereferences through
@@ -46,6 +59,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402
+import handle_viewptr  # noqa: E402
 from _clang import K, scan, source_files  # noqa: E402
 from _clang import rel as _rel  # noqa: E402
 
@@ -199,6 +213,7 @@ def per_file(tu, path):
     out = {"widen": [], "narrow": [], "mmu_keys": [], "stores": [], "pstore": [], "pwide": [],
            "indirect": [], "gdecl": [], "taken": [], "called": [], "gref32": []}
     seen = set()
+    vp = handle_viewptr.make(rel, tu, path)
 
     def where(n):
         l = n.location
@@ -256,6 +271,7 @@ def per_file(tu, path):
                 handle_widen(n, anc, fn, params)
             handle_narrow(n, anc, fn)
             handle_stores(n, fn, params)
+            vp.visit(n, anc, fn, params, where)
         anc.append(n)
         for c in n.get_children():
             visit(c, anc, fn, params)
@@ -412,6 +428,7 @@ def per_file(tu, path):
         f = c.location.file
         if f is not None and (f.name == path or (rel(f.name) or "").startswith(("src/", "include/"))):
             visit(c, [], None, None)
+    out["viewptr"] = vp.finish()
     return out
 
 
@@ -551,6 +568,7 @@ def main(argv):
             if keep(fl) and (used or "--all" in argv):
                 rows.append({"class": "H-mixed", "conf": "med" if used else "low", "score": 3 if used else 1, "file": fl, "line": ln, "fn": None,
                              "what": "global %s declared as %s" % (name, sorted(ts for ck, ts in kinds)), "text": "", "why": []})
+    rows += handle_viewptr.aggregate([r["viewptr"] for r in results], keep)
     for key in sorted(widen_keys):
         if key in ctxs["mmu_keys"]:
             w = widen_keys[key][0]
@@ -568,7 +586,7 @@ def main(argv):
             continue
         print("%-8s %-4s %s:%s %s | %s | %s %s" % (r["class"], r["conf"], r["file"], r["line"], r["fn"] or "", r["what"],
                                                   r["text"], "; ".join(r["why"])))
-    for cl in ("H-widen", "H-narrow", "H-hook", "H-mixed"):
+    for cl in ("H-widen", "H-narrow", "H-hook", "H-mixed", "H-viewptr"):
         tot = sum(v for (c, _), v in counts.items() if c == cl)
         print("%s: %d finding(s) (high %d, med %d, low %d)" % (cl, tot, counts[(cl, "high")], counts[(cl, "med")], counts[(cl, "low")]))
     if "--json" in argv:

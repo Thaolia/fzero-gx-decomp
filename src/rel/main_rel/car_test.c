@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "layout_check.h"
 #include "mmu_addr.h"
 #include "game/pad.h"
@@ -253,14 +254,14 @@ static void disp_model_info(CarTest *test, CarModelInfo *info) {
             fn_1_A8DD4("%s\n", ((char *)FZGX_MMU_ADDR(info->entries[i].name)));
         }
         model = (CarModel *)FZGX_MMU_ADDR(info->model);
-        fn_1_A8DD4("center    :%2.2f %2.2f %2.2f\n", model->center.x, model->center.y, model->center.z);
-        fn_1_A8DD4("radius    :%2.2f\n", model->radius);
-        fn_1_A8DD4("ntex      :%d\n", model->ntex);
+        fn_1_A8DD4("center    :%2.2f %2.2f %2.2f\n", FZGX_BE_F32_LOAD(&model->center.x), FZGX_BE_F32_LOAD(&model->center.y), FZGX_BE_F32_LOAD(&model->center.z));
+        fn_1_A8DD4("radius    :%2.2f\n", FZGX_BE_F32_LOAD(&model->radius));
+        fn_1_A8DD4("ntex      :%d\n", FZGX_BE16_LOAD(&model->ntex));
     } else {
         model = test->cars[test->car].lods[test->lod].models[test->model];
-        fn_1_A8DD4("center    :%2.2f %2.2f %2.2f\n", model->center.x, model->center.y, model->center.z);
-        fn_1_A8DD4("radius    :%2.2f\n", model->radius);
-        fn_1_A8DD4("ntex      :%d\n", model->ntex);
+        fn_1_A8DD4("center    :%2.2f %2.2f %2.2f\n", FZGX_BE_F32_LOAD(&model->center.x), FZGX_BE_F32_LOAD(&model->center.y), FZGX_BE_F32_LOAD(&model->center.z));
+        fn_1_A8DD4("radius    :%2.2f\n", FZGX_BE_F32_LOAD(&model->radius));
+        fn_1_A8DD4("ntex      :%d\n", FZGX_BE16_LOAD(&model->ntex));
     }
 }
 
@@ -808,7 +809,7 @@ void fn_1_7D6B8(Fn1_7D6B8Arg *arg0) {
                 }
                 block_entry2 = &((Car *)(((uptr)arg0->base)))[*(s8 *)((u8 *)arg0 + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_7))];
                 temp_r10 = *(s8 *)((u8 *)(arg0) + LAYOUT_OFFSETOF(Fn1_7D6B8Arg, field_24));
-                temp_r8 = (s8) block_entry2->lods[temp_r10].models[0]->ntex;
+                temp_r8 = (s8) FZGX_BE16_LOAD(&block_entry2->lods[temp_r10].models[0]->ntex);
                 if (var_r6 != 0) {
                     temp_r9 = ((u8 *)(arg0) + temp_r10);
                     temp_r8 -= 1;

@@ -128,8 +128,15 @@ typedef struct WinCar {
     f32 unk_200;
     u8 pad_204[0x280];
     WinModel *model;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_488[0x198];
+#else
+    u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes: lbl_15_bss_4C is walked by element */
+#endif
 } WinCar;
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(WinCar) == sizeof(CarBody), "WinCar view size");
+#endif
 
 typedef struct CarParam {
     u8 data[0xB4];

@@ -52,7 +52,7 @@ struct fn_1_107930_lbl_1_data_3F510 {
 };
 
 /* fn_1_107900 */
-typedef struct { void *unk_0; const char *unk_4; } fn_1_107930_Entry;
+typedef struct { u32 unk_0; u32 unk_4; } fn_1_107930_Entry; /* two 32-bit handles (FZGX_MMU_ADDR): the model and its name */
 
 /* fn_1_107900 */
 typedef struct { u32 unk_0; u32 unk_4; fn_1_107930_Entry *unk_8; } fn_1_107930_List;
@@ -291,8 +291,8 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    Fn1108BD0_Shape *shape;
-    const char *name;
+    u32 shape; /* 32-bit handles of the model and its name, see FZGX_MMU_ADDR */
+    u32 name;
 } Fn1108BD0_Entry;
 
 /* fn_1_108A90 */

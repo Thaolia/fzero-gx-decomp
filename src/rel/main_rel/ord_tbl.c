@@ -225,6 +225,10 @@ void fn_1_5489C(OrdTblNode *tblEntry, OrdTblNode *newNode) {
 void *fn_1_548AC(u32 size) {
     void *ptr;
 
+#if !FZGX_RETAIL_LAYOUT
+    /* nodes hold 8-byte pointers: keep every allocation 8-aligned */
+    size = (size + 7) & ~7u;
+#endif
     if (lbl_801A66CC->currSize < size) {
         return NULL;
     }

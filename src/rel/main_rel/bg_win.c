@@ -947,7 +947,7 @@ __declspec(section ".fzgxpool") static void fn_1_15C6C0_fzgx_pool_prime7(void) {
 #pragma section code_type ".text"
 
 typedef struct { u8 pad[4]; s16 index; } Player;
-typedef struct { u8 pad[0x24]; u32 times[4]; } PlayerRecord;
+typedef struct { u8 pad[LAYOUT_OFFSETOF(GamePlayer, unk_24)]; u32 times[4]; } PlayerRecord;
 typedef struct { u32 words[14]; } Rank;
 typedef void (*VertexCallback)(const FontDrawPacket *, FontVertex *);
 

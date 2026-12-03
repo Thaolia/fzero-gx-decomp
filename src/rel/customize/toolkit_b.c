@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "fzgx_f64_words.h"
 #include "fzgx_rgba8.h"
 #include "rel/customize/globals.h"
@@ -2585,8 +2586,8 @@ int fn_3_1F958(void) {
  v23=FZGX_MMU_ADDR(*(u32 *)(*(uptr *)((*(struct fn_3_1F958_lbl_1_bss_38460 *)&lbl_1_bss_38460).unk_C+8)));
  v25=(u8 *)(v23+64);
  v27=0;
- while((s16)v27<*(u16 *)(v23+24)) {
-  if((*(u32 *)v25&0x20000)!=0) {
+ while((s16)v27<FZGX_BE16_LOAD((void *)(v23+24))) {
+  if((FZGX_BE32_LOAD(v25)&0x20000)!=0) {
    fn_1_56018(1);
    lbl_8006D784((void *)(lbl_801A6D00+96));
    v18=lbl_8006D188(((s32)(182.04444885253906f*((*(struct fn_3_1F958_lbl_801A66A0 *)&lbl_801A66A0).unk_0%180))+0x4000));

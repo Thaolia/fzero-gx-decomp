@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ptclput.h"
 #include "rel/main_rel/ptclput_state.h"
@@ -265,7 +266,7 @@ void fn_1_9FA18(void) {
             lbl_8006D848((len - radius) / len);
             lbl_8006DFC4(m);
         }
-        e.pos = model->pos;
+        FZGX_BE_VEC3_LOAD(&e.pos, &model->pos);  /* the model's sphere centre is big-endian file data */
         e.unk_C = 0.70710677f * radius;
         fn_1_9F4B4(&e);
     }

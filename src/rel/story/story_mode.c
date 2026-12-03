@@ -2,6 +2,8 @@
 #include "mmu_addr.h"
 #include "fzgx_layout.h"
 #include "rel/main_rel/task_pool.h"
+#include "layout_check.h"
+#include "game/main_rel/car_progress.h"
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -130,7 +132,7 @@ typedef struct SaveData {
 } SaveData;
 
 typedef struct StoryClock {
-    u8 pad_0[0x1e0];
+    u8 pad_0[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)]; /* 0x1E0 on retail, past two pointers on LP64 */
     u8 min;
     u8 sec;
     u16 ms;
@@ -155,11 +157,13 @@ typedef struct CourseResult {
 
 typedef struct GameTask {
     u32 flags;
-    u8 pad_4[0xA4];
+    u8 pad_4[0x28];
+    void *objects[30]; /* Obj3C30::unk_2C: pointers, so the hooks below sit where Obj3C30 puts them */
+    u8 pad_A4[4];
     s32 (*unk_A8)(u32 *);
     s32 (*unk_AC)(struct GameTask *);
     s32 (*unk_B0)(void);
-    u32 unk_B4;
+    s32 (*unk_B4)(void);
     s32 (*unk_B8)(void);
     s32 (*unk_BC)(struct GameTask *);
     s32 (*unk_C0)(void);

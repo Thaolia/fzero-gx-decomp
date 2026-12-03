@@ -449,7 +449,7 @@ extern void fn_12_2AC98(void *handle);
 extern int fn_12_22390(void *module, int index, SfdBufferTransfer *out);
 extern int fn_12_284F8(fn_12_284F8_SfdHandle *handle, SJCK *chunk, SJ *stream, int flag);
 struct fn_12_27884_Arg0;
-extern int fn_12_27884(struct fn_12_27884_Arg0 *arg0, int *arg1);
+extern int fn_12_27884(struct fn_12_27884_Arg0 *arg0, SJCK *arg1);
 extern int fn_12_A7B0(void *movie, SJ *sj);
 extern void fn_12_2B9F8(fn_12_28CC4_SfdHandle *handle, s32 count, s32 picture_type);
 extern int fn_12_27478(fn_12_27478_SfdHandle *handle, SJ *stream);
@@ -1182,11 +1182,11 @@ static inline int missing(MovieModule *movie, int mode) {
     return 0;
 }
 
-static inline int check_input(MovieModule *movie, int *input, int mode) {
+static inline int check_input(MovieModule *movie, SJCK *input, int mode) {
     int result;
     if (mode != 3) return 0;
     if (fn_12_2D73C((u8 *)movie, 7) != 0) return 0;
-    result = fn_12_A374(input[0], input[1], I(movie, 0x914) * I(movie, 0x918));
+    result = fn_12_A374((sptr)input->data, input->len, I(movie, 0x914) * I(movie, 0x918));
     if (0 != result) I(movie, 0x95c)++;
     return result;
 }
@@ -1258,7 +1258,7 @@ static inline void update_pic_stat(MovieModule *movie, SfmpvWork *v0, int skip) 
 }
 
 #pragma opt_propagation off
-int fn_12_27884(MovieModule *arg0, int *arg1) {
+int fn_12_27884(MovieModule *arg0, SJCK *arg1) {
     SfmpvWork *v0;
     int v4;
     int v3;
@@ -2151,7 +2151,7 @@ int fn_12_28CC4(fn_12_28CC4_SfdHandle *handle, s32 active_size, s32 delimiter_ty
         if (timer->reference_time_offset < 0) {
             return 0;
         }
-        if (fn_12_27884((struct fn_12_27884_Arg0 *)handle, (int *)&chunk) != 0) {
+        if (fn_12_27884((struct fn_12_27884_Arg0 *)handle, &chunk) != 0) {
             result = sfmpv_SkipFrm(handle, stream);
             if (result == 0) {
                 *processed = 1;

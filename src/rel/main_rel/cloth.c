@@ -283,9 +283,10 @@ void fn_1_101BC4(uptr arg0) {
                 dx = *(f32 *)(v13 + 16);
                 dy = *(f32 *)(v13 + 20);
                 dz = *(f32 *)(v13 + 24);
-                dx -= *(f32 *)v2;
-                dy -= *(f32 *)(v2 + 4);
-                dz -= *(f32 *)(v2 + 8);
+                /* v2 is a vertex of the big-endian model, the node records are host data */
+                dx -= FZGX_BE_F32_LOAD((f32 *)v2);
+                dy -= FZGX_BE_F32_LOAD((f32 *)(v2 + 4));
+                dz -= FZGX_BE_F32_LOAD((f32 *)(v2 + 8));
                 dx *= dx;
                 dx = dy * dy + dx;
                 dx = dz * dz + dx;
@@ -543,8 +544,9 @@ f32 fn_1_1024C4(const Point1024C4 *a, const Point1024C4 *b) {
 
 /* fzgx:begin fn_1_1024F8 */
 
+/* a model table entry (fn_80078DA8): two 32-bit handles, the model and its name */
 struct Slot8 {
-    struct Obj1024F8 *ptr;
+    u32 ptr;
     u32 pad_4;
 };
 
@@ -595,7 +597,7 @@ void fn_1_1024F8(void) {
     f64 t;
 
     tab = (struct Slot8 *)p->unk_10->unk_8;
-    obj = tab[p->unk_4].ptr;
+    obj = (struct Obj1024F8 *)FZGX_MMU_ADDR(tab[p->unk_4].ptr);
     if (obj == 0) {
         return;
     }
@@ -653,7 +655,7 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[0x8];
-    struct Sig_fn_80077B14_fn_80077B14_Arg0 **unk_8;
+    u32 *unk_8; /* the table's entries (fn_80078DA8): a model handle and a name handle each */
 } fn_1_102750_Table;
 
 /* lbl_1_bss_85250 seen from here: node records of 0x44 bytes at unk_18, edges of 0x18 bytes at unk_20 */
@@ -690,7 +692,7 @@ void fn_1_102750(void) {
     u32 j;
     fn_1_102750_Node *n;
 
-    model = st->unk_10->unk_8[st->unk_4 * 2];
+    model = (struct Sig_fn_80077B14_fn_80077B14_Arg0 *)FZGX_MMU_ADDR(st->unk_10->unk_8[st->unk_4 * 2]);
     if (model == NULL) {
         return;
     }
@@ -845,7 +847,7 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[0x8];
-    struct Sig_fn_80077B14_fn_80077B14_Arg0 **unk_8;
+    u32 *unk_8; /* the table's entries (fn_80078DA8): a model handle and a name handle each */
 } fn_1_102C08_Table;
 
 /* lbl_1_bss_85250 seen from here: node records of 0x44 bytes at unk_18, edges of 0x18 bytes at unk_20 */
@@ -889,7 +891,7 @@ void fn_1_102C08(void) {
     mathutil_mtxA_rotate_z(32768.0f * lbl_1_bss_BF0[11]);
     lbl_8006E0B4(-16.4f, -0.75f, 0.0f);
     lbl_8006DB74(mtx);
-    model = st->unk_10->unk_8[st->unk_4 * 2];
+    model = (struct Sig_fn_80077B14_fn_80077B14_Arg0 *)FZGX_MMU_ADDR(st->unk_10->unk_8[st->unk_4 * 2]);
     if (model == NULL) {
         return;
     }

@@ -831,6 +831,21 @@ extern uptr lbl_801A6D00;
 
 #define LC_MTX ((f32 *)LC_BASE)
 
+/* The emitters are GCMF models, big-endian in memory (their texture handle at +0x24 is runtime data):
+ * the sphere centre is read through these. The host centre is a scratch copy, consumed by the callee
+ * before the next call. */
+#include "fzgx_endian.h"
+#ifdef __MWERKS__
+#define BURNER_MODEL_POS(m) (&(m)->pos)
+#else
+static fn_1_98F28_Vec burner_model_pos_copy;
+static inline void *burner_model_pos(fn_1_98F28_Emitter *model) {
+    FZGX_BE_VEC3_LOAD(&burner_model_pos_copy, &model->pos);
+    return &burner_model_pos_copy;
+}
+#define BURNER_MODEL_POS(m) burner_model_pos(m)
+#endif
+
 static inline void fn_1_98F28_near_clip(f32 z, f32 depth) {
     if (z < -(depth + 0.1f)) {
         lbl_8006DB74((void *)(lbl_801A6D00 + 0x60));
@@ -923,12 +938,12 @@ void fn_1_98F28(BurnerEvent *event) {
         if (owner->unk_6 == 4) {
             sz *= 0.6f;
         }
-        if (fn_1_54E34(&emit->pos, sz)) {
+        if (fn_1_54E34(BURNER_MODEL_POS(emit), sz)) {
             fn_1_98F28_Sprite p;
             fn_1_98F28_Vec c;
             fn_80073778((void *)FZGX_MMU_ADDR(emit->tex), 0);
             p.flags = 0;
-            p.pos = emit->pos;
+            FZGX_BE_VEC3_LOAD(&p.pos, &emit->pos);
             p.size = 0.70710677f * sz;
             p.rot = b->unk_70;
             t = b->unk_74 - 1.0f;
@@ -952,7 +967,7 @@ void fn_1_98F28(BurnerEvent *event) {
         if (owner->unk_6 == 4) {
             sz *= 0.6f;
         }
-        if (fn_1_54E34(&emit->pos, sz)) {
+        if (fn_1_54E34(BURNER_MODEL_POS(emit), sz)) {
             fn_1_98F28_Sprite p;
             fn_1_98F28_Vec c;
             z = LC_MTX[11];
@@ -960,7 +975,7 @@ void fn_1_98F28(BurnerEvent *event) {
             fn_1_98F28_near_clip(z, 1.7f);
             fn_80073778((void *)FZGX_MMU_ADDR(emit->tex), 0);
             p.flags = 0;
-            p.pos = emit->pos;
+            FZGX_BE_VEC3_LOAD(&p.pos, &emit->pos);
             p.size = 0.70710677f * sz;
             p.rot = 0;
             t = b->unk_74;
@@ -988,14 +1003,14 @@ void fn_1_98F28(BurnerEvent *event) {
             psvec_set(&pos, LC_MTX[11], LC_MTX[7], LC_MTX[3]);
             if (pos.z < 0.0f) {
                 sz = dist * (sz * (-0.2f * pos.z));
-                if (fn_1_54E34(&emit->pos, sz)) {
+                if (fn_1_54E34(BURNER_MODEL_POS(emit), sz)) {
                     fn_1_98F28_Sprite p;
                     fn_1_98F28_Vec c;
                     z = pos.z;
                     fn_1_98F28_near_clip(z, 2.0f);
                     fn_80073778((void *)FZGX_MMU_ADDR(emit->tex), 0);
                     p.flags = 0;
-                    p.pos = emit->pos;
+                    FZGX_BE_VEC3_LOAD(&p.pos, &emit->pos);
                     p.size = 0.70710677f * sz;
                     t = (2.0f * ex) / (-0.2f * pos.z);
                     fn_1_98F28_min(&t, 0.5f);

@@ -2248,7 +2248,7 @@ void *fn_1_4030(void *arg0) {
     uptr v0;
     uptr v1;
     uptr v2;
-    v0 = *(uptr *)((*(struct fn_1_4030_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 + 8);
+    v0 = *(uptr *)((*(struct fn_1_4030_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 + LAYOUT_OFFSETOF(struct fn_1_3CF0_Mgr, unk_8));
     v1 = *(uptr *)(v0);
     v2 = (uptr)arg0;
     if (v1 == 0) {

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "fzgx_layout.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
@@ -725,7 +726,7 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
         }
     } else {
         FLAGS |= 0x400000000ULL;
-        if (fn_1_54F5C((u8 *)FZGX_MMU_ADDR(*(u32 *)arg0) + 8, *(f32 *)(FZGX_MMU_ADDR(*(u32 *)arg0) + 0x14), MAX(MAX(F(0xF4), F(0xF8)), F(0xFC))) != 0) {
+        if (fn_1_54F5C(GCMF_CENTER(FZGX_MMU_ADDR(*(u32 *)arg0)), GCMF_RADIUS(FZGX_MMU_ADDR(*(u32 *)arg0)),MAX(MAX(F(0xF4), F(0xF8)), F(0xFC))) != 0) {
             if (fn_1_E5734((Sig_fn_1_E5734_E5734Obj *)arg0) != 0.0f) {
                 FLAGS &= ~0x400000000ULL;
                 fn_80072558();
@@ -1326,13 +1327,13 @@ struct fn_1_DE9C4_Arg0 {
     u64 unk_138;
     u8 pad_140[0x1C];
     s32 unk_15C;
-    u32 *unk_160;
+    ColiAnim *unk_160;
     u32 unk_164;
     f32 *unk_168;
     const Vec3 *unk_16C;
 };
 void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
-    u32 *v2 = arg0->unk_160;
+    ColiAnim *v2 = arg0->unk_160;
     f32 v12;
     f32 v16;
     f32 v17;
@@ -1349,10 +1350,10 @@ void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
     mathutil_mtxA_rotate_z((182.04444885253906f * arg0->unk_168[2]));
     mathutil_mtxA_rotate_y((182.04444885253906f * arg0->unk_168[1]));
     mathutil_mtxA_rotate_x((182.04444885253906f * arg0->unk_168[0]));
-    lbl_8006E0B4(fn_1_9E14C(v2[6], (void *)FZGX_MMU_ADDR(v2[7]), v4), fn_1_9E14C(v2[8], (void *)FZGX_MMU_ADDR(v2[9]), v4), fn_1_9E14C(v2[10], (void *)FZGX_MMU_ADDR(v2[11]), v4));
-    mathutil_mtxA_rotate_z((182.04444885253906f * fn_1_9E14C(v2[4], (void *)FZGX_MMU_ADDR(v2[5]), v4)));
-    mathutil_mtxA_rotate_y((182.04444885253906f * fn_1_9E14C(v2[2], (void *)FZGX_MMU_ADDR(v2[3]), v4)));
-    mathutil_mtxA_rotate_x((182.04444885253906f * fn_1_9E14C(v2[0], (void *)FZGX_MMU_ADDR(v2[1]), v4)));
+    lbl_8006E0B4(fn_1_9E14C(v2->tracks[3].count, (void *)v2->tracks[3].keys, v4), fn_1_9E14C(v2->tracks[4].count, (void *)v2->tracks[4].keys, v4), fn_1_9E14C(v2->tracks[5].count, (void *)v2->tracks[5].keys, v4));
+    mathutil_mtxA_rotate_z((182.04444885253906f * fn_1_9E14C(v2->tracks[2].count, (void *)v2->tracks[2].keys, v4)));
+    mathutil_mtxA_rotate_y((182.04444885253906f * fn_1_9E14C(v2->tracks[1].count, (void *)v2->tracks[1].keys, v4)));
+    mathutil_mtxA_rotate_x((182.04444885253906f * fn_1_9E14C(v2->tracks[0].count, (void *)v2->tracks[0].keys, v4)));
     psvec_set(&arg0->unk_54, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
     fn_8006F6A8(&loc_8);
     arg0->unk_78 = 9.58738019107841e-05f * loc_8.angle_y;
@@ -1362,8 +1363,8 @@ void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
     if ((arg0->unk_138 & 8192) == 0) arg0->unk_15C++;
     if (lbl_1_bss_960 == 9 && arg0->unk_A == 2) {
         next = arg0->unk_15C / 60.0f;
-        v16 = fn_1_9E194(v2[8], (void *)FZGX_MMU_ADDR(v2[9]), v4);
-        v17 = fn_1_9E194(v2[8], (void *)FZGX_MMU_ADDR(v2[9]), next);
+        v16 = fn_1_9E194(v2->tracks[4].count, (void *)v2->tracks[4].keys, v4);
+        v17 = fn_1_9E194(v2->tracks[4].count, (void *)v2->tracks[4].keys, next);
         if (v16 < v17) {
             t19 = fn_1_86254(0);
             dx = *(f32 *)((u8 *)t19 + 124);

@@ -11,6 +11,9 @@
  "lbl_1_bss_3C30": {
   "type": "struct Obj3C30"
  },
+ "lbl_1_bss_26314": {
+  "type": "CarProgress[4]"
+ },
  "lbl_1_bss_10D8": {
   "self": "CameraParameters"
  },
@@ -293,7 +296,7 @@
  },
  "lbl_1_bss_6D778": {
   "at_0_fields": {
-   "24": "uptr"
+   "24": "u32"
   }
  },
  "lbl_1_bss_6D82C": {

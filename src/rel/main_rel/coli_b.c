@@ -2431,7 +2431,7 @@ typedef struct fn_1_294D0_Body {
     Vec3 normal;        /* 0x1BC */
     u8 pad_1C8[0x2B0];
     f32 drag;            /* 0x478 */
-    u8 pad_47C[0x64];
+    u8 pad_47C[0x64 + BODY_SHIFT];
     u16 boostTimer;      /* 0x4E0 */
 } fn_1_294D0_Body;
 
@@ -7129,7 +7129,7 @@ int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1
  if ((self->flags&2)==0) mask&=0xfffff8ff;
  { psvec_set(&local.x, *(const f32 *)(LC_BASE + 0x2C), *(const f32 *)(LC_BASE + 0x1C), *(const f32 *)(LC_BASE + 0xC)); } lbl_8006DAEC();
  status=((int)fn_1_15578((void *)&local,(void *)arg1,(void *)&work[0],(void *)&work[1],mask,(void *)&((CarProgress *)self->links.unk_49C)->unk_9C,(s32)(((CarProgress *)self->links.unk_49C)->unk_98),(sptr)swap,(sptr)self->links.unk_498,(void *)self)); lbl_8006DB30();
- if(((0) != swap)){u32 t=*(u32 *)swap;*(u32 *)swap=*(((1) + ((u32 *)swap)));*(((1) + ((u32 *)swap)))=t;}
+ if(((0) != swap)){uptr t=*(uptr *)swap;*(uptr *)swap=*(((1) + ((uptr *)swap)));*(((1) + ((uptr *)swap)))=t;}
  if(status!=0){result=(R *)((void *)fn_1_14F04()); if(result->hits[4].flags==0x100){self->flags|=0x800;status=0;}else{
   *(P *)out0=*(P *)&result->hits[4].correction;*(u32 *)((u8 *)out0+8)=*(u32 *)&result->hits[4].correction.z; *(P *)out1=*(P *)&local;*(u32 *)((u8 *)out1+8)=*(u32 *)&local.z;
   if((result->hits[4].flags&0x600)!=0){actor=((sptr)fn_1_868C0(self->id));if((self->field58c&0x10)==0){if((s8)self->v474!=-1)fn_1_F7338((s8)self->v474, 2, 30);

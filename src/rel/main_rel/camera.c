@@ -21,8 +21,8 @@ typedef CarProgress SoundTarget;
 typedef struct {
     u8 pad_0[0x475];
     s8 active;
-    u8 pad_476[0x49C - 0x476];
-    SoundTarget *unk_49C;
+    u8 pad_476[0x484 - 0x476];
+    CarBodyLinks links;
 } CameraRacer;
 
 typedef struct {
@@ -1434,7 +1434,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 }
             }
 
-            target = fn_1_86254(id)->unk_49C;
+            target = (SoundTarget *)fn_1_86254(id)->links.unk_49C;
             if (target != 0) {
                 fn_1_A4BC8(id, me, target);
                 if (numCams < 2 && target != 0 && target != (SoundTarget *)-1) {

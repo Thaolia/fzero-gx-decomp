@@ -2,6 +2,7 @@
 #include "fzgx_layout.h"
 #include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/screen_effect.h"
@@ -326,8 +327,8 @@ typedef struct {
     s32 unk_0;
     u32 unk_4;
     struct {
-        fn_1_7B2E8_Model *unk_0;
-        char *unk_4;
+        u32 unk_0; /* 32-bit handle of the model, see FZGX_MMU_ADDR */
+        u32 unk_4; /* 32-bit handle of the name */
     } *unk_8;
 } fn_1_7B2E8_List;
 extern f32 lbl_1_rodata_32E0;
@@ -1016,10 +1017,12 @@ void fn_1_79100(void) {
 /* fzgx:end fn_1_79100 */
 
 /* fzgx:begin fn_1_791B0 */
+/* a model table entry (fn_80078DA8): two 32-bit handles, the model and its name */
 typedef struct {
-    Obj_1_bss_6D778_At0 *unk_0;
-    const u8 *unk_4;
+    u32 unk_0;
+    u32 unk_4;
 } ScreenEffectEntry;
+#define SCREEN_EFFECT_ENTRY_NAME(e) ((const u8 *)FZGX_MMU_ADDR((e).unk_4))
 
 typedef struct {
     s32 count;
@@ -1043,13 +1046,13 @@ void fn_1_791B0(void) {
     }
 
     for (i.value = 0; i.value < table->count; i.value++) {
-        if (((ScreenEffectEntry *)(table->entries))[i.value].unk_4[0] == 'C' &&
-            ((ScreenEffectEntry *)(table->entries))[i.value].unk_4[3] == '_' &&
-            ((ScreenEffectEntry *)(table->entries))[i.value].unk_4[4] == 'M' &&
-            ((ScreenEffectEntry *)(table->entries))[i.value].unk_4[5] == 'A' &&
-            ((ScreenEffectEntry *)(table->entries))[i.value].unk_4[6] == 'P' &&
-            ((ScreenEffectEntry *)(table->entries))[i.value].unk_4[7] == '\0') {
-            lbl_1_bss_6D778.unk_0 = ((ScreenEffectEntry *)(table->entries))[i.value].unk_0;
+        if (SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[0] == 'C' &&
+            SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[3] == '_' &&
+            SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[4] == 'M' &&
+            SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[5] == 'A' &&
+            SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[6] == 'P' &&
+            SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[7] == '\0') {
+            lbl_1_bss_6D778.unk_0 = (Obj_1_bss_6D778_At0 *)FZGX_MMU_ADDR(((ScreenEffectEntry *)(table->entries))[i.value].unk_0);
             return;
         }
     }
@@ -1129,6 +1132,10 @@ typedef struct fn_1_7926C_Entry {
 } fn_1_7926C_Entry;
 
 #define fn_1_7926C_color fn_1_7926C_fzgx_pool_table13
+/* the map model is loaded file data: its texture count (+0x18) is big-endian and its texture object array (+0x24) is a
+   32-bit handle written by fn_80078F0C */
+#define fn_1_7926C_tex_count() FZGX_BE16_LOAD((u8 *)lbl_1_bss_6D778.unk_0 + 0x18)
+#define fn_1_7926C_tex_base() ((u8 *)FZGX_MMU_ADDR(*(u32 *)((u8 *)lbl_1_bss_6D778.unk_0 + 0x24)))
 
 void fn_1_7926C(s32 arg0) {
     f32 fzgx_live;
@@ -1165,8 +1172,8 @@ void fn_1_7926C(s32 arg0) {
         fn_1_4F734(&packet);
     }
 
-    if (lbl_1_bss_6D778.unk_0->unk_18 > 1) {
-        fn_80036070((const Sig_fn_80036070_Fn80036070Data *)(lbl_1_bss_6D778.unk_0->unk_24 + 0x20),
+    if (fn_1_7926C_tex_count() > 1) {
+        fn_80036070((const Sig_fn_80036070_Fn80036070Data *)(fn_1_7926C_tex_base() + 0x20),
                     &texture2, &width, &height, &format, &unused14, &unused10, &flag);
         texture2 += 0x80000000;
         packet2 = lbl_1_rodata_26F8;
@@ -1180,7 +1187,7 @@ void fn_1_7926C(s32 arg0) {
         packet2.pixels = (void *)FZGX_MMU_ADDR(texture2);
     }
 
-    fn_80036070((const Sig_fn_80036070_Fn80036070Data *)lbl_1_bss_6D778.unk_0->unk_24,
+    fn_80036070((const Sig_fn_80036070_Fn80036070Data *)fn_1_7926C_tex_base(),
                 &texture, &width, &height, &format, &unused14, &unused10, &flag);
     texture += 0x80000000;
     packet = lbl_1_rodata_26F8;
@@ -1213,7 +1220,7 @@ void fn_1_7926C(s32 arg0) {
     packet.pixels = (void *)FZGX_MMU_ADDR(texture);
     *(u32 *)packet.color = fn_1_7926C_color[0];
 
-    if (lbl_1_bss_6D778.unk_0->unk_18 > 1) {
+    if (fn_1_7926C_tex_count() > 1) {
         fn_1_51914(&packet2);
         fn_1_51990(&packet);
     }
@@ -1229,6 +1236,8 @@ void fn_1_7926C(s32 arg0) {
     fn_8006F774(640.0f, 480.0f);
 }
 #undef fn_1_7926C_color
+#undef fn_1_7926C_tex_count
+#undef fn_1_7926C_tex_base
 /* fzgx:end fn_1_7926C */
 
 /* fzgx:begin fn_1_79654 */
@@ -2906,6 +2915,20 @@ static void fzgx_data_layout(void) {
 
 /* averages the bounding-sphere centres of every model whose name does not contain "GRID" and keeps the largest
  * radius; as its own inline function its locals take the register order retail has */
+/* the models are big-endian file data: the sphere centre (+8) is read through a host copy, consumed by psvec_add
+   before the next one */
+#ifdef __MWERKS__
+#define fn_1_7B2E8_CENTER(m) ((m)->unk_8)
+#else
+static f32 fn_1_7B2E8_center_copy[3];
+static inline f32 *fn_1_7B2E8_center(fn_1_7B2E8_Model *m) {
+    fn_1_7B2E8_center_copy[0] = FZGX_BE_F32_LOAD(&m->unk_8[0]);
+    fn_1_7B2E8_center_copy[1] = FZGX_BE_F32_LOAD(&m->unk_8[1]);
+    fn_1_7B2E8_center_copy[2] = FZGX_BE_F32_LOAD(&m->unk_8[2]);
+    return fn_1_7B2E8_center_copy;
+}
+#define fn_1_7B2E8_CENTER(m) fn_1_7B2E8_center(m)
+#endif
 static inline void fn_1_7B2E8_bounds(void) {
     f32 sum[3] = {0.0f, 0.0f, 0.0f};
     s32 off;
@@ -2917,11 +2940,11 @@ static inline void fn_1_7B2E8_bounds(void) {
 
     count = 0;
     for (i = 0, off = 0; i < fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_0; off += 8, i++) {
-        model = *(fn_1_7B2E8_Model **)((u8 *)fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_8 + off);
-        if (strstr(*(char **)((u8 *)fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_8 + off + 4), "GRID") == NULL) {
-            radius = model->unk_14 > radius ? model->unk_14 : radius;
+        model = (fn_1_7B2E8_Model *)FZGX_MMU_ADDR(*(u32 *)((u8 *)fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_8 + off));
+        if (strstr((char *)FZGX_MMU_ADDR(*(u32 *)((u8 *)fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_8 + off + 4)), "GRID") == NULL) {
+            radius = FZGX_BE_F32_LOAD(&model->unk_14) > radius ? FZGX_BE_F32_LOAD(&model->unk_14) : radius;
             count++;
-            psvec_add(sum, model->unk_8, sum);
+            psvec_add(sum, fn_1_7B2E8_CENTER(model), sum);
         }
     }
     scale = 1.0f / count;
@@ -2977,8 +3000,8 @@ typedef struct fn_1_7B558_List {
     u32 count;
     u32 pad_4;
     struct {
-        void *model;
-        char *name;
+        u32 model; /* 32-bit handle, see FZGX_MMU_ADDR */
+        u32 name;  /* 32-bit handle */
     } *entries;
 } fn_1_7B558_List;
 
@@ -3219,9 +3242,9 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
         fn_1_55FF0(alpha);
         fn_80072558();
         for (i.value = 0, i.offset = 0; i.value < ((fn_1_7B558_List *)fn_1_7B558__lbl_1_bss_6D774)->count; i.offset += 8, i.value++) {
-            arg1 = (sptr)*(void **)((u8 *)((fn_1_7B558_List *)fn_1_7B558__lbl_1_bss_6D774)->entries + i.offset);
+            arg1 = (sptr)FZGX_MMU_ADDR(*(u32 *)((u8 *)((fn_1_7B558_List *)fn_1_7B558__lbl_1_bss_6D774)->entries + i.offset));
             if (lbl_1_bss_960 == 5) {
-                if (strstr(*(char **)((u8 *)((fn_1_7B558_List *)fn_1_7B558__lbl_1_bss_6D774)->entries + i.offset + 4), (const char *)lbl_1_data_1E4B8) == 0) {
+                if (strstr((char *)FZGX_MMU_ADDR(*(u32 *)((u8 *)((fn_1_7B558_List *)fn_1_7B558__lbl_1_bss_6D774)->entries + i.offset + 4)), (const char *)lbl_1_data_1E4B8) == 0) {
                     fn_1_5621C(0.9960784316062927f, 0.800000011920929f, 0.9411764740943909f, 0.8999999761581421f);
                     fn_1_556B8((void *)arg1);
                     fn_1_5621C(1.0f, 1.0f, 1.0f, 1.0f);

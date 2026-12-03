@@ -188,26 +188,59 @@ static void mota_native32(u8 *p) {
     __builtin_memcpy(p, &v, sizeof v);
 }
 
-static void mota_native_anim(u8 *p) {
-    u32 bones = FZGX_BE16_LOAD(p + 2);
+/* Size in bytes of the block holding the next converted file (0 = unknown); set by the loader that
+ * knows it (fn_1_9D420) right before fn_1_426E4, consumed by fn_1_41328. */
+u32 fzgx_mota_block_size;
+
+static int mota_reported;
+
+static void mota_overrun(const char *what) {
+    extern void OSReport(const char *format, ...);
+
+    if (!mota_reported) {
+        mota_reported = 1;
+        OSReport("mta: %s past its block, conversion stopped there\n", what);
+    }
+}
+
+/* Converts the animation at p, which may use at most room bytes; returns the bytes it uses, or 0
+ * when it would run past room (the fields up to there are converted, nothing is written beyond). */
+static size_t mota_native_anim(u8 *p, size_t room) {
+    u8 *start = p;
+    u32 bones;
     u32 bone;
 
+    if (room < 4) {
+        return 0;
+    }
+    bones = FZGX_BE16_LOAD(p + 2);
     mota_native16(p);
     mota_native16(p + 2);
     p += 4;
     for (bone = 0; bone < bones; bone++) {
-        u32 mask = FZGX_BE16_LOAD(p);
+        u32 mask;
         u32 channel;
 
+        if (room - (size_t)(p - start) < 4) {
+            return 0;
+        }
+        mask = FZGX_BE16_LOAD(p);
         mota_native16(p);
         p += 4;
         for (channel = 0; channel < 9; channel++) {
             if (mask & 1) {
-                u32 count = FZGX_BE16_LOAD(p);
+                u32 count;
                 u32 key;
 
+                if (room - (size_t)(p - start) < 4) {
+                    return 0;
+                }
+                count = FZGX_BE16_LOAD(p);
                 mota_native16(p);
                 p += 4;
+                if ((room - (size_t)(p - start)) / 0x10 < count) {
+                    return 0;
+                }
                 for (key = 0; key < count; key++) {
                     mota_native16(p);
                     mota_native16(p + 2);
@@ -220,6 +253,7 @@ static void mota_native_anim(u8 *p) {
             mask >>= 1;
         }
     }
+    return (size_t)(p - start);
 }
 #endif
 
@@ -240,23 +274,66 @@ void fn_1_41328(RelocData *data) {
     data->count |= ((u32)1 << 31);
 #else
     u32 count = FZGX_BE32_LOAD(&data->count);
+    size_t size = fzgx_mota_block_size;
+    size_t done_end = 0;
+    size_t from = 0;
     u32 i;
-    u32 j;
 
+    fzgx_mota_block_size = 0;
     if (count & ((u32)1 << 31)) {
+        return;
+    }
+    if (size != 0 && ((size_t)count + 2) * 4 > size) {
+        mota_overrun("offset table");
         return;
     }
 
     for (i = 0; i <= count; i++) {
         mota_native32((u8 *)&data->values[i]);
     }
-    for (i = 1; i <= count; i++) {
-        /* two names may share one animation: convert it once */
-        for (j = 1; j < i && data->values[j] != data->values[i]; j++) {
+    /* Animations in ascending offset order: two names may share one (converted once), and one that
+     * starts inside an already converted one is never converted again. Each may use only the bytes
+     * up to the next animation (the last one up to the end of the block when it is known). */
+    for (;;) {
+        size_t start = 0;
+        size_t next = 0;
+        size_t used;
+        int found = 0;
+
+        for (i = 1; i <= count; i++) {
+            size_t v = data->values[i];
+
+            if (v < from || (found && v >= start)) {
+                continue;
+            }
+            start = v;
+            found = 1;
         }
-        if (j == i) {
-            mota_native_anim((u8 *)data + data->values[i]);
+        if (!found) {
+            break;
         }
+        from = start + 1;
+        for (i = 1; i <= count; i++) {
+            if (data->values[i] > start && (next == 0 || data->values[i] < next)) {
+                next = data->values[i];
+            }
+        }
+        if (next == 0 || (size != 0 && next > size)) {
+            next = size != 0 ? size : (size_t)-1 / 2;
+        }
+        if (start >= next) {
+            mota_overrun("animation offset");
+            continue;
+        }
+        if (start < ((size_t)count + 2) * 4 || start < done_end) {
+            continue;
+        }
+        used = mota_native_anim((u8 *)data + start, next - start);
+        if (used == 0) {
+            mota_overrun("animation");
+            continue;
+        }
+        done_end = start + used;
     }
 
     FZGX_BE32_STORE(&data->count, count | ((u32)1 << 31));

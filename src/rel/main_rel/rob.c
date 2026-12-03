@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "fzgx_layout.h"
 #include "rel/customize/customize_slot.h"
 #include "rel/main_rel/rob_object.h"
@@ -7964,7 +7965,7 @@ void fn_1_977BC(Fn8E7D0Car *rob, MotaSkel *arg1) {
             lbl_8006E15C(sx, sy, 1.0f);
         }
         fn_80072558();
-        if (draw_i == 0) index = fn_1_548EC(fn_1_5448C((u8 *)model + 8));
+        if (draw_i == 0) index = fn_1_548EC(fn_1_5448C(GCMF_CENTER((u8 *)model)));
         if (index + draw_i < 0x1000) fn_1_55924((void *)model, index + draw_i);
 }
     }

@@ -329,6 +329,7 @@ done:
 /* fzgx:begin fn_1_10161C noprologue */
 #include "types.h"
 #include "fzgx_endian.h"
+#include "mmu_addr.h"
 
 
 typedef unsigned char u8;
@@ -460,7 +461,7 @@ void fn_1_10161C(void) {
 CasState *st = &(*((CasState *)&lbl_1_bss_85250));
 CasObj *obj;
 CasMtx *mtx;
-obj = st->unk_10->unk_8[st->unk_4 * 2];
+obj = (CasObj *)FZGX_MMU_ADDR(((u32 *)st->unk_10->unk_8)[st->unk_4 * 2]);
 if (obj == ((void *)0) ) {
 return;
 }

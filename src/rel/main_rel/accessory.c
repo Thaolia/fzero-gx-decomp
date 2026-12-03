@@ -1,7 +1,9 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "rel/main_rel/game_task.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
+#include "fzgx_layout.h"
 #include "dolphin/os/OSThread.h"
 #ifndef __MWERKS__
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
@@ -62,7 +64,7 @@ struct fn_1_107930_lbl_1_data_3F510 {
 };
 
 /* fn_1_107900 */
-typedef struct { void *unk_0; const char *unk_4; } fn_1_107930_Entry;
+typedef struct { u32 unk_0; u32 unk_4; } fn_1_107930_Entry; /* two 32-bit handles (FZGX_MMU_ADDR): the model and its name */
 
 /* fn_1_107900 */
 typedef struct { u32 unk_0; u32 unk_4; fn_1_107930_Entry *unk_8; } fn_1_107930_List;
@@ -319,8 +321,8 @@ typedef struct {
 
 /* fn_1_108A90 */
 typedef struct {
-    Fn1108BD0_Shape *shape;
-    const char *name;
+    u32 shape; /* 32-bit handles of the model and its name, see FZGX_MMU_ADDR */
+    u32 name;
 } Fn1108BD0_Entry;
 
 /* fn_1_108A90 */
@@ -4359,18 +4361,18 @@ void fn_1_107930(fn_1_107930_Object *arg) {
     v7 = v1->unk_8;
     for (v8 = 0; v8 < v1->unk_0; v8++, v7++) {
         if (!v7) continue;
-        if (!strstr((char *)v7->unk_4, "_vtx")) continue;
-        if (strcmp((void *)v7->unk_4, (void *)"DAI_SCARF_vtx") == 0 &&
+        if (!strstr((char *)FZGX_MMU_ADDR(v7->unk_4), "_vtx")) continue;
+        if (strcmp((void *)FZGX_MMU_ADDR(v7->unk_4), (void *)"DAI_SCARF_vtx") == 0 &&
             lbl_1_bss_960 == 1 && p_lbl_1_bss_8B3A0->unk_4 == 4) continue;
-        if (strcmp((void *)v7->unk_4, (void *)"SAN_SCARF_vtx") == 0 &&
+        if (strcmp((void *)FZGX_MMU_ADDR(v7->unk_4), (void *)"SAN_SCARF_vtx") == 0 &&
             lbl_1_bss_960 == 1 && p_lbl_1_bss_8B3A0->unk_4 == 4) continue;
-        if (strcmp((void *)v7->unk_4, (void *)"GEN_SCARF_vtx") == 0 &&
+        if (strcmp((void *)FZGX_MMU_ADDR(v7->unk_4), (void *)"GEN_SCARF_vtx") == 0 &&
             lbl_1_bss_960 == 1 && p_lbl_1_bss_8B3A0->unk_4 == 4) continue;
         if (arg0->unk_8C == 2) {
             v25 = lbl_1_data_404BC;
             v9 = 0;
-            for (v11 = 0; v11 < lbl_1_data_40508; v25 = (u8 *)v25 + 4, v11++) {
-                if (strcmp((void *)v7->unk_4, (void *)(*(const char **)v25)) == 0) v9 = 1;
+            for (v11 = 0; v11 < lbl_1_data_40508; v25 = (u8 *)v25 + sizeof(char *), v11++) {
+                if (strcmp((void *)FZGX_MMU_ADDR(v7->unk_4), (void *)(*(const char **)v25)) == 0) v9 = 1;
             }
         } else v9 = 1;
         if (!v9) continue;
@@ -4378,20 +4380,24 @@ void fn_1_107930(fn_1_107930_Object *arg) {
         v19 = lbl_1_data_3FCAC;
         v18 = 1;
         for (v17 = 0; v17 < lbl_1_data_404B8;
-             v25 = (u8 *)v25 + 4, v19 = (u8 *)v19 + 4, v17++) {
+             v25 = (u8 *)v25 + 4, v19 = (u8 *)v19 + sizeof(char *), v17++) {
             if (arg0->unk_88 == *(s32 *)v25 &&
-                strcmp((void *)v7->unk_4, (void *)(*(const char **)v19)) == 0) {
+                strcmp((void *)FZGX_MMU_ADDR(v7->unk_4), (void *)(*(const char **)v19)) == 0) {
                 v18 = 0;
                 break;
             }
         }
         if (v18) continue;
-        v19 = v7->unk_0;
+        v19 = (void *)FZGX_MMU_ADDR(v7->unk_0);
         if (!v19) continue;
         v20 = v17 << 2;
         v16 = (const char **)lbl_1_data_3FCAC;
         {
+#if FZGX_RETAIL_LAYOUT
             const char *v21 = *(const char **)((u8 *)v16 + v20);
+#else
+            const char *v21 = v16[v17]; /* v20 is the stride of the 4-byte tables only */
+#endif
             v25 = 0;
             sprintf((char *)&loc_8, "N_%s", v21);
         }
@@ -4399,8 +4405,8 @@ void fn_1_107930(fn_1_107930_Object *arg) {
         v22 = lbl_1_data_3FE34;
         for (v24 = 0; v24 < v1->unk_0; v24++, v23++) {
             if (arg0->unk_88 == *(s32 *)((u8 *)v22 + v20) &&
-                strcmp((void *)v23->unk_4, (void *)((char *)&loc_8)) == 0) {
-                v25 = v23->unk_0;
+                strcmp((void *)FZGX_MMU_ADDR(v23->unk_4), (void *)((char *)&loc_8)) == 0) {
+                v25 = (void *)FZGX_MMU_ADDR(v23->unk_0);
                 break;
             }
         }
@@ -4590,7 +4596,7 @@ void fn_1_107F74(BgObj *obj, int flag) {
         mathutil_mtxA_rotate_x(obj->ry);
         lbl_8006E14C(obj->scale);
         lbl_8006DFC4(ent->mtx);
-        r = fn_1_54E34((u8 *)e->unk_10 + 8, *(f32 *)((uptr)e->unk_10 + 0x14)) ? 1 : 0;
+        r = fn_1_54E34(GCMF_CENTER((uptr)e->unk_10), GCMF_RADIUS((uptr)e->unk_10)) ? 1 : 0;
         if (flag != 0 && r == 0) continue;
         if ((void *)e->unk_10 == NULL) continue;
         if (lbl_1_bss_960 != 4) {
@@ -4989,8 +4995,8 @@ void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f
     }
     entry = table->entries;
     for (i = 0; i < table->count; i++, entry++) {
-        if (entry != 0 && ((uptr)strstr((char *)entry->name, lbl_1_data_3FCAC[obj->name_index])) != 0) {
-            radius = 0.5f * entry->shape->radius;
+        if (entry != 0 && ((uptr)strstr((char *)FZGX_MMU_ADDR(entry->name), lbl_1_data_3FCAC[obj->name_index])) != 0) {
+            radius = 0.5f * ((Fn1108BD0_Shape *)FZGX_MMU_ADDR(entry->shape))->radius;
             break;
         }
     }

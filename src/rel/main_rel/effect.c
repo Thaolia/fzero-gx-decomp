@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
 #include "game/main_rel/car_types.h"
@@ -5251,8 +5252,8 @@ void fn_1_5B30C(struct fn_1_5B30C_Arg0 *arg0) {
     v0 = FZGX_MMU_ADDR(arg0->unk_34);
     lbl_8006D9D8((void *)((uptr)arg0 + 60));
     lbl_8006D7B0();
-    lbl_8006E14C((*(f32 *)((u8 *)arg0 + 40) / *(f32 *)(v0 + 20)));
-    t3 = fn_1_54E34((void *)(v0 + 8), *(f32 *)((u8 *)arg0 + 40));
+    lbl_8006E14C((*(f32 *)((u8 *)arg0 + 40) / GCMF_RADIUS(v0)));
+    t3 = fn_1_54E34(GCMF_CENTER(v0),*(f32 *)((u8 *)arg0 + 40));
     v1 = t3;
     if ((s32)t3 != 0) {
     v1 = *(s16 *)((u8 *)arg0 + 88);
@@ -6760,24 +6761,24 @@ memset(&loc_54,0,24);
 colorR=v63*(*(f32 *)((v0)+(28))) ; colorG=v63*(*(f32 *)((v0)+(32))) ; colorB=v63*(*(f32 *)((v0)+(36))) ;
 loc_54.a[20]=__OSf32tou8(colorR); loc_54.a[21]=__OSf32tou8(colorG); loc_54.a[22]=__OSf32tou8(colorB); loc_54.a[23]=255;
 lbl_8006D9D8((CamEntry *)&loc_30); lbl_8006D7B0();
-if(fn_1_54E34((void *)(v54+8),v61)!=0) {
+if(fn_1_54E34(GCMF_CENTER(v54),v61)!=0) {
 psvec_set(loc_24,mathutilData->mtxA[2][3],mathutilData->mtxA[1][3],mathutilData->mtxA[0][3]);
 t33=Fn5EB98Length(loc_24);
 if(t33>0.1f+v61) {
 lbl_8006DB74(&loc_AC); lbl_8006D848((t33-v61)/t33); lbl_8006DFC4(&loc_AC);
 }
-*(Fn5EB98Vec *)&loc_54=*(Fn5EB98Vec *)(v54+8);
+*(Fn5EB98Vec *)&loc_54=*(Fn5EB98Vec *)GCMF_CENTER_SUM(v54);
 (*(f32 *)((u8 *)(&loc_54)+(12))) =0.7071067690849304f*v61; (*(u16 *)((u8 *)(&loc_54)+(16))) =0;
 fn_1_9EA94((struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0 *)&loc_54);
 }
 lbl_8006D9D8((CamEntry *)&loc_3C); lbl_8006D7B0();
-if(fn_1_54E34((void *)(v54+8),v61)!=0) {
+if(fn_1_54E34(GCMF_CENTER(v54),v61)!=0) {
 psvec_set(loc_24,mathutilData->mtxA[2][3],mathutilData->mtxA[1][3],mathutilData->mtxA[0][3]);
 t41=Fn5EB98Length(loc_24);
 if(t41>0.1f+v61) {
 lbl_8006DB74(&loc_AC); lbl_8006D848((t41-v61)/t41); lbl_8006DFC4(&loc_AC);
 }
-*(Fn5EB98Vec *)&loc_54=*(Fn5EB98Vec *)(v54+8);
+*(Fn5EB98Vec *)&loc_54=*(Fn5EB98Vec *)GCMF_CENTER_SUM(v54);
 (*(f32 *)((u8 *)(&loc_54)+(12))) =0.7071067690849304f*v61; (*(u16 *)((u8 *)(&loc_54)+(16))) =0;
 fn_1_9EA94((struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0 *)&loc_54);
 }
@@ -8111,9 +8112,9 @@ void fn_1_620C8(void *arg0)
     lbl_8006DFE8((u8 *)arg0 + 0xB8);
     lbl_8006DA50();
     lbl_8006E0A4((u8 *)arg0 + 0x3C);
-    lbl_8006E14C(*(f32 *)((u8 *)arg0 + 0x28) / *(f32 *)((u8 *)obj + 0x14));
+    lbl_8006E14C(*(f32 *)((u8 *)arg0 + 0x28) / GCMF_RADIUS((u8 *)obj));
     mathutil_mtxA_rotate_x(-0x8000);
-    if (fn_1_54E34((u8 *)obj + 8, *(f32 *)((u8 *)arg0 + 0x28)) != 0) {
+    if (fn_1_54E34(GCMF_CENTER((u8 *)obj),*(f32 *)((u8 *)arg0 + 0x28)) != 0) {
         fn_1_56000(1, 3, 0);
         fn_1_5621C(col, col, col, 1.0f);
         fn_80072558();
@@ -8869,7 +8870,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         locked_ptr[3] = loc_14.x;
         locked_ptr[7] = loc_14.y;
         locked_ptr[11] = loc_14.z;
-        if (fn_1_54E34((void *)(v42 + 8), v54) != 0) {
+        if (fn_1_54E34(GCMF_CENTER(v42), v54) != 0) {
             f32 x = loc_14.x;
             f32 y = loc_14.y;
             f32 z = loc_14.z;
@@ -8879,7 +8880,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
                 lbl_8006D848((v61 - v54) / v61);
                 lbl_8006DFC4(&loc_50);
             }
-            loc_38.unk_0 = *(Fn183D28Vec3 *)(v42 + 8);
+            loc_38.unk_0 = *(Fn183D28Vec3 *)GCMF_CENTER_SUM(v42);
             loc_38.unk_C = 0.7071067690849304f * v54;
             loc_38.unk_10 = 0;
             fn_1_9EA94(&loc_38);
@@ -9601,7 +9602,7 @@ void fn_1_65748(fn_1_65748_Event *event) {
     lbl_8006D9D8(&effect->unk_3C);
     lbl_8006D7B0();
     radius = 2.0 * effect->unk_28;
-    if (fn_1_54E34(&model->pos, radius) != 0) {
+    if (fn_1_54E34(GCMF_CENTER_OF(model, pos), radius) != 0) {
         psvec_set(&axis, *(f32 *)(LC_BASE + 0x2C), *(f32 *)(LC_BASE + 0x1C), *(f32 *)(LC_BASE + 0x0C));
         dist = lbl_8006D0B4(effect_sum_sq(axis.x, axis.y, axis.z));
         if (dist > 0.1f + radius) {
@@ -9609,7 +9610,7 @@ void fn_1_65748(fn_1_65748_Event *event) {
             lbl_8006D848((dist - radius) / dist);
             lbl_8006DFC4(mtx);
         }
-        light.pos = model->pos;
+        light.pos = GCMF_CENTER_VAL(fn_1_65748_Vec, model, pos);
         light.radius = 0.70710677f * radius;
         light.flags = 0;
         fn_1_9EA94(&light);

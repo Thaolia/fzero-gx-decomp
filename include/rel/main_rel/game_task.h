@@ -124,6 +124,11 @@ CHECK_OFFSET(Obj3C30, unk_1408, 0x1408);
 CHECK_OFFSET(Obj3C30, unk_1444, 0x1444);
 CHECK_OFFSET(Obj3C30, unk_1490, 0x1490);
 
+/* the hook view reaches the hooks where Obj3C30 keeps them, on every target */
+typedef char game_task_hooks_unk_A8[(LAYOUT_OFFSETOF(GameTaskHooks, unk_A8) == LAYOUT_OFFSETOF(Obj3C30, unk_A8)) ? 1 : -1];
+typedef char game_task_hooks_unk_C4[(LAYOUT_OFFSETOF(GameTaskHooks, unk_C4) == LAYOUT_OFFSETOF(Obj3C30, unk_C4)) ? 1 : -1];
+typedef char game_task_hooks_unk_CC[(LAYOUT_OFFSETOF(GameTaskHooks, unk_CC) == LAYOUT_OFFSETOF(Obj3C30, unk_CC)) ? 1 : -1];
+
 void fn_1_3EF14(Obj3C30 *dst);
 
 #endif

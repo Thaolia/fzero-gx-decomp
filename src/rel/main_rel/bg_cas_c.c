@@ -698,8 +698,8 @@ typedef Car Ctx;
 
 typedef struct {
     u8 pad_0[0x40F0];
-    u32 unk_40F0;
-    u8 pad_4100[0x4100 - 0x40F4];
+    uptr unk_40F0;  /* a pointer (the texture descriptor FD844_Slot::tex), 8 bytes on LP64 */
+    u8 pad_4100[0x4100 - 0x40F0 - sizeof(uptr)];
 } Part;
 
 typedef struct {

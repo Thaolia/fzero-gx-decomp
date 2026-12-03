@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "rel/main_rel/coli_course.h"
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
@@ -1329,6 +1330,9 @@ extern void fn_8003432C(u32, u32, u32 *);
 extern void fn_80006E10(const char *path);
 extern void fn_1_4247C(void *, void *, void *);
 extern void fn_1_426E4(void *, void *);
+#if !FZGX_RETAIL_LAYOUT
+extern u32 fzgx_mota_block_size;
+#endif
 extern s32 fn_1_9D93C(s32, u32 *);
 extern f32 fn_1_9E14C(s32 count, BackgroundCurveKey *keys, f32 t);
 extern s32 fn_1_3FC48(void);
@@ -5404,9 +5408,9 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         if (v31 == 0) goto next; /* Keep the verified branch to next. */
         loc_2C = (f32)(loc_2C * (BURNER_POOL_F64(fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41F0_40.v) - *(f32 *)((u8 *)v13 + BO_ALPHA)));
         if ((*(u32 *)v13 & 0x400) != 0)
-            fn_1_9CD6C((void *)(v31 + 8), *(f32 *)(v31 + 0x14) * v20);
+            fn_1_9CD6C(GCMF_CENTER(v31), GCMF_RADIUS(v31) * v20);
         v32 = *(uptr *)((u8 *)v13 + BO_DEST);
-        v33 = *(u32 *)(v31 + 4) & 0xC;
+        v33 = FZGX_BE32_LOAD((u8 *)v31 + 4) & 0xC;
         if (v33 != 0) {
             v35 = *(uptr *)((u8 *)v13 + BO_LIST);
             if (*(u32 *)(v35 + 4) == 0) goto next; /* Keep the verified branch to next. */
@@ -5450,10 +5454,10 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
             v37 = (void *)*(uptr *)(*(uptr *)(v35 + 4) + 8);
             v37 = (u8 *)v37 + fzgx_pool_init_fzgx_obj_burner_types.v[*(u32 *)v35].unk_4 * sizeof(BurnerModelEntry);
             lbl_8006DFC4(((BurnerModelEntry *)v37)->unk_88);
-            v34 = fn_1_54F5C((void *)(v31 + 8), *(f32 *)(v31 + 0x14), v20);
+            v34 = fn_1_54F5C(GCMF_CENTER(v31), GCMF_RADIUS(v31), v20);
             lbl_8006DB30();
         } else {
-            v34 = fn_1_54F5C((void *)(v31 + 8), *(f32 *)(v31 + 0x14), v20);
+            v34 = fn_1_54F5C(GCMF_CENTER(v31), GCMF_RADIUS(v31), v20);
         }
         if ((s32)v34 == 0) goto next; /* Keep the verified branch to next. */
         fn_80072558();
@@ -5519,7 +5523,7 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         } else {
             if (STATE.unk_64 != 0)
                 lbl_801A66CC->depthOffset = K_ZERO;
-            if (*(u16 *)(v31 + 0x1C) == 0 && (loc_28 & 0x18) != 0 && K_ONE == loc_2C) {
+            if (FZGX_BE16_LOAD((u8 *)v31 + 0x1C) == 0 && (loc_28 & 0x18) != 0 && K_ONE == loc_2C) {
                 if (previous != v31) fn_80077E0C((void *)v31);
                 if ((loc_28 & 0x10) != 0) fn_80076134();
                 fn_1_55678((void *)v31);
@@ -6235,6 +6239,9 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
                             mta[j] = fn_1_45D0(lbl_801A6410, mta_size, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x907);
                             fn_1_458A0(&info, mta[j], mta_size, 0);
                             fn_1_45850(&info);
+#if !FZGX_RETAIL_LAYOUT
+                            fzgx_mota_block_size = (u32)mta_size; /* bounds fn_1_41328's host conversion */
+#endif
                         }
                     }
                     if (mta[j] != NULL) {

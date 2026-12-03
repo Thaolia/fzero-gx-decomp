@@ -390,9 +390,14 @@ typedef struct ColiDiscRecA0 {
 } ColiDiscRecA0;
 
 typedef struct ColiDiscRec38 {
-    u8 pad_0[0x10];
+    u8 pad_0[2];
+    u8 unk_2;
+    u8 unk_3;
+    u32 unk_4[3];
     u32 anim;
-    u8 pad_14[0x24];
+    u32 unk_14[3];
+    u32 unk_20[3];
+    u32 unk_2C[3];
 } ColiDiscRec38;
 
 typedef struct ColiDiscHeader {
@@ -669,6 +674,12 @@ static ColiAnim *coli_build_anim(u32 off, s32 always) {
         coli_keys(dst->tracks[t].keys, dst->tracks[t].count);
     }
     return dst;
+}
+
+static void coli_load_vec3(Vec3 *dst, const u32 *src) {
+    dst->x = FZGX_BE_F32_LOAD(&src[0]);
+    dst->y = FZGX_BE_F32_LOAD(&src[1]);
+    dst->z = FZGX_BE_F32_LOAD(&src[2]);
 }
 
 static void **coli_build_ptr_array(u32 off, s32 count) {
@@ -1185,6 +1196,7 @@ static void coli_build_host(void *disc, u32 size) {
             coli_words(&em->from, 3);
             coli_w16(&em->unk_C);
             coli_w16(&em->unk_E);
+            coli_w16(&em->unk_10);
             coli_words(&em->to, 3);
             coli_w32(&em->flags);
         }
@@ -1194,6 +1206,12 @@ static void coli_build_host(void *disc, u32 size) {
 
         dst->rec38 = COLI_NEW(dst->rec38Count, ColiRec38);
         for (i = 0; i < dst->rec38Count; i++) {
+            dst->rec38[i].unk_2 = r[i].unk_2;
+            dst->rec38[i].unk_3 = r[i].unk_3;
+            coli_load_vec3(&dst->rec38[i].unk_4, r[i].unk_4);
+            coli_load_vec3(&dst->rec38[i].unk_14, r[i].unk_14);
+            coli_load_vec3(&dst->rec38[i].unk_20, r[i].unk_20);
+            coli_load_vec3(&dst->rec38[i].unk_2C, r[i].unk_2C);
             if (DU(r[i].anim) != 0) {
                 dst->rec38[i].anim = coli_build_anim(DU(r[i].anim), 0);
             }

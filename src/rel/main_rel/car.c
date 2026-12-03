@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "fzgx_rgba8.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/rob_object.h"
@@ -1354,7 +1355,7 @@ typedef struct {
 
 /* fn_1_8A1B4 */
 typedef struct {
-    u8 pad_0[0x1474];
+    u8 pad_0[LAYOUT_OFFSETOF(Obj3C30, unk_1474)];
     u32 unk_1474;
 } Racer8A1B4;
 
@@ -1524,7 +1525,7 @@ struct Race8B9B8 {
     u8 pad_C[0x2];
     u8 unk_E[0x1E];
     CarProgress *unk_2C[30];
-    u8 pad_A4[0x1361];
+    u8 pad_A4[LAYOUT_OFFSETOF(Obj3C30, unk_1405) - LAYOUT_OFFSETOF(Obj3C30, unk_2C) - 30 * sizeof(void *)];
     u8 slotMask;
     u8 pad_1406[0x2];
     Vec3 slots[5];
@@ -7052,12 +7053,12 @@ s8 fn_1_83D28(Car *car, f32 scale)
     if (object == 0) {
         return -1;
     }
-    diameter = 2.0f * object->radius * scale;
+    diameter = 2.0f * GCMF_RADIUS_OF(object, radius) * scale;
     lbl_8006DFE8(car->body->mtx);
-    if (fn_1_54E34(&object->center, object->radius) == 0) {
+    if (fn_1_54E34(GCMF_CENTER_OF(object, center), GCMF_RADIUS_OF(object, radius)) == 0) {
         return 5;
     }
-    lbl_8006E1B0(&object->center, &vector);
+    lbl_8006E1B0(GCMF_CENTER_OF(object, center), &vector);
     if (vector.z > -1.1920928955078125e-7f) {
         return level;
     }
@@ -7131,13 +7132,13 @@ f32 fn_1_84038(Car *obj, s16 index, u8 use_table, f32 value) {
     }
 
     lbl_8006DFE8(obj->body->mtx);
-    lbl_8006E1B0(&model->center, &result);
+    lbl_8006E1B0(GCMF_CENTER_OF(model, center), &result);
 
     if (result.value > (-1.1920929e-07f)) {
         return (1000.0f);
     }
 
-    return (240.0f) * ((2.0f) * model->radius * saved_value) / (-result.value * fn_1_A71AC());
+    return (240.0f) * ((2.0f) * GCMF_RADIUS_OF(model, radius) * saved_value) / (-result.value * fn_1_A71AC());
 }
 /* fzgx:end fn_1_84038 */
 
@@ -7636,7 +7637,7 @@ void fn_1_84860(Car *car) {
     }
     if (0.0f != scale) {
         lbl_8006DFE8((void *)body->mtx);
-        if (fn_1_54E34((void *)&target->center, target->radius) != 0) {
+        if (fn_1_54E34(GCMF_CENTER_OF(target, center), GCMF_RADIUS_OF(target, radius)) != 0) {
             fn_1_566EC(1, 0xff);
             if (!(car->unk_390 & 0x200000) && 1.0f == scale) {
                 if (fn_1_3EFA8() == 0) {
@@ -8773,8 +8774,8 @@ void fn_1_87238(Car *car, s8 index, f32 f1) {
     item = model->items;
     flag = car->unk_390 & 0x00100000;
 
-    for (i = 0; i < model->ntex; i++, item++) {
-        if (!(item->unk_0 & 0x00020000)) {
+    for (i = 0; i < FZGX_BE16_LOAD(&model->ntex); i++, item++) {
+        if (!(FZGX_BE32_LOAD(&item->unk_0) & 0x00020000)) {
             continue;
         }
 

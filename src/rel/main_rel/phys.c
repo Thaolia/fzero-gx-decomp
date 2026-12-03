@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gcmf_be.h"
 #include "font_packet_tail.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/coli_work.h"
@@ -43,7 +44,7 @@ typedef unsigned long size_t;
 
 typedef struct Sig_fn_1_E86FC_StringValueEntry {
     u32 value;
-    const u8* string;
+    u32 string; /* 32-bit handle of the name, see FZGX_MMU_ADDR */
 } Sig_fn_1_E86FC_StringValueEntry;
 
 typedef struct Sig_fn_1_E86FC_StringValueTable {
@@ -62,7 +63,7 @@ struct fn_1_E252C_lbl_801A63C0 {
 
 typedef struct StringValueEntry {
     u32 value;
-    const u8* string;
+    u32 string; /* 32-bit handle of the name, see FZGX_MMU_ADDR */
 } StringValueEntry;
 
 typedef struct StringValueTable {
@@ -1380,7 +1381,7 @@ typedef struct {
     u8 unk_2;
     u8 unk_3;
     fn_1_E2DCC_Vec3 unk_4;
-    s32 *unk_10;
+    ColiAnim *unk_10;
     fn_1_E2DCC_Vec3 unk_14;
     fn_1_E2DCC_Vec3 unk_20;
     fn_1_E2DCC_Vec3 unk_2C;
@@ -1404,7 +1405,7 @@ typedef struct {
     u64 unk_138;
     u8 pad_140[0x1C];
     s32 unk_15C;
-    s32 *unk_160;
+    ColiAnim *unk_160;
     fn_1_E2DCC_Vec3 *unk_164;
     fn_1_E2DCC_Vec3 *unk_168;
     fn_1_E2DCC_Vec3 *unk_16C;
@@ -1426,7 +1427,7 @@ void fn_1_E2DCC(void) {
     Record24 *rec;
     Record38 *story;
     fn_1_E2DCC_PhysObj *obj;
-    s32 *curves;
+    ColiAnim *curves;
     s16 n;
     s16 counts[6];
 
@@ -1486,11 +1487,11 @@ void fn_1_E2DCC(void) {
                 mathutil_mtxA_rotate_z(182.04444885253906f * story->unk_20.z);
                 mathutil_mtxA_rotate_y(182.04444885253906f * story->unk_20.y);
                 mathutil_mtxA_rotate_x(182.04444885253906f * story->unk_20.x);
-                lbl_8006E0B4(FN_1_9E14C(curves[6], (void *)FZGX_MMU_ADDR(curves[7]), 0.0f), FN_1_9E14C(curves[8], (void *)FZGX_MMU_ADDR(curves[9]), 0.0f),
-                             FN_1_9E14C(curves[10], (void *)FZGX_MMU_ADDR(curves[11]), 0.0f));
-                mathutil_mtxA_rotate_z(182.04444885253906f * FN_1_9E14C(curves[4], (void *)FZGX_MMU_ADDR(curves[5]), 0.0f));
-                mathutil_mtxA_rotate_y(182.04444885253906f * FN_1_9E14C(curves[2], (void *)FZGX_MMU_ADDR(curves[3]), 0.0f));
-                mathutil_mtxA_rotate_x(182.04444885253906f * FN_1_9E14C(curves[0], (void *)FZGX_MMU_ADDR(curves[1]), 0.0f));
+                lbl_8006E0B4(FN_1_9E14C(curves->tracks[3].count, (void *)curves->tracks[3].keys, 0.0f), FN_1_9E14C(curves->tracks[4].count, (void *)curves->tracks[4].keys, 0.0f),
+                             FN_1_9E14C(curves->tracks[5].count, (void *)curves->tracks[5].keys, 0.0f));
+                mathutil_mtxA_rotate_z(182.04444885253906f * FN_1_9E14C(curves->tracks[2].count, (void *)curves->tracks[2].keys, 0.0f));
+                mathutil_mtxA_rotate_y(182.04444885253906f * FN_1_9E14C(curves->tracks[1].count, (void *)curves->tracks[1].keys, 0.0f));
+                mathutil_mtxA_rotate_x(182.04444885253906f * FN_1_9E14C(curves->tracks[0].count, (void *)curves->tracks[0].keys, 0.0f));
                 obj->unk_F4.x = story->unk_14.x * story->unk_4.x;
                 obj->unk_F4.y = story->unk_14.y * story->unk_4.y;
                 obj->unk_F4.z = story->unk_14.z * story->unk_4.z;
@@ -1622,7 +1623,7 @@ static inline s32 fn_1_E3324_count_story_triggers(void) {
     sel = lbl_1_bss_960 == 9 ? lbl_1_bss_9C[1] : 0;
     count = 0;
     total.value = COLI_HDR->rec38Count;
-    for (i.value = 0; i.value < total.value; i.value++, trigger += 0x38) {
+    for (i.value = 0; i.value < total.value; i.value++, trigger += sizeof(ColiRec38)) {
         if ((u32)(trigger[3] & 0xF) == sel) {
             count++;
         }
@@ -4917,9 +4918,9 @@ u32 fn_1_E86FC(StringValueTable* table, const char* string) {
     while (count > 0) {
         u32 length;
 
-        if (strstr((const char *)entry->string, string) != 0) {
+        if (strstr((const char *)FZGX_MMU_ADDR(entry->string), string) != 0) {
             length = (u32)strlen(string);
-            if (entry->string[length] == 0) {
+            if (*(const u8 *)(FZGX_MMU_ADDR(entry->string) + length) == 0) {
                 length++;
             }
             if ((s32)length > best_length) {
@@ -5344,13 +5345,13 @@ sprintf(name,(char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x680, lbl_1_data_3E1A8, 
 if (i==11) sprintf(name,(char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x68c, lbl_1_data_3E1A8, 0x17c));
 entry=E8938_find(name);
 render=((E8938Model *)entry->unk_8)->frames[((E8938Model *)entry->unk_8)->count-1].object;
-if (fn_1_54E34(&render->center,render->radius)) fn_1_556B8(render);
+if (fn_1_54E34(GCMF_CENTER((u8 *)render),GCMF_RADIUS((u8 *)render))) fn_1_556B8(render);
 }
 for (j=1;j<=5;j++) {
 sprintf(name,(char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x698, lbl_1_data_3E1A8, 0x188),j);
 entry=E8938_find(name);
 render=((E8938Model *)entry->unk_8)->frames[((E8938Model *)entry->unk_8)->count-1].object;
-if (fn_1_54E34(&render->center,render->radius)) fn_1_556B8(render);
+if (fn_1_54E34(GCMF_CENTER((u8 *)render),GCMF_RADIUS((u8 *)render))) fn_1_556B8(render);
 }
 f=(*(f32 *)(((u8 *)fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_67A8))) ;
 fn_1_5621C(f,f,f,f);
@@ -5360,7 +5361,7 @@ for(k=0;k<E8938_count_impl(p_lbl_1_bss_7AE88,i) ;k++) {
 visible=0; near=0; middle=0;
 p=E8938_get_impl(p_lbl_1_bss_7AE88,i,k) ;
 lbl_8006DFE8(&p->matrix);
-if(fn_1_54F5C(&p->render->center,p->render->radius,(((p->sx>p->sy?p->sx:p->sy))>p->sz?((p->sx>p->sy?p->sx:p->sy)):p->sz) )) visible=1;
+if(fn_1_54F5C(GCMF_CENTER((u8 *)p->render),GCMF_RADIUS((u8 *)p->render),(((p->sx>p->sy?p->sx:p->sy))>p->sz?((p->sx>p->sy?p->sx:p->sy)):p->sz) )) visible=1;
 difference=p->sector-*((E8938State *)v2->links.unk_49C)->current;
 distance=difference < 0 ? -difference : difference;
 if(distance<2) near=1;
