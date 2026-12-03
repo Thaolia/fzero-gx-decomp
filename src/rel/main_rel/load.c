@@ -2181,8 +2181,8 @@ void fn_1_479F0(s16 index) {
 
     entry = (s32 *)&lbl_1_data_67F0.unk_0 + index * 20;
     for (i = 0; i < 10; i++, entry += 2) {
-        if (entry[0] != -1) {
-            fn_1_48004(entry[0], entry[1]);
+        if ((s32)FZGX_BE32_FIELD(entry[0]) != -1) {
+            fn_1_48004((s32)FZGX_BE32_FIELD(entry[0]), (s32)FZGX_BE32_FIELD(entry[1]));
         } else {
             return;
         }
@@ -2198,8 +2198,8 @@ void fn_1_47A60(s16 index) {
 
     entry = (s32 *)&lbl_1_data_67F0.unk_0 + index * 20;
     for (i = 0; i < 10; i++) {
-        if (entry[i * 2] != -1) {
-            fn_1_48140(entry[i * 2]);
+        if ((s32)FZGX_BE32_FIELD(entry[i * 2]) != -1) {
+            fn_1_48140((s32)FZGX_BE32_FIELD(entry[i * 2]));
         } else {
             fn_1_4DDC0();
             fn_1_4F724();
