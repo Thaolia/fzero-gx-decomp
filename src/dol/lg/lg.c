@@ -2,6 +2,14 @@
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
 #include "sdk_addresses.h"
+#include "fzgx_layout.h"
+
+/* LGFFData (data_50 below) holds pointers: 0x11F8 bytes on PowerPC, 0x1508 where they are 8 bytes. */
+#if FZGX_RETAIL_LAYOUT
+#define LG_FF_DATA_SIZE (0x1248 - 0x50)
+#else
+#define LG_FF_DATA_SIZE 0x1508
+#endif
 
 typedef struct LGFlags {
     u8 flag7 : 1;
@@ -91,8 +99,15 @@ typedef struct Fn8006B048Entry {
     u8 pad_35[15];
     PadStatus status;
     u8 pad_4E[2];
-    u8 data_50[0x1248 - 0x50];
+    u8 data_50[LG_FF_DATA_SIZE];
 } Fn8006B048Entry;
+
+/* one controller entry of lbl_80199670 (0x1248 bytes on PowerPC) */
+#if FZGX_RETAIL_LAYOUT
+#define LG_ENTRY_SIZE 0x1248
+#else
+#define LG_ENTRY_SIZE sizeof(Fn8006B048Entry)
+#endif
 
 typedef struct Fn8006BE0CLight {
     u8 type;
@@ -204,6 +219,10 @@ typedef struct LGFFData {
     LGEffect effects[64];
     s32 unk_11F4;
 } LGFFData;
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(LGFFData) == LG_FF_DATA_SIZE, "LGFFData fits its entry slot");
+_Static_assert(sizeof(Fn8006B048Entry) == 0x1558, "data/lbl_80199670.c holds four entries of this size");
+#endif
 
 extern Fn8006B048Entry lbl_80199670[4];
 extern s32 lbl_801A6C88;
@@ -418,7 +437,7 @@ void fn_8006AF94(void) {
     i = 0;
     base = (u8 *)lbl_80199670;
     do {
-        entry = (Fn8006B048Entry *)(base + i * 0x1248);
+        entry = (Fn8006B048Entry *)(base + i * LG_ENTRY_SIZE);
         if (entry->flags.flag7) {
             out = (Fn8006AF94Out *)((u8 *)entry + 0xc);
             fn_800137C4(i, out);
@@ -434,7 +453,7 @@ void fn_8006AF94(void) {
             }
         }
         i++;
-        off += 0x1248;
+        off += LG_ENTRY_SIZE;
     } while (i < 4);
 }
 
@@ -492,13 +511,13 @@ void fn_8006B188(void) {
         i = 0;
         off = 0;
         do {
-            entry = (Fn8006B048Entry *)(base + i * 0x1248);
+            entry = (Fn8006B048Entry *)(base + i * LG_ENTRY_SIZE);
             fn_8006B92C((LGFFData *)entry->data_50);
             fn_8006B048(entry, i);
             fn_80013428(i, fn_8006AA20);
             fn_800137C4(i, (u8 *)entry + 0xc);
             i++;
-            off += 0x1248;
+            off += LG_ENTRY_SIZE;
         } while (i < 4);
         PADSetSamplingCallback(fn_8006AF94);
         lbl_801A6C88 = 1;
@@ -513,7 +532,7 @@ void fn_8006B224(void) {
     if (lbl_801A6C88 != 0) {
         base = (u8 *)lbl_80199670;
         for (i = 0; i < 4; i++) {
-            fn_8006B3F0((Fn8006B048Entry *)(base + i * 0x1248));
+            fn_8006B3F0((Fn8006B048Entry *)(base + i * LG_ENTRY_SIZE));
             fn_800139E8(i, 0x400, 0);
         }
         lbl_801A6C88 = 0;
@@ -533,7 +552,7 @@ s32 fn_8006B294(s32 index, uptr *out) {
         return -2;
     }
 
-    offset = index * 0x1248;
+    offset = index * LG_ENTRY_SIZE;
     entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + offset);
     if (entry->flags.flag6) {
         fn_8006B3F0(entry);
@@ -667,7 +686,7 @@ s32 fn_8006B628(u32 value, void *param) {
     if (index >= 4) {
         return -2;
     }
-    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * 0x1248);
+    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * LG_ENTRY_SIZE);
     enabled = entry->flags.flag7;
     if (enabled == 0) {
         return -2;
@@ -696,7 +715,7 @@ s32 fn_8006B6F8(u32 value) {
     if (index >= 4) {
         return -2;
     }
-    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * 0x1248);
+    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * LG_ENTRY_SIZE);
     enabled = entry->flags.flag7;
     if (enabled == 0) {
         return -2;
@@ -722,7 +741,7 @@ s32 fn_8006B7B4(u32 value) {
     if (index >= 4) {
         return -2;
     }
-    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * 0x1248);
+    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * LG_ENTRY_SIZE);
     enabled = entry->flags.flag7;
     if (enabled == 0) {
         return -2;
@@ -748,7 +767,7 @@ s32 fn_8006B870(u32 value) {
     if (index >= 4) {
         return -2;
     }
-    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * 0x1248);
+    entry = (Fn8006B048Entry *)((u8 *)lbl_80199670 + index * LG_ENTRY_SIZE);
     enabled = entry->flags.flag7;
     if (enabled == 0) {
         return -2;
