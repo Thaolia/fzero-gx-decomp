@@ -989,7 +989,7 @@ typedef struct MovieHandler {
 
 
 
-typedef s32 (*MovieTableFn)(fn_12_25FA8_MovieModule *, u32, s32, s32, u32);
+typedef s32 (*MovieTableFn)(fn_12_25FA8_MovieModule *, u32, sptr, s32, u32);
 
 
 s32 fn_12_25FA8(fn_12_25FA8_MovieModule *arg0, sptr arg1, s32 arg2, s32 *arg3, s32 *arg4) {
