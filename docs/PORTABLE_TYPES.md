@@ -197,6 +197,13 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     pointers and scalars whose LP64 layout differs from the retail one: a cast of the array to the record pointer (R-cast), a
     record pointer assigned from such an array (R-assign), passed as a record parameter (R-call), or stored in a typed record
     pointer table (R-store). Textual, about 30 s; `--rev REV`, `--only`, `--all`.
+  - `padview_audit.py` (M-120, M-122): struct views that place fields after a fixed pad at retail offsets, parsed for the retail and
+    the LP64 layout, cast over (P-pad) or passed as (P-param) an object whose real type (resolved from the operand or from how other
+    code types the same member) puts the field elsewhere on the host; P-stride, a record view stepped with `++`/indexing over records
+    whose host size differs; P-unknown when the real type is unresolved and a pointer follows the pad. Textual, 3-4 min.
+  - `ptralloc_audit.py` (M-121): allocations sized `n << 2`, `n * 4`, `4 * n` or a multiple of 4 (fn_1_4630, fn_1_45D0, OSAlloc*,
+    their wrappers) whose destination, followed through `uptr` member macros, is later indexed as pointers anywhere in the tree.
+    Textual, about 80 s.
 
 ## Verifying a change
 
@@ -250,6 +257,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `d7e767f9` | The M-117..M-122 classes swept, round r170 (4 `port-fixer` lots). Byte-initialised objects read as wider values (`blobword_audit.py` 32 -> 25 high rows, the rest triaged false positives): `lbl_1_data_416B8` is `s32[41][3]` (sel_static_disp.c, toolkit_b.c, profile.c read it as words), `lbl_1_rodata_8558` is `const s16[42]` (its externs in sel_static_disp*.c, sel_b.c, profile.c follow; sel_static_disp.c no longer swaps it a second time), `lbl_1_data_3EF30` is `f32[24]` (bg_cas*.c cube vertices); ahx_synthobj.c `fn_80053BFC` converts its window/transform float tables after copying them (AHX audio coefficients were byte-swapped); interview_rodata.h `unk_68` holds its floats as words (`fn_17_8D28` read 5.0f as a denormal). Private views over widened objects (M-120 shape): camera_b.c `fn_1_8B10` read `Car::unk_394` (the `DriverModel` of M-120) through a 0x118-byte pad: `CameraData` is `DriverModel`; coli_b.c `fn_1_27E34` read `fn_1_1C0D0_List` through a padded copy `Agg`: `Agg` is that type. Tools: new `padview_audit.py` (P-pad, P-param, P-stride, P-unknown: finds M-120 and M-122 on their pre-fix texts) and `ptralloc_audit.py` (A-ptrarray: finds M-121 on its pre-fix text; no other site). No device (836). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `e3b118f5` | M-122 (Ryujinx, after the face loader: fault at 0 in car.c `fn_1_86810` called with index 0xA0): face.c `fn_1_D2404` walked the face entries with a private `FaceEntry` ending in `u8 pad40[0x24]` (0x64 bytes), while the block is six `Obj_1_bss_7ACD8_Target` whose last member is a `uptr` (0x68 bytes on LP64), so `e++` drifted 4 bytes per entry and `(u8)e->id` came out wrong. `FaceEntry` ends in the same `uptr` slot (the other views, `FaceEntry_2`, `Ent` and enemy_ctrl_c.c's `EnemyCtrlFace`, already did). No device. MWCC unchanged (unitcheck), gcc, PPC32 probe and lint OK |
 | `2a956aba` | M-121 (Ryujinx, race load: ARAM DMA to a garbage address from load.c `fn_1_458A0` via enemy_ctrl_c.c `fn_1_D123C`): face.c `fn_1_D1780` allocated the face manager's `list4`/`list8` (`void **`) as `count << 2` bytes, so on LP64 every entry past half the count lay outside the block and `fn_1_D123C` read garbage from `list8[(u8)arg0]`. Both allocations are `count * sizeof(void *)`. No device. MWCC unchanged (unitcheck), gcc, PPC32 probe and lint OK |
 | `294dbed1` | M-120 (Ryujinx, race load: fault at 0 in avload.c `fn_80071470`): driver.c `fn_1_A75DC` viewed `Car::unk_394` as a private `{ u8 pad_0[0x108]; Fn1A75dcResult *unk_108; }`, but the object is a `DriverModel` whose `unk_fc` widens on LP64, so `unk_108` sits at 0x118 and the view read `unk_100` (a count) as the texture list. `Fn1A75dcEntry` is `DriverModel`, like the writer `fn_1_A7E60` and the readers `fn_1_A744C`/`fn_1_A7728`. No device. MWCC unchanged (unitcheck), gcc, PPC32 probe and lint OK |
@@ -412,10 +420,12 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- `blobword_audit.py` (M-118): 32 high rows to triage: `lbl_1_data_2A7E0` (background.c, bg_san.c, mdlload.c,
-  sel_static_disp_c.c), `lbl_1_data_416B8` (profile.c, toolkit_b.c externs; sel_static_disp.c), `lbl_1_rodata_8558` (sel_b.c and
-  profile.c externs), DOL tables in cri_cvfs.c, gcci.c, mfci.c, avsystem.c, ahx_synthobj.c, and ghost.c, archive.c, bg_cas.c,
-  bg_cas_d.c, screen_effect.c, mpv_vlc.c, interview_rodata.h.
+- `blobword_audit.py`: 25 high rows left, all triaged false positives in r170 (adx error strings and avsystem render modes declared
+  `u32[]` but only addressed; `lbl_1_data_2A7E0` stage state written at run time; byte copies of `lbl_1_data_1DAB0`; ghost.c's
+  discarded retail argument; ahx_synthobj.c's alignment cast, now converted after the copy; a local `lbl_12_rodata_938` in
+  mpv_vlc.c). `padview_audit.py`: sel_static_disp_c.c `fn_1_14E2DC` (and its regional copy) reads `obj->handle[0]` through a
+  view with a pointer at retail +8 after `pad_0[8]`; if `handle[0]` (from archive.c `fn_1_12ADA0`) is a TexFile, the pointer
+  sits at +0x10 on the host (the M-120 shape): not proven without a run-time capture. 463 P-unknown info rows are untriaged.
 - Title lightning scene: 130k-212k vertices and up to 60 copies per frame on the port. The r145 GCMF culling fixes left frame 600
   unchanged (916/916/923 draws, 129,441-129,663 vertices before and after), so that load is what the game submits, not a culling
   miss; nothing points to a decomp defect there.
