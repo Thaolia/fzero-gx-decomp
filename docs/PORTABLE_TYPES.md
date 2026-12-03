@@ -161,6 +161,11 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   - `hdr_audit.py`: generated-header declarations against their definitions on LP64, judged on the accesses of every TU that includes
     the header: same PowerPC size but smaller on the host (H-blob), definition larger (H-small, info), size or member layout differs
     (H-size, H-shape).
+  - `rodata_audit.py` (M-115): writes (assignments, `++`/`--`, copy/fill/format destinations, one callee level) whose target is a
+    string literal (R-literal) or an object defined `const` (R-const; INFO when it holds pointers: GCC places those in
+    `.data.rel.ro`, which libnx leaves writable). GCC's `.rodata` is read-only on the console and writable under Ryujinx, and the
+    port compiles `__declspec(x)` to nothing, so only `const` places a decomp object there. Finds M-115 on its pre-fix text;
+    the whole tree has no other row (r150).
 
 ## Verifying a change
 
