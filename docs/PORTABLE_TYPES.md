@@ -353,7 +353,6 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- M-113: the r140 host locks and NULL skips in sasnd wait for the port's run.
 - sasnd PAL: the bank header is now 0x40 later throughout, but PAL's `SndState` beyond it differs too (voice records 0x40
   bytes against 0x30, `unk_5B20` at 0x5B1C); those offsets are not version-keyed yet.
 - M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced; the `.mta` conversion is
