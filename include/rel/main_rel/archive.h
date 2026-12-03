@@ -86,12 +86,7 @@ extern u32 lbl_1_data_40BB0;
 extern u8 jumptable_1_data_40CC8[0x88];
 
 // lbl_1_data_40BD8: .data size 0xF0, 1 refs from archive.c (own data block)
-typedef struct {
-    u8 pad_0[0x4];
-    f32 unk_4;  // 6 loads, 0 stores
-    u8 pad_8[0xE8];
-} Obj_1_data_40BD8;
-extern Obj_1_data_40BD8 lbl_1_data_40BD8;
+extern f32 lbl_1_data_40BD8[60];
 
 // lbl_1_data_40E7C: .data size 0x12, 1 refs from archive.c (own data block)
 extern u8 lbl_1_data_40E7C[0x12];

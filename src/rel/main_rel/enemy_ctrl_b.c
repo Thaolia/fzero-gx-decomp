@@ -1376,9 +1376,9 @@ char *lbl_1_data_3D490[45] = {
 };
 Obj_1_data_3D544 lbl_1_data_3D544 = {
     0xFF9FFFFF,
-    {0xFF, 0x9F, 0xFF, 0xFF},
-    0xFF,
-    {0x9F, 0xFF, 0xFF, 0xFF, 0x9F, 0xFF, 0xFF}
+    0xFF9FFFFF,
+    0xFF9FFFFF,
+    0xFF9FFFFF
 };
 f32 lbl_1_data_3D554 = 632.0f;
 f32 lbl_1_data_3D558 = -68.0f;

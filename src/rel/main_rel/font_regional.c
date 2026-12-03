@@ -616,6 +616,12 @@ typedef struct FontEntry_4B1D4 {
 } FontEntry_4B1D4;
 
 extern s32 lbl_1_bss_4BA28[2];
+#ifndef __MWERKS__
+extern u32 fn_1_49794(u32 c);
+extern s32 fn_1_499BC(const u8 *value);
+extern s32 fn_1_49B70(u8 *arg0, void *arg1);
+extern u32 fn_1_49F08(u32 c, void *state, void *font);
+#endif
 
 f32 fn_1_4B1D4(s32 mode, u8 *str) {
     Obj_1_bss_4B9CC * p;
@@ -805,6 +811,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
 /* fzgx:end fn_1_4B1D4 */
 
 /* fzgx:begin fn_1_4BD4C */
+#include "rel/main_rel/game_mode.h"
 typedef struct FontElement {
     s32 unk_0;
     u8 unk_4;

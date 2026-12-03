@@ -1499,6 +1499,7 @@ void fn_1_144EE8(void) {
 
 /* fzgx:begin fn_1_145B58 noprologue */
 #include "types.h"
+#include "font.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/sel_result_row.h"

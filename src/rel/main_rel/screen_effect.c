@@ -1596,7 +1596,8 @@ found:
     kind = (sptr)(data + 0x58);
     for (j = 0; j < ((u8 *)kind)[effect->unk_DC * 6 + 5]; j++) {
 #else
-    for (j = 0; j < (data + 0x58)[effect->unk_DC * 6 + 5]; j++) {
+    /* lbl_1_data_1D9B8 starts at lbl_1_data_1D960 + 0x58 in retail, a separate object here */
+    for (j = 0; j < ((u8 *)&lbl_1_data_1D9B8)[effect->unk_DC * 6 + 5]; j++) {
 #endif
         if (flag != 0) {
             fn_1_769FC(effect, j);

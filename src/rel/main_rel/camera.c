@@ -1472,7 +1472,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         if (id == lbl_1_bss_6F59C[n]) {
             continue;
         }
-        gain = (&lbl_1_data_35C8.unk_0)[first] * fn_1_A3D5C((void *)(uptr)lbl_1_bss_6F59C[n], &pan, &span, &fade);
+        gain = lbl_1_data_35C8[first] * fn_1_A3D5C((void *)(uptr)lbl_1_bss_6F59C[n], &pan, &span, &fade);
         speed = fn_1_86544(lbl_1_bss_6F59C[n]);
         if (mode == 0x28 && fn_1_3FC48() == 0) {
             if (numCams == 1) {

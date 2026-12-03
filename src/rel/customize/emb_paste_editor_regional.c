@@ -150,6 +150,7 @@ void fn_3_12910(void) {
 
 /* fzgx:begin fn_3_12E4C noprologue */
 #include "types.h"
+#include "rel/customize/customize_entry.h"
 #include "rel/customize/globals.h"
 #include "rel/customize/emb_memcard.h"
 
@@ -173,9 +174,9 @@ extern void fn_1_7BB80(struct GXLightObj *, int);
 extern void fn_1_7BD6C(int);
 extern void fn_80074CF4(f32, f32, f32);
 
-typedef struct { u32 x; u32 y; u32 z; } Vec3;
-typedef struct { u32 unused0; u32 unused1; Vec3 first; Vec3 second; } Data;
-typedef struct { u8 pad_000[0x508]; Vec3 first; Vec3 second; } SpecialData;
+typedef struct { u32 x; u32 y; u32 z; } fn_3_12E4C_Vec3;
+typedef struct { u32 unused0; u32 unused1; fn_3_12E4C_Vec3 first; fn_3_12E4C_Vec3 second; } Data;
+typedef struct { u8 pad_000[0x508]; fn_3_12E4C_Vec3 first; fn_3_12E4C_Vec3 second; } SpecialData;
 #ifdef __MWERKS__
 typedef struct {
     u8 pad_000[0x328];
@@ -189,7 +190,7 @@ typedef struct {
 typedef CustomizeEntry Customize;
 #endif
 
-void fn_3_12E4C(Customize *self, u8 index, Vec3 *first, Vec3 *second) {
+void fn_3_12E4C(Customize *self, u8 index, fn_3_12E4C_Vec3 *first, fn_3_12E4C_Vec3 *second) {
     Data *data;
     SpecialData *special;
     u8 state;

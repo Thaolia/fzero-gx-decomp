@@ -570,12 +570,15 @@ extern struct GhostBss lbl_1_bss_7B180;
 extern char lbl_1_data_40530[0xC];  // 'accessory.c'
 
 // lbl_1_data_3D544: .data size 0x10, referenced by 26 functions, shape {'object': 42}
+#ifndef FZGX_TYPEDEF_Obj_1_data_3D544
+#define FZGX_TYPEDEF_Obj_1_data_3D544
 typedef struct {
     u32 unk_0;  // 4 loads, 4 stores
-    u8 pad_4[0x4];
-    u8 unk_8;  // 1 loads, 0 stores
-    u8 pad_9[0x7];
+    u32 unk_4;  // 0 loads, 0 stores
+    u32 unk_8;  // 1 loads, 0 stores
+    u32 unk_C;  // 0 loads, 0 stores
 } Obj_1_data_3D544;
+#endif
 extern Obj_1_data_3D544 lbl_1_data_3D544;
 
 // lbl_1_data_35AC8: .data size 0x4, referenced by 25 functions, shape {'object': 108}

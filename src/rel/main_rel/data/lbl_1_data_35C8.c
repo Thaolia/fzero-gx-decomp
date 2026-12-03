@@ -2,13 +2,12 @@
 #include "types.h"
 #include "rel/main_rel/camera.h"
 
-extern Obj_1_data_35C8 lbl_1_data_35C8;
+extern f32 lbl_1_data_35C8[8];
 
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") Obj_1_data_35C8 lbl_1_data_35C8 __attribute__((aligned(8))) = {
-    1.0f,
-    {0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x4CU, 0xCCU, 0xCDU, 0x3FU, 0x33U, 0x33U, 0x33U, 0x3EU, 0xCCU, 0xCCU, 0xCDU, 0x3EU, 0x99U, 0x99U, 0x9AU, 0x3EU, 0x4CU, 0xCCU, 0xCDU, 0x3DU, 0xCCU, 0xCCU, 0xCDU}
+__declspec(section ".data") f32 lbl_1_data_35C8[8] __attribute__((aligned(8))) = {
+    1.0f, 1.0f, 0.8f, 0.7f, 0.4f, 0.3f, 0.2f, 0.1f
 };
 #pragma explicit_zero_data reset

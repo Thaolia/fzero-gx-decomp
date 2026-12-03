@@ -192,6 +192,40 @@ static void mota_native32(u8 *p) {
  * knows it (fn_1_9D420) right before fn_1_426E4, consumed by fn_1_41328. */
 u32 fzgx_mota_block_size;
 
+/* Sizes of the heap blocks the file loader (fn_1_12A8A4) filled last, by start address: a motion file
+ * loaded there has no fn_1_9D420 to announce its block, and an unbounded conversion of a damaged or
+ * truncated file would write past the allocation. */
+static struct {
+    const void *base;
+    u32 size;
+} mota_blocks[8];
+static unsigned mota_block_next;
+
+void fzgx_mota_note_block(const void *base, u32 size) {
+    unsigned i;
+
+    for (i = 0; i < 8; i++) {
+        if (mota_blocks[i].base == base) {
+            mota_blocks[i].size = size;
+            return;
+        }
+    }
+    mota_blocks[mota_block_next & 7].base = base;
+    mota_blocks[mota_block_next & 7].size = size;
+    mota_block_next++;
+}
+
+static u32 mota_noted_size(const void *base) {
+    unsigned i;
+
+    for (i = 0; i < 8; i++) {
+        if (mota_blocks[i].base == base) {
+            return mota_blocks[i].size;
+        }
+    }
+    return 0;
+}
+
 static int mota_reported;
 
 static void mota_overrun(const char *what) {
@@ -279,6 +313,9 @@ void fn_1_41328(RelocData *data) {
     size_t from = 0;
     u32 i;
 
+    if (size == 0) {
+        size = mota_noted_size(data);
+    }
     fzgx_mota_block_size = 0;
     if (count & ((u32)1 << 31)) {
         return;

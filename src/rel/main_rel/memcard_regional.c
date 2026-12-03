@@ -39,6 +39,9 @@ extern s32 fn_8002FC14(s32 chan, void *fileName);
 extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
 extern const f64 lbl_1_rodata_4CB8;
 extern void fn_1_C36EC(void);
+#ifndef __MWERKS__
+extern void fn_80008BA8(void *, void *, u32);
+#endif
 
 /* fzgx:begin fn_1_ABB4C */
 

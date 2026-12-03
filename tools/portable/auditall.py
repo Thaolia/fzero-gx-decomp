@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""Runs every portability audit of tools/portable/ over the whole tree and compares it with a triaged baseline.
+
+  python3 tools/portable/auditall.py [--check] [--only TOOL[,TOOL]] [--jobs N] [--parallel P] [--json OUT]
+                                     [--files F.c ...] [--no-cache] [--cache-dir DIR] [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
+  python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
+
+Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
+decl hdr race rodata fnptr trunc lp64 (the `*_audit.py` scripts, each started with `--json`) and gccall
+(`gccall.sh`: the port's GCC on every source). Nothing is edited. The subprocesses run at `nice 15`.
+
+Every row of every audit becomes a finding with a stable key
+`tool|class|file|function|message`, the message without line numbers (`file.c:123` -> `file.c`, `line 12`
+dropped), plus a severity (info < low < med < high; each tool's own rank/verdict/conf/sev mapped onto it).
+Rows that differ only by line number or by how many sites share a key collapse into one key.
+
+--check (default) exits 1 when a finding of severity med or higher is not in the baseline and prints only
+  those new rows (a new row of a lower severity is counted, not printed); it also lists baseline keys that no
+  longer appear ("fixed": drop them with --write-baseline).
+--write-baseline stores the current keys (sorted, with `sev`, `verdict`, `reason`) in
+  state/portable/audit_baseline.json. A key already in the file keeps its verdict/reason; a new key gets the
+  seeded triage of docs/PORTABLE_TYPES.md (SEEDS below: tool/class/file patterns -> verdict + reason, each
+  naming the round that recorded it), "info" for a row the tool itself calls informational, or the reason
+  "untriaged". With --only, the keys of the other tools are kept. `--list-untriaged` prints the rows still
+  untriaged; edit their verdict/reason in the file by hand (free text; the check only looks at presence).
+
+An audit that fails is a FAILURE, never zero findings: a non-zero exit status, a Python traceback on its
+stderr, a missing/unreadable/wrongly shaped JSON, or zero rows where the baseline holds five or more keys of
+that tool. Any failure makes the exit status 2 (it wins over 1) and prints the failing tool's stderr tail.
+Results are cached per tool in .fzgx/portable/auditall_cache/, valid while no file under src/ include/ config/
+nor the tool's scripts changed (mtime, size); `--no-cache` forces a run. Summary: one row per tool/class with
+counts total/new/known/fixed and the wall time of the tool.
+Cost: every audit parses the ~3,900 sources once with libclang; --jobs N (default 8) is the total number of
+parser processes, shared by the --parallel P (default 3) audits running at once.
+
+--seed-file F.json: with --write-baseline, {key: [verdict, reason]} for keys SEEDS does not cover (a key that
+is still "untriaged" in the file is re-seeded on every write, so improved seeds reach it).
+
+--from-dir DIR: read DIR/<tool>.json (DIR/gccall.log for gccall) instead of running the audits (raw outputs
+of earlier `--json` runs, also the `<tool>.out.json` files this tool leaves in its cache directory; no audit is run).
+
+--files F.c ...: fast mode for the TUs of a change (portcheck --audits). Only the audits whose own CLI narrows
+the scan to the given files run (`pos` in TOOLS); the findings are compared with the baseline keys of those
+files only (no "fixed" report, no cache).
+"""
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path.cwd().resolve()
+BASELINE = ROOT / "state/portable/audit_baseline.json"
+CACHE_DIR = ROOT / ".fzgx/portable/auditall_cache"
+PORT = ROOT / "tools/portable"
+SEV = {"info": 0, "low": 1, "med": 2, "high": 3}
+GATE = SEV["med"]
+
+
+def norm_msg(s):
+    s = str(s)
+    s = re.sub(r"(\.(?:c|h)):\d+(?::\d+)?", r"\1", s)
+    s = re.sub(r"\b(?:line|L)\s*\d+\b", "", s)
+    s = re.sub(r"\(\d+ sites?\)", "", s)
+    s = re.sub(r"@\d+\b", "", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:400]
+
+
+def sevmap(v, table, default="med"):
+    return table.get(str(v).lower(), default)
+
+
+def F(cls, file, fn, msg, sev, line=0):
+    return {"cls": cls, "file": file or "", "fn": fn or "", "msg": norm_msg(msg), "sev": sev, "line": line or 0}
+
+
+# --- adapters: parsed JSON -> list of findings -------------------------------------------------------------
+
+def ad_stack(d):
+    sev = {"S-write": "high", "S-read": "med", "S-proto": "med", "S-cast": "med"}
+    return [F(r["cls"], r["file"], r["fn"], f"{r.get('callee', '')} arg{r.get('argi', '')} local {r.get('local', '')} "
+              f"avail {r.get('avail')} ext {r.get('ext')} {r.get('via', '')}", sev.get(r["cls"], "med"), r.get("line"))
+            for r in d]
+
+
+def ad_stride(d):
+    return [F(r["class"], r["file"], r.get("fn") or r.get("owner") or "", f"{r.get('evidence')} {r.get('value')} "
+              f"{r.get('name')} {r.get('op')} {'; '.join(r.get('candidates', []))}",
+              sevmap(r.get("evidence"), {"strong": "high", "direct": "high", "medium": "med", "rare": "low"}),
+              r.get("line")) for r in d]
+
+
+def ad_evalorder(d):
+    return [F(r["class"], r["file"], r["fn"], f"{r.get('detail')} {r.get('text')}",
+              sevmap(r.get("sev"), {"high": "high", "med": "med", "info": "info", "low": "low"}), r.get("line"))
+            for r in d]
+
+
+def ad_overlay(d):
+    return [F(r["check"], r["file"], r["sym"], r["msg"], "high", r.get("line")) for r in d]
+
+
+def ad_handle(d):
+    return [F(r["class"], r["file"], r.get("fn"), f"{r.get('what')} | {r.get('text')}",
+              sevmap(r.get("conf"), {"high": "high", "med": "med", "low": "low"}), r.get("line")) for r in d]
+
+
+def ad_byteorder(d):
+    rows = d["findings"] if isinstance(d, dict) else d
+    return [F(r["check"], r["file"], r.get("symbol"), r["msg"],
+              sevmap(r.get("sev"), {"high": "high", "medium": "med", "med": "med", "info": "info", "low": "low"}),
+              r.get("line")) for r in rows]
+
+
+def ad_view(d):
+    return [F(r["check"], r["file"], r.get("func"), r["msg"], {"bad": "high", "info": "info"}.get(r["verdict"], "med"),
+              r.get("line")) for r in d]
+
+
+def ad_copy(d):
+    return [F(r["cls"], r["file"], r.get("fn"), f"{r.get('helper')} N={r.get('n')} {r.get('type')} {r.get('detail')} "
+              f"{r.get('via')}", sevmap(r.get("sev"), {"high": "high", "med": "med", "low": "low"}), r.get("line"))
+            for r in d]
+
+
+def ad_decl(d):
+    return [F(r["kind"], r["file"], r["sym"], f"declared {r.get('declared')} ({r.get('dsize')}) defined "
+              f"{r.get('defined')} ({r.get('defsize')}) {'; '.join(r.get('notes', []))}",
+              {"bad": "high", "info": "info"}.get(r["verdict"], "med"), r.get("line")) for r in d]
+
+
+def ad_hdr(d):
+    out = []
+    for r in d:
+        file = r.get("header") or r.get("at", "").split(":")[0] or r.get("deffile", "")
+        out.append(F(r["kind"], file, r.get("sym"), f"declared {r.get('declared', r.get('how', ''))} "
+                     f"({r.get('dsize', r.get('end', ''))}) defined {r.get('defined')} ({r.get('defsize')}) "
+                     f"{'; '.join(r.get('notes', []))}",
+                     {"bad": "high", "medium": "med", "info": "info"}.get(r["verdict"], "med"), r.get("line")))
+    return out
+
+
+RANK = {"high": "high", "med": "med", "mitigated": "low", "low": "low", "info": "info"}
+
+
+def ad_race(d):
+    rows = d["findings"] if isinstance(d, dict) else d
+    out = []
+    for r in rows:
+        site = (r.get("callback") or r.get("game") or [{}])[0] if isinstance(r.get("callback") or r.get("game"), list) else {}
+        out.append(F(r["class"], r.get("file") or site.get("file"), "", f"{r.get('key')} {'; '.join(map(str, r.get('why', [])))}",
+                     sevmap(r.get("rank"), RANK), 0))
+    return out
+
+
+def ad_rodata(d):
+    return [F(r["class"], r["file"], r["fn"], f"{r.get('kind')} -> {r.get('target')} {r.get('via') or ''}",
+              sevmap(r.get("rank"), RANK), r.get("line")) for r in d]
+
+
+def ad_fnptr(d):
+    return [F(r["cls"], r["file"], r["fn"], f"{r.get('slot')} -> {r.get('callee') or '-'}: {r.get('detail')}",
+              sevmap(r.get("sev"), {"high": "high", "med": "med", "low": "low"}), r.get("line")) for r in d]
+
+
+def ad_trunc(d):
+    return [F(r["cls"], (r.get("cut") or [""])[0], r.get("fn"), f"{r.get('origin')} {r.get('text')} {r.get('src')} via "
+              f"{' > '.join(map(str, r.get('via', [])))} {r.get('detail', '')}",
+              sevmap(r.get("sev"), {"high": "high", "med": "med", "low": "low"}), (r.get("cut") or [0, 0])[1]) for r in d]
+
+
+def ad_lp64(d):
+    rows = d["findings"] if isinstance(d, dict) else d
+    out = []
+    for r in rows:
+        cls = r["check"] + (f":{r['class']}" if r["check"] == "B" and r.get("class") else "")
+        out.append(F(cls, r["file"], r.get("function") or r.get("fn") or "", r.get("why") or r.get("msg"),
+                     "info" if r.get("severity") == "info" else "high", r.get("line")))
+    return out
+
+
+def ad_gccall(text):
+    out, cur = [], None
+    for ln in text.splitlines():
+        m = re.match(r"FAIL (\S+)(.*)", ln)
+        if m:
+            cur = [m.group(1), m.group(2).strip(), None]
+            out.append(cur)
+        elif cur is not None and cur[2] is None and "error:" in ln:
+            cur[2] = re.sub(r"^\S*?:\d+:\d+: ", "", ln.strip())
+    return [F("G-gcc", c[0], "", f"{c[1]} {c[2] or 'FAIL'}", "high") for c in out]
+
+
+# name -> (script, extra args, adapter, fast): fast "pos" = the script takes positional .c files and scans
+# only those (None: it always scans the whole tree)
+TOOLS = {
+    "stack": ("stack_audit.py", [], ad_stack, None),
+    "stride": ("stride_audit.py", [], ad_stride, "pos"),
+    "evalorder": ("evalorder_audit.py", [], ad_evalorder, "pos"),
+    "overlay": ("overlay_audit.py", [], ad_overlay, None),
+    "handle": ("handle_audit.py", ["--min-conf", "med"], ad_handle, None),
+    "byteorder": ("byteorder_audit.py", [], ad_byteorder, None),
+    "view": ("view_audit.py", [], ad_view, None),
+    "copy": ("copy_audit.py", [], ad_copy, None),
+    "decl": ("decl_audit.py", [], ad_decl, None),
+    "hdr": ("hdr_audit.py", [], ad_hdr, None),
+    "race": ("race_audit.py", [], ad_race, None),
+    "rodata": ("rodata_audit.py", [], ad_rodata, None),
+    "fnptr": ("fnptr_audit.py", [], ad_fnptr, None),
+    "trunc": ("trunc_audit.py", [], ad_trunc, None),
+    "lp64": ("lp64_audit.py", ["--defects-only"], ad_lp64, None),
+    "gccall": ("gccall.sh", [], ad_gccall, "pos"),
+}
+# slowest first so that the pool stays full
+ORDER = ["lp64", "byteorder", "view", "trunc", "race", "overlay", "handle", "stride", "evalorder", "fnptr", "hdr",
+         "decl", "copy", "stack", "rodata", "gccall"]
+
+# --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
+# (tool, class regex, file regex, severity or None, verdict, reason)
+_R130 = "666ade49 (r130): byteorder/evalorder/stack leftovers cleared with evidence"
+SEEDS = [
+    ("fnptr", ".", ".", None, "harmless", "f77bd6b4 (r150): fnptr_audit rows read by hand (sfd_mpv check_time, "
+     "avload/fn_80070E1C sizes, scanf/strtold characters; 540 calls through relocation-filled tables unresolvable)"),
+    ("rodata", ".", ".", None, "harmless", "f77bd6b4/1ec33e92 (r150): rodata_audit, no write-to-literal site left"),
+    ("trunc", ".", ".", None, "harmless", "cae9ebf7 (r155): the whole tree's 36 trunc_audit rows triaged harmless"),
+    ("handle", ".", ".", "low", "harmless", "666ade49 (r130): handle_audit's 500 low rows cleared"),
+    ("stride", ".", r"^src/(?!rel/main_rel/)", None, "harmless",
+     "666ade49 (r130): stride_audit outside main_rel (48 rows) cleared"),
+    ("byteorder", r"^B-", ".", None, "harmless", _R130),
+    ("evalorder", ".", ".", None, "harmless", _R130),
+    ("stack", ".", ".", None, "harmless", _R130),
+    ("view", ".", ".", None, "harmless", "a1646b47/ed783c3b (r120/r125): view_audit rows triaged (THPDec_draw.c and "
+     "the listed classes false positives, real leftovers fixed)"),
+    ("lp64", ".", r"^src/rel/", None, "harmless", "a1646b47 (r120): lp64_audit src/rel all cleared"),
+    ("lp64", ".", r"^src/dol/", None, "known", "a1646b47 (r120): lp64_audit src/dol, 49 defects left on purpose or "
+     "listed under Pending"),
+    ("race", ".", ".", None, "known", "cae9ebf7 (r155): the 57 R-unlocked rows are the post-fix report of the race "
+     "sweep (voice release/bank loads under OSDisableInterrupts, AX voice table and output ring cleared)"),
+    ("gccall", ".", ".", None, "known", "cae9ebf7 (r155): files failing under the port's GCC flags are "
+     "port-replaced, a disc asset or PAL/JP-only"),
+]
+
+
+def seed_for(tool, f):
+    if f["sev"] == "info":
+        return "info", "informational row of the tool itself (not a defect)"
+    for t, cre, fre, sev, verdict, reason in SEEDS:
+        if t == tool and re.search(cre, f["cls"]) and re.search(fre, f["file"]) and (sev is None or sev == f["sev"]):
+            return verdict, reason
+    if f["sev"] == "info":
+        return "info", "informational row of the tool itself (not a defect)"
+    return "untriaged", "untriaged"
+
+
+# --- running ------------------------------------------------------------------------------------------------
+
+def stamp(tops):
+    h = hashlib.sha1()
+    for top in tops:
+        for dp, dn, fn in os.walk(ROOT / top):
+            dn.sort()
+            for f in sorted(fn):
+                if f.endswith((".c", ".h", ".json", ".py", ".sh")):
+                    st = os.stat(os.path.join(dp, f))
+                    h.update(f"{os.path.join(dp, f)} {st.st_mtime_ns} {st.st_size}\n".encode())
+    return h.hexdigest()
+
+
+def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
+    script, extra, adapter, _fast = TOOLS[name]
+    t0 = time.time()
+    res = {"tool": name, "ok": False, "findings": [], "secs": 0.0, "cached": False, "error": ""}
+    if from_dir:
+        sfx = [".out.log", ".log"] if script.endswith(".sh") else [".out.json", ".json"]
+        raw = next((Path(from_dir) / (name + x) for x in sfx if (Path(from_dir) / (name + x)).exists()),
+                   Path(from_dir) / (name + sfx[0]))
+        try:
+            text = raw.read_text()
+            res.update(ok=True, cached=True, findings=adapter(text if script.endswith(".sh") else json.loads(text)))
+        except Exception as e:  # noqa: BLE001
+            res["error"] = f"--from-dir {raw}: {type(e).__name__}: {e}"
+        return res
+    cache = cache_dir / f"{name}.json"
+    if use_cache and not files and cache.exists():
+        try:
+            c = json.loads(cache.read_text())
+            if c.get("fp") == fp:
+                res.update(ok=True, cached=True, findings=c["findings"])
+                return res
+        except (OSError, ValueError, KeyError):
+            pass
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    tag = "files" if files else "out"   # a --files run must not overwrite the whole-tree raw output
+    out = cache_dir / f"{name}.{tag}.json"
+    out.unlink(missing_ok=True)
+    path = str(PORT / script)
+    if script.endswith(".sh"):
+        cmd = ["bash", path, "-j", str(jobs)] + extra
+    else:
+        cmd = [sys.executable, path, "--jobs", str(jobs), "--json", str(out)] + extra
+    cmd += files
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT)
+    except OSError as e:
+        res["error"] = f"cannot start: {e}"
+        res["secs"] = time.time() - t0
+        return res
+    res["secs"] = time.time() - t0
+    tail = "\n".join((p.stderr or "").strip().splitlines()[-12:])
+    if script.endswith(".sh"):
+        text = p.stdout + p.stderr
+        m = re.search(r"gccall: (\d+) files, (\d+) failing", text)
+        if not m or int(m.group(1)) == 0:
+            res["error"] = f"no 'gccall: N files, F failing' line (rc {p.returncode})\n{tail}"
+            return res
+        data = text
+        (cache_dir / f"{name}.{tag}.log").write_text(text)
+    else:
+        if p.returncode != 0 or "Traceback (most recent call last)" in (p.stderr or ""):
+            res["error"] = f"exit status {p.returncode}\n{tail}"
+            return res
+        try:
+            data = json.loads(out.read_text())
+        except (OSError, ValueError) as e:
+            res["error"] = f"no readable JSON output ({e})\n{tail}"
+            return res
+    try:
+        rows = adapter(data)
+    except Exception as e:  # noqa: BLE001 - a schema change must be a failure, not a silent zero
+        res["error"] = f"cannot read the tool's rows: {type(e).__name__}: {e}"
+        return res
+    res.update(ok=True, findings=rows)
+    if not files and use_cache:
+        cache.write_text(json.dumps({"fp": fp, "findings": rows}))
+    return res
+
+
+def key_of(tool, f):
+    return "|".join((tool, f["cls"], f["file"], f["fn"], f["msg"]))
+
+
+def load_baseline():
+    if not BASELINE.exists():
+        return {}
+    return json.loads(BASELINE.read_text()).get("keys", {})
+
+
+def tool_of(key):
+    return key.split("|", 1)[0]
+
+
+def file_of(key):
+    p = key.split("|")
+    return p[2] if len(p) > 2 else ""
+
+
+def print_summary(results, current, baseline, files):
+    print(f"{'tool':10} {'class':14} {'total':>6} {'new':>5} {'known':>6} {'fixed':>6} {'time':>7}")
+    for r in results:
+        tool = r["tool"]
+        if not r["ok"]:
+            print(f"{tool:10} {'FAILED':14} {'-':>6} {'-':>5} {'-':>6} {'-':>6} {r['secs']:6.0f}s")
+            continue
+        cur = {k for k in current if tool_of(k) == tool}
+        base = {k for k in baseline if tool_of(k) == tool and (not files or file_of(k) in files)}
+        classes = sorted({k.split("|")[1] for k in cur | base})
+        for i, c in enumerate(classes or ["-"]):
+            ck = {k for k in cur if k.split("|")[1] == c}
+            bk = {k for k in base if k.split("|")[1] == c}
+            fixed = 0 if files else len(bk - ck)
+            t = "cached" if r["cached"] else f"{r['secs']:.0f}s"
+            print(f"{tool if i == 0 else '':10} {c:14} {len(ck):6} {len(ck - bk):5} {len(ck & bk):6} {fixed:6} "
+                  f"{t if i == 0 else '':>7}")
+
+
+def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__)
+        return 0
+
+    def opt(name, default=None):
+        return argv[argv.index(name) + 1] if name in argv else default
+
+    only = [t for t in (opt("--only") or "").split(",") if t]
+    for t in only:
+        if t not in TOOLS:
+            print(f"auditall: unknown tool {t!r} (tools: {' '.join(TOOLS)})", file=sys.stderr)
+            return 2
+    jobs_total = int(opt("--jobs", 8))
+    par = max(1, int(opt("--parallel", 3)))
+    per = max(1, jobs_total // par)
+    use_cache = "--no-cache" not in argv
+    cache_dir = Path(opt("--cache-dir", str(CACHE_DIR)))
+    files = []
+    if "--files" in argv:
+        i = argv.index("--files") + 1
+        while i < len(argv) and not argv[i].startswith("--"):
+            files.append(argv[i])
+            i += 1
+        files = [f for f in files if f.startswith("src/") and f.endswith(".c") and (ROOT / f).exists()]
+    try:
+        os.nice(15)
+    except OSError:
+        pass
+    names = [t for t in ORDER if (not only or t in only)]
+    if "--files" in argv:
+        names = [t for t in names if TOOLS[t][3] == "pos"]
+        if not names or not files:
+            print("auditall: --files: nothing to run (no src .c file, or no audit narrows to files)")
+            return 0
+    baseline = load_baseline()
+    fp = {}
+    if use_cache and not files:
+        base = stamp(("src", "include", "config"))
+        for t in names:
+            extra = [PORT / TOOLS[t][0], PORT / "_clang.py"]
+            if t == "gccall":
+                extra += [PORT / "gccone.sh", PORT / "regunits.py"]
+            fp[t] = hashlib.sha1((base + "".join(f"{e.stat().st_mtime_ns}{e.stat().st_size}" for e in extra
+                                                 if e.exists())).encode()).hexdigest()
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=par) as ex:
+        results = list(ex.map(lambda n: run_tool(n, per, files, cache_dir, use_cache, fp.get(n), opt("--from-dir")), names))
+    wall = time.time() - t0
+
+    current, failed = {}, []
+    for r in results:
+        if not r["ok"]:
+            failed.append(r)
+            continue
+        for f in r["findings"]:
+            current.setdefault(key_of(r["tool"], f), f)
+        nb = sum(1 for k in baseline if tool_of(k) == r["tool"])
+        if not files and not r["findings"] and nb >= 5:
+            r["ok"] = False
+            r["error"] = f"returned 0 rows while the baseline holds {nb} keys of this tool: treated as a crash"
+            failed.append(r)
+
+    for r in failed:
+        print(f"AUDIT FAILED: {r['tool']}: {r['error']}", file=sys.stderr)
+
+    if "--write-baseline" in argv:
+        if failed:
+            print("auditall: baseline not written (an audit failed)", file=sys.stderr)
+            return 2
+        ran = {r["tool"] for r in results}
+        keys = {k: v for k, v in baseline.items() if tool_of(k) not in ran}
+        extra = json.loads(Path(opt("--seed-file")).read_text()) if opt("--seed-file") else {}
+        for k, f in current.items():
+            old = baseline.get(k)
+            if old and old.get("verdict") != "untriaged":
+                keys[k] = {**old, "sev": f["sev"]}
+                continue
+            v, why = seed_for(tool_of(k), f)
+            if v == "untriaged" and k in extra:
+                v, why = extra[k]
+            keys[k] = {"sev": f["sev"], "verdict": v, "reason": why}
+        BASELINE.parent.mkdir(parents=True, exist_ok=True)
+        body = ",\n".join(f" {json.dumps(k)}: {json.dumps(v, sort_keys=True)}" for k, v in sorted(keys.items()))
+        BASELINE.write_text('{"about": "tools/portable/auditall.py baseline: triaged findings '
+                            '(key = tool|class|file|function|message)",\n"keys": {\n' + body + "\n}}\n")
+        nu = sum(1 for v in keys.values() if v["verdict"] == "untriaged")
+        print(f"auditall: baseline written: {len(keys)} keys ({nu} untriaged)")
+        print_summary(results, current, keys, files)
+        return 0
+
+    new, newlow = [], 0
+    for k, f in current.items():
+        if k not in baseline:
+            if SEV[f["sev"]] >= GATE:
+                new.append((k, f))
+            else:
+                newlow += 1
+    ran = {r["tool"] for r in results if r["ok"]}
+    fixed = [k for k in baseline if tool_of(k) in ran and k not in current and not files]
+    if "--list-untriaged" in argv:
+        for k, v in sorted(baseline.items()):
+            if v.get("verdict") == "untriaged" and (not only or tool_of(k) in only):
+                print(f"[{v['sev']}] {k}")
+    if new:
+        print(f"NEW findings ({len(new)}, severity med or higher, not in the baseline):")
+        for k, f in sorted(new, key=lambda x: (-SEV[x[1]["sev"]], x[0])):
+            print(f"  [{f['sev']}] {f['cls']} {f['file']}:{f['line']} {f['fn']}: {f['msg']}")
+    if fixed:
+        print(f"{len(fixed)} baseline key(s) no longer reported (fixed: refresh with --write-baseline), first ones:")
+        for k in fixed[:10]:
+            print(f"  {k}")
+    print_summary(results, current, baseline, files)
+    if newlow:
+        print(f"({newlow} new finding(s) below severity med not shown)")
+    if "--json" in argv:
+        Path(opt("--json")).write_text(json.dumps({
+            "wall": wall, "failed": [r["tool"] for r in failed], "new": [k for k, _ in new], "fixed": fixed,
+            "tools": {r["tool"]: {"ok": r["ok"], "secs": round(r["secs"], 1), "cached": r["cached"],
+                                  "rows": len(r["findings"])} for r in results},
+            "findings": current}, indent=1))
+    print(f"auditall: {'FAIL' if failed else ('NEW' if new else 'OK')}  ({wall:.0f}s, {len(names)} audit(s), "
+          f"{len(current)} keys, {len(new)} new, {len(fixed)} fixed, {len(failed)} failed)")
+    return 2 if failed else (1 if new else 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

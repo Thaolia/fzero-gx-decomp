@@ -44,6 +44,9 @@ extern u32 fn_1_46B4(u32, u32, void *, u32);
 extern f64 lbl_1_rodata_478;
 extern f32 lbl_1_rodata_49C;
 extern f32 lbl_1_bss_10C0[6];
+#ifndef __MWERKS__
+extern CameraState* camera_get_state_object(void);
+#endif
 
 /* fzgx:begin fn_1_6DD0 */
 extern void fn_1_BD54(void);

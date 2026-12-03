@@ -188,6 +188,19 @@
  "lbl_1_data_35864": {
   "type": "f32[75]"
  },
+ "lbl_1_data_35C8": {
+  "type": "f32[8]"
+ },
+ "lbl_1_data_40BD8": {
+  "type": "f32[60]"
+ },
+ "lbl_1_data_3D544": {
+  "fields": {
+   "4": "u32",
+   "8": "u32",
+   "C": "u32"
+  }
+ },
  "lbl_1_bss_8E518": {
   "type": "struct SelStaticDispBss"
  },

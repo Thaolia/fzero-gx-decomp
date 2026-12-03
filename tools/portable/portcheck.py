@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-change portability check: every check a lot runs by hand, on every file the change reaches.
 
-  python3 tools/portable/portcheck.py [FILE ...] [--dry-run] [--lint] [--jobs N] [--skip unit,reg,gcc,ppc]
+  python3 tools/portable/portcheck.py [FILE ...] [--dry-run] [--lint] [--audits] [--jobs N] [--skip unit,reg,gcc,ppc]
 
 Run from the repository root. Without FILE the changed files are `git diff --name-only HEAD` plus the
 untracked ones, under src/ include/ state/ config/. Headers (and any file another one includes) are
@@ -17,6 +17,10 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
   ppc    the 32-bit PowerPC clang probe (retail layout), command of docs/PORTABLE_TYPES.md; a probe that
          already fails on HEAD's text is reported as "fail (also HEAD)" and does not fail the run
   lint   `uv run tools/fzgx.py lint` with --lint
+  audits tools/portable/auditall.py --files <affected .c> with --audits: the portability audits that scan only the
+         given files (stride_audit, evalorder_audit, gccall) against state/portable/audit_baseline.json; a finding
+         of severity med or higher missing from the baseline fails. The whole-tree audits are not run here
+         (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
 
 --dry-run lists the changed files, the affected .c and the checks that would run. unitcheck/regcheck take
 their own locks and are run one after the other. Prints one summary table; exit 1 on any failure.
@@ -241,6 +245,11 @@ def main():
                 add("ppc32 " + f, st, d)
         n = sum(1 for _, (st, _) in zip(cc, res) if st == "OK")
         rows.append((f"ppc32 probe ({len(cc)} files)", "OK" if n == len(cc) else f"{len(cc) - n} bad", ""))
+    if "--audits" in args and cs:
+        p = sh([sys.executable, "tools/portable/auditall.py", "--files", *cs, "--jobs", str(min(jobs, 4))])
+        last = (p.stdout.strip().splitlines() or [""])[-1]
+        add("auditall (fast)", "OK" if p.returncode == 0 else "FAIL",
+            last if p.returncode == 0 else (p.stdout + p.stderr)[-1500:])
     if lint:
         p = sh(["uv", "run", "tools/fzgx.py", "lint"])
         last = (p.stdout.strip().splitlines() or [""])[-1]
