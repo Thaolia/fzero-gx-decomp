@@ -79,21 +79,21 @@ void *fn_80070F44(char *arg0, void *arg1) {
     void *temp_r31;
     s32 temp_r3_3;
     void *temp_r3;
-    s32 temp_r3_2;
+    void *temp_r3_2;
 
-    temp_r3_2 = ((s32 (*)())(lbl_801A6D24))();
-    if (((s32 (*)(const char *, s32))(lbl_801A6D20))(arg0, temp_r3_2) == 0) {
+    temp_r3_2 = ((void *(*)())(lbl_801A6D24))();
+    if (((s32 (*)(const char *, void *))(lbl_801A6D20))(arg0, temp_r3_2) == 0) {
         return NULL;
     }
-    temp_r3_3 = ((s32 (*)(s32))(lbl_801A6D1C))(temp_r3_2);
+    temp_r3_3 = ((s32 (*)(void *))(lbl_801A6D1C))(temp_r3_2);
     temp_r3 = (((void *(*)(s32))(lbl_801A6D0C))(((temp_r3_3 + 0x1F) & 0xFFFFFFE0) + 0x20));
     if (temp_r3 == NULL) {
         fn_8007174C(lbl_8015AB70, arg0);
     }
     temp_r31 = ((u8 *)(temp_r3) + 0x20);
-    ((s32 (*)(s32, void *, s32, s32))(lbl_801A6D18))(temp_r3_2, temp_r31, temp_r3_3, 0);
-    ((s32 (*)(s32))(lbl_801A6D14))(temp_r3_2);
-    ((s32 (*)(s32))(lbl_801A6D10))(temp_r3_2);
+    ((s32 (*)(void *, void *, s32, s32))(lbl_801A6D18))(temp_r3_2, temp_r31, temp_r3_3, 0);
+    ((s32 (*)(void *))(lbl_801A6D14))(temp_r3_2);
+    ((s32 (*)(void *))(lbl_801A6D10))(temp_r3_2);
     fn_80078DA8(temp_r3, temp_r31, arg1);
     return temp_r3;
 }
@@ -337,21 +337,21 @@ void *fn_80071484(char *arg0) {
     s32 temp_r31;
     TexFile *temp_r30;
     void *temp_r29;
-    s32 temp_r28;
+    void *temp_r28;
 
-    temp_r28 = ((s32 (*)())(lbl_801A6D24))();
-    if (((s32 (*)(const char *, s32))(lbl_801A6D20))(arg0, temp_r28) == 0) {
+    temp_r28 = ((void *(*)())(lbl_801A6D24))();
+    if (((s32 (*)(const char *, void *))(lbl_801A6D20))(arg0, temp_r28) == 0) {
         return NULL;
     }
-    temp_r31 = ((s32 (*)(s32))(lbl_801A6D1C))(temp_r28);
+    temp_r31 = ((s32 (*)(void *))(lbl_801A6D1C))(temp_r28);
     temp_r30 = ((TexFile *(*)(s32))(lbl_801A6D0C))(((temp_r31 + 0x1F) & 0xFFFFFFE0) + 0x20);
     if (temp_r30 == NULL) {
         fn_8007174C(lbl_8015ABD8, arg0);
     }
     temp_r29 = (void *)(((uptr)temp_r30 + 0x3F) & ~0x1F);
-    ((s32 (*)(s32, void *, s32, s32))(lbl_801A6D18))(temp_r28, temp_r29, temp_r31, 0);
-    ((s32 (*)(s32))(lbl_801A6D14))(temp_r28);
-    ((s32 (*)(s32))(lbl_801A6D10))(temp_r28);
+    ((s32 (*)(void *, void *, s32, s32))(lbl_801A6D18))(temp_r28, temp_r29, temp_r31, 0);
+    ((s32 (*)(void *))(lbl_801A6D14))(temp_r28);
+    ((s32 (*)(void *))(lbl_801A6D10))(temp_r28);
     temp_r30->unk_0 = FZGX_BE32_LOAD(temp_r29);
     temp_r30->unk_4 = (TexHeader *)((uptr)temp_r29 + 4);
     temp_r30->unk_8 = (u8 *)(uptr)temp_r29;
