@@ -592,7 +592,7 @@ typedef struct {
     f32 value24;
     f32 value28;
     u8 unk2C[8];
-    void *field34;
+    u32 field34; /* model handle */
     u8 unk38[0x1c];
     s16 value54;
     s16 value56;
@@ -1689,7 +1689,7 @@ typedef struct {
     f32 value24;
     f32 value28;
     u8 unk2C[8];
-    void *field34;
+    u32 field34; /* model handle */
     u8 unk38[0x1c];
     s16 value54;
     s16 value56;
@@ -2703,7 +2703,7 @@ typedef struct { u8 pad[0x14]; f32 f14; } NodeObj_64388;
 typedef struct {
  u8 pad0[0x10]; s32 age;
  u8 pad14[8]; f32 x,y,z,size;
- u8 pad2c[8]; NodeObj_64388 *node;
+ u8 pad2c[8]; u32 node; /* model handle */
  u8 pad38[4]; Vec3_64388 pos;
  u8 pad48[0x66]; s16 angle;
 } SelfObj_64388;
@@ -9000,7 +9000,7 @@ void fn_1_64388(ArgObj *arg0) {
  lbl_8006DCA4();
  lbl_8006E1B0(&obj->pos,&pos);
  scale=obj->size/10.0f;
- node=obj->node;
+ node=(NodeObj_64388 *)FZGX_MMU_ADDR(obj->node);
  if(pos.z > -1.1920928955078125e-7f) return;
  ratio=fn_1_A71AC();
  ratio=(240.0f*((2.0f*node->f14)*scale))/(-pos.z*ratio);

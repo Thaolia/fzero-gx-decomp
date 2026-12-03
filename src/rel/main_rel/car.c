@@ -10150,7 +10150,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     count = lbl_1_bss_3BE0->unk_8;
     cp = p->unk_140;
     frac = p->unk_144;
-    sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + 4 + cp * 0xC);
+    sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + cp * sizeof(ColiModelRef));
     dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
     if (p->unk_118 > p->unk_154 || p->unk_11C > p->unk_158) {
         dist = 5.0f;
@@ -10212,7 +10212,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             if (sa->unk_4D == 0 || (next == 0x8C && fn_1_7B054() == 3)) {
                 frac = 0.0f;
                 cp = next;
-                sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + 4 + cp * 0xC);
+                sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + cp * sizeof(ColiModelRef));
                 dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
                 break;
             }
@@ -10390,9 +10390,9 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             cp1 = 0x8A;
         }
         if (0.0f != x) {
-            tb = lbl_1_bss_3BE0->unk_C + 4;
-            s0 = *(Seg892FC **)(tb + cp0 * 0xC);
-            sb = *(Seg892FC **)(tb + cp1 * 0xC);
+            tb = lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base);
+            s0 = *(Seg892FC **)(tb + cp0 * sizeof(ColiModelRef));
+            sb = *(Seg892FC **)(tb + cp1 * sizeof(ColiModelRef));
             pos = &lbl_801A66CC->unk_D4;
             m = &mathutilData->mtxA[0][0];
             psvec_set(pos, m[11], m[7], m[3]);
@@ -10718,8 +10718,8 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
             p->unk_D8[0] = car->unk_1CC;
             p->unk_E8[0] = car->unk_1D0;
             if (!(car->unk_0 & 0x20000000) && p->unk_B8[0] < p->unk_D8[0]) {
-                sa = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + 4 + p->unk_B8[0] * 0xC);
-                sb = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + 4 + p->unk_D8[0] * 0xC);
+                sa = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + p->unk_B8[0] * sizeof(ColiModelRef));
+                sb = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + p->unk_D8[0] * sizeof(ColiModelRef));
                 a = sa->unk_40 + (f32)(p->unk_C8[0] * (sa->unk_44 - sa->unk_40));
                 b = sb->unk_40 + (f32)(p->unk_E8[0] * (sb->unk_44 - sb->unk_40));
                 diff = b - a - lbl_8006D0B4(fn_1_8A1B4_dist2(&p->unk_AC, &car->pos));

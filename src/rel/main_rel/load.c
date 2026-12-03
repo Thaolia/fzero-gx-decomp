@@ -225,6 +225,50 @@ u32 fzgx_bss_order_451E4(void) {
 
 #define HALF ((fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_8 >> 1) & ~31)
 
+/* Port (M-107 #1): the transfer states (7-9, 10) dereference LoadWork.block, which only a start
+   (1-6) sets. Retail never reaches them without one; the port's run did, with block NULL (retail
+   would read address 8 there, which is mapped, so a latent path cannot be excluded). The guard
+   cancels the command instead of faulting and reports the last transitions, to name the path. */
+#ifdef __MWERKS__
+#define LOAD_TRACE(code, cmd)
+#define LOAD_NO_BLOCK_GUARD(cmd)
+#else
+static u32 sLoadTrace[32][5];
+static u32 sLoadTraceCount;
+
+static void load_trace(u32 code, const LoadCommand *cmd) {
+    u32 *e = sLoadTrace[sLoadTraceCount++ & 31];
+
+    e[0] = code;
+    e[1] = (u32)(cmd - lbl_1_bss_384D8.commands);
+    e[2] = cmd->type;
+    e[3] = (u32)lbl_1_bss_384C8;
+    e[4] = (u32)(uptr)lbl_1_bss_3DD28.work.block;
+}
+
+static void load_no_block(const LoadCommand *cmd) {
+    u32 i;
+
+    OSReport("load.c: command %d type %d has no block (run %d head %d flags %x index %d remaining %d dvd %d arq %d mode %d)\n",
+             (int)(cmd - lbl_1_bss_384D8.commands), (int)cmd->type, (int)lbl_1_bss_384C4, (int)lbl_1_bss_384C0,
+             (int)lbl_1_bss_3DD28.work.flags, (int)lbl_1_bss_3DD28.work.index, (int)lbl_1_bss_3DD28.work.remaining,
+             (int)lbl_1_bss_384C8, (int)lbl_1_bss_384CC, (int)lbl_1_bss_3DD28.mode);
+    for (i = 0; i < 32 && i < sLoadTraceCount; i++) {
+        const u32 *e = sLoadTrace[(sLoadTraceCount - 1 - i) & 31];
+
+        OSReport("  -%d: event %d slot %d type %d dvd %d block %x\n", (int)i, (int)e[0], (int)e[1], (int)e[2], (int)e[3], (int)e[4]);
+    }
+}
+
+#define LOAD_TRACE(code, cmd) load_trace(code, cmd);
+#define LOAD_NO_BLOCK_GUARD(cmd)                                           \
+    if (fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.block == NULL) {        \
+        load_no_block(cmd);                                                \
+        (cmd)->type = 14;                                                  \
+        break;                                                             \
+    }
+#endif
+
 void fn_1_451E4(void) {
     LoadCommand *cmd;
     void *file;
@@ -236,6 +280,7 @@ void fn_1_451E4(void) {
     cmd = &fn_1_451E4__lbl_1_bss_384D8__fzgx_offset_4000[fn_1_451E4__lbl_1_bss_384C4__fzgx_offset_0];
     switch (cmd->type) {
     case 14:
+        LOAD_TRACE(5, cmd)
         cmd->type = 0;
         fn_1_451E4__lbl_1_bss_384C4__fzgx_offset_0 = fn_1_45E84(fn_1_451E4__lbl_1_bss_384C4__fzgx_offset_0);
         break;
@@ -287,6 +332,7 @@ void fn_1_451E4(void) {
         if (block == NULL) {
             fn_80006CE4(file);
             fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.flags &= ~1;
+            LOAD_TRACE(1, cmd)
             fn_1_451E4__lbl_1_bss_384C4__fzgx_offset_0 = fn_1_45E84(fn_1_451E4__lbl_1_bss_384C4__fzgx_offset_0);
             break;
         }
@@ -296,6 +342,7 @@ void fn_1_451E4(void) {
             OSPanic("load.c", 0x150, "cannot read file\n");
         }
         cmd->type = 7;
+        LOAD_TRACE(2, cmd)
         break;
     case 7:
         if (fn_1_451E4__lbl_1_bss_384C8__fzgx_offset_0 < 0) {
@@ -308,6 +355,7 @@ void fn_1_451E4(void) {
         }
     case 8:
     transfer:
+        LOAD_NO_BLOCK_GUARD(cmd)
         file = (void *)(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_4 + HALF * (fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index & 1));
         /* ARAM address of this chunk; ARQPostRequest takes it as an integer */
         block = (LoadEntry *)(uptr)(fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.block->addr + fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.index * HALF);
@@ -345,6 +393,8 @@ void fn_1_451E4(void) {
         if (fn_1_451E4__lbl_1_bss_384CC__fzgx_offset_0 != 0) {
             break;
         }
+        LOAD_NO_BLOCK_GUARD(cmd)
+        LOAD_TRACE(4, cmd)
         switch (fn_1_451E4__lbl_1_bss_3DCE4__fzgx_offset_40) {
         case 0:
             fn_1_451E4__lbl_1_bss_3DD28__fzgx_offset_C.block->flags = 0x40000000;
