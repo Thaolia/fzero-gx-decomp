@@ -766,11 +766,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
 /* fzgx:end fn_1_A75DC */
 
 /* fzgx:begin fn_1_A7728 */
-typedef struct FnA7728Resource {
-    u8 pad_104[0x104];
-    void *field_104;
-    void *field_108;
-} FnA7728Resource;
+typedef DriverModel FnA7728Resource;
 
 typedef Car FnA7728Object;
 #define A7728_RES(o) ((FnA7728Resource *)((FnA7728Object *)(o))->unk_394)
@@ -783,13 +779,13 @@ void fn_1_A7728(FnA7728Object *objects) {
     index = 0;
     for (;;) {
         if (A7728_RES(object) != 0) {
-            if (A7728_RES(object)->field_108 != 0) {
-                fn_80071718(A7728_RES(object)->field_108);
-                A7728_RES(object)->field_108 = 0;
+            if (A7728_RES(object)->unk_108 != 0) {
+                fn_80071718(A7728_RES(object)->unk_108);
+                A7728_RES(object)->unk_108 = 0;
             }
-            if (A7728_RES(object)->field_104 != 0) {
-                fn_800711A8(A7728_RES(object)->field_104);
-                A7728_RES(object)->field_104 = 0;
+            if (A7728_RES(object)->unk_104 != 0) {
+                fn_800711A8(A7728_RES(object)->unk_104);
+                A7728_RES(object)->unk_104 = 0;
             }
             fn_1_46B4(lbl_801A6410, A7728_RES(object), "driver.c", 0x115);
             ((FnA7728Object *)object)->unk_394 = 0;

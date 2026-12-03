@@ -1904,6 +1904,18 @@ next_side:
     v1 += 92;
     if (v75 > 0) goto outer_loop; /* Iterate four car sides. */
     v4 = (0.5f);
+#ifndef __MWERKS__
+    /* host-only safety: the index must be a player slot; a record that is not a CarBody would write past the array */
+    if ((u16)*(s16 *)(v0 + 4) >= 30) {
+        static s32 reported;
+        extern void OSReport(const char *, ...);
+        if (!reported) {
+            reported = 1;
+            OSReport("fn_1_6AF70: bad player index %d, store skipped\n", (int)*(s16 *)(v0 + 4));
+        }
+        return;
+    }
+#endif
     lbl_1_bss_6F3A4.unk_0[*(s16 *)(v0 + 4)] = v4 * total;
 done:
     return;

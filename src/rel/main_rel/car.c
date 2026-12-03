@@ -740,7 +740,7 @@ typedef struct CarInitEvent {
     u8 pade[0xa];
     s16 index;
     u8 pad1a[0x1e];
-    CarBody *runtime;
+    u32 runtime; /* 32-bit handle: the effect record is 0xe8 bytes and fn_1_68284 reads it with FZGX_MMU_ADDR */
     u8 pad3c[0xac];
 } CarInitEvent;
 
@@ -6493,7 +6493,7 @@ void fn_1_82724(void *arg0, void *arg1, CarInitInput *input, u32 count, u32 arg4
         fn_80008BEC(&event, 0, sizeof(event));
         event.kind = 1;
         event.index = i;
-        event.runtime = runtime;
+        event.runtime = FZGX_MMU_HANDLE(runtime);
         fn_1_58E3C(&event);
     }
     shadow = fn_1_4630(lbl_801A6410, count * sizeof(ShadowMap), CAR_DATA_AT(data, 0xe18, lbl_1_data_1FFF0), 0x7cc);
