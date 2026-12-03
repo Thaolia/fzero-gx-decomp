@@ -1081,6 +1081,7 @@ u32 fn_1_D2FB0(void) {
 
 /* fzgx:begin fn_1_D2FC0 */
 #include <dolphin/dvd.h>
+#include "fzgx_endian.h"
 
 typedef struct Output {
     void* data;
@@ -1136,8 +1137,8 @@ void fn_1_D3020(void* unused, Output* output) {
     if (fn_80006354(&local, output->data, size, 0) != 0) {
         object = output->data;
         size = 0x20;
-        if (object->size != 0) {
-            size = object->size;
+        if (FZGX_BE32_FIELD(object->size) != 0) {
+            size = FZGX_BE32_FIELD(object->size);
         }
         output->aux = fn_1_48E8(size, 0x20);
         OSLink(output->data, output->aux);

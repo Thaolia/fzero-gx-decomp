@@ -9,9 +9,7 @@
   "type": "uptr"
  },
  "lbl_3_bss_2C7C0": {
-  "at_0_fields": {
-   "3A0": "uptr"
-  }
+  "type": "struct CustomizeMachineSlots"
  },
  "lbl_3_bss_7EBA4": {
   "target_fields": {
@@ -68,7 +66,7 @@
   "type": "void (*[18])(void)"
  },
  "lbl_3_data_3234": {
-  "type": "u8[0xA8]"
+  "type": "struct CustomizeDispTbl"
  },
  "lbl_3_data_2F78": {
   "type": "u8[60 * sizeof(void *)]"

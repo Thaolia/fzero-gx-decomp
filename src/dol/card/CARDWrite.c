@@ -5,7 +5,11 @@ OSTime OSGetTime(void);
 u16 *fn_8002C0B8(CARDControl *card);
 void DCStoreRange(void *addr, u32 nBytes);
 void fn_80029824(s32 chan, s32 result);
+#ifdef __MWERKS__
 extern u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 extern CARDControl lbl_80177960[2];
 
 void EraseCallback_CARDWrite(s32 chan, s32 result);

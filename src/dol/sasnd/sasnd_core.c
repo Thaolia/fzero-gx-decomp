@@ -465,7 +465,16 @@ s32 fn_80065F34(char *name, u32 slot) {
                         lbl_801A6C80->unk_478 = FZGX_BE32_LOAD(hdr + 12);
                         lbl_801A6C80->unk_47C = FZGX_BE32_LOAD(hdr + 13);
                         lbl_801A6C80->unk_460 += cnt;
+#ifndef __MWERKS__
+                        /* Host: this rewrites the mix channel's sequence pointers that the AX callback walks. */
+                        {
+                            BOOL fzgx_irq = OSDisableInterrupts();
+                            fn_800657F4(slot);
+                            OSRestoreInterrupts(fzgx_irq);
+                        }
+#else
                         fn_800657F4(slot);
+#endif
                     } else {
                         ret = -6;
                     }
@@ -702,7 +711,16 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
                         lbl_801A6C80->unk_478 = FZGX_BE32_LOAD(&data->unk_D0);
                         lbl_801A6C80->unk_47C = FZGX_BE32_LOAD(&data->unk_D4);
                         lbl_801A6C80->unk_460 += count;
+#ifndef __MWERKS__
+                        /* Host: this rewrites the mix channel's sequence pointers that the AX callback walks. */
+                        {
+                            BOOL fzgx_irq = OSDisableInterrupts();
+                            fn_800657F4(arg1);
+                            OSRestoreInterrupts(fzgx_irq);
+                        }
+#else
                         fn_800657F4(arg1);
+#endif
                     } else {
                         ret = -6;
                     }
@@ -1068,8 +1086,18 @@ u32 fn_80067DE4(void) {
 	base = lbl_801A6C80;
 	base->command = 0xA0000110;
 
+#ifndef __MWERKS__
+	/* Host: the game thread releases every voice and track; the AX callback must not walk the table meanwhile. */
+	{
+		BOOL fzgx_irq = OSDisableInterrupts();
+		fn_8005CBF4(0xA0000100);
+		fn_800622B0();
+		OSRestoreInterrupts(fzgx_irq);
+	}
+#else
 	fn_8005CBF4(0xA0000100);
 	fn_800622B0();
+#endif
 	fn_80069CE4(0x10, 0xA0000500, 0);
 
 	base_2 = lbl_801A6C80;

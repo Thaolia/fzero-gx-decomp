@@ -212,7 +212,11 @@ void OSSetAlarm(OSAlarm *alarm, OSTime tick, OSAlarmHandler handler);
 void TimeoutHandler(OSAlarm *alarm, OSContext *context);
 
 
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 
 
 static inline void SetupTimeoutAlarm(CARDControl *card) {

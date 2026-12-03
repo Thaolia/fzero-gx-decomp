@@ -1,5 +1,8 @@
 #include <dolphin/card/CARDPriv.h>
 #include "types.h"
+#ifndef __MWERKS__
+int memcmp(const void *, const void *, unsigned long);
+#endif
 
 
 /* --- dol/CARDOpen.c --- */

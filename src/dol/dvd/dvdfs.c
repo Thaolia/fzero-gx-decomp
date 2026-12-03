@@ -17,7 +17,11 @@ struct FSTEntry {
     uint nextEntryOrLength;
 };
 
+#ifdef __MWERKS__
 vu32 __DIRegs[16] : FZGX_ADDR___DIRegs;
+#else
+extern vu32 __DIRegs[16];
+#endif
 
 extern OSBootInfo *BootInfo_801A68A0;
 extern FSTEntry *FstStart;

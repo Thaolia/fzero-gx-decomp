@@ -136,6 +136,6 @@ extern u8 lbl_3_data_1A30[0xE];
 extern u8 lbl_3_data_2F78[60 * sizeof(void *)];
 
 // lbl_3_data_3234: .data size 0xA8, 0 refs from emb_memcard.c (own data block)
-extern u8 lbl_3_data_3234[0xA8];
+extern struct CustomizeDispTbl lbl_3_data_3234;
 
 #endif  // REL_CUSTOMIZE_EMB_MEMCARD_H

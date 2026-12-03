@@ -15,7 +15,7 @@ void DoneCallback(void *task);
 
 extern u8 lbl_8012AA60[];
 
-extern unsigned long int lbl_801A6510;
+extern u32 lbl_801A6510;
 
 static inline int CARDRand(void) {
     lbl_801A6510 = lbl_801A6510 * 1103515245 + 12345;
@@ -76,7 +76,7 @@ u32 DSPCheckMailToDSP(void);
 void DSPSendMailToDSP(u32 mail);
 
 
-extern unsigned long int next;
+extern u32 next;
 
 void InitCallback(void *_task);
 
@@ -105,7 +105,7 @@ void BlockReadCallback(s32 chan, s32 result) {
     }
     card->xferred += 512u;
     card->addr += 512u;
-    (u8 *)card->buffer += 512u;
+    card->buffer = (u8 *)card->buffer + 512u;
     if (--card->repeat <= 0) {
         goto error; // fzgx-allow: S1 SDK error cleanup path
     }
@@ -147,7 +147,7 @@ void BlockWriteCallback(s32 chan, s32 result) {
     }
     card->xferred += 128u;
     card->addr += 128u;
-    (u8 *)card->buffer += 128u;
+    card->buffer = (u8 *)card->buffer + 128u;
     if (--card->repeat <= 0) {
         goto error; // fzgx-allow: S1 SDK error cleanup path
     }

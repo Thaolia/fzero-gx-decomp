@@ -125,4 +125,16 @@ s32 __CARDVerify(CARDControl *card);
 s32 __CARDWrite(s32 chan, u32 addr, s32 length, void *dst, CARDCallback callback);
 s32 __CARDWritePage(s32 chan, CARDCallback callback);
 
+/* Under MWCC the SDK files reach these through implicit declarations or local absolute objects;
+   GCC needs the prototypes and the host objects (hw_regs.h declares __OSBusClock and GameChoice). */
+#ifndef __MWERKS__
+#include <dolphin/exi.h>
+#include "dolphin/hw_regs.h"
+s32 __CARDPutControlBlock(CARDControl *card, s32 result);
+s32 __CARDUnlock(s32 chan, u8 flashID[12]);
+s32 __CARDEnableInterrupt(s32 chan, BOOL enable);
+BOOL __OSUnlockSramEx(BOOL commit);
+void OSWakeupThread(OSThreadQueue *queue);
+#endif
+
 #endif

@@ -1477,7 +1477,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         }
     }
 
-    if (ok) {
+    if (ok SND_HOST_VOICE_LIVE(voice)) {
         fn_80023168(lbl_801A6C80->voice[voice].obj, 1);
         lbl_801A6C80->voice[voice].active = 1;
         if (lbl_801A6C80->voice[voice].prio >= 2 && !(lbl_801A6C80->voice[voice].prio & 0x80)) {

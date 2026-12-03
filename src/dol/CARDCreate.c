@@ -1,9 +1,19 @@
 #include <dolphin/card/CARDPriv.h>
 #include "sdk_addresses.h"
+#ifndef __MWERKS__
+void *memcpy(void *, const void *, unsigned long);
+unsigned long strlen(const char *);
+int memcmp(const void *, const void *, unsigned long);
+char *strncpy(char *, const char *, unsigned long);
+#endif
 
 
 /* --- dol/CARDCreate.c --- */
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 
 OSTime OSGetTime(void);
 

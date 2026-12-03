@@ -1,5 +1,8 @@
 #include <dolphin/card/CARDPriv.h>
 #include "sdk_addresses.h"
+#ifndef __MWERKS__
+void *memcpy(void *, const void *, unsigned long);
+#endif
 
 
 /* --- dol/UpdateIconOffsets.c --- */
@@ -101,7 +104,11 @@ OSTime OSGetTime(void);
 
 void UpdateIconOffsets(CARDDir *ent, CARDStat *stat);
 
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 
 s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat *stat, CARDCallback callback) {
     CARDControl *card;

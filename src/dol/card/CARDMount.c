@@ -85,7 +85,11 @@ BOOL IsCard(u32 id);
 
 
 
+#ifdef __MWERKS__
 u8 GameChoice : FZGX_ADDR_GameChoice;
+#else
+extern u8 GameChoice;
+#endif
 
 
 s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {

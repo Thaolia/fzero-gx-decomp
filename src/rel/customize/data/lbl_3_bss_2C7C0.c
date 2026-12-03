@@ -10,13 +10,6 @@ CHECK_OFFSET(CustomizeMachineSlot, unk_1042C, 0x1042C);
 CHECK_SIZE(CustomizeMachineSlot, 0x10440);
 
 #ifdef __MWERKS__
-#include "rel/customize/customize.h"
-
-extern Obj_3_bss_2C7C0 lbl_3_bss_2C7C0;
-
-
-
-__declspec(section ".data") Obj_3_bss_2C7C0 lbl_3_bss_2C7C0 __attribute__((aligned(32)));
-#else
-CustomizeMachineSlot lbl_3_bss_2C7C0[4] __attribute__((aligned(32)));
+__declspec(section ".data")
 #endif
+struct CustomizeMachineSlots lbl_3_bss_2C7C0 __attribute__((aligned(32)));

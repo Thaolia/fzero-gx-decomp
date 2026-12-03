@@ -25,9 +25,19 @@ typedef struct DVDCommand {
     DVDLowCallback callback;
 } DVDCommand;
 
+#ifdef __MWERKS__
 vu32 __DIRegs[16] : FZGX_ADDR___DIRegs;
 vu32 __PIRegs[12] : FZGX_ADDR___PIRegs;
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern vu32 __DIRegs[16];
+extern vu32 __PIRegs[12];
+extern u32 __OSBusClock;
+void OSInitAlarm(void);
+void OSCreateAlarm(OSAlarm *alarm);
+void OSSetAlarm(OSAlarm *alarm, OSTime tick, OSAlarmHandler handler);
+void OSCancelAlarm(OSAlarm *alarm);
+#endif
 
 extern volatile BOOL StopAtNextInt; /* fzgx-allow: S2 SDK asynchronous state */
 extern u32 lbl_801A685C;

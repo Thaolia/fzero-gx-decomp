@@ -38,6 +38,10 @@ Classes:
               object, and an unlocked game-side function writes both: it clears B (NULL constant)
               before it writes A, or it writes A before it publishes B. HIGH when the reader has no
               NULL test of B between its read of A and the dereference; MED (--all) otherwise.
+  R-ring      a producer stores a ring entry (`c.L[]`) and then publishes an index or count (`c.I`) of the
+              same object; a function on the other thread reads `c.I` and then `c.L[]`, and the producer or
+              the consumer calls no barrier (a call named __atomic_*, __sync_*, atomic_*, pthread_mutex_*,
+              FZGX_RING_*: the host release store / acquire load). HIGH without; MED (--all) with both.
 Both directions are checked (game writes / callback reads, and the reverse: the callback writes a voice
 that a game-thread routine then reads). R-order matches array slots by index text inside one function
 (`voice[i].state` with `voice[i].obj`); an access through an alias matches any slot. Bare globals are not
@@ -85,6 +89,8 @@ TK = ci.TypeKind
 CB_REGISTER = {"AXRegisterCallback", "AXRegisterAuxACallback", "AXRegisterAuxBCallback"}
 LOCK_ON = {"OSDisableInterrupts"}
 LOCK_OFF = {"OSRestoreInterrupts"}
+# a call spelled like one of these orders the stores around it for another core (host-side barrier)
+BARRIER_PREFIX = ("__atomic_", "__sync_", "atomic_", "__dmb", "__dsb", "pthread_mutex_", "FZGX_RING_")
 
 def _aliases(names):
     """Names plus the symbols `#define NAME fn_XXXXXXXX` maps them to in include/."""
@@ -696,6 +702,54 @@ def find(fns, cb_roots, cb, game_free, show_all):
                                     "game": ws if rside == "callback" else rs,
                                     "n_callback": len(rs) if rside == "callback" else len(wa) + len(wb),
                                     "n_game": len(ws) if rside == "callback" else len(rs),
+                                    "game_writers": [fns[wu]["name"]] if wside == "game" else [],
+                                    "callback_writers": [fns[wu]["name"]] if wside == "callback" else []})
+    # R-ring: a producer stores a ring entry (`c.L[]`) and then publishes an index/count field (`c.I`) of the
+    # same object; a consumer on the other thread reads `c.I` and then the entry. Without a release store in the
+    # producer and an acquire load in the consumer the index can become visible first on a weakly ordered core
+    # (AArch64; the console's in-order core never showed it).
+    def barrier(u):
+        return any(cl["name"].startswith(BARRIER_PREFIX) for cl in fns[u]["calls"])
+
+    seen_r = set()
+    for wset, rset, wfree, rfree, wside in ((game_free, cb, True, False, "game"), (cb, game_free, False, True, "callback")):
+        for wu in wset:
+            wacc = [a for a in fns[wu]["accs"] if a["mode"] in ("w", "rw") and not (wfree and a["locked"])]
+            for e in wacc:
+                c, leaf = split_key(e["key"])
+                if not c or not e["key"].endswith("[]"):
+                    continue
+                pubs = [x for x in wacc if x["seq"] > e["seq"] and split_key(x["key"])[0] == c
+                        and "[" not in split_key(x["key"])[1] and split_key(x["key"])[1] != leaf]
+                for ix in pubs:
+                    ileaf = split_key(ix["key"])[1]
+                    for ru in rset:
+                        if ru == wu:
+                            continue
+                        racc = [a for a in fns[ru]["accs"] if a["mode"] == "r" and not (rfree and a["locked"])]
+                        ri = [a for a in racc if a["key"] == ix["key"]]
+                        rent = [a for a in racc if a["key"] == e["key"] and any(i["seq"] < a["seq"] for i in ri)]
+                        if not ri or not rent:
+                            continue
+                        mit = barrier(wu) and barrier(ru)
+                        if mit and not show_all:
+                            continue
+                        sid = (wu, ru, c, leaf, ileaf)
+                        if sid in seen_r:
+                            continue
+                        seen_r.add(sid)
+                        rside = "callback" if wside == "game" else "game"
+                        ws = [site(fns, wu, e), site(fns, wu, ix)]
+                        rs = [site(fns, ru, ri[0]), site(fns, ru, rent[0])]
+                        lack = "writer and reader" if not barrier(wu) and not barrier(ru) else "writer" if not barrier(wu) else "reader"
+                        res.append({"class": "R-ring", "rank": "MED" if mit else "HIGH",
+                                    "key": c + "{" + leaf + "," + ileaf + "}",
+                                    "why": [f"{leaf} stored, then {ileaf} published", f"{wside} thread writes, {rside} thread reads",
+                                            "barrier in both" if mit else "no release/acquire barrier in " + lack],
+                                    "ptr": False,
+                                    "callback": rs if rside == "callback" else ws,
+                                    "game": ws if rside == "callback" else rs,
+                                    "n_callback": 2, "n_game": 2,
                                     "game_writers": [fns[wu]["name"]] if wside == "game" else [],
                                     "callback_writers": [fns[wu]["name"]] if wside == "callback" else []})
     order = {"HIGH": 0, "MED": 1, "MITIGATED": 2, "LOW": 3}

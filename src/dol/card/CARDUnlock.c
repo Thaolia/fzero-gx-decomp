@@ -2,6 +2,9 @@
 #include <dolphin/dsp.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSTime.h>
+#ifndef __MWERKS__
+void *memset(void *, int, unsigned long);
+#endif
 
 
 DSPTaskInfo *DSPAddTask(DSPTaskInfo *task);
@@ -14,7 +17,7 @@ void DoneCallback(void *task);
 
 extern u8 lbl_8012AA60[];
 
-extern unsigned long int lbl_801A6510;
+extern u32 lbl_801A6510;
 
 static inline int CARDRand(void) {
     lbl_801A6510 = lbl_801A6510 * 1103515245 + 12345;
@@ -269,7 +272,7 @@ u32 DSPCheckMailToDSP(void);
 void DSPSendMailToDSP(u32 mail);
 
 
-extern unsigned long int next;
+extern u32 next;
 
 void InitCallback(void *_task) {
     s32 chan;

@@ -9,6 +9,7 @@
 #include "sdk_addresses.h"
 #include "dolphin/arq.h"
 #include "rel/main_rel/loadfile.h"
+#include "fzgx_endian.h"
 
 typedef struct Fn464BCEntry {
     u32 unk_00;
@@ -1012,7 +1013,7 @@ s32 fn_1_45E98(const char *path, struct LoadEntry **out) {
             strcat(buf, path);
             result = fn_8006A554(&res, buf);
             if (result > 0) {
-                key = e->addr + *(u32 *)((u8 *)lbl_1_bss_3DD28.buffer + hdr->data_offset + result * 12 + 4);
+                key = e->addr + FZGX_BE32_LOAD((u8 *)lbl_1_bss_3DD28.buffer + FZGX_BE32_FIELD(hdr->data_offset) + result * 12 + 4);
                 tab = lbl_1_bss_384D8.entries;
                 for (n = 0; n < 0x400; n++, tab++) {
                     if ((tab->flags & 0x48000000) == 0x48000000 && tab->addr == key) {
@@ -1128,8 +1129,8 @@ int fn_1_46144(LoadEntry *archive, s32 locked, s32 named) {
         LOAD_WAIT_PUMP();
     }
     header = (fn_1_46144_ArcHeader *)fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4;
-    size = (header->size + 0x1f) & ~0x1f;
-    offset = header->offset;
+    size = (FZGX_BE32_FIELD(header->size) + 0x1f) & ~0x1f;
+    offset = FZGX_BE32_FIELD(header->offset);
     archive->size = size + offset;
     fn_1_46144__fn_1_46144_fzgx_obj_lbl_1_bss_384D0 = 1;
     DCInvalidateRange(fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4 + offset, size);
@@ -1143,11 +1144,11 @@ int fn_1_46144(LoadEntry *archive, s32 locked, s32 named) {
         return 0;
     }
     entry = (fn_1_46144_ArcEntry *)(fn_1_46144__fn_1_46144_lbl_1_bss_3DD28__fzgx_offset_4 + offset);
-    count = entry->size;
+    count = FZGX_BE32_FIELD(entry->size);
     for (i = 0; i < count; i++, entry++) {
         if (entry->unk_0 == 0) {
-            slotAddr = entry->offset;
-            slotSize = entry->size;
+            slotAddr = FZGX_BE32_FIELD(entry->offset);
+            slotSize = FZGX_BE32_FIELD(entry->size);
             slot = &fn_1_46144__fn_1_46144_fzgx_obj_lbl_1_bss_384D8[fn_1_46144__fn_1_46144_lbl_1_bss_3DCDC__fzgx_offset_4];
             slot->flags = (locked ? 0x10000000 : 0) | 0x40000000;
             slot->addr = aram + slotAddr;
@@ -1187,18 +1188,18 @@ void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, u32 size) {
     base = object->unk_04;
     entry = &base[index];
     result = ((void *)fn_1_4630(lbl_801A6410, size, (const char *)((*(u8 (*)[76])&lbl_1_data_6730)), 0x3f4));
-    value = entry->unk_00;
+    value = FZGX_BE32_FIELD(entry->unk_00);
     strcpy( (char *)(void *)(arg2), (const char *)(void *)(object->unk_10 + (value & 0x00ffffff)));
 
     while (entry > base) {
-        value = entry->unk_00;
+        value = FZGX_BE32_FIELD(entry->unk_00);
         flag = (value & 0xff000000) != 0;
         if (flag != 0) {
             strcpy( (char *)(void *)(result), (const char *)(void *)(object->unk_10 + (value & 0x00ffffff)));
             strcat( (char *)(void *)(result), (const char *)(void *)(&lbl_1_data_67CC));
             strcat( (char *)(void *)(result), (const char *)(void *)(arg2));
             strcpy( (char *)(void *)(arg2), (const char *)(void *)(result));
-            entry = &base[entry->unk_04];
+            entry = &base[FZGX_BE32_FIELD(entry->unk_04)];
         } else {
             entry--;
         }

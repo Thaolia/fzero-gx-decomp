@@ -3,6 +3,10 @@
 #include <dolphin/exi.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSRtc.h>
+#ifndef __MWERKS__
+void *memcpy(void *, const void *, unsigned long);
+void *memset(void *, int, unsigned long);
+#endif
 
 
 /* --- dol/CARDCheck.c --- */

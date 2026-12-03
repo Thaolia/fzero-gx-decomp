@@ -1,5 +1,8 @@
 #include <dolphin/card/CARDPriv.h>
 #include "types.h"
+#ifndef __MWERKS__
+void *memcpy(void *, const void *, unsigned long);
+#endif
 
 
 /* --- dol/EraseCallback.c --- */
@@ -36,6 +39,9 @@ void WriteCallback(s32 chan, s32 result) {
 }
 
 
+#ifndef __MWERKS__
+#define __CARDGetFatBlock CARDGetFatBlock_inline
+#endif
 static inline u16 *__CARDGetFatBlock(CARDControl *card) { return card->currentFat; }
 
 void EraseCallback(s32 chan, s32 result) {

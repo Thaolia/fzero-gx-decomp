@@ -1,10 +1,19 @@
 #include <dolphin/card/CARDPriv.h>
 #include "sdk_addresses.h"
 #include "types.h"
+#ifndef __MWERKS__
+unsigned long strlen(const char *);
+int memcmp(const void *, const void *, unsigned long);
+char *strncpy(char *, const char *, unsigned long);
+#endif
 
 OSTime OSGetTime(void);
 
+#ifdef __MWERKS__
 u32 __OSBusClock : FZGX_ADDR___OSBusClock;
+#else
+extern u32 __OSBusClock;
+#endif
 
 s32 CARDRenameAsync(s32 chan, const char *old, const char *new, CARDCallback callback) {
     CARDControl *card;

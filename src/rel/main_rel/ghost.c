@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/memcard_card.h"
 #include "fzgx_interior.h"
+#include "fzgx_endian.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ghost.h"
@@ -7633,6 +7634,24 @@ static void fn_1_F0508_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
+#ifndef __MWERKS__
+/* staff_ghost/ and story_ghost/ files are big-endian: the header halfwords (+0x18 count, +0x26 time; the
+   header is shared with the in-memory ghosts, which are host order) and the 1000 records are put in host
+   order once, after the copy */
+static void fn_1_F0508_host_order(GhostHeader *hdr, GhostRec *rec) {
+    u32 i;
+
+    hdr->unk_18 = FZGX_BE16_FIELD(hdr->unk_18);
+    hdr->unk_26 = FZGX_BE16_FIELD(hdr->unk_26);
+    for (i = 0; i < 0x3E80 / sizeof(GhostRec); i++, rec++) {
+        rec->unk_4 = FZGX_BE16S_FIELD(rec->unk_4);
+        rec->unk_6 = FZGX_BE16_FIELD(rec->unk_6);
+        rec->unk_8[0] = FZGX_BE32_FIELD(rec->unk_8[0]);
+        rec->unk_8[1] = FZGX_BE32_FIELD(rec->unk_8[1]);
+    }
+}
+#endif
+
 static inline void fn_1_F0508_store_record(u32 idx, u32 i, GhostRec *rec) {
     u32 z;
     u32 y;
@@ -7665,7 +7684,10 @@ void fn_1_F0508(void) {
     fn_80008BA8(fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_2B0[idx], src, 0x28);
     buf = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), 0x3E80, (((char *)&lbl_1_data_3E62C)), 0x106E));
     fn_80008BA8(buf, src + 0x28, 0x3E80);
-    fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_4[idx] = fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_2B0[idx]->unk_0;
+#ifndef __MWERKS__
+    fn_1_F0508_host_order(fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_2B0[idx], buf);
+#endif
+    fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_4[idx] =fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_2B0[idx]->unk_0;
 
     if (fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_1FC[idx] != NULL) {
         fn_1_46B4( lbl_801A6410[0], (uptr)(void *)(fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_1FC[idx]), (((char *)&lbl_1_data_3E62C)), 0x1078);

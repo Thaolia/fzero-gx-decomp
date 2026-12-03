@@ -4,6 +4,10 @@
 #include "rel/customize/data/lbl_3_data_2F78.h"
 #include "rel/customize/data/lbl_3_data_318C.h"
 #include "rel/customize/data/lbl_3_data_3234.h"
+#include "layout_check.h"
+
+CHECK_OFFSET(Data_lbl_3_data_3234, tail, 0x78);
+CHECK_SIZE(Data_lbl_3_data_3234, 0xA8);
 
 extern char lbl_3_data_2EC0[32];
 extern char lbl_3_data_2EE0[20];

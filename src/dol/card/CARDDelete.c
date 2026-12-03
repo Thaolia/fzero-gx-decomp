@@ -1,5 +1,8 @@
 #include <dolphin/card/CARDPriv.h>
 #include "types.h"
+#ifndef __MWERKS__
+void *memset(void *, int, unsigned long);
+#endif
 
 void fn_80029824(s32 chan, s32 result);
 

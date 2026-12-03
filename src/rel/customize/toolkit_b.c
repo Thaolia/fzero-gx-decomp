@@ -3421,7 +3421,7 @@ s32 fn_3_20B3C(s16 *arg0) {
             fn_1_14E2DC(lbl_3_bss_21960 + i * STATIC_DISP_SET_STRIDE, lbl_3_bss_20848, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
-                part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;
+                part = (Obj_3_bss_2C7C0_At0 *)((CustomizeMachineSlot *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->obj;
                 if (part != NULL && part->unk_3A4 != 0) {
                     part->unk_3A0 = CUSTOMIZE_ENTRY_PTR((uptr)(lbl_3_bss_21960 + i * STATIC_DISP_SET_STRIDE));
                     part->unk_390 |= 0x04000000;
@@ -3436,7 +3436,7 @@ s32 fn_3_20B3C(s16 *arg0) {
             fn_1_870BC((fn_1_568F8_Data *)((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE), 1, (fn_1_568F8_Data *)((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE), 0, 4, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
-                part = ((Obj_3_bss_2C7C0 *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->unk_0;
+                part = (Obj_3_bss_2C7C0_At0 *)((CustomizeMachineSlot *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->obj;
                 if (part != NULL && part->unk_3A4 != 0) {
                     fn_1_FCFA4((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE);
                 }
