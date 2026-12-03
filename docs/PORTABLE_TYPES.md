@@ -365,9 +365,9 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Title lightning scene: 130k-212k vertices and up to 60 copies per frame on the port. r145 fixed the native GCMF radii fed to the
-  effects' sphere culling; whether the counts drop is for the port's next run to measure (vertices, draws, copies and the largest
-  models per frame).
+- Title lightning scene: 130k-212k vertices and up to 60 copies per frame on the port. The r145 GCMF culling fixes left frame 600
+  unchanged (916/916/923 draws, 129,441-129,663 vertices before and after), so that load is what the game submits, not a culling
+  miss; nothing points to a decomp defect there.
 - `byteorder_audit.py` D-file candidates (r145, not fixed): load.c `fn_1_45E98` (~1015) and `fn_1_46144` (~1146-1150, the archive
   table; check whether archive.c converts it), face.c `fn_1_D3020` (~1139, the debug window file), avdisp_tail.c
   `fn_80078DA8_load` (~289/292, the model table read by `ARStartDMA`). The medium rows (memcard.c, AXVPB.c, ahx_transform.c, base
