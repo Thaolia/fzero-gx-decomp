@@ -699,10 +699,7 @@ void fn_1_A744C(Car *entries, u32 count) {
 /* fzgx:begin fn_1_A75DC */
 typedef Car Fn1A75dcObject;
 
-typedef struct {
-    u8 pad_0[0x108];
-    Fn1A75dcResult *unk_108;
-} Fn1A75dcEntry;
+typedef DriverModel Fn1A75dcEntry;  /* unk_108 lands past the widened unk_fc on LP64 (M-120) */
 
 typedef struct {
     u8 pad_0[0x18];
@@ -752,7 +749,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
                 result = fn_1_D3884(buffer);
                 other.value = (void *)(uptr)fn_80077D40((struct TextureList *)result);
                 first_value = fn_80071470(result->unk_8, 0);
-                fn_80008BA8(fn_80071470((item->unk_108)->unk_8, 0), first_value, (u32)(uptr)other.value);
+                fn_80008BA8(fn_80071470(((Fn1A75dcResult *)item->unk_108)->unk_8, 0), first_value, (u32)(uptr)other.value);
                 fn_80071718(result);
             }
         }
