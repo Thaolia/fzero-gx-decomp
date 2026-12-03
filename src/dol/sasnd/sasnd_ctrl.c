@@ -1,4 +1,5 @@
 #include "sasnd/sasnd.h"
+#include "fzgx_endian.h"
 
 extern void *fn_80020B3C(u32, void (*)(void *), u32);
 extern void fn_80020ABC(void *);
@@ -198,7 +199,7 @@ static inline u8 *SndSkipOffsets(u8 *base, u32 n) {
     for (j = 0; j <= n; j++) {
         q += 2;
     }
-    return base + *(u16 *)q;
+    return base + FZGX_BE16_LOAD(q);
 }
 
 void fn_800643F4(u16 cmd) {
@@ -256,7 +257,7 @@ void fn_800643F4(u16 cmd) {
             chan = (SndState *)((u8 *)lbl_801A6C80 + chOffset);
             hdr = (u8 *)lbl_801A6C80->chan[slot].bank;
             if (chan->slot[0].unk_1 & 2) {
-                u32 off = *(u32 *)(hdr + 0x28);
+                u32 off = FZGX_BE32_LOAD(hdr + 0x28);
 
                 if (off != 0) {
                     chan->slot[0].seq = hdr + off;
@@ -271,7 +272,7 @@ void fn_800643F4(u16 cmd) {
                 u16 v;
 
                 n = chan->slot[0].unk_3[1];
-                base = hdr + *(u32 *)(hdr + 0x1C);
+                base = hdr + FZGX_BE32_LOAD(hdr + 0x1C);
                 hdr = SndSkipOffsets(base, n);
                 n = chan->slot[0].unk_3[2];
 
@@ -279,7 +280,7 @@ void fn_800643F4(u16 cmd) {
                 for (j2 = 0; j2 <= n; j2++) {
                     p++;
                 }
-                v = *p;
+                v = FZGX_BE16_LOAD(p);
                 if (v != 0) {
                     chan->slot[0].seq = (u8 *)(v + (uptr)hdr);
                 } else {
@@ -544,14 +545,14 @@ void fn_80064E84(u8 channel, u8 index) {
 
     a = (u8 *)lbl_801A6C80->chan[channel].bank;
     if (lbl_801A6C80->slot[index].unk_1 & 2) {
-        if (*(u32 *)(a + 0x28) != 0) {
-            lbl_801A6C80->slot[index].seq = a + *(u32 *)(a + 0x28);
+        if (FZGX_BE32_LOAD(a + 0x28) != 0) {
+            lbl_801A6C80->slot[index].seq = a + FZGX_BE32_LOAD(a + 0x28);
         } else {
             lbl_801A6C80->slot[index].seq = 0;
         }
         return;
     }
-    a += *(u32 *)(a + 0x1C);
+    a += FZGX_BE32_LOAD(a + 0x1C);
     {
         u8 *b;
 
@@ -559,12 +560,12 @@ void fn_80064E84(u8 channel, u8 index) {
         for (i = 0; i <= lbl_801A6C80->slot[index].unk_3[1]; i++) {
             b += 2;
         }
-        a = SndOffset(*(u16 *)b, a);
+        a = SndOffset(FZGX_BE16_LOAD(b), a);
         b = a;
         for (i = 0; i <= lbl_801A6C80->slot[index].unk_3[2]; i++) {
             b += 2;
         }
-        v = *(u16 *)b;
+        v = FZGX_BE16_LOAD(b);
     }
     if (v != 0) {
         lbl_801A6C80->slot[index].seq = (u8 *)(v + (uptr)a);
@@ -656,17 +657,17 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
             v17 = (u8 *)(((uptr)lbl_801A6C80) + v8);
             v18 = *(u8 **)(v1 + ((uptr)lbl_801A6C80) + SND_OFS(chan[0].bank));
             if (((v17)[SND_OFS(slot[0].unk_1)]) & 2) {
-                v19 = *(u32 *)(v18 + 40);
+                v19 = FZGX_BE32_LOAD(v18 + 40);
                 if (v19 != 0) *(u8 **)(v17 + SND_OFS(slot[0].seq)) = v18 + v19;
                 else *(u8 **)(v17 + SND_OFS(slot[0].seq)) = 0;
             } else {
                 v22 = (*(v17 + SND_OFS(slot[0].unk_3[1])));
-                v23 = v18 + *(u32 *)(v18 + 28);
+                v23 = v18 + FZGX_BE32_LOAD(v18 + 28);
                 v30 = SndSkipOffsets(v23, v22);
                 v29 = ((v17)[SND_OFS(slot[0].unk_3[2])]);
                 v31 = (u16 *)v30;
                 for (v32 = 0; v32 <= v29; v32++) v31++;
-                v36 = *v31;
+                v36 = FZGX_BE16_LOAD(v31);
                 if (v36 != 0) *(u8 **)(v17 + SND_OFS(slot[0].seq)) = (u8 *)(v36 + (uptr)v30);
                 else *(u8 **)(v17 + SND_OFS(slot[0].seq)) = 0;
             }
@@ -731,10 +732,10 @@ void fn_80065390(void) {
 
     idx = lbl_801A6C80->command & 0xF;
     bank = (u8 *)lbl_801A6C80->chan[idx].bank;
-    data = bank + *(u32 *)(bank + 0x18);
-    if (*(u16 *)(bank + 0x3E) != 0) {
+    data = bank + FZGX_BE32_LOAD(bank + 0x18);
+    if (FZGX_BE16_LOAD(bank + 0x3E) != 0) {
         SndStopHeldVoices(idx);
-        lbl_801A6C80->mix[idx].unk_4 = (uptr)(data + *(u16 *)(bank + 0x3E));
+        lbl_801A6C80->mix[idx].unk_4 = (uptr)(data + FZGX_BE16_LOAD(bank + 0x3E));
         ptr = (u8 *)lbl_801A6C80->mix[idx].unk_4;
         if (ptr[1] != 0x80) {
             lbl_801A6C80->mix[idx].unk_B = ptr[1];
@@ -806,8 +807,8 @@ void fn_80065528(u32 force) {
         u16 *table;
 
         table = (u16 *)(bank + 0x3C);
-        data = bank + *(u32 *)(bank + 0x18);
-        if (selected > ((*table >> 8) - 1)) {
+        data = bank + FZGX_BE32_LOAD(bank + 0x18);
+        if (selected > ((FZGX_BE16_LOAD(table) >> 8) - 1)) {
             return;
         }
         n = 0;
@@ -815,10 +816,10 @@ void fn_80065528(u32 force) {
             table++;
             n++;
         }
-        if (!*table) {
+        if (!FZGX_BE16_LOAD(table)) {
             return;
         }
-        command = (u8 *)(state->mix[slot].unk_0 = (uptr)(data + *table));
+        command = (u8 *)(state->mix[slot].unk_0 = (uptr)(data + FZGX_BE16_LOAD(table)));
         lbl_801A6C80->mix[slot].unk_8 = selected;
         if (command[1] != 0x80) {
             lbl_801A6C80->mix[slot].unk_A = command[1];
@@ -847,12 +848,12 @@ void fn_80065528(u32 force) {
 
 void fn_800657F4(u8 channel) {
     u8 *bank = (u8 *)lbl_801A6C80->chan[channel].bank;
-    u8 *data = bank + *(u32 *)(bank + 0x18);
+    u8 *data = bank + FZGX_BE32_LOAD(bank + 0x18);
     u16 entry;
 
     lbl_801A6C80->mix[channel].unk_8 = 0xFF;
     lbl_801A6C80->mix[channel].unk_9 = 0x7F;
-    entry = *(u16 *)(bank + 0x3E);
+    entry = FZGX_BE16_LOAD(bank + 0x3E);
     if (entry != 0) {
         u8 *list;
 

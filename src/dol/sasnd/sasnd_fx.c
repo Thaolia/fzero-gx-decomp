@@ -1,5 +1,6 @@
 #include "sasnd/sasnd.h"
 #include "dolphin/ax.h"
+#include "fzgx_endian.h"
 
 extern u32 fn_800090A4(u32);
 extern u32 lbl_801A6410;
@@ -40,22 +41,22 @@ if (found == 255) return;
 if (lbl_801A6C80->unk_472 == arg0 && lbl_801A6C80->unk_473 == arg1) return;
 resource = (u8 *)&lbl_801A6C80->chan[found];
 resource = (u8 *)((SndChan *)resource)->bank;
-table = (u32 *)(resource + *(u32 *)(resource + 0x30));
+table = (u32 *)(resource + FZGX_BE32_LOAD(resource + 0x30));
 cursor = table;
 for (i = 0; i <= (u32)arg1; i++) cursor++;
-record = (u32 *)((u8 *)table + *cursor);
+record = (u32 *)((u8 *)table + FZGX_BE32_LOAD(cursor));
 switch (lbl_801A6C80->unk_470) { case 0: fn_80024DF0(&lbl_801939B4); break; case 1: fn_80024378(&lbl_80193680); break; case 2: fn_800253F0(&lbl_80193404); break; case 3: fn_80025C70(&lbl_80193308); break; } AXRegisterAuxACallback(0, 0) ;
 switch (lbl_801A6C80->unk_471) { case 0: fn_80024DF0(&lbl_80193860); break; case 1: fn_80024378(&lbl_801934A0); break; case 2: fn_800253F0(&lbl_80193368); break; case 3: fn_80025C70(&lbl_801932A8); break; } AXRegisterAuxBCallback(0, 0) ;
-lbl_801A6C80->unk_470 = record[0] >> 24;
-lbl_801A6C80->unk_471 = record[0] >> 16;
+lbl_801A6C80->unk_470 = FZGX_BE32_LOAD(record + 0) >> 24;
+lbl_801A6C80->unk_471 = FZGX_BE32_LOAD(record + 0) >> 16;
 lbl_801A6C80->unk_472 = arg0;
 lbl_801A6C80->unk_473 = arg1;
 if (lbl_801A6C80->unk_5B20 == -1) available = fn_800090A4(lbl_801A6410);
 else available = fn_800090A4(lbl_801A6C80->unk_5B20 );
 switch (lbl_801A6C80->unk_470 ) {
 case 0:
-lbl_801939B4.unk_13C = 0; lbl_801939B4.unk_148 = (record)[1] / 1000.0f; lbl_801939B4.unk_150 = (record)[2] / 1000.0f; lbl_801939B4.unk_14C = (record)[3] / 1000.0f; lbl_801939B4.unk_140 = (record)[4] / 1000.0f; lbl_801939B4.unk_144 = (record)[5] / 1000.0f ;
-required = record[2] * 384 + 52536;
+lbl_801939B4.unk_13C = 0; lbl_801939B4.unk_148 = FZGX_BE32_LOAD(record + 1) / 1000.0f; lbl_801939B4.unk_150 = FZGX_BE32_LOAD(record + 2) / 1000.0f; lbl_801939B4.unk_14C = FZGX_BE32_LOAD(record + 3) / 1000.0f; lbl_801939B4.unk_140 = FZGX_BE32_LOAD(record + 4) / 1000.0f; lbl_801939B4.unk_144 = FZGX_BE32_LOAD(record + 5) / 1000.0f ;
+required = FZGX_BE32_LOAD(record + 2) * 384 + 52536;
 if (required <= available) {
 fn_80024D84(&lbl_801939B4);
 AXRegisterAuxACallback((AXAuxCallback)fn_80024E3C, &lbl_801939B4);
@@ -63,8 +64,8 @@ AXRegisterAuxACallback((AXAuxCallback)fn_80024E3C, &lbl_801939B4);
 offset = 20;
 break;
 case 1:
-lbl_80193680.unk_1C4 = 0; lbl_80193680.unk_1D0 = (record)[1] / 1000.0f; lbl_80193680.unk_1D8 = (record)[2] / 1000.0f; lbl_80193680.unk_1D4 = (record)[3] / 1000.0f; lbl_80193680.unk_1C8 = (record)[4] / 1000.0f; lbl_80193680.unk_1CC = (record)[5] / 1000.0f; lbl_80193680.unk_1DC = (record)[6] / 1000.0f ;
-required = record[2] * 384 + 81328;
+lbl_80193680.unk_1C4 = 0; lbl_80193680.unk_1D0 = FZGX_BE32_LOAD(record + 1) / 1000.0f; lbl_80193680.unk_1D8 = FZGX_BE32_LOAD(record + 2) / 1000.0f; lbl_80193680.unk_1D4 = FZGX_BE32_LOAD(record + 3) / 1000.0f; lbl_80193680.unk_1C8 = FZGX_BE32_LOAD(record + 4) / 1000.0f; lbl_80193680.unk_1CC = FZGX_BE32_LOAD(record + 5) / 1000.0f; lbl_80193680.unk_1DC = FZGX_BE32_LOAD(record + 6) / 1000.0f ;
+required = FZGX_BE32_LOAD(record + 2) * 384 + 81328;
 if (required <= available) {
 fn_80024308(&lbl_80193680);
 AXRegisterAuxACallback((AXAuxCallback)fn_800243C4, &lbl_80193680);
@@ -72,7 +73,7 @@ AXRegisterAuxACallback((AXAuxCallback)fn_800243C4, &lbl_80193680);
 offset = 24;
 break;
 case 2:
-lbl_80193404.unk_90 = (record)[1]; lbl_80193404.unk_94 = (record)[2]; lbl_80193404.unk_98 = (record)[3] ;
+lbl_80193404.unk_90 = FZGX_BE32_LOAD(record + 1); lbl_80193404.unk_94 = FZGX_BE32_LOAD(record + 2); lbl_80193404.unk_98 = FZGX_BE32_LOAD(record + 3) ;
 required = 5760;
 if (available >= 5760) {
 fn_800251F0(&lbl_80193404);
@@ -81,8 +82,8 @@ AXRegisterAuxACallback((AXAuxCallback)fn_80025504, &lbl_80193404);
 offset = 12;
 break;
 case 3:
-lbl_80193308.unk_3C = (record)[1]; lbl_80193308.unk_40 = (record)[2]; lbl_80193308.unk_44 = (record)[3]; lbl_80193308.unk_48 = (record)[4]; lbl_80193308.unk_4C = (record)[5]; lbl_80193308.unk_50 = (record)[6]; lbl_80193308.unk_54 = (record)[7]; lbl_80193308.unk_58 = (record)[8]; lbl_80193308.unk_5C = (record)[9] ;
-required = (((record)[1] * 32 - 1) / 160 + ((record)[2] * 32 - 1) / 160 + ((record)[3] * 32 - 1) / 160) * 640 ;
+lbl_80193308.unk_3C = FZGX_BE32_LOAD(record + 1); lbl_80193308.unk_40 = FZGX_BE32_LOAD(record + 2); lbl_80193308.unk_44 = FZGX_BE32_LOAD(record + 3); lbl_80193308.unk_48 = FZGX_BE32_LOAD(record + 4); lbl_80193308.unk_4C = FZGX_BE32_LOAD(record + 5); lbl_80193308.unk_50 = FZGX_BE32_LOAD(record + 6); lbl_80193308.unk_54 = FZGX_BE32_LOAD(record + 7); lbl_80193308.unk_58 = FZGX_BE32_LOAD(record + 8); lbl_80193308.unk_5C = FZGX_BE32_LOAD(record + 9) ;
+required = ((FZGX_BE32_LOAD(record + 1) * 32 - 1) / 160 + (FZGX_BE32_LOAD(record + 2) * 32 - 1) / 160 + (FZGX_BE32_LOAD(record + 3) * 32 - 1) / 160) * 640 ;
 if (required <= available) {
 fn_80025C28(&lbl_80193308);
 AXRegisterAuxACallback((AXAuxCallback)fn_80025854, &lbl_80193308);
@@ -95,8 +96,8 @@ else available = fn_800090A4(lbl_801A6C80->unk_5B20 );
 switch (lbl_801A6C80->unk_471 ) {
 case 0: {
 u32 *src = (u32 *)((u8 *)record + offset);
-lbl_80193860.unk_13C = 0; lbl_80193860.unk_148 = (src)[1] / 1000.0f; lbl_80193860.unk_150 = (src)[2] / 1000.0f; lbl_80193860.unk_14C = (src)[3] / 1000.0f; lbl_80193860.unk_140 = (src)[4] / 1000.0f; lbl_80193860.unk_144 = (src)[5] / 1000.0f ;
-required = src[2] * 384 + 52536;
+lbl_80193860.unk_13C = 0; lbl_80193860.unk_148 = FZGX_BE32_LOAD(src + 1) / 1000.0f; lbl_80193860.unk_150 = FZGX_BE32_LOAD(src + 2) / 1000.0f; lbl_80193860.unk_14C = FZGX_BE32_LOAD(src + 3) / 1000.0f; lbl_80193860.unk_140 = FZGX_BE32_LOAD(src + 4) / 1000.0f; lbl_80193860.unk_144 = FZGX_BE32_LOAD(src + 5) / 1000.0f ;
+required = FZGX_BE32_LOAD(src + 2) * 384 + 52536;
 if (required <= available) {
 fn_80024D84(&lbl_80193860);
 AXRegisterAuxBCallback((AXAuxCallback)fn_80024E3C, &lbl_80193860);
@@ -105,8 +106,8 @@ break;
 }
 case 1: {
 u32 *src = (u32 *)((u8 *)record + offset);
-lbl_801934A0.unk_1C4 = 0; lbl_801934A0.unk_1D0 = (src)[1] / 1000.0f; lbl_801934A0.unk_1D8 = (src)[2] / 1000.0f; lbl_801934A0.unk_1D4 = (src)[3] / 1000.0f; lbl_801934A0.unk_1C8 = (src)[4] / 1000.0f; lbl_801934A0.unk_1CC = (src)[5] / 1000.0f; lbl_801934A0.unk_1DC = (src)[6] / 1000.0f ;
-required = src[2] * 384 + 81328;
+lbl_801934A0.unk_1C4 = 0; lbl_801934A0.unk_1D0 = FZGX_BE32_LOAD(src + 1) / 1000.0f; lbl_801934A0.unk_1D8 = FZGX_BE32_LOAD(src + 2) / 1000.0f; lbl_801934A0.unk_1D4 = FZGX_BE32_LOAD(src + 3) / 1000.0f; lbl_801934A0.unk_1C8 = FZGX_BE32_LOAD(src + 4) / 1000.0f; lbl_801934A0.unk_1CC = FZGX_BE32_LOAD(src + 5) / 1000.0f; lbl_801934A0.unk_1DC = FZGX_BE32_LOAD(src + 6) / 1000.0f ;
+required = FZGX_BE32_LOAD(src + 2) * 384 + 81328;
 if (required <= available) {
 fn_80024308(&lbl_801934A0);
 AXRegisterAuxBCallback((AXAuxCallback)fn_800243C4, &lbl_801934A0);
@@ -115,7 +116,7 @@ break;
 }
 case 2: {
 u32 *src = (u32 *)((u8 *)record + offset);
-lbl_80193368.unk_90 = (src)[1]; lbl_80193368.unk_94 = (src)[2]; lbl_80193368.unk_98 = (src)[3] ;
+lbl_80193368.unk_90 = FZGX_BE32_LOAD(src + 1); lbl_80193368.unk_94 = FZGX_BE32_LOAD(src + 2); lbl_80193368.unk_98 = FZGX_BE32_LOAD(src + 3) ;
 required = 5760;
 if (available >= 5760) {
 fn_800251F0(&lbl_80193368);
@@ -125,8 +126,8 @@ break;
 }
 case 3: {
 u32 *src = (u32 *)((u8 *)record + offset);
-lbl_801932A8.unk_3C = (src)[1]; lbl_801932A8.unk_40 = (src)[2]; lbl_801932A8.unk_44 = (src)[3]; lbl_801932A8.unk_48 = (src)[4]; lbl_801932A8.unk_4C = (src)[5]; lbl_801932A8.unk_50 = (src)[6]; lbl_801932A8.unk_54 = (src)[7]; lbl_801932A8.unk_58 = (src)[8]; lbl_801932A8.unk_5C = (src)[9] ;
-required = (((src)[1] * 32 - 1) / 160 + ((src)[2] * 32 - 1) / 160 + ((src)[3] * 32 - 1) / 160) * 640 ;
+lbl_801932A8.unk_3C = FZGX_BE32_LOAD(src + 1); lbl_801932A8.unk_40 = FZGX_BE32_LOAD(src + 2); lbl_801932A8.unk_44 = FZGX_BE32_LOAD(src + 3); lbl_801932A8.unk_48 = FZGX_BE32_LOAD(src + 4); lbl_801932A8.unk_4C = FZGX_BE32_LOAD(src + 5); lbl_801932A8.unk_50 = FZGX_BE32_LOAD(src + 6); lbl_801932A8.unk_54 = FZGX_BE32_LOAD(src + 7); lbl_801932A8.unk_58 = FZGX_BE32_LOAD(src + 8); lbl_801932A8.unk_5C = FZGX_BE32_LOAD(src + 9) ;
+required = ((FZGX_BE32_LOAD(src + 1) * 32 - 1) / 160 + (FZGX_BE32_LOAD(src + 2) * 32 - 1) / 160 + (FZGX_BE32_LOAD(src + 3) * 32 - 1) / 160) * 640 ;
 if (required <= available) {
 fn_80025C28(&lbl_801932A8);
 AXRegisterAuxBCallback((AXAuxCallback)fn_80025854, &lbl_801932A8);

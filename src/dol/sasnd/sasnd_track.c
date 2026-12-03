@@ -1,4 +1,5 @@
 #include "sasnd/sasnd.h"
+#include "fzgx_endian.h"
 #pragma use_lmw_stmw on
 
 extern f64 fn_80088578(f64 x);
@@ -134,7 +135,7 @@ static s16 GetZoneLevel(SndRegion *region, s32 k, u8 key) {
         }
         low = z->key + 1;
     }
-    t = z->slope * (key - low) / 256.0;
+    t = FZGX_BE16S_LOAD(&z->slope) * (key - low) / 256.0;
     return z->val + t;
 }
 
@@ -154,7 +155,7 @@ void fn_80060724(SndRegion *info, u8 index, u8 value, s32 *out0, s32 *out1, s32 
         }
         low = range->key + 1;
     }
-    level = (range->slope * (value - low)) >> 8;
+    level = (FZGX_BE16S_LOAD(&range->slope) * (value - low)) >> 8;
     level += ((lbl_80192D68[index].auxA - 64) << 1) + range->val;
     if (level > 127) {
         level = 127;
@@ -169,7 +170,7 @@ void fn_80060724(SndRegion *info, u8 index, u8 value, s32 *out0, s32 *out1, s32 
         }
         low = range2->key + 1;
     }
-    level = (range2->slope * (value - low)) >> 8;
+    level = (FZGX_BE16S_LOAD(&range2->slope) * (value - low)) >> 8;
     level += ((lbl_80192D68[index].auxB - 64) << 1) + range2->val;
     if (level > 127) {
         level = 127;
@@ -199,10 +200,10 @@ s16 fn_80060950(SndRegion *info, u8 value, u8 index, f32 *out_db, s16 *out_level
         }
         low = range->key + 1;
     }
-    n = (range->slope * (value - low)) >> 8;
+    n = (FZGX_BE16S_LOAD(&range->slope) * (value - low)) >> 8;
     sample = lbl_801A6C80->chan[lbl_80192D68[index].bank].bank;
     /* sample->unk_84 + sample->levelOffset, spelled as integers: retail adds the offset first (add r4,r3,r4) */
-    p = (u8 *)(sample->levelOffset + (uptr)sample + 0x84);
+    p = (u8 *)(FZGX_BE32_FIELD(sample->levelOffset) + (uptr)sample + 0x84);
     n += range->val;
     for (i = 0; i < n; i++) {
         p++;
@@ -260,7 +261,7 @@ void fn_80060BDC(u32 arg0) {
 
 static inline SndWave *GetBankWave(u8 track, u16 sample) {
     SndBank *bank = lbl_801A6C80->chan[lbl_80192D68[track].bank].bank;
-    SndWave *w = (SndWave *)(bank->waveOffset + (uptr)bank + 4);
+    SndWave *w = (SndWave *)(FZGX_BE32_FIELD(bank->waveOffset) + (uptr)bank + 4);
     u32 i;
 
     for (i = 0; i < sample - 0x100; i++) {
@@ -294,8 +295,8 @@ static f64 GetZonePitch(SndRegion *region, u8 key) {
         }
         low = z->key + 1;
     }
-    t = z->slope * (key - low) / 256.0;
-    return 3.125 * ((z->val - 0xC00) + t);
+    t = FZGX_BE16S_LOAD(&z->slope) * (key - low) / 256.0;
+    return 3.125 * ((FZGX_BE16_LOAD(&z->val) - 0xC00) + t);
 }
 
 static f64 GetPitchRatio(SndRegion *region, u8 key, u8 track) {
@@ -353,26 +354,27 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
     s32 k;
     u16 *d;
 
-    if (region->sample >= 0x100) {
-        wave = GetBankWave(track, region->sample);
+    if (FZGX_BE16_LOAD(&region->sample) >= 0x100) {
+        wave = GetBankWave(track, FZGX_BE16_LOAD(&region->sample));
     } else {
-        n = region->sample;
+        n = FZGX_BE16_LOAD(&region->sample);
         local_wave.rate = 44100;
         local_wave.stereo = 0;
         local_wave.format = 4;
-        local_wave.loop_start = 0;
+        /* read back through the big-endian accessors below, like the bank's own waves */
+        FZGX_BE32_STORE(&local_wave.loop_start, 0);
         if (n <= 42) {
-            local_wave.offset2 = 200;
-            local_wave.loop_end = 99;
-            local_wave.offset = (n - 1) * 200;
+            FZGX_BE32_STORE(&local_wave.offset2, 200);
+            FZGX_BE32_STORE(&local_wave.loop_end, 99);
+            FZGX_BE32_STORE(&local_wave.offset, (n - 1) * 200);
         } else if (n <= 84) {
-            local_wave.offset2 = 400;
-            local_wave.loop_end = 199;
-            local_wave.offset = (n - 43) * 200;
+            FZGX_BE32_STORE(&local_wave.offset2, 400);
+            FZGX_BE32_STORE(&local_wave.loop_end, 199);
+            FZGX_BE32_STORE(&local_wave.offset, (n - 43) * 200);
         } else {
-            local_wave.offset2 = 100;
-            local_wave.loop_end = 49;
-            local_wave.offset = (n - 85) * 100;
+            FZGX_BE32_STORE(&local_wave.offset2, 100);
+            FZGX_BE32_STORE(&local_wave.loop_end, 49);
+            FZGX_BE32_STORE(&local_wave.offset, (n - 85) * 100);
         }
         wave = &local_wave;
     }
@@ -447,22 +449,22 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         } else {
             params.format = 0;
             bps = 4;
-            adpcm.gain = wave->gain;
+            adpcm.gain = FZGX_BE16_LOAD(&wave->gain);
             d = adpcm.coef;
             for (j = 0; j < 8; j++) {
                 for (k = 0; k < 2; k++) {
-                    *d++ = wave->coef[j * 2 + k];
+                    *d++ = FZGX_BE16_LOAD(&wave->coef[j * 2 + k]);
                 }
             }
-            adpcm.ps = wave->ps;
-            adpcm.yn1 = wave->yn1;
-            adpcm.yn2 = wave->yn2;
+            adpcm.ps = FZGX_BE16_LOAD(&wave->ps);
+            adpcm.yn1 = FZGX_BE16_LOAD(&wave->yn1);
+            adpcm.yn2 = FZGX_BE16_LOAD(&wave->yn2);
         }
 
-        if (region->sample >= 0x100) {
-            base = wave->offset + lbl_801A6C80->chan[lbl_80192D68[track].bank].base;
+        if (FZGX_BE16_LOAD(&region->sample) >= 0x100) {
+            base = FZGX_BE32_FIELD(wave->offset) + lbl_801A6C80->chan[lbl_80192D68[track].bank].base;
         } else {
-            base = lbl_801A6C80->unk_1A8 + wave->offset;
+            base = lbl_801A6C80->unk_1A8 + FZGX_BE32_FIELD(wave->offset);
         }
         if (bps != 4) {
             start = base / bps;
@@ -474,27 +476,27 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         if (wave->format & 4) {
             params.loop = 1;
             if (bps != 4) {
-                loop_start = start + wave->loop_start;
-                loop_end = start + wave->loop_end;
+                loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+                loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                 loop_ps[0] = 0;
                 loop_ps[1] = 0;
                 loop_ps[2] = 0;
             } else {
-                loop_start = start + wave->loop_start;
-                loop_end = start + wave->loop_end;
-                loop_ps[0] = wave->loop_ps;
-                loop_ps[1] = wave->loop_yn1;
-                loop_ps[2] = wave->loop_yn2;
+                loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+                loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                loop_ps[0] = FZGX_BE16_LOAD(&wave->loop_ps);
+                loop_ps[1] = FZGX_BE16_LOAD(&wave->loop_yn1);
+                loop_ps[2] = FZGX_BE16_LOAD(&wave->loop_yn2);
             }
             fn_80023568(lbl_801A6C80->voice[voice].obj, loop_ps);
         } else {
             params.loop = 0;
             if (bps != 4) {
                 loop_start = lbl_801A6C80->unk_1A4 / bps;
-                loop_end = start + wave->loop_end;
+                loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
             } else {
                 loop_start = lbl_801A6C80->unk_1A4 * 2 + 2;
-                loop_end = start + wave->loop_end;
+                loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
             }
         }
         params.loop_hi = loop_start >> 16;
@@ -550,7 +552,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
                 } else {
                     params2.format = 0;
                 }
-                start = wave->offset + lbl_801A6C80->chan[lbl_80192D68[track].bank].base + wave->offset2;
+                start = FZGX_BE32_FIELD(wave->offset) + lbl_801A6C80->chan[lbl_80192D68[track].bank].base + FZGX_BE32_FIELD(wave->offset2);
                 if (bps != 4) {
                     start /= bps;
                 } else {
@@ -559,21 +561,21 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
                 if (wave->format & 4) {
                     params2.loop = 1;
                     if (bps != 4) {
-                        loop_start = start + wave->loop_start;
-                        loop_end = start + wave->loop_end;
+                        loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                     } else {
-                        loop_start = start + wave->loop_start;
-                        loop_end = start + wave->loop_end;
+                        loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                     }
                     fn_80023568(lbl_801A6C80->voice[voice2].obj, loop_ps);
                 } else {
                     params2.loop = 0;
                     if (bps != 4) {
                         loop_start = lbl_801A6C80->unk_1A4 / bps;
-                        loop_end = start + wave->loop_end;
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                     } else {
                         loop_start = lbl_801A6C80->unk_1A4 * 2;
-                        loop_end = start + wave->loop_end;
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                     }
                 }
                 params2.loop_hi = loop_start >> 16;
@@ -756,8 +758,8 @@ void fn_80062360(u32 slot, u32 sel) {
         obj = lbl_801A6C80;
         lbl_80192D68[slot].active = 1;
         base = fn_80062360_table(obj, found);
-        table = base + *(s32 *)(base + 0x2c);
-        rec = table + *fn_80062360_skip((u32 *)table, sel);
+        table = base + FZGX_BE32_LOAD(base + 0x2c);
+        rec = table + FZGX_BE32_LOAD(fn_80062360_skip((u32 *)table, sel));
         lbl_80192D68[slot].count = rec[0];
         lbl_80192D68[slot].unk_D = rec[1];
         lbl_80192D68[slot].fader = rec[2];

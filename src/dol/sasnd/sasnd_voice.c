@@ -1,4 +1,5 @@
 #include "sasnd/sasnd.h"
+#include "fzgx_endian.h"
 #pragma use_lmw_stmw on
 
 /* MSL __float_nan / __float_huge */
@@ -619,7 +620,7 @@ s16 fn_8005D258(SndHeader *arg0, SndNote *info, u8 slot, u8 count, f32 *out_db, 
     bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
     if (bank != NULL) {
         /* the record address spelled as integers, as in fn_80069FCC.c */
-        p = (u8 *)(bank->levelOffset + (uptr)bank + arg0->unk_6 * 0x80 + 4);
+        p = (u8 *)(FZGX_BE32_FIELD(bank->levelOffset) + (uptr)bank + arg0->unk_6 * 0x80 + 4);
         for (i = 0; i < count; i++) {
             p++;
         }
@@ -687,7 +688,7 @@ static inline void stop(u32 i) {
             lbl_801A6C80->voice[i].step = -960 / lbl_801A6C80->voice[i].unk_E;
             if (lbl_801A6C80->voice[i].step == 0) lbl_801A6C80->voice[i].step = -1;
         } else {
-            value = lbl_801A6C80->voice[i].note->unk_12;
+            value = FZGX_BE16S_FIELD(lbl_801A6C80->voice[i].note->unk_12);
             if (value != 0) lbl_801A6C80->voice[i].unk_B4 = value << 16;
             else lbl_801A6C80->voice[i].unk_B4 = 0xFC400000;
             lbl_801A6C80->voice[i].unk_B8 = 0xFC400000;
@@ -827,7 +828,7 @@ static inline s32 fn_scale(s32 x, s32 range, u8 slot) {
 
 static inline SndWave *GetBankWave(u16 sample) {
     SndBank *bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
-    SndWave *w = (SndWave *)(bank->waveOffset + (uptr)bank + 4);
+    SndWave *w = (SndWave *)(FZGX_BE32_FIELD(bank->waveOffset) + (uptr)bank + 4);
     u32 i;
 
     for (i = 0; i < sample - 0x100; i++) {
@@ -889,7 +890,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     u32 key;
     SndHeader *hdr;
 
-    if (*arg0 == 0) {
+    if (FZGX_BE16_LOAD(arg0) == 0) {
         return;
     }
     seq = lbl_801A6C80->slot[arg1].seq;
@@ -897,13 +898,13 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         return;
     }
     mode = seq[0];
-    hdr = (SndHeader *)(seq + *arg0);
+    hdr = (SndHeader *)(seq + FZGX_BE16_LOAD(arg0));
     vel = (lbl_801A6C80->command >> 8) & 0xFF;
     key = (lbl_801A6C80->command >> 16) & 0xFF;
     if (mode == 0) {
         if (vel >= hdr->lo && vel <= hdr->hi) {
             note = (SndNote *)&hdr->min;
-            for (i = 0; i < hdr->count; i++) {
+            for (i = 0; i < FZGX_BE16_LOAD(&hdr->count); i++) {
                 if (note->key >= key) {
                     break;
                 }
@@ -914,7 +915,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         if ((s32)key <= hdr->max) {
             s32 d = key - hdr->min;
             if (d >= 0) {
-                s32 o = hdr->offs[d];
+                s32 o = FZGX_BE16_FIELD(hdr->offs[d]);
                 if (o != 0) {
                     note = (SndNote *)((u8 *)hdr + o);
                 }
@@ -922,7 +923,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         }
     } else {
         n = (((lbl_801A6C80->command >> 4) & 0xF) << 7) | key;
-        if ((s32)n <= hdr->count) {
+        if ((s32)n <= FZGX_BE16_LOAD(&hdr->count)) {
             note = &((SndNote *)&hdr->min)[n];
         }
     }
@@ -958,7 +959,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     if (enable == 0) {
         return;
     }
-    if (note->sample == 0) {
+    if (FZGX_BE16_LOAD(&note->sample) == 0) {
         return;
     }
     if (lbl_801A6C80->slot[arg1].unk_1 & 1) {
@@ -1029,26 +1030,27 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     lbl_801A6C80->voice[voice].unk_5 = note->unk_1B & 0xCF;
     lbl_801A6C80->voice[voice].unk_E = 0;
 
-    if (note->sample >= 0x100) {
-        wave = GetBankWave(note->sample);
+    if (FZGX_BE16_LOAD(&note->sample) >= 0x100) {
+        wave = GetBankWave(FZGX_BE16_LOAD(&note->sample));
     } else {
-        n = note->sample;
+        n = FZGX_BE16_LOAD(&note->sample);
         local_wave.rate = 44100;
         local_wave.stereo = 0;
         local_wave.format = 4;
-        local_wave.loop_start = 0;
+        /* read back through the big-endian accessors below, like the bank's own waves */
+        FZGX_BE32_STORE(&local_wave.loop_start, 0);
         if (n <= 42) {
-            local_wave.offset2 = 200;
-            local_wave.loop_end = 99;
-            local_wave.offset = (n - 1) * 200;
+            FZGX_BE32_STORE(&local_wave.offset2, 200);
+            FZGX_BE32_STORE(&local_wave.loop_end, 99);
+            FZGX_BE32_STORE(&local_wave.offset, (n - 1) * 200);
         } else if (n <= 84) {
-            local_wave.offset2 = 400;
-            local_wave.loop_end = 199;
-            local_wave.offset = (n - 43) * 200;
+            FZGX_BE32_STORE(&local_wave.offset2, 400);
+            FZGX_BE32_STORE(&local_wave.loop_end, 199);
+            FZGX_BE32_STORE(&local_wave.offset, (n - 43) * 200);
         } else {
-            local_wave.offset2 = 100;
-            local_wave.loop_end = 49;
-            local_wave.offset = (n - 85) * 100;
+            FZGX_BE32_STORE(&local_wave.offset2, 100);
+            FZGX_BE32_STORE(&local_wave.loop_end, 49);
+            FZGX_BE32_STORE(&local_wave.offset, (n - 85) * 100);
         }
         wave = &local_wave;
     }
@@ -1143,22 +1145,22 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     } else {
         params.format = 0;
         bps = 4;
-        adpcm.gain = wave->gain;
+        adpcm.gain = FZGX_BE16_LOAD(&wave->gain);
         d = adpcm.coef;
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 2; k++) {
-                *d++ = wave->coef[j * 2 + k];
+                *d++ = FZGX_BE16_LOAD(&wave->coef[j * 2 + k]);
             }
         }
-        adpcm.ps = wave->ps;
-        adpcm.yn1 = wave->yn1;
-        adpcm.yn2 = wave->yn2;
+        adpcm.ps = FZGX_BE16_LOAD(&wave->ps);
+        adpcm.yn1 = FZGX_BE16_LOAD(&wave->yn1);
+        adpcm.yn2 = FZGX_BE16_LOAD(&wave->yn2);
     }
 
-    if (note->sample >= 0x100) {
-        base = wave->offset + lbl_801A6C80->chan[lbl_801A6C80->curChan].base;
+    if (FZGX_BE16_LOAD(&note->sample) >= 0x100) {
+        base = FZGX_BE32_FIELD(wave->offset) + lbl_801A6C80->chan[lbl_801A6C80->curChan].base;
     } else {
-        base = lbl_801A6C80->unk_1A8 + wave->offset;
+        base = lbl_801A6C80->unk_1A8 + FZGX_BE32_FIELD(wave->offset);
     }
     if (bps != 4) {
         start = base / bps;
@@ -1170,27 +1172,27 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     if (wave->format & 4) {
         params.loop = 1;
         if (bps != 4) {
-            loop_start = start + wave->loop_start;
-            loop_end = start + wave->loop_end;
+            loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+            loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
             loop_ps[0] = 0;
             loop_ps[1] = 0;
             loop_ps[2] = 0;
         } else {
-            loop_start = start + wave->loop_start;
-            loop_end = start + wave->loop_end;
-            loop_ps[0] = wave->loop_ps;
-            loop_ps[1] = wave->loop_yn1;
-            loop_ps[2] = wave->loop_yn2;
+            loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+            loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+            loop_ps[0] = FZGX_BE16_LOAD(&wave->loop_ps);
+            loop_ps[1] = FZGX_BE16_LOAD(&wave->loop_yn1);
+            loop_ps[2] = FZGX_BE16_LOAD(&wave->loop_yn2);
         }
         fn_80023568(lbl_801A6C80->voice[voice].obj, loop_ps);
     } else {
         params.loop = 0;
         if (bps != 4) {
             loop_start = lbl_801A6C80->unk_1A4 / bps;
-            loop_end = start + wave->loop_end;
+            loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
         } else {
             loop_start = lbl_801A6C80->unk_1A4 * 2 + 2;
-            loop_end = start + wave->loop_end;
+            loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
         }
     }
     params.loop_hi = loop_start >> 16;
@@ -1211,30 +1213,30 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     AXARTInitArtPitchMod(lbl_801A6C80->voice[voice].unk_C0);
     AXARTInitArtVolumeMod(lbl_801A6C80->voice[voice].unk_EC);
     if (note->unk_1E == 0) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTSine, 0x40, note->unk_20);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTSine, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
     } else if (note->unk_1E == 1) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTSquare, 0x40, note->unk_20);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTSquare, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
     } else if (note->unk_1E == 2) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTSaw, 0x40, note->unk_20);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
     } else if (note->unk_1E == 3) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTReverseSaw, 0x40, note->unk_20);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTReverseSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
     } else if (note->unk_1E == 4) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTTriangle, 0x40, note->unk_20);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTTriangle, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
     } else if (note->unk_1E == 5) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTNoise, 0x40, note->unk_20);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_C8, AXARTNoise, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
     }
     if (note->unk_1F == 0) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTSine, 0x40, note->unk_24);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTSine, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
     } else if (note->unk_1F == 1) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTSquare, 0x40, note->unk_24);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTSquare, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
     } else if (note->unk_1F == 2) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTSaw, 0x40, note->unk_24);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
     } else if (note->unk_1F == 3) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTReverseSaw, 0x40, note->unk_24);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTReverseSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
     } else if (note->unk_1F == 4) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTTriangle, 0x40, note->unk_24);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTTriangle, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
     } else if (note->unk_1F == 5) {
-        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTNoise, 0x40, note->unk_24);
+        AXARTInitLfo(lbl_801A6C80->voice[voice].unk_F4, AXARTNoise, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
     }
     t = hdr->unk_D;
     if (t > 0) {
@@ -1243,33 +1245,33 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         env >>= 7;
         env *= lbl_801A6C80->slot[arg1].unk_13;
         env >>= 7;
-        env += note->unk_28;
+        env += FZGX_BE16_FIELD(note->unk_28);
         if (env > 1200) {
             env = 1200;
         }
     } else if (t < 0) {
-        env = note->unk_28 - fn_scale(__fabs(t), 1200, arg1);
+        env = FZGX_BE16_FIELD(note->unk_28) - fn_scale(__fabs(t), 1200, arg1);
         if (env < 0) {
             env = 0;
         }
     } else {
-        env = note->unk_28;
+        env = FZGX_BE16_FIELD(note->unk_28);
     }
     env <<= 16;
     lbl_801A6C80->voice[voice].unk_E8 = env;
     t = hdr->unk_F;
     if (t > 0) {
-        env2 = note->unk_2A + fn_scale(t + 1, 120, arg1);
+        env2 = FZGX_BE16_FIELD(note->unk_2A) + fn_scale(t + 1, 120, arg1);
         if (env2 > 120) {
             env2 = 120;
         }
     } else if (t < 0) {
-        env2 = note->unk_2A - fn_scale(__fabs(t), 120, arg1);
+        env2 = FZGX_BE16_FIELD(note->unk_2A) - fn_scale(__fabs(t), 120, arg1);
         if (env2 < 0) {
             env2 = 0;
         }
     } else {
-        env2 = note->unk_2A;
+        env2 = FZGX_BE16_FIELD(note->unk_2A);
     }
     lbl_801A6C80->voice[voice].volEnv = env2 << 16;
     lbl_801A6C80->voice[voice].vol = vol;
@@ -1279,8 +1281,8 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     lbl_801A6C80->voice[voice].unk_78 = pitch;
     lbl_801A6C80->voice[voice].unk_9C = rev;
     lbl_801A6C80->voice[voice].unk_A8 = cho;
-    if (note->unk_C != 0) {
-        lbl_801A6C80->voice[voice].unk_B4 = note->unk_C << 16;
+    if (FZGX_BE16S_FIELD(note->unk_C)!= 0) {
+        lbl_801A6C80->voice[voice].unk_B4 = FZGX_BE16S_FIELD(note->unk_C)<< 16;
         lbl_801A6C80->voice[voice].unk_B8 = 0;
         lbl_801A6C80->voice[voice].unk_BC = -960 << 16;
     } else {
@@ -1335,7 +1337,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
             } else {
                 params2.format = 0;
             }
-            start = wave->offset + lbl_801A6C80->chan[lbl_801A6C80->curChan].base + wave->offset2;
+            start = FZGX_BE32_FIELD(wave->offset) + lbl_801A6C80->chan[lbl_801A6C80->curChan].base + FZGX_BE32_FIELD(wave->offset2);
             if (bps != 4) {
                 start /= bps;
             } else {
@@ -1344,21 +1346,21 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
             if (wave->format & 4) {
                 params2.loop = 1;
                 if (bps != 4) {
-                    loop_start = start + wave->loop_start;
-                    loop_end = start + wave->loop_end;
+                    loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                 } else {
-                    loop_start = start + wave->loop_start;
-                    loop_end = start + wave->loop_end;
+                    loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                 }
                 fn_80023568(lbl_801A6C80->voice[voice2].obj, loop_ps);
             } else {
                 params2.loop = 0;
                 if (bps != 4) {
                     loop_start = lbl_801A6C80->unk_1A4 / bps;
-                    loop_end = start + wave->loop_end;
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                 } else {
                     loop_start = lbl_801A6C80->unk_1A4 * 2;
-                    loop_end = start + wave->loop_end;
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
                 }
             }
             params2.loop_hi = loop_start >> 16;
@@ -1376,30 +1378,30 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
             AXARTInitArtPitchMod(lbl_801A6C80->voice[voice2].unk_C0);
             AXARTInitArtVolumeMod(lbl_801A6C80->voice[voice2].unk_EC);
             if (note->unk_1E == 0) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTSine, 0x40, note->unk_20);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTSine, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
             } else if (note->unk_1E == 1) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTSquare, 0x40, note->unk_20);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTSquare, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
             } else if (note->unk_1E == 2) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTSaw, 0x40, note->unk_20);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
             } else if (note->unk_1E == 3) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTReverseSaw, 0x40, note->unk_20);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTReverseSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
             } else if (note->unk_1E == 4) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTTriangle, 0x40, note->unk_20);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTTriangle, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
             } else if (note->unk_1E == 5) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTNoise, 0x40, note->unk_20);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_C8, AXARTNoise, 0x40, FZGX_BE_F32_LOAD(&note->unk_20));
             }
             if (note->unk_1F == 0) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTSine, 0x40, note->unk_24);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTSine, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
             } else if (note->unk_1F == 1) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTSquare, 0x40, note->unk_24);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTSquare, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
             } else if (note->unk_1F == 2) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTSaw, 0x40, note->unk_24);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
             } else if (note->unk_1F == 3) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTReverseSaw, 0x40, note->unk_24);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTReverseSaw, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
             } else if (note->unk_1F == 4) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTTriangle, 0x40, note->unk_24);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTTriangle, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
             } else if (note->unk_1F == 5) {
-                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTNoise, 0x40, note->unk_24);
+                AXARTInitLfo(lbl_801A6C80->voice[voice2].unk_F4, AXARTNoise, 0x40, FZGX_BE_F32_LOAD(&note->unk_24));
             }
             lbl_801A6C80->voice[voice2].unk_E8 = env;
             lbl_801A6C80->voice[voice2].volEnv = env2 << 16;
@@ -1411,8 +1413,8 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
             lbl_801A6C80->voice[voice2].unk_78 = pitch;
             lbl_801A6C80->voice[voice2].unk_9C = rev;
             lbl_801A6C80->voice[voice2].unk_A8 = cho;
-            if (note->unk_C != 0) {
-                lbl_801A6C80->voice[voice2].unk_B4 = note->unk_C << 16;
+            if (FZGX_BE16S_FIELD(note->unk_C)!= 0) {
+                lbl_801A6C80->voice[voice2].unk_B4 = FZGX_BE16S_FIELD(note->unk_C)<< 16;
                 lbl_801A6C80->voice[voice2].unk_B8 = 0;
                 lbl_801A6C80->voice[voice2].unk_BC = -960 << 16;
             } else {
@@ -1479,7 +1481,7 @@ if (lbl_801A6C80->voice[index].step == 0) {
 lbl_801A6C80->voice[index].step = -1;
 }
 } else {
-s16 value = lbl_801A6C80->voice[index].note->unk_12;
+s16 value = FZGX_BE16S_FIELD(lbl_801A6C80->voice[index].note->unk_12);
 if (value != 0) {
 lbl_801A6C80->voice[index].unk_B4 = value << 16;
 } else {

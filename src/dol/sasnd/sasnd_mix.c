@@ -1,4 +1,5 @@
 #include "sasnd/sasnd.h"
+#include "fzgx_endian.h"
 #pragma use_lmw_stmw on
 
 extern s32 OSDisableInterrupts(void);
@@ -114,7 +115,7 @@ s32 fn_80069FCC(SndNote *note, u8 channel) {
 
     bank = lbl_801A6C80->chan[lbl_801A6C80->curChan].bank;
     count = note->unk_9;
-    p = (u8 *)(bank->levelOffset + (uptr)bank + note->unk_2C * 0x80 + 4);
+    p = (u8 *)(FZGX_BE32_FIELD(bank->levelOffset) + (uptr)bank + note->unk_2C * 0x80 + 4);
     for (i = 0; i < count; i++) {
         p++;
     }

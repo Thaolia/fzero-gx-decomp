@@ -981,8 +981,8 @@ void fn_80067974(void) {
         } else if (lbl_801A6C80->voice[i].active == 1) {
             if (lbl_801A6C80->voice[i].unk_E == 0 && lbl_801A6C80->voice[i].unk_BC == 0) {
                 motion = lbl_801A6C80->voice[i].note;
-                lbl_801A6C80->voice[i].unk_B4 = motion->unk_E << 16;
-                lbl_801A6C80->voice[i].unk_B8 = motion->unk_10 << 16;
+                lbl_801A6C80->voice[i].unk_B4 = FZGX_BE16S_FIELD(motion->unk_E) << 16;
+                lbl_801A6C80->voice[i].unk_B8 = FZGX_BE16S_FIELD(motion->unk_10) << 16;
                 lbl_801A6C80->voice[i].unk_E = 1;
             }
         }
@@ -1309,7 +1309,7 @@ void fn_80068EB4(void) {
                 continue;
             }
             for (;;) {
-                w = *(u32 *)p;
+                w = FZGX_BE32_LOAD(p);
                 p += 4;
                 cmd = w >> 24;
                 arg = w & 0xFFFFFF;
@@ -1552,10 +1552,10 @@ void fn_8006953C(u32 cmd) {
         }
         p = (u32 *)(d + 0x24);
         ofs = 4;
-        tbl = (u8 *)(*p + (uptr)d);
+        tbl = (u8 *)(FZGX_BE32_LOAD(p) + (uptr)d);
         for (j = 0; j <= tbl[0]; ofs += 4, j++) {
             p = (u32 *)(tbl + ofs);
-            if ((*p >> 16) == (cmd >> 16)) {
+            if ((FZGX_BE32_LOAD(p) >> 16) == (cmd >> 16)) {
                 hit = 1;
                 break;
             }
@@ -1567,12 +1567,12 @@ void fn_8006953C(u32 cmd) {
     }
 
     if (found != -1) {
-    rec = tbl + (*p & 0xFFFF);
+    rec = tbl + (FZGX_BE32_LOAD(p) & 0xFFFF);
     sub = (cmd >> 8) & 0xFF;
     if (sub > rec[0]) {
         return;
     }
-    rec = (u8 *)((sub << 2) + (uptr)rec); off = *(u32 *)(rec + 4);
+    rec = (u8 *)((sub << 2) + (uptr)rec); off = FZGX_BE32_LOAD(rec + 4);
     if (off == 0) {
         return;
     }
