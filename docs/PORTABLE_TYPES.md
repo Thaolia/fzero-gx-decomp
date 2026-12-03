@@ -177,6 +177,16 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     other without a barrier.
   - `gccall.sh`: `gccone.sh` over every source (or the given ones) in parallel, `-j N`; prints the failures and
     `gccall: N files, F failing`. Check the port's `PORT_REPLACED` before fixing a failing file.
+  - `auditall.py` (r160): runs every audit (lp64, stack, stride, evalorder, overlay, handle, byteorder, view, copy, decl, hdr, race,
+    rodata, fnptr, trunc, gccall) in parallel under `nice`, keys each finding (tool, class, file, function, message without line
+    numbers) and compares with `state/portable/audit_baseline.json`: `--check` exits 1 on a new medium-or-higher finding and 2 when
+    an audit crashes or returns nothing where the baseline has rows; `--write-baseline` (optionally `--only TOOL`) updates the
+    baseline after a fix, keeping triaged verdicts; `--list-untriaged`. A full run takes about 30 min under load, under a second
+    from its cache. `portcheck.py --audits` runs the per-file audits (stride, evalorder, gccall) on the changed files.
+  - `hdr_audit.py --extent` (r160): D-extent, a definition's host size against the furthest constant offset any TU reaches through
+    it; B-padword, 16/32-bit reads of a byte-initialised array (the M-117 shape: words stored as disc-order bytes).
+  - `gccone.sh`/`gccall.sh --version GFZE01|GFZP01|GFZJ01`: version defines as configure.py sets them; a `*_regional.c` file is
+    compiled fragment by fragment (`regunits.py`), for PAL and JP when no version is given.
 
 ## Verifying a change
 
@@ -230,6 +240,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `4837eb48` | The Pending items and M-117's class, round r160 (5 `port-fixer` lots). Disc-order byte blobs read as words (the M-117 shape): `lbl_1_data_40BD8` (30 `f32` pairs read by archive.c `fn_1_12F4A8`), `lbl_1_data_35C8` (camera gains) and `lbl_1_data_3D544` (four flag words read by 26 functions) are typed through `typedefs.json` (`f32[60]`, `f32[8]`, `u32` fields) and their data units rewritten with the same bytes; screen_effect.c `fn_1_76504`'s host branch no longer reads the object after `lbl_1_data_1D9B8`. `.mta` conversion is bounded for every load: archive.c `fn_1_12A8A4` records each block it loads (`fzgx_mota_note_block`) and game_b.c `fn_1_41328` stops at it when `fzgx_mota_block_size` is not set (rob.c's `_test`/`_win`/`_hand`/`_face.mta`). PAL/JP host build: the 26 `*_regional.c` files compile with the port's GCC per fragment for GFZP01 and GFZJ01 (5 failing each before: a missing include or prototype, host-only, and a `Vec3` clash); load_regional.c holds no copy of the r155 readers. The 31 (35) under-sized dtk symbols are harmless on the host (no access past a host definition). PAL sound: only sasnd_mix.c and fn_80088578.c are compiled for PAL; the rest of the PAL sound code links retail objects, so a PAL host build gets USA logic with PAL layouts (about 25 functions, 41 KB; listed in the Pending). M-105: the skeleton/motion path is clean by reading; what the port should capture is in the Pending. Tools: new `auditall.py` (every audit in parallel, stable keys, `state/portable/audit_baseline.json`, `--check` fails on a new medium-or-higher finding or on a crashed audit; `portcheck.py --audits` for a fast per-file check), `hdr_audit.py --extent` (D-extent, B-padword: finds M-117 on its pre-fix text), `gccone.sh`/`gccall.sh --version GFZE01|GFZP01|GFZJ01` (regional files per fragment, `regunits.py`); the `port-fixer` agent runs under `nice -n 15` (cda4dc9c). No device (836). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `9623a099` | M-117: after SELECT MODE the port panicked in bitmap.c `fn_1_48004` ("ctgr is wrong"): load.c `fn_1_479F0` and `fn_1_47A60` walk `lbl_1_data_67F0` as words, but the data unit types only its first two words as `u32` and stores the rest as disc-order bytes (`u8 pad_8[]`), so every id after the first pair read byte-swapped on the host. Both readers go through `FZGX_BE32_FIELD`. No device. MWCC unchanged (unitcheck), gcc, PPC32 probe and lint OK |
 | `cae9ebf7` | The Pending items, round r155 (5 `port-fixer` lots). Disc data: load.c `fn_1_45E98` (ARC entry word), `fn_1_46144` and `fn_1_464BC` (the loaded archive table) and face.c `fn_1_D3020` (the module's `bssSize`) read big-endian; ghost.c `fn_1_F0508` converts disc ghosts (`story_ghost`, `staff_ghost`: header count/time and the 1,000 records) right after copying them (memory and card ghosts stay native). Cleared: avdisp_tail.c `fn_80078DA8_load` and effect.c `glow->tex` (already host values). Audio races: the game thread's global voice/track release (`fn_80067DE4`) and the bank (re)loads in `fn_80065F34`/`fn_80066C14` run under the host `OSDisableInterrupts` (the port's lock is a no-op when nested or on the callback thread); `fn_8005DCEC` takes the M-114 guard. The AX voice table (the port replaces the AX SDK) and the output ring (producer and consumer both on the callback thread) are cleared. Customize: `lbl_3_bss_2C7C0` is `struct CustomizeMachineSlots` (four host-sized slots, `customize_slot.h`), `lbl_3_data_3234` is `struct CustomizeDispTbl` (`customize_disp_tbl.h`, 0xA8 retail / 288 bytes host). GCC build of the SDK: dvdlow.c, dvdfs.c, VI.c and the CARD library get host declarations of the hardware blocks and their missing prototypes (CARDPriv.h), CARDRdwr.c drops a cast-lvalue, and two 4-byte counters declared `unsigned long` are `u32`; 36 -> 18 files failing under the port's GCC flags, the rest port-replaced, a disc asset or PAL/JP-only. Tools: new `trunc_audit.py` (T-narrow/T-roundtrip, finds M-116 on its pre-fix text; the whole tree's 36 rows are triaged harmless), new `gccall.sh`, `race_audit.py` R-ring. No device (836). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `f77bd6b4` | The M-116 class (a pointer cut to 32 bits through a function-pointer cast): new `fnptr_audit.py`, one real site: sfd_mps.c `fn_12_25FA8` called the `lbl_12_rodata_BC8` handlers (`fn_12_25748`, `fn_12_25AAC`) through `MovieTableFn`, whose third parameter was `s32` while it carries the `u8 *` buffer (`sptr` now). Cleared: sfd_mpv.c `check_time` (the tool mixes slots of a table written by `SFD_MOVIE_SET_TIME_FUNCTION`), avload.c/fn_80070E1C.c sizes, scanf.c/strtold.c characters; 540 calls through relocation-filled tables (`SJInterface`, `lbl_80190178`, `fzgx_live`) are not resolvable and were read by hand (return codes, sizes, ids). Also `rodata_audit.py` (e1b321d0, the M-115 class): no site left. No device (836). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
@@ -394,18 +405,27 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   own copies of `fn_1_46144`/`fn_1_464BC` without the r155 big-endian reads.
 - `race_audit.py` (r155): no R-order row left; the sasnd `busy` flag (`fn_80067344`, written outside the lock, also set by
   `QueuePush`) stays a MED row, retail semantics.
-- PAL sound logic beyond the layouts: new commands, constants 0x63/0xC7/0x31 -> 0x64/0xC8/0x32, an extra effect object (0x26C bytes,
-  `lbl_801964A8`) and a new control byte at `SndHeader`+7 are not reproduced; the port only runs the USA disc so far.
-- M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced; the `.mta` conversion is
-  bounded and the race heap has 2 MiB more on the host. The M-110 out-of-range store may have been its cause too.
-- Generated headers: 31 dtk symbols are under-sized (`fzgx headers --oversize`, data ownership); `hdr_audit.py` has no bad row.
-- `gccall.sh`: 18 of 3,927 sources fail under the port's GCC flags: mmu.c and OSLink.c (port-replaced), lbl_80095EC0.c (disc
-  asset the port defines) and 15 PAL/JP-only `*_regional.c` files.
+- PAL sound: only sasnd_mix.c and fn_80088578.c are compiled for GFZP01; the other sasnd units, axfx chorus/delay and mix.c link
+  retail objects for PAL (`matching_for` GFZE01/GFZJ01), so a PAL host build runs USA logic with the PAL layouts. Functions whose
+  PAL logic differs (r160, USA sizes): sasnd_voice.c `fn_8005C5C8`, `fn_8005C7C0`, `fn_8005C9D8`, `fn_8005D258`, `fn_8005DB68`,
+  `fn_8005DCEC`, `fn_8005FDE0`; sasnd_track.c `fn_8006060C`, `fn_80060C54`, `fn_80062360`, `fn_80062654`; sasnd_ctrl.c
+  `fn_800643F4`, `fn_80064A30`; sasnd_fx.c `fn_8006331C`; sasnd_core.c `fn_80065B08`, `fn_80065D70`, `fn_80065F34`, `fn_80066C14`,
+  `fn_80067974`, `fn_80067DE4`, `fn_80067F68`, `fn_8006953C`; chorus/delay `fn_800251F0`, `fn_80025C70` (about 41 KB; matched by
+  similarity, low-similarity pairs unconfirmed). Layout-only differences: sasnd_ctrl.c `fn_80064E84`..`fn_800658A8`, sasnd_track.c
+  `fn_80060724`, `fn_80060950`, sasnd_core.c `fn_80065AC4`.
+- M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced. r160 read the whole
+  skeleton/motion path (background.c `fn_1_9D420`/`fn_1_9D77C`, motasglist_b.c, game_b.c, heap.c) and bounded every `.mta`
+  conversion; the `.skl` bone count is still trusted. If it recurs, the port should capture `OSCheckHeap` (`fn_800090A4`) after
+  each `fn_1_458A0` of files 1961/1962 (which CHECK fails), the block address/size from `fn_1_45D0` against the size passed to
+  `fn_1_458A0` and the file length, the first corrupted cell's 0x40-byte header and its offset past the block, and whether
+  `mta: ... past its block` was reported.
+- Generated headers: `hdr_audit.py` (including `--extent`) has no bad row; the dtk under-sized symbols are harmless on the host.
+- `gccall.sh`: under the USA flags only mmu.c, OSLink.c (port-replaced) and lbl_80095EC0.c (disc asset) fail; every
+  `*_regional.c` fragment builds for GFZP01 and GFZJ01.
 - lg.c `fn_8006C7E8`: retail's own 40-byte overread of an 8-byte local (the host now reads a 40-byte zeroed local).
 - heap.c `fn_80009CD4`: retail's cell-merge bug kept as is; a host-only fix would need a device.
-- view_audit: motasglist.c `fn_1_41BDC` returns the list itself as a `MotaTrack *` in retail's error case (one V-cast row, kept);
-  the other five bad rows are cleared (mix.c, bg_san.c, burner.c x2, screen_effect.c: only fields below the host difference are read).
-  decl_audit: 11 bad rows, triaged harmless. lp64_audit src/dol: 49 rows cleared or left with reason.
+- `auditall.py`'s baseline (state/portable/audit_baseline.json) holds 1,093 triaged keys; 10 stride rows are still `untriaged`
+  (`auditall.py --list-untriaged`). motasglist.c `fn_1_41BDC` returns the list itself as a `MotaTrack *` in retail's error case.
 - AIFF/AU PCM keep retail's value (the byte-swapped big-endian sample); if the port hears them wrong, that is retail's
   behaviour carried over.
 - sfx_cnv.c, mpv_lib.c, accessory.c `fn_1_1091D4`: cleared as false positives or MWCC-bound.
