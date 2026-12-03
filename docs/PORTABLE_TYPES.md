@@ -141,6 +141,16 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   - `byteorder_audit.py` D-model (a1646b47): big-endian GMA model data (models from `fn_80077B14`/
     `fn_80077B64`) read or written natively, or handed to vector helpers instead of their `*_model`
     wrappers.
+  - `byteorder_audit.py` D-model, GCMF headers (r140): model-header reads of `fn_80071268`/`fn_1_D3768`/`fn_1_D3A4C`
+    results (all offsets), of `FZGX_MMU_ADDR` handles and GCMF-shaped records (centre +8 and radius +0x14 only), and the
+    centre's address handed to a helper that is not a `GCMF_*`/`FZGX_BE*`/`*_model` wrapper.
+  - `copy_audit.py` (M-110): a constant-size copy (`memcpy`, `memmove`, `fn_80008BA8`, `fn_800791E8`, `fn_800794F0`)
+    whose size is a PowerPC size over a record laid out differently on LP64: the host window covers other leaves (C-src,
+    C-dst) or a pointer has no pointer at the same place on the other side (C-mismatch). Follows casts, members, locals and
+    one level of caller arguments; `--all` adds the LOW rows (pad only, `sizeof` copies into raw word buffers).
+  - `decl_audit.py`: a local `extern` compared with the object's definition elsewhere in the tree: larger on LP64 (D-size)
+    or a member the TU accesses at another LP64 offset in the definition (D-shape), judged leaf by leaf from a PowerPC and an
+    AArch64 parse; `--cache` keeps the first phase.
 
 ## Verifying a change
 
@@ -194,6 +204,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `8f124bb` | seven globals `typedefs.json` already typed `uptr` regenerated in their header blocks (`headers --only`), with their data units |
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
+| `b954c88a` | The Pending items, the M-113 audio race and the crash-class sweeps, round r140 (15 `port-fixer` lots). M-113 (NULL `hdr` in `fn_8005D258` from `fn_80064A30` on the audio thread): outside MWCC `fn_80067F68`, `fn_80065D70`, `fn_80065F34_unload` and the inlined `fn_80065D70` hold `OSDisableInterrupts` around their voice/sound-list updates, `fn_80064A30` skips a voice whose `hdr`/`note` is still NULL, and a note start in sasnd_voice.c sets `note`/`hdr` before `state` on the host (the AX callback runs on its own thread; the port's `OSDisableInterrupts` waits for a running callback). PAL sound banks: every `SndBank` field is 0x40 bytes later on PAL, not only `levelOffset` (`waveOffset` 0x38 -> 0x78; new `SND_BANK_OFS` for the raw offsets of sasnd_core/ctrl/fx). Movie decoder: mpv_dec.c, mpv_hdec.c and mps_dec.c read the MPEG stream words big-endian (`FZGX_BE32_LOAD`; mpv_dec.c's `MPV_WORD_AT` keeps the original text under MWCC: one device), sfd_adxt.c's SJ interface padding is sized by `sizeof(void *)`. Strides over host pointer tables: rob.c `fn_1_956EC` (`char *[45]`), interview.c, memcard.c, enemy_ctrl_b.c, toolkit_b.c, emb_memcard.c, emb_paste_editor_regional.c, sel_b.c and the sel_static_disp family (8 sites). Generated headers: `structs.py` takes an `extern_target` typedef key, so `lbl_1_bss_6D838` (`CarBody *`), `lbl_1_bss_6D83C` and the avline/effect/spline/memcard/bg_cas/dol globals are declared with their host types; rob.c's copy of `CarInitEvent` declares `runtime` as the 32-bit handle, as car.c does. bg_cas_c.c `Part.unk_40F0` and custom_memcard.c's `CustomizeMachineSlot` view (checked by `LAYOUT_OFFSETOF`) keep host offsets; archive.c reads its file table at host strides; interview.c's text rows use `IV_TEXT_ROW_SIZE` (`fn_17_72C0`, `fn_17_4FE0`, `fn_17_69EC`, `fn_17_4858`); title operation.c/operation_c.c read the GCMF entry counts/flags big-endian and take their snapshot type from the new `include/rel/title/title_snapshot.h`. Four externs declared larger than their definition (avdisp_tail.c, dvd.c, interview.c, sel_static_disp_b.c) take the definition's size. Tools: new `copy_audit.py` (C-src/C-dst/C-mismatch: retail-sized copies of records whose LP64 layout differs; finds M-110 on its pre-fix text), new `decl_audit.py` (D-size/D-shape: a local `extern` larger than, or laid out differently from, its definition on LP64), `byteorder_audit.py` D-model extended to GCMF headers (results of `fn_80071268`/`fn_1_D3768`/`fn_1_D3A4C`, `FZGX_MMU_ADDR` handles, GCMF-shaped records; finds the r135 objput/bg_common/burner sites on their pre-fix texts), `view_audit.py` no longer derives a source record for `(u8 *)&table + i * STRIDE + K`. One device (836). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `25c73e3b` | M-112: the AX frame callback's voice loop (sasnd_core.c `fn_80067974`) read `voice[i].obj->state` for a slot whose `obj` a release had already cleared (`fn_8005FCD8`, `KillVoice` and the steal callback `fn_800647F0` clear `obj`, remove the sound, then set `state = 0xFF`: retail's store order, with no interrupt lock in the release itself). On the host the callback runs on its own thread, so it can see the half-released slot; outside MWCC the loop now skips a slot whose `obj` is NULL (taken again on the next tick). No device (835). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `7d04a459` | M-111 and the end of M-107 #1. M-111: the sound library read the loaded sound bank, sequences and wave records (big-endian disc data) natively on the audio thread: sasnd_core.c `fn_8006953C`'s channel table offset (`*p + d` with BE 0xF0 read as 0xF0000000), its `*p >> 16`/`& 0xFFFF`/`rec + 4` reads, `fn_80068EB4`, `fn_80067974`, and the bank/zone/region/wave/skip-table reads of sasnd_track.c, sasnd_voice.c, sasnd_ctrl.c, sasnd_fx.c (`fn_8006331C`'s reverb records) and sasnd_mix.c; synthetic `local_wave` records are stored big-endian so the same readers serve both. New `FZGX_BE16_FIELD`/`FZGX_BE16S_FIELD` in `fzgx_endian.h` (the lvalue itself under MWCC, where `FZGX_BE16_LOAD` turned `lhzx` into `add`+`lhz`). load.c's M-107 #1 host guard is removed (the port confirmed M-110's fix). No device (835). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `4f18cdfd` | M-110 and M-107 #1 (one bug, writer caught by the port's store hooks) and the `fn_1_A7728` fault. car.c `fn_1_82724` spawned the kind-1 car effect from a `CarInitEvent` that declared `CarBody *runtime` at +0x38: on LP64 the record outgrew 0xE8 and `fn_1_58E3C`'s 0xE8-byte copy kept the pointer's low half, which effect_car.c `fn_1_68284`/`fn_1_6AF70` read back as a handle; the bogus "CarBody" gave `fn_1_6AF70` a garbage index into `f32 lbl_1_bss_6F3A4[30]`, whose store zeroed the low half of `LoadWork.block` (M-107 #1) or `lbl_1_bss_6EA04` (M-110). The field is a `u32` written through `FZGX_MMU_HANDLE`; outside MWCC `fn_1_6AF70` also refuses an index outside 0..29. driver.c `fn_1_A7728` freed a driver's models through a view at retail offsets 0x104/0x108 of `DriverModel` (0x110/0x118 on the host): it reads the members. No device (835). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
@@ -342,22 +353,31 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- sasnd: bank offsets (0x18..0x3E) are hard-coded for USA/JP; PAL's `SndBank` has `levelOffset` at +0x60, the other offsets are unchecked.
-- M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced; the `.mta` conversion is now
-  bounded. The M-110 out-of-range store may have been its cause too.
-- rob.c keeps an unused copy of `CarInitEvent` with a pointer `runtime`.
-- rob.c `fn_1_956EC` steps `lbl_1_data_20D1C` (`char *[45]`) by 4; accessory.c ~4597-4610 walks `lbl_1_data_3FCAC` likewise.
-- `lbl_1_bss_6D838` (globals.h) and `lbl_1_bss_6D83C` (car.h) keep retail views in generated headers (should be `CarBody *`/`Car`).
-- lg.c `fn_8006C7E8` copies 40 bytes out of a 16-byte local (8 in retail: retail's own overread).
-- The port's title scene was black: GCMF centres/radii are now read big-endian; if it stays black, log the GX light/channel colours.
-- M-105/M-098: the r130 fixes (race heap budget, som.c read-ahead drain, `fn_1_2A8D0` cursors) wait for the port's runs; the heap budget is
-  sized from one course's measurement.
-- `sel_static_disp.h` still declares `lbl_1_bss_26314` as the old 0x7F0 view (no reader left); a `CarProgress[4]` declaration needs
-  `structs.py`'s `SHARED_TYPE_HEADERS` to know `game/main_rel/car_types.h`.
-- coli_b.c `fn_1_2A694` has the same `u32` cursor swap in a branch its only caller never takes (passes NULL).
+- M-113: the r140 host locks and NULL skips in sasnd wait for the port's run.
+- sasnd PAL: the bank header is now 0x40 later throughout, but PAL's `SndState` beyond it differs too (voice records 0x40
+  bytes against 0x30, `unk_5B20` at 0x5B1C); those offsets are not version-keyed yet.
+- M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced; the `.mta` conversion is
+  bounded and the race heap has 2 MiB more on the host. The M-110 out-of-range store may have been its cause too.
+- `byteorder_audit.py` D-model (GCMF headers) lists 35 high rows not fixed yet: rob.c `fn_1_92554`/`fn_1_96F20`/`fn_1_977BC`,
+  effect.c `fn_1_59B90`, `fn_1_5AF28`, `fn_1_5B578`, `fn_1_5D1B8`, `fn_1_5F9B8`, `fn_1_64388`, `fn_1_648DC` (radius +0x14 read
+  natively, `&r->v8` handed to `fn_1_54E34`), accessory.c `fn_1_108BD0`, bg_san_b.c `fn_1_DAB5C`, interview.c `fn_17_613C`, driver.c
+  `fn_1_A8270`.
+- `copy_audit.py`: customize/_prolog.c `fn_3_5CE4` copies 12 bytes of `InitBlock { uptr first; uptr second; u32 values[3]; }` into
+  the camera (`fn_80008BA8`), which takes `first` plus half of `second` on the host; what the original copied (its caller passes
+  `&pos, &rot`) is not settled. replay_mode.c `menu_panel` copies a `PanelTemplate` over a `FontDrawPacket` with pointers at other
+  offsets; the template's pointer fields look zero (not checked in the rodata bytes).
+- .fzc pad/`TrackQuery` data and `.rep` replays are not converted from big-endian; operation_regional.c `fn_8_988C` likewise.
+- Generated headers: 37 blobs are declared smaller than their host objects (reached through casts) and 112 symbols keep stale
+  dtk sizes.
+- lg.c `fn_8006C7E8` copies 40 bytes out of a 16-byte local (8 in retail: retail's own overread); effect.c `fn_1_59EE4` reads past
+  its vertex block (retail too).
+- cftfx.c and `fn_12_3E394` hand ARGB words to GX as native words.
 - heap.c `fn_80009CD4`: retail's cell-merge bug kept as is; a host-only fix would need a device.
-- view_audit: 11 bad rows, all triaged harmless; lp64_audit src/dol: 49 rows cleared or left with reason.
-- motasglist.c `fn_1_41BDC` returns the list itself as a `MotaTrack *` in retail's error case (one V-cast row, kept).
+- view_audit: 6 bad rows (mix.c `fn_80026EAC`, bg_san.c `fn_1_D8878`, motasglist.c `fn_1_41BDC`, burner.c `fn_1_983CC` x2,
+  screen_effect.c `fn_1_729F8`); motasglist returns the list itself as a `MotaTrack *` in retail's error case. decl_audit: 11 bad
+  rows, triaged harmless (same-file `static` redeclaration, single-user blobs, `FZGX_RETAIL_LAYOUT` definitions, element 0 only).
+  lp64_audit src/dol: 49 rows cleared or left with reason.
+- dvd.c's `vu32 __DIRegs[16] : FZGX_ADDR___DIRegs;` is MWCC syntax and does not build with the port's GCC flags (`gccone.sh`).
 - AIFF/AU PCM keep retail's value (the byte-swapped big-endian sample); if the port hears them wrong, that is retail's
   behaviour carried over.
 - sfx_cnv.c, mpv_lib.c, accessory.c `fn_1_1091D4`: cleared as false positives or MWCC-bound.
