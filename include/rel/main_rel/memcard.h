@@ -160,7 +160,7 @@ extern u32 lbl_1_bss_7A380;
 // lbl_1_bss_718B4: .bss size 0x4, 2 refs from memcard.c
 extern u32 lbl_1_bss_718B4;
 
-// lbl_1_bss_718E0: .bss size 0x59E8, 2 refs from memcard.c
+// lbl_1_bss_718E0: .bss size 0x59E0, 2 refs from memcard.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_718E0
 #define FZGX_TYPEDEF_Obj_1_bss_718E0
 typedef struct {
@@ -175,7 +175,7 @@ typedef struct {
     u16 unk_5520;  // 0 loads, 1 stores
     u8 pad_5522[0x1];
     u8 unk_5523;  // 1 loads, 0 stores
-    u8 pad_5524[0x4C4];
+    u8 pad_5524[0x4BC];
 } Obj_1_bss_718E0;
 #endif
 extern Obj_1_bss_718E0 lbl_1_bss_718E0;

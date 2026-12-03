@@ -703,10 +703,10 @@ v1 = (uptr)state_value >> 31;
 v1 = v1 + state_value;
 state_value = (uptr)v3 >> 2;
 v1 >>= 1;
-v3 = (uptr)&loc_14;
+v3 = (uptr)&loc_18 - 4;
 v2 = v1 - state_value;
 state_value = (uptr)p_lbl_1_rodata_26F8 - 4;
-for (v21 = 11; v21 != 0; v21--) {
+for (v21 = sizeof(loc_18) / 8; v21 != 0; v21--) {
 v1 = *(u32 *)((u8 *)state_value + 4);
 v22 = *(u32 *)((u8 *)state_value + 8);
 state_value += 8;

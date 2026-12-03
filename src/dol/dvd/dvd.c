@@ -67,7 +67,7 @@ extern u32 lbl_801A6478;
 extern u32 lbl_801A647C;
 typedef void (*DVDOptionalCommandChecker)(DVDCommandBlock *block, DVDLowCallback cb);
 extern DVDOptionalCommandChecker lbl_801A6480;
-extern const char lbl_801A6484[8];
+extern const char lbl_801A6484[6];
 extern const char *lbl_801A6474;
 
 struct dvdBss {

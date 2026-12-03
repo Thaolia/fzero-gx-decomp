@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 
 typedef struct MovieValues {
     s32 value_00;
@@ -57,7 +58,7 @@ extern void fn_12_5810(struct fn_12_5810_Arg0 *arg0, const void *arg1, int *arg2
             (dst) = v10 >> (32 - (n)); \
             v10 = v7; \
         } \
-        v7 = *(u32 *)v8; \
+        v7 = FZGX_BE32_LOAD((u32 *)v8); \
         v8 += 4; \
     } else { \
         (dst) = v10 >> (32 - (n)); \
@@ -70,7 +71,7 @@ extern void fn_12_5810(struct fn_12_5810_Arg0 *arg0, const void *arg1, int *arg2
     if (v5 >= 32) { \
         v5 -= 32; \
         v10 = v7 << v5; \
-        v7 = *(u32 *)v8; \
+        v7 = FZGX_BE32_LOAD((u32 *)v8); \
         v8 += 4; \
     } else { \
         v10 <<= (n); \
@@ -115,9 +116,9 @@ int arg3;
     v0 = (u8 *)arg1 + 3;
     v1 = (uptr)v0 & ~3;
     v2 = (u32)(((u8 *)v0 - (u8 *)v1) << 3);
-    v10 = *(u32 *)v1;
+    v10 = FZGX_BE32_LOAD((u32 *)v1);
     v5 = v2;
-    v7 = *(u32 *)(v1 + 4);
+    v7 = FZGX_BE32_LOAD((u32 *)(v1 + 4));
     v8 = v1 + 8;
     v10 <<= v5;
     READ_BITS(8, v6);
@@ -154,7 +155,7 @@ int arg3;
             arg0->unk_C = v10;
             v10 = v7;
         }
-        v7 = *(u32 *)v8;
+        v7 = FZGX_BE32_LOAD((u32 *)v8);
         v14 = 8;
         v8 += 4;
     }
@@ -173,7 +174,7 @@ int arg3;
             v12 = v10 >> 31;
             if (v5 == 31) {
                 v10 = v7;
-                v7 = *(u32 *)v8;
+                v7 = FZGX_BE32_LOAD((u32 *)v8);
                 v5 = 0;
                 v8 += 4;
             } else {
@@ -239,7 +240,7 @@ int arg3;
             value = current >> (32-(n)); \
             current = next; \
         } \
-        next = *words++; \
+        next = FZGX_BE32_LOAD(words++); \
     } else { \
         value = current >> (32-(n)); \
         current <<= (n); \
@@ -250,7 +251,7 @@ int arg3;
     value = current >> 31; \
     if (bits == 31) { \
         current = next; \
-        next = *words++; \
+        next = FZGX_BE32_LOAD(words++); \
         bits = 0; \
     } else { \
         current <<= 1; \
@@ -262,7 +263,7 @@ int arg3;
     if (bits >= 32) { \
         bits -= 32; \
         current = next << bits; \
-        next = *words++; \
+        next = FZGX_BE32_LOAD(words++); \
     } else { \
         current <<= (n); \
     }
@@ -280,8 +281,8 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
     address = (uptr)data + 4;
     words = (const u32 *)(address & ~3);
     bits = (s32)(((u8 *)address - (u8 *)words) * 8);
-    current = *words++;
-    next = *words++;
+    current = FZGX_BE32_LOAD(words++);
+    next = FZGX_BE32_LOAD(words++);
     current <<= bits;
     READ_BITS(out[0], 16);
     SKIP_BITS(1);
@@ -323,7 +324,7 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
             result = word >> (32 - (n)); \
             word = next; \
         } \
-        next = *p++; \
+        next = FZGX_BE32_LOAD(p++); \
     } else { \
         result = word >> (32 - (n)); \
         word <<= (n); \
@@ -335,7 +336,7 @@ void fn_12_5FA0(void *output, const void *data, int *count) {
     if (bits >= 32) { \
         bits -= 32; \
         word = next << bits; \
-        next = *p++; \
+        next = FZGX_BE32_LOAD(p++); \
     } else { \
         word <<= (n); \
     }
@@ -345,8 +346,8 @@ void fn_12_62F8(movie_bitstream_out *out, const u8 *data, u32 *kind)
     const u8 *start = data + 4;
     const u32 *p = (const u32 *)((uptr)start & ~3);
     int bits = (s32)((start - (const u8 *)p) * 8);
-    u32 word = *p++;
-    u32 next = *p++;
+    u32 word = FZGX_BE32_LOAD(p++);
+    u32 next = FZGX_BE32_LOAD(p++);
     u32 a, c, e, g, j;
     word <<= bits;
     if (bits >= 30) {
@@ -359,7 +360,7 @@ void fn_12_62F8(movie_bitstream_out *out, const u8 *data, u32 *kind)
             a = word >> 30;
             word = next;
         }
-        next = *p++;
+        next = FZGX_BE32_LOAD(p++);
     } else {
         a = word >> 30;
         word <<= 2;

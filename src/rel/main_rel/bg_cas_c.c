@@ -703,10 +703,10 @@ typedef struct {
 } Part;
 
 typedef struct {
-    u8 pad_0[0x420];
+    u8 pad_0[LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10420) - 0x10000];
     Fn unk_420;
     Fn unk_424;
-    u8 pad_428[4];
+    void *pad_428;
     DrawFn unk_42C;
 } Sub;
 
@@ -715,7 +715,7 @@ typedef struct {
     u8 unk_4;
     u8 pad_5[7];
     u32 unk_C;
-    u8 pad_10[0x10];
+    u8 pad_10[0x10 - (sizeof(sptr) - 4)];
     Part part[1];
     u8 pad_4120[0x10000 - 0x4120];
     Sub sub;

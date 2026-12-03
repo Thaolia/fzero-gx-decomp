@@ -70,6 +70,12 @@ typedef struct {
  * eight bytes at the offset the replay text reader (RepMemcardSource) expects, so a row is 0x140 bytes. */
 typedef struct fn_17_1798_TextRow { u8 pad_0[0x134]; char *text; } fn_17_1798_TextRow;
 #endif
+/* stride of the rows fn_17_72C0 loads (0x138 in the file; a real text pointer widens them on the host) */
+#if FZGX_RETAIL_LAYOUT
+#define IV_TEXT_ROW_SIZE 0x138
+#else
+#define IV_TEXT_ROW_SIZE sizeof(fn_17_1798_TextRow)
+#endif
 /* WARNING: compiler-diff device, not original code: placeholders under MWCC (see IV_S16_*); elsewhere the
  * copies the code reads carry the retail pointers, with the zero words the retail tables keep between rows. */
 #ifdef __MWERKS__
@@ -601,7 +607,7 @@ extern uptr lbl_17_bss_10;
 extern int sprintf(char *s, const char *format, ...);
 extern InterviewCfg lbl_1_bss_58;
 extern uptr lbl_1_bss_6EAD0;
-extern u8 lbl_1_bss_5138[0x104];
+extern u8 lbl_1_bss_5138[0xEC];
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_968;
 #endif
@@ -4438,6 +4444,9 @@ typedef struct {
 typedef struct {
     u8 pad_0[0xB4];
     u8 unk_B4[0x84];
+#if !FZGX_RETAIL_LAYOUT
+    u8 pad_138[8]; /* the host row ends in a real text pointer (fn_17_1798_TextRow) */
+#endif
 } fn_17_2414_Record;
 
 /* local view of lbl_17_bss_60 */
@@ -20348,8 +20357,8 @@ void fn_17_49DC(void) {
             entry.unk_10.unk_8 = entry.unk_4;
         }
     }
-    fn_80008BEC(&fn_17_4858__lbl_17_bss_198__fzgx_offset_170, 0, 4);
-    fn_80008BEC(&fn_17_4858__lbl_17_bss_198__fzgx_offset_174, 0, 4);
+    fn_80008BEC(&fn_17_4858__lbl_17_bss_198__fzgx_offset_170, 0, sizeof(fn_17_4858__lbl_17_bss_198__fzgx_offset_170));
+    fn_80008BEC(&fn_17_4858__lbl_17_bss_198__fzgx_offset_174, 0, sizeof(fn_17_4858__lbl_17_bss_198__fzgx_offset_174));
     if (entry.unk_C & 0x04000000) {
         fn_17_4858__lbl_17_bss_198__fzgx_offset_174 = ((void *)fn_1_4630((*(u32 (*)[1])&lbl_801A6410)[0], 3 * sizeof(CarPart), (void *)(const char *)("interview.c"), 2936));
         fn_80006E10("vehicle_parts/");
@@ -20573,12 +20582,12 @@ void fn_17_4FE0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
  * transcript, which carries the model and projector pointers in u32 temporaries; this is the same
  * teardown with their types. */
 void fn_17_4FE0(void) {
-    u8 *model = lbl_17_bss_198.unk_170;
+    fn_17_49DC_Model *model = fn_17_4858__lbl_17_bss_198__fzgx_offset_170;
 
     if (model != 0) {
-        if (*(s32 *)(model + 0x324) != -1) {
-            fn_1_12A734(*(s32 *)(model + 0x324));
-            *(s32 *)(model + 0x324) = -1;
+        if (model->unk_324 != -1) {
+            fn_1_12A734(model->unk_324);
+            model->unk_324 = -1;
         }
         fn_1_7F934(model);
         fn_1_46B4(lbl_801A6410, model, (const char *)&lbl_17_data_63E50, 3134);
@@ -131437,9 +131446,9 @@ void fn_17_6848(void *arg0, u8 arg1, f32 arg2) {
 /* fzgx:begin fn_17_69EC */
 void fn_17_69EC(void *arg0, f32 farg0) {
     Obj_17_bss_D8_At0 *base = lbl_17_bss_D8.unk_0;
-    void *t = *(void **)((u8 *)base + 0x150);
+    MotaSkel *t = *(MotaSkel **)((u8 *)base + IV_ROB_OFF(0x150, ROB_CAR_SKEL));
 
-    if (*(f32 *)((u8 *)t + 0x4c) == *(f32 *)((u8 *)t + 0x50)) {
+    if (t->anim.position == t->anim.unk_10) {
         switch ((s16)fn_1_12CB04(fn_1_12C710(base->unk_88))) {
         case 2:
             fn_1_935E4(base, (u8 *)base + IV_ROB_OFF(0x148, unk_148), arg0, lbl_17_rodata_1C);
@@ -144999,7 +145008,7 @@ void fn_17_7098(fn_17_7098_Interview *interview) {
     interview->unk_0 = 0;
     interview->unk_4 &= ~1;
     interview->unk_4 = 2;
-    interview->unk_14 = interview->unk_10 + interview->unk_C * 0x138;
+    interview->unk_14 = interview->unk_10 + interview->unk_C * IV_TEXT_ROW_SIZE;
     fn_17_74C0( (Interview *)(fn_17_7098_Interview *)(interview));
     fn_1_154ED0((void *)interview->unk_14);
     fn_17_7020__fzgx_obj_lbl_17_bss_1 = 0;
@@ -145092,6 +145101,7 @@ uptr fn_17_72C0(u32 arg0) {
     if (fn_1_45730(buf, &file) == 0) {
         fn_1_45730((char *)(IV_DATA(base, 0x44c4)), &file);
     }
+#if FZGX_RETAIL_LAYOUT
     {
         const u32 size = ((u32)fn_1_45B2C(&file) + 0x1f) & ~0x1f;
         p = (Entry_72C0 *)fn_1_4630(lbl_801A6410, size, (void *)((char *)(IV_DATA(base, 0x3e50))), 0x118f);
@@ -145102,6 +145112,30 @@ uptr fn_17_72C0(u32 arg0) {
     for (i = 0; i < 16; i++, q++) {
         q->unk_134 += (uptr)p;
     }
+#else
+    /* The 16 rows of the file end in a big-endian offset of their text; the host rows are fn_17_1798_TextRow
+     * (a real pointer last) ahead of the file image, in one block the caller frees through the first row. */
+    {
+        const u32 size = ((u32)fn_1_45B2C(&file) + 0x1f) & ~0x1f;
+        u8 *rows = (u8 *)fn_1_4630(lbl_801A6410, 16 * sizeof(fn_17_1798_TextRow) + size, (void *)((char *)(IV_DATA(base, 0x3e50))), 0x118f);
+        u8 *image = rows + 16 * sizeof(fn_17_1798_TextRow);
+        u32 k;
+
+        fn_1_458A0(&file, (void *)image, size, 0);
+        fn_1_45850(&file);
+        memset(rows, 0, 16 * sizeof(fn_17_1798_TextRow));
+        for (i = 0; i < 16; i++) {
+            fn_17_1798_TextRow *row = (fn_17_1798_TextRow *)rows + i;
+            const u8 *src = image + i * 0x138;
+
+            for (k = 0; k < 0x134; k++) {
+                row->pad_0[k] = src[k];
+            }
+            row->text = (char *)image + FZGX_BE32_LOAD(src + 0x134);
+        }
+        p = (Entry_72C0 *)rows;
+    }
+#endif
     fn_80006E10((char *)(IV_DATA(base, 0x4108)));
     return (uptr)p;
 }
@@ -145241,7 +145275,7 @@ static inline fn_17_750C_Entry *fn_17_750C_get_entry(s32 mode, s32 kind, s32 ind
     fn_17_750C_Entry *v3;
     if (flags && fn_17_72BC__lbl_17_bss_58__fzgx_offset_4 < 5) v3 = (void *)&lbl_17_data_63BD0;
     else if (flags && fn_17_72BC__lbl_17_bss_58__fzgx_offset_4 >= 9) v3 = (void *)&lbl_17_data_63D20;
-    else v3 = *(fn_17_750C_Entry **)(lbl_17_data_63190 + mode * 64 + kind * 4);
+    else v3 = *(fn_17_750C_Entry **)(lbl_17_data_63190 + mode * (16 * sizeof(void *)) + kind * sizeof(void *));
     if (!v3) return 0;
     if (v3->unk_0 == -1) {
         fn_17_72BC__lbl_17_bss_3__fzgx_offset_1 = 1;
@@ -145396,7 +145430,7 @@ static inline struct Entry *get_entry(s32 mode,s32 kind,s32 index,u32 flags) {
  struct Entry *v3;
  if (flags && fn_17_7728__lbl_17_bss_58__fzgx_offset_4 < 5) v3=(void *)&lbl_17_data_63BD0;
  else if (flags && fn_17_7728__lbl_17_bss_58__fzgx_offset_4 >= 9) v3=(void *)&lbl_17_data_63D20;
- else v3=*(struct Entry **)(lbl_17_data_63190 + mode*64 + kind*4);
+ else v3=*(struct Entry **)(lbl_17_data_63190 + mode*(16*sizeof(void *)) + kind*sizeof(void *));
  if (!v3) return 0;
  if(v3->unk_0 == -1) {fn_17_7728__lbl_17_bss_3__fzgx_offset_1=1; v3=(void *)&lbl_17_data_0;}
  else fn_17_7728__lbl_17_bss_3__fzgx_offset_1=0;
@@ -145562,7 +145596,7 @@ static inline fn_17_7A74_Entry *fn_17_7A74_entry(s32 set, s32 kind, s32 index, u
     } else if (flag && fn_17_7A74__lbl_17_bss_58__fzgx_offset_4 >= 9) {
         entry = (fn_17_7A74_Entry *)&lbl_17_data_63D20;
     } else {
-        entry = *(fn_17_7A74_Entry **)(lbl_17_data_63190 + set * 64 + kind * 4);
+        entry = *(fn_17_7A74_Entry **)(lbl_17_data_63190 + set * (16 * sizeof(void *)) + kind * sizeof(void *));
     }
     if (entry == NULL) {
         return NULL;

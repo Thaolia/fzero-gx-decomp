@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "sofdec/sj.h"
 #include "sofdec/mpv_context.h"
 
@@ -25,17 +26,17 @@ typedef struct fn_12_8F80_SJ fn_12_8F80_SJ;
 
 struct fn_12_8F80_SJInterface {
     union {
-        unsigned char padding_extent[48];
+        unsigned char padding_extent[12 * sizeof(void *)];
         struct {
-            unsigned char padding_get_chunk[24];
+            unsigned char padding_get_chunk[6 * sizeof(void *)];
             void (*get_chunk)(fn_12_8F80_SJ *sj, int channel, int max_size, fn_12_8F80_SJCK *chunk);
         } view_get_chunk;
         struct {
-            unsigned char padding_unget_chunk[28];
+            unsigned char padding_unget_chunk[7 * sizeof(void *)];
             void (*unget_chunk)(fn_12_8F80_SJ *sj, int channel, fn_12_8F80_SJCK *chunk);
         } view_unget_chunk;
         struct {
-            unsigned char padding_put_chunk[32];
+            unsigned char padding_put_chunk[8 * sizeof(void *)];
             void (*put_chunk)(fn_12_8F80_SJ *sj, int channel, fn_12_8F80_SJCK *chunk);
         } view_put_chunk;
     } fields;
@@ -116,14 +117,14 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
 
     ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
     sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
-    w0 = ptr[0] << sh;
-    w1 = ptr[1];
+    w0 = FZGX_BE32_LOAD(ptr) << sh;
+    w1 = FZGX_BE32_LOAD(ptr + 1);
     ptr += 2;
     sh += arg0->field_12d0;
     if (sh >= 32) {
         sh -= 32;
         w0 = w1 << sh;
-        w1 = ptr[0];
+        w1 = FZGX_BE32_LOAD(ptr);
         ptr++;
     } else {
         w0 <<= arg0->field_12d0;
@@ -154,7 +155,7 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
             if (sh >= 32) {
                 sh -= 32;
                 w0 = w1 << sh;
-                w1 = ptr[0];
+                w1 = FZGX_BE32_LOAD(ptr);
                 ptr++;
             } else {
                 w0 <<= v_2;
@@ -203,7 +204,7 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
         v_2 = w0 >> 31;
         if (sh == 31) {
             w0 = w1;
-            w1 = *ptr++;
+            w1 = FZGX_BE32_LOAD(ptr++);
             sh = 0;
         } else {
             w0 <<= 1;
@@ -227,14 +228,14 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
         arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->header_chunk);
         ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
         sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
-        w0 = ptr[0] << sh;
-        w1 = ptr[1];
+        w0 = FZGX_BE32_LOAD(ptr) << sh;
+        w1 = FZGX_BE32_LOAD(ptr + 1);
         ptr += 2;
         sh += sh8;
         if (sh >= 32) {
             sh -= 32;
             w0 = w1 << sh;
-            w1 = ptr[0];
+            w1 = FZGX_BE32_LOAD(ptr);
             ptr++;
         } else {
             w0 <<= sh8;
@@ -258,15 +259,15 @@ void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
 
 static inline void mpvdec_InitMacroblockReader(const u8 *data, int extra_offset, const u32 **words, u32 *bits, u32 *next_bits, int *bit_offset) { *words = (const u32 *)((uptr)data & ~3UL);
     *bit_offset = (int)(data - (const u8 *)*words) * 8;
-    *bits = (*words)[0];
-    *next_bits = (*words)[1];
+    *bits = FZGX_BE32_LOAD(*words);
+    *next_bits = FZGX_BE32_LOAD(*words + 1);
     *bits <<= *bit_offset;
     *words += 2;
     *bit_offset += extra_offset;
     if (*bit_offset >= 32) {
         *bit_offset -= 32;
         *bits = *next_bits << *bit_offset;
-        *next_bits = *(*words)++;
+        *next_bits = FZGX_BE32_LOAD((*words)++);
     } else {
         *bits <<= extra_offset;
     }
@@ -322,7 +323,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
             if (bit_offset >= 32) {
                 bit_offset -= 32;
                 bits = next_bits << bit_offset;
-                next_bits = *words++;
+                next_bits = FZGX_BE32_LOAD(words++);
             } else {
                 bits <<= code_length;
             }
@@ -370,7 +371,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
             if (bit_offset >= 32) {
                 bit_offset -= 32;
                 bits = next_bits << bit_offset;
-                next_bits = *words++;
+                next_bits = FZGX_BE32_LOAD(words++);
             } else {
                 bits <<= descriptor & 0xff;
             }
@@ -386,7 +387,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
                     quantizer = bits >> 27;
                     bits = next_bits;
                 }
-                next_bits = *words++;
+                next_bits = FZGX_BE32_LOAD(words++);
             } else {
                 quantizer = bits >> 27;
                 bits <<= 5;
@@ -455,7 +456,7 @@ void fn_12_8F80(MPVContext_u1 *context, SJ *stream) {
             if (bit_offset >= 32) {
                 bit_offset -= 32;
                 bits = next_bits << bit_offset;
-                next_bits = *words++;
+                next_bits = FZGX_BE32_LOAD(words++);
             } else {
                 bits <<= ((0xff) & (descriptor));
             }
@@ -582,7 +583,7 @@ s32 fn_12_9594(MovieBits *state, MovieCode *code, s32 *out, s32 *base) {
         if (count >= 0x20) {
             count -= 0x20;
             bits = word << count;
-            word = *ptr++;
+            word = FZGX_BE32_LOAD(ptr++);
         } else {
             bits <<= shift;
         }
@@ -600,7 +601,7 @@ s32 fn_12_9594(MovieBits *state, MovieCode *code, s32 *out, s32 *base) {
                         value = bits >> (0x20 - nb);
                         bits = word;
                     }
-                    shift = *ptr++;
+                    shift = FZGX_BE32_LOAD(ptr++);
                     word = shift;
                 } else {
                     value = bits >> (0x20 - nb);
@@ -693,7 +694,15 @@ extern int MPV_GoNextDelimSj(SJ *);
 #define SJGET() (arg1->interface->get_chunk(arg1,1,0x7fffffff,&arg0->header_chunk))
 #define SJPUT() (arg1->interface->put_chunk(arg1,0,&arg0->header_chunk))
 #define SJRET(p) (arg1->interface->unget_chunk(arg1,1,p))
-#define ADV(n) { v11 += (n); if(v11>=32) { v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4; } else v12<<=(n); }
+/* The stream words are big-endian. WARNING: compiler-diff device, not original code: MWCC allocates
+ * registers differently when the cast operand (an address held in an integer) is parenthesised by
+ * FZGX_BE32_LOAD, so the MWCC branch keeps the original text. */
+#ifdef __MWERKS__
+#define MPV_WORD_AT(a) *(u32 *)a
+#else
+#define MPV_WORD_AT(a) FZGX_BE32_LOAD((const void *)(a))
+#endif
+#define ADV(n) { v11 += (n); if(v11>=32) { v11-=32; v12=v13<<v11; v13=MPV_WORD_AT(v14); v14+=4; } else v12<<=(n); }
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 static inline void fn_12_975C_call_fn_800589BC(SJCK *a0, s32 a1, SJCK *a2, SJCK *a3) { fn_800589BC(a0,a1,a2,a3); }
@@ -715,9 +724,9 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  {
  u32 v1;
  v0=(uptr)arg0->header_chunk.data; v1=arg0->field_12d0; v14=v0&~3;
- v12=*(u32 *)v14; v11=(s32)(((u8 *)v0-(u8 *)v14)<<3); v13=*(u32 *)(v14+4);
+ v12=MPV_WORD_AT(v14); v11=(s32)(((u8 *)v0-(u8 *)v14)<<3); v13=MPV_WORD_AT((v14+4));
  v12<<=v11; v14+=8; v11+=v1;
- if(v11>=32) {v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4;}
+ if(v11>=32) {v11-=32; v12=v13<<v11; v13=MPV_WORD_AT(v14); v14+=4;}
  else v12<<=v1;
  }
  for(;;) {
@@ -750,7 +759,7 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  v23=v12>>27; if(v11>27) v23|=v13>>(59-v11);
  v24=*(s16 *)(lbl_12_bss_692C+(v23<<1));
  v25=v24&255; v24=(u32)v24>>8; v11+=v25; arg0->field_310=v24;
- if(v11>=32) {v11-=32; v12=v13<<v11; v13=*(u32 *)v14; v14+=4;}
+ if(v11>=32) {v11-=32; v12=v13<<v11; v13=MPV_WORD_AT(v14); v14+=4;}
  else v12<<=v25;
  }
  if(arg0->field_310&16) {
@@ -758,7 +767,7 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  v11-=27;
  if(v11!=0) {v12|=v13>>(5-v11); v28=v12>>27; v12=v13<<v11;}
  else {v28=v12>>27; v12=v13;}
- v13=*(u32 *)v14; v14+=4;
+ v13=MPV_WORD_AT(v14); v14+=4;
  } else {v28=v12>>27; v12<<=5; v11+=5; }
  arg0->quantizer_scale=v28;
  }
@@ -773,7 +782,7 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  v32=v12>>23; if(v11>23) v32|=v13>>(55-v11);
  v33=*(s16 *)((u8 *)lbl_12_bss_691C+(v32<<1));
  v34=v33&255; v33=(u32)v33<<16; v33&=0xfff00000; v11+=v34; arg0->cbp_mask=v33;
- if(v11>=32) {v11-=32;v12=v13<<v11;v13=*(u32 *)v14;v14+=4;}
+ if(v11>=32) {v11-=32;v12=v13<<v11;v13=MPV_WORD_AT(v14);v14+=4;}
  else v12<<=v34;
  } else arg0->cbp_mask=0;
  arg0->bit_reader.bits=v12;arg0->bit_reader.next_bits=v13;arg0->bit_reader.bit_offset=v11;arg0->bit_reader.words=(const u32 *)v14;
@@ -796,9 +805,9 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
  fn_12_975C_call_fn_800589BC(lab_t0,v2,v40,&loc_10);
  SJPUT();SJRET(&loc_10);SJGET();
  v0=(uptr)arg0->header_chunk.data;v14=v0&~3;
- v12=*(u32 *)v14;v11=(s32)(((u8 *)v0-(u8 *)v14)<<3);v13=*(u32 *)(v14+4);
+ v12=MPV_WORD_AT(v14);v11=(s32)(((u8 *)v0-(u8 *)v14)<<3);v13=MPV_WORD_AT((v14+4));
  v12<<=v11;v14+=8;v11+=v15;
- if(v11>=32) {v11-=32;v12=v13<<v11;v13=*(u32 *)v14;v14+=4;}
+ if(v11>=32) {v11-=32;v12=v13<<v11;v13=MPV_WORD_AT(v14);v14+=4;}
  else v12<<=v15;
  }
  v15=0;
@@ -854,14 +863,14 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
 
     ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
     sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
-    w0 = ptr[0] << sh;
-    w1 = ptr[1];
+    w0 = FZGX_BE32_LOAD(ptr) << sh;
+    w1 = FZGX_BE32_LOAD(ptr + 1);
     ptr += 2;
     sh += arg0->field_12d0;
     if (sh >= 32) {
         sh -= 32;
         w0 = w1 << sh;
-        w1 = ptr[0];
+        w1 = FZGX_BE32_LOAD(ptr);
         ptr++;
     } else {
         w0 <<= arg0->field_12d0;
@@ -892,7 +901,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
             if (sh >= 32) {
                 sh -= 32;
                 w0 = w1 << sh;
-                w1 = ptr[0];
+                w1 = FZGX_BE32_LOAD(ptr);
                 ptr++;
             } else {
                 w0 <<= v_2;
@@ -934,7 +943,7 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
                     v_2 = w0 >> 27;
                     w0 = w1;
                 }
-                w1 = ptr[0];
+                w1 = FZGX_BE32_LOAD(ptr);
                 ptr++;
             } else {
                 v_2 = w0 >> 27;
@@ -972,14 +981,14 @@ void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {
         arg1->interface->get_chunk(arg1, 1, 0x7FFFFFFF, &arg0->header_chunk);
         ptr = (u32 *)((uptr)arg0->header_chunk.data & ~3);
         sh = (s32)((arg0->header_chunk.data - (u8 *)ptr) * 8);
-        w0 = ptr[0] << sh;
-        w1 = ptr[1];
+        w0 = FZGX_BE32_LOAD(ptr) << sh;
+        w1 = FZGX_BE32_LOAD(ptr + 1);
         ptr += 2;
         sh += sh8;
         if (sh >= 32) {
             sh -= 32;
             w0 = w1 << sh;
-            w1 = ptr[0];
+            w1 = FZGX_BE32_LOAD(ptr);
             ptr++;
         } else {
             w0 <<= sh8;

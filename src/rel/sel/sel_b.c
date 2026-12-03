@@ -6308,7 +6308,7 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                     fn_1_151BDC(obj);
                     if (id >= 54) {
                         e = lbl_10_bss_4EEC0 + idx * (s32)sizeof(StaticDispSet);
-                        if (*(u32 *)(e + 0x348) == 0 && (*(u32 *)obj & 0x80000000) &&
+                        if (((StaticDispRecord *)e)->handle[1] == 0 && (*(u32 *)obj & 0x80000000) &&
                             (*(u32 *)obj & 0x40000000)) {
                             s16 k;
                             for (k = 0; k < 9; k++) {
@@ -6729,7 +6729,7 @@ void fn_10_13ECC(void) {
                     fn_1_49514(FONT_COLOR_BYTES(loc_8));
                 }
                 fn_1_4AE0C((const char *)*(uptr *)((u8 *)&lbl_10_data_2CDC +
-                    (s16)v76 * 24 + (*(struct fn_10_13ECC_lbl_801A66B4 *)&lbl_801A66B4).unk_0 * 4));
+                    (s16)v76 * (6 * sizeof(void *)) + (*(struct fn_10_13ECC_lbl_801A66B4 *)&lbl_801A66B4).unk_0 * sizeof(void *)));
             }
 
             loc_6C = *(FontDrawPacket *)(*(u8 (*)[])&lbl_1_rodata_26F8);
@@ -10873,7 +10873,7 @@ void fn_10_21978(void) {
 
 /* fzgx:begin fn_10_21C20 */
 uptr fn_10_21C20(s16 row, s16 column) {
-    return ((u32 (*)[6])(*(u8 (*)[816])&lbl_10_data_1E80))[row][column];
+    return ((uptr (*)[6])(*(u8 (*)[816])&lbl_10_data_1E80))[row][column];
 }
 /* fzgx:end fn_10_21C20 */
 

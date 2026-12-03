@@ -127,7 +127,7 @@ int fn_12_2E9F0(fn_12_20CE8_SfdTimerState *state, int sample_rate, int *using_ti
 unsigned int fn_12_2EA6C(fn_12_20CE8_SfdTimerState *state, int sample_rate);
 extern s32 ADXT_InsertSilence(ADXTHandle *handle, s32 channels, s32 samples);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
-extern void fn_800589BC(int *a, int frames, int *b, int *c);
+extern uptr fn_800589BC(const SJCK *a, u32 frames, SJCK *b, SJCK *c);
 extern int fn_12_21D30(fn_12_2105C_MovieModule_u1 *, int);
 extern int fn_12_22390(u8 *module, int index, SfdRingChunks *out);
 extern int fn_12_22008(fn_12_2105C_MovieModule_u1 *, int, int);
@@ -766,7 +766,7 @@ void fn_12_20F4C(SfdMovie *module, void *unused, int frames, int *result) {
     if (frame_count == 0) {
         movie->interface->unget_chunk(movie, 0, (SJCK *)&local10);
     } else {
-        fn_800589BC((int *)&local10, frame_count, (int *)&local10, (int *)&local8);
+        fn_800589BC((SJCK *)&local10, frame_count, (SJCK *)&local10, (SJCK *)&local8);
         movie->interface->put_chunk(movie, 1, (SJCK *)&local10);
         movie->interface->unget_chunk(movie, 0, (SJCK *)&local8);
     }

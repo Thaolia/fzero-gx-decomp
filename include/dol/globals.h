@@ -7,8 +7,8 @@
 // module's disassembly (matched or not). Field names are offsets until the librarian names them;
 // offsets and widths are facts, names are not. Regenerate rather than hand-edit padding.
 
-// lbl_801A6C80: .sbss size 0x8, referenced by 61 functions, shape {}
-extern u32 lbl_801A6C80;
+// lbl_801A6C80: .sbss size 0x4, referenced by 61 functions, shape {}
+extern struct SndState *lbl_801A6C80;
 
 // lbl_80177960: .bss size 0x220, referenced by 49 functions, shape {'object': 326}
 // object reached through lbl_80177960.unk_88

@@ -13387,8 +13387,8 @@ void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
 
     fn_1_4954C(arg2);
 
-    fn_1_4CE48(100.0f, *(const char **)(lbl_1_data_2BD54 + arg0 * 0x18
-                                    + ((4) * lbl_801A66B4)));
+    fn_1_4CE48(100.0f, *(const char **)(lbl_1_data_2BD54 + arg0 * (6 * sizeof(void *))
+                                    + (sizeof(void *) * lbl_801A66B4)));
 }
 #undef lbl_801A66B4
 /* fzgx:end fn_1_BFBF4 */

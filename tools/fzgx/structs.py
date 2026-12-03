@@ -500,7 +500,7 @@ def header(p: Project, module: str, min_refs: int = 20, sections=(".data", ".bss
             if sd.size == 4 and elem and sum(x["loads"] + x["stores"] for x in elem.values()) >= 3:
                 pt = _tname(names, name, "target", f"{tname}_Target")
                 out.append(typedef(info, pt, field_types(names, name, elem, "target_fields"), None, info.get("stride", 0)))
-                out.append(f"extern {pt} *{name};" + (f"  // array of 0x{info['stride']:X}-byte records" if info.get("stride") else ""))
+                out.append(f"extern {(names.get(name) or {}).get('extern_target') or pt} *{name};" + (f"  // array of 0x{info['stride']:X}-byte records" if info.get("stride") else ""))
             else:
                 f = nfields.get(0, {"width": min(sd.size, 4) or 4, "float": False})
                 w = f.get("width", 4) or 4
@@ -669,7 +669,7 @@ def tu_header(p: Project, module: str, tu: str, min_refs: int = 2, only=None) ->
             if sd.size == 4 and elem and sum(x["loads"] + x["stores"] for x in elem.values()) >= 3:
                 pt = _tname(names, name, "target", f"{tname}_Target")
                 out.append(typedef(info, pt, field_types(names, name, elem, "target_fields"), None, info.get("stride", 0)))
-                out.append(f"extern {pt} *{name};" + (f"  // array of 0x{info['stride']:X}-byte records" if info.get("stride") else ""))
+                out.append(f"extern {(names.get(name) or {}).get('extern_target') or pt} *{name};" + (f"  // array of 0x{info['stride']:X}-byte records" if info.get("stride") else ""))
             else:
                 f = nfields.get(0, {"width": min(sd.size, 4) or 4, "float": False})
                 w = f.get("width", 4) or 4

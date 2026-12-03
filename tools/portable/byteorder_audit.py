@@ -42,6 +42,20 @@ USR over every file scanned (definitions, views and reads live in different file
               pointer; `high`) without FZGX_BE*/a `*_model` wrapper. False-positive classes: a model pointer
               the loader already converted (host-order copy in a scratch buffer), callees not defined here that
               convert inside (not visible), model buffers reached by another route (missed).
+              Sources added in r140 (e59eb311: objput.c, bg_common.c, burner.c): the results of fn_80071268,
+              fn_1_D3768, fn_1_D3A4C (MODEL_RESULTS: full D-model checks), and weaker GCMF sources: the result
+              of FZGX_MMU_ADDR over a 32-bit handle load (`FZGX_MMU_ADDR(*(u32 *)(table + k))`, a model-table
+              entry or handle) and any pointer to a record shaped like a GCMF header (3 floats at +8 and a
+              float at +0x14 and 16-bit counts at +0x1A/+0x1C: objput.c's ObjPutObject). For the weak sources only the header
+              fields are judged: for a shaped record view +4 (flags), +8/+0xC/+0x10 (centre), +0x14 (radius),
+              +0x18/+0x1A/+0x1C (counts); for an MMU handle only the float centre (+8) and radius (+0x14), since a
+              handle's target is not known to be a model (CarBody, ColiSub54 have their own fields at +4..+0x1C):
+              native reads (`high`) or stores (`medium`), whether through
+              `*(f32 *)(m + 0x14)`, a typed member (`obj->radius`) or a record copy of the centre, and the
+              centre address (`&obj->pos`, `m + 8`) passed to a callee not wrapped by FZGX_BE*/GCMF_*/*_model.
+              Weak-source false positives: a handle load whose target is not a GCMF model (a texture object,
+              car data) accessed at an offset that happens to be a header offset; a header-shaped record that is
+              not a model; a callee defined elsewhere that converts the centre itself.
 
 Disc data read natively through pointers into loaded files is the D check of lp64_audit.py (not repeated).
 Each finding carries `sev`: `high` (initialiser evidence for the object, or a double split read), `medium`
@@ -371,6 +385,13 @@ def primer_lines(path):
 
 
 MODEL_SEEDS = {"fn_80077B14", "fn_80077B64"}     # GMA model: vertex array / vertex count pointer (the callers' `model`)
+# Calls whose result is a GCMF/GMA model address (r135: mdlload's loaders and the model-table lookup).
+MODEL_RESULTS = {"fn_80071268", "fn_1_D3768", "fn_1_D3A4C"}
+MMU_CALL = "fzgx_platform_mmu_address"          # what FZGX_MMU_ADDR expands to outside MWCC
+# GCMF header fields read natively by culling/order-table code: +4 flags, +8 centre (3 floats), +0x14 radius,
+# +0x18/+0x1A/+0x1C counts (include/gcmf_be.h, FZGX_BE*_LOAD).
+GCMF_HDR = {4: "flags", 8: "centre.x", 0xC: "centre.y", 0x10: "centre.z", 0x14: "radius",
+            0x18: "count_18", 0x1A: "count_1A", 0x1C: "count_1C"}
 MODEL_HELPER = re.compile(r"^(mathutil_\w+|fn_8006E\w*|lbl_8006E\w*|PSVEC\w*|PSMTX\w*|VEC\w*|MTX\w*)$")
 ARITH = {ci.BinaryOperator.Add, ci.BinaryOperator.Sub}
 ASSIGNS = {ci.BinaryOperator.Assign, ci.BinaryOperator.AddAssign, ci.BinaryOperator.SubAssign,
@@ -395,6 +416,7 @@ def model_scan(tu, path, pool_lines):
     model pointer to a vector/matrix helper (read host-order floats) -- all without FZGX_BE*."""
     found = []
     ctx = {}
+    shape_cache = {}
 
     def line_of(n):
         l = n.location
@@ -404,38 +426,139 @@ def model_scan(tu, path, pool_lines):
         ls = linecache.getlines(f)
         return ls[ln - 1] if 0 < ln <= len(ls) else ""
 
-    def tp(e, T):
+    def fieldoff(f):
+        try:
+            return f.get_field_offsetof() // 8
+        except Exception:
+            return None
+
+    def shaped(t):
+        """A pointer to a record laid out like a GCMF header: floats at +8/+0xC/+0x10, a float at +0x14
+        and 16-bit counts at +0x1A/+0x1C (leaf offsets, nested members and arrays included)."""
+        t = canon(t)
+        if t.kind != TK.POINTER:
+            return False
+        r = canon(t.get_pointee())
+        if r.kind != TK.RECORD:
+            return False
+        if r.spelling not in shape_cache:
+            leaves = {}
+
+            def flat(rt, base):
+                for f in rt.get_fields():
+                    o = fieldoff(f)
+                    ft = canon(f.type)
+                    if o is None:
+                        continue
+                    if ft.kind == TK.RECORD:
+                        flat(ft, base + o)
+                    elif ft.kind in ARRKINDS and canon(ft.element_type).kind in FLOATKINDS:
+                        es = size(ft.element_type)
+                        for i in range(max(ft.get_array_size(), 0)):
+                            leaves[base + o + i * es] = ft.element_type
+                    else:
+                        leaves[base + o] = ft
+            flat(r, 0)
+            vec = all(leaves.get(o) is not None and canon(leaves[o]).kind == TK.FLOAT for o in (8, 0xC, 0x10))
+            more = 0x14 in leaves and canon(leaves[0x14]).kind == TK.FLOAT and \
+                all(o in leaves and size(leaves[o]) == 2 for o in (0x1A, 0x1C))
+            shape_cache[r.spelling] = vec and more
+        return shape_cache[r.spelling]
+
+    def handle_load(e):
+        """`*(u32 *)(table + k)` / `tbl->handle` / `tbl[i]`: a 32-bit value read from memory (a handle)."""
+        e = strip_all(e)
+        if e is None or not int4(e.type):
+            return False
+        return e.kind in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) or (e.kind == K.UNARY_OPERATOR and is_deref(e))
+
+    def lit(e):
+        e = strip_all(e)
+        if e is not None and e.kind == K.INTEGER_LITERAL:
+            for t in e.get_tokens():
+                try:
+                    return int(t.spelling.rstrip("uUlL"), 0)
+                except ValueError:
+                    return None
+        return None
+
+    def pinfo(e, T):
+        """(strength, offset) of pointer expression e from a model start: strength 2 = known model
+        (fn_80077B14/B64, MODEL_RESULTS), 1 = FZGX_MMU_ADDR of a handle load, 3 = pointer to a GCMF-shaped record,
+        0 = no."""
         e = strip_all(e)
         if e is None:
-            return False
+            return 0, None
         k = e.kind
         if k == K.DECL_REF_EXPR:
             r = e.referenced
-            return r is not None and r.kind in (K.VAR_DECL, K.PARM_DECL) and key_of_decl(r) in T
+            if r is None or r.kind not in (K.VAR_DECL, K.PARM_DECL):
+                return 0, None
+            if key_of_decl(r) in T:
+                return T[key_of_decl(r)], 0
+            return (3, 0) if shaped(r.type) else (0, None)
         if k == K.CALL_EXPR:
-            return e.spelling in MODEL_SEEDS
+            if e.spelling in MODEL_SEEDS or e.spelling in MODEL_RESULTS:
+                return 2, 0
+            if e.spelling == MMU_CALL:
+                a = list(e.get_arguments())
+                if a and handle_load(a[0]):
+                    return 1, 0
+            return 0, None
         if k == K.BINARY_OPERATOR and e.binary_operator in ARITH:
-            return any(tp(c, T) for c in kids(e))
+            c = kids(e)
+            for i in (0, 1):
+                st, off = pinfo(c[i], T)
+                if st:
+                    ot = canon(c[i].type)
+                    sc = 1
+                    if ot.kind == TK.POINTER:
+                        pe = canon(ot.get_pointee())
+                        sc = size(pe) if pe.kind != TK.VOID and size(pe) > 0 else 1
+                    v = lit(c[1 - i])
+                    if v is None or off is None or (e.binary_operator == ci.BinaryOperator.Sub and i == 1):
+                        return st, None
+                    return st, off + (v * sc if e.binary_operator == ci.BinaryOperator.Add else -v * sc)
+            return 0, None
         if k == K.UNARY_OPERATOR and is_addr(e):
             c = kids(e)
-            return bool(c) and lbase(c[0], T)
+            return linfo(c[0], T) if c else (0, None)
         if k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) and canon(e.type).kind in ARRKINDS:
-            return lbase(e, T)
-        return False
+            return linfo(e, T)
+        return 0, None
 
-    def lbase(e, T):
+    def linfo(e, T):
+        """(strength, offset) of the storage an lvalue reaches inside a model."""
         e = strip_all(e)
         if e is None:
-            return False
+            return 0, None
         k = e.kind
         c = kids(e)
         if k == K.MEMBER_REF_EXPR and c:
-            return tp(c[0], T) if canon(c[0].type).kind == TK.POINTER else lbase(c[0], T)
+            f = e.referenced
+            fo = fieldoff(f) if f is not None else None
+            if canon(c[0].type).kind == TK.POINTER:
+                st, off = pinfo(c[0], T)
+            else:
+                st, off = linfo(c[0], T)
+            return st, (off + fo if off is not None and fo is not None else None)
         if k == K.ARRAY_SUBSCRIPT_EXPR and c:
-            return lbase(c[0], T) if canon(c[0].type).kind in ARRKINDS else tp(c[0], T)
+            if canon(c[0].type).kind in ARRKINDS:
+                st, off = linfo(c[0], T)
+            else:
+                st, off = pinfo(c[0], T)
+            v = lit(c[1])
+            es = size(e.type)
+            return st, (off + v * es if off is not None and v is not None and es > 0 else None)
         if k == K.UNARY_OPERATOR and is_deref(e) and c:
-            return tp(c[0], T)
-        return False
+            return pinfo(c[0], T)
+        return 0, None
+
+    def tp(e, T):
+        return pinfo(e, T)[0] > 0
+
+    def lbase(e, T):
+        return linfo(e, T)[0] > 0
 
     def taint(fn):
         """Variables holding model pointers. A variable counts only if every assignment to it is model-derived
@@ -461,17 +584,23 @@ def model_scan(tu, path, pool_lines):
                 if r is not None and r.kind == K.DECL_REF_EXPR and r.referenced is not None and \
                         r.referenced.kind in (K.VAR_DECL, K.PARM_DECL):
                     handles.add(key_of_decl(r.referenced))
-        T = {h for h in handles if len(assigns.get(h, [])) <= 1}
+        T = {h: 2 for h in handles if len(assigns.get(h, [])) <= 1}
         for _ in range(6):
             grown = False
             for k, rhs in assigns.items():
                 if k in T:
                     continue
                 real = [r for r in rhs if r is not None]
-                if real and len(real) == len(rhs) and any(tp(r, T) for r in real) and \
-                        all(tp(r, T | {k}) for r in real):
-                    T.add(k)
-                    grown = True
+                if real and len(real) == len(rhs):
+                    sts = []
+                    for r in real:
+                        st, off = pinfo(r, {**T, k: 2})
+                        # a weak base moved by a constant (`v1 = v0 + 580`) is another object's member, and
+                        # a variable carries no offset: only strong (whole-model) sources survive arithmetic
+                        sts.append(st if st == 2 or off == 0 else 0)
+                    if any(pinfo(r, T)[0] for r in real) and all(sts):
+                        T[k] = min(sts)
+                        grown = True
             if not grown:
                 break
         return T
@@ -494,7 +623,8 @@ def model_scan(tu, path, pool_lines):
         k = n.kind
         ty = canon(n.type)
         if k in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) or (k == K.UNARY_OPERATOR and is_deref(n)):
-            if ty.kind != TK.POINTER and lbase(n, T):
+            st, hoff = linfo(n, T)
+            if ty.kind != TK.POINTER and st:
                 i = len(parents) - 1
                 while i >= 0 and parents[i].kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
                     i -= 1
@@ -506,7 +636,20 @@ def model_scan(tu, path, pool_lines):
                 addr = p is not None and p.kind == K.UNARY_OPERATOR and is_addr(p)
                 nested = p is not None and (p.kind in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR) or
                                             (p.kind == K.UNARY_OPERATOR and is_deref(p)))
-                if not addr and not nested:
+                if not addr and not nested and st in (1, 3):
+                    # a weak source (shaped view / MMU handle): only the GCMF header fields are judged. For an
+                    # MMU-handle pointer only the float centre (+8) and radius (+0x14) count: a record with its
+                    # own fields at +4..+0x1C is another kind of object (CarBody, ColiSub54).
+                    fld = GCMF_HDR.get(hoff)
+                    if st == 1 and (hoff not in (8, 0x14) or ty.kind in INTKINDS):
+                        fld = None      # a handle's target is not known to be a model: float centre/radius only
+                    if fld and ((ty.kind in INTKINDS and size(ty) >= 2) or ty.kind in FLOATKINDS or
+                                (ty.kind == TK.RECORD and wide_record(ty))):
+                        kind = "store" if lhs else "read"
+                        emit(n, "hdr-" + kind, "medium" if lhs else "high", fn,
+                             f"{'store to' if lhs else 'read of'} GCMF header +{hoff:#x} ({fld}) as a {ty.spelling}, "
+                             "big-endian in memory, without FZGX_BE*/GCMF_*")
+                elif not addr and not nested:
                     if (ty.kind in INTKINDS and size(ty) >= 2) or ty.kind in FLOATKINDS:
                         emit(n, "store" if lhs else "read", "medium" if lhs else "high", fn,
                              f"{'store to' if lhs else 'read of'} a {ty.spelling} in a GMA model buffer without FZGX_BE*")
@@ -522,7 +665,12 @@ def model_scan(tu, path, pool_lines):
         elif k == K.CALL_EXPR and n.spelling not in MODEL_SEEDS and not n.spelling.endswith("_model") \
                 and n.spelling not in SAFE_NAMES:
             args = list(n.get_arguments())
-            hit = [a for a in args if canon(a.type).kind in (TK.POINTER,) + ARRKINDS and tp(a, T)]
+            hit = [a for a in args if canon(a.type).kind in (TK.POINTER,) + ARRKINDS and pinfo(a, T)[0] == 2]
+            weak = [a for a in args if canon(a.type).kind == TK.POINTER and pinfo(a, T)[0] in (1, 3) and
+                    pinfo(a, T)[1] == 8]
+            if weak and not safe_callee(n) and not MODEL_HELPER.match(n.spelling):
+                emit(n, "hdr-centre", "high", fn, f"GCMF centre (+8) address passed to {n.spelling}: the floats are "
+                     "big-endian in memory (use GCMF_CENTER / a scratch copy)")
             if hit and not safe_callee(n):
                 helper = bool(MODEL_HELPER.match(n.spelling))
                 if not helper and n.referenced is not None:
@@ -544,7 +692,10 @@ def model_scan(tu, path, pool_lines):
         if fn.kind == K.FUNCTION_DECL and fn.is_definition() and fn.location.file is not None \
                 and str(fn.location.file) == path:
             T = taint(fn)
-            if not T and not any(n.kind == K.CALL_EXPR and n.spelling in MODEL_SEEDS for n in fn.walk_preorder()):
+            if not T and not any((n.kind == K.CALL_EXPR and (n.spelling in MODEL_SEEDS or n.spelling in MODEL_RESULTS
+                                                              or n.spelling == MMU_CALL)) or
+                                 (n.kind in (K.PARM_DECL, K.VAR_DECL) and shaped(n.type))
+                                 for n in fn.walk_preorder()):
                 continue
             for b in kids(fn):
                 if b.kind == K.COMPOUND_STMT:

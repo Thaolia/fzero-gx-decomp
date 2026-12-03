@@ -45,6 +45,8 @@ Measured false-positive classes the tool filters (r110):
     renamed stand-in of equal length, SFD_SLOT `x` / `x_slot`, still pairs);
   - a byte-pointer sum `(T *)((u8 *)src + K)` (also through a macro) views the source from byte K on
     both ABIs (src_info shifts the PowerPC and host bases by the literal), not from offset 0;
+  - `(u8 *)&table + i * STRIDE + K` (variable index below a constant) is K bytes into entry i, whose
+    position is unknown: no source record is derived (archive.c ARCHIVE_FILE_OFF, r140);
   - calls through a member/variable function pointer (`p->interface->destroy(p)`) are never
     resolved to a same-named function of another TU (callee_name);
   - a pointer that is only stored in the function (never dereferenced, indexed, advanced, passed on or
@@ -271,6 +273,14 @@ def src_info(n, lay, fn):
                         and so.k.name in ("UNARY_EXPR", "CXX_UNARY_EXPR"):
                     return None   # `(u8 *)p + sizeof(T)`: the view starts after the record, in another object
                 if oo is not None or (off and off > 0):   # `(T *)((u8 *)src + K)`: the view starts K bytes into src
+                    inner = la.strip(side)
+                    if inner is not None and inner.k == K.BINARY_OPERATOR and la.bop(inner) in (BO.Add, BO.Sub) \
+                            and len(inner.ch) == 2:
+                        ia, ib = la.strip(inner.ch[0]), la.strip(inner.ch[1])
+                        iside, iother = (ia, ib) if ia is not None and canon(ia.t).kind == TK.POINTER else (ib, ia)
+                        if iside is not None and canon(iside.t).kind == TK.POINTER and la.const(iother) is None \
+                                and offsetof_pair(iother, lay) is None:
+                            return None   # `(u8 *)&table + i * STRIDE + K`: K bytes into entry i, not into the table
                     base = src_info(side, lay, fn)
                     if base is None or base[0] != "rec" or not base[1] or not lay.both(base[1]):
                         return base

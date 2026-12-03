@@ -41,7 +41,7 @@ if (found == 255) return;
 if (lbl_801A6C80->unk_472 == arg0 && lbl_801A6C80->unk_473 == arg1) return;
 resource = (u8 *)&lbl_801A6C80->chan[found];
 resource = (u8 *)((SndChan *)resource)->bank;
-table = (u32 *)(resource + FZGX_BE32_LOAD(resource + 0x30));
+table = (u32 *)(resource + FZGX_BE32_LOAD(resource + SND_BANK_OFS(0x30)));
 cursor = table;
 for (i = 0; i <= (u32)arg1; i++) cursor++;
 record = (u32 *)((u8 *)table + FZGX_BE32_LOAD(cursor));

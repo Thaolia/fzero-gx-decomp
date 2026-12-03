@@ -432,7 +432,7 @@ typedef struct {
     u8 pad_590[0x90];
 } Obj_1_bss_6D838_Target;
 #endif
-extern Obj_1_bss_6D838_Target *lbl_1_bss_6D838;  // array of 0x620-byte records
+extern struct CarBody *lbl_1_bss_6D838;  // array of 0x620-byte records
 
 // lbl_1_bss_7F0C0: .bss size 0x5360, referenced by 66 functions, shape {'object': 191}
 typedef struct {

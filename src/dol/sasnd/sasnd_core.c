@@ -301,6 +301,9 @@ s32 fn_80065B08(uptr arg0) {
 s32 fn_80065D70(u32 arg0) {
     s32 ret;
     u32 i;
+#ifndef __MWERKS__
+    BOOL fzgx_irq = OSDisableInterrupts(); /* host: keep the AX callback out of the unload */
+#endif
 
     ret = 0;
     if (arg0 >= 16) {
@@ -327,11 +330,17 @@ s32 fn_80065D70(u32 arg0) {
     } else {
         ret = -2;
     }
+#ifndef __MWERKS__
+    OSRestoreInterrupts(fzgx_irq);
+#endif
     return ret;
 }
 
 static inline void fn_80065F34_unload(u32 arg0) {
     u32 i;
+#ifndef __MWERKS__
+    BOOL fzgx_irq = OSDisableInterrupts(); /* host: keep the AX callback out of the unload */
+#endif
 
     if (arg0 >= 16) {
     } else if (lbl_801A6C80->chan[arg0].unk_0 + 0x10000 != 65535) {
@@ -354,6 +363,9 @@ static inline void fn_80065F34_unload(u32 arg0) {
             }
         }
     }
+#ifndef __MWERKS__
+    OSRestoreInterrupts(fzgx_irq);
+#endif
 }
 
 #define SND_ALLOC(dst, sz) { BOOL en = OSDisableInterrupts(); dst = fn_80008E34(lbl_801A6410, sz); OSRestoreInterrupts(en); }
@@ -590,6 +602,9 @@ s32 fn_80065F34(char *name, u32 slot) {
 static inline s32 inline_fn_80065D70(u32 arg0) {
     s32 ret;
     u32 i;
+#ifndef __MWERKS__
+    BOOL fzgx_irq = OSDisableInterrupts(); /* host: keep the AX callback out of the unload */
+#endif
 
     ret = 0;
     if (arg0 >= 16) {
@@ -616,6 +631,9 @@ static inline s32 inline_fn_80065D70(u32 arg0) {
     } else {
         ret = -2;
     }
+#ifndef __MWERKS__
+    OSRestoreInterrupts(fzgx_irq);
+#endif
     return ret;
 }
 
@@ -1105,6 +1123,9 @@ void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4, uptr arg5) {
     u32 i;
     u32 j;
     u32 k;
+#ifndef __MWERKS__
+    BOOL fzgx_irq = OSDisableInterrupts(); /* host: the AX callback must not see the tables half-reset */
+#endif
 
     lbl_801A6C80->outCount = 0;
     lbl_801A6C80->inCount = 0;
@@ -1202,6 +1223,9 @@ void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4, uptr arg5) {
     }
 
     fn_8006A1F8();
+#ifndef __MWERKS__
+    OSRestoreInterrupts(fzgx_irq);
+#endif
 }
 
 const s16 *const lbl_801A7348 = lbl_80092D40;
@@ -1556,7 +1580,7 @@ void fn_8006953C(u32 cmd) {
         if (d == NULL) {
             continue;
         }
-        p = (u32 *)(d + 0x24);
+        p = (u32 *)(d + SND_BANK_OFS(0x24));
         ofs = 4;
         tbl = (u8 *)(FZGX_BE32_LOAD(p) + (uptr)d);
         for (j = 0; j <= tbl[0]; ofs += 4, j++) {

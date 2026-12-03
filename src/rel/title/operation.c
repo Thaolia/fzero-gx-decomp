@@ -12,6 +12,7 @@
 #include "game/vec3.h"
 #include "fzgx_layout.h"
 #include "game/main_rel/car_types.h"
+#include "rel/title/title_snapshot.h"
 extern void fn_1_A2D84(u32);
 extern void fn_1_49410(void);
 extern void fn_1_495B0(u32);
@@ -3789,12 +3790,12 @@ void fn_8_8E00(void) {
                 save_a=machine->a; save_b=machine->b; save_c=machine->c; save_d=machine->d; save_e=machine->e; save_f=machine->f; save_g=machine->g;
                 TITLE_MACHINE_LOAD(machine, p160[0]);
                 machine->a=save_a; machine->b=save_b; machine->c=save_c; machine->d=save_d; machine->e=save_e; machine->f=save_f; machine->g=save_g;
-                fn_80008BA8(machine->b,(void *)p1CC[0][0],0xc0);
-                fn_80008BA8(machine->c,(void *)p1CC[0][1],0xc0);
-                fn_80008BA8(machine->d,(void *)p1CC[0][2],0xc0);
-                fn_80008BA8(machine->e,(void *)p1CC[0][3],0xc0);
-                fn_80008BA8(machine->f,(void *)p1A8[0],0x194);
-                fn_80008BA8(machine->g,(void *)p184[0],0x1fc);
+                TITLE_QUERY_LOAD(machine->b, p1CC[0][0]);
+                TITLE_QUERY_LOAD(machine->c, p1CC[0][1]);
+                TITLE_QUERY_LOAD(machine->d, p1CC[0][2]);
+                TITLE_QUERY_LOAD(machine->e, p1CC[0][3]);
+                TITLE_MOTION_LOAD(machine->f, p1A8[0]);
+                TITLE_PROGRESS_LOAD(machine->g, p184[0]);
                 fn_1_2C688(machine);
                 fn_1_985EC(machine);
                 lbl_1_bss_26C60();
@@ -4074,6 +4075,7 @@ void fn_8_988C(void) {
             }
             fn_1_458A0(&res, (void *)ctx->unk_8, (fn_1_45B2C(&res) + 31) & ~31, 0);
             fn_1_45850(&res);
+            TITLE_SNAPSHOT_CONVERT((void *)ctx->unk_8);
             base = ctx->unk_8;
             fn_80008BA8((void *)v160[0], (void *)base, 0x5a0);
             fn_80008BA8((void *)v184[0], (void *)(base + 0x5a0), 0x1fc);

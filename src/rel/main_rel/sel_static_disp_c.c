@@ -4891,7 +4891,7 @@ void fn_1_14E9E4(s16 arg0, void *arg1) {
 
 /* fzgx:begin fn_1_14EA74 */
 typedef struct {
-    u8 bytes[0x708];
+    u8 bytes[450 * sizeof(void *)];
 } Fn1_14EA74Blob;
 
 
@@ -4906,7 +4906,7 @@ char * fn_1_14EA74(s16 arg0, char *arg1, s16 arg2) {
     data = (((char *)&lbl_1_data_43E78));
     local = *(const Fn1_14EA74Blob *)lbl_1_rodata_A18C;
     base = local.bytes;
-    index = arg0 * 0x18 + arg2 * 4;
+    index = arg0 * (6 * sizeof(void *)) + arg2 * sizeof(void *);
     if ((s16)fn_1_14FE48(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)) < 2) {
         sprintf(arg1, (const char *)FZGX_DATA_STR(data, 0x242c, lbl_1_data_462A4, 0),
                 fn_1_14FDAC(*(void **)(base + index), (void *)FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0), 0, first));
@@ -5010,7 +5010,7 @@ char *fn_1_14ED00(s16 arg0, char *arg1, s16 arg2) {
 
 /* fzgx:begin fn_1_14EE00 */
 typedef struct {
-    u32 word[60];
+    uptr word[60];
 } Table240;
 
 char lbl_1_data_462B8[3] = "A+";
@@ -5048,7 +5048,7 @@ sptr fn_1_14EE00(s16 arg0, void *arg1, s16 arg2) {
         break;
     }
 
-    strcpy( arg1, ((void *)*(uptr *)((u8 *)table + arg0 * 24 + arg2 * 4)));
+    strcpy( arg1, ((void *)*(uptr *)((u8 *)table + arg0 * (6 * sizeof(void *)) + arg2 * sizeof(void *))));
     return (sptr)arg1;
 }
 /* fzgx:end fn_1_14EE00 */

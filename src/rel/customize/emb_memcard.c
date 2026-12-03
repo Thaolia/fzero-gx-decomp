@@ -1707,12 +1707,12 @@ void fn_3_D9A0(void) {
     }
     {
     v68 = p_arrow->unk_1E;
-    index = v68 << 2;
+    index = v68 * sizeof(void *);
     v66 = 65535;
     fade = v1;
     p_lbl_1_rodata_26F8 = (u8 *)&(*(u8 (*)[])&lbl_1_rodata_26F8);
     p_lbl_3_bss_87000 = (struct fn_3_D9A0_lbl_3_bss_87000 *)&lbl_3_bss_87000;
-    for (; (start = p_arrow->unk_1E), v68 < start + 9; index += 4, v68++) {
+    for (; (start = p_arrow->unk_1E), v68 < start + 9; index += sizeof(void *), v68++) {
         loc_8 = *(FontDrawPacket *)p_lbl_1_rodata_26F8;
         v67 = v68 - start;
         n = v67 * 62;

@@ -4031,7 +4031,7 @@ static void fn_1_D0428_course_name(f32 alpha) {
     d = (232.0f - lbl_1_data_3D558) * 0.04;
     lbl_1_data_3D558 = lbl_1_data_3D558 + d;
     course = CLAMP(fn_1_7B054(), 0, 110); /* 111 courses x 6 languages of name pointers */
-    fn_1_CFCA4(lbl_1_data_3D558, 210.0f, ((const char **)(lbl_1_data_2BD54 + course * 0x18))[lbl_801A66B4], alpha);
+    fn_1_CFCA4(lbl_1_data_3D558, 210.0f, ((const char **)(lbl_1_data_2BD54 + course * (6 * sizeof(void *))))[lbl_801A66B4], alpha);
 }
 /* fzgx:end fn_1_CFB28 */
 

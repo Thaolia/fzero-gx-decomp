@@ -8,13 +8,41 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_6C840: .bss size 0x4, 4 refs from avline.c
-extern u32 lbl_1_bss_6C840;
+extern struct AvLine *lbl_1_bss_6C840;
 
 // lbl_1_bss_6C844: .bss size 0x2, 3 refs from avline.c
 extern u16 lbl_1_bss_6C844;
 
-// lbl_1_bss_6C848: .bss size 0x2, 3 refs from avline.c
-extern u8 lbl_1_bss_6C848;
+// lbl_1_bss_6C848: .bss size 0x4, 0 refs from avline.c
+#ifndef FZGX_TYPEDEF_Obj_1_bss_6C848_Target
+#define FZGX_TYPEDEF_Obj_1_bss_6C848_Target
+typedef struct {
+    u8 unk_0;  // 22 loads, 20 stores
+    u8 pad_1[0x1];
+    u16 unk_2;  // 0 loads, 18 stores
+    s16 unk_4;  // 8 loads, 18 stores
+    u8 pad_6[0x2];
+    u32 unk_8;  // 5 loads, 2 stores
+    s16 unk_C;  // 17 loads, 0 stores
+    u8 pad_E[0x2];
+    u32 unk_10;  // 2 loads, 1 stores
+    u8 pad_14[0x4];
+    s16 unk_18;  // 1 loads, 0 stores
+    u16 unk_1A;  // 4 loads, 0 stores
+    u8 pad_1C[0x18];
+    u32 unk_34;  // 1 loads, 0 stores
+    u32 unk_38;  // 1 loads, 0 stores
+    u32 unk_3C;  // 1 loads, 0 stores
+    u32 unk_40;  // 1 loads, 0 stores
+    u32 unk_44;  // 1 loads, 0 stores
+    u8 pad_48[0x18];
+    u32 unk_60;  // 0 loads, 1 stores
+    u32 unk_64;  // 0 loads, 1 stores
+    u32 unk_68;  // 0 loads, 1 stores
+    u8 pad_6C[0x7C];
+} Obj_1_bss_6C848_Target;
+#endif
+extern Obj_1_bss_6C848_Target *lbl_1_bss_6C848;  // array of 0xE8-byte records
 
 // lbl_1_data_1D514: .data size 0x114, 3 refs from avline.c (own data block)
 extern u8 lbl_1_data_1D514[0x114];

@@ -1,4 +1,7 @@
 #include "types.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
+#include "rel/customize/customize_slot.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
@@ -642,21 +645,25 @@ typedef GameLink fn_1_131C08_Arg0_t;
 
 typedef struct {
     u8 unk_0[0x40F0];
-    u32 unk_40F0;
-    u8 pad_40F4[0xC];
+    uptr unk_40F0;  /* a pointer (the texture descriptor), 8 bytes on LP64 */
+    u8 pad_40F4[0x4100 - 0x40F0 - sizeof(uptr)];
 } Sig_fn_1_FCFA4_CasEntry;
 typedef struct Sig_fn_1_FCFA4_CasObj {
     Car *unk_0;
     u8 unk_4;
     u8 pad_5[7];
     u32 unk_C;
-    u8 pad_10[0x10];
+    u8 pad_10[0x10 - (sizeof(Car *) - 4)];
     Sig_fn_1_FCFA4_CasEntry entries[4];
+#if !FZGX_RETAIL_LAYOUT
+    u8 pad_10420[8];  /* CustomizeMachineSlot's callbacks follow its 4-byte-aligned pad on LP64 */
+#endif
     s32 (*unk_10420)(void);
     s32 (*unk_10424)(struct Sig_fn_1_FCFA4_CasObj *);
-    u8 pad_10428[4];
+    void *pad_10428;
     void (*unk_1042C)(struct Sig_fn_1_FCFA4_CasObj *, Sig_fn_1_FCFA4_CasEntry *);
 } Sig_fn_1_FCFA4_CasObj;
+typedef char cas_obj_slot_check[(LAYOUT_OFFSETOF(Sig_fn_1_FCFA4_CasObj, unk_1042C) == LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_1042C) && LAYOUT_OFFSETOF(Sig_fn_1_FCFA4_CasObj, entries[1].unk_40F0) == 0x4110 + 0x4100) ? 1 : -1];
 
 extern int fn_1_D6698(void);
 extern int fn_1_D66B0(void);

@@ -996,6 +996,11 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         return;
     }
 
+#ifndef __MWERKS__
+    /* Host: publish note/hdr before state so a concurrent voice walk never sees an active voice without them. */
+    lbl_801A6C80->voice[voice].note = note;
+    lbl_801A6C80->voice[voice].hdr = hdr;
+#endif
     if (lbl_801A6C80->slot[arg1].unk_1 & 1) {
         lbl_801A6C80->voice[voice].state = 2;
     } else {
@@ -1314,6 +1319,10 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     if (wave->stereo == 1) {
         voice2 = fn_8006496C(prio);
         if (voice2 != -1) {
+#ifndef __MWERKS__
+            lbl_801A6C80->voice[voice2].note = lbl_801A6C80->voice[voice].note;
+            lbl_801A6C80->voice[voice2].hdr = lbl_801A6C80->voice[voice].hdr;
+#endif
             lbl_801A6C80->voice[voice2].state = lbl_801A6C80->voice[voice].state;
             lbl_801A6C80->voice[voice2].time = lbl_801A6C80->voice[voice].time;
             lbl_801A6C80->voice[voice2].slot = lbl_801A6C80->voice[voice].slot;

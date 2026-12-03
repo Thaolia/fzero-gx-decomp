@@ -1,5 +1,8 @@
 {
  "lbl_801A6D38": {
   "type": "uptr"
+ },
+ "lbl_801A6C80": {
+  "type": "struct SndState *"
  }
 }

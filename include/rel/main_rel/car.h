@@ -16,12 +16,8 @@ extern u32 lbl_1_data_209C0;
 // lbl_1_data_1FFF0: .data size 0xC, 10 refs from car.c (own data block)
 extern u8 lbl_1_data_1FFF0[0xC];
 
-// lbl_1_bss_6D83C: .bss size 0xE, 8 refs from car.c
-typedef struct {
-    u32 unk_0;  // 8 loads, 0 stores
-    u8 pad_4[0xA];
-} Obj_1_bss_6D83C;
-extern Obj_1_bss_6D83C lbl_1_bss_6D83C;
+// lbl_1_bss_6D83C: .bss size 0x4, 8 refs from car.c
+extern struct Car *lbl_1_bss_6D83C;
 
 // lbl_1_bss_6D84A: .bss size 0x6, 8 refs from car.c
 extern u8 lbl_1_bss_6D84A;

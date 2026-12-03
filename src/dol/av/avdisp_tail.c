@@ -82,7 +82,7 @@ extern u32 lbl_801A6D9C;
 extern uptr lbl_801A6D00;
 extern void **lbl_801A6DA4;
 extern uptr lbl_801A6DA8;
-extern f32 lbl_8019F130[7];
+extern f32 lbl_8019F130[4];
 extern f32 lbl_801A74A8;
 extern struct fn_80078D60_gx_T *gx;
 extern u32 lbl_801A6628[2];

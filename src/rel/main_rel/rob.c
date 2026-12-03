@@ -675,7 +675,7 @@ typedef struct CarInitEvent {
     u8 pade[0xa];
     s16 index;
     u8 pad1a[0x1e];
-    CarRuntime *runtime;
+    u32 runtime; /* 32-bit handle, as in car.c */
     u8 pad3c[0xac];
 } CarInitEvent;
 
@@ -6945,7 +6945,7 @@ void fn_1_956EC(s32 id, u32 mask) {
     char buf[64];
 
     off = id * 4;
-    name = *(char **)((u8 *)lbl_1_data_20D1C + off);
+    name = *(char **)((u8 *)lbl_1_data_20D1C + off / 4 * sizeof(char *));
     fn_1_12AB38((void *)"motion");
     sprintf(buf, "%s.skl", name);
     fn_1_465D0(buf, 1);

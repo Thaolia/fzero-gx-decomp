@@ -1112,7 +1112,7 @@ extern f32 lbl_1_bss_26304[4];
 extern u8 lbl_1_bss_26B04[4];
 extern u8 lbl_1_bss_38200;
 extern u16 lbl_1_bss_50EC[4];
-extern u8 lbl_1_bss_5138[260];
+extern u8 lbl_1_bss_5138[0xEC];
 extern u8 lbl_1_bss_718E0[];
 extern u8 lbl_1_bss_8B5F0;
 extern u8 lbl_1_bss_8B5F1;
@@ -2727,7 +2727,7 @@ void fn_1_145C6C(s32 mode, Row_145C6C *row) {
                 fn_1_496FC((left + width), 70.0f);
                 fn_1_4AE0C("]");
             }
-            text = (const char *)((uptr *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
+            text = (const char *)((uptr *)(lbl_1_data_2BD54 + idx * (6 * sizeof(void *))))[lbl_801A66B4];
             width += 18;
             fn_1_494DC(0x2a);
             fn_1_4955C(0.5f, 0.5f);
@@ -2851,7 +2851,7 @@ void fn_1_1461C8(s32 mode, u32 index) {
         width += fn_1_4B068(text);
         width += 10;
 
-        text = (const char *)((uptr *)(lbl_1_data_2BD54 + idx * 0x18))[lbl_801A66B4];
+        text = (const char *)((uptr *)(lbl_1_data_2BD54 + idx * (6 * sizeof(void *))))[lbl_801A66B4];
         fn_1_49410();
         fn_1_494DC(0x2a);
         fn_1_4955C(0.5833333134651184f, 0.5833333134651184f);

@@ -2444,8 +2444,8 @@ void fn_3_1F81C(void) {
     i = 0;
     obj = (fn_3_1F81C_CustomizeObject *)FZGX_MMU_ADDR((*(fn_3_1F81C_CustomizeRoot *)&lbl_1_bss_38460).manager->slot->object);
     entry = obj->entries;
-    for (; i < obj->count; i++, entry++) {
-        if (entry->flags & 0x20000) {
+    for (; i < FZGX_BE16_FIELD(obj->count); i++, entry++) {
+        if (FZGX_BE32_FIELD(entry->flags) & 0x20000) {
             fn_1_56018(1);
             lbl_8006D784(&(*(fn_3_1F81C_CustomizeObject * *)&lbl_801A6D00)->pad2[0]);
             n = lbl_801A66A0;
@@ -2814,8 +2814,8 @@ s32 fn_3_1FF7C(void) {
 
     model = (Fn3_1FF7C_Model *)FZGX_MMU_ADDR(*(u32 *)(*(u8 **)((*(struct fn_3_1FF7C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8)));
     entries = model->entries;
-    for (i = 0; i < model->count; i++, entries++) {
-        if (entries->flags & 0x20000) {
+    for (i = 0; i < FZGX_BE16_FIELD(model->count); i++, entries++) {
+        if (FZGX_BE32_FIELD(entries->flags) & 0x20000) {
             fn_1_56018(1);
             lbl_8006D784(&(*(Fn3_1FF7C_Mtx **)&lbl_801A6D00)->pos);
             (*(Fn3_1FF7C_Mtx **)&lbl_801A6D00)->unk_6C = 1.0f -
@@ -3328,8 +3328,8 @@ static inline void fn_3_20B3C_model(void) {
 
     model = (fn_3_20B3C_Model *)FZGX_MMU_ADDR(*(u32 *)(*(u8 **)((*(struct fn_3_20B3C_Bss38460 *)&lbl_1_bss_38460).unk_C + 8)));
     entries = model->unk_40;
-    for (j = 0; j < model->unk_18; j++, entries++) {
-        if (entries->unk_0 & 0x20000) {
+    for (j = 0; j < FZGX_BE16_FIELD(model->unk_18); j++, entries++) {
+        if (FZGX_BE32_FIELD(entries->unk_0) & 0x20000) {
             fn_1_56018(1);
             lbl_8006D784(&(*(fn_3_20B3C_Mtx **)&lbl_801A6D00)->unk_60);
             (*(fn_3_20B3C_Mtx **)&lbl_801A6D00)->unk_6C = 1.0f -
@@ -9852,8 +9852,8 @@ void fn_3_2C290(fn_3_2C290_Arg *arg0) {
     if (fn_3_2C290__lbl_3_bss_A248C__fzgx_offset_8 >= -1) {
         model = (fn_3_2C290_Model *)FZGX_MMU_ADDR(*(*(fn_3_2C290_Bss38460 *)&lbl_1_bss_38460).holder->model);
         entry = model->entries;
-        for (i = 0; i < model->count; i++, entry++) {
-            if (entry->flags & 0x20000) {
+        for (i = 0; i < FZGX_BE16_FIELD(model->count); i++, entry++) {
+            if (FZGX_BE32_FIELD(entry->flags) & 0x20000) {
                 fn_1_56018(1);
                 lbl_8006D784((*(fn_3_2C290_Fx **)&lbl_801A6D00)->unk_60);
                 (*(fn_3_2C290_Fx **)&lbl_801A6D00)->unk_6C = 1.0f - lbl_8006D188((s32)(182.04445f * (lbl_801A66A0 % 180)) + 0x4000);

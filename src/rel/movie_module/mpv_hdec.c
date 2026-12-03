@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "sofdec/mpv.h"
 #include "sofdec/sj.h"
 #include "sofdec/mpvabdec.h"
@@ -159,14 +160,14 @@ void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
  v0 = (uptr)arg0->header_chunk.data;
  v1 = (u8 *)(v0 & ~3);
  v2 = (u32)(((u8 *)v0 - v1) << 3);
- v5 = *(u32 *)v1;
- v6 = *(u32 *)(v1 + 4);
+ v5 = FZGX_BE32_LOAD(v1);
+ v6 = FZGX_BE32_LOAD(v1 + 4);
  v1 += 8;
  v5 <<= v2;
  if ((s32)v2 >= 32) {
   v2 -= 32;
   v5 = v6 << v2;
-  v6 = *(u32 *)v1;
+  v6 = FZGX_BE32_LOAD(v1);
   v1 += 4;
  }
  if ((s32)v2 != 0) {
@@ -176,7 +177,7 @@ void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
   v0 = v5;
   v8 = v6;
  }
- v9 = *(u32 *)v1;
+ v9 = FZGX_BE32_LOAD(v1);
  v1 += 4;
  arg0->macroblock_index = (((v0 & 0xff) - 1) * arg0->condition_state.decoder.picture.macroblocks_per_row) - 1;
  if ((s32)v2 >= 27) {
@@ -190,7 +191,7 @@ void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
    v8 = v9;
    arg0->quantizer_scale = v15;
   }
-  v9 = *(u32 *)v1;
+  v9 = FZGX_BE32_LOAD(v1);
   v1 += 4;
  } else {
   v16 = v8 >> 27;
@@ -214,7 +215,7 @@ void fn_12_ABDC(MPVContext_u1 *arg0, SJ *arg1)
   if ((s32)v2 >= 32) {
    v2 -= 32;
    v8 = v9 << v2;
-   v9 = *(u32 *)v1;
+   v9 = FZGX_BE32_LOAD(v1);
    v1 += 4;
   } else {
    v8 <<= 9;
@@ -520,7 +521,7 @@ static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[2][5] = {  /* fzgx-
             dst = current >> (32 - (n));                        \
             current = next;                                     \
         }                                                       \
-        next = *p++;                                            \
+        next = FZGX_BE32_LOAD(p++);                                            \
     } else {                                                    \
         dst = current >> (32 - (n));                            \
         current <<= (n);                                        \
@@ -530,7 +531,7 @@ static MPVFunc const fn_12_AE70__fzgx_pool_init_fzgx_tbl_854[2][5] = {  /* fzgx-
 #define SKIP_BIT()                                              \
     if (shift == 31) {                                          \
         current = next;                                         \
-        next = *p++;                                            \
+        next = FZGX_BE32_LOAD(p++);                                            \
         shift = 0;                                              \
     } else {                                                    \
         current <<= 1;                                          \
@@ -558,12 +559,12 @@ s32 fn_12_B598(MPVContext_u1 *ctx, SJ *movie) {
     movie->interface->get_chunk(movie, 1, 0x7fffffff, &ctx->header_chunk);
     p = (u32 *)((uptr)ctx->header_chunk.data & ~3);
     shift = (s32)((ctx->header_chunk.data - (u8 *)p) * 8);
-    word = p[1];
+    word = FZGX_BE32_LOAD(p + 1);
     p += 2;
-    if (shift >= 32) { word = *p++; shift -= 32; }
+    if (shift >= 32) { word = FZGX_BE32_LOAD(p); p++; shift -= 32; }
     cur = word;
     if (shift != 0) cur = word << shift;
-    next = *p++;
+    next = FZGX_BE32_LOAD(p++);
     current = cur;
 
     GET_BITS(10, ctx->condition_state.decoder.picture.temporal_reference)
@@ -617,7 +618,7 @@ s32 fn_12_B598(MPVContext_u1 *ctx, SJ *movie) {
         if (shift >= 32) {
             shift -= 32;
             current = next << shift;
-            next = *p++;
+            next = FZGX_BE32_LOAD(p++);
         } else {
             current <<= 9;
         }
@@ -659,18 +660,18 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     arg0->condition_state.decoder.picture.group_count = arg0->condition_state.decoder.picture.group_count + 1;
     sj->interface->get_chunk(sj, 1, 0x7FFFFFFF, &arg0->header_chunk);
     v1 = (((~0x3) & ((uptr)arg0->header_chunk.data)));
-    v2 = *(u32 *)((u8 *)v1 + 4);
+    v2 = FZGX_BE32_LOAD((u8 *)v1 + 4);
     v3 = (s32)((arg0->header_chunk.data - (u8 *)v1) << 3);
     v1 = v1 + 8;
     if (v3 >= 32) {
-    v2 = *(u32 *)((u8 *)v1 + 0);
+    v2 = FZGX_BE32_LOAD((u8 *)v1 + 0);
     v1 = v1 + 4;
     v3 -= 32;
     }
     if (v3 != 0) {
     v2 = (v2 << v3);
     }
-    v4.value = *(u32 *)((u8 *)v1 + 0);
+    v4.value = FZGX_BE32_LOAD((u8 *)v1 + 0);
     v1 = v1 + 4;
     if (v3 >= 7) {
     v3 -= 7;
@@ -682,7 +683,7 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     v6 = ((u32)v2 >> 7);
     v5 = v4.value;
     }
-    v4.value = *(u32 *)((u8 *)v1 + 0);
+    v4.value = FZGX_BE32_LOAD((u8 *)v1 + 0);
     v1 = v1 + 4;
     } else {
     v6 = ((u32)v2 >> 7);
@@ -744,7 +745,7 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
             dst = current >> (32 - (n));                        \
             current = next;                                     \
         }                                                       \
-        next = *p++;                                            \
+        next = FZGX_BE32_LOAD(p++);                                            \
     } else {                                                    \
         dst = current >> (32 - (n));                            \
         current <<= (n);                                        \
@@ -755,7 +756,7 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     dst = current >> 31;                                        \
     if (shift == 31) {                                          \
         current = next;                                         \
-        next = *p++;                                            \
+        next = FZGX_BE32_LOAD(p++);                                            \
         shift = 0;                                              \
     } else {                                                    \
         current <<= 1;                                          \
@@ -766,7 +767,7 @@ s32 fn_12_B9E8(MPVContext_u1 *arg0, SJ *stream) {
     if (shift >= 32) {                                          \
         shift -= 32;                                            \
         current = next << shift;                                \
-        next = *p++;                                            \
+        next = FZGX_BE32_LOAD(p++);                                            \
     } else {                                                    \
         current <<= (n);                                        \
     }
@@ -802,16 +803,17 @@ int fn_12_BBC0(MPVContext_u1 *context, SJ *stream) {
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
     p = (u32 *)((uptr)context->header_chunk.data & ~3);
     shift = (s32)((context->header_chunk.data - (u8 *)p) * 8);
-    word = p[1];
+    word = FZGX_BE32_LOAD(p + 1);
     p += 2;
     if (shift >= 32) {
-        word = *p++;
+        word = FZGX_BE32_LOAD(p);
+        p++;
         shift -= 32;
     }
     if (shift != 0) {
         word <<= shift;
     }
-    next = *p++;
+    next = FZGX_BE32_LOAD(p++);
     current = word;
 
     GET_BITS(12, context->condition_state.decoder.picture.width)
@@ -1033,12 +1035,12 @@ static inline void mpvhdec_ConsumeDelim(MPVContext_u1 *context, SJ *stream) {
     u8 *cursor;
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
     p = (u32 *)((uptr)context->header_chunk.data & ~3);
-    initial = p[1];
+    initial = FZGX_BE32_LOAD(p + 1);
     bits = (s32)((context->header_chunk.data - (u8 *)p) * 8);
     p += 2;
     if (bits >= 32) {
         bits -= 32;
-        initial = *p++;
+        initial = FZGX_BE32_LOAD(p++);
     }
     if (bits) {
         initial <<= bits;
@@ -1061,12 +1063,12 @@ static inline void mpvhdec_ConsumeUserData(MPVContext_u1 *context, SJ *stream) {
     u8 *cursor;
     stream->interface->get_chunk(stream, 1, 0x7FFFFFFF, &context->header_chunk);
     p = (u32 *)((uptr)context->header_chunk.data & ~3);
-    initial = p[1];
+    initial = FZGX_BE32_LOAD(p + 1);
     bits = (s32)((context->header_chunk.data - (u8 *)p) * 8);
     p += 2;
     if (bits >= 32) {
         bits -= 32;
-        initial = *p++;
+        initial = FZGX_BE32_LOAD(p++);
     }
     if (bits) {
         initial <<= bits;

@@ -119,11 +119,6 @@ typedef struct {
     u8 pad_9[0x17];
 } Slot_12C110;
 
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
 typedef struct { s32 v[41]; } Tbl;
 
 typedef struct MappingTable {
@@ -1824,9 +1819,9 @@ void fn_1_12C524(void *arg) {
             q = p;
             while (j.value < 4) {
                 if (CAR_AT(s16, p, cv) % 4 != j.value) {
-                    if (CAR_AT(struct Sig_fn_80071718_fn_80071718_Arg0 *, q, tex)) {
-                        fn_80071718( (void *)(struct Sig_fn_80071718_fn_80071718_Arg0 *)(CAR_AT(struct Sig_fn_80071718_fn_80071718_Arg0 *, q, tex)));
-                        CAR_AT(struct Sig_fn_80071718_fn_80071718_Arg0 *, q, tex) = 0;
+                    if (CAR_AT(void *, q, tex)) {
+                        fn_80071718(CAR_AT(void *, q, tex));
+                        CAR_AT(void *, q, tex) = 0;
                     }
                 }
                 q += sizeof(void *);

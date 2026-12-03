@@ -10,13 +10,20 @@
 #include "version.h"
 #include "dolphin/arq.h"
 
-/* PAL's bank header keeps the level table offset 0x40 bytes later than USA and Japan. */
+/* PAL's bank header keeps every field 0x40 bytes later than USA and Japan (levelOffset 0x20 -> 0x60,
+ * waveOffset 0x38 -> 0x78; the raw offsets read by the sound command code move the same way). */
+#if VERSION == VERSION_PAL
+#define SND_BANK_OFS(off) ((off) + 0x40)
+#else
+#define SND_BANK_OFS(off) (off)
+#endif
+
 typedef struct SndBank {
 #if VERSION == VERSION_PAL
-    u8 pad_0[0x38];
-    u32 waveOffset;
-    u8 pad_3C[0x60 - 0x3C];
+    u8 pad_0[0x60];
     u32 levelOffset;
+    u8 pad_64[0x78 - 0x64];
+    u32 waveOffset;
 #else
     u8 pad_0[0x20];
     u32 levelOffset;

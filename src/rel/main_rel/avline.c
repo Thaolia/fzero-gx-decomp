@@ -45,7 +45,7 @@ typedef struct AvLineDraw {
 } AvLineDraw;
 
 /* A queued line strip (0x104 bytes). */
-typedef struct {
+typedef struct AvLine {
     u16 zMode;
     u16 count;
     AvVertex verts[16];

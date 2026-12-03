@@ -647,12 +647,19 @@
    "494": "uptr",
    "498": "uptr",
    "49C": "uptr"
-  }
+  },
+  "extern_target": "struct CarBody"
  },
  "lbl_1_bss_6C7A4": {
   "fields": {
    "20": "uptr",
    "24": "uptr"
   }
+ },
+ "lbl_1_bss_6D83C": {
+  "type": "struct Car *"
+ },
+ "lbl_1_bss_6C840": {
+  "type": "struct AvLine *"
  }
 }
