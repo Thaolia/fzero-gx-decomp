@@ -5827,8 +5827,8 @@ void fn_1_9CD6C(void *arg0, f32 arg1) {
 
 /* fzgx:begin fn_1_9CE1C */
 typedef struct {
-    u32 unk_00;
-    const char *name;
+    u32 unk_00; /* 32-bit resource handle */
+    u32 name;   /* 32-bit handle of the name string, see FZGX_MMU_ADDR */
 } fn_1_9CE1C_BurnerEntry;
 
 typedef struct {
@@ -5858,7 +5858,7 @@ void *fn_1_9CE1C(const char *arg0, s32 arg1) {
     case 0:
         count = table->count;
         while (count > 0) {
-            entry = entries->name;
+            entry = (const char *)FZGX_MMU_ADDR(entries->name);
             if (fn_8006FC5C(entry, arg0, (s32)strlen(arg0)) != 0) {
                 found = 1;
                 break;
@@ -5870,7 +5870,7 @@ void *fn_1_9CE1C(const char *arg0, s32 arg1) {
     case 1:
         count = table->count;
         while (count > 0) {
-            if (fn_8006FC1C(entries->name, arg0) != 0) {
+            if (fn_8006FC1C((const char *)FZGX_MMU_ADDR(entries->name), arg0) != 0) {
                 found = 1;
                 break;
             }
@@ -5881,7 +5881,7 @@ void *fn_1_9CE1C(const char *arg0, s32 arg1) {
     default:
         count = table->count;
         while (count > 0) {
-            entry = entries->name;
+            entry = (const char *)FZGX_MMU_ADDR(entries->name);
             entry_length = (s32)strlen(entry);
             input_length = (s32)strlen(arg0);
             if (input_length <= entry_length &&

@@ -7238,11 +7238,11 @@ static inline f32 beam_orient(BeamEffect *effect, BeamVec *startArg, BeamVec *en
 
 static inline void *beam_model(const char *name)
 {
-    void **res = fn_1_9CE1C(name, 1);
+    u32 *res = fn_1_9CE1C(name, 1);
     if (res == NULL) {
         fn_1_A8E78("nodeNULL");
     }
-    return *res;
+    return (void *)FZGX_MMU_ADDR(*res);
 }
 
 /* WARNING: compiler-diff device, not original code: without it +8 bytes */
