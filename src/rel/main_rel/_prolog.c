@@ -668,8 +668,16 @@ void fn_1_814(struct fn_1_814_Arg0 *arg0) {
     struct fn_1_814_Arg0 *v0;
     struct fn_1_814_Arg0 *w;
 
-    
+
+#ifdef __MWERKS__
     v0 = (struct fn_1_814_Arg0 *)((u8 *)"ja.gmo");
+#else
+    {
+        /* Host: retail writes the language over the literal (MWCC literals are writable); GCC's are read-only (M-115). */
+        static char name[] = "ja.gmo";
+        v0 = (struct fn_1_814_Arg0 *)name;
+    }
+#endif
     w = v0;
     w->unk_0 = arg0->unk_0;
     w->unk_1 = arg0->unk_1;
