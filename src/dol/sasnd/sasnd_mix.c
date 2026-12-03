@@ -14,6 +14,12 @@ extern f64 fn_80088578(f64 x);
 s32 fn_80069FCC(SndNote *note, u8 channel);
 
 static inline void stop_voice(u8 i) {
+#ifndef __MWERKS__
+    /* Host: obj NULL means the audio callback is releasing this slot on its own thread (M-114). */
+    if (lbl_801A6C80->voice[i].obj == NULL) {
+        return;
+    }
+#endif
     fn_80023168(lbl_801A6C80->voice[i].obj, 0);
     fn_80026D70(lbl_801A6C80->voice[i].obj);
     fn_80020ABC(lbl_801A6C80->voice[i].obj);

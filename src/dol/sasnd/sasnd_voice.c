@@ -9,6 +9,14 @@ extern unsigned long lbl_801A664C[];
 #define NAN (*(float *)lbl_801A6648)
 #define INFINITY (*(float *)lbl_801A664C)
 
+/* Host: the audio callback and the game thread both release voices (obj cleared before state, retail
+ * order); a slot whose obj is already NULL is being released on the other thread (M-112, M-114). */
+#ifdef __MWERKS__
+#define SND_HOST_VOICE_LIVE(i)
+#else
+#define SND_HOST_VOICE_LIVE(i) && lbl_801A6C80->voice[i].obj != NULL
+#endif
+
 extern f64 __frsqrte(f64);
 extern f64 __fabs(f64);
 
@@ -428,7 +436,7 @@ void fn_8005CBF4(u32 arg0) {
         if (arg0 + 0x60000000 == 256) {
             v7 = (u32)v3 * sizeof(SndVoice);
             v8 = (uptr)lbl_801A6C80 + v7;
-            if ((*(u8 *)(v8 + SND_OFS(voice[0].prio)) & 0x80) == 0 && *(u8 *)(v8 + SND_OFS(voice[0].state)) != 255) {
+            if ((*(u8 *)(v8 + SND_OFS(voice[0].prio)) & 0x80) == 0 && *(u8 *)(v8 + SND_OFS(voice[0].state)) != 255 SND_HOST_VOICE_LIVE(v3)) {
                 fn_80023168(*(void **)(v8 + SND_OFS(voice[0].obj)), 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
@@ -456,7 +464,7 @@ void fn_8005CBF4(u32 arg0) {
         else if (arg0 + 0x60000000 == 512) {
             v14 = (u32)v3 * sizeof(SndVoice);
             v15 = (uptr)lbl_801A6C80 + v14;
-            if (*(u8 *)(v15 + SND_OFS(voice[0].state)) == 1 && *(u8 *)(v15 + SND_OFS(voice[0].state)) != 255) {
+            if (*(u8 *)(v15 + SND_OFS(voice[0].state)) == 1 && *(u8 *)(v15 + SND_OFS(voice[0].state)) != 255 SND_HOST_VOICE_LIVE(v3)) {
                 fn_80023168(*(void **)(v15 + SND_OFS(voice[0].obj)), 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
@@ -485,7 +493,7 @@ void fn_8005CBF4(u32 arg0) {
             v21 = (u32)v3 * sizeof(SndVoice);
             v22 = (uptr)lbl_801A6C80 + v21;
             v19 = lbl_801A6C80->voice[v3].state;
-            if (v19 == 2 && (lbl_801A6C80->voice[v3].prio & 0x80) == 0 && v19 != 255) {
+            if (v19 == 2 && (lbl_801A6C80->voice[v3].prio & 0x80) == 0 && v19 != 255 SND_HOST_VOICE_LIVE(v3)) {
                 fn_80023168(lbl_801A6C80->voice[v3].obj, 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
@@ -513,7 +521,7 @@ void fn_8005CBF4(u32 arg0) {
         else if (arg0 + 0x60000000 == 4352) {
             v28 = (u32)v3 * sizeof(SndVoice);
             v29 = (uptr)lbl_801A6C80 + v28;
-            if ((*(u32 *)(v29 + SND_OFS(voice[0].time)) & 0xF) == v2 && (*(u8 *)(v29 + SND_OFS(voice[0].prio)) & 0x80) == 0 && *(u8 *)(v29 + SND_OFS(voice[0].state)) != 255) {
+            if ((*(u32 *)(v29 + SND_OFS(voice[0].time)) & 0xF) == v2 && (*(u8 *)(v29 + SND_OFS(voice[0].prio)) & 0x80) == 0 && *(u8 *)(v29 + SND_OFS(voice[0].state)) != 255 SND_HOST_VOICE_LIVE(v3)) {
                 fn_80023168(*(void **)(v29 + SND_OFS(voice[0].obj)), 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
@@ -542,7 +550,7 @@ void fn_8005CBF4(u32 arg0) {
             v35 = (u32)v3 * sizeof(SndVoice);
             v36 = (uptr)lbl_801A6C80 + v35;
             v33 = lbl_801A6C80->voice[v3].state;
-            if (v33 == 1 && (lbl_801A6C80->voice[v3].time & 0xF) == v2 && v33 != 255) {
+            if (v33 == 1 && (lbl_801A6C80->voice[v3].time & 0xF) == v2 && v33 != 255 SND_HOST_VOICE_LIVE(v3)) {
                 fn_80023168(lbl_801A6C80->voice[v3].obj, 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
@@ -571,7 +579,7 @@ void fn_8005CBF4(u32 arg0) {
             v42 = (u32)v3 * sizeof(SndVoice);
             v43 = (uptr)lbl_801A6C80 + v42;
             v40 = lbl_801A6C80->voice[v3].state;
-            if (v40 == 2 && (lbl_801A6C80->voice[v3].time & 0xF) == v2 && (lbl_801A6C80->voice[v3].prio & 0x80) == 0 && v40 != 255) {
+            if (v40 == 2 && (lbl_801A6C80->voice[v3].time & 0xF) == v2 && (lbl_801A6C80->voice[v3].prio & 0x80) == 0 && v40 != 255 SND_HOST_VOICE_LIVE(v3)) {
                 fn_80023168(lbl_801A6C80->voice[v3].obj, 0);
                 fn_80026D70(lbl_801A6C80->voice[v3].obj);
                 fn_80020ABC(lbl_801A6C80->voice[v3].obj);
@@ -796,7 +804,7 @@ static inline void StereoLevels(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *ar
 }
 
 static inline void KillVoice(u32 arg0) {
-    if (lbl_801A6C80->voice[arg0].state != 0xFF) {
+    if (lbl_801A6C80->voice[arg0].state != 0xFF SND_HOST_VOICE_LIVE(arg0)) {
         fn_80023168(lbl_801A6C80->voice[arg0].obj, 0);
         fn_80026D70(lbl_801A6C80->voice[arg0].obj);
         fn_80020ABC(lbl_801A6C80->voice[arg0].obj);
@@ -1512,7 +1520,7 @@ fn_80020CB0(lbl_801A6C80->voice[index].obj, lbl_801A6C80->voice[index].prio);
 }
 
 void fn_8005FCD8(u32 arg0) {
-    if (lbl_801A6C80->voice[arg0].state != 0xFF) {
+    if (lbl_801A6C80->voice[arg0].state != 0xFF SND_HOST_VOICE_LIVE(arg0)) {
         fn_80023168(lbl_801A6C80->voice[arg0].obj,
                     0);
         fn_80026D70(lbl_801A6C80->voice[arg0].obj);
