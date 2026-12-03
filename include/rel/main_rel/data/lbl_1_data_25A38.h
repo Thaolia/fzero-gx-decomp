@@ -2,18 +2,8 @@
 #define DATA_LBL_1_DATA_25A38_H
 
 #include "types.h"
+#include "rel/main_rel/rob_car.h"
 
-typedef struct {
-    u32 at_0;
-    u8 *at_4;
-    u8 *at_8;
-    u32 at_C;
-    u32 at_10;
-    u32 at_14;
-    u32 at_18;
-    u32 at_1C;
-    u32 at_20;
-} Data_lbl_1_data_25A38;
-extern Data_lbl_1_data_25A38 lbl_1_data_25A38;
+extern Part92554 lbl_1_data_25A38[1];
 
 #endif
