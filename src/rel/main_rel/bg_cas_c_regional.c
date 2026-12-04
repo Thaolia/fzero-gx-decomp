@@ -1053,25 +1053,34 @@ typedef struct {
 } FD844_Src;                /* 0x2060 bytes */
 
 /* The slot's trailing fields spill into the first 0x20 bytes of the next slot, which hold nothing
-   else (its Texture starts at +0x20). With 8-byte pointers they must still end before that. */
-#if FZGX_RETAIL_LAYOUT
-#define FD844_SLOT_FIELDS 0x4104
-#else
-#define FD844_SLOT_FIELDS 0x4100
-#endif
-
+   else (its Texture starts at +0x20). The two scales and the texture descriptor stay where retail has
+   them (+0x4104, +0x4108, +0x4110: the colour pass reads them there); with 8-byte pointers the 0x4120
+   limit leaves no room for obj, which nothing reads (retail only stores it at 0x410C), so the host
+   does not keep it. */
 typedef struct {
     u8 pad_0[0x40];
     u8 texobj[0x20];        /* 0x40 */
     u8 pad_60[0x60];
     u8 mtx[0x30];           /* 0xC0 */
-    u8 pad_F0[FD844_SLOT_FIELDS - 0xF0];
+    u8 pad_F0[0x4104 - 0xF0];
     f32 unk_4104;
     f32 unk_4108;
+#if FZGX_RETAIL_LAYOUT
     FD844_Obj *obj;         /* 0x410C */
+#else
+    u8 pad_410C[4];
+#endif
     FD844_Tex *tex;         /* 0x4110 */
     void *sel;              /* 0x4114 */
 } FD844_Slot;
+CHECK_OFFSET_FIXED(FD844_Slot, unk_4104, 0x4104);
+CHECK_OFFSET_FIXED(FD844_Slot, unk_4108, 0x4108);
+CHECK_OFFSET_FIXED(FD844_Slot, tex, 0x4110);
+#if FZGX_RETAIL_LAYOUT
+#define FD844_STORE_OBJ(slot, o) ((slot)->obj = (o))
+#else
+#define FD844_STORE_OBJ(slot, o) ((void)(o))
+#endif
 
 typedef struct {
     FD844_Obj *obj;         /* 0x0 */
@@ -1148,7 +1157,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
             *(FD844_Tex **)((uptr)ctx + i * 0x4100 + (uptr)&((FD844_Slot *)0)->tex) = 0;
         } else {
             FD844_Vec up;
-            FD844_SLOT(ctx, i)->obj = ctx->obj;
+            FD844_STORE_OBJ(FD844_SLOT(ctx, i), ctx->obj);
             {
                 FD844_Vec up_init = {0.0f, 1.0f, 0.0f};
                 up = up_init;

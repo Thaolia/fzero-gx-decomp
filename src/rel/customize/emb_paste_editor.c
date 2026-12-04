@@ -2206,7 +2206,7 @@ typedef struct fn_3_11FF0_Bank {
     u16 unk_0;
     u8 pad_2[2];
     void *unk_4;
-    u32 *unk_8;
+    void **unk_8;
 } fn_3_11FF0_Bank;
 
 typedef struct fn_3_11FF0_Slots {
@@ -2217,6 +2217,18 @@ typedef struct fn_3_11FF0_Slots {
     void **items;
     u8 pad_24[0x1C];
 } fn_3_11FF0_Slots;
+
+/* a view of lbl_3_bss_87000 (PasteBanks): same size and members at the same offsets on every target,
+   and retail's layout wherever pointers are 4 bytes */
+CHECK_SIZE(fn_3_11FF0_Slots, 0x40);
+CHECK_OFFSET(fn_3_11FF0_Slots, flags, 0x1C);
+CHECK_OFFSET(fn_3_11FF0_Slots, items, 0x20);
+typedef char fn_3_11FF0_Slots_view[(sizeof(fn_3_11FF0_Slots) == sizeof(PasteBanks)
+    && sizeof(fn_3_11FF0_Bank) == sizeof(PasteBank)
+    && LAYOUT_OFFSETOF(fn_3_11FF0_Bank, unk_4) == LAYOUT_OFFSETOF(PasteBank, data)
+    && LAYOUT_OFFSETOF(fn_3_11FF0_Bank, unk_8) == LAYOUT_OFFSETOF(PasteBank, items)
+    && LAYOUT_OFFSETOF(fn_3_11FF0_Slots, flags) == LAYOUT_OFFSETOF(PasteBanks, flags)
+    && LAYOUT_OFFSETOF(fn_3_11FF0_Slots, items) == LAYOUT_OFFSETOF(PasteBanks, items)) ? 1 : -1];
 
 #ifdef __MWERKS__
 typedef struct fn_3_11FF0_Work {
@@ -2629,7 +2641,7 @@ void fn_3_11FF0(void) {
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_10420 = 0;
     fn_3_11FF0__fn_3_11FF0_lbl_3_bss_8F200.unk_C = 0x20000000;
     for (i = 0; i < 2; i++) {
-        fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.banks[i].unk_8 = fn_1_45D0(HEAP, 0x200, fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xA87);
+        fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.banks[i].unk_8 = fn_1_45D0(HEAP, 0x80 * sizeof(void *), fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xA87);
         fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.banks[i].unk_4 = fn_1_45D0(HEAP, 0x80, fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file, 0xA88);
         for (j = 0; j < 0x80; j++) {
             fn_3_11FF0__fn_3_11FF0_lbl_3_bss_87000.banks[i].unk_8[j] = 0;
@@ -2811,6 +2823,17 @@ typedef struct {
     u8 pad_24[0x1C];
 } Pool;
 
+/* a view of lbl_3_bss_87000 (PasteBanks), as fn_3_11FF0_Slots */
+CHECK_SIZE(Pool, 0x40);
+CHECK_OFFSET(Pool, flags, 0x1C);
+CHECK_OFFSET(Pool, items, 0x20);
+typedef char Pool_view[(sizeof(Pool) == sizeof(PasteBanks)
+    && sizeof(fn_3_12B14_Entry) == sizeof(PasteBank)
+    && LAYOUT_OFFSETOF(fn_3_12B14_Entry, data) == LAYOUT_OFFSETOF(PasteBank, data)
+    && LAYOUT_OFFSETOF(fn_3_12B14_Entry, items) == LAYOUT_OFFSETOF(PasteBank, items)
+    && LAYOUT_OFFSETOF(Pool, flags) == LAYOUT_OFFSETOF(PasteBanks, flags)
+    && LAYOUT_OFFSETOF(Pool, items) == LAYOUT_OFFSETOF(PasteBanks, items)) ? 1 : -1];
+
 typedef struct {
     u8 pad_0[0x4];
     Vec3u eye;
@@ -2911,13 +2934,24 @@ __declspec(section ".fzgxpool") void fzgx_bss_primer(void) {
 
 #define FILE_NAME (((char *)&lbl_3_data_32DC))
 
+/* items is an array of pointers: retail steps it by 4 bytes, the host by sizeof(void *) */
+#ifdef __MWERKS__
+#define POOL_ITEM_SETUP off = k * 4;
+#define POOL_ITEM (*(void **)((u8 *)pool->items + off))
+#else
+#define POOL_ITEM_SETUP
+#define POOL_ITEM (pool->items[k])
+#endif
+
 void fn_3_12B14(void) {
     Vec3u eye;
     Vec3u at;
     void ***items;
     u8 k;
     void **data;
+#ifdef __MWERKS__
     u32 off;
+#endif
     Pool *pool;
     u8 i;
     u8 j;
@@ -2966,11 +3000,11 @@ void fn_3_12B14(void) {
 
     pool = &fn_3_12910__fzgx_obj_lbl_3_bss_87000;
     for (k = 0; k < 0xEE; k++) {
-        off = k * 4;
-        if (*(void **)((u8 *)pool->items + off) != NULL && pool->flags[k] != 0) {
-            fn_1_46B4((((u32 *)&lbl_801A6410))[0], (void *)(*(void **)((u8 *)pool->items + off)), FILE_NAME, 0xB6C);
+        POOL_ITEM_SETUP
+        if (POOL_ITEM != NULL && pool->flags[k] != 0) {
+            fn_1_46B4((((u32 *)&lbl_801A6410))[0], (void *)(POOL_ITEM), FILE_NAME, 0xB6C);
         }
-        *(void **)((u8 *)pool->items + off) = NULL;
+        POOL_ITEM = NULL;
     }
     fn_1_46B4((((u32 *)&lbl_801A6410))[0], (void *)(pool->items), FILE_NAME, 0xB71);
     fn_1_46B4((((u32 *)&lbl_801A6410))[0], (void *)(pool->flags), FILE_NAME, 0xB72);
@@ -2982,6 +3016,8 @@ void fn_3_12B14(void) {
     fn_1_FDFF4();
 }
 #undef FILE_NAME
+#undef POOL_ITEM
+#undef POOL_ITEM_SETUP
 /* fzgx:end fn_3_12B14 */
 
 /* fzgx:begin fn_3_12E4C */
