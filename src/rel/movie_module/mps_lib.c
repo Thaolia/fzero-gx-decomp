@@ -1,16 +1,75 @@
 #include "types.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
+
+/* The MPS work (lbl_12_bss_4DB8) holds its error callback and its 0xC0-byte entries' callbacks in
+ * 32-bit words: work {callback 0, argument 4, error 8, count 0xC}, entry {state 0, callback 4,
+ * argument 8, error 0xC}. Where pointers are 8 bytes a pointer member would overlap the words behind
+ * it (the entry's stream-mode word at 0x10 among them), so the word stays a 4-byte slot and the
+ * pointer lives in a table beside the work: index 0 for the work, 1 + n for entry n. */
+#if FZGX_RETAIL_LAYOUT
+#define MPS_HOOK(type, name) type name
+#else
+#define MPS_HOOK(type, name) u32 name##_slot
+#endif
+
+typedef void (*MpsNotifyFn)(void *argument, s32 error);
+
+#if FZGX_RETAIL_LAYOUT
+#define MPS_CB(owner) ((owner)->callback)
+#define MPS_ARG(owner) ((owner)->argument)
+#define MPS_ENTRY_RESET(entry)
+#else
+#define MPS_WORK_HEADER_SIZE 0x10
+#define MPS_ENTRY_SIZE 0xC0
+#define MPS_ENTRY_MAX 0x20
+typedef struct MpsHostHook {
+    MpsNotifyFn callback;
+    void *argument;
+} MpsHostHook;
+static MpsHostHook mps_host_hooks[1 + MPS_ENTRY_MAX];
+extern uptr lbl_12_bss_4DB8[2];
+
+static MpsHostHook *mps_host_hook(const void *owner) {
+    const u8 *work = (const u8 *)lbl_12_bss_4DB8[0];
+    uptr index = 0;
+
+    if ((const u8 *)owner != work) {
+        index = 1 + ((const u8 *)owner - work - MPS_WORK_HEADER_SIZE) / MPS_ENTRY_SIZE;
+    }
+    return &mps_host_hooks[index];
+}
+#define MPS_CB(owner) (mps_host_hook(owner)->callback)
+#define MPS_ARG(owner) (mps_host_hook(owner)->argument)
+#define MPS_ENTRY_RESET(entry) (MPS_CB(entry) = 0, MPS_ARG(entry) = 0)
+#endif
 
 typedef void (*fn_12_6D5C_MovieCallback)(u32);
 
+/* fn_12_6D5C calls the callback with the one word retail loads; the callee also reads the error code
+ * still held in the next argument register, which is passed explicitly where it is a real call. */
+#if FZGX_RETAIL_LAYOUT
+#define MPS_WORK_CALLBACK(movie) ((movie)->callback0)
+#define MPS_WORK_NOTIFY(movie, value) ((movie)->callback0((movie)->callback_arg0))
+#define MPS_ENTRY_CALLBACK(movie) ((movie)->callback1)
+#define MPS_ENTRY_NOTIFY(movie, value) ((movie)->callback1((movie)->callback_arg1))
+#else
+#define MPS_WORK_CALLBACK(movie) MPS_CB(movie)
+#define MPS_WORK_NOTIFY(movie, value) (MPS_CB(movie)(MPS_ARG(movie), value))
+#define MPS_ENTRY_CALLBACK(movie) MPS_CB(movie)
+#define MPS_ENTRY_NOTIFY(movie, value) (MPS_CB(movie)(MPS_ARG(movie), value))
+#endif
+
 typedef struct fn_12_6D5C_MovieObject {
-    fn_12_6D5C_MovieCallback callback0;
+    MPS_HOOK(fn_12_6D5C_MovieCallback, callback0);
     union {
         u32 callback_arg0;
-        fn_12_6D5C_MovieCallback callback1;
+        MPS_HOOK(fn_12_6D5C_MovieCallback, callback1);
     };
     u32 callback_arg1;
     s32 state;
 } fn_12_6D5C_MovieObject;
+CHECK_SIZE_FIXED(fn_12_6D5C_MovieObject, 16);
 
 typedef void (*fn_12_6DE8_MovieCallback)(u32);
 
@@ -20,10 +79,10 @@ typedef struct MovieItem {
 } MovieItem;
 
 typedef struct fn_12_6DE8_MovieObject {
-    fn_12_6DE8_MovieCallback callback0;
+    MPS_HOOK(fn_12_6DE8_MovieCallback, callback0);
     union {
         u32 callback_arg0;
-        fn_12_6DE8_MovieCallback callback1;
+        MPS_HOOK(fn_12_6DE8_MovieCallback, callback1);
     };
     u32 callback_arg1;
     s32 count;
@@ -52,17 +111,18 @@ typedef struct fn_12_6A90_MovieModule_u1 {
 } fn_12_6A90_MovieModule_u1;
 
 typedef struct fn_12_6A90_MovieError {
-    void (*callback)(void *, s32);
-    void *argument;
+    MPS_HOOK(MpsNotifyFn, callback);
+    MPS_HOOK(void *, argument);
     s32 error;
 } fn_12_6A90_MovieError;
+CHECK_SIZE_FIXED(fn_12_6A90_MovieError, 12);
 
 
 static inline s32 fn_12_6A90_report_error(s32 unused, s32 error) {
     fn_12_6A90_MovieError *handler = (fn_12_6A90_MovieError *)lbl_12_bss_4DB8[0];
     handler->error = error;
-    if (handler->callback != 0) {
-        handler->callback(handler->argument, error);
+    if (MPS_CB(handler) != 0) {
+        MPS_CB(handler)(MPS_ARG(handler), error);
     }
     return error;
 }
@@ -175,6 +235,7 @@ MovieEntry *fn_12_6B28(void) {
     entry->unk04 = 0;
     entry->unk08 = 0;
     entry->unk0c = 0;
+    MPS_ENTRY_RESET(entry);
     entry->unk10 = 2;
     entry->unk14 = -1;
     entry->unk18 = -1;
@@ -247,15 +308,16 @@ typedef void (*fn_12_6CA8_MovieCallback)(void *, s32);
 
 typedef struct fn_12_6CA8_MovieModule_u1 {
     s32 state;
-    fn_12_6CA8_MovieCallback callback;
-    void *argument;
+    MPS_HOOK(fn_12_6CA8_MovieCallback, callback);
+    MPS_HOOK(void *, argument);
 } fn_12_6CA8_MovieModule_u1;
 
 typedef struct fn_12_6CA8_MovieError {
-    fn_12_6CA8_MovieCallback callback;
-    void *argument;
+    MPS_HOOK(fn_12_6CA8_MovieCallback, callback);
+    MPS_HOOK(void *, argument);
     s32 error;
 } fn_12_6CA8_MovieError;
+CHECK_SIZE_FIXED(fn_12_6CA8_MovieError, 12);
 
 
 static inline s32 check_module(fn_12_6CA8_MovieModule_u1 *module) {
@@ -274,8 +336,8 @@ static inline s32 check_module(fn_12_6CA8_MovieModule_u1 *module) {
 static inline s32 fn_12_6CA8_report_error(s32 unused, s32 error) {
     fn_12_6CA8_MovieError *handler = (fn_12_6CA8_MovieError *)lbl_12_bss_4DB8[0];
     handler->error = error;
-    if (handler->callback != 0) {
-        handler->callback(handler->argument, error);
+    if (MPS_CB(handler) != 0) {
+        MPS_CB(handler)(MPS_ARG(handler), error);
     }
     return error;
 }
@@ -285,8 +347,8 @@ s32 fn_12_6CA8(fn_12_6CA8_MovieModule_u1 *module, fn_12_6CA8_MovieCallback callb
 
     if (module == 0) {
         fn_12_6CA8_MovieError *handler = (fn_12_6CA8_MovieError *)lbl_12_bss_4DB8[0];
-        handler->callback = callback;
-        handler->argument = argument;
+        MPS_CB(handler) = callback;
+        MPS_ARG(handler) = argument;
     } else {
         lbl_12_bss_4DB0 = (uptr)module;
 
@@ -295,8 +357,8 @@ s32 fn_12_6CA8(fn_12_6CA8_MovieModule_u1 *module, fn_12_6CA8_MovieCallback callb
             return fn_12_6CA8_report_error(0, 0xFF020101);
         }
 
-        module->callback = callback;
-        module->argument = argument;
+        MPS_CB(module) = callback;
+        MPS_ARG(module) = argument;
     }
     return 0;
 }
@@ -308,15 +370,15 @@ s32 fn_12_6D5C(fn_12_6D5C_MovieObject *movie, s32 value) {
         movie = (*((fn_12_6D5C_MovieObject * *)&lbl_12_bss_4DB8));
         movie->callback_arg1 = value;
         if (value != 0) {
-            if (movie->callback0 != 0) {
-                movie->callback0(movie->callback_arg0);
+            if (MPS_WORK_CALLBACK(movie) != 0) {
+                MPS_WORK_NOTIFY(movie, value);
             }
         }
     } else {
         movie->state = value;
         if (value != 0) {
-            if (movie->callback1 != 0) {
-                movie->callback1(movie->callback_arg1);
+            if (MPS_ENTRY_CALLBACK(movie) != 0) {
+                MPS_ENTRY_NOTIFY(movie, value);
             }
         }
     }
@@ -326,10 +388,11 @@ s32 fn_12_6D5C(fn_12_6D5C_MovieObject *movie, s32 value) {
 
 /* fzgx:begin fn_12_6DE8 */
 typedef struct fn_12_6DE8_MovieError {
-    void (*callback)(void *, s32);
-    void *argument;
+    MPS_HOOK(MpsNotifyFn, callback);
+    MPS_HOOK(void *, argument);
     s32 error;
 } fn_12_6DE8_MovieError;
+CHECK_SIZE_FIXED(fn_12_6DE8_MovieError, 12);
 
 
 static inline s32 fn_12_6DE8_check_item(MovieItem *item) {
@@ -346,8 +409,8 @@ static inline s32 fn_12_6DE8_check_item(MovieItem *item) {
 static inline void fn_12_6DE8_report_error(s32 unused, s32 error) {
     fn_12_6DE8_MovieError *handler = (fn_12_6DE8_MovieError *)(*((fn_12_6DE8_MovieObject * *)&lbl_12_bss_4DB8));
     handler->error = error;
-    if (handler->callback != 0) {
-        handler->callback(handler->argument, error);
+    if (MPS_CB(handler) != 0) {
+        MPS_CB(handler)(MPS_ARG(handler), error);
     }
 }
 

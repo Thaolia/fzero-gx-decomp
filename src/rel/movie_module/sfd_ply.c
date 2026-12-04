@@ -103,19 +103,6 @@ struct SfdTransportInterface {
     SfdTransportTransferFn seek;
 };
 
-typedef struct SfdTransportState {
-    union {
-        unsigned char padding_extent[68];
-        struct {
-            unsigned char padding_interface[12];
-            const SfdTransportInterface *interface;
-        } view_interface;
-        struct {
-            unsigned char padding_parameter_10[16];
-            int parameter_10;
-        } view_parameter_10;
-    } fields;
-} SfdTransportState;
 
 typedef int SfdConditionValue;
 
@@ -146,10 +133,6 @@ struct fn_12_2C0F8_SfdHandle {
             unsigned char padding_timer_state[0xCC0];
             fn_12_20CE8_SfdTimerState timer_state;
         } view_timer_state;
-        struct {
-            unsigned char padding_transports[6816];
-            SfdTransportState transports[9];
-        } view_transports;
     } fields;
 };
 
@@ -832,7 +815,7 @@ static inline int sfply_StopTr(fn_12_2C0F8_SfdHandle *handle) {
 
 static inline int sfply_IsVidBufFull(fn_12_2C0F8_SfdHandle *handle) {
     int buffer_index =
-        handle->fields.view_transports.transports[2].fields.view_parameter_10.parameter_10;
+        SFD_TRANSPORT(handle, 2).parameter_10;
     SfdBufferRingBody *ring = &((SfdBufferView *)handle)->view_buffers.buffers[buffer_index].work.ring;
     SJ *stream_joint = (SJ *)SFD_BUFFER_SJ_R(ring, handle, buffer_index);
     int data_size = stream_joint->interface->get_num_data(stream_joint, 1);
@@ -937,7 +920,7 @@ static inline int sfply_IsTermAny(fn_12_2C0F8_SfdHandle *handle) {
 
 static inline int sfply_IsAudBufFull(fn_12_2C0F8_SfdHandle *handle) {
     int buffer_index =
-        handle->fields.view_transports.transports[3].fields.view_parameter_10.parameter_10;
+        SFD_TRANSPORT(handle, 3).parameter_10;
     SfdBufferRingBody *ring = &((SfdBufferView *)handle)->view_buffers.buffers[buffer_index].work.ring;
     SJ *stream_joint = (SJ *)SFD_BUFFER_SJ_R(ring, handle, buffer_index);
     int data_size = stream_joint->interface->get_num_data(stream_joint, 1);
