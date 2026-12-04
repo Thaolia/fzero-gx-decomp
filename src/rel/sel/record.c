@@ -80,41 +80,17 @@ void fn_10_26554(void) {
 /* fzgx:begin fn_10_266AC noprologue */
 
 
-extern u8 lbl_10_bss_55CDC;
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 #endif
-extern u32 lbl_801A6410;
-extern void fn_1_435C(uptr value);
-extern void fn_1_426C(u32 value);
-extern void fn_1_A8F78(void);
-extern void fn_1_48140(int value);
-extern void fn_1_412A0(int value);
 extern u8 fn_1_B7C00(void);
-extern u8 fn_10_26434(void);
 extern void fn_10_26554(void);
-extern void fn_1_14BD94(void *);
-extern void fn_10_26424(void);
-extern u16 lbl_1_bss_9F8[5];
 extern u8 lbl_1_bss_8B3A0[0x9f];
-extern void fn_1_A2D84(u32);
-extern void fn_1_14BCBC(void *, u8);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
 #else
 #define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
 #endif
-extern u8 lbl_1_data_2B0D4[];
-extern u8 lbl_1_data_2B144[];
-extern s16 fn_1_12EF24(s16, s16);
-extern s32 fn_1_F89E4(u8);
-extern void fn_1_14A1AC(u8);
-extern void fn_1_14BC40(void);
-extern void fn_1_1554D0(void);
-extern void fn_1_1555B0(u8);
-extern void fn_1_47F74(s32);
-extern void fn_1_15555C(void);
-extern void fn_1_14BD74(void);
 
 
 /* The TU's literal pool from lbl_10_rodata_1D70. Every literal read here lies in

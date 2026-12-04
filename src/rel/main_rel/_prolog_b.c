@@ -115,13 +115,6 @@ struct fn_1_44B4_lbl_1_bss_DB8 {
     uptr unk_10;
 };
 
-struct fn_1_451C_lbl_1_bss_DB8 {
-    u8 pad_0[0x8];
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-};
-
 struct fn_1_4438_lbl_1_bss_DC4 {
     u32 unk_0;
 };
@@ -174,7 +167,6 @@ extern s8 fn_1_1FE8(u16 *arg0, struct fn_1_1FE8_Arg1 *arg1, u32 arg2, s8 arg3);
 extern u8 lbl_1_data_2B78[4];
 extern void *OSGetArenaLo(void);
 extern void *OSGetArenaHi(void);
-extern void OSSetArenaLo(void *addr);
 extern u16 lbl_1_bss_990[4];
 extern u8 lbl_1_bss_D78;
 extern u8 lbl_1_bss_DA6;
@@ -184,21 +176,12 @@ extern void fn_1_43A4(void);
 extern u32 lbl_1_data_2C70;
 extern int fn_80008E84(int heap);
 extern uptr lbl_1_bss_DAC;
-extern void fn_8006FFC4(u32 arg0);
-extern void fn_1_48780(void);
-extern u32 lbl_801A66B4;
-extern u32 lbl_801A66BC;
 #ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
 #endif
-extern void fn_1_37E98(void);
 #ifdef __MWERKS__
 extern u32 lbl_1_bss_96C;
 #endif
-extern void camera_set_state_flag(u8 value);
-extern void fn_1_D31E0(void);
-extern u32 lbl_1_data_2A20;
-extern u32 lbl_1_data_7C0;
 extern void fn_1_15659C(void);
 extern u32 lbl_1_bss_978;
 #include "dolphin/os/OSTime.h"
@@ -208,9 +191,6 @@ extern char lbl_1_data_2C9C[20];
 extern char lbl_1_data_2CB0[31];
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_80009AA8(int heap, void *ptr, const char *file, int line);
-extern void fn_1_156754(s32 index);
-extern void fn_1_A5864(void);
-extern void fn_1_F7578(void);
 extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
 extern void *fn_80008EC8(void *arenaStart, void *arenaEnd, int maxHeaps);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
@@ -223,8 +203,6 @@ extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
 /* Outside MWCC lbl_1_bss_DB8 owns DB8..DCB: fn_1_44B4 and fn_1_451C reach DC0, DC4 and DC8 through it. */
 #define lbl_1_bss_DC4 (*(struct fn_1_4438_lbl_1_bss_DC4 *)&lbl_1_bss_DB8.unk_C)
 #endif
-extern u8 lbl_1_bss_8E6B0[308];
-extern void fn_1_14FCE4(uptr arg0, s16 arg1);
 extern u8 lbl_1_bss_AA0[336];
 extern u8 lbl_1_rodata_108[88];
 extern void fn_1_3BDC(u32 arg0);
@@ -2302,7 +2280,6 @@ uptr fn_1_4060(void) {
 /* fzgx:end fn_1_4060 */
 
 /* fzgx:begin fn_1_407C */
-typedef u32 (*fn_1_407C_Fn0)(u32);
 struct fn_1_407C_lbl_1_bss_DAC {
     uptr unk_0;
 };

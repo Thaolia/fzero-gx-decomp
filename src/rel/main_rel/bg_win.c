@@ -141,7 +141,6 @@ extern u32 fn_1_15BE38(void);
 extern u16 lbl_1_bss_8F980[16];
 extern u16 lbl_1_bss_8F9A0[480];
 extern f32 lbl_1_rodata_DD58;
-extern f64 lbl_1_rodata_DD60;
 extern u32 __cvt_fp2unsigned(f64);
 extern u32 fn_1_58C4(void);
 extern void fn_1_494DC(s16 index);
@@ -2068,28 +2067,6 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime15(void) {
 }
 #pragma section code_type ".text"
 
-struct fn_1_15EC40_lbl_1_rodata_DD58 {
-    u8 pad_0[8];
-    f64 unk_8;
-    u8 pad_10[12];
-    f32 unk_1C;
-    f32 unk_20;
-    u8 pad_24[24];
-    f32 unk_3C;
-    u8 pad_40[172];
-    f32 unk_EC;
-    u8 pad_F0[24];
-    f64 unk_108;
-    u8 pad_110[96];
-    f32 unk_170;
-    u8 pad_174[4];
-    u32 unk_178;
-    u32 unk_17C;
-    u32 unk_180;
-    f32 unk_184;
-    f32 unk_188;
-    f32 unk_18C;
-};
 const u8 fn_1_15EC40__fzgx_pool_lbl_1_rodata_DD58[4] = {0x49,0x74,0x24,0x00};
 const f64 fn_1_15EC40__fzgx_pool_lbl_1_rodata_DD60 = 4503601774854144.0;
 const u8 fn_1_15EC40__fzgx_pool_lbl_1_rodata_DD60__fzgx_offset_8[4] = {0xFF,0xFF,0xFF,0x00};
@@ -2216,11 +2193,6 @@ void fn_1_15EC40(struct fn_1_15EC40_Arg0 *arg0) {
 /* fzgx:end fn_1_15EC40 */
 
 /* fzgx:begin fn_1_15EFEC */
-struct fn_1_15EFEC_lbl_1_rodata_DD58 {
- u8 pad_0[8]; f64 unk_8; u8 pad_10[4]; f32 unk_14; u8 pad_18[4]; f32 unk_1C; f32 unk_20;
- u8 pad_24[12]; f32 unk_30; u8 pad_34[8]; f32 unk_3C; u8 pad_40[24]; f32 unk_58; f32 unk_5C;
- u8 pad_60[132]; f32 unk_E4; u8 pad_E8[4]; f32 unk_EC; u8 pad_F0[12]; f32 unk_FC; f32 unk_100; u8 pad_104[4]; f64 unk_108; u8 pad_110[96]; f32 unk_170; f32 unk_174; u8 pad_178[24]; f32 unk_190;
-};
 /* Shared literal-pool primer: lays the TU's pool out in retail order so this
  * function's literals land on the retail offsets. Dropped at integration. */
 #pragma section code_type ".fzgxpool"

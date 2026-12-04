@@ -13,7 +13,7 @@ extern void fn_1_449A8(void *vector);
 extern void lbl_8006DB74(void *value);
 extern u32 lbl_1_bss_384CC;
 extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(u32, void *, const char *, int);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern const f64 lbl_1_rodata_F40;
 extern const f32 lbl_1_rodata_F34;
 extern const f32 lbl_1_rodata_F30;

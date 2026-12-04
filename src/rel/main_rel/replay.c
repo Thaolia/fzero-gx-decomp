@@ -40,7 +40,7 @@ typedef struct Object {
 } Object;
 
 extern u32 lbl_801A6410;
-extern Object *fn_1_4630(u32 arg0, u32 arg1, char *arg2, u32 arg3);
+extern void *fn_1_4630(u32 arg0, u32 arg1, char *arg2, u32 arg3);
 
 typedef struct lbl_1_bss_7F01C_t {
     u8 fzgx_byte_4C;

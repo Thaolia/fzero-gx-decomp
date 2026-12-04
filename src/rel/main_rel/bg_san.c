@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 #include "fzgx_numconv.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
@@ -26,7 +27,6 @@ extern void fn_1_103264(void *, void *);
 /* lbl_1_bss_7AD78 holds two equal light states back to back */
 #define BG_SAN_STATE_SIZE (sizeof(Obj_1_bss_7AD78) / 2)
 
-extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the u8 return adds a clrlwi at the call */
@@ -62,7 +62,8 @@ extern void fn_1_446C(void);
 extern void fn_1_76BF8(void);
 
 void fn_1_D720C(void) {
-    u32 local[4] = {0, 0x0280012C, 0, 1};
+    /* ScreenEffectSlot rectangle: x/y and width/height are s16 pairs, the last word a u32 flag */
+    u32 local[4] = {0, FZGX_S16_PAIR(0x0280, 0x012C), 0, 1};
     u32 result;
 
     result = fn_1_76504(0x1d, local, 0);
@@ -156,7 +157,6 @@ void fn_1_D7274(void) {
 /* fzgx:end fn_1_D7274 */
 
 /* fzgx:begin fn_1_D744C */
-extern void fn_80008BA8(void *arg0, void *arg1, int arg2);
 extern uptr lbl_801A63D0;
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the u8 return adds a clrlwi at the call */
@@ -878,7 +878,6 @@ void fn_1_D83E4(LigLightObj *obj, u32 index) {
 /* fzgx:begin fn_1_D8784 */
 struct LigSource;
 extern void fn_1_D8878(struct LigSource *);
-typedef void (*LigCallback)(struct LigSource *);
 
 typedef struct {
     OrdTblNode node;
@@ -1822,10 +1821,6 @@ void fn_1_DA3A0(void *arg0) {
 /* fzgx:begin fn_1_DA6A8 */
 #include "fzgx_endian.h"
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-struct fn_1_DA6A8_Copy12 { u32 a[3]; };
-struct fn_1_DA6A8_lbl_801A6410 {
-    u32 unk_0;
-};
 
 struct FzgxCopy_12 { u32 words[3]; };
 void fn_1_DA6A8(void *arg0, uptr arg1) {

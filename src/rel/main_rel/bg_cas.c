@@ -10,6 +10,7 @@
 #include "fzgx_layout.h"
 #include "layout_check.h"
 #include "mmu_addr.h"
+#include "fzgx_endian.h"
 
 extern s32 fn_1_58C4(void);
 extern void fn_1_5948(s32);
@@ -112,7 +113,8 @@ extern void fn_1_72768(u8, void (*)(void *));
 extern void fn_1_FAB40(void);
 
 void fn_1_FA6C0(void) {
-    u32 local[4] = {0, 0x028001E0, 0, 1};
+    /* ScreenEffectSlot rectangle: x/y and width/height are s16 pairs, the last word a u32 flag */
+    u32 local[4] = {0, FZGX_S16_PAIR(0x0280, 0x01E0), 0, 1};
     BgCasWork *obj = lbl_1_data_2A7E0.unk_3C;
 
     obj->list.image = (u8)fn_1_76504(35, local, 0);
@@ -196,7 +198,6 @@ void fn_1_FA898(void) {
 /* fzgx:end fn_1_FA898 */
 
 /* fzgx:begin fn_1_FA89C */
-extern u32 __cvt_fp2unsigned(f64);
 extern void fn_1_A714C(f32 *, f32 *, f32 *, f32 *);
 extern void C_MTXLightPerspective(f32 *, f32, f32, f32, f32, f32, f32);
 extern void GXGetScissor(u32 *, u32 *, u32 *, u32 *);

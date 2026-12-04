@@ -135,8 +135,9 @@ typedef struct {
     f32 unk_44;  // 0 loads, 4 stores
     u8 pad_48[0x18];
     uptr unk_60;  // 2 loads, 0 stores
-    u8 pad_64[0x190 - 0x60 - sizeof(uptr)];
+    u8 pad_64[4 * sizeof(CarPanel) - 0x60 - sizeof(uptr)];  /* sel.c defines CarPanel[4] */
 } Obj_10_bss_5197C;
+typedef char Obj_10_bss_5197C_size[(sizeof(Obj_10_bss_5197C) == 4 * sizeof(CarPanel)) ? 1 : -1];
 extern Obj_10_bss_5197C lbl_10_bss_5197C;
 
 // lbl_10_data_454: .data size 0x2, 3 refs from sel.c
@@ -156,8 +157,9 @@ extern Obj_10_bss_49390 lbl_10_bss_49390;
 typedef struct {
     u8 pad_0[0x44];
     f32 unk_44;  // 0 loads, 2 stores
-    u8 pad_48[0x148];
+    u8 pad_48[4 * sizeof(CarPanel) - 0x48];  /* sel.c defines CarPanel[4] */
 } Obj_10_bss_517EC;
+typedef char Obj_10_bss_517EC_size[(sizeof(Obj_10_bss_517EC) == 4 * sizeof(CarPanel)) ? 1 : -1];
 extern Obj_10_bss_517EC lbl_10_bss_517EC;
 
 // lbl_10_data_2B4: .data size 0x70 (sel.c's s8 table; dtk's 0x1A0 runs to lbl_10_data_454)
@@ -1462,9 +1464,13 @@ struct fn_10_17814_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct fn_10_17814_lbl_1_bss_8B3A0 { u8 pad_0[0x9C]; s16 unk_9C; };
 /* fn_10_17E44 */
 struct Sig_fn_1_52250_fn_1_52250_Arg0 {
-    u8 pad_0[0x54];
+    u8 pad_0[0x48];
+    void *pad_48[3];  /* pixels, secondary, vertex_callback of the FontDrawPacket */
     f32 unk_54;
 };
+#ifndef __MWERKS__
+typedef char Sig_fn_1_52250_Arg0_host[(__builtin_offsetof(struct Sig_fn_1_52250_fn_1_52250_Arg0, unk_54) == __builtin_offsetof(FontDrawPacket, unk_54)) ? 1 : -1];
+#endif
 /* fn_10_17E44 */
 struct Sig_fn_1_52250_fn_1_52250_Arg1 {
     f32 unk_0;

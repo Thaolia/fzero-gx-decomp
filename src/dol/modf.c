@@ -5,8 +5,6 @@
 /* --- dol/ldexp.c --- */
 enum { FP_NAN = 1, FP_INFINITE = 2, FP_ZERO = 3, FP_NORMAL = 4, FP_SUBNORMAL = 5 };
 
-extern double fn_80087E58(double, double);
-
 static inline int classify_double(double value) {
     switch (FZGX_F64_HI(value) & 0x7ff00000) {
     case 0x7ff00000:
@@ -28,8 +26,6 @@ static const double twom54 = 5.55111512312578270212e-17;
 static const double big = 1.0e+300;
 
 static const double tiny = 1.0e-300;
-
-double ldexp(double x, int exponent);
 
 /* --- dol/modf.c --- */
 /* --- dol/modf.c --- */

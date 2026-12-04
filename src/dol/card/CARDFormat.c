@@ -33,8 +33,6 @@ static inline void DoUnmount(s32 chan, s32 result) {
     OSRestoreInterrupts(enabled);
 }
 
-s32 CARDUnmount(s32 chan);
-
 /* --- dol/FormatCallback.c --- */
 void FormatCallback(s32 chan, s32 result);
 

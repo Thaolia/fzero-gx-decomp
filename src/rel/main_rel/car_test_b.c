@@ -4,10 +4,6 @@
 
 /* car_test.c: the machine test scene (main.rel, one translation unit) */
 
-typedef struct GXColor {
-    u8 r, g, b, a;
-} GXColor;
-
 #ifdef __MWERKS__
 typedef struct Vec3 {
     f32 x, y, z;
@@ -116,20 +112,6 @@ typedef struct CarTest {
     u8 lod_level[5];
 } CarTest;
 
-extern u32 lbl_801A6410;
-
-extern void *memset(void *dst, int value, u32 size);
-
-void fn_1_7C13C(Car *cars);
-void fn_1_7C1E8(CarTestLight *lights);
-
-typedef struct Line3 {
-    Vec3 a;
-    Vec3 b;
-} Line3;
-
-
-extern void fn_80008BEC(void *, int, u32);
 
 /* one pad's button words */
 typedef struct PadInput {
@@ -147,8 +129,6 @@ extern PadInput lbl_1_bss_9F8[4];
 extern char *lbl_1_data_1F318[];
 
 
-extern void fn_1_7F954(void *, s32);
-extern void fn_1_49614(void);
 struct AvDispColor {
     u8 r, g, b, a;
 };
@@ -156,20 +136,9 @@ extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
 extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32);
 extern void fn_1_5634C(u32);
-extern void fn_1_12AB38(const char *);
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_1_80F80(void *, u8, s16);
-extern void fn_1_1502BC(void *, void *, s16);
-extern void strcpy(void *, const char *);
-extern void fn_1_801F8(s16, void *);
-void fn_1_7ECB8(void *arg0, u32 arg1, u32 arg2, f32 arg3);
 
 /* degrees to the 0x10000-per-turn angle unit; folds to an int constant (315 gives 0xE000) */
 #define DEG_TO_S16(deg) ((s16)(182.04445f * (deg)))
-
-typedef struct GXLightObj {
-    u32 dummy[16];
-} GXLightObj;
 
 typedef struct BgState {
     u8 pad_0[0x8];
@@ -195,43 +164,13 @@ extern BgState *lbl_1_bss_38454;
 #undef lbl_1_bss_6D7E8
 
 extern void fn_1_5634C(u32 arg0);
-extern u32 lbl_801A6410;
-extern const f64 lbl_1_rodata_3588;
-extern void fn_1_12AB38(const char *);
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_80008BEC(void *, int, u32);
-extern void fn_1_80F80(void *, u8, s16);
-extern void fn_1_1502BC(void *, void *, s16);
 
-extern void strcpy(void* arg0, const char *arg1);
-extern void fn_1_801F8(s16 arg0, void* arg1);
-extern const f32 lbl_1_rodata_33AC;
-extern const f32 lbl_1_rodata_33B0[84];
-extern void *memset(void *dst, int value, u32 size);
-extern void fn_1_7F954(void *arg0, s32 arg1);
-extern void fn_1_49614(void);
-extern const f32 lbl_1_rodata_33A8;
 extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
 extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);
 
 extern void fn_1_5634C(u32 arg0);
-extern u32 lbl_801A6410;
-extern const f64 lbl_1_rodata_3588;
-extern void fn_1_12AB38(const char *);
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_80008BEC(void *, int, u32);
-extern void fn_1_80F80(void *, u8, s16);
-extern void fn_1_1502BC(void *, void *, s16);
 
-extern void strcpy(void* arg0, const char *arg1);
-extern void fn_1_801F8(s16 arg0, void* arg1);
-extern const f32 lbl_1_rodata_33AC;
-extern const f32 lbl_1_rodata_33B0[84];
-extern void *memset(void *dst, int value, u32 size);
-extern void fn_1_7F954(void *arg0, s32 arg1);
-extern void fn_1_49614(void);
-extern const f32 lbl_1_rodata_33A8;
 extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
 extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);
@@ -272,7 +211,6 @@ lbl_1_bss_6D620_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620;
 #else
 #define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620 (*(lbl_1_bss_6D620_t *)&screen_fade.cur[0])
 #endif
-extern u32 lbl_1_bss_6D758[6];
 #ifdef __MWERKS__
 lbl_1_bss_6D7F4_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4;
 #else
@@ -337,18 +275,6 @@ typedef struct {
     u8 unk_D;
     u8 unk_E;
     s8 unk_F;
-    s32 unk_10;
-    s32 unk_14;
-} Entry7E9C4;
-
-typedef struct {
-    s8 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    u8 unk_C;
-    u8 unk_D;
-    u8 unk_E;
-    s8 unk_F;
 } Cur7E9C4;
 
 
@@ -386,13 +312,6 @@ void fn_1_7E9C4(void) {
 /* fzgx:end fn_1_7E9C4 */
 
 /* fzgx:begin fn_1_7EAE8 */
-extern u32 lbl_801A6410;
-extern const f64 lbl_1_rodata_3588;
-
-extern const f32 lbl_1_rodata_33AC;
-extern const f32 lbl_1_rodata_33B0[84];
-extern void *memset(void *dst, int value, u32 size);
-extern const f32 lbl_1_rodata_33A8;
 
 // fn_1_7EAE8: main_rel .text:0x0007EAE8 size 0x24
 // Wrapper that calls fn_1_5634C with argument 0.
@@ -416,22 +335,7 @@ void fn_1_7EAE8(void) {
 #undef lbl_1_bss_6D7E8
 
 extern void fn_1_5634C(u32 arg0);
-extern u32 lbl_801A6410;
-extern const f64 lbl_1_rodata_3588;
-extern void fn_1_12AB38(const char *);
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_80008BEC(void *, int, u32);
-extern void fn_1_80F80(void *, u8, s16);
-extern void fn_1_1502BC(void *, void *, s16);
 
-extern void strcpy(void* arg0, const char *arg1);
-extern void fn_1_801F8(s16 arg0, void* arg1);
-extern const f32 lbl_1_rodata_33AC;
-extern const f32 lbl_1_rodata_33B0[84];
-extern void *memset(void *dst, int value, u32 size);
-extern void fn_1_7F954(void *arg0, s32 arg1);
-extern void fn_1_49614(void);
-extern const f32 lbl_1_rodata_33A8;
 extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
 extern void fn_80072014(struct AvDispColor color);
 extern void fn_800720B0(s32 arg0);

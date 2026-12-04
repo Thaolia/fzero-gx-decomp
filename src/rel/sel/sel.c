@@ -77,7 +77,7 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_A0680(void);
 extern void *fn_1_4630(u32, u32, const char *, s32);
-extern uptr fn_1_45D0(u32, u32, const char *, u32);
+extern void *fn_1_45D0(u32, u32, const char *, u32);
 extern void fn_1_46B4(u32, void *, const char *, int);
 extern u32 fn_1_7BA08(u16, u16, u16);
 extern void fn_1_7BA48(void *);
@@ -2531,9 +2531,9 @@ void _prolog(void) {
     }
     lbl_10_bss_0 = (void *)fn_1_45D0(lbl_801A6410, (u32)fn_1_7BA08(32, 32, 64), lbl_10_data_57C, 0x2AC);
     fn_1_7BA48(lbl_10_bss_0);
-    lbl_10_bss_49384 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), lbl_10_data_57C, 0x2AD);
+    lbl_10_bss_49384 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), lbl_10_data_57C, 0x2AD);
     fn_1_3CF0((void *)lbl_10_bss_49384, 0x80);
-    lbl_10_bss_49388 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), lbl_10_data_57C, 0x2AE);
+    lbl_10_bss_49388 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), lbl_10_data_57C, 0x2AE);
     fn_1_3CF0((void *)lbl_10_bss_49388, 0x80);
     fn_1_5124(lbl_10_bss_49384, lbl_10_bss_49388);
     fn_1_411A4(1);

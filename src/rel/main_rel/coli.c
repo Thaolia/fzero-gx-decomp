@@ -2671,7 +2671,12 @@ struct fn_1_2BF8C_lbl_801A66CC {
 };
 
 extern void ADXT_Stop(void *);
+#ifndef __MWERKS__
+/* the port's OSPanic never returns */
+extern void OSPanic(const char *file, int line, const char *msg, ...) __attribute__((noreturn));
+#else
 extern void OSPanic(const char *file, int line, const char *msg, ...);
+#endif
 extern void OSReport(const char *format, ...);
 extern f64 __fabs(f64);
 extern f32 __fmadds(f32, f32, f32);
@@ -7300,7 +7305,12 @@ void fn_1_1DCD8(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, Co
     f32 ratio;
     f32 sign;
     f32 radius;
+#ifdef __MWERKS__
     f32 half;
+#else
+    /* only a one-key segment sets it; retail reads whatever the register held for the others */
+    f32 half = 0.0f;
+#endif
     f32 a;
     f32 b;
     f32 t;

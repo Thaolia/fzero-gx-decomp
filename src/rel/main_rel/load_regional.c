@@ -67,7 +67,7 @@ extern void fn_1_451D4(void);
 extern int fn_1_46144(LoadArchive *archive, s32 locked, s32 named);
 extern void *memset(void *, int, u32);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_45E98(u32 arg0, void *arg1);
+extern s32 fn_1_45E98(const char *arg0, void *arg1);
 extern s32 fn_8000700C(const char *path);
 extern void DCInvalidateRange(void *, u32);
 extern void fn_1_45890(void);
@@ -88,13 +88,13 @@ extern u8 lbl_1_bss_3E024[52];
 extern char lbl_1_data_1A3AC[5];
 extern char *strcpy(char *dst, const char *src);
 extern u32 lbl_801A6410;
-extern void fn_1_46B4(u32 arg0, u32 arg1, const char *arg2, int arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern char *strcat(char *dest, const char *src);
 extern void fn_1_48004(s32 index, s32 image);
 extern int fn_1_45D78(u32 start, u32 size, u32 *out_end, s32 mode);
 extern int fn_1_45CD8(int);
 extern s32 fn_8006A3DC(void *header, Fn8006A3DCResult *result);
-extern void fn_80006FE0(u32 arg0, u32 arg1);
+extern void fn_80006FE0(char *arg0, u32 arg1);
 extern s32 fn_8006A554(void *, void *);
 extern u8 fn_1_451E4__fzgx_offset_104[];
 extern u8 fn_1_451E4__fzgx_offset_110[];
@@ -113,7 +113,7 @@ extern u8 fn_1_451E4__fzgx_offset_EC[];
 extern u8 fn_1_451E4__fzgx_offset_F8[];
 extern u32 fn_1_46EC8(void);
 extern u32 fn_1_46ED8(void);
-extern void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, void *arg3);
+extern void fn_1_464BC(Fn464BCObject *object, u32 index, void *arg2, u32 arg3);
 extern void OSReport(const char *msg, ...);
 extern u32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
@@ -133,7 +133,9 @@ extern void fn_80072E20(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
 extern void fn_800728A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_80072864(u32 arg0);
 extern void fn_8007245C(u32 value);
-extern u32 fn_800371F8(u32, void *);
+/* the colour is passed by value (GXColor / a 4-byte record) */
+struct fn_800371F8_Color { u8 r, g, b, a; };
+extern void fn_800371F8(s32, struct fn_800371F8_Color);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 
 /* fzgx:begin fn_1_46A60 */

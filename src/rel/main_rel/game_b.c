@@ -188,37 +188,48 @@ static void mota_native32(u8 *p) {
     __builtin_memcpy(p, &v, sizeof v);
 }
 
-/* Size in bytes of the block holding the next converted file (0 = unknown); set by the loader that
- * knows it (fn_1_9D420) right before fn_1_426E4, consumed by fn_1_41328. */
-u32 fzgx_mota_block_size;
-
-/* Sizes of the heap blocks the file loader (fn_1_12A8A4) filled last, by start address: a motion file
- * loaded there has no fn_1_9D420 to announce its block, and an unbounded conversion of a damaged or
- * truncated file would write past the allocation. */
+/* Sizes of the heap blocks the file loaders (fn_1_12A8A4, fn_1_12A9BC, fn_1_9D420) filled, by start
+ * address: the host parses a motion or skeleton file in place and its counts and offsets are the file's own
+ * words, so a damaged or truncated file must not make a parse or an allocation run past the block. Every
+ * loader that feeds such a parser notes its block right after loading; a note evicts the entries whose
+ * range it overlaps (the block of an older entry was freed and its address handed out again), so a stale
+ * size never answers for a new block. The ring holds more than the cached .skl/.mta of a stage (5 + 5). */
+#define MOTA_BLOCKS 32
 static struct {
     const void *base;
     u32 size;
-} mota_blocks[8];
+} mota_blocks[MOTA_BLOCKS];
 static unsigned mota_block_next;
 
 void fzgx_mota_note_block(const void *base, u32 size) {
+    uptr lo = (uptr)base;
+    uptr hi = lo + size;
+    unsigned slot = MOTA_BLOCKS;
     unsigned i;
 
-    for (i = 0; i < 8; i++) {
-        if (mota_blocks[i].base == base) {
-            mota_blocks[i].size = size;
-            return;
+    for (i = 0; i < MOTA_BLOCKS; i++) {
+        uptr entry_lo = (uptr)mota_blocks[i].base;
+
+        if (mota_blocks[i].base != NULL && entry_lo < hi && lo < entry_lo + mota_blocks[i].size) {
+            mota_blocks[i].base = NULL;
+            mota_blocks[i].size = 0;
+        }
+        if (mota_blocks[i].base == NULL && slot == MOTA_BLOCKS) {
+            slot = i;
         }
     }
-    mota_blocks[mota_block_next & 7].base = base;
-    mota_blocks[mota_block_next & 7].size = size;
-    mota_block_next++;
+    if (slot == MOTA_BLOCKS) {
+        slot = mota_block_next++ % MOTA_BLOCKS;
+    }
+    mota_blocks[slot].base = base;
+    mota_blocks[slot].size = size;
 }
 
-static u32 mota_noted_size(const void *base) {
+/* Size of the block that starts at base (0 = no loader noted it). */
+u32 fzgx_noted_block_size(const void *base) {
     unsigned i;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < MOTA_BLOCKS; i++) {
         if (mota_blocks[i].base == base) {
             return mota_blocks[i].size;
         }
@@ -226,13 +237,32 @@ static u32 mota_noted_size(const void *base) {
     return 0;
 }
 
-/* Size of the block that holds the .skl file fn_1_4247C parses next (0 = unknown). The caller that just
- * loaded the file sets it from the loader's note; fn_1_4247C consumes and clears it, so a stale value never
- * outlives one call. */
-u32 fzgx_skl_block_size;
+static int mota_unknown_reported;
 
-u32 fzgx_noted_block_size(const void *base) {
-    return mota_noted_size(base);
+/* A parse that finds no noted block runs unbounded: say so once, it means a loader does not note. */
+static void mota_unknown(const char *what) {
+    extern void OSReport(const char *format, ...);
+
+    if (!mota_unknown_reported) {
+        mota_unknown_reported = 1;
+        OSReport("mta: %s has no noted block size, its parse is not bounded\n", what);
+    }
+}
+
+/* Bone count of the .skl file at file: its own word, capped by what its noted block can hold (no cap, and a
+ * report, when no loader noted the block). One bone is 0x30 bytes and a NUL-terminated name, so (size - 4) / 0x31 never undercounts what
+ * fn_1_4247C's per-bone check accepts. The loader's allocation and fn_1_4247C both ask here. */
+u32 fzgx_skl_bone_count(const void *file) {
+    u32 count = FZGX_BE16_LOAD(file);
+    u32 block = fzgx_noted_block_size(file);
+    u32 fit;
+
+    if (block == 0) {
+        mota_unknown("skeleton");
+        return count;
+    }
+    fit = block < 4 ? 0 : (block - 4) / 0x31;
+    return count < fit ? count : fit;
 }
 
 static int mota_reported;
@@ -317,17 +347,16 @@ void fn_1_41328(RelocData *data) {
     data->count |= ((u32)1 << 31);
 #else
     u32 count = FZGX_BE32_LOAD(&data->count);
-    size_t size = fzgx_mota_block_size;
+    size_t size = fzgx_noted_block_size(data);
     size_t done_end = 0;
     size_t from = 0;
     u32 i;
 
-    if (size == 0) {
-        size = mota_noted_size(data);
-    }
-    fzgx_mota_block_size = 0;
     if (count & ((u32)1 << 31)) {
         return;
+    }
+    if (size == 0) {
+        mota_unknown("motion file");
     }
     if (size != 0 && ((size_t)count + 2) * 4 > size) {
         mota_overrun("offset table");

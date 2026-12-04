@@ -67,11 +67,6 @@ extern const f32 lbl_1_rodata_CF70[54];
 
 
 
-extern void fn_1_149BF4(void);
-
-
-extern void fn_1_149C2C(void);
-extern void fn_1_149C64(void);
 
 
 

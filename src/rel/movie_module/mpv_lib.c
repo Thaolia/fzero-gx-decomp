@@ -422,7 +422,11 @@ uptr fn_12_CCC4(uptr arg0) {
 #else
     {
         /* The defaults are pointer-wide slots: copy them member by member, then the two that
-           are pointers (decoder callback and its argument) over the ints they overlap. */
+           are pointers (decoder callback and its argument) over the ints they overlap. The (s32)
+           cut loses nothing: every default is a 32-bit value (lbl_12_rodata_8E4: 0, 1, 0x7FFFFFFF)
+           except condition 8, which the store below overwrites. Conditions 10 and 11 of the host
+           union overlay callback_argument; nothing reads them by index (fn_12_CAE4 is only called
+           for conditions 1 to 9). */
         s32 k;
 
         for (k = 0; k < 16; k++) {

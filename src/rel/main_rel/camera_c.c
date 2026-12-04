@@ -592,15 +592,6 @@ void fn_1_BD54(void) {
 /* fzgx:end fn_1_BD54 */
 
 /* fzgx:begin fn_1_BFA0 */
-typedef struct CameraUpdateState {
-    u8 unk_00[4];
-    u8 unk_04;
-    u8 unk_05[3];
-    u8 unk_08[40];
-    f32 unk_30;
-    f32 unk_34;
-    u8 unk_38;
-} CameraUpdateState;
 
 static inline void update_camera_transform(u8 *value) {
     lbl_8006D9D8(value + 0x10);

@@ -3,23 +3,8 @@
 
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
-// fn_12_3DBDC: empty in retail (single blr).
-void fn_12_3DBDC(void *source, void *destination, void *table);
 
 /* --- rel/movie_module/fn_12_3DBE0.c --- */
-typedef struct MovieSrc {
-    u32 *data;
-    u8 pad4[8];
-    s32 stride;
-} MovieSrc;
-
-typedef struct MovieDst {
-    u32 pad0;
-    u32 *data;
-    s32 pitch;
-    s32 height;
-    s32 width;
-} MovieDst;
 
 /* WARNING: compiler-diff device, not original code: region helper whose locals get their own allocation; written inline at its one call site 56 diff lines */
 static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top) {
@@ -32,73 +17,20 @@ static inline void fn_12_3DBE0_fzgx_rgn0(u32 * palette, u32 i2, u32 i3, sptr top
 }
 
 
-void fn_12_3DBE0(MovieSrc *source, MovieDst *dest, u32 *palette);
-
 /* --- rel/movie_module/fn_12_3DCEC.c --- */
-// fn_12_3DCEC: empty in retail (single blr).
-void fn_12_3DCEC(void *source, void *destination, void *table);
 
 /* --- rel/movie_module/fn_12_3DCF0.c --- */
 /* --- rel/movie_module/fn_12_3DCF0.c --- */
 /* fn_12_3DCF0, from the CC0 MK Deception decomp (cftfx.c) */
 
-typedef struct CFTYcc420Planar {
-    const u8 *y;
-    const u8 *cb;
-    const u8 *cr;
-    s32 y_stride;
-    s32 cb_stride;
-    s32 cr_stride;
-} CFTYcc420Planar;
-typedef struct CFTArgb8888Output {
-    u8 *data;
-    s32 width;
-    s32 height;
-    s32 stride;
-} CFTArgb8888Output;
-typedef float CFTArgbTable[3][256][4];
-void CFT_MakeArgb8888ColAdjTbl(void *table);
-void CFT_MakeYcc422ColAdjTbl(void *table);
-typedef struct MwsYccPlane {
-    void *y;
-    void *cb;
-    void *cr;
-    int y_pitch;
-    int cb_pitch;
-    int cr_pitch;
-} MwsYccPlane;
-void mwPlyCalcYccPlane(void *buffer, int width, int height, MwsYccPlane *output);
 typedef float CFTMtx3D[3][3];
 typedef unsigned char CFTConvTable[256];
-extern void CFT_MakeInvConvTableCustom(CFTConvTable luma, CFTConvTable chroma_u,
-                                       CFTConvTable chroma_v);
-extern void CFT_MakeInverseMtx3D(CFTMtx3D matrix, CFTMtx3D inverse);
-extern void CFT_MakeMtx3D(CFTMtx3D left, CFTMtx3D right, CFTMtx3D product);
-extern CFTMtx3D cft_rgb_yuv_coeff;
-extern CFTMtx3D cft_rgb_yuv_ccir601;
-extern CFTConvTable cft_conv_y_itbl;
-extern CFTConvTable cft_conv_u_itbl;
-extern CFTConvTable cft_conv_v_itbl;
-extern float *cft_ptr_y__rgb;
-extern float *cft_ptr_cb_rgb;
-extern float *cft_ptr_cr_rgb;
-extern CFTMtx3D cft_yuv_rgb_coeff;
-extern CFTMtx3D cft_basic_ccir601;
-extern void cnvStaticYcc420plnToA256V(const CFTYcc420Planar *source,
-                                      const CFTArgb8888Output *destination);
-
-u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table);
 
 /* --- rel/movie_module/fn_12_3DF08.c --- */
 /* fn_12_3DF08, from the CC0 MK Deception decomp (cftfx.c) */
 
 
-void fn_12_3DF08(const CFTYcc420Planar *source, const CFTArgb8888Output *destination);
-
 /* --- rel/movie_module/fn_12_3E09C.c --- */
-void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height);
-
-void fn_12_339B4(void *buffer, int width, int height, MwsYccPlane *output);
 
 static inline u32 cftPackEvenPixels(u32 luma, u16 chroma) {
     return (luma & 0xFF000000) | ((luma >> 8) & 0x0000FF00) | (((u32)chroma << 8) & 0x00FF0000) |
@@ -117,8 +49,6 @@ static inline void cftStorePixelQuad(u32 *first_output, u32 *second_output, u32 
     first_output[0] = cftPackEvenPixels(first_luma, first_chroma);
     second_output[0] = cftPackEvenPixels(second_luma, second_chroma);
 }
-
-void fn_12_3E09C(const void *source, void *destination, s32 width, s32 height);
 
 /* --- rel/movie_module/fn_12_3E394.c --- */
 typedef struct Matrix3 {

@@ -33,16 +33,6 @@ typedef struct SoundPair {
     s8 b;
 } SoundPair;
 
-typedef struct AdxSjdHandle AdxSjdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct AXRNAHandle AXRNAHandle;
-
-typedef struct ADX_AMP ADX_AMP;
-
-typedef struct LSCObject LSCObject;
-
 #include "adx/adxt.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -194,7 +184,6 @@ extern const f32 lbl_1_rodata_42E8;
 extern void fn_8004D18C(void *, const char *);
 extern const f32 lbl_1_rodata_42F8;
 extern u8 lbl_1_rodata_43B4[184];
-extern const f64 lbl_1_rodata_42F0;
 extern SoundObject *fn_1_86854(s8 arg0);
 extern s16 fn_1_3F0C8(void);
 extern u8 lbl_1_bss_A88[24];
@@ -293,11 +282,6 @@ extern const f32 lbl_1_rodata_4530;
 extern const f32 lbl_1_rodata_4534;
 extern const f32 lbl_1_rodata_4538;
 extern const f32 lbl_1_rodata_453C;
-extern s8 fn_1_84408(Car *);
-extern void fn_1_8E084(Car *, u32 *, s32);
-extern s8 fn_1_84124(Car *, s8, s8, u8 *);
-extern void lbl_8006DFE8(Fn183D28Vec3 *);
-extern s8 fn_1_84644(CarBody *);
 
 /* fzgx:begin fn_1_9FE74 */
 // Initialize the sound resource and register it with the sound system.
@@ -2880,16 +2864,6 @@ typedef struct {
     ADXTHandle *unk_0;
     ADXTHandle *unk_4;
 } fn_1_A24CC_AdxPair;
-
-typedef struct {
-    u8 pad_0[0x38];
-    fn_1_A24CC_AdxPair *unk_38;
-    u8 pad_3C[0x748 - 0x3C];
-    u8 unk_748;
-    u8 unk_749;
-    u8 pad_74A[0x7A4 - 0x74A];
-    u32 unk_7A4;
-} fn_1_A24CC_SoundState;
 
 typedef struct {
     u8 pad_0[0x118];

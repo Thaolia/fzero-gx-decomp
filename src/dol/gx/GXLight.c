@@ -98,8 +98,6 @@ typedef enum _GXDistAttnFn {
     GX_DA_STEEP,
 } GXDistAttnFn;
 
-void (*DVDLowClearCallback())(u32);
-
 void GXInitLightDistAttn(GXLightObj *lt_obj, f32 ref_dist, f32 ref_br, GXDistAttnFn dist_func) {
     f32 k0, k1, k2;
     struct __GXLightObjInt_struct *obj;

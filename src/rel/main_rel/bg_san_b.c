@@ -30,12 +30,6 @@ void fn_1_DA7B8(void) {
 /* fzgx:end fn_1_DA7B8 */
 
 /* fzgx:begin fn_1_DA7E4 */
-struct fn_1_DA7E4_lbl_1_data_2A7E0 {
-    u8 pad_0[0x2C];
-    u32 unk_2C;
-    u8 pad_30[0xC];
-    BgSanBWork *unk_3C;
-};
 
 extern u32 fn_1_58C4(void);
 

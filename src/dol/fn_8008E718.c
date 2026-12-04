@@ -2,7 +2,6 @@
 
 
 /* --- dol/MWTRACE.c --- */
-void MWTRACE(int level, char *format, ...);
 
 /* --- dol/fn_8008E718.c --- */
 /* --- dol/fn_8008E718.c --- */

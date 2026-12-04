@@ -4,14 +4,9 @@
 
 
 /* --- dol/fn_8008F8F0.c --- */
-extern uptr lbl_801A6E28;
-extern u8 lbl_801A6E3C;
-
-void fn_8008F8F0(void);
 
 /* --- dol/fn_8008F92C.c --- */
 /* --- dol/fn_8008F92C.c --- */
-BOOL fn_8008F92C(u32 *value);
 
 #ifdef __MWERKS__
 // Hardware or OS state can change asynchronously.
@@ -54,10 +49,7 @@ static inline BOOL _DBGReadStatus(u32 *p1) {
     return !((total) != 0);
 }
 
-BOOL fn_8008F92C(u32 *value);
-
 /* --- dol/fn_8008F9D8.c --- */
-BOOL fn_8008F9D8(u32 count, const void *buffer, s32 size);
 
 // Hardware or OS state can change asynchronously.
 
@@ -65,11 +57,8 @@ BOOL fn_8008FC3C(void *buffer, s32 bytecounter, u32 write);
 
 
 
-
-BOOL fn_8008F9D8(u32 count, const void *buffer, s32 size);
 
 /* --- dol/fn_8008FAB4.c --- */
-BOOL fn_8008FAB4(u32 count, u32 *buffer, s32 size);
 
 // Hardware or OS state can change asynchronously.
 
@@ -77,11 +66,8 @@ BOOL fn_8008FC3C(void *buffer, s32 bytecounter, u32 write);
 
 
 
-
-BOOL fn_8008FAB4(u32 count, u32 *buffer, s32 size);
 
 /* --- dol/fn_8008FB90.c --- */
-BOOL fn_8008FB90(u32 *value);
 
 // Hardware or OS state can change asynchronously.
 
@@ -89,8 +75,6 @@ BOOL fn_8008FC3C(void *buffer, s32 bytecounter, u32 write);
 
 
 
-
-BOOL fn_8008FB90(u32 *value);
 
 /* --- dol/fn_8008FC3C.c --- */
 /* --- dol/fn_8008FC3C.c --- */

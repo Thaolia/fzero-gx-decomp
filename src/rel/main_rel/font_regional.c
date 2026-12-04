@@ -7,6 +7,13 @@
 #undef lbl_1_data_1AEA8
 #include "rel/main_rel/font_info.h"
 #include "rel/main_rel/font_state.h"
+#ifndef __MWERKS__
+#include "fzgx_interior.h"
+/* font.c defines the object as a FontState (larger than globals.h's retail-sized Obj_1_bss_4B9CC on LP64):
+ * the FontState accesses reach it through its byte view */
+FZGX_OWNER(lbl_1_bss_4B9CC);
+#define FONT_STATE_VIEW (*(FontState *)lbl_1_bss_4B9CC__fzgx_owner)
+#endif
 #include "runtime/va_list.h"
 #include "font.h"
 
@@ -123,11 +130,11 @@ typedef u32 *FontColorArg;
 #define FONT_COLOR_SET(retail, host, value) (lbl_1_bss_4B9CC.retail = *(value))
 #else
 typedef FontColor FontColorArg;
-#define FONT_COLOR_SET(retail, host, value) (((FontState *)&lbl_1_bss_4B9CC)->host = (value))
+#define FONT_COLOR_SET(retail, host, value) (FONT_STATE_VIEW.host = (value))
 #endif
 extern s32 fn_1_4B16C(FontText value);
 extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
+extern void GXLoadTexMtxImm(void *, u32, u32);
 extern const f32 lbl_1_rodata_10D4;
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern f32 lbl_1_rodata_10C0[5];
@@ -135,7 +142,7 @@ extern size_t strlen(const char *str);
 extern int sprintf(char *s, const char *format, ...);
 extern f32 lbl_1_rodata_26B8[16];
 extern void fn_1_4D10C(void *data, f32 scale, f32 value);
-extern void fn_1_4D2AC(void *data, f32 scale, f32 value);
+extern void fn_1_4D2AC(FontColor data, f32 scale, f32 value);
 extern f32 lbl_1_rodata_26F8[22];
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
@@ -221,7 +228,7 @@ void fn_1_49410(void) {
 #ifdef __MWERKS__
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_54 = 0;
 #else
-    ((FontState *)&lbl_1_bss_4B9CC)->unk_54 = NULL;  /* the callback is a pointer: it sits at 0x58 on LP64 */
+    FONT_STATE_VIEW.unk_54 = NULL;  /* the callback is a pointer: it sits at 0x58 on LP64 */
 #endif
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_50 = q->unk_F0;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_46 = 0;
@@ -233,7 +240,7 @@ void fn_1_49410(void) {
 #ifdef __MWERKS__
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_58 = 5;
 #else
-    ((FontState *)&lbl_1_bss_4B9CC)->unk_58 = 5;
+    FONT_STATE_VIEW.unk_58 = 5;
 #endif
 }
 /* fzgx:end fn_1_49410 */
@@ -406,7 +413,7 @@ void fn_1_49738(FontVertexCallback value) {
 #ifdef __MWERKS__
     lbl_1_bss_4B9CC.unk_54 = (u32)value;
 #else
-    ((FontState *)&lbl_1_bss_4B9CC)->unk_54 = value;
+    FONT_STATE_VIEW.unk_54 = value;
 #endif
 }
 /* fzgx:end fn_1_49738 */
@@ -517,11 +524,11 @@ extern void fn_1_4DDC0(void);
 extern void fn_1_4F724(void);
 extern s32 lbl_801A6410;
 extern void OSPanic(const unsigned char *, ...);
-extern int fn_1_45D0(int, int, const unsigned char *, int);
-extern int fn_80008F88(int, int);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
+extern int fn_80008F88(void *, void *);
 extern void fn_8006FDEC(void);
 extern void fn_80009064(u32 value);
-extern void fn_1_46B4(u32 arg0, u32 arg1, char *arg2, s32 arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void *fn_1_48730(u32 value);
 extern void fn_1_47AD4(BitmapResource *obj, u8 value, int arg2, int arg3);
 extern f32 lbl_1_rodata_10C0[5];

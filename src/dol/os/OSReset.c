@@ -135,10 +135,6 @@ extern void OSCancelThread(OSThread *);
 extern void __OSReboot(u32, u32);
 extern void __OSStopAudioSystem(void);
 extern void __OSUnlockSram(u32);
-extern vu32 OS_CURRENT_CONTEXT[];
-extern vu32 OS_THREAD_QUEUE[];
-extern vu32 __OSBI2Pointer[];
-extern vu32 __OSModuleInfoList[];
 #ifdef __MWERKS__
 #define RESET_ACTIVE_THREADS (*(OSThread **)RESET_CACHED(0xdc))
 #define RESET_THREAD_NEXT(thread) (*(OSThread **)((u8 *)thread + 764))

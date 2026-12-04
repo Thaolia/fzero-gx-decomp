@@ -18,11 +18,6 @@ u32 fn_800224E4(void) {
     return lbl_801A6B68;
 }
 
-struct fn_800224EC_lbl_80164D60_0_E236 {
-    u8 pad_0[0xE];
-    u16 unk_E;
-    u8 pad_10[0xDC];
-};
 struct fn_800224EC_Arg0 {
     u8 pad_0[0x18];
     u32 unk_18;
@@ -30,9 +25,6 @@ struct fn_800224EC_Arg0 {
     u8 pad_20[0x8];
     u32 unk_28;
 };
-struct fn_800224EC_Copy16 { u32 a[4]; };
-struct fn_800224EC_Copy40 { u32 a[10]; };
-struct fn_800224EC_Copy208 { u32 a[52]; };
 
 void fn_800224EC(struct fn_800224EC_Arg0 *arg0) {
     void *v2;

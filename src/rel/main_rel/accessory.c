@@ -7744,6 +7744,9 @@ void fn_1_10E3B4(Work_10E3B4 *arg0) {
      w1 = 0.2f + (0.8f * (n - m)) / 9.0f;
     } else {
      w1 = 0.0f;
+#ifndef __MWERKS__
+     w2 = 0.0f; /* retail reads w2 here before any node has assigned it */
+#endif
     }
     wn->vel.x *= 0.8; wn->vel.y *= 0.8; wn->vel.z *= 0.8;
     wn->vel.x += (f64)(0.2 * (wn->pos.x - wn->prev.x));

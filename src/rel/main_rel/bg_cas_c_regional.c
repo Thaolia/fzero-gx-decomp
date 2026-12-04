@@ -929,7 +929,9 @@ extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
 extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
 #include "dolphin/gx/GXTexture.h"
 extern void GXLoadTexMtxImm(void *, u32, u32);
-extern u32 fn_800371F8(u32, void *);
+/* the colour is passed by value (GXColor / a 4-byte record) */
+struct fn_800371F8_Color { u8 r, g, b, a; };
+extern void fn_800371F8(s32, struct fn_800371F8_Color);
 extern u32 lbl_8006DCA4(void);
 extern void fn_1_57720(u32 value_1, u32 value_2, u32 value_3, u32 value_4);
 extern void fn_80015C1C(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
@@ -972,7 +974,9 @@ extern CasMtx *fn_80077B14(CasObj *);
 extern void fn_1_1024F8(void);
 extern void fn_1_102750(void);
 extern void fn_1_102C08(void);
-extern void fn_800736C0(u32, void *);
+/* the colour is passed by value (GXColor / a 4-byte record) */
+struct fn_800736C0_Color { u8 r, g, b, a; };
+extern void fn_800736C0(s32, struct fn_800736C0_Color);
 extern void fn_800735C8(s32 index, s32 value);
 extern void fn_80073620(s32 index, s32 value);
 extern void lbl_8006D758(void);
@@ -998,7 +1002,7 @@ extern void fn_1_FF038(Obj_1_data_2A7E0_At3C *);
 extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void lbl_8006E13C(void *);
-extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
+extern void fn_80008BA8(void *arg0, void *arg1, u32 arg2);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
 #endif
@@ -1570,6 +1574,14 @@ u8 pad_6[2];
 CasSelEntry *unk_8;
 u8 *unk_C;
 } CasBase;
+#include "fzgx_layout.h"
+#if !FZGX_RETAIL_LAYOUT
+/* this view of lbl_1_bss_850C0 reads the state at its host offsets */
+_Static_assert(__builtin_offsetof(CasBase, unk_4) == __builtin_offsetof(BgCasState, unk_4), "CasBase.unk_4");
+_Static_assert(__builtin_offsetof(CasBase, unk_5) == __builtin_offsetof(BgCasState, unk_5), "CasBase.unk_5");
+_Static_assert(__builtin_offsetof(CasBase, unk_8) == __builtin_offsetof(BgCasState, unk_8), "CasBase.unk_8");
+_Static_assert(__builtin_offsetof(CasBase, unk_C) == __builtin_offsetof(BgCasState, unk_C), "CasBase.unk_C");
+#endif
 static inline void cas_draw_inner(CasObjectRef *ref, CasContext *ctx) {
 u8 inner[0x30];
 CasObject *obj;

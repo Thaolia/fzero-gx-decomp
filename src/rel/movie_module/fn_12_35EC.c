@@ -153,6 +153,9 @@ void fn_12_3710(SFXZObject *object, s32 index, u32 *table) {
         if (text == NULL) {
             /* retail sets only near_z on this path */
             near_z = 0x7FFFFFFF;
+#ifndef __MWERKS__
+            far_z = 0x7FFFFFFF;
+#endif
         } else {
             sscanf((char *)(text + record_size * index), "%x %x %x", &first, &z_min, &z_max);
             near_z = z_min;
@@ -233,6 +236,9 @@ void fn_12_3A64(SFXZObject *object, s32 index, u16 *table) {
         if (text == NULL) {
             /* retail sets only near_z on this path */
             near_z = 0x7FFFFFFF;
+#ifndef __MWERKS__
+            far_z = 0x7FFFFFFF;
+#endif
         } else {
             sscanf((char *)(text + record_size * index), "%x %x %x", &first, &z_min, &z_max);
             near_z = z_min;

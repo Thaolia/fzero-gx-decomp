@@ -9,21 +9,6 @@
 #include "dolphin/hw_regs.h"
 #include "fzgx_interior.h"
 
-typedef unsigned int uint;
-
-typedef struct PADClampRegion {
-    u8 minTrigger;
-    u8 maxTrigger;
-    s8 minStick;
-    s8 maxStick;
-    s8 xyStick;
-    s8 minSubstick;
-    s8 maxSubstick;
-    s8 xySubstick;
-    s8 radStick;
-    s8 radSubstick;
-} PADClampRegion;
-
 typedef void (*SPECCallback)(s32, PADStatus *, u32 *);
 typedef void (*PADSamplingCallback)(void);
 typedef void (*AIDCallback)();
@@ -52,8 +37,6 @@ extern u32 lbl_801A698C;
 extern u32 lbl_801A6990;
 extern PADSamplingCallback lbl_801A6994;
 extern BOOL lbl_801A6998;
-extern u32 lbl_801A699C;
-extern u32 lbl_801A69A0;
 extern AIDCallback lbl_801A69A4;
 extern OSResetFunctionInfo lbl_801245E0;
 

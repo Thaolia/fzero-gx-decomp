@@ -13720,7 +13720,12 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
         } else {
             size2 = req->unk_C;
         }
+#ifdef __MWERKS__
         sprintf(name, (const char *)"%s%05X%08X", name, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick());
+#else
+        /* the format reads and writes name: undefined behaviour with a host sprintf */
+        { char prefix[sizeof(name)]; strcpy(prefix, name); sprintf(name, (const char *)"%s%05X%08X", prefix, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick()); }
+#endif
         { char **names = ((char **)lbl_1_data_35BDC);
         if (fn_1_45730(names[lbl_801A66B4], &file) != 0) {
             fn_1_458A0(&file, buf + 0x60, 0x2000, 0);
@@ -13857,7 +13862,12 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
         strncpy((void *)name, (void *)((char *)second->name), 8);
         name[8] = 0;
         size -= 0x2060;
+#ifdef __MWERKS__
         sprintf(name, (const char *)"%s%05X%08X", name, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick());
+#else
+        /* the format reads and writes name: undefined behaviour with a host sprintf */
+        { char prefix[sizeof(name)]; strcpy(prefix, name); sprintf(name, (const char *)"%s%05X%08X", prefix, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick()); }
+#endif
         if (fn_1_45730(((char **)lbl_1_data_35BDC)[lbl_801A66B4], &file) != 0) {
             fn_1_458A0(&file, buf + 0x60, 0x2000, 0);
             fn_1_45850(&file);

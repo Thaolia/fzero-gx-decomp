@@ -21,6 +21,7 @@
 #include "fzgx_layout.h"
 #include "rel/main_rel/motasglist.h"
 #include "fzgx_endian.h"
+#include "rel/main_rel/skl_bones.h"
 #include "rel/main_rel/bg_san_work.h"
 #include "rel/main_rel/bg_san_b_work.h"
 #include "rel/main_rel/bg_san_c_work.h"
@@ -1336,9 +1337,6 @@ extern void fn_8003432C(u32, u32, u32 *);
 extern void fn_80006E10(const char *path);
 extern void fn_1_4247C(void *, void *, void *);
 extern void fn_1_426E4(void *, void *);
-#if !FZGX_RETAIL_LAYOUT
-extern u32 fzgx_mota_block_size;
-#endif
 extern s32 fn_1_9D93C(s32, u32 *);
 extern f32 fn_1_9E14C(s32 count, BackgroundCurveKey *keys, f32 t);
 extern s32 fn_1_3FC48(void);
@@ -5153,8 +5151,8 @@ static union { struct { u32 w_0[2]; void *p_8[1]; u32 w_C[164]; } r; u32 w[167];
     0x0, 0x0, 0x0, 0x0, 0x1, 0x1, 0x43480000, 0x43FA0000,
     0x1, 0x1, 0x43FA0000, 0x447A0000, 0x0, 0x1, 0x451C4000, 0x453B8000,
     0x1, 0x1, 0x43960000, 0x44160000, 0x1, 0x1, 0x43480000, 0x43960000,
-    0x0, 0x1, 0x447A0000, 0x44FA0000, 0x6261636B, 0x67726F75, 0x6E642E63, 0x0,
-    0x25732573, 0x2E74706C, 0x2E6C7A00, 0x62672F00, 0x25732573, 0x2E676D61, 0x2E6C7A00}
+    0x0, 0x1, 0x447A0000, 0x44FA0000, FZGX_BE32_WORD(0x6261636B), FZGX_BE32_WORD(0x67726F75), FZGX_BE32_WORD(0x6E642E63), 0x0,
+    FZGX_BE32_WORD(0x25732573), FZGX_BE32_WORD(0x2E74706C), FZGX_BE32_WORD(0x2E6C7A00), FZGX_BE32_WORD(0x62672F00), FZGX_BE32_WORD(0x25732573), FZGX_BE32_WORD(0x2E676D61), FZGX_BE32_WORD(0x2E6C7A00)}
 }};
 #ifdef __MWERKS__
 static union { struct { u32 w_0[1]; void *p_4[1]; u32 w_8[1]; } r; u32 w[3]; BurnerResourceData v; } fzgx_pool_init_fzgx_obj_burner_res_a = {{  /* fzgx-allow: A1 retail data bytes and bindings */
@@ -6236,12 +6234,15 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
                             skl[j] = fn_1_45D0(lbl_801A6410, skl_size, fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8F5);
                             fn_1_458A0(&info, skl[j], skl_size, 0);
                             fn_1_45850(&info);
+#if !FZGX_RETAIL_LAYOUT
+                            fzgx_mota_note_block(skl[j], (u32)skl_size); /* bounds the bone count and fn_1_4247C's parse */
+#endif
                         }
                     }
                     if (skl[j] != NULL) {
                         obj->unk_38->unk_0 = j;
                         obj->unk_38->unk_4 =
-                            fn_1_45D0(lbl_801A6410, FZGX_BE16_LOAD(skl[j]) * sizeof(MotaBone) + sizeof(MotaSkel), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8FC);
+                            fn_1_45D0(lbl_801A6410, SKL_BONE_COUNT(skl[j]) * sizeof(MotaBone) + sizeof(MotaSkel), fn_1_9D420__fzgx_obj_lbl_1_data_2CB60, 0x8FC);
                         fn_1_4247C(obj->unk_38->unk_4, (u8 *)obj->unk_38->unk_4 + sizeof(MotaSkel), skl[j]);
                     }
                     mta = (void **)lbl_1_bss_6EA78;
@@ -6254,7 +6255,7 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
                             fn_1_458A0(&info, mta[j], mta_size, 0);
                             fn_1_45850(&info);
 #if !FZGX_RETAIL_LAYOUT
-                            fzgx_mota_block_size = (u32)mta_size; /* bounds fn_1_41328's host conversion */
+                            fzgx_mota_note_block(mta[j], (u32)mta_size); /* bounds fn_1_41328's host conversion */
 #endif
                         }
                     }

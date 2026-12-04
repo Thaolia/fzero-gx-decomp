@@ -14,13 +14,13 @@ extern s32 lbl_801A66B4;
 extern f32 lbl_8_rodata_160[10];
 extern f32 lbl_8_rodata_198;
 extern void fn_1_412A0(u32);
-extern u32 fn_1_3EB78(u32, u32, u32, u32);
-extern u32 fn_1_3ED8C(u32, u32, u32, u32, u32, u32, u32);
+extern void fn_1_3EB78(u8, u8 *, u8 *, u32 *);
+extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
 extern void fn_8_663C(void);
 extern void fn_1_3EF08(u8);
 extern void fn_1_3EF8C(u8);
-extern void fn_1_3EFF0(u32, u8);
-extern void fn_1_3F02C(u32);
+extern void fn_1_3EFF0(void (*)(void *), u8);
+extern void fn_1_3F02C(void (*)(void *));
 extern f32 lbl_8006D0B4(f32);
 extern void fn_8_C9A8(s32, s32, f32);
 extern void GXGetProjectionv(f32 *);
@@ -35,7 +35,9 @@ extern void lbl_8006DBE4(void);
 extern void fn_1_14E198(void *, void *, s32, f32);
 extern void lbl_8006DC20(void);
 extern f32 lbl_8_rodata_2FC[1];
-extern u32 fn_800371F8(u32, void *);
+/* the colour is passed by value (GXColor / a 4-byte record) */
+struct fn_800371F8_Color { u8 r, g, b, a; };
+extern void fn_800371F8(s32, struct fn_800371F8_Color);
 extern void fn_8003462C(u32, u32, u32);
 extern void fn_8007245C(u32);
 extern void fn_80072864(u32);
@@ -91,7 +93,7 @@ struct fn_8_988C_lbl_801A6410 {
 extern u32 lbl_1_bss_970;
 extern const f32 lbl_8_rodata_194;
 
-extern uptr fn_1_4630(u32, u32, const char *, int);
+extern void *fn_1_4630(u32, u32, const char *, int);
 extern void DCFlushRange(void *, u32);
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_1_A8F78(void);
@@ -162,18 +164,18 @@ void fn_8_988C(void) {
         sprintf((char *)buf, R988C_FMT_REP(data), R988C_NAME(src, i));
         if (fn_1_45730((const char *)buf, &res) != 0) {
             v25C[0] = fn_1_45B2C(&res);
-            v13C[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, v25C[0], R988C_FILE(data), 2454);
+            v13C[0] = (uptr)fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, v25C[0], R988C_FILE(data), 2454);
             DCFlushRange((void *)v13C[0], v25C[0] + 32);
             fn_1_458A0(&res, (void *)v13C[0], (v25C[0] + 31) & ~31, 0);
             fn_1_45850(&res);
         }
         sprintf((char *)buf, R988C_FMT_FZC(data), R988C_NAME(src, i));
         if (fn_1_45730((const char *)buf, &res) != 0) {
-            v160[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x620, R988C_FILE(data), 2472);
-            v184[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1fc, R988C_FILE(data), 2473);
-            v1A8[0] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x194, R988C_FILE(data), 2474);
+            v160[0] = (uptr)fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x620, R988C_FILE(data), 2472);
+            v184[0] = (uptr)fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x1fc, R988C_FILE(data), 2473);
+            v1A8[0] = (uptr)fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0x194, R988C_FILE(data), 2474);
             for (j = 0; j < 4; j++) {
-                v1CC[j] = fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, R988C_FILE(data), 2476);
+                v1CC[j] = (uptr)fn_1_4630((*(struct fn_8_988C_lbl_801A6410 *)&lbl_801A6410).unk_0, 0xc0, R988C_FILE(data), 2476);
             }
             fn_1_458A0(&res, (void *)R988C_8(ctx), (fn_1_45B2C(&res) + 31) & ~31, 0);
             fn_1_45850(&res);

@@ -11,33 +11,11 @@ BOOL OSDisableInterrupts(void);
 
 BOOL OSRestoreInterrupts(BOOL level);
 
-u16 fn_8002A744();
-
 extern CARDControl lbl_80177960[2];
 
 OSSramEx *__OSLockSramEx();
 
-s32 VerifyID(CARDControl *card);
-
-s32 VerifyDir(CARDControl *card, int *outCurrent);
-
-s32 VerifyFAT(CARDControl *card, int *outCurrent);
-
-void __CARDCheckSum(void *ptr, int length, u16 *checksum, u16 *checksumInv);
-
-s32 VerifyID(CARDControl *card);
-
-s32 VerifyDir(CARDControl *card, int *outCurrent);
-
-s32 VerifyFAT(CARDControl *card, int *outCurrent);
-
 s32 __CARDVerify(CARDControl *card);
-
-s32 CARDCheckExAsync(s32 chan, s32 *xferBytes, CARDCallback callback);
-
-s32 CARDCheckAsync(s32 chan, CARDCallback callback);
-
-s32 CARDCheck(s32 channel);
 
 /* --- dol/IsCard.c --- */
 extern u16 lbl_801A6518;

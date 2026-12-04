@@ -38,7 +38,7 @@ extern void fn_3_BA0(void);
 extern void fn_3_1308C(uptr *, uptr, uptr);
 extern void fn_3_11F60(uptr, uptr);
 extern void fn_1_A0680(void);
-extern void fn_1_3CF0(u32, u32);
+extern void fn_1_3CF0(void *, u32);
 extern void fn_1_5124(uptr, uptr);
 extern void fn_80074CF4(f32, f32, f32);
 extern void OSReport(const char *format, ...);
@@ -61,7 +61,7 @@ extern void fn_1_8D168(void *);
 extern void fn_1_412A0(u32);
 extern void fn_1_56298(f32, f32, f32, f32);
 extern void fn_1_A0AA4(void);
-extern s32 fn_1_46DC4(s32);
+extern s32 fn_1_46DC4(const char *);
 extern void fn_1_53C9C(void *color, char *text, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
 extern void fn_3_968C(void);
 extern void fn_3_60C8(void);
@@ -82,7 +82,7 @@ extern s16 fn_1_F7B80(void);
 
 /* fzgx:begin fn_3_33A0 */
 extern void fn_1_131004(void);
-extern void fn_1_435C(uptr value);
+extern uptr fn_1_435C(uptr value);
 extern void fn_1_426C(u32 value);
 extern void fn_1_47F74(int value);
 

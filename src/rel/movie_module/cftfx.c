@@ -5,10 +5,6 @@ typedef unsigned char CFTConvTable[256];
 
 typedef float CFTMtx3D[3][3];
 
-typedef struct Matrix3 {
-    f32 m[9];
-} Matrix3;
-
 typedef struct MwsYccPlane {
     void *y;
     void *cb;
@@ -38,12 +34,6 @@ extern void fn_12_3E500(CFTMtx3D matrix, CFTMtx3D inverse);
 extern CFTMtx3D lbl_12_data_EA0;
 extern CFTMtx3D lbl_12_data_EC4;
 extern void fn_12_3E394(CFTMtx3D left, CFTMtx3D right, CFTMtx3D product);
-void CFT_MakeArgb8888ColAdjTbl(void *table);
-void CFT_MakeYcc422ColAdjTbl(void *table);
-void mwPlyCalcYccPlane(void *buffer, int width, int height, MwsYccPlane *output);
-extern void CFT_MakeInvConvTableCustom(CFTConvTable luma, CFTConvTable chroma_u, CFTConvTable chroma_v);
-extern void CFT_MakeInverseMtx3D(CFTMtx3D matrix, CFTMtx3D inverse);
-extern void CFT_MakeMtx3D(CFTMtx3D left, CFTMtx3D right, CFTMtx3D product);
 extern CFTMtx3D cft_rgb_yuv_coeff;
 extern CFTMtx3D cft_rgb_yuv_ccir601;
 extern CFTConvTable cft_conv_y_itbl;
@@ -54,7 +44,6 @@ extern float *cft_ptr_cb_rgb;
 extern float *cft_ptr_cr_rgb;
 extern CFTMtx3D cft_yuv_rgb_coeff;
 extern CFTMtx3D cft_basic_ccir601;
-extern void cnvStaticYcc420plnToA256V(const CFTYcc420Planar *source, const CFTArgb8888Output *destination);
 extern void fn_12_3E09C(const void *, void *, s32, s32);
 void fn_12_339B4(void *buffer, int width, int height, MwsYccPlane *output);
 
@@ -358,8 +347,6 @@ void fn_12_3DCEC(void *source, void *destination, void *table) {
 /* --- rel/movie_module/fn_12_3DCF0.c --- */
 /* --- rel/movie_module/fn_12_3DCF0.c --- */
 /* fn_12_3DCF0, from the CC0 MK Deception decomp (cftfx.c) */
-
-typedef float CFTArgbTable[3][256][4];
 
 u32 fn_12_3DCF0(const CFTYcc420Planar *source, const CFTArgb8888Output *destination, const u8 *table) { sptr rewind;
     s32 output_skip;

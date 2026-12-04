@@ -753,7 +753,3 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_648[26] __attribute__((alig
 
 
 
-extern void fn_1_52B68(void);
-extern void fn_1_52B8C(void);
-extern void fn_1_52BB0(void);
-extern void fn_1_52BD4(void);

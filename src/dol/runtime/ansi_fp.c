@@ -19,63 +19,13 @@ static f64 lbl_8015AF98[8] __attribute__((aligned(8))) = {
 /* --- dol/fn_8007B0B4.c --- */
 /* --- dol/fn_8007B0B4.c --- */
 /* --- dol/fn_8007B0B4.c --- */
-typedef struct FileEntry {
-    u8 pad00[4];
-    u16 unk04;
-    u8 pad06[0x46];
-    struct FileEntry *next;
-} FileEntry;
-
-extern u8 __files[320];
-extern s32 fflush(FileEntry *);
-
-s32 fn_8007B0B4(void);
 
 /* --- dol/__close_all.c --- */
-extern u32 __begin_critical_region(u32);
-extern void fclose(void *);
-extern void fn_8007A150(void *);
-extern u32 __end_critical_region(u32);
-
-typedef struct File {
-    u8 pad0[4];
-    u16 unused0:7;
-    u16 mode:3;
-    u16 unused1:6;
-    u8 pad6[6];
-    u8 in_use;
-    u8 padD[0x3f];
-    struct File *next;
-} File;
-
-void __close_all(void);
 
 /* --- dol/fn_8007B1CC.c --- */
 #include "msl/file.h"
 
-extern int setvbuf(FILE *, char *, int, size_t);
-
-void fn_8007B1CC(FILE *file, FileMode mode, char *buf, u32 size);
-
 /* --- dol/fn_8007B2A8.c --- */
-extern void *fn_8007A1C0(u32);
-extern void *memset(void *, u32, u32);
-
-typedef struct FileNode {
-    u8 pad0[4];
-    u16 flags;
-    u8 pad6[6];
-    u8 active;
-    u8 padd[0x3f];
-    struct FileNode *next;
-} FileNode;
-
-typedef struct FileRoot {
-    u8 pad0[0xec];
-    FileNode *next;
-} FileRoot;
-
-void *fn_8007B2A8(void);
 
 /* --- dol/fn_8007B338.c --- */
 f64 fn_8007B338(const decimal *d);

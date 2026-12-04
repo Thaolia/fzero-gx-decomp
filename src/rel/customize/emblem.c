@@ -67,7 +67,7 @@ extern PadStatus lbl_1_bss_9F8[];
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern void **lbl_1_bss_6EAD0[];
 
-extern uptr fn_1_45D0(u32, u32, const char *, s32);
+extern void *fn_1_45D0(u32, u32, const char *, s32);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern uptr fn_1_435C(uptr);
@@ -217,7 +217,7 @@ void fn_3_130C8(void) {
     lbl_3_bss_A1784 = &lbl_3_bss_A17A0.unk_20;
     fn_1_47F74(0x86);
     fn_1_A176C(*lbl_1_bss_6EAD0[0], 8);
-    lbl_3_bss_A17A0.unk_20 = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x94);
+    lbl_3_bss_A17A0.unk_20 = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x94);
     fn_80008BEC((void *)lbl_3_bss_A17A0.unk_20, 0, 0x2000);
     lbl_3_bss_A17A0.unk_C = 0;
     lbl_3_bss_A17A0.unk_E = 0;
@@ -504,7 +504,11 @@ u32 fn_3_13D98(const char *path, uptr *out) {
     LoadFile header;
     u8 buffer[0x2000] __attribute__((aligned(32)));
     u8 i;
+#ifdef __MWERKS__
     u32 count;
+#else
+    u32 count = 0; /* retail returns whatever the register held when the file does not open */
+#endif
     u32 size;
 
     if (fn_1_45730(path, &header) != 0) {
@@ -515,7 +519,7 @@ u32 fn_3_13D98(const char *path, uptr *out) {
         }
         if (size != 0) {
             for (i = 0; i < count; i++) {
-                lbl_3_bss_A176C[i] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x236);
+                lbl_3_bss_A176C[i] = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x236);
                 fn_80008BEC((void *)lbl_3_bss_A176C[i], 0, 0x2000);
                 fn_1_458A0(&header, buffer, 0x2000, ((i << 13) + 0x1f) & ~0x1f);
                 fn_80008BA8((void *)lbl_3_bss_A176C[i], buffer, 0x2000);
@@ -551,7 +555,7 @@ u32 fn_3_13EA4(const char *path, uptr *output) {
                     (i == limit - 2 && fn_1_F7BE4(0x21) != 0) ||
                     (i == limit - 1 && fn_1_F7BE4(0x21) != 0) ||
                     (fn_1_F7BE4(i) != 0)) {
-                    out[(u8)count] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x27b);
+                    out[(u8)count] = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x27b);
                     fn_80008BEC((void *)out[(u8)count], 0, 0x2000);
                     fn_1_458A0(&header, buffer, 0x2000, ((i << 13) + 0x1f) & ~0x1f);
                     fn_80008BA8((void *)out[(u8)count], buffer, 0x2000);
@@ -607,7 +611,7 @@ void fn_3_14080(void) {
     lbl_3_bss_A1770 = (uptr *)fn_1_45D0(lbl_801A6410, 0x80 * sizeof(uptr), "emblem.c", 0x2d1);
     lbl_3_bss_A1774 = (uptr *)fn_1_45D0(lbl_801A6410, 0x80 * sizeof(uptr), "emblem.c", 0x2d2);
     for (; i < 0x80; i++) {
-        lbl_3_bss_A1770[i] = fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x2d6);
+        lbl_3_bss_A1770[i] = (uptr)fn_1_45D0(lbl_801A6410, 0x2000, "emblem.c", 0x2d6);
         lbl_3_bss_A1774[i] = 0;
         fn_80008BEC((void *)lbl_3_bss_A1770[i], 0, 0x2000);
         entry = lbl_3_bss_A17D4;

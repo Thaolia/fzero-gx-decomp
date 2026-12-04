@@ -85,7 +85,6 @@ extern u8 lbl_801A63E8[];
 extern u8 *lbl_801A63EC[];
 extern u8 lbl_801A66D9;
 extern u8 lbl_801A66DA;
-extern const f64 lbl_801A6EC8;
 extern const f64 lbl_801A6EF8;
 extern u32 lbl_8015BD40[];
 extern char lbl_801A63F8[2];

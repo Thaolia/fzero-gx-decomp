@@ -4723,8 +4723,8 @@ extern void fn_1_43F4(void);
 extern u32 fn_1_44A4(void);
 extern u32 fn_1_451C(void);
 extern void fn_1_451E4(void);
-extern uptr fn_1_45D0(u32 heap, u32 size, char *file, s32 line);
-extern uptr fn_1_4630(u32 heap, u32 size, const char *file, s32 line);
+extern void *fn_1_45D0(u32 heap, u32 size, char *file, s32 line);
+extern void *fn_1_4630(u32 heap, u32 size, const char *file, s32 line);
 extern void fn_1_465D0(char *value, u32 flag);
 extern s32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
@@ -5380,7 +5380,7 @@ void fn_1_4100C(void);
 void fn_1_41048(void);
 void fn_1_410A0(void);
 void fn_1_41104(u32 message_index);
-void fn_1_41134(void *unused, char *value);
+void fn_1_41134(u32 unused, char *value);
 void fn_1_411A4(u32 index);
 void fn_1_411D4(u32 index, char *value);
 void fn_1_412A0(u32 index);
@@ -9562,7 +9562,7 @@ void fn_1_3522C(void) {
         game_heap_report(lbl_801A6410);
     }
     created = fn_1_7BA08(32, 32, 64);
-    lbl_1_bss_3C24 = fn_1_45D0(lbl_801A6410, created, "game.c", 0x17af);
+    lbl_1_bss_3C24 = (uptr)fn_1_45D0(lbl_801A6410, created, "game.c", 0x17af);
     fn_1_7BA48((u8 *)lbl_1_bss_3C24);
     fn_1_435C(lbl_1_bss_25CA4);
     fn_1_3F8C("LightMain", fn_1_7BAF8, (void *)lbl_1_bss_3C24, 3);
@@ -9819,9 +9819,9 @@ void fn_1_36330(void) {
     heap = lbl_1_bss_26C30;
     game_save_heap_free(heap);
     fn_1_A8F78();
-    lbl_1_bss_25B88 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(200), "game.c", 0x1991);
-    lbl_1_bss_25CA4 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(120), "game.c", 0x1992);
-    lbl_1_bss_5100 = fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(20), "game.c", 0x1993);
+    lbl_1_bss_25B88 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(200), "game.c", 0x1991);
+    lbl_1_bss_25CA4 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(120), "game.c", 0x1992);
+    lbl_1_bss_5100 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(20), "game.c", 0x1993);
     fn_1_3CF0((void *)lbl_1_bss_5100, 20);
     fn_1_3CF0((void *)lbl_1_bss_25B88, 200);
     fn_1_4310(0x2C0);
@@ -9855,7 +9855,7 @@ void fn_1_36330(void) {
        Host-only budget; heap 1 keeps over 11 MB free at that point. */
     lbl_1_bss_26C3C += 0x200000;
 #endif
-    lbl_1_bss_26C40 = fn_1_4630(lbl_801A6410, lbl_1_bss_26C3C, "game.c", 0x19C4);
+    lbl_1_bss_26C40 = (uptr)fn_1_4630(lbl_801A6410, lbl_1_bss_26C3C, "game.c", 0x19C4);
     heap = lbl_1_bss_25CCC =
         fn_80008F88((void *)lbl_1_bss_26C40, (void *)(lbl_1_bss_26C40 + lbl_1_bss_26C3C));
     game_heap_report(lbl_801A6410);
@@ -9873,7 +9873,7 @@ void fn_1_36330(void) {
     } else {
         lbl_1_bss_26C44 = 0x601100;
     }
-    lbl_1_bss_26C18 = fn_1_45D0(lbl_801A6410, lbl_1_bss_26C44, "game.c", 0x19E2);
+    lbl_1_bss_26C18 = (uptr)fn_1_45D0(lbl_801A6410, lbl_1_bss_26C44, "game.c", 0x19E2);
     heap = lbl_1_bss_262F8 =
         fn_80008F88((void *)lbl_1_bss_26C18, (void *)(lbl_1_bss_26C18 + lbl_1_bss_26C44));
     game_heap_report(lbl_801A6410);

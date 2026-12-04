@@ -28,7 +28,7 @@ extern void lbl_8006E1B0(void *arg0, void *arg1);
 extern void fn_1_107F74(void *arg0, int arg1);
 extern u32 lbl_801A6410;
 extern u32 lbl_1_data_3F284[2];
-extern void fn_1_46B4(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_469BC(void);
 extern void fn_1_466B0(s32 arg0, s32 arg1);
 extern u32 lbl_1_bss_85288[2];

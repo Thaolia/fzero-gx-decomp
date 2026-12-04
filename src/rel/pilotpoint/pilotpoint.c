@@ -241,7 +241,6 @@ typedef struct fn_14_2C80_Elem {
     fn_14_2C80_Data *unk_150;
     u8 pad_154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } fn_14_2C80_Elem;
-typedef char fzgx_fn_14_2C80_elem_size_check[sizeof(fn_14_2C80_Elem) == FZGX_ROB_SIZE ? 1 : -1];
 
 typedef struct fn_14_2C80_Rec {
     fn_14_2C80_Elem unk_0[3];

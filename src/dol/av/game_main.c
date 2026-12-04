@@ -36,14 +36,9 @@ extern GXColor lbl_801A6E58;
 extern GXColor lbl_801A7908;
 extern void *lbl_801A6D00;
 extern f32 lbl_801A6E5C;
-extern f32 lbl_801A6E60;
 extern f32 lbl_801A6E64;
 extern f32 lbl_801A6E68;
 extern f32 lbl_801A6E6C;
-extern f32 lbl_801A6E70;
-extern f64 lbl_801A6E78;
-extern f32 lbl_801A6E80;
-extern f64 lbl_801A6E88;
 extern f32 lbl_801A6E90;
 extern f32 lbl_801A6E94;
 

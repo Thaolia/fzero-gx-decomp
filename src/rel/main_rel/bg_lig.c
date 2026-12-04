@@ -12,13 +12,8 @@ extern u32 lbl_1_rodata_6358;
 #include "sdk_addresses.h"
 
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_801A63C0;
 extern u32 lbl_801A66C8;
-extern void *memset(void *dst, int value, size_t size);
-extern f32 lbl_8006D0B4(f32);
 extern s32 fn_1_58C4(void);
-extern u32 fn_1_584AC(void);
-extern s16 fn_1_58E3C(void *source);
 
 /* The 32 light entries (0xAC bytes each) follow the count at p - 0x1820. */
 #define IDX (*(s32 *)(p - 0x1820))
@@ -323,12 +318,6 @@ void fn_1_D66F4(void) {
 /* fzgx:end fn_1_D66F4 */
 
 /* fzgx:begin fn_1_D66F8 */
-struct fn_1_D66F8_Arg1 {
-    u8 unk_0;
-};
-struct fn_1_D66F8_Arg2 {
-    u8 unk_0;
-};
 void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2) {
     u32 sp8;
 

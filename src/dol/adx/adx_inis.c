@@ -1,37 +1,5 @@
 #include "types.h"
 
-typedef struct SJCK {
-    unsigned char *data;
-    int len;
-} SJCK;
-
-typedef struct SJ SJ;
-typedef struct SJInterface SJInterface;
-typedef void (*SJErrorCallback)(void *object, int error);
-
-struct SJInterface {
-    void *reserved[3];
-    void (*destroy)(SJ *sj);
-    const void *(*get_uuid)(SJ *sj);
-    void (*reset)(SJ *sj);
-    void (*get_chunk)(SJ *sj, int channel, int max_size, SJCK *chunk);
-    void (*unget_chunk)(SJ *sj, int channel, SJCK *chunk);
-    void (*put_chunk)(SJ *sj, int channel, SJCK *chunk);
-    int (*get_num_data)(SJ *sj, int channel);
-    int (*is_get_chunk)(SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(SJ *sj, SJErrorCallback callback, void *object);
-};
-
-struct SJ {
-    const SJInterface *interface;
-};
-
-typedef struct AdxSjdHandle AdxSjdHandle;
-typedef struct ADXStream ADXStream;
-typedef struct AXRNAHandle AXRNAHandle;
-typedef struct LSCObject LSCObject;
-typedef struct ADX_AMP ADX_AMP;
-
 #include "adx/adxt.h"
 
 typedef int (*SVMServerFunction)(void *object);
@@ -83,7 +51,6 @@ extern ADXTHandle lbl_80178CBC[16];
 extern void fn_80058630(void);
 extern void fn_80058B54(void);
 extern void fn_800592E0(int server_type, int id);
-extern void ADXF_CloseAll(void);
 extern void fn_8004EF68(void);
 extern void ADXF_Finish(void);
 extern void fn_8004B79C(void);

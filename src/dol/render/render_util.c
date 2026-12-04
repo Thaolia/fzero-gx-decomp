@@ -34,8 +34,6 @@ typedef struct RenderRect {
     RenderVec corners[4];
 } RenderRect;
 
-extern GXColor lbl_801A6408;
-extern s32 lbl_801A6728;
 extern s32 lbl_801A66A0;
 extern void *lbl_801A6D00;
 extern GXColor lbl_801A7910;
@@ -70,7 +68,6 @@ extern void fn_800736C0(s32, GXColor);
 extern void fn_80073778(void *, s32);
 extern void fn_80073898(u32);
 extern void fn_80073C6C(s32);
-extern void fn_800744F8(GXColor, u32);
 extern void fn_800745A4(u32, s32, s32, u32, u32, u32);
 extern void fn_80074660(u32);
 extern void fn_800746A8(u8, s32);

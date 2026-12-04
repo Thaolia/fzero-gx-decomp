@@ -352,8 +352,6 @@ extern void fn_1_71768(uptr arg0, uptr arg1);
 extern void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3);
 extern u32 fn_80008C20(void *, void *, void *);
 extern void fn_1_6FD58(Struct_1_6FD58 *arg0, Vec3 *arg1, f32 arg2, f32 arg3);
-extern void fzgx_sink_f(f32);
-extern void fzgx_sink_d(f64);
 extern void game_camera_set_shake(s16 index, s16 mode, s32 value, const f32 *delta);
 extern u32 lbl_1_rodata_314C[13];
 

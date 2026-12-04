@@ -31,7 +31,6 @@ extern s32 DVDCancel(DVDCommandBlock *block);
 extern u32 lbl_801A68B0;
 extern u32 __DVDLongFileNameFlag;
 extern OSThreadQueue __DVDThreadQueue;
-extern u32 lbl_801A68B4;
 extern char lbl_801A6470[8];
 extern char lbl_80123F28[];
 
@@ -40,7 +39,6 @@ void OSPanic(const char *file, int line, const char *message, ...);
 int fn_8007ED90(int c);
 BOOL DVDReadAbsAsyncPrio(DVDCommandBlock *block, void *addr, s32 length, s32 offset,
                          void (*callback)(s32 result, DVDCommandBlock *block), s32 prio);
-s32 DVDGetCommandBlockStatus(const DVDCommandBlock *block);
 BOOL OSDisableInterrupts(void);
 BOOL OSRestoreInterrupts(BOOL level);
 void OSSleepThread(OSThreadQueue *queue);

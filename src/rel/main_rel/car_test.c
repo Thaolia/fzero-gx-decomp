@@ -120,7 +120,6 @@ extern u32 fn_80077BD4(CarModelInfo *);
 extern void fn_1_7F954(void *, s32);
 extern void fn_1_49614(void);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-void fn_1_7ECB8(void *arg0, u32 arg1, u32 arg2, f32 arg3);
 
 /* degrees to the 0x10000-per-turn angle unit; folds to an int constant (315 gives 0xE000) */
 #define DEG_TO_S16(deg) ((s16)(182.04445f * (deg)))
@@ -661,10 +660,6 @@ void fn_1_7D694(Car *car) {
 /* fzgx:begin fn_1_7D6B8 */
 /* WARNING: compiler-diff device, not original code (carried from main: the machine draft of this
    function with two optimizer pragmas and the one-field carriers) */
-
-typedef struct {
-    u8 *value;
-} Fn1_7D6B8ColorContainer;
 
 typedef struct {
     void *base;                 /* 0x00: Car array */

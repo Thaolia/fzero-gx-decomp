@@ -221,7 +221,6 @@ extern void GXSetAlphaCompare(s32, s32, s32, s32, s32);
 extern u16 fn_1_A5DB0(void);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 extern const f32 lbl_1_rodata_31A8;
-extern const f64 lbl_1_rodata_31D8[2];
 extern void DCInvalidateRange(void *, u32);
 extern void fn_1_76448(ScreenEffectSlot *arg0, u32 arg1);
 extern void fn_1_7880C(void);
@@ -453,24 +452,6 @@ struct fn_1_729F8_Bss {
 #define SCREEN_EFFECT_729F8_BSS lbl_1_bss_6D1A8
 #define SCREEN_EFFECT_729F8_PACKET ((u8 *)&lbl_1_bss_6D14C + 4)
 #endif
-
-struct fn_1_729F8_Data {
-    u8 pad_0[0x150];
-    u8 unk_150[4];
-    f32 unk_154;
-    f32 unk_158;
-};
-
-struct fn_1_729F8_RoData {
-    u32 w0;
-    u32 w1;
-    u32 w2;
-    u32 w3;
-    u32 w4;
-    u32 w5;
-    u32 w6;
-    u32 w7;
-};
 
 union Color { struct {u8 r, g, b, a;} bytes; u32 word; };
 
@@ -1551,10 +1532,6 @@ void fn_1_76448(ScreenEffectSlot *arg0, u32 arg1) {
 /* fzgx:end fn_1_76448 */
 
 /* fzgx:begin fn_1_76504 */
-typedef struct fn_1_76504_Kind {
-    u8 pad_0[0x5];
-    u8 count;
-} fn_1_76504_Kind;
 
 /* The strings at lbl_1_data_1D960 + 0x160 and + 0x2F4 are the separate objects lbl_1_data_1DAC0 and lbl_1_data_1DC54. */
 #ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */

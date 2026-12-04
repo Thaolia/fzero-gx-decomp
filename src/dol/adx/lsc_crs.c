@@ -52,28 +52,12 @@ LSCObject lbl_80188A8C[16];
 #endif
 /* read through a volatile lvalue so the access is not optimised away */
 extern volatile u32 lbl_800922C0[];
-extern s32 lbl_8018AE10[];
-extern s32 lbl_8018AE14[];
 
 extern void fn_80056710(void *);
 extern void fn_80057114(void *);
 extern void *memset(void *, int, u32);
 extern void fn_800566BC(void (*)(void *, const char *), void *);
 extern void fn_800566F0(void *);
-extern void fn_800565FC(const char *format, ...);
-extern void fn_8005676C(void);
-extern s32 fn_80056E9C(LSCObject *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);
-extern s32 fn_8004AEE4(ADXStream *stream);
-extern s32 fn_8004AE78(ADXStream *stream);
-extern void fn_8004AD84(ADXStream *stream);
-extern void fn_8004B0EC(ADXStream *stream);
-extern void fn_8004B180(ADXStream *stream, const char *filename, void *directory, s32 offset, s32 sector_count);
-extern void fn_8004AC04(ADXStream *stream, s32 sector_count);
-extern s32 fn_8004A550(ADXStream *stream, s32 minimum_size, s32 buffer_size);
-extern void fn_8004AE94(ADXStream *stream, s32 position);
-extern void fn_8004ADF4(ADXStream *stream);
-extern u32 OSRestoreInterrupts(u32);
-extern u32 OSDisableInterrupts(void);
 
 void fn_80057378(void) {
     u8 local[16];

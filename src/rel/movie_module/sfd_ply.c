@@ -1,9 +1,6 @@
 #include "types.h"
-typedef struct MovieObj MovieObj;
 typedef struct SJ SJ;
-typedef struct SJInterface SJInterface;
 typedef struct SfdHandle SfdHandle;
-typedef struct SfdTransportInterface SfdTransportInterface;
 #include "sofdec/sfd.h"
 #include "sofdec/sj.h"
 #include "sofdec/sfd_movie.h"
@@ -77,32 +74,6 @@ typedef int SfdConditionValue;
 
 typedef struct fn_12_2C0F8_SfdHandle fn_12_2C0F8_SfdHandle;
 
-typedef int (*SfdTransportLifecycleFn)(fn_12_2C0F8_SfdHandle *handle);
-
-typedef int (*SfdTransportPauseFn)(fn_12_2C0F8_SfdHandle *handle, int state);
-
-typedef int (*SfdTransportBufferFn)(fn_12_2C0F8_SfdHandle *handle, void *buffer);
-
-typedef int SfdTransportValue;
-typedef int (*SfdTransportTransferFn)(fn_12_2C0F8_SfdHandle *handle, SfdTransportValue parameter, int value);
-
-struct SfdTransportInterface {
-    SfdTransportLifecycleFn init;
-    SfdTransportLifecycleFn finish;
-    SfdTransportLifecycleFn exec_server;
-    SfdTransportLifecycleFn create;
-    SfdTransportLifecycleFn destroy;
-    SfdTransportLifecycleFn standby;
-    SfdTransportLifecycleFn start;
-    SfdTransportLifecycleFn stop;
-    SfdTransportPauseFn pause;
-    SfdTransportBufferFn get_write;
-    SfdTransportTransferFn add_write;
-    SfdTransportBufferFn get_read;
-    SfdTransportTransferFn add_read;
-    SfdTransportTransferFn seek;
-};
-
 
 typedef int SfdConditionValue;
 
@@ -149,10 +120,6 @@ struct Sig_fn_12_2F264_Movie {
     char pad0[0x1aa0];
     struct Sig_fn_12_2F264_MovieItem items[1];
 };
-
-typedef struct Sig_fn_12_248D4_MovieModule {
- u32 unk_00; u8 pad_04[8]; u32 unk_0c; u8 pad_10[0x80]; u32 unk_90;
-} Sig_fn_12_248D4_MovieModule;
 
 typedef struct MovieModule_u1 {
     u8 pad_0000[0x48];
@@ -721,7 +688,6 @@ found:
 
 /* fzgx:begin fn_12_2BE3C */
 /* --- rel/movie_module/fn_12_2BE3C.c --- */
-typedef struct MovieObj MovieObj;
 
 
 

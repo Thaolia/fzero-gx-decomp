@@ -36,13 +36,6 @@ typedef struct Fn8006A3DCResult {
     u32 unk_18;
 } Fn8006A3DCResult;
 
-typedef struct Sig_fn_8006A3DC_Fn8006A3DCHeader {
-    u32 magic;
-    u32 data_offset;
-    u32 unk_8;
-    u32 table_offset;
-} Sig_fn_8006A3DC_Fn8006A3DCHeader;
-
 extern s32 fn_1_45E84(s32);
 extern LoadEntry *fn_1_45BF0(u32 size);
 extern void fn_1_45BE0(void);
@@ -91,8 +84,6 @@ extern void fn_1_485C8(u32 arg0);
 extern void fn_1_48140(int index);
 extern void fn_1_4DDC0(void);
 extern void fn_1_4F724(void);
-extern u8 lbl_1_bss_3E024[52];
-extern char lbl_1_data_1A3AC[5];
 extern char *strcpy(char *dst, const char *src);
 extern u32 lbl_801A6410;
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
@@ -860,11 +851,6 @@ typedef struct {
     u32 unk_8;
     u32 unk_C;
 } fn_1_45E98_Entry;
-typedef struct {
-    char filename[0x88];
-    char message[0x14];
-    char path[0x10];
-} fn_1_45E98_Data;
 #ifdef __MWERKS__
 static inline int is_busy(u8 *base) {
     s8 n;

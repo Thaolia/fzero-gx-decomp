@@ -32,17 +32,12 @@ typedef struct TRKBuffer {
 extern BOOL gTRKBigEndian;
 TRKBuffer lbl_801A36E8[3] __attribute__((aligned(8)));
 extern char lbl_800956A0[];
-extern u32 lbl_80095678[];
-extern void MWTRACE(int level, char *format, ...);
-extern s32 fn_8008D398(const void *, u32);
 extern DSError fn_8008AF40(void *mutex);
 extern DSError fn_8008AF48(void *mutex);
 extern void fn_8008963C(const char *);
 
 DSError TRKReadBuffer(TRKBuffer *msg, void *data, size_t length);
 DSError TRKAppendBuffer(TRKBuffer *msg, const void *data, size_t length);
-
-s32 fn_80088B00(TRKBuffer *arg0);
 
 static inline DSError TRKReadBuffer_inline(TRKBuffer *msg, void *data, size_t length) {
     DSError error = DS_NoError;

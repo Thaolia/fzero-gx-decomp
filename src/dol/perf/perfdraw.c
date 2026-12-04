@@ -144,7 +144,6 @@ extern f32 lbl_801A6C70;
 extern void (*lbl_801A6C74)(void);
 
 extern const f32 lbl_801A71C8;
-extern const f64 lbl_801A71D0;
 extern const f32 lbl_801A71D8;
 extern const f32 lbl_801A71DC;
 extern const f32 lbl_801A71E0;
@@ -155,7 +154,6 @@ extern const f32 lbl_801A71F0;
 extern const f32 lbl_801A71F4;
 extern const f32 lbl_801A71F8;
 extern const f32 lbl_801A71FC;
-extern const f32 lbl_801A7200;
 extern const f32 lbl_801A7204;
 extern const f32 lbl_801A7208;
 extern const f32 lbl_801A720C;

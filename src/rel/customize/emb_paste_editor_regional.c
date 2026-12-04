@@ -15,16 +15,23 @@ extern s16 lbl_1_bss_96A;
 #endif
 extern void fn_1_4A00(s32, u8, void *);
 extern void fn_1_FDFF4(void);
-extern void fn_1_435C(uptr);
-extern void fn_1_426C(s16);
-extern void fn_80008BA8(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, u32, u32);
+extern uptr fn_1_435C(uptr);
+extern void fn_1_426C(u32);
+struct Sig_fn_8004E278_fn_8004E278_Arg0;
+extern void fn_80008BA8(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, void *, u32);
 extern void fn_80008BEC(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, int, u32);
 extern u16 lbl_1_bss_9F8[];
 extern u8 lbl_3_rodata_4C8[0xc];
 extern u8 lbl_3_rodata_4D4[0xc];
 extern u32 lbl_801A6410;
 extern u32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern u8 lbl_3_data_3234[168];
+#else
+/* records hold pointers: wider than retail's 0xA8 (customize_disp_tbl.h) */
+#include "rel/customize/customize_disp_tbl.h"
+extern struct CustomizeDispTbl lbl_3_data_3234;
+#endif
 #ifdef __MWERKS__
 extern u8 lbl_3_data_3360__fzgx_offset_0[];
 extern u8 lbl_3_data_336C__fzgx_offset_0[];
@@ -102,7 +109,7 @@ void fn_3_12910(void) {
     u32 f;
     u32 idx;
 
-    t = (struct fn_3_12910_tbl_ent *)lbl_3_data_3234;
+    t = (struct fn_3_12910_tbl_ent *)(((u8 *)&lbl_3_data_3234));
     p = &lbl_3_bss_7EDD8;
     idx = __cntlzw(p->unk_C);
     t[idx].unk_8();
@@ -160,15 +167,18 @@ extern u32 lbl_801A6410;
 extern u32 lbl_3_data_1A18;
 extern u8 fn_1_B7C00(void);
 extern void fn_1_C1394(u32 *arg0);
-extern void fn_1_46B4(u32 arg0, u32 arg1, char *arg2, u32 arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern u32 lbl_3_rodata_288[60];
 extern void lbl_8006DCA4(void);
+struct Vec3;
+struct GXLightObj;
 extern void lbl_8006E1D8(struct Vec3 *, f32, f32, f32);
 extern void fn_1_7BCCC(struct Vec3 *);
 extern void fn_80035680(struct GXLightObj *, f32, f32, f32);
 extern void fn_80035690(struct GXLightObj *, f32, f32, f32);
 extern void fn_80035420(struct GXLightObj *, f32, int);
-extern void fn_800356AC(struct GXLightObj *, u32 *);
+struct fn_800356AC_Color { u8 r, g, b, a; }; /* GXColor, passed by value */
+extern void fn_800356AC(struct GXLightObj *, struct fn_800356AC_Color);
 extern void GXInitLightDistAttn(struct GXLightObj *, f32, f32, int);
 extern void fn_1_7BB80(struct GXLightObj *, int);
 extern void fn_1_7BD6C(int);
@@ -242,15 +252,18 @@ extern u32 lbl_801A6410;
 extern u32 lbl_3_data_1A18;
 extern u8 fn_1_B7C00(void);
 extern void fn_1_C1394(u32 *arg0);
-extern void fn_1_46B4(u32 arg0, u32 arg1, char *arg2, u32 arg3);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern u32 lbl_3_rodata_288[60];
 extern void lbl_8006DCA4(void);
+struct Vec3;
+struct GXLightObj;
 extern void lbl_8006E1D8(struct Vec3 *, f32, f32, f32);
 extern void fn_1_7BCCC(struct Vec3 *);
 extern void fn_80035680(struct GXLightObj *, f32, f32, f32);
 extern void fn_80035690(struct GXLightObj *, f32, f32, f32);
 extern void fn_80035420(struct GXLightObj *, f32, int);
-extern void fn_800356AC(struct GXLightObj *, u32 *);
+struct fn_800356AC_Color { u8 r, g, b, a; }; /* GXColor, passed by value */
+extern void fn_800356AC(struct GXLightObj *, struct fn_800356AC_Color);
 extern void GXInitLightDistAttn(struct GXLightObj *, f32, f32, int);
 extern void fn_1_7BB80(struct GXLightObj *, int);
 extern void fn_1_7BD6C(int);

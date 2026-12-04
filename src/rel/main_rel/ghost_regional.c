@@ -28,7 +28,7 @@ extern u32 lbl_1_bss_7B19C[2];
 #define lbl_1_bss_7B19C (*(uptr (*)[2])&GHOST_BSS.unk_1C)
 #endif
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, u32, void *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_1_C1394(void);
 extern void OSReport(const char *, ...);
 extern void fn_1_49410(void);

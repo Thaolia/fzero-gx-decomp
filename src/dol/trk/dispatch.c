@@ -19,8 +19,6 @@ enum {
     DS_Error800 = 0x800,
 };
 
-typedef int DSError;
-
 typedef struct TRKBuffer {
     u32 mutex;
     BOOL isInUse;
@@ -28,12 +26,6 @@ typedef struct TRKBuffer {
     u32 position;
     u8 data[(0x800 + 0x80)];
 } TRKBuffer;
-
-typedef struct InitData {
-    u32 unk0;
-    u32 unk4;
-    s32 unk8;
-} InitData;
 
 enum {
     kDSConnect = 0x01,
@@ -52,28 +44,11 @@ enum {
     kDSStop = 0x1A
 };
 
-extern TRKBuffer lbl_801A36E8[3];
-extern u32 lbl_801A5098[6];
-extern u8 lbl_800956C0[400];
 extern char lbl_80095850[];
 extern char lbl_8009586C[];
 
-extern DSError fn_8008AF50(void *);
-extern DSError fn_8008AF48(void *);
-extern DSError fn_8008AF40(void *);
 extern void MWTRACE(int level, char *format, ...);
-extern void fn_80088764(InitData *data, int value);
-extern void TRKPostEvent(InitData *data);
-extern void TRKGetBuffer(void);
-extern s32 fn_8008D410(void);
-extern s32 fn_80089244(u32 *out_a, uptr *out_b);
 extern s32 fn_80089144(void *value, u32 arg1);
-extern s32 fn_8008D3D4(void *dst, u32 size);
-extern s32 TRKAppendBuffer_ui8(void *buffer, const void *data, u32 length);
-extern void fn_800891B4(int buffer_id);
-extern u32 fn_8008A754(void);
-extern void OSReport(const char *);
-extern void fn_8008A748(u32);
 extern s32 fn_8008A6E4(TRKBuffer *);
 extern s32 fn_8008A66C(TRKBuffer *);
 extern s32 fn_8008A614(TRKBuffer *);
@@ -89,8 +64,6 @@ extern s32 fn_8008998C(TRKBuffer *);
 extern s32 fn_800898E4(TRKBuffer *);
 extern s32 fn_8008983C(TRKBuffer *);
 
-s32 fn_800894FC(void);
-
 static const char fzgx_pool_strings_lbl_800956C0_0[36] = "TRK_Packet_Header \t    %ld bytes\n";
 static const char fzgx_pool_strings_lbl_800956C0_24[36] = "TRK_CMD_ReadMemory     %ld bytes\n";
 static const char fzgx_pool_strings_lbl_800956C0_48[36] = "TRK_CMD_WriteMemory    %ld bytes\n";
@@ -98,14 +71,6 @@ static const char fzgx_pool_strings_lbl_800956C0_6C[32] = "TRK_CMD_Connect \t   
 static const char fzgx_pool_strings_lbl_800956C0_8C[32] = "TRK_CMD_ReplyAck\t    %ld bytes\n";
 static const char fzgx_pool_strings_lbl_800956C0_AC[36] = "TRK_CMD_ReadRegisters\t%ld bytes\n";
 static inline void TRKSetBufferUsed(TRKBuffer *msg, BOOL state);
-DSError TRKInitializeMessageBuffers(void);
-int fn_80089380(void);
-s32 TRKInitializeSerialHandler(void);
-void fn_8008944C(u32 value);
-void TRKGetInput(void);
-s32 fn_800894FC(void);
-void usr_put_initialize(void);
-s32 fn_8008963C(const char *arg0);
 
 s32 TRKDispatchMessage(TRKBuffer *arg0) {
     s32 result = 0x500;

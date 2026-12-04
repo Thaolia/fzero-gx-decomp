@@ -3041,4 +3041,3 @@ s32 fn_15_5864(void) {
 }
 /* fzgx:end fn_15_5864 */
 
-typedef char fzgx_win_rob_size_check[sizeof(WinRob) == FZGX_ROB_SIZE ? 1 : -1];

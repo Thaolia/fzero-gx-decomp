@@ -370,6 +370,9 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         fn_1_56000(1, 3, 0);
         v12 = p_lbl_1_rodata_78D0->unk_18;
         fn_1_56298(v12, v12, v12, v12);
+#ifndef __MWERKS__
+        v23 = p_lbl_1_rodata_78D0->unk_18; /* the loop start below; retail reads v23 unset when bit 27 is set */
+#endif
         if (((arg0->flags >> 27) & 1) == 0) {
             v12 = loc_20.z;
             if (v12 < p_lbl_1_rodata_78D0->unk_18) {
@@ -2222,7 +2225,7 @@ extern s32 fn_1_467F4(void);
 extern void fn_1_451E4(void);
 extern void fn_1_D3214(void);
 extern u32 fn_1_46C70(char *);
-extern uptr fn_1_4630(u32, u32, char *, s32);
+extern void *fn_1_4630(u32, u32, char *, s32);
 extern int sprintf(char *, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void OSPanic(const char *, int, const char *, ...);
@@ -2364,10 +2367,10 @@ void fn_1_10688C(void) {
     if (fn_1_106084__fzgx_obj_lbl_1_data_3F284[0] != 0 || fn_1_106084__fzgx_obj_lbl_1_data_3F284[1] != 0 || fn_1_106084__fzgx_obj_lbl_1_bss_85280 != 0) {
         OSReport("already allocated jpeg_buff!\n");
     } else {
-        fn_1_106084__fzgx_obj_lbl_1_data_3F284[0] = fn_1_4630(lbl_801A6410, size, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x84F);
+        fn_1_106084__fzgx_obj_lbl_1_data_3F284[0] = (uptr)fn_1_4630(lbl_801A6410, size, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x84F);
         fn_1_106084__fzgx_obj_lbl_1_data_3F284[1] =
-            fn_1_4630(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x850);
-        fn_1_106084__fzgx_obj_lbl_1_bss_85280 = fn_1_4630(lbl_801A6410, 0x4000, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x851);
+            (uptr)fn_1_4630(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x850);
+        fn_1_106084__fzgx_obj_lbl_1_bss_85280 = (uptr)fn_1_4630(lbl_801A6410, 0x4000, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x851);
     }
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0 = 0;
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1 = 0;

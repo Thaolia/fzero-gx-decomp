@@ -7,16 +7,6 @@
 #include "dol/globals.h"
 #include "dolphin/gx/GXMisc.h"
 
-typedef struct AvSysFifo {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    void *unk_14;
-    void *unk_18;
-} AvSysFifo;
-
 typedef struct AvSysRenderMode {
     u32 unk_0;
     u16 unk_4;
@@ -74,7 +64,6 @@ extern char lbl_8015AB24[32];
 extern u8 lbl_8019E140[16];
 extern u32 lbl_8019E150[];
 extern u8 lbl_8019E18C[];
-extern u8 lbl_801A6620;
 extern u8 lbl_801A6621;
 extern uptr lbl_801A6CB0;
 extern u8 lbl_801A6CB4;
@@ -100,18 +89,9 @@ extern AvSysRenderMode *lbl_801A6CF4;
 extern uptr lbl_801A6CF8;
 extern uptr lbl_801A6CFC;
 extern AvSysState *lbl_801A6D00;
-extern uptr lbl_801A6D08;
-extern uptr lbl_801A6D0C;
-extern uptr lbl_801A6D10;
-extern uptr lbl_801A6D14;
-extern uptr lbl_801A6D18;
-extern uptr lbl_801A6D1C;
-extern uptr lbl_801A6D20;
-extern uptr lbl_801A6D24;
 extern uptr *lbl_801A6D30;
 extern const f32 lbl_801A7410;
 extern const f32 lbl_801A7414;
-extern const f64 lbl_801A7418;
 extern const f32 lbl_801A7420;
 extern const f32 lbl_801A7424;
 extern u32 lbl_801A7918;
@@ -165,16 +145,6 @@ extern void fn_800744F8(AvSysColor, u32);
 #endif
 extern void fn_80037C2C(AvSysPixelFmt, AvSysZFmt16);
 extern void fn_80037D14(u8);
-extern void lbl_8006D758(void);
-extern void lbl_8006DCDC(void);
-extern void fn_80071CB4(void);
-extern void fn_80071CC0(void);
-extern void fn_80071CE0(void);
-extern void fn_80071CE8(void);
-extern void fn_80071D0C(void);
-extern void fn_80071D2C(void);
-extern void fn_80071C64(void);
-extern void fn_80071C8C(void);
 
 void fn_8007001C(void);
 s32 fn_80070068(void);

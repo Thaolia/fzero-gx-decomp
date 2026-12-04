@@ -5,7 +5,6 @@
 #include "sofdec/mws_library_work.h"
 
 typedef struct fn_12_3AC70_MovieObject fn_12_3AC70_MovieObject;
-typedef struct fn_12_3ACD0_MovieObject fn_12_3ACD0_MovieObject;
 typedef struct fn_12_3ADC4_MovieObject fn_12_3ADC4_MovieObject;
 typedef struct Sig_fn_12_2CC24_MovieModuleState {
     u8 _pad_0[0x44];
@@ -35,7 +34,6 @@ struct mwsfdsvr____rodata_0 {
     const char terminate_failed[46];
 };
 
-typedef struct fn_12_3ABE0_2_MovieObject fn_12_3ABE0_2_MovieObject;
 typedef struct fn_12_3ACD0_2_MovieObject fn_12_3ACD0_2_MovieObject;
 typedef MwsPlayer Sig_fn_12_3A9A0_MovieObject;
 typedef MwsPlayer fn_12_3AA58_MovieObject;

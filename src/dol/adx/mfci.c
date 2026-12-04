@@ -48,7 +48,6 @@ void *memcpy(void *dst, const void *src, unsigned long n);
 void *memset(void *dst, int c, unsigned long n);
 char *strcpy(char *dst, const char *src);
 void fn_80059B44(void);
-void fn_80059AE0(void);
 
 #pragma section code_type ".fzgxpool"
 static const void *fzgx_pool_layout(int x) {
@@ -141,8 +140,6 @@ extern u32 lbl_8009264C[];
 extern u32 lbl_80092664[];
 extern u32 lbl_800926DC[];
 extern u32 lbl_800926F8[];
-extern const char lbl_800925B8[];
-extern const char lbl_800925F8[];
 #include "dol/data/lbl_801324F0.h"
 
 

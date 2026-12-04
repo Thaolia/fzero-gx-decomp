@@ -75,9 +75,6 @@ extern void PPCMtwpar(u32);
 extern void __GXFlushTextureState(void);
 extern void __GXPEInit(void);
 extern void __GXSetTmemConfig(u32);
-extern vu32 __MEMRegs[];
-extern vu32 __PIRegs[];
-extern vu32 __CPRegs[];
 extern OSTime OSGetTime(void);
 
 
@@ -496,68 +493,6 @@ typedef enum _GXAlphaReadMode {
     GX_READ_NONE,
 } GXAlphaReadMode;
 
-typedef struct OSContext {
-    u32 gpr[32];
-    u32 cr;
-    u32 lr;
-    u32 ctr;
-    u32 xer;
-    f64 fpr[32];
-    u32 fpscr_pad;
-    u32 fpscr;
-    u32 srr0;
-    u32 srr1;
-    u16 mode;
-    u16 state;
-    u32 gqr[8];
-    f64 psf[32];
-} OSContext;
-
-typedef s32 OSPriority;
-
-struct OSThread;
-
-struct OSMutex;
-
-struct OSMutexQueue;
-
-typedef struct OSThreadQueue {
-    struct OSThread *head;
-    struct OSThread *tail;
-} OSThreadQueue;
-
-typedef struct OSThreadLink {
-    struct OSThread *next;
-    struct OSThread *prev;
-} OSThreadLink;
-
-typedef struct OSMutexQueue {
-    struct OSMutex *head;
-    struct OSMutex *tail;
-} OSMutexQueue;
-
-typedef struct OSMutexLink {
-    struct OSMutex *next;
-    struct OSMutex *prev;
-} OSMutexLink;
-
-typedef struct OSThread {
-    struct OSContext context;
-    u16 state;
-    u16 attr;
-    s32 suspend;
-    OSPriority priority;
-    OSPriority base;
-    void *val;
-    struct OSThreadQueue *queue;
-    struct OSThreadLink link;
-    struct OSThreadQueue queueJoin;
-    struct OSMutex *mutex;
-    struct OSMutexQueue queueMutex;
-    struct OSThreadLink linkActive;
-    u8 *stackBase;
-    u32 *stackEnd;
-} OSThread;
 
 
 
@@ -567,16 +502,6 @@ typedef struct OSThread {
 
 
 
-
-
-typedef struct OSMutex {
-    OSThreadQueue queue;
-    OSThread *thread;
-    s32 count;
-    OSMutexLink link;
-} OSMutex;
-
-struct OSContext;
 
 
 void __GXInitGX();
@@ -609,9 +534,6 @@ void GXSetScissor(u32 left, u32 top, u32 wd, u32 ht);
 void fn_80034890(GXCullMode mode);
 
 void GXSetCoPlanar(GXBool enable);
-
-extern int OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, void *stack,
-                          u32 stackSize, s32 priority, u16 attr);
 
 extern GXRenderModeObj lbl_8012AFB8;
 extern u32 lbl_8012AC44[52];
@@ -740,8 +662,6 @@ void fn_80038EEC(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz);
 void GXSetScissorBoxOffset(s32 x_off, s32 y_off);
 
 void GXSetClipMode(GXClipMode mode);
-
-void (*DVDLowClearCallback())(u32);
 
 u32 VIGetTvFormat(void);
 

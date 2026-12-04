@@ -3,22 +3,28 @@
 
 #include "types.h"
 #include "layout_check.h"
+#include "fzgx_layout.h"
 #include "game/vec3.h"
 
-/* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san_c.c runs: four floats, the
-   number of trail effects, the effects, and the ribbon object that fn_1_106084/fn_1_1067A8 drive.
-   An effect starts with a pointer, so on LP64 it is 8 bytes longer than on PowerPC (0x1020):
-   reach the effects and what follows through the members. Hand-owned. */
+/* A course placement (ColiSub54, coli_course.h) as the stage handler receives it: the pointer at 0x8
+   widens, and with it pos, the angles and scale move on the host (0x10, 0x1C.., 0x24). */
 typedef struct BgSanTrailSource {
     u32 unk_0;
     u32 mask;
-    u32 unk_8;
+    uptr unk_8;
     Vec3 pos;
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
     f32 scale;
 } BgSanTrailSource;
+CHECK_OFFSET(BgSanTrailSource, pos, 0xC);
+CHECK_OFFSET(BgSanTrailSource, scale, 0x20);
+#if !FZGX_RETAIL_LAYOUT
+typedef char bg_san_trail_source_host_check[(__builtin_offsetof(BgSanTrailSource, pos) == 0x10
+                                             && __builtin_offsetof(BgSanTrailSource, rot_x) == 0x1C
+                                             && __builtin_offsetof(BgSanTrailSource, scale) == 0x24) ? 1 : -1];
+#endif
 
 typedef struct BgSanTrailPoint {
     Vec3 pos;
@@ -42,6 +48,10 @@ typedef struct BgSanTrailEntry {
 
 #define BG_SAN_C_EFFECTS 12
 
+/* The stage object lbl_1_data_2A7E0.unk_3C points to while bg_san_c.c runs: four floats, the
+   number of trail effects, the effects, and the ribbon object that fn_1_106084/fn_1_1067A8 drive.
+   An effect starts with a pointer, so on LP64 it is 8 bytes longer than on PowerPC (0x1020):
+   reach the effects and what follows through the members. Hand-owned. */
 typedef struct BgSanCWork {
     f32 vals[4];
     s32 count;

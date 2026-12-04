@@ -9,8 +9,8 @@
 #include "rel/main_rel/data/lbl_1_data_4BDCC.h"
 
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
-extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_451C(void);
 extern void fn_1_A1340(void);
 #ifdef __MWERKS__
@@ -38,8 +38,8 @@ extern void fn_1_9AD54(void);
 extern void fn_1_1568C4(void *entry);
 
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
-extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_1569E8(void *entry);
 extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
 extern s32 fn_1_156218(u32 arg, void *out0, void *out1, void *out2);
@@ -144,8 +144,8 @@ void fn_1_157940(void) {
 #include "font.h"
 
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
-extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_451C(void);
 extern void fn_1_A1340(void);
 #ifdef __MWERKS__
@@ -173,8 +173,8 @@ extern void fn_1_9AD54(void);
 extern void fn_1_1568C4(void *entry);
 
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
-extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_1569E8(void *entry);
 extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
 extern s32 fn_1_156218(u32 arg, void *out0, void *out1, void *out2);
@@ -336,8 +336,8 @@ void fn_1_157950(void) {
 #include "font.h"
 
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
-extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_451C(void);
 extern void fn_1_A1340(void);
 #ifdef __MWERKS__
@@ -365,8 +365,8 @@ extern void fn_1_9AD54(void);
 extern void fn_1_1568C4(void *entry);
 
 extern u32 lbl_801A6410[];
-extern void fn_1_46B4(u32, Obj_1_bss_8EF20_At0 *, u8 *, u32);
-extern Obj_1_bss_8EF20_At0 *fn_1_4630(u32, u32, u8 *, u32);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_1_1569E8(void *entry);
 extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
 extern s32 fn_1_156218(u32 arg, void *out0, void *out1, void *out2);

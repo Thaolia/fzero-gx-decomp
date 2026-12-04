@@ -5,10 +5,6 @@
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 #endif
-extern void fn_1_4A0D8(const char *);
-void fn_1_4AE0C(const char* format, ...);
-extern void fn_1_1380F0(void *);
-extern void fn_1_133DBC(s32);
 extern void fn_1_412A0(u32);
 extern u32 fn_1_426C(u32);
 extern uptr fn_1_435C(uptr);

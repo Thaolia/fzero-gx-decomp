@@ -76,7 +76,7 @@ void fn_1_D17E8(void) {
 /* fzgx:end fn_1_D17E8 */
 
 /* fzgx:begin fn_1_D1848 */
-extern uptr fn_1_4630(u32, u32, u8 *, u32);
+extern void *fn_1_4630(u32, u32, u8 *, u32);
 extern u8 fn_1_86624(void);
 extern void *memset(void *, int, u32);
 typedef u8 Sig_GXGetTexBufferSize_GXBool;
@@ -140,12 +140,12 @@ void fn_1_D1848(void) {
 
     
     fn_1_D2F50();
-    fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8 = fn_1_4630(lbl_801A6410, 6 * sizeof(Obj_1_bss_7ACD8_Target), lbl_1_data_3DA2C, 0x15F);
+    fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8 = (uptr)fn_1_4630(lbl_801A6410, 6 * sizeof(Obj_1_bss_7ACD8_Target), lbl_1_data_3DA2C, 0x15F);
     fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8 = 0;
     idx = fn_1_86624();
     fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 = idx;
-    lbl_1_bss_7ACDC = fn_1_4630(lbl_801A6410, idx * sizeof(void *), lbl_1_data_3DA2C, 0x173);
-    lbl_1_bss_7ACE0 = fn_1_4630(lbl_801A6410, fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 * sizeof(void *), lbl_1_data_3DA2C, 0x174);
+    lbl_1_bss_7ACDC = (uptr)fn_1_4630(lbl_801A6410, idx * sizeof(void *), lbl_1_data_3DA2C, 0x173);
+    lbl_1_bss_7ACE0 = (uptr)fn_1_4630(lbl_801A6410, fn_1_D1780__lbl_1_bss_7ACE0__fzgx_offset_4 * sizeof(void *), lbl_1_data_3DA2C, 0x174);
     texsize = GXGetTexBufferSize(0x40, 0x40, 5, 0, 0);
     obj = (Obj_1_bss_7ACD8_Target *)fn_1_D1780__fzgx_obj_lbl_1_bss_7ACD8;
     for (i = 0; i < 6; i++) {

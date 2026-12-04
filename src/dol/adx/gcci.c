@@ -62,7 +62,7 @@ s32 DVDCancel(DVDCommandBlock *block);
 u32 OSGetTick(void);
 void DCInvalidateRange(void *addr, u32 nBytes);
 void DCStoreRange(void *addr, u32 nBytes);
-s32 DVDGetTransferredSize(DVDFileInfo *fileinfo);
+u32 DVDGetTransferredSize(DVDCommandBlock *block);
 void fn_800555C0(s32 result, DVDFileInfo *file_info);
 s32 DVDReadAsyncPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, void (*callback)(s32, DVDFileInfo *), s32 prio);
 s32 DVDReadPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, s32 prio);
@@ -159,7 +159,7 @@ static inline void gcci_update_transfer(GcCiObject *handle) {
         lbl_801878B8.transfer_status = GCCI_STATUS_COMPLETE;
         break;
     case DVD_STATE_CANCELED:
-        read_length = DVDGetTransferredSize(&handle->file_info);
+        read_length = DVDGetTransferredSize(&handle->file_info.cb);
         DCInvalidateRange(handle->transfer_buffer, read_length);
         handle->transfer_length = handle->sector_length * (read_length / handle->sector_length);
         handle->sector_position += read_length / handle->sector_length;

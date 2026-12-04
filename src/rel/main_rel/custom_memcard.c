@@ -75,7 +75,7 @@ extern u8 lbl_1_data_40EA4[0x54];
 extern u8 lbl_1_data_40F0C[0x22];
 
 extern void OSPanic(const char* arg0, s32 arg1, const char* arg2, ...);
-extern uptr fn_1_4630(u32 arg0, u32 arg1, u8* arg2, u32 arg3);
+extern void *fn_1_4630(u32 arg0, u32 arg1, u8* arg2, u32 arg3);
 extern void fn_80008BEC(void* dst, s32 value, u32 size);
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void* arg2);
 
@@ -291,7 +291,7 @@ extern s32 fn_1_B7E98(s32 arg0);
 void fn_1_1317C4(void) {
     MemcardRequest request;
 
-    lbl_1_bss_8E384.unk_0 = fn_1_4630(
+    lbl_1_bss_8E384.unk_0 = (uptr)fn_1_4630(
         lbl_801A6410, 0x20700, lbl_1_data_40EA4, 0x1f3);
 
     fn_80008BEC(&request, 0, sizeof(request));

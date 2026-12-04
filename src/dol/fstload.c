@@ -14,6 +14,10 @@ typedef struct DVDBB2 {
     u32 padding0;
 } DVDBB2;
 
+/* Retail low-memory block (32-bit words at 0x00-0x3C of OS_LOWMEM). The `void *` fields widen on the
+ * host (arenaHi 0x38, FSTLocation 0x40) and stop overlaying the block. Not reached by the port:
+ * its only caller is dvd.c's DVDInit, which the port replaces,
+ * so nothing reads these fields at run time. If that stops being true, make them u32 words. */
 typedef struct OSBootInfo {
     DVDDiskID DVDDiskID;
     u32 magic;

@@ -109,13 +109,7 @@ extern void fn_1_F9E38(void);
 extern void fn_1_F9EE4(s32 value);
 extern u32 fn_1_FA69C(s32 index);
 extern s32 fn_1_58C4(void);
-extern void fn_1_FA89C(Obj_1_data_2A7E0_At3C *obj);
-extern void fn_1_76BF8(void);
-extern void fn_1_72648(void);
-extern void fn_1_FB0B4(Obj_1_bss_84428 *data);
-extern void fn_1_FB180(int *value);
 extern void fn_1_9AD54(void);
-extern void fn_1_FB18C(void);
 
 extern void fn_1_F8918(u8 *, u8 *);
 extern u16 lbl_1_data_414[36];
@@ -1541,17 +1535,6 @@ typedef struct {
 	u32 fF4;
 	u32 fF8[0x22];
 } Elem;
-
-typedef struct {
-	s32 v00;
-	u32 v04;
-	u8 pad0[0x18];
-	Elem elems[0x30];
-	u8 pad1[0x48F8 - 0x4800];
-	u32 f4918;
-	u8 pad2[0x5380 - 0x491C];
-	void *p;
-} Obj;
 
 typedef struct lbl_1_bss_7F0A0_t {
     u32 v00;

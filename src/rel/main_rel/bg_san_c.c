@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "fzgx_layout.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
@@ -558,6 +559,12 @@ static inline void DB9B0_tex(f32 s, f32 t) {
     GX_WRITE_F32(s); GX_WRITE_F32(t);
 }
 
+/* BgSanTrailSource::scale: retail's offset, the member's own where the course placement's pointer widens it */
+#if FZGX_RETAIL_LAYOUT
+#define BG_SAN_TRAIL_SCALE_OFS 32
+#else
+#define BG_SAN_TRAIL_SCALE_OFS LAYOUT_OFFSETOF(BgSanTrailSource, scale)
+#endif
 #pragma opt_lifetimes off
 void fn_1_DB9B0(void *arg0, void *arg1) {
     s32 v3_r2;
@@ -594,7 +601,7 @@ void fn_1_DB9B0(void *arg0, void *arg1) {
                     lbl_8006D5F0(&loc_68, &loc_74, 0.5f);
                 }
                 /* v1->scale: reading it typed changes MWCC's @N numbering */
-                psvec_scale(&loc_74, ((2.5 * *(f32 *)((u8 *)v1 + 32)) * (1.0 + v20)), &loc_5C);
+                psvec_scale(&loc_74, ((2.5 * *(f32 *)((u8 *)v1 + BG_SAN_TRAIL_SCALE_OFS)) * (1.0 + v20)), &loc_5C);
                 v33 = __fabs(lbl_8006D188(lbl_8006D46C(lbl_8006D534(&loc_8C, &loc_80))));
                 v34 = (v33 * (255.0f * lbl_8006D188((32768.0f * v20))));
                 if (((DB9B0Item *)arg0)->age < 248) {
@@ -633,7 +640,7 @@ void fn_1_DB9B0(void *arg0, void *arg1) {
                     0.0 != loc_20.z) {
                     lbl_8006D5F0(&loc_20, &loc_2C, 0.5f);
                 }
-                psvec_scale(&loc_2C, ((2.5 * *(f32 *)((u8 *)v1 + 32)) * (1.0 + v49)), &loc_14);
+                psvec_scale(&loc_2C, ((2.5 * *(f32 *)((u8 *)v1 + BG_SAN_TRAIL_SCALE_OFS)) * (1.0 + v49)), &loc_14);
                 v62 = __fabs(lbl_8006D188(lbl_8006D46C(lbl_8006D534(&loc_44, &loc_38))));
                 v63 = (v62 * (255.0f * lbl_8006D188((32768.0f * v49))));
                 if (((DB9B0Item *)arg0)->age < 248) {

@@ -2,9 +2,6 @@
 
 
 /* --- dol/fn_8004ECF4.c --- */
-extern void fn_800474E4(const char *message);
-
-void fn_8004ECF4(void *object, const char *message);
 
 /* --- dol/fn_8004ED18.c --- */
 extern void fn_8004ED3C(void *, u32);

@@ -80,7 +80,6 @@ extern const f32 lbl_801A7480;
 extern const f32 lbl_801A7484;
 extern const f32 lbl_801A7488;
 extern const f32 lbl_801A748C;
-extern const f64 lbl_801A7490;
 extern const f32 lbl_801A749C;
 extern const GXColor lbl_801A7928;
 extern const GXColor lbl_801A7498;
@@ -484,15 +483,6 @@ void fn_80074D88(uptr arg0, uptr arg1, void *lab_unused) {
 }
 
 /* --- dol/fn_80075080.c --- */
-struct fn_80075080_Arg0 {
-    u32 unk_0;
-};
-struct fn_80075080_lbl_8019F130 {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-};
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: both take a GXColor by value; the call through a pointer to the copied word reproduces retail's frame and schedule */
 extern u32 fn_80072614(void *);

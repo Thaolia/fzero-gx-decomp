@@ -1,9 +1,4 @@
 #include "types.h"
-typedef struct MPVMCContext MPVMCContext;
-typedef struct SfdAudioOutputCallbacks SfdAudioOutputCallbacks;
-typedef struct SfdVideoFrameState SfdVideoFrameState;
-typedef struct fn_12_27C58_SJ fn_12_27C58_SJ;
-typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
 #include "sofdec/sj.h"
 #include "sofdec/sfd_mpv_defaults.h"
 #include "sofdec/sfd_movie.h"
@@ -36,35 +31,6 @@ struct fn_12_27C58_SfdHandle {
             SfdCreateConfig create_config;
         } view_create_config;
     } fields;
-};
-
-typedef int (*SfdTransportLifecycleFn)(fn_12_27C58_SfdHandle *handle);
-
-typedef int (*SfdTransportPauseFn)(fn_12_27C58_SfdHandle *handle, int state);
-
-typedef int (*SfdTransportBufferFn)(fn_12_27C58_SfdHandle *handle, void *buffer);
-
-typedef int SfdTransportValue;
-
-typedef int (*SfdTransportTransferFn)(fn_12_27C58_SfdHandle *handle, SfdTransportValue parameter, int value);
-
-typedef struct SfdTransportInterface SfdTransportInterface;
-
-struct SfdTransportInterface {
-    SfdTransportLifecycleFn init;
-    SfdTransportLifecycleFn finish;
-    SfdTransportLifecycleFn exec_server;
-    SfdTransportLifecycleFn create;
-    SfdTransportLifecycleFn destroy;
-    SfdTransportLifecycleFn standby;
-    SfdTransportLifecycleFn start;
-    SfdTransportLifecycleFn stop;
-    SfdTransportPauseFn pause;
-    SfdTransportBufferFn get_write;
-    SfdTransportTransferFn add_write;
-    SfdTransportBufferFn get_read;
-    SfdTransportTransferFn add_read;
-    SfdTransportTransferFn seek;
 };
 
 typedef struct fn_12_298AC_SfdHandle fn_12_298AC_SfdHandle;
@@ -310,15 +276,6 @@ typedef struct SfdMpvPlaybackSettings {
     } fields;
 } SfdMpvPlaybackSettings;
 
-typedef struct SfdTimerTimeUnit {
-    int active;
-    int fields_04[7];
-    unsigned short field_20;
-    unsigned short field_22;
-    int value;
-    int scale;
-} SfdTimerTimeUnit;
-
 typedef struct fn_12_28304_SfdMpvDecodeTimer {
     unsigned char reserved_000[0x1C];
     SfdMpvTimeCodeSnapshot initial;
@@ -415,7 +372,6 @@ extern u32 lbl_12_bss_96A0;
 #define SFDMPV_DEF_HEAD(g) ((g)->head)
 #endif
 extern int fn_12_27C58(fn_12_27C58_SfdHandle *, SfdMpvPlaybackSettings *);
-void SFTIM_InitTtu(SfdTimerTimeUnit *unit, int scale);
 extern const int lbl_12_rodata_E10[];
 extern const s32 lbl_12_rodata_C10[9];
 extern s32 fn_12_334FC(s32 a, s32 b, s32 c);
@@ -1282,55 +1238,6 @@ int fn_12_27884(MovieModule *arg0, SJCK *arg1) {
 
 /* fzgx:begin fn_12_27C58 */
 /* --- rel/movie_module/fn_12_27C58.c --- */
-typedef struct fn_12_27C58_SJCK {
-    unsigned char *data;
-    s32 len;
-} fn_12_27C58_SJCK;
-
-typedef struct fn_12_27C58_SJ fn_12_27C58_SJ;
-
-typedef struct fn_12_27C58_SJInterface fn_12_27C58_SJInterface;
-
-typedef void (*SJErrorCallback)(void *object, int error);
-
-struct fn_12_27C58_SJInterface {
-    void *reserved[3];
-    void (*destroy)(fn_12_27C58_SJ *sj);
-    const void *(*get_uuid)(fn_12_27C58_SJ *sj);
-    void (*reset)(fn_12_27C58_SJ *sj);
-    void (*get_chunk)(fn_12_27C58_SJ *sj, s32 channel, s32 max_size, fn_12_27C58_SJCK *chunk);
-    void (*unget_chunk)(fn_12_27C58_SJ *sj, int channel, fn_12_27C58_SJCK *chunk);
-    void (*put_chunk)(fn_12_27C58_SJ *sj, int channel, fn_12_27C58_SJCK *chunk);
-    int (*get_num_data)(fn_12_27C58_SJ *sj, int channel);
-    int (*is_get_chunk)(fn_12_27C58_SJ *sj, int channel, int size, int *available);
-    void (*entry_error_func)(fn_12_27C58_SJ *sj, SJErrorCallback callback, void *object);
-};
-
-struct fn_12_27C58_SJ {
-    const fn_12_27C58_SJInterface *interface;
-};
-
-typedef struct SfdAudioOutputCallbacks SfdAudioOutputCallbacks;
-
-typedef int (*SfdAudioSetPanFn)(fn_12_27C58_SfdHandle *, int, int, SfdAudioOutputCallbacks *);
-
-typedef int (*SfdAudioGetPanFn)(fn_12_27C58_SfdHandle *, int, SfdAudioOutputCallbacks *);
-
-typedef int (*SfdAudioSetVolumeFn)(fn_12_27C58_SfdHandle *, int, SfdAudioOutputCallbacks *);
-
-typedef int (*SfdAudioGetVolumeFn)(fn_12_27C58_SfdHandle *, SfdAudioOutputCallbacks *);
-
-typedef void (*SfdAudioSetSpeedFn)(fn_12_27C58_SfdHandle *, int);
-
-struct SfdAudioOutputCallbacks {
-    void *output_context;
-    SfdAudioSetPanFn set_pan;
-    SfdAudioGetPanFn get_pan;
-    SfdAudioSetVolumeFn set_volume;
-    SfdAudioGetVolumeFn get_volume;
-    SfdAudioSetSpeedFn set_speed;
-    int reserved_18;
-};
 
 
 static inline void sfmpv_InitFrame(SfmpvFrame *frame, u8 **frame_buffer) {
@@ -2280,7 +2187,6 @@ int fn_12_29524(SfdBufferTransfer *transfer, int current_type, const unsigned ch
 /* sfmpv_GetActiveSize, from the CC0 MK Deception decomp (sfd_mpv.c). GX's version has no
    has_data output. */
 
-typedef struct SfdTransportInterface SfdTransportInterface;
 /* GX's player handle predates MK Deception's layout; only the fields used here are placed. */
 
 

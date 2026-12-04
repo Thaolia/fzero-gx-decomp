@@ -40,9 +40,7 @@ extern void fn_12_33428(void *destination, unsigned int value, unsigned int coun
 extern void *fn_12_57F0(void *destination, const void *source, unsigned long size);
 extern const char lbl_12_rodata_B00[];
 extern const int lbl_12_rodata_C78[100];
-extern int fn_12_24D78(void);
 extern s32 fn_12_24A88(fn_12_24A88_MovieObject *object, s32 value);
-extern void fn_12_24D80(void *arg0);
 extern int fn_12_2B6B0(uptr arg0);
 extern void fn_12_2F19C(SfdTimerLibraryWork *work);
 extern void fn_12_22FB4(int *work);
@@ -311,9 +309,6 @@ int fn_12_24D68(const char *version, int value) {
 }
 
 /* --- rel/movie_module/fn_12_24D78.c --- */
-// fn_12_24D78: returns a constant.
-int fn_12_24D78(void);
 
 /* --- rel/movie_module/fn_12_24D80.c --- */
-void fn_12_24D80(void *arg0);
 /* fzgx:end fn_12_24D68 */

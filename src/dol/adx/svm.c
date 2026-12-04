@@ -42,7 +42,6 @@ int lbl_8018FF78__fzgx_offset_1C0[8];
 int lbl_8018FF78__fzgx_offset_1E0[8];
 
 const char *const lbl_80092350__fzgx_offset_30 = "\nSVM/GC Ver.1.51 Build:May  9 2003 17:10:11\n";
-extern const char lbl_80092350[];
 static const char lbl_80092384[] = "2103102:SVM:svm_unlock:lock type miss match.(type org=%d, type now=%d)";
 static const char lbl_80092384__fzgx_offset_48[] = "1071301:SVM_ExecSvrFuncId:illegal id";
 static const char lbl_80092384__fzgx_offset_70[] = "1071302:SVM_ExecSvrFuncId:illegal svtype";

@@ -1,5 +1,7 @@
 #include "types.h"
 #include "fzgx_numconv.h"
+#include "fzgx_layout.h"
+#include "layout_check.h"
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 #include "dolphin/gx.h"
@@ -1945,7 +1947,13 @@ void fn_3_E6F8(void) {
         f32 x;
         source_base = SRC;
         src = (u8 *)STATE;
-        off = src[0x15] * 0x2060;
+#if FZGX_RETAIL_LAYOUT
+#define EMB_STATE_IDX_OFS 0x15
+#else
+/* the state object holds pointers, so its unk_15 member is not at retail's byte 0x15 on the host */
+#define EMB_STATE_IDX_OFS LAYOUT_OFFSETOF(Obj_3_bss_7EDD8, unk_15)
+#endif
+        off = src[EMB_STATE_IDX_OFS] * 0x2060;
         src = source_base + off;
         x = MEM(f32, src, 0x60);
         if (0.0f != x) {

@@ -5,15 +5,8 @@
 
 
 /* --- dol/__CARDUnlock.c --- */
-DSPTaskInfo *DSPAddTask(DSPTaskInfo *task);
 
 extern CARDControl lbl_80177960[2];
-
-void InitCallback(void *task);
-
-void DoneCallback(void *task);
-
-extern u8 lbl_8012AA60[];
 
 extern u32 lbl_801A6510;
 
@@ -59,36 +52,13 @@ static inline u32 exnor(u32 data, u32 lshift) {
     return w;
 }
 
-u32 bitrev(u32 data);
-
-s32 ReadArrayUnlock(s32 chan, u32 data, void *rbuf, s32 rlen, s32 mode);
-
-s32 DummyLen(void);
-
-void InitCallback(void *_task);
-
-void DoneCallback(void *_task);
-
-s32 __CARDUnlock(s32 chan, u8 flashID[12]);
-
 /* --- dol/InitCallback.c --- */
-u32 DSPCheckMailToDSP(void);
-void DSPSendMailToDSP(u32 mail);
 
-
-extern u32 next;
-
-void InitCallback(void *_task);
 
 /* --- dol/DoneCallback.c --- */
-BOOL EXIProbe(s32 chan);
-s32 ReadArrayUnlock(s32 chan, u32 data, void *rbuf, s32 rlen, s32 mode);
-s32 DummyLen(void);
 
 
 
-
-void DoneCallback(void *_task);
 
 /* --- dol/CARDRdwr.c --- */
 void BlockReadCallback(s32 chan, s32 result);

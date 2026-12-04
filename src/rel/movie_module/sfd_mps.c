@@ -3,7 +3,6 @@
 #include "sofdec/sfd_timer_state.h"
 #include "sofdec/sfd_pts.h"
 typedef struct fn_12_24E94_MovieModule fn_12_24E94_MovieModule;
-typedef struct fn_12_24E94_MovieState fn_12_24E94_MovieState;
 
 typedef SfmpsWork fn_12_24EA0_MovieState;
 
@@ -220,11 +219,6 @@ extern s32 fn_12_24990(uptr arg0);
 struct fn_12_24E94_MovieModule {
     u8 pad_0000[0x1aec];
     u32 work_slot;
-};
-
-struct fn_12_24E94_MovieState {
-    u8 pad_0000[0x14];
-    u32 value;
 };
 
 u32 fn_12_24E94(fn_12_24E94_MovieModule *module) {

@@ -8,11 +8,12 @@ extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern u32 fn_80008E30(u32);
 extern u8 lbl_1_bss_17B4[12];
 extern void strcpy(Obj_1_bss_3B30 *, void *);
+struct LoadFile;
 extern u32 *fn_1_1304C(Obj_1_bss_3B30 *, struct LoadFile *);
 extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
 
-extern void fn_1_6DD0(void *);
+extern void fn_1_6DD0(u8);
 extern u32 *fn_1_1289C(u32 *);
 extern s32 fn_1_4C10(void);
 extern s32 fn_1_40BB4(void);
@@ -25,8 +26,8 @@ extern void fn_1_5370(s32, s16);
 extern f32 lbl_1_rodata_4F4[19];
 extern const f64 lbl_1_rodata_548[2];
 extern u32 lbl_801A63C0;
-extern void fn_1_8636C(s16, void *);
-extern void fn_1_862A8(s16, void *);
+extern void fn_1_8636C(int, void *);
+extern void fn_1_862A8(int, void *);
 extern void lbl_8006DC6C(void *);
 extern void lbl_8006E1B0(void *, void *);
 extern s32 lbl_8006D24C(f32, f32);
@@ -137,7 +138,7 @@ typedef struct {
     fn_1_11C08_Vec unk_70;
 } fn_1_11C08_Camera;
 
-extern void fn_1_862D4(s16, fn_1_11C08_Vec *);
+extern void fn_1_862D4(int, fn_1_11C08_Vec *);
 extern s32 fn_1_20A5C(fn_1_11C08_Vec *, u32 *);
 extern s32 fn_1_15578(fn_1_11C08_Vec *, fn_1_11C08_Vec *, u32 *, fn_1_11C08_Vec *, u32, u32 *, s32, sptr, sptr, void *);
 extern void lbl_8006DAEC(void);
@@ -206,9 +207,9 @@ void fn_1_11C08(fn_1_11C08_Camera *cam) {
 
 
 extern s32 fn_1_40BB4(void);
-extern void fn_1_862D4(s16, void *);
-extern void fn_1_8636C(s16, void *);
-extern void fn_1_862A8(s16, void *);
+extern void fn_1_862D4(int, void *);
+extern void fn_1_8636C(int, void *);
+extern void fn_1_862A8(int, void *);
 extern const f64 lbl_1_rodata_540;
 extern const f32 lbl_1_rodata_604;
 extern s32 fn_1_20A5C(void *, void *);

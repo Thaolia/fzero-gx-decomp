@@ -39,13 +39,6 @@ typedef struct CFTArgb8888Output {
     u8 reserved_10[8];
 } CFTArgb8888Output;
 
-typedef struct Sig_fn_12_1578_MovieData {
-    int mode;
-    int value;
-    unsigned char pad[0x3c];
-    int field44;
-    int field48;
-} Sig_fn_12_1578_MovieData;
 typedef struct MovieArgs {
     void *a;
     int b;

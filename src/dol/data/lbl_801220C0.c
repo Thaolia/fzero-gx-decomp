@@ -11,9 +11,6 @@ extern char lbl_801221C0[1008];
 extern char OSDataPool[68];
 extern u8 lbl_801225F4[436];
 extern u8 DSPInitCode[128];
-extern char OSCacheData[560];
-extern char lbl_80122A58[436];
-extern char OSContextMessage_1b4[35];
 
 
 

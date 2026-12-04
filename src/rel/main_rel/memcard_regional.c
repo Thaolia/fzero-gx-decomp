@@ -6,7 +6,7 @@
 #include "rel/main_rel/memcard.h"
 #include "dolphin/card.h"
 extern u32 lbl_801A6410;
-extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_AB45C(void);
 extern const f32 lbl_1_rodata_4CA8;
 extern const f64 lbl_1_rodata_4CB0;
@@ -19,7 +19,7 @@ extern u8 lbl_1_bss_718B8;
 extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
 extern int fn_8002A744(void);
 extern void fn_8002A74C(u16 value);
-extern int fn_8002DFE0(int arg0, u32 arg1, int arg2);
+extern s32 fn_8002DFE0(s32 arg0, void *arg1, void *arg2);
 extern void fn_1_B9C38(s32 index);
 extern void fn_1_1596DC(u32);
 extern void fn_1_484CC(u32);
@@ -34,7 +34,7 @@ extern void strncpy(void *arg0, void *arg1, int arg2);
 extern s32 lbl_1_bss_77310;
 extern uptr lbl_1_bss_7730C;
 extern u8 lbl_1_bss_772C8[66];
-extern u32 fn_1_4630(void *heap, u32 size, void *file, s32 line);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern s32 fn_8002FC14(s32 chan, void *fileName);
 extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
 extern const f64 lbl_1_rodata_4CB8;
@@ -254,7 +254,7 @@ void fn_1_AC000(fn_1_AAB98_Entry *target) {
 /* fzgx:end fn_1_AC000 */
 
 /* fzgx:begin fn_1_AC12C */
-extern int fn_1_45D0(void *arg0, int arg1, char *arg2, int arg3);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 
 extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);

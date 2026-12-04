@@ -95,43 +95,6 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime9(void) {
 }
 #pragma section code_type ".text"
 
-struct fn_8_D034_lbl_8_bss_540 {
-    u8 unk_0;
-    u8 pad_1[3];
-    s32 unk_4;
-    s32 unk_8;
-    s32 unk_C;
-};
-struct fn_8_D034_lbl_8_rodata_368 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u8 pad_1C[4];
-    f64 unk_20;
-    f64 unk_28;
-    f64 unk_30;
-    f64 unk_38;
-    f64 unk_40;
-    f64 unk_48;
-    f64 unk_50;
-    f32 unk_58;
-    f64 unk_60;
-    f64 unk_68;
-    f32 unk_70;
-    f32 unk_74;
-    f32 unk_78;
-    f32 unk_7C;
-    f64 unk_80;
-    f32 unk_84;
-    f32 unk_88;
-    f64 unk_8C;
-    f64 unk_90;
-    f64 unk_98;
-};
 struct fn_8_D034_lbl_8_data_A0C0 { u8 unk_0; };
 struct fn_8_D034_lbl_1_bss_8E51D { u8 unk_0; };
 
@@ -140,8 +103,6 @@ extern struct fn_8_D034_lbl_1_bss_8E51D lbl_1_bss_8E51D;
 #else
 #define lbl_1_bss_8E51D (*(struct fn_8_D034_lbl_1_bss_8E51D *)&lbl_1_bss_8E518.unk_8E51D)
 #endif
-
-extern struct fn_8_D034_lbl_8_rodata_368 lbl_8_rodata_368;
 
 extern void fn_1_47F74(s32);
 extern void fn_1_A2D84(u32);

@@ -3,15 +3,6 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/relocation.h"
 
-extern u8 *lbl_801A6CF4;
-extern uptr lbl_1_bss_6F5F4;
-extern u8 lbl_801A66B0[];
-extern s32 OSGetResetCode(void);
-extern u32 OSGetProgressiveMode(void);
-extern void OSSetProgressiveMode(s32);
-extern void fn_1_A6870(u32 *);
-extern void fn_1_A5F44(void);
-extern s32 fn_1_A6480(void);
 extern u32 lbl_1_bss_6F5C0;
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_6F5C4[44];

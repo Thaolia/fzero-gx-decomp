@@ -82,8 +82,6 @@ void GXSetProjectionv(f32* values) {
     context->bpSentNot = 1;
 }
 
-extern f64 lbl_801A7168;
-
 void GXGetProjectionv(f32* out) {
     GXData * context = gx;
     out[0] = (f32)context->projType;

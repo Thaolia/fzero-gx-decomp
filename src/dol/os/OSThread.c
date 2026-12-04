@@ -69,7 +69,6 @@ u32 OSSaveContext(OSContext *context);
 void OSSetCurrentContext(OSContext *context);
 void OSClearContext(OSContext *context);
 void OSInitContext(OSContext *context, uptr pc, uptr sp);
-void __OSPromoteThread(OSThread *thread, OSPriority priority);
 
 static inline void OSInitMutexQueue(OSMutexQueue *queue) {
     queue->head = queue->tail = 0;

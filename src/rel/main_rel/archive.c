@@ -726,7 +726,7 @@ typedef struct fn_1_12A8A4_ArchiveState {
 } fn_1_12A8A4_ArchiveState;
 
 #if !FZGX_RETAIL_LAYOUT
-extern void fzgx_mota_note_block(const void *base, u32 size); /* game_b.c: bounds the .mta host conversion */
+extern void fzgx_mota_note_block(const void *base, u32 size); /* game_b.c: bounds the .skl/.mta parse */
 #endif
 
 #pragma opt_propagation off
@@ -784,6 +784,9 @@ typedef struct fn_1_12A9BC_ArchiveState {
     u8 entries[1];
 } fn_1_12A9BC_ArchiveState;
 
+#if !FZGX_RETAIL_LAYOUT
+extern void fzgx_mota_note_block(const void *base, u32 size); /* game_b.c: bounds the .skl/.mta parse */
+#endif
 
 #pragma opt_propagation off
 s32 fn_1_12A9BC(void *arg0, void *arg1) {
@@ -809,6 +812,11 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
         if (*(void **)arg1 == 0) {
             ok = 0;
         }
+#if !FZGX_RETAIL_LAYOUT
+        else {
+            fzgx_mota_note_block(*(void **)arg1, fn_8006A9AC(work));
+        }
+#endif
     } else {
         if (fn_1_45730(arg0, &info) != 0) {
 {
@@ -817,6 +825,9 @@ s32 fn_1_12A9BC(void *arg0, void *arg1) {
             *(void **)arg1 = (void *)fn_1_45D0((*(u32 *)&lbl_801A6410), aligned,
                                        lbl_1_data_40608, 0x1AC);
             fn_1_458A0(&info, *(void **)arg1, aligned, 0);
+#if !FZGX_RETAIL_LAYOUT
+            fzgx_mota_note_block(*(void **)arg1, aligned);
+#endif
 }
             fn_1_45850(&info);
         } else {

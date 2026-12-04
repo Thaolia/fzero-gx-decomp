@@ -2796,8 +2796,4 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_92B8[2] __attribute__((alig
 #pragma explicit_zero_data reset
 
 
-extern void fn_1_149BF4(void);
 
-
-extern void fn_1_149C2C(void);
-extern void fn_1_149C64(void);

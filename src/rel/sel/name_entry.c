@@ -287,7 +287,6 @@ p->unk_1--;
 
 /* fzgx:begin fn_10_23990 */
 typedef signed char fn_10_23990_s8;
-typedef signed short fn_10_23990_s16;
 typedef sptr fn_10_23990_s32;
 
 typedef unsigned char fn_10_23990_u8;
@@ -305,30 +304,6 @@ typedef unsigned long fn_10_23990_size_t;
 
 struct fn_8_DD64_lbl_801A63D0 {
 fn_10_23990_u32 unk_0;
-};
-struct fn_8_DD64_lbl_8_rodata_408 {
-fn_10_23990_u8 pad_0[0x6F0];
-fn_10_23990_f64 unk_6F0;
-fn_10_23990_f64 unk_6F8;
-fn_10_23990_f32 unk_700;
-fn_10_23990_f32 unk_704;
-fn_10_23990_f32 unk_708;
-fn_10_23990_u32 unk_70C;
-fn_10_23990_u32 unk_710;
-fn_10_23990_u32 unk_714;
-fn_10_23990_u32 unk_718;
-fn_10_23990_u32 unk_71C;
-fn_10_23990_u32 unk_720;
-fn_10_23990_f32 unk_724;
-fn_10_23990_f32 unk_728;
-fn_10_23990_u8 pad_72C[0x4];
-fn_10_23990_f64 unk_730;
-fn_10_23990_f64 unk_738;
-fn_10_23990_f32 unk_740;
-fn_10_23990_u8 pad_744[0x4];
-fn_10_23990_f64 unk_748;
-fn_10_23990_f32 unk_750;
-fn_10_23990_f32 unk_754;
 };
 extern char * strncat(char *, const char *, fn_10_23990_size_t);
 extern struct fn_8_DD64_lbl_801A63D0 lbl_801A63D0;
@@ -1333,12 +1308,6 @@ u8 pad_20[0x1b];
 u8 unk_3b;
 u32 unk_3c;
 } Node;
-typedef struct {
-u8 pad_0[0x700];
-f32 unk_700;
-f32 unk_704;
-f32 unk_708;
-} RData;
 /* Carried from main: this function matches only with the optimizer settings below. */
 #pragma opt_loop_invariants off
 void fn_10_25610(uptr arg0, uptr arg1, u8 arg2) {
@@ -1409,47 +1378,7 @@ lbl_10_bss_55CDD = 0;
 /* fzgx:end fn_10_25610 */
 
 /* fzgx:begin fn_10_25888 */
-typedef signed char fn_10_25888_s8;
-typedef signed short fn_10_25888_s16;
 typedef sptr fn_10_25888_s32;
-typedef signed long long fn_10_25888_s64;
-typedef unsigned char fn_10_25888_u8;
-typedef unsigned short fn_10_25888_u16;
-typedef uptr fn_10_25888_u32;
-typedef unsigned long long fn_10_25888_u64;
-typedef float fn_10_25888_f32;
-typedef double fn_10_25888_f64;
-typedef int fn_10_25888_BOOL;
-typedef unsigned long fn_10_25888_size_t;
-
-typedef struct {
-    u32 unk_0;
-    fn_10_25888_u32 unk_4;
-    fn_10_25888_u32 unk_8;
-    fn_10_25888_u8 unk_C;
-    fn_10_25888_u8 unk_D;
-    fn_10_25888_u8 unk_E;
-    fn_10_25888_u8 unk_F;
-    fn_10_25888_u8 unk_10;
-    fn_10_25888_u8 unk_11;
-    fn_10_25888_u16 unk_12;
-    fn_10_25888_u8 unk_14;
-    fn_10_25888_u8 unk_15;
-    fn_10_25888_u8 unk_16;
-    fn_10_25888_u8 unk_17;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    fn_10_25888_u8 pad_24[0x4];
-    fn_10_25888_u8 unk_28;
-    fn_10_25888_u8 pad_29[0xD];
-    fn_10_25888_u8 unk_36;
-    fn_10_25888_u8 unk_37;
-    fn_10_25888_u8 pad_38[0x2];
-    fn_10_25888_u8 unk_3A;
-    fn_10_25888_u8 unk_3B;
-    fn_10_25888_u32 unk_3C;
-} fn_10_25888_Obj_10_bss_55CD8_Target;
 
 
 
@@ -1463,20 +1392,6 @@ typedef struct {
 
 
 extern s32 fn_1_14CEB8(u8 *);
-typedef struct {
-    fn_10_25888_u8 unk_0;
-    fn_10_25888_u8 unk_1;
-    fn_10_25888_u8 unk_2;
-    fn_10_25888_u8 unk_3;
-    fn_10_25888_u16 unk_4;
-    fn_10_25888_u16 unk_6;
-    fn_10_25888_u16 unk_8;
-    fn_10_25888_u16 unk_A;
-    fn_10_25888_u8 unk_C;
-    fn_10_25888_u8 pad_D[0x3];
-    fn_10_25888_u32 unk_10;
-} Entry_4_D420;
-typedef struct { fn_10_25888_u32 v; } Word;
 
 /* Carried from main: this function matches only with the optimizer settings below. */
 #pragma opt_loop_invariants off

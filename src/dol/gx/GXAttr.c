@@ -6,14 +6,6 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx_platform.h"
 
-extern void *lbl_801A6BF0;
-
-uptr fn_80032360(void);
-
-extern void *lbl_801A6BF4;
-
-GXFifoObj *fn_80032368(void);
-
 void __GXXfVtxSpecs(void) {
     u32 nCols = 0;
     u32 nNrm;

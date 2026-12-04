@@ -49,23 +49,13 @@ extern volatile u32 WorkAroundType; /* fzgx-allow: S2 SDK asynchronous state */
 extern u32 WorkAroundSeekLocation;
 extern vu32 NextCommandNumber;
 extern BOOL lbl_801A6878;
-extern u32 lbl_801A687C;
-extern u32 lbl_801A6880;
-extern u32 lbl_801A6884;
 extern volatile OSTime lbl_801A6888; /* fzgx-allow: S2 SDK asynchronous state */
 extern u32 lbl_801A688C;
 extern OSTime lbl_801A6890;
-extern u32 lbl_801A6894;
 extern volatile BOOL lbl_801A6898; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile OSTime LastResetEnd; // fzgx-allow: S2 SDK asynchronous state
 extern volatile u32 ResetOccurred; // fzgx-allow: S2 SDK asynchronous state
 extern BOOL lbl_801A6468;
-extern const f32 lbl_801A6F60;
-extern const f32 lbl_801A6F64;
-extern const f32 lbl_801A6F68;
-extern const f32 lbl_801A6F6C;
-extern const f32 lbl_801A6F70;
-extern const f32 lbl_801A6F74;
 
 static DVDCommand CommandList_8015CD70[3];
 static OSAlarm AlarmForWA;

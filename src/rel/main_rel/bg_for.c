@@ -54,21 +54,6 @@ typedef struct {
 
 typedef Vec3 Vec;
 
-struct fn_1_DCE60_lbl_1_rodata_6750 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-};
-
 typedef struct {
     f32 x;
     f32 y;
@@ -152,10 +137,6 @@ typedef struct {
     f32 z;
 } HitPoint;
 
-extern s8 fn_1_84408(Car *);
-extern void fn_1_8E084(Car *, u32 *, s32);
-extern s8 fn_1_84124(Car *, s8, s8, u8 *);
-extern s8 fn_1_84644(CarBody *);
 extern void fn_1_56298(f32 r, f32 g, f32 b, f32 a);
 extern f32 fn_1_E5734(Sig_fn_1_E5734_E5734Obj *);
 extern u32 lbl_801A66A0;
@@ -189,7 +170,6 @@ extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern struct fn_1_DCE60_lbl_1_rodata_6750 lbl_1_rodata_6750;
 extern void lbl_8006DD14(void *, void *);
 extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
 extern void lbl_8006DCDC(void);
@@ -236,7 +216,6 @@ extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006DCA4(void);
 extern void fn_1_57810(u32, void *, void *);
 extern void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side_scale);
-extern f64 fabs(f64);
 extern void fn_1_DCFA4(uptr arg0);
 extern u32 lbl_801A63C0;
 extern void lbl_8006E1C0(void *, void *);
@@ -2394,11 +2373,6 @@ typedef struct {
     f32 unk_1A4;
 } Obj;
 
-
-typedef struct {
-    u32 unk_0;
-    u8 pad_4[0x8];
-} Entry;
 
 
 /* WARNING: compiler-diff device, not original code: opt_common_subs off; removal changes 30 disassembly lines (bg_for/fn_1_E07B8.c) */

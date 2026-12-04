@@ -5,19 +5,10 @@
 /* --- dol/fn_80046768.c --- */
 /* --- dol/fn_80046718.c --- */
 /* --- dol/fn_80046718.c --- */
-extern u32 fn_80059AB4(void);
-
-void fn_80046718(void);
 
 /* --- dol/fn_80046738.c --- */
-extern u32 fn_80059B44(void);
-
-void fn_80046738(void);
 
 /* --- dol/fn_80046758.c --- */
-extern u32 lbl_8017B020[];
-
-void fn_80046758(void);
 
 /* --- dol/fn_80046768.c --- */
 extern char lbl_80090930[];

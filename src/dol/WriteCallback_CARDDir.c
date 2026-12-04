@@ -7,9 +7,6 @@ void *memcpy(void *, const void *, unsigned long);
 
 /* --- dol/EraseCallback.c --- */
 /* --- dol/EraseCallback.c --- */
-void WriteCallback(s32 chan, s32 result);
-
-void EraseCallback(s32 chan, s32 result);
 
 extern CARDControl lbl_80177960[2];
 
@@ -19,21 +16,13 @@ extern CARDControl lbl_80177960[2];
 #endif
 static inline u16 *__CARDGetFatBlock(CARDControl *card) { return card->currentFat; }
 
-void EraseCallback(s32 chan, s32 result);
-
 /* --- dol/__CARDAllocBlock.c --- */
-s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback);
 
 /* --- dol/__CARDFreeBlock.c --- */
-s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback);
 
 /* --- dol/__CARDUpdateFatBlock.c --- */
 void DCStoreRange(void *addr, u32 nBytes);
 
-void EraseCallback(s32 chan, s32 result);
-
-
-s32 __CARDUpdateFatBlock(s32 chan, u16 *fat, CARDCallback callback);
 
 /* --- dol/fn_8002C4BC.c --- */
 

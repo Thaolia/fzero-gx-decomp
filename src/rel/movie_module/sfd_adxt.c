@@ -1,12 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd_movie.h"
 #include "sofdec/sfd_adxt.h"
-typedef struct ADXStream ADXStream;
-typedef struct ADX_AMP ADX_AMP;
-typedef struct AXRNAHandle AXRNAHandle;
-typedef struct LSCObject LSCObject;
 typedef struct SfdTestWork SfdTestWork;
-typedef struct AdxSjdHandle AdxSjdHandle;
 
 typedef struct SfdTestTime {
     union {
@@ -20,8 +15,6 @@ typedef struct SfdTestTime {
         } view_scale;
     } fields;
 } SfdTestTime;
-
-typedef int SfdConditionValue;
 
 typedef struct fn_12_206B8_SfdHandle fn_12_206B8_SfdHandle;
 

@@ -134,7 +134,6 @@ s32 fn_7_4EF8(u32 op, f32 a, f32 b);
 extern struct MachineParameterTable lbl_1_data_28060;
 
 typedef struct { f32 x,y,z; } ActionVec;
-typedef struct { u8 r,g,b,a; } ActionColor;
 typedef struct { u32 flags; u8 pad4[0x2e]; u8 mode; } CarControl;
 typedef struct {
     u32 flags; s16 field4; s16 field6; f32 field8,fieldc,field10,field14;

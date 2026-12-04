@@ -58,8 +58,6 @@ enum {
     ADXSTM_NUM_OBJECTS = 40
 };
 
-typedef struct CvFsObject CvFsObject;
-
 #include "adx/adxstm.h"
 
 CHECK_SIZE(ADXStream, 0x5C);

@@ -3,13 +3,6 @@
 
 
 /* --- dol/__kernel_rem_pio2.c --- */
-extern double ldexp(double, int);
-
-extern double floor(double);
-
-extern const int lbl_80095590[];
-
-extern const double lbl_800955A0[];
 
 static const double zero = 0.0;
 
@@ -18,8 +11,6 @@ static const double one = 1.0;
 static const double two24 = 1.67772160000000000000e+07;
 
 static const double twon24 = 5.96046447753906250000e-08;
-
-int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2);
 
 /* --- dol/fn_80087BA4.c --- */
 extern f64 lbl_801A7838;

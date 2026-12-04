@@ -7,7 +7,6 @@
 #include "dolphin/gx_platform.h"
 
 void *memset(void *dest, int value, u32 size);
-void fn_80035960(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6);
 
 typedef enum _GXCITexFmt { GX_TF_C4 = 8, GX_TF_C8, GX_TF_C14X2 } GXCITexFmt;
 
@@ -117,8 +116,6 @@ typedef struct __GXTexObjInt_struct {
     u8 loadFmt;
     u8 flags;
 } __GXTexObjInt;
-
-void (*DVDLowClearCallback())(u32);
 
 void GXInitTexObj(GXTexObj *obj, void *image_ptr, u16 width, u16 height, GXTexFmt format,
                  GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, u8 mipmap) {
@@ -322,9 +319,7 @@ u32 fn_80036104(struct fn_80036104_Arg0 *arg0) {
 }
 
 extern u8 lbl_801A6578[8];
-extern const f64 lbl_801A70C0;
 extern const f32 lbl_801A70E0;
-extern const f64 lbl_801A70E8;
 extern const f32 lbl_801A70E4;
 
 void fn_8003610C(const Fn8003610CData *data, u32 *out_table, u32 *out_bit,

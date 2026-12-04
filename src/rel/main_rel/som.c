@@ -1,6 +1,5 @@
 #include "types.h"
 #include "dolphin/os/OSThread.h"
-extern int sprintf(char *, const char *, ...);
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/som.h"
 #include "rel/main_rel/loadfile.h"
@@ -12,9 +11,6 @@ extern u32 lbl_1_bss_3BBC;
 #include "rel/main_rel/live_camera.h"
 #undef lbl_1_data_5184
 #endif
-extern void fn_1_465D0(char *, int);
-
-extern void OSPanic(const void *, int, const void *, ...);
 
 /* fzgx:begin fn_1_1304C */
 #ifndef __MWERKS__
@@ -230,28 +226,7 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
 #undef lbl_1_data_5184
 #undef lbl_1_bss_1800
 
-extern u32 fn_80008E30(u32);
-extern u8 lbl_1_bss_17B4[12];
-extern void strcpy(Obj_1_bss_3B30 *, void *);
-extern u8 lbl_1_bss_1810[8984];
 extern void fn_8000659C(void);
-
-extern void fn_1_6DD0(u8);
-extern u32 *fn_1_1289C(u32 *);
-extern s32 fn_1_4C10(void);
-extern s32 fn_1_40BB4(void);
-extern s32 fn_1_F2F34(void);
-extern u32 fn_1_F45A4(void);
-extern u32 fn_1_F4594(void);
-extern f32 lbl_1_bss_1160[403];
-extern void fn_1_5370(s32, s16);
-extern const f64 lbl_1_rodata_548[2];
-extern u32 lbl_801A63C0;
-extern void fn_1_8636C(s16, void *);
-extern void fn_1_862A8(s16, void *);
-extern void lbl_8006DC6C(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern s32 lbl_8006D24C(f32, f32);
 
 u8 fn_1_1350C(LoadFile *arg0, u8 *arg1) {
     s32 size;

@@ -55,8 +55,6 @@ extern int lbl_801A67A4;
 extern u16 lbl_80122F50[];
 extern u16 lbl_801230D0[];
 extern s32 __OSReadROM(void *dst, s32 length, u32 offset);
-extern void *OSAllocFromArenaLo(u32 size, u32 align);
-extern void DCStoreRange(void *addr, u32 nBytes);
 
 u16 OSGetFontEncode(void);
 

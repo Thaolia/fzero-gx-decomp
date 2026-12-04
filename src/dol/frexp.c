@@ -3,11 +3,8 @@
 
 
 /* --- dol/floor.c --- */
-extern double j0(double);
 
 static const double huge = 1.0e300;
-
-double floor(double x);
 
 /* --- dol/frexp.c --- */
 static const double two54 = 1.80143985094819840000e+16;

@@ -10,6 +10,7 @@
 #undef lbl_1_bss_4C688
 #include "runtime/va_list.h"
 #include "font.h"
+#include "layout_check.h"
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/bitmap_resource.h"
@@ -237,6 +238,7 @@ struct fn_1_52250_Arg0 {
     void *pad_48[3];
     f32 unk_54;
 };
+typedef char fn_1_52250_Arg0_host[(LAYOUT_OFFSETOF(struct fn_1_52250_Arg0, unk_54) == LAYOUT_OFFSETOF(FontDrawPacket, unk_54)) ? 1 : -1];
 
 /* fn_1_519FC */
 struct fn_1_52250_Arg1 {

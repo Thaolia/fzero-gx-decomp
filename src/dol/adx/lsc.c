@@ -348,15 +348,6 @@ typedef LSCObject LSCObject_u1;
 void fn_8005676C(void);
 s32 fn_80056E9C(LSCObject_u1 *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);
 unsigned long strlen(const char *str);
-s32 fn_8004AEE4(ADXStream *stream);
-s32 fn_8004AE78(ADXStream *stream);
-void fn_8004AD84(ADXStream *stream);
-void fn_8004B0EC(ADXStream *stream);
-void fn_8004B180(ADXStream *stream, const char *filename, void *directory, s32 offset, s32 sector_count);
-void fn_8004AC04(ADXStream *stream, s32 sector_count);
-s32 fn_8004A550(ADXStream *stream, s32 minimum_size, s32 buffer_size);
-void fn_8004AE94(ADXStream *stream, s32 position);
-void fn_8004ADF4(ADXStream *stream);
 
 
 static inline LSCStreamInfo *lsc_GetWriteEntry(LSCObject_u1 *lsc) {

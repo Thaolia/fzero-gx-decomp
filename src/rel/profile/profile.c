@@ -814,7 +814,7 @@ extern size_t strlen(const char *str);
 extern f32 fn_1_4B040(const char *text);
 extern u16 fn_1_A5DB0(void);
 extern s16 fn_1_F7B80(void);
-extern f32 lbl_8006D188(s32);
+extern f32 lbl_8006D188(s16);
 extern void fn_16_4490(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 arg6);
 extern void fn_16_2B68(s16 index);
 extern void fn_1_138120(void* arg0);

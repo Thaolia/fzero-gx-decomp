@@ -4,11 +4,6 @@
 
 
 /* --- dol/__DVDStoreErrorCode.c --- */
-extern u32 ErrorCode2Num(u32);
-extern void *__OSLockSramEx(void);
-extern u32 __OSUnlockSramEx(u32);
-
-u32 __DVDStoreErrorCode(u32 arg0);
 
 /* --- dol/dvdidutils.c --- */
 BOOL DVDCompareDiskID(DVDDiskID *id1, DVDDiskID *id2);

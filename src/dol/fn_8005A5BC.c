@@ -1,20 +1,13 @@
 #include "types.h"
 
 /* --- dol/fn_8005A588.c --- */
-extern u32 lbl_80190178[];
-extern u32 lbl_8019017C[];
-
-void fn_8005A588(uptr arg0, uptr arg1);
 
 /* --- dol/fn_8005A59C.c --- */
-void fn_8005A59C(void);
 
 /* --- dol/fn_8005A5A8.c --- */
 /* --- dol/fn_8005A5A8.c --- */
 // The retail code performs this read even though its value is discarded.
 extern volatile u32 lbl_80092528[36];
-
-u8 *fn_8005A5A8(void);
 
 /* --- dol/fn_8005A5BC.c --- */
 typedef void (*RnaErrFunc)(void *object, const char *message);

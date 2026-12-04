@@ -272,8 +272,6 @@ u32 DSPCheckMailToDSP(void);
 void DSPSendMailToDSP(u32 mail);
 
 
-extern u32 next;
-
 void InitCallback(void *_task) {
     s32 chan;
     CARDControl *card;

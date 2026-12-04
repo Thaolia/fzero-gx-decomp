@@ -18,30 +18,6 @@
 
 
 
-typedef struct SplineEntry {
-    u8 pad0[0x104];
-    u32 f104;
-    u8 pad1[0xC];
-    u32 f114;
-    u8 pad2[0xC];
-    u32 f124;
-    u8 pad3[0xC];
-    u32 f134;
-    u8 pad4[0xC];
-    u32 f144;
-    u8 pad5[0xC];
-    u32 f154;
-    u8 pad6[0xC];
-    f32 f164;
-} SplineEntry;
-
-typedef struct SplineMain {
-    u8 pad0[4];
-    u8 unk_4;
-    u8 pad5[0x163];
-    f32 unk_168;
-} SplineMain;
-
 
 
 
@@ -60,30 +36,11 @@ typedef struct {
     u8 pad_C[0x34];
 } CasMtx;
 
-typedef struct CameraStateLocal {
-    u8 pad_d4[0xd4];
-    f32 unk_D4;
-    f32 unk_D8;
-    f32 unk_DC;
-} CameraStateLocal;
-
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
 } fn_1_9CCE8_Vec3;
-
-typedef struct Transform {
-    u8 pad_08[0x8];
-    f32 unk_08;
-    u8 pad_0c[0xc];
-    f32 unk_18;
-    u8 pad_1c[0xc];
-    f32 unk_28;
-    u8 pad_2c[0x24];
-    u8 unk_50[0x2c];
-    u32 unk_7C;
-} Transform;
 
 typedef struct F65Color { u8 r, g, b, a; } F65Color;
 
@@ -121,51 +78,26 @@ typedef struct {
 } fn_1_1018BC_Vertex;
 extern void *lbl_801A66CC;
 extern void *lbl_801A6D00;
-extern void DCFlushRange(void *, u32);
-extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
-extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
-extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void GXLoadPosMtxImm(const f32 mtx[3][4], u32 id);
-extern void GXLoadTexMtxImm(void *, u32, u32);
-extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_1011CC(int, int);
 extern void fn_1_1024F8(void);
 extern void fn_1_102750(void);
 extern void fn_1_102C08(void);
-extern void *fn_1_14DD68(void *arg0);
-extern void *fn_1_14DDF4(void *arg0);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
 extern s32 fn_1_54E34(void *arg0, f32 arg1);
 extern void fn_1_55210(void *value);
 extern void fn_1_55FC4(f32 scale);
 extern void fn_1_55FF0(f32 scale);
-extern void *fn_1_563B8(void *value);
-extern void fn_1_566EC(int enable, u8 alpha);
 extern void fn_1_57720(u32 type, u32 src, u32 dst, u32 op);
 extern u32 fn_1_584AC(void);
 extern s32 fn_1_58C4(void);
 extern void fn_1_681C(u32 index, u32 *output);
-extern void fn_1_7EB8C(void *, f32);
-extern void fn_1_7F1E8(void *arg0, u32 arg1, f32 arg2);
-extern void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);
-extern void fn_1_7F230(void *arg0, u32 arg1, f32 arg2);
 extern u32 fn_1_904(void);
 extern u32 fn_1_914(void);
 extern void fn_1_9A7A8(u32 *value);
 extern void fn_1_9AD54(void);
 extern void fn_1_9AD88(void);
 extern void fn_1_9EDE8(void *);
-extern void fn_1_FB9DC(u8 index);
-extern void fn_1_FBC5C(u8 idx);
-extern void fn_1_FC4E0(void *arg0, int arg1);
-extern void fn_1_FC51C(void);
-extern void fn_1_FC60C(void);
-extern void fn_1_FC760(void *, void *);
-extern void fn_1_FCA10(void);
-extern int fn_1_FCF50(void);
-extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void fn_80015C1C(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 extern void fn_8006E294(void *);
 extern void fn_8006EDBC(Vec3 *arg0, Vec3 *arg1, s16 *arg2, s16 *arg3);
@@ -190,16 +122,7 @@ extern void fn_80073C6C(s32 index);
 extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
 extern void fn_80074660(u32 arg0);
 extern void fn_80074788(u32 arg0);
-extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
 extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
-extern u8 lbl_1_bss_850E0[256];
-extern u8 lbl_1_bss_851E0[36];
-extern f32 lbl_1_rodata_7590[2];
-extern const f32 lbl_1_rodata_7598;
-extern const f32 lbl_1_rodata_7600;
-extern const f32 lbl_1_rodata_7604;
-extern const f64 lbl_1_rodata_760C;
-extern f32 lbl_1_rodata_761C;
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006D1BC(s32, f32 *, f32 *);
 extern s32 lbl_8006D24C(f32, f32);
@@ -210,16 +133,12 @@ extern void lbl_8006D7DC(void *);
 extern void lbl_8006D848(f32);
 extern void lbl_8006D8D8(s16 angle);
 extern void lbl_8006D9D8(void *);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern u32 lbl_8006DCA4(void);
-extern void lbl_8006DD7C(void);
 extern void lbl_8006DFC4(void *);
 extern void lbl_8006E0A4(void *);
 extern u32 lbl_8006E0C8(void *);
-extern void lbl_8006E13C(void *);
 extern void lbl_8006E14C(f32);
 extern void lbl_8006E15C(f32, f32, f32);
 extern void lbl_8006E1B0(void *, void *);
@@ -228,7 +147,6 @@ extern void mathutil_mtxA_rotate_y(s32);
 extern void mathutil_mtxA_rotate_z(s16);
 extern void mathutil_mtxA_rotate_z_s_c(f32, f32);
 extern void *memset(void *, int, size_t);
-extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FEC7C(BgCasDWork *);
 extern void fn_1_FED34(BgCasDWork *);
@@ -240,9 +158,7 @@ extern void fn_1_FFC60(BgCasDWork *);
 extern void fn_1_FFE7C(BgCasDWork *);
 extern void fn_1_10069C(void *);
 extern void fn_800736C0(u32, F65Color);
-extern void fn_1_FD3A8(void *arg0, f32 arg1);
 extern void fn_1_9A508(void);
-extern const f32 lbl_1_rodata_76A8;
 extern int sprintf(char *s, const char *format, ...);
 extern uptr fn_1_435C(uptr value);
 extern void fn_1_10161C(void);
@@ -268,7 +184,6 @@ extern void fn_1_A8DD4(const char *format, ...);
 extern void fn_1_556B8(void *value);
 extern void fn_1_57714(u8 zMode);
 extern void fn_1_57BBC(fn_1_1018BC_Vertex *, fn_1_1018BC_Vertex *);
-extern void fn_1_FA89C(SplineMain *arg0);
 
 /* fzgx:begin fn_1_FE5E0 */
 
@@ -473,25 +388,6 @@ void fn_1_FEC7C(BgCasDWork *object) {
 /* fzgx:end fn_1_FEC7C */
 
 /* fzgx:begin fn_1_FED34 */
-typedef struct {
-    f32 unk_0;
-    u8 pad_4[0x4];
-    f32 unk_8;
-    u8 pad_C[0x8];
-    f32 unk_14;
-    u8 pad_18[0x8];
-    f64 unk_20;
-    u8 pad_28[0xC];
-    f32 unk_34;
-    u8 pad_38[0x50];
-    f32 unk_88;
-    f32 unk_8C;
-    f32 unk_90;
-    f32 unk_94;
-    f32 unk_98;
-    f32 unk_9C;
-    f32 unk_A0;
-} RoData_76A8;
 static inline f32 fn_1_FED34_operand(f32 right, f32 left) { return left + right; }
 void fn_1_FED34(BgCasDWork *arg0) {
     u8 sp8[16];
@@ -748,126 +644,9 @@ typedef struct {
 
 /* end game/main_rel/bg_cas_types.h */
 
-struct fn_1_FD3A8_lbl_1_rodata_7600 {
-    u8 pad_0[0xC];
-    f32 unk_C;
-    u8 pad_10[0x4];
-    f32 unk_14;
-    u8 pad_18[0x4];
-    f32 unk_1C;
-    u8 pad_20[0x28];
-    u32 unk_48;
-    f32 unk_4C;
-};
-
-struct fn_1_FD3A8_lbl_801A6D00 {
-    u32 unk_0;
-};
-
-typedef struct Sig_GXInitTexObj__GXTexObj {
-    u32 dummy[8];
-} Sig_GXInitTexObj_GXTexObj;
-
-typedef enum Sig_GXInitTexObj__GXTexFmt {
-    Sig_GXInitTexObj_GX_TF_I4 = 0x0,
-    Sig_GXInitTexObj_GX_TF_I8 = 0x1,
-    Sig_GXInitTexObj_GX_TF_IA4 = 0x2,
-    Sig_GXInitTexObj_GX_TF_IA8 = 0x3,
-    Sig_GXInitTexObj_GX_TF_RGB565 = 0x4,
-    Sig_GXInitTexObj_GX_TF_RGB5A3 = 0x5,
-    Sig_GXInitTexObj_GX_TF_RGBA8 = 0x6,
-    Sig_GXInitTexObj_GX_TF_CMPR = 0xE,
-    Sig_GXInitTexObj_GX_CTF_R4 = 0x0 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RA4 = 0x2 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RA8 = 0x3 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_YUVA8 = 0x6 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_A8 = 0x7 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_R8 = 0x8 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_G8 = 0x9 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_B8 = 0xA | 0x20,
-    Sig_GXInitTexObj_GX_CTF_RG8 = 0xB | 0x20,
-    Sig_GXInitTexObj_GX_CTF_GB8 = 0xC | 0x20,
-    Sig_GXInitTexObj_GX_TF_Z8 = 0x1 | 0x10,
-    Sig_GXInitTexObj_GX_TF_Z16 = 0x3 | 0x10,
-    Sig_GXInitTexObj_GX_TF_Z24X8 = 0x6 | 0x10,
-    Sig_GXInitTexObj_GX_CTF_Z4 = 0x0 | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z8M = 0x9 | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z8L = 0xA | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_CTF_Z16L = 0xC | 0x10 | 0x20,
-    Sig_GXInitTexObj_GX_TF_A8 = Sig_GXInitTexObj_GX_CTF_A8,
-} Sig_GXInitTexObj_GXTexFmt;
-
-typedef enum Sig_GXInitTexObj__GXTexWrapMode {
-    Sig_GXInitTexObj_GX_CLAMP,
-    Sig_GXInitTexObj_GX_REPEAT,
-    Sig_GXInitTexObj_GX_MIRROR,
-    Sig_GXInitTexObj_GX_MAX_TEXWRAPMODE,
-} Sig_GXInitTexObj_GXTexWrapMode;
-
-typedef struct Sig_GXInitTexObjLOD__GXTexObj {
-    u32 texture_filter;
-    u32 texture_lod;
-    u32 texture_size;
-    u32 texture_address;
-    u32 user_data;
-    u32 texture_format;
-    u32 tlut_name;
-    u16 texture_time_count;
-    u8 texture_tile_type;
-    u8 texture_flags;
-} Sig_GXInitTexObjLOD_GXTexObj;
-
-typedef enum Sig_GXInitTexObjLOD__GXTexFilter {
-    Sig_GXInitTexObjLOD_GX_NEAR,
-    Sig_GXInitTexObjLOD_GX_LINEAR,
-    Sig_GXInitTexObjLOD_GX_NEAR_MIP_NEAR,
-    Sig_GXInitTexObjLOD_GX_LIN_MIP_NEAR,
-    Sig_GXInitTexObjLOD_GX_NEAR_MIP_LIN,
-    Sig_GXInitTexObjLOD_GX_LIN_MIP_LIN,
-} Sig_GXInitTexObjLOD_GXTexFilter;
-
-typedef u8 Sig_GXInitTexObjLOD_GXBool;
-
-typedef enum Sig_GXInitTexObjLOD__GXAnisotropy {
-    Sig_GXInitTexObjLOD_GX_ANISO_1,
-    Sig_GXInitTexObjLOD_GX_ANISO_2,
-    Sig_GXInitTexObjLOD_GX_ANISO_4,
-    Sig_GXInitTexObjLOD_GX_MAX_ANISOTROPY,
-} Sig_GXInitTexObjLOD_GXAnisotropy;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} FD844_Vec;
 
 
 
-
-typedef struct {
-    f32 x, y, z;
-} CasSparkVec;
-
-typedef struct {
-    CasSparkVec pos;
-    CasSparkVec base;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    s32 unk_30;
-} CasSpark;
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    f32 unk_C;
-    u32 unk_10;
-    CasSpark sparks[20];
-} CasSparkSet;
 /* Literal pool of the retail TU (lbl_1_rodata_76A8): MWCC pools literals in
  * first-use order across the TU, so the earlier functions' literals come first. */
 
@@ -1023,20 +802,6 @@ void fn_1_FFA0C(void *em_raw) {
 /* fzgx:end fn_1_FFA0C */
 
 /* fzgx:begin fn_1_FFC60 */
-struct fn_1_FFC60_lbl_1_rodata_76A8 {
-    f32 unk_0;
-    u8 pad_4[0x4];
-    f32 unk_8;
-    u8 pad_C[0xC];
-    f32 unk_18;
-    u8 pad_1C[0x20];
-    f32 unk_3C;
-    u8 pad_40[0x40];
-    f64 unk_80;
-    u8 pad_88[0x70];
-    f32 unk_F8;
-    f32 unk_FC;
-};
 void fn_1_FFC60(BgCasDWork *arg0) {
     s32 v11;
     void *v2;
@@ -1115,47 +880,6 @@ void fn_1_FFC60(BgCasDWork *arg0) {
 
 /* end game/main_rel/camera_types.h */
 
-struct fn_1_FFE7C_lbl_1_rodata_76A8 {
-    f32 unk_0;
-    u8 pad_4[0x4];
-    f32 unk_8;
-    u8 pad_C[0xC];
-    f32 unk_18;
-    u8 pad_1C[0x4];
-    f64 unk_20;
-    u8 pad_28[0x14];
-    f32 unk_3C;
-    u8 pad_40[0x8];
-    f32 unk_48;
-    u8 pad_4C[0x14];
-    f64 unk_60;
-    u8 pad_68[0xC];
-    f32 unk_74;
-    u8 pad_78[0x8];
-    f64 unk_80;
-    u8 pad_88[0x4];
-    f32 unk_8C;
-    u8 pad_90[0x4];
-    f32 unk_94;
-    u8 pad_98[0x8];
-    f32 unk_A0;
-    u8 pad_A4[0x10];
-    f32 unk_B4;
-    u8 pad_B8[0x38];
-    f32 unk_F0;
-    f32 unk_F4;
-    f32 unk_F8;
-    f32 unk_FC;
-    f32 unk_100;
-    f32 unk_104;
-    f32 unk_108;
-    f32 unk_10C;
-    f32 unk_110;
-    f32 unk_114;
-    f32 unk_118;
-    f32 unk_11C;
-    f32 unk_120;
-};
 struct fn_1_FFE7C_lbl_801A6D00 {
     uptr unk_0;
 };

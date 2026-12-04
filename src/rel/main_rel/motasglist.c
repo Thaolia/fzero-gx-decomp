@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/motasglist.h"
 #include "fzgx_endian.h"
+#include "rel/main_rel/skl_bones.h"
 
 typedef MotaSignal SigData;
 
@@ -75,6 +76,17 @@ u8 lbl_1_data_6710[0x10] = {0};
 extern void *fn_1_45D0(u32 heap, u32 size, char *file, int line);
 
 /* fzgx:begin fn_1_41518 */
+#if !FZGX_RETAIL_LAYOUT
+/* Host guard: the .mal header counts are the file's own words and every table they size is read in place, so a
+ * damaged or truncated file must not make the copies below run past the block the loader filled (fn_1_12A8A4
+ * notes it; fzgx_noted_block_size, 0 = no loader noted it, no guard). Cutting one count alone would leave the
+ * other tables pointing past the copies, so a file whose tables do not all fit is read as an empty list.
+ * 1 when `count` items of `stride` bytes at `offset` lie inside the block. */
+static int mal_fits(size_t block, u32 offset, u32 count, size_t stride) {
+    return block == 0 || count == 0 || (offset < block && count <= (block - offset) / stride);
+}
+#endif
+
 Out *fn_1_41518(In *p) {
 #if FZGX_RETAIL_LAYOUT
     Out *out = (Out *)fn_1_45D0(lbl_801A6410.unk_0, MOTALIST_ALLOC_SIZE, "motasglist.c", 0x63);
@@ -154,29 +166,41 @@ Out *fn_1_41518(In *p) {
 #else
     Out *out = (Out *)fn_1_45D0(lbl_801A6410.unk_0, MOTALIST_ALLOC_SIZE, "motasglist.c", 0x63);
     In *arg0 = p;
-    u32 nentries = FZGX_BE16_LOAD(&arg0->unk_04);
-    u32 ntracks = arg0->unk_06;
-    u32 nsignals = arg0->unk_21;
-    u32 nkeys = FZGX_BE16_LOAD(&arg0->unk_10);
+    size_t block = fzgx_noted_block_size(arg0);
+    /* a block too small for the 0x28-byte header is read as an all-zero one */
+    static const In no_header;
+    const In *h = (block != 0 && block < sizeof(In)) ? &no_header : arg0;
+    u32 nentries = FZGX_BE16_LOAD(&h->unk_04);
+    u32 ntracks = h->unk_06;
+    u32 nsignals = h->unk_21;
+    u32 nkeys = FZGX_BE16_LOAD(&h->unk_10);
     u32 i;
-    const Src *s = (const Src *)((u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_08));
-    const u8 *paths = (const u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_0C);
-    const Ent8 *e = (const Ent8 *)((u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_24));
+    const Src *s = (const Src *)((u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_08));
+    const u8 *paths = (const u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_0C);
+    const Ent8 *e = (const Ent8 *)((u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_24));
+
+    if (!mal_fits(block, FZGX_BE32_LOAD(&h->unk_08), nentries, sizeof(Src)) ||
+        (nsignals != 0 && !mal_fits(block, FZGX_BE32_LOAD(&h->unk_0C), nentries, nsignals * 4)) ||
+        !mal_fits(block, FZGX_BE32_LOAD(&h->unk_24), ntracks, sizeof(Ent8)) ||
+        !mal_fits(block, FZGX_BE32_LOAD(&h->unk_14), nkeys, 0x10) ||
+        (block != 0 && FZGX_BE32_LOAD(&h->unk_1C) > block)) {
+        nentries = ntracks = nsignals = nkeys = 0;
+    }
 
     /* The file is big-endian disc data: every table below is copied into host structures
      * (keys and key tracks too, which retail reads in place); fn_1_41850 frees the copies. */
-    out->unk_00 = arg0->unk_20;
-    out->unk_02 = FZGX_BE16_LOAD(&arg0->unk_22) | 4;
+    out->unk_00 = h->unk_20;
+    out->unk_02 = FZGX_BE16_LOAD(&h->unk_22) | 4;
     out->unk_0C = (Elem *)fn_1_45D0(lbl_801A6410.unk_0, (nentries * sizeof(MotaEntry) + 31) & ~31, "motasglist.c", 0x67);
     out->unk_10 = nentries;
     out->unk_12 = 0;
     out->unk_04 = 0;
     out->unk_01 = nsignals;
     out->unk_24 = nkeys;
-    out->unk_18 = FZGX_BE32_LOAD(&arg0->unk_18);
+    out->unk_18 = FZGX_BE32_LOAD(&h->unk_18);
     out->unk_26 = ntracks;
     out->unk_28 = (Ent12 *)fn_1_45D0(lbl_801A6410.unk_0, (ntracks * sizeof(MotaTrack) + 31) & ~31, "motasglist.c", 0x70);
-    out->unk_14 = (u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_1C);
+    out->unk_14 = (u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_1C);
     out->unk_1C = 0;
     out->unk_08 = 0;
     out->unk_34 = 0;
@@ -190,7 +214,7 @@ Out *fn_1_41518(In *p) {
     out->unk_4A = 0;
     out->unk_20 = 0;
     if (nkeys != 0) {
-        const u8 *kp = (const u8 *)arg0 + FZGX_BE32_LOAD(&arg0->unk_14);
+        const u8 *kp = (const u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_14);
 
         out->unk_20 = (MotaKey *)fn_1_45D0(lbl_801A6410.unk_0, (nkeys * sizeof(MotaKey) + 31) & ~31, "motasglist.c", 0x7c);
         for (i = 0; i < nkeys; i++, kp += 0x10) {

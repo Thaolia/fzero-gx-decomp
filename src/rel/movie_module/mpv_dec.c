@@ -3,10 +3,6 @@
 #include "sofdec/sj.h"
 #include "sofdec/mpv_context.h"
 
-typedef void (*fn1_t)(void *);
-
-typedef void (*fn0_t)(u32);
-
 typedef struct fn_12_8F80_SJCK {
     union {
         unsigned char padding_extent[2 * sizeof(unsigned char *)];
@@ -91,8 +87,6 @@ extern s16 *lbl_12_bss_6924;
 extern s16 *lbl_12_bss_6920;
 
 /* fzgx:begin fn_12_8BD8 */
-typedef void (*fn1_t)(void *);
-typedef void (*fn0_t)(u32);
 
 #pragma opt_propagation off
 void fn_12_8BD8(MPVContext_u1 *arg0, SJ *arg1) {
@@ -837,8 +831,6 @@ void fn_12_975C(MPVContext_u1 *arg0, SJ *arg1) {
 /* fzgx:end fn_12_975C */
 
 /* fzgx:begin fn_12_9D08 */
-typedef void (*fn1_t)(void *);
-typedef void (*fn0_t)(u32);
 
 #pragma opt_propagation off
 void fn_12_9D08(MPVContext_u1 *arg0, SJ *arg1) {

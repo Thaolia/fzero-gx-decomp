@@ -191,14 +191,6 @@ typedef struct MovieInner {
 } MovieInner;
 #endif
 
-typedef struct MovieBss {
-    s32 count;
-    u32 unk4;
-    MovieInner inner;
-    u8 pad[0x4a8 - sizeof(MovieInner)];
-    const void *unk4B0;
-} MovieBss;
-
 extern u8 lbl_12_rodata_448[160];
 extern void fn_12_3D624(void);
 extern void fn_12_4A18(void);

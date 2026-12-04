@@ -74,12 +74,6 @@ f32 y;
 f32 z;
 } fn_1_90E0_Vec3;
 
-struct fn_1_A888_Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-};
-
 typedef struct camera_get_position_delta_Vec3 {
     f32 x;
     f32 y;
@@ -111,32 +105,6 @@ typedef struct {
     u8 pad_0[0x214];
     u16 unk_214;
 } ABACState;
-
-typedef struct Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject {
-u8 pad_0[0xEC];
-f32 unk_EC[3][4];
-u8 pad_11C[0xAC];
-f32 unk_1C8;
-u8 pad_1CC[0x2D0];
-Transform *unk_49C;
-u8 pad_4A0[0x38];
-f32 unk_4D8;
-u8 pad_4DC[0xB0];
-u32 unk_58C;
-u8 pad_590[4];
-f32 unk_594[3][4];
-} Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject;
-
-typedef fn_1_90E0_Vec3 V90;
-
-struct C90 {
-u8 pad_0[0x50];
-V90 unk_50;
-u8 pad_5C[0x20];
-u32 unk_7C;
-u8 pad_80[0x88];
-f32 unk_108;
-};
 
 typedef struct {
     u8 pad_0[2];
@@ -172,10 +140,6 @@ typedef struct LiveCamera_fn_1_B4D4 {
     LiveCameraVec offset2;
     LiveCameraVec velocity2;
 } LiveCamera_fn_1_B4D4;
-
-struct fn_1_AA54_lbl_1_rodata_388 {
-    f64 unk_0;
-};
 
 typedef struct { f32 x, y, z; } Vec;
 
@@ -225,12 +189,6 @@ typedef struct CameraStateLocal {
     f32 unk_D8;
     f32 unk_DC;
 } CameraStateLocal;
-
-typedef struct fn_1_90E0_2_Vec3 {
-f32 x;
-f32 y;
-f32 z;
-} fn_1_90E0_2_Vec3;
 
 struct fn_1_A888_2_Vec3 {
     f32 x;
@@ -338,12 +296,10 @@ extern void fn_8006F4E0(s16 *arg0);
 extern s8 fn_1_86634(int index);
 extern f32 lbl_1_rodata_2E0[32];
 extern f32 lbl_8006D6FC(f32 *value, void *target);
-extern s32 fn_1_6514(s32 value);
 extern int fn_1_20A5C(void *, void *);
 extern s32 fn_1_15578(void *, void *, void *, void *, u32, void *, s32, sptr, sptr, void *);
 extern const u8 lbl_1_rodata_200[];
 extern f64 lbl_1_rodata_360;
-extern struct fn_1_AA54_lbl_1_rodata_388 lbl_1_rodata_388;
 extern s16 camera_get_entry_field_0xa8(u32 index);
 extern void camera_set_entry_field_0xa8(u8 index, s16 value);
 extern s32 camera_get_entry_field_0xa4(u32 index);
@@ -759,18 +715,6 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
 
 /* fzgx:begin fn_1_90E0 */
 /* fn_1_90E0_lbl_1_data_3678: .data size 0xC, 1 refs from camera.c (own data block) */
-
-typedef struct fn_1_90E0_Transform {
-u8 pad_08[0x8];
-f32 unk_08;
-u8 pad_0c[0xc];
-f32 unk_18;
-u8 pad_1c[0xc];
-f32 unk_28;
-u8 pad_2c[0x24];
-u8 unk_50[0x2c];
-u32 unk_7C;
-} fn_1_90E0_Transform;
 
 
 
@@ -1641,23 +1585,6 @@ struct Ent {
     u32 flags;
 };
 
-struct Pool {
-    f32 a_000;
-    u8 pad_004[0x2C];
-    f32 a_030;
-    u8 pad_034[0xCC];
-    f64 b_100;
-    u8 pad_108[0x10];
-    f64 b_118;
-    u8 pad_120[0x70];
-    f32 a_190;
-    f32 a_194;
-    f32 a_198;
-    u8 pad_19C[0x4];
-    f64 b_1A0;
-    f64 b_1A8;
-};
-
 struct Big {
     u8 pad_0[0x30];
 };
@@ -1773,10 +1700,6 @@ f32 fn_1_A888(void *arg0) {
 /* fzgx:end fn_1_A888 */
 
 /* fzgx:begin fn_1_AA54 */
-struct fn_1_AA54_Arg0 {
-    u8 pad_0[0x2];
-    s16 unk_2;
-};
 
 
 void fn_1_AA54(void *arg0) {
@@ -1817,15 +1740,6 @@ block_7:
 /* fzgx:end fn_1_AA54 */
 
 /* fzgx:begin fn_1_ABAC */
-typedef union {
-    u16 raw;
-    struct {
-        u16 pad:12;
-        u16 decrease:1;
-        u16 increase:1;
-        u16 rest:2;
-    } bits;
-} ABACFlags;
 static inline u32 abac_increase(u16 raw) {
     return (raw >> 2) & 1;
 }
@@ -1937,30 +1851,6 @@ void camera_update_transition(camera_update_transition_Camera *camera) {
 /* fzgx:end camera_update_transition */
 
 /* fzgx:begin fn_1_AEB8 */
-typedef struct {
-u32 unk_0;
-f32 unk_4;
-u32 unk_8;
-u32 unk_C;
-u32 unk_10;
-u32 unk_14;
-u32 unk_18;
-u32 unk_1C;
-u32 unk_20;
-u32 unk_24;
-u32 unk_28;
-u32 unk_2C;
-u32 unk_30;
-u32 unk_34;
-u32 unk_38;
-u32 unk_3C;
-u32 unk_40;
-u32 unk_44;
-u32 unk_48;
-u32 unk_4C;
-s16 unk_50;
-u8 pad_52[0x152];
-} Obj_1_data_3A2C_fn_1_AEB8;
 
 
 typedef struct {

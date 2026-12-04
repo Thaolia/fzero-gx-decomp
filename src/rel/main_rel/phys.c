@@ -283,15 +283,9 @@ typedef struct {
     u8 pad[0x138];
     u64 flags;
 } Obj;
-extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void lbl_8006DAEC(void);
-extern void lbl_8006DD14(void *, void *);
-extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
-extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern void lbl_8006DB74(void *);
-extern void lbl_8006DCDC(void);
 extern void lbl_8006DB30(void);
-extern void fn_1_E1408(void *, void *);
 extern s16 fn_1_E5430(s16);
 extern void * fn_1_E54A8(s16, s16);
 extern void fn_1_E1A00(void *, void *);
@@ -342,24 +336,16 @@ extern f32 lbl_1_rodata_6780[sizeof(PhysLiteralPool) / sizeof(f32)];
 #endif
 extern f32 fn_1_A6FE8(void);
 extern s32 fn_1_E8938(u32 arg0, u32 arg1);
-extern u32 fn_1_3F8C0(void);
-extern int fn_80008E84(int heap);
 #ifdef __MWERKS__
 extern u32 lbl_1_bss_7C94C[67];
 #else
 #define lbl_1_bss_7C94C (*(u32 (*)[67])&GHOST_BSS.unk_17CC)
 #endif
-extern void fn_1_EE530(void);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_7ECB4[72];
 #else
 #define lbl_1_bss_7ECB4 (*(u8 (*)[72])&GHOST_BSS.unk_3B34)
 #endif
-extern void fn_1_BC29C(void);
-extern void fn_1_B9C0C(void);
-extern void fn_1_1596DC(int index);
-extern void fn_1_484CC(s32 index);
-extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
 extern void fn_1_9C724(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: retail leaves f1 unset at these calls; the definition's f32
@@ -406,7 +392,6 @@ extern u8 lbl_1_rodata_69D0[188];
 #include "rel/main_rel/data/lbl_1_rodata_69D0.h"
 #endif
 extern void fn_1_4AE0C(const char* format, ...);
-extern const f64 lbl_1_rodata_6800;
 extern void fn_1_496FC(f32 value1, f32 value2);
 extern f32 lbl_1_rodata_69CC;
 extern void fn_1_4955C(f32 value1, f32 value2);
@@ -2024,27 +2009,6 @@ __declspec(section ".fzgxpool") static void fn_1_E39F0_fzgx_pool_prime19(void) {
 static const u32 fn_1_E39F0_fzgx_pool_table20[1] = {0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_1_E39F0_fzgx_pool_keep20(void) { const u32 *volatile cp; cp = fn_1_E39F0_fzgx_pool_table20; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
-
-typedef struct RoData_6780 {
-    u8 pad_0[0x34];
-    f32 unk_34;
-    u8 pad_38[0x8];
-    f64 unk_40;
-    u8 pad_48[0x1CC];
-    f32 unk_214;
-    u8 pad_218[0x4];
-    u32 unk_21C;
-    f32 unk_220;
-    f32 unk_224;
-    f32 unk_228;
-    f32 unk_22C;
-    f32 unk_230;
-} RoData_6780;
-
-typedef struct Node_80077E0C {
-    u8 pad[8];
-    struct Node_80077E0C *child;
-} Node_80077E0C;
 
 
 typedef struct Obj_1A8 {

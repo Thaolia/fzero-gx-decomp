@@ -16,8 +16,6 @@ typedef struct MkVaListState {
 
 typedef __va_list va_list;
 
-typedef unsigned short wchar_t;
-
 #include "msl/file.h"
 
 typedef struct __OutStrCtrl {
@@ -26,33 +24,6 @@ typedef struct __OutStrCtrl {
     size_t CharsWritten;
 } __OutStrCtrl;
 
-enum justification_options { left_justification, right_justification, zero_fill };
-
-enum sign_options { only_minus, sign_always, space_holder };
-
-enum argument_options {
-    normal_argument,
-    char_argument,
-    short_argument,
-    long_argument,
-    long_long_argument,
-    long_double_argument,
-    wchar_argument
-};
-
-typedef struct {
-    unsigned char justification_options;
-    unsigned char sign_options;
-    unsigned char precision_specified;
-    unsigned char alternate_form;
-    unsigned char argument_options;
-    unsigned char conversion_char;
-    int field_width;
-    int precision;
-} print_format;
-
-extern FILE __files[4];
-
 /* __ctype_map */
 extern unsigned char lbl_8015B100[];
 
@@ -60,30 +31,9 @@ static inline int isdigit(int c) { return (int)(lbl_8015B100[(unsigned char)c] &
 
 static inline int isupper(int c) { return (int)(lbl_8015B100[(unsigned char)c] & 0x80); }
 
-int fwide(FILE *file, int mode);
-void __begin_critical_region(int region);
-void __end_critical_region(int region);
-size_t fwrite(const void *buffer, size_t size, size_t count, FILE *file);
-void *memcpy(void *dst, const void *src, size_t n);
-void *memchr(const void *src, int val, size_t n);
-char *strchr(const char *string, int character);
-size_t strlen(const char *string);
-/* strcpy */
-char *strcpy(char *destination, const char *source);
-int wcstombs(char *dst, const wchar_t *src, size_t n);
-void *__va_arg(__va_list args, int type);
-
 int __pformatter(void *(*WriteProc)(void *, const char *, size_t), void *WriteProcArg,
                  const char *format_str, va_list arg);
 void *fn_80080974(void *pCtrl, const char *pBuffer, size_t char_num);
-void *__FileWrite(void *pFile, const char *pBuffer, size_t char_num);
-const char *parse_format(const char *format_string, va_list *arg, print_format *format);
-char *long2str(long num, char *buff, print_format format);
-char *longlong2str(long long num, char *buff, print_format format);
-char *double2hex(long double num, char *buff, print_format format);
-/* round_decimal */
-void fn_800818C8(decimal *dec, int new_length);
-char *float2str(long double num, char *buff, print_format format);
 
 static inline int vsnprintf(char *s, size_t n, const char *format, va_list arg) {
     int end;
@@ -98,34 +48,11 @@ static inline int vsnprintf(char *s, size_t n, const char *format, va_list arg) 
     return end;
 }
 
-int sprintf(char *s, const char *format, ...);
-
-/* vsprintf */
-int fn_8008077C(char *s, const char *format, va_list arg);
-
-int vprintf(const char *format, va_list arg);
-
-int printf(const char *format, ...);
-
 /* __StringWrite */
 void *fn_80080974(void *pCtrl, const char *pBuffer, size_t char_num);
 
-void *__FileWrite(void *pFile, const char *pBuffer, size_t char_num);
-
 int __pformatter(void *(*WriteProc)(void *, const char *, size_t), void *WriteProcArg,
                  const char *format_str, va_list arg);
-
-char *float2str(long double num, char *buff, print_format format);
-
-void fn_800818C8(decimal *dec, int new_length);
-
-char *double2hex(long double num, char *buff, print_format format);
-
-char *longlong2str(long long num, char *buff, print_format format);
-
-char *long2str(long num, char *buff, print_format format);
-
-const char *parse_format(const char *format_string, va_list *arg, print_format *format);
 
 /* --- dol/qsort.c --- */
 /* --- dol/qsort.c --- */

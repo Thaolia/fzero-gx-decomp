@@ -2,15 +2,6 @@
 
 
 /* --- dol/fn_80058754.c --- */
-struct fn_80058754_lbl_8018F2A8 {
-    u32 unk_0;
-};
-
-extern struct fn_80058754_lbl_8018F2A8 lbl_8018F2A8[];
-extern u32 lbl_8018F2AC[];
-extern void *memset(void *, int, size_t);
-
-void fn_80058754(void);
 
 /* --- dol/SJ_SearchTag.c --- */
 typedef struct SJCK {

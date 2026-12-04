@@ -10,7 +10,6 @@
 
 extern CARDControl lbl_80177960[2];
 extern u16 lbl_801A6BC0;
-extern u32 lbl_801A650C;
 
 void OSCancelAlarm(OSAlarm *alarm);
 void OSSetAlarm(OSAlarm *alarm, OSTime tick, OSAlarmHandler handler);

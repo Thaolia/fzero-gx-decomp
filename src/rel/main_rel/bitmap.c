@@ -20,8 +20,6 @@ extern u8 lbl_1_data_19FC4[0x2F0];
 #include "rel/main_rel/data/lbl_1_data_19098.h"
 #include "rel/main_rel/data/lbl_1_data_19FC4.h"
 #endif
-extern f32 lbl_1_rodata_10C0[5];
-extern f32 lbl_1_bss_3E05C;
 
 extern void OSPanic(const void *, ...);
 extern void fn_1_465D0(char *, s32);

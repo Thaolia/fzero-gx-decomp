@@ -158,8 +158,8 @@ extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void fn_80073778(void *obj, s32 index);
 extern int fn_1_159588(int arg);
 extern void OSReport(const char *format, ...);
-extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
-extern s32 fn_8008077C(u32 arg0, u32 arg1, u32 arg2);
+extern void fn_80008BA8(void *arg0, void *arg1, u32 arg2);
+extern int fn_8008077C(char *arg0, const char *arg1, __va_list arg2);
 extern u8 *lbl_801A66CC;
 extern void lbl_8006DB74(void *value);
 extern void fn_1_4E500(void);
@@ -181,7 +181,7 @@ extern void lbl_8006D7F4(f32 arg0, f32 arg1, f32 arg2);
 extern void lbl_8006E15C(f32 arg0, f32 arg1, f32 arg2);
 extern void mathutil_mtxA_rotate_z(s16 arg0);
 extern void lbl_8006DD7C(void);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
+extern void GXLoadTexMtxImm(void *, u32, u32);
 extern f32 lbl_8006D188(s16);
 extern struct fn_1_530C8_lbl_1_rodata_282C lbl_1_rodata_282C;
 extern size_t strlen(const char *str);
@@ -193,7 +193,7 @@ extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern void fn_800737E4(void *, s32);
 extern void fn_1_50190(void *arg0, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
-extern void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2);
+extern void fn_1_52BF8(void *arg0, void *arg1, s16 arg2);
 extern u32 lbl_801A66B4;
 extern s8 fn_1_A5DC4(void);
 extern f32 lbl_1_rodata_2788[6];
@@ -1507,7 +1507,7 @@ extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void OSReport(const char *format, ...);
 extern u8 *lbl_801A66CC;
 extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
+extern void GXLoadTexMtxImm(void *, u32, u32);
 extern size_t strlen(const char *str);
 extern int sprintf(char *s, const char *format, ...);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
@@ -1631,11 +1631,13 @@ f32 fn_1_521B8(s32 value) {
 /* fzgx:end fn_1_521B8 */
 
 /* fzgx:begin fn_1_52250 */
+#include "layout_check.h"
 struct fn_1_52250_Arg0 {
     u8 pad_0[0x48];
     void *pad_48[3];
     f32 unk_54;
 };
+typedef char fn_1_52250_Arg0_host[(LAYOUT_OFFSETOF(struct fn_1_52250_Arg0, unk_54) == LAYOUT_OFFSETOF(FontDrawPacket, unk_54)) ? 1 : -1];
 
 struct fn_1_52250_Arg1 {
     f32 unk_0;
@@ -1771,7 +1773,7 @@ extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void OSReport(const char *format, ...);
 extern u8 *lbl_801A66CC;
 extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern u32 GXLoadTexMtxImm(u32, u32, u32);
+extern void GXLoadTexMtxImm(void *, u32, u32);
 extern size_t strlen(const char *str);
 extern int sprintf(char *s, const char *format, ...);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);

@@ -11,21 +11,9 @@
 
 extern ARQRequest *lbl_801A6A00;
 
-extern ARQRequest *lbl_801A6A04;
-
-extern ARQRequest *lbl_801A6A08;
-
-extern ARQRequest *lbl_801A6A0C;
-
 extern ARQRequest *lbl_801A6A10;
 
-extern ARQRequest *lbl_801A6A14;
-
 extern ARQCallback lbl_801A6A18;
-
-void __ARQServiceQueueLo(void);
-
-void fn_80020460(void);
 
 static inline void __ARQPopTaskQueueHi(void) {
     if (lbl_801A6A00) {

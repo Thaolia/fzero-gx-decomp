@@ -559,6 +559,11 @@ s32 fn_1_152970(s16 *grp, s16 *ent, s16 id, u32 mask, GridCell *table, s16 rows,
     s16 i;
     s16 j;
 
+#ifndef __MWERKS__
+    /* callers read both outputs whether or not the id is found; retail leaves their stack garbage */
+    *grp = 0;
+    *ent = 0;
+#endif
     if (id == -1) {
         return 0;
     }

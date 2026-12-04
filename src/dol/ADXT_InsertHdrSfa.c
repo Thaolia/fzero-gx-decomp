@@ -3,29 +3,9 @@
 
 /* --- dol/fn_800475C0.c --- */
 /* --- dol/fn_800475C0.c --- */
-struct fn_800475C0_lbl_8017B030 {
-    u32 unk_0;
-    u32 unk_4;
-};
-
-extern struct fn_800475C0_lbl_8017B030 lbl_8017B030[];
-extern void *memset(void *, int, size_t);
-
-void fn_800475C0(void);
 
 /* --- dol/fn_80047608.c --- */
-struct fn_80047608_lbl_8017B158 {
-    u32 unk_0;
-};
-extern struct fn_80047608_lbl_8017B158 lbl_8017B158[];
-extern u32 fn_80046738(void);
-extern void fn_80046718(void);
-extern u32 ADXSTM_ExecServer(void);
-extern u32 cvFsExecServer(void);
-extern u32 ADXF_ExecServer(void);
 
-
-void fn_80047608(void);
 
 /* --- dol/ADXT_InsertHdrSfa.c --- */
 typedef struct SJCK {
@@ -55,16 +35,6 @@ struct SJInterface {
 struct SJ {
     const SJInterface *interface;
 };
-
-typedef struct AdxSjdHandle AdxSjdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct AXRNAHandle AXRNAHandle;
-
-typedef struct LSCObject LSCObject;
-
-typedef struct ADX_AMP ADX_AMP;
 
 #include "adx/adxt.h"
 

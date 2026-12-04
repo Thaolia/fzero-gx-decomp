@@ -96,14 +96,6 @@ extern SfxHandle *fn_12_3148(uptr arg0, s32 arg1); /* the SFX handle */
 extern void fn_12_33D0(void);
 extern void fn_12_33BC(SfxErrorCallback a, void *b);
 extern void fn_12_341C(void);
-extern u32 *fn_12_38DBC(void);
-extern void* fn_12_35E34(void* arg0, void* arg1, void* arg2);
-extern char lbl_12_rodata_1E18[40];
-extern char lbl_12_rodata_1E40[41];
-extern void * memset(void *, int, u32);
-extern void fn_12_23E0C(void *, s32, SfdMediaInfo *);
-extern void fn_12_336CC(const void *data, u32 size, void *out);
-void fn_12_35E84(uptr arg0, s32 arg1, void *arg2);
 
 /* fzgx:begin fn_12_35060 */
 #pragma dont_inline on

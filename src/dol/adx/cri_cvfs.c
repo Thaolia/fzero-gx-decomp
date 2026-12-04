@@ -451,7 +451,6 @@ static inline CvFsInterface* addDevice(char* name,
 
 
 
-extern void *memset(void *, int, unsigned long);
 extern char lbl_80091C80[];
 extern char lbl_80091C9C[];
 extern char lbl_80091D54[];

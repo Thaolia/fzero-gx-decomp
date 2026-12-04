@@ -6,8 +6,6 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx_platform.h"
 
-void __GXSetGenMode(void);
-
 void GXAdjustForOverscan(GXRenderModeObj *rmin, GXRenderModeObj *rmout, u16 hor, u16 ver) {
     unsigned short hor2 = hor * 2;
     unsigned short ver2 = ver * 2;

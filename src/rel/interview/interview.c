@@ -760,7 +760,7 @@ extern s8 fn_1_A5DC4(void);
 extern u32 lbl_801A66A0;
 extern void fn_80072558(void);
 extern void fn_1_556B8(void *value);
-extern uptr fn_1_4630(u32, u32, void *, u32);
+extern void *fn_1_4630(u32, u32, void *, u32);
 extern void fn_1_8F198(u8 *, s32, u32, u32);
 extern void fn_1_934CC(u8 *, u8 *, void *);
 extern void fn_1_12A2B8(u32 value);

@@ -157,7 +157,7 @@ extern int fn_8_6568(void);
 extern s32 fn_8_6570(void);
 extern void fn_1_14D728(void *, uptr);
 extern u32 fn_1_3F8C0(void);
-extern uptr fn_1_4630(u32, u32, void *, u32);
+extern void *fn_1_4630(u32, u32, void *, u32);
 extern void fn_80006E10(const char *);
 extern u32 fn_80008E84(u32);
 
@@ -1184,7 +1184,7 @@ void fn_8_BE4(void) {
         fn_1_47E54(0xa2);
     }
 
-    fn_8006CE1C((*(f32 (*)[85])&lbl_8_rodata_C)[0]);
+    fn_8006CE1C(lbl_8_rodata_C);
     fn_1_A1340();
 }
 
@@ -2094,12 +2094,12 @@ __declspec(section ".data") char lbl_8_data_6B4[16] __attribute__((aligned(4))) 
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Data_lbl_8_data_6C4 lbl_8_data_6C4 __attribute__((aligned(4))) = {
-    0x83658358U,
-    0x83678382U,
-    0x815B8368U,
-    0x82C993FCU,
-    0x82E882DCU,
-    0x82B70000U,
+    TITLE_TEXT_WORD(0x83658358U),
+    TITLE_TEXT_WORD(0x83678382U),
+    TITLE_TEXT_WORD(0x815B8368U),
+    TITLE_TEXT_WORD(0x82C993FCU),
+    TITLE_TEXT_WORD(0x82E882DCU),
+    TITLE_TEXT_WORD(0x82B70000U),
     (u8 *)&lbl_8_data_4D0,
     (u8 *)&lbl_8_data_4DC,
     0x00000001U,
@@ -8612,6 +8612,9 @@ f32 fn_8_1FB0(f32 arg0) {
         }
         lbl_801A66B8 = 1;
     }
+#ifndef __MWERKS__
+    return arg0; /* retail returns nothing (called through void (*)(void)); the host needs a defined value */
+#endif
 }
 /* fzgx:end fn_8_1FB0 */
 
@@ -9282,7 +9285,7 @@ fn_1_A2D84(0xA9011300);
 vHalf = p_lbl_1_bss_9F8->unk_8;
 if (((vHalf >> 8) & 1) || ((vHalf >> 9) & 1)) {
 if (_prolog__lbl_8_bss_242__fzgx_offset_1E == 0) {
-fn_8_10084((char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+fn_8_10084((char *)(*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 fn_8_FF9C();
 _prolog__lbl_8_bss_242__fzgx_offset_E = 0x18;
 } else {
@@ -9323,11 +9326,11 @@ case 24:
 if (fn_1_B7C00() != 0) {
 break;
 }
-OSReport("@#$@#$@$  %s\n", (*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+OSReport("@#$@#$@$  %s\n", (*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 if ((*(fn_8_2660_s32 *)&lbl_801A66B4) != 5) {
-strcpy((char *)buf64, (char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+strcpy((char *)buf64, (char *)(*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 src = (fn_8_2660_u8 *)buf64;
-dst = (*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26);
+dst = (*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26);
 while (*src != 0) {
 if (*src < 0x80) {
 *dst = *src;
@@ -9344,16 +9347,16 @@ src += 2;
 }
 *dst = 0;
 }
-OSReport("@#$@#$@$  %s\n", (*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
-if ((*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26)[0] == 0) {
-sprintf((char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26), "\x83G\x83t\x83[\x83\x8D");
+OSReport("@#$@#$@$  %s\n", (*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+if ((*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26)[0] == 0) {
+sprintf((char *)(*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26), "\x83G\x83t\x83[\x83\x8D");
 }
-strcpy((char *)(lbl_1_bss_718E0 + 0x5522), (char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+strcpy((char *)(lbl_1_bss_718E0 + 0x5522), (char *)(*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 fn_1_F7954();
 fn_1_B7CE4(1, buf84);
 ((fn_8_2660_u8 *)buf84)[8] = 0x20;
 ((fn_8_2660_u8 *)buf84)[9] = 0;
-strcat((char *)buf84, (char *)(*(fn_8_2660_u8 (*)[0x100])&_prolog__lbl_8_bss_242__fzgx_offset_26));
+strcat((char *)buf84, (char *)(*(fn_8_2660_u8 (*)[0x20])&_prolog__lbl_8_bss_242__fzgx_offset_26));
 fn_1_B7E14(buf84);
 *lbl_1_bss_718C0 = fn_1_C3688();
 args.unk_0 = 1;
@@ -10341,8 +10344,8 @@ void fn_8_663C(GameTaskHooks *arg0) {
     fn_1_5370(1, 0);
     t1 = fn_1_3F8C0();
     t2 = fn_80008E84(t1);
-    p_lbl_8_bss_2A8->unk_10 = fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), T663C_TEXT(p_lbl_8_data_7E50, 3204), 985);
-    p_lbl_8_bss_2A8->unk_14 = fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), T663C_TEXT(p_lbl_8_data_7E50, 3204), 986);
+    p_lbl_8_bss_2A8->unk_10 = (uptr)fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), T663C_TEXT(p_lbl_8_data_7E50, 3204), 985);
+    p_lbl_8_bss_2A8->unk_14 = (uptr)fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), T663C_TEXT(p_lbl_8_data_7E50, 3204), 986);
     loc_18.a[2] = 2;
     *(u16 *)((u8 *)&loc_18 + 0) = 7;
     *(u16 *)((u8 *)&loc_18 + 2) = 31;

@@ -65,190 +65,12 @@ f32 z;
 
 typedef struct { u8 r, g, b, a; } fzgx_pool_Color;
 
-typedef struct fn_1_8D210_car {
-    f32 position[6];
-    f32 scale_z;
-    f32 scale_y;
-    f32 scale_x;
-    f32 field_24;
-    u16 field_28;
-    u16 field_2a;
-    u16 field_2c;
-    u16 field_2e;
-    u16 field_30;
-    u16 field_32;
-    u32 field_34;
-    u8 field_38;
-    u8 field_39;
-    u8 field_3a;
-    u8 pad_3b;
-    u32 field_3c;
-    u8 field_40;
-    u8 pad_41[3];
-    f32 field_44;
-    f32 field_48;
-    f32 field_4c;
-    f32 field_50;
-    s16 field_54;
-    u8 pad_56[2];
-    s32 field_58;
-    u8 field_5c[4];
-    u32 field_60;
-} fn_1_8D210_car;
-
-
-typedef struct Fn195158Object Fn195158Object;
-
-struct Fn195158Object {
-    u8 unk_00[0x0C];
-    f32 unk_0C;
-    u8 unk_10[0x1C];
-    f32 unk_2C;
-    u8 unk_30[0x58];
-    u8 unk_88[0x04];
-};
-
-typedef struct Fn195158Data Fn195158Data;
-
-struct Fn195158Data {
-    u8 unk_00[0x08];
-    Fn195158Object *unk_08;
-};
-
-typedef struct {
-    u8 pad0[0x12];
-    u16 field_12;
-    u8 pad14[0x12];
-    u8 field_26;
-    void *field_28;
-    u8 pad2c[0x8];
-    void *field_34;
-    u8 pad38[0x14];
-    u8 field_4c;
-} EventNode;
-
-typedef struct {
-    u8 pad0[0x1c];
-    void *field_1c;
-} CarObject;
-
-typedef struct Fn1967A8Resource Fn1967A8Resource;
-
-struct Fn1967A8Resource {
-    u8 unk_00;
-    u8 unk_01[0x07];
-    u32 unk_08;
-    u8 unk_0C[0x10];
-    u32 unk_1C;
-};
-
-typedef struct Fn196968Object Fn196968Object;
-
-struct Fn196968Object {
-    u8 unk_00[0x28];
-    u32 unk_28;
-    u8 unk_2C[0x144];
-    void *unk_170;
-    void *unk_174;
-};
-
-typedef struct Fn1969E8Owner Fn1969E8Owner;
-
-struct Fn1969E8Owner {
-    u8 unk_00[0x2C];
-    u32 unk_2c;
-    u8 unk_30[0x180];
-    u32 unk_1b0;
-    void *unk_1b4;
-};
-
-typedef struct Fn196BC0Object Fn196BC0Object;
-
-struct Fn196BC0Object {
-    u8 unk_00[0x30];
-    void *value_30;
-    u8 unk_34[0x19C];
-    void *resource_1D0;
-    void *resource_1D4;
-};
-
-typedef struct Fn196A68Object Fn196A68Object;
-
-struct Fn196A68Object {
-    u8 unk_00[0x34];
-    u32 unk_34;
-    u8 unk_38[0x1B8];
-    void *unk_1F0;
-    void *unk_1F4;
-};
-
-typedef struct CarR29 {
-    u8 unk_00[0x14];
-    f32 unk_14;
-} CarR29;
-
-typedef struct {
-    u8 pad[0x15];
-    u8 code;
-} State;
-
-typedef struct {
-    u8 pad[4];
-    State *state;
-} fn_1_8E3A4_Object;
 
 typedef struct {
     u32 x;
     u32 y;
     u32 z;
 } Triple;
-
-struct ModelItem {
-    u32 flags;
-    char pad[0x1c];
-};
-
-struct Model {
-    char pad[0x18];
-    u16 count;
-    char pad2[0x26];
-    struct ModelItem items[1];
-};
-
-typedef struct {
-    s32 active;
-    s32 entries[5];
-} Fn1_8F494_Object;
-
-typedef struct {
-    u8 pad_0[0x148];
-    u8 pad_148[0x20];
-    u8 pad_168[0x40];
-    u8 pad_1a8[0x20];
-    u8 pad_1c8[0x20];
-    u8 pad_1e8[0x20];
-    u8 entries[0x14][0x20];
-} Fn1_8F5A4_Object;
-
-typedef struct Fn935E4Slot {
-    u8 pad0[0xa];
-    u16 field_a;
-} Fn935E4Slot;
-
-typedef struct Fn935E4Node {
-    u8 pad0[0xa];
-    u16 field_a;
-    u8 pad_c[6];
-    u16 field_12;
-    u8 pad14[0x12];
-    u8 field_26;
-    u8 pad27[1];
-    Fn935E4Slot *field_28;
-    u8 pad2c[8];
-    Fn935E4Slot *field_34;
-    u8 pad38[0x14];
-    u8 field_4c;
-} Fn935E4Node;
 
 typedef struct {
     u32 flags;
@@ -351,41 +173,8 @@ extern void lbl_8006DFE8(void *mtx);
 extern void lbl_8006E0A4(const void *translation);
 extern void lbl_8006E13C(void *);
 extern void mathutil_mtxA_rotate_z(s16 angle);
-extern void *lbl_1_bss_6C8DC[2];
-extern u32 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void fn_1_727BC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
-extern void fn_1_76A94(void *arg0, u32 arg1);
-extern void fn_1_76DBC(void);
-extern void fn_1_4E500(void);
 extern void fn_1_4E638(s32 arg);
-extern void fn_1_4E6F4(void);
-extern void fn_80073778(void *obj, s32 index);
-extern u16 fn_1_A5D9C(void);
-extern const f32 lbl_1_rodata_31AC;
-extern int fn_80008E84(int heap);
-extern void fn_1_77238(void);
-extern void fn_1_772E0(void);
-extern void fn_1_77384(void *arg);
-extern void fn_80072864(u32 arg0);
-extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_80074660(u32 arg0);
-extern void fn_80073678(u32 arg0);
-extern void fn_80073898(u32 arg0);
-extern void fn_80074788(u32 arg0);
-extern void fn_800738E0(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_80073D60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80072EDC(s32 arg0, s32 arg1);
-extern f32 lbl_1_rodata_31B0[10];
-extern const f64 lbl_1_rodata_31A0;
-extern void lbl_8006D784(f32 *arg);
-extern void fn_80073A58(int index, void *arg, s8 value);
-extern void fn_800739E0(s32 index, s32 arg1, s32 arg2);
-extern void GXLoadTexMtxImm(f32 *arg0, int arg1, int arg2);
 extern s32 fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_8006FD1C(void);
 extern void fn_1_79810(void);
 extern void fn_1_79948(void);
 extern void fn_1_791B0(void);
@@ -405,9 +194,6 @@ extern void fn_1_14D5C(int arg0, int arg1);
 extern void fn_1_46EA8(u32 value);
 extern void fn_1_12620(s32 arg0);
 extern s32 fn_1_46DC4(sptr value);
-extern void fn_8003526C(void *, u8);
-extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3);
-extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_51914(const FontDrawPacket *src);
 extern void fn_1_51990(void *obj);
@@ -439,7 +225,6 @@ extern void fn_1_7E8F4(void);
 extern void fzgx_pool_sink_p(void *);
 extern void fzgx_pool_sink_f(f32);
 #endif
-extern void fzgx_pool_sink_d(f64);
 extern const f32 lbl_1_rodata_332C;
 extern const f32 lbl_1_rodata_3330;
 extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
@@ -535,29 +320,6 @@ extern void fn_1_55FF0(f32 scale);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void fn_1_556B8(void *value);
 extern void fn_1_A722C(void);
-extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
-extern void fn_1_95158(Fn8E7D0Car *car);
-extern s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
-extern void fn_1_93734(Fn8E7D0Car *car, void *name);
-extern Fn1967A8Resource *fn_1_41518(void *arg0);
-extern void fn_1_41C18(Fn1967A8Resource *arg0, void *arg1);
-extern u16 fn_1_96968(void *arg, void *arg1);
-extern u16 fn_1_969E8(void *arg, void *arg1);
-extern u16 fn_1_96BC0(void *arg, void *arg1);
-extern u16 fn_1_96A68(void *arg, void *arg1);
-extern CarR29 *fn_80071268(void *, void *);
-extern void lbl_8006E1F0(Vec3f *, f32, f32, f32);
-extern void lbl_8006E2C0(Vec3f *, f32, f32, f32);
-extern void fn_8006E250(Vec3f *, Vec3f *);
-extern void fn_1_B81C(Vec3f *, Vec3f *, s32);
-extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
-extern f32 lbl_8006D534(Vec3 *a, Vec3 *b);
-extern Triple lbl_1_rodata_3BE8;
-extern void fn_1_55210(void *value);
-extern void fn_1_966A0(Fn8E7D0Car *object);
-extern void fn_1_8F5A4(Fn8E7D0Car *obj);
-extern void fn_1_968FC(Fn8E7D0Car *object);
-extern void fn_1_943F8(Fn8E7D0Car *car, void *name, f32 blend);
 extern s16 fn_1_6B48(s32 index);
 extern s32 fn_1_6F84(void);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
@@ -2382,14 +2144,6 @@ typedef struct {
     s16 course;
     u8 pad_A[2];
 } CourseState;
-typedef struct D1DCF0 {
-    u8 pad_0[0x2B4];
-    CourseState control;
-    u8 pad_2C0[0x7D0 - 0x2C0];
-    char str_7D0[0x7E0 - 0x7D0];
-    char str_7E0[0x7E8 - 0x7E0];
-    char str_7E8[0x7F0 - 0x7E8];
-} D1DCF0;
 #ifndef SCREEN_EFFECT_B_C_PROLOGUE
 typedef struct {
     s32 count;

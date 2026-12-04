@@ -29,8 +29,6 @@ struct SJ {
 typedef struct AdxSjdHandle AdxSjdHandle;
 typedef struct ADXStream ADXStream;
 typedef struct AXRNAHandle AXRNAHandle;
-typedef struct LSCObject LSCObject;
-typedef struct ADX_AMP ADX_AMP;
 
 #include "adx/adxt.h"
 

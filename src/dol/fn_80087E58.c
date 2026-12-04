@@ -9,14 +9,9 @@ static const double pio4 = 7.85398163397448278999e-01;
 
 static const double pio4lo = 3.06161699786838301793e-17;
 
-/* fdlibm lbl_800955E0[]: the kernel_tan polynomial coefficients (13 doubles). */
-extern const double lbl_800955E0[];
-
 static inline double fabs(double x) {
     return __fabs(x);
 }
-
-double fn_80087C44(double x, double y, int iy);
 
 /* --- dol/fn_80087E58.c --- */
 /* --- dol/fn_80087E58.c --- */

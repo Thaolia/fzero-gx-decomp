@@ -7,14 +7,12 @@
 
 
 /* --- dol/OSSetArenaLo.c --- */
-extern void *__OSArenaLo;
 
 
 /* --- dol/OSAllocFromArenaLo.c --- */
 
 /* --- dol/OSAllocFromArenaHi.c --- */
 /* --- dol/OSAllocFromArenaHi.c --- */
-extern void *__OSArenaHi;
 
 
 /* --- dol/OSAudioSystem.c --- */

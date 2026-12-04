@@ -26,10 +26,8 @@ extern u8 *lbl_801A6D00;
 extern u8 *lbl_801A6D38;
 extern s32 lbl_801A6D94;
 extern const f32 lbl_801A7480;
-extern const f32 lbl_801A7484;
 extern const f32 lbl_801A7488;
 extern const f32 lbl_801A748C;
-extern const f64 lbl_801A7490;
 extern const f32 lbl_801A749C;
 extern void fn_8007264C(u32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
 extern void fn_80072AB0(s32 arg0, s32 arg1, s32 arg2);
@@ -274,9 +272,6 @@ void fn_80075C78(struct fn_80075C78_Arg0 *arg0) {
 }
 
 /* --- dol/fn_80075D48.c --- */
-struct fn_80075D48_Arg0 {
-    u32 unk_0;
-};
 
 
 void fn_80075D48(void *arg0, void *arg1) {
@@ -1091,9 +1086,7 @@ uptr fn_80077A18(void) {
 
 /* --- dol/fn_80077A20.c --- */
 /* --- dol/fn_80077A20.c --- */
-extern void _savegpr_27(void);
 extern void lbl_8006DD14(void *arg0, void *arg1);
-extern void _restgpr_27(void);
 
 struct fn_80077A20_Arg0 {
     u16 unk_0;
@@ -1417,10 +1410,6 @@ typedef struct {
     u8 pad_20[0x4];
 } Sig_fn_800786B0_Fn800786B0Data_u13;
 
-struct fn_80077E7C_Arg0 {
-    u8 pad_0[0x20];
-    u32 unk_20;
-};
 struct fn_80077E7C_lbl_801A6D38_T {
     u8 pad_0[0x18];
     u32 unk_18;
@@ -1480,10 +1469,6 @@ typedef struct {
     u8 pad_20[0x4];
 } Sig_fn_800786B0_Fn800786B0Data_u14;
 
-struct fn_80077F8C_Arg0 {
-    u8 pad_0[0x20];
-    u32 unk_20;
-};
 struct fn_80077F8C_lbl_801A6D38_T {
     u8 pad_0[0x18];
     u32 unk_18;
@@ -1558,10 +1543,6 @@ typedef struct {
     u8 pad_20[0x4];
 } Sig_fn_800789D8_Sig_fn_800786B0_Fn800786B0Data;
 
-struct fn_800780A4_Arg0 {
-    u8 pad_0[0x20];
-    u32 unk_20;
-};
 struct fn_800780A4_lbl_801A6D38_T {
     u8 pad_0[0x18];
     u32 unk_18;

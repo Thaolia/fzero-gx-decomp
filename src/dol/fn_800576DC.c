@@ -38,18 +38,11 @@ typedef struct LSCObject {
     LSCStreamInfo stream_info[16];
 } LSCObject;
 
-extern u32 lbl_80188A88[];
-extern LSCObject lbl_80188A8C[16];
 /* read through a volatile lvalue so the access is not optimised away */
 extern volatile u32 lbl_800922C0[];
 extern s32 lbl_8018AE10[];
 extern s32 lbl_8018AE14[];
 
-extern void fn_80056710(void *);
-extern void fn_80057114(void *);
-extern void *memset(void *, int, u32);
-extern void fn_800566BC(void (*)(void *, const char *), void *);
-extern void fn_800566F0(void *);
 extern void fn_800565FC(const char *format, ...);
 extern void fn_8005676C(void);
 extern s32 fn_80056E9C(LSCObject *lsc, const char *filename, void *directory, s32 offset, s32 sector_count);
@@ -64,10 +57,6 @@ extern void fn_8004AE94(ADXStream *stream, s32 position);
 extern void fn_8004ADF4(ADXStream *stream);
 extern u32 OSRestoreInterrupts(u32);
 extern u32 OSDisableInterrupts(void);
-
-void fn_80057378(void);
-
-void fn_8005741C(void);
 
 static inline void lsc_StatRead(LSCObject *lsc) {
     LSCStreamInfo *info;
@@ -145,8 +134,6 @@ static inline void lsc_StatWait(LSCObject *lsc) {
 
     info->state = 1;
 }
-
-void fn_80057494(LSCObject *lsc);
 
 void fn_800576DC(void) {
     /* refcount is decremented from interrupt context; the test must re-read it */

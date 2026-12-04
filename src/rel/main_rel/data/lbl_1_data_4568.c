@@ -16,10 +16,15 @@ typedef struct {
     f32 unk_18;
     u8 pad_1C[0x4];
 } LiveCameraPreset;
+/* six 16-byte entries (position Vec3, s16 angle, two flag bytes); live_camera.c reads them through Vec3 and s16 at
+ * a 16-byte stride, so the initialiser carries the values and not retail's big-endian byte lists */
 typedef struct {
-    u8 pad_0[0xC];
+    Vec3 unk_0;
     s16 unk_C;
-    u8 pad_E[0x52];
+    u8 unk_E[2];
+} LiveCameraCorner;
+typedef struct {
+    LiveCameraCorner unk_0[6];
 } Obj_1_data_4754;
 /* the 0x20-byte entries live_camera.c indexes (lbl_8006E1B0 transforms the two Vec3 members natively) */
 typedef struct {
@@ -98,9 +103,14 @@ __declspec(section ".data") Data_lbl_1_data_4568 lbl_1_data_4568 __attribute__((
 
 #pragma explicit_zero_data on
 __declspec(section ".data") Obj_1_data_4754 lbl_1_data_4754 __attribute__((aligned(4))) = {
-    {0x40U, 0xA0U, 0x00U, 0x00U, 0x41U, 0x20U, 0x00U, 0x00U, 0xC0U, 0xA0U, 0x00U, 0x00U},
-    -8192,
-    {0x02U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x40U, 0xA0U, 0x00U, 0x00U, 0xC0U, 0xA0U, 0x00U, 0x00U, 0x00U, 0x00U, 0x01U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x41U, 0x20U, 0x00U, 0x00U, 0x40U, 0xA0U, 0x00U, 0x00U, 0x00U, 0x00U, 0x01U, 0x00U, 0x41U, 0x20U, 0x00U, 0x00U, 0x40U, 0xA0U, 0x00U, 0x00U, 0x41U, 0x20U, 0x00U, 0x00U, 0xE0U, 0x00U, 0xFFU, 0x00U, 0x3FU, 0x00U, 0x00U, 0x00U, 0x3FU, 0x00U, 0x00U, 0x00U, 0xC0U, 0xA0U, 0x00U, 0x00U, 0xE0U, 0x00U, 0x00U, 0x00U, 0xC1U, 0x20U, 0x00U, 0x00U, 0x41U, 0xA0U, 0x00U, 0x00U, 0x40U, 0xA0U, 0x00U, 0x00U, 0x00U, 0x00U, 0xFFU, 0x00U}
+    {
+        {{5.0f, 10.0f, -5.0f}, -8192, {0x02U, 0x00U}},
+        {{0.0f, 5.0f, -5.0f}, 0, {0x01U, 0x00U}},
+        {{0.0f, 10.0f, 5.0f}, 0, {0x01U, 0x00U}},
+        {{10.0f, 5.0f, 10.0f}, -8192, {0xFFU, 0x00U}},
+        {{0.5f, 0.5f, -5.0f}, -8192, {0x00U, 0x00U}},
+        {{-10.0f, 20.0f, 5.0f}, 0, {0xFFU, 0x00U}}
+    }
 };
 #pragma explicit_zero_data reset
 
@@ -601,17 +611,3 @@ __declspec(section ".data") char lbl_1_data_5188[6] __attribute__((aligned(8))) 
 
 
 
-extern void fn_1_18FFC(void);
-extern void fn_1_19AE0(void);
-extern void fn_1_1B010(void);
-extern void fn_1_1B2A4(void);
-extern void fn_1_1D0CC(void);
-extern void fn_1_1DCD8(void);
-extern void fn_1_1EBD4(void);
-extern void fn_1_2192C(void);
-extern void fn_1_21BE4(void);
-extern void fn_1_21C5C(void);
-extern void fn_1_21CA0(void);
-extern void fn_1_21CFC(void);
-extern void fn_1_21F18(void);
-extern void fn_1_2221C(void);

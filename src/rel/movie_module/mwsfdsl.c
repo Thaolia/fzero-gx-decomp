@@ -378,7 +378,6 @@ void fn_12_3496C(MwsPlayer *self, u32 arg) {
 /* fzgx:end fn_12_3496C */
 
 /* fzgx:begin fn_12_349CC */
-struct VObj;
 
 
 

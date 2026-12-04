@@ -977,6 +977,11 @@ void fn_8006BCF8(void *arg0) {
     s32 j;
 
     ClearAligned(arg0, 0x40);
+#if !FZGX_RETAIL_LAYOUT
+    /* the record is 0x48 bytes where `owner` widens: the retail-sized clear stops before unk_38 (the phase fn_8006C190 accumulates) and unk_3C */
+    ((LGEffect *)arg0)->unk_38 = 0;
+    ((LGEffect *)arg0)->unk_3C = 0;
+#endif
     if (lbl_801A6C98 == 0) {
         for (j = 0; j < 64; j++) {
             /* WARNING: compiler-diff device, not original code: the original statements are

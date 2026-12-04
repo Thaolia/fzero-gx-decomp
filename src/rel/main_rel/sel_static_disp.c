@@ -50,16 +50,6 @@ typedef struct {
     u32 value[22];
 } Fn139F18Data;
 
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
 struct Struct_26F8 {
     u32 unk00;
     f32 unk04;
@@ -83,115 +73,7 @@ struct fn_1_13F8C4_lbl_801A6410 {
     u32 unk_0;
 };
 
-struct fn_1_149C64_lbl_1_bss_8E43C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440 {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source;
-
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0 {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry;
-
-typedef struct fn_1_150C8C_Entry {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry;
-
-typedef struct fn_1_150C8C_Object {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry entries[1];
-} fn_1_150C8C_Object;
-
-typedef struct fn_1_150F30_StaticDisp {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp;
-
-typedef struct Fn14E09CValue {
-    void *value;
-} Fn14E09CValue;
-
-typedef struct Fn14E09CRef {
-    u8 pad8[8];
-    Fn14E09CValue *value;
-} Fn14E09CRef;
-
-typedef struct DispNode {
-    u8 pad[4];
-    f32 value;
-} DispNode;
-
-typedef struct DispChildList {
-    DispNode *child[3];
-} DispChildList;
-
-typedef struct DispObject {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList *children;
-} DispObject;
-
-typedef struct fn_1_151668_StaticDispEntry {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry;
-
-typedef struct fn_1_151668_StaticDisp {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp;
-
 struct fn_1_13B548_lbl_1_rodata_85F0 { f32 unk_0; };
-
-struct fn_1_138E44_lbl_1_rodata_8600 {
-    f64 unk_0;
-};
 
 typedef struct {
     u8 r, g, b, a;
@@ -395,82 +277,6 @@ typedef struct {
     u8 unk_5C[4];
 } fn_1_13A460_Sig_fn_1_8CED0_Fn1_8CED0State;
 
-typedef struct fn_1_13A460_Sig_fn_1_8D3F8_Fn1_8D3F8Car {
-    f32 field_00;
-    f32 field_04;
-    f32 field_08;
-    f32 field_0c;
-    f32 field_10;
-    f32 field_14;
-    f32 field_18;
-    f32 field_1c;
-    f32 field_20;
-    f32 field_24;
-    u16 field_28;
-    u16 field_2a;
-    u16 field_2c;
-    u16 field_2e;
-    u16 field_30;
-    u16 field_32;
-    u32 field_34;
-    u8 field_38;
-    u8 field_39;
-    u8 field_3a;
-    u8 pad_3b;
-    u32 field_3c;
-    u8 field_40[4];
-    f32 field_44;
-    f32 field_48;
-    f32 field_4c;
-    f32 field_50;
-    s16 field_54;
-    u8 pad_56[2];
-    s32 field_58;
-    u8 field_5c[4];
-    u32 field_60;
-} fn_1_13A460_Sig_fn_1_8D3F8_Fn1_8D3F8Car;
-
-typedef struct Sig_fn_1_131B90_Obj Sig_fn_1_131B90_Obj;
-
-struct Sig_fn_1_131B90_Obj {
-    s16 index;
-    u8 pad_2[2];
-    u32 field_4;
-    u32 field_8;
-    u8 pad_c[0x2c];
-    u32 field_38;
-    u32 field_3c;
-    u32 field_40;
-    u32 field_44;
-    u32 field_48;
-    u32 field_4c;
-    u32 field_50[1];
-};
-
-typedef struct fn_1_13A654_FontVertex {
-f32 x, y, z;
-} fn_1_13A654_FontVertex;
-
-typedef struct fn_1_13A654_FontDrawPacket fn_1_13A654_FontDrawPacket;
-
-struct fn_1_13A654_FontDrawPacket {
-u32 image;
-f32 x, y, z;
-f32 scale_x, scale_y;
-f32 u0, v0, u1, v1;
-s16 rotation_z, rotation_y;
-f32 alpha;
-u32 flags;
-f32 depth;
-u8 color[4], color_add[4];
-u32 format;
-u16 width, height;
-void* pixels;
-fn_1_13A654_FontDrawPacket* secondary;
-void (*vertex_callback)(fn_1_13A654_FontDrawPacket* packet, fn_1_13A654_FontVertex* vertices);
-u32 unk_54;
-};
-
 struct fn_1_13ABA8_lbl_1_rodata_8C14 {
     u32 unk_0; u32 unk_4; u32 unk_8; u32 unk_C; u32 unk_10; u32 unk_14;
 };
@@ -546,13 +352,7 @@ typedef struct {
 
 typedef GameLink StatDispCar;
 
-struct fn_1_1363F0_2_Color { u32 rgba; };
-
-typedef struct {
-    u8 r, g, b, a;
-} fn_1_139440_2_Color;
 extern Word8 lbl_1_rodata_86D8;
-extern const f64 lbl_1_rodata_8600;
 extern const f32 lbl_1_rodata_86F8;
 extern const f32 lbl_1_rodata_86FC;
 extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
@@ -632,7 +432,6 @@ extern u8 *fn_1_36AD0(void);
 extern void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern const f32 lbl_1_rodata_8840;
-extern const f64 lbl_1_rodata_8608;
 extern const f32 lbl_1_rodata_85F4;
 extern int fn_1_D6698(void);
 extern void fn_1_D66F8(u8 arg0, u8 *arg1, s8 *arg2);
@@ -673,7 +472,6 @@ extern void fn_1_13ABA8(u32 arg0);
 extern void fn_1_140EE8(u8 arg0, int arg1, int arg2);
 extern u16 fn_1_A5DB0(void);
 extern u16 fn_1_A5D88(void);
-extern u32 __cvt_fp2unsigned(f64);
 extern void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale);
 extern void fn_1_138144(sptr arg0, s32 arg1);
 extern void fn_1_13C5EC(u8 arg0);
@@ -715,8 +513,6 @@ extern const f32 lbl_1_rodata_9210;
 extern u32 lbl_1_rodata_9214[3];
 extern u16 lbl_1_rodata_9220[6];
 extern const f32 lbl_1_rodata_8E9C;
-extern size_t strlen(const char *str);
-extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
 extern void fn_1_1375C0(u32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4);
 extern const f32 lbl_1_rodata_8BB8;
 extern const f32 lbl_1_rodata_8BBC;
@@ -750,13 +546,7 @@ extern void fn_1_4965C(u8 value);
 extern struct ColorWord lbl_1_rodata_8A48;
 extern void fn_1_137364(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4);
 extern u8 fn_1_B7C00(void);
-extern u8 fn_1_B7CD4(void);
-extern u32 fn_1_B7C5C(void);
-extern void OSReport(const char *msg, ...);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern u32 lbl_1_bss_8CA6C[1605];
-extern void fn_1_1324C4(void *arg0);
-extern void fn_1_132774(void *arg0);
 extern u8 fn_1_141F94(u8 arg0);
 extern void fn_1_136CC4(u32 arg0, u32 arg1, u32 arg2, s16 arg3);
 extern void fn_1_13A848(s16 arg0, s16 arg1, s32 arg2, s16 arg3, int arg4, f32 arg5, f32 arg6);
@@ -980,45 +770,9 @@ extern void fn_1_128E8C(u32 unused, FnData *data);
 extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
 extern void fn_1_52250(void *, void *);
 extern void fn_1_1358BC(s16 arg0, s16 arg1, int arg2, s16 arg3, f32 arg8, f32 arg9, s16 lang, s16 arg5, s16 arg6, s16 arg7, f32 arg10);
-extern u8 lbl_1_rodata_EB4[124];
-extern f32 lbl_1_rodata_4104[59];
-extern void *fn_1_986A4(void);
-extern void fn_800794F0(u8 *dst, u8 *src, s32 len);
-extern void fn_1_98804(Obj_1_data_27DE0 *obj);
-extern void fn_1_9AF80(void *arg0, u32 arg1, u32 arg2);
-extern u32 lbl_1_rodata_4210;
-extern void fn_80007AB4(FzgxRgba8);
-extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern void lbl_8006D7B0(s32);
-extern s32 lbl_8006D24C(f32, f32);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s32);
-extern s32 fn_8006FC5C(const char *, const char *, s32);
-extern s32 fn_8006FC1C(const char *, const char *);
-extern u32 fn_1_9D260(void);
-extern s16 fn_1_3F0C8(void);
-extern u8 fn_1_7B074(void);
-extern s32 fn_8006FDEC(void);
-extern void fn_80071718(void *);
-extern void fn_800711A8(void *);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
-extern void fn_1_9D360(void);
-extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern const f32 lbl_1_rodata_4100;
-extern void *memset(void *dest, int value, u32 size);
-extern u32 fn_1_584AC(void);
-extern void lbl_8006D7DC(void *);
-extern void lbl_8006DFC4(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern void fn_1_862D4(u32 arg0, void *arg1);
-extern u32 fn_1_1FB80(void *pos, u32 mask);
-extern u32 fn_1_41488(void *arg0, void *arg1);
-extern void fn_1_4270C(void *arg0, void *arg1, u32 arg2);
-extern f32 lbl_1_rodata_4260[16];
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006DB74(void *);
-extern void lbl_8006D848(f32);
 extern u32 lbl_1_rodata_9194[10];
 extern u32 lbl_1_rodata_85AC[15];
 extern const f32 lbl_1_rodata_91BC;
@@ -1094,8 +848,6 @@ extern const f32 lbl_1_rodata_87C0;
 extern const f32 lbl_1_rodata_87C8;
 extern const f32 lbl_1_rodata_87CC;
 extern const f32 lbl_1_rodata_87E4;
-extern const f32 lbl_1_rodata_87F8;
-extern const f32 lbl_1_rodata_87FC;
 extern const f32 lbl_1_rodata_880C;
 extern const f64 lbl_1_rodata_8810;
 extern const f32 lbl_1_rodata_881C;
@@ -1153,12 +905,9 @@ extern const f32 lbl_1_rodata_8BCC;
 extern const f32 lbl_1_rodata_8BD0;
 extern const f32 lbl_1_rodata_8BD4;
 extern const f32 lbl_1_rodata_8BD8;
-extern void _savegpr_27(void);
-extern void _restgpr_27(void);
 extern const f32 lbl_1_rodata_8BF0;
 extern const f32 lbl_1_rodata_8BF8;
 extern const f32 lbl_1_rodata_8BFC;
-extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
 extern const f32 lbl_1_rodata_8C00;
 extern const f32 lbl_1_rodata_8C04;
 extern const f32 lbl_1_rodata_8C08;
@@ -2667,7 +2416,6 @@ void fn_1_137584(s32 x, s32 y, u32 card, s32 slot) {
 /* fzgx:end fn_1_137584 */
 
 /* fzgx:begin fn_1_1375C0 */
-struct fn_1_1375C0_Copy88 { u32 a[22]; };
 typedef struct {
     u32 id;
     f32 y, bgX, bgY, w, h, x, barY, barH, leftX, rightX, textX, textY;
@@ -2686,18 +2434,6 @@ typedef struct {
     f32 user;
 } PanelPacket;
 typedef struct { s32 a[6]; } PanelWidths;
-
-typedef struct {
-    u8 pad_0[0x54];
-    f32 unk_54;
-} Sig_fn_1_1392E0_Fn1392E0Arg0;
-typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-    u8 pad_8[0x1C];
-    f32 unk_24;
-    f32 unk_28;
-} Sig_fn_1_1392E0_Fn1392E0Arg1;
 
 static inline f32 panel_ratio(f32 divisor, f32 numerator) {
     return numerator / divisor;
@@ -3205,7 +2941,6 @@ void fn_1_138E44(s32 x, s32 y, s32 idx) {
 /* fzgx:end fn_1_138E44 */
 
 /* fzgx:begin fn_1_13923C */
-struct fn_1_13923C_Copy88 { u32 a[22]; };
 
 
 void fn_1_13923C(u32 arg0, u32 arg1) {
@@ -3622,41 +3357,6 @@ typedef struct {
     u8 unk_5C[4];
 } fn_1_13A038_Sig_fn_1_8CED0_Fn1_8CED0State;
 
-typedef struct {
-    f32 field_00;
-    f32 field_04;
-    f32 field_08;
-    f32 field_0c;
-    f32 field_10;
-    f32 field_14;
-    f32 field_18;
-    f32 field_1c;
-    f32 field_20;
-    f32 field_24;
-    u16 field_28;
-    u16 field_2a;
-    u16 field_2c;
-    u16 field_2e;
-    u16 field_30;
-    u16 field_32;
-    u32 field_34;
-    u8 field_38;
-    u8 field_39;
-    u8 field_3a;
-    u8 pad_3b;
-    u32 field_3c;
-    u8 field_40[4];
-    f32 field_44;
-    f32 field_48;
-    f32 field_4c;
-    f32 field_50;
-    s16 field_54;
-    u8 pad_56[2];
-    s32 field_58;
-    u8 field_5c[4];
-    u32 field_60;
-} fn_1_13A038_Sig_fn_1_8D3F8_Fn1_8D3F8Car;
-
 
 void fn_1_13A038(StatDispCar *car)
 {
@@ -3717,170 +3417,6 @@ void fn_1_13A038(StatDispCar *car)
 /* fzgx:end fn_1_13A038 */
 
 /* fzgx:begin fn_1_13A21C */
-typedef struct {
-    u32 v[8];
-} Word8_fn_1_13A21C;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8_fn_1_13A21C;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data_fn_1_13A21C;
-
-typedef struct StaticDispParams_fn_1_13A21C {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams_fn_1_13A21C;
-
-struct Struct_26F8_fn_1_13A21C {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0xC];
-    void *pad48[3];
-    u32 pad54;
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab_fn_1_13A21C;
-
-struct fn_1_13F8C4_lbl_801A6410_fn_1_13A21C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C_fn_1_13A21C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440_fn_1_13A21C {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source_fn_1_13A21C;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display_fn_1_13A21C;
-
-struct Sig_fn_80071718_fn_80071718_Arg0_fn_1_13A21C {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry_fn_1_13A21C {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0_fn_1_13A21C {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry_fn_1_13A21C **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry_fn_1_13A21C;
-
-typedef struct fn_1_150C8C_Entry_fn_1_13A21C {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry_fn_1_13A21C;
-
-typedef struct fn_1_150C8C_Object_fn_1_13A21C {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry_fn_1_13A21C entries[1];
-} fn_1_150C8C_Object_fn_1_13A21C;
-
-typedef struct fn_1_150F30_StaticDisp_fn_1_13A21C {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp_fn_1_13A21C;
-
-typedef struct Fn14E09CValue_fn_1_13A21C {
-    void *value;
-} Fn14E09CValue_fn_1_13A21C;
-
-typedef struct Fn14E09CRef_fn_1_13A21C {
-    u8 pad8[8];
-    Fn14E09CValue_fn_1_13A21C *value;
-} Fn14E09CRef_fn_1_13A21C;
-
-typedef struct DispNode_fn_1_13A21C {
-    u8 pad[4];
-    f32 value;
-} DispNode_fn_1_13A21C;
-
-typedef struct DispChildList_fn_1_13A21C {
-    DispNode_fn_1_13A21C *child[3];
-} DispChildList_fn_1_13A21C;
-
-typedef struct DispObject_fn_1_13A21C {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList_fn_1_13A21C *children;
-} DispObject_fn_1_13A21C;
-
-typedef struct fn_1_151668_StaticDispEntry_fn_1_13A21C {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject_fn_1_13A21C *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry_fn_1_13A21C;
-
-typedef struct fn_1_151668_StaticDisp_fn_1_13A21C {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry_fn_1_13A21C entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp_fn_1_13A21C;
 
 
 typedef struct fn_1_13A21C_Player {
@@ -4381,7 +3917,6 @@ void fn_1_13B328(u32 arg0, s32 arg1) {
 /* fzgx:end fn_1_13B328 */
 
 /* fzgx:begin fn_1_13B548 */
-struct fn_1_13B548_Copy88 { u32 a[22]; };
 
 #pragma opt_common_subs off
 s32 fn_1_13B548(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
@@ -4847,170 +4382,6 @@ void fn_1_13C5EC(u8 arg0) {
 /* fzgx:end fn_1_13C5EC */
 
 /* fzgx:begin fn_1_13D02C */
-typedef struct {
-    u32 v[8];
-} Word8_np_fn_1_13D02C;
-
-typedef struct {
-    u8 pad0[0x4];
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad18[0x18];
-    s32 unk_30;
-    u8 pad34[0x24];
-} Sp8_np_fn_1_13D02C;
-
-typedef struct {
-    u32 value[22];
-} Fn139F18Data_np_fn_1_13D02C;
-
-typedef struct StaticDispParams_np_fn_1_13D02C {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams_np_fn_1_13D02C;
-
-struct Struct_26F8_np_fn_1_13D02C {
-    u32 unk00;
-    f32 unk04;
-    f32 unk08;
-    f32 unk0C;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u32 unk38;
-    u8 pad3C[0xC];
-    void *pad48[3];
-    u32 pad54;
-};
-
-typedef struct {
-    const char *p[9];
-} PtrTab_np_fn_1_13D02C;
-
-struct fn_1_13F8C4_lbl_801A6410_np_fn_1_13D02C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E43C_np_fn_1_13D02C {
-    u32 unk_0;
-};
-
-struct fn_1_149C64_lbl_1_bss_8E440_np_fn_1_13D02C {
-    u32 unk_0;
-};
-
-typedef struct {
-    s16 indices[2];
-    u8 pad8[4];
-    u32 flags;
-} Source_np_fn_1_13D02C;
-
-typedef struct {
-    s16 index;
-    u8 pad2[0x1e];
-    char text[0x320];
-    void *object;
-    void *handle[4];
-} Display_np_fn_1_13D02C;
-
-struct Sig_fn_80071718_fn_80071718_Arg0_np_fn_1_13D02C {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Entry_np_fn_1_13D02C {
-    u8 pad_00[0x24];
-    void *field_24;
-};
-
-struct Sig_fn_800711A8_fn_800711A8_Arg0_np_fn_1_13D02C {
-    s32 count;
-    u8 pad_04[4];
-    struct Sig_fn_800711A8_fn_800711A8_Entry_np_fn_1_13D02C **entries;
-    u8 pad_0C[4];
-    u32 field_10;
-    void *field_14;
-};
-
-typedef struct {
-    u8 data[4];
-    f32 value;
-    u8 tail[8];
-} Fn1_14E9E4Entry_np_fn_1_13D02C;
-
-typedef struct fn_1_150C8C_Entry_np_fn_1_13D02C {
-    u8 pad[0x68];
-    u32 active;
-    u8 tail[0x40];
-} fn_1_150C8C_Entry_np_fn_1_13D02C;
-
-typedef struct fn_1_150C8C_Object_np_fn_1_13D02C {
-    u8 pad_84[0x84];
-    s32 count;
-    fn_1_150C8C_Entry_np_fn_1_13D02C entries[1];
-} fn_1_150C8C_Object_np_fn_1_13D02C;
-
-typedef struct fn_1_150F30_StaticDisp_np_fn_1_13D02C {
-    u8 pad_2728[0x2728];
-    s32 unk_2728;
-    s32 unk_272c;
-} fn_1_150F30_StaticDisp_np_fn_1_13D02C;
-
-typedef struct Fn14E09CValue_np_fn_1_13D02C {
-    void *value;
-} Fn14E09CValue_np_fn_1_13D02C;
-
-typedef struct Fn14E09CRef_np_fn_1_13D02C {
-    u8 pad8[8];
-    Fn14E09CValue_np_fn_1_13D02C *value;
-} Fn14E09CRef_np_fn_1_13D02C;
-
-typedef struct DispNode_np_fn_1_13D02C {
-    u8 pad[4];
-    f32 value;
-} DispNode_np_fn_1_13D02C;
-
-typedef struct DispChildList_np_fn_1_13D02C {
-    DispNode_np_fn_1_13D02C *child[3];
-} DispChildList_np_fn_1_13D02C;
-
-typedef struct DispObject_np_fn_1_13D02C {
-    u32 flags;
-    u8 pad0[12];
-    f32 value;
-    u8 pad1[32];
-    DispChildList_np_fn_1_13D02C *children;
-} DispObject_np_fn_1_13D02C;
-
-typedef struct fn_1_151668_StaticDispEntry_np_fn_1_13D02C {
-    f32 first;
-    u8 pad0[0x18];
-    f32 values[3];
-    DispObject_np_fn_1_13D02C *object;
-    u8 active;
-    u8 scale_first;
-    u8 scale_second;
-    u8 clear_flag;
-    u8 pad2[0x0c];
-} fn_1_151668_StaticDispEntry_np_fn_1_13D02C;
-
-typedef struct fn_1_151668_StaticDisp_np_fn_1_13D02C {
-    u8 pad0[0x1830];
-    fn_1_151668_StaticDispEntry_np_fn_1_13D02C entries[63];
-    u8 pad1[0x30];
-    s32 entry_count;
-    s32 value_2728;
-    s32 value_272c;
-} fn_1_151668_StaticDisp_np_fn_1_13D02C;
 
 
 
@@ -5551,7 +4922,6 @@ void fn_1_13E080(s32 x, s32 y, u32 image, s32 height) {
 /* fzgx:end fn_1_13E080 */
 
 /* fzgx:begin fn_1_13EA9C */
-typedef struct { FontDrawPacket p; } fn_1_13EA9C_Pkt;
 
 
 
@@ -6353,7 +5723,6 @@ void fn_1_14083C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, f32 arg5, f32
 /* fzgx:end fn_1_14083C */
 
 /* fzgx:begin fn_1_140EE8 */
-extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
 
 
 void fn_1_140EE8(u8 arg0, int arg1, int arg2) {

@@ -47,7 +47,6 @@ extern void fn_80008BEC(void *, int, u32);
 extern u8 lbl_1_bss_978[];
 extern u32 lbl_1_data_2B78;
 extern u32 OSGetTick(void);
-extern u32 lbl_1_bss_D7C;
 extern u8 lbl_1_bss_DA4;
 extern char lbl_1_data_2C9C[20];
 extern char lbl_1_data_2CB0[31];
@@ -261,7 +260,14 @@ extern void fn_1_40F78(void);
 extern void fn_1_95C(void);
 extern void CARDInit(void);
 extern void *fn_8002A7AC(s32);
+#ifdef __MWERKS__
 extern s32 fn_8002A7C4(s32, CardSlot);
+#define CARD_DISK_ID(slot) (slot)
+#else
+/* the callee keeps the disk ID pointer; a 0x20-byte record by value is a pointer to a temporary on AAPCS64 */
+extern s32 fn_8002A7C4(s32, const void *);
+#define CARD_DISK_ID(slot) (&(slot))
+#endif
 extern void fn_8006FEFC(void);
 extern u32 fn_1_A8DC4(void);
 extern void fn_1_44B4(void);
@@ -372,11 +378,11 @@ void _prolog(void) {
         fn_80008BA8(&_prolog__lbl_1_bss_C__fzgx_offset_4, fn_8002A7AC(0), 0x20);
         _prolog__lbl_1_bss_C__fzgx_offset_4.unk_4 = 0x38;
         _prolog__lbl_1_bss_C__fzgx_offset_4.unk_5 = 0x50;
-        fn_8002A7C4(0, _prolog__lbl_1_bss_C__fzgx_offset_4);
+        fn_8002A7C4(0, CARD_DISK_ID(_prolog__lbl_1_bss_C__fzgx_offset_4));
         fn_80008BA8(&_prolog__lbl_1_bss_C__fzgx_offset_24, fn_8002A7AC(1), 0x20);
         _prolog__lbl_1_bss_C__fzgx_offset_24.unk_4 = 0x38;
         _prolog__lbl_1_bss_C__fzgx_offset_24.unk_5 = 0x50;
-        fn_8002A7C4(1, _prolog__lbl_1_bss_C__fzgx_offset_24);
+        fn_8002A7C4(1, CARD_DISK_ID(_prolog__lbl_1_bss_C__fzgx_offset_24));
     }
     fn_8006FEFC();
     _prolog__lbl_1_bss_C__fzgx_offset_44 = fn_1_A8DC4();

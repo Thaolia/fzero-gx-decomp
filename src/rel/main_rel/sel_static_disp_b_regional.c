@@ -214,7 +214,7 @@ extern void fn_1_520CC(void);
 extern u8 fn_1_149FB4(s32 index);
 extern u32 lbl_801A66A4;
 extern void qsort(void *arg0, u32 arg1, s32 arg2, void *callback);
-extern void fn_1_144F40(u32 arg0, u32 arg1);
+extern void fn_1_144F40(s32 arg0, u8 *arg1);
 extern u8 fn_1_155F8C(void);
 
 /* fzgx:begin fn_1_1421D8 noprologue */
@@ -259,7 +259,7 @@ extern void fn_1_494DC(s16);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_49590(f32);
 extern void fn_1_495B0(u32);
-extern void fn_1_495C8(void *);
+extern void fn_1_495C8(u8);
 extern void fn_1_4966C(f32, f32);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_49738(void *);
@@ -285,7 +285,7 @@ void fn_1_1421D8(u32 arg0, u32 arg1) {
     fn_1_495B0(0x80000000);
     fn_1_49738(fn_1_5233C);
     fn_1_49748(0.0f);
-    fn_1_495C8((void *)8);
+    fn_1_495C8(8);
     v0 = 0.9583333134651184f;
     fn_1_4955C(v0, v0);
     fn_1_496FC((s32)arg0, (s32)arg1);
@@ -466,7 +466,7 @@ extern s32 fn_1_149FB4(s32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 extern void fn_1_4954C(f32);
-extern void fn_1_495C8(void *);
+extern void fn_1_495C8(u8);
 extern void fn_1_4966C(f32, f32);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4A0D8(const char *);
@@ -541,7 +541,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
             fn_1_494DC(19);
             fn_1_4966C((-6.0f), (0.0f));
             fn_1_4954C((5.0f));
-            fn_1_495C8((void *)2);
+            fn_1_495C8(2);
             fn_1_496FC((s32)v6, v7);
             sprintf((char *)&loc_8, (const char *)&lbl_1_data_42488, (t0 + 1));
             fn_1_4A0D8((const char *)&loc_8);
@@ -1959,11 +1959,11 @@ extern f32 lbl_8006D188(s32);
 extern s16 fn_1_12C930(s16);
 extern s32 fn_8006FC1C(const char *, const char *);
 extern s32 lbl_801A66A4;
-extern char *fn_1_14FEAC(u8, u8, u8, char *, void *);
+extern char *fn_1_14FEAC(u8, u8, u8, char *, s16);
 extern s32 fn_1_155F7C(void);
 extern s32 fn_1_155F8C(void);
 
-extern char *fn_1_7F49C(u8, void *, char *);
+extern char *fn_1_7F49C(u8, s16, char *);
 extern void fn_1_149C2C(void *display_state, void *display_context);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
@@ -2444,7 +2444,7 @@ void fn_1_149DE8(void) {
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/sel_static_disp_b_bss.h"
 #include "font.h"
-extern void fn_1_144F40(u32 arg0, u32 arg1);
+extern void fn_1_144F40(s32 arg0, u8 *arg1);
 extern void fn_1_49410(void);
 extern void fn_1_495FC(void);
 extern void fn_1_495C8(s32 arg0);

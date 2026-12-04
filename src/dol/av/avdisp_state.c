@@ -526,11 +526,6 @@ void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 /* === dol/fn_800735C8.c === */
 
-struct fn_800735C8_entry {
-    u8 pad_0[0x670];
-    s32 unk_670[1];
-};
-
 extern void GXSetTevKColorSel(s32, s32);
 
 void fn_800735C8(s32 index, s32 value) {
@@ -541,11 +536,6 @@ void fn_800735C8(s32 index, s32 value) {
 }
 
 /* === dol/fn_80073620.c === */
-
-struct fn_80073620_entry {
-    u8 pad_0[0x6B0];
-    s32 unk_6B0[1];
-};
 
 extern void GXSetTevKAlphaSel(s32, s32);
 
@@ -580,16 +570,6 @@ void fn_80073678(u32 arg0) {
 }
 
 /* === dol/fn_800736C0.c === */
-
-typedef struct {
-    u8 r, g, b, a;
-} fn_800736C0_Color;
-
-struct fn_800736C0_entry {
-    u8 pad_0[0x6F4];
-    s32 unk_6F4[4];
-    fn_800736C0_Color unk_704[4];
-};
 
 extern void fn_800372E0(s32, AvDispCacheColor);
 
@@ -652,7 +632,6 @@ struct fn_800737E4_Local {
     f32 unk_18;
 };
 
-extern f64 lbl_801A7468;
 extern void fn_80072270(void *);
 
 void fn_800737E4(struct fn_800737E4_Arg0 *arg0, s32 arg1) {
@@ -1179,17 +1158,6 @@ typedef struct Sig_GXSetCopyClear__GXColor {
     u8 b;
     u8 a;
 } Sig_GXSetCopyClear_GXColor;
-struct fn_800744F8_Arg0 {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2;
-    u8 unk_3;
-};
-struct fn_800744F8_lbl_801A6D38_T {
-    u8 pad_0[0xB20];
-    Sig_GXSetCopyClear_GXColor unk_B20;
-    u32 unk_B24;
-};
 extern void GXSetCopyClear(Sig_GXSetCopyClear_GXColor, u32);
 void fn_800744F8(AvDispCacheColor arg0, u32 arg1) {
     u8 r = arg0.r;

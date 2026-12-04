@@ -16,6 +16,11 @@ typedef struct DVDDriveInfo {
     u8 padding[24];
 } DVDDriveInfo;
 
+/* Retail low-memory block (32-bit words at 0x00-0x3C of OS_LOWMEM). The `void *` fields widen on the
+ * host (arenaHi 0x38, FSTLocation 0x40) and stop overlaying the block. Not reached by the port:
+ * the port replaces DVDInit (this object is left out of the link) and fills its own
+ * low memory,
+ * so nothing reads these fields at run time. If that stops being true, make them u32 words. */
 typedef struct OSBootInfo {
     DVDDiskID DVDDiskID;
     u32 magic;

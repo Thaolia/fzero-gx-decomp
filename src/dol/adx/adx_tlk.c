@@ -33,15 +33,6 @@ enum {
     ADXT_DEFAULT_PAN = -128
 };
 
-struct adx_tlkBss {
-    s32 adxt_time_mode;
-    s32 adxt_tsvr_enter_cnt;
-    s32 adxt_resync_cnt;
-    u8 padding_C[0x1C];
-    f32 adxt_time_diff;
-    s32 adxt_time_unit;
-};
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 __declspec(section ".data") s32 lbl_8017E568;
 __declspec(section ".data") s32 lbl_8017E56C;

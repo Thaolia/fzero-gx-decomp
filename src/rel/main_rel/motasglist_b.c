@@ -4,6 +4,7 @@
 #include "game/vec3.h"
 #include "fzgx_layout.h"
 #include "fzgx_endian.h"
+#include "rel/main_rel/skl_bones.h"
 
 struct fn_1_4322C_Arg0 {
     u16 unk_0;
@@ -187,9 +188,8 @@ typedef MotaVec Vec4247C;
 
 #if !FZGX_RETAIL_LAYOUT
 /* Host guard: the bone count of the file is its own word, so a damaged or truncated skeleton must not make
- * the parse run past the block the loader filled (fzgx_skl_block_size, 0 = unknown, no guard). A bone is
+ * the parse run past the block the loader filled (fzgx_noted_block_size, 0 = unknown, no guard). A bone is
  * 0x30 bytes and a NUL-terminated name; it fits when all of it lies inside the block. */
-extern u32 fzgx_skl_block_size;
 
 static int skl_bone_fits(const u8 *data, const u8 *p, size_t size) {
     size_t used = (size_t)(p - data);
@@ -225,13 +225,11 @@ void fn_1_4247C(MotaSkel *object, u8 *entries, u8 *data) {
     u8 *quat;
 #if !FZGX_RETAIL_LAYOUT
     MotaQuat host_quat;
-    size_t block = fzgx_skl_block_size;
-
-    fzgx_skl_block_size = 0;
+    size_t block = fzgx_noted_block_size(data);
 #endif
 
     object->value4 = lbl_1_rodata_F50;
-    object->count = FZGX_BE16_LOAD(data);
+    object->count = SKL_BONE_COUNT(data);
     object->entries = (MotaBone *)entries;
     object->scale.x = lbl_1_rodata_F50;
     object->scale.y = lbl_1_rodata_F50;
@@ -249,11 +247,6 @@ void fn_1_4247C(MotaSkel *object, u8 *entries, u8 *data) {
     fn_1_4322C((struct fn_1_4322C_Arg0 *)&object->anim);
     fn_1_4322C((struct fn_1_4322C_Arg0 *)&object->prevAnim);
 
-#if !FZGX_RETAIL_LAYOUT
-    if (block != 0 && block < 4) {
-        object->count = 0;
-    }
-#endif
     p = data + 4;
     i = 0;
     offset = 0;

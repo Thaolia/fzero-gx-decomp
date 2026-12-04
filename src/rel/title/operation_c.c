@@ -1125,10 +1125,7 @@ extern s16 lbl_1_bss_960;
 #endif
 extern void fn_1_1380F0(void *);
 extern void fn_1_133DBC(s32);
-extern void fn_1_412A0(u32);
-extern u32 fn_1_426C(u32);
 extern void fn_1_48140(u32);
-extern u32 fn_1_A8F78(void);
 extern u8 lbl_8_bss_554;
 extern u8 lbl_8_bss_555;
 
@@ -1258,10 +1255,6 @@ __declspec(section ".fzgxpool") static void fn_8_EFA4__fzgx_pool_keep25(void) { 
 /* offsets and widths are facts, names are not. Regenerate rather than hand-edit padding. */
 /* lbl_4_bss_0: .bss size 0x2, referenced by 39 functions, shape {'object': 762} */
 extern u16 lbl_4_bss_0;
-/* lbl_4_data_0: .data size 0xC, referenced by 17 functions, shape {'object': 49} */
-extern u8 lbl_4_data_0[0xC];
-/* lbl_4_bss_8: .bss size 0x4, referenced by 14 functions, shape {'object': 14} */
-extern uptr lbl_4_bss_8;
 /* lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28} */
 typedef struct {
 u32 unk_0; /* 11 loads, 6 stores */
@@ -1291,111 +1284,7 @@ u8 unk_3B; /* 5 loads, 2 stores */
 uptr unk_3C; /* 4 loads, 2 stores */
 } Obj_4_bss_5680_Target;
 
-/* lbl_4_bss_5630: .bss size 0x48, referenced by 6 functions, shape {'object': 5} */
-typedef struct {
-u32 unk_0; /* 0 loads, 3 stores */
-u8 unk_4; /* 0 loads, 1 stores */
-u8 pad_5[0x1D];
-u8 unk_22; /* 1 loads, 0 stores */
-u8 pad_23[0x25];
-} Obj_4_bss_5630;
-extern Obj_4_bss_5630 lbl_4_bss_5630;
-/* lbl_4_bss_2: .bss size 0x1, referenced by 5 functions, shape {'object': 10} */
-extern u8 lbl_4_bss_2;
-/* lbl_4_data_2F78: .data size 0xA0, referenced by 5 functions, shape {} */
-extern u8 lbl_4_data_2F78[0xA0];
-/* lbl_4_data_2F1C: .data size 0x4, referenced by 4 functions, shape {'object': 4} */
-extern u32 lbl_4_data_2F1C;
-/* lbl_4_bss_5684: .bss size 0x1, referenced by 3 functions, shape {'object': 3} */
-extern u8 lbl_4_bss_5684;
-/* lbl_4_bss_4: .bss size 0x4, referenced by 2 functions, shape {'object': 2} */
-extern uptr lbl_4_bss_4;
-/* lbl_4_bss_10: .bss size 0xB4, referenced by 2 functions, shape {'object': 8} */
-typedef struct {
-u16 unk_0; /* 4 loads, 4 stores */
-u8 pad_2[0xB2];
-} Obj_4_bss_10;
-extern Obj_4_bss_10 lbl_4_bss_10;
-/* lbl_4_bss_C4: .bss size 0x5554, referenced by 2 functions, shape {'object': 16} */
-typedef struct {
-u8 pad_0[0x2];
-u16 unk_2; /* 1 loads, 1 stores */
-u16 unk_4; /* 1 loads, 1 stores */
-u16 unk_6; /* 1 loads, 1 stores */
-u32 unk_8; /* 1 loads, 1 stores */
-u32 unk_C; /* 1 loads, 1 stores */
-u32 unk_10; /* 1 loads, 1 stores */
-u32 unk_14; /* 1 loads, 1 stores */
-u32 unk_18; /* 1 loads, 1 stores */
-u8 pad_1C[0x5538];
-} Obj_4_bss_C4;
-extern Obj_4_bss_C4 lbl_4_bss_C4;
-/* lbl_4_data_2F00: .data size 0x1C, referenced by 2 functions, shape {'object': 6} */
-typedef struct {
-u8 pad_0[0x18];
-u32 unk_18; /* 3 loads, 1 stores */
-} Obj_4_data_2F00;
-extern Obj_4_data_2F00 lbl_4_data_2F00;
-/* lbl_4_bss_5685: .bss size 0x1, referenced by 2 functions, shape {'object': 6} */
-extern u8 lbl_4_bss_5685;
 struct fn_4_C768_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
-struct fn_4_C768_Ro410 {
-u8 pad_0[0x6B8];
-f64 unk_6B8;
-u8 pad_6C0[0x8];
-f64 unk_6C8;
-f32 unk_6D0;
-u8 pad_6D4[0x1C];
-f64 unk_6F0;
-f64 unk_6F8;
-u8 pad_700[0x28];
-f32 unk_728;
-u8 pad_72C[0xC];
-f64 unk_738;
-u8 pad_740[0x10];
-f32 unk_750;
-u8 pad_754[0x14];
-u32 unk_768;
-u32 unk_76C;
-u32 unk_770;
-u32 unk_774;
-u32 unk_778;
-u8 pad_77C[0x4];
-f64 unk_780;
-f64 unk_788;
-f32 unk_790;
-f32 unk_794;
-f32 unk_798;
-f32 unk_79C;
-f32 unk_7A0;
-f32 unk_7A4;
-f32 unk_7A8;
-f32 unk_7AC;
-f32 unk_7B0;
-f32 unk_7B4;
-f32 unk_7B8;
-f32 unk_7BC;
-f32 unk_7C0;
-f32 unk_7C4;
-f32 unk_7C8;
-f32 unk_7CC;
-f32 unk_7D0;
-f32 unk_7D4;
-f32 unk_7D8;
-f32 unk_7DC;
-f32 unk_7E0;
-u8 pad_7E4[0x4];
-f64 unk_7E8;
-f64 unk_7F0;
-f32 unk_7F8;
-f32 unk_7FC;
-f32 unk_800;
-f32 unk_804;
-f64 unk_808;
-f32 unk_810;
-f32 unk_814;
-f32 unk_818;
-};
 struct fn_4_C768_lbl_1_data_418D4 {
 u32 unk_0[1];
 };
