@@ -1,0 +1,7 @@
+[
+  {"file": "src/rel/movie_module/sfd_uo.c", "view": "MovieEntry", "why": "disjoint object: the user-data channel entries (host branch of fn_12_2FA90 uses SfdUserChannel); same generic name as mps_lib.c's MPS entry only"},
+  {"file": "src/rel/movie_module/sfh_main.c", "view": "MovieEntry", "why": "disjoint object: the SFH header pool entries (own table lbl_12_bss_1B75C, uptr member); same generic name only"},
+  {"file": "src/rel/movie_module/mwsfdcre.c", "view": "MovieRequest", "why": "disjoint object: the supply fn_12_2B188 hands to fn_12_226D0 (host layout, mws_create); fn_12_1EF80.c's MovieRequest is the ADXT request block with retail words"},
+  {"file": "src/rel/movie_module/cftfx.c", "view": "MovieSrc", "why": "fn_12_3E394.c holds a prototype-only copy (no code reads the struct); cftfx.c is the definition"},
+  {"file": "src/rel/movie_module/sfd_mpv.c", "view": "SfdCreateConfig", "line": 20, "why": "the body view: the movie body keeps the configuration words at retail offsets (SfdCreateConfigBody in sfd_transport.h), the pointers live in SfdMovie.host"}
+]

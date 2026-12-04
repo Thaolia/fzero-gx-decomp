@@ -46,6 +46,20 @@ typedef struct McSrc {
     u8 *pred;
 } McSrc;
 
+#include "fzgx_layout.h"
+#if !FZGX_RETAIL_LAYOUT
+/* Dst, Src, McSrc, McBiSrc and McDst are views of the plane sets, the macroblock sources and the output
+ * blocks (their pointers widen, the words after them follow). */
+_Static_assert(sizeof(Dst) == sizeof(MPVPlaneSet), "Dst is an MPVPlaneSet");
+_Static_assert(LAYOUT_OFFSETOF(Dst, count0) == LAYOUT_OFFSETOF(MPVPlaneSet, chroma_stride), "Dst.count0");
+_Static_assert(LAYOUT_OFFSETOF(Dst, count1) == LAYOUT_OFFSETOF(MPVPlaneSet, luma_stride), "Dst.count1");
+_Static_assert(LAYOUT_OFFSETOF(McSrc, coef) == LAYOUT_OFFSETOF(MPVMacroblockSources, residual), "McSrc.coef");
+_Static_assert(LAYOUT_OFFSETOF(McSrc, pred) == LAYOUT_OFFSETOF(MPVMacroblockSources, prediction0), "McSrc.pred");
+_Static_assert(LAYOUT_OFFSETOF(McBiSrc, pred1) == LAYOUT_OFFSETOF(MPVMacroblockSources, prediction1), "McBiSrc.pred1");
+_Static_assert(LAYOUT_OFFSETOF(McDst, blocks) == LAYOUT_OFFSETOF(MPVOutputBlocks, blocks), "McDst.blocks");
+_Static_assert(sizeof(McBlock) == sizeof(MPVOutputBlock), "McBlock is an MPVOutputBlock");
+#endif
+
 extern void fn_12_112D4(Stride *stride, Src *src, Dst *dst);
 extern const f32 lbl_12_rodata_9E8[2];
 extern MPVMCFunction lbl_12_bss_6968[2][2][2];

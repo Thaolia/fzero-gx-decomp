@@ -32,27 +32,22 @@ struct fn_12_7870_Arg2 {
 u32 unk_0;
 s32 unk_4;
 };
-struct fn_12_7870_Arg3 {
-u8 pad_0[0xC];
-s16 unk_C;
-s16 unk_E;
-};
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-void fn_12_7870(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3) {
+void fn_12_7870(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, MPVPlaneSet *arg3) {
 u8 *entry;
 s16 y;
 s8 a;
 s8 b;
 s32 a8;
-y = arg3->unk_E;
+y = arg3->luma_stride;
 arg1 <<= 1;
 entry = (u8 *)arg1 + LAYOUT_OFFSETOF(MPVContext_u1, mb_position);
 entry = (u8 *)arg0 + (uptr)entry;
 a = (s8)entry[0];
 b = (s8)entry[1];
 a8 = a << 3;
-arg2->unk_0 = (a8 * arg3->unk_C) + (b << 3);
+arg2->unk_0 = (a8 * arg3->chroma_stride) + (b << 3);
 arg2->unk_4 = (a << 4) * y + (b << 4);
 }
 /* fzgx:end fn_12_7870 */
@@ -94,6 +89,16 @@ typedef struct Sig_fn_12_7E58_MovieFrameBuffer {
     s16 luma_stride;
     s16 chroma_stride;
 } Sig_fn_12_7E58_MovieFrameBuffer;
+#if !FZGX_RETAIL_LAYOUT
+/* the frame-buffer view is an MPVPlaneSet (fn_12_7940 casts &frame_buffers.forward and steps by one) */
+_Static_assert(sizeof(Sig_fn_12_7E58_MovieFrameBuffer) == sizeof(MPVPlaneSet), "view steps like a plane set");
+_Static_assert(LAYOUT_OFFSETOF(Sig_fn_12_7E58_MovieFrameBuffer, luma_stride) == LAYOUT_OFFSETOF(MPVPlaneSet, chroma_stride),
+               "first stride word");
+_Static_assert(LAYOUT_OFFSETOF(Sig_fn_12_7E58_MovieFrameBuffer, chroma_stride) == LAYOUT_OFFSETOF(MPVPlaneSet, luma_stride),
+               "second stride word");
+_Static_assert(LAYOUT_OFFSETOF(struct fn_12_7E58_c_u0, unk_C) == LAYOUT_OFFSETOF(MPVPlaneSet, chroma_stride),
+               "fn_12_7E58 reads the plane set as fn_12_7E58_c_u0");
+#endif
 
 
 /* Gathers an 8x8 block of 8-byte rows from the reference pointer (row pitch mc.stride). */

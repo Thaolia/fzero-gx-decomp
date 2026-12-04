@@ -1,4 +1,5 @@
 #include "sofdec/mpvabdec.h"
+#include "fzgx_endian.h"
 
 #define MPV_PEEK_BITS(output_)                                              \
     do {                                                                    \
@@ -13,7 +14,7 @@
         if (bit_count >= 32) {                                              \
             bit_count -= 32;                                                \
             bit_buffer = next_buffer << bit_count;                          \
-            next_buffer = *stream++;                                        \
+            next_buffer = FZGX_BE32_LOAD(stream++);                         \
         } else {                                                            \
             bit_buffer = (input_) << (number_);                             \
         }                                                                   \
@@ -262,7 +263,7 @@ static inline u32 mpvabdec_AdvanceFirst(u32 initial_buffer, u32 consumed_bits,
     if (*bit_count >= 32) {
         *bit_count -= 32;
         bit_buffer = *next_buffer << *bit_count;
-        *next_buffer = *(*stream)++;
+        *next_buffer = FZGX_BE32_LOAD((*stream)++);
     } else {
         bit_buffer = initial_buffer << consumed_bits;
     }
@@ -868,7 +869,7 @@ s32 MPVABDEC_IntraBlock(MPVABDECContext* ctx, MPVABDECBlock* block)
     block->current_scan = 0;
     scan = ctx->scan;
 
-    if (ctx->decode_mode != 4) {
+    if (MPVABDEC_DECODE_MODE(ctx) != 4) {
         do {
             u32 peek;
             u32 index;

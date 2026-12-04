@@ -261,31 +261,20 @@ typedef struct {
     int second;
 } FnResult;
 
-typedef struct {
-    char pad[0x1d8];
-    s32 value;
-} MovieObject;
-
-typedef struct {
-    char pad[0xc];
-    s16 x;
-    s16 y;
-} Scale;
-
 extern FnResult fn_8007E914(s32 numer, s32 denom);
 
-void fn_12_77F4(MovieObject *movie, s32 arg1, int *out, const Scale *scale) {
+void fn_12_77F4(MPVContext_u1 *movie, s32 arg1, int *out, const MPVPlaneSet *scale) {
     FnResult result;
     s16 x;
     s16 y;
     int first;
     int second;
 
-    result = fn_8007E914(arg1, movie->value);
+    result = fn_8007E914(arg1, movie->condition_state.decoder.picture.macroblocks_per_row);
     first = result.first;
     second = result.second;
-    x = scale->x;
-    y = scale->y;
+    x = scale->chroma_stride;
+    y = scale->luma_stride;
     out[0] = (first << 3) * x + (second << 3);
     out[1] = (first << 4) * y + (second << 4);
 }

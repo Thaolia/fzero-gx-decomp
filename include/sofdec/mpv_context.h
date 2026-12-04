@@ -363,4 +363,24 @@ CHECK_OFFSET(MPVContext_u1, field_12d4, 0x12D4);
 #define MPV_WORK_AREA_SIZE 0x2000
 #define MPV_POOL_SIZE(count) ((count) * sizeof(MPVContext_u1) + MPV_WORK_AREA_SIZE + 32)
 
+/* Host layout invariants the decoder relies on (retail's offsets do not hold where pointers are 8 bytes;
+ * the CHECK_OFFSETs above are skipped there). fn_12_8F80 selects the motion routine by indexing from
+ * &motion_skipped, which needs the four routine pointers to be one array. */
+#include "fzgx_layout.h"
+#if !FZGX_RETAIL_LAYOUT
+typedef void (*MPVContextRoutine)(MPVContext_u1 *);
+_Static_assert(LAYOUT_OFFSETOF(MPVContext_u1, motion_backward) ==
+                   LAYOUT_OFFSETOF(MPVContext_u1, motion_skipped) + sizeof(MPVContextRoutine),
+               "motion_backward follows motion_skipped");
+_Static_assert(LAYOUT_OFFSETOF(MPVContext_u1, motion_forward) ==
+                   LAYOUT_OFFSETOF(MPVContext_u1, motion_skipped) + 2 * sizeof(MPVContextRoutine),
+               "motion_forward follows motion_backward");
+_Static_assert(LAYOUT_OFFSETOF(MPVContext_u1, motion_bidirect) ==
+                   LAYOUT_OFFSETOF(MPVContext_u1, motion_skipped) + 3 * sizeof(MPVContextRoutine),
+               "motion_bidirect follows motion_forward");
+_Static_assert(LAYOUT_OFFSETOF(MPVContext_u1, last_macroblock_index) ==
+                   LAYOUT_OFFSETOF(MPVContext_u1, macroblock_index) + sizeof(s32),
+               "macroblock_index and last_macroblock_index are adjacent words");
+#endif
+
 #endif

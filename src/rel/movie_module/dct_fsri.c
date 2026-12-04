@@ -213,6 +213,16 @@ typedef struct MPVBlockCtx {
     u8 pad_34[0x14];
     f32 *work;
 } MPVBlockCtx;
+#include "fzgx_layout.h"
+#if !FZGX_RETAIL_LAYOUT
+#include "sofdec/mpv_context.h"
+/* MPVBlockCtx is DctFsriParams (fn_12_4F18 casts the macroblock state): its pointers agree only if the pads
+ * were sized for 4-byte pointers and the alignment lands them right, which this keeps honest. */
+_Static_assert(LAYOUT_OFFSETOF(MPVBlockCtx, coefficients) == LAYOUT_OFFSETOF(DctFsriParams, coefficients), "coefficients");
+_Static_assert(LAYOUT_OFFSETOF(MPVBlockCtx, outputs) == LAYOUT_OFFSETOF(DctFsriParams, output_blocks), "outputs");
+_Static_assert(LAYOUT_OFFSETOF(MPVBlockCtx, work) == LAYOUT_OFFSETOF(DctFsriParams, workspace), "work");
+_Static_assert(LAYOUT_OFFSETOF(MPVBlockCtx, coded) == LAYOUT_OFFSETOF(DctFsriParams, block_nonzero), "coded");
+#endif
 extern void fn_12_4F3C(MPVBlockCtx *ctx, s32 mask);
 extern f32 lbl_12_data_0[12];
 extern void *memset(void *dst, int value, u32 size);

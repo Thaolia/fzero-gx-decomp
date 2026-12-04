@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sofdec/mpv_context.h"
 
 typedef struct DivResult {
     s32 quot;
@@ -1089,23 +1090,11 @@ s32 fn_12_11168(void) {
 
 /* fzgx:begin fn_12_11188 */
 /* --- rel/movie_module/fn_12_11188.c --- */
-typedef struct MovieContext {
-    u8 unk_000[0x1d8];
-    u32 unk_1d8;
-} MovieContext;
-
-typedef struct MovieDimensions {
-    u8 unk_00[0x0c];
-    s16 width;
-    s16 height;
-} MovieDimensions;
-
-
-
-void fn_12_11188(MovieContext *movie, u32 value, u32 *out, const MovieDimensions *dimensions) {
-    DivResult d = fn_8007E914(value, movie->unk_1d8);
-    s32 width = dimensions->width;
-    s32 height = dimensions->height;
+/* MPVOffsetFunction (MPVContext_u1.get_offsets): the plane set holds pointers, so its strides are not at 0xC. */
+void fn_12_11188(MPVContext_u1 *movie, u32 value, u32 *out, const MPVPlaneSet *dimensions) {
+    DivResult d = fn_8007E914(value, movie->condition_state.decoder.picture.macroblocks_per_row);
+    s32 width = dimensions->chroma_stride;
+    s32 height = dimensions->luma_stride;
 
     out[0] = (d.quot << 3) * width + (d.rem << 3);
     out[1] = (d.quot << 4) * height + (d.rem << 4);
@@ -1118,29 +1107,23 @@ struct fn_12_7870_Arg2 {
     u32 unk_0;
     s32 unk_4;
 };
-struct fn_12_7870_Arg3 {
-    u8 pad_0[0xC];
-    s16 unk_C;
-    s16 unk_E;
-};
-
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-void fn_12_11204(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_12_7870_Arg3 *arg3) {
+void fn_12_11204(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, MPVPlaneSet *arg3) {
     u8 *entry;
     s16 y;
     s8 a;
     s8 b;
     s32 a8;
 
-    y = arg3->unk_E;
+    y = arg3->luma_stride;
     arg1 <<= 1;
-    entry = (u8 *)arg1 + 0x1344;
+    entry = (u8 *)arg1 + LAYOUT_OFFSETOF(MPVContext_u1, mb_position);
     entry = (u8 *)arg0 + (uptr)entry;
     a = (s8)entry[0];
     b = (s8)entry[1];
     a8 = a << 3;
-    arg2->unk_0 = (a8 * arg3->unk_C) + (b << 3);
+    arg2->unk_0 = (a8 * arg3->chroma_stride) + (b << 3);
     arg2->unk_4 = (a << 4) * y + (b << 4);
 }
 /* fzgx:end fn_12_11204 */
@@ -1151,30 +1134,21 @@ void fn_12_11204(uptr arg0, uptr arg1, struct fn_12_7870_Arg2 *arg2, struct fn_1
 
 /* --- rel/movie_module/fn_12_11254.c --- */
 /* --- rel/movie_module/fn_12_11254.c --- */
-typedef struct MovieModule {
-    u8 unk_000[0x2a8];
-    void (*callback)(struct MovieModule *);
-    u8 unk_2ac[0x5c];
-    s32 current_frame;
-    u8 unk_30c[0x08];
-    s32 field_314;
-} MovieModule;
-
-void fn_12_11254(MovieModule *movie, s32 frame) {
+void fn_12_11254(MPVContext_u1 *movie, s32 frame) {
     s32 end_frame;
     s32 current_frame;
-    void (*callback)(MovieModule *);
+    void (*callback)(MPVContext_u1 *);
 
-    end_frame = movie->current_frame;
-    movie->field_314 = 0;
+    end_frame = movie->macroblock_index;
+    movie->cbp_mask = 0;
     current_frame = end_frame - frame + 1;
-    callback = movie->callback;
+    callback = movie->motion_skipped;
     while (current_frame < end_frame) {
-        movie->current_frame = current_frame;
+        movie->macroblock_index = current_frame;
         callback(movie);
         current_frame += 1;
     }
-    movie->current_frame = end_frame;
+    movie->macroblock_index = end_frame;
 }
 
 /* One 8x8 block row pair: two 8-byte rows a stride apart, then advance two rows. */
