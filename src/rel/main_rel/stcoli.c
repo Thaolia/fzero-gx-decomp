@@ -284,38 +284,28 @@ typedef struct ColiDiscObject {
 } ColiDiscObject;
 
 typedef struct ColiDiscSub54Anim {
-    u8 pad_0[0x30];
-    u32 unk_30;
-    u8 pad_34[0x14];
-    u32 unk_48;
-    u8 pad_4C[0x14];
-    u32 unk_60;
-    u8 pad_64[0x14];
-    u32 unk_78;
-    u8 pad_7C[0x14];
-    u32 unk_90;
-    u8 pad_94[0x14];
-    u32 unk_A8;
-    u8 pad_AC[0x14];
-    u32 unk_C0;
-    u8 pad_C4[0x14];
-    u32 unk_D8;
-    u8 pad_DC[0x14];
-    u32 unk_F0;
-    u8 pad_F4[0x14];
-    u32 unk_108;
-    u8 pad_10C[0x14];
-    u32 unk_120;
+    u32 start;
+    u32 end;
+    s32 frame[4];
+    u32 mask;
+    u8 pad_1C[0x10];
+    struct {
+        s32 count;
+        u32 keys;
+        u8 pad_8[0x10];
+    } tracks[10];
+    s32 count_last;
+    u32 keys_last;
 } ColiDiscSub54Anim;
 
 typedef struct ColiDiscSub54 {
     u32 flags;
-    u8 pad_4[4];
+    u32 unk_4;
     u32 unk_8;
     u32 pos[3];
     u16 rx, ry, rz, mask;
     u32 scale[3];
-    u8 pad_2C[4];
+    u32 alpha;
     u32 unk_30;
     u32 unk_34;
     u32 unk_38;
@@ -914,6 +904,7 @@ static void coli_build_object_effects(ColiObject *dst, const ColiDiscObject *src
 
 static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
     dst->flags = DU(src->flags);
+    dst->unk_4 = DU(src->unk_4);
     dst->unk_8 = coli_build_model_entry(DU(src->unk_8));
     dst->pos.x = FZGX_BE_F32_LOAD(&src->pos[0]);
     dst->pos.y = FZGX_BE_F32_LOAD(&src->pos[1]);
@@ -925,21 +916,29 @@ static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
     dst->scale.x = FZGX_BE_F32_LOAD(&src->scale[0]);
     dst->scale.y = FZGX_BE_F32_LOAD(&src->scale[1]);
     dst->scale.z = FZGX_BE_F32_LOAD(&src->scale[2]);
+    *(f32 *)dst->pad_2C = FZGX_BE_F32_LOAD(&src->alpha);
     if (DU(src->unk_30) != 0) {
         const ColiDiscSub54Anim *a = COLI_P(DU(src->unk_30));
         ColiSub54Anim *h = COLI_NEW(1, ColiSub54Anim);
 
-        h->unk_30 = COLI_RP(DU(a->unk_30));
-        h->unk_48 = COLI_RP(DU(a->unk_48));
-        h->unk_60 = COLI_RP(DU(a->unk_60));
-        h->unk_78 = COLI_RP(DU(a->unk_78));
-        h->unk_90 = COLI_RP(DU(a->unk_90));
-        h->unk_A8 = COLI_RP(DU(a->unk_A8));
-        h->unk_C0 = COLI_RP(DU(a->unk_C0));
-        h->unk_D8 = COLI_RP(DU(a->unk_D8));
-        h->unk_F0 = COLI_RP(DU(a->unk_F0));
-        h->unk_108 = COLI_RP(DU(a->unk_108));
-        h->unk_120 = COLI_RP(DU(a->unk_120));
+        s32 t;
+
+        h->start = FZGX_BE_F32_LOAD(&a->start);
+        h->end = FZGX_BE_F32_LOAD(&a->end);
+        for (t = 0; t < 4; t++) {
+            h->frame[t] = DS(a->frame[t]);
+        }
+        h->mask = DU(a->mask);
+        for (t = 0; t < 10; t++) {
+            h->tracks[t].count = DS(a->tracks[t].count);
+            h->tracks[t].keys = COLI_RP(DU(a->tracks[t].keys));
+        }
+        h->tracks[10].count = DS(a->count_last);
+        h->tracks[10].keys = COLI_RP(DU(a->keys_last));
+        /* only the rotation tracks fn_1_1030D4 plays are read as keys */
+        for (t = 3; t < 6; t++) {
+            coli_keys(h->tracks[t].keys, h->tracks[t].count);
+        }
         dst->unk_30 = h;
     }
     if (DU(src->unk_34) != 0) {
@@ -968,6 +967,20 @@ static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
         h->unk_0 = FZGX_BE32_LOAD(&w[0]);
         h->unk_8 = FZGX_BE32_LOAD(&w[2]);
         h->unk_C = COLI_RP(FZGX_BE32_LOAD(&w[3]));
+        /* the 0x1C-byte entries fn_1_9AF80 walks (fn_1_9AF80_Entry): lo, hi, four bytes, four frames */
+        if (h->unk_C != NULL) {
+            u32 *e = (u32 *)h->unk_C;
+            s32 k;
+
+            for (k = 0; k < (s32)h->unk_8 && coli_inside(e, 0x1C); k++, e += 7) {
+                coli_w32(&e[0]);
+                coli_w32(&e[1]);
+                coli_w32(&e[3]);
+                coli_w32(&e[4]);
+                coli_w32(&e[5]);
+                coli_w32(&e[6]);
+            }
+        }
         dst->unk_38 = h;
     }
     dst->unk_3C = COLI_RP(DU(src->unk_3C));
@@ -1388,17 +1401,17 @@ static inline void adjust_anim_ptrs(ColiAnim **pAnim, ColiHeader *base) {
 
 static inline void adjust_sub54_anim(ColiSub54Anim **pAnim, ColiHeader *base) {
     *pAnim = OFFSET_TO_PTR(base, *pAnim);
-    if ((*pAnim)->unk_30 != NULL) (*pAnim)->unk_30 = OFFSET_TO_PTR(base, (*pAnim)->unk_30);
-    if ((*pAnim)->unk_48 != NULL) (*pAnim)->unk_48 = OFFSET_TO_PTR(base, (*pAnim)->unk_48);
-    if ((*pAnim)->unk_60 != NULL) (*pAnim)->unk_60 = OFFSET_TO_PTR(base, (*pAnim)->unk_60);
-    if ((*pAnim)->unk_78 != NULL) (*pAnim)->unk_78 = OFFSET_TO_PTR(base, (*pAnim)->unk_78);
-    if ((*pAnim)->unk_90 != NULL) (*pAnim)->unk_90 = OFFSET_TO_PTR(base, (*pAnim)->unk_90);
-    if ((*pAnim)->unk_A8 != NULL) (*pAnim)->unk_A8 = OFFSET_TO_PTR(base, (*pAnim)->unk_A8);
-    if ((*pAnim)->unk_C0 != NULL) (*pAnim)->unk_C0 = OFFSET_TO_PTR(base, (*pAnim)->unk_C0);
-    if ((*pAnim)->unk_D8 != NULL) (*pAnim)->unk_D8 = OFFSET_TO_PTR(base, (*pAnim)->unk_D8);
-    if ((*pAnim)->unk_F0 != NULL) (*pAnim)->unk_F0 = OFFSET_TO_PTR(base, (*pAnim)->unk_F0);
-    if ((*pAnim)->unk_108 != NULL) (*pAnim)->unk_108 = OFFSET_TO_PTR(base, (*pAnim)->unk_108);
-    if ((*pAnim)->unk_120 != NULL) (*pAnim)->unk_120 = OFFSET_TO_PTR(base, (*pAnim)->unk_120);
+    if ((*pAnim)->tracks[0].keys != NULL) (*pAnim)->tracks[0].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[0].keys);
+    if ((*pAnim)->tracks[1].keys != NULL) (*pAnim)->tracks[1].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[1].keys);
+    if ((*pAnim)->tracks[2].keys != NULL) (*pAnim)->tracks[2].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[2].keys);
+    if ((*pAnim)->tracks[3].keys != NULL) (*pAnim)->tracks[3].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[3].keys);
+    if ((*pAnim)->tracks[4].keys != NULL) (*pAnim)->tracks[4].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[4].keys);
+    if ((*pAnim)->tracks[5].keys != NULL) (*pAnim)->tracks[5].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[5].keys);
+    if ((*pAnim)->tracks[6].keys != NULL) (*pAnim)->tracks[6].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[6].keys);
+    if ((*pAnim)->tracks[7].keys != NULL) (*pAnim)->tracks[7].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[7].keys);
+    if ((*pAnim)->tracks[8].keys != NULL) (*pAnim)->tracks[8].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[8].keys);
+    if ((*pAnim)->tracks[9].keys != NULL) (*pAnim)->tracks[9].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[9].keys);
+    if ((*pAnim)->tracks[10].keys != NULL) (*pAnim)->tracks[10].keys = OFFSET_TO_PTR(base, (*pAnim)->tracks[10].keys);
 }
 
 static inline void adjust_sub54_ptrs(ColiSub54Ptrs **pPtrs, ColiHeader *base) {

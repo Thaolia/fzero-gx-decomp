@@ -14,7 +14,7 @@
  * converts each of them to native byte order once, after loading, so readers use plain members.
  *
  * Still big-endian in the buffer (their layout is not shown by the retail readers):
- * ColiSub54Anim's tables, the targets of
+ * ColiSub54Anim's tables other than the rotation tracks 3..5 (converted), the targets of
  * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_D0 and unk_E8 and its unnamed pads, ColiExtra,
  * ColiHeader.unk_20/unk_2C/unk_3C/unk_44, rec24/rec70/recA0/words, the group elements'
  * strings and ColiGroupC. Their host records hold pointers into the buffer.
@@ -232,29 +232,25 @@ typedef struct ColiModelEntry {
     ColiCollModel *model;
 } ColiModelEntry;
 
+/* One animation track of a ColiSub54Anim (0x18 bytes on PowerPC): the key count, the key table
+ * (ColiKey records, big-endian in the file) and 0x10 bytes nothing reads. fn_1_1030D4 (cloth.c)
+ * plays tracks 3..5 as the light's rotation. */
+typedef struct ColiSub54Track {
+    s32 count;
+    ColiKey *keys;
+    u8 pad_8[0x10];
+} ColiSub54Track;
+
+/* What ColiSub54.unk_30 points to (0x124 bytes on disc): the time range of the animation, then
+ * eleven tracks from 0x2C. The last track ends the block after its key table pointer, so only its
+ * `count` and `keys` exist. */
 typedef struct ColiSub54Anim {
-    u8 pad_0[0x30];
-    void *unk_30;
-    u8 pad_34[0x14];
-    void *unk_48;
-    u8 pad_4C[0x14];
-    void *unk_60;
-    u8 pad_64[0x14];
-    void *unk_78;
-    u8 pad_7C[0x14];
-    void *unk_90;
-    u8 pad_94[0x14];
-    void *unk_A8;
-    u8 pad_AC[0x14];
-    void *unk_C0;
-    u8 pad_C4[0x14];
-    void *unk_D8;
-    u8 pad_DC[0x14];
-    void *unk_F0;
-    u8 pad_F4[0x14];
-    void *unk_108;
-    u8 pad_10C[0x14];
-    void *unk_120;
+    f32 start;
+    f32 end;
+    s32 frame[4];             /* a frame per player slot (fn_1_9AF80 steps them) */
+    u32 mask;                 /* the area mask fn_1_1FB80 tests the player's position against */
+    u8 pad_1C[0x10];
+    ColiSub54Track tracks[11];
 } ColiSub54Anim;
 
 /* The placement a ColiSub54 points to (0x30 bytes on PowerPC): four relocated pointers, then the
@@ -282,7 +278,7 @@ typedef struct ColiSub54C {
 /* A placed object (0x40 bytes on PowerPC); ColiHeader.sub54 is an array of them. */
 typedef struct ColiSub54 {
     u32 flags;
-    u8 pad_4[4];
+    u32 unk_4;                /* draw mask: fn_1_9BBE4 tests it against the stage's mask */
     ColiModelEntry *unk_8;
     Vec3 pos;
     s16 rx, ry, rz;
@@ -500,6 +496,8 @@ CHECK_SIZE(ColiModelEntry, 0x10);
 CHECK_OFFSET(ColiModelEntry, model, 0xC);
 CHECK_OFFSET(ColiCollModel, polys70, 0x20);
 CHECK_SIZE(ColiSub54, 0x40);
+CHECK_SIZE(ColiSub54Track, 0x18);
+CHECK_OFFSET(ColiSub54Anim, tracks, 0x2C);
 CHECK_SIZE(ColiObject, 0x4B0);
 CHECK_SIZE(ColiEffectPlace, 0x24);
 CHECK_SIZE(ColiRec38, 0x38);

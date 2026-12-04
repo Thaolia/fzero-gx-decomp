@@ -1606,7 +1606,9 @@ typedef struct {
 /* fn_1_239C4 */
 typedef struct {
     u8 pad_0[0x7c]; Vec3 pos;
-    u8 pad_88[0xec-0x88]; u8 mtx[0x4b4-0xec];
+    u8 pad_88[0xec-0x88]; u8 mtx[0x484-0xec];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_88[0x14];
     Vec3 dir; u8 active, owner;
 } Sig_fn_1_2BBD0_Fn2BBD0_Self;
 

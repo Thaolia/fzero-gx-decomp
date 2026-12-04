@@ -1042,43 +1042,17 @@ void fn_1_1030A4(LightClothEntry *self) {
 /* fzgx:end fn_1_1030A4 */
 
 /* fzgx:begin fn_1_1030D4 */
-typedef struct fn_1_1030D4_Anim {
-    f32 start;
-    f32 end;
-    u8 pad_8[0x6C];
-    u32 keys_x;
-    u32 count_x;
-    u8 pad_7C[0x10];
-    u32 keys_y;
-    u32 count_y;
-    u8 pad_94[0x10];
-    u32 keys_z;
-    u32 count_z;
-} fn_1_1030D4_Anim;
-
-typedef struct fn_1_1030D4_Obj {
-    u8 pad_0[0x18];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u16 flags;
-    u8 pad_20[0x10];
-    fn_1_1030D4_Anim *anim;
-} fn_1_1030D4_Obj;
-
-
-
 void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
-    fn_1_1030D4_Obj *obj;
-    fn_1_1030D4_Anim *anim;
+    ColiSub54 *obj;
+    ColiSub54Anim *anim;
     f32 t;
     f32 len;
 
     if (!((arg->flags >> 30) & 1)) {
         return;
     }
-    obj = (fn_1_1030D4_Obj *)arg->light.ptr;
-    anim = obj->anim;
+    obj = (ColiSub54 *)arg->light.ptr;
+    anim = obj->unk_30;
     if (obj == 0) {
         return;
     }
@@ -1087,7 +1061,7 @@ void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
     }
     t = lbl_1_data_2A7E0.unk_1C - anim->start;
     len = anim->end - anim->start;
-    if (obj->flags & 1) {
+    if (obj->mask & 1) {
         if (t > len) {
             t = len;
         }
@@ -1096,14 +1070,14 @@ void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
     }
     t += anim->start;
     t /= lbl_1_rodata_78D0;
-    if (anim->count_x != 0) {
-        obj->rot_x = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_x, (void *)FZGX_MMU_ADDR(anim->count_x), t);
+    if (anim->tracks[3].keys != 0) {
+        obj->rx = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[3].count, anim->tracks[3].keys, t);
     }
-    if (anim->count_y != 0) {
-        obj->rot_y = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_y, (void *)FZGX_MMU_ADDR(anim->count_y), t);
+    if (anim->tracks[4].keys != 0) {
+        obj->ry = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[4].count, anim->tracks[4].keys, t);
     }
-    if (anim->count_z != 0) {
-        obj->rot_z = lbl_1_rodata_78D4 * fn_1_9E14C(anim->keys_z, (void *)FZGX_MMU_ADDR(anim->count_z), t);
+    if (anim->tracks[5].keys != 0) {
+        obj->rz = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[5].count, anim->tracks[5].keys, t);
     }
 }
 #undef v1

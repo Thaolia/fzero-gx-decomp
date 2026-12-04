@@ -297,8 +297,12 @@ typedef struct {
 } Model;
 
 /* fn_1_15578 */
+/* What ColiSub54.unk_8 points to (ColiModelEntry): the model follows a pointer, so it is at 0xC
+   on the console and at 0x10 on the host. */
 typedef struct {
-    u8 pad_0[0xC];
+    u32 flags;
+    s32 count;
+    void *frames;
     Model *model;
 } ModelRef;
 
