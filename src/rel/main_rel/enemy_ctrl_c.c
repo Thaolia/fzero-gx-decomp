@@ -1491,6 +1491,9 @@ FZGX_OWNER(lbl_1_bss_7ACD8);
 #endif
 /* avload.c's TexFile: texture count, the texture headers after it, the file, owned-storage flag. */
 typedef struct FaceTexFile { u32 count; void *headers; u8 *file; u32 owned; } FaceTexFile;
+/* The model table fn_80071100 fills (avdisp_tail.c's fn_80078DA8_out): its flag word follows the pointer at +8, so it is at
+   0x10 under MWCC but 0x14 on LP64, where fn_800711A8 reads it (an owned-flag left set leaks the block). */
+typedef struct FaceModelTable { u32 count; u32 unk_4; void *entries; u32 unk_C; u32 flags; } FaceModelTable;
 
 s32 fn_1_D123C(u32 arg0) {
     u8 *base = (u8 *)&lbl_1_data_3D670;
@@ -1606,7 +1609,7 @@ s32 fn_1_D123C(u32 arg0) {
     DCInvalidateRange(aligned2, size2);
     fn_1_458A0(&res, aligned2, size2, 0);
     fn_80071100(aligned2, entry2, (*(void ***)&lbl_1_bss_7ACE0)[(u8)arg0]);
-    entry2[4] &= ~1;
+    ((FaceModelTable *)entry2)->flags &= ~1;
     (*(void ***)&lbl_1_bss_7ACDC)[(u8)arg0] = entry2;
     fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
     return 1;
