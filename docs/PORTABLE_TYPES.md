@@ -303,6 +303,37 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     fnptr, decl, hdr, copy, lp64, view and overlay use it (a warm full audit takes seconds to about two minutes instead of 5-33
     minutes). `FZGX_SCAN_CACHE=0` or `--no-scan-cache` turns it off; `auditall.py` fixes `PYTHONHASHSEED=0` (trunc was not
     deterministic) and takes `--override-file F.json` to re-triage `seen-before` keys.
+  - `linkcheck.py` (r270): the real host link. Compiles every source of the version with the port's own flags (cache by content under
+    `.fzgx/portable/linkcheck_cache/`), takes the port's sources, libc and the linker-script names as the allow list (nothing written
+    by hand), drops the TUs the port replaces (a decomp object that defines a symbol the port also defines leaves the archive, as in the
+    port's `game_archive.py`), and runs the same `ld`: `L-undef` / `L-dup` / `L-size` / `L-compile` / `L-dropped` rows, HIGH when `ld` says
+    so. `--staged` exports the index, compares with HEAD and names the file to stage for a symbol only the working tree defines (the
+    `rob.c` / `game_b.c` case of `b68b6452`); `--files F.c`, `--tree DIR`, `--rev REV`, `--fzgx` (every `fzgx_*` symbol and who provides
+    it), `--extsize`. Rule: the port never defines a symbol the decomp defines. Cold first run ~10 min, warm 45-85 s. Run it before every commit.
+  - `rawgaps_audit.py` (r285): three classes the other audits do not cover: G-raw (a raw offset read after a pointer the host widens,
+    with the callee's type as evidence), G-win (a retail size hard-coded in a loop bound, a call constant or a struct copy to a blob
+    type) and G-call (a narrow integer converted to a function pointer; the read side of `fnptr`/`trunc`). `rawgaps_scan.py` collects the
+    facts (one libclang parse per TU, cached), `rawgaps_triage.json` holds the triage. Rows: proved / likely / triaged / coincidence.
+  - `initview_audit.py` (r260): a value flow from initialised tables written as big-endian literals to the view that reads them
+    (through calls, returns, members and table elements, 4 hops), compared member by member between retail BE and host LE: the
+    `L-flow` rows `localinit_audit.py` cannot see (found the `MotaMirror` table of rob.c at `a3d98353`, the `fn_1_76704` screen
+    rectangles and the car.c colour tables). `initview_triage.json`; `--dump-flow` / `--from-flow` rerun the second phase only.
+  - `textword_audit.py` (r275): text kept in `u32`/`uptr` initialisers as hex words (`0x53656C65`) without `FZGX_BE32_WORD`, or `char[]`
+    read through a `u32` view; `--objects` compiles with the port's flags and finds the retail strings only reversed by 4 bytes in the
+    host object (live / global / dead by reachability).
+  - `protomatch_audit.py` (r280): a local prototype against the definition, with the same classes as `lp64_audit.py` P-decl and the
+    regional copies as well: `R-int` / `P-int` (an address through a narrow integer), `P-class` (float or struct by value against another
+    class), `R-record` (`Object *` against `void *`), info rows `R-void`, `R-uptr`, `P-count`. `--defects-only`.
+  - `deadcopy_audit.py` (r285): file-level declarations (extern, prototypes, typedefs, structs, enums) referenced nowhere in their file
+    (macros, other `#if` branches and strings counted): SAFE / KEEP / HEADER; `--fix --backup-dir D` removes the SAFE ones in batches
+    checked by `unitcheck` + `gccone` (+ `tu-check`), restoring on any change of the MWCC object (the `@N` literal numbering of an
+    enum is such a change). They were the main source of false positives in ctxview, extsize, twin and padptr.
+  - `imgaddr_audit.py` (r265): the `trunc_audit` rows whose origin is an image address, classified by sink (fnptr, string, handle,
+    task, thread, result, hw, table), plus a census of `FZGX_MMU_HANDLE` sites and `OSCreateThread` arguments. Whole tree: 0 proved.
+  - `portcheck.py --audits all` / `--audits-new-only` / `--audit-timeout N` / `--audit-tools a,b` (r260): the audits that caught port bugs
+    run on the changed files and their includers against `state/portable/audit_baseline.json` (stream and ctxview against their triage
+    files and `portcheck_known.json`, regenerated with `python3 tools/portable/portaudits.py --write-known` after each round). Use
+    `--audits-new-only` on every change (under a minute warm) and `--audits all` before handing a lot over.
 
 ## Verifying a change
 
@@ -511,6 +542,9 @@ Where the integer that gets cast to a pointer comes from, after these commits (`
 | `NULL`, offset checks | 1,610 | nothing, already portable |
 | struct fields, hand-written | 27 | the REL file format (`OSModule.h`), read by `OSLink.c` |
 | other | 19 | casts the probe does not flag |
+| `b68b6452`, `08ba5852` | Rounds r250-r260 (the port's M-132 and the skeleton/sound follow-ups). **Real save compatibility (M-132)**: `save_image.h` packs and unpacks the memory-card image strictly big-endian at the `memcard.c` copy points (payload types garage/option/rank/ghost, CRC, serial as a u64 from four BE half-words; verified by loading a real Dolphin save with `--serial`); `phys_elem.h` (`kind_mask` u32 at +0x140, hit pointer in a host slot at +0x180); `title_garage.h` `TITLE_GARAGE_CONVERT` (involutive) for title, replay and garage files; rob.c MotaMirror table as BE words and `S16_PAIR`s; `AXVPB` `itdBuffer` through `FZGX_MMU_ADDR`; Sofdec SFH header read big-endian; `.skl` bone count bounded by the noted block size (`fzgx_skl_block_size`, `fzgx_noted_block_size`, defined in game_b.c). New audits: `stream_audit.py`, `ctxview` rewrite (proved / likely / coincidence), `numconv --fix-list`, `extsize_audit.py`, `twin_audit.py --explain`. The first push (`b68b6452`) lacked game_b.c: the port failed to link with 216 undefined references (`08ba5852` fixed it), which is why `linkcheck.py` exists. |
+| `6c850dd1` | **M-134** (console crash `GXInitTexObj` at 0x24 on `Apply Emblem`): `fn_1_FD3A8` used `lbl_1_data_3EFA8 + 0x20`, the texture object of the part `fn_1_FCFA4` drew last, a stale pointer when none was drawn; the host has an object of its own (`fd3a8_texobj`, MWCC keeps the original text); `fn_1_FD324` read the machine at PowerPC offsets 0x390/0x3A0/0x3A4 (0x3F4/0x410/0x418 on LP64): now `Car` members. The value 4 seen on the console was not reproduced (H1, a counter byte overflowing from `lbl_1_data_3EFB0` into the preceding pointer, stays unproven). |
+| `fb46b18a`, `b0a3ccf2` | Rounds r260-r295 (14 `port-fixer` lots in two waves; devices unchanged at 842 `compiler-diff device` spots, MWCC 4,554 objects identical, 16/16 on GFZE01 and GFZP01, portcheck over the 221 changed files, `linkcheck --staged` 0). **M-133** (CUSTOMIZE text written backwards): text kept as `u32` words in big-endian literals (`0x53656C65` = "Sele") reads backwards in each 4-byte group on a little-endian host; the save confirmation prompt (`SMD_CUST_PARTS_CUST`) pointed at such an array; `FZGX_BE32_WORD` (identity under MWCC) on the text words of customize/_prolog.c, toolkit.c, operation.c (`TITLE_TEXT_WORD`), ghost.c, background.c, title.c (JP test mode text), the DOL debug strings (ADX, CVFS, SVM, mfCi, INFINITY; `hand_owned.json`), memcard.c `sprintf(name, ..., name, ...)` (source = destination: a host temporary). **Tables read through another view** (`initview_audit.py`): `fn_1_76704` screen rectangles of bg_cas.c and bg_san.c (width and height swapped on a little-endian host), car.c colour tables `lbl_1_data_1F7AC/1F7C4/1F7F4/1F89C` (ids and colours read shifted), the live camera corners `lbl_1_data_4754` (BE floats). **Raw offsets / copies** (`rawgaps_audit.py`): bg_san_c.c trail scale (`BG_SAN_TRAIL_SCALE_OFS`), lg.c `fn_8006BCF8` (2 stale fields past the 0x40 clear), emb_memcard.c `src[0x15]`. **Prototypes** (`protomatch_audit.py`: pointer/integer defects 114 -> 3): the heap family `fn_1_4630`/`fn_1_45D0`/`fn_1_46B4` as `void *` everywhere, `fn_80008E84` (OSSetCurrentHeap), `fn_1_A2DF4` (a command word, not a pointer), `fn_1_495C8`, and `_prolog.c` `fn_8002A7C4` (a 0x20-byte `CardSlot` by value became a pointer to a dangling temporary: host-only `const void *`). **Bounds**: `.skl` bone counts and `.mal` lists by the noted block size (`skl_bones.h`, one ring `MOTA_BLOCKS` of 32 entries), `profile.c` `lbl_8006D188` `s16`. **Host initialisations**: accessory.c rope node `w2`, emblem.c `count`, bg_common.c `v23`, bg_aur.c `fn_1_152970` outputs, fn_12_35EC.c `far_z`, coli.c `half`; sel_b.c `CarPanel[4]` objects sized `4 * sizeof(CarPanel)`; operation.c/title.c array-bounds views. **Regional copies**: `lbl_3_data_3234` as `CustomizeDispTbl`, `FONT_STATE_VIEW`, prototypes aligned on the definitions. **Cleanup** (`deadcopy_audit.py`): 13,498 lines of unreferenced retail-layout declarations removed from 147 files (unitcheck 449 units identical). |
 
 `OSLink.c` relocates a REL image in place: the format's 32-bit offset fields become addresses in
 the same fields. That cannot hold a 64-bit address, and the port replaces `OSLink`/`OSLinkFixed`
@@ -571,12 +605,13 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   `fn_80065F34`, `fn_80067EC0`, `fn_800686C4` = `fn_80066C14`: per-channel banks, two `DVDOpen`, new signatures, callers in `main_rel`
   at `0xA0AAC`, `0xA0D2C`, `0xA1818`: all or nothing), and the type-4 effect (`fn_8006331C`, `fn_80067DE4` through `fn_800278AC`,
   `fn_80027918`, a reverb_hi variant: the whole AXFX unit has to be written).
-- M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced. r160 read the whole
-  skeleton/motion path (background.c `fn_1_9D420`/`fn_1_9D77C`, motasglist_b.c, game_b.c, heap.c) and bounded every `.mta`
-  conversion; the `.skl` bone count is still trusted. If it recurs, the port should capture `OSCheckHeap` (`fn_800090A4`) after
-  each `fn_1_458A0` of files 1961/1962 (which CHECK fails), the block address/size from `fn_1_45D0` against the size passed to
-  `fn_1_458A0` and the file length, the first corrupted cell's 0x40-byte header and its offset past the block, and whether
-  `mta: ... past its block` was reported.
+- M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced. Since r275 the `.skl` bone counts
+  (`SKL_BONE_COUNT`, `skl_bones.h`: every loader notes its block with `fzgx_mota_note_block`; one ring of 32 entries), the `.mta` conversions and the
+  `.mal` lists (`fn_1_41518`, all-or-nothing) are bounded by the noted block size; a block nobody noted reports once (`no noted block size`) and is
+  unbounded. If the corruption recurs the port should still capture `OSCheckHeap` (`fn_800090A4`) after each `fn_1_458A0` of files 1961/1962, the
+  block address/size from `fn_1_45D0` against the size passed to `fn_1_458A0` and the file length, the first corrupted cell's header, and whether
+  `mta: ... past its block` or `no noted block size` was reported. Left: `fn_1_42044` and the other downstream readers take the `.mal` track and key
+  indices unchecked (a legitimate file may carry free values there).
 - Generated headers: `hdr_audit.py` (including `--extent`) has no bad row; the dtk under-sized symbols are harmless on the host.
 - `gccall.sh`: under the USA flags only mmu.c, OSLink.c (port-replaced) and lbl_80095EC0.c (disc asset) fail; every
   `*_regional.c` fragment builds for GFZP01 and GFZJ01.
@@ -587,16 +622,30 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   behaviour carried over.
 - sfx_cnv.c, mpv_lib.c, accessory.c `fn_1_1091D4`: cleared as false positives or MWCC-bound.
 - K&R kept for MWCC: profile.c `fn_16_6834`, sel_b.c `fn_10_1D314`.
-- `GCC_WARN=1` leftovers (r240 fixed sel_b.c, sel.c, memcard.c, customize/_prolog.c, `_prolog_b.c`, dvdqueue.c, dvd.c, dvdfs.c, CARDBlock.c:
-  0 warnings on them; host-only initialisations where retail leaves a register). Left: game.c:13470 `fn_1_408E8` reads `width`/`height`
-  unassigned on an `OSPanic` path (a noreturn `OSPanic` in the port's `mwcc_intrinsics.h` would silence 12 of 63 `-Wmaybe-uninitialized`;
-  in `os.h` it gains nothing: 4 of 60 includers), `extsize_audit` E-widen rows (ghost.c:373/3016 copy an `f32[22]` as an 88-byte packet
-  over a 104-byte host `FontDrawPacket`; face.c, enemy_ctrl.c, enemy_ctrl_c.c, coli_b.c keep the 22-float view of `lbl_1_rodata_26F8`;
-  `u8[N]` retail declarations over pointer tables in archive.c, bitmap.c, relocation.c, sound.c, operation.c, title.c, adx_inis.c,
-  avdisp_tail.c; AXOut.c `6B24`/AXProf.c `6B74` `s32`/`u32` against a `uptr` definition), `_prolog.c`'s unused `lbl_1_bss_D7C`.
-  memcard.c `fn_1_B6B28`: with both card slots holding a file retail reads `lbl_1_bss_716C8[2]`, one element past the table (the
-  `CARDFileInfo.length` of the next record); the host indexes `[0]` then `[1]` (the evident intent); `memcard_regional.c` has the same code.
-  dvdfs.c:344 returns `transferredSize` for states 8 and 9 on the host (retail returns what r3 holds).
+- `GCC_WARN=1` leftovers (r275): 100 `-Wmaybe-uninitialized` sites in 45 files, the real ones fixed (accessory.c, emblem.c, bg_common.c, bg_aur.c,
+  fn_12_35EC.c, coli.c); the rest read through a guard GCC does not see (coli.c `px`/`span`, avsystem.c `v2`, ansi_files.c `last`), switches without
+  `default` over bounded values (avdisp, GXTexture, printf, alloc_b.c, name_entry) or data invariants (accessory.c rope/cloth links). `OSPanic` is
+  `noreturn` on the host only in coli.c (about 70 files redeclare it with different prototypes). Retail latent: story_mode_b.c `current`,
+  OSReset.c `v0`, TRK. Left: array-bounds in emb_memcard.c 2321/2324, emb_paste_editor.c 1784-1791, sel_static_disp_b_regional `fn_1_146550:337`
+  (`FontDrawPacket` over `f32[22]`), bitmap.c:209; fwide.c:56 return type. `protomatch_audit.py --defects-only`: 3 rows (qsort.c's own `__va_list`
+  with the PowerPC layout against printf.c's native one; memcard.c `fn_8008077C`'s third parameter should be `__va_list`); `sel.h` (generated)
+  declares `lbl_10_bss_49384/49380/lbl_10_data_578` `u32` where sel.c defines `uptr` / `void *volatile` (no reader: a `typedefs.json` entry).
+  memcard.c `fn_1_B6B28`: with both card slots holding a file retail reads `lbl_1_bss_716C8[2]`, one element past the table; the host indexes
+  `[0]` then `[1]`. dvdfs.c `DVDGetTransferredSize` returns `transferredSize` for states 8 and 9 (retail returns what r3 holds: a pointer);
+  the port defines it `s32 (DVDFileInfo *)`, the decomp `u32 (DVDCommandBlock *)` (same ABI; align the port).
+- Console findings of r295-r300 (port runs on a real Switch): **M-133** fixed in `b0a3ccf2`, to be tested (the CUSTOMIZE prompt). **M-134** (emblem
+  stamp preview) no longer crashes, but the emblem is not visible on the machine at `Apply Emblem`; the trace shows `fn_1_FD3A8` called with a
+  sane current part (`cur`, set by `fcfa4-set i=0`), the counter `lbl_1_data_3EFB0` at 0/0 (the value 4 of the first crash did not recur: H1,
+  an overflow from that counter into the preceding pointer when `Car.index >= 8`, stays unproven; `fn_1_FCF74` clears 4 counters only) and
+  `fcfa4-gate`/`fcfa4-ctr` never reached. Open: whether retail's preview goes through the part's own texture object (`cur + 0x20`), which the
+  host `fd3a8_texobj` replaced. **M-135** (crash leaving `Apply Emblem`: `fn_3_12B14` walks the `pool->items` pointer array by `k * 4`, 8-byte
+  entries on LP64, and frees a straddling pointer) is being fixed (r300). **M-131** (story, the owner's save at chapter 9): the run opens a
+  different movie (first read at disc offset 0x2ce98ea4, 7 MiB), then 0 draws per frame on a black screen: port side first. The countdown digits
+  and the 0 km/h were one port bug, not a truncation (`imgaddr_audit.py`: 0 proved): `fn_1_106D30`, the ARQ callback of every JPEG frame of the
+  starting gantry, sets `lbl_1_bss_854B8.unk_10 = 0` before `OSCreateThread` and only the thread sets it back; the port created one detached
+  pthread of 256 KiB per call (ENOMEM after about 60). The port now reuses at most 32 workers (`4b67233`); to retest.
+- Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
+  216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 
 ## Platform hooks the port implements
 
