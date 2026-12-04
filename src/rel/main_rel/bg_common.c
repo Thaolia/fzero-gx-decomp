@@ -14,6 +14,7 @@
 
 extern f32 lbl_1_rodata_78E8[19];
 #include "fzgx_endian.h"
+#include "fzgx_numconv.h"
 /* The sprite models the light draws are GCMF models, big-endian in memory: the sphere centre (+8) and
  * radius (+0x14) are read through these (the plain accesses under MWCC). The host centre is a scratch
  * copy, consumed by the callee before the next call. */
@@ -2201,7 +2202,7 @@ void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
     offset = arg2;
     result = fn_1_5910();
 
-    value = (lbl_1_rodata_7960[0] * scale / offset + lbl_1_rodata_7A40[0]);
+    value = FZGX_F2S32(lbl_1_rodata_7960[0] * scale / offset + lbl_1_rodata_7A40[0]);
     count = fn_1_58C4();
     if (count <= 2) {
         lbl_8006DCA4();

@@ -216,7 +216,7 @@ extern u32 lbl_1_data_7C0;
 extern u8 lbl_1_bss_978[];
 extern u32 lbl_1_data_2B78;
 #include "dolphin/os/OSTime.h"
-extern u32 lbl_1_bss_D7C;
+extern u32 lbl_1_bss_D7C[10];
 extern u8 lbl_1_bss_DA4;
 extern char lbl_1_data_2C9C[20];
 extern char lbl_1_data_2CB0[31];

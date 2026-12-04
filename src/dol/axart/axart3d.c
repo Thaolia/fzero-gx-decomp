@@ -1,4 +1,6 @@
 #include "dolphin/axart.h"
+#include "dolphin/axart_lpf.h"
+#include "fzgx_numconv.h"
 
 extern u32 fn_80025EEC(void);
 
@@ -175,5 +177,39 @@ void AXART3DSound(AXART_3D *articulator) {
     articulator->itdR = __AXART3DItdR[hAngle];
     articulator->src = __AXART3DSrc[vAngle];
     articulator->pitch = articulator->closingSpeed / lbl_801A6B98;
-    articulator->attenuation = -3932160.0f * (articulator->dist / lbl_801A6B9C);
+    articulator->attenuation = FZGX_F2S32(-3932160.0f * (articulator->dist / lbl_801A6B9C));
 }
+
+#if VERSION == VERSION_PAL
+/* low-pass filter coefficient pairs (a0, b0) of the LPF articulator */
+static u16 lbl_8012D0D0[48] = {
+    0x6A09, 0x15F6, 0x6871, 0x178E, 0x6463, 0x1B9C,
+    0x5DB3, 0x224C, 0x5618, 0x29E7, 0x4D7A, 0x3285,
+    0x4367, 0x3C98, 0x3A5A, 0x45A5, 0x31C5, 0x4E3A,
+    0x2924, 0x56DB, 0x2244, 0x5DBB, 0x1C50, 0x63AF,
+    0x16C0, 0x693F, 0x1292, 0x6D6D, 0x0F18, 0x70E7,
+    0x0BF5, 0x740A, 0x09A9, 0x7656, 0x07CA, 0x7835,
+    0x0646, 0x79B9, 0x04ED, 0x7B12, 0x03F5, 0x7C0A,
+    0x032D, 0x7CD2, 0x027D, 0x7D82, 0x01FE, 0x7E01
+};
+
+void fn_8002A968(AXART_LPF *articulator, AXVPB *voice) {
+    u32 index;
+
+    if (articulator->pending == 0) {
+        return;
+    }
+    if (articulator->reset != 0) {
+        articulator->reset = 0;
+        voice->pb.lpf.on = 1;
+        voice->pb.lpf.yn1 = 0;
+        voice->sync |= 0x200000;
+    } else {
+        voice->sync |= 0x400000;
+    }
+    index = articulator->index * 2;
+    voice->pb.lpf.a0 = lbl_8012D0D0[index];
+    voice->pb.lpf.b0 = lbl_8012D0D0[index + 1];
+    articulator->pending = 0;
+}
+#endif

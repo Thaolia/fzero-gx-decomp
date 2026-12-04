@@ -253,15 +253,15 @@ typedef struct {
 } Fn1_14EF40Value;
 
 
-s16 fn_1_14EF40(void *arg0, void *arg1, void *arg2) {
+s16 fn_1_14EF40(int arg0, int arg1, int arg2) {
     Fn1_14EF40Value value;
     s16 accum;
 
-    fn_1_14E9E4( (int)(arg0), (Fn1_14EF40Value *)(&value));
+    fn_1_14E9E4(arg0, &value);
     accum = value.value;
-    fn_1_14E9E4( (int)(arg1), (Fn1_14EF40Value *)(&value));
+    fn_1_14E9E4(arg1, &value);
     accum = (accum + value.value);
-    fn_1_14E9E4( (int)(arg2), (Fn1_14EF40Value *)(&value));
+    fn_1_14E9E4(arg2, &value);
     return (accum + value.value);
 }
 /* fzgx:end fn_1_14EF40 */
@@ -343,6 +343,17 @@ s16 fn_1_14F090(s16 value, s16 occurrence) {
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/static_disp_record.h"
 #include "font.h"
+#include "rel/main_rel/data_str_at.h"
+
+#ifndef __MWERKS__
+/* The string block at lbl_1_data_43E78 is a run of separate retail objects (PAL and JP keep the USA offsets between them:
+ * 0x1388 to lbl_1_data_45200, 0x2428 to lbl_1_data_462A0); FZGX_DATA_STR names the object each string lies in. */
+FZGX_OWNER(lbl_1_data_451A8);
+FZGX_OWNER(lbl_1_data_45200);
+FZGX_OWNER(lbl_1_data_45204);
+FZGX_OWNER(lbl_1_data_462A0);
+FZGX_OWNER(lbl_1_data_462A4);
+#endif
 
 typedef struct {
     u32 v[8];
@@ -647,16 +658,16 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
                 if (current.value->handle[slot] == 0 && (base->flags & (1 << slot)) != 0) {
                     char buffer[0x20];
                     if (slot == 0)
-                        sprintf(buffer, data + 0x1338, ((table.values)[index]), slot);
+                        sprintf(buffer, FZGX_DATA_STR(data, 0x1338, lbl_1_data_451A8, 0x8), ((table.values)[index]), slot);
                     else
-                        sprintf(buffer, data + 0x1348, ((table.values)[index]), slot + 1);
+                        sprintf(buffer, FZGX_DATA_STR(data, 0x1348, lbl_1_data_451A8, 0x18), ((table.values)[index]), slot + 1);
                     current.value->handle[slot] = fn_1_12ADA0(buffer, current.value->object);
                     fn_1_8019C(((slot)[current.value->handle]));
                 }
             }
             {
                 char buffer[0x20];
-                sprintf(buffer, data + 0x135c, ((table.values)[index]));
+                sprintf(buffer, FZGX_DATA_STR(data, 0x135c, lbl_1_data_451A8, 0x2c), ((table.values)[index]));
                 fn_1_12A7C4(buffer, current.value->text, 0x320);
                 FZGX_FMI_SWAP(current.value->text);
             }
@@ -676,12 +687,12 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
 
     data = lbl_1_data_43E78;
     if (lbl_1_bss_6D82C == 0) {
-        fn_1_12AB38(data + 0x136c);
-        lbl_1_bss_6D82C = (uptr)fn_1_D3884(data + 0x1378);
-        fn_1_12AB38(data + 0x1388);
+        fn_1_12AB38(FZGX_DATA_STR(data, 0x136c, lbl_1_data_451A8, 0x3c));
+        lbl_1_bss_6D82C = (uptr)fn_1_D3884(FZGX_DATA_STR(data, 0x1378, lbl_1_data_451A8, 0x48));
+        fn_1_12AB38(FZGX_DATA_STR(data, 0x1388, lbl_1_data_45200, 0));
     }
 
-    fn_1_12AB38(data + 0x138c);
+    fn_1_12AB38(FZGX_DATA_STR(data, 0x138c, lbl_1_data_45204, 0));
 
     p1 = arg1;
     p0 = arg0;
@@ -691,7 +702,7 @@ void fn_1_14D8DC(u8 *arg0, u8 *arg1, s16 arg2) {
         p0 += 0x10;
     }
 
-    fn_1_12AB38(data + 0x1388);
+    fn_1_12AB38(FZGX_DATA_STR(data, 0x1388, lbl_1_data_45200, 0));
 }
 /* fzgx:end fn_1_14D8DC */
 
@@ -1097,7 +1108,7 @@ extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);
 extern u8 lbl_1_rodata_9CDC[1200];
-extern u8 *fn_1_14F608(void *arg0);
+extern u8 *fn_1_14F608(int arg0);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u8 lbl_1_rodata_A18C[450 * sizeof(void *)];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
@@ -1687,6 +1698,17 @@ void fn_1_14E5E4(void *arg0, s16 arg1, f32 arg2) {
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/static_disp_record.h"
 #include "font.h"
+#include "rel/main_rel/data_str_at.h"
+
+#ifndef __MWERKS__
+/* The string block at lbl_1_data_43E78 is a run of separate retail objects (PAL and JP keep the USA offsets between them:
+ * 0x1388 to lbl_1_data_45200, 0x2428 to lbl_1_data_462A0); FZGX_DATA_STR names the object each string lies in. */
+FZGX_OWNER(lbl_1_data_451A8);
+FZGX_OWNER(lbl_1_data_45200);
+FZGX_OWNER(lbl_1_data_45204);
+FZGX_OWNER(lbl_1_data_462A0);
+FZGX_OWNER(lbl_1_data_462A4);
+#endif
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/car_test.h"
 
@@ -2080,7 +2102,7 @@ extern void fn_80071718(void *arg0);
 extern void fn_800711A8(void *arg0);
 extern s16 fn_1_14F344(s16);
 extern u8 lbl_1_rodata_9CDC[1200];
-extern u8 *fn_1_14F608(void *arg0);
+extern u8 *fn_1_14F608(int arg0);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern u8 lbl_1_rodata_A18C[450 * sizeof(void *)];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
@@ -2455,8 +2477,8 @@ void fn_1_14E9E4(int arg0, void *arg1) {
     Fn1_14E9E4Blob buf;
 
     buf = *(Fn1_14E9E4Blob *)lbl_1_rodata_9CDC;
-    buf.entries[(s16)arg0].value = ((Fn1_14E9E4Entry *)fn_1_14F608( (void *)(int)(arg0)))->value;
-    fn_80008BA8( (void *)((u32)(arg1)), (void *)((u32)(&buf.entries[(s16)arg0])), 16);
+    buf.entries[(s16)arg0].value = ((Fn1_14E9E4Entry *)fn_1_14F608(arg0))->value;
+    fn_80008BA8( (void *)((uptr)(arg1)), (void *)((uptr)(&buf.entries[(s16)arg0])), 16);
 }
 /* fzgx:end fn_1_14E9E4 */
 
@@ -2478,22 +2500,22 @@ char * fn_1_14EA74(s16 arg0, char *arg1, s16 arg2) {
     local = *(const Fn1_14EA74Blob *)lbl_1_rodata_A18C;
     base = local.bytes;
     index = arg0 * (6 * sizeof(void *)) + arg2 * sizeof(void *);
-    if ((s16)fn_1_14FE48(*(void **)(base + index), (void *)(data + 0x2428)) < 2) {
-        sprintf(arg1, data + 0x242c,
-                fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 0, first));
+    if ((s16)fn_1_14FE48(*(void **)(base + index), (void *)(FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0))) < 2) {
+        sprintf(arg1, FZGX_DATA_STR(data, 0x242c, lbl_1_data_462A4, 0),
+                fn_1_14FDAC(*(void **)(base + index), (void *)(FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)), 0, first));
     } else {
         if (fn_1_14F344(arg0) == 0) {
-            fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 0, first);
-            fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 1, second);
+            fn_1_14FDAC(*(void **)(base + index), (void *)(FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)), 0, first);
+            fn_1_14FDAC(*(void **)(base + index), (void *)(FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)), 1, second);
             if (second[0] == 0x2d) {
-                sprintf(arg1, data + 0x2430, first, second);
+                sprintf(arg1, FZGX_DATA_STR(data, 0x2430, lbl_1_data_462A4, 0x4), first, second);
             } else {
-                sprintf(arg1, data + 0x2438, first, second);
+                sprintf(arg1, FZGX_DATA_STR(data, 0x2438, lbl_1_data_462A4, 0xc), first, second);
             }
         }
-        sprintf(arg1, data + 0x2438,
-                fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 0, first),
-                fn_1_14FDAC(*(void **)(base + index), (void *)(data + 0x2428), 1, second));
+        sprintf(arg1, FZGX_DATA_STR(data, 0x2438, lbl_1_data_462A4, 0xc),
+                fn_1_14FDAC(*(void **)(base + index), (void *)(FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)), 0, first),
+                fn_1_14FDAC(*(void **)(base + index), (void *)(FZGX_DATA_STR(data, 0x2428, lbl_1_data_462A0, 0x0)), 1, second));
     }
     return arg1;
 }

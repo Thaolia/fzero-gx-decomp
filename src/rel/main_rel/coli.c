@@ -11,6 +11,7 @@
 #include "mmu_addr.h"
 #include "mathutil_mtxA_translate_col.h"
 #include "fpscr_floorf.h"
+#include "fzgx_numconv.h"
 #include "layout_check.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
@@ -3009,8 +3010,8 @@ static s32 cell_index(ColiObject *cell, f32 x, f32 z) {
     s32 iz;
     s32 idx;
 
-    ix = fpscr_floorf((x - cell->x0) / cell->sx);
-    iz = fpscr_floorf((z - cell->z0) / cell->sz);
+    ix = FZGX_F2S32(fpscr_floorf((x - cell->x0) / cell->sx));
+    iz = FZGX_F2S32(fpscr_floorf((z - cell->z0) / cell->sz));
     if (ix < 0 || ix >= cell->columns) {
         idx = -1;
     } else if (iz < 0 || iz >= cell->rows) {
@@ -8478,8 +8479,8 @@ s32 fn_1_20A5C(Vec3 *pos, f32 *out_t) {
     single = COLI_HDR->unk_7D;
     best = -1;
     if (COLI_HDR->grid) {
-        ix = fpscr_floorf((pos->x - COLI_HDR->unk_C0) / COLI_HDR->unk_C8);
-        iz = fpscr_floorf((pos->z - COLI_HDR->unk_C4) / COLI_HDR->unk_CC);
+        ix = FZGX_F2S32(fpscr_floorf((pos->x - COLI_HDR->unk_C0) / COLI_HDR->unk_C8));
+        iz = FZGX_F2S32(fpscr_floorf((pos->z - COLI_HDR->unk_C4) / COLI_HDR->unk_CC));
         if (ix < 0) {
             ix = 0;
         } else if (ix > COLI_HDR->gridColumns - 1) {

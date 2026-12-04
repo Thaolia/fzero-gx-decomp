@@ -109,7 +109,12 @@ extern u8 lbl_3_bss_21960[4 * sizeof(StaticDispSet)];
 extern u8 lbl_3_bss_2437C[44];
 extern u32 lbl_3_bss_243A8[6];
 extern u32 lbl_3_bss_243C0[0x2070];
+#if FZGX_RETAIL_LAYOUT
 extern u32 lbl_3_bss_2C7C0[66624];
+#else
+#include "rel/customize/customize_slot.h"
+extern u32 lbl_3_bss_2C7C0[sizeof(struct CustomizeMachineSlots) / 4]; /* the four slots' pointers widen */
+#endif
 extern s16 lbl_3_bss_6D8C0[600];
 extern u32 lbl_3_bss_6DE20;
 extern u8 lbl_3_bss_7DB60[0x520];
@@ -8278,6 +8283,9 @@ s16 fn_3_83CC(void)
             else
                 fn_3_BD00(step, 0, (s16)(step * 5), 0x04000001);
         }
+#ifndef __MWERKS__
+        selected = 0; /* retail leaves a register value when the machine is not in the list */
+#endif
         for (i = 0; i < 41; i++) {
             if (fn_3_83CC__lbl_3_bss_20.machine == lbl_3_bss_7EBB0[i]) {
                 selected = i;
@@ -8298,7 +8306,11 @@ s16 fn_3_83CC(void)
     {
         s32 recordOffset = slot * 0x81C0;
         fn_80008BA8((u8 *)&lbl_3_bss_140 + recordOffset + 0x81A4, &fn_3_83CC__lbl_3_bss_20, 0x18);
+#ifdef __MWERKS__
         ((u8 (*)[1])((u8 *)&lbl_3_bss_140 + 0x10000))[recordOffset][-0x7E60] = fn_3_83CC__lbl_3_bss_20.machine;
+#else
+        *((u8 *)&lbl_3_bss_140 + recordOffset + 0x81A0) = fn_3_83CC__lbl_3_bss_20.machine;
+#endif
         if ((((lbl_1_bss_9F8[controller].unk_8) >> 11) & 1)) {
             result = 12;
             if (!!memcmp((uptr)lbl_3_bss_243C0, (uptr)((u8 *)&lbl_3_bss_140 + recordOffset), 0x81C0) == 1)

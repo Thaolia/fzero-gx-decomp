@@ -202,7 +202,7 @@ extern u32 lbl_1_data_7C0;
 extern void fn_1_15659C(void);
 extern u32 lbl_1_bss_978;
 #include "dolphin/os/OSTime.h"
-extern u32 lbl_1_bss_D7C;
+extern u32 lbl_1_bss_D7C[10];
 extern u8 lbl_1_bss_DA4;
 extern char lbl_1_data_2C9C[20];
 extern char lbl_1_data_2CB0[31];
@@ -952,6 +952,7 @@ FZGX_OWNER(lbl_1_bss_AA0);
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_21E4__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#undef fn_1_21E4__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_21E4__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_21E4__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
 #define fn_1_21E4__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
@@ -1378,17 +1379,23 @@ FZGX_OWNER(lbl_1_bss_CC0);
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_2F04__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#undef fn_1_2F04__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_2F04__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_2F04__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
 #define fn_1_2F04__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
 #endif
 #ifdef PROLOG_B_BSS_21E4
 /* compiled with fn_1_21E4's block: its .bss copies are the ones in scope */
+#undef fn_1_2F04__lbl_1_bss_990__fzgx_offset_8
 #define fn_1_2F04__lbl_1_bss_990__fzgx_offset_8 fn_1_21E4__lbl_1_bss_990__fzgx_offset_8
 #define fn_1_2F04__lbl_1_bss_9C8 fn_1_21E4__lbl_1_bss_9C8
+#undef fn_1_2F04__fzgx_obj_lbl_1_bss_9F8
 #define fn_1_2F04__fzgx_obj_lbl_1_bss_9F8 fn_1_21E4__fzgx_obj_lbl_1_bss_9F8
+#undef fn_1_2F04__fzgx_obj_lbl_1_bss_A48
 #define fn_1_2F04__fzgx_obj_lbl_1_bss_A48 fn_1_21E4__fzgx_obj_lbl_1_bss_A48
+#undef fn_1_2F04__fzgx_obj_lbl_1_bss_A88
 #define fn_1_2F04__fzgx_obj_lbl_1_bss_A88 fn_1_21E4__fzgx_obj_lbl_1_bss_A88
+#undef fn_1_2F04__fzgx_obj_lbl_1_bss_AA0
 #define fn_1_2F04__fzgx_obj_lbl_1_bss_AA0 fn_1_21E4__fzgx_obj_lbl_1_bss_AA0
 #endif
 #define PROLOG_B_BSS_2F04
@@ -1641,26 +1648,36 @@ FZGX_OWNER(lbl_1_bss_D58);
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_3308__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#undef fn_1_3308__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_3308__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_3308__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
 #define fn_1_3308__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
 #endif
 #ifdef PROLOG_B_BSS_21E4
 /* compiled with fn_1_21E4's block: its .bss copies are the ones in scope */
+#undef fn_1_3308__lbl_1_bss_990__fzgx_offset_8
 #define fn_1_3308__lbl_1_bss_990__fzgx_offset_8 fn_1_21E4__lbl_1_bss_990__fzgx_offset_8
 #define fn_1_3308__lbl_1_bss_9C8 fn_1_21E4__lbl_1_bss_9C8
+#undef fn_1_3308__fzgx_obj_lbl_1_bss_9F8
 #define fn_1_3308__fzgx_obj_lbl_1_bss_9F8 fn_1_21E4__fzgx_obj_lbl_1_bss_9F8
+#undef fn_1_3308__fzgx_obj_lbl_1_bss_A48
 #define fn_1_3308__fzgx_obj_lbl_1_bss_A48 fn_1_21E4__fzgx_obj_lbl_1_bss_A48
+#undef fn_1_3308__fzgx_obj_lbl_1_bss_A88
 #define fn_1_3308__fzgx_obj_lbl_1_bss_A88 fn_1_21E4__fzgx_obj_lbl_1_bss_A88
+#undef fn_1_3308__fzgx_obj_lbl_1_bss_AA0
 #define fn_1_3308__fzgx_obj_lbl_1_bss_AA0 fn_1_21E4__fzgx_obj_lbl_1_bss_AA0
 #endif
 #ifdef PROLOG_B_BSS_2F04
 /* compiled with fn_1_2F04's block: its .bss copies are the ones in scope */
 #define fn_1_3308__lbl_1_bss_BF0 fn_1_2F04__lbl_1_bss_BF0
+#undef fn_1_3308__fzgx_obj_lbl_1_bss_C70
 #define fn_1_3308__fzgx_obj_lbl_1_bss_C70 fn_1_2F04__fzgx_obj_lbl_1_bss_C70
 #define fn_1_3308__lbl_1_bss_CC0 fn_1_2F04__lbl_1_bss_CC0
+#undef fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4
 #define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4
+#undef fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38
 #define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38
+#undef fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68
 #define fn_1_3308__lbl_1_bss_CC0__fzgx_offset_68 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68
 #endif
 #define PROLOG_B_BSS_3308
@@ -1923,30 +1940,41 @@ FZGX_OWNER(lbl_1_bss_D58);
 #ifdef PROLOG_B_BSS_1304
 /* compiled with fn_1_1304's block: its .bss copies are the ones in scope */
 #define fn_1_3920__lbl_1_bss_978 fn_1_1304__lbl_1_bss_978
+#undef fn_1_3920__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_3920__lbl_1_bss_978__fzgx_offset_4 fn_1_1304__lbl_1_bss_978__fzgx_offset_4
 #define fn_1_3920__lbl_1_bss_980 fn_1_1304__lbl_1_bss_980
 #define fn_1_3920__lbl_1_bss_990 fn_1_1304__lbl_1_bss_990
 #endif
 #ifdef PROLOG_B_BSS_21E4
 /* compiled with fn_1_21E4's block: its .bss copies are the ones in scope */
+#undef fn_1_3920__lbl_1_bss_990__fzgx_offset_8
 #define fn_1_3920__lbl_1_bss_990__fzgx_offset_8 fn_1_21E4__lbl_1_bss_990__fzgx_offset_8
 #define fn_1_3920__lbl_1_bss_9C8 fn_1_21E4__lbl_1_bss_9C8
+#undef fn_1_3920__fzgx_obj_lbl_1_bss_9F8
 #define fn_1_3920__fzgx_obj_lbl_1_bss_9F8 fn_1_21E4__fzgx_obj_lbl_1_bss_9F8
+#undef fn_1_3920__fzgx_obj_lbl_1_bss_A48
 #define fn_1_3920__fzgx_obj_lbl_1_bss_A48 fn_1_21E4__fzgx_obj_lbl_1_bss_A48
+#undef fn_1_3920__fzgx_obj_lbl_1_bss_A88
 #define fn_1_3920__fzgx_obj_lbl_1_bss_A88 fn_1_21E4__fzgx_obj_lbl_1_bss_A88
+#undef fn_1_3920__fzgx_obj_lbl_1_bss_AA0
 #define fn_1_3920__fzgx_obj_lbl_1_bss_AA0 fn_1_21E4__fzgx_obj_lbl_1_bss_AA0
 #endif
 #ifdef PROLOG_B_BSS_2F04
 /* compiled with fn_1_2F04's block: its .bss copies are the ones in scope */
 #define fn_1_3920__lbl_1_bss_BF0 fn_1_2F04__lbl_1_bss_BF0
+#undef fn_1_3920__fzgx_obj_lbl_1_bss_C70
 #define fn_1_3920__fzgx_obj_lbl_1_bss_C70 fn_1_2F04__fzgx_obj_lbl_1_bss_C70
 #define fn_1_3920__lbl_1_bss_CC0 fn_1_2F04__lbl_1_bss_CC0
+#undef fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4
 #define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_4
+#undef fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38
 #define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_38
+#undef fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68
 #define fn_1_3920__lbl_1_bss_CC0__fzgx_offset_68 fn_1_2F04__lbl_1_bss_CC0__fzgx_offset_68
 #endif
 #ifdef PROLOG_B_BSS_3308
 /* compiled with fn_1_3308's block: its .bss copies are the ones in scope */
+#undef fn_1_3920__lbl_1_bss_D58__fzgx_offset_0
 #define fn_1_3920__lbl_1_bss_D58__fzgx_offset_0 fn_1_3308__lbl_1_bss_D58__fzgx_offset_0
 #endif
 #define PROLOG_B_BSS_3920

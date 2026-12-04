@@ -21,8 +21,6 @@ extern unsigned long lbl_801A664C[];
  * curve index, the sample-rate converter type and low-pass filter of a note, PCM loop ends, link reset of mono voices).
  * USA/JP expand to the original text. */
 #if VERSION == VERSION_PAL
-extern void fn_8002424C(void *voice, const u16 *lpf); /* AXSetVoiceLpf (PAL only) */
-
 /* Index into the left/right curve tables: level / 4, minus one only above 15 (USA: level / 4 - 1). */
 static inline u32 fzgx_pal_curve_idx(s16 level) {
     u8 idx = level / 4;
@@ -34,20 +32,24 @@ static inline u32 fzgx_pal_curve_idx(s16 level) {
 }
 
 static inline void fzgx_pal_set_lpf(void *voice, const SndNote *note) {
-    u16 lpf[4];
-    s32 i;
+#ifdef __MWERKS__
+    fn_8002424C((AXVPB *)voice, (const AXPBLPF *)note->lpf);
+#else
+    /* the note holds the filter as big-endian halfwords; the host AXPB is in host order */
+    AXPBLPF lpf;
 
-    for (i = 0; i < 4; i++) {
-        lpf[i] = FZGX_BE16_LOAD(&note->lpf[i]);
-    }
-    fn_8002424C(voice, lpf);
+    lpf.on = FZGX_BE16_LOAD(&note->lpf[0]);
+    lpf.yn1 = FZGX_BE16_LOAD(&note->lpf[1]);
+    lpf.a0 = FZGX_BE16_LOAD(&note->lpf[2]);
+    lpf.b0 = FZGX_BE16_LOAD(&note->lpf[3]);
+    fn_8002424C((AXVPB *)voice, &lpf);
+#endif
 }
 
 #define SND_CURVE_IDX(level) fzgx_pal_curve_idx(level)
-/* PAL retail stores the auxiliary sends in 16.16 fixed point (`slwi 16` before the voice+0x9C/0xA8 stores in PAL's fn_8005DF28)
- * and its AXARTServiceSound shifts them back (`srawi 16` -> MIXSetAuxA/B). The AXART the host builds for PAL is the USA
- * one (no shift), so the shift stays off until axart.c has its PAL branch: replace this by ((x) << 16) together with it. */
-#define SND_AUX_LEVEL(x) (x)
+/* PAL retail stores the auxiliary sends in 16.16 fixed point (`slwi 16` before the voice+0x9C/0xA8 stores in PAL's fn_8005DF28);
+ * its AXARTAddSound/AXARTServiceSound shift them back (`srawi 16`, dolphin/axart_lpf.h). */
+#define SND_AUX_LEVEL(x) ((x) << 16)
 #define SND_SRC_TYPE(note) ((note)->unk_2F)
 #define SND_SET_LPF(voice, note) fzgx_pal_set_lpf(voice, note)
 #define SND_LOOP_END(usa, pal) (pal)

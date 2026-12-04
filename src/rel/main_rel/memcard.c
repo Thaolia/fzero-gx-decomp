@@ -2913,6 +2913,9 @@ void fn_1_AA6D8(u8 kind, u8 slot, MemcardRequest *param) {
     if (param->unk_0 == 1) {
         slot = 0;
     }
+#ifndef __MWERKS__
+    entry = &lbl_1_bss_71810; /* retail leaves a register value for a slot outside 0..4 */
+#endif
     switch (slot) {
     case 0:
     case 1:
@@ -10568,7 +10571,12 @@ fn_1_4A0D8((void *)(((StrRow_1_B6B28 *)(((u8 *)lbl_1_data_3B74C))) [subs[cardmas
 fn_1_AAB98_Obj *w;
 fn_1_496FC(320.0f , 120.0f );
 fn_1_4A0D8((void *)(((StrRow_1_B6B28 *)(((u8 *)lbl_1_data_3B74C))) [ids[0]][lbl_801A66B4]));
+#ifdef __MWERKS__
 w = lbl_1_bss_716C8 [cardmask - 1].unk_24;
+#else
+/* cardmask is 3 here: retail indexes the third record, which lies in lbl_1_bss_71810 (the word it reads is a CARDFileInfo length). Each text block shows one card: its own record. */
+w = lbl_1_bss_716C8 [0].unk_24;
+#endif
 if (!(w->unk_8 & 4)) {
 fn_1_496FC(320.0f , 200.0f );
 if (subs[0] != -1) {
@@ -10577,7 +10585,11 @@ fn_1_4A0D8((void *)(((StrRow_1_B6B28 *)(((u8 *)lbl_1_data_3B74C))) [subs[0]][lbl
 }
 fn_1_496FC(320.0f , 280.0f );
 fn_1_4A0D8((void *)(((StrRow_1_B6B28 *)(((u8 *)lbl_1_data_3B74C))) [ids[1]][lbl_801A66B4]));
+#ifdef __MWERKS__
 w = lbl_1_bss_716C8 [cardmask - 1].unk_24;
+#else
+w = lbl_1_bss_716C8 [1].unk_24;
+#endif
 if (!(w->unk_8 & 4)) {
 fn_1_496FC(320.0f , 360.0f );
 if (subs[1] != -1) {
@@ -10736,7 +10748,7 @@ int fn_1_B7EC4(int index) {
 
 /* fzgx:begin fn_1_B7EF8 */
 /* VIEWS */
-#define lbl_1_bss_718B9 (*(u8 (*)[7])&lbl_1_bss_718B9)
+#define lbl_1_bss_718B9 (*(u8 (*)[1])&lbl_1_bss_718B9)
 // fn_1_B7EF8: Load and return first byte from lbl_1_bss_718B9
 
 s32 fn_1_B7EF8(void) {
@@ -11109,7 +11121,7 @@ int fn_1_B88C4(void) {
 
 /* fzgx:begin fn_1_B8E84 */
 /* VIEWS */
-#define lbl_1_bss_7733C (*(u32 (*)[17])&lbl_1_bss_7733C)
+#define lbl_1_bss_7733C (*(u32 (*)[2])&lbl_1_bss_7733C)
 void fn_1_B8E84(s32 card, u8 *out_flags, u32 *out_a, u32 *out_b) {
     *out_flags = (1 << card) & lbl_1_bss_7733C[lbl_1_bss_77339];
     *out_a = lbl_1_bss_716C8[lbl_1_bss_77339].unk_3C;
@@ -13542,7 +13554,7 @@ void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 
 
 /* fzgx:begin fn_1_C0374 */
 /* VIEWS */
-#define lbl_1_bss_7AB90 (*(u32 (*)[36])&lbl_1_bss_7AB90)
+#define lbl_1_bss_7AB90 (*(u32 (*)[1])&lbl_1_bss_7AB90)
 /* fzgx-allow: S2 pool primer sink */
 
 void fn_1_C0374(s32 arg0, s32 arg1, f32 value, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, f32 unused) {
@@ -13650,6 +13662,9 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
     buf = lbl_1_bss_7A380[0];
     OSTicksToCalendarTime(OSGetTime(), (void *)&ct);
 
+#ifndef __MWERKS__
+    size2 = 0; /* retail leaves a register value for another request kind */
+#endif
     switch (req->unk_10) {
     case 2:
         sprintf(date, (const char *)"%02d/%02d/%02d %02d:%02d", ct.year % 100, ct.mon + 1, ct.mday, ct.hour, ct.min);
@@ -14035,6 +14050,9 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	file->time = lbl_1_bss_7AB90;
 	strncpy((char *)file->name, lbl_1_bss_7AB94, 0x20);
 
+#ifndef __MWERKS__
+		val = 0; /* retail leaves a register value for another file type */
+#endif
 	if (file->type == 2) {
 		val = 0x3EA8;
 	} else if (4 == file->type) {
@@ -14067,6 +14085,10 @@ void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2) {
         fn_1_46B4((int)lbl_801A6410, arg1->info, (void *)"memcard.c", 0x32F8);
         arg1->info = 0;
     }
+#ifndef __MWERKS__
+    idx = 0; /* retail leaves register values when arg1 is in neither list */
+    which = 0;
+#endif
     for (i = 0; i < 127; i++) {
         if (&lbl_1_bss_77380[0][i] == arg1) {
             idx = i;
@@ -14663,7 +14685,7 @@ s32 fn_1_C24A4(void) {
 /* VIEWS */
 #define lbl_1_bss_718C0 (*(Obj_1_bss_718C0 *)&lbl_1_bss_718C0)
 #define lbl_1_bss_718E0 (*(Obj_1_bss_718E0 *)&lbl_1_bss_718E0)
-#define lbl_1_bss_772C8 (*(u8 (*)[66])&lbl_1_bss_772C8)
+#define lbl_1_bss_772C8 (*(u8 (*)[0x40])&lbl_1_bss_772C8)
 /* the 0x20-byte entries of the block lbl_1_bss_718C0.unk_0 points to; unk_10 is s16 like the table copied into it */
 
 // Sets the save block's defaults: clears it, then copies in the game's controller options, the button settings

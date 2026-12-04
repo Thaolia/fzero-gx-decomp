@@ -1,5 +1,6 @@
 #include "types.h"
 #include "mmu_addr.h"
+#include "fzgx_numconv.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_san.h"
@@ -557,9 +558,9 @@ void fn_1_D7C44(LigEvt *arg0) {
 	memset(&obj, 0, 0x40);
 	lbl_8006DB74(obj.mtx);
 	obj.width = 0.70710677f * src->unk_24;
-	obj.color.bytes[0] = scale_to_byte((u8)src->unk_18, 1.0f);
-	obj.color.bytes[1] = scale_to_byte((u8)src->unk_1c, 1.0f);
-	obj.color.bytes[2] = scale_to_byte((u8)src->unk_20, 1.0f);
+	obj.color.bytes[0] = scale_to_byte((u8)FZGX_F2S32(src->unk_18), 1.0f);
+	obj.color.bytes[1] = scale_to_byte((u8)FZGX_F2S32(src->unk_1c), 1.0f);
+	obj.color.bytes[2] = scale_to_byte((u8)FZGX_F2S32(src->unk_20), 1.0f);
 	obj.color.bytes[3] = 0xFF;
 	obj.flags |= 2;
 	obj.height = 2.0 * obj.width;

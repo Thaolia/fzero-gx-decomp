@@ -121,7 +121,11 @@ s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback) {
     CARDControl *card;
     u16 *fat;
     u16 nextBlock;
+#ifdef __MWERKS__
     card = card = &lbl_80177960[chan];
+#else
+    card = &lbl_80177960[chan];
+#endif
     if (!card->attached) {
         return -3;
     }

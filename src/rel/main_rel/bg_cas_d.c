@@ -10,6 +10,7 @@
 #include "lc_mtx.h"
 #include "fzgx_endian.h"
 #include "mmu_addr.h"
+#include "fzgx_numconv.h"
 #include "rel/main_rel/bg_cas_d_work.h"
 
 
@@ -1085,7 +1086,7 @@ void fn_1_FFC60(BgCasDWork *arg0) {
         *(f32 *)((u8 *)v2 + 40) = *(f32 *)((u8 *)v2 + 44);
         t5 = fn_1_584AC();
         --v11;
-        *(u32 *)((u8 *)v2 + 48) = (s32)(v8 * ((f32)(u32)(t5 & 0xFFFF) / v3));
+        *(u32 *)((u8 *)v2 + 48) = FZGX_F2S32(v8 * ((f32)(u32)(t5 & 0xFFFF) / v3));
         v2 = (u8 *)v2 + sizeof(BgCasDSpark);
     } while (v11 > 0);
 }

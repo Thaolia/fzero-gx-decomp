@@ -227,7 +227,9 @@ typedef struct {
     u32 flags;
     u32 pad_34;
     u32 color;
-    u8 pad_3C[0x1C];
+    u8 pad_3C[0xC];
+    void *pad_48[3];
+    u32 pad_54;
 } FontPkt;
 
 typedef struct {
@@ -243,8 +245,10 @@ typedef struct {
     u8  f38;
     u8  f39;
     u8  f3A;
-    u8  f3B[0x15];
-    u32 f50;
+    u8  f3B[0xD];
+    void *f48;
+    void *f4C;
+    uptr f50;
     u32 f54;
 } fn_1_141360_Pkt;
 
@@ -1090,7 +1094,7 @@ extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
 extern u16 fn_1_A5DB0(void);
 extern u16 fn_1_A5D88(void);
-extern void fn_1_138144(s32 arg0, s32 arg1);
+extern void fn_1_138144(sptr arg0, s32 arg1);
 extern void fn_1_13C5EC(u8 arg0);
 extern const f32 lbl_1_rodata_8DBC;
 extern const f32 lbl_1_rodata_8DCC;
@@ -1513,14 +1517,14 @@ void fn_1_133BD8(void) {
 /* fzgx:end fn_1_133BD8 */
 
 /* fzgx:begin fn_1_133DBC */
-void fn_1_133DBC(void* arg0) {
-    fn_1_133E04( (s32)(void*)(arg0), 0);
+void fn_1_133DBC(s32 arg0) {
+    fn_1_133E04(arg0, 0);
 }
 /* fzgx:end fn_1_133DBC */
 
 /* fzgx:begin fn_1_133DE0 */
-void fn_1_133DE0(void* arg0) {
-    fn_1_133E04( (s32)(void*)(arg0), 1);
+void fn_1_133DE0(s32 arg0) {
+    fn_1_133E04(arg0, 1);
 }
 /* fzgx:end fn_1_133DE0 */
 
@@ -1626,7 +1630,9 @@ typedef struct {
     u32 a[5];
     f32 alpha;
     u32 flags;
-    u32 b[7];
+    u32 b[5];
+    void *pixels;
+    void *secondary;
     void (*callback)(void *, void *);
     f32 user;
 } PanelPacket;
@@ -1765,18 +1771,18 @@ void fn_1_1375C0(u32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
 
 /* fzgx:begin fn_1_1380F0 */
 void fn_1_1380F0(void* arg0) {
-    fn_1_138144( (s32)(void*)(arg0), lbl_1_bss_8B3A0.unk_94 & 0x40000000);
+    fn_1_138144( (sptr)(void*)(arg0), lbl_1_bss_8B3A0.unk_94 & 0x40000000);
 }
 /* fzgx:end fn_1_1380F0 */
 
 /* fzgx:begin fn_1_138120 */
 void fn_1_138120(void* arg0) {
-    fn_1_138144( (s32)(void*)(arg0), 0);
+    fn_1_138144( (sptr)(void*)(arg0), 0);
 }
 /* fzgx:end fn_1_138120 */
 
 /* fzgx:begin fn_1_138144 */
-void fn_1_138144(s32 arg0, s32 arg1) {
+void fn_1_138144(sptr arg0, s32 arg1) {
     FontPkt p;
     s32 v0;
     f32 f31;
@@ -1792,10 +1798,10 @@ void fn_1_138144(s32 arg0, s32 arg1) {
         fn_1_49590(lbl_1_rodata_85F0);
         fn_1_495B0(0x80000000);
     }
-    f31 = fn_1_4B068( (const char *)(s32)(arg0));
+    f31 = fn_1_4B068( (const char *)(sptr)(arg0));
     if ((*((s32 *)&lbl_801A66B4)) != 5 && f31 > lbl_1_rodata_86F8) {
         fn_1_4955C(lbl_1_rodata_8B64, lbl_1_rodata_8B5C);
-        f31 = fn_1_4B068( (const char *)(s32)(arg0));
+        f31 = fn_1_4B068( (const char *)(sptr)(arg0));
     }
     f31 = f31 + lbl_1_rodata_86D0;
     f30 = (lbl_801A66A0 % (s32)f31);
@@ -2309,7 +2315,7 @@ void fn_1_141360(u32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
     pkt.f39 = (v * tbl.e[(u8)idx].b);
     pkt.f3A = (v * tbl.e[(u8)idx].c);
     pkt.f30 = 0x4000000 + 0xA;
-    pkt.f50 = (u32)&fn_1_52718;
+    pkt.f50 = (uptr)fn_1_52718;
     fn_1_4F734( (FontDrawPacket*)(fn_1_141360_Pkt *)(&pkt));
 }
 #pragma opt_propagation reset

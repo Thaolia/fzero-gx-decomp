@@ -47,6 +47,11 @@ line, never listed):
   N-div    signed integer `/` whose divisor is not a nonzero constant and is not tested before; MEDIUM when the
            dividend can be negative (a signed variable). `%`, unsigned and guarded divisions are LOW.
   N-ovf    a signed overflow test written with the wrapped sum (`a + b < a`): the optimizer removes it. HIGH.
+  Every N-f2i row carries its recipe (`=> FZGX_F2S32(...)` or `(u8)FZGX_F2S32(...)`, with the include to add);
+  `--fix-list` prints the exact `file:line:col old -> new` edits. The summary counts the sites already converted
+  (`converted N`) and checks that every file spelling FZGX_F2S32 includes fzgx_numconv.h (`[N-include]` rows) before
+  its first use. A store to a u8/u16 is neutral under MWCC; a return, or a function whose schedule shifts, may not
+  be (measure with unitcheck; the device is `#ifdef __MWERKS__ plain #else portable #endif`; first try to prove the source bounded).
   N-abs    abs/labs/__abs of a signed 32-bit value (LOW: both targets return INT_MIN).
   N-libm   a call to a libm function or memcmp/qsort (`--libm`, LOW, listing only).
   N-const  a constant float expression out of the destination's range (MEDIUM).
@@ -61,11 +66,12 @@ Validation: the 0 km/h chain (`--only enemy_ctrl_b.c` reports fn_1_CADC4 and fn_
 note naming coli_b.c fn_1_289B4); counts per rank in the summary line.
 
 Usage (from the repository root):
-  python3 tools/portable/numconv_audit.py [--only SUBSTR] [--rev REV] [--all] [--libm] [--jobs N]
+  python3 tools/portable/numconv_audit.py [--only SUBSTR] [--rev REV] [--all] [--libm] [--fix-list] [--jobs N]
         [--json OUT] [--md OUT] [--raw OUT.pickle | --from-raw IN.pickle] [FILE.c ...]
   --help          this text (no scan)
   --only SUBSTR   report findings whose file, function or text contains SUBSTR (the whole tree is still parsed)
   --rev REV       parse a git revision of src/ and include/ (validation on a pre-fix text); skips the scan cache
+  --fix-list      print `file:line:col  old  ->  new` for every listed N-f2i row that has a portable spelling (no edit)
   --all           also print LOW rows (the JSON/Markdown outputs always hold every class except LOW counted rows)
   --raw/--from-raw  save the per-file facts / rank again without parsing (a whole-tree parse takes minutes)
 The per-file facts are cached in .fzgx/portable/scan_cache (_clang.job_cached): a second run is instant.
@@ -511,11 +517,63 @@ def visit(node, parents, fn, out, path, st):
     parents.pop()
 
 
+def src_of(node, st):
+    """Source text of a cursor's extent in the file being parsed (None when the extent lies in another file)."""
+    e = node.extent
+    if e.start.file is None or str(Path(e.start.file.name).resolve()) != st["root"]:
+        return None
+    return st["src"][e.start.offset:e.end.offset].decode("utf-8", "replace")
+
+
+def unparen(s):
+    """`(x)` -> `x` when one balanced pair wraps the whole text."""
+    s = s.strip()
+    if s.startswith("(") and s.endswith(")"):
+        depth = 0
+        for i, ch in enumerate(s):
+            depth += ch == "("
+            depth -= ch == ")"
+            if depth == 0 and i < len(s) - 1:
+                return s
+        return s[1:-1].strip()
+    return s
+
+
 def row(cls, node, fn, path, **kw):
     d = dict(cls=cls, file=path, line=node.location.line, col=node.location.column, fn=fn.fd.spelling if fn else "",
              text=text(node))
     d.update(kw)
     return d
+
+
+def edit_of(node, inner, explicit, d, st):
+    """The textual edit that makes the conversion portable, or None: FZGX_F2S32(x) for a signed word; `(u8)FZGX_F2S32(x)`
+    for an unsigned u8/u16; nothing for u32, s8/s16 and 64-bit integers (include/fzgx_numconv.h covers 32-bit words).
+    `old`/`new` are source texts (`exact`: the extent text and the parsed tokens agree, so the edit can be applied
+    by hand; False inside a macro expansion: edit the macro or its argument)."""
+    size, signed = d[1], d[2]
+    if size == 4 and signed:
+        narrow = None
+    elif size < 4 and not signed:
+        narrow = node.type.spelling
+    else:
+        return None
+    cur = src_of(inner, st)
+    whole = src_of(node, st)
+    if cur is None or whole is None:
+        return dict(old=None, new=None, exact=False)
+    cur = cur.strip()
+    call_ = "FZGX_F2S32(%s)" % unparen(cur)
+    if narrow is None:
+        old, new = (whole.strip() if explicit else cur), call_
+        full = call_
+    else:
+        # an explicit `(u8)` keeps its cast: only the operand is wrapped
+        old, new = cur, (call_ if explicit else "(%s)%s" % (narrow, call_))
+        full = "(%s)%s" % (narrow, call_)
+    tk = re.sub(r"\s+", "", " ".join(t.spelling for t in inner.get_tokens()))
+    exact = re.sub(r"\s+", "", cur) == tk
+    return dict(old=old, new=new, full=full, exact=exact)
 
 
 def conv(node, parents, fn, out, path, st):
@@ -542,7 +600,7 @@ def conv(node, parents, fn, out, path, st):
         var_sink = [x for x, st_ in (("display", v in fn.disp), ("index", v in fn.index)) if st_]
     out.append(row("N-f2i", node, fn, path, dest=node.type.spelling, dsize=d[1], dsigned=d[2], src=text(inner, 70),
                    srctype=inner.type.spelling, explicit=explicit, facts=f, sink=sink, var_sink=var_sink,
-                   guarded=guarded, divguard=divguard))
+                   guarded=guarded, divguard=divguard, edit=edit_of(node, inner, explicit, d, st)))
 
 
 def binary(node, parents, fn, out, path, st):
@@ -623,7 +681,9 @@ def binary(node, parents, fn, out, path, st):
 
 def call(node, parents, fn, out, path, st):
     name = callee(node)
-    if name in ABS:
+    if name == "fzgx_f2s32":
+        st["converted"] += 1
+    elif name in ABS:
         ks = kids(node)[1:] if len(kids(node)) > 1 else []
         if ks:
             t = tinfo(ks[0].type)
@@ -640,8 +700,9 @@ def per_file(job):
     except Exception as ex:   # noqa: BLE001
         return {"path": display, "error": repr(ex)}
     out = []
-    st = dict(errors=0)
     root = str(Path(path).resolve())
+    srcb = Path(path).read_bytes()
+    st = dict(errors=0, converted=0, root=root, src=srcb)
     members = defaultdict(list)    # float members assigned from a NaN-prone expression: name -> [(line, text, fn)]
     accessors = {}                 # function name -> member its float result reads (`return tbl[i].unk_17C;`)
     for fd in tu.cursor.get_children():
@@ -672,7 +733,14 @@ def per_file(job):
             fn = None
             parents = []
             visit(fd, parents, fn, out, display, st)
-    return {"path": display, "rows": out, "members": dict(members), "accessors": accessors, "errors": st["errors"], "err_msg": st.get("err_msg")}
+    # FZGX_F2S32 users must include include/fzgx_numconv.h, and before the first use (blocks are compiled in order)
+    lines = srcb.decode("utf-8", "replace").splitlines()
+    use = next((n for n, ln in enumerate(lines, 1) if re.search(r"\bFZGX_F2S32\b", ln)
+                and not re.match(r"\s*(//|/\*|\*)", ln)), 0)
+    inc = next((n for n, ln in enumerate(lines, 1) if re.match(r'\s*#\s*include\s*[<"]fzgx_numconv\.h[>"]', ln)), 0)
+    via = any(Path(i.include.name).name == "fzgx_numconv.h" for i in tu.get_includes())
+    return {"path": display, "rows": out, "members": dict(members), "accessors": accessors, "errors": st["errors"],
+            "err_msg": st.get("err_msg"), "converted": st["converted"], "use": use, "inc": inc, "via": via}
 
 
 per_file = _clang.job_cached(per_file)
@@ -827,8 +895,39 @@ def rank_f2i_core(r, link):
 
 
 ARGV = list(sys.argv)
+FIX_LIST = "--fix-list" in ARGV
 ALL = "--all" in ARGV
 LIBM_FLAG = "--libm" in ARGV
+
+
+def recipe(r):
+    """What to write for an N-f2i row, as a one-line hint (empty when the class needs none)."""
+    if r["cls"] != "N-f2i":
+        return ""
+    e = r.get("edit")
+    if not e:
+        if r["cls"] == "N-const" or r["rank"] == "SAME":
+            return ""
+        return "no FZGX_F2S32 form (%s): fold or clamp by hand" % r["dest"]
+    new = e.get("full") or "FZGX_F2S32(%s)" % r["src"]
+    return "%s  [#include \"fzgx_numconv.h\"; unitcheck: a u8/u16 store is neutral under MWCC, a return or a long " \
+        "schedule may not be (then the device: #ifdef __MWERKS__ the plain conversion #else portable #endif)]" % new
+
+
+def include_check(results):
+    """Files that spell FZGX_F2S32 must include fzgx_numconv.h themselves, before the first use."""
+    bad = []
+    for x in results:
+        use, inc = x.get("use"), x.get("inc")
+        if not use:
+            continue
+        if not inc and not x.get("via"):
+            bad.append("%s:%d uses FZGX_F2S32 but never includes fzgx_numconv.h" % (x["path"], use))
+        elif not inc:
+            bad.append("%s:%d uses FZGX_F2S32, includes fzgx_numconv.h only through another header" % (x["path"], use))
+        elif inc > use:
+            bad.append("%s:%d uses FZGX_F2S32 before the include at line %d" % (x["path"], use, inc))
+    return sorted(bad)
 
 
 def opt(name, default=None):
@@ -847,7 +946,7 @@ def main():
             skip = False
         elif a == "--only":
             skip = True
-        elif a not in ("--all", "--libm"):
+        elif a not in ("--all", "--libm", "--fix-list"):
             cleaned.append(a)
     sys.argv[:] = cleaned
     rev = opt("--rev")
@@ -899,16 +998,37 @@ def main():
     kept = [r for r in findings if r["rank"] in ("HIGH", "MEDIUM") or
             (r["rank"] == "LOW" and (ALL or (r["cls"] == "N-libm" and show_libm)))]
     errors = sum(x.get("errors", 0) for x in results)
+    converted = sum(x.get("converted", 0) for x in results)
+    # the recipe for the opaque N-f2i rows; `--fix-list` prints the exact textual edit
     for r in kept:
-        print("[%s %s] %s:%d %s: %s  | %s" % (r["cls"], r["rank"], r["file"], r["line"], r["fn"], r["text"], r["why"]))
-    summary = "%d finding(s) listed of %d: %s%s" % (
-        len(kept), len(findings), ", ".join("%s %s %d" % (c, k, n) for (c, k), n in sorted(cnt.items())),
+        r["recipe"] = recipe(r)
+    for r in kept:
+        print("[%s %s] %s:%d %s: %s  | %s%s" % (r["cls"], r["rank"], r["file"], r["line"], r["fn"], r["text"], r["why"],
+                                              ("  => " + r["recipe"]) if r["recipe"] else ""))
+    badinc = [m for m in include_check(results) if not only or only in m]
+    for msg in badinc:
+        print("[N-include] " + msg)
+    if FIX_LIST:
+        print("# fix list (nothing is edited; `old` is the source text, `new` the portable spelling, include "
+              "\"fzgx_numconv.h\" once at the top of the file):")
+        for r in kept:
+            e = r.get("edit")
+            if r["cls"] != "N-f2i" or not e:
+                continue
+            tag = "" if e["exact"] else "   [inside a macro or spelled differently: edit by hand]"
+            print("%s:%d:%d  %s  ->  %s%s" % (r["file"], r["line"], r["col"], e["old"] or r["src"], e["new"] or "-", tag))
+    users = sum(1 for x in results if x.get("use"))
+    summary = "%d finding(s) listed of %d: %s; converted %d (FZGX_F2S32 sites already in the tree, %d file(s) use it, " \
+        "include check %s)%s" % (
+        len(kept), len(findings), ", ".join("%s %s %d" % (c, k, n) for (c, k), n in sorted(cnt.items())), converted, users,
+        ("%d problem(s)" % len(badinc)) if badinc else "ok",
         ("; %d node(s) skipped on errors" % errors) if errors else "")
     print(summary)
     outrows = []
     for r in kept:
         outrows.append(dict(cls=r["cls"], rank=r["rank"], file=r["file"], line=r["line"], fn=r["fn"], text=r["text"],
-                            why=r["why"], msg=r["why"] + " | " + r["text"]))
+                            why=r["why"], msg=r["why"] + " | " + r["text"], recipe=r.get("recipe") or "",
+                            edit=r.get("edit")))
     if opt("--json"):
         Path(opt("--json")).write_text(json.dumps(outrows, indent=1))
     if opt("--md"):

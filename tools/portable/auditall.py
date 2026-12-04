@@ -288,6 +288,12 @@ def ad_numconv(d):
               sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low"}), r.get("line")) for r in d]
 
 
+def ad_extsize(d):
+    return [F(r["kind"], r["file"], r["sym"],
+              f"declared {r['declared']} ({r['dsize']}) defined {r['defined']} ({r['defsize']}) {'; '.join(r['notes'])}",
+              {"bad": "high", "medium": "med", "info": "info"}[r["verdict"]], r.get("line")) for r in d]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -314,17 +320,18 @@ TOOLS = {
     "localinit": ("localinit_audit.py", [], ad_localinit, "pos"),
     "padptr": ("padptr_audit.py", [], ad_padptr, None),
     "numconv": ("numconv_audit.py", [], ad_numconv, None),
+    "extsize": ("extsize_audit.py", [], ad_extsize, None),
     "twin": ("twin_audit.py", [], ad_twin, None),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
 # scripts a tool imports besides _clang.py: part of its cache fingerprint
-DEPS = {"rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"], "padptr": ["padview_audit.py"]}
+DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"], "padptr": ["padview_audit.py"]}
 # audits whose own command line has no --jobs (argparse would reject it)
 NO_JOBS = {"twin"}
 # slowest first so that the pool stays full
 ORDER = ["libembed", "localinit", "lp64", "byteorder", "padview", "rawoff", "view", "trunc", "race", "blobstruct", "overlay",
          "blobword", "handle", "stride", "evalorder", "fnptr", "hdr", "decl", "copy", "stack", "wordrec", "ptralloc",
-         "rodata", "padptr", "numconv", "twin", "gccall"]
+         "rodata", "padptr", "numconv", "extsize", "twin", "gccall"]
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
@@ -347,6 +354,11 @@ SEEDS = [
      "listed under Pending"),
     ("race", ".", ".", None, "known", "cae9ebf7 (r155): the 57 R-unlocked rows are the post-fix report of the race "
      "sweep (voice release/bank loads under OSDisableInterrupts, AX voice table and output ring cleared)"),
+    ("extsize", r"^E-ptr$", ".", None, "harmless", "r240: extsize_audit E-ptr rows are base registers (a pointer formed past the "
+     "declared size, no access seen)"),
+    ("extsize", r"^E-widen$", ".", None, "harmless", "r240: extsize_audit E-widen rows are retail-exact views over a widened "
+     "table, accessed within the declared size (ghost.c f32[22] copies stay under Pending)"),
+    ("extsize", ".", ".", None, "known", "r240: extsize_audit remaining rows"),
     ("numconv", r"^N-(shift|div)$", ".", None, "harmless", "r225/r230: numconv_audit shifts and divisions read by hand: "
      "bit-index idioms bounded by the data, divisors never zero on valid data (a zero divisor with a negative "
      "dividend differs only on invalid input)"),

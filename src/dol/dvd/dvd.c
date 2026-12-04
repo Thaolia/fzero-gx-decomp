@@ -1373,6 +1373,9 @@ BOOL DVDCheckDisk(void) {
             state = executing->state;
         }
     }
+#ifndef __MWERKS__
+    retVal = 0; /* every state of -1..11 has a case; the host compiler cannot see it */
+#endif
     switch (state) {
     case 1:
     case 9:

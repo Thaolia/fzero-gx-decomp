@@ -116,6 +116,15 @@ typedef s32 FontText;
 #else
 typedef const char *FontText;
 #endif
+/* fn_1_49514/fn_1_49528 take the text colour as a pointer to its four bytes under MWCC (retail); the USA host passes it by value
+ * (font_color.h: FontColor, bytes r, g, b, a), and so must the one definition a host build links. */
+#ifdef __MWERKS__
+typedef u32 *FontColorArg;
+#define FONT_COLOR_SET(retail, host, value) (lbl_1_bss_4B9CC.retail = *(value))
+#else
+typedef FontColor FontColorArg;
+#define FONT_COLOR_SET(retail, host, value) (((FontState *)&lbl_1_bss_4B9CC)->host = (value))
+#endif
 extern s32 fn_1_4B16C(FontText value);
 extern void mathutil_mtxA_rotate_z(s16 arg0);
 extern u32 GXLoadTexMtxImm(u32, u32, u32);
@@ -243,14 +252,14 @@ void fn_1_494DC(s16 index) {
 /* fzgx:end fn_1_494DC */
 
 /* fzgx:begin fn_1_49514 */
-void fn_1_49514(u32 *value) {
-    lbl_1_bss_4B9CC.unk_10 = *value;
+void fn_1_49514(FontColorArg value) {
+    FONT_COLOR_SET(unk_10, color, value);
 }
 /* fzgx:end fn_1_49514 */
 
 /* fzgx:begin fn_1_49528 */
-void fn_1_49528(u32 *value) {
-    lbl_1_bss_4B9CC.unk_14 = *value;
+void fn_1_49528(FontColorArg value) {
+    FONT_COLOR_SET(unk_14, color_add, value);
 }
 /* fzgx:end fn_1_49528 */
 

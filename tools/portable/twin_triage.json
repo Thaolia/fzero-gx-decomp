@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/rel/main_rel/font_regional.c", "kind": "marker-missing", "item": "FontState",
+    "why": "r240: the copy reaches lbl_1_bss_4B9CC through globals.h's retail-shaped Obj_1_bss_4B9CC; FontState has the same members up to 0x50 (the copy touches unk_0..unk_50 only) and every access past it (the callback pointer unk_54, unk_58) has a ((FontState *)&lbl_1_bss_4B9CC) host branch (fn_1_49410, fn_1_4955C, fn_1_4B16C)"
+  },
+  {
+    "file": "src/rel/main_rel/font_regional.c", "kind": "marker-missing", "function": "fn_1_4AC20", "item_re": "FontColor|FontVertexCallback|Vec3",
+    "why": "r240: the USA twin spells the packet with its file-local FontPacket/fn_1_48D80_Sprite; the copy uses font.h's FontDrawPacket, which has the host layout (colour bytes, secondary pointer, vertex callback) and is what fn_1_4F734/fn_1_48D80 receive"
+  },
+  {
+    "file": "src/rel/main_rel/font_b_regional.c", "kind": "marker-missing", "function": "fn_1_4DCB8", "item": "FontColor",
+    "why": "r240: the USA block carries a stripped placeholder (font_test) after the function; fn_1_4DCB8 itself is the same text on both sides (FontState.unk_58, host offset kept by the FontState extern of the copy)"
+  },
+  {
+    "file": "src/rel/main_rel/font_b_regional.c", "kind": "marker-missing", "item": "GXTexObj",
+    "why": "r240: the copy declares the texture object as u8[0x20] and passes it to GXInitTexObj/GXInitTexObjLOD/fn_80073778 (void * parameters); GXTexObj is 0x20 bytes on both targets (no pointers), the object is defined by the USA unit"
+  },
+  {
+    "file": "src/rel/main_rel/font_b_regional.c", "kind": "type-differs", "item": "lbl_1_bss_646E8",
+    "why": "r240: u8[0x20] view of a GXTexObj (0x20 bytes, no pointers on LP64); only passed as the address of the texture object"
+  },
+  {
+    "file": "src/rel/main_rel/font_b_regional.c", "kind": "marker-missing", "item": "FontDrawPacket",
+    "why": "r240: the constant template of lbl_1_rodata_26F8 is a pool table sized sizeof(FontDrawPacket) (retail 0x58 words plus the zero tail) and read through a host-sized record; the USA twin declares the object as const FontDrawPacket"
+  },
+  {
+    "file": "src/rel/main_rel/font_d_regional.c", "kind": "marker-missing", "item": "ObjPutState",
+    "why": "r240: the copy reads lbl_1_bss_6C7A4 through globals.h's retail view only at unk_8 (< 0x20); whole-object copies and fn_1_563E4 calls go through ObjPutState (the 0x30-byte host object objput.c defines): the pointers of the state (unk_20, unk_24) are never touched by retail-offset code"
+  },
+  {
+    "file": "src/rel/main_rel/font_d_regional.c", "kind": "proto-differs", "item": "fn_1_56664",
+    "why": "r240: only the address is used ((uptr)fn_1_56664 handed to fn_80070DE0); the prototype is never called"
+  },
+  {
+    "file": "src/rel/main_rel/memcard_regional.c", "kind": "marker-missing", "function": "fn_1_ABF44", "item": "sptr",
+    "why": "r240: the copy holds the buffer address as a const u8 * (pointer arithmetic on the host pointer), the USA twin as sptr; neither truncates"
+  }
+]

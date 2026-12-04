@@ -341,6 +341,9 @@ u32 DVDGetTransferredSize(DVDCommandBlock *block) {
     case 1:
         return block->transferredSize + (block->currTransferSize - __DIRegs[6]);
     }
+#ifndef __MWERKS__
+    return block->transferredSize; /* retail returns whatever r3 holds for the other states */
+#endif
 }
 
 void fn_80017768(void) {

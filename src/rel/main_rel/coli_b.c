@@ -11,6 +11,7 @@
 #include "psvec.h"
 #include "mathutil_mtxA_set_translate.h"
 #include "fpscr_floorf.h"
+#include "fzgx_numconv.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #include "rel/main_rel/coli_work.h"
@@ -4422,7 +4423,7 @@ void fn_1_250F8(Fn_1_250F8 *self) {
         add = 0.5f * self->field184;
         elapsed = value + add;
         delta = ((u32)self->field213 * 60) / 60;
-        self->field210 = elapsed;
+        self->field210 = (u16)FZGX_F2S32(elapsed);
         if (self->field217 == 0) {
             self->field210 += 25;
         }

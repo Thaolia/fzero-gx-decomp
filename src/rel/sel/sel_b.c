@@ -737,7 +737,7 @@ typedef struct {
     f32 unk_44;
     u8 pad_48[0x18];
     uptr unk_60;
-    u8 pad_64[0x200 - 0x60 - sizeof(uptr)];
+    u8 pad_64[0x190 - 0x60 - sizeof(uptr)];
 } SelView;
 /* fn_10_D5D4 */
 typedef struct {
@@ -2547,7 +2547,7 @@ typedef struct {
 extern f32 lbl_8006D188(s32);
 extern s16 fn_10_91E8(void);
 extern u16 fn_1_48690(u32);
-extern u32 lbl_10_bss_51788[25];
+extern u32 lbl_10_bss_51788[sizeof(SelSprite) / 4];
 extern u8 lbl_10_rodata_1548[0x8];
 extern u8 lbl_10_rodata_1D64[0x4];
 extern u8 lbl_10_rodata_1D68[0x8];
@@ -2555,7 +2555,7 @@ extern u8 lbl_10_rodata_94[0xc4];
 extern uptr lbl_1_bss_6D82C;
 extern u32 * lbl_1_bss_6EAD0;
 extern int lbl_1_bss_7180C;
-extern u32 lbl_1_bss_718E0;
+extern u8 lbl_1_bss_718E0[0x59E0];
 extern s16 lbl_1_bss_8CA26;
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
@@ -2568,7 +2568,7 @@ extern u8 lbl_1_bss_9C8[];
 extern const char * lbl_1_data_2AA24[];
 extern const char * lbl_1_data_2BD54[][6];
 extern char * lbl_1_data_418D4[];
-extern char lbl_1_rodata_26F8;
+extern char lbl_1_rodata_26F8[sizeof(FontDrawPacket)];
 extern const u8 lbl_1_rodata_D5B8[];
 extern const u32 lbl_1_rodata_D870[];
 extern u32 lbl_801A6410;
@@ -6303,6 +6303,10 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                 if (id < 41) {
                     continue;
                 }
+#ifndef __MWERKS__
+                obj = NULL; /* ids 50..53 never occur; retail leaves register values */
+                idx = 0;
+#endif
                 if (id <= 49) {
                     idx = id - 41;
                     obj = (u8 *)fn_1_12F118() + idx * 0x81C0;

@@ -2,6 +2,7 @@
 """Compare every function of a PAL/JP regional copy with its USA twin for host-adaptation markers.
 
   python3 tools/portable/twin_audit.py [--only SUBSTR] [--rev REV] [--json OUT] [--md OUT] [--min LEVEL]
+                                       [--explain KEY] [--harmless] [--triage FILE]
 
 The *_regional.c files (config/GFZE01/regional_fragments.json) keep PAL/JP copies of functions that
 also exist in the USA TU. Portability fixes (big-endian reads, typed records instead of byte-offset
@@ -28,6 +29,25 @@ declarations; renaming macros (`#define lbl_X globals_h_X`); initialisers; a typ
 name; K&R definitions are parsed as function definitions.
 
 A function whose logic differs between regions shows up as a false positive: triage by reading both.
+
+Rank (r240). A row that needs no human reading is ranked and leaves the default output and `--json`
+(it becomes level LOW, which `--min medium` hides; the audited keys of auditall.py stay one per remaining row):
+  auto-harmless     both declarations are identical after expanding the object-like macros visible to each
+                    side (a `#define X globals_h_X` rename, a header alias of the object); or a regional
+                    prototype returning `void` where the USA twin returns a value with the same parameter
+                    classes (the caller ignores the result: the register is never read); or a libc function
+                    (strcpy, strcat, strncpy...) declared with and without its return value. The opposite
+                    direction (regional returns a value the USA twin does not) is the M-049 shape and is never
+                    cleared by rule.
+  triaged-harmless  a row a person read and cleared: tools/portable/twin_triage.json (`--triage FILE` selects
+                    another), one entry per row family: {file, function, kind, item (all optional but file/kind),
+                    why}. `file`, `function`, `kind` and `item` are exact, or `item_re`/`function_re` regular
+                    expressions; `why` is the reason and is mandatory.
+`--harmless` lists the ranked rows (with their reason) after the others; `--min low` shows them too.
+`--explain KEY` prints the evidence of the rows matching KEY: the USA declaration or marker use and the
+regional declaration side by side, the macros each side expands, the rank and its reason. KEY is a key of
+auditall's baseline (`twin|T-marker-missing|src/rel/main_rel/font_regional.c|fn_1_494CC|FontState`), a
+prefix of one, or `FILE:FUNCTION[:KIND[:ITEM]]`; any substring of the file path works.
 `--rev REV` audits the tree of a git revision (extracted to a scratch directory) instead of the work tree.
 `--help` does not scan anything.
 """
@@ -522,8 +542,33 @@ PTR_RE = re.compile(r"\b\w+\s*\*+")
 FIELDNAME_RE = re.compile(r"\b(?:unk|pad|arr)_[0-9A-Fa-f]+\b")
 
 
+_TDEFS = {}     # simple typedefs of the unit being compared (host view): {name: type text}
+TYPEDEF_RE = re.compile(r"typedef\s+([^;{}()]*?)\s*\b(\w+)\s*;$")
+
+
+def collect_typedefs(*indexes):
+    """Simple scalar/pointer typedefs (`typedef const char *FontText;`) declared in the given {name: [text]} indexes."""
+    out = {}
+    for idx in indexes:
+        for name, decls in (idx or {}).items():
+            for d in decls:
+                m = TYPEDEF_RE.fullmatch(d.strip())
+                if m and m.group(2) == name and m.group(1) and not re.search(r"\b(struct|union|enum)\b\s*\w*\s*$", m.group(1)):
+                    out[name] = m.group(1)
+    return out
+
+
+def subst_typedefs(text):
+    for _ in range(3):
+        new = IDENT_RE.sub(lambda w: _TDEFS.get(w.group(0), w.group(0)), text)
+        if new == text:
+            break
+        text = new
+    return text
+
+
 def classify(text):
-    t = QUAL_RE.sub(" ", text)
+    t = QUAL_RE.sub(" ", subst_typedefs(text))
     for rx, c in CLASS_RES:
         t = rx.sub(c, t)
     t = TAG_RE.sub("", t)
@@ -602,8 +647,60 @@ def decl_class(text):
     return classify(text.split("=")[0].rstrip("; \n"))
 
 
-def type_rows(name, a_list, b_list):
-    """MEDIUM rows for one identifier declared on both sides."""
+LIBC_RETURN = {"strcpy", "strncpy", "strcat", "strncat", "memcpy", "memmove", "memset", "sprintf", "strtok"}
+OBJECT_MACRO_RE = re.compile(r"#\s*define\s+(\w+)\s+(.*)$", re.S)
+
+
+def expand_macros(text, defs, depth=4):
+    """Expand the object-like macros `defs` ({name: body}) in text, as the host preprocessor would."""
+    m = OBJECT_MACRO_RE.match(text.strip())
+    if m:                                           # a #define compares by its body
+        text = m.group(2)
+    for _ in range(depth):
+        new = IDENT_RE.sub(lambda w: defs.get(w.group(0), w.group(0)), text)
+        if new == text:
+            break
+        text = new
+    return norm(text)
+
+
+def proto_split(cls):
+    """'RET(params)' -> (RET, [params])"""
+    ret, _, rest = cls.partition("(")
+    return ret.strip(), [p.strip() for p in rest.rstrip(")").split(",")] if rest.rstrip(")") else []
+
+
+def result_discarded(body, name):
+    """True when every call of `name` in the function text is an expression statement (its result is dropped)."""
+    calls = [m for m in re.finditer(r"\b%s\s*\(" % re.escape(name), body)]
+    if not calls:
+        return False
+    for m in calls:
+        before = body[:m.start()].rstrip()
+        if before and before[-1] not in ";{}" and not before.endswith("else"):
+            return False
+    return True
+
+
+def harmless_reason(kind, name, a, b, pa, pb, udefs, rdefs, rbody=""):
+    """Why a MEDIUM row needs no reading (a string), or None."""
+    if expand_macros(a, udefs) == expand_macros(b, rdefs):
+        return "identical after macro expansion"
+    if kind == "proto-differs" and pa and pb:
+        ra, xa = proto_split(pa)
+        rb, xb = proto_split(pb)
+        if xa == xb:
+            if name in LIBC_RETURN:
+                return "libc function: the prototype with or without its return value calls the same code"
+            if rb == "void" and ra != "void":
+                return "regional prototype drops a return value the USA twin has: the caller never reads it"
+            if ra == "void" and rb != "void" and result_discarded(rbody, name):
+                return "regional prototype declares a result the USA twin lacks, but every call discards it"
+    return None
+
+
+def type_rows(name, a_list, b_list, udefs=None, rdefs=None, rbody=""):
+    """MEDIUM rows for one identifier declared on both sides: (kind, item, detail, usa text, regional text, why)."""
     # `typedef struct X X;` only forwards the record: the body is the other declaration of the name
     a_list = [d for d in a_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)
               and not RENAME_RE.fullmatch(d)]
@@ -617,14 +714,16 @@ def type_rows(name, a_list, b_list):
             if fa is not None and (fb := struct_fields(b)) is not None:
                 for f in sorted(set(fa) & set(fb)):
                     if fa[f] != fb[f] and not FIELDNAME_RE.fullmatch(f) or fa[f] != fb[f] and fa[f].split("[")[0] != fb[f].split("[")[0]:
-                        out.append(("field-type", f"{name}.{f}", f"USA `{fa[f]}` vs regional `{fb[f]}`"))
+                        out.append(("field-type", f"{name}.{f}", f"USA `{fa[f]}` vs regional `{fb[f]}`", a, b, None))
             elif pa is not None and (pb := proto_classes(b)) is not None:
                 if pa != pb:
-                    out.append(("proto-differs", name, f"USA `{pa}` vs regional `{pb}`"))
+                    out.append(("proto-differs", name, f"USA `{pa}` vs regional `{pb}`", a, b,
+                                harmless_reason("proto-differs", name, a, b, pa, pb, udefs or {}, rdefs or {}, rbody)))
             elif fa is None and pa is None and struct_fields(b) is None and proto_classes(b) is None:
                 ca, cb = decl_class(view_as_decl(a)), decl_class(view_as_decl(b))
                 if ca != cb:
-                    out.append(("type-differs", name, f"USA `{ca[:200]}` vs regional `{cb[:200]}`"))
+                    out.append(("type-differs", name, f"USA `{ca[:200]}` vs regional `{cb[:200]}`", a, b,
+                                harmless_reason("type-differs", name, a, b, None, None, udefs or {}, rdefs or {})))
     seen, uniq = set(), []
     for r in out:
         if r[:2] not in seen:
@@ -677,7 +776,9 @@ def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=No
                     and not view_is_decl(alias, w, rdecl.get(w, [])):
                 rows.append(("HIGH", "alias-missing", w,
                              f"USA header macro `{alias[:90]}`; regional unit does not see it"
-                             + (f" (declares `{' | '.join(rdecl[w])[:80]}`)" if w in rdecl else "")))
+                             + (f" (declares `{' | '.join(rdecl[w])[:80]}`)" if w in rdecl else ""),
+                             {"usa": [f"header macro: #define {w} {alias}"],
+                              "regional": [f"declares: {d}" for d in rdecl.get(w, [])] or ["(nothing: the name is not declared)"]}))
     um, rm = markers(uitems, htypes), markers(ritems, htypes)
     rmx = markers(ritems_x, htypes)
     ub = markers([i for i in uitems if i[0] == "body"], htypes)
@@ -688,26 +789,51 @@ def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=No
         includes carry as many of the marker as the USA twin writes out."""
         return k in rmx and n <= rmx[k][0] and ub.get(k, [0])[0] <= rb.get(k, [0])[0]
 
+    def marker_evidence(k, items, other_decl):
+        """The texts that carry marker k on one side, and what the other side declares (itself or through the
+        headers it includes) for the names they declare."""
+        hits = [(o, x) for o, x in items if re.search(r"\b%s\b" % re.escape(k), x)]
+        names = []
+        for _, x in hits:
+            names.extend(decl_names(x))
+        reg = []
+        for nm in dict.fromkeys(names):
+            decls = other_decl.get(nm) or (rextra or {}).get(nm)
+            reg.extend(f"{nm}: {d}" for d in decls) if decls else reg.append(f"{nm}: (not declared on this side)")
+        return [f"{o}: {x}" for o, x in hits], reg
+
     for k in sorted(um):
         n, org = um[k]
         if k not in rm:
             if not header_covers(k, n):
-                rows.append(("HIGH", "marker-missing", k, f"x{n} in USA (via {via(org)}), absent in regional"))
+                ue, re_ = marker_evidence(k, uitems, rdecl)
+                rows.append(("HIGH", "marker-missing", k, f"x{n} in USA (via {via(org)}), absent in regional",
+                             {"usa": ue, "regional": re_ + [f"regional markers incl. headers: {sorted(rmx)[:12]}"]}))
         elif n > rm[k][0] and (k.startswith(("FZGX_", "GCMF_", "LAYOUT_", "CHECK_")) or k in ("uptr", "sptr")):
             if not header_covers(k, n):
-                rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x"))
+                ue, re_ = marker_evidence(k, uitems, rdecl)
+                rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x",
+                             {"usa": ue, "regional": [x for _, x in ritems if re.search(r"\b%s\b" % re.escape(k), x)]}))
     lost = cond_names(usa_b.raw) - cond_names(reg_b.raw) - cond_names(reg_tf.pro)
     if lost and cond_skeletons(usa_b.raw) <= cond_skeletons(reg_b.raw) | cond_skeletons(reg_tf.pro):
         lost = set()
     if lost:
         rows.append(("HIGH", "host-conditional", "#if __MWERKS__/FZGX_RETAIL_LAYOUT",
-                     "USA guards " + ", ".join(sorted(lost)[:6]) + " in the block; regional has no such guard"))
+                     "USA guards " + ", ".join(sorted(lost)[:6]) + " in the block; regional has no such guard",
+                     {"usa": [f"guarded region declares: {', '.join(sorted(lost))}"],
+                      "regional": [f"guarded names: {', '.join(sorted(cond_names(reg_b.raw))) or '(none)'}"]}))
     for k in sorted(rm):
         if k not in um:
-            rows.append(("LOW", "marker-extra", k, f"x{rm[k][0]} (via {via(rm[k][1])}) in regional only"))
+            rows.append(("LOW", "marker-extra", k, f"x{rm[k][0]} (via {via(rm[k][1])}) in regional only",
+                         {"usa": [], "regional": [x for _, x in ritems if re.search(r"\b%s\b" % re.escape(k), x)]}))
+    udefs = visible_defines(hdr, usa_tf, usa_b.name, root) if hdr is not None else {}
+    rdefs = visible_defines(hdr, reg_tf, reg_b.name, root) if hdr is not None else {}
+    global _TDEFS
+    _TDEFS = collect_typedefs(usa_tf.index, usa_b.decls, reg_tf.index, reg_b.decls, rextra)
+    rbody = "\n".join(reg_b.body)
     for name in sorted(set(udecl) & set(rdecl)):
-        for kind, item, detail in type_rows(name, udecl[name], rdecl[name]):
-            rows.append(("MEDIUM", kind, item, detail))
+        for kind, item, detail, a, b, why in type_rows(name, udecl[name], rdecl[name], udefs, rdefs, rbody):
+            rows.append(("MEDIUM", kind, item, detail, {"usa": [a], "regional": [b], "why": why}))
     return rows
 
 
@@ -761,12 +887,99 @@ def run(args):
             tf = pick_twin(twins, rel)
             rtext = reg.raw[nm] + ("" if nm in reg.noprologue else "\n" + reg.pro)
             rextra = hdr.decls(rtext, tree.root / rel)
-            for lvl, kind, item, detail in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root, rextra):
-                results.append({"file": rel, "function": nm, "twin": tf.path, "level": lvl,
-                                "kind": kind, "item": item, "detail": detail})
+            for lvl, kind, item, detail, ev in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root, rextra):
+                r = {"file": rel, "function": nm, "twin": tf.path, "level": lvl,
+                     "kind": kind, "item": item, "detail": detail, "ev": ev}
+                if ev.get("why"):
+                    r.update(rank="auto-harmless", why=ev["why"], level="LOW")
+                results.append(r)
     if tree.tmp:
         tree.tmp.cleanup()
     return results
+
+
+TRIAGE_FILE = Path(__file__).with_name("twin_triage.json")
+
+
+def load_triage(path):
+    """The cleared row families of twin_triage.json (a missing default file is an empty list)."""
+    p = Path(path)
+    if not p.is_file():
+        if path != str(TRIAGE_FILE):
+            sys.exit(f"twin_audit: no triage file {path}")
+        return []
+    entries = json.loads(p.read_text())
+    for e in entries:
+        if not e.get("why"):
+            sys.exit(f"twin_audit: triage entry without a reason: {e}")
+        if not (e.get("file") and e.get("kind")):
+            sys.exit(f"twin_audit: triage entry needs file and kind: {e}")
+    return entries
+
+
+def triage_match(e, r):
+    def same(field):
+        if field in e and e[field] != r[field]:
+            return False
+        rx = e.get(field + "_re")
+        return rx is None or re.fullmatch(rx, r[field]) is not None
+
+    return e["file"] == r["file"] and e["kind"] == r["kind"] and same("function") and same("item")
+
+
+def apply_triage(rows, entries):
+    for r in rows:
+        if r.get("rank"):
+            continue
+        for e in entries:
+            if triage_match(e, r):
+                r.update(rank="triaged-harmless", why=e["why"], level="LOW")
+                break
+    return rows
+
+
+def explain_match(key, r):
+    """KEY: an auditall key (`twin|T-kind|file|function|item`, or a prefix) or FILE:FUNCTION[:KIND[:ITEM]]."""
+    if "|" in key:
+        parts = key.split("|")
+        if parts[0] == "twin":
+            parts = parts[1:]
+        parts[0] = parts[0].removeprefix("T-")
+        want = dict(zip(("kind", "file", "function", "item"), parts))
+    else:
+        parts = key.split(":")
+        want = dict(zip(("file", "function", "kind", "item"), parts))
+    for f, v in want.items():
+        if not v:
+            continue
+        if f == "file":
+            if v not in r["file"]:
+                return False
+        elif f == "item":
+            if v not in r["item"]:
+                return False
+        elif r[f] != v:
+            return False
+    return True
+
+
+def explain(rows, key):
+    hit = [r for r in rows if explain_match(key, r)]
+    if not hit:
+        print(f"twin_audit: no row matches {key!r}")
+        return 1
+    for r in hit:
+        print(f'== {r["level"]}{" " + r["rank"] if r.get("rank") else ""} {r["file"]} {r["function"]} [{r["kind"]}] {r["item"]}')
+        print(f'   twin: {r["twin"]}')
+        print(f'   {r["detail"]}')
+        if r.get("why"):
+            print(f'   {r["rank"]}: {r["why"]}')
+        ev = r.get("ev") or {}
+        for side in ("usa", "regional"):
+            print(f"   -- {side}:")
+            for x in ev.get(side) or ["(nothing)"]:
+                print("      " + norm(x)[:400])
+    return 0
 
 
 def main():
@@ -777,20 +990,36 @@ def main():
     ap.add_argument("--json", help="write rows as JSON")
     ap.add_argument("--md", help="write a Markdown table")
     ap.add_argument("--min", default="medium", choices=sorted(LEVELS), help="lowest level reported (default medium)")
+    ap.add_argument("--explain", metavar="KEY", help="show the USA and regional declarations of the rows matching KEY")
+    ap.add_argument("--harmless", action="store_true", help="also list the rows ranked auto-/triaged-harmless")
+    ap.add_argument("--triage", default=str(TRIAGE_FILE), help="cleared row families (default tools/portable/twin_triage.json)")
     args = ap.parse_args()
-    rows = [r for r in run(args) if r["level"] != "INFO" and LEVELS[r["level"].lower()] >= LEVELS[args.min]]
+    allrows = apply_triage([r for r in run(args) if r["level"] != "INFO"], load_triage(args.triage))
+    if args.explain:
+        return explain(allrows, args.explain)
+    ranked = [r for r in allrows if r.get("rank")]
+    rows = [r for r in allrows if not r.get("rank") and LEVELS[r["level"].lower()] >= LEVELS[args.min]]
     rows.sort(key=lambda r: (-LEVELS[r["level"].lower()], r["file"], r["function"], r["item"]))
+    ranked.sort(key=lambda r: (r["rank"], r["file"], r["function"], r["item"]))
     for r in rows:
         print(f'{r["level"]:6} {r["file"]} {r["function"]} [{r["kind"]}] {r["item"]}: {r["detail"]}')
+    if args.harmless:
+        for r in ranked:
+            print(f'{r["rank"].upper():17} {r["file"]} {r["function"]} [{r["kind"]}] {r["item"]}: {r["why"]}')
     n = {lv: sum(1 for r in rows if r["level"] == lv) for lv in ("HIGH", "MEDIUM", "LOW")}
     funcs = len({(r["file"], r["function"]) for r in rows})
-    print(f'twin_audit: {n["HIGH"]} high, {n["MEDIUM"]} medium, {n["LOW"]} low rows in {funcs} functions')
+    na = sum(1 for r in ranked if r["rank"] == "auto-harmless")
+    print(f'twin_audit: {n["HIGH"]} high, {n["MEDIUM"]} medium, {n["LOW"]} low rows in {funcs} functions '
+          f'({na} auto-harmless and {len(ranked) - na} triaged-harmless rows not counted)')
+    for r in rows + (ranked if args.json else []):
+        pass
+    out = [{k: v for k, v in r.items() if k != "ev"} for r in rows]
     if args.json:
-        Path(args.json).write_text(json.dumps(rows, indent=1))
+        Path(args.json).write_text(json.dumps(out, indent=1))
     if args.md:
         with open(args.md, "w") as f:
             f.write("| level | regional file | function | kind | item | detail |\n|---|---|---|---|---|---|\n")
-            for r in rows:
+            for r in out:
                 d = r["detail"].replace("|", "\\|")
                 f.write(f'| {r["level"]} | {r["file"]} | {r["function"]} | {r["kind"]} | `{r["item"]}` | {d} |\n')
     return 0

@@ -1,4 +1,5 @@
 #include "dolphin/axart.h"
+#include "dolphin/axart_lpf.h"
 
 /* AX voice and MIX channel controls (ax.c, mix.c). */
 extern void fn_800230A4(AXVPB *voice, u32 type);
@@ -99,6 +100,11 @@ void AXARTServiceSound(AXART_SOUND *sound) {
             AXARTLfo(&((AXART_AUXB_VOLUME_MOD *)articulator)->lfo);
             auxB += (s32)(((AXART_AUXB_VOLUME_MOD *)articulator)->attenuation * ((AXART_AUXB_VOLUME_MOD *)articulator)->lfo.output);
             break;
+#if VERSION == VERSION_PAL
+        case AXART_TYPE_LPF:
+            fn_8002A968((AXART_LPF *)articulator, sound->axvpb);
+            break;
+#endif
         }
         articulator = articulator->next;
     }
@@ -109,8 +115,8 @@ void AXARTServiceSound(AXART_SOUND *sound) {
     fn_800234D0(axvpb, pitch);
     fn_80023228(axvpb, itdL, itdR);
     fn_80026D90(axvpb, atten >> 16);
-    fn_80026E2C(axvpb, auxA);
-    fn_80026EAC(axvpb, auxB);
+    fn_80026E2C(axvpb, AXART_AUX_SHIFT(auxA));
+    fn_80026EAC(axvpb, AXART_AUX_SHIFT(auxB));
     fn_80026EE0(axvpb, pan);
     fn_80026F4C(axvpb, span);
 }

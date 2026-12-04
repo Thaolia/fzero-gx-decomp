@@ -1,4 +1,5 @@
 #include "dolphin/axart.h"
+#include "dolphin/axart_lpf.h"
 
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL level);
@@ -128,6 +129,11 @@ void AXARTAddSound(AXART_SOUND *sound) {
         case AXART_TYPE_AUX_B_VOLUME_MOD:
             auxB += (s32)(((AXART_AUXB_VOLUME_MOD *)articulator)->attenuation * ((AXART_AUXB_VOLUME_MOD *)articulator)->lfo.output);
             break;
+#if VERSION == VERSION_PAL
+        case AXART_TYPE_LPF:
+            fn_8002A968((AXART_LPF *)articulator, sound->axvpb);
+            break;
+#endif
         }
         articulator = articulator->next;
     }
@@ -137,7 +143,7 @@ void AXARTAddSound(AXART_SOUND *sound) {
     fn_800230A4(axvpb, src);
     fn_800234D0(axvpb, pitch);
     fn_80023228(axvpb, itdL, itdR);
-    fn_80025EF4(sound->axvpb, 0, atten >> 16, auxA, auxB, pan, span, 0);
+    fn_80025EF4(sound->axvpb, 0, atten >> 16, AXART_AUX_SHIFT(auxA), AXART_AUX_SHIFT(auxB), pan, span, 0);
 
     old = OSDisableInterrupts();
     if (__AXARTSoundList != 0) {

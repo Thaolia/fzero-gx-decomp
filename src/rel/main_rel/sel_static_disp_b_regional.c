@@ -5,7 +5,9 @@
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/sel_static_disp_b_bss.h"
 #include "font.h"
+#include "font_color.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -183,7 +185,9 @@ extern void fn_1_49738(void* arg0);
 extern void fn_1_49590(f32 value);
 extern u32 lbl_801A66B4;
 extern void fn_1_49748(f32 value);
+#ifdef __MWERKS__
 extern void fn_1_49514(u32 *value);
+#endif
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
 extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
 extern void fn_1_5233C(void* arg0, void* arg1);
@@ -451,7 +455,7 @@ struct fn_1_142BDC_lbl_1_bss_3C30 {
     u8 unk_5;
 };
 
-extern f32 fn_1_4B068(s32);
+extern f32 fn_1_4B068(const char *);
 extern int fn_1_4F734(FontDrawPacket *);
 extern int sprintf(char *, const char *, ...);
 extern struct fn_1_142BDC_lbl_1_bss_3C30 lbl_1_bss_3C30;
@@ -590,7 +594,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
             fn_1_496FC((s32)arg0_local, (s32)arg1);
             sprintf((char *)&loc_8, (const char *)&lbl_1_data_42488, (t0 + 1));
             fn_1_4A0D8((const char *)&loc_8);
-            t27 = fn_1_4B068((s32)&loc_8);
+            t27 = fn_1_4B068((const char *)&loc_8);
             v9 = t0 + 1;
             v12 = v9 % 100;
             v13 = 0;
@@ -927,7 +931,7 @@ static inline void draw_color(u32 a,u32 b,u32 c,u32 d,u32 e,u32 f,Color color) {
     fn_1_143E7C(a,b,c,d,e,f,&color);
 }
 static inline void set_color(Color color) {
-    fn_1_49514((u32 *)&color);
+    fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color));
 }
 
 #pragma opt_loop_invariants off
@@ -958,7 +962,7 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     Color loc_10;
     Color loc_C;
     Color loc_8;
-    struct { u32 a[10]; } loc_6C;
+    struct { u32 a[6]; void *p6; u32 a7; void *p8; u32 a9; } loc_6C;
     FontDrawPacket loc_94;
     loc_10 = (Color){{255,255,255,255}};
     loc_40 = loc_2C = loc_10;
@@ -976,10 +980,10 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     loc_6C.a[3] = 222;
     loc_6C.a[4] = 340;
     loc_6C.a[5] = 208;
-    loc_6C.a[6] = (u32)&loc_44;
-    loc_6C.a[7] = 4;
-    loc_6C.a[8] = (u32)&loc_54;
-    loc_6C.a[9] = 6;
+    loc_6C.p6 = &loc_44;
+    loc_6C.a7 = 4;
+    loc_6C.p8 = &loc_54;
+    loc_6C.a9 = 6;
     fn_1_144A5C(&loc_6C);
     loc_94 = *(FontDrawPacket *)lbl_1_rodata_26F8;
     image = 0x9903;
@@ -1066,6 +1070,7 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
 
 /* fzgx:begin fn_1_143E7C noprologue */
 #include "types.h"
+#include "font_color.h"
 
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_table1[3] = {0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
@@ -1187,7 +1192,9 @@ extern void fn_1_49410(void);
 extern void fn_1_494DC(int arg0);
 extern void fn_1_495B0(u32 arg0);
 extern void fn_1_495C8(int arg0);
+#ifdef __MWERKS__
 extern void fn_1_49514(void* arg0);
+#endif
 extern void fn_1_4966C(f32 arg0, f32 arg1);
 extern void fn_1_4955C(f32 arg0, f32 arg1);
 extern void fn_1_496FC(f32 arg0, f32 arg1);
@@ -1203,7 +1210,7 @@ void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, voi
     fn_1_495B0((u32)0x8000 << 16);
     fn_1_495C8(2);
     local = *(u32*)arg6;
-    fn_1_49514(&local);
+    fn_1_49514(FONT_COLOR_BYTES_AT(&local));
     fn_1_4966C(-2.0f, 0.0f);
     value = 0.75f;
     fn_1_4955C(value, value);
@@ -1214,6 +1221,7 @@ void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, voi
 
 /* fzgx:begin fn_1_143F5C noprologue */
 #include "types.h"
+#include "font_color.h"
 #include "font.h"
 #include "rel/main_rel/sel_static_disp.h"
 
@@ -1353,7 +1361,9 @@ extern void fn_1_495B0(u32 value);
 extern void fn_1_495C8(u8 value);
 extern u16 fn_1_48690(u32 id);
 extern void fn_1_496FC(f32 value1, f32 value2);
+#ifdef __MWERKS__
 extern void fn_1_49514(u32 *value);
+#endif
 extern void fn_1_4955C(f32 value1, f32 value2);
 
 void fn_1_143F5C(s32 x, s32 y, s32 idx) {
@@ -1397,7 +1407,7 @@ void fn_1_143F5C(s32 x, s32 y, s32 idx) {
     fn_1_495C8(2);
     fn_1_496FC((x + 0x14c - fn_1_48690(0x9904)), (y + 0x10));
     colorCopy = *(u32 *)color;
-    fn_1_49514(&colorCopy);
+    fn_1_49514(FONT_COLOR_BYTES_AT(&colorCopy));
     fn_1_4955C(0.75f, 0.75f);
     fn_1_4AE0C((const char *)&lbl_1_data_424CC, (s32)lbl_1_bss_26304[idx]);
 
@@ -1481,7 +1491,11 @@ void fn_1_144A5C(const fn_1_144A5C_Args *args) {
 
 /* fzgx:begin fn_1_144E90 */
 void fn_1_144E90(void) {
+#ifdef __MWERKS__
     lbl_1_bss_8E428.unk_0 = (u32)&lbl_1_bss_3C30.unk_E;
+#else
+    fzgx_sel_8E428 = lbl_1_bss_3C30.unk_E;
+#endif
     if (lbl_1_bss_8E51D == lbl_1_bss_8E524) {
         fn_1_144F40(0, 0);
     }
@@ -1490,7 +1504,11 @@ void fn_1_144E90(void) {
 
 /* fzgx:begin fn_1_144EE8 */
 void fn_1_144EE8(void) {
+#ifdef __MWERKS__
     lbl_1_bss_8E428.unk_0 = (u32)&lbl_1_bss_3C30.unk_1394;
+#else
+    fzgx_sel_8E428 = lbl_1_bss_3C30.unk_1394;
+#endif
     if (lbl_1_bss_8E51D == lbl_1_bss_8E524) {
         fn_1_144F40(1, 0);
     }
@@ -2309,6 +2327,7 @@ void fn_1_1490FC(s32 mode, fn_1_1490FC_Row *__restrict row) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/sel_static_disp_b_bss.h"
 
 extern void fn_1_5233C(void* arg0, void* arg1);
 extern void fn_1_149CA4(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
@@ -2322,10 +2341,14 @@ void fn_1_149B64(void* display_state, void* display_context) {
     u32 display_id;
     u32 effect_id;
 
+#ifdef __MWERKS__
     fn_1_149CA4(lbl_1_bss_8E428.unk_C,
                  *(u32*)((u8*)&lbl_1_bss_8E428 + 0x14),
                  lbl_1_bss_8E428.unk_10,
                  *(u32*)((u8*)&lbl_1_bss_8E428 + 0x18));
+#else
+    fn_1_149CA4(fzgx_sel_8E434, fzgx_sel_8E43C, fzgx_sel_8E438, fzgx_sel_8E440);
+#endif
     fn_1_5233C(display_state, display_context);
 
     display_id = fn_1_A5DB0() & 0xffff;
@@ -2339,11 +2362,18 @@ void fn_1_149B64(void* display_state, void* display_context) {
 /* fzgx:begin fn_1_149BF4 */
 // Load four values from BSS table and pass to fn_1_149CA4.
 void fn_1_149BF4(void) {
+#ifdef __MWERKS__
     u8* base = (u8*)&lbl_1_bss_8E428;
     u32 arg0 = *(u32*)(base + 0x4);
     u32 arg1 = *(u32*)(base + 0x14);
     u32 arg2 = *(u32*)(base + 0x8);
     u32 arg3 = *(u32*)(base + 0x18);
+#else
+    u32 arg0 = fzgx_sel_8E42C;
+    u32 arg1 = fzgx_sel_8E43C;
+    u32 arg2 = fzgx_sel_8E430;
+    u32 arg3 = fzgx_sel_8E440;
+#endif
     fn_1_149CA4(arg0, arg1, arg2, arg3);
 }
 /* fzgx:end fn_1_149BF4 */
@@ -2351,11 +2381,18 @@ void fn_1_149BF4(void) {
 /* fzgx:begin fn_1_149C2C */
 // Forward the four current static-display values to the display-update routine.
 void fn_1_149C2C(void *display_state, void *display_context) {
+#ifdef __MWERKS__
     u8* table = (u8*)&lbl_1_bss_8E428;
     u32 position = *(u32*)(table + 0xC);
     u32 direction = *(u32*)(table + 0x14);
     u32 scale = *(u32*)(table + 0x10);
     u32 flags = *(u32*)(table + 0x18);
+#else
+    u32 position = fzgx_sel_8E434;
+    u32 direction = fzgx_sel_8E43C;
+    u32 scale = fzgx_sel_8E438;
+    u32 flags = fzgx_sel_8E440;
+#endif
 
     fn_1_149CA4(position, direction, scale, flags);
 }
@@ -2404,6 +2441,7 @@ void fn_1_149DE8(void) {
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
+#include "rel/main_rel/sel_static_disp_b_bss.h"
 #include "font.h"
 extern void fn_1_144F40(u32 arg0, u32 arg1);
 extern void fn_1_49410(void);
@@ -2417,7 +2455,11 @@ void fn_1_149E2C(void) {
     u32 i;
     GamePlayer *racer;
 
+#ifdef __MWERKS__
     lbl_1_bss_8E428.unk_0 = (u32)&lbl_1_bss_3C30.unk_E;
+#else
+    fzgx_sel_8E428 = lbl_1_bss_3C30.unk_E;
+#endif
     if (lbl_1_bss_8E51D == lbl_1_bss_8E524) {
         fn_1_144F40(2, 0);
     }

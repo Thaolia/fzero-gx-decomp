@@ -11,6 +11,14 @@
 #include "fzgx_endian.h"
 #include "dolphin/arq.h"
 
+#if VERSION == VERSION_PAL
+#include "dolphin/ax.h"
+
+/* GFZP01 only (PAL's fn_8002424C, `AXSetVoiceLpf`): copies the four halfwords of `lpf` (on, yn1, a0, b0, host byte order)
+ * into the voice's AXPB low-pass filter and flags it for the next AX update, with interrupts off. */
+void fn_8002424C(AXVPB *voice, const AXPBLPF *lpf);
+#endif
+
 /* PAL's bank header keeps every field 0x40 bytes later than USA and Japan (levelOffset 0x20 -> 0x60,
  * waveOffset 0x38 -> 0x78; the raw offsets read by the sound command code move the same way). */
 #if VERSION == VERSION_PAL

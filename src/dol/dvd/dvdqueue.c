@@ -11,12 +11,19 @@ typedef struct {
 
 extern DVDQueue WaitingQueue[MAX_QUEUES];
 
+/* a queue head is a DVDQueue (next and prev only), not a whole command block: the host reaches it through its own type */
+#ifdef __MWERKS__
+#define QUEUE(q) (q)
+#else
+#define QUEUE(q) ((DVDQueue *)(q))
+#endif
+
 void __DVDClearWaitingQueue(void) {
     u32 i;
     for (i = 0; i < MAX_QUEUES; i++) {
         DVDCommandBlock *q = (DVDCommandBlock *)&WaitingQueue[i];
-        q->next = q;
-        q->prev = q;
+        QUEUE(q)->next = q;
+        QUEUE(q)->prev = q;
     }
 }
 
@@ -26,10 +33,10 @@ BOOL __DVDPushWaitingQueue(s32 prio, DVDCommandBlock *block) {
 
     enabled = OSDisableInterrupts();
     q = (DVDCommandBlock *)&WaitingQueue[prio];
-    q->prev->next = block;
-    block->prev = q->prev;
+    QUEUE(q)->prev->next = block;
+    block->prev = QUEUE(q)->prev;
     block->next = q;
-    q->prev = block;
+    QUEUE(q)->prev = block;
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
@@ -41,8 +48,8 @@ static inline DVDCommandBlock *PopWaitingQueuePrio(s32 prio) {
 
     enabled = OSDisableInterrupts();
     q = (DVDCommandBlock *)&WaitingQueue[prio];
-    tmp = q->next;
-    q->next = tmp->next;
+    tmp = QUEUE(q)->next;
+    QUEUE(q)->next = tmp->next;
     tmp->next->prev = q;
     OSRestoreInterrupts(enabled);
     tmp->next = NULL;
@@ -58,7 +65,7 @@ DVDCommandBlock *__DVDPopWaitingQueue(void) {
     enabled = OSDisableInterrupts();
     for (i = 0; i < MAX_QUEUES; i++) {
         q = (DVDCommandBlock *)&WaitingQueue[i];
-        if (q->next != q) {
+        if (QUEUE(q)->next != q) {
             OSRestoreInterrupts(enabled);
             return PopWaitingQueuePrio(i);
         }
@@ -75,7 +82,7 @@ BOOL __DVDCheckWaitingQueue(void) {
     enabled = OSDisableInterrupts();
     for (i = 0; i < MAX_QUEUES; i++) {
         q = (DVDCommandBlock *)&WaitingQueue[i];
-        if (q->next != q) {
+        if (QUEUE(q)->next != q) {
             OSRestoreInterrupts(enabled);
             return TRUE;
         }

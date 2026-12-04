@@ -535,7 +535,9 @@ extern void fn_1_49680(f32 value1, f32 value2);
 extern void fn_1_A93C4(u32 arg0);
 extern void fn_1_4A0D8(const char *s);
 extern void fn_1_520CC(void);
+#ifdef __MWERKS__
 extern void fn_1_49514(u32 *value);
+#endif
 extern void fn_8006F6A8(void *arg0);
 extern void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side);
 extern void fn_1_A943C(u32 arg0, u32 arg1);
@@ -593,9 +595,9 @@ void fn_1_A8DD4(const char *format, ...) {
 /* fzgx:begin fn_1_A8E78 */
 // fn_1_A8E78: Take an argument, call fn_1_A9420(0), then fn_1_A948C with original arg.
 
-void fn_1_A8E78(int arg) {
+void fn_1_A8E78(const char *arg) {
     fn_1_A9420(0);
-    fn_1_A948C( (const char *)(arg));
+    fn_1_A948C(arg);
 }
 /* fzgx:end fn_1_A8E78 */
 
