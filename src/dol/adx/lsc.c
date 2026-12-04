@@ -182,7 +182,12 @@ int fn_80056950(LSCObject *tbl, int value) {
     }
 
     if (count == 16) {
+#ifdef __MWERKS__
         fn_800565FC((const char *)&lbl_800921D0);
+#else
+        /* retail leaves the stream id / parameter in r4 for the %d */
+        fn_800565FC((const char *)&lbl_800921D0, value);
+#endif
         return -1;
     }
 
@@ -205,7 +210,12 @@ uptr fn_80056A50(LSCObject *arg0, s32 arg1) {
     }
 
     if (i == 16) {
+#ifdef __MWERKS__
         fn_800565FC((const char *)&lbl_800921D0);
+#else
+        /* retail leaves the stream id / parameter in r4 for the %d */
+        fn_800565FC((const char *)&lbl_800921D0, arg1);
+#endif
         return 0;
     }
 
@@ -220,7 +230,12 @@ s32 fn_80056B50(LSCObject *arg0, s32 arg1) {
         return -1;
     }
     if (arg1 < 0 || arg1 >= arg0->stream_count) {
+#ifdef __MWERKS__
         fn_800565FC((const char *)&lbl_800921F4);
+#else
+        /* retail leaves the stream id / parameter in r4 for the %d */
+        fn_800565FC((const char *)&lbl_800921F4, arg1);
+#endif
         return -1;
     }
     arg1 = arg0->read_position + arg1;

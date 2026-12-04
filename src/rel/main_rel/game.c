@@ -4901,7 +4901,7 @@ extern void fn_1_A2D84(u32 arg0);
 extern void fn_1_A2DC4(u32 arg0);
 extern void fn_1_A2DF4(int arg0, u32 arg1, int arg2);
 extern void fn_1_A2E24(int arg0, u32 arg1, int arg2);
-extern void fn_1_A4F18(u8);
+extern void fn_1_A4F18(s32);
 extern s8 fn_1_A5DC4(void);
 extern u32 fn_1_A7024(f32, f32, f32, f32);
 extern void fn_1_A714C(f32 *a, f32 *b, f32 *c, f32 *d);
@@ -9188,7 +9188,7 @@ void fn_1_34924(u16 *timer) {
                 lbl_1_bss_26B48 = 1;
             }
         }
-        fn_1_A4F18(*timer / 60);
+        fn_1_A4F18((u8)(*timer / 60));
     } else {
         fn_1_4060();
         lbl_1_bss_25E7C = -1;

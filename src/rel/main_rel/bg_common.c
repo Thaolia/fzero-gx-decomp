@@ -46,12 +46,6 @@ extern void lbl_8006DCA4(void);
 extern void fn_1_57714(s32 arg0);
 extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_1_57CD0(s32 arg0, void *arg1);
-extern u8 lbl_1_bss_86EC4;
-extern void fn_80008BEC(void *arg0, int arg1, int arg2);
-extern void fn_1_1088B8(void *arg);
-extern void lbl_8006DBAC(void *arg);
-extern void lbl_8006E1B0(void *arg0, void *arg1);
-extern void fn_1_107F74(void *arg0, int arg1);
 extern u32 lbl_801A6410;
 extern uptr lbl_1_data_3F284[2];
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
@@ -158,8 +152,6 @@ CHECK_OFFSET_FIXED(Fn1_103D28_Obj, g, 0x514);
 CHECK_OFFSET_FIXED(Fn1_103D28_Obj, pos, 0x524);
 CHECK_OFFSET_FIXED(Fn1_103D28_Obj, recs, 0x8E4);
 CHECK_OFFSET_FIXED(Fn1_103D28_Obj, model, 0xCD4);
-
-typedef void (*Fn103FCC)(void *);
 
 typedef struct Fn1_103F58_Object {
     OrdTblNode node;

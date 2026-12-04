@@ -6,6 +6,7 @@
  * from CC0 ShulkMaster/mk-deception, src/runtime/printf.c, donor revision
  * 33b1e0082c7630ee4f20b828559966872ae670e1. The functions are in retail order. */
 
+#ifdef __MWERKS__
 typedef struct MkVaListState {
     signed char gpr;
     signed char fpr;
@@ -13,6 +14,9 @@ typedef struct MkVaListState {
     char *input_arg_area;
     char *reg_save_area;
 } __va_list[1];
+#else
+#include "runtime/va_list.h"
+#endif
 
 typedef __va_list va_list;
 

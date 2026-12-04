@@ -54,7 +54,11 @@ struct fn_1_442D8_Arg0;
 
 typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings; /* an offset from the table: fn_1_41488 reads it so on LP64 */
+#endif
 } Sig_fn_1_41488_Fn41488Data;
 
 typedef struct Sig_fn_80015EE8_Fn80015EE8Out {
@@ -154,18 +158,9 @@ extern void lbl_8006DBAC(void *value);
 extern void fn_1_449A8(void *vector);
 extern void lbl_8006DB74(void *value);
 extern u32 lbl_1_bss_384CC;
-extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(u32, void *, const char *, int);
-extern const f64 lbl_1_rodata_F40;
-extern const f32 lbl_1_rodata_F34;
-extern const f32 lbl_1_rodata_F30;
-extern const f64 lbl_1_rodata_F48;
-extern const f32 lbl_1_rodata_F38;
 extern void fn_8006E5FC(void *);
 extern const f32 lbl_1_rodata_F50;
 extern const f32 lbl_1_rodata_F54;
-extern const f64 lbl_1_rodata_F58;
-extern const f64 lbl_1_rodata_F60;
 extern const f32 lbl_1_rodata_F68;
 extern const f32 lbl_1_rodata_F6C;
 extern const f32 lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rodata_F78, lbl_1_rodata_F7C, lbl_1_rodata_F80;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/motasglist.h"
 #include "fzgx_endian.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/skl_bones.h"
 
 typedef MotaSignal SigData;
@@ -541,9 +542,14 @@ typedef struct Sig_fn_1_41328_RelocData {
     u32 count;
     u32 values[1];
 } Sig_fn_1_41328_RelocData;
+/* Prototype-only copy of game_b.c's StringTable (the .mta name table): the offsets stay 32-bit on the host. */
 typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings;
+#endif
 } Sig_fn_1_41488_Fn41488Data;
 
 

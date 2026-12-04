@@ -30,6 +30,8 @@
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/memcard.h"
+#include "runtime/va_list.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/driver.h"
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/driver_model.h"
@@ -149,7 +151,11 @@ typedef struct FnA861CVehicle {
 /* fn_1_AA590 */
 typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 count;
+#if FZGX_RETAIL_LAYOUT
     char *strings;
+#else
+    u32 strings; /* an offset from the table: fn_1_41488 reads it so on LP64 */
+#endif
 } Sig_fn_1_41488_Fn41488Data;
 
 /* fn_1_AA590 */
@@ -1741,7 +1747,7 @@ extern u32 fn_80074918(u32, u32, u32);
 extern uptr fn_80077A18(void);
 extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
-extern s32 fn_8008077C(char *arg0, const char *arg1, void *arg2);
+extern s32 fn_8008077C(char *arg0, const char *arg1, __va_list arg2);
 extern u32 lbl_1_bss_6D828;
 extern u32 lbl_1_bss_6D850;
 extern u32 lbl_1_bss_6D86C[34];
@@ -5689,7 +5695,12 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
         if (lbl_1_bss_77310 != 0) {
             switch (arg0->unk_4) {
             default:
+#ifdef __MWERKS__
                 OSReport("submode    : %d\n");
+#else
+                /* retail leaves arg0->unk_4 in r4 (the switch operand): the format has one conversion */
+                OSReport("submode    : %d\n", arg0->unk_4);
+#endif
                 OSReport("submode req: %d\n", arg0->unk_3);
                 OSPanic("memcard.c", 3575, "submode error!!\n");
                 break;
@@ -6176,7 +6187,12 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
         } else {
             switch (arg0->unk_4) {
             default:
+#ifdef __MWERKS__
                 OSReport("submode    : %d\n");
+#else
+                /* retail leaves arg0->unk_4 in r4 (the switch operand): the format has one conversion */
+                OSReport("submode    : %d\n", arg0->unk_4);
+#endif
                 OSReport("submode req: %d\n", arg0->unk_3);
                 OSPanic("memcard.c", 4203, "submode error!!\n");
                 break;

@@ -7,49 +7,11 @@
 #include "rel/main_rel/sel_static_disp_bss.h"
 #endif
 
-extern u8 lbl_1_rodata_EB4[124];
-extern void *lbl_801A6410;
-extern f32 lbl_1_rodata_4104[59];
-extern void fn_1_98804(Obj_1_data_27DE0 *obj);
-extern u32 lbl_1_rodata_4210;
-extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern s32 lbl_8006D24C(f32, f32);
-extern void mathutil_mtxA_rotate_x(s16);
-extern void mathutil_mtxA_rotate_y(s32);
-extern s32 fn_8006FC5C(const char *, const char *, s32);
-extern s32 fn_8006FC1C(const char *, const char *);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_8E51D;
 #else
 #define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
 #endif
-extern u8 fn_1_7B074(void);
-extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
-extern void *fn_1_36AD0(void);
-
-extern u32 lbl_1_rodata_4210;
-extern void fn_1_9CC6C(void *arg0, s32 arg1);
-extern Obj_1_data_2A7E0_At3C * lbl_801A66CC;
-extern const f32 lbl_1_rodata_4100;
-extern void *memset(void *dest, int value, u32 size);
-extern u32 fn_1_584AC(void);
-extern void lbl_8006D7DC(void *);
-extern void lbl_8006DFC4(void *);
-extern void lbl_8006E1B0(void *, void *);
-extern void fn_1_862D4(u32 arg0, void *arg1);
-extern f32 lbl_1_rodata_4260[16];
-extern f32 lbl_8006D0B4(f32);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006D848(f32);
-extern f32 lbl_1_rodata_26F8[22];
-extern u32 lbl_1_rodata_9194[10];
-extern u32 lbl_1_rodata_85AC[15];
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_8BA8;
-extern const f32 lbl_1_rodata_8A4C;
-extern s8 fn_1_A5DC4(void);
-extern const f32 lbl_1_rodata_91BC;
-extern void fn_1_4E724(void *);
 
 /* fzgx:begin fn_1_9A958 noprologue */
 #ifdef __MWERKS__

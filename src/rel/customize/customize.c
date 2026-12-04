@@ -32,11 +32,6 @@ extern void fn_1_FC4E0(void *, s32);
 extern u32 lbl_801A6410;
 extern void fn_1_7F3AC(void *);
 extern void fn_1_46B4(int, void *, const char *, int);
-extern void fn_1_B9C0C(void);
-extern u8 fn_1_B7C00(void);
-extern s32 fn_1_B7CD4(void);
-extern s32 fn_1_B7C5C(void);
-extern void OSReport(const char *, ...);
 extern uptr lbl_1_bss_6D82C;
 extern u8 fn_1_12B4__fzgx_offset_0[];
 extern u8 fn_1_12FC__fzgx_offset_0[];
@@ -210,32 +205,6 @@ extern s32 fn_8006FDEC(void);
 extern s32 fn_1_3F8C(char *, void *, void *, u32);
 extern void fn_1_152510(void *, s32, void *, s32, s32);
 extern void fn_1_47F74(s32);
-extern void fn_3_C128(void);
-extern void fn_3_C188(void);
-extern void fn_3_C234(void);
-extern void fn_3_C328(void);
-extern void fn_3_C3B4(void);
-extern s32 lbl_3_bss_A1798;
-extern void fn_1_4FD64(void);
-extern void fn_80074918(s32, s32, s32);
-extern void fn_80074788(s32);
-extern void fn_80074660(s32);
-extern void fn_80073678(s32);
-extern void fn_80073C6C(s32);
-extern void fn_800747D0(s32, s32, s32, s32, s32, s32, s32);
-extern void fn_80072AB0(s32, s32, s32);
-extern void fn_800734A8(s32, s32, s32, s32);
-extern void fn_80072C24(s32, s32, s32, s32, s32);
-extern void fn_80072D64(s32, s32, s32, s32, s32, s32);
-extern void fn_80072CC4(s32, s32, s32, s32, s32);
-extern void fn_80072E20(s32, s32, s32, s32, s32, s32);
-extern void fn_800728A8(s32, s32, s32, s32);
-extern void fn_80072864(s32);
-extern void fn_8007245C(s32);
-extern void fn_8003462C(s32, s32, s32);
-extern void fn_1_BC310(void *);
-extern s8 fn_1_BA144(u32 *);
-extern void fn_1_C0510(u32 *arg0);
 
 /* fzgx:begin fn_3_ACF4 */
 #include "types.h"
@@ -252,10 +221,6 @@ extern CustomizeEntry lbl_3_bss_20860[4];
 extern u8 lbl_3_bss_21960[4 * sizeof(StaticDispSet)];
 extern uptr lbl_3_bss_20850;
 extern uptr lbl_1_bss_6D82C;
-typedef struct {
-    u8 pad[0x3a4];
-    u32 field_3a4;
-} CustomizeObject;
 
 extern u8 lbl_3_data_11DC[84];
 extern uptr lbl_3_bss_7EBA8;
@@ -860,22 +825,6 @@ typedef struct {
     u16 rept;    /* 0x12 */
 } fn_3_B270_Pad;
 
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-} fn_3_B270_Obj0;
-
-typedef struct {
-    u8 pad_0[0xC4];
-    s16 scroll;  /* 0xC4 */
-    u8 pad_C6[0xA];
-} fn_3_B270_List;
-
-typedef struct {
-    u8 pad_0[0x6];
-    s16 port;    /* 0x06 */
-} fn_3_B270_Input;
-
 
 typedef struct {
     u8 pad_0[0x48F8];
@@ -1033,10 +982,6 @@ typedef struct Sig_fn_1_A7728_FnA7728Object {
     u8 pad_394[0x394];
     Sig_fn_1_A7728_FnA7728Resource *field_394;
 } Sig_fn_1_A7728_FnA7728Object;
-struct Sig_fn_80071718_fn_80071718_Arg0 {
-    u8 pad_0[0xC];
-    u32 unk_C;
-};
 
 struct fn_3_B6E4_lbl_3_data_11D4 {
     u32 unk_0;
@@ -1212,11 +1157,6 @@ typedef struct {
 
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
-typedef struct lbl_3_bss_F0_t {
-    u8 pad_0[0x8];
-    s16 unk_8;
-    u8 pad_A[0x26];
-} lbl_3_bss_F0_t;
 
 
 void fn_3_BA74(void)

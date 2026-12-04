@@ -8,75 +8,6 @@
 
 
 
-typedef struct {
-    s8 x;
-    s8 y;
-} StickPoint;
-
-typedef struct InputAxes {
-    s8 stickX;
-    s8 stickY;
-    s8 substickX;
-    s8 substickY;
-    u8 triggerLeft;
-    u8 triggerRight;
-    u8 analogA;
-    u8 analogB;
-} InputAxes;
-
-typedef struct InputPortAxes {
-    InputAxes unk_0;
-    InputAxes unk_8;
-} InputPortAxes;
-
-typedef struct InputPad {
-    u16 button;
-    s8 stickX;
-    s8 stickY;
-    s8 substickX;
-    s8 substickY;
-    u8 triggerLeft;
-    u8 triggerRight;
-    u8 analogA;
-    u8 analogB;
-    s8 err;
-} InputPad;
-
-typedef struct InputButtons {
-    u16 button;
-    u16 unk_2;
-} InputButtons;
-
-typedef struct InputPortButtons {
-    InputButtons unk_0;
-    InputButtons unk_4;
-    InputButtons unk_8;
-    InputButtons unk_C;
-    InputButtons unk_10;
-} InputPortButtons;
-
-typedef struct InputControl {
-    u8 unk_0;
-    s8 unk_1;
-    s8 unk_2;
-    s8 unk_3;
-    u8 unk_4;
-    u8 unk_5;
-} InputControl;
-
-typedef struct Sig_fn_8001CF80_PADStatus {
-    u16 button;
-    s8 stickX;
-    s8 stickY;
-    s8 substickX;
-    s8 substickY;
-    u8 triggerLeft;
-    u8 triggerRight;
-    u8 analogA;
-    u8 analogB;
-    s8 err;
-} Sig_fn_8001CF80_PADStatus;
-
 typedef struct fn_1_426C_Node {
     void *field_0;
     void *field_4;
@@ -123,10 +54,6 @@ struct fn_1_3C98_lbl_1_bss_DA5 {
     u8 unk_0;
 };
 
-struct fn_1_48B0_lbl_801A6CF8 {
-    u32 unk_0;
-};
-
 struct fn_1_44B4_lbl_1_bss_DB8 {
     u8 pad_0[0x8];
     u32 unk_8;
@@ -134,20 +61,8 @@ struct fn_1_44B4_lbl_1_bss_DB8 {
     uptr unk_10;
 };
 
-struct fn_1_451C_lbl_1_bss_DB8 {
-    u8 pad_0[0x8];
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-};
-
 struct fn_1_4438_lbl_1_bss_DC4 {
     u32 unk_0;
-};
-
-struct fn_1_1FE8_Arg1 {
-    s8 unk_0; s8 unk_1; s8 unk_2; s8 unk_3;
-    u8 unk_4; u8 unk_5; u8 unk_6; u8 unk_7;
 };
 
 struct fn_1_3CF0_lbl_1_data_2B80 {
@@ -170,25 +85,10 @@ struct fn_1_4404_lbl_1_bss_DC0 {
     u32 unk_0;
 };
 
-typedef struct {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
-} Fn1_4730Entry;
-extern void fn_1_15665C(void *owner, s32 index);
-extern void fn_1_156730(s32 index);
-extern void fn_1_D332C(u16 *data);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void PADRead(void *);
-extern u32 SIProbe(s32 chan);
-extern s32 fn_8006B294(s32 index, uptr *out);
-extern void fn_8006B470(void *);
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern BOOL PADRecalibrate(u32 mask);
-extern int PADReset(u32 mask);
 extern void *OSGetArenaLo(void);
 extern void *OSGetArenaHi(void);
-extern void OSSetArenaLo(void *addr);
 extern u16 lbl_1_bss_990[28];
 extern u8 lbl_1_bss_D78;
 extern u8 lbl_1_bss_DA6;
@@ -198,38 +98,18 @@ extern void fn_1_43A4(void);
 extern u32 lbl_1_data_2C70;
 extern int fn_80008E84(int heap);
 extern uptr lbl_1_bss_DAC;
-extern void fn_8006FFC4(u32 arg0);
-extern void fn_1_48780(void);
-extern u32 lbl_801A66B4;
-extern u32 lbl_801A66BC;
 #ifdef __MWERKS__
 extern u16 lbl_1_bss_96A;
 #endif
-extern void fn_1_37E98(void);
 #ifdef __MWERKS__
 extern u32 lbl_1_bss_96C;
 #endif
-extern void camera_set_state_flag(u8 value);
-extern void fn_1_D31E0(void);
-extern u32 lbl_1_data_2A20;
-extern u32 lbl_1_data_7C0;
-extern u8 lbl_1_bss_978[];
 extern u32 lbl_1_data_2B78;
 #include "dolphin/os/OSTime.h"
 extern u32 lbl_1_bss_D7C[10];
 extern u8 lbl_1_bss_DA4;
-extern char lbl_1_data_2C9C[20];
-extern char lbl_1_data_2CB0[31];
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_80009AA8(int heap, void *ptr, const char *file, int line);
-extern void fn_1_156754(s32 index);
-extern void fn_1_A5864(void);
-extern void fn_1_F7578(void);
 extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
 extern void *fn_80008EC8(void *arenaStart, void *arenaEnd, int maxHeaps);
-extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
-extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
-extern u32 lbl_801A6CFC;
 extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
 #ifdef __MWERKS__
 extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
@@ -237,27 +117,11 @@ extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
 /* Outside MWCC lbl_1_bss_DB8 owns DB8..DCB: fn_1_44B4 and fn_1_451C reach DC0, DC4 and DC8 through it. */
 #define lbl_1_bss_DC4 (*(struct fn_1_4438_lbl_1_bss_DC4 *)&lbl_1_bss_DB8.unk_C)
 #endif
-extern u8 lbl_1_bss_8E6B0[308];
-extern void fn_1_14FCE4(u32 arg0, s16 arg1);
 extern u8 lbl_1_bss_AA0[336];
 extern u8 lbl_1_rodata_108[88];
 extern void fn_1_3BDC(u32 arg0);
 extern u32 fn_1_3C18(s32);
-extern u8 lbl_1_rodata_C4[60];
-extern s32 fn_1_3EFA8(void);
 extern u8 fn_1_3BB0(u32);
-extern u32 fn_1_1DF0(u16 *, s8 *, u32);
-extern s8 fn_1_1FE8(u16 *, struct fn_1_1FE8_Arg1 *, u32, s8);
-extern void fn_1_1304(Sig_fn_8001CF80_PADStatus *pads);
-extern void PADClamp(InputPad *pads);
-extern void fn_1_1C00(const u8 *values, u32 flags, u16 *result);
-extern u32 fn_1_3FC28(void);
-extern void fn_1_21E4(InputAxes *axes);
-extern void fn_1_F2820(InputControl *controls, u8 *newly, u8 *previous);
-extern void fn_1_2F04(void);
-extern uptr lbl_1_data_2B68[4];
-extern u8 lbl_1_data_2B64;
-extern u8 fn_1_D357C(void);
 extern struct fn_1_3CF0_lbl_1_data_2B80 lbl_1_data_2B80;
 extern void OSReport(const char *msg, ...);
 extern void fn_1_4370(void);
@@ -268,15 +132,6 @@ extern struct fn_1_4404_lbl_1_bss_DC0 lbl_1_bss_DC0;
 #define lbl_1_bss_DC0 (*(struct fn_1_4404_lbl_1_bss_DC0 *)&lbl_1_bss_DB8.unk_8)
 #endif
 extern int fn_80008F60(void *start, void *end);
-extern void fn_1_481E8(int arg0);
-extern u32 fn_1_566DC(void);
-extern void fn_80009064(int heap);
-extern long fn_80009FA4(int heap);
-extern void fn_80077848(void);
-extern void **fn_8007785C(u32 count, s32 useArena);
-extern long fn_800090A4(int heap);
-extern u32 lbl_1_data_2C74;
-extern Fn1_4730Entry lbl_1_bss_DCC[32];
 
 /* fzgx:begin fn_1_3B34 */
 void fn_1_3B34(void) {
@@ -521,7 +376,6 @@ uptr fn_1_4060(void) {
 /* fzgx:end fn_1_4060 */
 
 /* fzgx:begin fn_1_407C */
-typedef u32 (*fn_1_407C_Fn0)(u32);
 struct fn_1_407C_lbl_1_bss_DAC {
     uptr unk_0;
 };

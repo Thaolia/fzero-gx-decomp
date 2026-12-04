@@ -1464,7 +1464,7 @@ struct fn_3_D9A0_lbl_3_bss_87000_0_E12 {
     u16 unk_0;
     u16 pad_2;
     u8 *unk_4;
-    u32 *unk_8;
+    void **unk_8;
 };
 struct fn_3_D9A0_Copy88 { u32 a[22]; };
 struct fn_3_D9A0_lbl_3_bss_87000 {

@@ -27,13 +27,6 @@ typedef struct State {
     void *object;
 } State;
 
-typedef struct Global {
-    u8 pad0[4];
-    u8 byte4;
-    u8 pad5[3];
-    State state;
-} Global;
-
 typedef struct Object {
     u8 pad0[0xa0];
     u16 halfa0;
@@ -41,11 +34,6 @@ typedef struct Object {
 
 extern u32 lbl_801A6410;
 extern void *fn_1_4630(u32 arg0, u32 arg1, char *arg2, u32 arg3);
-
-typedef struct lbl_1_bss_7F01C_t {
-    u8 fzgx_byte_4C;
-    u8 pad_1[0x1];
-} lbl_1_bss_7F01C_t;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -387,13 +375,6 @@ extern u32 OSGetTick(void);
 struct fn_1_F2E50_rec {
     u8 pad_0[0x40];
     uptr unk_40;
-};
-
-struct fn_1_F2E50_lbl_1_bss_7EFD0 {
-    u8 pad_0[0x4];
-    u8 unk_4;
-    u8 pad_5[0x47];
-    u16 unk_4C;
 };
 
 

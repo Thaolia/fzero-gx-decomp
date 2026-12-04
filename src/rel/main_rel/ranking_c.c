@@ -8,7 +8,6 @@
 #include "game/main_rel/car_types.h"
 
 extern void fn_1_9AD88(void);
-extern void OSReport(const char *format, ...);
 extern void fn_1_9AD54(void);
 
 
@@ -91,30 +90,9 @@ void fn_1_158980(void) {
 /* fzgx:begin fn_1_158984 */
 #include "psvec.h"
 
-extern void OSReport(const char *format, ...);
 
 
 
-
-struct fn_1_158984_lbl_1_rodata_D958 {
-    u8 pad_0[0x18];
-    f64 unk_18;
-    u8 pad_20[0x18];
-    u32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    f32 unk_4C;
-    f32 unk_50;
-    f32 unk_54;
-    f64 unk_58;
-    f32 unk_60;
-    f32 unk_64;
-    f32 unk_68;
-    u8 pad_6C[0x4];
-    f64 unk_70;
-};
 typedef struct { f32 x, y, z; } RankingVector;
 typedef struct {
     u32 flags;

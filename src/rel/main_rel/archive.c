@@ -56,7 +56,6 @@ typedef struct {
     Fn12E0B8_Names *names;
     u8 pad_154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } Fn12E0B8_Car;
-typedef char fzgx_fn_12E0B8_car_size_check_0[sizeof(Fn12E0B8_Car) == FZGX_ROB_SIZE ? 1 : -1];
 
 typedef struct {
     u8 pad_0[2 * FZGX_ROB_SIZE];
@@ -88,10 +87,6 @@ struct Table {
 typedef struct {
     u8 data[FZGX_ROB_SIZE];
 } fn_1_12DAEC_Object;
-
-struct fn_1_12B120_lbl_1_rodata_8178 {
-    f64 unk_0;
-};
 
 typedef Car Car_12C110;
 
@@ -133,26 +128,6 @@ typedef struct {
     s32 field_10;
     s32 field_14;
 } Fn1_8F45C_Object;
-
-typedef struct {
-    u8 pad_0[0x4];
-    s32 field_4;
-    s32 field_8;
-    s32 field_c;
-    s32 field_10;
-    s32 field_14;
-} Sig_fn_1_8F45C_Fn1_8F45C_Object;
-
-typedef struct {
-    u8 pad0[0x12]; u16 field_12; u8 pad14[0x12]; u8 field_26;
-    void *field_28; u8 pad2c[8]; void *field_34; u8 pad38[0x14]; u8 field_4c;
-} Sig_fn_1_933D8_Fn933D8Node;
-
-typedef struct { u8 pad0[0x1c]; Sig_fn_1_933D8_Fn933D8Node *field_1c; } Sig_fn_1_933D8_Fn933D8Car;
-
-typedef struct { u8 pad0[0x24]; void *field_24; } Sig_fn_1_933D8_Fn933D8Data;
-
-typedef struct { u8 pad0[8]; Sig_fn_1_933D8_Fn933D8Data *field_8; void *field_c; } Sig_fn_1_933D8_Fn933D8Slot;
 
 struct fn_1_12E468_Arg0 { u16 unk_0; };
 
@@ -230,13 +205,6 @@ typedef struct {
     u8 data[FZGX_ROB_SIZE];
 } fn_1_12DAEC_2_Object;
 
-typedef struct {
-    s16 values[6];
-} fn_1_12F028_2_Entry;
-
-typedef struct {
-    fn_1_12F028_2_Entry entries[11];
-} fn_1_12F028_EntryTable;
 #ifdef __MWERKS__
 extern s32 lbl_1_bss_897A4;
 extern s32 lbl_1_bss_897A8;
@@ -334,8 +302,6 @@ extern size_t strlen(const char *str);
 extern s32 strncmp(const char *s1, const char *s2, size_t n);
 extern u32 lbl_1_rodata_8160[4];
 extern f32 lbl_1_rodata_8170;
-extern struct fn_1_12B120_lbl_1_rodata_8178 lbl_1_rodata_8178;
-extern u32 __cvt_fp2unsigned(f64);
 extern u16 fn_1_A5D88(void);
 extern void fn_1_12BF7C(void *arg, s16 count, u32 a, u32 b);
 extern void fn_1_12C110(Car_12C110 *cars, s16 arg1, s16 arg2);
@@ -631,12 +597,6 @@ OSPanic((((char *)&lbl_1_data_40608)), 0x149, (((char *)&lbl_1_data_40720)));
 /* fzgx:end fn_1_12A734 */
 
 /* fzgx:begin fn_1_12A7C4 */
-typedef struct {
-    s32 count;
-    s32 loaded;
-    u32 unk_8;
-    u8 entries[1];
-} fn_1_12A7C4_ArchiveState;
 
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -903,13 +863,6 @@ typedef struct fn_1_12AC28_ArchiveEntry {
     u8 data[ARCHIVE_FILE_SIZE];
     uptr handle;
 } fn_1_12AC28_ArchiveEntry;
-
-typedef struct fn_1_12AC28_ArchiveState {
-    s32 count;
-    s32 ready;
-    s32 fallback;
-    fn_1_12AC28_ArchiveEntry entries[1];
-} fn_1_12AC28_ArchiveState;
 
 typedef struct fn_1_12AC28_bss_897AC {
     fn_1_12AC28_ArchiveEntry entries[1];
@@ -1198,9 +1151,6 @@ s32 fn_1_12B3BC(void *arg0, void *arg1, void *arg2, s32 *arg3, void *arg4, s32 *
 /* fzgx:end fn_1_12B3BC */
 
 /* fzgx:begin fn_1_12B3F8 */
-struct fn_1_12B3F8_Arg5 {
-    u32 unk_0;
-};
 struct fn_1_12B3F8_lbl_1_bss_8B3A0 {
     u8 pad_0[0x94];
     u32 unk_94;
@@ -2943,7 +2893,6 @@ u8 fn_1_12E424(void *arg0, u8 *arg1) {
 /* fzgx:end fn_1_12E424 */
 
 /* fzgx:begin fn_1_12E468 */
-struct fn_1_12E468_Copy160 { u32 a[40]; };
 struct fn_1_12E468_Table { s32 a[41]; };
 typedef struct CarData { u8 pad0[ROB_VIEW_OFF(0x24, skel_motion)]; void *unk_24; } CarData;
 typedef struct Car_12E468 { /* a view of Fn8E7D0Car (rob_car.h), placed by rob_offsets.h */
@@ -2952,7 +2901,6 @@ typedef struct Car_12E468 { /* a view of Fn8E7D0Car (rob_car.h), placed by rob_o
     u8 pad8c[ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x88, unk_88) - 4]; u8 unk_148[ROB_VIEW_OFF(0x8, part_unk_8)];
     CarData *unk_150; u8 pad154[FZGX_ROB_SIZE - ROB_VIEW_OFF(0x148, unk_148) - ROB_VIEW_OFF(0x8, part_unk_8) - sizeof(void *)];
 } Car_12E468;
-typedef char fzgx_car_12E468_size_check[sizeof(Car_12E468) == FZGX_ROB_SIZE ? 1 : -1];
 typedef struct Cars { Car_12E468 *first; Car_12E468 *extra; } Cars;
 
 

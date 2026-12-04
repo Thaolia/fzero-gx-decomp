@@ -57,8 +57,7 @@ typedef struct Sig_fn_12_24A88_MovieObject {
     Sig_fn_12_24A88_MovieCallback callback;
     void *callback_context; s32 callback_data;
 #else
-    s32 callback_data; Sig_fn_12_24A88_MovieCallback callback; /* same order as fn_12_24A88_MovieObject (sfd_lib.c) */
-    void *callback_context;
+    u8 callback_slots[8]; s32 callback_data; /* same layout as fn_12_24A88_MovieObject (sfd_lib.c) */
 #endif
 } Sig_fn_12_24A88_MovieObject;
 

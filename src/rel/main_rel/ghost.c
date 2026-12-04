@@ -97,8 +97,6 @@ typedef struct GhostRec {
     u32 unk_8[2];
 } GhostRec;
 
-typedef void (*Cb)(void *, ...);
-
 typedef struct {
     u32 unk_0;
     u8 unk_4;
@@ -109,23 +107,11 @@ typedef struct {
 } fn_1_EF4F8_Obj_1_bss_7ECB4;
 
 typedef struct {
-u8 pad0[0x324];
-s32 handle;
-} GhostObject;
-
-typedef struct {
     u8 pad_0[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)]; /* 0x1E0 on retail, past two pointers on LP64 */
     u8 unk_1E0;
     u8 unk_1E1;
     u16 unk_1E2;
 } Rec3F0;
-
-typedef struct {
-u8 pad0[0x1e0];
-u8 min;
-u8 sec;
-u16 ms;
-} GhostPlayer;
 
 typedef struct {
     s16 unk_0[3];
@@ -141,37 +127,6 @@ typedef struct {
     u8 pad[0x18];
 } fn_1_F0168_GhostEntry;
 
-typedef struct Sig_fn_1_8D168_Fn1_8D168State {
-    u8 pad[0x60];
-    u32 field_60;
-} Sig_fn_1_8D168_Fn1_8D168State;
-
-typedef struct LocalStruct {
-    u32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u8 pad_18[0x14];
-    f32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u8 pad_3C[0x1C];
-} LocalStruct;
-
-typedef struct {
-    u8 unk0[0x100];
-    s32 value;
-} E573CObj;
-
-typedef struct {
-    u8 pad_0[0x8];
-    f32 unk_8;
-    f32 unk_C;
-} Camera;
-
 typedef struct {
     u8 unk_00[0x328];
     s8 unk_328;
@@ -183,23 +138,9 @@ typedef struct {
 
 typedef struct { f32 x, y, z; } V3;
 
-typedef struct fn_1_EEB44_Vec3 {
-f32 x;
-f32 y;
-f32 z;
-} fn_1_EEB44_Vec3;
-
 typedef struct { f32 x, y, z; } GVec;
 
 typedef struct { u8 r, g, b, a; } GColor;
-
-typedef struct Sig_fn_1_87610_Fn187610Object {
- u8 pad_000[0x328]; s8 field_328; u8 pad_329[7]; void *field_330; u8 pad_334[0x86]; s16 field_3BA;
-} Sig_fn_1_87610_Fn187610Object;
-
-typedef struct Sig_fn_1_87610_Fn187610Data {
- u8 pad_000[2]; s8 field_002; u8 pad_003[0x205]; u8 field_208[0x120];
-} Sig_fn_1_87610_Fn187610Data;
 
 typedef struct {
     f32 x;
@@ -231,24 +172,6 @@ typedef struct { f32 x, y, z, w; } Quat;
 
 extern const volatile f64 lbl_1_rodata_6CA8; /* volatile preserves retail constant reload */
 
-typedef void (*Cb)(void *, ...);
-
-typedef struct {
-    u16 index;    /* 0x0 */
-    s16 id;       /* 0x2 */
-    u32 kind;     /* 0x4 */
-    u8 pad[0x18];
-} fn_1_F0168_2_GhostEntry;
-
-typedef struct {
-    u8 unk_00[0x328];
-    s8 unk_328;
-    u8 unk_329[0x03];
-    void *unk_32C;  /* Car::body, Car::parts: pointers keep the host layout of Car */
-    void *unk_330;
-    void ***unk_334;
-} fn_1_F23E8_2_GhostEntry;
-
 typedef struct {
     f32 x;
     f32 y;
@@ -271,41 +194,9 @@ typedef struct {
     u8 field_475;
 } fn_1_F143C_FnObject;
 
-typedef struct fn_1_ECF88_2_Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_ECF88_2_Vec3;
-
-typedef struct fn_1_EEB44_2_Vec3 {
-f32 x;
-f32 y;
-f32 z;
-} fn_1_EEB44_2_Vec3;
-
 extern void lbl_8006DCA4(void);
-extern f32 fn_1_A71AC(void);
-extern void fn_8006F828(void *base, f32 *out);
-extern void fn_1_E4A38(uptr arg0, u16 arg1, u16 arg2, Cb arg3);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern f32 lbl_1_rodata_67A8;
-extern u32 lbl_1_rodata_6A8C[3];
-extern u8 *strstr(u8 *str, const u8 *needle);
-extern size_t strlen(const char *str);
-extern void fn_1_8CED0(void* object, s32 value0, s32 value1);
-extern void fn_1_8D0A4(void* object);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80072EDC(s32 arg0, s32 arg1);
-extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
-extern void fn_80073778(void *obj, s32 index);
-extern void fn_80015C1C(f32 *out, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
-extern void lbl_8006DFFC(void *, void *, void *);
-extern void GXLoadTexMtxImm(void *, u32, s32);
-extern f32 lbl_1_rodata_6780[236];
-extern f32 fn_1_A6FE8(void);
-extern s32 fn_1_E8938(u32 arg0, u32 arg1);
-extern void fn_1_8D1C8(void *car, void *callback, void *arg);
 extern u32 fn_1_3F8C0(void);
 extern int fn_80008E84(int heap);
 extern void fn_1_EE530(void);
@@ -322,9 +213,6 @@ extern void fn_1_B9C0C(void);
 extern void fn_1_1596DC(int index);
 extern void fn_1_484CC(s32 index);
 extern void fn_1_12EF80(s16 value, s16 *row, s16 *column);
-extern void fn_1_9C724(void);
-extern void fn_1_DD890(void *);
-extern void fn_1_9CC40(void);
 extern u32 lbl_801A6410[];
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern uptr fn_1_435C(uptr value);
@@ -369,47 +257,9 @@ extern u8 lbl_1_bss_7C85C__fzgx_offset_72;
 #else
 #define lbl_1_bss_7C85C__fzgx_offset_72 (*(u8 *)&GHOST_BSS.unk_174E)
 #endif
-extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
 extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
-extern s32 fn_1_4E92C(const FontDrawPacket *arg0, u32 arg1, s16 arg2, s16 arg3, void *arg4);
-extern s16 fn_1_E573C(E573CObj *self);
-extern Camera *game_camera_get(void);
-extern u32 fn_1_E3C38(void *, u32);
-extern s16 fn_1_E5430(s16 index);
-extern void * fn_1_E54A8(s16 type, s16 index);
-extern s16 fn_1_7B054(void);
-extern u8 lbl_1_data_2B0D4[112];
-extern u32 lbl_1_bss_85288[2];
-extern char *strcpy(char *dst, const char *src);
-extern s32 fn_8006FC5C(void *, void *, size_t);
-extern s8 fn_1_A5DC4(void);
-extern void fn_80077E0C(void *);
-extern void fn_80076134(void);
-extern char *strcat(char *dest, const char *src);
-extern f32 lbl_1_rodata_6808;
-extern f32 lbl_1_rodata_69CC;
-extern f64 lbl_1_rodata_6800;
-extern s16 fn_1_E5724(void *base);
-extern s16 fn_1_E572C(void *base);
-extern u32 fn_1_E57C4(void *base);
-extern u8 *fn_1_E5748(u8 *self);
-extern u8 *fn_1_E5750(u8 *self);
-extern f32 fn_1_E5758(u8 *self);
-extern u8 *fn_1_E5760(u8 *self);
-extern u8 *fn_1_E5768(u8 *self);
-extern f32 fn_1_E57A4(void *base);
-extern f32 fn_1_E57AC(void *base);
-extern f32 fn_1_E57B4(void *base);
-extern f32 fn_1_E57BC(void *base);
-extern void * fn_1_E57CC(void *base);
-extern void * fn_1_E57D4(void *base);
-extern void * fn_1_E57DC(void *base);
-extern f32 fn_1_E57E4(void *base);
-extern f32 fn_1_E57EC(void *base);
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern void fn_1_496FC(f32 value1, f32 value2);
-extern void fn_1_A8DD4(const char *format, ...);
-extern void fn_1_A8EF8(u16 arg0, u16 arg1);
 extern int fn_1_B7E98(int index);
 extern void fn_1_B9BE0(void);
 extern void fn_1_AA6D8(s32, s32, void *);
@@ -429,7 +279,6 @@ extern u32 lbl_1_rodata_6B88;
 extern u32 lbl_1_rodata_6B8C;
 extern u32 lbl_1_rodata_6B90;
 extern const f32 lbl_1_rodata_6B60;
-extern const f64 lbl_1_rodata_6B68;
 extern const f32 lbl_1_rodata_6B94;
 extern const f32 lbl_1_rodata_6B98;
 extern const f32 lbl_1_rodata_6B9C;
@@ -476,7 +325,6 @@ extern const f32 lbl_1_rodata_6C68;
 extern const f64 lbl_1_rodata_6C70;
 extern const f64 lbl_1_rodata_6C78;
 extern const f32 lbl_1_rodata_6C80;
-extern const f64 lbl_1_rodata_6C88;
 extern void fn_1_EC910(void);
 extern s32 fn_1_F21B8(s32 arg);
 extern void fn_1_53B14(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
@@ -2341,18 +2189,6 @@ int fn_1_EB248(void) {
 /* fzgx:end fn_1_EB248 */
 
 /* fzgx:begin fn_1_EB29C */
-typedef struct {
-    u8 pad_0[0x16CC];
-    u8 unk_16CC;
-    u8 pad_16CD[0x174E - 0x16CD];
-    u8 unk_174E;
-    u8 pad_174F[0x1754 - 0x174F];
-    u8 unk_1754;
-    u8 pad_1755[0x17D0 - 0x1755];
-    s16 unk_17D0[5];
-    u32 unk_17DC[5];
-    u8 unk_17F0[15];
-} PhysState_7B180;
 
 // Reset the per-track physics state table.
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -3015,7 +2851,6 @@ extern u32 lbl_1_rodata_6B90;
 #define PANEL_COLOR(x) (*(const PanelColor *)&(x))
 extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern const f32 lbl_1_rodata_6B60;
-extern const f64 lbl_1_rodata_6B68;
 extern const f32 lbl_1_rodata_6B94;
 extern const f32 lbl_1_rodata_6B98;
 extern const f32 lbl_1_rodata_6B9C;
@@ -3062,7 +2897,6 @@ extern const f32 lbl_1_rodata_6C68;
 extern const f64 lbl_1_rodata_6C70;
 extern const f64 lbl_1_rodata_6C78;
 extern const f32 lbl_1_rodata_6C80;
-extern const f64 lbl_1_rodata_6C88;
 extern u8 fn_1_B7C00(void);
 extern int fn_1_B7E98(int);
 extern void fn_1_EC910(void);
@@ -4224,43 +4058,6 @@ void fn_1_ECE00(void) {
 /* fzgx:end fn_1_ECE00 */
 
 /* fzgx:begin fn_1_ECE04 */
-typedef struct {
-    u32 w0;
-    u32 w4;
-    u32 w8;
-    u32 wc;
-    u32 w10;
-    u32 w14;
-    u8 pad18[0x16e4 - 0x18];
-    u32 w16e4;
-    u32 w16e8;
-    u8 pad16ec[0x174c - 0x16ec];
-    u8 b174c;
-    u8 b174d;
-    u8 count;
-    u8 pad174f[0x1794 - 0x174f];
-    void *a1794[5];
-    void *a17a8[13];
-    s32 a17dc[8];
-    u8 pad17fc[0x1820 - 0x17fc];
-    u32 w1820;
-    u8 pad1824[0x19c8 - 0x1824];
-    u8 e19c8_row0[0x620]; u8 e19c8_row1[0x620]; u8 e19c8_row2[0x620]; u8 e19c8_row3[0x620];
-    u8 pad_e[0x3894 - 0x19c8 - 4 * 0x620];
-    u32 w3894;
-    void *p3898;
-    f32 f389c;
-    f32 f38a0;
-    u8 b38a4;
-    u8 b38a5;
-    u8 b38a6;
-    u8 pad38a7;
-    u32 w38a8;
-    u32 w38ac;
-    u32 w38b0;
-    u32 w38b4;
-    u32 w38b8;
-} PhysBlk;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -4762,11 +4559,6 @@ typedef struct { f32 x, y, z; } GVec;
 typedef struct { u8 r, g, b, a; } GColor;
 #endif
 typedef struct { f32 m[3][4]; } GMtx;
-
-typedef struct {
-    void **model;
-    u32 a, b;
-} GModelSlot;
 
 
 typedef Car GCar;
@@ -6424,17 +6216,6 @@ typedef struct {
     u32 unk_10;
 } Obj_3B34;
 
-typedef struct {
-    u8 pad_0[0x1c];
-    u32 unk_1c;
-    u8 pad_20[0xc];
-    u8 unk_2c[0x28];
-    u8 pad_54[0x13b0];
-    uptr unk_1404[0x7f];
-    u8 pad_1600[0x2534];
-    Obj_3B34 unk_3b34;
-} fn_1_EF768_GhostState;
-
 typedef struct lbl_1_bss_7B1AC_t {
     u8 unk_2c[0x28];
     u8 pad_28[0x13b0];
@@ -7773,17 +7554,6 @@ void fn_1_F0508(void) {
 
 /* fzgx:begin fn_1_F0B5C */
 
-typedef struct {
-    f32 *k[5];
-    f32 *a_row0[5]; f32 * a_row1[5]; f32 * a_row2[5];
-    u8 pad0[0x16ec - 0x1650];
-    f32 *b_row0[5]; f32 * b_row1[5]; f32 * b_row2[5];
-    u8 pad1[0x1758 - 0x1728];
-    V3 v[14];
-    u16 h[18];
-    s32 c[5];
-} S;
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
 u32 fn_1_F0B5C__fzgx_obj_lbl_1_bss_7B180[2];
@@ -8052,9 +7822,7 @@ s32 fn_1_F0D10(s32 i, void *mtx) {
 #include "dolphin/types.h"
 
 extern u8 fn_1_3F114(void);
-extern const f64 lbl_1_rodata_6B68;
 extern const f32 lbl_1_rodata_6BD0;
-extern const f64 lbl_1_rodata_6C88;
 extern const f32 lbl_1_rodata_6CB8;
 extern const f32 lbl_1_rodata_6B60;
 extern const f32 lbl_1_rodata_6D34;
@@ -8598,221 +8366,6 @@ u8 fn_1_F1B84(void) {
 /* fzgx:end fn_1_F1B84 */
 
 /* fzgx:begin fn_1_F1B94 */
-typedef struct {
-u32 unk_0;
-u32 unk_4;
-u32 unk_8;
-u32 unk_C;
-u32 unk_10;
-u32 unk_14;
-u32 unk_18;
-u32 unk_1C;
-u32 unk_20;
-u32 unk_24;
-u8 pad_28[0x4];
-u8 arr_2C[0x1];
-u8 unk_2D;
-u8 unk_2E;
-u8 unk_2F;
-u8 arr_30[0x1];
-u8 unk_31;
-u8 unk_32;
-u8 unk_33;
-u8 arr_34[0x1];
-u8 unk_35;
-u8 unk_36;
-u8 pad_37[0x1];
-u32 unk_38;
-u32 unk_3C;
-u32 unk_40;
-u8 arr_44[0x4];
-u32 unk_48;
-u32 unk_4C;
-u8 arr_50[0x1];
-u8 unk_51;
-u16 unk_52;
-u8 arr_54[0x13B0];
-uptr unk_1404;
-u8 arr_1408[0x1F8];
-uptr unk_1600;
-u8 arr_1604[0x10];
-u32 unk_1614;
-u8 arr_1618[0x10];
-u32 unk_1628;
-u8 arr_162C[0x10];
-u32 unk_163C;
-u8 arr_1640[0x10];
-u32 unk_1650;
-u8 arr_1654[0x10];
-u32 unk_1664;
-u8 arr_1668[0x10];
-u32 unk_1678;
-u8 arr_167C[0x10];
-u32 unk_168C;
-u8 arr_1690[0x10];
-u32 unk_16A0;
-u8 arr_16A4[0x10];
-u32 unk_16B4;
-u8 arr_16B8[0x10];
-u32 unk_16C8;
-u8 unk_16CC;
-u8 pad_16CD[0x3];
-u32 unk_16D0;
-u32 unk_16D4;
-u32 unk_16D8;
-u32 unk_16DC;
-u8 unk_16E0;
-u8 pad_16E1[0x3];
-u32 unk_16E4;
-u32 unk_16E8;
-u32 unk_16EC;
-u32 unk_16F0;
-u32 unk_16F4;
-u32 unk_16F8;
-u32 unk_16FC;
-u32 unk_1700;
-u32 unk_1704;
-u32 unk_1708;
-u32 unk_170C;
-u32 unk_1710;
-u32 unk_1714;
-u32 unk_1718;
-u32 unk_171C;
-u32 unk_1720;
-u32 unk_1724;
-u32 unk_1728;
-u32 unk_172C;
-u32 unk_1730;
-u32 unk_1734;
-u32 unk_1738;
-u32 unk_173C;
-u32 unk_1740;
-u32 unk_1744;
-u32 unk_1748;
-u8 unk_174C;
-u8 unk_174D;
-u8 unk_174E;
-u8 pad_174F[0x1];
-u32 unk_1750;
-u8 unk_1754;
-u8 pad_1755[0x3];
-f32 unk_1758;
-f32 unk_175C;
-f32 unk_1760;
-u8 pad_1764[0x30];
-u32 unk_1794;
-u8 arr_1798[0x10];
-u32 unk_17A8;
-u8 arr_17AC[0x10];
-u32 unk_17BC;
-u32 unk_17C0;
-u32 unk_17C4;
-u32 unk_17C8;
-u32 unk_17CC;
-u16 unk_17D0;
-u16 unk_17D2;
-u16 unk_17D4;
-u16 unk_17D6;
-u16 unk_17D8;
-u8 pad_17DA[0x2];
-u32 unk_17DC;
-u32 unk_17E0;
-u32 unk_17E4;
-u32 unk_17E8;
-u32 unk_17EC;
-u8 unk_17F0;
-u8 unk_17F1;
-u8 unk_17F2;
-u8 unk_17F3;
-u8 unk_17F4;
-u8 unk_17F5;
-u8 unk_17F6;
-u8 unk_17F7;
-u8 unk_17F8;
-u8 unk_17F9;
-u8 unk_17FA;
-u8 unk_17FB;
-u8 unk_17FC;
-u8 unk_17FD;
-u8 unk_17FE;
-u8 pad_17FF[0x1];
-u16 unk_1800;
-u8 arr_1802[0xA];
-u8 arr_180C[0x14];
-u32 unk_1820;
-u32 unk_1824;
-u8 arr_1828[0x10];
-u16 unk_1838;
-s16 unk_183A;
-u32 unk_183C;
-u8 pad_1840[0x18];
-u8 arr_1858[0x80];
-u8 arr_18D8[0x30];
-u8 arr_1908[0xC0];
-u8 arr_19C8[0x620];
-u32 unk_1FE8;
-u16 unk_1FEC;
-u8 pad_1FEE[0x76];
-u32 unk_2064;
-u32 unk_2068;
-u32 unk_206C;
-u8 pad_2070[0x64];
-u8 arr_20D4[0x60];
-u8 arr_2134[0xB4];
-f32 unk_21E8;
-u8 pad_21EC[0x20];
-f32 unk_220C;
-u8 pad_2210[0x24D];
-u8 unk_245D;
-u8 pad_245E[0x141A];
-u32 unk_3878;
-u32 unk_387C;
-u8 unk_3880;
-u8 pad_3881[0x3];
-u32 unk_3884;
-u32 unk_3888;
-u8 unk_388C;
-u8 pad_388D[0x3];
-u32 unk_3890;
-u32 unk_3894;
-u32 unk_3898;
-f32 unk_389C;
-f32 unk_38A0;
-u8 unk_38A4;
-u8 unk_38A5;
-u8 unk_38A6;
-u8 pad_38A7[0x1];
-u32 unk_38A8;
-u32 unk_38AC;
-u32 unk_38B0;
-u32 unk_38B4;
-u32 unk_38B8;
-f32 unk_38BC;
-u32 unk_38C0;
-u8 arr_38C4[0x30];
-u8 arr_38F4[0xC0];
-u32 unk_39B4;
-u32 unk_39B8;
-u32 unk_39BC;
-u8 arr_39C0[0x30];
-u32 unk_39F0;
-u8 arr_39F4[0x10];
-u8 arr_3A04[0x30];
-u8 arr_3A34[0xC0];
-u8 arr_3AF4[0xC];
-u8 arr_3B00[0x30];
-u32 unk_3B30;
-u8 arr_3B34[0x8];
-u32 unk_3B3C;
-u32 unk_3B40;
-u32 unk_3B44;
-u8 pad_3B48[0x2];
-u16 unk_3B4A;
-u8 pad_3B4C[0x30];
-u32 unk_3B7C;
-u8 arr_3B80[0x58];
-u32 unk_3BD8;
-} Obj_1_bss_7B180_fn_1_F1B94;
 
 
 u32 fn_1_F1B94(void) {
@@ -8843,16 +8396,6 @@ return *(base + GHOST_OFS(unk_174C));
 /* fzgx:end fn_1_F1B94 */
 
 /* fzgx:begin fn_1_F1C54 */
-typedef struct {
-    u8 pad_0[0x20];
-    s32 unk_20;
-    u8 pad_24[0x16cc - 0x24];
-    u8 unk_16CC;
-    u8 pad_16cd[0x174e - 0x16cd];
-    u8 unk_174E;
-    u8 pad_174f[0x3b80 - 0x174f];
-    u8 unk_3B80[1][0x11];
-} GhostState;
 #pragma opt_propagation off
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__

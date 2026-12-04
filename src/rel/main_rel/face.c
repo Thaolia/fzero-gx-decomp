@@ -80,10 +80,6 @@ extern void *fn_1_4630(u32, u32, u8 *, u32);
 extern u8 fn_1_86624(void);
 extern void *memset(void *, int, u32);
 typedef u8 Sig_GXGetTexBufferSize_GXBool;
-typedef union {
-    u32 w;
-    struct { u32 lo : 2; u32 rest : 30; } f;
-} FlagU;
 extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -165,43 +161,11 @@ void fn_1_D1848(void) {
 
 /* fzgx:begin fn_1_D19B8 */
 
-extern u32 lbl_1_bss_7AC48[5];
-extern void fn_1_C489C(void *arg0);
-extern u32 lbl_1_bss_7AC54[4];
-extern u8 lbl_1_bss_7AC90[12];
-extern u32 lbl_1_rodata_5D40[7];
-extern u32 fn_1_5910(void *);
-extern u32 fn_1_3F7E0(void);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(u32);
-extern const f32 lbl_1_rodata_5C3C;
-extern const f32 lbl_1_rodata_5D18;
-extern void fn_1_496FC(f32, f32);
-extern void fn_1_495C8(u32);
-extern void fn_1_49728(u32);
-extern void fn_1_4AE0C(void *, ...);
-extern const f32 lbl_1_rodata_5D5C;
-extern const f32 lbl_1_rodata_5D60;
 #if FZGX_RETAIL_LAYOUT
 extern f32 lbl_1_rodata_26F8[22];
 #else
 extern f32 lbl_1_rodata_26F8[26]; /* FontDrawPacket's pointers widen it to 0x68 bytes */
 #endif
-extern const f32 lbl_1_rodata_5D64;
-extern const f32 lbl_1_rodata_5D68;
-extern void fn_1_51E60(void *);
-extern const f32 lbl_1_rodata_5D6C;
-extern void fn_1_C8DC0(void);
-extern const f32 lbl_1_rodata_5D88;
-extern const f32 lbl_1_rodata_5D8C;
-extern void fn_1_4955C(f32, f32);
-extern const f32 lbl_1_rodata_5CD4;
-extern const f32 lbl_1_rodata_5D90;
-extern void fn_1_4966C(f32, f32);
-extern const f64 lbl_1_rodata_5C00;
-extern const f32 lbl_1_rodata_5CFC;
-extern const f32 lbl_1_rodata_5DC8;
-extern const f32 lbl_1_rodata_5E0C;
 extern int sprintf(char *, const char *, ...);
 extern s16 fn_1_12C7B8(s16);
 extern s32 fn_1_465D0(char *, s32);

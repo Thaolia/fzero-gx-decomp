@@ -3,25 +3,10 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/motasglist.h"
 
-extern void fn_1_41328(void *arg0);
-extern void fn_1_43264(void *arg0, f32 arg1);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
 extern void lbl_8006D668(void *vector);
-extern void lbl_8006DBAC(void *value);
 extern void fn_1_449A8(void *vector);
 extern void lbl_8006DB74(void *value);
-extern u32 lbl_1_bss_384CC;
-extern struct fn_1_41850_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern const f64 lbl_1_rodata_F40;
-extern const f32 lbl_1_rodata_F34;
-extern const f32 lbl_1_rodata_F30;
-extern const f64 lbl_1_rodata_F48;
-extern const f32 lbl_1_rodata_F38;
-extern void fn_8006E5FC(void *);
 extern const f32 lbl_1_rodata_F50;
-extern const f32 lbl_1_rodata_F54;
 
 /* fzgx:begin fn_1_442D8 */
 typedef struct fn_1_442D8_Key {
@@ -33,7 +18,6 @@ typedef struct fn_1_442D8_Key {
 } fn_1_442D8_Key;
 struct fn_1_442D8_Arg0 { f32 unk_0, unk_4, unk_8; };
 extern const f32 lbl_1_rodata_F50, lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rodata_F78, lbl_1_rodata_F7C;
-extern const f64 lbl_1_rodata_F58, lbl_1_rodata_F60;
 
 /* Evaluate a keyframe track: linear (mode 1) or Hermite (mode 0) between the bracketing keys. */
 #define EVAL_TRACK(idx, dst)                                                                        \

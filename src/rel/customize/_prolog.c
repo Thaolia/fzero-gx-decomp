@@ -1016,102 +1016,8 @@ void fn_3_CB4(const char *name) {
 /* fzgx:begin fn_3_E64 */
 #include "rel/customize/globals.h"
 
-typedef struct CustomizeNameEntry {
-    const char *names[6];
-} CustomizeNameEntry;
-
-struct fn_3_E64_fn_3_3438_lbl_3_data_B8 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_4BEC_lbl_3_data_B8 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_9710_lbl_3_data_B8 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_61B8_lbl_1_bss_6EAD0 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_61B8_lbl_3_bss_120 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_61B8_lbl_3_bss_243A8 {
-    u32 unk_0;
-};
-
-typedef struct {
-    u8 pad_0[8];
-    u16 unk_8;
-    u8 pad_A[6];
-    u16 unk_10;
-    u16 unk_12;
-} fn_3_E64_Controller;
 
 
-
-struct fn_3_E64_Entry { u8 pad_390[0x390]; u32 flags; u8 pad_394[0x10]; u32 ready; u8 pad_3a8[0x98]; };
-
-typedef struct {
-    u8 pad[0x324];
-    s32 value;
-    u8 tail[0x118];
-} fn_3_5E88_CustomizeEntry;
-
-struct fn_3_4C58_Copy160 { u32 a[41]; };
-
-typedef struct {
-    void *value;
-} Sig_fn_1_FD27C_fn_1_FD27C_Fn1FD27CArg0;
-
-typedef struct {
-    u8 pad[0x40f0];
-    void *value;
-} Sig_fn_1_FD27C_fn_1_FD27C_Fn1FD27CArg1;
-
-struct fn_3_E64_InitData { u32 words[41]; };
-
-struct fn_3_E64_fn_3_60C8_lbl_1_bss_6D82C {
-    uptr unk_0;
-};
-
-typedef struct {
-    s16 id;
-    u8 pad_2[0x2];
-    u32 mask;
-    u8 flags;
-    u8 pad_9[0x17];
-} CustomizeSlot;
-
-typedef struct {
-    u8 pad[0x324];
-    u32 value;
-    u8 tail[0x118];
-} fn_3_5F28_CustomizeEntry;
-
-struct fn_3_E64_fn_3_60C8_lbl_3_bss_20854 {
-    uptr unk_0;
-};
-
-struct fn_3_E64_fn_3_60C8_lbl_3_data_11D4 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_679C_lbl_3_bss_7E080 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_968C_lbl_3_data_11D8 {
-    u32 unk_0;
-};
-
-struct fn_3_E64_fn_3_9710_lbl_3_data_11D8 {
-    u32 unk_0;
-};
 extern void fn_3_2B774(void);
 extern void fn_3_BD30(void);
 extern void fn_1_4A00(s32, u8, void *);
@@ -1227,7 +1133,6 @@ extern void fn_1_12A2D0(s32);
 extern void fn_1_7F934(void *arg0);
 extern void fn_1_15BB34(void *);
 extern s32 fn_8006FDEC(void);
-extern u8 jumptable_3_data_18E4[40];
 extern void fn_1_F7D6C(void);
 extern void fn_1_F7E24(void);
 extern void fn_1_F7D18(void);
@@ -1244,20 +1149,13 @@ extern u32 fn_1_15BBC4(void);
 extern void fn_3_65B0(u32);
 extern s16 fn_3_6AC4(void);
 extern void fn_1_FDFF4(void);
-extern void fn_1_FC4E0(void *arg0, int arg1);
 extern void *lbl_3_bss_7EBA4;
 extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_data_11DC[84];
 
 extern void fn_1_46B4(int, void *, const char *, int);
-extern void fn_1_BC29C(void);
-extern void fn_1_B9C0C(void);
-extern char lbl_3_data_1A1C[17];
 extern u8 fn_1_B7C00(void);
-extern u8 fn_1_B7CD4(void);
 extern u32 fn_1_B7C5C(void);
-extern u32 lbl_3_bss_A179C;
-extern u32 lbl_3_data_1A14;
 
 extern u8 lbl_3_bss_7E240[1200];
 extern s16 fn_1_14F014(void);
@@ -3071,29 +2969,6 @@ void fn_3_368C(void) {
 /* fzgx:end fn_3_368C */
 
 /* fzgx:begin fn_3_381C */
-typedef struct {
-    s32 unk_0;
-    s32 unk_4;
-    s32 unk_8;
-    u8 pad_C[0xE4];
-    u32 unk_F0;
-    u8 pad_F4[0x20];
-    u32 unk_114;
-    u8 pad_118[8];
-    s32 unk_120;
-} ObjA;
-
-typedef struct {
-    u8 pad_0[0x850];
-    void *unk_850;
-    u8 pad_854[0x3B28];
-    u8 unk_437C;
-    u8 pad_437D[0x23];
-    u32 unk_43A0;
-    u8 unk_43A4;
-    u8 pad_43A5[3];
-    u32 unk_43A8;
-} ObjB;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -3394,16 +3269,6 @@ extern void fn_1_131004(void);
 struct Selection {
     u8 pad_0[8];
     s16 unk_8;
-};
-struct State {
-    u8 pad_0[0x4374];
-    void (*unk_4374)(u32);
-    u32 unk_4378;
-    u8 pad_437C[0x24];
-    s32 unk_43A0;
-    u8 unk_43A4;
-    u8 pad_43A5[0x1B];
-    u8 unk_43C0[1];
 };
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -6590,21 +6455,14 @@ extern void fn_1_4A00(s32, u8, void *);
 
 extern void fn_80008BEC(void *, int, u32);
 extern void fn_1_FDFF4(void);
-extern void fn_1_FC4E0(void *, s32);
 extern void *lbl_3_bss_7EBA4;
 extern uptr lbl_3_bss_7EBA8;
 extern u8 lbl_3_data_11DC[84];
 
 extern void fn_1_7F3AC(void *);
 extern void fn_1_46B4(int, void *, const char *, int);
-extern void fn_1_BC29C(void);
-extern void fn_1_B9C0C(void);
-extern char lbl_3_data_1A1C[17];
 extern u8 fn_1_B7C00(void);
-extern u8 fn_1_B7CD4(void);
 extern u32 fn_1_B7C5C(void);
-extern u32 lbl_3_bss_A179C;
-extern u32 lbl_3_data_1A14;
 
 void fn_3_6D2C(void) {
     u32 flags;
@@ -8065,11 +7923,6 @@ typedef struct {
     u8 pad_C6[8];
     s16 machine;
 } fn_3_83CC_CustomizePanel;
-typedef struct {
-    u8 pad_0[6];
-    s16 controller;
-    s16 slot;
-} CustomizeMode;
 
 #ifdef __MWERKS__
 Obj_3_bss_0 fn_3_83CC__lbl_3_bss_0;
@@ -8107,24 +7960,6 @@ FZGX_OWNER(lbl_3_bss_20);
 FZGX_OWNER(lbl_3_bss_F0);
 #define fn_3_83CC__lbl_3_bss_F0 (*(Obj_3_bss_F0 *)(lbl_3_bss_F0__fzgx_owner + 0x0))
 #endif
-typedef struct {
-    u16 bit15:1;
-    u16 bit14:1;
-    u16 bit13:1;
-    u16 bit12:1;
-    u16 bit11:1;
-    u16 bit10:1;
-    u16 bit9:1;
-    u16 bit8:1;
-    u16 bit7:1;
-    u16 bit6:1;
-    u16 bit5:1;
-    u16 bit4:1;
-    u16 bit3:1;
-    u16 bit2:1;
-    u16 bit1:1;
-    u16 bit0:1;
-} CustomizeButtons;
 extern u32 lbl_801A66A8;
 extern u32 lbl_3_bss_243C0[8304];
 extern s16 lbl_3_bss_7EBB0[41];
@@ -9567,13 +9402,6 @@ typedef struct {
     u8 data[sizeof(StaticDispSet)];
 } CustomizeSlotA20;
 
-typedef struct {
-    u8 pad_0[0xA8];
-    s16 unk_A8;
-    u8 pad_AA[0xB8 - 0xAA];
-    s32 unk_B8;
-} CustomizeData;
-
 #ifdef __MWERKS__
 typedef struct {
     u8 pad_0[0x390];
@@ -10720,12 +10548,6 @@ typedef struct {
     u8 padA[0x1A];
     u32 status;      /* 0x24 */
 } fn_3_A12C_State;
-
-typedef struct {
-    u8 pad_0[0xB4];
-    u32 unk_B4;
-    u8 pad_B8[0xA8];
-} fn_3_A12C_Data;
 
 typedef struct {
     u8 data[0x81C0];

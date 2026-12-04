@@ -8,47 +8,14 @@
 #include "rel/main_rel/data/lbl_1_data_4B368.h"
 #include "rel/main_rel/data/lbl_1_data_4BDCC.h"
 
-extern u32 lbl_801A6410[];
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_451C(void);
-extern void fn_1_A1340(void);
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_96A;
 #endif
-extern void fn_1_A1360(void);
-extern void fn_1_A1364(void);
-extern u8 lbl_1_bss_8F420[8];
-extern f32 lbl_1_rodata_D8C8[18];
-extern void fn_80008BEC(void *dst, int value, int size);
-extern void fn_1_1568C4(void *);
-extern void fn_80008BA8(void *, void *, int);
-extern void fn_8006B870(void);
 extern void fn_1_157950(void);
 extern void fn_1_157FC8(void);
 extern u32 fn_1_157920(void);
 extern void fn_1_4060(void);
-extern void fn_1_9AD88(void);
-extern void fn_1_1594AC(int index, int flag);
-extern void OSReport(const char *format, ...);
-extern void fn_1_465D0(void *object, int value);
-extern void fn_1_9AD54(void);
-
-extern void fn_1_1568C4(void *entry);
-
-extern u32 lbl_801A6410[];
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_1569E8(void *entry);
-extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
-extern s32 fn_1_156218(u32 arg, void *out0, void *out1, void *out2);
-extern u32 lbl_1_bss_8F3FC[9];
-extern s16 fn_1_159804(s16 value, RankingArchive *entry);
-extern void fn_1_4811C(s16 value);
-extern void fn_1_48004(s16 value, u32 arg);
-extern u32 lbl_1_rodata_DAF8[16];
-extern void fn_1_9A508(void);
 
 /* fzgx:begin fn_1_1577D0 */
 extern f32 lbl_1_rodata_D920;
@@ -143,55 +110,16 @@ void fn_1_157940(void) {
 /* fzgx:begin fn_1_157950 */
 #include "font.h"
 
-extern u32 lbl_801A6410[];
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_451C(void);
-extern void fn_1_A1340(void);
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_96A;
 #endif
-extern void fn_1_A1360(void);
-extern void fn_1_A1364(void);
-extern u8 lbl_1_bss_8F420[8];
-extern f32 lbl_1_rodata_D8C8[18];
-extern void fn_80008BEC(void *dst, int value, int size);
-extern void fn_1_1568C4(void *);
-extern void fn_80008BA8(void *, void *, int);
-extern void fn_8006B870(void);
 extern void fn_1_157950(void);
 extern void fn_1_157FC8(void);
 extern u32 fn_1_157920(void);
 extern void fn_1_4060(void);
-extern void fn_1_9AD88(void);
-extern void fn_1_1594AC(int index, int flag);
-extern void OSReport(const char *format, ...);
-extern void fn_1_465D0(void *object, int value);
-extern void fn_1_9AD54(void);
-
-extern void fn_1_1568C4(void *entry);
-
-extern u32 lbl_801A6410[];
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_1569E8(void *entry);
-extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
-extern s32 fn_1_156218(u32 arg, void *out0, void *out1, void *out2);
-extern u32 lbl_1_bss_8F3FC[9];
-extern s16 fn_1_159804(s16 value, RankingArchive *entry);
-extern void fn_1_4811C(s16 value);
-extern void fn_1_48004(s16 value, u32 arg);
-extern u32 lbl_1_rodata_DAF8[16];
-extern void fn_1_9A508(void);
 
 
-struct fn_1_157950_lbl_1_rodata_D920 {
-    f32 unk_0;
-    f32 unk_4;
-    u8 pad_8[0x28];
-    f64 unk_30;
-};
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_49410(void);
 extern void fn_1_495B0(u32);
@@ -335,47 +263,14 @@ void fn_1_157950(void) {
 /* fzgx:begin fn_1_157FC8 */
 #include "font.h"
 
-extern u32 lbl_801A6410[];
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_451C(void);
-extern void fn_1_A1340(void);
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_962;
 extern s16 lbl_1_bss_96A;
 #endif
-extern void fn_1_A1360(void);
-extern void fn_1_A1364(void);
-extern u8 lbl_1_bss_8F420[8];
-extern f32 lbl_1_rodata_D8C8[18];
-extern void fn_80008BEC(void *dst, int value, int size);
-extern void fn_1_1568C4(void *);
-extern void fn_80008BA8(void *, void *, int);
-extern void fn_8006B870(void);
 extern void fn_1_157950(void);
 extern void fn_1_157FC8(void);
 extern u32 fn_1_157920(void);
 extern void fn_1_4060(void);
-extern void fn_1_9AD88(void);
-extern void fn_1_1594AC(int index, int flag);
-extern void OSReport(const char *format, ...);
-extern void fn_1_465D0(void *object, int value);
-extern void fn_1_9AD54(void);
-
-extern void fn_1_1568C4(void *entry);
-
-extern u32 lbl_801A6410[];
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern void fn_1_1569E8(void *entry);
-extern void fn_1_12EF80(s16 value, s16 *out_0, s16 *out_1);
-extern s32 fn_1_156218(u32 arg, void *out0, void *out1, void *out2);
-extern u32 lbl_1_bss_8F3FC[9];
-extern s16 fn_1_159804(s16 value, RankingArchive *entry);
-extern void fn_1_4811C(s16 value);
-extern void fn_1_48004(s16 value, u32 arg);
-extern u32 lbl_1_rodata_DAF8[16];
-extern void fn_1_9A508(void);
 
 
 extern void fn_1_49410(void);

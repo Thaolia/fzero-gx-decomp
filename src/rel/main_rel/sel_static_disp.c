@@ -4159,7 +4159,7 @@ void fn_1_13C16C(void) {
 
 /* fzgx:begin fn_1_13C1A0 */
 struct Copy88 { u32 words[18]; void *ptrs[3]; u32 tail; };
-struct Copy200 { u32 words[10][5]; };
+struct Copy200 { const char *words[10][5]; };
 
 void fn_1_13C1A0(u8 *arg0) {
     char buf[256];

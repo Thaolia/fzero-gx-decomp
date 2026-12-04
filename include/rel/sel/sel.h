@@ -131,8 +131,8 @@ typedef struct {
 } Obj_10_bss_55698;
 extern Obj_10_bss_55698 lbl_10_bss_55698;
 
-// lbl_10_bss_49380: .bss size 0x4, 4 refs from sel.c
-extern u32 lbl_10_bss_49380;
+// lbl_10_bss_49380: .bss size 0x4, 1 refs from sel.c
+extern uptr lbl_10_bss_49380;
 
 // lbl_10_bss_4938E: .bss size 0x1, 4 refs from sel.c
 extern u8 lbl_10_bss_4938E;
@@ -193,8 +193,8 @@ typedef struct {
 } Obj_10_bss_55670;
 extern Obj_10_bss_55670 lbl_10_bss_55670;
 
-// lbl_10_bss_49384: .bss size 0x4, 2 refs from sel.c
-extern u32 lbl_10_bss_49384;
+// lbl_10_bss_49384: .bss size 0x4, 3 refs from sel.c
+extern uptr lbl_10_bss_49384;
 
 // lbl_10_data_1038: .data size 0x4, 2 refs from sel.c (own data block)
 extern u32 lbl_10_data_1038;
@@ -258,7 +258,7 @@ typedef struct {
 extern Obj_10_data_2CDC lbl_10_data_2CDC;
 
 // lbl_10_data_578: .data size 0x4, 2 refs from sel.c
-extern u32 lbl_10_data_578;
+extern void *volatile lbl_10_data_578;
 
 // lbl_10_data_6004: .data size 0x3, 1 refs from sel.c (own data block)
 extern u32 lbl_10_data_6004;

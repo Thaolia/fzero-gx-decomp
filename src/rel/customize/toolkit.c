@@ -56,28 +56,6 @@ static inline EmbColor emb_texel(u32 w) {
 
 typedef struct { u32 rgba; } LineColor;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct {
-    u32 flags;
-    u8 pad[0x1c];
-} fn_3_1F81C_CustomizeEntry;
-
-typedef struct CustomizeObject CustomizeObject;
-
-struct CustomizeObject {
-    u8 pad0[0x18];
-    u16 count;
-    u8 pad1[0x26];
-    fn_3_1F81C_CustomizeEntry entries[1];
-    u8 pad2[0xc];
-    f32 value;
-};
-
 extern u32 lbl_801A6410;
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern const FontDrawPacket lbl_1_rodata_26F8;
@@ -336,41 +314,8 @@ void fn_3_1857C(void) {
 /* fzgx:end fn_3_1857C */
 
 /* fzgx:begin fn_3_18614 */
-struct fn_3_156D0_Obj {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    s16 unk_C;
-    s16 unk_E;
-    s16 unk_10;
-    s16 unk_12;
-    u8 pad_14[8];
-    u8 unk_1C;
-    u8 pad_1D[3];
-    void *unk_20;
-};
 
 
-struct fn_3_1552C_Obj {
-    u8 pad[0x10];
-    u16 width;
-    u16 height;
-};
-
-
-struct Obj {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    s16 unk_C;
-    s16 unk_E;
-    s16 unk_10;
-    s16 unk_12;
-    u8 pad_14[8];
-    u8 unk_1C;
-    u8 pad_1D[3];
-    void *unk_20;
-};
 
 typedef struct {
     u32 flags;
@@ -662,7 +607,6 @@ static inline int clamp(int v, int max) { return v < 0 ? 0 : v > max ? max : v; 
 static inline void fade_set(u16 *value, int updated) { *value = clamp(updated, 40); }
 #define fade_add(value, delta) fade_set(value, *(value) + (delta))
 typedef struct { char *line[6]; } MessageRow;
-typedef struct { char *quit; u8 pad_4[20]; char *erase; u8 pad_1C[20]; char *load; u8 pad_34[20]; char *yes; u8 pad_4C[20]; char *no; } MessageColumn;
 void fn_3_18960(u32 arg0) {
 
 Obj_3_bss_A2438 *state;
@@ -1970,245 +1914,13 @@ typedef struct Vec3f {
 
 
 
-struct QView {
-    u8 unk_0;
-    u8 pad_1[0x3];
-    u32 unk_4;
-    u32 unk_8;
-    u8 pad_C[0x2];
-    u8 unk_E;
-    u8 pad_F[0x1];
-    u8 unk_10;
-};
-
-typedef struct CustomizeData {
-    u32 unk_00[2];
-    u32 unk_08;
-    u8 pad_0c[0x14];
-    void *unk_20;
-} CustomizeData;
 
 
 
 
 
 
-typedef struct { u32 id; f32 x,y,z; u32 rest[18]; } Packet23524;
 
-struct fn_3_1D338_sprite {
-    u32 unk0;
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad10[0x1C];
-    f32 unk2C;
-    u32 unk30;
-    u8 pad34[4];
-    u8 color[4];
-    u8 pad3C[0xC];
-    void *pixels;
-    void *secondary;
-    void (*draw)(void *, void *);
-    u8 pad54[4];
-};
-
-struct fn_3_23724_Copy88 {
-    u32 flags;
-    f32 x, y, z;
-    u32 pad[8];
-    u32 mode;
-    u32 tail[9];
-};
-
-
-typedef struct {
-    CustomizeObject *object;
-} CustomizeSlot;
-
-typedef struct {
-    u8 pad0[8];
-    CustomizeSlot *slot;
-} CustomizeManager;
-
-typedef struct {
-    u8 pad0[0xc];
-    CustomizeManager *manager;
-} CustomizeRoot;
-
-struct fn_3_20374_lbl_1_data_1E5C0 {
-u32 unk_0,unk_4,unk_8; f32 unk_C,unk_10,unk_14; u32 unk_18,unk_1C,unk_20,unk_24,unk_28,unk_2C,unk_30;
-};
-
-struct fn_3_23724_lbl_3_rodata_768 {
-    u8 pad_0[0x78];
-    f32 seven;
-    u8 pad_7C[0x10C];
-    f32 one;
-    f32 half;
-    u8 pad_190[0x40];
-    f32 zero;
-    u8 pad_1D4[0x180];
-    f32 twentythree;
-    u8 pad_358[0xC];
-    f32 twelve;
-    u8 pad_368[0x40];
-    f32 unk_3A8;
-    f32 unk_3AC;
-    f32 five;
-};
-
-struct fn_3_2BFB4_lbl_3_rodata_768 {
-    u8 pad_0[0x22C];
-    f32 unk_22C;
-    u8 pad_230[0x1E8];
-    f32 unk_418;
-    u8 pad_41C[0x25C];
-    f32 unk_678;
-};
-
-struct fn_3_2C164_lbl_3_rodata_768 {
-    u8 pad_0[0x22C];
-    f32 unk_22C;
-    u8 pad_230[0x1E8];
-    f32 unk_418;
-    u8 pad_41C[0x25C];
-    f32 unk_678;
-};
-
-struct fn_3_20374_lbl_3_rodata_768 {
-f32 unk_0; u8 pad_4[0x94]; f64 unk_98; u8 pad_A0[0xE8]; f32 unk_188;
-u8 pad_18C[0x6C]; f64 unk_1F8; u8 pad_200[0x28]; f32 unk_228;
-u8 pad_22C[0x5C]; f32 unk_288,unk_28C,unk_290,unk_294,unk_298,unk_29C,unk_2A0,unk_2A4,unk_2A8;
-};
-
-
-typedef struct Sig_fn_8006F038_Vec3 { f32 x,y,z; } Sig_fn_8006F038_Vec3;
-
-struct fn_3_2B268_lbl_1_bss_7F0C0 {
-    u8 pad_0[0x48F8];
-    u32 unk_48F8;
-};
-
-typedef struct Sig_fn_1_8D210_fn_1_8D210_car {
-    f32 position[6];
-    f32 scale_z;
-    f32 scale_y;
-    f32 scale_x;
-    f32 field_24;
-    u16 field_28;
-    u16 field_2a;
-    u16 field_2c;
-    u16 field_2e;
-    u16 field_30;
-    u16 field_32;
-    u32 field_34;
-    u8 field_38;
-    u8 field_39;
-    u8 field_3a;
-    u8 pad_3b;
-    u32 field_3c;
-    u8 field_40;
-    u8 pad_41[3];
-    f32 field_44;
-    f32 field_48;
-    f32 field_4c;
-    f32 field_50;
-    s16 field_54;
-    u8 pad_56[2];
-    s32 field_58;
-    u8 field_5c[4];
-    u32 field_60;
-} Sig_fn_1_8D210_fn_1_8D210_car;
-
-typedef s32 (*Sig_fn_1_8D210_fn_1_8D210_callback)(u32);
-
-struct fn_3_2BFB4_lbl_801A66B4 {
-    u32 unk_0;
-};
-
-typedef struct Rgba {
-    u8 r, g, b, a;
-} Rgba;
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    Vec3 pos;
-    u32 unk_18[7];
-} Fn3_1FF7C_Camera;
-
-typedef struct {
-    u8 pad_0[0x60];
-    Vec3 pos;
-    f32 unk_6C;
-} Fn3_1FF7C_Mtx;
-
-typedef struct {
-    u32 flags;
-    u8 pad_4[0x1C];
-} Fn3_1FF7C_Entry;
-
-typedef struct {
-    u8 pad_0[0x18];
-    u16 count;
-    u8 pad_1A[0x26];
-    Fn3_1FF7C_Entry entries[1];
-} Fn3_1FF7C_Model;
-
-
-typedef struct {
-    u8 pad_0[0x8];
-    u16 unk_8;
-    u8 pad_A[0x6];
-    u16 unk_10;
-    u16 unk_12;
-} fn_3_1A648_Pad;
-
-typedef struct fn_3_273F4_Pool {
-    u8 pad_0[0x1c];
-    f32 unk_1C;
-    u8 pad_20[0x40];
-    f32 unk_60;
-    u8 pad_64[0x11c];
-    f32 unk_180;
-    u8 pad_184[0x4];
-    f32 unk_188;
-    u8 pad_18C[0x44];
-    f32 unk_1D0;
-    u8 pad_1D4[0x58];
-    f32 unk_22C;
-    u8 pad_230[0x14c];
-    f32 unk_37C;
-    u8 pad_380[0x74];
-    f32 unk_3F4;
-    u8 pad_3F8[0xc];
-    f32 unk_404;
-    u8 pad_408[0x10];
-    f32 unk_418;
-    u8 pad_41C[0xf8];
-    f32 unk_514;
-    u8 pad_518[0x4];
-    f32 unk_51C;
-    u8 pad_520[0x24];
-    f32 unk_544;
-    u8 pad_548[0x1c];
-    f32 unk_564;
-    u8 pad_568[0x34];
-    u32 unk_59C;
-    u32 unk_5A0;
-    u32 unk_5A4;
-    u32 unk_5A8;
-    f32 unk_5AC;
-    f32 unk_5B0;
-    f32 unk_5B4;
-    f32 unk_5B8;
-    f32 unk_5BC;
-    f32 unk_5C0;
-    f32 unk_5C4;
-    f32 unk_5C8;
-    f32 unk_5CC;
-} fn_3_273F4_Pool;
 
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"

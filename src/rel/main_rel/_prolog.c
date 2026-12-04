@@ -9,15 +9,6 @@
 #include "rel/main_rel/game_mode.h"
 
 extern struct ArenaData lbl_1_data_8;
-extern u16 lbl_1_bss_990[28];
-extern u8 lbl_1_bss_D78;
-extern u8 lbl_1_bss_DA6;
-extern u32 lbl_1_bss_DB0[2];
-extern uptr lbl_1_bss_DA8;
-extern void fn_1_43A4(void);
-extern u32 lbl_1_data_2C70;
-extern void fn_80008E84(u32 value);
-extern uptr lbl_1_bss_DAC;
 extern struct fn_1_634_lbl_1_bss_54 lbl_1_bss_54;
 extern void fn_8006FFC4(u32);
 extern u32 fn_1_48780(void);
@@ -42,26 +33,11 @@ typedef void (*Fn)(void);
 typedef struct { u8 pad[0x20]; Fn f20; Fn f24; Fn f28; } T28;
 typedef struct { u8 pad[0x20]; Fn f20; Fn f24; Fn f28; Fn f2c; } T30;
 extern T28 lbl_1_data_7C0[];
-extern u32 fn_1_15659C(u32);
 extern void fn_80008BEC(void *, int, u32);
-extern u8 lbl_1_bss_978[];
-extern u32 lbl_1_data_2B78;
 extern u32 OSGetTick(void);
-extern u8 lbl_1_bss_DA4;
-extern char lbl_1_data_2C9C[20];
-extern char lbl_1_data_2CB0[31];
-extern void OSPanic(const char *message, int line, const char *file, ...);
-extern void fn_80009AA8(u32 value, void *count, const char *file, int line);
 extern u32 fn_1_156754(u32);
 extern u32 fn_1_A5864(void);
 extern u32 fn_1_F7578(void);
-extern struct fn_1_3C98_lbl_1_bss_DA5 lbl_1_bss_DA5;
-extern void *fn_80008EC8(void *, void *, u32);
-extern u32 fn_800793D4(u8 *, u32, u32);
-extern struct fn_1_48B0_lbl_801A6CF8 lbl_801A6CF8;
-extern u32 lbl_801A6CFC;
-extern struct fn_1_44B4_lbl_1_bss_DB8 lbl_1_bss_DB8;
-extern struct fn_1_4438_lbl_1_bss_DC4 lbl_1_bss_DC4;
 extern u8 lbl_1_bss_8E6B0[308];
 extern void fn_1_14FCE4(void *data, s32 value);
 struct fn_1_798_slot {
@@ -70,11 +46,7 @@ struct fn_1_798_slot {
     u8 unk_C[0x3C];
 };
 extern struct fn_1_798_slot lbl_1_bss_8E7E4[];
-extern u8 lbl_1_bss_AA0[336];
-extern u8 lbl_1_rodata_108[88];
 extern void fn_80008BA8(void *, void *, u32);
-extern void fn_1_3BDC(u32 arg0);
-extern u32 fn_1_3C18(s32);
 extern void fn_1_128C(void);
 extern void OSReport(const char *, ...);
 struct fn_1_6D4_Data;
@@ -616,7 +588,6 @@ struct fn_1_814_Arg0 {
 
 extern void fn_1_15B970(void *obj);
 extern void fn_80006E10(void *);
-extern u8 lbl_1_data_0[];
 
 static u32 fn_1_634__fzgx_pool_fzgx_data_lbl_1_data_0[0x113] = {  /* fzgx-allow: A1 retail data bytes: the TU's .data objects before its string literals; dropped at integration */
     0x00800000, 0x7F7FFFFF, 0x00000000, 0x0001E000, 0x00000000, 0x00018000, 0x4E4F4E00, 0x4D415354,

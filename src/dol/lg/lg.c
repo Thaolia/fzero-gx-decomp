@@ -244,7 +244,6 @@ extern const f32 lbl_801A7370;
 extern const f32 lbl_801A7374;
 extern const f32 lbl_801A7378;
 extern const f32 lbl_801A737C;
-extern const f64 lbl_801A7380;
 extern const f32 lbl_801A738C; /* 1024.0f: fn_8006BCF8's own entry in the TU literal pool */
 extern u32 lbl_801A7390;
 /* retail reloads the scale on every iteration */

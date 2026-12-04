@@ -65,8 +65,6 @@ extern volatile BOOL lbl_801A68DC; /* fzgx-allow: S2 SDK asynchronous state */
 extern vu32 lbl_801A68E0;
 extern DVDCBCallback lbl_801A68E4;
 extern vu32 ResumeFromHere;
-extern vu32 NumInternalRetry;
-extern vu32 LastError;
 extern vs32 lbl_801A68F4;
 extern volatile BOOL ResetRequired; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile BOOL CancelAllSyncComplete; /* fzgx-allow: S2 SDK asynchronous state */
@@ -83,12 +81,9 @@ extern volatile BOOL PreparingCover; /* fzgx-allow: S2 SDK asynchronous state */
 extern OSThreadQueue __DVDThreadQueue;
 extern OSAlarm ResetAlarm;
 extern DVDDiskID CurrDiskID;
-extern u32 lbl_801A6478;
-extern u32 lbl_801A647C;
 typedef void (*DVDOptionalCommandChecker)(DVDCommandBlock *block, DVDLowCallback cb);
 extern DVDOptionalCommandChecker lbl_801A6480;
 extern const char lbl_801A6484[6];
-extern const char *lbl_801A6474;
 
 struct dvdBss {
     unsigned char BB2_buf[32];
@@ -152,7 +147,6 @@ BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 void DVDLowReset(void);
 BOOL DVDLowBreak(void);
 DVDLowCallback DVDLowClearCallback(void);
-void __DVDLowSetWAType(u32 type, s32 seekLoc);
 
 void DVDInit(void);
 void fn_80017838(void);

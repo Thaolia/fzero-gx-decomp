@@ -3346,12 +3346,6 @@ void fn_8_86FC_shared_pool_primer4(void) {
 }
 #pragma section code_type ".text"
 #endif
-typedef struct {
- u8 pad[0xAD4];
- const char *a[20];
- const char *b[22];
- const char *c[1];
-} fn_8_86FC_TextData;
 void fn_8_86FC(void) {
     s32 x;
     f32 t, alpha;
@@ -4328,11 +4322,6 @@ typedef struct {
 } CurveKey_8_9FB4;
 
 typedef struct {
-    u32 count;
-    CurveKey_8_9FB4 *keys;
-} Curve_8_9FB4;
-
-typedef struct {
     s16 unk_0;
     u8 pad_2[0x2];
     f32 unk_4;
@@ -4342,17 +4331,6 @@ typedef struct {
     f32 unk_14;
     u8 pad_18[0x24];
 } Sprite_8_9FB4;
-
-typedef struct {
-    u8 pad_0[0x24];
-    Sprite_8_9FB4 sprite[4];
-    u32 unk_114;
-    u32 unk_118;
-    u32 unk_11C;
-    u32 unk_120;
-    s32 unk_124;
-    s32 unk_128;
-} State_8_9FB4;
 
 
 
@@ -5846,44 +5824,6 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime14(void) {
 static const u32 fn_8_A3A4_fzgx_pool_table15[1] = {0xFFFFFF00};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_8_A3A4_fzgx_pool_keep15(void) { const u32 *volatile cp; cp = fn_8_A3A4_fzgx_pool_table15; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
-
-struct fn_8_A3A4_rodata {
-    f64 unk_0;
-    f32 unk_8;
-    f32 unk_C;
-    f64 unk_10;
-    f32 unk_18;
-    u8 pad_1C[0x4];
-    f32 unk_20;
-    f32 unk_24;
-    f64 unk_28;
-    u8 pad_30[0x4];
-    f32 unk_34;
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    u8 pad_4C[0x60];
-    f32 unk_AC;
-    u8 pad_B0[0x60];
-    f32 unk_110;
-    u8 pad_114[0x28];
-    u32 unk_13C;
-    u32 unk_140;
-    f32 unk_144;
-    f32 unk_148;
-};
-
-struct fn_8_A3A4_data {
-    u8 pad_0[0x19DC];
-    const char *description[6];
-    u8 pad_19F4[0x7F0];
-    char points0[8];
-    char points1[8];
-    char points2[8];
-    char points3[8];
-};
 
 extern void fn_1_494DC(s16);
 #include "font_color.h"
@@ -9303,8 +9243,6 @@ void fn_8_C7B0(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
 #endif
-
-struct TitlePool { f32 values[123]; };
 
 /* Retail reads these strings as lbl_8_data_7E50 + offset; they sit inside lbl_8_data_A01C. */
 #ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */

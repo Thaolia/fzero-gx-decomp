@@ -138,21 +138,6 @@ typedef struct {
     u8 pad_31[7];
 } RankEntry;
 
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    char name[0x10];
-    u16 unk_18;
-    u8 unk_1A;
-    u8 unk_1B;
-    u8 unk_1C;
-    u8 unk_1D;
-    u8 unk_1E;
-    u8 unk_1F;
-    u8 unk_20;
-    u8 pad_21[0x17];
-} RankRecord;
-
 typedef Obj3C30 RankBuf;
 
 
@@ -499,12 +484,6 @@ u32 unk_E0; /* 1 loads, 0 stores */
 u8 pad_E4[0x2C];
 u8 unk_110; /* 0 loads, 2 stores */
 } Obj_1_bss_8EF20_At0_np_fn_1_155FB4;
-typedef struct {
-Obj_1_bss_8EF20_At0_np_fn_1_155FB4 *unk_0; /* 17 loads, 3 stores */
-u8 pad_4[0x3C];
-u32 unk_40; /* 1 loads, 2 stores */
-u8 pad_44[0x4];
-} Obj_1_bss_8EF20_np_fn_1_155FB4;
 
 extern char *strncpy(char *, const char *, size_t);
 typedef Obj3C30 Rec_155FB4;

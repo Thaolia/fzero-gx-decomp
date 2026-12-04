@@ -7,84 +7,8 @@
 #include "font.h"
 #include "rel/main_rel/ord_tbl_work.h"
 
-typedef struct FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams;
-
-typedef struct fn_1_4EB74_FontObject {
-    u32 unk_0;
-    u8 pad_4[0x2c];
-    u32 unk_30;
-} fn_1_4EB74_FontObject;
-
-typedef struct fn_1_54668_node {
-    struct fn_1_54668_node *next;
-    void *data;
-} fn_1_54668_node;
-
 #include "game/vec3.h"
 
-typedef struct fn_1_547F8_node {
-    struct fn_1_547F8_node *next;
-    void (*callback)(struct fn_1_547F8_node *);
-} fn_1_547F8_node;
-
-typedef struct fn_1_563E4_FontState {
-    u8 pad_00[8];
-    f32 scale;
-    u8 pad_0C[6];
-    u8 enabled;
-    u8 color;
-    u32 value;
-    f32 x;
-    f32 y;
-    u8 pad_20[4];
-    u32 state;
-} fn_1_563E4_FontState;
-
-typedef struct State {
-    FontDrawPacket *current;
-    s32 warned;
-    u8 unk_8[0x2028];
-    s32 override_enabled, override_value;
-    u32 texture[8];
-} State;
-
-typedef struct Config {
-    u32 capacity;
-    FontDrawPacket *packets;
-    u8 unk_8[0x44];
-    char warning[1];
-} Config;
-
-typedef struct ImageInfo {
-    u8 unk_0[8];
-    u16 width, height;
-    u32 unk_C;
-} ImageInfo;
-
-typedef struct Images {
-    u32 unk_0;
-    ImageInfo *info;
-    u32 unk_8;
-    u32 (*textures)[8];
-} Images;
-
-typedef struct Resource {
-    s32 loaded;
-    u8 unk_4[0x1c];
-    Images *images;
-    u32 unk_24;
-} Resource;
-
-struct fn_1_530C8_lbl_1_rodata_282C {
-    f32 unk_0;
-};
-
-struct FzgxCopy_88 { u32 words[22]; };
 extern u32 fn_1_54298(void);
 extern u32 fn_1_542A8(void);
 extern f32 fn_1_542B8(void);

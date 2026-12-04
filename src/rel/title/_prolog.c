@@ -220,15 +220,6 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime1(void) {
 }
 #pragma section code_type ".text"
 
-struct fn_8_0_lbl_8_rodata_0 {
-    u8 pad_0[0x8];
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-};
-
 
 
 /* Tiled 16x16 I8 offset; out-of-range tile bases select byte zero. */
@@ -374,21 +365,6 @@ void fn_8_0(void)
 
 /* fzgx:begin fn_8_4D8 */
 
-
-typedef struct {
-    s16 wait;
-    s16 cmd;
-} TitleStep;
-
-typedef struct {
-    u8 pad_0[0x3d8];
-    TitleStep steps[2];
-    char text1[12];     /* 0x3e0 */
-    char text2[20];     /* 0x3ec */
-    char text3[16];     /* 0x400 */
-    char text4[12];     /* 0x410 */
-    char text5[12];     /* 0x41c */
-} TitleData;
 
 
 /* WARNING: compiler-diff device, not original code (stays off to the end of the file: fn_8_4D8 and fn_8_704 need it) */

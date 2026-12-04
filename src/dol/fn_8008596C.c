@@ -9,35 +9,11 @@
 // fn_8008580C: returns a constant.
 
 /* --- dol/fn_80085814.c --- */
-extern u32 OSGetConsoleType(void *arg);
-extern s32 InitializeUART(u32 arg);
-extern s32 WriteUARTN(void *arg0, u32 arg1);
-extern s32 fn_8008DC10(u32 arg0, void *arg1, u32 *arg2, void *arg3);
 
 
 /* --- dol/wchar_io.c --- */
-typedef unsigned long fpos_t;
-
-typedef unsigned short wchar_t;
-
-enum __file_kinds {
-    __closed_file,
-    __disk_file,
-    __console_file,
-    __unavailable_file,
-};
-
-enum __file_orientation {
-    UNORIENTED,
-    CHAR_ORIENTED,
-    WIDE_ORIENTED,
-};
 
 #include "msl/file.h"
-
-int fwide(FILE *file, int mode);
-
-int fwide(FILE *file, int mode);
 
 /* --- dol/fn_8008596C.c --- */
 /* MSL __float_nan / __float_huge */

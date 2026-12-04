@@ -38,23 +38,11 @@ typedef struct Sprite {
 extern Sprite lbl_1_bss_4C688[64];
 extern FontDrawPacket *lbl_1_data_1C504;
 
-typedef struct FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams;
-
 typedef struct fn_1_4EB74_FontObject {
     u32 unk_0;
     u8 pad_4[0x2c];
     u32 unk_30;
 } fn_1_4EB74_FontObject;
-
-typedef struct fn_1_54668_node {
-    struct fn_1_54668_node *next;
-    void *data;
-} fn_1_54668_node;
 
 typedef struct {
     f32 x;
@@ -62,64 +50,6 @@ typedef struct {
     f32 z;
 } Vec3;
 
-typedef struct fn_1_547F8_node {
-    struct fn_1_547F8_node *next;
-    void (*callback)(struct fn_1_547F8_node *);
-} fn_1_547F8_node;
-
-typedef struct fn_1_563E4_FontState {
-    u8 pad_00[8];
-    f32 scale;
-    u8 pad_0C[6];
-    u8 enabled;
-    u8 color;
-    u32 value;
-    f32 x;
-    f32 y;
-    u8 pad_20[4];
-    u32 state;
-} fn_1_563E4_FontState;
-
-typedef struct State {
-    FontDrawPacket *current;
-    s32 warned;
-    u8 unk_8[0x2028];
-    s32 override_enabled, override_value;
-    u32 texture[8];
-} State;
-
-typedef struct Config {
-    u32 capacity;
-    FontDrawPacket *packets;
-    u8 unk_8[0x44];
-    char warning[1];
-} Config;
-
-typedef struct ImageInfo {
-    u8 unk_0[8];
-    u16 width, height;
-    u32 unk_C;
-} ImageInfo;
-
-typedef struct Images {
-    u32 unk_0;
-    ImageInfo *info;
-    u32 unk_8;
-    u32 (*textures)[8];
-} Images;
-
-typedef struct Resource {
-    s32 loaded;
-    u8 unk_4[0x1c];
-    Images *images;
-    u32 unk_24;
-} Resource;
-
-struct fn_1_530C8_lbl_1_rodata_282C {
-    f32 unk_0;
-};
-
-struct FzgxCopy_88 { u32 words[22]; };
 /* The 2D draw state of the AV system (dol/av/avsystem.c); only the members this TU touches (sprite.c's). */
 typedef struct SpriteAvState {
     u8 unk_0[0x98];
@@ -157,11 +87,6 @@ extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
 extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
 extern void fn_80073778(void *obj, s32 index);
 extern int fn_1_159588(int arg);
-extern void OSReport(const char *format, ...);
-extern void fn_80008BA8(void *arg0, void *arg1, u32 arg2);
-extern int fn_8008077C(char *arg0, const char *arg1, __va_list arg2);
-extern u8 *lbl_801A66CC;
-extern void lbl_8006DB74(void *value);
 extern void fn_1_4E500(void);
 extern void fn_1_4E6F4(void);
 extern s32 fn_1_4E724(FontDrawPacket *arg);
@@ -177,15 +102,6 @@ extern u16 fn_1_A5DB0(void);
 extern const f32 lbl_1_rodata_2770;
 extern const f32 lbl_1_rodata_276C;
 extern const f32 lbl_1_rodata_2754;
-extern void lbl_8006D7F4(f32 arg0, f32 arg1, f32 arg2);
-extern void lbl_8006E15C(f32 arg0, f32 arg1, f32 arg2);
-extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern void lbl_8006DD7C(void);
-extern void GXLoadTexMtxImm(void *, u32, u32);
-extern f32 lbl_8006D188(s16);
-extern struct fn_1_530C8_lbl_1_rodata_282C lbl_1_rodata_282C;
-extern size_t strlen(const char *str);
-extern int sprintf(char *s, const char *format, ...);
 extern s32 fn_1_3F164(void);
 extern const FontDrawPacket lbl_1_rodata_26F8;
 extern f32 fn_1_A6FE8(void);
@@ -193,8 +109,6 @@ extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern void fn_800737E4(void *, s32);
 extern void fn_1_50190(void *arg0, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
-extern void fn_1_52BF8(void *arg0, void *arg1, s16 arg2);
-extern u32 lbl_801A66B4;
 extern s8 fn_1_A5DC4(void);
 extern f32 lbl_1_rodata_2788[6];
 extern f32 fn_1_519FC(f32 value);
@@ -591,23 +505,6 @@ s32 fn_1_4E724(FontDrawPacket *arg) {
 /* fzgx:end fn_1_4E724 */
 
 /* fzgx:begin fn_1_4E92C */
-typedef struct Sig_fn_1_4EC74_FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} Sig_fn_1_4EC74_FontParams;
-
-typedef struct Sig_fn_1_4EB74_FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} Sig_fn_1_4EB74_FontParams;
-
-struct fn_1_4E92C_lbl_1_rodata_2778 {
-    f64 unk_0;
-};
 
 /* not const: with a const source the struct copy takes one more @N than retail (the fragment's pool map) */
 s32 fn_1_4E92C(FontDrawPacket *arg0, u32 arg1, s16 arg2, s16 arg3, void *arg4) {
@@ -1419,97 +1316,10 @@ void fn_1_51C74(fn_1_51C74_FontData *obj) {
 /* fzgx:end fn_1_51C74 */
 
 /* fzgx:begin fn_1_51E60 */
-typedef struct FontParams_fn_1_51E60 {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams_fn_1_51E60;
 
-typedef struct fn_1_4EB74_FontObject_fn_1_51E60 {
-    u32 unk_0;
-    u8 pad_4[0x2c];
-    u32 unk_30;
-} fn_1_4EB74_FontObject_fn_1_51E60;
-
-typedef struct fn_1_54668_node_fn_1_51E60 {
-    struct fn_1_54668_node_fn_1_51E60 *next;
-    void *data;
-} fn_1_54668_node_fn_1_51E60;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_fn_1_51E60;
-
-typedef struct fn_1_547F8_node_fn_1_51E60 {
-    struct fn_1_547F8_node_fn_1_51E60 *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_51E60 *);
-} fn_1_547F8_node_fn_1_51E60;
-
-typedef struct fn_1_563E4_FontState_fn_1_51E60 {
-    u8 pad_00[8];
-    f32 scale;
-    u8 pad_0C[6];
-    u8 enabled;
-    u8 color;
-    u32 value;
-    f32 x;
-    f32 y;
-    u8 pad_20[4];
-    u32 state;
-} fn_1_563E4_FontState_fn_1_51E60;
-
-typedef struct State_fn_1_51E60 {
-    FontDrawPacket *current;
-    s32 warned;
-    u8 unk_8[0x2028];
-    s32 override_enabled, override_value;
-    u32 texture[8];
-} State_fn_1_51E60;
-
-typedef struct Config_fn_1_51E60 {
-    u32 capacity;
-    FontDrawPacket *packets;
-    u8 unk_8[0x44];
-    char warning[1];
-} Config_fn_1_51E60;
-
-typedef struct ImageInfo_fn_1_51E60 {
-    u8 unk_0[8];
-    u16 width, height;
-    u32 unk_C;
-} ImageInfo_fn_1_51E60;
-
-typedef struct Images_fn_1_51E60 {
-    u32 unk_0;
-    ImageInfo_fn_1_51E60 *info;
-    u32 unk_8;
-    u32 (*textures)[8];
-} Images_fn_1_51E60;
-
-typedef struct Resource_fn_1_51E60 {
-    s32 loaded;
-    u8 unk_4[0x1c];
-    Images_fn_1_51E60 *images;
-    u32 unk_24;
-} Resource_fn_1_51E60;
-
-struct fn_1_530C8_lbl_1_rodata_282C_fn_1_51E60 {
-    f32 unk_0;
-};
-
-struct FzgxCopy_88_fn_1_51E60 { u32 words[22]; };
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
 extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
-extern void OSReport(const char *format, ...);
-extern u8 *lbl_801A66CC;
-extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern void GXLoadTexMtxImm(void *, u32, u32);
-extern size_t strlen(const char *str);
-extern int sprintf(char *s, const char *format, ...);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 
@@ -1637,7 +1447,6 @@ struct fn_1_52250_Arg0 {
     void *pad_48[3];
     f32 unk_54;
 };
-typedef char fn_1_52250_Arg0_host[(LAYOUT_OFFSETOF(struct fn_1_52250_Arg0, unk_54) == LAYOUT_OFFSETOF(FontDrawPacket, unk_54)) ? 1 : -1];
 
 struct fn_1_52250_Arg1 {
     f32 unk_0;
@@ -1685,97 +1494,9 @@ void fn_1_52270(FontDrawPacket * __restrict packet) {
 /* fzgx:begin fn_1_5233C */
 #include "dolphin/gx_wgpipe.h"
 
-typedef struct FontParams_fn_1_5233C {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams_fn_1_5233C;
-
-typedef struct fn_1_4EB74_FontObject_fn_1_5233C {
-    u32 unk_0;
-    u8 pad_4[0x2c];
-    u32 unk_30;
-} fn_1_4EB74_FontObject_fn_1_5233C;
-
-typedef struct fn_1_54668_node_fn_1_5233C {
-    struct fn_1_54668_node_fn_1_5233C *next;
-    void *data;
-} fn_1_54668_node_fn_1_5233C;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_fn_1_5233C;
-
-typedef struct fn_1_547F8_node_fn_1_5233C {
-    struct fn_1_547F8_node_fn_1_5233C *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_5233C *);
-} fn_1_547F8_node_fn_1_5233C;
-
-typedef struct fn_1_563E4_FontState_fn_1_5233C {
-    u8 pad_00[8];
-    f32 scale;
-    u8 pad_0C[6];
-    u8 enabled;
-    u8 color;
-    u32 value;
-    f32 x;
-    f32 y;
-    u8 pad_20[4];
-    u32 state;
-} fn_1_563E4_FontState_fn_1_5233C;
-
-typedef struct State_fn_1_5233C {
-    FontDrawPacket *current;
-    s32 warned;
-    u8 unk_8[0x2028];
-    s32 override_enabled, override_value;
-    u32 texture[8];
-} State_fn_1_5233C;
-
-typedef struct Config_fn_1_5233C {
-    u32 capacity;
-    FontDrawPacket *packets;
-    u8 unk_8[0x44];
-    char warning[1];
-} Config_fn_1_5233C;
-
-typedef struct ImageInfo_fn_1_5233C {
-    u8 unk_0[8];
-    u16 width, height;
-    u32 unk_C;
-} ImageInfo_fn_1_5233C;
-
-typedef struct Images_fn_1_5233C {
-    u32 unk_0;
-    ImageInfo_fn_1_5233C *info;
-    u32 unk_8;
-    u32 (*textures)[8];
-} Images_fn_1_5233C;
-
-typedef struct Resource_fn_1_5233C {
-    s32 loaded;
-    u8 unk_4[0x1c];
-    Images_fn_1_5233C *images;
-    u32 unk_24;
-} Resource_fn_1_5233C;
-
-struct fn_1_530C8_lbl_1_rodata_282C_fn_1_5233C {
-    f32 unk_0;
-};
-
-struct FzgxCopy_88_fn_1_5233C { u32 words[22]; };
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
 extern void GXInitTexObjLOD(void *, u32, u32, f32, f32, f32, u8, u8, u32);
-extern void OSReport(const char *format, ...);
-extern u8 *lbl_801A66CC;
-extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern void GXLoadTexMtxImm(void *, u32, u32);
-extern size_t strlen(const char *str);
-extern int sprintf(char *s, const char *format, ...);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 

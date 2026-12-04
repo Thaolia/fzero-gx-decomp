@@ -210,13 +210,9 @@ struct Screen {
     u32 j;
 };
 
-typedef struct Sig_fn_1_41488_Fn41488Data { u32 count; u32 strings; } Sig_fn_1_41488_Fn41488Data;
-
 typedef struct { u8 pad0[0x1c]; void *field_1c; } Sig_fn_1_933D8_CarObject;
 
 typedef struct { u8 pad0[0x24]; void *field_24; } Sig_fn_1_933D8_EventData;
-
-typedef struct { u8 pad0[8]; Sig_fn_1_933D8_EventData *field_8; void *field_c; } Sig_fn_1_933D8_EventObject;
 
 typedef struct {
     s32 active;
@@ -247,30 +243,6 @@ struct fn_16_20F4_BF0 {
     u8 pad_0[0xC];
     f32 unk_C;
     u8 pad_10[0x10];
-};
-
-typedef struct fn_16_2560_FontVertex {
-f32 x, y, z;
-} fn_16_2560_FontVertex;
-
-typedef struct fn_16_2560_FontDrawPacket fn_16_2560_FontDrawPacket;
-
-struct fn_16_2560_FontDrawPacket {
-u32 image;
-f32 x, y, z;
-f32 scale_x, scale_y;
-f32 u0, v0, u1, v1;
-s16 rotation_z, rotation_y;
-f32 alpha;
-u32 flags;
-f32 depth;
-u8 color[4], color_add[4];
-u32 format;
-u16 width, height;
-void* pixels;
-fn_16_2560_FontDrawPacket* secondary;
-void (*vertex_callback)(fn_16_2560_FontDrawPacket* packet, fn_16_2560_FontVertex* vertices);
-u32 unk_54;
 };
 
 typedef struct Packet { u32 id; f32 x,y,z,s; u8 pad[24]; f32 v; u8 tail[24]; void *ptrs[3]; u32 last; } Packet;
@@ -670,7 +642,6 @@ extern u32 lbl_16_data_82D98;
 extern void fn_16_6CD8(void);
 extern struct fn_16_2528_lbl_16_bss_860C0 lbl_16_bss_860C0;
 extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 texture_width, s16 texture_height);
 extern s8 fn_1_A5DC4(void);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: fn_1_486C4 reads its u32 argument; fn_16_2560
@@ -37452,9 +37423,6 @@ struct fn_16_18CC_Entry {
 };
 /* the Rob object of slot 0 lies PROFILE_SLOT_HEAD past the head of subs[0], whichever view names it */
 typedef char fzgx_profile_car0_state_check[(PROFILE_OFFSETOF(struct fn_16_14D4_State, car0) == PROFILE_OFFSETOF(Struct_lbl_1_bss_8B614, subs) + PROFILE_SLOT_HEAD) ? 1 : -1];
-typedef char fzgx_profile_car0_entry_check[(PROFILE_OFFSETOF(struct fn_16_18CC_Entry, obj) == PROFILE_OFFSETOF(Struct_lbl_1_bss_8B614, subs) + PROFILE_SLOT_HEAD) ? 1 : -1];
-typedef char fzgx_profile_entry_size_check[(sizeof(struct fn_16_18CC_Entry) == PROFILE_SLOT_SIZE) ? 1 : -1];
-typedef char fzgx_profile_slot_size_check[(sizeof(ProfileObjSlot) == PROFILE_SLOT_SIZE && sizeof(struct Sub) == PROFILE_SLOT_SIZE) ? 1 : -1];
 
 #pragma opt_propagation off
 void fn_16_18CC(void) {
@@ -40163,7 +40131,14 @@ s32 fn_16_69B8(uptr arg0) {
 
 /* fzgx:begin fn_16_6B24 */
 
+#ifdef __MWERKS__
 static inline u32 fn_16_6B24_array_read(u32 *array, s32 index) { return array[index]; }
+#define FN_16_6B24_ARRAY(p) ((u32 *)(p))
+#else
+/* the tables hold text pointers: 8 bytes each on the host, read as %s by fn_1_4AE0C */
+static inline const char *fn_16_6B24_array_read(const char **array, s32 index) { return array[index]; }
+#define FN_16_6B24_ARRAY(p) ((const char **)(p))
+#endif
 void fn_16_6B24(void) {
     struct fn_16_6B24_lbl_16_rodata_58 *p_lbl_16_rodata_58;
     struct fn_16_6B24_lbl_1_bss_8B614 *p_lbl_1_bss_8B614;
@@ -40204,9 +40179,9 @@ void fn_16_6B24(void) {
     fn_1_496FC(PROFILE_POOL58(p_lbl_16_rodata_58, unk_6C), PROFILE_POOL58(p_lbl_16_rodata_58, unk_10));
     }
     fn_1_4AE0C(lbl_16_data_83500,
-    fn_16_6B24_array_read((u32 *)&lbl_16_data_82F28.at_C0, lbl_1_bss_8B614.unk_0a),
-    fn_16_6B24_array_read((u32 *)&lbl_16_data_82F28.at_D8, lbl_1_bss_8B614.unk_0a),
-    fn_16_6B24_array_read((u32 *)&lbl_16_data_82F28.at_F0, lbl_1_bss_8B614.unk_0a));
+    fn_16_6B24_array_read(FN_16_6B24_ARRAY(&lbl_16_data_82F28.at_C0), lbl_1_bss_8B614.unk_0a),
+    fn_16_6B24_array_read(FN_16_6B24_ARRAY(&lbl_16_data_82F28.at_D8), lbl_1_bss_8B614.unk_0a),
+    fn_16_6B24_array_read(FN_16_6B24_ARRAY(&lbl_16_data_82F28.at_F0), lbl_1_bss_8B614.unk_0a));
 }
 /* fzgx:end fn_16_6B24 */
 

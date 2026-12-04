@@ -6,63 +6,9 @@
 #include "rel/title/operation_state.h"
 #include "rel/title/title_data_views.h"
 #include "rel/title/title_snapshot.h"
-extern uptr lbl_1_bss_38460[7];
-extern u8 lbl_1_data_1E5C0[0x34];
 extern u32 lbl_801A6410;
-extern s32 lbl_801A66A0;
-extern s32 lbl_801A66B4;
-extern f32 lbl_8_rodata_160[10];
-extern f32 lbl_8_rodata_198;
-extern void fn_1_412A0(u32);
-extern void fn_1_3EB78(u8, u8 *, u8 *, u32 *);
-extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
-extern void fn_8_663C(void);
-extern void fn_1_3EF08(u8);
-extern void fn_1_3EF8C(u8);
-extern void fn_1_3EFF0(void (*)(void *), u8);
-extern void fn_1_3F02C(void (*)(void *));
-extern f32 lbl_8006D0B4(f32);
-extern void fn_8_C9A8(s32, s32, f32);
-extern void GXGetProjectionv(f32 *);
-extern void C_MTXOrtho(f32 (*)[4], f32, f32, f32, f32, f32, f32);
-extern void fn_800737E4(f32 (*)[4], s32);
-extern void fn_80072270(f32 *);
-extern void fn_1_56000(s32, s32, s32);
-extern void fn_1_14DE80(void *, void **, void **, s32, f32);
-extern void lbl_8006DAEC(void);
-extern void fn_1_14E054(void *, void *, s32, f32);
-extern void lbl_8006DBE4(void);
-extern void fn_1_14E198(void *, void *, s32, f32);
-extern void lbl_8006DC20(void);
-extern f32 lbl_8_rodata_2FC[1];
 /* the colour is passed by value (GXColor / a 4-byte record) */
 struct fn_800371F8_Color { u8 r, g, b, a; };
-extern void fn_800371F8(s32, struct fn_800371F8_Color);
-extern void fn_8003462C(u32, u32, u32);
-extern void fn_8007245C(u32);
-extern void fn_80072864(u32);
-extern void fn_800728A8(s32, s32, s32, s32);
-extern void fn_80072AB0(s32, s32, s32);
-extern void fn_80072C24(s32, s32, s32, s32, s32);
-extern void fn_80072CC4(u32, u32, u32, u32, u32);
-extern void fn_80072D64(u32, u32, u32, u32, u32, u32);
-extern void fn_80072E20(s32, s32, s32, s32, u8, s32);
-extern void fn_800734A8(u32, s32, s32, s32);
-extern void fn_80073678(u32);
-extern void fn_80073C6C(s32);
-extern void fn_80074660(u32);
-extern void fn_80074788(u32);
-extern void fn_800747D0(u32, u32, u32, u32, u32, u32, u32);
-extern void fn_80074918(u8, s32, u8);
-extern void fn_1_4965C(u8);
-extern f32 lbl_8006D188(u32);
-extern void fn_1_55FF0(f32);
-extern u32 fn_1_D0790(void);
-extern int fn_8_CF58(void);
-extern int fn_8_CF60(void);
-extern int fn_8_CF68(void);
-extern s32 fn_8_CF70(void);
-extern void fn_8_D020(void);
 
 /* fzgx:begin fn_8_988C */
 extern int sprintf(char *, const char *, ...);

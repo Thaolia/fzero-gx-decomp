@@ -383,7 +383,8 @@ void fn_80047C08(AdxSjeHandle *encoder) {
             filter->used = 0;
             memset(filter, 0, sizeof(*filter));
         }
-        memset(encoder, 0, sizeof(encoder));
+        /* the original wrote sizeof(encoder), a pointer: 4 bytes on the PowerPC, 8 here would clear one word more */
+        memset(encoder, 0, sizeof(u32));
         fn_80046718();
     }
 }

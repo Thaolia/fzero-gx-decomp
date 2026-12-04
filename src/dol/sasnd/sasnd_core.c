@@ -1,5 +1,6 @@
 #include "sasnd/sasnd.h"
 #include "sasnd/sasnd_api.h"
+#include "sasnd/axfx_exp.h"
 #include "dolphin/ax.h"
 #include "dolphin/types.h"
 #include "dolphin/hw_regs.h"
@@ -114,6 +115,9 @@ extern s32 fn_80069CE4(u32, s32, s16);
 extern void fn_8006A1F8(void);
 
 extern u32 lbl_801A6410;
+#if VERSION == VERSION_PAL
+SndFx4 lbl_801964A8; /* the fifth effect: aux A only */
+#endif
 SndFx3 lbl_801932A8;
 SndFx3 lbl_80193308;
 SndFx2 lbl_80193368;
@@ -162,6 +166,9 @@ void fn_8006953C(u32 cmd);
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
+#if VERSION == VERSION_PAL
+    s = *(u8 *)&lbl_801964A8;
+#endif
     s = *(u8 *)&lbl_801932A8;
     s = *(u8 *)&lbl_80193308;
     s = *(u8 *)&lbl_80193368;
@@ -940,6 +947,305 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
     return ret;
 }
 
+#if VERSION == VERSION_PAL
+/* GFZP01's core bank loaders (USA/JP: fn_80065D70, fn_80065B08, and the two halves of fn_80065F34/fn_80066C14): a bank per
+ * channel, loaded from two buffers (header, then the PCMD chunk), its two 16-entry size tables checked in a separate step.
+ * They follow the PAL retail (same instruction stream and relocation targets) and are named by their PAL addresses. Nothing
+ * calls them yet: the PAL callers in main_rel (init, bank load, unload) have to switch to them together. */
+
+/* PAL sound bank header (the loaded 0xC0-byte header): magics "gcax" and "DTPK" at +0x0 */
+typedef struct SndPalHeader {
+    u32 unk_0;
+    u32 unk_4;
+    u32 unk_8;
+    u32 unk_C;
+    u8 pad_10[0x34];
+    u32 unk_44;
+    u8 pad_48;
+    u8 unk_49;
+    u8 pad_4A[2];
+    u8 unk_4C;
+    u8 unk_4D;
+    u8 pad_4E[2];
+    u32 unk_50;
+    u32 unk_54;
+} SndPalHeader;
+
+s32 fn_800677D8(u32 arg0) {
+    s32 ret;
+#ifndef __MWERKS__
+    BOOL fzgx_irq = OSDisableInterrupts(); /* host: keep the AX callback out of the unload */
+#endif
+
+    ret = 0;
+    if (arg0 >= 16) {
+        ret = -1;
+    } else if (lbl_801A6C80->chan[arg0].unk_0 + 0x10000 != 65535) {
+        fn_8006060C(arg0);
+        fn_80064D4C(arg0, 0);
+        fn_80064D4C(arg0, 1);
+        lbl_801A6C80->unk_460 -= lbl_801A6C80->chan[arg0].unk_C;
+        lbl_801A6C80->chan[arg0].unk_0 = -1;
+        lbl_801A6C80->chan[arg0].unk_E = 0xFF;
+        lbl_801A6C80->chan[arg0].id = 0xFF;
+        lbl_801A6C80->chan[arg0].unk_C = 0;
+        lbl_801A6C80->unk_184[arg0] = 0;
+        lbl_801A6C80->chan[arg0].bank = NULL;
+        lbl_801A6C80->unk_22C[arg0] = 0;
+        lbl_801A6C80->chan[arg0].base = 0;
+    } else {
+        ret = -2;
+    }
+#ifndef __MWERKS__
+    OSRestoreInterrupts(fzgx_irq);
+#endif
+    return ret;
+}
+
+/* PAL: validates the two 16-entry bank size tables against what is already loaded, then lays the ARAM/main-memory
+ * pools out from them (the USA fn_80065B08 without the check) */
+s32 fn_800678E4(u32 *arg0, u32 *arg1) {
+    s32 ret;
+    u32 total;
+    s32 loaded;
+    u32 *p;
+    s32 diff;
+    s32 i;
+    s32 diff2;
+    u32 end;
+    s32 j;
+
+    ret = 0;
+    total = 0;
+    loaded = -1;
+    diff = 16;
+    p = arg0;
+    for (i = 1; i < 16; i++) {
+        if (lbl_801A6C80->unk_184[i - 1] == 1) {
+            loaded = i - 1;
+            break;
+        }
+    }
+    for (i = 1; i < 16; i++, p++) {
+        if (lbl_801A6C80->unk_144[i - 1] != *p) {
+            diff = i - 1;
+            break;
+        }
+    }
+    p = arg0;
+    for (i = 0; i < 16; i++, p++) {
+        if ((*p & 0x1F) != 0) {
+            ret = -3;
+            break;
+        }
+    }
+    if (loaded < diff && ret == 0) {
+        for (i = 1; i < 16; i++, arg0++) {
+            end = lbl_801A6C80->unk_104[i - 1] + *arg0;
+            total += *arg0;
+            if (total <= lbl_801A6C80->unk_194) {
+                lbl_801A6C80->unk_144[i - 1] = *arg0;
+                lbl_801A6C80->unk_104[i] = end;
+            } else {
+                ret = -1;
+                break;
+            }
+        }
+        if (ret == 0) {
+            total += *arg0;
+            lbl_801A6C80->unk_144[15] = *arg0;
+            lbl_801A6C80->unk_198 = (u8 *)(lbl_801A6C80->unk_104[0] + total);
+            lbl_801A6C80->unk_19C = lbl_801A6C80->unk_194 - total;
+        }
+    } else {
+        ret = -2;
+    }
+    if (ret == 0) {
+        p = arg1;
+        diff2 = 16;
+        for (j = 1; j < 16; j++, p++) {
+            if (lbl_801A6C80->unk_1EC[j - 1] != *p) {
+                diff2 = j - 1;
+                break;
+            }
+        }
+        p = arg1;
+        for (j = 0; j < 16; j++, p++) {
+            if ((*p & 0x3F) != 0) {
+                ret = -4;
+                break;
+            }
+        }
+        total = 0;
+        if (loaded < diff2 && ret == 0) {
+            for (j = 1; j < 16; j++, arg1++) {
+                end = lbl_801A6C80->unk_1AC[j - 1] + *arg1;
+                total += *arg1;
+                if (total <= lbl_801A6C80->unk_23C) {
+                    lbl_801A6C80->unk_1AC[j] = end;
+                    lbl_801A6C80->unk_1EC[j - 1] = *arg1;
+                } else {
+                    ret = -5;
+                    break;
+                }
+            }
+            if (ret == 0) {
+                lbl_801A6C80->unk_1EC[15] = *arg1;
+            }
+        } else {
+            ret = -6;
+        }
+        if (ret == 0) {
+            lbl_801A6C80->unk_45F = 1;
+        }
+    }
+    return ret;
+}
+
+s32 fn_80067EC0(u32 arg0) {
+    SndPalHeader *hdr;
+    s32 ret;
+
+    ret = 0;
+    if (arg0 >= 16) {
+        return -1;
+    }
+    if (lbl_801A6C80->unk_45F == 0) {
+        return -4;
+    }
+    if (lbl_801A6C80->chan[arg0].unk_0 + 0x10000 == 65535) {
+        if (lbl_801A6C80->unk_184[arg0] == 0) {
+            hdr = (SndPalHeader *)lbl_801A6C80->unk_104[arg0];
+            if (FZGX_BE32_LOAD(&hdr->unk_0) != 'gcax' || FZGX_BE32_LOAD(&hdr->unk_4) != 'DTPK') {
+                ret = -2;
+            } else if (FZGX_BE32_LOAD(&hdr->unk_8) < 0x23C0000) {
+                ret = -7;
+            } else if (lbl_801A6C80->unk_460 + hdr->unk_49 <= 0x40) {
+                lbl_801A6C80->unk_460 += hdr->unk_49;
+                lbl_801A6C80->unk_184[arg0] = 1;
+                lbl_801A6C80->chan[arg0].bank = (SndBank *)hdr;
+                lbl_801A6C80->chan[arg0].unk_C = hdr->unk_49;
+                lbl_801A6C80->chan[arg0].unk_0 = FZGX_BE32_LOAD(&hdr->unk_44);
+                lbl_801A6C80->chan[arg0].id = hdr->unk_4C;
+                lbl_801A6C80->chan[arg0].unk_E = hdr->unk_4D;
+                lbl_801A6C80->unk_478 = FZGX_BE32_LOAD(&hdr->unk_50);
+                lbl_801A6C80->unk_47C = FZGX_BE32_LOAD(&hdr->unk_54);
+#ifndef __MWERKS__
+                /* Host: this rewrites the mix channel's sequence pointers that the AX callback walks. */
+                {
+                    BOOL fzgx_irq = OSDisableInterrupts();
+                    fn_800657F4(arg0);
+                    OSRestoreInterrupts(fzgx_irq);
+                }
+#else
+                fn_800657F4(arg0);
+#endif
+            } else {
+                ret = -5;
+            }
+        } else {
+            ret = -6;
+        }
+    } else {
+        ret = -3;
+    }
+    return ret;
+}
+
+/* PAL: the bank header and its PCM data arrive in two buffers (header first, PCMD chunk second) */
+s32 fn_800686C4(SndPalHeader *data, SndFileChunk *pcm, u32 arg2) {
+    s32 ret;
+    s32 slot;
+    SndPalHeader *hdr;
+    uptr dst;
+
+    ret = 0;
+    if (arg2 >= 16) {
+        return -1;
+    }
+    if (lbl_801A6C80->unk_45F == 0) {
+        return -4;
+    }
+    if (lbl_801A6C80->chan[arg2].unk_0 + 0x10000 == 65535) {
+        if (FZGX_BE32_LOAD(&data->unk_0) != 'gcax' || FZGX_BE32_LOAD(&data->unk_4) != 'DTPK') {
+            ret = -2;
+        } else if (FZGX_BE32_LOAD(&data->unk_8) < 0x23C0000) {
+            ret = -9;
+        } else {
+#ifndef __MWERKS__
+            slot = -1; /* retail leaves it uninitialised: LR is negative, so the test below fails */
+#endif
+            if (lbl_801A6C80->unk_144[arg2] >= FZGX_BE32_LOAD(&data->unk_C) + 0x20 && lbl_801A6C80->unk_184[arg2] == 0) {
+                slot = arg2;
+            }
+            if (slot >= 0) {
+                if (lbl_801A6C80->unk_460 + data->unk_49 <= 0x40 && ret == 0) {
+                    dst = lbl_801A6C80->unk_104[arg2];
+                    memcpy((void *)dst, data, FZGX_BE32_LOAD(&data->unk_C) + 0x20);
+                    hdr = (SndPalHeader *)lbl_801A6C80->unk_104[arg2];
+                    lbl_801A6C80->unk_460 += hdr->unk_49;
+                    lbl_801A6C80->unk_184[arg2] = 1;
+                    lbl_801A6C80->chan[arg2].bank = (SndBank *)dst;
+                    lbl_801A6C80->chan[arg2].unk_C = hdr->unk_49;
+                    lbl_801A6C80->chan[arg2].unk_0 = FZGX_BE32_LOAD(&hdr->unk_44);
+                    lbl_801A6C80->chan[arg2].id = hdr->unk_4C;
+                    lbl_801A6C80->chan[arg2].unk_E = hdr->unk_4D;
+                    lbl_801A6C80->unk_478 = FZGX_BE32_LOAD(&hdr->unk_50);
+                    lbl_801A6C80->unk_47C = FZGX_BE32_LOAD(&hdr->unk_54);
+#ifndef __MWERKS__
+                    /* Host: this rewrites the mix channel's sequence pointers that the AX callback walks. */
+                    {
+                        BOOL fzgx_irq = OSDisableInterrupts();
+                        fn_800657F4(arg2);
+                        OSRestoreInterrupts(fzgx_irq);
+                    }
+#else
+                    fn_800657F4(arg2);
+#endif
+                } else {
+                    ret = -5;
+                }
+            } else {
+                ret = -6;
+            }
+        }
+    } else {
+        ret = -3;
+    }
+    if (ret == 0) {
+        slot = -1;
+        if (lbl_801A6C80->unk_1EC[arg2] >= FZGX_BE32_LOAD(&pcm->unk_C) + 0x20) {
+            slot = arg2;
+        }
+        if (slot >= 0) {
+            if (FZGX_BE32_LOAD(&pcm->unk_0) != 'gcax' || FZGX_BE32_LOAD(&pcm->unk_4) != 'PCMD') {
+                ret = -8;
+            }
+            if (ret == 0) {
+                lbl_801A6C80->unk_22C[slot] = 1;
+                lbl_801A6C80->chan[arg2].base = lbl_801A6C80->unk_1AC[slot];
+#ifndef __MWERKS__
+                fzgx_snd_pcm16_forget(lbl_801A6C80->unk_1AC[slot], FZGX_BE32_LOAD(&pcm->unk_C) + 0x20);
+#endif
+                if (FZGX_BE32_LOAD(&pcm->unk_C) != 0) {
+                    lbl_801A6C7C = 1;
+                    ARQPostRequest(&lbl_80193B08, 0, 0, 1, (uptr)pcm, lbl_801A6C80->unk_1AC[slot],
+                                   FZGX_BE32_LOAD(&pcm->unk_C) + 0x20, fn_80065AC4);
+                    while (1) {
+                        if (lbl_801A6C7C == 0) {
+                            break;
+                        }
+                    }
+                }
+            }
+        } else {
+            ret = -7;
+        }
+    }
+    return ret;
+}
+#endif
+
 s32 fn_800672E4(u32 arg0, s32 arg1) {
     u8 *base;
     u32 offset;
@@ -1293,6 +1599,11 @@ u32 fn_80067DE4(void) {
 	case 3:
 		fn_80025C70(&lbl_80193308);
 		break;
+#if VERSION == VERSION_PAL
+	case 4:
+		fn_80027918(&lbl_801964A8);
+		break;
+#endif
 	}
 	AXRegisterAuxACallback(0, 0);
 

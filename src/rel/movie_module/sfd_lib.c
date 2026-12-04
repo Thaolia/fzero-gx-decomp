@@ -18,14 +18,20 @@ typedef struct fn_12_24A88_MovieObject {
     void *callback_context;
     s32 callback_data;
 #else
-    /* fn_12_24B64 clears 0x14 bytes from +0x98C and fn_12_249BC stores the two pointers at +0x990/+0x998 (the
-       aligned slots); the error code takes the word before them. After the pointers it sat on +0x9A0, the
-       first word of the 0x190-byte condition table that follows the cleared area. */
+    /* The callback and its context are pointers: SFD_MOVIE_ERROR_CALLBACK/CONTEXT keep them in the host part of the
+       movie object. The 4-byte slots at +0x98C/+0x990 stay in the body, and the error code at its retail +0x994
+       (the two words after it, +0x998/+0x99C, are counters the MPV decoder bumps: pointers there were corrupted). */
+    u8 callback_slots[8];
     s32 callback_data;
-    fn_12_24A88_MovieCallback callback;
-    void *callback_context;
 #endif
 } fn_12_24A88_MovieObject;
+#if FZGX_RETAIL_LAYOUT
+#define FN_12_24A88_CALLBACK(object) ((object)->callback)
+#define FN_12_24A88_CONTEXT(object) ((object)->callback_context)
+#else
+#define FN_12_24A88_CALLBACK(object) SFD_MOVIE_ERROR_CALLBACK(object)
+#define FN_12_24A88_CONTEXT(object) SFD_MOVIE_ERROR_CONTEXT(object)
+#endif
 extern void fn_8004EBB4(void);
 extern void fn_8004EBD4(void);
 extern uptr lbl_12_bss_7C5C;
@@ -87,8 +93,10 @@ typedef struct fn_12_249BC_MovieObject {
     u8 pad48[0x48];
     s32 field48;
     u8 pad98c[0x940];
+#if FZGX_RETAIL_LAYOUT
     void *field98c;
     void *field990;
+#endif
 } fn_12_249BC_MovieObject;
 
 s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
@@ -115,8 +123,13 @@ s32 fn_12_249BC(fn_12_249BC_MovieObject *obj, void *arg0, void *arg1) {
             }
             return 0xff000101;
         }
+#if FZGX_RETAIL_LAYOUT
         obj->field98c = arg0;
         obj->field990 = arg1;
+#else
+        SFD_MOVIE_ERROR_CALLBACK(obj) = (void (*)(void *, s32))arg0;
+        SFD_MOVIE_ERROR_CONTEXT(obj) = arg1;
+#endif
     }
     return 0;
 }
@@ -145,8 +158,8 @@ s32 fn_12_24A88(fn_12_24A88_MovieObject *object, s32 value) {
         if (object->callback_data == 0) {
             object->callback_data = value;
         }
-        if (value != 0 && object->callback != 0) {
-            object->callback(object->callback_context, value);
+        if (value != 0 && FN_12_24A88_CALLBACK(object) != 0) {
+            FN_12_24A88_CALLBACK(object)(FN_12_24A88_CONTEXT(object), value);
         }
         if (object->state > 0) {
             object->state = -object->state;

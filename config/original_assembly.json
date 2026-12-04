@@ -563,6 +563,12 @@
       "form": "asm-function",
       "sha256": "88a0d50d6df1fa57a7f23464a774397f1a9125c3b64414b1eb49ec1dbd3a163c",
       "evidence": "Dolphin SDK axfx/reverb_hi.c writes the cross-talk and reverb kernels (DoCrossTalk/HandleReverb) as CodeWarrior asm functions: retail 0x80023B70..0x8002420C builds their own frames with stwu/stmw and stfd, converts samples through the 0x43300000 bias by hand and schedules the FPR arithmetic manually, with lis/@ha loads of their constants that MWCC never emits for small data; the create, free, settings, shutdown and callback functions are compiled C in the same TU."
+    },
+    {
+      "symbol": "fn_8002727C",
+      "form": "asm-function",
+      "sha256": "ead064fbf13ab2722c5acc3333b5ac9f595d7f4d2b6bf48f7844fa618c497792",
+      "evidence": "GFZP01 only: the reverb kernel of the expanded high reverb (AXFXReverbHiExp) is the four-channel twin of USA's fn_80023D00, hand-written CodeWarrior asm like the rest of that SDK file: retail PAL 0x8002727C..0x80027788 builds its own frame without saving the link register (stwu, stmw r14, stfd f14-f25), loads its constants with lis/@ha instead of small-data accesses, converts samples through the 0x43300000 bias by hand, stores with stfiwx and software-pipelines the 160-sample loop (bdnz with a peeled last iteration, cr1/cr5-cr7 position tests); the init, free, wrappers and callback functions around it are compiled C in the same TU."
     }
   ],
   "src/dol/trk/mpc_7xx_603e.c": [

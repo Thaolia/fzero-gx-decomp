@@ -24,27 +24,6 @@ typedef struct FontColor {
 /* fn_1_487EC */
 #include "dolphin/gx/GXTexture.h"
 
-/* fn_1_48C28 */
-typedef struct FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams;
-
-/* fn_1_48C28 */
-typedef struct fn_1_4EB74_FontObject {
-    u32 unk_0;
-    u8 pad_4[0x2c];
-    u32 unk_30;
-} fn_1_4EB74_FontObject;
-
-/* fn_1_48C28 */
-typedef struct fn_1_547F8_node {
-    struct fn_1_547F8_node *next;
-    void (*callback)(struct fn_1_547F8_node *);
-} fn_1_547F8_node;
-
 /* fn_1_48D80 */
 typedef struct fn_1_48D80_Sprite {
     u32 id;
@@ -81,12 +60,6 @@ typedef struct ShapeParams {
     f32 width;
     f32 height;
 } ShapeParams;
-
-/* fn_1_4D10C */
-typedef struct fn_1_547F8_node_fn_1_4D10C {
-    struct fn_1_547F8_node_fn_1_4D10C *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_4D10C *);
-} fn_1_547F8_node_fn_1_4D10C;
 
 /* sprite object, .bss 4C688[64] */
 typedef struct Sprite {
@@ -147,30 +120,6 @@ typedef struct {
     f32 m[12];
 } Mtx;
 
-/* fn_1_4E220 */
-struct Arg0 {
-    u32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    s16 unk_28;
-    u8 pad_2A[0x6];
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u32 unk_3C;
-    s32 unk_40;
-    u16 unk_44;
-    u16 unk_46;
-    u32 unk_48;
-};
-
 /* fn_1_4EDAC */
 typedef struct DrawFields {
     u32 id;
@@ -189,11 +138,6 @@ typedef struct DrawFields {
     void (*callback)(FontDrawPacket *, Vec3 *);
 } DrawFields;
 
-/* fn_1_4FC50 */
-typedef struct {
-    u32 unk_0;
-} InputObject;
-
 /* fn_1_50190 */
 struct Pkt88 { u32 words[sizeof(FontDrawPacket) / 4]; };
 
@@ -211,11 +155,6 @@ typedef struct fn_1_508C4_FontObject {
 /* fn_1_508C4 */
 struct fn_1_50A90_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 
-/* fn_1_51914 */
-typedef struct {
-    u32 words[sizeof(FontDrawPacket) / 4];
-} fn_1_51914_state;
-
 /* fn_1_519FC */
 typedef struct {
     u8 pad0[0xc];
@@ -227,18 +166,11 @@ typedef struct {
 } fn_1_51C74_FontData;
 
 /* fn_1_519FC */
-typedef struct fn_1_547F8_node_fn_1_51E60 {
-    struct fn_1_547F8_node_fn_1_51E60 *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_51E60 *);
-} fn_1_547F8_node_fn_1_51E60;
-
-/* fn_1_519FC */
 struct fn_1_52250_Arg0 {
     u8 pad_0[0x48];
     void *pad_48[3];
     f32 unk_54;
 };
-typedef char fn_1_52250_Arg0_host[(LAYOUT_OFFSETOF(struct fn_1_52250_Arg0, unk_54) == LAYOUT_OFFSETOF(FontDrawPacket, unk_54)) ? 1 : -1];
 
 /* fn_1_519FC */
 struct fn_1_52250_Arg1 {
@@ -246,12 +178,6 @@ struct fn_1_52250_Arg1 {
     u8 pad_4[0x8];
     f32 unk_C;
 };
-
-/* fn_1_5233C */
-typedef struct fn_1_547F8_node_fn_1_5233C {
-    struct fn_1_547F8_node_fn_1_5233C *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_5233C *);
-} fn_1_547F8_node_fn_1_5233C;
 
 /* fn_1_5233C */
 struct fn_1_5233C_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
@@ -270,12 +196,6 @@ typedef struct {
     u8 pad_18[0x10];
     s16 unk_28;
 } FontState_52718;
-
-/* fn_1_52968 */
-typedef struct fn_1_547F8_node_fn_1_535A0 {
-    struct fn_1_547F8_node_fn_1_535A0 *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_535A0 *);
-} fn_1_547F8_node_fn_1_535A0;
 
 /* fn_1_53B14 */
 typedef struct {
@@ -345,18 +265,6 @@ typedef struct {
     u8 pad[0xC];
     f32 f10, f14, f18, f1c, f20, f24;
 } Fn53Obj;
-
-/* fn_1_55210 */
-typedef struct {
-    u8 pad_0[4];
-    void (*callback)(void);
-    void *context;
-    u8 pad_c[0x30];
-    u16 unk_3C;
-    u8 pad_3E[2];
-    Obj_1_bss_6C7A4 unk_40;
-    void *entry[4];
-} Fn1_55210_Object;
 
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern void C_MTXPerspective(void *, f32, f32, f32, f32);

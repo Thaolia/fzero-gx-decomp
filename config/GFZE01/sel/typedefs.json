@@ -56,5 +56,14 @@
  },
  "lbl_10_data_6B2C": {
   "type": "u8[6 * sizeof(void *)]"
+ },
+ "lbl_10_bss_49380": {
+  "type": "uptr"
+ },
+ "lbl_10_bss_49384": {
+  "type": "uptr"
+ },
+ "lbl_10_data_578": {
+  "type": "void *volatile"
  }
 }

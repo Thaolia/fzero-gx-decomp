@@ -125,8 +125,6 @@ struct DIRegs {
 
 extern struct DIRegs __DIRegs;
 
-extern unsigned char OSDataPool[];
-
 extern OSBootInfo *BootInfo_801A6748;
 
 extern u32 *BI2DebugFlag;

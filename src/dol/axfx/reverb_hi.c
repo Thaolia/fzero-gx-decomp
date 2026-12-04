@@ -1,5 +1,6 @@
 #include "types.h"
 #include <dolphin/os.h>
+#include "sasnd/axfx_exp.h"
 
 typedef struct Delay {
     s32 wpos;
@@ -107,6 +108,7 @@ s32 fn_80023684(Reverb *r, f32 room, f32 time, f32 mix, f32 damp, f32 pre, f32 w
     return 1;
 }
 
+
 struct ReverbHiParam {
     Reverb rv;
     u8 active;
@@ -129,6 +131,545 @@ extern const f64 lbl_801A6FA8;
 extern const f32 lbl_801A6FB0;
 extern const f32 lbl_801A6FB4;
 extern const f32 lbl_801A6FB8;
+
+#if VERSION == VERSION_PAL
+/* GFZP01 only: the expanded high reverb (AXFXReverbHiExp, four channels for Dolby Pro Logic II). It follows
+ * the library's own order after the delay in PAL's retail, which has no other source file for it here. */
+s32 lbl_8012B1F0[10] = {0x6FD, 0x7CF, 0x91D, 0x1B1, 0x95, 0x2F, 0x49, 0x43, 0x47, 0};
+
+static inline s32 exp_delay_alloc(AXFXExpDelay *d, s32 n) {
+    s32 size = n * 4;
+
+    d->size = size;
+    d->buf = lbl_801A64F8(size);
+    if (d->buf == NULL) {
+        return 0;
+    }
+    memset(d->buf, 0, size);
+    d->val = 0.0f;
+    d->rpos = d->wpos - (n >> 1) * 4;
+    while (d->rpos < 0) {
+        d->rpos += d->size;
+    }
+    d->wpos = 0;
+    d->rpos = 0;
+    return 1;
+}
+
+static inline void exp_delay_set(AXFXExpDelay *d, s32 len) {
+    d->rpos = d->wpos - len * 4;
+    while (d->rpos < 0) {
+        d->rpos += d->size;
+    }
+}
+
+s32 fn_80026D0C(AXFXReverbHiExp *r, f32 coloration, f32 time, f32 mix, f32 damping, f32 predelay) {
+    u8 i;
+    u8 j;
+    u8 k;
+    f32 rate;
+
+    if (coloration < 0.0f || coloration > 1.0f || time < 0.01f || time > 10.0f || mix < 0.0f || mix > 1.0f ||
+        damping < 0.0f || damping > 1.0f || predelay < 0.0f || predelay > 0.1f) {
+        return 0;
+    }
+
+    memset(r, 0, sizeof(AXFXReverbHiExp));
+    rate = 32000.0f * time;
+
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
+            if (!exp_delay_alloc(&r->comb[i * 3 + j], lbl_8012B1F0[j] + 2)) {
+                fn_80027788(r);
+                return 0;
+            }
+            exp_delay_set(&r->comb[i * 3 + j], lbl_8012B1F0[j]);
+            r->gain[i * 3 + j] = fn_800885B8(10.0f, (lbl_8012B1F0[j] * -3) / rate);
+        }
+        for (j = 0; j < 2; j++) {
+            if (!exp_delay_alloc(&r->ap[i * 3 + j], lbl_8012B1F0[3 + j] + 2)) {
+                fn_80027788(r);
+                return 0;
+            }
+            exp_delay_set(&r->ap[i * 3 + j], lbl_8012B1F0[3 + j]);
+        }
+        if (!exp_delay_alloc(&r->ap[i * 3 + 2], lbl_8012B1F0[5 + i] + 2)) {
+            fn_80027788(r);
+            return 0;
+        }
+        exp_delay_set(&r->ap[i * 3 + 2], lbl_8012B1F0[5 + i]);
+        r->lp[i] = 0.0f;
+    }
+
+    r->coloration = coloration;
+    r->mix = mix;
+    r->damping = damping;
+    if (r->damping < 0.05f) {
+        r->damping = 0.05f;
+    }
+    r->damping = 1.0f - (0.05f + (f32)(0.8f * r->damping));
+
+    if (0.0f != predelay) {
+        r->preLen = (32000.0f * predelay);
+        for (k = 0; k < 4; k++) {
+            r->preBuf[k] = lbl_801A64F8(r->preLen * 4);
+            if (r->preBuf[k] == NULL) {
+                fn_80027788(r);
+                return 0;
+            }
+            memset(r->preBuf[k], 0, r->preLen * 4);
+            r->prePos[k] = r->preBuf[k];
+        }
+    } else {
+        r->preLen = 0;
+        r->prePos[0] = 0;
+        r->preBuf[0] = 0;
+        r->prePos[1] = 0;
+        r->preBuf[1] = 0;
+        r->prePos[2] = 0;
+        r->preBuf[2] = 0;
+        r->prePos[3] = 0;
+        r->preBuf[3] = 0;
+    }
+    return 1;
+}
+
+/* One 160-sample frame of `channel` in place: optional predelay, three parallel combs, two all-passes, the damping
+ * low-pass, a third all-pass, then the wet/dry mix truncated to integers (USA's fn_80023D00 for four channels).
+ * Hand-scheduled CodeWarrior asm in the original: its own frame without a link register save, stmw/stfd of
+ * r14/f14.., the 2^52 bias constant and stfiwx. */
+#ifdef __MWERKS__
+extern const f32 lbl_801AA520;
+extern const f32 lbl_801AA524;
+extern const f64 lbl_801AA528;
+
+asm void fn_8002727C(register u32 input, register u32 rv, register u32 channel) {
+    nofralloc
+    stwu r1, -0xc0(r1)
+    stmw r14, 0x8(r1)
+    stfd f14, 0x60(r1)
+    stfd f15, 0x68(r1)
+    stfd f16, 0x70(r1)
+    stfd f17, 0x78(r1)
+    stfd f18, 0x80(r1)
+    stfd f19, 0x88(r1)
+    stfd f20, 0x90(r1)
+    stfd f21, 0x98(r1)
+    stfd f22, 0xa0(r1)
+    stfd f23, 0xa8(r1)
+    stfd f24, 0xb0(r1)
+    stfd f25, 0xb8(r1)
+    stw r5, 0x50(r1)
+    stw r4, 0x54(r1)
+    lis r31, lbl_801AA520@ha
+    lfs f6, lbl_801AA520@l(r31)
+    lis r31, lbl_801AA524@ha
+    lfs f9, lbl_801AA524@l(r31)
+    lis r31, lbl_801AA528@ha
+    lfd f5, lbl_801AA528@l(r31)
+    lfs f2, 0x1e0(r4)
+    lfs f15, 0x228(r4)
+    lfs f8, 0x224(r4)
+    fmuls f3, f8, f9
+    fsubs f4, f9, f3
+    slwi r30, r5, 1
+    add r30, r30, r5
+    mulli r31, r30, 0x14
+    addi r29, r4, 0xf0
+    add r29, r29, r31
+    addi r27, r4, 0x0
+    add r27, r27, r31
+    slwi r31, r30, 2
+    add r31, r31, r4
+    lfs f22, 0x1e4(r31)
+    lfs f23, 0x1e8(r31)
+    lfs f24, 0x1ec(r31)
+    slwi r31, r5, 2
+    add r31, r31, r4
+    lfs f25, 0x214(r31)
+    lwz r31, 0x22c(r4)
+    lis r30, 0x4330
+    stw r30, 0x58(r1)
+    subi r22, r31, 0x1
+    slwi r22, r22, 2
+    slwi r28, r5, 2
+    add r28, r28, r4
+    cmpwi cr7, r31, 0x0
+    lwz r21, 0x0(r29)
+    lwz r20, 0x4(r29)
+    lwz r19, 0x14(r29)
+    lwz r18, 0x18(r29)
+    lwz r17, 0x28(r29)
+    lwz r16, 0x2c(r29)
+    lfs f16, 0x10(r29)
+    lfs f17, 0x24(r29)
+    lfs f18, 0x38(r29)
+    lwz r25, 0x8(r29)
+    lwz r24, 0x1c(r29)
+    lwz r23, 0x30(r29)
+    lwz r4, 0xc(r29)
+    lwz r5, 0x20(r29)
+    lwz r6, 0x34(r29)
+    lwz r12, 0x0(r27)
+    lwz r11, 0x4(r27)
+    lwz r10, 0x14(r27)
+    lwz r9, 0x18(r27)
+    lwz r8, 0x28(r27)
+    lwz r7, 0x2c(r27)
+    lfs f19, 0x10(r27)
+    lfs f20, 0x24(r27)
+    lfs f21, 0x38(r27)
+    lwz r15, 0x8(r27)
+    lwz r14, 0x1c(r27)
+    lwz r30, 0x0(r3)
+    xoris r30, r30, 0x8000
+    stw r30, 0x5c(r1)
+    lfd f12, 0x58(r1)
+    fsubs f12, f12, f5
+    li r31, 0x9f
+    mtctr r31
+L_800273C8:
+    fmr f13, f12
+    beq cr7, L_800273F8
+    lwz r30, 0x234(r28)
+    lwz r29, 0x244(r28)
+    add r31, r22, r30
+    addi r29, r29, 0x4
+    lfs f13, -0x4(r29)
+    cmpw r29, r31
+    stfs f12, -0x4(r29)
+    bne+ L_800273F4
+    mr r29, r30
+L_800273F4:
+    stw r29, 0x244(r30)
+L_800273F8:
+    fmadds f8, f22, f16, f13
+    lwzu r29, 0x4(r3)
+    fmadds f9, f23, f17, f13
+    stfsx f8, r4, r21
+    addi r21, r21, 0x4
+    stfsx f9, r5, r19
+    lfsx f14, r4, r20
+    addi r20, r20, 0x4
+    lfsx f17, r5, r18
+    cmpw r21, r25
+    cmpw cr1, r20, r25
+    addi r19, r19, 0x4
+    addi r18, r18, 0x4
+    fmr f16, f14
+    cmpw cr5, r19, r24
+    fadds f14, f14, f17
+    cmpw cr6, r18, r24
+    bne+ L_80027444
+    li r21, 0x0
+L_80027444:
+    fmadds f8, f24, f18, f13
+    bne+ cr1, L_80027450
+    li r20, 0x0
+L_80027450:
+    stfsx f8, r6, r17
+    addi r17, r17, 0x4
+    bne+ cr5, L_80027460
+    li r19, 0x0
+L_80027460:
+    lfsx f18, r6, r16
+    addi r16, r16, 0x4
+    cmpw r17, r23
+    bne+ cr6, L_80027474
+    li r18, 0x0
+L_80027474:
+    fadds f14, f14, f18
+    cmpw cr1, r16, r23
+    lwz r26, 0xc(r27)
+    fmadds f9, f2, f19, f14
+    bne+ L_8002748C
+    li r17, 0x0
+L_8002748C:
+    bne+ cr1, L_80027494
+    li r16, 0x0
+L_80027494:
+    xoris r29, r29, 0x8000
+    stfsx f9, r26, r12
+    fnmsubs f14, f2, f9, f19
+    addi r12, r12, 0x4
+    lfsx f19, r26, r11
+    cmpw cr5, r12, r15
+    addi r11, r11, 0x4
+    lwz r26, 0x20(r27)
+    cmpw cr6, r11, r15
+    fmadds f8, f2, f20, f14
+    bne+ cr5, L_800274C4
+    li r12, 0x0
+L_800274C4:
+    stw r29, 0x5c(r1)
+    stfsx f8, r26, r10
+    fnmsubs f14, f2, f8, f20
+    addi r10, r10, 0x4
+    bne+ cr6, L_800274DC
+    li r11, 0x0
+L_800274DC:
+    lfsx f20, r26, r9
+    cmpw r10, r14
+    fmuls f14, f14, f6
+    addi r9, r9, 0x4
+    cmpw cr1, r9, r14
+    lfd f10, 0x58(r1)
+    fmadds f14, f15, f25, f14
+    bne+ L_80027500
+    li r10, 0x0
+L_80027500:
+    lwz r26, 0x34(r27)
+    fmadds f9, f2, f21, f14
+    fmr f25, f14
+    bne+ cr1, L_80027514
+    li r9, 0x0
+L_80027514:
+    stfsx f9, r26, r8
+    fnmsubs f14, f2, f9, f21
+    lwz r31, 0x30(r27)
+    fmuls f8, f4, f12
+    lfsx f21, r26, r7
+    addi r8, r8, 0x4
+    addi r7, r7, 0x4
+    fmadds f14, f3, f14, f8
+    cmpw cr5, r8, r31
+    cmpw cr6, r7, r31
+    fctiwz f14, f14
+    bne+ cr5, L_80027548
+    li r8, 0x0
+L_80027548:
+    bne+ cr6, L_80027550
+    li r7, 0x0
+L_80027550:
+    li r31, -0x4
+    fsubs f12, f10, f5
+    stfiwx f14, r3, r31
+    bdnz L_800273C8
+    fmr f13, f12
+    beq cr7, L_80027590
+    lwz r30, 0x234(r28)
+    lwz r29, 0x244(r28)
+    add r31, r22, r30
+    addi r29, r29, 0x4
+    lfs f13, -0x4(r29)
+    cmpw r29, r31
+    stfs f12, -0x4(r29)
+    bne+ L_8002758C
+    mr r29, r30
+L_8002758C:
+    stw r29, 0x244(r30)
+L_80027590:
+    fmadds f8, f22, f16, f13
+    fmadds f9, f23, f17, f13
+    stfsx f8, r4, r21
+    addi r21, r21, 0x4
+    stfsx f9, r5, r19
+    lfsx f14, r4, r20
+    addi r20, r20, 0x4
+    lfsx f17, r5, r18
+    cmpw r21, r25
+    cmpw cr1, r20, r25
+    addi r19, r19, 0x4
+    addi r18, r18, 0x4
+    fmr f16, f14
+    cmpw cr5, r19, r24
+    fadds f14, f14, f17
+    cmpw cr6, r18, r24
+    bne+ L_800275D8
+    li r21, 0x0
+L_800275D8:
+    fmadds f8, f24, f18, f13
+    bne+ cr1, L_800275E4
+    li r20, 0x0
+L_800275E4:
+    stfsx f8, r6, r17
+    addi r17, r17, 0x4
+    bne+ cr5, L_800275F4
+    li r19, 0x0
+L_800275F4:
+    lfsx f18, r6, r16
+    addi r16, r16, 0x4
+    cmpw r17, r23
+    bne+ cr6, L_80027608
+    li r18, 0x0
+L_80027608:
+    fadds f14, f14, f18
+    cmpw cr1, r16, r23
+    lwz r26, 0xc(r27)
+    fmadds f9, f2, f19, f14
+    bne+ L_80027620
+    li r17, 0x0
+L_80027620:
+    bne+ cr1, L_80027628
+    li r16, 0x0
+L_80027628:
+    stfsx f9, r26, r12
+    fnmsubs f14, f2, f9, f19
+    addi r12, r12, 0x4
+    lfsx f19, r26, r11
+    cmpw cr5, r12, r15
+    addi r11, r11, 0x4
+    lwz r26, 0x20(r27)
+    cmpw cr6, r11, r15
+    fmadds f8, f2, f20, f14
+    bne+ cr5, L_80027654
+    li r12, 0x0
+L_80027654:
+    stfsx f8, r26, r10
+    fnmsubs f14, f2, f8, f20
+    addi r10, r10, 0x4
+    bne+ cr6, L_80027668
+    li r11, 0x0
+L_80027668:
+    lfsx f20, r26, r9
+    cmpw r10, r14
+    fmuls f14, f14, f6
+    addi r9, r9, 0x4
+    cmpw cr1, r9, r14
+    fmadds f14, f15, f25, f14
+    bne+ L_80027688
+    li r10, 0x0
+L_80027688:
+    lwz r26, 0x34(r27)
+    lwz r5, 0x50(r1)
+    lwz r4, 0x54(r1)
+    fmadds f9, f2, f21, f14
+    fmr f25, f14
+    bne+ cr1, L_800276A4
+    li r9, 0x0
+L_800276A4:
+    stfsx f9, r26, r8
+    fnmsubs f14, f2, f9, f21
+    lwz r29, 0x30(r27)
+    fmuls f8, f4, f12
+    lfsx f21, r26, r7
+    addi r8, r8, 0x4
+    addi r7, r7, 0x4
+    fmadds f14, f3, f14, f8
+    cmpw cr5, r8, r29
+    cmpw cr6, r7, r29
+    fctiwz f14, f14
+    bne+ cr5, L_800276D8
+    li r8, 0x0
+L_800276D8:
+    bne+ cr6, L_800276E0
+    li r7, 0x0
+L_800276E0:
+    slwi r30, r5, 1
+    add r30, r30, r5
+    mulli r31, r30, 0x14
+    stfiwx f14, r0, r3
+    addi r29, r4, 0xf0
+    add r29, r29, r31
+    stw r21, 0x0(r29)
+    stw r20, 0x4(r29)
+    stw r19, 0x14(r29)
+    stw r18, 0x18(r29)
+    stw r17, 0x28(r29)
+    stw r16, 0x2c(r29)
+    stfs f16, 0x10(r29)
+    stfs f17, 0x24(r29)
+    stfs f18, 0x38(r29)
+    stw r12, 0x0(r27)
+    stw r11, 0x4(r27)
+    stw r10, 0x14(r27)
+    stw r9, 0x18(r27)
+    stw r8, 0x28(r27)
+    stw r7, 0x2c(r27)
+    stfs f19, 0x10(r27)
+    stfs f20, 0x24(r27)
+    stfs f21, 0x38(r27)
+    slwi r31, r5, 2
+    add r31, r31, r4
+    stfs f25, 0x214(r31)
+    lfd f14, 0x60(r1)
+    lfd f15, 0x68(r1)
+    lfd f16, 0x70(r1)
+    lfd f17, 0x78(r1)
+    lfd f18, 0x80(r1)
+    lfd f19, 0x88(r1)
+    lfd f20, 0x90(r1)
+    lfd f21, 0x98(r1)
+    lfd f22, 0xa0(r1)
+    lfd f23, 0xa8(r1)
+    lfd f24, 0xb0(r1)
+    lfd f25, 0xb8(r1)
+    lmw r14, 0x8(r1)
+    addi r1, r1, 0xc0
+    blr
+}
+#else
+static f32 fn_8002727C_tap(AXFXExpDelay *d, f32 in) {
+    f32 out;
+
+    *(f32 *)(d->buf + d->wpos) = in;
+    out = *(f32 *)(d->buf + d->rpos);
+    d->wpos += 4;
+    if (d->wpos == d->size) {
+        d->wpos = 0;
+    }
+    d->rpos += 4;
+    if (d->rpos == d->size) {
+        d->rpos = 0;
+    }
+    return out;
+}
+
+/* Retail stores the advanced predelay cursor to preBuf[channel] + 0x244 instead of prePos[channel] (as USA's
+ * reverb does): the cursor never moves, every sample swaps through the same slot, and the stray store is not kept. */
+void fn_8002727C(uptr input_addr, uptr rv_addr, u32 channel) {
+    s32 *input = (s32 *)input_addr;
+    AXFXReverbHiExp *rv = (AXFXReverbHiExp *)rv_addr;
+    AXFXExpDelay *comb = &rv->comb[channel * 3];
+    AXFXExpDelay *ap = &rv->ap[channel * 3];
+    f32 *gain = &rv->gain[channel * 3];
+    f32 coef = rv->coloration;
+    f32 damp = rv->damping;
+    f32 wet = rv->mix * 0.6f;
+    f32 dry = 0.6f - wet;
+    f32 lp = rv->lp[channel];
+    f32 *pre;
+    f32 x;
+    f32 in;
+    f32 y;
+    f32 t;
+    s32 i;
+    s32 k;
+
+    for (i = 0; i < 160; i++) {
+        x = (f32)input[i];
+        in = x;
+        if (rv->preLen != 0) {
+            pre = rv->prePos[channel];
+            in = *pre;
+            *pre = x;
+        }
+        for (k = 0; k < 3; k++) {
+            comb[k].val = fn_8002727C_tap(&comb[k], gain[k] * comb[k].val + in);
+        }
+        t = comb[0].val + comb[1].val + comb[2].val;
+
+        for (k = 0; k < 2; k++) {
+            y = coef * ap[k].val + t;
+            t = ap[k].val - coef * y;
+            ap[k].val = fn_8002727C_tap(&ap[k], y);
+        }
+
+        t *= 0.3f;
+        t = damp * lp + t;
+        lp = t;
+
+        y = coef * ap[2].val + t;
+        t = ap[2].val - coef * y;
+        ap[2].val = fn_8002727C_tap(&ap[2], y);
+
+        input[i] = (s32)(wet * t + dry * x);
+    }
+    rv->lp[channel] = lp;
+}
+#endif
+
+#endif
 
 /* Dolphin SDK axfx/reverb_hi.c: the cross-talk and reverb kernels are CodeWarrior asm
  * functions in the original (hand-scheduled FPR code with their own frames and the 2^52
@@ -698,6 +1239,63 @@ void fn_80023D00(uptr input_addr, uptr rv_addr, u32 channel) {
 }
 #endif
 
+
+#if VERSION == VERSION_PAL
+/* The rest of the expanded reverb: it follows the reverb kernel (asm in the original) in retail. */
+void fn_80027788(AXFXReverbHiExp *r) {
+    u8 i;
+
+    for (i = 0; i < 12; i++) {
+        if (r->ap[i].buf != NULL) {
+            lbl_801A64FC(r->ap[i].buf);
+            r->ap[i].buf = NULL;
+        }
+    }
+    for (i = 0; i < 12; i++) {
+        if (r->comb[i].buf != NULL) {
+            lbl_801A64FC(r->comb[i].buf);
+            r->comb[i].buf = NULL;
+        }
+    }
+    if (r->preLen != 0) {
+        for (i = 0; i < 4; i++) {
+            if (r->preBuf[i] != NULL) {
+                lbl_801A64FC(r->preBuf[i]);
+                r->preBuf[i] = NULL;
+            }
+        }
+    }
+}
+
+s32 fn_800278AC(SndFx4 *fx) {
+    s32 result;
+    BOOL old;
+
+    old = OSDisableInterrupts();
+    fx->active = 0;
+    result = fn_80026D0C(&fx->rv, fx->coloration, fx->time, fx->mix, fx->damping, fx->predelay);
+    OSRestoreInterrupts(old);
+    return result;
+}
+
+s32 fn_80027918(SndFx4 *fx) {
+    BOOL old;
+
+    old = OSDisableInterrupts();
+    fn_80027788(&fx->rv);
+    OSRestoreInterrupts(old);
+    return 1;
+}
+
+void fn_80027964(AXFXExpBuf *buf, SndFx4 *fx) {
+    if (!fx->active) {
+        fn_8002727C((uptr)buf->left, (uptr)fx, 0);
+        fn_8002727C((uptr)buf->right, (uptr)fx, 1);
+        fn_8002727C((uptr)buf->surLeft, (uptr)fx, 2);
+        fn_8002727C((uptr)buf->surRight, (uptr)fx, 3);
+    }
+}
+#endif
 
 void fn_8002420C(Reverb *rv) {
     u8 i;

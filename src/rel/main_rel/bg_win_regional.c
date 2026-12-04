@@ -5,18 +5,6 @@
 
 extern u32 lbl_1_bss_8FD60[2];
 extern int fn_1_15BCDC(void *);
-extern void fn_1_4060(void);
-
-extern u32 lbl_1_bss_8FE80[8];
-
-extern uptr fn_1_435C(uptr);
-extern void fn_1_15E220(u8 *value);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern uptr lbl_1_bss_8FEA0;
-extern u8 lbl_1_bss_8FE7C;
-extern u32 strlen(const char *str);
-extern s32 fn_8006FC1C(const char *a, const char *b);
-extern void fn_1_15E1E8(u8 *value);
 
 /* fzgx:begin fn_1_15BE38 */
 typedef struct {

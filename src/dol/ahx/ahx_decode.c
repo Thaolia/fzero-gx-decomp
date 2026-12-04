@@ -571,7 +571,7 @@ void fn_8005190C(void) {
     count = *counter - 1;
     *counter = count;
     if (count == 0) {
-        memset(lbl_80187330, 0, 64);
+        memset(lbl_80187330, 0, sizeof(lbl_80187330));
         fn_80053BB4();
     }
 }
@@ -581,7 +581,7 @@ u32 fn_80051958(const char *version) {
 
     if (lbl_80187110 == 0) {
         fn_80053BFC();
-        memset(lbl_80187330, 0, 64);
+        memset(lbl_80187330, 0, sizeof(lbl_80187330));
     }
     count = lbl_80187110;
     lbl_80187110 = count + 1;

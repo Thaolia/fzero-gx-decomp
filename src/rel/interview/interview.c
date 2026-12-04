@@ -170,8 +170,6 @@ typedef GameSlotTable PrologState; /* the race slot table (game_slot.h): its ent
 #define IV_ENTRY0(m) LAYOUT_OFFSETOF(GameSlotTable, entries[0].m)
 #define IV_ENTRY1(m) LAYOUT_OFFSETOF(GameSlotTable, entries[1].m)
 
-typedef struct { u32 unk_0; } L801A6410;
-
 typedef struct CameraState {
     u8 pad[0x1c];
     f32 value;
@@ -263,16 +261,6 @@ typedef struct fn_17_71C0_InterviewState {
     u8 pad[4];
     u32 flags;
 } fn_17_71C0_InterviewState;
-
-typedef struct AdxSjdHandle AdxSjdHandle;
-
-typedef struct ADXStream ADXStream;
-
-typedef struct AXRNAHandle AXRNAHandle;
-
-typedef struct ADX_AMP ADX_AMP;
-
-typedef struct LSCObject LSCObject;
 
 #include "adx/adxt.h"
 #include "rel/main_rel/game_mode.h"
@@ -475,42 +463,6 @@ typedef struct fn_17_7020_InterviewObject {
     u8 pad0[0x14];
     struct fn_17_7020_InterviewText *text;
 } fn_17_7020_InterviewObject;
-
-typedef struct Sig_fn_1_935E4_Fn935E4Slot {
-    u8 pad0[0xa];
-    u16 field_a;
-} Sig_fn_1_935E4_Fn935E4Slot;
-
-typedef struct Sig_fn_1_935E4_Fn935E4Node {
-    u8 pad0[0xa];
-    u16 field_a;
-    u8 pad_c[6];
-    u16 field_12;
-    u8 pad14[0x12];
-    u8 field_26;
-    u8 pad27[1];
-    Sig_fn_1_935E4_Fn935E4Slot *field_28;
-    u8 pad2c[8];
-    Sig_fn_1_935E4_Fn935E4Slot *field_34;
-    u8 pad38[0x14];
-    u8 field_4c;
-} Sig_fn_1_935E4_Fn935E4Node;
-
-typedef struct Sig_fn_1_935E4_Fn935E4Car {
-    u8 pad0[0x1c];
-    Sig_fn_1_935E4_Fn935E4Node *field_1c;
-} Sig_fn_1_935E4_Fn935E4Car;
-
-typedef struct fn_17_6848_InterviewObject fn_17_6848_InterviewObject;
-
-struct fn_17_6848_InterviewObject {
-    u8 pad0[IV_ROB_OFF(0x88, unk_88)];
-    u32 field88;
-    u8 pad8C[IV_ROB_OFF(0xA8, unk_A8) - IV_ROB_OFF(0x88, unk_88) - 4];
-    f32 values[3];
-    u8 padB4[IV_ROB_OFF(0x148, unk_148) - IV_ROB_OFF(0xA8, unk_A8) - 12];
-    u8 field148[1];
-};
 
 typedef struct fn_17_613C_InterviewColor {
     u8 r, g, b, a;
@@ -19393,14 +19345,6 @@ struct fn_17_3C5C_Obj {
     u8 unk_E;
 };
 
-struct fn_17_3C5C_Bss {
-    u8 pad_0[0x10];
-    struct fn_17_3C5C_Obj *unk_10;
-    u8 pad_14[0xC4];
-    u32 unk_D8[8];
-    u8 unk_F8;
-};
-
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -20628,31 +20572,6 @@ typedef struct {
     u32 unk_D0;
     u8 pad_D4[0x7C];
 } fn_17_50F0_Obj_17_data_63BD0;
-typedef struct {
-    u8 pad_0[0x80];
-    u32 unk_80;
-    u32 unk_84;
-    u32 unk_88;
-    u32 unk_8C;
-    u32 unk_90;
-    u32 unk_94;
-    u32 unk_98;
-    u32 unk_9C;
-    u32 unk_A0;
-    u8 pad_A4[0x58];
-} fn_17_50F0_Obj_17_data_63D20;
-typedef struct {
-    u8 pad_0[0x10];
-    u32 unk_10;
-    u8 pad_14[0x14];
-    u32 unk_28;
-    u8 pad_2C[0x4];
-    u32 unk_30;
-    u8 pad_34[0x4];
-    u32 unk_38;
-    u32 unk_3C;
-    u8 pad_40[0x4];
-} fn_17_50F0_Obj_17_data_63058;
 
 
 #pragma explicit_zero_data on
@@ -117283,7 +117202,6 @@ void fn_17_50F0(void) {
 /* fzgx:begin fn_17_58E0 */
 typedef signed long fn_17_58E0_s32;
 
-typedef unsigned short fn_17_58E0_u16;
 typedef struct IvColors {
 IvColor c[3];
 } IvColors;
@@ -131534,11 +131452,6 @@ typedef struct fn_17_6C30_InterviewState {
     u8 pad[IV_ROB_OFF(0x88, unk_88)];
     s32 mode;
 } fn_17_6C30_InterviewState;
-
-typedef struct fn_17_6C30_InterviewGlobals {
-    fn_17_6C30_InterviewState *state;
-    u8 *message;
-} fn_17_6C30_InterviewGlobals;
 
 
 typedef struct AdxPlayer {

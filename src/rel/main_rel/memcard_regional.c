@@ -5,39 +5,16 @@
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/memcard.h"
 #include "dolphin/card.h"
-extern u32 lbl_801A6410;
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_1_AB45C(void);
 extern const f32 lbl_1_rodata_4CA8;
-extern const f64 lbl_1_rodata_4CB0;
-extern const f32 lbl_1_rodata_4CAC;
 extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);
-extern const f64 lbl_1_rodata_4CC8;
 extern s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback); /* CARDSetAttributesAsync */
 extern u8 lbl_1_bss_718B8;
-extern u8 lbl_1_bss_718B8__fzgx_offset_1[7];
-extern int fn_8002A744(void);
-extern void fn_8002A74C(u16 value);
-extern s32 fn_8002DFE0(s32 arg0, void *arg1, void *arg2);
-extern void fn_1_B9C38(s32 index);
-extern void fn_1_1596DC(u32);
-extern void fn_1_484CC(u32);
 extern void fn_80008BEC(void *dst, s32 value, s32 size);
 extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
-extern void fn_1_F755C(u8 value);
-extern void fn_1_A6840(u8 value);
-extern void OSPanic(void *arg0, u32 arg1, ...);
-extern void fn_1_F79C8(void);
-extern u32 lbl_801A6410;
 extern void strncpy(void *arg0, void *arg1, int arg2);
 extern s32 lbl_1_bss_77310;
 extern uptr lbl_1_bss_7730C;
-extern u8 lbl_1_bss_772C8[66];
-extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
-extern s32 fn_8002FC14(s32 chan, void *fileName);
-extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
-extern const f64 lbl_1_rodata_4CB8;
 extern void fn_1_C36EC(void);
 #ifndef __MWERKS__
 extern void fn_80008BA8(void *, void *, u32);
@@ -171,10 +148,6 @@ void fn_1_ABE14(fn_1_AAB98_Entry *arg) {
 /* fzgx:begin fn_1_ABE88 */
 #include "types.h"
 
-struct fn_1_ABE88_Arg0 {
-    u8 unk_0;
-};
-
 
 
 
@@ -254,16 +227,11 @@ void fn_1_AC000(fn_1_AAB98_Entry *target) {
 /* fzgx:end fn_1_AC000 */
 
 /* fzgx:begin fn_1_AC12C */
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 
 extern void strcpy(void *dst, void *src);
 extern void strcat(void *dst, void *src);
-extern void fn_8002A74C(u16 value);
 extern void fn_80008BEC(void *dst, s32 value, s32 size);
 extern void fn_1_AA6D8(s32 arg0, u32 arg1, void *arg2);
-extern void fn_1_A6840(u8 value);
-extern void OSPanic(void *arg0, u32 arg1, ...);
-extern void fn_1_F79C8(void);
 extern void strncpy(void *arg0, void *arg1, int arg2);
 extern uptr lbl_1_bss_7730C;
 
@@ -284,7 +252,6 @@ void fn_1_AC12C(fn_1_AAB98_Entry *request) {
 #include "rel/main_rel/memcard_card.h"
 
 extern f32 lbl_1_rodata_4CD0;
-extern f64 lbl_1_rodata_4CB8;
 extern s32 CARDGetStatus(s32, s32, CARDStat *);
 
 
@@ -613,13 +580,6 @@ void fn_1_BB974(void) {
 /* fzgx:begin fn_1_BF520 */
 #include "types.h"
 
-struct fn_1_BF520_Arg4 {
-    u32 unk_0;
-};
-struct fn_1_BF520_Copy88 { u32 a[22]; };
-struct fn_1_BF520_lbl_1_rodata_4CB0 {
-    f64 unk_0;
-};
 extern f32 lbl_1_rodata_4D18;
 extern f32 lbl_1_rodata_5080;
 

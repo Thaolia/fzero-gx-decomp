@@ -721,6 +721,9 @@ void fn_12_20188(void) {
 }
 
 /* --- rel/movie_module/fn_12_2018C.c --- */
+/* The module is the movie object (sfd_movie.h): its state is the ADXT work (context of transport 3) and
+   its request the seek source, a pointer the retail words at 0x1B74 and 0x2908 cannot hold on the host. */
+#if FZGX_RETAIL_LAYOUT
 typedef struct MovieState {
     void *object;
     u8 unk_04[0x30];
@@ -729,6 +732,20 @@ typedef struct MovieState {
     void (*callback)(void *, u8 *, s32, s32 *);
     s32 count;
 } MovieState;
+#define MOVIE_STATE_OBJECT(state) ((state)->object)
+#define MOVIE_STATE_ACTIVE(state) ((state)->active)
+#define MOVIE_STATE_CALLBACK(state) ((state)->callback)
+#define MOVIE_STATE_CALLBACK_VALUE(function) (function)
+#define MOVIE_STATE_COUNT(state) ((state)->count)
+#else
+#include "sofdec/sfd_movie.h"
+typedef SfdAdxtWork MovieState;
+#define MOVIE_STATE_OBJECT(state) ((state)->decoder)
+#define MOVIE_STATE_ACTIVE(state) ((state)->header_inserted)
+#define MOVIE_STATE_CALLBACK(state) ((state)->copy)
+#define MOVIE_STATE_CALLBACK_VALUE(function) ((SfdAdxtCopyFn)(function))
+#define MOVIE_STATE_COUNT(state) ((state)->seek_depth)
+#endif
 
 typedef struct MovieRequest {
     s32 ready;
@@ -738,12 +755,20 @@ typedef struct MovieRequest {
     int arg3;
 } MovieRequest;
 
+#if FZGX_RETAIL_LAYOUT
 typedef struct MovieModule {
     u8 unk_0000[0x1b74];
     MovieState *state;
     u8 unk_1b78[0xd90];
     MovieRequest *request;
 } MovieModule;
+#define MOVIE_MODULE_STATE(module) ((module)->state)
+#define MOVIE_MODULE_REQUEST(module) ((module)->request)
+#else
+typedef SfdMovie MovieModule;
+#define MOVIE_MODULE_STATE(module) SFD_MOVIE_ADXT_WORK(module)
+#define MOVIE_MODULE_REQUEST(module) ((MovieRequest *)SFD_MOVIE_SEEK_SOURCE(module))
+#endif
 
 extern void ADXT_InsertHdrSfa(void *decoder, int channels, int sample_rate, int sample_count);
 extern void ADXT_SetTimeOfst(void *, int);
@@ -755,11 +780,11 @@ s32 fn_12_2018C(MovieModule *module) {
     MovieRequest *data;
     void *object;
 
-    request = module->request;
-    state = module->state;
+    request = MOVIE_MODULE_REQUEST(module);
+    state = MOVIE_MODULE_STATE(module);
     if (request == 0) {
         data = 0;
-    } else if (state->count > 0) {
+    } else if (MOVIE_STATE_COUNT(state) > 0) {
         data = 0;
     } else {
         data = (MovieRequest *)((u8 *)request + 0xcfc);
@@ -767,8 +792,8 @@ s32 fn_12_2018C(MovieModule *module) {
     if (data == 0) {
         return 0;
     }
-    object = state->object;
-    if (state->active != 0) {
+    object = MOVIE_STATE_OBJECT(state);
+    if (MOVIE_STATE_ACTIVE(state) != 0) {
         return 0;
     }
     if (data->ready == 0) {
@@ -776,8 +801,8 @@ s32 fn_12_2018C(MovieModule *module) {
     }
     ADXT_InsertHdrSfa(object, data->arg1, data->arg2, data->arg3);
     ADXT_SetTimeOfst(object, 0);
-    state->active = 1;
-    state->callback = fn_12_20A7C;
+    MOVIE_STATE_ACTIVE(state) = 1;
+    MOVIE_STATE_CALLBACK(state) = MOVIE_STATE_CALLBACK_VALUE(fn_12_20A7C);
     return 0;
 }
 

@@ -33,8 +33,6 @@ typedef struct {
     u8 a;
 } Color;
 
-typedef struct BorderColor { u8 r, g, b, a; } BorderColor;
-
 
 typedef struct StickInput {
     u8 pad_0[0x8];

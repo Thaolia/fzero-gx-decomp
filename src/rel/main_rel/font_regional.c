@@ -21,97 +21,10 @@ FZGX_OWNER(lbl_1_bss_4B9CC);
  * indexes it with sizeof(FontInfo) and names the member */
 extern FontInfo lbl_1_data_1AEA8[44];
 
-typedef struct FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams;
-
-typedef struct fn_1_4EB74_FontObject {
-    u32 unk_0;
-    u8 pad_4[0x2c];
-    u32 unk_30;
-} fn_1_4EB74_FontObject;
-
-typedef struct fn_1_54668_node {
-    struct fn_1_54668_node *next;
-    void *data;
-} fn_1_54668_node;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct fn_1_547F8_node {
-    struct fn_1_547F8_node *next;
-    void (*callback)(struct fn_1_547F8_node *);
-} fn_1_547F8_node;
-
-typedef struct fn_1_563E4_FontState {
-    u8 pad_00[8];
-    f32 scale;
-    u8 pad_0C[6];
-    u8 enabled;
-    u8 color;
-    u32 value;
-    f32 x;
-    f32 y;
-    u8 pad_20[4];
-    u32 state;
-} fn_1_563E4_FontState;
-
-typedef struct State {
-    FontDrawPacket *current;
-    s32 warned;
-    u8 unk_8[0x2028];
-    s32 override_enabled, override_value;
-    u32 texture[8];
-} State;
-
-typedef struct Config {
-    u32 capacity;
-    FontDrawPacket *packets;
-    u8 unk_8[0x44];
-    char warning[1];
-} Config;
-
-typedef struct ImageInfo {
-    u8 unk_0[8];
-    u16 width, height;
-    u32 unk_C;
-} ImageInfo;
-
-typedef struct Images {
-    u32 unk_0;
-    ImageInfo *info;
-    u32 unk_8;
-    u32 (*textures)[8];
-} Images;
-
-typedef struct Resource {
-    s32 loaded;
-    u8 unk_4[0x1c];
-    Images *images;
-    u32 unk_24;
-} Resource;
-
-struct fn_1_530C8_lbl_1_rodata_282C {
-    f32 unk_0;
-};
-
-struct FzgxCopy_88 { u32 words[22]; };
-extern void *lbl_801A6D00;
-extern void DCFlushRange(void *, u32);
-extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
 #include "dolphin/gx/GXTexture.h"
-extern void OSReport(const char *format, ...);
 extern f32 fn_1_4B1D4(s32 mode, u8 *text);
 extern int fn_8008077C(char *buf, const char *format, __va_list args);
 extern u8 lbl_1_rodata_FD0[];
-extern u8 *lbl_801A66CC;
 extern void fn_1_4E500(void);
 extern void fn_1_48D80(void *value);
 extern void fn_1_4E6F4(void);
@@ -133,19 +46,9 @@ typedef FontColor FontColorArg;
 #define FONT_COLOR_SET(retail, host, value) (FONT_STATE_VIEW.host = (value))
 #endif
 extern s32 fn_1_4B16C(FontText value);
-extern void mathutil_mtxA_rotate_z(s16 arg0);
-extern void GXLoadTexMtxImm(void *, u32, u32);
 extern const f32 lbl_1_rodata_10D4;
 extern void fn_1_4955C(f32 value1, f32 value2);
 extern f32 lbl_1_rodata_10C0[5];
-extern size_t strlen(const char *str);
-extern int sprintf(char *s, const char *format, ...);
-extern f32 lbl_1_rodata_26B8[16];
-extern void fn_1_4D10C(void *data, f32 scale, f32 value);
-extern void fn_1_4D2AC(FontColor data, f32 scale, f32 value);
-extern f32 lbl_1_rodata_26F8[22];
-extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
-extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern f32 fn_1_519FC(f32 value);
 extern f32 fn_1_51AC0(f32 value);
 extern f32 fn_1_51B84(f32 value);
@@ -519,22 +422,8 @@ u32 fn_1_4AEC0(u32 value) {
 #include "rel/main_rel/bitmap.h"
 #include "rel/main_rel/game_mode.h"
 
-extern void fn_1_48214(int index, int enabled);
-extern void fn_1_4DDC0(void);
-extern void fn_1_4F724(void);
-extern s32 lbl_801A6410;
-extern void OSPanic(const unsigned char *, ...);
-extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern int fn_80008F88(void *, void *);
-extern void fn_8006FDEC(void);
-extern void fn_80009064(u32 value);
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void *fn_1_48730(u32 value);
-extern void fn_1_47AD4(BitmapResource *obj, u8 value, int arg2, int arg3);
 extern f32 lbl_1_rodata_10C0[5];
 extern f32 lbl_1_bss_3E05C;
-
-extern void *fn_1_48730(u32 value);
 
 u32 fn_1_4AEE8(u32 value) {
     u32 previous = lbl_1_data_1BCC4;

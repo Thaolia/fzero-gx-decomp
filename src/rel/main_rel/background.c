@@ -48,10 +48,6 @@ typedef struct {
 } Burner;
 
 typedef struct {
-    u8 pad[0x60];
-} fn_1_9CD6C_GlobalState;
-
-typedef struct {
     f32 x, y, z;
 } Vec;
 
@@ -65,11 +61,6 @@ typedef struct {
     u8 unk_0;
     s8 unk_1;
 } Obj9C;
-
-struct fn_1_98804_Arg0 {
-    u32 unk_0;
-    u32 unk_4;
-};
 
 /* a ColiModelFrame: its `object` (the loaded model) is at +8 on the console, past the widened name pointer here */
 typedef struct fn_1_9AF80_Sub {
@@ -166,26 +157,9 @@ enum fn_1_9AF80_ObjLayout {
     BO_SIZE = sizeof(fn_1_9AF80_Obj)
 };
 
-typedef struct Node {
-    struct Node *prev;
-    struct Node *next;
-} Node;
-
 typedef struct {
     f32 x, y, z;
 } fn_1_98E18_Vec;
-
-struct FormatTable {
-    const char *fmt[44][6];
-};
-
-struct FormatEntry {
-    s16 f[5];
-};
-
-struct EntryTable {
-    struct FormatEntry e[44];
-};
 
 typedef u32 (*FilterCallback)(u32, void *);
 
@@ -1263,11 +1237,6 @@ extern void fn_1_55678(void *value);
 extern void fn_80077E0C(void *);
 extern void fn_80076134(void);
 extern void fn_80077E7C(void *);
-extern u8 lbl_1_rodata_EB4[124];
-extern f32 lbl_1_rodata_4104[59];
-extern void *fn_1_986A4(void);
-extern void fn_800794F0(u8 *dst, u8 *src, s32 len);
-extern void fn_1_98804(Obj_1_data_27DE0 *obj);
 extern u32 lbl_1_rodata_4210;
 typedef struct _GXColor {
     u8 r, g, b, a;
@@ -1294,15 +1263,7 @@ extern u8 lbl_1_bss_8E51D;
 extern s32 fn_8006FDEC(void);
 extern void fn_80071718(void *);
 extern void fn_800711A8(void *);
-extern uptr fn_1_12F118(void);
-extern void *fn_1_36AD0(void);
-extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
-extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_1_9D360(Burner *burner, MotaSkel *table, u8 *indices);
-extern const f32 lbl_1_rodata_4100;
-extern void *memset(void *dest, int value, u32 size);
-extern u32 fn_1_584AC(void);
-extern void lbl_8006D7DC(void *);
 extern void lbl_8006E1B0(void *, void *);
 extern void fn_1_862D4(u32 arg0, void *arg1);
 extern u32 fn_1_1FB80(void *pos, u32 mask);
@@ -1312,15 +1273,6 @@ extern f32 lbl_1_rodata_4260[16];
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006D848(f32);
-extern f32 lbl_1_rodata_26F8[22];
-extern u32 lbl_1_rodata_9194[10];
-extern u32 lbl_1_rodata_85AC[15];
-extern const f32 lbl_1_rodata_8658;
-extern const f32 lbl_1_rodata_8BA8;
-extern const f32 lbl_1_rodata_8A4C;
-extern s8 fn_1_A5DC4(void);
-extern const f32 lbl_1_rodata_91BC;
-extern void fn_1_4E724(void *);
 extern void fn_8006E294(fn_1_9CCE8_Vec3 *);
 extern uptr lbl_801A6D00;
 extern uptr lbl_1_bss_6EA78;
@@ -1331,9 +1283,6 @@ extern u8 * fn_1_14F04(void);
 extern f32 lbl_1_rodata_4244[7];
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern void fn_1_85C58(s32 index, f32 arg1);
-extern void GXPeekZ(u32, u32, void *);
-extern void GXPokeAlphaRead(u32 arg0);
-extern void fn_8003432C(u32, u32, u32 *);
 extern void fn_80006E10(const char *path);
 extern void fn_1_4247C(void *, void *, void *);
 extern void fn_1_426E4(void *, void *);
@@ -1396,27 +1345,8 @@ typedef struct NameRule {
 } NameRule;
 
 extern void fn_1_9D0EC(NameEntry *arg0, s32 arg1, NameRule *arg2, s32 (*arg3)(s32, NameEntry *));
-extern void fn_1_98840(Node *node);
-extern void *fn_1_5448C(fn_1_98E18_Vec *pos);
 extern void fn_80077F8C(Burner *);
-extern const struct FormatTable lbl_1_rodata_7050;
-extern const struct EntryTable lbl_1_rodata_6E38;
-extern void fn_1_98640(Obj_1_data_27DE0 *obj);
-extern void fn_1_987D0(void *address);
-extern void fn_1_8645C(int index, void *arg);
-extern s16 fn_1_58E3C(void *source);
-extern void lbl_8006DBAC(void *arg0);
-extern void *fn_1_868C0(s8 index);
-extern void *fn_1_14DDF4(void *arg0);
-extern void lbl_8006E1C0(void *mtx, void *dst);
-extern void lbl_8006D668(void *dst);
-extern void lbl_8006DD14(void *arg0, void *arg1);
-extern s32 fn_1_54E34(void *arg0, f32 arg1);
-extern void * fn_1_548AC(u32 amount);
-extern void fn_1_98F28(void);
-extern void fn_1_5489C(void **arg0, void **arg1);
 extern uptr fn_80077A18(void);
-extern char *strcpy(char *dst, const char *src);
 extern s32 fn_1_465D0(char *path, s32 arg1);
 
 /* fzgx:begin fn_1_9A1E8 */

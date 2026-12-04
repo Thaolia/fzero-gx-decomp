@@ -46,7 +46,6 @@ extern u8 lbl_8_rodata_0[0xC2C];
 #else
 extern const f32 lbl_8_rodata_0[2];
 #endif
-extern u8 lbl_8_rodata_160[0x28];
 extern f32 lbl_8_rodata_C;
 extern uptr lbl_1_bss_7167C;
 extern uptr lbl_1_bss_71680;
@@ -358,9 +357,6 @@ struct fn_8_B7C_lbl_8_data_318_0_E16 {
     void (*unk_4)(void);
     void (*unk_8)(void);
     void (*unk_C)(void);
-};
-struct fn_8_B7C_lbl_8_data_318 {
-    struct fn_8_B7C_lbl_8_data_318_0_E16 unk_0[1];
 };
 
 
@@ -8427,7 +8423,6 @@ void fn_8_1C18(void) {
 /* fzgx:end fn_8_1C18 */
 
 /* fzgx:begin fn_8_1C90 */
-struct fn_8_1C90_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct fn_8_1C90_lbl_8_rodata_0 {
     f32 unk_0;
     f32 unk_4;
@@ -10301,9 +10296,6 @@ void fn_8_6594(GameTaskHooks *arg0) {
 /* fzgx:end fn_8_6594 */
 
 /* fzgx:begin fn_8_663C */
-struct fn_8_663C_lbl_801A6410 {
-    u32 unk_0;
-};
 
 
 #ifdef __MWERKS__

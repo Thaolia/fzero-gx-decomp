@@ -4,93 +4,37 @@
 #include "rel/main_rel/camera.h"
 #include "fzgx_run.h"
 
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
 extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern void fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
 
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
 
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 #ifndef __MWERKS__
 extern CameraState* camera_get_state_object(void);
 #endif
 
 /* fzgx:begin fn_1_6DD0 */
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
 extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern void fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
 
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
 
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 
 
 extern void lbl_8006DD14(void *, void *);
@@ -366,119 +310,20 @@ struct fn_1_6400_lbl_801A6410 {
     u32 unk_0;
 };
 
-typedef struct {
-    u8 pad_0[0x68];
-    f32 unk_68;
-    u8 pad_6C[0x10];
-    u32 unk_7C;
-    u8 pad_80[0x98];
-    u32 unk_118;
-} SoundTarget;
-
-typedef struct {
-    u8 pad_0[0x49c];
-    SoundTarget *unk_49C;
-} SoundCar;
-
-typedef struct {
-    u8 pad_0[0x475];
-    s8 active;
-} fn_1_6BC0_CameraObject;
-
-typedef struct {
-    f32 x, y, z;
-} Vec;
-
-typedef struct {
-    u8 pad_0[0x6];
-    u8 unk_6;
-    u8 pad_7[0x14b1];
-} RaceInfo;
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void fn_1_550A8(void);
-extern void fn_1_550E0(void);
-extern void fn_1_54E00(void *value);
-extern s32 fn_1_54E34(void *arg0, f32 arg1);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
 extern void *lbl_8006DD14(void *, void *);
-extern void *fn_1_86254(int index);
 extern CameraState* camera_get_state_object(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s32 index);
-extern u32 fn_1_6D2C(u32 index);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(s32 arg0, u32 arg1, s32 arg2);
-extern u8 fn_1_86634(int index);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
 extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value, f32 arg1);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const char *msg, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-extern s32 fn_1_6514(s32 value);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 extern u32 *lbl_801A6D00;
 extern void *lbl_801A66CC;
-extern u8 lbl_1_bss_6F244[128];
-extern u8 lbl_1_bss_6EAB4__fzgx_offset_12[10];
-extern u8 fn_1_3F864(void);
-extern int fn_1_4C10(void);
-extern s16 fn_1_3F0C8(void);
-extern void fn_1_739C(Vec *pos, u8 count, u8 max);
-extern void fn_1_862D4(s32, Vec *);
-extern s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index);
-extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
-extern u32 fn_1_864E8(int index);
-extern u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol);
-extern f32 fn_1_86544(s32 index);
-extern u32 fn_1_3FC48(void);
-extern void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine);
-extern void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_A3654(void *player, u32 id);
-extern void fn_1_A358C(s32 arg0);
-extern u32 fn_1_86514(int index);
-extern f32 fn_1_8652C(int index);
-extern void fn_1_A2D84(u32 arg0);
-extern void fn_1_A4BC8(u32, u8, SoundTarget *);
-struct Obj3C30;
-extern void fn_1_3EF14(struct Obj3C30 *arg1);
-extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern u32 lbl_801A66C8[1];
-extern s8 lbl_1_bss_6F2C4;
-extern u32 lbl_1_bss_6F2C8[4];
-extern u8 lbl_1_bss_6F520[4];
-extern u8 lbl_1_bss_6F59C[];
 extern const f32 lbl_1_rodata_194;
-extern const f32 lbl_1_rodata_1AC;
-extern const f32 lbl_1_rodata_1E8;
-extern const f32 lbl_1_rodata_1EC;
-extern const f32 lbl_1_rodata_1F0;
-extern const f32 lbl_1_rodata_1F4;
-extern const f32 lbl_1_rodata_1F8;
-extern const f32 lbl_1_rodata_1FC;
-extern u32 lbl_1_bss_7ADE8[40];
-extern void *lbl_1_data_3310;
-extern void fn_1_DCE60(void *);
-extern uptr fn_1_435C(uptr value);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern void fn_1_DCED0(void);
 
 s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
     Obj_1_bss_F68_Target **pp;
@@ -505,47 +350,19 @@ s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
 extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern void fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
 
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
 
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 
 // Marks the camera state active, accumulates a position delta, and tracks the highest value.
 void live_camera_set_shake(s32 value, const f32 *delta) {
@@ -609,47 +426,19 @@ void fn_1_8840(void) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void camera_get_extended_state_storage(__typeof__(lbl_1_bss_F68));
-extern void lbl_8006DBAC(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s16 value);
-extern void fn_1_6D2C(u32);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(u32, u32, u32);
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
 extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(u8 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern void fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const unsigned char *, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
 
-extern s8 fn_1_86624(void);
-extern s8 fn_1_86634(s32 index);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern void fn_1_8A0C(s16 index);
-extern void OSReport(const unsigned char *, ...);
 
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-u32 fn_1_6514(u32);
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 
 extern GameCameraEntry *game_camera_entries;  // array of 0x1FC-byte records
 
@@ -734,119 +523,20 @@ struct fn_1_6400_lbl_801A6410 {
     u32 unk_0;
 };
 
-typedef struct {
-    u8 pad_0[0x68];
-    f32 unk_68;
-    u8 pad_6C[0x10];
-    u32 unk_7C;
-    u8 pad_80[0x98];
-    u32 unk_118;
-} SoundTarget;
-
-typedef struct {
-    u8 pad_0[0x49c];
-    SoundTarget *unk_49C;
-} SoundCar;
-
-typedef struct {
-    u8 pad_0[0x475];
-    s8 active;
-} fn_1_6BC0_CameraObject;
-
-typedef struct {
-    f32 x, y, z;
-} Vec;
-
-typedef struct {
-    u8 pad_0[0x6];
-    u8 unk_6;
-    u8 pad_7[0x14b1];
-} RaceInfo;
 extern struct fn_1_6400_lbl_801A6410 lbl_801A6410;
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void fn_1_550A8(void);
-extern void fn_1_550E0(void);
-extern void fn_1_54E00(void *value);
-extern s32 fn_1_54E34(void *arg0, f32 arg1);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
 extern void *lbl_8006DD14(void *, void *);
-extern void *fn_1_86254(int index);
 extern CameraState* camera_get_state_object(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void fn_1_BD54(void);
-extern void fn_1_B870(void);
-extern void fn_8006F038(void *, void *, s16);
-extern void lbl_8006DCDC(void);
-extern s16 fn_1_6B48(s32 index);
-extern u32 fn_1_6D2C(u32 index);
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(s32 arg0, u32 arg1, s32 arg2);
-extern u8 fn_1_86634(int index);
-extern u8 lbl_1_bss_F74;
-extern u8 lbl_1_bss_F75;
 extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_8D08(GameCameraEntry *value, f32 arg1);
-extern f32 lbl_1_bss_1040;
-extern f32 lbl_1_bss_1044;
-extern void OSReport(const char *msg, ...);
-extern u8 lbl_1_bss_103C[4];
-extern u8 lbl_1_bss_108C[52];
-extern u8 lbl_1_bss_1014;
-extern f32 lbl_1_rodata_2E0[32];
-extern f32 lbl_8006D6FC(f32 *value, void *target);
-extern s32 fn_1_6514(s32 value);
-extern f64 lbl_1_rodata_478;
-extern f32 lbl_1_rodata_49C;
-extern f32 lbl_1_bss_10C0[6];
 extern u32 *lbl_801A6D00;
 extern void *lbl_801A66CC;
-extern u8 lbl_1_bss_6F244[128];
-extern u8 lbl_1_bss_6EAB4__fzgx_offset_12[10];
-extern u8 fn_1_3F864(void);
-extern int fn_1_4C10(void);
-extern s16 fn_1_3F0C8(void);
-extern void fn_1_739C(Vec *pos, u8 count, u8 max);
-extern void fn_1_862D4(s32, Vec *);
-extern s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index);
-extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
-extern u32 fn_1_864E8(int index);
-extern u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol);
-extern f32 fn_1_86544(s32 index);
-extern u32 fn_1_3FC48(void);
-extern void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine);
-extern void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_A3654(void *player, u32 id);
-extern void fn_1_A358C(s32 arg0);
-extern u32 fn_1_86514(int index);
-extern f32 fn_1_8652C(int index);
-extern void fn_1_A2D84(u32 arg0);
-extern void fn_1_A4BC8(u32, u8, SoundTarget *);
-struct Obj3C30;
-extern void fn_1_3EF14(struct Obj3C30 *arg1);
-extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern u32 lbl_801A66C8[1];
-extern s8 lbl_1_bss_6F2C4;
-extern u32 lbl_1_bss_6F2C8[4];
-extern u8 lbl_1_bss_6F520[4];
-extern u8 lbl_1_bss_6F59C[];
 extern const f32 lbl_1_rodata_194;
-extern const f32 lbl_1_rodata_1AC;
-extern const f32 lbl_1_rodata_1E8;
-extern const f32 lbl_1_rodata_1EC;
-extern const f32 lbl_1_rodata_1F0;
-extern const f32 lbl_1_rodata_1F4;
-extern const f32 lbl_1_rodata_1F8;
-extern const f32 lbl_1_rodata_1FC;
-extern u32 lbl_1_bss_7ADE8[40];
-extern void *lbl_1_data_3310;
-extern void fn_1_DCE60(void *);
-extern uptr fn_1_435C(uptr value);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern void fn_1_DCED0(void);
 
 // Initialize camera state before passing the shared camera object onward.
 void camera_init(void) {

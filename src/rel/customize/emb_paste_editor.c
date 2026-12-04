@@ -1781,14 +1781,14 @@ void fn_3_1180C(void) {
         fn_1_4A00(0, 0xf, (void *)(uptr)(lbl_3_bss_7EDD8.unk_4));
     } else if (lbl_3_bss_7EDD8.unk_24 == 0) {
         fn_1_FDFF4();
-        if ((*(s16 (*)[2])&lbl_3_data_1A40)[0] != -1) {
+        if ((*(s16 *)&lbl_3_data_1A40) != -1) {
             fn_1_435C(lbl_3_bss_7EDD8.unk_4);
             fn_1_426C(lbl_3_bss_7EDD8.unk_A);
             lbl_3_bss_7EDD8.unk_A = -1;
-            lbl_1_bss_96A = (*(s16 (*)[2])&lbl_3_data_1A40)[0];
-            (*(s16 (*)[2])&lbl_3_data_1A40)[0] = -1;
+            lbl_1_bss_96A = (*(s16 *)&lbl_3_data_1A40);
+            (*(s16 *)&lbl_3_data_1A40) = -1;
         } else {
-            (*(s16 (*)[2])&lbl_3_data_1A40)[0] = 0x5f;
+            (*(s16 *)&lbl_3_data_1A40) = 0x5f;
         }
     }
 }

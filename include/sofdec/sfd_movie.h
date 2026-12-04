@@ -127,6 +127,10 @@ typedef struct SfdMovie {
         SfdVideoFrameRecord video_frames[SFD_VIDEO_FRAME_COUNT];
         /* the time function table retail keeps at 0xCC0 (SFD_MOVIE_TIME_FUNCTION) */
         SfdTimeFunction time_functions[SFD_TIME_FUNCTION_COUNT];
+        /* the error callback and its context, retail words at 0x98C and 0x990 (fn_12_249BC); the words after
+           them (the error code at 0x994, two counters the MPV decoder bumps at 0x998 and 0x99C) stay in the body */
+        void (*error_callback)(void *, s32);
+        void *error_context;
     } host;
 } SfdMovie;
 #define SFD_MOVIE_CREATE_CONFIG(m) (((SfdMovie *)(m))->host.create_config)
@@ -138,6 +142,8 @@ typedef struct SfdMovie {
 #define SFD_MOVIE_MPV_STORE(m) (*SFD_MOVIE_MPV(m))
 #define SFD_MOVIE_SET_MPV(m, w) (SFD_TRANSPORT_CONTEXT(m, 2) = (w))
 #define SFD_MOVIE_ADXT_OPS(m) (&((SfdMovie *)(m))->host.adxt_ops)
+#define SFD_MOVIE_ERROR_CALLBACK(m) (((SfdMovie *)(m))->host.error_callback)
+#define SFD_MOVIE_ERROR_CONTEXT(m) (((SfdMovie *)(m))->host.error_context)
 #define SFD_MOVIE_ADXT_TABLE(m) SFD_MOVIE_ADXT_OPS(m)
 #define SFD_MOVIE_SET_ADXT_OPS(m) (SFD_TRANSPORT_CONTEXT(m, 7) = SFD_MOVIE_ADXT_TABLE(m))
 #endif

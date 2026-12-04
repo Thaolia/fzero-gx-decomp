@@ -56,12 +56,6 @@ typedef struct FontParams {
     u8 unk_38[0x58 - 0x38];
 } FontParams;
 
-/* fn_1_48C28 */
-typedef struct fn_1_547F8_node {
-    struct fn_1_547F8_node *next;
-    void (*callback)(struct fn_1_547F8_node *);
-} fn_1_547F8_node;
-
 /* fn_1_48D80 */
 typedef struct fn_1_48D80_Sprite {
     u32 id;
@@ -98,15 +92,6 @@ typedef struct ShapeParams {
     f32 width;
     f32 height;
 } ShapeParams;
-
-/* fn_1_49794 */
-typedef struct {
-    u8 pad_0[0x10];
-    u32 unk_10;
-    u32 unk_14;
-    u8 pad_18[0x10];
-    f32 unk_28;
-} UnkArg1;
 
 
 /* character spacing table entry (.rodata 1100..2668) */
@@ -146,19 +131,6 @@ typedef struct FontToggle {
     f32 unk_10;
 } FontToggle;
 
-/* fn_1_4AC20 */
-typedef struct {
-    u32 unk_0;
-    f32 x;
-    f32 y;
-    u8 pad_C[4];
-    f32 z;
-    f32 w;
-    u8 pad_20[0x18];
-    u32 flag;
-    u8 tail[0x24];
-} fn_1_4AC20_FontData;
-
 /* fn_1_4C16C */
 typedef struct FontViewer {
     s8 font;
@@ -170,48 +142,6 @@ typedef struct FontViewer {
     s32 cursor;
 } FontViewer;
 
-/* fn_1_4D10C */
-typedef struct fn_1_547F8_node_fn_1_4D10C {
-    struct fn_1_547F8_node_fn_1_4D10C *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_4D10C *);
-} fn_1_547F8_node_fn_1_4D10C;
-
-/* fn_1_4EDAC */
-typedef struct DrawFields {
-    u32 id;
-    f32 x, y, depth;
-    f32 scale_x, scale_y;
-    f32 u0, v0, u1, v1;
-    s16 angle_z, angle_y;
-    f32 alpha;
-    u32 flags;
-    f32 pivot;
-    FontColor color, add_color;
-    s32 format;
-    u16 width, height;
-    u32 image;
-    FontDrawPacket *texture;
-    void (*callback)(FontDrawPacket *, Vec3 *);
-} DrawFields;
-
-/* fn_1_519FC */
-typedef struct fn_1_547F8_node_fn_1_51E60 {
-    struct fn_1_547F8_node_fn_1_51E60 *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_51E60 *);
-} fn_1_547F8_node_fn_1_51E60;
-
-/* fn_1_5233C */
-typedef struct fn_1_547F8_node_fn_1_5233C {
-    struct fn_1_547F8_node_fn_1_5233C *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_5233C *);
-} fn_1_547F8_node_fn_1_5233C;
-
-/* fn_1_52968 */
-typedef struct fn_1_547F8_node_fn_1_535A0 {
-    struct fn_1_547F8_node_fn_1_535A0 *next;
-    void (*callback)(struct fn_1_547F8_node_fn_1_535A0 *);
-} fn_1_547F8_node_fn_1_535A0;
-
 /* fn_1_549F4 */
 typedef struct {
     f32 zero;
@@ -222,18 +152,6 @@ typedef struct {
     f64 degd;
     f64 halfd;
 } K;
-
-/* fn_1_55210 */
-typedef struct {
-    u8 pad_0[4];
-    void (*callback)(void);
-    void *context;
-    u8 pad_c[0x30];
-    u16 unk_3C;
-    u8 pad_3E[2];
-    Obj_1_bss_6C7A4 unk_40;
-    void *entry[4];
-} Fn1_55210_Object;
 
 extern void DCFlushRange(void *, u32);
 extern void DCInvalidateRange(void *, u32);
@@ -275,7 +193,6 @@ extern void lbl_8006E1B0(Vec3 *, Vec3 *);
 extern u8 lbl_8015B100[];
 extern s32 lbl_801A6410;
 extern void mathutil_mtxA_rotate_z(s16);
-extern void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
 extern int sprintf(char *s, const char *format, ...);
 extern char *strcpy(char *, const char *);
 extern size_t strlen(const char *str);

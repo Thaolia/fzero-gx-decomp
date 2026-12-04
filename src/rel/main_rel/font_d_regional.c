@@ -14,34 +14,11 @@
 #include "rel/main_rel/objput_gcmf.h"
 #include "rel/main_rel/objput_file.h"
 
-typedef struct FontParams {
-    u8 unk_00[0x30];
-    u32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x58 - 0x38];
-} FontParams;
-
-typedef struct fn_1_4EB74_FontObject {
-    u32 unk_0;
-    u8 pad_4[0x2c];
-    u32 unk_30;
-} fn_1_4EB74_FontObject;
-
-typedef struct fn_1_54668_node {
-    struct fn_1_54668_node *next;
-    void *data;
-} fn_1_54668_node;
-
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
 } Vec3;
-
-typedef struct fn_1_547F8_node {
-    struct fn_1_547F8_node *next;
-    void (*callback)(struct fn_1_547F8_node *);
-} fn_1_547F8_node;
 
 typedef struct fn_1_563E4_FontState {
     u8 pad_00[8];
@@ -56,49 +33,7 @@ typedef struct fn_1_563E4_FontState {
     u32 state;
 } fn_1_563E4_FontState;
 
-typedef struct State {
-    FontDrawPacket *current;
-    s32 warned;
-    u8 unk_8[0x2028];
-    s32 override_enabled, override_value;
-    u32 texture[8];
-} State;
-
-typedef struct Config {
-    u32 capacity;
-    FontDrawPacket *packets;
-    u8 unk_8[0x44];
-    char warning[1];
-} Config;
-
-typedef struct ImageInfo {
-    u8 unk_0[8];
-    u16 width, height;
-    u32 unk_C;
-} ImageInfo;
-
-typedef struct Images {
-    u32 unk_0;
-    ImageInfo *info;
-    u32 unk_8;
-    u32 (*textures)[8];
-} Images;
-
-typedef struct Resource {
-    s32 loaded;
-    u8 unk_4[0x1c];
-    Images *images;
-    u32 unk_24;
-} Resource;
-
-struct fn_1_530C8_lbl_1_rodata_282C {
-    f32 unk_0;
-};
-
-struct FzgxCopy_88 { u32 words[22]; };
 extern void fn_80072558(void);
-extern void fn_800720B0(int);
-extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern u8 *lbl_801A66CC;
 extern void lbl_8006E1B0(const void *src, void *dst);
 extern void *fn_1_54448(s32 index);
@@ -111,13 +46,6 @@ extern void lbl_8006DB74(ObjPutMtx mtx);
 extern void lbl_8006DD14(void *value, void *object);
 extern void *fn_1_5448C(ObjPutVec *pos);
 extern void fn_1_563E4(void *state);
-extern void fn_80074B40(u8 *arg0);
-extern void fn_80077B04(f32 value);
-extern void fn_80071ED4(f32 x, f32 y, s32 value);
-extern void fn_80072014(FzgxRgba8);
-extern void fn_80074C74(u8 *arg0);
-extern void fn_80077BBC(s32 arg0);
-extern void fn_80037D40(u8 a, u8 b);
 extern void fn_800794F0(u8 *data, void *value, s32 size);
 extern s32 fn_1_54F5C(ObjPutVec *arg0, f32 arg1, f32 arg2);
 extern void fn_1_55210(ObjPutObject *value);
@@ -127,12 +55,7 @@ extern void fn_1_556B8(ObjPutObject *value);
 extern void fn_80077E7C(ObjPutObject *value);
 extern void fn_80077F8C(ObjPutObject *value);
 extern void fn_800749B0(s32 arg0, void *arg1);
-extern const f32 lbl_1_rodata_28AC;
 extern u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE];
-extern u8 *fn_1_565E8(void);
-extern void fn_1_565F4(void);
-extern void fn_80070D60(void (**callbacks)(void));
-extern void lbl_8006D784(void *arg);
 extern void fn_1_55D6C(ObjPutCallbackNode *node);
 #ifndef __MWERKS__
 /* WARNING: compiler-diff device, not original code: retail calls these without a declaration, and declaring
@@ -571,18 +494,6 @@ void fn_1_5575C(ObjPutObject *value) {
 /* fzgx:end fn_1_5575C */
 
 /* fzgx:begin fn_1_557C4 */
-typedef struct {
-    u32 w0;
-    u32 w4;
-    u32 w8;
-    u32 wC;
-    u32 w10;
-    u32 w14;
-    u32 w18;
-    u32 w1C;
-    u32 w20;
-    u32 w24;
-} Words28;
 
 void fn_1_557C4(ObjPutObject *value) {
     s32 offset;

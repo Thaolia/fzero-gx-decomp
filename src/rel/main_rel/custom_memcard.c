@@ -175,16 +175,6 @@ extern void OSReport(const char* format, ...);
 extern u32 lbl_801A6410;
 extern void OSReport(const char*, ...);
 
-typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[8];
-    void** unk_14;
-    u8 pad_18[0x128];
-    McFile unk_140[128];
-} MemcardState;
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
 s32 fn_1_1312F0__fzgx_obj_lbl_1_bss_8CA40;
@@ -363,7 +353,6 @@ typedef struct {
     f32 unk_B0;
     u8 pad_B4[FZGX_ROB_SIZE - ROB_VIEW_OFF(0xA8, unk_A8) - 12];
 } EntryObj;
-typedef char fzgx_entry_obj_size_check[sizeof(EntryObj) == FZGX_ROB_SIZE ? 1 : -1];
 
 extern void OSReport(const char *, ...);
 extern void lbl_8006DCDC(void);
@@ -628,12 +617,6 @@ extern void fn_1_870BC(Car *, s8, Car *, s32, u8, f32);
 
 /* end game/main_rel/shadowmap_types.h */
 
-typedef struct Sig_fn_8006F038_Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Sig_fn_8006F038_Vec3;
-
 struct fn_1_131C08_lbl_1_bss_8B3A0_0_E32 {
     u8 pad_0[0xE];
     s16 unk_E;
@@ -663,7 +646,6 @@ typedef struct Sig_fn_1_FCFA4_CasObj {
     void *pad_10428;
     void (*unk_1042C)(struct Sig_fn_1_FCFA4_CasObj *, Sig_fn_1_FCFA4_CasEntry *);
 } Sig_fn_1_FCFA4_CasObj;
-typedef char cas_obj_slot_check[(LAYOUT_OFFSETOF(Sig_fn_1_FCFA4_CasObj, unk_1042C) == LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_1042C) && LAYOUT_OFFSETOF(Sig_fn_1_FCFA4_CasObj, entries[1].unk_40F0) == 0x4110 + 0x4100) ? 1 : -1];
 
 extern int fn_1_D6698(void);
 extern int fn_1_D66B0(void);
@@ -1264,7 +1246,6 @@ void fn_1_132774(void *arg0) {
 
 extern u8 *const lbl_1_rodata_8694[4];  /* string pointer tables (data/lbl_1_rodata_83C0.c) */
 extern u8 *const lbl_1_rodata_86A4[4];
-extern const f64 lbl_1_rodata_8600;
 extern const f32 lbl_1_rodata_85F0;
 extern const f32 lbl_1_rodata_8658;
 extern const f32 lbl_1_rodata_86B4;

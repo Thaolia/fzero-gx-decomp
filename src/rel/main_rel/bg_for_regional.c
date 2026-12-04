@@ -19,14 +19,6 @@ typedef struct {
 /* A spot light of the course light list: the shared 0xAC-byte light entry, whose light pointer takes an
    8-byte slot on LP64 (cloth.c reads it through LightClothEntry). */
 #include "rel/main_rel/cloth_entry.h"
-typedef LightClothEntry BgForSpotLight;
-
-typedef struct {
-    s32 count; /* 0x0000 */
-    BgForSpotLight lights[32]; /* 0x0004 */
-    u32 unk_1584;
-    s32 unk_1588; /* 0x1588 */
-} BgForLightList;
 
 /* A camera (0xA0 bytes). */
 typedef struct {
@@ -45,27 +37,6 @@ typedef struct {
 
 
 typedef Vec3 Vec;
-
-struct fn_1_DCE60_lbl_1_rodata_6750 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-};
-
-typedef struct fn_1_DD890_Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} fn_1_DD890_Vec3;
 
 typedef struct {
     f32 x;
@@ -100,147 +71,17 @@ typedef struct E1408Object {
 CHECK_OFFSET_FIXED(E1408Object, mask140, 0x140);
 PHYS_HIT_CHECK(E1408Object, other);
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn183D28Vec3;
-
-typedef struct {
-    u32 unk0;
-    f32 value;
-} Sig_fn_1_E5734_E5734Obj;
-
-struct fn_1_DD890_lbl_801A66A0 {
-    u32 unk_0;
-};
-
-typedef struct {
-    f32 x, y, z, w;
-} DE4B0Quat;
-
-typedef Vec3 DE4B0Vec;
-
-typedef struct {
-    u8 pad_0[0x90];
-    s32 *lap;
-} DFBBCLapInfo;
-
-typedef struct {
-    u32 flags;
-    s16 index;
-    u8 pad_6[0x2];
-    f32 mass;
-    u8 pad_C[0x70];
-    Vec pos;
-    Vec prev_pos;
-    Vec vel;
-    u8 pad_A0[0xAC];
-    u8 mtx[0x30];
-    f32 speed;
-    u8 pad_180[0x3C];
-    Vec up;
-    u8 pad_1C8[0x2D4];
-    DFBBCLapInfo *lap_info;
-} DFBBCCar;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} HitPoint;
-extern struct fn_1_DCE60_lbl_1_rodata_6750 lbl_1_rodata_6750;
 extern const f32 lbl_1_rodata_6780[];
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern void fn_1_57714(u8 zMode);
-extern void lbl_8006D758(void);
-extern void lbl_8006E1B0(void *, void *);
-extern void lbl_8006DCA4(void);
-extern void fn_80072558(void);
-extern void fn_1_57810(u32, void *, void *);
-extern void lbl_8006D784(void *);
-extern void lbl_8006DBAC(void *);
-extern void lbl_8006DFE8(const void *);
 extern void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side_scale);
-extern void fn_1_56298(f32 r, f32 g, f32 b, f32 a);
 extern f32 lbl_8006D0B4(f32);
-extern void fn_8006EE70(const Vec3 *input, s16 *output);
-extern void mathutil_mtxA_rotate_z(s32);
-extern void mathutil_mtxA_rotate_y(s32);
-extern void mathutil_mtxA_rotate_x(s32);
-extern void lbl_8006E15C(f32, f32, f32);
-extern void fn_1_556B8(void *value);
-extern f64 fabs(f64);
 extern s32 fn_1_E1408(E1408Object *a, E1408Object *b);
-extern void fn_1_E57F4(void *base, f32 value);
-extern void fn_1_DCFA4(uptr);
-extern void fn_1_55FF0(f32 scale);
-extern void lbl_8006E0A4(void *);
-extern void lbl_8006E14C(f32);
-extern void lbl_8006D7DC(const void *);
-extern s8 fn_1_84408(Car *);
-extern void fn_1_8E084(Car *, u32 *, s32);
-extern s8 fn_1_84124(Car *, s8, s8, u8 *);
-extern s8 fn_1_84644(CarBody *);
-extern f32 fn_1_E5734(Sig_fn_1_E5734_E5734Obj *);
-extern u32 lbl_801A66A0;
-extern void lbl_8006DB74(void *);
-extern void fn_1_9BBE4(void *arg0, u32 arg1, u32 arg2, Fn183D28Vec3 *arg3);
-extern s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2);
-extern void fn_1_553C4(void *value, s32 index);
-extern void fn_1_A8DD4(const char *format, ...);
-extern void fn_1_E50F0(void *base, void *arg);
-extern void fn_1_E5164(void *arg0, void *arg1);
-extern void fn_1_E52F8(void *, void (*)(const char *, ...));
 extern f32 lbl_8006D534(Vec *, Vec *);
 extern void lbl_8006D5F0(Vec *, Vec *, f32);
 extern f32 lbl_8006D668(Vec *);
 extern void fn_80008BEC(void *dest, int value, u32 size);
-extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DD14(void *, void *);
-extern void fn_1_A7024(f32 fovy, f32 aspect, f32 near, f32 far);
-extern void lbl_8006DCDC(void);
-extern void lbl_8006DB30(void);
-extern u32 lbl_801A63C0;
-extern void fn_1_E5840(void *base, const void *value);
-extern void lbl_8006E1C0(void *, void *);
-extern void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void mathutil_mtxA_from_quat(DE4B0Quat *);
-extern void fzgx_pool_sink(const void *, f32);
-extern f32 fn_1_9E14C(u32, void *, f32);
-extern f32 fn_1_9E194(u32, void *, f32);
-extern void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos);
-extern void *fn_1_86254(int index);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void fn_8006E2B0(Vec3 *, Vec3 *);
-extern void fn_8006E250(Vec *, Vec *);
-extern f32 lbl_8006D0E8(f32);
-extern void lbl_8006DC34(void *);
-extern void lbl_8006DFC4(void *);
-extern s16 fn_1_DEDC4(Vec3 *a, Vec3 *b, void *mtx, Vec3 *point, Vec3 *normal, Vec3 *hit, Vec3 *out, f32 radius);
 extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);
-extern void fn_1_A2D84(u32 arg0);
-extern void fn_1_A3BD8(s32 index, u32 value);
 extern void fn_1_DF6AC(Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32, f32, f32, f32, f32);
-extern void fn_1_24F10(DFBBCCar *, f32);
-extern u8 * fn_1_14F04(void);
-extern s32 fn_1_20A5C(Vec3 *pos, f32 *out_t);
-extern s32 fn_1_15578(Vec *, Vec *, f32 *, HitPoint *, s32, s32 *, u32, s32, s32, void *);
-extern s16 fn_1_DF2A4(Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32);
-extern void fn_1_E57FC(void *object, void *source);
-extern void fn_1_E5884(void *base, void *value);
-extern void fn_1_E58CC(void *base, const void *value);
-extern void fn_1_E5970(void *base, f32 value);
-extern void fn_1_E5978(void *base, f32 value);
-extern void fn_1_E5980(void *base, f32 value);
-extern void fn_1_E5988(void *base, void *value);
-extern void fn_1_E5A0C(void *base, void *value);
-extern void fn_1_E5A50(void *base, void *value);
-extern void fn_1_E5A94(void *base, void *value);
-extern void fn_1_E5AD8(void *, f32);
-extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
-extern BgForCamera lbl_1_bss_7ADE8;
 
 /* fzgx:begin fn_1_DDF80 */
 /* bg_for.c's literal pool: -1.0f at 0x0, 0.0f at 0x20, 1.0f at 0x28 */
