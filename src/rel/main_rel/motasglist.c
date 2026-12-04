@@ -285,10 +285,6 @@ Out *fn_1_41518(In *p) {
 /* fzgx:end fn_1_41518 */
 
 /* fzgx:begin fn_1_41850 */
-struct fn_1_41850_Arg0 {
-    u8 pad_0[0x2];
-    u16 unk_2;
-};
 struct fn_1_41850_Node {
     u8 pad_0[0x28];
     void *unk_28;
@@ -530,14 +526,6 @@ MotaTrack *fn_1_41BDC(MotaList *data, s32 index) {
 #include "types.h"
 #include "rel/main_rel/motasglist.h"
 
-typedef struct Sig_fn_1_41C18_Fn1967A8Resource Sig_fn_1_41C18_Fn1967A8Resource;
-struct Sig_fn_1_41C18_Fn1967A8Resource {
-    u8 unk_00;
-    u8 unk_01[0x07];
-    u32 unk_08;
-    u8 unk_0C[0x10];
-    u32 unk_1C;
-};
 typedef struct Sig_fn_1_41328_RelocData {
     u32 count;
     u32 values[1];

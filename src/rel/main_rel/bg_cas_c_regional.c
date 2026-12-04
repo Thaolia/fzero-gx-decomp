@@ -606,6 +606,7 @@ void fn_1_FD27C(fn_1_FD27C_Fn1FD27CArg0 *arg0, fn_1_FD27C_Fn1FD27CArg1 *arg1) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "game/main_rel/car_types.h"
 extern void fn_80008BEC(void *arg0, int arg1, int arg2);
 extern void fn_1_FCA10(void);
 extern int fn_1_FCF50(void);
@@ -652,28 +653,20 @@ extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
-typedef struct {
-	u8 pad390[0x390];
-	u32 a;
-	u8 pad3a0[0xC];
-	u32 b;
-	u32 c;
-} Obj_fd324;
-
 int fn_1_FD324(void *arg0) {
-	Obj_fd324 *p;
+	Car *p;
 
 	if (arg0 == 0) {
 		return 0;
 	}
-	p = *(Obj_fd324 **)arg0;
+	p = *(Car **)arg0;
 	if (p == 0) {
 		return 0;
 	}
-	if ((__rlwnm(p->a, 6, 31, 31) != 0 && p->b == 0)) {
+	if ((__rlwnm(p->unk_390, 6, 31, 31) != 0 && p->unk_3A0 == 0)) {
 		return 0;
 	}
-	if (p->c == 0) {
+	if (p->unk_3A4 == 0) {
 		return 0;
 	}
 	return 1;
@@ -895,30 +888,6 @@ typedef struct {
     u32 unk_4;
 } CasObj;
 
-typedef struct {
-    f32 x, y, z;
-} CasSparkVec;
-
-typedef struct {
-    CasSparkVec pos;
-    CasSparkVec base;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    s32 unk_30;
-} CasSpark;
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    f32 unk_C;
-    u32 unk_10;
-    CasSpark sparks[20];
-} CasSparkSet;
 extern const f32 lbl_1_rodata_7600;
 extern const f32 lbl_1_rodata_7604;
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
@@ -1006,7 +975,6 @@ extern void fn_80008BA8(void *arg0, void *arg1, u32 arg2);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
 #endif
-extern void fn_1_FFC60(CasSparkSet *state);
 extern void fn_1_FEC7C(void *object);
 extern f32 lbl_1_rodata_7590[2];
 extern const f32 lbl_1_rodata_7598;

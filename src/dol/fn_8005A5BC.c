@@ -6,8 +6,6 @@
 
 /* --- dol/fn_8005A5A8.c --- */
 /* --- dol/fn_8005A5A8.c --- */
-// The retail code performs this read even though its value is discarded.
-extern volatile u32 lbl_80092528[36];
 
 /* --- dol/fn_8005A5BC.c --- */
 typedef void (*RnaErrFunc)(void *object, const char *message);

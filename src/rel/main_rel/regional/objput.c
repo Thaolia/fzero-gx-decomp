@@ -1,6 +1,11 @@
 #include "types.h"
+/* lbl_1_bss_6C7A4 is the ObjPutState objput.c defines: globals.h's retail-layout view is renamed away */
+#define lbl_1_bss_6C7A4 globals_h_lbl_1_bss_6C7A4
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/objput.h"
+#undef lbl_1_bss_6C7A4
+#include "rel/main_rel/objput_node.h"
+extern ObjPutState lbl_1_bss_6C7A4;
 
 extern u32 lbl_1_bss_6C79C;
 extern void fn_80037D40(u8, u8);
@@ -32,8 +37,8 @@ u32 fn_1_566DC(void) {
 
 /* fzgx:begin fn_1_566EC */
 void fn_1_566EC(int arg0, u8 arg1) {
-    lbl_1_bss_6C7A4.unk_10 = arg0;
-    lbl_1_bss_6C7A4.unk_11 = arg1;
+    lbl_1_bss_6C7A4.dstAlphaEnable = arg0;
+    lbl_1_bss_6C7A4.dstAlpha = arg1;
     fn_80037D40(arg0, arg1);
 }
 /* fzgx:end fn_1_566EC */

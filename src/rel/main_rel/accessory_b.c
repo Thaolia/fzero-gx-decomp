@@ -25,9 +25,6 @@
 #include "rel/main_rel/rob_car.h"
 #include "rel/main_rel/accessory_work.h"
 
-/* fn_1_107900 */
-typedef struct { u32 unk_0; u32 unk_4; } fn_1_107930_Entry; /* two 32-bit handles (FZGX_MMU_ADDR): the model and its name */
-
 
 /* fn_1_10BA00 */
 typedef struct Sig_fn_80015EE8_Fn80015EE8Out {

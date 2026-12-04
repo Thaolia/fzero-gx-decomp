@@ -17,16 +17,6 @@ typedef struct {
     u32 v[8];
 } Word8;
 
-typedef struct StaticDispParams {
-    s32 id;
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 unk1[8];
-    s32 count;
-    u32 unk2[9];
-} StaticDispParams;
-
 struct fn_1_13B548_lbl_1_rodata_85F0 { f32 unk_0; };
 
 typedef struct {
@@ -401,51 +391,39 @@ void fn_1_133A8C(void) {
 /* fzgx:end fn_1_133A8C */
 
 /* fzgx:begin fn_1_133BD8 */
-typedef union {
-    u32 raw[22];
-    struct {
-        s32 value;
-        f32 x;
-        f32 y;
-        f32 z;
-        u8 pad[32];
-        s32 count;
-    } obj;
-} Local;
-
 void fn_1_133BD8(void) {
-    Local local;
+    FontDrawPacket local;
     s16 result;
 
-    local = *(Local *)lbl_1_rodata_26F8;
-    local.obj.value = 0x9d00;
+    local = *(FontDrawPacket *)lbl_1_rodata_26F8;
+    local.image = 0x9d00;
     result = fn_1_486C4(0x9d00);
-    fn_1_51678( (FontDrawPacket*)(&local.obj.value), local.obj.value, 0, 0, 0x14, result);
-    local.obj.x = lbl_1_rodata_8770;
-    local.obj.y = lbl_1_rodata_8774;
-    local.obj.z = lbl_1_rodata_86FC;
-    local.obj.count = 10;
-    fn_1_4F734( (FontDrawPacket*)(&local.obj.value));
+    fn_1_51678( &local, local.image, 0, 0, 0x14, result);
+    local.x = lbl_1_rodata_8770;
+    local.y = lbl_1_rodata_8774;
+    local.z = lbl_1_rodata_86FC;
+    local.flags = 10;
+    fn_1_4F734( &local);
 
-    local = *(Local *)lbl_1_rodata_26F8;
-    local.obj.value = 0x9d00;
+    local = *(FontDrawPacket *)lbl_1_rodata_26F8;
+    local.image = 0x9d00;
     result = fn_1_486C4(0x9d00);
-    fn_1_51678( (FontDrawPacket*)(&local.obj.value), local.obj.value, 0x14, 0, 0x1c, result);
-    local.obj.x = lbl_1_rodata_8658;
-    local.obj.y = lbl_1_rodata_8774;
-    local.obj.z = lbl_1_rodata_86FC;
-    local.obj.count = 10;
-    fn_1_4F734( (FontDrawPacket*)(&local.obj.value));
+    fn_1_51678( &local, local.image, 0x14, 0, 0x1c, result);
+    local.x = lbl_1_rodata_8658;
+    local.y = lbl_1_rodata_8774;
+    local.z = lbl_1_rodata_86FC;
+    local.flags = 10;
+    fn_1_4F734( &local);
 
-    local = *(Local *)lbl_1_rodata_26F8;
-    local.obj.value = 0x9d00;
+    local = *(FontDrawPacket *)lbl_1_rodata_26F8;
+    local.image = 0x9d00;
     result = fn_1_486C4(0x9d00);
-    fn_1_51678( (FontDrawPacket*)(&local.obj.value), local.obj.value, 0x32, 0, 0x12, result);
-    local.obj.x = lbl_1_rodata_8778;
-    local.obj.y = lbl_1_rodata_8774;
-    local.obj.z = lbl_1_rodata_86FC;
-    local.obj.count = 10;
-    fn_1_4F734( (FontDrawPacket*)(&local.obj.value));
+    fn_1_51678( &local, local.image, 0x32, 0, 0x12, result);
+    local.x = lbl_1_rodata_8778;
+    local.y = lbl_1_rodata_8774;
+    local.z = lbl_1_rodata_86FC;
+    local.flags = 10;
+    fn_1_4F734( &local);
 }
 /* fzgx:end fn_1_133BD8 */
 
@@ -463,15 +441,15 @@ void fn_1_133DE0(s32 arg0) {
 
 /* fzgx:begin fn_1_134A4C */
 void fn_1_134A4C(void) {
-    StaticDispParams params;
+    FontDrawPacket params;
 
-    params = (*((StaticDispParams *)&lbl_1_rodata_26F8));
-    params.id = 0x9a14;
+    params = (*((FontDrawPacket *)&lbl_1_rodata_26F8));
+    params.image = 0x9a14;
     params.x = lbl_1_rodata_882C;
     params.y = lbl_1_rodata_8830;
     params.z = lbl_1_rodata_8834;
-    params.count = 10;
-    fn_1_4F734( (FontDrawPacket*)(&params.id));
+    params.flags = 10;
+    fn_1_4F734( &params);
 }
 /* fzgx:end fn_1_134A4C */
 

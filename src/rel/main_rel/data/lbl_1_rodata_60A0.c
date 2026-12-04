@@ -13,13 +13,6 @@ extern const f64 lbl_1_rodata_6160;
 
 
 
-extern void fn_1_C96A4(void);
-extern void fn_1_CA440(void);
-extern void fn_1_CAEBC(void);
-extern void fn_1_CC27C(void);
-extern void fn_1_CC8E4(void);
-extern void fn_1_CD36C(void);
-
 
 
 #pragma explicit_zero_data on

@@ -44,13 +44,11 @@ extern u32 lbl_801A685C;
 extern DVDLowCallback Callback;
 extern DVDLowCallback lbl_801A6864;
 extern volatile BOOL WaitingCoverClose; /* fzgx-allow: S2 SDK asynchronous state */
-extern BOOL Breaking;
 extern volatile u32 WorkAroundType; /* fzgx-allow: S2 SDK asynchronous state */
 extern u32 WorkAroundSeekLocation;
 extern vu32 NextCommandNumber;
 extern BOOL lbl_801A6878;
 extern volatile OSTime lbl_801A6888; /* fzgx-allow: S2 SDK asynchronous state */
-extern u32 lbl_801A688C;
 extern OSTime lbl_801A6890;
 extern volatile BOOL lbl_801A6898; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile OSTime LastResetEnd; // fzgx-allow: S2 SDK asynchronous state

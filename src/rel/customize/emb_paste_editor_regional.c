@@ -7,24 +7,9 @@
 #include "rel/main_rel/game_mode.h"
 
 
-extern u8 lbl_3_bss_8F200[];
-extern void fn_1_FC414(void *, int);
-extern u8 lbl_3_bss_A1778[12];
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
 #endif
-extern void fn_1_4A00(s32, u8, void *);
-extern void fn_1_FDFF4(void);
-extern uptr fn_1_435C(uptr);
-extern void fn_1_426C(u32);
-struct Sig_fn_8004E278_fn_8004E278_Arg0;
-extern void fn_80008BA8(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, void *, u32);
-extern void fn_80008BEC(struct Sig_fn_8004E278_fn_8004E278_Arg0 *, int, u32);
-extern u16 lbl_1_bss_9F8[];
-extern u8 lbl_3_rodata_4C8[0xc];
-extern u8 lbl_3_rodata_4D4[0xc];
-extern u32 lbl_801A6410;
-extern u32 lbl_801A66B4;
 #ifdef __MWERKS__
 extern u8 lbl_3_data_3234[168];
 #else
@@ -162,27 +147,7 @@ void fn_3_12910(void) {
 #include "rel/customize/emb_memcard.h"
 
 
-extern u32 lbl_3_bss_7ED58[18];
-extern u32 lbl_801A6410;
-extern u32 lbl_3_data_1A18;
-extern u8 fn_1_B7C00(void);
-extern void fn_1_C1394(u32 *arg0);
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern u32 lbl_3_rodata_288[60];
-extern void lbl_8006DCA4(void);
-struct Vec3;
-struct GXLightObj;
-extern void lbl_8006E1D8(struct Vec3 *, f32, f32, f32);
-extern void fn_1_7BCCC(struct Vec3 *);
-extern void fn_80035680(struct GXLightObj *, f32, f32, f32);
-extern void fn_80035690(struct GXLightObj *, f32, f32, f32);
-extern void fn_80035420(struct GXLightObj *, f32, int);
 struct fn_800356AC_Color { u8 r, g, b, a; }; /* GXColor, passed by value */
-extern void fn_800356AC(struct GXLightObj *, struct fn_800356AC_Color);
-extern void GXInitLightDistAttn(struct GXLightObj *, f32, f32, int);
-extern void fn_1_7BB80(struct GXLightObj *, int);
-extern void fn_1_7BD6C(int);
-extern void fn_80074CF4(f32, f32, f32);
 
 typedef struct { u32 x; u32 y; u32 z; } fn_3_12E4C_Vec3;
 typedef struct { u32 unused0; u32 unused1; fn_3_12E4C_Vec3 first; fn_3_12E4C_Vec3 second; } Data;
@@ -247,39 +212,13 @@ void fn_3_12E4C(Customize *self, u8 index, fn_3_12E4C_Vec3 *first, fn_3_12E4C_Ve
 #include "rel/customize/emb_memcard.h"
 
 
-extern u32 lbl_3_bss_7ED58[18];
-extern u32 lbl_801A6410;
-extern u32 lbl_3_data_1A18;
-extern u8 fn_1_B7C00(void);
-extern void fn_1_C1394(u32 *arg0);
-extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern u32 lbl_3_rodata_288[60];
-extern void lbl_8006DCA4(void);
-struct Vec3;
-struct GXLightObj;
-extern void lbl_8006E1D8(struct Vec3 *, f32, f32, f32);
-extern void fn_1_7BCCC(struct Vec3 *);
-extern void fn_80035680(struct GXLightObj *, f32, f32, f32);
-extern void fn_80035690(struct GXLightObj *, f32, f32, f32);
-extern void fn_80035420(struct GXLightObj *, f32, int);
 struct fn_800356AC_Color { u8 r, g, b, a; }; /* GXColor, passed by value */
-extern void fn_800356AC(struct GXLightObj *, struct fn_800356AC_Color);
-extern void GXInitLightDistAttn(struct GXLightObj *, f32, f32, int);
-extern void fn_1_7BB80(struct GXLightObj *, int);
-extern void fn_1_7BD6C(int);
-extern void fn_80074CF4(f32, f32, f32);
 
 struct fn_3_12FD4_Arg3 {
     f32 unk_0;
 };
 struct fn_3_12FD4_Arg4 {
     f32 unk_0;
-};
-
-struct fn_3_12FD4_Record {
-    f32 x;
-    f32 y;
-    u8 pad[24];
 };
 
 void fn_3_12FD4(u32 arg0, u32 arg1, u32 arg2, struct fn_3_12FD4_Arg3 *arg3, struct fn_3_12FD4_Arg4 *arg4) {

@@ -24,7 +24,8 @@ extern, two copies of the same extern) is dead as well. Declarations the host pa
 Ranks (one row per group; `names` are the identifiers it declares):
   SAFE    unreferenced, whole lines, outside every `#if`, no preprocessor line inside, no `fzgx:` /
           `WARNING: compiler-diff device` marker in it, no other comment directly above (a one-line comment
-          naming the group's own identifiers, or a bare `/* label */`, goes with it). A candidate: only `--fix` proves it (below).
+          naming the group's own identifiers, or a bare `/* label */`, goes with it, and so does a trailing
+          `fzgx-allow:` lint pragma; a `/* --- x --- */` or `/* === x === */` banner stays). A candidate: only `--fix` proves it (below).
   KEEP    referenced ("<name> used"), or dead but not removable by whole lines (reason: marker, comment
           above, preprocessor line inside, mixed line...). Used rows are only listed with --keep-used.
   HEADER  a group of a header under include/ (rel/, game/, dol/, top level) that no file of src/ or include/
@@ -181,7 +182,8 @@ def _removable(g, src, cd, stale):
     if rest.strip():
         if not re.fullmatch(rb"\s*(//.*|/\*.*?\*/\s*)", rest, re.S):
             return "mixed line (code after the declaration)", ls
-        return "trailing comment", ls
+        if not re.fullmatch(rb"\s*(//|/\*)\s*fzgx-allow: [^\n]*?(\*/)?\s*", rest):
+            return "trailing comment", ls       # a lint pragma (`fzgx-allow: S2 ...`) only justified the declaration
     if re.search(rb"^[ \t]*#", src[s:e], re.M):
         return "preprocessor line inside", ls
     if any(m in src[ls:le] for m in MARKERS):
@@ -194,10 +196,12 @@ def _removable(g, src, cd, stale):
         ps = src.rfind(b"\n", 0, j - 1) + 1
         prev = src[ps:j - 1]
         if prev.strip():
-            if re.match(rb"\s*/\* (fzgx:(begin|end) |---.*--- \*/\s*$)", prev):
+            if re.match(rb"\s*/\* (fzgx:(begin|end) |(---|===).*\3 \*/\s*$)", prev):
                 break               # a block marker or the `--- origin.c ---` banner of a merged file
             if any(m in prev for m in MARKERS):
                 return "marker above", ls
+            if cd[2][ps:j - 1].strip():
+                break               # a code line with a trailing comment, not a comment of its own
             p = prev.strip()
             one = re.fullmatch(rb"//.*|/\*(?:(?!\*/).)*\*/", p)
             lead = re.match(rb"(?://|/\*)\s*([A-Za-z_]\w*):", p)
@@ -207,8 +211,8 @@ def _removable(g, src, cd, stale):
                 cs = ps
                 j = ps
                 continue
-            if adjacent and (p.endswith(b"*/") or p.startswith((b"//", b"/*"))):
-                return "comment above", ls
+            if adjacent and (p.endswith(b"*/") or p.startswith((b"//", b"/*"))) and cs == ls:
+                return "comment above", ls      # (after a label was taken, a comment further up belongs to the section)
             break
         adjacent = False
         j = ps
@@ -229,7 +233,7 @@ def per_file(tu, path):
         return r if r.startswith(HEADER_DIRS) or (r.startswith("include/") and r.count("/") == 1) else None
     heads = [] if "--no-header" in sys.argv else _decls(tu, hdr)
     groups = _groups(mine, src)
-    cd = _cond_depth(clean)
+    cd = (*_cond_depth(clean), clean)
     names = {n for g in groups if g["cand"] for n in g["names"]}
     occ = {}
     for m in IDENT.finditer(clean):
@@ -437,11 +441,31 @@ def check_one(f, tu0):
     return (ok, why) if not ok else extras(f, tu0)
 
 
+# A one-line comment that only labels the declaration below it: `/* fn_1_2C97C */`, `/* Racer: see Racer */`,
+# `/* fn_1_2E3B4: block-private types (p0b) */`.
+LABEL = re.compile(rb"[ \t]*/\*\s*(?:(?=\w*[_0-9])\w+(?:\s*\(renamed\))?|\w+: (?:see\b|block-private types)[^\n]*?)\s*\*/[ \t]*")
+
+
+def _orphan_labels(before, after):
+    """`before` without the label comments that would be left over a blank line (or the end) by a cut."""
+    if after.strip(b" \t") and not after.startswith((b"\n", b"\r\n")):
+        return before
+    lines = before.split(b"\n")
+    last = len(lines) - 1           # the text after the final newline (empty: the cut starts a line)
+    if lines[last].strip():
+        return before
+    i = last
+    while i > 0 and LABEL.fullmatch(lines[i - 1]):
+        i -= 1
+    return b"\n".join(lines[:i] + [b""]) if i < last else before
+
+
 def cut(src, rows):
-    """`src` without the whole lines of `rows`; a blank line left doubled by the cut is dropped too."""
+    """`src` without the whole lines of `rows`; a blank line left doubled by the cut is dropped too.
+    The label comments the cut leaves over nothing (a blank line, the end) go with it."""
     for r in sorted(rows, key=lambda r: -r["s"]):
         ls, le = _line_start(src, r.get("cs", r["s"])), min(_line_end(src, r["e"]) + 1, len(src))
-        before, after = src[:ls], src[le:]
+        before, after = _orphan_labels(src[:ls], src[le:]), src[le:]
         if before.endswith(b"\n\n") and after.startswith(b"\n"):
             after = after[1:]
         src = before + after

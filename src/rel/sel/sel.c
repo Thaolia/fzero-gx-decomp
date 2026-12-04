@@ -6100,7 +6100,7 @@ void fn_10_924C(u8 *arg0) {
         if (lbl_10_data_564[0] == -1) {
             char out[0x20];
             u8 str[0x20];
-            uptr buf[8];
+            u32 buf[8];
             u32 one = 1;
 
             fn_80008BEC(buf, 0, 0x20);

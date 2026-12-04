@@ -35,9 +35,3 @@ __declspec(section ".rodata") const f64 lbl_1_rodata_4A98 __attribute__((aligned
 
 
 
-extern void fn_1_C96A4(void);
-extern void fn_1_CA440(void);
-extern void fn_1_CAEBC(void);
-extern void fn_1_CC27C(void);
-extern void fn_1_CC8E4(void);
-extern void fn_1_CD36C(void);

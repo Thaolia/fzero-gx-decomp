@@ -38,8 +38,6 @@ typedef struct LSCObject {
     LSCStreamInfo stream_info[16];
 } LSCObject;
 
-/* read through a volatile lvalue so the access is not optimised away */
-extern volatile u32 lbl_800922C0[];
 extern s32 lbl_8018AE10[];
 extern s32 lbl_8018AE14[];
 

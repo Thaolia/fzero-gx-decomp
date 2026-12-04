@@ -7,6 +7,7 @@ FZGX_LIBCLANG to its path when it is not one of the defaults below.
 """
 import json
 import os
+import sys
 from pathlib import Path
 
 import clang.cindex as ci
@@ -28,13 +29,19 @@ PTRISH = {ci.TypeKind.POINTER, ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETE
 
 def source_files(argv, data=False):
     """Every C file a GFZE01 C unit compiles (TU files once), narrowed by `--only SUBSTRING`.
-    `data=True` adds the data units (`fzgx data-import`), which define globals a codemod retypes."""
+    `data=True` adds the data units (`fzgx data-import`), which define globals a codemod retypes.
+    `--regional` on the command line adds the PAL/JP fragment units of both versions (.fzgx/portable/regfrag/<version>/
+    <file>_regional__<first symbol>.c, plus the `compile_source` files): the line numbers of a row are the unit's."""
     if not (ROOT / "config/GFZE01/units.json").exists():
         raise SystemExit("run from the decomp root")
     units = json.loads((ROOT / "config/GFZE01/units.json").read_text())
     files = sorted({"src/" + (u["tu"] if u.get("tu") else u["source"]) for u in units
                     if not u.get("asm") and (data or not u.get("data"))})
     files = [f for f in files if f.endswith(".c") and (ROOT / f).exists()]
+    if "--regional" in sys.argv:        # r330: the PAL/JP fragment units, as the build compiles them (regunits.py), for both versions
+        sys.path.insert(0, str(ROOT / "tools/portable"))
+        import regunits
+        files = sorted(set(files) | {f for v in ("GFZP01", "GFZJ01") for f in regunits.all_units(v)})
     if "--only" in argv:
         files = [f for f in files if argv[argv.index("--only") + 1] in f]
     return files

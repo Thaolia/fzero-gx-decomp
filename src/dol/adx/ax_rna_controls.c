@@ -1,9 +1,6 @@
 #include "types.h"
 
 
-// The retail code performs this read even though its value is discarded.
-extern volatile u32 lbl_80092528[36];
-
 extern void fn_800576DC(void);
 
 void fn_8005A628(void) {

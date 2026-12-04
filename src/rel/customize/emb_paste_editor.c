@@ -2223,12 +2223,6 @@ typedef struct fn_3_11FF0_Slots {
 CHECK_SIZE(fn_3_11FF0_Slots, 0x40);
 CHECK_OFFSET(fn_3_11FF0_Slots, flags, 0x1C);
 CHECK_OFFSET(fn_3_11FF0_Slots, items, 0x20);
-typedef char fn_3_11FF0_Slots_view[(sizeof(fn_3_11FF0_Slots) == sizeof(PasteBanks)
-    && sizeof(fn_3_11FF0_Bank) == sizeof(PasteBank)
-    && LAYOUT_OFFSETOF(fn_3_11FF0_Bank, unk_4) == LAYOUT_OFFSETOF(PasteBank, data)
-    && LAYOUT_OFFSETOF(fn_3_11FF0_Bank, unk_8) == LAYOUT_OFFSETOF(PasteBank, items)
-    && LAYOUT_OFFSETOF(fn_3_11FF0_Slots, flags) == LAYOUT_OFFSETOF(PasteBanks, flags)
-    && LAYOUT_OFFSETOF(fn_3_11FF0_Slots, items) == LAYOUT_OFFSETOF(PasteBanks, items)) ? 1 : -1];
 
 #ifdef __MWERKS__
 typedef struct fn_3_11FF0_Work {
@@ -2764,35 +2758,12 @@ void fn_3_12910(void) {
 /* fzgx:end fn_3_12910 */
 
 /* fzgx:begin fn_3_12B14 */
-struct fn_3_12B14_InputEntry { u16 unk_0; u8 pad_2[0x12]; };
-
-struct fn_3_12B14_InputState {
- union {
-  struct { u8 pad8[8]; struct fn_3_12B14_InputEntry unk_8[1]; };
-  struct { u8 pad10[0x10]; struct fn_3_12B14_InputEntry unk_10[1]; };
-  struct { u8 pad12[0x12]; struct fn_3_12B14_InputEntry unk_12[1]; };
- };
-};
 
 
 
 
 
 
-
-typedef struct {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u8 pad_8[0x2058];
-} fn_3_113AC_PasteEntry;
-
-typedef struct {
-    u8 pad_0[0x7];
-    u8 unk_7;
-    u8 pad_8[0x18];
-    fn_3_113AC_PasteEntry unk_20[4];
-    u8 pad_81A0[0x20];
-} fn_3_12B14_PasteSlot;
 
 
 #ifdef __MWERKS__
@@ -2827,12 +2798,6 @@ typedef struct {
 CHECK_SIZE(Pool, 0x40);
 CHECK_OFFSET(Pool, flags, 0x1C);
 CHECK_OFFSET(Pool, items, 0x20);
-typedef char Pool_view[(sizeof(Pool) == sizeof(PasteBanks)
-    && sizeof(fn_3_12B14_Entry) == sizeof(PasteBank)
-    && LAYOUT_OFFSETOF(fn_3_12B14_Entry, data) == LAYOUT_OFFSETOF(PasteBank, data)
-    && LAYOUT_OFFSETOF(fn_3_12B14_Entry, items) == LAYOUT_OFFSETOF(PasteBank, items)
-    && LAYOUT_OFFSETOF(Pool, flags) == LAYOUT_OFFSETOF(PasteBanks, flags)
-    && LAYOUT_OFFSETOF(Pool, items) == LAYOUT_OFFSETOF(PasteBanks, items)) ? 1 : -1];
 
 typedef struct {
     u8 pad_0[0x4];
@@ -3068,12 +3033,6 @@ void fn_3_12E4C(Customize *self, u8 index, fn_3_12E4C_Vec3 *first, fn_3_12E4C_Ve
 
 /* fzgx:begin fn_3_12FD4 */
 
-
-struct fn_3_12FD4_Record {
-    f32 x;
-    f32 y;
-    u8 pad[24];
-};
 
 void fn_3_12FD4(u32 arg0, u32 arg1, u32 arg2, f32 *arg3, f32 *arg4) {
     u32 v1;

@@ -4,9 +4,6 @@
 /* --- dol/fn_8007E69C.c --- */
 #define SIGDIGLEN 36
 
-/* MSL ansi_fp.c __timesdec: decimal significand multiplication with round-half-even */
-void fn_8007E69C(decimal *result, const decimal *x, const decimal *y);
-
 /* --- dol/fn_8007E914.c --- */
 typedef struct DivResult {
     s32 quot;

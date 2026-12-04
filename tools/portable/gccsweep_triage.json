@@ -207,5 +207,11 @@
   "fn": "fn_10_AE14_option_input",
   "class": "type-limits",
   "why": "r315: `ctrls[10] != -1` on a byte: always true under MWCC too (same integer promotions); sel.c belongs to another lot, not changed"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_c_regional.c",
+  "fn": "fn_1_14D728",
+  "class": "type-limits",
+  "why": "r330: `c == -1` on a u8 text byte: false under MWCC too (the USA twin carries the same test)"
  }
 ]

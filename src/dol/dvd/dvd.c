@@ -56,28 +56,17 @@ extern OSBootInfo *bootInfo;
 extern DVDCommandBlock *executing;
 extern DVDDiskID *IDShouldBe;
 extern volatile BOOL DVDInitialized; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL lbl_801A68C8; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL lbl_801A68CC; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL lbl_801A68D0; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile BOOL lbl_801A68D4; /* fzgx-allow: S2 SDK asynchronous state */
 extern vu32 CurrCommand;
-extern volatile BOOL lbl_801A68DC; /* fzgx-allow: S2 SDK asynchronous state */
 extern vu32 lbl_801A68E0;
 extern DVDCBCallback lbl_801A68E4;
 extern vu32 ResumeFromHere;
 extern vs32 lbl_801A68F4;
 extern volatile BOOL ResetRequired; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL CancelAllSyncComplete; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile BOOL PausingFlag; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile BOOL autoInvalidation; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile BOOL FatalErrorFlag; /* fzgx-allow: S2 SDK asynchronous state */
 extern volatile BOOL PauseFlag; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL Canceling; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL WaitingForCoverOpen; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL WaitingForCoverClose; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL MotorStopped; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL ChangedDisc; /* fzgx-allow: S2 SDK asynchronous state */
-extern volatile BOOL PreparingCover; /* fzgx-allow: S2 SDK asynchronous state */
 extern OSThreadQueue __DVDThreadQueue;
 extern OSAlarm ResetAlarm;
 extern DVDDiskID CurrDiskID;

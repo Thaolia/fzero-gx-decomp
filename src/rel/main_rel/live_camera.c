@@ -3594,10 +3594,6 @@ void fn_1_1189C(LcState *state) {
 /* fzgx:end fn_1_1189C */
 
 /* fzgx:begin fn_1_11ABC */
-typedef struct {
-    Vec3 v;              /* 0x00 */
-    u8 pad_C[0x14];
-} CameraData;            /* 32 bytes */
 
 
 

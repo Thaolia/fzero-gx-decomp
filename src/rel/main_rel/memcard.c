@@ -73,15 +73,6 @@
 #undef lbl_1_data_3D11C
 #undef lbl_1_data_3D124
 
-typedef f32 Mtx[3][4];
-
-typedef struct Fn195158Object Fn195158Object;
-typedef struct Fn195158Data Fn195158Data;
-typedef struct Fn1967A8Resource Fn1967A8Resource;
-typedef struct Fn196968Object Fn196968Object;
-typedef struct Fn1969E8Owner Fn1969E8Owner;
-typedef struct Fn196BC0Object Fn196BC0Object;
-typedef struct Fn196A68Object Fn196A68Object;
 typedef struct CardTask CardTask;
 typedef struct CardMgr CardMgr;
 typedef struct GhostFileNode GhostFileNode;
@@ -92,61 +83,10 @@ typedef u32 (*fn_1_B4AC0_Fn2)(fn_1_AAB98_Entry *);
 typedef void (*CARDCallback)(s32 chan, s32 result);
 
 /* fn_1_AA590 */
-struct fn_1_A7F84_lbl_801A6D00 {
-    u32 unk_0;
-};
-
-/* fn_1_AA590 */
-struct fn_1_A7F84_lbl_1_rodata_4A28 {
-    f32 unk_0;
-};
-
-/* fn_1_AA590 */
-typedef struct FnA8528Config {
-    u8 pad_0c[0x0c];
-    f32 unk_0c;
-    u8 pad_10[0x0c];
-    f32 unk_1c;
-    u8 pad_20[0x0c];
-    f32 unk_2c;
-} FnA8528Config;
-
-/* fn_1_AA590 */
-struct fn_1_A9868_lbl_1_rodata_4AA0 {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    u32 unk_C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-};
-
-/* fn_1_AA590 */
 struct FzgxCopy_88 {
     u32 words[22];
     FONT_PACKET_HOST_TAIL
 };
-
-/* fn_1_AA590 */
-typedef struct FnA861CVehicle {
-    u8 pad_0[8];
-    f32 unk_8;
-    u8 pad_c[0xa4 - 0xc];
-    f32 unk_a4;
-    u8 pad_a8[0xb0 - 0xa8];
-    f32 unk_b0;
-    u8 pad_b4[0xb8 - 0xb4];
-    f32 unk_b8;
-    u8 pad_bc[0xc0 - 0xbc];
-    f32 unk_c0;
-} FnA861CVehicle;
 
 /* fn_1_AA590 */
 typedef struct Sig_fn_1_41488_Fn41488Data {
@@ -157,411 +97,6 @@ typedef struct Sig_fn_1_41488_Fn41488Data {
     u32 strings; /* an offset from the table: fn_1_41488 reads it so on LP64 */
 #endif
 } Sig_fn_1_41488_Fn41488Data;
-
-/* fn_1_AA590 */
-struct Sig_fn_800737E4_fn_800737E4_Arg0 {
-    f32 unk_0;
-    u8 pad_4[0x4];
-    f32 unk_8;
-    f32 unk_C;
-    u8 pad_10[0x4];
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    u8 pad_20[0x8];
-    f32 unk_28;
-    f32 unk_2C;
-};
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 kind;
-    u8 callback;
-    u8 flags;
-    u8 pad3;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 padA;
-    void *data;
-} Fn1A9250Entry;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_0[0x8];
-    u32 unk_8;
-} DriverAsset;
-
-/* fn_1_AA590 */
-typedef struct FnA8834Camera {
-    u8 pad_0[0x90];
-    u8 unk_90[0x48];
-    f32 unk_d8;
-    f32 unk_dc;
-    u8 pad_e0[4];
-    f32 unk_e4;
-    u8 pad_e8[0x18c - 0xe8];
-    u8 unk_18c[4];
-} FnA8834Camera;
-
-/* fn_1_AA590 */
-struct Sig_fn_80077B64_fn_80077B64_Arg0 {
-    u8 pad_0[0x4];
-    u32 unk_4;
-};
-
-/* fn_1_AA590 */
-typedef struct FnA8834Vehicle {
-    u8 pad_0[8];
-    f32 unk_8;
-    u8 pad_c[0xa4 - 0xc];
-    f32 unk_a4;
-    u8 pad_a8[0xb0 - 0xa8];
-    f32 unk_b0;
-    u8 pad_b4[0xc0 - 0xb4];
-    f32 unk_c0;
-    u8 pad_c4[0x1fc - 0xc4];
-    f32 unk_1fc;
-} FnA8834Vehicle;
-
-/* fn_1_AA590 */
-struct fn_1_A9868_lbl_801A6D00 {
-    u32 unk_0;
-};
-
-/* fn_1_AA590 */
-struct Sig_fn_80077B14_fn_80077B14_Arg0 {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u8 pad_8[0x18];
-    u32 unk_20;
-};
-
-/* fn_1_AA590 */
-typedef struct {
-    signed char gpr;
-    signed char fpr;
-    unsigned short reserved;
-    char *input_arg_area;
-    char *reg_save_area;
-} Sig_parse_format_MkVaListState;
-
-/* fn_1_AA590 */
-typedef struct Sig_fn_80015EE8_Fn80015EE8Out {
-    f32 f0;
-    f32 f1;
-    f32 f2;
-    f32 f3;
-    f32 f4;
-    f32 f5;
-    f32 f6;
-    f32 f7;
-    f32 f8;
-    f32 f9;
-    f32 f10;
-    f32 f11;
-    f32 f12;
-    f32 f13;
-    f32 f14;
-    f32 f15;
-} Sig_fn_80015EE8_Fn80015EE8Out;
-
-/* fn_1_AA590 */
-typedef struct FnA861CCamera {
-    u8 pad_0[0xdc];
-    f32 yaw;      /* 0xdc */
-    f32 roll;     /* 0xe0 */
-    f32 pitch;    /* 0xe4 */
-    u8 unk_e8;
-    u8 unk_e9;
-    u8 pad_ea[0x15c - 0xea];
-    u8 unk_15c[4];
-} FnA861CCamera;
-
-/* fn_1_AA590 */
-typedef union {
-    u8 u8;
-    f32 f32;
-} PPCWGPipe;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} GXColor;
-
-/* fn_1_AA590 */
-typedef struct Resource {
-    u8 pad_0[8];
-    void *unk_8;
-} Resource;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_0[0x8];
-    void *unk_8;
-    u8 pad_C[0x4];
-    u32 unk_10;
-} Fn1A75dcResult;
-
-/* fn_1_AA590 */
-typedef struct {
-    u32 w[45];
-} Unk_23800000;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-} Sig_fn_1_55628_Fn1_55628Object;
-
-/* fn_1_AA590 */
-struct fn_1_A8270_Rec {
-	u8 pad_0[4];
-	u32 unk_4;
-	u8 pad_8[0x16];
-	u8 count;
-};
-
-/* fn_1_AA590 */
-typedef struct fn_1_8D210_car {
-    f32 position[6];
-    f32 scale_z;
-    f32 scale_y;
-    f32 scale_x;
-    f32 field_24;
-    u16 field_28;
-    u16 field_2a;
-    u16 field_2c;
-    u16 field_2e;
-    u16 field_30;
-    u16 field_32;
-    u32 field_34;
-    u8 field_38;
-    u8 field_39;
-    u8 field_3a;
-    u8 pad_3b;
-    u32 field_3c;
-    u8 field_40;
-    u8 pad_41[3];
-    f32 field_44;
-    f32 field_48;
-    f32 field_4c;
-    f32 field_50;
-    s16 field_54;
-    u8 pad_56[2];
-    s32 field_58;
-    u8 field_5c[4];
-    u32 field_60;
-} fn_1_8D210_car;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad[0x15];
-    u8 code;
-} State;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad[4];
-    State *state;
-} fn_1_8E3A4_Object;
-
-/* fn_1_AA590 */
-struct Sig_fn_800713E0_fn_800713E0_Entry {
-    u8 pad_0[0x18];
-    u16 count;
-};
-
-/* fn_1_AA590 */
-struct Sig_fn_800713E0_fn_800713E0_Arg0 {
-    s32 count;
-    u8 pad_4[0x4];
-    struct Sig_fn_800713E0_fn_800713E0_Entry **entries;
-};
-
-/* fn_1_AA590 */
-struct Fn195158Object {
-    u8 unk_00[0x0C];
-    f32 unk_0C;
-    u8 unk_10[0x1C];
-    f32 unk_2C;
-    u8 unk_30[0x58];
-    u8 unk_88[0x04];
-};
-
-/* fn_1_AA590 */
-struct Fn195158Data {
-    u8 unk_00[0x08];
-    Fn195158Object *unk_08;
-};
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad0[0x12];
-    u16 field_12;
-    u8 pad14[0x12];
-    u8 field_26;
-    void *field_28;
-    u8 pad2c[0x8];
-    void *field_34;
-    u8 pad38[0x14];
-    u8 field_4c;
-} EventNode;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad0[0x1c];
-    void *field_1c;
-} CarObject;
-
-/* fn_1_AA590 */
-struct Fn1967A8Resource {
-    u8 unk_00;
-    u8 unk_01[0x07];
-    u32 unk_08;
-    u8 unk_0C[0x10];
-    u32 unk_1C;
-};
-
-/* fn_1_AA590 */
-struct Fn196968Object {
-    u8 unk_00[0x28];
-    u32 unk_28;
-    u8 unk_2C[0x144];
-    void *unk_170;
-    void *unk_174;
-};
-
-/* fn_1_AA590 */
-struct Fn1969E8Owner {
-    u8 unk_00[0x2C];
-    u32 unk_2c;
-    u8 unk_30[0x180];
-    u32 unk_1b0;
-    void *unk_1b4;
-};
-
-/* fn_1_AA590 */
-struct Fn196BC0Object {
-    u8 unk_00[0x30];
-    void *value_30;
-    u8 unk_34[0x19C];
-    void *resource_1D0;
-    void *resource_1D4;
-};
-
-/* fn_1_AA590 */
-struct Fn196A68Object {
-    u8 unk_00[0x34];
-    u32 unk_34;
-    u8 unk_38[0x1B8];
-    void *unk_1F0;
-    void *unk_1F4;
-};
-
-/* fn_1_AA590 */
-typedef struct CarR29 {
-    u8 unk_00[0x14];
-    f32 unk_14;
-} CarR29;
-
-/* fn_1_AA590 */
-typedef struct {
-    u32 x;
-    u32 y;
-    u32 z;
-} Triple;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 **unk_00;
-    void *unk_04;
-    u32 pad_08;
-} Fn1_87448_Slot;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_00[0x330];
-    u32 unk_330;
-    Fn1_87448_Slot unk_334[1];
-} Fn1_87448_Obj;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_00[2];
-    s8 unk_02;
-} Fn1_87448_Arg1;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_0[0x4];
-    s32 field_4;
-    s32 field_8;
-    s32 field_c;
-    s32 field_10;
-    s32 field_14;
-} Fn1_8F45C_Object;
-
-/* fn_1_AA590 */
-typedef struct {
-    s32 active;
-    s32 entries[5];
-} Fn1_8F494_Object;
-
-/* fn_1_AA590 */
-typedef struct {
-    u8 pad_0[0x148];
-    u8 pad_148[0x20];
-    u8 pad_168[0x40];
-    u8 pad_1a8[0x20];
-    u8 pad_1c8[0x20];
-    u8 pad_1e8[0x20];
-    u8 entries[0x14][0x20];
-} Fn1_8F5A4_Object;
-
-/* fn_1_AA590 */
-typedef struct Fn935E4Slot {
-    u8 pad0[0xa];
-    u16 field_a;
-} Fn935E4Slot;
-
-/* fn_1_AA590 */
-typedef struct Fn935E4Node {
-    u8 pad0[0xa];
-    u16 field_a;
-    u8 pad_c[6];
-    u16 field_12;
-    u8 pad14[0x12];
-    u8 field_26;
-    u8 pad27[1];
-    Fn935E4Slot *field_28;
-    u8 pad2c[8];
-    Fn935E4Slot *field_34;
-    u8 pad38[0x14];
-    u8 field_4c;
-} Fn935E4Node;
-
-/* fn_1_AA590 */
-typedef struct fn_1_A89B0_Obj {
-    Mtx mtx;           /* 0x000 */
-    Vec3 pos[2][4];     /* 0x030, 0x060 */
-    u8 pad_90[0xC0 - 0x90];
-    Vec3 ofs[2];        /* 0x0C0, 0x0CC */
-    u8 pad_d8[0x10C - 0xD8];
-    f32 len1;               /* 0x10C */
-    f32 len2;               /* 0x110 */
-    u8 pad_114[0x12C - 0x114];
-    Mtx joints[7];     /* 0x12C */
-} fn_1_A89B0_Obj;
-
-/* fn_1_AA590 */
-typedef struct fn_1_A89B0_Arg1 {
-    u8 pad_0[0x1FC];
-    f32 unk_1FC;
-} fn_1_A89B0_Arg1;
 
 
 /* fn_1_AA6D8 */
@@ -577,29 +112,6 @@ typedef struct DriverSub {
 /* fn_1_AA6D8 */
 typedef void (*DriverFunc)(MemcardRequest *, fn_1_AAB98_Entry *);
 
-/* fn_1_AA6D8 */
-typedef struct DriverData {
-    u8 pad_0[0x6B68];
-    DriverFunc handlers[0x62];
-    char file[0xC];
-    char suffix[0x4];
-} DriverData;
-
-
-/* fn_1_AAB98 */
-struct fn_1_AAEB0_lbl_1_data_35AC8 {
-    u8 pad_0[0x6AC4];
-    u32 unk_6AC4[1];
-};
-
-/* fn_1_AAB98 */
-typedef struct Fn1AB438Data {
-    u8 pad_00[8];
-    s16 field_08;
-    s16 field_0A;
-    u8 pad_0C[0x1e];
-    u8 field_2A;
-} Fn1AB438Data;
 
 /* fn_1_ABB4C */
 typedef struct {
@@ -792,32 +304,6 @@ typedef struct MemcardObj {
 } MemcardObj;
 
 /* fn_1_AECCC */
-typedef struct MemcardSlot {
-    u8 pad_0[0xA0];
-} MemcardSlot;
-
-/* fn_1_AECCC */
-typedef struct MemcardWork {
-    u8 unk_0;
-    u8 pad_1[7];
-    MemcardSlot slot[2];
-    u8 pad_148[0xA9];
-    u8 unk_1F1;
-    u8 pad_1F2[0x2];
-    /* polled by the state machine while the async card path writes it */
-    u32 unk_1F4;
-    u8 unk_1F8;
-    u8 pad_1F9[0x5A0F];
-    u8 unk_5C08;
-    u8 pad_5C09[0x40];
-    u8 unk_5C49;
-    u8 unk_5C4A;
-    u8 pad_5C4B;
-    u32 unk_5C4C;
-    s32 unk_5C50;
-} MemcardWork;
-
-/* fn_1_AECCC */
 typedef struct MemcardDvdState {
     u16 unk_0;
     u16 unk_2;
@@ -901,21 +387,6 @@ typedef struct B03CC_State {
     u32 unk_50;
     u8 unk_54[0x20];
 } B03CC_State;
-
-/* fn_1_B171C */
-typedef struct Unk716C0_1_B277C {
-    u8 unk_00;
-    u8 pad_01[0x1F0];
-    u8 unk_1F1;
-    u8 pad_1F2[0x02];
-    u32 unk_1F4;
-    u8 unk_1F8;
-    u8 unk_1F9;
-    u8 pad_1FA[0x5A0E];
-    u8 unk_5C08;
-    u8 pad_5C09[0x40];
-    u8 unk_5C49;
-} Unk716C0_1_B277C;
 
 /* fn_1_B171C */
 typedef struct UnkBuf8_1_B277C {
@@ -1009,35 +480,6 @@ typedef struct {
     u8 pad_18[0x10];
 } CalTime_1_B7CE4;
 
-/* fn_1_B7CD4 */
-typedef struct {
-    u8 pad_0[0x750];
-    u32 lang[6];
-} QStruct;
-
-/* fn_1_B8338 */
-typedef struct {
-    u8 pad_0[0x1F];
-    u8 type;
-    u8 pad_20[0x20];
-    u32 size;
-    u8 pad_44[8];
-} MemcardFile;
-
-/* fn_1_B8E84 */
-typedef struct CardEntry {
-    u8 pad_00[0x3C];
-    u32 unk_3C;
-    u32 unk_40;
-    u8 pad_44[0x5C];
-} CardEntry;
-
-/* fn_1_B8EDC */
-typedef struct {
-    u8 pad[0x5c7c];
-    u32 flags[2];
-} MemcardFlagView;
-
 /* fn_1_B9DE8 */
 typedef struct {
     u8 pad_0[8];
@@ -1065,50 +507,6 @@ CardRequestBuf buf;
 u8 unk_14;
 u8 pad_15[0x33];
 } fn_1_EF4F8_Obj_1_bss_7ECB4;
-
-/* fn_1_BA144 */
-typedef struct CARDFileInfo_L {
-s32 chan;
-s32 fileNo;
-s32 offset;
-s32 length;
-u16 iBlock;
-u16 __padding;
-} CARDFileInfo_L;
-
-/* fn_1_BA144 */
-typedef struct CARDStat_L {
-char fileName[32];
-u32 length;
-u32 time;
-u8 gameName[4];
-u8 company[2];
-u8 bannerFormat;
-u8 __padding;
-u32 iconAddr;
-u16 iconFormat;
-u16 iconSpeed;
-u32 commentAddr;
-u32 offsetBanner;
-u32 offsetBannerTlut;
-u32 offsetIcon[8];
-u32 offsetIconTlut;
-u32 offsetData;
-} CARDStat_L;
-
-/* fn_1_BA144 */
-typedef struct BAPort {
-u8 unk_0;
-u8 unk_1;
-u8 unk_2;
-u8 pad_3[9];
-void *unk_C;
-u8 pad_10[0x2C];
-s32 unk_3C;
-s32 unk_40;
-u8 pad_44[0x54];
-u64_L unk_98;
-} BAPort;
 
 /* fn_1_BA144 */
 typedef struct BAState {
@@ -1233,19 +631,6 @@ struct BF198_Arg4 {
 	s32 value;
 };
 
-/* fn_1_BF520 */
-struct fn_1_BF520_Arg4 {
-    u32 unk_0;
-};
-
-/* fn_1_BF520 */
-struct fn_1_BF520_Copy88 { u32 a[22]; };
-
-/* fn_1_BF520 */
-struct fn_1_BF520_lbl_1_rodata_4CB0 {
-    f64 unk_0;
-};
-
 /* fn_1_BF600 */
 struct fn_1_BF600_Copy88 { u32 words[18]; void *ptrs[3]; u32 tail; };
 
@@ -1265,16 +650,6 @@ struct fn_1_BFE20_Copy88 {
     u32 pad_34[9];
     FONT_PACKET_HOST_TAIL
 };
-
-/* fn_1_C023C */
-typedef struct {
-    u8 pad0[0x3e4];
-    f32 f_3e4;
-    u8 pad1[0x554 - 0x3e8];
-    f32 f_554;
-    u8 pad2[0x600 - 0x558];
-    u32 u_600;
-} Fn1C023CPool;
 
 /* fn_1_C023C */
 typedef struct {
@@ -1466,78 +841,27 @@ extern void fn_1_49514();
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern f32 C_MTXOrtho(Sig_fn_80015EE8_Fn80015EE8Out *, f32, f32, f32, f32, f32, f32);
-extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern s32 DVDClose(DVDFileInfo *);
 extern BOOL DVDOpen(const char *, DVDFileInfo *);
-extern void GXGetProjectionv(f32* out);
-extern void GXGetScissor(u32 *left, u32 *top, u32 *width, u32 *height);
-extern u32 GXGetTexBufferSize(u16 width, u16 height, u32 arg2, u32 arg3, u32 arg4);
-extern void GXInvalidateTexAll(void);
-extern void GXSetCurrentMtx(u32 value);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSReport(const char *, ...);
 extern void OSTicksToCalendarTime(OSTime, OSCalendarTime *);
-extern s32 __cvt_fp2unsigned(f64);
 extern s64 __div2i(s64, s64);
-extern void _restgpr_23(void);
-extern void _restgpr_27(void);
-extern void _savegpr_23(void);
-extern void _savegpr_27(void);
-extern void *camera_get_state_object(void);
-extern void camera_update_state(void *);
-extern void fn_1_107C4C(void *arg);
-extern void fn_1_12A2B8(u32 value);
-extern void fn_1_12A2C4(u32 value);
-extern void fn_1_12A2D0(s32 value);
-extern void fn_1_12A734(s32 idx);
-extern s32 fn_1_12A8A4(uptr arg0, void *arg1);
-extern void fn_1_12AB38(void *arg0);
-extern void *fn_1_12AC00(void *arg0);
-extern sptr fn_1_12ADA0(void *arg0, void *arg1);
-extern s16 fn_1_12C930(s16 arg0);
-extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
 extern void fn_1_1358BC(s16, s16, int, s16, f32, f32, s16, s16, s16, s16, f32);
 extern void fn_1_135D7C(s16, s16, u32, s16, f32, f32, s16, s16, int, f32);
-extern void *fn_1_14DD68(void *arg0);
-extern u8 * fn_1_14F04(void);
-extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: the s16 prototype reorders the argument setup */
 extern void fn_1_14FEAC(u8, u8, u8, u32 *, s16);
 #else
 extern char *fn_1_14FEAC(s16, s16, s16, char *, s16);
 #endif
-extern void fn_1_150464(uptr arg0);
 extern void *fn_1_154E34(u32 *);
 extern u16 fn_1_1563E8(u8 *, s32);
 extern void fn_1_1596DC(u32);
-extern void fn_1_17920(s32 index, f32 t, void *arg1);
-extern int fn_1_20A5C(f32 *, f32 *);
-extern int fn_1_21644(void *arg0, f32 *arg1, int arg2);
-extern u8* fn_1_36AD0(void);
-extern void fn_1_3920(void);
 extern void fn_1_3B34(void);
-extern u8 fn_1_3F854(void);
-extern s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority);
-extern void fn_1_41328(void *arg0);
-extern sptr fn_1_41418(void *resource, u16 id);
-extern s32 fn_1_41488(void *arg0, void *arg1);
-extern Fn1967A8Resource *fn_1_41518(void *arg0);
-extern void fn_1_41C18(Fn1967A8Resource *arg0, void *arg1);
-extern void fn_1_426C(u32 arg0);
-extern void fn_1_426E4(void *arg0, void *arg1);
-extern void fn_1_4270C(void *arg0, void *arg1, u32 arg2);
-extern void fn_1_42AD0(void *, void *, u16, s32, u16);
-extern uptr fn_1_435C(uptr value);
-extern void fn_1_43E8(u32 arg0);
-extern void fn_1_43F4(void);
-extern u32 fn_1_44884(void *);
-extern u32 fn_1_451C(void);
 
 extern s32 fn_1_465D0(char *, s32);
 
-extern s32 fn_1_46C70(void);
 extern void fn_1_484CC(u32);
 extern s32 fn_1_485A8(s32);
 extern u16 fn_1_48690(u32);
@@ -1556,9 +880,7 @@ extern void fn_1_495C8(u8);
 extern void fn_1_495FC(void);
 extern void fn_1_49614(void);
 extern void fn_1_4966C(f32, f32);
-extern void fn_1_49680(f32 value1, f32 value2);
 extern void fn_1_496FC(f32, f32);
-extern void fn_1_49714(f32 value1, f32 value2, f32 value3);
 extern void fn_1_49738(void *);
 extern void fn_1_49748(f32);
 extern void fn_1_4AEB4(f32);
@@ -1582,7 +904,6 @@ extern void fn_1_4FD64(void);
 
 extern void fn_1_50190(void *, f32, f32, f32, f32, f32, f32);
 extern void fn_1_52070(u32);
-extern void fn_1_52088(void);
 extern void fn_1_520A0(void);
 extern void fn_1_520CC(void);
 extern void fn_1_52270(void *, void *);
@@ -1590,102 +911,16 @@ extern void fn_1_5233C(void *arg0, void *arg1);
 extern void fn_1_53BD8(Color *, f32, f32, f32, f32, f32);
 extern void fn_1_54278(s32 arg0, s32 arg1);
 extern void fn_1_5428C(f32 arg0);
-extern void fn_1_545B8(void);
-extern void fn_1_550A8(void);
-extern void fn_1_550E0(void);
-extern void fn_1_55210(void *value);
-extern void fn_1_55628(Sig_fn_1_55628_Fn1_55628Object *);
-extern void fn_1_556B8(void *value);
-extern void fn_1_55FC4(f32 value);
-extern void fn_1_55FF0(f32 value);
-extern u32 fn_1_56018(s32 value);
-extern void fn_1_560F0(s32 index, void *arg);
-extern u8 fn_1_5910(void);
-extern void fn_1_591A0(s32 id);
-extern void fn_1_681C(u32 index, u32 *output);
-extern void fn_1_6914(u32 index, u32 *output);
 extern void *fn_1_7F49C(s16, s16, void *);
-extern void fn_1_7F658(void *arg0);
-extern void fn_1_801F8(s16 arg0, void *arg1);
-extern void fn_1_80294(void *arg0, void *arg1, s32 arg2);
-extern void fn_1_810E4(uptr arg0);
-extern s32 fn_1_8171C(s32 value);
-extern void fn_1_850C4(void);
-extern void fn_1_854D4(void);
-extern void fn_1_85688(void);
-extern void fn_1_85934(f32 arg);
-extern f32 fn_1_86A2C(void *);
-extern void fn_1_87448(Fn1_87448_Obj *self, Fn1_87448_Arg1 *arg1, s8 arg2, int flag, f32 f);
-extern void fn_1_892FC(void *arg0, f32 *arg1, f32 *arg2);
-extern void fn_1_8A1B4(void *arg0, s32 arg1, void *arg2);
-extern void fn_1_8B8A4(void *arg);
-extern void fn_1_8B9B8(void *);
-extern s32 fn_1_8D210(fn_1_8D210_car *car, s32 (*callback)(void *), void *arg, s32 enable);
-extern void fn_1_8E1E8(void);
-extern void fn_1_8E3A4(fn_1_8E3A4_Object *obj);
-extern void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2);
-extern void fn_1_8F5A4(Fn8E7D0Car *obj);
-extern void fn_1_92554(Fn8E7D0Car *car, s32 arg1);
-extern void fn_1_93734(Fn8E7D0Car *car, void *name);
-extern void fn_1_943F8(Fn8E7D0Car *car, void *name, f32 blend);
-extern void fn_1_95158(Fn8E7D0Car *car);
-extern void fn_1_95210(void *arg0);
-extern void fn_1_95EF0(Fn8E7D0Car *arg0);
-extern void fn_1_961F0(Fn8E7D0Part *owner);
-extern void fn_1_966A0(Fn8E7D0Car *object);
-extern void fn_1_968FC(Fn8E7D0Car *object);
-extern u16 fn_1_96968(void *arg, void *arg1);
-extern u16 fn_1_969E8(void *arg, void *arg1);
-extern u16 fn_1_96A68(void *arg, void *arg1);
-extern u16 fn_1_96AE8(void *base, void *arg1);
-extern u16 fn_1_96BC0(void *arg, void *arg1);
-extern s32 fn_1_97174(EventNode *owner, s32 arg1, void *arg2);
-extern void fn_1_9724C(Fn8E7D0Car *rob);
 extern void fn_1_A2DC4(u32);
-extern void fn_1_A5AA0(void *buffer, void *destination);
-extern void fn_1_A5C98(void *);
 extern void fn_1_A6840(u8 value);
 extern u32 fn_1_A6F1C(void);
-extern u32 fn_1_A7024(f32, f32, f32, f32);
-extern void fn_1_A714C(f32 *a, f32 *b, f32 *c, f32 *d);
-extern f32 fn_1_A71AC(void);
-extern void fn_1_A7B5C(DriverModel *obj, MotaSkel *src, s8 kind, s8 type, DriverModelVec3 *pos);
-extern void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4);
-extern void fn_1_A7F84(void *arg0, u32 arg1);
-extern void fn_1_A8270(DriverModel *self, s32 arg1);
-extern void fn_1_A8528(void *, void *);
-extern void fn_1_A861C(void *, void *);
-extern void fn_1_A8834(void *, void *);
-extern void fn_1_A89B0(void *, void *, s32);
-extern void fn_1_A8D4C(void);
-extern void fn_1_A8D64(void);
-extern void fn_1_A8DD4(const char *format, ...);
-extern void fn_1_A8F40(u8 arg0);
-extern void fn_1_A93C4(u32 arg0);
-extern void fn_1_A9420(u8 value);
-extern void fn_1_A942C(u8 value);
-extern void fn_1_A943C(int, int);
-extern void fn_1_A9464(u16 arg0, u16 arg1);
-extern void fn_1_A948C(const char *);
-extern void fn_1_A96BC(void);
-extern void fn_1_A9FFC(s16 x, s16 y, s16 w, s16 h, GXColor color);
-extern void fn_1_B81C(Vec3 *, Vec3 *, s32);
-extern void fn_1_C40A0(Obj_1_bss_6D838_Target *);
-extern void fn_1_C487C(void);
-extern void fn_1_C489C(void *arg0);
-extern void fn_1_C4ABC(void);
 extern u32 fn_1_F4810(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5, void *a6, void *a7, void *a8);
 extern void fn_1_F755C(u8 value);
 extern s32 fn_1_F7904(void);
 extern s32 fn_1_F7954(void);
 extern void fn_1_F79C8(void);
-extern s32 fn_1_F7BE4(s16 arg0);
-extern void fn_1_FDFF4(void);
 extern s32 fn_80006354(DVDFileInfo *, void *, u32, u32);
-extern void fn_80006E10(const char *path);
-extern void fn_80007AB4(FzgxRgba8);
-extern u32 fn_80007CDC(f32 *arg0);
-extern u32 fn_80007D58(f32 *arg0);
 /* WARNING: compiler-diff device, not original code: same ABI on PowerPC, but MWCC sets up the
    arguments in retail's order only when the float precedes the frame counter. */
 #ifdef __MWERKS__
@@ -1696,13 +931,9 @@ extern Color fn_80007F70(Color, Color, s32, f32);
 #define MEMCARD_PULSE(from, to, speed, frame) fn_80007F70(from, to, frame, speed)
 #endif
 extern Color fn_800081C8(Color, Color, f32);
-extern void fn_80008204(void *);
 extern void fn_80008BA8(void *, void *, u32);
 extern void fn_80008BEC(void *dst, s32 value, s32 size);
-extern u32 fn_80008E84(u32 arg0);
 extern const char *fn_80019C48(void);
-extern void fn_8001A78C(void (*func)(void));
-extern void fn_8001A7D0(void (*func)(void));
 extern int fn_8002A744(void);
 extern void fn_8002A74C(u16 value);
 extern s32 fn_8002C0A0(s32);
@@ -1710,136 +941,24 @@ extern s32 fn_8002DFE0(s32, void *, CARDCallback);
 extern s32 fn_8002FC14(s32 chan, void *fileName);
 extern s32 fn_80030338(s32 chan, void *oldName, void *newName);
 extern s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback); /* CARDSetAttributesAsync */
-extern void fn_8003462C(u32 arg0, u32 arg1, u32 arg2);
-extern void fn_8003526C(void *, u8);
-extern u32 fn_80038EEC(void);
-extern void fn_80038F10(f32* out);
-extern void fn_8006E250(Vec3 *, Vec3 *);
-extern void fn_8006F1F0(void *, void *, void *);
-extern void fn_8006F6A8(void *arg0);
-extern s32 fn_8006FDEC(void);
-extern void fn_8006FEFC(void);
-extern void fn_800711A8(void *value);
-extern CarR29 *fn_80071268(void *, void *);
-extern void fn_800712E4(void *arg0, void *arg1, void *arg2);
-extern void fn_800713E0(struct Sig_fn_800713E0_fn_800713E0_Arg0 *, void *);
-extern void *fn_80071470(void *, u32);
-extern void fn_80071718(void *value);
-extern void fn_800720B0(s32 arg0);
-extern void fn_80072270(void *);
-extern void fn_8007245C(u32 value);
-extern void fn_80072558(void);
-extern void fn_8007264C(u32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
-extern void fn_80072EDC(s32 arg0, s32 arg1);
-extern void fn_800734A8(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80073678(u32 arg0);
-extern void fn_800737E4(struct Sig_fn_800737E4_fn_800737E4_Arg0 *, s32, f32);
-extern void fn_80073898(u32 arg0);
-extern void fn_80073C6C(s32 index);
-extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_80074300(u16 arg0, u16 arg1, u16 arg2, u16 arg3);
-extern void fn_80074438(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_80074660(u32 arg0);
-extern void fn_80074718(u8 value, s32 arg);
-extern void fn_80074788(u32 arg0);
-extern void fn_800747D0(u32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6);
-extern u32 fn_80074918(u32, u32, u32);
-extern uptr fn_80077A18(void);
-extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
-extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
-extern s32 fn_8008077C(char *arg0, const char *arg1, __va_list arg2);
-extern u32 lbl_1_bss_6D828;
-extern u32 lbl_1_bss_6D850;
-extern u32 lbl_1_bss_6D86C[34];
-extern u32 lbl_1_bss_6D8F4[31];
-extern u32 lbl_1_bss_6D970;
-extern u32 lbl_1_bss_6D974;
-extern u32 lbl_1_bss_6D978;
-extern u32 lbl_1_bss_6D97C;
-extern u8 lbl_1_bss_6DA5C[30];
-extern u32 lbl_1_bss_6E978[3];
-extern s32 lbl_1_bss_6E984;
-extern u32 lbl_1_bss_6E98C;
-extern Fn1A9250Entry lbl_1_bss_70658[];
-extern u32 lbl_1_bss_71658[6];
-extern u32 lbl_1_bss_71670;
-extern u8 lbl_1_bss_8CA28;
-extern FontInfo lbl_1_data_1AEA8[];
 extern void *lbl_1_data_2AA24[];
 extern u8 lbl_1_data_2B0D4[];
 extern const FontDrawPacket lbl_1_rodata_26F8;
-extern f32 lbl_1_rodata_3508[];
-extern f32 lbl_1_rodata_3518[6];
-extern f32 lbl_1_rodata_3530[22];
-extern u8 lbl_1_rodata_3590[984];
-extern u8 lbl_1_rodata_3968[232];
-extern u32 lbl_1_rodata_3A94[7];
-extern u32 lbl_1_rodata_3B20[3];
-extern f32 lbl_1_rodata_3B2C[47];
-extern Triple lbl_1_rodata_3BE8;
-extern u32 lbl_1_rodata_3BF4[14];
-extern f32 lbl_1_rodata_3C2C[33];
-extern u8 lbl_1_rodata_3D34[164];
-extern u8 lbl_1_rodata_3DD8[84];
-extern const f32 lbl_1_rodata_3E48[];
-extern const f32 lbl_1_rodata_3F6C;
-extern f32 lbl_1_rodata_3F70[12];
-extern u32 lbl_1_rodata_3FA0[28];
-extern f32 lbl_1_rodata_4010[60];
-extern struct fn_1_A7F84_lbl_1_rodata_4A28 lbl_1_rodata_4A28;
-extern f32 lbl_1_rodata_4A34[25];
-extern const f64 lbl_1_rodata_4A98;
-extern struct fn_1_A9868_lbl_1_rodata_4AA0 lbl_1_rodata_4AA0;
-extern f32 lbl_1_rodata_4AC4[4];
-extern Unk_23800000 lbl_23800000[];
-extern f32 lbl_8006D0B4(f32);
 extern f32 lbl_8006D188(s16);
-extern f32 lbl_8006D21C(s32);
-extern f32 lbl_8006D534(Vec3 *a, Vec3 *b);
-extern void lbl_8006D668(void *);
-extern void lbl_8006D758(void);
-extern void lbl_8006D784(void *);
-extern void lbl_8006D7DC(void *value);
-extern void lbl_8006D7F4(f32, f32, f32);
-extern u32 lbl_8006D91C(u32);
-extern u32 lbl_8006D998(u32);
-extern void lbl_8006D9D8(void *);
-extern void lbl_8006DAEC(void);
-extern void lbl_8006DB30(void);
-extern void lbl_8006DB74(void *);
-extern void lbl_8006DBAC(void *arg0);
-extern u32 lbl_8006DBE4(void);
-extern void lbl_8006DC6C(void *, u32, u32);
-extern void lbl_8006DD14(void *, void *);
-extern void lbl_8006DD7C(void);
-extern void lbl_8006DFC4(void *pos);
-extern void lbl_8006DFE8(void *);
-extern void lbl_8006E0A4(void *arg0);
-extern void lbl_8006E0B4(f32, f32, f32);
-extern void lbl_8006E14C(f32);
-extern void lbl_8006E1B0(void *, void *);
-extern void lbl_8006E1F0(void *, f32, f32, f32);
-extern void lbl_8006E2C0(Vec3 *, f32, f32, f32);
 extern u32 lbl_801A6410; /* heap handle (src/dol/data/lbl_801A63C0.c) */
 extern u32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
 extern u32 lbl_801A66C8;
-extern FnA8528Config *lbl_801A6D00;
-extern void mathutil_mtxA_rotate_x(u32);
-extern u32 mathutil_mtxA_rotate_y(u32);
-extern void mathutil_mtxA_rotate_z(s32);
 extern void *memcpy(void *dst, const void *src, size_t n);
 extern void *memset(void *, int, size_t);
 extern int sprintf(char *, const char *, ...);
 extern void strcat(void *dst, void *src);
-extern char *strchr(const char *str, int c);
 extern s32 strcmp(void *, void *);
 extern void strcpy(void *dst, void *src);
 extern size_t strlen(const char *);
 extern char *strncat(char *, const char *, unsigned long);
 extern s32 strncmp(const char *, const char *, size_t);
 extern char *strncpy(char *, const char *, size_t);
-extern char *strrchr(const char *str, int c);
 extern void *strstr(void *, void *);
 
 void fn_1_AA590(void);

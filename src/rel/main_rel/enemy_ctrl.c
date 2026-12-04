@@ -25,11 +25,7 @@ extern u8 lbl_1_data_3D234[0x38];
 typedef signed short s16;
 
 /* _prologue */
-
-/* _prologue */
 typedef unsigned short u16;
-
-/* _prologue */
 
 /* _prologue */
 typedef unsigned char u8;
@@ -269,8 +265,6 @@ extern s32 fn_1_3F164(void);
 extern u32 fn_1_3F7E0(void);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
-extern void fn_1_53830(u32, f32, u8, volatile u8 *, volatile u8 *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
-extern u32 fn_1_584AC(void);
 extern Progress *fn_1_8627C(s32 index);
 extern f32 fn_1_8652C(int index);
 extern u8 fn_1_86624(void);
@@ -283,13 +277,10 @@ extern void fn_80006E10(const char *path);
 extern void fn_8006E250(f32 *src, f32 *dst);
 extern void fn_8006E2B0(f32 *src, f32 *dst);
 extern u32 fn_800793D4(u8 *arg0, u32 arg1, u32 arg2);
-extern u8 lbl_1_data_2BD54[0xA68 / 4 * sizeof(void *)]; /* the table holds pointers: 0xA68 bytes on retail */
-extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern f32 lbl_8006D0B4(f32);
 extern s16 lbl_8006D24C(f32 x, f32 y);
 extern void lbl_8006DC6C(f32 (*mtx)[4]);
 extern int lbl_801A6410;            /* __OSCurrHeap */
-extern u32 lbl_801A66A0;
 extern int sprintf(char *s, const char *format, ...);
 
 void fn_1_C47B4(void);
@@ -300,9 +291,6 @@ void *fn_1_C6F70(void);
 void fn_1_C6F80(u8 value);
 
 extern void fn_1_C489C(void *arg0);
-
-/* main scaffold aliases (temporary) */
-extern u8 lbl_1_data_3D290__fzgx_offset_0[];
 
 u32 lbl_1_data_3D230 = 1;    /* the CPU random generator */
 /* the strings of fn_1_C47B4 */

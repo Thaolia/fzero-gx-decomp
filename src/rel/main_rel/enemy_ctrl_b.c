@@ -757,9 +757,6 @@ void fn_1_D0D68(s32 arg0);
 extern void fn_1_CB424();
 extern void fn_1_CC280();
 
-/* main scaffold aliases (temporary) */
-extern u8 lbl_1_data_3D290__fzgx_offset_0[];
-
 /* names of the link states (retail code does not read this table) */
 char *lbl_1_data_3D490[45] = {
     "NON",

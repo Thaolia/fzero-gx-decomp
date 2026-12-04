@@ -5,17 +5,12 @@
 
 
 
-// The retail code performs this read even though its value is discarded.
-extern volatile u32 lbl_80092528[36];
-
 
 
 void fn_8005A628(void);
 
 void fn_8005A648(void);
 
-
-// The retail code performs this read even though its value is discarded.
 
 typedef struct SJCK {
     unsigned char *data;

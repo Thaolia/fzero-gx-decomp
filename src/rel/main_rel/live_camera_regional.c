@@ -314,7 +314,7 @@ void fn_1_11544(LiveCam *cam) {
 extern u32 lbl_1_bss_17F8;
 
 // lbl_1_data_4440: .data size 0x44, 2 refs from live_camera.c (own data block)
-extern u8 lbl_1_data_4440[0x44];
+#include "rel/main_rel/data/lbl_1_data_4440.h"
 
 #endif  // REL_MAIN_REL_LIVE_CAMERA_H
 
@@ -406,7 +406,7 @@ void fn_1_11E98(Cam11E98 *cam) {
     if (best > 5000.0f) {
         cam->unk_12 = 0;
         cam->unk_18 = 1;
-        ((Cam11E98Handler *)lbl_1_data_4440)[cam->unk_12](cam, lbl_1_data_4440);
+        ((Cam11E98Handler *)(((u8 *)&lbl_1_data_4440)))[cam->unk_12](cam, (((u8 *)&lbl_1_data_4440)));
         return;
     }
     fn_1_8636C(lbl_1_bss_17F8, mtx);

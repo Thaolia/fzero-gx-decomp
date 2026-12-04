@@ -22,11 +22,7 @@ FZGX_OWNER(lbl_1_data_3DA2C);
 typedef signed short s16;
 
 /* _prologue */
-
-/* _prologue */
 typedef unsigned short u16;
-
-/* _prologue */
 
 /* _prologue */
 typedef unsigned char u8;
@@ -146,8 +142,6 @@ extern s16 fn_1_12C930(s16 arg0);
  * accessory.c declare u32 too. Retail's body (lbz, blr) fits both types. game.c still defines it as u8. */
 extern u32 fn_1_3F7E0(void);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
-extern void fn_1_53830(u32, f32, u8, volatile u8 *, volatile u8 *);  /* fzgx-allow: S2 prototype matches the definition in font.c */
-extern u32 fn_1_584AC(void);
 extern s8 fn_1_86690(s8 index);
 extern void *fn_1_868C0(s8 index);
 extern u16 fn_1_A5DB0(void);
@@ -160,8 +154,6 @@ extern s32 fn_1_D2D38(void);
 extern void fn_80006E10(const char *path);
 extern void fn_8003432C(u16 x, u16 y, u32 *color);
 extern void *fn_80071100(void *arg0, void *arg1, void *arg2);
-extern u8 lbl_1_data_2BD54[0xA68 / 4 * sizeof(void *)]; /* the table holds pointers: 0xA68 bytes on retail */
-extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern int lbl_801A6410;
 extern int sprintf(char *s, const char *format, ...);
 
@@ -182,9 +174,6 @@ u8* fn_1_D0E54(void);
 u8* fn_1_D0E64(void);
 void fn_1_D0E74(void);
 void fn_1_D0F60(void);
-
-/* main scaffold aliases (temporary) */
-extern u8 lbl_1_data_3D290__fzgx_offset_0[];
 
 Obj_1_data_3D648 lbl_1_data_3D648 = {
     0, 320, 240, 240, {0}, 25, 25, 6, 100, 100, {0}, 0xFF000000, 0, 0, 0, 0, {0}

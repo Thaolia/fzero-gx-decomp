@@ -67,7 +67,7 @@ extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern char *strcpy(char *dst, const char *src);
 #include "rel/main_rel/data/lbl_1_rodata_9B04.h"
-extern void *fn_1_12ADA0(char *dst, void *arg);
+extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
 extern void fn_1_12A7C4(const char *src, char *dst, int size);
 extern u8 lbl_8015B200[];
@@ -277,7 +277,7 @@ extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern char *strcpy(char *dst, const char *src);
 #include "rel/main_rel/data/lbl_1_rodata_9B04.h"
-extern void *fn_1_12ADA0(char *dst, void *arg);
+extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
 extern void fn_1_12A7C4(const char *src, char *dst, int size);
 extern u8 lbl_8015B200[];
@@ -385,7 +385,7 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
                         sprintf(buffer, FZGX_DATA_STR(data, 0x1338, lbl_1_data_451A8, 0x8), ((table.values)[index]), slot);
                     else
                         sprintf(buffer, FZGX_DATA_STR(data, 0x1348, lbl_1_data_451A8, 0x18), ((table.values)[index]), slot + 1);
-                    current.value->handle[slot] = fn_1_12ADA0(buffer, current.value->object);
+                    current.value->handle[slot] = ((void *)fn_1_12ADA0( (void *)(char *)(buffer), current.value->object));
                     fn_1_8019C(((slot)[current.value->handle]));
                 }
             }
@@ -577,7 +577,7 @@ extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern char *strcpy(char *dst, const char *src);
 #include "rel/main_rel/data/lbl_1_rodata_9B04.h"
-extern s32 fn_1_12ADA0(void *arg0, void *arg1);
+extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
 extern s32 fn_1_12A7C4(const char *arg0, void *arg1, u32 arg2);
 extern u8 lbl_8015B200[];
@@ -1087,7 +1087,7 @@ extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
 extern char *strcpy(char *dst, const char *src);
 #include "rel/main_rel/data/lbl_1_rodata_9B04.h"
-extern s32 fn_1_12ADA0(void *arg0, void *arg1);
+extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
 extern s32 fn_1_12A7C4(const char *arg0, void *arg1, u32 arg2);
 extern u8 lbl_8015B200[];

@@ -170,6 +170,24 @@ def norm_msg(msg):
     return re.sub(r"\s+", " ", msg).strip()
 
 
+FRAG_RE = re.compile(r"/\.fzgx/portable/gccsweep_frag/GFZ[PJ]01/(?P<stem>[^/]+?)__[^/]+\.c$")
+_FRAG_SRC = {}
+
+
+def frag_source(file):
+    """A PAL/JP fragment unit (regunits.py writes it under .fzgx/, an absolute path that the outside-tree rule below would
+    drop: r330 found no regional row ever reached the report) -> the *_regional.c file it was cut from. The line is the
+    generated unit's, the function name is the block's."""
+    m = FRAG_RE.search(file)
+    if not m:
+        return file
+    stem = m.group("stem")
+    if stem not in _FRAG_SRC:
+        hit = sorted(ROOT.glob(f"src/**/{stem}.c"))
+        _FRAG_SRC[stem] = str(hit[0].relative_to(ROOT)) if hit else file
+    return _FRAG_SRC[stem]
+
+
 def parse_output(text):
     """GCC stderr -> (rows, dropped counter, errors). A row: file, line, col, fn, via, cls, msg, notes."""
     rows, dropped, errors = [], collections.Counter(), []
@@ -208,6 +226,7 @@ def parse_output(text):
             nm = NARROW_RE.search(text_msg)
             if nm and (nm.group(2) or nm.group(1)) in WIDE_TYPES and (nm.group(4) or nm.group(3)) in NARROW_DST:
                 cls = "conversion-narrow64"
+        file = frag_source(file)
         if file.startswith("/") or file.startswith(".."):         # the port's compat headers, the toolchain
             dropped["outside-tree"] += 1
             last = None

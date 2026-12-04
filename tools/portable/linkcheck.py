@@ -143,7 +143,7 @@ def fragment_files(tree, version, scratch):
         print(f"linkcheck: regional fragments need the working tree; {version} is analysed without them", file=sys.stderr)
         return []
     frags = json.loads((tree / "config/GFZE01/regional_fragments.json").read_text())
-    tus = sorted({u["tu"] for u in frags if version in u.get("matching_for", [])})
+    tus = sorted({u["tu"] for u in frags if "tu" in u and version in u.get("matching_for", [])})   # a compile_source fragment has no tu (selection holds it)
     out = []
     for tu in tus:
         r = sh([sys.executable, str(ROOT / "tools/portable/regunits.py"), str(scratch / version), version, f"src/{tu}"],

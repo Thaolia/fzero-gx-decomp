@@ -1046,12 +1046,6 @@ __declspec(section ".fzgxpool") static void fn_3_1C8D0_fzgx_pool_prime3(void) {
 
 /* Sprite packet as used here: the word at 0x50 carries the colour pointer. */
 
-/* 16-byte records of lbl_3_bss_6D8C0, viewed from their field at +8. */
-typedef struct {
-    s16 name;
-    u8 pad_2[14];
-} fn_3_1C8D0_Fn3_1C278_Entry;
-
 
 #define SWAP_KIND(v) \
     switch (v) { \

@@ -704,10 +704,6 @@ void fn_8007698C(void *arg0, void *arg1) {
 }
 
 /* === dol/fn_80076CD4.c === */
-struct fn_80076CD4_Arg0 {
-    u8 pad_0[0x12];
-    u8 unk_12;
-};
 extern u32 lbl_801A6D44;
 extern void fn_800729B0(s32, s32, s32, s32, s32);
 
@@ -876,9 +872,6 @@ void fn_80077240(uptr arg0, uptr arg1, uptr arg2) {
 }
 
 /* === dol/fn_80077384.c === */
-struct fn_80077384_Arg0 {
-    u32 unk_0;
-};
 extern u32 lbl_801A6D64;
 extern u32 lbl_801A6D74;
 extern void fn_800747D0(u32, u32, u32, u32, u32, u32, u32);
@@ -905,9 +898,6 @@ void fn_80077384(s32 *arg0) {
 }
 
 /* === dol/fn_80077488.c === */
-struct fn_80077488_Arg0 {
-    u32 unk_0;
-};
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: GXSetTevColor (fn_800371F8) takes its colour by value; declaring that renumbers this unit's @N literals (pool map) */
 extern u32 fn_800371F8(u32, void *);

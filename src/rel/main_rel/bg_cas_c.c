@@ -18,102 +18,13 @@
 
 
 
-typedef struct SplineEntry {
-    u8 pad0[0x104];
-    u32 f104;
-    u8 pad1[0xC];
-    u32 f114;
-    u8 pad2[0xC];
-    u32 f124;
-    u8 pad3[0xC];
-    u32 f134;
-    u8 pad4[0xC];
-    u32 f144;
-    u8 pad5[0xC];
-    u32 f154;
-    u8 pad6[0xC];
-    f32 f164;
-} SplineEntry;
-
-typedef struct SplineMain {
-    u8 pad0[4];
-    u8 unk_4;
-    u8 pad5[0x163];
-    f32 unk_168;
-} SplineMain;
 
 
 
-
-
-typedef struct {
-    f32 x, y, z;
-} CasSparkVec;
-
-typedef struct {
-    CasSparkVec pos;
-    CasSparkVec base;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    s32 unk_30;
-} CasSpark;
-
-typedef struct {
-    f32 x, y, z;
-} CasVec;
-
-typedef struct {
-    CasVec v;
-    u8 pad_C[0x34];
-} CasMtx;
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-    u32 unk_8;
-    f32 unk_C;
-    u32 unk_10;
-    CasSpark sparks[20];
-} CasSparkSet;
-
-typedef struct {
-    f32 x, y, z;
-} fn_1_FF6B8_CasVec;
-
-typedef struct {
-    s32 life;        /* 0x00 */
-    fn_1_FF6B8_CasVec pos;      /* 0x04 */
-    fn_1_FF6B8_CasVec prev;     /* 0x10 */
-    fn_1_FF6B8_CasVec vel;      /* 0x1C */
-    s16 rot;         /* 0x28 */
-    s16 rotVel;      /* 0x2A */
-    f32 scale;       /* 0x2C */
-    f32 size;        /* 0x30 */
-} CasParticle;
 
 struct fn_1_FD3A8_lbl_801A6D00 {
     uptr unk_0;
 };
-
-typedef struct {
-    u32 unk_0;
-    u32 unk_4;
-} CasObj;
-
-typedef struct {
-    u8 pad_0[0x4];
-    s32 active;      /* 0x04 */
-    fn_1_FF6B8_CasVec pos;      /* 0x08 */
-    u8 pad_14[0xC];
-    fn_1_FF6B8_CasVec vel;      /* 0x20 */
-    u8 pad_2C[0xC];
-    f32 size;        /* 0x38 */
-    CasParticle particles[20]; /* 0x3C */
-} CasEmitter;
 
 typedef struct {
     f32 x;
@@ -170,9 +81,6 @@ extern void fn_1_7F20C(void *arg0, u32 arg1, f32 arg2);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
 extern void fn_1_FD3A8(void *arg0, f32 arg1);
-extern void *memset(void *, int, size_t);
-extern void fn_1_FE7D8(u8 *arg0, s32 arg1);
-extern void fn_1_FF420(void *em_raw);
 extern void fn_80074788(u32 arg0);
 extern void fn_80072864(u32 arg0);
 extern void fn_800745A4(u32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, u32 arg5);
@@ -189,24 +97,14 @@ extern void fn_80073678(u32 arg0);
 extern void fn_80074660(u32 arg0);
 extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern void fn_800720B0(s32 arg0);
-extern void fn_1_9A508(void);
-extern void fn_1_9AD54(void);
-extern void fn_1_9AD88(void);
-extern void fn_1_10069C(void *obj_raw);
-extern void fn_1_FF038(void *owner_raw);
 extern const f64 lbl_1_rodata_760C;
-extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void lbl_8006D758(void);
-extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
 #endif
 extern void fn_1_7F230(void *arg0, u32 arg1, f32 arg2);
-extern void fn_1_FFC60(void *arg0);
-extern void fn_1_FEC7C(void *object);
-extern const f32 lbl_1_rodata_76A8;
 extern void fn_1_FC60C(void);
 extern void DCFlushRange(void *, u32);
 extern void GXInitTexObj(void *, void *, u32, u32, u32, u32, u32, u32);
@@ -241,7 +139,6 @@ extern void fn_80007C2C(void);
 extern void DCInvalidateRange(void *,u32);
 extern void GXInvalidateTexAll(void);
 extern void fn_80072270(void *);
-extern void fn_1_FF6B8(void *em_raw);
 extern struct fn_1_FD3A8_lbl_801A6D00 lbl_801A6D00;
 extern void GXLoadTexMtxImm(void *, u32, u32);
 #ifdef __MWERKS__
@@ -269,14 +166,6 @@ extern void fn_1_FC760(void *arg0, Texture *arg1);
 extern void fn_8006F1F0(FD844_Vec *, FD844_Vec *, FD844_Vec *);
 extern void mathutil_mtxA_rotate_x(s16);
 extern void mathutil_mtxA_rotate_y(s16);
-extern u32 fn_1_584AC(void);
-extern u8 fn_1_58C4(void);
-extern CasVec lbl_1_rodata_77F8;
-extern CasVec lbl_1_rodata_7804;
-extern CasMtx *fn_80077B14(CasObj *);
-extern void fn_1_1024F8(void);
-extern void fn_1_102750(void);
-extern void fn_1_102C08(void);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 extern void lbl_8006E14C(f32);
@@ -284,14 +173,6 @@ extern void fn_1_566EC(int enable, u8 alpha);
 extern void fn_1_7F1E8(void *arg0, u32 arg1, f32 arg2);
 extern void *fn_1_14DD68(void *arg0);
 extern void *fn_1_14DDF4(void *arg0);
-extern f32 lbl_1_rodata_7590[2];
-extern const f32 lbl_1_rodata_7598;
-extern u32 fn_1_904(void);
-extern u32 fn_1_914(void);
-extern void fn_1_681C(u32 index, u32 *output);
-extern u32 fn_1_1FB80(void *pos, u32 mask);
-extern void fn_1_FB9DC(u8 index);
-extern void fn_1_FBC5C(u8 idx);
 #ifdef __MWERKS__
 extern Obj_1_bss_850C6 lbl_1_bss_850C0__fzgx_offset_6;
 #else
@@ -311,7 +192,6 @@ extern void fn_1_87238(Car *, s8, f32);
 extern f32 lbl_1_rodata_7614[2];
 extern f32 fn_1_843BC(void *);
 extern void lbl_8006DFE8(void *);
-extern void fn_1_FA89C(SplineMain *arg0);
 
 /* fzgx:begin fn_1_FC414 */
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
@@ -1074,7 +954,6 @@ typedef struct {
 CHECK_OFFSET_FIXED(FD844_Slot, unk_4104, 0x4104);
 CHECK_OFFSET_FIXED(FD844_Slot, unk_4108, 0x4108);
 CHECK_OFFSET_FIXED(FD844_Slot, tex, 0x4110);
-typedef char fd844_slot_texture_check[(LAYOUT_OFFSETOF(FD844_Slot, unk_4104) == 0x20 + LAYOUT_OFFSETOF(Texture, unk_40E4) && LAYOUT_OFFSETOF(FD844_Slot, unk_4108) == 0x20 + LAYOUT_OFFSETOF(Texture, unk_40E8)) ? 1 : -1];
 #if FZGX_RETAIL_LAYOUT
 #define FD844_STORE_OBJ(slot, o) ((slot)->obj = (o))
 #else
@@ -1087,7 +966,6 @@ typedef struct {
     u8 pad_5[LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428) - (sizeof(FD844_Obj *) + 1)];
     void *unk_10428;
 } FD844_Ctx;
-typedef char fd844_ctx_check[(LAYOUT_OFFSETOF(FD844_Ctx, unk_10428) == LAYOUT_OFFSETOF(CustomizeMachineSlot, unk_10428)) ? 1 : -1];
 
 /* slot i of the context: 0x4100 bytes apart, the trailing fields overlap the next slot */
 #define FD844_SLOT(ctx, i) ((FD844_Slot *)((u8 *)(ctx) + (i) * 0x4100))
@@ -1198,12 +1076,6 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
 /* fzgx:end fn_1_FD844 */
 
 /* fzgx:begin fn_1_FDB40 */
-
-typedef struct {
-    u32 b0 : 5;
-    u32 b5 : 1;
-    u32 rest : 26;
-} FDB40Bits;
 
 
 s32 fn_1_FDB40(void **arg0) {

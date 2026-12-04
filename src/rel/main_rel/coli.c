@@ -261,8 +261,6 @@ typedef struct {
 /* fn_1_22F90 */
 
 /* fn_1_27E34 */
-/* the list fn_1_1C0D0 reads (its pointer array widens on LP64: a private pad copy broke the offsets and the size) */
-typedef fn_1_1C0D0_List Agg;
 
 /* fn_1_2ABD4 */
 typedef struct fn_1_2ABD4_Body {

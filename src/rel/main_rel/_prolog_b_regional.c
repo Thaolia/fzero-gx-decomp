@@ -5,6 +5,7 @@
 #include "dolphin/hw_regs.h"
 #include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/main_rel/task_pool.h"
 
 
 
@@ -24,31 +25,6 @@ typedef struct fn_1_426C_Manager {
     void *field_0;
     fn_1_426C_Node *nodes;
 } fn_1_426C_Manager;
-
-typedef struct fn_1_3CF0_Node fn_1_3CF0_Node;
-
-struct fn_1_3CF0_Node {
-    void (*func)(void);
-    u32 unk_4;
-    struct fn_1_3CF0_Node *next;
-    struct fn_1_3CF0_Node *prev;
-    u32 id;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    void *data;
-};
-
-struct fn_1_3CF0_Mgr {
-    struct fn_1_3CF0_Node *free_list;
-    struct fn_1_3CF0_Node *fixed;
-    u32 unk_8;
-    u32 count;
-    u32 unk_10;
-    u32 unk_14;
-    struct fn_1_3CF0_Node *slots[32];
-    struct fn_1_3CF0_Node nodes[32];
-};
 
 struct fn_1_3C98_lbl_1_bss_DA5 {
     u8 unk_0;
@@ -89,7 +65,7 @@ extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void *OSGetArenaLo(void);
 extern void *OSGetArenaHi(void);
-extern u16 lbl_1_bss_990[28];
+extern u16 lbl_1_bss_990[4];
 extern u8 lbl_1_bss_D78;
 extern u8 lbl_1_bss_DA6;
 extern u32 lbl_1_bss_DB0[2];
@@ -104,7 +80,7 @@ extern u16 lbl_1_bss_96A;
 #ifdef __MWERKS__
 extern u32 lbl_1_bss_96C;
 #endif
-extern u32 lbl_1_data_2B78;
+extern u8 lbl_1_data_2B78[4];
 #include "dolphin/os/OSTime.h"
 extern u32 lbl_1_bss_D7C[10];
 extern u8 lbl_1_bss_DA4;

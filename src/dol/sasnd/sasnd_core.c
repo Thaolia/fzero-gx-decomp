@@ -1436,6 +1436,152 @@ s32 fn_80067898(u32 value) {
 }
 
 
+#if VERSION == VERSION_PAL
+extern void fn_8006A3A4(void);
+extern void fn_80061DF8(void);
+extern void fn_80061DA8(void);
+extern void fn_80061D38(void);
+extern void fn_80061FB4(void);
+extern void fn_80061E64(void);
+extern void fn_80061E28(void);
+
+/* GFZP01: the per-voice update of fn_80067974 is a function of its own */
+void fn_800675D4(void) {
+    u8 i;
+    u8 type;
+    s32 r;
+    SndNote *motion;
+
+    for (i = 0; i < 0x40; i++) {
+        type = lbl_801A6C80->voice[i].state;
+        if (type == 0xFF) {
+            continue;
+        }
+#ifndef __MWERKS__
+        /* Host: a voice release on another thread clears obj before state (retail order). */
+        if (lbl_801A6C80->voice[i].obj == NULL) {
+            continue;
+        }
+#endif
+        if (((SndAxVoice *)lbl_801A6C80->voice[i].obj)->state == 0) {
+            if (type != 4 || lbl_801A6C80->voice[i].active != 0) {
+                fn_8005FCD8(i);
+            }
+        } else if (lbl_801A6C80->voice[i].active == 2) {
+            if (type == 3) {
+                r = fn_80026DB8(lbl_801A6C80->voice[i].obj);
+                if (lbl_801A6C80->voice[i].unk_E == 0 || r <= -450) {
+                    fn_8005FCD8(i);
+                } else {
+                    lbl_801A6C80->voice[i].unk_E--;
+                    r += lbl_801A6C80->voice[i].step;
+                    fn_80026D90(lbl_801A6C80->voice[i].obj, r);
+                }
+            } else if (lbl_801A6C80->voice[i].unk_E == 2 && lbl_801A6C80->voice[i].unk_BC == (s32)0xFC400000) {
+                fn_8005FCD8(i);
+            }
+        } else if (lbl_801A6C80->voice[i].active == 1) {
+            if (lbl_801A6C80->voice[i].unk_E == 0 && lbl_801A6C80->voice[i].unk_BC == 0) {
+                motion = lbl_801A6C80->voice[i].note;
+                lbl_801A6C80->voice[i].unk_B4 = FZGX_BE16S_FIELD(motion->unk_E) << 16;
+                lbl_801A6C80->voice[i].unk_B8 = FZGX_BE16S_FIELD(motion->unk_10) << 16;
+                lbl_801A6C80->voice[i].unk_E = 1;
+            }
+        }
+    }
+}
+
+/* GFZP01: the sequencer message dispatcher (USA fn_8005FDE0) only picks the handler; the handlers read the message back from
+ * lbl_801A6C80->command. */
+static inline void fn_80067974_dispatch(u32 msg) {
+    u32 v0;
+    v0 = (msg >> 24);
+    lbl_801A6C80->command = msg;
+    if (v0 >= 0x80) {
+        switch (v0 & 0xf0) {
+        case 0x80:
+            fn_80061DF8();
+            break;
+        case 0x90:
+            fn_80061DA8();
+            break;
+        case 0xa0:
+            fn_80061D38();
+            break;
+        case 0xb0:
+            fn_80061FB4();
+            break;
+        case 0xc0:
+            fn_80061E64();
+            break;
+        case 0xd0:
+            break;
+        case 0xe0:
+            fn_80061E28();
+            break;
+        case 0xf0:
+            break;
+        }
+    }
+}
+
+void fn_80067974(void) {
+    u8 n;
+    u32 msg;
+
+    if (lbl_801A6C80->ready != 1) {
+        return;
+    }
+    lbl_801A6C80->ready = 0;
+    fn_8006A3A4();
+    fn_800675D4();
+
+    n = lbl_801A6C80->budget;
+    if (lbl_801A6C80->inCount != 0) {
+        do {
+            msg = lbl_801A6C80->inQueue[lbl_801A6C80->inRead];
+            if ((msg >> 24) == 0xA0) {
+                if (lbl_801A6C80->outCount < 0x40) {
+                    lbl_801A6C80->outQueue[lbl_801A6C80->outWrite] = msg | 0x40;
+                    lbl_801A6C80->outWrite = (lbl_801A6C80->outWrite + 1) & 0x3F;
+                    lbl_801A6C80->outCount++;
+                }
+                fn_8006953C(msg | 0x40);
+            } else if ((msg >> 24) < 0xA8) {
+                if (lbl_801A6C80->outCount < 0x40) {
+                    lbl_801A6C80->outQueue[lbl_801A6C80->outWrite] = msg;
+                    lbl_801A6C80->outWrite = (lbl_801A6C80->outWrite + 1) & 0x3F;
+                    lbl_801A6C80->outCount++;
+                }
+            } else if ((msg >> 24) < 0xAD) {
+                fn_8006953C(msg);
+            } else {
+                if (lbl_801A6C80->outCount < 0x40) {
+                    lbl_801A6C80->outQueue[lbl_801A6C80->outWrite] = msg;
+                    lbl_801A6C80->outWrite = (lbl_801A6C80->outWrite + 1) & 0x3F;
+                    lbl_801A6C80->outCount++;
+                }
+            }
+            n--;
+            lbl_801A6C80->inQueue[lbl_801A6C80->inRead] = 0;
+            lbl_801A6C80->inRead = (lbl_801A6C80->inRead + 1) & 0x3F;
+            lbl_801A6C80->inCount--;
+        } while (lbl_801A6C80->inCount != 0 && n != 0);
+    }
+
+    if (lbl_801A6C80->outCount != 0) {
+        do {
+            fn_80067974_dispatch(lbl_801A6C80->outQueue[lbl_801A6C80->outRead]);
+            lbl_801A6C80->outQueue[lbl_801A6C80->outRead] = 0;
+            lbl_801A6C80->outRead = (lbl_801A6C80->outRead + 1) & 0x3F;
+            lbl_801A6C80->outCount--;
+        } while (lbl_801A6C80->outCount != 0);
+    }
+
+    fn_80068EB4();
+    lbl_801A6C80->ready = 1;
+}
+#else
 void fn_80067974(void) {
     u32 tick;
     u32 elapsed;
@@ -1550,6 +1696,7 @@ void fn_80067974(void) {
     lbl_801A6C80->frames++;
     lbl_801A6C80->ready = 1;
 }
+#endif
 
 u32 fn_80067DE4(void) {
 	SndState *base;

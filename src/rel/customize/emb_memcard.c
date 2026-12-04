@@ -882,25 +882,6 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime5(void) {
 }
 #pragma section code_type ".text"
 
-struct fn_3_CE94_lbl_3_bss_7EE40_0_E8288 {
-    u8 pad_0[0x24];
-    u32 unk_24;
-    u8 pad_28[0x2038];
-};
-struct fn_3_CE94_Copy88 { u32 a[22]; };
-struct fn_3_CE94_CardSlot { u8 pad_0[5]; u8 unk_5; u8 pad_6[2]; u8 unk_8; u8 pad_9[0x81C0 - 9]; };
-struct fn_3_CE94_lbl_3_rodata_288 {
-    f32 unk_0; f32 unk_4; f32 unk_8; f32 unk_C;
-    u8 pad_10[4]; f32 unk_14; u8 pad_18[0x14]; f32 unk_2C;
-    f32 unk_30; f32 unk_34; u8 pad_38[4]; f32 unk_3C;
-    u8 pad_40[8]; f64 unk_48;
-    u32 unk_50; u32 unk_54; u32 unk_58;
-    f32 unk_5C; f32 unk_60; f32 unk_64; f32 unk_68;
-    f32 unk_6C; f32 unk_70; f32 unk_74; f32 unk_78;
-    f32 unk_7C; f32 unk_80; f32 unk_84; f32 unk_88;
-    f32 unk_8C; f32 unk_90; f32 unk_94; f64 unk_98;
-};
-
 #ifdef __MWERKS__
 u16 fn_3_C400__lbl_3_data_1A40 = 0xFFFF;
 #else
@@ -1466,7 +1447,6 @@ struct fn_3_D9A0_lbl_3_bss_87000_0_E12 {
     u8 *unk_4;
     void **unk_8;
 };
-struct fn_3_D9A0_Copy88 { u32 a[22]; };
 struct fn_3_D9A0_lbl_3_bss_87000 {
     struct fn_3_D9A0_lbl_3_bss_87000_0_E12 unk_0[1];
 };
@@ -2133,19 +2113,9 @@ void fn_3_E6F8(void) {
 /* fzgx:end fn_3_E6F8 */
 
 /* fzgx:begin fn_3_F044 */
-struct fn_3_F044_Copy88 { u32 a[22]; };
 
 #define F(off) ((off) == 0x14 ? 20.0f : (off) == 0x3c ? 0.5f : (off) == 0xf8 ? 360.0f : (off) == 0xfc ? 30.0f : (off) == 0x108 ? 0.90625f : (off) == 0x110 ? 0.9375f : (off) == 0x188 ? 354.0f : (off) == 0x18c ? 310.0f : (off) == 0x190 ? 365.0f : (off) == 0x194 ? 143.0f : (off) == 0x198 ? 19.2999f : (off) == 0x19c ? 0.01f : (off) == 0x1a0 ? 0.75f : (off) == 0x1a4 ? 351.0f : (off) == 0x1a8 ? 387.0f : (off) == 0x1ac ? 0.6f : (off) == 0x1b0 ? 0.7f : (off) == 0x1b4 ? 348.0f : 384.0f)
 #define COPY() (packet = *(FontDrawPacket *)&lbl_1_rodata_26F8)
-struct fn_3_F044_TextEntry {
-    const char *t0;
-    u8 pad4[20]; const char *t0x18;
-    u8 pad1c[20]; const char *t0x30;
-    u8 pad34[20]; const char *t0x48;
-    u8 pad4c[20]; const char *t0x60;
-    u8 pad64[20]; const char *t0x78;
-    u8 pad7c[20]; const char *t0x90;
-};
 #define TEXT(off) ((const char *)lbl_3_data_318C[lbl_801A66B4 + (off) / 4])
 static inline Obj_3_bss_7EE40 *fn_3_F044_slot(u32 index) {
     uptr slot;

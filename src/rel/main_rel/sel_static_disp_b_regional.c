@@ -51,9 +51,9 @@ extern int sprintf(char *s, const char *format, ...);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_4966C(f32 value1, f32 value2);
 extern f32 lbl_1_rodata_93F0[15];
-extern f32 lbl_1_rodata_92C0[22];
+extern f32 lbl_1_rodata_92C0[sizeof(FontDrawPacket) / 4];
 extern f32 lbl_1_rodata_970C[71];
-extern void fn_1_149C2C(void *display_state, void *display_context);
+extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 extern struct fn_1_149C64_lbl_1_bss_8E43C lbl_1_bss_8E43C;
 extern struct fn_1_149C64_lbl_1_bss_8E440 lbl_1_bss_8E440;
 extern void fn_1_149CA4(u32, u32, u32, u32);
@@ -102,7 +102,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime6(void) {
 #pragma section code_type ".text"
 
 extern f32 fn_1_4B068(const char *);
-extern u32 fn_1_5233C(void *, void *);
+extern void fn_1_5233C(void *, void *);
 extern u32 lbl_801A66B4;
 extern void fn_1_13D460(s32, s32, s32, s32);
 extern void fn_1_49410(void);
@@ -486,7 +486,7 @@ extern u32 __cvt_fp2unsigned(f64);
 extern int sprintf(char *s, const char *format, ...);
 
 
-struct fn_1_14328C_Copy88 { u32 a[22]; };
+struct fn_1_14328C_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 
 extern u8 lbl_1_bss_26B04[4];
 extern const f32 lbl_1_rodata_9474;
@@ -1347,6 +1347,7 @@ void fn_1_146550(s32 mode, fn_1_146550_Row *__restrict row) {
 /* fzgx:end fn_1_146550 */
 
 /* fzgx:begin fn_1_146B5C */
+#include "rel/main_rel/sel_result_row.h"
 #pragma opt_propagation off
 void fn_1_146B5C(u32 unused, u8 *arg1) {
     s32 pos;
@@ -1360,10 +1361,10 @@ void fn_1_146B5C(u32 unused, u8 *arg1) {
 
     pkt = *(FontDrawPacket *)lbl_1_rodata_92C0;
 
-    v = *(s32 *)(arg1 + 0x20);
-    a = *(s32 *)(arg1 + 0x68);
-    b = *(s32 *)(arg1 + 0x70);
-    c = *(s32 *)(arg1 + 0x64);
+    v = ((SelResultRow *)arg1)->unk_20;
+    a = ((SelResultRow *)arg1)->unk_68;
+    b = ((SelResultRow *)arg1)->unk_70;
+    c = ((SelResultRow *)arg1)->unk_64;
     pos = a + b;
 
     pkt.image = 0x973E;
@@ -1386,6 +1387,14 @@ void fn_1_146B5C(u32 unused, u8 *arg1) {
 
 /* local view of the results row this function reads (fn_1_144F40 builds the rows) */
 #include "rel/main_rel/sel_result_row.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#define lbl_1_bss_8E524 (lbl_1_bss_8E518.unk_8E524)
+#define lbl_1_bss_8E52C (lbl_1_bss_8E518.unk_8E52C)
+#define lbl_1_bss_8E548 (lbl_1_bss_8E518.unk_8E548)
+#endif
 typedef struct { SEL_RESULT_ROW_FIELDS } fn_1_147188_Row;
 
 typedef struct {
@@ -1636,6 +1645,14 @@ typedef struct fn_1_147508_Color {
 } fn_1_147508_Color;
 
 #include "rel/main_rel/sel_result_row.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#define lbl_1_bss_8E524 (lbl_1_bss_8E518.unk_8E524)
+#define lbl_1_bss_8E52C (lbl_1_bss_8E518.unk_8E52C)
+#define lbl_1_bss_8E548 (lbl_1_bss_8E518.unk_8E548)
+#endif
 typedef struct fn_1_147508_Entry { SEL_RESULT_ROW_FIELDS } fn_1_147508_Entry;
 
 
@@ -1648,7 +1665,7 @@ extern s32 fn_1_155F7C(void);
 extern s32 fn_1_155F8C(void);
 
 extern char *fn_1_7F49C(u8, s16, char *);
-extern void fn_1_149C2C(void *display_state, void *display_context);
+extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
 extern void fn_1_49514(fn_1_147508_Color);
@@ -1776,7 +1793,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
 
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
-extern void fn_1_149C2C(void *display_state, void *display_context);
+extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_1_49738(void *);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
@@ -1955,7 +1972,7 @@ extern void fn_1_495C8(u8);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
 extern void fn_1_49738(void *);
-extern void fn_1_149C2C(void *display_state, void *display_context);
+extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 
 /* retail .rodata (lbl_1_rodata_92C0) up to this function's constants, so the font packet template (0x58),
  * the int-to-float constant (0x128) and 44.0f, 46.0f, 45.0f land at their retail offsets */
@@ -2013,16 +2030,17 @@ void fn_1_1490FC(s32 mode, fn_1_1490FC_Row *__restrict row) {
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/sel_static_disp_b_bss.h"
+#include "font.h"
 
 extern void fn_1_5233C(void* arg0, void* arg1);
 extern void fn_1_149CA4(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern u32 fn_1_A5DB0(void);
 extern u32 fn_1_A5D88(void);
 extern void fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_149C2C(void *display_state, void *display_context);
+extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 
 // Rebuild the display state and publish the current display and effect IDs.
-void fn_1_149B64(void* display_state, void* display_context) {
+void fn_1_149B64(const FontDrawPacket *packet, FontVertex *vertices) {
     u32 display_id;
     u32 effect_id;
 
@@ -2034,19 +2052,19 @@ void fn_1_149B64(void* display_state, void* display_context) {
 #else
     fn_1_149CA4(fzgx_sel_8E434, fzgx_sel_8E43C, fzgx_sel_8E438, fzgx_sel_8E440);
 #endif
-    fn_1_5233C(display_state, display_context);
+    fn_1_5233C((void *)packet, vertices);
 
     display_id = fn_1_A5DB0() & 0xffff;
     effect_id = fn_1_A5D88() & 0xffff;
     fn_80074188(0, 0, effect_id, display_id);
 
-    fn_1_149C2C(display_state, display_context);
+    fn_1_149C2C(packet, vertices);
 }
 /* fzgx:end fn_1_149B64 */
 
 /* fzgx:begin fn_1_149BF4 */
 // Load four values from BSS table and pass to fn_1_149CA4.
-void fn_1_149BF4(void) {
+void fn_1_149BF4(const FontDrawPacket *packet, FontVertex *vertices) {
 #ifdef __MWERKS__
     u8* base = (u8*)&lbl_1_bss_8E428;
     u32 arg0 = *(u32*)(base + 0x4);
@@ -2065,7 +2083,7 @@ void fn_1_149BF4(void) {
 
 /* fzgx:begin fn_1_149C2C */
 // Forward the four current static-display values to the display-update routine.
-void fn_1_149C2C(void *display_state, void *display_context) {
+void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices) {
 #ifdef __MWERKS__
     u8* table = (u8*)&lbl_1_bss_8E428;
     u32 position = *(u32*)(table + 0xC);
@@ -2085,7 +2103,7 @@ void fn_1_149C2C(void *display_state, void *display_context) {
 
 /* fzgx:begin fn_1_149C64 */
 // Initialize the static display state with the default viewport dimensions.
-void fn_1_149C64(void) {
+void fn_1_149C64(const FontDrawPacket *packet, FontVertex *vertices) {
     struct fn_1_149C64_lbl_1_bss_8E43C *display_state = &lbl_1_bss_8E43C;
     struct fn_1_149C64_lbl_1_bss_8E440 *display_config = &lbl_1_bss_8E440;
 
@@ -2128,6 +2146,14 @@ void fn_1_149DE8(void) {
 #include "rel/main_rel/sel_static_disp.h"
 #include "rel/main_rel/sel_static_disp_b_bss.h"
 #include "font.h"
+#ifndef __MWERKS__
+/* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
+#include "rel/main_rel/sel_static_disp_bss.h"
+#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)
+#define lbl_1_bss_8E524 (lbl_1_bss_8E518.unk_8E524)
+#define lbl_1_bss_8E52C (lbl_1_bss_8E518.unk_8E52C)
+#define lbl_1_bss_8E548 (lbl_1_bss_8E518.unk_8E548)
+#endif
 extern void fn_1_144F40(s32 arg0, u8 *arg1);
 extern void fn_1_49410(void);
 extern void fn_1_495FC(void);
