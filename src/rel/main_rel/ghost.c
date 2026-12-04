@@ -5555,7 +5555,8 @@ fn_80008BEC(cursor.slot, 0, 0x30);
 cursor.slot += 0x30;
 }
 if (lbl_1_bss_960 == 9) {
-if ((sptr)work->unk_16C8 >= 0 && (sptr)work->unk_17CC == 0) {
+/* unk_16C8 is -1 when empty: (sptr) widens the u32 to a positive value on LP64 */
+if ((s32)work->unk_16C8 >= 0 && (sptr)work->unk_17CC == 0) {
 player = (fn_1_EEB44_GhostPlayer *)fn_1_3F0D8(0, &speed, &misc);
 ptime = ((player)->min * 60000 + (player)->sec * 1000 + (player)->ms) ;
 rec = (GhostRecord *)work->unk_16B4;

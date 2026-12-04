@@ -1,0 +1,211 @@
+[
+ {
+  "file": "src/rel/customize/emb_memcard.c",
+  "fn": "fn_3_F878",
+  "class": "array-bounds",
+  "why": "r315: `struct CustomizeData` is the MWCC view of the TU literal pool based at lbl_3_rodata_288 (0xF0 bytes as `u32[60]`); the host reads only value34 (+0x34), inside the object, and names the literals past it by symbol (FN_3_F878_POOL)"
+ },
+ {
+  "file": "src/rel/main_rel/bitmap.c",
+  "fn": "fn_1_48004",
+  "class": "array-bounds",
+  "why": "r315: `&lbl_1_data_FCD4[index]` after an `OSPanic` range check; the decomp prototype of OSPanic is not noreturn, so GCC keeps the index > 0xbb path; the host OSPanic aborts there"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "fn": "fn_1_93734",
+  "class": "format-extra-args",
+  "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "fn": "fn_1_943F8",
+  "class": "format-extra-args",
+  "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_1D314",
+  "class": "format-extra-args",
+  "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
+ },
+ {
+  "file": "src/rel/option/_prolog.c",
+  "fn": "fn_4_2394",
+  "class": "format-extra-args",
+  "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
+ },
+ {
+  "file": "src/rel/option/_prolog.c",
+  "fn": "fn_4_40C4",
+  "class": "format-extra-args",
+  "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
+ },
+ {
+  "file": "src/dol/av/mmu.c",
+  "class": "return-type",
+  "why": "r315: mmu.c does not compile with GCC (linkcheck L-compile) and the port provides its own MMU; its non-void asm-shaped bodies are not host code"
+ },
+ {
+  "file": "src/dol/fwide.c",
+  "fn": "fwide",
+  "class": "return-type",
+  "why": "r315: original MSL fwide: the switch covers every `file_orientation` value (2 bits), GCC cannot prove it; retail falls through the same way"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_con.c",
+  "fn": "find_entry",
+  "class": "stringop-overflow",
+  "why": "r315: `find_entry` copies min(size, 0x800); GCC cannot prove `size >= 0` (retail has the same `(size_t)n`), the caller passes a stream length"
+ },
+ {
+  "file": "src/dol/ahx/ahx_decode.c",
+  "fn": "fn_80051594",
+  "class": "array-bounds",
+  "why": "r315: retail-sized range clears spanning consecutive int members (offsets are the same on the host: no pointer member in the range; rawgaps G-win checked)"
+ },
+ {
+  "file": "src/dol/ahx/ahx_decode.c",
+  "fn": "fn_80051678",
+  "class": "array-bounds",
+  "why": "r315: retail-sized range clears spanning consecutive int members (offsets are the same on the host: no pointer member in the range; rawgaps G-win checked)"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_2D5C",
+  "class": "array-bounds",
+  "why": "r315: range clear sized by LAYOUT_OFFSETOF over the record's members (r285 rawgaps)"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_49DC",
+  "class": "format-overflow",
+  "why": "r315: `vehicle/%s_e.arc.lz` of a car id (a few characters, from the car table); the original buffer and format, GCC assumes a 31-byte name"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EA314",
+  "class": "format-overflow",
+  "why": "r315: `vehicle/%s_e.arc.lz` of a car id (a few characters, from the car table); the original buffer and format, GCC assumes a 31-byte name"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "class": "format-overflow",
+  "why": "r315: original sprintf/strncpy of save-file names into fixed buffers (retail identical); the names come from the card directory (32 bytes)"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "class": "format-overflow",
+  "why": "r315: original sprintf of a model name into a 64-byte buffer (retail identical)"
+ },
+ {
+  "file": "src/dol/adx/cri_cvfs.c",
+  "class": "format-overflow",
+  "why": "r315: original CRI cvfs_add_dev_inline: device and file names are short fixed strings"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "class": "format-overflow",
+  "why": "r315: original sprintf of a car-id base name plus a fixed suffix into the 32/40/64-byte file-name buffer (retail identical)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_7F658",
+  "class": "logical-op",
+  "why": "r315: lifted duplicated test `arg0 != 0 && arg0 != 0` (retail has both compares)"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "fn": "fn_1_15578",
+  "class": "logical-op",
+  "why": "r315: lifted duplicated test `best > 0 && best > 0` (retail has both compares)"
+ },
+ {
+  "file": "src/rel/winning/winning.c",
+  "fn": "fn_15_2458",
+  "class": "logical-op",
+  "why": "r315: lifted duplicated test `kind == 0x30000000 || kind == 0x30000000` (retail has both compares)"
+ },
+ {
+  "file": "src/rel/main_rel/driver.c",
+  "fn": "fn_1_A7F84",
+  "class": "overflow",
+  "why": "r315: `lbl_8006D91C(-0x4000U)`: the callee takes an s16, MWCC truncates the same constant (retail `li -0x4000`)"
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "class": "sizeof-array-div",
+  "why": "r315: `sizeof(lbl_3_bss_20860) / sizeof(u32)` is the intended word count of the byte view of a CustomizeEntry array, not an element count"
+ },
+ {
+  "file": "src/rel/customize/customize.c",
+  "class": "sizeof-array-div",
+  "why": "r315: `sizeof(lbl_3_bss_20860) / sizeof(u32)` is the intended word count of the byte view of a CustomizeEntry array, not an element count"
+ },
+ {
+  "file": "src/dol/card/CARDRename.c",
+  "fn": "CARDRenameAsync",
+  "class": "type-limits",
+  "why": "r315: `char` is signed in retail too (`lbz; extsb; cmpwi 0xff`): the original SDK test `*name == 0xff` is dead on both sides"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_24BC0",
+  "class": "type-limits",
+  "why": "r315: `(u8)x == 0x8145U` is never true in MWCC either (original text conversion)"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "fn": "fn_16_4490",
+  "class": "type-limits",
+  "why": "r315: `(u8)x == 0x8145U` is never true in MWCC either (original text conversion)"
+ },
+ {
+  "file": "src/rel/main_rel/car_test.c",
+  "fn": "fn_1_7D6B8",
+  "class": "type-limits",
+  "why": "r315: CLAMP_U8 of a u8: the original clamp is a no-op"
+ },
+ {
+  "file": "src/rel/main_rel/motasglist_b.c",
+  "fn": "fn_1_431B8",
+  "class": "type-limits",
+  "why": "r315: `parent == -1` on an unsigned field: false under MWCC too (promotion rules are the same)"
+ },
+ {
+  "file": "src/rel/main_rel/motasglist_b.c",
+  "fn": "fn_1_44A74",
+  "class": "type-limits",
+  "why": "r315: `parent == -1` on an unsigned field: false under MWCC too (promotion rules are the same)"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_c.c",
+  "fn": "fn_1_14D728",
+  "class": "type-limits",
+  "why": "r315: `c == -1` on a u8 text byte: false under MWCC too"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_c.c",
+  "fn": "fn_1_1502BC_load",
+  "class": "type-limits",
+  "why": "r315: `c == -1` on a u8 text byte: false under MWCC too"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "available34",
+  "class": "type-limits",
+  "why": "r315: a 16-bit price compared with 99900: the original test never fires"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "fn_14_6044_visible",
+  "class": "type-limits",
+  "why": "r315: a 16-bit price compared with 99900: the original test never fires"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_AE14_option_input",
+  "class": "type-limits",
+  "why": "r315: `ctrls[10] != -1` on a byte: always true under MWCC too (same integer promotions); sel.c belongs to another lot, not changed"
+ }
+]
